@@ -27,9 +27,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .dh .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--head); font-size: 1.1rem; letter-spacing: -.01em; }
 .dh .brand { gap: 4px; }
 .dh .brand img { width: auto; display: block; }
-.dh .brand img.logo-radii { height: 36px; }
-.dh .brand img.logo-office { height: 28px; margin-top: 3px; }
-.dh .brand small { margin-left: 8px; }
+.dh .brand img.logo-letter { height: 42px; width: 42px; }
+.dh .brand small { margin-left: 6px; }
 .dh .brand small { font-weight: 600; color: var(--muted); font-size: .8rem; border-left: 1px solid var(--line); padding-left: 10px; margin-left: 2px; }
 .dh .spacer { flex: 1; }
 .dh nav.links { display: flex; gap: 4px; }
