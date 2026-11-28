@@ -43,8 +43,8 @@ topBar active =
     in
     header [ class "top-navbar" ]
         [ a [ href "/", class "brand-logo" ]
-            [ img [ src "/logo.png", width 120, height 45, alt "Radii" ] []
-            , span [] [ text " Office" ]
+            [ img [ class "logo-radii", src "/logo-radii.svg", alt "Radii" ] []
+            , img [ class "logo-office", src "/logo-office.svg", alt "Office" ] []
             ]
         , nav [ class "nav-links" ]
             [ link Home "/" "Home"

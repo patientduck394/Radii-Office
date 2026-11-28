@@ -25,7 +25,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---- top bar ---- */
 .dh { position: fixed; inset: 0 0 auto 0; height: var(--top); z-index: 50; display: flex; align-items: center; gap: 14px; padding: 0 22px; background: color-mix(in srgb, var(--bg2) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .dh .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--head); font-size: 1.1rem; letter-spacing: -.01em; }
-.dh .brand img { width: 28px; height: 28px; border-radius: 7px; }
+.dh .brand { gap: 4px; }
+.dh .brand img { width: auto; display: block; }
+.dh .brand img.logo-radii { height: 36px; }
+.dh .brand img.logo-office { height: 28px; margin-top: 3px; }
+.dh .brand small { margin-left: 8px; }
 .dh .brand small { font-weight: 600; color: var(--muted); font-size: .8rem; border-left: 1px solid var(--line); padding-left: 10px; margin-left: 2px; }
 .dh .spacer { flex: 1; }
 .dh nav.links { display: flex; gap: 4px; }
