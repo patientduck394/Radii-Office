@@ -242,7 +242,7 @@
     </style>
     <script src="/offline.js?v=20261132g" defer></script>
     <link rel="stylesheet" href="/poolside-site.css?v=20261231b">
-    <link rel="stylesheet" href="/home-extra.css?v=20261328e">
+    <link rel="stylesheet" href="/home-extra.css?v=20261328g">
 </head>
 <body>
 
@@ -394,6 +394,7 @@
                         <tr><th scope="col">&nbsp;</th><th scope="col" class="us">Radii Office</th><th scope="col">Microsoft 365</th><th scope="col">Google Workspace</th><th scope="col">LibreOffice</th></tr>
                     </thead>
                     <tbody>
+                        <tr class="hx-group"><th scope="colgroup" colspan="5">The basics</th></tr>
                         <tr><th scope="row">Cost</th><td class="us"><span class="yes">✓</span> Free, no paid tiers</td><td><span class="no">✕</span> Paid subscription (limited free web apps)</td><td><span class="some">~</span> Free with a Google account, paid for business</td><td><span class="yes">✓</span> Free</td></tr>
                         <tr><th scope="row">Account needed to start</th><td class="us"><span class="yes">✓</span> None for the editing apps</td><td><span class="no">✕</span> Microsoft account</td><td><span class="no">✕</span> Google account</td><td><span class="yes">✓</span> None</td></tr>
                         <tr><th scope="row">Open source</th><td class="us"><span class="yes">✓</span> Yes, public domain (CC0 and the Unlicense)</td><td><span class="no">✕</span> No</td><td><span class="no">✕</span> No</td><td><span class="yes">✓</span> Yes (MPL)</td></tr>
@@ -403,9 +404,18 @@
                         <tr><th scope="row">Nothing to install</th><td class="us"><span class="yes">✓</span> Runs in the browser</td><td><span class="some">~</span> Web apps have fewer features</td><td><span class="yes">✓</span> Runs in the browser</td><td><span class="no">✕</span> Desktop install</td></tr>
                         <tr><th scope="row">Desktop apps</th><td class="us"><span class="yes">✓</span> macOS, Windows, Linux</td><td><span class="some">~</span> Windows and Mac</td><td><span class="no">✕</span> Browser only</td><td><span class="yes">✓</span> Windows, Mac, Linux</td></tr>
                         <tr><th scope="row">Live co-editing</th><td class="us"><span class="yes">✓</span> By link, no accounts</td><td><span class="some">~</span> Yes, with accounts</td><td><span class="some">~</span> Yes, with accounts</td><td><span class="no">✕</span> Needs a separate server</td></tr>
-                        <tr><th scope="row">One formatting language across every app</th><td class="us"><span class="yes">✓</span> Keydown</td><td><span class="no">✕</span> No</td><td><span class="no">✕</span> No</td><td><span class="no">✕</span> No</td></tr>
                         <tr><th scope="row">Vector, 3D, PDF and database apps included</th><td class="us"><span class="yes">✓</span> Inkpath, Zonerider, Peeker and Mainkey</td><td><span class="some">~</span> Separate apps and plans</td><td><span class="some">~</span> Basic drawing only</td><td><span class="some">~</span> Draw and Base, no 3D</td></tr>
                         <tr><th scope="row">Ads or tracking scripts on the site</th><td class="us"><span class="yes">✓</span> None</td><td><span class="some">~</span> Varies by service</td><td><span class="some">~</span> Varies by service</td><td><span class="yes">✓</span> Offline app, none</td></tr>
+
+                        <tr class="hx-group"><th scope="colgroup" colspan="5">Formatting styles</th></tr>
+                        <tr><th scope="row">One formatting language across every app</th><td class="us"><span class="yes">✓</span> Keydown works in documents, notes, slides, messages and mail</td><td><span class="no">✕</span> Each app has its own tools</td><td><span class="no">✕</span> Each app has its own tools</td><td><span class="no">✕</span> Each app has its own tools</td></tr>
+                        <tr><th scope="row">Format by typing short tags</th><td class="us"><span class="yes">✓</span> Type <code>**bold**</code>, <code>#G#chip#</code> or <code>::note</code> and it turns into formatting</td><td><span class="some">~</span> A few AutoFormat shortcuts</td><td><span class="some">~</span> Markdown shortcuts, if you turn them on</td><td><span class="some">~</span> A few AutoCorrect shortcuts</td></tr>
+                        <tr><th scope="row">Decorative text styles built in</th><td class="us"><span class="yes">✓</span> Hundreds of chip, pill, highlight and speech-bubble families, each in 16 colors, plus thousands of Unique Styles</td><td><span class="some">~</span> Highlight, shading and text effects</td><td><span class="some">~</span> Highlight color and a few text styles</td><td><span class="some">~</span> Highlighting and character styles</td></tr>
+                        <tr><th scope="row">See and edit the formatting as plain text</th><td class="us"><span class="yes">✓</span> Source mode, plus Un-format and Re-format on any page</td><td><span class="no">✕</span> No</td><td><span class="no">✕</span> No</td><td><span class="some">~</span> Only by exporting to a flat XML file</td></tr>
+                        <tr><th scope="row">Callouts, contents lists, covers and columns</th><td class="us"><span class="yes">✓</span> Typed as blocks, or added from Insert</td><td><span class="yes">✓</span> From the ribbon</td><td><span class="some">~</span> Some, from the Insert menu</td><td><span class="yes">✓</span> Yes</td></tr>
+                        <tr><th scope="row">Live widgets inside the text (charts, polls, quizzes, timers)</th><td class="us"><span class="yes">✓</span> Built in with Keydown Next</td><td><span class="some">~</span> Only with add-ons</td><td><span class="some">~</span> Only with add-ons</td><td><span class="no">✕</span> No</td></tr>
+                        <tr><th scope="row">Math in the text</th><td class="us"><span class="yes">✓</span> Type <code>$x^2$</code> and it is drawn with LaTeX</td><td><span class="yes">✓</span> Equation editor</td><td><span class="yes">✓</span> Equation editor</td><td><span class="yes">✓</span> Math formulas</td></tr>
+                        <tr><th scope="row">Paragraph styles, style sets and page templates</th><td class="us"><span class="some">~</span> Good basics today: styles and templates</td><td><span class="yes">✓</span> Very deep</td><td><span class="yes">✓</span> Deep</td><td><span class="yes">✓</span> Very deep</td></tr>
                     </tbody>
                 </table>
             </div>

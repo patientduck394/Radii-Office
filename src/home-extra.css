@@ -123,3 +123,8 @@ a:hover { color: var(--hd-or2); }
 .hx-swipe { display: none; margin: 0 0 10px; text-align: center; font-size: .85rem; font-weight: 700; color: var(--hd-or); }
 @media (max-width: 900px) { .hx-swipe { display: block; } .hx-table tbody th { width: auto; min-width: 150px; } }
 @media (max-width: 640px) { .home-extra { gap: 54px; } .hx-btn { width: 100%; justify-content: center; } }
+
+/* group headings inside the comparison table (The basics, Formatting styles) */
+.hx-table tr.hx-group th { position: static; background: var(--hd-raise); color: var(--hd-or2); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; padding: 10px 16px; border-bottom: 1px solid rgba(255, 155, 61, .35); box-shadow: none; width: auto; }
+.hx-table td code { font: .88em 'JetBrains Mono', ui-monospace, Menlo, monospace; padding: .1em .4em; border-radius: 6px; background: rgba(111, 231, 255, .12); color: var(--hd-cy); }
+.hx-table td code { background: rgba(111, 231, 255, .14) !important; color: var(--hd-cy) !important; box-shadow: none !important; }
