@@ -48,7 +48,11 @@
         const text = el('p', 'rt-text', '');
         const nav = el('div', 'rt-nav');
         card.setAttribute('aria-label', 'Tip of the day');
-        head.append(el('span', 'rt-title', '💡 Tip of the day'), el('span', 'rt-count', ''));
+        const title = el('span', 'rt-title', '');
+        // a Vadivam lightbulb icon (MIT, https://github.com/praveenjuge/vadivam) in a small lighter-on-darker badge
+        const ico = el('span', 'rt-ico', ''); ico.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.012 8C5.794 4.693 8.692 2 12 2c3.307 0 6.206 2.693 5.988 6-.115 1.754-1.415 2.72-2.058 4a198 198 0 0 0-1.663 3.429 1 1 0 0 1-.903.571h-2.728a1 1 0 0 1-.903-.571A197 197 0 0 0 8.07 12c-.643-1.28-1.943-2.246-2.058-4M14 19h-4m3 3h-2"/></svg>';
+        title.append(ico, document.createTextNode('Tip of the day'));
+        head.append(title, el('span', 'rt-count', ''));
         text.setAttribute('aria-live', 'polite');
         nav.append(button('‹ Back', 'Previous tip', -1), button('Next ›', 'Next tip', 1));
         card.append(head, text, nav);

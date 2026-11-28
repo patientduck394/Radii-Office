@@ -158,3 +158,14 @@ a:hover { color: var(--hd-or2); }
 .hx-table td code { color: var(--hd-cyan) !important; }
 .hx-final { border-color: var(--hd-cyan-line); }
 .hx-table tr.hx-group th { background: rgba(255, 155, 61, .1) !important; border-top: 1px solid rgba(255, 155, 61, .35); }
+
+/* ---- the card badges: a Vadivam icon in a lighter color than the badge's own base color ---- */
+.hx-ico { width: 40px; height: 40px; border-radius: 13px; color: #b8f4ff; background: #0e6b80; border: 1px solid rgba(255, 255, 255, .14); }
+.hx-svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hx-card.green .hx-ico { color: #b8f7dc; background: #0f6a4d; }
+.hx-card.orange .hx-ico { color: #ffd6ad; background: #8a4710; }
+.hx-card.purple .hx-ico { color: #e6dcff; background: #55369a; }
+.hx-card.pink .hx-ico { color: #ffd3ea; background: #85305c; }
+.rt-title { display: inline-flex; align-items: center; gap: 8px; }
+.rt-ico { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; color: #ffe3c2; background: #8a4710; border: 1px solid rgba(255, 255, 255, .14); }
+.rt-ico svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

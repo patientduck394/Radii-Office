@@ -3,10 +3,10 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '5ab66b710fab';
+const VERSION = 'fa030f748c8e';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
-const CORE = [["/","d7bce7eba0"],
+const CORE = [["/","0ad05cd306"],
   ["/404.html","01a3fdf43d"],
   ["/about.html","a47b5a7a1a"],
   ["/amber/","9790f43e05"],
@@ -279,7 +279,7 @@ const CORE = [["/","d7bce7eba0"],
   ["/hexa/radii-collab.js?v=20261327c","54f28b0a49"],
   ["/hexa/radii-file.js?v=20261231a","8580a05212"],
   ["/hexa/style.css","fef40cab31"],
-  ["/home-extra.css?v=20261328m","9b50c08c45"],
+  ["/home-extra.css?v=20261328r","02a070116f"],
   ["/imbuer/","45ff03dde1"],
   ["/imbuer/annotate-hl.css?v=20261230d","9371cf89cd"],
   ["/imbuer/app.js?v=20261122k","5f8675298f"],
@@ -305,7 +305,7 @@ const CORE = [["/","d7bce7eba0"],
   ["/imbuer/radii-images.js?v=20261131v","7a2dad017b"],
   ["/imbuer/ribbon.js?v=20261122j","8874c78eca"],
   ["/imbuer/style.css?v=20261122k","dea37cf29c"],
-  ["/index.html","d7bce7eba0"],
+  ["/index.html","0ad05cd306"],
   ["/inkpath/","abb44dd4e0"],
   ["/inkpath/animation.js?v=20261212d","c1b41975a3"],
   ["/inkpath/app.js?v=20261122a","7bb8a668f1"],
@@ -567,7 +567,7 @@ const CORE = [["/","d7bce7eba0"],
   ["/taskra/radii-file.js?v=20261231a","8580a05212"],
   ["/taskra/style.css","13311884cd"],
   ["/taskra/taskra-office.css?v=20261214a","99dfa18eac"],
-  ["/tips.js?v=20261130","6e223fedcd"],
+  ["/tips.js?v=20261328r","585465af13"],
   ["/trigger/","d61d8f0d2a"],
   ["/trigger/app.js?v=20261230c","57740caa87"],
   ["/trigger/favicon.svg","0c8ce39ca6"],
