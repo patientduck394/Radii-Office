@@ -7,15 +7,38 @@
    viewBox="0 0 100 100"
    version="1.1"
    id="svg1"
+   sodipodi:docname="Radii Logo 2 letter plain dark.svg"
+   inkscape:version="1.4.2 (ebf0e940, 2025-05-08)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns:xlink="http://www.w3.org/1999/xlink"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="1.3282083"
+     inkscape:cx="188.97638"
+     inkscape:cy="188.97638"
+     inkscape:window-width="1408"
+     inkscape:window-height="853"
+     inkscape:window-x="0"
+     inkscape:window-y="28"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="svg1" />
   <defs
      id="defs1">
     <linearGradient
        id="linearGradient2">
       <stop
-         style="stop-color:#ffffff;stop-opacity:0.65537846;"
+         style="stop-color:#ffffff;stop-opacity:0.42430279;"
          offset="0"
          id="stop1" />
       <stop
@@ -1175,7 +1198,7 @@
        style="fill:none;stroke:url(#linearGradient38);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
        d="M 31.765367,132.61269 56.745895,153.8924 M 24.22617,154.58604 41.525772,90.023041 h 19.616467 c 0,0 19.900066,13.514989 0,33.415059 -19.900069,19.90007 -28.607724,0.89974 -28.607724,0.89974" />
     <ellipse
-       style="fill:url(#linearGradient5);fill-opacity:1;stroke-width:6.2828;stroke-linecap:round;stroke-linejoin:round"
+       style="display:inline;fill:url(#linearGradient5);fill-opacity:1;stroke-width:6.2828;stroke-linecap:round;stroke-linejoin:round"
        id="path3"
        cx="50.911171"
        cy="89.642365"
