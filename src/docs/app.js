@@ -7,7 +7,7 @@
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
   // ---------- theme ----------
-  const setTheme = (t) => { document.documentElement.setAttribute('data-theme', t); store.set('docs-theme', t); const m = $('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#f1fafc' : '#031a20'; };
+  const setTheme = (t) => { document.documentElement.setAttribute('data-theme', t); store.set('docs-theme', t); const m = $('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#f1fafc' : '#04282f'; };
   setTheme(store.get('docs-theme') === 'light' ? 'light' : 'dark'); // dark unless you chose light
   $('#theme-btn').addEventListener('click', () => setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
   $('#menu-btn').addEventListener('click', () => document.body.classList.toggle('menu'));

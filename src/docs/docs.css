@@ -1,7 +1,7 @@
 /* Radii Office documentation: a dark docs app (light mode on the toggle). Pages are Keydown text, drawn with Dark Keydown (see kd-dark.js)! */
 :root {
-  --bg: #031a20; --bg2: #02151a; --panel: #052630; --panel2: #083441; --line: rgba(111, 231, 255, .16); --text: #d6f4fa; --muted: #86b9c6; --head: #eefcff;
-  --accent: #00e5ff; --accent2: #ff9b3d; --accent-soft: rgba(0, 229, 255, .12); --code: #02151a; --code-ink: #bff4ff; --warn: #fbbf24;
+  --bg: #04282f; --bg2: #032229; --panel: #073a47; --panel2: #0a4959; --line: rgba(111, 231, 255, .22); --text: #d6f4fa; --muted: #8cc3d0; --head: #eefcff;
+  --accent: #00e5ff; --accent2: #ff9b3d; --accent-soft: rgba(0, 229, 255, .13); --code: #032229; --code-ink: #bff4ff; --warn: #fbbf24;
   --or: #ff9b3d; --or-soft: rgba(255, 155, 61, .16);
   --shadow: 0 10px 34px rgba(0, 0, 0, .45); --r: 14px; --side: 290px; --toc: 240px; --top: 60px;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -211,3 +211,6 @@ html:not([data-theme="light"]) .doc .kd-out mark.an-hl { color: #0f172a; }
 .df .cc0:hover { border-color: var(--or); }
 .doc .kd-out h2 { border-bottom-color: var(--line) !important; }
 .doc .kd-out table.rt-table th { color: var(--accent) !important; }
+/* table stripes stay clearly teal, not near-black */
+.doc .kd-out table.rt-table tr:nth-child(even) td { background: color-mix(in srgb, var(--panel) 62%, var(--bg)) !important; }
+html[data-theme="light"] .doc .kd-out table.rt-table tr:nth-child(even) td { background: var(--panel2) !important; }
