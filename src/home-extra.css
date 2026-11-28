@@ -1,0 +1,78 @@
+/* The home page's extra sections: why use Radii Office, a comparison with other suites, trust and a small FAQ! Made for the page's bright aqua look. */
+.home-extra { width: 100%; box-sizing: border-box; padding: 20px clamp(16px, 5vw, 64px) 56px; display: flex; flex-direction: column; gap: 76px; align-items: center; color: #0d3b59; }
+.hx-sec { width: 100%; max-width: 1180px; }
+.hx-sec h2 { margin: 0 0 10px; font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -.01em; text-align: center; color: #07334f; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+.hx-lead { margin: 0 auto 30px; max-width: 780px; text-align: center; color: #1d5878; font-size: 1.05rem; line-height: 1.65; }
+.hx-eyebrow { display: block; text-align: center; margin-bottom: 8px; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #0a6fb8; }
+
+/* the calls to action under the hero text */
+.hx-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.hx-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 14px; font-weight: 800; font-size: .98rem; text-decoration: none; color: #07456e; border: 1px solid rgba(255, 255, 255, .95); background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .45)); box-shadow: 0 4px 14px rgba(10, 100, 160, .2), inset 0 1px 2px #fff; transition: transform .15s, box-shadow .15s; }
+.hx-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(10, 100, 160, .3), inset 0 1px 2px #fff; }
+.hx-btn.primary { color: #fff; background: linear-gradient(180deg, #56c7ff 0%, #0a7fd1 100%); border-color: #9ddcff; box-shadow: 0 6px 18px rgba(10, 127, 209, .45), inset 0 1px 1px rgba(255, 255, 255, .7); text-shadow: 0 1px 2px rgba(0, 60, 110, .45); }
+.hx-btn.primary:hover { box-shadow: 0 10px 26px rgba(10, 127, 209, .6), inset 0 1px 1px #fff; }
+
+/* the numbers strip */
+.hx-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.hx-stat { text-align: center; padding: 18px 10px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .95); background: linear-gradient(180deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .4)); box-shadow: 0 8px 22px rgba(10, 100, 160, .18), inset 0 1px 2px #fff; }
+.hx-stat b { display: block; font-size: 2rem; line-height: 1.1; color: #0a6fb8; text-shadow: 0 1px 0 #fff; }
+.hx-stat span { font-size: .88rem; color: #2a5f7d; }
+
+/* cards */
+.hx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+.hx-card { padding: 22px 22px 20px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .95); background: linear-gradient(180deg, rgba(255, 255, 255, .82), rgba(255, 255, 255, .42)); box-shadow: 0 10px 28px rgba(10, 100, 160, .2), inset 0 1px 2px #fff; }
+.hx-card h3 { margin: 0 0 8px; font-size: 1.12rem; color: #07334f; display: flex; align-items: center; gap: 10px; }
+.hx-card p { margin: 0; color: #1d5372; line-height: 1.6; font-size: .96rem; }
+.hx-card a { color: #0a6fb8; font-weight: 700; }
+.hx-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; font-size: 1.1rem; color: #fff; background: linear-gradient(180deg, #7fd8ff, #0a86d9); box-shadow: inset 0 1px 2px rgba(255, 255, 255, .8), 0 2px 8px rgba(10, 134, 217, .45); }
+.hx-card.green .hx-ico { background: linear-gradient(180deg, #8bf0b0, #17a85a); box-shadow: inset 0 1px 2px #fff, 0 2px 8px rgba(23, 168, 90, .45); }
+.hx-card.orange .hx-ico { background: linear-gradient(180deg, #ffc27a, #ea7a0c); box-shadow: inset 0 1px 2px #fff, 0 2px 8px rgba(234, 122, 12, .45); }
+.hx-card.purple .hx-ico { background: linear-gradient(180deg, #d9a8ff, #8b3fd8); box-shadow: inset 0 1px 2px #fff, 0 2px 8px rgba(139, 63, 216, .45); }
+.hx-card.pink .hx-ico { background: linear-gradient(180deg, #ffa8cf, #e0307f); box-shadow: inset 0 1px 2px #fff, 0 2px 8px rgba(224, 48, 127, .45); }
+
+/* the comparison table */
+.hx-table-wrap { overflow-x: auto; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .95); background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .55)); box-shadow: 0 14px 40px rgba(10, 100, 160, .28), inset 0 1px 2px #fff; }
+.hx-table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: .95rem; }
+.hx-table th, .hx-table td { padding: 13px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(10, 100, 160, .14); line-height: 1.45; }
+.hx-table thead th { background: #0b3a5b; color: #d9f0ff; font-size: .82rem; letter-spacing: .05em; text-transform: uppercase; }
+.hx-table thead th.us { background: linear-gradient(180deg, #1597ea, #0a6bb4); color: #fff; }
+.hx-table tbody th { color: #07334f; font-weight: 800; width: 23%; background: rgba(255, 255, 255, .5); }
+.hx-table td { color: #1d5372; }
+.hx-table td.us { background: rgba(21, 151, 234, .12); color: #06304a; font-weight: 700; box-shadow: inset 1px 0 rgba(10, 111, 184, .28), inset -1px 0 rgba(10, 111, 184, .28); }
+.hx-table tr:last-child th, .hx-table tr:last-child td { border-bottom: 0; }
+.yes { color: #0c9a49; font-weight: 800; }
+.no { color: #d6304c; font-weight: 800; }
+.some { color: #c07a00; font-weight: 800; }
+.hx-note { margin: 16px auto 0; max-width: 840px; text-align: center; color: #2f6482; font-size: .86rem; line-height: 1.55; }
+.hx-note a { color: #0a6fb8; font-weight: 700; }
+
+/* pick this or that */
+.hx-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-top: 28px; }
+.hx-pick .hx-card h3 { font-size: 1.05rem; }
+.hx-pick ul { margin: 10px 0 0; padding-left: 1.2em; color: #1d5372; line-height: 1.6; font-size: .95rem; }
+.hx-pick li { margin: 5px 0; }
+
+/* FAQ */
+.hx-faq { display: grid; gap: 10px; max-width: 880px; margin: 0 auto; }
+.hx-faq details { border-radius: 16px; border: 1px solid rgba(255, 255, 255, .95); background: linear-gradient(180deg, rgba(255, 255, 255, .82), rgba(255, 255, 255, .5)); box-shadow: 0 6px 18px rgba(10, 100, 160, .16), inset 0 1px 2px #fff; overflow: hidden; }
+.hx-faq summary { cursor: pointer; padding: 15px 18px; font-weight: 800; color: #07334f; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.hx-faq summary::-webkit-details-marker { display: none; }
+.hx-faq summary::after { content: '+'; color: #0a6fb8; font-weight: 800; font-size: 1.3rem; line-height: 1; }
+.hx-faq details[open] summary::after { content: '\2212'; }
+.hx-faq details p { margin: 0; padding: 0 18px 16px; color: #1d5372; line-height: 1.65; }
+.hx-faq a { color: #0a6fb8; font-weight: 700; }
+
+/* the closing banner */
+.hx-final { text-align: center; padding: 38px 22px; border-radius: 26px; border: 1px solid rgba(255, 255, 255, .95); background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, .9), rgba(255, 255, 255, .45) 75%); box-shadow: 0 16px 44px rgba(10, 100, 160, .28), inset 0 1px 2px #fff; }
+.hx-final h2 { margin-bottom: 8px; }
+.hx-final p { margin: 0 auto 20px; max-width: 640px; color: #1d5372; line-height: 1.65; }
+.hx-final .hx-cta { justify-content: center; margin-top: 0; }
+
+.hx-skip { scroll-margin-top: 84px; }
+@media (max-width: 640px) { .home-extra { gap: 54px; } .hx-btn { width: 100%; justify-content: center; } }
+
+/* on a phone the table scrolls sideways: the row labels stay in view and a hint says so */
+.hx-table thead th:first-child, .hx-table tbody th { position: sticky; left: 0; z-index: 2; }
+.hx-table tbody th { background: #eaf8ff; box-shadow: 1px 0 rgba(10, 100, 160, .14); }
+.hx-swipe { display: none; margin: 0 0 10px; text-align: center; font-size: .85rem; font-weight: 700; color: #0a6fb8; }
+@media (max-width: 900px) { .hx-swipe { display: block; } .hx-table tbody th { width: auto; min-width: 150px; } }
