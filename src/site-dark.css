@@ -1,0 +1,100 @@
+/* The site's Poolside Dark look for the pages that share poolside-site.css (About, Products, Source Code, Code of Conduct, Not Found): dark cyan, orange as the main accent, bright cyan as the second one, soft and flat. Loaded AFTER poolside-site.css, so it wins over the bright Poolside rules! */
+:root {
+  --hd-bg: #05303a; --hd-bg2: #052b34; --hd-card: #083c49; --hd-raise: #0b4757; --hd-line: rgba(111, 231, 255, .2); --hd-line2: #0f6a7d;
+  --hd-ink: #d6f4fa; --hd-head: #eefcff; --hd-body: #b3dce6; --hd-mute: #9fcdd8; --hd-dim: #6fa9b8; --hd-cy: #6fe7ff; --hd-or: #ff9b3d; --hd-or2: #ffb066; --hd-ordark: #2b1400;
+  --hd-cyan: #00e5ff; --hd-cyan-soft: rgba(0, 229, 255, .14); --hd-cyan-line: rgba(0, 229, 255, .5); --hd-orsoft: rgba(255, 155, 61, .18); --hd-orline: rgba(255, 155, 61, .55);
+}
+
+/* ---- the page ---- */
+html, body { background: var(--hd-bg) !important; color: var(--hd-ink) !important; }
+html::before, html::after { display: none !important; }
+::selection { background: rgba(255, 155, 61, .4); color: #fff; }
+a { color: var(--hd-cyan); }
+a:hover { color: var(--hd-or2); }
+
+/* ---- the top bar: flat, with a thin orange line ---- */
+.top-navbar { background: var(--hd-bg2) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-bottom: 1px solid var(--hd-line2) !important; box-shadow: none !important; }
+.top-navbar::after { height: 3px !important; bottom: -3px !important; background: var(--hd-or) !important; box-shadow: none !important; }
+.brand-logo, .brand-logo span, .brand-logo div span { color: var(--hd-head) !important; text-shadow: none !important; }
+.nav-links a { color: #bfe7f0 !important; border: 1px solid transparent !important; border-radius: 999px; background: transparent !important; text-shadow: none !important; }
+.nav-links a:hover { background: var(--hd-cyan-soft) !important; border-color: var(--hd-cyan-line) !important; color: #c9fbff !important; }
+.nav-links a.active { background: rgba(255, 155, 61, .16) !important; border-color: rgba(255, 155, 61, .5) !important; color: var(--hd-or2) !important; }
+
+/* ---- titles and text ---- */
+.hero-title, .page-title, .conduct-title { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: var(--hd-head) !important; color: var(--hd-head) !important; text-shadow: none !important; }
+.hero-subtitle, .page-subtitle, .sub { color: var(--hd-mute) !important; }
+h1 { color: var(--hd-head); }
+h2, .doc-wrap h2, .doc-card h3 { color: var(--hd-head) !important; }
+.doc-wrap h2::after { height: 3px; width: 64px; border-radius: 3px; background: var(--hd-or); box-shadow: none; }
+.doc-wrap p, .doc-wrap li, .doc-card p, .conduct-body p, .conduct-body li, .no-elm { color: var(--hd-body) !important; }
+a, .doc-wrap a.inline, .doc-card a, .conduct-body a { color: var(--hd-cyan); }
+.doc-wrap a.inline, .doc-card a { color: var(--hd-cyan) !important; }
+a:hover, .doc-wrap a.inline:hover, .doc-card a:hover, .conduct-body a:hover { color: var(--hd-or2) !important; }
+code { background: rgba(111, 231, 255, .14) !important; color: var(--hd-cy) !important; box-shadow: none !important; }
+.meta, .elm-made { color: var(--hd-dim) !important; }
+
+/* ---- flat soft cards, orange when you point at one (cyan on every other one) ---- */
+.app-card-btn, .product-card, .doc-card, .card, .place, .archives, .note, .guess {
+  background: var(--hd-card) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--hd-line) !important; box-shadow: none !important; color: var(--hd-ink) !important;
+}
+.product-card:hover, .place:hover, .doc-card:hover, .card:hover { background: var(--hd-raise) !important; border-color: var(--hd-or) !important; box-shadow: none !important; transform: translateY(-2px); }
+.product-card:nth-child(even):hover, .place:nth-child(even):hover, .doc-card:nth-child(even):hover { border-color: var(--hd-cyan) !important; }
+.app-name, .product-title, .place-name, .card h2, .archives-title { color: var(--hd-head) !important; }
+.app-desc, .place-what, .card p, .archives-note, .note { color: var(--hd-mute) !important; }
+.archives-chev, .archives-icon { color: var(--hd-or) !important; }
+.product-desc-box { background: var(--hd-bg2) !important; border: 1px solid var(--hd-line) !important; color: var(--hd-body) !important; }
+.product-desc-box * { color: inherit; }
+.note { background: var(--hd-card) !important; }
+.guess { background: var(--hd-orsoft) !important; border: 1px solid var(--hd-orline) !important; color: var(--hd-or2) !important; }
+.guess a { color: var(--hd-or2) !important; }
+
+/* ---- badges: soft cyan or soft orange ---- */
+.badge-frame-sky, .badge-frame-lime, .badge-frame-blue, .badge-frame-emerald, .badge-frame-amethyst, .badge-frame-rose, .badge-frame-pink {
+  border: 1px solid var(--hd-cyan-line) !important; background: var(--hd-cyan-soft) !important; color: #7df0ff !important; box-shadow: none !important;
+}
+.badge-frame-orange, .badge-frame-gold, .badge-frame-crimson {
+  border: 1px solid var(--hd-orline) !important; background: var(--hd-orsoft) !important; color: var(--hd-or2) !important; box-shadow: none !important;
+}
+.badge-btn { border-radius: 999px !important; }
+
+/* ---- buttons: Launch is a soft orange tint, the rest are soft cyan tints ---- */
+.launch-btn, .btn.kc { background: var(--hd-orsoft) !important; border: 1px solid var(--hd-orline) !important; color: var(--hd-or2) !important; border-radius: 999px !important; box-shadow: none !important; text-shadow: none !important; }
+.launch-btn:hover, .btn.kc:hover { background: rgba(255, 155, 61, .3) !important; border-color: var(--hd-or) !important; color: #ffc388 !important; box-shadow: none !important; }
+.download-btn, .mobile-btn, .btn, .chip { background: var(--hd-cyan-soft) !important; border: 1px solid var(--hd-cyan-line) !important; color: #7df0ff !important; border-radius: 999px !important; box-shadow: none !important; text-shadow: none !important; }
+.download-btn:hover, .mobile-btn:hover, .btn:hover, .chip:hover { background: rgba(0, 229, 255, .24) !important; border-color: var(--hd-cyan) !important; color: #c9fbff !important; box-shadow: none !important; }
+.chip-plain { background: rgba(111, 231, 255, .08) !important; }
+.mobile-btn:focus-visible, .download-btn:focus-visible, .archives-summary:focus-visible { outline: 2px solid var(--hd-or); outline-offset: 2px; }
+.fold { color: var(--hd-head); }
+.fold-arrow { color: var(--hd-or) !important; }
+
+/* ---- tables in the docs ---- */
+.doc-table { background: var(--hd-card) !important; box-shadow: none; border: 1px solid var(--hd-line); border-radius: 14px; }
+.doc-table th { background: var(--hd-raise) !important; color: var(--hd-cyan) !important; }
+.doc-table td, .doc-table th { border-bottom: 1px solid var(--hd-line) !important; color: var(--hd-body); }
+.doc-table td { background: transparent !important; }
+.doc-table code { background: rgba(111, 231, 255, .14) !important; color: var(--hd-cy); }
+
+/* ---- the footer ---- */
+.site-footer { background: var(--hd-bg2) !important; border-top: 1px solid var(--hd-line2) !important; color: var(--hd-mute) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; }
+.site-footer::before { height: 3px !important; top: -3px !important; background: var(--hd-or) !important; }
+.site-footer a { color: var(--hd-cy) !important; text-shadow: none !important; }
+.site-footer a:hover { color: var(--hd-or2) !important; }
+.footer-rss-link:hover img { filter: none; }
+
+/* ---- Products: the Find an app bar and the Download popup ---- */
+.rf-search { background: var(--hd-bg2) !important; color: var(--hd-ink) !important; border: 1px solid var(--hd-line2) !important; box-shadow: none !important; }
+.rf-search::placeholder { color: var(--hd-dim) !important; }
+.rf-search:focus { border-color: var(--hd-or) !important; box-shadow: 0 0 0 3px rgba(255, 155, 61, .25) !important; }
+.rf-count, .rf-empty { color: var(--hd-mute) !important; }
+.rf-chip { background: var(--hd-cyan-soft) !important; color: #7df0ff !important; border: 1px solid var(--hd-cyan-line) !important; }
+.rf-chip:hover { background: rgba(0, 229, 255, .24) !important; border-color: var(--hd-cyan) !important; }
+.rf-chip[aria-pressed='true'] { background: var(--hd-orsoft) !important; border-color: var(--hd-or) !important; color: var(--hd-or2) !important; }
+.dl-dialog { background: var(--hd-card) !important; color: var(--hd-ink) !important; border: 1px solid var(--hd-line2) !important; box-shadow: 0 20px 60px rgba(0, 0, 0, .5) !important; }
+.dl-dialog::backdrop { background: rgba(1, 12, 16, .72) !important; }
+.dl-head h3 { color: var(--hd-head); }
+.dl-close { background: var(--hd-raise) !important; color: var(--hd-cyan) !important; border: 1px solid var(--hd-line2) !important; }
+.dl-sub, .dl-status { color: var(--hd-mute) !important; }
+.os-btn { background: var(--hd-cyan-soft) !important; border: 1px solid var(--hd-cyan-line) !important; color: #7df0ff !important; box-shadow: none !important; }
+.os-btn:hover:not(:disabled) { background: rgba(0, 229, 255, .24) !important; border-color: var(--hd-cyan) !important; color: #c9fbff !important; }
+.os-btn:disabled { background: rgba(111, 231, 255, .05) !important; border-color: var(--hd-line) !important; color: var(--hd-dim) !important; }
