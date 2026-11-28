@@ -128,3 +128,33 @@ a:hover { color: var(--hd-or2); }
 .hx-table tr.hx-group th { position: static; background: var(--hd-raise); color: var(--hd-or2); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; padding: 10px 16px; border-bottom: 1px solid rgba(255, 155, 61, .35); box-shadow: none; width: auto; }
 .hx-table td code { font: .88em 'JetBrains Mono', ui-monospace, Menlo, monospace; padding: .1em .4em; border-radius: 6px; background: rgba(111, 231, 255, .12); color: var(--hd-cy); }
 .hx-table td code { background: rgba(111, 231, 255, .14) !important; color: var(--hd-cy) !important; box-shadow: none !important; }
+
+/* ---- soft buttons, and real cyan as a second accent ---- */
+:root { --hd-cyan: #00e5ff; --hd-cyan-soft: rgba(0, 229, 255, .14); --hd-cyan-line: rgba(0, 229, 255, .5); --hd-orsoft: rgba(255, 155, 61, .18); --hd-orline: rgba(255, 155, 61, .55); }
+/* the main button is a soft orange tint, not a solid fill */
+.hx-btn.primary { color: var(--hd-or2) !important; background: var(--hd-orsoft); border-color: var(--hd-orline); }
+.hx-btn.primary:hover { background: rgba(255, 155, 61, .3); border-color: var(--hd-or); color: #ffc388 !important; }
+/* the other buttons are soft cyan */
+.hx-btn { color: #7df0ff !important; background: var(--hd-cyan-soft); border-color: var(--hd-cyan-line); }
+.hx-btn:hover { background: rgba(0, 229, 255, .24); border-color: var(--hd-cyan); color: #c9fbff !important; }
+/* the table's own column is a soft orange tint too */
+.hx-table thead th.us { background: rgba(255, 155, 61, .22); color: var(--hd-or2); box-shadow: inset 0 -3px 0 var(--hd-or); }
+.hx-table thead th { color: var(--hd-cyan); }
+.rt-btn:hover { background: var(--hd-orsoft) !important; border-color: var(--hd-or) !important; color: var(--hd-or2) !important; }
+.rt-btn { border-color: var(--hd-cyan-line) !important; color: #7df0ff !important; background: var(--hd-cyan-soft) !important; }
+
+/* cyan here and there, orange the rest of the time */
+.hx-stat:nth-child(even) b { color: var(--hd-cyan); }
+#compare .hx-eyebrow, #trust .hx-eyebrow { color: var(--hd-cyan); }
+.hx-card:hover { border-color: var(--hd-cyan-line); }
+.hx-card:nth-child(even):hover { border-color: var(--hd-orline); }
+.app-card-btn:nth-child(even):hover { border-color: var(--hd-cyan) !important; }
+.nav-links a:hover { border-color: var(--hd-cyan-line) !important; background: var(--hd-cyan-soft) !important; color: #c9fbff !important; }
+.hx-faq summary:hover { color: var(--hd-cyan); }
+.hx-faq details:nth-child(even)[open] { border-color: var(--hd-cyan-line); }
+.hx-faq details:nth-child(even) summary::after { color: var(--hd-cyan); }
+.hx-card a, .hx-faq a, .hx-note a { color: var(--hd-cyan); }
+.hx-card a:hover, .hx-faq a:hover, .hx-note a:hover { color: var(--hd-or2); }
+.hx-table td code { color: var(--hd-cyan) !important; }
+.hx-final { border-color: var(--hd-cyan-line); }
+.hx-table tr.hx-group th { background: rgba(255, 155, 61, .1) !important; border-top: 1px solid rgba(255, 155, 61, .35); }

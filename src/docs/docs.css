@@ -1,15 +1,17 @@
 /* Radii Office documentation: a dark docs app (light mode on the toggle). Pages are Keydown text, drawn with Dark Keydown (see kd-dark.js)! */
 :root {
-  --bg: #0a0f1d; --bg2: #0f1629; --panel: #131b31; --panel2: #18223d; --line: #233052; --text: #dde6f6; --muted: #8b9ab6; --head: #f4f8ff;
-  --accent: #38bdf8; --accent2: #0ea5e9; --accent-soft: rgba(56, 189, 248, .14); --code: #0c1326; --code-ink: #c9e4ff; --warn: #fbbf24;
+  --bg: #031a20; --bg2: #02151a; --panel: #052630; --panel2: #083441; --line: rgba(111, 231, 255, .16); --text: #d6f4fa; --muted: #86b9c6; --head: #eefcff;
+  --accent: #00e5ff; --accent2: #ff9b3d; --accent-soft: rgba(0, 229, 255, .12); --code: #02151a; --code-ink: #bff4ff; --warn: #fbbf24;
+  --or: #ff9b3d; --or-soft: rgba(255, 155, 61, .16);
   --shadow: 0 10px 34px rgba(0, 0, 0, .45); --r: 14px; --side: 290px; --toc: 240px; --top: 60px;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   color-scheme: dark;
 }
 html[data-theme="light"] {
-  --bg: #f5f7fc; --bg2: #ffffff; --panel: #ffffff; --panel2: #eef3fb; --line: #d8e0ef; --text: #1d2744; --muted: #62708f; --head: #0b1530;
-  --accent: #0369a1; --accent2: #0284c7; --accent-soft: rgba(3, 105, 161, .1); --code: #0f172a; --code-ink: #dbeafe; --warn: #b45309;
+  --bg: #f1fafc; --bg2: #ffffff; --panel: #ffffff; --panel2: #e6f5f8; --line: #cfe6ec; --text: #12353f; --muted: #52808c; --head: #062a33;
+  --accent: #0a8aa3; --accent2: #c2570c; --accent-soft: rgba(10, 138, 163, .1); --code: #062a33; --code-ink: #d3f6ff; --warn: #b45309;
+  --or: #c2570c; --or-soft: rgba(194, 87, 12, .12);
   --shadow: 0 10px 30px rgba(20, 40, 90, .14); color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -182,3 +184,30 @@ html:not([data-theme="light"]) .doc .kd-out mark.an-hl { color: #0f172a; }
 
 /* Rim chips fade to white at the bottom, so the contrast fixer's light text vanished on them: they keep their own ink color */
 .doc .kd-out [class*="gel-rim"] { color: var(--rc-ink, #0f172a) !important; text-shadow: none; }
+
+/* ---- dark cyan with orange as the main accent and cyan as the second one: soft and flat, like the home page but darker ---- */
+:focus-visible { outline-color: var(--or); }
+.dh { background: color-mix(in srgb, var(--bg2) 94%, transparent); border-bottom: 1px solid var(--line); box-shadow: none; }
+.dh::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--or); }
+.sbtn:hover, .ibtn:hover { border-color: var(--accent); }
+.dh nav.links a:hover { background: var(--accent-soft); color: var(--head); }
+.dside a:hover { background: var(--accent-soft); }
+.dside a.on { background: var(--or-soft); color: var(--or); box-shadow: inset 3px 0 var(--or); }
+.dtoc a:hover { color: var(--accent); }
+.dtoc a.on { color: var(--or); border-color: var(--or); }
+.doc .kd-out a:hover, .doc .anchor:hover { color: var(--or); }
+.doc .kd-out blockquote:not([class*="kd-bq"]) { border-left-color: var(--or); background: var(--or-soft); }
+.copy:hover { border-color: var(--or); color: var(--or); }
+.pn a:hover { border-color: var(--or); }
+.pn a b { color: var(--accent); }
+.pn a.next:hover b, .pn a:hover small { color: var(--or); }
+.sres a:hover, .sres a.on { background: var(--or-soft); }
+.sres a small { color: var(--or); }
+.sres mark { background: rgba(255, 155, 61, .3); }
+#sm { background: rgba(1, 10, 13, .72); }
+.cat-list a:hover { border-color: var(--accent); }
+.cat-list a.on { border-color: var(--or); background: var(--or-soft); color: var(--or); }
+.df { background: var(--bg2); }
+.df .cc0:hover { border-color: var(--or); }
+.doc .kd-out h2 { border-bottom-color: var(--line) !important; }
+.doc .kd-out table.rt-table th { color: var(--accent) !important; }

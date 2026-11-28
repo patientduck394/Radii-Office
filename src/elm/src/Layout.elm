@@ -52,7 +52,7 @@ topBar active =
             , link About "/about" "About Studio"
             , link Source "/source" "Source Code"
             , link Docs "/docs" "Documentation"
-            , a [ href "mailto:patientduck0394@gmail.com" ] [ text "Contact" ]
+            , a [ href "mailto:team@radii-office.com" ] [ text "Contact" ]
             ]
         ]
 
