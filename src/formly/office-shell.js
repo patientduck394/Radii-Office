@@ -863,11 +863,13 @@
     function layoutKey() { return cfg.key + '_layout'; }
     function prefsKey() { return cfg.key + '_office_prefs'; }
 
+    const CALM_LAYOUTS = ['twilight', 'graphite', 'dawn'];   // quiet layouts built on Nova
     function currentLayout() {
         // a New-style phone page always opens in the New style (its Classic is a separate page)
         if (document.documentElement.hasAttribute('data-os-classic-url')) return 'office';
         const sv = lsGet(layoutKey(), 'nova');
         if (sv === 'nova') return cfg.nova && window.WriteoutNova && !document.body.classList.contains('os-phone') ? 'nova' : 'office';
+        if (CALM_LAYOUTS.indexOf(sv) >= 0) return cfg.nova && window.WriteoutNova && !document.body.classList.contains('os-phone') ? sv : 'office';
         return sv === 'classic' ? 'classic' : 'office';
     }
 
@@ -875,7 +877,7 @@
         const b = document.body;
         b.classList.toggle('os-office', l === 'office' || l === 'nova');
         b.classList.toggle('os-classic', l === 'classic');
-        b.classList.toggle('os-nova', l === 'nova');   // Nova is an Office-style layout too: the page and panes stay, and Nova draws its own chrome (nova.js)
+        b.classList.toggle('os-nova', l === 'nova' || CALM_LAYOUTS.indexOf(l) >= 0);   // Nova is an Office-style layout too: the page and panes stay, and Nova draws its own chrome (nova.js)
         try { window.dispatchEvent(new CustomEvent('os-layout', { detail: l })); } catch (e) {}
         b.classList.toggle('os-dark', !!prefs.dark);
         b.classList.toggle('os-no-anim', !prefs.anim);
@@ -884,7 +886,7 @@
     }
 
     function setLayout(l) {
-        l = l === 'classic' || (l === 'nova' && cfg.nova && window.WriteoutNova && !document.body.classList.contains('os-phone')) ? l : 'office';
+        l = l === 'classic' || ((l === 'nova' || CALM_LAYOUTS.indexOf(l) >= 0) && cfg.nova && window.WriteoutNova && !document.body.classList.contains('os-phone')) ? l : 'office';
         // a phone page whose Classic style is a separate mobile app (Writeout and Bitbook): Classic goes there
         const classicUrl = document.documentElement.getAttribute('data-os-classic-url');
         if (l === 'classic' && classicUrl) {
@@ -893,7 +895,7 @@
             return;
         }
         if (currentLayout() === l && document.body.classList.contains(l === 'classic' ? 'os-classic' : 'os-office') && document.body.classList.contains('os-nova') === (l === 'nova')) {
-            toast(l === 'nova' ? 'Already in the Nova layout!' : l === 'office' ? 'Already in the ' + cfg.officeName + ' layout!' : 'Already in ' + cfg.app + ' Classic!');
+            toast(CALM_LAYOUTS.indexOf(l) >= 0 ? 'Already in the ' + l.charAt(0).toUpperCase() + l.slice(1) + ' layout!' : l === 'nova' ? 'Already in the Nova layout!' : l === 'office' ? 'Already in the ' + cfg.officeName + ' layout!' : 'Already in ' + cfg.app + ' Classic!');
             syncLayoutCards();
             return;
         }
@@ -906,7 +908,7 @@
             syncLayoutCards();
             try { if (cfg.onLayout) cfg.onLayout(l); } catch (e) { console.error(e); }
             window.dispatchEvent(new Event('resize'));
-            toast(l === 'nova' ? 'Nova layout: a tool dock, floating panels and a format capsule over the page!' : l === 'office' ? cfg.officeName + ' layout: ribbon, tabs and a status bar!' : (cfg.classicToast || cfg.app + ' Classic: the original glassy layout!'));
+            toast(CALM_LAYOUTS.indexOf(l) >= 0 ? l.charAt(0).toUpperCase() + l.slice(1) + ' layout: the Nova dock and panels with a calm look, neutral surfaces and one quiet accent!' : l === 'nova' ? 'Nova layout: a tool dock, floating panels and a format capsule over the page!' : l === 'office' ? cfg.officeName + ' layout: ribbon, tabs and a status bar!' : (cfg.classicToast || cfg.app + ' Classic: the original glassy layout!'));
         };
         if (!animOn()) { swap(); return; }
         const cur = el('div', 'os-curtain', '<img src="' + esc(cfg.icon) + '" alt="">');
@@ -934,7 +936,7 @@
         [
             { id: 'office', name: cfg.officeName, hint: cfg.officeHint || ('A ribbon, tabs and a status bar, like ' + cfg.officeName + '!') },
             { id: 'classic', name: cfg.app + ' Classic', hint: cfg.classicHint || ('The original ' + cfg.app + ': glass sidebars, gel buttons and floating orbs!') }
-        ].concat(cfg.nova && window.WriteoutNova && !document.body.classList.contains('os-phone') ? [{ id: 'nova', name: 'Nova', hint: 'A slim tool dock, flat soft buttons, floating panels and a format capsule over the page!' }] : []).forEach(function (c) {
+        ].concat(cfg.nova && window.WriteoutNova && !document.body.classList.contains('os-phone') ? [{ id: 'nova', name: 'Nova', hint: 'A slim tool dock, flat soft buttons, floating panels and a format capsule over the page!' }] : []).concat(cfg.nova && window.WriteoutNova && !document.body.classList.contains('os-phone') ? [{ id: 'twilight', name: 'Twilight', hint: 'Calm and dark: soft dusk blues, thin outlines and one quiet accent!' }, { id: 'graphite', name: 'Graphite', hint: 'Calm and dark: neutral grays with a warm accent!' }, { id: 'dawn', name: 'Dawn', hint: 'Calm and light: warm paper tones and a muted teal!' }] : []).forEach(function (c) {
             const b = el('button', 'os-lay-card', thumbHTML(c.id) + '<b>' + esc(c.name) + '</b><span>' + esc(c.hint) + '</span>');
             b.type = 'button';
             b.dataset.layout = c.id;
@@ -1170,6 +1172,9 @@
                     { label: cfg.officeName, icon: 'layout', checked: currentLayout() === 'office', run: function () { setLayout('office'); } },
                     { label: cfg.app + ' Classic', icon: 'sparkle', checked: currentLayout() === 'classic', run: function () { setLayout('classic'); } },
                     cfg.nova && window.WriteoutNova && !document.body.classList.contains('os-phone') ? { label: 'Nova', icon: 'layout', checked: currentLayout() === 'nova', run: function () { setLayout('nova'); } } : null,
+                    cfg.nova && window.WriteoutNova && !document.body.classList.contains('os-phone') ? { label: 'Twilight', icon: 'layout', checked: currentLayout() === 'twilight', run: function () { setLayout('twilight'); } } : null,
+                    cfg.nova && window.WriteoutNova && !document.body.classList.contains('os-phone') ? { label: 'Graphite', icon: 'layout', checked: currentLayout() === 'graphite', run: function () { setLayout('graphite'); } } : null,
+                    cfg.nova && window.WriteoutNova && !document.body.classList.contains('os-phone') ? { label: 'Dawn', icon: 'layout', checked: currentLayout() === 'dawn', run: function () { setLayout('dawn'); } } : null,
                     { sep: true },
                     { label: 'Settings…', icon: 'gear', run: function () { openBackstage('settings'); } }
                 ]);

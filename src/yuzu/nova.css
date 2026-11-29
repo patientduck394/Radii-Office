@@ -369,16 +369,29 @@ body.os-nova .rd-cur { border-color: var(--nv-primary); background: color-mix(in
 body.os-nova .os-bs-nav button.on { background: color-mix(in srgb, var(--nv-primary) 16%, var(--nv-card)) !important; border: 1.5px solid var(--nv-primary) !important; box-shadow: none !important; text-shadow: none; color: color-mix(in srgb, var(--nv-primary) 80%, #000) !important; }
 body.os-nova.nv-dark .os-bs-nav button.on { color: color-mix(in srgb, var(--nv-primary) 40%, #fff) !important; }
 
-/* ================= themes in the Office layout (Settings > Theme), the same four as Nova's menu ================= */
-body.os-office:not(.os-pool):not(.os-classic):not(.os-nova).os-th-poolside { --os-accent: #22d3ee; --os-accent-d: #0fb5cf; --os-accent-l: #0a4a5c; --os-title: #22d3ee; --os-gel1: #67e8f9; --os-gel2: #0fb5cf; --os-glow: rgba(34, 211, 238, .35); --os-ribbon: #07394a; --os-ribbon-line: #14566a; --os-ui: #031f27; --os-text: #d6f4fa; --os-dim: #8fc3cf; --os-hover: #0d4b5e; --os-on: #0e5568; --os-menu: #07394a; --os-menu-line: #14566a; --os-field: #052c38; --os-field-line: #1a647a; }
-body.os-office:not(.os-pool):not(.os-classic):not(.os-nova).os-th-twilight { --os-accent: #8aa4ff; --os-accent-d: #6f89ea; --os-accent-l: #252c4a; --os-title: #8aa4ff; --os-gel1: #9db2ff; --os-gel2: #6f89ea; --os-glow: rgba(138, 164, 255, .3); --os-ribbon: #1d2132; --os-ribbon-line: #2c3248; --os-ui: #151824; --os-text: #dfe3f0; --os-dim: #99a1b8; --os-hover: #2a3048; --os-on: #2c3556; --os-menu: #1f2335; --os-menu-line: #30364d; --os-field: #171a28; --os-field-line: #3a4160; }
-body.os-office:not(.os-pool):not(.os-classic):not(.os-nova).os-th-graphite { --os-accent: #d6a35c; --os-accent-d: #b98840; --os-accent-l: #2c2619; --os-title: #d6a35c; --os-gel1: #e2b877; --os-gel2: #b98840; --os-glow: rgba(214, 163, 92, .28); --os-ribbon: #1d1e20; --os-ribbon-line: #2d2e31; --os-ui: #141516; --os-text: #e4e5e7; --os-dim: #9a9ca1; --os-hover: #2b2c2f; --os-on: #3a3223; --os-menu: #1f2022; --os-menu-line: #303134; --os-field: #161718; --os-field-line: #3b3c40; }
-body.os-office:not(.os-pool):not(.os-classic):not(.os-nova).os-th-dawn { --os-accent: #3f7d8c; --os-accent-d: #326a78; --os-accent-l: #e1eef1; --os-title: #3f7d8c; --os-gel1: #6aa8b6; --os-gel2: #3f7d8c; --os-glow: rgba(63, 125, 140, .25); --os-ribbon: #fffdf9; --os-ribbon-line: #e3ded4; --os-ui: #efebe4; --os-text: #2b2a28; --os-dim: #77736b; --os-hover: #ece7de; --os-on: #dcebee; --os-menu: #fffdf9; --os-menu-line: #e3ded4; --os-field: #fffdf9; --os-field-line: #d4cec2; }
-.os-th-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 6px 0 18px; }
-.os-th-card { display: grid; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 12px; cursor: pointer; font: inherit; color: var(--os-text); background: var(--os-menu, #fff); border: 1px solid var(--os-menu-line, #e1e1e1); transition: transform .15s ease, border-color .15s ease; }
-.os-th-card:hover { transform: translateY(-2px); border-color: var(--os-accent, #185abd); }
-.os-th-card.on { border-color: var(--os-accent, #185abd); box-shadow: 0 0 0 1px var(--os-accent, #185abd); }
-.os-th-card b { font-size: 14px; }
-.os-th-card > span:last-child { font-size: 12px; color: var(--os-dim, #666); line-height: 1.35; }
-.os-th-sw { display: flex; gap: 4px; margin-bottom: 4px; }
-.os-th-sw i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .4); }
+/* ---------- the Twilight, Graphite and Dawn layout cards (Nova's thumbnail in their palettes) ---------- */
+.os-lt-twilight { background: #eceef4; }
+.os-lt-twilight .lt-orb, .os-lt-twilight .lt-list, .os-lt-twilight .lt-strip, .os-lt-twilight .lt-note, .os-lt-twilight .lt-slide { display: none; }
+.os-lt-twilight .lt-side { left: 0; top: 0; bottom: 0; width: 20px; background: #fff; border-right: 1.5px solid #dfe3ec; }
+.os-lt-twilight .lt-side::before { content: ""; position: absolute; left: 4px; right: 4px; top: 8px; height: 10px; border-radius: 4px; border: 1.5px solid var(--nv-primary); background: #dbeafe; box-shadow: 0 16px 0 -1px #ccfbf1, 0 32px 0 -1px #fef3c7, 0 48px 0 -1px #ede9fe, 0 16px 0 0 #0d9488; }
+.os-lt-twilight .lt-bar { left: 26px; right: 6px; top: 6px; height: 12px; border-radius: 7px; background: #fff; border: 1.5px solid #dfe3ec; }
+.os-lt-twilight .lt-page { left: 50%; top: 34px; width: 70px; margin-left: -26px; bottom: -6px; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); background-image: repeating-linear-gradient(transparent 0 7px, #dfe3ec 7px 8px); }
+.os-lt-twilight .lt-page::before { content: ""; position: absolute; left: 6px; right: 6px; top: -12px; height: 10px; border-radius: 6px; border: 1.5px solid var(--nv-primary); background: #dbeafe; }
+.os-lt-graphite { background: #eceef4; }
+.os-lt-graphite .lt-orb, .os-lt-graphite .lt-list, .os-lt-graphite .lt-strip, .os-lt-graphite .lt-note, .os-lt-graphite .lt-slide { display: none; }
+.os-lt-graphite .lt-side { left: 0; top: 0; bottom: 0; width: 20px; background: #fff; border-right: 1.5px solid #dfe3ec; }
+.os-lt-graphite .lt-side::before { content: ""; position: absolute; left: 4px; right: 4px; top: 8px; height: 10px; border-radius: 4px; border: 1.5px solid var(--nv-primary); background: #dbeafe; box-shadow: 0 16px 0 -1px #ccfbf1, 0 32px 0 -1px #fef3c7, 0 48px 0 -1px #ede9fe, 0 16px 0 0 #0d9488; }
+.os-lt-graphite .lt-bar { left: 26px; right: 6px; top: 6px; height: 12px; border-radius: 7px; background: #fff; border: 1.5px solid #dfe3ec; }
+.os-lt-graphite .lt-page { left: 50%; top: 34px; width: 70px; margin-left: -26px; bottom: -6px; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); background-image: repeating-linear-gradient(transparent 0 7px, #dfe3ec 7px 8px); }
+.os-lt-graphite .lt-page::before { content: ""; position: absolute; left: 6px; right: 6px; top: -12px; height: 10px; border-radius: 6px; border: 1.5px solid var(--nv-primary); background: #dbeafe; }
+.os-lt-dawn { background: #eceef4; }
+.os-lt-dawn .lt-orb, .os-lt-dawn .lt-list, .os-lt-dawn .lt-strip, .os-lt-dawn .lt-note, .os-lt-dawn .lt-slide { display: none; }
+.os-lt-dawn .lt-side { left: 0; top: 0; bottom: 0; width: 20px; background: #fff; border-right: 1.5px solid #dfe3ec; }
+.os-lt-dawn .lt-side::before { content: ""; position: absolute; left: 4px; right: 4px; top: 8px; height: 10px; border-radius: 4px; border: 1.5px solid var(--nv-primary); background: #dbeafe; box-shadow: 0 16px 0 -1px #ccfbf1, 0 32px 0 -1px #fef3c7, 0 48px 0 -1px #ede9fe, 0 16px 0 0 #0d9488; }
+.os-lt-dawn .lt-bar { left: 26px; right: 6px; top: 6px; height: 12px; border-radius: 7px; background: #fff; border: 1.5px solid #dfe3ec; }
+.os-lt-dawn .lt-page { left: 50%; top: 34px; width: 70px; margin-left: -26px; bottom: -6px; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); background-image: repeating-linear-gradient(transparent 0 7px, #dfe3ec 7px 8px); }
+.os-lt-dawn .lt-page::before { content: ""; position: absolute; left: 6px; right: 6px; top: -12px; height: 10px; border-radius: 6px; border: 1.5px solid var(--nv-primary); background: #dbeafe; }
+.os-lt-twilight { background: #151824; } .os-lt-twilight .lt-side { background: #1d2132; border-right-color: #2c3248; } .os-lt-twilight .lt-side::before { border-color: #8aa4ff; } .os-lt-twilight .lt-bar { background: #1d2132; border-color: #2c3248; } .os-lt-twilight .lt-page::before { border-color: #8aa4ff; }
+.os-lt-graphite { background: #141516; } .os-lt-graphite .lt-side { background: #1d1e20; border-right-color: #2d2e31; } .os-lt-graphite .lt-side::before { border-color: #d6a35c; } .os-lt-graphite .lt-bar { background: #1d1e20; border-color: #2d2e31; } .os-lt-graphite .lt-page::before { border-color: #d6a35c; }
+.os-lt-dawn { background: #efebe4; } .os-lt-dawn .lt-side { background: #fffdf9; border-right-color: #e3ded4; } .os-lt-dawn .lt-side::before { border-color: #3f7d8c; } .os-lt-dawn .lt-bar { background: #fffdf9; border-color: #e3ded4; } .os-lt-dawn .lt-page::before { border-color: #3f7d8c; }
+body.nv-calm .nv-theme-btn { display: none; }

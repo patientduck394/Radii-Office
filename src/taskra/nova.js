@@ -491,7 +491,7 @@
             ], { side: 'right' });
             e.stopPropagation();
         });
-        const theme = dockButton('', document.body.classList.contains('nv-dark') ? 'sun' : 'moon', 'Theme', 'Choose a theme'); theme.style.setProperty('--nv-c', 'var(--nv-primary)');
+        const theme = dockButton('', document.body.classList.contains('nv-dark') ? 'sun' : 'moon', 'Theme', 'Choose a theme'); theme.style.setProperty('--nv-c', 'var(--nv-primary)'); theme.classList.add('nv-theme-btn');
         theme.addEventListener('click', function (e) {
             openPop(theme, [{ header: 'Theme' }].concat(THEMES.map(function (t) {
                 return { label: t[1], icon: t[2], checked: themeNow() === t[0], run: function () { setTheme(t[0]); theme.querySelector('svg').outerHTML = ic(document.body.classList.contains('nv-dark') ? 'sun' : 'moon'); } };
@@ -557,43 +557,8 @@
         });
         setPinned(pinned);
     }
-    // ---- themes in every layout: the Office layout gets them as color tokens, and Settings has a Theme section (the dock menu is only in Nova) ----
-    const OS_THEMES = [['light', 'Default', ['#eceef4', '#0284c7', '#1b2133'], 'The usual light look'], ['poolside', 'Poolside', ['#031f27', '#22d3ee', '#d6f4fa'], 'Deep pool teal, cyan and bright outlines'],
-        ['twilight', 'Twilight', ['#151824', '#8aa4ff', '#dfe3f0'], 'Calm: soft dusk blues, one quiet accent'], ['graphite', 'Graphite', ['#141516', '#d6a35c', '#e4e5e7'], 'Calm: neutral grays, a warm accent'], ['dawn', 'Dawn', ['#efebe4', '#3f7d8c', '#2b2a28'], 'Calm and light: warm paper, a muted teal']];
-    const OS_CLASSES = ['poolside', 'twilight', 'graphite', 'dawn'];
-    const appKey = function () { return (cfg && cfg.key) || (location.pathname.split('/').filter(Boolean)[0] || 'writeout').replace(/[^a-z]/g, '') || 'writeout'; };
-    function savedThemeId() { try { return localStorage.getItem(appKey() + '_nova_theme'); } catch (e) { return null; } }
-    function applyOs(id) { OS_CLASSES.forEach(function (t) { document.body.classList.toggle('os-th-' + t, t === id); }); }
-    function paintThemeCards() { const cur = savedThemeId() || 'light'; document.querySelectorAll('.os-th-card').forEach(function (c) { c.classList.toggle('on', c.dataset.th === cur || (cur === 'dark' && c.dataset.th === 'light' && false)); }); }
-    function chooseTheme(id) {
-        try { localStorage.setItem(appKey() + '_nova_theme', id); localStorage.setItem(appKey() + '_nova_dark', id === 'poolside' || id === 'twilight' || id === 'graphite' ? '1' : '0'); } catch (e) {}
-        applyOs(id);
-        if (on) setTheme(id);
-        paintThemeCards();
-    }
-    function addThemeSection() {
-        const cards = document.querySelector('#os-backstage .os-lay-cards');   // the visible Settings page (Writeout also keeps a hidden Classic dialog with its own layout cards)
-        if (!cards || document.querySelector('#os-backstage .os-th-wrap')) return;
-        const wrap = el('div', 'os-th-wrap');
-        wrap.appendChild(el('h2', null, 'Theme'));
-        const grid = el('div', 'os-th-cards');
-        OS_THEMES.forEach(function (t) {
-            const b = el('button', 'os-th-card', '<span class="os-th-sw"><i style="background:' + t[2][0] + '"></i><i style="background:' + t[2][1] + '"></i><i style="background:' + t[2][2] + '"></i></span><b>' + esc(t[1]) + '</b><span>' + esc(t[3]) + '</span>');
-            b.type = 'button'; b.dataset.th = t[0];
-            b.addEventListener('click', function () { chooseTheme(t[0]); });
-            grid.appendChild(b);
-        });
-        wrap.appendChild(grid);
-        cards.parentNode.insertBefore(wrap, cards.nextSibling);
-        paintThemeCards();
-    }
-    let thQueued = false;
-    new MutationObserver(function () { if (thQueued) return; thQueued = true; requestAnimationFrame(function () { thQueued = false; addThemeSection(); }); }).observe(document.documentElement, { childList: true, subtree: true });
-    function bootTheme() { const s = savedThemeId(); if (s) applyOs(s); }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootTheme); else bootTheme();
-
     // Themes: Light and Dark, plus three calm ones (neutral surfaces, quiet outlines, one accent): Twilight, Graphite and Dawn
-    const THEMES = [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['poolside', 'Poolside', 'moon'], ['twilight', 'Twilight', 'moon'], ['graphite', 'Graphite', 'moon'], ['dawn', 'Dawn', 'sun']];
+    const THEMES = [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['poolside', 'Poolside', 'moon']];   // the dock's Theme menu (Twilight, Graphite and Dawn are layouts)
     const CALM = ['twilight', 'graphite', 'dawn'];
     const NAMED = ['poolside'].concat(CALM);   // every theme that has its own class
     function themeNow() {
@@ -603,7 +568,6 @@
     }
     function setTheme(id, quiet) {
         const b = document.body;
-        applyOs(id);
         NAMED.forEach(function (t) { b.classList.toggle('nv-th-' + t, t === id); });
         b.classList.toggle('nv-calm', CALM.indexOf(id) >= 0);
         b.classList.toggle('nv-dark', id === 'dark' || id === 'poolside' || id === 'twilight' || id === 'graphite');
@@ -629,6 +593,7 @@
         const out = [{ id: 'office', name: cfg.officeName || 'Office', label: 'Switch to the ' + (cfg.officeName || 'Office') + ' layout' }];
         if (cfg.key === 'writeout' || cfg.key === 'bitbook') out.push({ id: 'pool', name: 'Poolside', label: 'Switch to the Poolside layout' });
         out.push({ id: 'nova', name: 'Nova', label: 'Switch to the Nova layout' });
+        CALM.forEach(function (c) { out.push({ id: c, name: c.charAt(0).toUpperCase() + c.slice(1), label: 'Switch to the ' + c.charAt(0).toUpperCase() + c.slice(1) + ' layout' }); });
         out.push({ id: 'classic', name: cfg.app + ' Classic', label: 'Switch to ' + cfg.app + ' Classic' });
         return out;
     }
@@ -667,7 +632,15 @@
         Object.keys(nodes).forEach(function (k) { delete nodes[k]; });
     }
 
-    window.addEventListener('os-layout', function (e) { if (e.detail === 'nova') enter(); else leave(); });
+    // the calm layouts are Nova with a quiet look of their own: neutral surfaces, thin outlines, one accent
+    function applyNovaTheme(layoutId) {
+        if (CALM.indexOf(layoutId) >= 0) { setTheme(layoutId, true); return; }
+        let t = null; try { t = localStorage.getItem(keyOf('theme')); } catch (e) {}
+        setTheme(t === 'dark' || t === 'poolside' ? t : 'light', true);
+    }
+    window.addEventListener('os-layout', function (e) {
+        if (e.detail === 'nova' || CALM.indexOf(e.detail) >= 0) { enter(); if (on) applyNovaTheme(e.detail); } else leave();
+    });
     document.addEventListener('mousedown', function (e) {
         if (popEl && !popEl.contains(e.target) && !(popAnchor && popAnchor.contains(e.target))) closePop();
         if (on && panelTab && !pinned && nodes.panel && !nodes.panel.contains(e.target) && !(nodes.dock && nodes.dock.contains(e.target)) && !(popEl && popEl.contains(e.target)) && !e.target.closest('.os-dlg-back, .nv-pal-back')) closePanel(true);
