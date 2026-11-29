@@ -384,7 +384,6 @@ body.os-tw {
 }
 body.os-tw #os-top, body.os-tw #os-status { display: none !important; }
 body.os-tw.os-office { padding-top: 66px; box-sizing: border-box; }
-body.os-tw #sidebar, body.os-tw #format-sidebar { background: var(--tw-card) !important; color: var(--tw-ink); border-color: var(--tw-line) !important; }
 body.os-tw .ambient-droplet { display: none; }
 
 #tw-pill { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2000; display: flex; align-items: center; gap: 4px; height: 46px; padding: 0 8px 0 6px; max-width: calc(100vw - 24px);
@@ -436,3 +435,30 @@ body.os-tw .ambient-droplet { display: none; }
 /* the app's own side pane, readable in every palette */
 body.os-tw #sidebar :is(h1, h2, h3, h4, h5, label, .section-title, .sidebar-title):not(.outline-item *) { color: var(--tw-ink) !important; }
 body.os-tw #sidebar .outline-item:not(.active) { color: var(--tw-dim); }
+
+/* ---------- Twilight / Graphite / Dawn: the side pane is a rounded card, and everything inside it matches the pill ---------- */
+body.os-tw #sidebar, body.os-tw #format-sidebar { background: var(--tw-card) !important; color: var(--tw-ink) !important; border: 1px solid var(--tw-line) !important; border-radius: 18px !important; box-shadow: none !important; margin: 4px 0 12px 12px !important; overflow: hidden; }
+body.os-tw #sidebar::before { color: var(--tw-ink) !important; font: 700 13px var(--tw-font) !important; letter-spacing: .01em; padding: 14px 16px 2px !important; }
+body.os-tw #sidebar .side-scroll-box { padding: 6px 12px 12px !important; }
+body.os-tw #sidebar .outline-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 6px; padding: 0 0 6px; border-bottom: 1px solid var(--tw-line) !important; }
+body.os-tw #sidebar .outline-heading { margin: 0 !important; padding: 0 !important; border: 0 !important; font: 700 10.5px var(--tw-font) !important; letter-spacing: .08em; text-transform: uppercase; color: var(--tw-dim) !important; text-shadow: none !important; background: none !important; }
+body.os-tw #sidebar .outline-toggle { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 9px; border: 1px solid var(--tw-line) !important; background: transparent !important; color: var(--tw-dim) !important; box-shadow: none !important; cursor: pointer; transition: background .15s ease, color .15s ease; }
+body.os-tw #sidebar .outline-toggle:hover { background: var(--tw-hover) !important; color: var(--tw-ink) !important; }
+body.os-tw #sidebar .outline-item { background: transparent !important; background-image: none !important; border: 1px solid transparent !important; border-radius: 10px !important; color: var(--tw-dim) !important; box-shadow: none !important; text-shadow: none !important; padding: 8px 10px; font: 600 13px var(--tw-font); transform: none !important; }
+body.os-tw #sidebar .outline-item:hover { background: var(--tw-hover) !important; color: var(--tw-ink) !important; }
+body.os-tw #sidebar .outline-item.active { background: var(--tw-hover) !important; color: var(--tw-ink) !important; border-color: color-mix(in srgb, var(--tw-accent) 55%, var(--tw-line)) !important; }
+body.os-tw #sidebar .outline-empty { color: var(--tw-dim) !important; font: 500 12.5px var(--tw-font); }
+
+/* ---------- the tray: each group is ONE connected cluster, the tools inside it share a surface ---------- */
+#tw-tray .tw-items { padding: 6px; border-radius: 14px; background: color-mix(in srgb, var(--tw-card) 72%, var(--tw-ink) 6%); gap: 4px; }
+#tw-tray .nv-t, #tw-tray .nv-gi { border-color: transparent !important; background: transparent !important; }
+#tw-tray .nv-t:hover, #tw-tray .nv-gi:hover { background: var(--tw-hover) !important; }
+#tw-tray .nv-t.on, #tw-tray .nv-gi.on { border-color: color-mix(in srgb, var(--tw-accent) 60%, transparent) !important; }
+#tw-tray .nv-sel, #tw-tray .nv-number { border-color: var(--tw-line) !important; background: color-mix(in srgb, var(--tw-card) 80%, var(--tw-ink) 8%) !important; }
+
+/* ---------- the Visual | Source switch, in the same pill style ---------- */
+body.os-tw .kd-modes { position: fixed !important; right: 14px !important; bottom: 12px !important; left: auto !important; top: auto !important; transform: none !important; z-index: 1500; display: flex !important; gap: 2px; padding: 3px !important; border-radius: 999px !important; background: color-mix(in srgb, var(--tw-card) 90%, transparent) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--tw-line) !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .2) !important; font: 600 12px var(--tw-font) !important; }
+body.os-tw .kd-modes button { display: inline-flex; align-items: center; gap: 6px; border: 0 !important; background: transparent !important; color: var(--tw-dim) !important; border-radius: 999px !important; padding: 7px 14px !important; font: inherit !important; cursor: pointer; box-shadow: none !important; text-shadow: none !important; transition: color .15s ease, background .15s ease; }
+body.os-tw .kd-modes button:hover { color: var(--tw-ink) !important; background: var(--tw-hover) !important; }
+body.os-tw .kd-modes button[aria-pressed="true"] { color: var(--tw-ink) !important; background: var(--tw-hover) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tw-accent) 55%, transparent) !important; }
+body.os-tw .kd-modes .nv-mic { width: 15px; height: 15px; }

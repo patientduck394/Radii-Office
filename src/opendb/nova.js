@@ -711,6 +711,7 @@
         document.addEventListener('mousedown', tw.outside, true);
         document.addEventListener('keydown', tw.esc);
         document.body.classList.add('tw-on');
+        paintModes(); setTimeout(paintModes, 500); setTimeout(paintModes, 1500);   // the Visual | Source switch gets icons too
         twFoot();
         twTimer = setInterval(function () { if (!document.hidden) sync(); }, 1200);
     }
@@ -723,6 +724,7 @@
         document.removeEventListener('keydown', tw.esc);
         ['pill', 'tray', 'foot'].forEach(function (k) { if (tw[k]) { tw[k].remove(); tw[k] = null; } });
         document.body.classList.remove('tw-on', 'tw-open');
+        paintModes(true);
     }
 
     // the old calm-theme helper below is no longer used by the layouts (they have their own structure now)

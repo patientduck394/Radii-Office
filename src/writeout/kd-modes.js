@@ -57,8 +57,7 @@
     bar.className = 'kd-modes';
     bar.setAttribute('role', 'group');
     bar.setAttribute('aria-label', 'Editing mode');
-    bar.innerHTML = '<button type="button" data-m="view" title="View: read the page, fully formatted (no editing)">👁 View</button>' +
-        '<button type="button" data-m="visual" title="Visual: edit the formatted page">✏️ Visual</button>' +
+    bar.innerHTML = '<button type="button" data-m="visual" title="Visual: edit the formatted page">✏️ Visual</button>' +
         '<button type="button" data-m="source" title="Source: edit the page as Keydown text">&lt;/&gt; Source</button>';
     bar.addEventListener('mousedown', function (e) { e.preventDefault(); });
     bar.addEventListener('click', function (e) { const b = e.target.closest('[data-m]'); if (b) set(b.dataset.m); });
@@ -571,6 +570,7 @@
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, function () { scrollToken++; }, true); });
     let busy = Promise.resolve();
     function set(m) {
+        if (m === 'view') m = 'visual';   // View mode was removed (it only blocked editing): old links and saved choices open Visual
         if (!/^(view|visual|source)$/.test(m) || m === mode) return busy;
         const from = mode;
         busy = busy.then(function () {
@@ -638,6 +638,7 @@
     setTimeout(function () {
         let m = 'visual';
         try { m = localStorage.getItem(KEY) || 'visual'; } catch (e) {}
+        if (m === 'view') m = 'visual';
         if (m !== 'visual') set(m);
     }, 900);
 })();
