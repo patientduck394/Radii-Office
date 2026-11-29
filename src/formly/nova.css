@@ -484,3 +484,8 @@ body.os-tw .kd-modes .nv-mic { width: 15px; height: 15px; }
 body.tw-on .nv-pop, body.tw-on .nv-pop * { z-index: auto; }
 body.tw-on .nv-pop { z-index: 2147482000 !important; }
 body.tw-on .nv-pal-back { z-index: 2147481000 !important; }
+
+/* the little dropdown arrow on a tool sits AFTER its label (Nova pins it to the corner of a big button, which landed on the text in the compact chips) */
+#tw-tray .nv-car { position: static !important; display: inline-flex; align-items: center; margin: 0 -2px 0 2px; opacity: .75; width: auto; height: auto; }
+#tw-tray .nv-car .nv-ic { width: 13px !important; height: 13px !important; }
+#tw-tray .nv-split { display: inline-flex; align-items: stretch; gap: 2px; }
