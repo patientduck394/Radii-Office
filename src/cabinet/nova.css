@@ -23,6 +23,18 @@ body.os-nova.nv-dark {
     --os-accent: color-mix(in srgb, var(--nv-primary) 60%, #fff); --os-accent-d: var(--nv-primary); --os-accent-l: color-mix(in srgb, var(--nv-primary) 35%, #000);
 }
 
+/* ---------- calm themes: Twilight, Graphite, Dawn. Neutral surfaces do the work, outlines stay quiet, and one accent marks what is selected ---------- */
+/* Poolside: the original cyan, blue and orange look (deep pool teal, a cyan accent), not a calm theme: the tools keep their own colors */
+body.os-nova.nv-th-poolside { --nv-desk: #031f27; --nv-card: #07394a; --nv-ink: #d6f4fa; --nv-dim: #8fc3cf; --nv-line: #14566a; --nv-primary: #22d3ee; --nv-primary-d: #0fb5cf; --nv-primary-l: #0a4a5c; --nv-shadow: 0 10px 30px rgba(0, 10, 16, 0.55), 0 2px 6px rgba(0, 10, 16, 0.35); }
+body.os-nova.nv-th-twilight { --nv-desk: #151824; --nv-card: #1d2132; --nv-ink: #dfe3f0; --nv-dim: #99a1b8; --nv-line: #2c3248; --nv-primary: #8aa4ff; --nv-primary-d: #6f89ea; --nv-primary-l: #252c4a; --nv-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+body.os-nova.nv-th-graphite { --nv-desk: #141516; --nv-card: #1d1e20; --nv-ink: #e4e5e7; --nv-dim: #9a9ca1; --nv-line: #2d2e31; --nv-primary: #d6a35c; --nv-primary-d: #b98840; --nv-primary-l: #2c2619; --nv-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
+body.os-nova.nv-th-dawn { --nv-desk: #efebe4; --nv-card: #fffdf9; --nv-ink: #2b2a28; --nv-dim: #77736b; --nv-line: #e3ded4; --nv-primary: #3f7d8c; --nv-primary-d: #326a78; --nv-primary-l: #e1eef1; --nv-shadow: 0 6px 20px rgba(60, 50, 30, 0.10); }
+/* every tool had its own bright color and a bold outline: in a calm theme they all share one neutral, thin outline, and only what is on or open takes the accent */
+body.os-nova.nv-calm [class*="nv-"], body.os-nova.nv-calm #os-top * { --nv-c: var(--nv-dim) !important; --c: var(--nv-dim) !important; }
+body.os-nova.nv-calm .nv-t, body.os-nova.nv-calm .nv-d, body.os-nova.nv-calm .nv-sel, body.os-nova.nv-calm .nv-number, body.os-nova.nv-calm .nv-gi, body.os-nova.nv-calm .nv-pi, body.os-nova.nv-calm .nv-panel, body.os-nova.nv-calm .nv-panel-h { border-color: var(--nv-line) !important; border-width: 1px !important; }
+body.os-nova.nv-calm .nv-t.on, body.os-nova.nv-calm .nv-t.nv-open, body.os-nova.nv-calm .nv-d.on, body.os-nova.nv-calm .nv-gi.on, body.os-nova.nv-calm .nv-pi.on { --c: var(--nv-primary) !important; border-color: color-mix(in srgb, var(--nv-primary) 45%, var(--nv-line)) !important; }
+body.os-nova.nv-calm .nv-t:hover, body.os-nova.nv-calm .nv-d:hover { transform: none; }
+
 /* ---------- the frame: dock | bar + capsule + page | drawers ---------- */
 body.os-office.os-nova {
     background: var(--nv-desk) !important;

@@ -491,8 +491,13 @@
             ], { side: 'right' });
             e.stopPropagation();
         });
-        const theme = dockButton('', document.body.classList.contains('nv-dark') ? 'sun' : 'moon', 'Theme', 'Light or dark Nova'); theme.style.setProperty('--nv-c', 'var(--nv-primary)');
-        theme.addEventListener('click', function () { setDark(!document.body.classList.contains('nv-dark')); theme.querySelector('svg').outerHTML = ic(document.body.classList.contains('nv-dark') ? 'sun' : 'moon'); });
+        const theme = dockButton('', document.body.classList.contains('nv-dark') ? 'sun' : 'moon', 'Theme', 'Choose a theme'); theme.style.setProperty('--nv-c', 'var(--nv-primary)');
+        theme.addEventListener('click', function (e) {
+            openPop(theme, [{ header: 'Theme' }].concat(THEMES.map(function (t) {
+                return { label: t[1], icon: t[2], checked: themeNow() === t[0], run: function () { setTheme(t[0]); theme.querySelector('svg').outerHTML = ic(document.body.classList.contains('nv-dark') ? 'sun' : 'moon'); } };
+            })), { side: 'right' });
+            e.stopPropagation();
+        });
         const set = dockButton('', 'gear', 'More', 'Settings'); set.style.setProperty('--nv-c', '#64748b'); set.addEventListener('click', function () { OS.openBackstage('settings'); });
         [file, lay, theme, set].forEach(function (b) { end.appendChild(b); });
         dock.appendChild(end);
@@ -552,6 +557,23 @@
         });
         setPinned(pinned);
     }
+    // Themes: Light and Dark, plus three calm ones (neutral surfaces, quiet outlines, one accent): Twilight, Graphite and Dawn
+    const THEMES = [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['poolside', 'Poolside', 'moon'], ['twilight', 'Twilight', 'moon'], ['graphite', 'Graphite', 'moon'], ['dawn', 'Dawn', 'sun']];
+    const CALM = ['twilight', 'graphite', 'dawn'];
+    const NAMED = ['poolside'].concat(CALM);   // every theme that has its own class
+    function themeNow() {
+        const c = document.body.classList;
+        for (let i = 0; i < NAMED.length; i++) if (c.contains('nv-th-' + NAMED[i])) return NAMED[i];
+        return c.contains('nv-dark') ? 'dark' : 'light';
+    }
+    function setTheme(id, quiet) {
+        const b = document.body;
+        NAMED.forEach(function (t) { b.classList.toggle('nv-th-' + t, t === id); });
+        b.classList.toggle('nv-calm', CALM.indexOf(id) >= 0);
+        b.classList.toggle('nv-dark', id === 'dark' || id === 'poolside' || id === 'twilight' || id === 'graphite');
+        if (quiet) return;
+        try { localStorage.setItem(keyOf('theme'), id); localStorage.setItem(keyOf('dark'), b.classList.contains('nv-dark') ? '1' : '0'); } catch (e) {}
+    }
     function setDark(v) {
         document.body.classList.toggle('nv-dark', !!v);
         try { localStorage.setItem(keyOf('dark'), v ? '1' : '0'); } catch (e) {}
@@ -566,10 +588,10 @@
             b.innerHTML = ic(m[0], 'nv-mic') + '<span>' + m[1] + '</span>';
         });
     }
-    // the layouts this app has: Poolside only where the shell carries it (Writeout and Bitbook)
+    // the layouts this app has: Poolside only where the shell carries it (Bitbook; Writeout's Poolside layout was removed)
     function layoutChoices() {
         const out = [{ id: 'office', name: cfg.officeName || 'Office', label: 'Switch to the ' + (cfg.officeName || 'Office') + ' layout' }];
-        if (cfg.key === 'writeout' || cfg.key === 'bitbook') out.push({ id: 'pool', name: 'Poolside', label: 'Switch to the Poolside layout' });
+        if (cfg.key === 'bitbook') out.push({ id: 'pool', name: 'Poolside', label: 'Switch to the Poolside layout' });
         out.push({ id: 'nova', name: 'Nova', label: 'Switch to the Nova layout' });
         out.push({ id: 'classic', name: cfg.app + ' Classic', label: 'Switch to ' + cfg.app + ' Classic' });
         return out;
@@ -590,6 +612,8 @@
         paintModes(); setTimeout(paintModes, 500); setTimeout(paintModes, 1500);
         let dark = null; try { dark = localStorage.getItem(keyOf('dark')); } catch (e) {}
         document.body.classList.toggle('nv-dark', dark === '1' || (dark === null && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches));
+        let savedTheme = null; try { savedTheme = localStorage.getItem(keyOf('theme')); } catch (e) {}
+        if (savedTheme && THEMES.some(function (t) { return t[0] === savedTheme; })) setTheme(savedTheme, true);
         document.body.classList.add('nv-on');
         build();
         sync();
@@ -601,7 +625,7 @@
         clearInterval(timer);
         closePop(); closePalette(); paintModes(true);
         document.querySelectorAll('.nv').forEach(function (n) { n.remove(); });
-        document.body.classList.remove('nv-on', 'nv-panel-open', 'nv-pinned', 'nv-dark', 'nv-flow', 'nv-hascap');
+        document.body.classList.remove('nv-on', 'nv-panel-open', 'nv-pinned', 'nv-dark', 'nv-flow', 'nv-hascap', 'nv-calm', 'nv-th-poolside', 'nv-th-twilight', 'nv-th-graphite', 'nv-th-dawn');
         ['--nv-primary', '--nv-primary-d', '--nv-primary-l'].forEach(function (v) { document.body.style.removeProperty(v); });
         controls = []; panelControls = []; panelTab = null;
         Object.keys(nodes).forEach(function (k) { delete nodes[k]; });
