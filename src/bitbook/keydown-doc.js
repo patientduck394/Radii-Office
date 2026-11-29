@@ -2111,8 +2111,9 @@
     let rcIndex = null, rcUnique = null, rcOpen = null;
     const rcEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const rcPretty = (s) => String(s).replace(/(^|[-_ ])([a-z])/g, (m, a, b) => (a === '-' || a === '_' ? ' ' : a) + b.toUpperCase());
+    let rcBase = null;
     function rcBuild() {
-        if (rcIndex) return rcIndex;
+        if (rcBase) return rcBase;
         const out = [];
         try {
             styleCategories().forEach((cat) => cat.styles.forEach((st) => {
@@ -2128,8 +2129,40 @@
             const id = f[0] + '-' + (i + 1);
             out.push({ k: 'p:' + id, src: 'poolside', name: f[1] + ' · ' + pal, cat: cols[f[3]] || 'Poolside', syn: '@' + id + '@Text@', tag: 'span', cls: 'us-chip us-' + f[0] + ' us-' + id, hay: (f[1] + ' ' + pal + ' ' + id + ' poolside ' + (cols[f[3]] || '')).toLowerCase() });
         }));
-        rcIndex = out;
+        rcBase = out; rcIndex = out;
         return out;
+    }
+    // EVERYTHING the Keydown article lists (7,000+ tags: every chip cousin, Mark chip, Jelly design...): its bullets look like  * `++R?text++` ++R?red++
+    let rcDocs = null;
+    function rcLoadDocs(done) {
+        if (rcDocs) { done(); return; }
+        const rel = (n) => { try { return new URL('../opendb/data/entries/' + n, SCRIPT).href; } catch (e) { return '../opendb/data/entries/' + n; } };
+        const grab = (n) => fetch(rel(n)).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).catch(() => fetch('https://radii-office.com/opendb/data/entries/' + n).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }));
+        Promise.all(['keydown.kd', 'poolside-keydown.kd'].map((n) => grab(n).catch(() => ''))).then((texts) => {
+            const have = new Set(rcBuild().map((e) => e.syn));
+            rcDocs = [];
+            texts.forEach((t) => {
+                let head = 'Keydown docs';
+                String(t).replace(/\r/g, '').split('\n').forEach((line) => {
+                    let m = /^#{2,3} (.+)$/.exec(line);
+                    if (m) { head = m[1].replace(/\{[^}]*\}/g, '').trim(); return; }
+                    m = /^\* `([^`]+)`(?: (.*))?$/.exec(line);
+                    if (!m) return;
+                    const code = m[1], rest = m[2] || '';
+                    if (rest.indexOf('`') >= 0 || /-N@/.test(code) || have.has(code) || code.length > 80) return;
+                    have.add(code);
+                    const i = code.indexOf('text');
+                    const nm = /([A-Za-z][A-Za-z0-9 '\-]*[A-Za-z0-9])\W*$/.exec(rest);
+                    const e = { k: 'd:' + code, src: 'docs', name: (nm ? rcPretty(nm[1].trim()) + ' · ' : '') + head.replace(/ chips$/i, ' chip'), cat: head, syn: code,
+                        hay: (head + ' ' + code + ' ' + rest + ' docs').toLowerCase() };
+                    if (i >= 0) { e.open = code.slice(0, i); e.close = code.slice(i + 4); e.sample = code.replace('text', 'Sample'); }
+                    else e.sample = rest || code;
+                    rcDocs.push(e);
+                });
+            });
+            rcIndex = rcBuild().concat(rcUnique || [], rcDocs);
+            done();
+        });
     }
     function rcLoadUnique(done) {
         if (rcUnique) { done(); return; }
@@ -2143,7 +2176,7 @@
                 const id = f[0] + '-' + (i + 1);
                 rcUnique.push({ k: 'u:' + id, src: 'unique', name: f[1] + ' · ' + pal, cat: 'Unique Styles' + (f[3] && f[3] !== 'regular' ? ' · ' + rcPretty(f[3]) : ''), syn: '@' + id + '@Text@', tag: 'span', cls: 'us-chip us-' + f[0] + ' us-' + id, hay: (f[1] + ' ' + pal + ' ' + id + ' unique ' + (f[3] || '')).toLowerCase() });
             }));
-            rcIndex = rcBuild().concat(rcUnique);
+            rcIndex = rcBuild().concat(rcUnique, rcDocs || []);
             done();
         }).catch(() => { rcUnique = []; done(); });
     }
@@ -2178,8 +2211,10 @@
         if (mode !== 'source' && e.cls != null && e.tag) { applyStyle(range, e.tag, e.cls); return true; }
         const chosen = range.collapsed ? '' : range.toString();
         let text = e.syn;
-        if (e.src !== 'syntax') { text = (e.open != null ? e.open : e.syn.slice(0, e.syn.indexOf('Text'))) + (chosen || 'Text') + (e.close != null ? e.close : e.syn.slice(e.syn.indexOf('Text') + 4)); }
+        if (e.src === 'docs' && e.open == null) text = e.syn;
+        else if (e.src !== 'syntax') { text = (e.open != null ? e.open : e.syn.slice(0, e.syn.indexOf('Text'))) + (chosen || 'Text') + (e.close != null ? e.close : e.syn.slice(e.syn.indexOf('Text') + 4)); }
         document.execCommand('insertText', false, text);
+        if (mode !== 'source' && (e.src === 'docs' || e.src === 'poolside' || e.src === 'unique')) { try { formatLine(cv); } catch (x) {} }
         return true;
     }
     function recallOpen() {
@@ -2218,7 +2253,7 @@
         document.body.appendChild(ov);
         const input = ov.querySelector('input'), list = ov.querySelector('.rc-list'), tabsEl = ov.querySelector('.rc-tabs'), countEl = ov.querySelector('.rc-count');
         let filter = 'all', results = [], selIdx = 0;
-        const TABS = [['all', 'Everything'], ['syntax', 'Core syntax'], ['styles', 'Styles'], ['poolside', 'Poolside'], ['unique', 'Unique Styles']];
+        const TABS = [['all', 'Everything'], ['syntax', 'Core syntax'], ['styles', 'Styles'], ['poolside', 'Poolside'], ['unique', 'Unique Styles'], ['docs', 'More from the docs']];
         tabsEl.innerHTML = TABS.map((t) => '<button type="button" class="rc-tab' + (t[0] === 'all' ? ' on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('');
         const close = () => { ov.remove(); rcOpen = null; document.removeEventListener('keydown', onKey, true); if (cv) cv.focus(); };
         const insert = (e) => { rcRemember(e.k); close(); if (!rcInsert(e, saved) && root.alert) root.alert('Click in the page first!'); };
@@ -2226,7 +2261,7 @@
         function paint() {
             const raw = input.value.trim();
             const all = rcBuild();
-            const pool = (rcUnique && !rcIndex.includes(rcUnique[0]) ? all.concat(rcUnique) : all);
+            const pool = rcIndex;
             let items;
             if (!raw) {
                 const rec = rcRecent().map((k) => pool.find((e) => e.k === k)).filter(Boolean);
@@ -2238,9 +2273,9 @@
             }
             if (filter !== 'all') items = items.filter((e) => e.src === filter);
             const total = items.length;
-            results = items.slice(0, 60);
+            results = items.slice(0, 80);
             selIdx = 0;
-            countEl.textContent = (raw ? total + ' match' + (total === 1 ? '' : 'es') : 'Recent and popular') + (total > 60 ? ' (showing 60)' : '') + (rcUnique === null ? ' · loading Unique Styles...' : '');
+            countEl.textContent = (raw ? total + ' match' + (total === 1 ? '' : 'es') : 'Recent and popular') + (total > 80 ? ' (showing 80)' : '') + (rcUnique === null || rcDocs === null ? ' · loading every style...' : '');
             list.innerHTML = '';
             if (!results.length) { list.innerHTML = '<div class="rc-empty">Nothing matches "' + rcEsc(raw) + '". Try part of a style name, or the first characters of its syntax.</div>'; return; }
             results.forEach((e, i) => {
@@ -2279,6 +2314,7 @@
         paint();
         input.focus();
         rcLoadUnique(() => { if (rcOpen) paint(); });
+        rcLoadDocs(() => { if (rcOpen) paint(); });
     }
     if (typeof document !== 'undefined' && !root.__kdRecallKey) {
         root.__kdRecallKey = true;
