@@ -644,6 +644,13 @@
     const TW_NAMES = { home: 'Write', layout: 'Page', references: 'Cite' };
     function twLabel(t) { const doc = cfg && (cfg.key === 'writeout' || cfg.key === 'bitbook'); return doc && TW_NAMES[t.id] ? TW_NAMES[t.id] : (t.id === 'home' && !doc ? 'Home' : t.label); }
     function twCloseTray() { if (!tw.tray) return; closePop(); twControls = []; tw.tray.hidden = true; document.body.classList.remove('tw-open'); if (tw.tabs && twTab && tw.tabs[twTab]) tw.tabs[twTab].classList.remove('on'); twTab = null; }
+    // a tool, keeping the shape the app gave it: a "stack" is a column of tools, "rows" are lines of tools (Nova flattens them, which put small buttons next to big ones out of line)
+    function twItem(it, into) {
+        if (!it || it.sep) return null;
+        if (it.stack) { const d = el('div', 'tw-stack'); it.stack.forEach(function (x) { const n = twItem(x, into); if (n) d.appendChild(n); }); return d; }
+        if (it.rows) { const d = el('div', 'tw-rows'); it.rows.forEach(function (r) { const row = el('div', 'tw-row'); r.forEach(function (x) { const n = twItem(x, into); if (n) row.appendChild(n); }); d.appendChild(row); }); return d; }
+        return buildItem(it, into);
+    }
     function twOpenTray(id) {
         const tab = cfg.tabs.find(function (t) { return t.id === id; });
         if (!tab) return;
@@ -659,10 +666,11 @@
             const sec = el('section', 'tw-group');
             sec.appendChild(el('h4', null, esc(g.label || '')));
             const items = el('div', 'tw-items');
-            g.items.forEach(function (it) { const n = buildItem(it, into); if (n) items.appendChild(n); });
+            g.items.forEach(function (it) { const n = twItem(it, into); if (n) items.appendChild(n); });
             sec.appendChild(items);
             row.appendChild(sec);
         });
+        row.querySelectorAll('.nv-lab').forEach(function (l) { l.innerHTML = l.innerHTML.replace(/<br\s*\/?>/g, ' '); });   // one line per tool
         tw.tray.hidden = false;
         document.body.classList.add('tw-open');
         tw.tray.classList.remove('tw-in'); void tw.tray.offsetWidth; tw.tray.classList.add('tw-in');

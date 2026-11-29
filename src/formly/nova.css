@@ -463,3 +463,24 @@ body.os-tw .kd-modes button { display: inline-flex; align-items: center; gap: 6p
 body.os-tw .kd-modes button:hover { color: var(--tw-ink) !important; background: var(--tw-hover) !important; }
 body.os-tw .kd-modes button[aria-pressed="true"] { color: var(--tw-ink) !important; background: var(--tw-hover) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tw-accent) 55%, transparent) !important; }
 body.os-tw .kd-modes .nv-mic { width: 15px; height: 15px; }
+
+/* ---------- the tray: every tool is one height, so nothing sits out of line next to a bigger neighbour ---------- */
+#tw-tray .tw-stack { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+#tw-tray .tw-rows { display: flex; flex-direction: column; gap: 4px; }
+#tw-tray .tw-row { display: flex; gap: 4px; align-items: center; }
+#tw-tray .nv-t, #tw-tray .nv-t.nv-big, #tw-tray .nv-t.nv-sm { height: 36px !important; min-height: 36px !important; width: auto !important; min-width: 36px; flex-direction: row !important; align-items: center; justify-content: center; gap: 8px; padding: 0 12px !important; text-align: left; line-height: 1 !important; white-space: nowrap; }
+#tw-tray .nv-t:not(.nv-big):not(.nv-sm) { padding: 0 !important; width: 36px !important; }
+#tw-tray .nv-t .nv-ic, #tw-tray .nv-big .nv-ic { width: 18px !important; height: 18px !important; flex: none; }
+#tw-tray .nv-t .nv-lab { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+#tw-tray .nv-sel, #tw-tray .nv-number { height: 36px !important; box-sizing: border-box; }
+#tw-tray .nv-gi { height: auto; }
+
+#tw-tray .tw-groups { flex-wrap: wrap; row-gap: 14px; }
+#tw-tray .tw-items { max-width: none; }
+#tw-tray .tw-group { padding: 0 14px; }
+#tw-tray .tw-group:first-child { padding-left: 2px; }
+
+/* menus that open from a tool (underline styles, colors, font lists...) and the jump-to-anything box sit ABOVE the pill and the tray */
+body.tw-on .nv-pop, body.tw-on .nv-pop * { z-index: auto; }
+body.tw-on .nv-pop { z-index: 2147482000 !important; }
+body.tw-on .nv-pal-back { z-index: 2147481000 !important; }
