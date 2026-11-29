@@ -489,3 +489,9 @@ body.tw-on .nv-pal-back { z-index: 2147481000 !important; }
 #tw-tray .nv-car { position: static !important; display: inline-flex; align-items: center; margin: 0 -2px 0 2px; opacity: .75; width: auto; height: auto; }
 #tw-tray .nv-car .nv-ic { width: 13px !important; height: 13px !important; }
 #tw-tray .nv-split { display: inline-flex; align-items: stretch; gap: 2px; }
+
+/* ---------- big groups fold their less common tools behind "More" ---------- */
+#tw-tray .tw-items:not(.tw-open) .tw-extra { display: none !important; }
+#tw-tray .tw-morebtn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px dashed var(--tw-line); background: transparent; color: var(--tw-dim); font: 600 12px var(--tw-font); cursor: pointer; align-self: flex-end; }
+#tw-tray .tw-morebtn:hover { background: var(--tw-hover); color: var(--tw-ink); }
+#tw-tray .tw-morebtn svg { width: 16px; height: 16px; }

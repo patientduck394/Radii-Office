@@ -651,6 +651,27 @@
         if (it.rows) { const d = el('div', 'tw-rows'); it.rows.forEach(function (r) { const row = el('div', 'tw-row'); r.forEach(function (x) { const n = twItem(x, into); if (n) row.appendChild(n); }); d.appendChild(row); }); return d; }
         return buildItem(it, into);
     }
+    // a group with a lot of tools (like Font) shows the essentials and folds the rest behind a "More" button
+    const TW_ESSENTIAL = /bold|italic|underline|strike|colou?r|highlight|link|bullet|numbered|align|paste|\bcut\b|copy|undo|redo|find|replace|image|table|clear|format/i;
+    function twFold(items) {
+        if (items.querySelector('.nv-gi, .nv-gallery, .nv-custom')) return;   // style galleries and custom pickers are not folded
+        const leaves = Array.prototype.filter.call(items.querySelectorAll('.nv-t, .nv-sel, .nv-number, .nv-split, .nv-check'), function (e) { return !e.parentElement.closest('.nv-split, .nv-number, .nv-sel'); });
+        if (leaves.length <= 10) return;
+        const label = function (e) { return e.title || e.getAttribute('aria-label') || (e.querySelector('[title]') ? e.querySelector('[title]').title : '') || e.textContent || ''; };
+        let keep = leaves.filter(function (e) { return e.matches('.nv-sel, .nv-number') || TW_ESSENTIAL.test(label(e)); });
+        if (keep.length > 12) keep = keep.slice(0, 12);
+        if (keep.length < 4) keep = leaves.slice(0, 8);
+        const extra = leaves.filter(function (e) { return keep.indexOf(e) < 0; });
+        if (!extra.length) return;
+        extra.forEach(function (e) { e.classList.add('tw-extra'); });
+        Array.prototype.slice.call(items.querySelectorAll('.tw-row, .tw-stack, .tw-rows')).reverse().forEach(function (c) {
+            if (!Array.prototype.some.call(c.children, function (ch) { return !ch.classList.contains('tw-extra'); })) c.classList.add('tw-extra');
+        });
+        const more = el('button', 'tw-morebtn', ic('more') + '<span>More (' + extra.length + ')</span>');
+        more.type = 'button'; more.title = 'Show the other ' + extra.length + ' tools';
+        more.addEventListener('click', function () { const o = items.classList.toggle('tw-open'); more.querySelector('span').textContent = o ? 'Fewer' : 'More (' + extra.length + ')'; });
+        items.appendChild(more);
+    }
     function twOpenTray(id) {
         const tab = cfg.tabs.find(function (t) { return t.id === id; });
         if (!tab) return;
@@ -667,6 +688,7 @@
             sec.appendChild(el('h4', null, esc(g.label || '')));
             const items = el('div', 'tw-items');
             g.items.forEach(function (it) { const n = twItem(it, into); if (n) items.appendChild(n); });
+            twFold(items);
             sec.appendChild(items);
             row.appendChild(sec);
         });
