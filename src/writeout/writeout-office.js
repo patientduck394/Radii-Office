@@ -1047,7 +1047,7 @@
                 { label: 'Styles', items: [
                     { gallery: true, items: styleGallery, noIndex: false },
                     { big: true, icon: 'sparkle', label: 'Keydown\nStyles', title: 'Every Keydown style, by category: pick one to style the selection!', menu: function (b) { return window.kdDoc ? kdDoc.styleMenu(OS, b, null) : null; } },
-                    { big: true, icon: 'search', label: 'Recall\nKeydown', title: 'Search every Keydown style and its syntax: type #R#, a style name, anything! (Ctrl/Cmd+Shift+K)', run: function () { if (window.kdDoc && kdDoc.recall) kdDoc.recall(); } }
+                    { big: true, icon: 'search', label: 'Recall\nKeydown', title: 'Search every Keydown style and its syntax: type #R#, a style name, anything! (Ctrl+J)', run: function () { if (window.kdDoc && kdDoc.recall) kdDoc.recall(); } }
                 ] },
                 { label: 'Editing', items: [{ stack: [
                     { sm: true, icon: 'search', label: 'Find', kbd: '⌘F', run: function () { findDialog(false); } },

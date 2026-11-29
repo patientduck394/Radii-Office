@@ -2089,7 +2089,7 @@
        RECALL KEYDOWN: a search box for every Keydown style and its syntax. Type a bit of syntax (#R#, !!, @neon...) or a name (rim chip, wavy,
        jelly) and the matching styles show up drawn as they will look, each with the syntax to write. Enter (or a click) puts the style into the
        page or the Source text, Copy keeps just the syntax. Searches: the style catalog, the core syntax, Poolside styles and Unique Styles!
-       Open it with the "Recall" button next to Keydown Styles or with Ctrl/Cmd+Shift+K.
+       Open it with the "Recall" button next to Keydown Styles or with Ctrl+J.
        ===================================================================== */
     const RC_RECENT_KEY = 'radii_recall_recent_v1';
     const CORE_SYNTAX = [
@@ -2283,7 +2283,7 @@
     if (typeof document !== 'undefined' && !root.__kdRecallKey) {
         root.__kdRecallKey = true;
         document.addEventListener('keydown', function (e) {
-            if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'K' || e.key === 'k') && document.getElementById('wysiwyg-canvas')) { e.preventDefault(); recallOpen(); }
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'J' || e.key === 'j') && document.getElementById('wysiwyg-canvas')) { e.preventDefault(); recallOpen(); }
         });
     }
 
