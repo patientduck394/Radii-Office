@@ -103,5 +103,11 @@
     "id": "waterflow-legacy",
     "name": "Waterflow Legacy",
     "icon": "waterflow-legacy/favicon.png"
+  },
+  {
+    "id": "phosphorchat",
+    "name": "Phosphor Chat",
+    "icon": "icon-src/phosphorchat.png",
+    "remote": "https://phosphor.radii-office.com/"
   }
 ]

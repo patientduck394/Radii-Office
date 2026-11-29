@@ -23,6 +23,9 @@ const KIND = { mac: ['dmg', '.dmg'], windows: ['nsis', '.exe'], linux: ['appimag
 const TAURI = path.join(HERE, 'node_modules', '.bin', process.platform === 'win32' ? 'tauri.cmd' : 'tauri');
 const APPS = JSON.parse(fs.readFileSync(path.join(HERE, 'apps.json'), 'utf8')).filter((a) => !ONLY || ONLY.includes(a.id));
 
+// installer files are named without spaces (Phosphor Chat -> PhosphorChat-Windows.exe)
+const safeName = (app) => app.name.replace(/\s+/g, '');
+
 /* ---------- 1. staging: the app's folder + the shared files it uses ---------- */
 const TEXT = /\.(html|js|mjs|css|svg)$/i;
 // never carried: the website's own offline worker and its download files
@@ -53,6 +56,12 @@ function refsIn(rel, text) {
 function stage(app) {
     const dest = path.join(HERE, 'stage', app.id);
     fs.rmSync(dest, { recursive: true, force: true });
+    if (app.remote) {
+        // an app that is a window onto a web address (Phosphor Chat): nothing to carry, only a page shown while it connects
+        fs.mkdirSync(dest, { recursive: true });
+        fs.writeFileSync(path.join(dest, 'index.html'), '<!doctype html><meta charset="utf-8"><title>' + app.name + '</title><body style="margin:0;background:#05303a;color:#9ee7f2;font:16px system-ui;display:grid;place-items:center;height:100vh">Connecting to ' + app.remote.replace(/^https?:\/\//, '') + '...</body>');
+        return { count: 1, mb: '0.0' };
+    }
     const files = new Set(walk(path.join(SITE, app.id), app.id + '/').filter((f) => !SKIP(f)));
     const queue = [...files];
     while (queue.length) {
@@ -94,7 +103,7 @@ function config(app) {
         identifier: 'com.radiioffice.' + app.id,
         build: { frontendDist: '../stage/' + app.id },
         app: {
-            windows: [{ label: 'main', title: app.name, url: app.id + '/index.html', width: 1280, height: 860, minWidth: 480, minHeight: 400, resizable: true, create: false }],
+            windows: [{ label: 'main', title: app.name, url: app.remote || app.id + '/index.html', width: 1280, height: 860, minWidth: 480, minHeight: 400, resizable: true, create: false }],
             security: { csp: null }
         },
         bundle: {
@@ -127,13 +136,15 @@ for (const app of APPS) {
         icons(app);
         const conf = config(app);
         console.log(`\n=== ${app.name}: ${st.count} files (${st.mb} MB), building ${KIND[0]}${TARGET ? ' for ' + TARGET : ''}...`);
+        // the build info the app's "Update available" button compares against what is published (see src-tauri/src/radii-update.js)
+        process.env.RADII_BUILD = JSON.stringify({ id: app.id, name: app.name, file: `${safeName(app)}-${LABEL}${KIND[1]}`, built: new Date().toISOString() });
         const args = ['build', '--config', conf, '--bundles', KIND[0]];
         if (TARGET) args.push('--target', TARGET);
         execFileSync(TAURI, args, { cwd: HERE, stdio: 'inherit', shell: process.platform === 'win32' });
         const bundleDir = path.join(HERE, 'src-tauri', 'target', TARGET || '', 'release', 'bundle', KIND[0]);
         const file = newest(bundleDir, KIND[1]);
         if (!file) throw new Error('no ' + KIND[1] + ' in ' + bundleDir);
-        const name = `${app.name}-${LABEL}${KIND[1]}`;
+        const name = `${safeName(app)}-${LABEL}${KIND[1]}`;
         fs.copyFileSync(file, path.join(OUT, name));
         done.push(`${name} (${(fs.statSync(path.join(OUT, name)).size / 1048576).toFixed(1)} MB, ${Math.round((Date.now() - t0) / 1000)}s)`);
     } catch (e) {

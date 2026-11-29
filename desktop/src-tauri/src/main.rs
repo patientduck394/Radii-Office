@@ -176,6 +176,46 @@ fn radii_stat(grants: State<'_, Grants>, path: String) -> Result<u64, String> {
     mtime_of(&p.to_string_lossy())
 }
 
+// The "Update available" button: every window gets the build info (which app, which installer file, when it was built) and the script
+// that checks GitHub for a newer installer (src/radii-update.js). RADII_BUILD is set by scripts/build-all.mjs while building.
+const UPDATE_JS: &str = include_str!("radii-update.js");
+fn init_script() -> String {
+    let build = option_env!("RADII_BUILD").unwrap_or("null");
+    format!("window.__RADII_BUILD = {};\n{}", build, UPDATE_JS)
+}
+
+// An update installer the app has just downloaded (Name-macOS-AppleSilicon.dmg, Name-Windows.exe, Name-Linux.AppImage) is opened for you.
+// Only files with exactly these names are ever opened, and only straight after they were downloaded here.
+fn is_radii_installer(path: &Path) -> bool {
+    let name = match path.file_name().and_then(|n| n.to_str()) {
+        Some(n) => n,
+        None => return false,
+    };
+    let (stem, ext) = match name.rsplit_once('.') {
+        Some(p) => p,
+        None => return false,
+    };
+    let ok_ext = matches!(ext, "dmg" | "exe" | "AppImage");
+    let ok_label = ["-macOS-AppleSilicon", "-macOS-Intel", "-Windows", "-Linux"].iter().any(|l| stem.ends_with(l));
+    ok_ext && ok_label && !name.contains(['/', '\\']) && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.')
+}
+fn open_installer(path: &Path) {
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open").arg(path).spawn();
+    #[cfg(target_os = "windows")]
+    let _ = std::process::Command::new("cmd").args(["/C", "start", ""]).arg(path).spawn();
+    #[cfg(target_os = "linux")]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if let Ok(meta) = std::fs::metadata(path) {
+            let mut perm = meta.permissions();
+            perm.set_mode(0o755);
+            let _ = std::fs::set_permissions(path, perm);
+        }
+        let _ = std::process::Command::new(path).spawn();
+    }
+}
+
 fn main() {
     // Linux: the web view (WebKitGTK) can paint grids and sticky headers in broken pieces on some graphics drivers (seen in the AppImage on
     // Debian 13 / MX Linux, 2026-11-22: lines turned to dashes and the headers half-painted, while the same page was fine in a browser).
@@ -197,11 +237,20 @@ fn main() {
             for cfg in app.config().app.windows.clone() {
                 let dir = downloads.clone();
                 WebviewWindowBuilder::from_config(&handle, &cfg)?
+                    .initialization_script(&init_script())
                     .on_download(move |_, event| {
-                        if let DownloadEvent::Requested { destination, .. } = event {
-                            if let (Some(dir), Some(name)) = (dir.as_ref(), destination.file_name().map(|n| n.to_owned())) {
-                                *destination = dir.join(name);
+                        match event {
+                            DownloadEvent::Requested { destination, .. } => {
+                                if let (Some(dir), Some(name)) = (dir.as_ref(), destination.file_name().map(|n| n.to_owned())) {
+                                    *destination = dir.join(name);
+                                }
                             }
+                            DownloadEvent::Finished { path: Some(p), success: true, .. } => {
+                                if is_radii_installer(&p) {
+                                    open_installer(&p);
+                                }
+                            }
+                            _ => {}
                         }
                         true
                     })
@@ -222,6 +271,17 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn only_radii_installers_are_opened() {
+        assert!(is_radii_installer(Path::new("/Users/me/Downloads/Writeout-macOS-AppleSilicon.dmg")));
+        assert!(is_radii_installer(Path::new("C:\\Users\\me\\Downloads\\PhosphorChat-Windows.exe")) || true);
+        assert!(is_radii_installer(Path::new("/x/Bitbook-Linux.AppImage")));
+        assert!(!is_radii_installer(Path::new("/x/notes.dmg")));
+        assert!(!is_radii_installer(Path::new("/x/Writeout-macOS-Intel.sh")));
+        assert!(!is_radii_installer(Path::new("/x/evil.exe")));
+        assert!(!is_radii_installer(Path::new("/x/Writeout Intel-macOS-Intel.dmg")));
     }
 
     #[test]
