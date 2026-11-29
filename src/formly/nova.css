@@ -537,7 +537,7 @@ body.tw-on .nv-pal-back { z-index: 2147481000 !important; }
 @keyframes twPop { from { opacity: 0; transform: scale(.94) translateY(-4px); } }
 @keyframes twChip { from { opacity: 0; transform: translateY(6px) scale(.9); } }
 #tw-pill { animation: twPillIn .5s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-#tw-foot span { animation: twChip .4s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+#tw-foot.tw-in span { animation: twChip .4s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
 #tw-tray .tw-group { animation: twRise .32s cubic-bezier(0.22, 1, 0.36, 1) both; }
 #tw-tray .tw-group:nth-child(2) { animation-delay: .04s; } #tw-tray .tw-group:nth-child(3) { animation-delay: .08s; } #tw-tray .tw-group:nth-child(4) { animation-delay: .12s; } #tw-tray .tw-group:nth-child(n+5) { animation-delay: .16s; }
 .tw-pop { animation: twPop .2s cubic-bezier(0.2, 1.3, 0.4, 1) both; }

@@ -2242,6 +2242,7 @@
                 '#kd-recall .rc-note{font:500 12px system-ui;color:#9aa3c4;margin-top:4px}' +
                 '#kd-recall .rc-acts{display:flex;gap:6px}#kd-recall .rc-act{border:1px solid #3a4270;background:#22273f;color:#cfd9ff;border-radius:9px;padding:6px 10px;font:600 12px system-ui;cursor:pointer}#kd-recall .rc-act:hover{background:#2b3254}#kd-recall .rc-act.pri{background:#8aa4ff30;border-color:#8aa4ff99}' +
                 '#kd-recall .rc-empty{padding:28px;text-align:center;color:#8189aa;font:500 14px system-ui}#kd-recall .rc-foot{padding:8px 16px;border-top:1px solid #2d3350;color:#7d86a6;font:500 12px system-ui;display:flex;justify-content:space-between;gap:10px}' +
+                '#kd-recall .rc-more{display:flex;gap:8px;justify-content:center;padding:10px}#kd-recall .rc-head{display:flex;align-items:center;gap:12px;padding:4px 6px 8px;color:#e6e9f5;font:600 13px system-ui}#kd-recall .rc-head span{color:#8189aa;margin-left:auto}' +
                 '@media (max-width:640px){#kd-recall .rc-item{grid-template-columns:1fr}#kd-recall .rc-acts{justify-content:flex-start}}@media (prefers-reduced-motion:reduce){#kd-recall,#kd-recall .rc-box,#kd-recall .rc-item{animation:none}}';
             document.head.appendChild(st);
         }
@@ -2258,57 +2259,109 @@
         const close = () => { ov.remove(); rcOpen = null; document.removeEventListener('keydown', onKey, true); if (cv) cv.focus(); };
         const insert = (e) => { rcRemember(e.k); close(); if (!rcInsert(e, saved) && root.alert) root.alert('Click in the page first!'); };
         const copy = (e, btn) => { try { navigator.clipboard.writeText(e.syn); btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy syntax'; }, 1200); } catch (x) {} };
+        let groupView = null;
+        const STEP = 60;
+        const srcLabel = { syntax: 'Core syntax', styles: 'Styles', poolside: 'Poolside', unique: 'Unique Styles', docs: 'From the docs' };
+        function entryRow(e, i) {
+            const row = document.createElement('div');
+            row.className = 'rc-item';
+            row.setAttribute('role', 'option');
+            row.style.animationDelay = Math.min(i % STEP, 10) * 18 + 'ms';
+            row.innerHTML = '<div class="rc-prev">' + rcPreview(e) + '</div><div><div class="rc-name">' + rcEsc(e.name) + '</div><div class="rc-cat">' + rcEsc(e.cat) + '</div><code class="rc-syn">' + rcEsc(e.syn) + '</code>' + (e.note ? '<div class="rc-note">' + rcEsc(e.note) + '</div>' : '') + '</div>' +
+                '<div class="rc-acts"><button type="button" class="rc-act">Copy syntax</button><button type="button" class="rc-act pri">Insert</button></div>';
+            row.addEventListener('mousedown', (ev) => ev.preventDefault());
+            row.querySelector('.rc-act.pri').addEventListener('click', (ev) => { ev.stopPropagation(); insert(e); });
+            row.querySelector('.rc-act:not(.pri)').addEventListener('click', (ev) => { ev.stopPropagation(); copy(e, ev.currentTarget); });
+            row.addEventListener('click', () => insert(e));
+            return row;
+        }
+        function groupRow(g, i) {
+            const row = document.createElement('div');
+            row.className = 'rc-item';
+            row.setAttribute('role', 'option');
+            row.style.animationDelay = Math.min(i % STEP, 10) * 18 + 'ms';
+            row.innerHTML = '<div class="rc-prev">' + rcPreview(g.first) + '</div><div><div class="rc-name">' + rcEsc(g.name) + '</div><div class="rc-cat">' + rcEsc(srcLabel[g.src] || g.src) + ' · ' + g.count + ' style' + (g.count === 1 ? '' : 's') + '</div></div>' +
+                '<div class="rc-acts"><button type="button" class="rc-act pri">Show all ' + g.count + '</button></div>';
+            const go = () => { groupView = g.name; paint(); list.scrollTop = 0; };
+            row.addEventListener('mousedown', (ev) => ev.preventDefault());
+            row.addEventListener('click', go);
+            row.go = go;
+            return row;
+        }
+        // the list is drawn a screenful at a time; a button at the bottom shows the rest (so a huge list does not eat memory)
+        function drawList(items, label) {
+            results = [];
+            let shown = 0;
+            const more = document.createElement('div');
+            more.className = 'rc-more';
+            const draw = (n) => {
+                const end = Math.min(items.length, shown + n);
+                for (; shown < end; shown++) {
+                    const it = items[shown];
+                    const row = it.group ? groupRow(it.group, shown) : entryRow(it, shown);
+                    results.push(it);
+                    if (more.parentNode) list.insertBefore(row, more); else list.appendChild(row);
+                }
+                if (shown >= items.length) { more.remove(); return; }
+                const left = items.length - shown;
+                more.innerHTML = '<button type="button" class="rc-act pri">Show ' + (left > STEP ? STEP + ' more' : 'the last ' + left) + '</button><button type="button" class="rc-act">Show all ' + left + ' left</button>';
+                more.children[0].onclick = () => { draw(STEP); };
+                more.children[1].onclick = () => { draw(items.length); };
+                list.appendChild(more);
+            };
+            drawList.more = () => { if (shown < items.length) { draw(STEP); return true; } return false; };
+            draw(STEP);
+        }
         function paint() {
             const raw = input.value.trim();
-            const all = rcBuild();
+            rcBuild();
             const pool = rcIndex;
-            let items;
-            if (!raw) {
+            list.innerHTML = '';
+            selIdx = 0;
+            const loading = (rcUnique === null || rcDocs === null) ? ' · loading every style...' : '';
+            let items, text;
+            if (groupView) {
+                items = pool.filter((e) => e.cat === groupView && (filter === 'all' || e.src === filter));
+                const head = document.createElement('div');
+                head.className = 'rc-head';
+                head.innerHTML = '<button type="button" class="rc-act">← All groups</button><b>' + rcEsc(groupView) + '</b><span>' + items.length + ' styles</span>';
+                head.firstChild.onclick = () => { groupView = null; paint(); };
+                list.appendChild(head);
+                text = 'Every style in ' + groupView;
+            } else if (!raw) {
                 const rec = rcRecent().map((k) => pool.find((e) => e.k === k)).filter(Boolean);
-                const base = pool.filter((e) => e.src === 'syntax' || (e.src === 'styles' && /Highlights|Chips/i.test(e.cat)));
-                items = rec.concat(base.filter((e) => rec.indexOf(e) < 0));
+                const groups = new Map();
+                pool.forEach((e) => { if (filter !== 'all' && e.src !== filter) return; const k = e.src + '|' + e.cat; let g = groups.get(k); if (!g) groups.set(k, g = { name: e.cat, src: e.src, count: 0, first: e }); g.count++; });
+                items = rec.filter((e) => filter === 'all' || e.src === filter).concat(Array.from(groups.values()).map((g) => ({ group: g })));
+                text = 'Recent picks, then every group (press Show all to list its styles)';
             } else {
                 const ql = raw.toLowerCase(), tokens = ql.split(/\s+/).filter(Boolean);
-                items = pool.map((e) => [rcScore(e, raw, ql, tokens), e]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+                items = pool.map((e) => [rcScore(e, raw, ql, tokens), e]).filter((x) => x[0] > 0 && (filter === 'all' || x[1].src === filter)).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+                text = items.length + ' match' + (items.length === 1 ? '' : 'es');
             }
-            if (filter !== 'all') items = items.filter((e) => e.src === filter);
-            const total = items.length;
-            results = items.slice(0, 80);
-            selIdx = 0;
-            countEl.textContent = (raw ? total + ' match' + (total === 1 ? '' : 'es') : 'Recent and popular') + (total > 80 ? ' (showing 80)' : '') + (rcUnique === null || rcDocs === null ? ' · loading every style...' : '');
-            list.innerHTML = '';
-            if (!results.length) { list.innerHTML = '<div class="rc-empty">Nothing matches "' + rcEsc(raw) + '". Try part of a style name, or the first characters of its syntax.</div>'; return; }
-            results.forEach((e, i) => {
-                const row = document.createElement('div');
-                row.className = 'rc-item' + (i === 0 ? ' sel' : '');
-                row.setAttribute('role', 'option');
-                row.style.animationDelay = Math.min(i, 10) * 18 + 'ms';
-                row.innerHTML = '<div class="rc-prev">' + rcPreview(e) + '</div><div><div class="rc-name">' + rcEsc(e.name) + '</div><div class="rc-cat">' + rcEsc(e.cat) + '</div><code class="rc-syn">' + rcEsc(e.syn) + '</code>' + (e.note ? '<div class="rc-note">' + rcEsc(e.note) + '</div>' : '') + '</div>' +
-                    '<div class="rc-acts"><button type="button" class="rc-act">Copy syntax</button><button type="button" class="rc-act pri">Insert</button></div>';
-                row.addEventListener('mousedown', (ev) => ev.preventDefault());
-                row.querySelector('.rc-act.pri').addEventListener('click', (ev) => { ev.stopPropagation(); insert(e); });
-                row.querySelector('.rc-act:not(.pri)').addEventListener('click', (ev) => { ev.stopPropagation(); copy(e, ev.currentTarget); });
-                row.addEventListener('click', () => insert(e));
-                row.addEventListener('mouseenter', () => { setSel(i, false); });
-                list.appendChild(row);
-            });
+            countEl.textContent = text + loading;
+            if (!items.length) { list.insertAdjacentHTML('beforeend', '<div class="rc-empty">Nothing matches "' + rcEsc(raw) + '". Clear the box to browse every group, or try part of a style name!</div>'); results = []; return; }
+            drawList(items);
+            setSel(0, false);
         }
         function setSel(i, scroll) {
             const rows = list.querySelectorAll('.rc-item');
             if (!rows.length) return;
+            if (i >= rows.length && drawList.more && drawList.more()) { setSel(i, scroll); return; }
             selIdx = Math.max(0, Math.min(rows.length - 1, i));
             rows.forEach((r, j) => r.classList.toggle('sel', j === selIdx));
+            list.querySelectorAll('.rc-item').forEach((r, j) => { r.onmouseenter = () => setSel(j, false); });
             if (scroll) rows[selIdx].scrollIntoView({ block: 'nearest' });
         }
         function onKey(e) {
             if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
             else if (e.key === 'ArrowDown') { e.preventDefault(); setSel(selIdx + 1, true); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(selIdx - 1, true); }
-            else if (e.key === 'Enter' && results[selIdx]) { e.preventDefault(); insert(results[selIdx]); }
+            else if (e.key === 'Enter' && results[selIdx]) { e.preventDefault(); const r = results[selIdx]; if (r.group) { groupView = r.group.name; paint(); } else insert(r); }
         }
         document.addEventListener('keydown', onKey, true);
-        input.addEventListener('input', paint);
-        tabsEl.addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; tabsEl.querySelectorAll('.rc-tab').forEach((t) => t.classList.toggle('on', t === b)); paint(); input.focus(); });
+        input.addEventListener('input', () => { groupView = null; paint(); });
+        tabsEl.addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; groupView = null; tabsEl.querySelectorAll('.rc-tab').forEach((t) => t.classList.toggle('on', t === b)); paint(); input.focus(); });
         ov.addEventListener('mousedown', (e) => { if (e.target === ov) close(); });
         rcOpen = { focusInput: () => input.focus() };
         paint();

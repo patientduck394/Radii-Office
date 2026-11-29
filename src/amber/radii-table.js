@@ -46,7 +46,6 @@
 .rt-table.rt-flatgreen{--rt-line:#8fcf9f;--rt-ink:#14532d;--rt-head:#d3efd9;--rt-head-ink:#14532d;--rt-row:#edf8f0;--rt-alt:#f6fbf7}
 .rt-table.rt-flatpurple{--rt-line:#b79ae6;--rt-ink:#4c1d95;--rt-head:#e3d6f7;--rt-head-ink:#4c1d95;--rt-row:#f4eefc;--rt-alt:#f9f6fd}
 .rt-table.rt-flat th,.rt-table.rt-flatblue th,.rt-table.rt-flatgreen th,.rt-table.rt-flatpurple th{border-bottom:2px solid var(--rt-line)!important}
-.rt-table.rt-flat tr:first-child + tr > td,.rt-table.rt-flatblue tr:first-child + tr > td,.rt-table.rt-flatgreen tr:first-child + tr > td,.rt-table.rt-flatpurple tr:first-child + tr > td{border-top:2px solid var(--rt-line)}
 .rt-bar{position:fixed;z-index:2147480000;display:flex;flex-wrap:wrap;gap:3px;padding:4px;border-radius:10px;border:1px solid rgba(14,116,144,.3);background:linear-gradient(180deg,#fff,#e0f2fe);box-shadow:0 6px 18px rgba(2,60,110,.25);font:600 12px system-ui,sans-serif;max-width:calc(100vw - 16px)}
 .rt-bar[hidden]{display:none}
 .rt-bar button{border:1px solid transparent;background:transparent;color:#0c4a6e;border-radius:7px;padding:4px 7px;cursor:pointer;font:inherit;white-space:nowrap}

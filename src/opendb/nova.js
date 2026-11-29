@@ -828,6 +828,7 @@
         document.body.classList.add('tw-on');
         paintModes(); setTimeout(paintModes, 500); setTimeout(paintModes, 1500);   // the Visual | Source switch gets icons too
         twFoot();
+        tw.foot.classList.add('tw-in'); setTimeout(function () { if (tw.foot) tw.foot.classList.remove('tw-in'); }, 900);   // the chips pop in once, not every time they refresh (e.g. on a mode switch)
         twTimer = setInterval(function () { if (!document.hidden) sync(); }, 1200);
     }
     function leaveTw(next) {
