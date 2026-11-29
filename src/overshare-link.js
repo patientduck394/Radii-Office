@@ -8,13 +8,17 @@
    ===================================================================== */
 (function () {
     'use strict';
+    var PHOSPHOR = 'https://phosphor.radii-office.com';
+    var om = /[#&]o=([^&]*)/.exec(location.hash);
+    var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    // A file sent in Phosphor chat: #phosphor-copy=1 opens a PRIVATE copy (the chat hands the text over), #overshare=<id>.<key>&via=phosphor opens the LIVE shared copy that Phosphor keeps
+    if (/[#&]phosphor-copy=1/.test(location.hash)) { privateCopy(); return; }
     var m = /[#&]overshare=([a-z0-9]+)\.([a-z0-9]+)/i.exec(location.hash);
     if (!m) return;
     var slug = m[1], key = m[2];
     var nm = /[#&]n=([^&]*)/.exec(location.hash);
-    var om = /[#&]o=([^&]*)/.exec(location.hash);
-    var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-    var API = local && om ? decodeURIComponent(om[1]) : 'https://overshare.radii-office.com';
+    var via = /[#&]via=phosphor/.test(location.hash);
+    var API = local && om ? decodeURIComponent(om[1]) : via ? PHOSPHOR : 'https://overshare.radii-office.com';
     var NAME_KEY = 'overshare_name';
     var name = '';
     try { name = (nm ? decodeURIComponent(nm[1]) : '') || localStorage.getItem(NAME_KEY) || ''; } catch (e) { name = nm ? decodeURIComponent(nm[1]) : ''; }
@@ -38,7 +42,7 @@
         pill.innerHTML = '<button id="os-x" type="button" title="Hide this box (the file keeps syncing)" aria-label="Hide the Overshare box" style="position:absolute;top:5px;right:6px;width:22px;height:22px;border:0;border-radius:50%;background:#f0d2fb;color:#7b1fa2;font:700 13px/1 system-ui,sans-serif;cursor:pointer;padding:0">&#x2715;</button><div><b style="color:#a93ad4">Overshare</b> · ' + esc(state.name || 'a shared file') + ' · ' + esc(state.status) + (state.role === 'view' ? ' · <b>view only</b> (your changes stay on this page)' : '') + '</div>' +
             (people ? '<div style="margin-top:3px">' + people + '</div>' : '') +
             (ask ? '<div style="margin-top:6px"><input id="os-name" maxlength="24" placeholder="Your name" aria-label="Your name" style="font:inherit;padding:3px 8px;border:1.5px solid #d663ff;border-radius:8px;width:130px"> <button id="os-go" type="button" style="font:inherit;font-weight:700;border:0;border-radius:999px;padding:3px 12px;color:#fff;background:#a93ad4;cursor:pointer">Join in!</button></div>' : '') +
-            '<div style="margin-top:3px"><a href="' + esc(API) + '/f/' + esc(slug) + '#k=' + esc(key) + '" target="_blank" rel="noopener" style="color:#7b1fa2">Open in Overshare</a></div>';
+            (via ? '<div style="margin-top:3px;opacity:.8">Shared in Phosphor chat</div>' : '<div style="margin-top:3px"><a href="' + esc(API) + '/f/' + esc(slug) + '#k=' + esc(key) + '" target="_blank" rel="noopener" style="color:#7b1fa2">Open in Overshare</a></div>');
         pill.querySelector('#os-x').addEventListener('click', function () { closed = true; if (pill) { pill.remove(); pill = null; } });
         var go = pill.querySelector('#os-go');
         if (go) go.addEventListener('click', function () { var v = (pill.querySelector('#os-name').value || '').trim().replace(/[^\w .'-]/g, '').slice(0, 24) || 'Guest'; name = v; try { localStorage.setItem(NAME_KEY, v); } catch (e) {} draw(); });
@@ -114,4 +118,36 @@
         var t = setInterval(function () { tries++; if (start() || tries > 60) { clearInterval(t); if (tries > 60) { state.status = 'This app cannot open shared files'; draw(); } } }, 250);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+    // a private copy: the Phosphor window that opened this page sends the file's text, and the app opens it as a new document that nothing else shares
+    function privateCopy() {
+        var origin = local && om ? decodeURIComponent(om[1]) : PHOSPHOR;
+        var got = false;
+        function note(text) {
+            var n = document.createElement('div');
+            n.setAttribute('role', 'status');
+            n.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:2147482000;max-width:min(92vw,420px);font:600 12.5px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#d8f7ff;background:#073a4a;border:1.5px solid #22d3ee;border-radius:12px;padding:8px 12px;box-shadow:0 6px 22px rgba(0,0,0,.25)';
+            n.textContent = text;
+            document.body.appendChild(n);
+            setTimeout(function () { n.remove(); }, 9000);
+        }
+        window.addEventListener('message', function (e) {
+            if (got || e.origin !== origin || !e.data || e.data.type !== 'phosphor-file' || typeof e.data.text !== 'string') return;
+            got = true;
+            var d = e.data, tries = 0;
+            var t = setInterval(function () {
+                tries++;
+                var C = window.RadiiCollab;
+                if (window.radiiFileFormat && typeof window.radiiFileFormat.load === 'function' && (!C || !C.ready || C.ready())) {
+                    clearInterval(t);
+                    try { window.radiiFileFormat.load(d.text); note('A private copy of ' + String(d.name || 'the file').slice(0, 60) + ' is open. Nothing you change here is shared!'); }
+                    catch (err) { note('That file could not be opened: ' + (err && err.message ? err.message : 'unknown problem')); }
+                } else if (tries > 80) { clearInterval(t); note('This app cannot open that file.'); }
+            }, 250);
+        });
+        function ping() { try { if (window.opener) window.opener.postMessage({ type: 'phosphor-ready' }, origin); } catch (e) { /* the chat window is gone */ } }
+        var n = 0;
+        ping();
+        var iv = setInterval(function () { if (got || ++n > 60) { clearInterval(iv); return; } ping(); }, 500);
+    }
 })();
