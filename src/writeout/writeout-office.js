@@ -643,6 +643,7 @@
             idx++;
             const cs = getComputedStyle(kid);
             if (cs.position === 'absolute' || cs.position === 'fixed' || cs.display === 'none') continue;
+            const isList = /^(UL|OL)$/.test(kid.tagName) && kid.children.length > 1;
             const r = kid.getBoundingClientRect();
             const t = (r.top - top0) / ratio;
             const b = (r.bottom - top0) / ratio;
@@ -657,7 +658,7 @@
             }
             if (target !== null) { /* decided by the page break above */ }
             else if (t > cBottom - 0.5) target = (p + 1) * P + m.t;          // starts in the bottom margin or the gap!
-            else if (b > cBottom + 0.5 && h <= H - m.t - m.b) target = (p + 1) * P + m.t; // would straddle the page break!
+            else if (b > cBottom + 0.5 && h <= H - m.t - m.b && !isList) target = (p + 1) * P + m.t; // would straddle the page break! (a list breaks between its items instead)
             else if (p > 0 && t < cTop - 0.5) target = cTop;              // tucked into the top margin!
             if (target !== null) {
                 const push = target - t;
@@ -668,6 +669,29 @@
                 sheet.insertRule('#wysiwyg-canvas > :nth-child(' + idx + ') { margin-top: ' + (base + push).toFixed(1) + 'px !important; }', sheet.cssRules.length);
                 lastBottom = target + h;
             } else lastBottom = Math.max(lastBottom, b);
+            // a list is placed item by item: only the item that would cross the page edge moves to the next page (the whole list used to jump, leaving a big gap)
+            if (isList) {
+                for (let j = 0; j < kid.children.length; j++) {
+                    const li = kid.children[j];
+                    const lcs = getComputedStyle(li);
+                    if (lcs.display === 'none') continue;
+                    const lr = li.getBoundingClientRect();
+                    const lt = (lr.top - top0) / ratio, lb = (lr.bottom - top0) / ratio, lh = lb - lt;
+                    const lp = Math.max(0, Math.floor(lt / P));
+                    const lcTop = lp * P + m.t, lcBottom = lp * P + H - m.b;
+                    let lTarget = null;
+                    if (lt > lcBottom - 0.5) lTarget = (lp + 1) * P + m.t;
+                    else if (lb > lcBottom + 0.5 && lh <= H - m.t - m.b) lTarget = (lp + 1) * P + m.t;
+                    else if (lp > 0 && lt < lcTop - 0.5) lTarget = lcTop;
+                    if (lTarget !== null) {
+                        const lprev = li.previousElementSibling;
+                        const lmt = parseFloat(lcs.marginTop) || 0;
+                        const lpm = lprev ? (parseFloat(getComputedStyle(lprev).marginBottom) || 0) : (parseFloat(getComputedStyle(kid).marginTop) || 0);
+                        sheet.insertRule('#wysiwyg-canvas > :nth-child(' + idx + ') > :nth-child(' + (j + 1) + ') { margin-top: ' + (Math.max(lmt, lpm) + (lTarget - lt)).toFixed(1) + 'px !important; }', sheet.cssRules.length);
+                        lastBottom = lTarget + lh;
+                    } else lastBottom = Math.max(lastBottom, lb);
+                }
+            }
             // a page break: the next line starts on the page after the one this break sits on
             if (kid.classList && kid.classList.contains('kd-pagebreak')) forceTop = (Math.floor(((target !== null ? target : t) + 1) / P) + 1) * P + m.t;
         }
