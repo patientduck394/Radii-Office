@@ -867,7 +867,7 @@
     function currentLayout() {
         // a New-style phone page always opens in the New style (its Classic is a separate page)
         if (document.documentElement.hasAttribute('data-os-classic-url')) return 'office';
-        const saved = lsGet(layoutKey(), 'nova');
+        const saved = lsGet(layoutKey(), 'twilight');
         if (saved === 'nova') return cfg.nova && window.WriteoutNova && !document.body.classList.contains('os-phone') ? 'nova' : 'office';
         if (CALM_LAYOUTS.indexOf(saved) >= 0) return cfg.nova && window.WriteoutNova && !document.body.classList.contains('os-phone') ? saved : 'office';
         return saved === 'classic' || saved === 'pool' ? saved : 'office';

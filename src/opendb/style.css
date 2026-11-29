@@ -491,3 +491,4 @@ body.odb-embed .view { padding: 8px; max-width: none; }
 
 /* -# subtext: small, dim text */
 .kd-subtext { font-size: 0.8em; line-height: 1.45; color: #6b7688; color: color-mix(in srgb, currentColor 62%, transparent); margin: 2px 0; }
+

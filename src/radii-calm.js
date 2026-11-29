@@ -100,7 +100,9 @@
     document.head.appendChild(css);
 
     // the saved choice comes back after the app has set up its own colors
-    function restore() { var s = store(); if (!s) return; current = s; if (PAL[s]) applyPalette(s); }
+    // Twilight is the starting look (an app left in its Classic layout keeps its own colors); a choice from the Theme menu always wins
+    function classicHere() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/layout/i.test(k) && k.toLowerCase().indexOf(app) >= 0 && localStorage.getItem(k) === 'classic') return true; } } catch (e) {} return false; }
+    function restore() { var s = store(); if (!s) { if (classicHere()) return; s = 'twilight'; } current = s; if (PAL[s]) applyPalette(s); }
     function boot() { restore(); setTimeout(restore, 900); setTimeout(restore, 2500); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

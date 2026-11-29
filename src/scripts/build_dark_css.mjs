@@ -1,0 +1,33 @@
+// Dark Keydown style sheets for OpenDB: the same "see-through fades become white" rewrite the documentation's Dark Keydown (docs/kd-dark.js) does at run time,
+// done here once, so OpenDB can swap them in on a dark layout without any slow work in the browser.
+// Run: node scripts/build_dark_css.mjs   (writes opendb/dark/*.css)
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const src = fs.readFileSync(path.join(root, 'docs/kd-dark.js'), 'utf8').replace('window.KdLite = {', 'window.KdLite = { whiten,');
+const win = { addEventListener() {}, DOCS_KD_V: '1' };
+const sandbox = {
+    window: win, console,
+    document: { head: { querySelectorAll: () => [], append() {} }, createElement: () => ({}), querySelectorAll: () => [] },
+    MutationObserver: class { observe() {} }, matchMedia: () => ({ addEventListener() {} }),
+    getComputedStyle: () => ({}), DOMParser: class {}, WeakSet, Set, Map,
+};
+sandbox.self = sandbox.globalThis = sandbox;
+vm.createContext(sandbox);
+vm.runInContext(src, sandbox);
+const whiten = win.KdLite && win.KdLite.whiten;
+if (typeof whiten !== 'function') throw new Error('Could not get whiten() from docs/kd-dark.js');
+
+const FILES = ['phosphor/keydown.css', 'writeout/poolside-embed.css', 'writeout/annotate-hl.css', 'phosphor/keydown-packs.css'];
+const outDir = path.join(root, 'opendb/dark');
+fs.mkdirSync(outDir, { recursive: true });
+for (const f of FILES) {
+    const css = fs.readFileSync(path.join(root, f), 'utf8');
+    const out = whiten(css);
+    const name = path.basename(f);
+    fs.writeFileSync(path.join(outDir, name), out);
+    console.log(name.padEnd(24), css.length, '->', out.length, out === css ? '(no change)' : '(whitened)');
+}

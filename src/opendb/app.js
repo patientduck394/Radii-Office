@@ -362,7 +362,8 @@
         return '<div class="odb-callout odb-callout-' + kind.toLowerCase() + '" role="note"><div class="odb-callout-title">' + (/^[a-z]+$/.test(CALLOUTS[kind][0]) ? tplIcon(CALLOUTS[kind][0], 'odb-callout-icon') : '<span aria-hidden="true">' + CALLOUTS[kind][0] + '</span>') + ' ' + CALLOUTS[kind][1] + '</div>'
             + (text.length ? '<div class="odb-callout-body">' + text.map((l) => inline(l, notes)).join('<br>') + '</div>' : '') + '</div>';
     }
-    function renderKd(src, entry) {
+    function renderKd(src, entry) { return renderKdHtml(src, entry); }
+    function renderKdHtml(src, entry) {
         tplCtx = entry || null;
         const lines = String(src || '').replace(/\r/g, '').split('\n');
         const notes = { order: [], defs: {} };
@@ -1335,4 +1336,33 @@
         .then(() => { reindex(); route(); });
 
     window.OpenDB = { search: (q) => search(q).map((r) => r.e.id), entries: () => all(), toKdFile, renderKd };
+})();
+
+
+// Dark Keydown for OpenDB: on a dark layout (Twilight, Graphite, Nova dark) the Keydown style sheets are swapped for dark ones, where every see-through
+// fade is white (the same rewrite the documentation's Dark Keydown does; scripts/build_dark_css.mjs makes opendb/dark/*.css ahead of time, so nothing slow runs here).
+(function () {
+    'use strict';
+    const NAMES = /^(?:\.\.\/(?:phosphor|writeout)\/)(keydown\.css|poolside-embed\.css|annotate-hl\.css|keydown-packs\.css)(\?.*)?$/;
+    const isDark = () => { const c = document.body.classList; return c.contains('tw-twilight') || c.contains('tw-graphite') || c.contains('nv-dark'); };
+    let last = null;
+    function apply() {
+        const dark = isDark();
+        if (dark === last) return;
+        last = dark;
+        document.querySelectorAll('link[rel="stylesheet"]').forEach(function (l) {
+            const orig = l.dataset.dkOrig || l.getAttribute('href') || '';
+            const m = NAMES.exec(orig);
+            if (!m) return;
+            l.dataset.dkOrig = orig;
+            const want = dark ? 'dark/' + m[1] + (m[2] || '') : orig;
+            if (l.getAttribute('href') !== want) l.setAttribute('href', want);
+        });
+    }
+    function boot() {
+        apply();
+        try { new MutationObserver(apply).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+        window.addEventListener('os-layout', function () { setTimeout(apply, 50); });
+    }
+    if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
 })();
