@@ -2085,9 +2085,211 @@
         }, true);
     }
 
+    /* =====================================================================
+       RECALL KEYDOWN: a search box for every Keydown style and its syntax. Type a bit of syntax (#R#, !!, @neon...) or a name (rim chip, wavy,
+       jelly) and the matching styles show up drawn as they will look, each with the syntax to write. Enter (or a click) puts the style into the
+       page or the Source text, Copy keeps just the syntax. Searches: the style catalog, the core syntax, Poolside styles and Unique Styles!
+       Open it with the "Recall" button next to Keydown Styles or with Ctrl/Cmd+Shift+K.
+       ===================================================================== */
+    const RC_RECENT_KEY = 'radii_recall_recent_v1';
+    const CORE_SYNTAX = [
+        ['Bold', '**text**', '**Bold words**', 'Strong text'], ['Italic', '*text*', '*Slanted words*', 'Emphasis'], ['Inline code', '`text`', '`code`', 'Monospace words'],
+        ['Underline', '__text__', '__Underlined__', 'A plain underline'], ['Wavy underline', '~_text_~', '~_Wavy_~', 'A wavy line under the words'], ['Strikethrough', '-_text_-', '-_Struck out_-', 'A line through the words'],
+        ['Heading 1', '# Heading', '# Heading one', 'The biggest heading'], ['Heading 2', '## Heading', '## Heading two', 'Second level'], ['Heading 3', '### Heading', '### Heading three', 'Third level'],
+        ['Heading 4', '#### Heading', '#### Heading four', 'Fourth level'], ['Heading 5', '##### Heading', '##### Heading five', 'Fifth level'], ['Heading 6', '###### Heading', '###### Heading six', 'Sixth level'],
+        ['Mega header', '#= Title', '#= Mega', 'An extra big title'], ['Subtext', '-# small text', '-# A quiet small line', 'A small, dim line'],
+        ['Highlight pen', '#R#text##', '#R#Marked words##', 'A gel highlight; the letter picks the color (R O Y G L T C B PR PK SL)'], ['Color Ink', '#R(text)', '#R(Red words)', 'Words written in a color'],
+        ['Chip', '#C#text#', '#C#a chip#', 'A gel chip in a color'], ['Spoiler', '*sp(text)', '*sp(hidden words)', 'Hidden until clicked'],
+        ['Badge', '{badge Words | color | style | icon}', '{badge New | green}', 'A little label with a color and an icon'],
+        ['Quote', '> text', '> A quote', 'A blockquote'], ['Callout quote', '!> text', '!> Careful!', 'A quote styled as a warning (also ?> >> %> and more)'],
+        ['Bullet', '- item', '- First\n- Second', 'A bullet list (also + . ~ = as other bullet marks)'], ['Indent', '| text', '| Indented line', 'One indent step'],
+        ['Divider', '---', '---', 'A horizontal line'], ['Styled divider', '::divider{style|Title}', '::divider{gel|Title}', 'A decorated divider with a title'],
+        ['Page break', '::pagebreak', '::pagebreak', 'Start a new page'], ['Blank box', '::blank', '::blank', 'A fill-in box'], ['Table of contents', '::toc', '::toc', 'A contents list of your headings'],
+        ['Table', '| a | b |', '| Name | Score |\n| Ada | 10 |', 'A table with pipes'], ['Code block', '```lang', '```js\nlet x = 1;\n```', 'A fenced code block; add {style|Title} for a styled one'],
+        ['Poolside style', '@id-1@text@', '@plripple-1@Poolside@', 'Any Poolside or Unique style: @family-colorway@words@']
+    ];
+    let rcIndex = null, rcUnique = null, rcOpen = null;
+    const rcEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const rcPretty = (s) => String(s).replace(/(^|[-_ ])([a-z])/g, (m, a, b) => (a === '-' || a === '_' ? ' ' : a) + b.toUpperCase());
+    function rcBuild() {
+        if (rcIndex) return rcIndex;
+        const out = [];
+        try {
+            styleCategories().forEach((cat) => cat.styles.forEach((st) => {
+                const syn = st.open + 'text' + st.close;
+                out.push({ k: 'c:' + st.cls + '|' + st.open, src: 'styles', name: st.label, cat: cat.name, syn: syn, open: st.open, close: st.close, tag: st.tag, cls: st.cls,
+                    hay: (st.label + ' ' + cat.name + ' ' + st.cls + ' ' + syn).toLowerCase() });
+            }));
+        } catch (e) { console.error('[Recall] catalog', e); }
+        CORE_SYNTAX.forEach((c, i) => out.push({ k: 's:' + i, src: 'syntax', name: c[0], cat: 'Core syntax', syn: c[1], sample: c[2], note: c[3], hay: (c[0] + ' syntax core ' + c[1] + ' ' + c[3]).toLowerCase() }));
+        const fams = (root.PSL_DATA && root.PSL_DATA.fams) || [];
+        const cols = (root.PSL_DATA && root.PSL_DATA.cols) || {};
+        fams.forEach((f) => f[2].forEach((pal, i) => {
+            const id = f[0] + '-' + (i + 1);
+            out.push({ k: 'p:' + id, src: 'poolside', name: f[1] + ' · ' + pal, cat: cols[f[3]] || 'Poolside', syn: '@' + id + '@Text@', tag: 'span', cls: 'us-chip us-' + f[0] + ' us-' + id, hay: (f[1] + ' ' + pal + ' ' + id + ' poolside ' + (cols[f[3]] || '')).toLowerCase() });
+        }));
+        rcIndex = out;
+        return out;
+    }
+    function rcLoadUnique(done) {
+        if (rcUnique) { done(); return; }
+        const sheet = (() => { try { return new URL('unique-styles.css', SCRIPT).href; } catch (e) { return 'unique-styles.css'; } })();
+        if (!document.querySelector('link[href*="unique-styles.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = sheet; document.head.appendChild(l); }
+        const grab = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        const rel = (() => { try { return new URL('../omicron/unique-styles.json', SCRIPT).href; } catch (e) { return '../omicron/unique-styles.json'; } })();
+        grab(rel).catch(() => grab('https://radii-office.com/omicron/unique-styles.json')).then((list) => {
+            rcUnique = [];
+            list.forEach((f) => f[2].forEach((pal, i) => {
+                const id = f[0] + '-' + (i + 1);
+                rcUnique.push({ k: 'u:' + id, src: 'unique', name: f[1] + ' · ' + pal, cat: 'Unique Styles' + (f[3] && f[3] !== 'regular' ? ' · ' + rcPretty(f[3]) : ''), syn: '@' + id + '@Text@', tag: 'span', cls: 'us-chip us-' + f[0] + ' us-' + id, hay: (f[1] + ' ' + pal + ' ' + id + ' unique ' + (f[3] || '')).toLowerCase() });
+            }));
+            rcIndex = rcBuild().concat(rcUnique);
+            done();
+        }).catch(() => { rcUnique = []; done(); });
+    }
+    // how well an entry matches: higher is better, 0 is no match
+    function rcScore(e, q, ql, tokens) {
+        const syn = e.syn.toLowerCase();
+        let s = 0;
+        if (e.open && e.open.startsWith(q)) s = 100 - Math.min(40, Math.abs(e.open.length - q.length) * 3);
+        else if (e.syn.startsWith(q)) s = 95;
+        else if (syn.startsWith(ql)) s = 85;
+        if (e.name.toLowerCase() === ql) s = Math.max(s, 98);
+        else if (e.name.toLowerCase().startsWith(ql)) s = Math.max(s, 80);
+        if (!s && tokens.every((t) => e.hay.indexOf(t) >= 0)) s = 40 + (e.name.toLowerCase().indexOf(tokens[0]) === 0 ? 20 : 0) - (e.src === 'poolside' || e.src === 'unique' ? 5 : 0);
+        return s;
+    }
+    function rcRecent() { try { const a = JSON.parse(localStorage.getItem(RC_RECENT_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function rcRemember(k) { try { localStorage.setItem(RC_RECENT_KEY, JSON.stringify([k].concat(rcRecent().filter((x) => x !== k)).slice(0, 12))); } catch (e) {} }
+    function rcPreview(e) {
+        if (e.sample != null) { try { return inline(e.sample, { notes: {} }); } catch (x) { return rcEsc(e.sample); } }
+        const t = e.tag === 'mark' ? 'mark' : e.tag || 'span';
+        return '<' + t + (e.cls ? ' class="' + rcEsc(e.cls) + '"' : '') + ' spellcheck="false">Sample</' + t + '>';
+    }
+    function rcInsert(e, saved) {
+        const cv = document.getElementById('wysiwyg-canvas');
+        const mode = root.KdModes && root.KdModes.get ? root.KdModes.get() : 'visual';
+        if (!cv) return false;
+        cv.focus();
+        const sel = window.getSelection();
+        if (saved) { sel.removeAllRanges(); sel.addRange(saved); }
+        if (!sel.rangeCount || !cv.contains(sel.anchorNode)) { const r = document.createRange(); r.selectNodeContents(cv); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
+        const range = sel.getRangeAt(0);
+        if (mode !== 'source' && e.cls != null && e.tag) { applyStyle(range, e.tag, e.cls); return true; }
+        const chosen = range.collapsed ? '' : range.toString();
+        let text = e.syn;
+        if (e.src !== 'syntax') { text = (e.open != null ? e.open : e.syn.slice(0, e.syn.indexOf('Text'))) + (chosen || 'Text') + (e.close != null ? e.close : e.syn.slice(e.syn.indexOf('Text') + 4)); }
+        document.execCommand('insertText', false, text);
+        return true;
+    }
+    function recallOpen() {
+        if (rcOpen) { rcOpen.focusInput(); return; }
+        const cv = document.getElementById('wysiwyg-canvas');
+        const sel = window.getSelection();
+        const saved = sel.rangeCount && cv && cv.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+        if (!document.getElementById('kd-recall-css')) {
+            const st = document.createElement('style'); st.id = 'kd-recall-css';
+            st.textContent = '#kd-recall{position:fixed;inset:0;z-index:2147482500;display:flex;justify-content:center;align-items:flex-start;padding:9vh 16px 16px;background:rgba(8,10,20,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:"Inter","Segoe UI",system-ui,sans-serif;animation:rcIn .18s ease both}' +
+                '@keyframes rcIn{from{opacity:0}}@keyframes rcPop{from{opacity:0;transform:translateY(-10px) scale(.98)}}' +
+                '#kd-recall .rc-box{width:min(820px,100%);max-height:78vh;display:flex;flex-direction:column;border-radius:22px;background:#171a2a;color:#e6e9f5;border:1px solid #2d3350;box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden;animation:rcPop .26s cubic-bezier(.2,1.2,.4,1) both}' +
+                '#kd-recall .rc-top{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #2d3350}' +
+                '#kd-recall .rc-top svg{width:20px;height:20px;color:#8aa4ff;flex:none}' +
+                '#kd-recall input{flex:1;background:transparent;border:0;outline:0;color:#fff;font:600 18px "Inter",system-ui,sans-serif;min-width:0}#kd-recall input::placeholder{color:#7d86a6;font-weight:500}' +
+                '#kd-recall .rc-esc{font:600 11px system-ui;color:#7d86a6;border:1px solid #2d3350;border-radius:7px;padding:3px 7px}' +
+                '#kd-recall .rc-tabs{display:flex;gap:6px;padding:10px 16px 4px;flex-wrap:wrap}' +
+                '#kd-recall .rc-tab{border:1px solid #2d3350;background:transparent;color:#9aa3c4;border-radius:999px;padding:5px 12px;font:600 12px system-ui;cursor:pointer}#kd-recall .rc-tab:hover{background:#22273f;color:#fff}#kd-recall .rc-tab.on{background:#8aa4ff22;color:#cfd9ff;border-color:#8aa4ff88}' +
+                '#kd-recall .rc-list{overflow:auto;padding:8px 10px 12px;display:grid;gap:6px}' +
+                '#kd-recall .rc-item{display:grid;grid-template-columns:minmax(150px,200px) 1fr auto;gap:14px;align-items:center;padding:9px 10px;border-radius:14px;border:1px solid transparent;cursor:pointer;animation:rcPop .22s ease both}' +
+                '#kd-recall .rc-item:hover,#kd-recall .rc-item.sel{background:#1f2440;border-color:#3a4270}' +
+                '#kd-recall .rc-prev{background:#fff;color:#1b2133;border-radius:10px;padding:10px 12px;min-height:22px;display:flex;align-items:center;overflow:hidden;font:15px/1.3 "Inter",system-ui,sans-serif;white-space:pre-wrap}' +
+                '#kd-recall .rc-name{font:700 14px system-ui;color:#f1f3fb}#kd-recall .rc-cat{font:600 11.5px system-ui;color:#8189aa;margin-top:2px}' +
+                '#kd-recall .rc-syn{display:inline-block;margin-top:6px;font:600 12.5px ui-monospace,Menlo,monospace;color:#ffcf99;background:#2a2230;border:1px solid #4a3a3a;border-radius:8px;padding:3px 8px;word-break:break-all;white-space:pre-wrap}' +
+                '#kd-recall .rc-note{font:500 12px system-ui;color:#9aa3c4;margin-top:4px}' +
+                '#kd-recall .rc-acts{display:flex;gap:6px}#kd-recall .rc-act{border:1px solid #3a4270;background:#22273f;color:#cfd9ff;border-radius:9px;padding:6px 10px;font:600 12px system-ui;cursor:pointer}#kd-recall .rc-act:hover{background:#2b3254}#kd-recall .rc-act.pri{background:#8aa4ff30;border-color:#8aa4ff99}' +
+                '#kd-recall .rc-empty{padding:28px;text-align:center;color:#8189aa;font:500 14px system-ui}#kd-recall .rc-foot{padding:8px 16px;border-top:1px solid #2d3350;color:#7d86a6;font:500 12px system-ui;display:flex;justify-content:space-between;gap:10px}' +
+                '@media (max-width:640px){#kd-recall .rc-item{grid-template-columns:1fr}#kd-recall .rc-acts{justify-content:flex-start}}@media (prefers-reduced-motion:reduce){#kd-recall,#kd-recall .rc-box,#kd-recall .rc-item{animation:none}}';
+            document.head.appendChild(st);
+        }
+        const ov = document.createElement('div');
+        ov.id = 'kd-recall';
+        ov.innerHTML = '<div class="rc-box" role="dialog" aria-label="Recall Keydown"><div class="rc-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>' +
+            '<input type="text" spellcheck="false" autocomplete="off" placeholder="Type syntax (#R#, !!, @neon) or a style name (rim chip, wavy, jelly)..." aria-label="Search Keydown styles and syntax"><span class="rc-esc">Esc</span></div>' +
+            '<div class="rc-tabs"></div><div class="rc-list" role="listbox"></div><div class="rc-foot"><span class="rc-count"></span><span>↑ ↓ choose · Enter inserts · Esc closes</span></div></div>';
+        document.body.appendChild(ov);
+        const input = ov.querySelector('input'), list = ov.querySelector('.rc-list'), tabsEl = ov.querySelector('.rc-tabs'), countEl = ov.querySelector('.rc-count');
+        let filter = 'all', results = [], selIdx = 0;
+        const TABS = [['all', 'Everything'], ['syntax', 'Core syntax'], ['styles', 'Styles'], ['poolside', 'Poolside'], ['unique', 'Unique Styles']];
+        tabsEl.innerHTML = TABS.map((t) => '<button type="button" class="rc-tab' + (t[0] === 'all' ? ' on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('');
+        const close = () => { ov.remove(); rcOpen = null; document.removeEventListener('keydown', onKey, true); if (cv) cv.focus(); };
+        const insert = (e) => { rcRemember(e.k); close(); if (!rcInsert(e, saved) && root.alert) root.alert('Click in the page first!'); };
+        const copy = (e, btn) => { try { navigator.clipboard.writeText(e.syn); btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy syntax'; }, 1200); } catch (x) {} };
+        function paint() {
+            const raw = input.value.trim();
+            const all = rcBuild();
+            const pool = (rcUnique && !rcIndex.includes(rcUnique[0]) ? all.concat(rcUnique) : all);
+            let items;
+            if (!raw) {
+                const rec = rcRecent().map((k) => pool.find((e) => e.k === k)).filter(Boolean);
+                const base = pool.filter((e) => e.src === 'syntax' || (e.src === 'styles' && /Highlights|Chips/i.test(e.cat)));
+                items = rec.concat(base.filter((e) => rec.indexOf(e) < 0));
+            } else {
+                const ql = raw.toLowerCase(), tokens = ql.split(/\s+/).filter(Boolean);
+                items = pool.map((e) => [rcScore(e, raw, ql, tokens), e]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+            }
+            if (filter !== 'all') items = items.filter((e) => e.src === filter);
+            const total = items.length;
+            results = items.slice(0, 60);
+            selIdx = 0;
+            countEl.textContent = (raw ? total + ' match' + (total === 1 ? '' : 'es') : 'Recent and popular') + (total > 60 ? ' (showing 60)' : '') + (rcUnique === null ? ' · loading Unique Styles...' : '');
+            list.innerHTML = '';
+            if (!results.length) { list.innerHTML = '<div class="rc-empty">Nothing matches "' + rcEsc(raw) + '". Try part of a style name, or the first characters of its syntax.</div>'; return; }
+            results.forEach((e, i) => {
+                const row = document.createElement('div');
+                row.className = 'rc-item' + (i === 0 ? ' sel' : '');
+                row.setAttribute('role', 'option');
+                row.style.animationDelay = Math.min(i, 10) * 18 + 'ms';
+                row.innerHTML = '<div class="rc-prev">' + rcPreview(e) + '</div><div><div class="rc-name">' + rcEsc(e.name) + '</div><div class="rc-cat">' + rcEsc(e.cat) + '</div><code class="rc-syn">' + rcEsc(e.syn) + '</code>' + (e.note ? '<div class="rc-note">' + rcEsc(e.note) + '</div>' : '') + '</div>' +
+                    '<div class="rc-acts"><button type="button" class="rc-act">Copy syntax</button><button type="button" class="rc-act pri">Insert</button></div>';
+                row.addEventListener('mousedown', (ev) => ev.preventDefault());
+                row.querySelector('.rc-act.pri').addEventListener('click', (ev) => { ev.stopPropagation(); insert(e); });
+                row.querySelector('.rc-act:not(.pri)').addEventListener('click', (ev) => { ev.stopPropagation(); copy(e, ev.currentTarget); });
+                row.addEventListener('click', () => insert(e));
+                row.addEventListener('mouseenter', () => { setSel(i, false); });
+                list.appendChild(row);
+            });
+        }
+        function setSel(i, scroll) {
+            const rows = list.querySelectorAll('.rc-item');
+            if (!rows.length) return;
+            selIdx = Math.max(0, Math.min(rows.length - 1, i));
+            rows.forEach((r, j) => r.classList.toggle('sel', j === selIdx));
+            if (scroll) rows[selIdx].scrollIntoView({ block: 'nearest' });
+        }
+        function onKey(e) {
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); setSel(selIdx + 1, true); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(selIdx - 1, true); }
+            else if (e.key === 'Enter' && results[selIdx]) { e.preventDefault(); insert(results[selIdx]); }
+        }
+        document.addEventListener('keydown', onKey, true);
+        input.addEventListener('input', paint);
+        tabsEl.addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; tabsEl.querySelectorAll('.rc-tab').forEach((t) => t.classList.toggle('on', t === b)); paint(); input.focus(); });
+        ov.addEventListener('mousedown', (e) => { if (e.target === ov) close(); });
+        rcOpen = { focusInput: () => input.focus() };
+        paint();
+        input.focus();
+        rcLoadUnique(() => { if (rcOpen) paint(); });
+    }
+    if (typeof document !== 'undefined' && !root.__kdRecallKey) {
+        root.__kdRecallKey = true;
+        document.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'K' || e.key === 'k') && document.getElementById('wysiwyg-canvas')) { e.preventDefault(); recallOpen(); }
+        });
+    }
+
     root.kdEmojiSvg = emojiSvg;
     root.kdEmojiStrokes = emojiStrokes;
     root.kdEmojiSer = emojiSer;
     root.kdEmojiChip = emojiChip;
-    root.kdDoc = { inlineHtml: (t) => inline(t, { notes: {} }), sourceOf, parse, isKeydownText, formatLine: (c) => { try { return formatLine(c); } catch (e) { try { console.error('[Keydown] Enter formatting failed', e); root.kdLastError = e; } catch (x) {} return false; } }, inFence, skillToText, skillHtml, exitFormatting, styleCategories, styleMenu, applyStyle, unformat, reformat, checkKeydown, blockFromLine, blockOf, textToHtml, htmlToText, toEditorHtml, toEntry, toFileText, fromFileText, styleCss, atTableHtml: (spec, opts) => { const t = readAtTable(String(spec), 0); return t ? atTableHtml(t, Object.assign({ notes: {} }, opts)) : null; }, HL_COLORS };
+    root.kdDoc = { recall: recallOpen, inlineHtml: (t) => inline(t, { notes: {} }), sourceOf, parse, isKeydownText, formatLine: (c) => { try { return formatLine(c); } catch (e) { try { console.error('[Keydown] Enter formatting failed', e); root.kdLastError = e; } catch (x) {} return false; } }, inFence, skillToText, skillHtml, exitFormatting, styleCategories, styleMenu, applyStyle, unformat, reformat, checkKeydown, blockFromLine, blockOf, textToHtml, htmlToText, toEditorHtml, toEntry, toFileText, fromFileText, styleCss, atTableHtml: (spec, opts) => { const t = readAtTable(String(spec), 0); return t ? atTableHtml(t, Object.assign({ notes: {} }, opts)) : null; }, HL_COLORS };
 })(typeof window !== 'undefined' ? window : globalThis);
