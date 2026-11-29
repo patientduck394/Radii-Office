@@ -242,7 +242,7 @@
     }
 
     /* ---------- keeping every control up to date ---------- */
-    function queueSync() { if (syncQueued || !on) return; syncQueued = true; requestAnimationFrame(function () { syncQueued = false; sync(); }); }
+    function queueSync() { if (syncQueued || (!on && !twOn)) return; syncQueued = true; requestAnimationFrame(function () { syncQueued = false; sync(); }); }
     function syncControls(list) {
         list.forEach(function (c) {
             const it = c.it;
@@ -274,6 +274,7 @@
         });
     }
     function sync() {
+        if (twOn && cfg) { syncControls(twControls); twFoot(); return; }
         if (!on || !cfg) return;
         syncControls(controls);
         syncControls(panelControls);
@@ -632,14 +633,108 @@
         Object.keys(nodes).forEach(function (k) { delete nodes[k]; });
     }
 
-    // the calm layouts are Nova with a quiet look of their own: neutral surfaces, thin outlines, one accent
+
+    /* =====================================================================
+       Twilight, Graphite and Dawn: a layout of their own. Nothing here is borrowed from the Office ribbon, Poolside, Classic or Nova's dock:
+       the tabs live in one floating pill at the top, a tool tray slides down under it when you pick a tab (and tucks away), and the page
+       fills the whole window. Status sits in two quiet corner chips. Three palettes: Twilight (dark blue), Graphite (dark gray), Dawn (light).
+       ===================================================================== */
+    let twOn = false, twTab = null, twControls = [], twTimer = 0;
+    const tw = {};
+    const TW_NAMES = { home: 'Write', layout: 'Page', references: 'Cite' };
+    function twLabel(t) { const doc = cfg && (cfg.key === 'writeout' || cfg.key === 'bitbook'); return doc && TW_NAMES[t.id] ? TW_NAMES[t.id] : (t.id === 'home' && !doc ? 'Home' : t.label); }
+    function twCloseTray() { if (!tw.tray) return; closePop(); twControls = []; tw.tray.hidden = true; document.body.classList.remove('tw-open'); if (tw.tabs && twTab && tw.tabs[twTab]) tw.tabs[twTab].classList.remove('on'); twTab = null; }
+    function twOpenTray(id) {
+        const tab = cfg.tabs.find(function (t) { return t.id === id; });
+        if (!tab) return;
+        if (twTab === id) { twCloseTray(); return; }
+        closePop();
+        if (twTab && tw.tabs[twTab]) tw.tabs[twTab].classList.remove('on');
+        twTab = id; twControls = [];
+        tw.tabs[id].classList.add('on');
+        const row = tw.tray.querySelector('.tw-groups');
+        row.innerHTML = '';
+        const into = { list: twControls, autoClose: true };
+        tab.groups.forEach(function (g) {
+            const sec = el('section', 'tw-group');
+            sec.appendChild(el('h4', null, esc(g.label || '')));
+            const items = el('div', 'tw-items');
+            g.items.forEach(function (it) { const n = buildItem(it, into); if (n) items.appendChild(n); });
+            sec.appendChild(items);
+            row.appendChild(sec);
+        });
+        tw.tray.hidden = false;
+        document.body.classList.add('tw-open');
+        tw.tray.classList.remove('tw-in'); void tw.tray.offsetWidth; tw.tray.classList.add('tw-in');
+        queueSync();
+    }
+    function twFoot() {
+        let parts = [];
+        try { parts = cfg.status ? (cfg.status() || []) : []; } catch (e) {}
+        const html = parts.map(function (p) { return '<span>' + p + '</span>'; }).join('');
+        if (tw.foot && tw.foot._h !== html) { tw.foot._h = html; tw.foot.innerHTML = html; }
+        const t = OS.title() || 'Untitled';
+        if (tw.name && tw.name.textContent !== t) tw.name.textContent = t;
+    }
+    function enterTw() {
+        if (twOn) return;
+        cfg = OS.config();
+        if (!cfg) return;
+        twOn = true;
+        const pill = el('nav', 'tw tw-pill'); pill.id = 'tw-pill'; pill.setAttribute('aria-label', 'Tools');
+        const logo = el('button', 'tw-logo', '<img src="' + esc(cfg.icon) + '" alt="">'); logo.type = 'button'; logo.title = 'File: new, open, save, print and export';
+        logo.addEventListener('click', function () { OS.openBackstage(); });
+        pill.appendChild(logo);
+        tw.name = el('span', 'tw-name'); pill.appendChild(tw.name);
+        const tabs = el('div', 'tw-tabs'); tw.tabs = {};
+        cfg.tabs.forEach(function (t) {
+            const b = el('button', 'tw-tab', esc(twLabel(t))); b.type = 'button'; b.title = t.label + ' tools';
+            if (t.contextual) b.hidden = !(t.visible ? t.visible() : true);
+            b.addEventListener('click', function (e) { twOpenTray(t.id); e.stopPropagation(); });
+            tw.tabs[t.id] = b; tabs.appendChild(b);
+        });
+        pill.appendChild(tabs);
+        const find = el('button', 'tw-find', ic('search')); find.type = 'button'; find.title = 'Jump to anything (' + (/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+') + 'K)'; find.addEventListener('click', openPalette);
+        const more = el('button', 'tw-more', ic('more')); more.type = 'button'; more.title = 'Layouts and settings';
+        more.addEventListener('click', function (e) {
+            const cur = OS.layout();
+            openPop(more, [{ header: 'Layout' }].concat(layoutChoices().map(function (l) { return { label: l.name, icon: l.id === 'nova' ? 'sparkle' : l.id === 'classic' ? 'pen' : 'layout', checked: cur === l.id, run: function () { OS.setLayout(l.id); } }; })).concat([{ sep: true }, { label: 'Settings', icon: 'gear', run: function () { OS.openBackstage('settings'); } }]), { side: 'bottom' });
+            e.stopPropagation();
+        });
+        pill.appendChild(find); pill.appendChild(more);
+        tw.pill = pill;
+        tw.tray = el('div', 'tw tw-tray'); tw.tray.id = 'tw-tray'; tw.tray.hidden = true; tw.tray.appendChild(el('div', 'tw-groups'));
+        tw.foot = el('div', 'tw tw-foot'); tw.foot.id = 'tw-foot';
+        document.body.appendChild(pill); document.body.appendChild(tw.tray); document.body.appendChild(tw.foot);
+        tw.outside = function (e) { if (!twTab) return; if (e.target.closest('#tw-tray, #tw-pill, .nv-pop')) return; twCloseTray(); };
+        tw.esc = function (e) { if (e.key === 'Escape' && twTab) twCloseTray(); };
+        document.addEventListener('mousedown', tw.outside, true);
+        document.addEventListener('keydown', tw.esc);
+        document.body.classList.add('tw-on');
+        twFoot();
+        twTimer = setInterval(function () { if (!document.hidden) sync(); }, 1200);
+    }
+    function leaveTw() {
+        if (!twOn) return;
+        twOn = false;
+        twCloseTray();
+        clearInterval(twTimer);
+        document.removeEventListener('mousedown', tw.outside, true);
+        document.removeEventListener('keydown', tw.esc);
+        ['pill', 'tray', 'foot'].forEach(function (k) { if (tw[k]) { tw[k].remove(); tw[k] = null; } });
+        document.body.classList.remove('tw-on', 'tw-open');
+    }
+
+    // the old calm-theme helper below is no longer used by the layouts (they have their own structure now)
     function applyNovaTheme(layoutId) {
         if (CALM.indexOf(layoutId) >= 0) { setTheme(layoutId, true); return; }
         let t = null; try { t = localStorage.getItem(keyOf('theme')); } catch (e) {}
         setTheme(t === 'dark' || t === 'poolside' ? t : 'light', true);
     }
     window.addEventListener('os-layout', function (e) {
-        if (e.detail === 'nova' || CALM.indexOf(e.detail) >= 0) { enter(); if (on) applyNovaTheme(e.detail); } else leave();
+        if (e.detail === 'nova') { leaveTw(); enter(); if (on) applyNovaTheme('nova'); }
+        else if (CALM.indexOf(e.detail) >= 0) { leave(); enterTw(); }
+        else { leave(); leaveTw(); }
     });
     document.addEventListener('mousedown', function (e) {
         if (popEl && !popEl.contains(e.target) && !(popAnchor && popAnchor.contains(e.target))) closePop();

@@ -369,29 +369,70 @@ body.os-nova .rd-cur { border-color: var(--nv-primary); background: color-mix(in
 body.os-nova .os-bs-nav button.on { background: color-mix(in srgb, var(--nv-primary) 16%, var(--nv-card)) !important; border: 1.5px solid var(--nv-primary) !important; box-shadow: none !important; text-shadow: none; color: color-mix(in srgb, var(--nv-primary) 80%, #000) !important; }
 body.os-nova.nv-dark .os-bs-nav button.on { color: color-mix(in srgb, var(--nv-primary) 40%, #fff) !important; }
 
-/* ---------- the Twilight, Graphite and Dawn layout cards (Nova's thumbnail in their palettes) ---------- */
-.os-lt-twilight { background: #eceef4; }
-.os-lt-twilight .lt-orb, .os-lt-twilight .lt-list, .os-lt-twilight .lt-strip, .os-lt-twilight .lt-note, .os-lt-twilight .lt-slide { display: none; }
-.os-lt-twilight .lt-side { left: 0; top: 0; bottom: 0; width: 20px; background: #fff; border-right: 1.5px solid #dfe3ec; }
-.os-lt-twilight .lt-side::before { content: ""; position: absolute; left: 4px; right: 4px; top: 8px; height: 10px; border-radius: 4px; border: 1.5px solid var(--nv-primary); background: #dbeafe; box-shadow: 0 16px 0 -1px #ccfbf1, 0 32px 0 -1px #fef3c7, 0 48px 0 -1px #ede9fe, 0 16px 0 0 #0d9488; }
-.os-lt-twilight .lt-bar { left: 26px; right: 6px; top: 6px; height: 12px; border-radius: 7px; background: #fff; border: 1.5px solid #dfe3ec; }
-.os-lt-twilight .lt-page { left: 50%; top: 34px; width: 70px; margin-left: -26px; bottom: -6px; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); background-image: repeating-linear-gradient(transparent 0 7px, #dfe3ec 7px 8px); }
-.os-lt-twilight .lt-page::before { content: ""; position: absolute; left: 6px; right: 6px; top: -12px; height: 10px; border-radius: 6px; border: 1.5px solid var(--nv-primary); background: #dbeafe; }
-.os-lt-graphite { background: #eceef4; }
-.os-lt-graphite .lt-orb, .os-lt-graphite .lt-list, .os-lt-graphite .lt-strip, .os-lt-graphite .lt-note, .os-lt-graphite .lt-slide { display: none; }
-.os-lt-graphite .lt-side { left: 0; top: 0; bottom: 0; width: 20px; background: #fff; border-right: 1.5px solid #dfe3ec; }
-.os-lt-graphite .lt-side::before { content: ""; position: absolute; left: 4px; right: 4px; top: 8px; height: 10px; border-radius: 4px; border: 1.5px solid var(--nv-primary); background: #dbeafe; box-shadow: 0 16px 0 -1px #ccfbf1, 0 32px 0 -1px #fef3c7, 0 48px 0 -1px #ede9fe, 0 16px 0 0 #0d9488; }
-.os-lt-graphite .lt-bar { left: 26px; right: 6px; top: 6px; height: 12px; border-radius: 7px; background: #fff; border: 1.5px solid #dfe3ec; }
-.os-lt-graphite .lt-page { left: 50%; top: 34px; width: 70px; margin-left: -26px; bottom: -6px; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); background-image: repeating-linear-gradient(transparent 0 7px, #dfe3ec 7px 8px); }
-.os-lt-graphite .lt-page::before { content: ""; position: absolute; left: 6px; right: 6px; top: -12px; height: 10px; border-radius: 6px; border: 1.5px solid var(--nv-primary); background: #dbeafe; }
-.os-lt-dawn { background: #eceef4; }
-.os-lt-dawn .lt-orb, .os-lt-dawn .lt-list, .os-lt-dawn .lt-strip, .os-lt-dawn .lt-note, .os-lt-dawn .lt-slide { display: none; }
-.os-lt-dawn .lt-side { left: 0; top: 0; bottom: 0; width: 20px; background: #fff; border-right: 1.5px solid #dfe3ec; }
-.os-lt-dawn .lt-side::before { content: ""; position: absolute; left: 4px; right: 4px; top: 8px; height: 10px; border-radius: 4px; border: 1.5px solid var(--nv-primary); background: #dbeafe; box-shadow: 0 16px 0 -1px #ccfbf1, 0 32px 0 -1px #fef3c7, 0 48px 0 -1px #ede9fe, 0 16px 0 0 #0d9488; }
-.os-lt-dawn .lt-bar { left: 26px; right: 6px; top: 6px; height: 12px; border-radius: 7px; background: #fff; border: 1.5px solid #dfe3ec; }
-.os-lt-dawn .lt-page { left: 50%; top: 34px; width: 70px; margin-left: -26px; bottom: -6px; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); background-image: repeating-linear-gradient(transparent 0 7px, #dfe3ec 7px 8px); }
-.os-lt-dawn .lt-page::before { content: ""; position: absolute; left: 6px; right: 6px; top: -12px; height: 10px; border-radius: 6px; border: 1.5px solid var(--nv-primary); background: #dbeafe; }
-.os-lt-twilight { background: #151824; } .os-lt-twilight .lt-side { background: #1d2132; border-right-color: #2c3248; } .os-lt-twilight .lt-side::before { border-color: #8aa4ff; } .os-lt-twilight .lt-bar { background: #1d2132; border-color: #2c3248; } .os-lt-twilight .lt-page::before { border-color: #8aa4ff; }
-.os-lt-graphite { background: #141516; } .os-lt-graphite .lt-side { background: #1d1e20; border-right-color: #2d2e31; } .os-lt-graphite .lt-side::before { border-color: #d6a35c; } .os-lt-graphite .lt-bar { background: #1d1e20; border-color: #2d2e31; } .os-lt-graphite .lt-page::before { border-color: #d6a35c; }
-.os-lt-dawn { background: #efebe4; } .os-lt-dawn .lt-side { background: #fffdf9; border-right-color: #e3ded4; } .os-lt-dawn .lt-side::before { border-color: #3f7d8c; } .os-lt-dawn .lt-bar { background: #fffdf9; border-color: #e3ded4; } .os-lt-dawn .lt-page::before { border-color: #3f7d8c; }
-body.nv-calm .nv-theme-btn { display: none; }
+/* =====================================================================
+   Twilight, Graphite and Dawn: a layout of their own. A floating pill holds the tabs, a tool tray slides down under it, the page fills the window.
+   ===================================================================== */
+body.tw-twilight { --tw-desk: #151824; --tw-card: #1d2132; --tw-ink: #dfe3f0; --tw-dim: #99a1b8; --tw-line: #2c3248; --tw-hover: rgba(138, 164, 255, .12); --tw-accent: #8aa4ff; --tw-scheme: dark; }
+body.tw-graphite { --tw-desk: #141516; --tw-card: #1d1e20; --tw-ink: #e4e5e7; --tw-dim: #9a9ca1; --tw-line: #2d2e31; --tw-hover: rgba(214, 163, 92, .11); --tw-accent: #d6a35c; --tw-scheme: dark; }
+body.tw-dawn { --tw-desk: #efebe4; --tw-card: #fffdf9; --tw-ink: #2b2a28; --tw-dim: #77736b; --tw-line: #e3ded4; --tw-hover: rgba(63, 125, 140, .1); --tw-accent: #3f7d8c; --tw-scheme: light; }
+body.os-tw {
+    --tw-font: "Inter", "Segoe UI Variable Text", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    /* the shared control styles (they were written with Nova's names) read these */
+    --nv-card: var(--tw-card); --nv-ink: var(--tw-ink); --nv-dim: var(--tw-dim); --nv-line: var(--tw-line); --nv-primary: var(--tw-accent); --nv-primary-d: var(--tw-accent); --nv-primary-l: var(--tw-hover);
+    --nv-desk: var(--tw-desk); --nv-font: var(--tw-font); --nv-ease: cubic-bezier(0.22, 1, 0.36, 1); --nv-shadow: 0 14px 40px rgba(0, 0, 0, .3);
+    background: var(--tw-desk) !important; color: var(--tw-ink); color-scheme: var(--tw-scheme);
+}
+body.os-tw #os-top, body.os-tw #os-status { display: none !important; }
+body.os-tw.os-office { padding-top: 66px; box-sizing: border-box; }
+body.os-tw #sidebar, body.os-tw #format-sidebar { background: var(--tw-card) !important; color: var(--tw-ink); border-color: var(--tw-line) !important; }
+body.os-tw .ambient-droplet { display: none; }
+
+#tw-pill { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2000; display: flex; align-items: center; gap: 4px; height: 46px; padding: 0 8px 0 6px; max-width: calc(100vw - 24px);
+    border-radius: 999px; background: color-mix(in srgb, var(--tw-card) 90%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--tw-line); box-shadow: 0 10px 30px rgba(0, 0, 0, .26);
+    font: 600 13px var(--tw-font); color: var(--tw-ink); }
+#tw-pill .tw-logo { width: 34px; height: 34px; border: 0; padding: 0; border-radius: 50%; background: transparent; cursor: pointer; display: grid; place-items: center; flex: none; }
+#tw-pill .tw-logo img { width: 26px; height: 26px; border-radius: 7px; }
+#tw-pill .tw-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tw-dim); padding: 0 10px 0 4px; border-right: 1px solid var(--tw-line); margin-right: 4px; font-weight: 600; }
+#tw-pill .tw-tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+#tw-pill .tw-tabs::-webkit-scrollbar { display: none; }
+#tw-pill .tw-tab { position: relative; border: 0; background: transparent; color: var(--tw-dim); font: inherit; padding: 9px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: color .15s ease, background .15s ease; }
+#tw-pill .tw-tab:hover { color: var(--tw-ink); background: var(--tw-hover); }
+#tw-pill .tw-tab.on { color: var(--tw-ink); background: var(--tw-hover); }
+#tw-pill .tw-tab.on::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 14px; height: 2px; margin-left: -7px; border-radius: 2px; background: var(--tw-accent); }
+#tw-pill .tw-find, #tw-pill .tw-more { width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: var(--tw-dim); display: grid; place-items: center; cursor: pointer; flex: none; }
+#tw-pill .tw-find:hover, #tw-pill .tw-more:hover { background: var(--tw-hover); color: var(--tw-ink); }
+#tw-pill svg { width: 18px; height: 18px; }
+
+#tw-tray { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); z-index: 1999; max-width: calc(100vw - 24px); max-height: min(48vh, 400px); overflow: auto; padding: 12px 14px 14px; border-radius: 22px;
+    background: color-mix(in srgb, var(--tw-card) 95%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--tw-line); box-shadow: 0 22px 54px rgba(0, 0, 0, .32); font-family: var(--tw-font); color: var(--tw-ink); }
+#tw-tray[hidden] { display: none; }
+#tw-tray.tw-in { animation: twDrop .24s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes twDrop { from { opacity: 0; transform: translate(-50%, -10px) scale(.98); } }
+#tw-tray .tw-groups { display: flex; align-items: flex-start; }
+#tw-tray .tw-group { flex: none; padding: 0 14px; border-left: 1px solid var(--tw-line); }
+#tw-tray .tw-group:first-child { border-left: 0; padding-left: 2px; }
+#tw-tray .tw-group h4 { margin: 0 0 8px; font: 700 10.5px var(--tw-font); letter-spacing: .08em; text-transform: uppercase; color: var(--tw-dim); }
+#tw-tray .tw-items { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 330px; }
+/* every tool in the tray: one neutral surface and a thin outline, the accent only on what is switched on */
+#tw-tray [class*="nv-"] { --nv-c: var(--tw-dim) !important; --c: var(--tw-dim) !important; }
+#tw-tray .nv-t, #tw-tray .nv-sel, #tw-tray .nv-number, #tw-tray .nv-gi, #tw-tray .nv-pi { border: 1px solid var(--tw-line) !important; border-radius: 10px !important; background: color-mix(in srgb, var(--tw-card) 80%, var(--tw-ink) 8%) !important; color: var(--tw-ink) !important; box-shadow: none !important; transform: none !important; }
+#tw-tray .nv-t:hover, #tw-tray .nv-gi:hover { background: var(--tw-hover) !important; }
+#tw-tray .nv-t.on, #tw-tray .nv-gi.on { border-color: var(--tw-accent) !important; color: var(--tw-accent) !important; background: var(--tw-hover) !important; }
+#tw-tray .nv-t svg { color: inherit; }
+
+#tw-foot { position: fixed; left: 14px; bottom: 12px; z-index: 1500; display: flex; gap: 6px; flex-wrap: wrap; font: 600 11.5px var(--tw-font); color: var(--tw-dim); pointer-events: none; max-width: 60vw; }
+#tw-foot span { padding: 5px 11px; border-radius: 999px; background: color-mix(in srgb, var(--tw-card) 88%, transparent); border: 1px solid var(--tw-line); }
+
+/* the layout card thumbnails: the pill floating over a page */
+.os-lt-twilight, .os-lt-graphite, .os-lt-dawn { background: var(--tt-desk); }
+.os-lt-twilight { --tt-desk: #151824; --tt-card: #1d2132; --tt-line: #2c3248; --tt-ac: #8aa4ff; }
+.os-lt-graphite { --tt-desk: #141516; --tt-card: #1d1e20; --tt-line: #2d2e31; --tt-ac: #d6a35c; }
+.os-lt-dawn { --tt-desk: #efebe4; --tt-card: #fffdf9; --tt-line: #e3ded4; --tt-ac: #3f7d8c; }
+.os-lt-twilight .lt-side, .os-lt-graphite .lt-side, .os-lt-dawn .lt-side, .os-lt-twilight .lt-orb, .os-lt-graphite .lt-orb, .os-lt-dawn .lt-orb, .os-lt-twilight .lt-list, .os-lt-twilight .lt-strip, .os-lt-twilight .lt-note, .os-lt-twilight .lt-slide { display: none; }
+.os-lt-twilight .lt-bar, .os-lt-graphite .lt-bar, .os-lt-dawn .lt-bar { left: 50%; right: auto; width: 96px; margin-left: -48px; top: 8px; height: 13px; border-radius: 8px; background: var(--tt-card); border: 1.5px solid var(--tt-line); box-shadow: inset 28px 0 0 -22px var(--tt-ac); }
+.os-lt-twilight .lt-page, .os-lt-graphite .lt-page, .os-lt-dawn .lt-page { left: 50%; top: 32px; width: 120px; margin-left: -60px; bottom: -6px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); background-image: repeating-linear-gradient(#fff 0 6px, #dfe3ec 6px 7px); }
+@media (prefers-reduced-motion: reduce) { #tw-tray.tw-in { animation: none; } }
+
+/* the app's own side pane, readable in every palette */
+body.os-tw #sidebar :is(h1, h2, h3, h4, h5, label, .section-title, .sidebar-title):not(.outline-item *) { color: var(--tw-ink) !important; }
+body.os-tw #sidebar .outline-item:not(.active) { color: var(--tw-dim); }

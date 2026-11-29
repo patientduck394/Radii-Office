@@ -878,7 +878,9 @@
         const b = document.body;
         b.classList.toggle('os-office', l === 'office' || l === 'nova');
         b.classList.toggle('os-classic', l === 'classic');
-        b.classList.toggle('os-nova', l === 'nova' || CALM_LAYOUTS.indexOf(l) >= 0);   // Nova is an Office-style layout too: the page and panes stay, and Nova draws its own chrome (nova.js)
+        b.classList.toggle('os-nova', l === 'nova');
+        b.classList.toggle('os-tw', CALM_LAYOUTS.indexOf(l) >= 0);   // Twilight, Graphite and Dawn: their own layout (nova.js draws it)
+        CALM_LAYOUTS.forEach(function (c) { b.classList.toggle('tw-' + c, l === c); });   // Nova is an Office-style layout too: the page and panes stay, and Nova draws its own chrome (nova.js)
         try { window.dispatchEvent(new CustomEvent('os-layout', { detail: l })); } catch (e) {}
         b.classList.toggle('os-dark', !!prefs.dark);
         b.classList.toggle('os-no-anim', !prefs.anim);
@@ -909,7 +911,7 @@
             syncLayoutCards();
             try { if (cfg.onLayout) cfg.onLayout(l); } catch (e) { console.error(e); }
             window.dispatchEvent(new Event('resize'));
-            toast(CALM_LAYOUTS.indexOf(l) >= 0 ? l.charAt(0).toUpperCase() + l.slice(1) + ' layout: the Nova dock and panels with a calm look, neutral surfaces and one quiet accent!' : l === 'nova' ? 'Nova layout: a tool dock, floating panels and a format capsule over the page!' : l === 'office' ? cfg.officeName + ' layout: ribbon, tabs and a status bar!' : (cfg.classicToast || cfg.app + ' Classic: the original glassy layout!'));
+            toast(CALM_LAYOUTS.indexOf(l) >= 0 ? l.charAt(0).toUpperCase() + l.slice(1) + ' layout: a floating pill with your tabs, a tray of tools that slides down under it, and the whole window for the page!' : l === 'nova' ? 'Nova layout: a tool dock, floating panels and a format capsule over the page!' : l === 'office' ? cfg.officeName + ' layout: ribbon, tabs and a status bar!' : (cfg.classicToast || cfg.app + ' Classic: the original glassy layout!'));
         };
         if (!animOn()) { swap(); return; }
         const cur = el('div', 'os-curtain', '<img src="' + esc(cfg.icon) + '" alt="">');
