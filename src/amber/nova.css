@@ -624,4 +624,41 @@ body.os-no-anim #os-backstage .os-bs-body, body.os-no-anim #os-backstage .os-bs-
 
 /* a quiet focus ring on the File screen sections (the browser's bright blue box looked out of place) */
 body.tw-on .os-bs-nav button:focus { outline: none; }
-body.tw-on .os-bs-nav button:focus-visible { outline: 1px solid var(--tw-accent); outline-offset: -3px; }
+body.tw-on .os-bs-nav button:focus-visible:not(.on) { outline: 1px solid var(--tw-accent); outline-offset: -3px; }
+body.tw-on .os-bs-nav button.on:focus-visible { outline: none; }
+
+/* ---------- the File screen's lists, buttons and previews follow the layout's colors (no more white cards on a dark page) ---------- */
+body.tw-on {
+    --os-menu: var(--tw-card); --os-menu-line: var(--tw-line); --os-field: color-mix(in srgb, var(--tw-card) 70%, var(--tw-desk)); --os-hover: var(--tw-hover);
+    --os-text: var(--tw-ink); --os-dim: var(--tw-dim); --os-accent: var(--tw-accent); --os-accent-d: var(--tw-accent); --os-accent-l: color-mix(in srgb, var(--tw-accent) 16%, var(--tw-card));
+}
+body.tw-on .rd-row, body.tw-on button.rd-home-doc, body.tw-on .rd-home-doc { background: var(--tw-card) !important; border: 1px solid var(--tw-line) !important; color: var(--tw-ink) !important; box-shadow: none !important; }
+body.tw-on .rd-row:hover, body.tw-on button.rd-home-doc:hover { border-color: var(--tw-accent) !important; background: color-mix(in srgb, var(--tw-accent) 7%, var(--tw-card)) !important; }
+body.tw-on .rd-cur, body.tw-on .rd-home-cur { background: color-mix(in srgb, var(--tw-accent) 14%, var(--tw-card)) !important; border-color: var(--tw-accent) !important; }
+body.tw-on .rd-name { color: var(--tw-ink) !important; }
+body.tw-on .rd-meta, body.tw-on .rd-hint, body.tw-on .rd-hday { color: var(--tw-dim) !important; }
+body.tw-on .rd-badge { color: var(--tw-accent) !important; }
+body.tw-on .rd-ico { background: color-mix(in srgb, var(--tw-accent) 14%, transparent) !important; color: var(--tw-accent) !important; }
+body.tw-on .rd-new { background: color-mix(in srgb, var(--tw-accent) 16%, var(--tw-card)) !important; border: 1px solid var(--tw-accent) !important; color: var(--tw-accent) !important; box-shadow: none !important; text-shadow: none !important; }
+body.tw-on .rd-new:hover { background: color-mix(in srgb, var(--tw-accent) 26%, var(--tw-card)) !important; }
+body.tw-on .rd-act button, body.tw-on .rd-open { background: transparent !important; border: 1px solid var(--tw-line) !important; color: var(--tw-dim) !important; box-shadow: none !important; text-shadow: none !important; }
+body.tw-on .rd-act button:hover, body.tw-on .rd-open:hover { border-color: var(--tw-accent) !important; color: var(--tw-accent) !important; background: var(--tw-hover) !important; }
+body.tw-on .rd-del:hover { border-color: #e5534b !important; color: #e5534b !important; background: rgba(229, 83, 75, .1) !important; }
+body.tw-on .rd-name:focus { background: var(--os-field) !important; box-shadow: 0 0 0 2px var(--tw-accent) !important; }
+/* page thumbnails stay "paper": a lighter sheet with faint lines, framed by a hairline */
+body.tw-on .os-bs-card .os-card-prev { background-color: color-mix(in srgb, var(--tw-card) 78%, var(--tw-ink) 22%) !important; border: 1px solid var(--tw-line) !important; }
+body.tw-on .os-bs-card .wo-prev-blank { background-color: color-mix(in srgb, var(--tw-card) 70%, var(--tw-ink) 30%) !important; box-shadow: none !important; background-image: repeating-linear-gradient(transparent 0 9px, color-mix(in srgb, var(--tw-ink) 28%, transparent) 9px 10px) !important; }
+body.tw-on.tw-dawn .os-bs-card .os-card-prev, body.tw-on.tw-dawn .os-bs-card .wo-prev-blank { background-color: #fff !important; }
+body.tw-on.tw-dawn .os-bs-card .wo-prev-blank { background-image: repeating-linear-gradient(transparent 0 9px, #e4e0d8 9px 10px) !important; }
+/* shape follows each layout */
+body.tw-on.tw-twilight .rd-row, body.tw-on.tw-twilight .rd-home-doc { border-radius: 18px; }
+body.tw-on.tw-twilight .rd-new, body.tw-on.tw-twilight .rd-act button, body.tw-on.tw-twilight .rd-open { border-radius: 999px; }
+body.tw-on.tw-graphite .rd-row, body.tw-on.tw-graphite .rd-home-doc, body.tw-on.tw-graphite .rd-new, body.tw-on.tw-graphite .rd-act button, body.tw-on.tw-graphite .rd-open { border-radius: 4px; }
+body.tw-on.tw-dawn .rd-row, body.tw-on.tw-dawn .rd-home-doc, body.tw-on.tw-dawn .rd-new, body.tw-on.tw-dawn .rd-act button, body.tw-on.tw-dawn .rd-open { border-radius: 4px; }
+body.tw-on.tw-dawn .rd-row, body.tw-on.tw-dawn .rd-home-doc { box-shadow: 0 1px 0 rgba(0, 0, 0, .03), 0 6px 16px rgba(60, 50, 30, .06) !important; }
+/* the other parts of the File screen: info rows, layout cards, segmented switches, inputs */
+body.tw-on #os-backstage .os-opt, body.tw-on #os-backstage .os-lay-card, body.tw-on #os-backstage .os-info-row { background: var(--tw-card) !important; border: 1px solid var(--tw-line) !important; color: var(--tw-ink) !important; }
+body.tw-on #os-backstage input[type=text], body.tw-on #os-backstage input[type=number], body.tw-on #os-backstage input[type=search], body.tw-on #os-backstage select, body.tw-on #os-backstage textarea { background: var(--os-field) !important; border: 1px solid var(--tw-line) !important; color: var(--tw-ink) !important; border-radius: 8px; }
+body.tw-on #os-backstage .os-dlg-btn, body.tw-on #os-backstage .os-btn, body.tw-on #os-backstage .os-bs-btn { background: color-mix(in srgb, var(--tw-accent) 14%, var(--tw-card)) !important; border: 1px solid var(--tw-accent) !important; color: var(--tw-accent) !important; box-shadow: none !important; text-shadow: none !important; }
+body.tw-on #os-backstage p, body.tw-on #os-backstage .os-note, body.tw-on #os-backstage label { color: inherit; }
+body.tw-on #os-backstage .os-note { color: var(--tw-dim) !important; }
