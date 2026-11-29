@@ -975,6 +975,7 @@
         const opts = el('div', 'os-opts');
         opts.appendChild(optRow('Dark ribbon', 'A dark title bar, ribbon and status bar!', function () { return prefs.dark; }, function (v) { prefs.dark = v; savePrefs(); applyLayout(currentLayout()); }));
         opts.appendChild(optRow('Ribbon animations', 'Sliding tab ink, popping menus and the layout swap curtain!', function () { return prefs.anim; }, function (v) { prefs.anim = v; savePrefs(); applyLayout(currentLayout()); }));
+        opts.appendChild(optRow('Interface sounds', 'Soft clicks, swooshes and chimes, like Phosphor! (On by default)', function () { return window.RadiiSfx ? RadiiSfx.enabled() : true; }, function (v) { if (window.RadiiSfx) RadiiSfx.set(v); }));
         opts.appendChild(optRow('Collapse the ribbon', 'Show just the tabs until you click one!', function () { return prefs.ribbonMin; }, function (v) { prefs.ribbonMin = v; savePrefs(); applyLayout(currentLayout()); }));
         body.appendChild(opts);
     }

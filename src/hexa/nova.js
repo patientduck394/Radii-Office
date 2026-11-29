@@ -32,6 +32,57 @@
         return { name: nm, icon: (!doc && tab.id === 'home') ? 'home' : (SECT_ICON[tab.id] || 'sparkle'), c: 'var(--nv-primary)' };
     };
 
+    /* ---------- interface sounds (on by default, like Phosphor): small synthesized blips, no sound files. Settings > "Interface sounds" turns them off ---------- */
+    const SFX_KEY = 'radii_sounds';
+    const SFX = {
+        tick: [[1400, 0, .025, 'triangle', .1, 900]],
+        open: [[420, 0, .09, 'sine', .14, 760]],
+        close: [[700, 0, .08, 'sine', .12, 380]],
+        on: [[600, 0, .06, 'sine', .15], [900, .06, .09, 'sine', .15]],
+        off: [[900, 0, .06, 'sine', .15], [600, .06, .09, 'sine', .15]],
+        ok: [[660, 0, .09, 'sine', .16], [990, .08, .14, 'sine', .16]]
+    };
+    let sfxCtx = null, sfxLast = 0;
+    function sfxOn() { try { return localStorage.getItem(SFX_KEY) !== '0'; } catch (e) { return true; } }
+    function sfxPlay(name) {
+        const d = SFX[name];
+        if (!d || !sfxOn()) return;
+        try {
+            sfxCtx = sfxCtx || new (window.AudioContext || window.webkitAudioContext)();
+            if (sfxCtx.state === 'suspended') sfxCtx.resume();
+            const t0 = sfxCtx.currentTime + 0.01;
+            d.forEach(function (n) {
+                const o = sfxCtx.createOscillator(), g = sfxCtx.createGain();
+                o.type = n[3];
+                o.frequency.setValueAtTime(n[0], t0 + n[1]);
+                if (n[5]) o.frequency.exponentialRampToValueAtTime(n[5], t0 + n[1] + n[2]);
+                g.gain.setValueAtTime(0.0001, t0 + n[1]);
+                g.gain.exponentialRampToValueAtTime(n[4] * 0.5, t0 + n[1] + 0.008);
+                g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + n[2] + 0.05);
+                o.connect(g); g.connect(sfxCtx.destination);
+                o.start(t0 + n[1]); o.stop(t0 + n[1] + n[2] + 0.08);
+            });
+        } catch (e) { /* no sound */ }
+    }
+    // the apps' older single click beep (playAeroClickSound) is replaced by these sounds, so the one Settings switch controls all of it
+    function silenceOldBeep() { try { window.playAeroClickSound = function () {}; } catch (e) {} }
+    silenceOldBeep(); setTimeout(silenceOldBeep, 0); setTimeout(silenceOldBeep, 1500);
+    window.RadiiSfx = { play: sfxPlay, enabled: sfxOn, set: function (v) { try { localStorage.setItem(SFX_KEY, v ? '1' : '0'); } catch (e) {} if (v) sfxPlay('on'); } };
+    // every tab, dock button, menu and tool gives a soft tick; openers and closers swoosh; switches chirp
+    document.addEventListener('click', function (e) {
+        if (!sfxOn()) return;
+        const t = e.target.closest && e.target.closest('button, [role=button], .os-tab, select');
+        if (!t || t.disabled || t.closest('#radii-calm-menu')) return;
+        const now = Date.now();
+        if (now - sfxLast < 60) return;
+        sfxLast = now;
+        if (t.matches('.tw-tab, .nv-d, .os-tab')) sfxPlay(t.classList.contains('on') ? 'close' : 'open');
+        else if (t.matches('.tw-morebtn, .nv-arrow, .tw-find, .tw-more')) sfxPlay('open');
+        else sfxPlay('tick');
+    }, true);
+    document.addEventListener('change', function (e) { if (sfxOn() && e.target.matches && e.target.matches('input[type=checkbox]')) sfxPlay(e.target.checked ? 'on' : 'off'); }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sfxOn() && (document.querySelector('#tw-tray:not([hidden]), .nv-pop, .tw-pop'))) sfxPlay('close'); }, true);
+
     let on = false, cfg = null;
     let controls = [];          // every live control (capsule and the open panel), for syncing
     let panelControls = [];
@@ -643,13 +694,40 @@
     const tw = {};
     const TW_NAMES = { home: 'Write', layout: 'Page', references: 'Cite' };
     function twLabel(t) { const doc = cfg && (cfg.key === 'writeout' || cfg.key === 'bitbook'); return doc && TW_NAMES[t.id] ? TW_NAMES[t.id] : (t.id === 'home' && !doc ? 'Home' : t.label); }
-    function twCloseTray() { if (!tw.tray) return; closePop(); twControls = []; tw.tray.hidden = true; document.body.classList.remove('tw-open'); if (tw.tabs && twTab && tw.tabs[twTab]) tw.tabs[twTab].classList.remove('on'); twTab = null; }
+    function twCloseTray() { twCloseHost(); if (!tw.tray) return; closePop(); twControls = []; tw.tray.hidden = true; document.body.classList.remove('tw-open'); if (tw.tabs && twTab && tw.tabs[twTab]) tw.tabs[twTab].classList.remove('on'); twTab = null; }
     // a tool, keeping the shape the app gave it: a "stack" is a column of tools, "rows" are lines of tools (Nova flattens them, which put small buttons next to big ones out of line)
     function twItem(it, into) {
         if (!it || it.sep) return null;
         if (it.stack) { const d = el('div', 'tw-stack'); it.stack.forEach(function (x) { const n = twItem(x, into); if (n) d.appendChild(n); }); return d; }
         if (it.rows) { const d = el('div', 'tw-rows'); it.rows.forEach(function (r) { const row = el('div', 'tw-row'); r.forEach(function (x) { const n = twItem(x, into); if (n) row.appendChild(n); }); d.appendChild(row); }); return d; }
         return buildItem(it, into);
+    }
+    // the "More" menu: the real tools (not copies) move into a small menu under the button, and move back when it closes. Its own dropdown arrows still work, because this menu is not part of Nova's single-popup bookkeeping
+    let twHost = null;
+    function twCloseHost() {
+        if (!twHost) return;
+        const h = twHost; twHost = null;
+        if (h._restore) h._restore();
+        h._anchor.classList.remove('nv-open');
+        h.remove();
+    }
+    function twOpenHost(anchor, extras) {
+        twCloseHost(); closePop();
+        const m = el('div', 'nv nv-pop tw-pop'); m.setAttribute('role', 'menu');
+        m.appendChild(el('div', 'nv-pop-h', 'More tools'));
+        const grid = el('div', 'tw-pop-grid'); m.appendChild(grid);
+        const spots = extras.map(function (e) { return { e: e, parent: e.parentNode, next: e.nextSibling }; });
+        extras.forEach(function (e) { grid.appendChild(e); });
+        m._restore = function () { spots.slice().reverse().forEach(function (s) { s.parent.insertBefore(s.e, s.next && s.next.parentNode === s.parent ? s.next : null); }); };
+        m._anchor = anchor;
+        document.body.appendChild(m);
+        const r = anchor.getBoundingClientRect();
+        const w = m.offsetWidth, h = m.offsetHeight;
+        m.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+        m.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - h - 8)) + 'px';
+        anchor.classList.add('nv-open');
+        twHost = m;
+        queueSync();
     }
     // a group with a lot of tools (like Font) shows the essentials and folds the rest behind a "More" button
     const TW_ESSENTIAL = /bold|italic|underline|strike|colou?r|highlight|link|bullet|numbered|align|paste|\bcut\b|copy|undo|redo|find|replace|image|table|clear|format/i;
@@ -669,14 +747,14 @@
         });
         const more = el('button', 'tw-morebtn', ic('more') + '<span>More (' + extra.length + ')</span>');
         more.type = 'button'; more.title = 'Show the other ' + extra.length + ' tools';
-        more.addEventListener('click', function () { const o = items.classList.toggle('tw-open'); more.querySelector('span').textContent = o ? 'Fewer' : 'More (' + extra.length + ')'; });
+        more.addEventListener('click', function (e) { e.stopPropagation(); if (twHost && twHost._anchor === more) { twCloseHost(); return; } twOpenHost(more, extra); });
         items.appendChild(more);
     }
     function twOpenTray(id) {
         const tab = cfg.tabs.find(function (t) { return t.id === id; });
         if (!tab) return;
         if (twTab === id) { twCloseTray(); return; }
-        closePop();
+        closePop(); twCloseHost();
         if (twTab && tw.tabs[twTab]) tw.tabs[twTab].classList.remove('on');
         twTab = id; twControls = [];
         tw.tabs[id].classList.add('on');
@@ -743,8 +821,8 @@
         tw.tray = el('div', 'tw tw-tray'); tw.tray.id = 'tw-tray'; tw.tray.hidden = true; tw.tray.appendChild(el('div', 'tw-groups'));
         tw.foot = el('div', 'tw tw-foot'); tw.foot.id = 'tw-foot';
         document.body.appendChild(pill); document.body.appendChild(tw.tray); document.body.appendChild(tw.foot);
-        tw.outside = function (e) { if (!twTab) return; if (e.target.closest('#tw-tray, #tw-pill, .nv-pop')) return; twCloseTray(); };
-        tw.esc = function (e) { if (e.key === 'Escape' && twTab) twCloseTray(); };
+        tw.outside = function (e) { if (!twTab && !twHost) return; if (e.target.closest('#tw-tray, #tw-pill, .nv-pop')) return; twCloseTray(); };
+        tw.esc = function (e) { if (e.key === 'Escape') { if (twHost) twCloseHost(); else if (twTab) twCloseTray(); } };
         document.addEventListener('mousedown', tw.outside, true);
         document.addEventListener('keydown', tw.esc);
         document.body.classList.add('tw-on');
@@ -772,6 +850,7 @@
         setTheme(t === 'dark' || t === 'poolside' ? t : 'light', true);
     }
     window.addEventListener('os-layout', function (e) {
+        if (window.__radiiLayoutSeen) sfxPlay('ok'); window.__radiiLayoutSeen = true;   // (the first one is the page loading)
         if (e.detail === 'nova') { leaveTw('nova'); enter(); if (on) applyNovaTheme('nova'); }
         else if (CALM.indexOf(e.detail) >= 0) { leave(); enterTw(e.detail); }
         else { leave(); leaveTw(e.detail); }
