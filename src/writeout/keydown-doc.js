@@ -2199,9 +2199,37 @@
         const t = e.tag === 'mark' ? 'mark' : e.tag || 'span';
         return '<' + t + (e.cls ? ' class="' + rcEsc(e.cls) + '"' : '') + ' spellcheck="false">Sample</' + t + '>';
     }
+    // what goes around the placeholder word: { pre, inner, post }. inner is null when the entry has no placeholder (it is typed as is)
+    function rcParts(e, chosen) {
+        if (e.src === 'syntax') {
+            const i = e.syn.indexOf('text');
+            return i >= 0 ? { pre: e.syn.slice(0, i), inner: chosen || 'text', post: e.syn.slice(i + 4) } : { pre: e.syn, inner: null, post: '' };
+        }
+        if (e.src === 'docs' && e.open == null) return { pre: e.syn, inner: null, post: '' };
+        const k = e.syn.indexOf('Text');
+        return { pre: e.open != null ? e.open : e.syn.slice(0, k), inner: chosen || 'Text', post: e.close != null ? e.close : e.syn.slice(k + 4) };
+    }
+    // Source mode keeps the page as text in its own box: put the tag at the cursor and select its "Text" part, ready to type over
+    function rcInsertSource(e, ta) {
+        const start = ta.selectionStart, end = ta.selectionEnd;
+        const p = rcParts(e, ta.value.slice(start, end));
+        const text = p.pre + (p.inner || '') + p.post;
+        ta.focus();
+        ta.setSelectionRange(start, end);
+        let ok = false;
+        try { ok = document.execCommand('insertText', false, text); } catch (x) { ok = false; }
+        if (!ok) { ta.setRangeText(text, start, end, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); }
+        const a = start + p.pre.length;
+        if (p.inner) ta.setSelectionRange(a, a + p.inner.length); else ta.setSelectionRange(start + text.length, start + text.length);
+        return true;
+    }
     function rcInsert(e, saved) {
         const cv = document.getElementById('wysiwyg-canvas');
         const mode = root.KdModes && root.KdModes.get ? root.KdModes.get() : 'visual';
+        if (mode === 'source') {
+            const ta = document.querySelector('textarea[aria-label="Page source (Keydown text)"]');
+            if (ta) return rcInsertSource(e, ta);
+        }
         if (!cv) return false;
         cv.focus();
         const sel = window.getSelection();
@@ -2210,12 +2238,29 @@
         const range = sel.getRangeAt(0);
         if (mode !== 'source' && e.cls != null && e.tag) { applyStyle(range, e.tag, e.cls); return true; }
         const chosen = range.collapsed ? '' : range.toString();
-        let text = e.syn;
-        if (e.src === 'docs' && e.open == null) text = e.syn;
-        else if (e.src !== 'syntax') { text = (e.open != null ? e.open : e.syn.slice(0, e.syn.indexOf('Text'))) + (chosen || 'Text') + (e.close != null ? e.close : e.syn.slice(e.syn.indexOf('Text') + 4)); }
-        document.execCommand('insertText', false, text);
-        if (mode !== 'source' && (e.src === 'docs' || e.src === 'poolside' || e.src === 'unique')) { try { formatLine(cv); } catch (x) {} }
+        // the placeholder word is followed by an invisible marker so it can be found again (even after the tag turns into formatting) and selected: type to replace it
+        const MARK = '\u200b';
+        const p = rcParts(e, chosen);
+        document.execCommand('insertText', false, p.pre + (p.inner ? p.inner + MARK : '') + p.post);
+        if (e.src === 'docs' || e.src === 'poolside' || e.src === 'unique') { try { formatLine(cv); } catch (x) {} }
+        if (p.inner) selectMarked(cv, p.inner.length, MARK);
         return true;
+    }
+    // find the invisible marker, select the word in front of it (the "Text" part) and drop the marker
+    function selectMarked(cv, len, MARK) {
+        const w = document.createTreeWalker(cv, NodeFilter.SHOW_TEXT);
+        let hit = null;
+        while (w.nextNode()) { if (w.currentNode.nodeValue.indexOf(MARK) >= 0) hit = w.currentNode; }
+        if (!hit) return;
+        const v = hit.nodeValue, at = v.lastIndexOf(MARK);
+        hit.nodeValue = v.slice(0, at) + v.slice(at + 1);
+        const r = document.createRange();
+        r.setStart(hit, Math.max(0, at - len));
+        r.setEnd(hit, at);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+        cv.dispatchEvent(new Event('input', { bubbles: true }));
     }
     function recallOpen() {
         if (rcOpen) { rcOpen.focusInput(); return; }
