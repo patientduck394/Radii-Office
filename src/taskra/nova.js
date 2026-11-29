@@ -676,11 +676,18 @@
         const t = OS.title() || 'Untitled';
         if (tw.name && tw.name.textContent !== t) tw.name.textContent = t;
     }
-    function enterTw() {
-        if (twOn) return;
+    // the body classes of the layout: every app except Writeout keeps its own grid (Nova's "flow" mode), so the app's own panes are skinned and offset the same way
+    function twClasses(id) {
+        const b = document.body;
+        if (cfg.key !== 'writeout') b.classList.add('os-nova', 'nv-flow');
+        b.classList.toggle('nv-dark', id === 'twilight' || id === 'graphite');
+    }
+    function enterTw(id) {
+        if (twOn) { twClasses(id); return; }
         cfg = OS.config();
         if (!cfg) return;
         twOn = true;
+        twClasses(id);
         const pill = el('nav', 'tw tw-pill'); pill.id = 'tw-pill'; pill.setAttribute('aria-label', 'Tools');
         const logo = el('button', 'tw-logo', '<img src="' + esc(cfg.icon) + '" alt="">'); logo.type = 'button'; logo.title = 'File: new, open, save, print and export';
         logo.addEventListener('click', function () { OS.openBackstage(); });
@@ -715,9 +722,10 @@
         twFoot();
         twTimer = setInterval(function () { if (!document.hidden) sync(); }, 1200);
     }
-    function leaveTw() {
+    function leaveTw(next) {
         if (!twOn) return;
         twOn = false;
+        if (next !== 'nova') document.body.classList.remove('os-nova', 'nv-flow', 'nv-dark');
         twCloseTray();
         clearInterval(twTimer);
         document.removeEventListener('mousedown', tw.outside, true);
@@ -734,9 +742,9 @@
         setTheme(t === 'dark' || t === 'poolside' ? t : 'light', true);
     }
     window.addEventListener('os-layout', function (e) {
-        if (e.detail === 'nova') { leaveTw(); enter(); if (on) applyNovaTheme('nova'); }
-        else if (CALM.indexOf(e.detail) >= 0) { leave(); enterTw(); }
-        else { leave(); leaveTw(); }
+        if (e.detail === 'nova') { leaveTw('nova'); enter(); if (on) applyNovaTheme('nova'); }
+        else if (CALM.indexOf(e.detail) >= 0) { leave(); enterTw(e.detail); }
+        else { leave(); leaveTw(e.detail); }
     });
     document.addEventListener('mousedown', function (e) {
         if (popEl && !popEl.contains(e.target) && !(popAnchor && popAnchor.contains(e.target))) closePop();

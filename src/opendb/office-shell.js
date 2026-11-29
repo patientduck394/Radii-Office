@@ -875,7 +875,7 @@
 
     function applyLayout(l) {
         const b = document.body;
-        b.classList.toggle('os-office', l === 'office' || l === 'nova');
+        b.classList.toggle('os-office', l === 'office' || l === 'nova' || CALM_LAYOUTS.indexOf(l) >= 0);
         b.classList.toggle('os-classic', l === 'classic');
         b.classList.toggle('os-nova', l === 'nova');
         b.classList.toggle('os-tw', CALM_LAYOUTS.indexOf(l) >= 0);   // Twilight, Graphite and Dawn: their own layout (nova.js draws it)

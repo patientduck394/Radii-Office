@@ -383,7 +383,8 @@ body.os-tw {
     background: var(--tw-desk) !important; color: var(--tw-ink); color-scheme: var(--tw-scheme);
 }
 body.os-tw #os-top, body.os-tw #os-status { display: none !important; }
-body.os-tw.os-office { padding-top: 66px; box-sizing: border-box; }
+body.os-tw:not(.os-nova).os-office { padding-top: 66px; box-sizing: border-box; }   /* Writeout: its own page grid */
+body.os-tw.os-nova.nv-flow { --nv-dockw: 0px; --nv-top: 66px; --nv-cap: 0px; --nv-bot: 0px; }   /* every other app: Nova's flow padding, with no dock and a 66px top */
 body.os-tw .ambient-droplet { display: none; }
 
 #tw-pill { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2000; display: flex; align-items: center; gap: 4px; height: 46px; padding: 0 8px 0 6px; max-width: calc(100vw - 24px);
