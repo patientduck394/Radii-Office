@@ -5058,19 +5058,19 @@
 .gel-aeroglow-chip {
   border: 1.5px solid color-mix(in srgb, var(--ae-e1) 60%, #000000);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.06) 46%, transparent 50%),
-              radial-gradient(120% 90% at 50% 115%, var(--ae-l) 0%, var(--ae-c) 32%, #ffffff 72%),
+              radial-gradient(120% 90% at 50% 115%, var(--ae-l) 0%, var(--ae-c) 32%, transparent 72%),
               linear-gradient(180deg, #2c2f36 0%, #101216 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 8px color-mix(in srgb, var(--ae-c) 55%, transparent), 0 2px 4px rgba(0, 0, 0, 0.3);
   color: #ffffff;
   text-shadow: 0 0 6px color-mix(in srgb, var(--ae-l) 80%, transparent), 0 1px 1px rgba(0, 0, 0, 0.6);
 }
-.gel-aeroglow-chip.gel-aero-black { background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.06) 46%, transparent 50%), radial-gradient(120% 90% at 50% 115%, #9a9a9a 0%, #555555 32%, #ffffff 72%), linear-gradient(180deg, #2c2f36 0%, #101216 100%); }
+.gel-aeroglow-chip.gel-aero-black { background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.06) 46%, transparent 50%), radial-gradient(120% 90% at 50% 115%, #9a9a9a 0%, #555555 32%, transparent 72%), linear-gradient(180deg, #2c2f36 0%, #101216 100%); }
 /* Aero Orb (++R*text++): the Vista start orb stretched into a pill. A deep, dark-edged glass body, a small round highlight near the top,
    the color glowing up from the bottom, a bright ring just inside the edge and a soft halo of the color around it. The highlight is a small round sliver like the Aero chip's */
 .gel-aeroorb-chip {
   padding: 2px 14px; overflow: hidden;
   border: 0;
-  background: radial-gradient(75% 85% at 50% 108%, var(--ae-l) 0%, color-mix(in srgb, var(--ae-c) 75%, #ffffff) 42%, #ffffff 82%),
+  background: radial-gradient(75% 85% at 50% 108%, var(--ae-l) 0%, color-mix(in srgb, var(--ae-c) 75%, transparent) 42%, transparent 82%),
               linear-gradient(180deg, color-mix(in srgb, var(--ae-e2) 70%, #000000) 0%, var(--ae-e1) 100%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ae-e1) 60%, #000000), inset 0 0 0 2px color-mix(in srgb, var(--ae-l) 70%, #ffffff), inset 0 -3px 5px color-mix(in srgb, var(--ae-l) 55%, transparent), 0 0 7px color-mix(in srgb, var(--ae-c) 60%, transparent), 0 2px 5px rgba(0, 0, 0, 0.28);
   color: #ffffff;
@@ -6367,7 +6367,7 @@
   background: #bfeef2;
   background:
     repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0 3px, rgba(255, 255, 255, 0) 3px 7px),
-    linear-gradient(180deg, color-mix(in srgb, var(--ae-l) 78%, #ffffff) 0%, color-mix(in srgb, var(--ae-c) 58%, #ffffff) 100%);
+    linear-gradient(180deg, color-mix(in srgb, var(--ae-l) 78%, transparent) 0%, color-mix(in srgb, var(--ae-c) 58%, transparent) 100%);
   clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 25%, 100% 50%, calc(100% - 4px) 75%, 100% 100%, 0 100%, 4px 75%, 0 50%, 4px 25%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 color-mix(in srgb, var(--ae-e1) 35%, transparent);
   color: #063c42; color: color-mix(in srgb, var(--ae-e1) 75%, #000);
@@ -6698,7 +6698,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
   border: 2px solid color-mix(in srgb, var(--ae-c) 65%, var(--ae-e1));
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 52%),
-    linear-gradient(90deg, #ffffff 0 68%, color-mix(in srgb, var(--ae-l) 14%, #fff) 68% 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 0 68%, color-mix(in srgb, var(--ae-l) 14%, #fff) 68% 100%),
     linear-gradient(180deg, var(--ae-l), var(--ae-c));
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), inset 0 1px 2px rgba(0, 0, 0, 0.12);
   color: color-mix(in srgb, var(--ae-e1) 80%, #000); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);

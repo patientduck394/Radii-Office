@@ -55,6 +55,9 @@
       const open = GRAD.lastIndex, body = css.slice(open, i - 1);
       GRAD.lastIndex = i;
       if (css.slice(Math.max(css.lastIndexOf(';', a), css.lastIndexOf('{', a)), a).includes('mask')) continue;
+      // chips that were designed for a dark page already (Aero orb/glow chips, every Unique Style) are drawn exactly as they are
+      const rb = css.lastIndexOf('{', a), sel = css.slice(css.lastIndexOf('}', rb) + 1, rb);
+      if (/gel-aero|\.us-/.test(sel)) continue;
       const parts = splitTop(body);
       const solid = parts.slice(1).filter((x) => COLOR_AT.test(x) && !isClear(x)).map((x) => parseColor(x.trim().slice(0, colorEnd(x.trim())))).filter(Boolean);
       if (solid.length && solid.every((c) => c[0] >= 240 && c[1] >= 240 && c[2] >= 240)) continue;

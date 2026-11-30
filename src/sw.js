@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'dd3faf8b2649';
+const VERSION = '529947a8c814';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","0ad05cd306"],
@@ -178,12 +178,12 @@ const CORE = [["/","0ad05cd306"],
   ["/delta/vendor/mathquill/font/Symbola.woff2","96a358477e"],
   ["/delta/vendor/mathquill/mathquill.css","7ee8806e90"],
   ["/delta/vendor/mathquill/mathquill.min.js","4ca53140e4"],
-  ["/docs.html","d34f473769"],
+  ["/docs.html","6e726d9e5d"],
   ["/docs/app.js?v=20261328o","6751396a63"],
   ["/docs/docs.css?v=20261328o","74d7b012f4"],
   ["/docs/generated/bitlang-guide.html","623897e057"],
   ["/docs/generated/style-pool.json","373c24f6c2"],
-  ["/docs/kd-dark.js?v=20261328o","7a007f19a6"],
+  ["/docs/kd-dark.js?v=20261329a","a7ac018206"],
   ["/docs/nav.json","acbd0ad86d"],
   ["/docs/pages/amber.kd","02fdfa451d"],
   ["/docs/pages/bitbook.kd","7bc6647da5"],
