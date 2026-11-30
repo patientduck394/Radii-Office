@@ -106,7 +106,7 @@ mark.an-hl.an-s-cb {
     --cl: 0.55em;   /* corner arm length */
     --ct: 2.5px;    /* corner arm thickness */
     padding: 0 7px;
-    margin: 0 -7px;
+    margin: 0 3px;
     border: 0;
     border-radius: 2px;
     background-repeat: no-repeat;
