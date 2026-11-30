@@ -20,16 +20,15 @@
     s.id = 'radii-update-style';
     // Poolside Dark, soft style: dark teal glass, a thin ring and a tint, never a solid fill
     s.textContent = `
-      #radii-update { position: fixed; right: 16px; bottom: 16px; z-index: 2147483000; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px 9px 12px; border-radius: 999px; cursor: pointer;
-        font: 700 13px/1 ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, -apple-system, sans-serif; letter-spacing: .01em; color: #ffd9ad;
-        background: linear-gradient(180deg, rgba(255, 155, 61, .24), rgba(255, 155, 61, .12)), rgba(5, 48, 58, .92); border: 0; box-shadow: inset 0 0 0 1px rgba(255, 155, 61, .55), 0 10px 28px rgba(0, 10, 16, .55), 0 0 22px rgba(255, 155, 61, .18);
-        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); animation: radii-up-in .55s cubic-bezier(.2, 1.4, .4, 1) both, radii-up-glow 2.6s ease-in-out .6s infinite; transition: transform .2s cubic-bezier(.2, 1.4, .4, 1), background .2s ease; }
-      #radii-update:hover { transform: translateY(-2px); background: linear-gradient(180deg, rgba(255, 155, 61, .34), rgba(255, 155, 61, .18)), rgba(5, 48, 58, .94); }
+      #radii-update { position: fixed; top: 12px; right: 12px; z-index: 2147483000; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 9px; border-radius: 999px; cursor: pointer;
+        font: 700 12px/1 ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, -apple-system, sans-serif; letter-spacing: .01em; color: #c9f7de;
+        background: linear-gradient(180deg, rgba(52, 211, 153, .32), rgba(52, 211, 153, .18)), rgba(5, 48, 58, .94); border: 0; box-shadow: inset 0 0 0 1px rgba(52, 211, 153, .7), 0 6px 18px rgba(0, 10, 16, .5), 0 0 14px rgba(52, 211, 153, .2);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: radii-up-in .45s cubic-bezier(.2, 1.4, .4, 1) both; transition: transform .18s cubic-bezier(.2, 1.4, .4, 1), background .18s ease; }
+      #radii-update:hover { transform: translateY(1px); background: linear-gradient(180deg, rgba(52, 211, 153, .44), rgba(52, 211, 153, .26)), rgba(5, 48, 58, .96); }
       #radii-update:active { transform: scale(.96); }
-      #radii-update svg { width: 17px; height: 17px; flex: none; }
+      #radii-update svg { width: 14px; height: 14px; flex: none; }
       #radii-update[data-busy] { animation: none; opacity: .9; cursor: default; }
-      @keyframes radii-up-in { from { opacity: 0; transform: translateY(14px) scale(.9); } to { opacity: 1; transform: none; } }
-      @keyframes radii-up-glow { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 155, 61, .55), 0 10px 28px rgba(0, 10, 16, .55), 0 0 14px rgba(255, 155, 61, .12); } 50% { box-shadow: inset 0 0 0 1px rgba(255, 155, 61, .8), 0 10px 28px rgba(0, 10, 16, .55), 0 0 28px rgba(255, 155, 61, .3); } }
+      @keyframes radii-up-in { from { opacity: 0; transform: translateY(-8px) scale(.92); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: reduce) { #radii-update { animation: none; } }`;
     document.head.append(s);
   };
