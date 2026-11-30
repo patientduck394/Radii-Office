@@ -874,6 +874,6 @@
     window.addEventListener('resize', function () { closePop(); });
     window.WriteoutNova = { openPalette: openPalette, enter: enter, leave: leave, open: openPanel, isOn: function () { return on; } };
     // if Nova was already the saved layout when this file loaded
-    if (document.readyState !== 'loading') setTimeout(function () { if (OS.isNova && OS.isNova()) enter(); }, 0);
-    else document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { if (OS.isNova && OS.isNova()) enter(); }, 0); });
+    if (document.readyState !== 'loading') setTimeout(function () { if (OS.isNova && OS.isNova() && !document.body.classList.contains('os-tw')) enter(); }, 0);
+    else document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { if (OS.isNova && OS.isNova() && !document.body.classList.contains('os-tw')) enter(); }, 0); });
 })();
