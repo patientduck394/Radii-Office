@@ -19735,7 +19735,7 @@ mark.an-hl.an-s-st {
 /* Gel Box: a glossy outlined rounded box around the words! */
 mark.an-hl.an-s-bx {
     padding: 0 5px;
-    margin: 0 -5px;
+    margin: 0 3px;
     border: 2px solid var(--hl-edge);
     border-radius: 9px;
     background:
