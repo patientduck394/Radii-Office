@@ -2106,7 +2106,18 @@
         ['Divider', '---', '---', 'A horizontal line'], ['Styled divider', '::divider{style|Title}', '::divider{gel|Title}', 'A decorated divider with a title'],
         ['Page break', '::pagebreak', '::pagebreak', 'Start a new page'], ['Blank box', '::blank', '::blank', 'A fill-in box'], ['Table of contents', '::toc', '::toc', 'A contents list of your headings'],
         ['Table', '| a | b |', '| Name | Score |\n| Ada | 10 |', 'A table with pipes'], ['Code block', '```lang', '```js\nlet x = 1;\n```', 'A fenced code block; add {style|Title} for a styled one'],
-        ['Poolside style', '@id-1@text@', '@plripple-1@Poolside@', 'Any Poolside or Unique style: @family-colorway@words@']
+        ['Poolside style', '@id-1@text@', '@plripple-1@Poolside@', 'Any Poolside or Unique style: @family-colorway@words@'],
+        // keyboard keys: each key is drawn as a little keycap, and + joins a combination
+        ['Keyboard keys', '{key Ctrl+Shift+P}', '{key Ctrl+Shift+P}', 'Keycaps for a shortcut: write the keys with + between them', 'Ctrl+Shift+P'],
+        ['Keyboard key (one)', '{key Enter}', '{key Enter}', 'A single keycap', 'Enter'],
+        ['Keyboard key (kbd tag)', '{kbd}K{/kbd}', '{kbd}K{/kbd}', 'Any words as a keycap, closed with {/kbd}', 'K'],
+        ['Copy shortcut', '{key Ctrl+C}', '{key Ctrl+C}', 'Keycaps for Copy', 'Ctrl+C'],
+        ['Paste shortcut', '{key Ctrl+V}', '{key Ctrl+V}', 'Keycaps for Paste', 'Ctrl+V'],
+        ['Undo shortcut', '{key Ctrl+Z}', '{key Ctrl+Z}', 'Keycaps for Undo', 'Ctrl+Z'],
+        ['Save shortcut', '{key Ctrl+S}', '{key Ctrl+S}', 'Keycaps for Save', 'Ctrl+S'],
+        ['Find shortcut', '{key Ctrl+F}', '{key Ctrl+F}', 'Keycaps for Find', 'Ctrl+F'],
+        ['Mac command key', '{key Cmd+Shift+4}', '{key Cmd+Shift+4}', 'Keycaps with the Command key', 'Cmd+Shift+4'],
+        ['Escape key', '{key Esc}', '{key Esc}', 'The Escape keycap', 'Esc']
     ];
     let rcIndex = null, rcUnique = null, rcOpen = null;
     const rcEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -2122,7 +2133,7 @@
                     hay: (st.label + ' ' + cat.name + ' ' + st.cls + ' ' + syn).toLowerCase() });
             }));
         } catch (e) { console.error('[Recall] catalog', e); }
-        CORE_SYNTAX.forEach((c, i) => out.push({ k: 's:' + i, src: 'syntax', name: c[0], cat: 'Core syntax', syn: c[1], sample: c[2], note: c[3], hay: (c[0] + ' syntax core ' + c[1] + ' ' + c[3]).toLowerCase() }));
+        CORE_SYNTAX.forEach((c, i) => out.push({ k: 's:' + i, src: 'syntax', name: c[0], cat: 'Core syntax', syn: c[1], sample: c[2], note: c[3], ph: c[4] || null, hay: (c[0] + ' syntax core ' + c[1] + ' ' + c[3] + (c[4] ? ' keyboard key keycap shortcut' : '')).toLowerCase() }));
         const fams = (root.PSL_DATA && root.PSL_DATA.fams) || [];
         const cols = (root.PSL_DATA && root.PSL_DATA.cols) || {};
         fams.forEach((f) => f[2].forEach((pal, i) => {
@@ -2146,6 +2157,24 @@
                 String(t).replace(/\r/g, '').split('\n').forEach((line) => {
                     let m = /^#{2,3} (.+)$/.exec(line);
                     if (m) { head = m[1].replace(/\{[^}]*\}/g, '').trim(); return; }
+                    // bullets that name several tags in one line: take every {tag ...} and ::block, with a placeholder to select
+                    if (/^\* /.test(line) && /`\{|`::/.test(line)) {
+                        const closes = /\{\/[a-z]+\}/.test(line);
+                        for (const sp of line.matchAll(/`(\{[^`]+\}|::[^`]+)`/g)) {
+                            const code = sp[1];
+                            if (have.has(code) || code.length > 70) continue;
+                            let e = null;
+                            const pair = /^\{([a-z]+)\}$/.exec(code);
+                            const withArg = /^\{([a-z]+) ([^}]+)\}$/.exec(code);
+                            const block = /^::([a-z]+)(?: (.+))?$/.exec(code);
+                            if (pair && closes) { const nm = pair[1]; e = { open: '{' + nm + '}', close: '{/' + nm + '}', syn: '{' + nm + '}text{/' + nm + '}', sample: '{' + nm + '}Sample{/' + nm + '}', name: rcPretty(nm) + ' text tag' }; }
+                            else if (withArg) { e = { syn: code, ph: withArg[2].split(' | ')[0].trim(), sample: code, name: rcPretty(withArg[1]) + ' tag' }; }
+                            else if (block && block[2]) { e = { syn: code, ph: block[2].trim(), sample: code, name: rcPretty(block[1]) + ' block' }; }
+                            if (!e) continue;
+                            have.add(code);
+                            rcDocs.push(Object.assign({ k: 'd:' + code, src: 'docs', cat: head, hay: (head + ' ' + code + ' docs ' + (/\{key|\{kbd/.test(code) ? 'keyboard key keycap' : '')).toLowerCase() }, e));
+                        }
+                    }
                     m = /^\* `([^`]+)`(?: (.*))?$/.exec(line);
                     if (!m) return;
                     const code = m[1], rest = m[2] || '';
@@ -2201,6 +2230,7 @@
     }
     // what goes around the placeholder word: { pre, inner, post }. inner is null when the entry has no placeholder (it is typed as is)
     function rcParts(e, chosen) {
+        if (e.ph && e.syn.indexOf(e.ph) >= 0) { const q = e.syn.indexOf(e.ph); return { pre: e.syn.slice(0, q), inner: chosen || e.ph, post: e.syn.slice(q + e.ph.length) }; }
         if (e.src === 'syntax') {
             const i = e.syn.indexOf('text');
             return i >= 0 ? { pre: e.syn.slice(0, i), inner: chosen || 'text', post: e.syn.slice(i + 4) } : { pre: e.syn, inner: null, post: '' };
@@ -2312,8 +2342,9 @@
             row.className = 'rc-item';
             row.setAttribute('role', 'option');
             row.style.animationDelay = Math.min(i % STEP, 10) * 18 + 'ms';
-            row.innerHTML = '<div class="rc-prev">' + rcPreview(e) + '</div><div><div class="rc-name">' + rcEsc(e.name) + '</div><div class="rc-cat">' + rcEsc(e.cat) + '</div><code class="rc-syn">' + rcEsc(e.syn) + '</code>' + (e.note ? '<div class="rc-note">' + rcEsc(e.note) + '</div>' : '') + '</div>' +
+            row.innerHTML = '<div class="rc-prev">' + rcPreview(e) + '</div><div><div class="rc-name">' + rcEsc(e.name) + '</div><div class="rc-cat">' + rcEsc(e.cat) + '</div><code class="rc-syn">' + rcEsc(e.syn) + '</code>' + (e.note || /^\{|^::/.test(e.syn) ? '<div class="rc-note">' + rcEsc((e.note ? e.note + '. ' : '') + 'After you type your words, press Enter at the end of the line to draw it!') + '</div>' : '') + '</div>' +
                 '<div class="rc-acts"><button type="button" class="rc-act">Copy syntax</button><button type="button" class="rc-act pri">Insert</button></div>';
+            if (root.KeydownNext && /\{\/?[a-z]+[ }]|^::/.test(e.sample || '')) { try { root.KeydownNext.apply(row.querySelector('.rc-prev'), { editing: false }); } catch (x) { /* plain text preview */ } }
             row.addEventListener('mousedown', (ev) => ev.preventDefault());
             row.querySelector('.rc-act.pri').addEventListener('click', (ev) => { ev.stopPropagation(); insert(e); });
             row.querySelector('.rc-act:not(.pri)').addEventListener('click', (ev) => { ev.stopPropagation(); copy(e, ev.currentTarget); });
