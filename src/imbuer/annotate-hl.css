@@ -94,7 +94,7 @@
 /* Gel Box: a glossy outlined rounded box around the words! */
 .an-hl.an-s-bx {
     padding: 0 5px;
-    margin: 0 0.32em;
+    margin: 0 0.2em;
     border: 2px solid var(--hl-edge);
     border-radius: 9px;
     background:
@@ -107,7 +107,7 @@
     --cl: 0.55em;   /* corner arm length */
     --ct: 2.5px;    /* corner arm thickness */
     padding: 0 7px;
-    margin: 0 0.32em;
+    margin: 0 0.2em;
     border: 0;
     border-radius: 2px;
     background-repeat: no-repeat;
