@@ -779,3 +779,38 @@ body.tw-on #tw-foot { pointer-events: auto; }
 .ct-editing .tw-dlg { pointer-events: auto; width: min(560px, 100%); }
 .ct-editing .ct-edit-body { grid-template-columns: 1fr; }
 .ct-editing .ct-side { display: none; }
+
+
+/* =====================================================================
+   The main taskbar on the left or the right edge: a tall bar, the tab names become Vadivam icons (Writeout)
+   ===================================================================== */
+#tw-pill .tw-tab .tw-ti { display: none; }
+#tw-pill .tw-tab .tw-ti .nv-ic { width: 20px; height: 20px; }
+body.os-tw:is(.tw-p-l, .tw-p-r) #tw-pill { top: 12px; bottom: 12px; height: auto; width: 64px; max-width: none; flex-direction: column; justify-content: flex-start; gap: 6px; padding: 10px 6px; transform: none; animation: none; border-radius: calc(var(--tw-r, 18px) + 10px); }
+body.os-tw.tw-p-l #tw-pill { left: 12px; right: auto; }
+body.os-tw.tw-p-r #tw-pill { right: 12px; left: auto; }
+body.os-tw:is(.tw-p-l, .tw-p-r) #tw-pill .tw-name { display: none; }
+body.os-tw:is(.tw-p-l, .tw-p-r) #tw-pill .tw-logo { margin: 2px 0 6px; }
+body.os-tw:is(.tw-p-l, .tw-p-r) #tw-pill .tw-tabs { flex: 1; flex-direction: column; justify-content: center; align-items: center; gap: 4px; overflow: visible; }
+body.os-tw:is(.tw-p-l, .tw-p-r) #tw-pill .tw-tab { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 14px; }
+body.os-tw:is(.tw-p-l, .tw-p-r) #tw-pill .tw-tab .tw-tl { display: none; }
+body.os-tw:is(.tw-p-l, .tw-p-r) #tw-pill .tw-tab .tw-ti { display: grid; place-items: center; }
+body.os-tw:is(.tw-p-l, .tw-p-r) #tw-pill .tw-tab.on::after { left: auto; bottom: auto; top: 50%; width: 3px; height: 18px; margin: -9px 0 0; border-radius: 3px; }
+body.os-tw.tw-p-l #tw-pill .tw-tab.on::after { left: -6px; }
+body.os-tw.tw-p-r #tw-pill .tw-tab.on::after { right: -6px; }
+/* the tools open beside the bar */
+body.os-tw:is(.tw-p-l, .tw-p-r) #tw-tray { top: 12px; bottom: auto; transform: none; max-height: calc(100vh - 24px); max-width: calc(100vw - 100px); }
+body.os-tw.tw-p-l #tw-tray { left: 88px; right: auto; }
+body.os-tw.tw-p-r #tw-tray { right: 88px; left: auto; }
+body.os-tw:is(.tw-p-l, .tw-p-r) #tw-tray.tw-in { animation-name: twSlideL; }
+body.os-tw.tw-p-r #tw-tray.tw-in { animation-name: twSlideR; }
+@keyframes twSlideL { from { opacity: 0; transform: translateX(-12px) scale(.98); } }
+@keyframes twSlideR { from { opacity: 0; transform: translateX(12px) scale(.98); } }
+/* the page leaves room for the bar */
+body.os-tw.tw-row-l:not(.os-nova).os-office { padding-top: 12px; padding-bottom: 0; padding-left: 76px; box-sizing: border-box; }
+body.os-tw.tw-row-r:not(.os-nova).os-office { padding-top: 12px; padding-bottom: 0; padding-right: 76px; box-sizing: border-box; }
+/* the chips and the switch keep clear of it */
+body.os-tw.tw-row-l.tw-f-bl #tw-foot { left: 88px; }
+body.os-tw.tw-row-r.tw-f-br #tw-foot { right: 88px; }
+body.os-tw.tw-row-l.tw-m-bl .kd-modes { left: 88px !important; }
+body.os-tw.tw-row-r.tw-m-br .kd-modes { right: 88px !important; }

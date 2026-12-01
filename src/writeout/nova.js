@@ -800,10 +800,10 @@
         const logo = el('button', 'tw-logo', '<img src="' + esc(cfg.icon) + '" alt="">'); logo.type = 'button'; logo.title = 'File: new, open, save, print and export';
         logo.addEventListener('click', function () { OS.openBackstage(); });
         pill.appendChild(logo);
-        tw.name = el('span', 'tw-name'); tw.name.title = 'Drag to move the toolbar anywhere along the top or bottom'; pill.appendChild(tw.name);
+        tw.name = el('span', 'tw-name'); tw.name.title = 'Drag to move the toolbar: top, bottom, left or right'; pill.appendChild(tw.name);
         const tabs = el('div', 'tw-tabs'); tw.tabs = {};
         cfg.tabs.forEach(function (t) {
-            const b = el('button', 'tw-tab', esc(twLabel(t))); b.type = 'button'; b.title = t.label + ' tools';
+            const b = el('button', 'tw-tab', '<span class="tw-tl">' + esc(twLabel(t)) + '</span><span class="tw-ti">' + ic(meta(t).icon) + '</span>'); b.type = 'button'; b.title = t.label + ' tools'; b.setAttribute('aria-label', t.label + ' tools');
             if (t.contextual) b.hidden = !(t.visible ? t.visible() : true);
             b.addEventListener('click', function (e) { twOpenTray(t.id); e.stopPropagation(); });
             tw.tabs[t.id] = b; tabs.appendChild(b);
@@ -1036,14 +1036,14 @@
     function dkLoad() {
         try {
             const s = JSON.parse(localStorage.getItem(keyOf('dock')) || 'null');
-            dk = s && /^[tb]$/.test(s.row) && /^[lcr]$/.test(s.align) && /^[lcr]$/.test(s.foot) && /^[lcr]$/.test(s.modes) && /^[lr]$/.test(s.side) && s.foot !== s.modes ? { row: s.row, align: s.align, foot: s.foot, modes: s.modes, side: s.side } : Object.assign({}, DK_DEF);
+            dk = s && /^[tblr]$/.test(s.row) && /^[lcr]$/.test(s.align) && /^[lcr]$/.test(s.foot) && /^[lcr]$/.test(s.modes) && /^[lr]$/.test(s.side) && s.foot !== s.modes ? { row: s.row, align: s.align, foot: s.foot, modes: s.modes, side: s.side } : Object.assign({}, DK_DEF);
         } catch (e) { dk = Object.assign({}, DK_DEF); }
     }
     function dkSave() { try { if (JSON.stringify(dk) === JSON.stringify(DK_DEF)) localStorage.removeItem(keyOf('dock')); else localStorage.setItem(keyOf('dock'), JSON.stringify(dk)); } catch (e) {} }
     function dkClasses() {
-        const b = document.body, opp = dk.row === 't' ? 'b' : 't';
+        const b = document.body, opp = dk.row === 'b' ? 't' : 'b', vert = dk.row === 'l' || dk.row === 'r';   // a bar on the left or right leaves the bottom edge to the chips and the switch
         Array.prototype.slice.call(b.classList).forEach(function (c) { if (/^tw-(p|f|m|side|row)-/.test(c)) b.classList.remove(c); });
-        b.classList.add('tw-p-' + dk.row + dk.align, 'tw-row-' + dk.row, 'tw-f-' + opp + dk.foot, 'tw-m-' + opp + dk.modes, 'tw-side-' + dk.side);
+        b.classList.add(vert ? 'tw-p-' + dk.row : 'tw-p-' + dk.row + dk.align, 'tw-row-' + dk.row, 'tw-f-' + opp + dk.foot, 'tw-m-' + opp + dk.modes, 'tw-side-' + dk.side);
     }
     function dkItems() { return { pill: tw.pill, foot: tw.foot, modes: document.querySelector('.kd-modes'), side: document.getElementById('sidebar'), page: document.querySelector('.workspace-viewport-wrapper') }; }
     const DK_SPRING = 'cubic-bezier(0.2, 1.25, 0.4, 1)';
@@ -1064,17 +1064,19 @@
         dkClasses();
         if (animate) Object.keys(first).forEach(function (k) { dkGlide(items[k], first[k]); });
     }
-    function dkSlots(k, e) {
-        const vw = innerWidth, vh = innerHeight, w = e.offsetWidth, h = e.offsetHeight, out = [];
-        const xOf = function (a, m) { return a === 'l' ? m : a === 'c' ? (vw - w) / 2 : vw - w - m; };
-        if (k === 'side') { ['l', 'r'].forEach(function (s) { out.push({ id: s, x: s === 'l' ? 12 : vw - w - 12, y: 70, w: w, h: h }); }); return out; }
-        if (k === 'pill') { ['t', 'b'].forEach(function (r) { ['l', 'c', 'r'].forEach(function (a) { out.push({ id: r + a, x: xOf(a, 12), y: r === 't' ? 12 : vh - h - 12, w: w, h: h }); }); }); return out; }
-        const row = dk.row === 't' ? 'b' : 't';
-        ['l', 'c', 'r'].forEach(function (a) { out.push({ id: a, x: xOf(a, 14), y: row === 't' ? 12 : vh - h - 12, w: w, h: h }); });
-        return out;
+    // which place the mouse is in: the pill takes the left or right edge (Writeout only), or the top or bottom row split in thirds; the sidebar the left or right half; the chips and the switch a third of the other row
+    function dkPick(k, m) {
+        const vw = innerWidth, vh = innerHeight, x = m.clientX, y = m.clientY;
+        const third = x < vw / 3 ? 'l' : x > vw * 2 / 3 ? 'r' : 'c';
+        if (k === 'pill') {
+            if (cfg && cfg.key === 'writeout') { if (x < 72) return 'l'; if (x > vw - 72) return 'r'; }
+            return (y < vh / 2 ? 't' : 'b') + third;
+        }
+        if (k === 'side') return x < vw / 2 ? 'l' : 'r';
+        return third;
     }
     function dkSet(k, id) {
-        if (k === 'pill') { if (dk.row === id[0] && dk.align === id[1]) return false; dk.row = id[0]; dk.align = id[1]; return true; }
+        if (k === 'pill') { const row = id[0], align = id.length === 1 ? 'c' : id[1]; if (dk.row === row && dk.align === align) return false; dk.row = row; dk.align = align; return true; }
         if (k === 'side') { if (dk.side === id) return false; dk.side = id; return true; }
         if (k === 'foot') { if (dk.foot === id) return false; if (dk.modes === id) dk.modes = dk.foot; dk.foot = id; return true; }
         if (k === 'modes') { if (dk.modes === id) return false; if (dk.foot === id) dk.foot = dk.modes; dk.modes = id; return true; }
@@ -1109,13 +1111,14 @@
             }
             m.preventDefault();
             place(m);
-            // which place is the part over now? the nearest one by its middle; if it changed, the screen re-flows right away
-            const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-            e.style.translate = '';
-            const slots = dkSlots(k, e); let best = slots[0], bd = 1e12;
-            slots.forEach(function (s) { const dx = cx - (s.x + s.w / 2), dy = cy - (s.y + s.h / 2), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = s; } });
-            if (dkSet(k, best.id)) { dkApply(true, k); }
-            place(m);
+            // which place is the mouse in? if it changed, the screen re-flows right away (the part itself keeps following the mouse)
+            const wasVert = dk.row === 'l' || dk.row === 'r';
+            if (dkSet(k, dkPick(k, m))) {
+                dkApply(true, k);
+                const isVert = dk.row === 'l' || dk.row === 'r';
+                if (k === 'pill' && isVert !== wasVert) { e.style.translate = ''; const nr = e.getBoundingClientRect(); ox = nr.width / 2; oy = isVert ? Math.min(nr.height / 2, 60) : nr.height / 2; }
+                place(m);
+            }
         };
         const up = function () {
             document.removeEventListener('pointermove', move, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true);
