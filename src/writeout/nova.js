@@ -780,7 +780,7 @@
         let parts = [];
         try { parts = cfg.status ? (cfg.status() || []) : []; } catch (e) {}
         const html = parts.map(function (p) { return '<span>' + p + '</span>'; }).join('');
-        if (tw.foot && tw.foot._h !== html) { tw.foot._h = html; tw.foot.innerHTML = html; if (dkOn) dkGrab(tw.foot, 'foot'); }
+        if (tw.foot && tw.foot._h !== html) { tw.foot._h = html; tw.foot.innerHTML = html; }
         const t = OS.title() || 'Untitled';
         if (tw.name && tw.name.textContent !== t) tw.name.textContent = t;
     }
@@ -800,7 +800,7 @@
         const logo = el('button', 'tw-logo', '<img src="' + esc(cfg.icon) + '" alt="">'); logo.type = 'button'; logo.title = 'File: new, open, save, print and export';
         logo.addEventListener('click', function () { OS.openBackstage(); });
         pill.appendChild(logo);
-        tw.name = el('span', 'tw-name'); pill.appendChild(tw.name);
+        tw.name = el('span', 'tw-name'); tw.name.title = 'Drag to move the toolbar anywhere along the top or bottom'; pill.appendChild(tw.name);
         const tabs = el('div', 'tw-tabs'); tw.tabs = {};
         cfg.tabs.forEach(function (t) {
             const b = el('button', 'tw-tab', esc(twLabel(t))); b.type = 'button'; b.title = t.label + ' tools';
@@ -813,7 +813,7 @@
         const more = el('button', 'tw-more', ic('more')); more.type = 'button'; more.title = 'Layouts and settings';
         more.addEventListener('click', function (e) {
             const cur = OS.layout();
-            openPop(more, [{ header: 'Layout' }].concat(layoutChoices().map(function (l) { return { label: l.name, icon: l.id === 'nova' ? 'sparkle' : l.id === 'classic' ? 'pen' : 'layout', checked: cur === l.id, run: function () { OS.setLayout(l.id); } }; })).concat([{ sep: true }, { label: 'Themes...', icon: 'sparkle', run: ctOpen }, { label: 'Arrange the screen', icon: 'layout', run: dkEnter }, { sep: true }, { label: 'Settings', icon: 'gear', run: function () { OS.openBackstage('settings'); } }]), { side: 'bottom' });
+            openPop(more, [{ header: 'Layout' }].concat(layoutChoices().map(function (l) { return { label: l.name, icon: l.id === 'nova' ? 'sparkle' : l.id === 'classic' ? 'pen' : 'layout', checked: cur === l.id, run: function () { OS.setLayout(l.id); } }; })).concat([{ sep: true }, { label: 'Themes...', icon: 'sparkle', run: ctOpen }, { label: 'Reset the arrangement', icon: 'reset', run: dkReset }, { sep: true }, { label: 'Settings', icon: 'gear', run: function () { OS.openBackstage('settings'); } }]), { side: 'bottom' });
             e.stopPropagation();
         });
         pill.appendChild(find); pill.appendChild(more);
@@ -840,7 +840,7 @@
         clearInterval(twTimer);
         document.removeEventListener('mousedown', tw.outside, true);
         document.removeEventListener('keydown', tw.esc);
-        dkLeave(); ctClose();
+        dkStop(); ctClose();
         Array.prototype.slice.call(document.body.classList).forEach(function (c) { if (/^tw-(p|f|m|side|row)-/.test(c)) document.body.classList.remove(c); });
         ctClear();
         ['pill', 'tray', 'foot'].forEach(function (k) { if (tw[k]) { tw[k].remove(); tw[k] = null; } });
@@ -1027,10 +1027,12 @@
         list();
     }
 
-    /* ---------- arranging the screen ---------- */
-    // pill: a row (t = top, b = bottom) and a side (l, c, r); the status chips and the Visual | Source switch sit on the other row, one of l, c, r each; the sidebar is left or right
+    /* ---------- arranging the screen: just drag ---------- */
+    // Grab the tool pill, the sidebar, the page chips or the Visual | Source switch and drag. There are no guides: the part follows your mouse,
+    // and the screen re-flows live as you cross into another place (the other parts glide out of the way); let go and it settles in.
+    // pill: a row (t = top, b = bottom) and a side (l, c, r); the status chips and the switch sit on the other row, one of l, c, r each; the sidebar is left or right
     const DK_DEF = { row: 't', align: 'c', foot: 'l', modes: 'r', side: 'l' };
-    let dk = Object.assign({}, DK_DEF), dkOn = false, dkBar = null, dkTick = 0;
+    let dk = Object.assign({}, DK_DEF), dkDragging = false;
     function dkLoad() {
         try {
             const s = JSON.parse(localStorage.getItem(keyOf('dock')) || 'null');
@@ -1044,93 +1046,95 @@
         b.classList.add('tw-p-' + dk.row + dk.align, 'tw-row-' + dk.row, 'tw-f-' + opp + dk.foot, 'tw-m-' + opp + dk.modes, 'tw-side-' + dk.side);
     }
     function dkItems() { return { pill: tw.pill, foot: tw.foot, modes: document.querySelector('.kd-modes'), side: document.getElementById('sidebar'), page: document.querySelector('.workspace-viewport-wrapper') }; }
-    // change the classes, then glide every part that moved from where it was to where it is now
-    function dkApply(animate, firstOverride) {
-        const items = dkItems(), first = {};
-        if (animate) Object.keys(items).forEach(function (k) { if (items[k]) first[k] = (firstOverride && firstOverride[k]) || items[k].getBoundingClientRect(); });
-        dkClasses();
-        if (!animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-        Object.keys(items).forEach(function (k) {
-            const e = items[k]; if (!e || !first[k]) return;
-            const r = e.getBoundingClientRect(), dx = first[k].left - r.left, dy = first[k].top - r.top;
-            if (Math.abs(dx) + Math.abs(dy) < 2) return;
-            const base = getComputedStyle(e).transform; const t = base && base !== 'none' ? ' ' + base : '';
-            e.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' + t }, { transform: (t || 'none').trim() }], { duration: 460, easing: 'cubic-bezier(0.2, 1.25, 0.4, 1)' });
-        });
+    const DK_SPRING = 'cubic-bezier(0.2, 1.25, 0.4, 1)';
+    const dkReduced = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
+    const dkTransform = function (e) { const t = getComputedStyle(e).transform; return t && t !== 'none' ? ' ' + t : ''; };
+    // glide a part from where it was (a rect) to where it is now
+    function dkGlide(e, from) {
+        if (!e || !from || dkReduced()) return;
+        const r = e.getBoundingClientRect(), dx = from.left - r.left, dy = from.top - r.top;
+        if (Math.abs(dx) + Math.abs(dy) < 2) return;
+        const t = dkTransform(e);
+        e.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' + t }, { transform: (t || 'none').trim() }], { duration: 420, easing: DK_SPRING });
     }
-    function dkGrab(e, k) {
-        if (!e || e.querySelector(':scope > .tw-grab')) return;
-        const g = el('div', 'tw-grab'); g.dataset.k = k; g.title = 'Drag me where you want me';
-        g.innerHTML = '<span>' + ({ pill: 'Tools', foot: 'Page info', modes: 'Visual | Source', side: 'Sidebar' }[k]) + '</span>';
-        g.addEventListener('pointerdown', function (ev) { if (ev.button !== 0) return; ev.preventDefault(); dkDrag(k, e, g, ev); });
-        e.appendChild(g);
+    // change the classes, then glide the parts that moved (all of them, or all except one that is being dragged)
+    function dkApply(animate, except) {
+        const items = dkItems(), first = {};
+        if (animate) Object.keys(items).forEach(function (k) { if (items[k] && k !== except) first[k] = items[k].getBoundingClientRect(); });
+        dkClasses();
+        if (animate) Object.keys(first).forEach(function (k) { dkGlide(items[k], first[k]); });
     }
     function dkSlots(k, e) {
         const vw = innerWidth, vh = innerHeight, w = e.offsetWidth, h = e.offsetHeight, out = [];
         const xOf = function (a, m) { return a === 'l' ? m : a === 'c' ? (vw - w) / 2 : vw - w - m; };
-        if (k === 'side') { ['l', 'r'].forEach(function (s) { out.push({ id: s, x: s === 'l' ? 12 : vw - w - 12, y: e.getBoundingClientRect().top - (e.style.translate ? 0 : 0), w: w, h: h }); }); return out; }
+        if (k === 'side') { ['l', 'r'].forEach(function (s) { out.push({ id: s, x: s === 'l' ? 12 : vw - w - 12, y: 70, w: w, h: h }); }); return out; }
         if (k === 'pill') { ['t', 'b'].forEach(function (r) { ['l', 'c', 'r'].forEach(function (a) { out.push({ id: r + a, x: xOf(a, 12), y: r === 't' ? 12 : vh - h - 12, w: w, h: h }); }); }); return out; }
         const row = dk.row === 't' ? 'b' : 't';
         ['l', 'c', 'r'].forEach(function (a) { out.push({ id: a, x: xOf(a, 14), y: row === 't' ? 12 : vh - h - 12, w: w, h: h }); });
         return out;
     }
-    function dkDrag(k, e, g, ev) {
-        const slots = dkSlots(k, e), r0 = e.getBoundingClientRect();
-        const zones = slots.map(function (s) { const z = el('div', 'tw-zone'); z.style.cssText = 'left:' + s.x + 'px;top:' + s.y + 'px;width:' + s.w + 'px;height:' + s.h + 'px'; document.body.appendChild(z); return z; });
+    function dkSet(k, id) {
+        if (k === 'pill') { if (dk.row === id[0] && dk.align === id[1]) return false; dk.row = id[0]; dk.align = id[1]; return true; }
+        if (k === 'side') { if (dk.side === id) return false; dk.side = id; return true; }
+        if (k === 'foot') { if (dk.foot === id) return false; if (dk.modes === id) dk.modes = dk.foot; dk.foot = id; return true; }
+        if (k === 'modes') { if (dk.modes === id) return false; if (dk.foot === id) dk.foot = dk.modes; dk.modes = id; return true; }
+        return false;
+    }
+    const DK_SKIP = 'input, textarea, select, [contenteditable="true"], [contenteditable=""], .nv-pop, .tw-dlg';
+    function dkWhich(t) {
+        if (!t || !t.closest || t.closest(DK_SKIP)) return null;
+        const hit = t.closest('#tw-pill, #tw-foot, .kd-modes, #sidebar');
+        if (!hit) return null;
+        return hit.id === 'tw-pill' ? 'pill' : hit.id === 'tw-foot' ? 'foot' : hit.id === 'sidebar' ? 'side' : 'modes';
+    }
+    function dkStart(ev) {
+        if (!twOn || ev.button !== 0 || ev.pointerType === 'touch' || dkDragging) return;
+        const k = dkWhich(ev.target); if (!k) return;
+        const e = dkItems()[k]; if (!e) return;
         const sx = ev.clientX, sy = ev.clientY;
-        e.classList.add('tw-lift'); g.setPointerCapture(ev.pointerId);
-        let hot = -1;
-        const near = function (x, y) { let best = 0, bd = 1e12; slots.forEach(function (s, i) { const dx = x - (s.x + s.w / 2), dy = y - (s.y + s.h / 2), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }); return best; };
+        let started = false, ox = 0, oy = 0, last = null;
+        const place = function (m) {   // the part sits under the mouse: its translate is "where the mouse wants it" minus "where the layout put it"
+            e.style.translate = '';
+            const r = e.getBoundingClientRect();
+            e.style.translate = (m.clientX - ox - r.left) + 'px ' + (m.clientY - oy - r.top) + 'px';
+        };
         const move = function (m) {
-            e.style.translate = (m.clientX - sx) + 'px ' + (m.clientY - sy) + 'px';
-            const i = near(r0.left + (m.clientX - sx) + r0.width / 2, r0.top + (m.clientY - sy) + r0.height / 2);
-            if (i !== hot) { hot = i; zones.forEach(function (z, j) { z.classList.toggle('hot', j === i); }); }
+            if (!started) {
+                if (Math.abs(m.clientX - sx) + Math.abs(m.clientY - sy) < 7) return;
+                started = true; dkDragging = true;
+                twCloseTray(); closePop();
+                try { getSelection().removeAllRanges(); } catch (x) {}
+                const r = e.getBoundingClientRect(); ox = sx - r.left; oy = sy - r.top;
+                document.body.classList.add('tw-dragging'); e.classList.add('tw-lift');
+            }
+            m.preventDefault();
+            place(m);
+            // which place is the part over now? the nearest one by its middle; if it changed, the screen re-flows right away
+            const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            e.style.translate = '';
+            const slots = dkSlots(k, e); let best = slots[0], bd = 1e12;
+            slots.forEach(function (s) { const dx = cx - (s.x + s.w / 2), dy = cy - (s.y + s.h / 2), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = s; } });
+            if (dkSet(k, best.id)) { dkApply(true, k); }
+            place(m);
         };
         const up = function () {
-            g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+            document.removeEventListener('pointermove', move, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true);
+            if (!started) return;
             const dropped = e.getBoundingClientRect();
-            e.classList.remove('tw-lift'); e.style.translate = ''; e.style.scale = '';
-            zones.forEach(function (z) { z.classList.add('tw-out'); setTimeout(function () { z.remove(); }, 220); });
-            if (hot >= 0) {
-                const id = slots[hot].id;
-                if (k === 'pill') { dk.row = id[0]; dk.align = id[1]; }
-                else if (k === 'side') dk.side = id;
-                else if (k === 'foot') { if (dk.modes === id) dk.modes = dk.foot; dk.foot = id; }
-                else if (k === 'modes') { if (dk.foot === id) dk.foot = dk.modes; dk.modes = id; }
-                dkSave();
-                const first = {}; first[k] = dropped;
-                dkApply(true, first);
-                try { sfxPlay('ok'); } catch (x) {}
-            }
+            e.classList.remove('tw-lift'); e.style.translate = ''; document.body.classList.remove('tw-dragging');
+            dkDragging = false;
+            dkGlide(e, dropped);
+            dkSave();
+            try { sfxPlay('ok'); } catch (x) {}
+            last = Date.now(); window.__twDragEnd = last;
         };
-        g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
-        move(ev);
+        document.addEventListener('pointermove', move, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
     }
-    function dkEnter() {
-        if (dkOn) return;
-        twCloseTray(); closePop(); twCloseHost && twCloseHost();
-        dkOn = true; document.body.classList.add('tw-arrange');
-        const grab = function () { const it = dkItems(); ['pill', 'foot', 'modes', 'side'].forEach(function (k) { dkGrab(it[k], k); }); };
-        grab(); dkTick = setInterval(grab, 400);
-        dkBar = el('div', 'tw-arr-bar');
-        dkBar.innerHTML = '<b>Arrange the screen</b><span>Drag the glowing parts to the edges you like.</span>';
-        const reset = el('button', 'ct-btn', 'Reset'); reset.type = 'button';
-        reset.addEventListener('click', function () { dk = Object.assign({}, DK_DEF); dkSave(); dkApply(true); });
-        const done = el('button', 'ct-btn ct-pri', 'Done'); done.type = 'button'; done.addEventListener('click', dkLeave);
-        dkBar.appendChild(reset); dkBar.appendChild(done);
-        document.body.appendChild(dkBar);
-        dkEsc = function (e) { if (e.key === 'Escape') { e.stopPropagation(); dkLeave(); } };
-        document.addEventListener('keydown', dkEsc, true);
-    }
-    let dkEsc = null;
-    function dkLeave() {
-        if (!dkOn) return;
-        dkOn = false; clearInterval(dkTick);
-        document.body.classList.remove('tw-arrange');
-        document.querySelectorAll('.tw-grab, .tw-zone').forEach(function (g) { g.remove(); });
-        if (dkBar) { const b = dkBar; dkBar = null; b.classList.add('tw-out'); setTimeout(function () { b.remove(); }, 220); }
-        if (dkEsc) { document.removeEventListener('keydown', dkEsc, true); dkEsc = null; }
-    }
+    // a click that ends a drag is not a click (the tab you grabbed must not open)
+    document.addEventListener('click', function (e) { if (window.__twDragEnd && Date.now() - window.__twDragEnd < 250) { e.stopPropagation(); e.preventDefault(); window.__twDragEnd = 0; } }, true);
+    document.addEventListener('pointerdown', dkStart, true);
+    function dkReset() { dk = Object.assign({}, DK_DEF); dkSave(); dkApply(true); }
+    function dkStop() { dkDragging = false; document.body.classList.remove('tw-dragging'); }
 
     // the old calm-theme helper below is no longer used by the layouts (they have their own structure now)
     function applyNovaTheme(layoutId) {

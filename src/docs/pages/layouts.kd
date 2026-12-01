@@ -35,7 +35,7 @@ In Writeout's Twilight, Graphite and Dawn layouts, open the #C.packet(...) menu 
 
 ## Arrange the screen
 
-Choose **Arrange the screen** in the same menu, then drag the parts where you want them, like panels in Vivaldi: the tool pill goes to the top or the bottom (left, middle or right), the sidebar goes to the left or the right edge, and the page chips and the Visual | Source switch swap places along the other edge. Glowing outlines show where each part can land, and it glides into place. The tool tray opens above the pill when the pill is at the bottom. **Reset** puts everything back, **Done** (or Escape) leaves the mode!
+In Twilight, Graphite and Dawn you can just grab things and drag them, like panels in Vivaldi, with no special mode and no guides. Press on the tool pill (a tab or the document name), the sidebar, the page chips at the bottom or the Visual | Source switch, and drag. The part follows your mouse, and the screen re-flows live while you move: cross into another place and the other parts glide out of the way. Let go and it settles in. The pill goes to the top or the bottom (left, middle or right), the sidebar to the left or right edge, and the chips and the switch to the other edge, swapping places if you drop one on the other. The tool tray opens above the pill when the pill is at the bottom. Choose **Reset the arrangement** in the **⋯** menu to put everything back!
 
 ## Dark and light
 
