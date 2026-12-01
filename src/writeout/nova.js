@@ -770,7 +770,7 @@
             sec.appendChild(items);
             row.appendChild(sec);
         });
-        row.querySelectorAll('.nv-lab').forEach(function (l) { l.innerHTML = l.innerHTML.replace(/<br\s*\/?>/g, ' '); });   // one line per tool
+        row.querySelectorAll('.nv-lab').forEach(function (l) { l.innerHTML = l.innerHTML.replace(/-\s*<br\s*\/?>\s*/g, '-').replace(/<br\s*\/?>/g, ' '); });   // one line per tool
         tw.tray.hidden = false;
         document.body.classList.add('tw-open');
         tw.tray.classList.remove('tw-in'); void tw.tray.offsetWidth; tw.tray.classList.add('tw-in');

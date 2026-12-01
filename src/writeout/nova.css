@@ -814,3 +814,22 @@ body.os-tw.tw-row-l.tw-f-bl #tw-foot { left: 88px; }
 body.os-tw.tw-row-r.tw-f-br #tw-foot { right: 88px; }
 body.os-tw.tw-row-l.tw-m-bl .kd-modes { left: 88px !important; }
 body.os-tw.tw-row-r.tw-m-br .kd-modes { right: 88px !important; }
+
+
+/* =====================================================================
+   Tidy trays: no divider lines, one rhythm of gaps, stacks and rows line up on their left edge, toggles have room
+   ===================================================================== */
+#tw-tray .tw-groups { column-gap: 6px; row-gap: 16px; }
+#tw-tray .tw-group, #tw-tray .tw-group:first-child { border-left: 0 !important; padding: 0 8px !important; }
+#tw-tray .tw-group h4 { margin: 0 0 8px 4px; }
+#tw-tray .tw-items { padding: 6px 8px; gap: 6px; }
+/* a stack is a column of tools whose left edges line up (and which are as wide as the widest one) */
+#tw-tray .tw-stack { display: grid; grid-auto-rows: auto; gap: 4px; align-items: stretch; justify-items: stretch; }
+#tw-tray .tw-stack > * { justify-content: flex-start !important; text-align: left; }
+/* rows are lines of tools: they start on the left too, not in the middle */
+#tw-tray .tw-rows { align-items: flex-start; }
+#tw-tray .tw-row { justify-content: flex-start !important; flex-wrap: wrap; }
+#tw-tray .nv-check { padding: 4px 8px 4px 4px; }
+
+/* every stack of tools becomes part of the group's one line, so groups are the same height and nothing is scattered (a Font or Paragraph group keeps its own two lines) */
+#tw-tray .tw-stack { display: contents; }
