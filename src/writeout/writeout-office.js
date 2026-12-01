@@ -1334,6 +1334,16 @@
             ]
         },
         {
+            id: 'utensils', label: 'Utensils', groups: [
+                { label: 'Highlight', items: [
+                    { big: true, icon: 'annotate', label: 'Start\nHighlighting', title: 'Turn highlighting on: select words and your highlighter paints its Keydown style on them! Esc stops.', run: function () { if (window.WriteoutUtensils) window.WriteoutUtensils.toggle(); }, checked: function () { return !!(window.WriteoutUtensils && window.WriteoutUtensils.on()); } },
+                    { big: true, icon: 'plus', label: 'New\nHighlighter', title: 'Make a highlighter: pick a tool and a Keydown style like #C#text# or #:C:text:', run: function () { if (window.WriteoutUtensils) window.WriteoutUtensils.make(); } }
+                ] },
+                { label: 'My highlighters', items: [ { custom: function (c) { if (window.WriteoutUtensils) window.WriteoutUtensils.buildPicker(c); } } ] },
+                { label: 'Motion', items: [ { custom: function (c) { if (window.WriteoutUtensils) window.WriteoutUtensils.buildMotion(c); } } ] }
+            ]
+        },
+        {
             id: 'help', label: 'Help', groups: [
                 { label: 'Help', items: [
                     { big: true, icon: 'help', label: 'Help\nDeck', run: function () { if (typeof openHelpDeck === 'function') openHelpDeck(); } },
