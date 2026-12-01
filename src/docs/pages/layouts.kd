@@ -29,6 +29,14 @@ The File button (top left in New and Nova, in the sidebar in Classic) opens a fu
 
 Writeout and Bitbook also have a fourth layout, #G.packet(Poolside), a glassy look in cyan, blue and orange. It exists only in those two apps!
 
+## Your own themes (Twilight, Graphite and Dawn)
+
+In Writeout's Twilight, Graphite and Dawn layouts, open the #C.packet(...) menu at the end of the tool pill and choose **Themes...**. Pick one of the three looks, or press **New theme** to make your own: five colors (background, cards, text, lines and accent), light or dark, how round the corners are, and a font. The whole screen changes while you edit, and your themes are saved in this browser. Use **Copy** to share a theme as text and **Import a theme** to add one a friend sent you!
+
+## Arrange the screen
+
+Choose **Arrange the screen** in the same menu, then drag the parts where you want them, like panels in Vivaldi: the tool pill goes to the top or the bottom (left, middle or right), the sidebar goes to the left or the right edge, and the page chips and the Visual | Source switch swap places along the other edge. Glowing outlines show where each part can land, and it glides into place. The tool tray opens above the pill when the pill is at the bottom. **Reset** puts everything back, **Done** (or Escape) leaves the mode!
+
 ## Dark and light
 
 Apps follow their layout's colors. This documentation page has its own switch: the moon button at the top right changes between dark and light, and remembers your choice!
