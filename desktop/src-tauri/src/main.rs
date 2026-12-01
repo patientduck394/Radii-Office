@@ -216,6 +216,132 @@ fn open_installer(path: &Path) {
     }
 }
 
+// ---------- updating in place ----------
+// "Update available" can install the new version by itself: it downloads the installer from this project's own GitHub release, swaps the
+// app for the new one after this window closes, and starts it again. No disk image to open, nothing to drag.
+// Safety: only an address inside our release (https://github.com/patientduck394/Radii-Office/releases/download/desktop/) with an installer
+// name that passes is_radii_installer() is ever downloaded, and the new macOS app must have the same bundle identifier as the running one.
+const RELEASE_PREFIX: &str = "https://github.com/patientduck394/Radii-Office/releases/download/desktop/";
+
+fn update_url_ok(url: &str, file: &str) -> bool {
+    is_radii_installer(Path::new(file)) && url == format!("{}{}", RELEASE_PREFIX, file)
+}
+
+fn run(cmd: &str, args: &[&str]) -> Result<String, String> {
+    let out = std::process::Command::new(cmd).args(args).output().map_err(|e| format!("{}: {}", cmd, e))?;
+    if out.status.success() {
+        Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+    } else {
+        Err(format!("{} failed: {}", cmd, String::from_utf8_lossy(&out.stderr).trim()))
+    }
+}
+
+fn download(url: &str, to: &Path) -> Result<(), String> {
+    // curl ships with macOS, Windows 10+ and nearly every Linux
+    let to_s = to.to_str().ok_or("bad path")?;
+    run("curl", &["-fL", "--retry", "2", "--connect-timeout", "20", "-o", to_s, url]).map(|_| ())
+}
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+fn writable_dir(dir: &Path) -> bool {
+    let probe = dir.join(format!(".radii-write-test-{}", std::process::id()));
+    let ok = std::fs::write(&probe, b"x").is_ok();
+    let _ = std::fs::remove_file(&probe);
+    ok
+}
+
+#[cfg(target_os = "macos")]
+fn prepare_update(url: &str, file: &str) -> Result<std::process::Command, String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let old_app = exe.ancestors().find(|p| p.extension().map_or(false, |e| e == "app")).ok_or("This copy is not installed as an app, so it cannot replace itself.")?.to_path_buf();
+    let parent = old_app.parent().ok_or("no folder")?;
+    if !writable_dir(parent) {
+        return Err(format!("The folder {} is not writable.", parent.display()));
+    }
+    let work = std::env::temp_dir().join(format!("radii-update-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&work);
+    std::fs::create_dir_all(&work).map_err(|e| e.to_string())?;
+    let dmg = work.join(file);
+    download(url, &dmg)?;
+    let mnt = work.join("mnt");
+    std::fs::create_dir_all(&mnt).map_err(|e| e.to_string())?;
+    run("hdiutil", &["attach", "-nobrowse", "-noverify", "-readonly", "-mountpoint", mnt.to_str().unwrap(), dmg.to_str().unwrap()])?;
+    let result = (|| -> Result<PathBuf, String> {
+        let src = std::fs::read_dir(&mnt).map_err(|e| e.to_string())?.filter_map(|e| e.ok()).map(|e| e.path()).find(|p| p.extension().map_or(false, |e| e == "app")).ok_or("The installer has no app inside.")?;
+        let staged = parent.join(format!(".radii-new-{}.app", std::process::id()));
+        let _ = std::fs::remove_dir_all(&staged);
+        run("ditto", &[src.to_str().unwrap(), staged.to_str().unwrap()])?;
+        Ok(staged)
+    })();
+    let _ = run("hdiutil", &["detach", "-force", mnt.to_str().unwrap()]);
+    let _ = std::fs::remove_dir_all(&work);
+    let staged = result?;
+    // the new app has to be the same app
+    let id_of = |app: &Path| run("/usr/libexec/PlistBuddy", &["-c", "Print :CFBundleIdentifier", app.join("Contents/Info.plist").to_str().unwrap()]);
+    let (a, b) = (id_of(&old_app), id_of(&staged));
+    if a.is_err() || a != b {
+        let _ = std::fs::remove_dir_all(&staged);
+        return Err("The downloaded app is not the same app, so it was not installed.".into());
+    }
+    let _ = run("xattr", &["-cr", staged.to_str().unwrap()]);
+    // after this program has quit: swap the folders, then open the new app
+    let script = "while kill -0 \"$1\" 2>/dev/null; do sleep 0.3; done; rm -rf \"$2\" && mv \"$3\" \"$2\" && open \"$2\"";
+    let mut c = std::process::Command::new("sh");
+    c.args(["-c", script, "sh", &std::process::id().to_string(), old_app.to_str().unwrap(), staged.to_str().unwrap()]);
+    Ok(c)
+}
+
+#[cfg(target_os = "linux")]
+fn prepare_update(url: &str, _file: &str) -> Result<std::process::Command, String> {
+    let current = std::env::var_os("APPIMAGE").map(PathBuf::from).ok_or("This copy is not an AppImage, so it cannot replace itself.")?;
+    let parent = current.parent().ok_or("no folder")?;
+    if !writable_dir(parent) {
+        return Err(format!("The folder {} is not writable.", parent.display()));
+    }
+    let staged = parent.join(format!(".radii-new-{}.AppImage", std::process::id()));
+    download(url, &staged)?;
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&staged, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
+    }
+    let script = "while kill -0 \"$1\" 2>/dev/null; do sleep 0.3; done; mv -f \"$3\" \"$2\" && exec \"$2\"";
+    let mut c = std::process::Command::new("sh");
+    c.args(["-c", script, "sh", &std::process::id().to_string(), current.to_str().unwrap(), staged.to_str().unwrap()]);
+    Ok(c)
+}
+
+#[cfg(target_os = "windows")]
+fn prepare_update(url: &str, file: &str) -> Result<std::process::Command, String> {
+    use std::os::windows::process::CommandExt;
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let installer = std::env::temp_dir().join(file);
+    download(url, &installer)?;
+    // after this program has quit: run the installer quietly (it replaces the app), then open the app again
+    let line = format!("ping -n 3 127.0.0.1 >nul & \"{}\" /S & start \"\" \"{}\"", installer.display(), exe.display());
+    let mut c = std::process::Command::new("cmd");
+    c.raw_arg("/C").raw_arg(format!("\"{}\"", line));
+    c.creation_flags(0x0800_0008);   // no console window, and not tied to this program
+    Ok(c)
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+fn prepare_update(_url: &str, _file: &str) -> Result<std::process::Command, String> {
+    Err("Updating in place is not supported here.".into())
+}
+
+// The page asks for the update; on any problem it gets a plain sentence back and falls back to the normal download.
+#[tauri::command]
+async fn radii_self_update(app: tauri::AppHandle, url: String, file: String) -> Result<(), String> {
+    if !update_url_ok(&url, &file) {
+        return Err("That update address is not allowed.".into());
+    }
+    let mut cmd = tauri::async_runtime::spawn_blocking(move || prepare_update(&url, &file)).await.map_err(|e| e.to_string())??;
+    cmd.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+    cmd.spawn().map_err(|e| e.to_string())?;
+    app.exit(0);
+    Ok(())
+}
+
 fn main() {
     // Linux: the web view (WebKitGTK) can paint grids and sticky headers in broken pieces on some graphics drivers (seen in the AppImage on
     // Debian 13 / MX Linux, 2026-11-22: lines turned to dashes and the headers half-painted, while the same page was fine in a browser).
@@ -229,7 +355,7 @@ fn main() {
     }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![radii_pick, radii_pick_dir, radii_list, radii_read, radii_write, radii_stat])
+        .invoke_handler(tauri::generate_handler![radii_pick, radii_pick_dir, radii_list, radii_read, radii_write, radii_stat, radii_self_update])
         .setup(|app| {
             let handle = app.handle().clone();
             app.manage(Grants::load(handle.path().app_data_dir().ok().map(|d| d.join("radii-grants.json"))));
@@ -271,6 +397,17 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn only_our_release_addresses_are_accepted_for_updates() {
+        let ok = "https://github.com/patientduck394/Radii-Office/releases/download/desktop/Writeout-macOS-AppleSilicon.dmg";
+        assert!(update_url_ok(ok, "Writeout-macOS-AppleSilicon.dmg"));
+        assert!(!update_url_ok(ok, "Bitbook-macOS-AppleSilicon.dmg"));
+        assert!(!update_url_ok("https://evil.example/Writeout-macOS-AppleSilicon.dmg", "Writeout-macOS-AppleSilicon.dmg"));
+        assert!(!update_url_ok("https://github.com/someone/else/releases/download/desktop/Writeout-macOS-AppleSilicon.dmg", "Writeout-macOS-AppleSilicon.dmg"));
+        assert!(!update_url_ok(&format!("{}../x.dmg", RELEASE_PREFIX), "../x.dmg"));
+        assert!(!update_url_ok(&format!("{}notes.dmg", RELEASE_PREFIX), "notes.dmg"));
     }
 
     #[test]

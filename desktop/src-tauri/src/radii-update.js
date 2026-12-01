@@ -1,7 +1,8 @@
 // "Update available": every Radii Office desktop app loads this script when its window opens (main.rs adds it, with window.__RADII_BUILD).
 // It asks GitHub which installer is the newest one published for this app on this kind of computer. If that installer was published
-// more than an hour after this copy was built, a small button appears. Clicking it downloads the new installer into the Downloads folder
-// and the app opens it, so installing the update is one more click.
+// more than an hour after this copy was built, a small button appears. Clicking it updates the app in place: the app downloads the new
+// version, replaces itself and opens again (no disk image to open). If that is not possible (the app is not in a place it can write to, or
+// it is a development copy), it falls back to downloading the installer into the Downloads folder and opening it.
 (() => {
   'use strict';
   if (window.top !== window || window.__radiiUpdateLoaded) return;
@@ -43,19 +44,15 @@
       btn = document.createElement('button');
       btn.id = 'radii-update';
       btn.type = 'button';
-      btn.title = 'A newer version of ' + (B.name || 'this app') + ' is ready. Click to download it and open the installer.';
+      btn.title = 'A newer version of ' + (B.name || 'this app') + ' is ready. Click to update: the app restarts by itself.';
       btn.addEventListener('click', start);
       document.body.append(btn);
     }
     if (!busy) label('Update available');
   };
   const hide = () => { if (btn) { btn.remove(); btn = null; } };
-  function start() {
-    if (busy || !url) return;
-    busy = true;
-    btn.setAttribute('data-busy', '1');
-    label('Downloading the update…');
-    // a download: the app saves it in the Downloads folder and opens the installer when it is done
+  // the old way: a download; the app saves it in the Downloads folder and opens the installer when it is done
+  function downloadInstaller() {
     const a = document.createElement('a');
     a.href = url;
     a.download = B.file;
@@ -65,6 +62,25 @@
     a.remove();
     setTimeout(() => { if (btn) label('Opening the installer…'); }, 6000);
     setTimeout(() => { busy = false; if (btn) { btn.removeAttribute('data-busy'); label('Update available'); } }, 30000);
+  }
+  async function start() {
+    if (busy || !url) return;
+    busy = true;
+    btn.setAttribute('data-busy', '1');
+    label('Updating…');
+    const TI = window.__TAURI_INTERNALS__;
+    if (TI && TI.invoke) {
+      try {
+        // the app downloads the new version, quits, swaps itself and opens again
+        await TI.invoke('radii_self_update', { url, file: B.file });
+        label('Restarting…');
+        return;
+      } catch (e) {
+        /* it could not update itself here: use the download below */
+      }
+    }
+    label('Downloading the update…');
+    downloadInstaller();
   }
   async function check() {
     try {
