@@ -201,13 +201,34 @@
         });
         return made;
     }
-    // styles that are not a plain element (some Poolside and docs styles) are typed in as their tags and formatted like Recall does
-    function typeStyle(range, s) {
-        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-        var txt = range.toString();
-        document.execCommand('insertText', false, s.pre + txt + s.post);
-        try { if (window.kdDoc) window.kdDoc.formatLine(ed); } catch (e) { }
-        return [];
+    // A style picked from a syntax entry (like the core "Chip" #C#text#) has no element recorded: draw it once with the Keydown engine and read the element it makes
+    function resolveStyle(st) {
+        if (st.tag && st.cls) return true;
+        try {
+            var w = document.createElement('div'); w.innerHTML = window.kdDoc.inlineHtml(st.pre + 'W' + st.post);
+            var e = w.firstElementChild;
+            if (e && w.childNodes.length === 1 && e.textContent === 'W' && e.className && !e.querySelector('*')) { st.tag = e.tagName.toLowerCase(); st.cls = e.className; return true; }
+        } catch (x) { }
+        return false;
+    }
+    // styles made of more than one element are drawn by the engine for each piece of text and swapped in
+    function styleViaEngine(range, st) {
+        var made = [];
+        textNodesIn(range).forEach(function (n) {
+            var node = n, start = 0, end = n.nodeValue.length;
+            if (n === range.startContainer) start = range.startOffset;
+            if (n === range.endContainer) end = range.endOffset;
+            if (end <= start) return;
+            if (end < node.nodeValue.length) node.splitText(end);
+            if (start > 0) node = node.splitText(start);
+            var piece = node.nodeValue, box = document.createElement('div');
+            try { box.innerHTML = window.kdDoc.inlineHtml(st.pre + piece + st.post); } catch (x) { return; }
+            if (box.textContent !== piece) return;
+            var kids = [].slice.call(box.childNodes);
+            kids.forEach(function (k) { node.parentNode.insertBefore(k, node); if (k.nodeType === 1) { k.setAttribute('spellcheck', 'false'); made.push(k); } });
+            node.remove();
+        });
+        return made;
     }
     function unstyle(range) {
         var out = [];
@@ -295,7 +316,11 @@
         if (!erasing && !h) { OS && OS.toast && OS.toast('Make a highlighter first with New Highlighter!'); return; }
         var range = r.cloneRange(), u = erasing ? ERASER : toolOf(h.tool), tint = tintNow(), marks;
         if (erasing) { marks = unstyle(range); if (!marks.length) { OS && OS.toast && OS.toast('No highlighter styles there to erase!'); return; } }
-        else marks = h.s.tag && h.s.cls != null && h.s.cls !== '' ? styleRange(range, h.s) : typeStyle(range, h.s);
+        else {
+            if (resolveStyle(h.s)) keep();
+            marks = h.s.tag && h.s.cls ? styleRange(range, h.s) : styleViaEngine(range, h.s);
+            if (!marks.length) { OS && OS.toast && OS.toast('That style could not be put on these words!'); return; }
+        }
         var lines = lineRects(range);
         window.getSelection().removeAllRanges(); prep.textContent = '';
         var quiet = !st.anim || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -381,7 +406,9 @@
         var pre, post;
         if (e.open != null) { pre = e.open; post = e.close || ''; }
         else { var i = e.syn.indexOf('Text'); if (i < 0) i = e.syn.indexOf('text'); if (i < 0) return null; pre = e.syn.slice(0, i); post = e.syn.slice(i + 4); }
-        return { syn: e.syn, tag: e.cls != null && e.tag ? e.tag : '', cls: e.cls != null && e.tag ? e.cls : '', pre: pre, post: post, sample: e.sample };
+        var out = { syn: e.syn, tag: e.cls != null && e.tag ? e.tag : '', cls: e.cls != null && e.tag ? e.cls : '', pre: pre, post: post, sample: e.sample };
+        resolveStyle(out);
+        return out;
     }
     function openMaker(editId) {
         closeMaker();
