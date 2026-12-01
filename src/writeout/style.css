@@ -2213,3 +2213,30 @@ body.format-collapsed #format-toggle-zone svg {
 /* Quote lines typed one after another (each is its own box while you type) look like one quote; the Source and View modes join them for real */
 :is(#wysiwyg-canvas, .kd-doc, .kd-content, body) .blockquote-list:not(.kd-bq) + .blockquote-list:not(.kd-bq) { margin-top: 0; border-top-right-radius: 0; }
 :is(#wysiwyg-canvas, .kd-doc, .kd-content, body) .blockquote-list:not(.kd-bq):has(+ .blockquote-list:not(.kd-bq)) { margin-bottom: 0; border-bottom-right-radius: 0; }
+
+
+/* =====================================================================
+   Dark Document (Layout > Dark Document): the page turns dark, optionally with a slight tint of the current theme's accent.
+   The Keydown style sheets are swapped for their Dark Keydown copies by kdApplyDarkDoc() in app.js.
+   ===================================================================== */
+body.kd-dark-doc { --wo-doc-bg: #15171d; --wo-doc-ink: #d9deea; --wo-doc-dim: #8b93a7; --wo-doc-line: rgba(255, 255, 255, .09); --wo-sheet-bg: var(--wo-doc-bg); }
+body.kd-dark-doc.kd-dark-tint { --wo-tint: var(--tw-accent, var(--nv-primary, var(--os-accent, #3b82f6))); --wo-doc-bg: color-mix(in srgb, var(--wo-tint) 9%, #14161c); --wo-doc-ink: color-mix(in srgb, var(--wo-tint) 8%, #dde2ee); --wo-doc-dim: color-mix(in srgb, var(--wo-tint) 18%, #8b93a7); --wo-doc-line: color-mix(in srgb, var(--wo-tint) 22%, transparent); --wo-sheet-bg: var(--wo-doc-bg); }
+body.kd-dark-doc #wysiwyg-canvas { background: var(--wo-doc-bg); color: var(--wo-doc-ink); border-color: var(--wo-doc-line); box-shadow: 0 15px 45px rgba(0, 0, 0, .45); caret-color: var(--wo-doc-ink); transition: background-color .3s ease, color .3s ease; }
+body.kd-dark-doc.os-office.wo-pages #wysiwyg-canvas { background: transparent !important; box-shadow: none !important; }
+body.kd-dark-doc .wo-sheet { background: var(--wo-doc-bg) !important; }
+body.kd-dark-doc.os-phone #wysiwyg-canvas, body.kd-dark-doc.wo-web #wysiwyg-canvas { background: var(--wo-doc-bg) !important; }
+body.kd-dark-doc .wo-sheet { box-shadow: 0 1px 3px rgba(0, 0, 0, .5), 0 8px 26px rgba(0, 0, 0, .45); border: 1px solid var(--wo-doc-line); }
+body.kd-dark-doc #wysiwyg-canvas:empty::before { color: var(--wo-doc-dim); }
+body.kd-dark-doc .wo-pnum { color: var(--wo-doc-dim); }
+body.kd-dark-doc #wysiwyg-canvas :is(p, div, li, td, th, span, blockquote):not([class*="gel-"]):not([class*="an-hl"]):not([class*="us-"]):not([style*="color"]) { border-color: var(--wo-doc-line); }
+body.kd-dark-doc #wysiwyg-canvas a { color: color-mix(in srgb, #7cc4ff 85%, var(--wo-doc-ink)); }
+body.kd-dark-doc #wysiwyg-canvas hr { border-color: var(--wo-doc-line); }
+body.kd-dark-doc #wysiwyg-canvas ::selection { background: rgba(88, 150, 255, .4) !important; color: #fff !important; }
+/* filled highlights keep dark words on their own light color */
+body.kd-dark-doc #wysiwyg-canvas mark.an-hl:not(.an-s-ul):not(.an-s-st):not(.an-s-cb):not(.an-s-ink) { color: #0f172a; }
+/* marks that draw only a line (underline, strike, corner brackets) keep light words on the dark page */
+body.kd-dark-doc #wysiwyg-canvas mark.an-hl:is(.an-s-ul, .an-s-st, .an-s-cb) { color: var(--wo-doc-ink) !important; }
+@media print {
+    body.kd-dark-doc #wysiwyg-canvas { background: #fff !important; color: #334155 !important; border-color: transparent !important; }
+    body.kd-dark-doc .wo-sheet { background: #fff !important; border: 0 !important; }
+}

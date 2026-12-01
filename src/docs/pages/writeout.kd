@@ -45,6 +45,10 @@ Use #T.flag(Un-format) to turn a whole page back into tags, and #T.flag(Re-forma
 * #B.dusk(Print Preview) shows the true page size and margins, and #R.flag(Color Preview) shows grayscale or color-blind views!
 * #PR.dusk(Margins, Orientation and Size) are in Layout, and are saved in the file's header!
 
+## Dark Document
+
+Open the **Layout** tab and press **Dark Document** to turn the page dark. Choose **On** for a neutral dark page, **On, tinted to the theme** for a dark page with a slight tint of the current theme's accent color, or **Off** to go back to white. While the page is dark, Writeout uses **Dark Keydown**: chips, highlights and styles are drawn with their see-through fades turned white so they look right on a dark page. Underline, strikethrough and corner-bracket marks keep light words. Printing always uses a white page. Your choice is remembered in this browser!
+
 ## Saving and exporting
 
 Documents are saved as `.kd` files. **File > Home** lists every saved document so you can rename or switch between them, and **Share > Keep a file on this computer** keeps a real file updated as you type (Chrome, Edge and Opera). Export gives PDF, Word, OpenDocument, plain text and EPUB. See [Files](#/files) for the rest!

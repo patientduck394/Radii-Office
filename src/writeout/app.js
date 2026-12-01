@@ -7380,6 +7380,29 @@ function kdApplyPlainHeaders(on, remember) {
 }
 if (document.body) kdApplyPlainHeaders(kdPlainHeaders, false); else document.addEventListener('DOMContentLoaded', function () { kdApplyPlainHeaders(kdPlainHeaders, false); });
 
+// Dark Document: the page itself turns dark ('on'), or dark with a slight tint of the current theme ('tint'). While it is on, Writeout also swaps in
+// Dark Keydown (writeout/dark/*.css): the same Keydown styles, with their see-through fades turned white so chips look right on a dark page.
+var KD_DARKDOC_KEY = 'writeout_dark_doc';
+var kdDarkDoc = 'off';
+try { kdDarkDoc = localStorage.getItem(KD_DARKDOC_KEY) || 'off'; } catch (e) {}
+if (kdDarkDoc !== 'on' && kdDarkDoc !== 'tint') kdDarkDoc = 'off';
+function kdApplyDarkDoc(mode, remember) {
+    kdDarkDoc = (mode === 'on' || mode === 'tint') ? mode : 'off';
+    const on = kdDarkDoc !== 'off';
+    if (document.body) {
+        document.body.classList.toggle('kd-dark-doc', on);
+        document.body.classList.toggle('kd-dark-tint', kdDarkDoc === 'tint');
+    }
+    document.querySelectorAll('link[rel="stylesheet"]').forEach(function (l) {
+        const href = l.getAttribute('href') || '';
+        if (!/^(?:dark\/)?(keydown|poolside-embed|annotate-hl)\.css(?:\?|$)/.test(href)) return;
+        if (on && !l.dataset.lightHref) { l.dataset.lightHref = href; l.setAttribute('href', 'dark/' + href); }
+        else if (!on && l.dataset.lightHref) { l.setAttribute('href', l.dataset.lightHref); delete l.dataset.lightHref; }
+    });
+    if (remember !== false) { try { localStorage.setItem(KD_DARKDOC_KEY, kdDarkDoc); } catch (e) {} }
+}
+if (document.body) kdApplyDarkDoc(kdDarkDoc, false); else document.addEventListener('DOMContentLoaded', function () { kdApplyDarkDoc(kdDarkDoc, false); });
+
 function kdKeydownPayload(html) {
     const currentTimestampString = new Date().toISOString();
     let yamlConfigBlock = "---\n";

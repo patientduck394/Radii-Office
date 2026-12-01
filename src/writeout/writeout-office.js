@@ -843,6 +843,14 @@
             return { label: s.name, hint: s.w ? Math.round(s.w / 96 * 100) / 100 + '" × ' + Math.round(s.h / 96 * 100) / 100 + '"' : 'Letter-shaped pages', icon: 'size', checked: kdPageSizeId === s.id, run: function () { kdSetPageSize(s.id); applyView(); } };
         });
     }
+    // Dark Document: the page turns dark (off / on / on with a slight tint of the current theme), with Dark Keydown for the chips and styles
+    function darkDocMenu() {
+        return [
+            { label: 'Off', checked: kdDarkDoc === 'off', run: function () { kdApplyDarkDoc('off'); } },
+            { label: 'On', checked: kdDarkDoc === 'on', run: function () { kdApplyDarkDoc('on'); } },
+            { label: 'On, tinted to the theme', checked: kdDarkDoc === 'tint', run: function () { kdApplyDarkDoc('tint'); } }
+        ];
+    }
     function orientMenu() {
         return ['portrait', 'landscape'].map(function (o) {
             return { label: o[0].toUpperCase() + o.slice(1), icon: 'orientation', checked: kdPageOrient === o, run: function () { kdSetOrient(o); applyView(); } };
@@ -1209,6 +1217,7 @@
                     { big: true, icon: 'margins', label: 'Margins', menu: marginsMenu },
                     { big: true, icon: 'orientation', label: 'Orientation', menu: orientMenu },
                     { big: true, icon: 'size', label: 'Size', menu: sizeMenu },
+                    { big: true, icon: 'palette', label: 'Dark\nDocument', title: 'Turn the page dark (and use Dark Keydown for chips and styles). Choose a slight tint to match the current theme!', menu: darkDocMenu, checked: function () { return kdDarkDoc !== 'off'; } },
                     { big: true, icon: 'lines', label: 'Plain\nHeaders', title: 'Headers show only a size and a weight: no colors, lines or decoration! Saved in .kd files as {{plainheaders=true}}.', run: function () { kdApplyPlainHeaders(!kdPlainHeaders); }, checked: function () { return !!kdPlainHeaders; } }
                 ] },
                 { label: 'Pages', items: [
