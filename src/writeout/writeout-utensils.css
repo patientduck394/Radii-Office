@@ -119,3 +119,28 @@ body.wu-on #wysiwyg-canvas ::selection, body.wu-on #wysiwyg-canvas::selection { 
 .wu-p-mist { width: 4px; height: 4px; opacity: .7; filter: blur(1px); animation-duration: .6s; }
 .wu-card .wu-art svg, .wu-tc span svg, .wu-dk span svg { filter: drop-shadow(0 3px 3px rgba(0,0,0,.28)); }
 .wu-tc { padding: 8px 2px 6px; } .wu-tc i { font-size: 10.5px; }
+
+/* Dark Keydown samples sit on a dark ground; the color dot and the color menu */
+.wu-sam.wu-night { background: #161a26; border-radius: 8px; padding: 2px 8px; }
+.wu-r .wu-rp.wu-night, .wu-prev.wu-night { background: #161a26; color: #e8ecf6; }
+.wu-card .wu-col { position: absolute; left: 5px; top: 5px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 2px 5px rgba(0,0,0,.35); cursor: pointer; transition: transform .15s; }
+.wu-card .wu-col:hover { transform: scale(1.25); }
+.wu-cmenu { position: fixed; z-index: 4900; width: min(430px, calc(100vw - 16px)); max-height: 70vh; overflow: auto; padding: 10px; border-radius: 16px; background: var(--tw-card, #fff); color: var(--tw-ink, #222); border: 1px solid var(--tw-line, rgba(128,128,128,.35)); box-shadow: 0 22px 60px rgba(0,0,0,.5); font: 500 13px var(--tw-font, system-ui); animation: wuMenu .18s cubic-bezier(.22,1,.36,1) both; }
+.wu-cmenu.out { animation: wuMenu .14s ease reverse both; }
+@keyframes wuMenu { from { opacity: 0; transform: translateY(6px) scale(.97); } }
+.wu-cm-h { display: flex; align-items: baseline; gap: 8px; padding: 2px 4px 8px; } .wu-cm-h i { font-style: normal; font-size: 11px; opacity: .6; }
+.wu-cm-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+.wu-cm-i { border: 1px solid transparent; border-radius: 10px; background: color-mix(in srgb, var(--tw-ink, #888) 7%, transparent); padding: 6px 4px; cursor: pointer; transition: transform .14s cubic-bezier(.22,1,.36,1), border-color .14s; }
+.wu-cm-i:hover { transform: translateY(-2px); border-color: var(--tw-accent, #3b82f6); } .wu-cm-i.on { border-color: var(--tw-accent, #3b82f6); background: color-mix(in srgb, var(--tw-accent, #3b82f6) 16%, transparent); }
+.wu-cm-s { display: block; padding: 3px 6px; border-radius: 8px; background: #fff; color: #222; font-size: 13px; white-space: nowrap; overflow: hidden; } .wu-cm-s.wu-night { background: #161a26; color: #e8ecf6; }
+
+/* the dock: tool, name and a color dot (no big chip samples), never cut off at the edges */
+.wu-dock { border-radius: 26px; padding: 8px 14px; gap: 4px; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; box-sizing: border-box; }
+.wu-dock::before, .wu-dock::after { content: ""; flex: 1 0 0; }
+.wu-dk { position: relative; flex: none; width: 82px !important; height: 82px !important; padding: 4px 2px 6px !important; display: flex !important; flex-direction: column; align-items: center; gap: 0 !important; }
+.wu-dk em { max-width: 76px !important; font-size: 11px !important; line-height: 1.15; color: var(--tw-ink, #222) !important; opacity: .85; background: none !important; padding: 0 !important; }
+.wu-dk .wu-dot { position: absolute; right: 8px; top: 6px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
+.wu-dk.add { font: 700 26px system-ui !important; justify-content: center; }
+.wu-dk.add em { font-size: 11px !important; font-weight: 600; }
+/* the tip of the tool is see-through when it is over the page (the words show through), but fades to white in the menus */
+.wu-tool path[fill-opacity="1"] { fill-opacity: .6; }

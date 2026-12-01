@@ -32,17 +32,17 @@
     var rimOf = function (x, y, w, h, r) { return '<rect x="' + (x + 0.8) + '" y="' + (y + 0.8) + '" width="' + (w - 1.6) + '" height="' + (h - 1.6) + '" rx="' + Math.max(0, r - 0.8) + '" fill="none" stroke="' + RING + '" stroke-width="1.6"/>'; };
     var bandOf = function (K, c, x, y, w, h) { return '<rect x="' + (x - 2) + '" y="' + y + '" width="' + (w + 4) + '" height="' + h + '" fill="' + c + '" fill-opacity=".55" stroke="' + dk(c, 0.12) + '" stroke-opacity=".8" stroke-width="1.3" clip-path="url(#k' + K + ')"/>'; };
     var domeOf = function (K, c, x, y, w, h) { return '<path d="M' + (x - 2) + ' ' + (y + 4) + 'Q' + (x + w / 2) + ' ' + (y - 3) + ' ' + (x + w + 2) + ' ' + (y + 4) + 'V' + (y + h) + 'H' + (x - 2) + 'Z" fill="url(#d' + K + ')" stroke="' + dk(c, 0.12) + '" stroke-opacity=".8" stroke-width="1.3" stroke-linejoin="round" clip-path="url(#k' + K + ')"/><ellipse cx="' + (x + w - 4.5) + '" cy="' + (y + h - 4) + '" rx="2.1" ry="1.1" fill="#fff" transform="rotate(-14 ' + (x + w - 4.5) + ' ' + (y + h - 4) + ')"/>'; };
-    var tipOf = function (K, c, d, o) { return '<path d="' + d + '" fill="url(#t' + K + ')" fill-opacity="' + (o || 0.62) + '" stroke="' + dk(c, 0.1) + '" stroke-opacity=".85" stroke-width="1.5" stroke-linejoin="round"/>'; };
+    var tipOf = function (K, c, d, o) { return '<path d="' + d + '" fill="url(#t' + K + ')" fill-opacity="' + ((o && o < 0.5) ? o : 1) + '" stroke="' + dk(c, 0.1) + '" stroke-opacity=".85" stroke-width="1.5" stroke-linejoin="round"/>'; };
     var specOf = function (cx, cy, rx) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + (rx * 0.55) + '" fill="#fff" transform="rotate(-18 ' + cx + ' ' + cy + ')"/>'; };
     var padOf = function (x, y, w, h, r) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.6"/>'; };
     var lineOf = function (d) { return '<path d="' + d + '" fill="none" stroke="' + RING + '" stroke-width="1.1" stroke-linecap="round"/>'; };
     // a pill body with a band and a tip: most tools are made from this
     var pill = function (K, c, o) {
-        return '<defs>' + defsOf(K, c) + '</defs>' + (o.tip || '') + bodyOf(K, o.x, o.y, o.w, o.h, o.r) + (o.dome ? domeOf(K, c, o.x, o.by, o.w, o.bh) : bandOf(K, c, o.x, o.by, o.w, o.bh)) + (o.band2 ? bandOf(K, c, o.x, o.band2[0], o.w, o.band2[1]) : '') + rimOf(o.x, o.y, o.w, o.h, o.r) + (o.extra || '');
+        return '<defs>' + defsOf(K, c) + '</defs>' + (o.tip || '') + bodyOf(K, o.x, o.y, o.w, o.h, o.r) + (o.dome ? domeOf(K, c, o.x, o.by, o.w, o.bh) : bandOf(K, c, o.x, o.by, o.w, o.bh)) + (!o.cap ? '' : '<rect x="' + (o.x - 1) + '" y="' + (o.y - 1) + '" width="' + (o.w + 2) + '" height="' + Math.min(9, o.h * 0.2) + '" fill="' + c + '" fill-opacity=".9" clip-path="url(#k' + K + ')"/><rect x="' + o.x + '" y="' + (o.y + Math.min(9, o.h * 0.2) - 0.4) + '" width="' + o.w + '" height="1.2" fill="#fff" fill-opacity=".55" clip-path="url(#k' + K + ')"/>') + (o.band2 ? bandOf(K, c, o.x, o.band2[0], o.w, o.band2[1]) : '') + rimOf(o.x, o.y, o.w, o.h, o.r) + (o.extra || '');
     };
     var ART = {
         ch: function (c, K) { return pill(K, c, { x: 22, y: 2, w: 20, h: 50, r: 7, by: 18, bh: 11, tip: tipOf(K, c, 'M25.5 50V59.6L37 56.6V50Z'), extra: lineOf('M26 8h8') + lineOf('M26 41h12') }); },
-        gs: function (c, K) { return '<defs>' + defsOf(K, c) + '</defs><path d="M25.6 50c-.8 3.4-.2 7 1.2 8.4 2 1.4 7.6-.4 8.8-2.2 1-1.8-.4-6.2-.4-6.2Z" fill="url(#t' + K + ')" fill-opacity=".62" stroke="' + dk(c, 0.22) + '" stroke-width="1.5" stroke-linejoin="round"/><path d="M28 49.6c0 0-1.4 8.8-.2 10.2 1.2 1.2 6.4-.8 7.4-2.4 1-1.4-.2-7.8-.2-7.8Z" fill="url(#t' + K + ')" fill-opacity=".62" stroke="' + dk(c, 0.05) + '" stroke-width="1.5" stroke-linejoin="round"/>' + bodyOf(K, 22, 2, 20, 50, 7) + bandOf(K, c, 22, 17, 20, 11) + '<rect x="20" y="29.4" width="24" height="4" fill="' + c + '" fill-opacity=".3" clip-path="url(#k' + K + ')"/>' + rimOf(22, 2, 20, 50, 7) + specOf(36, 12, 1.8); },
+        gs: function (c, K) { return '<defs>' + defsOf(K, c) + '</defs><path d="M25.6 50c-.8 3.4-.2 7 1.2 8.4 2 1.4 7.6-.4 8.8-2.2 1-1.8-.4-6.2-.4-6.2Z" fill="url(#t' + K + ')" fill-opacity="1" stroke="' + dk(c, 0.22) + '" stroke-width="1.5" stroke-linejoin="round"/><path d="M28 49.6c0 0-1.4 8.8-.2 10.2 1.2 1.2 6.4-.8 7.4-2.4 1-1.4-.2-7.8-.2-7.8Z" fill="url(#t' + K + ')" fill-opacity="1" stroke="' + dk(c, 0.05) + '" stroke-width="1.5" stroke-linejoin="round"/>' + bodyOf(K, 22, 2, 20, 50, 7) + bandOf(K, c, 22, 17, 20, 11) + '<rect x="20" y="29.4" width="24" height="4" fill="' + c + '" fill-opacity=".3" clip-path="url(#k' + K + ')"/>' + rimOf(22, 2, 20, 50, 7) + specOf(36, 12, 1.8); },
         fm: function (c, K) { return pill(K, c, { x: 18, y: 2, w: 28, h: 48, r: 10, by: 16, bh: 14, dome: true, tip: tipOf(K, c, 'M23 48v8.4c0 2.2 1.4 3.6 3.4 3.6H37.6c2 0 3.4-1.4 3.4-3.6V48Z'), extra: lineOf('M24 9h10') + lineOf('M24 41h16') }); },
         ft: function (c, K) { return pill(K, c, { x: 26, y: 2, w: 12, h: 44, r: 6, by: 14, bh: 8, band2: [28, 4], tip: tipOf(K, c, 'M27.6 44.5L32 60l4.4-15.5Z'), extra: '<rect x="37" y="6" width="2.6" height="14" rx="1.3" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.2"/>' }); },
         pc: function (c, K) { return '<defs>' + defsOf(K, c) + '</defs>' + tipOf(K, c, 'M25 45L32 60l7-15Z') + '<rect x="25.4" y="1" width="13.2" height="8" rx="3" fill="#f6b1c2" stroke="#d98ba0" stroke-width="1.3"/>' + bodyOf(K, 25, 8, 14, 38, 2.5) + bandOf(K, c, 25, 17, 14, 12) + '<path d="M29 8v38M35 8v38" stroke="' + RING + '" stroke-width="1" opacity=".7"/>' + rimOf(25, 8, 14, 38, 2.5) + '<rect x="24.4" y="7.4" width="15.2" height="4" fill="#cfd3dd" stroke="' + RING + '" stroke-width="1.2"/>' + specOf(36, 34, 1.6); },
@@ -58,7 +58,7 @@
         sm: function (c, K) { return '<defs>' + defsOf(K, c) + '</defs>' + tipOf(K, c, 'M16 44h32v9c0 3.6-2.4 6-6 6H22c-3.6 0-6-2.4-6-6Z') + '<circle cx="32" cy="10" r="8.6" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.6"/>' + specOf(28, 7, 2.6) + padOf(29, 17.6, 6, 15, 1.6) + bodyOf(K, 14, 31, 36, 14, 5) + bandOf(K, c, 14, 35, 36, 6) + rimOf(14, 31, 36, 14, 5); },
         tp: function (c, K) { return '<defs>' + defsOf(K, c) + '</defs>' + tipOf(K, c, 'M26 48h12v8.6l-2 1.4 2 2-2 .6-2-1.2-2 1.2-2-1.2-2 1.2-2-.6 2-2-2-1.4Z') + '<circle cx="32" cy="25" r="22" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.6"/><circle cx="32" cy="25" r="15.4" fill="none" stroke="' + c + '" stroke-opacity=".55" stroke-width="7.6"/><circle cx="32" cy="25" r="19.2" fill="none" stroke="' + dk(c, 0.12) + '" stroke-opacity=".8" stroke-width="1.2"/><circle cx="32" cy="25" r="11.6" fill="none" stroke="' + dk(c, 0.12) + '" stroke-opacity=".8" stroke-width="1.2"/><circle cx="32" cy="25" r="8" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.6"/>' + specOf(44, 12, 2.4); },
         sb: function (c, K) { return pill(K, c, { x: 26, y: 2, w: 12, h: 40, r: 6, by: 10, bh: 9, tip: '<path d="M27.4 40h9.2l-2 10h-5.2Z" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.5" stroke-linejoin="round"/><path d="M29.6 50h4.8L33 57h-2z" fill="' + c + '" fill-opacity=".6" stroke="' + dk(c, 0.1) + '" stroke-width="1.2" stroke-linejoin="round"/><circle cx="32" cy="58.4" r="1.8" fill="' + c + '"/>', extra: '<rect x="37" y="5" width="2.6" height="16" rx="1.3" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.2"/>' + lineOf('M27.6 30h8.8M27.6 33h8.8M27.6 36h8.8') }); },
-        fp: function (c, K) { return pill(K, c, { x: 25, y: 2, w: 14, h: 36, r: 6.5, by: 8, bh: 8, band2: [27, 3], tip: '<path d="M26 40c1 7 3 13 6 20 3-7 5-13 6-20Z" fill="url(#t' + K + ')" fill-opacity=".62" stroke="' + dk(c, 0.1) + '" stroke-opacity=".85" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 49v10" stroke="' + dk(c, 0.2) + '" stroke-width="1"/><circle cx="32" cy="48" r="1.3" fill="' + PALE + '" stroke="' + dk(c, 0.2) + '" stroke-width=".8"/>', extra: '<rect x="26.6" y="37" width="10.8" height="4" rx="1.4" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.3"/>' + specOf(35, 22, 1.8) }); },
+        fp: function (c, K) { return pill(K, c, { x: 25, y: 2, w: 14, h: 36, r: 6.5, by: 8, bh: 8, band2: [27, 3], tip: '<path d="M26 40c1 7 3 13 6 20 3-7 5-13 6-20Z" fill="url(#t' + K + ')" fill-opacity="1" stroke="' + dk(c, 0.1) + '" stroke-opacity=".85" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 49v10" stroke="' + dk(c, 0.2) + '" stroke-width="1"/><circle cx="32" cy="48" r="1.3" fill="' + PALE + '" stroke="' + dk(c, 0.2) + '" stroke-width=".8"/>', extra: '<rect x="26.6" y="37" width="10.8" height="4" rx="1.4" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.3"/>' + specOf(35, 22, 1.8) }); },
         cb: function (c, K) { return pill(K, c, { x: 27, y: 2, w: 10, h: 36, r: 5, by: 9, bh: 7, tip: tipOf(K, c, 'M27.4 37h9.2c.6 6-1 13-4.6 23-3.6-10-5.2-17-4.6-23Z'), extra: lineOf('M28.4 22h7.2M28.4 26h7.2') }); },
         cc: function (c, K) { return '<defs>' + defsOf(K, c) + '</defs>' + tipOf(K, c, 'M25.6 49l1 5.6 2.6 5.4 2.4-2 2.6 2 2.2-5.4 1.4-5.6Z') + '<path d="M25.4 5l3-2.4 3.4 1.6 3.6-1.6 3 2.4.4 44.6H25z" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M28 10l2 5M34 20l-2 4M30 32l3 4M35 40l-2 5" stroke="' + RING + '" stroke-width="1.1" stroke-linecap="round"/><rect x="25" y="26" width="14" height="9" fill="' + c + '" fill-opacity=".55" stroke="' + dk(c, 0.12) + '" stroke-opacity=".8" stroke-width="1.3"/>'; },
         op: function (c, K) { return pill(K, c, { x: 21, y: 8, w: 22, h: 42, r: 4.5, by: 22, bh: 14, tip: tipOf(K, c, 'M22 48.6h20l-3 11.4H25Z'), extra: '<path d="M21.8 8l4-2.6h12.4l4 2.6" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.5" stroke-linejoin="round"/>' + '<path d="M26 26h12M26 30h8" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>' }); },
@@ -74,8 +74,10 @@
         qu: function (c, K) { return '<defs>' + defsOf(K, c) + '</defs>' + tipOf(K, c, 'M26.4 42l5.4 8.4 4-3.4c-1 5-2.4 9-5 13-1.6-3-3-6-3.4-9z', 0.7) + '<path d="M31 1C20 4 15 13 15 23c0 7 3 12 7 16l8-6c5-7 8-15 8-25-1-3-4-6-7-7z" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M31 3C31 16 28 28 22 38" fill="none" stroke="' + RING + '" stroke-width="1.3"/><path d="M24 10l5 3M22 17l6 3M22 25l5 2" stroke="' + c + '" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>' + specOf(37, 14, 2.4); },
         er: function (c, K) { var b = '#4f7cd1'; return '<defs>' + defsOf(K, '#f4a3b5') + '</defs>' + bodyOf(K, 16, 14, 32, 42, 8) + '<rect x="14" y="14" width="36" height="14" fill="' + b + '" fill-opacity=".6" stroke="' + dk(b, 0.12) + '" stroke-opacity=".8" stroke-width="1.3" clip-path="url(#k' + K + ')"/><rect x="14" y="36" width="36" height="22" fill="#f4a3b5" fill-opacity=".7" stroke="#d9788f" stroke-opacity=".8" stroke-width="1.3" clip-path="url(#k' + K + ')"/>' + rimOf(16, 14, 32, 42, 8) + '<path d="M22 20h14M22 24h8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>' + specOf(42, 46, 2.6); }
     };
+    // doc = the tool drawn over the page (or as the cursor): its tip is see-through there, so the words show through; in the menus the tip fades to white
+    function paint(id, c, K, doc) { var t = ART[id](c, K); return doc ? t.replace(/fill-opacity="1"/g, 'fill-opacity=".6"') : t; }
     var artN = 0;
-    function art(id, tint, w) { var c = tint || '#3b82f6'; var K = 'u' + (++artN).toString(36); return '<svg viewBox="0 0 64 64" width="' + (w || 44) + '" height="' + (w || 44) + '" aria-hidden="true">' + ART[id](c, K) + '</svg>'; }
+    function art(id, tint, w) { var c = tint || '#3b82f6'; var K = 'u' + (++artN).toString(36); return '<svg viewBox="0 0 64 64" width="' + (w || 44) + '" height="' + (w || 44) + '" aria-hidden="true">' + paint(id, c, K) + '</svg>'; }
     var toolOf = function (id) { return id === 'er' ? ERASER : (U.filter(function (x) { return x[0] === id; })[0] || U[0]); };
     var el = function (t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -311,6 +313,67 @@
         if ((e.key === 'Enter' || e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && selRange()) { e.preventDefault(); applyNow(); }
     }, true);
 
+    /* ---------- Dark Keydown for the samples ---------- */
+    // The samples sit on a dark surface in the dark layouts, so they use Dark Keydown (the dark/*.css sheets, where the see-through fades are white). Those sheets would
+    // restyle the whole page, so only the rules of the styles shown here are copied, scoped under .wu-night, into one small style tag.
+    var darkRules = null, darkWait = null, darkToks = {}, darkTag = document.createElement('style'); darkTag.id = 'wu-night-style'; document.head.appendChild(darkTag);
+    var darkUi = function () { return document.body.classList.contains('nv-dark') || document.body.classList.contains('kd-dark-doc'); };
+    var night = function () { return darkUi() ? ' wu-night' : ''; };
+    function collectRules(rules, out, wrap) { [].forEach.call(rules, function (r) { if (r.type === 1) out.push({ sel: r.selectorText, css: r.style.cssText, wrap: wrap }); else if ((r.type === 4 || r.type === 12) && r.cssRules) collectRules(r.cssRules, out, (r.type === 4 ? '@media ' : '@supports ') + r.conditionText); }); }
+    function splitSel(t) { var out = [], d = 0, cur = ''; for (var i = 0; i < t.length; i++) { var ch = t[i]; if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') d--; if (ch === ',' && d === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; }
+    function renderDark() {
+        if (!darkRules) return;
+        var toks = Object.keys(darkToks); if (!toks.length) { darkTag.textContent = ''; return; }
+        var re = new RegExp('\\.(?:' + toks.map(function (t) { return t.replace(/[^\w-]/g, '\\$&'); }).join('|') + ')(?![\\w-])'), plain = [], media = {};
+        darkRules.forEach(function (r) {
+            var keep = splitSel(r.sel).filter(function (p) { return re.test(p) && !/^(body|html|:root)/.test(p); }).map(function (p) { return '.wu-night ' + p; });
+            if (!keep.length) return;
+            var txt = keep.join(',') + '{' + r.css + '}';
+            if (r.wrap) (media[r.wrap] = media[r.wrap] || []).push(txt); else plain.push(txt);
+        });
+        darkTag.textContent = plain.join('\n') + '\n' + Object.keys(media).map(function (k) { return k + '{' + media[k].join('') + '}'; }).join('\n');
+    }
+    function wantDark(clsList) {
+        var add = false;
+        clsList.forEach(function (c) { String(c || '').split(/\s+/).forEach(function (t) { if (t && !darkToks[t]) { darkToks[t] = 1; add = true; } }); });
+        if (!darkUi()) return;
+        if (darkRules) { if (add) renderDark(); return; }
+        if (darkWait) return;
+        darkWait = true;
+        Promise.all(['dark/keydown.css', 'dark/annotate-hl.css', 'dark/poolside-embed.css'].map(function (f) { return fetch(f).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }); })).then(function (texts) {
+            var sh = null; try { sh = new CSSStyleSheet(); sh.replaceSync(texts.join('\n')); } catch (e) { sh = null; }
+            darkRules = []; if (sh) collectRules(sh.cssRules, darkRules, ''); renderDark();
+        });
+    }
+
+    /* ---------- the color menu (right-click a highlighter, or press its color dot) ---------- */
+    var cmenu = null;
+    function closeColorMenu() { if (!cmenu) return; var m = cmenu; cmenu = null; document.removeEventListener('mousedown', m._out, true); document.removeEventListener('keydown', m._esc, true); m.classList.add('out'); setTimeout(function () { m.remove(); }, 140); }
+    function openColorMenu(h, x, y) {
+        closeColorMenu();
+        var cats = []; try { cats = window.kdDoc.styleCategories(); } catch (e) { }
+        var cat = cats.filter(function (c) { return c.styles.some(function (t) { return t.cls === h.s.cls; }); })[0];
+        if (!cat) { OS && OS.toast && OS.toast('This style has no other colors!'); return; }
+        wantDark(cat.styles.map(function (t) { return t.cls; }));
+        var m = el('div', 'wu-cmenu'); cmenu = m;
+        m.innerHTML = '<div class="wu-cm-h">Color for <b>' + esc(h.name) + '</b><i>' + esc(cat.name) + '</i></div><div class="wu-cm-g"></div>';
+        var g = m.querySelector('.wu-cm-g');
+        cat.styles.forEach(function (t) {
+            var b = el('button', 'wu-cm-i' + (t.cls === h.s.cls ? ' on' : ''), '<span class="wu-cm-s' + night() + '">' + sampleHtml({ tag: t.tag, cls: t.cls }, t.label) + '</span>'); b.type = 'button'; b.title = t.open + 'text' + t.close;
+            b.onclick = function () { h.s = { syn: t.open + 'text' + t.close, tag: t.tag, cls: t.cls, pre: t.open, post: t.close }; h.tint = autoTint(h.s); keep(); closeColorMenu(); refresh(); };
+            g.appendChild(b);
+        });
+        document.body.appendChild(m);
+        var r = m.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + 'px'; m.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
+        m._out = function (e) { if (!m.contains(e.target)) closeColorMenu(); }; m._esc = function (e) { if (e.key === 'Escape') { e.stopPropagation(); closeColorMenu(); } };
+        document.addEventListener('mousedown', m._out, true); document.addEventListener('keydown', m._esc, true);
+    }
+    document.addEventListener('contextmenu', function (e) {
+        var t = e.target.closest && e.target.closest('[data-hid]'); if (!t) return;
+        var h = hlOf(t.getAttribute('data-hid')); if (!h) return;
+        e.preventDefault(); openColorMenu(h, e.clientX, e.clientY);
+    });
+
     /* ---------- the highlighter maker ---------- */
     var dlg = null;
     function closeMaker() { if (!dlg) return; var d = dlg; dlg = null; document.removeEventListener('keydown', d._esc, true); d.classList.add('out'); setTimeout(function () { d.remove(); }, 200); }
@@ -344,7 +407,7 @@
             tintsEl.innerHTML = ''; var a = el('button', 'wu-tt auto' + (autoOn ? ' on' : ''), 'Match style'); a.type = 'button'; a.onclick = function () { autoOn = true; if (draft.s) draft.tint = autoTint(draft.s); paintTints(); paintTools(); }; tintsEl.appendChild(a);
             TINTS.forEach(function (t) { var b = el('button', 'wu-tt' + (!autoOn && draft.tint === t[1] ? ' on' : '')); b.type = 'button'; b.title = t[0]; b.style.background = t[1]; b.onclick = function () { autoOn = false; draft.tint = t[1]; paintTints(); paintTools(); }; tintsEl.appendChild(b); });
         }
-        function paintPick() { pick.innerHTML = draft.s ? '<span class="wu-sub">Chosen style:</span> <span class="wu-prev">' + sampleHtml(draft.s, 'Highlighted words') + '</span> <code>' + esc(draft.s.syn) + '</code>' : '<span class="wu-sub">No style chosen yet: click one above!</span>'; }
+        function paintPick() { if (draft.s) wantDark([draft.s.cls]); pick.innerHTML = draft.s ? '<span class="wu-sub">Chosen style:</span> <span class="wu-prev' + night() + '">' + sampleHtml(draft.s, 'Highlighted words') + '</span> <code>' + esc(draft.s.syn) + '</code>' : '<span class="wu-sub">No style chosen yet: click one above!</span>'; }
         var idx = null;
         function paintRes() {
             if (!idx) return;
@@ -353,8 +416,8 @@
             res.innerHTML = '';
             if (!out.length) { res.innerHTML = '<p class="wu-sub">Nothing matches that, try another word!</p>'; return; }
             out.forEach(function (e) {
-                var s = entryToStyle(e), b = el('button', 'wu-r' + (draft.s && draft.s.syn === s.syn ? ' on' : ''), '<span class="wu-rp">' + sampleHtml(s, 'Sample') + '</span><b>' + esc(e.name) + '</b><i>' + esc(e.cat || '') + '</i><code>' + esc(s.syn) + '</code>');
-                b.type = 'button'; b.onclick = function () { draft.s = s; if (autoOn) draft.tint = autoTint(s); if (!nameIn.value.trim()) nameIn.value = e.name; paintRes(); paintPick(); paintTools(); paintTints(); };
+                var s = entryToStyle(e), b = el('button', 'wu-r' + (draft.s && draft.s.syn === s.syn ? ' on' : ''), '<span class="wu-rp' + night() + '">' + sampleHtml(s, 'Sample') + '</span><b>' + esc(e.name) + '</b><i>' + esc(e.cat || '') + '</i><code>' + esc(s.syn) + '</code>');
+                wantDark([s.cls]); b.type = 'button'; b.onclick = function () { draft.s = s; if (autoOn) draft.tint = autoTint(s); if (!nameIn.value.trim()) nameIn.value = e.name; paintRes(); paintPick(); paintTools(); paintTints(); };
                 res.appendChild(b);
             });
         }
@@ -377,7 +440,7 @@
     var curStyle = el('style'); curStyle.id = 'wu-cursor'; document.head.appendChild(curStyle);
     function paintMode() {
         var tn = tintNow(), tool = st.cur === 'eraser' ? 'er' : (curHl() || { tool: 'ch' }).tool;
-        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="88" height="60" viewBox="-16 0 96 64"><g transform="rotate(' + TILT + ' 32 60)">' + ART[tool](tn, 'cur') + '</g></svg>';
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="88" height="60" viewBox="-16 0 96 64"><g transform="rotate(' + TILT + ' 32 60)">' + paint(tool, tn, 'cur', true) + '</g></svg>';
         curStyle.textContent = 'body.wu-on #wysiwyg-canvas{cursor:url("data:image/svg+xml,' + encodeURIComponent(svg) + '") 44 55, crosshair !important}body.wu-on{--wu-c:' + tn + ';--wu-e:' + edgeOf(tn) + '}';
     }
     var pickers = [], dock = null;
@@ -389,7 +452,7 @@
     function paintDock() {
         if (!dock) return; dock.innerHTML = '';
         hls.forEach(function (h) {
-            var b = el('button', 'wu-dk' + (st.cur === h.id ? ' on' : ''), '<span>' + art(h.tool, h.tint, 46) + '</span><em>' + sampleHtml(h.s, esc(h.name).slice(0, 14)) + '</em>'); b.type = 'button'; b.title = h.name + ': ' + h.s.syn;
+            var b = el('button', 'wu-dk' + (st.cur === h.id ? ' on' : ''), '<span>' + art(h.tool, h.tint, 46) + '</span><em>' + esc(h.name).slice(0, 16) + '</em><u class="wu-dot" style="background:' + h.tint + '"></u>'); b.type = 'button'; b.title = h.name + ': ' + h.s.syn + ' (right-click for colors)'; b.setAttribute('data-hid', h.id); wantDark([h.s.cls]);
             b.onclick = function () { st.cur = h.id; keep(); refresh(); }; dock.appendChild(b);
         });
         var add = el('button', 'wu-dk add', '+<em>New</em>'); add.type = 'button'; add.title = 'Make a new highlighter'; add.onclick = function () { openMaker(); }; dock.appendChild(add);
@@ -412,8 +475,9 @@
             row.innerHTML = '';
             hls.forEach(function (h) {
                 var b = el('div', 'wu-card' + (st.cur === h.id ? ' on' : '')); b.setAttribute('role', 'button'); b.tabIndex = 0; b.title = h.name + ' (' + h.s.syn + ')';
-                b.innerHTML = '<span class="wu-art">' + art(h.tool, h.tint, 68) + '</span><b>' + esc(h.name) + '</b><span class="wu-sam">' + sampleHtml(h.s, 'Sample') + '</span><u class="wu-edit" title="Edit">&#9998;</u><u class="wu-del" title="Delete">&times;</u>';
+                b.innerHTML = '<span class="wu-art">' + art(h.tool, h.tint, 68) + '</span><b>' + esc(h.name) + '</b><span class="wu-sam' + night() + '">' + sampleHtml(h.s, 'Sample') + '</span><u class="wu-col" title="Colors (or right-click)" style="background:' + h.tint + '"></u><u class="wu-edit" title="Edit">&#9998;</u><u class="wu-del" title="Delete">&times;</u>'; b.setAttribute('data-hid', h.id); wantDark([h.s.cls]);
                 b.addEventListener('click', function (e) {
+                    if (e.target.closest('.wu-col')) { var q = e.target.getBoundingClientRect(); openColorMenu(h, q.left, q.bottom + 4); return; }
                     if (e.target.closest('.wu-del')) { if (confirm('Delete the highlighter "' + h.name + '"?')) removeHl(h.id); return; }
                     if (e.target.closest('.wu-edit')) { openMaker(h.id); return; }
                     st.cur = h.id; keep(); refresh(); if (!st.on) setOn(true);
