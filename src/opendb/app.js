@@ -338,10 +338,14 @@
             return stash('<sup id="ref-' + esc(n) + '"><a href="#fn-' + esc(n) + '" data-scroll>[' + k + ']</a></sup>');
         });
         // Writeout's toolbar formatting as Keydown: [words]{color=#dc2626 bg=#fde047 font="Georgia" size=24px weight=600}
-        if (window.kdDoc && kdDoc.styleCss) s = s.replace(/\[([^[\]\n]+)\]\{((?:\s*(?:color|bg|font|size|weight)=(?:"[^"\n]*"|[^\s}"]+))+\s*)\}/g, (m, body, attrs) => {
-            const css = kdDoc.styleCss(attrs);
-            return css ? stash('<span style="' + css + '">' + inline(body, notes) + '</span>') : m;
-        });
+        if (window.kdDoc && kdDoc.styleCss) for (let again = 0, before; again < 8; again++) {   // styled words can hold styled words, so repeat (innermost first)
+            before = s;
+            s = s.replace(/\[([^[\]\n]+)\]\{((?:\s*(?:color|bg|font|size|weight)=(?:"[^"\n]*"|[^\s}"]+))+\s*)\}/g, (m, body, attrs) => {
+                const css = kdDoc.styleCss(attrs);
+                return css ? stash('<span style="' + css + '">' + inline(body, notes) + '</span>') : m;
+            });
+            if (s === before) break;
+        }
         const html = typeof window.kdRender === 'function' ? window.kdRender(s) : esc(s);
         return html.replace(/\u0001(\d+)\u0001/g, (_, i) => store[+i]);
     }

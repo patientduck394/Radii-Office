@@ -5398,10 +5398,11 @@ fn onstart():
 /* Flat tables: no gradients or shadows. A big rounded outline, thick lines between the cells, a darker header row and striped body rows. */
 .rt-table.rt-flat,.rt-table.rt-flatblue,.rt-table.rt-flatgreen,.rt-table.rt-flatpurple{border-radius:18px;box-shadow:none;border:2px solid var(--rt-line)}
 .rt-table.rt-flat td,.rt-table.rt-flat th,.rt-table.rt-flatblue td,.rt-table.rt-flatblue th,.rt-table.rt-flatgreen td,.rt-table.rt-flatgreen th,.rt-table.rt-flatpurple td,.rt-table.rt-flatpurple th{border-right-width:2px;border-bottom-width:2px;text-shadow:none}
-.rt-table.rt-flat{--rt-line:#9a9a9a;--rt-ink:#333;--rt-head:#d6d6d6;--rt-head-ink:#333;--rt-row:#eee;--rt-alt:#e1e1e1}
-.rt-table.rt-flatblue{--rt-line:#8db5e8;--rt-ink:#1e3a5f;--rt-head:#cfe2f9;--rt-head-ink:#1e3a5f;--rt-row:#ebf3fd;--rt-alt:#dde9fa}
-.rt-table.rt-flatgreen{--rt-line:#8fcf9f;--rt-ink:#14532d;--rt-head:#d3efd9;--rt-head-ink:#14532d;--rt-row:#edf8f0;--rt-alt:#dff1e4}
-.rt-table.rt-flatpurple{--rt-line:#b79ae6;--rt-ink:#4c1d95;--rt-head:#e3d6f7;--rt-head-ink:#4c1d95;--rt-row:#f4eefc;--rt-alt:#e9dff8}
+.rt-table.rt-flat{--rt-line:#9a9a9a;--rt-ink:#333;--rt-head:#d6d6d6;--rt-head-ink:#333;--rt-row:#eee;--rt-alt:#f6f6f6}
+.rt-table.rt-flatblue{--rt-line:#8db5e8;--rt-ink:#1e3a5f;--rt-head:#cfe2f9;--rt-head-ink:#1e3a5f;--rt-row:#ebf3fd;--rt-alt:#f5f9fe}
+.rt-table.rt-flatgreen{--rt-line:#8fcf9f;--rt-ink:#14532d;--rt-head:#d3efd9;--rt-head-ink:#14532d;--rt-row:#edf8f0;--rt-alt:#f6fbf7}
+.rt-table.rt-flatpurple{--rt-line:#b79ae6;--rt-ink:#4c1d95;--rt-head:#e3d6f7;--rt-head-ink:#4c1d95;--rt-row:#f4eefc;--rt-alt:#f9f6fd}
+.rt-table.rt-flat th,.rt-table.rt-flatblue th,.rt-table.rt-flatgreen th,.rt-table.rt-flatpurple th{border-bottom:2px solid var(--rt-line)!important}
 .rt-bar{position:fixed;z-index:2147480000;display:flex;flex-wrap:wrap;gap:3px;padding:4px;border-radius:10px;border:1px solid rgba(14,116,144,.3);background:linear-gradient(180deg,#fff,#e0f2fe);box-shadow:0 6px 18px rgba(2,60,110,.25);font:600 12px system-ui,sans-serif;max-width:calc(100vw - 16px)}
 .rt-bar[hidden]{display:none}
 .rt-bar button{border:1px solid transparent;background:transparent;color:#0c4a6e;border-radius:7px;padding:4px 7px;cursor:pointer;font:inherit;white-space:nowrap}
@@ -6324,14 +6325,20 @@ fn onstart():
             return stash('<span class="img-resize"' + (w ? ' style="width: ' + w + 'px;"' : '') + '><img src="' + src + '" alt="' + esc(alt) + '"></span>');
         });
         s = s.replace(/\[([^\]\n]+)\]\((data:([a-z0-9.+-]+\/[a-z0-9.+-]+)?;base64,([A-Za-z0-9+/=]*))\)\{file\}/gi, (_, name, src, type, b64) => stash(fileChipHtml(name, type || '', src, b64)));
-        s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)/g, (_, t, u) => stash('<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + '</a>'));
+        // (the words of a link are drawn like any other text, so styles can sit inside a link: [**bold** and #R#red#](https://...))
+        s = s.replace(/\[([^[\]]+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)/g, (_, t, u) => stash('<a href="' + esc(u) + '" target="_blank" rel="noopener">\u0006' + t + '\u0007</a>'));
         // Keydown triggers: the inside of each goes through the triggers too, so a highlight can hold bold or a chip!
         const triggers = (str) => {
             // the toolbar's own formatting: [words]{color=#dc2626 bg=#fde047 font="Georgia" size=24px weight=600}
-            str = str.replace(new RegExp(STYLED_RE), (m, body, attrs) => {
-                const css = styleCss(attrs);
-                return css ? stash('<span style="' + css + '">\u0002' + triggers(body) + '\u0003</span>') : m;
-            });
+            // (styled words can hold other styled words: [[a]{color=red} b]{bg=yellow}, so it repeats until nothing is left, innermost first)
+            for (let again = 0, before; again < 8; again++) {
+                before = str;
+                str = str.replace(new RegExp(STYLED_RE), (m, body, attrs) => {
+                    const css = styleCss(attrs);
+                    return css ? stash('<span style="' + css + '">\u0002' + triggers(body) + '\u0003</span>') : m;
+                });
+                if (str === before) break;
+            }
             str = str.replace(new RegExp(US_RE), (m, fam, n, body) => (US_FAMS.has(fam) ? stash('<span class="us-chip us-' + fam + ' us-' + fam + '-' + (n || 1) + '" spellcheck="false">\u0002' + triggers(body.trim()) + '\u0003</span>') : m));
             // (a fresh copy each time: the same /g pattern used again inside its own replace would loop forever)
             str = str.replace(new RegExp(HL_RE), (m, k, body, end) => stash('<mark class="an-hl an-hl-' + HL_COLORS.find((x) => x[0] === k)[1] +
@@ -6373,7 +6380,7 @@ fn onstart():
         };
         s = triggers(s);
         // escape what is left as plain text, then put the stashed pieces back (a trigger's inside is drawn the same way, so they can nest)
-        const render = (raw) => esc(raw).replace(/\u0001(\d+)\u0001/g, (_, i) => (store[+i] || '').replace(/\u0002([\s\S]*?)\u0003/g, (__, inner) => render(inner)));
+        const render = (raw) => esc(raw).replace(/\u0001(\d+)\u0001/g, (_, i) => (store[+i] || '').replace(/\u0002([\s\S]*?)\u0003/g, (__, inner) => render(inner)).replace(/\u0006([\s\S]*?)\u0007/g, (__, inner) => render(triggers(inner))));
         return render(s);
     }
 
@@ -8076,11 +8083,378 @@ fn onstart():
         }, true);
     }
 
+    /* =====================================================================
+       RECALL KEYDOWN: a search box for every Keydown style and its syntax. Type a bit of syntax (#R#, !!, @neon...) or a name (rim chip, wavy,
+       jelly) and the matching styles show up drawn as they will look, each with the syntax to write. Enter (or a click) puts the style into the
+       page or the Source text, Copy keeps just the syntax. Searches: the style catalog, the core syntax, Poolside styles and Unique Styles!
+       Open it with the "Recall" button next to Keydown Styles or with Ctrl+J.
+       ===================================================================== */
+    const RC_RECENT_KEY = 'radii_recall_recent_v1';
+    const CORE_SYNTAX = [
+        ['Bold', '**text**', '**Bold words**', 'Strong text'], ['Italic', '*text*', '*Slanted words*', 'Emphasis'], ['Inline code', '`text`', '`code`', 'Monospace words'],
+        ['Underline', '__text__', '__Underlined__', 'A plain underline'], ['Wavy underline', '~_text_~', '~_Wavy_~', 'A wavy line under the words'], ['Strikethrough', '-_text_-', '-_Struck out_-', 'A line through the words'],
+        ['Heading 1', '# Heading', '# Heading one', 'The biggest heading'], ['Heading 2', '## Heading', '## Heading two', 'Second level'], ['Heading 3', '### Heading', '### Heading three', 'Third level'],
+        ['Heading 4', '#### Heading', '#### Heading four', 'Fourth level'], ['Heading 5', '##### Heading', '##### Heading five', 'Fifth level'], ['Heading 6', '###### Heading', '###### Heading six', 'Sixth level'],
+        ['Mega header', '#= Title', '#= Mega', 'An extra big title'], ['Subtext', '-# small text', '-# A quiet small line', 'A small, dim line'],
+        ['Highlight pen', '#R#text##', '#R#Marked words##', 'A gel highlight; the letter picks the color (R O Y G L T C B PR PK SL)'], ['Color Ink', '#R(text)', '#R(Red words)', 'Words written in a color'],
+        ['Chip', '#C#text#', '#C#a chip#', 'A gel chip in a color'], ['Spoiler', '*sp(text)', '*sp(hidden words)', 'Hidden until clicked'],
+        ['Badge', '{badge Words | color | style | icon}', '{badge New | green}', 'A little label with a color and an icon'],
+        ['Quote', '> text', '> A quote', 'A blockquote'], ['Callout quote', '!> text', '!> Careful!', 'A quote styled as a warning (also ?> >> %> and more)'],
+        ['Bullet', '- item', '- First\n- Second', 'A bullet list (also + . ~ = as other bullet marks)'], ['Indent', '| text', '| Indented line', 'One indent step'],
+        ['Divider', '---', '---', 'A horizontal line'], ['Styled divider', '::divider{style|Title}', '::divider{gel|Title}', 'A decorated divider with a title'],
+        ['Page break', '::pagebreak', '::pagebreak', 'Start a new page'], ['Blank box', '::blank', '::blank', 'A fill-in box'], ['Table of contents', '::toc', '::toc', 'A contents list of your headings'],
+        ['Table', '| a | b |', '| Name | Score |\n| Ada | 10 |', 'A table with pipes'], ['Code block', '```lang', '```js\nlet x = 1;\n```', 'A fenced code block; add {style|Title} for a styled one'],
+        ['Poolside style', '@id-1@text@', '@plripple-1@Poolside@', 'Any Poolside or Unique style: @family-colorway@words@'],
+        // keyboard keys: each key is drawn as a little keycap, and + joins a combination
+        ['Keyboard keys', '{key Ctrl+Shift+P}', '{key Ctrl+Shift+P}', 'Keycaps for a shortcut: write the keys with + between them', 'Ctrl+Shift+P'],
+        ['Keyboard key (one)', '{key Enter}', '{key Enter}', 'A single keycap', 'Enter'],
+        ['Keyboard key (kbd tag)', '{kbd}K{/kbd}', '{kbd}K{/kbd}', 'Any words as a keycap, closed with {/kbd}', 'K'],
+        ['Copy shortcut', '{key Ctrl+C}', '{key Ctrl+C}', 'Keycaps for Copy', 'Ctrl+C'],
+        ['Paste shortcut', '{key Ctrl+V}', '{key Ctrl+V}', 'Keycaps for Paste', 'Ctrl+V'],
+        ['Undo shortcut', '{key Ctrl+Z}', '{key Ctrl+Z}', 'Keycaps for Undo', 'Ctrl+Z'],
+        ['Save shortcut', '{key Ctrl+S}', '{key Ctrl+S}', 'Keycaps for Save', 'Ctrl+S'],
+        ['Find shortcut', '{key Ctrl+F}', '{key Ctrl+F}', 'Keycaps for Find', 'Ctrl+F'],
+        ['Mac command key', '{key Cmd+Shift+4}', '{key Cmd+Shift+4}', 'Keycaps with the Command key', 'Cmd+Shift+4'],
+        ['Escape key', '{key Esc}', '{key Esc}', 'The Escape keycap', 'Esc']
+    ];
+    let rcIndex = null, rcUnique = null, rcOpen = null;
+    const rcEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const rcPretty = (s) => String(s).replace(/(^|[-_ ])([a-z])/g, (m, a, b) => (a === '-' || a === '_' ? ' ' : a) + b.toUpperCase());
+    let rcBase = null;
+    function rcBuild() {
+        if (rcBase) return rcBase;
+        const out = [];
+        try {
+            styleCategories().forEach((cat) => cat.styles.forEach((st) => {
+                const syn = st.open + 'text' + st.close;
+                out.push({ k: 'c:' + st.cls + '|' + st.open, src: 'styles', name: st.label, cat: cat.name, syn: syn, open: st.open, close: st.close, tag: st.tag, cls: st.cls,
+                    hay: (st.label + ' ' + cat.name + ' ' + st.cls + ' ' + syn).toLowerCase() });
+            }));
+        } catch (e) { console.error('[Recall] catalog', e); }
+        CORE_SYNTAX.forEach((c, i) => out.push({ k: 's:' + i, src: 'syntax', name: c[0], cat: 'Core syntax', syn: c[1], sample: c[2], note: c[3], ph: c[4] || null, hay: (c[0] + ' syntax core ' + c[1] + ' ' + c[3] + (c[4] ? ' keyboard key keycap shortcut' : '')).toLowerCase() }));
+        const fams = (root.PSL_DATA && root.PSL_DATA.fams) || [];
+        const cols = (root.PSL_DATA && root.PSL_DATA.cols) || {};
+        fams.forEach((f) => f[2].forEach((pal, i) => {
+            const id = f[0] + '-' + (i + 1);
+            out.push({ k: 'p:' + id, src: 'poolside', name: f[1] + ' · ' + pal, cat: cols[f[3]] || 'Poolside', syn: '@' + id + '@Text@', tag: 'span', cls: 'us-chip us-' + f[0] + ' us-' + id, hay: (f[1] + ' ' + pal + ' ' + id + ' poolside ' + (cols[f[3]] || '')).toLowerCase() });
+        }));
+        rcBase = out; rcIndex = out;
+        return out;
+    }
+    // EVERYTHING the Keydown article lists (7,000+ tags: every chip cousin, Mark chip, Jelly design...): its bullets look like  * `++R?text++` ++R?red++
+    let rcDocs = null;
+    function rcLoadDocs(done) {
+        if (rcDocs) { done(); return; }
+        const rel = (n) => { try { return new URL('../opendb/data/entries/' + n, SCRIPT).href; } catch (e) { return '../opendb/data/entries/' + n; } };
+        const grab = (n) => fetch(rel(n)).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).catch(() => fetch('https://radii-office.com/opendb/data/entries/' + n).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }));
+        Promise.all(['keydown.kd', 'poolside-keydown.kd'].map((n) => grab(n).catch(() => ''))).then((texts) => {
+            const have = new Set(rcBuild().map((e) => e.syn));
+            rcDocs = [];
+            texts.forEach((t) => {
+                let head = 'Keydown docs';
+                String(t).replace(/\r/g, '').split('\n').forEach((line) => {
+                    let m = /^#{2,3} (.+)$/.exec(line);
+                    if (m) { head = m[1].replace(/\{[^}]*\}/g, '').trim(); return; }
+                    // bullets that name several tags in one line: take every {tag ...} and ::block, with a placeholder to select
+                    if (/^\* /.test(line) && /`\{|`::/.test(line)) {
+                        const closes = /\{\/[a-z]+\}/.test(line);
+                        for (const sp of line.matchAll(/`(\{[^`]+\}|::[^`]+)`/g)) {
+                            const code = sp[1];
+                            if (have.has(code) || code.length > 70) continue;
+                            let e = null;
+                            const pair = /^\{([a-z]+)\}$/.exec(code);
+                            const withArg = /^\{([a-z]+) ([^}]+)\}$/.exec(code);
+                            const block = /^::([a-z]+)(?: (.+))?$/.exec(code);
+                            if (pair && closes) { const nm = pair[1]; e = { open: '{' + nm + '}', close: '{/' + nm + '}', syn: '{' + nm + '}text{/' + nm + '}', sample: '{' + nm + '}Sample{/' + nm + '}', name: rcPretty(nm) + ' text tag' }; }
+                            else if (withArg) { e = { syn: code, ph: withArg[2].split(' | ')[0].trim(), sample: code, name: rcPretty(withArg[1]) + ' tag' }; }
+                            else if (block && block[2]) { e = { syn: code, ph: block[2].trim(), sample: code, name: rcPretty(block[1]) + ' block' }; }
+                            if (!e) continue;
+                            have.add(code);
+                            rcDocs.push(Object.assign({ k: 'd:' + code, src: 'docs', cat: head, hay: (head + ' ' + code + ' docs ' + (/\{key|\{kbd/.test(code) ? 'keyboard key keycap' : '')).toLowerCase() }, e));
+                        }
+                    }
+                    m = /^\* `([^`]+)`(?: (.*))?$/.exec(line);
+                    if (!m) return;
+                    const code = m[1], rest = m[2] || '';
+                    if (rest.indexOf('`') >= 0 || /-N@/.test(code) || have.has(code) || code.length > 80) return;
+                    have.add(code);
+                    const i = code.indexOf('text');
+                    const nm = /([A-Za-z][A-Za-z0-9 '\-]*[A-Za-z0-9])\W*$/.exec(rest);
+                    const e = { k: 'd:' + code, src: 'docs', name: (nm ? rcPretty(nm[1].trim()) + ' · ' : '') + head.replace(/ chips$/i, ' chip'), cat: head, syn: code,
+                        hay: (head + ' ' + code + ' ' + rest + ' docs').toLowerCase() };
+                    if (i >= 0) { e.open = code.slice(0, i); e.close = code.slice(i + 4); e.sample = code.replace('text', 'Sample'); }
+                    else e.sample = rest || code;
+                    rcDocs.push(e);
+                });
+            });
+            rcIndex = rcBuild().concat(rcUnique || [], rcDocs);
+            done();
+        });
+    }
+    function rcLoadUnique(done) {
+        if (rcUnique) { done(); return; }
+        const sheet = (() => { try { return new URL('unique-styles.css', SCRIPT).href; } catch (e) { return 'unique-styles.css'; } })();
+        if (!document.querySelector('link[href*="unique-styles.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = sheet; document.head.appendChild(l); }
+        const grab = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        const rel = (() => { try { return new URL('../omicron/unique-styles.json', SCRIPT).href; } catch (e) { return '../omicron/unique-styles.json'; } })();
+        grab(rel).catch(() => grab('https://radii-office.com/omicron/unique-styles.json')).then((list) => {
+            rcUnique = [];
+            list.forEach((f) => f[2].forEach((pal, i) => {
+                const id = f[0] + '-' + (i + 1);
+                rcUnique.push({ k: 'u:' + id, src: 'unique', name: f[1] + ' · ' + pal, cat: 'Unique Styles' + (f[3] && f[3] !== 'regular' ? ' · ' + rcPretty(f[3]) : ''), syn: '@' + id + '@Text@', tag: 'span', cls: 'us-chip us-' + f[0] + ' us-' + id, hay: (f[1] + ' ' + pal + ' ' + id + ' unique ' + (f[3] || '')).toLowerCase() });
+            }));
+            rcIndex = rcBuild().concat(rcUnique, rcDocs || []);
+            done();
+        }).catch(() => { rcUnique = []; done(); });
+    }
+    // how well an entry matches: higher is better, 0 is no match
+    function rcScore(e, q, ql, tokens) {
+        const syn = e.syn.toLowerCase();
+        let s = 0;
+        if (e.open && e.open.startsWith(q)) s = 100 - Math.min(40, Math.abs(e.open.length - q.length) * 3);
+        else if (e.syn.startsWith(q)) s = 95;
+        else if (syn.startsWith(ql)) s = 85;
+        if (e.name.toLowerCase() === ql) s = Math.max(s, 98);
+        else if (e.name.toLowerCase().startsWith(ql)) s = Math.max(s, 80);
+        if (!s && tokens.every((t) => e.hay.indexOf(t) >= 0)) s = 40 + (e.name.toLowerCase().indexOf(tokens[0]) === 0 ? 20 : 0) - (e.src === 'poolside' || e.src === 'unique' ? 5 : 0);
+        return s;
+    }
+    function rcRecent() { try { const a = JSON.parse(localStorage.getItem(RC_RECENT_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function rcRemember(k) { try { localStorage.setItem(RC_RECENT_KEY, JSON.stringify([k].concat(rcRecent().filter((x) => x !== k)).slice(0, 12))); } catch (e) {} }
+    function rcPreview(e) {
+        if (e.sample != null) { try { return inline(e.sample, { notes: {} }); } catch (x) { return rcEsc(e.sample); } }
+        const t = e.tag === 'mark' ? 'mark' : e.tag || 'span';
+        return '<' + t + (e.cls ? ' class="' + rcEsc(e.cls) + '"' : '') + ' spellcheck="false">Sample</' + t + '>';
+    }
+    // what goes around the placeholder word: { pre, inner, post }. inner is null when the entry has no placeholder (it is typed as is)
+    function rcParts(e, chosen) {
+        if (e.ph && e.syn.indexOf(e.ph) >= 0) { const q = e.syn.indexOf(e.ph); return { pre: e.syn.slice(0, q), inner: chosen || e.ph, post: e.syn.slice(q + e.ph.length) }; }
+        if (e.src === 'syntax') {
+            const i = e.syn.indexOf('text');
+            return i >= 0 ? { pre: e.syn.slice(0, i), inner: chosen || 'text', post: e.syn.slice(i + 4) } : { pre: e.syn, inner: null, post: '' };
+        }
+        if (e.src === 'docs' && e.open == null) return { pre: e.syn, inner: null, post: '' };
+        const k = e.syn.indexOf('Text');
+        return { pre: e.open != null ? e.open : e.syn.slice(0, k), inner: chosen || 'Text', post: e.close != null ? e.close : e.syn.slice(k + 4) };
+    }
+    // Source mode keeps the page as text in its own box: put the tag at the cursor and select its "Text" part, ready to type over
+    function rcInsertSource(e, ta) {
+        const start = ta.selectionStart, end = ta.selectionEnd;
+        const p = rcParts(e, ta.value.slice(start, end));
+        const text = p.pre + (p.inner || '') + p.post;
+        ta.focus();
+        ta.setSelectionRange(start, end);
+        let ok = false;
+        try { ok = document.execCommand('insertText', false, text); } catch (x) { ok = false; }
+        if (!ok) { ta.setRangeText(text, start, end, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); }
+        const a = start + p.pre.length;
+        if (p.inner) ta.setSelectionRange(a, a + p.inner.length); else ta.setSelectionRange(start + text.length, start + text.length);
+        return true;
+    }
+    function rcInsert(e, saved) {
+        const cv = document.getElementById('wysiwyg-canvas');
+        const mode = root.KdModes && root.KdModes.get ? root.KdModes.get() : 'visual';
+        if (mode === 'source') {
+            const ta = document.querySelector('textarea[aria-label="Page source (Keydown text)"]');
+            if (ta) return rcInsertSource(e, ta);
+        }
+        if (!cv) return false;
+        cv.focus();
+        const sel = window.getSelection();
+        if (saved) { sel.removeAllRanges(); sel.addRange(saved); }
+        if (!sel.rangeCount || !cv.contains(sel.anchorNode)) { const r = document.createRange(); r.selectNodeContents(cv); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
+        const range = sel.getRangeAt(0);
+        if (mode !== 'source' && e.cls != null && e.tag) { applyStyle(range, e.tag, e.cls); return true; }
+        const chosen = range.collapsed ? '' : range.toString();
+        // the placeholder word is followed by an invisible marker so it can be found again (even after the tag turns into formatting) and selected: type to replace it
+        const MARK = '\u200b';
+        const p = rcParts(e, chosen);
+        document.execCommand('insertText', false, p.pre + (p.inner ? p.inner + MARK : '') + p.post);
+        if (e.src === 'docs' || e.src === 'poolside' || e.src === 'unique') { try { formatLine(cv); } catch (x) {} }
+        if (p.inner) selectMarked(cv, p.inner.length, MARK);
+        return true;
+    }
+    // find the invisible marker, select the word in front of it (the "Text" part) and drop the marker
+    function selectMarked(cv, len, MARK) {
+        const w = document.createTreeWalker(cv, NodeFilter.SHOW_TEXT);
+        let hit = null;
+        while (w.nextNode()) { if (w.currentNode.nodeValue.indexOf(MARK) >= 0) hit = w.currentNode; }
+        if (!hit) return;
+        const v = hit.nodeValue, at = v.lastIndexOf(MARK);
+        hit.nodeValue = v.slice(0, at) + v.slice(at + 1);
+        const r = document.createRange();
+        r.setStart(hit, Math.max(0, at - len));
+        r.setEnd(hit, at);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+        cv.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    function recallOpen() {
+        if (rcOpen) { rcOpen.focusInput(); return; }
+        const cv = document.getElementById('wysiwyg-canvas');
+        const sel = window.getSelection();
+        const saved = sel.rangeCount && cv && cv.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+        if (!document.getElementById('kd-recall-css')) {
+            const st = document.createElement('style'); st.id = 'kd-recall-css';
+            st.textContent = '#kd-recall{position:fixed;inset:0;z-index:2147482500;display:flex;justify-content:center;align-items:flex-start;padding:9vh 16px 16px;background:rgba(8,10,20,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:"Inter","Segoe UI",system-ui,sans-serif;animation:rcIn .18s ease both}' +
+                '@keyframes rcIn{from{opacity:0}}@keyframes rcPop{from{opacity:0;transform:translateY(-10px) scale(.98)}}' +
+                '#kd-recall .rc-box{width:min(820px,100%);max-height:78vh;display:flex;flex-direction:column;border-radius:22px;background:#171a2a;color:#e6e9f5;border:1px solid #2d3350;box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden;animation:rcPop .26s cubic-bezier(.2,1.2,.4,1) both}' +
+                '#kd-recall .rc-top{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #2d3350}' +
+                '#kd-recall .rc-top svg{width:20px;height:20px;color:#8aa4ff;flex:none}' +
+                '#kd-recall input{flex:1;background:transparent;border:0;outline:0;color:#fff;font:600 18px "Inter",system-ui,sans-serif;min-width:0}#kd-recall input::placeholder{color:#7d86a6;font-weight:500}' +
+                '#kd-recall .rc-esc{font:600 11px system-ui;color:#7d86a6;border:1px solid #2d3350;border-radius:7px;padding:3px 7px}' +
+                '#kd-recall .rc-tabs{display:flex;gap:6px;padding:10px 16px 4px;flex-wrap:wrap}' +
+                '#kd-recall .rc-tab{border:1px solid #2d3350;background:transparent;color:#9aa3c4;border-radius:999px;padding:5px 12px;font:600 12px system-ui;cursor:pointer}#kd-recall .rc-tab:hover{background:#22273f;color:#fff}#kd-recall .rc-tab.on{background:#8aa4ff22;color:#cfd9ff;border-color:#8aa4ff88}' +
+                '#kd-recall .rc-list{overflow:auto;padding:8px 10px 12px;display:grid;gap:6px}' +
+                '#kd-recall .rc-item{display:grid;grid-template-columns:minmax(150px,200px) 1fr auto;gap:14px;align-items:center;padding:9px 10px;border-radius:14px;border:1px solid transparent;cursor:pointer;animation:rcPop .22s ease both}' +
+                '#kd-recall .rc-item:hover,#kd-recall .rc-item.sel{background:#1f2440;border-color:#3a4270}' +
+                '#kd-recall .rc-prev{background:#fff;color:#1b2133;border-radius:10px;padding:10px 12px;min-height:22px;display:flex;align-items:center;overflow:hidden;font:15px/1.3 "Inter",system-ui,sans-serif;white-space:pre-wrap}' +
+                '#kd-recall .rc-name{font:700 14px system-ui;color:#f1f3fb}#kd-recall .rc-cat{font:600 11.5px system-ui;color:#8189aa;margin-top:2px}' +
+                '#kd-recall .rc-syn{display:inline-block;margin-top:6px;font:600 12.5px ui-monospace,Menlo,monospace;color:#ffcf99;background:#2a2230;border:1px solid #4a3a3a;border-radius:8px;padding:3px 8px;word-break:break-all;white-space:pre-wrap}' +
+                '#kd-recall .rc-note{font:500 12px system-ui;color:#9aa3c4;margin-top:4px}' +
+                '#kd-recall .rc-acts{display:flex;gap:6px}#kd-recall .rc-act{border:1px solid #3a4270;background:#22273f;color:#cfd9ff;border-radius:9px;padding:6px 10px;font:600 12px system-ui;cursor:pointer}#kd-recall .rc-act:hover{background:#2b3254}#kd-recall .rc-act.pri{background:#8aa4ff30;border-color:#8aa4ff99}' +
+                '#kd-recall .rc-empty{padding:28px;text-align:center;color:#8189aa;font:500 14px system-ui}#kd-recall .rc-foot{padding:8px 16px;border-top:1px solid #2d3350;color:#7d86a6;font:500 12px system-ui;display:flex;justify-content:space-between;gap:10px}' +
+                '#kd-recall .rc-more{display:flex;gap:8px;justify-content:center;padding:10px}#kd-recall .rc-head{display:flex;align-items:center;gap:12px;padding:4px 6px 8px;color:#e6e9f5;font:600 13px system-ui}#kd-recall .rc-head span{color:#8189aa;margin-left:auto}' +
+                '@media (max-width:640px){#kd-recall .rc-item{grid-template-columns:1fr}#kd-recall .rc-acts{justify-content:flex-start}}@media (prefers-reduced-motion:reduce){#kd-recall,#kd-recall .rc-box,#kd-recall .rc-item{animation:none}}';
+            document.head.appendChild(st);
+        }
+        const ov = document.createElement('div');
+        ov.id = 'kd-recall';
+        ov.innerHTML = '<div class="rc-box" role="dialog" aria-label="Recall Keydown"><div class="rc-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>' +
+            '<input type="text" spellcheck="false" autocomplete="off" placeholder="Type syntax (#R#, !!, @neon) or a style name (rim chip, wavy, jelly)..." aria-label="Search Keydown styles and syntax"><span class="rc-esc">Esc</span></div>' +
+            '<div class="rc-tabs"></div><div class="rc-list" role="listbox"></div><div class="rc-foot"><span class="rc-count"></span><span>↑ ↓ choose · Enter inserts · Esc closes</span></div></div>';
+        document.body.appendChild(ov);
+        const input = ov.querySelector('input'), list = ov.querySelector('.rc-list'), tabsEl = ov.querySelector('.rc-tabs'), countEl = ov.querySelector('.rc-count');
+        let filter = 'all', results = [], selIdx = 0;
+        const TABS = [['all', 'Everything'], ['syntax', 'Core syntax'], ['styles', 'Styles'], ['poolside', 'Poolside'], ['unique', 'Unique Styles'], ['docs', 'More from the docs']];
+        tabsEl.innerHTML = TABS.map((t) => '<button type="button" class="rc-tab' + (t[0] === 'all' ? ' on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('');
+        const close = () => { ov.remove(); rcOpen = null; document.removeEventListener('keydown', onKey, true); if (cv) cv.focus(); };
+        const insert = (e) => { rcRemember(e.k); close(); if (!rcInsert(e, saved) && root.alert) root.alert('Click in the page first!'); };
+        const copy = (e, btn) => { try { navigator.clipboard.writeText(e.syn); btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy syntax'; }, 1200); } catch (x) {} };
+        let groupView = null;
+        const STEP = 60;
+        const srcLabel = { syntax: 'Core syntax', styles: 'Styles', poolside: 'Poolside', unique: 'Unique Styles', docs: 'From the docs' };
+        function entryRow(e, i) {
+            const row = document.createElement('div');
+            row.className = 'rc-item';
+            row.setAttribute('role', 'option');
+            row.style.animationDelay = Math.min(i % STEP, 10) * 18 + 'ms';
+            row.innerHTML = '<div class="rc-prev">' + rcPreview(e) + '</div><div><div class="rc-name">' + rcEsc(e.name) + '</div><div class="rc-cat">' + rcEsc(e.cat) + '</div><code class="rc-syn">' + rcEsc(e.syn) + '</code>' + (e.note || /^\{|^::/.test(e.syn) ? '<div class="rc-note">' + rcEsc((e.note ? e.note + '. ' : '') + 'After you type your words, press Enter at the end of the line to draw it!') + '</div>' : '') + '</div>' +
+                '<div class="rc-acts"><button type="button" class="rc-act">Copy syntax</button><button type="button" class="rc-act pri">Insert</button></div>';
+            if (root.KeydownNext && /\{\/?[a-z]+[ }]|^::/.test(e.sample || '')) { try { root.KeydownNext.apply(row.querySelector('.rc-prev'), { editing: false }); } catch (x) { /* plain text preview */ } }
+            row.addEventListener('mousedown', (ev) => ev.preventDefault());
+            row.querySelector('.rc-act.pri').addEventListener('click', (ev) => { ev.stopPropagation(); insert(e); });
+            row.querySelector('.rc-act:not(.pri)').addEventListener('click', (ev) => { ev.stopPropagation(); copy(e, ev.currentTarget); });
+            row.addEventListener('click', () => insert(e));
+            return row;
+        }
+        function groupRow(g, i) {
+            const row = document.createElement('div');
+            row.className = 'rc-item';
+            row.setAttribute('role', 'option');
+            row.style.animationDelay = Math.min(i % STEP, 10) * 18 + 'ms';
+            row.innerHTML = '<div class="rc-prev">' + rcPreview(g.first) + '</div><div><div class="rc-name">' + rcEsc(g.name) + '</div><div class="rc-cat">' + rcEsc(srcLabel[g.src] || g.src) + ' · ' + g.count + ' style' + (g.count === 1 ? '' : 's') + '</div></div>' +
+                '<div class="rc-acts"><button type="button" class="rc-act pri">Show all ' + g.count + '</button></div>';
+            const go = () => { groupView = g.name; paint(); list.scrollTop = 0; };
+            row.addEventListener('mousedown', (ev) => ev.preventDefault());
+            row.addEventListener('click', go);
+            row.go = go;
+            return row;
+        }
+        // the list is drawn a screenful at a time; a button at the bottom shows the rest (so a huge list does not eat memory)
+        function drawList(items, label) {
+            results = [];
+            let shown = 0;
+            const more = document.createElement('div');
+            more.className = 'rc-more';
+            const draw = (n) => {
+                const end = Math.min(items.length, shown + n);
+                for (; shown < end; shown++) {
+                    const it = items[shown];
+                    const row = it.group ? groupRow(it.group, shown) : entryRow(it, shown);
+                    results.push(it);
+                    if (more.parentNode) list.insertBefore(row, more); else list.appendChild(row);
+                }
+                if (shown >= items.length) { more.remove(); return; }
+                const left = items.length - shown;
+                more.innerHTML = '<button type="button" class="rc-act pri">Show ' + (left > STEP ? STEP + ' more' : 'the last ' + left) + '</button><button type="button" class="rc-act">Show all ' + left + ' left</button>';
+                more.children[0].onclick = () => { draw(STEP); };
+                more.children[1].onclick = () => { draw(items.length); };
+                list.appendChild(more);
+            };
+            drawList.more = () => { if (shown < items.length) { draw(STEP); return true; } return false; };
+            draw(STEP);
+        }
+        function paint() {
+            const raw = input.value.trim();
+            rcBuild();
+            const pool = rcIndex;
+            list.innerHTML = '';
+            selIdx = 0;
+            const loading = (rcUnique === null || rcDocs === null) ? ' · loading every style...' : '';
+            let items, text;
+            if (groupView) {
+                items = pool.filter((e) => e.cat === groupView && (filter === 'all' || e.src === filter));
+                const head = document.createElement('div');
+                head.className = 'rc-head';
+                head.innerHTML = '<button type="button" class="rc-act">← All groups</button><b>' + rcEsc(groupView) + '</b><span>' + items.length + ' styles</span>';
+                head.firstChild.onclick = () => { groupView = null; paint(); };
+                list.appendChild(head);
+                text = 'Every style in ' + groupView;
+            } else if (!raw) {
+                const rec = rcRecent().map((k) => pool.find((e) => e.k === k)).filter(Boolean);
+                const groups = new Map();
+                pool.forEach((e) => { if (filter !== 'all' && e.src !== filter) return; const k = e.src + '|' + e.cat; let g = groups.get(k); if (!g) groups.set(k, g = { name: e.cat, src: e.src, count: 0, first: e }); g.count++; });
+                items = rec.filter((e) => filter === 'all' || e.src === filter).concat(Array.from(groups.values()).map((g) => ({ group: g })));
+                text = 'Recent picks, then every group (press Show all to list its styles)';
+            } else {
+                const ql = raw.toLowerCase(), tokens = ql.split(/\s+/).filter(Boolean);
+                items = pool.map((e) => [rcScore(e, raw, ql, tokens), e]).filter((x) => x[0] > 0 && (filter === 'all' || x[1].src === filter)).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+                text = items.length + ' match' + (items.length === 1 ? '' : 'es');
+            }
+            countEl.textContent = text + loading;
+            if (!items.length) { list.insertAdjacentHTML('beforeend', '<div class="rc-empty">Nothing matches "' + rcEsc(raw) + '". Clear the box to browse every group, or try part of a style name!</div>'); results = []; return; }
+            drawList(items);
+            setSel(0, false);
+        }
+        function setSel(i, scroll) {
+            const rows = list.querySelectorAll('.rc-item');
+            if (!rows.length) return;
+            if (i >= rows.length && drawList.more && drawList.more()) { setSel(i, scroll); return; }
+            selIdx = Math.max(0, Math.min(rows.length - 1, i));
+            rows.forEach((r, j) => r.classList.toggle('sel', j === selIdx));
+            list.querySelectorAll('.rc-item').forEach((r, j) => { r.onmouseenter = () => setSel(j, false); });
+            if (scroll) rows[selIdx].scrollIntoView({ block: 'nearest' });
+        }
+        function onKey(e) {
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); setSel(selIdx + 1, true); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(selIdx - 1, true); }
+            else if (e.key === 'Enter' && results[selIdx]) { e.preventDefault(); const r = results[selIdx]; if (r.group) { groupView = r.group.name; paint(); } else insert(r); }
+        }
+        document.addEventListener('keydown', onKey, true);
+        input.addEventListener('input', () => { groupView = null; paint(); });
+        tabsEl.addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; groupView = null; tabsEl.querySelectorAll('.rc-tab').forEach((t) => t.classList.toggle('on', t === b)); paint(); input.focus(); });
+        ov.addEventListener('mousedown', (e) => { if (e.target === ov) close(); });
+        rcOpen = { focusInput: () => input.focus() };
+        paint();
+        input.focus();
+        rcLoadUnique(() => { if (rcOpen) paint(); });
+        rcLoadDocs(() => { if (rcOpen) paint(); });
+    }
+    if (typeof document !== 'undefined' && !root.__kdRecallKey) {
+        root.__kdRecallKey = true;
+        document.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'J' || e.key === 'j') && document.getElementById('wysiwyg-canvas')) { e.preventDefault(); recallOpen(); }
+        });
+    }
+
     root.kdEmojiSvg = emojiSvg;
     root.kdEmojiStrokes = emojiStrokes;
     root.kdEmojiSer = emojiSer;
     root.kdEmojiChip = emojiChip;
-    root.kdDoc = { inlineHtml: (t) => inline(t, { notes: {} }), sourceOf, parse, isKeydownText, formatLine: (c) => { try { return formatLine(c); } catch (e) { try { console.error('[Keydown] Enter formatting failed', e); root.kdLastError = e; } catch (x) {} return false; } }, inFence, skillToText, skillHtml, exitFormatting, styleCategories, styleMenu, applyStyle, unformat, reformat, checkKeydown, blockFromLine, blockOf, textToHtml, htmlToText, toEditorHtml, toEntry, toFileText, fromFileText, styleCss, atTableHtml: (spec, opts) => { const t = readAtTable(String(spec), 0); return t ? atTableHtml(t, Object.assign({ notes: {} }, opts)) : null; }, HL_COLORS };
+    root.kdDoc = { recall: recallOpen, recallIndex: (cb) => rcLoadUnique(() => rcLoadDocs(() => cb(rcIndex))), inlineHtml: (t) => inline(t, { notes: {} }), sourceOf, parse, isKeydownText, formatLine: (c) => { try { return formatLine(c); } catch (e) { try { console.error('[Keydown] Enter formatting failed', e); root.kdLastError = e; } catch (x) {} return false; } }, inFence, skillToText, skillHtml, exitFormatting, styleCategories, styleMenu, applyStyle, unformat, reformat, checkKeydown, blockFromLine, blockOf, textToHtml, htmlToText, toEditorHtml, toEntry, toFileText, fromFileText, styleCss, atTableHtml: (spec, opts) => { const t = readAtTable(String(spec), 0); return t ? atTableHtml(t, Object.assign({ notes: {} }, opts)) : null; }, HL_COLORS };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 

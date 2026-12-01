@@ -333,14 +333,20 @@
             return stash('<span class="img-resize"' + (w ? ' style="width: ' + w + 'px;"' : '') + '><img src="' + src + '" alt="' + esc(alt) + '"></span>');
         });
         s = s.replace(/\[([^\]\n]+)\]\((data:([a-z0-9.+-]+\/[a-z0-9.+-]+)?;base64,([A-Za-z0-9+/=]*))\)\{file\}/gi, (_, name, src, type, b64) => stash(fileChipHtml(name, type || '', src, b64)));
-        s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)/g, (_, t, u) => stash('<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + '</a>'));
+        // (the words of a link are drawn like any other text, so styles can sit inside a link: [**bold** and #R#red#](https://...))
+        s = s.replace(/\[([^[\]]+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)/g, (_, t, u) => stash('<a href="' + esc(u) + '" target="_blank" rel="noopener">\u0006' + t + '\u0007</a>'));
         // Keydown triggers: the inside of each goes through the triggers too, so a highlight can hold bold or a chip!
         const triggers = (str) => {
             // the toolbar's own formatting: [words]{color=#dc2626 bg=#fde047 font="Georgia" size=24px weight=600}
-            str = str.replace(new RegExp(STYLED_RE), (m, body, attrs) => {
-                const css = styleCss(attrs);
-                return css ? stash('<span style="' + css + '">\u0002' + triggers(body) + '\u0003</span>') : m;
-            });
+            // (styled words can hold other styled words: [[a]{color=red} b]{bg=yellow}, so it repeats until nothing is left, innermost first)
+            for (let again = 0, before; again < 8; again++) {
+                before = str;
+                str = str.replace(new RegExp(STYLED_RE), (m, body, attrs) => {
+                    const css = styleCss(attrs);
+                    return css ? stash('<span style="' + css + '">\u0002' + triggers(body) + '\u0003</span>') : m;
+                });
+                if (str === before) break;
+            }
             str = str.replace(new RegExp(US_RE), (m, fam, n, body) => (US_FAMS.has(fam) ? stash('<span class="us-chip us-' + fam + ' us-' + fam + '-' + (n || 1) + '" spellcheck="false">\u0002' + triggers(body.trim()) + '\u0003</span>') : m));
             // (a fresh copy each time: the same /g pattern used again inside its own replace would loop forever)
             str = str.replace(new RegExp(HL_RE), (m, k, body, end) => stash('<mark class="an-hl an-hl-' + HL_COLORS.find((x) => x[0] === k)[1] +
@@ -382,7 +388,7 @@
         };
         s = triggers(s);
         // escape what is left as plain text, then put the stashed pieces back (a trigger's inside is drawn the same way, so they can nest)
-        const render = (raw) => esc(raw).replace(/\u0001(\d+)\u0001/g, (_, i) => (store[+i] || '').replace(/\u0002([\s\S]*?)\u0003/g, (__, inner) => render(inner)));
+        const render = (raw) => esc(raw).replace(/\u0001(\d+)\u0001/g, (_, i) => (store[+i] || '').replace(/\u0002([\s\S]*?)\u0003/g, (__, inner) => render(inner)).replace(/\u0006([\s\S]*?)\u0007/g, (__, inner) => render(triggers(inner))));
         return render(s);
     }
 

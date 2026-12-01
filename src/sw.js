@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '1ac9e1ec66bd';
+const VERSION = '5187bd92375f';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","0ad05cd306"],
@@ -77,8 +77,8 @@ const CORE = [["/","0ad05cd306"],
   ["/bitbook/images-glue.js?v=20261131v","c81dd8ef3b"],
   ["/bitbook/index.html","248e5791b5"],
   ["/bitbook/inkpath-kv-plugin.js?v=20261202a","2a4123a59d"],
-  ["/bitbook/keydown-doc.js?v=20261327c","2ee8e9ade4"],
-  ["/bitbook/keydown-doc.js?v=20261331d","2ee8e9ade4"],
+  ["/bitbook/keydown-doc.js?v=20261327c","c2ef350406"],
+  ["/bitbook/keydown-doc.js?v=20261331d","c2ef350406"],
   ["/bitbook/keydown-packs.js?v=20261224a","84ceffe263"],
   ["/bitbook/keydown.css?v=20261327c","eebce1ca14"],
   ["/bitbook/latex.js?v=20261206a","85eaf896dd"],
@@ -393,7 +393,7 @@ const CORE = [["/","0ad05cd306"],
   ["/omicron/radii-images.js?v=20261131v","7a2dad017b"],
   ["/omicron/style.css?v=20261231d","811b69a9ed"],
   ["/opendb/","6eb477088b"],
-  ["/opendb/app.js?v=20261330t","d4ab7c7c33"],
+  ["/opendb/app.js?v=20261330t","cbcb8a88f5"],
   ["/opendb/data/entries/aero-bubbles.kd","4105e5a668"],
   ["/opendb/data/entries/aero-css-theme.kd","b0c990b455"],
   ["/opendb/data/entries/aero-gel-button.kd","80d5f65502"],
@@ -617,8 +617,8 @@ const CORE = [["/","0ad05cd306"],
   ["/writeout/inkpath-kv-plugin.js?v=20261202a","2a4123a59d"],
   ["/writeout/kd-modes.js?v=20261330b","05cbc9f3e1"],
   ["/writeout/keydown-applets.js?v=20261122a","513bbb5771"],
-  ["/writeout/keydown-doc.js?v=20261327c","2ee8e9ade4"],
-  ["/writeout/keydown-doc.js?v=20261331d","2ee8e9ade4"],
+  ["/writeout/keydown-doc.js?v=20261327c","c2ef350406"],
+  ["/writeout/keydown-doc.js?v=20261331d","c2ef350406"],
   ["/writeout/keydown-guide.js?v=20261226b","391f993db6"],
   ["/writeout/keydown-next.js?v=20261118g","f4db2d8762"],
   ["/writeout/keydown-packs.js?v=20261224a","503036f6ab"],

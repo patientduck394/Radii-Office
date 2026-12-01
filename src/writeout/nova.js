@@ -780,7 +780,7 @@
         let parts = [];
         try { parts = cfg.status ? (cfg.status() || []) : []; } catch (e) {}
         const html = parts.map(function (p) { return '<span>' + p + '</span>'; }).join('');
-        if (tw.foot && tw.foot._h !== html) { tw.foot._h = html; tw.foot.innerHTML = html; }
+        if (tw.foot && tw.foot._h !== html) { tw.foot._h = html; tw.foot.innerHTML = html; if (dkOn) dkGrab(tw.foot, 'foot'); }
         const t = OS.title() || 'Untitled';
         if (tw.name && tw.name.textContent !== t) tw.name.textContent = t;
     }
@@ -813,7 +813,7 @@
         const more = el('button', 'tw-more', ic('more')); more.type = 'button'; more.title = 'Layouts and settings';
         more.addEventListener('click', function (e) {
             const cur = OS.layout();
-            openPop(more, [{ header: 'Layout' }].concat(layoutChoices().map(function (l) { return { label: l.name, icon: l.id === 'nova' ? 'sparkle' : l.id === 'classic' ? 'pen' : 'layout', checked: cur === l.id, run: function () { OS.setLayout(l.id); } }; })).concat([{ sep: true }, { label: 'Settings', icon: 'gear', run: function () { OS.openBackstage('settings'); } }]), { side: 'bottom' });
+            openPop(more, [{ header: 'Layout' }].concat(layoutChoices().map(function (l) { return { label: l.name, icon: l.id === 'nova' ? 'sparkle' : l.id === 'classic' ? 'pen' : 'layout', checked: cur === l.id, run: function () { OS.setLayout(l.id); } }; })).concat([{ sep: true }, { label: 'Themes...', icon: 'sparkle', run: ctOpen }, { label: 'Arrange the screen', icon: 'layout', run: dkEnter }, { sep: true }, { label: 'Settings', icon: 'gear', run: function () { OS.openBackstage('settings'); } }]), { side: 'bottom' });
             e.stopPropagation();
         });
         pill.appendChild(find); pill.appendChild(more);
@@ -826,6 +826,7 @@
         document.addEventListener('mousedown', tw.outside, true);
         document.addEventListener('keydown', tw.esc);
         document.body.classList.add('tw-on');
+        dkLoad(); dkClasses();
         paintModes(); setTimeout(paintModes, 500); setTimeout(paintModes, 1500);   // the Visual | Source switch gets icons too
         twFoot();
         tw.foot.classList.add('tw-in'); setTimeout(function () { if (tw.foot) tw.foot.classList.remove('tw-in'); }, 900);   // the chips pop in once, not every time they refresh (e.g. on a mode switch)
@@ -839,9 +840,296 @@
         clearInterval(twTimer);
         document.removeEventListener('mousedown', tw.outside, true);
         document.removeEventListener('keydown', tw.esc);
+        dkLeave(); ctClose();
+        Array.prototype.slice.call(document.body.classList).forEach(function (c) { if (/^tw-(p|f|m|side|row)-/.test(c)) document.body.classList.remove(c); });
+        ctClear();
         ['pill', 'tray', 'foot'].forEach(function (k) { if (tw[k]) { tw[k].remove(); tw[k] = null; } });
         document.body.classList.remove('tw-on', 'tw-open');
         paintModes(true);
+    }
+
+
+    /* =====================================================================
+       Themes of your own, and arranging the screen (Twilight, Graphite and Dawn)
+       - "My themes": pick 5 colors, a roundness and a font; saved in this browser (<app>_nova_themes), one is active at a time (<app>_nova_palette)
+       - "Arrange the screen": drag the tool pill, the sidebar, the status chips and the Visual | Source switch to the edges you like
+       ===================================================================== */
+    const CT_FONTS = {
+        inter: ['Inter', '"Inter", "Segoe UI Variable Text", system-ui, -apple-system, "Helvetica Neue", sans-serif'],
+        rounded: ['Rounded', 'ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", Nunito, system-ui, sans-serif'],
+        serif: ['Serif', '"Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif'],
+        mono: ['Mono', 'ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace']
+    };
+    const CT_BASE = {
+        twilight: { dark: true, desk: '#151824', card: '#1d2132', ink: '#dfe3f0', line: '#2c3248', accent: '#8aa4ff' },
+        graphite: { dark: true, desk: '#141516', card: '#1d1e20', ink: '#e4e5e7', line: '#2d2e31', accent: '#d6a35c' },
+        dawn: { dark: false, desk: '#efebe4', card: '#fffdf9', ink: '#2b2a28', line: '#e3ded4', accent: '#3f7d8c' }
+    };
+    const CT_KEYS = ['desk', 'card', 'ink', 'line', 'accent'];
+    const CT_LABELS = { desk: 'Background', card: 'Cards', ink: 'Text', line: 'Lines', accent: 'Accent' };
+    const CT_VARS = ['--tw-desk', '--tw-card', '--tw-ink', '--tw-dim', '--tw-line', '--tw-hover', '--tw-accent', '--tw-scheme', '--tw-font', '--tw-r'];
+    const HEX6 = /^#[0-9a-f]{6}$/i;
+    function ctClean(t) {   // a safe theme, or null when it is not a theme
+        if (!t || typeof t !== 'object') return null;
+        const o = { id: String(t.id || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || ('c' + Date.now().toString(36)), name: String(t.name || 'My theme').replace(/[<>]/g, '').slice(0, 30) || 'My theme', dark: !!t.dark, radius: Math.max(0, Math.min(28, Math.round(Number(t.radius)) || 0)), font: CT_FONTS[t.font] ? t.font : 'inter' };
+        if (t.radius === undefined) o.radius = 18;
+        for (let i = 0; i < CT_KEYS.length; i++) { const k = CT_KEYS[i]; if (!HEX6.test(String(t[k]))) return null; o[k] = String(t[k]).toLowerCase(); }
+        return o;
+    }
+    function ctList() { try { return (JSON.parse(localStorage.getItem(keyOf('themes')) || '[]') || []).map(ctClean).filter(Boolean); } catch (e) { return []; } }
+    function ctStore(list) { try { localStorage.setItem(keyOf('themes'), JSON.stringify(list)); } catch (e) {} }
+    function ctPaletteGet() { try { return JSON.parse(localStorage.getItem(keyOf('palette')) || 'null'); } catch (e) { return null; } }
+    function ctPaletteSet(v) { try { if (v) localStorage.setItem(keyOf('palette'), JSON.stringify(v)); else localStorage.removeItem(keyOf('palette')); } catch (e) {} }
+    function ctClear() { const b = document.body; b.classList.remove('tw-custom'); CT_VARS.forEach(function (v) { b.style.removeProperty(v); }); }
+    function ctApply(t) {
+        const b = document.body;
+        CALM.forEach(function (c) { b.classList.remove('tw-' + c); });
+        b.classList.add('tw-custom');
+        b.classList.toggle('nv-dark', !!t.dark);
+        const set = function (k, v) { b.style.setProperty(k, v); };
+        set('--tw-desk', t.desk); set('--tw-card', t.card); set('--tw-ink', t.ink); set('--tw-line', t.line); set('--tw-accent', t.accent);
+        set('--tw-dim', 'color-mix(in srgb, ' + t.ink + ' 58%, ' + t.card + ')');
+        set('--tw-hover', 'color-mix(in srgb, ' + t.accent + ' 14%, transparent)');
+        set('--tw-scheme', t.dark ? 'dark' : 'light'); set('--tw-font', CT_FONTS[t.font][1]); set('--tw-r', t.radius + 'px');
+    }
+    // runs whenever one of the three layouts is shown: your theme wins only on the layout it was picked on
+    function ctReapply(layoutId) {
+        const p = ctPaletteGet();
+        const t = p && p.layout === layoutId ? ctList().filter(function (x) { return x.id === p.id; })[0] : null;
+        if (t) { ctApply(t); return; }
+        ctClear();
+        if (p) ctPaletteSet(null);
+        if (CALM.indexOf(layoutId) >= 0) { CALM.forEach(function (c) { document.body.classList.toggle('tw-' + c, c === layoutId); }); document.body.classList.toggle('nv-dark', layoutId === 'twilight' || layoutId === 'graphite'); }
+    }
+    // pick a theme: a preset is its own layout, one of yours sits on Twilight (or the calm layout you are in)
+    function ctUse(t) {
+        const cur = OS.layout();
+        if (t.preset) { ctPaletteSet(null); if (cur === t.preset) ctReapply(cur); else OS.setLayout(t.preset); return; }
+        const lay = CALM.indexOf(cur) >= 0 ? cur : 'twilight';
+        ctPaletteSet({ id: t.id, layout: lay });
+        if (cur === lay) ctApply(t); else OS.setLayout(lay);
+    }
+    let ctDlg = null;
+    function ctClose() {
+        if (!ctDlg) return;
+        const d = ctDlg; ctDlg = null;
+        document.removeEventListener('keydown', d._esc, true);
+        d.classList.add('tw-out');
+        setTimeout(function () { d.remove(); }, 220);
+    }
+    function ctPreview(t) {   // a small picture of a theme
+        const p = el('div', 'ct-prev');
+        p.style.background = t.desk;
+        p.innerHTML = '<i class="ct-pc" style="background:' + t.card + ';border-color:' + t.line + ';border-radius:' + Math.round(t.radius * 0.5) + 'px"><b style="background:' + t.ink + '"></b><b style="background:' + t.ink + ';width:60%;opacity:.5"></b><u style="background:' + t.accent + ';border-radius:' + Math.round(t.radius * 0.4) + 'px"></u></i>';
+        return p;
+    }
+    function ctOpen() {
+        ctClose(); twCloseTray(); closePop();
+        const back = el('div', 'tw-dlg-back'), box = el('div', 'tw-dlg');
+        back.appendChild(box); document.body.appendChild(back); ctDlg = back;
+        back._esc = function (e) { if (e.key === 'Escape') { e.stopPropagation(); if (box._cancel) box._cancel(); else ctClose(); } };
+        document.addEventListener('keydown', back._esc, true);
+        back.addEventListener('mousedown', function (e) { if (e.target === back) { if (box._cancel) box._cancel(); else ctClose(); } });
+        const head = function (title, onClose) { const h = el('div', 'ct-head'); h.appendChild(el('h3', null, esc(title))); const x = el('button', 'ct-x', ic('close')); x.type = 'button'; x.title = 'Close'; x.addEventListener('click', onClose); h.appendChild(x); return h; };
+        function list() {
+            box.innerHTML = ''; box._cancel = null; back.classList.remove('ct-editing');
+            box.appendChild(head('Themes', ctClose));
+            box.appendChild(el('p', 'ct-sub', 'Pick a look, or make your own with your own colors, roundness and font.'));
+            const grid = el('div', 'ct-grid'); box.appendChild(grid);
+            const p = ctPaletteGet(), cur = OS.layout();
+            const activeId = p && p.layout === cur && ctList().some(function (x) { return x.id === p.id; }) ? p.id : (CALM.indexOf(cur) >= 0 ? cur : '');
+            let i = 0;
+            const card = function (t, preset) {
+                const b = el('div', 'ct-card' + (activeId === (preset ? t.preset : t.id) ? ' on' : '')); b.style.setProperty('--i', i++);
+                b.tabIndex = 0; b.setAttribute('role', 'button');
+                b.appendChild(ctPreview(t));
+                const n = el('div', 'ct-name', esc(t.name)); b.appendChild(n);
+                const pick = function () { ctUse(t); list(); };
+                b.addEventListener('click', pick);
+                b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+                if (!preset) { const ed = el('button', 'ct-edit', ic('pen')); ed.type = 'button'; ed.title = 'Edit this theme'; ed.addEventListener('click', function (e) { e.stopPropagation(); edit(t); }); b.appendChild(ed); }
+                grid.appendChild(b);
+            };
+            CALM.forEach(function (c) { card(Object.assign({ preset: c, name: c.charAt(0).toUpperCase() + c.slice(1), radius: 18, font: 'inter' }, CT_BASE[c]), true); });
+            ctList().forEach(function (t) { card(t, false); });
+            const add = el('button', 'ct-card ct-new', '<span>+</span><div class="ct-name">New theme</div>'); add.type = 'button'; add.style.setProperty('--i', i++);
+            add.addEventListener('click', function () { const base = Object.assign({}, CT_BASE[CALM.indexOf(cur) >= 0 ? cur : 'twilight']); edit(Object.assign({ id: 'c' + Date.now().toString(36), name: 'My theme ' + (ctList().length + 1), radius: 18, font: 'inter', isNew: true }, base)); });
+            grid.appendChild(add);
+            const row = el('div', 'ct-foot');
+            const imp = el('button', 'ct-btn', 'Import a theme'); imp.type = 'button';
+            imp.addEventListener('click', function () {
+                const ta = el('textarea', 'ct-ta'); ta.placeholder = 'Paste a theme here'; ta.rows = 4;
+                const go = el('button', 'ct-btn ct-pri', 'Add it'); go.type = 'button';
+                go.addEventListener('click', function () { let t = null; try { t = ctClean(JSON.parse(ta.value)); } catch (e) {} if (!t) { ta.classList.add('ct-bad'); setTimeout(function () { ta.classList.remove('ct-bad'); }, 600); return; } t.id = 'c' + Date.now().toString(36); const l = ctList(); l.push(t); ctStore(l); list(); });
+                imp.replaceWith(ta); row.appendChild(go); ta.focus();
+            });
+            row.appendChild(imp); box.appendChild(row);
+        }
+        function edit(t0) {
+            const draft = Object.assign({}, t0); delete draft.isNew;
+            const before = ctPaletteGet();
+            box.innerHTML = ''; back.classList.add('ct-editing');
+            const live = function () { ctApply(draft); const pv = box.querySelector('.ct-prev'); if (pv) pv.replaceWith(ctPreview(draft)); };
+            const cancel = function () { ctPaletteSet(before); ctReapply(OS.layout()); list(); };
+            box._cancel = cancel;
+            box.appendChild(head(t0.isNew ? 'New theme' : 'Edit theme', cancel));
+            const body = el('div', 'ct-edit-body'); box.appendChild(body);
+            const left = el('div', 'ct-form'), right = el('div', 'ct-side'); body.appendChild(left); body.appendChild(right);
+            const name = el('input', 'ct-in'); name.value = draft.name; name.maxLength = 30; name.setAttribute('aria-label', 'Theme name');
+            name.addEventListener('input', function () { draft.name = name.value; });
+            left.appendChild(el('label', 'ct-l', 'Name')); left.appendChild(name);
+            const seg = el('div', 'ct-seg');
+            [['Light', false], ['Dark', true]].forEach(function (o) { const b = el('button', draft.dark === o[1] ? 'on' : '', o[0]); b.type = 'button'; b.addEventListener('click', function () { draft.dark = o[1]; seg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); live(); }); seg.appendChild(b); });
+            left.appendChild(el('label', 'ct-l', 'Base')); left.appendChild(seg);
+            const grid = el('div', 'ct-colors'); left.appendChild(grid);
+            const inputs = {};
+            CT_KEYS.forEach(function (k) {
+                const w = el('label', 'ct-col'); w.appendChild(el('span', null, CT_LABELS[k]));
+                const c = el('input'); c.type = 'color'; c.value = draft[k];
+                const hx = el('input', 'ct-hex'); hx.value = draft[k]; hx.maxLength = 7; hx.spellcheck = false; hx.setAttribute('aria-label', CT_LABELS[k] + ' as a hex color');
+                c.addEventListener('input', function () { draft[k] = c.value.toLowerCase(); hx.value = draft[k]; live(); });
+                hx.addEventListener('input', function () { if (HEX6.test(hx.value)) { draft[k] = hx.value.toLowerCase(); c.value = draft[k]; live(); } });
+                inputs[k] = [c, hx]; w.appendChild(c); w.appendChild(hx); grid.appendChild(w);
+            });
+            const from = el('select', 'ct-in'); from.setAttribute('aria-label', 'Start from');
+            from.innerHTML = '<option value="">Start from...</option>' + CALM.map(function (c) { return '<option value="' + c + '">' + c.charAt(0).toUpperCase() + c.slice(1) + '</option>'; }).join('');
+            from.addEventListener('change', function () { const b = CT_BASE[from.value]; if (!b) return; Object.assign(draft, b); CT_KEYS.forEach(function (k) { inputs[k][0].value = draft[k]; inputs[k][1].value = draft[k]; }); seg.querySelectorAll('button').forEach(function (x, i) { x.classList.toggle('on', (i === 1) === draft.dark); }); from.value = ''; live(); });
+            left.appendChild(from);
+            left.appendChild(el('label', 'ct-l', 'Roundness'));
+            const rad = el('input', 'ct-range'); rad.type = 'range'; rad.min = 0; rad.max = 28; rad.value = draft.radius; rad.setAttribute('aria-label', 'Roundness');
+            rad.addEventListener('input', function () { draft.radius = Number(rad.value); live(); }); left.appendChild(rad);
+            left.appendChild(el('label', 'ct-l', 'Font'));
+            const font = el('select', 'ct-in'); font.setAttribute('aria-label', 'Font');
+            font.innerHTML = Object.keys(CT_FONTS).map(function (k) { return '<option value="' + k + '"' + (draft.font === k ? ' selected' : '') + '>' + CT_FONTS[k][0] + '</option>'; }).join('');
+            font.addEventListener('change', function () { draft.font = font.value; live(); }); left.appendChild(font);
+            right.appendChild(ctPreview(draft));
+            right.appendChild(el('p', 'ct-hint', 'The whole screen changes as you go, so you can see it for real.'));
+            const row = el('div', 'ct-foot');
+            const save = el('button', 'ct-btn ct-pri', 'Save and use'); save.type = 'button';
+            save.addEventListener('click', function () {
+                const t = ctClean(draft); if (!t) return;
+                const l = ctList(); const i = l.findIndex(function (x) { return x.id === t.id; }); if (i >= 0) l[i] = t; else l.push(t);
+                ctStore(l); ctUse(t); list();
+            });
+            row.appendChild(save);
+            if (!t0.isNew) {
+                const copy = el('button', 'ct-btn', 'Copy'); copy.type = 'button'; copy.title = 'Copy this theme as text to share it';
+                copy.addEventListener('click', function () { try { navigator.clipboard.writeText(JSON.stringify(ctClean(draft))); copy.textContent = 'Copied!'; } catch (e) { copy.textContent = 'Could not copy'; } setTimeout(function () { copy.textContent = 'Copy'; }, 1400); });
+                const del = el('button', 'ct-btn ct-danger', 'Delete'); del.type = 'button';
+                del.addEventListener('click', function () { if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = 'Sure?'; setTimeout(function () { del.dataset.sure = ''; del.textContent = 'Delete'; }, 2200); return; } ctStore(ctList().filter(function (x) { return x.id !== t0.id; })); if (before && before.id === t0.id) ctPaletteSet(null); ctReapply(OS.layout()); list(); });
+                row.appendChild(copy); row.appendChild(del);
+            }
+            const cn = el('button', 'ct-btn', 'Cancel'); cn.type = 'button'; cn.addEventListener('click', cancel); row.appendChild(cn);
+            box.appendChild(row);
+            if (CALM.indexOf(OS.layout()) < 0) ctUse(draft); else live();
+            name.focus(); name.select();
+        }
+        list();
+    }
+
+    /* ---------- arranging the screen ---------- */
+    // pill: a row (t = top, b = bottom) and a side (l, c, r); the status chips and the Visual | Source switch sit on the other row, one of l, c, r each; the sidebar is left or right
+    const DK_DEF = { row: 't', align: 'c', foot: 'l', modes: 'r', side: 'l' };
+    let dk = Object.assign({}, DK_DEF), dkOn = false, dkBar = null, dkTick = 0;
+    function dkLoad() {
+        try {
+            const s = JSON.parse(localStorage.getItem(keyOf('dock')) || 'null');
+            dk = s && /^[tb]$/.test(s.row) && /^[lcr]$/.test(s.align) && /^[lcr]$/.test(s.foot) && /^[lcr]$/.test(s.modes) && /^[lr]$/.test(s.side) && s.foot !== s.modes ? { row: s.row, align: s.align, foot: s.foot, modes: s.modes, side: s.side } : Object.assign({}, DK_DEF);
+        } catch (e) { dk = Object.assign({}, DK_DEF); }
+    }
+    function dkSave() { try { if (JSON.stringify(dk) === JSON.stringify(DK_DEF)) localStorage.removeItem(keyOf('dock')); else localStorage.setItem(keyOf('dock'), JSON.stringify(dk)); } catch (e) {} }
+    function dkClasses() {
+        const b = document.body, opp = dk.row === 't' ? 'b' : 't';
+        Array.prototype.slice.call(b.classList).forEach(function (c) { if (/^tw-(p|f|m|side|row)-/.test(c)) b.classList.remove(c); });
+        b.classList.add('tw-p-' + dk.row + dk.align, 'tw-row-' + dk.row, 'tw-f-' + opp + dk.foot, 'tw-m-' + opp + dk.modes, 'tw-side-' + dk.side);
+    }
+    function dkItems() { return { pill: tw.pill, foot: tw.foot, modes: document.querySelector('.kd-modes'), side: document.getElementById('sidebar'), page: document.querySelector('.workspace-viewport-wrapper') }; }
+    // change the classes, then glide every part that moved from where it was to where it is now
+    function dkApply(animate, firstOverride) {
+        const items = dkItems(), first = {};
+        if (animate) Object.keys(items).forEach(function (k) { if (items[k]) first[k] = (firstOverride && firstOverride[k]) || items[k].getBoundingClientRect(); });
+        dkClasses();
+        if (!animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+        Object.keys(items).forEach(function (k) {
+            const e = items[k]; if (!e || !first[k]) return;
+            const r = e.getBoundingClientRect(), dx = first[k].left - r.left, dy = first[k].top - r.top;
+            if (Math.abs(dx) + Math.abs(dy) < 2) return;
+            const base = getComputedStyle(e).transform; const t = base && base !== 'none' ? ' ' + base : '';
+            e.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' + t }, { transform: (t || 'none').trim() }], { duration: 460, easing: 'cubic-bezier(0.2, 1.25, 0.4, 1)' });
+        });
+    }
+    function dkGrab(e, k) {
+        if (!e || e.querySelector(':scope > .tw-grab')) return;
+        const g = el('div', 'tw-grab'); g.dataset.k = k; g.title = 'Drag me where you want me';
+        g.innerHTML = '<span>' + ({ pill: 'Tools', foot: 'Page info', modes: 'Visual | Source', side: 'Sidebar' }[k]) + '</span>';
+        g.addEventListener('pointerdown', function (ev) { if (ev.button !== 0) return; ev.preventDefault(); dkDrag(k, e, g, ev); });
+        e.appendChild(g);
+    }
+    function dkSlots(k, e) {
+        const vw = innerWidth, vh = innerHeight, w = e.offsetWidth, h = e.offsetHeight, out = [];
+        const xOf = function (a, m) { return a === 'l' ? m : a === 'c' ? (vw - w) / 2 : vw - w - m; };
+        if (k === 'side') { ['l', 'r'].forEach(function (s) { out.push({ id: s, x: s === 'l' ? 12 : vw - w - 12, y: e.getBoundingClientRect().top - (e.style.translate ? 0 : 0), w: w, h: h }); }); return out; }
+        if (k === 'pill') { ['t', 'b'].forEach(function (r) { ['l', 'c', 'r'].forEach(function (a) { out.push({ id: r + a, x: xOf(a, 12), y: r === 't' ? 12 : vh - h - 12, w: w, h: h }); }); }); return out; }
+        const row = dk.row === 't' ? 'b' : 't';
+        ['l', 'c', 'r'].forEach(function (a) { out.push({ id: a, x: xOf(a, 14), y: row === 't' ? 12 : vh - h - 12, w: w, h: h }); });
+        return out;
+    }
+    function dkDrag(k, e, g, ev) {
+        const slots = dkSlots(k, e), r0 = e.getBoundingClientRect();
+        const zones = slots.map(function (s) { const z = el('div', 'tw-zone'); z.style.cssText = 'left:' + s.x + 'px;top:' + s.y + 'px;width:' + s.w + 'px;height:' + s.h + 'px'; document.body.appendChild(z); return z; });
+        const sx = ev.clientX, sy = ev.clientY;
+        e.classList.add('tw-lift'); g.setPointerCapture(ev.pointerId);
+        let hot = -1;
+        const near = function (x, y) { let best = 0, bd = 1e12; slots.forEach(function (s, i) { const dx = x - (s.x + s.w / 2), dy = y - (s.y + s.h / 2), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }); return best; };
+        const move = function (m) {
+            e.style.translate = (m.clientX - sx) + 'px ' + (m.clientY - sy) + 'px';
+            const i = near(r0.left + (m.clientX - sx) + r0.width / 2, r0.top + (m.clientY - sy) + r0.height / 2);
+            if (i !== hot) { hot = i; zones.forEach(function (z, j) { z.classList.toggle('hot', j === i); }); }
+        };
+        const up = function () {
+            g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+            const dropped = e.getBoundingClientRect();
+            e.classList.remove('tw-lift'); e.style.translate = ''; e.style.scale = '';
+            zones.forEach(function (z) { z.classList.add('tw-out'); setTimeout(function () { z.remove(); }, 220); });
+            if (hot >= 0) {
+                const id = slots[hot].id;
+                if (k === 'pill') { dk.row = id[0]; dk.align = id[1]; }
+                else if (k === 'side') dk.side = id;
+                else if (k === 'foot') { if (dk.modes === id) dk.modes = dk.foot; dk.foot = id; }
+                else if (k === 'modes') { if (dk.foot === id) dk.foot = dk.modes; dk.modes = id; }
+                dkSave();
+                const first = {}; first[k] = dropped;
+                dkApply(true, first);
+                try { sfxPlay('ok'); } catch (x) {}
+            }
+        };
+        g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+        move(ev);
+    }
+    function dkEnter() {
+        if (dkOn) return;
+        twCloseTray(); closePop(); twCloseHost && twCloseHost();
+        dkOn = true; document.body.classList.add('tw-arrange');
+        const grab = function () { const it = dkItems(); ['pill', 'foot', 'modes', 'side'].forEach(function (k) { dkGrab(it[k], k); }); };
+        grab(); dkTick = setInterval(grab, 400);
+        dkBar = el('div', 'tw-arr-bar');
+        dkBar.innerHTML = '<b>Arrange the screen</b><span>Drag the glowing parts to the edges you like.</span>';
+        const reset = el('button', 'ct-btn', 'Reset'); reset.type = 'button';
+        reset.addEventListener('click', function () { dk = Object.assign({}, DK_DEF); dkSave(); dkApply(true); });
+        const done = el('button', 'ct-btn ct-pri', 'Done'); done.type = 'button'; done.addEventListener('click', dkLeave);
+        dkBar.appendChild(reset); dkBar.appendChild(done);
+        document.body.appendChild(dkBar);
+        dkEsc = function (e) { if (e.key === 'Escape') { e.stopPropagation(); dkLeave(); } };
+        document.addEventListener('keydown', dkEsc, true);
+    }
+    let dkEsc = null;
+    function dkLeave() {
+        if (!dkOn) return;
+        dkOn = false; clearInterval(dkTick);
+        document.body.classList.remove('tw-arrange');
+        document.querySelectorAll('.tw-grab, .tw-zone').forEach(function (g) { g.remove(); });
+        if (dkBar) { const b = dkBar; dkBar = null; b.classList.add('tw-out'); setTimeout(function () { b.remove(); }, 220); }
+        if (dkEsc) { document.removeEventListener('keydown', dkEsc, true); dkEsc = null; }
     }
 
     // the old calm-theme helper below is no longer used by the layouts (they have their own structure now)
@@ -853,7 +1141,7 @@
     window.addEventListener('os-layout', function (e) {
         if (window.__radiiLayoutSeen) sfxPlay('ok'); window.__radiiLayoutSeen = true;   // (the first one is the page loading)
         if (e.detail === 'nova') { leaveTw('nova'); enter(); if (on) applyNovaTheme('nova'); }
-        else if (CALM.indexOf(e.detail) >= 0) { leave(); enterTw(e.detail); }
+        else if (CALM.indexOf(e.detail) >= 0) { leave(); enterTw(e.detail); ctReapply(e.detail); }
         else { leave(); leaveTw(e.detail); }
     });
     document.addEventListener('mousedown', function (e) {
