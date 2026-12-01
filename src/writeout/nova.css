@@ -403,7 +403,7 @@ body.os-tw .ambient-droplet { display: none; }
 #tw-pill .tw-find:hover, #tw-pill .tw-more:hover { background: var(--tw-hover); color: var(--tw-ink); }
 #tw-pill svg { width: 18px; height: 18px; }
 
-#tw-tray { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); z-index: 1999; max-width: calc(100vw - 24px); max-height: min(48vh, 400px); overflow: auto; padding: 12px 14px 14px; border-radius: calc(var(--tw-r, 18px) + 4px);
+#tw-tray { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); z-index: 1999; width: max-content; max-width: calc(100vw - 24px); max-height: min(48vh, 400px); overflow: auto; padding: 12px 14px 14px; border-radius: calc(var(--tw-r, 18px) + 4px);
     background: color-mix(in srgb, var(--tw-card) 95%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--tw-line); box-shadow: 0 22px 54px rgba(0, 0, 0, .32); font-family: var(--tw-font); color: var(--tw-ink); }
 #tw-tray[hidden] { display: none; }
 #tw-tray.tw-in { animation: twDrop .24s cubic-bezier(0.22, 1, 0.36, 1); }

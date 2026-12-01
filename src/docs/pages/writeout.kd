@@ -47,7 +47,7 @@ Use #T.flag(Un-format) to turn a whole page back into tags, and #T.flag(Re-forma
 
 ## Dark Document
 
-Open the **Layout** tab and press **Dark Document** to turn the page dark. Choose **On** for a neutral dark page, **On, tinted to the theme** for a dark page with a slight tint of the current theme's accent color, or **Off** to go back to white. While the page is dark, Writeout uses **Dark Keydown**: chips, highlights and styles are drawn with their see-through fades turned white so they look right on a dark page. Underline, strikethrough and corner-bracket marks keep light words. Printing always uses a white page. Your choice is remembered in this browser!
+Open the **Layout** tab (it is called **Page** in the Twilight, Graphite and Dawn layouts) and press **Dark Document**, in the **Page Background** group, to turn the page dark. You can also pick it in the **⋯** menu of the tool pill. Choose **On** for a neutral dark page, **On, tinted to the theme** for a dark page with a slight tint of the current theme's accent color, or **Off** to go back to white. While the page is dark, Writeout uses **Dark Keydown**: chips, highlights and styles are drawn with their see-through fades turned white so they look right on a dark page. Underline, strikethrough and corner-bracket marks keep light words. Printing always uses a white page. Your choice is remembered in this browser!
 
 ## Saving and exporting
 
