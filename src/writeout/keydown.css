@@ -13444,3 +13444,13 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-wtlily-chip{background:radial-gradient(circle at 11px 62%,#ff9ec7 0 4px,transparent 4.5px),radial-gradient(circle at 11px 62%,#46b04c 0 7px,transparent 7.5px),radial-gradient(circle at calc(100% - 11px) 60%,#fff 0 4px,transparent 4.5px),radial-gradient(circle at calc(100% - 11px) 60%,#46b04c 0 7px,transparent 7.5px),linear-gradient(180deg,var(--hx-w2),var(--ae-l));border-radius:999px;box-shadow:inset 0 0 0 1px var(--hx-c45);padding:1px 22px}
 .gel-wtsun-chip{background:radial-gradient(circle at calc(100% - 11px) 7px,#fff 0 2.5px,rgba(255,240,150,.95) 3.5px,rgba(255,240,150,.4) 8px,transparent 15px),linear-gradient(180deg,var(--ae-c),var(--ae-l) 70%,var(--hx-w2));border-radius:9px;box-shadow:inset 0 0 0 1px var(--hx-c45);padding:1px 20px 1px 14px}
 .gel-wtpebble-chip{background:radial-gradient(ellipse at 50% 100%,var(--ae-c) 0 66%,transparent 70%) 4% 100%/13% 7px no-repeat,radial-gradient(ellipse at 50% 100%,var(--hx-c60) 0 66%,transparent 70%) 15% 100%/10% 7px no-repeat,radial-gradient(ellipse at 50% 100%,var(--ae-c) 0 66%,transparent 70%) 27% 100%/12% 7px no-repeat,radial-gradient(ellipse at 50% 100%,var(--hx-c60) 0 66%,transparent 70%) 65% 100%/11% 7px no-repeat,radial-gradient(ellipse at 50% 100%,var(--ae-c) 0 66%,transparent 70%) 77% 100%/13% 7px no-repeat,radial-gradient(ellipse at 50% 100%,var(--hx-c60) 0 66%,transparent 70%) 91% 100%/10% 7px no-repeat,linear-gradient(180deg,var(--hx-w1),var(--ae-l));border-radius:7px;box-shadow:inset 0 0 0 1px var(--hx-c40);padding:1px 14px 6px}
+
+
+/* Plain headers ({{plainheaders=true}} in a .kd file, or the Plain Headers button): only a size and a weight, no colors, lines or decoration */
+:is(.header-1, .header-2, .header-3, .header-4, .header-5, .header-6, .mega-header)[data-plain],
+body.kd-plain-headers :is(.header-1, .header-2, .header-3, .header-4, .header-5, .header-6, .mega-header) {
+  color: inherit !important; -webkit-text-fill-color: currentColor !important; background: none !important; border: 0 !important; padding-bottom: 0 !important;
+  text-shadow: none !important; text-decoration: none !important; text-transform: none !important; letter-spacing: normal !important; box-shadow: none !important;
+}
+:is(.header-1, .header-2, .header-3, .header-4, .header-5, .header-6, .mega-header)[data-plain]::before, :is(.header-1, .header-2, .header-3, .header-4, .header-5, .header-6, .mega-header)[data-plain]::after,
+body.kd-plain-headers :is(.header-1, .header-2, .header-3, .header-4, .header-5, .header-6, .mega-header)::before, body.kd-plain-headers :is(.header-1, .header-2, .header-3, .header-4, .header-5, .header-6, .mega-header)::after { display: none !important; }

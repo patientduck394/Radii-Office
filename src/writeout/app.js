@@ -7369,6 +7369,17 @@ function kdCanvasBlocks(html) {
     return blocks;
 }
 
+// Plain headers: headers keep only a size and a weight. Saved in .kd files as {{plainheaders=true}} and in the page style (body.kd-plain-headers).
+var KD_PLAIN_KEY = 'writeout_plain_headers';
+var kdPlainHeaders = false;
+try { kdPlainHeaders = localStorage.getItem(KD_PLAIN_KEY) === '1'; } catch (e) {}
+function kdApplyPlainHeaders(on, remember) {
+    kdPlainHeaders = !!on;
+    if (document.body) document.body.classList.toggle('kd-plain-headers', kdPlainHeaders);
+    if (remember !== false) { try { localStorage.setItem(KD_PLAIN_KEY, kdPlainHeaders ? '1' : '0'); } catch (e) {} }
+}
+if (document.body) kdApplyPlainHeaders(kdPlainHeaders, false); else document.addEventListener('DOMContentLoaded', function () { kdApplyPlainHeaders(kdPlainHeaders, false); });
+
 function kdKeydownPayload(html) {
     const currentTimestampString = new Date().toISOString();
     let yamlConfigBlock = "---\n";
@@ -7378,6 +7389,7 @@ function kdKeydownPayload(html) {
     yamlConfigBlock += `page_size: \"${kdPageSizeId}\"\n`;
     yamlConfigBlock += `page_orientation: \"${kdPageOrient}\"\n`;
     if (kdDocPasswordHash) yamlConfigBlock += `doc_password: \"${kdDocPasswordHash}\"\n`;
+    if (kdPlainHeaders) yamlConfigBlock += 'plain_headers: "true"\n';
     yamlConfigBlock += "---\n\n";
     return yamlConfigBlock + html;
 }
@@ -7403,11 +7415,11 @@ function kdTabsForFile() {
 }
 
 // A file written as Keydown text: its tabs and settings come back, formatted again!
-const KD_TEXT_FILE = /^\uFEFF?(?:---\r?\n(?:[^\n]*\n)*?format:\s*"keydown-text"|\{\{(?:size|orientation)=)/;
+const KD_TEXT_FILE = /^\uFEFF?(?:---\r?\n(?:[^\n]*\n)*?format:\s*"keydown-text"|\{\{(?:size|orientation|plainheaders)=)/;
 function kdLoadKeydownFile(text) {
     return kdDoc.fromFileText(text, 'Main').then(function (doc) {
         const dm = doc.meta || {};
-        kdApplyDocSettings((dm.page_size ? 'page_size: "' + dm.page_size + '"\n' : '') + (dm.page_orientation ? 'page_orientation: "' + dm.page_orientation + '"\n' : '') + (dm.doc_password ? 'doc_password: "' + dm.doc_password + '"\n' : ''));
+        kdApplyDocSettings((dm.page_size ? 'page_size: "' + dm.page_size + '"\n' : '') + (dm.page_orientation ? 'page_orientation: "' + dm.page_orientation + '"\n' : '') + (dm.doc_password ? 'doc_password: "' + dm.doc_password + '"\n' : '') + (dm.plain_headers ? 'plain_headers: "true"\n' : ''));
         canvasViewport.innerHTML = kdRestoreTabs(doc.tabs);
         kdHydrateInteractions();
         kdRenderTabs();
@@ -10802,6 +10814,7 @@ function kdApplyDocSettings(frontMatter) {
     const size = (m.match(/page_size:\s*"([^"]+)"/) || [])[1];
     const orient = (m.match(/page_orientation:\s*"([^"]+)"/) || [])[1];
     const lock = (m.match(/doc_password:\s*"([^"]+)"/) || [])[1];
+    kdApplyPlainHeaders(/plain_headers:\s*"?(true|1)/i.test(m));
     kdDocPasswordHash = lock || '';
     try {
         if (kdDocPasswordHash) localStorage.setItem(KD_DOC_PASSWORD_KEY, kdDocPasswordHash);

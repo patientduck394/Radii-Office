@@ -1208,7 +1208,8 @@
                 { label: 'Page Setup', items: [
                     { big: true, icon: 'margins', label: 'Margins', menu: marginsMenu },
                     { big: true, icon: 'orientation', label: 'Orientation', menu: orientMenu },
-                    { big: true, icon: 'size', label: 'Size', menu: sizeMenu }
+                    { big: true, icon: 'size', label: 'Size', menu: sizeMenu },
+                    { big: true, icon: 'lines', label: 'Plain\nHeaders', title: 'Headers show only a size and a weight: no colors, lines or decoration! Saved in .kd files as {{plainheaders=true}}.', run: function () { kdApplyPlainHeaders(!kdPlainHeaders); }, checked: function () { return !!kdPlainHeaders; } }
                 ] },
                 { label: 'Pages', items: [
                     { big: true, icon: 'pages', label: 'Pages\nView', title: 'Show the document as separate pages, like Word\'s Print Layout!', run: function () { setPagesView(!prefs.pages); }, checked: function () { return prefs.pages; } },

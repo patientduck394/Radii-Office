@@ -426,7 +426,13 @@
 
     function textToHtml(src, opts) {
         opts = Object.assign({ notes: {} }, opts || {});
-        const lines = String(src || '').replace(/\r/g, '').split('\n');
+        let plain = !!opts.plainHeaders;   // {{plainheaders=true}} at the top of the text (or the option): headers keep only a size and a weight
+        src = String(src || '');
+        if (/\{\{plainheaders=/i.test(src)) {
+            const hb = /^(?:\s*\{\{[a-z]+=[^}\n]*\}\}[ \t]*(?:\n|$))+/i.exec(src);
+            if (hb && /plainheaders=/i.test(hb[0])) { plain = /plainheaders=true/i.test(hb[0]); src = hb[0].replace(/\s*\{\{plainheaders=[^}\n]*\}\}[ \t]*(?:\n|$)/i, '\n') + src.slice(hb[0].length); }
+        }
+        const lines = src.replace(/\r/g, '').split('\n');
         const out = [];
         let list = null, listCls = '';
         const endList = () => { if (list) { out.push('<ul class="bulleted-list' + (listCls ? ' ' + listCls : '') + '">' + list.join('') + '</ul>'); list = null; } };
@@ -497,7 +503,7 @@
             if ((m = /^\{\{([^{}]+)\}\}$/.exec(t)) && !INLINE_TAGS[tplName(m[1])]) { out.push(tplHtml(m[1], true)); continue; }
             if ((m = /^(#{1,6}|#=)\s+(\S.*)$/.exec(t))) {
                 const n = m[1].length;
-                out.push(ind(m[1] === '#=' ? '<h1 class="mega-header">' + inline(m[2], opts) + '</h1>' : '<h' + n + ' class="header-' + n + '">' + inline(m[2], opts) + '</h' + n + '>'));
+                out.push(ind(m[1] === '#=' ? '<h1 class="mega-header"' + (plain ? ' data-plain="1"' : '') + '>' + inline(m[2], opts) + '</h1>' : '<h' + n + ' class="header-' + n + '"' + (plain ? ' data-plain="1"' : '') + '>' + inline(m[2], opts) + '</h' + n + '>'));
                 continue;
             }
             // !> ?> >> %> *> +> -> => ~> $> #> ^> @> &> start a styled quote (a warning, a question, a pull quote...)
@@ -811,7 +817,7 @@
         }
         // the top of a file: {{size=a4}} {{orientation=landscape}} (and {{password=...}} for a locked page) instead of a YAML block
         let hdr = false;
-        { let hm; body = body.replace(/^\n+/, ''); while ((hm = /^\{\{(size|orientation|password)=([^}\n]*)\}\}[ \t]*(?:\n|$)/.exec(body))) { hdr = true; const hv = hm[2].trim(); if (hm[1] === 'size') meta.page_size = hv; else if (hm[1] === 'orientation') meta.page_orientation = hv; else meta.doc_password = hv; body = body.slice(hm[0].length).replace(/^\n+/, ''); } }
+        { let hm; body = body.replace(/^\n+/, ''); while ((hm = /^\{\{(size|orientation|password|plainheaders)=([^}\n]*)\}\}[ \t]*(?:\n|$)/.exec(body))) { hdr = true; const hv = hm[2].trim(); if (hm[1] === 'size') meta.page_size = hv; else if (hm[1] === 'orientation') meta.page_orientation = hv; else if (hm[1] === 'plainheaders') meta.plain_headers = /^(true|1|yes|on)$/i.test(hv); else meta.doc_password = hv; body = body.slice(hm[0].length).replace(/^\n+/, ''); } }
         const keydown = hdr || meta.format === 'keydown-text' || (!!meta.id && !!meta.type && !meta.page_size) || (!m && !/<[a-z][\s\S]*>/i.test(text));
         if (keydown) return { meta, kind: 'keydown', body: body.trim(), tabs: null };
         const t = parseTabs(body.trim());
@@ -877,7 +883,7 @@
     // Each extra tab starts with a ::tab{name="Notes"} line. Loading turns the text back into formatting.
     const TAB_LINE = /^::tab\{name="((?:[^"\\]|\\.)*)"\}$/;
     // the app's own settings (everything else in a front matter is an OpenDB entry's details)
-    const OWN_KEYS = /^(format|app|exported_at|page_size|page_orientation|doc_password|note_info|infobox)$/;
+    const OWN_KEYS = /^(format|app|exported_at|page_size|page_orientation|doc_password|plain_headers|note_info|infobox)$/;
     // An OpenDB entry opened in the editor keeps its title, summary, abstract and details (infobox, tags...) in hidden
     // markers: they go back into the front matter, so the entry saves and opens as itself!
     function entryHead(html, meta) {
@@ -922,7 +928,8 @@
         Object.keys(meta).forEach((k) => { if (!OWN_KEYS.test(k) || k === 'infobox') extras[k] = meta[k]; });
         const extraYaml = metaLines(extras);
         let head = extraYaml ? '---\nformat: "keydown-text"\n' + extraYaml + '---\n\n' : '';
-        if (meta.page_size || meta.page_orientation) head += '{{size=' + (meta.page_size || 'a4') + '}}\n{{orientation=' + (meta.page_orientation || 'portrait') + '}}\n' + (meta.doc_password ? '{{password=' + meta.doc_password + '}}\n' : '') + '\n';
+        const plainOn = meta.plain_headers === true || /^(true|1|yes|on)$/i.test(String(meta.plain_headers || ''));
+        if (meta.page_size || meta.page_orientation || plainOn) head += '{{size=' + (meta.page_size || 'a4') + '}}\n{{orientation=' + (meta.page_orientation || 'portrait') + '}}\n' + (plainOn ? '{{plainheaders=true}}\n' : '') + (meta.doc_password ? '{{password=' + meta.doc_password + '}}\n' : '') + '\n';
         else if (!extraYaml) head = '';
         if (list.length <= 1) return head + htmlToText(list[0] ? list[0].html : '') + '\n';
         return head + list.map((t) => '::tab{name=' + JSON.stringify(String(t.name || 'Tab')) + '}\n' + htmlToText(t.html || '')).join('\n\n') + '\n';
