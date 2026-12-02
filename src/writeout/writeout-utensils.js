@@ -113,7 +113,7 @@
         if (o.lines) out += lineOf('M' + (x + 4) + ' ' + (y + 6) + 'h' + (w - 8)) + lineOf('M' + (x + 4) + ' ' + (yb - 6) + 'h' + (w - 8));
         out += rimOf(x, y, w, h, r);
         if (o.clip) out += '<rect x="' + (x + w + 0.6) + '" y="' + (y + 5) + '" width="2.8" height="15" rx="1.4" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.2"/>';
-        out += specOf(x + w - 4.4, y + 8, 1.7) + (o.over ? o.over(c, K, x, y, w, h) : '');
+        out += (o.nospec ? '' : specOf(x + w - 4.4, y + 8, 1.7)) + (o.over ? o.over(c, K, x, y, w, h) : '');
         return o.dark ? out.replace(/#ededed/g, '#1b2135').replace(/#c1c1c1/g, '#5f6d9c') : out;
     }
     var GENS = [
@@ -138,7 +138,7 @@
         ['kt', 'Toast pen', { x: 14, w: 36, y: 4, h: 36, r: 9, band: 'double', tip: 'wide', over: function (c, K, x, y, w, h) { return '<path d="M' + (x + 8) + ' ' + (y + h - 1) + 'l-3.6 7.4 8-5.4z" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.4" stroke-linejoin="round"/>'; } }, 'sweep', ''],
         ['kc', 'Circle mark pen', { x: 25, w: 14, r: 7, band: 'flat', tip: 'cone', over: function (c, K, x, y, w, h) { return '<ellipse cx="32" cy="' + (y + h + 5) + '" rx="12" ry="5" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-opacity=".85"/><ellipse cx="32" cy="' + (y + h + 5) + '" rx="12" ry="5" fill="none" stroke="#fff" stroke-width=".8" stroke-opacity=".7"/>'; } }, 'lasso', ''],
         ['kd', 'Dark gel pen', { dark: true, band: 'dome', tip: 'bullet', cap: 7 }, 'sweep', 'spark'],
-        ['kp', 'Gel drop pen', { x: 22, w: 20, r: 7, y: 2, h: 50, band: 'dome', tip: 'refdrop', byf: 0.28, bh: 12.4, over: function (c, K, x, y, w, h) { var k = w / 30.45, yb = y + h; return '<ellipse cx="' + (x + 18.2 * k) + '" cy="' + (yb + 8.6 * k) + '" rx="' + (1.8 * k + 0.4) + '" ry="' + (1 * k + 0.2) + '" fill="#fff" transform="rotate(-24 ' + (x + 18.2 * k) + ' ' + (yb + 8.6 * k) + ')"/>'; } }, 'brush', 'drip'],
+        ['kp', 'Gel drop pen', { x: 22, w: 20, r: 7, y: 2, h: 50, band: 'dome', tip: 'refdrop', nospec: true, byf: 0.28, bh: 12.4, over: function (c, K, x, y, w, h) { var k = w / 30.45, yb = y + h; return '<ellipse cx="' + (x + 15.4 * k) + '" cy="' + (yb + 7.4 * k) + '" rx="' + (1.8 * k + 0.4) + '" ry="' + (1 * k + 0.2) + '" fill="#fff" transform="rotate(-24 ' + (x + 15.4 * k) + ' ' + (yb + 7.4 * k) + ')"/>'; } }, 'brush', 'drip'],
         ['kq', 'Aqua blob pen', { x: 21, w: 22, r: 11, band: 'double', tip: 'round', y: 4, h: 44, over: function (c, K, x, y, w, h) { return '<ellipse cx="' + (x + 6.6) + '" cy="' + (y + 7) + '" rx="4.6" ry="2.4" fill="#fff" fill-opacity=".9" transform="rotate(-30 ' + (x + 6.6) + ' ' + (y + 7) + ')"/><ellipse cx="' + (x + w / 2) + '" cy="' + (y + h - 6) + '" rx="' + (w / 2 - 4) + '" ry="3" fill="' + c + '" fill-opacity=".35"/>'; } }, 'sweep', 'ring']
     ];
     STYLE_TOOLS.forEach(function (g) { ART[g[0]] = function (c, K) { return gelTool(g[2], c, K); }; U.push([g[0], g[1], g[3], g[4]]); });
