@@ -449,6 +449,12 @@
         if (!st.on || (e.target.closest && e.target.closest('#os-ribbon, #tw-tray, #tw-pill, .wu-dock, .wu-dlg, .os-menu, .os-dlg'))) return;
         setTimeout(applyNow, 20);
     });
+    // Ctrl+H starts (or stops) highlighting with the utensils
+    document.addEventListener('keydown', function (e) {
+        if (!e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (e.key !== 'h' && e.key !== 'H')) return;
+        if (e.target.closest && e.target.closest('input, select, .wu-dlg')) return;
+        e.preventDefault(); e.stopPropagation(); setOn(!st.on);
+    }, true);
     document.addEventListener('keydown', function (e) {
         if (!st.on || (e.target.closest && e.target.closest('.wu-dlg'))) return;
         if (e.key === 'Escape') { setOn(false); return; }

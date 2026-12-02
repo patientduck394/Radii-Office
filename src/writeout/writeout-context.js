@@ -64,7 +64,11 @@
             var row = el('div', 'wc-q-row');
             hls.slice(0, 12).forEach(function (h) {
                 var b = el('button', 'wc-dot'); b.type = 'button'; b.title = h.name + '  ' + h.s.syn; b.style.setProperty('--c', h.tint || '#3b82f6');
-                b.innerHTML = '<i></i>'; b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+                // the swatch shows the real style: a small sample ("Aa") drawn by the Keydown engine with this highlighter's own syntax, so every style looks different
+                var shown = false;
+                try { if (window.kdDoc && h.s && h.s.pre != null) { var smp = el('span', 'wc-sample'); smp.innerHTML = window.kdDoc.inlineHtml(h.s.pre + 'Aa' + h.s.post); smp.querySelectorAll('[contenteditable]').forEach(function (n) { n.removeAttribute('contenteditable'); }); if (smp.textContent.indexOf('Aa') >= 0) { b.appendChild(smp); b.classList.add('wc-chipsw'); shown = true; } } } catch (x) { }
+                if (!shown) b.innerHTML = '<i></i>';
+                b.addEventListener('mousedown', function (e) { e.preventDefault(); });
                 b.addEventListener('click', function () { var id = h.id; close(); restore(); setTimeout(function () { WU.applyWith(id); }, 30); });
                 row.appendChild(b);
             });
