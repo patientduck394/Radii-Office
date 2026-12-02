@@ -144,3 +144,4 @@ body.wu-on #wysiwyg-canvas ::selection, body.wu-on #wysiwyg-canvas::selection { 
 .wu-dk.add em { font-size: 11px !important; font-weight: 600; }
 /* the tip of the tool is see-through when it is over the page (the words show through), but fades to white in the menus */
 .wu-tool path[fill-opacity="1"] { fill-opacity: .6; }
+.wu-r .wu-rp.wu-night, .wu-prev.wu-night { justify-self: start; align-self: center; padding: 6px 12px; }

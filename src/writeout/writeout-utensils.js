@@ -211,9 +211,20 @@
         } catch (x) { }
         return false;
     }
-    // styles made of more than one element are drawn by the engine for each piece of text and swapped in
+    // The engine draws the style once around a marker word; every piece of text then gets a copy of that drawing with the piece put in the marker's place, so the
+    // words are never read as Keydown and styles made of several elements (Poolside, Unique Styles, notched chips...) work too.
+    var MARK = 'WuMarkQz';
+    function templateOf(st) {
+        try {
+            var box = document.createElement('div'); box.innerHTML = window.kdDoc.inlineHtml(st.pre + MARK + st.post);
+            var w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), hit = null, n;
+            while ((n = w.nextNode())) { if (n.nodeValue.indexOf(MARK) >= 0) { hit = n; break; } }
+            return hit ? box : null;
+        } catch (x) { return null; }
+    }
     function styleViaEngine(range, st) {
-        var made = [];
+        var made = [], tpl = templateOf(st);
+        if (!tpl) return made;
         textNodesIn(range).forEach(function (n) {
             var node = n, start = 0, end = n.nodeValue.length;
             if (n === range.startContainer) start = range.startOffset;
@@ -221,11 +232,11 @@
             if (end <= start) return;
             if (end < node.nodeValue.length) node.splitText(end);
             if (start > 0) node = node.splitText(start);
-            var piece = node.nodeValue, box = document.createElement('div');
-            try { box.innerHTML = window.kdDoc.inlineHtml(st.pre + piece + st.post); } catch (x) { return; }
-            if (box.textContent !== piece) return;
-            var kids = [].slice.call(box.childNodes);
-            kids.forEach(function (k) { node.parentNode.insertBefore(k, node); if (k.nodeType === 1) { k.setAttribute('spellcheck', 'false'); made.push(k); } });
+            var piece = node.nodeValue, box = tpl.cloneNode(true), w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), hit = null, t;
+            while ((t = w.nextNode())) { if (t.nodeValue.indexOf(MARK) >= 0) { hit = t; break; } }
+            if (!hit) return;
+            hit.nodeValue = hit.nodeValue.replace(MARK, piece);
+            [].slice.call(box.childNodes).forEach(function (k) { node.parentNode.insertBefore(k, node); if (k.nodeType === 1) { k.setAttribute('spellcheck', 'false'); made.push(k); } });
             node.remove();
         });
         return made;
@@ -319,7 +330,7 @@
         else {
             if (resolveStyle(h.s)) keep();
             marks = h.s.tag && h.s.cls ? styleRange(range, h.s) : styleViaEngine(range, h.s);
-            if (!marks.length) { OS && OS.toast && OS.toast('That style could not be put on these words!'); return; }
+            if (!marks.length) { OS && OS.toast && OS.toast(textNodesIn(range).length ? 'That style could not be put on these words!' : 'Select some words in the page first (not a blank line or a picture)!'); return; }
         }
         var lines = lineRects(range);
         window.getSelection().removeAllRanges(); prep.textContent = '';
@@ -439,7 +450,7 @@
         function paintRes() {
             if (!idx) return;
             var words = q.value.toLowerCase().split(/\s+/).filter(Boolean), out = [];
-            for (var i = 0; i < idx.length && out.length < 40; i++) { var e = idx[i]; if (!e.hay || e.src === 'docs' && !e.cls) continue; var ok = true; for (var k = 0; k < words.length; k++) if (e.hay.indexOf(words[k]) < 0) { ok = false; break; } if (ok && entryToStyle(e)) out.push(e); }
+            for (var i = 0; i < idx.length && out.length < 40; i++) { var e = idx[i]; if (!e.hay || e.src === 'docs' && !e.cls) continue; var ok = true; for (var k = 0; k < words.length; k++) if (e.hay.indexOf(words[k]) < 0) { ok = false; break; } var st0 = ok ? entryToStyle(e) : null; if (st0 && ((st0.tag && st0.cls) || templateOf(st0))) out.push(e); }
             res.innerHTML = '';
             if (!out.length) { res.innerHTML = '<p class="wu-sub">Nothing matches that, try another word!</p>'; return; }
             out.forEach(function (e) {
@@ -525,5 +536,5 @@
         w.append(seg, lab); c.appendChild(w);
         pickers.push(function () { [].forEach.call(seg.children, function (b, i) { b.classList.toggle('on', [0.6, 1, 1.8][i] === st.speed); }); cb.checked = !!st.anim; });
     }
-    window.WriteoutUtensils = { art: art, tools: function () { return U.map(function (u) { return u[0]; }); }, toggle: function () { setOn(!st.on); }, on: function () { return st.on; }, make: function () { openMaker(); }, buildPicker: buildPicker, buildMotion: buildMotion, state: st, list: function () { return hls.slice(); }, apply: applyNow };
+    window.WriteoutUtensils = { tryStyle: function (st, range) { resolveStyle(st); var m = st.tag && st.cls ? styleRange(range, st) : styleViaEngine(range, st); return m.length; }, art: art, tools: function () { return U.map(function (u) { return u[0]; }); }, toggle: function () { setOn(!st.on); }, on: function () { return st.on; }, make: function () { openMaker(); }, buildPicker: buildPicker, buildMotion: buildMotion, state: st, list: function () { return hls.slice(); }, apply: applyNow };
 })();
