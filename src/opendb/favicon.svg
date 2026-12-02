@@ -1,9 +1,6 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Created with Inkscape (http://www.inkscape.org/) -->
-
-<svg
-   width="148.82047mm"
-   height="148.82047mm"
+<svg width="512" height="512"
+  
+  
    viewBox="0 0 148.82046 148.82046"
    version="1.1"
    id="svg1"
@@ -11,14 +8,14 @@
    xmlns:xlink="http://www.w3.org/1999/xlink"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg"
-   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-   xmlns:cc="http://creativecommons.org/ns#"><defs
+  
+  ><defs
      id="defs1"><linearGradient
        id="linearGradient45"><stop
-         style="stop-color:#12e6fe;stop-opacity:1;"
+         style="stop-color:#12c9fe;stop-opacity:1;"
          offset="0.37459284"
          id="stop44" /><stop
-         style="stop-color:#82f2fe;stop-opacity:1;"
+         style="stop-color:#54ffff;stop-opacity:1;"
          offset="1"
          id="stop45" /></linearGradient><linearGradient
        id="linearGradient6"><stop
@@ -36,10 +33,10 @@
          offset="1"
          id="stop5" /></linearGradient><linearGradient
        id="linearGradient1"><stop
-         style="stop-color:#00acbf;stop-opacity:1;"
+         style="stop-color:#02bf00;stop-opacity:1;"
          offset="0.37459284"
          id="stop1" /><stop
-         style="stop-color:#30eaff;stop-opacity:1;"
+         style="stop-color:#7fff00;stop-opacity:1;"
          offset="1"
          id="stop2" /></linearGradient><clipPath
        clipPathUnits="userSpaceOnUse"
@@ -222,11 +219,4 @@
      cx="70.100494"
      cy="-137.74258"
      rx="92.171852"
-     ry="46.306435" /><metadata
-     id="metadata53"><rdf:RDF><cc:Work
-         rdf:about=""><cc:license
-           rdf:resource="http://creativecommons.org/publicdomain/zero/1.0/" /></cc:Work><cc:License
-         rdf:about="http://creativecommons.org/publicdomain/zero/1.0/"><cc:permits
-           rdf:resource="http://creativecommons.org/ns#Reproduction" /><cc:permits
-           rdf:resource="http://creativecommons.org/ns#Distribution" /><cc:permits
-           rdf:resource="http://creativecommons.org/ns#DerivativeWorks" /></cc:License></rdf:RDF></metadata></svg>
+     ry="46.306435" /></svg>

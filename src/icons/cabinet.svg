@@ -15,10 +15,10 @@
    xmlns:cc="http://creativecommons.org/ns#"><defs
      id="defs1"><linearGradient
        id="linearGradient25"><stop
-         style="stop-color:#ffbb00;stop-opacity:1;"
+         style="stop-color:#ff0000;stop-opacity:1;"
          offset="0.37459284"
          id="stop21" /><stop
-         style="stop-color:#ffecb7;stop-opacity:1;"
+         style="stop-color:#ffc6b7;stop-opacity:1;"
          offset="1"
          id="stop22" /></linearGradient><linearGradient
        id="linearGradient6"><stop
@@ -36,10 +36,10 @@
          offset="1"
          id="stop5" /></linearGradient><linearGradient
        id="linearGradient1"><stop
-         style="stop-color:#bf8c00;stop-opacity:1;"
+         style="stop-color:#02bf00;stop-opacity:1;"
          offset="0.37459284"
          id="stop1" /><stop
-         style="stop-color:#ffc830;stop-opacity:1;"
+         style="stop-color:#7fff00;stop-opacity:1;"
          offset="1"
          id="stop2" /></linearGradient><clipPath
        clipPathUnits="userSpaceOnUse"
