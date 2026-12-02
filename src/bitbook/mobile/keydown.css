@@ -5281,7 +5281,7 @@
   z-index: -1;
   border-radius: 9px;
   border: 2px solid var(--split-edge);
-  background: linear-gradient(180deg, var(--split-c) 0%, color-mix(in srgb, var(--split-c) 45%, transparent) 100%);
+  background: linear-gradient(180deg, var(--split-c) 0%, color-mix(in srgb, var(--split-c) 45%, white) 100%);
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08);
   pointer-events: none;
 }
