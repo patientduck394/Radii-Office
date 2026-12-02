@@ -161,8 +161,17 @@
         try {
             var t = box.querySelector('[class]') || box.firstElementChild;
             if (t) {
-                var cs = getComputedStyle(t), cand = [rgbOf(cs.backgroundColor), parseFloat(cs.borderTopWidth) > 0 ? rgbOf(cs.borderTopColor) : null, rgbOf(cs.color)].filter(function (r) { return r && r[3] > 0.2; }), best = null, bs = -1;
-                cand.forEach(function (r) { var sc = (Math.max(r[0], r[1], r[2]) - Math.min(r[0], r[1], r[2])) + Math.max(r[0], r[1], r[2]) * 0.15; if (sc > bs) { bs = sc; best = r; } });
+                // the real colors of a gel chip live in its gradients and shadows, not in its plain background, so every color the style paints counts: the most vivid wins
+                var cs = getComputedStyle(t), cand = [rgbOf(cs.backgroundColor), parseFloat(cs.borderTopWidth) > 0 ? rgbOf(cs.borderTopColor) : null, rgbOf(cs.color)];
+                var more = (cs.backgroundImage || '') + ' ' + (cs.boxShadow || '') + ' ' + (cs.textShadow || '');
+                var re = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,\/]+([\d.]+%?))?\s*\)/g, mm;
+                var re2 = /color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\)/g;
+                [cs.backgroundColor, cs.borderTopColor, cs.color, more].forEach(function (str) { var m2; re2.lastIndex = 0; while ((m2 = re2.exec(str || ''))) cand.push([+m2[1] * 255, +m2[2] * 255, +m2[3] * 255, m2[4] == null ? 1 : (/%$/.test(m2[4]) ? parseFloat(m2[4]) / 100 : +m2[4])]); });
+                // a chip often keeps its main color in a custom property (--split-c, --chip, --c)
+                ['--split-c', '--chip', '--c', '--hl-c'].forEach(function (v) { var val = (cs.getPropertyValue(v) || '').trim(), r0 = rgbOf(val); if (r0) cand.push(r0.slice(0, 3).concat([1])); });
+                while ((mm = re.exec(more))) cand.push([+mm[1], +mm[2], +mm[3], mm[4] == null ? 1 : (/%$/.test(mm[4]) ? parseFloat(mm[4]) / 100 : +mm[4])]);
+                var best = null, bs = -1;
+                cand.filter(function (r) { return r && r[3] > 0.4; }).forEach(function (r) { var mx = Math.max(r[0], r[1], r[2]), mn = Math.min(r[0], r[1], r[2]), sc = (mx - mn) + mx * 1.1 - (mx < 110 ? 90 : 0) - (mn > 215 ? 160 : 0); if (sc > bs) { bs = sc; best = r; } });
                 if (best) out = hex(best);
             }
         } catch (e) { }
@@ -192,6 +201,7 @@
             var FIRST = ['Gel Bubbles', 'Gel Drops', 'Gel Splits'];
             hls.sort(function (x, y) { var i = FIRST.indexOf(x.name), j = FIRST.indexOf(y.name); return (i < 0 ? 9 : i) - (j < 0 ? 9 : j); });
             st.seed3 = true;
+            hls.forEach(function (h) { if (['Gel Bubbles', 'Gel Drops', 'Gel Splits', 'Cyan bang', 'Pink bubble', 'Green bubble', 'Blue bubble'].indexOf(h.name) >= 0) h.tint = autoTint(h.s); });
         } catch (e) { }
         starting = false;
         if (hls.length) { if (!st.cur || !hlOf(st.cur)) st.cur = hls[0].id; keep(); refresh(); }
