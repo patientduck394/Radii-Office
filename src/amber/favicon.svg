@@ -44,7 +44,7 @@
          style="stop-color:#eb9500;stop-opacity:1;"
          offset="0.37459284"
          id="stop26" /><stop
-         style="stop-color:#ffcb71;stop-opacity:1;"
+         style="stop-color:#ffc35c;stop-opacity:1;"
          offset="1"
          id="stop27" /></linearGradient><linearGradient
        id="linearGradient6"
@@ -65,10 +65,10 @@
          id="stop5" /></linearGradient><linearGradient
        id="linearGradient1"
        inkscape:collect="always"><stop
-         style="stop-color:#cc8100;stop-opacity:1;"
+         style="stop-color:#bf7900;stop-opacity:1;"
          offset="0.37459284"
          id="stop1" /><stop
-         style="stop-color:#ffbf52;stop-opacity:1;"
+         style="stop-color:#ffb330;stop-opacity:1;"
          offset="1"
          id="stop2" /></linearGradient><clipPath
        clipPathUnits="userSpaceOnUse"

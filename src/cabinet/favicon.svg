@@ -18,7 +18,7 @@
          style="stop-color:#ffbb00;stop-opacity:1;"
          offset="0.37459284"
          id="stop21" /><stop
-         style="stop-color:#ffde85;stop-opacity:1;"
+         style="stop-color:#ffecb7;stop-opacity:1;"
          offset="1"
          id="stop22" /></linearGradient><linearGradient
        id="linearGradient6"><stop
@@ -36,10 +36,10 @@
          offset="1"
          id="stop5" /></linearGradient><linearGradient
        id="linearGradient1"><stop
-         style="stop-color:#cc9600;stop-opacity:1;"
+         style="stop-color:#bf8c00;stop-opacity:1;"
          offset="0.37459284"
          id="stop1" /><stop
-         style="stop-color:#ffd152;stop-opacity:1;"
+         style="stop-color:#ffc830;stop-opacity:1;"
          offset="1"
          id="stop2" /></linearGradient><clipPath
        clipPathUnits="userSpaceOnUse"

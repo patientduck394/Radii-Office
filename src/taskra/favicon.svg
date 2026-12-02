@@ -57,10 +57,10 @@
          id="stop5" /></linearGradient><linearGradient
        id="linearGradient1"
        inkscape:collect="always"><stop
-         style="stop-color:#0085cc;stop-opacity:1;"
+         style="stop-color:#007cbf;stop-opacity:1;"
          offset="0.37459284"
          id="stop1" /><stop
-         style="stop-color:#52c2ff;stop-opacity:1;"
+         style="stop-color:#30b7ff;stop-opacity:1;"
          offset="1"
          id="stop2" /></linearGradient><clipPath
        clipPathUnits="userSpaceOnUse"
@@ -176,10 +176,10 @@
        y2="231.67477" /><linearGradient
        id="linearGradient33-9"
        inkscape:collect="always"><stop
-         style="stop-color:#3daeeb;stop-opacity:1;"
+         style="stop-color:#3dbbff;stop-opacity:1;"
          offset="0.37459284"
          id="stop32-3" /><stop
-         style="stop-color:#b5e0f7;stop-opacity:1;"
+         style="stop-color:#c0e9ff;stop-opacity:1;"
          offset="1"
          id="stop33-1" /></linearGradient><clipPath
        clipPathUnits="userSpaceOnUse"

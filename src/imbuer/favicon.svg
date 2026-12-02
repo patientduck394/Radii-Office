@@ -29,10 +29,10 @@
          offset="1"
          id="stop5" /></linearGradient><linearGradient
        id="linearGradient1"><stop
-         style="stop-color:#00cccc;stop-opacity:1;"
+         style="stop-color:#00bfbf;stop-opacity:1;"
          offset="0.37459284"
          id="stop1" /><stop
-         style="stop-color:#52ffff;stop-opacity:1;"
+         style="stop-color:#30ffff;stop-opacity:1;"
          offset="1"
          id="stop2" /></linearGradient><linearGradient
        xlink:href="#linearGradient1"
