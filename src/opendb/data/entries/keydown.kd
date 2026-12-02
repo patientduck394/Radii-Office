@@ -4321,47 +4321,69 @@ A cousin of the Aero Mark chip, drawn from an Aqua scene: smooth pebbles lined u
 * `++BK/(text++` ++BK/(black++
 
 
-## Puff chips
 
-A plain chip with a new feel: matte, soft and inflated like a pillow of clay, in pastel colors, with no gloss at all! Written `#|COLOR|text|`, in the same 16 colors as the Aero chips:
+## Satin chips
 
-* `#|R|text|` #|R|red|
-* `#|O|text|` #|O|orange|
-* `#|GL|text|` #|GL|gold|
-* `#|Y|text|` #|Y|yellow|
-* `#|L|text|` #|L|lime|
-* `#|G|text|` #|G|green|
-* `#|TU|text|` #|TU|turquoise|
-* `#|T|text|` #|T|teal|
-* `#|C|text|` #|C|cyan|
-* `#|B|text|` #|B|blue|
-* `#|PR|text|` #|PR|purple|
-* `#|PK|text|` #|PK|pink|
-* `#|W|text|` #|W|white|
-* `#|FG|text|` #|FG|fog|
-* `#|SL|text|` #|SL|slate|
-* `#|BK|text|` #|BK|black|
+A plain, clean chip with no theme, like the Gel Bubble and Aero chips: a smooth satin gradient that is lighter on top, a thin darker edge, a crisp light line along the top and a small soft shadow! Written `#!COLOR!text!`, in the same 16 colors as the Aero chips:
 
-## Grain chips
+* `#!R!text!` #!R!red!
+* `#!O!text!` #!O!orange!
+* `#!GL!text!` #!GL!gold!
+* `#!Y!text!` #!Y!yellow!
+* `#!L!text!` #!L!lime!
+* `#!G!text!` #!G!green!
+* `#!TU!text!` #!TU!turquoise!
+* `#!T!text!` #!T!teal!
+* `#!C!text!` #!C!cyan!
+* `#!B!text!` #!B!blue!
+* `#!PR!text!` #!PR!purple!
+* `#!PK!text!` #!PK!pink!
+* `#!W!text!` #!W!white!
+* `#!FG!text!` #!FG!fog!
+* `#!SL!text!` #!SL!slate!
+* `#!BK!text!` #!BK!black!
 
-A plain chip with a film-grain texture: a diagonal gradient with fine speckled noise, on a softly rounded rectangle! Written `#~COLOR~text~`, in the same 16 colors as the Aero chips:
+## Zipper chips
 
-* `#~R~text~` #~R~red~
-* `#~O~text~` #~O~orange~
-* `#~GL~text~` #~GL~gold~
-* `#~Y~text~` #~Y~yellow~
-* `#~L~text~` #~L~lime~
-* `#~G~text~` #~G~green~
-* `#~TU~text~` #~TU~turquoise~
-* `#~T~text~` #~T~teal~
-* `#~C~text~` #~C~cyan~
-* `#~B~text~` #~B~blue~
-* `#~PR~text~` #~PR~purple~
-* `#~PK~text~` #~PK~pink~
-* `#~W~text~` #~W~white~
-* `#~FG~text~` #~FG~fog~
-* `#~SL~text~` #~SL~slate~
-* `#~BK~text~` #~BK~black~
+The first of the Everyday Object chips, a new family of Aero Mark cousins: a zip fastener runs along the bottom, teeth and all, with a little pull tab on the right! Written `++COLOR:(text++`, in the same 16 colors as the Aero chips:
+
+* `++R:(text++` ++R:(red++
+* `++O:(text++` ++O:(orange++
+* `++GL:(text++` ++GL:(gold++
+* `++Y:(text++` ++Y:(yellow++
+* `++L:(text++` ++L:(lime++
+* `++G:(text++` ++G:(green++
+* `++TU:(text++` ++TU:(turquoise++
+* `++T:(text++` ++T:(teal++
+* `++C:(text++` ++C:(cyan++
+* `++B:(text++` ++B:(blue++
+* `++PR:(text++` ++PR:(purple++
+* `++PK:(text++` ++PK:(pink++
+* `++W:(text++` ++W:(white++
+* `++FG:(text++` ++FG:(fog++
+* `++SL:(text++` ++SL:(slate++
+* `++BK:(text++` ++BK:(black++
+
+## Battery Cell chips
+
+The second Everyday Object chip: a battery with its terminal on the right and a charge level of cells inside! Written `++COLOR.(text++`, in the same 16 colors as the Aero chips:
+
+* `++R.(text++` ++R.(red++
+* `++O.(text++` ++O.(orange++
+* `++GL.(text++` ++GL.(gold++
+* `++Y.(text++` ++Y.(yellow++
+* `++L.(text++` ++L.(lime++
+* `++G.(text++` ++G.(green++
+* `++TU.(text++` ++TU.(turquoise++
+* `++T.(text++` ++T.(teal++
+* `++C.(text++` ++C.(cyan++
+* `++B.(text++` ++B.(blue++
+* `++PR.(text++` ++PR.(purple++
+* `++PK.(text++` ++PK.(pink++
+* `++W.(text++` ++W.(white++
+* `++FG.(text++` ++FG.(fog++
+* `++SL.(text++` ++SL.(slate++
+* `++BK.(text++` ++BK.(black++
 
 ## Ribbon Notch chips
 
