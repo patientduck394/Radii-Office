@@ -4429,6 +4429,427 @@ A glossy chip that sits beside the Bubble, Aero and Rim chips: a pale glossy pil
 * `#$SL$text$` #$SL$slate$
 * `#$BK$text$` #$BK$black$
 
+
+## Dewdrop chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: a glass bead: a big bright spot of light on the upper left, a small one underneath and a soft shade at the bottom! Written `#||COLOR||text||`, in the same 16 colors as the Aero chips:
+
+* `#||R||text||` #||R||red||
+* `#||O||text||` #||O||orange||
+* `#||GL||text||` #||GL||gold||
+* `#||Y||text||` #||Y||yellow||
+* `#||L||text||` #||L||lime||
+* `#||G||text||` #||G||green||
+* `#||TU||text||` #||TU||turquoise||
+* `#||T||text||` #||T||teal||
+* `#||C||text||` #||C||cyan||
+* `#||B||text||` #||B||blue||
+* `#||PR||text||` #||PR||purple||
+* `#||PK||text||` #||PK||pink||
+* `#||W||text||` #||W||white||
+* `#||FG||text||` #||FG||fog||
+* `#||SL||text||` #||SL||slate||
+* `#||BK||text||` #||BK||black||
+
+## Chrome chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: polished metal: a light top, a dark horizon and a light bottom, tinted with the color! Written `#==COLOR==text==`, in the same 16 colors as the Aero chips:
+
+* `#==R==text==` #==R==red==
+* `#==O==text==` #==O==orange==
+* `#==GL==text==` #==GL==gold==
+* `#==Y==text==` #==Y==yellow==
+* `#==L==text==` #==L==lime==
+* `#==G==text==` #==G==green==
+* `#==TU==text==` #==TU==turquoise==
+* `#==T==text==` #==T==teal==
+* `#==C==text==` #==C==cyan==
+* `#==B==text==` #==B==blue==
+* `#==PR==text==` #==PR==purple==
+* `#==PK==text==` #==PK==pink==
+* `#==W==text==` #==W==white==
+* `#==FG==text==` #==FG==fog==
+* `#==SL==text==` #==SL==slate==
+* `#==BK==text==` #==BK==black==
+
+## Gem chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: a cut stone: a six-sided shape with light and dark facets across it! Written `#<<COLOR<<text<<`, in the same 16 colors as the Aero chips:
+
+* `#<<R<<text<<` #<<R<<red<<
+* `#<<O<<text<<` #<<O<<orange<<
+* `#<<GL<<text<<` #<<GL<<gold<<
+* `#<<Y<<text<<` #<<Y<<yellow<<
+* `#<<L<<text<<` #<<L<<lime<<
+* `#<<G<<text<<` #<<G<<green<<
+* `#<<TU<<text<<` #<<TU<<turquoise<<
+* `#<<T<<text<<` #<<T<<teal<<
+* `#<<C<<text<<` #<<C<<cyan<<
+* `#<<B<<text<<` #<<B<<blue<<
+* `#<<PR<<text<<` #<<PR<<purple<<
+* `#<<PK<<text<<` #<<PK<<pink<<
+* `#<<W<<text<<` #<<W<<white<<
+* `#<<FG<<text<<` #<<FG<<fog<<
+* `#<<SL<<text<<` #<<SL<<slate<<
+* `#<<BK<<text<<` #<<BK<<black<<
+
+## Ember chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: a glowing coal: dark at the edges and the color burning bright from the bottom, with a warm glow around it! Written `#>>COLOR>>text>>`, in the same 16 colors as the Aero chips:
+
+* `#>>R>>text>>` #>>R>>red>>
+* `#>>O>>text>>` #>>O>>orange>>
+* `#>>GL>>text>>` #>>GL>>gold>>
+* `#>>Y>>text>>` #>>Y>>yellow>>
+* `#>>L>>text>>` #>>L>>lime>>
+* `#>>G>>text>>` #>>G>>green>>
+* `#>>TU>>text>>` #>>TU>>turquoise>>
+* `#>>T>>text>>` #>>T>>teal>>
+* `#>>C>>text>>` #>>C>>cyan>>
+* `#>>B>>text>>` #>>B>>blue>>
+* `#>>PR>>text>>` #>>PR>>purple>>
+* `#>>PK>>text>>` #>>PK>>pink>>
+* `#>>W>>text>>` #>>W>>white>>
+* `#>>FG>>text>>` #>>FG>>fog>>
+* `#>>SL>>text>>` #>>SL>>slate>>
+* `#>>BK>>text>>` #>>BK>>black>>
+
+## Syrup chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: deep liquid color that gets lighter toward the bottom, with a bright line where the liquid meets the air! Written `#~~COLOR~~text~~`, in the same 16 colors as the Aero chips:
+
+* `#~~R~~text~~` #~~R~~red~~
+* `#~~O~~text~~` #~~O~~orange~~
+* `#~~GL~~text~~` #~~GL~~gold~~
+* `#~~Y~~text~~` #~~Y~~yellow~~
+* `#~~L~~text~~` #~~L~~lime~~
+* `#~~G~~text~~` #~~G~~green~~
+* `#~~TU~~text~~` #~~TU~~turquoise~~
+* `#~~T~~text~~` #~~T~~teal~~
+* `#~~C~~text~~` #~~C~~cyan~~
+* `#~~B~~text~~` #~~B~~blue~~
+* `#~~PR~~text~~` #~~PR~~purple~~
+* `#~~PK~~text~~` #~~PK~~pink~~
+* `#~~W~~text~~` #~~W~~white~~
+* `#~~FG~~text~~` #~~FG~~fog~~
+* `#~~SL~~text~~` #~~SL~~slate~~
+* `#~~BK~~text~~` #~~BK~~black~~
+
+## Enamel chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: a glazed enamel badge: solid color, a white inner edge, a thin colored outline and a flat gloss across the top half! Written `#!!COLOR!!text!!`, in the same 16 colors as the Aero chips:
+
+* `#!!R!!text!!` #!!R!!red!!
+* `#!!O!!text!!` #!!O!!orange!!
+* `#!!GL!!text!!` #!!GL!!gold!!
+* `#!!Y!!text!!` #!!Y!!yellow!!
+* `#!!L!!text!!` #!!L!!lime!!
+* `#!!G!!text!!` #!!G!!green!!
+* `#!!TU!!text!!` #!!TU!!turquoise!!
+* `#!!T!!text!!` #!!T!!teal!!
+* `#!!C!!text!!` #!!C!!cyan!!
+* `#!!B!!text!!` #!!B!!blue!!
+* `#!!PR!!text!!` #!!PR!!purple!!
+* `#!!PK!!text!!` #!!PK!!pink!!
+* `#!!W!!text!!` #!!W!!white!!
+* `#!!FG!!text!!` #!!FG!!fog!!
+* `#!!SL!!text!!` #!!SL!!slate!!
+* `#!!BK!!text!!` #!!BK!!black!!
+
+## Soda chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: a fizzy drink: color with small bubbles of light rising through it! Written `#::COLOR::text::`, in the same 16 colors as the Aero chips:
+
+* `#::R::text::` #::R::red::
+* `#::O::text::` #::O::orange::
+* `#::GL::text::` #::GL::gold::
+* `#::Y::text::` #::Y::yellow::
+* `#::L::text::` #::L::lime::
+* `#::G::text::` #::G::green::
+* `#::TU::text::` #::TU::turquoise::
+* `#::T::text::` #::T::teal::
+* `#::C::text::` #::C::cyan::
+* `#::B::text::` #::B::blue::
+* `#::PR::text::` #::PR::purple::
+* `#::PK::text::` #::PK::pink::
+* `#::W::text::` #::W::white::
+* `#::FG::text::` #::FG::fog::
+* `#::SL::text::` #::SL::slate::
+* `#::BK::text::` #::BK::black::
+
+## Ripple chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: rings of light spreading out from the left edge, like a drop landing in water! Written `#^^COLOR^^text^^`, in the same 16 colors as the Aero chips:
+
+* `#^^R^^text^^` #^^R^^red^^
+* `#^^O^^text^^` #^^O^^orange^^
+* `#^^GL^^text^^` #^^GL^^gold^^
+* `#^^Y^^text^^` #^^Y^^yellow^^
+* `#^^L^^text^^` #^^L^^lime^^
+* `#^^G^^text^^` #^^G^^green^^
+* `#^^TU^^text^^` #^^TU^^turquoise^^
+* `#^^T^^text^^` #^^T^^teal^^
+* `#^^C^^text^^` #^^C^^cyan^^
+* `#^^B^^text^^` #^^B^^blue^^
+* `#^^PR^^text^^` #^^PR^^purple^^
+* `#^^PK^^text^^` #^^PK^^pink^^
+* `#^^W^^text^^` #^^W^^white^^
+* `#^^FG^^text^^` #^^FG^^fog^^
+* `#^^SL^^text^^` #^^SL^^slate^^
+* `#^^BK^^text^^` #^^BK^^black^^
+
+## Peel chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: a sticker with its bottom corner peeled back! Written `#&&COLOR&&text&&`, in the same 16 colors as the Aero chips:
+
+* `#&&R&&text&&` #&&R&&red&&
+* `#&&O&&text&&` #&&O&&orange&&
+* `#&&GL&&text&&` #&&GL&&gold&&
+* `#&&Y&&text&&` #&&Y&&yellow&&
+* `#&&L&&text&&` #&&L&&lime&&
+* `#&&G&&text&&` #&&G&&green&&
+* `#&&TU&&text&&` #&&TU&&turquoise&&
+* `#&&T&&text&&` #&&T&&teal&&
+* `#&&C&&text&&` #&&C&&cyan&&
+* `#&&B&&text&&` #&&B&&blue&&
+* `#&&PR&&text&&` #&&PR&&purple&&
+* `#&&PK&&text&&` #&&PK&&pink&&
+* `#&&W&&text&&` #&&W&&white&&
+* `#&&FG&&text&&` #&&FG&&fog&&
+* `#&&SL&&text&&` #&&SL&&slate&&
+* `#&&BK&&text&&` #&&BK&&black&&
+
+## Opal chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: a milky gemstone with soft clouds of light inside! Written `#++COLOR++text++`, in the same 16 colors as the Aero chips:
+
+* `#++R++text++` #++R++red++
+* `#++O++text++` #++O++orange++
+* `#++GL++text++` #++GL++gold++
+* `#++Y++text++` #++Y++yellow++
+* `#++L++text++` #++L++lime++
+* `#++G++text++` #++G++green++
+* `#++TU++text++` #++TU++turquoise++
+* `#++T++text++` #++T++teal++
+* `#++C++text++` #++C++cyan++
+* `#++B++text++` #++B++blue++
+* `#++PR++text++` #++PR++purple++
+* `#++PK++text++` #++PK++pink++
+* `#++W++text++` #++W++white++
+* `#++FG++text++` #++FG++fog++
+* `#++SL++text++` #++SL++slate++
+* `#++BK++text++` #++BK++black++
+
+## Quilt chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: a quilted label: diamond stitching across it and a dashed stitch line just inside the edge! Written `#((COLOR((text((`, in the same 16 colors as the Aero chips:
+
+* `#((R((text((` #((R((red((
+* `#((O((text((` #((O((orange((
+* `#((GL((text((` #((GL((gold((
+* `#((Y((text((` #((Y((yellow((
+* `#((L((text((` #((L((lime((
+* `#((G((text((` #((G((green((
+* `#((TU((text((` #((TU((turquoise((
+* `#((T((text((` #((T((teal((
+* `#((C((text((` #((C((cyan((
+* `#((B((text((` #((B((blue((
+* `#((PR((text((` #((PR((purple((
+* `#((PK((text((` #((PK((pink((
+* `#((W((text((` #((W((white((
+* `#((FG((text((` #((FG((fog((
+* `#((SL((text((` #((SL((slate((
+* `#((BK((text((` #((BK((black((
+
+## Polka chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: a pattern of small white dots over a glossy gradient! Written `#))COLOR))text))`, in the same 16 colors as the Aero chips:
+
+* `#))R))text))` #))R))red))
+* `#))O))text))` #))O))orange))
+* `#))GL))text))` #))GL))gold))
+* `#))Y))text))` #))Y))yellow))
+* `#))L))text))` #))L))lime))
+* `#))G))text))` #))G))green))
+* `#))TU))text))` #))TU))turquoise))
+* `#))T))text))` #))T))teal))
+* `#))C))text))` #))C))cyan))
+* `#))B))text))` #))B))blue))
+* `#))PR))text))` #))PR))purple))
+* `#))PK))text))` #))PK))pink))
+* `#))W))text))` #))W))white))
+* `#))FG))text))` #))FG))fog))
+* `#))SL))text))` #))SL))slate))
+* `#))BK))text))` #))BK))black))
+
+## Silk chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: fabric with soft diagonal waves of sheen! Written `#%%COLOR%%text%%`, in the same 16 colors as the Aero chips:
+
+* `#%%R%%text%%` #%%R%%red%%
+* `#%%O%%text%%` #%%O%%orange%%
+* `#%%GL%%text%%` #%%GL%%gold%%
+* `#%%Y%%text%%` #%%Y%%yellow%%
+* `#%%L%%text%%` #%%L%%lime%%
+* `#%%G%%text%%` #%%G%%green%%
+* `#%%TU%%text%%` #%%TU%%turquoise%%
+* `#%%T%%text%%` #%%T%%teal%%
+* `#%%C%%text%%` #%%C%%cyan%%
+* `#%%B%%text%%` #%%B%%blue%%
+* `#%%PR%%text%%` #%%PR%%purple%%
+* `#%%PK%%text%%` #%%PK%%pink%%
+* `#%%W%%text%%` #%%W%%white%%
+* `#%%FG%%text%%` #%%FG%%fog%%
+* `#%%SL%%text%%` #%%SL%%slate%%
+* `#%%BK%%text%%` #%%BK%%black%%
+
+## Vignette chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: a spotlight from the top: bright in the middle and the color deepening toward the edges! Written `#|;COLOR|;text|;`, in the same 16 colors as the Aero chips:
+
+* `#|;R|;text|;` #|;R|;red|;
+* `#|;O|;text|;` #|;O|;orange|;
+* `#|;GL|;text|;` #|;GL|;gold|;
+* `#|;Y|;text|;` #|;Y|;yellow|;
+* `#|;L|;text|;` #|;L|;lime|;
+* `#|;G|;text|;` #|;G|;green|;
+* `#|;TU|;text|;` #|;TU|;turquoise|;
+* `#|;T|;text|;` #|;T|;teal|;
+* `#|;C|;text|;` #|;C|;cyan|;
+* `#|;B|;text|;` #|;B|;blue|;
+* `#|;PR|;text|;` #|;PR|;purple|;
+* `#|;PK|;text|;` #|;PK|;pink|;
+* `#|;W|;text|;` #|;W|;white|;
+* `#|;FG|;text|;` #|;FG|;fog|;
+* `#|;SL|;text|;` #|;SL|;slate|;
+* `#|;BK|;text|;` #|;BK|;black|;
+
+## Pane chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: a window pane with a hard diagonal reflection across the upper left! Written `#=;COLOR=;text=;`, in the same 16 colors as the Aero chips:
+
+* `#=;R=;text=;` #=;R=;red=;
+* `#=;O=;text=;` #=;O=;orange=;
+* `#=;GL=;text=;` #=;GL=;gold=;
+* `#=;Y=;text=;` #=;Y=;yellow=;
+* `#=;L=;text=;` #=;L=;lime=;
+* `#=;G=;text=;` #=;G=;green=;
+* `#=;TU=;text=;` #=;TU=;turquoise=;
+* `#=;T=;text=;` #=;T=;teal=;
+* `#=;C=;text=;` #=;C=;cyan=;
+* `#=;B=;text=;` #=;B=;blue=;
+* `#=;PR=;text=;` #=;PR=;purple=;
+* `#=;PK=;text=;` #=;PK=;pink=;
+* `#=;W=;text=;` #=;W=;white=;
+* `#=;FG=;text=;` #=;FG=;fog=;
+* `#=;SL=;text=;` #=;SL=;slate=;
+* `#=;BK=;text=;` #=;BK=;black=;
+
+## Flare chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: a pale pill with a small star of light at one end and a thin flash line through it! Written `#}}COLOR}}text}}`, in the same 16 colors as the Aero chips:
+
+* `#}}R}}text}}` #}}R}}red}}
+* `#}}O}}text}}` #}}O}}orange}}
+* `#}}GL}}text}}` #}}GL}}gold}}
+* `#}}Y}}text}}` #}}Y}}yellow}}
+* `#}}L}}text}}` #}}L}}lime}}
+* `#}}G}}text}}` #}}G}}green}}
+* `#}}TU}}text}}` #}}TU}}turquoise}}
+* `#}}T}}text}}` #}}T}}teal}}
+* `#}}C}}text}}` #}}C}}cyan}}
+* `#}}B}}text}}` #}}B}}blue}}
+* `#}}PR}}text}}` #}}PR}}purple}}
+* `#}}PK}}text}}` #}}PK}}pink}}
+* `#}}W}}text}}` #}}W}}white}}
+* `#}}FG}}text}}` #}}FG}}fog}}
+* `#}}SL}}text}}` #}}SL}}slate}}
+* `#}}BK}}text}}` #}}BK}}black}}
+
+## Cap chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: a pale label with a solid colored cap and a small bright dot at the left end! Written `#~;COLOR~;text~;`, in the same 16 colors as the Aero chips:
+
+* `#~;R~;text~;` #~;R~;red~;
+* `#~;O~;text~;` #~;O~;orange~;
+* `#~;GL~;text~;` #~;GL~;gold~;
+* `#~;Y~;text~;` #~;Y~;yellow~;
+* `#~;L~;text~;` #~;L~;lime~;
+* `#~;G~;text~;` #~;G~;green~;
+* `#~;TU~;text~;` #~;TU~;turquoise~;
+* `#~;T~;text~;` #~;T~;teal~;
+* `#~;C~;text~;` #~;C~;cyan~;
+* `#~;B~;text~;` #~;B~;blue~;
+* `#~;PR~;text~;` #~;PR~;purple~;
+* `#~;PK~;text~;` #~;PK~;pink~;
+* `#~;W~;text~;` #~;W~;white~;
+* `#~;FG~;text~;` #~;FG~;fog~;
+* `#~;SL~;text~;` #~;SL~;slate~;
+* `#~;BK~;text~;` #~;BK~;black~;
+
+## Rain chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: wet glass: a pale pane with a few small raindrops on it! Written `#,,COLOR,,text,,`, in the same 16 colors as the Aero chips:
+
+* `#,,R,,text,,` #,,R,,red,,
+* `#,,O,,text,,` #,,O,,orange,,
+* `#,,GL,,text,,` #,,GL,,gold,,
+* `#,,Y,,text,,` #,,Y,,yellow,,
+* `#,,L,,text,,` #,,L,,lime,,
+* `#,,G,,text,,` #,,G,,green,,
+* `#,,TU,,text,,` #,,TU,,turquoise,,
+* `#,,T,,text,,` #,,T,,teal,,
+* `#,,C,,text,,` #,,C,,cyan,,
+* `#,,B,,text,,` #,,B,,blue,,
+* `#,,PR,,text,,` #,,PR,,purple,,
+* `#,,PK,,text,,` #,,PK,,pink,,
+* `#,,W,,text,,` #,,W,,white,,
+* `#,,FG,,text,,` #,,FG,,fog,,
+* `#,,SL,,text,,` #,,SL,,slate,,
+* `#,,BK,,text,,` #,,BK,,black,,
+
+## Slide chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: the color sliding sideways from solid to pale, with a rounded shine along the top! Written `#--COLOR--text--`, in the same 16 colors as the Aero chips:
+
+* `#--R--text--` #--R--red--
+* `#--O--text--` #--O--orange--
+* `#--GL--text--` #--GL--gold--
+* `#--Y--text--` #--Y--yellow--
+* `#--L--text--` #--L--lime--
+* `#--G--text--` #--G--green--
+* `#--TU--text--` #--TU--turquoise--
+* `#--T--text--` #--T--teal--
+* `#--C--text--` #--C--cyan--
+* `#--B--text--` #--B--blue--
+* `#--PR--text--` #--PR--purple--
+* `#--PK--text--` #--PK--pink--
+* `#--W--text--` #--W--white--
+* `#--FG--text--` #--FG--fog--
+* `#--SL--text--` #--SL--slate--
+* `#--BK--text--` #--BK--black--
+
+## Bokeh chips
+
+A chip that sits beside the Bubble, Aero and Rim chips: soft out-of-focus circles of light floating over a deep color! Written `#]]COLOR]]text]]`, in the same 16 colors as the Aero chips:
+
+* `#]]R]]text]]` #]]R]]red]]
+* `#]]O]]text]]` #]]O]]orange]]
+* `#]]GL]]text]]` #]]GL]]gold]]
+* `#]]Y]]text]]` #]]Y]]yellow]]
+* `#]]L]]text]]` #]]L]]lime]]
+* `#]]G]]text]]` #]]G]]green]]
+* `#]]TU]]text]]` #]]TU]]turquoise]]
+* `#]]T]]text]]` #]]T]]teal]]
+* `#]]C]]text]]` #]]C]]cyan]]
+* `#]]B]]text]]` #]]B]]blue]]
+* `#]]PR]]text]]` #]]PR]]purple]]
+* `#]]PK]]text]]` #]]PK]]pink]]
+* `#]]W]]text]]` #]]W]]white]]
+* `#]]FG]]text]]` #]]FG]]fog]]
+* `#]]SL]]text]]` #]]SL]]slate]]
+* `#]]BK]]text]]` #]]BK]]black]]
+
 ## Tide chips
 
 A glossy chip that sits beside the Bubble, Aero and Rim chips: clear glass at the top with the color pooling at the bottom, a colored border and a small shine. It is the Bubble chip turned over in spirit! Written `#!COLOR!text!`, in the same 16 colors as the Aero chips:
