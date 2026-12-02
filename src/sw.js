@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'a698708715aa';
+const VERSION = 'ccb7b381907b';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","a2e2b6ca5a"],
@@ -678,7 +678,7 @@ const CORE = [["/","a2e2b6ca5a"],
   ["/writeout/writeout-pro.js?v=20261121","caccf13976"],
   ["/writeout/writeout-templates.js?v=20261223a","f47f167065"],
   ["/writeout/writeout-utensils.css?v=20261401h","df2e0daf45"],
-  ["/writeout/writeout-utensils.js?v=20261401l","42da1e2077"],
+  ["/writeout/writeout-utensils.js?v=20261401l","7f0c365ed1"],
   ["/writeout/zonerider-scene.js?v=20261204a","55039a28c7"],
   ["/yuzu/","66094a6d85"],
   ["/yuzu/app.js?v=20261227a","5c5d1ecb50"],
