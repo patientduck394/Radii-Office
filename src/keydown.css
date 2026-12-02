@@ -6659,23 +6659,57 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-wtpebble-chip{background:radial-gradient(ellipse at 50% 100%,var(--ae-c) 0 66%,transparent 70%) 4% 100%/13% 7px no-repeat,radial-gradient(ellipse at 50% 100%,var(--hx-c60) 0 66%,transparent 70%) 15% 100%/10% 7px no-repeat,radial-gradient(ellipse at 50% 100%,var(--ae-c) 0 66%,transparent 70%) 27% 100%/12% 7px no-repeat,radial-gradient(ellipse at 50% 100%,var(--hx-c60) 0 66%,transparent 70%) 65% 100%/11% 7px no-repeat,radial-gradient(ellipse at 50% 100%,var(--ae-c) 0 66%,transparent 70%) 77% 100%/13% 7px no-repeat,radial-gradient(ellipse at 50% 100%,var(--hx-c60) 0 66%,transparent 70%) 91% 100%/10% 7px no-repeat,linear-gradient(180deg,var(--hx-w1),var(--ae-l));border-radius:7px;box-shadow:inset 0 0 0 1px var(--hx-c40);padding:1px 14px 6px}
 
 /* ========================================================
-   TWO ORIGINAL EVERYDAY OBJECT AERO MARK CHIP COUSINS (eo), written ++COLOR<mark>text++: Zipper ++R:(text++, Battery Cell ++R.(text++.
-   Zipper (teeth along the bottom and a pull tab) and Battery Cell (a charge level and a terminal), each in the Aero chips' 16 colors (the .gel-aero-<color> classes).
+   TWO NEW PLAIN CHIP FAMILIES, in the 16 Aero colors: PUFF (#|C|text|, a matte pastel clay chip that looks inflated) and GRAIN (#~C~text~, a film-grain gradient chip).
+   Both are opaque (no see-through stops), so they look the same on light and dark pages.
    ======================================================== */
-.gel-eozipper-chip, .gel-eobattery-chip {
-  --mk-ink: color-mix(in srgb, var(--ae-e1) 75%, #000);
-  --hx-w1: color-mix(in srgb, var(--ae-l) 22%, #fff); --hx-w2: color-mix(in srgb, var(--ae-l) 48%, #fff); --hx-w3: color-mix(in srgb, var(--ae-l) 66%, #fff);
-  --hx-c36: color-mix(in srgb, var(--ae-c) 36%, transparent); --hx-c40: color-mix(in srgb, var(--ae-c) 40%, transparent); --hx-c45: color-mix(in srgb, var(--ae-c) 45%, transparent);
-  --hx-c50: color-mix(in srgb, var(--ae-c) 50%, transparent); --hx-c60: color-mix(in srgb, var(--ae-c) 60%, transparent);
-  position: relative; isolation: isolate; box-sizing: border-box; display: inline-flex !important; align-items: center; justify-content: center;
-  padding: 1px 9px; margin: 0 3px; border: 0; color: var(--mk-ink); font-weight: 700; line-height: 1.3; white-space: nowrap; vertical-align: middle; text-shadow: none;
-  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+.gel-puff-chip {
+  --pf-c: #93b8ff; --pf-i: #14306e;
+  position: relative; display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box;
+  padding: 2px 15px; margin: 0 3px; border: 0; border-radius: 999px; color: var(--pf-i); font-family: inherit; font-weight: 800; line-height: 1.3; white-space: nowrap; vertical-align: middle;
+  background: radial-gradient(130% 150% at 28% 8%, color-mix(in srgb, var(--pf-c) 45%, #fff) 0%, var(--pf-c) 52%, color-mix(in srgb, var(--pf-c) 84%, #000) 100%);
+  box-shadow: inset 2px 3px 4px rgba(255, 255, 255, .7), inset -3px -5px 8px color-mix(in srgb, var(--pf-c) 62%, #000 38%), 0 5px 9px color-mix(in srgb, var(--pf-c) 50%, transparent);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35); -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
-.gel-eozipper-chip.gel-aero-white, .gel-eobattery-chip.gel-aero-white { --ae-l: #ededed; --ae-c: #c9c9c9; }
-.gel-eozipper-chip.gel-aero-fog, .gel-eobattery-chip.gel-aero-fog { --ae-l: #d3d3d3; --ae-c: #a9a9a9; }
-.gel-eozipper-chip.gel-aero-black, .gel-eobattery-chip.gel-aero-black { --ae-l: #b8b8b8; --ae-c: #7a7a7a; color: #111111; }
-.gel-eozipper-chip{background:linear-gradient(180deg,rgba(255,255,255,.7),transparent 40%) 0 0/100% 100% no-repeat,linear-gradient(var(--ae-c),var(--ae-c)) 0 calc(100% - 5.5px)/calc(100% - 17px) 1px no-repeat,repeating-linear-gradient(90deg,var(--ae-c) 0 4px,transparent 4px 8px) 0 calc(100% - 8px)/calc(100% - 17px) 3px no-repeat,repeating-linear-gradient(90deg,transparent 0 4px,var(--ae-c) 4px 8px) 0 calc(100% - 4px)/calc(100% - 17px) 3px no-repeat,linear-gradient(180deg,#fff,var(--hx-w2)) calc(100% - 5px) calc(100% - 9px)/9px 7px no-repeat,linear-gradient(var(--ae-c),var(--ae-c)) calc(100% - 3px) calc(100% - 7px)/14px 11px no-repeat,linear-gradient(180deg,var(--hx-w2),var(--ae-l)) 0 0/100% 100% no-repeat;border-radius:9px;box-shadow:inset 0 0 0 1px var(--hx-c45);padding:1px 20px 10px 10px}
-.gel-eobattery-chip{background:linear-gradient(var(--ae-c),var(--ae-c)) 100% 50%/4px 38% no-repeat,repeating-linear-gradient(90deg,var(--hx-c40) 0 7px,transparent 7px 9px) 4px 50%/calc((100% - 14px) * .66) calc(100% - 10px) no-repeat,linear-gradient(180deg,var(--hx-w3),var(--hx-w1)) 2px 2px/calc(100% - 8px) calc(100% - 4px) no-repeat,linear-gradient(var(--ae-c),var(--ae-c)) 0 0/calc(100% - 4px) 100% no-repeat;border-radius:6px;padding:2px 15px 2px 11px}
+.gel-grain-chip {
+  --gr-a: #7aa8ff; --gr-b: #2656d6; --gr-i: #fff;
+  position: relative; display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box;
+  padding: 2px 13px; margin: 0 3px; border: 1px solid rgba(255, 255, 255, .45); border-radius: .55em; color: var(--gr-i); font-family: inherit; font-weight: 800; line-height: 1.3; white-space: nowrap; vertical-align: middle;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2790%27%20height=%2790%27%3E%3Cfilter%20id=%27n%27%20x=%270%27%20y=%270%27%20width=%27100%25%27%20height=%27100%25%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%27.85%27%20numOctaves=%272%27%20stitchTiles=%27stitch%27/%3E%3CfeColorMatrix%20values=%270%200%200%200%20.1%20%200%200%200%200%20.1%20%200%200%200%200%20.1%20%200%200%200%20.75%20-.18%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23n%29%27/%3E%3C/svg%3E") 0 0/90px 90px, linear-gradient(135deg, var(--gr-a) 0%, var(--gr-b) 100%);
+  box-shadow: 0 4px 9px color-mix(in srgb, var(--gr-b) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, .5);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .18); -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.gel-puff-red { --pf-c: #ff9a9a; --pf-i: #6b1414; }
+.gel-puff-orange { --pf-c: #ffb98a; --pf-i: #6b3410; }
+.gel-puff-gold { --pf-c: #ffd36e; --pf-i: #5c4100; }
+.gel-puff-yellow { --pf-c: #fbeb86; --pf-i: #594a00; }
+.gel-puff-lime { --pf-c: #c9ec82; --pf-i: #37500a; }
+.gel-puff-green { --pf-c: #94e3ab; --pf-i: #0f4a2b; }
+.gel-puff-turquoise { --pf-c: #83f0de; --pf-i: #0a4a42; }
+.gel-puff-teal { --pf-c: #86d9e8; --pf-i: #0b4452; }
+.gel-puff-cyan { --pf-c: #8ce6ff; --pf-i: #0a4358; }
+.gel-puff-blue { --pf-c: #9bbcff; --pf-i: #14306e; }
+.gel-puff-purple { --pf-c: #c8a9ff; --pf-i: #3d1a78; }
+.gel-puff-pink { --pf-c: #ffa8d2; --pf-i: #6e1245; }
+.gel-puff-white { --pf-c: #f6f6f8; --pf-i: #55565c; }
+.gel-puff-fog { --pf-c: #d8dadf; --pf-i: #40434a; }
+.gel-puff-slate { --pf-c: #adb5c2; --pf-i: #262c38; }
+.gel-puff-black { --pf-c: #686b74; --pf-i: #f4f4f6; }
+.gel-grain-red { --gr-a: #ff7a6b; --gr-b: #d4213d; --gr-i: #fff; }
+.gel-grain-orange { --gr-a: #ffb347; --gr-b: #f0661a; --gr-i: #fff; }
+.gel-grain-gold { --gr-a: #ffe066; --gr-b: #f2a900; --gr-i: #4a3200; }
+.gel-grain-yellow { --gr-a: #fff27a; --gr-b: #e8c600; --gr-i: #4a3d00; }
+.gel-grain-lime { --gr-a: #d6f26b; --gr-b: #7fc41a; --gr-i: #233a00; }
+.gel-grain-green { --gr-a: #6fe3a1; --gr-b: #12a36a; --gr-i: #fff; }
+.gel-grain-turquoise { --gr-a: #6ff2dc; --gr-b: #14b8a6; --gr-i: #053f38; }
+.gel-grain-teal { --gr-a: #5fd3e6; --gr-b: #0b8aa3; --gr-i: #fff; }
+.gel-grain-cyan { --gr-a: #7be8ff; --gr-b: #14a8d4; --gr-i: #05364a; }
+.gel-grain-blue { --gr-a: #7aa8ff; --gr-b: #2656d6; --gr-i: #fff; }
+.gel-grain-purple { --gr-a: #c39bff; --gr-b: #7a2fe0; --gr-i: #fff; }
+.gel-grain-pink { --gr-a: #ff9ccb; --gr-b: #e0338a; --gr-i: #fff; }
+.gel-grain-white { --gr-a: #ffffff; --gr-b: #d9dce3; --gr-i: #4a4d55; }
+.gel-grain-fog { --gr-a: #e4e6ea; --gr-b: #aeb3bd; --gr-i: #2f323a; }
+.gel-grain-slate { --gr-a: #aab3c4; --gr-b: #566179; --gr-i: #fff; }
+.gel-grain-black { --gr-a: #6b7080; --gr-b: #1b1d24; --gr-i: #fff; }
 /* kd-wrap:start */
 /* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (785 selectors). */
 .aero-glass-badge-chip,
@@ -6820,14 +6854,13 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-crystal-chip,
 .gel-dogear-chip,
 .gel-drop-chip,
-.gel-eobattery-chip,
-.gel-eozipper-chip,
 .gel-flag-chip,
 .gel-foil-chip,
 .gel-glaze-chip,
 .gel-gloss-chip,
 .gel-glossdew-chip,
 .gel-glosstube-chip,
+.gel-grain-chip,
 .gel-gummy-chip,
 .gel-hlband-chip,
 .gel-hlbrush-chip,
@@ -7024,6 +7057,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-pebble-chip,
 .gel-pill-chip,
 .gel-pixel-chip,
+.gel-puff-chip,
 .gel-rharrow-chip,
 .gel-rhbars-chip,
 .gel-rhbleed-chip,
