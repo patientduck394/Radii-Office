@@ -8,15 +8,9 @@
 <meta name="theme-color" content="#0284c7">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="../favicon-96.png">
-<link rel="stylesheet" href="builder.css?v=2">
+<style>html,body{height:100%;margin:0}body{background:#0f121c;color:#e8ecf6;font:600 16px DM Sans,system-ui,sans-serif}#gate{display:grid;place-items:center;height:100%;text-align:center;padding:20px}#gate[hidden]{display:none}</style>
 </head>
 <body>
-<script>
-/* Beta gate: the builder only opens for people who switched the beta on (visit ?beta=on once). */
-(function(){var on=false;try{if(/[?&]beta=on\b/.test(location.search))localStorage.setItem('omicron_beta','1');if(/[?&]beta=off\b/.test(location.search))localStorage.removeItem('omicron_beta');on=localStorage.getItem('omicron_beta')==='1';}catch(e){}
-if(!on){window.__NOBETA=1;document.write('<style>body{display:grid;place-items:center;background:#0f121c;color:#e8ecf6;font:600 16px system-ui;text-align:center}</style><div><h2>Omicron App Builder</h2><p>This is still in private beta, and it is not open yet!</p><p><a style="color:#38bdf8" href="../">Back to Omicron</a></p></div>');document.addEventListener('DOMContentLoaded',function(){});}})();
-</script>
-<script>if(window.__NOBETA){document.getElementById("app")&&0}</script>
 <div id="app">
   <header id="top">
     <a class="brand" href="../" title="Back to the Omicron page builder"><b>Omicron</b><span>App Builder</span><em class="beta">BETA</em></a>
@@ -32,6 +26,20 @@ if(!on){window.__NOBETA=1;document.write('<style>body{display:grid;place-items:c
   <section id="scripts"><div id="palette"></div><div id="canvas"><div id="canvas-in"></div><div class="empty" id="empty">Pick a node, then drag blocks here to give it a script!</div></div></section>
 </div>
 <input type="file" id="file" accept=".json,.omiapp,application/json" hidden>
-<script>if(!window.__NOBETA){document.write('<script src="runtime.js?v=1"><\/script><script src="builder.js?v=1"><\/script>');}</script>
+<div id="gate" hidden><div><h2>Omicron App Builder</h2><p id="gate-msg">Checking your Phosphor sign in...</p><p><a id="gate-link" href="https://phosphor.radii-office.com/" style="color:#38bdf8">Open Phosphor</a> &middot; <a href="../" style="color:#38bdf8">Back to Omicron</a></p></div></div>
+<script>
+/* The App Builder is private. Its code is not on this site: it comes from Phosphor, and only to people signed in there with an allowed account. */
+(function () {
+  var app = document.getElementById('app'), gate = document.getElementById('gate'), msg = document.getElementById('gate-msg');
+  app.style.display = 'none'; gate.hidden = false;
+  function say(t) { msg.textContent = t; }
+  fetch('https://phosphor.radii-office.com/api/omicron/bundle', { credentials: 'include' }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (o) {
+    if (!o.ok) { say(o.j && o.j.code === 'private' ? 'This is a private beta, and your Phosphor account is not on the list.' : 'Sign in to Phosphor on this browser first, then come back and refresh this page!'); return; }
+    var st = document.createElement('style'); st.textContent = o.j.css; document.head.appendChild(st);
+    gate.hidden = true; app.style.display = '';
+    var sc = document.createElement('script'); sc.textContent = o.j.js; document.body.appendChild(sc);
+  }).catch(function () { say('Could not reach Phosphor. Check your connection and refresh!'); });
+})();
+</script>
 </body>
 </html>
