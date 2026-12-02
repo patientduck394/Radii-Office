@@ -1,6 +1,9 @@
-<svg width="512" height="512"
-  
-  
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="148.82047mm"
+   height="148.82047mm"
    viewBox="0 0 148.82046 148.82046"
    version="1.1"
    id="svg1"
@@ -8,14 +11,14 @@
    xmlns:xlink="http://www.w3.org/1999/xlink"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg"
-  
-  ><defs
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"><defs
      id="defs1"><linearGradient
        id="linearGradient45"><stop
-         style="stop-color:#12c9fe;stop-opacity:1;"
+         style="stop-color:#12c2fe;stop-opacity:1;"
          offset="0.37459284"
          id="stop44" /><stop
-         style="stop-color:#54ffff;stop-opacity:1;"
+         style="stop-color:#54dfff;stop-opacity:1;"
          offset="1"
          id="stop45" /></linearGradient><linearGradient
        id="linearGradient6"><stop
@@ -33,10 +36,10 @@
          offset="1"
          id="stop5" /></linearGradient><linearGradient
        id="linearGradient1"><stop
-         style="stop-color:#02bf00;stop-opacity:1;"
+         style="stop-color:#00a6bf;stop-opacity:1;"
          offset="0.37459284"
          id="stop1" /><stop
-         style="stop-color:#7fff00;stop-opacity:1;"
+         style="stop-color:#00ddff;stop-opacity:1;"
          offset="1"
          id="stop2" /></linearGradient><clipPath
        clipPathUnits="userSpaceOnUse"
@@ -152,13 +155,13 @@
        gradientTransform="scale(0.9484804,1.054318)"
        gradientUnits="userSpaceOnUse"><stop
          offset="0%"
-         stop-color="#0285c7"
+         stop-color="#028ec7"
          id="stop1-5" /><stop
          offset="48%"
-         stop-color="#28bbb5"
+         stop-color="#28a2bb"
          id="stop2-4" /><stop
          offset="100%"
-         stop-color="#e5c753"
+         stop-color="#e59e53"
          id="stop3" /></linearGradient></defs><g
      id="layer1"
      transform="translate(-194.63148,-238.13147)" /><g
@@ -219,4 +222,11 @@
      cx="70.100494"
      cy="-137.74258"
      rx="92.171852"
-     ry="46.306435" /></svg>
+     ry="46.306435" /><metadata
+     id="metadata53"><rdf:RDF><cc:Work
+         rdf:about=""><cc:license
+           rdf:resource="http://creativecommons.org/publicdomain/zero/1.0/" /></cc:Work><cc:License
+         rdf:about="http://creativecommons.org/publicdomain/zero/1.0/"><cc:permits
+           rdf:resource="http://creativecommons.org/ns#Reproduction" /><cc:permits
+           rdf:resource="http://creativecommons.org/ns#Distribution" /><cc:permits
+           rdf:resource="http://creativecommons.org/ns#DerivativeWorks" /></cc:License></rdf:RDF></metadata></svg>
