@@ -408,6 +408,17 @@
 
     // Bullet styles! "* " is the round bullet; "- " a dash, "+ " a plus, ". " a ring, "~ " a diamond and "= " an arrow.
     const BL_CLS = { '*': '', '-': 'kd-bl-dash', '+': 'kd-bl-plus', '.': 'kd-bl-ring', '~': 'kd-bl-diamond', '=': 'kd-bl-arrow' };
+    // "[ ] text" and "[x] text" at the start of a list item turn it into a checkbox item (the box is drawn by CSS; clicking it ticks it)
+    function todoize(li) {
+        const first = li.firstChild;
+        if (!first || first.nodeType !== 3) return;
+        const m = /^\[( |x|X)\]\s?/.exec(first.nodeValue);
+        if (!m) return;
+        first.nodeValue = first.nodeValue.slice(m[0].length);
+        li.classList.add('kd-todo'); if (m[1] !== ' ') li.classList.add('done');
+        const cb = document.createElement('span'); cb.className = 'kd-cb'; cb.setAttribute('contenteditable', 'false'); cb.setAttribute('role', 'checkbox'); cb.setAttribute('aria-checked', m[1] !== ' ' ? 'true' : 'false');
+        li.insertBefore(cb, li.firstChild);
+    }
     const BL_MARK = (el) => { for (const k in BL_CLS) if (BL_CLS[k] && el.classList && el.classList.contains(BL_CLS[k])) return k; return '*'; };
         /* ``` code blocks: ```lang{style lines|Title} ... ``` (style = terminal mac dark paper blueprint neon ember gel diff) */
     const CODE_STYLES = ['terminal', 'mac', 'dark', 'paper', 'blueprint', 'neon', 'ember', 'gel', 'diff'];
@@ -497,7 +508,7 @@
                 const at = readAtTable(t, 0);
                 if (at && at.end === t.length) { endList(); out.push(ind(atTableHtml(at, opts))); continue; }
             }
-            if ((m = /^([*+\-.~=])\s+(\S.*)$/.exec(t))) { if (list && listCls !== BL_CLS[m[1]]) endList(); listCls = BL_CLS[m[1]]; (list = list || []).push('<li>' + inline(m[2], opts) + '</li>'); continue; }
+            if ((m = /^([*+\-.~=])\s+(\S.*)$/.exec(t))) { if (list && listCls !== BL_CLS[m[1]]) endList(); listCls = BL_CLS[m[1]]; const tm = /^\[( |x|X)\]\s+(\S.*)$/.exec(m[2]); (list = list || []).push(tm ? '<li class="kd-todo' + (tm[1] === ' ' ? '' : ' done') + '"><span class="kd-cb" contenteditable="false" role="checkbox" aria-checked="' + (tm[1] === ' ' ? 'false' : 'true') + '"></span>' + inline(tm[2], opts) + '</li>' : '<li>' + inline(m[2], opts) + '</li>'); continue; }
             endList();
             if (!t) { out.push('<div><br></div>'); continue; }
             if ((m = /^\{\{([^{}]+)\}\}$/.exec(t)) && !INLINE_TAGS[tplName(m[1])]) { out.push(tplHtml(m[1], true)); continue; }
@@ -716,8 +727,9 @@
             }
             if (tag === 'UL' || tag === 'OL') {
                 Array.from(el.querySelectorAll('li')).forEach((li) => {
-                    const t = Array.from(li.childNodes).filter((c) => !(c.nodeType === 1 && /^(UL|OL)$/.test(c.tagName))).map(inlineText).join('').replace(/\n+/g, ' ').trim();
-                    if (t) push((el.tagName === 'UL' ? BL_MARK(el) : '*') + ' ' + t);
+                    const t = Array.from(li.childNodes).filter((c) => !(c.nodeType === 1 && (/^(UL|OL)$/.test(c.tagName) || c.classList.contains('kd-cb')))).map(inlineText).join('').replace(/\n+/g, ' ').trim();
+                    const box = li.classList.contains('kd-todo') ? (li.classList.contains('done') ? '[x] ' : '[ ] ') : '';
+                    if (t) push((el.tagName === 'UL' ? BL_MARK(el) : '*') + ' ' + box + t);
                 });
                 return;
             }
@@ -1451,8 +1463,9 @@
         const listLines = (ul) => {
             const out = [];
             Array.from(ul.children).filter((li) => li.tagName === 'LI').forEach((li) => {
-                const own = Array.from(li.childNodes).filter((c) => !(c.nodeType === 1 && /^(UL|OL)$/.test(c.tagName))).map(inlineText).join('').replace(/[\n\u200B]+/g, ' ').trim();
-                if (own) out.push(lineEl(BL_MARK(ul) + ' ' + own, li));
+                const own = Array.from(li.childNodes).filter((c) => !(c.nodeType === 1 && (/^(UL|OL)$/.test(c.tagName) || c.classList.contains('kd-cb')))).map(inlineText).join('').replace(/[\n\u200B]+/g, ' ').trim();
+                const box = li.classList.contains('kd-todo') ? (li.classList.contains('done') ? '[x] ' : '[ ] ') : '';
+                if (own) out.push(lineEl(BL_MARK(ul) + ' ' + box + own, li));
                 Array.from(li.children).filter((c) => /^(UL|OL)$/.test(c.tagName)).forEach((sub) => out.push(...listLines(sub)));
             });
             return out;
@@ -1590,6 +1603,7 @@
         }
         if ((m = /^\s*([*+\-.~=])\s+\S/.exec(text))) {
             const li = takeRest(make('li'), lead + 2);
+            todoize(li);
             const prev = b.previousElementSibling;
             const bcls = 'bulleted-list' + (BL_CLS[m[1]] ? ' ' + BL_CLS[m[1]] : '');
             if (prev && prev.tagName === 'UL' && prev.classList.contains('bulleted-list') && BL_MARK(prev) === m[1]) { prev.appendChild(li); b.remove(); }
@@ -2115,7 +2129,7 @@
         ['Chip', '#C#text#', '#C#a chip#', 'A gel chip in a color'], ['Spoiler', '*sp(text)', '*sp(hidden words)', 'Hidden until clicked'],
         ['Badge', '{badge Words | color | style | icon}', '{badge New | green}', 'A little label with a color and an icon'],
         ['Quote', '> text', '> A quote', 'A blockquote'], ['Callout quote', '!> text', '!> Careful!', 'A quote styled as a warning (also ?> >> %> and more)'],
-        ['Bullet', '- item', '- First\n- Second', 'A bullet list (also + . ~ = as other bullet marks)'], ['Indent', '| text', '| Indented line', 'One indent step'],
+        ['Checkbox (to do)', '- [ ] text', '- [ ] Buy milk', 'A checkbox item you can tick'], ['Checkbox (done)', '- [x] text', '- [x] Buy milk', 'A ticked checkbox item'], ['Bullet', '- item', '- First\n- Second', 'A bullet list (also + . ~ = as other bullet marks)'], ['Indent', '| text', '| Indented line', 'One indent step'],
         ['Divider', '---', '---', 'A horizontal line'], ['Styled divider', '::divider{style|Title}', '::divider{gel|Title}', 'A decorated divider with a title'],
         ['Page break', '::pagebreak', '::pagebreak', 'Start a new page'], ['Blank box', '::blank', '::blank', 'A fill-in box'], ['Table of contents', '::toc', '::toc', 'A contents list of your headings'],
         ['Table', '| a | b |', '| Name | Score |\n| Ada | 10 |', 'A table with pipes'], ['Code block', '```lang', '```js\nlet x = 1;\n```', 'A fenced code block; add {style|Title} for a styled one'],
@@ -2342,7 +2356,10 @@
         document.body.appendChild(ov);
         const input = ov.querySelector('input'), list = ov.querySelector('.rc-list'), tabsEl = ov.querySelector('.rc-tabs'), countEl = ov.querySelector('.rc-count');
         let filter = 'all', results = [], selIdx = 0;
-        const TABS = [['all', 'Everything'], ['syntax', 'Core syntax'], ['styles', 'Styles'], ['poolside', 'Poolside'], ['unique', 'Unique Styles'], ['docs', 'More from the docs']];
+        const TABS = [['all', 'Everything'], ['syntax', 'Core syntax'], ['styles', 'Styles'], ['chips', 'Chips'], ['aero', 'Aero chips'], ['rim', 'Rim chips'], ['gel', 'Gel styles'], ['marks', 'Mark chips'], ['hl', 'Highlights'], ['wobble', 'Wobble and jelly'], ['dark', 'Dark chips'], ['effects', 'Effects'], ['packs', 'Style packs'], ['poolside', 'Poolside'], ['unique', 'Unique Styles'], ['docs', 'More from the docs']];
+        // the category tabs filter by the style's category name; the first few filter by where the entry comes from
+        const TABP = { chips: (e) => /chip/i.test(e.cat || ''), aero: (e) => /aero/i.test(e.cat || ''), rim: (e) => /^rim/i.test(e.cat || ''), gel: (e) => /^gel|\bgel\b/i.test(e.cat || ''), marks: (e) => /mark/i.test(e.cat || ''), hl: (e) => /highlight|marker|select|underline|strike|^gel box|bracket|accent|halo|spotlight/i.test(e.cat || ''), wobble: (e) => /wobble|jelly/i.test(e.cat || ''), dark: (e) => /^dark|^midnight/i.test(e.cat || ''), effects: (e) => /effect|neon|glow/i.test(e.cat || ''), packs: (e) => /pack/i.test(e.cat || '') };
+        const tabOk = (e) => filter === 'all' || (TABP[filter] ? TABP[filter](e) : e.src === filter);
         tabsEl.innerHTML = TABS.map((t) => '<button type="button" class="rc-tab' + (t[0] === 'all' ? ' on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('');
         const close = () => { ov.remove(); rcOpen = null; document.removeEventListener('keydown', onKey, true); if (cv) cv.focus(); };
         const insert = (e) => { rcRemember(e.k); close(); if (!rcInsert(e, saved) && root.alert) root.alert('Click in the page first!'); };
@@ -2410,7 +2427,7 @@
             const loading = (rcUnique === null || rcDocs === null) ? ' · loading every style...' : '';
             let items, text;
             if (groupView) {
-                items = pool.filter((e) => e.cat === groupView && (filter === 'all' || e.src === filter));
+                items = pool.filter((e) => e.cat === groupView && tabOk(e));
                 const head = document.createElement('div');
                 head.className = 'rc-head';
                 head.innerHTML = '<button type="button" class="rc-act">← All groups</button><b>' + rcEsc(groupView) + '</b><span>' + items.length + ' styles</span>';
@@ -2421,11 +2438,11 @@
                 const rec = rcRecent().map((k) => pool.find((e) => e.k === k)).filter(Boolean);
                 const groups = new Map();
                 pool.forEach((e) => { if (filter !== 'all' && e.src !== filter) return; const k = e.src + '|' + e.cat; let g = groups.get(k); if (!g) groups.set(k, g = { name: e.cat, src: e.src, count: 0, first: e }); g.count++; });
-                items = rec.filter((e) => filter === 'all' || e.src === filter).concat(Array.from(groups.values()).map((g) => ({ group: g })));
+                items = rec.filter((e) => tabOk(e)).concat(Array.from(groups.values()).map((g) => ({ group: g })));
                 text = 'Recent picks, then every group (press Show all to list its styles)';
             } else {
                 const ql = raw.toLowerCase(), tokens = ql.split(/\s+/).filter(Boolean);
-                items = pool.map((e) => [rcScore(e, raw, ql, tokens), e]).filter((x) => x[0] > 0 && (filter === 'all' || x[1].src === filter)).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+                items = pool.map((e) => [rcScore(e, raw, ql, tokens), e]).filter((x) => x[0] > 0 && tabOk(x[1])).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
                 text = items.length + ' match' + (items.length === 1 ? '' : 'es');
             }
             countEl.textContent = text + loading;
@@ -2469,5 +2486,18 @@
     root.kdEmojiStrokes = emojiStrokes;
     root.kdEmojiSer = emojiSer;
     root.kdEmojiChip = emojiChip;
+    document.addEventListener('input', (e) => {
+        const cv = document.getElementById('wysiwyg-canvas');
+        if (!cv || !e.target || e.target !== cv && !cv.contains(e.target)) return;
+        cv.querySelectorAll('li.kd-todo').forEach((li) => { if (!li.querySelector(':scope > .kd-cb')) { li.classList.remove('done'); const cb = document.createElement('span'); cb.className = 'kd-cb'; cb.setAttribute('contenteditable', 'false'); cb.setAttribute('role', 'checkbox'); cb.setAttribute('aria-checked', 'false'); li.insertBefore(cb, li.firstChild); } });
+    });
+    document.addEventListener('click', (e) => {
+        const cb = e.target && e.target.closest && e.target.closest('.kd-cb');
+        const cv = document.getElementById('wysiwyg-canvas');
+        if (!cb || !cv || !cv.contains(cb)) return;       // only in the editor: a shown page keeps its boxes as they are
+        const li = cb.parentElement; if (!li) return;
+        const on = li.classList.toggle('done'); cb.setAttribute('aria-checked', on ? 'true' : 'false');
+        try { if (typeof autoSaveCanvasContent === 'function') autoSaveCanvasContent(); } catch (x) {}
+    });
     root.kdDoc = { recall: recallOpen, recallIndex: (cb) => rcLoadUnique(() => rcLoadDocs(() => cb(rcIndex))), inlineHtml: (t) => inline(t, { notes: {} }), sourceOf, parse, isKeydownText, formatLine: (c) => { try { return formatLine(c); } catch (e) { try { console.error('[Keydown] Enter formatting failed', e); root.kdLastError = e; } catch (x) {} return false; } }, inFence, skillToText, skillHtml, exitFormatting, styleCategories, styleMenu, applyStyle, unformat, reformat, checkKeydown, blockFromLine, blockOf, textToHtml, htmlToText, toEditorHtml, toEntry, toFileText, fromFileText, styleCss, atTableHtml: (spec, opts) => { const t = readAtTable(String(spec), 0); return t ? atTableHtml(t, Object.assign({ notes: {} }, opts)) : null; }, HL_COLORS };
 })(typeof window !== 'undefined' ? window : globalThis);
