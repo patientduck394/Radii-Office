@@ -1,0 +1,93 @@
+/* Palette: shapes, fills and the canvas renderer. The page on screen (DOM) and the picture you download (canvas) are drawn from the same data and the same shape paths. */
+(function () {
+  'use strict';
+  var PL = window.PL = window.PL || {};
+  // ---------- shapes: each makes an SVG path string in pixels for a box of w x h ----------
+  var rad = function (d) { return d * Math.PI / 180; };
+  function poly(pts) { return 'M' + pts.map(function (p) { return p[0].toFixed(2) + ' ' + p[1].toFixed(2); }).join('L') + 'Z'; }
+  function ngon(n, w, h, off) { var p = []; for (var i = 0; i < n; i++) { var a = rad(-90 + (360 / n) * i + (off || 0)); p.push([w / 2 + Math.cos(a) * w / 2, h / 2 + Math.sin(a) * h / 2]); } return poly(p); }
+  function star(n, w, h, inner) { var p = []; for (var i = 0; i < n * 2; i++) { var a = rad(-90 + (180 / n) * i), r = i % 2 ? inner : 1; p.push([w / 2 + Math.cos(a) * w / 2 * r, h / 2 + Math.sin(a) * h / 2 * r]); } return poly(p); }
+  function sc(d, w, h) { var k = 0; return d.replace(/-?\d*\.?\d+/g, function (m) { var v = parseFloat(m) * (k % 2 ? h : w) / 100; k++; return v.toFixed(2); }); }
+  function rr(w, h, r) { r = Math.max(0, Math.min(r || 0, w / 2, h / 2)); if (!r) return 'M0 0H' + w + 'V' + h + 'H0Z'; return 'M' + r + ' 0H' + (w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + w + ' ' + r + 'V' + (h - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (w - r) + ' ' + h + 'H' + r + 'A' + r + ' ' + r + ' 0 0 1 0 ' + (h - r) + 'V' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + r + ' 0Z'; }
+  var SHAPES = {
+    rect: { name: 'Square', d: function (w, h, r) { return rr(w, h, r); } },
+    round: { name: 'Rounded', d: function (w, h, r) { return rr(w, h, r == null ? Math.min(w, h) * 0.22 : r); } },
+    circle: { name: 'Circle', d: function (w, h) { return 'M0 ' + h / 2 + 'A' + w / 2 + ' ' + h / 2 + ' 0 1 1 ' + w + ' ' + h / 2 + 'A' + w / 2 + ' ' + h / 2 + ' 0 1 1 0 ' + h / 2 + 'Z'; } },
+    tri: { name: 'Triangle', d: function (w, h) { return poly([[w / 2, 0], [w, h], [0, h]]); } },
+    diamond: { name: 'Diamond', d: function (w, h) { return poly([[w / 2, 0], [w, h / 2], [w / 2, h], [0, h / 2]]); } },
+    pent: { name: 'Pentagon', d: function (w, h) { return ngon(5, w, h); } },
+    hex: { name: 'Hexagon', d: function (w, h) { return ngon(6, w, h, 30); } },
+    star: { name: 'Star', d: function (w, h) { return star(5, w, h, 0.42); } },
+    burst: { name: 'Burst', d: function (w, h) { return star(12, w, h, 0.78); } },
+    arrow: { name: 'Arrow', d: function (w, h) { return poly([[0, h * 0.33], [w * 0.6, h * 0.33], [w * 0.6, 0], [w, h / 2], [w * 0.6, h], [w * 0.6, h * 0.67], [0, h * 0.67]]); } },
+    heart: { name: 'Heart', d: function (w, h) { return sc('M50 92C20 70 4 52 4 33C4 17 16 8 29 8C39 8 46 13 50 21C54 13 61 8 71 8C84 8 96 17 96 33C96 52 80 70 50 92Z', w, h); } },
+    cross: { name: 'Plus', d: function (w, h) { var a = w * 0.34, b = h * 0.34; return poly([[a, 0], [w - a, 0], [w - a, b], [w, b], [w, h - b], [w - a, h - b], [w - a, h], [a, h], [a, h - b], [0, h - b], [0, b], [a, b]]); } },
+    bubble: { name: 'Speech', d: function (w, h) { var r = Math.min(w, h) * 0.2, b = h * 0.82; return 'M' + r + ' 0H' + (w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + w + ' ' + r + 'V' + (b - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (w - r) + ' ' + b + 'H' + w * 0.34 + 'L' + w * 0.16 + ' ' + h + 'L' + w * 0.2 + ' ' + b + 'H' + r + 'A' + r + ' ' + r + ' 0 0 1 0 ' + (b - r) + 'V' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + r + ' 0Z'; } },
+    ring: { name: 'Ring', evenodd: true, d: function (w, h) { var t = Math.min(w, h) * 0.22; return SHAPES.circle.d(w, h) + 'M' + t + ' ' + h / 2 + 'A' + (w / 2 - t) + ' ' + (h / 2 - t) + ' 0 1 0 ' + (w - t) + ' ' + h / 2 + 'A' + (w / 2 - t) + ' ' + (h / 2 - t) + ' 0 1 0 ' + t + ' ' + h / 2 + 'Z'; } },
+    blob: { name: 'Blob', d: function (w, h) { return sc('M50 4C70 2 94 16 96 42C98 66 80 96 52 96C26 96 4 78 4 52C4 26 28 6 50 4Z', w, h); } },
+    cloud: { name: 'Cloud', d: function (w, h) { return sc('M26 82C10 82 4 70 6 60C8 50 16 44 24 44C24 28 38 18 52 22C60 14 76 16 80 30C92 30 98 42 96 54C94 70 84 82 72 82Z', w, h); } },
+    drop: { name: 'Drop', d: function (w, h) { return sc('M50 4C50 4 90 44 90 66C90 86 72 96 50 96C28 96 10 86 10 66C10 44 50 4 50 4Z', w, h); } },
+    line: { name: 'Line', d: function (w, h) { return 'M0 0H' + w + 'V' + h + 'H0Z'; } }
+  };
+  PL.SHAPES = SHAPES;
+  PL.shapeD = function (e) { var s = SHAPES[e.shape] || SHAPES.rect; return s.d(Math.max(1, e.w), Math.max(1, e.h), e.radius); };
+  // ---------- gradients ----------
+  PL.gradLine = function (a, w, h) { var r = rad(a || 0), len = Math.abs(w * Math.sin(r)) + Math.abs(h * Math.cos(r)), dx = Math.sin(r) * len / 2, dy = -Math.cos(r) * len / 2; return [w / 2 - dx, h / 2 - dy, w / 2 + dx, h / 2 + dy]; };
+  PL.cssGrad = function (g) { return 'linear-gradient(' + (g.a || 0) + 'deg,' + g.c1 + ',' + g.c2 + ')'; };
+  // ---------- the canvas renderer ----------
+  var CACHE = PL.imgCache = PL.imgCache || {};
+  PL.loadImg = function (id, src) { if (CACHE[id] && CACHE[id].src === src) return CACHE[id].p; var im = new Image(), p = new Promise(function (ok) { im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; }); im.src = src; CACHE[id] = { src: src, p: p, im: im }; return p; };
+  function fillStyle(ctx, f, w, h) { if (f && typeof f === 'object') { var l = PL.gradLine(f.a, w, h), g = ctx.createLinearGradient(l[0], l[1], l[2], l[3]); g.addColorStop(0, f.c1); g.addColorStop(1, f.c2); return g; } return f || '#000'; }
+  function wrap(ctx, text, maxW) { var out = []; String(text).split('\n').forEach(function (para) { var words = para.split(' '), line = ''; words.forEach(function (wd, i) { var t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = wd; } else line = t; }); out.push(line); }); return out; }
+  PL.fontCss = function (e) { return (e.italic ? 'italic ' : '') + (e.bold ? '700 ' : '400 ') + e.size + 'px ' + PL.fontStack(e.font); };
+  PL.fontStack = function (f) { var F = PL.FONTS.filter(function (x) { return x[0] === f; })[0]; return F ? F[1] : f; };
+  function drawEl(ctx, e, imgs) {
+    ctx.save();
+    ctx.translate(e.x + e.w / 2, e.y + e.h / 2); ctx.rotate(rad(e.rot || 0)); if (e.flipX || e.flipY) ctx.scale(e.flipX ? -1 : 1, e.flipY ? -1 : 1); ctx.translate(-e.w / 2, -e.h / 2);
+    ctx.globalAlpha = e.opacity == null ? 1 : e.opacity;
+    if (e.shadow) { ctx.shadowColor = e.shadow.c; ctx.shadowBlur = e.shadow.b; ctx.shadowOffsetX = e.shadow.x; ctx.shadowOffsetY = e.shadow.y; }
+    if (e.type === 'shape') {
+      var p = new Path2D(PL.shapeD(e)), s = SHAPES[e.shape] || SHAPES.rect;
+      if (e.fill) { ctx.fillStyle = fillStyle(ctx, e.fill, e.w, e.h); ctx.fill(p, s.evenodd ? 'evenodd' : 'nonzero'); }
+      if (e.sw > 0 && e.stroke) { ctx.shadowColor = 'transparent'; ctx.lineWidth = e.sw; ctx.strokeStyle = e.stroke; ctx.lineJoin = 'round'; ctx.stroke(p); }
+    } else if (e.type === 'image') {
+      var im = imgs && imgs[e.id];
+      if (im) {
+        ctx.save(); ctx.clip(new Path2D(rr(e.w, e.h, e.radius || 0)));
+        if (e.filter && 'filter' in ctx) ctx.filter = PL.filterCss(e.filter);
+        var k = Math.max(e.w / im.width, e.h / im.height), dw = im.width * k, dh = im.height * k, z = e.zoom || 1; dw *= z; dh *= z;
+        ctx.drawImage(im, (e.w - dw) / 2 + (e.ox || 0), (e.h - dh) / 2 + (e.oy || 0), dw, dh); ctx.restore();
+      }
+    } else if (e.type === 'text') {
+      var txt = e.upper ? String(e.text).toUpperCase() : String(e.text);
+      ctx.font = PL.fontCss(e); ctx.fillStyle = fillStyle(ctx, e.color, e.w, e.h); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      if ('letterSpacing' in ctx) ctx.letterSpacing = (e.ls || 0) + 'px';
+      var lines = wrap(ctx, txt, e.w), lh = e.size * (e.lh || 1.2);
+      lines.forEach(function (ln, i) {
+        var tw = ctx.measureText(ln).width, x = e.align === 'center' ? (e.w - tw) / 2 : e.align === 'right' ? e.w - tw : 0, y = i * lh + lh / 2;
+        ctx.fillText(ln, x, y);
+        if (e.underline) { ctx.fillRect(x, y + e.size * 0.42, tw, Math.max(1, e.size / 18)); }
+      });
+    }
+    ctx.restore();
+  }
+  PL.filterCss = function (f) { return 'brightness(' + (f.br == null ? 100 : f.br) + '%) contrast(' + (f.co == null ? 100 : f.co) + '%) saturate(' + (f.sa == null ? 100 : f.sa) + '%) grayscale(' + (f.gs || 0) + '%) blur(' + (f.bl || 0) + 'px) sepia(' + (f.se || 0) + '%)'; };
+  PL.paintBg = function (ctx, pg) { var b = pg.bg || { t: 'solid', c: '#fff' }; ctx.fillStyle = b.t === 'grad' ? fillStyle(ctx, { a: b.a, c1: b.c1, c2: b.c2 }, pg.w, pg.h) : b.c; ctx.fillRect(0, 0, pg.w, pg.h); };
+  // a whole page as a canvas (scale 1 = the page's own pixels); images are loaded first
+  PL.renderPage = async function (pg, scale, imgSrc) {
+    var cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(pg.w * scale)); cv.height = Math.max(1, Math.round(pg.h * scale));
+    var ctx = cv.getContext('2d'); ctx.scale(scale, scale);
+    var imgs = {};
+    for (var i = 0; i < pg.els.length; i++) { var e = pg.els[i]; if (e.type === 'image') { var src = imgSrc(e); if (src) imgs[e.id] = await PL.loadImg(e.img || e.id, src); } }
+    PL.paintBg(ctx, pg);
+    pg.els.forEach(function (e) { if (!e.hidden) drawEl(ctx, e, imgs); });
+    return cv;
+  };
+  PL.FONTS = [
+    ['Inter', '"Inter","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif'], ['Georgia', 'Georgia,"Times New Roman",serif'], ['Palatino', '"Palatino Linotype",Palatino,"Book Antiqua",serif'],
+    ['Impact', 'Impact,"Arial Narrow Bold",sans-serif'], ['Trebuchet', '"Trebuchet MS",Verdana,sans-serif'], ['Verdana', 'Verdana,Geneva,sans-serif'], ['Futura', 'Futura,"Century Gothic","Trebuchet MS",sans-serif'],
+    ['Didot', 'Didot,"Bodoni MT","Times New Roman",serif'], ['Optima', 'Optima,Candara,"Segoe UI",sans-serif'], ['Baskerville', 'Baskerville,"Baskerville Old Face",Georgia,serif'], ['Courier', '"Courier New",Courier,monospace'],
+    ['Rounded', 'ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif'], ['Handwriting', '"Bradley Hand","Segoe Print","Comic Sans MS",cursive'], ['Marker', '"Marker Felt","Chalkboard SE","Comic Sans MS",cursive'],
+    ['Kubasta', 'Kubasta,"Trebuchet MS",sans-serif'], ['Monogram', 'Monogram,"Courier New",monospace'], ['Dyslexic', 'OpenDyslexic,"Comic Sans MS",sans-serif'], ['Iosevka', '"Iosevka Term",ui-monospace,Menlo,monospace']
+  ];
+})();

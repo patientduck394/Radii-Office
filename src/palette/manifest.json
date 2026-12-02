@@ -1,0 +1,1 @@
+{ "name": "Palette", "short_name": "Palette", "description": "A free design studio in your browser.", "start_url": "./", "display": "standalone", "background_color": "#14161f", "theme_color": "#7c5cff", "icons": [ { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" } ] }

@@ -87,13 +87,15 @@
         round: function (x, yb, w) { return ['M' + (x + 4.4) + ' ' + (yb - 1) + 'Q' + (x + 2) + ' ' + (yb + 9) + ' ' + (x + w / 2) + ' ' + (yb + 10.4) + 'Q' + (x + w - 2) + ' ' + (yb + 9) + ' ' + (x + w - 4.4) + ' ' + (yb - 1) + 'Z']; },
         double: function (x, yb, w) { var f = 'M' + (x + 2.8) + ' ' + (yb - 1) + 'V' + (yb + 4.6) + 'Q' + (x + 2.8) + ' ' + (yb + 9.4) + ' ' + (x + 6.6) + ' ' + (yb + 9) + 'L' + (x + w - 7) + ' ' + (yb + 7) + 'Q' + (x + w - 5.4) + ' ' + (yb + 6) + ' ' + (x + w - 5.6) + ' ' + (yb + 3.6) + 'V' + (yb - 1) + 'Z'; return [f, f]; },
         drop: function (x, yb, w) { var cx = x + w / 2; return ['M' + cx + ' ' + (yb + 12) + 'C' + (x + 1.5) + ' ' + (yb + 6) + ' ' + (x + 3) + ' ' + (yb - 1) + ' ' + (x + 4) + ' ' + (yb - 1) + 'H' + (x + w - 4) + 'C' + (x + w - 3) + ' ' + (yb - 1) + ' ' + (x + w - 1.5) + ' ' + (yb + 6) + ' ' + cx + ' ' + (yb + 12) + 'Z']; },
+        refdrop: function (x, yb, w) { var k = w / 30.45, f = function (v) { return +(v * k).toFixed(2); }; return ['M' + (x + f(6.88)) + ' ' + (yb + f(-2.86)) + 'V' + (yb + f(7.46)) + 'c0 0 ' + f(0.39) + ' ' + f(3.45) + ' ' + f(1.26) + ' ' + f(3.96) + 'c' + f(2.86) + ' ' + f(1.65) + ' ' + f(13.87) + ' ' + f(-2.54) + ' ' + f(13.87) + ' ' + f(-5.83) + 'V' + (yb + f(-2.86)) + 'Z']; },
         none: function () { return []; },
         spoon: function (x, yb, w) { return ['M' + (x + 4) + ' ' + (yb - 1) + 'Q' + (x + 0.5) + ' ' + (yb + 8) + ' ' + (x + w / 2) + ' ' + (yb + 11) + 'Q' + (x + w - 0.5) + ' ' + (yb + 8) + ' ' + (x + w - 4) + ' ' + (yb - 1) + 'Z']; }
     };
     // bands drawn inside the body (the body's clip path is k+K): flat, dome (glassy), double (a lighter strip under it), stripes, wave, dots, slant, glass (a long window)
-    function bandsOf(kind, K, c, x, y, w, h) {
-        var e = dk(c, 0.12), by = y + h * 0.34, st = ' stroke="' + e + '" stroke-opacity=".8" stroke-width="1.3" clip-path="url(#k' + K + ')"';
-        if (kind === 'dome') return domeOf(K, c, x, by - 1, w, 13);
+    function bandsOf(kind, K, c, x, y, w, h, o) {
+        o = o || {};
+        var e = dk(c, 0.12), by = y + h * (o.byf || 0.34), st = ' stroke="' + e + '" stroke-opacity=".8" stroke-width="1.3" clip-path="url(#k' + K + ')"';
+        if (kind === 'dome') return domeOf(K, c, x, by - 1, w, o.bh || 13);
         if (kind === 'double') return '<rect x="' + (x - 2) + '" y="' + (by + 10) + '" width="' + (w + 4) + '" height="4.4" fill="' + lt(c, 0.5) + '" clip-path="url(#k' + K + ')"/><rect x="' + (x - 2) + '" y="' + by + '" width="' + (w + 4) + '" height="10.6" fill="' + c + '" fill-opacity=".82"' + st + '/>';
         if (kind === 'stripes') return '<rect x="' + (x - 2) + '" y="' + (by - 3) + '" width="' + (w + 4) + '" height="4.4" fill="' + c + '" fill-opacity=".7"' + st + '/><rect x="' + (x - 2) + '" y="' + (by + 6) + '" width="' + (w + 4) + '" height="4.4" fill="' + c + '" fill-opacity=".7"' + st + '/>';
         if (kind === 'wave') return '<path d="M' + (x - 2) + ' ' + (by + 1) + 'q' + (w / 4 + 1) + ' -5 ' + (w / 2 + 1) + ' 0t' + (w / 2 + 1) + ' 0V' + (by + 12) + 'q' + (-w / 4 - 1) + ' -5 ' + (-w / 2 - 1) + ' 0t' + (-w / 2 - 1) + ' 0Z" fill="' + c + '" fill-opacity=".62"' + st + '/>';
@@ -106,7 +108,7 @@
         var x = o.x || 22, y = o.y == null ? 2 : o.y, w = o.w || 20, h = o.h || 47, r = o.r || 7, yb = y + h, tips = TIPS[o.tip || 'bullet'](x, yb, w);
         var out = '<defs>' + defsOf(K, c) + '</defs>' + (o.under ? o.under(c, K, x, y, w, h) : '');
         tips.forEach(function (d, i) { var back = tips.length > 1 && i < tips.length - 1; out += '<path d="' + d + '"' + (back ? ' transform="translate(3.4 1.6)"' : '') + ' fill="url(#t' + K + ')" fill-opacity="1" stroke="' + (back ? lt(c, 0.12) : dk(c, 0.14)) + '" stroke-opacity="1" stroke-width="' + (back ? 1.7 : 1.5) + '" stroke-linejoin="round"/>'; });
-        out += bodyOf(K, x, y, w, h, r) + bandsOf(o.band || 'flat', K, c, x, y, w, h);
+        out += bodyOf(K, x, y, w, h, r) + bandsOf(o.band || 'flat', K, c, x, y, w, h, o);
         if (o.cap) out += '<rect x="' + (x - 1) + '" y="' + (y - 1) + '" width="' + (w + 2) + '" height="' + o.cap + '" fill="' + c + '" fill-opacity=".85" clip-path="url(#k' + K + ')"/><rect x="' + x + '" y="' + (y + o.cap - 0.4) + '" width="' + w + '" height="1.2" fill="#fff" fill-opacity=".6" clip-path="url(#k' + K + ')"/>';
         if (o.lines) out += lineOf('M' + (x + 4) + ' ' + (y + 6) + 'h' + (w - 8)) + lineOf('M' + (x + 4) + ' ' + (yb - 6) + 'h' + (w - 8));
         out += rimOf(x, y, w, h, r);
@@ -121,7 +123,7 @@
         ['gb', 'Gel barrel', { x: 19, w: 26, r: 10, band: 'stripes', tip: 'bullet', h: 44 }, 'sweep', ''], ['gc', 'Gel cap', { band: 'flat', tip: 'chisel', cap: 9, clip: true }, 'sweep', ''], ['gh', 'Gel brush', { x: 23, w: 18, band: 'dome', tip: 'brush', cap: 6 }, 'brush', 'drip'],
         ['gr', 'Gel round', { x: 21, w: 22, r: 11, band: 'flat', tip: 'round' }, 'sweep', 'ring'], ['gk', 'Gel block', { x: 18, w: 28, r: 6, band: 'double', tip: 'wide', h: 44 }, 'sweep', ''], ['gl2', 'Gel slant', { band: 'slant', tip: 'bevel' }, 'zig', ''],
         ['gg', 'Gel glass', { band: 'glass', tip: 'bullet' }, 'sweep', 'spark'], ['gi', 'Gel slim chisel', { x: 25, w: 14, r: 6, band: 'flat', tip: 'chisel', lines: true }, 'zig', ''], ['go', 'Gel pillow', { x: 20, w: 24, r: 12, y: 6, h: 42, band: 'dome', tip: 'fan' }, 'brush', ''],
-        ['ge', 'Gel capsule', { x: 23, w: 18, r: 9, band: 'double', tip: 'bullet', cap: 8 }, 'sweep', 'ring'], ['gu', 'Gel tube', { x: 26, w: 12, r: 6, band: 'glass', tip: 'cone', h: 46 }, 'zig', 'spark'], ['gz', 'Gel drop pen', { band: 'dome', tip: 'double', cap: 7 }, 'brush', 'drip'],
+        ['ge', 'Gel capsule', { x: 23, w: 18, r: 9, band: 'double', tip: 'bullet', cap: 8 }, 'sweep', 'ring'], ['gu', 'Gel tube', { x: 26, w: 12, r: 6, band: 'glass', tip: 'cone', h: 46 }, 'zig', 'spark'], ['gz', 'Gel twin drop', { band: 'dome', tip: 'double', cap: 7 }, 'brush', 'drip'],
         ['ga', 'Gel duo', { band: 'double', tip: 'double', clip: true }, 'sweep', ''], ['gx', 'Gel stripe', { band: 'stripes', tip: 'cone', x: 24, w: 16 }, 'zig', ''], ['gy', 'Gel big wedge', { x: 18, w: 28, r: 9, band: 'slant', tip: 'chisel', h: 44, cap: 8 }, 'sweep', ''], ['gq', 'Gel soft wave', { x: 20, w: 24, r: 10, band: 'wave', tip: 'spoon', h: 45 }, 'brush', 'drip']
     ];
     // tools made to match Keydown styles: each carries a feature of the style it paints (selection handles, a rim ring, glass sheen, a check badge, a wobbly ring, a bubble wand, a toast tail, a circle, a dark gloss, a drop, an aqua blob)
@@ -136,7 +138,7 @@
         ['kt', 'Toast pen', { x: 14, w: 36, y: 4, h: 36, r: 9, band: 'double', tip: 'wide', over: function (c, K, x, y, w, h) { return '<path d="M' + (x + 8) + ' ' + (y + h - 1) + 'l-3.6 7.4 8-5.4z" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.4" stroke-linejoin="round"/>'; } }, 'sweep', ''],
         ['kc', 'Circle mark pen', { x: 25, w: 14, r: 7, band: 'flat', tip: 'cone', over: function (c, K, x, y, w, h) { return '<ellipse cx="32" cy="' + (y + h + 5) + '" rx="12" ry="5" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-opacity=".85"/><ellipse cx="32" cy="' + (y + h + 5) + '" rx="12" ry="5" fill="none" stroke="#fff" stroke-width=".8" stroke-opacity=".7"/>'; } }, 'lasso', ''],
         ['kd', 'Dark gel pen', { dark: true, band: 'dome', tip: 'bullet', cap: 7 }, 'sweep', 'spark'],
-        ['kp', 'Gel drop pen', { x: 24, w: 16, r: 8, band: 'dome', tip: 'drop', cap: 6 }, 'brush', 'drip'],
+        ['kp', 'Gel drop pen', { x: 22, w: 20, r: 7, y: 2, h: 50, band: 'dome', tip: 'refdrop', byf: 0.28, bh: 12.4, over: function (c, K, x, y, w, h) { var k = w / 30.45, yb = y + h; return '<ellipse cx="' + (x + 18.2 * k) + '" cy="' + (yb + 8.6 * k) + '" rx="' + (1.8 * k + 0.4) + '" ry="' + (1 * k + 0.2) + '" fill="#fff" transform="rotate(-24 ' + (x + 18.2 * k) + ' ' + (yb + 8.6 * k) + ')"/>'; } }, 'brush', 'drip'],
         ['kq', 'Aqua blob pen', { x: 21, w: 22, r: 11, band: 'double', tip: 'round', y: 4, h: 44, over: function (c, K, x, y, w, h) { return '<ellipse cx="' + (x + 6.6) + '" cy="' + (y + 7) + '" rx="4.6" ry="2.4" fill="#fff" fill-opacity=".9" transform="rotate(-30 ' + (x + 6.6) + ' ' + (y + 7) + ')"/><ellipse cx="' + (x + w / 2) + '" cy="' + (y + h - 6) + '" rx="' + (w / 2 - 4) + '" ry="3" fill="' + c + '" fill-opacity=".35"/>'; } }, 'sweep', 'ring']
     ];
     STYLE_TOOLS.forEach(function (g) { ART[g[0]] = function (c, K) { return gelTool(g[2], c, K); }; U.push([g[0], g[1], g[3], g[4]]); });
@@ -162,7 +164,7 @@
     var hls = [], st = Object.assign({ cur: '', speed: 1, anim: true }, (function () { try { return JSON.parse(localStorage.getItem(KEYS) || '{}') || {}; } catch (e) { return {}; } })());
     st.on = false;
     try { hls = (JSON.parse(localStorage.getItem(LIST) || '[]') || []).filter(function (h) { return h && h.id && h.s; }); } catch (e) { hls = []; }
-    var keep = function () { try { localStorage.setItem(KEYS, JSON.stringify({ cur: st.cur, speed: st.speed, anim: st.anim, seed3: !!st.seed3, seed4: !!st.seed4 })); localStorage.setItem(LIST, JSON.stringify(hls)); } catch (e) { } };
+    var keep = function () { try { localStorage.setItem(KEYS, JSON.stringify({ cur: st.cur, speed: st.speed, anim: st.anim, seed3: !!st.seed3, seed4: !!st.seed4, seed5: !!st.seed5 })); localStorage.setItem(LIST, JSON.stringify(hls)); } catch (e) { } };
     var hlOf = function (id) { return hls.filter(function (h) { return h.id === id; })[0] || null; };
     var curHl = function () { return st.cur === 'eraser' ? null : (hlOf(st.cur) || hls[0] || null); };
     function tintNow() { var h = curHl(); return st.cur === 'eraser' ? '#f4a3b5' : (h && h.tint) || '#3b82f6'; }
@@ -198,8 +200,15 @@
     }
     var starting = false;
     // one highlighter for each tool that was made for a Keydown style (Gel Selects, Rim chips, Aero chips, Aero Mark chips, Wobble Ring, Aero Bubble chips, Aero Toast, Circled Mark chips, Dark Gel chips, Gel Aqua chips)
-    var WANT4 = [['#C#text#-', 'Gel Selects', 'ks'], ['!!#C#text#', 'Rim Chips', 'kr'], ['++C+text++', 'Aero Chips', 'ka'], ['++C?text++', 'Aero Mark', 'km'], ['#/C-text-', 'Wobble Ring', 'kw'], ['++C!text++', 'Aero Bubble', 'kb'], ['++C~text++', 'Aero Toast', 'kt'], ['++C2text++', 'Circled Mark', 'kc'], ['~CPT~text~CPT~', 'Dark Gel', 'kd'], ['#@C@text@', 'Gel Aqua', 'kq'], ['#+C+text+', 'Drop pen', 'kp']];
+    var WANT4 = [['#C#text#-', 'Gel Selects', 'ks'], ['!!#C#text#', 'Rim Chips', 'kr'], ['++C+text++', 'Aero Chips', 'ka'], ['++C?text++', 'Aero Mark', 'km'], ['#/C-text-', 'Wobble Ring', 'kw'], ['++C!text++', 'Aero Bubble', 'kb'], ['++C~text++', 'Aero Toast', 'kt'], ['++C2text++', 'Circled Mark', 'kc'], ['~CPT~text~CPT~', 'Dark Gel', 'kd'], ['#@C@text@', 'Gel Aqua', 'kq']];
+    function seed5() {
+        if (st.seed5) return;
+        hls.forEach(function (h) { if (h.name === 'Gel Drops' && h.tool === 'fm') h.tool = 'kp'; });
+        hls = hls.filter(function (h) { return !(h.name === 'Drop pen' && h.tool === 'kp'); });
+        st.seed5 = true;
+    }
     function seed4() {
+        seed5();
         try {
             var all = []; window.kdDoc.styleCategories().forEach(function (c) { c.styles.forEach(function (x) { all.push(x); }); });
             WANT4.forEach(function (w) {
@@ -215,10 +224,10 @@
     }
     // a few starting highlighters, built from real Keydown styles (looked up by their syntax)
     function seed() {
-        if (starting || (st.seed3 && st.seed4) || !window.kdDoc || !window.kdDoc.styleCategories) return;
+        if (starting || (st.seed3 && st.seed4 && st.seed5) || !window.kdDoc || !window.kdDoc.styleCategories) return;
         starting = true;
         if (st.seed3) { seed4(); starting = false; return; }
-        var want = [['#C#text#', 'Gel Bubbles', 'ch'], ['#+C+text+', 'Gel Drops', 'fm'], ['#:C:text:', 'Gel Splits', 'gs'], ['!!#C#text#', 'Cyan bang', 'nn'], ['#PK#text#', 'Pink bubble', 'cr'], ['#G#text#', 'Green bubble', 'wc'], ['#B#text#', 'Blue bubble', 'gl']];
+        var want = [['#C#text#', 'Gel Bubbles', 'ch'], ['#+C+text+', 'Gel Drops', 'kp'], ['#:C:text:', 'Gel Splits', 'gs'], ['!!#C#text#', 'Cyan bang', 'nn'], ['#PK#text#', 'Pink bubble', 'cr'], ['#G#text#', 'Green bubble', 'wc'], ['#B#text#', 'Blue bubble', 'gl']];
         try {
             var all = []; window.kdDoc.styleCategories().forEach(function (c) { c.styles.forEach(function (x) { all.push(x); }); });
             var fresh = [];
