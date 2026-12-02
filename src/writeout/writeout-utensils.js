@@ -156,7 +156,7 @@
     var STYLE_TOOLS = [
         ['ks', 'Select pen', { ts: 'select', band: 'flat', tip: 'cone', x: 24, w: 16, over: function (c, K, x, y, w, h) { var by = y + h * 0.34; return '<path d="M' + x + ' ' + by + 'v-5" stroke="' + dkc(c) + '" stroke-width="1.4"/><circle cx="' + x + '" cy="' + (by - 6) + '" r="2.4" fill="' + c + '" stroke="' + dkc(c) + '" stroke-width="1.2"/><path d="M' + (x + w) + ' ' + (by + 11) + 'v5" stroke="' + dkc(c) + '" stroke-width="1.4"/><circle cx="' + (x + w) + '" cy="' + (by + 17) + '" r="2.4" fill="' + c + '" stroke="' + dkc(c) + '" stroke-width="1.2"/>'; } }, 'zig', ''],
         ['kr', 'Rim pen', { ts: 'rim', x: 20, w: 24, r: 10, band: 'stripes', tip: 'bullet', h: 45, over: function (c, K, x, y, w, h) { return '<rect x="' + (x + 3) + '" y="' + (y + 3) + '" width="' + (w - 6) + '" height="' + (h - 6) + '" rx="' + 7 + '" fill="none" stroke="' + c + '" stroke-opacity=".75" stroke-width="1.8"/>'; } }, 'sweep', 'ring'],
-        ['ka', 'Aero glass pen', { ts: 'aero', band: 'dome', tip: 'bevel', over: function (c, K, x, y, w, h) { return '<path d="M' + (x + 1.5) + ' ' + (y + 8) + 'Q' + (x + 1.5) + ' ' + (y + 1.5) + ' ' + (x + 8) + ' ' + (y + 1.5) + 'H' + (x + w - 3) + 'L' + (x + 2) + ' ' + (y + 30) + 'Z" fill="#fff" fill-opacity=".5"/><path d="M' + (x + w - 2.4) + ' ' + (y + 8) + 'L' + (x + w - 2.4) + ' ' + (y + h - 8) + '" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/>'; } }, 'sweep', 'spark'],
+        ['ka', 'Aero marker', { ts: 'aero', band: 'dome', tip: 'bevel', over: function (c, K, x, y, w, h) { return '<path d="M' + (x + 1.5) + ' ' + (y + 8) + 'Q' + (x + 1.5) + ' ' + (y + 1.5) + ' ' + (x + 8) + ' ' + (y + 1.5) + 'H' + (x + w - 3) + 'L' + (x + 2) + ' ' + (y + 30) + 'Z" fill="#fff" fill-opacity=".5"/><path d="M' + (x + w - 2.4) + ' ' + (y + 8) + 'L' + (x + w - 2.4) + ' ' + (y + h - 8) + '" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/>'; } }, 'sweep', 'spark'],
         ['km', 'Aero mark pen', { band: 'flat', tip: 'chisel', over: function (c, K, x, y, w, h) { var cx = x + w / 2, cy = y + h - 12; return '<circle cx="' + cx + '" cy="' + cy + '" r="5.6" fill="' + c + '" stroke="' + dkc(c) + '" stroke-width="1.4"/><path d="M' + (cx - 2.8) + ' ' + cy + 'l2.2 2.4 3.6-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'; } }, 'sweep', ''],
         ['kw', 'Wobble ring pen', { ts: 'ring', tip: 'round', band: 'none', over: function (c, K, x, y, w, h) { var by = y + h * 0.3, d = 'M' + (x - 1.5) + ' ' + by; for (var i = 0; i < 6; i++) d += 'q' + (w / 6 + 0.6) + ' ' + (i % 2 ? 3 : -3) + ' ' + ((w + 3) / 6) + ' 0'; d += 'v13'; for (var j = 0; j < 6; j++) d += 'q' + (-(w + 3) / 12 - 0.3) + ' ' + (j % 2 ? -3 : 3) + ' ' + (-(w + 3) / 6) + ' 0'; return '<path d="' + d + 'Z" fill="' + c + '" fill-opacity=".5" stroke="' + dkc(c) + '" stroke-width="1.5" stroke-linejoin="round" clip-path="url(#k' + K + ')"/>'; } }, 'brush', 'ring'],
         ['kb', 'Bubble wand', { x: 29, w: 6, r: 3, h: 38, tip: 'none', band: 'flat', under: function (c, K) { return '<circle cx="32" cy="48" r="10.5" fill="url(#t' + K + ')" fill-opacity=".38" stroke="' + dkc(c) + '" stroke-width="1.6"/><circle cx="32" cy="48" r="7.2" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.1"/><ellipse cx="27.6" cy="43.4" rx="3.2" ry="1.6" fill="#fff" transform="rotate(-35 27.6 43.4)"/><circle cx="46" cy="38" r="3.2" fill="none" stroke="' + dkc(c) + '" stroke-width="1.2"/><circle cx="17" cy="50" r="2.4" fill="none" stroke="' + dkc(c) + '" stroke-width="1.2"/>'; } }, 'sweep', 'ring'],
@@ -227,6 +227,22 @@
     }
     ART.kp = function (c, K) { return refPen('drop', c, K); };
     ART.gs = function (c, K) { return refPen('split', c, K); };
+
+    // The Aero marker (the tool of the Aero chips): the whole barrel is an Aero chip stood on its end, a glossy tube that is the color down to 60% of its height and melts into a light tint,
+    // a deep edge that is darker at the top, a rounded white sheen across the top, a pale band, and a soft gray shadow underneath. Its nib is a glossy slanted blade, a tip shape of its own.
+    TIPS.aeroblade = function (x, yb, w) { return ['M' + (x + 3) + ' ' + (yb - 1) + 'H' + (x + w - 3) + 'L' + (x + w - 1) + ' ' + (yb + 5.5) + 'L' + (x + w - 7.5) + ' ' + (yb + 11.5) + 'L' + (x + 2) + ' ' + (yb + 8.5) + 'Z']; };
+    ART.ka = function (c, K) {
+        var x = 22, y = 2, w = 20, h = 47, r = 8, yb = y + h, tip = TIPS.aeroblade(x, yb, w)[0];
+        var stops = function (a) { return a.map(function (q) { return '<stop offset="' + q[0] + '" stop-color="' + q[1] + '"' + (q[2] != null ? ' stop-opacity="' + q[2] + '"' : '') + '/>'; }).join(''); };
+        var defs = '<defs><linearGradient id="ba' + K + '" x1="0" y1="0" x2="0" y2="1">' + stops([[0, c], [0.6, c], [0.88, lt(c, 0.6)], [1, lt(c, 0.6)]]) + '</linearGradient>' +
+            '<linearGradient id="bs' + K + '" x1="0" y1="0" x2="0" y2="1">' + stops([[0, dk(c, 0.62)], [1, dk(c, 0.28)]]) + '</linearGradient>' +
+            '<linearGradient id="bh' + K + '" x1="0" y1="0" x2="0" y2="1">' + stops([[0, '#ffffff', 0.85], [0.3, '#ffffff', 0.85], [1, '#ffffff', 0.45]]) + '</linearGradient></defs>';
+        return defs + styledTip(K + 't', c, tip, 'aero') +
+            '<rect x="' + x + '" y="' + (y + 2.2) + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="#969696" fill-opacity=".5"/>' +
+            '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="url(#ba' + K + ')" stroke="url(#bs' + K + ')" stroke-width="2"/>' +
+            '<rect x="' + (x + 1.4) + '" y="' + (y + 9.5) + '" width="' + (w - 2.8) + '" height="3.2" fill="#ffffff" fill-opacity=".3"/>' +
+            '<rect x="' + (x + 2.6) + '" y="' + (y + 2.4) + '" width="' + (w - 5.2) + '" height="14" rx="6" fill="url(#bh' + K + ')"/>';
+    };
 
     // doc = the tool drawn over the page (or as the cursor): its tip is see-through there, so the words show through; in the menus the tip fades to white
     function paint(id, c, K, doc) { var t = ART[id](c, K); return doc ? t.replace(/fill-opacity="1"/g, 'fill-opacity=".6"') : t; }
