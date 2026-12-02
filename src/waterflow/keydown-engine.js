@@ -8368,7 +8368,7 @@ fn onstart():
                 '#kd-recall .rc-top svg{width:20px;height:20px;color:#8aa4ff;flex:none}' +
                 '#kd-recall input{flex:1;background:transparent;border:0;outline:0;color:#fff;font:600 18px "Inter",system-ui,sans-serif;min-width:0}#kd-recall input::placeholder{color:#7d86a6;font-weight:500}' +
                 '#kd-recall .rc-esc{font:600 11px system-ui;color:#7d86a6;border:1px solid #2d3350;border-radius:7px;padding:3px 7px}' +
-                '#kd-recall .rc-tabs{display:flex;gap:6px;padding:10px 16px 4px;flex-wrap:wrap}' +
+                '#kd-recall .rc-tabs{display:flex;gap:6px;padding:10px 16px 4px;flex-wrap:wrap}#kd-recall .rc-tabs button.rc-tab{flex:0 0 auto;width:auto;white-space:nowrap;line-height:1.2;padding:6px 13px;min-height:0;border-radius:999px}' +
                 '#kd-recall .rc-tab{border:1px solid #2d3350;background:transparent;color:#9aa3c4;border-radius:999px;padding:5px 12px;font:600 12px system-ui;cursor:pointer}#kd-recall .rc-tab:hover{background:#22273f;color:#fff}#kd-recall .rc-tab.on{background:#8aa4ff22;color:#cfd9ff;border-color:#8aa4ff88}' +
                 '#kd-recall .rc-list{overflow:auto;padding:8px 10px 12px;display:grid;gap:6px}' +
                 '#kd-recall .rc-item{display:grid;grid-template-columns:minmax(150px,200px) 1fr auto;gap:14px;align-items:center;padding:9px 10px;border-radius:14px;border:1px solid transparent;cursor:pointer;animation:rcPop .22s ease both}' +
@@ -8472,7 +8472,7 @@ fn onstart():
             } else if (!raw) {
                 const rec = rcRecent().map((k) => pool.find((e) => e.k === k)).filter(Boolean);
                 const groups = new Map();
-                pool.forEach((e) => { if (filter !== 'all' && e.src !== filter) return; const k = e.src + '|' + e.cat; let g = groups.get(k); if (!g) groups.set(k, g = { name: e.cat, src: e.src, count: 0, first: e }); g.count++; });
+                pool.forEach((e) => { if (!tabOk(e)) return; const k = e.src + '|' + e.cat; let g = groups.get(k); if (!g) groups.set(k, g = { name: e.cat, src: e.src, count: 0, first: e }); g.count++; });
                 items = rec.filter((e) => tabOk(e)).concat(Array.from(groups.values()).map((g) => ({ group: g })));
                 text = 'Recent picks, then every group (press Show all to list its styles)';
             } else {

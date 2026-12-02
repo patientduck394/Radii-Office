@@ -22,7 +22,7 @@ const APP_SHELL = [
   './radii-file.js?v=20261042',
   './radii-collab.js?v=20261202c',
   './radii-collab.css?v=20261042',
-  './amber-keydown.js?v=20261204a',
+  './amber-keydown.js?v=20261402a',
   './amber-annotate.js?v=20261204a',
   './collab-amber.js?v=20261019c',
   './manifest.json',

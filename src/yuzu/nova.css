@@ -662,3 +662,9 @@ body.tw-on #os-backstage input[type=text], body.tw-on #os-backstage input[type=n
 body.tw-on #os-backstage .os-dlg-btn, body.tw-on #os-backstage .os-btn, body.tw-on #os-backstage .os-bs-btn { background: color-mix(in srgb, var(--tw-accent) 14%, var(--tw-card)) !important; border: 1px solid var(--tw-accent) !important; color: var(--tw-accent) !important; box-shadow: none !important; text-shadow: none !important; }
 body.tw-on #os-backstage p, body.tw-on #os-backstage .os-note, body.tw-on #os-backstage label { color: inherit; }
 body.tw-on #os-backstage .os-note { color: var(--tw-dim) !important; }
+
+/* nova-print-hide: printing shows only the document, none of the floating Twilight/Nova controls */
+@media print {
+  html body[class] .kd-modes, html body[class] .wc-btn, html body .kd-modes, html body div.kd-modes, .tw, #tw-pill, #tw-foot, .kd-modes, .wc-btn, .wc-menu, .wu-prep, .wu-dock, .wu-pop, #doc-lock-overlay { display: none !important; }
+  html, body { background: #ffffff !important; }
+}

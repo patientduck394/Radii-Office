@@ -833,3 +833,9 @@ body.os-tw.tw-row-r.tw-m-br .kd-modes { right: 88px !important; }
 
 /* every stack of tools becomes part of the group's one line, so groups are the same height and nothing is scattered (a Font or Paragraph group keeps its own two lines) */
 #tw-tray .tw-stack { display: contents; }
+
+/* nova-print-hide: printing shows only the document, none of the floating Twilight/Nova controls */
+@media print {
+  html body[class] .kd-modes, html body[class] .wc-btn, html body .kd-modes, html body div.kd-modes, .tw, #tw-pill, #tw-foot, .kd-modes, .wc-btn, .wc-menu, .wu-prep, .wu-dock, .wu-pop, #doc-lock-overlay { display: none !important; }
+  html, body { background: #ffffff !important; }
+}
