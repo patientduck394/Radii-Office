@@ -3,10 +3,10 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'e044c6cfd6cd';
+const VERSION = '66abe16a1801';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
-const CORE = [["/","ed3c5a54c0"],
+const CORE = [["/","1faa764a36"],
   ["/404.html","01a3fdf43d"],
   ["/about.html","3402d9359b"],
   ["/amber/","2208faabc8"],
@@ -305,7 +305,7 @@ const CORE = [["/","ed3c5a54c0"],
   ["/imbuer/radii-images.js?v=20261131v","7a2dad017b"],
   ["/imbuer/ribbon.js?v=20261122j","8874c78eca"],
   ["/imbuer/style.css?v=20261122k","dea37cf29c"],
-  ["/index.html","ed3c5a54c0"],
+  ["/index.html","1faa764a36"],
   ["/inkpath/","53914abaa4"],
   ["/inkpath/animation.js?v=20261212d","c1b41975a3"],
   ["/inkpath/app.js?v=20261122a","7bb8a668f1"],
@@ -503,7 +503,7 @@ const CORE = [["/","ed3c5a54c0"],
   ["/overshare-link.js?v=20261329a","6b5212db3a"],
   ["/palette/","40042bc1e5"],
   ["/palette/app.js?v=1","ba0dfb70d5"],
-  ["/palette/favicon.svg","34ec6a4d6d"],
+  ["/palette/favicon.svg","fc13c847d6"],
   ["/palette/index.html","40042bc1e5"],
   ["/palette/manifest.json","68d5752b07"],
   ["/palette/render.js?v=1","b98e368676"],
