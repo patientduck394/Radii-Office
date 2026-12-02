@@ -120,6 +120,13 @@
         if (ts === 'aqua') return '<defs>' + lin('s', [[0, c], [0.62, lt(c, 0.7)], [1, W]]) + rad('g', 0.5, 0.2, 0.36, [[0, W, 0.85], [1, W, 0]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + dk(c, 0.22) + '" stroke-width="1.6" stroke-linejoin="round"') + P('fill="url(#g' + K + ')"') + inner(W, 2, 0.5);
         if (ts === 'select') return '<defs>' + lin('s', [[0, lt(c, 0.82)], [0.6, lt(c, 0.66)], [0.61, c, 0.9], [1, c, 0.9]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + dk(c, 0.2) + '" stroke-width="1.5" stroke-linejoin="round"') + inner(W, 1.6, 0.6);
         if (ts === 'ring') return '<defs>' + lin('s', [[0, lt(c, 0.9)], [1, lt(c, 0.75)]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + c + '" stroke-width="3" stroke-linejoin="round"') + inner(W, 2, 0.8);
+        if (ts === 'tide') return '<defs>' + lin('s', [[0, lt(c, 0.88)], [0.45, lt(c, 0.65)], [1, c]]) + lin('g', [[0, W, 0.9], [0.32, W, 0], [1, W, 0]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + dk(c, 0.2) + '" stroke-width="1.6" stroke-linejoin="round"') + P('fill="url(#g' + K + ')"') + inner(W, 1.6, 0.6);
+        if (ts === 'well') return '<defs>' + lin('s', [[0, lt(c, 0.5)], [1, lt(c, 0.88)]]) + lin('g', [[0, '#000', 0.3], [0.4, '#000', 0], [1, '#000', 0]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + lt(c, 0.3) + '" stroke-width="1.4" stroke-linejoin="round"') + inner(c, 3.6, 0.35) + P('fill="url(#g' + K + ')"');
+        if (ts === 'glint') return '<defs>' + lin('s', [[0, c], [1, dk(c, 0.2)]]) + '<linearGradient id="g' + K + '" x1="0" y1="0" x2="1" y2="0.4"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".8"/><stop offset=".55" stop-color="#fff" stop-opacity=".8"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>' + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + dk(c, 0.42) + '" stroke-width="1.8" stroke-linejoin="round"') + P('fill="url(#g' + K + ')"');
+        if (ts === 'backlit') return '<defs>' + lin('s', [[0, W], [1, lt(c, 0.88)]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + c + '" stroke-width="1.5" stroke-linejoin="round"') + inner(c, 4.2, 0.7);
+        if (ts === 'ring2') return '<defs>' + lin('s', [[0, lt(c, 0.9)], [1, lt(c, 0.76)]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + dk(c, 0.2) + '" stroke-width="2.6" stroke-linejoin="round"') + inner(W, 2.4, 0.95) + inner(lt(c, 0.3), 4.2, 0.4);
+        if (ts === 'obsidian') return '<defs>' + lin('s', [[0, mixc(c, '#1a1d27', 0.7)], [1, '#0b0d14']]) + lin('g', [[0, W, 0.24], [0.4, W, 0], [1, W, 0]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + c + '" stroke-width="1.4" stroke-linejoin="round"') + inner(c, 3.4, 0.5) + P('fill="url(#g' + K + ')"');
+        if (ts === 'prism') return '<defs>' + lin('s', [[0, W], [1, lt(c, 0.88)]]) + '<linearGradient id="sg' + K + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + c + '"/><stop offset="1" stop-color="' + mixc(c, '#ff4fb4', 0.6) + '"/></linearGradient>' + lin('g', [[0, W, 0.9], [0.3, W, 0], [1, W, 0]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="url(#sg' + K + ')" stroke-width="2.6" stroke-linejoin="round"') + P('fill="url(#g' + K + ')"');
         return '';
     }
     function gelTool(o, c, K) {
@@ -159,6 +166,14 @@
         ['kp', 'Gel drop pen', { ts: 'drop', x: 22, w: 20, r: 7, y: 2, h: 50, band: 'dome', tip: 'refdrop', nospec: true, byf: 0.28, bh: 12.4, over: function (c, K, x, y, w, h) { var k = w / 30.45, yb = y + h; return '<ellipse cx="' + (x + 15.4 * k) + '" cy="' + (yb + 7.4 * k) + '" rx="' + (1.8 * k + 0.4) + '" ry="' + (1 * k + 0.2) + '" fill="#fff" transform="rotate(-24 ' + (x + 15.4 * k) + ' ' + (yb + 7.4 * k) + ')"/>'; } }, 'brush', 'drip'],
         ['kq', 'Aqua blob pen', { ts: 'aqua', x: 21, w: 22, r: 11, band: 'double', tip: 'round', y: 4, h: 44, over: function (c, K, x, y, w, h) { return '<ellipse cx="' + (x + 6.6) + '" cy="' + (y + 7) + '" rx="4.6" ry="2.4" fill="#fff" fill-opacity=".9" transform="rotate(-30 ' + (x + 6.6) + ' ' + (y + 7) + ')"/><ellipse cx="' + (x + w / 2) + '" cy="' + (y + h - 6) + '" rx="' + (w / 2 - 4) + '" ry="3" fill="' + c + '" fill-opacity=".35"/>'; } }, 'sweep', 'ring']
     ];
+    // tools made for the newer Keydown chip families (Tide, Well, Glint, Backlit, Ring, Obsidian, Prism): the tip is painted like the chip
+    var NEWK = [
+        ['za', 'Tide pen', { ts: 'tide', band: 'double', tip: 'round' }, 'sweep', ''], ['zb', 'Well pen', { ts: 'well', band: 'flat', tip: 'bevel' }, 'sweep', ''],
+        ['zc', 'Glint pen', { ts: 'glint', band: 'glass', tip: 'bullet' }, 'zig', 'spark'], ['zd', 'Backlit pen', { ts: 'backlit', band: 'flat', tip: 'cone' }, 'brush', 'ring'],
+        ['ze', 'Ring pen', { ts: 'ring2', band: 'stripes', tip: 'round' }, 'sweep', 'ring'], ['zf', 'Obsidian pen', { ts: 'obsidian', dark: true, band: 'dome', tip: 'bullet' }, 'sweep', 'spark'],
+        ['zg', 'Prism pen', { ts: 'prism', band: 'dome', tip: 'chisel' }, 'zig', '']
+    ];
+    NEWK.forEach(function (g) { ART[g[0]] = function (c, K) { return gelTool(g[2], c, K); }; U.push([g[0], g[1], g[3], g[4]]); });
     STYLE_TOOLS.forEach(function (g) { ART[g[0]] = function (c, K) { return gelTool(g[2], c, K); }; U.push([g[0], g[1], g[3], g[4]]); });
     GENS.forEach(function (g) { ART[g[0]] = function (c, K) { return gelTool(g[2], c, K); }; U.push([g[0], g[1], g[3], g[4]]); });
     // the Gel split pen follows the third drawing of the reference: a bright opaque band with a lighter strip under it, and a two-layer tip
@@ -223,7 +238,7 @@
     var hls = [], st = Object.assign({ cur: '', speed: 1, anim: true }, (function () { try { return JSON.parse(localStorage.getItem(KEYS) || '{}') || {}; } catch (e) { return {}; } })());
     st.on = false;
     try { hls = (JSON.parse(localStorage.getItem(LIST) || '[]') || []).filter(function (h) { return h && h.id && h.s; }); } catch (e) { hls = []; }
-    var keep = function () { try { localStorage.setItem(KEYS, JSON.stringify({ cur: st.cur, speed: st.speed, anim: st.anim, seed3: !!st.seed3, seed4: !!st.seed4, seed5: !!st.seed5, groups: st.groups || [], grp: st.grp || '' })); localStorage.setItem(LIST, JSON.stringify(hls)); } catch (e) { } };
+    var keep = function () { try { localStorage.setItem(KEYS, JSON.stringify({ cur: st.cur, speed: st.speed, anim: st.anim, seed3: !!st.seed3, seed4: !!st.seed4, seed5: !!st.seed5, seed6: !!st.seed6, groups: st.groups || [], grp: st.grp || '' })); localStorage.setItem(LIST, JSON.stringify(hls)); } catch (e) { } };
     st.groups = Array.isArray(st.groups) ? st.groups.filter(function (g) { return g && g.id && g.name; }) : [];
     // your utensils are saved the moment anything changes, when you leave the page, and a change made in another tab is picked up here, so an old tab can never put back what you deleted
     var reloadFrom = function () { try { var k = JSON.parse(localStorage.getItem(KEYS) || '{}') || {}; st.groups = Array.isArray(k.groups) ? k.groups : []; st.grp = k.grp || ''; st.cur = k.cur || st.cur; hls = (JSON.parse(localStorage.getItem(LIST) || '[]') || []).filter(function (h) { return h && h.id && h.s; }); if (st.cur !== 'eraser' && !hlOf(st.cur)) st.cur = hls[0] ? hls[0].id : ''; if (typeof refresh === 'function') refresh(); } catch (e) { } };
@@ -276,6 +291,7 @@
     }
     function seed4() {
         seed5();
+        if (st.seed4) { seed6(); if (hls.length && (!st.cur || (st.cur !== 'eraser' && !hlOf(st.cur)))) st.cur = hls[0].id; keep(); refresh(); return; }
         try {
             var all = []; window.kdDoc.styleCategories().forEach(function (c) { c.styles.forEach(function (x) { all.push(x); }); });
             WANT4.forEach(function (w) {
@@ -287,11 +303,28 @@
             });
             st.seed4 = true;
         } catch (e) { }
+        seed6();
         if (hls.length && (!st.cur || (st.cur !== 'eraser' && !hlOf(st.cur)))) st.cur = hls[0].id; keep(); refresh();
+    }
+    // one highlighter for each tool made for the newer chip families; added once, and never again if you delete them
+    var WANT6 = [['#!C!text!', 'Tide', 'za'], ['#~C~text~', 'Well', 'zb'], ['#|C|text|', 'Glint', 'zc'], ['#=C=text=', 'Backlit', 'zd'], ['#<C<text<', 'Ring', 'ze'], ['#_C_text_', 'Obsidian', 'zf'], ['#$C$text$', 'Prism', 'zg']];
+    function seed6() {
+        if (st.seed6 || !window.kdDoc || !window.kdDoc.styleCategories) return;
+        try {
+            var all = []; window.kdDoc.styleCategories().forEach(function (c) { c.styles.forEach(function (x) { all.push(x); }); });
+            WANT6.forEach(function (w) {
+                if (hls.some(function (h) { return h.name === w[1]; })) return;
+                var x = all.filter(function (y) { return (y.open + 'text' + y.close) === w[0]; })[0];
+                if (!x) return;
+                var sy = { syn: w[0], tag: x.tag, cls: x.cls, pre: x.open, post: x.close };
+                hls.push({ id: 'h' + Math.random().toString(36).slice(2, 8), name: w[1], tool: w[2], tint: autoTint(sy), s: sy });
+            });
+            st.seed6 = true;
+        } catch (e) { }
     }
     // a few starting highlighters, built from real Keydown styles (looked up by their syntax)
     function seed() {
-        if (starting || (st.seed3 && st.seed4 && st.seed5) || !window.kdDoc || !window.kdDoc.styleCategories) return;
+        if (starting || (st.seed3 && st.seed4 && st.seed5 && st.seed6) || !window.kdDoc || !window.kdDoc.styleCategories) return;
         starting = true;
         if (st.seed3) { seed4(); starting = false; return; }
         var want = [['#C#text#', 'Gel Bubbles', 'ch'], ['#+C+text+', 'Gel Drops', 'kp'], ['#:C:text:', 'Gel Splits', 'gs'], ['!!#C#text#', 'Cyan bang', 'nn'], ['#PK#text#', 'Pink bubble', 'cr'], ['#G#text#', 'Green bubble', 'wc'], ['#B#text#', 'Blue bubble', 'gl']];

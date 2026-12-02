@@ -52,6 +52,11 @@
         utensils: function () { try { if (OS && OS.showTab) OS.showTab('utensils'); } catch (e) { } var t = document.querySelector('.tw-tab[data-tab="utensils"], .tw-tab'); var all = document.querySelectorAll('.tw-tab'); for (var i = 0; i < all.length; i++) if (/Utensils/.test(all[i].textContent)) { all[i].click(); break; } }
     };
     function mark(cmd) { return function () { restore(); document.execCommand(cmd); after(); }; }
+    // which circle a highlighter gets, from the class of its Keydown style
+    var KINDS = [[/gel-drop-chip|gel-dewdrop/, 'drop'], [/gel-split-chip/, 'split'], [/gel-rim-chip/, 'rim'], [/gel-aerobubble/, 'orb'], [/gel-aerotoast|gel-enamel/, 'toast'], [/gel-amcircle/, 'circled'], [/gel-aeromark/, 'mark'],
+        [/gel-jwobble|gel-ring-chip/, 'wobble'], [/mkt-cp|gel-obsidian|gel-ember/, 'dark'], [/gel-aqua/, 'aqua'], [/gel-tide/, 'tide'], [/gel-well/, 'well'], [/gel-glint|gel-pane|gel-chrome/, 'glint'], [/gel-backlit/, 'backlit'], [/gel-prism/, 'prism'],
+        [/gel-aero-chip|gel-gem|gel-syrup|gel-slide/, 'aero'], [/an-hl/, 'select'], [/gel-bubble|gel-chip-/, 'bubble']];
+    function circleKind(h) { var c = (h.s && (h.s.cls || '')) || ''; for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0].test(c)) return KINDS[i][1]; return 'bubble'; }
     function open(x, y) {
         close();
         var sel = selection(), hasSel = !!sel && !sel.isCollapsed;
@@ -62,12 +67,10 @@
         if (hasSel && WU && hls.length) {
             var q = el('div', 'wc-q'); q.appendChild(el('span', 'wc-q-h', 'Quick highlights'));
             var row = el('div', 'wc-q-row');
-            hls.slice(0, 12).forEach(function (h) {
+            hls.slice(0, 18).forEach(function (h) {
                 var b = el('button', 'wc-dot'); b.type = 'button'; b.title = h.name + '  ' + h.s.syn; b.style.setProperty('--c', h.tint || '#3b82f6');
-                // the swatch shows the real style: a small sample ("Aa") drawn by the Keydown engine with this highlighter's own syntax, so every style looks different
-                var shown = false;
-                try { if (window.kdDoc && h.s && h.s.pre != null) { var smp = el('span', 'wc-sample'); smp.innerHTML = window.kdDoc.inlineHtml(h.s.pre + 'Aa' + h.s.post); smp.querySelectorAll('[contenteditable]').forEach(function (n) { n.removeAttribute('contenteditable'); }); if (smp.textContent.indexOf('Aa') >= 0) { b.appendChild(smp); b.classList.add('wc-chipsw'); shown = true; } } } catch (x) { }
-                if (!shown) b.innerHTML = '<i></i>';
+                // the circle is drawn like its Keydown style: Bubble, Drop, Split, Rim, Aero, Orb, Toast, Dark... (CSS .wc-dot[data-k=...]); the old gel ball is the fallback
+                b.setAttribute('data-k', circleKind(h)); b.innerHTML = '<i></i>';
                 b.addEventListener('mousedown', function (e) { e.preventDefault(); });
                 b.addEventListener('click', function () { var id = h.id; close(); restore(); setTimeout(function () { WU.applyWith(id); }, 30); });
                 row.appendChild(b);
