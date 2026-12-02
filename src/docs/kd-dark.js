@@ -10,7 +10,7 @@
   // Keydown's styles fade to "transparent", which reads as black on a dark page. Beta and Mintcode want those fades white, so every style
   // sheet Keydown puts on the page is rewritten once: see-through gradient stops become white (the same rule the old local copy of Keydown had).
   // Left alone: mask gradients, hard-edged px/em stops (dots, stripes, hatches) and glints that are already white.
-  const CLEAR = [/\btransparent\b/g, /rgba?\(\s*[\d.]+[ ,]+[\d.]+[ ,]+[\d.]+[ ,/]+0(?:\.0+)?%?\s*\)/g, /#(?:[0-9a-fA-F]{3}0|[0-9a-fA-F]{6}00)(?![0-9a-fA-F])/g, /color\(srgb\s+[\d.]+\s+[\d.]+\s+[\d.]+\s*\/\s*0(?:\.0+)?%?\s*\)/g];
+  const CLEAR = [/\btransparent\b/g, /rgba?\(\s*[\d.]+[ ,]+[\d.]+[ ,]+[\d.]+[ ,/]+0(?:\.0+)?%?\s*\)/g, /#(?:[0-9a-fA-F]{3}0|[0-9a-fA-F]{6}00)(?![0-9a-fA-F])/g, /rgba?\(\s*from\s+(?:var\([^)]*\)|[^\s)]+)\s+r\s+g\s+b\s*\/\s*0(?:\.0+)?%?\s*\)/g, /color\(srgb\s+[\d.]+\s+[\d.]+\s+[\d.]+\s*\/\s*0(?:\.0+)?%?\s*\)/g];
   const UNIT = /\d(?:px|em|rem|vw|vh|ch|pt)\b/;
   const COLOR_AT = /^\s*(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|black)/;
   const parseColor = (c) => {

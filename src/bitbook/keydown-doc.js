@@ -416,7 +416,7 @@
         if (!m) return;
         first.nodeValue = first.nodeValue.slice(m[0].length);
         li.classList.add('kd-todo'); if (m[1] !== ' ') li.classList.add('done');
-        const cb = document.createElement('span'); cb.className = 'kd-cb'; cb.setAttribute('contenteditable', 'false'); cb.setAttribute('role', 'checkbox'); cb.setAttribute('aria-checked', m[1] !== ' ' ? 'true' : 'false');
+        const cb = document.createElement('span'); cb.className = 'kd-tick'; cb.setAttribute('contenteditable', 'false'); cb.setAttribute('role', 'checkbox'); cb.setAttribute('aria-checked', m[1] !== ' ' ? 'true' : 'false');
         li.insertBefore(cb, li.firstChild);
     }
     const BL_MARK = (el) => { for (const k in BL_CLS) if (BL_CLS[k] && el.classList && el.classList.contains(BL_CLS[k])) return k; return '*'; };
@@ -508,7 +508,7 @@
                 const at = readAtTable(t, 0);
                 if (at && at.end === t.length) { endList(); out.push(ind(atTableHtml(at, opts))); continue; }
             }
-            if ((m = /^([*+\-.~=])\s+(\S.*)$/.exec(t))) { if (list && listCls !== BL_CLS[m[1]]) endList(); listCls = BL_CLS[m[1]]; const tm = /^\[( |x|X)\]\s+(\S.*)$/.exec(m[2]); (list = list || []).push(tm ? '<li class="kd-todo' + (tm[1] === ' ' ? '' : ' done') + '"><span class="kd-cb" contenteditable="false" role="checkbox" aria-checked="' + (tm[1] === ' ' ? 'false' : 'true') + '"></span>' + inline(tm[2], opts) + '</li>' : '<li>' + inline(m[2], opts) + '</li>'); continue; }
+            if ((m = /^([*+\-.~=])\s+(\S.*)$/.exec(t))) { if (list && listCls !== BL_CLS[m[1]]) endList(); listCls = BL_CLS[m[1]]; const tm = /^\[( |x|X)\]\s+(\S.*)$/.exec(m[2]); (list = list || []).push(tm ? '<li class="kd-todo' + (tm[1] === ' ' ? '' : ' done') + '"><span class="kd-tick" contenteditable="false" role="checkbox" aria-checked="' + (tm[1] === ' ' ? 'false' : 'true') + '"></span>' + inline(tm[2], opts) + '</li>' : '<li>' + inline(m[2], opts) + '</li>'); continue; }
             endList();
             if (!t) { out.push('<div><br></div>'); continue; }
             if ((m = /^\{\{([^{}]+)\}\}$/.exec(t)) && !INLINE_TAGS[tplName(m[1])]) { out.push(tplHtml(m[1], true)); continue; }
@@ -727,7 +727,7 @@
             }
             if (tag === 'UL' || tag === 'OL') {
                 Array.from(el.querySelectorAll('li')).forEach((li) => {
-                    const t = Array.from(li.childNodes).filter((c) => !(c.nodeType === 1 && (/^(UL|OL)$/.test(c.tagName) || c.classList.contains('kd-cb')))).map(inlineText).join('').replace(/\n+/g, ' ').trim();
+                    const t = Array.from(li.childNodes).filter((c) => !(c.nodeType === 1 && (/^(UL|OL)$/.test(c.tagName) || c.classList.contains('kd-tick')))).map(inlineText).join('').replace(/\n+/g, ' ').trim();
                     const box = li.classList.contains('kd-todo') ? (li.classList.contains('done') ? '[x] ' : '[ ] ') : '';
                     if (t) push((el.tagName === 'UL' ? BL_MARK(el) : '*') + ' ' + box + t);
                 });
@@ -1463,7 +1463,7 @@
         const listLines = (ul) => {
             const out = [];
             Array.from(ul.children).filter((li) => li.tagName === 'LI').forEach((li) => {
-                const own = Array.from(li.childNodes).filter((c) => !(c.nodeType === 1 && (/^(UL|OL)$/.test(c.tagName) || c.classList.contains('kd-cb')))).map(inlineText).join('').replace(/[\n\u200B]+/g, ' ').trim();
+                const own = Array.from(li.childNodes).filter((c) => !(c.nodeType === 1 && (/^(UL|OL)$/.test(c.tagName) || c.classList.contains('kd-tick')))).map(inlineText).join('').replace(/[\n\u200B]+/g, ' ').trim();
                 const box = li.classList.contains('kd-todo') ? (li.classList.contains('done') ? '[x] ' : '[ ] ') : '';
                 if (own) out.push(lineEl(BL_MARK(ul) + ' ' + box + own, li));
                 Array.from(li.children).filter((c) => /^(UL|OL)$/.test(c.tagName)).forEach((sub) => out.push(...listLines(sub)));
@@ -2489,10 +2489,10 @@
     document.addEventListener('input', (e) => {
         const cv = document.getElementById('wysiwyg-canvas');
         if (!cv || !e.target || e.target !== cv && !cv.contains(e.target)) return;
-        cv.querySelectorAll('li.kd-todo').forEach((li) => { if (!li.querySelector(':scope > .kd-cb')) { li.classList.remove('done'); const cb = document.createElement('span'); cb.className = 'kd-cb'; cb.setAttribute('contenteditable', 'false'); cb.setAttribute('role', 'checkbox'); cb.setAttribute('aria-checked', 'false'); li.insertBefore(cb, li.firstChild); } });
+        cv.querySelectorAll('li.kd-todo').forEach((li) => { if (!li.querySelector(':scope > .kd-tick')) { li.classList.remove('done'); const cb = document.createElement('span'); cb.className = 'kd-tick'; cb.setAttribute('contenteditable', 'false'); cb.setAttribute('role', 'checkbox'); cb.setAttribute('aria-checked', 'false'); li.insertBefore(cb, li.firstChild); } });
     });
     document.addEventListener('click', (e) => {
-        const cb = e.target && e.target.closest && e.target.closest('.kd-cb');
+        const cb = e.target && e.target.closest && e.target.closest('.kd-tick');
         const cv = document.getElementById('wysiwyg-canvas');
         if (!cb || !cv || !cv.contains(cb)) return;       // only in the editor: a shown page keeps its boxes as they are
         const li = cb.parentElement; if (!li) return;

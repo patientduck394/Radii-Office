@@ -401,7 +401,7 @@ function kdRender(raw) {
     // Line shortcuts: "# " "## " "### " headings, "#### " to "###### " more headings, "#= " the mega header, "* " a bullet!
     // "- [ ] task" and "- [x] done": a checkbox line (shown only; ticking is done in the editors)
     const tdm = /^(\s*)[*+\-]\s+\[( |x|X)\]\s+(\S[\s\S]*)$/.exec(text);
-    if (tdm) { const on = tdm[2] !== ' '; return tdm[1] + '<span class="bulleted-list kd-todo' + (on ? ' done' : '') + '"><span class="kd-cb" role="checkbox" aria-checked="' + on + '"></span>' + kdRender(tdm[3]) + '</span>'; }
+    if (tdm) { const on = tdm[2] !== ' '; return tdm[1] + '<span class="bulleted-list kd-todo' + (on ? ' done' : '') + '"><span class="kd-tick" role="checkbox" aria-checked="' + on + '"></span>' + kdRender(tdm[3]) + '</span>'; }
     const lp = /^(\s*)(#{1,6}|#=|[*+\-.~=])\s+(\S[\s\S]*)$/.exec(text);
     if (lp) {
         const cls = lp[2].length === 1 && lp[2] !== "#" ? "bulleted-list" + ({ "-": " kd-bl-dash", "+": " kd-bl-plus", ".": " kd-bl-ring", "~": " kd-bl-diamond", "=": " kd-bl-arrow" }[lp[2]] || "") : (lp[2] === "#=" ? "mega-header" : "header-" + lp[2].length);

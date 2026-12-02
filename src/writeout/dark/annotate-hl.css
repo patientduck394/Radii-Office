@@ -140,7 +140,7 @@ mark.an-hl.an-s-sl {
     font-weight: 800;
     color: color-mix(in srgb, var(--hl-c) 30%, #000);
     background: linear-gradient(180deg, var(--hl-c) 0%, #ffffff 100%);
-    background: linear-gradient(180deg, var(--hl-c) 0%, rgb(from var(--hl-c) r g b / 0) 100%);
+    background: linear-gradient(180deg, var(--hl-c) 0%, #ffffff 100%);
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
 }

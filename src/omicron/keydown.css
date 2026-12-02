@@ -6569,6 +6569,71 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-slide-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 2px solid var(--ae-e2); background: linear-gradient(90deg, var(--ae-c) 0%, color-mix(in srgb, var(--ae-l) 30%, #fff) 100%); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.14); color: color-mix(in srgb, var(--ae-e1) 92%, #000); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); }
 .gel-slide-chip::before { content: ''; position: absolute; z-index: -1; pointer-events: none; left: 0.45em; right: 0.45em; top: 0.08em; height: 0.3em; border-radius: 0.3em / 0.12em; background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.25)); }
 .gel-bokeh-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid var(--ae-e1); background: radial-gradient(circle at 18% 62%, rgba(255, 255, 255, 0.34) 0 0.55em, rgba(255, 255, 255, 0.001) 0.62em), radial-gradient(circle at 52% 28%, rgba(255, 255, 255, 0.26) 0 0.8em, rgba(255, 255, 255, 0.001) 0.88em), radial-gradient(circle at 84% 68%, rgba(255, 255, 255, 0.3) 0 0.5em, rgba(255, 255, 255, 0.001) 0.58em), linear-gradient(135deg, var(--ae-e2) 0%, var(--ae-c) 100%); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.3); color: var(--ae-ink, #fff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
+/* ========================================================
+   GEL SPLITS (#:R:text:): a Bubble Chip cousin in the same 16 colors!
+   The gel has split away from its glass: a clear, glossy glass front with the crisp edge and ink,
+   and right behind it the colored gel slab, nudged down and to the right, peeking out.
+   ======================================================== */
+.gel-split-chip {
+  --split-c: #3b82f6; --split-edge: #2563eb; --split-ink: #172554;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 11px;
+  border-radius: 9px;
+  border: 2px solid transparent;
+  color: var(--split-ink);
+  font-family: inherit;
+  font-weight: 800;
+  white-space: nowrap;
+  margin: 0 7px 5px 2px;
+  vertical-align: middle;
+}
+/* the gel slab that split off, sitting behind the glass */
+.gel-split-chip::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  transform: translate(5px, 5px);
+  z-index: -1;
+  border-radius: 9px;
+  border: 2px solid var(--split-edge);
+  background: linear-gradient(180deg, var(--split-c) 0%, color-mix(in srgb, var(--split-c) 45%, white) 100%);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.16), inset 0 -3px 0 rgba(0, 0, 0, 0.1), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+/* the glass front, layered over the slab (both sit behind the text) */
+.gel-split-chip::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: 9px;
+  border: 2px solid var(--split-edge);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.6) 46%, rgba(255, 255, 255, 0.22) 49%, rgba(255, 255, 255, 0.1) 100%),
+    color-mix(in srgb, var(--split-c) 30%, white);
+  box-shadow: inset 0 1px 1px #ffffff, inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 -7px 9px -5px color-mix(in srgb, var(--split-c) 45%, white);
+  pointer-events: none;
+}
+.gel-split-red { --split-c: #ef4444; --split-edge: #dc2626; --split-ink: #450a0a; }
+.gel-split-orange { --split-c: #f97316; --split-edge: #ea580c; --split-ink: #431407; }
+.gel-split-gold { --split-c: #ea9f08; --split-edge: #ca8a04; --split-ink: #451a03; }
+.gel-split-yellow { --split-c: #ead708; --split-edge: #caa604; --split-ink: #452b03; }
+.gel-split-lime { --split-c: #84cc16; --split-edge: #65a30d; --split-ink: #1a2e05; }
+.gel-split-green { --split-c: #10b981; --split-edge: #059669; --split-ink: #022c22; }
+.gel-split-turquoise { --split-c: #30e5cd; --split-edge: #26b1a5; --split-ink: #044439; }
+.gel-split-teal { --split-c: #06b6d4; --split-edge: #0891b2; --split-ink: #083344; }
+.gel-split-cyan { --split-c: #30d3e5; --split-edge: #26a3b1; --split-ink: #043e44; }
+.gel-split-blue { --split-c: #3b82f6; --split-edge: #2563eb; --split-ink: #172554; }
+.gel-split-purple { --split-c: #a855f7; --split-edge: #9333ea; --split-ink: #2e1065; }
+.gel-split-pink { --split-c: #ec4899; --split-edge: #db2777; --split-ink: #4c0519; }
+.gel-split-white { --split-c: #f3f3f3; --split-edge: #b3b3b3; --split-ink: #7a7a7a; }
+.gel-split-fog { --split-c: #d9d9d9; --split-edge: #808080; --split-ink: #404040; }
+.gel-split-slate { --split-c: #b4b4b4; --split-edge: #6f6f6f; --split-ink: #363636; }
+.gel-split-black { --split-c: #919191; --split-edge: #454545; --split-ink: #222222; }
 /* kd-wrap:start */
 /* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (813 selectors). */
 .aero-glass-badge-chip,
@@ -7391,18 +7456,14 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
   line-height: inherit;
 }
 
-.gel-split-chip { display: inline !important; white-space: normal !important; -webkit-box-decoration-break: clone; box-decoration-break: clone; line-height: inherit; position: static; isolation: auto;
-  border: 2px solid var(--split-edge); border-radius: 9px; margin: 0 7px 5px 2px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.3) 100%), color-mix(in srgb, var(--split-c) 30%, white);
-  box-shadow: 5px 5px 0 -1px color-mix(in srgb, var(--split-c) 70%, var(--split-edge)), inset 0 1px 1px rgba(255, 255, 255, 0.6); }
-.gel-split-chip::before, .gel-split-chip::after { display: none !important; }
+.gel-split-chip { display: inline-block !important; max-width: calc(100% - 9px); box-sizing: border-box; white-space: normal !important; text-align: center; line-height: 1.35; vertical-align: middle; position: relative; isolation: isolate; background: #ffffff; border-radius: 9px; }
 
 li.kd-todo { list-style: none; margin-left: -1.15em; } li.kd-todo::marker { content: ""; } li.kd-todo::before { content: none !important; }
-.kd-cb { display: inline-block; position: relative; box-sizing: border-box; width: 1.05em; height: 1.05em; margin-right: .55em; vertical-align: -.16em; border: 2px solid currentColor; border-radius: .3em; opacity: .75; cursor: pointer; transition: background .15s, border-color .15s, opacity .15s; }
-.kd-cb:hover { opacity: 1; }
-.kd-todo.done > .kd-cb { background: #10b981; border-color: #10b981; opacity: 1; }
-.kd-todo.done > .kd-cb::after { content: ""; position: absolute; left: 28%; top: 6%; width: 26%; height: 52%; border: solid #fff; border-width: 0 2.2px 2.2px 0; transform: rotate(45deg); }
+.kd-tick { display: inline-block; position: relative; box-sizing: border-box; width: 1.05em; height: 1.05em; margin-right: .55em; vertical-align: -.16em; border: 2px solid currentColor; border-radius: .3em; opacity: .75; cursor: pointer; transition: background .15s, border-color .15s, opacity .15s; }
+.kd-tick:hover { opacity: 1; }
+.kd-todo.done > .kd-tick { background: #10b981; border-color: #10b981; opacity: 1; }
+.kd-todo.done > .kd-tick::after { content: ""; position: absolute; left: 28%; top: 6%; width: 26%; height: 52%; border: solid #fff; border-width: 0 2.2px 2.2px 0; transform: rotate(45deg); }
 .kd-todo.done { text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
-.kd-todo.done > .kd-cb { text-decoration: none; }
+.kd-todo.done > .kd-tick { text-decoration: none; }
 span.bulleted-list.kd-todo { display: block; margin-left: 0; } span.bulleted-list.kd-todo::before { content: none !important; }
 /* kd-wrap:end */
