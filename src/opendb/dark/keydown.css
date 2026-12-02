@@ -6513,7 +6513,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
   padding: 2px 13px; border-radius: 999px; border: 2px solid var(--ga-e); color: var(--ga-i);
   font-family: inherit; font-weight: 800; white-space: nowrap; margin: 0 2px; vertical-align: middle;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 118%, color-mix(in srgb, var(--ga-c) 70%, #ffffff) 0%, #ffffff 100%),
+    radial-gradient(ellipse 70% 55% at 50% 118%, color-mix(in srgb, var(--ga-c) 70%, rgba(255, 255, 255, 0.001)) 0%, rgba(255, 255, 255, 0.001) 100%),
     linear-gradient(180deg, var(--ga-c) 0%, color-mix(in srgb, var(--ga-c) 30%, #ffffff) 62%, color-mix(in srgb, var(--ga-c) 8%, #ffffff) 100%);
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.07), inset 0 0 6px 1px rgba(255, 255, 255, 0.75);
   transition: background-color 0.35s ease, border-color 0.35s ease;
