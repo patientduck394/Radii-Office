@@ -27,3 +27,5 @@ h3 { margin: 0 0 8px; font: 800 11px system-ui; letter-spacing: .08em; text-tran
 .rep { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 11px; background: var(--c, #8b5cf6); color: #fff; font-weight: 700; font-size: 12px; cursor: grab; box-shadow: inset 0 -2px 0 rgba(0,0,0,.2); } .rep.bool { border-radius: 5px; } .rep select { height: 20px; } .rep .slot input { height: 18px; width: 48px; } .rep .slot { min-height: 18px; }
 .ghost { position: fixed; z-index: 100; pointer-events: none; opacity: .9; filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)); } .drop-on { outline: 2px solid #fff !important; outline-offset: 1px; }
 .pal-blk { margin-bottom: 4px; } .pal-blk .blk { cursor: grab; }
+
+.beta { font-style: normal; font: 800 10px system-ui; letter-spacing: .1em; padding: 2px 7px; border-radius: 999px; background: #f59e0b; color: #1b1100; align-self: center; }

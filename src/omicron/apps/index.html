@@ -6,13 +6,20 @@
 <title>Omicron App Builder: nodes and block scripts | Radii Office</title>
 <meta name="description" content="Build small apps in your browser with Nodes (buttons, labels, inputs, timers, boxes) and Scratch-style block scripts. Nodes can talk to each other with signals. Download your app as one HTML file.">
 <meta name="theme-color" content="#0284c7">
+<meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="../favicon-96.png">
-<link rel="stylesheet" href="builder.css?v=1">
+<link rel="stylesheet" href="builder.css?v=2">
 </head>
 <body>
+<script>
+/* Beta gate: the builder only opens for people who switched the beta on (visit ?beta=on once). */
+(function(){var on=false;try{if(/[?&]beta=on\b/.test(location.search))localStorage.setItem('omicron_beta','1');if(/[?&]beta=off\b/.test(location.search))localStorage.removeItem('omicron_beta');on=localStorage.getItem('omicron_beta')==='1';}catch(e){}
+if(!on){window.__NOBETA=1;document.write('<style>body{display:grid;place-items:center;background:#0f121c;color:#e8ecf6;font:600 16px system-ui;text-align:center}</style><div><h2>Omicron App Builder</h2><p>This is still in private beta, and it is not open yet!</p><p><a style="color:#38bdf8" href="../">Back to Omicron</a></p></div>');document.addEventListener('DOMContentLoaded',function(){});}})();
+</script>
+<script>if(window.__NOBETA){document.getElementById("app")&&0}</script>
 <div id="app">
   <header id="top">
-    <a class="brand" href="../" title="Back to the Omicron page builder"><b>Omicron</b><span>App Builder</span></a>
+    <a class="brand" href="../" title="Back to the Omicron page builder"><b>Omicron</b><span>App Builder</span><em class="beta">BETA</em></a>
     <input id="pname" class="pname" value="My app" spellcheck="false" maxlength="40" aria-label="App name">
     <div class="sp"></div>
     <select id="samples" aria-label="Open a sample"><option value="">Samples...</option></select>
@@ -25,7 +32,6 @@
   <section id="scripts"><div id="palette"></div><div id="canvas"><div id="canvas-in"></div><div class="empty" id="empty">Pick a node, then drag blocks here to give it a script!</div></div></section>
 </div>
 <input type="file" id="file" accept=".json,.omiapp,application/json" hidden>
-<script src="runtime.js?v=1"></script>
-<script src="builder.js?v=1"></script>
+<script>if(!window.__NOBETA){document.write('<script src="runtime.js?v=1"><\/script><script src="builder.js?v=1"><\/script>');}</script>
 </body>
 </html>
