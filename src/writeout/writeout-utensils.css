@@ -145,3 +145,17 @@ body.wu-on #wysiwyg-canvas ::selection, body.wu-on #wysiwyg-canvas::selection { 
 /* the tip of the tool is see-through when it is over the page (the words show through), but fades to white in the menus */
 .wu-tool path[fill-opacity="1"] { fill-opacity: .6; }
 .wu-r .wu-rp.wu-night, .wu-prev.wu-night { justify-self: start; align-self: center; padding: 6px 12px; }
+
+/* utensil groups */
+.wu-groups { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.wu-gchip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--tw-line, rgba(128, 128, 128, .4)); background: transparent; color: inherit; font: 700 12px var(--tw-font, system-ui); cursor: pointer; transition: background .12s, border-color .12s; }
+.wu-gchip i { font-style: normal; opacity: .55; font-size: 11px; }
+.wu-gchip:hover { border-color: currentColor; } .wu-gchip.on { background: color-mix(in srgb, currentColor 14%, transparent); border-color: currentColor; }
+.wu-gadd { border-style: dashed; opacity: .8; }
+.wu-card .wu-grp { position: absolute; left: 6px; top: 6px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 7px; opacity: 0; cursor: pointer; background: color-mix(in srgb, currentColor 12%, transparent); text-decoration: none; transition: opacity .12s; }
+.wu-card:hover .wu-grp, .wu-card:focus-within .wu-grp { opacity: .85; } .wu-card .wu-grp:hover { opacity: 1; }
+.wu-gm { position: fixed; z-index: 100000; min-width: 180px; padding: 5px; border-radius: 12px; background: var(--tw-panel, #1f232d); color: var(--tw-ink, #e8ecf6); border: 1px solid var(--tw-line, rgba(128, 128, 128, .4)); box-shadow: 0 12px 30px rgba(0, 0, 0, .35); font: 600 13px var(--tw-font, system-ui); }
+.wu-gm button { display: block; width: 100%; text-align: left; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; } .wu-gm button:hover { background: color-mix(in srgb, currentColor 12%, transparent); } .wu-gm button.on { font-weight: 800; }
+.wu-gm button.on::after { content: ' \2713'; } .wu-gsep { height: 1px; margin: 4px 6px; background: var(--tw-line, rgba(128, 128, 128, .4)); }
+.wu-dkg { align-self: center; max-width: 120px; height: 30px; margin: 0 6px; border-radius: 9px; border: 1px solid var(--tw-line, rgba(128, 128, 128, .4)); background: transparent; color: inherit; font: 700 12px var(--tw-font, system-ui); padding: 0 6px; }
+.wu-dkg option { color: #111; }

@@ -164,6 +164,47 @@
     // the Gel split pen follows the third drawing of the reference: a bright opaque band with a lighter strip under it, and a two-layer tip
     ART.gs = function (c, K) { return gelTool({ band: 'double', tip: 'double' }, c, K); };
 
+    // The Gel drop pen and the Gel split pen are copied straight from the reference drawing (highlighter examples.svg, the second and third pen): the same shapes, gradients and
+    // layers, scaled to the tool's size and recolored from the tool's tint (the reference is cyan, #13e7ff).
+    var REF_RIM2 = 'm 75.593321,75.357674 c -6.246223,0 -11.304736,5.060065 -11.304736,11.306287 v 55.277249 c 0,6.24622 5.058513,11.3068 11.304736,11.3068 h 9.837643 c 6.246223,0 11.306803,-5.06058 11.306803,-11.3068 V 86.663961 c 0,-6.246222 -5.06058,-11.306287 -11.306803,-11.306287 z m 0,1.999878 h 9.837643 c 5.172818,0 9.306925,4.133592 9.306925,9.306409 v 55.277249 c 0,5.17281 -4.134107,9.30692 -9.306925,9.30692 h -9.837643 c -5.172818,0 -9.304858,-4.13411 -9.304858,-9.30692 V 86.663961 c 0,-5.172817 4.13204,-9.306409 9.304858,-9.306409 z';
+    var REF_RIM3 = 'm 117.92667,75.357674 c -6.24623,0 -11.30475,5.060065 -11.30475,11.306287 v 55.277249 c 0,6.24622 5.05852,11.3068 11.30475,11.3068 h 9.83764 c 6.24623,0 11.30681,-5.06058 11.30681,-11.3068 V 86.663961 c 0,-6.246222 -5.06058,-11.306287 -11.30681,-11.306287 z m 0,1.999878 h 9.83764 c 5.17283,0 9.30694,4.133592 9.30694,9.306409 v 55.277249 c 0,5.17281 -4.13411,9.30692 -9.30694,9.30692 h -9.83764 c -5.17283,0 -9.30487,-4.13411 -9.30487,-9.30692 V 86.663961 c 0,-5.172817 4.13204,-9.306409 9.30487,-9.306409 z';
+    function refPen(kind, c, K) {
+        var sc = 0.66, mid = kind === 'drop' ? 80.51 : 122.85, tx = 32 - mid * sc, ty = 1.2 - 75.36 * sc;
+        var ST = dk(c, 0.17), E1 = lt(c, 0.06), C35 = lt(c, 0.35), C60 = lt(c, 0.62), C40 = lt(c, 0.4), C45 = lt(c, 0.45);
+        var stop = function (o, col, op) { return '<stop offset="' + o + '" stop-color="' + col + '" stop-opacity="' + op + '"/>'; };
+        var clip = '<clipPath id="rc' + K + '" clipPathUnits="userSpaceOnUse"><rect x="22.95426" y="76.35804" width="30.44953" height="75.889587" rx="10.305993" ry="10.305993"/></clipPath>';
+        var out;
+        if (kind === 'drop') {
+            out = '<defs>' + clip +
+                '<linearGradient id="ra' + K + '" x1="79.720993" y1="165.07774" x2="79.720993" y2="147.94209" gradientUnits="userSpaceOnUse">' + stop(0.12693499, c, 0.64940238) + stop(0.71362227, c, 0) + '</linearGradient>' +
+                '<linearGradient id="rb' + K + '" x1="38.179024" y1="121.77905" x2="38.179024" y2="91.329529" gradientUnits="userSpaceOnUse">' + stop(0.09133127, c, 0.72310758) + stop(0.75386995, c, 0) + '</linearGradient></defs>' +
+                '<g transform="translate(' + tx.toFixed(3) + ' ' + ty.toFixed(3) + ') scale(' + sc + ')">' +
+                '<path fill="#ffffff" fill-opacity="1" d="m 72.167727,149.39182 -0.01455,10.31596 c 0,0 0.387417,3.44862 1.263859,3.95463 2.85774,1.64992 13.871779,-2.53621 13.871779,-5.83361 v -8.86147 z"/>' +
+                '<path style="fill:url(#ra' + K + ');fill-opacity:0.522491;stroke:' + ST + ';stroke-width:2;stroke-linejoin:round;stroke-opacity:0.704152" d="m 72.167727,149.39182 -0.01455,10.31596 c 0,0 0.387417,3.44862 1.263859,3.95463 2.85774,1.64992 13.871779,-2.53621 13.871779,-5.83361 v -8.86147 z"/>' +
+                '<rect style="fill:#ededed;fill-opacity:1;stroke:none" width="30.44953" height="75.889587" x="65.287598" y="76.35804" rx="10.305993" ry="10.305993"/>' +
+                '<path clip-path="url(#rc' + K + ')" style="fill:url(#rb' + K + ');fill-opacity:0.522491;stroke:' + ST + ';stroke-width:2.28132;stroke-linejoin:round;stroke-opacity:0.704152" transform="matrix(1,0,0,0.76857979,42.333335,23.110173)" d="m 17.423916,100.86238 c 0,0 6.088284,-4.567661 20.638345,-4.567661 14.55006,0 19.853854,4.567661 19.853854,4.567661 v 15.95147 H 17.423916 Z"/>' +
+                '<path style="fill:#c1c1c1;stroke-linejoin:round" d="' + REF_RIM2 + '"/>' +
+                '<ellipse style="fill:#ffffff;fill-opacity:1;stroke:none" cx="0.84948814" cy="178.99921" rx="1.7907218" ry="0.98063332" transform="rotate(-27.403998)"/>' +
+                '<ellipse style="fill:#ffffff;fill-opacity:1;stroke:none" cx="65.603264" cy="127.05316" rx="2.000056" ry="1.1200312" transform="rotate(-12.549582)"/></g>';
+        } else {
+            out = '<defs>' + clip +
+                '<linearGradient id="re' + K + '" gradientUnits="userSpaceOnUse" gradientTransform="translate(84.666671)" x1="37.42268" y1="148.33633" x2="37.42268" y2="164.2081">' + stop(0, c, 0.99800795) + stop(0.93962848, '#ffffff', 1) + '</linearGradient>' +
+                '<linearGradient id="rf' + K + '" gradientUnits="userSpaceOnUse" gradientTransform="translate(88.722739,2.7655012)" x1="37.42268" y1="148.33633" x2="37.42268" y2="164.2081">' + stop(0.43343651, C35, 1) + stop(0.93962848, '#ffffff', 1) + '</linearGradient></defs>' +
+                '<g transform="translate(' + tx.toFixed(3) + ' ' + ty.toFixed(3) + ') scale(' + sc + ')">' +
+                '<path fill="#ffffff" fill-opacity="1" d="m 120.45224,148.51622 c 0,0 -3.26678,16.01902 -1.2427,17.86905 2.02408,1.85003 12.29841,-1.75476 13.87179,-3.71694 1.57338,-1.96218 -0.87397,-14.48111 -0.87397,-14.48111 z"/>' +
+                '<path style="fill:url(#rf' + K + ');fill-opacity:0.522491;stroke:' + E1 + ';stroke-width:2;stroke-linejoin:round;stroke-opacity:1" d="m 120.45224,148.51622 c 0,0 -3.26678,16.01902 -1.2427,17.86905 2.02408,1.85003 12.29841,-1.75476 13.87179,-3.71694 1.57338,-1.96218 -0.87397,-14.48111 -0.87397,-14.48111 z"/>' +
+                '<path fill="#ffffff" fill-opacity="1" d="m 115.15347,149.25369 c 0,0 -2.02408,12.51605 0,14.36608 2.02408,1.85003 12.29841,-1.75476 13.87179,-3.71694 1.57338,-1.96218 0,-10.97814 0,-10.97814 z"/>' +
+                '<path style="fill:url(#re' + K + ');fill-opacity:0.522491;stroke:' + ST + ';stroke-width:2;stroke-linejoin:round;stroke-opacity:1" d="m 115.15347,149.25369 c 0,0 -2.02408,12.51605 0,14.36608 2.02408,1.85003 12.29841,-1.75476 13.87179,-3.71694 1.57338,-1.96218 0,-10.97814 0,-10.97814 z"/>' +
+                '<rect style="fill:#ededed;fill-opacity:1;stroke:none" width="30.44953" height="75.889587" x="107.6209" y="76.35804" rx="10.305993" ry="10.305993"/>' +
+                '<rect clip-path="url(#rc' + K + ')" style="fill:' + C60 + ';fill-opacity:1;stroke:' + C40 + ';stroke-width:2.28132;stroke-linejoin:round" width="40.492199" height="15.951472" x="17.423916" y="100.86238" transform="matrix(1,0,0,0.76857979,84.666671,26.814339)"/>' +
+                '<rect clip-path="url(#rc' + K + ')" style="fill:' + C45 + ';fill-opacity:1;stroke:' + ST + ';stroke-width:2.28132;stroke-linejoin:round;stroke-opacity:0.704152" width="40.492199" height="15.951472" x="17.423916" y="100.86238" transform="matrix(1,0,0,0.76857979,84.666671,22.051839)"/>' +
+                '<path style="fill:#c1c1c1;stroke-linejoin:round" d="' + REF_RIM3 + '"/></g>';
+        }
+        return out;
+    }
+    ART.kp = function (c, K) { return refPen('drop', c, K); };
+    ART.gs = function (c, K) { return refPen('split', c, K); };
+
     // doc = the tool drawn over the page (or as the cursor): its tip is see-through there, so the words show through; in the menus the tip fades to white
     function paint(id, c, K, doc) { var t = ART[id](c, K); return doc ? t.replace(/fill-opacity="1"/g, 'fill-opacity=".6"') : t; }
     var artN = 0;
@@ -182,7 +223,15 @@
     var hls = [], st = Object.assign({ cur: '', speed: 1, anim: true }, (function () { try { return JSON.parse(localStorage.getItem(KEYS) || '{}') || {}; } catch (e) { return {}; } })());
     st.on = false;
     try { hls = (JSON.parse(localStorage.getItem(LIST) || '[]') || []).filter(function (h) { return h && h.id && h.s; }); } catch (e) { hls = []; }
-    var keep = function () { try { localStorage.setItem(KEYS, JSON.stringify({ cur: st.cur, speed: st.speed, anim: st.anim, seed3: !!st.seed3, seed4: !!st.seed4, seed5: !!st.seed5 })); localStorage.setItem(LIST, JSON.stringify(hls)); } catch (e) { } };
+    var keep = function () { try { localStorage.setItem(KEYS, JSON.stringify({ cur: st.cur, speed: st.speed, anim: st.anim, seed3: !!st.seed3, seed4: !!st.seed4, seed5: !!st.seed5, groups: st.groups || [], grp: st.grp || '' })); localStorage.setItem(LIST, JSON.stringify(hls)); } catch (e) { } };
+    st.groups = Array.isArray(st.groups) ? st.groups.filter(function (g) { return g && g.id && g.name; }) : [];
+    // your utensils are saved the moment anything changes, when you leave the page, and a change made in another tab is picked up here, so an old tab can never put back what you deleted
+    var reloadFrom = function () { try { var k = JSON.parse(localStorage.getItem(KEYS) || '{}') || {}; st.groups = Array.isArray(k.groups) ? k.groups : []; st.grp = k.grp || ''; st.cur = k.cur || st.cur; hls = (JSON.parse(localStorage.getItem(LIST) || '[]') || []).filter(function (h) { return h && h.id && h.s; }); if (st.cur !== 'eraser' && !hlOf(st.cur)) st.cur = hls[0] ? hls[0].id : ''; if (typeof refresh === 'function') refresh(); } catch (e) { } };
+    window.addEventListener('storage', function (e) { if (e.key === LIST || e.key === KEYS) reloadFrom(); });
+    window.addEventListener('pagehide', function () { keep(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') keep(); });
+    var inGroup = function (h) { return !st.grp || h.g === st.grp; };
+    var groupName = function (id) { var g = st.groups.filter(function (x) { return x.id === id; })[0]; return g ? g.name : ''; };
     var hlOf = function (id) { return hls.filter(function (h) { return h.id === id; })[0] || null; };
     var curHl = function () { return st.cur === 'eraser' ? null : (hlOf(st.cur) || hls[0] || null); };
     function tintNow() { var h = curHl(); return st.cur === 'eraser' ? '#f4a3b5' : (h && h.tint) || '#3b82f6'; }
@@ -238,7 +287,7 @@
             });
             st.seed4 = true;
         } catch (e) { }
-        if (hls.length) { if (!st.cur || !hlOf(st.cur)) st.cur = hls[0].id; keep(); refresh(); }
+        if (hls.length && (!st.cur || (st.cur !== 'eraser' && !hlOf(st.cur)))) st.cur = hls[0].id; keep(); refresh();
     }
     // a few starting highlighters, built from real Keydown styles (looked up by their syntax)
     function seed() {
@@ -268,7 +317,7 @@
             hls.forEach(function (h) { if (['Gel Bubbles', 'Gel Drops', 'Gel Splits', 'Cyan bang', 'Pink bubble', 'Green bubble', 'Blue bubble'].indexOf(h.name) >= 0) h.tint = autoTint(h.s); });
         } catch (e) { }
         starting = false;
-        if (hls.length) { if (!st.cur || !hlOf(st.cur)) st.cur = hls[0].id; keep(); refresh(); }
+        if (hls.length && (!st.cur || (st.cur !== 'eraser' && !hlOf(st.cur)))) st.cur = hls[0].id; keep(); refresh();
     }
 
     /* ---------- the "ready to mark" look while you select ---------- */
@@ -598,7 +647,7 @@
             draft.name = (nameIn.value || '').trim().slice(0, 30) || 'My highlighter';
             if (!draft.tint) draft.tint = autoTint(draft.s);
             var i = hls.map(function (h) { return h.id; }).indexOf(draft.id);
-            if (i >= 0) hls[i] = draft; else hls.push(draft);
+            if (i >= 0) { if (hls[i].g && !draft.g) draft.g = hls[i].g; hls[i] = draft; } else { if (st.grp && !draft.g) draft.g = st.grp; hls.push(draft); }
             st.cur = draft.id; keep(); closeMaker(); refresh(); if (!st.on) setOn(true);
         };
         paintTools(); paintTints(); paintPick(); setTimeout(function () { nameIn.focus(); }, 60);
@@ -620,7 +669,8 @@
     }
     function paintDock() {
         if (!dock) return; dock.innerHTML = '';
-        hls.forEach(function (h) {
+        if (st.groups.length) { var gs = el('select', 'wu-dkg'); gs.title = 'Utensil group'; var o0 = el('option', '', 'All'); o0.value = ''; gs.appendChild(o0); st.groups.forEach(function (g) { var o = el('option', '', esc(g.name)); o.value = g.id; gs.appendChild(o); }); gs.value = st.grp || ''; gs.onchange = function () { st.grp = gs.value; keep(); refresh(); }; dock.appendChild(gs); }
+        hls.filter(inGroup).forEach(function (h) {
             var b = el('button', 'wu-dk' + (st.cur === h.id ? ' on' : ''), '<span>' + art(h.tool, h.tint, 46) + '</span><em>' + esc(h.name).slice(0, 16) + '</em><u class="wu-dot" style="background:' + h.tint + '"></u>'); b.type = 'button'; b.title = h.name + ': ' + h.s.syn + ' (right-click for colors)'; b.setAttribute('data-hid', h.id); wantDark([h.s.cls]);
             b.onclick = function () { st.cur = h.id; keep(); refresh(); }; dock.appendChild(b);
         });
@@ -639,14 +689,45 @@
     }
     function buildPicker(c) {
         c.classList.add('wu-desk-row'); seed();
+        var bar = el('div', 'wu-groups'); c.appendChild(bar);
         var row = el('div', 'wu-cards'); c.appendChild(row);
+        var FOLDER = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+        var newId = function () { return 'g' + Math.random().toString(36).slice(2, 7); };
+        function newGroup(then) { var n = (prompt('Name of the new group:') || '').trim().slice(0, 24); if (!n) return null; var g = { id: newId(), name: n }; st.groups.push(g); keep(); if (then) then(g); return g; }
+        function paintBar() {
+            bar.innerHTML = '';
+            var chip = function (label, id, count) { var b = el('button', 'wu-gchip' + ((st.grp || '') === id ? ' on' : ''), esc(label) + (count != null ? ' <i>' + count + '</i>' : '')); b.type = 'button'; b.onclick = function () { st.grp = id; keep(); refresh(); }; return b; };
+            bar.appendChild(chip('All', '', hls.length));
+            st.groups.forEach(function (g) { var b = chip(g.name, g.id, hls.filter(function (h) { return h.g === g.id; }).length); b.title = 'Right-click or double-click to rename or delete this group'; b.oncontextmenu = b.ondblclick = function (e) { e.preventDefault(); groupMenu(g, e.clientX, e.clientY); }; bar.appendChild(b); });
+            var add = el('button', 'wu-gchip wu-gadd', '+ Group'); add.type = 'button'; add.title = 'Make a group of utensils'; add.onclick = function () { newGroup(function (g) { st.grp = g.id; keep(); refresh(); }); }; bar.appendChild(add);
+        }
+        var gmenu = null;
+        function closeGm() { if (gmenu) { gmenu.remove(); gmenu = null; document.removeEventListener('mousedown', gmOut, true); } }
+        function gmOut(e) { if (gmenu && !gmenu.contains(e.target)) closeGm(); }
+        function popMenu(x, y, items) {
+            closeGm(); var m = el('div', 'wu-gm'); gmenu = m;
+            items.forEach(function (it) { if (it === '-') { m.appendChild(el('div', 'wu-gsep')); return; } var b = el('button', it.on ? 'on' : '', esc(it.label)); b.type = 'button'; b.onclick = function () { closeGm(); it.fn(); }; m.appendChild(b); });
+            document.body.appendChild(m); var r = m.getBoundingClientRect(); m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 6)) + 'px';
+            document.addEventListener('mousedown', gmOut, true);
+        }
+        function groupMenu(g, x, y) {
+            popMenu(x, y, [{ label: 'Rename group...', fn: function () { var n = (prompt('New name for the group:', g.name) || '').trim().slice(0, 24); if (n) { g.name = n; keep(); refresh(); } } },
+                { label: 'Delete group (keeps the utensils)', fn: function () { if (!confirm('Delete the group "' + g.name + '"? Its utensils stay, they just have no group.')) return; st.groups = st.groups.filter(function (q) { return q.id !== g.id; }); hls.forEach(function (h) { if (h.g === g.id) delete h.g; }); if (st.grp === g.id) st.grp = ''; keep(); refresh(); } }]);
+        }
+        function moveMenu(h, x, y) {
+            var items = [{ label: 'No group', on: !h.g, fn: function () { delete h.g; keep(); refresh(); } }];
+            st.groups.forEach(function (g) { items.push({ label: g.name, on: h.g === g.id, fn: function () { h.g = g.id; keep(); refresh(); } }); });
+            items.push('-'); items.push({ label: 'New group...', fn: function () { newGroup(function (g) { h.g = g.id; keep(); refresh(); }); } });
+            popMenu(x, y, items);
+        }
         function paint() {
-            row.innerHTML = '';
-            hls.forEach(function (h) {
+            paintBar(); row.innerHTML = '';
+            hls.filter(inGroup).forEach(function (h) {
                 var b = el('div', 'wu-card' + (st.cur === h.id ? ' on' : '')); b.setAttribute('role', 'button'); b.tabIndex = 0; b.title = h.name + ' (' + h.s.syn + ')';
-                b.innerHTML = '<span class="wu-art">' + art(h.tool, h.tint, 68) + '</span><b>' + esc(h.name) + '</b><span class="wu-sam' + night() + '">' + sampleHtml(h.s, 'Sample') + '</span><u class="wu-col" title="Colors (or right-click)" style="background:' + h.tint + '"></u><u class="wu-edit" title="Edit">&#9998;</u><u class="wu-del" title="Delete">&times;</u>'; b.setAttribute('data-hid', h.id); wantDark([h.s.cls]);
+                b.innerHTML = '<span class="wu-art">' + art(h.tool, h.tint, 68) + '</span><b>' + esc(h.name) + '</b><span class="wu-sam' + night() + '">' + sampleHtml(h.s, 'Sample') + '</span><u class="wu-col" title="Colors (or right-click)" style="background:' + h.tint + '"></u><u class="wu-grp" title="' + (h.g ? 'Group: ' + esc(groupName(h.g)) + ' (click to move)' : 'Move to a group') + '">' + FOLDER + '</u><u class="wu-edit" title="Edit">&#9998;</u><u class="wu-del" title="Delete">&times;</u>'; b.setAttribute('data-hid', h.id); wantDark([h.s.cls]);
                 b.addEventListener('click', function (e) {
                     if (e.target.closest('.wu-col')) { var q = e.target.getBoundingClientRect(); openColorMenu(h, q.left, q.bottom + 4); return; }
+                    if (e.target.closest('.wu-grp')) { var q2 = e.target.closest('.wu-grp').getBoundingClientRect(); moveMenu(h, q2.left, q2.bottom + 4); return; }
                     if (e.target.closest('.wu-del')) { if (confirm('Delete the highlighter "' + h.name + '"?')) removeHl(h.id); return; }
                     if (e.target.closest('.wu-edit')) { openMaker(h.id); return; }
                     st.cur = h.id; keep(); refresh(); if (!st.on) setOn(true);
@@ -656,7 +737,7 @@
             });
             var er = el('button', 'wu-card' + (st.cur === 'eraser' ? ' on' : ''), '<span class="wu-art">' + art('er', '#f4a3b5', 68) + '</span><b>Eraser</b><span class="wu-sam">takes styles off</span>'); er.type = 'button';
             er.onclick = function () { st.cur = 'eraser'; keep(); refresh(); if (!st.on) setOn(true); }; row.appendChild(er);
-            if (!hls.length) row.insertBefore(el('p', 'wu-empty', 'No highlighters yet. Press New Highlighter to make one!'), row.firstChild);
+            if (!hls.length) row.insertBefore(el('p', 'wu-empty', 'No highlighters yet. Press New Highlighter to make one!'), row.firstChild); else if (!hls.filter(inGroup).length) row.insertBefore(el('p', 'wu-empty', 'This group is empty. Use the folder button on a utensil to put it here!'), row.firstChild);
         }
         pickers.push(paint); paint();
     }
