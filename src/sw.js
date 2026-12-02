@@ -3,10 +3,10 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '844edac34369';
+const VERSION = 'eb37434ebccd';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
-const CORE = [["/","a2e2b6ca5a"],
+const CORE = [["/","d3836c8ad4"],
   ["/404.html","01a3fdf43d"],
   ["/about.html","3402d9359b"],
   ["/amber/","2208faabc8"],
@@ -305,7 +305,7 @@ const CORE = [["/","a2e2b6ca5a"],
   ["/imbuer/radii-images.js?v=20261131v","7a2dad017b"],
   ["/imbuer/ribbon.js?v=20261122j","8874c78eca"],
   ["/imbuer/style.css?v=20261122k","dea37cf29c"],
-  ["/index.html","a2e2b6ca5a"],
+  ["/index.html","d3836c8ad4"],
   ["/inkpath/","53914abaa4"],
   ["/inkpath/animation.js?v=20261212d","c1b41975a3"],
   ["/inkpath/app.js?v=20261122a","7bb8a668f1"],
