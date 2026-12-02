@@ -7036,8 +7036,60 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-prism-chip.gel-aero-fog { --pz-b: #6f7d96; }
 .gel-prism-chip.gel-aero-slate { --pz-b: #4f78b4; }
 .gel-prism-chip.gel-aero-black { --pz-b: #6a7488; }
+
+/* ========================================================
+   TWENTY MORE CHIP FAMILIES beside the Bubble, Aero, Rim, Tide, Well, Glint, Backlit, Ring, Obsidian and Prism chips, all in the 16 Aero colors (the .gel-aero-<color> classes) and all opaque:
+   DEWDROP (#||C||text||): a glass bead: a big bright spot of light on the upper left, a small one underneath and a soft shade at the bottom.
+   CHROME (#==C==text==): polished metal: a light top, a dark horizon and a light bottom, tinted with the color.
+   GEM (#<<C<<text<<): a cut stone: a six-sided shape with light and dark facets across it.
+   EMBER (#>>C>>text>>): a glowing coal: dark at the edges and the color burning bright from the bottom, with a warm glow around it.
+   SYRUP (#~~C~~text~~): deep liquid color that gets lighter toward the bottom, with a bright line where the liquid meets the air.
+   ENAMEL (#!!C!!text!!): a glazed enamel badge: solid color, a white inner edge, a thin colored outline and a flat gloss across the top half.
+   SODA (#::C::text::): a fizzy drink: color with small bubbles of light rising through it.
+   RIPPLE (#^^C^^text^^): rings of light spreading out from the left edge, like a drop landing in water.
+   PEEL (#&&C&&text&&): a sticker with its bottom corner peeled back.
+   OPAL (#++C++text++): a milky gemstone with soft clouds of light inside.
+   QUILT (#((C((text((): a quilted label: diamond stitching across it and a dashed stitch line just inside the edge.
+   POLKA (#))C))text))): a pattern of small white dots over a glossy gradient.
+   SILK (#%%C%%text%%): fabric with soft diagonal waves of sheen.
+   VIGNETTE (#|;C|;text|;): a spotlight from the top: bright in the middle and the color deepening toward the edges.
+   PANE (#=;C=;text=;): a window pane with a hard diagonal reflection across the upper left.
+   FLARE (#}}C}}text}}): a pale pill with a small star of light at one end and a thin flash line through it.
+   TAB (#~;C~;text~;): a pale label with a solid colored cap and a small bright dot at the left end.
+   RAIN (#,,C,,text,,): wet glass: a pale pane with a few small raindrops on it.
+   SLIDE (#--C--text--): the color sliding sideways from solid to pale, with a rounded shine along the top.
+   BOKEH (#]]C]]text]]): soft out-of-focus circles of light floating over a deep color.
+   ======================================================== */
+.gel-dewdrop-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid color-mix(in srgb, var(--ae-c) 60%, #fff); background: radial-gradient(130% 150% at 30% 18%, #ffffff 0%, color-mix(in srgb, var(--ae-l) 22%, #fff) 30%, color-mix(in srgb, var(--ae-l) 68%, var(--ae-c)) 100%); box-shadow: inset 0 -3px 5px color-mix(in srgb, var(--ae-c) 38%, rgba(255, 255, 255, 0.3)), 0 3px 6px color-mix(in srgb, var(--ae-c) 32%, rgba(0, 0, 0, 0.06)); color: color-mix(in srgb, var(--ae-e1) 88%, #000); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+.gel-dewdrop-chip::before { content: ''; position: absolute; z-index: -1; pointer-events: none; left: 0.5em; top: 0.1em; width: 0.9em; height: 0.28em; border-radius: 50%; background: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.35)); transform: rotate(-5deg); }
+.gel-dewdrop-chip::after { content: ''; position: absolute; z-index: -1; pointer-events: none; right: 0.55em; bottom: 0.1em; width: 0.7em; height: 0.14em; border-radius: 50%; background: rgba(255, 255, 255, 0.6); }
+.gel-chrome-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid var(--ae-e1); background: linear-gradient(180deg, color-mix(in srgb, var(--ae-l) 40%, #fff) 0%, var(--ae-l) 36%, color-mix(in srgb, var(--ae-e2) 78%, #000) 51%, var(--ae-c) 53%, color-mix(in srgb, var(--ae-l) 60%, #fff) 100%); box-shadow: 0 2px 0 rgba(130, 130, 130, 0.5), 0 3px 6px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7); color: #ffffff; text-shadow: 0 0 2px rgba(0, 0, 0, 0.7), 0 1px 1px rgba(0, 0, 0, 0.55); }
+.gel-gem-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border-radius: 0; clip-path: polygon(0.55em 0, calc(100% - 0.55em) 0, 100% 50%, calc(100% - 0.55em) 100%, 0.55em 100%, 0 50%); padding: 1px 15px; background: linear-gradient(115deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.5) 18%, rgba(255, 255, 255, 0.001) 18%, rgba(255, 255, 255, 0.001) 46%, rgba(0, 0, 0, 0.16) 46%, rgba(0, 0, 0, 0.16) 70%, rgba(255, 255, 255, 0.2) 70%, rgba(255, 255, 255, 0.2) 86%, rgba(0, 0, 0, 0.1) 86%), linear-gradient(180deg, var(--ae-l) 0%, var(--ae-c) 55%, var(--ae-e2) 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); color: var(--ae-ink, #fff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3); }
+.gel-ember-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid var(--ae-e2); background: radial-gradient(95% 130% at 50% 135%, color-mix(in srgb, var(--ae-l) 70%, #fff) 0%, var(--ae-c) 34%, color-mix(in srgb, var(--ae-e1) 60%, #000) 78%); box-shadow: 0 0 9px 1px color-mix(in srgb, var(--ae-c) 55%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25); color: #ffffff; text-shadow: 0 0 6px var(--ae-c), 0 1px 1px rgba(0, 0, 0, 0.5); }
+.gel-syrup-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 2px solid var(--ae-e1); background: linear-gradient(180deg, color-mix(in srgb, var(--ae-c) 78%, #000) 0%, var(--ae-c) 55%, var(--ae-l) 100%); box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.3), 0 3px 6px rgba(0, 0, 0, 0.16); color: var(--ae-ink, #fff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
+.gel-syrup-chip::before { content: ''; position: absolute; z-index: -1; pointer-events: none; left: 0.5em; right: 0.5em; bottom: 0.12em; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.7); }
+.gel-enamel-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 2px solid #ffffff; background: var(--ae-c); box-shadow: 0 0 0 1.5px var(--ae-e1), inset 0 -2px 0 rgba(0, 0, 0, 0.2), 0 3px 4px rgba(0, 0, 0, 0.22); color: var(--ae-ink, #fff); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); margin: 0 4px; }
+.gel-enamel-chip::before { content: ''; position: absolute; z-index: -1; pointer-events: none; left: 0; right: 0; top: 0; height: 48%; border-radius: 999px 999px 0 0; background: rgba(255, 255, 255, 0.22); }
+.gel-soda-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid var(--ae-e2); background: radial-gradient(circle at 16% 72%, rgba(255, 255, 255, 0.6) 0 2px, rgba(255, 255, 255, 0.001) 2.8px), radial-gradient(circle at 36% 34%, rgba(255, 255, 255, 0.5) 0 1.5px, rgba(255, 255, 255, 0.001) 2.2px), radial-gradient(circle at 62% 66%, rgba(255, 255, 255, 0.6) 0 2.4px, rgba(255, 255, 255, 0.001) 3.2px), radial-gradient(circle at 84% 30%, rgba(255, 255, 255, 0.5) 0 1.4px, rgba(255, 255, 255, 0.001) 2px), radial-gradient(circle at 92% 74%, rgba(255, 255, 255, 0.45) 0 1.2px, rgba(255, 255, 255, 0.001) 1.8px), linear-gradient(180deg, var(--ae-l) 0%, var(--ae-c) 100%); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.5); color: var(--ae-ink, #fff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3); }
+.gel-ripple-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid var(--ae-e2); background: repeating-radial-gradient(circle at 0 50%, rgba(255, 255, 255, 0.4) 0 2px, rgba(255, 255, 255, 0.001) 2px 6px), linear-gradient(180deg, var(--ae-l) 0%, var(--ae-c) 100%); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.5); color: var(--ae-ink, #fff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3); }
+.gel-peel-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border-radius: 9px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.6em), calc(100% - 0.6em) 100%, 0 100%); padding: 1px 14px 1px 12px; background: linear-gradient(135deg, var(--ae-l) 0, var(--ae-l) 46%, rgba(0, 0, 0, 0.28) 46%, rgba(0, 0, 0, 0.28) 54%, rgba(255, 255, 255, 0.001) 54%) 100% 100% / 0.6em 0.6em no-repeat, linear-gradient(180deg, var(--ae-l) 0%, var(--ae-c) 100%); box-shadow: inset 0 0 0 1px var(--ae-e2); color: var(--ae-ink, #fff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3); }
+.gel-opal-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid color-mix(in srgb, var(--ae-c) 45%, #fff); background: radial-gradient(60% 100% at 18% 30%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.001) 100%), radial-gradient(50% 90% at 86% 75%, color-mix(in srgb, var(--ae-l) 55%, #fff) 0%, rgba(255, 255, 255, 0.001) 100%), linear-gradient(120deg, color-mix(in srgb, var(--ae-l) 38%, #fff) 0%, color-mix(in srgb, var(--ae-l) 70%, #fffaf0) 50%, color-mix(in srgb, var(--ae-c) 38%, #fff) 100%); box-shadow: inset 0 0 7px rgba(255, 255, 255, 0.9), 0 2px 5px color-mix(in srgb, var(--ae-c) 25%, rgba(0, 0, 0, 0.05)); color: color-mix(in srgb, var(--ae-e1) 85%, #000); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+.gel-quilt-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid var(--ae-e1); background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.3) 0 1px, rgba(255, 255, 255, 0.001) 1px 7px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.3) 0 1px, rgba(255, 255, 255, 0.001) 1px 7px), linear-gradient(180deg, var(--ae-l) 0%, var(--ae-c) 100%); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.16); color: var(--ae-ink, #fff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); padding: 2px 14px; }
+.gel-quilt-chip::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: 2px; border-radius: inherit; border: 1px dashed rgba(255, 255, 255, 0.8); }
+.gel-polka-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid var(--ae-e2); background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.6) 0 1.7px, rgba(255, 255, 255, 0.001) 2.3px) 0 0 / 9px 9px, linear-gradient(180deg, var(--ae-l) 0%, var(--ae-c) 100%); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.5); color: var(--ae-ink, #fff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3); }
+.gel-silk-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid var(--ae-e1); background: linear-gradient(105deg, rgba(255, 255, 255, 0.001) 0%, rgba(255, 255, 255, 0.38) 24%, rgba(255, 255, 255, 0.001) 44%, rgba(255, 255, 255, 0.22) 64%, rgba(255, 255, 255, 0.001) 84%, rgba(255, 255, 255, 0.15) 100%), linear-gradient(180deg, var(--ae-c) 0%, var(--ae-e2) 100%); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35); color: var(--ae-ink, #fff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
+.gel-vignette-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid var(--ae-e2); background: radial-gradient(100% 160% at 50% 0%, #ffffff 0%, var(--ae-l) 38%, var(--ae-c) 100%); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.14), inset 0 0 6px rgba(0, 0, 0, 0.12); color: color-mix(in srgb, var(--ae-e1) 90%, #000); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
+.gel-pane-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 2px solid var(--ae-e1); background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.42) 46%, rgba(255, 255, 255, 0.001) 46%), linear-gradient(180deg, var(--ae-c) 0%, var(--ae-e2) 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 3px 5px rgba(0, 0, 0, 0.16); color: var(--ae-ink, #fff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
+.gel-flare-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid var(--ae-c); background: radial-gradient(circle at 88% 42%, #ffffff 0 1px, rgba(255, 255, 255, 0.85) 2px, rgba(255, 255, 255, 0.001) 9px), linear-gradient(180deg, color-mix(in srgb, var(--ae-l) 20%, #fff) 0%, color-mix(in srgb, var(--ae-l) 58%, #fff) 100%); box-shadow: 0 2px 5px color-mix(in srgb, var(--ae-c) 25%, rgba(0, 0, 0, 0.06)), inset 0 1px 1px #fff; color: color-mix(in srgb, var(--ae-e1) 88%, #000); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+.gel-flare-chip::before { content: ''; position: absolute; z-index: -1; pointer-events: none; right: 0.2em; width: 2.6em; top: 42%; height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.001), rgba(255, 255, 255, 0.95)); }
+.gel-tab-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid var(--ae-c); padding: 1px 12px 1px 1.9em; background: linear-gradient(90deg, var(--ae-c) 0, var(--ae-c) 1.35em, color-mix(in srgb, var(--ae-l) 22%, #fff) 1.35em), linear-gradient(180deg, color-mix(in srgb, var(--ae-l) 22%, #fff), color-mix(in srgb, var(--ae-l) 55%, #fff)); box-shadow: 0 2px 4px color-mix(in srgb, var(--ae-c) 22%, rgba(0, 0, 0, 0.06)); color: color-mix(in srgb, var(--ae-e1) 88%, #000); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+.gel-tab-chip::before { content: ''; position: absolute; z-index: -1; pointer-events: none; left: 0.5em; top: 50%; width: 0.5em; height: 0.5em; margin-top: -0.25em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff 0%, rgba(255, 255, 255, 0.55) 60%, rgba(255, 255, 255, 0.3) 100%); }
+.gel-rain-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid color-mix(in srgb, var(--ae-c) 40%, #fff); background: radial-gradient(circle at 20% 36%, #ffffff 0 1px, color-mix(in srgb, var(--ae-c) 35%, #fff) 1.5px 2.6px, rgba(255, 255, 255, 0.001) 3.4px), radial-gradient(circle at 52% 68%, #ffffff 0 1.2px, color-mix(in srgb, var(--ae-c) 35%, #fff) 1.8px 3px, rgba(255, 255, 255, 0.001) 3.8px), radial-gradient(circle at 82% 34%, #ffffff 0 0.9px, color-mix(in srgb, var(--ae-c) 35%, #fff) 1.3px 2.2px, rgba(255, 255, 255, 0.001) 3px), linear-gradient(180deg, color-mix(in srgb, var(--ae-l) 25%, #fff), color-mix(in srgb, var(--ae-l) 60%, #fff)); box-shadow: 0 2px 5px color-mix(in srgb, var(--ae-c) 22%, rgba(0, 0, 0, 0.06)), inset 0 1px 1px #fff; color: color-mix(in srgb, var(--ae-e1) 88%, #000); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+.gel-slide-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 2px solid var(--ae-e2); background: linear-gradient(90deg, var(--ae-c) 0%, color-mix(in srgb, var(--ae-l) 30%, #fff) 100%); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.14); color: color-mix(in srgb, var(--ae-e1) 92%, #000); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); }
+.gel-slide-chip::before { content: ''; position: absolute; z-index: -1; pointer-events: none; left: 0.45em; right: 0.45em; top: 0.08em; height: 0.3em; border-radius: 0.3em / 0.12em; background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.25)); }
+.gel-bokeh-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 12px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid var(--ae-e1); background: radial-gradient(circle at 18% 62%, rgba(255, 255, 255, 0.34) 0 0.55em, rgba(255, 255, 255, 0.001) 0.62em), radial-gradient(circle at 52% 28%, rgba(255, 255, 255, 0.26) 0 0.8em, rgba(255, 255, 255, 0.001) 0.88em), radial-gradient(circle at 84% 68%, rgba(255, 255, 255, 0.3) 0 0.5em, rgba(255, 255, 255, 0.001) 0.58em), linear-gradient(135deg, var(--ae-e2) 0%, var(--ae-c) 100%); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.3); color: var(--ae-ink, #fff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
 /* kd-wrap:start */
-/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (793 selectors). */
+/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (812 selectors). */
 .aero-glass-badge-chip,
 .aero-tag-chip,
 .av-chip-heading,
@@ -7168,6 +7220,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-backlit-chip,
 .gel-beacon-chip,
 .gel-blueprint-chip,
+.gel-bokeh-chip,
 .gel-bubble-chip,
 .gel-candy-chip,
 .gel-chip-aurorawave,
@@ -7178,13 +7231,19 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-chip-solarflare,
 .gel-chip-swayed,
 .gel-chip-waterdrop,
+.gel-chrome-chip,
 .gel-crystal-chip,
+.gel-dewdrop-chip,
 .gel-dogear-chip,
 .gel-drop-chip,
+.gel-ember-chip,
+.gel-enamel-chip,
 .gel-eobattery-chip,
 .gel-eozipper-chip,
 .gel-flag-chip,
+.gel-flare-chip,
 .gel-foil-chip,
+.gel-gem-chip,
 .gel-glaze-chip,
 .gel-glint-chip,
 .gel-gloss-chip,
@@ -7384,10 +7443,16 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-mqslant-chip,
 .gel-mqtide-chip,
 .gel-obsidian-chip,
+.gel-opal-chip,
+.gel-pane-chip,
 .gel-pebble-chip,
+.gel-peel-chip,
 .gel-pill-chip,
 .gel-pixel-chip,
+.gel-polka-chip,
 .gel-prism-chip,
+.gel-quilt-chip,
+.gel-rain-chip,
 .gel-rharrow-chip,
 .gel-rhbars-chip,
 .gel-rhbleed-chip,
@@ -7433,16 +7498,22 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-rimsteel-chip,
 .gel-rimstripe-chip,
 .gel-ring-chip,
+.gel-ripple-chip,
 .gel-satin-chip,
+.gel-silk-chip,
+.gel-slide-chip,
+.gel-soda-chip,
 .gel-speech-chip,
 .gel-sticker-chip,
 .gel-stub-chip,
 .gel-sx-chip,
+.gel-syrup-chip,
 .gel-tab-chip,
 .gel-tape-chip,
 .gel-ticket-chip,
 .gel-tide-chip,
 .gel-tube-chip,
+.gel-vignette-chip,
 .gel-washi-chip,
 .gel-wax-chip,
 .gel-well-chip,

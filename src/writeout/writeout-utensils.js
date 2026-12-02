@@ -467,11 +467,12 @@
         if (!st.on || (e.target.closest && e.target.closest('#os-ribbon, #tw-tray, #tw-pill, .wu-dock, .wu-dlg, .os-menu, .os-dlg'))) return;
         setTimeout(applyNow, 20);
     });
-    // Ctrl+H starts (or stops) highlighting with the utensils
-    document.addEventListener('keydown', function (e) {
-        if (!e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (e.key !== 'h' && e.key !== 'H')) return;
+    // Ctrl+H starts (or stops) highlighting with the utensils. It is caught first (capture phase, on the window, by the physical key too) and the browser's own action
+    // (History in Firefox, Chrome and Edge on Windows and Linux, backspace on a Mac) is stopped. Cmd+H (hide the window on a Mac) belongs to the operating system and cannot be taken over by a page.
+    window.addEventListener('keydown', function (e) {
+        if (!e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (e.code !== 'KeyH' && e.key !== 'h' && e.key !== 'H')) return;
         if (e.target.closest && e.target.closest('input, select, .wu-dlg')) return;
-        e.preventDefault(); e.stopPropagation(); setOn(!st.on);
+        e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) setOn(!st.on);
     }, true);
     document.addEventListener('keydown', function (e) {
         if (!st.on || (e.target.closest && e.target.closest('.wu-dlg'))) return;
