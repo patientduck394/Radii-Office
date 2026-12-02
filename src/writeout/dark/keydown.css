@@ -13684,8 +13684,25 @@ body.kd-plain-headers :is(.header-1, .header-2, .header-3, .header-4, .header-5,
 .gel-glimmer-chip::after { content: ''; position: absolute; z-index: -1; pointer-events: none; right: 0.3em; top: 0.02em; width: 1em; height: 1em; background: linear-gradient(90deg, rgba(255, 255, 255, 0.001), #ffffff 50%, rgba(255, 255, 255, 0.001)) center / 100% 2px no-repeat, linear-gradient(180deg, rgba(255, 255, 255, 0.001), #ffffff 50%, rgba(255, 255, 255, 0.001)) center / 2px 100% no-repeat, radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.5px, rgba(255, 255, 255, 0.001) 4px); }
 .gel-visor-chip { display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; padding: 1px 13px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid color-mix(in srgb, var(--ae-c) 75%, #000); background: linear-gradient(115deg, rgba(255, 255, 255, 0.001) 0%, rgba(255, 255, 255, 0.001) 30%, rgba(255, 255, 255, 0.42) 36%, rgba(255, 255, 255, 0.42) 52%, rgba(255, 255, 255, 0.001) 58%), linear-gradient(180deg, color-mix(in srgb, var(--ae-c) 38%, #161a26) 0%, color-mix(in srgb, var(--ae-c) 14%, #07090f) 100%); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ae-l) 70%, #fff), inset 0 0 8px color-mix(in srgb, var(--ae-c) 30%, transparent), 0 3px 6px rgba(0, 0, 0, 0.3); color: color-mix(in srgb, var(--ae-l) 85%, #fff); text-shadow: 0 0 6px color-mix(in srgb, var(--ae-c) 75%, transparent); }
 .gel-visor-chip::before { content: ''; position: absolute; z-index: -1; pointer-events: none; left: 0.45em; right: 0.45em; top: 0.07em; height: 0.22em; border-radius: 0.3em / 0.1em; background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.1)); }
+
+/* ========================================================
+   SIX MORE GLOSSY CHIP FAMILIES WITH HIGHLIGHTS, each its own material beside the Aero, Rim and Aqua chips, in the 16 Aero colors (the .gel-aero-<color> classes), all opaque,
+   built from background layers only so long chips wrap line by line with the highlight on every line:
+   PEARL (#%,C%,text%,): an opal pearl: a soft rainbow-pastel sheen in the color, a big white glow at the top left and a white rim.
+   PEPPERMINT (#&,C&,text&,): a hard candy: diagonal stripes in two shades of the color with a crisp glossy half across the top.
+   NEON (#^,C^,text^,): a dark tube-light sign: a glowing colored outline, glowing text and a white-hot line along the top edge.
+   FACET (#+,C+,text+,): a cut gem: crisp diagonal facets of light and dark, a white edge along the top and a glint at the right.
+   LUMEN (#!,C!,text!,): dark glass with soft out-of-focus lights floating inside it and a pale line along the top.
+   SUNRAY (#*,C*,text*,): a sunburst: rays fanning out from a bright flare in the top left corner.
+   ======================================================== */
+.gel-pearl-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; padding: 1px 13px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1.5px solid color-mix(in srgb, var(--ae-c) 50%, #ffffff); background: radial-gradient(ellipse 62% 105% at 26% 8%, #ffffff 0%, rgba(255, 255, 255, 0.8) 22%, rgba(255, 255, 255, 0.001) 62%), conic-gradient(from 200deg at 72% 125%, var(--ae-l), #ffffff 14%, color-mix(in srgb, var(--ae-c) 42%, #ffffff) 32%, var(--ae-l) 56%, color-mix(in srgb, var(--ae-c) 58%, #ffffff) 80%, var(--ae-l)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), inset 0 -0.18em 0.3em rgba(255, 255, 255, 0.55), 0 2px 5px rgba(0, 0, 0, 0.14); color: color-mix(in srgb, var(--ae-e1) 88%, #000000); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+.gel-peppermint-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; padding: 1px 13px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 2px solid var(--ae-e1); background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0 50%, rgba(255, 255, 255, 0.001) 50%), repeating-linear-gradient(-45deg, var(--ae-c) 0 0.5em, var(--ae-l) 0.5em 1em); box-shadow: inset 0 -0.14em 0 rgba(0, 0, 0, 0.16), 0 2px 0 rgba(150, 150, 150, 0.5), 0 3px 5px rgba(0, 0, 0, 0.14); color: var(--ae-ink, #ffffff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 0 0.25em color-mix(in srgb, var(--ae-e1) 70%, rgba(0, 0, 0, 0.001)); }
+.gel-neon-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; padding: 1px 13px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 2px solid var(--ae-l); background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0 46%, rgba(255, 255, 255, 0.001) 46%), color-mix(in srgb, var(--ae-c) 16%, #080a12); box-shadow: 0 0 0.45em color-mix(in srgb, var(--ae-c) 85%, rgba(0, 0, 0, 0.001)), 0 0 1.1em color-mix(in srgb, var(--ae-c) 45%, rgba(0, 0, 0, 0.001)), inset 0 0 0.5em color-mix(in srgb, var(--ae-c) 55%, rgba(0, 0, 0, 0.001)), inset 0 1px 0 rgba(255, 255, 255, 0.85); color: color-mix(in srgb, var(--ae-l) 30%, #ffffff); text-shadow: 0 0 0.35em var(--ae-c), 0 0 0.9em var(--ae-c); }
+.gel-facet-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; padding: 1px 13px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1.5px solid var(--ae-e1); background: radial-gradient(circle at 88% 30%, #ffffff 0 0.07em, rgba(255, 255, 255, 0.55) 0.12em, rgba(255, 255, 255, 0.001) 0.34em), linear-gradient(115deg, var(--ae-l) 0 18%, var(--ae-c) 18% 40%, var(--ae-e2) 40% 58%, var(--ae-c) 58% 80%, var(--ae-l) 80%); box-shadow: inset 0 0.1em 0 rgba(255, 255, 255, 0.85), inset 0 -0.1em 0 rgba(0, 0, 0, 0.22), 0 2px 4px rgba(0, 0, 0, 0.2); color: var(--ae-ink, #ffffff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5); }
+.gel-lumen-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; padding: 1px 13px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid color-mix(in srgb, var(--ae-c) 65%, #000000); background: radial-gradient(circle at 16% 38%, rgba(255, 255, 255, 0.5) 0 0.2em, rgba(255, 255, 255, 0.001) 0.27em), radial-gradient(circle at 42% 78%, color-mix(in srgb, var(--ae-l) 75%, rgba(255, 255, 255, 0.001)) 0 0.16em, rgba(255, 255, 255, 0.001) 0.22em), radial-gradient(circle at 70% 32%, color-mix(in srgb, var(--ae-l) 60%, rgba(255, 255, 255, 0.001)) 0 0.3em, rgba(255, 255, 255, 0.001) 0.36em), radial-gradient(circle at 90% 74%, rgba(255, 255, 255, 0.4) 0 0.14em, rgba(255, 255, 255, 0.001) 0.2em), linear-gradient(180deg, color-mix(in srgb, var(--ae-c) 42%, #141824) 0%, color-mix(in srgb, var(--ae-c) 16%, #06080e) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 5px rgba(0, 0, 0, 0.25); color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+.gel-sunray-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; padding: 1px 13px; border-radius: 999px; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1.5px solid var(--ae-e1); background: radial-gradient(circle at 0% 0%, #ffffff 0, rgba(255, 255, 255, 0.85) 0.35em, rgba(255, 255, 255, 0.001) 1.6em), repeating-conic-gradient(from 90deg at 0% 0%, var(--ae-c) 0 7deg, var(--ae-l) 7deg 14deg); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 2px 0 rgba(150, 150, 150, 0.45), 0 3px 5px rgba(0, 0, 0, 0.14); color: var(--ae-ink, #ffffff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5); }
 /* kd-wrap:start */
-/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (654 selectors). */
+/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (660 selectors). */
 .aero-glass-badge-chip,
 .aero-tag-chip,
 .av-chip-heading,
@@ -13814,6 +13831,7 @@ body.kd-plain-headers :is(.header-1, .header-2, .header-3, .header-4, .header-5,
 .gel-ember-chip,
 .gel-eobattery-chip,
 .gel-eozipper-chip,
+.gel-facet-chip,
 .gel-flag-chip,
 .gel-glossdew-chip,
 .gel-hlbrush-chip,
@@ -13853,6 +13871,7 @@ body.kd-plain-headers :is(.header-1, .header-2, .header-3, .header-4, .header-5,
 .gel-hzsplit-chip,
 .gel-hzzebra-chip,
 .gel-lens-chip,
+.gel-lumen-chip,
 .gel-marquee-chip,
 .gel-mkarrow-chip,
 .gel-mkarrowl-chip,
@@ -13913,11 +13932,14 @@ body.kd-plain-headers :is(.header-1, .header-2, .header-3, .header-4, .header-5,
 .gel-mqseal-chip,
 .gel-mqslant-chip,
 .gel-mqtide-chip,
+.gel-neon-chip,
 .gel-obsidian-chip,
 .gel-opal-chip,
 .gel-pane-chip,
+.gel-pearl-chip,
 .gel-pebble-chip,
 .gel-peel-chip,
+.gel-peppermint-chip,
 .gel-pill-chip,
 .gel-pixel-chip,
 .gel-polka-chip,
@@ -13951,6 +13973,7 @@ body.kd-plain-headers :is(.header-1, .header-2, .header-3, .header-4, .header-5,
 .gel-soda-chip,
 .gel-speech-chip,
 .gel-stub-chip,
+.gel-sunray-chip,
 .gel-sx-chip,
 .gel-tab-chip,
 .gel-vignette-chip,

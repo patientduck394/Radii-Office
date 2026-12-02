@@ -55,7 +55,7 @@
     // which circle a highlighter gets, from the class of its Keydown style
     var KINDS = [[/gel-drop-chip|gel-dewdrop/, 'drop'], [/gel-split-chip/, 'split'], [/gel-rim-chip/, 'rim'], [/gel-aerobubble/, 'orb'], [/gel-aerotoast|gel-enamel/, 'toast'], [/gel-amcircle/, 'circled'], [/gel-aeromark/, 'mark'],
         [/gel-jwobble|gel-ring-chip/, 'wobble'], [/mkt-cp|gel-obsidian|gel-ember|gel-visor/, 'dark'], [/gel-aqua/, 'aqua'], [/gel-tide/, 'tide'], [/gel-well/, 'well'], [/gel-glint|gel-pane|gel-chrome/, 'glint'], [/gel-backlit/, 'backlit'], [/gel-prism/, 'prism'],
-        [/gel-aero-chip|gel-gem|gel-syrup|gel-slide|gel-gleam|gel-glassbar|gel-glimmer/, 'aero'], [/gel-crescent|gel-cabochon/, 'orb'], [/gel-visor/, 'dark'], [/an-hl/, 'select'], [/gel-bubble|gel-chip-/, 'bubble']];
+        [/gel-aero-chip|gel-gem|gel-syrup|gel-slide|gel-gleam|gel-glassbar|gel-glimmer/, 'aero'], [/gel-crescent|gel-cabochon|gel-pearl|gel-sunray/, 'orb'], [/gel-visor|gel-neon|gel-lumen/, 'dark'], [/gel-peppermint|gel-facet/, 'aero'], [/an-hl/, 'select'], [/gel-bubble|gel-chip-/, 'bubble']];
     function circleKind(h) { var c = (h.s && (h.s.cls || '')) || ''; for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0].test(c)) return KINDS[i][1]; return 'bubble'; }
     function open(x, y) {
         close();
