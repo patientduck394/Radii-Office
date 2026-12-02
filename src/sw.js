@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '3ae4e3904890';
+const VERSION = '4d27af84eca6';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","a2e2b6ca5a"],
@@ -368,8 +368,8 @@ const CORE = [["/","a2e2b6ca5a"],
   ["/omicron/","ca1a402f07"],
   ["/omicron/app.js?v=20261230c","c9ca126bac"],
   ["/omicron/apple-touch-icon.png","7e40af9d19"],
-  ["/omicron/apps/","2fb8eda8ce"],
-  ["/omicron/apps/index.html","2fb8eda8ce"],
+  ["/omicron/apps/","b0e4328b9c"],
+  ["/omicron/apps/index.html","b0e4328b9c"],
   ["/omicron/bb-chip.css?v=20261118","2aaf5c319e"],
   ["/omicron/bb-lite.js?v=20261118","6cb3135c9c"],
   ["/omicron/bitlang.js?v=20261225d","ec99c02aef"],
