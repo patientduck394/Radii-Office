@@ -4327,7 +4327,7 @@ A cousin of the Aero Mark chip, drawn from an Aqua scene: smooth pebbles lined u
 
 ## Gleam chips
 
-A glossy chip with highlights, like the Aero and Rim chips: a saturated glossy pill with a wide sheen across the top and a small bright reflection near the bottom left! Written `#^;COLOR^;text^;`, in the same 16 colors as the Aero chips:
+A glossy chip with highlights, like the Aero and Rim chips: an enamel sticker: a flat solid color, a white edge with a thin colored outline, and a small bright glint at the top left! Written `#^;COLOR^;text^;`, in the same 16 colors as the Aero chips:
 
 * `#^;R^;text^;` #^;R^;red^;
 * `#^;O^;text^;` #^;O^;orange^;
@@ -4348,7 +4348,7 @@ A glossy chip with highlights, like the Aero and Rim chips: a saturated glossy p
 
 ## Crescent chips
 
-A glossy chip with highlights, like the Aero and Rim chips: a pearly pill with a big curved highlight sweeping across the upper left, like light on a pearl! Written `#&;COLOR&;text&;`, in the same 16 colors as the Aero chips:
+A glossy chip with highlights, like the Aero and Rim chips: deep lacquer shading from the color to a darker edge, with a thin curved crescent of light along the top and a faint reflected curve along the bottom! Written `#&;COLOR&;text&;`, in the same 16 colors as the Aero chips:
 
 * `#&;R&;text&;` #&;R&;red&;
 * `#&;O&;text&;` #&;O&;orange&;
@@ -4390,7 +4390,7 @@ A glossy chip with highlights, like the Aero and Rim chips: a domed gemstone: br
 
 ## Glassbar chips
 
-A glossy chip with highlights, like the Aero and Rim chips: a saturated glass bar with two thin vertical streaks of light at the left and a sheen along the top! Written `#+;COLOR+;text+;`, in the same 16 colors as the Aero chips:
+A glossy chip with highlights, like the Aero and Rim chips: a glass tube: dark edges, a bright band of color through the middle, and one long thin bar of white light along the top! Written `#+;COLOR+;text+;`, in the same 16 colors as the Aero chips:
 
 * `#+;R+;text+;` #+;R+;red+;
 * `#+;O+;text+;` #+;O+;orange+;
@@ -4411,7 +4411,7 @@ A glossy chip with highlights, like the Aero and Rim chips: a saturated glass ba
 
 ## Glimmer chips
 
-A glossy chip with highlights, like the Aero and Rim chips: a glossy pill with a four-pointed star of light in the top right corner and a soft sheen across the top! Written `#!;COLOR!;text!;`, in the same 16 colors as the Aero chips:
+A glossy chip with highlights, like the Aero and Rim chips: brushed metal foil with diagonal bands of light and shade and a four-pointed sparkle in the top right corner! Written `#!;COLOR!;text!;`, in the same 16 colors as the Aero chips:
 
 * `#!;R!;text!;` #!;R!;red!;
 * `#!;O!;text!;` #!;O!;orange!;
