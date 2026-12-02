@@ -166,12 +166,20 @@
         ['kp', 'Gel drop pen', { ts: 'drop', x: 22, w: 20, r: 7, y: 2, h: 50, band: 'dome', tip: 'refdrop', nospec: true, byf: 0.28, bh: 12.4, over: function (c, K, x, y, w, h) { var k = w / 30.45, yb = y + h; return '<ellipse cx="' + (x + 15.4 * k) + '" cy="' + (yb + 7.4 * k) + '" rx="' + (1.8 * k + 0.4) + '" ry="' + (1 * k + 0.2) + '" fill="#fff" transform="rotate(-24 ' + (x + 15.4 * k) + ' ' + (yb + 7.4 * k) + ')"/>'; } }, 'brush', 'drip'],
         ['kq', 'Aqua blob pen', { ts: 'aqua', x: 21, w: 22, r: 11, band: 'double', tip: 'round', y: 4, h: 44, over: function (c, K, x, y, w, h) { return '<ellipse cx="' + (x + 6.6) + '" cy="' + (y + 7) + '" rx="4.6" ry="2.4" fill="#fff" fill-opacity=".9" transform="rotate(-30 ' + (x + 6.6) + ' ' + (y + 7) + ')"/><ellipse cx="' + (x + w / 2) + '" cy="' + (y + h - 6) + '" rx="' + (w / 2 - 4) + '" ry="3" fill="' + c + '" fill-opacity=".35"/>'; } }, 'sweep', 'ring']
     ];
+    // tip shapes made for the newer Keydown chip families (every new tool gets a tip of its own, never a reused one)
+    TIPS.wave = function (x, yb, w) { return ['M' + (x + 3) + ' ' + (yb - 1) + 'V' + (yb + 5) + 'Q' + (x + w * 0.3) + ' ' + (yb + 11) + ' ' + (x + w / 2) + ' ' + (yb + 6) + 'T' + (x + w - 3) + ' ' + (yb + 5) + 'V' + (yb - 1) + 'Z']; };
+    TIPS.fish = function (x, yb, w) { return ['M' + (x + 2) + ' ' + (yb - 1) + 'V' + (yb + 10) + 'H' + (x + w / 2 - 3) + 'L' + (x + w / 2) + ' ' + (yb + 5) + 'L' + (x + w / 2 + 3) + ' ' + (yb + 10) + 'H' + (x + w - 2) + 'V' + (yb - 1) + 'Z']; };
+    TIPS.shard = function (x, yb, w) { return ['M' + (x + 2) + ' ' + (yb - 1) + 'L' + (x + w - 6) + ' ' + (yb + 11.5) + 'L' + (x + w - 2) + ' ' + (yb + 3) + 'V' + (yb - 1) + 'Z']; };
+    TIPS.flame = function (x, yb, w) { var m = x + w / 2; return ['M' + (x + 4) + ' ' + (yb - 1) + 'C' + (x + 2) + ' ' + (yb + 6) + ' ' + (m - 2) + ' ' + (yb + 8) + ' ' + m + ' ' + (yb + 12.5) + 'C' + (m + 2) + ' ' + (yb + 8) + ' ' + (x + w - 2) + ' ' + (yb + 6) + ' ' + (x + w - 4) + ' ' + (yb - 1) + 'Z']; };
+    TIPS.donut = function (x, yb, w) { var cx = x + w / 2, cy = yb + 5.5, rx = w / 2 - 2, ry = 6.5, r2 = rx * 0.5, q2 = ry * 0.45; return ['M' + (cx - rx) + ' ' + cy + 'a' + rx + ' ' + ry + ' 0 1 1 ' + (2 * rx) + ' 0a' + rx + ' ' + ry + ' 0 1 1 ' + (-2 * rx) + ' 0ZM' + (cx - r2) + ' ' + cy + 'a' + r2 + ' ' + q2 + ' 0 1 0 ' + (2 * r2) + ' 0a' + r2 + ' ' + q2 + ' 0 1 0 ' + (-2 * r2) + ' 0Z']; };
+    TIPS.facet = function (x, yb, w) { return ['M' + (x + 3) + ' ' + (yb - 1) + 'L' + (x + 0.5) + ' ' + (yb + 4.5) + 'L' + (x + w / 2) + ' ' + (yb + 11.5) + 'L' + (x + w - 0.5) + ' ' + (yb + 4.5) + 'L' + (x + w - 3) + ' ' + (yb - 1) + 'Z']; };
+    TIPS.lean = function (x, yb, w) { return ['M' + (x + 4) + ' ' + (yb - 1) + 'L' + (x + w + 1) + ' ' + (yb - 1) + 'L' + (x + w - 4) + ' ' + (yb + 10) + 'L' + (x - 1) + ' ' + (yb + 10) + 'Z']; };
     // tools made for the newer Keydown chip families (Tide, Well, Glint, Backlit, Ring, Obsidian, Prism): the tip is painted like the chip
     var NEWK = [
-        ['za', 'Tide pen', { ts: 'tide', band: 'double', tip: 'round' }, 'sweep', ''], ['zb', 'Well pen', { ts: 'well', band: 'flat', tip: 'bevel' }, 'sweep', ''],
-        ['zc', 'Glint pen', { ts: 'glint', band: 'glass', tip: 'bullet' }, 'zig', 'spark'], ['zd', 'Backlit pen', { ts: 'backlit', band: 'flat', tip: 'cone' }, 'brush', 'ring'],
-        ['ze', 'Ring pen', { ts: 'ring2', band: 'stripes', tip: 'round' }, 'sweep', 'ring'], ['zf', 'Obsidian pen', { ts: 'obsidian', dark: true, band: 'dome', tip: 'bullet' }, 'sweep', 'spark'],
-        ['zg', 'Prism pen', { ts: 'prism', band: 'dome', tip: 'chisel' }, 'zig', '']
+        ['za', 'Tide pen', { ts: 'tide', band: 'double', tip: 'wave' }, 'sweep', ''], ['zb', 'Well pen', { ts: 'well', band: 'flat', tip: 'fish' }, 'sweep', ''],
+        ['zc', 'Glint pen', { ts: 'glint', band: 'glass', tip: 'shard' }, 'zig', 'spark'], ['zd', 'Backlit pen', { ts: 'backlit', band: 'flat', tip: 'flame' }, 'brush', 'ring'],
+        ['ze', 'Ring pen', { ts: 'ring2', band: 'stripes', tip: 'donut' }, 'sweep', 'ring'], ['zf', 'Obsidian pen', { ts: 'obsidian', dark: true, band: 'dome', tip: 'facet' }, 'sweep', 'spark'],
+        ['zg', 'Prism pen', { ts: 'prism', band: 'dome', tip: 'lean' }, 'zig', '']
     ];
     NEWK.forEach(function (g) { ART[g[0]] = function (c, K) { return gelTool(g[2], c, K); }; U.push([g[0], g[1], g[3], g[4]]); });
     STYLE_TOOLS.forEach(function (g) { ART[g[0]] = function (c, K) { return gelTool(g[2], c, K); }; U.push([g[0], g[1], g[3], g[4]]); });
