@@ -31,7 +31,7 @@
     var bodyOf = function (K, x, y, w, h, r) { return '<clipPath id="k' + K + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '"/></clipPath><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + PALE + '"/>'; };
     var rimOf = function (x, y, w, h, r) { return '<rect x="' + (x + 0.8) + '" y="' + (y + 0.8) + '" width="' + (w - 1.6) + '" height="' + (h - 1.6) + '" rx="' + Math.max(0, r - 0.8) + '" fill="none" stroke="' + RING + '" stroke-width="1.6"/>'; };
     var bandOf = function (K, c, x, y, w, h) { return '<rect x="' + (x - 2) + '" y="' + y + '" width="' + (w + 4) + '" height="' + h + '" fill="' + c + '" fill-opacity=".55" stroke="' + dk(c, 0.12) + '" stroke-opacity=".8" stroke-width="1.3" clip-path="url(#k' + K + ')"/>'; };
-    var domeOf = function (K, c, x, y, w, h) { return '<path d="M' + (x - 2) + ' ' + (y + 4) + 'Q' + (x + w / 2) + ' ' + (y - 3) + ' ' + (x + w + 2) + ' ' + (y + 4) + 'V' + (y + h) + 'H' + (x - 2) + 'Z" fill="url(#d' + K + ')" stroke="' + dk(c, 0.12) + '" stroke-opacity=".8" stroke-width="1.3" stroke-linejoin="round" clip-path="url(#k' + K + ')"/><ellipse cx="' + (x + w - 4.5) + '" cy="' + (y + h - 4) + '" rx="2.1" ry="1.1" fill="#fff" transform="rotate(-14 ' + (x + w - 4.5) + ' ' + (y + h - 4) + ')"/>'; };
+    var domeOf = function (K, c, x, y, w, h) { return '<path d="M' + (x - 2) + ' ' + (y + 4) + 'Q' + (x + w / 2) + ' ' + (y - 3) + ' ' + (x + w + 2) + ' ' + (y + 4) + 'V' + (y + h) + 'H' + (x - 2) + 'Z" fill="url(#d' + K + ')" stroke="' + dk(c, 0.12) + '" stroke-opacity=".8" stroke-width="1.3" stroke-linejoin="round" clip-path="url(#k' + K + ')"/>'; };
     var tipOf = function (K, c, d, o) { return '<path d="' + d + '" fill="url(#t' + K + ')" fill-opacity="' + ((o && o < 0.5) ? o : 1) + '" stroke="' + dk(c, 0.1) + '" stroke-opacity=".85" stroke-width="1.5" stroke-linejoin="round"/>'; };
     var specOf = function (cx, cy, rx) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + (rx * 0.55) + '" fill="#fff" transform="rotate(-18 ' + cx + ' ' + cy + ')"/>'; };
     var padOf = function (x, y, w, h, r) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.6"/>'; };
@@ -111,7 +111,7 @@
         var lin = function (id, stops) { return '<linearGradient id="' + id + K + '" x1="0" y1="0" x2="0" y2="1">' + stops.map(function (q) { return '<stop offset="' + q[0] + '" stop-color="' + q[1] + '"' + (q[2] != null ? ' stop-opacity="' + q[2] + '"' : '') + '/>'; }).join('') + '</linearGradient>'; };
         var rad = function (id, cx, cy, r, stops) { return '<radialGradient id="' + id + K + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '">' + stops.map(function (q) { return '<stop offset="' + q[0] + '" stop-color="' + q[1] + '"' + (q[2] != null ? ' stop-opacity="' + q[2] + '"' : '') + '/>'; }).join('') + '</radialGradient>'; };
         var clip = '<clipPath id="tc' + K + '"><path d="' + d + '"/></clipPath>';
-        var inner = function (col, w, op) { return P('fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-opacity="' + op + '" clip-path="url(#tc' + K + ')"'); };
+        var inner = function () { return ''; }; // no inner outline strokes on tips (they looked busy)
         var W = '#ffffff';
         if (ts === 'drop') return '<defs>' + rad('s', 0.5, 0.64, 0.66, [[0, lt(c, 0.78)], [0.42, c], [1, dk(c, 0.24)]]) + rad('g', 0.33, 0.3, 0.3, [[0, W, 0.95], [1, W, 0]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + dk(c, 0.3) + '" stroke-width="1.5" stroke-linejoin="round"') + P('fill="url(#g' + K + ')"') + inner(W, 2.6, 0.4);
         if (ts === 'aero') return '<defs>' + lin('s', [[0, c], [0.6, c], [1, lt(c, 0.62)]]) + lin('g', [[0, W, 0.9], [0.42, W, 0.42], [0.43, W, 0], [1, W, 0]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + dk(c, 0.42) + '" stroke-width="1.8" stroke-linejoin="round"') + P('fill="url(#g' + K + ')"') + inner(W, 1.6, 0.35);
@@ -138,7 +138,7 @@
         if (o.lines) out += lineOf('M' + (x + 4) + ' ' + (y + 6) + 'h' + (w - 8)) + lineOf('M' + (x + 4) + ' ' + (yb - 6) + 'h' + (w - 8));
         out += rimOf(x, y, w, h, r);
         if (o.clip) out += '<rect x="' + (x + w + 0.6) + '" y="' + (y + 5) + '" width="2.8" height="15" rx="1.4" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.2"/>';
-        out += (o.nospec ? '' : specOf(x + w - 4.4, y + 8, 1.7)) + (o.over ? o.over(c, K, x, y, w, h) : '');
+        out += (o.spec ? specOf(x + w - 4.4, y + 8, 1.7) : '') + (o.over ? o.over(c, K, x, y, w, h) : ''); // the small white ellipse is no longer on every tool, only where a tool asks for it (spec: true)
         return o.dark ? out.replace(/#ededed/g, '#1b2135').replace(/#c1c1c1/g, '#5f6d9c') : out;
     }
     var GENS = [
