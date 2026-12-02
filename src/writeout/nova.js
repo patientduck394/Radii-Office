@@ -813,10 +813,11 @@
         const more = el('button', 'tw-more', ic('more')); more.type = 'button'; more.title = 'Layouts and settings';
         more.addEventListener('click', function (e) {
             const cur = OS.layout();
-            openPop(more, [{ header: 'Layout' }].concat(layoutChoices().map(function (l) { return { label: l.name, icon: l.id === 'nova' ? 'sparkle' : l.id === 'classic' ? 'pen' : 'layout', checked: cur === l.id, run: function () { OS.setLayout(l.id); } }; })).concat([{ sep: true }, { label: 'Themes...', icon: 'sparkle', run: ctOpen }, { sep: true }, { header: 'Dark document' }, { label: 'Off', checked: window.kdDarkDoc === 'off', run: function () { if (window.kdApplyDarkDoc) kdApplyDarkDoc('off'); } }, { label: 'On', checked: window.kdDarkDoc === 'on', run: function () { if (window.kdApplyDarkDoc) kdApplyDarkDoc('on'); } }, { label: 'On, tinted to the theme', checked: window.kdDarkDoc === 'tint', run: function () { if (window.kdApplyDarkDoc) kdApplyDarkDoc('tint'); } }, { sep: true }, { label: 'Reset the arrangement', icon: 'reset', run: dkReset }, { sep: true }, { label: 'Settings', icon: 'gear', run: function () { OS.openBackstage('settings'); } }]), { side: 'bottom' });
+            openPop(more, [{ header: 'Layout' }].concat(layoutChoices().map(function (l) { return { label: l.name, icon: l.id === 'nova' ? 'sparkle' : l.id === 'classic' ? 'pen' : 'layout', checked: cur === l.id, run: function () { OS.setLayout(l.id); } }; })).concat([{ sep: true }, { label: 'Themes...', icon: 'sparkle', run: ctOpen }, { sep: true }, { header: 'Dark document' }, { label: 'Off', checked: window.kdDarkDoc === 'off', run: function () { if (window.kdApplyDarkDoc) kdApplyDarkDoc('off'); } }, { label: 'On', checked: window.kdDarkDoc === 'on', run: function () { if (window.kdApplyDarkDoc) kdApplyDarkDoc('on'); } }, { label: 'On, tinted to the theme', checked: window.kdDarkDoc === 'tint', run: function () { if (window.kdApplyDarkDoc) kdApplyDarkDoc('tint'); } }, { sep: true }, { header: 'Taskbar' }, { label: 'On top', icon: 'layout', checked: dk.row === 't' || dk.row === 'b', run: function () { dkPlacePill('t'); } }, { label: 'Left, as a sidebar of icons', icon: 'layout', checked: dk.row === 'l', run: function () { dkPlacePill('l'); } }, { label: 'Right, as a sidebar of icons', icon: 'layout', checked: dk.row === 'r', run: function () { dkPlacePill('r'); } }, { sep: true }, { label: 'Reset the arrangement', icon: 'reset', run: dkReset }, { sep: true }, { label: 'Settings', icon: 'gear', run: function () { OS.openBackstage('settings'); } }]), { side: 'bottom' });
             e.stopPropagation();
         });
         pill.appendChild(find); pill.appendChild(more);
+        pill.title = 'Drag me to the left or right edge of the screen to make me a sidebar of icons!';
         tw.pill = pill;
         tw.tray = el('div', 'tw tw-tray'); tw.tray.id = 'tw-tray'; tw.tray.hidden = true; tw.tray.appendChild(el('div', 'tw-groups'));
         tw.foot = el('div', 'tw tw-foot'); tw.foot.id = 'tw-foot';
@@ -1136,6 +1137,8 @@
     // a click that ends a drag is not a click (the tab you grabbed must not open)
     document.addEventListener('click', function (e) { if (window.__twDragEnd && Date.now() - window.__twDragEnd < 250) { e.stopPropagation(); e.preventDefault(); window.__twDragEnd = 0; } }, true);
     document.addEventListener('pointerdown', dkStart, true);
+    // the Taskbar entries of the pill's menu (dragging the pill to an edge does the same): the tabs become icons when the taskbar is a sidebar
+    function dkPlacePill(row) { dk.row = row; dk.align = 'c'; dkSave(); dkApply(true, 'pill'); try { sfxPlay('ok'); } catch (x) {} }
     function dkReset() { dk = Object.assign({}, DK_DEF); dkSave(); dkApply(true); }
     function dkStop() { dkDragging = false; document.body.classList.remove('tw-dragging'); }
 

@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '20101a6d790d';
+const VERSION = '776628bb44a5';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","0ad05cd306"],
@@ -599,7 +599,7 @@ const CORE = [["/","0ad05cd306"],
   ["/waterflow/vadivam-icons.js?v=20261118m","2708159895"],
   ["/waterflow/waterflow-more.css?v=20261118m","efebb42f0e"],
   ["/waterflow/waterflow-more.js?v=20261118m","142a45036d"],
-  ["/writeout/","f247f77401"],
+  ["/writeout/","8f847a28cf"],
   ["/writeout/annotate-hl.css?v=20261231d","37ba5a9298"],
   ["/writeout/annotate-hl.css?v=20261401a","37ba5a9298"],
   ["/writeout/annotate-ink.js?v=20261210c","97cad31386"],
@@ -616,7 +616,7 @@ const CORE = [["/","0ad05cd306"],
   ["/writeout/file-icons.js?v=20261122a","96732f4f15"],
   ["/writeout/image-resize.js?v=20261040","c29db2cc80"],
   ["/writeout/images-glue.js?v=20261131v","c81dd8ef3b"],
-  ["/writeout/index.html","f247f77401"],
+  ["/writeout/index.html","8f847a28cf"],
   ["/writeout/inkpath-kv-plugin.js?v=20261202a","2a4123a59d"],
   ["/writeout/kd-modes.js?v=20261330b","05cbc9f3e1"],
   ["/writeout/keydown-applets.js?v=20261122a","513bbb5771"],
@@ -634,12 +634,12 @@ const CORE = [["/","0ad05cd306"],
   ["/writeout/mobile/index.html","2cb7842168"],
   ["/writeout/mobile/keydown-packs.js?v=20261224a","503036f6ab"],
   ["/writeout/mobile/keydown.css?v=20261401a","f61d428ae1"],
-  ["/writeout/mobile/new/","d11bfd9248"],
-  ["/writeout/mobile/new/index.html","d11bfd9248"],
+  ["/writeout/mobile/new/","91f83ba226"],
+  ["/writeout/mobile/new/index.html","91f83ba226"],
   ["/writeout/mobile/style.css?v=20261231d","0176f3ac83"],
   ["/writeout/nova-icons.js?v=20261224b","55e5225d57"],
   ["/writeout/nova.css?v=20261331i","fe2a89a769"],
-  ["/writeout/nova.js?v=20261331f","3cfea72e1b"],
+  ["/writeout/nova.js?v=20261401a","083644db5c"],
   ["/writeout/office-shell.css?v=20261222zz","e16b030ae5"],
   ["/writeout/office-shell.js?v=20261330s","f6233524e4"],
   ["/writeout/overlay-image.js?v=20261202c","488f66a554"],
