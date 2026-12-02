@@ -1,0 +1,20 @@
+/* Writeout right-click menu (writeout-context.js): the layout's own colors, with the same fallbacks as the other Writeout panels */
+.wc-ctx { position: fixed; z-index: 4950; min-width: 236px; max-width: 300px; padding: 6px; border-radius: 16px; background: color-mix(in srgb, var(--tw-card, var(--os-surface, #fff)) 96%, transparent); color: var(--tw-ink, var(--os-text, #222)); border: 1px solid var(--tw-line, var(--os-line, rgba(128,128,128,.35))); box-shadow: 0 22px 60px rgba(0,0,0,.42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font: 500 13px var(--tw-font, system-ui, sans-serif); animation: wcCtx .16s cubic-bezier(.22,1,.36,1) both; transform-origin: top left; }
+.wc-ctx.out { animation: wcCtx .13s ease reverse both; }
+@keyframes wcCtx { from { opacity: 0; transform: scale(.94) translateY(-4px); } }
+.wc-q { padding: 6px 8px 8px; }
+.wc-q-h { display: block; margin-bottom: 7px; font: 700 10px var(--tw-font, system-ui); letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+.wc-q-row { display: flex; flex-wrap: wrap; gap: 7px; }
+/* a quick highlight is a gel circle that matches its style: the color fades to white from the top, a darker rim, a small shine */
+.wc-dot { position: relative; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--c) 78%, #000); background: linear-gradient(180deg, var(--c) 0%, color-mix(in srgb, var(--c) 40%, #fff) 70%, #fff 100%); box-shadow: 0 2px 5px rgba(0,0,0,.28), inset 0 -2px 3px color-mix(in srgb, var(--c) 40%, transparent); cursor: pointer; transition: transform .14s cubic-bezier(.22,1,.36,1); }
+.wc-dot i { position: absolute; left: 4px; top: 3px; width: 8px; height: 4px; border-radius: 50%; background: #fff; opacity: .85; transform: rotate(-24deg); }
+.wc-dot:hover { transform: scale(1.22) translateY(-1px); }
+.wc-dot.er { background: color-mix(in srgb, var(--tw-ink, #888) 10%, transparent); border-color: var(--tw-line, rgba(128,128,128,.5)); color: inherit; display: grid; place-items: center; box-shadow: none; }
+.wc-sep { height: 1px; margin: 5px 6px; background: var(--tw-line, rgba(128,128,128,.3)); }
+.wc-i { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .1s; }
+.wc-i:hover:not(.off) { background: var(--tw-hover, rgba(128,128,128,.16)); }
+.wc-i.off { opacity: .4; cursor: default; }
+.wc-ic { display: grid; place-items: center; width: 18px; opacity: .85; } .wc-l { flex: 1; } .wc-i kbd { font: 600 11px var(--tw-font, system-ui); opacity: .55; }
+.wc-fmt { display: flex; gap: 4px; padding: 2px 4px; }
+.wc-f { flex: 1; height: 32px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--tw-ink, #888) 8%, transparent); color: inherit; font: 700 14px var(--tw-font, system-ui); cursor: pointer; transition: background .1s, transform .12s; }
+.wc-f:hover { background: var(--tw-accent, #3b82f6); color: #fff; transform: translateY(-1px); }

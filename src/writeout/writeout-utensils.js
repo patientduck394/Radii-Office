@@ -74,6 +74,57 @@
         qu: function (c, K) { return '<defs>' + defsOf(K, c) + '</defs>' + tipOf(K, c, 'M26.4 42l5.4 8.4 4-3.4c-1 5-2.4 9-5 13-1.6-3-3-6-3.4-9z', 0.7) + '<path d="M31 1C20 4 15 13 15 23c0 7 3 12 7 16l8-6c5-7 8-15 8-25-1-3-4-6-7-7z" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M31 3C31 16 28 28 22 38" fill="none" stroke="' + RING + '" stroke-width="1.3"/><path d="M24 10l5 3M22 17l6 3M22 25l5 2" stroke="' + c + '" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>' + specOf(37, 14, 2.4); },
         er: function (c, K) { var b = '#4f7cd1'; return '<defs>' + defsOf(K, '#f4a3b5') + '</defs>' + bodyOf(K, 16, 14, 32, 42, 8) + '<rect x="14" y="14" width="36" height="14" fill="' + b + '" fill-opacity=".6" stroke="' + dk(b, 0.12) + '" stroke-opacity=".8" stroke-width="1.3" clip-path="url(#k' + K + ')"/><rect x="14" y="36" width="36" height="22" fill="#f4a3b5" fill-opacity=".7" stroke="#d9788f" stroke-opacity=".8" stroke-width="1.3" clip-path="url(#k' + K + ')"/>' + rimOf(16, 14, 32, 42, 8) + '<path d="M22 20h14M22 24h8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>' + specOf(42, 46, 2.6); }
     };
+    // ---------- many more gel tools, all built from the reference drawing: a rounded pale body, a rim, a colored band and a gel tip ----------
+    // tips hang below the body (x, yb = bottom of the body, w = its width); each returns the path(s) of the tip, the front one last
+    var TIPS = {
+        chisel: function (x, yb, w) { return ['M' + (x + 3.5) + ' ' + (yb - 1) + 'V' + (yb + 9.4) + 'L' + (x + w - 3) + ' ' + (yb + 6.4) + 'V' + (yb - 1) + 'Z']; },
+        bullet: function (x, yb, w) { return ['M' + (x + 3) + ' ' + (yb - 1) + 'V' + (yb + 4.6) + 'Q' + (x + 3) + ' ' + (yb + 10.4) + ' ' + (x + w / 2) + ' ' + (yb + 10.4) + 'Q' + (x + w - 3) + ' ' + (yb + 10.4) + ' ' + (x + w - 3) + ' ' + (yb + 4.6) + 'V' + (yb - 1) + 'Z']; },
+        cone: function (x, yb, w) { return ['M' + (x + 4) + ' ' + (yb - 1) + 'L' + (x + w / 2) + ' ' + (yb + 11) + 'L' + (x + w - 4) + ' ' + (yb - 1) + 'Z']; },
+        wide: function (x, yb, w) { return ['M' + (x + 1) + ' ' + (yb - 1) + 'V' + (yb + 7.4) + 'Q' + (x + w / 2) + ' ' + (yb + 11.4) + ' ' + (x + w - 1) + ' ' + (yb + 7.4) + 'V' + (yb - 1) + 'Z']; },
+        brush: function (x, yb, w) { return ['M' + (x + 4) + ' ' + (yb - 1) + 'C' + (x + 4) + ' ' + (yb + 6) + ' ' + (x + w / 2 - 2) + ' ' + (yb + 8) + ' ' + (x + w / 2) + ' ' + (yb + 11) + 'C' + (x + w / 2 + 2) + ' ' + (yb + 8) + ' ' + (x + w - 4) + ' ' + (yb + 6) + ' ' + (x + w - 4) + ' ' + (yb - 1) + 'Z']; },
+        fan: function (x, yb, w) { return ['M' + (x + 4) + ' ' + (yb - 1) + 'L' + (x + 0.5) + ' ' + (yb + 7.6) + 'Q' + (x + w / 2) + ' ' + (yb + 12.4) + ' ' + (x + w - 0.5) + ' ' + (yb + 7.6) + 'L' + (x + w - 4) + ' ' + (yb - 1) + 'Z']; },
+        bevel: function (x, yb, w) { return ['M' + (x + 3) + ' ' + (yb - 1) + 'V' + (yb + 5.4) + 'L' + (x + w / 2) + ' ' + (yb + 10.4) + 'L' + (x + w - 3) + ' ' + (yb + 5.4) + 'V' + (yb - 1) + 'Z']; },
+        round: function (x, yb, w) { return ['M' + (x + 4.4) + ' ' + (yb - 1) + 'Q' + (x + 2) + ' ' + (yb + 9) + ' ' + (x + w / 2) + ' ' + (yb + 10.4) + 'Q' + (x + w - 2) + ' ' + (yb + 9) + ' ' + (x + w - 4.4) + ' ' + (yb - 1) + 'Z']; },
+        double: function (x, yb, w) { var f = 'M' + (x + 2.8) + ' ' + (yb - 1) + 'V' + (yb + 4.6) + 'Q' + (x + 2.8) + ' ' + (yb + 9.4) + ' ' + (x + 6.6) + ' ' + (yb + 9) + 'L' + (x + w - 7) + ' ' + (yb + 7) + 'Q' + (x + w - 5.4) + ' ' + (yb + 6) + ' ' + (x + w - 5.6) + ' ' + (yb + 3.6) + 'V' + (yb - 1) + 'Z'; return [f, f]; },
+        spoon: function (x, yb, w) { return ['M' + (x + 4) + ' ' + (yb - 1) + 'Q' + (x + 0.5) + ' ' + (yb + 8) + ' ' + (x + w / 2) + ' ' + (yb + 11) + 'Q' + (x + w - 0.5) + ' ' + (yb + 8) + ' ' + (x + w - 4) + ' ' + (yb - 1) + 'Z']; }
+    };
+    // bands drawn inside the body (the body's clip path is k+K): flat, dome (glassy), double (a lighter strip under it), stripes, wave, dots, slant, glass (a long window)
+    function bandsOf(kind, K, c, x, y, w, h) {
+        var e = dk(c, 0.12), by = y + h * 0.34, st = ' stroke="' + e + '" stroke-opacity=".8" stroke-width="1.3" clip-path="url(#k' + K + ')"';
+        if (kind === 'dome') return domeOf(K, c, x, by - 1, w, 13);
+        if (kind === 'double') return '<rect x="' + (x - 2) + '" y="' + (by + 10) + '" width="' + (w + 4) + '" height="4.4" fill="' + lt(c, 0.5) + '" clip-path="url(#k' + K + ')"/><rect x="' + (x - 2) + '" y="' + by + '" width="' + (w + 4) + '" height="10.6" fill="' + c + '" fill-opacity=".82"' + st + '/>';
+        if (kind === 'stripes') return '<rect x="' + (x - 2) + '" y="' + (by - 3) + '" width="' + (w + 4) + '" height="4.4" fill="' + c + '" fill-opacity=".7"' + st + '/><rect x="' + (x - 2) + '" y="' + (by + 6) + '" width="' + (w + 4) + '" height="4.4" fill="' + c + '" fill-opacity=".7"' + st + '/>';
+        if (kind === 'wave') return '<path d="M' + (x - 2) + ' ' + (by + 1) + 'q' + (w / 4 + 1) + ' -5 ' + (w / 2 + 1) + ' 0t' + (w / 2 + 1) + ' 0V' + (by + 12) + 'q' + (-w / 4 - 1) + ' -5 ' + (-w / 2 - 1) + ' 0t' + (-w / 2 - 1) + ' 0Z" fill="' + c + '" fill-opacity=".62"' + st + '/>';
+        if (kind === 'dots') return '<rect x="' + (x - 2) + '" y="' + by + '" width="' + (w + 4) + '" height="11" fill="' + c + '" fill-opacity=".5"' + st + '/><circle cx="' + (x + w * 0.3) + '" cy="' + (by + 5.5) + '" r="1.3" fill="#fff"/><circle cx="' + (x + w * 0.55) + '" cy="' + (by + 5.5) + '" r="1.3" fill="#fff"/><circle cx="' + (x + w * 0.8) + '" cy="' + (by + 5.5) + '" r="1.3" fill="#fff"/>';
+        if (kind === 'slant') return '<path d="M' + (x - 2) + ' ' + (by + 9) + 'L' + (x + w + 2) + ' ' + (by - 1) + 'V' + (by + 8) + 'L' + (x - 2) + ' ' + (by + 18) + 'Z" fill="' + c + '" fill-opacity=".62"' + st + '/>';
+        if (kind === 'glass') return '<rect x="' + (x + w * 0.28) + '" y="' + (y + 6) + '" width="' + (w * 0.44) + '" height="' + (h - 12) + '" rx="' + (w * 0.22) + '" fill="url(#d' + K + ')" stroke="' + e + '" stroke-opacity=".8" stroke-width="1.2"/><rect x="' + (x + w * 0.4) + '" y="' + (y + 9) + '" width="1.8" height="' + (h - 18) + '" rx=".9" fill="#fff" opacity=".8"/>';
+        return '<rect x="' + (x - 2) + '" y="' + by + '" width="' + (w + 4) + '" height="11" fill="' + c + '" fill-opacity=".58"' + st + '/>';
+    }
+    function gelTool(o, c, K) {
+        var x = o.x || 22, y = o.y == null ? 2 : o.y, w = o.w || 20, h = o.h || 47, r = o.r || 7, yb = y + h, tips = TIPS[o.tip || 'bullet'](x, yb, w);
+        var out = '<defs>' + defsOf(K, c) + '</defs>';
+        tips.forEach(function (d, i) { var back = tips.length > 1 && i < tips.length - 1; out += '<path d="' + d + '"' + (back ? ' transform="translate(3.4 1.6)"' : '') + ' fill="url(#t' + K + ')" fill-opacity="1" stroke="' + (back ? lt(c, 0.12) : dk(c, 0.14)) + '" stroke-opacity="1" stroke-width="' + (back ? 1.7 : 1.5) + '" stroke-linejoin="round"/>'; });
+        out += bodyOf(K, x, y, w, h, r) + bandsOf(o.band || 'flat', K, c, x, y, w, h);
+        if (o.cap) out += '<rect x="' + (x - 1) + '" y="' + (y - 1) + '" width="' + (w + 2) + '" height="' + o.cap + '" fill="' + c + '" fill-opacity=".85" clip-path="url(#k' + K + ')"/><rect x="' + x + '" y="' + (y + o.cap - 0.4) + '" width="' + w + '" height="1.2" fill="#fff" fill-opacity=".6" clip-path="url(#k' + K + ')"/>';
+        if (o.lines) out += lineOf('M' + (x + 4) + ' ' + (y + 6) + 'h' + (w - 8)) + lineOf('M' + (x + 4) + ' ' + (yb - 6) + 'h' + (w - 8));
+        out += rimOf(x, y, w, h, r);
+        if (o.clip) out += '<rect x="' + (x + w + 0.6) + '" y="' + (y + 5) + '" width="2.8" height="15" rx="1.4" fill="' + PALE + '" stroke="' + RING + '" stroke-width="1.2"/>';
+        return out + specOf(x + w - 4.4, y + 8, 1.7);
+    }
+    var GENS = [
+        ['gw', 'Gel wedge', { band: 'slant', tip: 'chisel', cap: 7 }, 'sweep', ''], ['gj', 'Gel jumbo', { x: 17, w: 30, r: 11, band: 'dome', tip: 'wide', h: 46 }, 'sweep', ''], ['gn', 'Gel needle', { x: 27, w: 10, r: 5, band: 'flat', tip: 'cone', h: 44 }, 'zig', ''],
+        ['gf2', 'Gel fan', { x: 24, w: 16, band: 'double', tip: 'fan', cap: 6 }, 'brush', 'drip'], ['gp2', 'Gel spoon', { band: 'double', tip: 'spoon', lines: true }, 'sweep', ''], ['gv', 'Gel wave', { band: 'wave', tip: 'bullet', cap: 6 }, 'sweep', 'ring'],
+        ['gd', 'Gel dots', { band: 'dots', tip: 'round' }, 'zig', 'spark'], ['gt', 'Gel twin', { band: 'stripes', tip: 'bevel', cap: 6 }, 'sweep', ''], ['gm', 'Gel mini', { x: 25, w: 14, y: 10, h: 36, r: 6, band: 'flat', tip: 'cone', cap: 6 }, 'zig', ''],
+        ['gb', 'Gel barrel', { x: 19, w: 26, r: 10, band: 'stripes', tip: 'bullet', h: 44 }, 'sweep', ''], ['gc', 'Gel cap', { band: 'flat', tip: 'chisel', cap: 9, clip: true }, 'sweep', ''], ['gh', 'Gel brush', { x: 23, w: 18, band: 'dome', tip: 'brush', cap: 6 }, 'brush', 'drip'],
+        ['gr', 'Gel round', { x: 21, w: 22, r: 11, band: 'flat', tip: 'round' }, 'sweep', 'ring'], ['gk', 'Gel block', { x: 18, w: 28, r: 6, band: 'double', tip: 'wide', h: 44 }, 'sweep', ''], ['gl2', 'Gel slant', { band: 'slant', tip: 'bevel' }, 'zig', ''],
+        ['gg', 'Gel glass', { band: 'glass', tip: 'bullet' }, 'sweep', 'spark'], ['gi', 'Gel slim chisel', { x: 25, w: 14, r: 6, band: 'flat', tip: 'chisel', lines: true }, 'zig', ''], ['go', 'Gel pillow', { x: 20, w: 24, r: 12, y: 6, h: 42, band: 'dome', tip: 'fan' }, 'brush', ''],
+        ['ge', 'Gel capsule', { x: 23, w: 18, r: 9, band: 'double', tip: 'bullet', cap: 8 }, 'sweep', 'ring'], ['gu', 'Gel tube', { x: 26, w: 12, r: 6, band: 'glass', tip: 'cone', h: 46 }, 'zig', 'spark'], ['gz', 'Gel drop pen', { band: 'dome', tip: 'double', cap: 7 }, 'brush', 'drip'],
+        ['ga', 'Gel duo', { band: 'double', tip: 'double', clip: true }, 'sweep', ''], ['gx', 'Gel stripe', { band: 'stripes', tip: 'cone', x: 24, w: 16 }, 'zig', ''], ['gy', 'Gel big wedge', { x: 18, w: 28, r: 9, band: 'slant', tip: 'chisel', h: 44, cap: 8 }, 'sweep', ''], ['gq', 'Gel soft wave', { x: 20, w: 24, r: 10, band: 'wave', tip: 'spoon', h: 45 }, 'brush', 'drip']
+    ];
+    GENS.forEach(function (g) { ART[g[0]] = function (c, K) { return gelTool(g[2], c, K); }; U.push([g[0], g[1], g[3], g[4]]); });
+    // the Gel split pen follows the third drawing of the reference: a bright opaque band with a lighter strip under it, and a two-layer tip
+    ART.gs = function (c, K) { return gelTool({ band: 'double', tip: 'double' }, c, K); };
+
     // doc = the tool drawn over the page (or as the cursor): its tip is see-through there, so the words show through; in the menus the tip fades to white
     function paint(id, c, K, doc) { var t = ART[id](c, K); return doc ? t.replace(/fill-opacity="1"/g, 'fill-opacity=".6"') : t; }
     var artN = 0;
@@ -176,7 +227,7 @@
     window.addEventListener('resize', function () { if (st.on) drawSoon(); });
 
     /* ---------- applying a Keydown style to the selection ---------- */
-    var banned = function (n) { var e = n.nodeType === 1 ? n : n.parentNode; return !e || !e.closest || !!e.closest('.wo-toc, .wo-footnotes, .wo-fn-ref, .wo-merge, [contenteditable="false"]:not(#wysiwyg-canvas)'); };
+    var banned = function (n) { var e = n.nodeType === 1 ? n : n.parentNode; if (!e || !e.closest) return true; if (e.closest('.wo-toc, .wo-footnotes, .wo-fn-ref, .wo-merge')) return true; var ce = e.closest('[contenteditable]'); return !!ce && ce !== ed && ce.getAttribute('contenteditable') === 'false'; };
     function textNodesIn(range) {
         var out = [], root = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentNode;
         var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return range.intersectsNode(n) && n.nodeValue.trim() && !banned(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
@@ -275,8 +326,8 @@
         setTimeout(function () { p.remove(); }, 900);
     }
     var playing = 0;
-    function perform(range, marks, u, erasing, tint) {
-        var lines = lineRects(range), c = [tint, edgeOf(tint)], sp = st.speed || 1;
+    function perform(lines, marks, u, erasing, tint) {
+        var c = [tint, edgeOf(tint)], sp = st.speed || 1;
         if (!lines.length) return Promise.resolve();
         var anim = st.anim && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!anim) { marks.forEach(function (m) { m.classList.add('wu-settle'); }); return Promise.resolve(); }
@@ -320,24 +371,23 @@
             tool.animate([{ opacity: 0, transform: pose(f.left - 60, f.top - 70, TILT + 20) }, { opacity: 1, transform: pose(f.left - 8, (f.top + f.bottom) / 2, TILT) }], { duration: 220 / sp, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' }).onfinish = function () { tool.style.opacity = ''; next(); };
         });
     }
-    function applyNow() {
-        if (!st.on || playing) return;
+    function applyNow(force) {
+        if ((!st.on && force !== true) || playing) return;
         var r = selRange(); if (!r) return;
         var erasing = st.cur === 'eraser', h = curHl();
         if (!erasing && !h) { OS && OS.toast && OS.toast('Make a highlighter first with New Highlighter!'); return; }
-        var range = r.cloneRange(), u = erasing ? ERASER : toolOf(h.tool), tint = tintNow(), marks;
+        var range = r.cloneRange(), u = erasing ? ERASER : toolOf(h.tool), tint = tintNow(), marks, lines = lineRects(range);
         if (erasing) { marks = unstyle(range); if (!marks.length) { OS && OS.toast && OS.toast('No highlighter styles there to erase!'); return; } }
         else {
             if (resolveStyle(h.s)) keep();
             marks = h.s.tag && h.s.cls ? styleRange(range, h.s) : styleViaEngine(range, h.s);
             if (!marks.length) { OS && OS.toast && OS.toast(textNodesIn(range).length ? 'That style could not be put on these words!' : 'Select some words in the page first (not a blank line or a picture)!'); return; }
         }
-        var lines = lineRects(range);
         window.getSelection().removeAllRanges(); prep.textContent = '';
         var quiet = !st.anim || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         if (quiet || !lines.length) { if (erasing) marks.forEach(unwrap); save(); return; }
         playing++;
-        perform(range, marks, u, erasing, tint).then(function () { if (erasing) marks.forEach(unwrap); playing--; save(); });
+        perform(lines, marks, u, erasing, tint).then(function () { if (erasing) marks.forEach(unwrap); playing--; save(); });
     }
     document.addEventListener('pointerup', function (e) {
         if (!st.on || (e.target.closest && e.target.closest('#os-ribbon, #tw-tray, #tw-pill, .wu-dock, .wu-dlg, .os-menu, .os-dlg'))) return;
@@ -536,5 +586,5 @@
         w.append(seg, lab); c.appendChild(w);
         pickers.push(function () { [].forEach.call(seg.children, function (b, i) { b.classList.toggle('on', [0.6, 1, 1.8][i] === st.speed); }); cb.checked = !!st.anim; });
     }
-    window.WriteoutUtensils = { tryStyle: function (st, range) { resolveStyle(st); var m = st.tag && st.cls ? styleRange(range, st) : styleViaEngine(range, st); return m.length; }, art: art, tools: function () { return U.map(function (u) { return u[0]; }); }, toggle: function () { setOn(!st.on); }, on: function () { return st.on; }, make: function () { openMaker(); }, buildPicker: buildPicker, buildMotion: buildMotion, state: st, list: function () { return hls.slice(); }, apply: applyNow };
+    window.WriteoutUtensils = { applyWith: function (id) { var prev = st.cur; st.cur = id; try { applyNow(true); } finally { st.cur = prev; } }, tryStyle: function (st, range) { resolveStyle(st); var m = st.tag && st.cls ? styleRange(range, st) : styleViaEngine(range, st); return m.length; }, art: art, tools: function () { return U.map(function (u) { return u[0]; }); }, toggle: function () { setOn(!st.on); }, on: function () { return st.on; }, make: function () { openMaker(); }, buildPicker: buildPicker, buildMotion: buildMotion, state: st, list: function () { return hls.slice(); }, apply: applyNow };
 })();
