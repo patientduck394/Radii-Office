@@ -18,6 +18,10 @@
         ['cyan', '#30d3e5', '#26a3b1', '#acedf5'], ['blue', '#3b82f6', '#2563eb', '#b1cdfb'], ['purple', '#a855f7', '#9333ea', '#dcbbfc'], ['pink', '#ec4899', '#db2777', '#f7b6d6'], ['slate', '#b4b4b4', '#6f6f6f', '#e1e1e1']];
     const COLOR = {};
     COLORS.forEach((c) => { COLOR[c[0]] = c; });
+    // any color: '#rrggbb' works as a color name too (the edge is darker, the light tint is lighter), so apps can offer a custom color picker
+    const HEX6 = /^#[0-9a-f]{6}$/i;
+    const mixHex = (h, t, k) => { const v = parseInt(h.slice(1), 16), r = [v >> 16, (v >> 8) & 255, v & 255].map((x) => Math.round(x + (t - x) * k)); return '#' + r.map((x) => x.toString(16).padStart(2, '0')).join(''); };
+    function colorName(c) { if (COLOR[c]) return c; if (typeof c === 'string' && HEX6.test(c)) { const h = c.toLowerCase(); if (!COLOR[h]) COLOR[h] = [h, h, mixHex(h, 0, 0.18), mixHex(h, 255, 0.55)]; return h; } return 'red'; }
     const INKS = [['gel', 'Gel Ink'], ['pen', 'Felt Pen'], ['marker', 'Highlighter'], ['neon', 'Neon'], ['crayon', 'Crayon']];
     const SIZES = [['s', 'Small', 0.6], ['m', 'Medium', 1], ['l', 'Large', 1.7]];
     // each ink's base width at Medium
@@ -128,7 +132,7 @@
         (/stroke-linecap=/.test(extra || '') ? '' : ' stroke-linecap="round"') + ' stroke-linejoin="round"' + (extra || '') + '/>';
     // the inside of one stroke's <g>, by ink
     function strokeSvg(s) {
-        const c = COLOR[s.c] || COLOR.red, w = s.w, d = s.d;
+        const c = COLOR[colorName(s.c)], w = s.w, d = s.d;
         switch (s.t) {
             case 'gel': // the Gel Underline, as a tube: deep edge, gel core (light shading toward the top), gloss
                 return line(d, c[2], w) + line(d, c[1], w * 0.64) + line(d, c[3], w * 0.26, ' transform="translate(0 ' + (-w * 0.13).toFixed(2) + ')" opacity="0.9"') +
@@ -371,7 +375,7 @@
     // a stroke from a saved note or a file is checked before it is drawn: a known ink and color, a sane width, a path of plain numbers
     function clean(list) {
         return (Array.isArray(list) ? list : []).filter((s) => s && typeof s.d === 'string' && /^[MLQl0-9 .\-]+$/.test(s.d) && s.d.length < 200000).map((s) => ({
-            t: BASE[s.t] ? s.t : 'pen', c: COLOR[s.c] ? s.c : 'red', w: Math.max(0.5, Math.min(60, parseFloat(s.w) || 4)), d: s.d
+            t: BASE[s.t] ? s.t : 'pen', c: colorName(s.c), w: Math.max(0.5, Math.min(60, parseFloat(s.w) || 4)), d: s.d
         }));
     }
     function strokesOf(layer) { try { return clean(JSON.parse(layer.getAttribute('data-ink') || '[]')); } catch (e) { return []; } }
@@ -671,6 +675,6 @@ body.ank-on #wysiwyg-canvas, body.ank-on .ank-target { user-select: none; -webki
     }
     // (Peeker draws with the same inks: strokeSvg draws one stroke, pathOf smooths points into a path, DEFS holds the filters)
     window.AnnotateInk = { start: start, stop: stop, isOn: () => on, layerHtml: layerHtml, strokesOf: strokesOf, strokeSvg: (st) => strokeSvg(clean([st])[0] || st), pathOf: pathOf,
-        DEFS: DEFS, COLORS: COLORS, INKS: INKS, PACKS: PACKS, BASE: BASE };
+        DEFS: DEFS, colorName: colorName, COLORS: COLORS, INKS: INKS, PACKS: PACKS, BASE: BASE };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();

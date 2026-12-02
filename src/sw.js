@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'c4b5f05fd420';
+const VERSION = 'c9bbb7a99db6';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","a2e2b6ca5a"],
@@ -59,7 +59,7 @@ const CORE = [["/","a2e2b6ca5a"],
   ["/antimony/styles.css","eaf5acce9f"],
   ["/bitbook/","6db3a7cf08"],
   ["/bitbook/annotate-hl.css?v=20261231d","37ba5a9298"],
-  ["/bitbook/annotate-ink.js?v=20261210c","97cad31386"],
+  ["/bitbook/annotate-ink.js?v=20261210c","3a020dc52c"],
   ["/bitbook/app.js?v=20261327c","68ecd660b2"],
   ["/bitbook/apple-touch-icon.png?v=20261331a","76f468b626"],
   ["/bitbook/bitbook-office.css?v=20261213b","6b1ee8156b"],
@@ -610,7 +610,7 @@ const CORE = [["/","a2e2b6ca5a"],
   ["/writeout/","d2a868a619"],
   ["/writeout/annotate-hl.css?v=20261231d","37ba5a9298"],
   ["/writeout/annotate-hl.css?v=20261401a","37ba5a9298"],
-  ["/writeout/annotate-ink.js?v=20261210c","97cad31386"],
+  ["/writeout/annotate-ink.js?v=20261210c","3a020dc52c"],
   ["/writeout/app.js?v=20261327c","ac63460e75"],
   ["/writeout/apple-touch-icon.png?v=20261331a","71e2e0cfa1"],
   ["/writeout/block-editor.js?v=20261226c","9a5a58524d"],
