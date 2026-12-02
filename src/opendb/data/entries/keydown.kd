@@ -4324,6 +4324,133 @@ A cousin of the Aero Mark chip, drawn from an Aqua scene: smooth pebbles lined u
 
 
 
+
+## Gleam chips
+
+A glossy chip with highlights, like the Aero and Rim chips: a saturated glossy pill with a wide sheen across the top and a small bright reflection near the bottom left! Written `#^;COLOR^;text^;`, in the same 16 colors as the Aero chips:
+
+* `#^;R^;text^;` #^;R^;red^;
+* `#^;O^;text^;` #^;O^;orange^;
+* `#^;GL^;text^;` #^;GL^;gold^;
+* `#^;Y^;text^;` #^;Y^;yellow^;
+* `#^;L^;text^;` #^;L^;lime^;
+* `#^;G^;text^;` #^;G^;green^;
+* `#^;TU^;text^;` #^;TU^;turquoise^;
+* `#^;T^;text^;` #^;T^;teal^;
+* `#^;C^;text^;` #^;C^;cyan^;
+* `#^;B^;text^;` #^;B^;blue^;
+* `#^;PR^;text^;` #^;PR^;purple^;
+* `#^;PK^;text^;` #^;PK^;pink^;
+* `#^;W^;text^;` #^;W^;white^;
+* `#^;FG^;text^;` #^;FG^;fog^;
+* `#^;SL^;text^;` #^;SL^;slate^;
+* `#^;BK^;text^;` #^;BK^;black^;
+
+## Crescent chips
+
+A glossy chip with highlights, like the Aero and Rim chips: a pearly pill with a big curved highlight sweeping across the upper left, like light on a pearl! Written `#&;COLOR&;text&;`, in the same 16 colors as the Aero chips:
+
+* `#&;R&;text&;` #&;R&;red&;
+* `#&;O&;text&;` #&;O&;orange&;
+* `#&;GL&;text&;` #&;GL&;gold&;
+* `#&;Y&;text&;` #&;Y&;yellow&;
+* `#&;L&;text&;` #&;L&;lime&;
+* `#&;G&;text&;` #&;G&;green&;
+* `#&;TU&;text&;` #&;TU&;turquoise&;
+* `#&;T&;text&;` #&;T&;teal&;
+* `#&;C&;text&;` #&;C&;cyan&;
+* `#&;B&;text&;` #&;B&;blue&;
+* `#&;PR&;text&;` #&;PR&;purple&;
+* `#&;PK&;text&;` #&;PK&;pink&;
+* `#&;W&;text&;` #&;W&;white&;
+* `#&;FG&;text&;` #&;FG&;fog&;
+* `#&;SL&;text&;` #&;SL&;slate&;
+* `#&;BK&;text&;` #&;BK&;black&;
+
+## Cabochon chips
+
+A glossy chip with highlights, like the Aero and Rim chips: a domed gemstone: bright in the middle top, deepening to the edges, with a round highlight and a light rim along the bottom! Written `#%;COLOR%;text%;`, in the same 16 colors as the Aero chips:
+
+* `#%;R%;text%;` #%;R%;red%;
+* `#%;O%;text%;` #%;O%;orange%;
+* `#%;GL%;text%;` #%;GL%;gold%;
+* `#%;Y%;text%;` #%;Y%;yellow%;
+* `#%;L%;text%;` #%;L%;lime%;
+* `#%;G%;text%;` #%;G%;green%;
+* `#%;TU%;text%;` #%;TU%;turquoise%;
+* `#%;T%;text%;` #%;T%;teal%;
+* `#%;C%;text%;` #%;C%;cyan%;
+* `#%;B%;text%;` #%;B%;blue%;
+* `#%;PR%;text%;` #%;PR%;purple%;
+* `#%;PK%;text%;` #%;PK%;pink%;
+* `#%;W%;text%;` #%;W%;white%;
+* `#%;FG%;text%;` #%;FG%;fog%;
+* `#%;SL%;text%;` #%;SL%;slate%;
+* `#%;BK%;text%;` #%;BK%;black%;
+
+## Glassbar chips
+
+A glossy chip with highlights, like the Aero and Rim chips: a saturated glass bar with two thin vertical streaks of light at the left and a sheen along the top! Written `#+;COLOR+;text+;`, in the same 16 colors as the Aero chips:
+
+* `#+;R+;text+;` #+;R+;red+;
+* `#+;O+;text+;` #+;O+;orange+;
+* `#+;GL+;text+;` #+;GL+;gold+;
+* `#+;Y+;text+;` #+;Y+;yellow+;
+* `#+;L+;text+;` #+;L+;lime+;
+* `#+;G+;text+;` #+;G+;green+;
+* `#+;TU+;text+;` #+;TU+;turquoise+;
+* `#+;T+;text+;` #+;T+;teal+;
+* `#+;C+;text+;` #+;C+;cyan+;
+* `#+;B+;text+;` #+;B+;blue+;
+* `#+;PR+;text+;` #+;PR+;purple+;
+* `#+;PK+;text+;` #+;PK+;pink+;
+* `#+;W+;text+;` #+;W+;white+;
+* `#+;FG+;text+;` #+;FG+;fog+;
+* `#+;SL+;text+;` #+;SL+;slate+;
+* `#+;BK+;text+;` #+;BK+;black+;
+
+## Glimmer chips
+
+A glossy chip with highlights, like the Aero and Rim chips: a glossy pill with a four-pointed star of light in the top right corner and a soft sheen across the top! Written `#!;COLOR!;text!;`, in the same 16 colors as the Aero chips:
+
+* `#!;R!;text!;` #!;R!;red!;
+* `#!;O!;text!;` #!;O!;orange!;
+* `#!;GL!;text!;` #!;GL!;gold!;
+* `#!;Y!;text!;` #!;Y!;yellow!;
+* `#!;L!;text!;` #!;L!;lime!;
+* `#!;G!;text!;` #!;G!;green!;
+* `#!;TU!;text!;` #!;TU!;turquoise!;
+* `#!;T!;text!;` #!;T!;teal!;
+* `#!;C!;text!;` #!;C!;cyan!;
+* `#!;B!;text!;` #!;B!;blue!;
+* `#!;PR!;text!;` #!;PR!;purple!;
+* `#!;PK!;text!;` #!;PK!;pink!;
+* `#!;W!;text!;` #!;W!;white!;
+* `#!;FG!;text!;` #!;FG!;fog!;
+* `#!;SL!;text!;` #!;SL!;slate!;
+* `#!;BK!;text!;` #!;BK!;black!;
+
+## Visor chips
+
+A glossy chip with highlights, like the Aero and Rim chips: dark tinted glass with a bright slanted reflection across it and a thin sheen along the top! Written `#:;COLOR:;text:;`, in the same 16 colors as the Aero chips:
+
+* `#:;R:;text:;` #:;R:;red:;
+* `#:;O:;text:;` #:;O:;orange:;
+* `#:;GL:;text:;` #:;GL:;gold:;
+* `#:;Y:;text:;` #:;Y:;yellow:;
+* `#:;L:;text:;` #:;L:;lime:;
+* `#:;G:;text:;` #:;G:;green:;
+* `#:;TU:;text:;` #:;TU:;turquoise:;
+* `#:;T:;text:;` #:;T:;teal:;
+* `#:;C:;text:;` #:;C:;cyan:;
+* `#:;B:;text:;` #:;B:;blue:;
+* `#:;PR:;text:;` #:;PR:;purple:;
+* `#:;PK:;text:;` #:;PK:;pink:;
+* `#:;W:;text:;` #:;W:;white:;
+* `#:;FG:;text:;` #:;FG:;fog:;
+* `#:;SL:;text:;` #:;SL:;slate:;
+* `#:;BK:;text:;` #:;BK:;black:;
+
 ## Glint chips
 
 A glossy chip that sits beside the Bubble, Aero and Rim chips: a saturated glass pill crossed by a slanted streak of light, with a dark edge and a soft shade underneath! Written `#|COLOR|text|`, in the same 16 colors as the Aero chips:
