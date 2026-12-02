@@ -4323,6 +4323,112 @@ A cousin of the Aero Mark chip, drawn from an Aqua scene: smooth pebbles lined u
 
 
 
+
+## Glint chips
+
+A glossy chip that sits beside the Bubble, Aero and Rim chips: a saturated glass pill crossed by a slanted streak of light, with a dark edge and a soft shade underneath! Written `#|COLOR|text|`, in the same 16 colors as the Aero chips:
+
+* `#|R|text|` #|R|red|
+* `#|O|text|` #|O|orange|
+* `#|GL|text|` #|GL|gold|
+* `#|Y|text|` #|Y|yellow|
+* `#|L|text|` #|L|lime|
+* `#|G|text|` #|G|green|
+* `#|TU|text|` #|TU|turquoise|
+* `#|T|text|` #|T|teal|
+* `#|C|text|` #|C|cyan|
+* `#|B|text|` #|B|blue|
+* `#|PR|text|` #|PR|purple|
+* `#|PK|text|` #|PK|pink|
+* `#|W|text|` #|W|white|
+* `#|FG|text|` #|FG|fog|
+* `#|SL|text|` #|SL|slate|
+* `#|BK|text|` #|BK|black|
+
+## Backlit chips
+
+A glossy chip that sits beside the Bubble, Aero and Rim chips: a pale pill lit from behind, with the color glowing inward from the edge and softly outward! Written `#=COLOR=text=`, in the same 16 colors as the Aero chips:
+
+* `#=R=text=` #=R=red=
+* `#=O=text=` #=O=orange=
+* `#=GL=text=` #=GL=gold=
+* `#=Y=text=` #=Y=yellow=
+* `#=L=text=` #=L=lime=
+* `#=G=text=` #=G=green=
+* `#=TU=text=` #=TU=turquoise=
+* `#=T=text=` #=T=teal=
+* `#=C=text=` #=C=cyan=
+* `#=B=text=` #=B=blue=
+* `#=PR=text=` #=PR=purple=
+* `#=PK=text=` #=PK=pink=
+* `#=W=text=` #=W=white=
+* `#=FG=text=` #=FG=fog=
+* `#=SL=text=` #=SL=slate=
+* `#=BK=text=` #=BK=black=
+
+## Ring chips
+
+A glossy chip that sits beside the Bubble, Aero and Rim chips: a ring inside a ring, with a colored outer line, a white gap and a thin inner line around a tinted center! Written `#<COLOR<text<`, in the same 16 colors as the Aero chips:
+
+* `#<R<text<` #<R<red<
+* `#<O<text<` #<O<orange<
+* `#<GL<text<` #<GL<gold<
+* `#<Y<text<` #<Y<yellow<
+* `#<L<text<` #<L<lime<
+* `#<G<text<` #<G<green<
+* `#<TU<text<` #<TU<turquoise<
+* `#<T<text<` #<T<teal<
+* `#<C<text<` #<C<cyan<
+* `#<B<text<` #<B<blue<
+* `#<PR<text<` #<PR<purple<
+* `#<PK<text<` #<PK<pink<
+* `#<W<text<` #<W<white<
+* `#<FG<text<` #<FG<fog<
+* `#<SL<text<` #<SL<slate<
+* `#<BK<text<` #<BK<black<
+
+## Obsidian chips
+
+A glossy chip that sits beside the Bubble, Aero and Rim chips: dark glass with a bright colored edge on top and the words glowing in the color! Written `#_COLOR_text_`, in the same 16 colors as the Aero chips:
+
+* `#_R_text_` #_R_red_
+* `#_O_text_` #_O_orange_
+* `#_GL_text_` #_GL_gold_
+* `#_Y_text_` #_Y_yellow_
+* `#_L_text_` #_L_lime_
+* `#_G_text_` #_G_green_
+* `#_TU_text_` #_TU_turquoise_
+* `#_T_text_` #_T_teal_
+* `#_C_text_` #_C_cyan_
+* `#_B_text_` #_B_blue_
+* `#_PR_text_` #_PR_purple_
+* `#_PK_text_` #_PK_pink_
+* `#_W_text_` #_W_white_
+* `#_FG_text_` #_FG_fog_
+* `#_SL_text_` #_SL_slate_
+* `#_BK_text_` #_BK_black_
+
+## Prism chips
+
+A glossy chip that sits beside the Bubble, Aero and Rim chips: a pale glossy pill whose outline flows from the color into a neighboring hue! Written `#$COLOR$text$`, in the same 16 colors as the Aero chips:
+
+* `#$R$text$` #$R$red$
+* `#$O$text$` #$O$orange$
+* `#$GL$text$` #$GL$gold$
+* `#$Y$text$` #$Y$yellow$
+* `#$L$text$` #$L$lime$
+* `#$G$text$` #$G$green$
+* `#$TU$text$` #$TU$turquoise$
+* `#$T$text$` #$T$teal$
+* `#$C$text$` #$C$cyan$
+* `#$B$text$` #$B$blue$
+* `#$PR$text$` #$PR$purple$
+* `#$PK$text$` #$PK$pink$
+* `#$W$text$` #$W$white$
+* `#$FG$text$` #$FG$fog$
+* `#$SL$text$` #$SL$slate$
+* `#$BK$text$` #$BK$black$
+
 ## Tide chips
 
 A glossy chip that sits beside the Bubble, Aero and Rim chips: clear glass at the top with the color pooling at the bottom, a colored border and a small shine. It is the Bubble chip turned over in spirit! Written `#!COLOR!text!`, in the same 16 colors as the Aero chips:

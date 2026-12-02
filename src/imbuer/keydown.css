@@ -6968,8 +6968,76 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
   box-shadow: inset 0 3px 5px -1px color-mix(in srgb, var(--ae-c) 60%, rgba(0, 0, 0, 0.1)), inset 0 -1px 0 #ffffff, 0 1px 0 rgba(255, 255, 255, 0.85);
   color: color-mix(in srgb, var(--ae-e2) 80%, #000); font-weight: 800; white-space: nowrap; vertical-align: middle; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
 }
+
+/* ========================================================
+   FIVE MORE CHIP FAMILIES beside the Bubble, Aero, Rim, Tide and Well chips, all in the 16 Aero colors (the .gel-aero-<color> classes) and all opaque:
+   GLINT (#|C|text|): a saturated glass pill crossed by a slanted streak of light, with a dark edge and a soft shade underneath.
+   BACKLIT (#=C=text=): a pale pill lit from behind, the color glowing inward from the edge and softly outward.
+   RING (#<C<text<): a ring inside a ring, a colored outer line, a white gap and a thin inner line around a tinted center.
+   OBSIDIAN (#_C_text_): dark glass with a bright colored edge on top and the words glowing in the color.
+   PRISM (#$C$text$): a pale glossy pill whose outline flows from the color into a neighboring hue.
+   ======================================================== */
+.gel-glint-chip {
+  display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 1px 12px; border-radius: 999px; border: 2px solid var(--ae-e1);
+  background: linear-gradient(180deg, var(--ae-c) 0%, var(--ae-c) 55%, var(--ae-e2) 100%);
+  box-shadow: 0 2px 0 rgba(150, 150, 150, 0.5), 0 3px 6px rgba(0, 0, 0, 0.14), inset 0 -3px 5px rgba(0, 0, 0, 0.18);
+  color: var(--ae-ink, #fff); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3); overflow: hidden;
+}
+.gel-glint-chip::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none; top: -30%; bottom: -30%; left: 18%; width: 0.5em; transform: skewX(-24deg);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0.05));
+}
+.gel-glint-chip::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none; top: -30%; bottom: -30%; left: calc(18% + 0.75em); width: 0.16em; transform: skewX(-24deg);
+  background: rgba(255, 255, 255, 0.55);
+}
+.gel-backlit-chip {
+  display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 1px 12px; border-radius: 999px; border: 1px solid var(--ae-c);
+  background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--ae-l) 14%, #fff) 100%);
+  box-shadow: inset 0 0 7px 1px color-mix(in srgb, var(--ae-c) 70%, #fff), inset 0 0 2px 0 var(--ae-c), 0 0 8px 1px color-mix(in srgb, var(--ae-c) 55%, transparent);
+  color: color-mix(in srgb, var(--ae-e2) 85%, #000); text-shadow: none;
+}
+.gel-ring-chip {
+  display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 1px 12px; border-radius: 999px; border: 2px solid var(--ae-e2);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ae-l) 38%, #fff) 0%, color-mix(in srgb, var(--ae-l) 70%, #fff) 100%);
+  box-shadow: inset 0 0 0 2px #ffffff, inset 0 0 0 3px color-mix(in srgb, var(--ae-c) 75%, #fff), 0 2px 4px rgba(0, 0, 0, 0.12);
+  color: color-mix(in srgb, var(--ae-e1) 90%, #000); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.gel-obsidian-chip {
+  display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 1px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ae-c) 70%, #111);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ae-c) 30%, #1a1d27) 0%, color-mix(in srgb, var(--ae-c) 12%, #0b0d14) 100%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ae-l) 80%, #fff), inset 0 0 8px color-mix(in srgb, var(--ae-c) 35%, transparent), 0 3px 6px rgba(0, 0, 0, 0.28);
+  color: color-mix(in srgb, var(--ae-l) 80%, #fff); text-shadow: 0 0 6px color-mix(in srgb, var(--ae-c) 80%, transparent);
+}
+.gel-prism-chip {
+  --pz-b: #ff2d86;
+  display: inline-flex !important; align-items: center; justify-content: center; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 1px 12px; border-radius: 999px; border: 2px solid transparent;
+  background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--ae-l) 18%, #fff) 100%) padding-box, linear-gradient(90deg, var(--ae-c), var(--pz-b)) border-box;
+  box-shadow: 0 3px 6px color-mix(in srgb, var(--pz-b) 28%, rgba(0, 0, 0, 0.08));
+  color: color-mix(in srgb, var(--ae-e2) 70%, var(--pz-b)); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.gel-prism-chip::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none; left: 0.45em; right: 0.45em; top: 0.08em; height: 0.26em; border-radius: 0.3em / 0.12em;
+  background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.2) 100%);
+}
+.gel-prism-chip.gel-aero-red { --pz-b: #ff2d86; }
+.gel-prism-chip.gel-aero-orange { --pz-b: #ff3d2e; }
+.gel-prism-chip.gel-aero-gold { --pz-b: #ff7a18; }
+.gel-prism-chip.gel-aero-yellow { --pz-b: #b8ea00; }
+.gel-prism-chip.gel-aero-lime { --pz-b: #18d65c; }
+.gel-prism-chip.gel-aero-green { --pz-b: #00d6b4; }
+.gel-prism-chip.gel-aero-turquoise { --pz-b: #12c4ff; }
+.gel-prism-chip.gel-aero-teal { --pz-b: #2bd98a; }
+.gel-prism-chip.gel-aero-cyan { --pz-b: #3b7bff; }
+.gel-prism-chip.gel-aero-blue { --pz-b: #9150ff; }
+.gel-prism-chip.gel-aero-purple { --pz-b: #ff4fb4; }
+.gel-prism-chip.gel-aero-pink { --pz-b: #ff8a3d; }
+.gel-prism-chip.gel-aero-white { --pz-b: #aab4c8; }
+.gel-prism-chip.gel-aero-fog { --pz-b: #6f7d96; }
+.gel-prism-chip.gel-aero-slate { --pz-b: #4f78b4; }
+.gel-prism-chip.gel-aero-black { --pz-b: #6a7488; }
 /* kd-wrap:start */
-/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (788 selectors). */
+/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (793 selectors). */
 .aero-glass-badge-chip,
 .aero-tag-chip,
 .av-chip-heading,
@@ -7097,6 +7165,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-amtag-chip,
 .gel-aqua-chip,
 .gel-arrow-chip,
+.gel-backlit-chip,
 .gel-beacon-chip,
 .gel-blueprint-chip,
 .gel-bubble-chip,
@@ -7117,6 +7186,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-flag-chip,
 .gel-foil-chip,
 .gel-glaze-chip,
+.gel-glint-chip,
 .gel-gloss-chip,
 .gel-glossdew-chip,
 .gel-glosstube-chip,
@@ -7313,9 +7383,11 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-mqseal-chip,
 .gel-mqslant-chip,
 .gel-mqtide-chip,
+.gel-obsidian-chip,
 .gel-pebble-chip,
 .gel-pill-chip,
 .gel-pixel-chip,
+.gel-prism-chip,
 .gel-rharrow-chip,
 .gel-rhbars-chip,
 .gel-rhbleed-chip,
@@ -7360,6 +7432,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-rimpearl-chip,
 .gel-rimsteel-chip,
 .gel-rimstripe-chip,
+.gel-ring-chip,
 .gel-satin-chip,
 .gel-speech-chip,
 .gel-sticker-chip,
