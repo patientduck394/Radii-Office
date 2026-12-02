@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omicron App Builder: nodes and block scripts | Radii Office</title>
+<meta name="description" content="Build small apps in your browser with Nodes (buttons, labels, inputs, timers, boxes) and Scratch-style block scripts. Nodes can talk to each other with signals. Download your app as one HTML file.">
+<meta name="theme-color" content="#0284c7">
+<link rel="icon" href="../favicon-96.png">
+<link rel="stylesheet" href="builder.css?v=1">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <a class="brand" href="../" title="Back to the Omicron page builder"><b>Omicron</b><span>App Builder</span></a>
+    <input id="pname" class="pname" value="My app" spellcheck="false" maxlength="40" aria-label="App name">
+    <div class="sp"></div>
+    <select id="samples" aria-label="Open a sample"><option value="">Samples...</option></select>
+    <button class="btn" id="new">New</button><button class="btn" id="open">Open</button><button class="btn" id="save">Save</button><button class="btn" id="export">Download HTML</button>
+    <button class="btn pri" id="run">Run</button>
+  </header>
+  <aside id="nodes"></aside>
+  <section id="stage"><div id="device"><div id="screen"></div></div><div id="toast"></div></section>
+  <aside id="inspect"></aside>
+  <section id="scripts"><div id="palette"></div><div id="canvas"><div id="canvas-in"></div><div class="empty" id="empty">Pick a node, then drag blocks here to give it a script!</div></div></section>
+</div>
+<input type="file" id="file" accept=".json,.omiapp,application/json" hidden>
+<script src="runtime.js?v=1"></script>
+<script src="builder.js?v=1"></script>
+</body>
+</html>
