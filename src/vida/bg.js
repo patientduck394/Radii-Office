@@ -20,7 +20,7 @@
       for (const w of waves) { const dx = x - w.x, dy = y - w.y, d = Math.hypot(dx, dy), band = Math.abs(d - w.r); if (band < 60 && d > 1) { const imp = (1 - band / 60) * w.a * 12; x += dx / d * imp; y += dy / d * imp; push = Math.max(push, (1 - band / 60) * w.a); } }
       const mx = x - mouse.x, my = y - mouse.y, md = Math.hypot(mx, my); let er = push * 3.2, ea = push * 0.45;
       if (md < 130) { const f = 1 - md / 130; x += mx / (md || 1) * f * 10; y += my / (md || 1) * f * 10; er += f * 2.5; ea += f * 0.35; }
-      const pulse = (Math.sin(t * 1.4 + i * 0.5 + j * 0.5) + 1) * 0.5; c.beginPath(); c.arc(x, y, 2 + pulse * 1.3 + er, 0, 6.2832); c.fillStyle = 'rgba(' + R + ',' + G + ',' + B + ',' + Math.min(0.95, 0.2 + pulse * 0.22 + ea) + ')'; c.fill();
+      const pulse = (Math.sin(t * 1.4 + i * 0.5 + j * 0.5) + 1) * 0.5; c.beginPath(); c.arc(x, y, 1.5 + pulse * 1.0 + er, 0, 6.2832); c.fillStyle = 'rgba(' + R + ',' + G + ',' + B + ',' + Math.min(0.9, 0.13 + pulse * 0.14 + ea) + ')'; c.fill();
     }
   }
   requestAnimationFrame(frame);
