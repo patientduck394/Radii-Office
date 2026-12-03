@@ -150,3 +150,10 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 .card::before { height: 5px; margin-bottom: 14px; opacity: .6; }
 .kfrow:hover { background: #f1f5f9; border-radius: 9px; }
 #volley .vwrap { width: min(1040px, 94vw, calc(94vh * 16 / 9)); }
+
+/* ---- quieter Play button, and clip lines that match their own color ---- */
+.ib.play, .ib.play:hover:not(:disabled) { width: 44px; height: 44px; border-radius: 50%; border: 0; background: linear-gradient(135deg, #22d3ee, #0891b2); box-shadow: 0 4px 10px -4px rgba(8, 145, 178, .5); transform: none; color: #fff; } .ib.play:hover:not(:disabled) { background: linear-gradient(135deg, #67e8f9, #06b6d4); } .ib.play svg { width: 18px; height: 18px; fill: #fff; stroke: #fff; }
+.clip.text { background-color: #fff6ed; --cap: #f97316; --ln: #fdba74; color: #7c2d12; }
+.clip.shape { background-color: #fffbeb; --cap: #f59e0b; --ln: #fcd34d; color: #713f12; }
+.clip.video, .clip.image, .clip.audio { --ln: #a5f3fc; }
+.clip.solid { --ln: #e2e8f0; }
