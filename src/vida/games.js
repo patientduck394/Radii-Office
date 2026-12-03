@@ -1,0 +1,24 @@
+/* Vida games, part 5: the menu behind the Break button. Pick a game; leaving a game (Esc or the X) brings you back here. */
+(function () {
+  'use strict';
+  let root = null;
+  const best = (k) => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } };
+  const GAMES = [
+    { name: 'Pool Volleyball', desc: 'Swim around a pool seen from above and keep the rally going with your pool buddy.', icon: 'ball', key: 'vida_volley_best', unit: ' points', go: () => window.VidaVolley.open() },
+    { name: 'Poolshake Bar', desc: 'Pick the right ingredients, blend a Poolshake and serve it to the customer who ordered it.', icon: 'cup', key: 'vida_shake_best', unit: ' coins', go: () => window.GameKit.shake(back) },
+    { name: 'Poolside Dodgeball', desc: 'Dodge the throws, grab the loose balls and knock out the other team.', icon: 'dodge', key: 'vida_dodge_best', unit: ' knockouts', go: () => window.GameKit.dodge(back) },
+    { name: 'Lap Splash', desc: 'Tap left and right to swim, change lanes to dodge floaties, and beat your rivals to the wall.', icon: 'swim', key: 'vida_swim_best', unit: ' points', go: () => window.GameKit.swim(back) }
+  ];
+  function onKey(e) { if (!root) return; e.stopImmediatePropagation(); if (e.type !== 'keydown') return; if (e.key === 'Escape') { close(); return; } const n = +e.key; if (n >= 1 && n <= GAMES.length) { e.preventDefault(); launch(n - 1); } }
+  function launch(i) { close(true); GAMES[i].go(); }
+  function open() {
+    if (root) return; root = document.createElement('div'); root.className = 'hub';
+    root.innerHTML = '<div class="hubcard"><button class="ib hubx" aria-label="Close" title="Back to editing (Esc)">' + window.Vida.icon('x') + '</button><h2><i>Take a</i> <u>break</u></h2><p class="note">Pick a game. Your project stays exactly as it is.</p><div class="hubgrid"></div></div>';
+    const grid = root.querySelector('.hubgrid'); GAMES.forEach((g, i) => { const b = best(g.key), c = document.createElement('button'); c.className = 'gcard'; c.innerHTML = '<span class="gpv">' + window.Vida.icon(g.icon) + '</span><b>' + g.name + '</b><span class="gd">' + g.desc + '</span><span class="gb">' + (b ? 'Best: ' + b + g.unit : 'Not played yet') + '</span><kbd>' + (i + 1) + '</kbd>'; c.onclick = () => launch(i); grid.appendChild(c); });
+    root.querySelector('.hubx').onclick = () => close(); root.addEventListener('pointerdown', (e) => { if (e.target === root) close(); });
+    document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKey, true); document.body.appendChild(root); if (window.VidaBg) VidaBg.paused = true;
+  }
+  function close(keepBg) { if (!root) return; document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKey, true); root.remove(); root = null; if (!keepBg && window.VidaBg) VidaBg.paused = false; }
+  function back() { setTimeout(open, 0); }
+  window.VidaGames = { open, close, back, get isOpen() { return !!root; } };
+})();

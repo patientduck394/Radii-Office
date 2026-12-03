@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -23,7 +23,7 @@
     <button class="ib" id="undo" title="Undo (Ctrl+Z)" data-i="undo"></button>
     <button class="ib" id="redo" title="Redo (Ctrl+Shift+Z)" data-i="redo"></button>
     <span class="vr"></span>
-    <button class="btn" id="break" title="Bored? Play Pool Volleyball"><span data-i="ball"></span>Break</button>
+    <button class="btn" id="break" title="Bored? Play a pool game"><span data-i="ball"></span>Break</button>
     <button class="btn" id="settings" title="Size, frame rate and background"><span data-i="size"></span>Canvas</button>
     <button class="btn" id="open" title="Open a project (.vida)"><span data-i="open"></span>Open</button>
     <button class="btn" id="save" title="Save the project with its media (.vida)"><span data-i="save"></span>Save</button>
@@ -79,9 +79,14 @@
 <input type="file" id="file" accept="video/*,image/*,audio/*" multiple hidden>
 <input type="file" id="openfile" accept=".vida,application/json" hidden>
 <script src="bg.js?v=4"></script>
-<script src="core.js?v=3"></script>
+<script src="core.js?v=4"></script>
 <script src="render.js?v=3"></script>
-<script src="volley.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="gamekit.js?v=2"></script>
+<script src="shake.js?v=1"></script>
+<script src="dodge.js?v=1"></script>
+<script src="swim.js?v=1"></script>
+<script src="volley.js?v=5"></script>
+<script src="games.js?v=1"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

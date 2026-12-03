@@ -146,6 +146,6 @@
     document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKey, true); window.addEventListener('resize', resize); if (window.ResizeObserver) { ro = new ResizeObserver(resize); ro.observe(cv); } resize();
     if (window.VidaBg) VidaBg.paused = true; reset(); S.mode = 'title'; S.msgT = 0; last = performance.now(); raf = requestAnimationFrame(loop);
   }
-  function close() { if (!openFlag) return; openFlag = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKey, true); window.removeEventListener('resize', resize); if (ro) { ro.disconnect(); ro = null; } root.remove(); Object.keys(keys).forEach((k) => { keys[k] = false; }); mouse = null; if (window.VidaBg) VidaBg.paused = false; }
+  function close() { if (!openFlag) return; openFlag = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKey, true); window.removeEventListener('resize', resize); if (ro) { ro.disconnect(); ro = null; } root.remove(); Object.keys(keys).forEach((k) => { keys[k] = false; }); mouse = null; if (window.VidaBg) VidaBg.paused = false; if (window.VidaGames) VidaGames.back(); }
   window.VidaVolley = { open, close, state: S, get isOpen() { return openFlag; } };
 })();
