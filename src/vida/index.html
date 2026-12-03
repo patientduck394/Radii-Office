@@ -5,16 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vida: video and motion design editor</title>
 <meta name="description" content="Vida is a free video editor and motion design studio in your browser: a multi-track timeline, keyframes with easing, animated text and shapes, effects, and export to video.">
-<meta name="theme-color" content="#06141c">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
+<canvas id="bg-canvas"></canvas>
 <div id="app">
   <header id="top">
-    <div class="brand"><span class="logo" data-i="logo"></span><b>Vida</b></div>
+    <div class="brand"><img class="logo" src="favicon.svg" width="40" height="40" alt=""><b><i>Vi</i><u>da</u></b></div>
     <input id="title" class="title" value="Untitled video" spellcheck="false" aria-label="Project name" maxlength="60">
     <div class="sp"></div>
     <button class="ib" id="undo" title="Undo (Ctrl+Z)" data-i="undo"></button>
@@ -74,8 +77,9 @@
 <div id="toast"></div>
 <input type="file" id="file" accept="video/*,image/*,audio/*" multiple hidden>
 <input type="file" id="openfile" accept=".vida,application/json" hidden>
-<script src="core.js?v=2"></script>
-<script src="render.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="bg.js?v=3"></script>
+<script src="core.js?v=3"></script>
+<script src="render.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

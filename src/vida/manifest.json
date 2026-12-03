@@ -4,8 +4,8 @@
  "description": "Video editor and motion design studio",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#06141c",
- "theme_color": "#06141c",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
  "icons": [
   {
    "src": "favicon.svg",
