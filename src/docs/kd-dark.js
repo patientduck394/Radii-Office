@@ -92,7 +92,7 @@
     loading = new Promise((ok, no) => {
       window.__KeydownNoAuto = true; // we draw things ourselves; do not let it scan the whole page
       const s = document.createElement('script');
-      s.src = '/Keydown.js?v=' + (window.DOCS_KD_V || '1'); // the site's own copy of the full engine
+      s.src = window.KD_ENGINE_URL || '/Keydown.js?v=' + (window.DOCS_KD_V || '1'); // the site's own copy of the full engine (a page on another address, like an exported Omicron app, sets KD_ENGINE_URL)
       s.onload = () => (window.Keydown ? ok(window.Keydown) : no(new Error('Keydown did not start!')));
       s.onerror = () => {
         loading = null;

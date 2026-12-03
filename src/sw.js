@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '973c388a6c05';
+const VERSION = '12daf504d4a9';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","8d22da8c13"],
@@ -182,7 +182,7 @@ const CORE = [["/","8d22da8c13"],
   ["/docs/docs.css?v=20261328o","74d7b012f4"],
   ["/docs/generated/bitlang-guide.html","623897e057"],
   ["/docs/generated/style-pool.json","373c24f6c2"],
-  ["/docs/kd-dark.js?v=20261329a","f9513921c6"],
+  ["/docs/kd-dark.js?v=20261329a","9092ef5980"],
   ["/docs/nav.json","acbd0ad86d"],
   ["/docs/pages/amber.kd","02fdfa451d"],
   ["/docs/pages/bitbook.kd","7bc6647da5"],
