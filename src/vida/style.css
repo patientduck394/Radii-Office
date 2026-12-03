@@ -75,3 +75,23 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; } .presets button { height: 30px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-weight: 700; } .presets button.on { border-color: var(--cy); background: var(--cybg); color: var(--cy2); }
 #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); padding: 11px 18px; border-radius: 999px; background: rgba(15, 23, 42, .92); color: #fff; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 200; box-shadow: 0 16px 30px -10px rgba(15, 23, 42, .5); } #toast.on { opacity: 1; }
 @media (max-width: 1000px) { #main { grid-template-columns: 220px minmax(0, 1fr) 250px; } .title { width: 110px; } }
+
+/* ---- Poolside touches ---- */
+/* Pool Volleyball chip: a peach-to-aqua pill with a soft white glow inside (no edge lines) */
+.tabs button.on, .tg.on, .presets button.on, #time { background: linear-gradient(90deg, #ffdcbc 0%, #fff4e8 30%, #e8fcfe 62%, #bdeff5 100%); box-shadow: inset 0 0 12px 3px rgba(255, 255, 255, .95), 0 6px 14px -8px rgba(6, 182, 212, .6); color: #0c2f3f; border: 1px solid rgba(255, 255, 255, .85); border-radius: 999px; }
+#autokey.on { background: linear-gradient(90deg, #bdeff5 0%, #e8fcfe 38%, #fff4e8 70%, #ffd2a8 100%); color: #5a2508; border-color: rgba(255, 255, 255, .85); }
+.tabs button.on { height: 34px; } #time { padding: 4px 16px; margin-left: 12px; font-size: 16px; }
+.btn:hover:not(.pri):not(.cy):not(:disabled) { background: linear-gradient(90deg, #ffe6cf, #e8fcfe 60%, #c7f1f6); border-color: rgba(255, 255, 255, .9); box-shadow: inset 0 0 10px 2px rgba(255, 255, 255, .9); }
+/* Splash Bucket: a bright trapezoid with a bar on top, for the preview tiles */
+.tile .pv { border-radius: 4px; clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%); background: linear-gradient(#7ae8fb, #7ae8fb) top / 100% 5px no-repeat, linear-gradient(180deg, #00d9f5, #00c4e6); color: #fff; height: 48px; padding-top: 5px; } .tile .pv svg { stroke-width: 2.3; filter: drop-shadow(0 1px 1px rgba(0, 80, 110, .35)); }
+.tile.or .pv { background: linear-gradient(#ffc189, #ffc189) top / 100% 5px no-repeat, linear-gradient(180deg, #ff9a3d, #f97316); }
+.tile .pv[style] { color: transparent; }
+/* Goggle Strap: a light box with rounded caps at both ends and a line along the top and the bottom */
+.clip { --cap: #06b6d4; --ln: #f97316; background-color: #e5fafd; border: 0; border-radius: 12px; padding: 0 17px; color: #0c4a6e; box-shadow: inset 0 3px 0 var(--ln), inset 0 -3px 0 var(--ln), 0 6px 12px -8px rgba(15, 23, 42, .45); }
+.clip.video { background-color: #dff8fc; } .clip.image { background-color: #e6f5fe; --cap: #38bdf8; } .clip.audio { background-color: #e3fcf5; --cap: #14b8a6; }
+.clip.text { background-color: #fff1e3; --cap: #f97316; --ln: #06b6d4; color: #7c2d12; } .clip.shape { background-color: #fff6df; --cap: #f59e0b; --ln: #06b6d4; color: #713f12; } .clip.solid { background-color: #eef2f6; --cap: #94a3b8; --ln: #cbd5e1; color: #1e293b; }
+.edge { width: 12px; background: var(--cap); } .edge.l { border-radius: 12px 0 0 12px; } .edge.r { border-radius: 0 12px 12px 0; } .edge:hover { background: color-mix(in srgb, var(--cap) 70%, #fff); }
+.clip.video span, .clip.image span { background: rgba(255, 255, 255, .86); }
+.clip.sel { outline: 0; box-shadow: inset 0 3px 0 var(--ln), inset 0 -3px 0 var(--ln), 0 0 0 2px #fff, 0 0 0 4px var(--cy), 0 10px 20px -8px rgba(6, 182, 212, .65); }
+.kdot { bottom: 5px; }
+.tile.or .pv { color: #fff; }
