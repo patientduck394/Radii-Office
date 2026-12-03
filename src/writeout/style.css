@@ -2228,7 +2228,9 @@ body.kd-dark-doc.os-phone #wysiwyg-canvas, body.kd-dark-doc.wo-web #wysiwyg-canv
 body.kd-dark-doc .wo-sheet { box-shadow: 0 1px 3px rgba(0, 0, 0, .5), 0 8px 26px rgba(0, 0, 0, .45); border: 1px solid var(--wo-doc-line); }
 body.kd-dark-doc #wysiwyg-canvas:empty::before { color: var(--wo-doc-dim); }
 body.kd-dark-doc .wo-pnum { color: var(--wo-doc-dim); }
-body.kd-dark-doc #wysiwyg-canvas :is(p, div, li, td, th, span, blockquote):not([class*="gel-"]):not([class*="an-hl"]):not([class*="us-"]):not([style*="color"]) { border-color: var(--wo-doc-line); }
+body.kd-dark-doc #wysiwyg-canvas :is(p, div, li, td, th, span, blockquote):not([class*="gel-"]):not([class*="an-hl"]):not([class*="us-"]):not([style*="color"]):not(.rt-table *) { border-color: var(--wo-doc-line); }
+/* kd-dark-table-lines: Keydown tables keep their own line colors in a dark document (the rule above tinted them with a see-through white) */
+body.kd-dark-doc #wysiwyg-canvas .rt-table :is(td, th) { border-color: var(--rt-line); }
 body.kd-dark-doc #wysiwyg-canvas a { color: color-mix(in srgb, #7cc4ff 85%, var(--wo-doc-ink)); }
 body.kd-dark-doc #wysiwyg-canvas hr { border-color: var(--wo-doc-line); }
 body.kd-dark-doc #wysiwyg-canvas ::selection { background: rgba(88, 150, 255, .4) !important; color: #fff !important; }
