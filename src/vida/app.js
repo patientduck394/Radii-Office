@@ -375,6 +375,7 @@
     assets.forEach((a) => { const blob = a.blob || V.fromData(a.data); const x = { id: a.id, name: a.name, type: a.type, blob: blob, url: URL.createObjectURL(blob), w: a.w, h: a.h, dur: a.dur }; V.assets[a.id] = x; V.store.saveAsset(x); if (x.type === 'video') thumbOf(x).then(() => { renderLeft(); buildTimeline(); }); });
     V.proj = proj; sel = null; T = 0; $('title').value = proj.name; V.hist = []; V.histI = -1; V.snap(); V.onChange('load'); V.store.saveProj();
   }
+  $('break').onclick = () => { pause(); if (window.VidaVolley) VidaVolley.open(); };
   $('title').oninput = (e) => { P().name = e.target.value; commitSoon(); };
   $('undo').onclick = () => { V.undo(); $('title').value = P().name; }; $('redo').onclick = () => { V.redo(); $('title').value = P().name; };
 

@@ -95,3 +95,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .clip.sel { outline: 0; box-shadow: inset 0 3px 0 var(--ln), inset 0 -3px 0 var(--ln), 0 0 0 2px #fff, 0 0 0 4px var(--cy), 0 10px 20px -8px rgba(6, 182, 212, .65); }
 .kdot { bottom: 5px; }
 .tile.or .pv { color: #fff; }
+/* Pool Volleyball */
+#volley { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: rgba(255, 255, 255, .7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+#volley .vwrap { position: relative; width: min(960px, 94vw); aspect-ratio: 16 / 9; border-radius: 28px; overflow: hidden; border: 1px solid rgba(226, 232, 240, .95); box-shadow: 0 30px 80px -16px rgba(15, 23, 42, .4); background: #fff; } #vcv { display: block; width: 100%; height: 100%; cursor: pointer; }
+#volley .vclose, #volley .vmute { position: absolute; top: 12px; background: rgba(255, 255, 255, .85); border: 1px solid var(--line); } #volley .vclose { left: 12px; } #volley .vmute { left: 52px; }
