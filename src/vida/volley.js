@@ -99,7 +99,7 @@
     S.parts.forEach((p) => { c.globalAlpha = clamp(p.life * 2, 0, 1); c.fillStyle = p.c; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }); c.globalAlpha = 1;
     c.restore();
     // HUD
-    c.textAlign = 'left'; c.fillStyle = '#0c2f3f'; c.font = '700 15px "Space Grotesk", Inter, sans-serif'; c.fillText('POINTS', 24, 34); c.font = '700 34px "Space Grotesk", Inter, sans-serif'; c.fillText(String(S.points), 24, 68);
+    c.textAlign = 'left'; c.fillStyle = '#0c2f3f'; c.font = '700 15px "Space Grotesk", Inter, sans-serif'; c.fillText('POINTS', 100, 34); c.font = '700 34px "Space Grotesk", Inter, sans-serif'; c.fillText(String(S.points), 100, 68);
     c.textAlign = 'center'; c.fillStyle = '#0891b2'; c.font = '700 15px "Space Grotesk", Inter, sans-serif'; c.fillText('RALLY', W / 2, 34); c.fillStyle = '#f97316'; c.font = '700 42px "Space Grotesk", Inter, sans-serif'; c.fillText(String(S.rally), W / 2, 74);
     c.textAlign = 'right'; c.fillStyle = '#0c2f3f'; c.font = '700 15px "Space Grotesk", Inter, sans-serif'; c.fillText('BEST ' + S.best, W - 24, 34);
     for (let i = 0; i < LIVES; i++) { const x = W - 36 - i * 34, on = i < S.lives; c.fillStyle = on ? '#f97316' : 'rgba(148,163,184,.4)'; c.beginPath(); c.arc(x, 56, 11, 0, 7); c.fill(); c.fillStyle = on ? '#fff' : 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(x, 56, 4.5, 0, 7); c.fill(); }
