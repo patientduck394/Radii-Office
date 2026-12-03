@@ -149,3 +149,4 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 .ib:hover:not(:disabled):not(.play) { box-shadow: none; }
 .card::before { height: 5px; margin-bottom: 14px; opacity: .6; }
 .kfrow:hover { background: #f1f5f9; border-radius: 9px; }
+#volley .vwrap { width: min(1040px, 94vw, calc(94vh * 16 / 9)); }
