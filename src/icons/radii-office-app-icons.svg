@@ -3701,6 +3701,9 @@
      rx="92.171852"
      ry="46.306435" /></svg>
   </g>
+  <g id="icon-vida" inkscape:label="Vida">
+    <svg x="240" y="1000" width="180" height="180" viewBox="0 0 100 100" overflow="visible"><defs><linearGradient id="vida-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6f3fc"/><stop offset=".42" stop-color="#06b6d4"/><stop offset="1" stop-color="#8ae9f9"/></linearGradient><linearGradient id="vida-h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="vida-c"><rect x="2" y="2" width="96" height="96" rx="22"/></clipPath></defs><rect x="2" y="2" width="96" height="96" rx="22" fill="url(#vida-g)"/><g clip-path="url(#vida-c)"><path d="M0 0H100V40Q50 62 0 40Z" fill="url(#vida-h)" opacity=".7"/></g><rect x="2.6" y="2.6" width="94.8" height="94.8" rx="21.4" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><rect x="21" y="27" width="58" height="46" rx="9" fill="none" stroke="#fff" stroke-width="4.6"/><path d="M43 39v22l19-11z" fill="#fff"/><circle cx="74" cy="31" r="6.5" fill="#ff8a1f" stroke="#fff" stroke-width="2.4"/></svg>
+  </g>
   <g id="labels" inkscape:label="Labels" font-family="DM Sans, Helvetica, Arial, sans-serif">
     <text x="122.0" y="234" text-anchor="middle" font-family="DM Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#e8f6f9">Writeout</text>
     <text x="330.0" y="234" text-anchor="middle" font-family="DM Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#e8f6f9">Bitbook</text>
@@ -3719,5 +3722,6 @@
     <text x="538.0" y="960" text-anchor="middle" font-family="DM Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#e8f6f9">OpenDB</text>
     <text x="746.0" y="960" text-anchor="middle" font-family="DM Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#e8f6f9">Peeker</text>
     <text x="122.0" y="1202" text-anchor="middle" font-family="DM Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#e8f6f9">Phosphor</text>
+    <text x="330.0" y="1202" text-anchor="middle" font-family="DM Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#e8f6f9">Vida</text>
   </g>
 </svg>
