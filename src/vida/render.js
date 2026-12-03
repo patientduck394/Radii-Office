@@ -1,0 +1,160 @@
+/* Vida, part 2: the compositor. drawFrame(ctx, T) paints every clip that is on at time T, bottom layer first: media, text, shapes, with keyframes,
+   animation presets, fades, effects and blend modes. Also owns the hidden video/audio elements and the audio graph (the same graph feeds export). */
+(function () {
+  'use strict';
+  const V = window.Vida, E = V.EASE, clamp = V.clamp;
+
+  // ---------- media elements: one hidden <video>/<audio> per clip, so two clips of the same file can sit at different times ----------
+  const els = {}, imgs = {};
+  V.mediaEl = (clip) => {
+    const a = V.assets[clip.asset]; if (!a) return null;
+    if (clip.type === 'image') { if (!imgs[a.id]) { const im = new Image(); im.src = a.url; imgs[a.id] = im; } return imgs[a.id]; }
+    if (!els[clip.id]) {
+      const e = document.createElement(clip.type === 'audio' ? 'audio' : 'video'); e.src = a.url; e.preload = 'auto'; e.playsInline = true; e.crossOrigin = 'anonymous';
+      e.addEventListener('seeked', () => { if (V.onSeeked) V.onSeeked(); }); els[clip.id] = e; if (V.actx) wire(clip, e);
+    }
+    return els[clip.id];
+  };
+  V.dropMedia = (id) => { const e = els[id]; if (e) { e.pause(); e.removeAttribute('src'); delete els[id]; } };
+  V.pauseAll = () => Object.keys(els).forEach((k) => els[k].pause());
+
+  // ---------- audio graph: element -> gain -> master -> speakers and the export recorder ----------
+  const gains = {};
+  V.initAudio = () => {
+    if (V.actx) { if (V.actx.state === 'suspended') V.actx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    V.actx = new AC(); V.master = V.actx.createGain(); V.master.connect(V.actx.destination); V.recDest = V.actx.createMediaStreamDestination(); V.master.connect(V.recDest);
+    V.proj.clips.forEach((c) => { const e = els[c.id]; if (e) wire(c, e); });
+  };
+  function wire(clip, e) { if (gains[clip.id] || !V.actx) return; try { const s = V.actx.createMediaElementSource(e), g = V.actx.createGain(); s.connect(g); g.connect(V.master); gains[clip.id] = g; } catch (x) { } }
+
+  // ---------- animation presets (an "in" at the start of the clip, an "out" at the end) ----------
+  V.ANIMS = [['none', 'None'], ['fade', 'Fade'], ['slideUp', 'Slide up'], ['slideDown', 'Slide down'], ['slideLeft', 'Slide from left'], ['slideRight', 'Slide from right'], ['pop', 'Pop'], ['zoomIn', 'Zoom in'], ['zoomOut', 'Zoom out'], ['spin', 'Spin'], ['blur', 'Blur'], ['drop', 'Drop and bounce'], ['typewriter', 'Typewriter']];
+  V.LOOPS = [['none', 'None'], ['float', 'Float'], ['pulse', 'Pulse'], ['wiggle', 'Wiggle'], ['spinSlow', 'Slow spin']];
+  // returns the extra offset/scale/etc. for an animation at progress p (0 = hidden, 1 = settled); out = true flips the direction
+  function animMods(kind, p, W, H) {
+    const m = { dx: 0, dy: 0, s: 1, o: 1, r: 0, b: 0, ch: 1 };
+    if (kind === 'none' || p >= 1) return m;
+    const e = E.easeOut(p);
+    switch (kind) {
+      case 'fade': m.o = p; break;
+      case 'slideUp': m.dy = (1 - e) * H * 0.12; m.o = clamp(p * 2.2, 0, 1); break;
+      case 'slideDown': m.dy = -(1 - e) * H * 0.12; m.o = clamp(p * 2.2, 0, 1); break;
+      case 'slideLeft': m.dx = -(1 - e) * W * 0.18; m.o = clamp(p * 2.2, 0, 1); break;
+      case 'slideRight': m.dx = (1 - e) * W * 0.18; m.o = clamp(p * 2.2, 0, 1); break;
+      case 'pop': m.s = 0.2 + 0.8 * E.backOut(p); m.o = clamp(p * 4, 0, 1); break;
+      case 'zoomIn': m.s = 0.6 + 0.4 * e; m.o = clamp(p * 2, 0, 1); break;
+      case 'zoomOut': m.s = 1.5 - 0.5 * e; m.o = clamp(p * 2, 0, 1); break;
+      case 'spin': m.r = -(1 - e) * 200; m.s = 0.2 + 0.8 * e; m.o = clamp(p * 2.5, 0, 1); break;
+      case 'blur': m.b = (1 - e) * 22; m.o = clamp(p * 2, 0, 1); break;
+      case 'drop': m.dy = -(1 - E.bounce(p)) * H * 0.3; m.o = clamp(p * 6, 0, 1); break;
+      case 'typewriter': m.ch = p; break;
+    }
+    return m;
+  }
+  const mix = (a, b) => ({ dx: a.dx + b.dx, dy: a.dy + b.dy, s: a.s * b.s, o: a.o * b.o, r: a.r + b.r, b: a.b + b.b, ch: Math.min(a.ch, b.ch) });
+  function loopMods(kind, tl) {
+    const m = { dx: 0, dy: 0, s: 1, o: 1, r: 0, b: 0, ch: 1 };
+    if (kind === 'float') m.dy = Math.sin(tl * 2.2) * 10; else if (kind === 'pulse') m.s = 1 + Math.sin(tl * 5) * 0.035; else if (kind === 'wiggle') m.r = Math.sin(tl * 9) * 3; else if (kind === 'spinSlow') m.r = tl * 40;
+    return m;
+  }
+
+  // ---------- one clip's state at time T: keyframes + presets + fades ----------
+  V.stateOf = (clip, T) => {
+    const P = V.proj, tl = T - clip.start, d = clip.dur, ad = Math.min(clip.animDur || 0.6, d / 2);
+    let m = loopMods(clip.loopAnim, tl);
+    if (clip.animIn !== 'none' && ad > 0) m = mix(m, animMods(clip.animIn, clamp(tl / ad, 0, 1), P.w, P.h));
+    if (clip.animOut !== 'none' && ad > 0) m = mix(m, animMods(clip.animOut, clamp((d - tl) / ad, 0, 1), P.w, P.h));
+    let fade = 1; if (clip.fadeIn > 0) fade = Math.min(fade, clamp(tl / clip.fadeIn, 0, 1)); if (clip.fadeOut > 0) fade = Math.min(fade, clamp((d - tl) / clip.fadeOut, 0, 1));
+    return { x: V.valueAt(clip, 'x', tl) + m.dx, y: V.valueAt(clip, 'y', tl) + m.dy, sc: V.valueAt(clip, 'sc', tl) * m.s, rot: V.valueAt(clip, 'rot', tl) + m.r, op: clamp(V.valueAt(clip, 'op', tl), 0, 1) * m.o * fade, blur: m.b, ch: m.ch, fade: fade, tl: tl };
+  };
+
+  // ---------- text and shapes ----------
+  V.FONTS = [['Sans', 'system-ui, -apple-system, "Segoe UI", sans-serif'], ['Rounded', '"Trebuchet MS", "Arial Rounded MT Bold", sans-serif'], ['Serif', 'Georgia, "Times New Roman", serif'], ['Mono', 'ui-monospace, Menlo, Consolas, monospace'], ['Display', 'Impact, "Arial Narrow Bold", "Haettenschweiler", sans-serif'], ['Script', '"Brush Script MT", "Segoe Script", cursive']];
+  const fontStack = (n) => (V.FONTS.find((f) => f[0] === n) || V.FONTS[0])[1];
+  V.defaultText = () => ({ text: 'Your text', font: 'Sans', size: 96, color: '#ffffff', bold: true, italic: false, align: 'center', stroke: 0, strokeColor: '#000000', shadow: 0, bg: '', bgPad: 22, bgRadius: 14, spacing: 0, lineH: 1.2 });
+  V.defaultShape = () => ({ kind: 'rect', w: 360, h: 220, fill: '#22d3ee', fill2: '', stroke: 0, strokeColor: '#ffffff', radius: 0 });
+  const mctx = document.createElement('canvas').getContext('2d');
+  V.measureText = (clip) => {
+    const t = clip.text, c = mctx; c.font = (t.italic ? 'italic ' : '') + (t.bold ? '800 ' : '500 ') + t.size + 'px ' + fontStack(t.font); try { c.letterSpacing = (t.spacing || 0) + 'px'; } catch (e) { }
+    const lines = String(t.text).split('\n'); let w = 0; lines.forEach((l) => { w = Math.max(w, c.measureText(l).width); });
+    return { w: Math.max(10, w + (t.bg ? t.bgPad * 2 : 0)), h: Math.max(10, lines.length * t.size * (t.lineH || 1.2) + (t.bg ? t.bgPad * 2 : 0)), lines: lines };
+  };
+  function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function drawText(c, clip, ch) {
+    const t = clip.text, mm = V.measureText(clip); clip.p.w = mm.w; clip.p.h = mm.h;
+    c.font = (t.italic ? 'italic ' : '') + (t.bold ? '800 ' : '500 ') + t.size + 'px ' + fontStack(t.font); try { c.letterSpacing = (t.spacing || 0) + 'px'; } catch (e) { }
+    if (t.bg) { c.fillStyle = t.bg; rr(c, -mm.w / 2, -mm.h / 2, mm.w, mm.h, t.bgRadius); c.fill(); }
+    c.textBaseline = 'middle'; c.textAlign = t.align; const lh = t.size * (t.lineH || 1.2), x0 = t.align === 'left' ? -mm.w / 2 + (t.bg ? t.bgPad : 0) : t.align === 'right' ? mm.w / 2 - (t.bg ? t.bgPad : 0) : 0;
+    let left = Math.ceil(mm.lines.join('').length * ch);
+    mm.lines.forEach((l, i) => {
+      if (left <= 0) return; const s = l.slice(0, left); left -= l.length; const y = -mm.h / 2 + (t.bg ? t.bgPad : 0) + lh * (i + 0.5);
+      if (t.shadow) { c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = t.shadow; c.shadowOffsetY = t.shadow / 3; }
+      if (t.stroke > 0) { c.lineWidth = t.stroke; c.strokeStyle = t.strokeColor; c.lineJoin = 'round'; c.strokeText(s, x0, y); }
+      c.fillStyle = t.color; c.fillText(s, x0, y); c.shadowColor = 'transparent';
+    });
+  }
+  function shapePath(c, k, w, h, radius) {
+    const x = -w / 2, y = -h / 2; c.beginPath();
+    if (k === 'rect') { if (radius > 0) { rr(c, x, y, w, h, radius); return; } c.rect(x, y, w, h); }
+    else if (k === 'circle') c.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);
+    else if (k === 'tri') { c.moveTo(0, y); c.lineTo(w / 2, h / 2); c.lineTo(-w / 2, h / 2); c.closePath(); }
+    else if (k === 'star') { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.42 : 1; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r * w / 2, Math.sin(a) * r * h / 2); } c.closePath(); }
+    else if (k === 'heart') { c.moveTo(0, h * 0.5); c.bezierCurveTo(-w * 0.62, h * 0.05, -w * 0.4, -h * 0.55, 0, -h * 0.18); c.bezierCurveTo(w * 0.4, -h * 0.55, w * 0.62, h * 0.05, 0, h * 0.5); c.closePath(); }
+    else if (k === 'arrow') { const hw = h * 0.5, sh = h * 0.18; c.moveTo(x, -sh); c.lineTo(w / 2 - hw, -sh); c.lineTo(w / 2 - hw, -hw); c.lineTo(w / 2, 0); c.lineTo(w / 2 - hw, hw); c.lineTo(w / 2 - hw, sh); c.lineTo(x, sh); c.closePath(); }
+    else if (k === 'line') { c.moveTo(x, 0); c.lineTo(-x, 0); }
+  }
+  function drawShape(c, clip) {
+    const s = clip.shape; clip.p.w = s.w; clip.p.h = s.h; shapePath(c, s.kind, s.w, s.h, s.radius);
+    if (s.kind !== 'line') { if (s.fill2) { const g = c.createLinearGradient(-s.w / 2, -s.h / 2, s.w / 2, s.h / 2); g.addColorStop(0, s.fill); g.addColorStop(1, s.fill2); c.fillStyle = g; } else c.fillStyle = s.fill; c.fill(); }
+    if (s.stroke > 0 || s.kind === 'line') { c.lineWidth = Math.max(s.stroke, s.kind === 'line' ? 6 : 0); c.strokeStyle = s.kind === 'line' ? s.fill : s.strokeColor; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); }
+  }
+  const filterOf = (fx, extraBlur) => { const f = []; if (fx.brightness !== 1) f.push('brightness(' + fx.brightness + ')'); if (fx.contrast !== 1) f.push('contrast(' + fx.contrast + ')'); if (fx.saturate !== 1) f.push('saturate(' + fx.saturate + ')'); const bl = (fx.blur || 0) + (extraBlur || 0); if (bl > 0) f.push('blur(' + bl + 'px)'); if (fx.hue) f.push('hue-rotate(' + fx.hue + 'deg)'); if (fx.grayscale) f.push('grayscale(' + fx.grayscale + ')'); if (fx.sepia) f.push('sepia(' + fx.sepia + ')'); if (fx.invert) f.push('invert(' + fx.invert + ')'); return f.length ? f.join(' ') : 'none'; };
+
+  // natural size of a clip's picture on the canvas (before scale)
+  V.sizeOf = (clip) => {
+    if (clip.type === 'text') { const m = V.measureText(clip); return { w: m.w, h: m.h }; }
+    if (clip.type === 'shape') return { w: clip.shape.w, h: clip.shape.h };
+    if (clip.type === 'solid') return { w: V.proj.w, h: V.proj.h };
+    const a = V.assets[clip.asset]; if (!a || !a.w) return { w: V.proj.w, h: V.proj.h };
+    const k = Math.min(V.proj.w / a.w, V.proj.h / a.h); return { w: a.w * k, h: a.h * k };
+  };
+
+  // ---------- the frame ----------
+  V.drawFrame = (c, T, o) => {
+    o = o || {}; const P = V.proj;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.filter = 'none'; c.fillStyle = P.bg; c.fillRect(0, 0, P.w, P.h);
+    for (let ti = P.tracks.length - 1; ti >= 0; ti--) {
+      const tr = P.tracks[ti]; if (tr.hidden) continue;
+      for (const clip of P.clips) {
+        if (clip.track !== ti || clip.type === 'audio' || T < clip.start || T >= clip.start + clip.dur) continue;
+        const st = V.stateOf(clip, T); if (st.op <= 0.001) continue;
+        const sz = V.sizeOf(clip); clip._b = { x: st.x, y: st.y, w: sz.w, h: sz.h, sc: st.sc, rot: st.rot };
+        c.save(); c.globalAlpha = st.op; c.globalCompositeOperation = clip.blend || 'source-over'; c.filter = filterOf(clip.fx, st.blur);
+        c.translate(st.x, st.y); c.rotate(st.rot * Math.PI / 180); c.scale(st.sc, st.sc);
+        if (clip.type === 'text') drawText(c, clip, st.ch); else if (clip.type === 'shape') drawShape(c, clip);
+        else if (clip.type === 'solid') { c.fillStyle = clip.color || '#22d3ee'; c.fillRect(-P.w / 2, -P.h / 2, P.w, P.h); }
+        else { const e = V.mediaEl(clip); if (e && ((e.videoWidth || e.naturalWidth) > 0) && (clip.type === 'image' || e.readyState >= 2)) { if (clip.round) { rr(c, -sz.w / 2, -sz.h / 2, sz.w, sz.h, clip.round); c.clip(); } c.drawImage(e, -sz.w / 2, -sz.h / 2, sz.w, sz.h); } else { c.fillStyle = '#0b2330'; c.fillRect(-sz.w / 2, -sz.h / 2, sz.w, sz.h); } }
+        c.restore();
+      }
+    }
+  };
+
+  // ---------- keeping the hidden players in step with the playhead ----------
+  V.syncMedia = (T, playing) => {
+    V.proj.clips.forEach((clip) => {
+      if (clip.type !== 'video' && clip.type !== 'audio') return;
+      const on = T >= clip.start && T < clip.start + clip.dur && !(clip.type === 'video' && V.proj.tracks[clip.track] && V.proj.tracks[clip.track].hidden);
+      const muted = V.proj.tracks[clip.track] && V.proj.tracks[clip.track].muted, e = on ? V.mediaEl(clip) : els[clip.id];
+      if (!e) return;
+      if (V.actx && !gains[clip.id]) wire(clip, e);
+      if (!on) { if (!e.paused) e.pause(); return; }
+      const want = clip.in + (T - clip.start) * clip.speed, g = gains[clip.id];
+      const vol = muted ? 0 : clip.vol * Math.min(clip.fadeIn > 0 ? clamp((T - clip.start) / clip.fadeIn, 0, 1) : 1, clip.fadeOut > 0 ? clamp((clip.start + clip.dur - T) / clip.fadeOut, 0, 1) : 1);
+      if (g) g.gain.value = vol; else e.volume = clamp(vol, 0, 1);
+      e.playbackRate = clamp(clip.speed, 0.0625, 16);
+      if (playing) { if (Math.abs((e.currentTime || 0) - want) > 0.25) e.currentTime = want; if (e.paused) e.play().catch(() => { }); }
+      else { if (!e.paused) e.pause(); if (Math.abs((e.currentTime || 0) - want) > 0.02 && !e.seeking) e.currentTime = want; }
+    });
+  };
+})();

@@ -1,0 +1,107 @@
+/* Vida, part 1: the project model, keyframes with easing, undo history, media storage. Everything lives on window.Vida. */
+(function () {
+  'use strict';
+  const V = (window.Vida = {});
+  V.uid = () => Math.random().toString(36).slice(2, 9);
+  V.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  V.lerp = (a, b, t) => a + (b - a) * t;
+  V.esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------- icons (strokes only, one family) ----------
+  const I = {
+    logo: '<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs><rect x="2" y="3" width="28" height="26" rx="8" fill="url(#lg)" stroke="none"/><path d="M13 10.5v11l9-5.5z" fill="#ff8a1f" stroke="none"/>',
+    undo: '<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>', redo: '<path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>',
+    size: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M17 9v6"/>', open: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    save: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', export: '<path d="M12 4v11M7 9l5-5 5 5M5 20h14"/>',
+    play: '<path d="M7 4.5v15l12-7.5z"/>', pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+    start: '<path d="M6 5v14M19 5l-9 7 9 7z"/>', end: '<path d="M18 5v14M5 5l9 7-9 7z"/>', stepb: '<path d="m15 6-6 6 6 6"/>', stepf: '<path d="m9 6 6 6-6 6"/>',
+    loop: '<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>',
+    zoomin: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M11 8.5v5M8.5 11h5"/>', zoomout: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8.5 11h5"/>',
+    split: '<path d="M12 3v18M7 7l-3 3 3 3M17 7l3 3-3 3"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+    magnet: '<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3zM6 7h4M14 7h4"/>', key: '<path d="m12 3 8 9-8 9-8-9z"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>', video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>', image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/>', audio: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
+    text: '<path d="M5 6h14M12 6v13M9 19h6"/>', rect: '<rect x="4" y="6" width="16" height="12" rx="2"/>', circle: '<circle cx="12" cy="12" r="8"/>', tri: '<path d="M12 4 21 20H3z"/>', star: '<path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/>', line: '<path d="M4 18 20 6"/>', solid: '<rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor" stroke="none"/>', arrow: '<path d="M4 12h15M13 6l6 6-6 6"/>', heart: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>', check: '<path d="m5 12 5 5 9-10"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M3 3l18 18M10 6a9.7 9.7 0 0 1 2-.2c6 0 10 6.2 10 6.2a17 17 0 0 1-3.2 3.7M6.2 7.6A17 17 0 0 0 2 12s4 7 10 7a9.5 9.5 0 0 0 4-.9"/>', mute: '<path d="M11 5 6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6"/>', vol: '<path d="M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    motion: '<path d="M3 17c4 0 4-10 9-10s5 10 9 10"/><circle cx="3" cy="17" r="1.4"/><circle cx="21" cy="17" r="1.4"/>'
+  };
+  V.icon = (n) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (I[n] || '') + '</svg>';
+  V.icon32 = (n) => '<svg viewBox="0 0 32 32" aria-hidden="true">' + (I[n] || '') + '</svg>';
+  V.ICONS = I;
+
+  // ---------- easing: the shape of the change between two keyframes ----------
+  const bounce = (t) => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375; return n * (t -= 2.625 / d) * t + 0.984375; };
+  V.EASE = {
+    linear: (t) => t, easeIn: (t) => t * t * t, easeOut: (t) => 1 - Math.pow(1 - t, 3), easeInOut: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+    backOut: (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }, backIn: (t) => { const c1 = 1.70158, c3 = c1 + 1; return c3 * t * t * t - c1 * t * t; },
+    bounce: bounce, elastic: (t) => (t === 0 || t === 1 ? t : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * ((2 * Math.PI) / 3)) + 1), hold: (t) => (t >= 1 ? 1 : 0)
+  };
+  V.EASE_NAMES = [['linear', 'Linear'], ['easeIn', 'Ease in'], ['easeOut', 'Ease out'], ['easeInOut', 'Ease in-out'], ['backOut', 'Overshoot'], ['backIn', 'Anticipate'], ['bounce', 'Bounce'], ['elastic', 'Elastic'], ['hold', 'Hold']];
+
+  // ---------- clips and keyframes ----------
+  // A clip's animatable numbers: x, y (center, in canvas pixels), sc (scale), rot (degrees), op (opacity 0..1).
+  V.PROPS = { x: { label: 'Position X', def: 0, step: 1 }, y: { label: 'Position Y', def: 0, step: 1 }, sc: { label: 'Scale', def: 1, step: 0.01 }, rot: { label: 'Rotation', def: 0, step: 1 }, op: { label: 'Opacity', def: 1, step: 0.01 } };
+  V.base = (clip, prop) => (clip.p[prop] != null ? clip.p[prop] : V.PROPS[prop].def);
+  V.kfList = (clip, prop) => (clip.kf && clip.kf[prop]) || [];
+  // value of a property at clip-local time tl: between the two keyframes around it, shaped by the easing of the earlier key
+  V.valueAt = (clip, prop, tl) => {
+    const ks = V.kfList(clip, prop);
+    if (!ks.length) return V.base(clip, prop);
+    if (tl <= ks[0].t) return ks[0].v;
+    const last = ks[ks.length - 1];
+    if (tl >= last.t) return last.v;
+    for (let i = 0; i < ks.length - 1; i++) {
+      const a = ks[i], b = ks[i + 1];
+      if (tl >= a.t && tl <= b.t) { const u = (tl - a.t) / Math.max(1e-6, b.t - a.t); return V.lerp(a.v, b.v, (V.EASE[a.e] || V.EASE.easeInOut)(u)); }
+    }
+    return last.v;
+  };
+  V.keyAt = (clip, prop, tl, eps) => V.kfList(clip, prop).find((k) => Math.abs(k.t - tl) <= (eps || 0.5 / V.proj.fps));
+  V.setKey = (clip, prop, tl, v, e) => {
+    clip.kf = clip.kf || {}; const ks = (clip.kf[prop] = clip.kf[prop] || []); const ex = V.keyAt(clip, prop, tl);
+    if (ex) { ex.v = v; if (e) ex.e = e; return ex; }
+    const k = { t: Math.max(0, tl), v: v, e: e || 'easeInOut' }; ks.push(k); ks.sort((a, b) => a.t - b.t); return k;
+  };
+  V.delKey = (clip, prop, k) => { const ks = V.kfList(clip, prop); const i = ks.indexOf(k); if (i >= 0) ks.splice(i, 1); if (!ks.length && clip.kf) delete clip.kf[prop]; };
+
+  V.defaultFx = () => ({ brightness: 1, contrast: 1, saturate: 1, blur: 0, hue: 0, grayscale: 0, sepia: 0, invert: 0 });
+  V.makeClip = (type, o) => {
+    const P = V.proj, c = { id: V.uid(), type: type, track: 0, start: 0, dur: 3, in: 0, speed: 1, vol: 1, p: { x: P.w / 2, y: P.h / 2, sc: 1, rot: 0, op: 1 }, kf: {}, fx: V.defaultFx(), fadeIn: 0, fadeOut: 0, animIn: 'none', animOut: 'none', animDur: 0.6, loopAnim: 'none', blend: 'source-over', name: '' };
+    return Object.assign(c, o || {});
+  };
+  V.endTime = () => V.proj.clips.reduce((m, c) => Math.max(m, c.start + c.dur), 0);
+  V.clipOf = (id) => V.proj.clips.find((c) => c.id === id);
+
+  // ---------- the project ----------
+  V.assets = {};   // id -> { id, name, type, blob, url, w, h, dur, thumb }
+  V.newProject = (o) => ({ name: 'Untitled video', w: 1280, h: 720, fps: 30, bg: '#05080d', tracks: [{ id: V.uid(), name: 'Layer 3' }, { id: V.uid(), name: 'Layer 2' }, { id: V.uid(), name: 'Layer 1' }, { id: V.uid(), name: 'Audio' }], clips: [], ...(o || {}) });
+  V.proj = V.newProject();
+  V.SIZES = [['1280 × 720', 1280, 720, 'HD landscape'], ['1920 × 1080', 1920, 1080, 'Full HD'], ['1080 × 1920', 1080, 1920, 'Vertical (Reels, Shorts, TikTok)'], ['1080 × 1080', 1080, 1080, 'Square'], ['1080 × 1350', 1080, 1350, 'Portrait post'], ['854 × 480', 854, 480, 'Small and fast']];
+
+  // ---------- undo and redo: JSON snapshots of the project (the media files stay where they are) ----------
+  V.hist = []; V.histI = -1;
+  V.snap = () => { const j = JSON.stringify(V.proj); if (V.hist[V.histI] === j) return; V.hist = V.hist.slice(0, V.histI + 1); V.hist.push(j); if (V.hist.length > 120) V.hist.shift(); V.histI = V.hist.length - 1; if (V.onHist) V.onHist(); };
+  V.undo = () => V.goHist(-1); V.redo = () => V.goHist(1);
+  V.goHist = (d) => { const i = V.histI + d; if (i < 0 || i >= V.hist.length) return; V.histI = i; V.proj = JSON.parse(V.hist[i]); if (V.onHist) V.onHist(); if (V.onChange) V.onChange('hist'); };
+
+  // ---------- storage: autosave to IndexedDB so a reload brings everything back ----------
+  const DB = () => new Promise((ok, no) => { const r = indexedDB.open('vida', 1); r.onupgradeneeded = () => { r.result.createObjectStore('assets', { keyPath: 'id' }); r.result.createObjectStore('proj'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const tx = (db, st, mode, f) => new Promise((ok, no) => { const t = db.transaction(st, mode), s = t.objectStore(st), r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); });
+  V.store = {
+    saveAsset: (a) => DB().then((db) => tx(db, 'assets', 'readwrite', (s) => s.put({ id: a.id, name: a.name, type: a.type, blob: a.blob, w: a.w, h: a.h, dur: a.dur }))).catch(() => { }),
+    delAsset: (id) => DB().then((db) => tx(db, 'assets', 'readwrite', (s) => s.delete(id))).catch(() => { }),
+    saveProj: () => DB().then((db) => tx(db, 'proj', 'readwrite', (s) => s.put(JSON.stringify(V.proj), 'main'))).catch(() => { }),
+    load: () => DB().then(async (db) => ({ proj: await tx(db, 'proj', 'readonly', (s) => s.get('main')), assets: await tx(db, 'assets', 'readonly', (s) => s.getAll()) })).catch(() => ({ proj: null, assets: [] })),
+    clear: () => DB().then((db) => Promise.all([tx(db, 'assets', 'readwrite', (s) => s.clear()), tx(db, 'proj', 'readwrite', (s) => s.clear())])).catch(() => { })
+  };
+  let saveT = 0; V.autosave = () => { clearTimeout(saveT); saveT = setTimeout(() => V.store.saveProj(), 700); };
+
+  // ---------- files: a .vida file is JSON with the media inside as data URLs ----------
+  const toData = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+  V.toFile = async () => {
+    const used = new Set(V.proj.clips.map((c) => c.asset).filter(Boolean)), assets = [];
+    for (const id of Object.keys(V.assets)) { if (!used.has(id)) continue; const a = V.assets[id]; assets.push({ id: a.id, name: a.name, type: a.type, w: a.w, h: a.h, dur: a.dur, data: await toData(a.blob) }); }
+    return JSON.stringify({ format: 'vida', v: 1, project: V.proj, assets: assets });
+  };
+  V.fromData = (data) => { const [h, b] = data.split(','); const mime = /data:([^;]+)/.exec(h)[1], bin = atob(b), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new Blob([arr], { type: mime }); };
+})();

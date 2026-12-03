@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vida: video and motion design editor</title>
+<meta name="description" content="Vida is a free video editor and motion design studio in your browser: a multi-track timeline, keyframes with easing, animated text and shapes, effects, and export to video.">
+<meta name="theme-color" content="#06141c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand"><span class="logo" data-i="logo"></span><b>Vida</b></div>
+    <input id="title" class="title" value="Untitled video" spellcheck="false" aria-label="Project name" maxlength="60">
+    <div class="sp"></div>
+    <button class="ib" id="undo" title="Undo (Ctrl+Z)" data-i="undo"></button>
+    <button class="ib" id="redo" title="Redo (Ctrl+Shift+Z)" data-i="redo"></button>
+    <span class="vr"></span>
+    <button class="btn" id="settings" title="Size, frame rate and background"><span data-i="size"></span>Canvas</button>
+    <button class="btn" id="open" title="Open a project (.vida)"><span data-i="open"></span>Open</button>
+    <button class="btn" id="save" title="Save the project with its media (.vida)"><span data-i="save"></span>Save</button>
+    <button class="btn pri" id="export" title="Export the video"><span data-i="export"></span>Export</button>
+  </header>
+  <main id="main">
+    <aside id="left" class="panel">
+      <div class="tabs" id="ltabs"><button data-t="media" class="on">Media</button><button data-t="add">Add</button><button data-t="tpl">Motion</button></div>
+      <div id="lbody"></div>
+    </aside>
+    <section id="center">
+      <div id="viewport"><div id="stagewrap"><canvas id="cv"></canvas><div id="ov"></div></div></div>
+      <div id="transport">
+        <button class="ib" id="tostart" title="Go to start (Home)" data-i="start"></button>
+        <button class="ib" id="stepb" title="Back one frame (Left)" data-i="stepb"></button>
+        <button class="ib play" id="play" title="Play or pause (Space)" data-i="play"></button>
+        <button class="ib" id="stepf" title="Forward one frame (Right)" data-i="stepf"></button>
+        <button class="ib" id="toend" title="Go to end (End)" data-i="end"></button>
+        <span id="time">00:00.00</span><span class="dim" id="total">/ 00:00.00</span>
+        <div class="sp"></div>
+        <button class="ib" id="loop" title="Loop playback" data-i="loop"></button>
+        <button class="ib" id="vzoomout" title="Zoom the preview out" data-i="zoomout"></button>
+        <span id="vzoom">Fit</span>
+        <button class="ib" id="vzoomin" title="Zoom the preview in" data-i="zoomin"></button>
+      </div>
+    </section>
+    <aside id="right" class="panel"><div id="rbody"></div></aside>
+  </main>
+  <div id="vsplit" title="Drag to resize the timeline"></div>
+  <section id="timeline">
+    <div id="tltools">
+      <button class="ib" id="split" title="Split the clip at the playhead (S)" data-i="split"></button>
+      <button class="ib" id="dup" title="Duplicate (Ctrl+D)" data-i="copy"></button>
+      <button class="ib" id="del" title="Delete (Delete)" data-i="trash"></button>
+      <span class="vr"></span>
+      <button class="ib" id="addtrack" title="Add a track" data-i="plus"></button>
+      <button class="tg" id="snap" title="Snap clips to edges and the playhead"><span data-i="magnet"></span>Snap</button>
+      <button class="tg" id="autokey" title="Auto-key: every change at the playhead makes a keyframe"><span data-i="key"></span>Auto-key</button>
+      <div class="sp"></div>
+      <span class="dim" id="tlhint">Space plays, S splits, drag clips to move them</span>
+      <button class="ib" id="tzout" title="Zoom the timeline out" data-i="zoomout"></button>
+      <input id="tzoom" type="range" min="10" max="400" value="80" aria-label="Timeline zoom">
+      <button class="ib" id="tzin" title="Zoom the timeline in" data-i="zoomin"></button>
+    </div>
+    <div id="tlwrap">
+      <div id="tlnames"><div id="tlcorner"></div></div>
+      <div id="tlscroll"><div id="tlinner"><div id="ruler"></div><div id="tracks"></div><div id="playhead"><i></i></div></div></div>
+    </div>
+  </section>
+</div>
+<div id="modal" hidden></div>
+<div id="toast"></div>
+<input type="file" id="file" accept="video/*,image/*,audio/*" multiple hidden>
+<input type="file" id="openfile" accept=".vida,application/json" hidden>
+<script src="core.js?v=1"></script>
+<script src="render.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
