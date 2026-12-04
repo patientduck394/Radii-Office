@@ -39,7 +39,7 @@
   // ---------- on-canvas selection: move, scale and rotate with handles ----------
   function boxOf(c) { const b = c._b; if (!b || T < c.start || T >= c.start + c.dur) return null; return b; }
   function drawOverlay() {
-    const ov = $('ov'); ov.textContent = ''; const c = selClip(); if (!c || exporting) return; const b = boxOf(c); if (!b) return;
+    const ov = $('ov'); ov.textContent = ''; ov.style.cursor = tool ? 'crosshair' : ''; if (tool) { paintTool(ov); return; } const c = selClip(); if (!c || exporting) return; const b = boxOf(c); if (!b) return;
     const s = stageScale(), w = b.w * b.sc * s, h = b.h * b.sc * s, d = el('div', 'selbox'); d.style.cssText = 'left:' + (b.x * s - w / 2) + 'px;top:' + (b.y * s - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px;transform:rotate(' + b.rot + 'deg)';
     [['nw', 0, 0], ['ne', 1, 0], ['sw', 0, 1], ['se', 1, 1]].forEach(([k, px, py]) => { const hd = el('i', 'hd ' + k); hd.dataset.h = k; hd.style.cssText = 'left:' + px * 100 + '%;top:' + py * 100 + '%'; d.appendChild(hd); });
     const rl = el('i', 'rotline'); rl.style.cssText = 'left:calc(50% - 1px);top:-26px;height:26px'; d.appendChild(rl); const rh = el('i', 'hd rot'); rh.dataset.h = 'rot'; rh.style.cssText = 'left:50%;top:-26px'; d.appendChild(rh);
@@ -84,8 +84,83 @@
   const endDrag = () => { if (!drag) return; drag = null; commit(); buildTimeline(); renderInspector(); };
   $('ov').addEventListener('pointerup', endDrag); $('ov').addEventListener('pointercancel', endDrag);
 
+
+  // ---------- effects: add them from the FX tab, shape them in the Inspector ----------
+  function addFx(type) {
+    const c = selClip(); if (!c || c.type === 'audio') { toast('Select a picture, video, text or shape clip first'); return; }
+    const f = V.fxNew(type, c); c.fxs = c.fxs || []; c.fxs.push(f); commit(); renderInspector(); renderNow(); toast(V.FX[type].name + ' added');
+    const s = document.getElementById('fxsec'); if (s) s.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (type === 'cutout') startTrace(c, f);
+  }
+  function fxSection(c) {
+    const s = sec('Effects'); s.id = 'fxsec'; const list = c.fxs || [];
+    if (!list.length) s.appendChild(el('p', 'note', 'No effects yet. Open the FX tab on the left and click one to add it to this clip.'));
+    list.forEach((f, i) => { if (V.FX[f.type]) s.appendChild(fxCard(c, f, i)); });
+    const add = el('button', 'btn', V.icon('fx_glow') + 'Add an effect'); add.onclick = () => { ltab = 'fx'; document.querySelectorAll('#ltabs button').forEach((x) => x.classList.toggle('on', x.dataset.t === 'fx')); renderLeft(); }; s.appendChild(add); rbody.appendChild(s);
+  }
+  function fxCard(c, f, i) {
+    const d = V.FX[f.type], card = el('div', 'fxc' + (f.on === false ? ' off' : '')), head = el('div', 'fxh');
+    head.appendChild(el('span', 'fxi', V.icon(d.icon))); head.appendChild(el('b', '', d.name)); head.appendChild(el('span', 'sp'));
+    const on = el('input'); on.type = 'checkbox'; on.checked = f.on !== false; on.title = 'Turn this effect on or off'; on.onchange = () => { f.on = on.checked; card.classList.toggle('off', !f.on); commit(); renderNow(); }; head.appendChild(on);
+    const mv = (dir) => () => { const j = i + dir; if (j < 0 || j >= c.fxs.length) return; [c.fxs[i], c.fxs[j]] = [c.fxs[j], c.fxs[i]]; commit(); renderInspector(); renderNow(); };
+    const ub = el('button', 'ib', V.icon('down')); ub.style.transform = 'rotate(180deg)'; ub.title = 'Run earlier'; ub.onclick = mv(-1); const db = el('button', 'ib', V.icon('down')); db.title = 'Run later'; db.onclick = mv(1);
+    const xb = el('button', 'ib', V.icon('x')); xb.title = 'Remove this effect'; xb.onclick = () => { c.fxs.splice(i, 1); commit(); renderInspector(); renderNow(); };
+    head.append(ub, db, xb); card.appendChild(head); card.appendChild(el('p', 'note fxd', d.desc));
+    d.ps.forEach((p) => {
+      if (p.kind === 'num') { const n = num(r2(f[p.k]), (x) => { f[p.k] = clamp(x, p.min, p.max); s2.value = f[p.k]; touchC(); }, { step: p.step }), s2 = sld(f[p.k], p.min, p.max, p.step, (x) => { f[p.k] = x; n.value = r2(x); touchC(); }); n.classList.add('num'); const w = el('div', 'ctl'); w.append(s2, n); card.appendChild(fr(p.label, w)); }
+      else if (p.kind === 'color') { const i2 = el('input'); i2.type = 'color'; i2.value = f[p.k]; i2.oninput = () => { f[p.k] = i2.value; touchC(); }; card.appendChild(fr(p.label, i2)); }
+      else if (p.kind === 'bool') { const i2 = el('input'); i2.type = 'checkbox'; i2.checked = !!f[p.k]; i2.onchange = () => { f[p.k] = i2.checked; touchC(); }; card.appendChild(fr(p.label, i2)); }
+      else if (p.kind === 'choice') card.appendChild(fr(p.label, sel2(p.options, f[p.k], (v) => { f[p.k] = v; touchC(); })));
+    });
+    if (d.pts) { const row = el('div', 'fxrow'); const tr = el('button', 'btn pri', V.icon('fx_cut') + (f.pts && f.pts.length ? 'Trace again' : 'Trace the shape')); tr.onclick = () => startTrace(c, f); const cl = el('button', 'btn', 'Clear'); cl.onclick = () => { f.pts = []; commit(); renderInspector(); renderNow(); }; row.append(tr, cl); card.appendChild(row); card.appendChild(el('p', 'note fxd', f.pts && f.pts.length >= 3 ? f.pts.length + ' points traced. The outline follows the clip if you move or scale it.' : 'Nothing traced yet, so the whole clip shows. Press Trace, then draw around what you want to keep.')); }
+    if (d.pick) { const row = el('div', 'fxrow'); const pk = el('button', 'btn', V.icon('fx_key') + 'Pick the color from the picture'); pk.onclick = () => startPick(c, f); row.appendChild(pk); card.appendChild(row); }
+    return card;
+  }
+  // ---------- the stage tools: trace a shape for Cutout, pick a color for Chroma Key ----------
+  let tool = null;
+  const toCanvas = (e) => { const r = cv.getBoundingClientRect(), s = r.width / P().w; return [(e.clientX - r.left) / s, (e.clientY - r.top) / s]; };
+  const toLocal = (c, p) => { const b = c._b, a = -b.rot * Math.PI / 180, dx = p[0] - b.x, dy = p[1] - b.y; return [(dx * Math.cos(a) - dy * Math.sin(a)) / b.sc / b.w, (dx * Math.sin(a) + dy * Math.cos(a)) / b.sc / b.h]; };
+  function rdp(pts, eps) { if (pts.length < 3) return pts; let dmax = 0, idx = 0; const a = pts[0], b = pts[pts.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; for (let i = 1; i < pts.length - 1; i++) { const d = Math.abs((pts[i][0] - a[0]) * dy - (pts[i][1] - a[1]) * dx) / L; if (d > dmax) { dmax = d; idx = i; } } if (dmax > eps) { const l = rdp(pts.slice(0, idx + 1), eps), r = rdp(pts.slice(idx), eps); return l.slice(0, -1).concat(r); } return [a, b]; }
+  function startTrace(c, f) {
+    if (!c._b || T < c.start || T >= c.start + c.dur) { toast('Move the playhead onto the clip first, so you can see it'); return; }
+    cancelTool(); f._tr = true; tool = { kind: 'trace', c: c, f: f, pts: [], down: false, moved: false, poly: false }; renderNow(); drawOverlay();
+  }
+  function startPick(c, f) { if (!c._b || T < c.start || T >= c.start + c.dur) { toast('Move the playhead onto the clip first'); return; } cancelTool(); tool = { kind: 'pick', c: c, f: f }; drawOverlay(); }
+  function cancelTool() { if (!tool) return; if (tool.f) delete tool.f._tr; tool = null; renderNow(); drawOverlay(); }
+  function finishTrace() {
+    const t = tool; if (!t || t.pts.length < 3) { toast('Draw around the shape first (at least 3 points)'); return; }
+    const pts = rdp(t.pts, 2.2 / (stageScale() > 0 ? 1 : 1)); t.f.pts = pts.map((p) => toLocal(t.c, p).map((v) => Math.round(v * 10000) / 10000)); delete t.f._tr; tool = null; commit(); renderInspector(); renderNow(); drawOverlay(); toast('Cutout made. Use Soft edge to feather it, or Trace again');
+  }
+  function paintTool(ov) {
+    if (!tool) return; const s = stageScale(), w = P().w * s, h = P().h * s;
+    const hint = el('div', 'stagehint', tool.kind === 'trace' ? (tool.poly ? 'Click to add corners. Click the first dot, double-click or press Enter to finish. Esc cancels.' : 'Draw around the part to keep: drag freehand, or click corners. Esc cancels.') : 'Click the color you want to remove. Esc cancels.'); ov.appendChild(hint);
+    if (tool.kind === 'trace' && tool.pts.length) {
+      const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'trace'); svg.setAttribute('width', w); svg.setAttribute('height', h);
+      const d = tool.pts.map((p) => (p[0] * s) + ',' + (p[1] * s)).join(' '); const mk = (cls) => { const pl = document.createElementNS(NS, 'polyline'); pl.setAttribute('points', d); pl.setAttribute('class', cls); svg.appendChild(pl); }; mk('tr-bg'); mk('tr-fg');
+      const first = tool.pts[0], dot = document.createElementNS(NS, 'circle'); dot.setAttribute('cx', first[0] * s); dot.setAttribute('cy', first[1] * s); dot.setAttribute('r', 7); dot.setAttribute('class', 'tr-dot'); svg.appendChild(dot); ov.appendChild(svg);
+    }
+  }
+  $('ov').addEventListener('pointerdown', (e) => {
+    if (!tool || e.button !== 0) return; e.stopImmediatePropagation(); e.preventDefault(); const p = toCanvas(e);
+    if (tool.kind === 'pick') {
+      const t = tool; t.f._skip = true; const tmp = document.createElement('canvas'); tmp.width = P().w; tmp.height = P().h; const tc = tmp.getContext('2d', { willReadFrequently: true }); V.drawFrame(tc, T); delete t.f._skip;
+      const d = tc.getImageData(clamp(Math.round(p[0]), 0, tmp.width - 1), clamp(Math.round(p[1]), 0, tmp.height - 1), 1, 1).data; t.f.color = '#' + [d[0], d[1], d[2]].map((v) => v.toString(16).padStart(2, '0')).join(''); tool = null; commit(); renderInspector(); renderNow(); drawOverlay(); toast('Key color picked'); return;
+    }
+    const t = tool, first = t.pts[0];
+    if (t.poly && first && t.pts.length >= 3 && Math.hypot(p[0] - first[0], p[1] - first[1]) < 14 / (cv.getBoundingClientRect().width / P().w)) { finishTrace(); return; }
+    t.pts.push(p); t.down = true; t.moved = false; $('ov').setPointerCapture(e.pointerId); drawOverlay();
+  }, true);
+  $('ov').addEventListener('pointermove', (e) => {
+    if (!tool || tool.kind !== 'trace' || !tool.down) return; e.stopImmediatePropagation(); const p = toCanvas(e), last = tool.pts[tool.pts.length - 1], sc = cv.getBoundingClientRect().width / P().w;
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) * sc > 5) { tool.pts.push(p); tool.moved = true; drawOverlay(); }
+  }, true);
+  const toolUp = (e) => { if (!tool || tool.kind !== 'trace') return; e.stopImmediatePropagation(); tool.down = false; if (tool.moved && tool.pts.length >= 8) { finishTrace(); return; } tool.poly = true; drawOverlay(); };
+  $('ov').addEventListener('pointerup', toolUp, true); $('ov').addEventListener('pointercancel', toolUp, true);
+  $('ov').addEventListener('dblclick', (e) => { if (tool && tool.kind === 'trace') { e.stopImmediatePropagation(); finishTrace(); } }, true);
+  document.addEventListener('keydown', (e) => { if (!tool) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); cancelTool(); } else if (e.key === 'Enter' && tool.kind === 'trace') { e.preventDefault(); e.stopImmediatePropagation(); finishTrace(); } }, true);
+
   // ---------- selection ----------
-  function select(id) { sel = id; document.querySelectorAll('.clip').forEach((n) => n.classList.toggle('sel', n.dataset.id === id)); buildTimeline(); renderInspector(); drawOverlay(); }
+  function select(id) { if (tool && tool.c && tool.c.id !== id) cancelTool(); sel = id; document.querySelectorAll('.clip').forEach((n) => n.classList.toggle('sel', n.dataset.id === id)); buildTimeline(); renderInspector(); drawOverlay(); }
 
   // ---------- transport ----------
   function updateTime() { $('time').textContent = fmt(T); $('total').textContent = '/ ' + fmt(V.endTime()); placePlayhead(); }
@@ -138,6 +213,13 @@
       const g = el('div', 'grid2'); [['Title', { text: 'Big Title', size: 140 }], ['Subtitle', { text: 'A smaller line', size: 64, bold: false }], ['Caption', { text: 'Caption text', size: 48, bg: 'rgba(0,0,0,.6)', bold: false }], ['Outlined', { text: 'OUTLINE', size: 150, color: 'rgba(0,0,0,0)', stroke: 6, strokeColor: '#22d3ee', font: 'Display' }]].forEach(([n, o]) => { const t = el('button', 'tile', '<span class="pv">' + V.icon('text') + '</span>' + n); t.onclick = () => addText(o); g.appendChild(t); }); body.appendChild(g);
       body.appendChild(el('div', 'h', 'Shapes')); const s = el('div', 'grid2'); [['Rectangle', 'rect', 'rect'], ['Circle', 'circle', 'circle'], ['Triangle', 'tri', 'tri'], ['Star', 'star', 'star'], ['Heart', 'heart', 'heart'], ['Arrow', 'arrow', 'arrow'], ['Line', 'line', 'line']].forEach(([n, k, i]) => { const t = el('button', 'tile or', '<span class="pv">' + V.icon(i) + '</span>' + n); t.onclick = () => addShape(k); s.appendChild(t); }); body.appendChild(s);
       body.appendChild(el('div', 'h', 'Backgrounds')); const b = el('div', 'grid2'); [['Cyan', '#0e7490'], ['Orange', '#c2410c'], ['Night', '#050a12'], ['White', '#f5fafc']].forEach(([n, col]) => { const t = el('button', 'tile', '<span class="pv" style="background:' + col + '"></span>' + n); t.onclick = () => addClip(V.makeClip('solid', { color: col, dur: 5, name: n + ' color' })); b.appendChild(t); }); body.appendChild(b);
+    } else if (ltab === 'fx') {
+      ['Break', 'Cut', 'Look', 'Move', 'Edge'].forEach((grp) => {
+        body.appendChild(el('div', 'h', grp)); const g = el('div', 'grid2');
+        V.FX_ORDER.filter((k) => V.FX[k].group === grp).forEach((k) => { const d = V.FX[k], t = el('button', 'tile' + (grp === 'Break' || grp === 'Cut' ? ' or' : ''), '<span class="pv">' + V.icon(d.icon) + '</span>' + d.name); t.title = d.desc; t.onclick = () => addFx(k); g.appendChild(t); });
+        body.appendChild(g);
+      });
+      body.appendChild(el('p', 'note', 'Select a clip on the timeline, then click an effect to add it. Effects run from the top of the list in the Inspector down, so their order matters. Explosion and Cutout have their own controls there.'));
     } else {
       body.appendChild(el('div', 'h', 'Motion templates'));
       const g = el('div', 'grid2'); TEMPLATES.forEach(([n, f]) => { const t = el('button', 'tile or', '<span class="pv">' + V.icon('motion') + '</span>' + n); t.onclick = f; g.appendChild(t); }); body.appendChild(g);
@@ -340,9 +422,10 @@
       const an = sec('Animation'); an.appendChild(fr('Intro', sel2(V.ANIMS, c.animIn, (v) => { c.animIn = v; touchC(); }))); an.appendChild(fr('Outro', sel2(V.ANIMS, c.animOut, (v) => { c.animOut = v; touchC(); }))); an.appendChild(fr('Loop', sel2(V.LOOPS, c.loopAnim, (v) => { c.loopAnim = v; touchC(); })));
       an.appendChild(fr('Speed of intro', sld(c.animDur, 0.1, 2.5, 0.05, (v) => { c.animDur = v; touchC(); }))); rbody.appendChild(an);
     }
+    if (c.type !== 'audio') fxSection(c);
     const fd = sec('Fades'); fd.appendChild(fr('Fade in', sld(c.fadeIn, 0, Math.min(5, c.dur), 0.05, (v) => { c.fadeIn = v; touchC(); }))); fd.appendChild(fr('Fade out', sld(c.fadeOut, 0, Math.min(5, c.dur), 0.05, (v) => { c.fadeOut = v; touchC(); }))); rbody.appendChild(fd);
     if (c.type !== 'audio') {
-      const fx = sec('Effects'); [['Brightness', 'brightness', 0, 2, 0.01], ['Contrast', 'contrast', 0, 2, 0.01], ['Saturation', 'saturate', 0, 3, 0.01], ['Blur', 'blur', 0, 30, 0.5], ['Hue', 'hue', -180, 180, 1], ['Black and white', 'grayscale', 0, 1, 0.01], ['Sepia', 'sepia', 0, 1, 0.01], ['Invert', 'invert', 0, 1, 0.01]].forEach(([l, k, lo, hi, st]) => fx.appendChild(fr(l, sld(c.fx[k], lo, hi, st, (v) => { c.fx[k] = v; touchC(); }))));
+      const fx = sec('Color and blur'); [['Brightness', 'brightness', 0, 2, 0.01], ['Contrast', 'contrast', 0, 2, 0.01], ['Saturation', 'saturate', 0, 3, 0.01], ['Blur', 'blur', 0, 30, 0.5], ['Hue', 'hue', -180, 180, 1], ['Black and white', 'grayscale', 0, 1, 0.01], ['Sepia', 'sepia', 0, 1, 0.01], ['Invert', 'invert', 0, 1, 0.01]].forEach(([l, k, lo, hi, st]) => fx.appendChild(fr(l, sld(c.fx[k], lo, hi, st, (v) => { c.fx[k] = v; touchC(); }))));
       fx.appendChild(fr('Blend', sel2([['source-over', 'Normal'], ['screen', 'Screen'], ['multiply', 'Multiply'], ['overlay', 'Overlay'], ['lighter', 'Add'], ['difference', 'Difference'], ['hard-light', 'Hard light']], c.blend, (v) => { c.blend = v; touchC(); })));
       const rs = el('button', 'btn', 'Reset effects'); rs.onclick = () => { c.fx = V.defaultFx(); c.blend = 'source-over'; touchC(); renderInspector(); }; fx.appendChild(rs); rbody.appendChild(fx);
     }

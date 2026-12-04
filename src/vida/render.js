@@ -132,9 +132,12 @@
         const sz = clip.type === 'shape' ? { w: Math.max(2, st.w), h: Math.max(2, st.h) } : V.sizeOf(clip); clip._b = { x: st.x, y: st.y, w: sz.w, h: sz.h, sc: st.sc, rot: st.rot };
         c.save(); c.globalAlpha = st.op; c.globalCompositeOperation = clip.blend || 'source-over'; c.filter = filterOf(clip.fx, st.blur);
         c.translate(st.x, st.y); c.rotate(st.rot * Math.PI / 180); c.scale(st.sc, st.sc);
-        if (clip.type === 'text') drawText(c, clip, st.ch); else if (clip.type === 'shape') drawShape(c, clip, sz);
-        else if (clip.type === 'solid') { c.fillStyle = clip.color || '#22d3ee'; c.fillRect(-P.w / 2, -P.h / 2, P.w, P.h); }
-        else { const e = V.mediaEl(clip); if (e && ((e.videoWidth || e.naturalWidth) > 0) && (clip.type === 'image' || e.readyState >= 2)) { if (clip.round) { rr(c, -sz.w / 2, -sz.h / 2, sz.w, sz.h, clip.round); c.clip(); } c.drawImage(e, -sz.w / 2, -sz.h / 2, sz.w, sz.h); } else { c.fillStyle = '#0b2330'; c.fillRect(-sz.w / 2, -sz.h / 2, sz.w, sz.h); } }
+        const paint = (cc) => {
+          if (clip.type === 'text') drawText(cc, clip, st.ch); else if (clip.type === 'shape') drawShape(cc, clip, sz);
+          else if (clip.type === 'solid') { cc.fillStyle = clip.color || '#22d3ee'; cc.fillRect(-P.w / 2, -P.h / 2, P.w, P.h); }
+          else { const e = V.mediaEl(clip); if (e && ((e.videoWidth || e.naturalWidth) > 0) && (clip.type === 'image' || e.readyState >= 2)) { cc.save(); if (clip.round) { rr(cc, -sz.w / 2, -sz.h / 2, sz.w, sz.h, clip.round); cc.clip(); } cc.drawImage(e, -sz.w / 2, -sz.h / 2, sz.w, sz.h); cc.restore(); } else { cc.fillStyle = '#0b2330'; cc.fillRect(-sz.w / 2, -sz.h / 2, sz.w, sz.h); } }
+        };
+        const fxl = V.fxActive ? V.fxActive(clip) : []; if (fxl.length) V.fxDraw(c, clip, st, sz, paint, fxl); else paint(c);
         c.restore();
       }
     }

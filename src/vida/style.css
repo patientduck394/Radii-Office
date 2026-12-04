@@ -230,3 +230,12 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 .eseg { flex: none; width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border: 1px solid #a5f3fc; border-radius: 8px; background: #ecfeff; color: #0891b2; cursor: pointer; } .eseg svg { width: 14px; height: 14px; } .eseg:hover { background: #cffafe; border-color: #22d3ee; }
 .kseg { position: absolute; bottom: 3px; width: 24px; height: 16px; padding: 0; display: grid; place-items: center; border: 1px solid #22d3ee; border-radius: 8px; background: #fff; color: #0891b2; cursor: pointer; z-index: 4; } .kseg svg { width: 12px; height: 12px; } .kseg:hover { background: #ecfeff; transform: scale(1.12); }
 .ksegline { position: absolute; bottom: 9px; height: 2px; background: rgba(249, 115, 22, .55); border-radius: 2px; pointer-events: none; z-index: 3; }
+
+/* effects: the stack in the Inspector, and the tools on the stage */
+.fxc { border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px 10px; margin: 8px 0; background: #fff; } .fxc.off { opacity: .55; }
+.fxh { display: flex; align-items: center; gap: 6px; } .fxh .sp { flex: 1; } .fxh b { font-weight: 800; } .fxi { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: #ecfeff; color: #0891b2; } .fxi svg { width: 16px; height: 16px; }
+.fxh .ib { width: 26px; height: 26px; } .fxh input[type=checkbox] { flex: none; }
+.fxd { margin: 2px 0 6px; font-size: 11.5px; } .fxrow { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; } .fxrow .btn { height: 32px; padding: 0 12px; font-size: 12.5px; } .fxrow .btn svg { width: 15px; height: 15px; margin-right: 4px; }
+.stagehint { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 8; max-width: 92%; padding: 7px 16px; border-radius: 999px; background: #0c2f3f; color: #fff; font-weight: 700; font-size: 12.5px; text-align: center; pointer-events: none; }
+svg.trace { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; } svg.trace polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; } .tr-bg { stroke: #fff; stroke-width: 5; } .tr-fg { stroke: #f97316; stroke-width: 2.5; stroke-dasharray: 8 6; animation: trmarch .6s linear infinite; } .tr-dot { fill: #fff; stroke: #f97316; stroke-width: 3; }
+@keyframes trmarch { to { stroke-dashoffset: -14; } }
