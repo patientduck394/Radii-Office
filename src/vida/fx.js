@@ -10,6 +10,7 @@
   // icons for the effect tiles (24 grid, stroked)
   Object.assign(V.ICONS, {
     fx_boom: '<path d="M12 3l1.6 4.4L18 5.5l-1.6 4.4L21 11l-4.2 1.8L19 17l-4.5-1.6L12 21l-1.5-5.6L6 17l2.2-4.2L3 11l4.6-1.1L6 5.5l4.4 1.9z"/>',
+    fx_fire: '<path d="M12 3c1.2 4.2 5.2 5.2 5.2 10.2A5.2 5.2 0 0 1 6.8 13c0-2.2 1.2-3.4 2.4-4.6.1 2.2 1 3.2 2.1 3.4C11.6 8.6 10.8 6 12 3z"/>',
     fx_cut: '<path d="M4 8c3-5 12-5 16 0s0 11-8 11S1 13 4 8z" stroke-dasharray="3 2.4"/><circle cx="12" cy="12" r="2"/>',
     fx_key: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14l5-5 6 7 3-3 4 4" />',
     fx_glitch: '<path d="M3 7h12M9 12h12M3 17h10"/><path d="M17 5v4M6 15v4"/>',
@@ -34,7 +35,8 @@
   const B = (k, label, def) => ({ k, label, kind: 'bool', def });
   const S = (k, label, options, def) => ({ k, label, kind: 'choice', options, def });
   V.FX = {
-    explosion: { name: 'Explosion', icon: 'fx_boom', group: 'Break', desc: 'The clip shatters into pieces that fly out, with a flash and a shock ring.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.2, 6, 0.05, 1.4), N('cols', 'Pieces across', 4, 28, 1, 14), N('power', 'Power', 0.2, 3, 0.05, 1.2), N('spin', 'Spin', 0, 3, 0.05, 1), N('gravity', 'Gravity', 0, 2, 0.05, 0.6), B('flash', 'Flash', true), B('shock', 'Shock ring', true), S('mode', 'Direction', [['out', 'Blow apart'], ['in', 'Come together']], 'out')] },
+    explosion: { name: 'Explosion', icon: 'fx_fire', group: 'Break', desc: 'A fireball bursts from the middle, flames flood the picture, then burn out. The clip stays whole underneath.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.6, 8, 0.05, 2.4), N('power', 'Size', 0.3, 2.5, 0.05, 1), N('intensity', 'Brightness', 0.2, 1.6, 0.05, 1), N('seed', 'Look (pick a number)', 1, 99, 1, 7), B('flash', 'Bright core', true), B('shock', 'Shock ring', true), N('shake', 'Camera shake (px)', 0, 40, 1, 8)] },
+    shatter: { name: 'Shatter', icon: 'fx_boom', group: 'Break', desc: 'The clip breaks into square pieces that fly out (or come back together).', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.2, 6, 0.05, 1.4), N('cols', 'Pieces across', 4, 28, 1, 14), N('power', 'Power', 0.2, 3, 0.05, 1.2), N('spin', 'Spin', 0, 3, 0.05, 1), N('gravity', 'Gravity', 0, 2, 0.05, 0.6), B('flash', 'Flash', true), B('shock', 'Shock ring', true), S('mode', 'Direction', [['out', 'Blow apart'], ['in', 'Come together']], 'out')] },
     cutout: { name: 'Cutout', icon: 'fx_cut', group: 'Cut', desc: 'Trace around something on the picture and keep only that part.', ps: [N('feather', 'Soft edge', 0, 60, 1, 0), B('invert', 'Cut a hole instead', false), B('smooth', 'Smooth the outline', true)], pts: true },
     chroma: { name: 'Chroma Key', icon: 'fx_key', group: 'Cut', desc: 'Make one color see-through, like a green screen. Pick the color from the picture.', ps: [C('color', 'Key color', '#00ff00'), N('sim', 'Similarity', 0, 100, 1, 34), N('smooth', 'Smoothness', 0, 100, 1, 14), N('spill', 'Spill removal', 0, 100, 1, 45)], pick: true },
     glitch: { name: 'Glitch', icon: 'fx_glitch', group: 'Look', desc: 'Slices of the picture jump sideways with colored flickers.', ps: [N('amount', 'Amount', 0, 1, 0.01, 0.55), N('speed', 'Speed', 1, 30, 1, 10)] },
@@ -51,8 +53,8 @@
     shadow: { name: 'Drop Shadow', icon: 'fx_shadow', group: 'Edge', desc: 'A soft shadow under the clip.', ps: [N('x', 'Across', -120, 120, 1, 14), N('y', 'Down', -120, 120, 1, 18), N('blur', 'Blur', 0, 80, 1, 18), C('color', 'Color', '#000000'), N('opacity', 'Opacity', 0, 1, 0.01, 0.55)] },
     outline: { name: 'Outline', icon: 'fx_outline', group: 'Edge', desc: 'A colored border around the shape of the clip.', ps: [N('width', 'Width (px)', 1, 40, 1, 6), C('color', 'Color', '#22d3ee')] }
   };
-  V.FX_ORDER = ['explosion', 'cutout', 'chroma', 'glitch', 'rgbsplit', 'pixelate', 'glow', 'vignette', 'grain', 'duotone', 'mirror', 'wave', 'shake', 'flash', 'shadow', 'outline'];
-  V.fxNew = (type, clip) => { const d = V.FX[type], f = { id: V.uid(), type: type, on: true }; d.ps.forEach((p) => { f[p.k] = p.def; }); if (d.pts) f.pts = []; if (type === 'explosion' && clip) f.at = Math.round(Math.min(1, Math.max(0.1, clip.dur * 0.4)) * 20) / 20; if (type === 'flash' && clip) f.at = Math.round(clip.dur * 0.3 * 20) / 20; return f; };
+  V.FX_ORDER = ['explosion', 'shatter', 'cutout', 'chroma', 'glitch', 'rgbsplit', 'pixelate', 'glow', 'vignette', 'grain', 'duotone', 'mirror', 'wave', 'shake', 'flash', 'shadow', 'outline'];
+  V.fxNew = (type, clip) => { const d = V.FX[type], f = { id: V.uid(), type: type, on: true }; d.ps.forEach((p) => { f[p.k] = p.def; }); if (d.pts) f.pts = []; if ((type === 'explosion' || type === 'shatter') && clip) f.at = Math.round(Math.min(1, Math.max(0.1, clip.dur * 0.4)) * 20) / 20; if (type === 'flash' && clip) f.at = Math.round(clip.dur * 0.3 * 20) / 20; return f; };
   V.fxActive = (clip) => (clip.fxs && clip.fxs.length ? clip.fxs.filter((f) => f.on !== false && !f._skip && V.FX[f.type]) : []);
 
   // ---------- canvases: a few scratch pictures shared by every clip (a clip's effects finish before the next clip starts) ----------
@@ -182,19 +184,72 @@
     return 'pieces';
   }
 
+
+  // ---------- Explosion: a procedural fireball. Hundreds of soft flame sprites fly out of the middle (as radial streaks at first, then rising flames), with a hot core, a flame ring and a shock ring ----------
+  const FIRE_COLORS = [[255, 238, 160], [255, 222, 110], [255, 200, 70], [255, 158, 38], [255, 118, 24], [245, 112, 28], [228, 88, 24], [196, 72, 24], [150, 62, 28], [110, 52, 34]];
+  let flames = null;
+  // wispy flame puffs: 3 irregular shapes for each color of the ramp (a few soft blobs piled up, so no two flames look like perfect circles)
+  const flameSprites = () => {
+    if (flames) return flames; flames = [];
+    FIRE_COLORS.forEach(([r, g, b], ci) => {
+      const row = [];
+      for (let v = 0; v < 3; v++) {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
+        for (let n = 0; n < 5; n++) { const ox = 32 + (rand(ci * 7 + v, n * 3 + 1) - 0.5) * 22, oy = 32 + (rand(ci * 7 + v, n * 3 + 2) - 0.5) * 30, rad = 11 + rand(ci * 7 + v, n * 3 + 3) * 16, gr = x.createRadialGradient(ox, oy, 0, ox, oy, rad); gr.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',.85)'); gr.addColorStop(0.5, 'rgba(' + r + ',' + g + ',' + b + ',.35)'); gr.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
+        row.push(cv);
+      }
+      flames.push(row);
+    });
+    return flames;
+  };
+  const fireShake = (f, tl) => { const a = tl - f.at, sh = f.shake == null ? 8 : f.shake; if (a < 0 || a > 0.55 || !sh) return [0, 0]; const q = 1 - a / 0.55, s = Math.floor(a * 40); return [(rand(s, 31) - 0.5) * 2 * sh * q, (rand(s, 37) - 0.5) * 2 * sh * q]; };
+  let fireCv = null;
+  function fireball(c, f, env) {
+    const tl = env.tl, at = f.at, dur = f.dur || 2.4, a0 = tl - at; if (a0 < 0 || a0 > dur + 0.5) return;
+    const U = Math.max(env.sz.w, env.sz.h) * (f.power == null ? 1 : f.power), inten = f.intensity == null ? 1 : f.intensity, seed = f.seed == null ? 7 : f.seed, spr = flameSprites(), ga = c.globalAlpha, ts = dur / 2.4, N = 3200;
+    // the fire is painted small (512 px across) and scaled up once: it keeps every frame fast
+    const SIDE = 640, R = U * 1.2, res = (R * 2) / SIDE; if (!fireCv) { fireCv = document.createElement('canvas'); fireCv.width = fireCv.height = SIDE; }
+    const x = fireCv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, SIDE, SIDE); x.setTransform(1 / res, 0, 0, 1 / res, SIDE / 2, SIDE / 2);
+    for (let pass = 0; pass < 2; pass++) {
+      x.globalCompositeOperation = pass === 0 ? 'lighter' : 'source-over';
+      for (let i = 0; i < N; i++) {
+        const r1 = rand(i * 5 + 1, seed), r2 = rand(i * 5 + 2, seed), r3 = rand(i * 5 + 3, seed), r4 = rand(i * 5 + 4, seed), r5 = rand(i * 5 + 5, seed);
+        const age = a0 - r3 * 0.1 * ts, L = (1.05 + 1.7 * r4) * ts; if (age < 0 || age > L) continue;
+        const q = age / L, hot = q < 0.22; if ((pass === 0) !== hot) continue;
+        const th = r1 * Math.PI * 2 + Math.sin(age * 3 + r5 * 9) * 0.12, v = U * (0.1 + 2.5 * Math.pow(r2, 1.5)), k = 3.7 / ts, rho = v * (1 - Math.exp(-k * age)) / k;
+        const settle = age / (age + 0.25), wob = Math.sin(age * 8 + r5 * 21) * U * 0.035 * settle, rise = age * age * U * 0.11 / ts;
+        const px = Math.cos(th) * rho + wob, py = Math.sin(th) * rho * 0.96 - rise + Math.cos(age * 6 + r5 * 13) * U * 0.025 * settle;
+        const size = U * (0.016 + 0.05 * r5) * (0.7 + Math.min(1, age / 0.3) * 0.5), early = age < 0.42 * ts, streak = early ? 1 + 4.5 * (1 - age / (0.42 * ts)) : 1;
+        const A = Math.min(1, age / 0.035) * Math.pow(1 - q, 1.0) * inten * (0.55 + 0.45 * r4) * (hot ? 0.03 : 0.7); if (A < 0.01) continue;
+        x.globalAlpha = Math.min(0.85, A); x.save(); x.translate(px, py); if (early) x.rotate(th); else x.rotate((r1 - 0.5) * 0.5);
+        const sp = spr[Math.min(9, Math.floor(Math.pow(q, 1.3) * 9.9))][Math.floor(r5 * 99) % 3], w = size * 2 * streak, h = size * 2 * (early ? 1 : 1.6);
+        x.drawImage(sp, -w / 2, -h / 2, w, h); x.restore();
+      }
+    }
+    x.globalCompositeOperation = 'lighter'; x.globalAlpha = 1;
+    // a small hot core in the first moments, and a thin ring of flame
+    if (f.flash !== false && a0 < 0.28) { const q = a0 / 0.28, rad = U * (0.05 + 0.22 * (1 - Math.pow(1 - q, 3))), gr = x.createRadialGradient(0, 0, 0, 0, 0, rad); gr.addColorStop(0, 'rgba(255,245,190,' + 0.5 * (1 - q) + ')'); gr.addColorStop(0.5, 'rgba(255,190,70,' + 0.3 * (1 - q) + ')'); gr.addColorStop(1, 'rgba(255,110,20,0)'); x.fillStyle = gr; x.beginPath(); x.arc(0, 0, rad, 0, Math.PI * 2); x.fill(); }
+    if (a0 < 0.5 * ts) { const q = a0 / (0.5 * ts), rad = U * (0.1 + 0.8 * (1 - Math.pow(1 - q, 2.4))), gr = x.createRadialGradient(0, 0, rad * 0.6, 0, 0, rad); gr.addColorStop(0, 'rgba(255,170,40,0)'); gr.addColorStop(0.6, 'rgba(255,205,90,' + 0.32 * (1 - q) * inten + ')'); gr.addColorStop(1, 'rgba(255,90,10,0)'); x.fillStyle = gr; x.beginPath(); x.arc(0, 0, rad, 0, Math.PI * 2); x.fill(); }
+    if (f.shock !== false && a0 < 0.5) { const q = a0 / 0.5; x.globalCompositeOperation = 'source-over'; x.globalAlpha = (1 - q) * 0.6; x.lineWidth = 2 + 8 * (1 - q); x.strokeStyle = 'rgba(255,238,205,1)'; x.beginPath(); x.arc(0, 0, U * (0.12 + 1.1 * (1 - Math.pow(1 - q, 3))), 0, Math.PI * 2); x.stroke(); }
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    c.save(); c.globalAlpha = ga; c.drawImage(fireCv, -R, -R, R * 2, R * 2); c.restore();
+  }
+
   // ---------- drawing a clip that has effects ----------
   V.fxDraw = (c, clip, st, sz, paint, list) => {
-    const tl = st.tl, ex = list.filter((f) => f.type === 'explosion').pop(), sh = list.filter((f) => f.type === 'shake').pop();
+    const tl = st.tl, ex = list.filter((f) => f.type === 'shatter').pop(), fire = list.filter((f) => f.type === 'explosion').pop(), sh = list.filter((f) => f.type === 'shake').pop();
     let pad = Math.max(30, Math.round(Math.max(sz.w, sz.h) * 0.08)); list.forEach((f) => { pad += room(f); }); pad = Math.min(pad, 500);
     const W = Math.ceil(sz.w + pad * 2), H = Math.ceil(sz.h + pad * 2), k = Math.min(1, 1600 / Math.max(W, H));
     sizeSlots(Math.ceil(W * k), Math.ceil(H * k));
     let pic = slots[0], x = wipe(pic); x.setTransform(k, 0, 0, k, pic.width / 2, pic.height / 2); paint(x); x.setTransform(1, 0, 0, 1, 0, 0);
     const env = { k, W, H, sz, tl, clip };
-    for (const f of list) { if (f.type === 'explosion' || f.type === 'shake') continue; const fn = RAS[f.type]; if (fn) pic = fn(pic, f, env) || pic; }
+    for (const f of list) { if (f.type === 'shatter' || f.type === 'explosion' || f.type === 'shake') continue; const fn = RAS[f.type]; if (fn) pic = fn(pic, f, env) || pic; }
     c.save();
     if (sh) { const s = Math.floor(tl * sh.speed), t = tl * sh.speed; c.translate((rand(s, 3) * (1 - (t - s)) + rand(s + 1, 3) * (t - s) - 0.5) * 2 * sh.amount, (rand(s, 9) * (1 - (t - s)) + rand(s + 1, 9) * (t - s) - 0.5) * 2 * sh.amount); }
+    if (fire) { const [fx, fy] = fireShake(fire, tl); c.translate(fx, fy); }
     let whole = true; if (ex) whole = explode(c, pic, ex, env) === 'whole';
     if (whole) c.drawImage(pic, 0, 0, pic.width, pic.height, -W / 2, -H / 2, W, H);
+    if (fire) fireball(c, fire, env);
     c.restore();
   };
 })();
