@@ -7,6 +7,7 @@
     { name: 'Pool Volleyball', desc: 'Swim around a pool seen from above and keep the rally going with your pool buddy.', icon: 'ball', key: 'vida_volley_best', unit: ' points', go: () => window.VidaVolley.open() },
     { name: 'Poolshake Bar', desc: 'Pick the right ingredients, blend a Poolshake and serve it to the customer who ordered it.', icon: 'cup', key: 'vida_shake_best', unit: ' coins', go: () => window.GameKit.shake(back) },
     { name: 'Poolside Dodgeball', desc: 'Dodge the throws, grab the loose balls and knock out the other team.', icon: 'dodge', key: 'vida_dodge_best', unit: ' knockouts', go: () => window.GameKit.dodge(back) },
+    { name: "Don't Get Splashed", desc: 'Cross a new playground every level, dodge the water and go down the slide to win.', icon: 'drop', key: 'vida_splash_best', unit: ' levels', go: () => window.GameKit.splash(back) },
     { name: 'Lap Splash', desc: 'Tap left and right to swim, change lanes to dodge floaties, and beat your rivals to the wall.', icon: 'swim', key: 'vida_swim_best', unit: ' points', go: () => window.GameKit.swim(back) }
   ];
   function onKey(e) { if (!root) return; e.stopImmediatePropagation(); if (e.type !== 'keydown') return; if (e.key === 'Escape') { close(); return; } const n = +e.key; if (n >= 1 && n <= GAMES.length) { e.preventDefault(); launch(n - 1); } }
