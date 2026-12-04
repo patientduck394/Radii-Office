@@ -344,7 +344,7 @@
   window.Palette = { doc: function () { return doc; }, IMG: function () { return IMG; }, sel: function () { return sel; }, select: function (ids) { sel = ids; drawSel(); drawBar(); renderLayers(); }, addText: addText, addShape: addShape, addEl: addEl, undo: undo, redo: redo, commit: commit, fit: fit, drawPage: drawPage, download: download, setProps: setProps, render: renderAll, applySize: applySize };
   // ---------- Home: the first screen (create, search, templates, your designs) ----------
   ICON.home = '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'; ICON.folder = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'; ICON.fontA = '<path d="M5 19l5-14 5 14M7 14h6M17 9h3M18.5 9v10"/>'; ICON.search = '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'; ICON.x = '<path d="M6 6l12 12M18 6L6 18"/>';
-  var homeView = 'home', homeQ = '';
+  var homeView = 'home', homeQ = '', homeFresh = true;
   function ago(t) { var s = Math.max(1, (Date.now() - t) / 1000); if (s < 60) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago'; return Math.round(s / 86400) + ' d ago'; }
   var HUES = [['#22d3ee', '#0891b2'], ['#38bdf8', '#2563eb'], ['#fb923c', '#ea580c'], ['#67e8f9', '#06b6d4'], ['#60a5fa', '#1d4ed8'], ['#fdba74', '#f97316']];
   function typeTile(s, i) {
@@ -370,7 +370,7 @@
     items.forEach(function (t) { var b = el('button', (homeView === t[0] ? 'on ' : '') + (t[0] === 'create' ? 'mk' : ''), '<span class="ri">' + ico(t[2]) + '</span><span>' + t[1] + '</span>'); b.type = 'button'; b.addEventListener('click', function () { if (t[0] === 'create') sizeDialog(true); else if (t[0] === 'fonts') RadiiFonts.dialog(); else { homeView = t[0]; renderHome(); } }); rail.appendChild(b); });
     var main = el('main', 'hmain'), hero = el('div', 'hhero');
     hero.innerHTML = '<h1>What will you <i>Pally</i> today?</h1>';
-    var pills = el('div', 'hpills'); [['home', 'Home', 'home'], ['templates', 'Templates', 'templates']].forEach(function (t) { var b = el('button', 'hp' + (homeView === t[0] || (homeView === 'projects' && t[0] === 'home') ? ' on' : ''), ico(t[2]) + t[1]); b.type = 'button'; b.addEventListener('click', function () { homeView = t[0]; renderHome(); }); pills.appendChild(b); }); hero.appendChild(pills);
+    var pills = el('div', 'hpills'); [['home', 'Home', 'home'], ['templates', 'Templates', 'templates']].forEach(function (t) { var b = el('button', 'hp' + (homeView === t[0] || (homeView === 'projects' && t[0] === 'home') ? ' on' : ''), ico(t[2]) + t[1]); b.type = 'button'; b.addEventListener('click', function () { homeView = t[0]; homeFresh = true; renderHome(); }); pills.appendChild(b); }); hero.appendChild(pills);
     var sb = el('label', 'hsearch', ico('search')); var inp = el('input'); inp.type = 'search'; inp.placeholder = 'Search designs, sizes and templates'; inp.value = homeQ; inp.setAttribute('aria-label', 'Search'); sb.appendChild(inp); hero.appendChild(sb);
     inp.addEventListener('input', function () { homeQ = inp.value; var pos = inp.selectionStart; renderHome(); var n = $('home').querySelector('.hsearch input'); n.focus(); n.setSelectionRange(pos, pos); });
     main.appendChild(hero); var body = el('div', 'hbody');
@@ -381,13 +381,14 @@
     else if (homeView === 'projects') { body.appendChild(el('h2', '', 'Your designs')); if (mine.length) { var g = el('div', 'dg'); mine.forEach(function (d) { g.appendChild(designCard(d)); }); body.appendChild(g); } else body.appendChild(el('p', 'hnone', q ? 'Nothing matches that.' : 'Nothing here yet. Press Create to start!')); }
     else {
       if (sizes.length) { var row = el('div', 'hrow'); sizes.forEach(function (p) { row.appendChild(typeTile(p[0], p[1])); }); body.appendChild(row); }
-      if (!q || mine.length) { var hh = el('div', 'hh'); hh.appendChild(el('h2', '', 'Continue designing')); var sa = el('button', 'hlink', 'See all'); sa.type = 'button'; sa.addEventListener('click', function () { homeView = 'projects'; renderHome(); }); hh.appendChild(sa); body.appendChild(hh); if (mine.length) { var g2 = el('div', 'dg'); mine.slice(0, q ? 24 : 6).forEach(function (d) { g2.appendChild(designCard(d)); }); body.appendChild(g2); } else { var em = el('div', 'hempty', '<b>Your designs show up here</b><span>Pick a size above to start your first one!</span>'); body.appendChild(em); } }
+      if (!q || mine.length) { var hh = el('div', 'hh'); hh.appendChild(el('h2', '', 'Continue designing')); var sa = el('button', 'hlink', 'See all'); sa.type = 'button'; sa.addEventListener('click', function () { homeView = 'projects'; homeFresh = true; renderHome(); }); hh.appendChild(sa); body.appendChild(hh); if (mine.length) { var g2 = el('div', 'dg'); mine.slice(0, q ? 24 : 6).forEach(function (d) { g2.appendChild(designCard(d)); }); body.appendChild(g2); } else { var em = el('div', 'hempty', '<b>Your designs show up here</b><span>Pick a size above to start your first one!</span>'); body.appendChild(em); } }
       if (q && tpls.length) { body.appendChild(el('h2', '', 'Templates')); body.appendChild(tplGrid(tpls)); }
       if (!q) { body.appendChild(el('h2', '', 'Start from a template')); body.appendChild(tplGrid(PL.TEMPLATES.slice(0, 6))); }
     }
     main.appendChild(body); H.appendChild(rail); H.appendChild(main);
+    if (homeFresh && window.MoStagger) { homeFresh = false; MoStagger(rail); MoStagger(hero); [].forEach.call(body.children, function (k, i) { k.style.setProperty('--i', i + 2); k.classList.add('mo-in'); }); [].forEach.call(body.querySelectorAll('.hrow, .dg, .tg'), function (g) { MoStagger(g); }); }
   }
-  function showHome() { renderHome(); $('home').hidden = false; }
+  function showHome() { homeFresh = true; renderHome(); $('home').hidden = false; }
   function hideHome() { $('home').hidden = true; }
   $('gohome').addEventListener('click', async function () { await save(); await loadDesigns(); homeView = 'home'; showHome(); });
   window.Pally = window.Palette;

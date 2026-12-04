@@ -169,9 +169,9 @@
   function play() {
     if (exporting) return; if (playing) { pause(); return; }
     V.initAudio(); if (V.endTime() <= 0) { toast('Add something to the timeline first'); return; } if (T >= V.endTime() - 0.02) T = 0;
-    playing = true; lastNow = performance.now(); $('play').innerHTML = V.icon('pause'); if (window.VidaBg) VidaBg.mode('orange'); requestAnimationFrame(tick);
+    playing = true; lastNow = performance.now(); $('play').innerHTML = V.icon('pause'); if (window.VidaBg) VidaBg.mode('orange'); document.body.classList.add('playing'); requestAnimationFrame(tick);
   }
-  function pause() { playing = false; $('play').innerHTML = V.icon('play'); if (window.VidaBg) VidaBg.mode('cyan'); V.pauseAll(); requestRender(); }
+  function pause() { playing = false; $('play').innerHTML = V.icon('play'); if (window.VidaBg) VidaBg.mode('cyan'); document.body.classList.remove('playing'); V.pauseAll(); requestRender(); }
   function tick(now) {
     if (!playing) return; const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now; T += dt; const end = V.endTime();
     if (T >= end) { if (loop) { T = 0; } else { T = end; V.drawFrame(cx, T); drawOverlay(); updateTime(); pause(); return; } }

@@ -169,3 +169,30 @@ input[type=range]::-moz-range-track { height: 6px; background: linear-gradient(9
 .tile, .tbtn, .layer, .menu button, .pg, .addpg, .drop { border-radius: 10px; } .menu, .dlg { border-radius: 14px; } .dlg .sizes button { border-radius: 10px; }
 .dct, .tgt, .hempty { border-radius: 12px; } .hsearch { border-radius: 14px; } .hp { border-radius: 12px; } .ht { border-radius: 10px; } .hrail .ri { border-radius: 10px; }
 .hrail button, #rail button, #rail button.on, .hrail button.on, .hp.on { border-radius: 999px; }
+
+
+/* ===== Home, the Vida Poolside way: glass cards over the moving dots, pleated headings, pill tabs, a speckled search field, orange Create ===== */
+#home { background: transparent; padding: 12px; gap: 12px; color: var(--ink); }
+.hrail, .hmain { background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(226, 232, 240, .95); box-shadow: var(--shadow); border-radius: 16px; }
+.hrail { width: 92px; padding: 14px 6px; } .hmain { position: relative; }
+.hmain::before { content: ''; position: sticky; top: 0; z-index: 3; display: block; height: 6px; background: repeating-linear-gradient(90deg, #22d3ee 0 16px, #ffffff 16px 21px, #fb923c 21px 37px, #ffffff 37px 42px); opacity: .85; }
+.hhero { background: none; padding: 38px 24px 26px; }
+.hhero h1 { font-family: 'Space Grotesk', 'Inter', sans-serif; color: var(--ink); background: none; -webkit-text-fill-color: currentColor; letter-spacing: -.03em; }
+.hhero h1 i { font: italic 700 1.1em Georgia, serif; background: linear-gradient(90deg, #f97316, #fb923c 40%, #06b6d4); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hp { background: transparent; border: 1px solid transparent; color: var(--dim); } .hp:hover { background: #f1f5f9; }
+.hsearch { --md: #0e7490; --ml: #22d3ee; --mx: #ecfeff; height: 54px; border: 0; border-bottom: 4px solid var(--ml); border-radius: 12px; color: #083344; background: radial-gradient(circle, color-mix(in srgb, var(--md) 26%, transparent) .6px, transparent 1px) 0 0 / 5px 4px, radial-gradient(circle, rgba(255, 255, 255, .9) .6px, transparent 1px) 2px 2px / 6px 5px, var(--mx); box-shadow: none; }
+.hsearch:focus-within { border-bottom-color: #f97316; } .hsearch input { color: #083344; font-weight: 700; } .hsearch input::placeholder { color: #4b8a9b; }
+.hbody h2 { --m: #06b6d4; --ml: #67e8f9; --mx: #ecfeff; --mk: #083344; width: fit-content; margin: 28px 0 14px; padding: 8px 18px; border-radius: 3px; color: var(--mk); font: 900 12px 'Space Grotesk', sans-serif; letter-spacing: .12em; text-transform: uppercase; background: repeating-linear-gradient(90deg, var(--m) 0 2px, var(--ml) 2px 4px) 0 0 / 100% 4px no-repeat, repeating-linear-gradient(90deg, var(--m) 0 2px, var(--ml) 2px 4px) 0 100% / 100% 4px no-repeat, var(--mx); }
+.hbody h2 + .tg, .hh + .dg { margin-top: 2px; } .hh { align-items: center; } .hh h2 { margin-bottom: 14px; --m: #ff7a1a; --ml: #ffb36b; --mx: #fff1e3; --mk: #4a1a03; }
+.hlink { color: #0891b2; font-family: 'Space Grotesk', sans-serif; }
+.ht { background: #fff; border: 1.5px dashed #94d8e6; border-radius: 12px; padding: 12px 6px 10px; width: 118px; } .ht:hover { background: #ecfeff; border-color: #06b6d4; }
+.htn { font-family: 'Space Grotesk', sans-serif; }
+.dct, .tgt { background: repeating-linear-gradient(45deg, #f4fdff 0 9px, #e8fafd 9px 18px); border: 1px solid #cdeff6; box-shadow: 0 8px 18px -12px rgba(8, 51, 68, .45); } .dct:hover, .tgt:hover { box-shadow: 0 14px 26px -12px rgba(8, 145, 178, .55); }
+.dcname { font-family: 'Space Grotesk', sans-serif; } .dcmeta { width: fit-content; padding: 1px 9px; border-radius: 999px; background: rgba(6, 182, 212, .12); color: #0e7490; font-weight: 700; }
+.hempty { border: 2px dashed #94d8e6; background: rgba(6, 182, 212, .05); }
+.hrail button.mk { --o: #ff7a00; } .hrail button.mk .ri { background: linear-gradient(180deg, #ffe0b0, #ffb03b); border: 3px solid var(--o); color: #4a2600; border-radius: 50%; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8); position: relative; overflow: hidden; }
+.hrail button.mk:hover .ri { transform: rotate(90deg) scale(1.08); transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.hrail button { color: var(--dim); font-family: 'Space Grotesk', 'Inter', sans-serif; }
+/* the editor is hidden while Home is up, so it never shows through the glass */
+#home:not([hidden]) ~ #app { visibility: hidden; }
+.hhero h1 i { background: linear-gradient(90deg, #ea580c, #f97316 45%, #fbbf24); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
