@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'cabcb437d99b';
+const VERSION = 'c3149234a45a';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","a3352281cb"],
@@ -509,13 +509,13 @@ const CORE = [["/","a3352281cb"],
   ["/overshare-link.js?v=20261329a","6b5212db3a"],
   ["/palette/","982f25b00b"],
   ["/palette/index.html","982f25b00b"],
-  ["/pally/","a8215d0d24"],
+  ["/pally/","d3b3d0b738"],
   ["/pally/app.js?v=2","a5b7ff4bd1"],
   ["/pally/favicon.svg","3f25effae1"],
-  ["/pally/index.html","a8215d0d24"],
+  ["/pally/index.html","d3b3d0b738"],
   ["/pally/manifest.json","103da2fee3"],
   ["/pally/render.js?v=1","013cd1c028"],
-  ["/pally/style.css?v=2","9d6f1f57f9"],
+  ["/pally/style.css?v=3","2674a50807"],
   ["/pally/templates.js?v=2","54ae7ca07d"],
   ["/peeker/","bb249d80d6"],
   ["/peeker/apple-touch-icon.png?v=20261331a","15202393f8"],

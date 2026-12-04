@@ -112,3 +112,23 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
 @media (max-width: 700px) { .hrail { width: 64px; } .hrail button { width: 56px; font-size: 10px; } .hbody { padding: 8px 16px 40px; } }
 .tgt canvas { max-height: 164px; width: auto; height: auto; object-fit: contain; } .dct img { max-height: 150px; }
 #rail button { font-size: 10px; letter-spacing: -.01em; } #rail button.on { border-radius: 3px 3px 12px 12px; }
+
+/* ===== Editor, Canva-style: gradient top bar, dark tool rail, white panels, light grey canvas (always light, Poolside cyan and orange) ===== */
+:root, :root:not([data-theme="dark"]) { --bg: #f4f6fa; --panel: #ffffff; --card: #f1f5f9; --line: #e2e8f0; --ink: #0f2a35; --dim: #64748b; --work: #ebeef3; --hover: rgba(6, 182, 212, .14); color-scheme: light; }
+#top { background: linear-gradient(90deg, #06b6d4 0%, #2563eb 100%); border-bottom: 0; color: #fff; }
+#top .brand, #top .brand b { color: #fff; } #top .brand:hover { background: rgba(255, 255, 255, .16); }
+#top .title { color: #fff; } #top .title:hover { border-color: rgba(255, 255, 255, .5); }
+#top .title:focus { background: #fff; color: #083344; }
+#top .ib { color: #fff; } #top .ib:hover:not(:disabled) { background: rgba(255, 255, 255, .2); } #top .vr { background: rgba(255, 255, 255, .35); }
+#top .btn:not(.pri) { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .45); color: #fff; } #top .btn:not(.pri):hover { background: rgba(255, 255, 255, .3); border-color: #fff; }
+#bar { background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 6px 14px -12px rgba(8, 51, 68, .5); }
+#bar .ib { color: var(--ink); }
+#rail { background: #0e1b2a; border-right: 0; } #rail button { color: #a9bccd; } #rail button:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+#rail button.on { --m: #06b6d4; --ml: #67e8f9; --mx: #ecfeff; --mk: #083344; }
+#panel { background: #fff; border-right: 1px solid var(--line); }
+#work { background: var(--work); } #page { box-shadow: 0 8px 30px rgba(15, 42, 53, .25); }
+#zoombar { background: #fff; border-top: 1px solid var(--line); } #pages { background: #fff; border-top: 1px solid var(--line); }
+.pg { background: #f1f5f9; } .pg.on, .pg:hover { border-color: #06b6d4; }
+.tile { background: #f1f5f9; } .menu, .dlg { background: #fff; color: var(--ink); } .menu button:hover { background: var(--hover); }
+.toast { background: #083344; }
+#rail button svg { width: 24px; height: 24px; } #rail { width: 76px; } #main { grid-template-columns: 76px 300px 1fr; }
