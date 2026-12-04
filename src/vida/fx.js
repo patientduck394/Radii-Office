@@ -35,7 +35,7 @@
   const B = (k, label, def) => ({ k, label, kind: 'bool', def });
   const S = (k, label, options, def) => ({ k, label, kind: 'choice', options, def });
   V.FX = {
-    explosion: { name: 'Explosion', icon: 'fx_fire', group: 'Break', desc: 'A fireball bursts from the middle, flames flood the picture, then burn out. The clip stays whole underneath.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.6, 8, 0.05, 2.4), N('power', 'Size', 0.3, 2.5, 0.05, 1), N('intensity', 'Brightness', 0.2, 1.6, 0.05, 1), N('seed', 'Look (pick a number)', 1, 99, 1, 7), B('flash', 'Bright core', true), B('shock', 'Shock ring', true), N('shake', 'Camera shake (px)', 0, 40, 1, 8)] },
+    explosion: { name: 'Explosion', icon: 'fx_fire', group: 'Break', desc: 'Rings of fire burst out from the middle and grow outward, flames flood the picture, then burn out. The clip stays whole underneath.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.6, 8, 0.05, 2.4), N('rings', 'Rings', 1, 5, 1, 3), N('power', 'Size', 0.3, 2.5, 0.05, 1), N('intensity', 'Brightness', 0.2, 1.6, 0.05, 1), N('seed', 'Look (pick a number)', 1, 99, 1, 7), B('flash', 'Bright core', true), B('shock', 'Shock ring', true), N('shake', 'Camera shake (px)', 0, 40, 1, 8)] },
     shatter: { name: 'Shatter', icon: 'fx_boom', group: 'Break', desc: 'The clip breaks into square pieces that fly out (or come back together).', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.2, 6, 0.05, 1.4), N('cols', 'Pieces across', 4, 28, 1, 14), N('power', 'Power', 0.2, 3, 0.05, 1.2), N('spin', 'Spin', 0, 3, 0.05, 1), N('gravity', 'Gravity', 0, 2, 0.05, 0.6), B('flash', 'Flash', true), B('shock', 'Shock ring', true), S('mode', 'Direction', [['out', 'Blow apart'], ['in', 'Come together']], 'out')] },
     cutout: { name: 'Cutout', icon: 'fx_cut', group: 'Cut', desc: 'Trace around something on the picture and keep only that part.', ps: [N('feather', 'Soft edge', 0, 60, 1, 0), B('invert', 'Cut a hole instead', false), B('smooth', 'Smooth the outline', true)], pts: true },
     chroma: { name: 'Chroma Key', icon: 'fx_key', group: 'Cut', desc: 'Make one color see-through, like a green screen. Pick the color from the picture.', ps: [C('color', 'Key color', '#00ff00'), N('sim', 'Similarity', 0, 100, 1, 34), N('smooth', 'Smoothness', 0, 100, 1, 14), N('spill', 'Spill removal', 0, 100, 1, 45)], pick: true },
@@ -206,22 +206,24 @@
   let fireCv = null;
   function fireball(c, f, env) {
     const tl = env.tl, at = f.at, dur = f.dur || 2.4, a0 = tl - at; if (a0 < 0 || a0 > dur + 0.5) return;
-    const U = Math.max(env.sz.w, env.sz.h) * (f.power == null ? 1 : f.power), inten = f.intensity == null ? 1 : f.intensity, seed = f.seed == null ? 7 : f.seed, spr = flameSprites(), ga = c.globalAlpha, ts = dur / 2.4, N = 3200;
+    const U = Math.max(env.sz.w, env.sz.h) * (f.power == null ? 1 : f.power), inten = f.intensity == null ? 1 : f.intensity, seed = f.seed == null ? 7 : f.seed, spr = flameSprites(), ga = c.globalAlpha, ts = dur / 2.4, N = 4200;
     // the fire is painted small (512 px across) and scaled up once: it keeps every frame fast
     const SIDE = 640, R = U * 1.2, res = (R * 2) / SIDE; if (!fireCv) { fireCv = document.createElement('canvas'); fireCv.width = fireCv.height = SIDE; }
     const x = fireCv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, SIDE, SIDE); x.setTransform(1 / res, 0, 0, 1 / res, SIDE / 2, SIDE / 2);
+    const RINGS = Math.max(1, Math.min(5, Math.round(f.rings == null ? 3 : f.rings))), per = Math.floor(N / RINGS);
     for (let pass = 0; pass < 2; pass++) {
       x.globalCompositeOperation = pass === 0 ? 'lighter' : 'source-over';
-      for (let i = 0; i < N; i++) {
-        const r1 = rand(i * 5 + 1, seed), r2 = rand(i * 5 + 2, seed), r3 = rand(i * 5 + 3, seed), r4 = rand(i * 5 + 4, seed), r5 = rand(i * 5 + 5, seed);
-        const age = a0 - r3 * 0.1 * ts, L = (1.05 + 1.7 * r4) * ts; if (age < 0 || age > L) continue;
+      for (let j = 0; j < RINGS; j++) for (let n = 0; n < per; n++) {
+        const i = j * per + n, r1 = rand(i * 5 + 1, seed), r2 = rand(i * 5 + 2, seed), r3 = rand(i * 5 + 3, seed), r4 = rand(i * 5 + 4, seed), r5 = rand(i * 5 + 5, seed);
+        // ring j starts a little after the one before it. Its flames sit in a band just behind the front of the ring, which grows outward and slows down
+        const age = a0 - j * 0.17 * ts - r3 * 0.05 * ts, L = (1.0 + 1.1 * r4) * ts * (r2 < 0.62 ? 1 : 1.35); if (age < 0 || age > L) continue;
         const q = age / L, hot = q < 0.22; if ((pass === 0) !== hot) continue;
-        const th = r1 * Math.PI * 2 + Math.sin(age * 3 + r5 * 9) * 0.12, v = U * (0.1 + 2.5 * Math.pow(r2, 1.5)), k = 3.7 / ts, rho = v * (1 - Math.exp(-k * age)) / k;
-        const settle = age / (age + 0.25), wob = Math.sin(age * 8 + r5 * 21) * U * 0.035 * settle, rise = age * age * U * 0.11 / ts;
-        const px = Math.cos(th) * rho + wob, py = Math.sin(th) * rho * 0.96 - rise + Math.cos(age * 6 + r5 * 13) * U * 0.025 * settle;
-        const size = U * (0.016 + 0.05 * r5) * (0.7 + Math.min(1, age / 0.3) * 0.5), early = age < 0.42 * ts, streak = early ? 1 + 4.5 * (1 - age / (0.42 * ts)) : 1;
-        const A = Math.min(1, age / 0.035) * Math.pow(1 - q, 1.0) * inten * (0.55 + 0.45 * r4) * (hot ? 0.03 : 0.7); if (A < 0.01) continue;
-        x.globalAlpha = Math.min(0.85, A); x.save(); x.translate(px, py); if (early) x.rotate(th); else x.rotate((r1 - 0.5) * 0.5);
+        const front = U * (1.05 - j * 0.07) * (1 - Math.exp(-3.4 * age / ts)), tb = r2 < 0.62 ? 0.2 * r2 / 0.62 : 0.2 + 0.72 * (r2 - 0.62) / 0.38, rho = front * (1 - tb);   // most flames hug the front of the ring, the rest trail behind it
+        const th = r1 * Math.PI * 2 + Math.sin(age * 3 + r5 * 9) * 0.1, settle = age / (age + 0.25), wob = Math.sin(age * 8 + r5 * 21) * U * 0.03 * settle, rise = age * age * U * 0.09 / ts;
+        const px = Math.cos(th) * rho + wob, py = Math.sin(th) * rho * 0.97 - rise + Math.cos(age * 6 + r5 * 13) * U * 0.02 * settle;
+        const size = U * (0.016 + 0.05 * r5) * (0.75 + Math.min(1, age / 0.3) * 0.45), early = age < 0.55 * ts, streak = early ? 1 + 4.2 * (1 - age / (0.55 * ts)) : 1;
+        const A = Math.min(1, age / 0.035) * Math.pow(1 - q, 1.0) * inten * Math.pow(0.86, j) * (0.6 + 0.4 * r4) * (hot ? 0.05 : 1.15); if (A < 0.01) continue;
+        x.globalAlpha = Math.min(0.92, A); x.save(); x.translate(px, py); if (early) x.rotate(th); else x.rotate((r1 - 0.5) * 0.5);
         const sp = spr[Math.min(9, Math.floor(Math.pow(q, 1.3) * 9.9))][Math.floor(r5 * 99) % 3], w = size * 2 * streak, h = size * 2 * (early ? 1 : 1.6);
         x.drawImage(sp, -w / 2, -h / 2, w, h); x.restore();
       }
@@ -229,7 +231,7 @@
     x.globalCompositeOperation = 'lighter'; x.globalAlpha = 1;
     // a small hot core in the first moments, and a thin ring of flame
     if (f.flash !== false && a0 < 0.28) { const q = a0 / 0.28, rad = U * (0.05 + 0.22 * (1 - Math.pow(1 - q, 3))), gr = x.createRadialGradient(0, 0, 0, 0, 0, rad); gr.addColorStop(0, 'rgba(255,245,190,' + 0.5 * (1 - q) + ')'); gr.addColorStop(0.5, 'rgba(255,190,70,' + 0.3 * (1 - q) + ')'); gr.addColorStop(1, 'rgba(255,110,20,0)'); x.fillStyle = gr; x.beginPath(); x.arc(0, 0, rad, 0, Math.PI * 2); x.fill(); }
-    if (a0 < 0.5 * ts) { const q = a0 / (0.5 * ts), rad = U * (0.1 + 0.8 * (1 - Math.pow(1 - q, 2.4))), gr = x.createRadialGradient(0, 0, rad * 0.6, 0, 0, rad); gr.addColorStop(0, 'rgba(255,170,40,0)'); gr.addColorStop(0.6, 'rgba(255,205,90,' + 0.32 * (1 - q) * inten + ')'); gr.addColorStop(1, 'rgba(255,90,10,0)'); x.fillStyle = gr; x.beginPath(); x.arc(0, 0, rad, 0, Math.PI * 2); x.fill(); }
+    for (let j = 0; j < RINGS; j++) { const age = a0 - j * 0.17 * ts; if (age < 0 || age > 1.1 * ts) continue; const q = age / (1.1 * ts), rad = U * (1.05 - j * 0.07) * (1 - Math.exp(-3.4 * age / ts)), gr = x.createRadialGradient(0, 0, Math.max(0, rad * 0.62), 0, 0, rad * 1.04); gr.addColorStop(0, 'rgba(255,170,40,0)'); gr.addColorStop(0.7, 'rgba(255,205,90,' + Math.min(1, 0.55 * (1 - q) * inten * Math.pow(0.86, j)) + ')'); gr.addColorStop(1, 'rgba(255,90,10,0)'); x.fillStyle = gr; x.beginPath(); x.arc(0, 0, rad * 1.04, 0, Math.PI * 2); x.fill(); }
     if (f.shock !== false && a0 < 0.5) { const q = a0 / 0.5; x.globalCompositeOperation = 'source-over'; x.globalAlpha = (1 - q) * 0.6; x.lineWidth = 2 + 8 * (1 - q); x.strokeStyle = 'rgba(255,238,205,1)'; x.beginPath(); x.arc(0, 0, U * (0.12 + 1.1 * (1 - Math.pow(1 - q, 3))), 0, Math.PI * 2); x.stroke(); }
     x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
     c.save(); c.globalAlpha = ga; c.drawImage(fireCv, -R, -R, R * 2, R * 2); c.restore();
