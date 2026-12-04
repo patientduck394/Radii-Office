@@ -1,7 +1,7 @@
 /* Vida games, part 5: the menu behind the Break button. Pick a game; leaving a game (Esc or the X) brings you back here. */
 (function () {
   'use strict';
-  let root = null;
+  let root = null; const HK = '123456789abcdef';
   const best = (k) => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } };
   const GAMES = [
     { name: 'Pool Volleyball', desc: 'Swim around a pool seen from above and keep the rally going with your pool buddy.', icon: 'ball', key: 'vida_volley_best', unit: ' points', go: () => window.VidaVolley.open() },
@@ -11,14 +11,17 @@
     { name: 'Lap Splash', desc: 'Tap left and right to swim, change lanes to dodge floaties, and beat your rivals to the wall.', icon: 'swim', key: 'vida_swim_best', unit: ' points', go: () => window.GameKit.swim(back) },
     { name: 'Floatie Hopper', desc: 'Hop across the pool from floatie to floatie before you fall in the water.', icon: 'hop', key: 'vida_hop_best', unit: ' crossings', go: () => window.GameKit.hop(back) },
     { name: 'Cannonball Contest', desc: 'Lock the angle and the power, jump off the board and splash into the target ring.', icon: 'cannon', key: 'vida_cannon_best', unit: ' points', go: () => window.GameKit.cannon(back) },
-    { name: 'Balloon Catch', desc: 'Catch falling water balloons in your bucket and dodge the rocks.', icon: 'bucket', key: 'vida_balloon_best', unit: ' points', go: () => window.GameKit.balloon(back) }
+    { name: 'Balloon Catch', desc: 'Catch falling water balloons in your bucket and dodge the rocks.', icon: 'bucket', key: 'vida_balloon_best', unit: ' points', go: () => window.GameKit.balloon(back) },
+    { name: 'Pool Memory', desc: 'Flip the cards and match the pool pairs before the clock runs out.', icon: 'memory', key: 'vida_memory_best', unit: ' points', go: () => window.GameKit.memory(back) },
+    { name: 'Duck Pop', desc: 'Pop the ducks as they bob up out of the water, and leave the spiky urchins alone.', icon: 'duck', key: 'vida_duck_best', unit: ' points', go: () => window.GameKit.duck(back) },
+    { name: 'Slide Runner', desc: 'Race down a winding water slide, dodge the floaties and grab the rings.', icon: 'slide', key: 'vida_slide_best', unit: ' points', go: () => window.GameKit.slide(back) }
   ];
-  function onKey(e) { if (!root) return; e.stopImmediatePropagation(); if (e.type !== 'keydown') return; if (e.key === 'Escape') { close(); return; } const n = +e.key; if (n >= 1 && n <= GAMES.length) { e.preventDefault(); launch(n - 1); } }
+  function onKey(e) { if (!root) return; e.stopImmediatePropagation(); if (e.type !== 'keydown') return; if (e.key === 'Escape') { close(); return; } const n = HK.indexOf(e.key.toLowerCase()); if (n >= 0 && n < GAMES.length) { e.preventDefault(); launch(n); } }
   function launch(i) { close(true); GAMES[i].go(); }
   function open() {
     if (root) return; root = document.createElement('div'); root.className = 'hub';
     root.innerHTML = '<div class="hubcard"><button class="ib hubx" aria-label="Close" title="Back to editing (Esc)">' + window.Vida.icon('x') + '</button><h2><i>Take a</i> <u>break</u></h2><p class="note">Pick a game. Your project stays exactly as it is.</p><div class="hubgrid"></div></div>';
-    const grid = root.querySelector('.hubgrid'); GAMES.forEach((g, i) => { const b = best(g.key), c = document.createElement('button'); c.className = 'gcard'; c.innerHTML = '<span class="gpv">' + window.Vida.icon(g.icon) + '</span><b>' + g.name + '</b><span class="gd">' + g.desc + '</span><span class="gb">' + (b ? 'Best: ' + b + g.unit : 'Not played yet') + '</span><kbd>' + (i + 1) + '</kbd>'; c.onclick = () => launch(i); grid.appendChild(c); });
+    const grid = root.querySelector('.hubgrid'); GAMES.forEach((g, i) => { const b = best(g.key), c = document.createElement('button'); c.className = 'gcard'; c.innerHTML = '<span class="gpv">' + window.Vida.icon(g.icon) + '</span><b>' + g.name + '</b><span class="gd">' + g.desc + '</span><span class="gb">' + (b ? 'Best: ' + b + g.unit : 'Not played yet') + '</span><kbd>' + HK[i].toUpperCase() + '</kbd>'; c.onclick = () => launch(i); grid.appendChild(c); });
     root.querySelector('.hubx').onclick = () => close(); root.addEventListener('pointerdown', (e) => { if (e.target === root) close(); });
     document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKey, true); document.body.appendChild(root); if (window.VidaBg) VidaBg.paused = true;
   }
