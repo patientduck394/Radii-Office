@@ -177,8 +177,8 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 .hubcard { width: min(1000px, 94vw); } .hubgrid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } .gcard .gpv { height: 58px; }
 
 /* ===== Poolside 2 UI: eight chip styles turned into parts of the editor =====
-   Ripple Ring = the time readout and the shape and color clips, Water Glass = selected segmented buttons, Pool Cover = picture clips, Water Arc = the clip title in the Inspector,
-   Filter Pleats = section headings and text clips, Concrete Deck = number and text fields and sound clips, Handrail = primary buttons, Big Tiles = video clips. */
+   Ripple Ring = the time readout, Water Glass = selected segmented buttons, Pool Cover = picture clips, Water Arc = the clip title in the Inspector,
+   Filter Pleats = section headings and text clips, Concrete Deck = number and text fields and sound clips, Big Tiles = video clips. */
 /* Ripple Ring: the time readout. Rings spread from the corner like a drop on the water. */
 #time { --m: #22d3ee; --ml: #a5f3fc; --mk: #0a3a4a; background: radial-gradient(circle at 100% 100%, transparent 0 5px, var(--ml) 5px 6px, transparent 6px 10px, var(--ml) 10px 11px, transparent 11px 15px, color-mix(in srgb, var(--ml) 60%, transparent) 15px 16px, transparent 16px), var(--m); color: #fff; text-shadow: 0 1px 2px color-mix(in srgb, var(--mk) 80%, transparent), 0 0 2px color-mix(in srgb, var(--mk) 55%, transparent); border: 0; border-radius: 10px; padding: 4px 24px 4px 14px; box-shadow: 0 8px 16px -10px rgba(6, 182, 212, .8); }
 /* Water Glass: the chosen button in a row of buttons looks like a glass of pool water. */
@@ -192,8 +192,6 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 /* Concrete Deck: number and text fields are speckled concrete with a colored edge underneath */
 .fr input[type=number], .fr input[type=text] { --md: #1e3a8a; --ml: #60a5fa; --mx: #eff6ff; --mk: #0b1640; background: radial-gradient(circle, color-mix(in srgb, var(--md) 30%, transparent) .6px, transparent 1px) 0 0 / 5px 4px, radial-gradient(circle, rgba(255, 255, 255, .9) .6px, transparent 1px) 2px 2px / 6px 5px, var(--mx); color: var(--mk); border: 0; border-bottom: 3px solid var(--ml); border-radius: 4px; font-weight: 800; }
 .fr input[type=number]:focus, .fr input[type=text]:focus { border-bottom-color: #f97316; }
-/* Handrail: primary buttons have a steel rail across the top */
-.btn.pri:not(#export) { --m: #fb8c00; --ml: #ffc06b; --md: #c25e00; --mk: #4a2400; clip-path: none; border: 0; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #f5f7fa, #aeb7c0 60%, #ffffff) 0 0 / 100% 3px no-repeat, linear-gradient(180deg, var(--ml), var(--m)); color: #fff; text-shadow: 0 1px 2px var(--mk), 0 0 3px var(--mk), 0 0 4px color-mix(in srgb, var(--mk) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--md) 50%, transparent), 0 10px 18px -10px rgba(234, 88, 12, .7); }
 /* the clips on the timeline: each kind has its own pool look. The patterns sit in an overlay so thumbnails and handles still work. */
 .clip::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 0; }
 .clip span { z-index: 1; } .clip .edge { z-index: 2; } .clip .kdot { z-index: 3; }
@@ -205,8 +203,23 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 .clip.audio { background-color: #eff6ff; --ln: #60a5fa; --cap: #3b82f6; color: #0b1640; } .clip.audio::after { background: radial-gradient(circle, rgba(30, 58, 138, .3) .6px, transparent 1px) 0 0 / 5px 4px, radial-gradient(circle, rgba(255, 255, 255, .9) .6px, transparent 1px) 2px 2px / 6px 5px; }
 /* Filter Pleats: text */
 .clip.text { background-color: #fff1e3; --ln: transparent; --cap: #ff7a1a; color: #4a1a03; } .clip.text::after { background: repeating-linear-gradient(90deg, #ff7a1a 0 2px, #ffb36b 2px 4px) 0 0 / 100% 4px no-repeat, repeating-linear-gradient(90deg, #ff7a1a 0 2px, #ffb36b 2px 4px) 0 100% / 100% 4px no-repeat; }
-/* Ripple Ring: shapes (orange) and color clips (cyan). A plain fill with rings of water spreading from the end, so the label always sits on one clean color. */
-.clip.shape { --ln: transparent; --cap: #c2410c; background-color: #ff7a1a; background-image: radial-gradient(circle at calc(100% - 16px) 100%, transparent 0 9px, #ffb36b 9px 10px, transparent 10px 17px, #ffb36b 17px 18px, transparent 18px 25px, rgba(255, 179, 107, .6) 25px 26px, transparent 26px); color: #fff; text-shadow: 0 1px 2px rgba(74, 26, 3, .85), 0 0 2px rgba(74, 26, 3, .55); border-radius: 12px; }
-.clip.solid { --ln: transparent; --cap: #0891b2; background-color: #22d3ee; background-image: radial-gradient(circle at calc(100% - 16px) 100%, transparent 0 9px, #a5f3fc 9px 10px, transparent 10px 17px, #a5f3fc 17px 18px, transparent 18px 25px, rgba(165, 243, 252, .6) 25px 26px, transparent 26px); color: #fff; text-shadow: 0 1px 2px rgba(10, 58, 74, .85), 0 0 2px rgba(10, 58, 74, .55); font-weight: 700; border-radius: 12px; }
-.clip.shape::after, .clip.solid::after { background: none; }
 .clip.sel::after { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .8); }
+
+/* ===== Poolside 3: Snorkel Mask = the main buttons (Export and every primary button in orange "Mango Float", Play in cyan). The mask rim is a thick colored border with a thin dark ring outside it,
+   the fill is a soft two-step gradient, and the text is dark. Changes for buttons: a glint of glass across the top, and the icon sits in a round lens like the glass of a mask. */
+.btn.pri, #play, .ib.play { --o: #ff7a00; --c: #ffb03b; --b: #c25700; --dk: #4a2600; }
+#play, .ib.play { --o: #00c8e8; --c: #13a8d6; --b: #0b5f7d; --dk: #063646; }
+.btn.pri, .btn.pri:hover:not(:disabled), #play, .ib.play, .ib.play:hover:not(:disabled) { position: relative; overflow: hidden; clip-path: none; filter: none; border: 3px solid var(--o); border-radius: 16px 16px 12px 12px / 14px 14px 16px 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 35%, #ffffff), color-mix(in srgb, var(--c) 60%, #ffffff)); color: var(--dk); font-weight: 900; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), 0 0 0 1px var(--b), 0 10px 18px -9px color-mix(in srgb, var(--b) 70%, transparent); text-shadow: none; transition: transform .14s cubic-bezier(.3, 1.5, .5, 1), box-shadow .14s, filter .14s; }
+.btn.pri { padding: 0 20px 0 12px; height: 40px; }
+.btn.pri::before, #play::before { content: ''; position: absolute; left: -10%; top: 0; width: 120%; height: 46%; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); border-radius: 0 0 60% 60% / 0 0 100% 100%; }
+.btn.pri:hover:not(:disabled), #play:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.05) saturate(1.1); }
+.btn.pri:active:not(:disabled), #play:active:not(:disabled) { transform: translateY(1px) scale(.98); box-shadow: inset 0 3px 6px rgba(0, 0, 0, .18), 0 0 0 1px var(--b); }
+.btn.pri:disabled { opacity: .55; filter: grayscale(.35); }
+/* the icon in a button is the lens of the mask */
+.btn.pri > span[data-i], .btn.pri > svg { position: relative; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 3px; border-radius: 50%; background: rgba(255, 255, 255, .62); border: 2px solid var(--o); box-shadow: inset 0 1px 2px rgba(255, 255, 255, .9); color: var(--dk); }
+.btn.pri > span[data-i] svg { width: 100%; height: 100%; }
+#play, .ib.play { width: 64px; height: 44px; padding: 0; display: grid; place-items: center; transform: none; }
+#play svg, .ib.play svg { position: relative; width: 20px; height: 20px; color: var(--dk); }
+#play:hover:not(:disabled) { transform: translateY(-2px); }
+#export { padding: 0 24px 0 12px; height: 42px; }
+@media (prefers-reduced-motion: reduce) { .btn.pri, #play { transition: none; } }
