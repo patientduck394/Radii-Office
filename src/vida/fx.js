@@ -32,10 +32,11 @@
   // a setting: [key, label, min, max, step, default] for a number, or { k, label, kind: 'color' | 'bool' | 'choice', def, options }
   const N = (k, label, lo, hi, st, def) => ({ k, label, kind: 'num', min: lo, max: hi, step: st, def });
   const C = (k, label, def) => ({ k, label, kind: 'color', def });
+  const Nw = (k, label, lo, hi, st, def, when) => ({ k, label, kind: 'num', min: lo, max: hi, step: st, def, when });
   const B = (k, label, def) => ({ k, label, kind: 'bool', def });
   const S = (k, label, options, def) => ({ k, label, kind: 'choice', options, def });
   V.FX = {
-    explosion: { name: 'Explosion', icon: 'fx_fire', group: 'Break', desc: 'Rings of fire burst out from the middle and grow outward, flames flood the picture, then burn out. The clip stays whole underneath.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.6, 8, 0.05, 2.4), N('rings', 'Rings', 1, 5, 1, 3), N('power', 'Size', 0.3, 2.5, 0.05, 1), N('intensity', 'Brightness', 0.2, 1.6, 0.05, 1), N('seed', 'Look (pick a number)', 1, 99, 1, 7), B('flash', 'Bright core', true), B('shock', 'Shock ring', true), N('shake', 'Camera shake (px)', 0, 40, 1, 8)] },
+    explosion: { name: 'Explosion', icon: 'fx_fire', group: 'Break', desc: 'Rings of fire burst out from the middle and grow outward, flames flood the picture, then burn out. The clip stays whole underneath.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.6, 8, 0.05, 2.4), B('twin', 'Two explosions (off = just one)', true), Nw('rings', 'Rings (more = longer blast)', 1, 5, 1, 3, (g) => g.twin !== false), N('power', 'Size', 0.3, 2.5, 0.05, 1), N('intensity', 'Brightness', 0.2, 1.6, 0.05, 1), N('seed', 'Look (pick a number)', 1, 99, 1, 7), B('flash', 'Bright core', true), B('shock', 'Shock ring', true), N('shake', 'Camera shake (px)', 0, 40, 1, 8), B('repeat', 'Repeat the explosion', false), Nw('every', 'Repeat every (s)', 0.3, 30, 0.1, 3, (g) => !!g.repeat), Nw('times', 'How many times (0 = until the clip ends)', 0, 50, 1, 0, (g) => !!g.repeat)] },
     shatter: { name: 'Shatter', icon: 'fx_boom', group: 'Break', desc: 'The clip breaks into square pieces that fly out (or come back together).', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.2, 6, 0.05, 1.4), N('cols', 'Pieces across', 4, 28, 1, 14), N('power', 'Power', 0.2, 3, 0.05, 1.2), N('spin', 'Spin', 0, 3, 0.05, 1), N('gravity', 'Gravity', 0, 2, 0.05, 0.6), B('flash', 'Flash', true), B('shock', 'Shock ring', true), S('mode', 'Direction', [['out', 'Blow apart'], ['in', 'Come together']], 'out')] },
     cutout: { name: 'Cutout', icon: 'fx_cut', group: 'Cut', desc: 'Trace around something on the picture and keep only that part.', ps: [N('feather', 'Soft edge', 0, 60, 1, 0), B('invert', 'Cut a hole instead', false), B('smooth', 'Smooth the outline', true)], pts: true },
     chroma: { name: 'Chroma Key', icon: 'fx_key', group: 'Cut', desc: 'Make one color see-through, like a green screen. Pick the color from the picture.', ps: [C('color', 'Key color', '#00ff00'), N('sim', 'Similarity', 0, 100, 1, 34), N('smooth', 'Smoothness', 0, 100, 1, 14), N('spill', 'Spill removal', 0, 100, 1, 45)], pick: true },
@@ -202,15 +203,23 @@
     });
     return flames;
   };
-  const fireShake = (f, tl) => { const a = tl - f.at, sh = f.shake == null ? 8 : f.shake; if (a < 0 || a > 0.55 || !sh) return [0, 0]; const q = 1 - a / 0.55, s = Math.floor(a * 40); return [(rand(s, 31) - 0.5) * 2 * sh * q, (rand(s, 37) - 0.5) * 2 * sh * q]; };
+  const blastAt = (f, tl) => { if (!f.repeat) return f.at; const every = Math.max(0.2, f.every || 3), t0 = tl - f.at; if (t0 < 0) return f.at; const cap = f.times > 0 ? f.times - 1 : Infinity; return f.at + Math.min(Math.floor(t0 / every), cap) * every; };
+  const fireShake = (f, tl) => { const a = tl - blastAt(f, tl), sh = f.shake == null ? 8 : f.shake; if (a < 0 || a > 0.55 || !sh) return [0, 0]; const q = 1 - a / 0.55, s = Math.floor(a * 40); return [(rand(s, 31) - 0.5) * 2 * sh * q, (rand(s, 37) - 0.5) * 2 * sh * q]; };
   let fireCv = null;
+  // one explosion, or a repeating one: every cycle is its own blast with its own look, and a slow one can still be burning when the next starts
   function fireball(c, f, env) {
-    const tl = env.tl, at = f.at, dur = f.dur || 2.4, a0 = tl - at; if (a0 < 0 || a0 > dur + 0.5) return;
-    const U = Math.max(env.sz.w, env.sz.h) * (f.power == null ? 1 : f.power), inten = f.intensity == null ? 1 : f.intensity, seed = f.seed == null ? 7 : f.seed, spr = flameSprites(), ga = c.globalAlpha, ts = dur / 2.4, N = 4200;
+    if (!f.repeat) return fireOnce(c, f, env, f.at, f.seed == null ? 7 : f.seed);
+    const every = Math.max(0.2, f.every || 3), t0 = env.tl - f.at, dur = f.dur || 2.4; if (t0 < 0) return;
+    const cap = f.times > 0 ? f.times - 1 : Infinity, last = Math.min(Math.floor(t0 / every), cap), first = Math.max(0, Math.ceil((t0 - dur - 0.5) / every));
+    for (let n = first; n <= last; n++) fireOnce(c, f, env, f.at + n * every, (f.seed == null ? 7 : f.seed) + n * 3);
+  }
+  function fireOnce(c, f, env, at, seed) {
+    const tl = env.tl, dur = f.dur || 2.4, a0 = tl - at; if (a0 < 0 || a0 > dur + 0.5) return;
+    const U = Math.max(env.sz.w, env.sz.h) * (f.power == null ? 1 : f.power), inten = f.intensity == null ? 1 : f.intensity, spr = flameSprites(), ga = c.globalAlpha, ts = dur / 2.4, N = 4200;
     // the fire is painted small (512 px across) and scaled up once: it keeps every frame fast
     const SIDE = 640, R = U * 1.2, res = (R * 2) / SIDE; if (!fireCv) { fireCv = document.createElement('canvas'); fireCv.width = fireCv.height = SIDE; }
     const x = fireCv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, SIDE, SIDE); x.setTransform(1 / res, 0, 0, 1 / res, SIDE / 2, SIDE / 2);
-    const RINGS = Math.max(1, Math.min(5, Math.round(f.rings == null ? 3 : f.rings))), per = Math.floor(N / RINGS);
+    const RINGS = f.twin === false ? 1 : Math.max(1, Math.min(5, Math.round(f.rings == null ? 3 : f.rings))), per = Math.floor(N / RINGS);
     for (let pass = 0; pass < 2; pass++) {
       x.globalCompositeOperation = pass === 0 ? 'lighter' : 'source-over';
       for (let j = 0; j < RINGS; j++) for (let n = 0; n < per; n++) {

@@ -108,9 +108,10 @@
     const xb = el('button', 'ib', V.icon('x')); xb.title = 'Remove this effect'; xb.onclick = () => { c.fxs.splice(i, 1); commit(); renderInspector(); renderNow(); };
     head.append(ub, db, xb); card.appendChild(head); card.appendChild(el('p', 'note fxd', d.desc));
     d.ps.forEach((p) => {
+      if (p.when && !p.when(f)) return;
       if (p.kind === 'num') { const n = num(r2(f[p.k]), (x) => { f[p.k] = clamp(x, p.min, p.max); s2.value = f[p.k]; touchC(); }, { step: p.step }), s2 = sld(f[p.k], p.min, p.max, p.step, (x) => { f[p.k] = x; n.value = r2(x); touchC(); }); n.classList.add('num'); const w = el('div', 'ctl'); w.append(s2, n); card.appendChild(fr(p.label, w)); }
       else if (p.kind === 'color') { const i2 = el('input'); i2.type = 'color'; i2.value = f[p.k]; i2.oninput = () => { f[p.k] = i2.value; touchC(); }; card.appendChild(fr(p.label, i2)); }
-      else if (p.kind === 'bool') { const i2 = el('input'); i2.type = 'checkbox'; i2.checked = !!f[p.k]; i2.onchange = () => { f[p.k] = i2.checked; touchC(); }; card.appendChild(fr(p.label, i2)); }
+      else if (p.kind === 'bool') { const i2 = el('input'); i2.type = 'checkbox'; i2.checked = !!f[p.k]; i2.onchange = () => { f[p.k] = i2.checked; touchC(); if (d.ps.some((q) => q.when)) renderInspector(); }; card.appendChild(fr(p.label, i2)); }
       else if (p.kind === 'choice') card.appendChild(fr(p.label, sel2(p.options, f[p.k], (v) => { f[p.k] = v; touchC(); })));
     });
     if (d.pts) { const row = el('div', 'fxrow'); const tr = el('button', 'btn pri', V.icon('fx_cut') + (f.pts && f.pts.length ? 'Trace again' : 'Trace the shape')); tr.onclick = () => startTrace(c, f); const cl = el('button', 'btn', 'Clear'); cl.onclick = () => { f.pts = []; commit(); renderInspector(); renderNow(); }; row.append(tr, cl); card.appendChild(row); card.appendChild(el('p', 'note fxd', f.pts && f.pts.length >= 3 ? f.pts.length + ' points traced. The outline follows the clip if you move or scale it.' : 'Nothing traced yet, so the whole clip shows. Press Trace, then draw around what you want to keep.')); }
