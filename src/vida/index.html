@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -61,6 +61,7 @@
       <span class="vr"></span>
       <button class="ib" id="addtrack" title="Add a track" data-i="plus"></button>
       <button class="tg" id="snap" title="Snap clips to edges and the playhead"><span data-i="magnet"></span>Snap</button>
+      <button class="tg" id="graphbtn" title="Open the easing graph between the two keyframes around the playhead"><span data-i="curve"></span>Graph</button>
       <button class="tg" id="autokey" title="Auto-key: every change at the playhead makes a keyframe"><span data-i="key"></span>Auto-key</button>
       <div class="sp"></div>
       <span class="dim" id="tlhint">Space plays, S splits, drag clips to move them</span>
@@ -79,7 +80,7 @@
 <input type="file" id="file" accept="video/*,image/*,audio/*" multiple hidden>
 <input type="file" id="openfile" accept=".vida,application/json" hidden>
 <script src="bg.js?v=4"></script>
-<script src="core.js?v=11"></script>
+<script src="core.js?v=12"></script>
 <script src="render.js?v=4"></script>
 <script src="gamekit.js?v=3"></script>
 <script src="shake.js?v=1"></script>
@@ -93,6 +94,6 @@
 <script src="games6.js?v=2"></script>
 <script src="volley.js?v=6"></script>
 <script src="games.js?v=8"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

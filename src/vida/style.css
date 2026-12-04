@@ -177,8 +177,8 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 .hubcard { width: min(1000px, 94vw); } .hubgrid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } .gcard .gpv { height: 58px; }
 
 /* ===== Poolside 2 UI: eight chip styles turned into parts of the editor =====
-   Ripple Ring = the time readout, Water Glass = selected segmented buttons, Pool Cover = picture clips, Water Arc = the clip title in the Inspector,
-   Filter Pleats = section headings and text clips, Concrete Deck = number and text fields and sound clips, Big Tiles = video clips. */
+   Ripple Ring = the time readout, Water Glass = selected segmented buttons, Pool Cover = picture clips, the clip title in the Inspector = a bigger Filter Pleats,
+   Filter Pleats = section headings and text clips, Concrete Deck (cyan) = number and text fields and sound clips, Big Tiles = video clips. */
 /* Ripple Ring: the time readout. Rings spread from the corner like a drop on the water. */
 #time { --m: #22d3ee; --ml: #a5f3fc; --mk: #0a3a4a; background: radial-gradient(circle at 100% 100%, transparent 0 5px, var(--ml) 5px 6px, transparent 6px 10px, var(--ml) 10px 11px, transparent 11px 15px, color-mix(in srgb, var(--ml) 60%, transparent) 15px 16px, transparent 16px), var(--m); color: #fff; text-shadow: 0 1px 2px color-mix(in srgb, var(--mk) 80%, transparent), 0 0 2px color-mix(in srgb, var(--mk) 55%, transparent); border: 0; border-radius: 10px; padding: 4px 24px 4px 14px; box-shadow: 0 8px 16px -10px rgba(6, 182, 212, .8); }
 /* Water Glass: the chosen button in a row of buttons looks like a glass of pool water. */
@@ -186,11 +186,11 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 /* Filter Pleats: every section heading is a strip with pleated edges, orange inside the grouped sections */
 .h { --m: #06b6d4; --ml: #67e8f9; --mx: #ecfeff; --mk: #083344; width: fit-content; padding: 6px 13px; border-radius: 3px; color: var(--mk); letter-spacing: .1em; background: repeating-linear-gradient(90deg, var(--m) 0 2px, var(--ml) 2px 4px) 0 0 / 100% 4px no-repeat, repeating-linear-gradient(90deg, var(--m) 0 2px, var(--ml) 2px 4px) 0 100% / 100% 4px no-repeat, var(--mx); font-weight: 900; }
 .sec > .h { --m: #ff7a1a; --ml: #ffb36b; --mx: #fff1e3; --mk: #4a1a03; }
-/* Water Arc: the title of the selected clip, with a thin arc of water above it */
-#rbody > .h:first-child { --m: #22d3ee; --ml: #a5f3fc; --mk: #0a3a4a; position: relative; margin-top: 8px; padding: 6px 13px; background: var(--m); color: #fff; border-radius: 6px; text-shadow: 0 1px 2px color-mix(in srgb, var(--mk) 80%, transparent), 0 0 2px color-mix(in srgb, var(--mk) 55%, transparent); }
-#rbody > .h:first-child::before { content: ''; position: absolute; pointer-events: none; left: 6px; right: 6px; top: -6px; height: 9px; border-top: 2px solid #67e8f9; border-radius: 50% 50% 0 0; }
+/* the main header of the Inspector (the selected clip's title) is Filter Pleats too, only bigger and bolder */
+#rbody > .h:first-child { --m: #06b6d4; --ml: #67e8f9; --mx: #ecfeff; --mk: #083344; margin-top: 2px; padding: 10px 20px; font-size: 14px; letter-spacing: .12em; border-radius: 4px; background: repeating-linear-gradient(90deg, var(--m) 0 3px, var(--ml) 3px 6px) 0 0 / 100% 6px no-repeat, repeating-linear-gradient(90deg, var(--m) 0 3px, var(--ml) 3px 6px) 0 100% / 100% 6px no-repeat, var(--mx); color: var(--mk); text-shadow: none; }
+#rbody > .h:first-child svg { width: 18px; height: 18px; }
 /* Concrete Deck: number and text fields are speckled concrete with a colored edge underneath */
-.fr input[type=number], .fr input[type=text] { --md: #1e3a8a; --ml: #60a5fa; --mx: #eff6ff; --mk: #0b1640; background: radial-gradient(circle, color-mix(in srgb, var(--md) 30%, transparent) .6px, transparent 1px) 0 0 / 5px 4px, radial-gradient(circle, rgba(255, 255, 255, .9) .6px, transparent 1px) 2px 2px / 6px 5px, var(--mx); color: var(--mk); border: 0; border-bottom: 3px solid var(--ml); border-radius: 4px; font-weight: 800; }
+.fr input[type=number], .fr input[type=text] { --md: #0e7490; --ml: #22d3ee; --mx: #ecfeff; --mk: #083344; background: radial-gradient(circle, color-mix(in srgb, var(--md) 30%, transparent) .6px, transparent 1px) 0 0 / 5px 4px, radial-gradient(circle, rgba(255, 255, 255, .9) .6px, transparent 1px) 2px 2px / 6px 5px, var(--mx); color: var(--mk); border: 0; border-bottom: 3px solid var(--ml); border-radius: 4px; font-weight: 800; }
 .fr input[type=number]:focus, .fr input[type=text]:focus { border-bottom-color: #f97316; }
 /* the clips on the timeline: each kind has its own pool look. The patterns sit in an overlay so thumbnails and handles still work. */
 .clip::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 0; }
@@ -200,7 +200,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 /* Pool Cover: pictures */
 .clip.image { background-color: #5eead4; background-image: radial-gradient(ellipse at 50% 30%, #a5f3fc, #22d3ee 70%); --ln: #0891b2; --cap: #0891b2; } .clip.image::after { background: repeating-linear-gradient(45deg, transparent 0 7px, rgba(8, 145, 178, .38) 7px 8px), repeating-linear-gradient(-45deg, transparent 0 7px, rgba(8, 145, 178, .38) 7px 8px); }
 /* Concrete Deck: sound */
-.clip.audio { background-color: #eff6ff; --ln: #60a5fa; --cap: #3b82f6; color: #0b1640; } .clip.audio::after { background: radial-gradient(circle, rgba(30, 58, 138, .3) .6px, transparent 1px) 0 0 / 5px 4px, radial-gradient(circle, rgba(255, 255, 255, .9) .6px, transparent 1px) 2px 2px / 6px 5px; }
+.clip.audio { background-color: #ecfeff; --ln: #22d3ee; --cap: #06b6d4; color: #083344; } .clip.audio::after { background: radial-gradient(circle, rgba(14, 116, 144, .3) .6px, transparent 1px) 0 0 / 5px 4px, radial-gradient(circle, rgba(255, 255, 255, .9) .6px, transparent 1px) 2px 2px / 6px 5px; }
 /* Filter Pleats: text */
 .clip.text { background-color: #fff1e3; --ln: transparent; --cap: #ff7a1a; color: #4a1a03; } .clip.text::after { background: repeating-linear-gradient(90deg, #ff7a1a 0 2px, #ffb36b 2px 4px) 0 0 / 100% 4px no-repeat, repeating-linear-gradient(90deg, #ff7a1a 0 2px, #ffb36b 2px 4px) 0 100% / 100% 4px no-repeat; }
 .clip.sel::after { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .8); }
@@ -221,3 +221,12 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 #play svg, .ib.play svg { position: relative; width: 18px; height: 18px; color: #083344; }
 #export, #export:hover:not(:disabled) { filter: none; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8); height: 36px; padding: 0 16px 0 8px; }
 @media (prefers-reduced-motion: reduce) { .btn.pri, #play { transition: none; } }
+
+/* the little audio lines inside a sound clip: centered in the clip, under the label */
+.clip .wave { position: absolute; left: 12px; top: 4px; width: calc(100% - 24px); height: calc(100% - 8px); pointer-events: none; z-index: 1; }
+.clip.audio span { background: rgba(255, 255, 255, .86); padding: 1px 6px; border-radius: 6px; z-index: 2; }
+
+/* the easing graph button: on a Transform row it shows only while the playhead is between two keyframes, and a chip sits between the diamonds on the selected clip */
+.eseg { flex: none; width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border: 1px solid #a5f3fc; border-radius: 8px; background: #ecfeff; color: #0891b2; cursor: pointer; } .eseg svg { width: 14px; height: 14px; } .eseg:hover { background: #cffafe; border-color: #22d3ee; }
+.kseg { position: absolute; bottom: 3px; width: 24px; height: 16px; padding: 0; display: grid; place-items: center; border: 1px solid #22d3ee; border-radius: 8px; background: #fff; color: #0891b2; cursor: pointer; z-index: 4; } .kseg svg { width: 12px; height: 12px; } .kseg:hover { background: #ecfeff; transform: scale(1.12); }
+.ksegline { position: absolute; bottom: 9px; height: 2px; background: rgba(249, 115, 22, .55); border-radius: 2px; pointer-events: none; z-index: 3; }

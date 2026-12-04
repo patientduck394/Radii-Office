@@ -204,11 +204,57 @@
     });
     $('tlinner').style.minHeight = 28 + p.tracks.length * ROWH + 'px'; placePlayhead();
   }
+  // ---------- little audio lines on sound clips: the file is read once for its loudness, then bars are drawn from the part of the sound the clip uses ----------
+  function peaksOf(a) {
+    if (!a || !a.blob) return null;
+    if (a.peaks) return a.peaks.data ? a.peaks : null;
+    if (a.peaksBusy) return null;
+    a.peaksBusy = true;
+    (async () => {
+      try {
+        const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext, ab = await new AC(1, 1, 44100).decodeAudioData(await a.blob.arrayBuffer()), ch = ab.getChannelData(0), per = 50, n = Math.max(1, Math.ceil(ab.duration * per)), size = Math.max(1, Math.floor(ch.length / n)), step = Math.max(1, (size / 48) | 0), data = new Float32Array(n);
+        let top = 1e-6; for (let i = 0; i < n; i++) { let m = 0; const e = Math.min(ch.length, i * size + size); for (let j = i * size; j < e; j += step) { const v = Math.abs(ch[j]); if (v > m) m = v; } data[i] = m; if (m > top) top = m; }
+        for (let i = 0; i < n; i++) data[i] = Math.pow(data[i] / top, 0.7);   // a little lift so quiet parts still show
+        a.peaks = { data: data, per: per };
+      } catch (e) { a.peaks = { none: true }; }
+      a.peaksBusy = false; buildTimeline();
+    })();
+    return null;
+  }
+  function waveEl(c, a) {
+    const cv = el('canvas', 'wave'), w = Math.max(4, c.dur * pps - 24), h = ROWH - 8, dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.min(4096, Math.ceil(w * dpr)), k = pw / w;
+    cv.width = pw; cv.height = Math.ceil(h * dpr); const g = cv.getContext('2d'), pk = peaksOf(a), gap = Math.max(4, w / 1800 * 4); g.lineCap = 'round'; g.strokeStyle = '#0891b2'; g.lineWidth = 2 * Math.min(dpr, k);
+    for (let x = 2; x < w - 1; x += gap) {
+      let amp; if (pk) { const t = c.in + (x / w) * c.dur * c.speed, i = Math.floor(t * pk.per); amp = pk.data[Math.min(pk.data.length - 1, Math.max(0, i))]; } else amp = 0.18 + 0.1 * Math.sin(x * 0.7 + c.start * 5);   // quiet placeholder bars until the file has been read
+      const bh = Math.max(3, amp * (h - 10)) * dpr, X = x * k, cy = cv.height / 2; g.beginPath(); g.moveTo(X, cy - bh / 2); g.lineTo(X, cy + bh / 2); g.stroke();
+    }
+    return cv;
+  }
+  // ---------- the easing graph between two keyframes: from a button on the row, a chip on the clip, or the Graph button above the timeline ----------
+  const segAt = (c, prop, tl) => { const ks = V.kfList(c, prop); for (let i = 0; i < ks.length - 1; i++) if (tl >= ks[i].t - 1e-6 && tl < ks[i + 1].t - 1e-6) return { a: ks[i], b: ks[i + 1] }; return null; };
+  function graphAtPlayhead() {
+    const c = selClip(); if (!c) return toast('Select a clip that has keyframes first');
+    const tl = clamp(T - c.start, 0, c.dur), found = Object.keys(c.kf || {}).map((pr) => ({ pr, s: segAt(c, pr, tl) })).filter((x) => x.s);
+    if (!found.length) return toast('Move the playhead between two keyframes first (the orange diamonds)');
+    if (found.length === 1) return easeDialog(c, found[0].pr, found[0].s.a);
+    const m = modal('<h2>Which one?</h2><p class="note">Several things change here. Pick the one to shape.</p><div class="presets" id="egpick"></div><div class="row"><button class="btn" id="egcl">Cancel</button></div>');
+    found.forEach(({ pr, s }) => { const b = el('button', '', esc(V.PROPS[pr].label) + '  ' + r2(s.a.t) + 's to ' + r2(s.b.t) + 's'); b.onclick = () => { closeModal(); easeDialog(c, pr, s.a); }; m.querySelector('#egpick').appendChild(b); }); m.querySelector('#egcl').onclick = closeModal;
+  }
+  $('graphbtn').onclick = graphAtPlayhead;
   function clipEl(c) {
     const d = el('div', 'clip ' + c.type + (c.id === sel ? ' sel' : '')); d.dataset.id = c.id; d.style.left = c.start * pps + 'px'; d.style.width = Math.max(8, c.dur * pps) + 'px';
     const a = V.assets[c.asset]; if (a && c.type === 'image') d.style.backgroundImage = 'url("' + a.url + '")'; else if (a && a.thumb) d.style.backgroundImage = 'url("' + a.thumb + '")';
+    if (c.type === 'audio') d.appendChild(waveEl(c, a));
     d.appendChild(el('span', '', esc(c.type === 'text' ? c.text.text.split('\n')[0] : c.name || c.type))); d.appendChild(el('i', 'edge l')); d.appendChild(el('i', 'edge r'));
-    if (c.id === sel) Object.keys(c.kf || {}).forEach((pr) => c.kf[pr].forEach((k) => { const dot = el('i', 'kdot'); dot.style.left = k.t * pps + 'px'; d.appendChild(dot); }));
+    if (c.id === sel) Object.keys(c.kf || {}).forEach((pr, pi) => {
+      c.kf[pr].forEach((k) => { const dot = el('i', 'kdot'); dot.style.left = k.t * pps + 'px'; d.appendChild(dot); });
+      for (let i = 0; i < c.kf[pr].length - 1; i++) {
+        const a0 = c.kf[pr][i], b0 = c.kf[pr][i + 1], wpx = (b0.t - a0.t) * pps; if (wpx < 30) continue;
+        const ln = el('i', 'ksegline'); ln.style.left = a0.t * pps + 'px'; ln.style.width = wpx + 'px'; d.appendChild(ln);
+        const ch = el('button', 'kseg', V.icon('curve')); ch.title = V.PROPS[pr].label + ': easing between these two keyframes'; ch.style.left = ((a0.t + b0.t) / 2) * pps + pi * 26 - (pi ? 0 : 0) + 'px'; ch.style.marginLeft = '-12px';
+        ch.addEventListener('pointerdown', (e) => e.stopPropagation()); ch.onclick = (e) => { e.stopPropagation(); easeDialog(c, pr, a0); }; d.appendChild(ch);
+      }
+    });
     d.addEventListener('pointerdown', (e) => clipDown(e, c, d)); return d;
   }
   function snapTime(t, skipId, edgeToo) {
@@ -261,10 +307,11 @@
     const def = V.PROPS[prop], tl = clamp(T - c.start, 0, c.dur), ctl = el('div', 'ctl'), diamond = el('button', 'kf', V.icon('key')), has = V.kfList(c, prop).length > 0;
     const v = V.valueAt(c, prop, tl), n = num(r2(v), (x) => { setProp(c, prop, x); sl.value = x; touchC(); setDiamond(); refreshKeyList(); }, { step: def.step }), sl = sld(v, lo, hi, def.step, (x) => { setProp(c, prop, x); n.value = r2(x); touchC(); setDiamond(); refreshKeyList(); });
     n.classList.add('num');
-    function setDiamond() { const t = clamp(T - c.start, 0, c.dur); diamond.classList.toggle('has', V.kfList(c, prop).length > 0); diamond.classList.toggle('on', !!V.keyAt(c, prop, t)); }
+    const gbtn = el('button', 'eseg', V.icon('curve')); gbtn.title = 'Easing graph between these two keyframes'; gbtn.onclick = () => { const s = segAt(c, prop, clamp(T - c.start, 0, c.dur)); if (s) easeDialog(c, prop, s.a); };
+    function setDiamond() { const sg = segAt(c, prop, clamp(T - c.start, 0, c.dur)); gbtn.style.display = sg ? '' : 'none'; const t = clamp(T - c.start, 0, c.dur); diamond.classList.toggle('has', V.kfList(c, prop).length > 0); diamond.classList.toggle('on', !!V.keyAt(c, prop, t)); }
     diamond.title = 'Keyframe: ' + def.label + ' at the playhead'; setDiamond();
     diamond.onclick = () => { const t = clamp(T - c.start, 0, c.dur), ex = V.keyAt(c, prop, t); if (ex) V.delKey(c, prop, ex); else V.setKey(c, prop, t, V.valueAt(c, prop, t)); setDiamond(); touchC(); buildTimeline(); refreshKeyList(); };
-    ctl.append(diamond, sl, n); valueRefs.push(() => { const t = clamp(T - c.start, 0, c.dur), x = V.valueAt(c, prop, t); if (document.activeElement !== n) n.value = r2(x); sl.value = x; setDiamond(); });
+    ctl.append(diamond, gbtn, sl, n); valueRefs.push(() => { const t = clamp(T - c.start, 0, c.dur), x = V.valueAt(c, prop, t); if (document.activeElement !== n) n.value = r2(x); sl.value = x; setDiamond(); });
     return fr(def.label, ctl);
   }
   function sec(t) { const d = el('div', 'sec'); d.appendChild(el('div', 'h', t)); return d; }
@@ -331,7 +378,8 @@
   function miniCurve(k) { const cv = el('canvas'); cv.width = 60; cv.height = 40; const g = cv.getContext('2d'), f = V.easeFn(k); let mn = 0, mx = 1; const pts = []; for (let i = 0; i <= 40; i++) { const v = f(i / 40); pts.push(v); mn = Math.min(mn, v); mx = Math.max(mx, v); }
     g.strokeStyle = '#cbd5e1'; g.lineWidth = 1; g.beginPath(); g.moveTo(4, 36); g.lineTo(56, 36); g.stroke(); g.strokeStyle = '#06b6d4'; g.lineWidth = 2.4; g.lineJoin = 'round'; g.beginPath(); pts.forEach((v, i) => { const x = 4 + i / 40 * 52, y = 34 - (v - mn) / (mx - mn || 1) * 28; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); return cv; }
   function easeDialog(c, pr, k) {
-    const m = modal('<h2>Easing graph</h2><canvas id="egc" width="900" height="520" style="width:100%;border-radius:16px;border:1px solid var(--line);background:#fff;touch-action:none;display:block;margin-bottom:10px"></canvas><div id="egf"></div><div class="row"><button class="btn" id="egd">Done</button></div>');
+    const kl = V.kfList(c, pr), nb = kl[kl.indexOf(k) + 1] || k, title = V.PROPS[pr].label + ': ' + r2(k.t) + 's to ' + r2(nb.t) + 's';
+    const m = modal('<h2>' + esc(title) + '</h2><p class="note" style="margin:0 0 8px">The curve decides how the value moves from ' + r2(k.v) + ' to ' + r2(nb.v) + '. Pick a kind below and shape it.</p><canvas id="egc" width="900" height="520" style="width:100%;border-radius:16px;border:1px solid var(--line);background:#fff;touch-action:none;display:block;margin-bottom:10px"></canvas><div id="egf"></div><div class="row"><button class="btn" id="egd">Done</button></div>');
     m.style.width = 'min(640px, 94vw)'; const cv = m.querySelector('#egc'), g = cv.getContext('2d'), form = m.querySelector('#egf'), W = cv.width, H = cv.height, L = 70, R = 740, T0 = 44, B0 = H - 54; let drag = 0, range = [0, 1];
     const px = (u) => L + u * (R - L), py = (v) => B0 - (v - range[0]) / (range[1] - range[0]) * (B0 - T0), unx = (x) => (x - L) / (R - L), uny = (y) => range[0] + (B0 - y) / (B0 - T0) * (range[1] - range[0]);
     function buildForm() {
@@ -395,8 +443,15 @@
     const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bits }), chunks = []; rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = new Promise((ok) => { rec.onstop = ok; });
     T = 0; V.syncMedia(0, false); V.drawFrame(cx, 0); await new Promise((r) => setTimeout(r, 450)); rec.start(250); const t0 = performance.now(); msg.textContent = 'Recording...';
-    await new Promise((ok) => { const step = (now) => { const t = (now - t0) / 1000; T = Math.min(t, end); V.syncMedia(T, true); V.drawFrame(cx, T); updateTime(); bar.firstChild.style.width = Math.min(100, T / end * 100) + '%'; if (cancelExport || t >= end) ok(); else requestAnimationFrame(step); }; requestAnimationFrame(step); });
-    rec.stop(); V.pauseAll(); await stopped; exporting = false; if (window.VidaBg) { VidaBg.paused = false; VidaBg.mode('cyan'); }
+    // the export records in real time. If you switch to another tab the browser stops drawing, so the recording is paused until you come back (no frozen or skipped part in the video)
+    let hiddenAt = 0, shift = 0, paused = 0;
+    const onVis = () => {
+      if (document.hidden) { if (rec.state === 'recording') { rec.pause(); hiddenAt = performance.now(); V.pauseAll(); paused++; msg.textContent = 'Paused while Vida is in the background. Come back to this tab to keep recording.'; } }
+      else if (hiddenAt) { shift += performance.now() - hiddenAt; hiddenAt = 0; if (rec.state === 'paused') rec.resume(); msg.textContent = 'Recording...'; }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    await new Promise((ok) => { const step = (now) => { if (hiddenAt) { requestAnimationFrame(step); return; } const t = (performance.now() - t0 - shift) / 1000; T = Math.min(t, end); V.syncMedia(T, true); V.drawFrame(cx, T); updateTime(); bar.firstChild.style.width = Math.min(100, T / end * 100) + '%'; if (cancelExport || t >= end) ok(); else requestAnimationFrame(step); }; requestAnimationFrame(step); });
+    document.removeEventListener('visibilitychange', onVis); if (rec.state === 'paused') rec.resume(); rec.stop(); V.pauseAll(); await stopped; exporting = false; if (window.VidaBg) { VidaBg.paused = false; VidaBg.mode('cyan'); }
     if (cancelExport) { msg.textContent = 'Export cancelled.'; closeModal(); renderNow(); return; }
     const blob = new Blob(chunks, { type: mime.split(';')[0] || 'video/webm' }), ext = /mp4/.test(blob.type) ? 'mp4' : 'webm'; download(blob, (P().name || 'video') + '.' + ext); closeModal(); toast('Exported ' + ext.toUpperCase() + ' (' + Math.round(blob.size / 1048576 * 10) / 10 + ' MB)'); seek(0);
   }
