@@ -177,8 +177,8 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 .hubcard { width: min(1000px, 94vw); } .hubgrid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } .gcard .gpv { height: 58px; }
 
 /* ===== Poolside 2 UI: eight chip styles turned into parts of the editor =====
-   Ripple Ring = the time readout, Water Glass = selected segmented buttons and color clips, Pool Cover = picture clips, Water Arc = the clip title in the Inspector,
-   Filter Pleats = section headings and text clips, Concrete Deck = number and text fields and sound clips, Handrail = primary buttons and shape clips, Big Tiles = video clips. */
+   Ripple Ring = the time readout and the shape and color clips, Water Glass = selected segmented buttons, Pool Cover = picture clips, Water Arc = the clip title in the Inspector,
+   Filter Pleats = section headings and text clips, Concrete Deck = number and text fields and sound clips, Handrail = primary buttons, Big Tiles = video clips. */
 /* Ripple Ring: the time readout. Rings spread from the corner like a drop on the water. */
 #time { --m: #22d3ee; --ml: #a5f3fc; --mk: #0a3a4a; background: radial-gradient(circle at 100% 100%, transparent 0 5px, var(--ml) 5px 6px, transparent 6px 10px, var(--ml) 10px 11px, transparent 11px 15px, color-mix(in srgb, var(--ml) 60%, transparent) 15px 16px, transparent 16px), var(--m); color: #fff; text-shadow: 0 1px 2px color-mix(in srgb, var(--mk) 80%, transparent), 0 0 2px color-mix(in srgb, var(--mk) 55%, transparent); border: 0; border-radius: 10px; padding: 4px 24px 4px 14px; box-shadow: 0 8px 16px -10px rgba(6, 182, 212, .8); }
 /* Water Glass: the chosen button in a row of buttons looks like a glass of pool water. */
@@ -205,8 +205,8 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 .clip.audio { background-color: #eff6ff; --ln: #60a5fa; --cap: #3b82f6; color: #0b1640; } .clip.audio::after { background: radial-gradient(circle, rgba(30, 58, 138, .3) .6px, transparent 1px) 0 0 / 5px 4px, radial-gradient(circle, rgba(255, 255, 255, .9) .6px, transparent 1px) 2px 2px / 6px 5px; }
 /* Filter Pleats: text */
 .clip.text { background-color: #fff1e3; --ln: transparent; --cap: #ff7a1a; color: #4a1a03; } .clip.text::after { background: repeating-linear-gradient(90deg, #ff7a1a 0 2px, #ffb36b 2px 4px) 0 0 / 100% 4px no-repeat, repeating-linear-gradient(90deg, #ff7a1a 0 2px, #ffb36b 2px 4px) 0 100% / 100% 4px no-repeat; }
-/* Handrail: shapes */
-.clip.shape { background-color: #fb8c00; background-image: linear-gradient(180deg, #ffc06b, #fb8c00); --ln: transparent; --cap: #c25e00; color: #fff; text-shadow: 0 1px 2px #4a2400, 0 0 3px #4a2400; border-radius: 10px 10px 4px 4px; } .clip.shape::after { background: linear-gradient(180deg, #f5f7fa, #aeb7c0 60%, #ffffff) 0 0 / 100% 3px no-repeat; }
-/* Water Glass: color clips */
-.clip.solid { background-color: #67e8f9; background-image: linear-gradient(180deg, #ecfeff 0 55%, #67e8f9 55%); --ln: #06b6d4; --cap: #06b6d4; color: #083344; font-weight: 900; border-radius: 4px 4px 12px 12px; }
+/* Ripple Ring: shapes (orange) and color clips (cyan). A plain fill with rings of water spreading from the end, so the label always sits on one clean color. */
+.clip.shape { --ln: transparent; --cap: #c2410c; background-color: #ff7a1a; background-image: radial-gradient(circle at calc(100% - 16px) 100%, transparent 0 9px, #ffb36b 9px 10px, transparent 10px 17px, #ffb36b 17px 18px, transparent 18px 25px, rgba(255, 179, 107, .6) 25px 26px, transparent 26px); color: #fff; text-shadow: 0 1px 2px rgba(74, 26, 3, .85), 0 0 2px rgba(74, 26, 3, .55); border-radius: 12px; }
+.clip.solid { --ln: transparent; --cap: #0891b2; background-color: #22d3ee; background-image: radial-gradient(circle at calc(100% - 16px) 100%, transparent 0 9px, #a5f3fc 9px 10px, transparent 10px 17px, #a5f3fc 17px 18px, transparent 18px 25px, rgba(165, 243, 252, .6) 25px 26px, transparent 26px); color: #fff; text-shadow: 0 1px 2px rgba(10, 58, 74, .85), 0 0 2px rgba(10, 58, 74, .55); font-weight: 700; border-radius: 12px; }
+.clip.shape::after, .clip.solid::after { background: none; }
 .clip.sel::after { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .8); }
