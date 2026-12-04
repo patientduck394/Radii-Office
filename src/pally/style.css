@@ -149,3 +149,11 @@ input[type=range]::-webkit-slider-runnable-track { height: 6px; background: line
 input[type=range]::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -5px; background: radial-gradient(circle, #ecfeff 0 30%, transparent 34%), conic-gradient(#fb923c 0 25%, #fff 0 50%, #fb923c 0 75%, #fff 0); box-shadow: 0 2px 5px rgba(15, 23, 42, .3); }
 input[type=range]::-moz-range-track { height: 6px; background: linear-gradient(90deg, #67e8f9, #d6f6fb 60%, #fed7aa); box-shadow: none; }
 @media (max-width: 860px) { #main { grid-template-columns: 72px minmax(0, 1fr); } }
+
+/* ===== tabs as pills, like Vida's tab pill ===== */
+#rail button { border-radius: 999px; padding: 9px 2px 7px; color: var(--dim); font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 700; transition: background .14s, color .14s; }
+#rail button:hover { background: #f1f5f9; color: var(--ink); }
+#rail button.on, #rail button.on:hover { background: var(--cybg); color: var(--cy2); border: 0; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(6, 182, 212, .35); }
+.hrail button { border-radius: 999px; font-family: 'Space Grotesk', 'Inter', sans-serif; } .hrail button.on { background: var(--cybg); color: var(--cy2); box-shadow: inset 0 0 0 1.5px rgba(6, 182, 212, .35); }
+.hrail .ri { border-radius: 999px; }
+.hp { font-family: 'Space Grotesk', 'Inter', sans-serif; } .hp.on { background: var(--cybg); color: var(--cy2); border-color: rgba(6, 182, 212, .45); }
