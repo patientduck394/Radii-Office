@@ -175,3 +175,38 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 .kfrow .egb { flex: none; width: 34px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; display: grid; place-items: center; cursor: pointer; } .kfrow .egb:hover { border-color: var(--cy); } .kfrow .egb canvas { width: 30px; height: 20px; display: block; } .kfrow select { flex: 1; min-width: 0; }
 
 .hubcard { width: min(1000px, 94vw); } .hubgrid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } .gcard .gpv { height: 58px; }
+
+/* ===== Poolside 2 UI: eight chip styles turned into parts of the editor =====
+   Ripple Ring = the time readout, Water Glass = selected segmented buttons and color clips, Pool Cover = picture clips, Water Arc = the clip title in the Inspector,
+   Filter Pleats = section headings and text clips, Concrete Deck = number and text fields and sound clips, Handrail = primary buttons and shape clips, Big Tiles = video clips. */
+/* Ripple Ring: the time readout. Rings spread from the corner like a drop on the water. */
+#time { --m: #22d3ee; --ml: #a5f3fc; --mk: #0a3a4a; background: radial-gradient(circle at 100% 100%, transparent 0 5px, var(--ml) 5px 6px, transparent 6px 10px, var(--ml) 10px 11px, transparent 11px 15px, color-mix(in srgb, var(--ml) 60%, transparent) 15px 16px, transparent 16px), var(--m); color: #fff; text-shadow: 0 1px 2px color-mix(in srgb, var(--mk) 80%, transparent), 0 0 2px color-mix(in srgb, var(--mk) 55%, transparent); border: 0; border-radius: 10px; padding: 4px 24px 4px 14px; box-shadow: 0 8px 16px -10px rgba(6, 182, 212, .8); }
+/* Water Glass: the chosen button in a row of buttons looks like a glass of pool water. */
+.seg button.on, .presets button.on { --m: #06b6d4; --ml: #67e8f9; --mx: #ecfeff; --mk: #083344; background: linear-gradient(180deg, var(--mx) 0 55%, var(--ml) 55%); color: var(--mk); border: 1px solid var(--m); border-radius: 3px 3px 10px 10px; font-weight: 900; box-shadow: inset 0 1px 0 #fff; }
+/* Filter Pleats: every section heading is a strip with pleated edges, orange inside the grouped sections */
+.h { --m: #06b6d4; --ml: #67e8f9; --mx: #ecfeff; --mk: #083344; width: fit-content; padding: 6px 13px; border-radius: 3px; color: var(--mk); letter-spacing: .1em; background: repeating-linear-gradient(90deg, var(--m) 0 2px, var(--ml) 2px 4px) 0 0 / 100% 4px no-repeat, repeating-linear-gradient(90deg, var(--m) 0 2px, var(--ml) 2px 4px) 0 100% / 100% 4px no-repeat, var(--mx); font-weight: 900; }
+.sec > .h { --m: #ff7a1a; --ml: #ffb36b; --mx: #fff1e3; --mk: #4a1a03; }
+/* Water Arc: the title of the selected clip, with a thin arc of water above it */
+#rbody > .h:first-child { --m: #22d3ee; --ml: #a5f3fc; --mk: #0a3a4a; position: relative; margin-top: 8px; padding: 6px 13px; background: var(--m); color: #fff; border-radius: 6px; text-shadow: 0 1px 2px color-mix(in srgb, var(--mk) 80%, transparent), 0 0 2px color-mix(in srgb, var(--mk) 55%, transparent); }
+#rbody > .h:first-child::before { content: ''; position: absolute; pointer-events: none; left: 6px; right: 6px; top: -6px; height: 9px; border-top: 2px solid #67e8f9; border-radius: 50% 50% 0 0; }
+/* Concrete Deck: number and text fields are speckled concrete with a colored edge underneath */
+.fr input[type=number], .fr input[type=text] { --md: #1e3a8a; --ml: #60a5fa; --mx: #eff6ff; --mk: #0b1640; background: radial-gradient(circle, color-mix(in srgb, var(--md) 30%, transparent) .6px, transparent 1px) 0 0 / 5px 4px, radial-gradient(circle, rgba(255, 255, 255, .9) .6px, transparent 1px) 2px 2px / 6px 5px, var(--mx); color: var(--mk); border: 0; border-bottom: 3px solid var(--ml); border-radius: 4px; font-weight: 800; }
+.fr input[type=number]:focus, .fr input[type=text]:focus { border-bottom-color: #f97316; }
+/* Handrail: primary buttons have a steel rail across the top */
+.btn.pri:not(#export) { --m: #fb8c00; --ml: #ffc06b; --md: #c25e00; --mk: #4a2400; clip-path: none; border: 0; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #f5f7fa, #aeb7c0 60%, #ffffff) 0 0 / 100% 3px no-repeat, linear-gradient(180deg, var(--ml), var(--m)); color: #fff; text-shadow: 0 1px 2px var(--mk), 0 0 3px var(--mk), 0 0 4px color-mix(in srgb, var(--mk) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--md) 50%, transparent), 0 10px 18px -10px rgba(234, 88, 12, .7); }
+/* the clips on the timeline: each kind has its own pool look. The patterns sit in an overlay so thumbnails and handles still work. */
+.clip::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 0; }
+.clip span { z-index: 1; } .clip .edge { z-index: 2; } .clip .kdot { z-index: 3; }
+/* Big Tiles: video */
+.clip.video { background-color: #22d3ee; --ln: #0891b2; } .clip.video::after { opacity: .6; background: linear-gradient(90deg, rgba(240, 253, 255, .8) 1.5px, transparent 1.5px) 0 0 / 14px 100%, linear-gradient(#f0fdff, #f0fdff) 0 0 / 100% 1.5px no-repeat, linear-gradient(#f0fdff, #f0fdff) 0 100% / 100% 1.5px no-repeat; }
+/* Pool Cover: pictures */
+.clip.image { background-color: #5eead4; background-image: radial-gradient(ellipse at 50% 30%, #a5f3fc, #22d3ee 70%); --ln: #0891b2; --cap: #0891b2; } .clip.image::after { background: repeating-linear-gradient(45deg, transparent 0 7px, rgba(8, 145, 178, .38) 7px 8px), repeating-linear-gradient(-45deg, transparent 0 7px, rgba(8, 145, 178, .38) 7px 8px); }
+/* Concrete Deck: sound */
+.clip.audio { background-color: #eff6ff; --ln: #60a5fa; --cap: #3b82f6; color: #0b1640; } .clip.audio::after { background: radial-gradient(circle, rgba(30, 58, 138, .3) .6px, transparent 1px) 0 0 / 5px 4px, radial-gradient(circle, rgba(255, 255, 255, .9) .6px, transparent 1px) 2px 2px / 6px 5px; }
+/* Filter Pleats: text */
+.clip.text { background-color: #fff1e3; --ln: transparent; --cap: #ff7a1a; color: #4a1a03; } .clip.text::after { background: repeating-linear-gradient(90deg, #ff7a1a 0 2px, #ffb36b 2px 4px) 0 0 / 100% 4px no-repeat, repeating-linear-gradient(90deg, #ff7a1a 0 2px, #ffb36b 2px 4px) 0 100% / 100% 4px no-repeat; }
+/* Handrail: shapes */
+.clip.shape { background-color: #fb8c00; background-image: linear-gradient(180deg, #ffc06b, #fb8c00); --ln: transparent; --cap: #c25e00; color: #fff; text-shadow: 0 1px 2px #4a2400, 0 0 3px #4a2400; border-radius: 10px 10px 4px 4px; } .clip.shape::after { background: linear-gradient(180deg, #f5f7fa, #aeb7c0 60%, #ffffff) 0 0 / 100% 3px no-repeat; }
+/* Water Glass: color clips */
+.clip.solid { background-color: #67e8f9; background-image: linear-gradient(180deg, #ecfeff 0 55%, #67e8f9 55%); --ln: #06b6d4; --cap: #06b6d4; color: #083344; font-weight: 900; border-radius: 4px 4px 12px 12px; }
+.clip.sel::after { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .8); }
