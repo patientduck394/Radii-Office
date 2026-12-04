@@ -3,10 +3,10 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'c3149234a45a';
+const VERSION = '66ec64d3e8c4';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
-const CORE = [["/","a3352281cb"],
+const CORE = [["/","a75222874e"],
   ["/404.html","01a3fdf43d"],
   ["/about.html","3402d9359b"],
   ["/amber/","2208faabc8"],
@@ -311,7 +311,7 @@ const CORE = [["/","a3352281cb"],
   ["/imbuer/xl-nav.js?v=20261204b","ac4c001fbd"],
   ["/imbuer/xl-sql.js?v=20261204a","8e06af4e73"],
   ["/imbuer/xl.js?v=20261204b","e44c894353"],
-  ["/index.html","a3352281cb"],
+  ["/index.html","a75222874e"],
   ["/inkpath/","53914abaa4"],
   ["/inkpath/animation.js?v=20261212d","c1b41975a3"],
   ["/inkpath/app.js?v=20261122a","7bb8a668f1"],
@@ -509,13 +509,15 @@ const CORE = [["/","a3352281cb"],
   ["/overshare-link.js?v=20261329a","6b5212db3a"],
   ["/palette/","982f25b00b"],
   ["/palette/index.html","982f25b00b"],
-  ["/pally/","d3b3d0b738"],
+  ["/pally/","bfad2f96a7"],
   ["/pally/app.js?v=2","a5b7ff4bd1"],
-  ["/pally/favicon.svg","3f25effae1"],
-  ["/pally/index.html","d3b3d0b738"],
-  ["/pally/manifest.json","103da2fee3"],
+  ["/pally/apple-touch-icon.png","8d0e11e346"],
+  ["/pally/bg.js?v=1","25df8e14a8"],
+  ["/pally/favicon.svg","3f961ed0c3"],
+  ["/pally/index.html","bfad2f96a7"],
+  ["/pally/manifest.json","d3ec4398b1"],
   ["/pally/render.js?v=1","013cd1c028"],
-  ["/pally/style.css?v=3","2674a50807"],
+  ["/pally/style.css?v=4","dcc445b53a"],
   ["/pally/templates.js?v=2","54ae7ca07d"],
   ["/peeker/","bb249d80d6"],
   ["/peeker/apple-touch-icon.png?v=20261331a","15202393f8"],
