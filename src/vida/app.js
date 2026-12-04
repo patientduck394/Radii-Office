@@ -58,7 +58,7 @@
     return null;
   }
   let drag = null;
-  function setProp(c, prop, v) { const tl = clamp(T - c.start, 0, c.dur); if (autoKey || V.kfList(c, prop).length) V.setKey(c, prop, tl, v); else c.p[prop] = v; }
+  function setProp(c, prop, v) { const tl = clamp(T - c.start, 0, c.dur); if (autoKey || V.kfList(c, prop).length) V.setKey(c, prop, tl, v); else if ((prop === 'w' || prop === 'h') && c.shape) c.shape[prop] = Math.max(2, v); else c.p[prop] = v; }
   $('ov').addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || exporting) return; const r = cv.getBoundingClientRect(), s = r.width / P().w, px = (e.clientX - r.left) / s, py = (e.clientY - r.top) / s; const h = e.target.dataset && e.target.dataset.h, c = selClip();
     if (h && c && c._b) {
@@ -115,8 +115,8 @@
   }
   function addClip(c, at) { if (window.VidaBg) VidaBg.pulse(); c.start = at == null ? T : at; c.track = pickTrack(c.type, c.start, c.dur); P().clips.push(c); sel = c.id; commit(); buildTimeline(); renderInspector(); renderNow(); return c; }
   function addAssetClip(a, at) { const c = V.makeClip(a.type, { asset: a.id, dur: a.type === 'image' ? 5 : Math.max(0.2, a.dur || 5), name: a.name }); return addClip(c, at); }
-  function addText(o) { const t = V.defaultText(); Object.assign(t, o || {}); return addClip(V.makeClip('text', { text: t, dur: 4, animIn: 'fade', animOut: 'fade', name: 'Text' })); }
-  function addShape(kind, o) { const s = V.defaultShape(); s.kind = kind; if (kind === 'circle') { s.w = 260; s.h = 260; } if (kind === 'star') { s.w = 280; s.h = 280; s.fill = '#ff8a1f'; } if (kind === 'tri') { s.w = 280; s.h = 250; s.fill = '#ff8a1f'; } if (kind === 'line') { s.w = 500; s.h = 4; s.fill = '#ffffff'; } if (kind === 'heart') { s.w = 260; s.h = 240; s.fill = '#ff5d73'; } if (kind === 'arrow') { s.w = 420; s.h = 140; s.fill = '#ff8a1f'; } Object.assign(s, o || {}); return addClip(V.makeClip('shape', { shape: s, dur: 4, animIn: 'pop', name: kind })); }
+  function addText(o) { const t = V.defaultText(); Object.assign(t, o || {}); return addClip(V.makeClip('text', { text: t, dur: 4, name: 'Text' })); }
+  function addShape(kind, o) { const s = V.defaultShape(); s.kind = kind; if (kind === 'circle') { s.w = 260; s.h = 260; } if (kind === 'star') { s.w = 280; s.h = 280; s.fill = '#ff8a1f'; } if (kind === 'tri') { s.w = 280; s.h = 250; s.fill = '#ff8a1f'; } if (kind === 'line') { s.w = 500; s.h = 4; s.fill = '#ffffff'; } if (kind === 'heart') { s.w = 260; s.h = 240; s.fill = '#ff5d73'; } if (kind === 'arrow') { s.w = 420; s.h = 140; s.fill = '#ff8a1f'; } Object.assign(s, o || {}); return addClip(V.makeClip('shape', { shape: s, dur: 4, name: kind })); }
 
   // ---------- the left panel ----------
   document.querySelectorAll('#ltabs button').forEach((b) => { b.onclick = () => { ltab = b.dataset.t; document.querySelectorAll('#ltabs button').forEach((x) => x.classList.toggle('on', x === b)); renderLeft(); }; });
@@ -280,7 +280,7 @@
     const nameRow = el('div', 'h', V.icon(c.type === 'solid' ? 'solid' : c.type) + ' ' + esc(c.type) + ' clip'); nameRow.style.display = 'flex'; nameRow.style.gap = '6px'; nameRow.style.alignItems = 'center'; rbody.appendChild(nameRow);
     if (c.type !== 'audio') {
       rbody.appendChild(el('div', 'h', 'Transform'));
-      rbody.appendChild(propRow(c, 'x', -P().w, P().w * 2)); rbody.appendChild(propRow(c, 'y', -P().h, P().h * 2)); rbody.appendChild(propRow(c, 'sc', 0, 4)); rbody.appendChild(propRow(c, 'rot', -360, 360)); rbody.appendChild(propRow(c, 'op', 0, 1));
+      rbody.appendChild(propRow(c, 'x', -P().w, P().w * 2)); rbody.appendChild(propRow(c, 'y', -P().h, P().h * 2)); rbody.appendChild(propRow(c, 'sc', 0, 4)); if (c.type === 'shape') { rbody.appendChild(propRow(c, 'w', 2, 1600)); rbody.appendChild(propRow(c, 'h', 2, 1600)); } rbody.appendChild(propRow(c, 'rot', -360, 360)); rbody.appendChild(propRow(c, 'op', 0, 1));
       const ak = el('p', 'note', 'The orange diamond makes a keyframe at the playhead. Move the playhead, change a value, and Vida animates between the keyframes.'); rbody.appendChild(ak);
     }
     // type-specific
@@ -305,7 +305,7 @@
   function refreshKeyList() {
     const s = document.getElementById('kfsec'), c = selClip(); if (!s || !c) return; Array.from(s.querySelectorAll('.kfrow, .note')).forEach((n) => n.remove()); let any = false;
     Object.keys(c.kf || {}).forEach((pr) => c.kf[pr].forEach((k) => { any = true; const r = el('div', 'kfrow'); r.appendChild(el('span', '', V.PROPS[pr].label.replace('Position ', ''))); const tn = num(r2(k.t), (x) => { k.t = Math.max(0, x); c.kf[pr].sort((a, b) => a.t - b.t); buildTimeline(); touchC(); }, { step: 0.05 }); tn.style.height = '24px'; tn.style.width = '100%'; r.appendChild(tn);
-      const rt = el('div', 'ctl'); const vn = num(r2(k.v), (x) => { k.v = x; touchC(); }, { step: V.PROPS[pr].step }); vn.style.height = '24px'; vn.style.width = '58px'; rt.appendChild(vn); rt.appendChild(sel2(V.EASE_NAMES, k.e, (e) => { k.e = e; touchC(); })); r.appendChild(rt);
+      const rt = el('div', 'ctl'); const vn = num(r2(k.v), (x) => { k.v = x; touchC(); }, { step: V.PROPS[pr].step }); vn.style.height = '24px'; vn.style.width = '58px'; const gb = el('button', 'egb'); gb.title = 'Open the easing graph'; gb.appendChild(miniCurve(k)); gb.onclick = () => easeDialog(c, pr, k); rt.appendChild(gb); rt.appendChild(vn); rt.appendChild(sel2(V.EASE_NAMES, k.e, (e) => { k.e = e; gb.replaceChildren(miniCurve(k)); touchC(); })); r.appendChild(rt);
       const x = el('button', 'x', V.icon('x')); x.title = 'Delete this keyframe'; x.onclick = () => { V.delKey(c, pr, k); buildTimeline(); touchC(); renderInspector(); }; r.appendChild(x); s.appendChild(r); }));
     if (!any) s.appendChild(el('p', 'note', 'No keyframes yet. Click an orange diamond next to a Transform value.'));
   }
@@ -321,10 +321,45 @@
   }
   function shapeSection(c) {
     const s0 = c.shape, s = sec('Shape'); s.appendChild(fr('Kind', sel2([['rect', 'Rectangle'], ['circle', 'Circle'], ['tri', 'Triangle'], ['star', 'Star'], ['heart', 'Heart'], ['arrow', 'Arrow'], ['line', 'Line']], s0.kind, (v) => { s0.kind = v; touchC(); })));
-    s.appendChild(fr('Width', num(Math.round(s0.w), (x) => { s0.w = clamp(x, 2, 6000); touchC(); }))); s.appendChild(fr('Height', num(Math.round(s0.h), (x) => { s0.h = clamp(x, 2, 6000); touchC(); })));
     const f1 = el('input'); f1.type = 'color'; f1.value = /^#/.test(s0.fill) ? s0.fill : '#22d3ee'; f1.oninput = () => { s0.fill = f1.value; touchC(); }; const f2 = el('input'); f2.type = 'color'; f2.value = /^#/.test(s0.fill2) ? s0.fill2 : '#ff8a1f'; const g2 = el('input'); g2.type = 'checkbox'; g2.checked = !!s0.fill2; f2.oninput = () => { if (g2.checked) { s0.fill2 = f2.value; touchC(); } }; g2.onchange = () => { s0.fill2 = g2.checked ? f2.value : ''; touchC(); };
     s.appendChild(fr('Fill', f1)); const gw = el('div', 'ctl'); gw.append(g2, f2); s.appendChild(fr('Gradient to', gw)); s.appendChild(fr('Corners', sld(s0.radius, 0, 300, 1, (v) => { s0.radius = v; touchC(); }))); s.appendChild(fr('Outline', sld(s0.stroke, 0, 40, 0.5, (v) => { s0.stroke = v; touchC(); })));
     const sc = el('input'); sc.type = 'color'; sc.value = s0.strokeColor; sc.oninput = () => { s0.strokeColor = sc.value; touchC(); }; s.appendChild(fr('Outline color', sc)); rbody.appendChild(s);
+  }
+
+
+  // ---------- easing graphs: see the curve between two keyframes, pick a kind and shape it ----------
+  function miniCurve(k) { const cv = el('canvas'); cv.width = 60; cv.height = 40; const g = cv.getContext('2d'), f = V.easeFn(k); let mn = 0, mx = 1; const pts = []; for (let i = 0; i <= 40; i++) { const v = f(i / 40); pts.push(v); mn = Math.min(mn, v); mx = Math.max(mx, v); }
+    g.strokeStyle = '#cbd5e1'; g.lineWidth = 1; g.beginPath(); g.moveTo(4, 36); g.lineTo(56, 36); g.stroke(); g.strokeStyle = '#06b6d4'; g.lineWidth = 2.4; g.lineJoin = 'round'; g.beginPath(); pts.forEach((v, i) => { const x = 4 + i / 40 * 52, y = 34 - (v - mn) / (mx - mn || 1) * 28; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); return cv; }
+  function easeDialog(c, pr, k) {
+    const m = modal('<h2>Easing graph</h2><canvas id="egc" width="900" height="520" style="width:100%;border-radius:16px;border:1px solid var(--line);background:#fff;touch-action:none;display:block;margin-bottom:10px"></canvas><div id="egf"></div><div class="row"><button class="btn" id="egd">Done</button></div>');
+    m.style.width = 'min(640px, 94vw)'; const cv = m.querySelector('#egc'), g = cv.getContext('2d'), form = m.querySelector('#egf'), W = cv.width, H = cv.height, L = 70, R = 740, T0 = 44, B0 = H - 54; let drag = 0, range = [0, 1];
+    const px = (u) => L + u * (R - L), py = (v) => B0 - (v - range[0]) / (range[1] - range[0]) * (B0 - T0), unx = (x) => (x - L) / (R - L), uny = (y) => range[0] + (B0 - y) / (B0 - T0) * (range[1] - range[0]);
+    function buildForm() {
+      form.innerHTML = ''; form.appendChild(fr('Kind', sel2(V.EASE_NAMES, k.e, (v) => { k.e = v; buildForm(); buildTimelineSoon(); touchC(); })));
+      const t = V.EASE_TYPES[k.e]; if (t) { const p = V.easeParams(k); t.ps.forEach(([key, label, lo, hi, st]) => { const w = el('div', 'ctl'), n = num(r2(p[key]), (x) => { k.ep = k.ep || {}; k.ep[key] = x; s.value = x; touchC(); }, { step: st }), s = sld(p[key], lo, hi, st, (x) => { k.ep = k.ep || {}; k.ep[key] = x; n.value = r2(x); touchC(); }); n.style.width = '58px'; w.append(s, n); form.appendChild(fr(label, w)); });
+        const rs = el('button', 'btn', 'Reset this curve'); rs.onclick = () => { k.ep = null; buildForm(); touchC(); }; form.appendChild(rs); }
+      else form.appendChild(el('p', 'note', 'Pick Wave wiggle, Wave loop, Custom curve, Spring, Steps or Power to shape the curve yourself.'));
+    }
+    const buildTimelineSoon = () => { try { buildTimeline(); } catch (e) { } };
+    const t0 = performance.now();
+    function frame(now) {
+      if (!cv.isConnected) return; requestAnimationFrame(frame); const f = V.easeFn(k), pts = []; let mn = 0, mx = 1; for (let i = 0; i <= 200; i++) { const v = f(i / 200); pts.push(v); mn = Math.min(mn, v); mx = Math.max(mx, v); } const pad = (mx - mn) * 0.08; range = [mn - pad, mx + pad];
+      g.clearRect(0, 0, W, H); g.fillStyle = '#f8fcfd'; g.fillRect(0, 0, W, H); g.strokeStyle = '#e2e8f0'; g.lineWidth = 1; g.font = '500 20px Inter, sans-serif'; g.fillStyle = '#94a3b8'; g.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) { const u = i / 4; g.beginPath(); g.moveTo(px(u), T0); g.lineTo(px(u), B0); g.stroke(); } const step = (range[1] - range[0]) > 2.4 ? 1 : 0.5; for (let v = Math.ceil(range[0] / step) * step; v <= range[1] + 1e-6; v += step) { g.beginPath(); g.moveTo(L, py(v)); g.lineTo(R, py(v)); g.strokeStyle = v === 0 || v === 1 ? '#cbd5e1' : '#e2e8f0'; g.stroke(); g.fillText(String(Math.round(v * 100) / 100), L - 10, py(v) + 7); }
+      g.textAlign = 'center'; g.fillText('time between the two keyframes', (L + R) / 2, H - 14);
+      g.strokeStyle = '#06b6d4'; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath(); pts.forEach((v, i) => { const x = px(i / 200), y = py(v); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+      g.fillStyle = '#ffffff'; g.strokeStyle = '#f97316'; g.lineWidth = 5; [[0, 0], [1, 1]].forEach(([u, v]) => { g.beginPath(); g.arc(px(u), py(v), 11, 0, 7); g.fill(); g.stroke(); });
+      if (k.e === 'bezier') { const p = V.easeParams(k); g.strokeStyle = '#fdba74'; g.lineWidth = 3; g.setLineDash([8, 6]); [[0, 0, p.x1, p.y1], [1, 1, p.x2, p.y2]].forEach(([a, b, x, y]) => { g.beginPath(); g.moveTo(px(a), py(b)); g.lineTo(px(x), py(y)); g.stroke(); }); g.setLineDash([]); [[p.x1, p.y1], [p.x2, p.y2]].forEach(([x, y]) => { g.fillStyle = '#f97316'; g.beginPath(); g.arc(px(x), py(y), 14, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(px(x), py(y), 5, 0, 7); g.fill(); }); }
+      const u = ((now - t0) / 1800) % 1.35, uu = Math.min(1, u), v = f(uu); g.fillStyle = '#f97316'; g.beginPath(); g.arc(px(uu), py(v), 10, 0, 7); g.fill(); g.strokeStyle = 'rgba(249,115,22,.35)'; g.lineWidth = 2; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(px(uu), py(v)); g.lineTo(R + 10, py(v)); g.stroke(); g.setLineDash([]);
+      g.fillStyle = '#e2e8f0'; g.fillRect(R + 50, T0, 10, B0 - T0); g.fillStyle = '#06b6d4'; g.beginPath(); g.arc(R + 55, py(v), 18, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '700 16px Inter, sans-serif'; g.fillText('', R + 55, py(v));
+    }
+    requestAnimationFrame(frame);
+    function pt(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+    cv.addEventListener('pointerdown', (e) => { if (k.e !== 'bezier') return; const p = V.easeParams(k), q = pt(e); const d1 = Math.hypot(px(p.x1) - q.x, py(p.y1) - q.y), d2 = Math.hypot(px(p.x2) - q.x, py(p.y2) - q.y); if (Math.min(d1, d2) < 40) { drag = d1 <= d2 ? 1 : 2; cv.setPointerCapture(e.pointerId); } });
+    cv.addEventListener('pointermove', (e) => { if (!drag) return; const q = pt(e); k.ep = Object.assign({}, V.easeParams(k)); const x = clamp(unx(q.x), 0, 1), y = clamp(uny(q.y), -1, 2); if (drag === 1) { k.ep.x1 = r2(x); k.ep.y1 = r2(y); } else { k.ep.x2 = r2(x); k.ep.y2 = r2(y); } buildForm(); touchC(); });
+    cv.addEventListener('pointerup', () => { drag = 0; });
+    m.querySelector('#egd').onclick = () => { closeModal(); refreshKeyList(); };
+    buildForm();
   }
 
   // ---------- canvas settings ----------

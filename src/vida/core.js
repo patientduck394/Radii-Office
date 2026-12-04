@@ -23,6 +23,7 @@
     upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>', video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>', image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/>', audio: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
     text: '<path d="M5 6h14M12 6v13M9 19h6"/>', rect: '<rect x="4" y="6" width="16" height="12" rx="2"/>', circle: '<circle cx="12" cy="12" r="8"/>', tri: '<path d="M12 4 21 20H3z"/>', star: '<path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/>', line: '<path d="M4 18 20 6"/>', solid: '<rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor" stroke="none"/>', arrow: '<path d="M4 12h15M13 6l6 6-6 6"/>', heart: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>', check: '<path d="m5 12 5 5 9-10"/>',
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M3 3l18 18M10 6a9.7 9.7 0 0 1 2-.2c6 0 10 6.2 10 6.2a17 17 0 0 1-3.2 3.7M6.2 7.6A17 17 0 0 0 2 12s4 7 10 7a9.5 9.5 0 0 0 4-.9"/>', mute: '<path d="M11 5 6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6"/>', vol: '<path d="M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    hop: '<rect x="4" y="15" width="16" height="5" rx="2.5"/><path d="M12 12V4M8 8l4-4 4 4"/>', cannon: '<path d="M3 9h11M6 9v11M14 9l7 3M3 20h18"/><circle cx="9" cy="5" r="2"/>', bucket: '<path d="M5 9h14l-2 11H7z"/><path d="M5 9c0-2 3-3 7-3s7 1 7 3"/><path d="M12 3v3"/>',
     drop: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.5"/>',
     cup: '<path d="M6 5h12l-1.6 15H7.6z"/><path d="M9 11h6M13 5l3-3"/>', dodge: '<circle cx="9" cy="14" r="6"/><path d="M3 14h12M9 8v12M17 7l4-2M18 12h4M17 17l4 2"/>', swim: '<circle cx="17" cy="6" r="2.4"/><path d="M4 19c2-1.4 3.5-1.4 5.5 0s3.5 1.4 5.5 0 3.5-1.4 5.5 0M5 14l5-3.5 3.5 2.5 3-2"/>',
     ball: '<circle cx="12" cy="12" r="9"/><path d="M3.5 8.5c4 1.2 8 1.2 17 0M3.5 15.5c4-1.2 8-1.2 17 0M12 3c-3 4-3 14 0 18"/>',
@@ -41,10 +42,36 @@
   };
   V.EASE_NAMES = [['linear', 'Linear'], ['easeIn', 'Ease in'], ['easeOut', 'Ease out'], ['easeInOut', 'Ease in-out'], ['backOut', 'Overshoot'], ['backIn', 'Anticipate'], ['bounce', 'Bounce'], ['elastic', 'Elastic'], ['hold', 'Hold']];
 
+  // more named curves
+  const TAU = Math.PI * 2, c2 = 1.70158 * 1.525;
+  Object.assign(V.EASE, {
+    sineIn: (t) => 1 - Math.cos(t * Math.PI / 2), sineOut: (t) => Math.sin(t * Math.PI / 2), sineInOut: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
+    expoIn: (t) => (t === 0 ? 0 : Math.pow(2, 10 * t - 10)), expoOut: (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
+    circIn: (t) => 1 - Math.sqrt(1 - t * t), circOut: (t) => Math.sqrt(1 - (t - 1) * (t - 1)), smooth: (t) => t * t * t * (t * (6 * t - 15) + 10),
+    backInOut: (t) => (t < 0.5 ? (Math.pow(2 * t, 2) * ((c2 + 1) * 2 * t - c2)) / 2 : (Math.pow(2 * t - 2, 2) * ((c2 + 1) * (2 * t - 2) + c2) + 2) / 2), bounceIn: (t) => 1 - bounce(1 - t)
+  });
+  // curves with settings (each key keeps its own settings in key.ep). ps = [setting, label, min, max, step]
+  const cubic = (x1, y1, x2, y2) => { const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by; const X = (s) => ((ax * s + bx) * s + cx) * s, Y = (s) => ((ay * s + by) * s + cy) * s; return (t) => { if (t <= 0) return 0; if (t >= 1) return 1; let lo = 0, hi = 1, s = t; for (let i = 0; i < 28; i++) { const x = X(s); if (Math.abs(x - t) < 1e-5) break; if (x < t) lo = s; else hi = s; s = (lo + hi) / 2; } return Y(s); }; };
+  const triWave = (p) => 2 / Math.PI * Math.asin(Math.sin(TAU * p)), warp = (p, sk) => Math.pow(p, Math.pow(2, sk * 1.5));
+  V.EASE_TYPES = {
+    wave: { label: 'Wave wiggle', def: { amp: 0.25, wl: 0.5, round: 1, skew: 0 }, ps: [['amp', 'Wave height', -1, 1, 0.01], ['wl', 'Wavelength', 0.1, 1, 0.01], ['round', 'Roundness', 0, 1, 0.01], ['skew', 'Skew', -1, 1, 0.01]],
+      fn: (u, p) => { if (u <= 0 || u >= 1) return u; const n = Math.max(1, Math.round(1 / Math.max(0.05, p.wl))), ph = u * n, q = warp(ph - Math.floor(ph), p.skew); return u + p.amp * V.lerp(triWave(q), Math.sin(TAU * q), p.round); } },
+    waveloop: { label: 'Wave loop', def: { wl: 0.5, round: 1, skew: 0 }, ps: [['wl', 'Wavelength', 0.1, 1, 0.01], ['round', 'Roundness', 0, 1, 0.01], ['skew', 'Skew', -1, 1, 0.01]],
+      fn: (u, p) => { if (u <= 0 || u >= 1) return 0; const n = Math.max(1, Math.round(1 / Math.max(0.05, p.wl))), ph = u * n, q = warp(ph - Math.floor(ph), p.skew); return V.lerp(1 - Math.abs(2 * q - 1), 0.5 - 0.5 * Math.cos(TAU * q), p.round); } },
+    bezier: { label: 'Custom curve', def: { x1: 0.25, y1: 0.1, x2: 0.25, y2: 1 }, ps: [['x1', 'Handle 1 X', 0, 1, 0.01], ['y1', 'Handle 1 Y', -1, 2, 0.01], ['x2', 'Handle 2 X', 0, 1, 0.01], ['y2', 'Handle 2 Y', -1, 2, 0.01]], fn: (u, p) => cubic(p.x1, p.y1, p.x2, p.y2)(u) },
+    spring: { label: 'Spring', def: { damp: 0.4, freq: 3 }, ps: [['damp', 'Damping', 0.05, 1, 0.01], ['freq', 'Bounces', 1, 8, 0.1]],
+      fn: (u, p) => { if (u <= 0) return 0; if (u >= 1) return 1; const k = p.damp * 10 + 2, w = p.freq * TAU, raw = (x) => 1 - Math.exp(-k * x) * Math.cos(w * x); return raw(u) + (1 - raw(1)) * u * u; } },
+    steps: { label: 'Steps', def: { n: 5 }, ps: [['n', 'Steps', 2, 20, 1]], fn: (u, p) => (u >= 1 ? 1 : Math.floor(u * Math.round(p.n)) / Math.round(p.n)) },
+    power: { label: 'Power', def: { p: 3, mode: 2 }, ps: [['p', 'Strength', 1, 8, 0.1], ['mode', 'Mode (0 in, 1 out, 2 both)', 0, 2, 1]], fn: (u, p) => { const e = p.p, m = Math.round(p.mode); return m === 0 ? Math.pow(u, e) : m === 1 ? 1 - Math.pow(1 - u, e) : u < 0.5 ? 0.5 * Math.pow(2 * u, e) : 1 - 0.5 * Math.pow(2 - 2 * u, e); } }
+  };
+  V.easeParams = (k) => Object.assign({}, (V.EASE_TYPES[k.e] || { def: {} }).def, k.ep || {});
+  V.easeFn = (k) => { const t = V.EASE_TYPES[k.e]; if (t) { const p = V.easeParams(k); return (u) => t.fn(u, p); } return V.EASE[k.e] || V.EASE.easeInOut; };
+  V.EASE_NAMES = V.EASE_NAMES.concat([['sineIn', 'Sine in'], ['sineOut', 'Sine out'], ['sineInOut', 'Sine in-out'], ['expoIn', 'Expo in'], ['expoOut', 'Expo out'], ['circIn', 'Circle in'], ['circOut', 'Circle out'], ['smooth', 'Extra smooth'], ['backInOut', 'Overshoot both'], ['bounceIn', 'Bounce in']]).concat(Object.keys(V.EASE_TYPES).map((n) => [n, V.EASE_TYPES[n].label]));
+
   // ---------- clips and keyframes ----------
   // A clip's animatable numbers: x, y (center, in canvas pixels), sc (scale), rot (degrees), op (opacity 0..1).
-  V.PROPS = { x: { label: 'Position X', def: 0, step: 1 }, y: { label: 'Position Y', def: 0, step: 1 }, sc: { label: 'Scale', def: 1, step: 0.01 }, rot: { label: 'Rotation', def: 0, step: 1 }, op: { label: 'Opacity', def: 1, step: 0.01 } };
-  V.base = (clip, prop) => (clip.p[prop] != null ? clip.p[prop] : V.PROPS[prop].def);
+  V.PROPS = { x: { label: 'Position X', def: 0, step: 1 }, y: { label: 'Position Y', def: 0, step: 1 }, sc: { label: 'Scale', def: 1, step: 0.01 }, w: { label: 'Width', def: 100, step: 1 }, h: { label: 'Height', def: 100, step: 1 }, rot: { label: 'Rotation', def: 0, step: 1 }, op: { label: 'Opacity', def: 1, step: 0.01 } };
+  V.base = (clip, prop) => ((prop === 'w' || prop === 'h') && clip.shape ? clip.shape[prop] : clip.p[prop] != null ? clip.p[prop] : V.PROPS[prop].def);
   V.kfList = (clip, prop) => (clip.kf && clip.kf[prop]) || [];
   // value of a property at clip-local time tl: between the two keyframes around it, shaped by the easing of the earlier key
   V.valueAt = (clip, prop, tl) => {
@@ -55,7 +82,7 @@
     if (tl >= last.t) return last.v;
     for (let i = 0; i < ks.length - 1; i++) {
       const a = ks[i], b = ks[i + 1];
-      if (tl >= a.t && tl <= b.t) { const u = (tl - a.t) / Math.max(1e-6, b.t - a.t); return V.lerp(a.v, b.v, (V.EASE[a.e] || V.EASE.easeInOut)(u)); }
+      if (tl >= a.t && tl <= b.t) { const u = (tl - a.t) / Math.max(1e-6, b.t - a.t); return V.lerp(a.v, b.v, V.easeFn(a)(u)); }
     }
     return last.v;
   };

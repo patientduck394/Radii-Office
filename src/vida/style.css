@@ -170,3 +170,8 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: rad
 .gcard kbd { position: absolute; right: 14px; top: 14px; font: 700 11px 'Space Grotesk', sans-serif; color: var(--dim); border: 1px solid var(--line); border-radius: 7px; padding: 2px 7px; }
 .gcard .gpv { width: 100%; height: 66px; display: grid; place-items: center; margin-bottom: 4px; border-radius: 4px; clip-path: polygon(0 0, 100% 0, 94% 100%, 6% 100%); background: linear-gradient(#7ae8fb, #7ae8fb) top / 100% 5px no-repeat, linear-gradient(180deg, #00d9f5, #00c4e6); color: #fff; } .gcard:nth-child(even) .gpv { background: linear-gradient(#ffc189, #ffc189) top / 100% 5px no-repeat, linear-gradient(180deg, #ff9a3d, #f97316); } .gcard .gpv svg { width: 34px; height: 34px; stroke-width: 2; }
 @media (max-width: 700px) { .hubgrid { grid-template-columns: 1fr; } }
+
+/* easing graph button inside a keyframe row */
+.kfrow .egb { flex: none; width: 34px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; display: grid; place-items: center; cursor: pointer; } .kfrow .egb:hover { border-color: var(--cy); } .kfrow .egb canvas { width: 30px; height: 20px; display: block; } .kfrow select { flex: 1; min-width: 0; }
+
+.hubcard { width: min(1000px, 94vw); } .hubgrid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } .gcard .gpv { height: 58px; }

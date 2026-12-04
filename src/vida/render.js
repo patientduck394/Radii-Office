@@ -66,7 +66,7 @@
     if (clip.animIn !== 'none' && ad > 0) m = mix(m, animMods(clip.animIn, clamp(tl / ad, 0, 1), P.w, P.h));
     if (clip.animOut !== 'none' && ad > 0) m = mix(m, animMods(clip.animOut, clamp((d - tl) / ad, 0, 1), P.w, P.h));
     let fade = 1; if (clip.fadeIn > 0) fade = Math.min(fade, clamp(tl / clip.fadeIn, 0, 1)); if (clip.fadeOut > 0) fade = Math.min(fade, clamp((d - tl) / clip.fadeOut, 0, 1));
-    return { x: V.valueAt(clip, 'x', tl) + m.dx, y: V.valueAt(clip, 'y', tl) + m.dy, sc: V.valueAt(clip, 'sc', tl) * m.s, rot: V.valueAt(clip, 'rot', tl) + m.r, op: clamp(V.valueAt(clip, 'op', tl), 0, 1) * m.o * fade, blur: m.b, ch: m.ch, fade: fade, tl: tl };
+    return { x: V.valueAt(clip, 'x', tl) + m.dx, y: V.valueAt(clip, 'y', tl) + m.dy, sc: V.valueAt(clip, 'sc', tl) * m.s, rot: V.valueAt(clip, 'rot', tl) + m.r, op: clamp(V.valueAt(clip, 'op', tl), 0, 1) * m.o * fade, w: clip.type === 'shape' ? V.valueAt(clip, 'w', tl) : 0, h: clip.type === 'shape' ? V.valueAt(clip, 'h', tl) : 0, blur: m.b, ch: m.ch, fade: fade, tl: tl };
   };
 
   // ---------- text and shapes ----------
@@ -104,9 +104,9 @@
     else if (k === 'arrow') { const hw = h * 0.5, sh = h * 0.18; c.moveTo(x, -sh); c.lineTo(w / 2 - hw, -sh); c.lineTo(w / 2 - hw, -hw); c.lineTo(w / 2, 0); c.lineTo(w / 2 - hw, hw); c.lineTo(w / 2 - hw, sh); c.lineTo(x, sh); c.closePath(); }
     else if (k === 'line') { c.moveTo(x, 0); c.lineTo(-x, 0); }
   }
-  function drawShape(c, clip) {
-    const s = clip.shape; clip.p.w = s.w; clip.p.h = s.h; shapePath(c, s.kind, s.w, s.h, s.radius);
-    if (s.kind !== 'line') { if (s.fill2) { const g = c.createLinearGradient(-s.w / 2, -s.h / 2, s.w / 2, s.h / 2); g.addColorStop(0, s.fill); g.addColorStop(1, s.fill2); c.fillStyle = g; } else c.fillStyle = s.fill; c.fill(); }
+  function drawShape(c, clip, sz) {
+    const s = clip.shape, w = sz.w, h = sz.h; shapePath(c, s.kind, w, h, s.radius);
+    if (s.kind !== 'line') { if (s.fill2) { const g = c.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2); g.addColorStop(0, s.fill); g.addColorStop(1, s.fill2); c.fillStyle = g; } else c.fillStyle = s.fill; c.fill(); }
     if (s.stroke > 0 || s.kind === 'line') { c.lineWidth = Math.max(s.stroke, s.kind === 'line' ? 6 : 0); c.strokeStyle = s.kind === 'line' ? s.fill : s.strokeColor; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); }
   }
   const filterOf = (fx, extraBlur) => { const f = []; if (fx.brightness !== 1) f.push('brightness(' + fx.brightness + ')'); if (fx.contrast !== 1) f.push('contrast(' + fx.contrast + ')'); if (fx.saturate !== 1) f.push('saturate(' + fx.saturate + ')'); const bl = (fx.blur || 0) + (extraBlur || 0); if (bl > 0) f.push('blur(' + bl + 'px)'); if (fx.hue) f.push('hue-rotate(' + fx.hue + 'deg)'); if (fx.grayscale) f.push('grayscale(' + fx.grayscale + ')'); if (fx.sepia) f.push('sepia(' + fx.sepia + ')'); if (fx.invert) f.push('invert(' + fx.invert + ')'); return f.length ? f.join(' ') : 'none'; };
@@ -129,10 +129,10 @@
       for (const clip of P.clips) {
         if (clip.track !== ti || clip.type === 'audio' || T < clip.start || T >= clip.start + clip.dur) continue;
         const st = V.stateOf(clip, T); if (st.op <= 0.001) continue;
-        const sz = V.sizeOf(clip); clip._b = { x: st.x, y: st.y, w: sz.w, h: sz.h, sc: st.sc, rot: st.rot };
+        const sz = clip.type === 'shape' ? { w: Math.max(2, st.w), h: Math.max(2, st.h) } : V.sizeOf(clip); clip._b = { x: st.x, y: st.y, w: sz.w, h: sz.h, sc: st.sc, rot: st.rot };
         c.save(); c.globalAlpha = st.op; c.globalCompositeOperation = clip.blend || 'source-over'; c.filter = filterOf(clip.fx, st.blur);
         c.translate(st.x, st.y); c.rotate(st.rot * Math.PI / 180); c.scale(st.sc, st.sc);
-        if (clip.type === 'text') drawText(c, clip, st.ch); else if (clip.type === 'shape') drawShape(c, clip);
+        if (clip.type === 'text') drawText(c, clip, st.ch); else if (clip.type === 'shape') drawShape(c, clip, sz);
         else if (clip.type === 'solid') { c.fillStyle = clip.color || '#22d3ee'; c.fillRect(-P.w / 2, -P.h / 2, P.w, P.h); }
         else { const e = V.mediaEl(clip); if (e && ((e.videoWidth || e.naturalWidth) > 0) && (clip.type === 'image' || e.readyState >= 2)) { if (clip.round) { rr(c, -sz.w / 2, -sz.h / 2, sz.w, sz.h, clip.round); c.clip(); } c.drawImage(e, -sz.w / 2, -sz.h / 2, sz.w, sz.h); } else { c.fillStyle = '#0b2330'; c.fillRect(-sz.w / 2, -sz.h / 2, sz.w, sz.h); } }
         c.restore();

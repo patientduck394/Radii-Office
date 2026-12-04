@@ -8,7 +8,10 @@
     { name: 'Poolshake Bar', desc: 'Pick the right ingredients, blend a Poolshake and serve it to the customer who ordered it.', icon: 'cup', key: 'vida_shake_best', unit: ' coins', go: () => window.GameKit.shake(back) },
     { name: 'Poolside Dodgeball', desc: 'Dodge the throws, grab the loose balls and knock out the other team.', icon: 'dodge', key: 'vida_dodge_best', unit: ' knockouts', go: () => window.GameKit.dodge(back) },
     { name: "Don't Get Splashed", desc: 'Cross a new playground every level, dodge the water and go down the slide to win.', icon: 'drop', key: 'vida_splash_best', unit: ' levels', go: () => window.GameKit.splash(back) },
-    { name: 'Lap Splash', desc: 'Tap left and right to swim, change lanes to dodge floaties, and beat your rivals to the wall.', icon: 'swim', key: 'vida_swim_best', unit: ' points', go: () => window.GameKit.swim(back) }
+    { name: 'Lap Splash', desc: 'Tap left and right to swim, change lanes to dodge floaties, and beat your rivals to the wall.', icon: 'swim', key: 'vida_swim_best', unit: ' points', go: () => window.GameKit.swim(back) },
+    { name: 'Floatie Hopper', desc: 'Hop across the pool from floatie to floatie before you fall in the water.', icon: 'hop', key: 'vida_hop_best', unit: ' crossings', go: () => window.GameKit.hop(back) },
+    { name: 'Cannonball Contest', desc: 'Lock the angle and the power, jump off the board and splash into the target ring.', icon: 'cannon', key: 'vida_cannon_best', unit: ' points', go: () => window.GameKit.cannon(back) },
+    { name: 'Balloon Catch', desc: 'Catch falling water balloons in your bucket and dodge the rocks.', icon: 'bucket', key: 'vida_balloon_best', unit: ' points', go: () => window.GameKit.balloon(back) }
   ];
   function onKey(e) { if (!root) return; e.stopImmediatePropagation(); if (e.type !== 'keydown') return; if (e.key === 'Escape') { close(); return; } const n = +e.key; if (n >= 1 && n <= GAMES.length) { e.preventDefault(); launch(n - 1); } }
   function launch(i) { close(true); GAMES[i].go(); }
