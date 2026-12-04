@@ -35,7 +35,33 @@
   var saveT = 0, thumbT = 0;
   function changed(quiet) { $('undo').disabled = hpos <= 0; $('redo').disabled = hpos >= hist.length - 1; clearTimeout(saveT); saveT = setTimeout(save, 600); clearTimeout(thumbT); thumbT = setTimeout(drawPages, 350); }
   function idb() { return new Promise(function (ok, no) { var r = indexedDB.open('palette', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }
-  async function save() { try { var d = await idb(); d.transaction('kv', 'readwrite').objectStore('kv').put(JSON.stringify({ doc: doc, IMG: IMG, uploads: uploads }), 'doc'); } catch (e) { } }
+  var curId = PL.uid(), designs = [], thumbT2 = 0;
+  async function kvPut(k, v) { var d = await idb(); return new Promise(function (ok) { var t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = ok; }); }
+  async function kvGet(k) { var d = await idb(); return new Promise(function (ok) { var q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; }); }
+  async function kvDel(k) { var d = await idb(); return new Promise(function (ok) { var t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = ok; t.onerror = ok; }); }
+  function entry() { var e = designs.filter(function (x) { return x.id === curId; })[0]; if (!e) { e = { id: curId }; designs.unshift(e); } return e; }
+  async function save() {
+    try {
+      var p = doc.pages[0], e = entry(); e.name = doc.name || 'Untitled design'; e.w = p.w; e.h = p.h; e.updated = Date.now(); e.pages = doc.pages.length;
+      await kvPut('d:' + curId, JSON.stringify({ doc: doc, IMG: IMG, uploads: uploads, fonts: RadiiFonts.used(fontNames()) }));
+      await kvPut('designs', JSON.stringify(designs));
+      clearTimeout(thumbT2); thumbT2 = setTimeout(makeThumb, 1200);
+    } catch (e) { }
+  }
+  function fontNames() { var o = []; doc.pages.forEach(function (p) { p.els.forEach(function (e) { if (e.type === 'text' && e.font) o.push(e.font); }); }); return o; }
+  async function makeThumb() { try { var p = doc.pages[0], k = 360 / Math.max(p.w, p.h), cv = await PL.renderPage(p, k, imgSrc), c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; var x = c2.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c2.width, c2.height); x.drawImage(cv, 0, 0); entry().thumb = c2.toDataURL('image/jpeg', 0.72); await kvPut('designs', JSON.stringify(designs)); } catch (e) { } }
+  async function loadDesigns() {
+    var raw = await kvGet('designs'); designs = raw ? JSON.parse(raw) : [];
+    if (!designs.length) { var old = await kvGet('doc'); if (old) { var o = JSON.parse(old); if (o && o.doc && o.doc.pages) { var id = PL.uid(); await kvPut('d:' + id, old); designs = [{ id: id, name: o.doc.name || 'Untitled design', w: o.doc.pages[0].w, h: o.doc.pages[0].h, updated: Date.now(), pages: o.doc.pages.length }]; await kvPut('designs', JSON.stringify(designs)); } } }
+    return designs;
+  }
+  async function openDesign(id) {
+    var raw = await kvGet('d:' + id); if (!raw) { toast('That design could not be found.'); return; }
+    var o = JSON.parse(raw); if (o.fonts) await RadiiFonts.adopt(o.fonts);
+    curId = id; doc = o.doc; IMG = o.IMG || {}; uploads = o.uploads || []; Object.keys(IMG).forEach(function (k) { PL.loadImg(k, IMG[k]); }); sel = []; hist = [snap()]; hpos = 0; $('title').value = doc.name || ''; renderAll(); fit(); changedQuiet();
+  }
+  function changedQuiet() { $('undo').disabled = true; $('redo').disabled = true; }
+  async function deleteDesign(id) { designs = designs.filter(function (x) { return x.id !== id; }); await kvDel('d:' + id); await kvPut('designs', JSON.stringify(designs)); }
   async function load() { try { var d = await idb(); return await new Promise(function (ok) { var q = d.transaction('kv').objectStore('kv').get('doc'); q.onsuccess = function () { ok(q.result ? JSON.parse(q.result) : null); }; q.onerror = function () { ok(null); }; }); } catch (e) { return null; } }
 
   // ---------- drawing the page ----------
@@ -189,7 +215,7 @@
     if (!list.length) { var g0 = grp(); g0.appendChild(el('span', 'lab', 'Background')); colorIn(g0, (pg().bg || {}).c || '#ffffff', function (v, c) { pg().bg = { t: 'solid', c: v }; drawPage(); if (c) commit(); }, 'Page color'); var g1 = grp(); g1.appendChild(el('span', 'hint', pg().w + ' x ' + pg().h + ' px. Click something to edit it, or add from the left.')); return; }
     var kind = list.every(function (x) { return x.type === list[0].type; }) ? list[0].type : 'mixed';
     if (kind === 'text') {
-      var g = grp(), fs = el('select'); PL.FONTS.forEach(function (f) { var o = el('option', '', f[0]); o.value = f[0]; o.style.fontFamily = f[1]; if (f[0] === e.font) o.selected = true; fs.appendChild(o); }); fs.addEventListener('change', function () { setProps({ font: fs.value }); }); g.appendChild(fs);
+      var g = grp(), fs = el('select'); PL.FONTS.forEach(function (f) { var o = el('option', '', f[0]); o.value = f[0]; o.style.fontFamily = f[1]; if (f[0] === e.font) o.selected = true; fs.appendChild(o); }); fs.addEventListener('change', function () { setProps({ font: fs.value }); }); g.appendChild(fs); var fb = el('button', 'btn sm', 'Fonts…'); fb.type = 'button'; fb.title = 'Add your own fonts'; fb.addEventListener('click', function () { RadiiFonts.dialog(); }); g.appendChild(fb);
       numIn(g, e.size, 6, 600, function (v, c) { setProps({ size: v }, !c); }, 'Font size');
       var g2 = grp(); colorIn(g2, typeof e.color === 'string' ? e.color : '#000000', function (v, c) { setProps({ color: v }, !c); }, 'Text color');
       ibtn(g2, 'bold', 'Bold', function () { setProps({ bold: !e.bold }); drawBar(); }, e.bold); ibtn(g2, 'italic', 'Italic', function () { setProps({ italic: !e.italic }); drawBar(); }, e.italic); ibtn(g2, 'underline', 'Underline', function () { setProps({ underline: !e.underline }); drawBar(); }, e.underline); ibtn(g2, 'caps', 'Capital letters', function () { setProps({ upper: !e.upper }); drawBar(); }, e.upper);
@@ -282,12 +308,12 @@
       if (isNew) { var tp = el('div', 'row'); var rs = el('button', 'btn', 'Open a saved design'); rs.type = 'button'; rs.addEventListener('click', function () { close(); $('openfile').click(); }); tp.appendChild(rs); d.appendChild(tp); }
     });
   }
-  function applySize(w, h, fresh) { var p = pg(); if (fresh) { doc.pages = [PL.page(w, h)]; doc.cur = 0; } else { var sx = w / p.w, sy = h / p.h, k = Math.min(sx, sy); p.els.forEach(function (e) { e.x *= sx; e.y *= sy; e.w *= sx; e.h *= sy; if (e.type === 'text') { e.size = +(e.size * k).toFixed(1); e.h = e.size * 1.3; } }); p.w = w; p.h = h; } sel = []; commitAll(); }
+  function applySize(w, h, fresh) { var p = pg(); if (fresh) { hideHome(); curId = PL.uid(); doc.name = 'Untitled design'; $('title').value = doc.name; IMG = {}; uploads = []; doc.pages = [PL.page(w, h)]; doc.cur = 0; } else { var sx = w / p.w, sy = h / p.h, k = Math.min(sx, sy); p.els.forEach(function (e) { e.x *= sx; e.y *= sy; e.w *= sx; e.h *= sy; if (e.type === 'text') { e.size = +(e.size * k).toFixed(1); e.h = e.size * 1.3; } }); p.w = w; p.h = h; } sel = []; commitAll(); }
 
   // ---------- download, open ----------
   function download(kind) {
     var base = (doc.name || 'design').replace(/[^\w -]+/g, '').trim() || 'design';
-    if (kind === 'json') { var blob = new Blob([JSON.stringify({ format: 'palette', version: 1, doc: doc, IMG: usedImages(), uploads: [] })], { type: 'application/json' }); save2(blob, base + '.palette'); return; }
+    if (kind === 'json') { var blob = new Blob([JSON.stringify({ format: 'pally', version: 1, doc: doc, IMG: usedImages(), uploads: [], fonts: RadiiFonts.used(fontNames()) })], { type: 'application/json' }); save2(blob, base + '.pally'); return; }
     if (kind === 'pdf') { printPdf(); return; }
     var scale = kind === 'png2' ? 2 : 1, mime = kind === 'jpg' ? 'image/jpeg' : 'image/png';
     PL.renderPage(pg(), scale, imgSrc).then(function (cv) { if (kind === 'jpg') { var c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; var x = c2.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c2.width, c2.height); x.drawImage(cv, 0, 0); cv = c2; } cv.toBlob(function (b) { save2(b, base + (doc.pages.length > 1 ? '-' + (doc.cur + 1) : '') + (kind === 'jpg' ? '.jpg' : '.png')); }, mime, 0.92); });
@@ -295,7 +321,7 @@
   function usedImages() { var o = {}; doc.pages.forEach(function (p) { p.els.forEach(function (e) { if (e.type === 'image' && IMG[e.img]) o[e.img] = IMG[e.img]; }); }); return o; }
   function save2(blob, name) { var a = el('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('Downloaded ' + name + '!'); }
   async function printPdf() { var w = window.open('', '_blank'); if (!w) { toast('Allow pop-ups to print or save as PDF.'); return; } var imgs = []; for (var i = 0; i < doc.pages.length; i++) { var cv = await PL.renderPage(doc.pages[i], 1.5, imgSrc); imgs.push([cv.toDataURL('image/png'), doc.pages[i].w, doc.pages[i].h]); } w.document.write('<!doctype html><title>' + esc(doc.name) + '</title><style>@page{margin:0;size:' + imgs[0][1] + 'px ' + imgs[0][2] + 'px}body{margin:0}img{display:block;width:' + imgs[0][1] + 'px;height:' + imgs[0][2] + 'px;page-break-after:always}</style>' + imgs.map(function (m) { return '<img src="' + m[0] + '">'; }).join('')); w.document.close(); setTimeout(function () { w.focus(); w.print(); }, 500); }
-  function openFile(f) { var fr = new FileReader(); fr.onload = function () { try { var o = JSON.parse(fr.result); if (!o || o.format !== 'palette') throw new Error('not a design'); doc = o.doc; IMG = o.IMG || {}; uploads = []; doc.cur = 0; sel = []; $('title').value = doc.name; Object.keys(IMG).forEach(function (k) { PL.loadImg(k, IMG[k]); }); hist = []; hpos = -1; commitAll(); toast('Opened ' + doc.name + '!'); } catch (e) { toast('That file is not a Palette design.'); } }; fr.readAsText(f); }
+  function openFile(f) { var fr = new FileReader(); fr.onload = function () { try { var o = JSON.parse(fr.result); if (!o || (o.format !== 'pally' && o.format !== 'palette')) throw new Error('not a design'); if (o.fonts) RadiiFonts.adopt(o.fonts); curId = PL.uid(); hideHome(); doc = o.doc; IMG = o.IMG || {}; uploads = []; doc.cur = 0; sel = []; $('title').value = doc.name; Object.keys(IMG).forEach(function (k) { PL.loadImg(k, IMG[k]); }); hist = []; hpos = -1; commitAll(); toast('Opened ' + doc.name + '!'); } catch (e) { toast('That file is not a Palette design.'); } }; fr.readAsText(f); }
 
   // ---------- wiring ----------
   $('undo').addEventListener('click', undo); $('redo').addEventListener('click', redo); $('resize').addEventListener('click', function () { sizeDialog(false); });
@@ -316,10 +342,59 @@
   window.addEventListener('resize', function () { layoutPage(); drawSel(); });
   function renderAll() { drawRail(); renderPanel(); drawPage(); drawSel(); drawBar(); drawPages(); }
   window.Palette = { doc: function () { return doc; }, IMG: function () { return IMG; }, sel: function () { return sel; }, select: function (ids) { sel = ids; drawSel(); drawBar(); renderLayers(); }, addText: addText, addShape: addShape, addEl: addEl, undo: undo, redo: redo, commit: commit, fit: fit, drawPage: drawPage, download: download, setProps: setProps, render: renderAll, applySize: applySize };
-  // start: restore the last design, or ask what to design
+  // ---------- Home: the first screen (create, search, templates, your designs) ----------
+  ICON.home = '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'; ICON.folder = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'; ICON.fontA = '<path d="M5 19l5-14 5 14M7 14h6M17 9h3M18.5 9v10"/>'; ICON.search = '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'; ICON.x = '<path d="M6 6l12 12M18 6L6 18"/>';
+  var homeView = 'home', homeQ = '';
+  function ago(t) { var s = Math.max(1, (Date.now() - t) / 1000); if (s < 60) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago'; return Math.round(s / 86400) + ' d ago'; }
+  var HUES = [['#22d3ee', '#0891b2'], ['#38bdf8', '#2563eb'], ['#fb923c', '#ea580c'], ['#67e8f9', '#06b6d4'], ['#60a5fa', '#1d4ed8'], ['#fdba74', '#f97316']];
+  function typeTile(s, i) {
+    var b = el('button', 'ht'), k = 44 / Math.max(s[1], s[2]), w = Math.max(14, Math.round(s[1] * k)), h = Math.max(14, Math.round(s[2] * k)), c = HUES[i % HUES.length];
+    b.type = 'button'; b.innerHTML = '<span class="hti"><svg viewBox="0 0 56 56"><defs><linearGradient id="hg' + i + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs><rect x="' + (28 - w / 2) + '" y="' + (28 - h / 2) + '" width="' + w + '" height="' + h + '" rx="4" fill="url(#hg' + i + ')"/><path d="M' + (28 - w / 2 + 5) + ' ' + (28 - h / 2 + 8) + 'h' + Math.max(4, w - 14) + 'M' + (28 - w / 2 + 5) + ' ' + (28 - h / 2 + 14) + 'h' + Math.max(3, (w - 14) / 2) + '" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/></svg></span><span class="htn">' + esc(s[0]) + '</span>';
+    b.addEventListener('click', function () { newDesign(s[1], s[2]); }); return b;
+  }
+  function newDesign(w, h, tpl) { applySize(w, h, true); if (tpl) { doc.name = tpl[0]; $('title').value = doc.name; doc.pages[0] = Object.assign(tpl[2](w, h), { id: doc.pages[0].id }); } hideHome(); hist = [snap()]; hpos = 0; renderAll(); fit(); changed(); }
+  function designCard(d) {
+    var c = el('div', 'dc'), b = el('button', 'dct'); b.type = 'button'; b.style.aspectRatio = '4/3';
+    if (d.thumb) b.innerHTML = '<img alt="" src="' + d.thumb + '">'; else b.innerHTML = '<span class="dcn">' + esc((d.name || 'U').slice(0, 1).toUpperCase()) + '</span>';
+    b.addEventListener('click', async function () { await openDesign(d.id); hideHome(); setTimeout(fit, 30); });
+    var x = el('button', 'dcx', ico('x')); x.type = 'button'; x.title = 'Delete this design'; x.addEventListener('click', async function (e) { e.stopPropagation(); if (confirm('Delete "' + (d.name || 'Untitled') + '"?')) { await deleteDesign(d.id); renderHome(); } });
+    c.appendChild(b); c.appendChild(x); c.appendChild(el('b', 'dcname', esc(d.name || 'Untitled design'))); c.appendChild(el('span', 'dcmeta', esc(d.w + ' x ' + d.h) + ' · ' + ago(d.updated || Date.now()))); return c;
+  }
+  function tplGrid(list) {
+    var g = el('div', 'tg'); list.forEach(function (tp) { var s = PL.SIZES[tp[1]], b = el('button', 'tgt'); b.type = 'button'; b.title = tp[0]; var cv = document.createElement('canvas'); PL.renderPage(tp[2](s[1], s[2]), Math.min(220 / s[1], 220 / s[2]), function () { return null; }).then(function (c) { cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); }); b.appendChild(cv); var w = el('div', 'tgc'); w.appendChild(b); w.appendChild(el('b', 'dcname', esc(tp[0]))); b.addEventListener('click', function () { newDesign(s[1], s[2], tp); }); g.appendChild(w); }); return g;
+  }
+  function renderHome() {
+    var H = $('home'), q = homeQ.trim().toLowerCase();
+    var items = [['create', 'Create', 'plus'], ['home', 'Home', 'home'], ['projects', 'Projects', 'folder'], ['templates', 'Templates', 'templates'], ['fonts', 'Fonts', 'fontA']];
+    H.innerHTML = ''; var rail = el('nav', 'hrail');
+    items.forEach(function (t) { var b = el('button', (homeView === t[0] ? 'on ' : '') + (t[0] === 'create' ? 'mk' : ''), '<span class="ri">' + ico(t[2]) + '</span><span>' + t[1] + '</span>'); b.type = 'button'; b.addEventListener('click', function () { if (t[0] === 'create') sizeDialog(true); else if (t[0] === 'fonts') RadiiFonts.dialog(); else { homeView = t[0]; renderHome(); } }); rail.appendChild(b); });
+    var main = el('main', 'hmain'), hero = el('div', 'hhero');
+    hero.innerHTML = '<h1>What will you <i>Pally</i> today?</h1>';
+    var pills = el('div', 'hpills'); [['home', 'Home', 'home'], ['templates', 'Templates', 'templates']].forEach(function (t) { var b = el('button', 'hp' + (homeView === t[0] || (homeView === 'projects' && t[0] === 'home') ? ' on' : ''), ico(t[2]) + t[1]); b.type = 'button'; b.addEventListener('click', function () { homeView = t[0]; renderHome(); }); pills.appendChild(b); }); hero.appendChild(pills);
+    var sb = el('label', 'hsearch', ico('search')); var inp = el('input'); inp.type = 'search'; inp.placeholder = 'Search designs, sizes and templates'; inp.value = homeQ; inp.setAttribute('aria-label', 'Search'); sb.appendChild(inp); hero.appendChild(sb);
+    inp.addEventListener('input', function () { homeQ = inp.value; var pos = inp.selectionStart; renderHome(); var n = $('home').querySelector('.hsearch input'); n.focus(); n.setSelectionRange(pos, pos); });
+    main.appendChild(hero); var body = el('div', 'hbody');
+    var sizes = PL.SIZES.map(function (s, i) { return [s, i]; }).filter(function (p) { return !q || p[0][0].toLowerCase().indexOf(q) >= 0; });
+    var mine = designs.slice().sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); }).filter(function (d) { return !q || (d.name || '').toLowerCase().indexOf(q) >= 0; });
+    var tpls = PL.TEMPLATES.filter(function (t) { return !q || t[0].toLowerCase().indexOf(q) >= 0; });
+    if (homeView === 'templates') { body.appendChild(el('h2', '', q ? 'Templates for "' + esc(homeQ) + '"' : 'Templates')); body.appendChild(tpls.length ? tplGrid(tpls) : el('p', 'hnone', 'No templates match that.')); }
+    else if (homeView === 'projects') { body.appendChild(el('h2', '', 'Your designs')); if (mine.length) { var g = el('div', 'dg'); mine.forEach(function (d) { g.appendChild(designCard(d)); }); body.appendChild(g); } else body.appendChild(el('p', 'hnone', q ? 'Nothing matches that.' : 'Nothing here yet. Press Create to start!')); }
+    else {
+      if (sizes.length) { var row = el('div', 'hrow'); sizes.forEach(function (p) { row.appendChild(typeTile(p[0], p[1])); }); body.appendChild(row); }
+      if (!q || mine.length) { var hh = el('div', 'hh'); hh.appendChild(el('h2', '', 'Continue designing')); var sa = el('button', 'hlink', 'See all'); sa.type = 'button'; sa.addEventListener('click', function () { homeView = 'projects'; renderHome(); }); hh.appendChild(sa); body.appendChild(hh); if (mine.length) { var g2 = el('div', 'dg'); mine.slice(0, q ? 24 : 6).forEach(function (d) { g2.appendChild(designCard(d)); }); body.appendChild(g2); } else { var em = el('div', 'hempty', '<b>Your designs show up here</b><span>Pick a size above to start your first one!</span>'); body.appendChild(em); } }
+      if (q && tpls.length) { body.appendChild(el('h2', '', 'Templates')); body.appendChild(tplGrid(tpls)); }
+      if (!q) { body.appendChild(el('h2', '', 'Start from a template')); body.appendChild(tplGrid(PL.TEMPLATES.slice(0, 6))); }
+    }
+    main.appendChild(body); H.appendChild(rail); H.appendChild(main);
+  }
+  function showHome() { renderHome(); $('home').hidden = false; }
+  function hideHome() { $('home').hidden = true; }
+  $('gohome').addEventListener('click', async function () { await save(); await loadDesigns(); homeView = 'home'; showHome(); });
+  window.Pally = window.Palette;
+  // start: show Home (your designs are listed there), with an empty page waiting behind it
   (async function () {
-    hydrate(); drawRail(); var saved = await load();
-    if (saved && saved.doc && saved.doc.pages && saved.doc.pages.length) { doc = saved.doc; IMG = saved.IMG || {}; uploads = saved.uploads || []; Object.keys(IMG).forEach(function (k) { PL.loadImg(k, IMG[k]); }); $('title').value = doc.name; renderAll(); hist = [snap()]; hpos = 0; changed(); setTimeout(fit, 30); }
-    else { renderAll(); hist = [snap()]; hpos = 0; changed(); setTimeout(function () { fit(); sizeDialog(true); }, 30); }
+    hydrate(); drawRail(); await RadiiFonts.ready(); await loadDesigns(); renderAll(); hist = [snap()]; hpos = 0; changedQuiet(); setTimeout(fit, 30);
+    RadiiFonts.onChange(function () { drawPage(); drawBar(); });
+    showHome();
   })();
 })();

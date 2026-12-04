@@ -71,6 +71,7 @@
 
   // ---------- text and shapes ----------
   V.FONTS = [['Sans', 'system-ui, -apple-system, "Segoe UI", sans-serif'], ['Rounded', '"Trebuchet MS", "Arial Rounded MT Bold", sans-serif'], ['Serif', 'Georgia, "Times New Roman", serif'], ['Mono', 'ui-monospace, Menlo, Consolas, monospace'], ['Display', 'Impact, "Arial Narrow Bold", "Haettenschweiler", sans-serif'], ['Script', '"Brush Script MT", "Segoe Script", cursive']];
+  if (window.RadiiFonts) { RadiiFonts.attach(V.FONTS); }
   const fontStack = (n) => (V.FONTS.find((f) => f[0] === n) || V.FONTS[0])[1];
   V.defaultText = () => ({ text: 'Your text', font: 'Sans', size: 96, color: '#ffffff', bold: true, italic: false, align: 'center', stroke: 0, strokeColor: '#000000', shadow: 0, bg: '', bgPad: 22, bgRadius: 14, spacing: 0, lineH: 1.2 });
   V.defaultShape = () => ({ kind: 'rect', w: 360, h: 220, fill: '#22d3ee', fill2: '', stroke: 0, strokeColor: '#ffffff', radius: 0 });

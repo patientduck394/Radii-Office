@@ -2148,3 +2148,30 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 
 /* ---------- Keydown chips in cells scale with the sheet's zoom (borders, padding and shadows too) and fit the row (--fit is set by fitChips) ---------- */
 #grid td .ct > :is(span, mark)[class] { zoom: calc(var(--z, 1) * var(--fit, 1)); font-size: calc(1em / (var(--z, 1) * var(--fit, 1))); }
+
+/* the graphical F4: a lock and a switch for what it fixes, next to the formula bar's buttons */
+#fx-fix, #fx-fixmode { height: 24px; border: 1px solid var(--line, #d4d4d8); background: transparent; border-radius: 6px; cursor: pointer; color: inherit; } #fx-fix { width: 28px; display: inline-grid; place-items: center; } #fx-fixmode { padding: 0 6px; font: 700 10.5px ui-monospace, Menlo, monospace; }
+#fx-fix.on { background: #fde68a; border-color: #f59e0b; color: #78350f; }
+
+/* data range: header arrows, sorted-view bar, form view */
+.dr-arrow { position: absolute; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 4px; background: rgba(14,116,144,.14); color: #0e7490; font-size: 11px; line-height: 16px; cursor: pointer; pointer-events: auto; }
+.dr-arrow:hover { background: rgba(14,116,144,.3); }
+#dr-bar { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 90; display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: #0e7490; color: #fff; border-radius: 10px; font: 600 13px system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+#dr-bar button { border: 0; border-radius: 7px; padding: 5px 10px; background: #fff; color: #0e7490; font-weight: 700; cursor: pointer; }
+.dr-cols { width: 100%; font-size: 13px; border-collapse: collapse; } .dr-cols td { padding: 2px 4px; } .fv-nav { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+
+/* named dropdown lists and click buttons */
+#xl-pick { position: absolute; z-index: 30; min-width: 190px; max-height: 280px; display: flex; flex-direction: column; background: #fff; color: #1e293b; border: 1px solid #94a3b8; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.2); overflow: hidden; font: 13px system-ui, sans-serif; }
+#xl-pick .xl-f { margin: 6px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; } #xl-pick .xl-list { overflow: auto; padding: 0 4px 6px; }
+#xl-pick button { display: flex; width: 100%; justify-content: space-between; gap: 10px; text-align: left; border: 0; background: none; padding: 5px 8px; border-radius: 5px; cursor: pointer; color: inherit; font: inherit; } #xl-pick button:hover { background: #e0f2fe; } #xl-pick small { opacity: .5; }
+#xl-pick .xl-g { padding: 6px 8px 2px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #64748b; } #xl-pick .xl-b { font-weight: 700; color: #0e7490; } #xl-pick .xl-e { padding: 10px; color: #64748b; }
+.xl-rx { position: absolute; height: 20px; min-width: 20px; padding: 0 7px; border: 0; border-radius: 10px; background: #0e7490; color: #fff; font: 700 11px system-ui, sans-serif; cursor: pointer; pointer-events: auto; }
+.xl-rx:hover { background: #155e75; }
+
+/* sidebar sections, sheet browser */
+.xl-fold { cursor: pointer; user-select: none; display: flex; justify-content: space-between; align-items: center; } .xl-fold::after { content: '▾'; opacity: .55; font-size: 10px; } .xl-fold.shut::after { content: '▸'; }
+.xl-fold .xl-br { margin-left: auto; margin-right: 8px; font-size: 10px; text-decoration: underline; opacity: .8; }
+.xl-sheets, #xl-side .pad-stack { max-height: 220px; overflow: auto; } .xl-sg { padding: 4px 10px 0; font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: .6; } .pad-btn.xl-on { outline: 2px solid #22d3ee; outline-offset: -2px; }
+.xl-fq { width: calc(100% - 12px); margin: 2px 6px; padding: 4px 8px; border-radius: 6px; border: 1px solid #94a3b8; font: 12px system-ui; } .xl-fl { display: flex; flex-wrap: wrap; gap: 3px; padding: 4px 6px; } .xl-fn { padding: 2px 6px; border: 1px solid #94a3b8; border-radius: 5px; background: rgba(255,255,255,.7); font: 11px ui-monospace, Menlo, monospace; cursor: pointer; }
+.sb-g { font-weight: 700; margin: 10px 0 4px; } .sb-r { display: flex; gap: 8px; align-items: center; margin-bottom: 3px; } .sb-r > button:first-child { flex: 1; text-align: left; border: 0; background: none; font: 600 13px system-ui; cursor: pointer; color: inherit; } .sb-r.closed > button:first-child { opacity: .45; } .sb-r small { opacity: .55; } .sb-grp { width: 110px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font: 12px system-ui; }
+#xl-browse { flex: none; width: 28px; height: 28px; margin-right: 6px; display: inline-grid; place-items: center; border: 1px solid var(--line, #cbd5e1); border-radius: 8px; background: transparent; color: inherit; cursor: pointer; } #xl-browse:hover { background: rgba(6, 182, 212, .16); }

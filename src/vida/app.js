@@ -18,6 +18,7 @@
 
   // ---------- redraw plumbing ----------
   let rf = 0; const requestRender = () => { if (rf) return; rf = requestAnimationFrame(() => { rf = 0; renderNow(); }); };
+  if (window.RadiiFonts) RadiiFonts.onChange(() => { try { renderNow(); if (typeof renderInspector === 'function') renderInspector(); } catch (e) { } });
   function renderNow() { V.drawFrame(cx, T); drawOverlay(); updateTime(); }
   V.onSeeked = requestRender;
   let snapTm = 0; const commitSoon = () => { V.autosave(); clearTimeout(snapTm); snapTm = setTimeout(() => V.snap(), 350); };
@@ -442,7 +443,7 @@
   function refreshInspectorValues(force) { if (!force && document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && rbody.contains(document.activeElement)) { valueRefs.forEach((f) => f()); return; } valueRefs.forEach((f) => f()); }
   function textSection(c) {
     const t = c.text, s = sec('Text'); const ta = el('textarea'); ta.value = t.text; ta.oninput = () => { t.text = ta.value; buildTimeline(); touchC(); }; s.appendChild(fr('Words', ta));
-    s.appendChild(fr('Font', sel2(V.FONTS.map((f) => [f[0], f[0]]), t.font, (v) => { t.font = v; touchC(); }))); s.appendChild(fr('Size', (() => { const w = el('div', 'ctl'); const n = num(t.size, (x) => { t.size = clamp(x, 6, 600); touchC(); }); w.appendChild(sld(t.size, 12, 400, 1, (x) => { t.size = x; n.value = x; touchC(); })); n.classList.add('num'); w.appendChild(n); return w; })()));
+    s.appendChild(fr('Font', (() => { const w = el('div', 'ctl'); w.appendChild(sel2(V.FONTS.map((f) => [f[0], f[0]]), t.font, (v) => { t.font = v; touchC(); })); const fb = el('button', 'btn sm', 'Fonts…'); fb.type = 'button'; fb.title = 'Add your own fonts'; fb.onclick = () => RadiiFonts.dialog(); w.appendChild(fb); return w; })())); s.appendChild(fr('Size', (() => { const w = el('div', 'ctl'); const n = num(t.size, (x) => { t.size = clamp(x, 6, 600); touchC(); }); w.appendChild(sld(t.size, 12, 400, 1, (x) => { t.size = x; n.value = x; touchC(); })); n.classList.add('num'); w.appendChild(n); return w; })()));
     const col = el('input'); col.type = 'color'; col.value = /^#/.test(t.color) ? t.color : '#ffffff'; col.oninput = () => { t.color = col.value; touchC(); }; s.appendChild(fr('Color', col));
     const st = el('div', 'seg'); [['bold', 'B'], ['italic', 'I']].forEach(([k, l]) => { const b = el('button', t[k] ? 'on' : '', l); b.style.fontWeight = k === 'bold' ? 900 : 600; if (k === 'italic') b.style.fontStyle = 'italic'; b.onclick = () => { t[k] = !t[k]; b.classList.toggle('on', t[k]); touchC(); }; st.appendChild(b); }); ['left', 'center', 'right'].forEach((a) => { const b = el('button', t.align === a ? 'on' : '', a[0].toUpperCase()); b.title = 'Align ' + a; b.onclick = () => { t.align = a; Array.from(st.children).forEach((x) => { if (x.title && x.title.startsWith('Align')) x.classList.toggle('on', x === b); }); touchC(); }; st.appendChild(b); }); s.appendChild(fr('Style', st));
     s.appendChild(fr('Spacing', sld(t.spacing || 0, -5, 40, 0.5, (v) => { t.spacing = v; touchC(); }))); s.appendChild(fr('Outline', sld(t.stroke, 0, 30, 0.5, (v) => { t.stroke = v; touchC(); })));
@@ -542,7 +543,7 @@
   // ---------- files ----------
   $('save').onclick = async () => { toast('Packing the project...'); const j = await V.toFile(); download(new Blob([j], { type: 'application/json' }), (P().name || 'project') + '.vida'); toast('Saved ' + Math.round(j.length / 1048576 * 10) / 10 + ' MB'); };
   $('open').onclick = () => $('openfile').click();
-  $('openfile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (o.format !== 'vida') throw 0; loadProject(o.project, o.assets || []); toast('Opened ' + f.name); } catch (x) { toast('That is not a Vida project'); } }; r.readAsText(f); };
+  $('openfile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (o.format !== 'vida') throw 0; if (window.RadiiFonts && o.fonts) RadiiFonts.adopt(o.fonts); loadProject(o.project, o.assets || []); toast('Opened ' + f.name); } catch (x) { toast('That is not a Vida project'); } }; r.readAsText(f); };
   function loadProject(proj, assets) {
     pause(); Object.keys(V.assets).forEach((id) => { URL.revokeObjectURL(V.assets[id].url); }); P().clips.forEach((c) => V.dropMedia(c.id)); V.assets = {}; V.store.clear();
     assets.forEach((a) => { const blob = a.blob || V.fromData(a.data); const x = { id: a.id, name: a.name, type: a.type, blob: blob, url: URL.createObjectURL(blob), w: a.w, h: a.h, dur: a.dur }; V.assets[a.id] = x; V.store.saveAsset(x); if (x.type === 'video') thumbOf(x).then(() => { renderLeft(); buildTimeline(); }); });

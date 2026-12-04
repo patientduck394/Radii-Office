@@ -42,6 +42,7 @@
     function listItems(rule) {
         const src = String(rule.list || '').trim();
         if (!src) return [];
+        if (src[0] === '@' && window.ImbuerXL && ImbuerXL.listItemsOf) return ImbuerXL.listItemsOf(src);   // named lists (xl-lists.js)
         if (src[0] !== '=') return src.split(',').map((x) => x.trim()).filter((x) => x !== '');
         const body = src.slice(1).trim();
         let sheetName = null, ref = body;
@@ -177,6 +178,7 @@
         if (dvMenu) { closeDvMenu(); return; }
         const rule = ruleAt(sel.act.r, sel.act.c);
         if (!rule || rule.type !== 'list') return;
+        if (String(rule.list || '')[0] === '@' && window.ImbuerXL && ImbuerXL.pickList) { ImbuerXL.pickList(rule, cellRect(sel.act.r, sel.act.c)); return; }
         const items = listItems(rule);
         const inner = $('grid-inner');
         const rc = cellRect(sel.act.r, sel.act.c);

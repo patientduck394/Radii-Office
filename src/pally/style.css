@@ -1,4 +1,4 @@
-/* Palette: design studio. Dark by default with a violet accent; follows the system when the page is set to light. */
+/* Pally: design studio. Dark by default with a violet accent; follows the system when the page is set to light. */
 @font-face { font-family: Kubasta; src: url("../fonts/Kubasta.ttf"); font-display: swap; }
 @font-face { font-family: Monogram; src: url("../fonts/Monogram.ttf"); font-display: swap; }
 @font-face { font-family: OpenDyslexic; src: url("../fonts/OpenDyslexic-Regular.otf"); font-display: swap; }
@@ -63,3 +63,52 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
 .dlg .row { display: flex; gap: 8px; align-items: center; margin-top: 14px; } .dlg input[type=number] { width: 90px; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); }
 .toast { position: fixed; left: 50%; bottom: 128px; transform: translateX(-50%); z-index: 130; padding: 9px 16px; border-radius: 999px; background: #14161f; color: #fff; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: pop .2s ease both; }
 @media (max-width: 860px) { #main { grid-template-columns: 56px 1fr; } #panel { display: none; } .title { width: 120px; } .btn span + * { display: none; } }
+
+/* ===== Pally: the Poolside look (as in Vida): cyan and orange, Filter Pleats headings, Water Glass selections, Concrete Deck fields, Snorkel Mask buttons ===== */
+:root { --acc: #06b6d4; --acc2: #22d3ee; --hover: rgba(6, 182, 212, .16); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --hover: rgba(6, 182, 212, .14); } }
+.brand { border: 0; background: none; color: inherit; padding: 4px 6px; border-radius: 10px; } .brand:hover { background: var(--hover); }
+.marq { background: rgba(6, 182, 212, .14); }
+/* Filter Pleats: panel headings */
+#panel h3, #panel h4 { --m: #06b6d4; --ml: #67e8f9; --mx: #ecfeff; --mk: #083344; width: fit-content; margin: 0 0 10px; padding: 6px 13px; border-radius: 3px; color: var(--mk); letter-spacing: .1em; text-transform: uppercase; font: 900 11px var(--font); background: repeating-linear-gradient(90deg, var(--m) 0 2px, var(--ml) 2px 4px) 0 0 / 100% 4px no-repeat, repeating-linear-gradient(90deg, var(--m) 0 2px, var(--ml) 2px 4px) 0 100% / 100% 4px no-repeat, var(--mx); }
+#panel h4 { --m: #ff7a1a; --ml: #ffb36b; --mx: #fff1e3; --mk: #4a1a03; margin-top: 16px; }
+/* Water Glass: the chosen tool */
+#rail button.on, .ib.on { --m: #06b6d4; --ml: #67e8f9; --mx: #ecfeff; --mk: #083344; background: linear-gradient(180deg, var(--mx) 0 55%, var(--ml) 55%); color: var(--mk); border: 1px solid var(--m); border-radius: 3px 3px 12px 12px; font-weight: 900; box-shadow: inset 0 1px 0 #fff; }
+/* Concrete Deck: fields */
+#bar select, #bar input[type=number], .dlg input[type=number], .pop input[type=number], .pop input[type=text], .pop select, .dlg input[type=text], .title:focus { --md: #0e7490; --ml: #22d3ee; --mx: #ecfeff; --mk: #083344; background: radial-gradient(circle, color-mix(in srgb, var(--md) 30%, transparent) .6px, transparent 1px) 0 0 / 5px 4px, radial-gradient(circle, rgba(255, 255, 255, .9) .6px, transparent 1px) 2px 2px / 6px 5px, var(--mx); color: var(--mk); border: 0; border-bottom: 3px solid var(--ml); border-radius: 4px; font-weight: 800; outline: 0; }
+#bar input[type=number]:focus, #bar select:focus, .pop input:focus, .dlg input:focus, .title:focus { border-bottom-color: #f97316; }
+/* Snorkel Mask: main buttons in orange */
+.btn.pri { --o: #ff7a00; --c: #ffb03b; --dk: #4a2600; position: relative; overflow: hidden; border: 3px solid var(--o); border-radius: 14px 14px 10px 10px / 12px 12px 14px 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 35%, #ffffff), color-mix(in srgb, var(--c) 60%, #ffffff)); color: var(--dk); font-weight: 900; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8); height: 36px; padding: 0 16px 0 8px; transition: transform .14s cubic-bezier(.3, 1.5, .5, 1), filter .14s; }
+.btn.pri::before { content: ''; position: absolute; left: -10%; top: 0; width: 120%; height: 42%; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0)); border-radius: 0 0 60% 60% / 0 0 100% 100%; }
+.btn.pri:hover { transform: translateY(-1px); filter: brightness(1.04); border-color: var(--o); } .btn.pri:active { transform: translateY(1px) scale(.98); }
+.btn.pri > span[data-i] { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 2px; border-radius: 50%; background: rgba(255, 255, 255, .62); border: 2px solid var(--o); color: var(--dk); } .btn.pri > span[data-i] svg { width: 100%; height: 100%; }
+.tile:hover { border-color: #06b6d4; } .tile .cap { background: linear-gradient(transparent, rgba(8, 51, 68, .75)); }
+.sel .tag { background: #06b6d4; color: #083344; } .sel { border-color: #22d3ee; } .sel .h { border-color: #06b6d4; } .hov { border-color: #22d3ee; }
+
+/* ===== Home ===== */
+#home { position: fixed; inset: 0; z-index: 60; display: flex; background: #fff; color: #0f2a35; font-family: var(--font); }
+#home[hidden] { display: none; }
+.hrail { width: 96px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 8px; background: #f4fbfd; border-right: 1px solid #d9eef4; }
+.hrail button { width: 78px; display: grid; justify-items: center; gap: 4px; padding: 8px 2px 6px; border: 0; border-radius: 14px; background: transparent; color: #46606b; font-weight: 700; font-size: 12px; }
+.hrail button:hover { background: rgba(6, 182, 212, .12); } .hrail button.on { background: #cffafe; color: #083344; }
+.hrail .ri { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; } .hrail .ri svg { width: 22px; height: 22px; }
+.hrail button.mk { margin-bottom: 14px; color: #083344; } .hrail button.mk .ri { background: linear-gradient(180deg, #ffd08a, #ff9d2e); border: 3px solid #ff7a00; color: #4a2600; border-radius: 50%; }
+.hmain { flex: 1; min-width: 0; overflow-y: auto; }
+.hhero { padding: 54px 24px 40px; text-align: center; background: radial-gradient(900px 300px at 15% -10%, #a5f3fc 0, transparent 70%), radial-gradient(800px 300px at 90% 0, #bae6fd 0, transparent 70%), linear-gradient(180deg, #ecfeff, #fff); }
+.hhero h1 { margin: 0 0 22px; font: 800 clamp(28px, 4.4vw, 46px) var(--font); letter-spacing: -.01em; color: #0369a1; background: linear-gradient(90deg, #06b6d4, #2563eb); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hhero h1 i { font: italic 800 1.12em Georgia, "Times New Roman", serif; }
+.hpills { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; } .hp { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border: 1.5px solid #bae6fd; border-radius: 999px; background: #fff; color: #0f2a35; font-weight: 700; font-size: 14px; } .hp svg { width: 18px; height: 18px; } .hp.on { background: #cffafe; border-color: #06b6d4; color: #083344; } .hp:hover { border-color: #06b6d4; }
+.hsearch { display: flex; align-items: center; gap: 10px; width: min(760px, 100%); margin: 0 auto; padding: 0 20px; height: 56px; border: 1.5px solid #bae6fd; border-radius: 999px; background: #fff; box-shadow: 0 8px 26px -14px rgba(6, 182, 212, .6); color: #46606b; } .hsearch svg { width: 22px; height: 22px; flex: none; } .hsearch:focus-within { border-color: #06b6d4; }
+.hsearch input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: #0f2a35; font: 500 16px var(--font); }
+.hbody { padding: 8px 32px 60px; max-width: 1400px; margin: 0 auto; } .hbody h2 { margin: 26px 0 14px; font: 800 22px var(--font); color: #0f2a35; }
+.hrow { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 4px; scrollbar-width: none; } .ht { flex: none; width: 112px; display: grid; justify-items: center; gap: 8px; padding: 8px 4px; border: 0; border-radius: 14px; background: none; color: #0f2a35; } .ht:hover { background: #ecfeff; } .hti { display: grid; place-items: center; width: 64px; height: 64px; } .hti svg { width: 64px; height: 64px; } .htn { font: 700 13px var(--font); text-align: center; }
+.hh { display: flex; align-items: baseline; justify-content: space-between; } .hlink { border: 0; background: none; color: #0369a1; font: 800 14px var(--font); } .hlink:hover { text-decoration: underline; }
+.dg { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; } .dc { position: relative; display: grid; gap: 4px; } .dct { display: grid; place-items: center; width: 100%; padding: 14px; border: 0; border-radius: 16px; background: #f1f5f9; overflow: hidden; transition: transform .14s, box-shadow .14s; } .dct:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(8, 51, 68, .5); }
+.dct img { max-width: 100%; max-height: 100%; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); } .dcn { font: 800 54px var(--font); color: #94a3b8; }
+.dcname { font: 800 15px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dcmeta { color: #64748b; font-size: 12.5px; }
+.dcx { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; display: none; place-items: center; border: 0; border-radius: 50%; background: rgba(8, 51, 68, .7); color: #fff; } .dcx svg { width: 15px; height: 15px; } .dc:hover .dcx { display: grid; }
+.tg { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px; } .tgc { display: grid; gap: 6px; } .tgt { display: grid; place-items: center; height: 190px; padding: 12px; border: 0; border-radius: 16px; background: #f1f5f9; transition: transform .14s; } .tgt:hover { transform: translateY(-2px); } .tgt canvas { max-width: 100%; max-height: 100%; border-radius: 4px; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); }
+.hnone { color: #64748b; } .hempty { display: grid; gap: 4px; padding: 30px; border: 2px dashed #bae6fd; border-radius: 18px; color: #46606b; text-align: center; } .hempty b { color: #0f2a35; font-size: 16px; }
+@media (max-width: 700px) { .hrail { width: 64px; } .hrail button { width: 56px; font-size: 10px; } .hbody { padding: 8px 16px 40px; } }
+.tgt canvas { max-height: 164px; width: auto; height: auto; object-fit: contain; } .dct img { max-height: 150px; }
+#rail button { font-size: 10px; letter-spacing: -.01em; } #rail button.on { border-radius: 3px 3px 12px 12px; }

@@ -1467,6 +1467,9 @@ function structuralChange(axis, at, n) {
             s.filter = Object.assign(s.filter, R);
         }
     }
+    // a limited grid shrinks when rows or columns are deleted, and grows when they are inserted inside it
+    if (axis === 'row' && s.limR) s.limR = n < 0 ? Math.max(1, s.limR + n) : (at <= s.limR ? s.limR + n : s.limR);
+    if (axis === 'col' && s.limC) s.limC = n < 0 ? Math.max(1, s.limC + n) : (at < s.limC ? s.limC + n : s.limC);
     if (axis === 'row' && s.freeze.r >= at) s.freeze.r = Math.max(0, s.freeze.r + (n > 0 ? n : Math.max(n, at - 1 - s.freeze.r)));
     if (axis === 'col' && s.freeze.c > at) s.freeze.c = Math.max(0, s.freeze.c + (n > 0 ? n : Math.max(n, at - s.freeze.c)));
 }
@@ -2371,6 +2374,8 @@ function cellContextMenu(e) {
     if (fullCols && !fullRows) {
         items.push(
             { label: 'Insert Columns', icon: 'insertRow', run: insertColsAtSel },
+            { label: 'Insert Several Columns Left…', icon: 'insertRow', run: () => ImbuerXL.insertCols('left') },
+            { label: 'Insert Several Columns Right…', icon: 'insertRow', run: () => ImbuerXL.insertCols('right') },
             { label: 'Delete Columns', icon: 'deleteRow', run: deleteColsAtSel },
             { label: 'Clear Contents', icon: 'eraser', run: deleteSelection },
             { sep: true },
@@ -2382,6 +2387,8 @@ function cellContextMenu(e) {
     } else if (fullRows) {
         items.push(
             { label: 'Insert Rows', icon: 'insertRow', run: insertRowsAtSel },
+            { label: 'Insert Several Rows Above…', icon: 'insertRow', run: () => ImbuerXL.insertRows('above') },
+            { label: 'Insert Several Rows Below…', icon: 'insertRow', run: () => ImbuerXL.insertRows('below') },
             { label: 'Delete Rows', icon: 'deleteRow', run: deleteRowsAtSel },
             { label: 'Clear Contents', icon: 'eraser', run: deleteSelection },
             { sep: true },
@@ -2395,12 +2402,24 @@ function cellContextMenu(e) {
             { label: 'Insert', icon: 'insertRow', sub: () => [
                 { label: 'Rows Above', icon: 'insertRow', run: insertRowsAtSel },
                 { label: 'Columns Left', icon: 'insertRow', run: insertColsAtSel },
+                { label: 'Several Rows Above…', icon: 'insertRow', run: () => ImbuerXL.insertRows('above') },
+                { label: 'Several Rows Below…', icon: 'insertRow', run: () => ImbuerXL.insertRows('below') },
+                { label: 'Several Columns Left…', icon: 'insertRow', run: () => ImbuerXL.insertCols('left') },
+                { label: 'Several Columns Right…', icon: 'insertRow', run: () => ImbuerXL.insertCols('right') },
             ] },
             { label: 'Delete', icon: 'deleteRow', sub: () => [
                 { label: 'Rows', icon: 'deleteRow', run: deleteRowsAtSel },
                 { label: 'Columns', icon: 'deleteRow', run: deleteColsAtSel },
             ] },
             { label: 'Clear Contents', icon: 'eraser', kbd: 'Del', run: deleteSelection },
+            { label: 'Pull to…', icon: 'fillDown', run: () => ImbuerXL.pullTo() },
+            { label: 'Data Range', icon: 'table', sub: () => [
+                { label: 'Set Up Data Range…', icon: 'table', run: () => ImbuerXL.drDialog() },
+                { label: 'Form View…', icon: 'table', run: () => ImbuerXL.form() },
+            ] },
+            { label: 'Query Window (SQL)…', icon: 'table', run: () => ImbuerXL.queryWindow() },
+            { label: 'Dropdown Lists…', icon: 'validation', run: () => ImbuerXL.listsDialog() },
+            { label: 'React to Click…', icon: 'link', run: () => ImbuerXL.reactDialog() },
             { sep: true },
             { label: 'Sort', icon: 'sortFilter', sub: () => [
                 { label: 'Sort A to Z', icon: 'sortAsc', run: () => runCmd('sortAsc') },

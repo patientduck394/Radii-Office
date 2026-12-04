@@ -136,7 +136,8 @@
   V.toFile = async () => {
     const used = new Set(V.proj.clips.map((c) => c.asset).filter(Boolean)), assets = [];
     for (const id of Object.keys(V.assets)) { if (!used.has(id)) continue; const a = V.assets[id]; assets.push({ id: a.id, name: a.name, type: a.type, w: a.w, h: a.h, dur: a.dur, data: await toData(a.blob) }); }
-    return JSON.stringify({ format: 'vida', v: 1, project: V.proj, assets: assets });
+    const fnames = V.proj.clips.map((c) => c.text && c.text.font).filter(Boolean), fonts = window.RadiiFonts ? RadiiFonts.used(fnames) : [];
+    return JSON.stringify({ format: 'vida', v: 1, project: V.proj, assets: assets, fonts: fonts });
   };
   V.fromData = (data) => { const [h, b] = data.split(','); const mime = /data:([^;]+)/.exec(h)[1], bin = atob(b), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new Blob([arr], { type: mime }); };
 })();

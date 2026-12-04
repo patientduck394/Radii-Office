@@ -90,4 +90,5 @@
     ['Rounded', 'ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif'], ['Handwriting', '"Bradley Hand","Segoe Print","Comic Sans MS",cursive'], ['Marker', '"Marker Felt","Chalkboard SE","Comic Sans MS",cursive'],
     ['Kubasta', 'Kubasta,"Trebuchet MS",sans-serif'], ['Monogram', 'Monogram,"Courier New",monospace'], ['Dyslexic', 'OpenDyslexic,"Comic Sans MS",sans-serif'], ['Iosevka', '"Iosevka Term",ui-monospace,Menlo,monospace']
   ];
+  if (window.RadiiFonts) RadiiFonts.attach(PL.FONTS);
 })();
