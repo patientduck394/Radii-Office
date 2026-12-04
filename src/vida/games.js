@@ -1,7 +1,7 @@
 /* Vida games, part 5: the menu behind the Break button. Pick a game; leaving a game (Esc or the X) brings you back here. */
 (function () {
   'use strict';
-  let root = null; const HK = '123456789abcdefg';
+  let root = null; const HK = '123456789abcdefghijkl';
   const best = (k) => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } };
   const GAMES = [
     { name: 'Pool Volleyball', desc: 'Swim around a pool seen from above and keep the rally going with your pool buddy.', icon: 'ball', key: 'vida_volley_best', unit: ' points', go: () => window.VidaVolley.open() },
@@ -12,14 +12,14 @@
     { name: 'Floatie Hopper', desc: 'Hop across the pool from floatie to floatie before you fall in the water.', icon: 'hop', key: 'vida_hop_best', unit: ' crossings', go: () => window.GameKit.hop(back) },
     { name: 'Cannonball Contest', desc: 'Lock the angle and the power, jump off the board and splash into the target ring.', icon: 'cannon', key: 'vida_cannon_best', unit: ' points', go: () => window.GameKit.cannon(back) },
     { name: 'Balloon Catch', desc: 'Catch falling water balloons in your bucket and dodge the rocks.', icon: 'bucket', key: 'vida_balloon_best', unit: ' points', go: () => window.GameKit.balloon(back) },
-    { name: 'Pool Memory', desc: 'Flip the cards and match the pool pairs before the clock runs out.', icon: 'memory', key: 'vida_memory_best', unit: ' points', go: () => window.GameKit.memory(back) },
     { name: 'Duck Pop', desc: 'Pop the ducks as they bob up out of the water, and leave the spiky urchins alone.', icon: 'duck', key: 'vida_duck_best', unit: ' points', go: () => window.GameKit.duck(back) },
     { name: 'Slide Runner', desc: 'Race down a winding water slide, dodge the floaties and grab the rings.', icon: 'slide', key: 'vida_slide_best', unit: ' points', go: () => window.GameKit.slide(back) },
-    { name: 'Ink & Water', desc: 'Draw ink lines to steer the falling water into the pool. A little physics puzzle.', icon: 'ink', key: 'vida_ink_best', unit: ' levels', go: () => window.GameKit.ink(back) },
-    { name: 'Poolsweeper', desc: 'Open every safe tile and mark the hidden urchins using the numbers.', icon: 'mine', key: 'vida_sweep_best', unit: ' points', go: () => window.GameKit.sweep(back) },
     { name: 'Splash Beats', desc: 'A rhythm game: hit each drop on the line in time with the beat.', icon: 'beat', key: 'vida_beats_best', unit: ' points', go: () => window.GameKit.beats(back) },
-    { name: 'Float Stack', desc: 'Drop sliding slabs onto a tower. Only the part that lands on the slab below stays.', icon: 'stack', key: 'vida_stack_best', unit: ' slabs', go: () => window.GameKit.stack(back) },
-    { name: 'Code Splash', desc: 'Type the JavaScript words on the falling balloons before they land in the water.', icon: 'code', key: 'vida_code_best', unit: ' points', go: () => window.GameKit.code(back) }
+    { name: 'Echo Swimmers', desc: 'A time loop: every run you finish comes back as an echo that can hold a plate while you swim through the gate.', icon: 'echo', key: 'vida_echo_best', unit: ' levels', go: () => window.GameKit.echo(back) },
+    { name: 'Tween Tuner', desc: 'Copy a hidden motion by tuning an easing curve. The same curves Vida animates with.', icon: 'tune', key: 'vida_tune_best', unit: ' points', go: () => window.GameKit.tune(back) },
+    { name: 'Duck Ripples', desc: 'Send out waves to herd the ducklings into the safe ring. Waves push, so aim from the other side.', icon: 'ripple', key: 'vida_ripple_best', unit: ' levels', go: () => window.GameKit.ripple(back) },
+    { name: 'Noodle Swing', desc: 'Swing on a pool noodle from hook to hook. Let go at the right moment to fly far.', icon: 'swing', key: 'vida_swing_best', unit: ' metres', go: () => window.GameKit.swing(back) },
+    { name: 'Poolfight', desc: 'Gear up in the plaza shop with pool noodles and water guns, then fight wave after wave. Your gear is saved.', icon: 'fight', key: 'vida_fight_best', unit: ' waves', go: () => window.GameKit.fight(back) }
   ];
   function onKey(e) { if (!root) return; e.stopImmediatePropagation(); if (e.type !== 'keydown') return; if (e.key === 'Escape') { close(); return; } const n = HK.indexOf(e.key.toLowerCase()); if (n >= 0 && n < GAMES.length) { e.preventDefault(); launch(n); } }
   function launch(i) { close(true); GAMES[i].go(); }

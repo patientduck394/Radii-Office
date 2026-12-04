@@ -13,19 +13,19 @@
   function tone(f, d, type, v) { if (muted) return; try { const A = window.AudioContext || window.webkitAudioContext; audio = audio || new A(); const o = audio.createOscillator(), g = audio.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.value = v || 0.07; o.connect(g); g.connect(audio.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + d); o.stop(audio.currentTime + d); } catch (e) { } }
 
   function reset() { S.lives = LIVES; S.points = 0; S.rally = 0; S.parts = []; S.me = { x: (L + R) / 2, y: BOT - 60, swing: 0, cool: 0 }; S.ai = { x: (L + R) / 2, y: TOP + 70, swing: 0, cool: 0 }; serve(); }
-  function serve() { S.ball = { x: S.me.x, y: S.me.y - 70, z: 150, vx: 0, vy: 0, vz: 0, a: 0, spin: 0 }; S.mode = 'serve'; S.rally = 0; say('Bump the ball to start!', 2.6); }
+  function serve() { S.ball = { x: S.me.x, y: S.me.y - 70, z: 150, vx: 0, vy: 0, vz: 0, a: 0, spin: 0 }; S.mode = 'serve'; S.rally = 0; say('Ready? Press Space or click to serve', 600); }
   function burst(x, y, n, cols, sp) { for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), v = rnd(40, sp || 280); S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7 - rnd(40, 160), life: rnd(0.5, 1), c: cols[i % cols.length], r: rnd(2.2, 5.5) }); } }
   function say(t, s) { S.msg = t; S.msgT = s || 1.1; }
 
   // a bump sends the ball up and toward the other half of the pool
   function bumpBall(who) {
-    const b = S.ball, p = who === 'me' ? S.me : S.ai, vz = rnd(520, 600), t = 2 * vz / GZ; let tx, ty;
+    const b = S.ball, p = who === 'me' ? S.me : S.ai, serving = S.mode === 'serve', vz = serving ? rnd(720, 780) : rnd(560, 640), t = 2 * vz / GZ; let tx, ty;
     if (who === 'me') { tx = clamp(S.ai.x + rnd(-90, 90) + (b.x - p.x) * 1.6, L, R); ty = clamp(S.ai.y + rnd(-70, 60), TOP, NETY - 60); }
     else { tx = clamp(S.me.x + rnd(-110, 110), L, R); ty = clamp(S.me.y + rnd(-90, 70), NETY + 60, BOT); const miss = Math.min(0.34, 0.03 + S.rally * 0.012); if (Math.random() < miss) { tx = clamp(S.me.x + (Math.random() < 0.5 ? -1 : 1) * rnd(190, 280), L, R); } }
     b.vz = vz; b.vx = (tx - b.x) / t; b.vy = (ty - b.y) / t; b.spin = b.vx / 50; p.swing = 0.3; p.cool = 0.25; S.rally++; S.shake = 0.05;
     tone(who === 'me' ? 520 + Math.min(S.rally, 20) * 18 : 400, 0.14, 'triangle'); burst(b.x, b.y - b.z * 0.7, 6, ['#ffffff', '#22d3ee', '#f97316'], 160);
     if (S.rally && S.rally % 10 === 0) { say(['Nice rally!', 'Splashtastic!', 'On fire!', 'Poolside legend!'][Math.min(3, S.rally / 10 - 1)], 1.6); tone(880, 0.3, 'sine', 0.08); burst(W / 2, H / 2, 34, ['#22d3ee', '#f97316', '#ffffff'], 380); }
-    if (S.mode === 'serve') S.mode = 'play';
+    if (S.mode === 'serve') { S.mode = 'play'; S.msgT = 0; }
   }
   function point(mineSide) {
     const b = S.ball; burst(b.x, b.y, 26, ['#a5f3fc', '#ffffff', '#22d3ee'], 360); tone(180, 0.35, 'sawtooth', 0.05); S.shake = 0.16;
@@ -42,7 +42,8 @@
     [me, ai].forEach((p) => { p.swing = Math.max(0, p.swing - dt); p.cool = Math.max(0, p.cool - dt); });
     if (S.mode === 'down') { S.wait -= dt; if (S.wait <= 0) { if (S.lives <= 0) { S.mode = 'over'; if (S.points > S.best) { S.best = S.points; try { localStorage.setItem('vida_volley_best', S.best); } catch (e) { } } } else serve(); } }
     if (S.mode === 'play' || S.mode === 'serve') {
-      b.vz -= GZ * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.a += b.spin * dt;
+      if (S.mode === 'serve') { b.x = me.x; b.y = me.y - 34; b.z = 105 + Math.sin(S.t * 4) * 5; b.vx = b.vy = b.vz = 0; b.a += dt; }
+      else { b.vz -= GZ * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.a += b.spin * dt; }
       if (b.x < POOL.x + BR) { b.x = POOL.x + BR; b.vx = Math.abs(b.vx) * 0.7; } if (b.x > POOL.x + POOL.w - BR) { b.x = POOL.x + POOL.w - BR; b.vx = -Math.abs(b.vx) * 0.7; }
       if (b.y < POOL.y + BR) { b.y = POOL.y + BR; b.vy = Math.abs(b.vy) * 0.7; } if (b.y > POOL.y + POOL.h - BR) { b.y = POOL.y + POOL.h - BR; b.vy = -Math.abs(b.vy) * 0.7; }
       // the net is a rope across the middle: low balls hit it and fall back

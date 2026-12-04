@@ -1,42 +1,9 @@
-/* Vida games, part 8: Pool Memory (match the pairs against the clock), Duck Pop (whack the ducks, spare the urchins) and Slide Runner (race down a water slide, dodge and grab rings). */
+/* Vida games, part 8: Duck Pop (whack the ducks, spare the urchins) and Slide Runner (race down a water slide, dodge and grab rings). */
 (function () {
   'use strict';
   const W = 960, H = 540, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
   function clock(g, s, x, y) { const c = g.c; c.textAlign = 'left'; c.fillStyle = '#0c2f3f'; c.font = g.font(700, 14); c.fillText('TIME', x, y); c.font = g.font(700, 32); c.fillStyle = s < 10 ? '#f97316' : '#0c2f3f'; c.fillText(Math.max(0, Math.ceil(s)) + 's', x, y + 34); }
   function bgDots(g, y1, y2, tint) { const c = g.c; c.fillStyle = tint || 'rgba(6,182,212,.13)'; for (let x = 20; x < W; x += 34) for (let y = y1; y < y2; y += 34) { c.beginPath(); c.arc(x, y, 2, 0, 7); c.fill(); } }
-
-  // ================= Pool Memory =================
-  const SYM = [
-    (c, s) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, s, 0, 7); c.fill(); c.save(); c.beginPath(); c.arc(0, 0, s, 0, 7); c.clip(); c.strokeStyle = '#22d3ee'; c.lineWidth = s * 0.4; c.beginPath(); c.arc(-s * 1.1, 0, s * 1.1, -1, 1); c.stroke(); c.strokeStyle = '#f97316'; c.beginPath(); c.arc(s * 1.1, 0, s * 1.1, Math.PI - 1, Math.PI + 1); c.stroke(); c.restore(); c.strokeStyle = '#0891b2'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, s, 0, 7); c.stroke(); },
-    (c, s) => { for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? '#fff' : '#f97316'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, s, k * Math.PI / 4, (k + 1) * Math.PI / 4); c.closePath(); c.fill(); } c.fillStyle = '#e0f7fb'; c.beginPath(); c.arc(0, 0, s * 0.45, 0, 7); c.fill(); },
-    (c, s) => { c.fillStyle = '#22d3ee'; c.beginPath(); c.moveTo(0, -s); c.bezierCurveTo(s * 0.9, -s * 0.1, s * 0.8, s, 0, s); c.bezierCurveTo(-s * 0.8, s, -s * 0.9, -s * 0.1, 0, -s); c.fill(); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(-s * 0.3, s * 0.1, s * 0.14, s * 0.3, 0.3, 0, 7); c.fill(); },
-    (c, s) => { c.fillStyle = '#f97316'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * 0.45 : s; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); },
-    (c, s) => { c.fillStyle = '#fcd34d'; c.beginPath(); c.arc(0, 0, s * 0.55, 0, 7); c.fill(); c.strokeStyle = '#f97316'; c.lineWidth = 4; c.lineCap = 'round'; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; c.beginPath(); c.moveTo(Math.cos(a) * s * 0.72, Math.sin(a) * s * 0.72); c.lineTo(Math.cos(a) * s, Math.sin(a) * s); c.stroke(); } },
-    (c, s) => { c.fillStyle = '#06b6d4'; c.beginPath(); c.ellipse(-s * 0.1, 0, s * 0.75, s * 0.45, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(s * 0.55, 0); c.lineTo(s, -s * 0.45); c.lineTo(s, s * 0.45); c.closePath(); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(-s * 0.45, -s * 0.1, s * 0.12, 0, 7); c.fill(); },
-    (c, s) => { c.fillStyle = '#fed7aa'; c.beginPath(); c.moveTo(0, s * 0.8); for (let k = 0; k <= 5; k++) { const a = Math.PI + k * Math.PI / 5; c.lineTo(Math.cos(a) * s, s * 0.8 + Math.sin(a) * s * 1.5); } c.closePath(); c.fill(); c.strokeStyle = '#f97316'; c.lineWidth = 3; for (let k = 1; k < 5; k++) { const a = Math.PI + k * Math.PI / 5; c.beginPath(); c.moveTo(0, s * 0.8); c.lineTo(Math.cos(a) * s, s * 0.8 + Math.sin(a) * s * 1.5); c.stroke(); } },
-    (c, s) => { c.strokeStyle = '#22d3ee'; c.lineWidth = 7; c.lineCap = 'round'; for (let r = -1; r <= 1; r++) { c.beginPath(); for (let x = -s; x <= s; x += 6) { const y = r * s * 0.55 + Math.sin(x * 0.12 + r) * s * 0.18; x > -s ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); } }
-  ];
-  function board(level) { const pairs = Math.min(8, 5 + level), ids = []; for (let i = 0; i < pairs; i++) ids.push(i, i); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } const cols = 4, rows = Math.ceil(ids.length / cols), cw = 136, ch = 96, gx = 16, gy = 14, x0 = (W - (cols * cw + (cols - 1) * gx)) / 2, y0 = 118 + (4 - rows) * 36; return ids.map((s, i) => ({ s, x: x0 + (i % cols) * (cw + gx), y: y0 + Math.floor(i / cols) * (ch + gy), w: cw, h: ch, up: 0, face: false, done: false })); }
-  window.GameKit.memory = (onClose) => window.GameKit.run({
-    title: ['Pool', 'Memory'], sub: 'Match the pairs before the clock runs out!', bestKey: 'vida_memory_best', unit: ' points', onClose,
-    help: ['Click two cards to flip them  ·  matching pairs stay open', 'Each pair is worth points, streaks are worth more, and a cleared board adds time'],
-    start(g) { g.S = { level: 1, cards: board(1), first: null, lock: 0, streak: 0, time: 70 }; },
-    down(g, p) { const S = g.S; if (S.lock > 0) return; const cd = S.cards.find((q) => !q.done && !q.face && p.x > q.x && p.x < q.x + q.w && p.y > q.y && p.y < q.y + q.h); if (!cd) return; cd.face = true; g.tone(520 + cd.s * 30, 0.08, 'triangle', 0.05); if (!S.first) { S.first = cd; return; }
-      if (S.first.s === cd.s) { S.first.done = cd.done = true; S.streak++; g.score += 100 + Math.min(S.streak - 1, 4) * 25; g.burst(cd.x + cd.w / 2, cd.y + cd.h / 2, 14, ['#f97316', '#22d3ee', '#fff'], 260); g.tone(760 + S.streak * 60, 0.2, 'sine', 0.07); S.first = null; if (S.cards.every((q) => q.done)) { S.level++; S.time += 10; g.say('Board cleared! +10s', 1.2); S.lock = 0.9; S.next = true; } }
-      else { S.streak = 0; S.lock = 0.8; S.pair = [S.first, cd]; S.first = null; g.tone(220, 0.2, 'sawtooth', 0.04); } },
-    update(g, dt) {
-      const S = g.S; S.time -= dt; if (S.time <= 0) { g.over('Time is up! ' + g.score + ' points'); return; }
-      S.cards.forEach((q) => { const to = q.face || q.done ? 1 : 0; q.up += (to - q.up) * Math.min(1, dt * 14); });
-      if (S.lock > 0) { S.lock -= dt; if (S.lock <= 0) { if (S.pair) { S.pair.forEach((q) => { q.face = false; }); S.pair = null; } if (S.next) { S.cards = board(S.level); S.next = false; } } }
-    },
-    draw(g) {
-      const c = g.c, S = g.S; c.fillStyle = '#f4fcfe'; c.fillRect(0, 0, W, H); bgDots(g, 14, H); if (!S.cards) { S.cards = board(1); S.time = 70; S.streak = 0; }
-      (S.cards).forEach((q) => { const sx = Math.max(0.04, Math.abs(Math.cos(q.up * Math.PI))), face = q.up > 0.5; c.save(); c.translate(q.x + q.w / 2, q.y + q.h / 2); c.scale(sx, 1); c.fillStyle = 'rgba(8,80,110,.18)'; g.rr(-q.w / 2 + 3, -q.h / 2 + 6, q.w, q.h, 16); c.fill();
-        if (face) { c.fillStyle = q.done ? '#e0fbff' : '#ffffff'; g.rr(-q.w / 2, -q.h / 2, q.w, q.h, 16); c.fill(); c.strokeStyle = q.done ? '#22d3ee' : '#fed7aa'; c.lineWidth = 4; c.stroke(); c.save(); SYM[q.s](c, 30); c.restore(); }
-        else { const gr = c.createLinearGradient(0, -q.h / 2, 0, q.h / 2); gr.addColorStop(0, '#00d9f5'); gr.addColorStop(1, '#0bb5d6'); c.fillStyle = gr; g.rr(-q.w / 2, -q.h / 2, q.w, q.h, 16); c.fill(); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3; g.rr(-q.w / 2 + 8, -q.h / 2 + 8, q.w - 16, q.h - 16, 10); c.stroke(); c.fillStyle = '#f97316'; c.beginPath(); c.arc(0, 0, 14, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill(); } c.restore(); });
-      clock(g, S.time || 0, 110, 36); c.textAlign = 'right'; c.fillStyle = '#0891b2'; c.font = g.font(700, 14); c.fillText('POINTS', W - 28, 36); c.fillStyle = '#0c2f3f'; c.font = g.font(700, 32); c.fillText(String(g.score || 0), W - 28, 70); if ((S.streak || 0) > 1) { c.fillStyle = '#f97316'; c.font = g.font(700, 16); c.fillText('Streak x' + S.streak, W - 28, 94); }
-    }
-  });
 
   // ================= Duck Pop =================
   const HOLES = []; for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) HOLES.push({ x: 300 + q * 180, y: 200 + r * 120, up: 0, kind: '', life: 0, wait: rnd(0.2, 1.5), hit: 0 });
