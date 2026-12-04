@@ -25,12 +25,13 @@
     const btn = { x: W / 2 - 120, y: 330, w: 240, h: 58 };
     function onKey(e) {
       if (!open) return; e.stopImmediatePropagation(); const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, down = e.type === 'keydown';
-      if (down) { if (k === 'Escape') { g.close(); return; } if (k === 'm') { muted = !muted; root.querySelector('.vmute').innerHTML = window.Vida.icon(muted ? 'mute' : 'vol'); } if (g.mode !== 'play') { if (k === ' ' || k === 'Enter') { g.start(); e.preventDefault(); } return; } if (k === ' ' || k.startsWith('Arrow')) e.preventDefault(); if (!g.keys[k]) { g.keys[k] = true; if (def.key) def.key(g, k, true); } } else { g.keys[k] = false; if (def.key && g.mode === 'play') def.key(g, k, false); }
+      if (down) { if (k === 'Escape') { g.close(); return; } if (k === 'm' && !def.typing) { muted = !muted; root.querySelector('.vmute').innerHTML = window.Vida.icon(muted ? 'mute' : 'vol'); } if (g.mode !== 'play') { if (k === ' ' || k === 'Enter') { g.start(); e.preventDefault(); } return; } if (k === ' ' || k.startsWith('Arrow')) e.preventDefault(); if (!g.keys[k]) { g.keys[k] = true; if (def.key) def.key(g, k, true); } } else { g.keys[k] = false; if (def.key && g.mode === 'play') def.key(g, k, false); }
     }
     root.querySelector('.vclose').onclick = g.close; root.querySelector('.vmute').onclick = () => { muted = !muted; root.querySelector('.vmute').innerHTML = window.Vida.icon(muted ? 'mute' : 'vol'); };
     root.addEventListener('pointerdown', (e) => { if (e.target === root) g.close(); });
     cv.addEventListener('pointermove', (e) => { g.mouse = pos(e); if (g.mode === 'play' && def.move) def.move(g, g.mouse); });
-    cv.addEventListener('pointerdown', (e) => { const p = pos(e); g.mouse = p; if (g.mode !== 'play') { if (p.x > btn.x && p.x < btn.x + btn.w && p.y > btn.y && p.y < btn.y + btn.h) g.start(); return; } if (def.down) def.down(g, p); });
+    cv.addEventListener('pointerdown', (e) => { const p = pos(e); g.mouse = p; if (g.mode !== 'play') { if (p.x > btn.x && p.x < btn.x + btn.w && p.y > btn.y && p.y < btn.y + btn.h) g.start(); return; } if (def.down) def.down(g, p, e); });
+    cv.addEventListener('contextmenu', (e) => e.preventDefault());
     cv.addEventListener('pointerup', (e) => { if (g.mode === 'play' && def.up) def.up(g, pos(e)); });
     document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKey, true); window.addEventListener('resize', resize); if (window.ResizeObserver) { ro = new ResizeObserver(resize); ro.observe(cv); } resize();
     if (window.VidaBg) VidaBg.paused = true;

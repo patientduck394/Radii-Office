@@ -13,9 +13,9 @@
     title: ['Floatie', 'Hopper'], sub: 'Hop across the pool from floatie to floatie to reach the far deck!', bestKey: 'vida_hop_best', unit: ' crossings', onClose,
     help: ['Hop with the arrow keys or WASD (one hop per press)', 'Stand on a floatie and it carries you  ·  fall in the water and you lose a drop'],
     start(g) { g.S = { lives: 3, lv: 1, lanes: lanes(1), px: W / 2, row: 8, hop: 0, dead: 0 }; },
-    key(g, k) { const S = g.S; if (S.dead > 0 || S.hop > 0.02) return; let dr = 0, dx = 0; if (k === 'ArrowUp' || k === 'w') dr = -1; else if (k === 'ArrowDown' || k === 's') dr = 1; else if (k === 'ArrowLeft' || k === 'a') dx = -CW; else if (k === 'ArrowRight' || k === 'd') dx = CW; else return; S.row = clamp(S.row + dr, 0, 8); S.px = clamp(S.px + dx, 20, W - 20); S.hop = 0.14; g.tone(420 + (8 - S.row) * 25, 0.07, 'triangle', 0.04); },
+    key(g, k, down) { if (!down) return; const S = g.S; let dr = 0, dx = 0; if (k === 'ArrowUp' || k === 'w') dr = -1; else if (k === 'ArrowDown' || k === 's') dr = 1; else if (k === 'ArrowLeft' || k === 'a') dx = -CW; else if (k === 'ArrowRight' || k === 'd') dx = CW; else return; S.q = S.q || []; if (S.q.length < 3) S.q.push({ dr, dx }); },
     update(g, dt) {
-      const S = g.S; S.hop = Math.max(0, S.hop - dt); S.dead = Math.max(0, S.dead - dt); S.lanes.forEach((L) => { L.o = (((L.o + L.dir * L.sp * dt) % (L.P * L.N)) + L.P * L.N) % (L.P * L.N); }); if (S.dead > 0) return;
+      const S = g.S; S.hop = Math.max(0, S.hop - dt); S.dead = Math.max(0, S.dead - dt); if (S.q && S.q.length && S.dead <= 0 && S.hop <= 0.02) { const m = S.q.shift(); S.row = clamp(S.row + m.dr, 0, 8); S.px = clamp(S.px + m.dx, 20, W - 20); S.hop = 0.12; g.tone(420 + (8 - S.row) * 25, 0.07, 'triangle', 0.04); } else if (S.dead > 0) S.q = []; S.lanes.forEach((L) => { L.o = (((L.o + L.dir * L.sp * dt) % (L.P * L.N)) + L.P * L.N) % (L.P * L.N); }); if (S.dead > 0) return;
       if (S.row >= 1 && S.row <= 7) { const L = S.lanes[S.row - 1]; if (S.hop <= 0) { if (!support(L, S.px)) return hurt(g); S.px += L.dir * L.sp * dt; if (S.px < 0 || S.px > W) return hurt(g); } }
       else if (S.row === 0 && S.hop <= 0) { g.score++; S.lv++; g.say('Made it! Crossing ' + g.score, 1.2); g.tone(880, 0.25, 'sine', 0.08); g.burst(S.px, 30, 20, ['#f97316', '#22d3ee', '#fff'], 300); S.lanes = lanes(S.lv); S.row = 8; S.px = W / 2; }
     },
@@ -40,7 +40,7 @@
     title: ['Cannonball', 'Contest'], sub: 'Jump off the board and splash down in the target ring!', bestKey: 'vida_cannon_best', unit: ' points', onClose,
     help: ['Press Space or click to lock the angle, then again to lock the power', 'Six jumps  ·  the closer to the middle of the ring, the more points'],
     start(g) { g.S = { phase: 0, ph0: 0, round: 0, total: 0, shot: null, wait: 0, tp: rnd(0, 6), ts: rnd(0.5, 0.9), res: '', ang: 45, pow: 0 }; },
-    key(g, k) { if (k === ' ' || k === 'Enter') next(g); }, down(g) { next(g); },
+    key(g, k, down) { if (down && (k === ' ' || k === 'Enter')) next(g); }, down(g) { next(g); },
     update(g, dt) {
       const S = g.S, T = g.t; S.tx = 600 + 230 * Math.sin(T * S.ts + S.tp); S.tw = Math.max(70, 150 - S.round * 13);
       if (S.phase === 0) S.ang = 22 + 56 * (0.5 + 0.5 * Math.sin((T - S.ph0) * 2.3 - 1.57)); else if (S.phase === 1) S.pow = 0.5 - 0.5 * Math.cos((T - S.ph0) * 3.1);

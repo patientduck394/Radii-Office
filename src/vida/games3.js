@@ -46,7 +46,7 @@
     title: ['Duck', 'Pop'], sub: 'Pop the ducks as they bob up, and leave the urchins alone!', bestKey: 'vida_duck_best', unit: ' points', onClose,
     help: ['Click a duck (or press Q W E / A S D / Z X C, like the keys on the keyboard)', 'Yellow duck +1  ·  golden duck +5  ·  spiky urchin takes away 4 seconds'],
     start(g) { g.S = { time: 45, combo: 0, el: 0, holes: HOLES.map((h) => Object.assign({}, h, { up: 0, kind: '', life: 0, wait: rnd(0.2, 1.5), hit: 0 })) }; },
-    key(g, k) { const i = KEYS9.indexOf(k); if (i >= 0) whack(g, i); },
+    key(g, k, down) { const i = KEYS9.indexOf(k); if (down && i >= 0) whack(g, i); },
     down(g, p) { const S = g.S; let best = -1, bd = 70; S.holes.forEach((h, i) => { const d = Math.hypot(p.x - h.x, p.y - (h.y - 26 * h.up)); if (d < bd) { bd = d; best = i; } }); if (best >= 0) whack(g, best); },
     update(g, dt) {
       const S = g.S; S.time -= dt; S.el += dt; if (S.time <= 0) { g.over('Time is up! ' + g.score + ' points'); return; } const speed = 1 + S.el / 40;
@@ -72,8 +72,8 @@
   window.GameKit.slide = (onClose) => window.GameKit.run({
     title: ['Slide', 'Runner'], sub: 'Whoosh down the water slide, dodge the floaties and grab the rings!', bestKey: 'vida_slide_best', unit: ' points', onClose,
     help: ['Change lane with Left and Right (or A and D), or click the left or right side', 'Orange rings are worth points  ·  hit a floatie and you lose a drop  ·  the slide gets faster'],
-    start(g) { g.S = { lane: 1, tx: 1, x: W / 2, d: 0, v: 330, items: [], nextY: -60, lives: 3, inv: 0, rings: 0 }; },
-    key(g, k) { const S = g.S; if (k === 'ArrowLeft' || k === 'a') S.lane = Math.max(0, S.lane - 1); else if (k === 'ArrowRight' || k === 'd') S.lane = Math.min(2, S.lane + 1); },
+    start(g) { g.S = { lane: 1, tx: 1, x: 1, d: 0, v: 330, items: [], nextY: -60, lives: 3, inv: 0, rings: 0 }; },
+    key(g, k, down) { const S = g.S; if (!down) return; if (k === 'ArrowLeft' || k === 'a') S.lane = Math.max(0, S.lane - 1); else if (k === 'ArrowRight' || k === 'd') S.lane = Math.min(2, S.lane + 1); },
     down(g, p) { const S = g.S; S.lane = clamp(S.lane + (p.x < W / 2 ? -1 : 1), 0, 2); },
     update(g, dt) {
       const S = g.S; S.v = Math.min(760, 330 + S.d * 0.016); S.d += S.v * dt; S.inv = Math.max(0, S.inv - dt); g.score = Math.floor(S.d / 20) + S.rings * 25; S.x += (S.lane - S.x) * Math.min(1, dt * 14);

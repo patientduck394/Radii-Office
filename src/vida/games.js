@@ -1,7 +1,7 @@
 /* Vida games, part 5: the menu behind the Break button. Pick a game; leaving a game (Esc or the X) brings you back here. */
 (function () {
   'use strict';
-  let root = null; const HK = '123456789abcdef';
+  let root = null; const HK = '123456789abcdefg';
   const best = (k) => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } };
   const GAMES = [
     { name: 'Pool Volleyball', desc: 'Swim around a pool seen from above and keep the rally going with your pool buddy.', icon: 'ball', key: 'vida_volley_best', unit: ' points', go: () => window.VidaVolley.open() },
@@ -14,7 +14,12 @@
     { name: 'Balloon Catch', desc: 'Catch falling water balloons in your bucket and dodge the rocks.', icon: 'bucket', key: 'vida_balloon_best', unit: ' points', go: () => window.GameKit.balloon(back) },
     { name: 'Pool Memory', desc: 'Flip the cards and match the pool pairs before the clock runs out.', icon: 'memory', key: 'vida_memory_best', unit: ' points', go: () => window.GameKit.memory(back) },
     { name: 'Duck Pop', desc: 'Pop the ducks as they bob up out of the water, and leave the spiky urchins alone.', icon: 'duck', key: 'vida_duck_best', unit: ' points', go: () => window.GameKit.duck(back) },
-    { name: 'Slide Runner', desc: 'Race down a winding water slide, dodge the floaties and grab the rings.', icon: 'slide', key: 'vida_slide_best', unit: ' points', go: () => window.GameKit.slide(back) }
+    { name: 'Slide Runner', desc: 'Race down a winding water slide, dodge the floaties and grab the rings.', icon: 'slide', key: 'vida_slide_best', unit: ' points', go: () => window.GameKit.slide(back) },
+    { name: 'Ink & Water', desc: 'Draw ink lines to steer the falling water into the pool. A little physics puzzle.', icon: 'ink', key: 'vida_ink_best', unit: ' levels', go: () => window.GameKit.ink(back) },
+    { name: 'Poolsweeper', desc: 'Open every safe tile and mark the hidden urchins using the numbers.', icon: 'mine', key: 'vida_sweep_best', unit: ' points', go: () => window.GameKit.sweep(back) },
+    { name: 'Splash Beats', desc: 'A rhythm game: hit each drop on the line in time with the beat.', icon: 'beat', key: 'vida_beats_best', unit: ' points', go: () => window.GameKit.beats(back) },
+    { name: 'Float Stack', desc: 'Drop sliding slabs onto a tower. Only the part that lands on the slab below stays.', icon: 'stack', key: 'vida_stack_best', unit: ' slabs', go: () => window.GameKit.stack(back) },
+    { name: 'Code Splash', desc: 'Type the JavaScript words on the falling balloons before they land in the water.', icon: 'code', key: 'vida_code_best', unit: ' points', go: () => window.GameKit.code(back) }
   ];
   function onKey(e) { if (!root) return; e.stopImmediatePropagation(); if (e.type !== 'keydown') return; if (e.key === 'Escape') { close(); return; } const n = HK.indexOf(e.key.toLowerCase()); if (n >= 0 && n < GAMES.length) { e.preventDefault(); launch(n); } }
   function launch(i) { close(true); GAMES[i].go(); }
