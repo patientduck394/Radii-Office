@@ -1,8 +1,9 @@
-// Packs Plume (Web Projects/Plume) into downloads/Plume.zip, so it can be downloaded and signed with the other downloads!
+// Packs Plume (Web Projects/Plume) into plume/Plume.zip, so it can be downloaded and signed with the other downloads!
 //   node scripts/build_plume.mjs     (build_source.mjs runs it for you, before it signs the downloads)
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -17,10 +18,11 @@ export function buildPlume() {
   fs.writeFileSync(path.join(dir, 'plume.cmd'), '@echo off\r\nnode "%~dp0plume.mjs" %*\r\n');
   fs.writeFileSync(path.join(dir, 'LICENSE.txt'), 'This is free and unencumbered software released into the public domain (the Unlicense).\nAnyone is free to copy, modify, publish, use, compile, sell, or distribute this software, for any purpose, commercial or not, and by any means.\nFor more information, see https://unlicense.org\n');
   fs.writeFileSync(path.join(dir, 'START HERE.txt'), 'Plume: small Svelte-like components in one file!\n\n1. Install Node.js (https://nodejs.org), version 18 or newer.\n2. In this folder run:   node plume.mjs build examples/counter.plume --out dist\n   (on a Mac or Linux you can also use ./plume, on Windows plume.cmd)\n3. Open examples/demo.html in a browser to see components running.\n\nThe full guide is on https://radii-office.com/docs.html#/plume\n');
-  fs.mkdirSync(path.join(ROOT, 'downloads'), { recursive: true });
-  const out = path.join(ROOT, 'downloads', 'Plume.zip'); fs.rmSync(out, { force: true });
+  fs.mkdirSync(path.join(ROOT, 'plume'), { recursive: true });
+  const out = path.join(ROOT, 'plume', 'Plume.zip'); fs.rmSync(out, { force: true });
   execFileSync('zip', ['-r', '-q', '-X', out, 'Plume'], { cwd: tmp });
   fs.rmSync(tmp, { recursive: true, force: true });
+  fs.writeFileSync(out + '.sha256', crypto.createHash('sha256').update(fs.readFileSync(out)).digest('hex') + '  Plume.zip\n');
   console.log('Plume.zip made (' + fs.statSync(out).size + ' bytes)!');
   return true;
 }

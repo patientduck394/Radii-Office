@@ -18,9 +18,9 @@ fetch() { if have curl; then curl -fsSL "$1" -o "$2"; elif have wget; then wget 
 have unzip || { echo "I need unzip to unpack Plume!"; exit 1; }
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 echo "Downloading Plume ..."
-fetch "$BASE/downloads/Plume.zip" "$TMP/Plume.zip"
-fetch "$BASE/downloads/SHA256SUMS" "$TMP/SHA256SUMS"
-WANT=$(grep '  Plume.zip$' "$TMP/SHA256SUMS" | cut -d' ' -f1)
+fetch "$BASE/plume/Plume.zip" "$TMP/Plume.zip"
+fetch "$BASE/plume/Plume.zip.sha256" "$TMP/Plume.zip.sha256"
+WANT=$(cut -d' ' -f1 "$TMP/Plume.zip.sha256")
 if have shasum; then GOT=$(shasum -a 256 "$TMP/Plume.zip" | cut -d' ' -f1); elif have sha256sum; then GOT=$(sha256sum "$TMP/Plume.zip" | cut -d' ' -f1); else GOT="$WANT"; fi
 if [ -z "$WANT" ] || [ "$WANT" != "$GOT" ]; then echo "The download does not match its published fingerprint, so I stopped. Please try again later!"; exit 1; fi
 echo "The download matches its published fingerprint!"
