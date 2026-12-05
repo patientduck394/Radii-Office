@@ -49,7 +49,7 @@
     duotone: { name: 'Duotone', icon: 'fx_duo', group: 'Look', desc: 'Two colors: dark parts and light parts.', ps: [C('dark', 'Dark color', '#0c2f4a'), C('light', 'Light color', '#ffb36b')] },
     mirror: { name: 'Mirror', icon: 'fx_mirror', group: 'Look', desc: 'The picture reflects across the middle.', ps: [S('mode', 'Kind', [['h', 'Left to right'], ['h2', 'Right to left'], ['v', 'Top to bottom'], ['quad', 'Four ways']], 'h')] },
     wave: { name: 'Wave', icon: 'fx_wave', group: 'Move', desc: 'The picture ripples like water.', ps: [N('amp', 'Height (px)', 0, 120, 1, 16), N('len', 'Wavelength (px)', 20, 600, 5, 140), N('speed', 'Speed', 0, 12, 0.1, 3)] },
-    shake: { name: 'Shake', icon: 'fx_shake', group: 'Move', desc: 'The clip shakes like a rough camera.', ps: [N('amount', 'Strength (px)', 0, 120, 1, 14), N('speed', 'Speed', 1, 40, 1, 18)] },
+    shake: { name: 'Shake', icon: 'fx_shake', group: 'Move', desc: 'The clip shakes like a rough camera. Turn on bursts to shake for a short time, rest, and shake again.', ps: [N('amount', 'Strength (px)', 0, 120, 1, 14), N('speed', 'Speed', 1, 40, 1, 18), B('bursts', 'Shake in bursts', false), Nw('at', 'First shake starts at (s)', 0, 60, 0.05, 0, (g) => !!g.bursts), Nw('len', 'Each shake lasts (s)', 0.05, 10, 0.05, 0.5, (g) => !!g.bursts), Nw('every', 'A new shake every (s)', 0.2, 30, 0.1, 2, (g) => !!g.bursts), Nw('times', 'How many shakes (0 = until the clip ends)', 0, 50, 1, 0, (g) => !!g.bursts), B('ease', 'Ease in and out', true)] },
     flash: { name: 'Flash', icon: 'fx_flash', group: 'Move', desc: 'A quick flash of color.', ps: [N('at', 'At (s)', 0, 60, 0.05, 0.5), N('dur', 'Lasts (s)', 0.05, 3, 0.05, 0.35), C('color', 'Color', '#ffffff')] },
     shadow: { name: 'Drop Shadow', icon: 'fx_shadow', group: 'Edge', desc: 'A soft shadow under the clip.', ps: [N('x', 'Across', -120, 120, 1, 14), N('y', 'Down', -120, 120, 1, 18), N('blur', 'Blur', 0, 80, 1, 18), C('color', 'Color', '#000000'), N('opacity', 'Opacity', 0, 1, 0.01, 0.55)] },
     outline: { name: 'Outline', icon: 'fx_outline', group: 'Edge', desc: 'A colored border around the shape of the clip.', ps: [N('width', 'Width (px)', 1, 40, 1, 6), C('color', 'Color', '#22d3ee')] }
@@ -204,6 +204,14 @@
     return flames;
   };
   const blastAt = (f, tl) => { if (!f.repeat) return f.at; const every = Math.max(0.2, f.every || 3), t0 = tl - f.at; if (t0 < 0) return f.at; const cap = f.times > 0 ? f.times - 1 : Infinity; return f.at + Math.min(Math.floor(t0 / every), cap) * every; };
+  // Shake in bursts: how strong the shake is right now (0 to 1) and which burst it is. Without bursts it is always 1.
+  const shakeEnv = (f, tl) => {
+    if (!f.bursts) return [1, 0];
+    const every = Math.max(0.1, f.every || 2), len = Math.min(Math.max(0.05, f.len || 0.5), every), t0 = tl - (f.at || 0); if (t0 < 0) return [0, 0];
+    const n = Math.floor(t0 / every), ph = t0 - n * every; if ((f.times > 0 && n >= f.times) || ph >= len) return [0, n];
+    return [f.ease === false ? 1 : Math.pow(Math.sin(Math.PI * ph / len), 0.7), n];
+  };
+  V.shakeEnv = shakeEnv;
   const fireShake = (f, tl) => { const a = tl - blastAt(f, tl), sh = f.shake == null ? 8 : f.shake; if (a < 0 || a > 0.55 || !sh) return [0, 0]; const q = 1 - a / 0.55, s = Math.floor(a * 40); return [(rand(s, 31) - 0.5) * 2 * sh * q, (rand(s, 37) - 0.5) * 2 * sh * q]; };
   let fireCv = null;
   // one explosion, or a repeating one: every cycle is its own blast with its own look, and a slow one can still be burning when the next starts
@@ -256,7 +264,7 @@
     const env = { k, W, H, sz, tl, clip };
     for (const f of list) { if (f.type === 'shatter' || f.type === 'explosion' || f.type === 'shake') continue; const fn = RAS[f.type]; if (fn) pic = fn(pic, f, env) || pic; }
     c.save();
-    if (sh) { const s = Math.floor(tl * sh.speed), t = tl * sh.speed; c.translate((rand(s, 3) * (1 - (t - s)) + rand(s + 1, 3) * (t - s) - 0.5) * 2 * sh.amount, (rand(s, 9) * (1 - (t - s)) + rand(s + 1, 9) * (t - s) - 0.5) * 2 * sh.amount); }
+    if (sh) { const [env, burst] = shakeEnv(sh, tl), amt = sh.amount * env, s = Math.floor(tl * sh.speed) + burst * 101, t = tl * sh.speed + burst * 101; if (amt > 0) c.translate((rand(s, 3) * (1 - (t - s)) + rand(s + 1, 3) * (t - s) - 0.5) * 2 * amt, (rand(s, 9) * (1 - (t - s)) + rand(s + 1, 9) * (t - s) - 0.5) * 2 * amt); }
     if (fire) { const [fx, fy] = fireShake(fire, tl); c.translate(fx, fy); }
     let whole = true; if (ex) whole = explode(c, pic, ex, env) === 'whole';
     if (whole) c.drawImage(pic, 0, 0, pic.width, pic.height, -W / 2, -H / 2, W, H);
