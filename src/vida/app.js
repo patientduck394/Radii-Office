@@ -25,7 +25,7 @@
   let snapTm = 0; const commitSoon = () => { V.autosave(); clearTimeout(snapTm); snapTm = setTimeout(() => V.snap(), 350); };
   const commit = () => { V.autosave(); V.snap(); };
   V.onHist = () => { $('undo').disabled = V.histI <= 0; $('redo').disabled = V.histI >= V.hist.length - 1; };
-  V.onChange = () => { if (sel && !selClip()) sel = null; sizeStage(); buildKfPick(); buildTimeline(); renderInspector(); renderLeft(); renderNow(); V.autosave(); };
+  V.onChange = () => { if (sel && !selClip()) sel = null; V.prefetchSound(); sizeStage(); buildKfPick(); buildTimeline(); renderInspector(); renderLeft(); renderNow(); V.autosave(); };
 
   // ---------- the stage ----------
   function stageScale() { const vp = $('viewport'), fit = Math.min((vp.clientWidth - 36) / P().w, (vp.clientHeight - 36) / P().h); return Math.max(0.05, vzoom == null ? fit : fit * vzoom); }

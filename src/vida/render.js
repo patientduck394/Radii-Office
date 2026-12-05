@@ -15,17 +15,50 @@
     }
     return els[clip.id];
   };
-  V.dropMedia = (id) => { const e = els[id]; if (e) { e.pause(); e.removeAttribute('src'); delete els[id]; } };
-  V.pauseAll = () => Object.keys(els).forEach((k) => els[k].pause());
+  V.dropMedia = (id) => { const e = els[id]; if (e) { e.pause(); e.removeAttribute('src'); delete els[id]; } stopVoice(id); };
+  V.pauseAll = () => { Object.keys(els).forEach((k) => els[k].pause()); Object.keys(voices).forEach(stopVoice); };
+
+  // ---------- sound clips play from decoded audio, not from a hidden <audio> player ----------
+  // A browser <audio> player can only guess where a time is inside an MP3 (most songs have no exact seek table), so after you jumped around the song
+  // started from the wrong place and drifted out of step. A decoded AudioBuffer can start at an exact sample, so the sound stays exactly with the picture.
+  const bufs = {}, voices = {};   // asset id -> AudioBuffer | 'loading' | 'failed'   clip id -> { node, at, off, speed }
+  function stopVoice(id) { const v = voices[id]; if (!v) return; try { v.node.onended = null; v.node.stop(); } catch (e) { /* already stopped */ } try { v.node.disconnect(); } catch (e) { /* not connected */ } delete voices[id]; }
+  function bufferOf(a) {
+    const b = bufs[a.id]; if (b && typeof b === 'object') return b;
+    if (!b && V.actx && a.blob) { bufs[a.id] = 'loading'; a.blob.arrayBuffer().then((ab) => V.actx.decodeAudioData(ab)).then((buf) => { bufs[a.id] = buf; if (V.onSeeked) V.onSeeked(); }).catch(() => { bufs[a.id] = 'failed'; }); }
+    return null;
+  }
+  // returns true when the sound is handled here (false = fall back to the <audio> player, for example when the file cannot be decoded)
+  function syncSound(clip, a, on, playing, want, vol) {
+    if (!V.actx || !a || !a.blob) return false;
+    if (!on || !playing) { stopVoice(clip.id); return bufs[a.id] !== 'failed'; }
+    const buf = bufferOf(a); if (!buf) return bufs[a.id] === 'loading';   // still decoding: quiet for a moment
+    let g = gains[clip.id]; if (!g) { g = V.actx.createGain(); g.connect(V.master); gains[clip.id] = g; }
+    g.gain.value = vol;
+    let v = voices[clip.id]; const speed = clamp(clip.speed, 0.0625, 16);
+    if (v && (Math.abs(v.off + (V.actx.currentTime - v.at) * v.speed - want) > 0.06 || v.speed !== speed)) { stopVoice(clip.id); v = null; }   // you jumped, or the speed changed
+    if (!v) {
+      if (want >= buf.duration) return true;
+      const node = V.actx.createBufferSource(); node.buffer = buf; node.playbackRate.value = speed; node.connect(g); const off = Math.max(0, want);
+      node.start(0, off); v = voices[clip.id] = { node: node, at: V.actx.currentTime, off: off, speed: speed };
+      node.onended = () => { if (voices[clip.id] && voices[clip.id].node === node) delete voices[clip.id]; };
+    }
+    return true;
+  }
+  V.sound = { voices: voices, bufs: bufs };
 
   // ---------- audio graph: element -> gain -> master -> speakers and the export recorder ----------
   const gains = {};
-  V.initAudio = () => {
-    if (V.actx) { if (V.actx.state === 'suspended') V.actx.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  // the audio graph is made once (quietly, without needing a click) so sounds can be decoded ahead of time; playing or exporting then wakes it up
+  function ensureCtx() {
+    if (V.actx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
     V.actx = new AC(); V.master = V.actx.createGain(); V.master.connect(V.actx.destination); V.recDest = V.actx.createMediaStreamDestination(); V.master.connect(V.recDest);
     V.proj.clips.forEach((c) => { const e = els[c.id]; if (e) wire(c, e); });
-  };
+    return true;
+  }
+  V.initAudio = () => { if (!ensureCtx()) return; if (V.actx.state === 'suspended') V.actx.resume(); };
+  V.prefetchSound = () => { V.proj.clips.forEach((c) => { if (c.type !== 'audio') return; const a = V.assets[c.asset]; if (a && a.blob && !bufs[a.id] && ensureCtx()) bufferOf(a); }); };
   function wire(clip, e) { if (gains[clip.id] || !V.actx) return; try { const s = V.actx.createMediaElementSource(e), g = V.actx.createGain(); s.connect(g); g.connect(V.master); gains[clip.id] = g; } catch (x) { } }
 
   // ---------- animation presets (an "in" at the start of the clip, an "out" at the end) ----------
@@ -152,7 +185,12 @@
     V.proj.clips.forEach((clip) => {
       if (clip.type !== 'video' && clip.type !== 'audio') return;
       const on = T >= clip.start && T < clip.start + clip.dur && !(clip.type === 'video' && V.proj.tracks[clip.track] && V.proj.tracks[clip.track].hidden);
-      const muted = V.proj.tracks[clip.track] && V.proj.tracks[clip.track].muted, e = on ? V.mediaEl(clip) : els[clip.id];
+      const muted = V.proj.tracks[clip.track] && V.proj.tracks[clip.track].muted;
+      if (clip.type === 'audio') {
+        const w0 = clip.in + (T - clip.start) * clip.speed, vol0 = muted ? 0 : clip.vol * Math.min(clip.fadeIn > 0 ? clamp((T - clip.start) / clip.fadeIn, 0, 1) : 1, clip.fadeOut > 0 ? clamp((clip.start + clip.dur - T) / clip.fadeOut, 0, 1) : 1);
+        if (syncSound(clip, V.assets[clip.asset], on, playing, w0, vol0)) { const pe = els[clip.id]; if (pe && !pe.paused) pe.pause(); return; }
+      }
+      const e = on ? V.mediaEl(clip) : els[clip.id];
       if (!e) return;
       if (V.actx && !gains[clip.id]) wire(clip, e);
       if (!on) { if (!e.paused) e.pause(); return; }
