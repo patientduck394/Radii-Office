@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '402d160bfeac';
+const VERSION = '623140b43e60';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","a75222874e"],
@@ -603,11 +603,11 @@ const CORE = [["/","a75222874e"],
   ["/trigger/style.css?v=20261231d","2bfcd6f866"],
   ["/ui-motion.css?v=1","79e717f853"],
   ["/ui-motion.js?v=1","d25310e7bb"],
-  ["/vida/","4771872ca0"],
-  ["/vida/app.js?v=21","04d8927a46"],
+  ["/vida/","6e6bebe831"],
+  ["/vida/app.js?v=22","9e46399acf"],
   ["/vida/apple-touch-icon.png","7b68e11ca8"],
   ["/vida/bg.js?v=4","25df8e14a8"],
-  ["/vida/core.js?v=15","9e77b37ca5"],
+  ["/vida/core.js?v=16","755759040c"],
   ["/vida/dodge.js?v=1","4cec5d0b54"],
   ["/vida/favicon.svg","5791f5595f"],
   ["/vida/fx.js?v=12","c4c1254085"],
@@ -619,7 +619,7 @@ const CORE = [["/","a75222874e"],
   ["/vida/games5.js?v=3","dc7b85a999"],
   ["/vida/games6.js?v=2","b282ff5471"],
   ["/vida/hub.js?v=3","ce3068c347"],
-  ["/vida/index.html","4771872ca0"],
+  ["/vida/index.html","6e6bebe831"],
   ["/vida/manifest.json","6f2ebb3ee6"],
   ["/vida/render.js?v=7","b473f1271c"],
   ["/vida/shake.js?v=1","f533d93222"],

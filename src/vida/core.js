@@ -112,12 +112,16 @@
     return last.v;
   };
   V.keyAt = (clip, prop, tl, eps) => V.kfList(clip, prop).find((k) => Math.abs(k.t - tl) <= (eps || 0.5 / V.proj.fps));
-  V.setKey = (clip, prop, tl, v, e) => {
-    clip.kf = clip.kf || {}; const ks = (clip.kf[prop] = clip.kf[prop] || []); const ex = V.keyAt(clip, prop, tl);
-    if (ex) { ex.v = v; if (e) ex.e = e; return ex; }
-    const k = { t: Math.max(0, tl), v: v, e: e || 'easeInOut' }; ks.push(k); ks.sort((a, b) => a.t - b.t); return k;
+  // Position X and Position Y keyframe together: one diamond makes, moves and removes both
+  const TWIN = { x: 'y', y: 'x' }; V.TWIN = TWIN;
+  V.setKey = (clip, prop, tl, v, e, solo) => {
+    clip.kf = clip.kf || {}; const ks = (clip.kf[prop] = clip.kf[prop] || []); const ex = V.keyAt(clip, prop, tl); let k;
+    if (ex) { ex.v = v; if (e) ex.e = e; k = ex; } else { k = { t: Math.max(0, tl), v: v, e: e || 'easeInOut' }; ks.push(k); ks.sort((a, b) => a.t - b.t); }
+    const tw = TWIN[prop]; if (tw && !solo) { const o = V.keyAt(clip, tw, k.t); if (!o) V.setKey(clip, tw, k.t, V.valueAt(clip, tw, k.t), k.e, true); else if (e) o.e = e; }
+    return k;
   };
-  V.delKey = (clip, prop, k) => { const ks = V.kfList(clip, prop); const i = ks.indexOf(k); if (i >= 0) ks.splice(i, 1); if (!ks.length && clip.kf) delete clip.kf[prop]; };
+  V.twinKey = (clip, prop, k) => (TWIN[prop] ? V.keyAt(clip, TWIN[prop], k.t) : null);
+  V.delKey = (clip, prop, k, solo) => { const tw = !solo && V.twinKey(clip, prop, k); const ks = V.kfList(clip, prop); const i = ks.indexOf(k); if (i >= 0) ks.splice(i, 1); if (!ks.length && clip.kf) delete clip.kf[prop]; if (tw) V.delKey(clip, TWIN[prop], tw, true); };
 
   V.defaultFx = () => ({ brightness: 1, contrast: 1, saturate: 1, blur: 0, hue: 0, grayscale: 0, sepia: 0, invert: 0 });
   V.makeClip = (type, o) => {

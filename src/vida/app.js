@@ -301,12 +301,12 @@
   const names = $('tlnames'), scroll = $('tlscroll'), tracksEl = $('tracks'), ruler = $('ruler');
   function tlLen() { return Math.max(V.endTime() + 8, 30); }
   // ---------- which property's keyframes to look at: all of them, or just one (the rest turn gray and see-through) ----------
-  let kfFocus = null;
+  let kfFocus = null; const grp = (pr) => (pr === 'x' || pr === 'y' ? 'pos' : pr), kfLabel = (g) => (g === 'pos' ? 'Position' : V.PROPS[g].label);
   function buildKfPick() {
     const host = $('kfpick'); if (!host) return; host.textContent = '';
-    const c = selClip(), props = c ? Object.keys(c.kf || {}).filter((pr) => c.kf[pr].length && V.PROPS[pr]) : [];
+    const c = selClip(), props = c ? [...new Set(Object.keys(c.kf || {}).filter((pr) => c.kf[pr].length && V.PROPS[pr]).map(grp))] : [];
     if (kfFocus && !props.includes(kfFocus)) kfFocus = null;
-    const btn = el('button', 'tg kfpick', V.icon('key') + '<span>Keyframes: ' + esc(kfFocus ? V.PROPS[kfFocus].label : 'All') + '</span><i class="ez-car"></i>'); btn.type = 'button';
+    const btn = el('button', 'tg kfpick', V.icon('key') + '<span>Keyframes: ' + esc(kfFocus ? kfLabel(kfFocus) : 'All') + '</span><i class="ez-car"></i>'); btn.type = 'button';
     btn.title = props.length ? 'Show the keyframes of one property at a time, so the lines do not mix' : 'Select a clip that has keyframes first'; btn.disabled = props.length < 2;
     if (props.length < 2) btn.title = props.length ? 'This clip animates only one property' : btn.title;
     let pop = null;
@@ -316,7 +316,7 @@
     btn.onclick = () => {
       if (pop) { close(); return; }
       pop = el('div', 'ez-pop kfpop'); pop.setAttribute('role', 'listbox');
-      [[null, 'All properties', props.reduce((n, pr) => n + c.kf[pr].length, 0)]].concat(props.map((pr) => [pr, V.PROPS[pr].label, c.kf[pr].length])).forEach(([pr, label, n]) => {
+      [[null, 'All properties', Object.keys(c.kf).reduce((n, pr) => n + (pr === 'y' && c.kf.x ? 0 : c.kf[pr].length), 0)]].concat(props.map((pr) => [pr, kfLabel(pr), pr === 'pos' ? Math.max((c.kf.x || []).length, (c.kf.y || []).length) : c.kf[pr].length])).forEach(([pr, label, n]) => {
         const it = el('button', 'ez-item' + (pr === kfFocus ? ' on' : ''), '<span>' + esc(label) + '</span><small class="kfn">' + n + (n === 1 ? ' keyframe' : ' keyframes') + '</small>'); it.type = 'button'; it.setAttribute('role', 'option');
         it.onclick = () => { kfFocus = pr; close(); buildKfPick(); buildTimeline(); }; pop.appendChild(it);
       });
@@ -327,6 +327,7 @@
     host.appendChild(btn);
   }
   function buildTimeline() {
+    buildKfPick();   // keyframes may have just been made or removed, so the focus list is refreshed too
     const p = P(), len = tlLen(); $('tlinner').style.width = Math.ceil(len * pps) + 'px'; $('tlinner').style.setProperty('--sec', pps + 'px');
     // ruler
     ruler.textContent = ''; const steps = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120], step = steps.find((s) => s * pps >= 70) || 120;
@@ -387,10 +388,10 @@
     if (c.type === 'audio') d.appendChild(waveEl(c, a));
     d.appendChild(el('span', '', esc(c.type === 'text' ? c.text.text.split('\n')[0] : c.name || c.type))); d.appendChild(el('i', 'edge l')); d.appendChild(el('i', 'edge r'));
     if (c.id === sel) Object.keys(c.kf || {}).forEach((pr, pi) => {
-      c.kf[pr].forEach((k) => { const dot = el('i', 'kdot' + (kfFocus && kfFocus !== pr ? ' dim' : '')); dot.style.left = k.t * pps + 'px'; d.appendChild(dot); });
+      c.kf[pr].forEach((k) => { const dot = el('i', 'kdot' + (kfFocus && kfFocus !== grp(pr) ? ' dim' : '')); dot.style.left = k.t * pps + 'px'; d.appendChild(dot); });
       for (let i = 0; i < c.kf[pr].length - 1; i++) {
         const a0 = c.kf[pr][i], b0 = c.kf[pr][i + 1], wpx = (b0.t - a0.t) * pps; if (wpx < 30) continue;
-        const ln = el('i', 'ksegline' + (a0.ep || (a0.e && a0.e !== 'easeInOut') ? ' has' : '') + (kfFocus && kfFocus !== pr ? ' dim' : '')); ln.title = a0.ep || (a0.e && a0.e !== 'easeInOut') ? V.PROPS[pr].label + ': a custom curve is set between these keyframes' : ''; ln.style.left = a0.t * pps + 'px'; ln.style.width = wpx + 'px'; d.appendChild(ln);
+        const ln = el('i', 'ksegline' + (a0.ep || (a0.e && a0.e !== 'easeInOut') ? ' has' : '') + (kfFocus && kfFocus !== grp(pr) ? ' dim' : '')); ln.title = a0.ep || (a0.e && a0.e !== 'easeInOut') ? V.PROPS[pr].label + ': a custom curve is set between these keyframes' : ''; ln.style.left = a0.t * pps + 'px'; ln.style.width = wpx + 'px'; d.appendChild(ln);
         // (the little graph buttons that used to sit here are gone: the Graph button and the inspector rows open the curve editor)
       }
     });
@@ -449,7 +450,7 @@
     const gbtn = el('button', 'eseg', V.icon('curve')); gbtn.title = 'Easing graph between these two keyframes'; gbtn.onclick = () => { const s = segAt(c, prop, clamp(T - c.start, 0, c.dur)); if (s) easeDialog(c, prop, s.a); };
     function setDiamond() { const sg = segAt(c, prop, clamp(T - c.start, 0, c.dur)); gbtn.style.display = sg ? '' : 'none'; const t = clamp(T - c.start, 0, c.dur); diamond.classList.toggle('has', V.kfList(c, prop).length > 0); diamond.classList.toggle('on', !!V.keyAt(c, prop, t)); }
     diamond.title = 'Keyframe: ' + def.label + ' at the playhead'; setDiamond();
-    diamond.onclick = () => { const t = clamp(T - c.start, 0, c.dur), ex = V.keyAt(c, prop, t); if (ex) V.delKey(c, prop, ex); else V.setKey(c, prop, t, V.valueAt(c, prop, t)); setDiamond(); touchC(); buildTimeline(); refreshKeyList(); };
+    diamond.onclick = () => { const t = clamp(T - c.start, 0, c.dur), ex = V.keyAt(c, prop, t); if (ex) V.delKey(c, prop, ex); else V.setKey(c, prop, t, V.valueAt(c, prop, t)); setDiamond(); valueRefs.forEach((f) => f()); touchC(); buildTimeline(); refreshKeyList(); };
     ctl.append(gbtn, diamond, sl, n); valueRefs.push(() => { const t = clamp(T - c.start, 0, c.dur), x = V.valueAt(c, prop, t); if (document.activeElement !== n) n.value = r2(x); sl.value = x; setDiamond(); });
     return fr(def.label, ctl);
   }
@@ -491,8 +492,8 @@
   }
   function refreshKeyList() {
     const s = document.getElementById('kfsec'), c = selClip(); if (!s || !c) return; Array.from(s.querySelectorAll('.kfrow, .note')).forEach((n) => n.remove()); let any = false;
-    Object.keys(c.kf || {}).forEach((pr) => c.kf[pr].forEach((k) => { any = true; const r = el('div', 'kfrow'); r.appendChild(el('span', '', V.PROPS[pr].label.replace('Position ', ''))); const tn = num(r2(k.t), (x) => { k.t = Math.max(0, x); c.kf[pr].sort((a, b) => a.t - b.t); buildTimeline(); touchC(); }, { step: 0.05 }); tn.style.height = '24px'; tn.style.width = '100%'; r.appendChild(tn);
-      const rt = el('div', 'ctl'); const vn = num(r2(k.v), (x) => { k.v = x; touchC(); }, { step: V.PROPS[pr].step }); vn.style.height = '24px'; vn.style.width = '58px'; const gb = el('button', 'egb'); gb.title = 'Open the easing graph'; gb.appendChild(miniCurve(k)); gb.onclick = () => easeDialog(c, pr, k); rt.appendChild(gb); rt.appendChild(vn); rt.appendChild(sel2(V.EASE_NAMES, k.e, (e) => { k.e = e; gb.replaceChildren(miniCurve(k)); touchC(); })); r.appendChild(rt);
+    Object.keys(c.kf || {}).forEach((pr) => c.kf[pr].forEach((k) => { any = true; const r = el('div', 'kfrow'); r.appendChild(el('span', '', V.PROPS[pr].label.replace('Position ', ''))); const tn = num(r2(k.t), (x) => { const tw = V.twinKey(c, pr, k), nt = Math.max(0, x); k.t = nt; c.kf[pr].sort((a, b) => a.t - b.t); if (tw) { tw.t = nt; c.kf[V.TWIN[pr]].sort((a, b) => a.t - b.t); } buildTimeline(); touchC(); }, { step: 0.05 }); tn.style.height = '24px'; tn.style.width = '100%'; r.appendChild(tn);
+      const rt = el('div', 'ctl'); const vn = num(r2(k.v), (x) => { k.v = x; touchC(); }, { step: V.PROPS[pr].step }); vn.style.height = '24px'; vn.style.width = '58px'; const gb = el('button', 'egb'); gb.title = 'Open the easing graph'; gb.appendChild(miniCurve(k)); gb.onclick = () => easeDialog(c, pr, k); rt.appendChild(gb); rt.appendChild(vn); rt.appendChild(easePick(k.e, (e) => { k.e = e; const tw = V.twinKey(c, pr, k); if (tw) { tw.e = e; tw.ep = k.ep ? JSON.parse(JSON.stringify(k.ep)) : null; } gb.replaceChildren(miniCurve(k)); touchC(); })); r.appendChild(rt);
       const x = el('button', 'x', V.icon('x')); x.title = 'Delete this keyframe'; x.onclick = () => { V.delKey(c, pr, k); buildTimeline(); touchC(); renderInspector(); }; r.appendChild(x); s.appendChild(r); }));
     if (!any) s.appendChild(el('p', 'note', 'No keyframes yet. Click an orange diamond next to a Transform value.'));
   }
