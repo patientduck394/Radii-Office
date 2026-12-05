@@ -364,7 +364,7 @@
       c.kf[pr].forEach((k) => { const dot = el('i', 'kdot'); dot.style.left = k.t * pps + 'px'; d.appendChild(dot); });
       for (let i = 0; i < c.kf[pr].length - 1; i++) {
         const a0 = c.kf[pr][i], b0 = c.kf[pr][i + 1], wpx = (b0.t - a0.t) * pps; if (wpx < 30) continue;
-        const ln = el('i', 'ksegline'); ln.style.left = a0.t * pps + 'px'; ln.style.width = wpx + 'px'; d.appendChild(ln);
+        const ln = el('i', 'ksegline' + (a0.ep || (a0.e && a0.e !== 'easeInOut') ? ' has' : '')); ln.title = a0.ep || (a0.e && a0.e !== 'easeInOut') ? V.PROPS[pr].label + ': a custom curve is set between these keyframes' : ''; ln.style.left = a0.t * pps + 'px'; ln.style.width = wpx + 'px'; d.appendChild(ln);
         // (the little graph buttons that used to sit here are gone: the Graph button and the inspector rows open the curve editor)
       }
     });
