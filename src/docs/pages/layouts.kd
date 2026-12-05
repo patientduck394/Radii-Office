@@ -6,7 +6,7 @@ Every Radii Office app can wear three different looks. They change how the app i
 ::divider{aqua}
 ## The three layouts
 
-* #B#Nova#= is the default. It is flat and soft, with Vadivam icons, rounded corners and a File screen in the same style!
+* #B#Nova#= is flat and soft, with Vadivam icons, rounded corners and a File screen in the same style!
 * #G#New#= is a ribbon like Microsoft Office, with tabs along the top and groups of commands under them!
 * #PR#Classic#= is the original look: a glass sidebar with gel buttons, and the page in a bright frame!
 
@@ -25,17 +25,19 @@ Switching layouts only moves buttons around. Open a document in Classic, switch 
 
 The File button (top left in New and Nova, in the sidebar in Classic) opens a full-page screen with the commands that are about the whole file: New, Open, Save a Copy, Export, Print and Info. Which commands appear depends on the app. Cabinet, for example, has Drawers, and Mainkey has Open and Export!
 
+## Twilight, Graphite and Dawn
+
+**Twilight is the layout every app starts in**, with the dark dusk-blue colors! (If you picked another layout before, your choice is kept. OpenDB draws its articles with Dark Keydown on the dark layouts, so chips and highlights look right on the dark page.)
+
+Apps that have the Nova layout also have a layout of its own in three palettes: #G.packet(Twilight) (dark, soft dusk blues), #G.packet(Graphite) (dark, neutral grays with a warm accent) and #G.packet(Dawn) (light, warm paper tones). It is built differently from every other layout: one floating pill at the top holds your tabs, a tray of tools slides down under it when you pick a tab (and tucks away when you press Escape or click the page), and the page fills the whole window. Status sits in a quiet chip at the bottom corner. Pick it in Settings, in the layout menu, or with the three dots in the pill!
+
+The #G.packet(File) screen is different in each one: Twilight shows two floating glass panels with a glowing dot on the section you are in, Graphite is a flat sidebar with thin lines and small capital letters, and Dawn is a paper page with the sections as tabs along the top and a serif title.
+
+Imbuer, Inkpath, Peeker, Zonerider and Antimony have their own Nova layout instead. Their #G.packet(Theme) button in the dock opens a menu with Light, Dark, #G.packet(Twilight), #G.packet(Graphite) and #G.packet(Dawn), the same three calm palettes!
+
 ## Poolside layout
 
-Writeout and Bitbook also have a fourth layout, #G.packet(Poolside), a glassy look in cyan, blue and orange. It exists only in those two apps!
-
-## Your own themes (Twilight, Graphite and Dawn)
-
-In Writeout's Twilight, Graphite and Dawn layouts, open the #C.packet(...) menu at the end of the tool pill and choose **Themes...**. Pick one of the three looks, or press **New theme** to make your own: five colors (background, cards, text, lines and accent), light or dark, how round the corners are, and a font. The whole screen changes while you edit, and your themes are saved in this browser. Use **Copy** to share a theme as text and **Import a theme** to add one a friend sent you!
-
-## Arrange the screen
-
-In Twilight, Graphite and Dawn you can just grab things and drag them, like panels in Vivaldi, with no special mode and no guides. Press on the tool pill (a tab or the document name), the sidebar, the page chips at the bottom or the Visual | Source switch, and drag. The part follows your mouse, and the screen re-flows live while you move: cross into another place and the other parts glide out of the way. Let go and it settles in. The pill goes to the top or the bottom (left, middle or right), the sidebar to the left or right edge, and the chips and the switch to the other edge, swapping places if you drop one on the other. In Writeout you can also drag the pill all the way to the **left or right edge**: it becomes a tall bar along the edge, the tab names turn into icons (hover one to see its name) and the tools open beside the bar. The tool tray opens above the pill when the pill is at the bottom. Choose **Reset the arrangement** in the **⋯** menu to put everything back!
+Writeout and Bitbook also have a fourth layout, #PR.packet(Poolside), a glassy look in cyan, blue and orange. It exists only in those two apps!
 
 ## Dark and light
 

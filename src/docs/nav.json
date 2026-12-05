@@ -158,6 +158,19 @@
   ]
  },
  {
+  "group": "JavaScript",
+  "pages": [
+   {
+    "id": "js-logic",
+    "title": "JavaScript: the logic"
+   },
+   {
+    "id": "js-web",
+    "title": "JavaScript: the web"
+   }
+  ]
+ },
+ {
   "group": "Languages",
   "pages": [
    {

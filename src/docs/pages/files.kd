@@ -20,10 +20,6 @@ Radii Office apps save ordinary files that you own. This page explains the file 
 
 Because the Keydown files are plain text, you can open them in any text editor, and Writeout and Bitbook can open each other's files!
 
-## Settings at the top of a .kd file
-
-A .kd file starts with a few settings, one per line, for example `{{size=a4}}` and `{{orientation=portrait}}`. Add `{{plainheaders=true}}` to turn on **plain headers**: every header (`#` to `######` and `#=`) keeps only its size and its weight, with no colors, lines or decoration. In Writeout, the **Plain Headers** button in the **Headers** group of the Layout (or Page) tab switches it on and writes the line for you. Phosphor always shows headers this way!
-
 ## Where your work lives
 
 * #C.gem(In the browser.) Apps keep your documents on this computer, in the browser's own storage, so they are there when you come back. Nothing is uploaded!

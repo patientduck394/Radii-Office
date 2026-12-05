@@ -1,0 +1,540 @@
+# JavaScript part 2: the web
+
+JavaScript is what makes a web page alive: it reacts to clicks, reads what people type, changes the page, talks to servers and remembers things. This part assumes you know the basics from part 1, and every example works in a real browser!
+
+::divider{aqua}
+
+## Your first interactive page
+
+A web page is built from three layers: HTML is the structure, CSS is the look, and JavaScript is the behavior. Save this as `index.html` and open it in a browser:
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My first page</title>
+</head>
+<body>
+  <h1 id="title">Hello!</h1>
+  <button id="btn">Click me</button>
+
+  <script>
+    const title = document.querySelector("#title");
+    const btn = document.querySelector("#btn");
+    let clicks = 0;
+
+    btn.addEventListener("click", () => {
+      clicks++;
+      title.textContent = `Clicked ${clicks} times!`;
+    });
+  </script>
+</body>
+</html>
+```
+
+Click the button and the heading changes. That is the whole recipe for the web: **find an element, listen for an event, change something**!
+
+## Adding JavaScript to a page
+
+* **Inline in the page.** A `<script>` tag with code inside, as above. Fine for tiny experiments!
+* **An external file.** `<script src="app.js" defer></script>`. The `defer` attribute waits until the whole page is read, so your code can find every element. This is the usual choice!
+* **A module.** `<script type="module" src="app.js"></script>`. Modules can use `import` and `export`, are strict and deferred automatically!
+* **Never inside HTML attributes.** Avoid `onclick="..."` in markup. Use addEventListener so your code stays in one place!
+
+::tip The browser is your test lab
+Press `F12` to open the developer tools. The **Console** shows errors and your `console.log` messages, **Elements** shows the live page you can edit, **Network** shows every request, and **Sources** lets you pause code with breakpoints!
+::end
+
+## The DOM
+
+When a browser reads your HTML it builds the **DOM** (Document Object Model): a tree of objects, one for each element, piece of text and attribute. JavaScript reads and changes that tree, and the page updates instantly.
+
+* **document.** The top of the tree, and your starting point for everything!
+* **Element.** One tag as an object, like a paragraph or a button!
+* **Node.** Anything in the tree, including plain text!
+* **window.** The browser tab itself: its size, its address, its timers!
+
+### Finding elements
+
+```js
+document.querySelector("#title");        // the first match for any CSS selector
+document.querySelector(".card");         // by class
+document.querySelector("nav a");         // a link inside nav
+document.querySelectorAll(".card");      // ALL matches (a list you can loop over)
+document.getElementById("title");        // by id, a little faster and simpler
+
+for (const card of document.querySelectorAll(".card")) {
+  card.style.opacity = "0.5";
+}
+
+// Move around from an element you already have
+const item = document.querySelector("li");
+item.parentElement;
+item.nextElementSibling;
+item.children;
+item.closest("ul");                      // the nearest ancestor that matches
+```
+
+If nothing matches, `querySelector` gives `null`, so check before you use it: `const el = document.querySelector("#x"); if (el) { ... }`!
+
+### Changing content
+
+```js
+const box = document.querySelector("#box");
+
+box.textContent = "Plain text, shown exactly as written";   // safe
+box.innerHTML = "<b>Bold</b> HTML";                         // parses HTML, see the warning below
+box.value;                                                  // for inputs: what the user typed
+```
+
+::warning Never put untrusted text in innerHTML
+If someone's text contains a `<script>` or an `<img onerror=...>` tag and you insert it with innerHTML, their code runs on your page. This is called **cross-site scripting (XSS)**. Use `textContent` for text, or build elements with createElement. Only use innerHTML for HTML you wrote yourself!
+::end
+
+### Attributes, classes and styles
+
+```js
+const link = document.querySelector("a");
+link.getAttribute("href");
+link.setAttribute("href", "https://example.com");
+link.href;                         // most attributes are also properties
+link.hidden = true;
+
+box.classList.add("active");       // the best way to change looks
+box.classList.remove("active");
+box.classList.toggle("open");      // add if missing, remove if there
+box.classList.contains("open");    // true or false
+
+box.style.backgroundColor = "gold";        // CSS names become camelCase
+box.style.setProperty("--accent", "teal"); // CSS custom properties too
+
+box.dataset.userId = "42";                 // writes data-user-id="42"
+box.dataset.userId;                        // "42"
+```
+
+Change the look by switching **classes** and put the actual styling in CSS. It keeps JavaScript short and the design in one place!
+
+### Creating and removing elements
+
+```js
+const list = document.querySelector("#todos");
+
+const li = document.createElement("li");
+li.textContent = "Buy milk";
+li.classList.add("todo");
+
+list.append(li);                  // add at the end
+list.prepend(li);                 // add at the start
+li.before(otherElement);          // add next to another element
+li.remove();                      // take it out
+li.replaceWith(newElement);
+
+const copy = li.cloneNode(true);  // duplicate, including children
+
+// Build many at once with a template
+const t = document.querySelector("#row-template");   // <template id="row-template">...</template>
+const row = t.content.cloneNode(true);
+list.append(row);
+```
+
+## Events
+
+An **event** is something that happens: a click, a key, a finished download. You attach a function (a **listener**) that runs when it happens.
+
+```js
+btn.addEventListener("click", (event) => {
+  console.log("clicked at", event.clientX, event.clientY);
+});
+```
+
+Common events:
+
+* **click.** A mouse click, a tap or the Enter key on a button!
+* **input.** An input's value changed, fires on every keystroke!
+* **change.** An input lost focus after a change, or a checkbox or select was changed!
+* **submit.** A form is being sent!
+* **keydown and keyup.** A key was pressed or released!
+* **pointerdown, pointermove, pointerup.** Mouse, finger or pen, all in one set!
+* **scroll and resize.** The page moved or the window changed size!
+* **DOMContentLoaded and load.** The page was read, and everything finished loading!
+
+### The event object
+
+```js
+document.addEventListener("keydown", (event) => {
+  event.key;               // "a", "Enter", "ArrowLeft"
+  event.code;              // "KeyA" (the physical key)
+  event.ctrlKey;           // true if Ctrl was held (metaKey is Cmd on a Mac)
+  event.shiftKey;
+  if (event.key === "Escape") closeMenu();
+  if (event.ctrlKey && event.key === "s") {
+    event.preventDefault();       // stop the browser's own save dialog
+    save();
+  }
+});
+```
+
+### Event delegation
+
+If you have a hundred list items, do not add a hundred listeners. Add **one** on the parent and look at what was clicked. It also works for items you add later:
+
+```js
+document.querySelector("#todos").addEventListener("click", (event) => {
+  const item = event.target.closest("li");     // what was really clicked
+  if (!item) return;                           // clicked between items
+  item.classList.toggle("done");
+});
+```
+
+### Removing and one-time listeners
+
+```js
+function onScroll() { /* ... */ }
+window.addEventListener("scroll", onScroll, { passive: true });
+window.removeEventListener("scroll", onScroll);
+
+btn.addEventListener("click", () => alert("only once"), { once: true });
+```
+
+### Your own events
+
+```js
+const box = document.querySelector("#box");
+box.addEventListener("scored", (e) => console.log("points:", e.detail.points));
+box.dispatchEvent(new CustomEvent("scored", { detail: { points: 5 }, bubbles: true }));
+```
+
+## Forms and input
+
+```html
+<form id="signup">
+  <input name="email" type="email" required>
+  <input name="age" type="number" min="1" max="120">
+  <select name="plan"><option>Free</option><option>Pro</option></select>
+  <label><input name="news" type="checkbox"> Send me news</label>
+  <button>Join</button>
+</form>
+<p id="out"></p>
+```
+
+```js
+const form = document.querySelector("#signup");
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();                       // do not reload the page
+  const data = new FormData(form);              // reads every named field
+  const values = Object.fromEntries(data);      // { email: "...", age: "30", plan: "Free" }
+  const wantsNews = form.elements.news.checked; // a checkbox is a boolean
+  document.querySelector("#out").textContent = `Welcome ${values.email}!`;
+  form.reset();
+});
+
+// Live feedback while typing
+form.elements.email.addEventListener("input", (event) => {
+  event.target.setCustomValidity(event.target.value.includes("@") ? "" : "Add an @ sign");
+});
+```
+
+Input values always come back as **strings**. Turn them into numbers with `Number(value)` before doing math, and check for `NaN`. HTML attributes such as `required`, `min` and `pattern` do a lot of validation for free. Repeat the checks on the server, because anyone can bypass the browser!
+
+## Timers and animation
+
+```js
+setTimeout(() => banner.classList.add("show"), 500);
+
+const id = setInterval(updateClock, 1000);
+clearInterval(id);
+
+// Smooth animation: run just before every screen refresh (about 60 times a second)
+let x = 0;
+function frame(time) {
+  x += 2;
+  ball.style.transform = `translateX(${x}px)`;
+  if (x < 400) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+```
+
+Use `requestAnimationFrame` for animation. It pauses in hidden tabs, which saves battery. For simple movements, prefer CSS transitions and just switch a class!
+
+## Fetching data from the internet
+
+`fetch` asks a server for something and gives you a promise. This is how a page loads data without reloading:
+
+```js
+async function loadUser(id) {
+  const response = await fetch(`https://jsonplaceholder.typicode.com/users/${id}`);
+  if (!response.ok) {                              // 404, 500 and so on do NOT throw by themselves
+    throw new Error(`Server said ${response.status}`);
+  }
+  return response.json();                          // read the body as JSON (another promise)
+}
+
+try {
+  const user = await loadUser(1);
+  document.querySelector("#name").textContent = user.name;
+} catch (error) {
+  document.querySelector("#name").textContent = "Could not load that user";
+}
+```
+
+Sending data:
+
+```js
+const reply = await fetch("/api/notes", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ title: "Buy milk", done: false }),
+});
+const saved = await reply.json();
+```
+
+Good habits for loading:
+
+* **Show something while waiting.** A "Loading..." message or a spinner, and remove it in a `finally` block!
+* **Handle failures.** The network can be off and servers can say no. Always show a friendly message!
+* **Cancel old requests.** Make an `AbortController`, pass `{ signal: controller.signal }` to fetch, and call `controller.abort()` when the answer is no longer wanted!
+* **Run requests together.** `await Promise.all([fetch(a), fetch(b)])` is faster than one after the other!
+
+::note Cross-origin requests
+A page may only read answers from another website if that site allows it with CORS headers. If the console says a request was "blocked by CORS policy", the other server has not given permission. You cannot fix that from the page: use a server that allows it, or ask your own server to fetch it for you!
+::end
+
+## Saving data in the browser
+
+* **localStorage.** Text saved for this site that stays until cleared. About 5 MB!
+* **sessionStorage.** The same, but gone when the tab closes!
+* **Cookies.** Small values sent to the server with every request, used for logins. Set them from the server where you can!
+* **IndexedDB.** A real database inside the browser for large or structured data!
+
+```js
+// localStorage only stores strings, so use JSON for anything else
+const settings = { theme: "dark", volume: 0.8 };
+localStorage.setItem("settings", JSON.stringify(settings));
+
+const loaded = JSON.parse(localStorage.getItem("settings") ?? "{}");
+localStorage.removeItem("settings");
+localStorage.clear();
+```
+
+Wrap storage calls in `try...catch`. Private windows and blocked site data can make them throw, and a page should still work without saving. Never store passwords or secret keys in the browser!
+
+## The URL, history and navigation
+
+```js
+location.href;                 // the whole address
+location.pathname;             // "/docs/page"
+location.hash;                 // "#intro"
+location.search;               // "?q=cats&page=2"
+
+const params = new URLSearchParams(location.search);
+params.get("q");               // "cats"
+params.set("page", 3);
+history.pushState({}, "", "?" + params);       // change the address without reloading
+
+window.addEventListener("hashchange", route);  // a simple way to build pages that switch views
+window.addEventListener("popstate", route);    // the back and forward buttons
+
+location.assign("/other");     // go to another page
+const url = new URL("https://example.com/a?b=1");
+url.searchParams.get("b");
+```
+
+## Drawing with canvas
+
+The `<canvas>` element is a blank picture you draw on with JavaScript, great for charts, games and effects:
+
+```html
+<canvas id="art" width="400" height="200"></canvas>
+```
+
+```js
+const canvas = document.querySelector("#art");
+const ctx = canvas.getContext("2d");
+
+ctx.fillStyle = "#06b6d4";
+ctx.fillRect(20, 20, 120, 80);          // x, y, width, height
+
+ctx.beginPath();
+ctx.arc(250, 100, 40, 0, Math.PI * 2);  // x, y, radius, start angle, end angle
+ctx.fillStyle = "orange";
+ctx.fill();
+
+ctx.font = "24px sans-serif";
+ctx.fillText("Hello canvas!", 20, 150);
+
+// Animation: clear, move, draw, repeat
+let x = 0;
+(function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(x++ % 400, 60, 30, 30);
+  requestAnimationFrame(loop);
+})();
+
+canvas.addEventListener("pointermove", (e) => {
+  const rect = canvas.getBoundingClientRect();      // convert page coordinates to canvas coordinates
+  const mouseX = e.clientX - rect.left;
+  const mouseY = e.clientY - rect.top;
+});
+```
+
+## More things the browser can do
+
+* **Clipboard.** `await navigator.clipboard.writeText("copied!")`, from a click handler only!
+* **Files.** An `<input type="file">` gives you File objects. Read them with `file.text()` or show a picture with `URL.createObjectURL(file)`!
+* **Drag and drop.** Listen for `dragover` and `drop` on an element, and read `event.dataTransfer.files`!
+* **Notifications and geolocation.** They always ask the user for permission first, so handle a "no" gracefully!
+* **Observers.** `IntersectionObserver` tells you when an element scrolls into view, `ResizeObserver` when it changes size, and `MutationObserver` when the DOM changes!
+* **Web Workers.** Run heavy work on another thread so the page stays smooth: `new Worker("worker.js")`, then talk with `postMessage`!
+* **Media.** `<audio>` and `<video>` elements have `play()`, `pause()` and `currentTime`. The Web Audio API makes synthesized sound!
+* **Share and download.** `navigator.share({ title, url })` on phones, and `<a download>` with a Blob URL to save a file you made!
+
+```js
+// Save text as a file the user can download
+const blob = new Blob(["Hello file!"], { type: "text/plain" });
+const link = document.createElement("a");
+link.href = URL.createObjectURL(blob);
+link.download = "hello.txt";
+link.click();
+URL.revokeObjectURL(link.href);
+
+// Do something when a picture scrolls into view
+const watcher = new IntersectionObserver((entries) => {
+  for (const entry of entries) if (entry.isIntersecting) entry.target.classList.add("seen");
+});
+document.querySelectorAll("img").forEach((img) => watcher.observe(img));
+```
+
+## Custom elements
+
+You can invent your own HTML tags with **web components**. They keep their markup and styles inside a **shadow DOM** that the rest of the page cannot disturb:
+
+```js
+class HelloCard extends HTMLElement {
+  connectedCallback() {                       // runs when the element is added to the page
+    const root = this.attachShadow({ mode: "open" });
+    root.innerHTML = `
+      <style>div { padding: 12px; border-radius: 12px; background: #e6fbfe; }</style>
+      <div>Hello, ${this.getAttribute("name") ?? "friend"}!</div>`;
+  }
+}
+customElements.define("hello-card", HelloCard);   // the name must contain a dash
+```
+
+Then write `<hello-card name="Ada"></hello-card>` anywhere in your HTML!
+
+## A complete mini project: a to-do list
+
+Put this together and you have a working app that saves between visits. It uses the DOM, events, delegation, forms and localStorage:
+
+```html
+<form id="add"><input id="text" placeholder="What needs doing?" required><button>Add</button></form>
+<ul id="list"></ul>
+<p id="count"></p>
+```
+
+```js
+const form = document.querySelector("#add");
+const input = document.querySelector("#text");
+const list = document.querySelector("#list");
+const count = document.querySelector("#count");
+
+let todos = JSON.parse(localStorage.getItem("todos") ?? "[]");   // [{ id, text, done }]
+
+function save() { localStorage.setItem("todos", JSON.stringify(todos)); }
+
+function render() {
+  list.textContent = "";                                  // clear
+  for (const todo of todos) {
+    const li = document.createElement("li");
+    li.dataset.id = todo.id;
+    li.textContent = todo.text;                           // textContent: safe from XSS
+    li.classList.toggle("done", todo.done);
+    const del = document.createElement("button");
+    del.textContent = "Delete";
+    del.dataset.action = "delete";
+    li.append(" ", del);
+    list.append(li);
+  }
+  const left = todos.filter((t) => !t.done).length;
+  count.textContent = `${left} left to do`;
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  todos.push({ id: Date.now(), text: input.value.trim(), done: false });
+  input.value = "";
+  save();
+  render();
+});
+
+list.addEventListener("click", (event) => {                // one listener for every item
+  const li = event.target.closest("li");
+  if (!li) return;
+  const id = Number(li.dataset.id);
+  if (event.target.dataset.action === "delete") todos = todos.filter((t) => t.id !== id);
+  else todos = todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
+  save();
+  render();
+});
+
+render();
+```
+
+Notice the pattern: keep your **data** in one variable, change the data, then **render** the page from the data. It is the same idea that big frameworks are built on!
+
+## Making it fast and friendly
+
+* **Touch the DOM less.** Build changes together, then add them once. Use `append` with many items, or a `DocumentFragment`!
+* **Debounce busy events.** For input and resize, wait until the user pauses: save the timer id, clear it on each event and start a new `setTimeout`!
+* **Load code late.** Put `defer` on scripts and use `import()` for rarely used features!
+* **Keep it accessible.** Use real `<button>` and `<a>` elements, because they work with the keyboard by default. Keep focus visible, label every input and move focus into dialogs when they open!
+* **Respect people's settings.** Check `matchMedia("(prefers-reduced-motion: reduce)").matches` before heavy animation, and `prefers-color-scheme` for dark mode!
+* **Work without saving.** Storage, clipboard and sound can all be blocked, so catch the errors and carry on!
+
+```js
+// A debounce helper
+function debounce(fn, delay = 300) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+search.addEventListener("input", debounce((e) => runSearch(e.target.value), 300));
+```
+
+## Security basics
+
+* **Treat all input as hostile.** Text from forms, URLs, files and other users can contain anything. Show it with `textContent`, never with `innerHTML`!
+* **Never trust the browser alone.** Visitors can change your JavaScript and send any request. Real checks belong on the server!
+* **Keep secrets off the page.** Anything in your JavaScript can be read by anyone who opens the developer tools. API keys that must stay private belong on a server!
+* **Be careful with eval.** Do not run text as code with `eval` or `new Function`. If you must run code you did not write, use a sandboxed frame: `<iframe sandbox="allow-scripts">`!
+* **Use https.** Many powerful features, like the clipboard, service workers and geolocation, only work on secure pages!
+* **Add a Content Security Policy.** A header that lists where scripts may come from stops most injected code from running!
+
+## Debugging
+
+1. **Read the console error.** It names the problem and the file and line!
+2. **Log values.** `console.log(value)`, `console.table(array)` and `console.dir(element)` show what your code really has!
+3. **Pause with a breakpoint.** In Sources click a line number, or write `debugger;` in your code, then step through one line at a time and watch the variables!
+4. **Check the Network tab.** See the exact request, its status and the answer it got!
+5. **Check the element.** In Elements, make sure the thing you are looking for exists and has the class or id you think it has!
+6. **Shrink the problem.** Remove code until the bug disappears, and the last thing you removed is the cause!
+
+Common web mistakes:
+
+| Mistake | What happens | The fix |
+| --- | --- | --- |
+| **Script runs before the page exists** | querySelector gives null | Add defer, or put the script at the end of the body |
+| **Forgetting preventDefault on a form** | The page reloads and your work disappears | Call event.preventDefault in the submit handler |
+| **Treating input values as numbers** | 2 plus 2 becomes 22 | Convert with Number first |
+| **Listeners added in a loop for each item** | Slow, and new items do nothing | Use one delegated listener |
+| **Not checking response.ok** | A 404 page is read as data | Check ok and throw a clear error |
+| **Using innerHTML with user text** | Injected scripts run | Use textContent |
+
+## Where to go next
+
+You can now make real interactive pages! Good next steps are building something you actually want (a game, a notes page, a dashboard), then learning a framework such as Svelte once the plain DOM starts to feel repetitive, then Node.js to write the server side in the same language. The browser's own documentation at MDN is excellent for looking up any function or element!

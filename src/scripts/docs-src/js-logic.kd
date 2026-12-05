@@ -1,0 +1,741 @@
+# JavaScript part 1: the logic
+
+Everything you need to think in JavaScript: values, variables, decisions, loops, functions, arrays, objects, classes, errors and asynchronous code. Part 2 puts it on a web page. Every example works as shown!
+
+::divider{aqua}
+
+## Try it right now
+
+You do not need to install anything. Every browser has JavaScript built in:
+
+1. Open any web page and press `F12` (or `Ctrl+Shift+J`, or `Cmd+Option+J` on a Mac) to open the developer tools.
+2. Click the **Console** tab.
+3. Type `2 + 2` and press Enter. The console answers `4`!
+4. Type `console.log("Hello!")` to print a message on purpose.
+
+To run a whole file, save it as `hello.js` and run `node hello.js` if you have Node.js, or load it from a web page as shown in part 2.
+
+```js
+// A line starting with two slashes is a comment: JavaScript ignores it.
+/* A comment can also
+   cover many lines. */
+console.log("Hello, world!");   // prints Hello, world!
+```
+
+::tip Read errors out loud
+When something goes wrong the console prints the error name, a message and the line number. Read the message slowly: it usually tells you exactly what is wrong!
+::end
+
+## Values and types
+
+Every piece of data is a **value**, and every value has a **type**. There are seven simple types and one big one:
+
+* **Number.** Whole and decimal numbers share one type: `42`, `3.14`, `-7`, and the special `Infinity` and `NaN` (not a number)!
+* **String.** Text in quotes: `"hi"`, `'hi'` or a template `` `hi` ``!
+* **Boolean.** Exactly `true` or `false`!
+* **Undefined.** What you get when nothing was given yet!
+* **Null.** An empty value you set on purpose!
+* **BigInt.** Whole numbers of any size, written `123n`!
+* **Symbol.** A guaranteed-unique label, used by libraries!
+* **Object.** Everything else: arrays, functions, dates and your own objects!
+
+Ask a value for its type with `typeof`:
+
+```js
+typeof 42;          // "number"
+typeof "hello";     // "string"
+typeof true;        // "boolean"
+typeof undefined;   // "undefined"
+typeof null;        // "object"   (a famous old mistake, null is not an object)
+typeof [1, 2];      // "object"   (use Array.isArray to check for arrays)
+typeof function () {};  // "function"
+```
+
+## Variables
+
+A variable is a name that holds a value. There are three ways to make one:
+
+* **const.** The name cannot be pointed at a different value. Use it by default!
+* **let.** The name can change later. Use it when the value must change!
+* **var.** The old way. It leaks out of blocks and is lifted to the top of its function, so avoid it in new code!
+
+```js
+const name = "Ada";       // cannot be reassigned
+let score = 0;            // can be reassigned
+score = score + 10;       // now 10
+score += 5;               // shorthand, now 15
+score++;                  // add one, now 16
+
+// name = "Grace";        // TypeError: Assignment to constant variable
+```
+
+A name must start with a letter, `_` or `$`, may contain digits, and is case sensitive, so `score` and `Score` are different. The usual style is `camelCase` for variables and functions and `PascalCase` for classes!
+
+### Scope
+
+Where you make a variable decides where it can be seen. `let` and `const` live inside the nearest pair of curly braces:
+
+```js
+const top = "everywhere";
+if (true) {
+  const inner = "only in here";
+  console.log(top, inner);   // works
+}
+// console.log(inner);       // ReferenceError: inner is not defined
+```
+
+::note const does not freeze things
+`const` stops you pointing the name somewhere else, but an array or object it holds can still be changed inside. `const list = []; list.push(1);` is fine!
+::end
+
+## Operators
+
+Operators combine values into new values.
+
+* **Math.** `+ - * /` as usual, `%` is the remainder (`7 % 3` is `1`) and `**` is the power (`2 ** 10` is `1024`)!
+* **Assignment.** `=`, and the shortcuts `+=`, `-=`, `*=`, `/=`, `%=`, `**=`!
+* **Comparison.** `< > <= >=` compare sizes. `===` and `!==` check that two values are the same value **and** type!
+* **Logic.** `&&` means and, the double bar means or, and `!` means not!
+* **Nullish.** `a ?? b` gives `b` only when `a` is `null` or `undefined`!
+* **Optional chaining.** `user?.address?.city` stops safely instead of crashing when something is missing!
+
+```js
+5 / 2;            // 2.5     (there is no separate whole-number division)
+Math.floor(5 / 2) // 2
+7 % 3;            // 1
+2 ** 8;           // 256
+
+1 === 1;          // true
+1 === "1";        // false   (different types)
+1 == "1";         // true    (== converts types first, so avoid it)
+
+0.1 + 0.2;        // 0.30000000000000004  (computers store decimals in binary)
+```
+
+::warning Always use === and !==
+The double-equals `==` quietly converts types and gives surprises like `0 == ""` being `true`. Triple-equals does what you expect!
+::end
+
+## Strings
+
+Strings are text. Write them with single, double or backtick quotes. Backticks make **template literals**, which can hold variables and span lines:
+
+```js
+const user = "Sam";
+const items = 3;
+const message = `Hi ${user}, you have ${items * 2} points!`;
+console.log(message);          // Hi Sam, you have 6 points!
+
+const poem = `Roses are red,
+violets are blue`;             // a real new line inside
+```
+
+Useful string tools (strings never change, every method gives you a new string):
+
+```js
+const s = "  Hello, World  ";
+s.length;                 // 16
+s.trim();                 // "Hello, World"
+s.toUpperCase();          // "  HELLO, WORLD  "
+s.toLowerCase();
+s.includes("World");      // true
+s.startsWith("  He");     // true
+s.indexOf("o");           // 6, the first position (counting from 0), or -1
+s.slice(2, 7);            // "Hello"
+s.replace("World", "JS"); // replaces the first match
+s.replaceAll("l", "L");   // replaces every match
+"a,b,c".split(",");       // ["a", "b", "c"]
+"ab".repeat(3);           // "ababab"
+"7".padStart(3, "0");     // "007"
+"Hello"[0];               // "H"
+"Hello".at(-1);           // "o"   (negative counts from the end)
+```
+
+## Numbers and Math
+
+```js
+Number("42");          // 42
+Number("abc");         // NaN
+parseInt("42px");      // 42
+parseFloat("3.5kg");   // 3.5
+(3.14159).toFixed(2);  // "3.14"  (note: a string)
+Number.isInteger(5);   // true
+Number.isNaN(NaN);     // true
+
+Math.round(2.5);       // 3
+Math.floor(2.9);       // 2
+Math.ceil(2.1);        // 3
+Math.trunc(-2.9);      // -2
+Math.abs(-5);          // 5
+Math.max(1, 9, 3);     // 9
+Math.min(1, 9, 3);     // 1
+Math.sqrt(81);         // 9
+Math.PI;               // 3.14159...
+Math.random();         // a number from 0 up to (not including) 1
+
+// a random whole number from 1 to 6
+const dice = Math.floor(Math.random() * 6) + 1;
+```
+
+## Truthy and falsy
+
+When a value is used as a yes-or-no answer, JavaScript decides if it counts as **falsy** or **truthy**. Exactly these are falsy:
+
+* **false.** The boolean itself!
+* **0 and -0.** Zero in both signs!
+* **Empty text.** `""`!
+* **null and undefined.** The two kinds of nothing!
+* **NaN.** Not a number!
+
+Everything else is truthy, including `"0"`, `"false"`, `[]` and `{}`. Turn any value into a real boolean with `!!value` or `Boolean(value)`!
+
+## Making decisions
+
+### if, else if, else
+
+```js
+const hour = 15;
+
+if (hour < 12) {
+  console.log("Good morning!");
+} else if (hour < 18) {
+  console.log("Good afternoon!");
+} else {
+  console.log("Good evening!");
+}
+```
+
+### The ternary operator
+
+A short if that gives a value: `condition ? valueIfTrue : valueIfFalse`.
+
+```js
+const age = 20;
+const label = age >= 18 ? "adult" : "minor";
+```
+
+### Combining with logic
+
+```js
+const name = input || "friend";      // use "friend" if input is falsy
+const count = saved ?? 0;            // use 0 only if saved is null or undefined
+user && user.login();                // run login() only if user exists
+```
+
+### switch
+
+When you compare one value against many possibilities:
+
+```js
+const day = "sat";
+switch (day) {
+  case "sat":
+  case "sun":
+    console.log("Weekend!");
+    break;                      // without break, it would fall into the next case
+  case "fri":
+    console.log("Almost!");
+    break;
+  default:
+    console.log("Work day");
+}
+```
+
+## Loops
+
+Loops repeat code.
+
+```js
+// for: start; keep going while true; step after each time
+for (let i = 0; i < 3; i++) {
+  console.log("round", i);          // 0, 1, 2
+}
+
+// while: check first, then run
+let n = 3;
+while (n > 0) {
+  console.log(n);
+  n--;
+}
+
+// do...while: run once, then check
+do {
+  n++;
+} while (n < 3);
+
+// for...of: walk the VALUES of an array, string, Set or Map
+for (const letter of "abc") {
+  console.log(letter);
+}
+
+// for...in: walk the KEYS of an object
+const car = { make: "Mini", year: 2020 };
+for (const key in car) {
+  console.log(key, car[key]);
+}
+```
+
+Two keywords steer a loop: `break` leaves it completely, and `continue` skips to the next round:
+
+```js
+for (let i = 1; i <= 10; i++) {
+  if (i % 2 === 0) continue;   // skip even numbers
+  if (i > 7) break;            // stop after 7
+  console.log(i);              // 1, 3, 5, 7
+}
+```
+
+::warning Beware endless loops
+If the condition never becomes false, the loop never stops and the page freezes. Always make sure something inside the loop moves it toward the end!
+::end
+
+## Functions
+
+A function is a named recipe you can run again and again. Data goes in through **parameters** and comes out through `return`.
+
+```js
+// A declaration (can be used before it appears in the file)
+function add(a, b) {
+  return a + b;
+}
+add(2, 3);   // 5
+
+// A function expression
+const multiply = function (a, b) {
+  return a * b;
+};
+
+// An arrow function: short and very common
+const square = (n) => n * n;
+const greet = (name) => {
+  const text = `Hello, ${name}!`;
+  return text;
+};
+```
+
+A function with no `return` gives back `undefined`. Parameters can have defaults, and extra values can be gathered with a rest parameter:
+
+```js
+function greet(name = "friend", punctuation = "!") {
+  return `Hello, ${name}${punctuation}`;
+}
+greet();            // "Hello, friend!"
+greet("Ada", "?");  // "Hello, Ada?"
+
+function total(...numbers) {          // numbers is a real array
+  return numbers.reduce((sum, n) => sum + n, 0);
+}
+total(1, 2, 3, 4);                    // 10
+
+const nums = [5, 1, 9];
+Math.max(...nums);                    // spread an array into arguments: 9
+```
+
+### Functions are values
+
+You can store a function in a variable, pass it to another function and return it. A function handed to another function is called a **callback**:
+
+```js
+function repeat(times, action) {
+  for (let i = 0; i < times; i++) action(i);
+}
+repeat(3, (i) => console.log("step", i));
+```
+
+### Closures
+
+A function remembers the variables around the place where it was made, even after that place has finished. This is called a **closure**:
+
+```js
+function makeCounter() {
+  let count = 0;                 // private, nobody else can touch it
+  return () => ++count;
+}
+const counter = makeCounter();
+counter();   // 1
+counter();   // 2
+```
+
+### Recursion
+
+A function may call itself, as long as it has a point where it stops:
+
+```js
+function factorial(n) {
+  if (n <= 1) return 1;          // the stopping point
+  return n * factorial(n - 1);
+}
+factorial(5);   // 120
+```
+
+## Arrays
+
+An array is an ordered list. Positions start at **0**.
+
+```js
+const fruit = ["apple", "banana", "cherry"];
+fruit[0];             // "apple"
+fruit.length;         // 3
+fruit[fruit.length - 1];   // "cherry"
+fruit.at(-1);         // "cherry"
+```
+
+Changing an array:
+
+```js
+fruit.push("date");        // add to the end
+fruit.pop();               // remove from the end (and return it)
+fruit.unshift("fig");      // add to the start
+fruit.shift();             // remove from the start
+fruit.splice(1, 1);        // remove 1 item at position 1
+fruit.splice(1, 0, "kiwi");  // insert "kiwi" at position 1
+fruit.reverse();           // flip in place
+fruit.sort();              // sort in place (as text by default!)
+```
+
+Finding and checking:
+
+```js
+fruit.includes("apple");     // true
+fruit.indexOf("cherry");     // position, or -1
+fruit.find((f) => f.length > 5);      // first match, or undefined
+fruit.findIndex((f) => f === "kiwi"); // its position
+fruit.some((f) => f.startsWith("a"));  // is at least one true?
+fruit.every((f) => f.length > 2);      // are all true?
+```
+
+### Transforming: map, filter, reduce
+
+These three give you a **new** array or value and leave the original alone. Learn them well, they are used everywhere:
+
+```js
+const nums = [1, 2, 3, 4, 5];
+
+nums.map((n) => n * 10);          // [10, 20, 30, 40, 50]   change each item
+nums.filter((n) => n % 2 === 0);  // [2, 4]                  keep some items
+nums.reduce((sum, n) => sum + n, 0);  // 15                  boil down to one value
+
+// chain them
+nums.filter((n) => n > 2).map((n) => n * n);   // [9, 16, 25]
+
+nums.forEach((n) => console.log(n));           // do something with each, returns nothing
+
+// numbers sort as text unless you give a compare function
+[10, 9, 1].sort();                // [1, 10, 9]
+[10, 9, 1].sort((a, b) => a - b); // [1, 9, 10]
+
+const copy = [...nums];           // a shallow copy
+const joined = [...nums, 6, 7];   // combine
+nums.slice(1, 3);                 // [2, 3]  a piece, original untouched
+nums.join(" - ");                 // "1 - 2 - 3 - 4 - 5"
+[[1, 2], [3]].flat();             // [1, 2, 3]
+Array.from({ length: 3 }, (_, i) => i);   // [0, 1, 2]
+```
+
+### Destructuring arrays
+
+```js
+const [first, second, ...others] = ["a", "b", "c", "d"];
+// first = "a", second = "b", others = ["c", "d"]
+
+let x = 1, y = 2;
+[x, y] = [y, x];          // swap without a helper variable
+```
+
+## Objects
+
+An object groups related data as **properties**, each a name and a value.
+
+```js
+const player = {
+  name: "Ada",
+  level: 3,
+  items: ["map", "key"],
+  position: { x: 10, y: 20 },
+  greet() {                         // a method: a function that belongs to the object
+    return `I am ${this.name}`;
+  },
+};
+
+player.name;               // "Ada"       (dot notation)
+player["level"];           // 3           (bracket notation, for names held in variables)
+player.position.x;         // 10
+player.greet();            // "I am Ada"
+
+player.level = 4;                 // change
+player.score = 100;               // add
+delete player.score;              // remove
+"name" in player;                 // true
+player.nickname ?? "none";        // "none"  (a missing property is undefined)
+```
+
+Working with all the keys and values:
+
+```js
+Object.keys(player);       // ["name", "level", "items", "position", "greet"]
+Object.values(player);
+Object.entries(player);    // [["name", "Ada"], ["level", 3], ...]
+
+for (const [key, value] of Object.entries({ a: 1, b: 2 })) {
+  console.log(key, value);
+}
+
+const merged = { ...{ a: 1, b: 2 }, ...{ b: 9, c: 3 } };   // { a: 1, b: 9, c: 3 }
+```
+
+### Destructuring objects
+
+```js
+const { name, level = 1 } = player;           // pull out properties (with a default)
+const { position: { x, y } } = player;        // go deeper
+function show({ name, level }) {              // right in the parameters
+  return `${name} is level ${level}`;
+}
+const key = "level";
+const dynamic = { [key]: 5 };                 // a computed property name: { level: 5 }
+```
+
+### this
+
+Inside a method, `this` means the object the method was called on. Regular functions get their own `this`, but **arrow functions keep the `this` of the place they were written**, which is why they are handy for callbacks inside methods:
+
+```js
+const timer = {
+  seconds: 0,
+  start() {
+    setInterval(() => {         // an arrow keeps this = timer
+      this.seconds++;
+    }, 1000);
+  },
+};
+```
+
+### Copying objects
+
+Setting `const b = a` does not copy an object, both names point to the same one. Make a copy on purpose:
+
+```js
+const a = { n: 1, inner: { m: 2 } };
+const shallow = { ...a };                 // inner is still shared
+const deep = structuredClone(a);          // a completely separate copy
+```
+
+## JSON
+
+JSON is a text format for data that looks like objects. It is how programs send data to each other and how you save data:
+
+```js
+const text = JSON.stringify({ name: "Ada", scores: [1, 2] });
+// '{"name":"Ada","scores":[1,2]}'
+
+const data = JSON.parse(text);            // back to a real object
+JSON.stringify(data, null, 2);            // pretty printed with 2 spaces
+
+JSON.parse("not json");                   // throws a SyntaxError, so wrap it in try...catch
+```
+
+## Maps and Sets
+
+Two more collections, for when an object or array is not the right fit:
+
+```js
+const seen = new Set([1, 2, 2, 3]);       // only unique values: {1, 2, 3}
+seen.add(4);
+seen.has(2);                              // true
+seen.size;                                // 4
+const unique = [...new Set([1, 1, 2])];   // remove duplicates: [1, 2]
+
+const ages = new Map();                   // like an object, but any value can be a key
+ages.set("Ada", 36);
+ages.get("Ada");                          // 36
+ages.has("Sam");                          // false
+for (const [who, age] of ages) console.log(who, age);
+```
+
+## Classes
+
+A class is a blueprint for making many objects that share the same shape and methods.
+
+```js
+class Animal {
+  #energy = 10;                          // a private field: only the class can touch it
+
+  constructor(name) {                    // runs when you write new Animal("Rex")
+    this.name = name;
+  }
+
+  speak() {
+    this.#energy--;
+    return `${this.name} makes a sound`;
+  }
+
+  get tired() {                          // a getter looks like a property
+    return this.#energy < 5;
+  }
+
+  static create(name) {                  // belongs to the class, not to each animal
+    return new Animal(name);
+  }
+}
+
+class Dog extends Animal {               // Dog gets everything Animal has
+  speak() {
+    return `${super.speak()}: Woof!`;    // super calls the parent's version
+  }
+}
+
+const rex = new Dog("Rex");
+rex.speak();                             // "Rex makes a sound: Woof!"
+rex instanceof Animal;                   // true
+rex.tired;                               // false
+```
+
+## Errors
+
+When something goes wrong JavaScript **throws** an error and stops. You can catch it, handle it, and carry on:
+
+```js
+try {
+  const data = JSON.parse(userText);
+  console.log("Loaded", data);
+} catch (error) {
+  console.log("That was not valid JSON:", error.message);
+} finally {
+  console.log("This always runs, error or not");
+}
+
+// throw your own
+function divide(a, b) {
+  if (b === 0) throw new Error("You cannot divide by zero");
+  return a / b;
+}
+```
+
+Common built-in error types:
+
+* **SyntaxError.** The code is written wrongly and cannot even start!
+* **ReferenceError.** You used a name that does not exist!
+* **TypeError.** A value was the wrong type, like calling something that is not a function or reading a property of `undefined`!
+* **RangeError.** A number is outside the allowed range!
+
+## Asynchronous code
+
+Some things take time: loading a file, asking a server, waiting a second. JavaScript does not freeze while it waits. It starts the job, keeps going, and comes back when the answer is ready.
+
+### Timers and callbacks
+
+```js
+setTimeout(() => console.log("two seconds later"), 2000);   // once
+const id = setInterval(() => console.log("tick"), 1000);    // again and again
+clearInterval(id);                                          // stop it
+console.log("this prints first");
+```
+
+### Promises
+
+A **promise** stands for a value that will arrive later. It is pending, then either fulfilled with a value or rejected with an error:
+
+```js
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+wait(1000)
+  .then(() => console.log("one second passed"))
+  .catch((err) => console.log("failed", err))
+  .finally(() => console.log("done"));
+
+Promise.all([wait(100), wait(200)]);        // wait for all of them
+Promise.race([wait(100), wait(200)]);       // the first to finish wins
+Promise.allSettled([wait(1), Promise.reject("no")]);   // never rejects, reports each
+```
+
+### async and await
+
+`async` and `await` let you write promise code that reads from top to bottom:
+
+```js
+async function run() {
+  console.log("start");
+  await wait(1000);                 // pause THIS function, not the whole page
+  console.log("one second later");
+  try {
+    const result = await mightFail();
+    return result;
+  } catch (err) {
+    console.log("it failed:", err);
+  }
+}
+run();
+```
+
+An `async` function always returns a promise, and `await` only works inside one (or at the top of a module).
+
+### The event loop in one paragraph
+
+JavaScript runs one piece of code at a time. Timers, clicks and finished requests put their callbacks in a queue, and the event loop runs the next one when the current code has finished. That is why a long loop freezes the page: nothing else gets a turn until it ends!
+
+## Modules
+
+Split a program into files. Each file is a **module** with its own private names, and shares only what it **exports**:
+
+```js
+// math.js
+export const PI2 = Math.PI * 2;
+export function double(n) { return n * 2; }
+export default class Calculator {}        // one default export per file
+
+// main.js
+import Calculator, { PI2, double } from "./math.js";
+import * as math from "./math.js";        // everything under one name
+const later = await import("./big.js");   // load only when needed
+```
+
+In a web page, load a module with `<script type="module" src="main.js"></script>`. In Node.js use the `.mjs` extension or set `"type": "module"` in `package.json`!
+
+## Dates and regular expressions
+
+```js
+const now = new Date();
+now.getFullYear();                  // 2026
+now.getMonth();                     // 0 is January, 11 is December
+now.toISOString();                  // "2026-12-04T10:30:00.000Z"
+new Date("2026-12-25").getDay();    // 5, a Friday (0 is Sunday)
+const later = new Date(now.getTime() + 24 * 60 * 60 * 1000);   // tomorrow
+Date.now();                         // milliseconds since 1970
+```
+
+A **regular expression** describes a pattern of text:
+
+```js
+/\d+/.test("room 42");                 // true
+"room 42".match(/\d+/)[0];             // "42"
+"a1b22c333".match(/\d+/g);             // ["1", "22", "333"]
+"2026-12-04".replace(/-/g, "/");       // "2026/12/04"
+const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+email.test("ada@example.com");         // true
+```
+
+## Good habits
+
+* **Name things clearly.** `remainingLives` beats `x`, and a function name should say what it does: `calculateTotal`!
+* **Keep functions small.** One function, one job, so you can test and reuse it!
+* **Prefer const.** Reach for `let` only when the value really changes!
+* **Use ===.** Skip the converting `==`!
+* **Never trust input.** Check numbers, trim text and handle the case where something is missing!
+* **Use strict mode.** Modules and classes are strict already, and `"use strict";` at the top of a script turns on the same safety!
+* **Use the console.** `console.log`, `console.table(array)`, `console.error` and `console.time("label")` find most bugs faster than guessing!
+
+## Common mistakes
+
+| Mistake | What happens | The fix |
+| --- | --- | --- |
+| **Forgetting new** | A class called like a function throws a TypeError | Write new before the class name |
+| **Changing a copy that is shared** | Two names change the same object | Copy with spread or structuredClone |
+| **Sorting numbers without a compare function** | 10 comes before 9 | Use sort with (a, b) minus form |
+| **Using var in a loop with callbacks** | Every callback sees the last value | Use let |
+| **Not awaiting a promise** | You get a Promise, not its value | Add await inside an async function |
+| **Reading a missing property** | undefined spreads into later math | Use optional chaining and defaults |
+| **Floating point math** | 0.1 plus 0.2 is slightly off | Round with toFixed or work in whole cents |
+
+## What is next
+
+You now know the whole core of the language! Continue with **JavaScript part 2: the web** (the next page in the JavaScript group) to make pages that react to clicks, read what people type, talk to servers and save data!

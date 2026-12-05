@@ -208,135 +208,171 @@ The letters inside the tag pick the color, like R for red, B for blue and PK for
 | Lily Pad | `++T#(text++` | ++T#(Sample++ |
 | Sun Glint | `++C-(text++` | ++C-(Sample++ |
 | Pebble Shore | `++B/(text++` | ++B/(Sample++ |
-| Ribbon Notch | `++PR?:text++` | ++PR?:Sample++ |
-| Ticket Ends | `++PK*:text++` | ++PK*:Sample++ |
-| Pill Outline | `++R#:text++` | ++R#:Sample++ |
-| Offset Shadow | `++O-:text++` | ++O-:Sample++ |
-| Misprint | `++GL/:text++` | ++GL/:Sample++ |
-| Inset Frame | `++Y.:text++` | ++Y.:Sample++ |
-| Glow Underline | `++L,:text++` | ++L,:Sample++ |
-| Heavy Base | `++G;:text++` | ++G;:Sample++ |
-| Top Half | `++TU&:text++` | ++TU&:Sample++ |
-| Spot Corner | `++T+:text++` | ++T+:Sample++ |
-| Glass Marker | `++C$:text++` | ++C$:Sample++ |
-| Pen Dot | `++B@:text++` | ++B@:Sample++ |
-| Quote Bar | `++PR_:text++` | ++PR_:Sample++ |
-| Star Glint | `++PK1:text++` | ++PK1:Sample++ |
-| Rough Hand | `++R2:text++` | ++R2:Sample++ |
-| Hatch Band | `++O3:text++` | ++O3:Sample++ |
-| Faded Ends | `++GL4:text++` | ++GL4:Sample++ |
-| Capsule Bar | `++Y5:text++` | ++Y5:Sample++ |
-| Ribbon Bar | `++L6:text++` | ++L6:Sample++ |
-| Sticker Mark | `++G7:text++` | ++G7:Sample++ |
-| Cloud Wash | `++TU+)text++` | ++TU+)Sample++ |
-| Scroll Ends | `++T$)text++` | ++T$)Sample++ |
+| Gleam | `#^;PR^;text^;` | #^;PR^;Sample^; |
+| Crescent | `#&;PK&;text&;` | #&;PK&;Sample&; |
+| Cabochon | `#%;R%;text%;` | #%;R%;Sample%; |
+| Glassbar | `#+;O+;text+;` | #+;O+;Sample+; |
+| Glimmer | `#!;GL!;text!;` | #!;GL!;Sample!; |
+| Visor | `#:;Y:;text:;` | #:;Y:;Sample:; |
+| Backlit | `#=L=text=` | #=L=Sample= |
+| Ring | `#<G<text<` | #<G<Sample< |
+| Prism | `#$TU$text$` | #$TU$Sample$ |
+| Chrome | `#==T==text==` | #==T==Sample== |
+| Gem | `#<<C<<text<<` | #<<C<<Sample<< |
+| Ember | `#>>B>>text>>` | #>>B>>Sample>> |
+| Syrup | `#~~PR~~text~~` | #~~PR~~Sample~~ |
+| Enamel | `#!!PK!!text!!` | #!!PK!!Sample!! |
+| Ripple | `#^^R^^text^^` | #^^R^^Sample^^ |
+| Peel | `#&&O&&text&&` | #&&O&&Sample&& |
+| Opal | `#++GL++text++` | #++GL++Sample++ |
+| Quilt | `#((Y((text((` | #((Y((Sample(( |
+| Polka | `#))L))text))` | #))L))Sample)) |
+| Silk | `#%%G%%text%%` | #%%G%%Sample%% |
+| Pane | `#=;TU=;text=;` | #=;TU=;Sample=; |
+| Flare | `#}}T}}text}}` | #}}T}}Sample}} |
 
 ## Families 201 to 240
 
 | Family | Write | You get |
 | --- | --- | --- |
-| Cut Corners | `++C@)text++` | ++C@)Sample++ |
-| Brick Wall | `++B_)text++` | ++B_)Sample++ |
-| Slant Slab | `++PR1)text++` | ++PR1)Sample++ |
-| Band Under | `++PK2)text++` | ++PK2)Sample++ |
-| Glint Sweep | `++R3)text++` | ++R3)Sample++ |
-| Foam Ends | `++O4)text++` | ++O4)Sample++ |
-| Notebook Page | `++GL5)text++` | ++GL5)Sample++ |
-| Punch Card | `++Y6)text++` | ++Y6)Sample++ |
-| Checker Base | `++L7)text++` | ++L7)Sample++ |
-| Scan Lines | `++G8)text++` | ++G8)Sample++ |
-| Paint Roller | `++TU9)text++` | ++TU9)Sample++ |
-| Tide Line | `++T0)text++` | ++T0)Sample++ |
-| Page Curl | `++C8}text++` | ++C8}Sample++ |
-| Seal Stamp | `++B9}text++` | ++B9}Sample++ |
-| Halo Glow | `++PR0}text++` | ++PR0}Sample++ |
-| Pebble | `++PK8:text++` | ++PK8:Sample++ |
-| Laser Line | `++R9:text++` | ++R9:Sample++ |
-| Dusk Fade | `++O0:text++` | ++O0:Sample++ |
-| Terrarium | `++GL1(text++` | ++GL1(Sample++ |
-| Bubble Water | `++Y2(text++` | ++Y2(Sample++ |
-| Gel Pad | `++L3(text++` | ++L3(Sample++ |
-| Folder Tab | `++G4(text++` | ++G4(Sample++ |
-| Aero swipe | `++TU/text++` | ++TU/Sample++ |
-| Aero tape | `++T-text++` | ++T-Sample++ |
-| Aero tail | `++C@text++` | ++C@Sample++ |
-| Aero stack | `++B;text++` | ++B;Sample++ |
-| Aero pane | `++PR#text++` | ++PR#Sample++ |
-| Aero window | `++PK&text++` | ++PK&Sample++ |
-| Aero tab | `++R.text++` | ++R.Sample++ |
-| Aero meter | `++O,text++` | ++O,Sample++ |
-| Gloss | `%%GL%text%%` | %%GL%Sample%% |
-| Gloss tube | `%%Y+text%%` | %%Y+Sample%% |
-| Gloss dew | `%%L=text%%` | %%L=Sample%% |
-| Dark Gel | `~CPG~text~CPG~` | ~CPG~Sample~CPG~ |
-| Rim | `!!#TU#text#` | !!#TU#Sample# |
-| Rim liquid | `!!^T#text#` | !!^T#Sample# |
-| Rim stripe | `!!~C#text#` | !!~C#Sample# |
-| Accent Rim | `!!=B#text#` | !!=B#Sample# |
-| Rim neon | `!!+PR#text#` | !!+PR#Sample# |
-| Rim frost | `!!%PK#text#` | !!%PK#Sample# |
+| Cap | `#~;C~;text~;` | #~;C~;Sample~; |
+| Rain | `#,,B,,text,,` | #,,B,,Sample,, |
+| Slide | `#--PR--text--` | #--PR--Sample-- |
+| Bokeh | `#]]PK]]text]]` | #]]PK]]Sample]] |
+| Tide | `#!R!text!` | #!R!Sample! |
+| Well | `#~O~text~` | #~O~Sample~ |
+| Satin | `#!GL!text!` | #!GL!Sample! |
+| Zipper | `++Y:(text++` | ++Y:(Sample++ |
+| Battery Cell | `++L.(text++` | ++L.(Sample++ |
+| Ribbon Notch | `++G?:text++` | ++G?:Sample++ |
+| Ticket Ends | `++TU*:text++` | ++TU*:Sample++ |
+| Pill Outline | `++T#:text++` | ++T#:Sample++ |
+| Offset Shadow | `++C-:text++` | ++C-:Sample++ |
+| Misprint | `++B/:text++` | ++B/:Sample++ |
+| Inset Frame | `++PR.:text++` | ++PR.:Sample++ |
+| Glow Underline | `++PK,:text++` | ++PK,:Sample++ |
+| Heavy Base | `++R;:text++` | ++R;:Sample++ |
+| Top Half | `++O&:text++` | ++O&:Sample++ |
+| Spot Corner | `++GL+:text++` | ++GL+:Sample++ |
+| Glass Marker | `++Y$:text++` | ++Y$:Sample++ |
+| Pen Dot | `++L@:text++` | ++L@:Sample++ |
+| Quote Bar | `++G_:text++` | ++G_:Sample++ |
+| Star Glint | `++TU1:text++` | ++TU1:Sample++ |
+| Rough Hand | `++T2:text++` | ++T2:Sample++ |
+| Hatch Band | `++C3:text++` | ++C3:Sample++ |
+| Faded Ends | `++B4:text++` | ++B4:Sample++ |
+| Capsule Bar | `++PR5:text++` | ++PR5:Sample++ |
+| Ribbon Bar | `++PK6:text++` | ++PK6:Sample++ |
+| Sticker Mark | `++R7:text++` | ++R7:Sample++ |
+| Cloud Wash | `++O+)text++` | ++O+)Sample++ |
+| Scroll Ends | `++GL$)text++` | ++GL$)Sample++ |
+| Cut Corners | `++Y@)text++` | ++Y@)Sample++ |
+| Brick Wall | `++L_)text++` | ++L_)Sample++ |
+| Slant Slab | `++G1)text++` | ++G1)Sample++ |
+| Band Under | `++TU2)text++` | ++TU2)Sample++ |
+| Glint Sweep | `++T3)text++` | ++T3)Sample++ |
+| Foam Ends | `++C4)text++` | ++C4)Sample++ |
+| Notebook Page | `++B5)text++` | ++B5)Sample++ |
+| Punch Card | `++PR6)text++` | ++PR6)Sample++ |
+| Checker Base | `++PK7)text++` | ++PK7)Sample++ |
 
 ## Families 241 to 280
 
 | Family | Write | You get |
 | --- | --- | --- |
-| Rim double | `!!:R#text#` | !!:R#Sample# |
-| Rim dots | `!!;O#text#` | !!;O#Sample# |
-| Rim pearl | `!!-GL#text#` | !!-GL#Sample# |
-| Rim steel | `!!?Y#text#` | !!?Y#Sample# |
-| Rim aurora | `!!/L#text#` | !!/L#Sample# |
-| Rim jelly | `!!*G#text#` | !!*G#Sample# |
-| Rim hail | `!!@TU#text#` | !!@TU#Sample# |
-| Rim Marker Wash | `!!&T#text#` | !!&T#Sample# |
-| Rim Neon Tube | `!!<C#text#` | !!<C#Sample# |
-| Rim Pencil Shade | `!!>B#text#` | !!>B#Sample# |
-| Rim Brush Stroke | `!!(PR#text#` | !!(PR#Sample# |
-| Rim Torn Tape | `!!)PK#text#` | !!)PK#Sample# |
-| Rim Double Bars | `!![R#text#` | !![R#Sample# |
-| Rim Dotted Pen | `!!]O#text#` | !!]O#Sample# |
-| Rim Spotlight | `!!}GL#text#` | !!}GL#Sample# |
-| Rim Crayon | `!!_Y#text#` | !!_Y#Sample# |
-| Rim Glitter Marker | `!!,L#text#` | !!,L#Sample# |
-| Rim Watercolor | `!!.G#text#` | !!.G#Sample# |
-| Rim Scribble | `!!"TU#text#` | !!"TU#Sample# |
-| Rim Sticky Tint | `!!'T#text#` | !!'T#Sample# |
-| Rim Fluorescent | `!!1C#text#` | !!1C#Sample# |
-| Rim Sunrise | `!!2B#text#` | !!2B#Sample# |
-| Rim Ink Bleed | `!!3PR#text#` | !!3PR#Sample# |
-| Rim Paper Cut-out | `!!4PK#text#` | !!4PK#Sample# |
-| Rim Scanner Beam | `!!5R#text#` | !!5R#Sample# |
-| Rim Arrow Tip | `!!6O#text#` | !!6O#Sample# |
-| Rim Graph Paper | `!!7GL#text#` | !!7GL#Sample# |
-| Rim Halftone | `!!8Y#text#` | !!8Y#Sample# |
-| Rim Wavy Pen | `!!9L#text#` | !!9L#Sample# |
-| Rim Corner Brackets | `!!0G#text#` | !!0G#Sample# |
-| Rim Ribbon | `!!<]TU#text#` | !!<]TU#Sample# |
-| Rim Comic Burst | `!!>]T#text#` | !!>]T#Sample# |
-| Rim Stamp Ink | `!!_]C#text#` | !!_]C#Sample# |
-| Rim Lens | `!!,]B#text#` | !!,]B#Sample# |
-| Rim badge | `!!!PR#text#` | !!!PR#Sample# |
-| Wax Seal | `~~PK~text~~` | ~~PK~Sample~~ |
-| Pixel | `~~R=text~~` | ~~R=Sample~~ |
-| Candy Cane | `~~O.text~~` | ~~O.Sample~~ |
-| Neon Tube | `==GL=text==` | ==GL=Sample== |
-| Marquee | `==Y~text==` | ==Y~Sample== |
+| Scan Lines | `++R8)text++` | ++R8)Sample++ |
+| Paint Roller | `++O9)text++` | ++O9)Sample++ |
+| Tide Line | `++GL0)text++` | ++GL0)Sample++ |
+| Page Curl | `++Y8}text++` | ++Y8}Sample++ |
+| Seal Stamp | `++L9}text++` | ++L9}Sample++ |
+| Halo Glow | `++G0}text++` | ++G0}Sample++ |
+| Pebble | `++TU8:text++` | ++TU8:Sample++ |
+| Laser Line | `++T9:text++` | ++T9:Sample++ |
+| Dusk Fade | `++C0:text++` | ++C0:Sample++ |
+| Terrarium | `++B1(text++` | ++B1(Sample++ |
+| Bubble Water | `++PR2(text++` | ++PR2(Sample++ |
+| Gel Pad | `++PK3(text++` | ++PK3(Sample++ |
+| Folder Tab | `++R4(text++` | ++R4(Sample++ |
+| Aero swipe | `++O/text++` | ++O/Sample++ |
+| Aero tape | `++GL-text++` | ++GL-Sample++ |
+| Aero tail | `++Y@text++` | ++Y@Sample++ |
+| Aero stack | `++L;text++` | ++L;Sample++ |
+| Aero pane | `++G#text++` | ++G#Sample++ |
+| Aero window | `++TU&text++` | ++TU&Sample++ |
+| Aero tab | `++T.text++` | ++T.Sample++ |
+| Aero meter | `++C,text++` | ++C,Sample++ |
+| Gloss | `%%B%text%%` | %%B%Sample%% |
+| Gloss tube | `%%PR+text%%` | %%PR+Sample%% |
+| Gloss dew | `%%PK=text%%` | %%PK=Sample%% |
+| Dark Gel | `~CPR~text~CPR~` | ~CPR~Sample~CPR~ |
+| Rim | `!!#O#text#` | !!#O#Sample# |
+| Rim liquid | `!!^GL#text#` | !!^GL#Sample# |
+| Rim stripe | `!!~Y#text#` | !!~Y#Sample# |
+| Accent Rim | `!!=L#text#` | !!=L#Sample# |
+| Rim neon | `!!+G#text#` | !!+G#Sample# |
+| Rim frost | `!!%TU#text#` | !!%TU#Sample# |
+| Rim double | `!!:T#text#` | !!:T#Sample# |
+| Rim dots | `!!;C#text#` | !!;C#Sample# |
+| Rim pearl | `!!-B#text#` | !!-B#Sample# |
+| Rim steel | `!!?PR#text#` | !!?PR#Sample# |
+| Rim aurora | `!!/PK#text#` | !!/PK#Sample# |
+| Rim jelly | `!!*R#text#` | !!*R#Sample# |
+| Rim hail | `!!@O#text#` | !!@O#Sample# |
+| Rim Marker Wash | `!!&GL#text#` | !!&GL#Sample# |
+| Rim Neon Tube | `!!<Y#text#` | !!<Y#Sample# |
 
-## Families 281 to 295
+## Families 281 to 320
 
 | Family | Write | You get |
 | --- | --- | --- |
-| Crystal | `==L.text==` | ==L.Sample== |
-| Washi Tape | `//G/text//` | //G/Sample// |
-| Sticker | `//TU~text//` | //TU~Sample// |
-| Holo Foil | `//T.text//` | //T.Sample// |
-| Blueprint | `((C(text))` | ((C(Sample)) |
-| Pebble | `((B=text))` | ((B=Sample)) |
-| Ticket Stub | `((PR.text))` | ((PR.Sample)) |
-| Tape | `==PK^text==` | ==PK^Sample== |
-| Logo | `;;R;text;;` | ;;R;Sample;; |
-| Logo glass | `;;O:text;;` | ;;O:Sample;; |
-| Logo ribbon | `;;GL~text;;` | ;;GL~Sample;; |
-| Gel orbs | `=C=text=C=` | =C=Sample=C= |
-| Tag | `!#L#text#` | !#L#Sample# |
-| Effects | `~MM~text~MM~` | ~MM~Sample~MM~ |
-| Style packs | `~SUN~text~SUN~` | ~SUN~Sample~SUN~ |
+| Rim Pencil Shade | `!!>L#text#` | !!>L#Sample# |
+| Rim Brush Stroke | `!!(G#text#` | !!(G#Sample# |
+| Rim Torn Tape | `!!)TU#text#` | !!)TU#Sample# |
+| Rim Double Bars | `!![T#text#` | !![T#Sample# |
+| Rim Dotted Pen | `!!]C#text#` | !!]C#Sample# |
+| Rim Spotlight | `!!}B#text#` | !!}B#Sample# |
+| Rim Crayon | `!!_PR#text#` | !!_PR#Sample# |
+| Rim Glitter Marker | `!!,PK#text#` | !!,PK#Sample# |
+| Rim Watercolor | `!!.R#text#` | !!.R#Sample# |
+| Rim Scribble | `!!"O#text#` | !!"O#Sample# |
+| Rim Sticky Tint | `!!'GL#text#` | !!'GL#Sample# |
+| Rim Fluorescent | `!!1Y#text#` | !!1Y#Sample# |
+| Rim Sunrise | `!!2L#text#` | !!2L#Sample# |
+| Rim Ink Bleed | `!!3G#text#` | !!3G#Sample# |
+| Rim Paper Cut-out | `!!4TU#text#` | !!4TU#Sample# |
+| Rim Scanner Beam | `!!5T#text#` | !!5T#Sample# |
+| Rim Arrow Tip | `!!6C#text#` | !!6C#Sample# |
+| Rim Graph Paper | `!!7B#text#` | !!7B#Sample# |
+| Rim Halftone | `!!8PR#text#` | !!8PR#Sample# |
+| Rim Wavy Pen | `!!9PK#text#` | !!9PK#Sample# |
+| Rim Corner Brackets | `!!0R#text#` | !!0R#Sample# |
+| Rim Ribbon | `!!<]O#text#` | !!<]O#Sample# |
+| Rim Comic Burst | `!!>]GL#text#` | !!>]GL#Sample# |
+| Rim Stamp Ink | `!!_]Y#text#` | !!_]Y#Sample# |
+| Rim Lens | `!!,]L#text#` | !!,]L#Sample# |
+| Rim badge | `!!!G#text#` | !!!G#Sample# |
+| Wax Seal | `~~TU~text~~` | ~~TU~Sample~~ |
+| Pixel | `~~T=text~~` | ~~T=Sample~~ |
+| Candy Cane | `~~C.text~~` | ~~C.Sample~~ |
+| Neon Tube | `==B=text==` | ==B=Sample== |
+| Marquee | `==PR~text==` | ==PR~Sample== |
+| Crystal | `==PK.text==` | ==PK.Sample== |
+| Washi Tape | `//R/text//` | //R/Sample// |
+| Sticker | `//O~text//` | //O~Sample// |
+| Holo Foil | `//GL.text//` | //GL.Sample// |
+| Blueprint | `((Y(text))` | ((Y(Sample)) |
+| Pebble | `((L=text))` | ((L=Sample)) |
+| Ticket Stub | `((G.text))` | ((G.Sample)) |
+| Tape | `==TU^text==` | ==TU^Sample== |
+| Logo | `;;T;text;;` | ;;T;Sample;; |
+
+## Families 321 to 326
+
+| Family | Write | You get |
+| --- | --- | --- |
+| Logo glass | `;;C:text;;` | ;;C:Sample;; |
+| Logo ribbon | `;;B~text;;` | ;;B~Sample;; |
+| Gel orbs | `=AQ=text=AQ=` | =AQ=Sample=AQ= |
+| Tag | `!#PK#text#` | !#PK#Sample# |
+| Effects | `~MP~text~MP~` | ~MP~Sample~MP~ |
+| Style packs | `~OLM~text~OLM~` | ~OLM~Sample~OLM~ |
