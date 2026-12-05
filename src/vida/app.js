@@ -115,7 +115,7 @@
       else if (p.kind === 'bool') { const i2 = el('input'); i2.type = 'checkbox'; i2.checked = !!f[p.k]; i2.onchange = () => { f[p.k] = i2.checked; touchC(); if (d.ps.some((q) => q.when)) renderInspector(); }; card.appendChild(fr(p.label, i2)); }
       else if (p.kind === 'choice') card.appendChild(fr(p.label, sel2(p.options, f[p.k], (v) => { f[p.k] = v; touchC(); })));
     });
-    if (d.pts) { const row = el('div', 'fxrow'); const tr = el('button', 'btn pri', V.icon('fx_cut') + (f.pts && f.pts.length ? 'Trace again' : 'Trace the shape')); tr.onclick = () => startTrace(c, f); const cl = el('button', 'btn', 'Clear'); cl.onclick = () => { f.pts = []; commit(); renderInspector(); renderNow(); }; row.append(tr, cl); card.appendChild(row); card.appendChild(el('p', 'note fxd', f.pts && f.pts.length >= 3 ? f.pts.length + ' points traced. The outline follows the clip if you move or scale it.' : 'Nothing traced yet, so the whole clip shows. Press Trace, then draw around what you want to keep.')); }
+    if (d.pts) { const row = el('div', 'fxrow'); const tr = el('button', 'btn pri', V.icon('fx_cut') + 'Click points'); tr.title = 'Click around the shape to place a point at every corner'; tr.onclick = () => startTrace(c, f, 'points'); const fr2 = el('button', 'btn', 'Draw freehand'); fr2.title = 'Drag around the shape with the mouse'; fr2.onclick = () => startTrace(c, f, 'free'); const cl = el('button', 'btn', 'Clear'); cl.onclick = () => { f.pts = []; commit(); renderInspector(); renderNow(); }; row.append(tr, fr2); if (f.pts && f.pts.length >= 3) { const ed = el('button', 'btn', 'Edit points'); ed.title = 'Drag, add or delete the points of the outline'; ed.onclick = () => startEdit(c, f); row.appendChild(ed); } row.appendChild(cl); card.appendChild(row); card.appendChild(el('p', 'note fxd', f.pts && f.pts.length >= 3 ? f.pts.length + ' points traced. The outline follows the clip if you move or scale it.' : 'Nothing traced yet, so the whole clip shows. Press Click points and click around what you want to keep, one corner at a time.')); }
     if (d.pick) { const row = el('div', 'fxrow'); const pk = el('button', 'btn', V.icon('fx_key') + 'Pick the color from the picture'); pk.onclick = () => startPick(c, f); row.appendChild(pk); card.appendChild(row); }
     return card;
   }
@@ -124,23 +124,46 @@
   const toCanvas = (e) => { const r = cv.getBoundingClientRect(), s = r.width / P().w; return [(e.clientX - r.left) / s, (e.clientY - r.top) / s]; };
   const toLocal = (c, p) => { const b = c._b, a = -b.rot * Math.PI / 180, dx = p[0] - b.x, dy = p[1] - b.y; return [(dx * Math.cos(a) - dy * Math.sin(a)) / b.sc / b.w, (dx * Math.sin(a) + dy * Math.cos(a)) / b.sc / b.h]; };
   function rdp(pts, eps) { if (pts.length < 3) return pts; let dmax = 0, idx = 0; const a = pts[0], b = pts[pts.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; for (let i = 1; i < pts.length - 1; i++) { const d = Math.abs((pts[i][0] - a[0]) * dy - (pts[i][1] - a[1]) * dx) / L; if (d > dmax) { dmax = d; idx = i; } } if (dmax > eps) { const l = rdp(pts.slice(0, idx + 1), eps), r = rdp(pts.slice(idx), eps); return l.slice(0, -1).concat(r); } return [a, b]; }
-  function startTrace(c, f) {
+  function startTrace(c, f, mode) {
     if (!c._b || T < c.start || T >= c.start + c.dur) { toast('Move the playhead onto the clip first, so you can see it'); return; }
-    cancelTool(); f._tr = true; tool = { kind: 'trace', c: c, f: f, pts: [], down: false, moved: false, poly: false }; renderNow(); drawOverlay();
+    cancelTool(); f._tr = true; tool = { kind: 'trace', mode: mode || 'free', c: c, f: f, pts: [], down: false, moved: false, poly: mode === 'points', cur: null }; renderNow(); drawOverlay();
   }
+  // the outline is stored in the clip's own space, so these two turn a stage point into one and back
+  const fromLocal = (c, u) => { const b = c._b, r = b.rot * Math.PI / 180, dx = u[0] * b.w * b.sc, dy = u[1] * b.h * b.sc; return [b.x + dx * Math.cos(r) - dy * Math.sin(r), b.y + dx * Math.sin(r) + dy * Math.cos(r)]; };
+  function startEdit(c, f) {
+    if (!c._b || T < c.start || T >= c.start + c.dur) { toast('Move the playhead onto the clip first, so you can see it'); return; }
+    if (!f.pts || f.pts.length < 3) { toast('Make an outline first'); return; }
+    cancelTool(); tool = { kind: 'edit', c: c, f: f, drag: -1, changed: false }; drawOverlay();
+  }
+  const hitR = () => 12 / (cv.getBoundingClientRect().width / P().w);
+  function editHit(p) { const t = tool, pts = t.f.pts.map((u) => fromLocal(t.c, u)), r = hitR(); for (let i = 0; i < pts.length; i++) if (Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]) <= r) return { pt: i }; for (let i = 0; i < pts.length; i++) { const q = pts[(i + 1) % pts.length], m = [(pts[i][0] + q[0]) / 2, (pts[i][1] + q[1]) / 2]; if (Math.hypot(p[0] - m[0], p[1] - m[1]) <= r) return { mid: i }; } return null; }
+  function finishEdit() { const t = tool; if (!t) return; tool = null; if (t.changed) commit(); renderInspector(); renderNow(); drawOverlay(); }
   function startPick(c, f) { if (!c._b || T < c.start || T >= c.start + c.dur) { toast('Move the playhead onto the clip first'); return; } cancelTool(); tool = { kind: 'pick', c: c, f: f }; drawOverlay(); }
-  function cancelTool() { if (!tool) return; if (tool.f) delete tool.f._tr; tool = null; renderNow(); drawOverlay(); }
+  function cancelTool() { if (!tool) return; if (tool.kind === 'edit') { finishEdit(); return; } if (tool.f) delete tool.f._tr; tool = null; renderNow(); drawOverlay(); }
   function finishTrace() {
     const t = tool; if (!t || t.pts.length < 3) { toast('Draw around the shape first (at least 3 points)'); return; }
-    const pts = rdp(t.pts, 2.2 / (stageScale() > 0 ? 1 : 1)); t.f.pts = pts.map((p) => toLocal(t.c, p).map((v) => Math.round(v * 10000) / 10000)); delete t.f._tr; tool = null; commit(); renderInspector(); renderNow(); drawOverlay(); toast('Cutout made. Use Soft edge to feather it, or Trace again');
+    const pts = t.mode === 'points' ? t.pts : rdp(t.pts, 2.2 / (stageScale() > 0 ? 1 : 1)); t.f.pts = pts.map((p) => toLocal(t.c, p).map((v) => Math.round(v * 10000) / 10000)); delete t.f._tr; tool = null; commit(); renderInspector(); renderNow(); drawOverlay(); toast('Cutout made! Use Edit points to nudge any point, or Soft edge to feather it');
   }
   function paintTool(ov) {
-    if (!tool) return; const s = stageScale(), w = P().w * s, h = P().h * s;
-    const hint = el('div', 'stagehint', tool.kind === 'trace' ? (tool.poly ? 'Click to add corners. Click the first dot, double-click or press Enter to finish. Esc cancels.' : 'Draw around the part to keep: drag freehand, or click corners. Esc cancels.') : 'Click the color you want to remove. Esc cancels.'); ov.appendChild(hint);
-    if (tool.kind === 'trace' && tool.pts.length) {
-      const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'trace'); svg.setAttribute('width', w); svg.setAttribute('height', h);
-      const d = tool.pts.map((p) => (p[0] * s) + ',' + (p[1] * s)).join(' '); const mk = (cls) => { const pl = document.createElementNS(NS, 'polyline'); pl.setAttribute('points', d); pl.setAttribute('class', cls); svg.appendChild(pl); }; mk('tr-bg'); mk('tr-fg');
-      const first = tool.pts[0], dot = document.createElementNS(NS, 'circle'); dot.setAttribute('cx', first[0] * s); dot.setAttribute('cy', first[1] * s); dot.setAttribute('r', 7); dot.setAttribute('class', 'tr-dot'); svg.appendChild(dot); ov.appendChild(svg);
+    if (!tool) return; const s = stageScale(), w = P().w * s, h = P().h * s, NS = 'http://www.w3.org/2000/svg';
+    const msg = tool.kind === 'edit' ? 'Drag a dot to move it. Click a small + to add a point. Alt-click or double-click a dot to delete it. Press Enter when you are done.' : tool.kind === 'pick' ? 'Click the color you want to remove. Esc cancels.' : tool.mode === 'points' ? (tool.pts.length < 3 ? 'Click to place a point at each corner of the shape (' + tool.pts.length + ' so far). Backspace takes the last one back. Esc cancels.' : tool.pts.length + ' points. Click the orange dot, double-click or press Enter to finish. Backspace takes the last point back.') : (tool.poly ? 'Click to add corners. Click the first dot, double-click or press Enter to finish. Esc cancels.' : 'Draw around the part to keep: drag freehand, or click corners. Esc cancels.');
+    ov.appendChild(el('div', 'stagehint', msg));
+    const mkSvg = () => { const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'trace'); svg.setAttribute('width', w); svg.setAttribute('height', h); return svg; };
+    const node = (svg, tag, attrs) => { const n = document.createElementNS(NS, tag); Object.keys(attrs).forEach((k) => n.setAttribute(k, attrs[k])); svg.appendChild(n); return n; };
+    if (tool.kind === 'trace' && (tool.pts.length || tool.cur)) {
+      const svg = mkSvg(), P0 = tool.pts, d = P0.map((p) => (p[0] * s) + ',' + (p[1] * s)).join(' ');
+      if (tool.mode === 'points' && P0.length >= 3) node(svg, 'polygon', { points: d, class: 'tr-fill' });
+      node(svg, 'polyline', { points: d, class: 'tr-bg' }); node(svg, 'polyline', { points: d, class: 'tr-fg' });
+      if (tool.mode === 'points' && tool.cur && P0.length) { const last = P0[P0.length - 1], c = tool.cur; node(svg, 'line', { x1: last[0] * s, y1: last[1] * s, x2: c[0] * s, y2: c[1] * s, class: 'tr-rub' }); if (P0.length >= 2) node(svg, 'line', { x1: c[0] * s, y1: c[1] * s, x2: P0[0][0] * s, y2: P0[0][1] * s, class: 'tr-rub faint' }); }
+      if (tool.mode === 'points') P0.forEach((p, i) => { if (i) node(svg, 'circle', { cx: p[0] * s, cy: p[1] * s, r: 5, class: 'tr-pt' }); });
+      if (P0.length) node(svg, 'circle', { cx: P0[0][0] * s, cy: P0[0][1] * s, r: 7, class: 'tr-dot' });
+      ov.appendChild(svg);
+    } else if (tool.kind === 'edit') {
+      const svg = mkSvg(), pts = tool.f.pts.map((u) => fromLocal(tool.c, u)), d = pts.map((p) => (p[0] * s) + ',' + (p[1] * s)).join(' ');
+      node(svg, 'polygon', { points: d, class: 'tr-fill' }); node(svg, 'polygon', { points: d, class: 'tr-bg tr-poly' }); node(svg, 'polygon', { points: d, class: 'tr-fg tr-poly' });
+      pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; node(svg, 'circle', { cx: (p[0] + q[0]) / 2 * s, cy: (p[1] + q[1]) / 2 * s, r: 4.5, class: 'tr-mid' }); });
+      pts.forEach((p, i) => node(svg, 'circle', { cx: p[0] * s, cy: p[1] * s, r: i === tool.drag ? 9 : 7, class: 'tr-pt big' }));
+      ov.appendChild(svg);
     }
   }
   $('ov').addEventListener('pointerdown', (e) => {
@@ -149,18 +172,26 @@
       const t = tool; t.f._skip = true; const tmp = document.createElement('canvas'); tmp.width = P().w; tmp.height = P().h; const tc = tmp.getContext('2d', { willReadFrequently: true }); V.drawFrame(tc, T); delete t.f._skip;
       const d = tc.getImageData(clamp(Math.round(p[0]), 0, tmp.width - 1), clamp(Math.round(p[1]), 0, tmp.height - 1), 1, 1).data; t.f.color = '#' + [d[0], d[1], d[2]].map((v) => v.toString(16).padStart(2, '0')).join(''); tool = null; commit(); renderInspector(); renderNow(); drawOverlay(); toast('Key color picked'); return;
     }
+    if (tool.kind === 'edit') {
+      const hit = editHit(p), t = tool; if (!hit) return;
+      if (hit.pt != null) { if (e.altKey) { if (t.f.pts.length > 3) { t.f.pts.splice(hit.pt, 1); t.changed = true; renderNow(); drawOverlay(); } else toast('An outline needs at least 3 points'); return; } t.drag = hit.pt; }
+      else { t.f.pts.splice(hit.mid + 1, 0, toLocal(t.c, p).map((v) => Math.round(v * 10000) / 10000)); t.drag = hit.mid + 1; t.changed = true; }
+      $('ov').setPointerCapture(e.pointerId); renderNow(); drawOverlay(); return;
+    }
     const t = tool, first = t.pts[0];
     if (t.poly && first && t.pts.length >= 3 && Math.hypot(p[0] - first[0], p[1] - first[1]) < 14 / (cv.getBoundingClientRect().width / P().w)) { finishTrace(); return; }
-    t.pts.push(p); t.down = true; t.moved = false; $('ov').setPointerCapture(e.pointerId); drawOverlay();
+    t.pts.push(p); if (t.mode === 'points') { drawOverlay(); return; } t.down = true; t.moved = false; $('ov').setPointerCapture(e.pointerId); drawOverlay();
   }, true);
   $('ov').addEventListener('pointermove', (e) => {
+    if (tool && tool.kind === 'edit' && tool.drag >= 0) { e.stopImmediatePropagation(); const p = toCanvas(e); tool.f.pts[tool.drag] = toLocal(tool.c, p).map((v) => Math.round(v * 10000) / 10000); tool.changed = true; renderNow(); drawOverlay(); return; }
+    if (tool && tool.kind === 'trace' && tool.mode === 'points') { e.stopImmediatePropagation(); tool.cur = toCanvas(e); drawOverlay(); return; }
     if (!tool || tool.kind !== 'trace' || !tool.down) return; e.stopImmediatePropagation(); const p = toCanvas(e), last = tool.pts[tool.pts.length - 1], sc = cv.getBoundingClientRect().width / P().w;
     if (Math.hypot(p[0] - last[0], p[1] - last[1]) * sc > 5) { tool.pts.push(p); tool.moved = true; drawOverlay(); }
   }, true);
-  const toolUp = (e) => { if (!tool || tool.kind !== 'trace') return; e.stopImmediatePropagation(); tool.down = false; if (tool.moved && tool.pts.length >= 8) { finishTrace(); return; } tool.poly = true; drawOverlay(); };
+  const toolUp = (e) => { if (tool && tool.kind === 'edit') { e.stopImmediatePropagation(); tool.drag = -1; drawOverlay(); return; } if (!tool || tool.kind !== 'trace' || tool.mode === 'points') return; e.stopImmediatePropagation(); tool.down = false; if (tool.moved && tool.pts.length >= 8) { finishTrace(); return; } tool.poly = true; drawOverlay(); };
   $('ov').addEventListener('pointerup', toolUp, true); $('ov').addEventListener('pointercancel', toolUp, true);
-  $('ov').addEventListener('dblclick', (e) => { if (tool && tool.kind === 'trace') { e.stopImmediatePropagation(); finishTrace(); } }, true);
-  document.addEventListener('keydown', (e) => { if (!tool) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); cancelTool(); } else if (e.key === 'Enter' && tool.kind === 'trace') { e.preventDefault(); e.stopImmediatePropagation(); finishTrace(); } }, true);
+  $('ov').addEventListener('dblclick', (e) => { if (!tool) return; if (tool.kind === 'trace') { e.stopImmediatePropagation(); if (tool.mode === 'points' && tool.pts.length > 3) tool.pts.pop(); finishTrace(); } else if (tool.kind === 'edit') { e.stopImmediatePropagation(); const hit = editHit(toCanvas(e)); if (hit && hit.pt != null && tool.f.pts.length > 3) { tool.f.pts.splice(hit.pt, 1); tool.changed = true; renderNow(); drawOverlay(); } } }, true);
+  document.addEventListener('keydown', (e) => { if (!tool) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); cancelTool(); } else if (e.key === 'Enter' && tool.kind === 'trace') { e.preventDefault(); e.stopImmediatePropagation(); finishTrace(); } else if (e.key === 'Enter' && tool.kind === 'edit') { e.preventDefault(); e.stopImmediatePropagation(); finishEdit(); } else if ((e.key === 'Backspace' || e.key === 'Delete' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')) && tool.kind === 'trace') { e.preventDefault(); e.stopImmediatePropagation(); tool.pts.pop(); drawOverlay(); } }, true);
 
   // ---------- selection ----------
   function select(id) { if (tool && tool.c && tool.c.id !== id) cancelTool(); sel = id; document.querySelectorAll('.clip').forEach((n) => n.classList.toggle('sel', n.dataset.id === id)); buildTimeline(); renderInspector(); drawOverlay(); }
