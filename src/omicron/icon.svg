@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5f3fc"/><stop offset=".55" stop-color="#22d3ee"/><stop offset="1" stop-color="#0891b2"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="hd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6f4fc"/></linearGradient>
+    <linearGradient id="hn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fb923c"/><stop offset=".5" stop-color="#f97316"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+    <clipPath id="sq"><rect x="8" y="8" width="496" height="496" rx="112"/></clipPath>
+    <pattern id="rope" width="56" height="26" patternUnits="userSpaceOnUse"><rect width="56" height="26" fill="#fff"/><rect width="26" height="26" fill="#22d3ee"/><rect x="28" width="22" height="26" fill="#fb923c"/></pattern>
+  </defs>
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#w)"/>
+  <g clip-path="url(#sq)">
+    <path d="M8 176H504M8 344H504M176 8V504M344 8V504" stroke="#ecfeff" stroke-opacity=".3" stroke-width="3"/>
+    <rect x="8" y="454" width="496" height="26" fill="url(#rope)" opacity=".92"/>
+    <ellipse cx="256" cy="20" rx="340" ry="190" fill="url(#g)" opacity=".5"/>
+  </g>
+  <g fill="none" stroke="#ecfeff" stroke-width="7" stroke-linecap="round"><ellipse cx="178" cy="410" rx="66" ry="17" stroke-opacity=".8"/><ellipse cx="178" cy="410" rx="108" ry="29" stroke-opacity=".45"/></g>
+  <g transform="rotate(42 256 262)">
+    <rect x="232" y="172" width="48" height="262" rx="22" fill="url(#hn)" stroke="#c2410c" stroke-width="7"/>
+    <g fill="#ffffff"><rect x="232" y="322" width="48" height="14"/><rect x="232" y="352" width="48" height="14"/><rect x="232" y="382" width="48" height="14"/></g>
+    <rect x="132" y="92" width="248" height="104" rx="30" fill="url(#hd)" stroke="#0e7490" stroke-width="9"/>
+    <rect x="132" y="92" width="52" height="104" rx="30" fill="#22d3ee" stroke="#0e7490" stroke-width="9"/>
+    <rect x="328" y="92" width="52" height="104" rx="30" fill="#22d3ee" stroke="#0e7490" stroke-width="9"/>
+    <rect x="200" y="108" width="112" height="22" rx="11" fill="#ffffff" opacity=".9"/>
+  </g>
+</svg>

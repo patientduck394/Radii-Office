@@ -83,8 +83,8 @@ function RT(P, root, opt) {
     else if (t === 'htmlblock') { e.textContent = ''; cleanInto(txt(p.html), e); e.style.fontSize = num(p.size || 16) + 'px'; e.style.color = col; }
     else if (t === 'divider') { e.style.borderColor = col; e.style.background = col; }
     else if (t === 'progress') { e.max = Math.max(1, num(p.max == null ? 100 : p.max)); e.value = Math.max(0, num(p.value)); }
-    else if (t === 'select') { const opts = lines(p.options); e.textContent = ''; opts.forEach((o) => { const bar = o.indexOf('|'), op = mk('option'); op.textContent = bar >= 0 ? o.slice(0, bar) : o; op.value = bar >= 0 ? o.slice(bar + 1) : o; e.appendChild(op); }); e.value = txt(p.value); }
-    else if (t === 'textarea') { e.placeholder = txt(p.placeholder); if (e.value !== txt(p.value)) e.value = txt(p.value); }
+    else if (t === 'select') { const is = p.istyle ? String(p.istyle).replace(/[^a-z0-9-]/g, '') : ''; e.className = 'rt-select' + (is ? ' rt-is-' + is : ''); if (is) e.style.setProperty('--ac', p.accent || '#06b6d4'); else e.style.removeProperty('--ac'); const opts = lines(p.options); e.textContent = ''; opts.forEach((o) => { const bar = o.indexOf('|'), op = mk('option'); op.textContent = bar >= 0 ? o.slice(0, bar) : o; op.value = bar >= 0 ? o.slice(bar + 1) : o; e.appendChild(op); }); e.value = txt(p.value); }
+    else if (t === 'textarea') { const is = p.istyle ? String(p.istyle).replace(/[^a-z0-9-]/g, '') : ''; e.className = 'rt-textarea' + (is ? ' rt-is-' + is : ''); if (is) e.style.setProperty('--ac', p.accent || '#06b6d4'); else e.style.removeProperty('--ac'); e.placeholder = txt(p.placeholder); if (e.value !== txt(p.value)) e.value = txt(p.value); }
     else if (t === 'radio') { const opts = lines(p.options), cur = txt(p.value); e.textContent = ''; opts.forEach((o) => { const lab = mk('label'), r = mk('input'); r.type = 'radio'; r.name = 'omi-r-' + id; r.value = o; r.checked = o === cur; r.addEventListener('change', () => { state[id].value = o; emit(id, 'changed', o); }); const sp = mk('span'); sp.textContent = o; lab.append(r, sp); e.appendChild(lab); }); e.style.color = col; }
     return e;
   }
@@ -142,7 +142,7 @@ function RT(P, root, opt) {
       e.textContent = ''; e.appendChild(w); e.style.display = 'flex'; e.style.flexDirection = 'column'; e.style.justifyContent = p.valign === 'middle' ? 'center' : p.valign === 'bottom' ? 'flex-end' : 'flex-start';
       e.style.fontSize = num(p.size) + 'px'; e.style.color = p.color || ''; e.style.fontWeight = p.bold ? 800 : 500; e.style.textAlign = p.align || 'center'; }
     else if (t === 'button') { e.textContent = txt(p.text); e.style.background = p.bg || ''; e.style.color = p.color || ''; e.style.borderRadius = num(p.radius) + 'px'; e.disabled = p.enabled === false; e.style.fontSize = num(p.size || 16) + 'px'; }
-    else if (t === 'input') { e.placeholder = txt(p.placeholder); if (e.value !== txt(p.value)) e.value = txt(p.value); }
+    else if (t === 'input') { const is = p.istyle ? String(p.istyle).replace(/[^a-z0-9-]/g, '') : ''; e.className = 'rt-input' + (is ? ' rt-is-' + is : ''); if (is) e.style.setProperty('--ac', p.accent || '#06b6d4'); else e.style.removeProperty('--ac'); const ty = /^(text|password|number|email|search|url)$/.test(p.type) ? p.type : 'text'; if (e.type !== ty) e.type = ty; e.placeholder = txt(p.placeholder); if (e.value !== txt(p.value)) e.value = txt(p.value); }
     else if (t === 'checkbox') { e.lastChild.textContent = txt(p.text); e.firstChild.checked = !!p.checked; }
     else if (t === 'slider') { e.min = num(p.min); e.max = num(p.max == null ? 100 : p.max); e.value = num(p.value); }
     else if (t === 'picture') { const u = txt(p.src); if (/^(https?:|data:image\/)/i.test(u)) { e.textContent = ''; e.style.backgroundImage = 'url("' + u.replace(/["\\\n\r]/g, '') + '")'; e.style.backgroundSize = 'contain'; e.style.backgroundRepeat = 'no-repeat'; e.style.backgroundPosition = 'center'; } else { e.style.backgroundImage = ''; e.textContent = txt(p.emoji); e.style.fontSize = num(p.size || 64) + 'px'; } }
@@ -343,6 +343,7 @@ const ICONS = {
   Sensing: '<path d="M5 3l14 8-6 2-3 6z"/>', Lists: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', panelL: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>', panelR: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
   reset: '<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',
+  hammer: '<path d="M5 19.5 12.8 11.7"/><path d="M21.3 9.8 17.8 13.3 10.7 6.2 14.2 2.7Z"/>',
   cHTML: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>', Suave: '<path d="M16.5 7c-1-2.5-9-2.5-9 1.2 0 3.8 9 1.8 9 5.6 0 3.7-8 3.7-9 1"/>', cSuave: '<path d="M16.5 7c-1-2.5-9-2.5-9 1.2 0 3.8 9 1.8 9 5.6 0 3.7-8 3.7-9 1"/>',
   heading: '<path d="M5 5v14M5 12h10M15 5v14"/>', paragraph: '<path d="M4 6h16M4 10h16M4 14h16M4 18h9"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>', table: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 5v14"/>',
@@ -370,6 +371,9 @@ const isGeo = (n) => !!(n && TYPES[n.type] && TYPES[n.type].geo);
 /* Looks for text boxes and frames: pick one, and the accent color tints it. The ids are CSS class names in the runtime (.rt-ls-<id> and .rt-fs-<id>), so exported apps carry them. [id, name, previewOnDark] */
 const LABEL_STYLES = [['', 'Plain'], ['heading', 'Heading'], ['caption', 'Caption'], ['marker', 'Highlighter'], ['badge', 'Badge'], ['pillline', 'Pill outline'], ['underline', 'Underline'], ['gradient', 'Gradient text'], ['shadow', 'Soft shadow'], ['neon', 'Neon', 1], ['outline', 'Outline text'], ['retro', 'Retro shadow'], ['emboss', 'Letterpress'], ['sticker', 'Sticker'], ['note', 'Sticky note'], ['quote', 'Quote'], ['code', 'Code', 1], ['glass', 'Glass', 1], ['ribbon', 'Ribbon'], ['gel', 'Gel pill']];
 const FRAME_STYLES = [['', 'Plain'], ['card', 'Card'], ['glass', 'Glass', 1], ['outline', 'Outline'], ['dashed', 'Dashed'], ['soft', 'Soft tint'], ['gradient', 'Gradient'], ['gel', 'Gel'], ['neumorph', 'Raised'], ['inset', 'Pressed'], ['pop', 'Pop shadow'], ['banner', 'Banner'], ['stripes', 'Stripes'], ['dots', 'Dots'], ['grid', 'Grid paper'], ['neon', 'Neon', 1], ['paper', 'Lined paper'], ['stack', 'Card stack'], ['bubble', 'Speech bubble'], ['glow', 'Glow', 1], ['ticket', 'Ticket']];
+// Looks for the fields people type in (Input, Text area, Dropdown): the id is a CSS class in the runtime (.rt-is-<id>), so exported apps keep it. [id, name]
+const INPUT_STYLES = [['', 'Plain'], ['concrete', 'Concrete'], ['glass', 'Water glass'], ['pill', 'Pill'], ['underline', 'Underline'], ['outline', 'Outline'], ['soft', 'Soft tint'], ['inset', 'Pressed'], ['lane', 'Lane rope'], ['float', 'Float'], ['neon', 'Neon', 1], ['retro', 'Retro']];
+const ISTYLE = ['istyle', 'Style', 'stylepick', 'Appearance', { styles: 'input' }], ACCENT_I = ['accent', 'Accent color', 'color', 'Appearance', { show: (p) => !!p.istyle }];
 const LSTYLE = ['lstyle', 'Style', 'stylepick', 'Appearance', { styles: 'label' }], FSTYLE = ['fstyle', 'Style', 'stylepick', 'Appearance', { styles: 'frame' }];
 const ACCENT_L = ['accent', 'Accent color', 'color', 'Appearance', { show: (p) => !!p.lstyle }], ACCENT_F = ['accent', 'Accent color', 'color', 'Appearance', { show: (p) => !!p.fstyle }];
 const SIDES = [['dir', 'Direction', ['column', 'row'], 'Layout'], ['gap', 'Gap', 'num', 'Layout'], ['padding', 'Padding', 'num', 'Layout'], ['align', 'Align items', ['center', 'start', 'end', 'stretch'], 'Layout'], ['justify', 'Justify', ['start', 'center', 'end', 'between'], 'Layout']];
@@ -395,8 +399,8 @@ register('picture', { name: 'Image', cat: 'Media', group: 'Pictures', kind: 'com
 register('scroll', { name: 'ScrollingFrame', cat: 'Layout', group: 'Containers', kind: 'component', icon: 'scroll', container: true, tip: 'A frame that scrolls when its contents are bigger', geo: { w: 280, h: 220, always: true },
   props: { dir: 'column', gap: 8, padding: 8, bg: '', radius: 0, align: 'stretch', justify: 'start', visible: true }, fresh: { bg: '#2f3b63', radius: 10 }, events: [],
   schema: [FSTYLE, ACCENT_F, ['bg', 'Background', 'color', 'Appearance', { show: (p) => !p.fstyle }], ['radius', 'Corner radius', 'num', 'Appearance', { min: 0 }], OPACITY, ['free', 'Arrange children', 'arrange', 'Layout']].concat(sideRows(), [VISIBLE]) });
-register('input', { name: 'Input', cat: 'Input', group: 'Basic', kind: 'component', icon: 'input', tip: 'A box people type in', geo: { w: 260, h: 44 }, props: { value: '', placeholder: 'Type here...', visible: true }, events: [['changed', 'changes'], ['submitted', 'is submitted (Enter)']],
-  schema: [['value', 'Text', 'text', 'Appearance'], ['placeholder', 'Hint', 'text', 'Appearance'], OPACITY, VISIBLE] });
+register('input', { name: 'Input', cat: 'Input', group: 'Basic', kind: 'component', icon: 'input', tip: 'A box people type in', geo: { w: 260, h: 44 }, props: { value: '', placeholder: 'Type here...', type: 'text', visible: true }, events: [['changed', 'changes'], ['submitted', 'is submitted (Enter)']],
+  schema: [ISTYLE, ACCENT_I, ['value', 'Text', 'text', 'Appearance'], ['placeholder', 'Hint', 'text', 'Appearance'], ['type', 'Kind of text', ['text', 'password', 'number', 'email', 'search', 'url'], 'Behavior'], OPACITY, VISIBLE] });
 register('checkbox', { name: 'Checkbox', cat: 'Input', group: 'Basic', kind: 'component', icon: 'checkbox', tip: 'A box to tick', geo: { w: 180, h: 32 }, props: { text: 'Tick me', checked: false, visible: true }, events: [['toggled', 'is toggled']],
   schema: [['text', 'Text', 'text', 'Appearance'], OPACITY, ['checked', 'Ticked', 'bool', 'Behavior'], VISIBLE] });
 register('slider', { name: 'Slider', cat: 'Input', group: 'Basic', kind: 'component', icon: 'slider', tip: 'Slide to pick a number', geo: { w: 240, h: 28 }, props: { value: 50, min: 0, max: 100, visible: true }, events: [['changed', 'changes']],
@@ -432,9 +436,9 @@ register('divider', { name: 'Divider', cat: 'HTML', group: 'Text', kind: 'compon
 register('progress', { name: 'Progress', cat: 'HTML', group: 'Form', kind: 'component', icon: 'progress', tip: 'A real <progress> bar', geo: { w: 280, h: 24 }, props: { value: 40, max: 100, visible: true }, events: [],
   schema: [['value', 'Value', 'num', 'Behavior'], ['max', 'Max', 'num', 'Behavior'], OPACITY, VISIBLE] });
 register('select', { name: 'Dropdown', cat: 'HTML', group: 'Form', kind: 'component', icon: 'select', tip: 'A real <select> menu: one choice per line (or label|value)', geo: { w: 240, h: 40 }, props: { options: 'Red\nGreen\nBlue', value: 'Red', visible: true }, events: [['changed', 'changes']],
-  schema: [['options', 'Choices (one per line)', 'area', 'Appearance'], ['value', 'Chosen value', 'text', 'Behavior'], OPACITY, VISIBLE] });
+  schema: [ISTYLE, ACCENT_I, ['options', 'Choices (one per line)', 'area', 'Appearance'], ['value', 'Chosen value', 'text', 'Behavior'], OPACITY, VISIBLE] });
 register('textarea', { name: 'Text area', cat: 'HTML', group: 'Form', kind: 'component', icon: 'textarea', tip: 'A real <textarea> for longer text', geo: { w: 320, h: 110 }, props: { value: '', placeholder: 'Write here...', visible: true }, events: [['changed', 'changes']],
-  schema: [['value', 'Text', 'area', 'Appearance'], ['placeholder', 'Hint', 'text', 'Appearance'], OPACITY, VISIBLE] });
+  schema: [ISTYLE, ACCENT_I, ['value', 'Text', 'area', 'Appearance'], ['placeholder', 'Hint', 'text', 'Appearance'], OPACITY, VISIBLE] });
 register('radio', { name: 'Radio group', cat: 'HTML', group: 'Form', kind: 'component', icon: 'radio', tip: 'Real radio buttons: one choice per line', geo: { w: 240, h: 100 }, props: { options: 'Small\nMedium\nLarge', value: 'Medium', color: '#14161f', visible: true }, events: [['changed', 'changes']],
   schema: [['options', 'Choices (one per line)', 'area', 'Appearance'], ['value', 'Chosen value', 'text', 'Behavior'], ['color', 'Text color', 'color', 'Appearance'], OPACITY, VISIBLE] });
 // ---- Suave: run a Suave script inside the app (it can read and change nodes, send signals and use variables) ----
@@ -490,7 +494,7 @@ const tbtn = (id, icon, title, cls) => '<button class="tb ' + (cls || '') + '" i
 app.className = 'omi'; app.dataset.mode = 'design';
 app.innerHTML =
   '<header id="top">' +
-    '<a class="brand" href="../" title="Back to Omicron"><span class="logo">' + '<svg viewBox="0 0 24 24"><path d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>' + '</span><b>Omicron</b></a><em class="beta">BETA</em>' +
+    '<a class="brand" href="../" title="Back to Omicron"><span class="logo">' + '<svg viewBox="0 0 24 24"><path class="hn" d="M5 19.5 12.8 11.7"/><path class="hd" d="M21.3 9.8 17.8 13.3 10.7 6.2 14.2 2.7Z"/></svg>' + '</span><b>Omicron</b></a><em class="beta">BETA</em>' +
     '<button class="pill file" id="filebtn" aria-haspopup="menu">File' + ic('chevD') + '</button>' +
     '<div class="grp">' + tbtn('new', 'file', 'New project') + tbtn('open', 'folder', 'Open a project file') + tbtn('save', 'save', 'Save a project file') + '</div>' +
     '<div class="grp">' + tbtn('undo', 'undo', 'Undo (Ctrl+Z)') + tbtn('redo', 'redo', 'Redo (Ctrl+Shift+Z)') + '</div>' +
@@ -1127,11 +1131,12 @@ function propField(n, d) {
   else if (kind === 'opt') { inp = el('input'); inp.type = 'number'; inp.placeholder = 'none'; inp.value = p[key] == null ? '' : p[key]; inp.addEventListener('input', () => { p[key] = inp.value === '' ? '' : parseFloat(inp.value); redraw(); }); }
   else if (kind === 'area') { inp = el('textarea'); inp.value = p[key] == null ? '' : p[key]; inp.addEventListener('input', () => { p[key] = inp.value; redraw(); }); }
   else if (kind === 'stylepick') {
-    const list = o.styles === 'label' ? LABEL_STYLES : FRAME_STYLES, key2 = key, g = el('div', 'stylepick');
+    const list = o.styles === 'label' ? LABEL_STYLES : o.styles === 'input' ? INPUT_STYLES : FRAME_STYLES, key2 = key, g = el('div', 'stylepick');
     list.forEach((st) => {
       const t = el('button', 'sp-tile' + ((p[key2] || '') === st[0] ? ' on' : '') + (st[2] ? ' dk' : ''), '<span class="sp-pv"></span><em>' + esc(st[1]) + '</em>'); t.type = 'button'; t.title = st[1];
       const pv = t.firstChild, ac = p.accent || '#4c97ff';
       if (o.styles === 'label') { const d = el('div', 'rt-label' + (st[0] ? ' rt-ls-' + st[0] : ''), '<div class="rt-lt">Aa Text</div>'); d.style.setProperty('--ac', ac); pv.appendChild(d); }
+      else if (o.styles === 'input') { const d = el('div', 'rt-input' + (st[0] ? ' rt-is-' + st[0] : ''), 'Type here'); d.style.setProperty('--ac', ac); pv.appendChild(d); }
       else { const d = el('div', 'rt-box' + (st[0] ? ' rt-fs-' + st[0] : '')); d.style.setProperty('--ac', ac); pv.appendChild(d); }
       t.addEventListener('click', () => { p[key2] = st[0]; if (st[0] && !p.accent) p.accent = '#4c97ff'; changed(); });
       g.appendChild(t);
