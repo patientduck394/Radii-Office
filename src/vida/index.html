@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 <link rel="stylesheet" href="../ui-motion.css?v=1">
 </head>
 <body>
@@ -26,6 +26,7 @@
     <span class="vr"></span>
     <button class="btn" id="break" title="Bored? Play a pool game"><span data-i="ball"></span>Break</button>
     <button class="btn" id="settings" title="Size, frame rate and background"><span data-i="size"></span>Canvas</button>
+    <button class="btn" id="hub" title="Storage Hub: save your videos and come back to them"><span data-i="hub"></span>Hub</button>
     <button class="btn" id="open" title="Open a project (.vida)"><span data-i="open"></span>Open</button>
     <button class="btn" id="save" title="Save the project with its media (.vida)"><span data-i="save"></span>Save</button>
     <button class="btn pri" id="export" title="Export the video"><span data-i="export"></span>Export</button>
@@ -81,10 +82,11 @@
 <input type="file" id="file" accept="video/*,image/*,audio/*" multiple hidden>
 <input type="file" id="openfile" accept=".vida,application/json" hidden>
 <script src="../custom-fonts.js?v=1"></script>
+<script src="../keydown-text.js?v=2"></script>
 <script src="../ui-motion.js?v=1"></script>
 <script src="bg.js?v=4"></script>
-<script src="core.js?v=13"></script>
-<script src="render.js?v=6"></script>
+<script src="core.js?v=14"></script>
+<script src="render.js?v=7"></script>
 <script src="fx.js?v=10"></script>
 <script src="gamekit.js?v=3"></script>
 <script src="shake.js?v=1"></script>
@@ -98,7 +100,8 @@
 <script src="games6.js?v=2"></script>
 <script src="volley.js?v=6"></script>
 <script src="games.js?v=8"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=15"></script>
+<script src="hub.js?v=1"></script>
 <script>(function(){var g=function(i){return document.getElementById(i)};MoWatch(g("lbody"));MoWatchOn(document.querySelector(".tabs"));document.querySelectorAll("#top,#main > *,#timeline").forEach(function(n,i){n.style.setProperty("--i",i);n.classList.add("mo-in")});})();</script>
 </body>
 </html>

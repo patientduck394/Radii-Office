@@ -58,6 +58,8 @@
         var k = Math.max(e.w / im.width, e.h / im.height), dw = im.width * k, dh = im.height * k, z = e.zoom || 1; dw *= z; dh *= z;
         ctx.drawImage(im, (e.w - dw) / 2 + (e.ox || 0), (e.h - dh) / 2 + (e.oy || 0), dw, dh); ctx.restore();
       }
+    } else if (e.type === 'text' && e.kd && imgs && imgs[e.id]) {
+      ctx.drawImage(imgs[e.id].canvas, 0, 0, e.w, imgs[e.id].h);
     } else if (e.type === 'text') {
       var txt = e.upper ? String(e.text).toUpperCase() : String(e.text);
       ctx.font = PL.fontCss(e); ctx.fillStyle = fillStyle(ctx, e.color, e.w, e.h); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
@@ -78,7 +80,8 @@
     var cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(pg.w * scale)); cv.height = Math.max(1, Math.round(pg.h * scale));
     var ctx = cv.getContext('2d'); ctx.scale(scale, scale);
     var imgs = {};
-    for (var i = 0; i < pg.els.length; i++) { var e = pg.els[i]; if (e.type === 'image') { var src = imgSrc(e); if (src) imgs[e.id] = await PL.loadImg(e.img || e.id, src); } }
+
+    for (var j = 0; j < pg.els.length; j++) { var t = pg.els[j]; if (t.type === 'text' && t.kd && window.KDText) { try { imgs[t.id] = await KDText.raster(String(t.upper ? String(t.text).toUpperCase() : t.text), { w: t.w, size: t.size, color: t.color, font: PL.fontStack(t.font), bold: t.bold, italic: t.italic, align: t.align, lh: t.lh || 1.2, scale: Math.max(1, Math.min(3, scale)) }); } catch (x) { /* falls back to plain text */ } } }
     PL.paintBg(ctx, pg);
     pg.els.forEach(function (e) { if (!e.hidden) drawEl(ctx, e, imgs); });
     return cv;

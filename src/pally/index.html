@@ -6,10 +6,12 @@
 <title>Pally: design studio</title>
 <meta name="description" content="Pally is a free design studio in your browser: posters, social posts, slides, cards and logos from templates, with text, shapes, pictures and gradients. Public domain.">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="favicon-96.png?v=3" type="image/png" sizes="96x96">
+<link rel="shortcut icon" href="favicon-96.png?v=3">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=12">
 <link rel="stylesheet" href="../ui-motion.css?v=1">
 </head>
 <body>
@@ -45,8 +47,10 @@
 <script src="../ui-motion.js?v=1"></script>
 <script src="../custom-fonts.js?v=1"></script>
 <script src="templates.js?v=2"></script>
-<script src="render.js?v=1"></script>
-<script src="app.js?v=2"></script>
+<script src="render.js?v=2"></script>
+<script src="bgremove.js?v=1"></script>
+<script src="../keydown-text.js?v=2"></script>
+<script src="app.js?v=5"></script>
 <script>(function(){var g=function(i){return document.getElementById(i)};MoWatch(g("panel"));MoWatchOn(g("rail"));document.querySelectorAll("#top,#bar,#main > *,#pages").forEach(function(n,i){n.style.setProperty("--i",i);n.classList.add("mo-in")});})();</script>
 </body>
 </html>

@@ -12,7 +12,7 @@
     logo: '<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs><rect x="2" y="3" width="28" height="26" rx="8" fill="url(#lg)" stroke="none"/><path d="M13 10.5v11l9-5.5z" fill="#ff8a1f" stroke="none"/>',
     undo: '<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>', redo: '<path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>',
     size: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M17 9v6"/>', open: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-    save: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', export: '<path d="M12 4v11M7 9l5-5 5 5M5 20h14"/>',
+    hub: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>', save: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', export: '<path d="M12 4v11M7 9l5-5 5 5M5 20h14"/>',
     play: '<path d="M7 4.5v15l12-7.5z"/>', pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
     start: '<path d="M6 5v14M19 5l-9 7 9 7z"/>', end: '<path d="M18 5v14M5 5l9 7-9 7z"/>', stepb: '<path d="m15 6-6 6 6 6"/>', stepf: '<path d="m9 6 6 6-6 6"/>',
     loop: '<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>',

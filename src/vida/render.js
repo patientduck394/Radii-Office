@@ -76,8 +76,10 @@
   V.defaultText = () => ({ text: 'Your text', font: 'Sans', size: 96, color: '#ffffff', bold: true, italic: false, align: 'center', stroke: 0, strokeColor: '#000000', shadow: 0, bg: '', bgPad: 22, bgRadius: 14, spacing: 0, lineH: 1.2 });
   V.defaultShape = () => ({ kind: 'rect', w: 360, h: 220, fill: '#22d3ee', fill2: '', stroke: 0, strokeColor: '#ffffff', radius: 0 });
   const mctx = document.createElement('canvas').getContext('2d');
+  // Keydown text: the real engine draws the text into a picture (made once, kept), and that picture is what the video shows
+  V.kdPic = (clip) => { const t = clip.text; return t.kd && window.KDText ? KDText.cached(String(t.text), { w: 0, size: t.size, color: t.color, font: fontStack(t.font), bold: t.bold, italic: t.italic, align: t.align, lh: t.lineH || 1.2, scale: 2 }) : null; };
   V.measureText = (clip) => {
-    const t = clip.text, c = mctx; c.font = (t.italic ? 'italic ' : '') + (t.bold ? '800 ' : '500 ') + t.size + 'px ' + fontStack(t.font); try { c.letterSpacing = (t.spacing || 0) + 'px'; } catch (e) { }
+    const t = clip.text, c = mctx; const kd = V.kdPic(clip); if (kd) { const pad = t.bg ? t.bgPad * 2 : 0; return { w: Math.max(10, kd.w + pad), h: Math.max(10, kd.h + pad), lines: [], kd: kd }; } c.font = (t.italic ? 'italic ' : '') + (t.bold ? '800 ' : '500 ') + t.size + 'px ' + fontStack(t.font); try { c.letterSpacing = (t.spacing || 0) + 'px'; } catch (e) { }
     const lines = String(t.text).split('\n'); let w = 0; lines.forEach((l) => { w = Math.max(w, c.measureText(l).width); });
     return { w: Math.max(10, w + (t.bg ? t.bgPad * 2 : 0)), h: Math.max(10, lines.length * t.size * (t.lineH || 1.2) + (t.bg ? t.bgPad * 2 : 0)), lines: lines };
   };
@@ -86,6 +88,7 @@
     const t = clip.text, mm = V.measureText(clip); clip.p.w = mm.w; clip.p.h = mm.h;
     c.font = (t.italic ? 'italic ' : '') + (t.bold ? '800 ' : '500 ') + t.size + 'px ' + fontStack(t.font); try { c.letterSpacing = (t.spacing || 0) + 'px'; } catch (e) { }
     if (t.bg) { c.fillStyle = t.bg; rr(c, -mm.w / 2, -mm.h / 2, mm.w, mm.h, t.bgRadius); c.fill(); }
+    if (mm.kd) { if (t.shadow) { c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = t.shadow; c.shadowOffsetY = t.shadow / 3; } c.drawImage(mm.kd.canvas, -mm.kd.w / 2, -mm.kd.h / 2, mm.kd.w, mm.kd.h); c.shadowColor = 'transparent'; return; }
     c.textBaseline = 'middle'; c.textAlign = t.align; const lh = t.size * (t.lineH || 1.2), x0 = t.align === 'left' ? -mm.w / 2 + (t.bg ? t.bgPad : 0) : t.align === 'right' ? mm.w / 2 - (t.bg ? t.bgPad : 0) : 0;
     let left = Math.ceil(mm.lines.join('').length * ch);
     mm.lines.forEach((l, i) => {

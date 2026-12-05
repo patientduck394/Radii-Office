@@ -18,6 +18,7 @@
 
   // ---------- redraw plumbing ----------
   let rf = 0; const requestRender = () => { if (rf) return; rf = requestAnimationFrame(() => { rf = 0; renderNow(); }); };
+  if (window.KDText) KDText.onReady(() => requestRender());   // a Keydown text picture finished: show it
   if (window.RadiiFonts) RadiiFonts.onChange(() => { try { renderNow(); if (typeof renderInspector === 'function') renderInspector(); } catch (e) { } });
   function renderNow() { V.drawFrame(cx, T); drawOverlay(); updateTime(); }
   V.onSeeked = requestRender;
@@ -444,6 +445,7 @@
   function refreshInspectorValues(force) { if (!force && document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && rbody.contains(document.activeElement)) { valueRefs.forEach((f) => f()); return; } valueRefs.forEach((f) => f()); }
   function textSection(c) {
     const t = c.text, s = sec('Text'); const ta = el('textarea'); ta.value = t.text; ta.oninput = () => { t.text = ta.value; buildTimeline(); touchC(); }; s.appendChild(fr('Words', ta));
+    const kdb = el('input'); kdb.type = 'checkbox'; kdb.checked = !!t.kd; kdb.onchange = () => { t.kd = kdb.checked; touchC(); }; s.appendChild(fr('Keydown', kdb)); if (t.kd) s.appendChild(el('p', 'note', 'Write Keydown in Words: **bold**, #R#highlight#, =B=gel orb=B=, # Big title and more. It is drawn with the real Keydown styles.'));
     s.appendChild(fr('Font', (() => { const w = el('div', 'ctl'); w.appendChild(sel2(V.FONTS.map((f) => [f[0], f[0]]), t.font, (v) => { t.font = v; touchC(); })); const fb = el('button', 'btn sm', 'Fonts…'); fb.type = 'button'; fb.title = 'Add your own fonts'; fb.onclick = () => RadiiFonts.dialog(); w.appendChild(fb); return w; })())); s.appendChild(fr('Size', (() => { const w = el('div', 'ctl'); const n = num(t.size, (x) => { t.size = clamp(x, 6, 600); touchC(); }); w.appendChild(sld(t.size, 12, 400, 1, (x) => { t.size = x; n.value = x; touchC(); })); n.classList.add('num'); w.appendChild(n); return w; })()));
     const col = el('input'); col.type = 'color'; col.value = /^#/.test(t.color) ? t.color : '#ffffff'; col.oninput = () => { t.color = col.value; touchC(); }; s.appendChild(fr('Color', col));
     const st = el('div', 'seg'); [['bold', 'B'], ['italic', 'I']].forEach(([k, l]) => { const b = el('button', t[k] ? 'on' : '', l); b.style.fontWeight = k === 'bold' ? 900 : 600; if (k === 'italic') b.style.fontStyle = 'italic'; b.onclick = () => { t[k] = !t[k]; b.classList.toggle('on', t[k]); touchC(); }; st.appendChild(b); }); ['left', 'center', 'right'].forEach((a) => { const b = el('button', t.align === a ? 'on' : '', a[0].toUpperCase()); b.title = 'Align ' + a; b.onclick = () => { t.align = a; Array.from(st.children).forEach((x) => { if (x.title && x.title.startsWith('Align')) x.classList.toggle('on', x === b); }); touchC(); }; st.appendChild(b); }); s.appendChild(fr('Style', st));
@@ -569,6 +571,6 @@
     const saved = await V.store.load();
     if (saved.proj) { try { const proj = JSON.parse(saved.proj); if (proj && proj.clips) { saved.assets.forEach((a) => { const x = { id: a.id, name: a.name, type: a.type, blob: a.blob, url: URL.createObjectURL(a.blob), w: a.w, h: a.h, dur: a.dur }; V.assets[a.id] = x; if (x.type === 'video') thumbOf(x).then(() => { renderLeft(); buildTimeline(); }); }); V.proj = proj; $('title').value = proj.name; V.hist = []; V.histI = -1; V.snap(); V.onChange('restore'); } } catch (e) { } }
   }
-  window.VidaApp = { select, seek, play, pause, addText, addShape, addAssetClip, importFile, importFiles, splitAt, TEMPLATES, QUICK, get T() { return T; }, get sel() { return sel; }, runExport };
+  window.VidaApp = { loadProject, modal, closeModal, toast, newVideo: () => loadProject(V.newProject(), []), select, seek, play, pause, addText, addShape, addAssetClip, importFile, importFiles, splitAt, TEMPLATES, QUICK, get T() { return T; }, get sel() { return sel; }, runExport };
   init();
 })();
