@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '3da73619d730';
+const VERSION = '065e0e24619e';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","a75222874e"],
@@ -378,7 +378,7 @@ const CORE = [["/","a75222874e"],
   ["/omicron/apple-touch-icon.png","6f1dd5bb2b"],
   ["/omicron/apps/","bedbf51552"],
   ["/omicron/apps/builder.css?v=1","79aafb981d"],
-  ["/omicron/apps/builder.js?v=1","dbb293e76c"],
+  ["/omicron/apps/builder.js?v=1","cefbd54108"],
   ["/omicron/apps/index.html","bedbf51552"],
   ["/omicron/bb-chip.css?v=20261118","2aaf5c319e"],
   ["/omicron/bb-lite.js?v=20261118","6cb3135c9c"],
@@ -564,7 +564,7 @@ const CORE = [["/","a75222874e"],
   ["/phosphor/radii-file.js?v=20261231a","8580a05212"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
-  ["/plume/Plume.zip","b85926d53d"],
+  ["/plume/Plume.zip","405d8f02b8"],
   ["/poolside-site.css?v=20261328q","087e22c9bc"],
   ["/products.html","6f450cb388"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],
