@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
 <link rel="stylesheet" href="../ui-motion.css?v=1">
 </head>
 <body>
@@ -65,6 +65,7 @@
       <button class="tg" id="snap" title="Snap clips to edges and the playhead"><span data-i="magnet"></span>Snap</button>
       <button class="tg" id="graphbtn" title="Open the easing graph between the two keyframes around the playhead"><span data-i="curve"></span>Graph</button>
       <button class="tg" id="autokey" title="Auto-key: every change at the playhead makes a keyframe"><span data-i="key"></span>Auto-key</button>
+      <span id="kfpick" class="kfpick-wrap"></span>
       <div class="sp"></div>
       <span class="dim" id="tlhint">Space plays, S splits, drag clips to move them</span>
       <button class="ib" id="tzout" title="Zoom the timeline out" data-i="zoomout"></button>
@@ -100,7 +101,7 @@
 <script src="games6.js?v=2"></script>
 <script src="volley.js?v=6"></script>
 <script src="games.js?v=8"></script>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 <script src="hub.js?v=3"></script>
 <script>(function(){var g=function(i){return document.getElementById(i)};MoWatch(g("lbody"));MoWatchOn(document.querySelector(".tabs"));document.querySelectorAll("#top,#main > *,#timeline").forEach(function(n,i){n.style.setProperty("--i",i);n.classList.add("mo-in")});})();</script>
 </body>

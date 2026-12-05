@@ -25,7 +25,7 @@
   let snapTm = 0; const commitSoon = () => { V.autosave(); clearTimeout(snapTm); snapTm = setTimeout(() => V.snap(), 350); };
   const commit = () => { V.autosave(); V.snap(); };
   V.onHist = () => { $('undo').disabled = V.histI <= 0; $('redo').disabled = V.histI >= V.hist.length - 1; };
-  V.onChange = () => { if (sel && !selClip()) sel = null; sizeStage(); buildTimeline(); renderInspector(); renderLeft(); renderNow(); V.autosave(); };
+  V.onChange = () => { if (sel && !selClip()) sel = null; sizeStage(); buildKfPick(); buildTimeline(); renderInspector(); renderLeft(); renderNow(); V.autosave(); };
 
   // ---------- the stage ----------
   function stageScale() { const vp = $('viewport'), fit = Math.min((vp.clientWidth - 36) / P().w, (vp.clientHeight - 36) / P().h); return Math.max(0.05, vzoom == null ? fit : fit * vzoom); }
@@ -194,7 +194,7 @@
   document.addEventListener('keydown', (e) => { if (!tool) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); cancelTool(); } else if (e.key === 'Enter' && tool.kind === 'trace') { e.preventDefault(); e.stopImmediatePropagation(); finishTrace(); } else if (e.key === 'Enter' && tool.kind === 'edit') { e.preventDefault(); e.stopImmediatePropagation(); finishEdit(); } else if ((e.key === 'Backspace' || e.key === 'Delete' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')) && tool.kind === 'trace') { e.preventDefault(); e.stopImmediatePropagation(); tool.pts.pop(); drawOverlay(); } }, true);
 
   // ---------- selection ----------
-  function select(id) { if (tool && tool.c && tool.c.id !== id) cancelTool(); sel = id; document.querySelectorAll('.clip').forEach((n) => n.classList.toggle('sel', n.dataset.id === id)); buildTimeline(); renderInspector(); drawOverlay(); }
+  function select(id) { if (tool && tool.c && tool.c.id !== id) cancelTool(); sel = id; document.querySelectorAll('.clip').forEach((n) => n.classList.toggle('sel', n.dataset.id === id)); buildKfPick(); buildTimeline(); renderInspector(); drawOverlay(); }
 
   // ---------- transport ----------
   function updateTime() { $('time').textContent = fmt(T); $('total').textContent = '/ ' + fmt(V.endTime()); placePlayhead(); }
@@ -300,6 +300,32 @@
   // ---------- the timeline ----------
   const names = $('tlnames'), scroll = $('tlscroll'), tracksEl = $('tracks'), ruler = $('ruler');
   function tlLen() { return Math.max(V.endTime() + 8, 30); }
+  // ---------- which property's keyframes to look at: all of them, or just one (the rest turn gray and see-through) ----------
+  let kfFocus = null;
+  function buildKfPick() {
+    const host = $('kfpick'); if (!host) return; host.textContent = '';
+    const c = selClip(), props = c ? Object.keys(c.kf || {}).filter((pr) => c.kf[pr].length && V.PROPS[pr]) : [];
+    if (kfFocus && !props.includes(kfFocus)) kfFocus = null;
+    const btn = el('button', 'tg kfpick', V.icon('key') + '<span>Keyframes: ' + esc(kfFocus ? V.PROPS[kfFocus].label : 'All') + '</span><i class="ez-car"></i>'); btn.type = 'button';
+    btn.title = props.length ? 'Show the keyframes of one property at a time, so the lines do not mix' : 'Select a clip that has keyframes first'; btn.disabled = props.length < 2;
+    if (props.length < 2) btn.title = props.length ? 'This clip animates only one property' : btn.title;
+    let pop = null;
+    const close = () => { if (!pop) return; pop.remove(); pop = null; document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', key, true); };
+    const away = (e) => { if (pop && !pop.contains(e.target) && !btn.contains(e.target)) close(); };
+    const key = (e) => { if (!pop) return; const items = [...pop.querySelectorAll('.ez-item')], i = items.indexOf(document.activeElement); if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); btn.focus(); } else if (e.key === 'ArrowDown') { e.preventDefault(); e.stopImmediatePropagation(); (items[i + 1] || items[0]).focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); (items[i - 1] || items[items.length - 1]).focus(); } };
+    btn.onclick = () => {
+      if (pop) { close(); return; }
+      pop = el('div', 'ez-pop kfpop'); pop.setAttribute('role', 'listbox');
+      [[null, 'All properties', props.reduce((n, pr) => n + c.kf[pr].length, 0)]].concat(props.map((pr) => [pr, V.PROPS[pr].label, c.kf[pr].length])).forEach(([pr, label, n]) => {
+        const it = el('button', 'ez-item' + (pr === kfFocus ? ' on' : ''), '<span>' + esc(label) + '</span><small class="kfn">' + n + (n === 1 ? ' keyframe' : ' keyframes') + '</small>'); it.type = 'button'; it.setAttribute('role', 'option');
+        it.onclick = () => { kfFocus = pr; close(); buildKfPick(); buildTimeline(); }; pop.appendChild(it);
+      });
+      document.body.appendChild(pop); const r = btn.getBoundingClientRect(); pop.style.width = '250px'; pop.style.left = Math.max(8, Math.min(r.left, innerWidth - 258)) + 'px'; pop.style.bottom = (innerHeight - r.top + 6) + 'px'; pop.style.maxHeight = Math.max(140, r.top - 14) + 'px';
+      const on = pop.querySelector('.ez-item.on'); if (on) on.focus({ preventScroll: true });
+      document.addEventListener('pointerdown', away, true); document.addEventListener('keydown', key, true);
+    };
+    host.appendChild(btn);
+  }
   function buildTimeline() {
     const p = P(), len = tlLen(); $('tlinner').style.width = Math.ceil(len * pps) + 'px'; $('tlinner').style.setProperty('--sec', pps + 'px');
     // ruler
@@ -361,10 +387,10 @@
     if (c.type === 'audio') d.appendChild(waveEl(c, a));
     d.appendChild(el('span', '', esc(c.type === 'text' ? c.text.text.split('\n')[0] : c.name || c.type))); d.appendChild(el('i', 'edge l')); d.appendChild(el('i', 'edge r'));
     if (c.id === sel) Object.keys(c.kf || {}).forEach((pr, pi) => {
-      c.kf[pr].forEach((k) => { const dot = el('i', 'kdot'); dot.style.left = k.t * pps + 'px'; d.appendChild(dot); });
+      c.kf[pr].forEach((k) => { const dot = el('i', 'kdot' + (kfFocus && kfFocus !== pr ? ' dim' : '')); dot.style.left = k.t * pps + 'px'; d.appendChild(dot); });
       for (let i = 0; i < c.kf[pr].length - 1; i++) {
         const a0 = c.kf[pr][i], b0 = c.kf[pr][i + 1], wpx = (b0.t - a0.t) * pps; if (wpx < 30) continue;
-        const ln = el('i', 'ksegline' + (a0.ep || (a0.e && a0.e !== 'easeInOut') ? ' has' : '')); ln.title = a0.ep || (a0.e && a0.e !== 'easeInOut') ? V.PROPS[pr].label + ': a custom curve is set between these keyframes' : ''; ln.style.left = a0.t * pps + 'px'; ln.style.width = wpx + 'px'; d.appendChild(ln);
+        const ln = el('i', 'ksegline' + (a0.ep || (a0.e && a0.e !== 'easeInOut') ? ' has' : '') + (kfFocus && kfFocus !== pr ? ' dim' : '')); ln.title = a0.ep || (a0.e && a0.e !== 'easeInOut') ? V.PROPS[pr].label + ': a custom curve is set between these keyframes' : ''; ln.style.left = a0.t * pps + 'px'; ln.style.width = wpx + 'px'; d.appendChild(ln);
         // (the little graph buttons that used to sit here are gone: the Graph button and the inspector rows open the curve editor)
       }
     });
