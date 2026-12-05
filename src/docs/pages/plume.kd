@@ -9,3 +9,20 @@ Components are compiled by the Plume command line tool, `plume.mjs`. Read its co
 ## Svelte components for Keydown
 
 The suite also ships Svelte components for the apps' own pieces: a Keydown box, composer, editor, text, guide, doc, annotator, sandbox, program runner and style picker, plus the 26 PoolsideUI components. They are in the source download!
+
+::divider{aqua|Download Plume|cyan}
+## Download Plume
+
+Plume is free and public domain. It runs on [Node.js](https://nodejs.org) 18 or newer!
+
+**One line (Mac and Linux):** paste this into a terminal. It downloads Plume, checks the download against the published fingerprint, and adds the `plume` command:
+
+```sh
+curl -fsSL https://radii-office.com/plume/install.sh | sh
+```
+
+**Or download the zip:** [Plume.zip](/downloads/Plume.zip) has `Plume.js`, the `plume.mjs` command line tool, a README and the example components. Unzip it, then run `node plume.mjs build examples/counter.plume --out dist` (Windows can use `plume.cmd`). Open `examples/demo.html` in a browser to see them working!
+
+Every download is fingerprinted and signed with the release key, the same way as the apps. See [Privacy and security](#/security) for how to check one!
+
+To remove it: `~/.plume/install.sh --uninstall`!

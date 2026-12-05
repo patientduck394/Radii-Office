@@ -121,4 +121,5 @@ const info = { built: new Date().toISOString(), zipFiles: files.length, zipBytes
 fs.writeFileSync(path.join(OUT, 'source-info.json'), JSON.stringify(info, null, 1) + '\n');
 console.log(info);
 // ...and fingerprint + sign the downloads (downloads/SHA256SUMS and SHA256SUMS.sig), so anyone can check them
+await import('./build_plume.mjs').then((m) => m.buildPlume());
 await import('./sign_downloads.mjs').then((m) => m.sign());
