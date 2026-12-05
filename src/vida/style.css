@@ -300,3 +300,6 @@ body.playing #time { animation: vi-breathe 1.6s ease-in-out infinite; }
 .kdot.dim { background: #94a3b8; opacity: .5; z-index: 2; } .ksegline.dim, .ksegline.has.dim { background: rgba(148, 163, 184, .4); z-index: 2; }
 
 .hd.n, .hd.s { cursor: ns-resize; width: 22px; height: 9px; margin: -4.5px 0 0 -11px; border-radius: 4px; } .hd.w, .hd.e { cursor: ew-resize; width: 9px; height: 22px; margin: -11px 0 0 -4.5px; border-radius: 4px; }
+
+/* the playhead glows cyan for a moment when it snaps to the edge of a clip */
+#playhead.snapped { background: #22d3ee; box-shadow: 0 0 0 3px rgba(34, 211, 238, .35), 0 0 12px rgba(34, 211, 238, .8); }

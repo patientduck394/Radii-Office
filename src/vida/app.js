@@ -406,6 +406,12 @@
     });
     d.addEventListener('pointerdown', (e) => clipDown(e, c, d)); return d;
   }
+  // when Snap is on, the playhead also snaps to the start and end of every clip (and to 0); it returns the snapped time and whether it snapped
+  function snapPlayhead(t) {
+    if (!snapOn) return [t, false]; let best = t, bd = 8 / pps, hit = false;
+    [0].concat(...P().clips.map((c) => [c.start, c.start + c.dur])).forEach((x) => { const dd = Math.abs(x - t); if (dd < bd) { bd = dd; best = x; hit = true; } });
+    return [best, hit];
+  }
   function snapTime(t, skipId, edgeToo) {
     if (!snapOn) return t; const tol = 8 / pps; let best = t, bd = tol; const cand = [0, T]; P().clips.forEach((c) => { if (c.id !== skipId) { cand.push(c.start, c.start + c.dur); } });
     cand.forEach((x) => { const dd = Math.abs(x - t); if (dd < bd) { bd = dd; best = x; } }); return best;
@@ -427,8 +433,8 @@
   function placePlayhead() { $('playhead').style.left = T * pps + 'px'; }
   function followPlayhead() { const x = T * pps, l = scroll.scrollLeft, w = scroll.clientWidth; if (x > l + w - 40) scroll.scrollLeft = x - 80; else if (x < l) scroll.scrollLeft = Math.max(0, x - 80); }
   scroll.addEventListener('scroll', () => { names.scrollTop = scroll.scrollTop; });
-  ruler.addEventListener('pointerdown', (e) => { pause(); const set = (ev) => { const r = $('tlinner').getBoundingClientRect(); seek((ev.clientX - r.left) / pps); }; set(e); const mv = (ev) => set(ev), up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
-  tracksEl.addEventListener('pointerdown', (e) => { if (e.target.classList.contains('trow')) { select(null); const r = $('tlinner').getBoundingClientRect(); pause(); seek((e.clientX - r.left) / pps); } });
+  ruler.addEventListener('pointerdown', (e) => { pause(); const set = (ev) => { const r = $('tlinner').getBoundingClientRect(), [t, hit] = snapPlayhead((ev.clientX - r.left) / pps); $('playhead').classList.toggle('snapped', hit); seek(t); }; set(e); const mv = (ev) => set(ev), up = () => { $('playhead').classList.remove('snapped'); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
+  tracksEl.addEventListener('pointerdown', (e) => { if (e.target.classList.contains('trow')) { select(null); const r = $('tlinner').getBoundingClientRect(); pause(); seek(snapPlayhead((e.clientX - r.left) / pps)[0]); } });
   $('tzoom').oninput = (e) => { pps = +e.target.value; buildTimeline(); }; $('tzin').onclick = () => { $('tzoom').value = pps = clamp(pps * 1.3, 10, 400); buildTimeline(); }; $('tzout').onclick = () => { $('tzoom').value = pps = clamp(pps / 1.3, 10, 400); buildTimeline(); };
   $('snap').onclick = () => { snapOn = !snapOn; $('snap').classList.toggle('on', snapOn); }; $('snap').classList.add('on');
   $('autokey').onclick = () => { autoKey = !autoKey; $('autokey').classList.toggle('on', autoKey); toast(autoKey ? 'Auto-key is on: changes at the playhead make keyframes' : 'Auto-key is off'); };
