@@ -352,9 +352,7 @@
     const c = selClip(); if (!c) return toast('Select a clip that has keyframes first');
     const tl = clamp(T - c.start, 0, c.dur), found = Object.keys(c.kf || {}).map((pr) => ({ pr, s: segAt(c, pr, tl) })).filter((x) => x.s);
     if (!found.length) return toast('Move the playhead between two keyframes first (the orange diamonds)');
-    if (found.length === 1) return easeDialog(c, found[0].pr, found[0].s.a);
-    const m = modal('<h2>Which one?</h2><p class="note">Several things change here. Pick the one to shape.</p><div class="presets" id="egpick"></div><div class="row"><button class="btn" id="egcl">Cancel</button></div>');
-    found.forEach(({ pr, s }) => { const b = el('button', '', esc(V.PROPS[pr].label) + '  ' + r2(s.a.t) + 's to ' + r2(s.b.t) + 's'); b.onclick = () => { closeModal(); easeDialog(c, pr, s.a); }; m.querySelector('#egpick').appendChild(b); }); m.querySelector('#egcl').onclick = closeModal;
+    easeDialog(c, found[0].pr, found[0].s.a, found.length > 1 ? found.map((x) => ({ pr: x.pr, k: x.s.a })) : null);   // several things change here: one curve shapes all of them together
   }
   $('graphbtn').onclick = graphAtPlayhead;
   function clipEl(c) {
@@ -495,17 +493,20 @@
   // ---------- easing graphs: see the curve between two keyframes, pick a kind and shape it ----------
   function miniCurve(k) { const cv = el('canvas'); cv.width = 60; cv.height = 40; const g = cv.getContext('2d'), f = V.easeFn(k); let mn = 0, mx = 1; const pts = []; for (let i = 0; i <= 40; i++) { const v = f(i / 40); pts.push(v); mn = Math.min(mn, v); mx = Math.max(mx, v); }
     g.strokeStyle = '#cbd5e1'; g.lineWidth = 1; g.beginPath(); g.moveTo(4, 36); g.lineTo(56, 36); g.stroke(); g.strokeStyle = '#06b6d4'; g.lineWidth = 2.4; g.lineJoin = 'round'; g.beginPath(); pts.forEach((v, i) => { const x = 4 + i / 40 * 52, y = 34 - (v - mn) / (mx - mn || 1) * 28; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); return cv; }
-  function easeDialog(c, pr, k) {
-    const kl = V.kfList(c, pr), nb = kl[kl.indexOf(k) + 1] || k, title = V.PROPS[pr].label + ': ' + r2(k.t) + 's to ' + r2(nb.t) + 's';
-    const m = modal('<h2>' + esc(title) + '</h2><p class="note" style="margin:0 0 8px">The curve decides how the value moves from ' + r2(k.v) + ' to ' + r2(nb.v) + '. Pick a kind below and shape it.</p><canvas id="egc" width="900" height="520" style="width:100%;border-radius:16px;border:1px solid var(--line);background:#fff;touch-action:none;display:block;margin-bottom:10px"></canvas><div id="egf"></div><div class="row"><button class="btn" id="egd">Done</button></div>');
+  function easeDialog(c, pr, k, group) {
+    const kl = V.kfList(c, pr), nb = kl[kl.indexOf(k) + 1] || k, together = group && group.length > 1;
+    const same = together && group.every((g) => { const l = V.kfList(c, g.pr), n2 = l[l.indexOf(g.k) + 1]; return n2 && Math.abs(g.k.t - k.t) < 1e-6 && Math.abs(n2.t - nb.t) < 1e-6; });
+    const title = together ? group.map((g) => V.PROPS[g.pr].label).join(' + ') + (same ? ': ' + r2(k.t) + 's to ' + r2(nb.t) + 's' : '') : V.PROPS[pr].label + ': ' + r2(k.t) + 's to ' + r2(nb.t) + 's';
+    const m = modal('<h2>' + esc(title) + '</h2><p class="note" style="margin:0 0 8px">' + (together ? 'These ' + group.length + ' things change here, so one curve shapes all of them together. Pick a kind below and shape it.' : 'The curve decides how the value moves from ' + r2(k.v) + ' to ' + r2(nb.v) + '. Pick a kind below and shape it.') + '</p><canvas id="egc" width="900" height="520" style="width:100%;border-radius:16px;border:1px solid var(--line);background:#fff;touch-action:none;display:block;margin-bottom:10px"></canvas><div id="egf"></div><div class="row"><button class="btn" id="egd">Done</button></div>');
     m.style.width = 'min(640px, 94vw)'; const cv = m.querySelector('#egc'), g = cv.getContext('2d'), form = m.querySelector('#egf'), W = cv.width, H = cv.height, L = 70, R = 740, T0 = 44, B0 = H - 54; let drag = 0, range = [0, 1];
     const px = (u) => L + u * (R - L), py = (v) => B0 - (v - range[0]) / (range[1] - range[0]) * (B0 - T0), unx = (x) => (x - L) / (R - L), uny = (y) => range[0] + (B0 - y) / (B0 - T0) * (range[1] - range[0]);
     function buildForm() {
-      form.innerHTML = ''; form.appendChild(fr('Kind', sel2(V.EASE_NAMES, k.e, (v) => { k.e = v; buildForm(); buildTimelineSoon(); touchC(); })));
-      const t = V.EASE_TYPES[k.e]; if (t) { const p = V.easeParams(k); t.ps.forEach(([key, label, lo, hi, st]) => { const w = el('div', 'ctl'), n = num(r2(p[key]), (x) => { k.ep = k.ep || {}; k.ep[key] = x; s.value = x; touchC(); }, { step: st }), s = sld(p[key], lo, hi, st, (x) => { k.ep = k.ep || {}; k.ep[key] = x; n.value = r2(x); touchC(); }); n.style.width = '58px'; w.append(s, n); form.appendChild(fr(label, w)); });
-        const rs = el('button', 'btn', 'Reset this curve'); rs.onclick = () => { k.ep = null; buildForm(); touchC(); }; form.appendChild(rs); }
+      form.innerHTML = ''; form.appendChild(fr('Kind', sel2(V.EASE_NAMES, k.e, (v) => { k.e = v; buildForm(); buildTimelineSoon(); touchG(); })));
+      const t = V.EASE_TYPES[k.e]; if (t) { const p = V.easeParams(k); t.ps.forEach(([key, label, lo, hi, st]) => { const w = el('div', 'ctl'), n = num(r2(p[key]), (x) => { k.ep = k.ep || {}; k.ep[key] = x; s.value = x; touchG(); }, { step: st }), s = sld(p[key], lo, hi, st, (x) => { k.ep = k.ep || {}; k.ep[key] = x; n.value = r2(x); touchG(); }); n.style.width = '58px'; w.append(s, n); form.appendChild(fr(label, w)); });
+        const rs = el('button', 'btn', 'Reset this curve'); rs.onclick = () => { k.ep = null; buildForm(); touchG(); }; form.appendChild(rs); }
       else form.appendChild(el('p', 'note', 'Pick Wave wiggle, Wave loop, Custom curve, Spring, Steps or Power to shape the curve yourself.'));
     }
+    const touchG = () => { if (together) group.forEach((g) => { if (g.k !== k) { g.k.e = k.e; g.k.ep = k.ep ? JSON.parse(JSON.stringify(k.ep)) : null; } }); touchC(); };
     const buildTimelineSoon = () => { try { buildTimeline(); } catch (e) { } };
     const t0 = performance.now();
     function frame(now) {
@@ -522,7 +523,7 @@
     requestAnimationFrame(frame);
     function pt(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
     cv.addEventListener('pointerdown', (e) => { if (k.e !== 'bezier') return; const p = V.easeParams(k), q = pt(e); const d1 = Math.hypot(px(p.x1) - q.x, py(p.y1) - q.y), d2 = Math.hypot(px(p.x2) - q.x, py(p.y2) - q.y); if (Math.min(d1, d2) < 40) { drag = d1 <= d2 ? 1 : 2; cv.setPointerCapture(e.pointerId); } });
-    cv.addEventListener('pointermove', (e) => { if (!drag) return; const q = pt(e); k.ep = Object.assign({}, V.easeParams(k)); const x = clamp(unx(q.x), 0, 1), y = clamp(uny(q.y), -1, 2); if (drag === 1) { k.ep.x1 = r2(x); k.ep.y1 = r2(y); } else { k.ep.x2 = r2(x); k.ep.y2 = r2(y); } buildForm(); touchC(); });
+    cv.addEventListener('pointermove', (e) => { if (!drag) return; const q = pt(e); k.ep = Object.assign({}, V.easeParams(k)); const x = clamp(unx(q.x), 0, 1), y = clamp(uny(q.y), -1, 2); if (drag === 1) { k.ep.x1 = r2(x); k.ep.y1 = r2(y); } else { k.ep.x2 = r2(x); k.ep.y2 = r2(y); } buildForm(); touchG(); });
     cv.addEventListener('pointerup', () => { drag = 0; });
     m.querySelector('#egd').onclick = () => { closeModal(); refreshKeyList(); };
     buildForm();
