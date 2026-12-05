@@ -3,29 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Omicron App Builder: nodes and block scripts | Radii Office</title>
-<meta name="description" content="Build small apps in your browser with Nodes (buttons, labels, inputs, timers, boxes) and Scratch-style block scripts. Nodes can talk to each other with signals. Download your app as one HTML file.">
-<meta name="theme-color" content="#0284c7">
-<meta name="robots" content="noindex,nofollow">
+<title>Omicron Apps: build apps with Nodes, Blocks, HTML and Suave | Radii Office</title>
+<meta name="description" content="Omicron Apps is a free app builder in your browser: design with nodes and real HTML elements, script with Scratch-style blocks or Suave code, and export your app as one HTML file.">
+<meta name="theme-color" content="#06b6d4">
+<link rel="canonical" href="https://radii-office.com/omicron/apps/">
 <link rel="icon" href="../favicon-96.png">
-<style>html,body{height:100%;margin:0}body{background:#0f121c;color:#e8ecf6;font:600 16px DM Sans,system-ui,sans-serif}#gate{display:grid;place-items:center;height:100%;text-align:center;padding:20px}#gate[hidden]{display:none}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="builder.css?v=1">
+<style>html,body{height:100%;margin:0;background:#fff}</style>
 </head>
 <body>
 <div id="app"></div>
-<div id="gate" hidden><div><h2>Omicron App Builder</h2><p id="gate-msg">Checking your Phosphor sign in...</p><p><a id="gate-link" href="https://phosphor.radii-office.com/" style="color:#38bdf8">Open Phosphor</a> &middot; <a href="../" style="color:#38bdf8">Back to Omicron</a></p></div></div>
-<script>
-/* The App Builder is private. Its code is not on this site: it comes from Phosphor, and only to people signed in there with an allowed account. */
-(function () {
-  var app = document.getElementById('app'), gate = document.getElementById('gate'), msg = document.getElementById('gate-msg');
-  app.style.display = 'none'; gate.hidden = false;
-  function say(t) { msg.textContent = t; }
-  fetch('https://phosphor.radii-office.com/api/omicron/bundle', { credentials: 'include' }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (o) {
-    if (!o.ok) { say(o.j && o.j.code === 'private' ? 'This is a private beta, and your Phosphor account is not on the list.' : 'Sign in to Phosphor on this browser first, then come back and refresh this page!'); return; }
-    var st = document.createElement('style'); st.textContent = o.j.css; document.head.appendChild(st);
-    gate.hidden = true; app.style.display = '';
-    var sc = document.createElement('script'); sc.textContent = o.j.js; document.body.appendChild(sc);
-  }).catch(function () { say('Could not reach Phosphor. Check your connection and refresh!'); });
-})();
-</script>
+<noscript><p style="padding:24px;font:600 16px system-ui">Omicron Apps needs JavaScript. It builds apps right in your browser.</p></noscript>
+<script src="builder.js?v=1"></script>
 </body>
 </html>
