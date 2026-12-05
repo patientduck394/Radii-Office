@@ -283,4 +283,13 @@ body.playing #time { animation: vi-breathe 1.6s ease-in-out infinite; }
 .clip span, .clip.video span, .clip.image span, .clip.audio span { align-self: flex-start; margin: 1px 0 0 -4px; padding: 0 5px; font-size: 9.5px; line-height: 1.3; font-weight: 700; }
 .clip.video span, .clip.image span, .clip.audio span { border-radius: 5px; }
 /* a line between two keyframes turns cyan when a curve has been set between them */
-.ksegline.has { background: #06b6d4; box-shadow: 0 0 6px rgba(6, 182, 212, .65); height: 3px; }
+.ksegline.has { background: rgba(34, 211, 238, .85); }   /* the same thin line as the orange one, in real cyan, no glow */
+
+/* the curve picker: a dropdown made here, with a graph of each curve on the right (orange = In, cyan = Out, half and half = In and out) */
+.ez-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 3px 10px 3px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: #083344; font-weight: 700; text-align: left; transition: border-color .14s, box-shadow .14s; } .ez-btn:hover { border-color: #22d3ee; } .ez-btn:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(34, 211, 238, .25); }
+.ez-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ez-car { width: 8px; height: 8px; border-right: 2px solid #64748b; border-bottom: 2px solid #64748b; transform: rotate(45deg) translateY(-2px); flex: none; }
+.ezm { flex: none; width: 64px; height: 34px; } .ezm .ezf { fill: #f8fcfd; stroke: #e2e8f0; stroke-width: 1; }
+.ez-pop { position: fixed; z-index: 300; overflow-y: auto; padding: 6px; border-radius: 14px; background: #fff; border: 1px solid #cdeff6; box-shadow: 0 22px 50px -14px rgba(8, 51, 68, .5); animation: mo-dlg .18s cubic-bezier(.2, .9, .3, 1.2) both; }
+.ez-grp { position: sticky; top: -6px; z-index: 1; margin: 4px 0 2px; padding: 7px 10px 4px; background: #fff; font: 800 10.5px 'Space Grotesk', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #94a3b8; } .ez-grp.in { color: #f97316; } .ez-grp.out { color: #0891b2; }
+.ez-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 3px 8px 3px 12px; border: 0; border-radius: 10px; background: transparent; color: #0f172a; font-weight: 600; text-align: left; } .ez-item span:first-child { flex: 1; }
+.ez-item:hover, .ez-item:focus-visible { outline: 0; background: #ecfeff; } .ez-item.on { background: linear-gradient(90deg, #ffdcbc 0%, #fff4e8 30%, #e8fcfe 62%, #bdeff5 100%); box-shadow: inset 0 0 10px 2px rgba(255, 255, 255, .95); color: #0c2f3f; }

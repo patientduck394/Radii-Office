@@ -424,7 +424,7 @@
     function setDiamond() { const sg = segAt(c, prop, clamp(T - c.start, 0, c.dur)); gbtn.style.display = sg ? '' : 'none'; const t = clamp(T - c.start, 0, c.dur); diamond.classList.toggle('has', V.kfList(c, prop).length > 0); diamond.classList.toggle('on', !!V.keyAt(c, prop, t)); }
     diamond.title = 'Keyframe: ' + def.label + ' at the playhead'; setDiamond();
     diamond.onclick = () => { const t = clamp(T - c.start, 0, c.dur), ex = V.keyAt(c, prop, t); if (ex) V.delKey(c, prop, ex); else V.setKey(c, prop, t, V.valueAt(c, prop, t)); setDiamond(); touchC(); buildTimeline(); refreshKeyList(); };
-    ctl.append(diamond, gbtn, sl, n); valueRefs.push(() => { const t = clamp(T - c.start, 0, c.dur), x = V.valueAt(c, prop, t); if (document.activeElement !== n) n.value = r2(x); sl.value = x; setDiamond(); });
+    ctl.append(gbtn, diamond, sl, n); valueRefs.push(() => { const t = clamp(T - c.start, 0, c.dur), x = V.valueAt(c, prop, t); if (document.activeElement !== n) n.value = r2(x); sl.value = x; setDiamond(); });
     return fr(def.label, ctl);
   }
   function sec(t) { const d = el('div', 'sec'); d.appendChild(el('div', 'h', t)); return d; }
@@ -492,6 +492,42 @@
   // ---------- easing graphs: see the curve between two keyframes, pick a kind and shape it ----------
   function miniCurve(k) { const cv = el('canvas'); cv.width = 60; cv.height = 40; const g = cv.getContext('2d'), f = V.easeFn(k); let mn = 0, mx = 1; const pts = []; for (let i = 0; i <= 40; i++) { const v = f(i / 40); pts.push(v); mn = Math.min(mn, v); mx = Math.max(mx, v); }
     g.strokeStyle = '#cbd5e1'; g.lineWidth = 1; g.beginPath(); g.moveTo(4, 36); g.lineTo(56, 36); g.stroke(); g.strokeStyle = '#06b6d4'; g.lineWidth = 2.4; g.lineJoin = 'round'; g.beginPath(); pts.forEach((v, i) => { const x = 4 + i / 40 * 52, y = 34 - (v - mn) / (mx - mn || 1) * 28; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); return cv; }
+  // ---------- the curve picker: a dropdown made here (not the browser's), with a small graph of each curve on the right ----------
+  // orange graph = an In curve, cyan graph = an Out curve, half and half = In and out
+  const easeFnByName = (n) => { const t = V.EASE_TYPES[n]; return t ? (u) => t.fn(u, t.def) : (V.EASE[n] || V.EASE.linear); };
+  const easeLabel = (n) => (V.EASE_NAMES.find((x) => x[0] === n) || [n, n])[1];
+  const easeKind = {}; V.EASE_GROUPS.forEach(([g, names, kd]) => names.forEach((n) => { easeKind[n] = kd; }));
+  let ezN = 0;
+  function easeMini(n) {
+    const f = easeFnByName(n), kd = easeKind[n] || '', id = 'ezg' + (++ezN); let d = '';
+    for (let i = 0; i <= 40; i++) { const u = i / 40, v = clamp(f(u), -0.35, 1.35); d += (i ? 'L' : 'M') + (4 + u * 56).toFixed(1) + ' ' + (29 - ((v + 0.35) / 1.7) * 24).toFixed(1); }
+    const stroke = kd === 'in' ? '#f97316' : kd === 'out' ? '#22d3ee' : kd === 'inout' ? 'url(#' + id + ')' : '#64748b';
+    return '<svg class="ezm" viewBox="0 0 64 34" width="64" height="34" aria-hidden="true">' + (kd === 'inout' ? '<defs><linearGradient id="' + id + '" x1="0" x2="1"><stop offset=".42" stop-color="#f97316"/><stop offset=".58" stop-color="#22d3ee"/></linearGradient></defs>' : '') + '<rect x="4" y="5" width="56" height="24" rx="3" class="ezf"/><path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  function easePick(value, onChange) {
+    const btn = el('button', 'ez-btn'); btn.type = 'button'; let pop = null;
+    const paint = () => { btn.innerHTML = '<span class="ez-name">' + esc(easeLabel(value)) + '</span>' + easeMini(value) + '<i class="ez-car"></i>'; }; paint();
+    const away = (e) => { if (pop && !pop.contains(e.target) && !btn.contains(e.target)) close(); };
+    const key = (e) => {
+      if (!pop) return; const items = [...pop.querySelectorAll('.ez-item')], i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); btn.focus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); e.stopImmediatePropagation(); (items[i + 1] || items[0]).focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); (items[i - 1] || items[items.length - 1]).focus(); }
+    };
+    function close() { if (!pop) return; pop.remove(); pop = null; document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', key, true); }
+    function open() {
+      if (pop) { close(); return; }
+      pop = el('div', 'ez-pop'); pop.setAttribute('role', 'listbox');
+      V.EASE_GROUPS.forEach(([g, names, kd]) => { pop.appendChild(el('div', 'ez-grp ' + kd, esc(g))); names.forEach((n) => { const it = el('button', 'ez-item' + (n === value ? ' on' : ''), '<span>' + esc(easeLabel(n)) + '</span>' + easeMini(n)); it.type = 'button'; it.setAttribute('role', 'option'); it.onclick = () => { value = n; paint(); close(); onChange(n); }; pop.appendChild(it); }); });
+      document.body.appendChild(pop);
+      const r = btn.getBoundingClientRect(), h = Math.min(pop.scrollHeight, 360), below = innerHeight - r.bottom - 10, up = below < h && r.top > below;
+      pop.style.width = Math.max(r.width, 300) + 'px'; pop.style.left = Math.max(8, Math.min(r.left, innerWidth - Math.max(r.width, 300) - 8)) + 'px'; pop.style.maxHeight = Math.max(160, Math.min(360, up ? r.top - 14 : below)) + 'px'; if (up) pop.style.bottom = (innerHeight - r.top + 6) + 'px'; else pop.style.top = (r.bottom + 6) + 'px';
+      const on = pop.querySelector('.ez-item.on'); if (on) { pop.scrollTop = on.offsetTop - pop.clientHeight / 2 + 20; on.focus({ preventScroll: true }); }
+      document.addEventListener('pointerdown', away, true); document.addEventListener('keydown', key, true);
+    }
+    btn.onclick = (e) => { e.stopPropagation(); open(); };
+    return btn;
+  }
   function easeDialog(c, pr, k, group) {
     const kl = V.kfList(c, pr), nb = kl[kl.indexOf(k) + 1] || k, together = group && group.length > 1;
     const same = together && group.every((g) => { const l = V.kfList(c, g.pr), n2 = l[l.indexOf(g.k) + 1]; return n2 && Math.abs(g.k.t - k.t) < 1e-6 && Math.abs(n2.t - nb.t) < 1e-6; });
@@ -500,14 +536,15 @@
     m.style.width = 'min(640px, 94vw)'; const cv = m.querySelector('#egc'), g = cv.getContext('2d'), form = m.querySelector('#egf'), W = cv.width, H = cv.height, L = 70, R = 740, T0 = 44, B0 = H - 54; let drag = 0, range = [0, 1];
     const px = (u) => L + u * (R - L), py = (v) => B0 - (v - range[0]) / (range[1] - range[0]) * (B0 - T0), unx = (x) => (x - L) / (R - L), uny = (y) => range[0] + (B0 - y) / (B0 - T0) * (range[1] - range[0]);
     function buildForm() {
-      form.innerHTML = ''; form.appendChild(fr('Kind', sel2(V.EASE_NAMES, k.e, (v) => { k.e = v; buildForm(); buildTimelineSoon(); touchG(); })));
+      form.innerHTML = ''; form.appendChild(fr('Kind', easePick(k.e, (v) => { if (v === 'bezier' && V.EASE_BEZ[k.e]) { const q = V.EASE_BEZ[k.e]; k.ep = { x1: q[0], y1: q[1], x2: q[2], y2: q[3] }; } k.e = v; buildForm(); buildTimelineSoon(); touchG(); })));
       const t = V.EASE_TYPES[k.e]; if (t) { const p = V.easeParams(k); t.ps.forEach(([key, label, lo, hi, st]) => { const w = el('div', 'ctl'), n = num(r2(p[key]), (x) => { k.ep = k.ep || {}; k.ep[key] = x; s.value = x; touchG(); }, { step: st }), s = sld(p[key], lo, hi, st, (x) => { k.ep = k.ep || {}; k.ep[key] = x; n.value = r2(x); touchG(); }); n.style.width = '58px'; w.append(s, n); form.appendChild(fr(label, w)); });
         const rs = el('button', 'btn', 'Reset this curve'); rs.onclick = () => { k.ep = null; buildForm(); touchG(); }; form.appendChild(rs); }
-      else form.appendChild(el('p', 'note', 'Pick Wave wiggle, Wave loop, Custom curve, Spring, Steps or Power to shape the curve yourself.'));
+      else form.appendChild(el('p', 'note', V.EASE_BEZ[k.e] ? 'Drag the two orange handles on the graph to bend this curve into your own.' : 'Pick Custom curve, Wave, Spring, Steps or Power under Shape it yourself to design the curve.'));
     }
     const touchG = () => { if (together) group.forEach((g) => { if (g.k !== k) { g.k.e = k.e; g.k.ep = k.ep ? JSON.parse(JSON.stringify(k.ep)) : null; } }); touchC(); };
     const buildTimelineSoon = () => { try { buildTimeline(); } catch (e) { } };
     const t0 = performance.now();
+    const hp = () => (k.e === 'bezier' ? V.easeParams(k) : V.EASE_BEZ[k.e] ? { x1: V.EASE_BEZ[k.e][0], y1: V.EASE_BEZ[k.e][1], x2: V.EASE_BEZ[k.e][2], y2: V.EASE_BEZ[k.e][3] } : null);
     function frame(now) {
       if (!cv.isConnected) return; requestAnimationFrame(frame); const f = V.easeFn(k), pts = []; let mn = 0, mx = 1; for (let i = 0; i <= 200; i++) { const v = f(i / 200); pts.push(v); mn = Math.min(mn, v); mx = Math.max(mx, v); } const pad = (mx - mn) * 0.08; range = [mn - pad, mx + pad];
       g.clearRect(0, 0, W, H); g.fillStyle = '#f8fcfd'; g.fillRect(0, 0, W, H); g.strokeStyle = '#e2e8f0'; g.lineWidth = 1; g.font = '500 20px Inter, sans-serif'; g.fillStyle = '#94a3b8'; g.textAlign = 'right';
@@ -515,13 +552,13 @@
       g.textAlign = 'center'; g.fillText('time between the two keyframes', (L + R) / 2, H - 14);
       g.strokeStyle = '#06b6d4'; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath(); pts.forEach((v, i) => { const x = px(i / 200), y = py(v); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
       g.fillStyle = '#ffffff'; g.strokeStyle = '#f97316'; g.lineWidth = 5; [[0, 0], [1, 1]].forEach(([u, v]) => { g.beginPath(); g.arc(px(u), py(v), 11, 0, 7); g.fill(); g.stroke(); });
-      if (k.e === 'bezier') { const p = V.easeParams(k); g.strokeStyle = '#fdba74'; g.lineWidth = 3; g.setLineDash([8, 6]); [[0, 0, p.x1, p.y1], [1, 1, p.x2, p.y2]].forEach(([a, b, x, y]) => { g.beginPath(); g.moveTo(px(a), py(b)); g.lineTo(px(x), py(y)); g.stroke(); }); g.setLineDash([]); [[p.x1, p.y1], [p.x2, p.y2]].forEach(([x, y]) => { g.fillStyle = '#f97316'; g.beginPath(); g.arc(px(x), py(y), 14, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(px(x), py(y), 5, 0, 7); g.fill(); }); }
+      { const p = hp(); if (p) { g.strokeStyle = '#fdba74'; g.lineWidth = 3; g.setLineDash([8, 6]); [[0, 0, p.x1, p.y1], [1, 1, p.x2, p.y2]].forEach(([a, b, x, y]) => { g.beginPath(); g.moveTo(px(a), py(b)); g.lineTo(px(x), py(y)); g.stroke(); }); g.setLineDash([]); [[p.x1, p.y1], [p.x2, p.y2]].forEach(([x, y]) => { g.fillStyle = '#f97316'; g.beginPath(); g.arc(px(x), py(y), 14, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(px(x), py(y), 5, 0, 7); g.fill(); }); } }
       const u = ((now - t0) / 1800) % 1.35, uu = Math.min(1, u), v = f(uu); g.fillStyle = '#f97316'; g.beginPath(); g.arc(px(uu), py(v), 10, 0, 7); g.fill(); g.strokeStyle = 'rgba(249,115,22,.35)'; g.lineWidth = 2; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(px(uu), py(v)); g.lineTo(R + 10, py(v)); g.stroke(); g.setLineDash([]);
       g.fillStyle = '#e2e8f0'; g.fillRect(R + 50, T0, 10, B0 - T0); g.fillStyle = '#06b6d4'; g.beginPath(); g.arc(R + 55, py(v), 18, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '700 16px Inter, sans-serif'; g.fillText('', R + 55, py(v));
     }
     requestAnimationFrame(frame);
     function pt(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
-    cv.addEventListener('pointerdown', (e) => { if (k.e !== 'bezier') return; const p = V.easeParams(k), q = pt(e); const d1 = Math.hypot(px(p.x1) - q.x, py(p.y1) - q.y), d2 = Math.hypot(px(p.x2) - q.x, py(p.y2) - q.y); if (Math.min(d1, d2) < 40) { drag = d1 <= d2 ? 1 : 2; cv.setPointerCapture(e.pointerId); } });
+    cv.addEventListener('pointerdown', (e) => { const p = hp(); if (!p) return; const q = pt(e); const d1 = Math.hypot(px(p.x1) - q.x, py(p.y1) - q.y), d2 = Math.hypot(px(p.x2) - q.x, py(p.y2) - q.y); if (Math.min(d1, d2) < 40) { if (k.e !== 'bezier') { k.e = 'bezier'; k.ep = { x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2 }; buildForm(); touchG(); } drag = d1 <= d2 ? 1 : 2; cv.setPointerCapture(e.pointerId); } });
     cv.addEventListener('pointermove', (e) => { if (!drag) return; const q = pt(e); k.ep = Object.assign({}, V.easeParams(k)); const x = clamp(unx(q.x), 0, 1), y = clamp(uny(q.y), -1, 2); if (drag === 1) { k.ep.x1 = r2(x); k.ep.y1 = r2(y); } else { k.ep.x2 = r2(x); k.ep.y2 = r2(y); } buildForm(); touchG(); });
     cv.addEventListener('pointerup', () => { drag = 0; });
     m.querySelector('#egd').onclick = () => { closeModal(); refreshKeyList(); };

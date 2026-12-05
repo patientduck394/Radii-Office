@@ -69,9 +69,29 @@
     steps: { label: 'Steps', def: { n: 5 }, ps: [['n', 'Steps', 2, 20, 1]], fn: (u, p) => (u >= 1 ? 1 : Math.floor(u * Math.round(p.n)) / Math.round(p.n)) },
     power: { label: 'Power', def: { p: 3, mode: 2 }, ps: [['p', 'Strength', 1, 8, 0.1], ['mode', 'Mode (0 in, 1 out, 2 both)', 0, 2, 1]], fn: (u, p) => { const e = p.p, m = Math.round(p.mode); return m === 0 ? Math.pow(u, e) : m === 1 ? 1 - Math.pow(1 - u, e) : u < 0.5 ? 0.5 * Math.pow(2 * u, e) : 1 - 0.5 * Math.pow(2 - 2 * u, e); } }
   };
+  // Quad, Cubic, Quart and Quint: in, out and in-out (Ease in, Ease out and Ease in-out above are the cubic ones, so nothing saved changes)
+  [['quad', 2], ['cubic', 3], ['quart', 4], ['quint', 5]].forEach(([n, p]) => {
+    V.EASE[n + 'In'] = (t) => Math.pow(t, p); V.EASE[n + 'Out'] = (t) => 1 - Math.pow(1 - t, p); V.EASE[n + 'InOut'] = (t) => (t < 0.5 ? Math.pow(2, p - 1) * Math.pow(t, p) : 1 - Math.pow(-2 * t + 2, p) / 2);
+  });
+  // the same curves as bezier handles [x1, y1, x2, y2]: this is what lets you grab a preset's handles and bend it into your own curve
+  V.EASE_BEZ = {
+    linear: [0, 0, 1, 1], easeIn: [0.32, 0, 0.67, 0], easeOut: [0.33, 1, 0.68, 1], easeInOut: [0.65, 0, 0.35, 1],
+    quadIn: [0.11, 0, 0.5, 0], quadOut: [0.5, 1, 0.89, 1], quadInOut: [0.45, 0, 0.55, 1], cubicIn: [0.32, 0, 0.67, 0], cubicOut: [0.33, 1, 0.68, 1], cubicInOut: [0.65, 0, 0.35, 1],
+    quartIn: [0.5, 0, 0.75, 0], quartOut: [0.25, 1, 0.5, 1], quartInOut: [0.76, 0, 0.24, 1], quintIn: [0.64, 0, 0.78, 0], quintOut: [0.22, 1, 0.36, 1], quintInOut: [0.83, 0, 0.17, 1],
+    sineIn: [0.12, 0, 0.39, 0], sineOut: [0.61, 1, 0.88, 1], sineInOut: [0.37, 0, 0.63, 1], expoIn: [0.7, 0, 0.84, 0], expoOut: [0.16, 1, 0.3, 1],
+    circIn: [0.55, 0, 1, 0.45], circOut: [0, 0.55, 0.45, 1], backIn: [0.36, 0, 0.66, -0.56], backOut: [0.34, 1.56, 0.64, 1], backInOut: [0.68, -0.6, 0.32, 1.6], smooth: [0.5, 0, 0.5, 1]
+  };
+  // how the dropdown groups and colors them: In curves draw orange, Out curves cyan, In-out half and half
+  V.EASE_GROUPS = [
+    ['Basic', ['linear', 'hold'], ''],
+    ['In', ['easeIn', 'quadIn', 'cubicIn', 'quartIn', 'quintIn', 'sineIn', 'expoIn', 'circIn', 'backIn', 'bounceIn'], 'in'],
+    ['Out', ['easeOut', 'quadOut', 'cubicOut', 'quartOut', 'quintOut', 'sineOut', 'expoOut', 'circOut', 'backOut', 'bounce', 'elastic'], 'out'],
+    ['In and out', ['easeInOut', 'quadInOut', 'cubicInOut', 'quartInOut', 'quintInOut', 'sineInOut', 'backInOut', 'smooth'], 'inout'],
+    ['Shape it yourself', ['bezier', 'power', 'spring', 'steps', 'wave', 'waveloop'], '']
+  ];
   V.easeParams = (k) => Object.assign({}, (V.EASE_TYPES[k.e] || { def: {} }).def, k.ep || {});
   V.easeFn = (k) => { const t = V.EASE_TYPES[k.e]; if (t) { const p = V.easeParams(k); return (u) => t.fn(u, p); } return V.EASE[k.e] || V.EASE.easeInOut; };
-  V.EASE_NAMES = V.EASE_NAMES.concat([['sineIn', 'Sine in'], ['sineOut', 'Sine out'], ['sineInOut', 'Sine in-out'], ['expoIn', 'Expo in'], ['expoOut', 'Expo out'], ['circIn', 'Circle in'], ['circOut', 'Circle out'], ['smooth', 'Extra smooth'], ['backInOut', 'Overshoot both'], ['bounceIn', 'Bounce in']]).concat(Object.keys(V.EASE_TYPES).map((n) => [n, V.EASE_TYPES[n].label]));
+  V.EASE_NAMES = V.EASE_NAMES.concat([['quadIn', 'Quad in'], ['quadOut', 'Quad out'], ['quadInOut', 'Quad in-out'], ['cubicIn', 'Cubic in'], ['cubicOut', 'Cubic out'], ['cubicInOut', 'Cubic in-out'], ['quartIn', 'Quart in'], ['quartOut', 'Quart out'], ['quartInOut', 'Quart in-out'], ['quintIn', 'Quint in'], ['quintOut', 'Quint out'], ['quintInOut', 'Quint in-out']]).concat([['sineIn', 'Sine in'], ['sineOut', 'Sine out'], ['sineInOut', 'Sine in-out'], ['expoIn', 'Expo in'], ['expoOut', 'Expo out'], ['circIn', 'Circle in'], ['circOut', 'Circle out'], ['smooth', 'Extra smooth'], ['backInOut', 'Overshoot both'], ['bounceIn', 'Bounce in']]).concat(Object.keys(V.EASE_TYPES).map((n) => [n, V.EASE_TYPES[n].label]));
 
   // ---------- clips and keyframes ----------
   // A clip's animatable numbers: x, y (center, in canvas pixels), sc (scale), rot (degrees), op (opacity 0..1).
