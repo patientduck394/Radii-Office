@@ -365,8 +365,7 @@
       for (let i = 0; i < c.kf[pr].length - 1; i++) {
         const a0 = c.kf[pr][i], b0 = c.kf[pr][i + 1], wpx = (b0.t - a0.t) * pps; if (wpx < 30) continue;
         const ln = el('i', 'ksegline'); ln.style.left = a0.t * pps + 'px'; ln.style.width = wpx + 'px'; d.appendChild(ln);
-        const ch = el('button', 'kseg', V.icon('curve')); ch.title = V.PROPS[pr].label + ': easing between these two keyframes'; ch.style.left = ((a0.t + b0.t) / 2) * pps + pi * 26 - (pi ? 0 : 0) + 'px'; ch.style.marginLeft = '-12px';
-        ch.addEventListener('pointerdown', (e) => e.stopPropagation()); ch.onclick = (e) => { e.stopPropagation(); easeDialog(c, pr, a0); }; d.appendChild(ch);
+        // (the little graph buttons that used to sit here are gone: the Graph button and the inspector rows open the curve editor)
       }
     });
     d.addEventListener('pointerdown', (e) => clipDown(e, c, d)); return d;
