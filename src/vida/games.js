@@ -19,7 +19,7 @@
     { name: 'Tween Tuner', desc: 'Copy a hidden motion by tuning an easing curve. The same curves Vida animates with.', icon: 'tune', key: 'vida_tune_best', unit: ' points', go: () => window.GameKit.tune(back) },
     { name: 'Duck Ripples', desc: 'Send out waves to herd the ducklings into the safe ring. Waves push, so aim from the other side.', icon: 'ripple', key: 'vida_ripple_best', unit: ' levels', go: () => window.GameKit.ripple(back) },
     { name: 'Noodle Swing', desc: 'Swing on a pool noodle from hook to hook. Let go at the right moment to fly far.', icon: 'swing', key: 'vida_swing_best', unit: ' metres', go: () => window.GameKit.swing(back) },
-    { name: 'Poolfight', desc: 'Gear up in the plaza shop with pool noodles and water guns, then fight wave after wave. Your gear is saved.', icon: 'fight', key: 'vida_fight_best', unit: ' waves', go: () => window.GameKit.fight(back) }
+    { name: 'Poolfight', desc: 'Gear up in the plaza shop with a pool noodle and 12 unique water weapons (bubbles, jellyfish, mines, turrets and more), then fight wave after wave. Your gear is saved.', icon: 'fight', key: 'vida_fight_best', unit: ' waves', go: () => window.GameKit.fight(back) }
   ];
   function onKey(e) { if (!root) return; e.stopImmediatePropagation(); if (e.type !== 'keydown') return; if (e.key === 'Escape') { close(); return; } const n = HK.indexOf(e.key.toLowerCase()); if (n >= 0 && n < GAMES.length) { e.preventDefault(); launch(n); } }
   function launch(i) { close(true); GAMES[i].go(); }
