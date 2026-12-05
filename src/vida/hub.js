@@ -63,31 +63,57 @@
   const baseAuto = V.autosave; let hubT = 0;
   V.autosave = function () { baseAuto.apply(this, arguments); if (!H.id) return; H.dirty = true; clearTimeout(hubT); hubT = setTimeout(() => { if (H.id && V.proj.clips) H.save(false).then(() => { const b = $('hub'); if (b) { b.classList.add('hub-saved'); setTimeout(() => b.classList.remove('hub-saved'), 900); } }).catch(() => { }); }, 4000); };
 
-  // ---------- the window ----------
+  // ---------- the window: a small storage manager (a fullness gauge on the left, your videos as a list on the right) ----------
+  const PENCIL = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
   async function show() {
-    let q = '';
-    const card = A.modal('<div class="hub"><div class="hubh"><div><h2>Storage Hub</h2><p class="hubsub">Your videos, kept in this browser. Save one, close Vida, come back to it any time.</p></div><div class="hubact"><button class="btn pri" id="hsave"><span data-i="save"></span>Save this video</button><button class="btn" id="hnew"><span data-i="plus"></span>New video</button></div></div><div class="hubu"><div class="hubbar"><i id="hubfill"></i></div><span id="hubuse" class="hubchip">Checking space...</span></div><input id="hubq" class="hubq" type="text" placeholder="Search your videos" spellcheck="false" aria-label="Search your videos"><div id="hubgrid" class="hubgrid"></div><p class="hubnote">Everything stays on this computer. Use <b>Save</b> in the top bar to download a .vida file as a backup or to move a video to another computer.</p><div class="row"><button class="btn" id="hclose">Close</button></div></div>');
-    card.classList.add('hubcard'); card.querySelectorAll('[data-i]').forEach((e) => { e.innerHTML = V.icon(e.dataset.i); });
-    const grid = card.querySelector('#hubgrid');
-    const usage = async () => { try { const e = await navigator.storage.estimate(); const f = card.querySelector('#hubfill'), u = card.querySelector('#hubuse'); if (!f) return; f.style.width = Math.max(2, Math.min(100, (e.usage / e.quota) * 100)) + '%'; u.textContent = fmtSize(e.usage) + ' of ' + fmtSize(e.quota) + ' used'; } catch (e) { const u = card.querySelector('#hubuse'); if (u) u.textContent = 'Space info is not available here'; } };
-    const draw = async () => {
-      const all = await H.list(), vids = all.filter((m) => !q || (m.name || '').toLowerCase().includes(q));
-      if (!vids.length) { grid.innerHTML = '<div class="hubempty"><b>' + (all.length ? 'Nothing matches that' : 'No saved videos yet') + '</b><span>' + (all.length ? 'Try another word.' : 'Press "Save this video" to keep the one you are working on.') + '</span></div>'; return; }
-      grid.innerHTML = vids.map((m) => '<div class="hubc' + (m.id === H.id ? ' now' : '') + '" data-id="' + m.id + '"><button class="hubt" data-a="open" title="Open this video">' + (m.thumb ? '<img alt="" src="' + m.thumb + '">' : '<span class="hubno">' + esc((m.name || 'V').slice(0, 1).toUpperCase()) + '</span>') + (m.id === H.id ? '<em class="hubnow">Open now</em>' : '') + '</button><b class="hubname">' + esc(m.name) + '</b><div class="hubm"><span class="hubchip">' + m.w + '×' + m.h + '</span><span class="hubchip">' + fmtDur(m.dur) + '</span><span class="hubchip">' + fmtSize(m.size || 0) + '</span></div><small>Saved ' + ago(m.saved) + '</small><div class="huba"><button class="btn sm" data-a="open">Open</button><button class="ib" data-a="rename" title="Rename">' + V.icon('tune') + '</button><button class="ib" data-a="copy" title="Make a copy">' + V.icon('copy') + '</button><button class="ib" data-a="del" title="Delete">' + V.icon('trash') + '</button></div></div>').join('');
+    if ($('hubwin')) return;
+    let q = '', sort = 'new', armed = null, armT = 0;
+    const back = document.createElement('div'); back.id = 'hubwin'; back.className = 'hubw-back';
+    back.innerHTML = '<section class="hubw" role="dialog" aria-label="Storage Hub">' +
+      '<aside class="hubw-side"><div class="hubw-brand"><span class="hubw-logo">' + V.icon('hub') + '</span><div><h2>Storage Hub</h2><p>Your videos, kept safe in this browser</p></div></div>' +
+      '<div class="hubw-gauge"><svg viewBox="0 0 120 120"><defs><linearGradient id="hubg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><circle class="g-track" cx="60" cy="60" r="50"/><circle class="g-fill" id="hubfill" cx="60" cy="60" r="50"/></svg><div class="g-mid"><b id="hubpct">0%</b><span>of your space</span></div></div>' +
+      '<p class="hubw-count" id="hubcount">Looking...</p>' +
+      '<div class="hubw-btns"><button class="btn pri" id="hsave"><span data-i="save"></span>Save this video</button><button class="btn" id="hnew"><span data-i="plus"></span>New video</button></div>' +
+      '<p class="hubw-note">Saved videos stay on this computer, even after you close Vida. Use Save in the top bar for a backup file.</p></aside>' +
+      '<main class="hubw-main"><header class="hubw-top"><input id="hubq" class="hubq" type="text" placeholder="Search your videos" spellcheck="false" aria-label="Search your videos"><div class="hubw-sort" id="hubsort"><button data-s="new" class="on">Newest</button><button data-s="old">Oldest</button><button data-s="az">A to Z</button></div><button class="ib" id="hclose" title="Close">' + V.icon('x') + '</button></header>' +
+      '<div class="hubw-head"><span></span><span>Name</span><span>Length</span><span>Saved</span><span></span></div><div class="hubw-list" id="hublist"></div></main></section>';
+    document.body.appendChild(back);
+    back.querySelectorAll('[data-i]').forEach((e) => { e.innerHTML = V.icon(e.dataset.i); });
+    const list = back.querySelector('#hublist'), toastMsg = (t) => A.toast(t);
+    const close = () => { document.removeEventListener('keydown', onKey, true); back.classList.add('closing'); setTimeout(() => back.remove(), 160); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); return; } if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.stopImmediatePropagation(); };
+    document.addEventListener('keydown', onKey, true);
+    back.addEventListener('pointerdown', (e) => { if (e.target === back) close(); });
+    const usage = async () => {
+      let pct = 0; try { const e = await navigator.storage.estimate(); pct = e.quota ? (e.usage / e.quota) * 100 : 0; } catch (x) { /* no estimate here */ }
+      const f = back.querySelector('#hubfill'), t = back.querySelector('#hubpct'); if (!f) return;
+      f.style.strokeDashoffset = String(314.16 * (1 - Math.max(pct > 0 ? 0.03 : 0, Math.min(1, pct / 100)))); t.textContent = pct < 1 ? (pct > 0 ? '<1%' : '0%') : Math.round(pct) + '%';
     };
-    card.addEventListener('click', async (e) => {
-      const b = e.target.closest('button'); if (!b) return; const id = b.closest('.hubc') && b.closest('.hubc').dataset.id, a = b.dataset.a || b.id;
+    const draw = async () => {
+      const all = await H.list(); back.querySelector('#hubcount').textContent = all.length ? all.length + (all.length === 1 ? ' saved video' : ' saved videos') : 'Nothing saved yet';
+      const vids = all.filter((m) => !q || (m.name || '').toLowerCase().includes(q)).sort((a, b) => sort === 'old' ? a.saved - b.saved : sort === 'az' ? String(a.name).localeCompare(String(b.name)) : b.saved - a.saved);
+      if (!vids.length) { list.innerHTML = '<div class="hubw-empty"><span>' + V.icon('hub') + '</span><b>' + (all.length ? 'Nothing matches that' : 'No saved videos yet') + '</b><p>' + (all.length ? 'Try a different word.' : 'Press "Save this video" to keep the one you are working on, then come back to it any time.') + '</p></div>'; return; }
+      list.innerHTML = vids.map((m) => '<div class="hubw-row' + (m.id === H.id ? ' now' : '') + '" data-id="' + m.id + '"><button class="hubw-th" data-a="open" title="Open this video">' + (m.thumb ? '<img alt="" src="' + m.thumb + '">' : '<span>' + esc((m.name || 'V').slice(0, 1).toUpperCase()) + '</span>') + '</button><div class="hubw-name"><b data-name>' + esc(m.name) + '</b><span>' + m.w + ' × ' + m.h + (m.id === H.id ? '<i class="hubw-badge">Open now</i>' : '') + '</span></div><span class="hubw-len">' + fmtDur(m.dur) + '</span><span class="hubw-ago">' + ago(m.saved) + '</span><div class="hubw-act">' + (m.id === H.id && !H.dirty ? '' : '<button class="btn sm" data-a="open">Open</button>') + '<button class="ib" data-a="rename" title="Rename">' + PENCIL + '</button><button class="ib" data-a="copy" title="Make a copy">' + V.icon('copy') + '</button><button class="ib dng' + (armed === m.id ? ' armed' : '') + '" data-a="del" title="Delete">' + (armed === m.id ? '<em>Delete?</em>' : V.icon('trash')) + '</button></div></div>').join('');
+    };
+    const rename = (row, id) => {
+      const nameEl = row.querySelector('[data-name]'), cur = nameEl.textContent, inp = document.createElement('input'); inp.className = 'hubw-rn'; inp.value = cur; inp.maxLength = 60; nameEl.replaceWith(inp); inp.focus(); inp.select();
+      let done = false; const fin = async (ok) => { if (done) return; done = true; const v = inp.value.trim(); if (ok && v && v !== cur) await H.rename(id, v.slice(0, 60)); draw(); };
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') fin(true); else if (e.key === 'Escape') { e.stopPropagation(); fin(false); } }); inp.addEventListener('blur', () => fin(true));
+    };
+    back.addEventListener('click', async (e) => {
+      const b = e.target.closest('button'); if (!b) return; const row = b.closest('.hubw-row'), id = row && row.dataset.id, a = b.dataset.a || b.id;
       try {
-        if (b.id === 'hclose') A.closeModal();
-        else if (b.id === 'hsave') { b.disabled = true; const m = await H.save(false); A.toast('Saved "' + m.name + '"'); b.disabled = false; await draw(); usage(); }
-        else if (b.id === 'hnew') { await H.keepCurrent(); H.id = null; remember(); A.newVideo(); A.closeModal(); }
-        else if (a === 'open' && id) { if (id === H.id && !H.dirty) { A.closeModal(); return; } if (await H.open(id)) A.closeModal(); }
-        else if (a === 'copy' && id) { await H.copy(id); A.toast('Made a copy'); await draw(); usage(); }
-        else if (a === 'del' && id) { if (confirm('Delete this saved video and its media?')) { await H.remove(id); await draw(); usage(); } }
-        else if (a === 'rename' && id) { const m = await H.get(id), n = prompt('Name for this video', m.name); if (n && n.trim()) { await H.rename(id, n.trim().slice(0, 60)); await draw(); } }
-      } catch (x) { A.toast('That did not work: ' + (x && x.message || x)); }
+        if (b.id === 'hclose') close();
+        else if (b.parentElement && b.parentElement.id === 'hubsort') { sort = b.dataset.s; back.querySelectorAll('#hubsort button').forEach((x) => x.classList.toggle('on', x === b)); draw(); }
+        else if (b.id === 'hsave') { b.disabled = true; const m = await H.save(false); toastMsg('Saved "' + m.name + '"'); b.disabled = false; await draw(); usage(); }
+        else if (b.id === 'hnew') { await H.keepCurrent(); H.id = null; remember(); A.newVideo(); close(); }
+        else if (a === 'open' && id) { if (id === H.id && !H.dirty) { close(); return; } if (await H.open(id)) close(); }
+        else if (a === 'copy' && id) { await H.copy(id); toastMsg('Made a copy'); await draw(); usage(); }
+        else if (a === 'rename' && id) rename(row, id);
+        else if (a === 'del' && id) { if (armed === id) { clearTimeout(armT); armed = null; await H.remove(id); await draw(); usage(); } else { armed = id; clearTimeout(armT); armT = setTimeout(() => { armed = null; draw(); }, 3000); draw(); } }
+      } catch (x) { toastMsg('That did not work: ' + (x && x.message || x)); }
     });
-    card.querySelector('#hubq').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); draw(); });
+    back.querySelector('#hubq').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); draw(); });
     await draw(); usage();
   }
   H.show = show;
