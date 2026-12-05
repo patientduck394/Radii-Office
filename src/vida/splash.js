@@ -22,8 +22,12 @@
   ];
   const themeCache = {};
   function themeIdx(n) {
+    // every block of ten levels shows every type once; the Playground opens the first block and the Water park comes right after it
     if (n <= 1) return 0; if (themeCache[n] != null) return themeCache[n];
-    let i = Math.floor(mulberry(n * 104729 + 7)() * THEMES.length); if (i === themeIdx(n - 1)) i = (i + 1) % THEMES.length;
+    const blk = Math.floor((n - 1) / THEMES.length), pos = (n - 1) % THEMES.length, rng = mulberry(blk * 7919 + 13), order = THEMES.map((_, k) => k);
+    for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
+    if (blk === 0) { order.splice(order.indexOf(0), 1); order.unshift(0); order.splice(order.indexOf(4), 1); order.splice(1, 0, 4); }
+    let i = order[pos]; if (n > 1 && pos === 0 && i === themeIdx(n - 1)) { order.push(order.shift()); i = order[0]; }
     return (themeCache[n] = i);
   }
   const themeFor = (n) => THEMES[themeIdx(n)];
@@ -181,6 +185,8 @@
   }
 
   function loadLevel(g, n) { const S = g.S; S.L = makeLevel(n); S.p = { x: START.x, y: START.y, vx: 0, vy: 0, inv: 1.2, wet: 0, face: 1, step: 0 }; S.sliding = 0; S.bannerT = 2.2; }
+  window.GameKit.splashTheme = (n) => themeFor(n).id;   // for testing
+
   window.GameKit.splashJump = (g, n) => { loadLevel(g, n); g.S.p.inv = 5; };   // for testing: go straight to a level
   window.GameKit.splash = (onClose) => window.GameKit.run({
     title: ["Don't Get", 'Splashed'], sub: 'Cross the playground and go down the slide, without getting splashed!', bestKey: 'vida_splash_best', unit: ' levels', onClose,
