@@ -66,7 +66,7 @@
     if (clip.animIn !== 'none' && ad > 0) m = mix(m, animMods(clip.animIn, clamp(tl / ad, 0, 1), P.w, P.h));
     if (clip.animOut !== 'none' && ad > 0) m = mix(m, animMods(clip.animOut, clamp((d - tl) / ad, 0, 1), P.w, P.h));
     let fade = 1; if (clip.fadeIn > 0) fade = Math.min(fade, clamp(tl / clip.fadeIn, 0, 1)); if (clip.fadeOut > 0) fade = Math.min(fade, clamp((d - tl) / clip.fadeOut, 0, 1));
-    return { x: V.valueAt(clip, 'x', tl) + m.dx, y: V.valueAt(clip, 'y', tl) + m.dy, sc: V.valueAt(clip, 'sc', tl) * m.s, rot: V.valueAt(clip, 'rot', tl) + m.r, op: clamp(V.valueAt(clip, 'op', tl), 0, 1) * m.o * fade, w: clip.type === 'shape' ? V.valueAt(clip, 'w', tl) : 0, h: clip.type === 'shape' ? V.valueAt(clip, 'h', tl) : 0, blur: m.b, ch: m.ch, fade: fade, tl: tl };
+    return { x: V.valueAt(clip, 'x', tl) + m.dx, y: V.valueAt(clip, 'y', tl) + m.dy, sc: V.valueAt(clip, 'sc', tl) * m.s, sx: V.valueAt(clip, 'sx', tl), sy: V.valueAt(clip, 'sy', tl), rot: V.valueAt(clip, 'rot', tl) + m.r, op: clamp(V.valueAt(clip, 'op', tl), 0, 1) * m.o * fade, w: clip.type === 'shape' ? V.valueAt(clip, 'w', tl) : 0, h: clip.type === 'shape' ? V.valueAt(clip, 'h', tl) : 0, blur: m.b, ch: m.ch, fade: fade, tl: tl };
   };
 
   // ---------- text and shapes ----------
@@ -133,9 +133,9 @@
       for (const clip of P.clips) {
         if (clip.track !== ti || clip.type === 'audio' || T < clip.start || T >= clip.start + clip.dur) continue;
         const st = V.stateOf(clip, T); if (st.op <= 0.001) continue;
-        const sz = clip.type === 'shape' ? { w: Math.max(2, st.w), h: Math.max(2, st.h) } : V.sizeOf(clip); clip._b = { x: st.x, y: st.y, w: sz.w, h: sz.h, sc: st.sc, rot: st.rot };
+        const sz = clip.type === 'shape' ? { w: Math.max(2, st.w), h: Math.max(2, st.h) } : V.sizeOf(clip); clip._b = { x: st.x, y: st.y, w: sz.w, h: sz.h, sc: st.sc, sx: st.sx, sy: st.sy, rot: st.rot };
         c.save(); c.globalAlpha = st.op; c.globalCompositeOperation = clip.blend || 'source-over'; c.filter = filterOf(clip.fx, st.blur);
-        c.translate(st.x, st.y); c.rotate(st.rot * Math.PI / 180); c.scale(st.sc, st.sc);
+        c.translate(st.x, st.y); c.rotate(st.rot * Math.PI / 180); c.scale(st.sc * st.sx, st.sc * st.sy);
         const paint = (cc) => {
           if (clip.type === 'text') drawText(cc, clip, st.ch); else if (clip.type === 'shape') drawShape(cc, clip, sz);
           else if (clip.type === 'solid') { cc.fillStyle = clip.color || '#22d3ee'; cc.fillRect(-P.w / 2, -P.h / 2, P.w, P.h); }

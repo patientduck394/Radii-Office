@@ -95,7 +95,7 @@
 
   // ---------- clips and keyframes ----------
   // A clip's animatable numbers: x, y (center, in canvas pixels), sc (scale), rot (degrees), op (opacity 0..1).
-  V.PROPS = { x: { label: 'Position X', def: 0, step: 1 }, y: { label: 'Position Y', def: 0, step: 1 }, sc: { label: 'Scale', def: 1, step: 0.01 }, w: { label: 'Width', def: 100, step: 1 }, h: { label: 'Height', def: 100, step: 1 }, rot: { label: 'Rotation', def: 0, step: 1 }, op: { label: 'Opacity', def: 1, step: 0.01 } };
+  V.PROPS = { x: { label: 'Position X', def: 0, step: 1 }, y: { label: 'Position Y', def: 0, step: 1 }, sc: { label: 'Scale', def: 1, step: 0.01 }, sx: { label: 'Scale X', def: 1, step: 0.01 }, sy: { label: 'Scale Y', def: 1, step: 0.01 }, w: { label: 'Width', def: 100, step: 1 }, h: { label: 'Height', def: 100, step: 1 }, rot: { label: 'Rotation', def: 0, step: 1 }, op: { label: 'Opacity', def: 1, step: 0.01 } };
   V.base = (clip, prop) => ((prop === 'w' || prop === 'h') && clip.shape ? clip.shape[prop] : clip.p[prop] != null ? clip.p[prop] : V.PROPS[prop].def);
   V.kfList = (clip, prop) => (clip.kf && clip.kf[prop]) || [];
   // value of a property at clip-local time tl: between the two keyframes around it, shaped by the easing of the earlier key

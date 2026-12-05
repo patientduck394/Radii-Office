@@ -39,11 +39,12 @@
   $('vzoom').onclick = () => { vzoom = null; sizeStage(); drawOverlay(); };
 
   // ---------- on-canvas selection: move, scale and rotate with handles ----------
+  const kx = (b) => b.sc * (b.sx == null ? 1 : b.sx), ky = (b) => b.sc * (b.sy == null ? 1 : b.sy);   // how much the box is stretched across and down
   function boxOf(c) { const b = c._b; if (!b || T < c.start || T >= c.start + c.dur) return null; return b; }
   function drawOverlay() {
     const ov = $('ov'); ov.textContent = ''; ov.style.cursor = tool ? 'crosshair' : ''; if (tool) { paintTool(ov); return; } const c = selClip(); if (!c || exporting) return; const b = boxOf(c); if (!b) return;
-    const s = stageScale(), w = b.w * b.sc * s, h = b.h * b.sc * s, d = el('div', 'selbox'); d.style.cssText = 'left:' + (b.x * s - w / 2) + 'px;top:' + (b.y * s - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px;transform:rotate(' + b.rot + 'deg)';
-    [['nw', 0, 0], ['ne', 1, 0], ['sw', 0, 1], ['se', 1, 1]].forEach(([k, px, py]) => { const hd = el('i', 'hd ' + k); hd.dataset.h = k; hd.style.cssText = 'left:' + px * 100 + '%;top:' + py * 100 + '%'; d.appendChild(hd); });
+    const s = stageScale(), w = b.w * kx(b) * s, h = b.h * ky(b) * s, d = el('div', 'selbox'); d.style.cssText = 'left:' + (b.x * s - w / 2) + 'px;top:' + (b.y * s - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px;transform:rotate(' + b.rot + 'deg)';
+    [['nw', 0, 0], ['ne', 1, 0], ['sw', 0, 1], ['se', 1, 1], ['n', 0.5, 0], ['s', 0.5, 1], ['w', 0, 0.5], ['e', 1, 0.5]].forEach(([k, px, py]) => { const hd = el('i', 'hd ' + k); hd.dataset.h = k; hd.style.cssText = 'left:' + px * 100 + '%;top:' + py * 100 + '%'; d.appendChild(hd); });
     const rl = el('i', 'rotline'); rl.style.cssText = 'left:calc(50% - 1px);top:-26px;height:26px'; d.appendChild(rl); const rh = el('i', 'hd rot'); rh.dataset.h = 'rot'; rh.style.cssText = 'left:50%;top:-26px'; d.appendChild(rh);
     d.style.pointerEvents = 'none'; ov.appendChild(d);
   }
@@ -53,25 +54,32 @@
       if (p.tracks[ti].hidden || p.tracks[ti].locked) continue;
       const list = p.clips.filter((c) => c.track === ti && c.type !== 'audio' && T >= c.start && T < c.start + c.dur && c._b);
       for (let i = list.length - 1; i >= 0; i--) {
-        const c = list[i], b = c._b, a = -b.rot * Math.PI / 180, dx = px - b.x, dy = py - b.y, lx = (dx * Math.cos(a) - dy * Math.sin(a)) / b.sc, ly = (dx * Math.sin(a) + dy * Math.cos(a)) / b.sc;
+        const c = list[i], b = c._b, a = -b.rot * Math.PI / 180, dx = px - b.x, dy = py - b.y, lx = (dx * Math.cos(a) - dy * Math.sin(a)) / Math.max(1e-3, kx(b)), ly = (dx * Math.sin(a) + dy * Math.cos(a)) / Math.max(1e-3, ky(b));
         if (Math.abs(lx) <= b.w / 2 && Math.abs(ly) <= b.h / 2) return c;
       }
     }
     return null;
   }
   let drag = null;
+  // dragging a side handle stretches the clip one way only (Scale X or Scale Y)
+  function stretchDrag(c, b, h, px, py) {
+    const axis = h === 'w' || h === 'e' ? 'x' : 'y', a = b.rot * Math.PI / 180, ux = axis === 'x' ? Math.cos(a) : -Math.sin(a), uy = axis === 'x' ? Math.sin(a) : Math.cos(a);
+    return { kind: 'sxy', c: c, axis: axis, d0: Math.abs((px - b.x) * ux + (py - b.y) * uy), s0: V.valueAt(c, axis === 'x' ? 'sx' : 'sy', T - c.start) };
+  }
   function setProp(c, prop, v) { const tl = clamp(T - c.start, 0, c.dur); if (autoKey || V.kfList(c, prop).length) V.setKey(c, prop, tl, v); else if ((prop === 'w' || prop === 'h') && c.shape) c.shape[prop] = Math.max(2, v); else c.p[prop] = v; }
   $('ov').addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || exporting) return; const r = cv.getBoundingClientRect(), s = r.width / P().w, px = (e.clientX - r.left) / s, py = (e.clientY - r.top) / s; const h = e.target.dataset && e.target.dataset.h, c = selClip();
     if (h && c && c._b) {
       const b = c._b; $('ov').setPointerCapture(e.pointerId);
       if (h === 'rot') drag = { kind: 'rot', c: c, a0: Math.atan2(py - b.y, px - b.x), r0: V.valueAt(c, 'rot', T - c.start) };
+      else if (h.length === 1) drag = stretchDrag(c, b, h, px, py);
       else drag = { kind: 'sc', c: c, d0: Math.hypot(px - b.x, py - b.y), s0: V.valueAt(c, 'sc', T - c.start) };
       return;
     }
     // the little handle boxes have no pointer events of their own; test them by position
-    if (c && c._b) { const b = c._b, a = b.rot * Math.PI / 180, hw = b.w * b.sc / 2, hh = b.h * b.sc / 2, near = (lx, ly) => { const X = b.x + lx * Math.cos(a) - ly * Math.sin(a), Y = b.y + lx * Math.sin(a) + ly * Math.cos(a); return Math.hypot(px - X, py - Y) < 14 / s; };
+    if (c && c._b) { const b = c._b, a = b.rot * Math.PI / 180, hw = b.w * kx(b) / 2, hh = b.h * ky(b) / 2, near = (lx, ly) => { const X = b.x + lx * Math.cos(a) - ly * Math.sin(a), Y = b.y + lx * Math.sin(a) + ly * Math.cos(a); return Math.hypot(px - X, py - Y) < 14 / s; };
       if (near(0, -hh - 26 / s)) { $('ov').setPointerCapture(e.pointerId); drag = { kind: 'rot', c: c, a0: Math.atan2(py - b.y, px - b.x), r0: V.valueAt(c, 'rot', T - c.start) }; return; }
+      for (const [k, lx, ly] of [['w', -hw, 0], ['e', hw, 0], ['n', 0, -hh], ['s', 0, hh]]) if (near(lx, ly)) { $('ov').setPointerCapture(e.pointerId); drag = stretchDrag(c, b, k, px, py); return; }
       if (near(-hw, -hh) || near(hw, -hh) || near(-hw, hh) || near(hw, hh)) { $('ov').setPointerCapture(e.pointerId); drag = { kind: 'sc', c: c, d0: Math.hypot(px - b.x, py - b.y), s0: V.valueAt(c, 'sc', T - c.start) }; return; } }
     const hit = hitClip(px, py); if (!hit) { select(null); return; } if (hit.id !== sel) select(hit.id);
     $('ov').setPointerCapture(e.pointerId); drag = { kind: 'move', c: hit, x0: V.valueAt(hit, 'x', T - hit.start), y0: V.valueAt(hit, 'y', T - hit.start), px: px, py: py, moved: false };
@@ -79,6 +87,7 @@
   $('ov').addEventListener('pointermove', (e) => {
     if (!drag) return; const r = cv.getBoundingClientRect(), s = r.width / P().w, px = (e.clientX - r.left) / s, py = (e.clientY - r.top) / s, c = drag.c;
     if (drag.kind === 'move') { let nx = drag.x0 + px - drag.px, ny = drag.y0 + py - drag.py; const tol = 8 / s; if (Math.abs(nx - P().w / 2) < tol) nx = P().w / 2; if (Math.abs(ny - P().h / 2) < tol) ny = P().h / 2; setProp(c, 'x', Math.round(nx)); setProp(c, 'y', Math.round(ny)); drag.moved = true; }
+    else if (drag.kind === 'sxy') { const b = c._b, a = b.rot * Math.PI / 180, ux = drag.axis === 'x' ? Math.cos(a) : -Math.sin(a), uy = drag.axis === 'x' ? Math.sin(a) : Math.cos(a), now = Math.abs((px - b.x) * ux + (py - b.y) * uy); setProp(c, drag.axis === 'x' ? 'sx' : 'sy', r2(clamp(drag.s0 * now / Math.max(1, drag.d0), 0.02, 40))); }
     else if (drag.kind === 'sc') { const b = c._b; setProp(c, 'sc', r2(clamp(drag.s0 * Math.hypot(px - b.x, py - b.y) / Math.max(1, drag.d0), 0.02, 40))); }
     else { const b = c._b; let rot = drag.r0 + (Math.atan2(py - b.y, px - b.x) - drag.a0) * 180 / Math.PI; if (e.shiftKey) rot = Math.round(rot / 15) * 15; setProp(c, 'rot', Math.round(rot)); }
     renderNow(); refreshInspectorValues();
@@ -122,14 +131,14 @@
   // ---------- the stage tools: trace a shape for Cutout, pick a color for Chroma Key ----------
   let tool = null;
   const toCanvas = (e) => { const r = cv.getBoundingClientRect(), s = r.width / P().w; return [(e.clientX - r.left) / s, (e.clientY - r.top) / s]; };
-  const toLocal = (c, p) => { const b = c._b, a = -b.rot * Math.PI / 180, dx = p[0] - b.x, dy = p[1] - b.y; return [(dx * Math.cos(a) - dy * Math.sin(a)) / b.sc / b.w, (dx * Math.sin(a) + dy * Math.cos(a)) / b.sc / b.h]; };
+  const toLocal = (c, p) => { const b = c._b, a = -b.rot * Math.PI / 180, dx = p[0] - b.x, dy = p[1] - b.y; return [(dx * Math.cos(a) - dy * Math.sin(a)) / kx(b) / b.w, (dx * Math.sin(a) + dy * Math.cos(a)) / ky(b) / b.h]; };
   function rdp(pts, eps) { if (pts.length < 3) return pts; let dmax = 0, idx = 0; const a = pts[0], b = pts[pts.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; for (let i = 1; i < pts.length - 1; i++) { const d = Math.abs((pts[i][0] - a[0]) * dy - (pts[i][1] - a[1]) * dx) / L; if (d > dmax) { dmax = d; idx = i; } } if (dmax > eps) { const l = rdp(pts.slice(0, idx + 1), eps), r = rdp(pts.slice(idx), eps); return l.slice(0, -1).concat(r); } return [a, b]; }
   function startTrace(c, f, mode) {
     if (!c._b || T < c.start || T >= c.start + c.dur) { toast('Move the playhead onto the clip first, so you can see it'); return; }
     cancelTool(); f._tr = true; tool = { kind: 'trace', mode: mode || 'free', c: c, f: f, pts: [], down: false, moved: false, poly: mode === 'points', cur: null }; renderNow(); drawOverlay();
   }
   // the outline is stored in the clip's own space, so these two turn a stage point into one and back
-  const fromLocal = (c, u) => { const b = c._b, r = b.rot * Math.PI / 180, dx = u[0] * b.w * b.sc, dy = u[1] * b.h * b.sc; return [b.x + dx * Math.cos(r) - dy * Math.sin(r), b.y + dx * Math.sin(r) + dy * Math.cos(r)]; };
+  const fromLocal = (c, u) => { const b = c._b, r = b.rot * Math.PI / 180, dx = u[0] * b.w * kx(b), dy = u[1] * b.h * ky(b); return [b.x + dx * Math.cos(r) - dy * Math.sin(r), b.y + dx * Math.sin(r) + dy * Math.cos(r)]; };
   function startEdit(c, f) {
     if (!c._b || T < c.start || T >= c.start + c.dur) { toast('Move the playhead onto the clip first, so you can see it'); return; }
     if (!f.pts || f.pts.length < 3) { toast('Make an outline first'); return; }
@@ -467,7 +476,7 @@
     const nameRow = el('div', 'h', V.icon(c.type === 'solid' ? 'solid' : c.type) + ' ' + esc(c.type) + ' clip'); nameRow.style.display = 'flex'; nameRow.style.gap = '6px'; nameRow.style.alignItems = 'center'; rbody.appendChild(nameRow);
     if (c.type !== 'audio') {
       rbody.appendChild(el('div', 'h', 'Transform'));
-      rbody.appendChild(propRow(c, 'x', -P().w, P().w * 2)); rbody.appendChild(propRow(c, 'y', -P().h, P().h * 2)); rbody.appendChild(propRow(c, 'sc', 0, 4)); if (c.type === 'shape') { rbody.appendChild(propRow(c, 'w', 2, 1600)); rbody.appendChild(propRow(c, 'h', 2, 1600)); } rbody.appendChild(propRow(c, 'rot', -360, 360)); rbody.appendChild(propRow(c, 'op', 0, 1));
+      rbody.appendChild(propRow(c, 'x', -P().w, P().w * 2)); rbody.appendChild(propRow(c, 'y', -P().h, P().h * 2)); rbody.appendChild(propRow(c, 'sc', 0, 4)); rbody.appendChild(propRow(c, 'sx', 0, 4)); rbody.appendChild(propRow(c, 'sy', 0, 4)); if (c.type === 'shape') { rbody.appendChild(propRow(c, 'w', 2, 1600)); rbody.appendChild(propRow(c, 'h', 2, 1600)); } rbody.appendChild(propRow(c, 'rot', -360, 360)); rbody.appendChild(propRow(c, 'op', 0, 1));
       const ak = el('p', 'note', 'The orange diamond makes a keyframe at the playhead. Move the playhead, change a value, and Vida animates between the keyframes.'); rbody.appendChild(ak);
     }
     // type-specific
