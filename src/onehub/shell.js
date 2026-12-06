@@ -4,9 +4,11 @@
   const OH = window.OH, h = OH.h, st = OH.state;
   const SQ = 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Cpath d=\'M50 0C86 0 100 14 100 50S86 100 50 100 0 86 0 50 14 0 50 0z\'/%3E%3C/svg%3E")';
   document.documentElement.style.setProperty('--sq', SQ);
-  const svg = (d, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+  // Vadivam icons (vadivam.js) by name; a raw path string still works
+  const svg = (d, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.7) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ((window.OH_V || {})[d] || '<path d="' + d + '"/>') + '</svg>';
+  OH.vi = (n, w) => svg(n, w);
   OH.svg = svg;
-  const I = { bell: 'M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7zM10 19a2 2 0 0 0 4 0', home: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z', recents: 'M4 7h12v10H4zM8 7V5h12v10h-2', tab: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5', sync: 'M20 11A8 8 0 0 0 5.5 7M4 13a8 8 0 0 0 14.5 4M5 3v4h4M19 21v-4h-4', moon: 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z', x: 'M6 6l12 12M18 6L6 18', refresh: 'M4 4v6h6M20 20v-6h-6M20 10A8 8 0 0 0 6 6.3M4 14a8 8 0 0 0 14 3.7' };
+  const I = { bell: 'bell', home: 'house', recents: 'layers', tab: 'expand', sync: 'refresh-cw', moon: 'moon', x: 'x', refresh: 'refresh-cw' };
   OH.I = I;
   // ---------- apps ----------
   OH.defaultInstalled = () => ['files', 'store', 'settings'].concat(window.OH_CATALOG.map((a) => a.id), ['notes', 'calc', 'clock', 'paint']);
@@ -18,9 +20,12 @@
 
   OH.iconEl = (a, cls) => {
     const box = h('span', { class: 'sq ' + (cls || '') });
-    if (a.kind === 'native' || (a.kind === 'radii' && a.glyph)) { box.style.setProperty('--c', a.hue[0]); box.style.setProperty('--o', a.hue[1]); box.innerHTML = '<i class="glint"></i><span class="lens">' + svg(a.glyph, 2) + '</span>'; box.classList.add('glyph'); }
-    else if (a.kind === 'web') { box.style.background = 'linear-gradient(145deg,' + (a.hue ? a.hue[0] : '#7dd3fc') + ',' + (a.hue ? a.hue[1] : '#0369a1') + ')'; box.classList.add('letter'); box.textContent = (a.name || '?').slice(0, 1).toUpperCase(); }
-    else { if (a.plain) box.classList.add('plain'); const im = h('img', { src: a.icon, alt: '', draggable: 'false' }); im.onerror = () => { box.classList.add('letter'); box.style.background = 'linear-gradient(145deg,#7dd3fc,#0369a1)'; box.textContent = a.name.slice(0, 1); im.remove(); }; box.appendChild(im); }
+    // apps without their own icon get the Polka Swimsuit look (Chlorine, Tangerine and friends): dots on a color, a white drawing with a dark glow
+    const POLKA = OH.POLKA = { chlorine: ['#22d3ee', '#f0fdff', '#0a3a4a'], tangerine: ['#ff7a1a', '#fff1e3', '#4a1a03'], peach: ['#ff9f5a', '#fff5ec', '#5a2a0d'], sky: ['#38bdf8', '#f5fbff', '#0c2d48'], amber: ['#fb8c00', '#fff4e6', '#4a2400'] };
+    const polka = (name) => { const p = POLKA[name] || POLKA.chlorine; box.classList.add('polka'); box.style.setProperty('--m', p[0]); box.style.setProperty('--mx', p[1]); box.style.setProperty('--mk', p[2]); };
+    if (a.kind === 'native') { polka(a.polka); box.innerHTML = '<span class="vg">' + svg(a.vi, 1.7) + '</span>'; }
+    else if (a.kind === 'web') { polka(a.polka || Object.keys(POLKA)[(a.name || '').length % 5]); box.classList.add('letter'); box.innerHTML = '<span class="vg">' + OH.esc((a.name || '?').slice(0, 1).toUpperCase()) + '</span>'; }
+    else { if (a.plain) box.classList.add('plain'); const im = h('img', { src: a.icon, alt: '', draggable: 'false' }); im.onerror = () => { polka('sky'); box.classList.add('letter'); box.innerHTML = '<span class="vg">' + OH.esc(a.name.slice(0, 1)) + '</span>'; }; box.appendChild(im); }
     return box;
   };
 
@@ -156,7 +161,7 @@
     handle.textContent = ''; handle.classList.toggle('open', hOpen);
     const mk = (cls, ic, label, fn) => h('button', { class: cls, title: label, 'aria-label': label, onclick: (e) => { e.stopPropagation(); fn(); } }, h('span', { html: svg(ic, 2.2) }), h('b', { text: label }));
     handle.append(
-      h('button', { class: 'hb back', title: 'Back to the home screen', 'aria-label': 'Back', onclick: (e) => { e.stopPropagation(); hOpen = false; goHome(); } }, h('span', { html: svg('M15 5l-7 7 7 7', 2.6) }), h('b', { text: 'Back' })),
+      h('button', { class: 'hb back', title: 'Back to the home screen', 'aria-label': 'Back', onclick: (e) => { e.stopPropagation(); hOpen = false; goHome(); } }, h('span', { html: svg('arrow-left', 2.2) }), h('b', { text: 'Back' })),
       h('div', { class: 'hmore' },
         mk('hb', I.recents, 'Apps', () => { hOpen = false; renderHandle(); toggleSwitcher(); }),
         mk('hb', I.bell, 'Alerts', () => { hOpen = false; renderHandle(); toggleShade(); }),

@@ -34,12 +34,12 @@
   ];
   // mini apps built into Onehub (they work offline and keep what you make in Onehub)
   window.OH_NATIVE = [
-    { id: 'files', name: 'Files', group: 'Onehub', desc: 'Every document from every Radii app, in one place', kind: 'native', core: true, hue: ['#22d3ee', '#0891b2'], glyph: 'M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z' },
-    { id: 'store', name: 'App Store', group: 'Onehub', desc: 'Get apps for your Onehub', kind: 'native', core: true, hue: ['#fb923c', '#ea580c'], glyph: 'M5 8h14l-1 11H6zM9 8a3 3 0 0 1 6 0' },
-    { id: 'settings', name: 'Settings', group: 'Onehub', desc: 'Sync, Phosphor, looks and notifications', kind: 'native', core: true, hue: ['#94a3b8', '#475569'], glyph: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1' },
-    { id: 'notes', name: 'Notes', group: 'Mini apps', desc: 'Quick notes that stay in Onehub', kind: 'native', hue: ['#fde68a', '#f59e0b'], glyph: 'M6 4h9l4 4v12H6zM14 4v5h5M9 13h7M9 16h5' },
-    { id: 'calc', name: 'Calculator', group: 'Mini apps', desc: 'A calculator for quick sums', kind: 'native', hue: ['#38bdf8', '#2563eb'], glyph: 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01' },
-    { id: 'clock', name: 'Clock', group: 'Mini apps', desc: 'World time, stopwatch, timer and alarms', kind: 'native', hue: ['#67e8f9', '#0891b2'], glyph: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2' },
-    { id: 'paint', name: 'Sketch', group: 'Mini apps', desc: 'Doodle with your finger or mouse', kind: 'native', hue: ['#fb7185', '#e11d48'], glyph: 'M4 20c3-1 4-3 5-5M20 4l-9 9M13 11l3 3-5 5c-1 1-3 1-4 0 0-1 0-3 1-4z' }
+    { id: 'files', name: 'Files', group: 'Onehub', desc: 'Every document from every Radii app, in one place', kind: 'native', core: true, vi: 'folder', polka: 'chlorine' },
+    { id: 'store', name: 'App Store', group: 'Onehub', desc: 'Get apps for your Onehub', kind: 'native', core: true, vi: 'store', polka: 'tangerine' },
+    { id: 'settings', name: 'Settings', group: 'Onehub', desc: 'Sync, Phosphor, looks and notifications', kind: 'native', core: true, vi: 'settings', polka: 'sky' },
+    { id: 'notes', name: 'Notes', group: 'Mini apps', desc: 'Quick notes that stay in Onehub', kind: 'native', vi: 'notebook', polka: 'amber' },
+    { id: 'calc', name: 'Calculator', group: 'Mini apps', desc: 'A calculator for quick sums', kind: 'native', vi: 'calculator', polka: 'sky' },
+    { id: 'clock', name: 'Clock', group: 'Mini apps', desc: 'World time, stopwatch, timer and alarms', kind: 'native', vi: 'clock', polka: 'chlorine' },
+    { id: 'paint', name: 'Sketch', group: 'Mini apps', desc: 'Doodle with your finger or mouse', kind: 'native', vi: 'brush', polka: 'peach' }
   ];
 })();

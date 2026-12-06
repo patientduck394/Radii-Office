@@ -144,3 +144,11 @@ input[type=range] { -webkit-appearance: none; appearance: none; height: 22px; ba
 @media (max-width: 720px) { .nview { padding: 20px 14px 28px 40px; } }
 .wd { background: rgba(255, 255, 255, .88); border: 1px solid rgba(226, 232, 240, .95); box-shadow: 0 14px 30px -20px rgba(8, 51, 68, .5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); } #tablet[data-dark='1'] .wd { background: rgba(13, 39, 53, .88); border-color: var(--line); }
 .nview { padding-left: 70px; } @media (max-width: 720px) { .nview { padding-left: 46px; } }
+
+/* Polka Swimsuit squircles (the Chlorine / Tangerine look) for Files, App Store and every app without its own icon: dotted color, white Vadivam drawing with a dark glow */
+.sq.polka { background: radial-gradient(circle, color-mix(in srgb, var(--mx) 45%, transparent) 0 1.4px, transparent 1.9px) 0 0 / 9px 9px, radial-gradient(circle, color-mix(in srgb, var(--mx) 45%, transparent) 0 1.4px, transparent 1.9px) 4.5px 4.5px / 9px 9px, var(--m); box-shadow: none; display: grid; place-items: center; color: #fff; }
+.sq.polka::after { content: none; }
+.sq.polka .vg { display: grid; place-items: center; width: 54%; height: 54%; color: #fff; filter: drop-shadow(0 1px 1px var(--mk)) drop-shadow(0 0 3px var(--mk)); font: 800 1.5em 'Space Grotesk', 'Inter', sans-serif; }
+.sq.polka .vg svg { width: 100%; height: 100%; stroke-width: 2; }
+.sq.polka.letter .vg { width: auto; height: auto; font-size: 26px; text-shadow: 0 1px 2px var(--mk), 0 0 3px var(--mk); filter: none; }
+.sq.xs.polka { background-size: 6px 6px, 6px 6px, auto; } .sq.xs.polka .vg { width: 62%; height: 62%; }
