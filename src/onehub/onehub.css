@@ -152,3 +152,7 @@ input[type=range] { -webkit-appearance: none; appearance: none; height: 22px; ba
 .sq.polka .vg svg { width: 100%; height: 100%; stroke-width: 2; }
 .sq.polka.letter .vg { width: auto; height: auto; font-size: 26px; text-shadow: 0 1px 2px var(--mk), 0 0 3px var(--mk); filter: none; }
 .sq.xs.polka { background-size: 6px 6px, 6px 6px, auto; } .sq.xs.polka .vg { width: 62%; height: 62%; }
+
+/* the SVG icons already are rounded tiles, so they are not cut again by the squircle mask (that made the odd blob corners) */
+.sq:not(.polka):not(.plain) { -webkit-mask: none; mask: none; overflow: visible; }
+.sq:not(.polka):not(.plain) img { object-fit: contain; background: transparent; }
