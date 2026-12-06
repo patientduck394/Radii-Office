@@ -4,7 +4,7 @@
 <svg
    width="148.82047mm"
    height="148.82047mm"
-   viewBox="0 0 148.82046 148.82046"
+   viewBox="1.19 1.19 146.44 146.44"
    version="1.1"
    id="svg1"
    xml:space="preserve"
@@ -132,15 +132,7 @@
        x2="110.2772"
        y2="231.67477" /><clipPath
        clipPathUnits="userSpaceOnUse"
-       id="clipPath25"><rect
-         style="fill:none;stroke:url(#linearGradient26);stroke-width:2.402;stroke-opacity:1"
-         id="rect26"
-         width="146.41847"
-         height="146.41847"
-         x="31.790766"
-         y="75.290764"
-         rx="26.963409"
-         ry="26.963409" /></clipPath><linearGradient
+       id="clipPath25"></clipPath><linearGradient
        xlink:href="#linearGradient6"
        id="linearGradient26"
        gradientUnits="userSpaceOnUse"
@@ -208,15 +200,7 @@
        cy="100.38889"
        rx="92.171852"
        ry="46.306435"
-       clip-path="url(#clipPath25)" /><rect
-       style="fill:none;stroke:url(#linearGradient32);stroke-width:2.402;stroke-opacity:1"
-       id="rect34"
-       width="146.41847"
-       height="146.41847"
-       x="31.790764"
-       y="75.290764"
-       rx="26.963409"
-       ry="26.963409" /><g
+       clip-path="url(#clipPath25)" /><g
        id="g1"
        transform="matrix(4.5691163,0,0,4.5691163,48.980859,96.426856)"><path
          d="M 0,0 H 24 V 24 H 0 Z"
