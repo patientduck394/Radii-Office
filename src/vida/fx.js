@@ -57,7 +57,7 @@
     vhs: { name: 'VHS Tape', icon: 'fx_vhs', group: 'Meme', desc: 'A worn-out tape: wobbling lines, color bleed, a rolling noise band and scanlines.', ps: [N('amount', 'Wear', 0, 1, 0.01, 0.6), B('osd', 'Show PLAY on screen', true)] },
     wasted: { name: 'Wasted', icon: 'fx_wasted', group: 'Meme', desc: 'The picture turns gray and dark, and a big banner slides in. Classic game-over moment.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Fade in (s)', 0.1, 4, 0.05, 0.9), T('text', 'Words', 'WASTED', 24), C('color', 'Words color', '#d62828')] },
     triggered: { name: 'Triggered', icon: 'fx_trig', group: 'Meme', desc: 'The clip trembles and glows red, with a banner at the bottom.', ps: [N('amount', 'Shake (px)', 0, 40, 1, 9), B('bar', 'Show the banner', true), T('text', 'Banner words', 'TRIGGERED', 24)] },
-    shades: { name: 'Deal With It', icon: 'fx_shades', group: 'Meme', desc: 'Pixel sunglasses drop from above onto the face (put them where you want), with a bounce.', ps: [N('at', 'Drop at (s)', 0, 60, 0.05, 1), N('dur', 'Drop time (s)', 0.1, 3, 0.05, 0.7), N('x', 'Across (%)', 0, 100, 1, 50), N('y', 'Down (%)', 0, 100, 1, 40), N('size', 'Size (%)', 5, 100, 1, 36), C('color', 'Color', '#000000'), B('shine', 'White squares in the lenses', true)] },
+    shades: { name: 'Deal With It', icon: 'fx_shades', group: 'Meme', desc: 'Pixel sunglasses slide straight down from above onto the face (put them where you want).', ps: [N('at', 'Drop at (s)', 0, 60, 0.05, 1), N('dur', 'Drop time (s)', 0.1, 3, 0.05, 0.7), N('x', 'Across (%)', 0, 100, 1, 50), N('y', 'Down (%)', 0, 100, 1, 40), N('size', 'Size (%)', 5, 100, 1, 36), C('color', 'Color', '#000000'), B('shine', 'White squares in the lenses', true)] },
     bulge: { name: 'Fisheye', icon: 'fx_bulge', group: 'Meme', desc: 'The middle swells up like a funhouse lens (or pinches in). Turn on pulse to make it breathe.', ps: [N('amount', 'Bulge (pinch below 0)', -1, 1, 0.01, 0.7), N('pulse', 'Pulse speed (0 = still)', 0, 8, 0.1, 0)] },
     speedlines: { name: 'Speed Lines', icon: 'fx_speed', group: 'Meme', desc: 'Anime lines rush toward the middle: something dramatic is happening.', ps: [N('amount', 'Lines', 0, 1, 0.01, 0.6), N('speed', 'Flicker speed', 1, 30, 1, 14), C('color', 'Color', '#ffffff')] },
     rainbow: { name: 'Rainbow Spin', icon: 'fx_rainbow', group: 'Meme', desc: 'All the colors cycle around the color wheel.', ps: [N('speed', 'Cycles per second', 0, 5, 0.05, 0.6), N('sat', 'Color boost', 0, 3, 0.05, 1.4)] },
@@ -247,7 +247,7 @@
     },
     shades(src, f, e) {
       const R = rectOf(src, e), x = ctxOf(src), t = e.tl - f.at; if (t < 0) return src;
-      const cols = SHADES[0].length, px = R.w * f.size / 100 / cols, tx = R.x + R.w * f.x / 100 - px * cols / 2, ty = R.y + R.h * f.y / 100 - px * 2.5, u = clamp(t / f.dur, 0, 1), y0 = R.y - px * 7, ty2 = y0 + (ty - y0) * bounceOut(u);
+      const cols = SHADES[0].length, px = R.w * f.size / 100 / cols, tx = R.x + R.w * f.x / 100 - px * cols / 2, ty = R.y + R.h * f.y / 100 - px * 2.5, u = clamp(t / f.dur, 0, 1), y0 = R.y - px * 7, ty2 = y0 + (ty - y0) * u;   // a straight, linear drop (no bounce)
       clipTo(x, R);
       SHADES.forEach((row, j) => { for (let i = 0; i < cols; i++) { const ch = row[i]; if (ch === '.') continue; x.fillStyle = ch === 'w' && f.shine !== false ? '#ffffff' : f.color; x.fillRect(Math.floor(tx + i * px), Math.floor(ty2 + j * px), Math.ceil(px) + 0.5, Math.ceil(px) + 0.5); } });
       x.restore(); return src;
