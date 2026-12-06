@@ -25,7 +25,21 @@
     fx_wave: '<path d="M2 9c3-4 5-4 8 0s5 4 8 0 3-3 4-2M2 16c3-4 5-4 8 0s5 4 8 0 3-3 4-2"/>',
     fx_flash: '<path d="M13 2L5 14h6l-1 8 9-13h-6z"/>',
     fx_shadow: '<rect x="4" y="4" width="11" height="11" rx="2"/><path d="M9 19h10a1 1 0 0 0 1-1V8"/>',
-    fx_outline: '<rect x="5" y="5" width="14" height="14" rx="4"/><rect x="2.5" y="2.5" width="19" height="19" rx="6" stroke-dasharray="2 2.5"/>'
+    fx_outline: '<rect x="5" y="5" width="14" height="14" rx="4"/><rect x="2.5" y="2.5" width="19" height="19" rx="6" stroke-dasharray="2 2.5"/>',
+    fx_meme: '<path d="M4 6h16M12 6v13M8.5 19h7"/>',
+    fx_fry: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/><path d="M5 5l2 2M19 5l-2 2M5 19l2-2M19 19l-2-2"/>',
+    fx_vhs: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.5" cy="12" r="2"/><circle cx="15.5" cy="12" r="2"/><path d="M8.5 15.5h7"/>',
+    fx_wasted: '<circle cx="12" cy="11" r="7"/><path d="M9.5 20v-2.2M14.5 20v-2.2M9.5 10.5h.01M14.5 10.5h.01M11 14.2h2"/>',
+    fx_trig: '<path d="M12 4v10"/><circle cx="12" cy="19" r="1"/><path d="M4 8l-2 4 2 4M20 8l2 4-2 4"/>',
+    fx_shades: '<path d="M2 10h20"/><path d="M4 10h7v4a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM13 10h7v4a3 3 0 0 1-3 3h-1a3 3 0 0 1-3-3z"/>',
+    fx_bulge: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12c3-6 14-6 17 0M3.5 12c3 6 14 6 17 0"/>',
+    fx_speed: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+    fx_rainbow: '<path d="M3 18a9 9 0 0 1 18 0M6 18a6 6 0 0 1 12 0M9 18a3 3 0 0 1 6 0"/>',
+    fx_punch: '<rect x="8" y="8" width="8" height="8"/><path d="M3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4"/>',
+    fx_spin: '<path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4"/>',
+    fx_emoji: '<circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 3 3 4 3s3-1 4-3M9 9.5h.01M15 9.5h.01"/>',
+    fx_thresh: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+    fx_censor: '<rect x="3" y="9" width="18" height="6" rx="1" fill="currentColor"/>'
   });
 
   // ---------- the catalog: what each effect is called and which settings it has ----------
@@ -35,7 +49,22 @@
   const Nw = (k, label, lo, hi, st, def, when) => ({ k, label, kind: 'num', min: lo, max: hi, step: st, def, when });
   const B = (k, label, def) => ({ k, label, kind: 'bool', def });
   const S = (k, label, options, def) => ({ k, label, kind: 'choice', options, def });
+  const T = (k, label, def, max) => ({ k, label, kind: 'text', def, max: max || 60 });
   V.FX = {
+    memetext: { name: 'Meme Text', icon: 'fx_meme', group: 'Meme', desc: 'Big white Impact words with a black outline on the top and bottom, the way memes have always been captioned.', ps: [T('top', 'Top text', 'WHEN THE CODE WORKS'), T('bottom', 'Bottom text', 'AND YOU DON\'T KNOW WHY'), N('size', 'Size', 3, 20, 0.5, 9), C('color', 'Text color', '#ffffff'), C('stroke', 'Outline color', '#000000'), B('caps', 'All capitals', true)] },
+    deepfry: { name: 'Deep Fry', icon: 'fx_fry', group: 'Meme', desc: 'Crunchy, burnt, over-saturated and blocky, like a picture that was shared a thousand times.', ps: [N('amount', 'Fry level', 0, 1, 0.01, 0.8), B('crush', 'Crunchy blocks', true), B('noise', 'Static noise', true)] },
+    vhs: { name: 'VHS Tape', icon: 'fx_vhs', group: 'Meme', desc: 'A worn-out tape: wobbling lines, color bleed, a rolling noise band and scanlines.', ps: [N('amount', 'Wear', 0, 1, 0.01, 0.6), B('osd', 'Show PLAY on screen', true)] },
+    wasted: { name: 'Wasted', icon: 'fx_wasted', group: 'Meme', desc: 'The picture turns gray and dark, and a big banner slides in. Classic game-over moment.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Fade in (s)', 0.1, 4, 0.05, 0.9), T('text', 'Words', 'WASTED', 24), C('color', 'Words color', '#d62828')] },
+    triggered: { name: 'Triggered', icon: 'fx_trig', group: 'Meme', desc: 'The clip trembles and glows red, with a banner at the bottom.', ps: [N('amount', 'Shake (px)', 0, 40, 1, 9), B('bar', 'Show the banner', true), T('text', 'Banner words', 'TRIGGERED', 24)] },
+    shades: { name: 'Deal With It', icon: 'fx_shades', group: 'Meme', desc: 'Pixel sunglasses drop from above onto the face (put them where you want), with a bounce.', ps: [N('at', 'Drop at (s)', 0, 60, 0.05, 1), N('dur', 'Drop time (s)', 0.1, 3, 0.05, 0.7), N('x', 'Across (%)', 0, 100, 1, 50), N('y', 'Down (%)', 0, 100, 1, 40), N('size', 'Size (%)', 5, 100, 1, 36), C('color', 'Color', '#000000'), B('shine', 'Little shine', true)] },
+    bulge: { name: 'Fisheye', icon: 'fx_bulge', group: 'Meme', desc: 'The middle swells up like a funhouse lens (or pinches in). Turn on pulse to make it breathe.', ps: [N('amount', 'Bulge (pinch below 0)', -1, 1, 0.01, 0.7), N('pulse', 'Pulse speed (0 = still)', 0, 8, 0.1, 0)] },
+    speedlines: { name: 'Speed Lines', icon: 'fx_speed', group: 'Meme', desc: 'Anime lines rush toward the middle: something dramatic is happening.', ps: [N('amount', 'Lines', 0, 1, 0.01, 0.6), N('speed', 'Flicker speed', 1, 30, 1, 14), C('color', 'Color', '#ffffff')] },
+    rainbow: { name: 'Rainbow Spin', icon: 'fx_rainbow', group: 'Meme', desc: 'All the colors cycle around the color wheel.', ps: [N('speed', 'Cycles per second', 0, 5, 0.05, 0.6), N('sat', 'Color boost', 0, 3, 0.05, 1.4)] },
+    threshold: { name: 'Black & White', icon: 'fx_thresh', group: 'Meme', desc: 'Only two tones, no grays (like the famous Bad Apple video). Move the cutoff to decide what turns white.', ps: [N('level', 'Cutoff', 0, 1, 0.01, 0.5), C('dark', 'Dark color', '#000000'), C('light', 'Light color', '#ffffff')] },
+    emojirain: { name: 'Emoji Rain', icon: 'fx_emoji', group: 'Meme', desc: 'Emojis fall, float up or bounce all over the clip. Type any emojis you like.', ps: [T('emoji', 'Emojis', '😂💀🔥', 30), N('count', 'How many', 1, 80, 1, 24), N('size', 'Size (%)', 3, 40, 1, 10), N('speed', 'Speed', 0, 10, 0.1, 2.5), S('mode', 'Motion', [['fall', 'Fall down'], ['rise', 'Float up'], ['bounce', 'Bounce']], 'fall')] },
+    punch: { name: 'Zoom Punch', icon: 'fx_punch', group: 'Meme', desc: 'A sudden crash zoom that snaps in and eases back. Repeat it to pulse to the beat.', ps: [N('at', 'First punch at (s)', 0, 60, 0.05, 1), N('amount', 'Zoom', 1, 3, 0.01, 1.4), N('dur', 'Length (s)', 0.05, 2, 0.01, 0.35), B('repeat', 'Repeat', false), N('every', 'Every (s)', 0.1, 10, 0.05, 0.5)] },
+    spin: { name: 'Dizzy Spin', icon: 'fx_spin', group: 'Meme', desc: 'The whole clip turns around and around (or wobbles from side to side).', ps: [N('speed', 'Turns per second', -3, 3, 0.05, 0.5), B('wobble', 'Wobble instead of spinning', false), N('angle', 'Wobble angle', 1, 45, 1, 12)] },
+    censor: { name: 'Censor', icon: 'fx_censor', group: 'Meme', desc: 'A black bar or blocky pixels over one spot, for things that should not be seen.', ps: [S('style', 'Kind', [['bar', 'Black bar'], ['pixel', 'Pixels']], 'bar'), N('x', 'Across (%)', 0, 100, 1, 50), N('y', 'Down (%)', 0, 100, 1, 50), N('w', 'Width (%)', 5, 100, 1, 40), N('h', 'Height (%)', 3, 60, 1, 12)] },
     explosion: { name: 'Explosion', icon: 'fx_fire', group: 'Break', desc: 'Rings of fire burst out from the middle and grow outward, flames flood the picture, then burn out. The clip stays whole underneath.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.6, 8, 0.05, 2.4), B('twin', 'Two explosions (off = just one)', true), Nw('rings', 'Rings (more = longer blast)', 1, 5, 1, 3, (g) => g.twin !== false), N('power', 'Size', 0.3, 2.5, 0.05, 1), N('intensity', 'Brightness', 0.2, 1.6, 0.05, 1), N('seed', 'Look (pick a number)', 1, 99, 1, 7), B('flash', 'Bright core', true), B('shock', 'Shock ring', true), N('shake', 'Camera shake (px)', 0, 40, 1, 8), B('repeat', 'Repeat the explosion', false), Nw('every', 'Repeat every (s)', 0.3, 30, 0.1, 3, (g) => !!g.repeat), Nw('times', 'How many times (0 = until the clip ends)', 0, 50, 1, 0, (g) => !!g.repeat)] },
     shatter: { name: 'Shatter', icon: 'fx_boom', group: 'Break', desc: 'The clip breaks into square pieces that fly out (or come back together).', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.2, 6, 0.05, 1.4), N('cols', 'Pieces across', 4, 28, 1, 14), N('power', 'Power', 0.2, 3, 0.05, 1.2), N('spin', 'Spin', 0, 3, 0.05, 1), N('gravity', 'Gravity', 0, 2, 0.05, 0.6), B('flash', 'Flash', true), B('shock', 'Shock ring', true), S('mode', 'Direction', [['out', 'Blow apart'], ['in', 'Come together']], 'out')] },
     cutout: { name: 'Cutout', icon: 'fx_cut', group: 'Cut', desc: 'Click points around something on the picture (or draw freehand) and keep only that part. Edit points moves, adds or deletes them later.', ps: [N('feather', 'Soft edge', 0, 60, 1, 0), B('invert', 'Cut a hole instead', false), B('smooth', 'Smooth the outline', true)], pts: true },
@@ -54,8 +83,8 @@
     shadow: { name: 'Drop Shadow', icon: 'fx_shadow', group: 'Edge', desc: 'A soft shadow under the clip.', ps: [N('x', 'Across', -120, 120, 1, 14), N('y', 'Down', -120, 120, 1, 18), N('blur', 'Blur', 0, 80, 1, 18), C('color', 'Color', '#000000'), N('opacity', 'Opacity', 0, 1, 0.01, 0.55)] },
     outline: { name: 'Outline', icon: 'fx_outline', group: 'Edge', desc: 'A colored border around the shape of the clip.', ps: [N('width', 'Width (px)', 1, 40, 1, 6), C('color', 'Color', '#22d3ee')] }
   };
-  V.FX_ORDER = ['explosion', 'shatter', 'cutout', 'chroma', 'glitch', 'rgbsplit', 'pixelate', 'glow', 'vignette', 'grain', 'duotone', 'mirror', 'wave', 'shake', 'flash', 'shadow', 'outline'];
-  V.fxNew = (type, clip) => { const d = V.FX[type], f = { id: V.uid(), type: type, on: true }; d.ps.forEach((p) => { f[p.k] = p.def; }); if (d.pts) f.pts = []; if ((type === 'explosion' || type === 'shatter') && clip) f.at = Math.round(Math.min(1, Math.max(0.1, clip.dur * 0.4)) * 20) / 20; if (type === 'flash' && clip) f.at = Math.round(clip.dur * 0.3 * 20) / 20; return f; };
+  V.FX_ORDER = ['memetext', 'deepfry', 'vhs', 'wasted', 'triggered', 'shades', 'bulge', 'speedlines', 'rainbow', 'threshold', 'emojirain', 'punch', 'spin', 'censor', 'explosion', 'shatter', 'cutout', 'chroma', 'glitch', 'rgbsplit', 'pixelate', 'glow', 'vignette', 'grain', 'duotone', 'mirror', 'wave', 'shake', 'flash', 'shadow', 'outline'];
+  V.fxNew = (type, clip) => { const d = V.FX[type], f = { id: V.uid(), type: type, on: true }; d.ps.forEach((p) => { f[p.k] = p.def; }); if (d.pts) f.pts = []; if ((type === 'explosion' || type === 'shatter' || type === 'wasted' || type === 'shades' || type === 'punch') && clip) f.at = Math.round(Math.min(1, Math.max(0.1, clip.dur * 0.4)) * 20) / 20; if (type === 'flash' && clip) f.at = Math.round(clip.dur * 0.3 * 20) / 20; return f; };
   V.fxActive = (clip) => (clip.fxs && clip.fxs.length ? clip.fxs.filter((f) => f.on !== false && !f._skip && V.FX[f.type]) : []);
 
   // ---------- canvases: a few scratch pictures shared by every clip (a clip's effects finish before the next clip starts) ----------
@@ -162,6 +191,104 @@
       x.globalCompositeOperation = 'source-in'; x.fillStyle = f.color; x.fillRect(0, 0, d.width, d.height); x.globalCompositeOperation = 'source-over'; x.drawImage(src, 0, 0); return d;
     }
   };
+  // ---------- meme effects ----------
+  const rectOf = (src, e) => { const w = e.sz.w * e.k, h = e.sz.h * e.k; return { x: (src.width - w) / 2, y: (src.height - h) / 2, w, h }; };
+  const IMPACT = 'Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", sans-serif';
+  const clipTo = (x, R) => { x.save(); x.beginPath(); x.rect(R.x, R.y, R.w, R.h); x.clip(); };
+  const glyphs = (t) => { const str = String(t || ''); const list = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(str)].map((g) => g.segment) : Array.from(str); return list.filter((g) => g.trim()); };
+  const wrapText = (x, text, maxW) => { const words = String(text).split(/\s+/).filter(Boolean), lines = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (cur && x.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; };
+  function memeLines(x, text, R, size, color, stroke, top) {
+    let px = size, lines = [];
+    for (let t = 0; t < 10; t++) { x.font = '900 ' + px + 'px ' + IMPACT; lines = wrapText(x, text, R.w * 0.94); if (lines.length <= 3 && lines.every((l) => x.measureText(l).width <= R.w * 0.96)) break; px *= 0.86; }
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; x.lineWidth = px * 0.14; x.strokeStyle = stroke; x.fillStyle = color;
+    const lh = px * 1.05, y0 = top ? R.y + px : R.y + R.h - px * 0.28 - (lines.length - 1) * lh;
+    lines.forEach((l, i) => { const yy = y0 + i * lh; x.strokeText(l, R.x + R.w / 2, yy); x.fillText(l, R.x + R.w / 2, yy); });
+  }
+  const SHADES = ['########################', '########################', '.##########..##########.', '.##########..##########.', '..########....########..', '...######......######...', '.....##........##.......'];
+  const bounceOut = (t) => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375; return n * (t -= 2.625 / d) * t + 0.984375; };
+  Object.assign(RAS, {
+    memetext(src, f, e) {
+      const x = ctxOf(src), R = rectOf(src, e), size = R.h * f.size / 100, up = (t) => (f.caps === false ? String(t) : String(t).toUpperCase());
+      clipTo(x, R); if (f.top) memeLines(x, up(f.top), R, size, f.color, f.stroke, true); if (f.bottom) memeLines(x, up(f.bottom), R, size, f.color, f.stroke, false); x.restore(); return src;
+    },
+    deepfry(src, f, e) {
+      const a = f.amount, d = other(src), x = ctxOf(d), w = src.width, h = src.height, sc = f.crush === false ? 1 : 1 / (1 + a * 2.6), sw = Math.max(8, Math.round(w * sc)), sh = Math.max(8, Math.round(h * sc)), t = scratch(), tx = ctxOf(t);
+      tx.drawImage(src, 0, 0, w, h, 0, 0, sw, sh);
+      x.filter = 'saturate(' + (1 + a * 4) + ') contrast(' + (1 + a * 1.8) + ') brightness(' + (1 + a * 0.18) + ')'; x.imageSmoothingEnabled = !(f.crush !== false && a > 0.15); x.drawImage(t, 0, 0, sw, sh, 0, 0, w, h); x.filter = 'none'; x.imageSmoothingEnabled = true;
+      x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,120,0,' + 0.28 * a + ')'; x.fillRect(0, 0, w, h);
+      if (f.noise !== false) { const pat = x.createPattern(noiseTile(), 'repeat'), s = Math.floor(e.tl * 24); x.save(); x.globalAlpha = a * 0.35; x.translate(rand(s, 1) * 160, rand(s, 2) * 160); x.fillStyle = pat; x.fillRect(-160, -160, w + 320, h + 320); x.restore(); }
+      x.globalCompositeOperation = 'source-over'; return d;
+    },
+    vhs(src, f, e) {
+      const a = f.amount, k = e.k, w = src.width, h = src.height, R = rectOf(src, e), d = other(src), x = ctxOf(d), step = Math.max(2, Math.round(2 * k)), seed = Math.floor(e.tl * 12), bandY = ((e.tl * 0.23 + rand(seed, 3) * 0.1) % 1) * h, bandH = h * (0.04 + 0.04 * a);
+      for (let y = 0; y < h; y += step) { const sh = Math.min(step, h - y); let off = Math.sin(y / (40 * k) + e.tl * 5) * a * 2.2 * k; const dy = Math.abs(y - bandY); if (dy < bandH) off += (rand(seed, y | 0) - 0.3) * a * 30 * k * (1 - dy / bandH); x.drawImage(src, 0, y, w, sh, off, y, w, sh); }
+      RAS.rgbsplit(d, { amount: a * 6, angle: 0, wobble: 0 }, e);
+      x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(0,0,0,' + (0.16 + 0.18 * a) + ')'; for (let y = R.y; y < R.y + R.h; y += 3 * k) x.fillRect(R.x, y, R.w, 1.3 * k);
+      x.save(); x.globalAlpha = 0.55 * a; x.fillStyle = x.createPattern(noiseTile(), 'repeat'); x.translate(rand(seed, 9) * 160, 0); x.fillRect(-160, bandY - bandH * 0.4, w + 320, bandH * 0.8); x.restore();
+      x.fillStyle = 'rgba(70,90,255,' + 0.07 * a + ')'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over';
+      if (f.osd !== false) { const px = Math.max(10, R.h * 0.06); clipTo(x, R); x.font = '700 ' + px + 'px "Courier New", monospace'; x.textBaseline = 'top'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 3 * k; x.fillStyle = '#fff'; x.fillText('\u25B6 PLAY', R.x + R.w * 0.05, R.y + R.h * 0.06); x.restore(); }
+      return d;
+    },
+    wasted(src, f, e) {
+      const u = clamp((e.tl - f.at) / f.dur, 0, 1); if (u <= 0) return src;
+      const R = rectOf(src, e), d = other(src), x = ctxOf(d); x.filter = 'grayscale(' + u + ') brightness(' + (1 - 0.3 * u) + ') contrast(' + (1 + 0.15 * u) + ')'; x.drawImage(src, 0, 0); x.filter = 'none';
+      const bh = R.h * 0.2 * Math.min(1, u * 1.6), cy = R.y + R.h / 2; clipTo(x, R); x.globalAlpha = 0.72 * Math.min(1, u * 2); x.fillStyle = '#000'; x.fillRect(R.x, cy - bh / 2, R.w, bh); x.globalAlpha = Math.min(1, u * 2);
+      const px = R.h * 0.15 * (0.92 + 0.08 * ease(u)); x.font = 'italic 900 ' + px + 'px "Arial Black", ' + IMPACT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = px * 0.06; x.strokeStyle = 'rgba(0,0,0,.6)'; x.fillStyle = f.color;
+      const word = String(f.text || 'WASTED').toUpperCase(); x.strokeText(word, R.x + R.w / 2, cy + px * 0.04); x.fillText(word, R.x + R.w / 2, cy + px * 0.04); x.restore(); return d;
+    },
+    triggered(src, f, e) {
+      const R = rectOf(src, e), d = other(src), x = ctxOf(d), s = Math.floor(e.tl * 24), j = f.amount * e.k;
+      x.drawImage(src, (rand(s, 5) - 0.5) * 2 * j, (rand(s, 6) - 0.5) * 2 * j); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,40,40,' + (0.18 + 0.14 * rand(s, 7)) + ')'; x.fillRect(0, 0, d.width, d.height); x.globalCompositeOperation = 'source-over';
+      if (f.bar !== false) { const bh = R.h * 0.14, ox = (rand(s, 8) - 0.5) * j * 0.6; clipTo(x, R); x.fillStyle = '#e11d1d'; x.fillRect(R.x + ox, R.y + R.h - bh, R.w, bh); x.fillStyle = '#fff'; x.font = '900 ' + bh * 0.62 + 'px ' + IMPACT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(f.text || 'TRIGGERED').toUpperCase(), R.x + R.w / 2 + ox, R.y + R.h - bh / 2 + bh * 0.03); x.restore(); }
+      return d;
+    },
+    shades(src, f, e) {
+      const R = rectOf(src, e), x = ctxOf(src), t = e.tl - f.at; if (t < 0) return src;
+      const px = R.w * f.size / 100 / 24, tx = R.x + R.w * f.x / 100 - px * 12, ty = R.y + R.h * f.y / 100 - px * 3.5, u = clamp(t / f.dur, 0, 1), y0 = R.y - px * 8, ty2 = y0 + (ty - y0) * bounceOut(u);
+      clipTo(x, R); x.fillStyle = f.color;
+      SHADES.forEach((row, j) => { for (let i = 0; i < 24; i++) if (row[i] === '#') x.fillRect(Math.floor(tx + i * px), Math.floor(ty2 + j * px), Math.ceil(px) + 0.5, Math.ceil(px) + 0.5); });
+      if (f.shine !== false) { x.fillStyle = 'rgba(255,255,255,.75)'; [[3, 3], [4, 3], [3, 4], [15, 3], [16, 3], [15, 4]].forEach(([i, j]) => x.fillRect(Math.floor(tx + i * px), Math.floor(ty2 + j * px), Math.ceil(px), Math.ceil(px))); }
+      x.restore(); return src;
+    },
+    bulge(src, f, e) {
+      const R = rectOf(src, e), x = ctxOf(src), rx = Math.round(R.x), ry = Math.round(R.y), rw = Math.round(R.w), rh = Math.round(R.h); if (rw < 4 || rh < 4) return src;
+      const id = x.getImageData(rx, ry, rw, rh), s = id.data, o = x.createImageData(rw, rh), out = o.data, amt = f.amount * (f.pulse > 0 ? 0.5 + 0.5 * Math.sin(e.tl * f.pulse * Math.PI * 2) : 1), cx = rw / 2, cy = rh / 2;
+      for (let yy = 0; yy < rh; yy++) for (let xx = 0; xx < rw; xx++) {
+        const nx = (xx - cx) / cx, ny = (yy - cy) / cy, r2 = nx * nx + ny * ny, i = (yy * rw + xx) * 4; let sx = xx, sy = yy;
+        if (r2 < 1) { const q = 1 - amt * (1 - r2); sx = cx + nx * q * cx; sy = cy + ny * q * cy; }
+        const j = (clamp(Math.round(sy), 0, rh - 1) * rw + clamp(Math.round(sx), 0, rw - 1)) * 4; out[i] = s[j]; out[i + 1] = s[j + 1]; out[i + 2] = s[j + 2]; out[i + 3] = s[j + 3];
+      }
+      x.putImageData(o, rx, ry); return src;
+    },
+    speedlines(src, f, e) {
+      const R = rectOf(src, e), x = ctxOf(src), s = Math.floor(e.tl * f.speed), n = Math.round(20 + f.amount * 70), cx = R.x + R.w / 2, cy = R.y + R.h / 2, big = Math.hypot(R.w, R.h) / 2;
+      clipTo(x, R); x.fillStyle = f.color;
+      for (let i = 0; i < n; i++) { const a = rand(s, i * 3 + 1) * Math.PI * 2, wd = (0.004 + rand(s, i * 3 + 2) * 0.02) * (0.6 + f.amount), rin = big * (0.32 + rand(s, i * 3 + 3) * 0.3); x.globalAlpha = 0.55 + 0.4 * rand(s, i * 7 + 1); x.beginPath(); x.moveTo(cx + Math.cos(a - wd) * big * 1.05, cy + Math.sin(a - wd) * big * 1.05); x.lineTo(cx + Math.cos(a) * rin, cy + Math.sin(a) * rin); x.lineTo(cx + Math.cos(a + wd) * big * 1.05, cy + Math.sin(a + wd) * big * 1.05); x.closePath(); x.fill(); }
+      x.restore(); return src;
+    },
+    rainbow(src, f, e) { const d = other(src), x = ctxOf(d); x.filter = 'hue-rotate(' + ((e.tl * f.speed * 360) % 360) + 'deg) saturate(' + f.sat + ')'; x.drawImage(src, 0, 0); x.filter = 'none'; return d; },
+    threshold(src, f) {
+      const x = ctxOf(src), d = x.getImageData(0, 0, src.width, src.height), px = d.data, [dr, dg, db] = hexRgb(f.dark), [lr, lg, lb] = hexRgb(f.light), cut = f.level * 255;
+      for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; const l = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114, hi = l >= cut; px[i] = hi ? lr : dr; px[i + 1] = hi ? lg : dg; px[i + 2] = hi ? lb : db; }
+      x.putImageData(d, 0, 0); return src;
+    },
+    emojirain(src, f, e) {
+      const R = rectOf(src, e), x = ctxOf(src), list = glyphs(f.emoji || '\u{1F602}'); if (!list.length) return src;
+      const size = R.h * f.size / 100, n = Math.round(f.count); clipTo(x, R); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = size + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      for (let i = 0; i < n; i++) {
+        const ph = rand(i, 11), sp = f.speed * (0.3 + rand(i, 12) * 0.7) * 0.12, px = R.x + rand(i, 13) * R.w; let py;
+        if (f.mode === 'rise') py = R.y + R.h + size - ((ph + e.tl * sp) % 1) * (R.h + size * 2); else if (f.mode === 'bounce') py = R.y + R.h - size / 2 - Math.abs(Math.sin((e.tl * sp * 6 + ph * 6))) * R.h * (0.3 + rand(i, 14) * 0.6); else py = R.y + ((ph + e.tl * sp) % 1) * (R.h + size * 2) - size;
+        x.save(); x.translate(px, py); x.rotate(Math.sin(e.tl * 2 + i) * 0.4); x.fillText(list[i % list.length], 0, 0); x.restore();
+      }
+      x.restore(); return src;
+    },
+    censor(src, f, e) {
+      const R = rectOf(src, e), x = ctxOf(src), bw = R.w * f.w / 100, bh = R.h * f.h / 100, bx = R.x + R.w * f.x / 100 - bw / 2, by = R.y + R.h * f.y / 100 - bh / 2;
+      if (f.style === 'pixel') { const cell = Math.max(3, bh / 4), sw = Math.max(1, Math.ceil(bw / cell)), sh = Math.max(1, Math.ceil(bh / cell)), t = scratch(), tx = ctxOf(t); tx.drawImage(src, bx, by, bw, bh, 0, 0, sw, sh); x.save(); x.imageSmoothingEnabled = false; x.beginPath(); x.rect(bx, by, bw, bh); x.clip(); x.drawImage(t, 0, 0, sw, sh, bx, by, sw * cell, sh * cell); x.restore(); }
+      else { x.fillStyle = '#000'; x.fillRect(bx, by, bw, bh); }
+      return src;
+    }
+  });
   // how far past the clip's own edge an effect can paint (so the picture has room for it)
   const room = (f) => f.type === 'glow' ? f.radius * 2 : f.type === 'shadow' ? Math.abs(f.x) + Math.abs(f.y) + f.blur * 2 : f.type === 'outline' ? f.width * 2 : f.type === 'rgbsplit' ? f.amount + (f.wobble || 0) + 4 : f.type === 'wave' ? f.amp + 4 : 0;
 
@@ -262,10 +389,15 @@
     sizeSlots(Math.ceil(W * k), Math.ceil(H * k));
     let pic = slots[0], x = wipe(pic); x.setTransform(k, 0, 0, k, pic.width / 2, pic.height / 2); paint(x); x.setTransform(1, 0, 0, 1, 0, 0);
     const env = { k, W, H, sz, tl, clip };
-    for (const f of list) { if (f.type === 'shatter' || f.type === 'explosion' || f.type === 'shake') continue; const fn = RAS[f.type]; if (fn) pic = fn(pic, f, env) || pic; }
+    for (const f of list) { if (f.type === 'shatter' || f.type === 'explosion' || f.type === 'shake' || f.type === 'punch' || f.type === 'spin') continue; const fn = RAS[f.type]; if (fn) pic = fn(pic, f, env) || pic; }
     c.save();
     if (sh) { const [env, burst] = shakeEnv(sh, tl), amt = sh.amount * env, s = Math.floor(tl * sh.speed) + burst * 101, t = tl * sh.speed + burst * 101; if (amt > 0) c.translate((rand(s, 3) * (1 - (t - s)) + rand(s + 1, 3) * (t - s) - 0.5) * 2 * amt, (rand(s, 9) * (1 - (t - s)) + rand(s + 1, 9) * (t - s) - 0.5) * 2 * amt); }
     if (fire) { const [fx, fy] = fireShake(fire, tl); c.translate(fx, fy); }
+    // meme effects that move the whole clip: Zoom Punch (a quick crash zoom that eases back) and Dizzy Spin
+    list.forEach((f) => {
+      if (f.type === 'punch') { const every = Math.max(0.1, f.every || 0.5), t0 = tl - f.at; if (t0 >= 0) { const n = f.repeat ? Math.floor(t0 / every) : 0, u = (t0 - n * every) / Math.max(0.05, f.dur); if (u >= 0 && u <= 1) { const env2 = u < 0.15 ? u / 0.15 : 1 - ease((u - 0.15) / 0.85); const z = 1 + (f.amount - 1) * env2; c.scale(z, z); } } }
+      else if (f.type === 'spin') c.rotate(f.wobble ? Math.sin(tl * f.speed * Math.PI * 2) * f.angle * Math.PI / 180 : tl * f.speed * Math.PI * 2);
+    });
     let whole = true; if (ex) whole = explode(c, pic, ex, env) === 'whole';
     if (whole) c.drawImage(pic, 0, 0, pic.width, pic.height, -W / 2, -H / 2, W, H);
     if (fire) fireball(c, fire, env);

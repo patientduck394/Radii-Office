@@ -113,11 +113,14 @@
     }
     o.appendChild(s);
   }
-  function guidesShow(lines) { var g = $('guides'); g.textContent = ''; lines.forEach(function (l) { var d = el('div', 'gl ' + l[0]); d.style[l[0] === 'v' ? 'left' : 'top'] = l[1] + 'px'; g.appendChild(d); }); }
+  // the pink snap lines: shown only while something is being dragged. They are wiped when the drag ends for any reason (a lost pointer, a key press, a redraw, or just time passing with no drag).
+  var dragging = false, guideT = 0;
+  function guidesShow(lines) { var g = $('guides'); g.textContent = ''; clearTimeout(guideT); lines.forEach(function (l) { var d = el('div', 'gl ' + l[0]); d.style[l[0] === 'v' ? 'left' : 'top'] = l[1] + 'px'; g.appendChild(d); }); if (lines.length) guideT = setTimeout(function () { if (!dragging) guidesShow([]); }, 900); }
+  ['pointerup', 'pointercancel', 'blur', 'keydown', 'pointerdown'].forEach(function (t) { window.addEventListener(t, function () { if (t === 'pointerdown' || !dragging) guidesShow([]); else if (t === 'pointerup' || t === 'pointercancel' || t === 'blur') setTimeout(function () { dragging = false; guidesShow([]); }, 0); }, true); });
 
   // ---------- pointer work: move, resize, rotate, marquee ----------
   function pt(ev) { var r = $('page').getBoundingClientRect(); return { x: (ev.clientX - r.left) / Z, y: (ev.clientY - r.top) / Z }; }
-  function drag(onMove, onEnd) { var mv = function (e) { onMove(e); }, up = function (e) { document.removeEventListener('pointermove', mv, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); if (onEnd) onEnd(e); }; document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true); }
+  function drag(onMove, onEnd) { dragging = true; var mv = function (e) { onMove(e); }, up = function (e) { dragging = false; document.removeEventListener('pointermove', mv, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); try { if (onEnd) onEnd(e); } finally { guidesShow([]); } }; document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true); }
   function snapMove(list, dx, dy, start) {
     var p = pg(), thr = 6 / Z, b = { x: start.x + dx, y: start.y + dy, w: start.w, h: start.h }, xs = [], ys = [], lines = [];
     xs.push(0, p.w / 2, p.w); ys.push(0, p.h / 2, p.h);
