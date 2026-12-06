@@ -447,8 +447,32 @@
     P().clips.push(b); sel = b.id; commit(); buildTimeline(); renderInspector(); renderNow();
   }
   function dupClip() { const c = selClip(); if (!c) return; const b = JSON.parse(JSON.stringify(c)); b.id = V.uid(); b.start = c.start + c.dur; b.track = pickTrack(c.type, b.start, b.dur); P().clips.push(b); sel = b.id; commit(); buildTimeline(); renderInspector(); renderNow(); }
+  // ---------- copy, cut and paste: the clip is kept in the browser's own storage (with its picture, video or sound), so it can be pasted in this video or in any other one ----------
+  const clipDB = () => new Promise((ok, no) => { const r = indexedDB.open('vida-clipboard', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const clipPut = (v) => clipDB().then((db) => new Promise((ok, no) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, 'clip'); t.oncomplete = () => ok(); t.onerror = () => no(t.error); }));
+  const clipGet = () => clipDB().then((db) => new Promise((ok, no) => { const q = db.transaction('kv', 'readonly').objectStore('kv').get('clip'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }));
+  async function copyClip(cut) {
+    const c = selClip(); if (!c) { toast('Select a clip first'); return; }
+    const a2 = c.asset ? V.assets[c.asset] : null, rec = { v: 1, clip: JSON.parse(JSON.stringify(c)), asset: a2 ? { id: a2.id, name: a2.name, type: a2.type, w: a2.w, h: a2.h, dur: a2.dur, blob: a2.blob } : null, from: P().name || '', at: Date.now() };
+    try { await clipPut(rec); } catch (e) { toast('This browser would not keep the copied clip'); return; }
+    toast((cut ? 'Cut ' : 'Copied ') + (c.name || c.type) + '. Press Ctrl+V to paste it here or in another video'); if (cut) delClip(); refreshPasteBtn();
+  }
+  async function pasteClip() {
+    let rec = null; try { rec = await clipGet(); } catch (e) { /* no storage */ }
+    if (!rec || !rec.clip) { toast('Copy a clip first (Ctrl+C)'); return; }
+    const b = JSON.parse(JSON.stringify(rec.clip)); b.id = V.uid(); if (b.fxs) b.fxs.forEach((f) => { f.id = V.uid(); });
+    if (rec.asset && rec.asset.blob) {
+      let have = V.assets[rec.asset.id];
+      if (!have || have.name !== rec.asset.name) { const na = { id: V.uid(), name: rec.asset.name, type: rec.asset.type, blob: rec.asset.blob, url: URL.createObjectURL(rec.asset.blob), w: rec.asset.w, h: rec.asset.h, dur: rec.asset.dur }; V.assets[na.id] = na; V.store.saveAsset(na); if (na.type === 'video') thumbOf(na).then(() => { renderLeft(); buildTimeline(); }); have = na; renderLeft(); }
+      b.asset = have.id;
+    } else if (b.asset) { toast('The picture or video of that clip is not available here'); return; }
+    b.start = Math.max(0, T); b.track = pickTrack(b.type, b.start, b.dur); P().clips.push(b); sel = b.id; commit(); buildTimeline(); renderInspector(); renderNow(); toast('Pasted ' + (b.name || b.type) + ' at the playhead');
+  }
+  const refreshPasteBtn = () => { clipGet().then((r) => { const pb = document.getElementById('paste'); if (pb) { pb.disabled = !(r && r.clip); pb.title = r && r.clip ? 'Paste ' + (r.clip.name || r.clip.type) + ' at the playhead (Ctrl+V)' : 'Nothing copied yet (select a clip and press Ctrl+C)'; } }).catch(() => { }); };
   function delClip() { const c = selClip(); if (!c) return; V.dropMedia(c.id); P().clips = P().clips.filter((x) => x.id !== c.id); sel = null; commit(); buildTimeline(); renderInspector(); renderNow(); }
   $('split').onclick = splitAt; $('dup').onclick = dupClip; $('del').onclick = delClip;
+  V.ICONS.paste = '<path d="M9 4h6v3H9zM7 6H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-1"/><path d="M9 13h6M9 17h4"/>'; V.ICONS.cut = '<circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.6L20 17M8.2 16.4L20 7"/>';
+  { const cb = $('copy'), cu = $('cut'), pb = $('paste'); cb.innerHTML = V.icon('copy'); cu.innerHTML = V.icon('cut'); pb.innerHTML = V.icon('paste'); cb.onclick = () => copyClip(false); cu.onclick = () => copyClip(true); pb.onclick = pasteClip; refreshPasteBtn(); addEventListener('focus', refreshPasteBtn); }
   // the timeline height
   $('vsplit').addEventListener('pointerdown', (e) => { const h0 = $('timeline').getBoundingClientRect().height, y0 = e.clientY; const mv = (ev) => { document.documentElement.style.setProperty('--tlh', clamp(h0 + (y0 - ev.clientY) + 18, 150, innerHeight - 260) + 'px'); sizeStage(); drawOverlay(); }; const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
 
@@ -477,7 +501,7 @@
       const p = P(); rbody.appendChild(el('div', 'h', 'Project')); rbody.appendChild(el('p', 'note', 'Nothing is selected. Click a clip on the timeline or an object in the preview to edit it.'));
       rbody.appendChild(fr('Size', el('span', 'dim', p.w + ' × ' + p.h))); rbody.appendChild(fr('Frame rate', el('span', 'dim', p.fps + ' fps'))); rbody.appendChild(fr('Length', el('span', 'dim', fmt(V.endTime()))));
       const b = el('button', 'btn', V.icon('size') + 'Canvas settings'); b.onclick = canvasDialog; rbody.appendChild(b);
-      rbody.appendChild(el('div', 'h', 'Shortcuts')); rbody.appendChild(el('p', 'note', 'Space play or pause. S split at the playhead. Left and Right step a frame (hold Shift for a second). Delete removes the clip. Ctrl+D duplicates. Ctrl+Z undoes. In the preview, drag to move, use the corners to scale and the orange dot to rotate.'));
+      rbody.appendChild(el('div', 'h', 'Shortcuts')); rbody.appendChild(el('p', 'note', 'Space play or pause. S split at the playhead. Left and Right step a frame (hold Shift for a second). Delete removes the clip. Ctrl+D duplicates. Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste a clip, even into another video. Ctrl+Z undoes. In the preview, drag to move, use the corners to scale and the orange dot to rotate.'));
       return;
     }
     const nameRow = el('div', 'h', V.icon(c.type === 'solid' ? 'solid' : c.type) + ' ' + esc(c.type) + ' clip'); nameRow.style.display = 'flex'; nameRow.style.gap = '6px'; nameRow.style.alignItems = 'center'; rbody.appendChild(nameRow);
@@ -508,9 +532,15 @@
   }
   function refreshKeyList() {
     const s = document.getElementById('kfsec'), c = selClip(); if (!s || !c) return; Array.from(s.querySelectorAll('.kfrow, .note')).forEach((n) => n.remove()); let any = false;
-    Object.keys(c.kf || {}).forEach((pr) => c.kf[pr].forEach((k) => { any = true; const r = el('div', 'kfrow'); r.appendChild(el('span', '', V.PROPS[pr].label.replace('Position ', ''))); const tn = num(r2(k.t + c.start), (x) => { const tw = V.twinKey(c, pr, k), nt = Math.max(0, x - c.start); k.t = nt; c.kf[pr].sort((a, b) => a.t - b.t); if (tw) { tw.t = nt; c.kf[V.TWIN[pr]].sort((a, b) => a.t - b.t); } buildTimeline(); touchC(); }, { step: 0.05 }); tn.style.height = '24px'; tn.style.width = '100%'; r.appendChild(tn);
-      const rt = el('div', 'ctl'); const vn = num(r2(k.v), (x) => { k.v = x; touchC(); }, { step: V.PROPS[pr].step }); vn.style.height = '24px'; vn.style.width = '58px'; const gb = el('button', 'egb'); gb.title = 'Open the easing graph'; gb.appendChild(miniCurve(k)); gb.onclick = () => easeDialog(c, pr, k); rt.appendChild(gb); rt.appendChild(vn); rt.appendChild(easePick(k.e, (e) => { k.e = e; const tw = V.twinKey(c, pr, k); if (tw) { tw.e = e; tw.ep = k.ep ? JSON.parse(JSON.stringify(k.ep)) : null; } gb.replaceChildren(miniCurve(k)); touchC(); })); r.appendChild(rt);
-      const x = el('button', 'x', V.icon('x')); x.title = 'Delete this keyframe'; x.onclick = () => { V.delKey(c, pr, k); buildTimeline(); touchC(); renderInspector(); }; r.appendChild(x); s.appendChild(r); }));
+    Object.keys(c.kf || {}).forEach((pr) => c.kf[pr].forEach((k) => {
+      any = true; const r = el('div', 'kfrow kfc'), hd = el('div', 'kfh'), bd = el('div', 'kfb');
+      hd.appendChild(el('b', 'kfn', V.PROPS[pr].label.replace('Position ', '')));
+      const tn = num(r2(k.t + c.start), (x) => { const tw = V.twinKey(c, pr, k), nt = Math.max(0, x - c.start); k.t = nt; c.kf[pr].sort((a, b) => a.t - b.t); if (tw) { tw.t = nt; c.kf[V.TWIN[pr]].sort((a, b) => a.t - b.t); } buildTimeline(); touchC(); }, { step: 0.05 }); tn.style.height = '26px'; tn.style.width = '62px'; const tw2 = el('span', 'kft'); tw2.append(el('i', '', 'at'), tn, el('i', '', 's')); hd.appendChild(el('span', 'sp')); hd.appendChild(tw2);
+      const x = el('button', 'x', V.icon('x')); x.title = 'Delete this keyframe'; x.onclick = () => { V.delKey(c, pr, k); buildTimeline(); touchC(); renderInspector(); }; hd.appendChild(x);
+      const vn = num(r2(k.v), (x2) => { k.v = x2; touchC(); }, { step: V.PROPS[pr].step }); vn.style.height = '32px'; vn.title = 'Value at this keyframe';
+      const gb = el('button', 'egb'); gb.title = 'Open the easing graph'; gb.appendChild(miniCurve(k)); gb.onclick = () => easeDialog(c, pr, k);
+      bd.appendChild(vn); bd.appendChild(easePick(k.e, (e) => { k.e = e; const tw = V.twinKey(c, pr, k); if (tw) { tw.e = e; tw.ep = k.ep ? JSON.parse(JSON.stringify(k.ep)) : null; } gb.replaceChildren(miniCurve(k)); touchC(); })); bd.appendChild(gb); r.appendChild(hd); r.appendChild(bd); s.appendChild(r);
+    }));
     if (!any) s.appendChild(el('p', 'note', 'No keyframes yet. Click an orange diamond next to a Transform value.'));
   }
   function refreshInspectorValues(force) { if (!force && document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && rbody.contains(document.activeElement)) { valueRefs.forEach((f) => f()); return; } valueRefs.forEach((f) => f()); }
@@ -688,6 +718,7 @@
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || exporting || !$('modal').hidden) return;
     const mod = e.ctrlKey || e.metaKey, k = e.key;
     if (k === ' ') { e.preventDefault(); play(); } else if (mod && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? $('redo').click() : $('undo').click(); } else if (mod && k.toLowerCase() === 'y') { e.preventDefault(); $('redo').click(); }
+    else if (mod && k.toLowerCase() === 'c') { e.preventDefault(); copyClip(false); } else if (mod && k.toLowerCase() === 'x') { e.preventDefault(); copyClip(true); } else if (mod && k.toLowerCase() === 'v') { e.preventDefault(); pasteClip(); }
     else if (mod && k.toLowerCase() === 'd') { e.preventDefault(); dupClip(); } else if (k === 's' || k === 'S') { if (!mod) splitAt(); } else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); delClip(); }
     else if (k === 'ArrowLeft') { e.preventDefault(); pause(); seek(T - (e.shiftKey ? 1 : 1 / P().fps)); } else if (k === 'ArrowRight') { e.preventDefault(); pause(); seek(T + (e.shiftKey ? 1 : 1 / P().fps)); } else if (k === 'Home') { pause(); seek(0); } else if (k === 'End') { pause(); seek(V.endTime()); }
   });
