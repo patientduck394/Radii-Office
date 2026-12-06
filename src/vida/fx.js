@@ -39,7 +39,8 @@
     fx_spin: '<path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4"/>',
     fx_emoji: '<circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 3 3 4 3s3-1 4-3M9 9.5h.01M15 9.5h.01"/>',
     fx_thresh: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
-    fx_censor: '<rect x="3" y="9" width="18" height="6" rx="1" fill="currentColor"/>'
+    fx_censor: '<rect x="3" y="9" width="18" height="6" rx="1" fill="currentColor"/>',
+    fx_wiggle: '<rect x="3" y="3" width="6" height="17" rx="1.5"/><rect x="12" y="11" width="9" height="9" rx="1.5"/>'
   });
 
   // ---------- the catalog: what each effect is called and which settings it has ----------
@@ -64,6 +65,7 @@
     emojirain: { name: 'Emoji Rain', icon: 'fx_emoji', group: 'Meme', desc: 'Emojis fall, float up or bounce all over the clip. Type any emojis you like.', ps: [T('emoji', 'Emojis', '😂💀🔥', 30), N('count', 'How many', 1, 80, 1, 24), N('size', 'Size (%)', 3, 40, 1, 10), N('speed', 'Speed', 0, 10, 0.1, 2.5), S('mode', 'Motion', [['fall', 'Fall down'], ['rise', 'Float up'], ['bounce', 'Bounce']], 'fall')] },
     punch: { name: 'Zoom Punch', icon: 'fx_punch', group: 'Meme', desc: 'A sudden crash zoom that snaps in and eases back. Repeat it to pulse to the beat.', ps: [N('at', 'First punch at (s)', 0, 60, 0.05, 1), N('amount', 'Zoom', 1, 3, 0.01, 1.4), N('dur', 'Length (s)', 0.05, 2, 0.01, 0.35), B('repeat', 'Repeat', false), N('every', 'Every (s)', 0.1, 10, 0.05, 0.5)] },
     spin: { name: 'Dizzy Spin', icon: 'fx_spin', group: 'Meme', desc: 'The whole clip turns around and around (or wobbles from side to side).', ps: [N('speed', 'Turns per second', -3, 3, 0.05, 0.5), B('wobble', 'Wobble instead of spinning', false), N('angle', 'Wobble angle', 1, 45, 1, 12)] },
+    wiggle: { name: 'Wiggle', icon: 'fx_wiggle', group: 'Meme', desc: 'The clip pops tall, then pops back down wide and a little lower, again and again. Every pop eases out (a cubic-out curve), so it snaps fast and settles soft.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 0), N('speed', 'Wiggles per second', 0.5, 10, 0.1, 2.5), N('amount', 'Stretch', 0, 1, 0.01, 0.35), N('shift', 'Move down when wide (%)', 0, 15, 0.1, 3), S('anchor', 'Stands on', [['bottom', 'The ground (bottom edge)'], ['center', 'The middle']], 'bottom'), N('times', 'Stops after (0 = never)', 0, 60, 1, 0)] },
     censor: { name: 'Censor', icon: 'fx_censor', group: 'Meme', desc: 'A black bar or blocky pixels over one spot, for things that should not be seen.', ps: [S('style', 'Kind', [['bar', 'Black bar'], ['pixel', 'Pixels']], 'bar'), N('x', 'Across (%)', 0, 100, 1, 50), N('y', 'Down (%)', 0, 100, 1, 50), N('w', 'Width (%)', 5, 100, 1, 40), N('h', 'Height (%)', 3, 60, 1, 12)] },
     explosion: { name: 'Explosion', icon: 'fx_fire', group: 'Break', desc: 'Rings of fire burst out from the middle and grow outward, flames flood the picture, then burn out. The clip stays whole underneath.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.6, 8, 0.05, 2.4), B('twin', 'Two explosions (off = just one)', true), Nw('rings', 'Rings (more = longer blast)', 1, 5, 1, 3, (g) => g.twin !== false), N('power', 'Size', 0.3, 2.5, 0.05, 1), N('intensity', 'Brightness', 0.2, 1.6, 0.05, 1), N('seed', 'Look (pick a number)', 1, 99, 1, 7), B('flash', 'Bright core', true), B('shock', 'Shock ring', true), N('shake', 'Camera shake (px)', 0, 40, 1, 8), B('repeat', 'Repeat the explosion', false), Nw('every', 'Repeat every (s)', 0.3, 30, 0.1, 3, (g) => !!g.repeat), Nw('times', 'How many times (0 = until the clip ends)', 0, 50, 1, 0, (g) => !!g.repeat)] },
     shatter: { name: 'Shatter', icon: 'fx_boom', group: 'Break', desc: 'The clip breaks into square pieces that fly out (or come back together).', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.2, 6, 0.05, 1.4), N('cols', 'Pieces across', 4, 28, 1, 14), N('power', 'Power', 0.2, 3, 0.05, 1.2), N('spin', 'Spin', 0, 3, 0.05, 1), N('gravity', 'Gravity', 0, 2, 0.05, 0.6), B('flash', 'Flash', true), B('shock', 'Shock ring', true), S('mode', 'Direction', [['out', 'Blow apart'], ['in', 'Come together']], 'out')] },
@@ -83,7 +85,7 @@
     shadow: { name: 'Drop Shadow', icon: 'fx_shadow', group: 'Edge', desc: 'A soft shadow under the clip.', ps: [N('x', 'Across', -120, 120, 1, 14), N('y', 'Down', -120, 120, 1, 18), N('blur', 'Blur', 0, 80, 1, 18), C('color', 'Color', '#000000'), N('opacity', 'Opacity', 0, 1, 0.01, 0.55)] },
     outline: { name: 'Outline', icon: 'fx_outline', group: 'Edge', desc: 'A colored border around the shape of the clip.', ps: [N('width', 'Width (px)', 1, 40, 1, 6), C('color', 'Color', '#22d3ee')] }
   };
-  V.FX_ORDER = ['memetext', 'deepfry', 'vhs', 'wasted', 'triggered', 'shades', 'bulge', 'speedlines', 'rainbow', 'threshold', 'emojirain', 'punch', 'spin', 'censor', 'explosion', 'shatter', 'cutout', 'chroma', 'glitch', 'rgbsplit', 'pixelate', 'glow', 'vignette', 'grain', 'duotone', 'mirror', 'wave', 'shake', 'flash', 'shadow', 'outline'];
+  V.FX_ORDER = ['memetext', 'deepfry', 'vhs', 'wasted', 'triggered', 'shades', 'bulge', 'speedlines', 'rainbow', 'threshold', 'emojirain', 'punch', 'spin', 'wiggle', 'censor', 'explosion', 'shatter', 'cutout', 'chroma', 'glitch', 'rgbsplit', 'pixelate', 'glow', 'vignette', 'grain', 'duotone', 'mirror', 'wave', 'shake', 'flash', 'shadow', 'outline'];
   V.fxNew = (type, clip) => { const d = V.FX[type], f = { id: V.uid(), type: type, on: true }; d.ps.forEach((p) => { f[p.k] = p.def; }); if (d.pts) f.pts = []; if ((type === 'explosion' || type === 'shatter' || type === 'wasted' || type === 'shades' || type === 'punch') && clip) f.at = Math.round(Math.min(1, Math.max(0.1, clip.dur * 0.4)) * 20) / 20; if (type === 'flash' && clip) f.at = Math.round(clip.dur * 0.3 * 20) / 20; return f; };
   V.fxActive = (clip) => (clip.fxs && clip.fxs.length ? clip.fxs.filter((f) => f.on !== false && !f._skip && V.FX[f.type]) : []);
 
@@ -389,13 +391,22 @@
     sizeSlots(Math.ceil(W * k), Math.ceil(H * k));
     let pic = slots[0], x = wipe(pic); x.setTransform(k, 0, 0, k, pic.width / 2, pic.height / 2); paint(x); x.setTransform(1, 0, 0, 1, 0, 0);
     const env = { k, W, H, sz, tl, clip };
-    for (const f of list) { if (f.type === 'shatter' || f.type === 'explosion' || f.type === 'shake' || f.type === 'punch' || f.type === 'spin') continue; const fn = RAS[f.type]; if (fn) pic = fn(pic, f, env) || pic; }
+    for (const f of list) { if (f.type === 'shatter' || f.type === 'explosion' || f.type === 'shake' || f.type === 'punch' || f.type === 'spin' || f.type === 'wiggle') continue; const fn = RAS[f.type]; if (fn) pic = fn(pic, f, env) || pic; }
     c.save();
     if (sh) { const [env, burst] = shakeEnv(sh, tl), amt = sh.amount * env, s = Math.floor(tl * sh.speed) + burst * 101, t = tl * sh.speed + burst * 101; if (amt > 0) c.translate((rand(s, 3) * (1 - (t - s)) + rand(s + 1, 3) * (t - s) - 0.5) * 2 * amt, (rand(s, 9) * (1 - (t - s)) + rand(s + 1, 9) * (t - s) - 0.5) * 2 * amt); }
     if (fire) { const [fx, fy] = fireShake(fire, tl); c.translate(fx, fy); }
     // meme effects that move the whole clip: Zoom Punch (a quick crash zoom that eases back) and Dizzy Spin
     list.forEach((f) => {
       if (f.type === 'punch') { const every = Math.max(0.1, f.every || 0.5), t0 = tl - f.at; if (t0 >= 0) { const n = f.repeat ? Math.floor(t0 / every) : 0, u = (t0 - n * every) / Math.max(0.05, f.dur); if (u >= 0 && u <= 1) { const env2 = u < 0.15 ? u / 0.15 : 1 - ease((u - 0.15) / 0.85); const z = 1 + (f.amount - 1) * env2; c.scale(z, z); } } }
+      else if (f.type === 'wiggle') {
+        // tall <-> wide, each pop easing out (cubic out): tall = thin and stretched up, wide = squashed, fat and a little lower. The clip stands on its bottom edge (or its middle).
+        const t0 = tl - (f.at || 0); if (t0 >= 0) {
+          const half = 0.5 / Math.max(0.1, f.speed), a = f.amount, tall = [1 - a * 0.35, 1 + a, 0], wide = [1 + a * 0.5, 1 - a * 0.55, (f.shift || 0) / 100 * sz.h], neutral = [1, 1, 0], last = f.times > 0 ? f.times * 2 : 0;
+          const k = Math.floor(t0 / half); let from, to;
+          if (last && k > last) { from = null; } else if (last && k === last) { from = (last % 2 ? tall : wide); to = neutral; } else { from = k === 0 ? neutral : (k % 2 ? tall : wide); to = k % 2 ? wide : tall; }
+          if (from) { const u = ease(clamp((t0 - k * half) / half, 0, 1)), sx = from[0] + (to[0] - from[0]) * u, sy = from[1] + (to[1] - from[1]) * u, dy = from[2] + (to[2] - from[2]) * u, foot = f.anchor === 'center' ? 0 : sz.h / 2; c.translate(0, foot + dy); c.scale(sx, sy); c.translate(0, -foot); }
+        }
+      }
       else if (f.type === 'spin') c.rotate(f.wobble ? Math.sin(tl * f.speed * Math.PI * 2) * f.angle * Math.PI / 180 : tl * f.speed * Math.PI * 2);
     });
     let whole = true; if (ex) whole = explode(c, pic, ex, env) === 'whole';
