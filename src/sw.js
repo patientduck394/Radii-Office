@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '2d121fa96eb3';
+const VERSION = '956a5d6a714e';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","b5131e2677"],
@@ -524,18 +524,19 @@ const CORE = [["/","b5131e2677"],
   ["/overshare-link.js?v=20261329a","6b5212db3a"],
   ["/palette/","982f25b00b"],
   ["/palette/index.html","982f25b00b"],
-  ["/pally/","5426686040"],
-  ["/pally/app.js?v=5","ef8b4b2382"],
+  ["/pally/","1a12905ac9"],
+  ["/pally/app.js?v=6","c7e2fd8f65"],
   ["/pally/apple-touch-icon.png","8d0e11e346"],
   ["/pally/bg.js?v=1","25df8e14a8"],
   ["/pally/bgremove.js?v=1","f4730ed5d3"],
+  ["/pally/create.js?v=1","88b67ab152"],
   ["/pally/favicon-96.png?v=3","a842b9e754"],
   ["/pally/favicon.svg","3f961ed0c3"],
   ["/pally/favicon.svg?v=3","3f961ed0c3"],
-  ["/pally/index.html","5426686040"],
+  ["/pally/index.html","1a12905ac9"],
   ["/pally/manifest.json","d3ec4398b1"],
   ["/pally/render.js?v=2","ee93d70f7d"],
-  ["/pally/style.css?v=12","e9e60ab700"],
+  ["/pally/style.css?v=13","043c4528d8"],
   ["/pally/templates.js?v=2","54ae7ca07d"],
   ["/peeker/","bb249d80d6"],
   ["/peeker/apple-touch-icon.png?v=20261331a","15202393f8"],
@@ -574,7 +575,7 @@ const CORE = [["/","b5131e2677"],
   ["/phosphor/radii-file.js?v=20261231a","8580a05212"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
-  ["/plume/Plume.zip","b5bf61066c"],
+  ["/plume/Plume.zip","01fd81d897"],
   ["/poolside-site.css?v=20261328q","087e22c9bc"],
   ["/products.html","7204abcf16"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],

@@ -357,11 +357,25 @@
   ICON.home = '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'; ICON.folder = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'; ICON.fontA = '<path d="M5 19l5-14 5 14M7 14h6M17 9h3M18.5 9v10"/>'; ICON.search = '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'; ICON.x = '<path d="M6 6l12 12M18 6L6 18"/>';
   var homeView = 'home', homeQ = '', homeFresh = true;
   function ago(t) { var s = Math.max(1, (Date.now() - t) / 1000); if (s < 60) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago'; return Math.round(s / 86400) + ' d ago'; }
-  var HUES = [['#22d3ee', '#0891b2'], ['#38bdf8', '#2563eb'], ['#fb923c', '#ea580c'], ['#67e8f9', '#06b6d4'], ['#60a5fa', '#1d4ed8'], ['#fdba74', '#f97316']];
-  function typeTile(s, i) {
-    var b = el('button', 'ht'), k = 44 / Math.max(s[1], s[2]), w = Math.max(14, Math.round(s[1] * k)), h = Math.max(14, Math.round(s[2] * k)), c = HUES[i % HUES.length];
-    b.type = 'button'; b.innerHTML = '<span class="hti"><svg viewBox="0 0 56 56"><defs><linearGradient id="hg' + i + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs><rect x="' + (28 - w / 2) + '" y="' + (28 - h / 2) + '" width="' + w + '" height="' + h + '" rx="4" fill="url(#hg' + i + ')"/><path d="M' + (28 - w / 2 + 5) + ' ' + (28 - h / 2 + 8) + 'h' + Math.max(4, w - 14) + 'M' + (28 - w / 2 + 5) + ' ' + (28 - h / 2 + 14) + 'h' + Math.max(3, (w - 14) / 2) + '" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/></svg></span><span class="htn">' + esc(s[0]) + '</span>';
+  // a size tile: a detailed little picture of the design (see create.js), its name and its size
+  function typeTile(s, i, kind) {
+    var b = el('button', 'ht');
+    b.type = 'button'; b.title = s[0] + ' (' + s[1] + ' x ' + s[2] + ' px)'; b.innerHTML = '<span class="hti">' + PallyCreate.art(kind || 'generic', s[1], s[2], i) + '</span><b>' + esc(s[0]) + '</b><small>' + s[1] + ' × ' + s[2] + ' px</small>';
     b.addEventListener('click', function () { newDesign(s[1], s[2]); }); return b;
+  }
+  // start from one of your pictures: the page takes the picture's shape and the picture fills it
+  function pickPhoto() {
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.addEventListener('change', function () {
+      var f = inp.files[0]; if (!f) return; var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 4000 / Math.max(im.width, im.height)), w = Math.max(50, Math.round(im.width * k)), h = Math.max(50, Math.round(im.height * k)); URL.revokeObjectURL(url);
+        applySize(w, h, true);
+        readImage(f).then(function () { var p = pg(), e = p.els[p.els.length - 1]; if (e && e.type === 'image') { e.x = 0; e.y = 0; e.w = p.w; e.h = p.h; } hist = [snap()]; hpos = 0; renderAll(); fit(); changed(); });
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); alert('That file could not be opened as a picture.'); }; im.src = url;
+    });
+    inp.click();
   }
   function newDesign(w, h, tpl) { applySize(w, h, true); if (tpl) { doc.name = tpl[0]; $('title').value = doc.name; doc.pages[0] = Object.assign(tpl[2](w, h), { id: doc.pages[0].id }); } hideHome(); hist = [snap()]; hpos = 0; renderAll(); fit(); changed(); }
   function designCard(d) {
@@ -376,22 +390,35 @@
   }
   function renderHome() {
     var H = $('home'), q = homeQ.trim().toLowerCase();
-    var items = [['create', 'Create', 'plus'], ['home', 'Home', 'home'], ['projects', 'Projects', 'folder'], ['templates', 'Templates', 'templates'], ['fonts', 'Fonts', 'fontA']];
-    H.innerHTML = ''; var rail = el('nav', 'hrail');
-    items.forEach(function (t) { var b = el('button', (homeView === t[0] ? 'on ' : '') + (t[0] === 'create' ? 'mk' : ''), '<span class="ri">' + ico(t[2]) + '</span><span>' + t[1] + '</span>'); b.type = 'button'; b.addEventListener('click', function () { if (t[0] === 'create') sizeDialog(true); else if (t[0] === 'fonts') RadiiFonts.dialog(); else { homeView = t[0]; renderHome(); } }); rail.appendChild(b); });
+    H.innerHTML = ''; var rail = el('nav', 'hrail'), CC = PallyCreate.CATS;
+    var railBtn = function (on, hue, iconHtml, label, fn) { var b = el('button', on ? 'on' : '', '<span class="ri hue' + hue + '">' + iconHtml + '</span><span class="rl">' + label + '</span>'); b.type = 'button'; b.addEventListener('click', fn); rail.appendChild(b); };
+    CC.forEach(function (c) { var on = c.id === 'foryou' ? (homeView === 'home') : homeView === 'cat:' + c.id; railBtn(on, c.hue, PallyCreate.icon(c.icon), c.name, function () { if (c.action === 'custom') sizeDialog(true); else if (c.action === 'upload') pickPhoto(); else { homeView = c.id === 'foryou' ? 'home' : 'cat:' + c.id; homeFresh = true; renderHome(); } }); });
+    rail.appendChild(el('hr', 'hsep'));
+    [['projects', 'Projects', 'folder', 1], ['templates', 'Templates', 'templates', 3], ['fonts', 'Fonts', 'fontA', 5]].forEach(function (t) { railBtn(homeView === t[0], t[3], ico(t[2]), t[1], function () { if (t[0] === 'fonts') RadiiFonts.dialog(); else { homeView = t[0]; homeFresh = true; renderHome(); } }); });
     var main = el('main', 'hmain'), hero = el('div', 'hhero');
     hero.innerHTML = '<h1>What will you <i>Pally</i> today?</h1>';
     var pills = el('div', 'hpills'); [['home', 'Home', 'home'], ['templates', 'Templates', 'templates']].forEach(function (t) { var b = el('button', 'hp' + (homeView === t[0] || (homeView === 'projects' && t[0] === 'home') ? ' on' : ''), ico(t[2]) + t[1]); b.type = 'button'; b.addEventListener('click', function () { homeView = t[0]; homeFresh = true; renderHome(); }); pills.appendChild(b); }); hero.appendChild(pills);
     var sb = el('label', 'hsearch', ico('search')); var inp = el('input'); inp.type = 'search'; inp.placeholder = 'Search designs, sizes and templates'; inp.value = homeQ; inp.setAttribute('aria-label', 'Search'); sb.appendChild(inp); hero.appendChild(sb);
     inp.addEventListener('input', function () { homeQ = inp.value; var pos = inp.selectionStart; renderHome(); var n = $('home').querySelector('.hsearch input'); n.focus(); n.setSelectionRange(pos, pos); });
     main.appendChild(hero); var body = el('div', 'hbody');
-    var sizes = PL.SIZES.map(function (s, i) { return [s, i]; }).filter(function (p) { return !q || p[0][0].toLowerCase().indexOf(q) >= 0; });
+    var flat = []; PallyCreate.CATS.forEach(function (c) { (c.sizes || []).forEach(function (z) { if (!flat.some(function (f) { return f.z[0] === z[0] && f.z[1] === z[1] && f.z[2] === z[2]; })) flat.push({ z: z, cat: c }); }); });
+    var POP = ['Presentation 16:9', 'Instagram post', 'Instagram story', 'YouTube thumbnail', 'Poster', 'Flyer', 'Business card', 'A4 document', 'Facebook cover', 'Postcard', 'Résumé', 'Photo 6 x 4', 'Whiteboard', 'Chart'];
+    var sizes = q ? flat.filter(function (f) { return f.z[0].toLowerCase().indexOf(q) >= 0 || f.cat.name.toLowerCase().indexOf(q) >= 0; }) : POP.map(function (n) { return flat.filter(function (f) { return f.z[0] === n; })[0]; }).filter(Boolean);
     var mine = designs.slice().sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); }).filter(function (d) { return !q || (d.name || '').toLowerCase().indexOf(q) >= 0; });
     var tpls = PL.TEMPLATES.filter(function (t) { return !q || t[0].toLowerCase().indexOf(q) >= 0; });
-    if (homeView === 'templates') { body.appendChild(el('h2', '', q ? 'Templates for "' + esc(homeQ) + '"' : 'Templates')); body.appendChild(tpls.length ? tplGrid(tpls) : el('p', 'hnone', 'No templates match that.')); }
+    var cat = /^cat:/.test(homeView) ? PallyCreate.CATS.filter(function (c) { return 'cat:' + c.id === homeView; })[0] : null;
+    if (cat) {
+      body.appendChild(el('h2', '', esc(cat.name))); body.appendChild(el('p', 'hnote', esc(cat.about || '')));
+      var cz = (cat.sizes || []).filter(function (z) { return !q || z[0].toLowerCase().indexOf(q) >= 0; }), cg = el('div', 'hcg');
+      if (cat.photo && !q) { var pb = el('button', 'ht hphoto'); pb.type = 'button'; pb.innerHTML = '<span class="hti"><span class="hpu">' + PallyCreate.icon('upload') + '</span></span><b>Edit a photo</b><small>Start from your picture</small>'; pb.addEventListener('click', pickPhoto); cg.appendChild(pb); }
+      cz.forEach(function (z, i) { cg.appendChild(typeTile(z, i + 40, z[3])); });
+      body.appendChild(cg);
+      if (cat.apps && !q) { body.appendChild(el('h3', 'hsub', 'Or use another Radii Office app')); var ag = el('div', 'hag'); cat.apps.forEach(function (a) { var l = el('a', 'happ', '<span class="ri hue' + cat.hue + '">' + PallyCreate.icon(a[3]) + '</span><span><b>' + esc(a[0]) + '</b><small>' + esc(a[2]) + '</small></span>'); l.href = a[1]; ag.appendChild(l); }); body.appendChild(ag); }
+      if (!cz.length && !(cat.photo && !q)) body.appendChild(el('p', 'hnone', 'No sizes match that.'));
+    } else if (homeView === 'templates') { body.appendChild(el('h2', '', q ? 'Templates for "' + esc(homeQ) + '"' : 'Templates')); body.appendChild(tpls.length ? tplGrid(tpls) : el('p', 'hnone', 'No templates match that.')); }
     else if (homeView === 'projects') { body.appendChild(el('h2', '', 'Your designs')); if (mine.length) { var g = el('div', 'dg'); mine.forEach(function (d) { g.appendChild(designCard(d)); }); body.appendChild(g); } else body.appendChild(el('p', 'hnone', q ? 'Nothing matches that.' : 'Nothing here yet. Press Create to start!')); }
     else {
-      if (sizes.length) { var row = el('div', 'hrow'); sizes.forEach(function (p) { row.appendChild(typeTile(p[0], p[1])); }); body.appendChild(row); }
+      if (sizes.length) { var row = el('div', 'hrow'); sizes.forEach(function (p, i) { row.appendChild(typeTile(p.z, i, p.z[3])); }); body.appendChild(row); } else if (q) body.appendChild(el('p', 'hnone', 'No sizes match that.'));
       if (!q || mine.length) { var hh = el('div', 'hh'); hh.appendChild(el('h2', '', 'Continue designing')); var sa = el('button', 'hlink', 'See all'); sa.type = 'button'; sa.addEventListener('click', function () { homeView = 'projects'; homeFresh = true; renderHome(); }); hh.appendChild(sa); body.appendChild(hh); if (mine.length) { var g2 = el('div', 'dg'); mine.slice(0, q ? 24 : 6).forEach(function (d) { g2.appendChild(designCard(d)); }); body.appendChild(g2); } else { var em = el('div', 'hempty', '<b>Your designs show up here</b><span>Pick a size above to start your first one!</span>'); body.appendChild(em); } }
       if (q && tpls.length) { body.appendChild(el('h2', '', 'Templates')); body.appendChild(tplGrid(tpls)); }
       if (!q) { var tl = el('button', 'hlink hteaser', 'Browse templates'); tl.type = 'button'; tl.addEventListener('click', function () { homeView = 'templates'; homeFresh = true; renderHome(); }); body.appendChild(tl); }   // templates are kept, one tap away under the Templates tab

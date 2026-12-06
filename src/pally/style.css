@@ -212,3 +212,20 @@ input[type=range]::-moz-range-track { height: 6px; background: linear-gradient(9
 .bgbtns { display: flex; gap: 6px; flex-wrap: wrap; }
 @media (max-width: 760px) { .bgrow { grid-template-columns: 1fr; } }
 .bgl { grid-template-columns: 1fr auto; align-items: baseline; } .bgl input { grid-column: 1 / -1; } .bgl b { float: none; }
+
+/* ---- Create list (left) and detailed size pictures: Vadivam icons in colored squircles, like a studio's "what will you make" menu ---- */
+.hrail { width: 244px; align-items: stretch; gap: 2px; padding: 16px 12px 24px; overflow-y: auto; scrollbar-width: thin; }
+.hrail button { width: 100%; display: flex; align-items: center; justify-items: initial; gap: 12px; padding: 6px 10px; border-radius: 14px; text-align: left; font-size: 15px; font-weight: 600; }
+.hrail .rl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hrail .ri, .happ .ri { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 12px -8px rgba(8, 51, 68, .6); } .hrail .ri svg, .happ .ri svg { width: 20px; height: 20px; stroke-width: 1.8; }
+.hue0 { background: linear-gradient(135deg, #22d3ee, #0891b2); } .hue1 { background: linear-gradient(135deg, #38bdf8, #2563eb); } .hue2 { background: linear-gradient(135deg, #fb923c, #ea580c); } .hue3 { background: linear-gradient(135deg, #67e8f9, #06b6d4); } .hue4 { background: linear-gradient(135deg, #60a5fa, #1d4ed8); } .hue5 { background: linear-gradient(135deg, #fdba74, #f97316); }
+.hsep { width: 80%; margin: 8px auto; border: 0; border-top: 1px dashed #bae6fd; }
+.hrow { gap: 4px; padding: 10px 0 6px; } .ht { width: 132px; gap: 4px; padding: 10px 6px 8px; border-radius: 16px; cursor: pointer; transition: background .15s, transform .18s cubic-bezier(.34, 1.56, .64, 1); text-align: center; }
+.ht:hover { background: rgba(6, 182, 212, .1); transform: translateY(-3px); } .ht .hti { display: grid; place-items: center; width: 100%; height: 80px; } .ht .hti svg { width: 96px; height: 76px; overflow: visible; }
+.ht b { font: 800 13.5px var(--font); color: #0f2a35; line-height: 1.2; } .ht small { color: #64748b; font-size: 11.5px; font-weight: 600; }
+.hcg { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; } .hcg .ht { width: auto; border: 1.5px dashed #bae6fd; background: #fff; padding: 14px 8px 12px; } .hcg .ht:hover { border-color: #22d3ee; background: #f2fdff; }
+.hphoto .hpu { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #cffafe, #ffedd5); color: #0e7490; } .hphoto .hpu svg { width: 30px; height: 30px; }
+.hnote { margin: -6px 0 16px; color: #46606b; } .hsub { margin: 28px 0 10px; font: 800 16px var(--font); color: #0f2a35; }
+.hag { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; } .happ { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px solid #bae6fd; border-radius: 16px; background: #fff; color: #0f2a35; text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .18s cubic-bezier(.34, 1.56, .64, 1); } .happ:hover { border-color: #22d3ee; box-shadow: 0 10px 22px -14px rgba(6, 182, 212, .7); transform: translateY(-2px); } .happ .ri { width: 44px; height: 44px; border-radius: 14px; } .happ small { display: block; color: #64748b; font-size: 12.5px; margin-top: 2px; }
+@media (max-width: 760px) { .hrail { width: 66px; padding: 12px 8px; } .hrail button { justify-content: center; padding: 5px; } .hrail .rl { display: none; } .ht { width: 116px; } }
+.hrail > * { flex: none; }
