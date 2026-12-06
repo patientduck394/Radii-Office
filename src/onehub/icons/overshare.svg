@@ -132,7 +132,15 @@
        x2="110.2772"
        y2="231.67477" /><clipPath
        clipPathUnits="userSpaceOnUse"
-       id="clipPath25"></clipPath><linearGradient
+       id="clipPath25"><rect
+         style="fill:none;stroke:url(#linearGradient26);stroke-width:2.402;stroke-opacity:1"
+         id="rect26"
+         width="146.41847"
+         height="146.41847"
+         x="31.790766"
+         y="75.290764"
+         rx="26.963409"
+         ry="26.963409" /></clipPath><linearGradient
        xlink:href="#linearGradient6"
        id="linearGradient26"
        gradientUnits="userSpaceOnUse"

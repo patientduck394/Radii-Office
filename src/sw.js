@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '304e47d6a39c';
+const VERSION = 'bd527c218736';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","a5d2bfcf3c"],
@@ -592,7 +592,7 @@ const CORE = [["/","a5d2bfcf3c"],
   ["/phosphor/radii-file.js?v=20261231a","8580a05212"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
-  ["/plume/Plume.zip","9c9b399ea0"],
+  ["/plume/Plume.zip","5a79fa039c"],
   ["/poolside-site.css?v=20261328q","087e22c9bc"],
   ["/products.html","79368ac94e"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],
