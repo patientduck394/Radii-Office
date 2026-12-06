@@ -726,6 +726,13 @@
     V.proj = proj; sel = null; T = 0; $('title').value = proj.name; V.hist = []; V.histI = -1; V.snap(); V.onChange('load'); V.store.saveProj();
   }
   $('break').onclick = () => { pause(); if (window.VidaGames) VidaGames.open(); };
+  // Tiv (the code editor) can show Vida in a frame or a tab and hand a .vida file over: #tiv-copy=1
+  if (/[#&]tiv-copy=1/.test(location.hash)) {
+    const ORIGINS = ['https://tiv.radii-office.com']; const tivo = /[#&]tivo=([^&]*)/.exec(location.hash); if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && tivo) ORIGINS.push(decodeURIComponent(tivo[1]));
+    let got = false;
+    addEventListener('message', (e) => { if (got || ORIGINS.indexOf(e.origin) < 0 || !e.data || e.data.type !== 'tiv-file' || typeof e.data.text !== 'string') return; got = true; try { const o = JSON.parse(e.data.text); if (o.format !== 'vida') throw 0; if (window.RadiiFonts && o.fonts) RadiiFonts.adopt(o.fonts); loadProject(o.project, o.assets || []); toast('Opened ' + String(e.data.name || 'the project') + ' from Tiv (a copy: Save writes a file)'); } catch (err) { toast('That is not a Vida project file.'); } });
+    const target = window.opener || (window.parent !== window ? window.parent : null); let n = 0; const ping = () => { if (!target || got || ++n > 60) return; ORIGINS.forEach((o) => { try { target.postMessage({ type: 'tiv-ready' }, o); } catch (er) { /* gone */ } }); setTimeout(ping, 500); }; ping();
+  }
   $('title').oninput = (e) => { P().name = e.target.value; commitSoon(); };
   $('undo').onclick = () => { V.undo(); $('title').value = P().name; }; $('redo').onclick = () => { V.redo(); $('title').value = P().name; };
 

@@ -122,6 +122,10 @@
     // a private copy: the Phosphor window that opened this page sends the file's text, and the app opens it as a new document that nothing else shares
     function privateCopy() {
         var origin = local && om ? decodeURIComponent(om[1]) : PHOSPHOR;
+        // the chat window (Phosphor) and the Tiv code editor may hand a file over; Tiv shows the app in a frame or opens it in a tab
+        var origins = [origin, 'https://tiv.radii-office.com'];
+        var tivo = /[#&]tivo=([^&]*)/.exec(location.hash);
+        if (local && tivo) origins.push(decodeURIComponent(tivo[1]));
         var got = false;
         function note(text) {
             var n = document.createElement('div');
@@ -132,7 +136,7 @@
             setTimeout(function () { n.remove(); }, 9000);
         }
         window.addEventListener('message', function (e) {
-            if (got || e.origin !== origin || !e.data || e.data.type !== 'phosphor-file' || typeof e.data.text !== 'string') return;
+            if (got || origins.indexOf(e.origin) < 0 || !e.data || e.data.type !== 'phosphor-file' || typeof e.data.text !== 'string') return;
             got = true;
             var d = e.data, tries = 0;
             var t = setInterval(function () {
@@ -145,7 +149,7 @@
                 } else if (tries > 80) { clearInterval(t); note('This app cannot open that file.'); }
             }, 250);
         });
-        function ping() { try { if (window.opener) window.opener.postMessage({ type: 'phosphor-ready' }, origin); } catch (e) { /* the chat window is gone */ } }
+        function ping() { var target = window.opener || (window.parent !== window ? window.parent : null); if (!target) return; origins.forEach(function (o) { try { target.postMessage({ type: 'phosphor-ready' }, o); } catch (e) { /* the other window is gone */ } }); }
         var n = 0;
         ping();
         var iv = setInterval(function () { if (got || ++n > 60) { clearInterval(iv); return; } ping(); }, 500);
