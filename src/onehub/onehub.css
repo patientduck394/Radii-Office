@@ -86,3 +86,61 @@ input[type=search], input[type=text], input[type=url], input[type=number], input
 .paint { display: grid; grid-template-rows: auto 1fr; gap: 10px; height: 100%; } .ptools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .dotc { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); } .sketch { width: 100%; height: 100%; min-height: 0; border-radius: 22px; border: 1px solid var(--line); background: #fff; touch-action: none; cursor: crosshair; }
 @media (max-width: 720px) { .settings, .notes { grid-template-columns: 1fr; } .snav { grid-auto-flow: column; overflow-x: auto; } .stats { grid-template-columns: repeat(2, 1fr); } #dock { gap: 8px; padding: 8px 10px; } .dk .sq { width: 52px; height: 52px; } .pg { padding: 8px 8px; } .nview { padding: 16px 14px 24px; } .app { width: 86px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* =====================================================================================================================
+   Vida's Poolside look for Onehub: pool-dot wallpaper, white glass cards, pill buttons (Snorkel Mask for the main ones), Pool Volleyball chips,
+   towel-stripe labels, float switches and noodle sliders. Windows cover the whole screen and a small Back tab floats at the edge.
+   ===================================================================================================================== */
+#wall canvas { position: absolute; inset: 0; display: block; }
+#tablet[data-wall='pool'] #wall { background: #ffffff; } #tablet[data-wall='pool'] #wall i { display: none; } #tablet:not([data-wall='pool']) #bg-canvas, #tablet[data-custom='1'] #bg-canvas { display: none; }
+#tablet[data-dark='1'][data-wall='pool'] #wall { background: #07202c; } #tablet[data-dark='1'] #bg-canvas { opacity: .35; }
+
+/* windows: the whole screen, nothing left out */
+#wins { position: absolute; inset: 0; z-index: 36; pointer-events: none; }
+.win { position: absolute; inset: 0; border-radius: 0; box-shadow: none; } .win.on { pointer-events: auto; animation: winin2 .28s cubic-bezier(.2, .9, .3, 1.05); } @keyframes winin2 { from { opacity: 0; transform: scale(.94); } }
+.nview { padding: 26px 30px 34px 56px; background: #fff; } #tablet[data-dark='1'] .nview { background: var(--panel2); }
+#screen { bottom: 0; } #dock { bottom: 56px; }
+.inapp #status, .inapp #bar { opacity: 0; pointer-events: none; transform: translateY(-8px); } #status, #bar { transition: opacity .25s, transform .25s; }
+#handle { position: absolute; left: 0; top: 50%; transform: translateY(-50%); z-index: 60; display: none; align-items: center; gap: 4px; filter: drop-shadow(0 8px 16px rgba(8, 51, 68, .35)); }
+.inapp #handle { display: flex; } #switcher, #shade { z-index: 70; } #banners { z-index: 80; }
+#handle .hb, #handle .hgrip { border: 0; cursor: pointer; background: rgba(255, 255, 255, .92); color: #0c3a4a; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+#handle .back { display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px 0 6px; border-radius: 0 999px 999px 0; font-weight: 800; font-size: 13px; border: 1px solid rgba(8, 145, 178, .35); border-left: 0; opacity: .55; transition: opacity .18s, transform .18s cubic-bezier(.34, 1.56, .64, 1), padding .18s; } #handle .back b { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .2s; } #handle .back span { display: grid; width: 18px; height: 18px; } #handle .back svg { width: 18px; height: 18px; }
+#handle:hover .back, #handle.open .back { opacity: 1; } #handle:hover .back b, #handle.open .back b { max-width: 60px; }
+#handle .hgrip { width: 18px; height: 34px; border-radius: 999px; padding: 0; display: grid; place-items: center; opacity: .0; transition: opacity .18s; } #handle .hgrip i { width: 4px; height: 16px; border-radius: 3px; background: repeating-linear-gradient(180deg, #06b6d4 0 4px, #fb923c 4px 8px); } #handle:hover .hgrip, #handle.open .hgrip { opacity: 1; }
+#handle .hmore { display: none; gap: 4px; } #handle.open .hmore { display: flex; } #handle .hmore .hb { display: grid; justify-items: center; gap: 2px; width: 58px; padding: 6px 0 5px; border-radius: 14px; font-size: 10.5px; font-weight: 700; } #handle .hmore .hb span { width: 20px; height: 20px; display: grid; } #handle .hmore .hb svg { width: 20px; height: 20px; } #handle .hmore .hb:hover { background: #e8fcfe; }
+
+/* the Snorkel Mask look for the built-in apps: a thick colored rim, a soft two-step fill, a glint of glass and the glyph in a round lens */
+.sq.glyph { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 40%, #fff), color-mix(in srgb, var(--c) 78%, #fff)); box-shadow: none; }
+.sq.glyph::after { content: ''; position: absolute; inset: 0; background: transparent; box-shadow: inset 0 0 0 5px var(--o), inset 0 3px 0 5px rgba(255, 255, 255, .55); pointer-events: none; }
+.sq.glyph .glint { position: absolute; left: -6%; top: 0; width: 112%; height: 44%; background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); border-radius: 0 0 60% 60% / 0 0 100% 100%; }
+.sq.glyph .lens { position: relative; display: grid; place-items: center; width: 56%; height: 56%; border-radius: 50%; background: rgba(255, 255, 255, .66); border: 3px solid var(--o); color: color-mix(in srgb, var(--o) 45%, #000); } .sq.glyph .lens svg { width: 62%; height: 62%; }
+.sq.xs.glyph::after { box-shadow: inset 0 0 0 3px var(--o), inset 0 2px 0 3px rgba(255, 255, 255, .55); } .sq.xs.glyph .lens { border-width: 2px; }
+.sq.plain img { padding: 12%; background: #fff; object-fit: contain; }
+
+/* pill buttons */
+.pill { height: 36px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(226, 232, 240, .95); background: #fff; color: #334155; font-weight: 700; gap: 7px; transition: transform .14s cubic-bezier(.34, 1.56, .64, 1), box-shadow .15s, background .15s; }
+.pill:hover:not(:disabled):not(.pri) { background: linear-gradient(90deg, #ffe6cf, #e8fcfe 60%, #c7f1f6); border-color: rgba(255, 255, 255, .9); box-shadow: inset 0 0 10px 2px rgba(255, 255, 255, .9); transform: translateY(-1px); }
+.pill.pri { --o: #ff7a00; --c: #ffb03b; --dk: #4a2600; position: relative; overflow: hidden; border: 3px solid var(--o); border-radius: 14px 14px 10px 10px / 12px 12px 14px 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 35%, #fff), color-mix(in srgb, var(--c) 60%, #fff)); color: var(--dk); font-weight: 900; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8); padding: 0 18px; }
+.pill.pri::before { content: ''; position: absolute; left: -10%; top: 0; width: 120%; height: 42%; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0)); border-radius: 0 0 60% 60% / 0 0 100% 100%; } .pill.pri:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); } .pill.pri:active:not(:disabled) { transform: translateY(1px) scale(.98); }
+.ghost:hover { background: linear-gradient(90deg, #ffe6cf, #e8fcfe 60%, #c7f1f6); }
+/* Pool Volleyball chips */
+.chips button { border-radius: 999px; border: 1px solid rgba(226, 232, 240, .95); background: #fff; color: #475569; font-weight: 700; padding: 7px 16px; transition: box-shadow .15s, background .15s; }
+.chips button.on { background: linear-gradient(90deg, #ffdcbc 0%, #fff4e8 30%, #e8fcfe 62%, #bdeff5 100%); box-shadow: inset 0 0 12px 3px rgba(255, 255, 255, .95), 0 6px 14px -8px rgba(6, 182, 212, .6); color: #0c2f3f; border: 1px solid rgba(255, 255, 255, .85); }
+.snav button { border-radius: 999px; font-weight: 700; } .snav button.on { background: linear-gradient(90deg, #ffdcbc 0%, #fff4e8 30%, #e8fcfe 62%, #bdeff5 100%); box-shadow: inset 0 0 12px 3px rgba(255, 255, 255, .95), 0 6px 14px -8px rgba(6, 182, 212, .6); color: #0c2f3f; }
+/* towel-stripe labels */
+.store h3, .spane h3, .wd h3, .addweb h3 { width: fit-content; padding: 3px 12px; border-radius: 999px; background: linear-gradient(90deg, #ffe4cc, #f2fdff 55%, #c9f3f8); color: #0c4a6e; font: 700 11px 'Space Grotesk', 'Inter', sans-serif; letter-spacing: .1em; text-transform: uppercase; box-shadow: inset 0 0 8px rgba(255, 255, 255, .9); }
+/* cards: white glass */
+.fcard, .acard, .stats div, .zone, .addweb, .nitem2, .status-card { background: rgba(255, 255, 255, .88); border: 1px solid rgba(226, 232, 240, .95); border-radius: 20px; box-shadow: 0 10px 24px -18px rgba(8, 51, 68, .55); } #tablet[data-dark='1'] .fcard, #tablet[data-dark='1'] .acard, #tablet[data-dark='1'] .stats div, #tablet[data-dark='1'] .zone, #tablet[data-dark='1'] .addweb, #tablet[data-dark='1'] .nitem2, #tablet[data-dark='1'] .status-card { background: rgba(13, 39, 53, .9); border-color: var(--line); }
+.fcard:hover, .acard:hover { border-color: #67e8f9; box-shadow: 0 14px 28px -16px rgba(6, 182, 212, .55); } .status-card { background: linear-gradient(90deg, rgba(255, 244, 232, .9), rgba(232, 252, 254, .9)); }
+.feature { border: 1px solid rgba(255, 255, 255, .9); box-shadow: inset 0 0 18px rgba(255, 255, 255, .8); }
+/* fields: the speckled Concrete Deck look */
+input[type=search], input[type=text], input[type=url], input[type=number], input[type=time] { --md: #0e7490; --ml: #22d3ee; --mx: #ecfeff; --mk: #083344; height: 38px; background: radial-gradient(circle, color-mix(in srgb, var(--md) 30%, transparent) .6px, transparent 1px) 0 0 / 5px 4px, radial-gradient(circle, rgba(255, 255, 255, .9) .6px, transparent 1px) 2px 2px / 6px 5px, var(--mx); color: var(--mk); border: 0; border-bottom: 3px solid var(--ml); border-radius: 8px; font-weight: 700; box-shadow: none; } input:focus { border-bottom-color: var(--or) !important; box-shadow: none !important; }
+.ntitle { background: transparent !important; border: 0 !important; border-bottom: 3px solid #22d3ee !important; border-radius: 6px !important; color: #083344; }
+/* float switches and noodle sliders */
+.toggle { width: 42px; height: 24px; border: 1px solid rgba(226, 232, 240, .95); background: linear-gradient(90deg, #e8eef3, #f6f9fb); } .toggle i { top: 2px; left: 2px; width: 18px; height: 18px; background: radial-gradient(circle, #ecfeff 0 26%, transparent 30%), conic-gradient(#fb923c 0 25%, #fff 0 50%, #fb923c 0 75%, #fff 0); box-shadow: 0 2px 5px rgba(15, 23, 42, .3); transition: transform .22s cubic-bezier(.34, 1.56, .64, 1); } .toggle.on { background: linear-gradient(90deg, #22d3ee, #bdeff5); border-color: rgba(6, 182, 212, .6); } .toggle.on i { transform: translateX(18px); }
+input[type=range] { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer; } input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(90deg, #22d3ee, #e8fcfe 52%, #fdba74); box-shadow: inset 0 1px 3px rgba(8, 51, 68, .25); } input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -6px; border-radius: 50%; border: 0; background: radial-gradient(circle, #ecfeff 0 28%, transparent 31%), conic-gradient(#f97316 0 25%, #fff 0 50%, #f97316 0 75%, #fff 0); box-shadow: 0 3px 7px rgba(15, 23, 42, .35); }
+.walls .wp { border-radius: 18px; } .calc .ck.eq { --o: #ff7a00; border: 3px solid var(--o); background: linear-gradient(180deg, #ffe3c2, #ffcf94); color: #4a2600; font-weight: 800; }
+.w-pool { background: #fff radial-gradient(circle, rgba(6, 182, 212, .35) 1.5px, transparent 2px) 0 0 / 14px 14px; }
+@media (max-width: 720px) { .nview { padding: 20px 14px 28px 40px; } }
+.wd { background: rgba(255, 255, 255, .88); border: 1px solid rgba(226, 232, 240, .95); box-shadow: 0 14px 30px -20px rgba(8, 51, 68, .5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); } #tablet[data-dark='1'] .wd { background: rgba(13, 39, 53, .88); border-color: var(--line); }
+.nview { padding-left: 70px; } @media (max-width: 720px) { .nview { padding-left: 46px; } }

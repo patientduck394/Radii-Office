@@ -4,6 +4,7 @@
   const OH = window.OH;
   await OH.loadMirror();
   OH.start();
+  const bgPause = () => { if (window.VidaBg) VidaBg.paused = OH.state.theme.wall !== 'pool' || !!OH.state.theme.custom; }; bgPause(); OH.on('state', bgPause);
   OH.sync.connect();
   OH.phos.start();
   OH.watchStart();

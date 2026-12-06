@@ -18,15 +18,15 @@
 
   OH.iconEl = (a, cls) => {
     const box = h('span', { class: 'sq ' + (cls || '') });
-    if (a.kind === 'native' || (a.kind === 'radii' && a.glyph)) { box.style.background = 'linear-gradient(145deg,' + a.hue[0] + ',' + a.hue[1] + ')'; box.innerHTML = '<i class="glow"></i>' + svg(a.glyph, 1.7); box.classList.add('glyph'); }
+    if (a.kind === 'native' || (a.kind === 'radii' && a.glyph)) { box.style.setProperty('--c', a.hue[0]); box.style.setProperty('--o', a.hue[1]); box.innerHTML = '<i class="glint"></i><span class="lens">' + svg(a.glyph, 2) + '</span>'; box.classList.add('glyph'); }
     else if (a.kind === 'web') { box.style.background = 'linear-gradient(145deg,' + (a.hue ? a.hue[0] : '#7dd3fc') + ',' + (a.hue ? a.hue[1] : '#0369a1') + ')'; box.classList.add('letter'); box.textContent = (a.name || '?').slice(0, 1).toUpperCase(); }
-    else { const im = h('img', { src: a.icon, alt: '', draggable: 'false' }); im.onerror = () => { box.classList.add('letter'); box.style.background = 'linear-gradient(145deg,#7dd3fc,#0369a1)'; box.textContent = a.name.slice(0, 1); im.remove(); }; box.appendChild(im); }
+    else { if (a.plain) box.classList.add('plain'); const im = h('img', { src: a.icon, alt: '', draggable: 'false' }); im.onerror = () => { box.classList.add('letter'); box.style.background = 'linear-gradient(145deg,#7dd3fc,#0369a1)'; box.textContent = a.name.slice(0, 1); im.remove(); }; box.appendChild(im); }
     return box;
   };
 
   // ---------- the frame of the tablet ----------
   const root = document.getElementById('tablet');
-  const wall = h('div', { id: 'wall' }, h('i', { class: 'b1' }), h('i', { class: 'b2' }), h('i', { class: 'b3' }));
+  const wall = h('div', { id: 'wall' }, h('canvas', { id: 'bg-canvas' }), h('i', { class: 'b1' }), h('i', { class: 'b2' }), h('i', { class: 'b3' }));
   const clockEl = h('b', { id: 'tm' }), dateEl = h('span', { id: 'dt' });
   const syncDot = h('i', { id: 'syncdot', title: 'Sync' }), bellBadge = h('em', { class: 'bdg', hidden: true });
   const bell = h('button', { id: 'bell', 'aria-label': 'Notifications', onclick: () => toggleShade() }, h('span', { html: svg(I.bell) }), bellBadge);
@@ -35,13 +35,14 @@
   const screen = h('main', { id: 'screen' });
   const homeEl = h('section', { id: 'home' });
   const winsEl = h('div', { id: 'wins' });
-  screen.append(homeEl, winsEl);
+  screen.append(homeEl);
   const dock = h('nav', { id: 'dock', 'aria-label': 'Dock' });
   const bar = h('footer', { id: 'bar' });
   const shade = h('aside', { id: 'shade', hidden: true });
   const switcher = h('div', { id: 'switcher', hidden: true });
   const banners = h('div', { id: 'banners' });
-  root.append(wall, status, screen, dock, bar, shade, switcher, banners);
+  const handle = h('div', { id: 'handle' });
+  root.append(wall, status, screen, dock, bar, winsEl, handle, shade, switcher, banners);
 
   const tick = () => { const d = new Date(); clockEl.textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); dateEl.textContent = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }); };
   setInterval(tick, 5000); tick();
@@ -142,12 +143,30 @@
   OH.open = openApp;
   function show(id) {
     wins.forEach((w) => { w.el.classList.toggle('on', w.id === id); });
-    current = id; root.classList.add('inapp'); homeEl.classList.add('hide'); titleEl.textContent = wins.get(id).app.name; bar.classList.add('app'); closeShade(); closeSwitcher(); renderDock();
+    current = id; root.classList.add('inapp'); homeEl.classList.add('hide'); titleEl.textContent = wins.get(id).app.name; bar.classList.add('app'); closeShade(); closeSwitcher(); renderDock(); hOpen = false; renderHandle(); if (window.VidaBg) VidaBg.pulse();
     const w = wins.get(id); if (w.iframe) try { w.iframe.focus(); } catch (e) { /* ok */ }
   }
   function goHome() { current = null; wins.forEach((w) => w.el.classList.remove('on')); root.classList.remove('inapp'); homeEl.classList.remove('hide'); titleEl.textContent = ''; bar.classList.remove('app'); closeShade(); closeSwitcher(); renderDock(); }
   function closeWin(id) { const w = wins.get(id); if (!w) return; w.el.remove(); wins.delete(id); if (current === id) goHome(); else renderDock(); renderSwitcher(); }
   OH.goHome = goHome; OH.closeWin = closeWin;
+
+  // ---------- the Back handle: a small tab at the edge of an open app. Back goes to the home screen; it opens into Apps, Alerts and Open in a tab; drag it up or down ----------
+  let hOpen = false, hy = 0.5;
+  function renderHandle() {
+    handle.textContent = ''; handle.classList.toggle('open', hOpen);
+    const mk = (cls, ic, label, fn) => h('button', { class: cls, title: label, 'aria-label': label, onclick: (e) => { e.stopPropagation(); fn(); } }, h('span', { html: svg(ic, 2.2) }), h('b', { text: label }));
+    handle.append(
+      h('button', { class: 'hb back', title: 'Back to the home screen', 'aria-label': 'Back', onclick: (e) => { e.stopPropagation(); hOpen = false; goHome(); } }, h('span', { html: svg('M15 5l-7 7 7 7', 2.6) }), h('b', { text: 'Back' })),
+      h('div', { class: 'hmore' },
+        mk('hb', I.recents, 'Apps', () => { hOpen = false; renderHandle(); toggleSwitcher(); }),
+        mk('hb', I.bell, 'Alerts', () => { hOpen = false; renderHandle(); toggleShade(); }),
+        mk('hb', I.tab, 'In a tab', () => { const w = wins.get(current); if (w && w.url) window.open(w.url, '_blank', 'noopener'); })),
+      h('button', { class: 'hgrip', title: hOpen ? 'Close' : 'More', 'aria-label': 'More', onclick: (e) => { e.stopPropagation(); hOpen = !hOpen; renderHandle(); } }, h('i')));
+    handle.style.top = (hy * 100) + '%';
+  }
+  { let dragging = false, y0 = 0, hy0 = 0, moved = false; handle.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hgrip')) return; dragging = true; moved = false; y0 = e.clientY; hy0 = hy; }); handle.addEventListener('pointermove', (e) => { if (!dragging) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4 && !moved) { moved = true; try { handle.setPointerCapture(e.pointerId); } catch (err) { /* ok */ } } hy = Math.max(0.12, Math.min(0.88, hy0 + dy / innerHeight)); handle.style.top = (hy * 100) + '%'; }); handle.addEventListener('pointerup', (e) => { dragging = false; if (moved) { e.stopPropagation(); const g = handle.querySelector('.hgrip'); if (g) { g.addEventListener('click', (ev) => ev.stopImmediatePropagation(), { capture: true, once: true }); } } }); }
+  renderHandle();
+  document.addEventListener('pointerdown', (e) => { if (hOpen && !handle.contains(e.target)) { hOpen = false; renderHandle(); } }, true);
 
   // ---------- recents ----------
   function renderSwitcher() {
