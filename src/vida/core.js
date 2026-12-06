@@ -63,6 +63,10 @@
       fn: (u, p) => { if (u <= 0 || u >= 1) return u; const n = Math.max(1, Math.round(1 / Math.max(0.05, p.wl))), ph = u * n, q = warp(ph - Math.floor(ph), p.skew); return u + p.amp * V.lerp(triWave(q), Math.sin(TAU * q), p.round); } },
     waveloop: { label: 'Wave loop', def: { wl: 0.5, round: 1, skew: 0 }, ps: [['wl', 'Wavelength', 0.1, 1, 0.01], ['round', 'Roundness', 0, 1, 0.01], ['skew', 'Skew', -1, 1, 0.01]],
       fn: (u, p) => { if (u <= 0 || u >= 1) return 0; const n = Math.max(1, Math.round(1 / Math.max(0.05, p.wl))), ph = u * n, q = warp(ph - Math.floor(ph), p.skew); return V.lerp(1 - Math.abs(2 * q - 1), 0.5 - 0.5 * Math.cos(TAU * q), p.round); } },
+    // Cyclic wave (like Alight Motion's Cyclic graph): ONE cycle is drawn by hand (a rise to a peak, then a fall back to the start) and it repeats across the whole stretch between the two keyframes.
+    // period = how much of the stretch one cycle takes; peak = where in the cycle the top is; amp = how high the top goes; rx/ry and fx/fy = the two handles of the rise curve and of the fall curve (bezier handles)
+    cyclic: { label: 'Cyclic wave', def: { period: 0.45, peak: 0.71, amp: 1, rx1: 0.42, ry1: 0, rx2: 0.58, ry2: 1, fx1: 0.2, fy1: 0, fx2: 0.8, fy2: 1 }, ps: [['period', 'Cycle length', 0.05, 1, 0.01], ['peak', 'Peak position', 0.05, 0.95, 0.01], ['amp', 'Peak height', -2, 3, 0.01]],
+      fn: (u, p) => { const per = Math.max(0.03, p.period), pk = Math.min(0.97, Math.max(0.03, p.peak)); if (u <= 0) return 0; const ph = Math.min(u, 0.999999) / per, q = ph - Math.floor(ph); if (q <= pk) return p.amp * cubic(p.rx1, p.ry1, p.rx2, p.ry2)(q / pk); return p.amp * (1 - cubic(p.fx1, p.fy1, p.fx2, p.fy2)((q - pk) / (1 - pk))); } },
     bezier: { label: 'Custom curve', def: { x1: 0.25, y1: 0.1, x2: 0.25, y2: 1 }, ps: [['x1', 'Handle 1 X', 0, 1, 0.01], ['y1', 'Handle 1 Y', -1, 2, 0.01], ['x2', 'Handle 2 X', 0, 1, 0.01], ['y2', 'Handle 2 Y', -1, 2, 0.01]], fn: (u, p) => cubic(p.x1, p.y1, p.x2, p.y2)(u) },
     spring: { label: 'Spring', def: { damp: 0.4, freq: 3 }, ps: [['damp', 'Damping', 0.05, 1, 0.01], ['freq', 'Bounces', 1, 8, 0.1]],
       fn: (u, p) => { if (u <= 0) return 0; if (u >= 1) return 1; const k = p.damp * 10 + 2, w = p.freq * TAU, raw = (x) => 1 - Math.exp(-k * x) * Math.cos(w * x); return raw(u) + (1 - raw(1)) * u * u; } },
@@ -87,11 +91,11 @@
     ['In', ['easeIn', 'quadIn', 'cubicIn', 'quartIn', 'quintIn', 'sineIn', 'expoIn', 'circIn', 'backIn', 'bounceIn'], 'in'],
     ['Out', ['easeOut', 'quadOut', 'cubicOut', 'quartOut', 'quintOut', 'sineOut', 'expoOut', 'circOut', 'backOut', 'bounce', 'elastic'], 'out'],
     ['In and out', ['easeInOut', 'quadInOut', 'cubicInOut', 'quartInOut', 'quintInOut', 'sineInOut', 'backInOut', 'smooth'], 'inout'],
-    ['Shape it yourself', ['bezier', 'power', 'spring', 'steps', 'wave', 'waveloop'], '']
+    ['Shape it yourself', ['bezier', 'cyclic', 'power', 'spring', 'steps', 'wave', 'waveloop'], '']
   ];
   V.easeParams = (k) => Object.assign({}, (V.EASE_TYPES[k.e] || { def: {} }).def, k.ep || {});
   V.easeFn = (k) => { const t = V.EASE_TYPES[k.e]; if (t) { const p = V.easeParams(k); return (u) => t.fn(u, p); } return V.EASE[k.e] || V.EASE.easeInOut; };
-  V.EASE_NAMES = V.EASE_NAMES.concat([['quadIn', 'Quad in'], ['quadOut', 'Quad out'], ['quadInOut', 'Quad in-out'], ['cubicIn', 'Cubic in'], ['cubicOut', 'Cubic out'], ['cubicInOut', 'Cubic in-out'], ['quartIn', 'Quart in'], ['quartOut', 'Quart out'], ['quartInOut', 'Quart in-out'], ['quintIn', 'Quint in'], ['quintOut', 'Quint out'], ['quintInOut', 'Quint in-out']]).concat([['sineIn', 'Sine in'], ['sineOut', 'Sine out'], ['sineInOut', 'Sine in-out'], ['expoIn', 'Expo in'], ['expoOut', 'Expo out'], ['circIn', 'Circle in'], ['circOut', 'Circle out'], ['smooth', 'Extra smooth'], ['backInOut', 'Overshoot both'], ['bounceIn', 'Bounce in']]).concat(Object.keys(V.EASE_TYPES).map((n) => [n, V.EASE_TYPES[n].label]));
+  V.EASE_NAMES = V.EASE_NAMES.concat([['cyclic', 'Cyclic wave'], ['quadIn', 'Quad in'], ['quadOut', 'Quad out'], ['quadInOut', 'Quad in-out'], ['cubicIn', 'Cubic in'], ['cubicOut', 'Cubic out'], ['cubicInOut', 'Cubic in-out'], ['quartIn', 'Quart in'], ['quartOut', 'Quart out'], ['quartInOut', 'Quart in-out'], ['quintIn', 'Quint in'], ['quintOut', 'Quint out'], ['quintInOut', 'Quint in-out']]).concat([['sineIn', 'Sine in'], ['sineOut', 'Sine out'], ['sineInOut', 'Sine in-out'], ['expoIn', 'Expo in'], ['expoOut', 'Expo out'], ['circIn', 'Circle in'], ['circOut', 'Circle out'], ['smooth', 'Extra smooth'], ['backInOut', 'Overshoot both'], ['bounceIn', 'Bounce in']]).concat(Object.keys(V.EASE_TYPES).map((n) => [n, V.EASE_TYPES[n].label]));
 
   // ---------- clips and keyframes ----------
   // A clip's animatable numbers: x, y (center, in canvas pixels), sc (scale), rot (degrees), op (opacity 0..1).
