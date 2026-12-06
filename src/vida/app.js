@@ -673,6 +673,12 @@
       rows.appendChild(fr('Show', sel2([['both', 'Logo and name'], ['logo', 'Logo only'], ['word', 'Name only']], wm.show || 'both', (v) => { wm.show = v; upd(); })));
       rows.appendChild(fr('Size', sld(wm.size || 7, 3, 20, 0.5, (v) => { wm.size = v; renderNow(); commitSoon(); })));
       rows.appendChild(fr('Opacity', sld(wm.opacity == null ? 0.85 : wm.opacity, 0.1, 1, 0.05, (v) => { wm.opacity = v; renderNow(); commitSoon(); })));
+      const sh = wm.shadow = wm.shadow || { on: true, color: '#000000', blur: 18, dist: 5, angle: 90, opacity: 0.35 }, shRows = el('div', 'wmsh'), shOn = el('input'); shOn.type = 'checkbox'; shOn.checked = sh.on !== false;
+      const shUpd = () => { shRows.hidden = sh.on === false; renderNow(); commitSoon(); }; shOn.onchange = () => { sh.on = shOn.checked; shUpd(); }; rows.appendChild(el('div', 'h', 'Shadow')); rows.appendChild(fr('Shadow', shOn));
+      const shc = el('input'); shc.type = 'color'; shc.value = sh.color || '#000000'; shc.oninput = () => { sh.color = shc.value; renderNow(); commitSoon(); }; shRows.appendChild(fr('Color', shc));
+      shRows.appendChild(fr('Softness', sld(sh.blur == null ? 18 : sh.blur, 0, 80, 1, (v) => { sh.blur = v; renderNow(); commitSoon(); }))); shRows.appendChild(fr('Distance', sld(sh.dist == null ? 5 : sh.dist, 0, 50, 0.5, (v) => { sh.dist = v; renderNow(); commitSoon(); })));
+      shRows.appendChild(fr('Direction', sld(sh.angle == null ? 90 : sh.angle, 0, 360, 1, (v) => { sh.angle = v; renderNow(); commitSoon(); }))); shRows.appendChild(fr('Strength', sld(sh.opacity == null ? 0.35 : sh.opacity, 0, 1, 0.05, (v) => { sh.opacity = v; renderNow(); commitSoon(); })));
+      shRows.hidden = sh.on === false; rows.appendChild(shRows);
       rows.hidden = !wm.on; box.appendChild(rows); f.appendChild(box); } c.querySelector('#mc').onclick = closeModal;
   }
   function setCanvas(w, h) { const p = P(), sx = w / p.w, sy = h / p.h, k = Math.min(sx, sy); p.clips.forEach((c) => { c.p.x *= sx; c.p.y *= sy; Object.keys(c.kf || {}).forEach((pr) => { if (pr === 'x') c.kf[pr].forEach((q) => { q.v *= sx; }); if (pr === 'y') c.kf[pr].forEach((q) => { q.v *= sy; }); }); }); p.w = w; p.h = h; commit(); sizeStage(); renderInspector(); renderNow(); }

@@ -183,13 +183,15 @@
   // ---------- the optional Vida watermark: the Vida logo and its wordmark (Vi in cyan, da in orange) in a corner of the picture. Off unless the project turns it on (Canvas settings) ----------
   let wmImg = null;
   const wmLogo = () => { if (!wmImg) { wmImg = new Image(); wmImg.src = new URL('favicon.svg', document.baseURI).href; } return wmImg.complete && wmImg.naturalWidth > 0 ? wmImg : null; };
+  wmLogo();   // start loading the logo now so it is ready the first time it is drawn
   V.drawWatermark = (c, P) => {
     const w = P.watermark, show = w.show || 'both', s = Math.max(8, P.h * (w.size || 7) / 100), m = Math.min(P.w, P.h) * 0.035, fs = s * 0.82, gap = s * 0.28, logo = show !== 'word' ? wmLogo() : null;
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.filter = 'none'; c.globalCompositeOperation = 'source-over'; c.globalAlpha = clamp(w.opacity == null ? 0.85 : w.opacity, 0.05, 1);
     c.font = '700 ' + fs + 'px "Space Grotesk", Inter, system-ui, sans-serif'; try { c.letterSpacing = (-0.03 * fs) + 'px'; } catch (e) { /* older browsers */ }
     const wVi = c.measureText('Vi').width, wDa = c.measureText('da').width, textW = show !== 'logo' ? wVi + wDa : 0, logoW = show !== 'word' ? s : 0, total = logoW + (logoW && textW ? gap : 0) + textW, pos = w.pos || 'br';
     const x0 = pos[1] === 'l' ? m : P.w - m - total, y0 = pos[0] === 't' ? m : P.h - m - s;
-    c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = s * 0.18; c.shadowOffsetY = s * 0.05;
+    const sh = w.shadow || { on: true, color: '#000000', blur: 18, dist: 5, angle: 90, opacity: 0.35 };   // shadow: how soft (% of the mark's height), how far, which way (90 = down), how strong
+    if (sh.on !== false) { const ang = (sh.angle == null ? 90 : sh.angle) * Math.PI / 180, d = s * (sh.dist == null ? 5 : sh.dist) / 100, hx = (sh.color || '#000000').replace('#', ''), n = parseInt(hx.length === 3 ? hx.replace(/(.)/g, '$1$1') : hx.padEnd(6, '0').slice(0, 6), 16); c.shadowColor = 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + clamp(sh.opacity == null ? 0.35 : sh.opacity, 0, 1) + ')'; c.shadowBlur = s * (sh.blur == null ? 18 : sh.blur) / 100; c.shadowOffsetX = Math.cos(ang) * d; c.shadowOffsetY = Math.sin(ang) * d; }
     let x = x0;
     if (show !== 'word') { if (logo) c.drawImage(logo, x, y0, s, s); else { c.fillStyle = '#06b6d4'; rr(c, x, y0, s, s, s * 0.22); c.fill(); } x += s + (textW ? gap : 0); }
     if (show !== 'logo') { c.textBaseline = 'alphabetic'; c.fillStyle = '#06b6d4'; c.fillText('Vi', x, y0 + s * 0.78); c.fillStyle = '#f97316'; c.fillText('da', x + wVi, y0 + s * 0.78); }
