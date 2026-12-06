@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Audy: music-making studio with every Suave instrument</title>
+<meta name="description" content="Audy is a free music studio in your browser: a piano roll, a mixer, every Suave instrument, a drum kit, a sampler, effects, and export to WAV.">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://radii-office.com/audy/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="poolside.css?v=1">
+<link rel="stylesheet" href="audy.css?v=3">
+<link rel="stylesheet" href="../ui-motion.css?v=1">
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div id="app">
+  <header id="top">
+    <div class="brand"><img class="logo" src="favicon.svg" width="40" height="40" alt=""><b><i>Au</i><u>dy</u></b></div>
+    <input id="title" class="title" value="Untitled song" spellcheck="false" aria-label="Song name" maxlength="60">
+    <div class="sp"></div>
+    <button class="ib" id="undo" title="Undo (Ctrl+Z)" data-i="undo"></button>
+    <button class="ib" id="redo" title="Redo (Ctrl+Shift+Z)" data-i="redo"></button>
+    <span class="vr"></span>
+    <button class="btn" id="demo" title="Load the demo song"><span data-i="spark"></span>Demo</button>
+    <button class="btn" id="new" title="Start a new song"><span data-i="plus"></span>New</button>
+    <button class="btn" id="open" title="Open a song (.audy)"><span data-i="open"></span>Open</button>
+    <button class="btn" id="save" title="Save the song with its samples (.audy)"><span data-i="save"></span>Save</button>
+    <button class="btn pri" id="export" title="Export a WAV file (Ctrl+E)"><span data-i="export"></span>Export WAV</button>
+  </header>
+  <main id="main">
+    <aside id="left" class="panel">
+      <div class="tabs" id="ltabs"><button data-t="tracks" class="on">Tracks</button><button data-t="sounds">Sounds</button></div>
+      <div id="lbody"></div>
+    </aside>
+    <section id="center">
+      <div id="rolltools" class="glass">
+        <div class="seg" id="tools"><button class="tg on" data-tool="draw" title="Draw: click to add a note, drag to move or stretch (D)"><span data-i="pencil"></span>Draw</button><button class="tg" data-tool="select" title="Select: drag a box around notes (S)"><span data-i="select"></span>Select</button><button class="tg" data-tool="erase" title="Erase: click notes to remove them (E)"><span data-i="eraser"></span>Erase</button></div>
+        <label class="mini">Grid <select id="grid"><option value="1">1/4</option><option value="0.5">1/8</option><option value="0.25" selected>1/16</option><option value="0.125">1/32</option><option value="0.3333333333">1/8 triplet</option></select></label>
+        <label class="mini">Key <select id="key"></select><select id="scale"></select></label>
+        <button class="tg" id="lockscale" title="Lock new notes to the scale"><span data-i="lock"></span>Lock</button>
+        <label class="mini">Chord <select id="chord"><option value="0">Off</option><option value="1">Triad</option><option value="2">Seventh</option><option value="3">Power</option></select></label>
+        <label class="mini">Velocity <input type="range" id="vel" min="0.1" max="1" step="0.01" value="0.8"></label>
+        <button class="ib" id="zout" style="margin-left:auto" title="Zoom out" data-i="zoomout"></button><button class="ib" id="zin" title="Zoom in" data-i="zoomin"></button>
+      </div>
+      <div id="roll" class="glass"><div id="scroller"><div id="sizer"></div><canvas id="cv"></canvas></div><div id="empty">Add a sound from the Sounds tab to start!</div></div>
+      <div id="transport" class="glass">
+        <button class="ib" id="tostart" title="Go to the start (Home)" data-i="start"></button>
+        <button class="ib play" id="play" title="Play or stop (Space)" data-i="play"></button>
+        <button class="ib" id="rec" title="Record what you play on the keyboard (R)" data-i="rec"></button>
+        <span id="time">1.1.00</span>
+        <label class="mini">BPM <input type="number" id="bpm" min="40" max="240" value="110"></label>
+        <label class="mini">Bars <input type="number" id="bars" min="1" max="64" value="8"></label>
+        <button class="ib" id="loop" title="Loop (L)" data-i="loop"></button>
+        <button class="ib" id="metro" title="Metronome (M)" data-i="metro"></button>
+        <div class="sp"></div>
+        <canvas id="spectrum" width="220" height="40"></canvas>
+      </div>
+    </section>
+    <aside id="right" class="panel">
+      <div class="tabs" id="rtabs"><button data-t="sound" class="on">Sound</button><button data-t="mixer">Mixer</button></div>
+      <div id="rbody"></div>
+    </aside>
+  </main>
+  <section id="keys" class="glass"><canvas id="kb"></canvas></section>
+</div>
+<div id="toast"></div>
+<script src="../ui-motion.js?v=1"></script>
+<script src="bg.js?v=1"></script>
+<script src="engine.js?v=2"></script>
+<script src="app.js?v=3"></script>
+</body>
+</html>
