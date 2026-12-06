@@ -4,8 +4,8 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=()
   Strict-Transport-Security: max-age=15552000
-  # nobody else's site can put Radii Office in a frame (the suite's own pages can, for 3D scenes, lites and previews)
-  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  # nobody else's site can put Radii Office in a frame (the suite's own pages can, for 3D scenes, lites and previews, and so can Onehub, the Radii tablet site)
+  Content-Security-Policy: frame-ancestors 'self' https://onehub.radii-office.com; base-uri 'self'; object-src 'none'
 
 # the offline worker must always be checked for a new version
 /sw.js

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Onehub bridge</title></head>
+<body>
+<script>
+/* The Onehub bridge: a page with no picture that lets Onehub (onehub.radii-office.com) see and change the saves of every Radii Office app,
+   because the apps keep them in this site's browser storage (localStorage). Onehub loads it in a hidden frame.
+   Only Onehub and the Radii sites themselves may talk to it; any other page is ignored. Each message is { hub: 1, id, op, ... }: hello, dump, get, set, remove.
+   When an app changes a save (even in another tab), the bridge tells Onehub at once ("storage" event). */
+(function () {
+  'use strict';
+  var ALLOW = ['https://onehub.radii-office.com', 'https://radii-office.com', 'https://radii-office.pages.dev', location.origin];
+  var peer = null, peerWin = null, ls = null;
+  var own = function (k) { return String(k || '').indexOf('onehub_') === 0; };   // Onehub's own settings are not an app's save (and when Onehub is opened at radii-office.com/onehub/ they live here too)
+  try { ls = window.localStorage; ls.length; } catch (e) { ls = null; }
+  function reply(src, origin, id, data) { try { src.postMessage(Object.assign({ hub: 1, id: id, ok: true }, data || {}), origin); } catch (e) { /* the sender went away */ } }
+  function fail(src, origin, id, why) { try { src.postMessage({ hub: 1, id: id, ok: false, error: why }, origin); } catch (e) { /* gone */ } }
+  window.addEventListener('message', function (e) {
+    if (ALLOW.indexOf(e.origin) < 0) return;
+    var m = e.data; if (!m || m.hub !== 1 || typeof m.op !== 'string') return;
+    if (!ls) return fail(e.source, e.origin, m.id, 'This browser blocks storage for the Radii sites');
+    if (m.op === 'hello') { peer = e.origin; peerWin = e.source; return reply(e.source, e.origin, m.id, { version: 1, count: ls.length }); }
+    try {
+      if (m.op === 'dump') { var all = {}; for (var i = 0; i < ls.length; i++) { var k = ls.key(i); if (own(k)) continue; all[k] = ls.getItem(k); } return reply(e.source, e.origin, m.id, { keys: all }); }
+      if (m.op === 'get') return reply(e.source, e.origin, m.id, { value: ls.getItem(String(m.key)) });
+      if (/^(set|remove|get)$/.test(m.op) && own(m.key)) return fail(e.source, e.origin, m.id, 'That key belongs to Onehub itself');
+      if (m.op === 'set') { ls.setItem(String(m.key), String(m.value)); return reply(e.source, e.origin, m.id); }
+      if (m.op === 'remove') { ls.removeItem(String(m.key)); return reply(e.source, e.origin, m.id); }
+      fail(e.source, e.origin, m.id, 'Unknown request');
+    } catch (err) { fail(e.source, e.origin, m.id, String(err && err.message || err)); }
+  });
+  window.addEventListener('storage', function (e) {
+    if (!peerWin || !peer || own(e.key)) return;
+    try { peerWin.postMessage({ hub: 1, event: 'storage', key: e.key, newValue: e.newValue }, peer); } catch (err) { /* gone */ }
+  });
+  // tell a page that opened us before it said hello (the first frame load)
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ hub: 1, event: 'ready' }, '*'); } catch (e) { /* no parent */ }
+})();
+</script>
+</body></html>
