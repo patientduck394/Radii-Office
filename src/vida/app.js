@@ -663,7 +663,17 @@
     V.SIZES.forEach(([n, w, h, d]) => { const b = el('button', p.w === w && p.h === h ? 'on' : '', n); b.title = d; b.onclick = () => { setCanvas(w, h); canvasDialog(); }; szs.appendChild(b); });
     f.appendChild(fr('Width', num(p.w, (x) => { }, { step: 2 }))); f.appendChild(fr('Height', num(p.h, () => { }, { step: 2 }))); const ins = f.querySelectorAll('input'); ins[0].onchange = () => setCanvas(clamp(Math.round(+ins[0].value) || p.w, 64, 4096), p.h); ins[1].onchange = () => setCanvas(p.w, clamp(Math.round(+ins[1].value) || p.h, 64, 4096));
     f.appendChild(fr('Frame rate', sel2([['24', '24 fps'], ['25', '25 fps'], ['30', '30 fps'], ['60', '60 fps']], String(p.fps), (v) => { p.fps = +v; commit(); })));
-    const bg = el('input'); bg.type = 'color'; bg.value = p.bg; bg.oninput = () => { p.bg = bg.value; renderNow(); commitSoon(); }; f.appendChild(fr('Background', bg)); c.querySelector('#mc').onclick = closeModal;
+    const bg = el('input'); bg.type = 'color'; bg.value = p.bg; bg.oninput = () => { p.bg = bg.value; renderNow(); commitSoon(); }; f.appendChild(fr('Background', bg));
+    // the Vida watermark: the logo and the wordmark in a corner of the video. Off by default.
+    { const wm = p.watermark = p.watermark || { on: false, pos: 'br', show: 'both', size: 7, opacity: 0.85 }, box = el('div', 'wmbox'), on = el('input'); on.type = 'checkbox'; on.checked = !!wm.on;
+      const rows = el('div', 'wmrows'); const upd = () => { rows.hidden = !wm.on; renderNow(); commitSoon(); };
+      on.onchange = () => { wm.on = on.checked; upd(); f.querySelector('.wmbox').classList.toggle('on', wm.on); };
+      f.appendChild(el('div', 'h', 'Watermark')); box.classList.toggle('on', !!wm.on); box.appendChild(fr('Vida watermark', on)); box.appendChild(el('p', 'note', 'Puts the Vida logo and name in a corner of your video, in the preview and in the export. It is off unless you turn it on.'));
+      rows.appendChild(fr('Corner', sel2([['tl', 'Top left'], ['tr', 'Top right'], ['bl', 'Bottom left'], ['br', 'Bottom right']], wm.pos, (v) => { wm.pos = v; upd(); })));
+      rows.appendChild(fr('Show', sel2([['both', 'Logo and name'], ['logo', 'Logo only'], ['word', 'Name only']], wm.show || 'both', (v) => { wm.show = v; upd(); })));
+      rows.appendChild(fr('Size', sld(wm.size || 7, 3, 20, 0.5, (v) => { wm.size = v; renderNow(); commitSoon(); })));
+      rows.appendChild(fr('Opacity', sld(wm.opacity == null ? 0.85 : wm.opacity, 0.1, 1, 0.05, (v) => { wm.opacity = v; renderNow(); commitSoon(); })));
+      rows.hidden = !wm.on; box.appendChild(rows); f.appendChild(box); } c.querySelector('#mc').onclick = closeModal;
   }
   function setCanvas(w, h) { const p = P(), sx = w / p.w, sy = h / p.h, k = Math.min(sx, sy); p.clips.forEach((c) => { c.p.x *= sx; c.p.y *= sy; Object.keys(c.kf || {}).forEach((pr) => { if (pr === 'x') c.kf[pr].forEach((q) => { q.v *= sx; }); if (pr === 'y') c.kf[pr].forEach((q) => { q.v *= sy; }); }); }); p.w = w; p.h = h; commit(); sizeStage(); renderInspector(); renderNow(); }
   $('settings').onclick = canvasDialog;

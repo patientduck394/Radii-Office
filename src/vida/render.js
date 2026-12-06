@@ -178,6 +178,22 @@
         c.restore();
       }
     }
+    if (P.watermark && P.watermark.on) V.drawWatermark(c, P);
+  };
+  // ---------- the optional Vida watermark: the Vida logo and its wordmark (Vi in cyan, da in orange) in a corner of the picture. Off unless the project turns it on (Canvas settings) ----------
+  let wmImg = null;
+  const wmLogo = () => { if (!wmImg) { wmImg = new Image(); wmImg.src = new URL('favicon.svg', document.baseURI).href; } return wmImg.complete && wmImg.naturalWidth > 0 ? wmImg : null; };
+  V.drawWatermark = (c, P) => {
+    const w = P.watermark, show = w.show || 'both', s = Math.max(8, P.h * (w.size || 7) / 100), m = Math.min(P.w, P.h) * 0.035, fs = s * 0.82, gap = s * 0.28, logo = show !== 'word' ? wmLogo() : null;
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.filter = 'none'; c.globalCompositeOperation = 'source-over'; c.globalAlpha = clamp(w.opacity == null ? 0.85 : w.opacity, 0.05, 1);
+    c.font = '700 ' + fs + 'px "Space Grotesk", Inter, system-ui, sans-serif'; try { c.letterSpacing = (-0.03 * fs) + 'px'; } catch (e) { /* older browsers */ }
+    const wVi = c.measureText('Vi').width, wDa = c.measureText('da').width, textW = show !== 'logo' ? wVi + wDa : 0, logoW = show !== 'word' ? s : 0, total = logoW + (logoW && textW ? gap : 0) + textW, pos = w.pos || 'br';
+    const x0 = pos[1] === 'l' ? m : P.w - m - total, y0 = pos[0] === 't' ? m : P.h - m - s;
+    c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = s * 0.18; c.shadowOffsetY = s * 0.05;
+    let x = x0;
+    if (show !== 'word') { if (logo) c.drawImage(logo, x, y0, s, s); else { c.fillStyle = '#06b6d4'; rr(c, x, y0, s, s, s * 0.22); c.fill(); } x += s + (textW ? gap : 0); }
+    if (show !== 'logo') { c.textBaseline = 'alphabetic'; c.fillStyle = '#06b6d4'; c.fillText('Vi', x, y0 + s * 0.78); c.fillStyle = '#f97316'; c.fillText('da', x + wVi, y0 + s * 0.78); }
+    c.restore();
   };
 
   // ---------- keeping the hidden players in step with the playhead ----------
