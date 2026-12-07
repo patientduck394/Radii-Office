@@ -102,8 +102,40 @@
     // chip and tag marks: ++R+ ++ ;;R; !!#R# #R# ##  ~X~ =R= ^^R^ %R% &&  *sp(  @family-1@  and friends
     const MARKS = '\\{(?:bar|mark|tip)(?:\\s+[#\\w-]+)*(?:\\|[^{}\\n]*)?\\}|\\{/?(?:sc|dots|dim|tip)\\}|\\+\\+[A-Z]{1,2}(?:==|~~|\\^\\^|!!|%%|\\?\\?|##|\\.\\.|--|,,|\\|\\||<<|>>|\\(\\(|\\)\\)|""|\\x27\\x27|\\]\\]|\\}\\}|::|//|;;|\\*\\*|__|&&|@@|[=~^!%?*#\\-/:.,;<>|_+$)}@(&"\\x27{\\[0-9]\\]|[=~^!%?*#\\-/:.,;&+$@_0-9]\\)|[=~^!%?*#\\-/:.,;&+$@_0-9][}:]|[=~^!%?*#\\-/:.,;&+$@_0-9]\\(|[+~!%?*:^=/\\-@;#&.,_$|<>()\\[\\]{}"\\x271234567890])|;;[A-Z]{1,2}[;:~]|(?:~~|==|//|\\(\\()[A-Z]{1,2}[~=./(^]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,."\\x270-9]\\]?[A-Z]{1,2}[#!]?|[!?]{2}[A-Z]{1,2}[!?]|#\\/[A-Z]{1,2}[\\/=~+^%!?#.\\-*@&$|<>_()\\[\\]{}"1-4]|#[A-Z]{1,2}#(?:[_~=.][a-z]*)?|~[A-Z][A-Z0-9-]*~|=[A-Z]{1,2}=|\\^\\^[A-Z]{1,2}\\^|%[A-Z]{1,2}%|%\\d{1,2}%[A-Z]{1,2}%|&&|@[a-z0-9]+(?:-[1-5])?@|##|#_|#~|#=|#\\]|#-|#\\[\\[|#\\[|#>|\\+\\+|;;|\\^\\^|!!|\\?\\?|\\*>|\\+>';
     const INLINE = new RegExp('(`[^`\\n]+`(?:\\{[A-Za-z0-9|-]+\\})?)|(\\$\\$[^$\\n]+\\$\\$|\\$[^$\\n]+\\$)|(\\[\\[[^\\]\\n]+\\]\\]|\\[[^\\]\\n]+\\]\\([^)\\n]+\\))|(\\*\\*[^*\\n]+\\*\\*)|(\\{\\{[^{}\\n]*\\}\\}|\\[\\^[^\\]\\n]+\\]|\\{align=[a-z]+\\})|(#[A-Z]{1,2}(?:\\.[a-z]+)?\\(|\\*sp\\(|#[%^+:;][A-Z]{1,2}[%^+:;]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,."\\x270-9]\\]?[A-Z]{1,2}#)|(' + MARKS + ')|(\\*[^*\\s][^*\\n]*\\*)|(⟪…[^⟫\\n]*⟫)|(\\[(?:__|##)\\d+(?:\\|[^\\]\\n]*)?\\])', 'g');
-    // (bold, italic and the (...) forms hold more Keydown inside them, so their insides are colored too)
+    // every chip family that is written as an opener, the words and a closer (the many #<mark>C<mark>text<mark> families, ,,R,text,, __R_text__ %%R%text%% ((R(text)) =+R+=text=+R+= %1%name%text%## {tag}text{/tag} [R]__text__):
+    // one rule finds them all by their shape, so a new family is colored without anyone touching this list
+    const SHAPE = new RegExp([
+        '#(?<m>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<m>(?:(?!\\k<m>)[^\\n])+\\k<m>',
+        '(?<![\\w:/])(?<p>==|~~|\\/\\/|;;|!!|\\?\\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\k<p>)[^\\n])+\\k<p>',
+        '\\(\\([A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\)\\))[^\\n])+\\)\\)',
+        '=\\+[A-Z]{1,2}\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=',
+        '%\\d{1,2}%[A-Za-z]+%[^%\\n]+%##',
+        '\\{(?<t>[a-z][\\w-]*)\\}(?:(?!\\{\\/\\k<t>\\})[^\\n])*\\{\\/\\k<t>\\}',
+        '\\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\\](?:__|~_|-_)[^\\n]+?(?:__|_~|_-)'
+    ].join('|'), 'g');
+    const SHAPE_OPEN = /^(?:#(?<m>[^\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\k<m>|(?<p>==|~~|\/\/|;;|!!|\?\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\s]|(?<pp>\(\()[A-Z]{1,2}[^A-Za-z0-9\s]|(?<eq>=\+[A-Z]{1,2}\+=)|(?<pc>%\d{1,2}%[A-Za-z]+%)|(?<tag>\{[a-z][\w-]*\})|(?<ul>\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\](?:__|~_|-_)))/;
+    function shapeParts(c) {   // { op, cl } of a chip written in one of the shapes above (null when it is not one of them)
+        const o = SHAPE_OPEN.exec(c); if (!o) return null;
+        const g = o.groups, op = o[0];
+        const cl = g.m || g.p || (g.pp ? '))' : g.eq ? op : g.pc ? '%##' : g.tag ? '{/' + op.slice(1) : g.ul ? ({ '__': '__', '~_': '_~', '-_': '_-' })[op.slice(-2)] : '');
+        return { op: op, cl: cl };
+    }
+    function hlShape(c) {
+        const sh = shapeParts(c); if (!sh) return escH(c);
+        return sp('m-n', sh.op) + hlInline(c.slice(sh.op.length, c.length - sh.cl.length)) + sp('m-n', sh.cl);
+    }
     function hlInline(t) {
+        let out = '', last = 0, m;
+        const re = new RegExp(SHAPE.source, 'g');
+        while ((m = re.exec(t))) {
+            if (m.index > last) out += hlInline0(t.slice(last, m.index));
+            out += hlShape(m[0]); last = m.index + m[0].length;
+            if (m[0].length === 0) re.lastIndex++;
+        }
+        return last ? out + hlInline0(t.slice(last)) : hlInline0(t);
+    }
+    // (bold, italic and the (...) forms hold more Keydown inside them, so their insides are colored too)
+    function hlInline0(t) {
         let out = '', last = 0, m;
         const re = new RegExp(INLINE.source, 'g');   // (its own copy: the insides are colored by calling this again)
         while ((m = re.exec(t))) {
@@ -168,7 +200,9 @@
         '\\(\\(([A-Z]{1,2})[^A-Za-z0-9\\s](?:(?!\\)\\))[^\\n])+\\)\\)',
         '%\\d{1,2}%([A-Z]{1,2})%[^%\\n]+%##',
         '=\\+([A-Z]{1,2})\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=',
-        '~[A-Z][A-Z0-9-]*~[^~\\n]+~(?:[A-Z][A-Z0-9-]*~)?'
+        '~[A-Z][A-Z0-9-]*~[^~\\n]+~(?:[A-Z][A-Z0-9-]*~)?',
+        // every #<mark>C<mark>text<mark> family (kept LAST: its groups come after the ones above, so the color letter lookup is not confused)
+        '#(?<gm>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<gm>(?:(?!\\k<gm>)[^\\n])+\\k<gm>'
     ].join('|'), 'g');
     const BADGE_HEX = { blue: '#2563eb', sky: '#0ea5e9', teal: '#0d9488', green: '#16a34a', lime: '#84cc16', yellow: '#eab308', orange: '#f97316', red: '#dc2626', pink: '#ec4899', purple: '#9333ea', indigo: '#4f46e5', gray: '#64748b' };
     const CHIP_HEX = { R: '#ef4444', O: '#f97316', Y: '#eab308', G: '#22c55e', L: '#84cc16', T: '#14b8a6', C: '#06b6d4', B: '#3b82f6', I: '#6366f1', P: '#a855f7', K: '#ec4899', M: '#d946ef', W: '#94a3b8', F: '#94a3b8', D: '#475569' };
@@ -179,7 +213,8 @@
     const GEN_OPEN = /^(?:[^A-Za-z0-9\s]+(?:\d{1,2}[^A-Za-z0-9\s]+)?[A-Z]{1,2}[^A-Za-z0-9\s]?|~[A-Z][A-Z0-9-]*~)/;
     const GEN_CLOSE = /(?:[^A-Za-z0-9\s]+(?:[A-Z]{1,2}[^A-Za-z0-9\s]*)?|~[A-Z][A-Z0-9-]*~)$/;
     function chipHtml(c) {
-        const o = (CHIP_OPEN.exec(c) || GEN_OPEN.exec(c) || [''])[0], rest = c.slice(o.length), cl = (CHIP_CLOSE.exec(rest) || GEN_CLOSE.exec(rest) || [''])[0], mid = rest.slice(0, rest.length - cl.length);
+        const sh = shapeParts(c);
+        const o = sh ? sh.op : (CHIP_OPEN.exec(c) || GEN_OPEN.exec(c) || [''])[0], rest = c.slice(o.length), cl = sh ? sh.cl : (CHIP_CLOSE.exec(rest) || GEN_CLOSE.exec(rest) || [''])[0], mid = rest.slice(0, rest.length - cl.length);
         return '<span class="o">' + escH(o) + '</span><span class="t">' + escH(mid).replace(/\$\$[^$\n]+\$\$|\$[^$\n]+\$/g, '<span class="mm">$&</span>') + '</span><span class="o">' + escH(cl) + '</span>';
     }
     function chipLines(text) {
