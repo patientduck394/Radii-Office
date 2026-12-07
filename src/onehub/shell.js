@@ -155,8 +155,8 @@
   function closeWin(id) { const w = wins.get(id); if (!w) return; w.el.remove(); wins.delete(id); if (current === id) goHome(); else renderDock(); renderSwitcher(); }
   OH.goHome = goHome; OH.closeWin = closeWin;
 
-  // ---------- the Back handle: a small tab at the edge of an open app. Back goes to the home screen; it opens into Apps, Alerts and Open in a tab; drag it up or down ----------
-  let hOpen = false, hy = 0.5;
+  // ---------- the Back handle: a small tab at the edge of an open app. Back goes to the home screen; it opens into Apps, Alerts and Open in a tab; drag the orange bead sideways ----------
+  let hOpen = false, hx = 0.5;
   function renderHandle() {
     handle.textContent = ''; handle.classList.toggle('open', hOpen);
     const mk = (cls, ic, label, fn) => h('button', { class: cls, title: label, 'aria-label': label, onclick: (e) => { e.stopPropagation(); fn(); } }, h('span', { html: svg(ic, 2.2) }), h('b', { text: label }));
@@ -167,9 +167,9 @@
         mk('hb', I.bell, 'Alerts', () => { hOpen = false; renderHandle(); toggleShade(); }),
         mk('hb', I.tab, 'In a tab', () => { const w = wins.get(current); if (w && w.url) window.open(w.url, '_blank', 'noopener'); })),
       h('button', { class: 'hgrip', title: hOpen ? 'Close' : 'More', 'aria-label': 'More', onclick: (e) => { e.stopPropagation(); hOpen = !hOpen; renderHandle(); } }, h('i')));
-    handle.style.top = (hy * 100) + '%';
+    handle.style.left = (hx * 100) + '%';
   }
-  { let dragging = false, y0 = 0, hy0 = 0, moved = false; handle.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hgrip')) return; dragging = true; moved = false; y0 = e.clientY; hy0 = hy; }); handle.addEventListener('pointermove', (e) => { if (!dragging) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4 && !moved) { moved = true; try { handle.setPointerCapture(e.pointerId); } catch (err) { /* ok */ } } hy = Math.max(0.12, Math.min(0.88, hy0 + dy / innerHeight)); handle.style.top = (hy * 100) + '%'; }); handle.addEventListener('pointerup', (e) => { dragging = false; if (moved) { e.stopPropagation(); const g = handle.querySelector('.hgrip'); if (g) { g.addEventListener('click', (ev) => ev.stopImmediatePropagation(), { capture: true, once: true }); } } }); }
+  { let dragging = false, x0 = 0, hx0 = 0, moved = false; handle.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hgrip')) return; dragging = true; moved = false; x0 = e.clientX; hx0 = hx; }); handle.addEventListener('pointermove', (e) => { if (!dragging) return; const dx = e.clientX - x0; if (Math.abs(dx) > 4 && !moved) { moved = true; try { handle.setPointerCapture(e.pointerId); } catch (err) { /* ok */ } } hx = Math.max(0.12, Math.min(0.88, hx0 + dx / innerWidth)); handle.style.left = (hx * 100) + '%'; }); handle.addEventListener('pointerup', (e) => { dragging = false; if (moved) { e.stopPropagation(); const g = handle.querySelector('.hgrip'); if (g) { g.addEventListener('click', (ev) => ev.stopImmediatePropagation(), { capture: true, once: true }); } } }); }
   renderHandle();
   document.addEventListener('pointerdown', (e) => { if (hOpen && !handle.contains(e.target)) { hOpen = false; renderHandle(); } }, true);
 
