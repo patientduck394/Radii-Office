@@ -11,7 +11,7 @@
         const m = /^#\/([a-z]*)\/?([^?]*)/.exec(location.hash || '');
         if (!m || !m[1]) return { v: 'home' };
         if (m[1] === 'p' && FB.get(m[2])) return { v: 'page', id: m[2] };
-        if (['tasks', 'workflows', 'files', 'trash', 'settings'].includes(m[1])) return { v: m[1] };
+        if (['tasks', 'workflows', 'files', 'trash', 'settings', 'activity', 'team'].includes(m[1])) return { v: m[1] };
         return { v: 'home' };
     }
     const go = (hash) => { if (location.hash === hash) show(); else location.hash = hash; };
@@ -20,9 +20,9 @@
         route = parse(); UI.closeMenu();
         if (route.v === 'tasks') { const t = FB.ensureTasks(); route = { v: 'page', id: t.id }; if (location.hash !== '#/p/' + t.id) { history.replaceState(null, '', '#/p/' + t.id); } }
         main.textContent = ''; main.scrollTop = 0;
-        const views = { home: homeView, page: pageView, workflows: () => UI.workflowsView(), files: filesView, trash: trashView, settings: settingsView };
+        const views = { home: homeView, page: pageView, workflows: () => UI.workflowsView(), files: filesView, trash: trashView, settings: settingsView, activity: () => UI.activityView(), team: () => UI.teamView() };
         main.append(views[route.v]());
-        drawSide(); UI.setChatPage && UI.setChatPage(route.v === 'page' ? route.id : null);
+        drawSide(); UI.setChatPage && UI.setChatPage(route.v === 'page' ? route.id : null); FB.cloud.setPage(route.v === 'page' ? route.id : null); if (route.v !== 'page' || !editing[route.id]) FB.cloud.setEditing(false);
         document.title = (route.v === 'page' ? FB.get(route.id).title + ' · ' : route.v === 'home' ? '' : route.v[0].toUpperCase() + route.v.slice(1) + ' · ') + 'Flowbin';
         document.body.classList.remove('sideopen');
     }
@@ -74,16 +74,43 @@
         side.textContent = '';
         side.append(
             h('div', { class: 'brand' }, h('img', { class: 'lg lg-dark', src: 'logo-white.svg', width: 30, height: 23, alt: '' }), h('img', { class: 'lg lg-light', src: 'logo-black.svg', width: 30, height: 23, alt: '' }), h('b', { text: 'Flowbin' }), h('span', { class: 'grow' }), h('button', { class: 'ibtn', title: 'Hide the sidebar', 'aria-label': 'Hide the sidebar', onclick: () => document.body.classList.toggle('sidehid') }, ico('panel-left'))),
+            UI.wsSwitcher(),
             h('div', { class: 'navs' },
                 h('button', { class: 'nav srch', onclick: () => UI.palette() }, ico('search'), h('span', { text: 'Search' }), h('kbd', { text: 'Ctrl K' })),
                 navBtn('home', 'Overview', '#/', 'home'), h('button', { class: 'nav aib', onclick: () => UI.toggleChat() }, ico('sparkles'), h('span', { text: 'Flowbin AI' }), h('kbd', { text: 'Ctrl J' })),
-                navBtn('list-checks', 'Tasks', '#/tasks', 'tasks'), navBtn('workflow', 'Workflows', '#/workflows', 'workflows'), navBtn('folder', 'Files', '#/files', 'files')),
+                navBtn('list-checks', 'Tasks', '#/tasks', 'tasks'), navBtn('workflow', 'Workflows', '#/workflows', 'workflows'), navBtn('folder', 'Files', '#/files', 'files'),
+                FB.cloud.mode === 'cloud' ? [navBtn('bell', 'Activity', '#/activity', 'activity', FB.cloud.unread ? h('small', { class: 'badge', text: FB.cloud.unread > 99 ? '99+' : FB.cloud.unread }) : null), navBtn('users', 'Team', '#/team', 'team')] : null),
             h('div', { class: 'sidescroll' },
                 favs.length ? [h('div', { class: 'sect' }, h('span', { text: 'Favorites' })), favs.map((p) => h('a', { class: 'nav fav' + (route.v === 'page' && route.id === p.id ? ' on' : ''), href: '#/p/' + p.id }, UI.pageIcon(p), h('span', { text: p.title })))] : null,
                 h('div', { class: 'sect' }, h('span', { text: 'Pages' }), h('button', { class: 'ibtn', title: 'New page', 'aria-label': 'New page', onclick: (e) => newMenu(e.currentTarget, null) }, ico('plus'))),
                 h('div', { class: 'tree', role: 'tree' }, top.length ? top.map((p) => treeRow(p, 0)) : h('p', { class: 'muted sm pad', text: 'No pages yet. Press + to add one.' }))),
-            h('div', { class: 'sidefoot' }, navBtn('trash', 'Trash', '#/trash', 'trash', trashed ? h('small', { class: 'badge', text: trashed }) : null), navBtn('settings', 'Settings', '#/settings', 'settings')));
+            h('div', { class: 'sidefoot' }, navBtn('trash', 'Trash', '#/trash', 'trash', trashed ? h('small', { class: 'badge', text: trashed }) : null), navBtn('settings', 'Settings', '#/settings', 'settings'),
+                FB.cloud.mode === 'cloud' && FB.cloud.user ? h('button', { class: 'acct', onclick: (e) => acctMenu(e.currentTarget) }, h('span', { class: 'av', text: (FB.cloud.user.display || FB.cloud.user.username)[0].toUpperCase() }), h('span', { class: 'an' }, h('b', { text: FB.cloud.user.display || FB.cloud.user.username }), h('small', { text: '@' + FB.cloud.user.username })), ico('ellipsis')) : null,
+                FB.cloud.pill()));
         const ns = side.querySelector('.sidescroll'); if (ns) ns.scrollTop = st;
+    }
+
+    function acctMenu(anchor) {
+        UI.menu(anchor, [{ label: 'Account settings', icon: 'settings', onclick: () => go('#/settings') }, { label: 'Sync now', icon: 'upload', onclick: () => FB.cloud.syncNow(true) }, { sep: true }, { label: 'Sign out', icon: 'x', danger: true, onclick: () => FB.cloud.signOut() }], { right: true });
+    }
+    function showCode(code) { const box = h('div', { class: 'recbox', text: code }); UI.modal('Your new recovery code', h('div', {}, h('p', { class: 'mtext', text: 'Save this code somewhere safe. It replaces the old one and is shown only once.' }), box), { footer: (close) => [h('button', { class: 'btn', onclick: () => { try { navigator.clipboard.writeText(code); UI.toast('Copied.'); } catch (e) { /* fine */ } } }, 'Copy'), h('button', { class: 'btn pri', text: 'Done', onclick: close })] }); }
+    function accountSection(sec, row) {
+        const C = FB.cloud;
+        if (C.mode !== 'cloud') return sec('Account', 'You are using Flowbin without an account, so your workspace lives only in this browser.', h('div', { class: 'row gap wrap' }, h('a', { class: 'btn pri', href: 'https://flowbin.radii-office.com/app' }, 'Sign in to sync across devices'), h('span', { class: 'muted sm', text: 'Your current workspace is brought into your account the first time you sign in on that site.' })));
+        const u = C.user; const nm = h('input', { class: 'inp', value: u.display, maxlength: 40, 'aria-label': 'Display name', onchange: async (e) => { try { await C.account.rename(e.target.value); UI.toast('Name saved.'); drawSide(); } catch (err) { UI.toast(err.message, { bad: true }); } } });
+        const sess = h('div', { class: 'muted sm', text: 'Loading devices...' });
+        C.account.sessions().then((l) => { sess.textContent = l.length + (l.length === 1 ? ' device is' : ' devices are') + ' signed in to this account.'; }).catch(() => { sess.textContent = ''; });
+        return sec('Account', 'Signed in as @' + u.username + '. Your workspace syncs to your Flowbin account. Your AI key and AI chats stay on each device.',
+            row('Display name', nm),
+            row('Sync', h('div', { class: 'row gap' }, FB.cloud.pill(), h('button', { class: 'btn sm', onclick: () => C.syncNow(true) }, 'Sync now'))),
+            row('Password', h('button', { class: 'btn sm', onclick: () => passwordDialog() }, 'Change password')),
+            row('Recovery code', h('button', { class: 'btn sm', onclick: async () => { const pw = await UI.ask('Confirm your password', 'Password', '', 'Continue'); if (!pw) return; try { showCode(await C.account.recovery(pw)); } catch (err) { UI.toast(err.message, { bad: true }); } } }, 'Make a new recovery code'), 'The old code stops working'),
+            row('Devices', h('div', { class: 'row gap wrap' }, sess, h('button', { class: 'btn sm', onclick: async () => { await C.account.signOutOthers(); UI.toast('Signed out everywhere else.'); show(); } }, 'Sign out other devices'))),
+            h('div', { class: 'row gap wrap' }, h('button', { class: 'btn', onclick: () => C.signOut() }, 'Sign out'), h('button', { class: 'btn danger', onclick: async () => { const pw = await UI.ask('Delete your account', 'Type your password to delete everything', '', 'Delete forever'); if (!pw) return; try { await C.account.remove(pw); location.href = location.pathname; } catch (err) { UI.toast(err.message, { bad: true }); } } }, 'Delete account')));
+    }
+    function passwordDialog() {
+        const cur = h('input', { class: 'inp', type: 'password', placeholder: 'Current password', 'aria-label': 'Current password', autocomplete: 'current-password' }), n1 = h('input', { class: 'inp', type: 'password', placeholder: 'New password (8 or more characters)', 'aria-label': 'New password', autocomplete: 'new-password' }), n2 = h('input', { class: 'inp', type: 'password', placeholder: 'Confirm new password', 'aria-label': 'Confirm new password', autocomplete: 'new-password' });
+        UI.modal('Change password', h('div', { class: 'form' }, cur, n1, n2), { footer: (close) => [h('button', { class: 'btn', text: 'Cancel', onclick: close }), h('button', { class: 'btn pri', text: 'Change password', onclick: async () => { if (n1.value !== n2.value) return UI.toast('The new passwords do not match.', { bad: true }); try { await FB.cloud.account.password(cur.value, n1.value); UI.toast('Password changed. Other devices were signed out.'); close(); } catch (err) { UI.toast(err.message, { bad: true }); } } })] });
     }
 
     // ---------- home ----------
@@ -151,16 +178,19 @@
         }
     }
     function pageView() {
-        const p = FB.get(route.id); const el = h('div', { class: 'screen page' + (p.type === 'database' ? ' isdb' : '') });
-        const trail = FB.pathOf(p.id); const isEdit = !!editing[p.id] && p.type === 'page';
+        const pid = route.id; const real0 = FB.get(pid);
+        // the page object can be replaced when someone else changes it, so handlers always reach the CURRENT one
+        const p = new Proxy(real0, { get: (t, k) => (FB.get(pid) || t)[k], set: (t, k, v) => { (FB.get(pid) || t)[k] = v; return true; } });
+        const el = h('div', { class: 'screen page' + (p.type === 'database' ? ' isdb' : '') }); const ro = FB.cloud.readOnly();
+        const trail = FB.pathOf(p.id); const isEdit = !!editing[p.id] && p.type === 'page' && !ro;
         const title = h('input', { class: 'ptitle', value: p.title, placeholder: 'Untitled', 'aria-label': 'Page title', readonly: p.trashed || null });
         title.addEventListener('input', () => { p.title = title.value || 'Untitled'; p.updated = Date.now(); FB.changed('quiet'); });
         title.addEventListener('change', () => { drawSide(); document.title = p.title + ' · Flowbin'; });
         title.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (p.type === 'page') { editing[p.id] = true; show(); setTimeout(() => { const t = main.querySelector('.editor'); t && t.focus(); }, 50); } else title.blur(); } });
         const iconBtn = h('button', { class: 'bigicon', title: 'Change the icon', 'aria-label': 'Change the icon', onclick: (e) => UI.menu(e.currentTarget, [{ label: 'Remove icon', icon: 'x', onclick: () => FB.updatePage(p.id, { icon: '' }) }].concat(UI.PAGE_ICONS.map((n) => ({ label: n, icon: n, onclick: () => FB.updatePage(p.id, { icon: n }) })))) }, UI.pageIcon(p, 'big'));
-        const bar = h('div', { class: 'pbar' }, h('nav', { class: 'crumbs', 'aria-label': 'Breadcrumb' }, trail.map((t, i) => [i ? h('span', { class: 'cs', text: '/' }) : null, h('a', { href: '#/p/' + t.id, text: t.title })])), h('span', { class: 'grow' }),
+        const bar = h('div', { class: 'pbar' }, h('nav', { class: 'crumbs', 'aria-label': 'Breadcrumb' }, trail.map((t, i) => [i ? h('span', { class: 'cs', text: '/' }) : null, h('a', { href: '#/p/' + t.id, text: t.title })])), h('span', { class: 'grow' }), UI.faces(p.id), ro ? h('span', { class: 'tagc c-gray', text: 'View only' }) : null,
             p.trashed ? h('button', { class: 'btn sm pri', onclick: () => { FB.restorePage(p.id); show(); } }, 'Restore') : [
-                p.type === 'page' ? h('button', { class: 'btn sm' + (isEdit ? ' pri' : ''), onclick: () => { if (isEdit) delete editing[p.id]; else editing[p.id] = true; show(); } }, ico(isEdit ? 'check' : 'pencil'), isEdit ? 'Done' : 'Edit') : null,
+                p.type === 'page' && !ro ? h('button', { class: 'btn sm' + (isEdit ? ' pri' : ''), onclick: () => { if (isEdit) delete editing[p.id]; else editing[p.id] = true; show(); } }, ico(isEdit ? 'check' : 'pencil'), isEdit ? 'Done' : 'Edit') : null,
                 h('button', { class: 'btn sm', onclick: () => UI.openChat(p.type === 'page' ? 'On this page: ' : 'For this database: ', true) }, ico('sparkles'), 'Ask AI'),
                 h('button', { class: 'ibtn', title: p.favorite ? 'Remove from favorites' : 'Add to favorites', 'aria-label': 'Favorite', onclick: () => { FB.updatePage(p.id, { favorite: !p.favorite }); show(); } }, ico('star', p.favorite ? 'filled' : '')),
                 h('button', { class: 'ibtn', title: 'More', 'aria-label': 'More', onclick: (e) => pageMenu(e.currentTarget, p) }, ico('ellipsis'))]);
@@ -176,7 +206,8 @@
             if (kids.length) el.append(h('section', { class: 'extra' }, h('h4', { text: 'Pages inside' }), h('div', { class: 'chips' }, kids.map((k) => h('a', { class: 'pchip', href: '#/p/' + k.id }, UI.pageIcon(k), k.title)))));
             if (back.length) el.append(h('section', { class: 'extra' }, h('h4', { text: 'Linked from' }), h('div', { class: 'chips' }, back.map((k) => h('a', { class: 'pchip', href: '#/p/' + k.id }, UI.pageIcon(k), k.title)))));
         }
-        el.append(h('p', { class: 'muted sm stamp', text: 'Edited ' + UI.ago(p.updated) + (p.by === 'ai' ? ' · made by the AI' : '') }));
+        if (p.type === 'page' && (FB.cloud.mode === 'cloud' || FB.commentsOf(p.id).length)) el.append(UI.commentsPanel(p.id));
+        el.append(h('p', { class: 'muted sm stamp', text: 'Edited ' + UI.ago(p.updated) + (p.by === 'ai' ? ' · made by the AI' : p.by === 'agent' ? ' · made by an agent' : '') }));
         const off = FB.subscribe((k, info) => { if (!el.isConnected) { off(); return; } if (k === 'restore' || (k === 'page-edit' && info === p.id && !el.contains(document.activeElement)) || (k === 'page-trash' && info === p.id)) { clearTimeout(el._t); el._t = setTimeout(() => { if (el.isConnected && route.v === 'page' && route.id === p.id) { if (!FB.get(p.id)) go('#/'); else show(); } }, 60); } });
         return el;
     }
@@ -231,7 +262,10 @@
             }
             if (e.key === 'Tab') { e.preventDefault(); insert('    '); }
         });
-        ta.addEventListener('blur', () => setTimeout(closeSlash, 150));
+        ta.addEventListener('blur', () => { setTimeout(closeSlash, 150); FB.cloud.setEditing(false); });
+        ta.addEventListener('focus', () => FB.cloud.setEditing(true));
+        // someone else (or an agent) changed this page while it is open here: their change is merged into the text and the caret stays put
+        const offRemote = FB.subscribe((k, info) => { if (!ta.isConnected) { offRemote(); return; } if (k !== 'remote-page' || info !== p.id) return; const nv = p.body || ''; if (nv === ta.value) return; const s0 = ta.selectionStart, e0 = ta.selectionEnd, old = ta.value; let pre = 0; while (pre < old.length && pre < nv.length && old[pre] === nv[pre]) pre++; let suf = 0; while (suf < old.length - pre && suf < nv.length - pre && old[old.length - 1 - suf] === nv[nv.length - 1 - suf]) suf++; const shift = (pos) => (pos <= pre ? pos : pos >= old.length - suf ? pos + (nv.length - old.length) : pre); ta.value = nv; ta.setSelectionRange(shift(s0), shift(e0)); ta.style.height = 'auto'; ta.style.height = Math.max(320, ta.scrollHeight + 4) + 'px'; });
         const autosize = () => { ta.style.height = 'auto'; ta.style.height = Math.max(320, ta.scrollHeight + 4) + 'px'; };
         ta.addEventListener('input', autosize); setTimeout(() => { autosize(); if (!p.body) ta.focus(); }, 30);
         return h('div', { class: 'editwrap' }, tools, ta);
@@ -295,6 +329,7 @@
         const theme = localStorage.getItem('flowbin_theme') || 'dark';
         const usage = (() => { try { return (localStorage.getItem('flowbin_workspace_v1') || '').length; } catch (e) { return 0; } })();
         el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Settings' }))),
+            accountSection(sec, row),
             sec('AI assistant', 'Flowbin AI uses Claude. Your key stays in this browser and is sent only to Anthropic when you chat.',
                 row('Claude API key', h('div', { class: 'row gap grow' }, key, h('button', { class: 'btn', onclick: async (e) => { ai.set({ key: key.value.trim() }); status.textContent = 'Testing...'; try { await ai.test(); status.textContent = 'Works.'; status.className = 'okt sm'; UI.refreshChat(); } catch (err) { status.textContent = err.message; status.className = 'bad sm'; } } }, 'Test')), 'Create one at console.anthropic.com'), h('div', { class: 'row' }, status),
                 row('Model', h('select', { class: 'sel', onchange: (e) => ai.set({ model: e.target.value }) }, ai.MODELS.map((m) => h('option', { value: m.id, selected: m.id === cfg.model, text: m.name + ' (' + m.note + ')' })))),
@@ -349,14 +384,14 @@
     window.addEventListener('hashchange', show);
     document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if (a) { e.preventDefault(); go(a.getAttribute('href')); } });
 
-    function boot() {
-        FB.load(); applyTheme();
+    async function boot() {
+        applyTheme(); await FB.cloud.start(); FB.load();
         const app = h('div', { id: 'app' }); side = h('nav', { id: 'side', 'aria-label': 'Sidebar' }); main = h('main', { id: 'main' });
         const top = h('div', { class: 'mobbar' }, h('button', { class: 'ibtn', 'aria-label': 'Menu', onclick: () => document.body.classList.toggle('sideopen') }, ico('menu')), h('b', { text: 'Flowbin' }), h('span', { class: 'grow' }), h('button', { class: 'ibtn', 'aria-label': 'Search', onclick: () => UI.palette() }, ico('search')), h('button', { class: 'ibtn', 'aria-label': 'AI', onclick: () => UI.toggleChat() }, ico('sparkles')));
         app.append(top, side, main, UI.buildChat(), h('button', { class: 'showside ibtn', title: 'Show the sidebar', 'aria-label': 'Show the sidebar', onclick: () => document.body.classList.remove('sidehid') }, ico('panel-left')), h('div', { class: 'scrim', onclick: () => document.body.classList.remove('sideopen') }));
         document.body.append(app);
-        FB.subscribe((k) => { if (['page-new', 'page-edit', 'page-move', 'page-trash', 'page-restore', 'page-delete', 'restore'].includes(k)) { clearTimeout(boot._t); boot._t = setTimeout(drawSide, 40); } if (k === 'restore') show(); if (k === 'quota') UI.toast('This browser is out of room for Flowbin. Export a backup and delete some files.', { bad: true, ms: 8000 }); });
-        FB.workflowsApi.start();
+        FB.subscribe((k) => { if (['page-new', 'page-edit', 'page-move', 'page-trash', 'page-restore', 'page-delete', 'restore'].includes(k)) { clearTimeout(boot._t); boot._t = setTimeout(drawSide, 40); } if (k === 'restore') show(); if (k === 'activity' || k === 'members') { clearTimeout(boot._t2); boot._t2 = setTimeout(drawSide, 60); } if (k === 'quota') UI.toast('This browser is out of room for Flowbin. Export a backup and delete some files.', { bad: true, ms: 8000 }); });
+        FB.workflowsApi.start(); FB.cloud.ready();
         try { if (localStorage.getItem('flowbin_ai_open') === '1' && innerWidth > 900) UI.toggleChat(true); } catch (e) { /* fine */ }
         show();
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { /* offline.js handles caching for the suite */ }

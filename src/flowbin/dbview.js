@@ -42,6 +42,7 @@
         UI.ask('New option', 'Option name', '', 'Add').then((name) => { if (!name || !name.trim()) return; if (!prop.options.some((o) => o.name.toLowerCase() === name.trim().toLowerCase())) { prop.options.push({ name: name.trim(), color: FB.COLORS[(prop.options.length + 1) % FB.COLORS.length] }); FB.changed('db-edit', db.id); } after(name.trim()); });
     }
     function pickOne(anchor, db, prop, cur, set) {
+        if (prop.name === 'Assignee' && FB.cloud && FB.cloud.mode === 'cloud') { for (const p of FB.cloud.members.people) if (!prop.options.some((o) => o.name === p.username)) prop.options.push({ name: p.username, color: 'green' }); for (const a of FB.cloud.members.agents) if (!prop.options.some((o) => o.name === a.slug)) prop.options.push({ name: a.slug, color: 'gray' }); }
         UI.menu(anchor, prop.options.map((o) => ({ label: o.name, checked: o.name === cur, onclick: () => set(o.name) })).concat([{ sep: true }, { label: 'New option...', icon: 'plus', onclick: () => newOption(db, prop, set) }]).concat(cur ? [{ label: 'Clear', icon: 'x', onclick: () => set('') }] : []));
     }
     function pickMany(anchor, db, prop, cur, set) {

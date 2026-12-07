@@ -67,13 +67,15 @@
     async function send() {
         const text = input.value.trim(); if (!text || state.busy) return;
         if (!FB.agent.hasKey()) { drawChat(); return; }
+        if (FB.cloud.readOnly()) { UI.toast('You have view-only access to this workspace.', { bad: true }); return; }
         if (!state.chat) newChat();
         const c = state.chat; input.value = ''; autosize();
         if (!c.messages.length) { c.title = text.slice(0, 48); }
         const ctx = context();
         c.messages.push({ role: 'user', content: text });
         drawChat(); setBusy(true);
-        FB.snapshot(); updateHead();
+        if (FB.cloud.mode === 'cloud') { await FB.cloud.flushNow(); }   // what people typed so far is saved as theirs; the AI's changes are saved as the AI's
+        FB.snapshot(); updateHead(); FB.actor = { kind: 'agent', name: 'Flowbin AI' }; FB.cloud.setAgentBusy(true);
         const think = h('div', { class: 'msg ai thinking' }, h('span', { class: 'avai' }, ico('sparkles')), h('div', { class: 'bub dots' }, h('i'), h('i'), h('i'))); list.append(think); list.scrollTop = list.scrollHeight;
         const cards = {}; state.ctrl = new AbortController(); const before = c.messages.length;
         try {
@@ -88,6 +90,8 @@
             if (e.name !== 'AbortError') { think.before(h('div', { class: 'msg ai' }, h('span', { class: 'avai bad' }, ico('alert-triangle')), h('div', { class: 'bub errb', text: e.message }))); c.messages.length = Math.min(c.messages.length, before); if (c.messages[c.messages.length - 1] && c.messages[c.messages.length - 1].role === 'user') { /* keep the question so it can be tried again */ } }
         }
         think.remove(); setBusy(false); state.ctrl = null; c.updated = Date.now();
+        if (FB.cloud.mode === 'cloud') { try { await FB.cloud.flushNow(); } catch (e) { /* retried later */ } }
+        FB.actor = null; FB.cloud.setAgentBusy(false);
         // an interrupted tool turn leaves a tool_use without its result: close it so the chat can go on
         const last = c.messages[c.messages.length - 1]; if (last && last.role === 'assistant' && last.content.some((b) => b.type === 'tool_use')) c.messages.pop();
         persist(); updateHead(); if (FB.hasSnapshot()) UI.toast('Done. You can undo what the AI changed from the chat panel.', { ms: 2600 });

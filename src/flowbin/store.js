@@ -2,7 +2,7 @@
    Everything the person does AND everything the AI does goes through these same functions, so they can never disagree. */
 (function (root) {
     'use strict';
-    const KEY = 'flowbin_workspace_v1';
+    let KEY = 'flowbin_workspace_v1';
     const FB = root.Flowbin = root.Flowbin || {};
     const uid = (p) => p + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
     const now = () => Date.now();
@@ -15,22 +15,21 @@
     const STATUS_DEFAULT = [{ name: 'To do', color: 'gray' }, { name: 'Doing', color: 'blue' }, { name: 'Done', color: 'green' }];
     const COLORS = ['gray', 'blue', 'green', 'orange', 'red', 'purple', 'pink', 'yellow'];
 
-    function blank() { return { v: 1, pages: {}, files: {}, workflows: {}, chats: [], settings: {}, created: now() }; }
+    function blank() { return { v: 1, pages: {}, files: {}, workflows: {}, comments: {}, chats: [], settings: {}, created: now() }; }
     function load() {
         try { ws = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { ws = null; }
         if (!ws || !ws.pages) { ws = blank(); if (FB.seed) FB.seed(); flush(); }
-        ws.files = ws.files || {}; ws.workflows = ws.workflows || {}; ws.chats = ws.chats || []; ws.settings = ws.settings || {};
+        ws.files = ws.files || {}; ws.workflows = ws.workflows || {}; ws.comments = ws.comments || {}; ws.chats = ws.chats || []; ws.settings = ws.settings || {};
         return ws;
     }
     function flush() {
-        clearTimeout(saveT);
+        clearTimeout(saveT); if (FB.suppressSave) return;
         try { localStorage.setItem(KEY, JSON.stringify(ws)); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* fine */ } }
         catch (e) { emit('quota', e); }
     }
     const save = () => { clearTimeout(saveT); saveT = setTimeout(flush, 250); };
-    const changed = (kind, info) => { save(); emit(kind || 'change', info); };
-    window.addEventListener('pagehide', () => { try { flush(); } catch (e) { /* fine */ } });
-    window.addEventListener('beforeunload', () => { try { flush(); } catch (e) { /* fine */ } });
+    const changed = (kind, info) => { save(); if (FB.cloud && FB.cloud.dirty) FB.cloud.dirty(); emit(kind || 'change', info); };
+    if (root.addEventListener) { root.addEventListener('pagehide', () => { try { flush(); } catch (e) { /* fine */ } }); root.addEventListener('beforeunload', () => { try { flush(); } catch (e) { /* fine */ } }); }
 
     // ---------- dates ----------
     const pad = (n) => String(n).padStart(2, '0');
@@ -68,7 +67,7 @@
     function createPage(o) {
         o = o || {};
         const parent = o.parent && get(o.parent) ? o.parent : null;
-        const p = { id: uid('p'), type: 'page', title: String(o.title || 'Untitled'), icon: o.icon || '', parent, pos: nextPos(parent), body: String(o.body || ''), created: now(), updated: now(), favorite: false, trashed: false, by: o.by || 'you' };
+        const p = { id: uid('p'), type: 'page', title: String(o.title || 'Untitled'), icon: o.icon || '', parent, pos: nextPos(parent), body: String(o.body || ''), created: now(), updated: now(), favorite: false, trashed: false, by: o.by || (FB.actor ? FB.actor.kind : 'you') };
         ws.pages[p.id] = p; changed('page-new', p.id); return p;
     }
     function updatePage(id, patch) {
@@ -251,7 +250,7 @@
     function ensureTasks() {
         let db = Object.values(ws.pages).find((p) => p.kind === 'tasks' && !p.trashed);
         if (db) return db;
-        db = createDatabase({ title: 'Tasks', icon: 'list-checks', kind: 'tasks', properties: [{ name: 'Name', type: 'title' }, { name: 'Status', type: 'status' }, { name: 'Due', type: 'date' }, { name: 'Priority', type: 'select', options: [{ name: 'Low', color: 'gray' }, { name: 'Medium', color: 'orange' }, { name: 'High', color: 'red' }] }, { name: 'Project', type: 'text' }] });
+        db = createDatabase({ title: 'Tasks', icon: 'list-checks', kind: 'tasks', properties: [{ name: 'Name', type: 'title' }, { name: 'Status', type: 'status' }, { name: 'Due', type: 'date' }, { name: 'Priority', type: 'select', options: [{ name: 'Low', color: 'gray' }, { name: 'Medium', color: 'orange' }, { name: 'High', color: 'red' }] }, { name: 'Project', type: 'text' }, { name: 'Assignee', type: 'select' }] });
         db.views[0].sorts = [{ prop: 'Due', dir: 'asc' }]; return db;
     }
 
@@ -274,6 +273,17 @@
     function saveWorkflow(w) { if (!w.id) w.id = uid('w'); w.created = w.created || now(); w.runs = w.runs || []; ws.workflows[w.id] = w; changed('workflow', w.id); return w; }
     const workflows = () => Object.values(ws.workflows).sort((a, b) => a.created - b.created);
     function deleteWorkflow(id) { delete ws.workflows[id]; changed('workflow', id); }
+
+    // ---------- comments (shared notes on a page; @name mentions people and agents) ----------
+    function addComment(o) {
+        if (!ws.comments) ws.comments = {}; const p = get(o.page); if (!p) throw new Error('No page with id ' + o.page);
+        const text = String(o.text || '').trim(); if (!text) throw new Error('The comment is empty');
+        const c = { id: uid('c'), page: p.id, text: text.slice(0, 4000), by: o.by || (FB.actor ? { k: FB.actor.kind, n: FB.actor.name } : { k: 'user', n: 'you' }), at: now(), resolved: false, mentions: (text.match(/@[\w.-]+/g) || []).map((x) => x.slice(1).toLowerCase()) };
+        ws.comments[c.id] = c; changed('comment', p.id); return c;
+    }
+    const commentsOf = (pageId) => Object.values(ws.comments || {}).filter((c) => c.page === pageId).sort((a, b) => a.at - b.at);
+    function setComment(id, patch) { const c = ws.comments && ws.comments[id]; if (!c) return null; Object.assign(c, patch); changed('comment', c.page); return c; }
+    function deleteComment(id) { const c = ws.comments && ws.comments[id]; if (!c) return; delete ws.comments[id]; changed('comment', c.page); }
 
     // ---------- search ----------
     function search(q, limit) {
@@ -300,7 +310,7 @@
     // ---------- AI undo: a snapshot before the AI changes anything ----------
     const snapshot = () => { snap = JSON.stringify(ws); return snap.length; };
     const hasSnapshot = () => !!snap;
-    function restoreSnapshot() { if (!snap) return false; ws = JSON.parse(snap); snap = null; flush(); emit('restore'); return true; }
+    function restoreSnapshot() { if (!snap) return false; ws = JSON.parse(snap); snap = null; flush(); emit('restore'); if (FB.cloud && FB.cloud.dirty) FB.cloud.dirty(); return true; }
 
     // ---------- import / export ----------
     function csvEscape(s) { s = String(s == null ? '' : s); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
@@ -341,15 +351,26 @@
     function importWorkspace(text, merge) {
         const d = JSON.parse(text); const w = d.workspace || d; if (!w.pages) throw new Error('That is not a Flowbin file.');
         if (merge) { Object.assign(ws.pages, w.pages); Object.assign(ws.files, w.files || {}); Object.assign(ws.workflows, w.workflows || {}); } else ws = Object.assign(blank(), w);
-        flush(); emit('restore');
+        flush(); emit('restore'); if (FB.cloud && FB.cloud.dirty) FB.cloud.dirty(); if (FB.cloud && FB.cloud.dirty) FB.cloud.dirty();
     }
-    function reset() { ws = blank(); if (FB.seed) FB.seed(); flush(); emit('restore'); }
+    // signed-in people keep their workspace under their own key; the cloud sync swaps whole workspaces in here
+    const useStorageKey = (k) => { KEY = k; };
+    function replaceWorkspace(w, keepChats) {
+        const chats = keepChats && ws ? ws.chats : [];
+        ws = Object.assign(blank(), w); ws.chats = chats || []; ws.files = ws.files || {}; ws.workflows = ws.workflows || {}; ws.settings = ws.settings || {};
+        clearTimeout(saveT); try { localStorage.setItem(KEY, JSON.stringify(ws)); } catch (e) { emit('quota', e); }
+        emit('restore');
+    }
+    const cloudCopy = () => Object.assign({}, ws, { chats: [] });   // AI chats stay on the device
+    function reset() { ws = blank(); if (FB.seed) FB.seed(); flush(); emit('restore'); if (FB.cloud && FB.cloud.dirty) FB.cloud.dirty(); }
 
     Object.assign(FB, {
         load, flush, subscribe: (f) => { subs.add(f); return () => subs.delete(f); }, emit, changed, ws: () => ws, uid, now, clone, iso, today, parseDate, PROP_TYPES, COLORS,
         pages, get, live, children, createPage, updatePage, movePage, trashPage, restorePage, deleteForever, emptyTrash, duplicate, pathOf, descendants,
         createDatabase, findDb, findPage, propBy, addProp, removeProp, coerce, addRows, updateRow, deleteRows, rowTitle, show, rowToObject, query, match, ensureTasks, normProp,
         writeFile, findFile, listFiles, deleteFile, extOf, cleanName, saveWorkflow, workflows, deleteWorkflow, search, backlinks, snapshot, hasSnapshot, restoreSnapshot,
+        addComment, commentsOf, setComment, deleteComment, attach: (w) => { ws = w; ws.comments = ws.comments || {}; ws.files = ws.files || {}; ws.workflows = ws.workflows || {}; ws.settings = ws.settings || {}; return ws; }, actor: null,
+        useStorageKey, replaceWorkspace, cloudCopy, storageKey: () => KEY,
         toCSV, parseCSV, fromCSV, exportWorkspace, importWorkspace, reset,
         settings: () => ws.settings, setSetting: (k, v) => { ws.settings[k] = v; changed('settings'); }
     });

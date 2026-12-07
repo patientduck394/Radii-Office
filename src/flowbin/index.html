@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Flowbin Cloud Workspace: Documents, Data and Automation | Radii Office</title>
-    <meta name="description" content="Flowbin is a cloud-ready workspace that unifies documents, databases, tasks and workflow automation, with an AI agent that operates it for your team.">
+    <meta name="description" content="Flowbin is a cloud workspace where people and AI agents work side by side: live documents, databases, tasks and workflow automation with shared access, activity and approval controls.">
     <!-- seo -->
     <link rel="canonical" href="https://radii-office.com/flowbin/">
     <meta property="og:site_name" content="Radii Office">
@@ -23,7 +23,7 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="landing.css?v=3">
+    <link rel="stylesheet" href="landing.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -31,9 +31,9 @@
     <div class="wrap navin">
         <a class="brand" href="#top" aria-label="Flowbin home"><img src="logo-white.svg" alt="" width="36" height="28"><span>Flowbin</span></a>
         <nav class="links" aria-label="Primary">
-            <a href="#platform">Platform</a><a href="#automation">Automation</a><a href="#agent">AI agent</a><a href="#governance">Security</a><a href="#standards">Open standards</a><a href="brand/">Brand</a>
+            <a href="#platform">Platform</a><a href="#collaboration">Collaboration</a><a href="#automation">Automation</a><a href="#agent">AI agent</a><a href="#governance">Security</a><a href="#standards">Open standards</a><a href="brand/">Brand</a>
         </nav>
-        <a class="btn solid sm" href="app.html">Open workspace</a>
+        <a class="btn solid sm" href="app.html" data-app>Sign in</a>
     </div>
 </header>
 
@@ -43,12 +43,12 @@
             <div class="copy">
                 <p class="eyebrow">Flowbin Cloud Workspace</p>
                 <h1>One workspace for documents, data and automation.</h1>
-                <p class="lead">Flowbin brings pages, databases, tasks and workflows together on a single cloud-ready platform, and puts an AI agent in charge of the routine work, with approval controls and full reversibility.</p>
+                <p class="lead">Flowbin brings pages, databases, tasks and workflows together on one cloud platform where people and AI agents work side by side, live, with shared access, full attribution and approval controls.</p>
                 <div class="cta">
-                    <a class="btn solid" href="app.html">Open the workspace</a>
-                    <a class="btn ghost" href="#platform">Explore the platform</a>
+                    <a class="btn solid" href="app.html" data-app>Open the workspace</a>
+                    <a class="btn ghost" href="#collaboration">See how teams collaborate</a>
                 </div>
-                <p class="fine">Runs in any modern browser. No installation, provisioning or per-seat licensing.</p>
+                <p class="fine">Runs in any modern browser. No installation, provisioning or per-seat licensing. Create a free account to share workspaces.</p>
             </div>
             <div class="mock" aria-hidden="true">
                 <div class="mockbar"><i></i><i></i><i></i><span>flowbin / operations</span></div>
@@ -91,7 +91,32 @@
         </div>
     </section>
 
-    <section class="sec dark2" id="automation">
+    <section class="sec dark2" id="collaboration">
+        <div class="wrap">
+            <p class="eyebrow">Collaboration</p>
+            <h2>A workspace for people and agents.</h2>
+            <p class="sublead">Teammates and AI agents are first-class collaborators. They share the same pages and databases at the same time, see each other work, and leave a clear trail of who changed what.</p>
+            <div class="collab">
+                <div class="cpanel" aria-hidden="true">
+                    <div class="cph"><span>Q1 operating plan</span><div class="faces2"><i class="f a">A</i><i class="f b">B</i><i class="f bot">AI</i></div></div>
+                    <div class="cpl"><b>Objectives</b><p>Grow active workspaces by 30 percent.</p></div>
+                    <div class="cpl typing"><b>Risks</b><p>Vendor renewals expiring in December<span class="cur"></span></p><em class="tag a">Ann is editing</em></div>
+                    <div class="cpl"><b>Tasks</b><p>3 tasks assigned to <span class="men">@atlas</span></p><em class="tag bot">Atlas is working</em></div>
+                    <div class="cpc"><i class="f b">B</i><p><b>Ben</b> <span class="men">@atlas</span> please summarize the risks.</p></div>
+                </div>
+                <div class="grid2">
+                    <article class="tile"><h3>Live and conflict-free</h3><p>Changes arrive the moment they are saved. People and agents edit different items at once, and edits to the same item are merged field by field and line by line.</p></article>
+                    <article class="tile"><h3>Presence</h3><p>See who is on a page, who is typing, and when an agent is busy, so no one works blind.</p></article>
+                    <article class="tile"><h3>Roles and invitations</h3><p>Invite people with a link, as editors or viewers. Owners manage members, and viewers can read without changing anything.</p></article>
+                    <article class="tile"><h3>Agents as teammates</h3><p>Connect Claude Code or any MCP client with a scoped token. Each agent has a name, an inbox, and its own line in the activity feed. Mention it in a comment or assign it a task.</p></article>
+                    <article class="tile"><h3>Activity and comments</h3><p>A live activity feed shows who or which agent changed what. Comment on pages and use @mentions to reach people and agents.</p></article>
+                    <article class="tile"><h3>Open to any agent</h3><p>The same tools the built-in AI uses are available over the Model Context Protocol and plain HTTP, so your own agents can work in the workspace too.</p></article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="sec" id="automation">
         <div class="wrap split">
             <div>
                 <p class="eyebrow">Workflow automation</p>
@@ -116,7 +141,7 @@
         </div>
     </section>
 
-    <section class="sec" id="agent">
+    <section class="sec dark2" id="agent">
         <div class="wrap split rev">
             <div class="chat" aria-hidden="true">
                 <div class="u">Set up an onboarding workspace for the new analyst starting Monday.</div>
@@ -144,14 +169,14 @@
         <div class="wrap">
             <p class="eyebrow">Security and governance</p>
             <h2>Control stays with your organization.</h2>
-            <p class="sublead">Flowbin is designed so that your content stays where you put it and every automated change can be reviewed and reversed.</p>
+            <p class="sublead">Flowbin is designed so that access is explicit, every change is attributed, and every automated change can be reviewed and reversed.</p>
             <div class="grid3">
-                <article class="tile"><h3>Local data residency</h3><p>Workspace content is stored in the browser on the device you use. Flowbin does not receive or host your pages, records or files.</p></article>
-                <article class="tile"><h3>Bring your own key</h3><p>The AI agent connects with your own Claude API key. The key stays in your browser and is sent only to Anthropic when you chat.</p></article>
-                <article class="tile"><h3>Human approval</h3><p>Deletions require confirmation by default, and deleted pages move to a recoverable Trash before they are removed for good.</p></article>
-                <article class="tile"><h3>Reversible automation</h3><p>Every AI request is preceded by a snapshot. Restore the previous state of the whole workspace with a single action.</p></article>
-                <article class="tile"><h3>Run history</h3><p>Each workflow run records its steps and results, so you can see what happened and when.</p></article>
-                <article class="tile"><h3>Portable backups</h3><p>Export the entire workspace as one file at any time, and import it into another browser or another team's workspace.</p></article>
+                <article class="tile"><h3>You choose where data lives</h3><p>Without an account, your workspace stays in your browser. With an account it syncs to Flowbin Cloud over HTTPS and is shared only with the people you invite.</p></article>
+                <article class="tile"><h3>Bring your own key</h3><p>The built-in AI agent connects with your own Claude API key. The key stays on your device and is never uploaded to Flowbin.</p></article>
+                <article class="tile"><h3>Roles and scoped agent tokens</h3><p>Owners, editors and viewers for people. Each outside agent gets its own token with read-only or edit access, revocable at any time.</p></article>
+                <article class="tile"><h3>Human approval</h3><p>The built-in agent asks before deleting, and deleted pages move to a recoverable Trash before they are removed for good.</p></article>
+                <article class="tile"><h3>Reversible automation</h3><p>Every request to the built-in agent is preceded by a snapshot. Restore the previous state of the workspace with a single action.</p></article>
+                <article class="tile"><h3>Attribution and history</h3><p>Every change is labeled with the person or agent who made it, and each workflow run records its steps and results.</p></article>
             </div>
         </div>
     </section>
@@ -172,8 +197,8 @@
     <section class="band">
         <div class="wrap bandin">
             <img src="logo-black.svg" alt="" width="64" height="49">
-            <div><h2>Start with a workspace that runs itself.</h2><p>Open Flowbin in your browser and have your first project, database and workflow running in minutes.</p></div>
-            <a class="btn black" href="app.html">Open the workspace</a>
+            <div><h2>Bring your team and your agents.</h2><p>Create an account, invite your people, connect your agents and have your first shared project running in minutes.</p></div>
+            <a class="btn black" href="app.html" data-app>Open the workspace</a>
         </div>
     </section>
 </main>
@@ -181,12 +206,13 @@
 <footer class="foot">
     <div class="wrap footin">
         <div class="fb"><img src="logo-white.svg" alt="" width="40" height="31"><b>Flowbin</b><p>A Radii Office product.</p><p class="cc0n">Froggy, the Flowbin mascot, is licensed under <a href="brand/#mascot">CC0</a>.</p></div>
-        <div class="fl"><h5>Product</h5><a href="#platform">Platform</a><a href="#automation">Automation</a><a href="#agent">AI agent</a><a href="app.html">Open workspace</a></div>
+        <div class="fl"><h5>Product</h5><a href="#platform">Platform</a><a href="#collaboration">Collaboration</a><a href="#automation">Automation</a><a href="#agent">AI agent</a><a href="app.html" data-app>Sign in</a></div>
         <div class="fl"><h5>Brand</h5><a href="brand/">Brand kit</a><a href="brand/#mascot">Meet Froggy</a><a href="brand/#download">Downloads</a></div>
         <div class="fl"><h5>Company</h5><a href="/">Radii Office</a><a href="/products">All products</a><a href="/docs">Documentation</a><a href="/code-of-conduct">Code of conduct</a></div>
         <div class="fl"><h5>Legal</h5><a href="/LICENSE.txt">License</a><a href="/about">About</a></div>
     </div>
     <div class="wrap legal"><span>Flowbin is free software, released under the Unlicense and CC0. Froggy, the mascot, is licensed under CC0 1.0.</span><span>Icons by Vadivam (MIT).</span></div>
 </footer>
+<script>if (location.hostname !== "flowbin.radii-office.com") document.querySelectorAll("a[data-app]").forEach(function (a) { a.href = "https://flowbin.radii-office.com/app"; });</script>
 </body>
 </html>
