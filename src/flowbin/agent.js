@@ -37,12 +37,12 @@ ${KEYDOWN_HELP}` + (ctx && ctx.text ? '\n\nCurrent context: ' + ctx.text : '') }
 
     function friendly(status, body) {
         const msg = (body && body.error && (body.error.message || body.error)) || '';
-        if (status === 401) return 'The API key was not accepted. Check it in Settings > AI!';
+        if (status === 401) return 'The API key was not accepted. Check it in Settings > AI.';
         if (status === 403) return 'This key is not allowed to do that: ' + msg;
-        if (status === 404) return 'That model was not found (' + msg + '). Pick another one in Settings > AI!';
-        if (status === 429) return 'Too many requests right now (rate limit). Wait a moment and try again!';
-        if (status === 413) return 'The conversation got too long. Start a new chat!';
-        if (status >= 500 || status === 529) return 'Claude is busy right now (' + status + '). Try again in a moment!';
+        if (status === 404) return 'That model was not found (' + msg + '). Pick another one in Settings > AI.';
+        if (status === 429) return 'Too many requests right now (rate limit). Wait a moment and try again.';
+        if (status === 413) return 'The conversation got too long. Start a new chat.';
+        if (status >= 500 || status === 529) return 'Claude is busy right now (' + status + '). Try again in a moment.';
         return 'The AI said: ' + (msg || 'error ' + status);
     }
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -56,7 +56,7 @@ ${KEYDOWN_HELP}` + (ctx && ctx.text ? '\n\nCurrent context: ' + ctx.text : '') }
             let res;
             try {
                 res = await fetch(cfg.base.replace(/\/+$/, '') + '/v1/messages', { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify(body) });
-            } catch (e) { if (e.name === 'AbortError') throw e; throw new Error('Could not reach the AI (' + cfg.base + '). Check your connection!'); }
+            } catch (e) { if (e.name === 'AbortError') throw e; throw new Error('Could not reach the AI (' + cfg.base + '). Check your connection.'); }
             const data = await res.json().catch(() => ({}));
             if (res.ok) return data;
             last = new Error(friendly(res.status, data)); last.status = res.status;
@@ -85,9 +85,9 @@ ${KEYDOWN_HELP}` + (ctx && ctx.text ? '\n\nCurrent context: ' + ctx.text : '') }
        hooks: onText(text) onTool({id,name,input}) onResult(id,out) confirm(name,input)->Promise<bool> signal ctx */
     async function converse(messages, hooks) {
         hooks = hooks || {}; let steps = 0;
-        if (!cfg.key) throw new Error('Add your Claude API key in Settings > AI first!');
+        if (!cfg.key) throw new Error('Add your Claude API key in Settings > AI first.');
         for (;;) {
-            if (++steps > cfg.maxSteps) { hooks.onText && hooks.onText('I stopped after ' + cfg.maxSteps + ' steps. Say "continue" if there is more to do!'); return; }
+            if (++steps > cfg.maxSteps) { hooks.onText && hooks.onText('I stopped after ' + cfg.maxSteps + ' steps. Say "continue" if there is more to do.'); return; }
             const data = await call(trim(messages), hooks.ctx, hooks.signal);
             messages.push({ role: 'assistant', content: data.content });
             const texts = data.content.filter((b) => b.type === 'text' && b.text.trim()).map((b) => b.text);
@@ -101,7 +101,7 @@ ${KEYDOWN_HELP}` + (ctx && ctx.text ? '\n\nCurrent context: ' + ctx.text : '') }
                 let out;
                 if (FB.tools.DESTRUCTIVE.has(u.name) && cfg.mode === 'ask-delete' && hooks.confirm) {
                     const yes = await hooks.confirm(u.name, u.input);
-                    out = yes ? await FB.tools.run(u.name, u.input) : { error: 'The person said no. Do not delete that!' };
+                    out = yes ? await FB.tools.run(u.name, u.input) : { error: 'The person said no. Do not delete that.' };
                 } else out = await FB.tools.run(u.name, u.input);
                 hooks.onResult && hooks.onResult(u.id, out, u);
                 results.push({ type: 'tool_result', tool_use_id: u.id, content: FB.tools.clip(JSON.stringify(out), 14000), is_error: !!out.error });

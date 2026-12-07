@@ -1,13 +1,13 @@
 {
-  "name": "Flowbin — Radii Office Workspace",
+  "name": "Flowbin — Cloud Workspace",
   "short_name": "Flowbin",
   "description": "A Notion-style workspace with pages, databases, tasks, workflows and an AI assistant that manages them and writes files.",
-  "start_url": ".",
+  "start_url": "app.html",
   "scope": ".",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#fbfbfc",
-  "theme_color": "#3d7cff",
+  "background_color": "#0a0a0a",
+  "theme_color": "#050505",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

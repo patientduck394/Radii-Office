@@ -70,7 +70,7 @@
         };
         drawTrig(); drawSteps();
         const body = h('div', { class: 'form' }, name, desc, h('h4', { text: 'When' }), trig, h('h4', { text: 'Then do' }), h('p', { class: 'muted sm', text: 'Use {{date}}, {{time}}, {{weekday}} and {{prev}} (the result of the step before) anywhere in a step.' }), steps);
-        UI.modal(isNew ? 'New workflow' : 'Edit workflow', body, { wide: true, footer: (close) => [h('button', { class: 'btn', text: 'Cancel', onclick: close }), h('button', { class: 'btn pri', text: 'Save workflow', onclick: () => { try { w.name = name.value.trim() || 'Workflow'; w.description = desc.value; w.trigger = WA().cleanTrigger(w.trigger); w.steps = WA().cleanSteps(w.steps); if (w.trigger.type === 'schedule') w.nextRun = WA().nextRun(w); FB.saveWorkflow(w); close(); UI.toast('Workflow saved!'); } catch (e) { UI.toast(e.message, { bad: true }); } } })] });
+        UI.modal(isNew ? 'New workflow' : 'Edit workflow', body, { wide: true, footer: (close) => [h('button', { class: 'btn', text: 'Cancel', onclick: close }), h('button', { class: 'btn pri', text: 'Save workflow', onclick: () => { try { w.name = name.value.trim() || 'Workflow'; w.description = desc.value; w.trigger = WA().cleanTrigger(w.trigger); w.steps = WA().cleanSteps(w.steps); if (w.trigger.type === 'schedule') w.nextRun = WA().nextRun(w); FB.saveWorkflow(w); close(); UI.toast('Workflow saved.'); } catch (e) { UI.toast(e.message, { bad: true }); } } })] });
     }
 
     function logView(w) {
@@ -83,7 +83,7 @@
         const draw = () => {
             el.textContent = '';
             const list = FB.workflows();
-            el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Workflows' }), h('p', { class: 'muted', text: 'Automations that run on a schedule or when something changes. The AI can build them for you!' })), h('div', { class: 'row gap' },
+            el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Workflows' }), h('p', { class: 'muted', text: 'Automations that run on a schedule or when something changes. The AI can build them for you.' })), h('div', { class: 'row gap' },
                 h('button', { class: 'btn', onclick: () => FB.ui.openChat('Build me a workflow that ', true) }, ico('sparkles'), 'Ask AI to build one'), h('button', { class: 'btn pri', onclick: () => editor() }, ico('plus'), 'New workflow'))));
             if (!list.length) el.append(h('div', { class: 'empty' }, ico('workflow', 'big'), h('p', { text: 'No workflows yet.' }), h('p', { class: 'muted', text: 'Try: "Every weekday at 9 create a task to check email" or "When a row is added to People, make a follow-up task".' })));
             el.append(h('div', { class: 'wfgrid' }, list.map((w) => {

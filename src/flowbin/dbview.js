@@ -123,7 +123,7 @@
 
     function boardView(db, view, rows) {
         const gp = FB.propBy(db, view.group) || db.props.find((p) => p.type === 'status' || p.type === 'select');
-        if (!gp) return h('p', { class: 'muted pad', text: 'Boards need a select or status property. Add one to group by!' });
+        if (!gp) return h('p', { class: 'muted pad', text: 'Boards need a select or status property. Add one to group by.' });
         const cols = gp.options.map((o) => o.name).concat(['']);
         const props = visibleProps(db, view).filter((p) => p.id !== gp.id).slice(0, 3);
         return h('div', { class: 'board' }, cols.map((name) => {
@@ -153,7 +153,7 @@
     }
     function calendarView(db, view, rows, redraw) {
         const dp = FB.propBy(db, view.date) || db.props.find((p) => p.type === 'date');
-        if (!dp) return h('p', { class: 'muted pad', text: 'Calendars need a date property. Add one!' });
+        if (!dp) return h('p', { class: 'muted pad', text: 'Calendars need a date property. Add one.' });
         const cur = view._m ? new Date(view._m) : new Date(); cur.setDate(1); cur.setHours(12);
         const y = cur.getFullYear(), m = cur.getMonth(); const first = new Date(y, m, 1, 12); const start = new Date(first); start.setDate(1 - first.getDay());
         const nav = (d) => { const n = new Date(y, m + d, 1, 12); view._m = n.getTime(); redraw(); };
@@ -189,13 +189,13 @@
             wrap.textContent = ''; if (o.embedded) wrap.append(h('div', { class: 'dbtitle' }, UI.pageIcon(db), h('a', { href: '#/p/' + db.id, text: db.title }))); wrap.append(tools, h('div', { class: 'dbbody' }, content));
             const nb = wrap.querySelector('.dbbody'); nb.scrollLeft = sl[0]; nb.scrollTop = sl[1];
         };
-        const addView = (anchor) => UI.menu(anchor, [['table', 'Table', 'table'], ['board', 'Board', 'columns-3'], ['list', 'List', 'list'], ['calendar', 'Calendar', 'calendar']].map(([t, n, i]) => ({ label: n, icon: i, onclick: () => { const db = FB.get(dbId); const v = { id: FB.uid('v'), name: n, type: t, sorts: [], filters: [] }; if (t === 'board') { const g = db.props.find((p) => p.type === 'status' || p.type === 'select'); if (!g) return UI.toast('Add a select or status property first!', { bad: true }); v.group = g.id; } if (t === 'calendar') { const d = db.props.find((p) => p.type === 'date'); if (!d) return UI.toast('Add a date property first!', { bad: true }); v.date = d.id; } db.views.push(v); viewId = v.id; FB.changed('db-edit', db.id); } })));
+        const addView = (anchor) => UI.menu(anchor, [['table', 'Table', 'table'], ['board', 'Board', 'columns-3'], ['list', 'List', 'list'], ['calendar', 'Calendar', 'calendar']].map(([t, n, i]) => ({ label: n, icon: i, onclick: () => { const db = FB.get(dbId); const v = { id: FB.uid('v'), name: n, type: t, sorts: [], filters: [] }; if (t === 'board') { const g = db.props.find((p) => p.type === 'status' || p.type === 'select'); if (!g) return UI.toast('Add a select or status property first.', { bad: true }); v.group = g.id; } if (t === 'calendar') { const d = db.props.find((p) => p.type === 'date'); if (!d) return UI.toast('Add a date property first.', { bad: true }); v.date = d.id; } db.views.push(v); viewId = v.id; FB.changed('db-edit', db.id); } })));
         const viewMenu = (anchor, v) => UI.menu(anchor, [{ label: 'Rename view', icon: 'pencil', onclick: async () => { const n = await UI.ask('Rename view', 'Name', v.name); if (n && n.trim()) { v.name = n.trim(); FB.changed('db-edit', dbId); } } }, { label: 'Delete view', icon: 'trash', danger: true, disabled: FB.get(dbId).views.length < 2, onclick: () => { const db = FB.get(dbId); db.views = db.views.filter((x) => x.id !== v.id); viewId = db.views[0].id; FB.changed('db-edit', dbId); } }]);
         const dbMenu = (anchor, db, view) => UI.menu(anchor, [
             { label: 'Add property', icon: 'plus', onclick: () => addPropDialog(db) },
             { label: 'Show hidden properties', icon: 'eye', disabled: !(view.hidden || []).length, onclick: () => { view.hidden = []; FB.changed('db-edit', db.id); } },
             { sep: true }, { label: 'Export as CSV', icon: 'download', onclick: () => UI.saveToDisk(db.title.replace(/[^\w .-]+/g, '') + '.csv', FB.toCSV(db), 'text/csv') },
-            { label: 'Save CSV in Files', icon: 'file', onclick: () => { FB.writeFile(db.title.replace(/[^\w .-]+/g, '') + '.csv', FB.toCSV(db)); UI.toast('Saved in Files!'); } }
+            { label: 'Save CSV in Files', icon: 'file', onclick: () => { FB.writeFile(db.title.replace(/[^\w .-]+/g, '') + '.csv', FB.toCSV(db)); UI.toast('Saved in Files.'); } }
         ]);
         draw();
         const off = FB.subscribe((k, info) => { if (!wrap.isConnected) { if (wrap._seen) off(); return; } wrap._seen = true; if (k === 'quiet') return; if (document.activeElement && wrap.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && k === 'db-rows' && wrap.contains(document.activeElement) && document.activeElement.type !== 'checkbox' && document.activeElement.type !== 'date') { /* keep typing */ } if (['db-rows', 'db-edit', 'restore', 'page-edit', 'page-trash'].includes(k) && (info === dbId || k === 'restore' || !info)) { const a = document.activeElement; if (a && wrap.contains(a) && a.matches('input[type=text],input:not([type]),input[type=number],input[type=email]') && k === 'db-rows') return; draw(); } });

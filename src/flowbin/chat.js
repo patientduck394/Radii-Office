@@ -48,7 +48,7 @@
     function keyCard() {
         const k = h('input', { class: 'inp', type: 'password', placeholder: 'sk-ant-...', 'aria-label': 'Claude API key', autocomplete: 'off' });
         const status = h('p', { class: 'muted sm' });
-        const go = async () => { const key = k.value.trim(); if (!key) return; FB.agent.set({ key }); status.textContent = 'Checking the key...'; try { await FB.agent.test(); UI.toast('Connected! Say hello to your assistant.'); drawChat(); updateHead(); } catch (e) { FB.agent.set({ key: '' }); status.textContent = e.message; status.classList.add('bad'); } };
+        const go = async () => { const key = k.value.trim(); if (!key) return; FB.agent.set({ key }); status.textContent = 'Checking the key...'; try { await FB.agent.test(); UI.toast('Connected. Say hello to your assistant.'); drawChat(); updateHead(); } catch (e) { FB.agent.set({ key: '' }); status.textContent = e.message; status.classList.add('bad'); } };
         k.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
         return h('div', { class: 'aiempty' }, h('div', { class: 'aihero' }, ico('sparkles', 'big'), h('h3', { text: 'Meet Flowbin AI' }), h('p', { class: 'muted', text: 'Add your Claude API key once and the assistant can manage your workspace and write files for you.' })),
             h('div', { class: 'keycard' }, k, h('button', { class: 'btn pri', text: 'Connect', onclick: go }), status, h('p', { class: 'muted sm' }, 'Get a key at ', h('a', { href: 'https://console.anthropic.com/settings/keys', target: '_blank', rel: 'noopener', text: 'console.anthropic.com' }), '. It stays in this browser and is sent only to Anthropic.')));
@@ -90,7 +90,7 @@
         think.remove(); setBusy(false); state.ctrl = null; c.updated = Date.now();
         // an interrupted tool turn leaves a tool_use without its result: close it so the chat can go on
         const last = c.messages[c.messages.length - 1]; if (last && last.role === 'assistant' && last.content.some((b) => b.type === 'tool_use')) c.messages.pop();
-        persist(); updateHead(); if (FB.hasSnapshot()) UI.toast('Done! You can undo what the AI changed from the chat panel.', { ms: 2600 });
+        persist(); updateHead(); if (FB.hasSnapshot()) UI.toast('Done. You can undo what the AI changed from the chat panel.', { ms: 2600 });
     }
     function setBusy(b) { state.busy = b; sendBtn.replaceChildren(ico(b ? 'square' : 'arrow-up')); sendBtn.title = b ? 'Stop' : 'Send'; sendBtn.setAttribute('aria-label', b ? 'Stop' : 'Send'); dock.classList.toggle('busy', b); }
     const autosize = () => { input.style.height = 'auto'; input.style.height = Math.min(160, input.scrollHeight) + 'px'; };
@@ -106,7 +106,7 @@
         input.addEventListener('input', autosize);
         input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
         sendBtn = h('button', { class: 'sendb', title: 'Send', 'aria-label': 'Send', onclick: () => { if (state.busy) { state.ctrl && state.ctrl.abort(); } else send(); } }, ico('arrow-up'));
-        bar = h('div', { class: 'undobar', style: 'display:none' }, ico('undo'), h('span', { text: 'The AI changed your workspace.' }), h('button', { class: 'tlink', text: 'Undo AI changes', onclick: async () => { if (await UI.confirm('Undo the AI\'s changes?', 'Your workspace goes back to how it was before your last request to the AI. Anything you edited yourself since then is undone too.', 'Undo changes', true)) { FB.restoreSnapshot(); updateHead(); UI.toast('Back to how it was!'); } } }), h('button', { class: 'ibtn', title: 'Keep the changes', 'aria-label': 'Dismiss', onclick: () => { FB.snapshot = FB.snapshot; bar.style.display = 'none'; } }, ico('x')));
+        bar = h('div', { class: 'undobar', style: 'display:none' }, ico('undo'), h('span', { text: 'The AI changed your workspace.' }), h('button', { class: 'tlink', text: 'Undo AI changes', onclick: async () => { if (await UI.confirm('Undo the AI\'s changes?', 'Your workspace goes back to how it was before your last request to the AI. Anything you edited yourself since then is undone too.', 'Undo changes', true)) { FB.restoreSnapshot(); updateHead(); UI.toast('Back to how it was.'); } } }), h('button', { class: 'ibtn', title: 'Keep the changes', 'aria-label': 'Dismiss', onclick: () => { FB.snapshot = FB.snapshot; bar.style.display = 'none'; } }, ico('x')));
         const ctxChip = h('button', { class: 'ctxchip', style: 'display:none', title: 'Tell the AI which page you are looking at', onclick: (e) => { state.includePage = !state.includePage; e.currentTarget.classList.toggle('off', !state.includePage); } }, ico('file'), h('span'));
         dock.append(
             h('div', { class: 'dockhd' }, ico('sparkles'), h('b', { text: 'Flowbin AI' }), h('button', { class: 'modelchip', title: 'Choose the AI model', onclick: (e) => UI.menu(e.currentTarget, FB.agent.MODELS.map((m) => ({ label: m.name, sub: m.note, checked: m.id === FB.agent.cfg().model, onclick: () => { FB.agent.set({ model: m.id }); updateHead(); } }))) }), h('span', { class: 'grow' }),

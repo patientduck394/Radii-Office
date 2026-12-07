@@ -80,7 +80,7 @@
     function movePage(id, parent, index) {
         const p = get(id); if (!p) throw new Error('No page with id ' + id);
         parent = parent && get(parent) ? parent : null;
-        if (parent && (parent === id || isAncestor(id, parent))) throw new Error('A page cannot go inside itself!');
+        if (parent && (parent === id || isAncestor(id, parent))) throw new Error('A page cannot go inside itself.');
         p.parent = parent;
         const sib = children(parent).filter((x) => x.id !== id);
         const at = index == null ? sib.length : Math.max(0, Math.min(sib.length, index));
@@ -321,7 +321,7 @@
     }
     // guesses property types from the values
     function fromCSV(title, text, parent) {
-        const t = parseCSV(text); if (!t.length) throw new Error('That file is empty!');
+        const t = parseCSV(text); if (!t.length) throw new Error('That file is empty.');
         const head = t[0], body = t.slice(1);
         const props = head.map((h, i) => {
             const vals = body.map((r) => r[i]).filter((x) => x !== '' && x != null);
@@ -339,7 +339,7 @@
     }
     function exportWorkspace() { return JSON.stringify({ flowbin: 1, exported: new Date().toISOString(), workspace: ws }); }
     function importWorkspace(text, merge) {
-        const d = JSON.parse(text); const w = d.workspace || d; if (!w.pages) throw new Error('That is not a Flowbin file!');
+        const d = JSON.parse(text); const w = d.workspace || d; if (!w.pages) throw new Error('That is not a Flowbin file.');
         if (merge) { Object.assign(ws.pages, w.pages); Object.assign(ws.files, w.files || {}); Object.assign(ws.workflows, w.workflows || {}); } else ws = Object.assign(blank(), w);
         flush(); emit('restore');
     }
