@@ -2149,6 +2149,51 @@
     let rcIndex = null, rcUnique = null, rcOpen = null;
     const rcEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const rcPretty = (s) => String(s).replace(/(^|[-_ ])([a-z])/g, (m, a, b) => (a === '-' || a === '_' ? ' ' : a) + b.toUpperCase());
+    // quick things to drop in: dates and times, little labels, starters, arrows, symbols, math, money and emoji (Ctrl+J > Snippets)
+    const SNIPPETS = (() => {
+        const D = () => new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const out = [];
+        const add = (cat, name, syn, extra) => out.push(Object.assign({ cat, name, syn }, extra || {}));
+        // dates and times are worked out when you insert them
+        const dyn = (cat, name, fn) => add(cat, name, fn(), { dyn: fn });
+        dyn('Dates and time', "Today's date", () => D().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }));
+        dyn('Dates and time', 'Short date', () => D().toLocaleDateString());
+        dyn('Dates and time', 'Date as 2026-12-31', () => D().getFullYear() + '-' + pad(D().getMonth() + 1) + '-' + pad(D().getDate()));
+        dyn('Dates and time', 'Time now', () => D().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }));
+        dyn('Dates and time', 'Date and time', () => D().toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }));
+        dyn('Dates and time', 'Weekday', () => D().toLocaleDateString(undefined, { weekday: 'long' }));
+        dyn('Dates and time', 'Month and year', () => D().toLocaleDateString(undefined, { month: 'long', year: 'numeric' }));
+        dyn('Dates and time', 'Tomorrow', () => new Date(Date.now() + 864e5).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }));
+        dyn('Dates and time', 'Next week', () => new Date(Date.now() + 7 * 864e5).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }));
+        // little labels written as chips
+        [['TODO', 'O'], ['NOTE', 'B'], ['IDEA', 'Y'], ['WARNING', 'R'], ['DONE', 'G'], ['IMPORTANT', 'PR'], ['FIXME', 'R'], ['DRAFT', 'SL'], ['NEW', 'C'], ['BETA', 'PK'], ['FYI', 'T'], ['REVIEW', 'GL'], ['BLOCKED', 'R'], ['IN PROGRESS', 'O'], ['LATER', 'FG']].forEach(([w, c]) => add('Labels', w + ' label', '#' + c + '#' + w + '#'));
+        // starters
+        add('Templates', 'Action item', '- [ ] Name: what needs doing (due Friday)', { ph: 'what needs doing' });
+        add('Templates', 'Meeting line', '**Meeting:** Title · Date · Who is there', { ph: 'Title' });
+        add('Templates', 'Pros and cons', '**Pros:** this is good · **Cons:** this is not', { ph: 'this is good' });
+        add('Templates', 'Decision', '**Decision:** what we chose, because why', { ph: 'what we chose' });
+        add('Templates', 'Question and answer', '**Q:** the question · **A:** the answer', { ph: 'the question' });
+        add('Templates', 'Quote with author', '> "A quote goes here" — Author', { ph: 'A quote goes here' });
+        add('Templates', 'Link', '[link words](https://example.com)', { ph: 'link words' });
+        add('Templates', 'Picture', '![what the picture shows](https://example.com/picture.png)', { ph: 'what the picture shows' });
+        add('Templates', 'Email link', '[Write to me](mailto:name@example.com)', { ph: 'Write to me' });
+        add('Templates', 'Signature', '— Your name', { ph: 'Your name' });
+        add('Templates', 'Rating with stars', '★★★★☆ four out of five');
+        add('Templates', 'Progress bar', '▰▰▰▰▱▱ 66%');
+        add('Templates', 'Lorem ipsum', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.');
+        add('Templates', 'Placeholder name', 'Alex Morgan');
+        add('Templates', 'Zero width break', '​');
+        // symbols
+        const sym = (cat, list) => list.split(' ').forEach((s) => add(cat, s + ' symbol', s));
+        sym('Arrows', '→ ← ↑ ↓ ↔ ⇒ ⇐ ⇔ ➜ ↩ ↪ ⟶ ⟵ ↗ ↘');
+        sym('Symbols', '✓ ✔ ✗ ✘ ★ ☆ ♥ ♡ • ◦ … — – © ® ™ § ¶ † ‡ № ✦ ✧ ❖ ☀ ☾ ☁ ✿');
+        sym('Math', '± × ÷ ≈ ≠ ≤ ≥ ∞ π √ ∑ ∆ µ ° ² ³ ½ ¼ ¾ ‰ ∈ ∩ ∪ ⊂ ∀ ∃ ¬ ∴');
+        sym('Money', '€ £ ¥ ¢ ₹ ₩ ₽ ฿ ₿ ¤');
+        sym('Emoji', '😀 😂 🙂 😍 😎 🤔 😢 😡 👍 👎 👏 🙌 🎉 ❤️ 💔 ✅ ❌ ⚠️ 💡 🔥 ⭐ 🚀 📌 📎 📝 📅 🔒 🔑 ☕ 🍕 🎵 🌈');
+        return out;
+    })();
+
     let rcBase = null;
     function rcBuild() {
         if (rcBase) return rcBase;
@@ -2161,6 +2206,7 @@
             }));
         } catch (e) { console.error('[Recall] catalog', e); }
         CORE_SYNTAX.forEach((c, i) => out.push({ k: 's:' + i, src: 'syntax', name: c[0], cat: 'Core syntax', syn: c[1], sample: c[2], note: c[3], ph: c[4] || null, hay: (c[0] + ' syntax core ' + c[1] + ' ' + c[3] + (c[4] ? ' keyboard key keycap shortcut' : '')).toLowerCase() }));
+        SNIPPETS.forEach((c, i) => out.push({ k: 'n:' + i, src: 'snippet', name: c.name, cat: c.cat, syn: c.syn, sample: c.syn.length > 60 ? c.syn.slice(0, 60) + '…' : c.syn, ph: c.ph || null, dyn: c.dyn || null, hay: (c.name + ' ' + c.cat + ' snippet ' + c.syn).toLowerCase() }));
         const fams = (root.PSL_DATA && root.PSL_DATA.fams) || [];
         const cols = (root.PSL_DATA && root.PSL_DATA.cols) || {};
         fams.forEach((f) => f[2].forEach((pal, i) => {
@@ -2257,11 +2303,13 @@
     }
     // what goes around the placeholder word: { pre, inner, post }. inner is null when the entry has no placeholder (it is typed as is)
     function rcParts(e, chosen) {
+        if (e.dyn) return { pre: e.dyn(), inner: null, post: '' };
         if (e.ph && e.syn.indexOf(e.ph) >= 0) { const q = e.syn.indexOf(e.ph); return { pre: e.syn.slice(0, q), inner: chosen || e.ph, post: e.syn.slice(q + e.ph.length) }; }
         if (e.src === 'syntax') {
             const i = e.syn.indexOf('text');
             return i >= 0 ? { pre: e.syn.slice(0, i), inner: chosen || 'text', post: e.syn.slice(i + 4) } : { pre: e.syn, inner: null, post: '' };
         }
+        if (e.src === 'snippet') return { pre: e.syn, inner: null, post: '' };
         if (e.src === 'docs' && e.open == null) return { pre: e.syn, inner: null, post: '' };
         const k = e.syn.indexOf('Text');
         return { pre: e.open != null ? e.open : e.syn.slice(0, k), inner: chosen || 'Text', post: e.close != null ? e.close : e.syn.slice(k + 4) };
@@ -2299,7 +2347,7 @@
         const MARK = '\u200b';
         const p = rcParts(e, chosen);
         document.execCommand('insertText', false, p.pre + (p.inner ? p.inner + MARK : '') + p.post);
-        if (e.src === 'docs' || e.src === 'poolside' || e.src === 'unique') { try { formatLine(cv); } catch (x) {} }
+        if (e.src === 'docs' || e.src === 'poolside' || e.src === 'unique' || e.src === 'snippet') { try { formatLine(cv); } catch (x) {} }
         if (p.inner) selectMarked(cv, p.inner.length, MARK);
         return true;
     }
@@ -2356,7 +2404,7 @@
         document.body.appendChild(ov);
         const input = ov.querySelector('input'), list = ov.querySelector('.rc-list'), tabsEl = ov.querySelector('.rc-tabs'), countEl = ov.querySelector('.rc-count');
         let filter = 'all', results = [], selIdx = 0;
-        const TABS = [['all', 'Everything'], ['syntax', 'Core syntax'], ['styles', 'Styles'], ['chips', 'Chips'], ['aero', 'Aero chips'], ['rim', 'Rim chips'], ['gel', 'Gel styles'], ['marks', 'Mark chips'], ['hl', 'Highlights'], ['wobble', 'Wobble and jelly'], ['dark', 'Dark chips'], ['effects', 'Effects'], ['packs', 'Style packs'], ['poolside', 'Poolside'], ['unique', 'Unique Styles'], ['docs', 'More from the docs']];
+        const TABS = [['all', 'Everything'], ['syntax', 'Core syntax'], ['styles', 'Styles'], ['chips', 'Chips'], ['aero', 'Aero chips'], ['rim', 'Rim chips'], ['gel', 'Gel styles'], ['marks', 'Mark chips'], ['hl', 'Highlights'], ['wobble', 'Wobble and jelly'], ['dark', 'Dark chips'], ['effects', 'Effects'], ['packs', 'Style packs'], ['poolside', 'Poolside'], ['unique', 'Unique Styles'], ['snippet', 'Snippets'], ['docs', 'More from the docs']];
         // the category tabs filter by the style's category name; the first few filter by where the entry comes from
         const TABP = { chips: (e) => /chip/i.test(e.cat || ''), aero: (e) => /aero/i.test(e.cat || ''), rim: (e) => /^rim/i.test(e.cat || ''), gel: (e) => /^gel|\bgel\b/i.test(e.cat || ''), marks: (e) => /mark/i.test(e.cat || ''), hl: (e) => /highlight|marker|select|underline|strike|^gel box|bracket|accent|halo|spotlight/i.test(e.cat || ''), wobble: (e) => /wobble|jelly/i.test(e.cat || ''), dark: (e) => /^dark|^midnight/i.test(e.cat || ''), effects: (e) => /effect|neon|glow/i.test(e.cat || ''), packs: (e) => /pack/i.test(e.cat || '') };
         const tabOk = (e) => filter === 'all' || (TABP[filter] ? TABP[filter](e) : e.src === filter);
@@ -2366,7 +2414,7 @@
         const copy = (e, btn) => { try { navigator.clipboard.writeText(e.syn); btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy syntax'; }, 1200); } catch (x) {} };
         let groupView = null;
         const STEP = 60;
-        const srcLabel = { syntax: 'Core syntax', styles: 'Styles', poolside: 'Poolside', unique: 'Unique Styles', docs: 'From the docs' };
+        const srcLabel = { syntax: 'Core syntax', styles: 'Styles', poolside: 'Poolside', unique: 'Unique Styles', snippet: 'Snippets', docs: 'From the docs' };
         function entryRow(e, i) {
             const row = document.createElement('div');
             row.className = 'rc-item';

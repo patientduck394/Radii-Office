@@ -32,7 +32,7 @@
         // page
         paper: '', shadow: 'default', pradius: -1, pborder: false, desk: '', pattern: 'none', grad: 'none', pagepad: 0, pagein: true,
         // interface
-        accent: '', uiscale: 100, uiradius: -1, uiopacity: 100, uiblur: -1, uifont: '', chips: true, sidebar: true, scroll: true, motion: true, density: 'default', labels: true, pillpos: 'default'
+        accent: '', uiscale: 100, uiradius: -1, uiopacity: 100, uiblur: -1, frost: false, trSide: 100, trFoot: 100, trMenu: 100, uifont: '', chips: true, sidebar: true, scroll: true, motion: true, density: 'default', labels: true, pillpos: 'default'
     };
     var cfg = load();
     function load() { var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { o = {}; } return Object.assign({}, DEF, clean(o)); }
@@ -44,6 +44,7 @@
 
     // ---------- the style sheet built from the settings ----------
     var tag = document.createElement('style'); tag.id = 'wc-style'; document.head.appendChild(tag);
+    function rgba(v) { var m = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+%?))?/.exec(v || ''); if (!m) { var h = /^\s*#([0-9a-f]{6})\s*$/i.exec(v || ''); return h ? [parseInt(h[1].slice(0, 2), 16), parseInt(h[1].slice(2, 4), 16), parseInt(h[1].slice(4, 6), 16), 1] : null; } var a = m[4] == null ? 1 : (/%$/.test(m[4]) ? parseFloat(m[4]) / 100 : parseFloat(m[4])); return [Math.round(m[1]), Math.round(m[2]), Math.round(m[3]), a]; }
     function css() {
         var s = [], C = '#wysiwyg-canvas', k = cfg;
         if (k.font) s.push(C + ',' + C + ' p,' + C + ' li,' + C + ' td{font-family:' + k.font.replace(/[{};<]/g, '') + ' !important}');
@@ -84,6 +85,28 @@
         if (k.uiradius >= 0) s.push('#tw-tray,#sidebar,#format-sidebar{border-radius:' + k.uiradius + 'px !important}#tw-pill{border-radius:' + Math.max(k.uiradius, 6) + 'px !important}');
         if (k.uiopacity !== 100) s.push('#tw-pill,#tw-tray{background:color-mix(in srgb,var(--tw-card,#222) ' + k.uiopacity + '%,transparent) !important}');
         if (k.uiblur >= 0) s.push('#tw-pill,#tw-tray{-webkit-backdrop-filter:blur(' + k.uiblur + 'px) !important;backdrop-filter:blur(' + k.uiblur + 'px) !important}');
+        // ----- Frosted glass and see-through panels: each area keeps its own color (read from the page, so every layout and theme works) and gets only less of it -----
+        var AREAS = { tool: '#tw-pill,#tw-tray', side: '#sidebar,#format-sidebar', foot: '#tw-foot .tw-chip,#tw-foot > *', menu: '.nv-pop,.wc-panel' };
+        var FR = '#tw-pill,#tw-tray,#sidebar,#format-sidebar,.nv-pop,.wc-panel';
+        var amount = { tool: k.uiopacity, side: k.trSide, foot: k.trFoot, menu: k.trMenu };
+        if (k.frost || amount.side < 100 || amount.foot < 100 || amount.menu < 100) {
+            tag.media = 'not all';   // look at the real colors first, without our own rules
+            Object.keys(AREAS).forEach(function (a) {
+                if (a === 'menu') { if (amount.menu < 100) s.push(AREAS.menu + '{background:color-mix(in srgb,var(--tw-card,#222) ' + amount.menu + '%,transparent) !important}'); return; }
+                if (a === 'tool' && !k.frost) return;   // the toolbar opacity above already handles itself
+                if (amount[a] >= 100 && !k.frost) return;
+                var e = document.querySelector(AREAS[a].split(',')[0]) || document.querySelector(AREAS[a].split(',').pop()); if (!e) return;
+                var cs = getComputedStyle(e), bg = rgba(cs.backgroundColor), line = rgba(cs.borderTopColor);
+                if (a !== 'tool' && amount[a] < 100 && bg) s.push(AREAS[a] + '{background:rgba(' + bg[0] + ',' + bg[1] + ',' + bg[2] + ',' + (bg[3] * amount[a] / 100).toFixed(3) + ') !important}');
+                if (k.frost && a !== 'foot') {   // an inner glow with no offset in the color of the panel's own outline (or the accent when it has none)
+                    var lc = line && line[3] > 0.05 ? line : (rgba(getComputedStyle(document.body).getPropertyValue('--tw-accent')) || [120, 190, 255, 1]);
+                    s.push(AREAS[a] + '{box-shadow:inset 0 0 16px 1px rgba(' + lc[0] + ',' + lc[1] + ',' + lc[2] + ',.55),inset 0 0 0 1px rgba(' + lc[0] + ',' + lc[1] + ',' + lc[2] + ',.35),0 8px 28px rgba(0,0,0,.22) !important}');
+                }
+            });
+            tag.media = '';
+            if (k.frost) s.push(FR + ',#tw-foot > *{-webkit-backdrop-filter:blur(' + (k.uiblur >= 0 ? k.uiblur : 14) + 'px) saturate(1.4) !important;backdrop-filter:blur(' + (k.uiblur >= 0 ? k.uiblur : 14) + 'px) saturate(1.4) !important}');
+            if (k.frost && k.grad === 'none' && k.pattern === 'none' && !c(k.desk)) s.push('.canvas-scrollbox,#wo-stage{background-image:radial-gradient(60% 50% at 18% 12%,rgba(120,170,255,.22),transparent 70%),radial-gradient(55% 50% at 85% 85%,rgba(255,150,200,.18),transparent 70%) !important;background-attachment:local}');
+        }
         if (k.uifont) s.push('body{--tw-font:' + k.uifont.replace(/[{};<]/g, '') + ' !important}#tw-pill,#tw-tray,#tw-foot,#sidebar{font-family:' + k.uifont.replace(/[{};<]/g, '') + ' !important}');
         if (!k.chips) s.push('#tw-foot{display:none !important}');
         if (!k.sidebar) s.push('#sidebar,#format-sidebar{display:none !important}');
@@ -169,7 +192,9 @@
         ui: function (p) {
             p.append(
                 row('Interface size', range('uiscale', 75, 140, 5, function (v) { return v + '%'; })), row('Corner roundness', range('uiradius', 0, 36, 1, function (v) { return v + ' px'; }, 14)),
-                row('Toolbar opacity', range('uiopacity', 30, 100, 5, function (v) { return v + '%'; })), row('Frosted blur', range('uiblur', 0, 40, 1, function (v) { return v + ' px'; }, 14)),
+                el('div', 'wc-h', 'Frosted glass and see-through panels'), row('Frosted glass', toggle('frost'), 'A soft inner glow in the color of each panel outline, a blur behind the panels and a gentle glow on the desk'),
+                row('Toolbar solidity', range('uiopacity', 30, 100, 5, function (v) { return v + '%'; }), '100% is solid, lower lets the page show through'), row('Side pane solidity', range('trSide', 20, 100, 5, function (v) { return v + '%'; })),
+                row('Status chips solidity', range('trFoot', 20, 100, 5, function (v) { return v + '%'; })), row('Menus and windows solidity', range('trMenu', 40, 100, 5, function (v) { return v + '%'; })), row('Blur behind panels', range('uiblur', 0, 40, 1, function (v) { return v + ' px'; }, 14)), el('div', 'wc-h', 'Interface'),
                 row('Interface font', select('uifont', FONTS)), row('Toolbar spacing', seg('density', { compact: 'Tight', 'default': 'Normal', roomy: 'Roomy' })),
                 row('Group names in the toolbar', toggle('labels')), row('Status chips', toggle('chips')), row('Side pane', toggle('sidebar')), row('Scrollbars', toggle('scroll')), row('Animations', toggle('motion'))
             );
@@ -200,6 +225,7 @@
         contrast: { name: 'High contrast', about: 'Big, black on white', v: { size: 5, lh: 18, ink: '#000000', paper: '#ffffff', desk: '#d8d8d8', link: '#0033cc', hweight: 900, shadow: 'none', pborder: true, uiscale: 115 } },
         bigcalm: { name: 'Big and calm', about: 'Large text, no clutter', v: { size: 6, lh: 20, para: 10, width: 60, chips: false, sidebar: false, labels: false, motion: false } },
         sunset: { name: 'Sunset desk', about: 'Gradient desk, rounded', v: { grad: 'sunset', pradius: 14, shadow: 'strong', uiradius: 24, uiopacity: 70, uiblur: 24, accent: '#ff8a5c' } },
+        frosted: { name: 'Frosted glass', about: 'See-through panels with a glowing edge', v: { frost: true, uiopacity: 60, trSide: 55, trFoot: 55, trMenu: 75, uiblur: 18, uiradius: 22, grad: 'aurora' } },
         graph: { name: 'Graph paper', about: 'Squared desk, tidy UI', v: { pattern: 'paper', desk: '#f3f7fb', paper: '#ffffff', shadow: 'soft', accent: '#3a86c8', uiradius: 8, density: 'compact' } }
     };
     function apply(p) { cfg = Object.assign({}, DEF, clean(p.v)); css(); save(); }
@@ -236,7 +262,7 @@
         if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === ',' || e.key === '<' || e.code === 'Comma')) { e.preventDefault(); panel ? closePanel() : openPanel(); }
         if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyZ' && !e.altKey) { e.preventDefault(); setZen(!zen); }
     }, true);
-    function boot() { makeButton(); css(); setTimeout(css, 1500); }
+    function boot() { makeButton(); css(); setTimeout(css, 1500); var last = document.body.className; new MutationObserver(function () { if (document.body.className !== last) { last = document.body.className; if (cfg.frost || cfg.trSide < 100 || cfg.trFoot < 100 || cfg.trMenu < 100) setTimeout(css, 60); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
     if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
     window.WriteoutCustom = { open: openPanel, close: closePanel, zen: setZen, get: function () { return Object.assign({}, cfg); } };
 })();
