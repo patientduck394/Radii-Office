@@ -155,21 +155,24 @@
   function closeWin(id) { const w = wins.get(id); if (!w) return; w.el.remove(); wins.delete(id); if (current === id) goHome(); else renderDock(); renderSwitcher(); }
   OH.goHome = goHome; OH.closeWin = closeWin;
 
-  // ---------- the Back handle: a small tab at the edge of an open app. Back goes to the home screen; it opens into Apps, Alerts and Open in a tab; drag the orange bead sideways ----------
-  let hOpen = false, hx = 0.5;
+  // ---------- the swipe bar: a thin strip at the bottom of an open app. It only shows when you point at it; swipe it UP to go Home. Next to it three dots open Apps, Alerts and In a tab ----------
+  let hOpen = false;
   function renderHandle() {
     handle.textContent = ''; handle.classList.toggle('open', hOpen);
     const mk = (cls, ic, label, fn) => h('button', { class: cls, title: label, 'aria-label': label, onclick: (e) => { e.stopPropagation(); fn(); } }, h('span', { html: svg(ic, 2.2) }), h('b', { text: label }));
     handle.append(
-      h('button', { class: 'hb back', title: 'Back to the home screen', 'aria-label': 'Back', onclick: (e) => { e.stopPropagation(); hOpen = false; goHome(); } }, h('span', { html: svg('arrow-left', 2.2) }), h('b', { text: 'Back' })),
+      h('div', { class: 'sbar', title: 'Swipe up to go Home', role: 'button', 'aria-label': 'Swipe up to go Home' }, h('i')),
+      h('button', { class: 'hgrip', title: hOpen ? 'Close' : 'More', 'aria-label': 'More', onclick: (e) => { e.stopPropagation(); hOpen = !hOpen; renderHandle(); } }, h('i')),
       h('div', { class: 'hmore' },
         mk('hb', I.recents, 'Apps', () => { hOpen = false; renderHandle(); toggleSwitcher(); }),
         mk('hb', I.bell, 'Alerts', () => { hOpen = false; renderHandle(); toggleShade(); }),
-        mk('hb', I.tab, 'In a tab', () => { const w = wins.get(current); if (w && w.url) window.open(w.url, '_blank', 'noopener'); })),
-      h('button', { class: 'hgrip', title: hOpen ? 'Close' : 'More', 'aria-label': 'More', onclick: (e) => { e.stopPropagation(); hOpen = !hOpen; renderHandle(); } }, h('i')));
-    handle.style.left = (hx * 100) + '%';
+        mk('hb', I.tab, 'In a tab', () => { const w = wins.get(current); if (w && w.url) window.open(w.url, '_blank', 'noopener'); })));
   }
-  { let dragging = false, x0 = 0, hx0 = 0, moved = false; handle.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hgrip')) return; dragging = true; moved = false; x0 = e.clientX; hx0 = hx; }); handle.addEventListener('pointermove', (e) => { if (!dragging) return; const dx = e.clientX - x0; if (Math.abs(dx) > 4 && !moved) { moved = true; try { handle.setPointerCapture(e.pointerId); } catch (err) { /* ok */ } } hx = Math.max(0.12, Math.min(0.88, hx0 + dx / innerWidth)); handle.style.left = (hx * 100) + '%'; }); handle.addEventListener('pointerup', (e) => { dragging = false; if (moved) { e.stopPropagation(); const g = handle.querySelector('.hgrip'); if (g) { g.addEventListener('click', (ev) => ev.stopImmediatePropagation(), { capture: true, once: true }); } } }); }
+  { let drag = null;
+    handle.addEventListener('pointerdown', (e) => { if (e.button !== 0 || e.target.closest('.hgrip, .hmore')) return; drag = { y: e.clientY, id: e.pointerId, done: false }; try { handle.setPointerCapture(e.pointerId); } catch (err) { /* ok */ } handle.classList.add('pull'); });
+    handle.addEventListener('pointermove', (e) => { if (!drag || drag.done) return; const dy = e.clientY - drag.y; handle.style.setProperty('--pull', Math.max(-60, Math.min(0, dy)) + 'px'); if (dy < -42) { drag.done = true; handle.classList.remove('pull'); handle.style.removeProperty('--pull'); hOpen = false; goHome(); renderHandle(); } });
+    const end = () => { if (!drag) return; drag = null; handle.classList.remove('pull'); handle.style.removeProperty('--pull'); };
+    handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end); }
   renderHandle();
   document.addEventListener('pointerdown', (e) => { if (hOpen && !handle.contains(e.target)) { hOpen = false; renderHandle(); } }, true);
 
