@@ -1,0 +1,17 @@
+{
+  "name": "Flowbin brand colors",
+  "froggy-green": "#6fd42f",
+  "froggy-green-light": "#8be84e",
+  "froggy-green-on-white": "#2f7d06",
+  "black": "#050505",
+  "ink": "#0a0a0a",
+  "graphite": "#111111",
+  "carbon": "#1a1a1a",
+  "line": "#262626",
+  "grey": "#8c8c8c",
+  "silver": "#c4c4c4",
+  "mist": "#f4f4f4",
+  "white": "#ffffff",
+  "warning": "#e0b340",
+  "danger": "#ff5a4f"
+}

@@ -49,7 +49,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <https://unlicense.org>
 `;
 
-const DUAL = `Copyright (c) ${YEAR} ${OWNER}
+const DUAL = `Uncopyright (/c) ${YEAR} ${OWNER}
 
 This software is dedicated to the public domain, and you may use it under
 the terms of EITHER of these two options (your choice):

@@ -60,7 +60,7 @@ h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.01em; }
 .band .btn.black { box-shadow: inset 0 -3px 0 var(--g); }
 
 /* footer */
-.foot { background: var(--k); padding: 64px 0 28px; } .footin { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; }
+.foot { background: var(--k); padding: 64px 0 28px; } .footin { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr; gap: 40px; }
 .fb img { margin-bottom: 14px; } .fb b { display: block; letter-spacing: .24em; text-transform: uppercase; font-size: 14px; } .fb p { margin: 8px 0 0; color: var(--m); font-size: 14px; }
 .fl { display: grid; gap: 10px; align-content: start; } .fl h5 { margin: 0 0 6px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--m); } .fl a { color: #cfcfcf; font-size: 14.5px; } .fl a:hover { color: var(--g); }
 .legal { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-top: 52px; padding-top: 22px; border-top: 1px solid var(--l); color: var(--m); font-size: 13px; }
@@ -85,3 +85,6 @@ h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.01em; }
 .foot { border-radius: 0; } .skip { border-radius: 999px; }
 .sec .ticks li::before { border-radius: 1px; }
 @media (max-width: 600px) { .band { border-radius: 28px; } .band .wrap { width: calc(100% - 48px); } }
+
+.cc0n a { color: var(--g); text-decoration: underline; text-underline-offset: 3px; } .fb .cc0n { color: #cfcfcf; }
+@media (max-width: 980px) { .footin { grid-template-columns: 1fr 1fr; } }
