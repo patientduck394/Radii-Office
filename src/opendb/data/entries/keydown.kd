@@ -7709,6 +7709,49 @@ A Bubble Chip cousin shaped like a luggage tag, with a little eyelet hole, in th
 * `!#SL#text#` !#SL#slate#
 * `!#BK#text#` !#BK#black#
 
+
+## Gel Dewdrop chips
+
+A themeless gel chip beside Gel Aqua, Gel Bubble and Gel Orb: a drop of liquid gel: round with one pointed corner, a wet highlight at the top left, light refracting at the bottom and a soft colored shadow under it! Written `#=,COLOR=,text=,`, in the same 16 colors as the Aero chips:
+
+* `#=,R=,text=,` #=,R=,red=,
+* `#=,O=,text=,` #=,O=,orange=,
+* `#=,GL=,text=,` #=,GL=,gold=,
+* `#=,Y=,text=,` #=,Y=,yellow=,
+* `#=,L=,text=,` #=,L=,lime=,
+* `#=,G=,text=,` #=,G=,green=,
+* `#=,TU=,text=,` #=,TU=,turquoise=,
+* `#=,T=,text=,` #=,T=,teal=,
+* `#=,C=,text=,` #=,C=,cyan=,
+* `#=,B=,text=,` #=,B=,blue=,
+* `#=,PR=,text=,` #=,PR=,purple=,
+* `#=,PK=,text=,` #=,PK=,pink=,
+* `#=,W=,text=,` #=,W=,white=,
+* `#=,FG=,text=,` #=,FG=,fog=,
+* `#=,SL=,text=,` #=,SL=,slate=,
+* `#=,BK=,text=,` #=,BK=,black=,
+
+## Gel Air chips
+
+A themeless gel chip beside Gel Aqua, Gel Bubble and Gel Orb: an inflated pillow of gel: pale and airy with a big soft sheen and little air bubbles rising at the right! Written `#~,COLOR~,text~,`, in the same 16 colors as the Aero chips:
+
+* `#~,R~,text~,` #~,R~,red~,
+* `#~,O~,text~,` #~,O~,orange~,
+* `#~,GL~,text~,` #~,GL~,gold~,
+* `#~,Y~,text~,` #~,Y~,yellow~,
+* `#~,L~,text~,` #~,L~,lime~,
+* `#~,G~,text~,` #~,G~,green~,
+* `#~,TU~,text~,` #~,TU~,turquoise~,
+* `#~,T~,text~,` #~,T~,teal~,
+* `#~,C~,text~,` #~,C~,cyan~,
+* `#~,B~,text~,` #~,B~,blue~,
+* `#~,PR~,text~,` #~,PR~,purple~,
+* `#~,PK~,text~,` #~,PK~,pink~,
+* `#~,W~,text~,` #~,W~,white~,
+* `#~,FG~,text~,` #~,FG~,fog~,
+* `#~,SL~,text~,` #~,SL~,slate~,
+* `#~,BK~,text~,` #~,BK~,black~,
+
 ## Text effects
 
 * `~G~text~G~` Gel green flash: ~G~Sample~G~
