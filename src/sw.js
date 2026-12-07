@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '2584d74bd9d0';
+const VERSION = '38032dca475a';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","c88c86463d"],
@@ -416,17 +416,17 @@ const CORE = [["/","c88c86463d"],
   ["/omicron/radii-images.js?v=20261131v","7a2dad017b"],
   ["/omicron/style.css?v=20261231d","811b69a9ed"],
   ["/onehub-bridge.html","699f305f3b"],
-  ["/onehub/","cbf9c285ca"],
+  ["/onehub/","3b80dc70a9"],
   ["/onehub/apple-touch-icon.png","470a353638"],
   ["/onehub/bg.js?v=1","25df8e14a8"],
   ["/onehub/catalog.js?v=3","895ad535e9"],
   ["/onehub/favicon.svg","6e2047a8c0"],
-  ["/onehub/index.html","cbf9c285ca"],
+  ["/onehub/index.html","3b80dc70a9"],
   ["/onehub/main.js?v=2","d6b68101d8"],
   ["/onehub/manifest.json","6ca3fc82e0"],
   ["/onehub/native.js?v=1","836f5298b2"],
   ["/onehub/notify.js?v=1","509f8649d0"],
-  ["/onehub/onehub.css?v=8","e7f817b6ab"],
+  ["/onehub/onehub.css?v=9","d3f2641785"],
   ["/onehub/phosphor.js?v=1","1c407e6a6a"],
   ["/onehub/shell.js?v=7","2a3ab5b49f"],
   ["/onehub/store.js?v=1","c1d2a0a0ba"],
@@ -592,7 +592,7 @@ const CORE = [["/","c88c86463d"],
   ["/phosphor/radii-file.js?v=20261231a","8580a05212"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
-  ["/plume/Plume.zip","7e53234e73"],
+  ["/plume/Plume.zip","6e61b9d05f"],
   ["/poolside-site.css?v=20261328q","087e22c9bc"],
   ["/products.html","e8414f3743"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],
