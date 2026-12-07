@@ -7711,6 +7711,196 @@ A Bubble Chip cousin shaped like a luggage tag, with a little eyelet hole, in th
 
 
 
+
+## Gel Glaze chips
+
+A themeless gel chip beside Gel Aqua, Gel Bubble and Gel Orb: a wet candy glaze: a thick glossy white shine across the top half, a thin reflected light along the bottom and a deep colored body! Written `#:,COLOR:,text:,`, in the same 16 colors as the Aero chips:
+
+* `#:,R:,text:,` #:,R:,red:,
+* `#:,O:,text:,` #:,O:,orange:,
+* `#:,GL:,text:,` #:,GL:,gold:,
+* `#:,Y:,text:,` #:,Y:,yellow:,
+* `#:,L:,text:,` #:,L:,lime:,
+* `#:,G:,text:,` #:,G:,green:,
+* `#:,TU:,text:,` #:,TU:,turquoise:,
+* `#:,T:,text:,` #:,T:,teal:,
+* `#:,C:,text:,` #:,C:,cyan:,
+* `#:,B:,text:,` #:,B:,blue:,
+* `#:,PR:,text:,` #:,PR:,purple:,
+* `#:,PK:,text:,` #:,PK:,pink:,
+* `#:,W:,text:,` #:,W:,white:,
+* `#:,FG:,text:,` #:,FG:,fog:,
+* `#:,SL:,text:,` #:,SL:,slate:,
+* `#:,BK:,text:,` #:,BK:,black:,
+
+## Gel Mist chips
+
+A themeless gel chip beside Gel Aqua, Gel Bubble and Gel Orb: frosted fog: the color drifts softly through a milky white with a pale glowing edge! Written `#;,COLOR;,text;,`, in the same 16 colors as the Aero chips:
+
+* `#;,R;,text;,` #;,R;,red;,
+* `#;,O;,text;,` #;,O;,orange;,
+* `#;,GL;,text;,` #;,GL;,gold;,
+* `#;,Y;,text;,` #;,Y;,yellow;,
+* `#;,L;,text;,` #;,L;,lime;,
+* `#;,G;,text;,` #;,G;,green;,
+* `#;,TU;,text;,` #;,TU;,turquoise;,
+* `#;,T;,text;,` #;,T;,teal;,
+* `#;,C;,text;,` #;,C;,cyan;,
+* `#;,B;,text;,` #;,B;,blue;,
+* `#;,PR;,text;,` #;,PR;,purple;,
+* `#;,PK;,text;,` #;,PK;,pink;,
+* `#;,W;,text;,` #;,W;,white;,
+* `#;,FG;,text;,` #;,FG;,fog;,
+* `#;,SL;,text;,` #;,SL;,slate;,
+* `#;,BK;,text;,` #;,BK;,black;,
+
+## Gel Lens chips
+
+A themeless gel chip beside Gel Aqua, Gel Bubble and Gel Orb: a magnifying lens: a curved crescent reflection at the top, a bright caustic at the bottom and a bold rim! Written `#?,COLOR?,text?,`, in the same 16 colors as the Aero chips:
+
+* `#?,R?,text?,` #?,R?,red?,
+* `#?,O?,text?,` #?,O?,orange?,
+* `#?,GL?,text?,` #?,GL?,gold?,
+* `#?,Y?,text?,` #?,Y?,yellow?,
+* `#?,L?,text?,` #?,L?,lime?,
+* `#?,G?,text?,` #?,G?,green?,
+* `#?,TU?,text?,` #?,TU?,turquoise?,
+* `#?,T?,text?,` #?,T?,teal?,
+* `#?,C?,text?,` #?,C?,cyan?,
+* `#?,B?,text?,` #?,B?,blue?,
+* `#?,PR?,text?,` #?,PR?,purple?,
+* `#?,PK?,text?,` #?,PK?,pink?,
+* `#?,W?,text?,` #?,W?,white?,
+* `#?,FG?,text?,` #?,FG?,fog?,
+* `#?,SL?,text?,` #?,SL?,slate?,
+* `#?,BK?,text?,` #?,BK?,black?,
+
+## Gel Glass chips
+
+A themeless gel chip beside Gel Aqua, Gel Bubble and Gel Orb: clear tinted glass: a beveled edge, a diagonal sheen across it and almost no color wash! Written `#|,COLOR|,text|,`, in the same 16 colors as the Aero chips:
+
+* `#|,R|,text|,` #|,R|,red|,
+* `#|,O|,text|,` #|,O|,orange|,
+* `#|,GL|,text|,` #|,GL|,gold|,
+* `#|,Y|,text|,` #|,Y|,yellow|,
+* `#|,L|,text|,` #|,L|,lime|,
+* `#|,G|,text|,` #|,G|,green|,
+* `#|,TU|,text|,` #|,TU|,turquoise|,
+* `#|,T|,text|,` #|,T|,teal|,
+* `#|,C|,text|,` #|,C|,cyan|,
+* `#|,B|,text|,` #|,B|,blue|,
+* `#|,PR|,text|,` #|,PR|,purple|,
+* `#|,PK|,text|,` #|,PK|,pink|,
+* `#|,W|,text|,` #|,W|,white|,
+* `#|,FG|,text|,` #|,FG|,fog|,
+* `#|,SL|,text|,` #|,SL|,slate|,
+* `#|,BK|,text|,` #|,BK|,black|,
+
+## Gel Pearl chips
+
+A themeless gel chip beside Gel Aqua, Gel Bubble and Gel Orb: a round pearl bead: creamy white shading like a sphere with a soft color in the shadow and tiny glints! Written `#(,COLOR(,text(,`, in the same 16 colors as the Aero chips:
+
+* `#(,R(,text(,` #(,R(,red$,
+* `#(,O(,text(,` #(,O(,orange$,
+* `#(,GL(,text(,` #(,GL(,gold$,
+* `#(,Y(,text(,` #(,Y(,yellow$,
+* `#(,L(,text(,` #(,L(,lime$,
+* `#(,G(,text(,` #(,G(,green$,
+* `#(,TU(,text(,` #(,TU(,turquoise$,
+* `#(,T(,text(,` #(,T(,teal$,
+* `#(,C(,text(,` #(,C(,cyan$,
+* `#(,B(,text(,` #(,B(,blue$,
+* `#(,PR(,text(,` #(,PR(,purple$,
+* `#(,PK(,text(,` #(,PK(,pink$,
+* `#(,W(,text(,` #(,W(,white$,
+* `#(,FG(,text(,` #(,FG(,fog$,
+* `#(,SL(,text(,` #(,SL(,slate$,
+* `#(,BK(,text(,` #(,BK(,black$,
+
+## Gel Pool chips
+
+A themeless gel chip beside Gel Aqua, Gel Bubble and Gel Orb: a shallow pool: a bright waterline along the top and a net of caustic light rippling over the color below! Written `#/,COLOR/,text/,`, in the same 16 colors as the Aero chips:
+
+* `#/,R/,text/,` #/,R/,red/,
+* `#/,O/,text/,` #/,O/,orange/,
+* `#/,GL/,text/,` #/,GL/,gold/,
+* `#/,Y/,text/,` #/,Y/,yellow/,
+* `#/,L/,text/,` #/,L/,lime/,
+* `#/,G/,text/,` #/,G/,green/,
+* `#/,TU/,text/,` #/,TU/,turquoise/,
+* `#/,T/,text/,` #/,T/,teal/,
+* `#/,C/,text/,` #/,C/,cyan/,
+* `#/,B/,text/,` #/,B/,blue/,
+* `#/,PR/,text/,` #/,PR/,purple/,
+* `#/,PK/,text/,` #/,PK/,pink/,
+* `#/,W/,text/,` #/,W/,white/,
+* `#/,FG/,text/,` #/,FG/,fog/,
+* `#/,SL/,text/,` #/,SL/,slate/,
+* `#/,BK/,text/,` #/,BK/,black/,
+
+## Gel Wave chips
+
+A themeless gel chip beside Gel Aqua, Gel Bubble and Gel Orb: a rolling surface: rows of scalloped crests in light and color rolling along the bottom! Written `#_,COLOR_,text_,`, in the same 16 colors as the Aero chips:
+
+* `#_,R_,text_,` #_,R_,red_,
+* `#_,O_,text_,` #_,O_,orange_,
+* `#_,GL_,text_,` #_,GL_,gold_,
+* `#_,Y_,text_,` #_,Y_,yellow_,
+* `#_,L_,text_,` #_,L_,lime_,
+* `#_,G_,text_,` #_,G_,green_,
+* `#_,TU_,text_,` #_,TU_,turquoise_,
+* `#_,T_,text_,` #_,T_,teal_,
+* `#_,C_,text_,` #_,C_,cyan_,
+* `#_,B_,text_,` #_,B_,blue_,
+* `#_,PR_,text_,` #_,PR_,purple_,
+* `#_,PK_,text_,` #_,PK_,pink_,
+* `#_,W_,text_,` #_,W_,white_,
+* `#_,FG_,text_,` #_,FG_,fog_,
+* `#_,SL_,text_,` #_,SL_,slate_,
+* `#_,BK_,text_,` #_,BK_,black_,
+
+## Gel Frost chips
+
+A themeless gel chip beside Gel Aqua, Gel Bubble and Gel Orb: ice: a pale frozen body with sharp shards of white frost in two corners and sparkles! Written `#<,COLOR<,text<,`, in the same 16 colors as the Aero chips:
+
+* `#<,R<,text<,` #<,R<,red<,
+* `#<,O<,text<,` #<,O<,orange<,
+* `#<,GL<,text<,` #<,GL<,gold<,
+* `#<,Y<,text<,` #<,Y<,yellow<,
+* `#<,L<,text<,` #<,L<,lime<,
+* `#<,G<,text<,` #<,G<,green<,
+* `#<,TU<,text<,` #<,TU<,turquoise<,
+* `#<,T<,text<,` #<,T<,teal<,
+* `#<,C<,text<,` #<,C<,cyan<,
+* `#<,B<,text<,` #<,B<,blue<,
+* `#<,PR<,text<,` #<,PR<,purple<,
+* `#<,PK<,text<,` #<,PK<,pink<,
+* `#<,W<,text<,` #<,W<,white<,
+* `#<,FG<,text<,` #<,FG<,fog<,
+* `#<,SL<,text<,` #<,SL<,slate<,
+* `#<,BK<,text<,` #<,BK<,black<,
+
+## Gel Prism chips
+
+A themeless gel chip beside Gel Aqua, Gel Bubble and Gel Orb: a clear body wrapped in a rainbow edge that splits the light, with a diagonal glint! Written `#>,COLOR>,text>,`, in the same 16 colors as the Aero chips:
+
+* `#>,R>,text>,` #>,R>,red>,
+* `#>,O>,text>,` #>,O>,orange>,
+* `#>,GL>,text>,` #>,GL>,gold>,
+* `#>,Y>,text>,` #>,Y>,yellow>,
+* `#>,L>,text>,` #>,L>,lime>,
+* `#>,G>,text>,` #>,G>,green>,
+* `#>,TU>,text>,` #>,TU>,turquoise>,
+* `#>,T>,text>,` #>,T>,teal>,
+* `#>,C>,text>,` #>,C>,cyan>,
+* `#>,B>,text>,` #>,B>,blue>,
+* `#>,PR>,text>,` #>,PR>,purple>,
+* `#>,PK>,text>,` #>,PK>,pink>,
+* `#>,W>,text>,` #>,W>,white>,
+* `#>,FG>,text>,` #>,FG>,fog>,
+* `#>,SL>,text>,` #>,SL>,slate>,
+* `#>,BK>,text>,` #>,BK>,black>,
+
 ## Gel Cell chips
 
 A themeless gel chip beside Gel Aqua, Gel Bubble and Gel Orb: a living cell: a bulging pillow shape with a soft halo outline that fades outward, pale at the top and deep color at the bottom, with the color glowing inward from the edges! Written `#-,COLOR-,text-,`, in the same 16 colors as the Aero chips:
