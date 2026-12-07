@@ -73,3 +73,15 @@ h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.01em; }
 }
 @media (max-width: 600px) { .grid4, .grid3 { grid-template-columns: 1fr; } .mockbody { grid-template-columns: 1fr; } .mside { display: none; } .wrap { width: calc(100% - 32px); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+/* ===== Rounder ===== */
+.btn { border-radius: 999px; } .btn.sm { padding: 10px 22px; } .nav { border-radius: 0; }
+.mock { border-radius: 28px; } .mockbar { border-radius: 0; } .mside span { border-radius: 10px; } .mmain em { border-radius: 999px; } .magent p { border-radius: 14px; }
+.grid4, .grid3 { gap: 16px; background: transparent; border: 0; } .tile { border: 1px solid var(--l); border-radius: 28px; padding: 34px 30px 38px; } .tile:hover { box-shadow: inset 0 0 0 1px var(--g); }
+.node { border-radius: 20px; } .node.t { box-shadow: inset 0 0 0 1px var(--g); } .link { border-radius: 2px; }
+.chat { border-radius: 28px; } .chat .u { border-radius: 20px 20px 6px 20px; } .chat .tc { border-radius: 14px; } .chat .a { border-radius: 20px 20px 20px 6px; }
+.formats span { border-radius: 20px; } .stats div { border-radius: 0; }
+.band { border-radius: 40px; width: min(1180px, 100% - 48px); margin: 40px auto 56px; padding: 56px 0; } .band .wrap { width: calc(100% - 96px); } .band .btn.black { box-shadow: none; }
+.foot { border-radius: 0; } .skip { border-radius: 999px; }
+.sec .ticks li::before { border-radius: 1px; }
+@media (max-width: 600px) { .band { border-radius: 28px; } .band .wrap { width: calc(100% - 48px); } }

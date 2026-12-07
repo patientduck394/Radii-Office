@@ -228,3 +228,24 @@ a { color: var(--accent-text); }
 .lg { width: 30px; height: 23px; flex: none; } .lg-light { display: none; } :root[data-theme="light"] .lg-dark { display: none; } :root[data-theme="light"] .lg-light { display: block; }
 .showside.ibtn { display: none; } body.sidehid .showside.ibtn { display: grid; }
 @media (max-width: 900px) { .showside.ibtn { display: none !important; } }
+
+/* ===== Rounder: big soft corners everywhere ===== */
+:root { --r: 18px; }
+.card, .modal, .editwrap, .ftable, .wfc, .dbblock.embedded, .bcol, .calgrid, .mock, .run, .stepc, .aiempty .sug { border-radius: 24px; }
+.menu, .menu.wide { border-radius: 20px; padding: 8px; } .mitem, .palr { border-radius: 12px; }
+.btn, .inp, .sel, .quick, .peekbody, .filein, .fileprev, .tplb, .sug, .pchip, .tcard, .undobar, .confirmc, .rpage, .peekval .cin, .peekval .cpick { border-radius: 14px; }
+.btn, .quick, .pchip { border-radius: 999px; } .btn.sm { border-radius: 999px; } .inp.sm, .sel.sm { border-radius: 999px; padding-left: 14px; padding-right: 14px; } .quick { padding-left: 22px; }
+.cbox { border-radius: 26px; } .bub { border-radius: 22px; } .me .bub { border-bottom-right-radius: 8px; } .ai .bub { border-bottom-left-radius: 8px; }
+.nav, .trow { border-radius: 14px; } .nav.on::before { top: 9px; bottom: 9px; border-radius: 3px; } .trow.on { box-shadow: none; background: var(--hover); }
+.ibtn { border-radius: 12px; } .tagc, .dchip, .badge, kbd, .modelchip, .ctxchip { border-radius: 999px; }
+.vtab { border-radius: 999px; box-shadow: none !important; } .vtab.on { background: var(--hover); color: var(--text); }
+.bcard { border-radius: 18px; } .cald { border-radius: 0; } .calc, .caladd, .open { border-radius: 8px; }
+.lcheck, .stepn, .avai, .sendb, .sw { border-radius: 50%; } .switch { border-radius: 999px; } .switch i { border-radius: 50%; }
+.toast { border-radius: 16px; } .editor { border-radius: 0 0 24px 24px; } .etools { border-radius: 24px 24px 0 0; }
+.dbt tr:hover td { background: var(--hover); } .tablewrap { border-radius: 16px; overflow: hidden; }
+.palr.on, .palr:hover { box-shadow: none; } .backdrop .modal.palette { border-radius: 28px; }
+.pico { border-radius: 8px; } .logo, .lg { border-radius: 0; }
+.cin:focus { border-radius: 10px; } .ccheck { border-radius: 6px; }
+.mhd { padding-top: 18px; } .mhd, .mbd, .mft { padding-left: 24px; padding-right: 24px; }
+.dock { border-radius: 0; } .keycard .inp { border-radius: 999px; padding-left: 18px; }
+.peektitle { border-radius: 0; } .dbbody { border-radius: 16px; }
