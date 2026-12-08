@@ -8021,10 +8021,10 @@ span.bulleted-list.kd-todo { display: block; margin-left: 0; } span.bulleted-lis
    ;RU;=Ruby, ;CN;=Carnelian, ;AM;=Amber, ;CT;=Citrine, ;PD;=Peridot, ;EM;=Emerald, ;JD;=Jade, ;TQ;=Turquoise, ;TZ;=Topaz, ;SP;=Sapphire, ;LP;=Lapis, ;AT;=Amethyst, ;RQ;=Rose Quartz, ;OX;=Onyx.
    ======================================================== */
 .gel-stone {
-  position: relative; display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone;
-  padding: 1px 10px; margin: 0 2px; border: 1.5px solid var(--cr-e, #475569); border-radius: 11px 3px 11px 3px; color: var(--cr-i, #fff); font-weight: 700; line-height: 1.35;
-  background: linear-gradient(135deg, rgba(255,255,255,.85) 0 6px, transparent 6.5px) top left / 11px 11px no-repeat, linear-gradient(180deg, rgba(255,255,255,var(--cr-g, .38)) 0 46%, transparent 46%), linear-gradient(165deg, var(--cr-a, #94a3b8), var(--cr-b, #334155));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 3px rgba(0,0,0,.2), 0 1px 3px rgba(0,0,0,.22); text-shadow: 0 1px 1px rgba(0,0,0,.18);
+  display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  padding: 1px 9px; margin: 0 2px; border: 2px solid var(--cr-e, #475569); border-radius: 8px; color: var(--cr-i, #fff); font-weight: 700; line-height: 1.35;
+  background: linear-gradient(180deg, var(--cr-a, #94a3b8) 0%, var(--cr-b, #334155) 100%);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 2px 4px rgba(0,0,0,.14); text-shadow: 0 1px 1px rgba(0,0,0,.2);
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 .gel-st-ru { --cr-a: #e11d48; --cr-b: #9f1239; --cr-e: #881337; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }

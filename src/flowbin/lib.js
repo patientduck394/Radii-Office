@@ -125,6 +125,13 @@
     function reply(qRaw) {
         const q = String(qRaw || '').trim(); const seed = hash(q.toLowerCase()); const lq = ' ' + words(q).join(' ') + ' ';
         if (!q) return { md: 'Ask me anything about Keydown!', actions: [] };
+        if (q[0] === '/') {
+            const m = /^\/(\w+)\s*(.*)$/.exec(q); const cmd = m ? m[1].toLowerCase() : ''; const arg = m ? m[2].trim() : '';
+            if (cmd === 'guide' || cmd === 'browse' || cmd === 'styles') return { md: 'Here is my guide! Pick a shelf, then tap a style to hear all about it.', guide: arg || '', actions: [] };
+            if (cmd === 'surprise' || cmd === 'random') return surprise(seed);
+            if (cmd === 'help' || cmd === 'commands') return { md: '**My commands:**\n\n- `/guide` browse every style by category\n- `/guide jelly` jump to one category\n- `/surprise` a random style\n- `/help` this list\n\nOr just ask: *what is a Gel Bubble Chip*, `#C#text#` or *how do I make a table*!', actions: [] };
+            return { md: 'I do not know the command `/' + cmd + '`! Try `/guide`, `/surprise` or `/help`!', actions: [] };
+        }
         if (/^(hi|hello|hey|yo|hiya|good (morning|afternoon|evening))\b/i.test(q) && q.length < 30) return { md: pick(['Hello there! I am **Lib**, the bear who reads Keydown for fun. Ask me about a chip, a syntax like `#C#text#`, or how to write something.', 'Hi! Lib here, ready to talk Keydown. Try *what is a Jelly chip* or paste a syntax.'], seed), actions: [] };
         if (/^(thanks|thank you|thx|cool|nice|great|awesome)\b/i.test(q)) return { md: pick(['Anytime! Nerding out about Keydown is my favorite hobby.', 'You are welcome! Ask me another one whenever you like.'], seed), actions: [] };
         if (/\b(surprise|random|anything)\b/.test(lq)) return surprise(seed);
@@ -141,12 +148,26 @@
         return { md: pick(['Hmm, my shelves are quiet on that one.', 'I could not find that in Keydown.', 'That one stumped this bear!'], seed) + ' Try the name of a chip (like *Aero chip*), a syntax (like `++R+text++`) or a topic (like *tables*).' + (close ? '\n\nMaybe:\n' + close : ''), actions: [{ label: 'What do you know?', icon: 'lightbulb', kind: 'ask', text: 'what can you do' }] };
     }
     Lib.reply = reply;
-    Lib.SUGGEST = ['What is a Gel Bubble Chip?', '#C#text#', '++R+text++', 'How do I make a table?', 'Show me the pens', 'Surprise me'];
+    Lib.SUGGEST = ['/guide', 'What is a Gel Bubble Chip?', '#C#text#', '++R+text++', 'How do I make a table?', 'Surprise me'];
 
+    // ---------- /guide: browse the styles by category ----------
+    const guideCache = new Map();
+    const sample = (code) => { const k = code; if (guideCache.has(k)) return guideCache.get(k); const el = h('span'); try { UI.kd(el, code.replace(/text/, 'Aa')); } catch (e) { el.textContent = 'Aa'; } guideCache.set(k, el.innerHTML); return el.innerHTML; };
+    function guideEl(ask, start) {
+        const cats = [['Core', index.entries.filter((e) => e.kind === 'style' && e.core)]].concat([...index.cats.entries()]); const box = h('div', { class: 'libguide' }); const tabs = h('div', { class: 'libg-tabs' }), grid = h('div', { class: 'libg-grid' }), more = h('div', { class: 'libg-more' });
+        let cur = Math.max(0, cats.findIndex(([n]) => start && n.toLowerCase().includes(String(start).toLowerCase()))); let limit = 48;
+        const draw = () => {
+            tabs.textContent = ''; cats.forEach(([n, l], i) => tabs.append(h('button', { class: 'libg-tab' + (i === cur ? ' on' : ''), onclick: () => { cur = i; limit = 48; draw(); } }, n, h('small', { text: String(l.length) }))));
+            grid.textContent = ''; more.textContent = ''; const [name, list] = cats[cur]; box.dataset.cat = name;
+            list.slice(0, limit).forEach((e, i) => { const b = h('button', { class: 'libg-item', title: e.name + '  ' + (e.tag ? tagForm(e)[0] : fmtSyntax(e)), style: '--i:' + (i % 24), onclick: () => ask(e.name) }); const s = h('span', { class: 'libg-s' }); s.innerHTML = sample(e.tag ? tagForm(e)[0] : e.codes[0]); b.append(s, h('small', { text: e.name.replace(/ Chips?$/, '') })); grid.append(b); });
+            if (list.length > limit) more.append(h('button', { class: 'btn sm', onclick: () => { limit += 60; draw(); } }, 'Show more (' + (list.length - limit) + ' left)'));
+        };
+        box.append(tabs, grid, more); draw(); return box;
+    }
     // ---------- the chat window ----------
     UI.libChat = (o) => {
-        o = o || {}; const el = h('div', { class: 'libchat' }); const log = h('div', { class: 'liblog', 'aria-live': 'polite' }); const sug = h('div', { class: 'libsug' });
-        const inp = h('input', { class: 'inp', placeholder: 'Ask Lib about Keydown...', 'aria-label': 'Ask Lib', autocomplete: 'off' });
+        o = o || {}; const el = h('div', { class: 'libchat cy' }); const log = h('div', { class: 'liblog', 'aria-live': 'polite' }); const sug = h('div', { class: 'libsug' });
+        const inp = h('input', { class: 'inp', placeholder: 'Ask Lib about Keydown, or type /guide...', 'aria-label': 'Ask Lib', autocomplete: 'off' });
         const avatar = () => h('img', { class: 'libav', src: 'brand/assets/lib-cyan.svg', width: 34, height: 24, alt: 'Lib' });
         const add = (who, node) => { const b = h('div', { class: 'libb ' + who }, who === 'lib' ? avatar() : null, node); log.append(b); log.scrollTop = log.scrollHeight; return b; };
         const act = (a) => {
@@ -155,14 +176,14 @@
             else if (a.kind === 'chips') { if (o.chips) o.chips(a.style); else UI.toast('Open a page in edit mode and press Chips.'); }
             else if (a.kind === 'ask') send(a.text);
         };
-        const say = (r) => { const body = h('div', { class: 'libmsg kd-doc' }); UI.kd(body, r.md); const acts = r.actions && r.actions.length ? h('div', { class: 'libact' }, r.actions.map((a) => h('button', { class: 'btn sm', onclick: () => act(a) }, ico(a.icon || 'check'), a.label))) : null; add('lib', h('div', { class: 'libcol' }, body, acts)).classList.add('in'); };
+        const say = (r) => { const body = h('div', { class: 'libmsg kd-doc' }); UI.kd(body, r.md); if (r.guide != null) body.append(guideEl((n) => send(n), r.guide)); const acts = r.actions && r.actions.length ? h('div', { class: 'libact' }, r.actions.map((a) => h('button', { class: 'btn sm', onclick: () => act(a) }, ico(a.icon || 'check'), a.label))) : null; const bub = add('lib', h('div', { class: 'libcol' }, body, acts)); bub.classList.add('in'); if (r.guide != null) setTimeout(() => { log.scrollTop = bub.offsetTop - 6; }, 30); };
         const send = async (text) => {
             text = String(text || inp.value).trim(); if (!text) return; inp.value = ''; add('me', h('div', { class: 'libmsg', text })); sug.style.display = 'none';
             const dots = add('lib', h('div', { class: 'libdots', 'aria-label': 'Lib is thinking' }, h('i'), h('i'), h('i')));
             await Lib.train(); await new Promise((r) => setTimeout(r, 380 + Math.min(500, text.length * 8))); dots.remove(); say(reply(text));
         };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
-        const form = h('div', { class: 'libin' }, inp, h('button', { class: 'btn pri', onclick: () => send() }, ico('send'), 'Ask'));
+        const form = h('div', { class: 'libin' }, inp, h('button', { class: 'btn libgo', onclick: () => send() }, ico('send'), 'Ask'));
         Lib.SUGGEST.forEach((s) => sug.append(h('button', { class: 'libchip', onclick: () => send(s) }, s)));
         el.append(log, sug, form);
         // first time: Lib studies Keydown, then says hello
@@ -172,6 +193,18 @@
         el.send = send; return el;
     };
     UI.askLib = (o) => { const chat = UI.libChat(o); const m = UI.modal('Ask Lib', chat, { wide: true, nofocus: true }); m.box.classList.add('libmodal'); return m; };
+    // Ctrl J (or Cmd J) opens Lib in a floating cyan panel anywhere in Flowbin; Esc or Ctrl J closes it, and the chat is kept
+    let quick = null;
+    const activeEditor = () => { const t = document.querySelector('textarea.editor, textarea.filein'); return t && t.isConnected ? t : null; };
+    UI.libQuick = () => {
+        if (quick && quick.el.isConnected) { quick.close(); return; }
+        if (!quick) quick = { chat: UI.libChat({ insert: (text) => { const ta = activeEditor(); if (!ta) { try { navigator.clipboard.writeText(text); UI.toast('Copied! Paste it in a page!'); } catch (e) { /* no clipboard */ } return; } ta.focus(); ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }, chips: (n) => { const ta = activeEditor(); if (ta && FB.kdUI) FB.kdUI.chipPicker(document.body, ta, n); else UI.toast('Open a page in edit mode and press Chips!'); } }) };
+        const el = h('div', { class: 'libquick', role: 'dialog', 'aria-label': 'Ask Lib' }, h('div', { class: 'libqh' }, h('img', { class: 'libmini', src: 'brand/assets/lib-cyan.svg', width: 28, height: 20, alt: '' }), h('b', { text: 'Ask Lib' }), h('small', { text: 'Ctrl J' }), h('span', { class: 'grow' }), h('button', { class: 'ibtn', title: 'Close', 'aria-label': 'Close', onclick: () => quick.close() }, ico('x'))), quick.chat);
+        quick.el = el; document.body.append(el); requestAnimationFrame(() => el.classList.add('in')); setTimeout(() => { const i = quick.chat.querySelector('.libin input'); i && i.focus(); }, 60);
+        const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); quick.close(); } }; document.addEventListener('keydown', esc, true);
+        quick.close = () => { document.removeEventListener('keydown', esc, true); el.classList.remove('in'); setTimeout(() => el.remove(), 160); };
+    };
+    document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'j') { e.preventDefault(); e.stopPropagation(); UI.libQuick(); } }, true);
     UI.libView = () => { const el = h('div', { class: 'screen libscreen' }); el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Ask Lib' }), h('p', { class: 'muted', text: 'Lib is a nerdy bear who has studied Keydown. Ask about a chip, a syntax or a topic.' }))), UI.libChat({})); return el; };
     UI.extraRoutes = Object.assign(UI.extraRoutes || {}, { lib: UI.libView }); UI.extraTitles = Object.assign(UI.extraTitles || {}, { lib: 'Ask Lib' });
 })(typeof window !== 'undefined' ? window : globalThis);
