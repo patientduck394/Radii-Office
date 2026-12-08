@@ -274,9 +274,21 @@
         });
         return rows;
     }
+    // ready-made views of the task list: what is due today, what is late, what is coming, what is done
+    function ensureTaskViews(db) {
+        const have = new Set(db.views.map((v) => v.name)); let added = false;
+        const mk = (name, type, filters, sorts, extra) => { if (have.has(name)) return; db.views.push(Object.assign({ id: uid('v'), name, type, filters, sorts: sorts || [] }, extra || {})); added = true; };
+        if (!propBy(db, 'Status') || !propBy(db, 'Due')) return;
+        mk('Today', 'list', [{ prop: 'Status', op: 'is_not', value: 'Done' }, { prop: 'Due', op: 'lte', value: 'today' }], [{ prop: 'Due', dir: 'asc' }]);
+        mk('Overdue', 'list', [{ prop: 'Status', op: 'is_not', value: 'Done' }, { prop: 'Due', op: 'before', value: 'today' }], [{ prop: 'Due', dir: 'asc' }]);
+        mk('This week', 'list', [{ prop: 'Status', op: 'is_not', value: 'Done' }, { prop: 'Due', op: 'gte', value: 'today' }, { prop: 'Due', op: 'lte', value: '+7d' }], [{ prop: 'Due', dir: 'asc' }]);
+        mk('Done', 'list', [{ prop: 'Status', op: 'is', value: 'Done' }], [{ prop: 'Due', dir: 'desc' }]);
+        const due = propBy(db, 'Due'); mk('Calendar', 'calendar', [], [], { date: due.id });
+        if (added) { db.updated = now(); save(); }
+    }
     function ensureTasks() {
         let db = Object.values(ws.pages).find((p) => p.kind === 'tasks' && !p.trashed);
-        if (db) return db;
+        if (db) { ensureTaskViews(db); return db; }
         db = createDatabase({ title: 'Tasks', icon: 'list-checks', kind: 'tasks', properties: [{ name: 'Name', type: 'title' }, { name: 'Status', type: 'status' }, { name: 'Due', type: 'date' }, { name: 'Priority', type: 'select', options: [{ name: 'Low', color: 'gray' }, { name: 'Medium', color: 'orange' }, { name: 'High', color: 'red' }] }, { name: 'Project', type: 'text' }, { name: 'Assignee', type: 'select' }, { name: 'Repeat', type: 'select', options: [{ name: 'Daily', color: 'blue' }, { name: 'Weekdays', color: 'blue' }, { name: 'Weekly', color: 'green' }, { name: 'Monthly', color: 'purple' }] }] });
         db.views[0].sorts = [{ prop: 'Due', dir: 'asc' }]; return db;
     }

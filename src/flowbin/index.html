@@ -23,16 +23,14 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="landing.css?v=7">
+    <link rel="stylesheet" href="landing.css?v=8">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav" id="top">
     <div class="wrap navin">
         <a class="brand" href="#top" aria-label="Flowbin home"><img src="logo-white.svg" alt="" width="36" height="28"><span>Flowbin</span></a>
-        <nav class="links" aria-label="Primary">
-            <a href="#platform">Platform</a><a href="#use-cases">Use cases</a><a href="#collaboration">Collaboration</a><a href="#automation">Automation</a><a href="#agent">Agents</a><a href="#governance">Security</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
-        </nav>
+        <nav class="links" aria-label="Primary"><a href="#tour">Tour</a><a href="#use-cases">Use cases</a><a href="#collaboration">Collaboration</a><a href="#developers">Developers</a><a href="#pricing">Pricing</a><a href="docs.html">Docs</a><a href="#faq">FAQ</a></nav>
         <a class="btn solid sm" href="app.html" data-app>Sign in</a>
     </div>
 </header>
@@ -89,6 +87,45 @@
         </div>
     </section>
 
+    <section class="sec" id="tour">
+        <div class="wrap">
+            <p class="eyebrow">Product tour</p>
+            <h2>One set of rows, six ways to see them.</h2>
+            <p class="sublead">Switch views the way you switch tabs. Filters, sorting and grouping are saved per view, and every view updates live for everyone in the workspace.</p>
+            <div class="tour" id="tourbox">
+                <div class="tabs6" role="tablist">
+                    <button role="tab" class="on" data-t="table">Table</button><button role="tab" data-t="board">Board</button><button role="tab" data-t="calendar">Calendar</button><button role="tab" data-t="timeline">Timeline</button><button role="tab" data-t="chart">Chart</button><button role="tab" data-t="gallery">Gallery</button>
+                </div>
+                <div class="tourpane on" data-p="table"><table class="mt"><tr><th>Deal</th><th>Stage</th><th>Value</th><th>Weighted</th><th>Close</th></tr><tr><td>Acme renewal</td><td><em class="g">Proposal</em></td><td>12,000</td><td>7,200</td><td>Dec 28</td></tr><tr><td>Globex pilot</td><td><em>Qualified</em></td><td>5,000</td><td>1,500</td><td>Jan 14</td></tr><tr><td>Initech upgrade</td><td><em class="g">Won</em></td><td>8,400</td><td>8,400</td><td>Dec 02</td></tr><tr class="sum"><td>3 deals</td><td></td><td>25,400</td><td>17,100</td><td></td></tr></table><p class="cap">Typed columns, formulas, relations, rollups, summaries, grouping and resizable columns.</p></div>
+                <div class="tourpane" data-p="board"><div class="mb"><div><b>To do</b><i>Write brief</i><i>Book venue</i></div><div><b>In progress</b><i class="hot">Design landing page</i></div><div><b>Review</b><i>Draft contract</i></div><div><b>Done</b><i>Kickoff call</i><i>Set budget</i></div></div><p class="cap">Drag cards between columns to change their status.</p></div>
+                <div class="tourpane" data-p="calendar"><div class="mc"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span><b></b><b>1</b><b>2<i>Launch</i></b><b>3</b><b>4</b><b>5</b><b>6</b><b>7<i>Review</i></b><b>8</b><b>9</b><b>10<i>Demo</i></b><b>11</b><b>12</b><b>13</b></div><p class="cap">Every dated database becomes a calendar, and exports as a standard .ics file.</p></div>
+                <div class="tourpane" data-p="timeline"><div class="mtl"><div style="--s:2;--w:9">Research</div><div style="--s:6;--w:12">Design</div><div style="--s:12;--w:14">Build</div><div style="--s:22;--w:6">Launch</div></div><p class="cap">Drag a bar to move its dates. Start and end columns are yours to choose.</p></div>
+                <div class="tourpane" data-p="chart"><div class="mch"><i style="--h:80%"><span>Won</span></i><i style="--h:55%"><span>Proposal</span></i><i style="--h:35%"><span>Qualified</span></i><i style="--h:20%"><span>Lead</span></i><i style="--h:12%"><span>Lost</span></i></div><p class="cap">Bars, lines and pies by any column, as a count or a sum.</p></div>
+                <div class="tourpane" data-p="gallery"><div class="mg"><div><i></i><b>Brand kit</b></div><div><i></i><b>Spring campaign</b></div><div><i></i><b>Product photos</b></div><div><i></i><b>Event recap</b></div></div><p class="cap">Cards with a cover picture taken from the row, ideal for content and assets.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="sec dark2" id="compare">
+        <div class="wrap">
+            <p class="eyebrow">Why Flowbin</p>
+            <h2>Replace a stack of tools with one workspace.</h2>
+            <p class="sublead">Most teams juggle documents, spreadsheets, a task tracker, a form builder and some glue. Flowbin keeps them in one place, so nothing has to be copied between them.</p>
+            <div class="cmp" role="table" aria-label="Comparison">
+                <div class="cr head" role="row"><span></span><span>A typical stack</span><span>Flowbin</span></div>
+                <div class="cr" role="row"><b>Documents</b><span>A docs tool with its own formatting</span><span>Keydown pages that print cleanly and export as plain text</span></div>
+                <div class="cr" role="row"><b>Structured data</b><span>Spreadsheets that drift out of date</span><span>Databases with six views, formulas, relations and rollups</span></div>
+                <div class="cr" role="row"><b>Tasks</b><span>A separate tracker and a lot of copying</span><span>A built-in task list with due dates, repeats and reminders</span></div>
+                <div class="cr" role="row"><b>Forms and intake</b><span>A form service plus a sync step</span><span>A public form that writes straight into a database</span></div>
+                <div class="cr" role="row"><b>Automation</b><span>A separate automation product</span><span>Workflows on schedules and data changes, inside the workspace</span></div>
+                <div class="cr" role="row"><b>Agents</b><span>Custom integrations for each tool</span><span>One MCP endpoint and scoped tokens for every agent</span></div>
+                <div class="cr" role="row"><b>Sharing data</b><span>Export, upload, paste</span><span>A read-only JSON address and shareable pages</span></div>
+                <div class="cr" role="row"><b>Your data</b><span>Locked inside each product</span><span>Plain files: .kd, .csv, .md, .json and one backup file</span></div>
+                <div class="cr" role="row"><b>Cost</b><span>Per-seat plans</span><span>Free, with no seats or tiers</span></div>
+            </div>
+        </div>
+    </section>
+
     <section class="sec" id="platform">
         <div class="wrap">
             <p class="eyebrow">Platform</p>
@@ -100,6 +137,16 @@
                 <article class="tile"><span class="num">03</span><h3>Tasks and planning</h3><p>A built-in task register with due dates and priorities feeds a daily overview, so priorities are visible the moment you sign in.</p></article>
                 <article class="tile"><span class="num">04</span><h3>File management</h3><p>Generate and store documents, exports and data files in the workspace, then save them to any device in standard formats.</p></article>
             </div>
+        </div>
+    </section>
+
+    <section class="sec" id="templates">
+        <div class="wrap">
+            <p class="eyebrow">Templates</p>
+            <h2>Start with a head start.</h2>
+            <p class="sublead">More than twenty ready-made pages and databases, with sample rows where they help. Save your own and they appear alongside.</p>
+            <div class="tpgrid"><a class="tpc" href="templates.html#prd"><span class="tpn">Product</span><b>Product requirements</b><small>Problem, goals, scope, user stories and launch checklist</small></a><a class="tpc" href="templates.html#okr"><span class="tpn">Product</span><b>OKRs</b><small>Objectives with key results and progress</small></a><a class="tpc" href="templates.html#sprint"><span class="tpn">Product</span><b>Sprint board</b><small>A kanban board with assignees and story points</small></a><a class="tpc" href="templates.html#bugs"><span class="tpn">Product</span><b>Bug tracker</b><small>Severity, status and reproduction notes</small></a><a class="tpc" href="templates.html#roadmap"><span class="tpn">Product</span><b>Roadmap</b><small>A timeline of initiatives</small></a><a class="tpc" href="templates.html#content"><span class="tpn">Marketing</span><b>Content calendar</b><small>Posts by channel and publish date</small></a><a class="tpc" href="templates.html#crm2"><span class="tpn">Sales</span><b>Deal pipeline</b><small>Deals by stage with value and a weighted forecast</small></a><a class="tpc" href="templates.html#oneone"><span class="tpn">Team</span><b>1:1 notes</b><small>Agenda, feedback, goals and follow-ups</small></a><a class="tpc" href="templates.html#retro"><span class="tpn">Team</span><b>Retrospective</b><small>What went well, what did not, what to try</small></a><a class="tpc" href="templates.html#decisions"><span class="tpn">Team</span><b>Decision log</b><small>Decisions, context and owners</small></a><a class="tpc" href="templates.html#onboard"><span class="tpn">Team</span><b>Onboarding plan</b><small>A first-30-days checklist for a new hire</small></a><a class="tpc" href="templates.html#study"><span class="tpn">Personal</span><b>Study notes</b><small>Cornell-style notes with cues and a summary</small></a><a class="tpc" href="templates.html#travel"><span class="tpn">Personal</span><b>Trip planner</b><small>Itinerary, packing list and budget</small></a><a class="tpc" href="templates.html#finance"><span class="tpn">Personal</span><b>Expense tracker</b><small>Expenses by category with a running total</small></a></div>
+            <p class="more"><a class="btn ghost" href="templates.html">See every template</a></p>
         </div>
     </section>
 
@@ -141,6 +188,14 @@
         </div>
     </section>
 
+    <section class="sec dark2" id="details">
+        <div class="wrap">
+            <p class="eyebrow">Details that matter</p>
+            <h2>Small things, done properly.</h2>
+            <div class="fgrid dgrid"><div><b>Present as slides</b><span>Turn any page into a full-screen slideshow split by --- lines or headings.</span></div><div><b>Focus mode</b><span>Hide everything except the page with one shortcut.</span></div><div><b>Page history</b><span>Recent versions with a line-by-line diff and one-click restore.</span></div><div><b>Covers and icons</b><span>Give every page a gradient or picture banner and an icon.</span></div><div><b>Backlinks</b><span>See every page that links here with [[double brackets]].</span></div><div><b>Tags</b><span>Tag pages and jump to everything with a tag from the sidebar.</span></div><div><b>Graph view</b><span>A live map of how your pages connect.</span></div><div><b>Web clipper</b><span>A bookmark that saves any web page into a database.</span></div><div><b>Webhooks</b><span>Call your own address for every new form submission.</span></div><div><b>Task views</b><span>Today, Overdue, This week and Done, ready on day one.</span></div><div><b>Recurring tasks</b><span>Finish a repeating task and the next one appears.</span></div><div><b>Calendar export</b><span>Send any dated database to your calendar app.</span></div><div><b>Bulk editing</b><span>Tick rows to set a value, export or delete them together.</span></div><div><b>Column resizing</b><span>Drag column edges and Flowbin remembers the widths per view.</span></div><div><b>Import anything</b><span>Drop in Markdown, HTML, CSV or a Flowbin backup.</span></div><div><b>ZIP export</b><span>All pages as .kd, databases as .csv, files and a full backup.</span></div><div><b>Command palette</b><span>Search pages, rows and files, or run any command.</span></div><div><b>Dark Keydown</b><span>A dark-ready formatting sheet, built once so it loads instantly.</span></div></div>
+        </div>
+    </section>
+
     <section class="sec dark2" id="collaboration">
         <div class="wrap">
             <p class="eyebrow">Collaboration</p>
@@ -163,6 +218,18 @@
                     <article class="tile"><h3>Open to any agent</h3><p>The same tools people use are available over the Model Context Protocol and plain HTTP, so your own agents can work in the workspace too.</p></article>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <section class="sec" id="keys">
+        <div class="wrap split">
+            <div>
+                <p class="eyebrow">Keyboard first</p>
+                <h2>Everything is a keystroke away.</h2>
+                <p class="sublead">Open the command palette with Ctrl K and type what you want: a page, a row, a file, a command, a #tag, or type:database. Press ? anywhere for the full list of shortcuts.</p>
+                <dl class="kl"><dt><kbd>Ctrl K</kbd></dt><dd>Search and commands</dd><dt><kbd>Ctrl E</kbd></dt><dd>Edit a page</dd><dt><kbd>Ctrl Alt N</kbd></dt><dd>New page</dd><dt><kbd>Ctrl Shift T</kbd></dt><dd>Quick add a task</dd><dt><kbd>Ctrl Shift F</kbd></dt><dd>Focus mode</dd><dt><kbd>/</kbd></dt><dd>Block menu while writing</dd></dl>
+            </div>
+            <div class="pal" aria-hidden="true"><div class="pin">type:database deals</div><div class="pr1 on"><i></i>Deal pipeline<small>database</small></div><div class="pr1"><i></i>Deals review notes<small>page</small></div><div class="pr1"><i></i>New database<small>command</small></div><div class="pr1"><i></i>Export everything as ZIP<small>command</small></div></div>
         </div>
     </section>
 
@@ -215,6 +282,32 @@
         </div>
     </section>
 
+    <section class="sec dark2" id="developers">
+        <div class="wrap">
+            <p class="eyebrow">For developers</p>
+            <h2>Built to be connected to.</h2>
+            <p class="sublead">Flowbin speaks plain HTTP, JSON and the Model Context Protocol, so your scripts, sites and agents can use the same workspace people do.</p>
+            <div class="devgrid">
+                <article class="dv"><h3>Connect an agent over MCP</h3><pre>claude mcp add --transport http flowbin \
+  https://flowbin.radii-office.com/mcp \
+  --header "Authorization: Bearer fba_YOUR_TOKEN"</pre><p>Add an agent on the Team page to get a scoped token. About thirty tools cover pages, databases, tasks, comments, files and workflows.</p></article>
+                <article class="dv"><h3>Call a tool over HTTP</h3><pre>curl -s https://flowbin.radii-office.com/api/agent/tool \
+  -H "Authorization: Bearer fba_YOUR_TOKEN" \
+  -d '{"name":"query_database",
+       "input":{"database":"Deals",
+                "filters":[{"prop":"Stage","op":"is","value":"Won"}]}}'</pre><p>Every tool returns plain JSON, and errors explain what to fix.</p></article>
+                <article class="dv"><h3>Read a published database</h3><pre>GET /api/db/TOKEN
+GET /api/db/TOKEN?Stage=Done
+GET /api/db/TOKEN?q=acme&amp;sort=Name&amp;order=desc
+GET /api/db/TOKEN?fields=Name,Stage</pre><p>Read-only, with CORS enabled so any site can fetch it. Filter by any column name.</p></article>
+                <article class="dv"><h3>Send rows in from anywhere</h3><pre>curl -X POST https://flowbin.radii-office.com/api/form/TOKEN \
+  -H "content-type: application/json" \
+  -d '{"values":{"Name":"New lead","Email":"a@b.co"}}'</pre><p>Columns are matched by name or id. Every submission can also call a webhook address of your choice.</p></article>
+            </div>
+            <p class="more"><a class="btn ghost" href="docs.html">Read the documentation</a></p>
+        </div>
+    </section>
+
     <section class="sec" id="publish">
         <div class="wrap split">
             <div>
@@ -253,6 +346,24 @@ rows.forEach(r =&gt; console.log(r.Name, r.Stage))
         </div>
     </section>
 
+    <section class="sec" id="security-detail">
+        <div class="wrap">
+            <p class="eyebrow">Security in detail</p>
+            <h2>The specifics, not just the promises.</h2>
+            <div class="secgrid">
+                <div><b>Passwords</b><span>Stored as salted PBKDF2 hashes with 100,000 iterations. Flowbin never stores the password itself.</span></div>
+                <div><b>Sessions</b><span>Random 256-bit tokens in HttpOnly, SameSite cookies, kept as hashes on the server. Changing your password signs out other devices.</span></div>
+                <div><b>Account recovery</b><span>A one-time recovery code is shown at sign-up. There is no email on file, so there is nothing to phish.</span></div>
+                <div><b>Rate limits</b><span>Sign-ins, recovery attempts, new accounts and public form submissions are all limited per network.</span></div>
+                <div><b>Request checks</b><span>Every change must carry a custom header and come from the site itself, which blocks cross-site forgery.</span></div>
+                <div><b>Agent tokens</b><span>Per-workspace, read-only or edit, stored as hashes and revocable instantly.</span></div>
+                <div><b>Public data</b><span>Pages, forms and JSON addresses exist only when you publish them, and show only the fields you choose.</span></div>
+                <div><b>Shared devices</b><span>Signing out removes the workspace copy from that device.</span></div>
+                <div><b>Open code</b><span>Flowbin is public-domain software, so anyone can read exactly what it does.</span></div>
+            </div>
+        </div>
+    </section>
+
     <section class="sec" id="standards">
         <div class="wrap split">
             <div>
@@ -266,6 +377,29 @@ rows.forEach(r =&gt; console.log(r.Name, r.Stage))
         </div>
     </section>
 
+    <section class="sec dark2" id="new">
+        <div class="wrap">
+            <p class="eyebrow">What is new</p>
+            <h2>Recent improvements.</h2>
+            <div class="newgrid">
+                <article><span class="when">December 2026</span><h3>Forms, JSON and webhooks</h3><p>Publish a database as a form and a read-only JSON address, send rows in by name, filter the JSON, and call a webhook for each submission.</p></article>
+                <article><span class="when">December 2026</span><h3>Relations, rollups and charts</h3><p>Link databases together, summarize linked rows, group tables and see data as bar, pie and line charts.</p></article>
+                <article><span class="when">December 2026</span><h3>Present as slides</h3><p>Turn any page into a full-screen presentation, and use focus mode to write without distractions.</p></article>
+                <article><span class="when">December 2026</span><h3>Live collaboration</h3><p>Shared workspaces, presence, comments with mentions, an activity feed and agents that join over MCP.</p></article>
+            </div>
+            <p class="more"><a class="btn ghost" href="changelog.html">Read the full changelog</a></p>
+        </div>
+    </section>
+
+    <section class="sec" id="next">
+        <div class="wrap">
+            <p class="eyebrow">What is next</p>
+            <h2>Ideas we are exploring.</h2>
+            <p class="sublead">These are directions, not promises.</p>
+            <div class="ideas"><span>Row-level comments</span><span>Email notifications</span><span>Relation view filters</span><span>A phone-friendly layout for databases</span><span>Per-page sharing permissions</span><span>More chart types</span><span>Workflow runs on a server schedule</span><span>Page templates with variables</span></div>
+        </div>
+    </section>
+
     <section class="sec" id="pricing">
         <div class="wrap">
             <p class="eyebrow">Pricing</p>
@@ -275,6 +409,25 @@ rows.forEach(r =&gt; console.log(r.Name, r.Stage))
                 <article class="plan"><h3>On your device</h3><p class="pr">Free</p><ul><li>Pages, databases, tasks and workflows</li><li>Everything stays in your browser</li><li>Export to ZIP, CSV and Markdown</li><li>Works offline once loaded</li></ul><a class="btn ghost" href="app.html" data-app>Open the workspace</a></article>
                 <article class="plan hot"><span class="pop">Most teams</span><h3>With an account</h3><p class="pr">Free</p><ul><li>Everything on the left</li><li>Sync across devices and live collaboration</li><li>Shared workspaces, roles and invite links</li><li>Agents over MCP, public forms, JSON address and shared pages</li></ul><a class="btn solid" href="app.html" data-app>Create an account</a></article>
             </div>
+        </div>
+    </section>
+
+    <section class="sec" id="glossary">
+        <div class="wrap">
+            <p class="eyebrow">Glossary</p>
+            <h2>The words Flowbin uses.</h2>
+            <dl class="gl">
+                <div><dt>Workspace</dt><dd>A shared set of pages, databases, files and workflows. Everyone has a personal one and can create shared ones.</dd></div>
+                <div><dt>Page</dt><dd>A document written in Keydown. Pages can contain other pages, databases and checklists.</dd></div>
+                <div><dt>Database</dt><dd>A table of rows with typed columns that you can view as a table, board, list, calendar, gallery, timeline or chart.</dd></div>
+                <div><dt>Relation</dt><dd>A column that links each row to rows of another database.</dd></div>
+                <div><dt>Rollup</dt><dd>A column that summarizes the linked rows of a relation, for example a sum or a count.</dd></div>
+                <div><dt>Formula</dt><dd>A column computed from other columns, such as {Value} * 1.2.</dd></div>
+                <div><dt>Workflow</dt><dd>A trigger plus steps: it runs on a schedule or when data changes.</dd></div>
+                <div><dt>Agent</dt><dd>A non-human collaborator with its own name, token and inbox, connected over MCP or HTTP.</dd></div>
+                <div><dt>Keydown</dt><dd>The Radii Office text format that reads like Markdown and adds callouts, chips and blocks.</dd></div>
+                <div><dt>MCP</dt><dd>The Model Context Protocol, an open standard that lets AI tools use external tools and data.</dd></div>
+            </dl>
         </div>
     </section>
 
@@ -305,6 +458,7 @@ rows.forEach(r =&gt; console.log(r.Name, r.Stage))
 <footer class="foot">
     <div class="wrap footin">
         <div class="fb"><img src="logo-white.svg" alt="" width="40" height="31"><b>Flowbin</b><p>A Radii Office product.</p><p class="cc0n">Froggy, the Flowbin mascot, is licensed under <a href="brand/#mascot">CC0</a>.</p></div>
+        <div class="fl"><h5>Learn</h5><a href="docs.html">Documentation</a><a href="templates.html">Templates</a><a href="changelog.html">Changelog</a><a href="#developers">For developers</a></div>
         <div class="fl"><h5>Product</h5><a href="#platform">Platform</a><a href="#collaboration">Collaboration</a><a href="#automation">Automation</a><a href="#agent">Agents</a><a href="app.html" data-app>Sign in</a></div>
         <div class="fl"><h5>Brand</h5><a href="brand/">Brand kit</a><a href="brand/#mascot">Meet Froggy</a><a href="brand/#download">Downloads</a></div>
         <div class="fl"><h5>Company</h5><a href="/">Radii Office</a><a href="/products">All products</a><a href="/docs">Documentation</a><a href="/code-of-conduct">Code of conduct</a></div>
@@ -313,5 +467,6 @@ rows.forEach(r =&gt; console.log(r.Name, r.Stage))
     <div class="wrap legal"><span>Flowbin is free software, released under the Unlicense and CC0. Froggy, the mascot, is licensed under CC0 1.0.</span><span>Icons by Vadivam (MIT).</span></div>
 </footer>
 <script>if (location.hostname !== "flowbin.radii-office.com") document.querySelectorAll("a[data-app]").forEach(function (a) { a.href = "https://flowbin.radii-office.com/app"; });</script>
+<script>(function(){var box=document.getElementById("tourbox");if(!box)return;box.querySelectorAll("[data-t]").forEach(function(b){b.addEventListener("click",function(){box.querySelectorAll("[data-t]").forEach(function(x){x.classList.toggle("on",x===b)});box.querySelectorAll("[data-p]").forEach(function(p){p.classList.toggle("on",p.dataset.p===b.dataset.t)})})})})();</script>
 </body>
 </html>

@@ -41,7 +41,7 @@
             e.preventDefault(); err.textContent = ''; btn.disabled = true; var values = {};
             Object.keys(inputs).forEach(function (id) { var o = inputs[id]; values[id] = o.f.type === 'checkbox' ? o.inp.checked : o.f.type === 'multi' ? o.inp.get() : o.inp.value; });
             fetch('/api/form/' + encodeURIComponent(token), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ values: values, hp: hp.value }) }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Something went wrong'); }); }).then(function () {
-                card.textContent = ''; var ok = el('div', 'ok'); ok.append(el('h2', '', 'Thank you'), el('p', 'muted', 'Your response was sent.')); var again = el('button', '', 'Send another'); again.onclick = function () { location.reload(); }; ok.append(again); card.append(ok);
+                card.textContent = ''; var ok = el('div', 'ok'); ok.append(el('h2', '', 'Thank you'), el('p', 'muted', def.thanks || 'Your response was sent.')); var again = el('button', '', 'Send another'); again.onclick = function () { location.reload(); }; ok.append(again); card.append(ok);
             }).catch(function (x) { err.textContent = x.message; btn.disabled = false; });
         });
         card.append(form, el('p', 'foot', 'Powered by Flowbin'));

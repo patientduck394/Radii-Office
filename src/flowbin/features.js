@@ -79,6 +79,7 @@
             if (!ro) items.push({ label: p.locked ? 'Unlock page' : 'Lock page', icon: 'lock', onclick: () => { FB.updatePage(p.id, { locked: !p.locked }); redraw(); } });
             items.push({ label: 'Version history', icon: 'clock', onclick: () => UI.historyDialog(p.id, redraw) });
         }
+        if (p.type === 'page') items.push({ label: 'Present as slides', icon: 'play', onclick: () => UI.present(p) }, { label: 'Copy as Markdown', icon: 'copy', onclick: () => { try { navigator.clipboard.writeText('# ' + p.title + '\n\n' + (p.body || '')); UI.toast('Copied the page as Markdown.'); } catch (e) { UI.toast('Could not copy.', { bad: true }); } } });
         items.push({ label: 'Print or save as PDF', icon: 'download', onclick: () => root.print() });
         if (C().mode === 'cloud' && !ro && p.type === 'page') items.push({ label: 'Share to the web', icon: 'globe', onclick: () => UI.shareDialog(p) });
         return items;
@@ -260,9 +261,38 @@
     setInterval(() => { if (FB.timer && FB.timer.end && Date.now() >= FB.timer.end) { const k = FB.timer.kind; FB.timer = null; UI.toast(k === 'focus' ? 'Focus session finished. Take a break.' : 'Break is over.', { ms: 8000 }); if (root.Notification && Notification.permission === 'granted') new Notification('Flowbin', { body: k === 'focus' ? 'Focus session finished.' : 'Break is over.' }); } for (const b of document.querySelectorAll('.timerpill')) { const s = FB.timer && FB.timer.end ? Math.max(0, Math.round((FB.timer.end - Date.now()) / 1000)) : 0; const sp = b.querySelector('span'); if (sp) sp.textContent = FB.timer ? String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : 'Focus'; } }, 1000);
     UI.timerPill = () => h('button', { class: 'syncpill timerpill', title: 'Focus timer', onclick: (e) => UI.focusTimer(e.currentTarget) }, ico('clock'), h('span', { text: 'Focus' }));
 
+
+    // ============ present a page as slides ============
+    UI.present = function (p0) {
+        const p = FB.get(p0.id); let text = p.body || ''; let slides;
+        if (/^\s*---\s*$/m.test(text)) slides = text.split(/^\s*---\s*$/m); else { slides = []; let cur = ''; text.split('\n').forEach((l) => { if (/^##?\s/.test(l) && cur.trim()) { slides.push(cur); cur = ''; } cur += l + '\n'; }); if (cur.trim()) slides.push(cur); }
+        slides = slides.map((s) => s.trim()).filter(Boolean); slides.unshift('# ' + p.title + '\n\n' + (p.tags && p.tags.length ? p.tags.map((t) => '#' + t).join('  ') : ''));
+        let i = 0; const stage = h('div', { class: 'slidebox' }); const count = h('div', { class: 'slidecount' }); const bar = h('div', { class: 'slidebar' }, h('i'));
+        const draw = () => {
+            stage.textContent = ''; const body = h('div', { class: 'slide kdseg' }); const parts = []; const re = /^[ \t]*::flowbin-db\{([^}|]+)(?:\|([^}]*))?\}[ \t]*$/gm; let last = 0, m; const src = slides[i]; while ((m = re.exec(src))) { if (m.index > last) parts.push({ t: src.slice(last, m.index) }); parts.push({ db: m[1].trim(), view: m[2] }); last = m.index + m[0].length; } if (last < src.length) parts.push({ t: src.slice(last) });
+            for (const part of parts) { if (part.t != null) { if (!part.t.trim()) continue; const seg = h('div'); UI.kd(seg, part.t); body.append(seg); } else if (FB.get(part.db)) body.append(UI.dbView(part.db, { embedded: true, viewId: part.view })); }
+            stage.append(body); count.textContent = (i + 1) + ' / ' + slides.length; bar.firstChild.style.width = ((i + 1) / slides.length * 100) + '%';
+        };
+        const go = (d) => { i = Math.max(0, Math.min(slides.length - 1, i + d)); draw(); };
+        const root2 = h('div', { class: 'pres', role: 'dialog', 'aria-label': 'Slides' }, bar, stage, h('button', { class: 'ibtn presx', title: 'Exit (Esc)', 'aria-label': 'Exit slides', onclick: () => close() }, ico('x')), count, h('button', { class: 'pnav prev', 'aria-label': 'Previous slide', onclick: () => go(-1) }, ico('arrow-left')), h('button', { class: 'pnav next', 'aria-label': 'Next slide', onclick: () => go(1) }, ico('arrow-right')));
+        const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1); } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); } else if (e.key === 'Home') { i = 0; draw(); } else if (e.key === 'End') { i = slides.length - 1; draw(); } else if (e.key.toLowerCase() === 'f') { if (document.fullscreenElement) document.exitFullscreen(); else root2.requestFullscreen && root2.requestFullscreen(); } };
+        const close = () => { document.removeEventListener('keydown', key, true); if (document.fullscreenElement) document.exitFullscreen(); root2.remove(); };
+        document.addEventListener('keydown', key, true); document.body.append(root2); draw();
+    };
+    // ============ embed one view of a database in a page ============
+    UI.embedDialog = function (done) {
+        const dbs = Object.values(FB.pages()).filter((x) => x.type === 'database' && !x.trashed); if (!dbs.length) return UI.toast('There are no databases yet.', { bad: true });
+        const sel = h('select', { class: 'sel', 'aria-label': 'Database' }, dbs.map((d) => h('option', { value: d.id, text: d.title }))); const view = h('select', { class: 'sel', 'aria-label': 'View' });
+        const fill = () => { const d = FB.get(sel.value); view.textContent = ''; view.append(h('option', { value: '', text: 'The first view' })); d.views.forEach((v) => view.append(h('option', { value: v.id, text: v.name + ' (' + v.type + ')' }))); }; sel.addEventListener('change', fill); fill();
+        UI.modal('Embed a database view', h('div', { class: 'form' }, h('p', { class: 'mtext', text: 'Show a live table, board, chart or calendar right inside the page.' }), sel, view), { footer: (close) => [h('button', { class: 'btn', text: 'Cancel', onclick: close }), h('button', { class: 'btn pri', text: 'Embed', onclick: () => { close(); done('\n::flowbin-db{' + sel.value + (view.value ? '|' + view.value : '') + '}\n'); } })] });
+    };
+    // ============ focus mode ============
+    UI.focusMode = function (on) { document.body.classList.toggle('focusmode', on == null ? !document.body.classList.contains('focusmode') : on); };
+    document.addEventListener('keydown', (e) => { const mod = e.ctrlKey || e.metaKey; if (mod && e.key === '\\') { e.preventDefault(); document.body.classList.toggle('sidehid'); } else if (mod && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); UI.focusMode(); } });
+
     // ============ keyboard help ============
     UI.shortcuts = function () {
-        const rows = [['Ctrl K', 'Search and commands'], ['Ctrl E', 'Edit or finish editing a page'], ['Ctrl Alt N', 'New page'], ['Ctrl Shift T', 'Quick add a task'], ['Ctrl B / I', 'Bold or italic while writing'], ['/', 'Block menu while writing'], ['[[', 'Link to a page (type the title in double brackets)'], ['@', 'Mention a person or agent in a comment'], ['Ctrl Enter', 'Send a comment'], ['?', 'This list']];
+        const rows = [['Ctrl K', 'Search and commands'], ['Ctrl E', 'Edit or finish editing a page'], ['Ctrl Alt N', 'New page'], ['Ctrl Shift T', 'Quick add a task'], ['Ctrl B / I', 'Bold or italic while writing'], ['Ctrl \\', 'Show or hide the sidebar'], ['Ctrl Shift F', 'Focus mode: just the page'], ['/', 'Block menu while writing'], ['[[', 'Link to a page (type the title in double brackets)'], ['@', 'Mention a person or agent in a comment'], ['Ctrl Enter', 'Send a comment'], ['?', 'This list']];
         UI.modal('Keyboard shortcuts', h('dl', { class: 'keys wide' }, rows.map(([k, d]) => [h('dt', {}, h('kbd', { text: k })), h('dd', { text: d })])));
     };
     document.addEventListener('keydown', (e) => { if (e.key === '?' && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || '')) && !e.target.isContentEditable && !document.querySelector('.modal')) { e.preventDefault(); UI.shortcuts(); } });
