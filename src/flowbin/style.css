@@ -361,3 +361,6 @@ body.focusmode #side, body.focusmode .mobbar, body.focusmode .pbar, body.focusmo
 /* Sidebar tabs rest at the old hover tint and get slightly less transparent on hover */
 :root:not([data-theme="light"]) .nav:not(.on) { background: rgba(111, 212, 47, .08); } :root:not([data-theme="light"]) .nav:not(.on):hover { background: rgba(111, 212, 47, .14); }
 :root[data-theme="light"] .nav:not(.on) { background: rgba(111, 212, 47, .1); } :root[data-theme="light"] .nav:not(.on):hover { background: rgba(111, 212, 47, .18); }
+/* The selected tab behaves the same way: slightly see-through at rest, a touch less on hover */
+:root:not([data-theme="light"]) .nav.on { background: rgba(47, 125, 6, .8); } :root:not([data-theme="light"]) .nav.on:hover { background: rgba(47, 125, 6, .95); }
+:root[data-theme="light"] .nav.on { background: color-mix(in srgb, var(--accent) 20%, transparent); } :root[data-theme="light"] .nav.on:hover { background: color-mix(in srgb, var(--accent) 30%, transparent); }
