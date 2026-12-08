@@ -427,3 +427,15 @@ body.focusmode #side, body.focusmode .mobbar, body.focusmode .pbar, body.focusmo
 /* Lib cyan in the Keydown editor */
 .chipbtn { border-color: #22d3ee; } .chipdot { background: #22d3ee; color: #04222a; } .kdhl .m-n { color: #22d3ee; } :root[data-theme="light"] .kdhl .m-n { color: #0e7490; } .libmark { display: block; height: auto; } .cpp-top .libmark { flex: none; } .libempty { padding: 36px 10px; } .libempty .libmark { margin: 0 auto 12px; } .libempty { background: radial-gradient(420px 240px at 50% 35%, rgba(34, 211, 238, .14), transparent 70%); border-radius: 24px; }
 .cpp-cat.on { background: rgba(34, 211, 238, .14); color: #22d3ee; } .cpp-cat:hover { background: rgba(34, 211, 238, .08); } .cpc:focus-visible { outline-color: #22d3ee; }
+
+/* small circles without text, a tooltip and a pop-in / hover animation */
+.cpp-grid { grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 12px 6px; } .cpp-grid.big { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 14px 8px; } .cpp-cell { display: block; }
+.cpc { width: 30px; height: 30px; margin: auto; position: relative; transition: transform .25s cubic-bezier(.34, 1.8, .5, 1); animation: cpcPop .42s cubic-bezier(.34, 1.7, .5, 1) both; animation-delay: calc(var(--i, 0) * 14ms); }
+.cpc::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #22d3ee; opacity: 0; transform: scale(.7); pointer-events: none; transition: opacity .2s, transform .3s; }
+.cpc:hover, .cpc:focus-visible { transform: translateY(-4px) scale(1.35) rotate(-8deg); z-index: 2; } .cpc:hover::before, .cpc:focus-visible::before { opacity: .9; transform: scale(1); } .cpc:active { transform: scale(.88); transition-duration: .08s; }
+.cpc-in > div > * { width: 26px !important; height: 26px !important; font-size: 0 !important; color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }
+.cpc-in > div > *::before, .cpc-in > div > *::after { font-size: 0 !important; }
+@keyframes cpcPop { from { opacity: 0; transform: scale(.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
+.cpp-tip { position: absolute; z-index: 10; pointer-events: none; display: grid; gap: 2px; padding: 7px 11px; border-radius: 12px; background: #04222a; border: 1px solid #22d3ee; color: #e6fbff; font-size: 12.5px; white-space: nowrap; opacity: 0; transform: translateY(6px) scale(.94); transition: opacity .14s, transform .18s cubic-bezier(.34, 1.6, .5, 1); box-shadow: 0 8px 22px rgba(0, 0, 0, .5); } .cpp-tip.below { transform: translateY(-6px) scale(.94); } .cpp-tip.on { opacity: 1; transform: none; } .cpp-tip code { color: #22d3ee; font: 12px ui-monospace, Menlo, monospace; }
+.cpp.in { animation: cppIn .22s cubic-bezier(.2, .9, .3, 1.2); } @keyframes cppIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cpc, .cpp.in { animation: none; } .cpc, .cpp-tip { transition: none; } }

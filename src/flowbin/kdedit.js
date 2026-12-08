@@ -21,14 +21,18 @@
     const BADGE_COLORS = ['blue', 'sky', 'teal', 'green', 'lime', 'yellow', 'orange', 'red', 'pink', 'purple', 'indigo', 'gray'];
     const BADGE_STYLES = ['soft', 'solid', 'outline', 'dashed', 'pill', 'square', 'tag', 'glow', 'gradient', 'glass', 'dot'];
     let cats = null;
+    const CORE = ['Bubble Chips', 'Aero Chips', 'Gel Orbs', 'Gel Highlights', 'Gel Boxes', 'Jelly Chips', 'Gel Flags', 'Gel Tabs', 'Gel Drops', 'Gel Labels', 'Gel Tickets', 'Gel Speech', 'Gel Keycaps', 'Gel Dogears', 'Gel Underlines', 'Gel Strikes', 'Corner Brackets', 'Gel Selects', 'Color Inks'];
+    const CORE_NAMES = { 'Bubble Chips': 'Bubble chip', 'Aero Chips': 'Aero chip', 'Gel Orbs': 'Gel orb', 'Gel Highlights': 'Gel highlight', 'Gel Boxes': 'Gel box', 'Jelly Chips': 'Jelly chip', 'Gel Flags': 'Gel flag', 'Gel Tabs': 'Gel tab', 'Gel Drops': 'Gel drop', 'Gel Labels': 'Gel label', 'Gel Tickets': 'Gel ticket', 'Gel Speech': 'Gel speech', 'Gel Keycaps': 'Gel keycap', 'Gel Dogears': 'Gel dog-ear', 'Gel Underlines': 'Gel underline', 'Gel Strikes': 'Gel strike', 'Corner Brackets': 'Corner brackets', 'Gel Selects': 'Gel select', 'Color Inks': 'Color ink' };
     function catalog() {
         if (cats) return cats;
         const out = new Map(); const add = (cat, st) => { if (!out.has(cat)) out.set(cat, []); out.get(cat).push(st); };
+        const fix = (name, codes) => (name === 'Gel Orbs' ? codes.map((c) => c.replace(/^=([A-Z]+)=text$/, '=$1=text=$1=')) : codes);
+        (root.FBKDCAT || []).forEach(([name, cat, codes]) => { if (cat === 'Blocks') return; codes = fix(name, codes); add(cat, { name, codes }); if (CORE.includes(name)) add('Core', { name: CORE_NAMES[name] || name, codes }); });
+        const core = out.get('Core') || []; core.sort((a, b) => CORE.findIndex((n) => (CORE_NAMES[n] || n) === a.name) - CORE.findIndex((n) => (CORE_NAMES[n] || n) === b.name));
         BADGE_STYLES.forEach((s) => add('Badges', { name: s + ' badge', codes: BADGE_COLORS.map((c) => '{badge text | ' + c + ' | ' + s + '}'), names: BADGE_COLORS }));
-        (root.FBKDCAT || []).forEach(([name, cat, codes]) => { if (cat === 'Blocks') return; add(cat, { name, codes }); });
-        const order = ['Badges', 'Annotate pens', 'Orbs and bubbles', 'Gel and glass', 'Gel shapes', 'Gel finishes', 'Jelly', 'Aero chips', 'Aero marks', 'Tickets, tags and keys', 'More chips', 'Unique styles', 'Text effects', 'Applets', 'Dev and journal', 'Style packs'];
-        cats = []; const SIZE = 36;
-        order.filter((c) => out.has(c)).forEach((c) => { const l = out.get(c); if (l.length <= SIZE + 6) cats.push({ name: c, styles: l }); else { const n = Math.ceil(l.length / SIZE); for (let i = 0; i < n; i++) cats.push({ name: c + ' ' + (i + 1), group: c, styles: l.slice(i * SIZE, (i + 1) * SIZE) }); } });
+        const order = ['Core', 'Annotate pens', 'Orbs and bubbles', 'Gel and glass', 'Gel shapes', 'Gel finishes', 'Jelly', 'Aero chips', 'Aero marks', 'Tickets, tags and keys', 'More chips', 'Unique styles', 'Text effects', 'Applets', 'Dev and journal', 'Style packs', 'Badges'];
+        cats = []; const SIZE = 60;
+        order.filter((c) => out.has(c)).forEach((c) => { const l = out.get(c); if (l.length <= SIZE + 10) cats.push({ name: c, styles: l }); else { const n = Math.ceil(l.length / SIZE); for (let i = 0; i < n; i++) cats.push({ name: c + ' ' + (i + 1), group: c, styles: l.slice(i * SIZE, (i + 1) * SIZE) }); } });
         return cats;
     }
     K.catalog = catalog;
@@ -39,7 +43,7 @@
         previewCache.set(key, el.innerHTML); return el.innerHTML;
     }
     // the chip is drawn as a circle with an A inside
-    const circle = (code, title, onclick, cls) => { const b = h('button', { class: 'cpc' + (cls ? ' ' + cls : ''), title, 'aria-label': title, onclick }); const inner = h('span', { class: 'cpc-in' }); inner.innerHTML = renderChip(code); b.append(inner); return b; };
+    const circle = (code, title, onclick, cls, i) => { const b = h('button', { class: 'cpc' + (cls ? ' ' + cls : ''), 'data-tip': title, 'data-code': code.replace(/text/, '...'), 'aria-label': title, style: '--i:' + (i || 0), onclick }); const inner = h('span', { class: 'cpc-in' }); inner.innerHTML = renderChip(code); b.append(inner); return b; };
 
     // ---------- the Chips picker ----------
     K.chipPicker = function (anchor, ta) {
@@ -47,7 +51,7 @@
         const s0 = ta.selectionStart, e0 = ta.selectionEnd; let selText = ta.value.slice(s0, e0);
         const list = catalog(); let cur = 0, style = null, q = '';
         const body = h('div', { class: 'cpp-body' }), rail = h('div', { class: 'cpp-rail' }), head = h('div', { class: 'cpp-head' });
-        const panel = h('div', { class: 'cpp', role: 'dialog', 'aria-label': 'Chips' }, h('div', { class: 'cpp-top' }, h('img', { class: 'libmark', src: 'brand/assets/lib-cyan.svg', width: 34, height: 24, alt: 'Lib' }), h('b', { text: 'Chips' }), h('input', { class: 'inp sm cpp-q', placeholder: 'Search styles...', 'aria-label': 'Search chip styles', oninput: (e) => { q = e.target.value.trim().toLowerCase(); style = null; draw(); } }), h('button', { class: 'ibtn', title: 'Close', 'aria-label': 'Close', onclick: () => close() }, ico('x'))), h('div', { class: 'cpp-main' }, rail, h('div', { class: 'cpp-right' }, head, body)));
+        const panel = h('div', { class: 'cpp in', role: 'dialog', 'aria-label': 'Chips' }, h('div', { class: 'cpp-top' }, h('img', { class: 'libmark', src: 'brand/assets/lib-cyan.svg', width: 34, height: 24, alt: 'Lib' }), h('b', { text: 'Chips' }), h('input', { class: 'inp sm cpp-q', placeholder: 'Search styles...', 'aria-label': 'Search chip styles', oninput: (e) => { q = e.target.value.trim().toLowerCase(); style = null; draw(); } }), h('button', { class: 'ibtn', title: 'Close', 'aria-label': 'Close', onclick: () => close() }, ico('x'))), h('div', { class: 'cpp-main' }, rail, h('div', { class: 'cpp-right' }, head, body)));
         const close = () => { panel.remove(); document.removeEventListener('pointerdown', off, true); document.removeEventListener('keydown', esc, true); };
         const off = (e) => { if (!panel.contains(e.target) && !anchor.contains(e.target)) close(); }; const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); if (style) { style = null; draw(); } else close(); } };
         const put = (code) => {
@@ -62,15 +66,18 @@
             drawRail(); body.textContent = ''; head.textContent = '';
             if (style) {   // the same style in other colors
                 head.append(h('button', { class: 'btn sm', onclick: () => { style = null; draw(); } }, ico('arrow-left'), 'Back'), h('span', { class: 'cpp-title', text: style.name }), h('span', { class: 'muted', text: style.codes.length > 1 ? style.codes.length + ' colors: click one to add it' : 'Click it to add it' }));
-                const g = h('div', { class: 'cpp-grid big' }); style.codes.forEach((c, i) => g.append(circle(c, (style.names ? style.names[i] : c.replace(/text/, '...')), () => put(c)))); body.append(g); return;
+                const g = h('div', { class: 'cpp-grid big' }); style.codes.forEach((c, i) => g.append(circle(c, (style.names ? style.names[i] : style.name + ' ' + (i + 1)), () => put(c), '', i))); body.append(g); return;
             }
             let items;
             if (q) { items = []; list.forEach((c) => c.styles.forEach((s) => { if ((s.name + ' ' + c.name + ' ' + s.codes[0]).toLowerCase().includes(q)) items.push(s); })); head.append(h('span', { class: 'cpp-title', text: items.length + ' styles match' })); items = items.slice(0, 120); if (!items.length) { body.append(h('div', { class: 'empty libempty' }, h('img', { class: 'libmark', src: 'brand/assets/lib-cyan.svg', width: 84, height: 59, alt: 'Lib' }), h('p', { text: 'Lib could not find that style.' }), h('p', { class: 'muted', text: 'Try a shorter word like jelly, glass or aero.' }))); return; } }
-            else { const c = list[cur]; items = c.styles; head.append(h('span', { class: 'cpp-title', text: c.group || c.name }), h('span', { class: 'muted', text: 'Click a circle to see the same style in more colors' })); }
+            else { const c = list[cur]; items = c.styles; head.append(h('span', { class: 'cpp-title', text: c.group || c.name }), h('span', { class: 'muted', text: c.styles.length + ' styles. Hover for the name, click for more colors.' })); }
             const g = h('div', { class: 'cpp-grid' });
-            items.forEach((s) => g.append(h('div', { class: 'cpp-cell' }, circle(s.codes[0], s.name, () => { if (s.codes.length === 1) put(s.codes[0]); else { style = s; draw(); } }), h('small', { text: s.name.replace(/ Chips?$/, '') }))));
+            items.forEach((s, i) => g.append(h('div', { class: 'cpp-cell' }, circle(s.codes[0], s.name, () => { if (s.codes.length === 1) put(s.codes[0]); else { style = s; draw(); } }, '', i))));
             body.append(g);
         }
+        const tip = h('div', { class: 'cpp-tip', role: 'tooltip' }, h('b'), h('code')); panel.append(tip);
+        const showTip = (el) => { const r = el.getBoundingClientRect(), pr = panel.getBoundingClientRect(); tip.firstChild.textContent = el.dataset.tip; tip.lastChild.textContent = el.dataset.code; tip.classList.add('on'); const w = tip.offsetWidth; let x = r.left - pr.left + r.width / 2 - w / 2; x = Math.max(8, Math.min(pr.width - w - 8, x)); let y = r.top - pr.top - tip.offsetHeight - 10; if (y < 56) { y = r.bottom - pr.top + 10; tip.classList.add('below'); } else tip.classList.remove('below'); tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+        panel.addEventListener('pointerover', (e) => { const c = e.target.closest('.cpc'); if (c) showTip(c); }); panel.addEventListener('pointerout', (e) => { if (e.target.closest('.cpc')) tip.classList.remove('on'); }); panel.addEventListener('focusin', (e) => { const c = e.target.closest('.cpc'); if (c) showTip(c); }); panel.addEventListener('focusout', () => tip.classList.remove('on'));
         document.body.append(panel); draw(); UI.place(panel, anchor, {});
         setTimeout(() => { document.addEventListener('pointerdown', off, true); document.addEventListener('keydown', esc, true); }, 0);
     };
