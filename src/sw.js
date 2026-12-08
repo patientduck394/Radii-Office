@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'd2051b4810af';
+const VERSION = '5a898b0f4962';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","67aebc540c"],
@@ -251,7 +251,7 @@ const CORE = [["/","67aebc540c"],
   ["/flowbin/apple-touch-icon.png","bed940b164"],
   ["/flowbin/brand/","06b2099dd0"],
   ["/flowbin/brand/CC0-1.0-legalcode.txt","82da472f6d"],
-  ["/flowbin/brand/Flowbin-Brand-Kit.zip","2acaf64e8d"],
+  ["/flowbin/brand/Flowbin-Brand-Kit.zip","b1726877f6"],
   ["/flowbin/brand/assets/bun-black.svg","56d5d54489"],
   ["/flowbin/brand/assets/bun-orange.png","4b18ffc81d"],
   ["/flowbin/brand/assets/bun-orange.svg","5f9eea5732"],
@@ -266,10 +266,10 @@ const CORE = [["/","67aebc540c"],
   ["/flowbin/brand/assets/froggy-green.svg","3b9da30504"],
   ["/flowbin/brand/assets/froggy-white.png","348893a723"],
   ["/flowbin/brand/assets/froggy-white.svg","b856fa1ca6"],
-  ["/flowbin/brand/assets/lib-black.svg","bdd866e1c6"],
-  ["/flowbin/brand/assets/lib-cyan.png","e3ef036bad"],
-  ["/flowbin/brand/assets/lib-cyan.svg","0bd1b7adbe"],
-  ["/flowbin/brand/assets/lib-white.svg","fcf0d1c0d0"],
+  ["/flowbin/brand/assets/lib-black.svg","f36ffa98b2"],
+  ["/flowbin/brand/assets/lib-cyan.png","fff8f40d17"],
+  ["/flowbin/brand/assets/lib-cyan.svg","8bdeb1471f"],
+  ["/flowbin/brand/assets/lib-white.svg","e093726c5d"],
   ["/flowbin/brand/brand.css?v=4","9f523e274c"],
   ["/flowbin/brand/index.html","06b2099dd0"],
   ["/flowbin/changelog.html","187420ec08"],
@@ -653,7 +653,7 @@ const CORE = [["/","67aebc540c"],
   ["/phosphor/radii-file.js?v=20261231a","8580a05212"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
-  ["/plume/Plume.zip","c4eed6d749"],
+  ["/plume/Plume.zip","9194351c57"],
   ["/poolside-site.css?v=20261328q","087e22c9bc"],
   ["/products.html","53a8bda1c8"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],
