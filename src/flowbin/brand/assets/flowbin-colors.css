@@ -2,10 +2,10 @@
 :root {
   --froggy-green: #6fd42f;
   --froggy-green-light: #8be84e;
-  --froggy-green-on-white: #2f7d06;
+  --moss: #2f7d06; /* deep Froggy green */
   --bun-orange: #ff8a1f;
   --bun-orange-light: #ffb066;
-  --bun-orange-on-white: #b85a00;
+  --ember: #b85a00; /* deep Bun orange */
   --black: #050505;
   --ink: #0a0a0a;
   --graphite: #111111;

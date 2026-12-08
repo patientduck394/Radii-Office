@@ -1,5 +1,5 @@
 /* Flowbin landing page (Unlicense / CC0): black, greys, Froggy green and white. */
-:root { --g: #6fd42f; --g2: #8be84e; --k: #050505; --k1: #0a0a0a; --k2: #111; --k3: #1a1a1a; --l: #262626; --m: #8c8c8c; --w: #f4f4f4; --font: 'Inter', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif; }
+:root { --g: #6fd42f; --g2: #8be84e; --k: #050505; --k1: #0a0a0a; --k2: #111; --k3: #1a1a1a; --l: #262626; --m: #8c8c8c; --w: #f4f4f4; --moss: #2f7d06; --ember: #b85a00; --bun: #ff8a1f; --font: 'Inter', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 body { margin: 0; background: var(--k); color: var(--w); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
@@ -133,3 +133,13 @@ h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.01em; }
 
 .mrow { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .mcard { margin: 0; border: 1px solid var(--l); border-radius: 36px; padding: 40px 24px 30px; display: grid; justify-items: center; gap: 22px; background: var(--k); text-align: center; } .mcard.g { background: radial-gradient(420px 260px at 50% 30%, rgba(111, 212, 47, .16), transparent 70%), var(--k); } .mcard.o { background: radial-gradient(420px 260px at 50% 30%, rgba(255, 138, 31, .2), transparent 70%), var(--k); } .mcard img { height: auto; } .mcard b { display: block; font-size: 24px; } .mcard.g b { color: var(--g); } .mcard.o b { color: #ff8a1f; } .mcard span { color: #b8b8b8; }
 @media (max-width: 700px) { .mrow { grid-template-columns: 1fr; } }
+
+/* Moss and Ember in dark mode */
+.btn.solid:active { background: var(--moss); color: #fff; } .btn.ghost:hover { border-color: var(--moss); background: color-mix(in srgb, var(--moss) 40%, transparent); }
+.mcard.g { border-color: var(--moss); background: radial-gradient(420px 260px at 50% 30%, rgba(47, 125, 6, .5), transparent 70%), var(--k); } .mcard.o { border-color: var(--ember); background: radial-gradient(420px 260px at 50% 30%, rgba(184, 90, 0, .5), transparent 70%), var(--k); }
+.tabs6 button.on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--moss) 70%, transparent); } .mt .sum td { background: color-mix(in srgb, var(--moss) 35%, transparent); color: #fff; } .pr1.on { background: var(--moss); box-shadow: none; color: #fff; }
+
+/* Bun orange across the landing page */
+.when, .mb i.hot { color: var(--bun); } .mb i.hot { border-color: var(--bun); box-shadow: inset 3px 0 0 var(--bun); } .ideas span { border-color: color-mix(in srgb, var(--bun) 55%, transparent); color: #ffd2a1; } .newgrid article { border-top: 3px solid var(--bun); } .mc b i { background: rgba(255, 138, 31, .2); color: var(--bun); } .tpn { color: var(--bun); } .dgrid div:nth-child(3n) b { color: var(--bun); } .btn.ghost:active { background: var(--ember); border-color: var(--bun); color: #fff; }
+.bunnote { display: flex; align-items: center; gap: 26px; margin-top: 30px; padding: 22px 28px; border: 1px solid var(--ember); border-radius: 30px; background: radial-gradient(500px 200px at 10% 50%, rgba(184, 90, 0, .4), transparent 70%), var(--k); } .bunnote img { flex: none; height: auto; } .bunnote b { color: var(--bun); font-size: 20px; } .bunnote p { margin: 4px 0 0; color: #cfcfcf; }
+@media (max-width: 700px) { .bunnote { flex-direction: column; text-align: center; } }

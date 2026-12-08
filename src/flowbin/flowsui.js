@@ -97,7 +97,7 @@
             const list = FB.workflows();
             el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Workflows' }), h('p', { class: 'muted', text: 'Automations that run on a schedule or when something changes.' })), h('div', { class: 'row gap' },
                 h('button', { class: 'btn', onclick: () => gallery() }, ico('layout-grid'), 'Browse examples'), h('button', { class: 'btn pri', onclick: () => editor() }, ico('plus'), 'New workflow'))));
-            if (!list.length) el.append(h('div', { class: 'empty' }, ico('workflow', 'big'), h('p', { text: 'No workflows yet.' }), h('p', { class: 'muted', text: 'Try: every weekday at 9 create a task to check email, or when a row is added to People, make a follow-up task.' })));
+            if (!list.length) el.append(h('div', { class: 'empty' }, h('img', { class: 'bunmark', src: 'brand/assets/bun-orange.svg', width: 84, height: 69, alt: 'Bun' }), h('p', { text: 'No workflows yet.' }), h('p', { class: 'muted', text: 'Try: every weekday at 9 create a task to check email, or when a row is added to People, make a follow-up task.' })));
             el.append(h('div', { class: 'wfgrid' }, list.map((w) => {
                 const on = w.enabled !== false;
                 const sw = h('button', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': String(on), 'aria-label': 'Enabled', title: on ? 'Turn off' : 'Turn on', onclick: () => { w.enabled = !on; FB.saveWorkflow(w); } }, h('i'));

@@ -51,7 +51,7 @@
             el.textContent = ''; const c = C();
             el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Activity' }), h('p', { class: 'muted', text: c.mode === 'cloud' ? 'What people and agents changed in ' + c.name + ', as it happens.' : 'Sign in to a Flowbin account to see what your team and agents change.' }))),
                 h('div', { class: 'vtabs' }, [['all', 'All activity'], ['mentions', 'Mentions and assignments']].map(([k, t]) => h('button', { class: 'vtab' + (tab === k ? ' on' : ''), onclick: () => { tab = k; draw(); } }, t))));
-            if (c.mode !== 'cloud') { el.append(h('div', { class: 'empty' }, ico('users', 'big'), h('p', { text: 'Activity appears here in a shared workspace.' }))); return; }
+            if (c.mode !== 'cloud') { el.append(h('div', { class: 'empty' }, h('img', { class: 'bunmark', src: 'brand/assets/bun-orange.svg', width: 84, height: 69, alt: 'Bun' }), h('p', { text: 'Activity appears here in a shared workspace.' }))); return; }
             const list = h('div', { class: 'ftable acts' }); el.append(list);
             if (tab === 'all') {
                 if (!c.activity.length) list.append(h('p', { class: 'muted pad', text: 'Nothing has changed yet.' }));

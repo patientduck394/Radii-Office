@@ -56,7 +56,7 @@
     UI.tagView = function (tag) {
         const el = h('div', { class: 'screen' }); const pages = Object.values(FB.pages()).filter((p) => !p.trashed && (p.tags || []).includes(tag)).sort((a, b) => b.updated - a.updated);
         el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: '#' + tag }), h('p', { class: 'muted', text: pages.length + (pages.length === 1 ? ' page' : ' pages') + ' with this tag' }))));
-        if (!pages.length) el.append(h('div', { class: 'empty' }, ico('tag', 'big'), h('p', { text: 'No pages have this tag.' })));
+        if (!pages.length) el.append(h('div', { class: 'empty' }, h('img', { class: 'bunmark', src: 'brand/assets/bun-orange.svg', width: 84, height: 69, alt: 'Bun' }), h('p', { text: 'No pages have this tag.' })));
         else el.append(h('div', { class: 'ftable' }, pages.map((p) => h('div', { class: 'frow' }, h('a', { class: 'fname', href: '#/p/' + p.id }, UI.pageIcon(p), h('span', { text: p.title })), h('span', { class: 'muted sm', text: p.type }), h('span', { class: 'muted sm', text: UI.ago(p.updated) }), h('span'), h('span'), h('span')))));
         return el;
     };

@@ -1,7 +1,7 @@
 /* Flowbin (Unlicense / CC0). Calm, roomy, clear. Blue and orange accents like the rest of Radii Office. */
 /* Flowbin (Unlicense / CC0). Corporate: black, greys, Froggy green and white. Flat, sharp and quiet. */
 :root, :root[data-theme="dark"] {
-    --accent: #6fd42f; --accent2: #6fd42f; --on-accent: #050805; --accent-text: #6fd42f;
+    --accent: #6fd42f; --accent2: #6fd42f; --on-accent: #050805; --accent-text: #6fd42f; --moss: #2f7d06; --ember: #b85a00; --bun: #ff8a1f;
     --bg: #0a0a0a; --panel: #111111; --side: #050505; --line: #242424; --hover: #1b1b1b; --text: #f2f2f2; --muted: #8c8c8c; --input: #0d0d0d;
     --good: #6fd42f; --bad: #ff5a4f; --warn: #e0b340; --shadow: 0 12px 40px rgba(0, 0, 0, .7); --r: 4px;
     --font: 'Inter', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif; color-scheme: dark;
@@ -335,3 +335,19 @@ pre.code { background: #0b0b0b; border: 1px solid var(--line); border-radius: 16
 .pnav { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--text); display: grid; place-items: center; opacity: .55; } .pnav:hover { opacity: 1; border-color: var(--accent); } .pnav.prev { left: 16px; } .pnav.next { right: 16px; }
 body.focusmode #side, body.focusmode .mobbar, body.focusmode .pbar, body.focusmode .stamp, body.focusmode .comments, body.focusmode .tagbar { display: none !important; } body.focusmode #app { grid-template-columns: minmax(0, 1fr) !important; } body.focusmode .screen.page { max-width: 760px; padding-top: 60px; } body.focusmode::after { content: 'Focus mode: press Ctrl Shift F to leave'; position: fixed; bottom: 12px; right: 16px; font-size: 12px; color: var(--muted); opacity: .6; }
 .sidehid #side { display: none; }
+
+/* Moss (deep Froggy green) and Ember (deep Bun orange) are real colors in dark mode: selected rows, pressed buttons and filled chips */
+:root:not([data-theme="light"]) .nav.on, :root[data-theme="dark"] .nav.on { background: var(--moss); color: #fff; } :root:not([data-theme="light"]) .nav.on .ic, :root:not([data-theme="light"]) .nav.on kbd { color: #fff; }
+:root:not([data-theme="light"]) .trow.on { background: color-mix(in srgb, var(--moss) 55%, transparent); }
+:root:not([data-theme="light"]) .btn.pri:active { background: var(--moss); border-color: var(--moss); color: #fff; filter: none; }
+:root:not([data-theme="light"]) .tplb:hover { border-color: var(--moss); background: color-mix(in srgb, var(--moss) 35%, transparent); }
+:root:not([data-theme="light"]) .badge-bun, :root:not([data-theme="light"]) .c-orange.chipfill { background: var(--ember); color: #fff; }
+
+/* Bun the mascot and Bun orange in the app */
+.empty .bunmark { display: block; margin: 0 auto 14px; height: auto; }
+:root:not([data-theme="light"]) .c-orange { background: color-mix(in srgb, var(--bun) 18%, transparent); color: var(--bun); border-color: color-mix(in srgb, var(--bun) 55%, transparent); }
+:root:not([data-theme="light"]) .badge-bun, :root:not([data-theme="light"]) .c-orange.chipfill { background: var(--ember); color: #fff; border-color: var(--bun); }
+:root:not([data-theme="light"]) .bun-ic, :root:not([data-theme="light"]) .pill.due, :root:not([data-theme="light"]) .tdue.today { color: var(--bun); }
+:root:not([data-theme="light"]) .nav .ic.hot, :root:not([data-theme="light"]) .focusbtn, :root:not([data-theme="light"]) .tag.bun { color: var(--bun); border-color: color-mix(in srgb, var(--bun) 60%, transparent); }
+:root:not([data-theme="light"]) .card h3.bunh::before, :root:not([data-theme="light"]) .sec-h.bunh::before { background: var(--bun); }
+:root[data-theme="light"] .empty .bunmark { filter: none; }

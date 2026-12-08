@@ -12,5 +12,5 @@ Files
   assets/flowbin-app-icon-dark / light / green .svg and .png    app icons
   assets/flowbin-colors.json, flowbin-colors.css                color tokens
 
-Colors: Froggy green #6FD42F, Bun orange #FF8A1F, Black #050505, Graphite #111111, Grey #8C8C8C, White #FFFFFF.
+Colors: Froggy green #6FD42F, Bun orange #FF8A1F, Moss #2F7D06 (deep green), Ember #B85A00 (deep orange), Black #050505, Graphite #111111, Grey #8C8C8C, White #FFFFFF.
 Full guidelines: https://radii-office.com/flowbin/brand/
