@@ -352,12 +352,9 @@ body.focusmode #side, body.focusmode .mobbar, body.focusmode .pbar, body.focusmo
 :root:not([data-theme="light"]) .card h3.bunh::before, :root:not([data-theme="light"]) .sec-h.bunh::before { background: var(--bun); }
 :root[data-theme="light"] .empty .bunmark { filter: none; }
 
-/* Glows and a slight tint on the menus (sidebar and pop-up menus) */
-:root:not([data-theme="light"]) #side { background: linear-gradient(180deg, rgba(111, 212, 47, .08) 0%, rgba(47, 125, 6, .05) 38%, rgba(255, 138, 31, .04) 100%), var(--side); border-right-color: rgba(111, 212, 47, .22); box-shadow: 6px 0 40px -14px rgba(111, 212, 47, .28), inset -1px 0 0 rgba(111, 212, 47, .08); }
-:root:not([data-theme="light"]) #side .brand img { filter: drop-shadow(0 0 8px rgba(111, 212, 47, .55)); }
-:root:not([data-theme="light"]) .nav { transition: background .15s, box-shadow .15s, color .15s; } :root:not([data-theme="light"]) .nav:hover { background: rgba(111, 212, 47, .1); box-shadow: 0 0 16px -4px rgba(111, 212, 47, .35); }
-:root:not([data-theme="light"]) .nav.on { box-shadow: 0 0 22px -2px rgba(111, 212, 47, .55), inset 0 0 0 1px rgba(111, 212, 47, .45); } :root:not([data-theme="light"]) .nav.on .ic { filter: drop-shadow(0 0 5px rgba(255, 255, 255, .6)); }
-:root:not([data-theme="light"]) .sidefoot { background: linear-gradient(0deg, rgba(255, 138, 31, .06), transparent); border-top-color: rgba(111, 212, 47, .18); }
-:root:not([data-theme="light"]) .menu { background: linear-gradient(160deg, rgba(111, 212, 47, .09), rgba(47, 125, 6, .04) 55%, rgba(255, 138, 31, .04)), var(--panel); border-color: rgba(111, 212, 47, .3); box-shadow: 0 0 34px -6px rgba(111, 212, 47, .3), 0 18px 50px rgba(0, 0, 0, .6); }
-:root:not([data-theme="light"]) .menu .mitem:hover, :root:not([data-theme="light"]) .menu .mitem.on { background: rgba(111, 212, 47, .14); box-shadow: 0 0 14px -4px rgba(111, 212, 47, .45); }
-:root[data-theme="light"] #side { background: linear-gradient(180deg, rgba(111, 212, 47, .1), rgba(111, 212, 47, 0) 45%), var(--side); box-shadow: 4px 0 30px -14px rgba(63, 154, 12, .3); } :root[data-theme="light"] .menu { background: linear-gradient(160deg, rgba(111, 212, 47, .08), transparent 60%), var(--panel); box-shadow: 0 0 26px -8px rgba(63, 154, 12, .35), var(--shadow); }
+/* A slight tint on the menus (sidebar and pop-up menus), no glow */
+:root:not([data-theme="light"]) #side { background: linear-gradient(180deg, rgba(111, 212, 47, .05), rgba(111, 212, 47, 0) 45%), var(--side); }
+:root:not([data-theme="light"]) .nav:hover { background: rgba(111, 212, 47, .08); }
+:root:not([data-theme="light"]) .menu { background: linear-gradient(160deg, rgba(111, 212, 47, .06), transparent 60%), var(--panel); }
+:root:not([data-theme="light"]) .menu .mitem:hover, :root:not([data-theme="light"]) .menu .mitem.on { background: rgba(111, 212, 47, .12); }
+:root[data-theme="light"] #side { background: linear-gradient(180deg, rgba(111, 212, 47, .07), transparent 45%), var(--side); } :root[data-theme="light"] .menu { background: linear-gradient(160deg, rgba(111, 212, 47, .06), transparent 60%), var(--panel); }
