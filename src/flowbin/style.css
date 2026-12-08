@@ -368,3 +368,5 @@ body.focusmode #side, body.focusmode .mobbar, body.focusmode .pbar, body.focusmo
 :root:not([data-theme="light"]) .nav.on { background: rgba(111, 212, 47, .14); color: var(--accent); box-shadow: none; } :root:not([data-theme="light"]) .nav.on .ic { color: var(--accent); filter: none; } :root:not([data-theme="light"]) .nav.on kbd { color: var(--muted); }
 :root:not([data-theme="light"]) .nav:not(.on):hover, :root:not([data-theme="light"]) .nav.on:hover { background: rgba(111, 212, 47, .11); }
 :root[data-theme="light"] .nav.on { background: rgba(111, 212, 47, .18); } :root[data-theme="light"] .nav:not(.on):hover, :root[data-theme="light"] .nav.on:hover { background: rgba(111, 212, 47, .14); }
+/* Unselected tabs have no tint at all until hovered */
+:root:not([data-theme="light"]) .nav:not(.on):not(:hover), :root[data-theme="light"] .nav:not(.on):not(:hover) { background: transparent; box-shadow: none; }
