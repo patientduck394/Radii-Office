@@ -1,8 +1,8 @@
 Flowbin brand kit
 =================
 
-Froggy, the Flowbin mascot, and the Flowbin logo files in this kit are released under
-CC0 1.0 Universal (public domain dedication). Bun, the orange mascot, is included for brand use. You may copy, change, redistribute
+Froggy and Bun, the Flowbin mascots, and the Flowbin logo files in this kit are released under
+CC0 1.0 Universal (public domain dedication). You may copy, change, redistribute
 and use them for any purpose, commercial or not, with no permission and no credit
 required. The full legal text is in CC0-1.0-legalcode.txt.
 
