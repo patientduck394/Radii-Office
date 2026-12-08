@@ -23,7 +23,7 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="landing.css?v=6">
+    <link rel="stylesheet" href="landing.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -31,7 +31,7 @@
     <div class="wrap navin">
         <a class="brand" href="#top" aria-label="Flowbin home"><img src="logo-white.svg" alt="" width="36" height="28"><span>Flowbin</span></a>
         <nav class="links" aria-label="Primary">
-            <a href="#platform">Platform</a><a href="#collaboration">Collaboration</a><a href="#automation">Automation</a><a href="#agent">Agents</a><a href="#governance">Security</a><a href="#standards">Open standards</a><a href="brand/">Brand</a>
+            <a href="#platform">Platform</a><a href="#use-cases">Use cases</a><a href="#collaboration">Collaboration</a><a href="#automation">Automation</a><a href="#agent">Agents</a><a href="#governance">Security</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
         </nav>
         <a class="btn solid sm" href="app.html" data-app>Sign in</a>
     </div>
@@ -77,6 +77,18 @@
         </div>
     </section>
 
+    <section class="sec" id="how">
+        <div class="wrap">
+            <p class="eyebrow">How it works</p>
+            <h2>From empty page to running workspace in three steps.</h2>
+            <div class="steps3">
+                <article class="stp"><span class="sn">1</span><h3>Start from a template</h3><p>Pick one of more than twenty starters, or save your own page or database as a template. Everything is ready to edit the moment it opens.</p></article>
+                <article class="stp"><span class="sn">2</span><h3>Connect people and agents</h3><p>Invite teammates with a link, give each agent its own token, and watch everyone work in the same live pages with presence and comments.</p></article>
+                <article class="stp"><span class="sn">3</span><h3>Automate and publish</h3><p>Add workflows for the routine work, publish a form to collect data, or share a read-only JSON address with your own website.</p></article>
+            </div>
+        </div>
+    </section>
+
     <section class="sec" id="platform">
         <div class="wrap">
             <p class="eyebrow">Platform</p>
@@ -87,6 +99,19 @@
                 <article class="tile"><span class="num">02</span><h3>Databases</h3><p>Typed records with status, dates, selections and numbers. View the same data as a table, a board, a list or a calendar, with filters and sorting.</p></article>
                 <article class="tile"><span class="num">03</span><h3>Tasks and planning</h3><p>A built-in task register with due dates and priorities feeds a daily overview, so priorities are visible the moment you sign in.</p></article>
                 <article class="tile"><span class="num">04</span><h3>File management</h3><p>Generate and store documents, exports and data files in the workspace, then save them to any device in standard formats.</p></article>
+            </div>
+        </div>
+    </section>
+
+    <section class="sec dark2" id="use-cases">
+        <div class="wrap">
+            <p class="eyebrow">Use cases</p>
+            <h2>One workspace, every team.</h2>
+            <div class="cases">
+                <article class="uc"><span class="ucn">Product</span><h3>Plan and ship</h3><p>Write requirements, run sprint boards, keep a roadmap on a timeline and log every decision, all linked together.</p><ul><li>PRDs and OKRs</li><li>Bug tracker with severity and status</li><li>Release checklist workflow</li></ul></article>
+                <article class="uc"><span class="ucn">Operations</span><h3>Run the business</h3><p>Track vendors, renewals and approvals, and let workflows remind people before anything expires.</p><ul><li>Vendor register with rollups</li><li>Recurring tasks and reminders</li><li>Calendar export to any app</li></ul></article>
+                <article class="uc"><span class="ucn">Sales</span><h3>Keep the pipeline moving</h3><p>Follow deals by stage with a weighted forecast, collect leads through a public form and follow up automatically.</p><ul><li>Deal pipeline with formulas</li><li>Lead capture form</li><li>New row triggers a follow-up task</li></ul></article>
+                <article class="uc"><span class="ucn">Personal</span><h3>Run your own life</h3><p>Journal, study notes, trips, habits and expenses in one calm place that works offline in your browser.</p><ul><li>Daily journal and habit tracker</li><li>Expense charts</li><li>Focus timer</li></ul></article>
             </div>
         </div>
     </section>
@@ -190,6 +215,28 @@
         </div>
     </section>
 
+    <section class="sec" id="publish">
+        <div class="wrap split">
+            <div>
+                <p class="eyebrow">Your data, on your site</p>
+                <h2>Collect with a form. Show it with one line of code.</h2>
+                <p class="sublead">Publish any database as a public form that anyone can fill in, and as a read-only JSON address that your website can fetch. You pick the fields, and you can stop publishing at any moment.</p>
+                <ul class="ticks"><li>Forms are rate limited, validated against column types and protected by a hidden spam trap</li><li>New submissions appear live in your workspace and in the activity feed</li><li>Embed the form in any page with a single iframe</li></ul>
+            </div>
+            <div class="codebox" aria-label="Example code">
+                <div class="cbh"><i></i><i></i><i></i><span>your-site.js</span></div>
+<pre><span class="c1">// read your published database</span>
+<span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">'https://flowbin.radii-office.com/api/db/YOUR-TOKEN'</span>)
+<span class="k">const</span> { rows } = <span class="k">await</span> res.json()
+rows.forEach(r =&gt; console.log(r.Name, r.Stage))
+
+<span class="c1">&lt;!-- or embed the form --&gt;</span>
+&lt;iframe src=<span class="s">"https://flowbin.radii-office.com/f/YOUR-TOKEN"</span>
+        width=<span class="s">"100%"</span> height=<span class="s">"520"</span>&gt;&lt;/iframe&gt;</pre>
+            </div>
+        </div>
+    </section>
+
     <section class="sec dark2" id="governance">
         <div class="wrap">
             <p class="eyebrow">Security and governance</p>
@@ -215,6 +262,33 @@
             </div>
             <div class="formats">
                 <span>.kd</span><span>.md</span><span>.csv</span><span>.json</span><span>.html</span><span>.flowbin</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="sec" id="pricing">
+        <div class="wrap">
+            <p class="eyebrow">Pricing</p>
+            <h2>Free, with nothing held back.</h2>
+            <p class="sublead">Flowbin is free software from Radii Office. There are no seats, tiers or feature gates, and the code is released into the public domain.</p>
+            <div class="plans">
+                <article class="plan"><h3>On your device</h3><p class="pr">Free</p><ul><li>Pages, databases, tasks and workflows</li><li>Everything stays in your browser</li><li>Export to ZIP, CSV and Markdown</li><li>Works offline once loaded</li></ul><a class="btn ghost" href="app.html" data-app>Open the workspace</a></article>
+                <article class="plan hot"><span class="pop">Most teams</span><h3>With an account</h3><p class="pr">Free</p><ul><li>Everything on the left</li><li>Sync across devices and live collaboration</li><li>Shared workspaces, roles and invite links</li><li>Agents over MCP, public forms, JSON address and shared pages</li></ul><a class="btn solid" href="app.html" data-app>Create an account</a></article>
+            </div>
+        </div>
+    </section>
+
+    <section class="sec dark2" id="faq">
+        <div class="wrap faqwrap">
+            <div><p class="eyebrow">FAQ</p><h2>Questions, answered.</h2><p class="sublead">Can't find what you need? Open the workspace and try it, it takes a minute.</p></div>
+            <div class="faqs">
+                <details><summary>Where is my data stored?</summary><p>Without an account, only in your browser. With an account, your workspace is stored in Flowbin Cloud and shared only with the people and agents you invite.</p></details>
+                <details><summary>Is Flowbin really free?</summary><p>Yes. It is free software released under the Unlicense and CC0, and there are no paid tiers.</p></details>
+                <details><summary>How do agents connect?</summary><p>An owner adds an agent on the Team page and gets a token. Claude Code and any other MCP client can then read and change the workspace, and each agent shows up under its own name.</p></details>
+                <details><summary>Can my website read a database?</summary><p>Yes. Publish the database and fetch its JSON address, or embed its form. Only the fields you choose are exposed, and publishing can be turned off at any time.</p></details>
+                <details><summary>What if two people edit the same page?</summary><p>Different items never collide, and edits to the same page are merged line by line. Page history keeps recent versions so anything can be restored.</p></details>
+                <details><summary>Can I leave and take my data with me?</summary><p>Always. Export everything as a ZIP of .kd and .csv files, or as one backup file, and import it again later.</p></details>
+                <details><summary>What is Keydown?</summary><p>Keydown is the Radii Office formatting language. It reads like Markdown and adds callouts, columns, chips and other blocks that print cleanly and work across every Radii app.</p></details>
             </div>
         </div>
     </section>
