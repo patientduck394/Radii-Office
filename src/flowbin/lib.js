@@ -176,7 +176,7 @@
             else if (a.kind === 'chips') { if (o.chips) o.chips(a.style); else UI.toast('Open a page in edit mode and press Chips.'); }
             else if (a.kind === 'ask') send(a.text);
         };
-        const say = (r) => { const body = h('div', { class: 'libmsg kd-doc' }); UI.kd(body, r.md); if (r.guide != null) body.append(guideEl((n) => send(n), r.guide)); const acts = r.actions && r.actions.length ? h('div', { class: 'libact' }, r.actions.map((a) => h('button', { class: 'btn sm', onclick: () => act(a) }, ico(a.icon || 'check'), a.label))) : null; const bub = add('lib', h('div', { class: 'libcol' }, body, acts)); bub.classList.add('in'); if (r.guide != null) setTimeout(() => { log.scrollTop = bub.offsetTop - 6; }, 30); };
+        const say = (r) => { const body = h('div', { class: 'libmsg kd-doc' }); UI.kd(body, r.md); if (r.guide != null) body.append(guideEl((n) => send(n), r.guide)); const acts = r.actions && r.actions.length ? h('div', { class: 'libact' }, r.actions.filter((a) => a.kind !== 'chips' || o.chips).map((a) => h('button', { class: 'btn sm', onclick: () => act(a) }, ico(a.icon || 'check'), a.label))) : null; const bub = add('lib', h('div', { class: 'libcol' }, body, acts)); bub.classList.add('in'); if (r.guide != null) setTimeout(() => { log.scrollTop = bub.offsetTop - 6; }, 30); };
         const send = async (text) => {
             text = String(text || inp.value).trim(); if (!text) return; inp.value = ''; add('me', h('div', { class: 'libmsg', text })); sug.style.display = 'none';
             const dots = add('lib', h('div', { class: 'libdots', 'aria-label': 'Lib is thinking' }, h('i'), h('i'), h('i')));
@@ -196,15 +196,34 @@
     // Ctrl J (or Cmd J) opens Lib in a floating cyan panel anywhere in Flowbin; Esc or Ctrl J closes it, and the chat is kept
     let quick = null;
     const activeEditor = () => { const t = document.querySelector('textarea.editor, textarea.filein'); return t && t.isConnected ? t : null; };
+    // where the last text box (or editable page) was, so Insert can write there even after the panel took focus
+    let lastEd = null, lastRange = null;
+    const editable = (e) => e && (e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && /^(text|search|)$/.test(e.type)) || e.isContentEditable);
+    document.addEventListener('focusin', (e) => { if (editable(e.target) && !e.target.closest('.libquick, .libchat')) lastEd = e.target; }, true);
+    document.addEventListener('selectionchange', () => { const s = getSelection(); if (s && s.rangeCount && lastEd && lastEd.isContentEditable && lastEd.contains(s.anchorNode)) lastRange = s.getRangeAt(0).cloneRange(); });
+    function genericInsert(text) {
+        const ta = activeEditor(); if (ta) { ta.focus(); ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); return true; }
+        const e = lastEd && lastEd.isConnected ? lastEd : null; if (!e) return false; e.focus();
+        const chosen = e.isContentEditable ? (lastRange ? lastRange.toString() : '') : (e.value || '').slice(e.selectionStart, e.selectionEnd);
+        if (chosen && /text/.test(text)) text = text.replace(/text/, chosen);   // wrap the words you had selected
+        if (e.isContentEditable) {
+            if (lastRange) { const s = getSelection(); s.removeAllRanges(); s.addRange(lastRange); }
+            // in a visual Keydown document the chip is drawn right away (typing the same text would be converted live, but pasted text is not)
+            let html = ''; try { if (root.kdDoc && root.kdDoc.inlineHtml && !/\n/.test(text)) html = root.kdDoc.inlineHtml(text); } catch (x) { html = ''; }
+            if (html && /^</.test(html) && html !== text) document.execCommand('insertHTML', false, html + '\u200b'); else document.execCommand('insertText', false, text);
+            return true;
+        }
+        e.setRangeText(text, e.selectionStart, e.selectionEnd, 'end'); e.dispatchEvent(new Event('input', { bubbles: true })); return true;
+    }
     UI.libQuick = () => {
         if (quick && quick.el.isConnected) { quick.close(); return; }
-        if (!quick) quick = { chat: UI.libChat({ insert: (text) => { const ta = activeEditor(); if (!ta) { try { navigator.clipboard.writeText(text); UI.toast('Copied! Paste it in a page!'); } catch (e) { /* no clipboard */ } return; } ta.focus(); ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }, chips: (n) => { const ta = activeEditor(); if (ta && FB.kdUI) FB.kdUI.chipPicker(document.body, ta, n); else UI.toast('Open a page in edit mode and press Chips!'); } }) };
+        if (!quick) quick = { chat: UI.libChat({ insert: (text) => { if (!genericInsert(text)) { try { navigator.clipboard.writeText(text); UI.toast('Copied! Paste it where you want it!'); } catch (e) { /* no clipboard */ } } }, chips: FB.kdUI && FB.kdUI.chipPicker ? (n) => { const ta = activeEditor(); if (ta) FB.kdUI.chipPicker(document.body, ta, n); else UI.toast('Open a page in edit mode and press Chips!'); } : null }) };
         const el = h('div', { class: 'libquick', role: 'dialog', 'aria-label': 'Ask Lib' }, h('div', { class: 'libqh' }, h('img', { class: 'libmini', src: 'brand/assets/lib-cyan.svg', width: 28, height: 20, alt: '' }), h('b', { text: 'Ask Lib' }), h('small', { text: 'Ctrl J' }), h('span', { class: 'grow' }), h('button', { class: 'ibtn', title: 'Close', 'aria-label': 'Close', onclick: () => quick.close() }, ico('x'))), quick.chat);
         quick.el = el; document.body.append(el); requestAnimationFrame(() => el.classList.add('in')); setTimeout(() => { const i = quick.chat.querySelector('.libin input'); i && i.focus(); }, 60);
         const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); quick.close(); } }; document.addEventListener('keydown', esc, true);
         quick.close = () => { document.removeEventListener('keydown', esc, true); el.classList.remove('in'); setTimeout(() => el.remove(), 160); };
     };
-    document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'j') { e.preventDefault(); e.stopPropagation(); UI.libQuick(); } }, true);
+    window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'j') { e.preventDefault(); e.stopImmediatePropagation(); UI.libQuick(); } }, true);
     UI.libView = () => { const el = h('div', { class: 'screen libscreen' }); el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Ask Lib' }), h('p', { class: 'muted', text: 'Lib is a nerdy bear who has studied Keydown. Ask about a chip, a syntax or a topic.' }))), UI.libChat({})); return el; };
     UI.extraRoutes = Object.assign(UI.extraRoutes || {}, { lib: UI.libView }); UI.extraTitles = Object.assign(UI.extraTitles || {}, { lib: 'Ask Lib' });
 })(typeof window !== 'undefined' ? window : globalThis);

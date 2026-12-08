@@ -6,6 +6,7 @@
     'use strict';
     const FB = root.Flowbin; const UI = FB.ui; const h = UI.h, ico = UI.ico; const E = FB.entities;
     const C = FB.cloud = { mode: 'local', user: null, status: 'local', spaces: [], wid: '', role: 'owner', name: '', personal: true, members: { people: [], agents: [] }, presence: [], activity: [], unread: 0, tab: Math.random().toString(36).slice(2, 10), live: false };
+    const own = new Map();   // key -> recent JSON this device pushed (its own echoes must never be merged back into the text: that duplicated lines)
     let meta = { seq: 0, items: {} }, metaKey = '', wsKey = '', base = new Map(), pushT = 0, pushing = false, again = false, pollT = 0, wsReady = false, sock = null, sockT = 0, pingT = 0, retry = 0, seenKey = '';
     const hashOf = (json) => E.hash(json == null ? 'null' : json);
     const saveMeta = () => { try { localStorage.setItem(metaKey, JSON.stringify(meta)); } catch (e) { /* fine */ } };
@@ -88,6 +89,8 @@
             const key = e.key, kind = e.kind; const theirs = e.data == null ? null : E.stable(e.data); const m = meta.items[key]; const lj = local.has(key) ? local.get(key).json : null;
             const mine = m ? (hashOf(lj) !== m.h && !(lj == null && m.h === hashOf(null))) : (lj != null);   // changed here since the last time it matched the server
             if (m && m.v === e.version && !mine) continue;
+            if (m && e.version < m.v) continue;   // older than what is already here
+            if (theirs != null && own.has(key) && own.get(key).has(theirs)) continue;   // an echo of something this device pushed itself
             if (!mine) { if (lj !== theirs) { E.applyOne(ws, key, kind, e.data); changed.push({ key, kind, deleted: e.data == null }); } }
             else {
                 const baseJ = base.get(key); const merged = E.mergeItem(kind, baseJ ? JSON.parse(baseJ) : null, lj ? JSON.parse(lj) : null, e.data);
@@ -128,6 +131,7 @@
             for (let round = 0; round < 5; round++) {
                 const ops = pendingOps(); if (!ops.length) { setStatus('synced'); break; }
                 const by = FB.actor ? { kind: 'agent', name: FB.actor.name } : undefined;
+                for (const o of ops) if (o._j != null) { let s = own.get(o.key); if (!s) own.set(o.key, s = new Set()); s.add(o._j); if (s.size > 12) s.delete(s.values().next().value); }
                 const r = await api(W('/push'), 'POST', { ops: ops.map((o) => ({ key: o.key, kind: o.kind, data: o.data, base: o.base })), by });
                 const sent = new Map(ops.map((o) => [o.key, o]));
                 for (const a of r.applied) { const o = sent.get(a.key); meta.items[a.key] = { v: a.version, h: o._h }; if (o._j != null) base.set(a.key, o._j); else base.delete(a.key); }
