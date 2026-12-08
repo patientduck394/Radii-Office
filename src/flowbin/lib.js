@@ -224,6 +224,6 @@
         quick.close = () => { document.removeEventListener('keydown', esc, true); el.classList.remove('in'); setTimeout(() => el.remove(), 160); };
     };
     window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'j') { e.preventDefault(); e.stopImmediatePropagation(); UI.libQuick(); } }, true);
-    UI.libView = () => { const el = h('div', { class: 'screen libscreen' }); el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Ask Lib' }), h('p', { class: 'muted', text: 'Lib is a nerdy bear who has studied Keydown. Ask about a chip, a syntax or a topic.' }))), UI.libChat({})); return el; };
+    UI.libView = () => { const el = h('div', { class: 'screen libscreen' }); const card = h('div', { class: 'libcard' }, h('div', { class: 'libqh libhero' }, h('span', { class: 'libav big' }, h('img', { src: 'brand/assets/lib-cyan.svg', alt: 'Lib' })), h('div', {}, h('b', { text: 'Ask Lib' }), h('small', { text: 'The nerdy bear who has studied Keydown' }))), UI.libChat({})); el.append(card); return el; };
     UI.extraRoutes = Object.assign(UI.extraRoutes || {}, { lib: UI.libView }); UI.extraTitles = Object.assign(UI.extraTitles || {}, { lib: 'Ask Lib' });
 })(typeof window !== 'undefined' ? window : globalThis);
