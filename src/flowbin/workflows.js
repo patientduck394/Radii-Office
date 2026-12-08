@@ -3,7 +3,8 @@
 (function (root) {
     'use strict';
     const FB = root.Flowbin;
-    const STEP_TYPES = ['create_page', 'add_row', 'update_rows', 'create_task', 'append_to_page', 'write_file', 'notify', 'ai'];
+    const STEP_TYPES = ['create_page', 'add_row', 'update_rows', 'create_task', 'append_to_page', 'write_file', 'notify', 'ai', 'http', 'condition', 'wait'];
+    class StopFlow extends Error {}
     const TRIGGERS = ['manual', 'schedule', 'row_added', 'row_changed', 'page_created'];
     const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
     let busy = 0;
@@ -62,6 +63,18 @@
             case 'append_to_page': { const r = await call('append_to_page', { page: x.page, text: x.text, position: x.position }); return r.title; }
             case 'write_file': { const r = await call('write_file', { name: x.name, content: x.content, append: x.append }); return r.file; }
             case 'notify': { FB.notify(String(x.text || 'Workflow finished')); return x.text; }
+            case 'http': {
+                const url = String(x.url || ''); if (!/^https:\/\//i.test(url)) throw new Error('The web request needs an https:// address');
+                const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000); const method = String(x.method || 'GET').toUpperCase(); const headers = {}; String(x.headers || '').split('\n').forEach((l) => { const i = l.indexOf(':'); if (i > 0) headers[l.slice(0, i).trim()] = l.slice(i + 1).trim(); });
+                try { const res = await fetch(url, { method, headers, body: method === 'GET' || method === 'HEAD' ? undefined : String(x.body || ''), signal: ctl.signal }); const txt = await res.text(); if (!res.ok) throw new Error('The address answered ' + res.status); return txt.slice(0, 4000); }
+                catch (e) { throw new Error(e.name === 'AbortError' ? 'The web request took too long' : 'The web request failed: ' + e.message); } finally { clearTimeout(to); }
+            }
+            case 'condition': {
+                const l = String(x.left == null ? '' : x.left), r = String(x.right == null ? '' : x.right); const ln = parseFloat(l), rn = parseFloat(r); let ok;
+                switch (x.op) { case 'equals': ok = l.trim().toLowerCase() === r.trim().toLowerCase(); break; case 'not_equals': ok = l.trim().toLowerCase() !== r.trim().toLowerCase(); break; case 'empty': ok = !l.trim(); break; case 'not_empty': ok = !!l.trim(); break; case 'gt': ok = ln > rn; break; case 'lt': ok = ln < rn; break; default: ok = l.toLowerCase().includes(r.toLowerCase()); }
+                if (!ok) throw new StopFlow('Condition was not met, so the workflow stopped here'); return 'Condition met';
+            }
+            case 'wait': { const s = Math.max(0, Math.min(20, parseFloat(x.seconds) || 1)); await new Promise((res) => setTimeout(res, s * 1000)); return 'Waited ' + s + ' s'; }
             case 'ai': {
                 if (!FB.agent || !FB.agent.hasKey()) throw new Error('The AI step needs an API key (Settings > AI)');
                 if (depth > 2) throw new Error('Workflows started by workflows went too deep');
@@ -78,7 +91,7 @@
             for (let i = 0; i < w.steps.length; i++) {
                 const s = w.steps[i];
                 try { const r = await runStep(s, ctx, depth); ctx.prev = r; log.push({ step: i + 1, type: s.type, ok: true, text: String(r == null ? '' : r).slice(0, 300) }); }
-                catch (e) { ok = false; log.push({ step: i + 1, type: s.type, ok: false, text: e.message }); break; }
+                catch (e) { if (e instanceof StopFlow) { log.push({ step: i + 1, type: s.type, ok: true, text: e.message }); break; } ok = false; log.push({ step: i + 1, type: s.type, ok: false, text: e.message }); break; }
             }
         } finally { busy--; }
         w.runs = w.runs || []; w.runs.unshift({ at: Date.now(), ok, by: o.by || 'manual', log }); w.runs = w.runs.slice(0, 15); w.lastRun = Date.now();

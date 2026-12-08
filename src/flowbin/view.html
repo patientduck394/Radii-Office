@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Shared page | Flowbin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <style>
+        :root { --bg: #0a0a0a; --panel: #111; --line: #262626; --text: #f2f2f2; --muted: #8c8c8c; --accent: #6fd42f; color-scheme: dark; }
+        :root[data-theme="light"] { --bg: #fff; --panel: #fff; --line: #dedede; --text: #0a0a0a; --muted: #666; --accent: #2f7d06; color-scheme: light; }
+        * { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 'Inter', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif; }
+        header { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line); } header img { height: 22px; } header b { letter-spacing: .24em; text-transform: uppercase; font-size: 13px; } header span { margin-left: auto; color: var(--muted); font-size: 13px; }
+        main { max-width: 820px; margin: 0 auto; padding: 36px 24px 90px; } h1.t { font-size: 38px; letter-spacing: -.03em; margin: 0 0 22px; line-height: 1.1; } .muted { color: var(--muted); }
+        table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 18px 0; } th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); } th { color: var(--muted); font-weight: 600; } .dbt { border: 1px solid var(--line); border-radius: 18px; padding: 10px 14px; background: var(--panel); overflow: auto; margin: 18px 0; } .dbt h3 { margin: 4px 0 6px; font-size: 15px; }
+        .chip { display: inline-block; padding: 0 9px; border-radius: 999px; border: 1px solid var(--line); font-size: 12.5px; margin-right: 4px; } footer { text-align: center; color: var(--muted); font-size: 13px; padding: 30px; border-top: 1px solid var(--line); } footer a { color: var(--accent); }
+        .err { text-align: center; padding: 90px 20px; }
+    </style>
+</head>
+<body>
+<header><img id="lg" src="/logo-white.svg" alt=""><b>Flowbin</b><span id="when"></span></header>
+<main id="main"><p class="muted">Loading...</p></main>
+<footer>Shared with Flowbin, a Radii Office product. <a href="/">Learn more</a></footer>
+<script src="/Keydown.js"></script>
+<script>
+(function () {
+    var main = document.getElementById('main'); var token = location.pathname.replace(/^\/s\//, '').replace(/\/$/, '');
+    function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+    // light and dark follow the device; the dark sheet is the same Dark Keydown the app uses
+    var light = matchMedia('(prefers-color-scheme: light)').matches; if (light) { document.documentElement.dataset.theme = 'light'; document.getElementById('lg').src = '/logo-black.svg'; }
+    function kd(into, text) { try { Keydown.injectStyles && Keydown.injectStyles(); if (!light) { var orig = document.getElementById('keydown-js-styles'); var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/keydown-dark.css?v=1'; l.onload = function () { if (orig) orig.disabled = true; }; document.head.append(l); } into.innerHTML = Keydown.render(text); if (window.KeydownNext) { try { KeydownNext.apply(into, { editing: false }); } catch (e) {} } } catch (e) { into.textContent = text; into.style.whiteSpace = 'pre-wrap'; } }
+    fetch('/api/public/' + encodeURIComponent(token)).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Not found'); return d; }); }).then(function (d) {
+        document.title = d.title + ' | Flowbin'; main.textContent = ''; main.append(el('h1', 't', d.title)); document.getElementById('when').textContent = 'Updated ' + new Date(d.updated).toLocaleDateString();
+        var parts = String(d.body || '').split(/^[ \t]*::flowbin-db\{([^}|]+)(?:\|[^}]*)?\}[ \t]*$/m);
+        for (var i = 0; i < parts.length; i++) {
+            if (i % 2 === 0) { if (parts[i].trim()) { var box = el('div', 'kdseg'); main.append(box); kd(box, parts[i].replace(/\[\[([^\]\n]+)\]\]/g, '$1')); } }
+            else { var db = d.dbs[parts[i].trim()]; if (!db) continue; var wrap = el('div', 'dbt'); wrap.append(el('h3', '', db.title)); var t = el('table'); var tr = el('tr'); db.props.forEach(function (p) { tr.append(el('th', '', p.name)); }); t.append(tr);
+                db.rows.forEach(function (r) { var row = el('tr'); db.props.forEach(function (p) { var v = r.cells[p.id]; if (p.type === 'title') v = r.cells.title; if (p.type === 'formula') v = ''; var td = el('td'); if (Array.isArray(v)) v.forEach(function (x) { td.append(el('span', 'chip', x)); }); else if (typeof v === 'boolean') td.textContent = v ? 'Yes' : ''; else td.textContent = v == null ? '' : v; row.append(td); }); t.append(row); }); wrap.append(t); main.append(wrap); }
+        }
+    }).catch(function (e) { main.textContent = ''; var x = el('div', 'err'); x.append(el('h2', '', 'This page is not available'), el('p', 'muted', e.message)); main.append(x); });
+})();
+</script>
+</body>
+</html>

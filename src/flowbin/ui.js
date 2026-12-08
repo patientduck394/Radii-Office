@@ -110,6 +110,18 @@
         for (const a of el.querySelectorAll('a[href^="#/"]')) a.removeAttribute('target');
         return el;
     };
+    // Dark Keydown: on a dark theme the style sheet inside Keydown.js is swapped for keydown-dark.css (made once by scripts/build_flowbin_dark.mjs)
+    UI.kdTheme = (dark) => {
+        try {
+            if (root.Keydown && Keydown.injectStyles) Keydown.injectStyles();
+            const orig = document.getElementById('keydown-js-styles'); if (!orig) return;
+            let link = document.getElementById('fb-kd-dark');
+            if (dark) {
+                if (!link) { link = document.createElement('link'); link.id = 'fb-kd-dark'; link.rel = 'stylesheet'; link.href = 'keydown-dark.css?v=1'; link.onload = () => { if (!link.disabled) orig.disabled = true; }; orig.after(link); }
+                else { link.disabled = false; orig.disabled = true; }
+            } else { if (link) link.disabled = true; orig.disabled = false; }
+        } catch (e) { /* the light sheet stays */ }
+    };
     // the small set of icons a page can wear
     UI.PAGE_ICONS = ['file', 'notebook', 'book-open', 'star', 'rocket', 'target', 'calendar-days', 'list-checks', 'users', 'lightbulb', 'flag', 'heart', 'home', 'folder', 'database', 'table', 'chart-bar', 'bot', 'sparkles', 'zap', 'workflow', 'code', 'image', 'music', 'globe', 'briefcase', 'graduation-cap', 'shopping-cart', 'coffee', 'sun', 'moon', 'lock'].filter((n) => has(n));
     UI.download = (name, text, mime) => { const b = new Blob([text], { type: mime || 'text/plain' }); const a = h('a', { href: URL.createObjectURL(b), download: name.replace(/^.*\//, '') }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };

@@ -62,6 +62,7 @@
         const pairs = []; let i = 0, j = 0; while (i < n && j < m) { if (a[i] === b[j]) { pairs.push([i, j]); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++; }
         return pairs;
     }
+    E.lcs = lcs;
     E.merge3 = function (base, mine, theirs) {
         if (mine === theirs) return mine; if (base === mine) return theirs; if (base === theirs) return mine;
         const B = String(base || '').split('\n'), M = mine.split('\n'), T = theirs.split('\n');

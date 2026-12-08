@@ -11,7 +11,7 @@
     const subs = new Set();
     const emit = (kind, info) => { subs.forEach((f) => { try { f(kind, info); } catch (e) { console.error(e); } }); };
 
-    const PROP_TYPES = ['title', 'text', 'number', 'select', 'multi', 'status', 'date', 'checkbox', 'url', 'email'];
+    const PROP_TYPES = ['title', 'text', 'number', 'select', 'multi', 'status', 'date', 'checkbox', 'url', 'email', 'formula'];
     const STATUS_DEFAULT = [{ name: 'To do', color: 'gray' }, { name: 'Doing', color: 'blue' }, { name: 'Done', color: 'green' }];
     const COLORS = ['gray', 'blue', 'green', 'orange', 'red', 'purple', 'pink', 'yellow'];
 
@@ -72,7 +72,7 @@
     }
     function updatePage(id, patch) {
         const p = get(id); if (!p) throw new Error('No page with id ' + id);
-        for (const k of ['title', 'icon', 'body', 'favorite', 'cover', 'locked']) if (patch[k] !== undefined) p[k] = patch[k];
+        for (const k of ['title', 'icon', 'body', 'favorite', 'cover', 'locked', 'tags', 'view']) if (patch[k] !== undefined) p[k] = patch[k];
         p.updated = now(); changed('page-edit', id); return p;
     }
     function isAncestor(a, b) { let c = get(b); let n = 0; while (c && n++ < 50) { if (c.id === a) return true; c = get(c.parent); } return false; }
@@ -119,6 +119,7 @@
             if (type === 'status' && !opts.length) opts = clone(STATUS_DEFAULT);
             p.options = opts;
         }
+        if (type === 'formula') p.expr = String(o.expr || '');
         return p;
     }
     function createDatabase(o) {
@@ -159,6 +160,7 @@
     function coerce(db, prop, v) {
         if (v === undefined) return undefined;
         switch (prop.type) {
+            case 'formula': return undefined;
             case 'title': case 'text': case 'url': case 'email': return v == null ? '' : String(v);
             case 'number': { if (v === '' || v == null) return null; const n = Number(String(v).replace(/[, ]/g, '')); return isNaN(n) ? null : n; }
             case 'checkbox': return v === true || /^(true|yes|y|1|done|checked|x)$/i.test(String(v));
@@ -191,9 +193,25 @@
     }
     function updateRow(dbId, rowId, set, quiet) {
         const db = dbOf(dbId); const r = db.rows.find((x) => x.id === rowId); if (!r) throw new Error('No row ' + rowId);
+        const stP = db.kind === 'tasks' ? propBy(db, 'Status') : null; const wasDone = stP && r.cells[stP.id] === 'Done';
         for (const [k, v] of Object.entries(set || {})) { if (k === 'body' || k === '_body') { r.body = String(v); continue; } const p = propBy(db, k); if (p) r.cells[p.id] = coerce(db, p, v); }
-        r.updated = now(); db.updated = now(); if (!quiet) changed('db-rows', dbId); return r;
+        r.updated = now(); db.updated = now();
+        if (stP && !wasDone && r.cells[stP.id] === 'Done') recur(db, r);
+        if (!quiet) changed('db-rows', dbId); return r;
     }
+    // a task that repeats makes its next copy when it is finished
+    function nextDate(iso, rule) {
+        const d = new Date(iso + 'T12:00:00'); if (isNaN(d)) return ''; const n = (x) => { d.setDate(d.getDate() + x); };
+        if (rule === 'Daily') n(1); else if (rule === 'Weekdays') { do { n(1); } while (d.getDay() === 0 || d.getDay() === 6); } else if (rule === 'Weekly') n(7); else if (rule === 'Monthly') d.setMonth(d.getMonth() + 1); else return '';
+        return iso_(d);
+    }
+    function recur(db, r) {
+        const rep = propBy(db, 'Repeat'), due = propBy(db, 'Due'), st = propBy(db, 'Status'); if (!rep || !r.cells[rep.id] || !due) return;
+        let base = r.cells[due.id] || today(); let nx = nextDate(base, r.cells[rep.id]); if (!nx) return; while (nx < today()) nx = nextDate(nx, r.cells[rep.id]) || today();
+        const copy = { id: uid('r'), cells: Object.assign({}, r.cells, { [due.id]: nx, [st.id]: st.options[0].name }), body: r.body || '', created: now(), updated: now() };
+        db.rows.push(copy);
+    }
+    const iso_ = (d) => iso(d);
     function deleteRows(dbId, ids) { const db = dbOf(dbId); const set = new Set(ids); const n = db.rows.length; db.rows = db.rows.filter((r) => !set.has(r.id)); db.updated = now(); changed('db-rows', dbId); return n - db.rows.length; }
     const rowTitle = (db, r) => String(r.cells.title || '') || 'Untitled';
     // human-readable value of a cell
@@ -203,11 +221,13 @@
         if (Array.isArray(v)) return v.join(', ');
         return String(v);
     }
-    function rowToObject(db, r) { const o = { id: r.id }; for (const p of db.props) { const v = r.cells[p.id]; if (v !== '' && v != null && !(Array.isArray(v) && !v.length)) o[p.name] = v; } if (r.body) o._hasBody = true; return o; }
+    const cv = (db, p, r) => (FB.cellVal ? FB.cellVal(db, p, r) : r.cells[p.id]);
+    const showCell = (db, p, r) => show(db, p, cv(db, p, r));
+    function rowToObject(db, r) { const o = { id: r.id }; for (const p of db.props) { const v = cv(db, p, r); if (v !== '' && v != null && !(Array.isArray(v) && !v.length)) o[p.name] = v; } if (r.body) o._hasBody = true; return o; }
     // rules: [{prop, op, value}], ops: contains is is_not gt lt gte lte before after on empty not_empty checked unchecked
     function match(db, r, f) {
         const p = propBy(db, f.prop); if (!p) return true;
-        let v = r.cells[p.id]; const op = f.op || 'contains';
+        let v = cv(db, p, r); const op = f.op || 'contains';
         const val = f.value; const sv = String(Array.isArray(v) ? v.join(', ') : v == null ? '' : v).toLowerCase(); const q = String(val == null ? '' : val).toLowerCase();
         const empty = v == null || v === '' || (Array.isArray(v) && !v.length) || v === false;
         switch (op) {
@@ -232,11 +252,11 @@
     function query(dbId, o) {
         o = o || {}; const db = dbOf(dbId);
         let rows = db.rows.filter((r) => (o.filters || []).every((f) => match(db, r, f)));
-        if (o.search) { const q = String(o.search).toLowerCase(); rows = rows.filter((r) => db.props.some((p) => String(show(db, p, r.cells[p.id])).toLowerCase().includes(q)) || (r.body || '').toLowerCase().includes(q)); }
+        if (o.search) { const q = String(o.search).toLowerCase(); rows = rows.filter((r) => db.props.some((p) => String(showCell(db, p, r)).toLowerCase().includes(q)) || (r.body || '').toLowerCase().includes(q)); }
         const sorts = o.sorts || [];
         if (sorts.length) rows = rows.slice().sort((a, b) => {
             for (const s of sorts) {
-                const p = propBy(db, s.prop); if (!p) continue; let x = a.cells[p.id], y = b.cells[p.id];
+                const p = propBy(db, s.prop); if (!p) continue; let x = cv(db, p, a), y = cv(db, p, b);
                 if (p.type === 'select' || p.type === 'status') { x = p.options.findIndex((q) => q.name === x); y = p.options.findIndex((q) => q.name === y); }
                 const e1 = x == null || x === '' || x === -1, e2 = y == null || y === '' || y === -1;
                 if (e1 !== e2) return e1 ? 1 : -1;
@@ -250,7 +270,7 @@
     function ensureTasks() {
         let db = Object.values(ws.pages).find((p) => p.kind === 'tasks' && !p.trashed);
         if (db) return db;
-        db = createDatabase({ title: 'Tasks', icon: 'list-checks', kind: 'tasks', properties: [{ name: 'Name', type: 'title' }, { name: 'Status', type: 'status' }, { name: 'Due', type: 'date' }, { name: 'Priority', type: 'select', options: [{ name: 'Low', color: 'gray' }, { name: 'Medium', color: 'orange' }, { name: 'High', color: 'red' }] }, { name: 'Project', type: 'text' }, { name: 'Assignee', type: 'select' }] });
+        db = createDatabase({ title: 'Tasks', icon: 'list-checks', kind: 'tasks', properties: [{ name: 'Name', type: 'title' }, { name: 'Status', type: 'status' }, { name: 'Due', type: 'date' }, { name: 'Priority', type: 'select', options: [{ name: 'Low', color: 'gray' }, { name: 'Medium', color: 'orange' }, { name: 'High', color: 'red' }] }, { name: 'Project', type: 'text' }, { name: 'Assignee', type: 'select' }, { name: 'Repeat', type: 'select', options: [{ name: 'Daily', color: 'blue' }, { name: 'Weekdays', color: 'blue' }, { name: 'Weekly', color: 'green' }, { name: 'Monthly', color: 'purple' }] }] });
         db.views[0].sorts = [{ prop: 'Due', dir: 'asc' }]; return db;
     }
 
@@ -316,7 +336,7 @@
     function csvEscape(s) { s = String(s == null ? '' : s); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
     function toCSV(db) {
         const head = db.props.map((p) => csvEscape(p.name)).join(',');
-        const lines = db.rows.map((r) => db.props.map((p) => csvEscape(show(db, p, r.cells[p.id]))).join(','));
+        const lines = db.rows.map((r) => db.props.map((p) => csvEscape(showCell(db, p, r))).join(','));
         return [head].concat(lines).join('\n') + '\n';
     }
     function parseCSV(text) {
@@ -367,7 +387,7 @@
     Object.assign(FB, {
         load, flush, subscribe: (f) => { subs.add(f); return () => subs.delete(f); }, emit, changed, ws: () => ws, uid, now, clone, iso, today, parseDate, PROP_TYPES, COLORS,
         pages, get, live, children, createPage, updatePage, movePage, trashPage, restorePage, deleteForever, emptyTrash, duplicate, pathOf, descendants,
-        createDatabase, findDb, findPage, propBy, addProp, removeProp, coerce, addRows, updateRow, deleteRows, rowTitle, show, rowToObject, query, match, ensureTasks, normProp,
+        createDatabase, findDb, findPage, propBy, addProp, removeProp, coerce, addRows, updateRow, deleteRows, rowTitle, show, showCell, cellVal0: cv, rowToObject, query, match, ensureTasks, normProp,
         writeFile, findFile, listFiles, deleteFile, extOf, cleanName, saveWorkflow, workflows, deleteWorkflow, search, backlinks, snapshot, hasSnapshot, restoreSnapshot,
         addComment, commentsOf, setComment, deleteComment, attach: (w) => { ws = w; ws.comments = ws.comments || {}; ws.files = ws.files || {}; ws.workflows = ws.workflows || {}; ws.settings = ws.settings || {}; return ws; }, actor: null,
         useStorageKey, replaceWorkspace, cloudCopy, storageKey: () => KEY,

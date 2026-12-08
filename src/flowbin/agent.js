@@ -117,9 +117,20 @@ ${KEYDOWN_HELP}` + (ctx && ctx.text ? '\n\nCurrent context: ' + ctx.text : '') }
         return text;
     }
 
+    // one plain question, no tools: for writing help in pages and for filling database columns
+    async function complete(system, user, maxTokens) {
+        if (!cfg.key) throw new Error('Add your Claude API key in Settings first.');
+        const body = { model: cfg.model, max_tokens: maxTokens || 2000, system, messages: [{ role: 'user', content: user }] };
+        for (let attempt = 0; attempt < 3; attempt++) {
+            let res; try { res = await fetch(cfg.base.replace(/\/+$/, '') + '/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify(body) }); } catch (e) { throw new Error('Could not reach the AI. Check your connection.'); }
+            const data = await res.json().catch(() => ({})); if (res.ok) return (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
+            if (res.status === 429 || res.status >= 500) { await sleep(1200 * (attempt + 1)); continue; } throw new Error(friendly(res.status, data));
+        }
+        throw new Error('Claude is busy right now. Try again in a moment.');
+    }
     FB.agent = {
         MODELS, cfg: () => cfg, set(patch) { Object.assign(cfg, patch); saveCfg(); },
-        hasKey: () => !!cfg.key, converse, runTask, call, friendly,
+        hasKey: () => !!cfg.key, converse, runTask, call, friendly, complete,
         async test() { const r = await call([{ role: 'user', content: 'Reply with the single word: ready' }], { text: '' }); return (r.content.find((b) => b.type === 'text') || {}).text || 'ok'; }
     };
 })(typeof window !== 'undefined' ? window : globalThis);
