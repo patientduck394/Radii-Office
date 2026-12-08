@@ -18,18 +18,23 @@
     };
 
     // ---------- the catalog of chip styles ----------
+    // rainbow order for the color variations of one style
+    const RAINBOW = { R: 0, RD: 0, O: 1, OR: 1, GL: 2, AM: 2, Y: 3, L: 4, LM: 4, G: 5, TU: 6, T: 7, AQ: 7.5, C: 8, SK: 8.5, B: 9, I: 10, V: 10.5, P: 11, PR: 11, K: 12, PK: 12, M: 13, MG: 13, W: 20, SL: 21, S: 21, F: 22, FG: 22, D: 23, BK: 24 };
+    const BADGE_RAINBOW = ['red', 'orange', 'yellow', 'lime', 'green', 'teal', 'sky', 'blue', 'indigo', 'purple', 'pink', 'gray'];
+    const colorRank = (code) => { const m = /[A-Z]{1,2}/.exec(code.replace(/text/, '')); return m && RAINBOW[m[0]] != null ? RAINBOW[m[0]] : null; };
+    const rainbow = (codes) => { if (codes.length < 6) return codes; const r = codes.map((c) => colorRank(c)); if (r.filter((x) => x != null).length < codes.length * 0.6) return codes; return codes.map((c, i) => [c, r[i] == null ? 99 : r[i], i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0]); };
     const BADGE_COLORS = ['blue', 'sky', 'teal', 'green', 'lime', 'yellow', 'orange', 'red', 'pink', 'purple', 'indigo', 'gray'];
     const BADGE_STYLES = ['soft', 'solid', 'outline', 'dashed', 'pill', 'square', 'tag', 'glow', 'gradient', 'glass', 'dot'];
     let cats = null;
-    const CORE = ['Bubble Chips', 'Aero Chips', 'Gel Orbs', 'Gel Highlights', 'Gel Boxes', 'Jelly Chips', 'Gel Flags', 'Gel Tabs', 'Gel Drops', 'Gel Labels', 'Gel Tickets', 'Gel Speech', 'Gel Keycaps', 'Gel Dogears', 'Gel Underlines', 'Gel Strikes', 'Corner Brackets', 'Gel Selects', 'Color Inks'];
-    const CORE_NAMES = { 'Bubble Chips': 'Bubble chip', 'Aero Chips': 'Aero chip', 'Gel Orbs': 'Gel orb', 'Gel Highlights': 'Gel highlight', 'Gel Boxes': 'Gel box', 'Jelly Chips': 'Jelly chip', 'Gel Flags': 'Gel flag', 'Gel Tabs': 'Gel tab', 'Gel Drops': 'Gel drop', 'Gel Labels': 'Gel label', 'Gel Tickets': 'Gel ticket', 'Gel Speech': 'Gel speech', 'Gel Keycaps': 'Gel keycap', 'Gel Dogears': 'Gel dog-ear', 'Gel Underlines': 'Gel underline', 'Gel Strikes': 'Gel strike', 'Corner Brackets': 'Corner brackets', 'Gel Selects': 'Gel select', 'Color Inks': 'Color ink' };
+    const CORE = ['Bubble Chips', 'Aero Chips', 'Gel Orbs', 'Gel Highlights', 'Gel Boxes', 'Jelly Chips', 'Gel Flags', 'Gel Tabs', 'Gel Drops', 'Gel Labels', 'Gel Tickets', 'Gel Speech', 'Gel Keycaps', 'Gel Dogears', 'Gel Underlines', 'Gel Strikes', 'Corner Brackets', 'Gel Selects', 'Color Inks', 'Double Marker Chips', 'Gel Flow', 'Squiggle Mark Chips'];
+    const CORE_NAMES = { 'Bubble Chips': 'Bubble chip', 'Aero Chips': 'Aero chip', 'Gel Orbs': 'Gel orb', 'Gel Highlights': 'Gel highlight', 'Gel Boxes': 'Gel box', 'Jelly Chips': 'Jelly chip', 'Gel Flags': 'Gel flag', 'Gel Tabs': 'Gel tab', 'Gel Drops': 'Gel drop', 'Gel Labels': 'Gel label', 'Gel Tickets': 'Gel ticket', 'Gel Speech': 'Gel speech', 'Gel Keycaps': 'Gel keycap', 'Gel Dogears': 'Gel dog-ear', 'Gel Underlines': 'Gel underline', 'Gel Strikes': 'Gel strike', 'Corner Brackets': 'Corner brackets', 'Gel Selects': 'Gel select', 'Color Inks': 'Color ink', 'Double Marker Chips': 'Double marker', 'Gel Flow': 'Gel flow', 'Squiggle Mark Chips': 'Squiggle mark' };
     function catalog() {
         if (cats) return cats;
         const out = new Map(); const add = (cat, st) => { if (!out.has(cat)) out.set(cat, []); out.get(cat).push(st); };
         const fix = (name, codes) => (name === 'Gel Orbs' ? codes.map((c) => c.replace(/^=([A-Z]+)=text$/, '=$1=text=$1=')) : codes);
-        (root.FBKDCAT || []).forEach(([name, cat, codes]) => { if (cat === 'Blocks') return; codes = fix(name, codes); add(cat, { name, codes }); if (CORE.includes(name)) add('Core', { name: CORE_NAMES[name] || name, codes }); });
+        (root.FBKDCAT || []).forEach(([name, cat, codes]) => { if (cat === 'Blocks') return; codes = fix(name, codes); codes = rainbow(codes); add(cat, { name, codes }); if (CORE.includes(name)) add('Core', { name: CORE_NAMES[name] || name, codes }); });
         const core = out.get('Core') || []; core.sort((a, b) => CORE.findIndex((n) => (CORE_NAMES[n] || n) === a.name) - CORE.findIndex((n) => (CORE_NAMES[n] || n) === b.name));
-        BADGE_STYLES.forEach((s) => add('Badges', { name: s + ' badge', codes: BADGE_COLORS.map((c) => '{badge text | ' + c + ' | ' + s + '}'), names: BADGE_COLORS }));
+        BADGE_STYLES.forEach((s) => add('Badges', { name: s + ' badge', codes: BADGE_RAINBOW.map((c) => '{badge text | ' + c + ' | ' + s + '}'), names: BADGE_RAINBOW }));
         const order = ['Core', 'Annotate pens', 'Orbs and bubbles', 'Gel and glass', 'Gel shapes', 'Gel finishes', 'Jelly', 'Aero chips', 'Aero marks', 'Tickets, tags and keys', 'More chips', 'Unique styles', 'Text effects', 'Applets', 'Dev and journal', 'Style packs', 'Badges'];
         cats = []; const SIZE = 60;
         order.filter((c) => out.has(c)).forEach((c) => { const l = out.get(c); if (l.length <= SIZE + 10) cats.push({ name: c, styles: l }); else { const n = Math.ceil(l.length / SIZE); for (let i = 0; i < n; i++) cats.push({ name: c + ' ' + (i + 1), group: c, styles: l.slice(i * SIZE, (i + 1) * SIZE) }); } });
