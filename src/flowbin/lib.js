@@ -1,0 +1,169 @@
+/* Ask Lib (Unlicense / CC0): Lib, the nerdy bear, answers questions about Keydown.
+   Lib "trains" on Keydown when you first open him: he reads the chip catalog (kdcatalog.js, made from Keydown.guide()) and a set of hand-written Keydown topics,
+   builds a small search index, and then answers by name ("Gel Bubble Chip"), by syntax (#C#text# or ++R+text++) or by topic ("how do I make a heading").
+   Every answer is written in Keydown and drawn with the real Keydown engine, so the examples are live chips. Nothing leaves your browser. */
+(function (root) {
+    'use strict';
+    const FB = root.Flowbin; const UI = FB.ui; const h = UI.h, ico = UI.ico;
+    const Lib = FB.lib = {};
+
+    // ---------- what Lib knows by heart ----------
+    const T = (name, keys, text, sample) => ({ name, keys, text, sample });
+    const TOPICS = [
+        T('Headings', 'heading headings title h1 h2 h3 header mega big subtext small dim', 'Start a line with `#` marks. One `#` is the biggest heading, six `######` the smallest.\n\n```\n# Heading 1\n## Heading 2\n### Heading 3\n#= Mega header\n-# A small dim line\n```\n\nIn Flowbin headings are always plain: they keep their size and weight but have no color or decoration. `#=` makes a mega header and `-#` a small dim line.', '## Heading 2\n'),
+        T('Bold and italic', 'bold italic emphasis strong slant', 'Wrap words in `**double stars**` for **bold** and `*single stars*` for *italic*. Press Ctrl B or Ctrl I in the editor to wrap the selection.', '**bold** and *italic*'),
+        T('Underline, strike and wavy', 'underline strike strikethrough through wavy squiggle line under', 'Three line styles that are Keydown only:\n\n- `__underlined__` gives __underlined__\n- `-_struck through_-` gives -_struck through_-\n- `~_wavy_~` gives ~_wavy_~', '__underlined__ -_struck_- ~_wavy_~'),
+        T('Highlights and pens', 'highlight highlighter pen marker annotate ink select box bracket brackets underline strike pens', 'The Gel pens mark words in 13 colors. Put the color letter between `#` marks:\n\n- `#Y#highlight##` is a gel highlight\n- `#R#underline#_` underlines, `#R#strike#~` strikes through\n- `#B#box#=` draws a box, `#G#text#]` adds corner brackets, `#P#select#-` selects\n- `#R(ink)` writes in colored ink\n\nColors: R red, O orange, Y yellow, G green, C cyan, B blue, P purple, K pink and more.', '#Y#highlight## #R#box#= #B(ink)'),
+        T('Chips', 'chip chips pill label tag colorful gel aero jelly families', 'Chips are small colored labels around your words, and Keydown has hundreds of families: Bubble `#C#text#`, Aero `++C+text++`, Gel orb `=Y=text=Y=`, Jelly `#/C/text/` and many more. Each family comes in about 16 colors. The color is a letter like `R` red, `O` orange, `Y` yellow, `G` green, `C` cyan, `B` blue, `P` purple.\n\nPress the **Chips** button in the editor to browse every style, hover a circle for its name and click it to see the same style in other colors.', '#C#bubble# ++O+aero++ #/G/jelly/'),
+        T('Lists and bullets', 'list lists bullet bullets numbered checklist todo task indent', 'Lists start with a mark:\n\n```\n- a bullet\n+ another style\n. and another\n1. a numbered step\n- [ ] a checklist item\n- [x] a finished one\n|one indent step\n```\n\nThe bullet marks `- + . ~ =` each have their own look.', '- one\n- two\n- [ ] tick me'),
+        T('Quotes and callouts', 'quote quotes blockquote callout note tip warning alert box aside', 'Start a line with `>` for a quote. Other marks give styled quotes: `!>` warning, `?>` question, `>>` aside, `%>` success, and more (the Quote menu in the editor lists all 15).\n\nFor bigger boxes use blocks:\n\n```\n::note Heads up\nSome text.\n::end\n```\n\n`::tip` and `::warning` work the same way.', '> A quote\n!> A warning'),
+        T('Code', 'code fence monospace snippet terminal inline', 'Use backticks for `inline code`. For a block, fence it with three backticks and add a language and optionally a style and a title: ` ```js{terminal|app.js} `. Fenced blocks keep every character exactly as you typed it.', '`inline code`'),
+        T('Tables', 'table tables rows columns grid csv', 'Write rows between pipes and add a separator row under the header:\n\n```\n| Name | Role |\n|---|---|\n| Ann | Lead |\n```\n\nIn a Flowbin database you can also publish rows as a form or JSON.', '| A | B |\n|---|---|\n| 1 | 2 |'),
+        T('Math', 'math latex equation formula $ formulae', 'Put LaTeX between dollar signs: `$x^2 + y^2 = z^2$` for inline math and `$$ ... $$` for a display equation.', '$x^2 + y^2 = z^2$'),
+        T('Links and page links', 'link links url page wiki backlink reference', 'Link to a page in your workspace with double brackets: `[[Page title]]`. Link to the web with `[words](https://example.com)`. Flowbin keeps a Backlinks list for every page.', '[[Welcome to Flowbin]]'),
+        T('Blocks', 'block blocks columns accordion agenda toc contents date divider page break pagebreak foldout', 'Blocks start with `::`. Some one-liners: `::toc 3 Contents`, `::date`, `::pagebreak`, `::divider{gel|Section}`. Some wrap text until `::end`: `::columns 2` (split with `|||`), `::accordion` (with `@item Question`), `::agenda`, `::note`, `::tip`, `::warning`. The Blocks menu in the editor inserts them for you.', '::date'),
+        T('Badges', 'badge badges status label icon', 'A badge is a little pill with an optional icon: `{badge Words | color | style | icon}`. There are 12 colors (blue, sky, teal, green, lime, yellow, orange, red, pink, purple, indigo, gray) and 11 styles (soft, solid, outline, dashed, pill, square, tag, glow, gradient, glass, dot).', '{badge Ready | green | soft}'),
+        T('Spoilers', 'spoiler hidden secret reveal', 'Hide words until they are clicked with `*sp(secret words)`.', '*sp(the butler did it)'),
+        T('Small text tags', 'tag tags sub sup subscript superscript kbd keyboard mono monospace spaced upper lower drop cap boxed mark', 'Wrap words in a tag and its closing twin: `{sub}2{/sub}` subscript, `{sup}2{/sup}` superscript, `{kbd}Ctrl{/kbd}` key, `{mono}`, `{mark}`, `{boxed}`, `{spaced}`, `{upper}`, `{lower}` and `{drop}` for a drop cap.', 'H{sub}2{/sub}O'),
+        T('Footnotes', 'footnote footnotes citation cite abbreviation abbr', 'Mark a note with `[^1]` and define it anywhere with `[^1]: the text`. Abbreviations: `*[HTML]: HyperText Markup Language`.', ''),
+        T('.kd files', 'kd file files header directive settings plainheaders orientation size page', 'A `.kd` file is plain Keydown text. Settings go in `{{key=value}}` lines at the very top, for example `{{size=A4}}`, `{{orientation=landscape}}` and `{{plainheaders=true}}`. Flowbin always draws plain headers.', ''),
+        T('Unique styles', 'unique families family numbered styles neon lava', 'There are over 4,000 unique styles written as `@family-N@text@`, for example `@neontube-1@glow@`. The Chips picker has a Unique styles page with the families.', '@neontube-1@neon@'),
+        T('Page shortcuts in Flowbin', 'shortcut shortcuts keys editor edit slash menu ctrl', 'Press Ctrl E to edit a page, `/` for the block menu while writing, Ctrl B and Ctrl I for bold and italic, and Ctrl K for search. The toolbar has menus for text styles, headings, quotes, lists, chips and blocks.', ''),
+        T('Who is Lib', 'lib who you bear mascot nerd name yourself', 'I am Lib, a bear who reads Keydown for fun. Froggy and Bun are my friends. I know every chip, tag and block by heart, and everything I say is written in Keydown too.', '')
+    ];
+
+    // ---------- training: build the index ----------
+    const STOP = new Set('a an the is are was be to of in on for and or what whats how do does did i you me my can could would should make use using show tell about with it its this that please give want need like style styles chip chips syntax code'.split(' '));
+    const words = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+    const keyWords = (s) => words(s).filter((w) => !STOP.has(w));
+    const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    let index = null, training = null;
+    const CATINFO = { 'Core': 'the everyday favorites', 'Annotate pens': 'pens that mark words like a highlighter', 'Orbs and bubbles': 'round glossy chips', 'Gel and glass': 'glossy gel chips', 'Gel shapes': 'gel chips in different shapes', 'Gel finishes': 'gel chips with special finishes', 'Jelly': 'wobbly, glossy jelly chips', 'Aero chips': 'glassy Frutiger Aero chips', 'Aero marks': 'Aero chips with a little mark on them', 'Tickets, tags and keys': 'tickets, tags and keycaps', 'More chips': 'more chip families', 'Unique styles': 'numbered unique styles', 'Text effects': 'tags that change how words look', 'Applets': 'clickable mini apps', 'Dev and journal': 'developer and journal tags', 'Style packs': 'big packs of styles', 'Badges': 'pills with icons' };
+    const colorToken = (code) => { const m = /[A-Z]{1,2}/.exec(code.replace(/text/, '')); return m ? m[0] : ''; };
+    function patternOf(code) {
+        const i = code.indexOf('text'); if (i < 0) return null; const pre = code.slice(0, i), suf = code.slice(i + 4); const tok = colorToken(code); if (!tok) return null;
+        const part = (s, first) => { let out = '', used = first; const rx = new RegExp(esc(tok), 'g'); let last = 0, m; while ((m = rx.exec(s))) { out += s.slice(last, m.index).split('').map(esc).join('') + (used ? '\\1' : '([A-Z]{1,2})'); used = true; last = m.index + tok.length; } return { re: out + s.slice(last).split('').map(esc).join(''), used }; };
+        const a = part(pre, false), b = part(suf, a.used);
+        const shape = pre.split(tok).join('C') + 'text' + suf.split(tok).join('C');
+        return { re: new RegExp('^' + a.re + '(.+?)' + b.re + '$'), pre, suf, shape, tok, fixed: pre.split(tok).join('').length + suf.split(tok).join('').length };
+    }
+    Lib.train = async (onStep) => {
+        if (index) return index; if (training) return training;
+        training = (async () => {
+            const say = async (t, n) => { onStep && onStep(t, n); await new Promise((r) => setTimeout(r, 70)); };
+            const entries = []; const cats = new Map();
+            await say('Reading the Keydown topics', TOPICS.length);
+            TOPICS.forEach((t) => entries.push({ kind: 'topic', name: t.name, keys: new Set(keyWords(t.name + ' ' + t.keys)), topic: t }));
+            const cat = typeof FB.kdUI !== 'undefined' && FB.kdUI.catalog ? FB.kdUI.catalog() : [];
+            let n = 0; const seen = new Set();
+            for (const c of cat) { if (c.name === 'Badges' || c.name === 'Core') continue; await say('Memorizing ' + (c.group || c.name), c.styles.length);
+                for (const s of c.styles) { const home = c.group || c.name; const key = s.name + '|' + s.codes[0]; if (seen.has(key)) continue; seen.add(key); const pat = patternOf(s.codes[0]); const nice = (FB.kdUI.CORE_NAMES || {})[s.name]; const e = { kind: 'style', name: nice || s.name, cat: home, codes: s.codes, pat, core: !!nice, keys: new Set(keyWords(s.name + ' ' + (nice || '') + ' ' + home + (nice ? ' core' : ''))) }; entries.push(e); n++; if (!cats.has(home)) cats.set(home, []); cats.get(home).push(e); } }
+            await say('Learning the badges', 11);
+            ['soft', 'solid', 'outline', 'dashed', 'pill', 'square', 'tag', 'glow', 'gradient', 'glass', 'dot'].forEach((s) => entries.push({ kind: 'style', name: s + ' badge', cat: 'Badges', codes: ['{badge text | blue | ' + s + '}'], pat: null, keys: new Set(['badge', 'badges', s]) }));
+            // document frequency for weighting
+            const df = new Map(); entries.forEach((e) => e.keys.forEach((k) => df.set(k, (df.get(k) || 0) + 1)));
+            index = { entries, cats, df, styles: n, topics: TOPICS.length }; await say('All done', 0); return index;
+        })(); return training;
+    };
+
+    // ---------- finding the answer ----------
+    const hash = (s) => { let x = 0; for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) >>> 0; return x; };
+    const pick = (arr, seed) => arr[seed % arr.length];
+    function bySyntax(q) {
+        const m = /`([^`]+)`/.exec(q); const raw = (m ? m[1] : q).trim(); if (!/[^A-Za-z0-9 ]/.test(raw) || /\s{2,}/.test(raw)) return null; if (!/[#+=~^!%?*@_\-/:.,;&|<>(){}[\]"'$]/.test(raw)) return null;
+        let best = null; for (const e of index.entries) { if (e.kind !== 'style' || !e.pat) continue; const mm = e.pat.re.exec(raw); if (mm) { const sc = e.pat.fixed; if (!best || sc > best.sc) best = { e, sc, color: mm[1], text: mm[2] }; } else {   // just the opening part, for example #C#
+                const op = e.pat.pre.replace(e.pat.tok, '\u0001'); if (op.length > 1 && raw.length >= 2) { const r2 = new RegExp('^' + op.split('').map((c) => (c === '\u0001' ? '([A-Z]{1,2})' : esc(c))).join('') + '$'); const m2 = r2.exec(raw); if (m2) { const sc = e.pat.fixed - 2; if (!best || sc > best.sc) best = { e, sc, color: m2[1], text: '' }; } } } }
+        if (best) return best;
+        // the closest syntax by shape (swap color letters for C and your words for text)
+        const shapeQ = raw.replace(/[A-Z]{1,2}/g, 'C').replace(/[A-Za-z]{3,}/g, 'text'); let near = null; for (const e of index.entries) { if (e.kind !== 'style' || !e.pat) continue; const s = e.pat.shape.replace(/[A-Za-z]{3,}/g, 'text'); const d = sim(shapeQ, s); if (!near || d > near.d) near = { e, d }; } return near && near.d > 0.72 ? { e: near.e, sc: 0, near: true } : null;
+    }
+    const sim = (a, b) => { if (a === b) return 1; const n = Math.max(a.length, b.length); let same = 0; for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] === b[i]) same++; return same / n; };
+    function search(q) {
+        const toks = keyWords(q); if (!toks.length) return [];
+        const N = index.entries.length; const joined = ' ' + words(q).join(' ') + ' ';
+        const res = index.entries.map((e) => {
+            let sc = 0; toks.forEach((t) => { if (e.keys.has(t)) sc += Math.log(1 + N / (index.df.get(t) || 1)); else for (const k of e.keys) { if (k.length > 3 && t.length > 3 && (k.startsWith(t) || t.startsWith(k))) { sc += 0.6 * Math.log(1 + N / (index.df.get(k) || 1)); break; } } });
+            const nm = ' ' + words(e.name).join(' ') + ' '; if (joined.includes(nm.replace(/ chips? $/, ' ')) && words(e.name).length > 1) sc += 6; if (joined.includes(nm)) sc += 3; return { e, sc };
+        }).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc); return res;
+    }
+    const chipLine = (e, n) => { const codes = e.codes; const step = Math.max(1, Math.floor(codes.length / (n || 7))); const out = []; for (let i = 0; i < codes.length && out.length < (n || 7); i += step) out.push(codes[i].replace(/text/, 'Aa')); return out.join(' '); };
+    const letters = (e) => e.codes.map((c) => colorToken(c)).filter(Boolean);
+    const fmtSyntax = (e) => (e.pat ? e.pat.shape : e.codes[0]);
+
+    // ---------- writing the answer (in Keydown) ----------
+    function styleAnswer(hit, q, seed) {
+        const e = hit.e; const syn = fmtSyntax(e); const cl = letters(e); const intro = pick(['Ooh, good pick!', 'Great question!', 'Ah, a classic!', 'Let me pull that book off my shelf...', 'I love this one!', 'Fun one!'], seed);
+        let md = intro + ' **' + e.name + '** lives in my *' + e.cat + '* shelf: ' + (CATINFO[e.cat] || 'a family of styles') + (e.core ? ', and it is one of the **Core** favorites' : '') + '.\n\n';
+        md += '**Syntax:** `' + syn + '`\n';
+        if (e.pat && e.pat.shape !== e.codes[0]) md += '\n(Swap `C` for a color letter and `text` for your words.)\n';
+        md += '\n**Try it:** ' + chipLine(e, 8) + '\n';
+        if (cl.length > 1) md += '\n**Colors (' + cl.length + '):** ' + cl.map((c) => '`' + c + '`').join(' ') + ' in rainbow order.\n';
+        if (hit.color && hit.text) md += '\nYou wrote `' + hit.color + '` as the color and "' + hit.text + '" as the words, so you get: ' + e.codes[0].split(colorToken(e.codes[0])).join(hit.color).replace(/text/, hit.text) + '\n';
+        const fact = e.cat === 'Core' ? 'Core styles are the ones I would use first.' : e.cat === 'Unique styles' ? 'Each unique family has dozens of numbered looks.' : 'You can find every style in the **Chips** button, hover a circle to read its name.';
+        md += '\n-# ' + pick(['Fun fact: ', 'Nerd note: ', 'Pro tip: '], seed + 1) + fact;
+        return { md, actions: [{ label: 'Insert', icon: 'plus', kind: 'insert', text: e.codes[Math.floor(e.codes.length / 3)] || e.codes[0] }, { label: 'Open in Chips', icon: 'sparkles', kind: 'chips', style: e.name }, { label: 'Copy syntax', icon: 'copy', kind: 'copy', text: e.codes[0] }] };
+    }
+    function topicAnswer(t, seed) {
+        const intro = pick(['Happy to explain!', 'Here is the cheat sheet:', 'Let me show you!', 'Easy one, take a look:', 'Time for some Keydown!'], seed);
+        let md = intro + ' **' + t.name + '**\n\n' + t.text; if (t.sample) md += '\n\n**You get:** ' + t.sample;
+        return { md, actions: t.sample ? [{ label: 'Insert example', icon: 'plus', kind: 'insert', text: t.sample }, { label: 'Copy', icon: 'copy', kind: 'copy', text: t.sample }] : [] };
+    }
+    function overview() {
+        const lines = []; index.cats.forEach((l, c) => lines.push('- **' + c + '** (' + l.length + '): ' + (CATINFO[c] || ''))); return { md: 'I have studied **' + index.styles + ' chip styles** in ' + index.cats.size + ' shelves and **' + index.topics + ' Keydown topics**. Ask me about any of them!\n\n' + lines.join('\n') + '\n\nTry: *what is a Gel Bubble Chip*, `#C#text#`, *how do I make a table* or *surprise me*.', actions: [] };
+    }
+    function surprise(seed) {
+        const pool = index.entries.filter((e) => e.kind === 'style' && e.cat !== 'Style packs' && e.cat !== 'Badges'); const e = pool[(seed + Date.now()) % pool.length]; const r = styleAnswer({ e }, '', seed); r.md = 'Here is a surprise from the shelf!\n\n' + r.md.replace(/^[^]*?\n\n/, ''); r.md = 'Surprise! Meet **' + e.name + '**.\n\n' + r.md.split('\n\n').slice(1).join('\n\n'); return r;
+    }
+    function reply(qRaw) {
+        const q = String(qRaw || '').trim(); const seed = hash(q.toLowerCase()); const lq = ' ' + words(q).join(' ') + ' ';
+        if (!q) return { md: 'Ask me anything about Keydown!', actions: [] };
+        if (/^(hi|hello|hey|yo|hiya|good (morning|afternoon|evening))\b/i.test(q) && q.length < 30) return { md: pick(['Hello there! I am **Lib**, the bear who reads Keydown for fun. Ask me about a chip, a syntax like `#C#text#`, or how to write something.', 'Hi! Lib here, ready to talk Keydown. Try *what is a Jelly chip* or paste a syntax.'], seed), actions: [] };
+        if (/^(thanks|thank you|thx|cool|nice|great|awesome)\b/i.test(q)) return { md: pick(['Anytime! Nerding out about Keydown is my favorite hobby.', 'You are welcome! Ask me another one whenever you like.'], seed), actions: [] };
+        if (/\b(surprise|random|anything)\b/.test(lq)) return surprise(seed);
+        if (/\b(what (can|do) you|help|categories|shelves|list (all|everything)|everything you know|topics)\b/.test(lq)) return overview();
+        const syn = bySyntax(q); if (syn && !syn.near) return styleAnswer(syn, q, seed);
+        const res = search(q); const top = res[0];
+        if (top && top.sc >= 2) {
+            const main = top.e.kind === 'topic' ? topicAnswer(top.e.topic, seed) : styleAnswer({ e: top.e }, q, seed);
+            const more = res.slice(1, 6).filter((r) => r.sc >= top.sc * 0.62 && r.e !== top.e && r.e.kind === 'style'); if (more.length) main.md += '\n\n**You might also like:**\n' + more.slice(0, 4).map((r) => '- ' + r.e.codes[0].replace(/text/, 'Aa') + ' ' + r.e.name + ' `' + fmtSyntax(r.e) + '`').join('\n');
+            return main;
+        }
+        if (syn && syn.near) { const r = styleAnswer({ e: syn.e }, q, seed); r.md = 'I do not know that exact syntax, but this is the closest one I have studied:\n\n' + r.md; return r; }
+        const close = res.slice(0, 4).map((r) => '- ' + r.e.name).join('\n');
+        return { md: pick(['Hmm, my shelves are quiet on that one.', 'I could not find that in Keydown.', 'That one stumped this bear!'], seed) + ' Try the name of a chip (like *Aero chip*), a syntax (like `++R+text++`) or a topic (like *tables*).' + (close ? '\n\nMaybe:\n' + close : ''), actions: [{ label: 'What do you know?', icon: 'lightbulb', kind: 'ask', text: 'what can you do' }] };
+    }
+    Lib.reply = reply;
+    Lib.SUGGEST = ['What is a Gel Bubble Chip?', '#C#text#', '++R+text++', 'How do I make a table?', 'Show me the pens', 'Surprise me'];
+
+    // ---------- the chat window ----------
+    UI.libChat = (o) => {
+        o = o || {}; const el = h('div', { class: 'libchat' }); const log = h('div', { class: 'liblog', 'aria-live': 'polite' }); const sug = h('div', { class: 'libsug' });
+        const inp = h('input', { class: 'inp', placeholder: 'Ask Lib about Keydown...', 'aria-label': 'Ask Lib', autocomplete: 'off' });
+        const avatar = () => h('img', { class: 'libav', src: 'brand/assets/lib-cyan.svg', width: 34, height: 24, alt: 'Lib' });
+        const add = (who, node) => { const b = h('div', { class: 'libb ' + who }, who === 'lib' ? avatar() : null, node); log.append(b); log.scrollTop = log.scrollHeight; return b; };
+        const act = (a) => {
+            if (a.kind === 'copy') { try { navigator.clipboard.writeText(a.text); UI.toast('Copied!'); } catch (e) { UI.toast('Could not copy.', { bad: true }); } }
+            else if (a.kind === 'insert') { if (o.insert) { o.insert(a.text); UI.toast('Inserted!'); } else { try { navigator.clipboard.writeText(a.text); UI.toast('Copied! Paste it in a page.'); } catch (e) { /* no clipboard */ } } }
+            else if (a.kind === 'chips') { if (o.chips) o.chips(a.style); else UI.toast('Open a page in edit mode and press Chips.'); }
+            else if (a.kind === 'ask') send(a.text);
+        };
+        const say = (r) => { const body = h('div', { class: 'libmsg kd-doc' }); UI.kd(body, r.md); const acts = r.actions && r.actions.length ? h('div', { class: 'libact' }, r.actions.map((a) => h('button', { class: 'btn sm', onclick: () => act(a) }, ico(a.icon || 'check'), a.label))) : null; add('lib', h('div', { class: 'libcol' }, body, acts)).classList.add('in'); };
+        const send = async (text) => {
+            text = String(text || inp.value).trim(); if (!text) return; inp.value = ''; add('me', h('div', { class: 'libmsg', text })); sug.style.display = 'none';
+            const dots = add('lib', h('div', { class: 'libdots', 'aria-label': 'Lib is thinking' }, h('i'), h('i'), h('i')));
+            await Lib.train(); await new Promise((r) => setTimeout(r, 380 + Math.min(500, text.length * 8))); dots.remove(); say(reply(text));
+        };
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+        const form = h('div', { class: 'libin' }, inp, h('button', { class: 'btn pri', onclick: () => send() }, ico('send'), 'Ask'));
+        Lib.SUGGEST.forEach((s) => sug.append(h('button', { class: 'libchip', onclick: () => send(s) }, s)));
+        el.append(log, sug, form);
+        // first time: Lib studies Keydown, then says hello
+        const study = h('div', { class: 'libstudy' }, h('b', { text: 'Lib is studying Keydown...' }), h('div', { class: 'gbar' }, h('i')), h('small', { class: 'muted', text: 'Reading the guide' }));
+        if (!index) { sug.style.display = 'none'; add('lib', study); let done = 0; const total = 22; Lib.train((t) => { done++; study.querySelector('i').style.width = Math.min(100, Math.round(done / total * 100)) + '%'; study.lastChild.textContent = t; }).then(() => { study.closest('.libb').remove(); greet(); }); } else greet();
+        function greet() { say({ md: 'Hi, I am **Lib**! I have studied **' + index.styles + ' chip styles** and **' + index.topics + ' Keydown topics**. Ask me by name (*Gel Bubble Chip*), by syntax (`#C#text#`) or by topic (*how do I make a heading*).', actions: [] }); sug.style.display = ''; setTimeout(() => inp.focus(), 50); }
+        el.send = send; return el;
+    };
+    UI.askLib = (o) => { const chat = UI.libChat(o); const m = UI.modal('Ask Lib', chat, { wide: true, nofocus: true }); m.box.classList.add('libmodal'); return m; };
+    UI.libView = () => { const el = h('div', { class: 'screen libscreen' }); el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Ask Lib' }), h('p', { class: 'muted', text: 'Lib is a nerdy bear who has studied Keydown. Ask about a chip, a syntax or a topic.' }))), UI.libChat({})); return el; };
+    UI.extraRoutes = Object.assign(UI.extraRoutes || {}, { lib: UI.libView }); UI.extraTitles = Object.assign(UI.extraTitles || {}, { lib: 'Ask Lib' });
+})(typeof window !== 'undefined' ? window : globalThis);

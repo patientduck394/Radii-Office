@@ -40,7 +40,7 @@
         order.filter((c) => out.has(c)).forEach((c) => { const l = out.get(c); if (l.length <= SIZE + 10) cats.push({ name: c, styles: l }); else { const n = Math.ceil(l.length / SIZE); for (let i = 0; i < n; i++) cats.push({ name: c + ' ' + (i + 1), group: c, styles: l.slice(i * SIZE, (i + 1) * SIZE) }); } });
         return cats;
     }
-    K.catalog = catalog;
+    K.catalog = catalog; K.CORE = CORE; K.CORE_NAMES = CORE_NAMES;
     const previewCache = new Map();
     function renderChip(code) {
         const key = code; if (previewCache.has(key)) return previewCache.get(key);
@@ -51,7 +51,7 @@
     const circle = (code, title, onclick, cls, i) => { const b = h('button', { class: 'cpc' + (cls ? ' ' + cls : ''), 'data-tip': title, 'data-code': code.replace(/text/, '...'), 'aria-label': title, style: '--i:' + (i || 0), onclick }); const inner = h('span', { class: 'cpc-in' }); inner.innerHTML = renderChip(code); b.append(inner); return b; };
 
     // ---------- the Chips picker ----------
-    K.chipPicker = function (anchor, ta) {
+    K.chipPicker = function (anchor, ta, focusName) {
         UI.closeMenu(); document.querySelector('.cpp') && document.querySelector('.cpp').remove();
         const s0 = ta.selectionStart, e0 = ta.selectionEnd; let selText = ta.value.slice(s0, e0);
         const list = catalog(); let cur = 0, style = null, q = '';
@@ -84,6 +84,7 @@
         const showTip = (el) => { const r = el.getBoundingClientRect(), pr = panel.getBoundingClientRect(); tip.firstChild.textContent = el.dataset.tip; tip.lastChild.textContent = el.dataset.code; tip.classList.add('on'); const w = tip.offsetWidth; let x = r.left - pr.left + r.width / 2 - w / 2; x = Math.max(8, Math.min(pr.width - w - 8, x)); let y = r.top - pr.top - tip.offsetHeight - 10; if (y < 56) { y = r.bottom - pr.top + 10; tip.classList.add('below'); } else tip.classList.remove('below'); tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
         panel.addEventListener('pointerover', (e) => { const c = e.target.closest('.cpc'); if (c) showTip(c); }); panel.addEventListener('pointerout', (e) => { if (e.target.closest('.cpc')) tip.classList.remove('on'); }); panel.addEventListener('focusin', (e) => { const c = e.target.closest('.cpc'); if (c) showTip(c); }); panel.addEventListener('focusout', () => tip.classList.remove('on'));
         document.body.append(panel); draw(); UI.place(panel, anchor, {});
+        if (focusName) { const ci = list.findIndex((c) => c.styles.some((s) => s.name === focusName)); if (ci >= 0) { cur = ci; style = list[ci].styles.find((s) => s.name === focusName); draw(); } }
         setTimeout(() => { document.addEventListener('pointerdown', off, true); document.addEventListener('keydown', esc, true); }, 0);
     };
 
@@ -105,7 +106,7 @@
         const tools = h('div', { class: 'etools kde-tools' },
             tb('=B', 'Bold  **text**', () => wrap('**', '**')), tb('italic', 'Italic  *text*', () => wrap('*', '*')), tb('highlighter', 'Highlight  #Y#text##', () => wrap('#Y#', '##')), tb('code', 'Code  `text`', () => wrap('`', '`')), dd('', 'type', 'More text styles', K.TEXTSTYLES.map((t) => ({ label: t[0], sub: t[1] + 'text' + t[2], onclick: () => wrap(t[1], t[2]) }))), h('i', { class: 'vsep' }),
             dd('Heading', 'h1', 'Headings and the small dim line', K.HEADINGS.map((t) => ({ label: t[0], sub: t[1].trim(), onclick: () => linePrefix(t[1]) }))), dd('Quote', 'quote', 'Quote styles', K.QUOTES.map((t) => ({ label: t[0], sub: t[1].trim(), onclick: () => linePrefix(t[1]) }))), dd('Lists', 'list', 'Bullet marks, numbers, checklist', K.BULLETS.map((t) => ({ label: t[0], sub: t[1].trim(), onclick: () => linePrefix(t[1]) }))), h('i', { class: 'vsep' }),
-            chipBtn, h('i', { class: 'vsep' }),
+            chipBtn, h('button', { class: 'btn sm libbtn', title: 'Ask Lib about Keydown', 'aria-label': 'Ask Lib', onmousedown: (e) => e.preventDefault(), onclick: (e) => { const btn = e.currentTarget; UI.askLib({ insert, chips: (n) => K.chipPicker(btn, ta, n) }); } }, h('img', { class: 'libmini', src: 'brand/assets/lib-cyan.svg', width: 22, height: 16, alt: '' }), h('span', { text: 'Ask Lib' })), h('i', { class: 'vsep' }),
             dd('Blocks', 'layout-grid', 'Callouts, columns and other blocks', () => (hooks.blockItems ? hooks.blockItems(insert) : []).concat([{ sep: true }, { header: '::name blocks' }]).concat(K.BLOCKS.map((b) => ({ label: b, onclick: () => insert('\n' + b + '\n') })))),
             hooks.extra ? hooks.extra(insert, wrap) : null);
         return { tools, wrap, insert, linePrefix };
