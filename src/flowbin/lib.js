@@ -47,6 +47,12 @@
         const shape = pre.split(tok).join('C') + 'text' + suf.split(tok).join('C');
         return { re: new RegExp('^' + a.re + '(.+?)' + b.re + '$'), pre, suf, shape, tok, fixed: pre.split(tok).join('').length + suf.split(tok).join('').length };
     }
+    // tags like ~G~text~G~: a name between tildes, your words, and the same name again (the closer is optional for some)
+    function tagPattern(n) { return { re: new RegExp('^~' + esc(n) + '~(.+?)(?:~' + esc(n) + '~)?$'), pre: '~' + n + '~', suf: '', shape: '~' + n + '~text~' + n + '~', tok: '', fixed: n.length * 2 + 2 + 99 }; }
+    function tagForm(e) {
+        if (e._form) return e._form; const n = e.tag; const bad = (c) => { const d = document.createElement('div'); try { UI.kd(d, c); } catch (x) { return true; } return d.innerHTML.includes('~'); };
+        e._form = !bad('~' + n + '~hello~' + n + '~') ? ['~' + n + '~text~' + n + '~'] : !bad('~' + n + '~hello') ? ['~' + n + '~text'] : ['~' + n + '~text~' + n + '~']; return e._form;
+    }
     Lib.train = async (onStep) => {
         if (index) return index; if (training) return training;
         training = (async () => {
@@ -57,7 +63,7 @@
             const cat = typeof FB.kdUI !== 'undefined' && FB.kdUI.catalog ? FB.kdUI.catalog() : [];
             let n = 0; const seen = new Set();
             for (const c of cat) { if (c.name === 'Badges' || c.name === 'Core') continue; await say('Memorizing ' + (c.group || c.name), c.styles.length);
-                for (const s of c.styles) { const home = c.group || c.name; const key = s.name + '|' + s.codes[0]; if (seen.has(key)) continue; seen.add(key); const pat = patternOf(s.codes[0]); const nice = (FB.kdUI.CORE_NAMES || {})[s.name]; const e = { kind: 'style', name: nice || s.name, cat: home, codes: s.codes, pat, core: !!nice, keys: new Set(keyWords(s.name + ' ' + (nice || '') + ' ' + home + (nice ? ' core' : ''))) }; entries.push(e); n++; if (!cats.has(home)) cats.set(home, []); cats.get(home).push(e); } }
+                for (const s of c.styles) { const home = c.group || c.name; const key = s.name + '|' + s.codes[0]; if (seen.has(key)) continue; seen.add(key); const tm = /^~([A-Z0-9-]+)~text$/.exec(s.codes[0]); const pat = tm ? tagPattern(tm[1]) : patternOf(s.codes[0]); const nice = (FB.kdUI.CORE_NAMES || {})[s.name]; const e = { kind: 'style', name: tm ? 'The ' + s.name + ' tag' : (nice || s.name), cat: home, codes: s.codes, pat, tag: tm ? tm[1] : '', core: !!nice, keys: new Set(keyWords(s.name + ' ' + (nice || '') + ' ' + home + (nice ? ' core' : ''))) }; entries.push(e); n++; if (!cats.has(home)) cats.set(home, []); cats.get(home).push(e); } }
             await say('Learning the badges', 11);
             ['soft', 'solid', 'outline', 'dashed', 'pill', 'square', 'tag', 'glow', 'gradient', 'glass', 'dot'].forEach((s) => entries.push({ kind: 'style', name: s + ' badge', cat: 'Badges', codes: ['{badge text | blue | ' + s + '}'], pat: null, keys: new Set(['badge', 'badges', s]) }));
             // document frequency for weighting
@@ -71,7 +77,7 @@
     const pick = (arr, seed) => arr[seed % arr.length];
     function bySyntax(q) {
         const m = /`([^`]+)`/.exec(q); const raw = (m ? m[1] : q).trim(); if (!/[^A-Za-z0-9 ]/.test(raw) || /\s{2,}/.test(raw)) return null; if (!/[#+=~^!%?*@_\-/:.,;&|<>(){}[\]"'$]/.test(raw)) return null;
-        let best = null; for (const e of index.entries) { if (e.kind !== 'style' || !e.pat) continue; const mm = e.pat.re.exec(raw); if (mm) { const sc = e.pat.fixed; if (!best || sc > best.sc) best = { e, sc, color: mm[1], text: mm[2] }; } else {   // just the opening part, for example #C#
+        let best = null; for (const e of index.entries) { if (e.kind !== 'style' || !e.pat) continue; const mm = e.pat.re.exec(raw); if (mm) { const sc = e.pat.fixed; if (!best || sc > best.sc) best = { e, sc, color: e.tag ? '' : mm[1], text: e.tag ? mm[1] : mm[2] }; } else if (e.tag) { if (raw === e.pat.pre && (!best || e.pat.fixed - 2 > best.sc)) best = { e, sc: e.pat.fixed - 2, color: '', text: '' }; } else {   // just the opening part, for example #C#
                 const op = e.pat.pre.replace(e.pat.tok, '\u0001'); if (op.length > 1 && raw.length >= 2) { const r2 = new RegExp('^' + op.split('').map((c) => (c === '\u0001' ? '([A-Z]{1,2})' : esc(c))).join('') + '$'); const m2 = r2.exec(raw); if (m2) { const sc = e.pat.fixed - 2; if (!best || sc > best.sc) best = { e, sc, color: m2[1], text: '' }; } } } }
         if (best) return best;
         // the closest syntax by shape (swap color letters for C and your words for text)
@@ -92,16 +98,18 @@
 
     // ---------- writing the answer (in Keydown) ----------
     function styleAnswer(hit, q, seed) {
-        const e = hit.e; const syn = fmtSyntax(e); const cl = letters(e); const intro = pick(['Ooh, good pick!', 'Great question!', 'Ah, a classic!', 'Let me pull that book off my shelf...', 'I love this one!', 'Fun one!'], seed);
+        const e = hit.e; const intro = pick(['Ooh, good pick!', 'Great question!', 'Ah, a classic!', 'Let me pull that book off my shelf...', 'I love this one!', 'Fun one!'], seed);
+        const codes = e.tag ? tagForm(e) : e.codes; const syn = e.tag ? codes[0] : fmtSyntax(e); const cl = e.tag ? [] : letters(e);
         let md = intro + ' **' + e.name + '** lives in my *' + e.cat + '* shelf: ' + (CATINFO[e.cat] || 'a family of styles') + (e.core ? ', and it is one of the **Core** favorites' : '') + '.\n\n';
         md += '**Syntax:** `' + syn + '`\n';
-        if (e.pat && e.pat.shape !== e.codes[0]) md += '\n(Swap `C` for a color letter and `text` for your words.)\n';
-        md += '\n**Try it:** ' + chipLine(e, 8) + '\n';
+        if (e.tag) md += '\n(Put your words where `text` is. This one is a tag, not a color.)\n';
+        else if (e.pat && e.pat.shape !== e.codes[0]) md += '\n(Swap `C` for a color letter and `text` for your words.)\n';
+        md += '\n**Try it:** ' + (e.tag ? codes[0].replace(/text/, 'Aa') : chipLine(e, 8)) + '\n';
         if (cl.length > 1) md += '\n**Colors (' + cl.length + '):** ' + cl.map((c) => '`' + c + '`').join(' ') + ' in rainbow order.\n';
-        if (hit.color && hit.text) md += '\nYou wrote `' + hit.color + '` as the color and "' + hit.text + '" as the words, so you get: ' + e.codes[0].split(colorToken(e.codes[0])).join(hit.color).replace(/text/, hit.text) + '\n';
+        if (hit.text) { const raw = e.tag ? codes[0].replace(/text/, hit.text) : e.codes[0].split(colorToken(e.codes[0])).join(hit.color || colorToken(e.codes[0])).replace(/text/, hit.text); md += '\n**Your version:** `' + raw + '`\n\n**Live:** ' + raw + '\n'; }
         const fact = e.cat === 'Core' ? 'Core styles are the ones I would use first.' : e.cat === 'Unique styles' ? 'Each unique family has dozens of numbered looks.' : 'You can find every style in the **Chips** button, hover a circle to read its name.';
         md += '\n-# ' + pick(['Fun fact: ', 'Nerd note: ', 'Pro tip: '], seed + 1) + fact;
-        return { md, actions: [{ label: 'Insert', icon: 'plus', kind: 'insert', text: e.codes[Math.floor(e.codes.length / 3)] || e.codes[0] }, { label: 'Open in Chips', icon: 'sparkles', kind: 'chips', style: e.name }, { label: 'Copy syntax', icon: 'copy', kind: 'copy', text: e.codes[0] }] };
+        return { md, actions: [{ label: 'Insert', icon: 'plus', kind: 'insert', text: codes[Math.floor(codes.length / 3)] || codes[0] }, { label: 'Open in Chips', icon: 'sparkles', kind: 'chips', style: e.name }, { label: 'Copy syntax', icon: 'copy', kind: 'copy', text: codes[0] }] };
     }
     function topicAnswer(t, seed) {
         const intro = pick(['Happy to explain!', 'Here is the cheat sheet:', 'Let me show you!', 'Easy one, take a look:', 'Time for some Keydown!'], seed);
