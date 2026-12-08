@@ -13,5 +13,8 @@
   "mist": "#f4f4f4",
   "white": "#ffffff",
   "warning": "#e0b340",
-  "danger": "#ff5a4f"
+  "danger": "#ff5a4f",
+  "bun-orange": "#ff8a1f",
+  "bun-orange-light": "#ffb066",
+  "bun-orange-on-white": "#b85a00"
 }
