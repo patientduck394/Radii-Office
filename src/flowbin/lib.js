@@ -168,7 +168,7 @@
     UI.libChat = (o) => {
         o = o || {}; const el = h('div', { class: 'libchat cy' }); const log = h('div', { class: 'liblog', 'aria-live': 'polite' }); const sug = h('div', { class: 'libsug' });
         const inp = h('input', { class: 'inp', placeholder: 'Ask Lib about Keydown, or type /guide...', 'aria-label': 'Ask Lib', autocomplete: 'off' });
-        const avatar = () => h('img', { class: 'libav', src: 'brand/assets/lib-cyan.svg', width: 32, height: 23, alt: 'Lib' });
+        const avatar = () => h('span', { class: 'libav' }, h('img', { src: 'brand/assets/lib-cyan.svg', alt: 'Lib' }));
         const add = (who, node) => { const b = h('div', { class: 'libb ' + who }, who === 'lib' ? avatar() : null, node); log.append(b); log.scrollTop = log.scrollHeight; return b; };
         const act = (a) => {
             if (a.kind === 'copy') { try { navigator.clipboard.writeText(a.text); UI.toast('Copied!'); } catch (e) { UI.toast('Could not copy.', { bad: true }); } }
