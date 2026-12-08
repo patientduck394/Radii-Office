@@ -364,3 +364,7 @@ body.focusmode #side, body.focusmode .mobbar, body.focusmode .pbar, body.focusmo
 /* The selected tab behaves the same way: slightly see-through at rest, a touch less on hover */
 :root:not([data-theme="light"]) .nav.on { background: rgba(47, 125, 6, .8); } :root:not([data-theme="light"]) .nav.on:hover { background: rgba(47, 125, 6, .95); }
 :root[data-theme="light"] .nav.on { background: color-mix(in srgb, var(--accent) 20%, transparent); } :root[data-theme="light"] .nav.on:hover { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+/* Final sidebar tab tint: selected at rest = the old hover tint (.14), hovering any tab = that tint a little lower (.11) */
+:root:not([data-theme="light"]) .nav.on { background: rgba(111, 212, 47, .14); color: var(--accent); box-shadow: none; } :root:not([data-theme="light"]) .nav.on .ic { color: var(--accent); filter: none; } :root:not([data-theme="light"]) .nav.on kbd { color: var(--muted); }
+:root:not([data-theme="light"]) .nav:not(.on):hover, :root:not([data-theme="light"]) .nav.on:hover { background: rgba(111, 212, 47, .11); }
+:root[data-theme="light"] .nav.on { background: rgba(111, 212, 47, .18); } :root[data-theme="light"] .nav:not(.on):hover, :root[data-theme="light"] .nav.on:hover { background: rgba(111, 212, 47, .14); }
