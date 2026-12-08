@@ -81,6 +81,10 @@
     }
 
     const EXAMPLES = [
+        ['Overdue digest', 'Every weekday at 9:00 a note listing what is overdue.', { type: 'schedule', every: 'weekday', time: '09:00' }, [{ type: 'notify', text: 'Check the Overdue view in Tasks: tasks past their due date need a new plan.' }]],
+        ['Sprint kickoff page', 'Every second Monday a planning page with goal, scope and risks.', { type: 'schedule', every: 'week', day: 'monday', time: '09:30' }, [{ type: 'create_page', title: 'Sprint planning {{date}}', body: '## Goal\n\n## Scope\n\n- [ ] \n\n## Risks\n\n- \n' }, { type: 'notify', text: 'Sprint planning page created' }]],
+        ['Stand-up reminder', 'Every weekday at 10:00 a reminder with the stand-up questions.', { type: 'schedule', every: 'weekday', time: '10:00' }, [{ type: 'create_task', title: 'Stand-up: what I did, what I will do, what blocks me', due: 'today', priority: 'Normal' }]],
+        ['Log finished work', 'Whenever a row changes, keep a line in a file (turn it on for your task list).', { type: 'row_changed' }, [{ type: 'write_file', name: 'activity.log', content: '{{date}} {{time}} {{trigger.title}} is now {{trigger.Status}}\n', append: true }]],
         ['Daily check-in page', 'Every weekday at 9:00 a page for today with your open tasks.', { type: 'schedule', every: 'weekday', time: '09:00' }, [{ type: 'create_page', title: 'Check-in {{date}}', body: '## Today ({{weekday}})\n\n- [ ] Top priority\n- [ ] Second priority\n\n## Notes\n\n' }, { type: 'notify', text: 'Your check-in page for {{date}} is ready' }]],
         ['Weekly review', 'Every Friday at 16:00 a review page and a task to plan next week.', { type: 'schedule', every: 'week', day: 'friday', time: '16:00' }, [{ type: 'create_page', title: 'Weekly review {{date}}', body: '## Wins\n\n- \n\n## Misses\n\n- \n\n## Next week\n\n- [ ] ' }, { type: 'create_task', title: 'Plan next week', due: 'today', priority: 'Medium' }]],
         ['Welcome new rows', 'When a row is added to a database, add a follow-up task.', { type: 'row_added' }, [{ type: 'create_task', title: 'Follow up: {{trigger.title}}', due: '+2d' }]],

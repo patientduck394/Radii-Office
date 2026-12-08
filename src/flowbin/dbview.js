@@ -67,12 +67,13 @@
         const props = h('div', { class: 'peekprops' });
         const title = h('input', { class: 'peektitle', value: row.cells.title || '', placeholder: 'Untitled', 'aria-label': 'Title' });
         title.addEventListener('change', () => FB.updateRow(db.id, row.id, { title: title.value }, true) && FB.changed('db-rows', db.id));
-        for (const p of db.props) if (p.type !== 'title') props.append(h('div', { class: 'peekrow' }, h('label', {}, ico(TYPE_ICON[p.type] || 'dot'), p.name), h('div', { class: 'peekval' }, cell(db, p, row))));
+        for (const p of db.props) if (p.type !== 'title' && !(UI.peekHide && UI.peekHide(db, p))) props.append(h('div', { class: 'peekrow' }, h('label', {}, ico(TYPE_ICON[p.type] || 'dot'), p.name), h('div', { class: 'peekval' }, cell(db, p, row))));
         const ta = h('textarea', { class: 'peekbody', placeholder: 'Write notes for this row (Keydown works here)...', 'aria-label': 'Notes', rows: 10 }); ta.value = row.body || '';
         ta.addEventListener('input', () => { row.body = ta.value; row.updated = Date.now(); FB.changed('quiet'); });
-        UI.modal(db.title, [title, props, ta], { wide: true, footer: (close) => [h('button', { class: 'btn danger', onclick: async () => { if (await UI.confirm('Delete this row?', 'It will be removed from ' + db.title + '.', 'Delete', true)) { FB.deleteRows(db.id, [row.id]); close(); } } }, ico('trash'), 'Delete'), h('button', { class: 'btn', onclick: () => { FB.addRows(db.id, [Object.assign({ _body: row.body || '' }, Object.fromEntries(db.props.filter((p) => !['formula', 'rollup', 'relation'].includes(p.type)).map((p) => [p.id, row.cells[p.id]])))]); close(); UI.toast('Row duplicated.'); } }, ico('copy'), 'Duplicate'), h('button', { class: 'btn pri', text: 'Done', onclick: close })] });
+        UI.modal(db.title, [title, UI.peekExtras ? UI.peekExtras(db, row) : null, props, ta], { wide: true, footer: (close) => [h('button', { class: 'btn danger', onclick: async () => { if (await UI.confirm('Delete this row?', 'It will be removed from ' + db.title + '.', 'Delete', true)) { FB.deleteRows(db.id, [row.id]); close(); } } }, ico('trash'), 'Delete'), h('button', { class: 'btn', onclick: () => { FB.addRows(db.id, [Object.assign({ _body: row.body || '' }, Object.fromEntries(db.props.filter((p) => !['formula', 'rollup', 'relation'].includes(p.type)).map((p) => [p.id, row.cells[p.id]])))]); close(); UI.toast('Row duplicated.'); } }, ico('copy'), 'Duplicate'), h('button', { class: 'btn pri', text: 'Done', onclick: close })] });
     }
 
+    UI.peekRow = peek;
     // ---------- filter + sort editor ----------
     function ruleEditor(db, view, anchor, kind) {
         const list = view[kind] = view[kind] || [];

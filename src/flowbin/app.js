@@ -12,7 +12,7 @@
         if (!m || !m[1]) return { v: 'home' };
         if (m[1] === 'p' && FB.get(m[2])) return { v: 'page', id: m[2] };
         if (m[1] === 'tag' && m[2]) return { v: 'tag', id: m[2] };
-        if (['tasks', 'workflows', 'files', 'trash', 'settings', 'activity', 'team', 'graph'].includes(m[1])) return { v: m[1] };
+        if (['tasks', 'workflows', 'files', 'trash', 'settings', 'activity', 'team', 'graph'].includes(m[1]) || (UI.extraRoutes && UI.extraRoutes[m[1]])) return { v: m[1] };
         return { v: 'home' };
     }
     const go = (hash) => { if (location.hash === hash) show(); else location.hash = hash; };
@@ -21,10 +21,10 @@
         route = parse(); UI.closeMenu();
         if (route.v === 'tasks') { const t = FB.ensureTasks(); route = { v: 'page', id: t.id }; if (location.hash !== '#/p/' + t.id) { history.replaceState(null, '', '#/p/' + t.id); } }
         main.textContent = ''; main.scrollTop = 0;
-        const views = { home: homeView, page: pageView, workflows: () => UI.workflowsView(), files: filesView, trash: trashView, settings: settingsView, activity: () => UI.activityView(), team: () => UI.teamView(), graph: () => UI.graphView(), tag: () => UI.tagView(decodeURIComponent(route.id)) };
+        const views = { home: homeView, page: pageView, workflows: () => UI.workflowsView(), files: filesView, trash: trashView, settings: settingsView, activity: () => UI.activityView(), team: () => UI.teamView(), graph: () => UI.graphView(), tag: () => UI.tagView(decodeURIComponent(route.id)) }; if (UI.extraRoutes) Object.assign(views, UI.extraRoutes);
         main.append(views[route.v]());
         drawSide(); FB.cloud.setPage(route.v === 'page' ? route.id : null); if (route.v !== 'page' || !editing[route.id]) FB.cloud.setEditing(false);
-        document.title = (route.v === 'page' ? FB.get(route.id).title + ' · ' : route.v === 'home' ? '' : route.v[0].toUpperCase() + route.v.slice(1) + ' · ') + 'Flowbin';
+        document.title = (route.v === 'page' ? FB.get(route.id).title + ' · ' : route.v === 'home' ? '' : ((UI.extraTitles && UI.extraTitles[route.v]) || route.v[0].toUpperCase() + route.v.slice(1)) + ' · ') + 'Flowbin';
         document.body.classList.remove('sideopen');
     }
 
@@ -84,13 +84,14 @@
                 navBtn('list-checks', 'Tasks', '#/tasks', 'tasks'), navBtn('workflow', 'Workflows', '#/workflows', 'workflows'), navBtn('folder', 'Files', '#/files', 'files'), navBtn('git-branch', 'Graph', '#/graph', 'graph'),
                 FB.cloud.mode === 'cloud' ? [navBtn('bell', 'Activity', '#/activity', 'activity', FB.cloud.unread ? h('small', { class: 'badge', text: FB.cloud.unread > 99 ? '99+' : FB.cloud.unread }) : null), navBtn('users', 'Team', '#/team', 'team')] : null),
             h('div', { class: 'sidescroll' },
+                UI.extraRoutes ? [h('div', { class: 'sect' }, h('span', { text: 'Work' })), navBtn('layout-grid', 'Spaces', '#/spaces', 'spaces'), navBtn('list', 'Everything', '#/everything', 'everything'), navBtn('user', 'My work', '#/mywork', 'mywork'), navBtn('chart-bar', 'Dashboards', '#/dash', 'dash'), navBtn('target', 'Goals', '#/goals', 'goals'), navBtn('zap', 'Sprints', '#/sprints', 'sprints'), navBtn('clock', 'Time', '#/time', 'time'), navBtn('users', 'Workload', '#/workload', 'workload')] : null,
                 favs.length ? [h('div', { class: 'sect' }, h('span', { text: 'Favorites' })), favs.map((p) => h('a', { class: 'nav fav' + (route.v === 'page' && route.id === p.id ? ' on' : ''), href: '#/p/' + p.id }, UI.pageIcon(p), h('span', { text: p.title })))] : null,
                 h('div', { class: 'sect' }, h('span', { text: 'Pages' }), h('button', { class: 'ibtn', title: 'New page', 'aria-label': 'New page', onclick: (e) => newMenu(e.currentTarget, null) }, ico('plus'))),
                 h('div', { class: 'tree', role: 'tree' }, top.length ? top.map((p) => treeRow(p, 0)) : h('p', { class: 'muted sm pad', text: 'No pages yet. Press + to add one.' })),
                 FB.allTags().length ? [h('div', { class: 'sect' }, h('span', { text: 'Tags' })), h('div', { class: 'tagcloud' }, FB.allTags().slice(0, 14).map(([t, n]) => h('a', { class: 'tagpill' + (route.v === 'tag' && decodeURIComponent(route.id) === t ? ' on' : ''), href: '#/tag/' + encodeURIComponent(t) }, '#' + t, h('small', { text: n }))))] : null),
             h('div', { class: 'sidefoot' }, navBtn('trash', 'Trash', '#/trash', 'trash', trashed ? h('small', { class: 'badge', text: trashed }) : null), navBtn('settings', 'Settings', '#/settings', 'settings'),
                 FB.cloud.mode === 'cloud' && FB.cloud.user ? h('button', { class: 'acct', onclick: (e) => acctMenu(e.currentTarget) }, h('span', { class: 'av', text: (FB.cloud.user.display || FB.cloud.user.username)[0].toUpperCase() }), h('span', { class: 'an' }, h('b', { text: FB.cloud.user.display || FB.cloud.user.username }), h('small', { text: '@' + FB.cloud.user.username })), ico('ellipsis')) : null,
-                FB.cloud.pill(), UI.timerPill()));
+                FB.cloud.pill(), UI.timerPill(), UI.trackPill ? UI.trackPill() : null));
         const ns = side.querySelector('.sidescroll'); if (ns) ns.scrollTop = st;
     }
 
