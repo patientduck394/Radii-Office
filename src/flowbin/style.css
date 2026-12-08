@@ -358,3 +358,6 @@ body.focusmode #side, body.focusmode .mobbar, body.focusmode .pbar, body.focusmo
 :root:not([data-theme="light"]) .menu { background: linear-gradient(160deg, rgba(111, 212, 47, .06), transparent 60%), var(--panel); }
 :root:not([data-theme="light"]) .menu .mitem:hover, :root:not([data-theme="light"]) .menu .mitem.on { background: rgba(111, 212, 47, .12); }
 :root[data-theme="light"] #side { background: linear-gradient(180deg, rgba(111, 212, 47, .07), transparent 45%), var(--side); } :root[data-theme="light"] .menu { background: linear-gradient(160deg, rgba(111, 212, 47, .06), transparent 60%), var(--panel); }
+/* Sidebar tabs rest at the old hover tint and get slightly less transparent on hover */
+:root:not([data-theme="light"]) .nav:not(.on) { background: rgba(111, 212, 47, .08); } :root:not([data-theme="light"]) .nav:not(.on):hover { background: rgba(111, 212, 47, .14); }
+:root[data-theme="light"] .nav:not(.on) { background: rgba(111, 212, 47, .1); } :root[data-theme="light"] .nav:not(.on):hover { background: rgba(111, 212, 47, .18); }
