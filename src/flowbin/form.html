@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Form | Flowbin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <style>
+        :root { --bg: #0a0a0a; --panel: #111; --line: #2a2a2a; --text: #f2f2f2; --muted: #8c8c8c; --accent: #6fd42f; --on: #050805; color-scheme: dark; }
+        :root[data-theme="light"] { --bg: #fff; --panel: #fff; --line: #dedede; --text: #0a0a0a; --muted: #666; --accent: #6fd42f; --on: #050805; color-scheme: light; }
+        * { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 'Inter', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif; display: grid; min-height: 100vh; place-items: start center; padding: 28px 16px; }
+        .card { width: min(560px, 100%); border: 1px solid var(--line); border-radius: 28px; padding: 28px; background: var(--panel); } h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.02em; } .muted { color: var(--muted); } form { display: grid; gap: 16px; margin-top: 18px; } label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; } label.inline { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+        input[type=text], input[type=email], input[type=url], input[type=number], input[type=date], select, textarea { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; width: 100%; } input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); border-color: var(--accent); }
+        select option { background: var(--panel); color: var(--text); } .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-weight: 500; }
+        button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 13px 22px; background: var(--accent); color: var(--on); cursor: pointer; } button:disabled { opacity: .6; } .err { color: #ff6a60; min-height: 20px; margin: 0; font-size: 14px; } .ok { text-align: center; padding: 26px 0; } .ok h2 { margin: 0 0 6px; } .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; } .foot { text-align: center; margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+    </style>
+</head>
+<body>
+<div class="card" id="card"><p class="muted">Loading...</p></div>
+<script>
+(function () {
+    var token = location.pathname.replace(/^\/f\//, '').replace(/\/$/, ''); var card = document.getElementById('card');
+    if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light';
+    function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+    fetch('/api/form/' + encodeURIComponent(token)).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Not found'); return d; }); }).then(function (def) {
+        document.title = def.title + ' | Flowbin'; card.textContent = ''; card.append(el('h1', '', def.title)); if (def.intro) card.append(el('p', 'muted', def.intro));
+        var form = el('form'); var inputs = {};
+        def.fields.forEach(function (f) {
+            var lab = el('label'); lab.append(document.createTextNode(f.name)); var inp;
+            if (f.type === 'checkbox') { lab.className = 'inline'; lab.textContent = ''; inp = el('input'); inp.type = 'checkbox'; lab.append(inp, document.createTextNode(f.name)); }
+            else if (f.type === 'select' || f.type === 'status') { inp = el('select'); inp.append(new Option('Choose...', '')); (f.options || []).forEach(function (o) { inp.append(new Option(o, o)); }); lab.append(inp); }
+            else if (f.type === 'multi') { var box = el('div', 'chips'); inp = { get: function () { return [].slice.call(box.querySelectorAll('input:checked')).map(function (c) { return c.value; }); } }; (f.options || []).forEach(function (o) { var l = el('label'); var c = el('input'); c.type = 'checkbox'; c.value = o; l.append(c, document.createTextNode(o)); box.append(l); }); lab.append(box); }
+            else if (f.type === 'text' && /note|message|comment|description|detail/i.test(f.name)) { inp = el('textarea'); inp.rows = 4; lab.append(inp); }
+            else { inp = el('input'); inp.type = f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'url' ? 'url' : 'text'; if (f.type === 'number') inp.step = 'any'; lab.append(inp); }
+            inputs[f.id] = { f: f, inp: inp }; form.append(lab);
+        });
+        var hp = el('input', 'hp'); hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; form.append(hp);
+        var err = el('p', 'err'); var btn = el('button', '', 'Submit'); btn.type = 'submit'; form.append(err, btn);
+        form.addEventListener('submit', function (e) {
+            e.preventDefault(); err.textContent = ''; btn.disabled = true; var values = {};
+            Object.keys(inputs).forEach(function (id) { var o = inputs[id]; values[id] = o.f.type === 'checkbox' ? o.inp.checked : o.f.type === 'multi' ? o.inp.get() : o.inp.value; });
+            fetch('/api/form/' + encodeURIComponent(token), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ values: values, hp: hp.value }) }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Something went wrong'); }); }).then(function () {
+                card.textContent = ''; var ok = el('div', 'ok'); ok.append(el('h2', '', 'Thank you'), el('p', 'muted', 'Your response was sent.')); var again = el('button', '', 'Send another'); again.onclick = function () { location.reload(); }; ok.append(again); card.append(ok);
+            }).catch(function (x) { err.textContent = x.message; btn.disabled = false; });
+        });
+        card.append(form, el('p', 'foot', 'Powered by Flowbin'));
+    }).catch(function (e) { card.textContent = ''; card.append(el('h1', '', 'This form is not available'), el('p', 'muted', e.message)); });
+})();
+</script>
+</body>
+</html>

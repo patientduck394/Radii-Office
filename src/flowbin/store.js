@@ -11,7 +11,7 @@
     const subs = new Set();
     const emit = (kind, info) => { subs.forEach((f) => { try { f(kind, info); } catch (e) { console.error(e); } }); };
 
-    const PROP_TYPES = ['title', 'text', 'number', 'select', 'multi', 'status', 'date', 'checkbox', 'url', 'email', 'formula'];
+    const PROP_TYPES = ['title', 'text', 'number', 'select', 'multi', 'status', 'date', 'checkbox', 'url', 'email', 'formula', 'relation', 'rollup'];
     const STATUS_DEFAULT = [{ name: 'To do', color: 'gray' }, { name: 'Doing', color: 'blue' }, { name: 'Done', color: 'green' }];
     const COLORS = ['gray', 'blue', 'green', 'orange', 'red', 'purple', 'pink', 'yellow'];
 
@@ -120,6 +120,8 @@
             p.options = opts;
         }
         if (type === 'formula') p.expr = String(o.expr || '');
+        if (type === 'relation') p.db = String(o.db || '');
+        if (type === 'rollup') { p.rel = String(o.rel || ''); p.target = String(o.target || ''); p.fn = ['count', 'sum', 'avg', 'min', 'max', 'list', 'percent'].includes(o.fn) ? o.fn : 'count'; }
         return p;
     }
     function createDatabase(o) {
@@ -160,7 +162,12 @@
     function coerce(db, prop, v) {
         if (v === undefined) return undefined;
         switch (prop.type) {
-            case 'formula': return undefined;
+            case 'formula': case 'rollup': return undefined;
+            case 'relation': {
+                const t = get(prop.db); if (!t || t.type !== 'database') return [];
+                const arr = Array.isArray(v) ? v : String(v == null ? '' : v).split(/\s*;\s*|\s*,\s*/).filter(Boolean);
+                return arr.map((x) => { const q = String(x).toLowerCase(); const r = t.rows.find((y) => y.id === x) || t.rows.find((y) => String(y.cells.title).toLowerCase() === q); return r ? r.id : null; }).filter(Boolean);
+            }
             case 'title': case 'text': case 'url': case 'email': return v == null ? '' : String(v);
             case 'number': { if (v === '' || v == null) return null; const n = Number(String(v).replace(/[, ]/g, '')); return isNaN(n) ? null : n; }
             case 'checkbox': return v === true || /^(true|yes|y|1|done|checked|x)$/i.test(String(v));
@@ -184,7 +191,7 @@
             const r = { id: uid('r'), cells: {}, body: '', created: now(), updated: now() };
             const src = item && item.cells ? item.cells : item || {};
             for (const [k, v] of Object.entries(src)) { if (k === 'body' || k === '_body') { r.body = String(v); continue; } const p = propBy(db, k) || (k.toLowerCase() === 'title' || k.toLowerCase() === 'name' ? db.props[0] : null); if (p) r.cells[p.id] = coerce(db, p, v); }
-            for (const p of db.props) if (r.cells[p.id] === undefined) r.cells[p.id] = p.type === 'checkbox' ? false : p.type === 'multi' ? [] : p.type === 'number' ? null : '';
+            for (const p of db.props) if (r.cells[p.id] === undefined) r.cells[p.id] = p.type === 'checkbox' ? false : p.type === 'multi' || p.type === 'relation' ? [] : p.type === 'number' ? null : '';
             if (!r.cells.title) r.cells.title = r.cells.title || '';
             for (const p of db.props) if (p.type === 'status' && !r.cells[p.id] && p.options[0]) r.cells[p.id] = p.options[0].name;
             db.rows.push(r); out.push(r);

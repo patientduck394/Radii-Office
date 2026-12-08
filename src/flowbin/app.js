@@ -23,7 +23,7 @@
         main.textContent = ''; main.scrollTop = 0;
         const views = { home: homeView, page: pageView, workflows: () => UI.workflowsView(), files: filesView, trash: trashView, settings: settingsView, activity: () => UI.activityView(), team: () => UI.teamView(), graph: () => UI.graphView(), tag: () => UI.tagView(decodeURIComponent(route.id)) };
         main.append(views[route.v]());
-        drawSide(); UI.setChatPage && UI.setChatPage(route.v === 'page' ? route.id : null); FB.cloud.setPage(route.v === 'page' ? route.id : null); if (route.v !== 'page' || !editing[route.id]) FB.cloud.setEditing(false);
+        drawSide(); FB.cloud.setPage(route.v === 'page' ? route.id : null); if (route.v !== 'page' || !editing[route.id]) FB.cloud.setEditing(false);
         document.title = (route.v === 'page' ? FB.get(route.id).title + ' · ' : route.v === 'home' ? '' : route.v[0].toUpperCase() + route.v.slice(1) + ' · ') + 'Flowbin';
         document.body.classList.remove('sideopen');
     }
@@ -80,7 +80,7 @@
             UI.wsSwitcher() || document.createComment(''),
             h('div', { class: 'navs' },
                 h('button', { class: 'nav srch', onclick: () => UI.palette() }, ico('search'), h('span', { text: 'Search' }), h('kbd', { text: 'Ctrl K' })),
-                navBtn('home', 'Overview', '#/', 'home'), h('button', { class: 'nav aib', onclick: () => UI.toggleChat() }, ico('sparkles'), h('span', { text: 'Flowbin AI' }), h('kbd', { text: 'Ctrl J' })),
+                navBtn('home', 'Overview', '#/', 'home'),
                 navBtn('list-checks', 'Tasks', '#/tasks', 'tasks'), navBtn('workflow', 'Workflows', '#/workflows', 'workflows'), navBtn('folder', 'Files', '#/files', 'files'), navBtn('git-branch', 'Graph', '#/graph', 'graph'),
                 FB.cloud.mode === 'cloud' ? [navBtn('bell', 'Activity', '#/activity', 'activity', FB.cloud.unread ? h('small', { class: 'badge', text: FB.cloud.unread > 99 ? '99+' : FB.cloud.unread }) : null), navBtn('users', 'Team', '#/team', 'team')] : null),
             h('div', { class: 'sidescroll' },
@@ -135,7 +135,8 @@
         const recent = Object.values(FB.pages()).filter((p) => !p.trashed && p.kind !== 'tasks').sort((a, b) => b.updated - a.updated).slice(0, 6);
         const sec = (title, tasks, empty) => h('section', { class: 'card' }, h('h3', { text: title }), tasks.length ? tasks.slice(0, 8).map((r) => taskRow(db, r)) : h('p', { class: 'muted sm', text: empty }));
         el.append(h('div', { class: 'hero' }, h('h1', { text: greet }), h('p', { class: 'muted', text: now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + ' · ' + open.length + ' open tasks' })),
-            h('div', { class: 'quickrow' }, quick, h('button', { class: 'btn pri', onclick: addTask }, ico('plus'), 'Add'), h('button', { class: 'btn', onclick: () => UI.openChat('', true) }, ico('sparkles'), 'Ask AI')),
+            h('div', { class: 'quickrow' }, quick, h('button', { class: 'btn pri', onclick: addTask }, ico('plus'), 'Add')),
+            (() => { const favs = Object.values(FB.pages()).filter((p) => p.favorite && !p.trashed).slice(0, 8); return favs.length ? h('div', { class: 'pinned' }, h('h3', { text: 'Pinned' }), h('div', { class: 'pgrid' }, favs.map((p) => h('a', { class: 'pintile', href: '#/p/' + p.id }, h('span', { class: 'pc', style: p.cover ? FB.coverStyle(p.cover) : '' }), h('span', { class: 'pt' }, UI.pageIcon(p), h('b', { text: p.title })))))) : document.createComment(''); })(),
             h('div', { class: 'cols' }, h('div', { class: 'col' }, sec('Today and overdue', todayT, 'Nothing due. Enjoy the calm.'), sec('This week', weekT, 'Nothing coming up this week.'), someday.length ? sec('No date', someday, '') : null),
                 h('div', { class: 'col' }, h('section', { class: 'card' }, h('h3', { text: 'Recent pages' }), recent.length ? recent.map((p) => h('a', { class: 'rpage', href: '#/p/' + p.id }, UI.pageIcon(p), h('span', { text: p.title }), h('small', { text: UI.ago(p.updated) }))) : h('p', { class: 'muted sm', text: 'No pages yet.' })),
                     h('section', { class: 'card' }, h('h3', { text: 'Workflows' }), FB.workflows().length ? FB.workflows().slice(0, 4).map((w) => h('a', { class: 'rpage', href: '#/workflows' }, ico('workflow'), h('span', { text: w.name }), h('small', { text: w.enabled === false ? 'off' : FB.workflowsApi.triggerText(w.trigger) }))) : h('p', { class: 'muted sm', text: 'No workflows yet. Ask the AI to build one.' })),
@@ -152,7 +153,7 @@
         ['Callout: note', 'info', '::note Note\n\n::end\n', 'A blue box'], ['Callout: tip', 'lightbulb', '::tip Tip\n\n::end\n', 'A green box'], ['Callout: warning', 'alert-triangle', '::warning Careful\n\n::end\n', 'An orange box'],
         ['Code block', 'code', '```\n\n```\n', 'Code with a fence'], ['Columns', 'columns-3', '::columns 2\nLeft\n|||\nRight\n::end\n', 'Side by side'], ['Accordion', 'chevron-down', '::accordion\n@item Question\nAnswer\n::end\n', 'Click to open'],
         ['Agenda', 'clock', '::agenda\n- 09:00 Topic (10 min)\n::end\n', 'Timed list'], ['Table of contents', 'list', '::toc 3 Contents\n', 'Links to headings'], ['Today\'s date', 'calendar', '::date\n', 'Writes today\'s date'],
-        ['Link to a page', 'link', '@@page', 'Pick a page to link'], ['Embed a database', 'table', '@@db', 'Show a database here'], ['Write with AI', 'sparkles', '@@ai', 'Ask the assistant']
+        ['Link to a page', 'link', '@@page', 'Pick a page to link'], ['Embed a database', 'table', '@@db', 'Show a database here']
     ];
     function splitBody(body) {
         const out = []; let last = 0; const re = /^[ \t]*::flowbin-db\{([^}|]+)(?:\|([^}]*))?\}[ \t]*$/gm; let m;
@@ -195,10 +196,9 @@
         const bar = h('div', { class: 'pbar' }, h('nav', { class: 'crumbs', 'aria-label': 'Breadcrumb' }, trail.map((t, i) => [i ? h('span', { class: 'cs', text: '/' }) : null, h('a', { href: '#/p/' + t.id, text: t.title })])), h('span', { class: 'grow' }), UI.faces(p.id), ro ? h('span', { class: 'tagc c-gray', text: 'View only' }) : null,
             p.trashed ? h('button', { class: 'btn sm pri', onclick: () => { FB.restorePage(p.id); show(); } }, 'Restore') : [
                 p.type === 'page' && !ro && !p.locked ? h('button', { class: 'btn sm' + (isEdit ? ' pri' : ''), onclick: () => { if (isEdit) delete editing[p.id]; else editing[p.id] = true; show(); } }, ico(isEdit ? 'check' : 'pencil'), isEdit ? 'Done' : 'Edit') : null,
-                h('button', { class: 'btn sm', onclick: () => UI.openChat(p.type === 'page' ? 'On this page: ' : 'For this database: ', true) }, ico('sparkles'), 'Ask AI'),
                 h('button', { class: 'ibtn', title: p.favorite ? 'Remove from favorites' : 'Add to favorites', 'aria-label': 'Favorite', onclick: () => { FB.updatePage(p.id, { favorite: !p.favorite }); show(); } }, ico('star', p.favorite ? 'filled' : '')),
                 h('button', { class: 'ibtn', title: 'More', 'aria-label': 'More', onclick: (e) => pageMenu(e.currentTarget, p) }, ico('ellipsis'))]);
-        el.append(bar, h('div', { class: 'phead' }, iconBtn, title)); if (p.type === 'page' || p.type === 'database') el.append(UI.tagBar(p));
+        el.append(bar); if (p.cover) el.append(h('div', { class: 'pcover', style: FB.coverStyle(p.cover) })); el.append(h('div', { class: 'phead' }, iconBtn, title)); if (p.type === 'page' || p.type === 'database') el.append(UI.tagBar(p));
         if (p.locked) el.append(h('div', { class: 'lockbar' }, ico('lock'), 'This page is locked. Unlock it from the ... menu to edit.'));
         if (p.view && p.view.wide) el.classList.add('wide'); if (p.view && p.view.font) el.classList.add('font-' + p.view.font);
         if (p.type === 'database') {
@@ -236,14 +236,13 @@
         const tb = (icon, title, fn) => h('button', { class: 'ibtn', title, 'aria-label': title, onmousedown: (e) => e.preventDefault(), onclick: fn }, icon[0] === '=' ? h('b', { class: 'tbt', text: icon.slice(1) }) : ico(icon));
         const tools = h('div', { class: 'etools' }, tb('=B', 'Bold', () => wrap('**', '**')), tb('italic', 'Italic', () => wrap('*', '*')), tb('highlighter', 'Highlight', () => wrap('==', '==')), tb('code', 'Code', () => wrap('`', '`')), tb('link', 'Link', () => wrap('[', '](https://)')), h('i', { class: 'vsep' }),
             tb('=H1', 'Heading 1', () => linePrefix('# ')), tb('=H2', 'Heading 2', () => linePrefix('## ')), tb('list', 'Bullet list', () => linePrefix('- ')), tb('list-checks', 'Checklist', () => insert('\n- [ ] \n')), tb('quote', 'Quote', () => linePrefix('> ')), tb('table', 'Table', () => insert('\n| Column | Column |\n|---|---|\n|  |  |\n')), h('i', { class: 'vsep' }),
-            h('button', { class: 'btn sm', onmousedown: (e) => e.preventDefault(), onclick: (e) => UI.menu(e.currentTarget, SNIPS.map((s) => ({ label: s[0], icon: s[1], sub: s[3], onclick: () => applySnip(s) }))) }, ico('plus'), 'Insert'), h('button', { class: 'btn sm', onmousedown: (e) => e.preventDefault(), onclick: (e) => UI.aiWriteMenu(e.currentTarget, ta, p) }, ico('sparkles'), 'AI writing'), h('button', { class: 'btn sm', onmousedown: (e) => e.preventDefault(), onclick: () => UI.openChat('Improve and tidy up this page: ', true) }, ico('bot'), 'Ask the assistant'));
+            h('button', { class: 'btn sm', onmousedown: (e) => e.preventDefault(), onclick: (e) => UI.menu(e.currentTarget, SNIPS.map((s) => ({ label: s[0], icon: s[1], sub: s[3], onclick: () => applySnip(s) }))) }, ico('plus'), 'Insert'));
         let slash = null;
         const closeSlash = () => { if (slash) { slash.el.remove(); slash = null; } };
         function applySnip(s, fromSlash) {
             if (fromSlash) { const e = ta.selectionStart; ta.setRangeText('', fromSlash, e, 'end'); }
             if (s[2] === '@@page') { const pages = Object.values(FB.pages()).filter((x) => !x.trashed && x.id !== p.id); UI.menu(tools, pages.slice(0, 40).map((x) => ({ label: x.title, icon: x.type === 'database' ? 'table' : 'file', onclick: () => insert('[[' + x.title + ']]') }))); }
             else if (s[2] === '@@db') { const dbs = Object.values(FB.pages()).filter((x) => x.type === 'database' && !x.trashed); UI.menu(tools, dbs.length ? dbs.map((d) => ({ label: d.title, icon: 'table', onclick: () => insert('\n::flowbin-db{' + d.id + '}\n') })) : [{ label: 'No databases yet', disabled: true }]); }
-            else if (s[2] === '@@ai') UI.openChat('Write here on this page: ', true);
             else insert(s[2]);
         }
         const slashUpdate = () => {
@@ -328,21 +327,13 @@
     }
     if (mq && mq.addEventListener) mq.addEventListener('change', () => { if (localStorage.getItem('flowbin_theme') === 'system') applyTheme(); });
     function settingsView() {
-        const el = h('div', { class: 'screen settings' }); const ai = FB.agent; const cfg = ai.cfg();
-        const key = h('input', { class: 'inp', type: 'password', value: cfg.key, placeholder: 'sk-ant-...', autocomplete: 'off', 'aria-label': 'Claude API key', onchange: (e) => ai.set({ key: e.target.value.trim() }) });
-        const status = h('span', { class: 'muted sm' });
+        const el = h('div', { class: 'screen settings' });
         const sec = (title, desc, ...kids) => h('section', { class: 'card setc' }, h('h3', { text: title }), desc ? h('p', { class: 'muted sm', text: desc }) : null, ...kids);
         const row = (label, ctl, note) => h('label', { class: 'srow' }, h('span', {}, h('b', { text: label }), note ? h('small', { class: 'muted', text: note }) : null), ctl);
         const theme = localStorage.getItem('flowbin_theme') || 'dark';
         const usage = (() => { try { return (localStorage.getItem('flowbin_workspace_v1') || '').length; } catch (e) { return 0; } })();
         el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Settings' }))),
             accountSection(sec, row),
-            sec('AI assistant', 'Flowbin AI uses Claude. Your key stays in this browser and is sent only to Anthropic when you chat.',
-                row('Claude API key', h('div', { class: 'row gap grow' }, key, h('button', { class: 'btn', onclick: async (e) => { ai.set({ key: key.value.trim() }); status.textContent = 'Testing...'; try { await ai.test(); status.textContent = 'Works.'; status.className = 'okt sm'; UI.refreshChat(); } catch (err) { status.textContent = err.message; status.className = 'bad sm'; } } }, 'Test')), 'Create one at console.anthropic.com'), h('div', { class: 'row' }, status),
-                row('Model', h('select', { class: 'sel', onchange: (e) => ai.set({ model: e.target.value }) }, ai.MODELS.map((m) => h('option', { value: m.id, selected: m.id === cfg.model, text: m.name + ' (' + m.note + ')' })))),
-                row('Deleting', h('select', { class: 'sel', onchange: (e) => ai.set({ mode: e.target.value }) }, [['ask-delete', 'Ask me before the AI deletes anything'], ['auto', 'Let the AI delete without asking']].map(([k, n]) => h('option', { value: k, selected: cfg.mode === k, text: n }))), 'Deleted pages go to the Trash either way'),
-                row('Steps per request', h('input', { class: 'inp sm', type: 'number', min: 3, max: 60, value: cfg.maxSteps, onchange: (e) => ai.set({ maxSteps: Math.max(3, Math.min(60, +e.target.value || 30)) }) }), 'How many tool calls the AI may make before it stops'),
-                row('API address', h('input', { class: 'inp', value: cfg.base, onchange: (e) => ai.set({ base: e.target.value.trim() || 'https://api.anthropic.com' }) }), 'Leave as is unless you use your own proxy')),
             sec('Reminders', 'Flowbin reminds you about tasks that are due while it is open (after 9:00 each day).', row('Desktop notifications', h('button', { class: 'btn sm', onclick: () => FB.reminders.ask() }, 'Turn on notifications'), (root.Notification ? 'Currently: ' + Notification.permission : 'Not supported here'))),
             sec('Appearance', '', row('Theme', h('select', { class: 'sel', onchange: (e) => { localStorage.setItem('flowbin_theme', e.target.value); applyTheme(); } }, [['dark', 'Dark'], ['light', 'Light'], ['system', 'Match my device']].map(([k, n]) => h('option', { value: k, selected: theme === k, text: n }))))),
             sec('Your data', 'Everything is saved in this browser (' + (usage / 1024).toFixed(0) + ' KB used). Export a backup now and then.',
@@ -358,15 +349,15 @@
     // ---------- search / command palette ----------
     UI.palette = function (initial) {
         const inp = h('input', { class: 'palin', placeholder: 'Search pages, rows and files, or type a command...', 'aria-label': 'Search', value: initial || '' }); const res = h('div', { class: 'palres', role: 'listbox' }); let items = [], sel = 0;
-        const cmds = [['file-plus', 'New page', () => { const p = FB.createPage({}); editing[p.id] = true; go('#/p/' + p.id); }], ['table', 'New database', () => { const d = FB.createDatabase({ title: 'Untitled database', properties: [{ name: 'Status', type: 'status' }, { name: 'Date', type: 'date' }] }); go('#/p/' + d.id); }], ['sparkles', 'Ask Flowbin AI', () => UI.openChat('', true)], ['list-checks', 'Quick add a task', () => quickTask()], ['workflow', 'Workflows', () => go('#/workflows')], ['folder', 'Files', () => go('#/files')], ['settings', 'Settings', () => go('#/settings')], ['home', 'Overview', () => go('#/')], ['trash', 'Trash', () => go('#/trash')], ['git-branch', 'Graph of pages', () => go('#/graph')], ['layout-grid', 'Browse templates', () => UI.templateGallery(null)], ['upload', 'Import files', () => UI.importDialog(null)], ['download', 'Export everything as ZIP', () => UI.exportZip()], ['clock', 'Focus timer', () => UI.focusTimer()], ['sun', 'Switch theme (dark and light)', () => { localStorage.setItem('flowbin_theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyTheme(); }], ['info', 'Keyboard shortcuts', () => UI.shortcuts()]];
+        const cmds = [['file-plus', 'New page', () => { const p = FB.createPage({}); editing[p.id] = true; go('#/p/' + p.id); }], ['table', 'New database', () => { const d = FB.createDatabase({ title: 'Untitled database', properties: [{ name: 'Status', type: 'status' }, { name: 'Date', type: 'date' }] }); go('#/p/' + d.id); }], ['list-checks', 'Quick add a task', () => quickTask()], ['workflow', 'Workflows', () => go('#/workflows')], ['folder', 'Files', () => go('#/files')], ['settings', 'Settings', () => go('#/settings')], ['home', 'Overview', () => go('#/')], ['trash', 'Trash', () => go('#/trash')], ['git-branch', 'Graph of pages', () => go('#/graph')], ['layout-grid', 'Browse templates', () => UI.templateGallery(null)], ['upload', 'Import files', () => UI.importDialog(null)], ['download', 'Export everything as ZIP', () => UI.exportZip()], ['clock', 'Focus timer', () => UI.focusTimer()], ['sun', 'Switch theme (dark and light)', () => { localStorage.setItem('flowbin_theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyTheme(); }], ['info', 'Keyboard shortcuts', () => UI.shortcuts()]];
         const m = UI.modal('Search', h('div', {}, inp, res), { nofocus: false });
         m.box.classList.add('palette');
         const draw = () => {
             const q = inp.value.trim(); items = [];
-            if (q) FB.search(q, 12).forEach((r) => items.push({ icon: r.kind === 'row' ? 'table' : r.kind === 'file' ? 'file' : r.kind === 'database' ? 'table' : 'file', text: r.title, sub: r.kind === 'row' ? 'row in ' + r.in : r.snippet || r.kind, run: () => { r.kind === 'file' ? go('#/files') : r.kind === 'row' ? go('#/p/' + r.db) : go('#/p/' + r.id); } }));
+            if (q && /^#\S+$/.test(q)) { const tg = q.slice(1).toLowerCase(); Object.values(FB.pages()).filter((x) => !x.trashed && (x.tags || []).some((t2) => t2.startsWith(tg))).slice(0, 12).forEach((x) => items.push({ icon: x.type === 'database' ? 'table' : 'file', text: x.title, sub: '#' + (x.tags || []).join(' #'), run: () => go('#/p/' + x.id) })); }
+            else if (q) { let qq = q, only = ''; const tm = /\btype:(page|database|file|row)\b/i.exec(qq); if (tm) { only = tm[1].toLowerCase(); qq = qq.replace(tm[0], '').trim(); } FB.search(qq || ' ', 30).filter((r) => !only || r.kind === only).slice(0, 12).forEach((r) => items.push({ icon: r.kind === 'row' ? 'table' : r.kind === 'file' ? 'file' : r.kind === 'database' ? 'table' : 'file', text: r.title, sub: r.kind === 'row' ? 'row in ' + r.in : r.snippet || r.kind, run: () => { r.kind === 'file' ? go('#/files') : r.kind === 'row' ? go('#/p/' + r.db) : go('#/p/' + r.id); } })); }
             else Object.values(FB.pages()).filter((p) => !p.trashed).sort((a, b) => b.updated - a.updated).slice(0, 6).forEach((p) => items.push({ icon: p.type === 'database' ? 'table' : 'file', text: p.title, sub: 'recent', run: () => go('#/p/' + p.id) }));
             cmds.filter((c) => !q || c[1].toLowerCase().includes(q.toLowerCase())).forEach((c) => items.push({ icon: c[0], text: c[1], sub: 'command', run: c[2] }));
-            if (q) items.push({ icon: 'sparkles', text: 'Ask AI: ' + q, sub: 'send to the assistant', run: () => UI.openChat(q) });
             sel = Math.min(sel, items.length - 1); res.textContent = '';
             items.forEach((it, i) => res.append(h('button', { class: 'palr' + (i === sel ? ' on' : ''), role: 'option', onclick: () => { m.close(); it.run(); } }, ico(it.icon), h('span', { text: it.text }), h('small', { text: it.sub }))));
         };
@@ -385,7 +376,6 @@
     document.addEventListener('keydown', (e) => {
         const mod = e.ctrlKey || e.metaKey; const k = e.key.toLowerCase();
         if (mod && k === 'k') { e.preventDefault(); UI.palette(); }
-        else if (mod && k === 'j') { e.preventDefault(); UI.toggleChat(); }
         else if (mod && e.altKey && k === 'n') { e.preventDefault(); const p = FB.createPage({}); editing[p.id] = true; go('#/p/' + p.id); }
         else if (mod && e.shiftKey && k === 't') { e.preventDefault(); quickTask(); }
         else if (mod && k === 'e' && route.v === 'page' && FB.get(route.id) && FB.get(route.id).type === 'page') { e.preventDefault(); if (editing[route.id]) delete editing[route.id]; else editing[route.id] = true; show(); }
@@ -396,12 +386,11 @@
     async function boot() {
         applyTheme(); await FB.cloud.start(); FB.load();
         const app = h('div', { id: 'app' }); side = h('nav', { id: 'side', 'aria-label': 'Sidebar' }); main = h('main', { id: 'main' });
-        const top = h('div', { class: 'mobbar' }, h('button', { class: 'ibtn', 'aria-label': 'Menu', onclick: () => document.body.classList.toggle('sideopen') }, ico('menu')), h('b', { text: 'Flowbin' }), h('span', { class: 'grow' }), h('button', { class: 'ibtn', 'aria-label': 'Search', onclick: () => UI.palette() }, ico('search')), h('button', { class: 'ibtn', 'aria-label': 'AI', onclick: () => UI.toggleChat() }, ico('sparkles')));
-        app.append(top, side, main, UI.buildChat(), h('button', { class: 'showside ibtn', title: 'Show the sidebar', 'aria-label': 'Show the sidebar', onclick: () => document.body.classList.remove('sidehid') }, ico('panel-left')), h('div', { class: 'scrim', onclick: () => document.body.classList.remove('sideopen') }));
+        const top = h('div', { class: 'mobbar' }, h('button', { class: 'ibtn', 'aria-label': 'Menu', onclick: () => document.body.classList.toggle('sideopen') }, ico('menu')), h('b', { text: 'Flowbin' }), h('span', { class: 'grow' }), h('button', { class: 'ibtn', 'aria-label': 'Search', onclick: () => UI.palette() }, ico('search')));
+        app.append(top, side, main, h('button', { class: 'showside ibtn', title: 'Show the sidebar', 'aria-label': 'Show the sidebar', onclick: () => document.body.classList.remove('sidehid') }, ico('panel-left')), h('div', { class: 'scrim', onclick: () => document.body.classList.remove('sideopen') }));
         document.body.append(app);
         FB.subscribe((k) => { if (['page-new', 'page-edit', 'page-move', 'page-trash', 'page-restore', 'page-delete', 'restore'].includes(k)) { clearTimeout(boot._t); boot._t = setTimeout(drawSide, 40); } if (k === 'restore') show(); if (k === 'activity' || k === 'members') { clearTimeout(boot._t2); boot._t2 = setTimeout(drawSide, 60); } if (k === 'quota') UI.toast('This browser is out of room for Flowbin. Export a backup and delete some files.', { bad: true, ms: 8000 }); });
         FB.workflowsApi.start(); FB.cloud.ready(); FB.reminders.start();
-        try { if (localStorage.getItem('flowbin_ai_open') === '1' && innerWidth > 900) UI.toggleChat(true); } catch (e) { /* fine */ }
         show();
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { /* offline.js handles caching for the suite */ }
     }

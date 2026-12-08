@@ -9,10 +9,10 @@
         const welcome = FB.createPage({ title: 'Welcome to Flowbin', icon: 'sparkles', body:
 `# Welcome to Flowbin!
 
-Flowbin is your workspace for notes, projects and plans, with an **AI assistant** that can do the organizing for you.
+Flowbin is your workspace for notes, projects and plans, with **agents** (people's tools like Claude Code, over MCP) working beside you.
 
-::tip Try the assistant
-Press **Ctrl+J** (or the sparkle button) and say something like: *"Set up a workspace for planning my product launch"* or *"Turn these meeting notes into tasks."*
+::tip Start here
+Press **Ctrl+K** to search or run any command, type **/** while writing for blocks, and use the **+** next to Pages to start from one of 20+ templates.
 ::end
 
 ## What you can do here
@@ -31,14 +31,14 @@ Press **Ctrl+J** (or the sparkle button) and say something like: *"Set up a work
 
 **First steps**
 
-- [ ] Add your Claude API key in Settings > AI
-- [ ] Ask the assistant to set up a project
-- [ ] Make a workflow that plans your week every Monday
+- [ ] Make a project from a template
+- [ ] Add a database and try the board view
+- [ ] Invite a teammate or connect an agent
 ` });
         FB.addRows(tasks.id, [{ Name: 'Say hello to Flowbin', Due: 'today', Priority: 'Low', Project: 'Getting started' }, { Name: 'Plan this week', Due: '+1d', Priority: 'Medium', Project: 'Getting started' }]);
         FB.updatePage(welcome.id, { favorite: true });
         const ws = FB.ws(); ws.settings.welcome = welcome.id;
-        FB.saveWorkflow({ name: 'Plan my week', description: 'Every Monday morning the AI looks at your open tasks and writes a plan page.', enabled: false, trigger: { type: 'schedule', every: 'week', day: 'monday', time: '08:30' }, steps: [{ type: 'ai', prompt: 'Look at my open tasks and projects. Create a page called "Week of {{date}}" with a short plan for the week: top 3 priorities, what is overdue, and a day-by-day outline. Link tasks with checklists.' }] });
+        FB.saveWorkflow({ name: 'Plan my week', description: 'Every Monday morning a planning page and a task to review the week.', enabled: false, trigger: { type: 'schedule', every: 'week', day: 'monday', time: '08:30' }, steps: [{ type: 'create_page', title: 'Week of {{date}}', body: '## Top 3 priorities\n\n1. \n2. \n3. \n\n## Plan\n\n- [ ] ' }, { type: 'create_task', title: 'Review last week', due: 'today' }] });
     };
 
     const T = (id, name, icon, desc, make) => ({ id, name, icon, desc, make });

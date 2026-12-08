@@ -13,7 +13,6 @@
         http: ['globe', 'Call a web address', [['url', 'Address (https://...)', 'text'], ['method', 'Method (GET or POST)', 'text'], ['headers', 'Headers, one per line like Authorization: Bearer x', 'area'], ['body', 'Body (for POST)', 'area']]],
         condition: ['filter', 'Only continue if', [['left', 'Value (for example {{prev}})', 'text'], ['op', 'Condition (contains, equals, not_equals, empty, not_empty, gt, lt)', 'text'], ['right', 'Compare with', 'text']]],
         wait: ['clock', 'Wait', [['seconds', 'Seconds (up to 20)', 'text']]],
-        ai: ['sparkles', 'Ask the AI to do something', [['prompt', 'What should the AI do? (it can use every Flowbin tool)', 'area']]]
     };
     const OPMAP = { '=': 'is', '!=': 'is_not', '>': 'gt', '<': 'lt', ':': 'contains' };
     const OPBACK = { is: '=', is_not: '!=', gt: '>', lt: '<', contains: ':' };
@@ -84,7 +83,6 @@
     const EXAMPLES = [
         ['Daily check-in page', 'Every weekday at 9:00 a page for today with your open tasks.', { type: 'schedule', every: 'weekday', time: '09:00' }, [{ type: 'create_page', title: 'Check-in {{date}}', body: '## Today ({{weekday}})\n\n- [ ] Top priority\n- [ ] Second priority\n\n## Notes\n\n' }, { type: 'notify', text: 'Your check-in page for {{date}} is ready' }]],
         ['Weekly review', 'Every Friday at 16:00 a review page and a task to plan next week.', { type: 'schedule', every: 'week', day: 'friday', time: '16:00' }, [{ type: 'create_page', title: 'Weekly review {{date}}', body: '## Wins\n\n- \n\n## Misses\n\n- \n\n## Next week\n\n- [ ] ' }, { type: 'create_task', title: 'Plan next week', due: 'today', priority: 'Medium' }]],
-        ['Overdue digest (AI)', 'Every morning the AI writes a short digest of overdue and due tasks.', { type: 'schedule', every: 'day', time: '08:30' }, [{ type: 'ai', prompt: 'Look at my tasks. If anything is overdue or due today, create or update a page called "Task digest" with a short prioritized list and a suggestion for each. If nothing needs attention, do nothing.' }]],
         ['Welcome new rows', 'When a row is added to a database, add a follow-up task.', { type: 'row_added' }, [{ type: 'create_task', title: 'Follow up: {{trigger.title}}', due: '+2d' }]],
         ['Log new pages', 'Keep a running list of new pages in a file.', { type: 'page_created' }, [{ type: 'write_file', name: 'new-pages.md', content: '- {{date}} {{time}}: {{trigger.title}}\n', append: true }]],
         ['Ping a web address', 'Call a URL every hour and keep the answer in a file (only continue if it answered).', { type: 'schedule', every: 'hour', time: '09:00' }, [{ type: 'http', url: 'https://example.com', method: 'GET' }, { type: 'condition', left: '{{prev}}', op: 'not_empty', right: '' }, { type: 'write_file', name: 'ping.log', content: '{{date}} {{time}} ok\n', append: true }]]
@@ -97,9 +95,9 @@
         const draw = () => {
             el.textContent = '';
             const list = FB.workflows();
-            el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Workflows' }), h('p', { class: 'muted', text: 'Automations that run on a schedule or when something changes. The AI can build them for you.' })), h('div', { class: 'row gap' },
-                h('button', { class: 'btn', onclick: () => FB.ui.openChat('Build me a workflow that ', true) }, ico('sparkles'), 'Ask AI to build one'), h('button', { class: 'btn', onclick: () => gallery() }, ico('layout-grid'), 'Browse examples'), h('button', { class: 'btn pri', onclick: () => editor() }, ico('plus'), 'New workflow'))));
-            if (!list.length) el.append(h('div', { class: 'empty' }, ico('workflow', 'big'), h('p', { text: 'No workflows yet.' }), h('p', { class: 'muted', text: 'Try: "Every weekday at 9 create a task to check email" or "When a row is added to People, make a follow-up task".' })));
+            el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Workflows' }), h('p', { class: 'muted', text: 'Automations that run on a schedule or when something changes.' })), h('div', { class: 'row gap' },
+                h('button', { class: 'btn', onclick: () => gallery() }, ico('layout-grid'), 'Browse examples'), h('button', { class: 'btn pri', onclick: () => editor() }, ico('plus'), 'New workflow'))));
+            if (!list.length) el.append(h('div', { class: 'empty' }, ico('workflow', 'big'), h('p', { text: 'No workflows yet.' }), h('p', { class: 'muted', text: 'Try: every weekday at 9 create a task to check email, or when a row is added to People, make a follow-up task.' })));
             el.append(h('div', { class: 'wfgrid' }, list.map((w) => {
                 const on = w.enabled !== false;
                 const sw = h('button', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': String(on), 'aria-label': 'Enabled', title: on ? 'Turn off' : 'Turn on', onclick: () => { w.enabled = !on; FB.saveWorkflow(w); } }, h('i'));

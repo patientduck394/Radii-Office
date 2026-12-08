@@ -69,5 +69,14 @@
     }
     FB.formula = { evaluate, parse, FN: Object.keys(FN) };
     // the value of ANY cell as the app sees it (formula columns are computed)
-    FB.cellVal = (db, prop, row) => (prop.type === 'formula' ? evaluate(db, prop, row).value : row.cells[prop.id]);
+    // links to rows of another database show as the titles of those rows; a rollup computes from the linked rows
+    function linked(db, relProp, row) { const t = FB.get(relProp.db); if (!t || t.type !== 'database') return []; const ids = row.cells[relProp.id] || []; return ids.map((id) => t.rows.find((r) => r.id === id)).filter(Boolean); }
+    function rollup(db, prop, row) {
+        const rel = db.props.find((p) => p.id === prop.rel); if (!rel) return ''; const t = FB.get(rel.db); if (!t) return ''; const rows = linked(db, rel, row); const tp = t.props.find((p) => p.id === prop.target) || t.props[0];
+        const vals = rows.map((r) => (tp.type === 'title' ? r.cells.title : FB.cellVal(t, tp, r))); const nums = vals.map((v) => (v === '' || v == null ? NaN : Number(v))).filter((n) => !isNaN(n)); const r2 = (n) => Math.round(n * 100) / 100;
+        switch (prop.fn) { case 'count': return rows.length; case 'sum': return r2(nums.reduce((s, x) => s + x, 0)); case 'avg': return nums.length ? r2(nums.reduce((s, x) => s + x, 0) / nums.length) : ''; case 'min': return nums.length ? Math.min(...nums) : ''; case 'max': return nums.length ? Math.max(...nums) : ''; case 'percent': return rows.length ? Math.round(vals.filter(Boolean).length / rows.length * 100) + '%' : ''; case 'list': return vals.filter((v) => v !== '' && v != null).map((v) => (Array.isArray(v) ? v.join(', ') : String(v))); }
+        return '';
+    }
+    FB.cellVal = (db, prop, row) => { if (prop.type === 'formula') return evaluate(db, prop, row).value; if (prop.type === 'relation') return linked(db, prop, row).map((r) => r.cells.title || 'Untitled'); if (prop.type === 'rollup') return rollup(db, prop, row); return row.cells[prop.id]; };
+    FB.linkedRows = linked;
 })(typeof window !== 'undefined' ? window : globalThis);

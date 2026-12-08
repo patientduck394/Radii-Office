@@ -1,4 +1,4 @@
-/* Flowbin extras (Unlicense / CC0): page history, tags, outline, AI writing help, link graph, template gallery, import and export (ZIP),
+/* Flowbin extras (Unlicense / CC0): page history, tags, outline, link graph, template gallery, import and export (ZIP),
    task reminders, a focus timer, keyboard help and sharing a page to the web. */
 (function (root) {
     'use strict';
@@ -72,8 +72,9 @@
     // extra items for a page's "..." menu
     UI.extraPageMenu = function (p, redraw) {
         const v = p.view || {}; const setView = (patch) => { FB.updatePage(p.id, { view: Object.assign({}, p.view || {}, patch) }); redraw(); }; const ro = C().readOnly(); const items = [];
+        if (!ro) items.push({ sep: true }, { label: p.cover ? 'Change cover' : 'Add cover', icon: 'image', onclick: () => UI.coverDialog(p, redraw) }, { label: 'Move to...', icon: 'folder', onclick: () => UI.moveDialog(p) }, { label: 'Save as template', icon: 'layout-grid', onclick: () => FB.saveAsTemplate(p) });
         if (p.type === 'page') {
-            items.push({ sep: true }, { label: v.outline ? 'Hide outline' : 'Show outline', icon: 'list', onclick: () => setView({ outline: !v.outline }) }, { label: v.wide ? 'Normal width' : 'Full width', icon: 'expand', onclick: () => setView({ wide: !v.wide }) },
+            items.push({ label: v.outline ? 'Hide outline' : 'Show outline', icon: 'list', onclick: () => setView({ outline: !v.outline }) }, { label: v.wide ? 'Normal width' : 'Full width', icon: 'expand', onclick: () => setView({ wide: !v.wide }) },
                 { label: 'Font: ' + (v.font === 'serif' ? 'Serif' : v.font === 'mono' ? 'Mono' : 'Sans') + ' (change)', icon: 'type', onclick: () => setView({ font: v.font === 'serif' ? 'mono' : v.font === 'mono' ? '' : 'serif' }) });
             if (!ro) items.push({ label: p.locked ? 'Unlock page' : 'Lock page', icon: 'lock', onclick: () => { FB.updatePage(p.id, { locked: !p.locked }); redraw(); } });
             items.push({ label: 'Version history', icon: 'clock', onclick: () => UI.historyDialog(p.id, redraw) });
@@ -83,37 +84,34 @@
         return items;
     };
 
-    // ============ AI writing help in the editor ============
-    const AI_ACTIONS = [
-        ['Improve writing', 'sparkles', 'Improve the writing: clearer, tighter and more natural. Keep the meaning, the facts and the Keydown formatting.', 'replace'],
-        ['Fix spelling and grammar', 'check', 'Fix spelling, grammar and punctuation only. Change nothing else.', 'replace'],
-        ['Make shorter', 'minus', 'Make this shorter while keeping every important point.', 'replace'],
-        ['Make longer', 'plus', 'Expand this with useful detail and examples. Keep the same style.', 'replace'],
-        ['Simplify', 'type', 'Rewrite in plain, simple language.', 'replace'],
-        ['Translate...', 'globe', 'Translate this to {LANG}. Keep the formatting.', 'replace'],
-        ['Summarize', 'list', 'Summarize this in a short "TL;DR" followed by 3 to 5 bullet points.', 'below'],
-        ['Continue writing', 'pencil', 'Continue writing from where this text ends, in the same voice and format. Write only the continuation.', 'below'],
-        ['Turn into a checklist', 'list-checks', 'Turn this into a checklist of concrete actions, one per line, written as "- [ ] action".', 'below'],
-        ['Extract action items', 'list-checks', 'List every action item in this text as "- [ ] action (owner, due date if mentioned)".', 'below'],
-        ['Explain simply', 'lightbulb', 'Explain this simply, as if to a new teammate.', 'below']
-    ];
-    UI.aiWriteMenu = function (anchor, ta, p) {
-        if (!FB.agent.hasKey()) return UI.toast('Add your Claude API key in Settings to use AI writing help.', { bad: true });
-        UI.menu(anchor, AI_ACTIONS.map((a) => ({ label: a[0], icon: a[1], onclick: async () => {
-            let inst = a[2]; if (a[0].startsWith('Translate')) { const lang = await UI.ask('Translate to', 'Language', 'Spanish', 'Translate'); if (!lang) return; inst = inst.replace('{LANG}', lang); }
-            const s0 = ta.selectionStart, e0 = ta.selectionEnd; const hasSel = e0 > s0; const text = hasSel ? ta.value.slice(s0, e0) : ta.value; if (!text.trim()) return UI.toast('Write something first.', { bad: true });
-            const toast = h('div', { class: 'aiwork' }, ico('sparkles'), 'AI is working...'); document.body.append(toast);
-            try {
-                const out = await FB.agent.complete('You are an editor inside a notes app. The text uses Keydown (markdown-like: # headings, **bold**, - lists, - [ ] checklists, ::note blocks, | tables |). ' + inst + ' Reply with ONLY the resulting text, no preface and no code fence.', text, 3500);
-                toast.remove(); aiResult(a, out, ta, hasSel, s0, e0);
-            } catch (err) { toast.remove(); UI.toast(err.message, { bad: true }); }
-        } })));
+
+    // ============ page covers ============
+    const GRADS = [['Froggy', 'linear-gradient(135deg, #6fd42f 0%, #1f5d00 100%)'], ['Night', 'linear-gradient(135deg, #1a1a1a 0%, #050505 100%)'], ['Mist', 'linear-gradient(135deg, #f4f4f4 0%, #c4c4c4 100%)'], ['Lime glow', 'radial-gradient(circle at 20% 20%, #8be84e, #0a0a0a 70%)'], ['Steel', 'linear-gradient(135deg, #8c8c8c 0%, #262626 100%)'], ['Sun', 'linear-gradient(135deg, #e0b340 0%, #6fd42f 100%)']];
+    FB.coverStyle = (c) => (!c ? '' : c.kind === 'image' ? 'background-image:url("' + String(c.value).replace(/"/g, '%22') + '");background-size:cover;background-position:center' : 'background:' + c.value);
+    UI.coverDialog = function (p, redraw) {
+        const url = h('input', { class: 'inp', placeholder: 'Paste a picture address (https://...)', 'aria-label': 'Picture address' });
+        const sw = h('div', { class: 'coverpick' }, GRADS.map(([n, g]) => h('button', { class: 'coversw', title: n, 'aria-label': n, style: 'background:' + g, onclick: () => { FB.updatePage(p.id, { cover: { kind: 'gradient', value: g } }); m.close(); redraw(); } })));
+        const m = UI.modal('Page cover', h('div', { class: 'form' }, sw, url), { footer: (close) => [p.cover ? h('button', { class: 'btn danger', text: 'Remove cover', onclick: () => { FB.updatePage(p.id, { cover: null }); close(); redraw(); } }) : null, h('span', { class: 'grow' }), h('button', { class: 'btn', text: 'Cancel', onclick: close }), h('button', { class: 'btn pri', text: 'Use picture', onclick: () => { const u = url.value.trim(); if (!/^https:\/\//i.test(u)) return UI.toast('Use an https:// picture address.', { bad: true }); FB.updatePage(p.id, { cover: { kind: 'image', value: u } }); close(); redraw(); } })] });
     };
-    function aiResult(a, out, ta, hasSel, s0, e0) {
-        const box = h('textarea', { class: 'inp area', rows: 12, 'aria-label': 'AI result' }); box.value = out;
-        const apply = (mode) => { const v = box.value; if (mode === 'replace') { if (hasSel) ta.setRangeText(v, s0, e0, 'select'); else ta.value = v; } else if (mode === 'below') { const at = hasSel ? e0 : ta.value.length; ta.setRangeText('\n\n' + v + '\n', at, at, 'end'); } ta.dispatchEvent(new Event('input')); };
-        UI.modal(a[0], box, { wide: true, footer: (close) => [h('button', { class: 'btn', onclick: () => { try { navigator.clipboard.writeText(box.value); UI.toast('Copied.'); } catch (e) { /* fine */ } } }, 'Copy'), h('span', { class: 'grow' }), h('button', { class: 'btn', text: 'Cancel', onclick: close }), h('button', { class: 'btn' + (a[3] === 'below' ? ' pri' : ''), text: 'Insert below', onclick: () => { apply('below'); close(); } }), h('button', { class: 'btn' + (a[3] === 'replace' ? ' pri' : ''), text: hasSel ? 'Replace selection' : 'Replace page text', onclick: () => { apply('replace'); close(); } })] });
-    }
+    // ============ move a page ============
+    UI.moveDialog = function (p) {
+        const bad = new Set([p.id].concat(FB.descendants(p.id))); const q = h('input', { class: 'inp', placeholder: 'Search pages', 'aria-label': 'Search pages' }); const list = h('div', { class: 'vlist movelist' });
+        const m = UI.modal('Move "' + p.title + '"', h('div', {}, q, list));
+        const draw = () => { list.textContent = ''; const s = q.value.trim().toLowerCase(); const items = [{ id: null, title: 'Top level', type: 'root' }].concat(Object.values(FB.pages()).filter((x) => !x.trashed && !bad.has(x.id) && x.type === 'page' && (!s || x.title.toLowerCase().includes(s))).slice(0, 80)); items.forEach((x) => list.append(h('button', { class: 'vitem', onclick: () => { try { FB.movePage(p.id, x.id); UI.toast('Moved.'); m.close(); } catch (e) { UI.toast(e.message, { bad: true }); } } }, h('b', { text: x.title }), h('small', { text: x.id ? FB.pathOf(x.id).map((y) => y.title).join(' / ') : 'No parent' })))); }; q.addEventListener('input', draw); draw();
+    };
+    // ============ your own templates ============
+    FB.customTemplates = () => (FB.ws().settings.templates || []);
+    FB.saveAsTemplate = async function (p) {
+        const name = await UI.ask('Save as template', 'Template name', p.title, 'Save'); if (!name || !name.trim()) return; const t = { id: FB.uid('t'), name: name.trim().slice(0, 60), type: p.type, icon: p.icon || '', created: Date.now() };
+        if (p.type === 'page') t.body = p.body || ''; else { t.props = p.props.filter((x) => x.type !== 'relation' && x.type !== 'rollup').map((x) => ({ name: x.name, type: x.type, options: x.options, expr: x.expr })); t.rows = p.rows.slice(0, 20).map((r) => Object.fromEntries(p.props.filter((x) => !['formula', 'rollup', 'relation'].includes(x.type)).map((x) => [x.name, r.cells[x.id]]))); t.views = p.views.map((v) => ({ name: v.name, type: v.type })); }
+        FB.ws().settings.templates = FB.customTemplates().concat(t); FB.changed('settings'); UI.toast('Saved. Find it under My templates.');
+    };
+    FB.makeFromCustom = (t, parent) => {
+        if (t.type === 'page') return FB.createPage({ parent, title: t.name, icon: t.icon, body: t.body });
+        const props = (t.props || []).filter((x, i) => i > 0 || x.type !== 'title'); const first = (t.props || [])[0]; const d = FB.createDatabase({ parent, title: t.name, icon: t.icon, properties: [{ name: first ? first.name : 'Name', type: 'title' }].concat(props), rows: t.rows || [] });
+        const have = new Set(d.views.map((v) => v.type)); for (const v of t.views || []) if (!have.has(v.type) && ['list', 'gallery', 'chart'].includes(v.type)) d.views.push({ id: FB.uid('v'), name: v.name, type: v.type, sorts: [], filters: [] });
+        return d;
+    };
 
     // ============ the link graph ============
     UI.graphView = function () {
@@ -174,12 +172,12 @@
     ];
     FB.TEMPLATES = FB.TEMPLATES.map((t) => Object.assign({ cat: 'Basics' }, t)).concat(more);
     UI.templateGallery = function (parent) {
-        let q = '', cat = 'All'; const cats = ['All'].concat([...new Set(FB.TEMPLATES.map((t) => t.cat))]);
+        let q = '', cat = 'All'; const mine = () => FB.customTemplates().map((t) => ({ id: t.id, cat: 'My templates', name: t.name, icon: t.type === 'database' ? 'table' : 'file', desc: t.type === 'database' ? 'Your database template' : 'Your page template', make: (par) => FB.makeFromCustom(t, par), custom: t })); const all = () => FB.TEMPLATES.concat(mine()); const cats = () => ['All'].concat([...new Set(all().map((t) => t.cat))]);
         const grid = h('div', { class: 'tgrid' }); const search = h('input', { class: 'inp', placeholder: 'Search templates', 'aria-label': 'Search templates' });
         const m = UI.modal('Start from a template', h('div', {}, search, h('div', { class: 'tcats' }), grid), { wide: true });
         const draw = () => {
-            const cc = m.box.querySelector('.tcats'); cc.textContent = ''; cats.forEach((c) => cc.append(h('button', { class: 'vtab' + (c === cat ? ' on' : ''), onclick: () => { cat = c; draw(); }, text: c })));
-            grid.textContent = ''; FB.TEMPLATES.filter((t) => (cat === 'All' || t.cat === cat) && (!q || (t.name + ' ' + t.desc).toLowerCase().includes(q))).forEach((t) => grid.append(h('button', { class: 'tcard2', onclick: () => { m.close(); const p = t.make(parent || null); if (p.type === 'page') FB.setEditing(p.id, true); UI.go('#/p/' + p.id); } }, h('span', { class: 'ti' }, ico(t.icon)), h('b', { text: t.name }), h('small', { text: t.desc }))));
+            const cc = m.box.querySelector('.tcats'); cc.textContent = ''; cats().forEach((c) => cc.append(h('button', { class: 'vtab' + (c === cat ? ' on' : ''), onclick: () => { cat = c; draw(); }, text: c })));
+            grid.textContent = ''; all().filter((t) => (cat === 'All' || t.cat === cat) && (!q || (t.name + ' ' + t.desc).toLowerCase().includes(q))).forEach((t) => grid.append(h('button', { class: 'tcard2', onclick: () => { m.close(); const p = t.make(parent || null); if (p.type === 'page') FB.setEditing(p.id, true); UI.go('#/p/' + p.id); } }, h('span', { class: 'ti' }, ico(t.icon)), h('b', { text: t.name }), h('small', { text: t.desc }), t.custom ? h('span', { class: 'tdel', title: 'Delete this template', onclick: (e) => { e.stopPropagation(); FB.ws().settings.templates = FB.customTemplates().filter((x) => x.id !== t.custom.id); FB.changed('settings'); draw(); } }, ico('trash')) : null)));
         };
         search.addEventListener('input', () => { q = search.value.trim().toLowerCase(); draw(); }); draw();
     };
@@ -264,7 +262,7 @@
 
     // ============ keyboard help ============
     UI.shortcuts = function () {
-        const rows = [['Ctrl K', 'Search and commands'], ['Ctrl J', 'Open or close the AI'], ['Ctrl E', 'Edit or finish editing a page'], ['Ctrl Alt N', 'New page'], ['Ctrl Shift T', 'Quick add a task'], ['Ctrl B / I', 'Bold or italic while writing'], ['/', 'Block menu while writing'], ['[[', 'Link to a page (type the title in double brackets)'], ['@', 'Mention a person or agent in a comment'], ['Ctrl Enter', 'Send a comment'], ['?', 'This list']];
+        const rows = [['Ctrl K', 'Search and commands'], ['Ctrl E', 'Edit or finish editing a page'], ['Ctrl Alt N', 'New page'], ['Ctrl Shift T', 'Quick add a task'], ['Ctrl B / I', 'Bold or italic while writing'], ['/', 'Block menu while writing'], ['[[', 'Link to a page (type the title in double brackets)'], ['@', 'Mention a person or agent in a comment'], ['Ctrl Enter', 'Send a comment'], ['?', 'This list']];
         UI.modal('Keyboard shortcuts', h('dl', { class: 'keys wide' }, rows.map(([k, d]) => [h('dt', {}, h('kbd', { text: k })), h('dd', { text: d })])));
     };
     document.addEventListener('keydown', (e) => { if (e.key === '?' && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || '')) && !e.target.isContentEditable && !document.querySelector('.modal')) { e.preventDefault(); UI.shortcuts(); } });

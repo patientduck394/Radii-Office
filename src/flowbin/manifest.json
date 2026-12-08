@@ -1,7 +1,7 @@
 {
   "name": "Flowbin — Cloud Workspace",
   "short_name": "Flowbin",
-  "description": "A Notion-style workspace with pages, databases, tasks, workflows and an AI assistant that manages them and writes files.",
+  "description": "A Notion-style workspace with pages, databases, tasks, workflows and forms, a read-only JSON address and live collaboration for people and agents.",
   "start_url": "app.html",
   "scope": ".",
   "display": "standalone",

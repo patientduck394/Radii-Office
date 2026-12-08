@@ -3,7 +3,7 @@
 (function (root) {
     'use strict';
     const FB = root.Flowbin;
-    const STEP_TYPES = ['create_page', 'add_row', 'update_rows', 'create_task', 'append_to_page', 'write_file', 'notify', 'ai', 'http', 'condition', 'wait'];
+    const STEP_TYPES = ['create_page', 'add_row', 'update_rows', 'create_task', 'append_to_page', 'write_file', 'notify', 'http', 'condition', 'wait'];
     class StopFlow extends Error {}
     const TRIGGERS = ['manual', 'schedule', 'row_added', 'row_changed', 'page_created'];
     const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
@@ -75,12 +75,6 @@
                 if (!ok) throw new StopFlow('Condition was not met, so the workflow stopped here'); return 'Condition met';
             }
             case 'wait': { const s = Math.max(0, Math.min(20, parseFloat(x.seconds) || 1)); await new Promise((res) => setTimeout(res, s * 1000)); return 'Waited ' + s + ' s'; }
-            case 'ai': {
-                if (!FB.agent || !FB.agent.hasKey()) throw new Error('The AI step needs an API key (Settings > AI)');
-                if (depth > 2) throw new Error('Workflows started by workflows went too deep');
-                const out = await FB.agent.runTask(String(x.prompt || ''), { context: ctx.trigger ? 'This workflow was started by: ' + JSON.stringify(ctx.trigger).slice(0, 1500) : '', depth });
-                return out;
-            }
         }
         throw new Error('Unknown step ' + s.type);
     }
