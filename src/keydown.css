@@ -7854,3 +7854,36 @@ li.kd-todo { list-style: none; margin-left: -1.15em; } li.kd-todo::marker { cont
 .kd-todo.done > .kd-tick { text-decoration: none; }
 span.bulleted-list.kd-todo { display: block; margin-left: 0; } span.bulleted-list.kd-todo::before { content: none !important; }
 /* kd-wrap:end */
+
+/* ========================================================
+   GEL STONES (st): a faceted gem chip with its OWN 14 gemstone colors (not the shared 16), written ;XX;text;XX; like the Gel Orbs are written =XX=text=XX=:
+   ;RU;=Ruby, ;CN;=Carnelian, ;AM;=Amber, ;CT;=Citrine, ;PD;=Peridot, ;EM;=Emerald, ;JD;=Jade, ;TQ;=Turquoise, ;TZ;=Topaz, ;SP;=Sapphire, ;LP;=Lapis, ;AT;=Amethyst, ;RQ;=Rose Quartz, ;OX;=Onyx.
+   ======================================================== */
+.gel-stone {
+  position: relative; display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  padding: 1px 10px; margin: 0 2px; border: 1.5px solid var(--cr-e, #475569); border-radius: 11px 3px 11px 3px; color: var(--cr-i, #fff); font-weight: 700; line-height: 1.35;
+  background: linear-gradient(135deg, rgba(255,255,255,.85) 0 6px, transparent 6.5px) top left / 11px 11px no-repeat, linear-gradient(180deg, rgba(255,255,255,var(--cr-g, .38)) 0 46%, transparent 46%), linear-gradient(165deg, var(--cr-a, #94a3b8), var(--cr-b, #334155));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 3px rgba(0,0,0,.2), 0 1px 3px rgba(0,0,0,.22); text-shadow: 0 1px 1px rgba(0,0,0,.18);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.gel-st-ru { --cr-a: #e11d48; --cr-b: #9f1239; --cr-e: #881337; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-cn { --cr-a: #ea580c; --cr-b: #9a3412; --cr-e: #9a3412; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-am { --cr-a: #fcd34d; --cr-b: #d97706; --cr-e: #b45309; --cr-i: #451a03; }
+.gel-st-ct { --cr-a: #fef08a; --cr-b: #eab308; --cr-e: #ca8a04; --cr-i: #422006; }
+.gel-st-pd { --cr-a: #d9f99d; --cr-b: #84cc16; --cr-e: #65a30d; --cr-i: #1a2e05; }
+.gel-st-em { --cr-a: #059669; --cr-b: #064e3b; --cr-e: #065f46; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-jd { --cr-a: #a7f3d0; --cr-b: #14b8a6; --cr-e: #0f766e; --cr-i: #042f2e; }
+.gel-st-tq { --cr-a: #99f6e4; --cr-b: #0891b2; --cr-e: #0e7490; --cr-i: #083344; }
+.gel-st-tz { --cr-a: #bae6fd; --cr-b: #38bdf8; --cr-e: #0284c7; --cr-i: #082f49; }
+.gel-st-sp { --cr-a: #3b82f6; --cr-b: #1e3a8a; --cr-e: #1e3a8a; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-lp { --cr-a: #6366f1; --cr-b: #312e81; --cr-e: #1e1b4b; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-at { --cr-a: #a855f7; --cr-b: #581c87; --cr-e: #581c87; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-rq { --cr-a: #fbcfe8; --cr-b: #f472b6; --cr-e: #db2777; --cr-i: #500724; }
+.gel-st-ox { --cr-a: #4b5563; --cr-b: #0f172a; --cr-e: #020617; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-am { text-shadow: none; }
+.gel-st-ct { text-shadow: none; }
+.gel-st-pd { text-shadow: none; }
+.gel-st-jd { text-shadow: none; }
+.gel-st-tq { text-shadow: none; }
+.gel-st-tz { text-shadow: none; }
+.gel-st-rq { text-shadow: none; }

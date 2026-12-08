@@ -291,9 +291,9 @@ pre.code { background: #0b0b0b; border: 1px solid var(--line); border-radius: 16
 :root[data-theme="dark"] .kdseg .kdx, :root[data-theme="dark"] .kdout .kdx { color: var(--text); }
 :root[data-theme="dark"] .kdx-block[class*="kdx-call-"] { background: color-mix(in srgb, var(--kc, #6fd42f) 13%, #0d0d0d) !important; border-color: var(--kc, #6fd42f) !important; box-shadow: none !important; }
 :root[data-theme="dark"] .kdx-block[class*="kdx-call-"] .kdx-call-b, :root[data-theme="dark"] .kdx-block[class*="kdx-call-"] p { color: #e8e8e8 !important; }
-:root[data-theme="dark"] .kdx-acc, :root[data-theme="dark"] .kdx-acc summary, :root[data-theme="dark"] .kdx-acc p, :root[data-theme="dark"] .kdx-acc div, :root[data-theme="dark"] .kdx-faq summary, :root[data-theme="dark"] .kdx-faq p, :root[data-theme="dark"] details.kdx-acc * { color: #1d2433 !important; }
-:root[data-theme="dark"] .kdx-aside, :root[data-theme="dark"] .kdx-aside * { color: #1d2433 !important; }
-:root[data-theme="dark"] .kdx-title, :root[data-theme="dark"] .kdx-d-glossary dd, :root[data-theme="dark"] .kdx-tabbtn:not(.kdx-on) { color: #b9b9b9 !important; } :root[data-theme="dark"] .kdx-tabbtn.kdx-on, :root[data-theme="dark"] .kdx-d-aside, :root[data-theme="dark"] .kdx-d-aside * { color: #1d2433 !important; }
+:root[data-theme="dark"] .kdx-acc, :root[data-theme="dark"] .kdx-acc summary, :root[data-theme="dark"] .kdx-acc p, :root[data-theme="dark"] .kdx-acc div, :root[data-theme="dark"] .kdx-faq summary, :root[data-theme="dark"] .kdx-faq p, :root[data-theme="dark"] details.kdx-acc * { color: #e2e8f0 !important; }
+:root[data-theme="dark"] .kdx-aside, :root[data-theme="dark"] .kdx-aside * { color: #e2e8f0 !important; }
+:root[data-theme="dark"] .kdx-title, :root[data-theme="dark"] .kdx-d-glossary dd, :root[data-theme="dark"] .kdx-tabbtn:not(.kdx-on) { color: #b9b9b9 !important; } :root[data-theme="dark"] .kdx-tabbtn.kdx-on, :root[data-theme="dark"] .kdx-d-aside, :root[data-theme="dark"] .kdx-d-aside * { color: #e2e8f0 !important; }
 
 /* databases: summaries, selection, gallery, timeline, formulas */
 .thsel, .tdsel { width: 34px; min-width: 34px !important; text-align: center; padding: 0 !important; } .tdsel .ccheck, .thsel .ccheck { margin: 0; } .dbt tr.sel td { background: color-mix(in srgb, var(--accent) 9%, transparent); }

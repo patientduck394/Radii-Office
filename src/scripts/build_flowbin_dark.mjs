@@ -14,7 +14,7 @@ const win = { addEventListener() {}, DOCS_KD_V: '1' };
 const sandbox = { window: win, console, document: { head: { querySelectorAll: () => [], append() {} }, createElement: () => ({}), querySelectorAll: () => [] }, MutationObserver: class { observe() {} }, matchMedia: () => ({ addEventListener() {} }), getComputedStyle: () => ({}), DOMParser: class {}, WeakSet, Set, Map };
 sandbox.self = sandbox.globalThis = sandbox; vm.createContext(sandbox); vm.runInContext(src, sandbox);
 const whiten = win.KdLite && win.KdLite.whiten; if (typeof whiten !== 'function') throw new Error('Could not get whiten() from docs/kd-dark.js');
-const INK = '\n' + fs.readFileSync(path.join(root, 'scripts/dark-ink.css'), 'utf8');
+const INK = '\n' + fs.readFileSync(path.join(root, 'scripts/dark-ink.css'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'scripts/dark-kdx.css'), 'utf8');
 const out = whiten(css) + INK;
 fs.writeFileSync(path.join(root, 'flowbin/keydown-dark.css'), out);
 console.log('flowbin/keydown-dark.css', css.length, '->', out.length, out === css + INK ? '(no change)' : '(whitened)');

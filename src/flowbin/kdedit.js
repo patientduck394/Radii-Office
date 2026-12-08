@@ -31,7 +31,7 @@
     function catalog() {
         if (cats) return cats;
         const out = new Map(); const add = (cat, st) => { if (!out.has(cat)) out.set(cat, []); out.get(cat).push(st); };
-        const fix = (name, codes) => (name === 'Gel Orbs' ? codes.map((c) => c.replace(/^=([A-Z]+)=text$/, '=$1=text=$1=')) : codes);
+        const fix = (name, codes) => (name === 'Gel Orbs' ? codes.map((c) => c.replace(/^=([A-Z]+)=text$/, '=$1=text=$1=')) : name === 'Gel Stones' ? codes.map((c) => c.replace(/^;([A-Z]+);text$/, ';$1;text;$1;')) : codes);
         (root.FBKDCAT || []).forEach(([name, cat, codes]) => { if (cat === 'Blocks') return; codes = fix(name, codes); codes = rainbow(codes); add(cat, { name, codes }); if (CORE.includes(name)) add('Core', { name: CORE_NAMES[name] || name, codes }); });
         const core = out.get('Core') || []; core.sort((a, b) => CORE.findIndex((n) => (CORE_NAMES[n] || n) === a.name) - CORE.findIndex((n) => (CORE_NAMES[n] || n) === b.name));
         BADGE_STYLES.forEach((s) => add('Badges', { name: s + ' badge', codes: BADGE_RAINBOW.map((c) => '{badge text | ' + c + ' | ' + s + '}'), names: BADGE_RAINBOW }));

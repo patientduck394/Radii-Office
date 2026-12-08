@@ -111,13 +111,14 @@
         '=\\+[A-Z]{1,2}\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=',
         '%\\d{1,2}%[A-Za-z]+%[^%\\n]+%##',
         '\\{(?<t>[a-z][\\w-]*)\\}(?:(?!\\{\\/\\k<t>\\})[^\\n])*\\{\\/\\k<t>\\}',
+        '(?<![\\w;]);(?<st>[A-Z]{2});(?:(?!;\\k<st>;)[^\\n])+;\\k<st>;',
         '\\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\\](?:__|~_|-_)[^\\n]+?(?:__|_~|_-)'
     ].join('|'), 'g');
-    const SHAPE_OPEN = /^(?:#(?<m>[^\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\k<m>|(?<p>==|~~|\/\/|;;|!!|\?\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\s]|(?<pp>\(\()[A-Z]{1,2}[^A-Za-z0-9\s]|(?<eq>=\+[A-Z]{1,2}\+=)|(?<pc>%\d{1,2}%[A-Za-z]+%)|(?<tag>\{[a-z][\w-]*\})|(?<ul>\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\](?:__|~_|-_)))/;
+    const SHAPE_OPEN = /^(?:#(?<m>[^\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\k<m>|(?<p>==|~~|\/\/|;;|!!|\?\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\s]|(?<pp>\(\()[A-Z]{1,2}[^A-Za-z0-9\s]|(?<eq>=\+[A-Z]{1,2}\+=)|(?<pc>%\d{1,2}%[A-Za-z]+%)|(?<tag>\{[a-z][\w-]*\})|(?<stn>;[A-Z]{2};)|(?<ul>\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\](?:__|~_|-_)))/;
     function shapeParts(c) {   // { op, cl } of a chip written in one of the shapes above (null when it is not one of them)
         const o = SHAPE_OPEN.exec(c); if (!o) return null;
         const g = o.groups, op = o[0];
-        const cl = g.m || g.p || (g.pp ? '))' : g.eq ? op : g.pc ? '%##' : g.tag ? '{/' + op.slice(1) : g.ul ? ({ '__': '__', '~_': '_~', '-_': '_-' })[op.slice(-2)] : '');
+        const cl = g.m || g.p || (g.pp ? '))' : g.eq ? op : g.pc ? '%##' : g.stn ? op : g.tag ? '{/' + op.slice(1) : g.ul ? ({ '__': '__', '~_': '_~', '-_': '_-' })[op.slice(-2)] : '');
         return { op: op, cl: cl };
     }
     function hlShape(c) {

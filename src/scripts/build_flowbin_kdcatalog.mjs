@@ -7,7 +7,7 @@ const raw = await p.evaluate(() => { const d = document.createElement('div'); d.
 const SKIP = /^(Lines|Basics|Unique Styles|Annotate styles by name|Style Packs|Applets|Effects|Dev \/|Text FX|Blocks|Code, blanks)/; const SINGLE = [[/^Text FX/, 'Text effects'], [/^Effects/, 'Text effects'], [/^Applets/, 'Applets'], [/^Dev \//, 'Dev and journal'], [/^Style Packs/, 'Style packs']];
 const cat = (name, code) => {
   if (/^Gel (Highlights|Underlines|Strikes|Boxes|Selects)|^Corner Brackets|^Color Inks/.test(name)) return 'Annotate pens';
-  if (/^(Gel Orbs|Bubble Chips)/.test(name)) return 'Orbs and bubbles';
+  if (/^(Gel Orbs|Bubble Chips|Gel Stones)/.test(name)) return 'Orbs and bubbles';
   if (/Jelly|Wobble|Gummy/.test(name) || code.startsWith('#/')) return 'Jelly';
   if (/Mark Chips|Marker|Crop|Stamp|Squiggle/.test(name)) return 'Aero marks';
   if (code.startsWith('++')) return 'Aero chips';
