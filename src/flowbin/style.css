@@ -455,3 +455,5 @@ body.focusmode #side, body.focusmode .mobbar, body.focusmode .pbar, body.focusmo
 .libin { display: flex; gap: 8px; } .libin .inp { flex: 1; } .libstudy { display: grid; gap: 8px; padding: 12px 16px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); min-width: 260px; } .libstudy .gbar i { background: #22d3ee; }
 .libmodal .mbd { padding-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .libb.lib, .libdots i { animation: none; } }
+/* the whole menu scrolls: the Search and main links are inside the scrolling area, only the logo and the footer stay put */
+.sidescroll .navs { padding: 0 0 6px; }
