@@ -143,3 +143,11 @@ h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.01em; }
 .when, .mb i.hot { color: var(--bun); } .mb i.hot { border-color: var(--bun); box-shadow: inset 3px 0 0 var(--bun); } .ideas span { border-color: color-mix(in srgb, var(--bun) 55%, transparent); color: #ffd2a1; } .newgrid article { border-top: 3px solid var(--bun); } .mc b i { background: rgba(255, 138, 31, .2); color: var(--bun); } .tpn { color: var(--bun); } .dgrid div:nth-child(3n) b { color: var(--bun); } .btn.ghost:active { background: var(--ember); border-color: var(--bun); color: #fff; }
 .bunnote { display: flex; align-items: center; gap: 26px; margin-top: 30px; padding: 22px 28px; border: 1px solid var(--ember); border-radius: 30px; background: radial-gradient(500px 200px at 10% 50%, rgba(184, 90, 0, .4), transparent 70%), var(--k); } .bunnote img { flex: none; height: auto; } .bunnote b { color: var(--bun); font-size: 20px; } .bunnote p { margin: 4px 0 0; color: #cfcfcf; }
 @media (max-width: 700px) { .bunnote { flex-direction: column; text-align: center; } }
+
+/* Glows and a slight tint on the menu */
+.nav { background: linear-gradient(180deg, rgba(111, 212, 47, .1), rgba(47, 125, 6, .05) 60%, rgba(5, 5, 5, .86)), rgba(5, 5, 5, .86); border-bottom: 1px solid rgba(111, 212, 47, .28); box-shadow: 0 10px 44px -14px rgba(111, 212, 47, .35); }
+.nav .brand img { filter: drop-shadow(0 0 9px rgba(111, 212, 47, .6)); }
+.nav .links a { border-radius: 999px; padding: 7px 14px; transition: background .15s, box-shadow .15s, color .15s; } .nav .links a:hover { background: rgba(111, 212, 47, .12); color: #fff; box-shadow: 0 0 18px -4px rgba(111, 212, 47, .55); }
+.nav .btn.solid { box-shadow: 0 0 24px -2px rgba(111, 212, 47, .6); }
+.pal { background: linear-gradient(160deg, rgba(111, 212, 47, .1), rgba(255, 138, 31, .05)), var(--k2); border-color: rgba(111, 212, 47, .35); box-shadow: 0 0 50px -8px rgba(111, 212, 47, .35), 0 30px 70px rgba(0, 0, 0, .6); } .pr1.on { box-shadow: 0 0 22px -2px rgba(111, 212, 47, .55); }
+.foot { background: linear-gradient(0deg, rgba(111, 212, 47, .07), transparent 70%); border-top: 1px solid rgba(111, 212, 47, .22); box-shadow: 0 -10px 44px -16px rgba(111, 212, 47, .25); }
