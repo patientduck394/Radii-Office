@@ -1,0 +1,101 @@
+/* Flowbin Keydown editor kit (Unlicense / CC0): syntax highlighting under a textarea, a Keydown toolbar and the Chips picker.
+   The Chips picker shows every Keydown chip style as a round chip with the letter A, grouped in many categories; clicking a circle shows the SAME style
+   in other colors, and clicking a color writes the chip into the text. Styles come from kdcatalog.js (made from Keydown.guide()). */
+(function (root) {
+    'use strict';
+    const FB = root.Flowbin; const UI = FB.ui; const h = UI.h, ico = UI.ico;
+    const K = FB.kdUI = {};
+
+    // ---------- syntax highlighting: a colored copy sits under a see-through textarea ----------
+    K.highlight = function (ta, cls) {
+        const wrap = h('div', { class: 'kdhlwrap' + (cls ? ' ' + cls : '') }); const pre = h('pre', { class: 'kdhl', 'aria-hidden': 'true' });
+        let busy = false;
+        const paint = () => { if (busy) return; busy = true; requestAnimationFrame(() => { busy = false; try { pre.innerHTML = (FB.kdhl ? FB.kdhl.highlight(ta.value) : String(ta.value).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))) + '\n'; } catch (e) { pre.textContent = ta.value + '\n'; } pre.style.height = ta.offsetHeight + 'px'; }); };
+        const d = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+        Object.defineProperty(ta, 'value', { get() { return d.get.call(ta); }, set(v) { d.set.call(ta, v); paint(); }, configurable: true });
+        ta.classList.add('kdhlta'); ta.addEventListener('input', paint); new ResizeObserver(paint).observe(ta);
+        wrap.append(pre, ta); paint(); wrap.repaint = paint; return wrap;
+    };
+
+    // ---------- the catalog of chip styles ----------
+    const BADGE_COLORS = ['blue', 'sky', 'teal', 'green', 'lime', 'yellow', 'orange', 'red', 'pink', 'purple', 'indigo', 'gray'];
+    const BADGE_STYLES = ['soft', 'solid', 'outline', 'dashed', 'pill', 'square', 'tag', 'glow', 'gradient', 'glass', 'dot'];
+    let cats = null;
+    function catalog() {
+        if (cats) return cats;
+        const out = new Map(); const add = (cat, st) => { if (!out.has(cat)) out.set(cat, []); out.get(cat).push(st); };
+        BADGE_STYLES.forEach((s) => add('Badges', { name: s + ' badge', codes: BADGE_COLORS.map((c) => '{badge text | ' + c + ' | ' + s + '}'), names: BADGE_COLORS }));
+        (root.FBKDCAT || []).forEach(([name, cat, codes]) => { if (cat === 'Blocks') return; add(cat, { name, codes }); });
+        const order = ['Badges', 'Annotate pens', 'Orbs and bubbles', 'Gel and glass', 'Gel shapes', 'Gel finishes', 'Jelly', 'Aero chips', 'Aero marks', 'Tickets, tags and keys', 'More chips', 'Unique styles', 'Text effects', 'Applets', 'Dev and journal', 'Style packs'];
+        cats = []; const SIZE = 36;
+        order.filter((c) => out.has(c)).forEach((c) => { const l = out.get(c); if (l.length <= SIZE + 6) cats.push({ name: c, styles: l }); else { const n = Math.ceil(l.length / SIZE); for (let i = 0; i < n; i++) cats.push({ name: c + ' ' + (i + 1), group: c, styles: l.slice(i * SIZE, (i + 1) * SIZE) }); } });
+        return cats;
+    }
+    K.catalog = catalog;
+    const previewCache = new Map();
+    function renderChip(code) {
+        const key = code; if (previewCache.has(key)) return previewCache.get(key);
+        const el = h('span', { class: 'cpc-kd' }); try { UI.kd(el, code.replace(/text/, 'A')); } catch (e) { el.textContent = 'A'; }
+        previewCache.set(key, el.innerHTML); return el.innerHTML;
+    }
+    // the chip is drawn as a circle with an A inside
+    const circle = (code, title, onclick, cls) => { const b = h('button', { class: 'cpc' + (cls ? ' ' + cls : ''), title, 'aria-label': title, onclick }); const inner = h('span', { class: 'cpc-in' }); inner.innerHTML = renderChip(code); b.append(inner); return b; };
+
+    // ---------- the Chips picker ----------
+    K.chipPicker = function (anchor, ta) {
+        UI.closeMenu(); document.querySelector('.cpp') && document.querySelector('.cpp').remove();
+        const s0 = ta.selectionStart, e0 = ta.selectionEnd; let selText = ta.value.slice(s0, e0);
+        const list = catalog(); let cur = 0, style = null, q = '';
+        const body = h('div', { class: 'cpp-body' }), rail = h('div', { class: 'cpp-rail' }), head = h('div', { class: 'cpp-head' });
+        const panel = h('div', { class: 'cpp', role: 'dialog', 'aria-label': 'Chips' }, h('div', { class: 'cpp-top' }, h('b', { text: 'Chips' }), h('input', { class: 'inp sm cpp-q', placeholder: 'Search styles...', 'aria-label': 'Search chip styles', oninput: (e) => { q = e.target.value.trim().toLowerCase(); style = null; draw(); } }), h('button', { class: 'ibtn', title: 'Close', 'aria-label': 'Close', onclick: () => close() }, ico('x'))), h('div', { class: 'cpp-main' }, rail, h('div', { class: 'cpp-right' }, head, body)));
+        const close = () => { panel.remove(); document.removeEventListener('pointerdown', off, true); document.removeEventListener('keydown', esc, true); };
+        const off = (e) => { if (!panel.contains(e.target) && !anchor.contains(e.target)) close(); }; const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); if (style) { style = null; draw(); } else close(); } };
+        const put = (code) => {
+            const text = selText || 'text'; const out = code.replace(/text/, text);
+            ta.focus(); ta.setRangeText(out, s0, e0, 'end'); if (!selText) { const at = s0 + out.indexOf(text); ta.setSelectionRange(at, at + text.length); } ta.dispatchEvent(new Event('input')); close();
+        };
+        function drawRail() {
+            rail.textContent = '';
+            list.forEach((c, i) => rail.append(h('button', { class: 'cpp-cat' + (i === cur && !q ? ' on' : ''), onclick: () => { cur = i; style = null; q = ''; panel.querySelector('.cpp-q').value = ''; draw(); } }, h('span', { text: c.name }), h('small', { text: String(c.styles.length) }))));
+        }
+        function draw() {
+            drawRail(); body.textContent = ''; head.textContent = '';
+            if (style) {   // the same style in other colors
+                head.append(h('button', { class: 'btn sm', onclick: () => { style = null; draw(); } }, ico('arrow-left'), 'Back'), h('span', { class: 'cpp-title', text: style.name }), h('span', { class: 'muted', text: style.codes.length > 1 ? style.codes.length + ' colors: click one to add it' : 'Click it to add it' }));
+                const g = h('div', { class: 'cpp-grid big' }); style.codes.forEach((c, i) => g.append(circle(c, (style.names ? style.names[i] : c.replace(/text/, '...')), () => put(c)))); body.append(g); return;
+            }
+            let items;
+            if (q) { items = []; list.forEach((c) => c.styles.forEach((s) => { if ((s.name + ' ' + c.name + ' ' + s.codes[0]).toLowerCase().includes(q)) items.push(s); })); head.append(h('span', { class: 'cpp-title', text: items.length + ' styles match' })); items = items.slice(0, 120); }
+            else { const c = list[cur]; items = c.styles; head.append(h('span', { class: 'cpp-title', text: c.group || c.name }), h('span', { class: 'muted', text: 'Click a circle to see the same style in more colors' })); }
+            const g = h('div', { class: 'cpp-grid' });
+            items.forEach((s) => g.append(h('div', { class: 'cpp-cell' }, circle(s.codes[0], s.name, () => { if (s.codes.length === 1) put(s.codes[0]); else { style = s; draw(); } }), h('small', { text: s.name.replace(/ Chips?$/, '') }))));
+            body.append(g);
+        }
+        document.body.append(panel); draw(); UI.place(panel, anchor, {});
+        setTimeout(() => { document.addEventListener('pointerdown', off, true); document.addEventListener('keydown', esc, true); }, 0);
+    };
+
+    // ---------- the Keydown toolbar ----------
+    K.HEADINGS = [['Heading 1', '# '], ['Heading 2', '## '], ['Heading 3', '### '], ['Heading 4', '#### '], ['Heading 5', '##### '], ['Heading 6', '###### '], ['Mega header', '#= '], ['Small dim line', '-# ']];
+    K.QUOTES = [['Quote', '> '], ['Warning', '!> '], ['Question', '?> '], ['Aside', '>> '], ['Success', '%> '], ['Star', '*> '], ['Plus', '+> '], ['Dash', '-> '], ['Arrow', '=> '], ['Wave', '~> '], ['Money', '$> '], ['Tag', '#> '], ['Caret', '^> '], ['At', '@> '], ['And', '&> ']];
+    K.BULLETS = [['Bullet -', '- '], ['Bullet +', '+ '], ['Bullet .', '. '], ['Bullet ~', '~ '], ['Bullet =', '= '], ['Numbered', '1. '], ['Checklist', '- [ ] '], ['One indent step', '|']];
+    K.TEXTSTYLES = [['Underline', '__', '__'], ['Strike through', '-_', '_-'], ['Wavy underline', '~_', '_~'], ['Spoiler', '*sp(', ')'], ['Highlight (yellow gel)', '#Y#', '##'], ['Color ink (red)', '#R(', ')'], ['Subscript', '{sub}', '{/sub}'], ['Superscript', '{sup}', '{/sup}'], ['Mark', '{mark}', '{/mark}'], ['Keyboard key', '{kbd}', '{/kbd}'], ['Monospace', '{mono}', '{/mono}'], ['Spaced letters', '{spaced}', '{/spaced}'], ['Uppercase', '{upper}', '{/upper}'], ['Lowercase', '{lower}', '{/lower}'], ['Drop cap', '{drop}', '{/drop}'], ['Boxed', '{boxed}', '{/boxed}'], ['Math', '$', '$']];
+    K.BLOCKS = (root.FBKDCAT || []).filter((x) => x[1] === 'Blocks').reduce((a, x) => a.concat(x[2]), []);
+
+    K.toolbar = function (ta, hooks) {
+        hooks = hooks || {};
+        const wrap = (a, b) => { const s = ta.selectionStart, e = ta.selectionEnd; const sel = ta.value.slice(s, e) || 'text'; ta.setRangeText(a + sel + b, s, e, 'select'); ta.dispatchEvent(new Event('input')); ta.focus(); };
+        const insert = (txt) => { const s = ta.selectionStart; ta.setRangeText(txt, s, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); ta.focus(); };
+        const linePrefix = (pre) => { const s = ta.selectionStart; const ls = ta.value.lastIndexOf('\n', s - 1) + 1; const line = ta.value.slice(ls, ta.value.indexOf('\n', ls) < 0 ? ta.value.length : ta.value.indexOf('\n', ls)); const m = /^(#{1,6}|#=|-#|!>|\?>|>>|%>|\*>|\+>|->|=>|~>|\$>|#>|\^>|@>|&>|>)\s/.exec(line); ta.setRangeText(pre, ls, ls + (m ? m[0].length : 0), 'end'); ta.dispatchEvent(new Event('input')); ta.focus(); };
+        const tb = (icon, title, fn, cls) => h('button', { class: 'ibtn' + (cls ? ' ' + cls : ''), title, 'aria-label': title, onmousedown: (e) => e.preventDefault(), onclick: fn }, icon[0] === '=' ? h('b', { class: 'tbt', text: icon.slice(1) }) : ico(icon));
+        const dd = (label, icon, title, items) => h('button', { class: 'btn sm kdd', title, 'aria-label': title, onmousedown: (e) => e.preventDefault(), onclick: (e) => UI.menu(e.currentTarget, typeof items === 'function' ? items() : items) }, icon ? ico(icon) : null, label ? h('span', { text: label }) : null, ico('chevron-down'));
+        const chipBtn = h('button', { class: 'btn sm chipbtn', title: 'Chips: pick a Keydown chip style', 'aria-label': 'Chips', onmousedown: (e) => e.preventDefault(), onclick: (e) => K.chipPicker(e.currentTarget, ta) }, h('span', { class: 'chipdot', text: 'A' }), h('span', { text: 'Chips' }));
+        const tools = h('div', { class: 'etools kde-tools' },
+            tb('=B', 'Bold  **text**', () => wrap('**', '**')), tb('italic', 'Italic  *text*', () => wrap('*', '*')), tb('highlighter', 'Highlight  #Y#text##', () => wrap('#Y#', '##')), tb('code', 'Code  `text`', () => wrap('`', '`')), dd('', 'type', 'More text styles', K.TEXTSTYLES.map((t) => ({ label: t[0], sub: t[1] + 'text' + t[2], onclick: () => wrap(t[1], t[2]) }))), h('i', { class: 'vsep' }),
+            dd('Heading', 'h1', 'Headings and the small dim line', K.HEADINGS.map((t) => ({ label: t[0], sub: t[1].trim(), onclick: () => linePrefix(t[1]) }))), dd('Quote', 'quote', 'Quote styles', K.QUOTES.map((t) => ({ label: t[0], sub: t[1].trim(), onclick: () => linePrefix(t[1]) }))), dd('Lists', 'list', 'Bullet marks, numbers, checklist', K.BULLETS.map((t) => ({ label: t[0], sub: t[1].trim(), onclick: () => linePrefix(t[1]) }))), h('i', { class: 'vsep' }),
+            chipBtn, h('i', { class: 'vsep' }),
+            dd('Blocks', 'layout', 'Callouts, columns and other blocks', () => (hooks.blockItems ? hooks.blockItems(insert) : []).concat([{ sep: true }, { header: '::name blocks' }]).concat(K.BLOCKS.map((b) => ({ label: b, onclick: () => insert('\n' + b + '\n') })))),
+            hooks.extra ? hooks.extra(insert, wrap) : null);
+        return { tools, wrap, insert, linePrefix };
+    };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -149,7 +149,7 @@
     const SNIPS = [
         ['Heading 1', 'h1', '# ', 'Big section title'], ['Heading 2', 'h2', '## ', 'Section title'], ['Heading 3', 'h3', '### ', 'Small title'],
         ['Bullet list', 'list', '- ', 'A simple list'], ['Numbered list', 'list-ordered', '1. ', 'Steps in order'], ['Checklist', 'list-checks', '- [ ] \n', 'Tick things off'],
-        ['Quote', 'quote', '> ', 'A quote'], ['Divider', 'minus', '\n---\n', 'A line across the page'], ['Table', 'table', '| Column | Column | Column |\n|---|---|---|\n|  |  |  |\n', 'Rows and columns'],
+        ['Quote', 'quote', '> ', 'A quote'], ['Divider', 'minus', '\n::divider{gel|Section}\n', 'A styled line with a title'], ['Page break', 'file', '\n::pagebreak\n', 'The next part starts a new page'], ['Table', 'table', '| Column | Column | Column |\n|---|---|---|\n|  |  |  |\n', 'Rows and columns'],
         ['Callout: note', 'info', '::note Note\n\n::end\n', 'A blue box'], ['Callout: tip', 'lightbulb', '::tip Tip\n\n::end\n', 'A green box'], ['Callout: warning', 'alert-triangle', '::warning Careful\n\n::end\n', 'An orange box'],
         ['Code block', 'code', '```\n\n```\n', 'Code with a fence'], ['Columns', 'columns-3', '::columns 2\nLeft\n|||\nRight\n::end\n', 'Side by side'], ['Accordion', 'chevron-down', '::accordion\n@item Question\nAnswer\n::end\n', 'Click to open'],
         ['Agenda', 'clock', '::agenda\n- 09:00 Topic (10 min)\n::end\n', 'Timed list'], ['Table of contents', 'list', '::toc 3 Contents\n', 'Links to headings'], ['Today\'s date', 'calendar', '::date\n', 'Writes today\'s date'],
@@ -229,14 +229,12 @@
 
     // ---------- the page editor (Keydown source with a toolbar and a slash menu) ----------
     function editor(p) {
-        const ta = h('textarea', { class: 'editor', 'aria-label': 'Page text (Keydown)', spellcheck: 'true', placeholder: 'Start writing... type / for blocks, [[ to link a page.' }); ta.value = p.body || '';
-        const wrap = (a, b) => { const s = ta.selectionStart, e = ta.selectionEnd; const sel = ta.value.slice(s, e) || 'text'; ta.setRangeText(a + sel + b, s, e, 'select'); ta.dispatchEvent(new Event('input')); ta.focus(); };
-        const insert = (txt) => { const s = ta.selectionStart; ta.setRangeText(txt, s, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); ta.focus(); };
-        const linePrefix = (pre) => { const s = ta.selectionStart; const ls = ta.value.lastIndexOf('\n', s - 1) + 1; ta.setRangeText(pre, ls, ls, 'end'); ta.dispatchEvent(new Event('input')); ta.focus(); };
-        const tb = (icon, title, fn) => h('button', { class: 'ibtn', title, 'aria-label': title, onmousedown: (e) => e.preventDefault(), onclick: fn }, icon[0] === '=' ? h('b', { class: 'tbt', text: icon.slice(1) }) : ico(icon));
-        const tools = h('div', { class: 'etools' }, tb('=B', 'Bold', () => wrap('**', '**')), tb('italic', 'Italic', () => wrap('*', '*')), tb('highlighter', 'Highlight', () => wrap('==', '==')), tb('code', 'Code', () => wrap('`', '`')), tb('link', 'Link', () => wrap('[', '](https://)')), h('i', { class: 'vsep' }),
-            tb('=H1', 'Heading 1', () => linePrefix('# ')), tb('=H2', 'Heading 2', () => linePrefix('## ')), tb('list', 'Bullet list', () => linePrefix('- ')), tb('list-checks', 'Checklist', () => insert('\n- [ ] \n')), tb('quote', 'Quote', () => linePrefix('> ')), tb('table', 'Table', () => insert('\n| Column | Column |\n|---|---|\n|  |  |\n')), h('i', { class: 'vsep' }),
-            h('button', { class: 'btn sm', onmousedown: (e) => e.preventDefault(), onclick: (e) => UI.menu(e.currentTarget, SNIPS.map((s) => ({ label: s[0], icon: s[1], sub: s[3], onclick: () => applySnip(s) }))) }, ico('plus'), 'Insert'));
+        const ta = h('textarea', { class: 'editor', 'aria-label': 'Page text (Keydown)', spellcheck: 'true', placeholder: 'Start writing... type / for blocks, [[ to link a page.' }); const hlw = FB.kdUI.highlight(ta); ta.value = p.body || '';
+        const kt = FB.kdUI.toolbar(ta, {
+            blockItems: () => SNIPS.filter((s) => !/^(Heading|Bullet|Numbered|Quote|Checklist)/.test(s[0])).map((s) => ({ label: s[0], icon: s[1], sub: s[3], onclick: () => applySnip(s) })),
+            extra: (ins) => [h('i', { class: 'vsep' }), h('button', { class: 'btn sm', title: 'Link to a page  [[Page]]', onmousedown: (e) => e.preventDefault(), onclick: () => applySnip(SNIPS.find((s) => s[2] === '@@page')) }, ico('link'), 'Page'), h('button', { class: 'btn sm', title: 'Embed a database view', onmousedown: (e) => e.preventDefault(), onclick: () => applySnip(SNIPS.find((s) => s[2] === '@@db')) }, ico('table'), 'Database')]
+        });
+        const tools = kt.tools, wrap = kt.wrap, insert = kt.insert, linePrefix = kt.linePrefix;
         let slash = null;
         const closeSlash = () => { if (slash) { slash.el.remove(); slash = null; } };
         function applySnip(s, fromSlash) {
@@ -273,7 +271,7 @@
         const offRemote = FB.subscribe((k, info) => { if (!ta.isConnected) { offRemote(); return; } if (k !== 'remote-page' || info !== p.id) return; const nv = p.body || ''; if (nv === ta.value) return; const s0 = ta.selectionStart, e0 = ta.selectionEnd, old = ta.value; let pre = 0; while (pre < old.length && pre < nv.length && old[pre] === nv[pre]) pre++; let suf = 0; while (suf < old.length - pre && suf < nv.length - pre && old[old.length - 1 - suf] === nv[nv.length - 1 - suf]) suf++; const shift = (pos) => (pos <= pre ? pos : pos >= old.length - suf ? pos + (nv.length - old.length) : pre); ta.value = nv; ta.setSelectionRange(shift(s0), shift(e0)); ta.style.height = 'auto'; ta.style.height = Math.max(320, ta.scrollHeight + 4) + 'px'; });
         const autosize = () => { ta.style.height = 'auto'; ta.style.height = Math.max(320, ta.scrollHeight + 4) + 'px'; };
         ta.addEventListener('input', autosize); setTimeout(() => { autosize(); if (!p.body) ta.focus(); }, 30);
-        return h('div', { class: 'editwrap' }, tools, ta);
+        return h('div', { class: 'editwrap' }, tools, hlw);
     }
     // where the caret is on screen (a hidden mirror copy of the textarea)
     function caretRect(ta) {
@@ -285,13 +283,13 @@
 
     // ---------- files ----------
     function fileEditor(f) {
-        const ta = h('textarea', { class: 'filein', spellcheck: 'false', 'aria-label': 'File contents' }); ta.value = f.content;
+        const ta = h('textarea', { class: 'filein', spellcheck: 'false', 'aria-label': 'File contents' }); const isKd = ['kd', 'kn'].includes(FB.extOf(f.name)); const hlw = isKd ? FB.kdUI.highlight(ta, 'kdfile') : null; ta.value = f.content; const kt = isKd ? FB.kdUI.toolbar(ta, { blockItems: () => SNIPS.filter((s) => !/^(Heading|Bullet|Numbered|Quote|Checklist)/.test(s[0]) && !s[2].startsWith('@@')).map((s) => ({ label: s[0], icon: s[1], sub: s[3], onclick: () => { ta.focus(); ta.setRangeText(s[2], ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); } })) }) : null;
         const prev = h('div', { class: 'kdseg kd-doc fileprev', style: 'display:none' }); let showP = false;
         const isDoc = ['kd', 'md', 'txt'].includes(FB.extOf(f.name));
-        UI.modal(f.name, h('div', { class: 'fileed' }, ta, prev), { wide: true, footer: (close) => [
+        UI.modal(f.name, h('div', { class: 'fileed' }, kt ? kt.tools : null, hlw || ta, prev), { wide: true, footer: (close) => [
             h('button', { class: 'btn danger', onclick: async () => { if (await UI.confirm('Delete ' + f.name + '?', 'This file will be removed from Files.', 'Delete', true)) { FB.deleteFile(f.id); close(); } } }, ico('trash')),
             h('span', { class: 'grow' }),
-            isDoc ? h('button', { class: 'btn', onclick: (e) => { showP = !showP; ta.style.display = showP ? 'none' : ''; prev.style.display = showP ? '' : 'none'; if (showP) UI.kd(prev, ta.value); e.currentTarget.lastChild.textContent = showP ? 'Edit' : 'Preview'; } }, ico('eye'), h('span', { text: 'Preview' })) : null,
+            isDoc ? h('button', { class: 'btn', onclick: (e) => { showP = !showP; (hlw || ta).style.display = showP ? 'none' : ''; if (kt) kt.tools.style.display = showP ? 'none' : ''; prev.style.display = showP ? '' : 'none'; if (showP) UI.kd(prev, ta.value); e.currentTarget.lastChild.textContent = showP ? 'Edit' : 'Preview'; } }, ico('eye'), h('span', { text: 'Preview' })) : null,
             h('button', { class: 'btn', onclick: () => { const p = FB.extOf(f.name) === 'csv' ? FB.fromCSV(f.name.replace(/\.[^.]+$/, ''), ta.value, null) : FB.createPage({ title: f.name.replace(/^.*\//, '').replace(/\.[^.]+$/, ''), body: ta.value }); close(); go('#/p/' + p.id); } }, ico('file-plus'), 'Open as page'),
             h('button', { class: 'btn', onclick: () => UI.saveToDisk(f.name, ta.value, f.mime) }, ico('download'), 'Save to computer'),
             h('button', { class: 'btn pri', onclick: () => { FB.writeFile(f.name, ta.value); UI.toast('Saved.'); close(); } }, 'Save')] });
