@@ -92,15 +92,16 @@
   }
 
   /* ---------- the dock ---------- */
-  var dock = el('div', 'pro-dock'); dock.setAttribute('role', 'toolbar');
+  var dock = el('div', 'pro-dock'); dock.setAttribute('role', 'toolbar'); var reg = [];
   var ICO = {
     auto: '<path d="M4 6h16M4 12h10M4 18h16"/>', comp: '<path d="M12 3l4 4-4 4-4-4zM12 13l4 4-4 4-4-4zM3 12l4-4M21 12l-4-4"/>', style: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16"/>', code: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/>', flow: '<path d="M4 5h16v14H4zM8 9h8M8 13h5"/>'
   };
-  function btn(ic, label, fn) { var b = el('button', 'pro-b', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICO[ic] + '</svg><span>' + label + '</span>'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.addEventListener('click', function (e) { e.stopPropagation(); fn(b); }); dock.appendChild(b); return b; }
+  function btn(ic, label, fn) { var b = el('button', 'pro-b', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICO[ic] + '</svg><span>' + label + '</span>'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.addEventListener('click', function (e) { e.stopPropagation(); fn(b); }); dock.appendChild(b); reg.push({ label: label, fn: fn }); return b; }
   var pop = null;
   function closePop() { if (pop) { var p = pop; pop = null; p.classList.add('out'); setTimeout(function () { p.remove(); }, 160); } }
   function open(anchor, html, wire) {
     closePop(); var p = el('div', 'pro-pop', html); document.body.appendChild(p); var r = anchor.getBoundingClientRect(), pr = p.getBoundingClientRect();
+    if (anchor.closest && anchor.closest('#rail')) { p.style.left = (r.right + 12) + 'px'; p.style.top = Math.max(10, Math.min(innerHeight - pr.height - 10, r.top - 6)) + 'px'; p.style.transformOrigin = 'left center'; pop = p; if (wire) wire(p); setTimeout(function () { document.addEventListener('pointerdown', function h(e) { if (pop && !pop.contains(e.target) && !(e.target.closest && e.target.closest('#rail'))) { closePop(); } if (!pop) document.removeEventListener('pointerdown', h, true); }, true); }, 0); return; }
     p.style.left = Math.max(10, Math.min(innerWidth - pr.width - 10, r.left + r.width / 2 - pr.width / 2)) + 'px'; if (r.top > innerHeight * 0.55) { p.style.top = Math.max(10, r.top - pr.height - 12) + 'px'; p.style.transformOrigin = 'bottom center'; } else p.style.top = (r.bottom + 10) + 'px'; pop = p; if (wire) wire(p);
     setTimeout(function () { document.addEventListener('pointerdown', function h(e) { if (pop && !pop.contains(e.target) && !dock.contains(e.target)) { closePop(); } if (!pop) document.removeEventListener('pointerdown', h, true); }, true); }, 0);
   }
@@ -132,5 +133,5 @@
   });
   var host = $('work'); if (host) host.appendChild(dock);
   document.addEventListener('keydown', function (e) { var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; if ((e.ctrlKey || e.metaKey) && e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); makeComponent(); } if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') { e.preventDefault(); autoLayout('row', 16, 'center'); } });
-  window.PallyPro = { btn: btn, open: open, closePop: closePop, sels: sels, done: done, toast: toast, el: el, uid: uid, bbox: bbox, autoLayout: autoLayout, makeComponent: makeComponent, cssOf: cssOf, toFlowbin: toFlowbin };
+  window.PallyPro = { reg: reg, btn: btn, open: open, closePop: closePop, sels: sels, done: done, toast: toast, el: el, uid: uid, bbox: bbox, autoLayout: autoLayout, makeComponent: makeComponent, cssOf: cssOf, toFlowbin: toFlowbin };
 })();

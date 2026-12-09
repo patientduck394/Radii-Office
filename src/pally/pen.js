@@ -87,7 +87,7 @@
     X.toast('Pen on! Click for points, drag for curves, click the first point to close!');
   }
   function off() { active = false; if (layer) layer.remove(); layer = svg = null; nodes = []; drag = null; document.body.classList.remove('pen-on'); tools(); }
-  function tools() { [].forEach.call(document.querySelectorAll('#rail [data-tool]'), function (b) { b.classList.toggle('on', b.dataset.tool === (active ? 'pen' : 'select')); }); }
+  function tools() { if (window.PallyTools) PallyTools.mark(active ? 'pen' : null); }
   function down(e) {
     if (e.button !== 0) return; e.preventDefault(); layer.setPointerCapture(e.pointerId);
     var from = nodes.length ? nodes[nodes.length - 1] : null, s = snap(toPage(e), e, from);
@@ -111,5 +111,5 @@
     X.open(a, '<h5>Pen snaps</h5><label>Other things, page edges, centers<input type="checkbox" data-o="objects"' + (opt.objects ? ' checked' : '') + '></label><label>Grid (set it in Grid)<input type="checkbox" data-o="grid"' + (opt.grid ? ' checked' : '') + '></label><label>Angles with Shift<input type="checkbox" data-o="angle"' + (opt.angle ? ' checked' : '') + '></label><p class="pro-none">Hold Alt while drawing to snap to nothing. Your own points always snap, and the first point closes the shape!</p>', function (p) { p.querySelectorAll('[data-o]').forEach(function (c) { c.onchange = function () { opt[c.dataset.o] = c.checked; try { localStorage.setItem('pally_pen_snap', JSON.stringify(opt)); } catch (e) { } }; }); });
   });
   
-  window.PallyPen = { start: on, stop: off, snap: opt };
+  window.PallyPen = { start: on, stop: off, snap: opt, isOn: function () { return active; }, snapAt: function (pos, e) { var keep = nodes; nodes = []; var r = snap(pos, e, null); nodes = keep; var info = snapInfo; return { x: r.x, y: r.y, info: info }; } };
 })();

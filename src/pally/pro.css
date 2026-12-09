@@ -53,7 +53,7 @@ h1, h2, h3, .brand b, #panel h3, #panel h4 { font-family: Inter, "Helvetica Neue
 /* cards, tiles, fields */
 .tile, .tbtn, .layer, .drop, .ht, .dc .dct { background: var(--input); border: 1px solid var(--line); border-radius: var(--rc); color: var(--ink); box-shadow: none; }
 .tile { transition: border-color .15s, background .15s; } .tile:hover { transform: none; border-color: var(--acc); background: var(--hover); }
-.tile .cap { background: linear-gradient(transparent, rgba(0, 0, 0, .8)); }
+.tile .cap { background: rgba(0, 0, 0, .72); }
 .drop { border: 1px solid var(--line); background: var(--input); } .drop:hover, .drop.over { border-color: var(--acc); background: var(--hover); }
 .layer.on, .layer:hover { border-color: var(--acc); background: var(--hover); }
 input[type=text], input[type=number], input[type=search], select, textarea { background: var(--input); color: var(--ink); border-color: #2c2c2c; }
@@ -167,3 +167,12 @@ html, body { background: var(--side); }
 @media (max-width: 960px) { #main { grid-template-columns: 56px minmax(0, 1fr); } #panel, .insp { display: none; } .hrail { width: 64px; } .hrail button { justify-content: center; padding: 0; } .hrail button .rl { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 #top .brand { border: 0; background: none; } #top .brand:hover { background: var(--hover); }
+
+/* ===== the left toolbar holds every tool: two columns, no floating bar ===== */
+.pro-dock { display: none !important; }
+#main { grid-template-columns: 104px 252px minmax(0, 1fr) 272px; }
+#rail { display: grid; grid-template-columns: repeat(2, 1fr); align-content: start; gap: 4px; padding: 8px; overflow-y: auto; }
+#rail .rsep { grid-column: 1 / -1; width: 100%; margin: 4px 0; }
+#rail button { height: 40px; }
+#rail button:hover::after { left: calc(100% + 10px); }
+@media (max-width: 960px) { #main { grid-template-columns: 104px minmax(0, 1fr); } }
