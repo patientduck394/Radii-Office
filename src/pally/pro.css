@@ -176,3 +176,8 @@ html, body { background: var(--side); }
 #rail button { height: 40px; }
 #rail button:hover::after { left: calc(100% + 10px); }
 @media (max-width: 960px) { #main { grid-template-columns: 104px minmax(0, 1fr); } }
+
+/* no content sidebar any more: the left toolbar holds the tools, the right panel holds the properties */
+#panel { display: none !important; }
+#main { grid-template-columns: 104px minmax(0, 1fr) 272px; }
+@media (max-width: 960px) { #main { grid-template-columns: 104px minmax(0, 1fr); } }

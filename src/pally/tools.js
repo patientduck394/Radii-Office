@@ -26,7 +26,7 @@
   }
   document.addEventListener('keydown', function (e) {
     var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) || e.ctrlKey || e.metaKey || e.altKey) return;
-    var k = e.key.toLowerCase(), m = { v: 'select', h: 'hand', r: 'rect', o: 'ellipse', l: 'line', t: 'text', i: 'eyedrop' }[k]; if (m) { e.preventDefault(); set(m); }
+    var k = e.key.toLowerCase(), m = { v: 'select', h: 'hand', r: 'rect', o: 'ellipse', l: 'line', t: 'text', i: 'eyedrop', u: 'image' }[k]; if (m === 'image') { e.preventDefault(); var f = $('file'); if (f) f.click(); } else if (m) { e.preventDefault(); set(m); }
   });
 
   /* ---------- Effects ---------- */
@@ -106,12 +106,11 @@
   });
 
   /* ---------- the left toolbar ---------- */
-  var DRAW = [['select', 'Select (V)', 'move'], ['hand', 'Hand (H)', 'hand'], ['pen', 'Pen (P)', 'spline'], ['rect', 'Rectangle (R)', 'square'], ['ellipse', 'Ellipse (O)', 'circle'], ['line', 'Line (L)', 'minus'], ['text', 'Text (T)', 'type'], ['eyedrop', 'Eyedropper (I)', 'pipette']];
+  var DRAW = [['select', 'Select (V)', 'move'], ['hand', 'Hand (H)', 'hand'], ['pen', 'Pen (P)', 'spline'], ['rect', 'Rectangle (R)', 'square'], ['ellipse', 'Ellipse (O)', 'circle'], ['line', 'Line (L)', 'minus'], ['text', 'Text (T)', 'type'], ['image', 'Image (U)', 'image'], ['eyedrop', 'Eyedropper (I)', 'pipette']];
   var IC = { 'Effects': 'sparkles', 'Transform': 'maximize', 'Arrange': 'blocks', 'Repeat': 'repeat', 'Mask': 'crop', 'Adjust': 'contrast', 'Blend': 'blend', 'Shape math': 'combine', 'Auto layout': 'layout-grid', 'Components': 'component', 'Styles': 'palette', 'Grid': 'ruler', 'Snaps': 'magnet', 'Inspect': 'code', 'Flowbin': 'share' };
   var ORDER = [['Effects', 'Transform', 'Arrange', 'Repeat', 'Mask', 'Adjust', 'Blend', 'Shape math'], ['Auto layout', 'Components', 'Styles', 'Grid', 'Snaps', 'Inspect', 'Flowbin']];
   window.PallyRail = function (rail) {
-    rail.appendChild(el('hr', 'rsep'));
-    DRAW.forEach(function (t) { var b = el('button', 'tool' + (t[0] === current ? ' on' : ''), V(t[2])); b.type = 'button'; b.title = t[1]; b.dataset.tool = t[0]; b.addEventListener('click', function (ev) { ev.stopPropagation(); X.closePop(); set(t[0]); }); rail.appendChild(b); });
+    DRAW.forEach(function (t) { var b = el('button', 'tool' + (t[0] === current ? ' on' : ''), V(t[2])); b.type = 'button'; b.title = t[1]; b.dataset.tool = t[0]; b.addEventListener('click', function (ev) { ev.stopPropagation(); X.closePop(); if (t[0] === 'image') { set('select'); var f = $('file'); if (f) f.click(); return; } set(t[0]); }); rail.appendChild(b); });
     var by = {}; X.reg.forEach(function (r) { by[r.label] = r; });
     ORDER.forEach(function (g) { rail.appendChild(el('hr', 'rsep')); g.forEach(function (n) { var r = by[n]; if (!r) return; var b = el('button', '', V(IC[n] || 'sparkles')); b.type = 'button'; b.title = n; b.addEventListener('click', function (ev) { ev.stopPropagation(); r.fn(b); }); rail.appendChild(b); }); });
   };
