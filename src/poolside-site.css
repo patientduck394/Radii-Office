@@ -65,7 +65,7 @@ body, .elm-page { position: relative; z-index: 1; }
 .brand-logo { display: flex; align-items: center; gap: 24px; }
 .brand-logo img { width: auto; display: block; }  /* the logo stands on its own: no pill, no border */
 .brand-logo img.logo-radii { height: 46px; }
-.brand-logo img.logo-office { height: 36px; margin-top: 4px; }
+.brand-logo img.logo-office { height: 46px; }
 .brand-logo span, .brand-logo div span { color: var(--ps-ink) !important; }
 .nav-links a { color: var(--ps-ink) !important; padding: 6px 12px; border-radius: 999px; border: 2px solid transparent; text-shadow: none !important; transition: background .15s, border-color .15s, color .15s; }
 .nav-links a:hover, .nav-links a.active { background: var(--ps-soft); border-color: var(--ps-aqua2); color: var(--ps-aqua3) !important; text-shadow: none !important; }
