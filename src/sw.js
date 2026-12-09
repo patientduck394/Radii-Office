@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'd67a39fe039b';
+const VERSION = '89a1d6b87799';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","8575d048c6"],
@@ -634,8 +634,8 @@ const CORE = [["/","8575d048c6"],
   ["/overshare-link.js?v=20261206g","b3eae47c1c"],
   ["/palette/","982f25b00b"],
   ["/palette/index.html","982f25b00b"],
-  ["/pally/","df96a8a17a"],
-  ["/pally/app.js?v=20261208d","dabfe0741e"],
+  ["/pally/","32433f9696"],
+  ["/pally/app.js?v=20261208f","4ce2f97194"],
   ["/pally/apple-touch-icon.png","8d0e11e346"],
   ["/pally/bg.js?v=1","25df8e14a8"],
   ["/pally/bgremove.js?v=1","f4730ed5d3"],
@@ -644,11 +644,11 @@ const CORE = [["/","8575d048c6"],
   ["/pally/favicon.svg","3f961ed0c3"],
   ["/pally/favicon.svg?v=3","3f961ed0c3"],
   ["/pally/fx.js?v=20261208d","8e3ea4249c"],
-  ["/pally/index.html","df96a8a17a"],
+  ["/pally/index.html","32433f9696"],
   ["/pally/manifest.json","d3ec4398b1"],
   ["/pally/picker.js?v=20261208d","78a9f778c2"],
-  ["/pally/render.js?v=20261208d","db5d084679"],
-  ["/pally/style.css?v=20261208d","49c524612f"],
+  ["/pally/render.js?v=20261208f","c50d99c44f"],
+  ["/pally/style.css?v=20261208f","c00b689e39"],
   ["/pally/templates.js?v=2","54ae7ca07d"],
   ["/peeker/","9c9ffe66b8"],
   ["/peeker/apple-touch-icon.png?v=20261331a","15202393f8"],
@@ -687,7 +687,7 @@ const CORE = [["/","8575d048c6"],
   ["/phosphor/radii-file.js?v=20261231a","8580a05212"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
-  ["/plume/Plume.zip","566d1f125b"],
+  ["/plume/Plume.zip","6cb5df3e63"],
   ["/poolside-site.css?v=20261328q","087e22c9bc"],
   ["/products.html","d78ce71760"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],

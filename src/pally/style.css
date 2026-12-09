@@ -253,3 +253,10 @@ input[type=range]::-moz-range-track { height: 6px; background: linear-gradient(9
 .dlg .cpk .cpk-eye { grid-column: 1 / -1; height: 38px; border-radius: 11px; border: 1px solid var(--line); background: var(--card); color: var(--ink, inherit); font: 700 13px inherit; }
 .dlg .cpk h5 { margin: 6px 0 -4px; font-size: 11px; color: var(--dim); } .dlg .cpk-sw { grid-template-columns: repeat(8, minmax(0, 1fr)); } .dlg .cpk-sw button { border-radius: 9px; }
 .dlg.cpkdlg .row { justify-content: flex-end; position: sticky; bottom: -22px; padding: 10px 0 0; background: var(--panel); } .btn.primary { border: 0; border-radius: 12px; padding: 9px 22px; background: #ff7f11; color: #fff; font-weight: 800; }
+
+/* the color picker popover */
+.menu.pop.cpkpop { width: 262px; overflow-y: auto; overscroll-behavior: contain; z-index: 140; padding: 10px 12px 12px; } .cpkpop .cpktitle { font-weight: 800; font-size: 13px; margin: 0 0 8px; }
+.cpkpop .cpk { width: 100%; gap: 10px; } .cpkpop .cpk-sv { height: 140px; } .cpkpop .cpk-row { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; align-items: center; } .cpkpop .cpk-prev { width: 34px; height: 34px; border-radius: 10px; }
+.cpkpop input.cpk-hex { width: 100%; height: 34px; padding: 0 10px; box-sizing: border-box; border-radius: 10px; border: 1px solid rgba(15, 23, 42, .25); background: #fff; color: #14161f; font: 700 14px ui-monospace, Menlo, monospace; text-transform: lowercase; }
+.cpkpop .cpk .cpk-eye { grid-column: 1 / -1; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font: 700 12.5px inherit; } .cpkpop .cpk h5 { margin: 4px 0 -4px; font-size: 10.5px; color: var(--dim); } .cpkpop .cpk-sw { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.pop .row .cswatch { flex: 0 0 34px; width: 34px; height: 30px; }

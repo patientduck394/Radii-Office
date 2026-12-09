@@ -81,8 +81,9 @@
       var gid = 'g' + e.id, def = '', fill = e.fill ? 'none' : 'none';
       if (e.fill && typeof e.fill === 'object') { var l = PL.gradLine(e.fill.a, e.w, e.h); def = '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '"><stop offset="0" stop-color="' + e.fill.c1 + '"/><stop offset="1" stop-color="' + e.fill.c2 + '"/></linearGradient></defs>'; fill = 'url(#' + gid + ')'; } else if (e.fill) fill = e.fill;
       var eo = (PL.SHAPES[e.shape] || {}).evenodd ? ' fill-rule="evenodd"' : '', sd = PL.shapeD(e), out = '';
+      var strokePaint = e.stroke; if (e.stroke && typeof e.stroke === 'object') { var sl = PL.gradLine(e.stroke.a, e.w, e.h), sid = 's' + e.id; def += '<defs><linearGradient id="' + sid + '" gradientUnits="userSpaceOnUse" x1="' + sl[0] + '" y1="' + sl[1] + '" x2="' + sl[2] + '" y2="' + sl[3] + '"><stop offset="0" stop-color="' + e.stroke.c1 + '"/><stop offset="1" stop-color="' + e.stroke.c2 + '"/></linearGradient></defs>'; strokePaint = 'url(#' + sid + ')'; }
       // the outline sits around the shape (outside the edge), and the fill is in front of it
-      if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, mid = 'm' + e.id; out = '<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '"><rect x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '" fill="#fff"/><path d="' + sd + '" fill="#000"' + eo + '/></mask><path d="' + sd + '" fill="none" stroke="' + e.stroke + '" stroke-width="' + e.sw * 2 + '" stroke-linejoin="round" mask="url(#' + mid + ')"/>'; }
+      if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, mid = 'm' + e.id; out = '<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '"><rect x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '" fill="#fff"/><path d="' + sd + '" fill="#000"' + eo + '/></mask><path d="' + sd + '" fill="none" stroke="' + strokePaint + '" stroke-width="' + e.sw * 2 + '" stroke-linejoin="round" mask="url(#' + mid + ')"/>'; }
       n.innerHTML = '<svg width="' + e.w + '" height="' + e.h + '" viewBox="0 0 ' + e.w + ' ' + e.h + '" style="overflow:visible">' + def + out + '<path d="' + sd + '" fill="' + fill + '"' + eo + '/></svg>';
     } else if (e.type === 'image') {
       n.innerHTML = '<img alt="" draggable="false" src="' + (IMG[e.img] || '') + '" style="' + (e.filter ? 'filter:' + PL.filterCss(e.filter) + ';' : '') + 'border-radius:' + (e.radius || 0) + 'px">';
@@ -232,8 +233,8 @@
 
   // ---------- menus and popovers ----------
   var openMenu = null;
-  function closeMenu() { if (openMenu) { openMenu.remove(); openMenu = null; document.removeEventListener('pointerdown', outside, true); } }
-  function outside(e) { if (openMenu && !openMenu.contains(e.target) && !(e.target.closest && e.target.closest('.dlg-back'))) closeMenu(); }
+  function closeMenu() { closeColorPop(); if (openMenu) { openMenu.remove(); openMenu = null; document.removeEventListener('pointerdown', outside, true); } }
+  function outside(e) { if (openMenu && !openMenu.contains(e.target) && !(e.target.closest && e.target.closest('.dlg-back, .cpkpop'))) closeMenu(); }
   function showMenu(m, x, y) { closeMenu(); document.body.appendChild(m); var r = m.getBoundingClientRect(); m.style.left = clamp(x, 8, innerWidth - r.width - 8) + 'px'; m.style.top = clamp(y, 8, innerHeight - r.height - 8) + 'px'; openMenu = m; setTimeout(function () { document.addEventListener('pointerdown', outside, true); }, 0); }
   function menuAt(x, y, items) { var m = el('div', 'menu'); items.forEach(function (it) { if (it === '-') { m.appendChild(el('hr')); return; } if (it.sub) { m.appendChild(el('div', 'sub', esc(it.sub))); return; } var b = el('button', '', (it.icon ? ico(it.icon) : '') + '<span>' + esc(it.label) + '</span>'); b.type = 'button'; b.addEventListener('click', function () { closeMenu(); it.run(); }); m.appendChild(b); }); showMenu(m, x, y); }
   function menuFor(btn, items) { var r = btn.getBoundingClientRect(); menuAt(r.left, r.bottom + 6, items); }
@@ -246,26 +247,32 @@
   function ibtn(g, icon, title, fn, on) { var b = el('button', 'ib' + (on ? ' on' : ''), ico(icon)); b.type = 'button'; b.title = title; b.addEventListener('click', function (e) { fn(b, e); }); g.appendChild(b); return b; }
   function docColors() { var o = {}; doc.pages.forEach(function (p) { if (p.bg && p.bg.c) o[p.bg.c] = 1; p.els.forEach(function (e) { [e.color, e.fill, e.stroke].forEach(function (c) { if (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) o[c.toLowerCase()] = 1; else if (c && typeof c === 'object') { if (c.c1) o[c.c1] = 1; if (c.c2) o[c.c2] = 1; } }); if (e.fx && e.fx.c) o[e.fx.c] = 1; }); }); return Object.keys(o).slice(0, 16); }
   function pickerFor(box, val, fn) { if (window.PallyPicker) PallyPicker.build(box, /^#[0-9a-f]{6}$/i.test(val) ? val : '#000000', fn, { doc: docColors(), palette: PL.COLORS }); }
-  // the custom color picker opens in its own popup window that scrolls when the screen is short
-  function colorDialog(val, fn, title) {
-    var cur = /^#[0-9a-f]{6}$/i.test(val) ? val : '#000000', last = cur;
-    return dialog(function (d, close) {
-      d.classList.add('cpkdlg'); d.appendChild(el('h2', '', esc(title || 'Pick a color')));
-      var wrap = el('div', 'cpkwrap'); d.appendChild(wrap);
-      pickerFor(wrap, cur, function (v, ok) { last = v; fn(v, ok); });
-      var row = el('div', 'row'), done = el('button', 'btn primary', 'Done'); done.type = 'button'; done.addEventListener('click', close); row.appendChild(done); d.appendChild(row);
-    });
+  // the custom color picker is a small popover next to the swatch (it keeps any open menu open and scrolls when the screen is short)
+  var colorPopEl = null, colorPopOff = null;
+  function closeColorPop() { if (colorPopEl) { colorPopEl.remove(); colorPopEl = null; } if (colorPopOff) { colorPopOff(); colorPopOff = null; } }
+  function colorDialog(val, fn, title, anchor) {
+    closeColorPop(); var cur = /^#[0-9a-f]{6}$/i.test(val) ? val : '#000000', m = el('div', 'menu pop cpkpop'), wrap = el('div', 'cpkwrap');
+    m.appendChild(el('div', 'cpktitle', esc(title || 'Color'))); m.appendChild(wrap); pickerFor(wrap, cur, fn);
+    document.body.appendChild(m); colorPopEl = m; m.style.maxHeight = innerHeight - 16 + 'px';
+    var r = anchor ? anchor.getBoundingClientRect() : { left: innerWidth / 2, right: innerWidth / 2, top: 80, bottom: 80 }, w = m.offsetWidth, h = m.offsetHeight;
+    var x = r.right + 10 + w <= innerWidth - 8 ? r.right + 10 : (r.left - 10 - w >= 8 ? r.left - 10 - w : clamp(r.left, 8, innerWidth - w - 8)), y = clamp(r.top - 8, 8, Math.max(8, innerHeight - h - 8));
+    if (x < r.right && x + w > r.left && r.bottom + 8 + h <= innerHeight) { x = clamp(r.left, 8, innerWidth - w - 8); y = r.bottom + 8; }
+    m.style.left = x + 'px'; m.style.top = y + 'px';
+    var out = function (e) { if (!m.contains(e.target) && !(anchor && anchor.contains(e.target))) closeColorPop(); }, esc2 = function (e) { if (e.key === 'Escape') closeColorPop(); };
+    setTimeout(function () { document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', esc2, true); }, 0);
+    colorPopOff = function () { document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', esc2, true); };
+    return m;
   }
   // a color swatch that opens the picker popup
   function colorIn(g, val, fn, title) {
     var b = el('button', 'cswatch'); b.type = 'button'; b.title = title || 'Color'; b.setAttribute('aria-label', title || 'Color'); b.style.background = /^#[0-9a-f]{6}$/i.test(val) ? val : '#000000'; b.dataset.v = val;
-    b.addEventListener('click', function () { closeMenu(); colorDialog(b.dataset.v, function (v, ok) { b.dataset.v = v; b.style.background = v; fn(v, ok); }, title); });
+    b.addEventListener('click', function () { if (colorPopEl && colorPopEl._for === b) { closeColorPop(); return; } closeMenu(); var pm = colorDialog(b.dataset.v, function (v, ok) { b.dataset.v = v; b.style.background = v; fn(v, ok); }, title, b); pm._for = b; });
     g.appendChild(b); return b;
   }
   // a labelled color row for menus that hold several colors, it opens the same popup
   function inlineColor(m, label, val, fn) {
     var r = el('div', 'row', '<label>' + label + '</label>'), b = el('button', 'cswatch'); b.type = 'button'; b.style.background = val; b.dataset.v = val;
-    b.addEventListener('click', function () { colorDialog(b.dataset.v, function (v, ok) { b.dataset.v = v; b.style.background = v; fn(v, ok); }, label); });
+    b.addEventListener('click', function () { if (colorPopEl && colorPopEl._for === b) { closeColorPop(); return; } var pm = colorDialog(b.dataset.v, function (v, ok) { b.dataset.v = v; b.style.background = v; fn(v, ok); }, label, b); pm._for = b; });
     r.appendChild(b); m.appendChild(r); return b;
   }
   function numIn(g, val, min, max, fn, title) { var i = el('input'); i.type = 'number'; i.min = min; i.max = max; i.value = Math.round(val * 10) / 10; i.title = title || ''; i.addEventListener('input', function () { if (i.value !== '') fn(+i.value, false); }); i.addEventListener('change', function () { fn(clamp(+i.value || min, min, max), true); }); g.appendChild(i); return i; }
@@ -312,7 +319,7 @@
     if (kind === 'shape') {
       var g4 = grp(); g4.appendChild(el('span', 'lab', 'Fill')); colorIn(g4, typeof e.fill === 'string' ? e.fill : (e.fill && e.fill.c1) || '#7c5cff', function (v, c) { setProps({ fill: v }, !c); }, 'Fill color');
       ibtn(g4, 'gradient', 'Gradient fill', function (btn) { popFor(btn, function (m) { var c = e.fill && typeof e.fill === 'object' ? e.fill : { a: 135, c1: '#7c5cff', c2: '#00d4ff' }; gradRows(m, c, function (v, ok) { setProps({ fill: v }, !ok); }); }); });
-      var g5 = grp(); g5.appendChild(el('span', 'lab', 'Outline')); colorIn(g5, e.stroke || '#14161f', function (v, c) { setProps({ stroke: v, sw: e.sw || 4 }, !c); }, 'Outline color'); numIn(g5, e.sw || 0, 0, 80, function (v, c) { setProps({ sw: v, stroke: e.stroke || '#14161f' }, !c); }, 'Outline width');
+      var g5 = grp(); g5.appendChild(el('span', 'lab', 'Outline')); colorIn(g5, typeof e.stroke === 'string' ? e.stroke : (e.stroke && e.stroke.c1) || '#14161f', function (v, c) { setProps({ stroke: v, sw: e.sw || 4 }, !c); }, 'Outline color'); ibtn(g5, 'gradient', 'Gradient outline', function (btn) { popFor(btn, function (m) { var c = e.stroke && typeof e.stroke === 'object' ? e.stroke : { a: 135, c1: '#7c5cff', c2: '#00d4ff' }; gradRows(m, c, function (v, ok) { setProps({ stroke: v, sw: e.sw || 6 }, !ok); }); }); }); numIn(g5, e.sw || 0, 0, 80, function (v, c) { setProps({ sw: v, stroke: e.stroke || '#14161f' }, !c); }, 'Outline width');
       if (e.shape === 'rect' || e.shape === 'round') { var g6 = grp(); g6.appendChild(el('span', 'lab', 'Corners')); numIn(g6, e.radius || 0, 0, 1000, function (v, c) { setProps({ radius: v }, !c); }, 'Corner radius'); }
     }
     if (kind === 'image') {
