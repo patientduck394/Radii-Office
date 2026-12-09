@@ -27234,28 +27234,28 @@ mark.an-hl.an-s-ft { background: linear-gradient(180deg, color-mix(in srgb, var(
 .gel-sachet-black { --sc-l: #6b7280; --sc-m: #2e333b; --sc-d: #0b0d10; --sc-i: #f5f7fa; }
 
 /* ========================================================
-   THREE SIMPLE GEL CHIPS with their own colors: Gel Dome, Gel Keyline, Gel Lagoon (background layers only so they wrap line by line)
+   THREE SIMPLE GEL CHIPS with their own colors: Gel Pop, Gel Keyline, Gel Leaf (background layers only so they wrap line by line)
    ======================================================== */
-.gel-dome-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 15px; border-radius: 999px; color: var(--dm-i); text-shadow: 0 1px 0 var(--dm-s); border: 1.5px solid var(--dm-d); background:
-    radial-gradient(ellipse 50% 100% at 50% 50%, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.001)) 50% 2px / calc(100% - 20px) 38% no-repeat,
-    radial-gradient(ellipse 120% 150% at 50% 15%, var(--dm-l) 0%, var(--dm-m) 55%, var(--dm-d) 135%);
-  box-shadow: inset 0 -1px 2px var(--dm-e), 0 2px 3px rgba(15, 23, 42, 0.2); }
-.gel-dome-red { --dm-l: #fc9ca2; --dm-m: #f22c39; --dm-d: #93151d; --dm-e: #b8141f; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
-.gel-dome-orange { --dm-l: #fcc29c; --dm-m: #f27b2c; --dm-d: #934815; --dm-e: #b85614; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
-.gel-dome-gold { --dm-l: #fcde9c; --dm-m: #f2b32c; --dm-d: #936b15; --dm-e: #b88414; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
-.gel-dome-yellow { --dm-l: #fcf09c; --dm-m: #f2d72c; --dm-d: #938215; --dm-e: #b8a214; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
-.gel-dome-lime { --dm-l: #d6fc9c; --dm-m: #a3f22c; --dm-d: #619315; --dm-e: #76b814; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
-.gel-dome-green { --dm-l: #9cfcbc; --dm-m: #2cf26e; --dm-d: #15933f; --dm-e: #14b84b; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
-.gel-dome-turquoise { --dm-l: #9cfce1; --dm-m: #2cf2ba; --dm-d: #15936f; --dm-e: #14b889; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
-.gel-dome-teal { --dm-l: #9cfbfc; --dm-m: #2ceef2; --dm-d: #159193; --dm-e: #14b5b8; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
-.gel-dome-cyan { --dm-l: #9ce4fc; --dm-m: #2cc0f2; --dm-d: #157493; --dm-e: #148fb8; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
-.gel-dome-blue { --dm-l: #9cbdfc; --dm-m: #2c71f2; --dm-d: #154193; --dm-e: #144eb8; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
-.gel-dome-purple { --dm-l: #c69cfc; --dm-m: #822cf2; --dm-d: #4c1593; --dm-e: #5b14b8; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
-.gel-dome-pink { --dm-l: #fc9ccc; --dm-m: #f22c8f; --dm-d: #931554; --dm-e: #b81466; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
-.gel-dome-white { --dm-l: #ffffff; --dm-m: #e6eaee; --dm-d: #8d97a3; --dm-e: #a9b2bd; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
-.gel-dome-fog { --dm-l: #e9eef3; --dm-m: #b9c5d1; --dm-d: #667585; --dm-e: #8798a9; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
-.gel-dome-slate { --dm-l: #8fa1b4; --dm-m: #5b6e84; --dm-d: #2a3948; --dm-e: #3c4e61; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
-.gel-dome-black { --dm-l: #5d636d; --dm-m: #262a31; --dm-d: #07090c; --dm-e: #14171c; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
+.gel-pop-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 15px 2px 16px; border-radius: 999px; color: var(--pp-i); border: 2px solid var(--pp-d); background:
+    radial-gradient(circle at 9px 6px, #ffffff 0 2.1px, rgba(255, 255, 255, 0.55) 2.6px, rgba(255, 255, 255, 0.001) 4.4px) 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, var(--pp-t), var(--pp-b));
+  box-shadow: 0 3px 6px rgba(15, 23, 42, 0.1), inset 0 -1px 1px rgba(255, 255, 255, 0.35); }
+.gel-pop-red { --pp-t: #fb9da3; --pp-b: #f34954; --pp-d: #9e1a23; --pp-i: #400307; }
+.gel-pop-orange { --pp-t: #fbc39d; --pp-b: #f38d49; --pp-d: #9e4f1a; --pp-i: #401b03; }
+.gel-pop-gold { --pp-t: #fbdd9d; --pp-b: #f3bd49; --pp-d: #9e741a; --pp-i: #402c03; }
+.gel-pop-yellow { --pp-t: #fbee9d; --pp-b: #f3dd49; --pp-d: #9e8c1a; --pp-i: #403803; }
+.gel-pop-lime { --pp-t: #d5fb9d; --pp-b: #aff349; --pp-d: #699e1a; --pp-i: #274003; }
+.gel-pop-green { --pp-t: #9dfbbc; --pp-b: #49f382; --pp-d: #1a9e46; --pp-i: #034017; }
+.gel-pop-turquoise { --pp-t: #9dfbe0; --pp-b: #49f3c3; --pp-d: #1a9e78; --pp-i: #03402e; }
+.gel-pop-teal { --pp-t: #9df9fb; --pp-b: #49f1f3; --pp-d: #1a9c9e; --pp-i: #033f40; }
+.gel-pop-cyan { --pp-t: #9de3fb; --pp-b: #49c9f3; --pp-d: #1a7d9e; --pp-i: #033040; }
+.gel-pop-blue { --pp-t: #9dbefb; --pp-b: #4985f3; --pp-d: #1a489e; --pp-i: #031840; }
+.gel-pop-purple { --pp-t: #c69dfb; --pp-b: #9349f3; --pp-d: #531a9e; --pp-i: #1d0340; }
+.gel-pop-pink { --pp-t: #fb9dcc; --pp-b: #f3499e; --pp-d: #9e1a5c; --pp-i: #400321; }
+.gel-pop-white { --pp-t: #ffffff; --pp-b: #e3e8ed; --pp-d: #8d97a3; --pp-i: #27303a; }
+.gel-pop-fog { --pp-t: #e6ecf2; --pp-b: #b9c5d1; --pp-d: #667585; --pp-i: #1c2732; }
+.gel-pop-slate { --pp-t: #9db0c3; --pp-b: #6a7e94; --pp-d: #2c3b4a; --pp-i: #0d141b; }
+.gel-pop-black { --pp-t: #4d535d; --pp-b: #20242a; --pp-d: #05070a; --pp-i: #f5f7fa; }
 .gel-keyline-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 14px; border-radius: 6px; color: var(--kl-i); border: 2px solid var(--kl-o); background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.001) 55%) 0 0 / 100% 100% no-repeat,
     linear-gradient(180deg, var(--kl-b), var(--kl-t));
@@ -27276,23 +27276,23 @@ mark.an-hl.an-s-ft { background: linear-gradient(180deg, color-mix(in srgb, var(
 .gel-keyline-fog { --kl-b: #cbd5df; --kl-o: #6d7d8d; --kl-k: #eef2f6; --kl-t: #b3c0cd; --kl-i: #14202b; }
 .gel-keyline-slate { --kl-b: #5e7187; --kl-o: #26343f; --kl-k: #a7b6c6; --kl-t: #4a5c70; --kl-i: #ffffff; }
 .gel-keyline-black { --kl-b: #2b3037; --kl-o: #050608; --kl-k: #6b7280; --kl-t: #1d2126; --kl-i: #ffffff; }
-.gel-lagoon-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 15px; border-radius: 999px; color: var(--lg-i); border: 1.5px solid var(--lg-o); background:
-    radial-gradient(ellipse 80% 90% at 50% 125%, var(--lg-m) 0 48%, var(--lg-l) 56%, rgba(255, 255, 255, 0.001) 62%) 0 0 / 100% 100% no-repeat,
-    linear-gradient(180deg, var(--lg-g), color-mix(in srgb, var(--lg-g) 70%, var(--lg-l)));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 3px rgba(15, 23, 42, 0.14); }
-.gel-lagoon-red { --lg-g: #feeced; --lg-l: #f5848c; --lg-m: #ea3e4a; --lg-o: #a5272f; --lg-i: #490408; }
-.gel-lagoon-orange { --lg-g: #fef3ec; --lg-l: #f5b184; --lg-m: #ea833e; --lg-o: #a55927; --lg-i: #491f04; }
-.gel-lagoon-gold { --lg-g: #fef8ec; --lg-l: #f5d184; --lg-m: #eab33e; --lg-o: #a57d27; --lg-i: #493304; }
-.gel-lagoon-yellow { --lg-g: #fefcec; --lg-l: #f5e684; --lg-m: #ead33e; --lg-o: #a59427; --lg-i: #493f04; }
-.gel-lagoon-lime { --lg-g: #f7feec; --lg-l: #c8f584; --lg-m: #a5ea3e; --lg-o: #73a527; --lg-i: #2d4904; }
-.gel-lagoon-green { --lg-g: #ecfef2; --lg-l: #84f5aa; --lg-m: #3eea77; --lg-o: #27a551; --lg-i: #04491b; }
-.gel-lagoon-turquoise { --lg-g: #ecfef9; --lg-l: #84f5d5; --lg-m: #3eeab9; --lg-o: #27a581; --lg-i: #044935; }
-.gel-lagoon-teal { --lg-g: #ecfefe; --lg-l: #84f3f5; --lg-m: #3ee7ea; --lg-o: #27a3a5; --lg-i: #044849; }
-.gel-lagoon-cyan { --lg-g: #ecf9fe; --lg-l: #84d9f5; --lg-m: #3ebfea; --lg-o: #2786a5; --lg-i: #043749; }
-.gel-lagoon-blue { --lg-g: #ecf2fe; --lg-l: #84acf5; --lg-m: #3e7aea; --lg-o: #2753a5; --lg-i: #041c49; }
-.gel-lagoon-purple { --lg-g: #f4ecfe; --lg-l: #b584f5; --lg-m: #883eea; --lg-o: #5e27a5; --lg-i: #220449; }
-.gel-lagoon-pink { --lg-g: #feecf5; --lg-l: #f584bd; --lg-m: #ea3e94; --lg-o: #a52766; --lg-i: #490426; }
-.gel-lagoon-white { --lg-g: #ffffff; --lg-l: #f1f4f7; --lg-m: #dbe1e7; --lg-o: #9aa5b1; --lg-i: #27303a; }
-.gel-lagoon-fog { --lg-g: #f4f7fa; --lg-l: #d9e1e9; --lg-m: #b5c2cf; --lg-o: #7d8c9b; --lg-i: #1f2a35; }
-.gel-lagoon-slate { --lg-g: #c4ced9; --lg-l: #8798ab; --lg-m: #586c82; --lg-o: #2f4153; --lg-i: #1d2733; }
-.gel-lagoon-black { --lg-g: #7a808a; --lg-l: #3b4149; --lg-m: #1c2026; --lg-o: #050608; --lg-i: #f5f7fa; }
+.gel-leaf-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 13px; border-radius: 15px 4px 15px 4px; color: var(--lf-i); border: 2px solid var(--lf-d); background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0 16%, rgba(255, 255, 255, 0.001) 16.5%) 0 0 / 100% 100% no-repeat,
+    linear-gradient(135deg, var(--lf-t), var(--lf-b));
+  box-shadow: 0 3px 6px rgba(15, 23, 42, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.4); }
+.gel-leaf-red { --lf-t: #fecdd1; --lf-b: #f47b83; --lf-d: #bf222c; --lf-i: #490408; }
+.gel-leaf-orange { --lf-t: #fee1cd; --lf-b: #f4ab7b; --lf-d: #bf6022; --lf-i: #491f04; }
+.gel-leaf-gold { --lf-t: #feeecd; --lf-b: #f4ce7b; --lf-d: #bf8d22; --lf-i: #493304; }
+.gel-leaf-yellow { --lf-t: #fef7cd; --lf-b: #f4e47b; --lf-d: #bfaa22; --lf-i: #493f04; }
+.gel-leaf-lime { --lf-t: #eafecd; --lf-b: #c4f47b; --lf-d: #80bf22; --lf-i: #2d4904; }
+.gel-leaf-green { --lf-t: #cdfedd; --lf-b: #7bf4a3; --lf-d: #22bf56; --lf-i: #04491b; }
+.gel-leaf-turquoise { --lf-t: #cdfef0; --lf-b: #7bf4d2; --lf-d: #22bf92; --lf-i: #044935; }
+.gel-leaf-teal { --lf-t: #cdfdfe; --lf-b: #7bf2f4; --lf-d: #22bcbf; --lf-i: #044849; }
+.gel-leaf-cyan { --lf-t: #cdf2fe; --lf-b: #7bd6f4; --lf-d: #2297bf; --lf-i: #043749; }
+.gel-leaf-blue { --lf-t: #cddefe; --lf-b: #7ba5f4; --lf-d: #2259bf; --lf-i: #041c49; }
+.gel-leaf-purple { --lf-t: #e2cdfe; --lf-b: #b07bf4; --lf-d: #6622bf; --lf-i: #220449; }
+.gel-leaf-pink { --lf-t: #fecde6; --lf-b: #f47bb8; --lf-d: #bf2270; --lf-i: #490426; }
+.gel-leaf-white { --lf-t: #ffffff; --lf-b: #eceff3; --lf-d: #9aa5b1; --lf-i: #27303a; }
+.gel-leaf-fog { --lf-t: #eef2f6; --lf-b: #cdd7e1; --lf-d: #7d8c9b; --lf-i: #1f2a35; }
+.gel-leaf-slate { --lf-t: #bcc8d5; --lf-b: #8a9bae; --lf-d: #3d4f61; --lf-i: #101820; }
+.gel-leaf-black { --lf-t: #5a606a; --lf-b: #2a2e35; --lf-d: #07090c; --lf-i: #f5f7fa; }
