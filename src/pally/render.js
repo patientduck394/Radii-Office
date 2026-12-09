@@ -30,7 +30,14 @@
     line: { name: 'Line', d: function (w, h) { return 'M0 0H' + w + 'V' + h + 'H0Z'; } }
   };
   PL.SHAPES = SHAPES;
-  PL.shapeD = function (e) { var s = SHAPES[e.shape] || SHAPES.rect; return s.d(Math.max(1, e.w), Math.max(1, e.h), e.radius); };
+  // a Pen path: nodes [x, y, hx, hy] as fractions of the box (hx, hy = the outgoing handle, the incoming one mirrors it)
+  PL.pathD = function (pn, closed, w, h) {
+    if (!pn || !pn.length) return ''; var f = function (n) { return +n.toFixed(2); }, d = 'M' + f(pn[0][0] * w) + ' ' + f(pn[0][1] * h), n = pn.length;
+    for (var i = 1; i < n + (closed ? 1 : 0); i++) { var a = pn[i - 1], b = pn[i % n]; if (!a[2] && !a[3] && !b[2] && !b[3]) d += 'L' + f(b[0] * w) + ' ' + f(b[1] * h); else d += 'C' + f((a[0] + a[2]) * w) + ' ' + f((a[1] + a[3]) * h) + ' ' + f((b[0] - b[2]) * w) + ' ' + f((b[1] - b[3]) * h) + ' ' + f(b[0] * w) + ' ' + f(b[1] * h); }
+    return d + (closed ? 'Z' : '');
+  };
+  SHAPES.path = { name: 'Path', d: function (w, h, r, e) { return PL.pathD(e && e.pn, e && !e.open, w, h); } };
+  PL.shapeD = function (e) { var s = SHAPES[e.shape] || SHAPES.rect; return s.d(Math.max(1, e.w), Math.max(1, e.h), e.radius, e); };
   // ---------- gradients ----------
   // A gradient is { a, c1, c2 } and may also carry stops [[offset 0..1, color], ...] and a line p0/p1 ([x, y] as fractions of the box, they can sit outside it).
   PL.gradStops = function (g) { var s = g && g.stops && g.stops.length > 1 ? g.stops.map(function (x) { return [+x[0], x[1]]; }) : [[0, g.c1], [1, g.c2]]; s.sort(function (p, q) { return p[0] - q[0]; }); return s; };
@@ -62,8 +69,9 @@
       var p = new Path2D(PL.shapeD(e)), s = SHAPES[e.shape] || SHAPES.rect;
       if (PL.fxPre) PL.fxPre(ctx, e, function () { if (e.fill) { ctx.fillStyle = fillStyle(ctx, e.fill, e.w, e.h); ctx.fill(p, s.evenodd ? 'evenodd' : 'nonzero'); } });
       // the outline goes around the shape (outside the edge) and the fill is drawn in front of it
+      if (e.open) { if (e.sw > 0 && e.stroke) { ctx.lineWidth = e.sw; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = typeof e.stroke === 'object' ? fillStyle(ctx, e.stroke, e.w, e.h) : e.stroke; ctx.stroke(p); } } else
       if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, clipP = new Path2D(); clipP.rect(-S, -S, e.w + 2 * S, e.h + 2 * S); clipP.addPath(p); ctx.save(); ctx.shadowColor = 'transparent'; ctx.clip(clipP, 'evenodd'); ctx.lineWidth = e.sw * 2; ctx.strokeStyle = typeof e.stroke === 'object' ? fillStyle(ctx, e.stroke, e.w, e.h) : e.stroke; ctx.lineJoin = 'round'; ctx.stroke(p); ctx.restore(); }
-      if (e.fill) { ctx.fillStyle = fillStyle(ctx, e.fill, e.w, e.h); ctx.fill(p, s.evenodd ? 'evenodd' : 'nonzero'); }
+      if (e.fill && !e.open) { ctx.fillStyle = fillStyle(ctx, e.fill, e.w, e.h); ctx.fill(p, s.evenodd ? 'evenodd' : 'nonzero'); }
     } else if (e.type === 'image') {
       var im = imgs && imgs[e.id];
       if (im) {

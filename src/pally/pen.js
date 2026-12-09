@@ -1,0 +1,116 @@
+/* Pally Pen (Unlicense / CC0): draw your own shapes with points and curves, with snapping.
+   Click for a corner point, click and drag for a smooth curve, click the first point to close the shape, Enter or double-click to leave it open.
+   Snaps (hold Alt to switch them off for a moment): other things' corners, edges and centers, the page edges and center, the grid, your own points,
+   and Shift keeps the line at 0, 45 or 90 degrees. Esc cancels, Backspace takes the last point back. */
+(function () {
+  'use strict';
+  var P = window.Palette, X = window.PallyPro, PLg = window.PL; if (!P || !X || !PLg) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var opt = { objects: true, grid: true, angle: true }; try { var o = JSON.parse(localStorage.getItem('pally_pen_snap') || 'null'); if (o) opt = Object.assign(opt, o); } catch (e) { }
+  var active = false, layer = null, svg = null, nodes = [], closed = false, cur = null, drag = null, snapInfo = null, btn = null;
+
+  function pg() { var d = P.doc(); return d.pages[d.cur]; }
+  function scale() { var r = $('page').getBoundingClientRect(); return r.width / pg().w; }
+  function toPage(e) { var r = $('page').getBoundingClientRect(), k = r.width / pg().w; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; }
+
+  /* ---------- snapping ---------- */
+  function targets() {
+    var p = pg(), xs = [0, p.w / 2, p.w], ys = [0, p.h / 2, p.h], pts = [];
+    if (opt.objects) {
+      p.els.forEach(function (e) { if (e.hidden) return; var l = e.x, r = e.x + e.w, t = e.y, b = e.y + e.h; xs.push(l, (l + r) / 2, r); ys.push(t, (t + b) / 2, b); pts.push([l, t], [r, t], [l, b], [r, b], [(l + r) / 2, (t + b) / 2]); });
+    }
+    nodes.forEach(function (n) { xs.push(n.x); ys.push(n.y); pts.push([n.x, n.y]); });
+    return { xs: xs, ys: ys, pts: pts };
+  }
+  function snap(pos, e, from) {
+    snapInfo = { v: [], h: [], pt: null, why: '' }; if (e && e.altKey) return pos;
+    var k = scale() || 1, tol = 9 / k, x = pos.x, y = pos.y, T = targets(), why = [];
+    // the first point closes the shape
+    if (nodes.length > 2 && Math.hypot(nodes[0].x - x, nodes[0].y - y) < 12 / k) { snapInfo.pt = [nodes[0].x, nodes[0].y]; snapInfo.why = 'Close the shape'; return { x: nodes[0].x, y: nodes[0].y, close: true }; }
+    // angle: keep 0, 45 or 90 degrees from the previous point
+    if (from && (e && e.shiftKey || false) && opt.angle) { var dx = x - from.x, dy = y - from.y, a = Math.atan2(dy, dx), st = Math.PI / 4, ar = Math.round(a / st) * st, len = Math.hypot(dx, dy); x = from.x + Math.cos(ar) * len; y = from.y + Math.sin(ar) * len; why.push('Angle'); }
+    // points first (they win), then lines
+    var best = null, bd = tol; T.pts.forEach(function (q) { var d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = q; } });
+    if (best) { x = best[0]; y = best[1]; snapInfo.pt = best; why.push('Point'); }
+    else {
+      var bx = null, by = null, dxm = tol, dym = tol; T.xs.forEach(function (v) { var d = Math.abs(v - x); if (d < dxm) { dxm = d; bx = v; } }); T.ys.forEach(function (v) { var d = Math.abs(v - y); if (d < dym) { dym = d; by = v; } });
+      if (bx != null) { x = bx; snapInfo.v.push(bx); why.push('Edge'); } if (by != null) { y = by; snapInfo.h.push(by); }
+      if (opt.grid) { var g = window.PallyPro && PallyPro.gridSize ? PallyPro.gridSize() : 0; if (g) { if (bx == null) { x = Math.round(x / g) * g; } if (by == null) { y = Math.round(y / g) * g; } if (bx == null || by == null) why.push('Grid'); } }
+    }
+    snapInfo.why = why.join(' + '); return { x: x, y: y };
+  }
+
+  /* ---------- the preview ---------- */
+  function d1(list, close, curPt) {
+    var pn = list.map(function (n) { return [n.x, n.y, n.hx || 0, n.hy || 0]; });
+    var d = PLg.pathD(pn, close, 1, 1);
+    if (curPt && list.length && !close) { var a = list[list.length - 1]; d += (a.hx || a.hy) ? 'C' + (a.x + a.hx) + ' ' + (a.y + a.hy) + ' ' + curPt.x + ' ' + curPt.y + ' ' + curPt.x + ' ' + curPt.y : 'L' + curPt.x + ' ' + curPt.y; }
+    return d;
+  }
+  function draw() {
+    if (!svg) return; var p = pg(), k = scale() || 1, c = Math.max(1, 1 / k), h = '';
+    h += '<path d="' + d1(nodes, closed, closed ? null : cur) + '" fill="rgba(255,122,26,.12)" stroke="#ff7a1a" stroke-width="' + 2 * c + '" stroke-linejoin="round" stroke-dasharray="' + (cur && !closed ? '0' : '0') + '"/>';
+    if (snapInfo) { snapInfo.v.forEach(function (x) { h += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + p.h + '" stroke="#ff2d78" stroke-width="' + c + '" stroke-dasharray="' + 5 * c + ' ' + 4 * c + '"/>'; }); snapInfo.h.forEach(function (y) { h += '<line x1="0" y1="' + y + '" x2="' + p.w + '" y2="' + y + '" stroke="#ff2d78" stroke-width="' + c + '" stroke-dasharray="' + 5 * c + ' ' + 4 * c + '"/>'; }); if (snapInfo.pt) h += '<circle cx="' + snapInfo.pt[0] + '" cy="' + snapInfo.pt[1] + '" r="' + 8 * c + '" fill="none" stroke="#ff2d78" stroke-width="' + 2 * c + '"/>'; }
+    nodes.forEach(function (n, i) {
+      if (n.hx || n.hy) { h += '<line x1="' + (n.x - n.hx) + '" y1="' + (n.y - n.hy) + '" x2="' + (n.x + n.hx) + '" y2="' + (n.y + n.hy) + '" stroke="#0a84ff" stroke-width="' + c + '"/><circle cx="' + (n.x + n.hx) + '" cy="' + (n.y + n.hy) + '" r="' + 4 * c + '" fill="#fff" stroke="#0a84ff" stroke-width="' + c + '"/><circle cx="' + (n.x - n.hx) + '" cy="' + (n.y - n.hy) + '" r="' + 4 * c + '" fill="#fff" stroke="#0a84ff" stroke-width="' + c + '"/>'; }
+      h += '<rect x="' + (n.x - 5 * c) + '" y="' + (n.y - 5 * c) + '" width="' + 10 * c + '" height="' + 10 * c + '" rx="' + (i === 0 ? 5 * c : 1.5 * c) + '" fill="' + (i === 0 ? '#ff7a1a' : '#fff') + '" stroke="#ff7a1a" stroke-width="' + 2 * c + '"/>';
+    });
+    if (snapInfo && snapInfo.why && cur) h += '<text x="' + (cur.x + 14 * c) + '" y="' + (cur.y - 12 * c) + '" font-size="' + 12 * c + '" font-family="Inter, sans-serif" font-weight="700" fill="#ff2d78" paint-order="stroke" stroke="#fff" stroke-width="' + 3 * c + '">' + snapInfo.why + '</text>';
+    svg.innerHTML = h;
+  }
+
+  /* ---------- finishing ---------- */
+  function finish(keepOpen) {
+    if (nodes.length < 2) { cancel(); return; }
+    var isClosed = closed && !keepOpen, xs = [], ys = [];
+    // tight box by sampling the curves
+    var n = nodes.length, segs = isClosed ? n : n - 1;
+    for (var i = 0; i < segs; i++) {
+      var a = nodes[i], b = nodes[(i + 1) % n], c1 = [a.x + a.hx, a.y + a.hy], c2 = [b.x - b.hx, b.y - b.hy];
+      for (var t = 0; t <= 1.0001; t += 1 / 24) { var u = 1 - t; xs.push(u * u * u * a.x + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * b.x); ys.push(u * u * u * a.y + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * b.y); }
+    }
+    var x1 = Math.min.apply(0, xs), x2 = Math.max.apply(0, xs), y1 = Math.min.apply(0, ys), y2 = Math.max.apply(0, ys), w = Math.max(1, x2 - x1), h = Math.max(1, y2 - y1);
+    var pn = nodes.map(function (q) { return [(q.x - x1) / w, (q.y - y1) / h, q.hx / w, q.hy / h]; });
+    var e = PLg.T.shape('path', Math.round(x1), Math.round(y1), Math.round(w), Math.round(h), isClosed ? '#ff7a1a' : null, { pn: pn, open: !isClosed, stroke: isClosed ? '#16181d' : '#ff7a1a', sw: isClosed ? 3 : 5 });
+    off(); P.addEl(e, true);
+  }
+  function cancel() { off(); }
+
+  /* ---------- the tool ---------- */
+  function on() {
+    if (active) return; active = true; nodes = []; closed = false; cur = null; snapInfo = null; P.select([]);
+    var page = $('page'); layer = document.createElement('div'); layer.className = 'pen-layer';
+    svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pen-svg'); svg.setAttribute('viewBox', '0 0 ' + pg().w + ' ' + pg().h); svg.setAttribute('preserveAspectRatio', 'none');
+    layer.appendChild(svg); page.appendChild(layer); document.body.classList.add('pen-on'); if (btn) btn.classList.add('on');
+    layer.addEventListener('pointerdown', down); layer.addEventListener('pointermove', move); layer.addEventListener('pointerup', up); layer.addEventListener('dblclick', function (e) { e.preventDefault(); if (nodes.length > 1) { nodes.pop(); finish(true); } });
+    X.toast('Pen on! Click for points, drag for curves, click the first point to close!');
+  }
+  function off() { active = false; if (layer) layer.remove(); layer = svg = null; nodes = []; drag = null; document.body.classList.remove('pen-on'); if (btn) btn.classList.remove('on'); }
+  function down(e) {
+    if (e.button !== 0) return; e.preventDefault(); layer.setPointerCapture(e.pointerId);
+    var from = nodes.length ? nodes[nodes.length - 1] : null, s = snap(toPage(e), e, from);
+    if (s.close) { closed = true; finish(false); return; }
+    var n = { x: s.x, y: s.y, hx: 0, hy: 0 }; nodes.push(n); drag = n; draw();
+  }
+  function move(e) {
+    var from = drag ? null : (nodes.length ? nodes[nodes.length - 1] : null), raw = toPage(e);
+    if (drag) { var s2 = snap(raw, e, { x: drag.x, y: drag.y }); drag.hx = s2.x - drag.x; drag.hy = s2.y - drag.y; if (Math.hypot(drag.hx, drag.hy) < 3 / (scale() || 1)) { drag.hx = drag.hy = 0; } cur = { x: drag.x, y: drag.y }; draw(); return; }
+    var s = snap(raw, e, from); cur = { x: s.x, y: s.y }; draw();
+  }
+  function up(e) { drag = null; try { layer.releasePointerCapture(e.pointerId); } catch (x) { } draw(); }
+  document.addEventListener('keydown', function (e) {
+    var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    if (!active) { if (e.key.toLowerCase() === 'p' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); on(); } return; }
+    if (e.key === 'Escape') { e.preventDefault(); cancel(); } else if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); nodes.pop(); draw(); } else if (e.key === 'Shift' || e.key === 'Alt') { draw(); }
+  }, true);
+
+  btn = X.btn('auto', 'Pen', function (a) { if (active) { off(); return; } on(); });
+  btn.querySelector('svg').innerHTML = '<path d="M12 3l6 6-8 11-5 1 1-5z"/><path d="M12 3L6 9M9.500 11.500l3 3"/>'; btn.title = 'Pen (P)'; btn.classList.add('pro-pen');
+  var dock = btn.parentNode; dock.insertBefore(btn, dock.firstChild);
+  var sb = X.btn('auto', 'Snaps', function (a) {
+    X.open(a, '<h5>Pen snaps</h5><label>Other things, page edges, centers<input type="checkbox" data-o="objects"' + (opt.objects ? ' checked' : '') + '></label><label>Grid (set it in Grid)<input type="checkbox" data-o="grid"' + (opt.grid ? ' checked' : '') + '></label><label>Angles with Shift<input type="checkbox" data-o="angle"' + (opt.angle ? ' checked' : '') + '></label><p class="pro-none">Hold Alt while drawing to snap to nothing. Your own points always snap, and the first point closes the shape!</p>', function (p) { p.querySelectorAll('[data-o]').forEach(function (c) { c.onchange = function () { opt[c.dataset.o] = c.checked; try { localStorage.setItem('pally_pen_snap', JSON.stringify(opt)); } catch (e) { } }; }); });
+  });
+  sb.querySelector('svg').innerHTML = '<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>'; dock.insertBefore(sb, btn.nextSibling);
+  window.PallyPen = { start: on, stop: off, snap: opt };
+})();

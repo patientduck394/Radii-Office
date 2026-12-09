@@ -80,7 +80,13 @@
     idxs.forEach(function (i) { chain = chain.then(function () { return window.PL.renderPage(d.pages[i], scale, function (k) { return P.IMG()[k]; }); }).then(function (cv) { var c2 = document.createElement('canvas'); var k = Math.min(1, 1100 / cv.width); c2.width = Math.round(cv.width * k); c2.height = Math.round(cv.height * k); c2.getContext('2d').drawImage(cv, 0, 0, c2.width, c2.height); imgs.push(c2.toDataURL('image/webp', 0.86)); }); });
     chain.then(function () {
       var body = '# ' + (d.name || 'Pally design') + '\n\nMade in Pally.\n\n' + imgs.map(function (u, i) { return '![' + (d.name || 'design') + (imgs.length > 1 ? ' ' + (i + 1) : '') + '](' + u + ')'; }).join('\n\n') + '\n';
-      try { var q = JSON.parse(localStorage.getItem('pally_to_flowbin') || '[]'); q.push({ title: d.name || 'Pally design', body: body, at: Date.now() }); localStorage.setItem('pally_to_flowbin', JSON.stringify(q.slice(-5))); } catch (e) { toast('The browser would not hold the picture!'); return; }
+      var item = { title: d.name || 'Pally design', body: body, at: Date.now() };
+      if (location.hostname === 'pally.radii-office.com') {   // another address: hand it over with a message once Flowbin says it is ready
+        var w = window.open('https://flowbin.radii-office.com/app.html?from=pally', '_blank'); if (!w) { toast('Allow pop-ups to open Flowbin!'); return; }
+        var h = function (ev) { if (ev.origin !== 'https://flowbin.radii-office.com' || !ev.data || ev.data.t !== 'flowbin-ready') return; window.removeEventListener('message', h); w.postMessage({ t: 'pally-design', item: item }, 'https://flowbin.radii-office.com'); toast('Sent to Flowbin!'); };
+        window.addEventListener('message', h); setTimeout(function () { window.removeEventListener('message', h); }, 60000); return;
+      }
+      try { var q = JSON.parse(localStorage.getItem('pally_to_flowbin') || '[]'); q.push(item); localStorage.setItem('pally_to_flowbin', JSON.stringify(q.slice(-5))); } catch (e) { toast('The browser would not hold the picture!'); return; }
       toast('Sent! Opening Flowbin...'); setTimeout(function () { window.open('../flowbin/app.html?from=pally', '_blank'); }, 500);
     });
   }
@@ -90,12 +96,12 @@
   var ICO = {
     auto: '<path d="M4 6h16M4 12h10M4 18h16"/>', comp: '<path d="M12 3l4 4-4 4-4-4zM12 13l4 4-4 4-4-4zM3 12l4-4M21 12l-4-4"/>', style: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16"/>', code: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/>', flow: '<path d="M4 5h16v14H4zM8 9h8M8 13h5"/>'
   };
-  function btn(ic, label, fn) { var b = el('button', 'pro-b', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICO[ic] + '</svg><span>' + label + '</span>'); b.type = 'button'; b.addEventListener('click', function (e) { e.stopPropagation(); fn(b); }); dock.appendChild(b); return b; }
+  function btn(ic, label, fn) { var b = el('button', 'pro-b', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICO[ic] + '</svg><span>' + label + '</span>'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.addEventListener('click', function (e) { e.stopPropagation(); fn(b); }); dock.appendChild(b); return b; }
   var pop = null;
   function closePop() { if (pop) { var p = pop; pop = null; p.classList.add('out'); setTimeout(function () { p.remove(); }, 160); } }
   function open(anchor, html, wire) {
     closePop(); var p = el('div', 'pro-pop', html); document.body.appendChild(p); var r = anchor.getBoundingClientRect(), pr = p.getBoundingClientRect();
-    p.style.left = Math.max(10, Math.min(innerWidth - pr.width - 10, r.left + r.width / 2 - pr.width / 2)) + 'px'; p.style.top = (r.bottom + 10) + 'px'; pop = p; if (wire) wire(p);
+    p.style.left = Math.max(10, Math.min(innerWidth - pr.width - 10, r.left + r.width / 2 - pr.width / 2)) + 'px'; if (r.top > innerHeight * 0.55) { p.style.top = Math.max(10, r.top - pr.height - 12) + 'px'; p.style.transformOrigin = 'bottom center'; } else p.style.top = (r.bottom + 10) + 'px'; pop = p; if (wire) wire(p);
     setTimeout(function () { document.addEventListener('pointerdown', function h(e) { if (pop && !pop.contains(e.target) && !dock.contains(e.target)) { closePop(); } if (!pop) document.removeEventListener('pointerdown', h, true); }, true); }, 0);
   }
   btn('auto', 'Auto layout', function (a) {

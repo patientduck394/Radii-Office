@@ -392,6 +392,11 @@
         FB.workflowsApi.start(); FB.cloud.ready(); FB.reminders.start();
         // designs sent from Pally arrive as new pages
         try { const q = JSON.parse(localStorage.getItem('pally_to_flowbin') || '[]'); if (q.length) { localStorage.removeItem('pally_to_flowbin'); let last; q.forEach((d) => { last = FB.createPage({ title: d.title, icon: '🎨', body: d.body }); }); if (last) location.hash = '#/p/' + last.id; } } catch (e) { }
+        // a design sent from Pally on its own address arrives as a message
+        if (window.opener && /[?&]from=pally/.test(location.search)) {
+            window.addEventListener('message', (ev) => { if (ev.origin !== 'https://pally.radii-office.com' || !ev.data || ev.data.t !== 'pally-design' || !ev.data.item) return; const d = ev.data.item; const pg = FB.createPage({ title: String(d.title || 'Pally design').slice(0, 120), icon: '🎨', body: String(d.body || '').slice(0, 5000000) }); location.hash = '#/p/' + pg.id; });
+            try { window.opener.postMessage({ t: 'flowbin-ready' }, 'https://pally.radii-office.com'); } catch (e) { }
+        }
         show();
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { /* offline.js handles caching for the suite */ }
     }

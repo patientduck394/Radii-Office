@@ -83,6 +83,7 @@
       var eo = (PL.SHAPES[e.shape] || {}).evenodd ? ' fill-rule="evenodd"' : '', sd = PL.shapeD(e), out = '';
       var strokePaint = e.stroke; if (e.stroke && typeof e.stroke === 'object') { var sid = 's' + e.id; def += PL.svgGradDef(sid, e.stroke, e.w, e.h); strokePaint = 'url(#' + sid + ')'; }
       // the outline sits around the shape (outside the edge), and the fill is in front of it
+      if (e.open) { out = e.sw > 0 && e.stroke ? '<path d="' + sd + '" fill="none" stroke="' + strokePaint + '" stroke-width="' + e.sw + '" stroke-linecap="round" stroke-linejoin="round"/>' : ''; fill = 'none'; } else
       if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, mid = 'm' + e.id; out = '<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '"><rect x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '" fill="#fff"/><path d="' + sd + '" fill="#000"' + eo + '/></mask><path d="' + sd + '" fill="none" stroke="' + strokePaint + '" stroke-width="' + e.sw * 2 + '" stroke-linejoin="round" mask="url(#' + mid + ')"/>'; }
       n.innerHTML = '<svg width="' + e.w + '" height="' + e.h + '" viewBox="0 0 ' + e.w + ' ' + e.h + '" style="overflow:visible">' + def + out + '<path d="' + sd + '" fill="' + fill + '"' + eo + '/></svg>';
     } else if (e.type === 'image') {
@@ -511,7 +512,7 @@
   var nudgeT = 0;
   window.addEventListener('resize', function () { layoutPage(); drawSel(); });
   function renderAll() { drawRail(); renderPanel(); drawPage(); drawSel(); drawBar(); drawPages(); }
-  window.Palette = { doc: function () { return doc; }, IMG: function () { return IMG; }, sel: function () { return sel; }, select: function (ids) { sel = ids; drawSel(); drawBar(); renderLayers(); }, addText: addText, addShape: addShape, addEl: addEl, undo: undo, redo: redo, commit: commit, fit: fit, drawPage: drawPage, download: download, setProps: setProps, render: renderAll, applySize: applySize };
+  window.Palette = { setDoc: function (d, img) { doc = d; IMG = img || {}; uploads = []; Object.keys(IMG).forEach(function (k) { PL.loadImg(k, IMG[k]); }); sel = []; hist = [snap()]; hpos = 0; $('title').value = doc.name || ''; hideHome(); renderAll(); fit(); }, redrawQuiet: function () { drawPage(); drawSel(); renderLayers(); drawPages(); }, doc: function () { return doc; }, IMG: function () { return IMG; }, sel: function () { return sel; }, select: function (ids) { sel = ids; drawSel(); drawBar(); renderLayers(); }, addText: addText, addShape: addShape, addEl: addEl, undo: undo, redo: redo, commit: commit, fit: fit, drawPage: drawPage, download: download, setProps: setProps, render: renderAll, applySize: applySize };
   // ---------- Home: the first screen (create, search, templates, your designs) ----------
   ICON.home = '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'; ICON.folder = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'; ICON.fontA = '<path d="M5 19l5-14 5 14M7 14h6M17 9h3M18.5 9v10"/>'; ICON.search = '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'; ICON.x = '<path d="M6 6l12 12M18 6L6 18"/>';
   var homeView = 'home', homeQ = '', homeFresh = true;

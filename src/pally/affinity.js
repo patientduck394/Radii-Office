@@ -79,5 +79,6 @@
       p.querySelector('#afg').onchange = function (e) { st.guides = e.target.checked; paintGuides(); }; p.querySelector('#afm').onchange = function (e) { st.margin = e.target.checked; paintGuides(); };
     });
   });
+  X.gridSize = function () { return st.grid; };
   var drawPageOrig = P.drawPage; setInterval(function () { if (ov && $('page') && !$('page').contains(ov)) paintGuides(); }, 600);
 })();
