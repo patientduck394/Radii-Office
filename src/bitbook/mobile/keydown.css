@@ -8858,8 +8858,9 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
    THREE SIMPLE GEL CHIPS with their own colors: Gel Pop, Gel Keyline, Gel Leaf (background layers only so they wrap line by line)
    ======================================================== */
 .gel-pop-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 3px 19px 3px 25px; border-radius: 999px; color: inherit; border: 2px solid var(--pp-d); background:
-    radial-gradient(ellipse 52% 170% at 50% 190%, rgba(255, 255, 255, 0.001) 0 84%, rgba(255, 255, 255, 0.95) 85% 95%, rgba(255, 255, 255, 0.001) 96%) 4% 2px / 22px 42% no-repeat,
-    radial-gradient(ellipse 60% 200% at 50% -95%, rgba(255, 255, 255, 0.001) 0 84%, rgba(255, 255, 255, 0.85) 85% 95%, rgba(255, 255, 255, 0.001) 96%) calc(100% - 6px) calc(100% - 3px) / 12px 34% no-repeat,
+    radial-gradient(circle at 12px 8px, #ffffff 0 3.2px, rgba(255, 255, 255, 0.001) 3.6px),
+    radial-gradient(circle at 20px 6px, rgba(255, 255, 255, 0.9) 0 1.5px, rgba(255, 255, 255, 0.001) 1.9px),
+    radial-gradient(circle at calc(100% - 11px) calc(100% - 7px), rgba(255, 255, 255, 0.85) 0 2px, rgba(255, 255, 255, 0.001) 2.4px),
     radial-gradient(ellipse 100% 150% at 42% 28%, var(--pp-t1) 0 38%, var(--pp-t2) 100%);
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5), inset 0 -3px 0 var(--pp-r); }
 .gel-pop-red { --pp-d: #ed1d2a; --pp-t1: rgba(245, 61, 73, 0.05); --pp-t2: rgba(245, 61, 73, 0.34); --pp-r: rgba(245, 61, 73, 0.5); }
