@@ -71,6 +71,7 @@
         topic = topic.replace(/\s*\b(?:for|with|in|of|using|including)?\s*\d{1,2}\s+(?:steps?|points?|phases?|tasks?|items?|questions?|sections?|ideas?|reasons?|tips?|days?|rules?)\b/ig, '').trim();
         topic = topic.replace(/\s*[,;]?\s*\b(?:formal|formally|friendly|casual|informal|professional|short|brief|long|detailed|concise|polite|please)\s*$/i, '').replace(/[.!?]+$/, '').replace(/\b(?:in|with|using)\s+(?:a|an)?\s*(?:short|brief|formal|friendly|casual|detailed|long)\s+(?:tone|style|way|format)\b.*$/i, '').replace(/\s*[,;]\s*(?:please|thanks|thank you).*$/i, '').trim();
         topic = topic.replace(/\b(?:and )?(?:make it|keep it|in a|that is|which is)\s+(?:short|brief|formal|friendly|casual|detailed|long|simple|professional)\b.*$/i, '').replace(/^(?:a|an|the)\s+(?=(?:new\s+)?\b)/i, (m) => m).trim();
+        topic = topic.replace(/^(?:me|us)\s+(?:a|an|the|my|our|some)?\s*/i, '').replace(/^(?:a|an|the|my|our|some)\s+/i, '');
         if (/^(me|us|it|them|this|that)$/i.test(topic) || topic.length < 2) topic = '';
         out.topicRaw = topic; out.topic = topic ? topic.replace(/^(?:the|a|an|my|our|your|some)\s+/i, '') : '';
         const sp = /^(.+?)\s+(?:and|vs\.?|versus|or)\s+(.+)$/i.exec(out.topic || ''); out.opts = sp ? [titleCase(sp[1]), titleCase(sp[2])] : null;
@@ -159,7 +160,7 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
         let letter = null;
         if (bp.letter) { letter = letterOf(p, o); md = letter.md.split('\n'); }
         else {
-            const title = fill(bp.title, p); md.push('# ' + chips(title)); if (bp.sub) md.push('-# ' + chips(fill(bp.sub, p))); md.push('++B+' + bp.name + '++ #O#Draft#', '');
+            let tpl = bp.title; const suf = /:\s*([A-Za-z ()]+)$/.exec(tpl); if (suf && p.topic && p.topic.toLowerCase().indexOf(suf[1].toLowerCase().split(' ')[0]) >= 0) tpl = tpl.replace(/:[^:]*$/, ''); const title = fill(tpl, p); md.push('# ' + chips(title)); if (bp.sub) md.push('-# ' + chips(fill(bp.sub, p))); md.push('++B+' + bp.name + '++ #O#Draft#', '');
             const used = new Set();
             const mainSec = bp.sections.filter((s) => s.use && s.w <= wmax).sort((a, b) => a.v.length - b.v.length).pop();
             const wantedHead = (h) => secPts.findIndex((x) => { const a = toks(x).map(stem), b = toks(h || '').map(stem); return a.length && a.every((t) => b.indexOf(t) >= 0) || (b.length && b.every((t) => a.indexOf(t) >= 0)); });
@@ -181,12 +182,15 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
                     md.push(chips(t), '');
                 } else if (s.k === 'ul' || s.k === 'ol' || s.k === 'check') {
                     const items = listItems(s, p, mainSec); items.forEach((it, i) => md.push((s.k === 'ul' ? '- ' : s.k === 'ol' ? (i + 1) + '. ' : '- [ ] ') + chips(fill(it, p)))); md.push('');
+                } else if (s.k === 'raw') { s.lines.forEach((l) => md.push(chips(fill(l, p)))); md.push('');
                 } else if (s.k === 'table') { const ts = bp.id === 'trip' && s.h === 'Day by day' && p.n ? Object.assign({}, s, { rows: Array.from({ length: Math.min(p.n, 10) }, (_, i) => ['{{+C:Day ' + (i + 1) + '}}', '[[Plan]]', '[[Plan]]', '[[Plan]]']) }) : s; md.push(...table(ts, p), ''); }
                 if (bp.faq && s.h && s.h !== '{topic}') { /* faq answers are the paragraphs above */ }
             });
             addExtraClean();
             // the user's own points were not used by any section: give them a place so nothing they wrote is lost
             if (p.points.length && !faqPts && !bp.sections.some((s) => s.use) && bp.pa !== 'sections') { md.push('## Points to cover', '', ...p.points.map((x) => '- ' + clean(x)), ''); }
+            // long documents get a table of contents, like the real Radii docs do
+            if (wmax >= 3 && md.filter((l) => /^## /.test(l)).length >= 5) { const at = md.findIndex((l) => /^## /.test(l)); if (at > 0) md.splice(at, 0, '::toc', ''); }
             // real facts from the Radii docs, when the topic is one of ours
             const facts = ['howto', 'readme', 'faq', 'notes', 'study', 'blog', 'spec'].indexOf(typeId) >= 0 ? LW.facts(p, typeId) : [];
             if (facts.length) { md.push('## From the Radii Office docs', '', ...facts.map((f) => '- ' + f.x + ' *(' + f.h + ')*'), ''); }

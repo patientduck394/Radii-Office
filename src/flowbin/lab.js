@@ -15,7 +15,7 @@
   function clean(t) { return String(t).replace(/```[\s\S]*?```/g, ' ').replace(/#[A-Z]{1,2}#([^#\n]*)#/g, '$1').replace(/^#{1,6}\s+/gm, '').replace(/[*_`>]/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'); }
   function stats() { const t = tokensOf($('data').value), v = new Set(t); $('stats').innerHTML = '<span><b>' + t.length.toLocaleString() + '</b> words</span><span><b>' + v.size.toLocaleString() + '</b> different</span><span>' + (t.length < 300 ? 'add more text for a better AI' : t.length < 3000 ? 'a good start' : 'plenty to learn from') + '</span>'; }
   /* ---------- the worker ---------- */
-  function startWorker() { if (worker) return worker; worker = new Worker('lab-worker.js?v=20261209a'); worker.onmessage = onMsg; worker.onerror = (e) => { $('err').textContent = 'The worker stopped: ' + (e.message || 'unknown'); busy = false; ui(); }; return worker; }
+  function startWorker() { if (worker) return worker; worker = new Worker('lab-worker.js?v=20261209b'); worker.onmessage = onMsg; worker.onerror = (e) => { $('err').textContent = 'The worker stopped: ' + (e.message || 'unknown'); busy = false; ui(); }; return worker; }
   let pending = {};
   function onMsg(ev) {
     const m = ev.data;

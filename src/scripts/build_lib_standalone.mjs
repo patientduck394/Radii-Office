@@ -48,7 +48,7 @@ const SHIM = `
     UI.modal = (title, body) => { const box = UI.h('div', { class: 'libquick in', style: 'position:fixed;right:20px;bottom:20px;' }, body); document.body.append(box); return { close: () => box.remove(), box }; };
     // Keydown draws Lib's answers: load it once when Lib is first opened (it is cached by the browser)
     // the panel is dark, so it gets Dark Keydown too (lib-dark.css, every rule scoped to .libquick, loaded once)
-    const ensureDark = () => { if (document.getElementById('lib-dark-kd')) return; const l = document.createElement('link'); l.id = 'lib-dark-kd'; l.rel = 'stylesheet'; l.href = (root.__LIBBASE || 'https://radii-office.com/lib/') + 'lib-dark.css?v=20261209a'; document.head.appendChild(l); };
+    const ensureDark = () => { if (document.getElementById('lib-dark-kd')) return; const l = document.createElement('link'); l.id = 'lib-dark-kd'; l.rel = 'stylesheet'; l.href = (root.__LIBBASE || 'https://radii-office.com/lib/') + 'lib-dark.css?v=20261209b'; document.head.appendChild(l); };
     UI.libEnsureKeydown = (go) => {
         ensureDark();
         if (root.Keydown && root.Keydown.render) return go();

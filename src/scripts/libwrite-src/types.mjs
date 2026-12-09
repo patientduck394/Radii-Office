@@ -14,6 +14,8 @@ const UL = (h, v, w = 2, use) => ({ h, k: 'ul', w, v, use });
 const OL = (h, v, w = 2, use) => ({ h, k: 'ol', w, v, use });
 const CK = (h, v, w = 2, use) => ({ h, k: 'check', w, v, use });
 const TB = (h, head, rows, w = 2) => ({ h, k: 'table', w, head, rows });
+const RW = (h, lines, w = 2) => ({ h, k: 'raw', w, lines });
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const NT = (h, kind, title, v, w = 2) => ({ h, k: 'note', w, kind, title, v: Array.isArray(v) ? v : [v] });
 
 export const TYPES = [
@@ -270,6 +272,258 @@ export const TYPES = [
       UL('Nice to have', ['[[Nice to have]]'], 3),
       UL('What we offer', ['[[Pay or range, if you can share it]]', '[[Benefits]]'], 2),
       P('How to apply', 'Send [[what to send]] to [[where]] by [[date]].', 1),
+    ],
+  },
+  {
+    id: 'routine', name: 'Routine plan', icon: 'clock', title: '{Topic}: routine', sub: 'A routine for {audience}',
+    ex: ['make a morning routine', 'write my daily routine', 'evening routine for', 'create a bedtime routine', 'a study routine for', 'weekday routine plan', 'plan my daily schedule', 'routine for the mornings', 'build a healthy routine', 'a self care routine', 'after school routine for', 'skincare routine', 'create a daily routine for', 'write a night routine'],
+    sections: [
+      P(null, ['A good routine makes the important things automatic. This one is about {topic}, and it is built to be easy to keep.', 'This routine covers {topic}. Start small, keep it the same every day, and change one thing at a time.']),
+      NT(null, 'tip', 'Start small', 'Pick the two or three steps that matter most and add the rest after a week. A routine you keep beats a perfect one you drop.', 1),
+      TB('The routine', ['Time', 'What I do', 'Why it helps'], [['[[6:30]]', '[[First step]]', '[[Why it matters to me]]'], ['[[6:45]]', '[[Second step]]', '[[Why it matters to me]]'], ['[[7:15]]', '[[Third step]]', '[[Why it matters to me]]'], ['[[8:00]]', '[[Fourth step]]', '[[Why it matters to me]]']], 1),
+      CK('Checklist for each day', ['[[Step 1]]', '[[Step 2]]', '[[Step 3]]', '[[Step 4]]'], 1, 'points'),
+      RW('Track it this week', ['| Habit | Mon | Tue | Wed | Thu | Fri | Sat | Sun |', '| --- | --- | --- | --- | --- | --- | --- | --- |{flat}', '| [[Habit 1]] |   |   |   |   |   |   |   |', '| [[Habit 2]] |   |   |   |   |   |   |   |', '', 'Mark each day with {{G:Done}} or {{O:Skipped}}.'], 2),
+      UL('If the day goes wrong', ['Do the [[smallest version]] of the routine instead of skipping it', 'Start again at the next step, not from the top', 'Note what got in the way and [[change one thing]]'], 2),
+      NT(null, 'info', 'Review after two weeks', 'Look at what you actually kept. Remove what you skipped most, and add one new step.', 3),
+    ],
+  },
+  {
+    id: 'workout', name: 'Workout plan', icon: 'activity', title: '{Topic}: workout plan', sub: 'A plan for {audience}',
+    ex: ['create a workout plan', 'write a weekly workout schedule', 'gym plan for', 'training plan for', 'exercise routine for', 'running plan for', 'plan my workouts', 'strength training plan', 'home workout plan', 'fitness plan for beginners', 'a 4 week training plan', 'stretching routine'],
+    sections: [
+      P(null, ['This plan is about {topic}. Its goal: [[what you want to be able to do in the end]].']),
+      NT(null, 'warning', 'Stay safe', 'Check with a doctor before starting a new training plan if you have an injury or a health condition. Stop if something hurts in a sharp way.', 1),
+      TB('Week at a glance', ['Day', 'Focus', 'Time', 'Done'], DAYS.map((d) => ['**' + d + '**', '[[Focus or rest]]', '[[Minutes]]', ' ']), 1),
+      TB('Workout A', ['Exercise', 'Sets', 'Reps', 'Rest'], [['[[Exercise 1]]', '[[3]]', '[[10]]', '[[60 s]]'], ['[[Exercise 2]]', '[[3]]', '[[10]]', '[[60 s]]'], ['[[Exercise 3]]', '[[3]]', '[[10]]', '[[60 s]]']], 1),
+      CK('Warm up', ['[[Light movement for 5 minutes]]', '[[Mobility for the joints you will use]]'], 2),
+      CK('Cool down', ['[[Slow walk or easy movement]]', '[[Stretch the muscles you worked]]'], 2),
+      RW('Progress log', ['| Date | Workout | How it felt | Next time |', '| --- | --- | --- | --- |{flat}', '| [[Date]] | [[Workout]] | {{G:Good}} | [[A little more]] |'], 2),
+      UL('Rules of thumb', ['Add weight or reps slowly, one thing at a time', 'Rest days are part of the plan', 'Drink water and sleep enough'], 3),
+    ],
+  },
+  {
+    id: 'weekly', name: 'Weekly planner', icon: 'calendar', title: '{Topic}: weekly plan', sub: 'Plan the week for {audience}',
+    ex: ['make a weekly planner', 'plan my week', 'weekly schedule for', 'week plan for', 'create a timetable', 'weekly timetable for', 'a schedule for the week', 'weekly to do planner', 'my schedule this week', 'plan the week for the team'],
+    sections: [
+      P(null, ['This is the plan for the week about {topic}. Keep three priorities and let everything else fit around them.']),
+      CK('Top three priorities', ['[[Priority 1]]', '[[Priority 2]]', '[[Priority 3]]'], 1, 'points'),
+      TB('The week', ['Day', 'Morning', 'Afternoon', 'Evening'], DAYS.map((d) => ['**' + d + '**', '[[Plan]]', '[[Plan]]', '[[Plan]]']), 1),
+      NT(null, 'tip', 'Leave some space', 'Plan only about two thirds of your time. The rest is for surprises and rest.', 2),
+      UL('Fixed commitments', ['[[Appointment or class]]', '[[Deadline]]'], 2),
+      P('Review on Sunday', 'At the end of the week, write what went well, what did not, and one change for next week: [[your notes]].', 3),
+    ],
+  },
+  {
+    id: 'studyplan', name: 'Study schedule', icon: 'graduation', title: '{Topic}: study schedule', sub: 'A schedule for {audience}',
+    ex: ['make a study schedule', 'exam revision timetable', 'study plan for my exams', 'revision plan for', 'plan my studying', 'study timetable for', 'create a study plan', 'a schedule to learn', 'learning plan for', 'prepare a revision schedule'],
+    sections: [
+      P(null, ['This schedule is for {topic}. The goal: [[what you want to know or pass]] by [[date]].']),
+      TB('Subjects', ['Subject', 'Topics left', 'Priority', 'Exam or deadline'], [['[[Subject 1]]', '[[Topics]]', '{{R:High}}', '[[Date]]'], ['[[Subject 2]]', '[[Topics]]', '{{O:Medium}}', '[[Date]]'], ['[[Subject 3]]', '[[Topics]]', '{{G:Low}}', '[[Date]]']], 1),
+      TB('Weekly timetable', ['Day', 'Session 1', 'Session 2', 'Rest'], DAYS.map((d) => ['**' + d + '**', '[[Subject]]', '[[Subject]]', '[[What I do to rest]]']), 1),
+      NT(null, 'tip', 'Short sessions work best', 'Study for 25 to 50 minutes, then rest for 5 to 10. Test yourself instead of rereading.', 1),
+      CK('Before the exam', ['[[Go through past papers]]', '[[Make a one page summary per subject]]', '[[Sleep well the night before]]'], 2),
+      P('How I will know it works', 'I will check my progress every [[week]] by [[quizzing myself or doing a practice test]].', 3),
+    ],
+  },
+  {
+    id: 'meal', name: 'Meal plan', icon: 'tool', title: '{Topic}: meal plan', sub: 'Meals for {audience}',
+    ex: ['create a meal plan', 'weekly meal plan for', 'meal prep plan', 'plan my meals', 'a menu for the week', 'healthy eating plan', 'dinner plan for the week', 'grocery and meal plan', 'family meal planner'],
+    sections: [
+      P(null, ['A simple plan for {topic}. Cook once, eat twice, and shop with a list.']),
+      TB('The week', ['Day', 'Breakfast', 'Lunch', 'Dinner'], DAYS.map((d) => ['**' + d + '**', '[[Meal]]', '[[Meal]]', '[[Meal]]']), 1),
+      CK('Shopping list', ['[[Vegetables and fruit]]', '[[Protein]]', '[[Grains and bread]]', '[[Dairy or alternatives]]', '[[Snacks and drinks]]'], 1, 'points'),
+      NT(null, 'tip', 'Prep once', 'Wash and chop vegetables and cook a big batch of grains on one day. It makes the weekday meals fast.', 2),
+      UL('Notes', ['[[Allergies or foods to avoid]]', '[[Budget for the week]]'], 2),
+    ],
+  },
+  {
+    id: 'chores', name: 'Cleaning schedule', icon: 'tool', title: '{Topic}: cleaning schedule', sub: 'Who does what, and when',
+    ex: ['make a cleaning schedule', 'chore chart for', 'household chores plan', 'cleaning routine for the house', 'create a chore list', 'weekly cleaning plan', 'chore schedule for the family', 'office cleaning rota'],
+    sections: [
+      P(null, ['This schedule keeps {topic} clean with small jobs done often, so nothing piles up.']),
+      CK('Every day', ['[[Wash the dishes]]', '[[Wipe the surfaces]]', '[[Tidy for five minutes]]'], 1, 'points'),
+      TB('Every week', ['Job', 'Who', 'Day', 'Status'], [['[[Vacuum]]', '[[Name]]', '[[Day]]', '{{O:To do}}'], ['[[Bathroom]]', '[[Name]]', '[[Day]]', '{{O:To do}}'], ['[[Laundry]]', '[[Name]]', '[[Day]]', '{{G:Done}}']], 1),
+      CK('Every month', ['[[Windows]]', '[[Fridge]]', '[[Under the furniture]]'], 2),
+      NT(null, 'tip', 'Take turns', 'Swap the jobs every few weeks so nobody gets stuck with the one they like least.', 2),
+    ],
+  },
+  {
+    id: 'habit', name: 'Habit tracker', icon: 'check', title: '{Topic}: habit tracker', sub: 'Small steps, every day',
+    ex: ['make a habit tracker', 'habit tracking sheet', 'track my habits', 'create a 30 day challenge', 'daily habit log', 'build a new habit plan', 'a habit plan for'],
+    sections: [
+      P(null, ['A habit sticks when it is small, clear and tied to something you already do. This tracker is for {topic}.']),
+      TB('My habits', ['Habit', 'When', 'After I...', 'Reward'], [['[[Habit 1]]', '[[Time]]', '[[Existing habit]]', '[[Small reward]]'], ['[[Habit 2]]', '[[Time]]', '[[Existing habit]]', '[[Small reward]]']], 1),
+      RW('This week', ['| Habit | Mon | Tue | Wed | Thu | Fri | Sat | Sun |', '| --- | --- | --- | --- | --- | --- | --- | --- |{flat}', '| [[Habit 1]] |   |   |   |   |   |   |   |', '| [[Habit 2]] |   |   |   |   |   |   |   |'], 1),
+      NT(null, 'tip', 'Never miss twice', 'Missing one day is fine. Missing two starts a new habit: not doing it. Get back the next day, even with a tiny version.', 1),
+      UL('Rules', ['Make it obvious: [[where you will see the reminder]]', 'Make it easy: [[the two minute version]]', 'Make it satisfying: [[how you will mark it done]]'], 2),
+    ],
+  },
+  {
+    id: 'goals', pa: 'sections', name: 'Goals and OKRs', icon: 'target', title: '{Topic}: goals', sub: 'What we want, and how we will know',
+    ex: ['write goals for', 'set my goals for the year', 'create okrs for', 'quarterly goals for the team', 'goal setting plan', 'objectives and key results for', 'new year goals', 'personal goals plan', 'smart goals for'],
+    sections: [
+      P(null, ['These are the goals for {topic}. Each objective says what we want, and each key result says how we will measure it.']),
+      RW('Objective 1', ['**[[What we want to achieve]]**', '', '| Key result | Target | Now | Status |', '| --- | --- | --- | --- |{flat}', '| [[Measurable result]] | [[Number]] | [[Number]] | {{O:On track}} |', '| [[Measurable result]] | [[Number]] | [[Number]] | {{O:On track}} |'], 1),
+      RW('Objective 2', ['**[[What we want to achieve]]**', '', '| Key result | Target | Now | Status |', '| --- | --- | --- | --- |{flat}', '| [[Measurable result]] | [[Number]] | [[Number]] | {{R:Behind}} |'], 2),
+      NT(null, 'tip', 'Aim high, keep it few', 'Two or three objectives with three key results each is plenty. If it is easy to reach, it is not an objective.', 1),
+      CK('This month', ['[[First action]]', '[[Second action]]'], 2, 'points'),
+      P('Check-ins', 'We will look at progress every [[week]] and score each key result honestly: {{G:Done}}, {{O:On track}} or {{R:Behind}}.', 2),
+    ],
+  },
+  {
+    id: 'budget', name: 'Budget', icon: 'chart', title: '{Topic}: budget', sub: 'Money in and money out',
+    ex: ['create a budget', 'monthly budget for', 'budget plan for the event', 'household budget', 'make a budget spreadsheet', 'project budget for', 'savings plan', 'personal budget template', 'trip budget'],
+    sections: [
+      P(null, ['This budget covers {topic}. Write real numbers in the yellow chips, and the totals will tell you where you stand.']),
+      TB('Money in', ['Source', 'Amount'], [['[[Income or funding]]', '[[0]]'], ['[[Other source]]', '[[0]]'], ['**Total in**', '[[Total]]']], 1),
+      TB('Money out', ['Category', 'Planned', 'Actual', 'Difference'], [['[[Fixed costs]]', '[[0]]', '[[0]]', '[[0]]'], ['[[Everyday costs]]', '[[0]]', '[[0]]', '[[0]]'], ['[[Savings]]', '[[0]]', '[[0]]', '[[0]]'], ['**Total out**', '[[Total]]', '[[Total]]', '[[Total]]']], 1),
+      NT(null, 'tip', 'Pay yourself first', 'Set the savings amount first, then plan the rest around it.', 1),
+      P('Review', 'Compare planned and actual every [[month]], and move money between categories instead of ignoring the gap.', 2),
+    ],
+  },
+  {
+    id: 'event', pa: 'sections', name: 'Event plan', icon: 'calendar', title: '{Topic}: event plan', sub: 'Everything for the day',
+    ex: ['plan an event', 'event plan for', 'party plan for', 'organize a wedding', 'plan a birthday party', 'conference plan for', 'run of show for', 'event checklist for the launch party', 'plan a school event', 'organize the fundraiser'],
+    sections: [
+      TB('Details', ['Item', 'Details'], [['**Event**', '{Topic}'], ['**Date and time**', '[[When]]'], ['**Place**', '[[Where]]'], ['**Guests**', '[[How many]]'], ['**Budget**', '[[Amount]]']], 1),
+      P('Goal', 'The event is about {topic}. Success means [[what people should feel or do]].', 1),
+      TB('Run of show', ['Time', 'What happens', 'Who'], [['[[17:00]]', '[[Doors open]]', '[[Name]]'], ['[[18:00]]', '[[Main part]]', '[[Name]]'], ['[[20:00]]', '[[Closing]]', '[[Name]]']], 1),
+      CK('To do before the day', ['[[Book the place]]', '[[Send invitations]]', '[[Order food and drinks]]', '[[Plan the setup]]'], 1, 'points'),
+      NT(null, 'warning', 'Plan for problems', 'Have a plan B for weather, late guests and anything that must work on the day: [[your backup plan]].', 2),
+      P('After the event', 'Thank everyone, collect feedback and note what to change next time: [[your notes]].', 3),
+    ],
+  },
+  {
+    id: 'recipe', name: 'Recipe', icon: 'book', title: '{Topic}', sub: 'A recipe',
+    ex: ['write a recipe for', 'recipe for', 'cooking instructions for', 'how to cook', 'write down my recipe', 'a recipe card for', 'bake'],
+    sections: [
+      TB('At a glance', ['Prep', 'Cook', 'Serves'], [['[[Minutes]]', '[[Minutes]]', '[[People]]']], 1),
+      CK('Ingredients', ['[[Ingredient and amount]]', '[[Ingredient and amount]]', '[[Ingredient and amount]]'], 1, 'points'),
+      OL('Method', ['[[Prepare the ingredients]]', '[[Cook or mix them]]', '[[Finish and serve]]'], 1, 'steps'),
+      NT(null, 'tip', 'Chef note', '[[A tip that makes it better, or a good swap for an ingredient]].', 2),
+      P('Storing', '[[How long it keeps and how to reheat it]].', 3),
+    ],
+  },
+  {
+    id: 'resume', name: 'Resume', icon: 'briefcase', title: '[[Your name]]', sub: '[[Your job title]] · [[email]] · [[city]]',
+    ex: ['write my resume', 'create a cv', 'resume template', 'curriculum vitae', 'make a resume for', 'draft my cv', 'a resume for a'],
+    sections: [
+      P('Summary', ['[[Two sentences: who you are, what you do best, and what you are looking for]].']),
+      RW('Experience', ['**[[Job title]]**, [[Company]] [[2022 to now]]', '', '- [[What you achieved, with a number]]', '- [[Another result]]', '', '**[[Previous job title]]**, [[Company]] [[2019 to 2022]]', '', '- [[What you achieved, with a number]]'], 1),
+      RW('Skills', ['[[Skill 1]] · [[Skill 2]] · [[Skill 3]] · [[Skill 4]]'], 1),
+      P('Education', '**[[Degree or course]]**, [[School]], [[Year]]', 1),
+      NT(null, 'tip', 'Keep it to one page', 'Lead with results, use numbers, and cut anything older than ten years unless it matters for this job.', 2),
+    ],
+  },
+  {
+    id: 'newsletter', name: 'Newsletter', icon: 'mail', title: '{Topic}: newsletter', sub: '[[Issue number]] · [[Date]]',
+    ex: ['write a newsletter', 'newsletter for', 'monthly newsletter about', 'company newsletter', 'create an email newsletter', 'school newsletter', 'club newsletter'],
+    sections: [
+      P(null, ['Hello [[name]]! This issue is about {topic}. Here is what is inside.']),
+      RW('The big news', ['**[[Headline]]**', '', '[[Three sentences: what happened, why it matters, and what readers can do]].'], 1),
+      RW(null, ['::divider{wavy|Also this month}'], 2),
+      UL('Quick links', ['[[Link or update 1]]', '[[Link or update 2]]', '[[Link or update 3]]'], 1, 'points'),
+      NT(null, 'info', 'Coming up', '[[Dates and events readers should put in their calendar]].', 2),
+      P('Thanks', 'Thank you for reading! Reply to this email with [[what you want to see next]].', 2),
+    ],
+  },
+  {
+    id: 'social', name: 'Content calendar', icon: 'megaphone', title: '{Topic}: content calendar', sub: 'Posts for {audience}',
+    ex: ['make a content calendar', 'social media plan for', 'posting schedule for', 'plan social posts for the month', 'content plan for', 'social media calendar', 'marketing calendar for the launch'],
+    sections: [
+      P(null, ['This calendar plans the posts about {topic}. One clear idea per post, and a call to action each time.']),
+      TB('This week', ['Day', 'Platform', 'Post idea', 'Status'], [['**Monday**', '[[Platform]]', '[[Idea]]', '{{O:Idea}}'], ['**Wednesday**', '[[Platform]]', '[[Idea]]', '{{O:Idea}}'], ['**Friday**', '[[Platform]]', '[[Idea]]', '{{G:Scheduled}}']], 1),
+      UL('Content pillars', ['[[Teach something]]', '[[Show behind the scenes]]', '[[Share a result or story]]'], 1, 'points'),
+      NT(null, 'tip', 'Batch it', 'Write and design a week of posts in one sitting, then schedule them.', 2),
+      CK('Before posting', ['[[Check the facts and the spelling]]', '[[Add a clear call to action]]', '[[Pick the best time]]'], 2),
+    ],
+  },
+  {
+    id: 'sop', pa: 'sections', name: 'Procedure (SOP)', icon: 'shield', title: '{Topic}: procedure', sub: 'How we do it, every time',
+    ex: ['write a standard operating procedure', 'sop for', 'process document for', 'create a procedure for', 'step by step process for', 'write the process for onboarding', 'document our workflow for', 'runbook for'],
+    sections: [
+      TB('About this procedure', ['Item', 'Details'], [['**Purpose**', '[[Why this exists]]'], ['**Owner**', '[[Name or team]]'], ['**Applies to**', '[[Who follows it]]'], ['**Last updated**', '[[Date]]']], 1),
+      OL('Steps', ['[[First step, starting with a verb]]', '[[Second step]]', '[[Third step]]', '[[Check the result]]'], 1, 'steps'),
+      NT(null, 'warning', 'Do not skip', '[[The step that causes the most problems when it is missed]].', 1),
+      TB('Who does what', ['Role', 'Responsibility'], [['[[Role]]', '[[What they do]]'], ['[[Role]]', '[[What they do]]']], 2),
+      RW('Version history', ['| Version | Date | Change |', '| --- | --- | --- |{flat}', '| {{+B:1.0}} | [[Date]] | First version |'], 3),
+    ],
+  },
+  {
+    id: 'bug', name: 'Bug report', icon: 'tool', title: '{Topic}: bug report', sub: 'What is broken, and how to see it',
+    ex: ['write a bug report', 'bug report for', 'report an issue with', 'issue template for', 'describe a bug in', 'file a bug about'],
+    sections: [
+      TB('Summary', ['Item', 'Details'], [['**Severity**', '{{R:High}}'], ['**Found in**', '[[Version or page]]'], ['**Environment**', '[[Browser, system, device]]']], 1),
+      OL('Steps to reproduce', ['[[Go to...]]', '[[Click...]]', '[[See the problem]]'], 1, 'steps'),
+      P('What I expected', '[[What should happen]].', 1),
+      P('What happened', '[[What happens instead, with the exact error text]].', 1),
+      NT(null, 'tip', 'Add a picture', 'A screenshot or a short recording often saves a long explanation.', 2),
+    ],
+  },
+  {
+    id: 'retro', name: 'Retrospective', icon: 'history', title: '{Topic}: retrospective', sub: 'What we learned',
+    ex: ['write a retrospective', 'retro for the sprint', 'lessons learned for', 'post mortem for', 'project review for', 'what went well and what to improve', 'team retrospective on', 'after action review'],
+    sections: [
+      P(null, ['This is a look back at {topic}. The goal is to learn, not to blame.']),
+      UL('What went well', ['[[Something we should keep doing]]', '[[Another win]]'], 1, 'points'),
+      UL('What did not go well', ['[[A problem and what caused it]]', '[[Another problem]]'], 1),
+      TB('Actions', ['Action', 'Owner', 'By when', 'Status'], [['[[One change we will make]]', '[[Name]]', '[[Date]]', '{{O:To do}}'], ['[[Another change]]', '[[Name]]', '[[Date]]', '{{O:To do}}']], 1),
+      NT(null, 'tip', 'Pick fewer actions', 'Two actions that really happen beat ten that are forgotten.', 2),
+    ],
+  },
+  {
+    id: 'onboarding', name: 'Onboarding plan', icon: 'users', title: '{Topic}: onboarding plan', sub: 'The first 90 days',
+    ex: ['write an onboarding plan', 'new hire plan for', '30 60 90 day plan', 'onboarding checklist for', 'welcome plan for a new employee', 'first week plan for', 'plan for a new team member'],
+    sections: [
+      P(null, ['Welcome! This plan helps a new person settle into {topic} with clear goals for each stage.']),
+      CK('Before day one', ['[[Accounts and equipment ready]]', '[[Welcome message sent]]', '[[Buddy chosen]]'], 1),
+      RW('First 30 days: learn', ['{{B:30 days}}', '', '- [[Meet the team and learn the tools]]', '- [[Finish the first small task]]'], 1),
+      RW('Days 31 to 60: contribute', ['{{O:60 days}}', '', '- [[Own a small project]]', '- [[Share one thing you noticed]]'], 2),
+      RW('Days 61 to 90: lead', ['{{G:90 days}}', '', '- [[Run something end to end]]', '- [[Agree goals for the next quarter]]'], 2),
+      NT(null, 'tip', 'Check in often', 'Meet weekly for the first month. Ask what is confusing before it becomes a problem.', 2),
+    ],
+  },
+  {
+    id: 'brief', name: 'Project brief', icon: 'target', title: '{Topic}: brief', sub: 'One page to align everyone',
+    ex: ['write a project brief', 'creative brief for', 'design brief for', 'brief for the campaign', 'project summary for the client', 'kickoff brief'],
+    sections: [
+      TB('At a glance', ['Item', 'Details'], [['**Project**', '{Topic}'], ['**Owner**', '[[Name]]'], ['**Deadline**', '[[Date]]'], ['**Audience**', '{audience}']], 1),
+      P('Background', 'Why this project exists: [[the problem or chance]].', 1),
+      UL('Goals', ['[[Goal 1]]', '[[Goal 2]]'], 1, 'points'),
+      UL('Deliverables', ['[[What will be made]]', '[[What will be handed over]]'], 1),
+      NT(null, 'warning', 'Out of scope', '[[What this project will not do]].', 2),
+      P('Tone and style', '[[Words that describe how it should feel]].', 2),
+    ],
+  },
+  {
+    id: 'swot', name: 'SWOT analysis', icon: 'columns', title: '{Topic}: SWOT analysis', sub: 'Strengths, weaknesses, opportunities, threats',
+    ex: ['make a swot analysis', 'swot for', 'strengths and weaknesses of', 'analyze the strengths weaknesses opportunities and threats of', 'swot analysis of my business'],
+    sections: [
+      P(null, ['A SWOT looks at what is inside our control (strengths and weaknesses) and what is outside it (opportunities and threats) for {topic}.']),
+      RW('The four boxes', ['| {{G:Strengths}} | {{R:Weaknesses}} |', '| --- | --- |{flat}', '| [[What we do well]] | [[What we lack]] |', '| [[Another strength]] | [[Another weakness]] |', '', '| {{B:Opportunities}} | {{O:Threats}} |', '| --- | --- |{flat}', '| [[What we could use]] | [[What could hurt us]] |', '| [[Another opportunity]] | [[Another threat]] |'], 1),
+      CK('What we will do', ['[[Use a strength on an opportunity]]', '[[Fix the weakness that matters most]]'], 1),
+      NT(null, 'tip', 'Be specific', 'Write facts you can check, not feelings. "Replies in under one hour" beats "good support".', 2),
+    ],
+  },
+  {
+    id: 'decision', name: 'Decision record', icon: 'help', title: '{Topic}: decision', sub: 'What we chose and why',
+    ex: ['write a decision record', 'decision document for', 'adr for', 'compare options and decide on', 'decision log for', 'document the decision about'],
+    sections: [
+      TB('Status', ['Item', 'Details'], [['**Status**', '{{O:Proposed}}'], ['**Decided by**', '[[Names]]'], ['**Date**', '[[Date]]']], 1),
+      P('Context', 'We need to decide about {topic} because [[the situation]].', 1),
+      TB('Options', ['Option', 'Good', 'Bad'], [['**[[Option A]]**', '[[Benefit]]', '[[Cost]]'], ['**[[Option B]]**', '[[Benefit]]', '[[Cost]]']], 1),
+      P('Decision', 'We chose [[option]] because [[the main reason]].', 1),
+      UL('Consequences', ['[[What gets easier]]', '[[What gets harder]]'], 2),
+    ],
+  },
+  {
+    id: 'interview', name: 'Interview plan', icon: 'users', title: '{Topic}: interview plan', sub: 'Questions and scoring',
+    ex: ['write interview questions for', 'interview plan for', 'interview guide for', 'questions to ask a candidate', 'prepare for an interview about', 'user interview script for'],
+    sections: [
+      P(null, ['This plan is for the conversation about {topic}. Ask the same questions of everyone so the answers can be compared.']),
+      OL('Questions', ['[[Tell me about yourself and what led you here]]', '[[Describe a time you handled...]]', '[[What would you do if...]]', '[[What questions do you have for us?]]'], 1, 'points'),
+      TB('Scoring', ['Area', 'What good looks like', 'Score (1 to 5)'], [['[[Skill]]', '[[A clear sign]]', '[[ ]]'], ['[[Skill]]', '[[A clear sign]]', '[[ ]]']], 1),
+      NT(null, 'tip', 'Listen more than you talk', 'Aim to speak about a quarter of the time. Write notes while they talk.', 2),
     ],
   },
   {
