@@ -89,6 +89,10 @@
     } else if (e.type === 'image') {
       n.innerHTML = '<img alt="" draggable="false" src="' + (IMG[e.img] || '') + '" style="' + (e.filter ? 'filter:' + PL.filterCss(e.filter) + ';' : '') + 'border-radius:' + (e.radius || 0) + 'px">';
     }
+    if (e.type !== 'text' && PL.hasFxs && PL.hasFxs(e)) {
+      var imgs = {}, ci = PL.imgCache && e.type === 'image' && PL.imgCache[e.img]; if (ci && ci.im && ci.im.complete) imgs[e.id] = ci.im;
+      if (e.type === 'shape' || imgs[e.id]) { n.innerHTML = ''; n.appendChild(PL.fxCanvas(e, imgs)); }
+    }
     return n;
   }
   function drawPage() {

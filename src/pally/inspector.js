@@ -43,7 +43,8 @@
       h += section('Fill', e.open ? '<small class="ihint">Open paths have a line only.</small>' : '<div class="ifill">' + (grad ? '<span class="gsw" style="background:linear-gradient(' + (f.a || 0) + 'deg,' + f.c1 + ',' + f.c2 + ')"></span><span class="gtx">Gradient</span><button class="imini" data-solid>Solid</button>' : '<input type="color" data-c="fill" value="' + hex(f) + '"><input type="text" data-ct="fill" value="' + (f ? hex(f).toUpperCase().slice(1) : '') + '" placeholder="none" maxlength="6"><button class="imini" data-nofill title="No fill">None</button>') + '</div>');
       h += section('Stroke', '<div class="ifill"><input type="color" data-c="stroke" value="' + hex(e.stroke) + '"><input type="text" data-ct="stroke" value="' + (typeof e.stroke === 'string' ? hex(e.stroke).toUpperCase().slice(1) : '') + '" placeholder="none" maxlength="6">' + num('Weight', 'sw', e.sw || 0, false, 1) + '</div>');
     }
-    h += section('Effects', '<div class="irow"><button class="imini' + (e.shadow ? ' on' : '') + '" data-sh>Drop shadow</button></div>');
+    var fl = (e.fxs || []).map(function (f) { return '<span class="ifx' + (f.on === false ? ' off' : '') + '">' + (window.PL.FXKINDS[f.k] ? window.PL.FXKINDS[f.k].name : f.k) + '</span>'; }).join('');
+    h += section('Effects', (fl ? '<div class="ifxl">' + fl + '</div>' : '') + '<div class="irow"><button class="imini" data-openfx>' + (fl ? 'Edit effects' : 'Add effects') + '</button></div>');
     return h;
   }
   function layers() {
@@ -75,6 +76,7 @@
     box.querySelectorAll('[data-fl]').forEach(function (b) { b.onclick = function () { var e = sels()[0], o = {}; if (b.dataset.fl === 'x') o.flipX = !e.flipX; else o.flipY = !e.flipY; apply(o); }; });
     var sh = box.querySelector('[data-sh]'); if (sh) sh.onclick = function () { var e = sels()[0]; apply({ shadow: e.shadow ? null : { x: 0, y: 10, b: 28, c: 'rgba(0,0,0,.35)' } }); render(); };
     box.querySelectorAll('[data-al]').forEach(function (b) { b.onclick = function () { var l = sels(), p = pg(), bb = l.length > 1 ? { x: Math.min.apply(0, l.map(function (q) { return q.x; })), y: Math.min.apply(0, l.map(function (q) { return q.y; })), x2: Math.max.apply(0, l.map(function (q) { return q.x + q.w; })), y2: Math.max.apply(0, l.map(function (q) { return q.y + q.h; })) } : { x: 0, y: 0, x2: p.w, y2: p.h }; l.forEach(function (e) { var a = b.dataset.al; if (a === 'l') e.x = bb.x; if (a === 'c') e.x = Math.round((bb.x + bb.x2) / 2 - e.w / 2); if (a === 'r') e.x = bb.x2 - e.w; if (a === 't') e.y = bb.y; if (a === 'm') e.y = Math.round((bb.y + bb.y2) / 2 - e.h / 2); if (a === 'b') e.y = bb.y2 - e.h; }); P.drawPage(); P.select(P.sel()); P.commit(); render(); }; });
+    var ofx = box.querySelector('[data-openfx]'); if (ofx) ofx.onclick = function () { var b = document.querySelector('#rail button[title=Effects]'); if (b) b.click(); };
     var rs = $('irs'); if (rs) rs.onclick = function () { $('resize').click(); };
     var bg = $('ibg'); if (bg) bg.oninput = function () { pg().bg = { t: 'solid', c: bg.value }; P.drawPage(); $('ibgt').value = bg.value.toUpperCase().slice(1); }; if (bg) bg.onchange = function () { P.commit(); };
     var bt = $('ibgt'); if (bt) bt.onchange = function () { var v = bt.value.replace('#', ''); if (/^[0-9a-f]{6}$/i.test(v)) { pg().bg = { t: 'solid', c: '#' + v }; P.drawPage(); P.commit(); render(); } };

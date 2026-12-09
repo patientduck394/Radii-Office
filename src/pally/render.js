@@ -64,6 +64,7 @@
     ctx.save();
     ctx.translate(e.x + e.w / 2, e.y + e.h / 2); ctx.rotate(rad(e.rot || 0)); if (e.flipX || e.flipY) ctx.scale(e.flipX ? -1 : 1, e.flipY ? -1 : 1); ctx.translate(-e.w / 2, -e.h / 2);
     ctx.globalAlpha = e.opacity == null ? 1 : e.opacity; if (PL.fxBlur) PL.fxBlur(ctx, e); if (e.blend && e.blend !== 'normal') ctx.globalCompositeOperation = e.blend;
+    if (e.type !== 'text' && PL.hasFxs && PL.hasFxs(e) && PL.fxStackDraw) { PL.fxStackDraw(ctx, e, imgs, drawEl); ctx.restore(); return; }
     if (e.shadow) { ctx.shadowColor = e.shadow.c; ctx.shadowBlur = e.shadow.b; ctx.shadowOffsetX = e.shadow.x; ctx.shadowOffsetY = e.shadow.y; }
     if (e.type === 'shape') {
       var p = new Path2D(PL.shapeD(e)), s = SHAPES[e.shape] || SHAPES.rect;
@@ -99,6 +100,7 @@
     }
     ctx.restore();
   }
+  PL.drawEl = drawEl;
   PL.filterCss = function (f) { return 'brightness(' + (f.br == null ? 100 : f.br) + '%) contrast(' + (f.co == null ? 100 : f.co) + '%) saturate(' + (f.sa == null ? 100 : f.sa) + '%) grayscale(' + (f.gs || 0) + '%) blur(' + (f.bl || 0) + 'px) sepia(' + (f.se || 0) + '%)' + (f.hu ? ' hue-rotate(' + f.hu + 'deg)' : '') + (f.iv ? ' invert(' + f.iv + '%)' : ''); };
   PL.paintBg = function (ctx, pg) { var b = pg.bg || { t: 'solid', c: '#fff' }; ctx.fillStyle = b.t === 'grad' ? fillStyle(ctx, { a: b.a, c1: b.c1, c2: b.c2 }, pg.w, pg.h) : b.c; ctx.fillRect(0, 0, pg.w, pg.h); };
   // a whole page as a canvas (scale 1 = the page's own pixels); images are loaded first
