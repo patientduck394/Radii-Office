@@ -76,12 +76,12 @@
     n.style.cssText = elStyle(e); n.className = 'el ' + (e.type === 'text' ? 'txt ' : '') + (e.locked ? 'locked' : ''); n.dataset.id = e.id;
     if (e.type === 'text') {
       n.textContent = e.text; if (e.kd && window.KDText) { n.classList.add('kd'); KDText.ready().then(function () { if (n.isConnected && !n.classList.contains('edit')) { n.innerHTML = KDText.html(e.text); measure(); drawSel(); } }, function () { }); } var f = 'font:' + PL.fontCss(e).replace(/^(italic )?(700 |400 )/, function (m) { return m; }) + ';';
-      n.style.cssText += 'font-family:' + PL.fontStack(e.font) + ';font-size:' + e.size + 'px;font-weight:' + (e.bold ? 700 : 400) + ';font-style:' + (e.italic ? 'italic' : 'normal') + ';text-decoration:' + (e.underline ? 'underline' : 'none') + ';text-align:' + e.align + ';letter-spacing:' + (e.ls || 0) + 'px;line-height:' + (e.lh || 1.2) + ';text-transform:' + (e.upper ? 'uppercase' : 'none') + ';' + (e.color && typeof e.color === 'object' ? 'background:' + PL.cssGrad(e.color) + ';-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;' : 'color:' + e.color + ';') + (PL.fxTextCss ? PL.fxTextCss(e) : '');
+      n.style.cssText += 'font-family:' + PL.fontStack(e.font) + ';font-size:' + e.size + 'px;font-weight:' + (e.bold ? 700 : 400) + ';font-style:' + (e.italic ? 'italic' : 'normal') + ';text-decoration:' + (e.underline ? 'underline' : 'none') + ';text-align:' + e.align + ';letter-spacing:' + (e.ls || 0) + 'px;line-height:' + (e.lh || 1.2) + ';text-transform:' + (e.upper ? 'uppercase' : 'none') + ';' + (e.color && typeof e.color === 'object' ? 'background:' + PL.cssGrad(e.color, e.w, e.h) + ';-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;' : 'color:' + e.color + ';') + (PL.fxTextCss ? PL.fxTextCss(e) : '');
     } else if (e.type === 'shape') {
       var gid = 'g' + e.id, def = '', fill = e.fill ? 'none' : 'none';
-      if (e.fill && typeof e.fill === 'object') { var l = PL.gradLine(e.fill.a, e.w, e.h); def = '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '"><stop offset="0" stop-color="' + e.fill.c1 + '"/><stop offset="1" stop-color="' + e.fill.c2 + '"/></linearGradient></defs>'; fill = 'url(#' + gid + ')'; } else if (e.fill) fill = e.fill;
+      if (e.fill && typeof e.fill === 'object') { def = PL.svgGradDef(gid, e.fill, e.w, e.h); fill = 'url(#' + gid + ')'; } else if (e.fill) fill = e.fill;
       var eo = (PL.SHAPES[e.shape] || {}).evenodd ? ' fill-rule="evenodd"' : '', sd = PL.shapeD(e), out = '';
-      var strokePaint = e.stroke; if (e.stroke && typeof e.stroke === 'object') { var sl = PL.gradLine(e.stroke.a, e.w, e.h), sid = 's' + e.id; def += '<defs><linearGradient id="' + sid + '" gradientUnits="userSpaceOnUse" x1="' + sl[0] + '" y1="' + sl[1] + '" x2="' + sl[2] + '" y2="' + sl[3] + '"><stop offset="0" stop-color="' + e.stroke.c1 + '"/><stop offset="1" stop-color="' + e.stroke.c2 + '"/></linearGradient></defs>'; strokePaint = 'url(#' + sid + ')'; }
+      var strokePaint = e.stroke; if (e.stroke && typeof e.stroke === 'object') { var sid = 's' + e.id; def += PL.svgGradDef(sid, e.stroke, e.w, e.h); strokePaint = 'url(#' + sid + ')'; }
       // the outline sits around the shape (outside the edge), and the fill is in front of it
       if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, mid = 'm' + e.id; out = '<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '"><rect x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '" fill="#fff"/><path d="' + sd + '" fill="#000"' + eo + '/></mask><path d="' + sd + '" fill="none" stroke="' + strokePaint + '" stroke-width="' + e.sw * 2 + '" stroke-linejoin="round" mask="url(#' + mid + ')"/>'; }
       n.innerHTML = '<svg width="' + e.w + '" height="' + e.h + '" viewBox="0 0 ' + e.w + ' ' + e.h + '" style="overflow:visible">' + def + out + '<path d="' + sd + '" fill="' + fill + '"' + eo + '/></svg>';
@@ -92,7 +92,7 @@
   }
   function drawPage() {
     var p = pg(), box = $('els'); box.textContent = ''; nodes = {};
-    var b = p.bg || { t: 'solid', c: '#fff' }; $('page').style.background = b.t === 'grad' ? PL.cssGrad(b) : b.c;
+    var b = p.bg || { t: 'solid', c: '#fff' }; $('page').style.background = b.t === 'grad' ? PL.cssGrad(b, p.w, p.h) : b.c;
     p.els.forEach(function (e) { var n = paintEl(el('div'), e); box.appendChild(n); nodes[e.id] = n; });
     measure(); layoutPage();
   }
@@ -107,7 +107,7 @@
   // ---------- selection box and handles ----------
   function bboxOf(list) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; list.forEach(function (e) { var cx = e.x + e.w / 2, cy = e.y + e.h / 2, a = rad(e.rot || 0), cs = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a)), hw = (e.w * cs + e.h * sn) / 2, hh = (e.w * sn + e.h * cs) / 2; x0 = Math.min(x0, cx - hw); y0 = Math.min(y0, cy - hh); x1 = Math.max(x1, cx + hw); y1 = Math.max(y1, cy + hh); }); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
   function drawSel() {
-    var o = $('over'); [].slice.call(o.querySelectorAll('.sel,.hov,.marq')).forEach(function (n) { n.remove(); });
+    var o = $('over'); [].slice.call(o.querySelectorAll('.sel,.hov,.marq,.gedit')).forEach(function (n) { n.remove(); });
     var list = selEls().filter(function (e) { return !e.hidden; }); if (!list.length) return;
     var s = el('div', 'sel'), single = list.length === 1, e0 = list[0];
     if (single) { s.style.cssText = 'left:' + e0.x * Z + 'px;top:' + e0.y * Z + 'px;width:' + e0.w * Z + 'px;height:' + e0.h * Z + 'px;transform:rotate(' + (e0.rot || 0) + 'deg)'; }
@@ -123,7 +123,7 @@
       Object.keys(HM).forEach(function (k) { var h = el('div', 'h'); h.dataset.h = k; h.style.left = HM[k][0] + '%'; h.style.top = HM[k][1] + '%'; h.style.cursor = (k.length === 2 ? (k === 'nw' || k === 'se' ? 'nwse' : 'nesw') : (k === 'n' || k === 's' ? 'ns' : 'ew')) + '-resize'; s.appendChild(h); });
       var bb = bboxOf(list); s.appendChild(el('div', 'tag', Math.round(bb.w) + ' x ' + Math.round(bb.h)));
     }
-    o.appendChild(s);
+    o.appendChild(s); drawGradNodes();
   }
   // resizing several things at once (grouped ones too): the whole selection is scaled like one picture
   function startResizeMulti(ev, h, list) {
@@ -234,7 +234,7 @@
   // ---------- menus and popovers ----------
   var openMenu = null;
   function closeMenu() { closeColorPop(); if (openMenu) { openMenu.remove(); openMenu = null; document.removeEventListener('pointerdown', outside, true); } }
-  function outside(e) { if (openMenu && !openMenu.contains(e.target) && !(e.target.closest && e.target.closest('.dlg-back, .cpkpop'))) closeMenu(); }
+  function outside(e) { if (openMenu && !openMenu.contains(e.target) && !(e.target.closest && e.target.closest('.dlg-back, .cpkpop, .gedit'))) { closeMenu(); if (gradEdit) { gradEdit = null; drawGradNodes(); } } }
   function showMenu(m, x, y) { closeMenu(); document.body.appendChild(m); var r = m.getBoundingClientRect(); m.style.left = clamp(x, 8, innerWidth - r.width - 8) + 'px'; m.style.top = clamp(y, 8, innerHeight - r.height - 8) + 'px'; openMenu = m; setTimeout(function () { document.addEventListener('pointerdown', outside, true); }, 0); }
   function menuAt(x, y, items) { var m = el('div', 'menu'); items.forEach(function (it) { if (it === '-') { m.appendChild(el('hr')); return; } if (it.sub) { m.appendChild(el('div', 'sub', esc(it.sub))); return; } var b = el('button', '', (it.icon ? ico(it.icon) : '') + '<span>' + esc(it.label) + '</span>'); b.type = 'button'; b.addEventListener('click', function () { closeMenu(); it.run(); }); m.appendChild(b); }); showMenu(m, x, y); }
   function menuFor(btn, items) { var r = btn.getBoundingClientRect(); menuAt(r.left, r.bottom + 6, items); }
@@ -314,12 +314,12 @@
       ibtn(g2, 'bold', 'Bold', function () { setProps({ bold: !e.bold }); drawBar(); }, e.bold); ibtn(g2, 'italic', 'Italic', function () { setProps({ italic: !e.italic }); drawBar(); }, e.italic); ibtn(g2, 'underline', 'Underline', function () { setProps({ underline: !e.underline }); drawBar(); }, e.underline); ibtn(g2, 'caps', 'Capital letters', function () { setProps({ upper: !e.upper }); drawBar(); }, e.upper);
       var g3 = grp(); [['l', 'alignL', 'left'], ['c', 'alignC', 'center'], ['r', 'alignR', 'right']].forEach(function (a) { ibtn(g3, a[1], 'Align ' + a[2], function () { setProps({ align: a[2] }); drawBar(); }, e.align === a[2]); });
       ibtn(g3, 'sliders', 'Spacing', function (btn) { popFor(btn, function (m) { slider(m, 'Letters', -10, 40, 0.5, e.ls || 0, function (v, c) { setProps({ ls: v }, !c); }); slider(m, 'Lines', 0.7, 2.4, 0.05, e.lh || 1.2, function (v, c) { setProps({ lh: v }, !c); }); }); });
-      ibtn(g3, 'gradient', 'Gradient text', function (btn) { popFor(btn, function (m) { var c = typeof e.color === 'object' ? e.color : { a: 90, c1: '#7c5cff', c2: '#00d4ff' }; gradRows(m, c, function (v, ok) { setProps({ color: v }, !ok); }); }); });
+      ibtn(g3, 'gradient', 'Gradient text', function (btn) { popFor(btn, function (m) { var c = typeof e.color === 'object' ? e.color : { a: 90, c1: '#7c5cff', c2: '#00d4ff' }; gradRows(m, c, function (v, ok) { setProps({ color: v }, !ok); }, 'color'); }); });
     }
     if (kind === 'shape') {
       var g4 = grp(); g4.appendChild(el('span', 'lab', 'Fill')); colorIn(g4, typeof e.fill === 'string' ? e.fill : (e.fill && e.fill.c1) || '#7c5cff', function (v, c) { setProps({ fill: v }, !c); }, 'Fill color');
-      ibtn(g4, 'gradient', 'Gradient fill', function (btn) { popFor(btn, function (m) { var c = e.fill && typeof e.fill === 'object' ? e.fill : { a: 135, c1: '#7c5cff', c2: '#00d4ff' }; gradRows(m, c, function (v, ok) { setProps({ fill: v }, !ok); }); }); });
-      var g5 = grp(); g5.appendChild(el('span', 'lab', 'Outline')); colorIn(g5, typeof e.stroke === 'string' ? e.stroke : (e.stroke && e.stroke.c1) || '#14161f', function (v, c) { setProps({ stroke: v, sw: e.sw || 4 }, !c); }, 'Outline color'); ibtn(g5, 'gradient', 'Gradient outline', function (btn) { popFor(btn, function (m) { var c = e.stroke && typeof e.stroke === 'object' ? e.stroke : { a: 135, c1: '#7c5cff', c2: '#00d4ff' }; gradRows(m, c, function (v, ok) { setProps({ stroke: v, sw: e.sw || 6 }, !ok); }); }); }); numIn(g5, e.sw || 0, 0, 80, function (v, c) { setProps({ sw: v, stroke: e.stroke || '#14161f' }, !c); }, 'Outline width');
+      ibtn(g4, 'gradient', 'Gradient fill', function (btn) { popFor(btn, function (m) { var c = e.fill && typeof e.fill === 'object' ? e.fill : { a: 135, c1: '#7c5cff', c2: '#00d4ff' }; gradRows(m, c, function (v, ok) { setProps({ fill: v }, !ok); }, 'fill'); }); });
+      var g5 = grp(); g5.appendChild(el('span', 'lab', 'Outline')); colorIn(g5, typeof e.stroke === 'string' ? e.stroke : (e.stroke && e.stroke.c1) || '#14161f', function (v, c) { setProps({ stroke: v, sw: e.sw || 4 }, !c); }, 'Outline color'); ibtn(g5, 'gradient', 'Gradient outline', function (btn) { popFor(btn, function (m) { var c = e.stroke && typeof e.stroke === 'object' ? e.stroke : { a: 135, c1: '#7c5cff', c2: '#00d4ff' }; gradRows(m, c, function (v, ok) { setProps({ stroke: v, sw: e.sw || 6 }, !ok); }, 'stroke'); }); }); numIn(g5, e.sw || 0, 0, 80, function (v, c) { setProps({ sw: v, stroke: e.stroke || '#14161f' }, !c); }, 'Outline width');
       if (e.shape === 'rect' || e.shape === 'round') { var g6 = grp(); g6.appendChild(el('span', 'lab', 'Corners')); numIn(g6, e.radius || 0, 0, 1000, function (v, c) { setProps({ radius: v }, !c); }, 'Corner radius'); }
     }
     if (kind === 'image') {
@@ -344,11 +344,78 @@
   }
   function restoreOriginal() { var e = selEls().filter(function (x) { return x.type === 'image' && x.orig; })[0]; if (!e) return; e.img = e.orig; e.orig = null; redrawOne(e); measure(); drawSel(); drawBar(); commit(); toast('The original is back.'); }
   function measureOf(e) { var n = nodes[e.id]; return n ? n.offsetHeight : e.h; }
-  function gradRows(m, c, on) {
-    var go = function (ok) { on({ a: c.a, c1: c.c1, c2: c.c2 }, ok); };
-    [['From', 'c1'], ['To', 'c2']].forEach(function (f) { inlineColor(m, f[0], c[f[1]], function (v, ok) { c[f[1]] = v; go(ok); }); });
-    slider(m, 'Angle', 0, 360, 5, c.a, function (v, ok) { c.a = v; go(ok); }, function (v) { return v + '°'; });
-    var sw = el('div', 'swatches'); PL.GRADS.forEach(function (g) { var b = el('button'); b.type = 'button'; b.style.background = 'linear-gradient(' + g[2] + 'deg,' + g[0] + ',' + g[1] + ')'; b.addEventListener('click', function () { c.c1 = g[0]; c.c2 = g[1]; c.a = g[2]; go(true); closeMenu(); }); sw.appendChild(b); }); m.appendChild(sw);
+  // ---------- gradient stops: a list in the menu and nodes on the picture ----------
+  var gradEdit = null;   // { id, key }: the element and property ('fill', 'stroke', 'color') whose gradient shows its nodes on the picture
+  function gcopy(g) { return JSON.parse(JSON.stringify(g)); }
+  function gnorm(g) { var s = PL.gradStops(g); g.stops = s.map(function (x) { return [x[0], x[1]]; }); g.c1 = s[0][1]; g.c2 = s[s.length - 1][1]; return g; }
+  function gline(g, e) { var l = PL.gradLine(g.a, e.w, e.h, g); return { x0: l[0], y0: l[1], x1: l[2], y1: l[3] }; }
+  function gensure(g, e) { if (!g.p0 || !g.p1) { var l = PL.gradLine(g.a, e.w, e.h); g.p0 = [l[0] / e.w, l[1] / e.h]; g.p1 = [l[2] / e.w, l[3] / e.h]; } return g; }
+  function gangle(g, e) { var l = gline(g, e), a = Math.atan2(l.x1 - l.x0, -(l.y1 - l.y0)) * 180 / Math.PI; return Math.round(((a % 360) + 360) % 360); }
+  function toPage(e, lx, ly) { var a = rad(e.rot || 0), c = Math.cos(a), s = Math.sin(a), dx = lx - e.w / 2, dy = ly - e.h / 2; return { x: e.x + e.w / 2 + dx * c - dy * s, y: e.y + e.h / 2 + dx * s + dy * c }; }
+  function toLocal(e, p) { var a = rad(e.rot || 0), c = Math.cos(a), s = Math.sin(a), dx = p.x - (e.x + e.w / 2), dy = p.y - (e.y + e.h / 2); return { x: dx * c + dy * s + e.w / 2, y: -dx * s + dy * c + e.h / 2 }; }
+  function gcolorAt(g, t) { var st = PL.gradStops(g), i = 0; while (i < st.length - 2 && st[i + 1][0] < t) i++; var a = st[i], b = st[i + 1], k = b[0] === a[0] ? 0 : clamp((t - a[0]) / (b[0] - a[0]), 0, 1), A = PallyPicker.hexToRgb(a[1]) || [0, 0, 0], B = PallyPicker.hexToRgb(b[1]) || [0, 0, 0]; return '#' + [0, 1, 2].map(function (n) { return ('0' + Math.round(A[n] + (B[n] - A[n]) * k).toString(16)).slice(-2); }).join(''); }
+  function gapply(g, live) { var e = E(gradEdit.id); if (!e) return; var o = {}; o[gradEdit.key] = gcopy(g); if (gradEdit.key === 'stroke') o.sw = e.sw || 6; setProps(o, live); }
+  function drawGradNodes() {
+    var o = $('over'); [].slice.call(o.querySelectorAll('.gedit')).forEach(function (n) { n.remove(); });
+    var ge = gradEdit; if (!ge) return; var e = E(ge.id); if (!e || sel.length !== 1 || sel[0] !== e.id || e.hidden || e.locked) return;
+    var g = e[ge.key]; if (!g || typeof g !== 'object') return; g = gcopy(g); gnorm(g); gensure(g, e);
+    var l = gline(g, e), A = toPage(e, l.x0, l.y0), B = toPage(e, l.x1, l.y1), box = el('div', 'gedit'), ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'gsvg');
+    var mk = function (cls, w) { var ln = document.createElementNS(ns, 'line'); ln.setAttribute('x1', A.x * Z); ln.setAttribute('y1', A.y * Z); ln.setAttribute('x2', B.x * Z); ln.setAttribute('y2', B.y * Z); ln.setAttribute('class', cls); if (w) ln.setAttribute('stroke-width', w); svg.appendChild(ln); return ln; };
+    mk('gl-dark', 4); mk('gl-light', 2); var hit = mk('gl-hit', 18); box.appendChild(svg);
+    hit.addEventListener('pointerdown', function (ev) { ev.preventDefault(); ev.stopPropagation(); var w = gcopy(g), p = toLocal(e, pt(ev)), ux = (l.x1 - l.x0), uy = (l.y1 - l.y0), t = clamp(((p.x - l.x0) * ux + (p.y - l.y0) * uy) / (ux * ux + uy * uy || 1), 0.03, 0.97), col = gcolorAt(w, t), at = 0; while (at < w.stops.length && w.stops[at][0] < t) at++; w.stops.splice(at, 0, [+t.toFixed(3), col]); gnorm(w); gapply(w, false); });
+    g.stops.forEach(function (s, i) {
+      var P = { x: A.x + (B.x - A.x) * s[0], y: A.y + (B.y - A.y) * s[0] }, end = i === 0 || i === g.stops.length - 1, n = el('div', 'gn' + (end ? ' end' : '')); n.style.left = P.x * Z + 'px'; n.style.top = P.y * Z + 'px'; n.style.background = s[1]; n.dataset.i = i; n.title = end ? 'Drag to angle the gradient or move it farther away, click to change the color' : 'Drag along the line, click to change the color, double-click to remove';
+      n.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault(); ev.stopPropagation(); var w = gcopy(g), p0 = pt(ev), moved = false, lo = i > 0 ? w.stops[i - 1][0] + 0.01 : 0, hi = i < w.stops.length - 1 ? w.stops[i + 1][0] - 0.01 : 1;
+        drag(function (m) {
+          var p1 = pt(m); if (Math.abs(p1.x - p0.x) + Math.abs(p1.y - p0.y) < 3 / Z && !moved) return; moved = true; var q = toLocal(e, p1);
+          if (end) {
+            var other = i === 0 ? { x: l.x1, y: l.y1 } : { x: l.x0, y: l.y0 };
+            if (m.shiftKey) { var dx = q.x - other.x, dy = q.y - other.y, r = Math.sqrt(dx * dx + dy * dy), an = Math.round(Math.atan2(dy, dx) / (Math.PI / 12)) * Math.PI / 12; q = { x: other.x + Math.cos(an) * r, y: other.y + Math.sin(an) * r }; }
+            var f = [q.x / e.w, q.y / e.h]; if (i === 0) w.p0 = f; else w.p1 = f;
+            var L2 = gline(w, e); w.a = Math.round(((Math.atan2(L2.x1 - L2.x0, -(L2.y1 - L2.y0)) * 180 / Math.PI) % 360 + 360) % 360);
+          } else { var ux = l.x1 - l.x0, uy = l.y1 - l.y0; w.stops[i][0] = +clamp(((q.x - l.x0) * ux + (q.y - l.y0) * uy) / (ux * ux + uy * uy || 1), lo, hi).toFixed(3); }
+          gapply(w, true);
+        }, function () {
+          if (moved) { gapply(w, false); if (openMenu && gradEdit) { /* the menu list is rebuilt by its own refresh */ } if (gradRefresh) gradRefresh(); return; }
+          var nn = $('over').querySelector('.gn[data-i="' + i + '"]'); if (!nn) return;
+          var pm = colorDialog(w.stops[i][1], function (v, ok) { w.stops[i][1] = v; gnorm(w); gapply(w, !ok); if (gradRefresh) gradRefresh(); }, 'Stop color', nn);
+          if (!end) { var rm = el('button', 'btn', 'Remove this stop'); rm.type = 'button'; rm.style.marginTop = '10px'; rm.addEventListener('click', function () { w.stops.splice(i, 1); gnorm(w); closeColorPop(); gapply(w, false); if (gradRefresh) gradRefresh(); }); pm.appendChild(rm); }
+        });
+      });
+      n.addEventListener('dblclick', function (ev) { if (end) return; ev.stopPropagation(); var w = gcopy(g); w.stops.splice(i, 1); gnorm(w); gapply(w, false); if (gradRefresh) gradRefresh(); });
+      box.appendChild(n);
+    });
+    o.appendChild(box);
+  }
+  var gradRefresh = null;
+  function gradRows(m, c, on, key) {
+    var e0 = selEls()[0]; gnorm(c); if (e0) gensure(c, e0); gradEdit = e0 ? { id: e0.id, key: key } : null;
+    var list = el('div', 'gstops'), tools = el('div', 'gtools'); m.appendChild(list);
+    var apply = function (ok) { gnorm(c); on(gcopy(c), ok); };
+    var build = function () {
+      list.textContent = ''; c = (e0 && E(e0.id) && typeof E(e0.id)[key] === 'object') ? gcopy(E(e0.id)[key]) : c; gnorm(c); if (e0) gensure(c, E(e0.id) || e0);
+      c.stops.forEach(function (s, i) {
+        var end = i === 0 || i === c.stops.length - 1, r = el('div', 'row gs'), sw = el('button', 'cswatch'), num = el('input'), rm = el('button', 'gx', ico('close'));
+        sw.type = 'button'; sw.style.background = s[1]; sw.dataset.v = s[1]; sw.title = 'Stop color';
+        sw.addEventListener('click', function () { if (colorPopEl && colorPopEl._for === sw) { closeColorPop(); return; } var pm = colorDialog(sw.dataset.v, function (v, ok) { sw.dataset.v = v; sw.style.background = v; c.stops[i][1] = v; apply(ok); }, 'Stop ' + (i + 1), sw); pm._for = sw; });
+        num.type = 'number'; num.min = 0; num.max = 100; num.value = Math.round(s[0] * 100); num.disabled = end; num.title = 'Where along the line, in percent';
+        num.addEventListener('change', function () { var lo = i > 0 ? c.stops[i - 1][0] * 100 + 1 : 0, hi = i < c.stops.length - 1 ? c.stops[i + 1][0] * 100 - 1 : 100; c.stops[i][0] = clamp(+num.value || 0, lo, hi) / 100; apply(true); build(); });
+        rm.type = 'button'; rm.title = 'Remove this stop'; rm.disabled = end; rm.addEventListener('click', function () { c.stops.splice(i, 1); apply(true); build(); });
+        r.appendChild(sw); r.appendChild(el('span', 'gpos', end ? (i === 0 ? 'Start' : 'End') : 'Stop')); r.appendChild(num); r.appendChild(el('span', 'gpc', '%')); r.appendChild(rm); list.appendChild(r);
+      });
+      tools.textContent = '';
+      var add = el('button', 'btn', '+ Add a stop'); add.type = 'button'; add.addEventListener('click', function () { var best = 0, bi = 0; for (var k = 0; k < c.stops.length - 1; k++) if (c.stops[k + 1][0] - c.stops[k][0] > best) { best = c.stops[k + 1][0] - c.stops[k][0]; bi = k; } var t = (c.stops[bi][0] + c.stops[bi + 1][0]) / 2; c.stops.splice(bi + 1, 0, [+t.toFixed(3), gcolorAt(c, t)]); apply(true); build(); });
+      var rev = el('button', 'btn', 'Reverse'); rev.type = 'button'; rev.addEventListener('click', function () { c.stops = c.stops.map(function (s) { return [+(1 - s[0]).toFixed(3), s[1]]; }).reverse(); apply(true); build(); });
+      var rst = el('button', 'btn', 'Reset line'); rst.type = 'button'; rst.title = 'Put the line back across the middle of the picture'; rst.addEventListener('click', function () { delete c.p0; delete c.p1; if (e0) gensure(c, E(e0.id) || e0); apply(true); build(); });
+      tools.appendChild(add); tools.appendChild(rev); tools.appendChild(rst);
+    };
+    build(); m.appendChild(tools); gradRefresh = function () { if (document.body.contains(m)) build(); };
+    var ang = slider(m, 'Angle', 0, 360, 5, e0 ? gangle(c, E(e0.id) || e0) : c.a, function (v, ok) { var ee = E(e0.id) || e0; c = (typeof ee[key] === 'object') ? gcopy(ee[key]) : c; gensure(c, ee); var l = gline(c, ee), mx = (l.x0 + l.x1) / 2, my = (l.y0 + l.y1) / 2, len = Math.sqrt(Math.pow(l.x1 - l.x0, 2) + Math.pow(l.y1 - l.y0, 2)) / 2, r = rad(v), dx = Math.sin(r) * len, dy = -Math.cos(r) * len; c.p0 = [(mx - dx) / ee.w, (my - dy) / ee.h]; c.p1 = [(mx + dx) / ee.w, (my + dy) / ee.h]; c.a = v; apply(ok); }, function (v) { return v + '°'; });
+    m.appendChild(el('p', 'ghint', 'Drag the dots on the picture. Click the line to add a stop. Drag an end dot farther away to stretch the gradient, or hold Shift to snap its angle.'));
+    var sw = el('div', 'swatches'); PL.GRADS.forEach(function (g) { var b = el('button'); b.type = 'button'; b.style.background = 'linear-gradient(' + g[2] + 'deg,' + g[0] + ',' + g[1] + ')'; b.addEventListener('click', function () { c = { a: g[2], c1: g[0], c2: g[1], stops: [[0, g[0]], [1, g[1]]] }; if (e0) gensure(c, E(e0.id) || e0); apply(true); build(); }); sw.appendChild(b); }); m.appendChild(sw);
+    apply(true);   // opening the menu makes it a gradient with its nodes on the picture
   }
 
   // ---------- the left panel ----------

@@ -32,12 +32,24 @@
   PL.SHAPES = SHAPES;
   PL.shapeD = function (e) { var s = SHAPES[e.shape] || SHAPES.rect; return s.d(Math.max(1, e.w), Math.max(1, e.h), e.radius); };
   // ---------- gradients ----------
-  PL.gradLine = function (a, w, h) { var r = rad(a || 0), len = Math.abs(w * Math.sin(r)) + Math.abs(h * Math.cos(r)), dx = Math.sin(r) * len / 2, dy = -Math.cos(r) * len / 2; return [w / 2 - dx, h / 2 - dy, w / 2 + dx, h / 2 + dy]; };
-  PL.cssGrad = function (g) { return 'linear-gradient(' + (g.a || 0) + 'deg,' + g.c1 + ',' + g.c2 + ')'; };
+  // A gradient is { a, c1, c2 } and may also carry stops [[offset 0..1, color], ...] and a line p0/p1 ([x, y] as fractions of the box, they can sit outside it).
+  PL.gradStops = function (g) { var s = g && g.stops && g.stops.length > 1 ? g.stops.map(function (x) { return [+x[0], x[1]]; }) : [[0, g.c1], [1, g.c2]]; s.sort(function (p, q) { return p[0] - q[0]; }); return s; };
+  PL.gradLine = function (a, w, h, g) {
+    if (g && g.p0 && g.p1) return [g.p0[0] * w, g.p0[1] * h, g.p1[0] * w, g.p1[1] * h];
+    var r = rad(a || 0), len = Math.abs(w * Math.sin(r)) + Math.abs(h * Math.cos(r)), dx = Math.sin(r) * len / 2, dy = -Math.cos(r) * len / 2; return [w / 2 - dx, h / 2 - dy, w / 2 + dx, h / 2 + dy];
+  };
+  PL.cssGrad = function (g, w, h) {
+    var st = PL.gradStops(g);
+    if (!(g.p0 && g.p1 && w && h)) return 'linear-gradient(' + (g.a || 0) + 'deg,' + st.map(function (s) { return s[1] + ' ' + +(s[0] * 100).toFixed(2) + '%'; }).join(',') + ')';
+    // a line that sits anywhere: pick the CSS angle of that line and place each stop along CSS's own line through the middle of the box
+    var l = PL.gradLine(g.a, w, h, g), dx = l[2] - l[0], dy = l[3] - l[1], len = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / len, uy = dy / len, ang = Math.atan2(ux, -uy) * 180 / Math.PI, r = rad(ang), L = Math.abs(w * Math.sin(r)) + Math.abs(h * Math.cos(r)) || 1;
+    return 'linear-gradient(' + +ang.toFixed(2) + 'deg,' + st.map(function (s) { var px = l[0] + dx * s[0], py = l[1] + dy * s[0], pos = ((px - w / 2) * ux + (py - h / 2) * uy + L / 2) / L * 100; return s[1] + ' ' + +pos.toFixed(2) + '%'; }).join(',') + ')';
+  };
+  PL.svgGradDef = function (id, g, w, h) { var l = PL.gradLine(g.a, w, h, g); return '<defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '">' + PL.gradStops(g).map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"/>'; }).join('') + '</linearGradient></defs>'; };
   // ---------- the canvas renderer ----------
   var CACHE = PL.imgCache = PL.imgCache || {};
   PL.loadImg = function (id, src) { if (CACHE[id] && CACHE[id].src === src) return CACHE[id].p; var im = new Image(), p = new Promise(function (ok) { im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; }); im.src = src; CACHE[id] = { src: src, p: p, im: im }; return p; };
-  function fillStyle(ctx, f, w, h) { if (f && typeof f === 'object') { var l = PL.gradLine(f.a, w, h), g = ctx.createLinearGradient(l[0], l[1], l[2], l[3]); g.addColorStop(0, f.c1); g.addColorStop(1, f.c2); return g; } return f || '#000'; }
+  function fillStyle(ctx, f, w, h) { if (f && typeof f === 'object') { var l = PL.gradLine(f.a, w, h, f), g = ctx.createLinearGradient(l[0], l[1], l[2], l[3]); PL.gradStops(f).forEach(function (s) { g.addColorStop(Math.max(0, Math.min(1, s[0])), s[1]); }); return g; } return f || '#000'; }
   function wrap(ctx, text, maxW) { var out = []; String(text).split('\n').forEach(function (para) { var words = para.split(' '), line = ''; words.forEach(function (wd, i) { var t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = wd; } else line = t; }); out.push(line); }); return out; }
   PL.fontCss = function (e) { return (e.italic ? 'italic ' : '') + (e.bold ? '700 ' : '400 ') + e.size + 'px ' + PL.fontStack(e.font); };
   PL.fontStack = function (f) { var F = PL.FONTS.filter(function (x) { return x[0] === f; })[0]; return F ? F[1] : f; };

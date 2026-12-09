@@ -7163,30 +7163,28 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-halo-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 1px 16px; border-radius: 999px; border: 2px solid var(--ae-l); background: radial-gradient(ellipse 85% 130% at 50% 0%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.001) 70%), linear-gradient(180deg, color-mix(in srgb, var(--ae-l) 10%, #ffffff), color-mix(in srgb, var(--ae-l) 28%, #ffffff)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ae-c) 24%, rgba(255, 255, 255, 0.001)), 0 0 0.9em color-mix(in srgb, var(--ae-c) 55%, rgba(255, 255, 255, 0.001)), inset 0 0 0.55em color-mix(in srgb, var(--ae-l) 65%, rgba(255, 255, 255, 0.001)); color: color-mix(in srgb, var(--ae-e1) 92%, #000000); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8); margin: 0 5px; }
 
 /* ========================================================
-   GEL SACHET: a gel pouch with crimped ends, in its own 16 colors (--sc-*), background layers only so it wraps line by line
+   GEL SACHET: a puffy gel pouch in its own 16 colors (--sc-*), background layers only so it wraps line by line
    ======================================================== */
-.gel-sachet-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 16px; border-radius: 9px; color: var(--sc-i); border: 1.5px solid var(--sc-d); background:
+.gel-sachet-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 15px; border-radius: 9px; color: var(--sc-i); border: 1.5px solid var(--sc-d); background:
     radial-gradient(ellipse 46% 78% at 50% 0%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.001)) 50% 0 / calc(100% - 12px) 70% no-repeat,
-    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0 1px, color-mix(in srgb, var(--sc-m) 62%, var(--sc-d)) 1px 2.4px) 0 0 / 6px 100% no-repeat,
-    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0 1px, color-mix(in srgb, var(--sc-m) 62%, var(--sc-d)) 1px 2.4px) 100% 0 / 6px 100% no-repeat,
     linear-gradient(180deg, var(--sc-l) 0%, var(--sc-m) 58%, color-mix(in srgb, var(--sc-m) 74%, var(--sc-d)) 100%);
   box-shadow: inset 0 -2px 3px rgba(255, 255, 255, 0.28), 0 2px 3px rgba(15, 23, 42, 0.16); }
-.gel-sachet-red { --sc-l: #fedcde; --sc-m: #f7979d; --sc-d: #b62b34; --sc-i: #52040a; --sc-e: #dd3c47; }
-.gel-sachet-orange { --sc-l: #feeadc; --sc-m: #f7bd97; --sc-d: #b6622b; --sc-i: #522404; --sc-e: #dd7c3c; }
-.gel-sachet-gold { --sc-l: #fef3dc; --sc-m: #f7d997; --sc-d: #b68a2b; --sc-i: #523a04; --sc-e: #ddaa3c; }
-.gel-sachet-yellow { --sc-l: #fefadc; --sc-m: #f7ea97; --sc-d: #b6a32b; --sc-i: #524804; --sc-e: #ddc73c; }
-.gel-sachet-lime { --sc-l: #f1fedc; --sc-m: #d1f797; --sc-d: #7eb62b; --sc-i: #335204; --sc-e: #9cdd3c; }
-.gel-sachet-green { --sc-l: #dcfee7; --sc-m: #97f7b7; --sc-d: #2bb659; --sc-i: #04521e; --sc-e: #3cdd71; }
-.gel-sachet-turquoise { --sc-l: #dcfef4; --sc-m: #97f7dc; --sc-d: #2bb68e; --sc-i: #04523c; --sc-e: #3cddaf; }
-.gel-sachet-teal { --sc-l: #dcfefe; --sc-m: #97f6f7; --sc-d: #2bb3b6; --sc-i: #045152; --sc-e: #3cdadd; }
-.gel-sachet-cyan { --sc-l: #dcf6fe; --sc-m: #97dff7; --sc-d: #2b93b6; --sc-i: #043f52; --sc-e: #3cb4dd; }
-.gel-sachet-blue { --sc-l: #dce8fe; --sc-m: #97b8f7; --sc-d: #2b5bb6; --sc-i: #042052; --sc-e: #3c74dd; }
-.gel-sachet-purple { --sc-l: #ebdcfe; --sc-m: #c097f7; --sc-d: #672bb6; --sc-i: #260452; --sc-e: #823cdd; }
-.gel-sachet-pink { --sc-l: #fedced; --sc-m: #f797c7; --sc-d: #b62b70; --sc-i: #52042b; --sc-e: #dd3c8c; }
-.gel-sachet-white { --sc-l: #ffffff; --sc-m: #eef1f4; --sc-d: #9aa5b1; --sc-i: #27303a; --sc-e: #b8c1ca; }
-.gel-sachet-fog { --sc-l: #f1f5f8; --sc-m: #d3dde6; --sc-d: #7d8c9b; --sc-i: #1f2a35; --sc-e: #9eacba; }
-.gel-sachet-slate { --sc-l: #a9b6c4; --sc-m: #6f8196; --sc-d: #344556; --sc-i: #f3f7fb; --sc-e: #4c6075; }
-.gel-sachet-black { --sc-l: #6b7280; --sc-m: #2e333b; --sc-d: #0b0d10; --sc-i: #f5f7fa; --sc-e: #20242b; }
+.gel-sachet-red { --sc-l: #fedcde; --sc-m: #f7979d; --sc-d: #b62b34; --sc-i: #52040a; }
+.gel-sachet-orange { --sc-l: #feeadc; --sc-m: #f7bd97; --sc-d: #b6622b; --sc-i: #522404; }
+.gel-sachet-gold { --sc-l: #fef3dc; --sc-m: #f7d997; --sc-d: #b68a2b; --sc-i: #523a04; }
+.gel-sachet-yellow { --sc-l: #fefadc; --sc-m: #f7ea97; --sc-d: #b6a32b; --sc-i: #524804; }
+.gel-sachet-lime { --sc-l: #f1fedc; --sc-m: #d1f797; --sc-d: #7eb62b; --sc-i: #335204; }
+.gel-sachet-green { --sc-l: #dcfee7; --sc-m: #97f7b7; --sc-d: #2bb659; --sc-i: #04521e; }
+.gel-sachet-turquoise { --sc-l: #dcfef4; --sc-m: #97f7dc; --sc-d: #2bb68e; --sc-i: #04523c; }
+.gel-sachet-teal { --sc-l: #dcfefe; --sc-m: #97f6f7; --sc-d: #2bb3b6; --sc-i: #045152; }
+.gel-sachet-cyan { --sc-l: #dcf6fe; --sc-m: #97dff7; --sc-d: #2b93b6; --sc-i: #043f52; }
+.gel-sachet-blue { --sc-l: #dce8fe; --sc-m: #97b8f7; --sc-d: #2b5bb6; --sc-i: #042052; }
+.gel-sachet-purple { --sc-l: #ebdcfe; --sc-m: #c097f7; --sc-d: #672bb6; --sc-i: #260452; }
+.gel-sachet-pink { --sc-l: #fedced; --sc-m: #f797c7; --sc-d: #b62b70; --sc-i: #52042b; }
+.gel-sachet-white { --sc-l: #ffffff; --sc-m: #eef1f4; --sc-d: #9aa5b1; --sc-i: #27303a; }
+.gel-sachet-fog { --sc-l: #f1f5f8; --sc-m: #d3dde6; --sc-d: #7d8c9b; --sc-i: #1f2a35; }
+.gel-sachet-slate { --sc-l: #a9b6c4; --sc-m: #6f8196; --sc-d: #344556; --sc-i: #f3f7fb; }
+.gel-sachet-black { --sc-l: #6b7280; --sc-m: #2e333b; --sc-d: #0b0d10; --sc-i: #f5f7fa; }
 
 
 /* ========================================================
@@ -7221,8 +7219,72 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-st-tq { text-shadow: none; }
 .gel-st-tz { text-shadow: none; }
 .gel-st-rq { text-shadow: none; }
+
+/* ========================================================
+   THREE SIMPLE GEL CHIPS with their own colors: Gel Dome, Gel Keyline, Gel Lagoon (background layers only so they wrap line by line)
+   ======================================================== */
+.gel-dome-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 15px; border-radius: 999px; color: var(--dm-i); text-shadow: 0 1px 0 var(--dm-s); border: 1.5px solid var(--dm-d); background:
+    radial-gradient(ellipse 50% 100% at 50% 50%, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.001)) 50% 2px / calc(100% - 20px) 38% no-repeat,
+    radial-gradient(ellipse 120% 150% at 50% 15%, var(--dm-l) 0%, var(--dm-m) 55%, var(--dm-d) 135%);
+  box-shadow: inset 0 -1px 2px var(--dm-e), 0 2px 3px rgba(15, 23, 42, 0.2); }
+.gel-dome-red { --dm-l: #fc9ca2; --dm-m: #f22c39; --dm-d: #93151d; --dm-e: #b8141f; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
+.gel-dome-orange { --dm-l: #fcc29c; --dm-m: #f27b2c; --dm-d: #934815; --dm-e: #b85614; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
+.gel-dome-gold { --dm-l: #fcde9c; --dm-m: #f2b32c; --dm-d: #936b15; --dm-e: #b88414; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
+.gel-dome-yellow { --dm-l: #fcf09c; --dm-m: #f2d72c; --dm-d: #938215; --dm-e: #b8a214; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
+.gel-dome-lime { --dm-l: #d6fc9c; --dm-m: #a3f22c; --dm-d: #619315; --dm-e: #76b814; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
+.gel-dome-green { --dm-l: #9cfcbc; --dm-m: #2cf26e; --dm-d: #15933f; --dm-e: #14b84b; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
+.gel-dome-turquoise { --dm-l: #9cfce1; --dm-m: #2cf2ba; --dm-d: #15936f; --dm-e: #14b889; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
+.gel-dome-teal { --dm-l: #9cfbfc; --dm-m: #2ceef2; --dm-d: #159193; --dm-e: #14b5b8; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
+.gel-dome-cyan { --dm-l: #9ce4fc; --dm-m: #2cc0f2; --dm-d: #157493; --dm-e: #148fb8; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
+.gel-dome-blue { --dm-l: #9cbdfc; --dm-m: #2c71f2; --dm-d: #154193; --dm-e: #144eb8; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
+.gel-dome-purple { --dm-l: #c69cfc; --dm-m: #822cf2; --dm-d: #4c1593; --dm-e: #5b14b8; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
+.gel-dome-pink { --dm-l: #fc9ccc; --dm-m: #f22c8f; --dm-d: #931554; --dm-e: #b81466; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
+.gel-dome-white { --dm-l: #ffffff; --dm-m: #e6eaee; --dm-d: #8d97a3; --dm-e: #a9b2bd; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
+.gel-dome-fog { --dm-l: #e9eef3; --dm-m: #b9c5d1; --dm-d: #667585; --dm-e: #8798a9; --dm-i: #14202b; --dm-s: rgba(255,255,255,0.45); }
+.gel-dome-slate { --dm-l: #8fa1b4; --dm-m: #5b6e84; --dm-d: #2a3948; --dm-e: #3c4e61; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
+.gel-dome-black { --dm-l: #5d636d; --dm-m: #262a31; --dm-d: #07090c; --dm-e: #14171c; --dm-i: #ffffff; --dm-s: rgba(0,0,0,0.4); }
+.gel-keyline-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 14px; border-radius: 6px; color: var(--kl-i); border: 2px solid var(--kl-o); background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.001) 55%) 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, var(--kl-b), var(--kl-t));
+  box-shadow: inset 0 0 0 2px var(--kl-k), 0 2px 0 var(--kl-o); }
+.gel-keyline-red { --kl-b: #dd3c47; --kl-o: #8b1820; --kl-k: #fdb9be; --kl-t: #e7555f; --kl-i: #ffffff; }
+.gel-keyline-orange { --kl-b: #dd7c3c; --kl-o: #8b4618; --kl-k: #fdd5b9; --kl-t: #e79055; --kl-i: #ffffff; }
+.gel-keyline-gold { --kl-b: #ddaa3c; --kl-o: #8b6718; --kl-k: #fde8b9; --kl-t: #e7b955; --kl-i: #14202b; }
+.gel-keyline-yellow { --kl-b: #ddc73c; --kl-o: #8b7b18; --kl-k: #fdf4b9; --kl-t: #e7d355; --kl-i: #14202b; }
+.gel-keyline-lime { --kl-b: #9cdd3c; --kl-o: #5d8b18; --kl-k: #e2fdb9; --kl-t: #ade755; --kl-i: #14202b; }
+.gel-keyline-green { --kl-b: #3cdd71; --kl-o: #188b3f; --kl-k: #b9fdd0; --kl-t: #55e786; --kl-i: #14202b; }
+.gel-keyline-turquoise { --kl-b: #3cddaf; --kl-o: #188b6a; --kl-k: #b9fdea; --kl-t: #55e7be; --kl-i: #14202b; }
+.gel-keyline-teal { --kl-b: #3cdadd; --kl-o: #18898b; --kl-k: #b9fcfd; --kl-t: #55e4e7; --kl-i: #14202b; }
+.gel-keyline-cyan { --kl-b: #3cb4dd; --kl-o: #186e8b; --kl-k: #b9ecfd; --kl-t: #55c2e7; --kl-i: #14202b; }
+.gel-keyline-blue { --kl-b: #3c74dd; --kl-o: #18408b; --kl-k: #b9d1fd; --kl-t: #5588e7; --kl-i: #ffffff; }
+.gel-keyline-purple { --kl-b: #823cdd; --kl-o: #4a188b; --kl-k: #d7b9fd; --kl-t: #9455e7; --kl-i: #ffffff; }
+.gel-keyline-pink { --kl-b: #dd3c8c; --kl-o: #8b1852; --kl-k: #fdb9db; --kl-t: #e7559e; --kl-i: #ffffff; }
+.gel-keyline-white { --kl-b: #f4f6f8; --kl-o: #9aa5b1; --kl-k: #ffffff; --kl-t: #dfe4e9; --kl-i: #14202b; }
+.gel-keyline-fog { --kl-b: #cbd5df; --kl-o: #6d7d8d; --kl-k: #eef2f6; --kl-t: #b3c0cd; --kl-i: #14202b; }
+.gel-keyline-slate { --kl-b: #5e7187; --kl-o: #26343f; --kl-k: #a7b6c6; --kl-t: #4a5c70; --kl-i: #ffffff; }
+.gel-keyline-black { --kl-b: #2b3037; --kl-o: #050608; --kl-k: #6b7280; --kl-t: #1d2126; --kl-i: #ffffff; }
+.gel-lagoon-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 15px; border-radius: 999px; color: var(--lg-i); border: 1.5px solid var(--lg-o); background:
+    radial-gradient(ellipse 80% 90% at 50% 125%, var(--lg-m) 0 48%, var(--lg-l) 56%, rgba(255, 255, 255, 0.001) 62%) 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, var(--lg-g), color-mix(in srgb, var(--lg-g) 70%, var(--lg-l)));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 3px rgba(15, 23, 42, 0.14); }
+.gel-lagoon-red { --lg-g: #feeced; --lg-l: #f5848c; --lg-m: #ea3e4a; --lg-o: #a5272f; --lg-i: #490408; }
+.gel-lagoon-orange { --lg-g: #fef3ec; --lg-l: #f5b184; --lg-m: #ea833e; --lg-o: #a55927; --lg-i: #491f04; }
+.gel-lagoon-gold { --lg-g: #fef8ec; --lg-l: #f5d184; --lg-m: #eab33e; --lg-o: #a57d27; --lg-i: #493304; }
+.gel-lagoon-yellow { --lg-g: #fefcec; --lg-l: #f5e684; --lg-m: #ead33e; --lg-o: #a59427; --lg-i: #493f04; }
+.gel-lagoon-lime { --lg-g: #f7feec; --lg-l: #c8f584; --lg-m: #a5ea3e; --lg-o: #73a527; --lg-i: #2d4904; }
+.gel-lagoon-green { --lg-g: #ecfef2; --lg-l: #84f5aa; --lg-m: #3eea77; --lg-o: #27a551; --lg-i: #04491b; }
+.gel-lagoon-turquoise { --lg-g: #ecfef9; --lg-l: #84f5d5; --lg-m: #3eeab9; --lg-o: #27a581; --lg-i: #044935; }
+.gel-lagoon-teal { --lg-g: #ecfefe; --lg-l: #84f3f5; --lg-m: #3ee7ea; --lg-o: #27a3a5; --lg-i: #044849; }
+.gel-lagoon-cyan { --lg-g: #ecf9fe; --lg-l: #84d9f5; --lg-m: #3ebfea; --lg-o: #2786a5; --lg-i: #043749; }
+.gel-lagoon-blue { --lg-g: #ecf2fe; --lg-l: #84acf5; --lg-m: #3e7aea; --lg-o: #2753a5; --lg-i: #041c49; }
+.gel-lagoon-purple { --lg-g: #f4ecfe; --lg-l: #b584f5; --lg-m: #883eea; --lg-o: #5e27a5; --lg-i: #220449; }
+.gel-lagoon-pink { --lg-g: #feecf5; --lg-l: #f584bd; --lg-m: #ea3e94; --lg-o: #a52766; --lg-i: #490426; }
+.gel-lagoon-white { --lg-g: #ffffff; --lg-l: #f1f4f7; --lg-m: #dbe1e7; --lg-o: #9aa5b1; --lg-i: #27303a; }
+.gel-lagoon-fog { --lg-g: #f4f7fa; --lg-l: #d9e1e9; --lg-m: #b5c2cf; --lg-o: #7d8c9b; --lg-i: #1f2a35; }
+.gel-lagoon-slate { --lg-g: #c4ced9; --lg-l: #8798ab; --lg-m: #586c82; --lg-o: #2f4153; --lg-i: #1d2733; }
+.gel-lagoon-black { --lg-g: #7a808a; --lg-l: #3b4149; --lg-m: #1c2026; --lg-o: #050608; --lg-i: #f5f7fa; }
 /* kd-wrap:start */
-/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (673 selectors). */
+/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (676 selectors). */
 .aero-glass-badge-chip,
 .aero-tag-chip,
 .av-chip-heading,
@@ -7348,6 +7410,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-chip-swayed,
 .gel-chip-waterdrop,
 .gel-chrome-chip,
+.gel-dome-chip,
 .gel-drop-chip,
 .gel-ember-chip,
 .gel-eobattery-chip,
@@ -7402,6 +7465,8 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-hzoffset-chip,
 .gel-hzsplit-chip,
 .gel-hzzebra-chip,
+.gel-keyline-chip,
+.gel-lagoon-chip,
 .gel-lens-chip,
 .gel-lumen-chip,
 .gel-marquee-chip,
