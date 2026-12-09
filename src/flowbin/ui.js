@@ -117,7 +117,7 @@
             const orig = document.getElementById('keydown-js-styles'); if (!orig) return;
             let link = document.getElementById('fb-kd-dark');
             if (dark) {
-                if (!link) { link = document.createElement('link'); link.id = 'fb-kd-dark'; link.rel = 'stylesheet'; link.href = 'keydown-dark.css?v=10'; link.onload = () => { if (!link.disabled) orig.disabled = true; }; orig.after(link); }
+                if (!link) { link = document.createElement('link'); link.id = 'fb-kd-dark'; link.rel = 'stylesheet'; link.href = 'keydown-dark.css?v=11'; link.onload = () => { if (!link.disabled) orig.disabled = true; }; orig.after(link); }
                 else { link.disabled = false; orig.disabled = true; }
             } else { if (link) link.disabled = true; orig.disabled = false; }
         } catch (e) { /* the light sheet stays */ }

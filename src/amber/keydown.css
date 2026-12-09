@@ -7062,27 +7062,27 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 /* ========================================================
    THREE SIMPLE GEL CHIPS with their own colors: Gel Pop, Gel Keyline, Gel Leaf (background layers only so they wrap line by line)
    ======================================================== */
-.gel-pop-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 3px 18px; border-radius: 999px; color: var(--pp-i); border: 1.5px solid var(--pp-d); background:
-    radial-gradient(ellipse 52% 170% at 50% 190%, rgba(255, 255, 255, 0.001) 0 88%, #ffffff 89% 96%, rgba(255, 255, 255, 0.001) 97%) 5% 3px / 30% 44% no-repeat,
-    radial-gradient(ellipse 60% 200% at 50% -95%, rgba(255, 255, 255, 0.001) 0 88%, #ffffff 89% 96%, rgba(255, 255, 255, 0.001) 97%) 93% calc(100% - 3px) / 13% 34% no-repeat,
-    radial-gradient(ellipse 98% 150% at 46% 42%, var(--pp-c) 0 40%, var(--pp-e) 100%);
-  box-shadow: inset 0 -2px 0 var(--pp-r), 0 1px 2px rgba(15, 23, 42, 0.12); }
-.gel-pop-red { --pp-c: #fff7f8; --pp-e: #fb747d; --pp-d: #df202d; --pp-r: #f6ab5a; --pp-i: #500b10; }
-.gel-pop-orange { --pp-c: #fffaf7; --pp-e: #fbaa74; --pp-d: #df6c20; --pp-r: #f6f45a; --pp-i: #50270b; }
-.gel-pop-gold { --pp-c: #fffdf7; --pp-e: #fbd074; --pp-d: #dfa320; --pp-r: #cdf65a; --pp-i: #503b0b; }
-.gel-pop-yellow { --pp-c: #fffef7; --pp-e: #fbe974; --pp-d: #dfc620; --pp-r: #b0f65a; --pp-i: #50470b; }
-.gel-pop-lime { --pp-c: #fcfff7; --pp-e: #c5fb74; --pp-d: #93df20; --pp-r: #5df65a; --pp-i: #35500b; }
-.gel-pop-green { --pp-c: #f7fffa; --pp-e: #74fba1; --pp-d: #20df60; --pp-r: #5af6e9; --pp-i: #0b5022; }
-.gel-pop-turquoise { --pp-c: #f7fffd; --pp-e: #74fbd5; --pp-d: #20dfa9; --pp-r: #5ac8f6; --pp-i: #0b503d; }
-.gel-pop-teal { --pp-c: #f7ffff; --pp-e: #74f9fb; --pp-d: #20dcdf; --pp-r: #5a99f6; --pp-i: #0b4f50; }
-.gel-pop-cyan { --pp-c: #f7fdff; --pp-e: #74dafb; --pp-d: #20afdf; --pp-r: #5a74f6; --pp-i: #0b3f50; }
-.gel-pop-blue { --pp-c: #f7faff; --pp-e: #74a3fb; --pp-d: #2063df; --pp-r: #7f5af6; --pp-i: #0b2450; }
-.gel-pop-purple { --pp-c: #fbf7ff; --pp-e: #af74fb; --pp-d: #7320df; --pp-r: #f65af4; --pp-i: #290b50; }
-.gel-pop-pink { --pp-c: #fff7fb; --pp-e: #fb74b8; --pp-d: #df2080; --pp-r: #f6675a; --pp-i: #500b2e; }
-.gel-pop-white { --pp-c: #ffffff; --pp-e: #dfe6ee; --pp-d: #a3afbd; --pp-r: #c9b8f5; --pp-i: #2c3a49; }
-.gel-pop-fog { --pp-c: #f4f7fa; --pp-e: #cdd7e1; --pp-d: #8d9bab; --pp-r: #9fb4d8; --pp-i: #26333f; }
-.gel-pop-slate { --pp-c: #cfd9e4; --pp-e: #93a6ba; --pp-d: #4d6177; --pp-r: #7e93c8; --pp-i: #16212c; }
-.gel-pop-black { --pp-c: #4a505a; --pp-e: #2b3037; --pp-d: #0b0d10; --pp-r: #c98ae0; --pp-i: #f5f7fa; }
+.gel-pop-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 3px 19px 3px 25px; border-radius: 999px; color: var(--pp-i); border: 1.5px solid var(--pp-d); background:
+    radial-gradient(ellipse 52% 170% at 50% 190%, rgba(255, 255, 255, 0.001) 0 84%, #ffffff 85% 95%, rgba(255, 255, 255, 0.001) 96%) 4% 2px / 22px 42% no-repeat,
+    radial-gradient(ellipse 60% 200% at 50% -95%, rgba(255, 255, 255, 0.001) 0 86%, rgba(255, 255, 255, 0.9) 87% 96%, rgba(255, 255, 255, 0.001) 97%) calc(100% - 6px) calc(100% - 3px) / 12px 34% no-repeat,
+    radial-gradient(ellipse 96% 140% at 38% 30%, var(--pp-c) 0 28%, var(--pp-e) 100%);
+  box-shadow: inset 0 0 0 1.5px var(--pp-r), 0 2px 3px rgba(15, 23, 42, 0.18); }
+.gel-pop-red { --pp-c: #f88189; --pp-e: #ee2f3c; --pp-d: #a11720; --pp-r: #faa8ad; --pp-i: #ffffff; }
+.gel-pop-orange { --pp-c: #f8b181; --pp-e: #ee7c2f; --pp-d: #a14e17; --pp-r: #fac9a8; --pp-i: #ffffff; }
+.gel-pop-gold { --pp-c: #f8d381; --pp-e: #eeb22f; --pp-d: #a17517; --pp-r: #fae0a8; --pp-i: #14202b; }
+.gel-pop-yellow { --pp-c: #f8e881; --pp-e: #eed52f; --pp-d: #a18e17; --pp-r: #faefa8; --pp-i: #14202b; }
+.gel-pop-lime { --pp-c: #c9f881; --pp-e: #a2ee2f; --pp-d: #6aa117; --pp-r: #d9faa8; --pp-i: #14202b; }
+.gel-pop-green { --pp-c: #81f8a9; --pp-e: #2fee6f; --pp-d: #17a145; --pp-r: #a8fac3; --pp-i: #14202b; }
+.gel-pop-turquoise { --pp-c: #81f8d7; --pp-e: #2feeb8; --pp-d: #17a17a; --pp-r: #a8fae3; --pp-i: #14202b; }
+.gel-pop-teal { --pp-c: #81f6f8; --pp-e: #2febee; --pp-d: #179ea1; --pp-r: #a8f9fa; --pp-i: #14202b; }
+.gel-pop-cyan { --pp-c: #81dbf8; --pp-e: #2fbeee; --pp-d: #177ea1; --pp-r: #a8e6fa; --pp-i: #14202b; }
+.gel-pop-blue { --pp-c: #81abf8; --pp-e: #2f72ee; --pp-d: #1747a1; --pp-r: #a8c5fa; --pp-i: #ffffff; }
+.gel-pop-purple { --pp-c: #b581f8; --pp-e: #822fee; --pp-d: #5317a1; --pp-r: #cca8fa; --pp-i: #ffffff; }
+.gel-pop-pink { --pp-c: #f881bd; --pp-e: #ee2f8f; --pp-d: #a1175c; --pp-r: #faa8d1; --pp-i: #ffffff; }
+.gel-pop-white { --pp-c: #ffffff; --pp-e: #d9e0e8; --pp-d: #8d99a8; --pp-r: #ffffff; --pp-i: #14202b; }
+.gel-pop-fog { --pp-c: #dfe6ee; --pp-e: #b3c0cf; --pp-d: #6b7b8d; --pp-r: #f1f5f9; --pp-i: #14202b; }
+.gel-pop-slate { --pp-c: #8798ac; --pp-e: #5d7088; --pp-d: #2c3b4b; --pp-r: #aebccd; --pp-i: #ffffff; }
+.gel-pop-black { --pp-c: #4a505a; --pp-e: #242830; --pp-d: #050608; --pp-r: #6c7380; --pp-i: #ffffff; }
 .gel-keyline-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 14px; border-radius: 6px; color: var(--kl-i); border: 2px solid var(--kl-o); background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.001) 55%) 0 0 / 100% 100% no-repeat,
     linear-gradient(180deg, var(--kl-b), var(--kl-t));
