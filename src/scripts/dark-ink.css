@@ -899,3 +899,5 @@
 
 /* Color Ink on a dark page (#R(words)): the color, bold, but brighter and never darker */
 mark.an-hl.an-s-ink { color: color-mix(in srgb, var(--hl-c) 78%, #ffffff) !important; font-weight: 700 !important; background: none !important; }
+/* Gel Sorbet on dark pages: the fade would leave dark ink on a dark page, so the chip keeps a colored body from top to bottom */
+.gel-sorbet-chip { background: linear-gradient(180deg, var(--sb-t) 0%, var(--sb-d) 100%) !important; }
