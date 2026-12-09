@@ -241,6 +241,23 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
         const ends = text.match(/^::(?:note|tip|info|warning|danger|success|important)\b/gm) || [], endCt = (text.match(/^::end$/gm) || []).length; if (ends.length !== endCt) problems.push('A callout is not closed');
         return { ok: !problems.length, problems, fixed, text };
     };
+    // ---------- 5. the fact shelf ----------
+    // Lib only answers a general question when it matches a checked fact on his small shelf (libfacts.json). Otherwise he says he does not know.
+    let F = null, floading = null;
+    const FSTOP = new Set('a an the of to in on for and or with is are was were be been it its this that these those you your we our they them from as at by can will would should do does did not no yes if then than so but also into out up down over about how what when where which who whom why more most some any each other such only just very too one two three i me my tell please there their his her'.split(' '));
+    const ftoks = (t) => toks(t).filter((w) => !FSTOP.has(w) && w.length > 1).map(stem);
+    LW.loadFacts = (url) => floading || (floading = fetch(url).then((r) => { if (!r.ok) throw new Error('facts ' + r.status); return r.json(); }).then((j) => { F = j; return LW; }));
+    LW.factsReady = () => !!F;
+    LW.fact = (q) => {
+        if (!F) return null; const Q = [...new Set(ftoks(q))]; if (!Q.length) return null; const w = (t) => F.idf[t] || 0.6, QW = Q.reduce((a, t) => a + w(t), 0);
+        let best = null; F.items.forEach((it, i) => it.p.forEach((P) => { if (!P.length) return; const S = new Set(P); let m = 0, mc = 0; Q.forEach((t) => { if (S.has(t)) { m += w(t); mc++; } }); if (!mc) return; const PW = P.reduce((a, t) => a + w(t), 0), sc = m / Math.sqrt(QW * PW); if (!best || sc > best.score) best = { score: sc, i, mc, need: P.length }; }));
+        if (!best || best.score < 0.55 || (best.mc < 2 && best.need > 1)) return null; return { a: F.items[best.i].a, score: best.score, i: best.i };
+    };
+    LW.randomFact = (seed) => (F ? F.items[(seed >>> 0) % F.items.length].a : null);
+    // a general-knowledge question (not about Keydown, Radii Office or writing a document)?
+    const KDISH = /\b(chip|chips|style|styles|syntax|keydown|heading|headings|table|tables|list|lists|bold|italic|link|links|image|code|callout|badge|color|colour|tag|tags|mark|marks|highlight|highlighter|underline|flowbin|writeout|doxy|phosphor|pally|vida|app|apps|radii|gel|aero|jelly|bubble|orb|rim|wobble|toast|divider|checklist|footnote|quote|block|blocks|document|doc|page|template|markdown|font|emoji|icon|shortcut|ctrl|lib|imbuer|amber|inkpath|peeker|omicron|suave|plume|bitlang|opendb)\b/i;
+    LW.kdish = (q) => KDISH.test(' ' + String(q).toLowerCase() + ' ');
+    LW.generalQuestion = (q) => { const t = ' ' + String(q).toLowerCase().replace(/[^a-z0-9?' ]+/g, ' ') + ' '; if (KDISH.test(t)) return false; return /^\s*(why|how come|who|when|where|which|whose)\b/.test(t) || /\bhow (many|much|old|long|big|far|tall|fast|deep|high|hot|cold|small|large)\b/.test(t) || /^\s*(what|who) (is|are|was|were|does|do|did)\b/.test(t) || /\?\s*$/.test(t) || /^\s*(tell me|give me) (a |an |some )?(fun |random |bear )?(fact|facts|trivia)\b/.test(t) || /^\s*(is|are|do|does|did|can|could|will|was|were) (a |an |the )?\w+/.test(t) && /\?/.test(q); };
     LW.types = () => (M ? M.types.map((t) => ({ id: t.id, name: t.name, icon: t.icon })) : []);
     LW.looksLikeWrite = (q) => {
         if (!M) return false; const low = ' ' + toks(q).join(' ') + ' ';
@@ -374,7 +391,8 @@ window.FBKDCAT = [["Gel Highlights","Annotate pens",["#R#text##","#O#text##","#G
             const nm = ' ' + words(e.name).join(' ') + ' '; if (joined.includes(nm.replace(/ chips? $/, ' ')) && words(e.name).length > 1) sc += 6; if (joined.includes(nm)) sc += 3; return { e, sc };
         }).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc); return res;
     }
-    const chipLine = (e, n) => { const codes = e.codes; const step = Math.max(1, Math.floor(codes.length / (n || 7))); const out = []; for (let i = 0; i < codes.length && out.length < (n || 7); i += step) out.push(codes[i].replace(/text/, 'Aa')); return out.join(' '); };
+    // the first eight colors of the style, in rainbow order (red, orange, gold, yellow, lime, green, turquoise, teal)
+    const chipLine = (e, n) => e.codes.slice(0, n || 8).map((c) => c.replace(/text/, 'Aa')).join(' ');
     const letters = (e) => e.codes.map((c) => colorToken(c)).filter(Boolean);
     const fmtSyntax = (e) => (e.pat ? e.pat.shape : e.codes[0]);
 
@@ -457,6 +475,21 @@ window.FBKDCAT = [["Gel Highlights","Annotate pens",["#R#text##","#O#text##","#G
     const AGAIN = /^\s*(?:make it |try |do it |write it |give me )?(shorter|longer|more formal|formal|friendlier|more casual|casual|another|again|a different|different|redo|rewrite)\b/i;
     let lastWrite = null;
     Lib.ensureWriter = () => (root.LibWrite ? root.LibWrite.load(MODEL_URL()) : Promise.reject(new Error('The writer is not here.')));
+    // ---------- general facts: only from his small checked shelf, otherwise he says he does not know ----------
+    const FACTS_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libfacts.json' : 'libfacts.json?v=20261208r');
+    Lib.ensureFacts = () => (root.LibWrite ? root.LibWrite.loadFacts(FACTS_URL()) : Promise.reject(new Error('no writer')));
+    Lib.isSocial = (q) => !!social(q, 0);
+    Lib.factFlow = (text) => {
+        const LW = root.LibWrite; if (!LW || !LW.factsReady() || LW.kdish(text)) return null; const seed = hash(text.toLowerCase());
+        if (/^\s*(tell me|give me|got|do you have|share)\s+(a |an |some |another )?(fun |random |cool |interesting )?(bear |animal |science |space )?(fact|facts|trivia)\b|^\s*(another|one more) fact\b|^\s*fun fact/i.test(text)) {
+            const bear = /bear/i.test(text); const a = LW.randomFact(bear ? seed % 20 : seed + Date.now() % 1000);
+            return { md: 'Here is a #C#fun fact#! ' + a, actions: [{ kind: 'ask', label: 'Another fact', icon: 'sparkle', text: 'Tell me a fun fact' }, { kind: 'ask', label: 'A bear fact', icon: 'sparkle', text: 'Tell me a bear fact' }] };
+        }
+        const f = LW.fact(text);
+        if (f) return { md: pick(['Good question! #C#Fact# ', 'Ooh, I know this one! #C#Fact# ', 'Let me check my shelf... #C#Fact# '], seed) + f.a, actions: [{ kind: 'ask', label: 'Another fact', icon: 'sparkle', text: 'Tell me a fun fact' }] };
+        if (LW.generalQuestion(text)) return { md: pick(['Hmm, that one is not on my shelves!', 'I do not know that one, and I would rather say so than guess!'], seed) + ' I mostly know ++C}Keydown++, the Radii Office apps and ++Y##writing documents++, plus a small shelf of facts about bears, animals, space, the body, science and history. For anything else, a search engine will do better than a small bear!', actions: [{ kind: 'ask', label: 'What do you know?', icon: 'help', text: 'What can you do?' }, { kind: 'ask', label: 'A bear fact', icon: 'sparkle', text: 'Tell me a bear fact' }] };
+        return null;
+    };
     Lib.wantsWrite = (q) => PRE_WRITE.test(q) || (lastWrite && AGAIN.test(q));
     function writeDoc(request, opts) {
         const LW = root.LibWrite; opts = Object.assign({}, opts || {});
@@ -533,6 +566,7 @@ window.FBKDCAT = [["Gel Highlights","Annotate pens",["#R#text##","#O#text##","#G
             const dots = add('lib', h('div', { class: 'libdots', 'aria-label': 'Lib is thinking' }, h('i'), h('i'), h('i')));
             await Lib.train(); let wr = null;
             if (Lib.wantsWrite(text)) { try { await Lib.ensureWriter(); wr = Lib.writeFlow(text); } catch (e) { wr = { md: 'I could not load my writing model just now (' + (e && e.message || e) + '). Check your connection and try again!', actions: [] }; } }
+            if (!wr && text.length > 3 && text[0] !== '/' && !Lib.isSocial(text)) { try { await Lib.ensureFacts(); wr = Lib.factFlow(text); } catch (e) { wr = null; } }
             await new Promise((r) => setTimeout(r, 380 + Math.min(500, text.length * 8))); dots.remove(); say(wr || reply(text));
         };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });

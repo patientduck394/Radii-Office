@@ -92,7 +92,8 @@
             const nm = ' ' + words(e.name).join(' ') + ' '; if (joined.includes(nm.replace(/ chips? $/, ' ')) && words(e.name).length > 1) sc += 6; if (joined.includes(nm)) sc += 3; return { e, sc };
         }).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc); return res;
     }
-    const chipLine = (e, n) => { const codes = e.codes; const step = Math.max(1, Math.floor(codes.length / (n || 7))); const out = []; for (let i = 0; i < codes.length && out.length < (n || 7); i += step) out.push(codes[i].replace(/text/, 'Aa')); return out.join(' '); };
+    // the first eight colors of the style, in rainbow order (red, orange, gold, yellow, lime, green, turquoise, teal)
+    const chipLine = (e, n) => e.codes.slice(0, n || 8).map((c) => c.replace(/text/, 'Aa')).join(' ');
     const letters = (e) => e.codes.map((c) => colorToken(c)).filter(Boolean);
     const fmtSyntax = (e) => (e.pat ? e.pat.shape : e.codes[0]);
 
@@ -175,6 +176,21 @@
     const AGAIN = /^\s*(?:make it |try |do it |write it |give me )?(shorter|longer|more formal|formal|friendlier|more casual|casual|another|again|a different|different|redo|rewrite)\b/i;
     let lastWrite = null;
     Lib.ensureWriter = () => (root.LibWrite ? root.LibWrite.load(MODEL_URL()) : Promise.reject(new Error('The writer is not here.')));
+    // ---------- general facts: only from his small checked shelf, otherwise he says he does not know ----------
+    const FACTS_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libfacts.json' : 'libfacts.json?v=20261208r');
+    Lib.ensureFacts = () => (root.LibWrite ? root.LibWrite.loadFacts(FACTS_URL()) : Promise.reject(new Error('no writer')));
+    Lib.isSocial = (q) => !!social(q, 0);
+    Lib.factFlow = (text) => {
+        const LW = root.LibWrite; if (!LW || !LW.factsReady() || LW.kdish(text)) return null; const seed = hash(text.toLowerCase());
+        if (/^\s*(tell me|give me|got|do you have|share)\s+(a |an |some |another )?(fun |random |cool |interesting )?(bear |animal |science |space )?(fact|facts|trivia)\b|^\s*(another|one more) fact\b|^\s*fun fact/i.test(text)) {
+            const bear = /bear/i.test(text); const a = LW.randomFact(bear ? seed % 20 : seed + Date.now() % 1000);
+            return { md: 'Here is a #C#fun fact#! ' + a, actions: [{ kind: 'ask', label: 'Another fact', icon: 'sparkle', text: 'Tell me a fun fact' }, { kind: 'ask', label: 'A bear fact', icon: 'sparkle', text: 'Tell me a bear fact' }] };
+        }
+        const f = LW.fact(text);
+        if (f) return { md: pick(['Good question! #C#Fact# ', 'Ooh, I know this one! #C#Fact# ', 'Let me check my shelf... #C#Fact# '], seed) + f.a, actions: [{ kind: 'ask', label: 'Another fact', icon: 'sparkle', text: 'Tell me a fun fact' }] };
+        if (LW.generalQuestion(text)) return { md: pick(['Hmm, that one is not on my shelves!', 'I do not know that one, and I would rather say so than guess!'], seed) + ' I mostly know ++C}Keydown++, the Radii Office apps and ++Y##writing documents++, plus a small shelf of facts about bears, animals, space, the body, science and history. For anything else, a search engine will do better than a small bear!', actions: [{ kind: 'ask', label: 'What do you know?', icon: 'help', text: 'What can you do?' }, { kind: 'ask', label: 'A bear fact', icon: 'sparkle', text: 'Tell me a bear fact' }] };
+        return null;
+    };
     Lib.wantsWrite = (q) => PRE_WRITE.test(q) || (lastWrite && AGAIN.test(q));
     function writeDoc(request, opts) {
         const LW = root.LibWrite; opts = Object.assign({}, opts || {});
@@ -251,6 +267,7 @@
             const dots = add('lib', h('div', { class: 'libdots', 'aria-label': 'Lib is thinking' }, h('i'), h('i'), h('i')));
             await Lib.train(); let wr = null;
             if (Lib.wantsWrite(text)) { try { await Lib.ensureWriter(); wr = Lib.writeFlow(text); } catch (e) { wr = { md: 'I could not load my writing model just now (' + (e && e.message || e) + '). Check your connection and try again!', actions: [] }; } }
+            if (!wr && text.length > 3 && text[0] !== '/' && !Lib.isSocial(text)) { try { await Lib.ensureFacts(); wr = Lib.factFlow(text); } catch (e) { wr = null; } }
             await new Promise((r) => setTimeout(r, 380 + Math.min(500, text.length * 8))); dots.remove(); say(wr || reply(text));
         };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });

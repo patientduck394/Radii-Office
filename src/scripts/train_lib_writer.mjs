@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TYPES, TOPICS, VERBS } from './libwrite-src/types.mjs';
+import { FACTS } from './libwrite-src/facts.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let seed = 20261208; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
@@ -98,3 +99,16 @@ console.log('  accuracy: train', (trainAcc * 100).toFixed(1) + '%', ' held-out',
 if (missed.length) console.log('  missed:', missed.join(' | '));
 console.log('  docs index:', kept2.length, 'chunks from', files.length, 'pages; Keydown habits:', JSON.stringify(kd));
 console.log('  model size:', (json.length / 1024).toFixed(0), 'KB');
+
+// ---------- 4. the fact shelf ----------
+// A small index of checked facts: every phrasing becomes a bag of lightly stemmed words weighted by how rare they are. Lib only answers when a question matches one well.
+const FSTOP = new Set('a an the of to in on for and or with is are was were be been it its this that these those you your we our they them from as at by can will would should do does did not no yes if then than so but also into out up down over about how what when where which who whom why more most some any each other such only just very too one two three i me my tell please there their his her'.split(' '));
+const fstem = (w) => w.replace(/(ing|ed|es|s)$/, '');
+const ftoks = (t) => toks(t).filter((w) => !FSTOP.has(w) && w.length > 1).map(fstem);
+const fdf = {}; FACTS.forEach(([q]) => q.split('|').forEach((p) => new Set(ftoks(p)).forEach((w) => { fdf[w] = (fdf[w] || 0) + 1; })));
+const fN = FACTS.reduce((a, [q]) => a + q.split('|').length, 0);
+const fidf = {}; Object.keys(fdf).forEach((w) => { fidf[w] = +Math.log(1 + fN / fdf[w]).toFixed(2); });
+const facts = { idf: fidf, items: FACTS.map(([q, a]) => ({ p: q.split('|').map((p) => [...new Set(ftoks(p))]), a })) };
+const fjson = JSON.stringify(facts);
+fs.writeFileSync(path.join(root, 'flowbin/libfacts.json'), fjson); fs.writeFileSync(path.join(root, 'lib/libfacts.json'), fjson);
+console.log('  fact shelf:', FACTS.length, 'facts,', fN, 'phrasings,', (fjson.length / 1024).toFixed(0), 'KB');

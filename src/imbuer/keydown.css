@@ -5562,7 +5562,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 /* Squiggle Mark ++R}text++ */
 .gel-amsquig-chip {
   padding: 1px 6px 3px; border-radius: 3px;
-  background: linear-gradient(180deg, transparent 48%, color-mix(in srgb, var(--ae-l) 60%, #fff) 48%), linear-gradient(#fff, #fff);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.001) 48%, color-mix(in srgb, var(--ae-l) 60%, #fff) 48%), linear-gradient(rgba(255, 255, 255, 0.001), rgba(255, 255, 255, 0.001));
   text-decoration: underline wavy var(--mk-bk); text-decoration-thickness: 0.11em; text-underline-offset: 0.2em; text-decoration-skip-ink: none;
 }
 

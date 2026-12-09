@@ -214,6 +214,23 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
         const ends = text.match(/^::(?:note|tip|info|warning|danger|success|important)\b/gm) || [], endCt = (text.match(/^::end$/gm) || []).length; if (ends.length !== endCt) problems.push('A callout is not closed');
         return { ok: !problems.length, problems, fixed, text };
     };
+    // ---------- 5. the fact shelf ----------
+    // Lib only answers a general question when it matches a checked fact on his small shelf (libfacts.json). Otherwise he says he does not know.
+    let F = null, floading = null;
+    const FSTOP = new Set('a an the of to in on for and or with is are was were be been it its this that these those you your we our they them from as at by can will would should do does did not no yes if then than so but also into out up down over about how what when where which who whom why more most some any each other such only just very too one two three i me my tell please there their his her'.split(' '));
+    const ftoks = (t) => toks(t).filter((w) => !FSTOP.has(w) && w.length > 1).map(stem);
+    LW.loadFacts = (url) => floading || (floading = fetch(url).then((r) => { if (!r.ok) throw new Error('facts ' + r.status); return r.json(); }).then((j) => { F = j; return LW; }));
+    LW.factsReady = () => !!F;
+    LW.fact = (q) => {
+        if (!F) return null; const Q = [...new Set(ftoks(q))]; if (!Q.length) return null; const w = (t) => F.idf[t] || 0.6, QW = Q.reduce((a, t) => a + w(t), 0);
+        let best = null; F.items.forEach((it, i) => it.p.forEach((P) => { if (!P.length) return; const S = new Set(P); let m = 0, mc = 0; Q.forEach((t) => { if (S.has(t)) { m += w(t); mc++; } }); if (!mc) return; const PW = P.reduce((a, t) => a + w(t), 0), sc = m / Math.sqrt(QW * PW); if (!best || sc > best.score) best = { score: sc, i, mc, need: P.length }; }));
+        if (!best || best.score < 0.55 || (best.mc < 2 && best.need > 1)) return null; return { a: F.items[best.i].a, score: best.score, i: best.i };
+    };
+    LW.randomFact = (seed) => (F ? F.items[(seed >>> 0) % F.items.length].a : null);
+    // a general-knowledge question (not about Keydown, Radii Office or writing a document)?
+    const KDISH = /\b(chip|chips|style|styles|syntax|keydown|heading|headings|table|tables|list|lists|bold|italic|link|links|image|code|callout|badge|color|colour|tag|tags|mark|marks|highlight|highlighter|underline|flowbin|writeout|doxy|phosphor|pally|vida|app|apps|radii|gel|aero|jelly|bubble|orb|rim|wobble|toast|divider|checklist|footnote|quote|block|blocks|document|doc|page|template|markdown|font|emoji|icon|shortcut|ctrl|lib|imbuer|amber|inkpath|peeker|omicron|suave|plume|bitlang|opendb)\b/i;
+    LW.kdish = (q) => KDISH.test(' ' + String(q).toLowerCase() + ' ');
+    LW.generalQuestion = (q) => { const t = ' ' + String(q).toLowerCase().replace(/[^a-z0-9?' ]+/g, ' ') + ' '; if (KDISH.test(t)) return false; return /^\s*(why|how come|who|when|where|which|whose)\b/.test(t) || /\bhow (many|much|old|long|big|far|tall|fast|deep|high|hot|cold|small|large)\b/.test(t) || /^\s*(what|who) (is|are|was|were|does|do|did)\b/.test(t) || /\?\s*$/.test(t) || /^\s*(tell me|give me) (a |an |some )?(fun |random |bear )?(fact|facts|trivia)\b/.test(t) || /^\s*(is|are|do|does|did|can|could|will|was|were) (a |an |the )?\w+/.test(t) && /\?/.test(q); };
     LW.types = () => (M ? M.types.map((t) => ({ id: t.id, name: t.name, icon: t.icon })) : []);
     LW.looksLikeWrite = (q) => {
         if (!M) return false; const low = ' ' + toks(q).join(' ') + ' ';

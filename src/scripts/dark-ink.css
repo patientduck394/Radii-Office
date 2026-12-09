@@ -893,3 +893,6 @@
 .effect-gel-capsule { color: #0f172a !important; }
 .megachip-glass-bracket.bracket-amethyst { color: #0f172a !important; }
 .jr-chip-date-plate { color: #0f172a !important; }
+
+/* Squiggle Mark chips on a dark page: the top half shows the page, so the words turn light and the swipe underneath is a deeper tint */
+.gel-amsquig-chip { color: #f1f5f9 !important; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55) !important; background: linear-gradient(180deg, rgba(255, 255, 255, 0.001) 48%, color-mix(in srgb, var(--ae-c) 52%, #000) 48%) !important; }
