@@ -82,11 +82,12 @@
     if (active) return; active = true; nodes = []; closed = false; cur = null; snapInfo = null; P.select([]);
     var page = $('page'); layer = document.createElement('div'); layer.className = 'pen-layer';
     svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pen-svg'); svg.setAttribute('viewBox', '0 0 ' + pg().w + ' ' + pg().h); svg.setAttribute('preserveAspectRatio', 'none');
-    layer.appendChild(svg); page.appendChild(layer); document.body.classList.add('pen-on'); if (btn) btn.classList.add('on');
+    layer.appendChild(svg); page.appendChild(layer); document.body.classList.add('pen-on'); tools();
     layer.addEventListener('pointerdown', down); layer.addEventListener('pointermove', move); layer.addEventListener('pointerup', up); layer.addEventListener('dblclick', function (e) { e.preventDefault(); if (nodes.length > 1) { nodes.pop(); finish(true); } });
     X.toast('Pen on! Click for points, drag for curves, click the first point to close!');
   }
-  function off() { active = false; if (layer) layer.remove(); layer = svg = null; nodes = []; drag = null; document.body.classList.remove('pen-on'); if (btn) btn.classList.remove('on'); }
+  function off() { active = false; if (layer) layer.remove(); layer = svg = null; nodes = []; drag = null; document.body.classList.remove('pen-on'); tools(); }
+  function tools() { [].forEach.call(document.querySelectorAll('#rail [data-tool]'), function (b) { b.classList.toggle('on', b.dataset.tool === (active ? 'pen' : 'select')); }); }
   function down(e) {
     if (e.button !== 0) return; e.preventDefault(); layer.setPointerCapture(e.pointerId);
     var from = nodes.length ? nodes[nodes.length - 1] : null, s = snap(toPage(e), e, from);
@@ -105,12 +106,10 @@
     if (e.key === 'Escape') { e.preventDefault(); cancel(); } else if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); nodes.pop(); draw(); } else if (e.key === 'Shift' || e.key === 'Alt') { draw(); }
   }, true);
 
-  btn = X.btn('auto', 'Pen', function (a) { if (active) { off(); return; } on(); });
-  btn.querySelector('svg').innerHTML = '<path d="M12 3l6 6-8 11-5 1 1-5z"/><path d="M12 3L6 9M9.500 11.500l3 3"/>'; btn.title = 'Pen (P)'; btn.classList.add('pro-pen');
-  var dock = btn.parentNode; dock.insertBefore(btn, dock.firstChild);
+  var dock = document.querySelector('.pro-dock'); setTimeout(tools, 400);
   var sb = X.btn('auto', 'Snaps', function (a) {
     X.open(a, '<h5>Pen snaps</h5><label>Other things, page edges, centers<input type="checkbox" data-o="objects"' + (opt.objects ? ' checked' : '') + '></label><label>Grid (set it in Grid)<input type="checkbox" data-o="grid"' + (opt.grid ? ' checked' : '') + '></label><label>Angles with Shift<input type="checkbox" data-o="angle"' + (opt.angle ? ' checked' : '') + '></label><p class="pro-none">Hold Alt while drawing to snap to nothing. Your own points always snap, and the first point closes the shape!</p>', function (p) { p.querySelectorAll('[data-o]').forEach(function (c) { c.onchange = function () { opt[c.dataset.o] = c.checked; try { localStorage.setItem('pally_pen_snap', JSON.stringify(opt)); } catch (e) { } }; }); });
   });
-  sb.querySelector('svg').innerHTML = '<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>'; dock.insertBefore(sb, btn.nextSibling);
+  
   window.PallyPen = { start: on, stop: off, snap: opt };
 })();

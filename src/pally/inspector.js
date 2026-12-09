@@ -9,6 +9,8 @@
   var main = $('main'); if (!main) return;
   var box = el('aside', 'insp'); box.id = 'insp'; main.appendChild(box);
   var tab = 'design', lastSig = '';
+  function V(n, w) { var p = window.PHV_ALL && window.PHV_ALL[n]; return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.6) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (p || '') + '</svg>'; }
+  function setIcon(btn, name) { if (btn) { var s = btn.querySelector('svg'); if (s) s.outerHTML = V(name); } }
   function pg() { var d = P.doc(); return d.pages[d.cur]; }
   function sels() { var ids = P.sel(); return pg().els.filter(function (e) { return ids.indexOf(e.id) >= 0; }); }
   function hex(c) { return typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : typeof c === 'string' && /^#[0-9a-f]{3}$/i.test(c) ? '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : '#888888'; }
@@ -45,11 +47,13 @@
     return h;
   }
   function layers() {
-    var p = pg(), ids = P.sel(), h = '<div class="ilist">';
+    var d = P.doc(), p = pg(), ids = P.sel(), h = '<div class="ihd"><b>Pages</b><button class="iadd" id="ipadd" title="Add a page">' + V('plus') + '</button></div><div class="ilist">';
+    d.pages.forEach(function (q, i) { h += '<div class="irow2 pgrow' + (i === d.cur ? ' on' : '') + '" data-pg="' + i + '"><span class="ico">' + V('copy') + '</span><span class="nm">Page ' + (i + 1) + '</span></div>'; });
+    h += '</div><div class="ihd"><b>Layers</b></div><div class="ilist">';
     p.els.slice().reverse().forEach(function (e) {
       var name = e.type === 'text' ? (e.text || 'Text').replace(/\s+/g, ' ').slice(0, 26) : e.type === 'image' ? 'Picture' : e.shape === 'path' ? 'Path' : ((window.PL.SHAPES[e.shape] || {}).name || 'Shape');
-      var ic = e.type === 'text' ? '<b>T</b>' : e.type === 'image' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>' : '<i style="background:' + (typeof e.fill === 'string' ? e.fill : (e.fill && e.fill.c1) || 'transparent') + ';border-color:' + (typeof e.stroke === 'string' ? e.stroke : '#666') + '"></i>';
-      h += '<div class="irow2' + (ids.indexOf(e.id) >= 0 ? ' on' : '') + '" data-id="' + e.id + '"><span class="ico">' + ic + '</span><span class="nm">' + esc(name) + '</span><button data-hid title="Hide or show">' + (e.hidden ? '◌' : '●') + '</button><button data-lk title="Lock or unlock">' + (e.locked ? '🔒' : '·') + '</button></div>';
+      var ic = V(e.type === 'text' ? 'type' : e.type === 'image' ? 'image' : e.shape === 'path' ? 'spline' : 'shapes');
+      h += '<div class="irow2' + (ids.indexOf(e.id) >= 0 ? ' on' : '') + '" data-id="' + e.id + '"><span class="ico">' + ic + '</span><span class="nm">' + esc(name) + '</span><button data-hid class="' + (e.hidden ? 'off' : '') + '" title="Hide or show">' + V('eye') + '</button><button data-lk title="Lock or unlock">' + V(e.locked ? 'lock' : 'lock-open') + '</button></div>';
     });
     return h + (p.els.length ? '' : '<p class="ihint">Nothing on this page yet. Add something from the left!</p>') + '</div>';
   }
@@ -74,7 +78,9 @@
     var rs = $('irs'); if (rs) rs.onclick = function () { $('resize').click(); };
     var bg = $('ibg'); if (bg) bg.oninput = function () { pg().bg = { t: 'solid', c: bg.value }; P.drawPage(); $('ibgt').value = bg.value.toUpperCase().slice(1); }; if (bg) bg.onchange = function () { P.commit(); };
     var bt = $('ibgt'); if (bt) bt.onchange = function () { var v = bt.value.replace('#', ''); if (/^[0-9a-f]{6}$/i.test(v)) { pg().bg = { t: 'solid', c: '#' + v }; P.drawPage(); P.commit(); render(); } };
-    box.querySelectorAll('.irow2').forEach(function (r) {
+    box.querySelectorAll('[data-pg]').forEach(function (r) { r.onclick = function () { var b = $('pages').querySelectorAll('.pg')[+r.dataset.pg]; if (b) b.click(); setTimeout(render, 80); }; });
+    var pa = $('ipadd'); if (pa) pa.onclick = function () { var b = $('pages').querySelector('.addpg'); if (b) b.click(); setTimeout(render, 120); };
+    box.querySelectorAll('.irow2:not(.pgrow)').forEach(function (r) {
       r.onclick = function (ev) { var id = r.dataset.id; if (ev.target.closest('[data-hid],[data-lk]')) return; var cur = P.sel(); P.select(ev.shiftKey ? (cur.indexOf(id) >= 0 ? cur.filter(function (x) { return x !== id; }) : cur.concat(id)) : [id]); };
       r.querySelector('[data-hid]').onclick = function () { var e = pg().els.filter(function (x) { return x.id === r.dataset.id; })[0]; e.hidden = !e.hidden; P.drawPage(); P.commit(); render(); };
       r.querySelector('[data-lk]').onclick = function () { var e = pg().els.filter(function (x) { return x.id === r.dataset.id; })[0]; e.locked = !e.locked; P.drawPage(); P.commit(); render(); };
@@ -84,7 +90,10 @@
   setInterval(function () { var a = document.activeElement; if (a && box.contains(a) && /^(INPUT|SELECT)$/.test(a.tagName) && a.type !== 'color') return; var s; try { s = sig(); } catch (e) { return; } if (s !== lastSig) render(); }, 180);
   // the dock: icon-only, in three tidy groups
   (function () { var dock = document.querySelector('.pro-dock'); if (!dock) return; var by = {}; [].forEach.call(dock.querySelectorAll('.pro-b'), function (b) { by[b.title] = b; });
-    var groups = [['Pen', 'Snaps'], ['Auto layout', 'Components', 'Styles'], ['Blend', 'Adjust', 'Shape math', 'Grid'], ['Inspect', 'Flowbin']];
+    var IC = { 'Snaps': 'magnet', 'Auto layout': 'layout-grid', 'Components': 'component', 'Styles': 'palette', 'Blend': 'blend', 'Adjust': 'contrast', 'Shape math': 'combine', 'Grid': 'ruler', 'Inspect': 'code', 'Flowbin': 'share' };
+    Object.keys(by).forEach(function (n) { if (IC[n]) setIcon(by[n], IC[n]); });
+    var sh = document.getElementById('sharebtn'); if (sh) { var sp = sh.querySelector('span[data-i]'); if (sp) sp.innerHTML = V('users'); }
+    var groups = [['Snaps', 'Grid'], ['Auto layout', 'Components', 'Styles'], ['Blend', 'Adjust', 'Shape math'], ['Inspect', 'Flowbin']];
     groups.forEach(function (g, gi) { if (gi) dock.appendChild(el('i', 'pro-sep')); g.forEach(function (n) { if (by[n]) dock.appendChild(by[n]); }); }); })();
   render();
   window.PallyInspector = { render: render };
