@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '463eee305984';
+const VERSION = 'd67a39fe039b';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","8575d048c6"],
@@ -276,7 +276,7 @@ const CORE = [["/","8575d048c6"],
   ["/feed-icon.png","cb7e27b2e3"],
   ["/feed.xml","053220202f"],
   ["/flowbin/","d92d57ffd6"],
-  ["/flowbin/app.html","5a2a535ef3"],
+  ["/flowbin/app.html","9664b78c4f"],
   ["/flowbin/app.js?v=20261208d","6934ba4b80"],
   ["/flowbin/apple-touch-icon.png","bed940b164"],
   ["/flowbin/brand/","06b2099dd0"],
@@ -330,7 +330,7 @@ const CORE = [["/","8575d048c6"],
   ["/flowbin/templates.html","25eb5d7289"],
   ["/flowbin/templates.js?v=2","fd7ceafad2"],
   ["/flowbin/tools.js?v=4","37752ce2de"],
-  ["/flowbin/ui.js?v=20261208a","0af988e9ef"],
+  ["/flowbin/ui.js?v=20261208e","b74df85ad1"],
   ["/flowbin/vadivam-all.js?v=1","d224b036ce"],
   ["/flowbin/view.html","2ac7c38629"],
   ["/flowbin/workflows.js?v=3","ae49ffc4cd"],
@@ -687,7 +687,7 @@ const CORE = [["/","8575d048c6"],
   ["/phosphor/radii-file.js?v=20261231a","8580a05212"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
-  ["/plume/Plume.zip","ed605c1ade"],
+  ["/plume/Plume.zip","566d1f125b"],
   ["/poolside-site.css?v=20261328q","087e22c9bc"],
   ["/products.html","d78ce71760"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],
