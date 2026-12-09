@@ -829,6 +829,8 @@
     const PRO = function () { return window.WriteoutPro || {}; };
 
     function setPagesView(on) { prefs.pages = !!on; savePrefs(); applyView(); }
+    // Doxy's site view needs the continuous layout (no paper sheets), it turns it on and later puts the old choice back
+    window.DoxyView = { setPages: function (on) { setPagesView(on); }, isPages: function () { return !!prefs.pages; }, paginate: paginateSoon };
     function setMargins(k) { prefs.margins = k; savePrefs(); applyView(); OS.toast(MARGINS[k].label + ' margins!'); }
     function setFocus(on) {
         prefs.focus = !!on;
@@ -1351,6 +1353,10 @@
                 ] },
                 { label: 'Pages', items: [
                     { big: true, icon: 'pages', label: 'New\nPage', title: 'Add a page to the site: a page break starts the next page!', run: newPage }
+                ] },
+                { label: 'Site view', items: [
+                    { big: true, icon: 'web', label: 'Site\nView', title: 'Edit the page inside your site: sidebar, search and table of contents around it!', run: function () { if (window.DoxySite && DoxySite.toggleView) DoxySite.toggleView(); }, checked: function () { return !!(window.DoxySite && DoxySite.viewOn && DoxySite.viewOn()); } },
+                    { big: true, icon: 'code', label: 'Page\nSource', title: 'The Keydown text of just this page!', run: function () { if (window.DoxySite && DoxySite.togglePageSource) DoxySite.togglePageSource(); } }
                 ] },
                 { label: 'Preview', items: [
                     { big: true, icon: 'web', label: 'Preview\nSite', title: 'See your site with its sidebar, search and dark mode!', run: function () { if (window.DoxySite) DoxySite.preview(); } }

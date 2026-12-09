@@ -27208,3 +27208,29 @@ mark.an-hl.an-s-ft { background: linear-gradient(180deg, color-mix(in srgb, var(
 .gel-st-tq { text-shadow: none; }
 .gel-st-tz { text-shadow: none; }
 .gel-st-rq { text-shadow: none; }
+
+/* ========================================================
+   GEL SACHET: a gel pouch with crimped ends, in its own 16 colors (--sc-*), background layers only so it wraps line by line
+   ======================================================== */
+.gel-sachet-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 16px; border-radius: 9px; color: var(--sc-i); border: 1.5px solid var(--sc-d); background:
+    radial-gradient(ellipse 46% 78% at 50% 0%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.001)) 50% 0 / calc(100% - 12px) 70% no-repeat,
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0 1px, color-mix(in srgb, var(--sc-m) 62%, var(--sc-d)) 1px 2.4px) 0 0 / 6px 100% no-repeat,
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0 1px, color-mix(in srgb, var(--sc-m) 62%, var(--sc-d)) 1px 2.4px) 100% 0 / 6px 100% no-repeat,
+    linear-gradient(180deg, var(--sc-l) 0%, var(--sc-m) 58%, color-mix(in srgb, var(--sc-m) 74%, var(--sc-d)) 100%);
+  box-shadow: inset 0 -2px 3px rgba(255, 255, 255, 0.28), 0 2px 3px rgba(15, 23, 42, 0.16); }
+.gel-sachet-red { --sc-l: #fedcde; --sc-m: #f7979d; --sc-d: #b62b34; --sc-i: #52040a; --sc-e: #dd3c47; }
+.gel-sachet-orange { --sc-l: #feeadc; --sc-m: #f7bd97; --sc-d: #b6622b; --sc-i: #522404; --sc-e: #dd7c3c; }
+.gel-sachet-gold { --sc-l: #fef3dc; --sc-m: #f7d997; --sc-d: #b68a2b; --sc-i: #523a04; --sc-e: #ddaa3c; }
+.gel-sachet-yellow { --sc-l: #fefadc; --sc-m: #f7ea97; --sc-d: #b6a32b; --sc-i: #524804; --sc-e: #ddc73c; }
+.gel-sachet-lime { --sc-l: #f1fedc; --sc-m: #d1f797; --sc-d: #7eb62b; --sc-i: #335204; --sc-e: #9cdd3c; }
+.gel-sachet-green { --sc-l: #dcfee7; --sc-m: #97f7b7; --sc-d: #2bb659; --sc-i: #04521e; --sc-e: #3cdd71; }
+.gel-sachet-turquoise { --sc-l: #dcfef4; --sc-m: #97f7dc; --sc-d: #2bb68e; --sc-i: #04523c; --sc-e: #3cddaf; }
+.gel-sachet-teal { --sc-l: #dcfefe; --sc-m: #97f6f7; --sc-d: #2bb3b6; --sc-i: #045152; --sc-e: #3cdadd; }
+.gel-sachet-cyan { --sc-l: #dcf6fe; --sc-m: #97dff7; --sc-d: #2b93b6; --sc-i: #043f52; --sc-e: #3cb4dd; }
+.gel-sachet-blue { --sc-l: #dce8fe; --sc-m: #97b8f7; --sc-d: #2b5bb6; --sc-i: #042052; --sc-e: #3c74dd; }
+.gel-sachet-purple { --sc-l: #ebdcfe; --sc-m: #c097f7; --sc-d: #672bb6; --sc-i: #260452; --sc-e: #823cdd; }
+.gel-sachet-pink { --sc-l: #fedced; --sc-m: #f797c7; --sc-d: #b62b70; --sc-i: #52042b; --sc-e: #dd3c8c; }
+.gel-sachet-white { --sc-l: #ffffff; --sc-m: #eef1f4; --sc-d: #9aa5b1; --sc-i: #27303a; --sc-e: #b8c1ca; }
+.gel-sachet-fog { --sc-l: #f1f5f8; --sc-m: #d3dde6; --sc-d: #7d8c9b; --sc-i: #1f2a35; --sc-e: #9eacba; }
+.gel-sachet-slate { --sc-l: #a9b6c4; --sc-m: #6f8196; --sc-d: #344556; --sc-i: #f3f7fb; --sc-e: #4c6075; }
+.gel-sachet-black { --sc-l: #6b7280; --sc-m: #2e333b; --sc-d: #0b0d10; --sc-i: #f5f7fa; --sc-e: #20242b; }

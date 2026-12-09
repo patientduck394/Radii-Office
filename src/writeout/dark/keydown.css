@@ -13733,8 +13733,67 @@ body.kd-plain-headers :is(.header-1, .header-2, .header-3, .header-4, .header-5,
 .gel-gfrost-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 1px 15px; border-radius: 0.5em; border: 1.5px solid color-mix(in srgb, var(--ae-c) 45%, #ffffff); background: radial-gradient(circle at 78% 30%, #ffffff 0 0.05em, rgba(255, 255, 255, 0.001) 0.16em), radial-gradient(circle at 14% 78%, #ffffff 0 0.04em, rgba(255, 255, 255, 0.001) 0.13em), linear-gradient(135deg, #ffffff 0 0.9em, rgba(255, 255, 255, 0.55) 0.9em 1.05em, rgba(255, 255, 255, 0.001) 1.05em), linear-gradient(315deg, #ffffff 0 0.75em, rgba(255, 255, 255, 0.55) 0.75em 0.9em, rgba(255, 255, 255, 0.001) 0.9em), linear-gradient(180deg, color-mix(in srgb, var(--ae-l) 18%, #ffffff) 0%, color-mix(in srgb, var(--ae-l) 52%, #ffffff) 100%); box-shadow: inset 0 0 0.45em rgba(255, 255, 255, 0.95), 0 0.12em 0.4em color-mix(in srgb, var(--ae-c) 35%, rgba(255, 255, 255, 0.001)); color: color-mix(in srgb, var(--ae-e1) 92%, #000000); text-shadow: 0 0 0.3em rgba(255, 255, 255, 0.9); }
 .gel-halo-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 1px 16px; border-radius: 999px; border: 2px solid var(--ae-l); background: radial-gradient(ellipse 85% 130% at 50% 0%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.001) 70%), linear-gradient(180deg, color-mix(in srgb, var(--ae-l) 10%, #ffffff), color-mix(in srgb, var(--ae-l) 28%, #ffffff)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ae-c) 24%, rgba(255, 255, 255, 0.001)), 0 0 0.9em color-mix(in srgb, var(--ae-c) 55%, rgba(255, 255, 255, 0.001)), inset 0 0 0.55em color-mix(in srgb, var(--ae-l) 65%, rgba(255, 255, 255, 0.001)); color: color-mix(in srgb, var(--ae-e1) 92%, #000000); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8); margin: 0 5px; }
 
+/* ========================================================
+   GEL SACHET: a gel pouch with crimped ends, in its own 16 colors (--sc-*), background layers only so it wraps line by line
+   ======================================================== */
+.gel-sachet-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 16px; border-radius: 9px; color: var(--sc-i); border: 1.5px solid var(--sc-d); background:
+    radial-gradient(ellipse 46% 78% at 50% 0%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.001)) 50% 0 / calc(100% - 12px) 70% no-repeat,
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0 1px, color-mix(in srgb, var(--sc-m) 62%, var(--sc-d)) 1px 2.4px) 0 0 / 6px 100% no-repeat,
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0 1px, color-mix(in srgb, var(--sc-m) 62%, var(--sc-d)) 1px 2.4px) 100% 0 / 6px 100% no-repeat,
+    linear-gradient(180deg, var(--sc-l) 0%, var(--sc-m) 58%, color-mix(in srgb, var(--sc-m) 74%, var(--sc-d)) 100%);
+  box-shadow: inset 0 -2px 3px rgba(255, 255, 255, 0.28), 0 2px 3px rgba(15, 23, 42, 0.16); }
+.gel-sachet-red { --sc-l: #fedcde; --sc-m: #f7979d; --sc-d: #b62b34; --sc-i: #52040a; --sc-e: #dd3c47; }
+.gel-sachet-orange { --sc-l: #feeadc; --sc-m: #f7bd97; --sc-d: #b6622b; --sc-i: #522404; --sc-e: #dd7c3c; }
+.gel-sachet-gold { --sc-l: #fef3dc; --sc-m: #f7d997; --sc-d: #b68a2b; --sc-i: #523a04; --sc-e: #ddaa3c; }
+.gel-sachet-yellow { --sc-l: #fefadc; --sc-m: #f7ea97; --sc-d: #b6a32b; --sc-i: #524804; --sc-e: #ddc73c; }
+.gel-sachet-lime { --sc-l: #f1fedc; --sc-m: #d1f797; --sc-d: #7eb62b; --sc-i: #335204; --sc-e: #9cdd3c; }
+.gel-sachet-green { --sc-l: #dcfee7; --sc-m: #97f7b7; --sc-d: #2bb659; --sc-i: #04521e; --sc-e: #3cdd71; }
+.gel-sachet-turquoise { --sc-l: #dcfef4; --sc-m: #97f7dc; --sc-d: #2bb68e; --sc-i: #04523c; --sc-e: #3cddaf; }
+.gel-sachet-teal { --sc-l: #dcfefe; --sc-m: #97f6f7; --sc-d: #2bb3b6; --sc-i: #045152; --sc-e: #3cdadd; }
+.gel-sachet-cyan { --sc-l: #dcf6fe; --sc-m: #97dff7; --sc-d: #2b93b6; --sc-i: #043f52; --sc-e: #3cb4dd; }
+.gel-sachet-blue { --sc-l: #dce8fe; --sc-m: #97b8f7; --sc-d: #2b5bb6; --sc-i: #042052; --sc-e: #3c74dd; }
+.gel-sachet-purple { --sc-l: #ebdcfe; --sc-m: #c097f7; --sc-d: #672bb6; --sc-i: #260452; --sc-e: #823cdd; }
+.gel-sachet-pink { --sc-l: #fedced; --sc-m: #f797c7; --sc-d: #b62b70; --sc-i: #52042b; --sc-e: #dd3c8c; }
+.gel-sachet-white { --sc-l: #ffffff; --sc-m: #eef1f4; --sc-d: #9aa5b1; --sc-i: #27303a; --sc-e: #b8c1ca; }
+.gel-sachet-fog { --sc-l: #f1f5f8; --sc-m: #d3dde6; --sc-d: #7d8c9b; --sc-i: #1f2a35; --sc-e: #9eacba; }
+.gel-sachet-slate { --sc-l: #a9b6c4; --sc-m: #6f8196; --sc-d: #344556; --sc-i: #f3f7fb; --sc-e: #4c6075; }
+.gel-sachet-black { --sc-l: #6b7280; --sc-m: #2e333b; --sc-d: #0b0d10; --sc-i: #f5f7fa; --sc-e: #20242b; }
+
+
+/* ========================================================
+   GEL STONES (st): a faceted gem chip with its OWN 14 gemstone colors (not the shared 16), written ;XX;text;XX; like the Gel Orbs are written =XX=text=XX=:
+   ;RU;=Ruby, ;CN;=Carnelian, ;AM;=Amber, ;CT;=Citrine, ;PD;=Peridot, ;EM;=Emerald, ;JD;=Jade, ;TQ;=Turquoise, ;TZ;=Topaz, ;SP;=Sapphire, ;LP;=Lapis, ;AT;=Amethyst, ;RQ;=Rose Quartz, ;OX;=Onyx.
+   ======================================================== */
+.gel-stone {
+  display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  padding: 1px 9px; margin: 0 2px; border: 2px solid var(--cr-e, #475569); border-radius: 8px; color: var(--cr-i, #fff); font-weight: 700; line-height: 1.35;
+  background: linear-gradient(180deg, var(--cr-a, #94a3b8) 0%, var(--cr-b, #334155) 100%);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 2px 4px rgba(0,0,0,.14); text-shadow: 0 1px 1px rgba(0,0,0,.2);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.gel-st-ru { --cr-a: #e11d48; --cr-b: #9f1239; --cr-e: #881337; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-cn { --cr-a: #ea580c; --cr-b: #9a3412; --cr-e: #9a3412; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-am { --cr-a: #fcd34d; --cr-b: #d97706; --cr-e: #b45309; --cr-i: #451a03; }
+.gel-st-ct { --cr-a: #fef08a; --cr-b: #eab308; --cr-e: #ca8a04; --cr-i: #422006; }
+.gel-st-pd { --cr-a: #d9f99d; --cr-b: #84cc16; --cr-e: #65a30d; --cr-i: #1a2e05; }
+.gel-st-em { --cr-a: #059669; --cr-b: #064e3b; --cr-e: #065f46; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-jd { --cr-a: #a7f3d0; --cr-b: #14b8a6; --cr-e: #0f766e; --cr-i: #042f2e; }
+.gel-st-tq { --cr-a: #99f6e4; --cr-b: #0891b2; --cr-e: #0e7490; --cr-i: #083344; }
+.gel-st-tz { --cr-a: #bae6fd; --cr-b: #38bdf8; --cr-e: #0284c7; --cr-i: #082f49; }
+.gel-st-sp { --cr-a: #3b82f6; --cr-b: #1e3a8a; --cr-e: #1e3a8a; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-lp { --cr-a: #6366f1; --cr-b: #312e81; --cr-e: #1e1b4b; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-at { --cr-a: #a855f7; --cr-b: #581c87; --cr-e: #581c87; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-rq { --cr-a: #fbcfe8; --cr-b: #f472b6; --cr-e: #db2777; --cr-i: #500724; }
+.gel-st-ox { --cr-a: #4b5563; --cr-b: #0f172a; --cr-e: #020617; --cr-i: #fff;  --cr-g: .2; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.gel-st-am { text-shadow: none; }
+.gel-st-ct { text-shadow: none; }
+.gel-st-pd { text-shadow: none; }
+.gel-st-jd { text-shadow: none; }
+.gel-st-tq { text-shadow: none; }
+.gel-st-tz { text-shadow: none; }
+.gel-st-rq { text-shadow: none; }
 /* kd-wrap:start */
-/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (660 selectors). */
+/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (673 selectors). */
 .aero-glass-badge-chip,
 .aero-tag-chip,
 .av-chip-heading,
@@ -13850,6 +13909,7 @@ body.kd-plain-headers :is(.header-1, .header-2, .header-3, .header-4, .header-5,
 .gel-beacon-chip,
 .gel-bokeh-chip,
 .gel-bubble-chip,
+.gel-cell-chip,
 .gel-chip-aurorawave,
 .gel-chip-droplet-ribbon,
 .gel-chip-duplex,
@@ -13865,7 +13925,18 @@ body.kd-plain-headers :is(.header-1, .header-2, .header-3, .header-4, .header-5,
 .gel-eozipper-chip,
 .gel-facet-chip,
 .gel-flag-chip,
+.gel-flow-chip,
+.gel-gair-chip,
+.gel-gdew-chip,
+.gel-gfrost-chip,
+.gel-gglass-chip,
+.gel-glens-chip,
 .gel-glossdew-chip,
+.gel-gmist-chip,
+.gel-gpearl-chip,
+.gel-gpool-chip,
+.gel-gwave-chip,
+.gel-halo-chip,
 .gel-hlbrush-chip,
 .gel-hlchalk-chip,
 .gel-hldots-chip,
@@ -14000,6 +14071,7 @@ body.kd-plain-headers :is(.header-1, .header-2, .header-3, .header-4, .header-5,
 .gel-rimbadge-chip,
 .gel-ring-chip,
 .gel-ripple-chip,
+.gel-sachet-chip,
 .gel-satin-chip,
 .gel-silk-chip,
 .gel-soda-chip,

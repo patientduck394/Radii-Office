@@ -49,8 +49,9 @@
     if (e.type === 'shape') {
       var p = new Path2D(PL.shapeD(e)), s = SHAPES[e.shape] || SHAPES.rect;
       if (PL.fxPre) PL.fxPre(ctx, e, function () { if (e.fill) { ctx.fillStyle = fillStyle(ctx, e.fill, e.w, e.h); ctx.fill(p, s.evenodd ? 'evenodd' : 'nonzero'); } });
+      // the outline goes around the shape (outside the edge) and the fill is drawn in front of it
+      if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, clipP = new Path2D(); clipP.rect(-S, -S, e.w + 2 * S, e.h + 2 * S); clipP.addPath(p); ctx.save(); ctx.shadowColor = 'transparent'; ctx.clip(clipP, 'evenodd'); ctx.lineWidth = e.sw * 2; ctx.strokeStyle = e.stroke; ctx.lineJoin = 'round'; ctx.stroke(p); ctx.restore(); }
       if (e.fill) { ctx.fillStyle = fillStyle(ctx, e.fill, e.w, e.h); ctx.fill(p, s.evenodd ? 'evenodd' : 'nonzero'); }
-      if (e.sw > 0 && e.stroke) { ctx.shadowColor = 'transparent'; ctx.lineWidth = e.sw; ctx.strokeStyle = e.stroke; ctx.lineJoin = 'round'; ctx.stroke(p); }
     } else if (e.type === 'image') {
       var im = imgs && imgs[e.id];
       if (im) {

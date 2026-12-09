@@ -80,7 +80,10 @@
     } else if (e.type === 'shape') {
       var gid = 'g' + e.id, def = '', fill = e.fill ? 'none' : 'none';
       if (e.fill && typeof e.fill === 'object') { var l = PL.gradLine(e.fill.a, e.w, e.h); def = '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '"><stop offset="0" stop-color="' + e.fill.c1 + '"/><stop offset="1" stop-color="' + e.fill.c2 + '"/></linearGradient></defs>'; fill = 'url(#' + gid + ')'; } else if (e.fill) fill = e.fill;
-      n.innerHTML = '<svg width="' + e.w + '" height="' + e.h + '" viewBox="0 0 ' + e.w + ' ' + e.h + '">' + def + '<path d="' + PL.shapeD(e) + '" fill="' + fill + '"' + ((PL.SHAPES[e.shape] || {}).evenodd ? ' fill-rule="evenodd"' : '') + (e.sw > 0 && e.stroke ? ' stroke="' + e.stroke + '" stroke-width="' + e.sw + '" stroke-linejoin="round"' : '') + '/></svg>';
+      var eo = (PL.SHAPES[e.shape] || {}).evenodd ? ' fill-rule="evenodd"' : '', sd = PL.shapeD(e), out = '';
+      // the outline sits around the shape (outside the edge), and the fill is in front of it
+      if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, mid = 'm' + e.id; out = '<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '"><rect x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '" fill="#fff"/><path d="' + sd + '" fill="#000"' + eo + '/></mask><path d="' + sd + '" fill="none" stroke="' + e.stroke + '" stroke-width="' + e.sw * 2 + '" stroke-linejoin="round" mask="url(#' + mid + ')"/>'; }
+      n.innerHTML = '<svg width="' + e.w + '" height="' + e.h + '" viewBox="0 0 ' + e.w + ' ' + e.h + '" style="overflow:visible">' + def + out + '<path d="' + sd + '" fill="' + fill + '"' + eo + '/></svg>';
     } else if (e.type === 'image') {
       n.innerHTML = '<img alt="" draggable="false" src="' + (IMG[e.img] || '') + '" style="' + (e.filter ? 'filter:' + PL.filterCss(e.filter) + ';' : '') + 'border-radius:' + (e.radius || 0) + 'px">';
     }
@@ -114,7 +117,32 @@
       s.appendChild(el('div', 'stem')); var r = el('div', 'h rot', ico('redo')); r.dataset.h = 'rot'; r.style.left = '50%'; r.style.top = '-22px'; r.style.background = '#fff'; r.style.color = '#7c5cff'; s.appendChild(r);
       s.appendChild(el('div', 'tag', Math.round(e0.w) + ' x ' + Math.round(e0.h)));
     }
+    if (!single && list.some(function (x) { return !x.locked; })) {
+      var HM = { nw: [0, 0], n: [50, 0], ne: [100, 0], e: [100, 50], se: [100, 100], s: [50, 100], sw: [0, 100], w: [0, 50] };
+      Object.keys(HM).forEach(function (k) { var h = el('div', 'h'); h.dataset.h = k; h.style.left = HM[k][0] + '%'; h.style.top = HM[k][1] + '%'; h.style.cursor = (k.length === 2 ? (k === 'nw' || k === 'se' ? 'nwse' : 'nesw') : (k === 'n' || k === 's' ? 'ns' : 'ew')) + '-resize'; s.appendChild(h); });
+      var bb = bboxOf(list); s.appendChild(el('div', 'tag', Math.round(bb.w) + ' x ' + Math.round(bb.h)));
+    }
     o.appendChild(s);
+  }
+  // resizing several things at once (grouped ones too): the whole selection is scaled like one picture
+  function startResizeMulti(ev, h, list) {
+    list = list.filter(function (e) { return !e.locked && !e.hidden; }); if (!list.length) return;
+    var b0 = bboxOf(list), p0 = pt(ev), corner = h.length === 2, snap = list.map(function (e) { return { e: e, x: e.x, y: e.y, w: e.w, h: e.h, size: e.size, cx: e.x + e.w / 2, cy: e.y + e.h / 2 }; });
+    drag(function (m) {
+      var p1 = pt(m), dx = p1.x - p0.x, dy = p1.y - p0.y, L = b0.x, R = b0.x + b0.w, T = b0.y, B = b0.y + b0.h;
+      if (h.indexOf('e') >= 0) R += dx; if (h.indexOf('w') >= 0) L += dx; if (h.indexOf('s') >= 0) B += dy; if (h.indexOf('n') >= 0) T += dy;
+      if (R - L < 24) { if (h.indexOf('e') >= 0) R = L + 24; else L = R - 24; } if (B - T < 24) { if (h.indexOf('s') >= 0) B = T + 24; else T = B - 24; }
+      if (corner) { var k = Math.max((R - L) / b0.w, (B - T) / b0.h); if (!isFinite(k) || k <= 0) k = 0.05; var nw = b0.w * k, nh = b0.h * k; if (h.indexOf('e') >= 0) R = L + nw; else L = R - nw; if (h.indexOf('s') >= 0) B = T + nh; else T = B - nh; }
+      var sx = (R - L) / b0.w, sy = (B - T) / b0.h;
+      snap.forEach(function (s) {
+        var e = s.e, ncx = L + (s.cx - b0.x) * sx, ncy = T + (s.cy - b0.y) * sy;
+        e.w = Math.max(4, s.w * sx);
+        if (e.type === 'text') { e.size = Math.max(6, +(s.size * (corner ? sx : 1)).toFixed(1)); e.x = ncx - e.w / 2; e.y = T + (s.y - b0.y) * sy; }
+        else { e.h = Math.max(4, s.h * sy); e.x = ncx - e.w / 2; e.y = ncy - e.h / 2; }
+        redrawOne(e);
+      });
+      measure(); drawSel();
+    }, function () { commit(); drawBar(); });
   }
   // the pink snap lines: shown only while something is being dragged. They are wiped when the drag ends for any reason (a lost pointer, a key press, a redraw, or just time passing with no drag).
   var dragging = false, guideT = 0;
@@ -169,7 +197,7 @@
   $('scroll').addEventListener('pointerdown', function (ev) {
     if (ev.button !== 0) return; var t = ev.target;
     if (t.closest('.edit')) return;
-    var h = t.closest('.h'); if (h) { var e = selEls()[0]; if (!e) return; ev.preventDefault(); if (h.dataset.h === 'rot') startRotate(ev, e); else startResize(ev, h.dataset.h, e); return; }
+    var h = t.closest('.h'); if (h && selEls().length > 1) { ev.preventDefault(); startResizeMulti(ev, h.dataset.h, selEls()); return; } if (h) { var e = selEls()[0]; if (!e) return; ev.preventDefault(); if (h.dataset.h === 'rot') startRotate(ev, e); else startResize(ev, h.dataset.h, e); return; }
     var n = t.closest('.el');
     if (n) { var id = n.dataset.id, gi = ev.altKey ? [id] : grpIds(id); if (ev.shiftKey) { sel = sel.indexOf(id) >= 0 ? sel.filter(function (x) { return gi.indexOf(x) < 0; }) : sel.concat(gi.filter(function (x) { return sel.indexOf(x) < 0; })); } else if (sel.indexOf(id) < 0) sel = gi; ev.preventDefault(); drawSel(); drawBar(); renderLayers(); if (sel.indexOf(id) >= 0) startMove(ev, n); return; }
     ev.preventDefault(); startMarquee(ev);
@@ -205,7 +233,7 @@
   // ---------- menus and popovers ----------
   var openMenu = null;
   function closeMenu() { if (openMenu) { openMenu.remove(); openMenu = null; document.removeEventListener('pointerdown', outside, true); } }
-  function outside(e) { if (openMenu && !openMenu.contains(e.target)) closeMenu(); }
+  function outside(e) { if (openMenu && !openMenu.contains(e.target) && !(e.target.closest && e.target.closest('.dlg-back'))) closeMenu(); }
   function showMenu(m, x, y) { closeMenu(); document.body.appendChild(m); var r = m.getBoundingClientRect(); m.style.left = clamp(x, 8, innerWidth - r.width - 8) + 'px'; m.style.top = clamp(y, 8, innerHeight - r.height - 8) + 'px'; openMenu = m; setTimeout(function () { document.addEventListener('pointerdown', outside, true); }, 0); }
   function menuAt(x, y, items) { var m = el('div', 'menu'); items.forEach(function (it) { if (it === '-') { m.appendChild(el('hr')); return; } if (it.sub) { m.appendChild(el('div', 'sub', esc(it.sub))); return; } var b = el('button', '', (it.icon ? ico(it.icon) : '') + '<span>' + esc(it.label) + '</span>'); b.type = 'button'; b.addEventListener('click', function () { closeMenu(); it.run(); }); m.appendChild(b); }); showMenu(m, x, y); }
   function menuFor(btn, items) { var r = btn.getBoundingClientRect(); menuAt(r.left, r.bottom + 6, items); }
@@ -218,17 +246,27 @@
   function ibtn(g, icon, title, fn, on) { var b = el('button', 'ib' + (on ? ' on' : ''), ico(icon)); b.type = 'button'; b.title = title; b.addEventListener('click', function (e) { fn(b, e); }); g.appendChild(b); return b; }
   function docColors() { var o = {}; doc.pages.forEach(function (p) { if (p.bg && p.bg.c) o[p.bg.c] = 1; p.els.forEach(function (e) { [e.color, e.fill, e.stroke].forEach(function (c) { if (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) o[c.toLowerCase()] = 1; else if (c && typeof c === 'object') { if (c.c1) o[c.c1] = 1; if (c.c2) o[c.c2] = 1; } }); if (e.fx && e.fx.c) o[e.fx.c] = 1; }); }); return Object.keys(o).slice(0, 16); }
   function pickerFor(box, val, fn) { if (window.PallyPicker) PallyPicker.build(box, /^#[0-9a-f]{6}$/i.test(val) ? val : '#000000', fn, { doc: docColors(), palette: PL.COLORS }); }
-  // a color swatch that opens the custom color picker
-  function colorIn(g, val, fn, title) {
-    var b = el('button', 'cswatch'); b.type = 'button'; b.title = title || 'Color'; b.setAttribute('aria-label', title || 'Color'); b.style.background = /^#[0-9a-f]{6}$/i.test(val) ? val : '#000000';
-    b.addEventListener('click', function () { popFor(b, function (m) { pickerFor(m, b.dataset.v || val, function (v, ok) { b.dataset.v = v; b.style.background = v; fn(v, ok); }); }); });
-    b.dataset.v = val; g.appendChild(b); return b;
+  // the custom color picker opens in its own popup window that scrolls when the screen is short
+  function colorDialog(val, fn, title) {
+    var cur = /^#[0-9a-f]{6}$/i.test(val) ? val : '#000000', last = cur;
+    return dialog(function (d, close) {
+      d.classList.add('cpkdlg'); d.appendChild(el('h2', '', esc(title || 'Pick a color')));
+      var wrap = el('div', 'cpkwrap'); d.appendChild(wrap);
+      pickerFor(wrap, cur, function (v, ok) { last = v; fn(v, ok); });
+      var row = el('div', 'row'), done = el('button', 'btn primary', 'Done'); done.type = 'button'; done.addEventListener('click', close); row.appendChild(done); d.appendChild(row);
+    });
   }
-  // a color row that opens the picker inside the same menu (for menus that hold several colors)
+  // a color swatch that opens the picker popup
+  function colorIn(g, val, fn, title) {
+    var b = el('button', 'cswatch'); b.type = 'button'; b.title = title || 'Color'; b.setAttribute('aria-label', title || 'Color'); b.style.background = /^#[0-9a-f]{6}$/i.test(val) ? val : '#000000'; b.dataset.v = val;
+    b.addEventListener('click', function () { closeMenu(); colorDialog(b.dataset.v, function (v, ok) { b.dataset.v = v; b.style.background = v; fn(v, ok); }, title); });
+    g.appendChild(b); return b;
+  }
+  // a labelled color row for menus that hold several colors, it opens the same popup
   function inlineColor(m, label, val, fn) {
-    var r = el('div', 'row', '<label>' + label + '</label>'), b = el('button', 'cswatch'), box = el('div', 'cpkwrap'); b.type = 'button'; b.style.background = val; box.style.display = 'none'; var cur = val, built = false;
-    b.addEventListener('click', function () { if (!built) { pickerFor(box, cur, function (v, ok) { cur = v; b.style.background = v; fn(v, ok); }); built = true; } box.style.display = box.style.display === 'none' ? 'block' : 'none'; });
-    r.appendChild(b); m.appendChild(r); m.appendChild(box); return b;
+    var r = el('div', 'row', '<label>' + label + '</label>'), b = el('button', 'cswatch'); b.type = 'button'; b.style.background = val; b.dataset.v = val;
+    b.addEventListener('click', function () { colorDialog(b.dataset.v, function (v, ok) { b.dataset.v = v; b.style.background = v; fn(v, ok); }, label); });
+    r.appendChild(b); m.appendChild(r); return b;
   }
   function numIn(g, val, min, max, fn, title) { var i = el('input'); i.type = 'number'; i.min = min; i.max = max; i.value = Math.round(val * 10) / 10; i.title = title || ''; i.addEventListener('input', function () { if (i.value !== '') fn(+i.value, false); }); i.addEventListener('change', function () { fn(clamp(+i.value || min, min, max), true); }); g.appendChild(i); return i; }
 

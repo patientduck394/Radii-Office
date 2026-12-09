@@ -244,3 +244,12 @@ input[type=range]::-moz-range-track { height: 6px; background: linear-gradient(9
 .menu.pop .fxgrid { grid-template-columns: repeat(3, 88px); width: auto; } .menu.pop .fxb { display: grid !important; grid-template-columns: 1fr; padding: 10px 2px 8px; min-width: 0; overflow: hidden; text-align: center; width: 88px; } .menu.pop .fxb .fxp { font-size: 22px; min-height: 28px; } .menu.pop .fxb > span:last-child { font-size: 11.5px; }
 .cpk-hex { background: #fff !important; color: #14161f !important; border: 1px solid rgba(15, 23, 42, .25) !important; box-shadow: none !important; } .cpk-prev { border: 1px solid rgba(15, 23, 42, .25); }
 .menu.pop .cpkwrap { padding: 6px 4px 10px; }
+
+/* the color picker popup */
+.dlg.cpkdlg { width: min(360px, 100%); max-height: min(88vh, 720px); overflow-y: auto; overscroll-behavior: contain; } .dlg.cpkdlg h2 { margin-bottom: 12px; }
+.dlg .cpk { width: 100%; gap: 12px; } .dlg .cpk-sv { height: 190px; } .dlg .cpk-hue { height: 16px; margin: 2px 0; }
+.dlg .cpk-row { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 8px; align-items: center; } .dlg .cpk-prev { width: 38px; height: 38px; border-radius: 11px; }
+.dlg .cpk input.cpk-hex { width: 100%; height: 38px; padding: 0 12px; box-sizing: border-box; border-radius: 11px; border: 1px solid rgba(15, 23, 42, .25); background: #fff; color: #14161f; font: 700 15px ui-monospace, Menlo, monospace; letter-spacing: .02em; text-transform: lowercase; }
+.dlg .cpk .cpk-eye { grid-column: 1 / -1; height: 38px; border-radius: 11px; border: 1px solid var(--line); background: var(--card); color: var(--ink, inherit); font: 700 13px inherit; }
+.dlg .cpk h5 { margin: 6px 0 -4px; font-size: 11px; color: var(--dim); } .dlg .cpk-sw { grid-template-columns: repeat(8, minmax(0, 1fr)); } .dlg .cpk-sw button { border-radius: 9px; }
+.dlg.cpkdlg .row { justify-content: flex-end; position: sticky; bottom: -22px; padding: 10px 0 0; background: var(--panel); } .btn.primary { border: 0; border-radius: 12px; padding: 9px 22px; background: #ff7f11; color: #fff; font-weight: 800; }

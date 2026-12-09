@@ -18,7 +18,7 @@
     var sv = el('div', 'cpk-sv'), svh = el('i', 'cpk-h'); sv.appendChild(svh); root.appendChild(sv);
     var hue = el('div', 'cpk-hue'), hueh = el('i', 'cpk-h'); hue.appendChild(hueh); root.appendChild(hue);
     var row = el('div', 'cpk-row'), prev = el('span', 'cpk-prev'), hex = el('input', 'cpk-hex'); hex.type = 'text'; hex.maxLength = 7; hex.spellcheck = false; hex.setAttribute('aria-label', 'Hex color'); row.appendChild(prev); row.appendChild(hex);
-    if (window.EyeDropper) { var ey = el('button', 'cpk-eye', 'Pick'); ey.type = 'button'; ey.title = 'Pick a color from anywhere on the screen'; ey.addEventListener('click', function () { new EyeDropper().open().then(function (r) { set(hexToRgb(r.sRGBHex), true); }).catch(function () { }); }); row.appendChild(ey); }
+    if (window.EyeDropper) { var ey = el('button', 'cpk-eye', 'Pick from screen'); ey.type = 'button'; ey.title = 'Pick a color from anywhere on the screen'; ey.addEventListener('click', function () { new EyeDropper().open().then(function (r) { set(hexToRgb(r.sRGBHex), true); }).catch(function () { }); }); row.appendChild(ey); }
     root.appendChild(row);
     var paint = function () { sv.style.background = 'linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,hsl(' + hsv[0] + ',100%,50%))'; svh.style.left = hsv[1] * 100 + '%'; svh.style.top = (1 - hsv[2]) * 100 + '%'; svh.style.background = cur; hueh.style.left = hsv[0] / 360 * 100 + '%'; hueh.style.background = 'hsl(' + hsv[0] + ',100%,50%)'; prev.style.background = cur; if (document.activeElement !== hex) hex.value = cur; };
     var set = function (c, commit) { hsv = rgbToHsv(c[0], c[1], c[2]); fire(commit); };
