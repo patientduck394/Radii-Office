@@ -390,6 +390,8 @@
         document.body.append(app);
         FB.subscribe((k) => { if (['page-new', 'page-edit', 'page-move', 'page-trash', 'page-restore', 'page-delete', 'restore'].includes(k)) { clearTimeout(boot._t); boot._t = setTimeout(drawSide, 40); } if (k === 'restore') show(); if (k === 'activity' || k === 'members') { clearTimeout(boot._t2); boot._t2 = setTimeout(drawSide, 60); } if (k === 'quota') UI.toast('This browser is out of room for Flowbin. Export a backup and delete some files.', { bad: true, ms: 8000 }); });
         FB.workflowsApi.start(); FB.cloud.ready(); FB.reminders.start();
+        // designs sent from Pally arrive as new pages
+        try { const q = JSON.parse(localStorage.getItem('pally_to_flowbin') || '[]'); if (q.length) { localStorage.removeItem('pally_to_flowbin'); let last; q.forEach((d) => { last = FB.createPage({ title: d.title, icon: '🎨', body: d.body }); }); if (last) location.hash = '#/p/' + last.id; } } catch (e) { }
         show();
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { /* offline.js handles caching for the suite */ }
     }

@@ -71,7 +71,7 @@
 
   // ---------- drawing the page ----------
   var nodes = {};
-  function elStyle(e) { var s = 'left:' + e.x + 'px;top:' + e.y + 'px;width:' + e.w + 'px;' + (e.type === 'text' ? 'min-height:' + e.size * (e.lh || 1.2) + 'px;' : 'height:' + e.h + 'px;') + 'transform:rotate(' + (e.rot || 0) + 'deg)' + (e.flipX || e.flipY ? ' scale(' + (e.flipX ? -1 : 1) + ',' + (e.flipY ? -1 : 1) + ')' : '') + ';opacity:' + (e.opacity == null ? 1 : e.opacity) + ';'; var fl = []; if (e.shadow) fl.push('drop-shadow(' + e.shadow.x + 'px ' + e.shadow.y + 'px ' + e.shadow.b + 'px ' + e.shadow.c + ')'); if (PL.fxFilters) fl = fl.concat(PL.fxFilters(e)); if (fl.length) s += 'filter:' + fl.join(' ') + ';'; if (e.hidden) s += 'display:none;'; return s; }
+  function elStyle(e) { var s = 'left:' + e.x + 'px;top:' + e.y + 'px;width:' + e.w + 'px;' + (e.type === 'text' ? 'min-height:' + e.size * (e.lh || 1.2) + 'px;' : 'height:' + e.h + 'px;') + 'transform:rotate(' + (e.rot || 0) + 'deg)' + (e.flipX || e.flipY ? ' scale(' + (e.flipX ? -1 : 1) + ',' + (e.flipY ? -1 : 1) + ')' : '') + ';opacity:' + (e.opacity == null ? 1 : e.opacity) + ';'; var fl = []; if (e.shadow) fl.push('drop-shadow(' + e.shadow.x + 'px ' + e.shadow.y + 'px ' + e.shadow.b + 'px ' + e.shadow.c + ')'); if (PL.fxFilters) fl = fl.concat(PL.fxFilters(e)); if (fl.length) s += 'filter:' + fl.join(' ') + ';'; if (e.blend && e.blend !== 'normal') s += 'mix-blend-mode:' + e.blend + ';'; if (e.hidden) s += 'display:none;'; return s; }
   function paintEl(n, e) {
     n.style.cssText = elStyle(e); n.className = 'el ' + (e.type === 'text' ? 'txt ' : '') + (e.locked ? 'locked' : ''); n.dataset.id = e.id;
     if (e.type === 'text') {
