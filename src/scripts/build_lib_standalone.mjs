@@ -33,6 +33,7 @@ const SHIM = `
 (function (root) {
     'use strict';
     if (root.__libStandalone) return; root.__libStandalone = true;
+    root.__LIBBASE = (document.currentScript && document.currentScript.src ? document.currentScript.src : '').replace(/[^/]*$/, '');   // where libwrite-model.json lives
     const FB = root.Flowbin = root.Flowbin || {}; FB.libStandalone = true; const UI = FB.ui = FB.ui || {};
     UI.h = function h(tag, attrs) {
         const el = document.createElement(tag);
@@ -55,12 +56,13 @@ const SHIM = `
 })(typeof window !== 'undefined' ? window : globalThis);
 `;
 const catalogData = read('flowbin/kdcatalog.js');
+const libwrite = read('flowbin/libwrite.js');
 const kdUI = `(function (root) { 'use strict'; const FB = root.Flowbin; const K = FB.kdUI = FB.kdUI || {};\n${catalogSeg}\n})(typeof window !== 'undefined' ? window : globalThis);`;
 let lib = read('flowbin/lib.js').split('brand/assets/lib-cyan.svg').join('\u0000LIBIMG\u0000');
 lib = lib.replace(/'\u0000LIBIMG\u0000'/g, 'root.__LIBIMG').replace(/\u0000LIBIMG\u0000/g, '');
 const tail = `
 (function (root) { const UI = root.Flowbin.ui; const open = UI.libQuick; UI.libQuick = () => { if (document.querySelector('.libquick')) return open(); UI.libEnsureKeydown(() => open()); }; })(typeof window !== 'undefined' ? window : globalThis);
 `;
-const out = '/* Ask Lib, standalone (Unlicense / CC0). Built by scripts/build_lib_standalone.mjs: press Ctrl J (Cmd J) to ask Lib about Keydown. */\n' + SHIM + '\n' + catalogData + '\n' + kdUI + '\n' + lib + '\n' + tail;
+const out = '/* Ask Lib, standalone (Unlicense / CC0). Built by scripts/build_lib_standalone.mjs: press Ctrl J (Cmd J) to ask Lib about Keydown. */\n' + SHIM + '\n' + libwrite + '\n' + catalogData + '\n' + kdUI + '\n' + lib + '\n' + tail;
 fs.mkdirSync(path.join(root, 'lib'), { recursive: true }); fs.writeFileSync(path.join(root, 'lib/lib.js'), out);
 console.log('lib/lib.js', out.length, 'bytes');

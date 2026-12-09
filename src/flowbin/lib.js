@@ -129,7 +129,7 @@
             const m = /^\/(\w+)\s*(.*)$/.exec(q); const cmd = m ? m[1].toLowerCase() : ''; const arg = m ? m[2].trim() : '';
             if (cmd === 'guide' || cmd === 'browse' || cmd === 'styles') return { md: 'Here is my guide! Pick a shelf, then tap a style to hear all about it.', guide: arg || '', actions: [] };
             if (cmd === 'surprise' || cmd === 'random') return surprise(seed);
-            if (cmd === 'help' || cmd === 'commands') return { md: '**My commands:**\n\n- `/guide` browse every style by category\n- `/guide jelly` jump to one category\n- `/surprise` a random style\n- `/help` this list\n\nOr just ask: *what is a Gel Bubble Chip*, `#C#text#` or *how do I make a table*!', actions: [] };
+            if (cmd === 'help' || cmd === 'commands') return { md: '**My commands:**\n\n- `/guide` browse every style by category\n- `/guide jelly` jump to one category\n- `/surprise` a random style\n- `/write` write a document (try *write a project plan for a school garden*)\n- `/help` this list\n\nOr just ask: *what is a Gel Bubble Chip*, `#C#text#` or *how do I make a table*!', actions: [] };
             return { md: 'I do not know the command `/' + cmd + '`! Try `/guide`, `/surprise` or `/help`!', actions: [] };
         }
         if (/^(hi|hello|hey|yo|hiya|good (morning|afternoon|evening))\b/i.test(q) && q.length < 30) return { md: pick(['Hello there! I am **Lib**, the bear who reads Keydown for fun. Ask me about a chip, a syntax like `#C#text#`, or how to write something.', 'Hi! Lib here, ready to talk Keydown. Try *what is a Jelly chip* or paste a syntax.'], seed), actions: [] };
@@ -148,7 +148,45 @@
         return { md: pick(['Hmm, my shelves are quiet on that one.', 'I could not find that in Keydown.', 'That one stumped this bear!'], seed) + ' Try the name of a chip (like *Aero chip*), a syntax (like `++R+text++`) or a topic (like *tables*).' + (close ? '\n\nMaybe:\n' + close : ''), actions: [{ label: 'What do you know?', icon: 'lightbulb', kind: 'ask', text: 'what can you do' }] };
     }
     Lib.reply = reply;
-    Lib.SUGGEST = ['/guide', 'What is a Gel Bubble Chip?', '#C#text#', '++R+text++', 'How do I make a table?', 'Surprise me'];
+    Lib.SUGGEST = ['/guide', 'What is a Gel Bubble Chip?', 'Write a project plan for a school garden', '#C#text#', 'How do I make a table?', 'Surprise me'];
+
+    // ---------- writing documents ----------
+    // A small trained model (libwrite-model.json, ~240 KB) picks the kind of document, plans it and fills it with what you said, using Keydown carefully.
+    // It never invents facts: whatever it cannot know is a yellow placeholder chip. See flowbin/libwrite.js and scripts/train_lib_writer.mjs.
+    const MODEL_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libwrite-model.json' : 'libwrite-model.json?v=20261208l');
+    const PRE_WRITE = /^\s*(\/write\b|(?:please |kindly |can you |could you |would you |help me |i need |i want |i would like |i'd like |let's |lets )?(?:write|draft|create|make|prepare|compose|generate|put together|build|produce|give me|plan|outline|summari[sz]e|compare)\b|(?:a|an|my|the)\s+(?:readme|changelog|cover letter|press release|faq)\b)/i;
+    const AGAIN = /^\s*(?:make it |try |do it |write it |give me )?(shorter|longer|more formal|formal|friendlier|more casual|casual|another|again|a different|different|redo|rewrite)\b/i;
+    let lastWrite = null;
+    Lib.ensureWriter = () => (root.LibWrite ? root.LibWrite.load(MODEL_URL()) : Promise.reject(new Error('The writer is not here.')));
+    Lib.wantsWrite = (q) => PRE_WRITE.test(q) || (lastWrite && AGAIN.test(q));
+    function writeDoc(request, opts) {
+        const LW = root.LibWrite; opts = Object.assign({}, opts || {});
+        if (/^\s*\/write\b/i.test(request) && !/^\s*\/write\s+\S/i.test(request)) return typePicker('', 'I can write many kinds of documents. Which one do you want?');
+        const req = request.replace(/^\s*\/write\s*/i, 'write ');
+        const r = LW.write(req, opts);
+        if (r.ask) return typePicker(r.parsed.topicRaw, 'I am not sure which kind of document you want. Pick one and I will write it!', r.guesses);
+        lastWrite = { request: req, opts: Object.assign({}, opts) };
+        const topic = r.topic ? ' about **' + r.topic + '**' : '';
+        let md = 'Here is a **' + r.typeName + '** draft' + topic + '! I used everything you told me. Wherever I would have had to guess a fact, a name or a number, I left a yellow chip for you to fill in.';
+        if (r.facts) md += ' I also pulled real facts from the Radii Office docs.';
+        if (!r.lint.ok) md += '\n\n*Heads up: my own check found something odd (' + r.lint.problems.join(', ') + ').*';
+        const doc = { md: r.md, type: r.type, typeName: r.typeName, words: r.words, placeholders: r.placeholders, request: req, opts: Object.assign({}, opts, { type: r.type }), title: (/^#\s+(.+)$/m.exec(r.md) || [])[1] ? (/^#\s+(.+)$/m.exec(r.md)[1]).replace(/#Y#([^#]*)#/g, '$1') : 'Untitled' };
+        return { md, doc, actions: [] };
+    }
+    function typePicker(topic, msg, guesses) {
+        const list = root.LibWrite.types(); const g = guesses || []; const sorted = g.map((id) => list.find((t) => t.id === id)).filter(Boolean).concat(list.filter((t) => g.indexOf(t.id) < 0));
+        return { md: msg, actions: sorted.slice(0, 12).map((t) => ({ kind: 'write', label: t.name, icon: 'file', request: 'write ' + (topic ? 'about ' + topic : 'a document'), opts: { type: t.id } })) };
+    }
+    Lib.writeFlow = (text, extra) => {
+        const LW = root.LibWrite; if (!LW || !LW.ready()) return null;
+        let m = AGAIN.exec(text); if (lastWrite && m && !(LW.looksLikeWrite(text) && !/^\s*(another|again|redo|rewrite|different|a different)\b/i.test(text))) {
+            const w = m[1].toLowerCase(), o = Object.assign({}, lastWrite.opts, { seed: ((lastWrite.opts.seed || 0) + 1) });
+            if (w === 'shorter') o.length = 'short'; else if (w === 'longer') o.length = 'long'; else if (/formal/.test(w) && !/in/.test(w)) o.tone = 'formal'; else if (/friendlier|casual/.test(w)) o.tone = 'friendly';
+            return writeDoc(lastWrite.request, o);
+        }
+        if (LW.looksLikeWrite(text)) return writeDoc(text, extra);
+        return null;
+    };
 
     // ---------- /guide: browse the styles by category ----------
     const guideCache = new Map();
@@ -175,12 +213,28 @@
             else if (a.kind === 'insert') { if (o.insert) { o.insert(a.text); UI.toast('Inserted!'); } else { try { navigator.clipboard.writeText(a.text); UI.toast('Copied! Paste it in a page.'); } catch (e) { /* no clipboard */ } } }
             else if (a.kind === 'chips') { if (o.chips) o.chips(a.style); else UI.toast('Open a page in edit mode and press Chips.'); }
             else if (a.kind === 'ask') send(a.text);
+            else if (a.kind === 'write') { add('me', h('div', { class: 'libmsg', text: a.label })); say(writeDoc(a.request, a.opts)); }
+            else if (a.kind === 'page') { if (!FB.createPage) { UI.toast('Open Flowbin to make a page.'); return; } const p = FB.createPage({ title: a.title, body: a.text }); UI.toast('Made a page!'); if (UI.go) UI.go('#/p/' + p.id); }
         };
-        const say = (r) => { const body = h('div', { class: 'libmsg kd-doc' }); UI.kd(body, r.md); if (r.guide != null) body.append(guideEl((n) => send(n), r.guide)); const acts = r.actions && r.actions.length ? h('div', { class: 'libact' }, r.actions.filter((a) => a.kind !== 'chips' || o.chips).map((a) => h('button', { class: 'btn sm', onclick: () => act(a) }, ico(a.icon || 'check'), a.label))) : null; const bub = add('lib', h('div', { class: 'libcol' }, body, acts)); bub.classList.add('in'); if (r.guide != null) setTimeout(() => { log.scrollTop = bub.offsetTop - 6; }, 30); };
+        const docCard = (d) => {
+            const prev = h('div', { class: 'libdoc-b kd-doc' }); UI.kd(prev, d.md);
+            const refine = [['Shorter', { length: 'short' }], ['Longer', { length: 'long' }], ['More formal', { tone: 'formal' }], ['Friendlier', { tone: 'friendly' }], ['Another take', { seed: (d.opts.seed || 0) + 1 }]];
+            const types = h('select', { class: 'libtype', 'aria-label': 'Change the kind of document', title: 'Change the kind of document' }, h('option', { value: '' }, 'Change type...'), root.LibWrite.types().map((t) => h('option', { value: t.id }, t.name)));
+            types.addEventListener('change', () => { if (types.value) { const id = types.value; const nm = root.LibWrite.types().find((t) => t.id === id).name; add('me', h('div', { class: 'libmsg', text: 'As a ' + nm.toLowerCase() })); say(writeDoc(d.request, Object.assign({}, d.opts, { type: id }))); } });
+            const bar = h('div', { class: 'libact libdoc-act' },
+                h('button', { class: 'btn sm', onclick: () => act({ kind: 'insert', text: d.md }) }, ico('plus'), 'Insert'),
+                h('button', { class: 'btn sm', onclick: () => act({ kind: 'copy', text: d.md }) }, ico('copy'), 'Copy Keydown'),
+                FB.createPage ? h('button', { class: 'btn sm', onclick: () => act({ kind: 'page', title: d.title, text: d.md }) }, ico('file-plus'), 'Make a page') : null);
+            const bar2 = h('div', { class: 'libact libdoc-act' }, refine.map(([l, ex]) => h('button', { class: 'libchip', onclick: () => { add('me', h('div', { class: 'libmsg', text: l })); say(writeDoc(d.request, Object.assign({}, d.opts, ex, ex.seed ? {} : { seed: (d.opts.seed || 0) + 1 }))); } }, l)), types);
+            return h('div', { class: 'libdoc' }, h('div', { class: 'libdoc-h' }, h('b', { text: d.typeName }), h('small', { text: d.words + ' words, ' + d.placeholders + ' yellow chips to fill in' })), prev, bar, bar2);
+        };
+        const say = (r) => { const body = h('div', { class: 'libmsg kd-doc' }); UI.kd(body, r.md); if (r.guide != null) body.append(guideEl((n) => send(n), r.guide)); const acts = r.actions && r.actions.length ? h('div', { class: 'libact' }, r.actions.filter((a) => a.kind !== 'chips' || o.chips).map((a) => h('button', { class: 'btn sm', onclick: () => act(a) }, ico(a.icon || 'check'), a.label))) : null; const card = r.doc ? docCard(r.doc) : null; const bub = add('lib', h('div', { class: 'libcol' }, body, card, acts)); bub.classList.add('in'); if (r.guide != null) setTimeout(() => { log.scrollTop = bub.offsetTop - 6; }, 30); };
         const send = async (text) => {
             text = String(text || inp.value).trim(); if (!text) return; inp.value = ''; add('me', h('div', { class: 'libmsg', text })); sug.style.display = 'none';
             const dots = add('lib', h('div', { class: 'libdots', 'aria-label': 'Lib is thinking' }, h('i'), h('i'), h('i')));
-            await Lib.train(); await new Promise((r) => setTimeout(r, 380 + Math.min(500, text.length * 8))); dots.remove(); say(reply(text));
+            await Lib.train(); let wr = null;
+            if (Lib.wantsWrite(text)) { try { await Lib.ensureWriter(); wr = Lib.writeFlow(text); } catch (e) { wr = { md: 'I could not load my writing model just now (' + (e && e.message || e) + '). Check your connection and try again!', actions: [] }; } }
+            await new Promise((r) => setTimeout(r, 380 + Math.min(500, text.length * 8))); dots.remove(); say(wr || reply(text));
         };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
         const form = h('div', { class: 'libin' }, inp, h('button', { class: 'btn libgo', onclick: () => send() }, ico('send'), 'Ask'));
@@ -189,7 +243,7 @@
         // first time: Lib studies Keydown, then says hello
         const study = h('div', { class: 'libstudy' }, h('b', { text: 'Lib is studying Keydown...' }), h('div', { class: 'gbar' }, h('i')), h('small', { class: 'muted', text: 'Reading the guide' }));
         if (!index) { sug.style.display = 'none'; add('lib', study); let done = 0; const total = 22; Lib.train((t) => { done++; study.querySelector('i').style.width = Math.min(100, Math.round(done / total * 100)) + '%'; study.lastChild.textContent = t; }).then(() => { study.closest('.libb').remove(); greet(); }); } else greet();
-        function greet() { say({ md: 'Hi, I am **Lib**! I have studied **' + index.styles + ' chip styles** and **' + index.topics + ' Keydown topics**. Ask me by name (*Gel Bubble Chip*), by syntax (`#C#text#`) or by topic (*how do I make a heading*).', actions: [] }); sug.style.display = ''; setTimeout(() => inp.focus(), 50); }
+        function greet() { say({ md: 'Hi, I am **Lib**! I have studied **' + index.styles + ' chip styles** and **' + index.topics + ' Keydown topics**. Ask me by name (*Gel Bubble Chip*), by syntax (`#C#text#`) or by topic (*how do I make a heading*). I can also **write documents** like plans, notes, guides and letters!', actions: [] }); sug.style.display = ''; setTimeout(() => inp.focus(), 50); }
         el.send = send; return el;
     };
     UI.askLib = (o) => { const chat = UI.libChat(o); const m = UI.modal('Ask Lib', chat, { wide: true, nofocus: true }); m.box.classList.add('libmodal'); return m; };
@@ -209,6 +263,8 @@
         if (e.isContentEditable) {
             if (lastRange) { const s = getSelection(); s.removeAllRanges(); s.addRange(lastRange); }
             // in a visual Keydown document the chip is drawn right away (typing the same text would be converted live, but pasted text is not)
+            // a whole document (several lines): the visual editor draws it the way a .kd file opens
+            if (/\n/.test(text) && root.kdDoc && root.kdDoc.toEditorHtml) { const rg = lastRange ? lastRange.cloneRange() : null; root.kdDoc.toEditorHtml(text).then((doc) => { e.focus(); if (rg) { const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); } document.execCommand('insertHTML', false, doc); e.dispatchEvent(new Event('input', { bubbles: true })); }); return true; }
             let html = ''; try { if (root.kdDoc && root.kdDoc.inlineHtml && !/\n/.test(text)) html = root.kdDoc.inlineHtml(text); } catch (x) { html = ''; }
             if (html && /^</.test(html) && html !== text) document.execCommand('insertHTML', false, html + '\u200b'); else document.execCommand('insertText', false, text);
             return true;
