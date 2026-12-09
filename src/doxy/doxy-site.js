@@ -8,7 +8,7 @@
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'page';
     const KEY = () => 'doxy_site_cfg_' + ((root.RadiiFile && root.RadiiFile.id) || 'main');
-    const DEFAULTS = { name: 'My Docs', tagline: 'Documentation made with Doxy', accent: '#0f766e', theme: 'auto', logo: '', footer: '', nav: {}, hidden: {} };
+    const DEFAULTS = { name: 'My Docs', tagline: 'Documentation made with Doxy', accent: '#00b8d9', theme: 'dark', logo: '', footer: '', nav: {}, hidden: {} };
     Doxy.config = () => { let c = {}; try { c = JSON.parse(localStorage.getItem(KEY()) || '{}'); } catch (e) { c = {}; } return Object.assign({}, DEFAULTS, c, { nav: Object.assign({}, c.nav || {}), hidden: Object.assign({}, c.hidden || {}) }); };
     Doxy.saveConfig = (c) => { try { localStorage.setItem(KEY(), JSON.stringify(c)); } catch (e) { /* storage full */ } };
     const toast = (t) => { try { root.OfficeShell.toast(t); } catch (e) { /* no shell */ } };
@@ -31,6 +31,7 @@
         try { html = await kdDoc.toEditorHtml(p.src); } catch (e) { html = ''; }
         if (!html || typeof html !== 'string') html = '<p>' + esc(p.src) + '</p>';
         const d = document.createElement('div'); d.innerHTML = html;
+        try { if (window.KeydownNext && KeydownNext.apply) KeydownNext.apply(d, { editing: false }); } catch (e) { /* the blocks stay as text */ }   // callouts, cards, tabs and the other document blocks
         d.querySelectorAll('script, style, link, iframe, object, embed').forEach((n) => n.remove());
         d.querySelectorAll('*').forEach((n) => { n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); [...n.attributes].forEach((a) => { if (/^on/i.test(a.name)) n.removeAttribute(a.name); }); });
         const heads = []; const ids = new Set();
@@ -40,40 +41,49 @@
         return { html: d.innerHTML, heads: heads.filter((h) => h.text !== p.title), classes, text: d.textContent.replace(/\s+/g, ' ').trim() };
     }
     // only the Keydown rules that these pages use (plus the keyframes they point at)
-    function usedCss(classes) {
+    // top-level comma split for selectors (a comma inside :not(a, b) does not split)
+    const splitSel = (sel) => { const out = []; let d = 0, cur = ''; for (const ch of sel) { if (ch === '(' || ch === '[') d++; if (ch === ')' || ch === ']') d--; if (ch === ',' && d === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; };
+    // only the Keydown rules that these pages use (plus the keyframes they point at). prefix 'html.dk ' turns a Dark Keydown sheet into the dark-theme layer.
+    function usedFrom(sheets, classes, prefix) {
         const names = [...classes]; if (!names.length) return '';
         const re = new RegExp('\\.(?:' + names.map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\w-])'); const out = []; const frames = new Set();
-        const walk = (rules, wrap) => { for (const r of rules) {
-            if (r.type === 1) { if (re.test(r.selectorText) || r.selectorText === ':root') { const t = r.cssText; out.push(wrap ? wrap + '{' + t + '}' : t); const m = /animation(?:-name)?:\s*([^;}]*)/g; let a; while ((a = m.exec(t))) a[1].split(/[\s,]+/).forEach((w) => w && frames.add(w)); } }
-            else if (r.type === 4 || r.type === 12) { const inner = []; const before = out.length; walk(r.cssRules, null); const added = out.splice(before); if (added.length) out.push((r.type === 4 ? '@media ' + r.conditionText : '@supports ' + r.conditionText) + '{' + added.join('\n') + '}'); }
+        const walk = (rules) => { for (const r of rules) {
+            if (r.type === 1) { if (re.test(r.selectorText) || (!prefix && r.selectorText === ':root')) { const t = prefix ? splitSel(r.selectorText).map((x) => prefix + x).join(', ') + ' { ' + r.style.cssText + ' }' : r.cssText; out.push(t); const m = /animation(?:-name)?:\s*([^;}]*)/g; let a; while ((a = m.exec(r.style.cssText))) a[1].split(/[\s,]+/).forEach((w) => w && frames.add(w)); } }
+            else if (r.type === 4 || r.type === 12) { const before = out.length; walk(r.cssRules); const added = out.splice(before); if (added.length) out.push((r.type === 4 ? '@media ' + r.conditionText : '@supports ' + r.conditionText) + '{' + added.join('\n') + '}'); }
         } };
-        for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } if (!rules) continue; const href = sh.href || ''; if (href && !/keydown|unique-styles|annotate|packs|style\.css/.test(href)) continue; walk(rules, null); }
-        for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } if (!rules) continue; for (const r of rules) if (r.type === 7 && frames.has(r.name)) out.push(r.cssText); }
+        for (const sh of sheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } if (!rules) continue; const href = sh.href || ''; if (href && !/keydown|unique-styles|annotate|packs|style\.css/.test(href)) continue; walk(rules); }
+        for (const sh of sheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } if (!rules) continue; for (const r of rules) if (r.type === 7 && frames.has(r.name)) out.push(r.cssText); }
         return out.join('\n');
+    }
+    const usedCss = (classes) => usedFrom([...document.styleSheets], classes, '');
+    // Dark Keydown: the same styles from the dark sheets (their fades go to white instead of see-through), used on the dark theme
+    async function darkSheets() {
+        const out = []; for (const f of ['dark/keydown.css', 'dark/annotate-hl.css']) { try { const t = await (await fetch(f)).text(); const sh = new CSSStyleSheet(); sh.replaceSync(t); out.push(sh); } catch (e) { /* that sheet is skipped */ } } return out;
     }
 
     // ---------- the site itself ----------
     const SITE_CSS = (accent) => `
-:root{--ac:${accent};--bg:#f7f9fb;--panel:#fff;--text:#16202a;--muted:#5d6b78;--line:#dde4ea;--code:#eef2f5}
-html.dk{--bg:#0e1317;--panel:#141b21;--text:#e4ecf1;--muted:#93a4b1;--line:#26323c;--code:#1b252d}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-a{color:var(--ac)}a:hover{text-decoration:underline}
-.dx-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 18px;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.dx-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--text);text-decoration:none}.dx-brand img{height:28px;width:auto}.dx-brand small{font-weight:500;color:var(--muted);font-size:13px}
-.dx-grow{flex:1}.dx-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer}.dx-btn:hover{border-color:var(--ac)}
-.dx-search{position:relative}.dx-search input{width:min(260px,40vw);border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px}.dx-search input:focus{outline:2px solid color-mix(in srgb,var(--ac) 55%,transparent);border-color:var(--ac)}
-.dx-res{position:absolute;right:0;top:calc(100% + 6px);width:min(380px,92vw);max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.25);display:none;padding:6px}.dx-res.on{display:block}.dx-res a{display:block;padding:8px 10px;border-radius:10px;color:var(--text);text-decoration:none}.dx-res a:hover,.dx-res a.on{background:color-mix(in srgb,var(--ac) 12%,transparent)}.dx-res b{display:block}.dx-res small{color:var(--muted)}
-.dx-wrap{display:grid;grid-template-columns:260px minmax(0,1fr) 220px;gap:28px;max-width:1320px;margin:0 auto;padding:24px 18px 60px}
-.dx-nav{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding-right:6px}.dx-nav h4{margin:18px 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.dx-nav h4:first-child{margin-top:0}
-.dx-nav a{display:block;padding:6px 12px;border-radius:10px;color:var(--text);text-decoration:none;font-size:15px}.dx-nav a:hover{background:color-mix(in srgb,var(--ac) 10%,transparent)}.dx-nav a[aria-current]{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac);font-weight:700}
-.dx-main{min-width:0}.dx-card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px 34px}.dx-card>h1.dx-title{margin:0 0 6px;font-size:34px;line-height:1.2;letter-spacing:-.02em}.dx-card img{max-width:100%}.dx-card pre,.dx-card code{font-family:ui-monospace,Menlo,Consolas,monospace}.dx-card pre{background:var(--code);border-radius:12px;padding:14px;overflow:auto}
-.dx-card table{border-collapse:collapse;max-width:100%;display:block;overflow:auto}.dx-card th,.dx-card td{border:1px solid var(--line);padding:7px 12px}
-.dx-toc{position:sticky;top:70px;align-self:start;font-size:14px}.dx-toc h4{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.dx-toc a{display:block;padding:3px 0;color:var(--muted);text-decoration:none}.dx-toc a:hover{color:var(--ac)}.dx-toc .l3{padding-left:14px}
-.dx-pn{display:flex;gap:12px;justify-content:space-between;margin-top:22px}.dx-pn a{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 16px;color:var(--text);text-decoration:none}.dx-pn a:hover{border-color:var(--ac)}.dx-pn small{display:block;color:var(--muted)}.dx-pn .nx{text-align:right}
-.dx-foot{text-align:center;color:var(--muted);font-size:14px;padding:26px 18px 40px}
-.dx-menu{display:none}
-@media(max-width:1000px){.dx-wrap{grid-template-columns:minmax(0,1fr)}.dx-toc{display:none}.dx-nav{position:fixed;left:0;top:56px;bottom:0;width:280px;background:var(--panel);border-right:1px solid var(--line);padding:16px;transform:translateX(-102%);transition:transform .2s;z-index:30;max-height:none}html.nv .dx-nav{transform:none}.dx-menu{display:inline-block}.dx-card{padding:22px 18px}}
-@media print{.dx-top,.dx-nav,.dx-toc,.dx-pn,.dx-foot{display:none}.dx-wrap{display:block}.dx-card{border:0;padding:0}}
+:root{--ac:${accent};--ac2:#ff9b3d;--bg:#f1fafc;--panel:#ffffff;--panel2:#e6f5f8;--text:#12353f;--muted:#52808c;--head:#062a33;--line:#cfe6ec;--code:#eef6f8;--soft:color-mix(in srgb,var(--ac) 12%,transparent);--side:290px;--toc:240px;--top:60px;color-scheme:light}
+html.dk{--bg:#04282f;--panel:#073a47;--panel2:#0a4959;--text:#d6f4fa;--muted:#8cc3d0;--head:#eefcff;--line:rgba(111,231,255,.22);--code:#032229;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--top) + 18px)}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 'Inter','Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.dx-top{position:fixed;inset:0 0 auto 0;height:var(--top);z-index:50;display:flex;align-items:center;gap:14px;padding:0 22px;background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--ac2)}
+.dx-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;letter-spacing:-.01em;color:var(--head);text-decoration:none}.dx-brand img{height:34px;width:auto;display:block}.dx-brand small{font-weight:600;color:var(--muted);font-size:.8rem;border-left:1px solid var(--line);padding-left:10px}
+.dx-grow{flex:1}.dx-btn{display:grid;place-items:center;min-width:38px;height:38px;padding:0 11px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:600 14px inherit;cursor:pointer}.dx-btn:hover{color:var(--text);border-color:var(--ac)}
+.dx-search{position:relative}.dx-search input{width:min(280px,38vw);height:38px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:0 14px;font:inherit;font-size:14px}.dx-search input::placeholder{color:var(--muted)}.dx-search input:focus{outline:0;border-color:var(--ac)}
+.dx-res{position:absolute;right:0;top:calc(100% + 8px);width:min(400px,92vw);max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.35);display:none;padding:6px}.dx-res.on{display:block}.dx-res a{display:block;padding:8px 10px;border-radius:10px;color:var(--text)}.dx-res a:hover{background:var(--soft);text-decoration:none}.dx-res small{display:block;color:var(--muted);font-size:12px}.dx-res p{margin:8px;color:var(--muted)}
+.dx-wrap{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--toc);max-width:1560px;margin:0 auto;padding-top:var(--top);min-height:100vh}
+.dx-nav{position:sticky;top:var(--top);height:calc(100vh - var(--top));overflow-y:auto;padding:22px 14px 40px 22px;border-right:1px solid var(--line);scrollbar-width:thin;align-self:start}.dx-nav h4{margin:20px 0 6px 10px;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:800}.dx-nav h4:first-child{margin-top:0}
+.dx-nav a{display:block;padding:6px 10px;margin:1px 0;border-radius:10px;color:var(--text);font-size:.93rem;line-height:1.35}.dx-nav a:hover{background:var(--soft);text-decoration:none}.dx-nav a[aria-current],.dx-nav a.on{background:var(--soft);color:var(--ac);font-weight:700;box-shadow:inset 3px 0 var(--ac)}
+.dx-main{min-width:0;padding:34px clamp(18px,4vw,56px) 80px}.dx-card{max-width:820px;margin:0 auto}.dx-card>h1.dx-title{margin:0 0 18px;font-size:2.1rem;line-height:1.2;letter-spacing:-.02em;color:var(--head);padding-bottom:14px;border-bottom:1px solid var(--line)}.dx-card img{max-width:100%}
+.dx-card h1,.dx-card h2,.dx-card h3,.dx-card h4,.dx-card [class^=header-]{color:var(--head)!important;border-image:none}.dx-card h2{margin-top:2em;padding-bottom:6px;border-bottom:1px solid var(--line)}.dx-card pre,.dx-card code{background:var(--code);border-radius:8px}.dx-card code{padding:1px 6px;font-size:.92em}.dx-card pre{padding:14px 16px;overflow:auto}.dx-card pre code{padding:0;background:none}
+.dx-card table{border-collapse:collapse;max-width:100%;display:block;overflow:auto}html.dk .rt-table{--rt-line:rgba(111,231,255,.32);--rt-ink:#d6f4fa;--rt-head:#0b5568;--rt-head-ink:#eefcff;--rt-row:#073a47;--rt-alt:#0a4556}.dx-card code{color:inherit}.dx-card th,.dx-card td{border:1px solid var(--line);padding:7px 12px}.dx-card blockquote{border-left:3px solid var(--ac);margin:1em 0;padding:.2em 1em;color:var(--muted)}
+.dx-toc{position:sticky;top:var(--top);height:calc(100vh - var(--top));overflow-y:auto;padding:34px 18px 40px 6px;font-size:.86rem;scrollbar-width:thin;align-self:start}.dx-toc h4{margin:0 0 8px;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}.dx-toc a{display:block;padding:3px 0 3px 10px;color:var(--muted);border-left:2px solid var(--line);line-height:1.35}.dx-toc a:hover{color:var(--text);text-decoration:none}.dx-toc a.on{color:var(--ac);border-color:var(--ac)}.dx-toc a.l3{padding-left:22px;font-size:.82rem}
+.dx-pn{display:flex;gap:12px;justify-content:space-between;max-width:820px;margin:38px auto 0}.dx-pn a{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 16px;color:var(--text);text-decoration:none}.dx-pn a:hover{border-color:var(--ac)}.dx-pn small{display:block;color:var(--muted);font-size:.78rem}.dx-pn a.nx{text-align:right}
+.dx-foot{text-align:center;color:var(--muted);font-size:14px;padding:26px 18px 40px;border-top:1px solid var(--line)}.dx-menu{display:none}
+@media(max-width:1100px){.dx-wrap{grid-template-columns:var(--side) minmax(0,1fr)}.dx-toc{display:none}}
+@media(max-width:820px){.dx-wrap{grid-template-columns:minmax(0,1fr)}.dx-menu{display:grid}.dx-nav{position:fixed;left:0;top:var(--top);bottom:0;width:290px;z-index:40;background:var(--bg);transform:translateX(-102%);transition:transform .2s}.dx-nav.nv{transform:none}}
+@media print{.dx-top,.dx-nav,.dx-toc,.dx-pn,.dx-foot{display:none}.dx-wrap{display:block;padding:0}.dx-main{padding:0}}
 `;
     const SITE_JS = `
 (function(){var d=document,h=d.documentElement,K='doxy-theme';function ap(t){var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);h.classList.toggle('dk',dark)}
@@ -112,7 +122,7 @@ var spa=window.DOXY_SPA;if(spa){var show=function(){var id=(location.hash||'#ind
         const cfg = Doxy.config(); const all = Doxy.pages(); const pages = all.filter((p) => !p.hidden); if (!pages.length) throw new Error('Write at least one page first!');
         const rendered = new Map(); const classes = new Set(); const search = [];
         for (const p of pages) { const r = await renderPage(p); rendered.set(p, r); r.classes.forEach((c) => classes.add(c)); search.push({ t: p.title, u: mode === 'spa' ? '#' + p.slug : (p.slug === 'index' ? 'index.html' : p.slug + '.html'), x: r.text.slice(0, 1800) }); }
-        const css = SITE_CSS(cfg.accent) + '\n/* Keydown styles used by these pages */\n' + usedCss(classes) + '\n' + (await darkBlocks());
+        const css = SITE_CSS(cfg.accent) + '\n/* Keydown styles used by these pages */\n' + usedCss(classes) + '\n/* Dark Keydown for the dark theme */\n' + usedFrom(await darkSheets(), classes, 'html.dk ') + '\n' + (await darkBlocks());
         rendered.css = css; rendered.search = search;
         if (mode === 'spa') return { 'index.html': shell(cfg, pages, pages[0], 'spa', rendered) };
         const files = { 'doxy.css': css, 'doxy.js': SITE_JS, 'search.js': 'window.DOXY_SEARCH=' + JSON.stringify(search) + ';', '.nojekyll': '', 'README.txt': 'This documentation site was made with Doxy (radii-office.com/doxy).\nIt is plain HTML, CSS and JavaScript: upload this whole folder to GitHub Pages, Netlify, Cloudflare Pages or any web host.\nOpen index.html to see it locally.\n' };

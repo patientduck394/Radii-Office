@@ -7643,11 +7643,12 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 
 /* Double Marker ++R##text++ */
 .gel-hxdouble-chip {
+  --hx-m1: color-mix(in srgb, var(--ae-c) 36%, var(--hx-w1)); --hx-m2: color-mix(in srgb, var(--ae-c) 60%, var(--hx-w1));
   padding: 3px 10px; border-radius: 4px;
   background:
-    linear-gradient(var(--hx-c36), var(--hx-c36)) 0 0 / calc(100% - 5px) 66% no-repeat,
-    linear-gradient(var(--hx-c36), var(--hx-c36)) 100% 100% / calc(100% - 5px) 66% no-repeat,
-    linear-gradient(var(--hx-w1), var(--hx-w1));
+    linear-gradient(var(--hx-m2), var(--hx-m2)) 5px 34% / calc(100% - 10px) 32% no-repeat,
+    linear-gradient(var(--hx-m1), var(--hx-m1)) 0 0 / calc(100% - 5px) 66% no-repeat,
+    linear-gradient(var(--hx-m1), var(--hx-m1)) 100% 100% / calc(100% - 5px) 66% no-repeat;
 }
 
 /* Ink Bleed ++R..text++ */

@@ -182,7 +182,29 @@
         if (!on || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'a') return; const g = groups[cur]; if (!g || !g.els.length) return;
         e.preventDefault(); const r = document.createRange(); r.setStartBefore(g.els[0]); r.setEndAfter(g.els[g.els.length - 1]); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
     }, true);
+    // a brand new Doxy document starts as a small, real documentation site (like docs.radii-office.com): home, getting started, guides, reference, FAQ
+    const STARTER = [
+        '# Welcome', '', 'This is your documentation site. Every **page** of this document is a page of the site: a page break starts the next page. The sidebar, search, dark mode and the table of contents are made for you!', '',
+        '::tip New here?', 'Click any page in the sidebar to edit it. Use **Page source** to see the Keydown text of just that page, and **Export Site** in the Site tab to get a ZIP you can host anywhere.', '::end', '',
+        '## What you get', '', '- A sidebar that groups your pages into sections', '- Search that finds words on every page', '- Light and dark themes (dark is the default)', '- Keydown styles: chips, callouts, tables, code and more', '',
+        '::pagebreak', '',
+        '# Getting started', '', 'Follow these steps to publish your first documentation site.', '', '## Write your pages', '', '1. Add a page with **+ New page** in the sidebar', '2. Start it with a heading, that heading becomes the page title', '3. Write in Keydown, try a table or a callout', '',
+        '## Publish it', '', '1. Open the **Site** tab and choose **Export Site (ZIP)**', '2. Unzip the file and upload the folder to GitHub Pages, Netlify or Cloudflare Pages', '3. Share the link', '',
+        '::pagebreak', '',
+        '# Guides', '', 'Short guides for common tasks.', '', '## Group pages into sections', '', 'Open **Navigation** in the Site tab and give pages the same section name to group them in the sidebar.', '',
+        '## Style your site', '', 'Use **Site Settings** to set the name, tagline, logo and accent color.', '', '| Setting | What it does |', '| --- | --- |{flat}', '| Site name | Shown in the top bar |', '| Accent color | Links, the active page and highlights |', '| Theme | Dark, light or follow the visitor |', '',
+        '::pagebreak', '',
+        '# Reference', '', 'Look-up information goes here: options, commands, keyboard shortcuts.', '', '## Keyboard shortcuts', '', '| Shortcut | Action |', '| --- | --- |{flat}', '| `/` | Focus the search box |', '| `Ctrl K` | Focus the search box |', '',
+        '```', 'npm install my-project', '```', '',
+        '::pagebreak', '',
+        '# FAQ', '', '## Can I host the site anywhere?', '', 'Yes. The export is plain HTML, CSS and JavaScript, so any static host works.', '', '## Does it work offline?', '', 'Open the exported index.html, the whole site works from the files.', '',
+    ].join('\n');
+    async function maybeStarter() {
+        try { if (localStorage.getItem('doxy_starter_done')) return; } catch (e) { return; }
+        const t = (ed.textContent || '').trim(); if (t.length > 0 || ed.querySelector('img,table,.kd-pagebreak')) { try { localStorage.setItem('doxy_starter_done', '1'); } catch (e) { /* ok */ } return; }
+        const nodes = await htmlNodes(STARTER); building = true; ed.innerHTML = ''; nodes.forEach((n) => ed.appendChild(n)); building = false; touch(); try { localStorage.setItem('doxy_starter_done', '1'); } catch (e) { /* ok */ }
+    }
     // after opening a document that has no page break the whole text is one page
-    setTimeout(() => { let want = true; try { want = localStorage.getItem(LS) !== '0'; } catch (e) { /* on */ } if (want) enable(); }, 900);
+    setTimeout(async () => { await maybeStarter(); let want = true; try { want = localStorage.getItem(LS) !== '0'; } catch (e) { /* on */ } if (want) enable(); }, 900);
     addEventListener('resize', () => { if (on && innerWidth < 900) disable(); });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -221,11 +221,12 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
     const ftoks = (t) => toks(t).filter((w) => !FSTOP.has(w) && w.length > 1).map(stem);
     LW.loadFacts = (url) => floading || (floading = fetch(url).then((r) => { if (!r.ok) throw new Error('facts ' + r.status); return r.json(); }).then((j) => { F = j; return LW; }));
     LW.factsReady = () => !!F;
-    LW.fact = (q) => {
-        if (!F) return null; const Q = [...new Set(ftoks(q))]; if (!Q.length) return null; const w = (t) => F.idf[t] || 0.6, QW = Q.reduce((a, t) => a + w(t), 0);
-        let best = null; F.items.forEach((it, i) => it.p.forEach((P) => { if (!P.length) return; const S = new Set(P); let m = 0, mc = 0; Q.forEach((t) => { if (S.has(t)) { m += w(t); mc++; } }); if (!mc) return; const PW = P.reduce((a, t) => a + w(t), 0), sc = m / Math.sqrt(QW * PW); if (!best || sc > best.score) best = { score: sc, i, mc, need: P.length }; }));
+    LW.fact = (q0, skip) => {
+        if (!F) return null; const q = LW.fixTypos ? LW.fixTypos(q0) : q0; const Q = [...new Set(ftoks(q))]; if (!Q.length) return null; const w = (t) => F.idf[t] || 0.6, QW = Q.reduce((a, t) => a + w(t), 0);
+        let best = null; F.items.forEach((it, i) => it.p.forEach((P) => { if (!P.length || (skip && skip.indexOf(i) >= 0)) return; const S = new Set(P); let m = 0, mc = 0; Q.forEach((t) => { if (S.has(t)) { m += w(t); mc++; } }); if (!mc) return; const PW = P.reduce((a, t) => a + w(t), 0), sc = m / Math.sqrt(QW * PW); if (!best || sc > best.score) best = { score: sc, i, mc, need: P.length }; }));
         if (!best || best.score < 0.55 || (best.mc < 2 && best.need > 1)) return null; return { a: F.items[best.i].a, score: best.score, i: best.i };
     };
+    LW.factQuestion = (i) => { if (!F || !F.items[i]) return ''; const w = F.items[i].q; return w || ''; };
     LW.randomFact = (seed) => (F ? F.items[(seed >>> 0) % F.items.length].a : null);
     // a general-knowledge question (not about Keydown, Radii Office or writing a document)?
     const KDISH = /\b(chip|chips|style|styles|syntax|keydown|heading|headings|table|tables|list|lists|bold|italic|link|links|image|code|callout|badge|color|colour|tag|tags|mark|marks|highlight|highlighter|underline|flowbin|writeout|doxy|phosphor|pally|vida|app|apps|radii|gel|aero|jelly|bubble|orb|rim|wobble|toast|divider|checklist|footnote|quote|block|blocks|document|doc|page|template|markdown|font|emoji|icon|shortcut|ctrl|lib|imbuer|amber|inkpath|peeker|omicron|suave|plume|bitlang|opendb)\b/i;
@@ -238,6 +239,91 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
         if (!/^\s*(please |kindly |can you |could you |would you |help me |i need |i want |i would like |i'd like |let's |lets )?(write|draft|create|make|prepare|put together|generate|compose|build|produce|give me|plan|outline|summari[sz]e|compare)\b/i.test(q) && !/^\s*(a|an|my|the)\s+(readme|changelog|cover letter|press release|faq)\b/i.test(q)) return false;
         return M.docwords.some((w) => low.indexOf(' ' + w + ' ') >= 0);
     };
+
+    // ---------- 6. small helpers that make Lib smarter: arithmetic, unit conversion, dates, typo-tolerant facts, summaries ----------
+    // calculator: a tiny safe parser (no eval)
+    function evalMath(src) {
+        let i = 0; const s = src.replace(/\s+/g, '');
+        const num = () => { const m = /^(\d+(?:\.\d+)?|\.\d+)/.exec(s.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0]); };
+        const atom = () => {
+            if (s[i] === '(') { i++; const v = add(); if (s[i] !== ')') throw 0; i++; return v; }
+            if (s[i] === '-') { i++; return -pow(); } if (s[i] === '+') { i++; return pow(); }
+            const f = /^(sqrt|cbrt|abs|round|floor|ceil)\(/.exec(s.slice(i)); if (f) { i += f[1].length + 1; const v = add(); if (s[i] !== ')') throw 0; i++; return Math[f[1]](v); }
+            if (s.slice(i, i + 2) === 'pi') { i += 2; return Math.PI; }
+            return num();
+        };
+        const post = () => { let v = atom(); while (s[i] === '%' && !/^[\d(]/.test(s[i + 1] || '')) { i++; v /= 100; } return v; };
+        const pow = () => { const b = post(); if (s[i] === '^') { i++; return Math.pow(b, pow()); } return b; };
+        const mul = () => { let v = pow(); while (s[i] === '*' || s[i] === '/' || (s[i] === '%' && /^[\d(]/.test(s[i + 1] || ''))) { const o = s[i++]; const r = pow(); v = o === '*' ? v * r : o === '/' ? v / r : v % r; } return v; };
+        const add = () => { let v = mul(); while (s[i] === '+' || s[i] === '-') { const o = s[i++]; const r = mul(); v = o === '+' ? v + r : v - r; } return v; };
+        const v = add(); if (i !== s.length || !isFinite(v)) throw 0; return v;
+    }
+    const fmtNum = (v) => { if (Number.isInteger(v) && Math.abs(v) < 1e15) return v.toLocaleString('en-US'); const r = +v.toPrecision(10); return Math.abs(r) >= 1e15 || (Math.abs(r) < 1e-6 && r !== 0) ? r.toExponential(6) : r.toLocaleString('en-US', { maximumFractionDigits: 8 }); };
+    LW.calc = (q) => {
+        let t = ' ' + String(q).toLowerCase().replace(/[?=!]+/g, ' ').replace(/,(?=\d{3}\b)/g, '') + ' ';
+        t = t.replace(/\b(what is|what's|whats|calculate|compute|solve|how much is|how many is|work out|evaluate|equals?|tell me)\b/g, ' ').replace(/\bplus\b/g, '+').replace(/\bminus\b/g, '-').replace(/\b(times|multiplied by)\b/g, '*').replace(/\b(divided by|over)\b/g, '/').replace(/\bto the power of\b/g, '^').replace(/\bsquared\b/g, '^2').replace(/\bcubed\b/g, '^3').replace(/\bsquare root of\s*(\d+(?:\.\d+)?)/g, 'sqrt($1)').replace(/\bsqrt\s*(\d+(?:\.\d+)?)/g, 'sqrt($1)').replace(/(\d)\s*x\s*(\d)/g, '$1*$2').replace(/\bmod\b/g, '%').replace(/(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)/g, '($1/100*$2)').replace(/\bpercent\b/g, '%').replace(/(\d)\s*×\s*(\d)/g, '$1*$2').replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, ' ').trim();
+        if (!/^[\d+\-*/^().%\sa-z]+$/.test(t) || t.length > 70 || !/\d/.test(t)) return null; const leftover = t.replace(/sqrt|cbrt|abs|round|floor|ceil|pi/g, ''); if (/[a-z]/.test(leftover)) return null; if (!/[+\-*/^%]|sqrt|cbrt|abs|round|floor|ceil/.test(t)) return null;
+        try { const v = evalMath(t); return { expr: t.replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\s+/g, ' '), value: v, text: fmtNum(v) }; } catch (x) { return null; }
+    };
+    const UNITS = { length: { m: 1, meter: 1, meters: 1, metre: 1, metres: 1, km: 1000, kilometer: 1000, kilometers: 1000, kilometre: 1000, kilometres: 1000, cm: 0.01, centimeter: 0.01, centimeters: 0.01, mm: 0.001, millimeter: 0.001, millimeters: 0.001, mi: 1609.344, mile: 1609.344, miles: 1609.344, ft: 0.3048, foot: 0.3048, feet: 0.3048, in: 0.0254, inch: 0.0254, inches: 0.0254, yd: 0.9144, yard: 0.9144, yards: 0.9144 }, mass: { kg: 1, kilogram: 1, kilograms: 1, kilo: 1, kilos: 1, g: 0.001, gram: 0.001, grams: 0.001, lb: 0.45359237, lbs: 0.45359237, pound: 0.45359237, pounds: 0.45359237, oz: 0.028349523, ounce: 0.028349523, ounces: 0.028349523, tonne: 1000, tonnes: 1000, stone: 6.35029318 }, volume: { l: 1, liter: 1, liters: 1, litre: 1, litres: 1, ml: 0.001, milliliter: 0.001, milliliters: 0.001, gal: 3.785411784, gallon: 3.785411784, gallons: 3.785411784, qt: 0.946352946, quart: 0.946352946, quarts: 0.946352946, cup: 0.2365882365, cups: 0.2365882365, tbsp: 0.0147867648, tsp: 0.0049289216 }, speed: { 'km/h': 1, kph: 1, kmh: 1, mph: 1.609344, 'm/s': 3.6, knot: 1.852, knots: 1.852 }, data: { b: 1, byte: 1, bytes: 1, kb: 1000, mb: 1e6, gb: 1e9, tb: 1e12 } };
+    const UNAME = { m: 'meters', km: 'kilometers', cm: 'centimeters', mm: 'millimeters', mi: 'miles', ft: 'feet', in: 'inches', yd: 'yards', kg: 'kilograms', g: 'grams', lb: 'pounds', oz: 'ounces', l: 'liters', ml: 'milliliters', gal: 'gallons', qt: 'quarts', cup: 'cups', 'km/h': 'km/h', mph: 'mph', 'm/s': 'm/s' };
+    const canon = (u) => { u = u.toLowerCase().replace(/\.$/, ''); const alias = { meter: 'm', meters: 'm', metre: 'm', metres: 'm', kilometer: 'km', kilometers: 'km', kilometre: 'km', kilometres: 'km', centimeter: 'cm', centimeters: 'cm', millimeter: 'mm', millimeters: 'mm', mile: 'mi', miles: 'mi', foot: 'ft', feet: 'ft', inch: 'in', inches: 'in', yard: 'yd', yards: 'yd', kilogram: 'kg', kilograms: 'kg', kilo: 'kg', kilos: 'kg', gram: 'g', grams: 'g', lbs: 'lb', pound: 'lb', pounds: 'lb', ounce: 'oz', ounces: 'oz', liter: 'l', liters: 'l', litre: 'l', litres: 'l', milliliter: 'ml', milliliters: 'ml', gallon: 'gal', gallons: 'gal', quart: 'qt', quarts: 'qt', cups: 'cup', kph: 'km/h', kmh: 'km/h', knots: 'knot', celsius: 'c', centigrade: 'c', fahrenheit: 'f', kelvin: 'k', '°c': 'c', '°f': 'f', degrees: '', degree: '' }; return alias[u] != null ? alias[u] : u; };
+    LW.convert = (q) => {
+        const t = String(q).toLowerCase().replace(/[?!]+/g, ' ').replace(/,/g, '').replace(/\s+/g, ' ').trim().replace(/\b(in|to|into)\s+(a|an|one)\s+/, '$1 1 ');
+        const m = /(?:convert\s+|how many\s+([a-z/°]+)\s+(?:are |is )?(?:in|there in)\s+)?(-?\d+(?:\.\d+)?)\s*(?:degrees?\s*)?([a-z°/]+)\s*(?:to|in|into|as|equals?)\s*(?:degrees?\s*)?([a-z°/]+)/.exec(t) || /how many\s+([a-z°/]+)\s+(?:are |is )?(?:in|there in)\s+(-?\d+(?:\.\d+)?)?\s*([a-z°/]+)/.exec(t);
+        if (!m) return null; let n, a, b;
+        if (m.length === 5) { n = parseFloat(m[2]); a = canon(m[3]); b = canon(m[4]); if (m[1] && !isNaN(n) && !m[0].startsWith('convert')) { b = canon(m[1]); } } else { n = m[2] != null ? parseFloat(m[2]) : 1; a = canon(m[3]); b = canon(m[1]); }
+        if (isNaN(n)) return null;
+        const temp = { c: 1, f: 1, k: 1 }; if (temp[a] && temp[b]) { const c = a === 'c' ? n : a === 'f' ? (n - 32) * 5 / 9 : n - 273.15; const out = b === 'c' ? c : b === 'f' ? c * 9 / 5 + 32 : c + 273.15; return { text: fmtNum(+out.toFixed(2)) + ' °' + b.toUpperCase(), line: fmtNum(n) + ' °' + a.toUpperCase() + ' is ' + fmtNum(+out.toFixed(2)) + ' °' + b.toUpperCase() }; }
+        for (const k of Object.keys(UNITS)) { const U = UNITS[k]; const ka = Object.keys(U).find((x) => canon(x) === a) , kb = Object.keys(U).find((x) => canon(x) === b); if (ka != null && kb != null) { const v = n * U[ka] / U[kb]; const label = UNAME[canon(b)] || b; return { text: fmtNum(+v.toPrecision(8)) + ' ' + label, line: fmtNum(n) + ' ' + (UNAME[canon(a)] || a) + ' is ' + fmtNum(+v.toPrecision(8)) + ' ' + label }; } }
+        return null;
+    };
+    const HOLI = { christmas: [11, 25], 'new year': [0, 1], "new year's": [0, 1], halloween: [9, 31], valentine: [1, 14], "valentine's day": [1, 14], 'independence day': [6, 4], 'april fools': [3, 1], 'earth day': [3, 22] };
+    LW.dateQ = (q) => {
+        const t = String(q).toLowerCase().replace(/[?!.]+/g, ' ').replace(/\s+/g, ' ').trim(); const now = new Date(), loc = (typeof navigator !== 'undefined' && navigator.language) || 'en-US';
+        if (/^(what('?s| is) )?(today'?s date|the date( today)?|the date now|what day is it( today)?|what is today|what day is today|todays date)$/.test(t) || /^what date is it/.test(t)) return { text: now.toLocaleDateString(loc, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) };
+        if (/^(what('?s| is) )?(the )?(current )?time( is it| now| right now)?$/.test(t) || /^what time is it/.test(t)) return { text: now.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }) };
+        const um = /(?:how many days|how long|days)\s*(?:are there |is it |left )?(?:until|till|to|before)\s+(.+)$/.exec(t); if (um) {
+            const what = um[1].replace(/^the\s+/, '').trim(); let d = null, name = what;
+            const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(what); if (iso) d = new Date(+iso[1], +iso[2] - 1, +iso[3]);
+            else { const k = Object.keys(HOLI).find((x) => what === x || what.startsWith(x)); if (k) { d = new Date(now.getFullYear(), HOLI[k][0], HOLI[k][1]); if (d < new Date(now.getFullYear(), now.getMonth(), now.getDate())) d = new Date(now.getFullYear() + 1, HOLI[k][0], HOLI[k][1]); name = k; } }
+            if (d) { const days = Math.round((d - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000); return { text: days === 0 ? 'That is today' : days > 0 ? days + (days === 1 ? ' day' : ' days') + ' to go' : Math.abs(days) + ' days ago', name }; }
+        }
+        return null;
+    };
+    // facts with typo tolerance: words the shelf does not know are matched to a known word one or two letters away
+    const lev = (a, b, max) => { if (Math.abs(a.length - b.length) > max) return max + 1; const prev = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let cur = [i], best = i; for (let j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); best = Math.min(best, cur[j]); } if (best > max) return max + 1; for (let j = 0; j <= b.length; j++) prev[j] = cur[j]; } return prev[b.length]; };
+    LW.fixTypos = (q) => {
+        if (!F) return q; const known = F.idf; let vocab = null;
+        return String(q).replace(/[A-Za-z']{5,}/g, (w) => { const lw = w.toLowerCase(); if (known[stem(lw)] != null || FSTOP.has(lw)) return w; vocab = vocab || Object.keys(known); const max = lw.length >= 8 ? 2 : 1; let best = null, bd = 99; for (const v of vocab) { if (Math.abs(v.length - lw.length) > max + 1) continue; const d = lev(stem(lw), v, max); if (d < bd) { bd = d; best = v; if (d === 1) break; } } return best && bd <= max ? best : w; });
+    };
+    LW.factNear = (q, skip) => {
+        if (!F) return []; const Q = [...new Set(ftoks(q))]; if (!Q.length) return []; const w = (t) => F.idf[t] || 0.6, QW = Q.reduce((a, t) => a + w(t), 0), out = [];
+        F.items.forEach((it, i) => { if (skip && skip.indexOf(i) >= 0) return; let best = 0; it.p.forEach((P) => { const S = new Set(P); let m = 0; Q.forEach((t) => { if (S.has(t)) m += w(t); }); const PW = P.reduce((a, t) => a + w(t), 0); const sc = m / Math.sqrt(QW * PW); if (sc > best) best = sc; }); if (best > 0.25) out.push({ i, score: best, a: it.a }); });
+        return out.sort((a, b) => b.score - a.score).slice(0, 4);
+    };
+
+    // ---------- 7. summaries (extractive: only your own sentences, nothing made up) ----------
+    const SUM_STOP = new Set('a an the of to in on for and or with is are was were be been it its this that these those you your we our they them from as at by can will would should do does did not no if then than so but also into out up down over about how what when where which who more most some any each other such only just very too have has had i my me he she his her their there here'.split(' '));
+    function plainText(md) {
+        return String(md || '').replace(/```[\s\S]*?```/g, ' ').replace(/^::[a-z]+.*$/gm, ' ').replace(/^::end$/gm, ' ').replace(/^\|[ -:|{}a-z]*\|\{?[a-z]*\}?$/gm, ' ').replace(/^\|(.+)\|$/gm, (m, r) => r.split('|').join('. ')).replace(/#[A-Z]{1,2}#([^#\n]*)#[#_~=\]\[>-]?/g, '$1').replace(/\+\+[A-Z]{1,2}[^A-Za-z0-9\s]{1,3}([^+\n]*)\+\+/g, '$1').replace(/!!?[#:;=\[\]\-_0-9]*[A-Z]{1,2}#([^#\n]*)#/g, '$1').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/__([^_]+)__/g, '$1').replace(/\*([^*\n]+)\*/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/^[-*+] \[[ xX]\] /gm, '').replace(/^[-*+] /gm, '').replace(/^\d+\. /gm, '').replace(/^>+ ?/gm, '').replace(/^-# /gm, '').replace(/\{[a-z]+\}/g, '').replace(/::[a-z]+\{[^}]*\}/g, ' ');
+    }
+    LW.summarize = (md, o) => {
+        o = o || {}; const src = String(md || ''); const heads = []; src.split('\n').forEach((l) => { const m = /^(#{1,3})\s+(.+?)\s*#*$/.exec(l); if (m) heads.push(plainText(m[2]).trim()); });
+        const body = plainText(src.replace(/^#{1,6}\s+.*$/gm, ' ')); const words = body.split(/\s+/).filter(Boolean).length;
+        const sents = []; body.split(/\n+/).forEach((para, pi) => { para.trim().split(/(?<=[.!?])\s+(?=[A-Z"'(\[])/).forEach((s, si) => { s = s.replace(/\s+/g, ' ').trim(); const n = s.split(' ').length; if (n >= 5 && n <= 60 && /[a-z]{3}/i.test(s)) sents.push({ s, pi, si, n }); }); });
+        const stats = { words, sentences: sents.length, sections: heads.length, tasks: (src.match(/^[-*+] \[ \]/gm) || []).length, done: (src.match(/^[-*+] \[[xX]\]/gm) || []).length, placeholders: (src.match(/#Y#[^#\n]+#/g) || []).length, minutes: Math.max(1, Math.round(words / 200)) };
+        if (sents.length < 2) return { empty: true, stats };
+        const tf = {}; sents.forEach((x) => toks(x.s).forEach((w) => { if (!SUM_STOP.has(w) && w.length > 2) { const k = stem(w); tf[k] = (tf[k] || 0) + 1; } }));
+        const titleWords = new Set(toks(heads[0] || '').map(stem)); const maxTf = Math.max(...Object.values(tf), 1);
+        sents.forEach((x, idx) => { const ws = toks(x.s).filter((w) => !SUM_STOP.has(w) && w.length > 2).map(stem); let sc = ws.reduce((a, w) => a + (tf[w] || 0) / maxTf, 0) / Math.sqrt(ws.length || 1); if (idx < 3) sc *= 1.25 - idx * 0.07; if (x.si === 0) sc *= 1.12; ws.forEach((w) => { if (titleWords.has(w)) sc *= 1.06; }); if (/\d/.test(x.s)) sc *= 1.04; if (x.n > 40) sc *= 0.85; x.sc = sc; x.idx = idx; });
+        const k = o.length === 'short' ? 3 : o.length === 'long' ? 8 : 5, chosen = [];
+        sents.slice().sort((a, b) => b.sc - a.sc).forEach((x) => { if (chosen.length >= k) return; const a = new Set(toks(x.s).filter((w) => !SUM_STOP.has(w)).map(stem)); const dup = chosen.some((c) => { const b = toks(c.s).filter((w) => !SUM_STOP.has(w)).map(stem); const inter = b.filter((w) => a.has(w)).length; return inter / Math.max(1, Math.min(a.size, b.length)) > 0.6; }); if (!dup) chosen.push(x); });
+        chosen.sort((a, b) => a.idx - b.idx);
+        const terms = Object.entries(tf).filter(([w]) => w.length > 3).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([w]) => { const raw = body.match(new RegExp('\\b' + w + '[a-z]*\\b', 'i')); return raw ? raw[0].toLowerCase() : w; });
+        return { sentences: chosen.map((c) => c.s), terms: [...new Set(terms)], heads, stats, title: heads[0] || '' };
+    };
+
     root.LibWrite = LW;
     if (typeof module !== 'undefined' && module.exports) module.exports = LW;
 })(typeof window !== 'undefined' ? window : globalThis);

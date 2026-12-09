@@ -47,7 +47,10 @@ const SHIM = `
     UI.kd = (el, text) => { try { el.innerHTML = root.Keydown.render(String(text || '')); if (root.KeydownNext && root.KeydownNext.apply) { try { root.KeydownNext.apply(el, { editing: false }); } catch (e) { /* plain */ } } } catch (e) { el.textContent = text; el.style.whiteSpace = 'pre-wrap'; } return el; };
     UI.modal = (title, body) => { const box = UI.h('div', { class: 'libquick in', style: 'position:fixed;right:20px;bottom:20px;' }, body); document.body.append(box); return { close: () => box.remove(), box }; };
     // Keydown draws Lib's answers: load it once when Lib is first opened (it is cached by the browser)
+    // the panel is dark, so it gets Dark Keydown too (lib-dark.css, every rule scoped to .libquick, loaded once)
+    const ensureDark = () => { if (document.getElementById('lib-dark-kd')) return; const l = document.createElement('link'); l.id = 'lib-dark-kd'; l.rel = 'stylesheet'; l.href = (root.__LIBBASE || 'https://radii-office.com/lib/') + 'lib-dark.css?v=20261208x'; document.head.appendChild(l); };
     UI.libEnsureKeydown = (go) => {
+        ensureDark();
         if (root.Keydown && root.Keydown.render) return go();
         const s = document.createElement('script'); s.src = (location.hostname.endsWith('radii-office.com') || location.hostname.endsWith('radii-office.pages.dev') ? '/' : 'https://radii-office.com/') + 'Keydown.js'; s.onload = go; s.onerror = () => UI.toast('Lib could not load Keydown!'); document.head.append(s);
     };

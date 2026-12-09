@@ -108,7 +108,7 @@ const ftoks = (t) => toks(t).filter((w) => !FSTOP.has(w) && w.length > 1).map(fs
 const fdf = {}; FACTS.forEach(([q]) => q.split('|').forEach((p) => new Set(ftoks(p)).forEach((w) => { fdf[w] = (fdf[w] || 0) + 1; })));
 const fN = FACTS.reduce((a, [q]) => a + q.split('|').length, 0);
 const fidf = {}; Object.keys(fdf).forEach((w) => { fidf[w] = +Math.log(1 + fN / fdf[w]).toFixed(2); });
-const facts = { idf: fidf, items: FACTS.map(([q, a]) => ({ p: q.split('|').map((p) => [...new Set(ftoks(p))]), a })) };
+const facts = { idf: fidf, items: FACTS.map(([q, a]) => ({ q: q.split('|')[0].replace(/^./, (c) => c.toUpperCase()) + '?', p: q.split('|').map((p) => [...new Set(ftoks(p))]), a })) };
 const fjson = JSON.stringify(facts);
 fs.writeFileSync(path.join(root, 'flowbin/libfacts.json'), fjson); fs.writeFileSync(path.join(root, 'lib/libfacts.json'), fjson);
 console.log('  fact shelf:', FACTS.length, 'facts,', fN, 'phrasings,', (fjson.length / 1024).toFixed(0), 'KB');

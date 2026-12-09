@@ -126,6 +126,7 @@
         if (ts === 'backlit') return '<defs>' + lin('s', [[0, W], [1, lt(c, 0.88)]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + c + '" stroke-width="1.5" stroke-linejoin="round"') + inner(c, 4.2, 0.7);
         if (ts === 'ring2') return '<defs>' + lin('s', [[0, lt(c, 0.9)], [1, lt(c, 0.76)]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + dk(c, 0.2) + '" stroke-width="2.6" stroke-linejoin="round"') + inner(W, 2.4, 0.95) + inner(lt(c, 0.3), 4.2, 0.4);
         if (ts === 'obsidian') return '<defs>' + lin('s', [[0, mixc(c, '#1a1d27', 0.7)], [1, '#0b0d14']]) + lin('g', [[0, W, 0.24], [0.4, W, 0], [1, W, 0]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + c + '" stroke-width="1.4" stroke-linejoin="round"') + inner(c, 3.4, 0.5) + P('fill="url(#g' + K + ')"');
+        if (ts === 'pop') return '<defs>' + rad('s', 0.42, 0.34, 0.78, [[0, lt(c, 0.96)], [0.4, lt(c, 0.94)], [1, lt(c, 0.74)]]) + rad('g', 0.3, 0.3, 0.1, [[0, W, 1], [0.8, W, 1], [0.82, W, 0], [1, W, 0]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="' + dk(c, 0.12) + '" stroke-width="1.9" stroke-linejoin="round"') + P('fill="url(#g' + K + ')"');
         if (ts === 'prism') return '<defs>' + lin('s', [[0, W], [1, lt(c, 0.88)]]) + '<linearGradient id="sg' + K + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + c + '"/><stop offset="1" stop-color="' + mixc(c, '#ff4fb4', 0.6) + '"/></linearGradient>' + lin('g', [[0, W, 0.9], [0.3, W, 0], [1, W, 0]]) + clip + '</defs>' + P('fill="url(#s' + K + ')" stroke="url(#sg' + K + ')" stroke-width="2.6" stroke-linejoin="round"') + P('fill="url(#g' + K + ')"');
         return '';
     }
@@ -174,12 +175,14 @@
     TIPS.donut = function (x, yb, w) { var cx = x + w / 2, cy = yb + 5.5, rx = w / 2 - 2, ry = 6.5, r2 = rx * 0.5, q2 = ry * 0.45; return ['M' + (cx - rx) + ' ' + cy + 'a' + rx + ' ' + ry + ' 0 1 1 ' + (2 * rx) + ' 0a' + rx + ' ' + ry + ' 0 1 1 ' + (-2 * rx) + ' 0ZM' + (cx - r2) + ' ' + cy + 'a' + r2 + ' ' + q2 + ' 0 1 0 ' + (2 * r2) + ' 0a' + r2 + ' ' + q2 + ' 0 1 0 ' + (-2 * r2) + ' 0Z']; };
     TIPS.facet = function (x, yb, w) { return ['M' + (x + 3) + ' ' + (yb - 1) + 'L' + (x + 0.5) + ' ' + (yb + 4.5) + 'L' + (x + w / 2) + ' ' + (yb + 11.5) + 'L' + (x + w - 0.5) + ' ' + (yb + 4.5) + 'L' + (x + w - 3) + ' ' + (yb - 1) + 'Z']; };
     TIPS.lean = function (x, yb, w) { return ['M' + (x + 4) + ' ' + (yb - 1) + 'L' + (x + w + 1) + ' ' + (yb - 1) + 'L' + (x + w - 4) + ' ' + (yb + 10) + 'L' + (x - 1) + ' ' + (yb + 10) + 'Z']; };
+    TIPS.bubble = function (x, yb, w) { return ['M' + (x + 5) + ' ' + (yb - 1) + 'L' + (x + w - 5) + ' ' + (yb - 1) + 'C' + (x + w + 1) + ' ' + (yb + 2) + ' ' + (x + w + 1) + ' ' + (yb + 11) + ' ' + (x + w / 2) + ' ' + (yb + 12) + 'C' + (x - 1) + ' ' + (yb + 11) + ' ' + (x - 1) + ' ' + (yb + 2) + ' ' + (x + 5) + ' ' + (yb - 1) + 'Z']; };
     // tools made for the newer Keydown chip families (Tide, Well, Glint, Backlit, Ring, Obsidian, Prism): the tip is painted like the chip
     var NEWK = [
         ['za', 'Tide pen', { ts: 'tide', band: 'double', tip: 'wave' }, 'sweep', ''], ['zb', 'Well pen', { ts: 'well', band: 'flat', tip: 'fish' }, 'sweep', ''],
         ['zc', 'Glint pen', { ts: 'glint', band: 'glass', tip: 'shard' }, 'zig', 'spark'], ['zd', 'Backlit pen', { ts: 'backlit', band: 'flat', tip: 'flame' }, 'brush', 'ring'],
         ['ze', 'Ring pen', { ts: 'ring2', band: 'stripes', tip: 'donut' }, 'sweep', 'ring'], ['zf', 'Obsidian pen', { ts: 'obsidian', dark: true, band: 'dome', tip: 'facet' }, 'sweep', 'spark'],
-        ['zg', 'Prism pen', { ts: 'prism', band: 'dome', tip: 'lean' }, 'zig', '']
+        ['zg', 'Prism pen', { ts: 'prism', band: 'dome', tip: 'lean' }, 'zig', ''],
+        ['zh', 'Pop pen', { ts: 'pop', band: 'glass', tip: 'bubble' }, 'sweep', 'ring']
     ];
     NEWK.forEach(function (g) { ART[g[0]] = function (c, K) { return gelTool(g[2], c, K); }; U.push([g[0], g[1], g[3], g[4]]); });
     STYLE_TOOLS.forEach(function (g) { ART[g[0]] = function (c, K) { return gelTool(g[2], c, K); }; U.push([g[0], g[1], g[3], g[4]]); });
@@ -262,7 +265,7 @@
     var hls = [], st = Object.assign({ cur: '', speed: 1, anim: true }, (function () { try { return JSON.parse(localStorage.getItem(KEYS) || '{}') || {}; } catch (e) { return {}; } })());
     st.on = false;
     try { hls = (JSON.parse(localStorage.getItem(LIST) || '[]') || []).filter(function (h) { return h && h.id && h.s; }); } catch (e) { hls = []; }
-    var keep = function () { try { localStorage.setItem(KEYS, JSON.stringify({ cur: st.cur, speed: st.speed, anim: st.anim, seed3: !!st.seed3, seed4: !!st.seed4, seed5: !!st.seed5, seed6: !!st.seed6, groups: st.groups || [], grp: st.grp || '' })); localStorage.setItem(LIST, JSON.stringify(hls)); } catch (e) { } };
+    var keep = function () { try { localStorage.setItem(KEYS, JSON.stringify({ cur: st.cur, speed: st.speed, anim: st.anim, seed3: !!st.seed3, seed4: !!st.seed4, seed5: !!st.seed5, seed6: !!st.seed6, seed7: !!st.seed7, groups: st.groups || [], grp: st.grp || '' })); localStorage.setItem(LIST, JSON.stringify(hls)); } catch (e) { } };
     st.groups = Array.isArray(st.groups) ? st.groups.filter(function (g) { return g && g.id && g.name; }) : [];
     // your utensils are saved the moment anything changes, when you leave the page, and a change made in another tab is picked up here, so an old tab can never put back what you deleted
     var reloadFrom = function () { try { var k = JSON.parse(localStorage.getItem(KEYS) || '{}') || {}; st.groups = Array.isArray(k.groups) ? k.groups : []; st.grp = k.grp || ''; st.cur = k.cur || st.cur; hls = (JSON.parse(localStorage.getItem(LIST) || '[]') || []).filter(function (h) { return h && h.id && h.s; }); if (st.cur !== 'eraser' && !hlOf(st.cur)) st.cur = hls[0] ? hls[0].id : ''; if (typeof refresh === 'function') refresh(); } catch (e) { } };
@@ -315,7 +318,7 @@
     }
     function seed4() {
         seed5();
-        if (st.seed4) { seed6(); if (hls.length && (!st.cur || (st.cur !== 'eraser' && !hlOf(st.cur)))) st.cur = hls[0].id; keep(); refresh(); return; }
+        if (st.seed4) { seed6(); seed7(); if (hls.length && (!st.cur || (st.cur !== 'eraser' && !hlOf(st.cur)))) st.cur = hls[0].id; keep(); refresh(); return; }
         try {
             var all = []; window.kdDoc.styleCategories().forEach(function (c) { c.styles.forEach(function (x) { all.push(x); }); });
             WANT4.forEach(function (w) {
@@ -327,7 +330,7 @@
             });
             st.seed4 = true;
         } catch (e) { }
-        seed6();
+        seed6(); seed7();
         if (hls.length && (!st.cur || (st.cur !== 'eraser' && !hlOf(st.cur)))) st.cur = hls[0].id; keep(); refresh();
     }
     // one highlighter for each tool made for the newer chip families; added once, and never again if you delete them
@@ -346,9 +349,24 @@
             st.seed6 = true;
         } catch (e) { }
     }
+    // Gel Pop (the clear bubble chip) joins everyone's pens once
+    var WANT7 = [['#(;C(;text(;', 'Pop', 'zh']];
+    function seed7() {
+        if (st.seed7 || !window.kdDoc || !window.kdDoc.styleCategories) return;
+        try {
+            var all = []; window.kdDoc.styleCategories().forEach(function (c) { c.styles.forEach(function (x) { all.push(x); }); });
+            WANT7.forEach(function (w) {
+                if (hls.some(function (h) { return h.name === w[1]; })) return;
+                var x = all.filter(function (y) { return (y.open + 'text' + y.close) === w[0]; })[0]; if (!x) return;
+                var sy = { syn: w[0], tag: x.tag, cls: x.cls, pre: x.open, post: x.close };
+                hls.unshift({ id: 'h' + Math.random().toString(36).slice(2, 8), name: w[1], tool: w[2], tint: autoTint(sy), s: sy });
+            });
+            st.seed7 = true;
+        } catch (e) { }
+    }
     // a few starting highlighters, built from real Keydown styles (looked up by their syntax)
     function seed() {
-        if (starting || (st.seed3 && st.seed4 && st.seed5 && st.seed6) || !window.kdDoc || !window.kdDoc.styleCategories) return;
+        if (starting || (st.seed3 && st.seed4 && st.seed5 && st.seed6 && st.seed7) || !window.kdDoc || !window.kdDoc.styleCategories) return;
         starting = true;
         if (st.seed3) { seed4(); starting = false; return; }
         var want = [['#C#text#', 'Gel Bubbles', 'ch'], ['#+C+text+', 'Gel Drops', 'kp'], ['#:C:text:', 'Gel Splits', 'gs'], ['!!#C#text#', 'Cyan bang', 'nn'], ['#PK#text#', 'Pink bubble', 'cr'], ['#G#text#', 'Green bubble', 'wc'], ['#B#text#', 'Blue bubble', 'gl']];

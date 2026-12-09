@@ -896,3 +896,6 @@
 
 /* Squiggle Mark chips on a dark page: the top half shows the page, so the words turn light and the swipe underneath is a deeper tint */
 .gel-amsquig-chip { color: #f1f5f9 !important; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55) !important; background: linear-gradient(180deg, rgba(255, 255, 255, 0.001) 48%, color-mix(in srgb, var(--ae-c) 52%, #000) 48%) !important; }
+
+/* Color Ink on a dark page (#R(words)): the color, bold, but brighter and never darker */
+mark.an-hl.an-s-ink { color: color-mix(in srgb, var(--hl-c) 78%, #ffffff) !important; font-weight: 700 !important; background: none !important; }

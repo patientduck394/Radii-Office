@@ -146,11 +146,12 @@
             const m = /^\/(\w+)\s*(.*)$/.exec(q); const cmd = m ? m[1].toLowerCase() : ''; const arg = m ? m[2].trim() : '';
             if (cmd === 'guide' || cmd === 'browse' || cmd === 'styles') return { md: 'Here is my guide! Pick a shelf, then tap a style to hear all about it.', guide: arg || '', actions: [] };
             if (cmd === 'surprise' || cmd === 'random') return surprise(seed);
-            if (cmd === 'help' || cmd === 'commands') return { md: '**My commands:**\n\n- `/guide` browse every style by category\n- `/guide jelly` jump to one category\n- `/surprise` a random style\n- `/write` write a document (try *write a project plan for a school garden*)\n- `/help` this list\n\nOr just ask: *what is a Gel Bubble Chip*, `#C#text#` or *how do I make a table*!', actions: [] };
+            if (cmd === 'help' || cmd === 'commands') return { md: '**My commands:**\n\n- `/guide` browse every style by category\n- `/guide jelly` jump to one category\n- `/surprise` a random style\n- `/summarize` a short summary of your page, your selected text or text you paste\n- `/write` write a document (try *write a project plan for a school garden*)\n- `/help` this list\n\nOr just ask: *what is a Gel Bubble Chip*, `#C#text#` or *how do I make a table*!', actions: [] };
             return { md: 'I do not know the command `/' + cmd + '`! Try `/guide`, `/surprise` or `/help`!', actions: [] };
         }
         if (/^(hi|hello|hey|yo|hiya|good (morning|afternoon|evening))\b/i.test(q) && q.length < 30) return { md: pick(['Hello there! I am #C#Lib#, the bear who reads ++C}Keydown++ for fun. Ask me about a chip, a syntax like `#C#text#`, or ask me to ++Y##write a document++!', 'Hi! #C#Lib# here, ready to talk ++C}Keydown++. Try *what is a Jelly chip* or paste a syntax!'], seed), actions: [] };
         const soc = social(q, seed); if (soc) return soc;
+        const sm = smart(q); if (sm) return sm;
         if (/^(thanks|thank you|thx|cool|nice|great|awesome)\b/i.test(q)) return { md: pick(['Anytime! Nerding out about ++C}Keydown++ is my ++Y##favorite hobby++!', 'You are welcome! Ask me another one whenever you like, I #C#love# it!'], seed), actions: [] };
         if (/\b(surprise|random|anything)\b/.test(lq)) return surprise(seed);
         if (/\b(what (can|do) you|help|categories|shelves|list (all|everything)|everything you know|topics)\b/.test(lq)) return overview();
@@ -171,24 +172,73 @@
     // ---------- writing documents ----------
     // A small trained model (libwrite-model.json, ~240 KB) picks the kind of document, plans it and fills it with what you said, using Keydown carefully.
     // It never invents facts: whatever it cannot know is a yellow placeholder chip. See flowbin/libwrite.js and scripts/train_lib_writer.mjs.
-    const MODEL_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libwrite-model.json' : 'libwrite-model.json?v=20261208m');
+    const MODEL_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libwrite-model.json' : 'libwrite-model.json?v=20261208x');
     const PRE_WRITE = /^\s*(\/write\b|(?:please |kindly |can you |could you |would you |help me |i need |i want |i would like |i'd like |let's |lets )?(?:write|draft|create|make|prepare|compose|generate|put together|build|produce|give me|plan|outline|summari[sz]e|compare)\b|(?:a|an|my|the)\s+(?:readme|changelog|cover letter|press release|faq)\b)/i;
     const AGAIN = /^\s*(?:make it |try |do it |write it |give me )?(shorter|longer|more formal|formal|friendlier|more casual|casual|another|again|a different|different|redo|rewrite)\b/i;
     let lastWrite = null;
     Lib.ensureWriter = () => (root.LibWrite ? root.LibWrite.load(MODEL_URL()) : Promise.reject(new Error('The writer is not here.')));
+    // ---------- small helpers: arithmetic, unit conversion, dates ----------
+    function smart(q) {
+        const LW = root.LibWrite; if (!LW || !LW.calc) return null; const seed = hash(q.toLowerCase());
+        const c = LW.calc(q); if (c) return { md: pick(['The answer is ++Y##' + c.text + '++!', 'That works out to ++Y##' + c.text + '++!', 'Easy! ' + c.expr + ' = ++Y##' + c.text + '++!'], seed) + '\n\n-# ' + c.expr + ' = ' + c.text, actions: [{ kind: 'copy', label: 'Copy answer', icon: 'copy', text: c.text }] };
+        const v = LW.convert(q); if (v) return { md: 'Converting! ' + v.line.replace(/ is (.+)$/, ' is ++Y##$1++') + '!', actions: [{ kind: 'copy', label: 'Copy answer', icon: 'copy', text: v.text }] };
+        const d = LW.dateQ(q); if (d) return { md: d.name ? '#C#' + d.name.replace(/^./, (x) => x.toUpperCase()) + '#: ++Y##' + d.text + '++!' : 'It is ++Y##' + d.text + '++!', actions: [] };
+        return null;
+    }
+    // ---------- summaries of your document (only your own sentences are used) ----------
+    let lastSelText = '';
+    document.addEventListener('selectionchange', () => { const s = getSelection(); if (!s || s.isCollapsed) return; const n = s.anchorNode; if (n && n.parentElement && n.parentElement.closest && n.parentElement.closest('.libquick, .libchat')) return; const t = String(s); if (t.length >= 60) lastSelText = t; });
+    const SUM_RE = /^\s*(\/summari[sz]e\b|(?:please |can you |could you |kindly )?(?:summari[sz]e|sum up|give me (?:a |the )?(?:summary|tl;?dr)|tl;?dr|shorten)\b|what(?:'s| is) (?:this|the|my) (?:document|page|doc|note|text|file) about)/i;
+    Lib.wantsSummary = (q) => SUM_RE.test(q);
+    function currentDocText(inline) {
+        if (inline && inline.length >= 160) return { text: inline, from: 'what you pasted' };
+        if (lastSelText && lastSelText.length >= 60) return { text: lastSelText, from: 'your selected text' };
+        try { const m = /^#\/p\/([\w-]+)/.exec(location.hash || ''); if (m && FB.get) { const p = FB.get(m[1]); if (p && p.body) return { text: p.body, from: 'the page "' + (p.title || 'Untitled') + '"' }; } } catch (e) { /* no page */ }
+        try { if (root.KdModes && root.KdModes.sourceText) { const t = root.KdModes.sourceText(); if (t && t.trim().length > 20) return { text: t, from: 'your document' }; } } catch (e) { /* no doc */ }
+        try { const c = document.getElementById('wysiwyg-canvas'); if (c && root.kdDoc && root.kdDoc.sourceOf) { const t = root.kdDoc.sourceOf(c); if (t && t.trim().length > 20) return { text: t, from: 'your document' }; } } catch (e) { /* no doc */ }
+        const ta = document.querySelector('textarea.editor, textarea.filein, #composer textarea'); if (ta && ta.value && ta.value.length > 40) return { text: ta.value, from: 'the text you are writing' };
+        return null;
+    }
+    let lastSum = null;
+    Lib.summaryFlow = (text, opts) => {
+        const LW = root.LibWrite; if (!LW || !LW.summarize) return null; opts = Object.assign({}, opts || {});
+        const low = text.toLowerCase(); if (!opts.length) opts.length = /\b(short|brief|quick|one line|tiny|tl;?dr)\b/.test(low) ? 'short' : /\b(long|detailed|full|thorough)\b/.test(low) ? 'long' : 'medium';
+        const inline = text.replace(SUM_RE, '').replace(/^[\s:,-]+/, '').trim(); const src = opts.source || currentDocText(inline);
+        if (!src) return { md: 'I would love to, but I need a document to read! Open a page, ++Y##select some text++ or paste it after ' + '`/summarize`' + ' and I will pick out the key sentences!', actions: [] };
+        const r = LW.summarize(src.text, opts);
+        if (r.empty) return { md: 'That is a bit short to summarize, there are not enough full sentences yet! Write a little more and ask me again!', actions: [] };
+        lastSum = { source: src, opts };
+        const st = r.stats; const lines = ['Here is a ' + '#C#' + opts.length + '# summary of ' + src.from + (r.title && src.from.indexOf(r.title) < 0 ? ' (++C}' + r.title.replace(/[+#]/g, '') + '++)' : '') + '! I only used ++Y##your own sentences++, so nothing in it is made up.', ''];
+        lines.push('**In short:** ' + r.sentences[0], '');
+        r.sentences.slice(1).forEach((x) => lines.push('- ' + x));
+        if (r.terms.length) lines.push('', '**Key terms:** ' + r.terms.map((t) => '++C}' + t + '++').join(' '));
+        if (r.heads.length > 1) lines.push('', '**Sections:** ' + r.heads.slice(1, 9).join(', '));
+        lines.push('', '-# ' + st.words + ' words, about ' + st.minutes + ' min to read, ' + st.sections + ' section' + (st.sections === 1 ? '' : 's') + (st.tasks ? ', ' + st.tasks + ' open task' + (st.tasks === 1 ? '' : 's') : '') + (st.placeholders ? ', ' + st.placeholders + ' yellow chip' + (st.placeholders === 1 ? '' : 's') + ' still to fill in' : ''));
+        const plain = '## Summary\n\n' + r.sentences.map((x) => '- ' + x).join('\n') + (r.terms.length ? '\n\nKey terms: ' + r.terms.join(', ') : '') + '\n';
+        return { md: lines.join('\n'), actions: [{ kind: 'insert', label: 'Insert', icon: 'plus', text: plain }, { kind: 'copy', label: 'Copy', icon: 'copy', text: plain }, { kind: 'sum', label: 'Shorter', icon: 'minus', len: 'short' }, { kind: 'sum', label: 'Longer', icon: 'plus', len: 'long' }] };
+    };
+
     // ---------- general facts: only from his small checked shelf, otherwise he says he does not know ----------
-    const FACTS_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libfacts.json' : 'libfacts.json?v=20261208r');
+    const FACTS_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libfacts.json' : 'libfacts.json?v=20261208x');
     Lib.ensureFacts = () => (root.LibWrite ? root.LibWrite.loadFacts(FACTS_URL()) : Promise.reject(new Error('no writer')));
     Lib.isSocial = (q) => !!social(q, 0);
+    let lastFact = null;
     Lib.factFlow = (text) => {
-        const LW = root.LibWrite; if (!LW || !LW.factsReady() || LW.kdish(text)) return null; const seed = hash(text.toLowerCase());
+        const LW = root.LibWrite; if (!LW || !LW.factsReady()) return null; const seed = hash(text.toLowerCase());
+        const more = /^\s*(tell me more|more( please)?|what else|anything else|another one|go on|and\??|another)\s*[?!.]*$/i.test(text);
+        if (more && lastFact) { const n = LW.factNear(lastFact.q, lastFact.shown)[0]; if (n) { lastFact.shown.push(n.i); return { md: pick(['Here is something close to that! #C#Fact# ', 'There is more! #C#Fact# ', 'Related, from my shelf: #C#Fact# '], seed) + n.a, actions: [{ kind: 'ask', label: 'Tell me more', icon: 'sparkle', text: 'tell me more' }] }; } return { md: 'That is everything I know about that one! Try another question, or ask for a ++Y##fun fact++!', actions: [{ kind: 'ask', label: 'A fun fact', icon: 'sparkle', text: 'Tell me a fun fact' }] }; }
+        if (LW.kdish(text)) return null;
         if (/^\s*(tell me|give me|got|do you have|share)\s+(a |an |some |another )?(fun |random |cool |interesting )?(bear |animal |science |space )?(fact|facts|trivia)\b|^\s*(another|one more) fact\b|^\s*fun fact/i.test(text)) {
             const bear = /bear/i.test(text); const a = LW.randomFact(bear ? seed % 20 : seed + Date.now() % 1000);
             return { md: 'Here is a #C#fun fact#! ' + a, actions: [{ kind: 'ask', label: 'Another fact', icon: 'sparkle', text: 'Tell me a fun fact' }, { kind: 'ask', label: 'A bear fact', icon: 'sparkle', text: 'Tell me a bear fact' }] };
         }
         const f = LW.fact(text);
-        if (f) return { md: pick(['Good question! #C#Fact# ', 'Ooh, I know this one! #C#Fact# ', 'Let me check my shelf... #C#Fact# '], seed) + f.a, actions: [{ kind: 'ask', label: 'Another fact', icon: 'sparkle', text: 'Tell me a fun fact' }] };
-        if (LW.generalQuestion(text)) return { md: pick(['Hmm, that one is not on my shelves!', 'I do not know that one, and I would rather say so than guess!'], seed) + ' I mostly know ++C}Keydown++, the Radii Office apps and ++Y##writing documents++, plus a small shelf of facts about bears, animals, space, the body, science and history. For anything else, a search engine will do better than a small bear!', actions: [{ kind: 'ask', label: 'What do you know?', icon: 'help', text: 'What can you do?' }, { kind: 'ask', label: 'A bear fact', icon: 'sparkle', text: 'Tell me a bear fact' }] };
+        if (f) { lastFact = { q: text, shown: [f.i] }; return { md: pick(['Good question! #C#Fact# ', 'Ooh, I know this one! #C#Fact# ', 'Let me check my shelf... #C#Fact# '], seed) + f.a, actions: [{ kind: 'ask', label: 'Tell me more', icon: 'sparkle', text: 'tell me more' }] }; }
+        if (LW.generalQuestion(text)) {
+            const near = LW.factNear(LW.fixTypos(text)).filter((x) => x.score >= 0.34).slice(0, 2);
+            if (near.length) return { md: 'I am not sure I understood that one! ' + 'Did you mean one of these?', actions: near.map((x) => ({ kind: 'ask', label: LW.factQuestion ? LW.factQuestion(x.i) : 'This one', icon: 'help', text: LW.factQuestion ? LW.factQuestion(x.i) : text })) };
+            return { md: pick(['Hmm, that one is not on my shelves!', 'I do not know that one, and I would rather say so than guess!'], seed) + ' I mostly know ++C}Keydown++, the Radii Office apps and ++Y##writing documents++, plus a shelf of facts about bears, animals, space, the body, science, history and computers. I can also ++Y##calculate++, ++Y##convert units++ and ++Y##summarize your document++. For anything else, a search engine will do better than a small bear!', actions: [{ kind: 'ask', label: 'What do you know?', icon: 'help', text: 'What can you do?' }, { kind: 'ask', label: 'A bear fact', icon: 'sparkle', text: 'Tell me a bear fact' }] };
+        }
         return null;
     };
     Lib.wantsWrite = (q) => PRE_WRITE.test(q) || (lastWrite && AGAIN.test(q));
@@ -246,6 +296,7 @@
             else if (a.kind === 'insert') { if (o.insert) { o.insert(a.text); UI.toast('Inserted!'); } else { try { navigator.clipboard.writeText(a.text); UI.toast('Copied! Paste it in a page.'); } catch (e) { /* no clipboard */ } } }
             else if (a.kind === 'chips') { if (o.chips) o.chips(a.style); else UI.toast('Open a page in edit mode and press Chips.'); }
             else if (a.kind === 'ask') send(a.text);
+            else if (a.kind === 'sum') { if (!lastSum) return; add('me', h('div', { class: 'libmsg', text: a.label })); say(Lib.summaryFlow('summarize', Object.assign({}, lastSum.opts, { length: a.len, source: lastSum.source }))); }
             else if (a.kind === 'write') { add('me', h('div', { class: 'libmsg', text: a.label })); say(writeDoc(a.request, a.opts)); }
             else if (a.kind === 'page') { if (!FB.createPage) { UI.toast('Open Flowbin to make a page.'); return; } const p = FB.createPage({ title: a.title, body: a.text }); UI.toast('Made a page!'); if (UI.go) UI.go('#/p/' + p.id); }
         };
@@ -266,7 +317,9 @@
             text = String(text || inp.value).trim(); if (!text) return; inp.value = ''; add('me', h('div', { class: 'libmsg', text })); sug.style.display = 'none';
             const dots = add('lib', h('div', { class: 'libdots', 'aria-label': 'Lib is thinking' }, h('i'), h('i'), h('i')));
             await Lib.train(); let wr = null;
-            if (Lib.wantsWrite(text)) { try { await Lib.ensureWriter(); wr = Lib.writeFlow(text); } catch (e) { wr = { md: 'I could not load my writing model just now (' + (e && e.message || e) + '). Check your connection and try again!', actions: [] }; } }
+            if (Lib.wantsSummary(text)) { try { await Lib.ensureWriter(); } catch (e) { /* the summarizer lives in the same file */ } wr = Lib.summaryFlow(text); }
+            else if (Lib.wantsWrite(text)) { try { await Lib.ensureWriter(); wr = Lib.writeFlow(text); } catch (e) { wr = { md: 'I could not load my writing model just now (' + (e && e.message || e) + '). Check your connection and try again!', actions: [] }; } }
+            if (!wr && text[0] !== '/' && !Lib.isSocial(text)) wr = smart(text);
             if (!wr && text.length > 3 && text[0] !== '/' && !Lib.isSocial(text)) { try { await Lib.ensureFacts(); wr = Lib.factFlow(text); } catch (e) { wr = null; } }
             await new Promise((r) => setTimeout(r, 380 + Math.min(500, text.length * 8))); dots.remove(); say(wr || reply(text));
         };

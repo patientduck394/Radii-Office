@@ -1,6 +1,6 @@
 /* Doxy site view (Unlicense / CC0): the editor drawn as the real site, so what you edit is what you publish */
-body.dx-live { --dx-ac: #0f766e; --dx-bg: #f3f6f8; --dx-panel: #ffffff; --dx-text: #16202a; --dx-muted: #5d6b78; --dx-line: #dde4ea; --dx-code: #eef2f5; }
-body.dx-live.dx-dark { --dx-bg: #0e1317; --dx-panel: #141b21; --dx-text: #e4ecf1; --dx-muted: #93a4b1; --dx-line: #26323c; --dx-code: #1b252d; }
+body.dx-live { --dx-ac: #0a8aa3; --dx-bg: #f1fafc; --dx-panel: #ffffff; --dx-text: #12353f; --dx-muted: #52808c; --dx-line: #cfe6ec; --dx-code: #eef6f8; }
+body.dx-live.dx-dark { --dx-bg: #04282f; --dx-panel: #073a47; --dx-text: #d6f4fa; --dx-muted: #8cc3d0; --dx-line: rgba(111, 231, 255, .22); --dx-code: #032229; }
 #dx-top, #dx-nav, #dx-toc, #dx-src { display: none; }
 body.dx-live #dx-top, body.dx-live #dx-nav, body.dx-live #dx-toc { display: flex; }
 body.dx-live #sidebar, body.dx-live .ambient-droplet, body.dx-live #wo-sheets { display: none !important; }
