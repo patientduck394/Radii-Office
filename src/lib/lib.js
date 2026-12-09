@@ -18,7 +18,7 @@
     UI.modal = (title, body) => { const box = UI.h('div', { class: 'libquick in', style: 'position:fixed;right:20px;bottom:20px;' }, body); document.body.append(box); return { close: () => box.remove(), box }; };
     // Keydown draws Lib's answers: load it once when Lib is first opened (it is cached by the browser)
     // the panel is dark, so it gets Dark Keydown too (lib-dark.css, every rule scoped to .libquick, loaded once)
-    const ensureDark = () => { if (document.getElementById('lib-dark-kd')) return; const l = document.createElement('link'); l.id = 'lib-dark-kd'; l.rel = 'stylesheet'; l.href = (root.__LIBBASE || 'https://radii-office.com/lib/') + 'lib-dark.css?v=20261208x'; document.head.appendChild(l); };
+    const ensureDark = () => { if (document.getElementById('lib-dark-kd')) return; const l = document.createElement('link'); l.id = 'lib-dark-kd'; l.rel = 'stylesheet'; l.href = (root.__LIBBASE || 'https://radii-office.com/lib/') + 'lib-dark.css?v=20261209a'; document.head.appendChild(l); };
     UI.libEnsureKeydown = (go) => {
         ensureDark();
         if (root.Keydown && root.Keydown.render) return go();
@@ -338,8 +338,22 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
     function plainText(md) {
         return String(md || '').replace(/```[\s\S]*?```/g, ' ').replace(/^::[a-z]+.*$/gm, ' ').replace(/^::end$/gm, ' ').replace(/^\|[ -:|{}a-z]*\|\{?[a-z]*\}?$/gm, ' ').replace(/^\|(.+)\|$/gm, (m, r) => r.split('|').join('. ')).replace(/#[A-Z]{1,2}#([^#\n]*)#[#_~=\]\[>-]?/g, '$1').replace(/\+\+[A-Z]{1,2}[^A-Za-z0-9\s]{1,3}([^+\n]*)\+\+/g, '$1').replace(/!!?[#:;=\[\]\-_0-9]*[A-Z]{1,2}#([^#\n]*)#/g, '$1').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/__([^_]+)__/g, '$1').replace(/\*([^*\n]+)\*/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/^[-*+] \[[ xX]\] /gm, '').replace(/^[-*+] /gm, '').replace(/^\d+\. /gm, '').replace(/^>+ ?/gm, '').replace(/^-# /gm, '').replace(/\{[a-z]+\}/g, '').replace(/::[a-z]+\{[^}]*\}/g, ' ');
     }
+    // ---------- 8. questions about a document: the best matching sentences of the document itself ----------
+    LW.askDoc = (md, q) => {
+        const src = String(md || ''); const body = plainText(src.replace(/^#{1,6}\s+(.*)$/gm, '$1.'));
+        const sents = []; body.split(/\n+/).forEach((para) => { para.trim().split(/(?<=[.!?])\s+(?=[A-Z"'(\[])/).forEach((x) => { x = x.replace(/\s+/g, ' ').replace(/^[-*+]\s+/, '').trim(); if (x.split(' ').length >= 3 && /[a-z]{3}/i.test(x)) sents.push(x); }); });
+        if (sents.length < 2) return null;
+        const qt = toks(String(q || '')).filter((w) => !SUM_STOP.has(w) && w.length > 2 && !/^(say|says|said|doc|document|page|tell|mention|mentions|about|written|text|note|notes)$/.test(w)).map(stem);
+        if (!qt.length) return null;
+        const df = {}; const st = sents.map((x) => { const set = new Set(toks(x).map(stem)); set.forEach((w) => { df[w] = (df[w] || 0) + 1; }); return set; });
+        const idf = (w) => Math.log(1 + sents.length / (1 + (df[w] || 0)));
+        const scored = sents.map((x, i) => { let sc = 0, hit = 0; qt.forEach((w) => { if (st[i].has(w)) { sc += idf(w); hit++; } }); return { x, i, sc: sc / Math.sqrt(Math.max(4, st[i].size)) * (0.6 + 0.4 * hit / qt.length), hit }; }).filter((r) => r.hit > 0).sort((a, b) => b.sc - a.sc);
+        if (!scored.length || scored[0].hit < Math.min(2, qt.length) && scored[0].sc < 0.35) return null;
+        return scored.slice(0, 2).filter((r, k) => k === 0 || r.sc > scored[0].sc * 0.6).sort((a, b) => a.i - b.i).map((r) => r.x);
+    };
+
     LW.summarize = (md, o) => {
-        o = o || {}; const src = String(md || ''); const heads = []; src.split('\n').forEach((l) => { const m = /^(#{1,3})\s+(.+?)\s*#*$/.exec(l); if (m) heads.push(plainText(m[2]).trim()); });
+        o = o || {}; const src = String(md || ''); const heads = []; src.split('\n').forEach((l) => { const m = /^(#{1,6})\s+(.+)$/.exec(l); if (m) { const t = plainText(m[2]).replace(/\s*#+\s*$/, '').trim(); if (t && m[1].length <= 3) heads.push(t); } });
         const body = plainText(src.replace(/^#{1,6}\s+.*$/gm, ' ')); const words = body.split(/\s+/).filter(Boolean).length;
         const sents = []; body.split(/\n+/).forEach((para, pi) => { para.trim().split(/(?<=[.!?])\s+(?=[A-Z"'(\[])/).forEach((s, si) => { s = s.replace(/\s+/g, ' ').trim(); const n = s.split(' ').length; if (n >= 5 && n <= 60 && /[a-z]{3}/i.test(s)) sents.push({ s, pi, si, n }); }); });
         const stats = { words, sentences: sents.length, sections: heads.length, tasks: (src.match(/^[-*+] \[ \]/gm) || []).length, done: (src.match(/^[-*+] \[[xX]\]/gm) || []).length, placeholders: (src.match(/#Y#[^#\n]+#/g) || []).length, minutes: Math.max(1, Math.round(words / 200)) };
@@ -555,12 +569,12 @@ window.FBKDCAT = [["Gel Highlights","Annotate pens",["#R#text##","#O#text##","#G
         return { md: pick(['Hmm, my shelves are quiet on that one!', 'I could not find that in ++C}Keydown++!', 'That one ++Y##stumped this bear++!'], seed) + ' Try the name of a chip (like *Aero chip*), a syntax (like `++R+text++`) or a topic (like *tables*).' + (close ? '\n\nMaybe:\n' + close : ''), actions: [{ label: 'What do you know?', icon: 'lightbulb', kind: 'ask', text: 'what can you do' }] };
     }
     Lib.reply = reply;
-    Lib.SUGGEST = ['/guide', 'What is a Gel Bubble Chip?', 'Write a project plan for a school garden', '#C#text#', 'How do I make a table?', 'Surprise me'];
+    Lib.SUGGEST = ['/guide', 'What is a Gel Bubble Chip?', 'Write a project plan for a school garden', '#C#text#', 'How do I make a table?', 'Surprise me', 'Can I train my own AI?'];
 
     // ---------- writing documents ----------
     // A small trained model (libwrite-model.json, ~240 KB) picks the kind of document, plans it and fills it with what you said, using Keydown carefully.
     // It never invents facts: whatever it cannot know is a yellow placeholder chip. See flowbin/libwrite.js and scripts/train_lib_writer.mjs.
-    const MODEL_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libwrite-model.json' : 'libwrite-model.json?v=20261208x');
+    const MODEL_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libwrite-model.json' : 'libwrite-model.json?v=20261209a');
     const PRE_WRITE = /^\s*(\/write\b|(?:please |kindly |can you |could you |would you |help me |i need |i want |i would like |i'd like |let's |lets )?(?:write|draft|create|make|prepare|compose|generate|put together|build|produce|give me|plan|outline|summari[sz]e|compare)\b|(?:a|an|my|the)\s+(?:readme|changelog|cover letter|press release|faq)\b)/i;
     const AGAIN = /^\s*(?:make it |try |do it |write it |give me )?(shorter|longer|more formal|formal|friendlier|more casual|casual|another|again|a different|different|redo|rewrite)\b/i;
     let lastWrite = null;
@@ -607,10 +621,15 @@ window.FBKDCAT = [["Gel Highlights","Annotate pens",["#R#text##","#O#text##","#G
     };
 
     // ---------- general facts: only from his small checked shelf, otherwise he says he does not know ----------
-    const FACTS_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libfacts.json' : 'libfacts.json?v=20261208x');
+    const FACTS_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libfacts.json' : 'libfacts.json?v=20261209a');
     Lib.ensureFacts = () => (root.LibWrite ? root.LibWrite.loadFacts(FACTS_URL()) : Promise.reject(new Error('no writer')));
     Lib.isSocial = (q) => !!social(q, 0);
     let lastFact = null;
+    Lib.docFlow = (text) => {
+        const LW = root.LibWrite; if (!LW || !LW.askDoc) return null; const src = currentDocText(''); if (!src || src.text.length < 60) return null;
+        const r = LW.askDoc(src.text, text); if (!r || !r.length) return null; const seed = hash(text.toLowerCase());
+        return { md: pick(['Here is what I found in ', 'From ', 'Looking through '], seed) + '#C#' + src.from + '#' + (r.length > 1 ? ', the closest sentences:' : ', the closest sentence:') + '\n\n' + r.map((x) => '> ' + x).join('\n\n') + '\n\nI only quote your own words, so nothing is made up!', actions: [{ kind: 'ask', label: 'Summarize it', icon: 'sparkle', text: 'summarize this' }] };
+    };
     Lib.factFlow = (text) => {
         const LW = root.LibWrite; if (!LW || !LW.factsReady()) return null; const seed = hash(text.toLowerCase());
         const more = /^\s*(tell me more|more( please)?|what else|anything else|another one|go on|and\??|another)\s*[?!.]*$/i.test(text);
@@ -707,8 +726,12 @@ window.FBKDCAT = [["Gel Highlights","Annotate pens",["#R#text##","#O#text##","#G
             await Lib.train(); let wr = null;
             if (Lib.wantsSummary(text)) { try { await Lib.ensureWriter(); } catch (e) { /* the summarizer lives in the same file */ } wr = Lib.summaryFlow(text); }
             else if (Lib.wantsWrite(text)) { try { await Lib.ensureWriter(); wr = Lib.writeFlow(text); } catch (e) { wr = { md: 'I could not load my writing model just now (' + (e && e.message || e) + '). Check your connection and try again!', actions: [] }; } }
+            if (!wr && /\b(train|create|build|make|teach|code)\b.{0,30}\b(ai|model|llm|chatbot|language model)\b|\b(the |your )?lab\b\s*[?!.]*$/i.test(text)) wr = { md: 'Yes, you can build your own small AI! Open the #C#Lab# ([Open the Lab](lab.html)), paste or add text, pick a size and press Train. It learns in a background worker, so your browser stays smooth, and the model is saved on your computer. You can write with it, ask it about your text, and download it!', actions: [] };
             if (!wr && text[0] !== '/' && !Lib.isSocial(text)) wr = smart(text);
+            const docQ = /\b(this|my|the|that)\s+(doc|document|page|note|notes|text|file)\b|\b(does|did)\s+(it|this|the (doc|page|document))\s+(say|mention|talk)|according to (this|my|the)|in (this|my|the) (doc|page|document|note)/i.test(text);
+            if (!wr && docQ && !Lib.wantsSummary(text) && text[0] !== '/') { try { await Lib.ensureWriter(); } catch (e) { /* the document search lives in the same file */ } wr = Lib.docFlow(text); }
             if (!wr && text.length > 3 && text[0] !== '/' && !Lib.isSocial(text)) { try { await Lib.ensureFacts(); wr = Lib.factFlow(text); } catch (e) { wr = null; } }
+            if (!wr && text.length > 6 && text[0] !== '/' && !Lib.isSocial(text) && /\?\s*$|^(what|why|how|when|where|who|which|does|is|are|can|did)\b/i.test(text)) { try { await Lib.ensureWriter(); } catch (e) { /* ok */ } wr = Lib.docFlow(text); }
             await new Promise((r) => setTimeout(r, 380 + Math.min(500, text.length * 8))); dots.remove(); say(wr || reply(text));
         };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });

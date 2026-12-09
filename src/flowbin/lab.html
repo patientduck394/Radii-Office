@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab: Build Your Own AI | Flowbin</title>
+<meta name="description" content="Train your own small AI language model in your browser from your own text. It runs in the background so your browser never lags, and it stays on your computer.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0a0a0a;--panel:#111;--side:#050505;--line:#242424;--hover:#1b1b1b;--ink:#f2f2f2;--dim:#8c8c8c;--input:#0d0d0d;--acc:#6fd42f;--on:#050805;--cy:#22d3ee;--bad:#ff5a4f;--r:10px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.55 Inter,"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
+a{color:inherit}header{display:flex;align-items:center;gap:14px;height:56px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--side)}
+header b{font-size:16px}header .sp{flex:1}.back{color:var(--dim);text-decoration:none;font-weight:600}.back:hover{color:#fff}
+select,input,textarea,button{font:inherit;color:inherit}select,input[type=text],input[type=number],textarea{background:var(--input);border:1px solid #2c2c2c;border-radius:8px;padding:8px 10px;outline:0}select:focus,input:focus,textarea:focus{border-color:var(--acc)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid #343434;border-radius:8px;background:transparent;font-weight:600;cursor:pointer}.btn:hover{background:var(--hover);border-color:#555}.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}.btn.pri:hover{filter:brightness(1.08)}.btn.danger{color:var(--bad)}.btn:disabled{opacity:.4;cursor:default}.btn svg{width:17px;height:17px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:1280px;margin:0 auto;padding:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}.card h2{margin:0 0 4px;font-size:16px}.card>p{margin:0 0 14px;color:var(--dim)}
+textarea#data{width:100%;height:210px;resize:vertical;font:500 13px/1.5 ui-monospace,Menlo,monospace}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.stat{display:flex;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:13px}.stat b{color:var(--ink)}
+.seg{display:flex;gap:4px;padding:3px;background:var(--input);border:1px solid #2c2c2c;border-radius:9px}.seg button{flex:1;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--dim);font-weight:600;cursor:pointer}.seg button.on{background:#262626;color:#fff}
+label.f{display:grid;gap:6px;margin:10px 0;color:var(--dim);font-size:13px}label.f input[type=range]{accent-color:var(--acc);width:100%}
+.bar{height:8px;border-radius:8px;background:var(--input);border:1px solid #2c2c2c;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+canvas#chart{width:100%;height:120px;display:block;background:var(--input);border:1px solid #2c2c2c;border-radius:8px}
+.out{min-height:140px;white-space:pre-wrap;padding:14px;background:var(--input);border:1px solid #2c2c2c;border-radius:8px;line-height:1.6}.out em{color:var(--acc);font-style:normal}.out .q{color:var(--dim)}
+.note{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--dim);font-size:13px}.note b{color:var(--ink)}
+.tabs{display:flex;gap:4px;margin-bottom:12px}.tabs button{padding:7px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dim);font-weight:600;cursor:pointer}.tabs button.on{background:var(--hover);color:#fff;border-color:#2c2c2c}
+.err{color:var(--bad);margin:8px 0}.muted{color:var(--dim)}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a class="back" href="app.html">&larr; Flowbin</a><b>Lab</b><span class="muted">Build your own AI</span><span class="sp"></span><select id="models" aria-label="Your models"></select><button class="btn" id="newm">New model</button></header>
+<main>
+  <section class="card" id="trainer">
+    <h2>1. Teach it</h2><p>Give it text to learn from. It learns your words and your style. Everything stays in your browser.</p>
+    <label class="f">Name<input type="text" id="name" value="My first AI" maxlength="40"></label>
+    <textarea id="data" placeholder="Paste text here: notes, stories, emails, documentation, song lyrics... The more the better (at least a few hundred words)."></textarea>
+    <div class="row"><button class="btn" id="files">Add files</button><button class="btn" id="pages">Add my Flowbin pages</button><button class="btn" id="shelf">Add Lib's fact shelf</button><button class="btn danger" id="clear">Clear</button><input type="file" id="fileIn" multiple accept=".txt,.md,.kd,.csv,.json,.html,text/*" hidden></div>
+    <div class="stat" id="stats"></div>
+    <h2 style="margin-top:18px">2. Pick a size</h2>
+    <div class="seg" id="size"><button data-v="tiny">Tiny</button><button data-v="small" class="on">Small</button><button data-v="medium">Medium</button></div>
+    <p class="muted" id="sizeNote" style="margin:8px 0 0"></p>
+    <label class="f">Passes over the data: <b id="epv">10</b><input type="range" id="epochs" min="2" max="40" value="10"></label>
+    <div class="row"><button class="btn pri" id="train">Train</button><button class="btn" id="stop" disabled>Stop</button><button class="btn" id="more" disabled title="Keep training the saved model on the text above">Train more</button></div>
+    <div class="bar"><i id="pbar"></i></div><div class="muted" id="pmsg">Not trained yet.</div><div class="err" id="err"></div>
+    <canvas id="chart" width="600" height="120"></canvas>
+    <p class="note" style="margin-top:12px"><b>How it works.</b> Your model is a small neural network that reads the last four words and learns which word comes next, the same core idea as every large language model, only tiny. It trains in a background worker, so this page stays smooth. It copies the style and facts of your text, it is not a chatbot like DeepSeek, and it can be silly. That is part of the fun!</p>
+  </section>
+  <section class="card">
+    <h2>3. Use it</h2><p>Write with your AI, or ask it about the text you taught it.</p>
+    <div class="tabs" id="tabs"><button data-t="write" class="on">Write</button><button data-t="ask">Ask</button></div>
+    <label class="f">Start of the sentence (or a question)<input type="text" id="prompt" placeholder="Once upon a time"></label>
+    <div class="row"><label class="f" style="margin:0;flex:1">Wildness: <b id="tv">0.8</b><input type="range" id="temp" min="0.2" max="1.5" step="0.05" value="0.8"></label><label class="f" style="margin:0;flex:1">Length: <b id="lv">40</b> words<input type="range" id="len" min="10" max="150" value="40"></label></div>
+    <div class="row"><button class="btn pri" id="go" disabled>Write</button><button class="btn" id="copy">Copy</button></div>
+    <div class="out" id="out"><span class="muted">Train a model, then try it here!</span></div>
+    <h2 style="margin-top:18px">Your model</h2>
+    <div class="stat" id="info"><span>No model yet</span></div>
+    <div class="row"><button class="btn" id="export" disabled>Download</button><button class="btn" id="import">Open a file</button><button class="btn danger" id="del" disabled>Delete</button><input type="file" id="impIn" accept=".json,.rlab" hidden></div>
+  </section>
+</main>
+<script src="lab.js?v=20261209a"></script>
+</body>
+</html>

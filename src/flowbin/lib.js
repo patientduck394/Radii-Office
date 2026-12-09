@@ -167,12 +167,12 @@
         return { md: pick(['Hmm, my shelves are quiet on that one!', 'I could not find that in ++C}Keydown++!', 'That one ++Y##stumped this bear++!'], seed) + ' Try the name of a chip (like *Aero chip*), a syntax (like `++R+text++`) or a topic (like *tables*).' + (close ? '\n\nMaybe:\n' + close : ''), actions: [{ label: 'What do you know?', icon: 'lightbulb', kind: 'ask', text: 'what can you do' }] };
     }
     Lib.reply = reply;
-    Lib.SUGGEST = ['/guide', 'What is a Gel Bubble Chip?', 'Write a project plan for a school garden', '#C#text#', 'How do I make a table?', 'Surprise me'];
+    Lib.SUGGEST = ['/guide', 'What is a Gel Bubble Chip?', 'Write a project plan for a school garden', '#C#text#', 'How do I make a table?', 'Surprise me', 'Can I train my own AI?'];
 
     // ---------- writing documents ----------
     // A small trained model (libwrite-model.json, ~240 KB) picks the kind of document, plans it and fills it with what you said, using Keydown carefully.
     // It never invents facts: whatever it cannot know is a yellow placeholder chip. See flowbin/libwrite.js and scripts/train_lib_writer.mjs.
-    const MODEL_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libwrite-model.json' : 'libwrite-model.json?v=20261208x');
+    const MODEL_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libwrite-model.json' : 'libwrite-model.json?v=20261209a');
     const PRE_WRITE = /^\s*(\/write\b|(?:please |kindly |can you |could you |would you |help me |i need |i want |i would like |i'd like |let's |lets )?(?:write|draft|create|make|prepare|compose|generate|put together|build|produce|give me|plan|outline|summari[sz]e|compare)\b|(?:a|an|my|the)\s+(?:readme|changelog|cover letter|press release|faq)\b)/i;
     const AGAIN = /^\s*(?:make it |try |do it |write it |give me )?(shorter|longer|more formal|formal|friendlier|more casual|casual|another|again|a different|different|redo|rewrite)\b/i;
     let lastWrite = null;
@@ -219,10 +219,15 @@
     };
 
     // ---------- general facts: only from his small checked shelf, otherwise he says he does not know ----------
-    const FACTS_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libfacts.json' : 'libfacts.json?v=20261208x');
+    const FACTS_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libfacts.json' : 'libfacts.json?v=20261209a');
     Lib.ensureFacts = () => (root.LibWrite ? root.LibWrite.loadFacts(FACTS_URL()) : Promise.reject(new Error('no writer')));
     Lib.isSocial = (q) => !!social(q, 0);
     let lastFact = null;
+    Lib.docFlow = (text) => {
+        const LW = root.LibWrite; if (!LW || !LW.askDoc) return null; const src = currentDocText(''); if (!src || src.text.length < 60) return null;
+        const r = LW.askDoc(src.text, text); if (!r || !r.length) return null; const seed = hash(text.toLowerCase());
+        return { md: pick(['Here is what I found in ', 'From ', 'Looking through '], seed) + '#C#' + src.from + '#' + (r.length > 1 ? ', the closest sentences:' : ', the closest sentence:') + '\n\n' + r.map((x) => '> ' + x).join('\n\n') + '\n\nI only quote your own words, so nothing is made up!', actions: [{ kind: 'ask', label: 'Summarize it', icon: 'sparkle', text: 'summarize this' }] };
+    };
     Lib.factFlow = (text) => {
         const LW = root.LibWrite; if (!LW || !LW.factsReady()) return null; const seed = hash(text.toLowerCase());
         const more = /^\s*(tell me more|more( please)?|what else|anything else|another one|go on|and\??|another)\s*[?!.]*$/i.test(text);
@@ -319,8 +324,12 @@
             await Lib.train(); let wr = null;
             if (Lib.wantsSummary(text)) { try { await Lib.ensureWriter(); } catch (e) { /* the summarizer lives in the same file */ } wr = Lib.summaryFlow(text); }
             else if (Lib.wantsWrite(text)) { try { await Lib.ensureWriter(); wr = Lib.writeFlow(text); } catch (e) { wr = { md: 'I could not load my writing model just now (' + (e && e.message || e) + '). Check your connection and try again!', actions: [] }; } }
+            if (!wr && /\b(train|create|build|make|teach|code)\b.{0,30}\b(ai|model|llm|chatbot|language model)\b|\b(the |your )?lab\b\s*[?!.]*$/i.test(text)) wr = { md: 'Yes, you can build your own small AI! Open the #C#Lab# ([Open the Lab](lab.html)), paste or add text, pick a size and press Train. It learns in a background worker, so your browser stays smooth, and the model is saved on your computer. You can write with it, ask it about your text, and download it!', actions: [] };
             if (!wr && text[0] !== '/' && !Lib.isSocial(text)) wr = smart(text);
+            const docQ = /\b(this|my|the|that)\s+(doc|document|page|note|notes|text|file)\b|\b(does|did)\s+(it|this|the (doc|page|document))\s+(say|mention|talk)|according to (this|my|the)|in (this|my|the) (doc|page|document|note)/i.test(text);
+            if (!wr && docQ && !Lib.wantsSummary(text) && text[0] !== '/') { try { await Lib.ensureWriter(); } catch (e) { /* the document search lives in the same file */ } wr = Lib.docFlow(text); }
             if (!wr && text.length > 3 && text[0] !== '/' && !Lib.isSocial(text)) { try { await Lib.ensureFacts(); wr = Lib.factFlow(text); } catch (e) { wr = null; } }
+            if (!wr && text.length > 6 && text[0] !== '/' && !Lib.isSocial(text) && /\?\s*$|^(what|why|how|when|where|who|which|does|is|are|can|did)\b/i.test(text)) { try { await Lib.ensureWriter(); } catch (e) { /* ok */ } wr = Lib.docFlow(text); }
             await new Promise((r) => setTimeout(r, 380 + Math.min(500, text.length * 8))); dots.remove(); say(wr || reply(text));
         };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });

@@ -308,8 +308,22 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
     function plainText(md) {
         return String(md || '').replace(/```[\s\S]*?```/g, ' ').replace(/^::[a-z]+.*$/gm, ' ').replace(/^::end$/gm, ' ').replace(/^\|[ -:|{}a-z]*\|\{?[a-z]*\}?$/gm, ' ').replace(/^\|(.+)\|$/gm, (m, r) => r.split('|').join('. ')).replace(/#[A-Z]{1,2}#([^#\n]*)#[#_~=\]\[>-]?/g, '$1').replace(/\+\+[A-Z]{1,2}[^A-Za-z0-9\s]{1,3}([^+\n]*)\+\+/g, '$1').replace(/!!?[#:;=\[\]\-_0-9]*[A-Z]{1,2}#([^#\n]*)#/g, '$1').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/__([^_]+)__/g, '$1').replace(/\*([^*\n]+)\*/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/^[-*+] \[[ xX]\] /gm, '').replace(/^[-*+] /gm, '').replace(/^\d+\. /gm, '').replace(/^>+ ?/gm, '').replace(/^-# /gm, '').replace(/\{[a-z]+\}/g, '').replace(/::[a-z]+\{[^}]*\}/g, ' ');
     }
+    // ---------- 8. questions about a document: the best matching sentences of the document itself ----------
+    LW.askDoc = (md, q) => {
+        const src = String(md || ''); const body = plainText(src.replace(/^#{1,6}\s+(.*)$/gm, '$1.'));
+        const sents = []; body.split(/\n+/).forEach((para) => { para.trim().split(/(?<=[.!?])\s+(?=[A-Z"'(\[])/).forEach((x) => { x = x.replace(/\s+/g, ' ').replace(/^[-*+]\s+/, '').trim(); if (x.split(' ').length >= 3 && /[a-z]{3}/i.test(x)) sents.push(x); }); });
+        if (sents.length < 2) return null;
+        const qt = toks(String(q || '')).filter((w) => !SUM_STOP.has(w) && w.length > 2 && !/^(say|says|said|doc|document|page|tell|mention|mentions|about|written|text|note|notes)$/.test(w)).map(stem);
+        if (!qt.length) return null;
+        const df = {}; const st = sents.map((x) => { const set = new Set(toks(x).map(stem)); set.forEach((w) => { df[w] = (df[w] || 0) + 1; }); return set; });
+        const idf = (w) => Math.log(1 + sents.length / (1 + (df[w] || 0)));
+        const scored = sents.map((x, i) => { let sc = 0, hit = 0; qt.forEach((w) => { if (st[i].has(w)) { sc += idf(w); hit++; } }); return { x, i, sc: sc / Math.sqrt(Math.max(4, st[i].size)) * (0.6 + 0.4 * hit / qt.length), hit }; }).filter((r) => r.hit > 0).sort((a, b) => b.sc - a.sc);
+        if (!scored.length || scored[0].hit < Math.min(2, qt.length) && scored[0].sc < 0.35) return null;
+        return scored.slice(0, 2).filter((r, k) => k === 0 || r.sc > scored[0].sc * 0.6).sort((a, b) => a.i - b.i).map((r) => r.x);
+    };
+
     LW.summarize = (md, o) => {
-        o = o || {}; const src = String(md || ''); const heads = []; src.split('\n').forEach((l) => { const m = /^(#{1,3})\s+(.+?)\s*#*$/.exec(l); if (m) heads.push(plainText(m[2]).trim()); });
+        o = o || {}; const src = String(md || ''); const heads = []; src.split('\n').forEach((l) => { const m = /^(#{1,6})\s+(.+)$/.exec(l); if (m) { const t = plainText(m[2]).replace(/\s*#+\s*$/, '').trim(); if (t && m[1].length <= 3) heads.push(t); } });
         const body = plainText(src.replace(/^#{1,6}\s+.*$/gm, ' ')); const words = body.split(/\s+/).filter(Boolean).length;
         const sents = []; body.split(/\n+/).forEach((para, pi) => { para.trim().split(/(?<=[.!?])\s+(?=[A-Z"'(\[])/).forEach((s, si) => { s = s.replace(/\s+/g, ' ').trim(); const n = s.split(' ').length; if (n >= 5 && n <= 60 && /[a-z]{3}/i.test(s)) sents.push({ s, pi, si, n }); }); });
         const stats = { words, sentences: sents.length, sections: heads.length, tasks: (src.match(/^[-*+] \[ \]/gm) || []).length, done: (src.match(/^[-*+] \[[xX]\]/gm) || []).length, placeholders: (src.match(/#Y#[^#\n]+#/g) || []).length, minutes: Math.max(1, Math.round(words / 200)) };
