@@ -12691,27 +12691,27 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 /* ========================================================
    THREE SIMPLE GEL CHIPS with their own colors: Gel Pop, Gel Keyline, Gel Leaf (background layers only so they wrap line by line)
    ======================================================== */
-.gel-pop-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 3px 19px 3px 25px; border-radius: 999px; color: var(--pp-i); border: 1.5px solid var(--pp-d); background:
-    radial-gradient(ellipse 52% 170% at 50% 190%, rgba(255, 255, 255, 0.001) 0 84%, #ffffff 85% 95%, rgba(255, 255, 255, 0.001) 96%) 4% 2px / 22px 42% no-repeat,
-    radial-gradient(ellipse 60% 200% at 50% -95%, rgba(255, 255, 255, 0.001) 0 86%, rgba(255, 255, 255, 0.9) 87% 96%, rgba(255, 255, 255, 0.001) 97%) calc(100% - 6px) calc(100% - 3px) / 12px 34% no-repeat,
-    radial-gradient(ellipse 96% 140% at 38% 30%, var(--pp-c) 0 28%, var(--pp-e) 100%);
-  box-shadow: inset 0 0 0 1.5px var(--pp-r), 0 2px 3px rgba(15, 23, 42, 0.18); }
-.gel-pop-red { --pp-c: #f88189; --pp-e: #ee2f3c; --pp-d: #a11720; --pp-r: #faa8ad; --pp-i: #ffffff; }
-.gel-pop-orange { --pp-c: #f8b181; --pp-e: #ee7c2f; --pp-d: #a14e17; --pp-r: #fac9a8; --pp-i: #ffffff; }
-.gel-pop-gold { --pp-c: #f8d381; --pp-e: #eeb22f; --pp-d: #a17517; --pp-r: #fae0a8; --pp-i: #14202b; }
-.gel-pop-yellow { --pp-c: #f8e881; --pp-e: #eed52f; --pp-d: #a18e17; --pp-r: #faefa8; --pp-i: #14202b; }
-.gel-pop-lime { --pp-c: #c9f881; --pp-e: #a2ee2f; --pp-d: #6aa117; --pp-r: #d9faa8; --pp-i: #14202b; }
-.gel-pop-green { --pp-c: #81f8a9; --pp-e: #2fee6f; --pp-d: #17a145; --pp-r: #a8fac3; --pp-i: #14202b; }
-.gel-pop-turquoise { --pp-c: #81f8d7; --pp-e: #2feeb8; --pp-d: #17a17a; --pp-r: #a8fae3; --pp-i: #14202b; }
-.gel-pop-teal { --pp-c: #81f6f8; --pp-e: #2febee; --pp-d: #179ea1; --pp-r: #a8f9fa; --pp-i: #14202b; }
-.gel-pop-cyan { --pp-c: #81dbf8; --pp-e: #2fbeee; --pp-d: #177ea1; --pp-r: #a8e6fa; --pp-i: #14202b; }
-.gel-pop-blue { --pp-c: #81abf8; --pp-e: #2f72ee; --pp-d: #1747a1; --pp-r: #a8c5fa; --pp-i: #ffffff; }
-.gel-pop-purple { --pp-c: #b581f8; --pp-e: #822fee; --pp-d: #5317a1; --pp-r: #cca8fa; --pp-i: #ffffff; }
-.gel-pop-pink { --pp-c: #f881bd; --pp-e: #ee2f8f; --pp-d: #a1175c; --pp-r: #faa8d1; --pp-i: #ffffff; }
-.gel-pop-white { --pp-c: #ffffff; --pp-e: #d9e0e8; --pp-d: #8d99a8; --pp-r: #ffffff; --pp-i: #14202b; }
-.gel-pop-fog { --pp-c: #dfe6ee; --pp-e: #b3c0cf; --pp-d: #6b7b8d; --pp-r: #f1f5f9; --pp-i: #14202b; }
-.gel-pop-slate { --pp-c: #8798ac; --pp-e: #5d7088; --pp-d: #2c3b4b; --pp-r: #aebccd; --pp-i: #ffffff; }
-.gel-pop-black { --pp-c: #4a505a; --pp-e: #242830; --pp-d: #050608; --pp-r: #6c7380; --pp-i: #ffffff; }
+.gel-pop-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 3px 19px 3px 25px; border-radius: 999px; color: inherit; border: 2px solid var(--pp-d); background:
+    radial-gradient(ellipse 52% 170% at 50% 190%, rgba(255, 255, 255, 0.001) 0 84%, rgba(255, 255, 255, 0.95) 85% 95%, rgba(255, 255, 255, 0.001) 96%) 4% 2px / 22px 42% no-repeat,
+    radial-gradient(ellipse 60% 200% at 50% -95%, rgba(255, 255, 255, 0.001) 0 84%, rgba(255, 255, 255, 0.85) 85% 95%, rgba(255, 255, 255, 0.001) 96%) calc(100% - 6px) calc(100% - 3px) / 12px 34% no-repeat,
+    radial-gradient(ellipse 100% 150% at 42% 28%, var(--pp-t1) 0 38%, var(--pp-t2) 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5), inset 0 -3px 0 var(--pp-r); }
+.gel-pop-red { --pp-d: #ed1d2a; --pp-t1: rgba(245, 61, 73, 0.05); --pp-t2: rgba(245, 61, 73, 0.34); --pp-r: rgba(245, 61, 73, 0.5); }
+.gel-pop-orange { --pp-d: #ed701d; --pp-t1: rgba(245, 135, 61, 0.05); --pp-t2: rgba(245, 135, 61, 0.34); --pp-r: rgba(245, 135, 61, 0.5); }
+.gel-pop-gold { --pp-d: #edab1d; --pp-t1: rgba(245, 187, 61, 0.05); --pp-t2: rgba(245, 187, 61, 0.34); --pp-r: rgba(245, 187, 61, 0.5); }
+.gel-pop-yellow { --pp-d: #edd11d; --pp-t1: rgba(245, 220, 61, 0.05); --pp-t2: rgba(245, 220, 61, 0.34); --pp-r: rgba(245, 220, 61, 0.5); }
+.gel-pop-lime { --pp-d: #99ed1d; --pp-t1: rgba(171, 245, 61, 0.05); --pp-t2: rgba(171, 245, 61, 0.34); --pp-r: rgba(171, 245, 61, 0.5); }
+.gel-pop-green { --pp-d: #1ded62; --pp-t1: rgba(61, 245, 122, 0.05); --pp-t2: rgba(61, 245, 122, 0.34); --pp-r: rgba(61, 245, 122, 0.5); }
+.gel-pop-turquoise { --pp-d: #1dedb2; --pp-t1: rgba(61, 245, 193, 0.05); --pp-t2: rgba(61, 245, 193, 0.34); --pp-r: rgba(61, 245, 193, 0.5); }
+.gel-pop-teal { --pp-d: #1de9ed; --pp-t1: rgba(61, 242, 245, 0.05); --pp-t2: rgba(61, 242, 245, 0.34); --pp-r: rgba(61, 242, 245, 0.5); }
+.gel-pop-cyan { --pp-d: #1db9ed; --pp-t1: rgba(61, 199, 245, 0.05); --pp-t2: rgba(61, 199, 245, 0.34); --pp-r: rgba(61, 199, 245, 0.5); }
+.gel-pop-blue { --pp-d: #1d65ed; --pp-t1: rgba(61, 125, 245, 0.05); --pp-t2: rgba(61, 125, 245, 0.34); --pp-r: rgba(61, 125, 245, 0.5); }
+.gel-pop-purple { --pp-d: #771ded; --pp-t1: rgba(141, 61, 245, 0.05); --pp-t2: rgba(141, 61, 245, 0.34); --pp-r: rgba(141, 61, 245, 0.5); }
+.gel-pop-pink { --pp-d: #ed1d85; --pp-t1: rgba(245, 61, 153, 0.05); --pp-t2: rgba(245, 61, 153, 0.34); --pp-r: rgba(245, 61, 153, 0.5); }
+.gel-pop-white { --pp-d: #bcc8d6; --pp-t1: rgba(255, 255, 255, 0.05); --pp-t2: rgba(255, 255, 255, 0.34); --pp-r: rgba(255, 255, 255, 0.5); }
+.gel-pop-fog { --pp-d: #8fa1b6; --pp-t1: rgba(185, 199, 214, 0.05); --pp-t2: rgba(185, 199, 214, 0.34); --pp-r: rgba(185, 199, 214, 0.5); }
+.gel-pop-slate { --pp-d: #4f647c; --pp-t1: rgba(107, 127, 150, 0.05); --pp-t2: rgba(107, 127, 150, 0.34); --pp-r: rgba(107, 127, 150, 0.5); }
+.gel-pop-black { --pp-d: #1d2128; --pp-t1: rgba(43, 48, 55, 0.05); --pp-t2: rgba(43, 48, 55, 0.34); --pp-r: rgba(43, 48, 55, 0.5); }
 .gel-keyline-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 14px; border-radius: 6px; color: var(--kl-i); border: 2px solid var(--kl-o); background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.001) 55%) 0 0 / 100% 100% no-repeat,
     linear-gradient(180deg, var(--kl-b), var(--kl-t));
