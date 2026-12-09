@@ -153,7 +153,7 @@
     // ---------- writing documents ----------
     // A small trained model (libwrite-model.json, ~240 KB) picks the kind of document, plans it and fills it with what you said, using Keydown carefully.
     // It never invents facts: whatever it cannot know is a yellow placeholder chip. See flowbin/libwrite.js and scripts/train_lib_writer.mjs.
-    const MODEL_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libwrite-model.json' : 'libwrite-model.json?v=20261208l');
+    const MODEL_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libwrite-model.json' : 'libwrite-model.json?v=20261208m');
     const PRE_WRITE = /^\s*(\/write\b|(?:please |kindly |can you |could you |would you |help me |i need |i want |i would like |i'd like |let's |lets )?(?:write|draft|create|make|prepare|compose|generate|put together|build|produce|give me|plan|outline|summari[sz]e|compare)\b|(?:a|an|my|the)\s+(?:readme|changelog|cover letter|press release|faq)\b)/i;
     const AGAIN = /^\s*(?:make it |try |do it |write it |give me )?(shorter|longer|more formal|formal|friendlier|more casual|casual|another|again|a different|different|redo|rewrite)\b/i;
     let lastWrite = null;

@@ -7223,27 +7223,27 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 /* ========================================================
    THREE SIMPLE GEL CHIPS with their own colors: Gel Pop, Gel Keyline, Gel Leaf (background layers only so they wrap line by line)
    ======================================================== */
-.gel-pop-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 16px; border-radius: 999px; color: var(--pp-i); border: 2.5px solid transparent; background-origin: padding-box, padding-box, border-box; background-clip: padding-box, padding-box, border-box; background-image:
-    radial-gradient(ellipse 60% 150% at 50% 168%, rgba(255, 255, 255, 0.001) 0 92%, #ffffff 93% 97.5%, rgba(255, 255, 255, 0.001) 98.5%),
-    linear-gradient(180deg, var(--pp-f1), var(--pp-f2)),
-    linear-gradient(115deg, var(--pp-r1), var(--pp-r2) 38%, var(--pp-r3) 68%, var(--pp-r1));
-  background-size: 34% 42%, 100% 100%, 100% 100%; background-position: 9% 2px, 0 0, 0 0; background-repeat: no-repeat; }
-.gel-pop-red { --pp-f1: #fff7f8; --pp-f2: #fde2e4; --pp-r1: #f4717a; --pp-r2: #ebf68e; --pp-r3: #e097f7; --pp-i: #65151b; }
-.gel-pop-orange { --pp-f1: #fffaf7; --pp-f2: #fdede2; --pp-r1: #f4a571; --pp-r2: #bbf68e; --pp-r3: #f797e0; --pp-i: #653515; }
-.gel-pop-gold { --pp-f1: #fffdf7; --pp-f2: #fdf5e2; --pp-r1: #f4ca71; --pp-r2: #9df68e; --pp-r3: #f797c5; --pp-i: #654c15; }
-.gel-pop-yellow { --pp-f1: #fffef7; --pp-f2: #fdfae2; --pp-r1: #f4e271; --pp-r2: #8ef691; --pp-r3: #f797b4; --pp-i: #655a15; }
-.gel-pop-lime { --pp-f1: #fcfff7; --pp-f2: #f2fde2; --pp-r1: #c0f471; --pp-r2: #8ef6c9; --pp-r3: #f7ad97; --pp-i: #456515; }
-.gel-pop-green { --pp-f1: #f7fffa; --pp-f2: #e2fdeb; --pp-r1: #71f49d; --pp-r2: #8ec2f6; --pp-r3: #e7f797; --pp-i: #156530; }
-.gel-pop-turquoise { --pp-f1: #f7fffd; --pp-f2: #e2fdf6; --pp-r1: #71f4cf; --pp-r2: #8e9af6; --pp-r3: #c2f797; --pp-i: #15654e; }
-.gel-pop-teal { --pp-f1: #f7ffff; --pp-f2: #e2fdfd; --pp-r1: #71f1f4; --pp-r2: #a18ef6; --pp-r3: #a6f797; --pp-i: #156465; }
-.gel-pop-cyan { --pp-f1: #f7fdff; --pp-f2: #e2f7fd; --pp-r1: #71d3f4; --pp-r2: #b98ef6; --pp-r3: #97f79f; --pp-i: #155165; }
-.gel-pop-blue { --pp-f1: #f7faff; --pp-f2: #e2ecfd; --pp-r1: #719ff4; --pp-r2: #e38ef6; --pp-r3: #97f7c5; --pp-i: #153165; }
-.gel-pop-purple { --pp-f1: #fbf7ff; --pp-f2: #eee2fd; --pp-r1: #aa71f4; --pp-r2: #f68eb7; --pp-r3: #97ddf7; --pp-i: #381565; }
-.gel-pop-pink { --pp-f1: #fff7fb; --pp-f2: #fde2f0; --pp-r1: #f471b3; --pp-r2: #f6d38e; --pp-r3: #b797f7; --pp-i: #65153d; }
-.gel-pop-white { --pp-f1: #ffffff; --pp-f2: #f1f4f8; --pp-r1: #f7b6d9; --pp-r2: #a9e3f7; --pp-r3: #c9b8f5; --pp-i: #3b4756; }
-.gel-pop-fog { --pp-f1: #f7f9fb; --pp-f2: #e4eaf0; --pp-r1: #b5c2d1; --pp-r2: #c9d6e4; --pp-r3: #aab6d8; --pp-i: #2c3a49; }
-.gel-pop-slate { --pp-f1: #dfe6ee; --pp-f2: #c3cfdc; --pp-r1: #7e92a8; --pp-r2: #9eb0c6; --pp-r3: #8a8fc0; --pp-i: #1f2d3b; }
-.gel-pop-black { --pp-f1: #3a3f48; --pp-f2: #1f232a; --pp-r1: #e08ac0; --pp-r2: #7fd0ee; --pp-r3: #a58af0; --pp-i: #f5f7fa; }
+.gel-pop-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 3px 18px; border-radius: 999px; color: var(--pp-i); border: 1.5px solid var(--pp-d); background:
+    radial-gradient(ellipse 52% 170% at 50% 190%, rgba(255, 255, 255, 0.001) 0 88%, #ffffff 89% 96%, rgba(255, 255, 255, 0.001) 97%) 5% 3px / 30% 44% no-repeat,
+    radial-gradient(ellipse 60% 200% at 50% -95%, rgba(255, 255, 255, 0.001) 0 88%, #ffffff 89% 96%, rgba(255, 255, 255, 0.001) 97%) 93% calc(100% - 3px) / 13% 34% no-repeat,
+    radial-gradient(ellipse 98% 150% at 46% 42%, var(--pp-c) 0 40%, var(--pp-e) 100%);
+  box-shadow: inset 0 -2px 0 var(--pp-r), 0 1px 2px rgba(15, 23, 42, 0.12); }
+.gel-pop-red { --pp-c: #fff7f8; --pp-e: #fb747d; --pp-d: #df202d; --pp-r: #f6ab5a; --pp-i: #500b10; }
+.gel-pop-orange { --pp-c: #fffaf7; --pp-e: #fbaa74; --pp-d: #df6c20; --pp-r: #f6f45a; --pp-i: #50270b; }
+.gel-pop-gold { --pp-c: #fffdf7; --pp-e: #fbd074; --pp-d: #dfa320; --pp-r: #cdf65a; --pp-i: #503b0b; }
+.gel-pop-yellow { --pp-c: #fffef7; --pp-e: #fbe974; --pp-d: #dfc620; --pp-r: #b0f65a; --pp-i: #50470b; }
+.gel-pop-lime { --pp-c: #fcfff7; --pp-e: #c5fb74; --pp-d: #93df20; --pp-r: #5df65a; --pp-i: #35500b; }
+.gel-pop-green { --pp-c: #f7fffa; --pp-e: #74fba1; --pp-d: #20df60; --pp-r: #5af6e9; --pp-i: #0b5022; }
+.gel-pop-turquoise { --pp-c: #f7fffd; --pp-e: #74fbd5; --pp-d: #20dfa9; --pp-r: #5ac8f6; --pp-i: #0b503d; }
+.gel-pop-teal { --pp-c: #f7ffff; --pp-e: #74f9fb; --pp-d: #20dcdf; --pp-r: #5a99f6; --pp-i: #0b4f50; }
+.gel-pop-cyan { --pp-c: #f7fdff; --pp-e: #74dafb; --pp-d: #20afdf; --pp-r: #5a74f6; --pp-i: #0b3f50; }
+.gel-pop-blue { --pp-c: #f7faff; --pp-e: #74a3fb; --pp-d: #2063df; --pp-r: #7f5af6; --pp-i: #0b2450; }
+.gel-pop-purple { --pp-c: #fbf7ff; --pp-e: #af74fb; --pp-d: #7320df; --pp-r: #f65af4; --pp-i: #290b50; }
+.gel-pop-pink { --pp-c: #fff7fb; --pp-e: #fb74b8; --pp-d: #df2080; --pp-r: #f6675a; --pp-i: #500b2e; }
+.gel-pop-white { --pp-c: #ffffff; --pp-e: #dfe6ee; --pp-d: #a3afbd; --pp-r: #c9b8f5; --pp-i: #2c3a49; }
+.gel-pop-fog { --pp-c: #f4f7fa; --pp-e: #cdd7e1; --pp-d: #8d9bab; --pp-r: #9fb4d8; --pp-i: #26333f; }
+.gel-pop-slate { --pp-c: #cfd9e4; --pp-e: #93a6ba; --pp-d: #4d6177; --pp-r: #7e93c8; --pp-i: #16212c; }
+.gel-pop-black { --pp-c: #4a505a; --pp-e: #2b3037; --pp-d: #0b0d10; --pp-r: #c98ae0; --pp-i: #f5f7fa; }
 .gel-keyline-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 14px; border-radius: 6px; color: var(--kl-i); border: 2px solid var(--kl-o); background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.001) 55%) 0 0 / 100% 100% no-repeat,
     linear-gradient(180deg, var(--kl-b), var(--kl-t));

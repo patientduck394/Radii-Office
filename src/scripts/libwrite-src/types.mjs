@@ -5,7 +5,8 @@
 //                 table = { head, rows },  note = a callout ({ kind, title, v }),  quote = a block quote.
 // w = how much of the document it belongs to: 1 always, 2 in medium and long, 3 only in long documents.
 // use: 'points' = the user's own points fill this list when they gave any,  'steps' = same but numbered.
-// Text tokens: {topic} {Topic} {audience} {goal} {n}, and [[Something to fill in]] which Lib draws as a yellow placeholder chip.
+// Text tokens: {topic} {Topic} {audience} {goal} {n}, [[Something to fill in]] (a yellow placeholder chip), {{G:Done}} (a colored Gel Bubble chip, #G#Done#),
+// {{+B:Phase 1}} (an Aero chip, ++B+Phase 1++) and `code`. Colored chips only ever carry meaning: status, priority, risk, labels. Tables are always {flat}.
 // Lib never invents facts, numbers, names or quotes: anything it cannot know is a placeholder for you to fill in.
 
 const P = (h, v, w = 1) => ({ h, k: 'p', w, v: Array.isArray(v) ? v : [v] });
@@ -23,7 +24,7 @@ export const TYPES = [
       P(null, ['**{Topic}** is [[a one-line description of what it does]]. It is for {audience}.', '**{Topic}** helps {audience} [[do one clear thing]]. This page explains what it is, how to start and where to get help.']),
       UL('Features', ['[[The first thing it can do]]', '[[The second thing it can do]]', '[[Something that makes it different]]'], 1, 'points'),
       OL('Getting started', ['[[Download or install {topic}]]', '[[Open it and create your first item]]', '[[Check that it works]]'], 1, 'steps'),
-      P('Usage', ['Describe the most common way to use {topic} here, then show one small example.', 'Show the simplest example first. People copy that one.'], 2),
+      P('Usage', ['Describe the most common way to use {topic} here, then show one small example, for instance `your command here`.', 'Show the simplest example first, such as `your command here`. People copy that one.'], 2),
       NT(null, 'tip', 'Keep this page short', 'Put the details in separate pages and link to them from here. Readers decide in the first minute.', 2),
       P('Contributing', 'Contributions are welcome. [[Explain how to report a problem or suggest a change]].', 3),
       P('License', '[[Say which license {topic} uses and link to the full text]].', 2),
@@ -51,7 +52,7 @@ export const TYPES = [
       TB('Scope', ['In scope', 'Out of scope'], [['[[What we will do]]', '[[What we will not do]]'], ['[[What we will do]]', '[[What we will not do]]']], 2),
       TB('Milestones', ['Milestone', 'Owner', 'Due'], [['[[Milestone 1]]', '[[Name]]', '[[Date]]'], ['[[Milestone 2]]', '[[Name]]', '[[Date]]'], ['[[Milestone 3]]', '[[Name]]', '[[Date]]']], 1),
       CK('Tasks', ['[[First task]]', '[[Second task]]', '[[Third task]]'], 1, 'points'),
-      TB('Risks', ['Risk', 'How likely', 'What we will do'], [['[[A risk]]', '[[Low, medium or high]]', '[[How to reduce it]]'], ['[[A risk]]', '[[Low, medium or high]]', '[[How to reduce it]]']], 2),
+      TB('Risks', ['Risk', 'How likely', 'What we will do'], [['[[A risk]]', '{{G:Low}} {{O:Medium}} {{R:High}}', '[[How to reduce it]]'], ['[[A risk]]', '{{G:Low}} {{O:Medium}} {{R:High}}', '[[How to reduce it]]']], 2),
       P('Team and roles', 'List who is involved and what each person is responsible for: [[names and roles]].', 3),
       NT(null, 'tip', 'Keep it a living document', 'Update the milestones and tasks when things change. A plan that nobody updates stops being useful quickly.', 2),
       UL('How we will measure success', ['[[A measure you can check]]', '[[Another measure you can check]]'], 3),
@@ -66,7 +67,7 @@ export const TYPES = [
       P('Our proposal', 'We propose [[the solution in one sentence]]. It works by [[how it works]].', 1),
       UL('Benefits', ['[[A benefit for {audience}]]', '[[A second benefit]]', '[[A benefit that lasts]]'], 1),
       UL('Deliverables', ['[[What you will receive first]]', '[[What you will receive next]]', '[[The final result]]'], 2),
-      TB('Timeline', ['Phase', 'What happens', 'When'], [['1', '[[First phase]]', '[[Dates]]'], ['2', '[[Second phase]]', '[[Dates]]'], ['3', '[[Third phase]]', '[[Dates]]']], 2),
+      TB('Timeline', ['Phase', 'What happens', 'When'], [['{{+B:Phase 1}}', '[[First phase]]', '[[Dates]]'], ['{{+B:Phase 2}}', '[[Second phase]]', '[[Dates]]'], ['{{+B:Phase 3}}', '[[Third phase]]', '[[Dates]]']], 2),
       TB('Budget', ['Item', 'Cost'], [['[[Item]]', '[[Amount]]'], ['[[Item]]', '[[Amount]]'], ['**Total**', '[[Amount]]']], 2),
       TB('Risks and how we handle them', ['Risk', 'Our plan'], [['[[A risk]]', '[[How we reduce it]]'], ['[[A risk]]', '[[How we reduce it]]']], 3),
       P('Next steps', 'To go ahead, we ask {audience} to [[the decision or approval you need]] by [[date]]. We are happy to answer questions at [[contact]].', 1),
@@ -90,7 +91,7 @@ export const TYPES = [
     id: 'status', name: 'Status update', icon: 'activity', title: '{Topic}: status update', sub: 'Update for {audience}',
     ex: ['write a status update for', 'weekly update on', 'progress update about', 'status update', 'sprint update', 'project update', 'weekly status report', 'update the team on'],
     sections: [
-      P('Overall', 'Overall status: [[on track, at risk or blocked]]. One sentence on why: [[reason]].', 1),
+      P('Overall', 'Overall status, keep one: {{G:On track}} {{O:At risk}} {{R:Blocked}}. One sentence on why: [[reason]].', 1),
       UL('Done since the last update', ['[[Finished item]]', '[[Finished item]]'], 1, 'points'),
       UL('In progress', ['[[Item]] ([[owner]])', '[[Item]] ([[owner]])'], 1),
       UL('Blocked or at risk', ['[[What is stuck and what is needed to unblock it]]'], 1),
@@ -106,7 +107,7 @@ export const TYPES = [
       P('First point', 'Topic sentence: [[the first reason or idea]]. Then add evidence ([[a source, example or quote]]) and explain how it supports your thesis.', 1, 'points'),
       P('Second point', 'Topic sentence: [[the second reason or idea]]. Evidence: [[source or example]]. Explanation: [[how it supports your thesis]].', 1),
       P('Third point', 'Topic sentence: [[the third reason or idea]]. Evidence: [[source or example]]. Explanation: [[how it supports your thesis]].', 2),
-      P('The other side', 'Name the strongest objection to your thesis in fairness: [[objection]]. Then answer it: [[your response]].', 2),
+      P('The other side', 'Name the strongest objection to your thesis in fairness. Then answer it.\n\n> [[The objection, in its strongest form]]\n\nYour answer: [[your response]].', 2),
       P('Conclusion', 'Restate the thesis in new words, pull the points together and finish with why {topic} matters: [[your closing thought]].', 1),
       UL('Sources to cite', ['[[Source 1]]', '[[Source 2]]', '[[Source 3]]'], 3),
     ],
@@ -130,6 +131,7 @@ export const TYPES = [
       P('Overview', 'These notes cover {topic}. Use them to review the main ideas, test yourself and spot what to study again.', 1),
       UL('Key ideas', ['[[Idea 1, in one sentence]]', '[[Idea 2, in one sentence]]', '[[Idea 3, in one sentence]]'], 1, 'points'),
       TB('Words to know', ['Term', 'Meaning', 'Example'], [['[[Term]]', '[[Meaning in your own words]]', '[[Example]]'], ['[[Term]]', '[[Meaning in your own words]]', '[[Example]]'], ['[[Term]]', '[[Meaning in your own words]]', '[[Example]]']], 2),
+      P('How sure are you?', 'Mark each key idea once you have tried the questions: {{R:Shaky}} {{O:Okay}} {{G:Solid}}. Study the shaky ones first.', 2),
       P('How it fits together', 'Explain how the key ideas connect: [[the link between them]]. Draw a diagram on paper if it helps.', 2),
       OL('Questions to test yourself', ['[[A question about idea 1]]', '[[A question about idea 2]]', '[[A question that mixes two ideas]]'], 1),
       CK('Before the exam', ['Read the notes once without stopping', 'Answer the questions without looking', 'Mark what you got wrong and study it again', '[[Anything else you need to do]]'], 2),
@@ -177,8 +179,8 @@ export const TYPES = [
     ex: ['write a changelog for', 'release notes for', 'changelog', 'release notes', 'what is new in version', 'patch notes for', 'write the update notes for'],
     sections: [
       P(null, 'All notable changes to {topic} are listed here, newest first.'),
-      UL('[[Version]] ([[date]])', ['**Added:** [[new things]]', '**Changed:** [[things that work differently]]', '**Fixed:** [[problems that are solved]]'], 1, 'points'),
-      UL('[[Previous version]] ([[date]])', ['**Added:** [[new things]]', '**Fixed:** [[problems that are solved]]'], 2),
+      UL('[[Version]] ([[date]])', ['{{G:Added}} [[new things]]', '{{B:Changed}} [[things that work differently]]', '{{O:Fixed}} [[problems that are solved]]'], 1, 'points'),
+      UL('[[Previous version]] ([[date]])', ['{{G:Added}} [[new things]]', '{{O:Fixed}} [[problems that are solved]]'], 2),
       NT(null, 'tip', 'Write for the reader', 'Say what changed for the person using it, not how the code changed.', 3),
     ],
   },
@@ -194,7 +196,7 @@ export const TYPES = [
     sections: [
       P(null, '**[[City, date]]** - [[Who]] today announced [[what]] so that [[why it matters]].'),
       P('The details', 'Give the key facts in order of importance: [[what, when, where, how much]].', 1),
-      P('A quote', 'Add one quote from a real person and name them: [[quote]], said [[name and title]].', 1),
+      P('A quote', 'Add one quote from a real person and name them.\n\n> [[The quote]]\n>\n> [[Name and title]]', 1),
       P('About {topic}', '[[Two sentences about the organization or product]].', 2),
       P('Contact', '[[Name, email and phone for press questions]].', 1),
     ],
@@ -220,7 +222,7 @@ export const TYPES = [
       UL('Goals', ['[[Goal 1]]', '[[Goal 2]]'], 1, 'points'),
       UL('Not goals', ['[[Something we are deliberately not doing]]'], 2),
       P('Who it is for', '[[The people who will use this and what they need]].', 2),
-      TB('Requirements', ['Requirement', 'Priority', 'Notes'], [['[[Requirement 1]]', '[[Must]]', '[[Notes]]'], ['[[Requirement 2]]', '[[Should]]', '[[Notes]]'], ['[[Requirement 3]]', '[[Could]]', '[[Notes]]']], 1),
+      TB('Requirements', ['Requirement', 'Priority', 'Notes'], [['[[Requirement 1]]', '{{R:Must}}', '[[Notes]]'], ['[[Requirement 2]]', '{{O:Should}}', '[[Notes]]'], ['[[Requirement 3]]', '{{B:Could}}', '[[Notes]]']], 1),
       UL('User stories', ['As [[a kind of user]], I want [[to do something]] so that [[benefit]]'], 3),
       UL('How we will know it worked', ['[[A measure and its target]]'], 2),
       UL('Open questions', ['[[Something we still need to decide]]'], 2),
@@ -241,8 +243,8 @@ export const TYPES = [
     ex: ['plan a trip to', 'write an itinerary for', 'travel plan for', 'trip itinerary', 'holiday plan for', 'plan a weekend in', 'plan our vacation to', 'road trip plan'],
     sections: [
       TB('Overview', ['Item', 'Details'], [['**Where**', '{Topic}'], ['**When**', '[[Dates]]'], ['**Who**', '[[Names]]'], ['**Budget**', '[[Amount]]']], 1),
-      TB('Day by day', ['Day', 'Morning', 'Afternoon', 'Evening'], [['1', '[[Plan]]', '[[Plan]]', '[[Plan]]'], ['2', '[[Plan]]', '[[Plan]]', '[[Plan]]'], ['3', '[[Plan]]', '[[Plan]]', '[[Plan]]']], 1),
-      TB('Bookings', ['What', 'Where and when', 'Confirmed'], [['Travel', '[[Details]]', '[[Yes or no]]'], ['Stay', '[[Details]]', '[[Yes or no]]']], 2),
+      TB('Day by day', ['Day', 'Morning', 'Afternoon', 'Evening'], [['{{+C:Day 1}}', '[[Plan]]', '[[Plan]]', '[[Plan]]'], ['{{+C:Day 2}}', '[[Plan]]', '[[Plan]]', '[[Plan]]'], ['{{+C:Day 3}}', '[[Plan]]', '[[Plan]]', '[[Plan]]']], 1),
+      TB('Bookings', ['What', 'Where and when', 'Confirmed'], [['Travel', '[[Details]]', '{{G:Booked}} {{O:To do}}'], ['Stay', '[[Details]]', '{{G:Booked}} {{O:To do}}']], 2),
       CK('Packing list', ['[[Documents]]', '[[Clothes]]', '[[Chargers]]', '[[Anything special for this trip]]'], 2),
       UL('Good to know', ['[[Local tips you have checked]]', '[[Opening hours to check before you go]]'], 3),
     ],
@@ -262,7 +264,7 @@ export const TYPES = [
     id: 'job', name: 'Job description', icon: 'briefcase', title: '[[Job title]]', sub: '{Topic}',
     ex: ['write a job description for', 'job posting for', 'job ad for', 'hiring post for', 'job description', 'role description for', 'position description for'],
     sections: [
-      P('About the role', 'We are looking for [[a job title]] to join [[team or company]]. You will [[the main purpose of the role]].', 1),
+      P('About the role', 'We are looking for [[a job title]] to join [[team or company]]. You will [[the main purpose of the role]].\n\n**Work style**, keep one: {{B:Remote}} {{G:Hybrid}} {{O:On site}}', 1),
       UL('What you will do', ['[[Responsibility 1]]', '[[Responsibility 2]]', '[[Responsibility 3]]'], 1, 'points'),
       UL('What we are looking for', ['[[Must have]]', '[[Must have]]'], 1),
       UL('Nice to have', ['[[Nice to have]]'], 3),

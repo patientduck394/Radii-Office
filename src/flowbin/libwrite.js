@@ -68,7 +68,7 @@
         if (a) topic = a[1];
         if (!topic) { let s = stripLead(head); dw.forEach((w) => { s = s.replace(new RegExp('^' + w + '\\b[ ,]*', 'i'), ''); }); topic = s; }
         const howto = /\bhow to (?!guide|tutorial|walkthrough)(.+)$/i.exec(head); out.goal = howto ? howto[1].replace(/[.!?]+$/, '').trim() : '';
-        topic = topic.replace(/\s*\b(?:with|in|of|using|including)?\s*\d{1,2}\s+(?:steps?|points?|phases?|tasks?|items?|questions?|sections?|ideas?|reasons?|tips?|days?|rules?)\b/ig, '').trim();
+        topic = topic.replace(/\s*\b(?:for|with|in|of|using|including)?\s*\d{1,2}\s+(?:steps?|points?|phases?|tasks?|items?|questions?|sections?|ideas?|reasons?|tips?|days?|rules?)\b/ig, '').trim();
         topic = topic.replace(/\s*[,;]?\s*\b(?:formal|formally|friendly|casual|informal|professional|short|brief|long|detailed|concise|polite|please)\s*$/i, '').replace(/[.!?]+$/, '').replace(/\b(?:in|with|using)\s+(?:a|an)?\s*(?:short|brief|formal|friendly|casual|detailed|long)\s+(?:tone|style|way|format)\b.*$/i, '').replace(/\s*[,;]\s*(?:please|thanks|thank you).*$/i, '').trim();
         topic = topic.replace(/\b(?:and )?(?:make it|keep it|in a|that is|which is)\s+(?:short|brief|formal|friendly|casual|detailed|long|simple|professional)\b.*$/i, '').replace(/^(?:a|an|the)\s+(?=(?:new\s+)?\b)/i, (m) => m).trim();
         if (/^(me|us|it|them|this|that)$/i.test(topic) || topic.length < 2) topic = '';
@@ -95,7 +95,9 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
         const sub = (t, inside) => t.replace(/\{topic\}/g, inside ? (p.topicRaw || 'your topic') : topicSent).replace(/\{Topic\}/g, inside ? (p.topic ? titleCase(p.topic) : 'Your topic') : Topic).replace(/\{audience\}/g, inside ? (p.audience || 'your readers') : aud).replace(/\{goal\}/g, inside ? goalOf(p).replace(/\[\[|\]\]/g, '') : goalOf(p)).replace(/\{n\}/g, String(p.n || '')).replace(/\{A\}/g, (p.opts && p.opts[0]) || 'Option A').replace(/\{B\}/g, (p.opts && p.opts[1]) || 'Option B');
         return String(s).split(/(\[\[[^\]]*\]\])/).map((part) => (part.slice(0, 2) === '[[' ? sub(part, true) : sub(part, false))).join('');
     }
-    const chips = (s) => String(s).replace(/\[\[([^\]]+)\]\]/g, (_, t) => chip(t));
+    // [[x]] = a yellow placeholder, {{G:x}} = a colored Gel Bubble chip (#G#x#), {{+B:x}} = an Aero chip (++B+x++). Colored chips only ever carry meaning.
+    const COL = new Set(['R', 'O', 'GL', 'Y', 'L', 'G', 'TU', 'T', 'C', 'B', 'PR', 'PK', 'W', 'FG', 'SL', 'BK']);
+    const chips = (s) => String(s).replace(/\[\[([^\]]+)\]\]/g, (_, t) => chip(t)).replace(/\{\{(\+?)([A-Z]{1,2}):([^}]+)\}\}/g, (all, aero, c, t) => (COL.has(c) ? (aero ? '++' + c + '+' + t.replace(/\+/g, '') + '++' : '#' + c + '#' + t.replace(/#/g, '') + '#') : t));
     const clean = (s) => cap(String(s || '').replace(/^[\s,.;:]+|[\s,.;]+$/g, ''));
     function listItems(sec, p, main) {
         const pts = sec.use && p.points.length ? p.points.map(clean) : null;
@@ -107,7 +109,7 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
     function table(sec, p) {
         const head = sec.head, rows = sec.rows; const hasHead = head.some((h) => h);
         const cells = (r) => '| ' + r.map((c) => chips(fill(c, p)) || ' ').join(' | ') + ' |';
-        const out = [cells(hasHead ? head : head.map(() => '')), '| ' + head.map(() => '---').join(' | ') + ' |'];
+        const out = [cells(hasHead ? head : head.map(() => '')), '| ' + head.map(() => '---').join(' | ') + ' |{flat}'];
         if (!hasHead) { out[0] = '| ' + head.map(() => ' ').join(' | ') + ' |'; }
         rows.forEach((r) => out.push(cells(r)));
         return out;
@@ -157,7 +159,7 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
         let letter = null;
         if (bp.letter) { letter = letterOf(p, o); md = letter.md.split('\n'); }
         else {
-            const title = fill(bp.title, p); md.push('# ' + chips(title)); if (bp.sub) md.push('-# ' + chips(fill(bp.sub, p))); md.push('');
+            const title = fill(bp.title, p); md.push('# ' + chips(title)); if (bp.sub) md.push('-# ' + chips(fill(bp.sub, p))); md.push('++B+' + bp.name + '++ #O#Draft#', '');
             const used = new Set();
             const mainSec = bp.sections.filter((s) => s.use && s.w <= wmax).sort((a, b) => a.v.length - b.v.length).pop();
             const wantedHead = (h) => secPts.findIndex((x) => { const a = toks(x).map(stem), b = toks(h || '').map(stem); return a.length && a.every((t) => b.indexOf(t) >= 0) || (b.length && b.every((t) => a.indexOf(t) >= 0)); });
@@ -179,7 +181,7 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
                     md.push(chips(t), '');
                 } else if (s.k === 'ul' || s.k === 'ol' || s.k === 'check') {
                     const items = listItems(s, p, mainSec); items.forEach((it, i) => md.push((s.k === 'ul' ? '- ' : s.k === 'ol' ? (i + 1) + '. ' : '- [ ] ') + chips(fill(it, p)))); md.push('');
-                } else if (s.k === 'table') { md.push(...table(s, p), ''); }
+                } else if (s.k === 'table') { const ts = bp.id === 'trip' && s.h === 'Day by day' && p.n ? Object.assign({}, s, { rows: Array.from({ length: Math.min(p.n, 10) }, (_, i) => ['{{+C:Day ' + (i + 1) + '}}', '[[Plan]]', '[[Plan]]', '[[Plan]]']) }) : s; md.push(...table(ts, p), ''); }
                 if (bp.faq && s.h && s.h !== '{topic}') { /* faq answers are the paragraphs above */ }
             });
             addExtraClean();
@@ -200,8 +202,9 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
     // no more callouts than the budget, no leftover {slots} or [[brackets]]. Fixes what it can and says what it fixed.
     LW.lint = (md) => {
         const problems = []; let text = String(md), fixed = false; const lines = text.split('\n');
-        const left = text.match(/\{[A-Za-z]+\}|\[\[|\]\]/g); if (left) problems.push('Leftover slots: ' + left.slice(0, 3).join(' '));
-        const decor = text.match(/#(?!Y#)[A-Z]{1,2}#[^#\n]+#/g); if (decor) problems.push('Decorative chips found: ' + decor.length);
+        const left = text.replace(/\|\{flat\}/g, '|').match(/\{[A-Za-z]+\}|\[\[|\]\]|\{\{|\}\}/g); if (left) problems.push('Leftover slots: ' + left.slice(0, 3).join(' '));
+        const sem = (text.match(/#(?!Y#)[A-Z]{1,2}#[^#\n]+#/g) || []).length + (text.match(/\+\+[A-Z]{1,2}\+[^+\n]+\+\+/g) || []).length; if (sem > 14) problems.push('Too many colored chips: ' + sem);
+        text.split('\n').forEach((l, k, all) => { if (/^\|[ -:|]+\|(?!\{flat\})$/.test(l) && /^\| ?-{3}/.test(l.replace(/^\|\s*/, '| '))) problems.push('A table is not flat'); });
         const heads = {}; lines.forEach((l) => { const m = /^(#{2,6})\s+(.*)$/.exec(l); if (m) { const k = m[2].trim().toLowerCase(); if (!k) problems.push('Empty heading'); if (heads[k]) problems.push('Duplicate heading: ' + m[2]); heads[k] = 1; } });
         let i = 0; while (i < lines.length) { if (/^\|/.test(lines[i])) { const rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]); const cnt = rows.map((r) => r.split(/(?<!\\)\|/).length - 2); if (new Set(cnt).size > 1) problems.push('Table rows differ in width'); } else i++; }
         const calls = (text.match(/^::(?:note|tip|info|warning|danger|success|important)\b/gm) || []).length; if (calls > 3) problems.push('Too many callouts: ' + calls);
