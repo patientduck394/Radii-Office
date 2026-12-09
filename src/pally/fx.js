@@ -12,7 +12,7 @@
     neon: { name: 'Neon', all: true, d: { c: '#ff2bd6', b: 22 } },
     hollow: { name: 'Hollow', text: true, d: { c: '#14161f', w: 3 } },
     splice: { name: 'Splice', text: true, d: { c: '#14161f', c2: '#ff7f11', w: 3, d: 8 } },
-    echo: { name: 'Echo', text: true, d: { c: '#7c5cff', d: 8 } },
+    echo: { name: 'Echo', text: true, d: { c: '#ff8a1f', d: 8 } },
     glitch: { name: 'Glitch', text: true, d: { c: '#00e5ff', c2: '#ff2bd6', d: 5 } },
     bg: { name: 'Background', text: true, d: { c: '#ffe066', r: 14 } }
   };
