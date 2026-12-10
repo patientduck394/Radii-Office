@@ -33,15 +33,17 @@
     if (from && (e && e.shiftKey || false) && opt.angle) { var dx = x - from.x, dy = y - from.y, a = Math.atan2(dy, dx), st = Math.PI / 4, ar = Math.round(a / st) * st, len = Math.hypot(dx, dy); x = from.x + Math.cos(ar) * len; y = from.y + Math.sin(ar) * len; why.push('Angle'); }
     // mirror: the next point lands where an earlier point would be if the left part were flipped across a vertical or horizontal line through one of your points (an arch, a letter, a vase...). The curve handles flip too.
     if (opt.mirror !== false && nodes.length >= 3) {
-      var mm = nodes.length, mb = null, mbd = tol * 1.5;
+      var mm = nodes.length, mb = null, mbd = tol * 1.5, mh2 = null, mhd = 260 / k;
       for (var mj = Math.ceil(mm / 2); mj <= mm - 1; mj++) {
         var mq = 2 * mj - mm; if (mq < 0 || mq >= mj) continue; var pj = nodes[mj], qn = nodes[mq];
         [['v', 2 * pj.x - qn.x, qn.y], ['h', qn.x, 2 * pj.y - qn.y]].forEach(function (cd) {
           var dd = Math.hypot(cd[1] - x, cd[2] - y); if (Math.hypot(cd[1] - qn.x, cd[2] - qn.y) < 10 / k) return;
-          if (dd < mbd) { mbd = dd; mb = { axis: cd[0], pj: pj, x: cd[1], y: cd[2], mh: cd[0] === 'v' ? [qn.hx || 0, -(qn.hy || 0)] : [-(qn.hx || 0), qn.hy || 0] }; }
+          if (dd >= mbd && dd < mhd && (!mb)) { mhd = dd; mh2 = { axis: cd[0], pj: pj, q: qn }; }
+          if (dd < mbd) { mbd = dd; mh2 = null; mb = { axis: cd[0], pj: pj, q: qn, x: cd[1], y: cd[2], mh: cd[0] === 'v' ? [qn.hx || 0, -(qn.hy || 0)] : [-(qn.hx || 0), qn.hy || 0] }; }
         });
       }
-      if (mb) { snapInfo.mir = { axis: mb.axis, pj: mb.pj }; snapInfo.why = 'Mirror'; return { x: mb.x, y: mb.y, mh: mb.mh }; }
+      if (!mb && mh2) snapInfo.mirHint = mh2;
+      if (mb) { snapInfo.mir = { axis: mb.axis, pj: mb.pj, q: mb.q }; snapInfo.why = 'Mirror, same distance'; return { x: mb.x, y: mb.y, mh: mb.mh }; }
     }
     // symmetry: a point that mirrors one of your points across another one (an isosceles triangle, a vase, a heart...), wherever they are
     var xLock = false, yLock = false;
@@ -96,8 +98,9 @@
       if (S.kind === 'full') { h += ln(S.A.x, S.A.y, S.x, S.y, 1.2) + '<circle cx="' + S.x + '" cy="' + S.y + '" r="' + 9 * c + '" fill="none" stroke="' + cy + '" stroke-width="' + 2 * c + '"/><circle cx="' + S.A.x + '" cy="' + S.A.y + '" r="' + 9 * c + '" fill="none" stroke="' + cy + '" stroke-width="' + 1.5 * c + '" opacity=".7"/>' + ln(S.P.x, S.P.y, S.P.x, S.P.y); }
       else if (S.kind === 'x') h += ln(S.x, 0, S.x, p.h); else h += ln(0, S.y, p.w, S.y);
     }
-    if (snapInfo && snapInfo.mir) {
-      var M = snapInfo.mir, bl = '#3b82f6'; h += M.axis === 'v' ? '<line x1="' + M.pj.x + '" y1="-4000" x2="' + M.pj.x + '" y2="8000" stroke="' + bl + '" stroke-width="' + 2.2 * c + '" stroke-dasharray="' + 7 * c + ' ' + 5 * c + '" stroke-linecap="round"/>' : '<line x1="-4000" y1="' + M.pj.y + '" x2="8000" y2="' + M.pj.y + '" stroke="' + bl + '" stroke-width="' + 2.2 * c + '" stroke-dasharray="' + 7 * c + ' ' + 5 * c + '" stroke-linecap="round"/>';
+    if (snapInfo && (snapInfo.mir || snapInfo.mirHint)) {
+      var M = snapInfo.mir || snapInfo.mirHint, bl = '#3b82f6', op = snapInfo.mir ? 1 : .5, bd = function (x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + bl + '" stroke-width="' + 2.2 * c + '" stroke-dasharray="' + 7 * c + ' ' + 5 * c + '" stroke-linecap="round" opacity="' + op + '"/>'; };
+      if (M.axis === 'v') h += bd(M.pj.x, -4000, M.pj.x, 8000) + bd(-4000, M.q.y, 8000, M.q.y); else h += bd(-4000, M.pj.y, 8000, M.pj.y) + bd(M.q.x, -4000, M.q.x, 8000);
     }
     if (snapInfo && snapInfo.par) {
       var Q = snapInfo.par, gr = '#22c55e', dot = function (x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + gr + '" stroke-width="' + 2.4 * c + '" stroke-linecap="round" stroke-dasharray="0.1 ' + 6.5 * c + '"/>'; };
