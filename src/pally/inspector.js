@@ -58,12 +58,14 @@
     });
     return h + (p.els.length ? '' : '<p class="ihint">Nothing on this page yet. Add something from the left!</p>') + '</div>';
   }
+  var tabsEl = null, bodyEl = null, indEl = null;
+  function moveInd() { if (!tabsEl || !indEl) return; var b = tabsEl.querySelector('button.on'); if (!b) return; indEl.style.width = b.offsetWidth + 'px'; indEl.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
   function render() {
-    box.innerHTML = '<div class="itabs"><button data-t="design"' + (tab === 'design' ? ' class="on"' : '') + '>Design</button><button data-t="layers"' + (tab === 'layers' ? ' class="on"' : '') + '>Layers</button></div><div class="ibody">' + (tab === 'design' ? design() : layers()) + '</div>';
+    if (!tabsEl) { box.innerHTML = '<div class="itabs"><button data-t="design">Design</button><button data-t="layers">Layers</button><i class="tab-ind"></i></div><div class="ibody"></div>'; tabsEl = box.querySelector('.itabs'); bodyEl = box.querySelector('.ibody'); indEl = tabsEl.querySelector('.tab-ind'); tabsEl.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; render(); }; }); }
+    tabsEl.querySelectorAll('[data-t]').forEach(function (b) { b.classList.toggle('on', b.dataset.t === tab); }); bodyEl.innerHTML = tab === 'design' ? design() : layers(); bodyEl.style.animation = 'none'; void bodyEl.offsetWidth; bodyEl.style.animation = ''; moveInd();
     lastSig = sig(); wire();
   }
   function wire() {
-    box.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; render(); }; });
     box.querySelectorAll('input[type=number][data-k], select[data-k]').forEach(function (i) {
       i.onchange = function () { var k = i.dataset.k, v = i.tagName === 'SELECT' ? i.value : +i.value; if (i.tagName !== 'SELECT' && isNaN(v)) return; var o = {}; if (k === 'opacity') o.opacity = Math.max(0, Math.min(1, v / 100)); else if (k === 'w' || k === 'h') o[k] = Math.max(1, v); else if (k === 'sw' || k === 'radius' || k === 'size') o[k] = Math.max(0, v); else o[k] = v; apply(o); };
     });

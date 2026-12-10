@@ -18,7 +18,7 @@
 
   /* ---------- the current tool ---------- */
   var current = 'select';
-  function mark(name) { current = name || (window.PallyDraw && PallyDraw.mode()) || (window.PallyPen && PallyPen.isOn && PallyPen.isOn() ? 'pen' : 'select'); [].forEach.call(document.querySelectorAll('#rail [data-tool]'), function (b) { b.classList.toggle('on', b.dataset.tool === current); }); }
+  function mark(name) { setTimeout(function () { var r = $('rail'); if (r) moveRailInd(); }, 0); current = name || (window.PallyDraw && PallyDraw.mode()) || (window.PallyPen && PallyPen.isOn && PallyPen.isOn() ? 'pen' : 'select'); [].forEach.call(document.querySelectorAll('#rail [data-tool]'), function (b) { b.classList.toggle('on', b.dataset.tool === current); }); }
   function set(name) {
     if (window.PallyPen && PallyPen.isOn()) PallyPen.stop(); if (window.PallyDraw) PallyDraw.stop();
     if (name === 'pen') PallyPen.start(); else if (name !== 'select' && window.PallyDraw) PallyDraw.start(name);
@@ -54,7 +54,7 @@
     if (f.k === 'blur') return Rg('r', 'Radius', 1, 60);
     return '';
   }
-  X.btn('auto', 'Effects', function (a) {
+  function textEffects(a) {
     var l = sels(); if (!l.length) { X.toast('Pick something to add an effect to!'); return; }
     var open = {};
     function draw(p) {
@@ -96,7 +96,66 @@
       var clr = p.querySelector('#fxclr'); if (clr) clr.onclick = function () { setList([]); draw(p); };
     }
     X.open(a, '', function (p) { p.style.width = '300px'; p.style.maxHeight = '78vh'; p.style.overflowY = 'auto'; draw(p); });
-  });
+  }
+
+
+  /* ---------- Layer Style: a window with a checklist of effects on the left and the settings of the chosen one on the right ---------- */
+  var LS_ROWS = [['drop', 'Drop Shadow'], ['inner', 'Inner Shadow'], ['oglow', 'Outer Glow'], ['iglow', 'Inner Glow'], ['outline', 'Outline'], ['overlay', 'Color Overlay'], ['bevel', 'Bevel & Emboss'], ['blur', 'Layer Blur']];
+  function layerStyle(first) {
+    var l = sels(); if (!l.length) { X.toast('Pick something to add an effect to!'); return; }
+    if (l[0].type === 'text') { textEffects($('rail').querySelector('[title=Effects]')); return; }
+    closeLS(); var back = el('div', 'ls-back'), win = el('div', 'ls'); back.appendChild(win); document.body.appendChild(back); requestAnimationFrame(function () { back.classList.add('in'); });
+    var cur = (typeof first === 'string' && PLg.FXKINDS[first]) ? first : 'drop';
+    function list() { return (sels()[0] && sels()[0].fxs) || []; }
+    function find(k) { var ls = list(); for (var i = 0; i < ls.length; i++) if (ls[i].k === k) return ls[i]; return null; }
+    function save(ls, quiet) { P.setProps({ fxs: ls.length ? ls.map(function (f) { return JSON.parse(JSON.stringify(f)); }) : null, shadow: null }, !!quiet); }
+    function update(k, patch, quiet) { var ls = list().map(function (f) { return Object.assign({}, f); }), f = null; ls.forEach(function (x) { if (x.k === k) f = x; }); if (!f) { f = PLg.fxNew(k); ls.push(f); } Object.assign(f, patch); save(ls, quiet); }
+    function row(label, key, f, min, max, step, unit) { var v = f[key] == null ? 0 : f[key], pct = key === 'o' && max === 1; if (pct) { v = Math.round(v * 100); min = 0; max = 100; step = 1; unit = '%'; } return '<div class="lsr"><span>' + label + '</span><input type="range"' + (pct ? ' data-pct' : '') + ' data-r="' + key + '" min="' + min + '" max="' + max + '" step="' + (step || 1) + '" value="' + v + '"><label class="lsn"><input type="number"' + (pct ? ' data-pct' : '') + ' data-n="' + key + '" step="' + (step || 1) + '" value="' + (Math.round(v * 100) / 100) + '"><i>' + (unit || '') + '</i></label></div>'; }
+    function colorRow(label, key, f) { return '<div class="lsr"><span>' + label + '</span><label class="lsc"><input type="color" data-c="' + key + '" value="' + f[key] + '"><i>' + String(f[key]).toUpperCase() + '</i></label></div>'; }
+    function angleRow(f) { var a = Math.round(Math.atan2(f.y, f.x) * 180 / Math.PI), d = Math.round(Math.hypot(f.x, f.y)); return '<div class="lsr"><span>Angle</span><div class="dial" data-dial style="--a:' + a + 'deg"><i></i></div><label class="lsn"><input type="number" data-ang value="' + a + '"><i>°</i></label></div>' + '<div class="lsr"><span>Distance</span><input type="range" data-dist min="0" max="120" value="' + d + '"><label class="lsn"><input type="number" data-distn value="' + d + '"><i>px</i></label></div>'; }
+    function pane() {
+      var k = cur, f = find(k) || PLg.fxNew(k), on = !!find(k) && find(k).on !== false, h = '<div class="lsh"><b>' + PLg.FXKINDS[k].name + '</b></div><div class="lsb' + (find(k) ? '' : ' dim') + '">';
+      if (k === 'drop') h += colorRow('Color', 'c', f) + row('Opacity', 'o', f, 0, 1, 0.01, '') + angleRow(f) + row('Spread', 's', f, 0, 40, 1, 'px') + row('Size', 'b', f, 0, 100, 1, 'px');
+      else if (k === 'inner') h += colorRow('Color', 'c', f) + row('Opacity', 'o', f, 0, 1, 0.01, '') + angleRow(f) + row('Size', 'b', f, 0, 80, 1, 'px');
+      else if (k === 'oglow') h += colorRow('Color', 'c', f) + row('Opacity', 'o', f, 0, 1, 0.01, '') + row('Size', 'b', f, 1, 100, 1, 'px') + row('Strength', 'i', f, 1, 4, 1, '');
+      else if (k === 'iglow') h += colorRow('Color', 'c', f) + row('Opacity', 'o', f, 0, 1, 0.01, '') + row('Size', 'b', f, 1, 80, 1, 'px');
+      else if (k === 'outline') h += colorRow('Color', 'c', f) + row('Opacity', 'o', f, 0, 1, 0.01, '') + row('Width', 'w', f, 1, 40, 1, 'px');
+      else if (k === 'overlay') h += colorRow('Color', 'c', f) + row('Opacity', 'o', f, 0, 1, 0.01, '');
+      else if (k === 'bevel') h += colorRow('Light', 'hi', f) + colorRow('Dark', 'sh', f) + row('Opacity', 'o', f, 0, 1, 0.01, '') + row('Depth', 'd', f, 1, 30, 1, 'px') + row('Soften', 'b', f, 0, 30, 1, 'px');
+      else if (k === 'blur') h += row('Radius', 'r', f, 1, 60, 1, 'px');
+      h += '</div>' + (find(k) ? '' : '<div class="lshint">Turn it on with the box on the left to use it</div>'); return h;
+    }
+    function draw() {
+      var nav = LS_ROWS.map(function (r) { var f = find(r[0]); return '<button class="lsi' + (cur === r[0] ? ' on' : '') + '" data-k="' + r[0] + '"><span class="cbx' + (f && f.on !== false ? ' on' : '') + '" data-cb="' + r[0] + '"></span>' + r[1] + '</button>'; }).join('');
+      win.innerHTML = '<div class="lst"><b>Layer Style</b><button class="lsx" data-close title="Close">' + V('x') + '</button></div><div class="lsm"><nav class="lsl">' + nav + '</nav><section class="lsp" id="lsp">' + pane() + '</section></div><div class="lsf"><span>Changes apply as you move the controls</span><button class="btn pri" data-close>Done</button></div>'; wire();
+    }
+    function paneOnly() { $('lsp').innerHTML = pane(); wirePane(); }
+    function wire() {
+      win.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = closeLS; });
+      win.querySelectorAll('.lsi').forEach(function (b) { b.onclick = function (ev) { var cb = ev.target.closest('[data-cb]'); var k = b.dataset.k; if (cb) { var f = find(k); if (f) update(k, { on: f.on === false }); else update(k, {}); cur = k; draw(); return; } cur = k; win.querySelectorAll('.lsi').forEach(function (x) { x.classList.toggle('on', x === b); }); var p = $('lsp'); p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap'); paneOnly(); }; });
+      wirePane();
+    }
+    function wirePane() {
+      var p = $('lsp'); function ensure() { if (!find(cur)) { update(cur, {}, true); win.querySelector('.lsi[data-k=' + cur + '] .cbx').classList.add('on'); p.querySelector('.lsb').classList.remove('dim'); var h = p.querySelector('.lshint'); if (h) h.remove(); } }
+      p.querySelectorAll('input[data-r]').forEach(function (r) { var n = r.parentNode.querySelector('[data-n]'); r.oninput = function () { ensure(); var o = {}; o[r.dataset.r] = r.hasAttribute('data-pct') ? +r.value / 100 : +r.value; update(cur, o, true); if (n) n.value = r.value; }; r.onchange = function () { P.commit(); }; });
+      p.querySelectorAll('input[data-n]').forEach(function (n) { n.onchange = function () { ensure(); var o = {}; o[n.dataset.n] = n.hasAttribute('data-pct') ? +n.value / 100 : +n.value; update(cur, o); var r = n.parentNode.parentNode.querySelector('[data-r]'); if (r) r.value = n.value; }; });
+      p.querySelectorAll('input[data-c]').forEach(function (c) { c.oninput = function () { ensure(); var o = {}; o[c.dataset.c] = c.value; update(cur, o, true); c.nextSibling.textContent = c.value.toUpperCase(); }; c.onchange = function () { P.commit(); }; });
+      function polar(a, d) { var r = a * Math.PI / 180; update(cur, { x: Math.round(Math.cos(r) * d), y: Math.round(Math.sin(r) * d) }, true); }
+      var dial = p.querySelector('[data-dial]'), an = p.querySelector('[data-ang]'), dr = p.querySelector('[data-dist]'), dn = p.querySelector('[data-distn]');
+      if (dial) {
+        var getD = function () { return +dr.value; }, setA = function (a) { a = ((Math.round(a) % 360) + 360) % 360; dial.style.setProperty('--a', a + 'deg'); an.value = a; ensure(); polar(a, getD()); };
+        dial.onpointerdown = function (ev) { dial.setPointerCapture(ev.pointerId); var mv = function (e) { var r = dial.getBoundingClientRect(); setA(Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI); }; mv(ev); dial.onpointermove = mv; dial.onpointerup = function () { dial.onpointermove = null; P.commit(); }; };
+        an.onchange = function () { setA(+an.value || 0); P.commit(); };
+        dr.oninput = function () { dn.value = dr.value; ensure(); polar(+an.value, +dr.value); }; dr.onchange = function () { P.commit(); }; dn.onchange = function () { dr.value = dn.value; ensure(); polar(+an.value, +dn.value); P.commit(); };
+      }
+    }
+    back.addEventListener('pointerdown', function (e) { if (e.target === back) closeLS(); });
+    document.addEventListener('keydown', lsKey, true); draw();
+  }
+  function lsKey(e) { if (e.key === 'Escape') { e.stopPropagation(); closeLS(); } }
+  function closeLS() { document.removeEventListener('keydown', lsKey, true); var b = document.querySelector('.ls-back'); if (b) { b.classList.remove('in'); b.classList.add('out'); setTimeout(function () { b.remove(); }, 160); } }
+  X.btn('auto', 'Effects', function (a) { layerStyle(); });
+  window.PallyLayerStyle = layerStyle;
 
   /* ---------- Transform ---------- */
   X.btn('auto', 'Transform', function (a) {
@@ -163,7 +222,9 @@
   var DRAW = [['select', 'Select (V)', 'move'], ['hand', 'Hand (H)', 'hand'], ['pen', 'Pen (P)', 'spline'], ['rect', 'Rectangle (R)', 'square'], ['ellipse', 'Ellipse (O)', 'circle'], ['line', 'Line (L)', 'minus'], ['text', 'Text (T)', 'type'], ['image', 'Image (U)', 'image'], ['eyedrop', 'Eyedropper (I)', 'pipette']];
   var IC = { 'Effects': 'sparkles', 'Transform': 'maximize', 'Arrange': 'blocks', 'Repeat': 'repeat', 'Mask': 'crop', 'Adjust': 'contrast', 'Blend': 'blend', 'Shape math': 'combine', 'Auto layout': 'layout-grid', 'Components': 'component', 'Styles': 'palette', 'Grid': 'ruler', 'Snaps': 'magnet', 'Inspect': 'code', 'Flowbin': 'share' };
   var ORDER = [['Effects', 'Transform', 'Arrange', 'Repeat', 'Mask', 'Adjust', 'Blend', 'Shape math'], ['Auto layout', 'Components', 'Styles', 'Grid', 'Snaps', 'Inspect', 'Flowbin']];
+  function moveRailInd() { var r = $('rail'); if (!r) return; var ind = r.querySelector('.rail-ind'), on = r.querySelector('button.on'); if (!ind) return; if (!on) { ind.style.opacity = 0; return; } ind.style.opacity = 1; ind.style.width = on.offsetWidth + 'px'; ind.style.height = on.offsetHeight + 'px'; ind.style.transform = 'translate(' + (on.offsetLeft - 8) + 'px,' + on.offsetTop + 'px)'; }
   window.PallyRail = function (rail) {
+    rail.appendChild(el('i', 'rail-ind')); setTimeout(moveRailInd, 30);
     DRAW.forEach(function (t) { var b = el('button', 'tool' + (t[0] === current ? ' on' : ''), V(t[2])); b.type = 'button'; b.title = t[1]; b.dataset.tool = t[0]; b.addEventListener('click', function (ev) { ev.stopPropagation(); X.closePop(); if (t[0] === 'image') { set('select'); var f = $('file'); if (f) f.click(); return; } set(t[0]); }); rail.appendChild(b); });
     var by = {}; X.reg.forEach(function (r) { by[r.label] = r; });
     ORDER.forEach(function (g) { rail.appendChild(el('hr', 'rsep')); g.forEach(function (n) { var r = by[n]; if (!r) return; var b = el('button', '', V(IC[n] || 'sparkles')); b.type = 'button'; b.title = n; b.addEventListener('click', function (ev) { ev.stopPropagation(); r.fn(b); }); rail.appendChild(b); }); });
