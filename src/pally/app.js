@@ -26,7 +26,7 @@
 
   // ---------- state ----------
   var doc = { name: 'Untitled design', pages: [PL.page(1080, 1080)], cur: 0 }, IMG = {}, uploads = [];
-  var sel = [], Z = 1, PAD = 60, clip = [], tool = 'elements', hist = [], hpos = -1;
+  var sel = [], Z = 1, PAD = 2400, clip = [], tool = 'elements', hist = [], hpos = -1;
   var pg = function () { return doc.pages[doc.cur]; };
   var E = function (id) { return pg().els.filter(function (e) { return e.id === id; })[0]; };
   var selEls = function () { return sel.map(E).filter(Boolean); };
@@ -109,7 +109,7 @@
     var o = $('over'); o.style.cssText = 'left:' + PAD + 'px;top:' + PAD + 'px;width:' + p.w * Z + 'px;height:' + p.h * Z + 'px';
   }
   function setZoom(z) { var s = $('scroll'), p = pg(), cx = (s.scrollLeft + s.clientWidth / 2 - PAD) / Z, cy = (s.scrollTop + s.clientHeight / 2 - PAD) / Z; Z = clamp(z, 0.1, 4); layoutPage(); s.scrollLeft = cx * Z + PAD - s.clientWidth / 2; s.scrollTop = cy * Z + PAD - s.clientHeight / 2; drawSel(); }
-  function fit() { var s = $('scroll'), p = pg(); Z = clamp(Math.min((s.clientWidth - 90) / p.w, (s.clientHeight - 90) / p.h), 0.1, 2); layoutPage(); s.scrollLeft = 0; s.scrollTop = 0; drawSel(); }
+  function fit() { var s = $('scroll'), p = pg(); Z = clamp(Math.min((s.clientWidth - 90) / p.w, (s.clientHeight - 90) / p.h), 0.1, 2); layoutPage(); s.scrollLeft = Math.max(0, PAD - (s.clientWidth - p.w * Z) / 2); s.scrollTop = Math.max(0, PAD - (s.clientHeight - p.h * Z) / 2); drawSel(); }
   // ---------- selection box and handles ----------
   function bboxOf(list) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; list.forEach(function (e) { var cx = e.x + e.w / 2, cy = e.y + e.h / 2, a = rad(e.rot || 0), cs = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a)), hw = (e.w * cs + e.h * sn) / 2, hh = (e.w * sn + e.h * cs) / 2; x0 = Math.min(x0, cx - hw); y0 = Math.min(y0, cy - hh); x1 = Math.max(x1, cx + hw); y1 = Math.max(y1, cy + hh); }); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
   function drawSel() {

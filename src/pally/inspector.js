@@ -200,7 +200,8 @@
     });
     box.querySelectorAll('.isw i').forEach(function (i) { i.onclick = function () { /* page palette: just copies */ navigator.clipboard && navigator.clipboard.writeText(i.title); }; });
   }
-  setInterval(function () { var a = document.activeElement; if (a && (props.contains(a) || box.contains(a)) && /^(INPUT|SELECT)$/.test(a.tagName) && a.type !== 'color' && a.type !== 'range') return; var s; try { s = sig(); } catch (e) { return; } if (s !== lastSig) { render(); if (swTab === 'navigator') { clearTimeout(navTimer); navTimer = setTimeout(drawNav, 350); } } }, 180);
+  var draggingUI = false; document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.props input[type=range], #insp input[type=range], .cpb')) draggingUI = true; }, true); document.addEventListener('pointerup', function () { setTimeout(function () { draggingUI = false; }, 60); }, true);
+  setInterval(function () { var a = document.activeElement; if (draggingUI || (a && (props.contains(a) || box.contains(a)) && /^(INPUT|SELECT)$/.test(a.tagName))) return; var s; try { s = sig(); } catch (e) { return; } if (s !== lastSig) { render(); if (swTab === 'navigator') { clearTimeout(navTimer); navTimer = setTimeout(drawNav, 350); } } }, 180);
 
   /* ---------- the strip at the right edge of the canvas: Properties, Adjustments, Character, Paragraph ---------- */
   var strip = el('div', 'rstrip'); if (work) work.appendChild(strip);
