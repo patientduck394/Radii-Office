@@ -111,7 +111,7 @@
 
     for (var j = 0; j < pg.els.length; j++) { var t = pg.els[j]; if (t.type === 'text' && t.kd && window.KDText) { try { imgs[t.id] = await KDText.raster(String(t.upper ? String(t.text).toUpperCase() : t.text), { w: t.w, size: t.size, color: t.color, font: PL.fontStack(t.font), bold: t.bold, italic: t.italic, align: t.align, lh: t.lh || 1.2, scale: Math.max(1, Math.min(3, scale)) }); } catch (x) { /* falls back to plain text */ } } }
     PL.paintBg(ctx, pg);
-    pg.els.forEach(function (e) { if (e.hidden) return; if (e.type === 'adjust') { if (PL.drawAdjust) PL.drawAdjust(ctx, cv, e, pg, scale); } else drawEl(ctx, e, imgs); });
+    if (PL.adjPlan && pg.els.some(function (e) { return e.type === 'adjust'; })) PL.adjDraw(ctx, PL.adjPlan(pg), imgs, pg, scale, drawEl); else pg.els.forEach(function (e) { if (!e.hidden && e.type !== 'adjust') drawEl(ctx, e, imgs); });
     return cv;
   };
   PL.FONTS = [

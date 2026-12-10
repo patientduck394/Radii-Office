@@ -9,7 +9,8 @@
     bw: { name: 'Black & White', d: { amt: 100, co: 10 } },
     invert: { name: 'Invert', d: { amt: 100 } },
     sepia: { name: 'Sepia', d: { amt: 80 } },
-    blur: { name: 'Blur', d: { r: 6 } }
+    blur: { name: 'Blur', d: { r: 6 } },
+    clear: { name: 'Clear', d: {} }
   };
   PL.ADJLIST = ['huesat', 'bc', 'bw', 'invert', 'sepia', 'blur'];
   PL.adjCss = function (e) {
@@ -22,20 +23,38 @@
     if (k === 'blur') return 'blur(' + (e.r || 0) + 'px)';
     return 'none';
   };
-  // where the adjustment works: the whole page, or just the layer right under it
-  PL.adjBox = function (pg, e) {
-    if (e.clip) { var i = pg.els.indexOf(e); for (var j = i - 1; j >= 0; j--) { var b = pg.els[j]; if (b.type !== 'adjust') return { x: b.x, y: b.y, w: b.w, h: b.h }; } }
-    return { x: 0, y: 0, w: pg.w, h: pg.h };
+  PL.adjNew = function (kind, pg) { var k = PL.ADJ[kind] ? kind : 'huesat'; return Object.assign({ id: 'a' + Math.random().toString(36).slice(2, 9), type: 'adjust', kind: k, name: PL.ADJ[k].name, x: 0, y: 0, w: pg.w, h: pg.h, rot: 0, opacity: 1, locked: false, apply: 'below', pick: [] }, JSON.parse(JSON.stringify(PL.ADJ[k].d))); };
+  // Which layers an adjustment changes. It never touches the page background. Everything below it (down to the nearest Clear layer), only the layer right below it,
+  // or just the layers you picked. A Clear layer is a wall: adjustments above it do not reach the layers under it.
+  function hasId(it, ids) { return it.e ? ids.indexOf(it.e.id) >= 0 : it.kids.some(function (k) { return hasId(k, ids); }); }
+  PL.adjPlan = function (pg) {
+    var items = []; pg.els.forEach(function (e) { if (e.hidden) return; items.push({ e: e }); });
+    var isClear = function (it) { return it.e && it.e.type === 'adjust' && it.e.kind === 'clear'; };
+    for (var i = 0; i < items.length; i++) {
+      var e = items[i].e; if (!e || e.type !== 'adjust' || e.kind === 'clear') continue;
+      var lo = 0; for (var j = i - 1; j >= 0; j--) if (isClear(items[j])) { lo = j + 1; break; }
+      var cand = []; for (j = lo; j < i; j++) if (!isClear(items[j])) cand.push(j);
+      if (e.apply === 'layer') cand = cand.slice(-1); else if (e.apply === 'pick') { var ids = e.pick || []; cand = cand.filter(function (k) { return hasId(items[k], ids); }); }
+      if (!cand.length) { items.splice(i, 1); i--; continue; }
+      var at = cand[cand.length - 1], grp = { adj: e, kids: cand.map(function (k) { return items[k]; }) }, gone = cand.concat([i]), out = [];
+      for (j = 0; j < items.length; j++) { if (j === at) out.push(grp); else if (gone.indexOf(j) < 0) out.push(items[j]); }
+      items = out; i = at;
+    }
+    return items.filter(function (it) { return !(it.e && it.e.type === 'adjust'); });
   };
-  PL.adjNew = function (kind, pg) { var k = PL.ADJ[kind] ? kind : 'huesat'; return Object.assign({ id: 'a' + Math.random().toString(36).slice(2, 9), type: 'adjust', kind: k, name: PL.ADJ[k].name, x: 0, y: 0, w: pg.w, h: pg.h, rot: 0, opacity: 1, locked: false }, JSON.parse(JSON.stringify(PL.ADJ[k].d))); };
-  // the picture version: the filtered copy of everything drawn so far goes back on top
-  PL.drawAdjust = function (ctx, cv, e, pg, scale) {
-    if (!('filter' in ctx)) return; var b = PL.adjBox(pg, e), c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; c2.getContext('2d').drawImage(cv, 0, 0);
-    ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); ctx.globalAlpha = e.opacity == null ? 1 : e.opacity; ctx.filter = PL.adjCss(e); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c2, 0, 0); ctx.restore();
+  // the screen version: the layers an adjustment reaches are put in a wrapper that carries the filter
+  PL.adjPaint = function (n, e) { n.className = 'el adj'; n.dataset.id = e.id; n.innerHTML = ''; n.style.cssText = 'display:none'; return n; };
+  PL.adjDom = function (pg, box, nodes) {
+    var plan = PL.adjPlan(pg); box.textContent = '';
+    (function build(items, parent) { items.forEach(function (it) { if (it.adj) { var g = document.createElement('div'); g.className = 'adjg'; g.style.cssText = 'filter:' + PL.adjCss(it.adj) + ';opacity:' + (it.adj.opacity == null ? 1 : it.adj.opacity); build(it.kids, g); parent.appendChild(g); } else if (nodes[it.e.id]) parent.appendChild(nodes[it.e.id]); }); })(plan, box);
+    pg.els.forEach(function (e) { if (nodes[e.id] && !nodes[e.id].parentNode) box.appendChild(nodes[e.id]); });
   };
-  // the screen version: a node whose backdrop is filtered
-  PL.adjPaint = function (n, e, pg) {
-    var b = PL.adjBox(pg, e); n.className = 'el adj' + (e.hidden ? ' off' : ''); n.dataset.id = e.id; n.innerHTML = '';
-    n.style.cssText = 'left:' + b.x + 'px;top:' + b.y + 'px;width:' + b.w + 'px;height:' + b.h + 'px;opacity:' + (e.opacity == null ? 1 : e.opacity) + ';pointer-events:none;--adj:' + PL.adjCss(e) + ';' + (e.hidden ? 'display:none;' : '');
+  // the picture version: each group is drawn alone on a clear sheet, then put back with the filter
+  PL.adjDraw = function (ctx, items, imgs, pg, scale, drawEl) {
+    items.forEach(function (it) {
+      if (!it.adj) { drawEl(ctx, it.e, imgs); return; }
+      var off = document.createElement('canvas'); off.width = ctx.canvas.width; off.height = ctx.canvas.height; var c2 = off.getContext('2d'); c2.scale(scale, scale); PL.adjDraw(c2, it.kids, imgs, pg, scale, drawEl);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if ('filter' in ctx) ctx.filter = PL.adjCss(it.adj); ctx.globalAlpha = it.adj.opacity == null ? 1 : it.adj.opacity; ctx.drawImage(off, 0, 0); ctx.restore();
+    });
   };
 })();

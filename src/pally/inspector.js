@@ -25,6 +25,7 @@
   function adjRow(label, key, e, min, max, cls, unit) { var v = e[key] == null ? 0 : e[key]; return '<div class="adr"><span>' + label + '</span><label class="adn"><input type="number" data-adn="' + key + '" value="' + Math.round(v) + '"><i>' + (unit || '') + '</i></label></div><input type="range" class="' + (cls || '') + '" data-adr="' + key + '" min="' + min + '" max="' + max + '" value="' + v + '">'; }
   function adjustPanel(e) {
     var A = window.PL.ADJ[e.kind] || { name: 'Adjustment' }, h = '<div class="adh"><span class="adi">' + V('settings') + '</span><b>' + A.name + ' Properties</b></div>', body = '';
+    if (e.kind === 'clear') return h + '<div class="adbody"><p class="ihint" style="padding:0">A Clear layer is a wall. Adjustment layers placed above it do not change the layers below it. Put it right under the layers you want to protect!</p><div class="adt"><label class="sw"><input type="checkbox" data-adv' + (e.hidden ? '' : ' checked') + '><i></i></label><span>Clear is on</span></div></div>';
     if (e.kind === 'huesat') {
       var cur = 0; PRESETS_HS.forEach(function (p, i) { if (p[1] && p[1].hue === e.hue && p[1].sat === e.sat && p[1].light === e.light) cur = i; });
       body += '<div class="adr2"><span>Preset</span><select data-adp>' + PRESETS_HS.map(function (p, i) { return '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + p[0] + '</option>'; }).join('') + '</select></div><button class="adbtn" data-adsave>Save adjustment preset...</button><div class="adr2"><span>Color range</span><select disabled><option>Master</option></select></div>' + adjRow('Hue', 'hue', e, -180, 180, 'rbw', '') + adjRow('Saturation', 'sat', e, -100, 100, 'sat2', '') + adjRow('Lightness', 'light', e, -100, 100, 'lig2', '') + '<label class="oc adc"><input type="checkbox" data-adc="colorize"' + (e.colorize ? ' checked' : '') + '><span class="cbx2"></span>Colorize</label><div class="rbar"></div>';
@@ -32,7 +33,10 @@
     else if (e.kind === 'bw') body += adjRow('Amount', 'amt', e, 0, 100, 'lig2', '%') + adjRow('Contrast', 'co', e, -50, 100, '', '');
     else if (e.kind === 'invert' || e.kind === 'sepia') body += adjRow('Amount', 'amt', e, 0, 100, 'lig2', '%');
     else if (e.kind === 'blur') body += adjRow('Radius', 'r', e, 0, 60, '', 'px');
-    body += '<div class="adt"><label class="sw"><input type="checkbox" data-adv' + (e.hidden ? '' : ' checked') + '><i></i></label><span>Adjustment visible</span><label class="sw"><input type="checkbox" data-adk' + (e.clip ? ' checked' : '') + '><i></i></label><span>Clip to layer below</span></div>';
+    var pgp = pg(), idx = pgp.els.indexOf(e), below = pgp.els.slice(0, idx).filter(function (x) { return x.type !== 'adjust'; }).reverse(), ap = e.apply || 'below';
+    body += '<div class="adapp"><span>Applies to</span><div class="pro-seg" data-adapp>' + [['below', 'Everything below'], ['layer', 'Layer below'], ['pick', 'Picked layers']].map(function (a) { return '<button data-v="' + a[0] + '"' + (ap === a[0] ? ' class="on"' : '') + '>' + a[1] + '</button>'; }).join('') + '</div></div>';
+    if (ap === 'pick') body += '<div class="adpick">' + (below.length ? below.map(function (x) { return '<label class="oc"><input type="checkbox" data-adpk="' + x.id + '"' + ((e.pick || []).indexOf(x.id) >= 0 ? ' checked' : '') + '><span class="cbx2"></span>' + esc(nameOf(x)) + '</label>'; }).join('') : '<small class="ihint" style="padding:0">There are no layers below this one.</small>') + '</div>';
+    body += '<p class="adnote">It never changes the page background.</p><div class="adt"><label class="sw"><input type="checkbox" data-adv' + (e.hidden ? '' : ' checked') + '><i></i></label><span>Adjustment visible</span></div>';
     return h + '<div class="adbody">' + body + '</div>';
   }
   function design() {
@@ -87,7 +91,7 @@
     var cs = (X && X.comps) ? X.comps() : {}, ks = Object.keys(cs);
     return ks.length ? '<div class="libl">' + ks.map(function (k) { return '<button class="lib" data-lib="' + k + '"><span class="th t">' + V('component') + '</span><b>' + esc(cs[k].name) + '</b><small>' + Math.round(cs[k].w) + ' × ' + Math.round(cs[k].h) + '</small></button>'; }).join('') + '</div>' : '<p class="ihint" style="padding:6px">Components you make with the Components tool live here. Click one to place a copy!</p>';
   }
-  function thumb(e) { if (e.type === 'adjust') return '<span class="th adjth"><i></i></span>'; if (e.type === 'text') return '<span class="th t">T</span>'; if (e.type === 'image') { var src = (P.IMG() || {})[e.img]; return '<span class="th" style="background-image:url(' + (src ? src : '') + ')"></span>'; } var f = e.fill; var bg = typeof f === 'string' ? f : f && f.c1 ? 'linear-gradient(' + (f.a || 0) + 'deg,' + f.c1 + ',' + f.c2 + ')' : 'transparent'; return '<span class="th" style="background:' + bg + ';' + (e.stroke && typeof e.stroke === 'string' ? 'box-shadow:inset 0 0 0 2px ' + e.stroke + ';' : '') + (e.shape === 'circle' ? 'border-radius:50%' : '') + '"></span>'; }
+  function thumb(e) { if (e.type === 'adjust') return e.kind === 'clear' ? '<span class="th adjth"><i style="background:#1e1e21;border-style:dashed"></i></span>' : '<span class="th adjth"><i></i></span>'; if (e.type === 'text') return '<span class="th t">T</span>'; if (e.type === 'image') { var src = (P.IMG() || {})[e.img]; return '<span class="th" style="background-image:url(' + (src ? src : '') + ')"></span>'; } var f = e.fill; var bg = typeof f === 'string' ? f : f && f.c1 ? 'linear-gradient(' + (f.a || 0) + 'deg,' + f.c1 + ',' + f.c2 + ')' : 'transparent'; return '<span class="th" style="background:' + bg + ';' + (e.stroke && typeof e.stroke === 'string' ? 'box-shadow:inset 0 0 0 2px ' + e.stroke + ';' : '') + (e.shape === 'circle' ? 'border-radius:50%' : '') + '"></span>'; }
   var kindF = 'all', collapsedG = {};
   function kindOf(e) { return e.type === 'text' ? 'text' : e.type === 'image' ? 'image' : e.type === 'adjust' ? 'adjust' : e.shape === 'path' ? 'path' : 'shape'; }
   function nameOf(e) { return e.type === 'adjust' ? e.name || 'Adjustment' : e.type === 'text' ? (e.text || 'Text').replace(/\s+/g, ' ').slice(0, 26) : e.type === 'image' ? 'Picture' : e.shape === 'path' ? 'Path' : ((window.PL.SHAPES[e.shape] || {}).name || 'Shape'); }
@@ -116,7 +120,7 @@
     return h + '</div>' + section('Page', '<div class="irow">' + num('W', 'pw', p.w, true) + num('H', 'ph', p.h, true) + '<button class="imini" id="irs" title="Change the page size">Resize</button></div><div class="ifill" style="margin-top:8px"><input type="color" id="ibg" value="' + hex(bg) + '"><input type="text" id="ibgt" value="' + hex(bg).toUpperCase().slice(1) + '" maxlength="6"></div>');
   }
   /* ---------- the three places ---------- */
-  var work = $('work'), props = el('div', 'props'); props.id = 'props'; props.innerHTML = '<div class="pph"><b>Properties</b><span class="ppk"></span><button class="ppb" data-pc title="Collapse">' + V('minus') + '</button></div><div class="ppb2"></div>'; if (work) work.appendChild(props);
+  var work = $('work'), props = el('div', 'props'); props.id = 'props'; props.innerHTML = '<div class="pph"><b>Properties</b><span class="ppk"></span><button class="ppb" data-pc title="Collapse">' + V('minus') + '</button></div><div class="ppb2"></div>'; document.body.appendChild(props);
   var propsBody = props.querySelector('.ppb2'), propsKind = props.querySelector('.ppk');
   box.innerHTML = '<section class="pn" id="pnsw"><div class="itabs"><button data-st="swatches">Swatches</button><button data-st="color">Color</button><button data-st="navigator">Navigator</button><button data-st="libraries">Libraries</button><i class="tab-ind"></i></div><div class="ibody"></div></section><section class="pn grow" id="pnly"><div class="itabs"><button data-lt="layers">Layers</button><button data-lt="pages">Pages</button><i class="tab-ind"></i></div><div class="ibody"></div></section>';
   var swBox = box.querySelector('#pnsw'), lyBox = box.querySelector('#pnly');
@@ -130,11 +134,17 @@
   swBox.querySelectorAll('[data-st]').forEach(function (b) { b.onclick = function () { swTab = b.dataset.st; renderSw(); }; });
   lyBox.querySelectorAll('[data-lt]').forEach(function (b) { b.onclick = function () { lyTab = b.dataset.lt; renderLy(); }; });
   props.querySelector('[data-pc]').onclick = function () { collapsed = !collapsed; props.classList.toggle('collapsed', collapsed); try { localStorage.setItem('pally_props_collapsed', collapsed ? '1' : '0'); } catch (e) { } };
-  // drag the panel by its header
-  (function () { var h = props.querySelector('.pph'), pos = null; try { pos = JSON.parse(localStorage.getItem('pally_props_pos') || 'null'); } catch (e) { } if (pos) { props.style.left = pos.x + 'px'; props.style.top = pos.y + 'px'; props.style.right = 'auto'; }
-    h.onpointerdown = function (ev) { if (ev.target.closest('button')) return; var r = props.getBoundingClientRect(), w = work.getBoundingClientRect(), ox = ev.clientX - r.left, oy = ev.clientY - r.top; h.setPointerCapture(ev.pointerId); props.classList.add('drag');
-      h.onpointermove = function (e) { var x = Math.max(6, Math.min(w.width - r.width - 6, e.clientX - w.left - ox)), y = Math.max(6, Math.min(w.height - 60, e.clientY - w.top - oy)); props.style.left = x + 'px'; props.style.top = y + 'px'; props.style.right = 'auto'; };
-      h.onpointerup = function () { h.onpointermove = null; props.classList.remove('drag'); try { localStorage.setItem('pally_props_pos', JSON.stringify({ x: parseInt(props.style.left, 10), y: parseInt(props.style.top, 10) })); } catch (e) { } }; }; })();
+  // drag the panel by its header: anywhere in the window, on top of the menus too
+  (function () {
+    var h = props.querySelector('.pph'), pos = null; try { pos = JSON.parse(localStorage.getItem('pally_props_pos2') || 'null'); } catch (e) { }
+    function clamp() { var r = props.getBoundingClientRect(), x = Math.max(6, Math.min(innerWidth - Math.min(r.width, 300) - 6, r.left)), y = Math.max(6, Math.min(innerHeight - 50, r.top)); props.style.left = x + 'px'; props.style.top = y + 'px'; }
+    function home() { var w = work ? work.getBoundingClientRect() : { right: innerWidth, top: 120 }; props.style.left = Math.max(6, w.right - 300 - 64) + 'px'; props.style.top = (w.top + 52) + 'px'; }
+    if (pos) { props.style.left = pos.x + 'px'; props.style.top = pos.y + 'px'; } else home(); props.style.right = 'auto'; setTimeout(clamp, 0); window.addEventListener('resize', function () { if (!pos) home(); clamp(); });
+    h.onpointerdown = function (ev) { if (ev.target.closest('button')) return; var r = props.getBoundingClientRect(), ox = ev.clientX - r.left, oy = ev.clientY - r.top; h.setPointerCapture(ev.pointerId); props.classList.add('drag');
+      h.onpointermove = function (e) { props.style.left = Math.max(6, Math.min(innerWidth - r.width - 6, e.clientX - ox)) + 'px'; props.style.top = Math.max(6, Math.min(innerHeight - 50, e.clientY - oy)) + 'px'; };
+      h.onpointerup = function () { h.onpointermove = null; props.classList.remove('drag'); pos = { x: parseInt(props.style.left, 10), y: parseInt(props.style.top, 10) }; try { localStorage.setItem('pally_props_pos2', JSON.stringify(pos)); } catch (e) { } }; };
+    h.ondblclick = function () { pos = null; try { localStorage.removeItem('pally_props_pos2'); } catch (e) { } home(); };
+  })();
   function wireSw() {
     swBox.querySelectorAll('[data-sw]').forEach(function (b) { b.onclick = function () { setColor(b.dataset.sw); }; });
     swBox.querySelectorAll('[data-lib]').forEach(function (b) { b.onclick = function () { var c = X.comps()[b.dataset.lib], p = pg(); X.place(b.dataset.lib, { x: Math.round(p.w / 2 - c.w / 2), y: Math.round(p.h / 2 - c.h / 2) }); }; });
@@ -145,9 +155,13 @@
     var he = swBox.querySelector('[data-hexin]'); if (he) he.onchange = function () { var v = he.value.replace('#', ''); if (/^[0-9a-f]{6}$/i.test(v)) { setColor('#' + v); renderSw(); } };
   }
   function adjMenu(anchor) {
-    if (!X || !X.open) return; X.open(anchor, '<h5>New adjustment layer</h5><div class="pro-list">' + PL.ADJLIST.map(function (k) { return '<button data-adj="' + k + '"><i></i>' + PL.ADJ[k].name + '</button>'; }).join('') + '</div><p class="pro-none">An adjustment layer changes everything beneath it. Pick it in the Layers list to change its settings!</p>', function (pp) { pp.querySelectorAll('[data-adj]').forEach(function (b) { b.onclick = function () { addAdjust(b.dataset.adj); X.closePop(); }; }); });
+    if (!X || !X.open) return; X.open(anchor, '<h5>New adjustment layer</h5><div class="pro-list">' + PL.ADJLIST.map(function (k) { return '<button data-adj="' + k + '"><i></i>' + PL.ADJ[k].name + '</button>'; }).join('') + '<button data-adj="clear"><i style="background:#8a8a92"></i>Clear<small>stops effects above</small></button></div><p class="pro-none">With layers picked, the adjustment changes only those layers. With nothing picked it changes everything below it, never the page background. A Clear layer stops adjustments above it from reaching the layers under it!</p>', function (pp) { pp.querySelectorAll('[data-adj]').forEach(function (b) { b.onclick = function () { addAdjust(b.dataset.adj); X.closePop(); }; }); });
   }
-  function addAdjust(kind) { var p = pg(), e = PL.adjNew(kind, p), ids = P.sel(), at = p.els.length; if (ids.length) { var i = Math.max.apply(0, ids.map(function (id) { return p.els.map(function (x) { return x.id; }).indexOf(id); })); if (i >= 0) at = i + 1; } p.els.splice(at, 0, e); P.drawPage(); P.select([e.id]); P.commit(); render(); }
+  function addAdjust(kind) {
+    var p = pg(), e = PL.adjNew(kind, p), ids = P.sel().filter(function (id) { var x = p.els.filter(function (q) { return q.id === id; })[0]; return x && x.type !== 'adjust'; }), at = p.els.length;
+    if (ids.length) { var i = Math.max.apply(0, ids.map(function (id) { return p.els.map(function (x) { return x.id; }).indexOf(id); })); if (i >= 0) at = i + 1; if (kind !== 'clear') { e.apply = 'pick'; e.pick = ids.slice(); } }
+    p.els.splice(at, 0, e); P.drawPage(); P.select([e.id]); P.commit(); render();
+  }
   window.PallyAdjustAdd = addAdjust; window.PallyAdjustMenu = adjMenu;
   function wireLy() {
     var ks = lyBox.querySelector('#lykind'); if (ks) ks.onchange = function () { kindF = ks.value; renderLy(); };
@@ -171,7 +185,8 @@
     box.querySelectorAll('[data-adn]').forEach(function (n) { n.onchange = function () { var o = {}; o[n.dataset.adn] = +n.value; apply2(o); var r = box.querySelector('[data-adr="' + n.dataset.adn + '"]'); if (r) r.value = n.value; }; });
     box.querySelectorAll('[data-adc]').forEach(function (c) { c.onchange = function () { var o = {}; o[c.dataset.adc] = c.checked; apply2(o); }; });
     var av = box.querySelector('[data-adv]'); if (av) av.onchange = function () { apply2({ hidden: !av.checked }); };
-    var ak = box.querySelector('[data-adk]'); if (ak) ak.onchange = function () { apply2({ clip: ak.checked }); };
+    var aa = box.querySelector('[data-adapp]'); if (aa) aa.onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; var o = { apply: b.dataset.v }; if (b.dataset.v === 'pick' && !(ae().pick || []).length) { var pp = pg(), at = pp.els.indexOf(ae()); o.pick = pp.els.slice(0, at).filter(function (x) { return x.type !== 'adjust'; }).slice(-1).map(function (x) { return x.id; }); } apply2(o); render(); };
+    box.querySelectorAll('[data-adpk]').forEach(function (c) { c.onchange = function () { var e = ae(), pk = (e.pick || []).slice(), i = pk.indexOf(c.dataset.adpk); if (c.checked && i < 0) pk.push(c.dataset.adpk); if (!c.checked && i >= 0) pk.splice(i, 1); apply2({ pick: pk }); }; });
     var ap = box.querySelector('[data-adp]'); if (ap) ap.onchange = function () { var p = PRESETS_HS[+ap.value][1]; if (p) { apply2(p); render(); } };
     var asv = box.querySelector('[data-adsave]'); if (asv) asv.onclick = function () { var e = ae(); PRESETS_HS.push(['Preset ' + PRESETS_HS.length, { hue: e.hue, sat: e.sat, light: e.light }]); X && X.toast && X.toast('Preset saved!'); render(); };
     box.querySelectorAll('input[type=number][data-k], select[data-k]').forEach(function (i) {

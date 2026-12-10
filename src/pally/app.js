@@ -73,7 +73,7 @@
   var nodes = {};
   function elStyle(e) { var s = 'left:' + e.x + 'px;top:' + e.y + 'px;width:' + e.w + 'px;' + (e.type === 'text' ? 'min-height:' + e.size * (e.lh || 1.2) + 'px;' : 'height:' + e.h + 'px;') + 'transform:rotate(' + (e.rot || 0) + 'deg)' + (e.flipX || e.flipY ? ' scale(' + (e.flipX ? -1 : 1) + ',' + (e.flipY ? -1 : 1) + ')' : '') + ';opacity:' + (e.opacity == null ? 1 : e.opacity) + ';'; var fl = []; if (e.shadow) fl.push('drop-shadow(' + e.shadow.x + 'px ' + e.shadow.y + 'px ' + e.shadow.b + 'px ' + e.shadow.c + ')'); if (PL.fxFilters) fl = fl.concat(PL.fxFilters(e)); if (fl.length) s += 'filter:' + fl.join(' ') + ';'; if (e.blend && e.blend !== 'normal') s += 'mix-blend-mode:' + e.blend + ';'; if (e.hidden) s += 'display:none;'; return s; }
   function paintEl(n, e) {
-    if (e.type === 'adjust' && PL.adjPaint) { PL.adjPaint(n, e, pg()); return n; }
+    if (e.type === 'adjust' && PL.adjPaint) { PL.adjPaint(n, e); return n; }
     n.style.cssText = elStyle(e); n.className = 'el ' + (e.type === 'text' ? 'txt ' : '') + (e.locked ? 'locked' : ''); n.dataset.id = e.id;
     if (e.type === 'text') {
       n.textContent = e.text; if (e.kd && window.KDText) { n.classList.add('kd'); KDText.ready().then(function () { if (n.isConnected && !n.classList.contains('edit')) { n.innerHTML = KDText.html(e.text); measure(); drawSel(); } }, function () { }); } var f = 'font:' + PL.fontCss(e).replace(/^(italic )?(700 |400 )/, function (m) { return m; }) + ';';
@@ -100,6 +100,7 @@
     var p = pg(), box = $('els'); box.textContent = ''; nodes = {};
     var b = p.bg || { t: 'solid', c: '#fff' }; $('page').style.background = b.t === 'grad' ? PL.cssGrad(b, p.w, p.h) : b.c;
     p.els.forEach(function (e) { var n = paintEl(el('div'), e); box.appendChild(n); nodes[e.id] = n; });
+    if (PL.adjDom && p.els.some(function (e) { return e.type === 'adjust'; })) PL.adjDom(p, box, nodes);
     measure(); layoutPage();
   }
   function measure() { var p = pg(); p.els.forEach(function (e) { if (e.type === 'text' && nodes[e.id]) { var h = nodes[e.id].offsetHeight; if (h && Math.abs(h - e.h) > 0.5) e.h = h; } }); }
