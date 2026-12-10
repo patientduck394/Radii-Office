@@ -33,13 +33,14 @@
     if (from && (e && e.shiftKey || false) && opt.angle) { var dx = x - from.x, dy = y - from.y, a = Math.atan2(dy, dx), st = Math.PI / 4, ar = Math.round(a / st) * st, len = Math.hypot(dx, dy); x = from.x + Math.cos(ar) * len; y = from.y + Math.sin(ar) * len; why.push('Angle'); }
     // mirror: the next point lands where an earlier point would be if the left part were flipped across a vertical or horizontal line through one of your points (an arch, a letter, a vase...). The curve handles flip too.
     if (opt.mirror !== false && nodes.length >= 3) {
-      var mm = nodes.length, mb = null, mbd = tol * 1.5, mh2 = null, mhd = 260 / k;
+      var mm = nodes.length, mb = null, mbd = tol * 12, mh2 = null, mhd = 260 / k;
       for (var mj = Math.ceil(mm / 2); mj <= mm - 1; mj++) {
         var mq = 2 * mj - mm; if (mq < 0 || mq >= mj) continue; var pj = nodes[mj], qn = nodes[mq];
         [['v', 2 * pj.x - qn.x, qn.y], ['h', qn.x, 2 * pj.y - qn.y]].forEach(function (cd) {
-          var dd = Math.hypot(cd[1] - x, cd[2] - y); if (Math.hypot(cd[1] - qn.x, cd[2] - qn.y) < 10 / k) return;
-          if (dd >= mbd && dd < mhd && (!mb)) { mhd = dd; mh2 = { axis: cd[0], pj: pj, q: qn }; }
-          if (dd < mbd) { mbd = dd; mh2 = null; mb = { axis: cd[0], pj: pj, q: qn, x: cd[1], y: cd[2], mh: cd[0] === 'v' ? [qn.hx || 0, -(qn.hy || 0)] : [-(qn.hx || 0), qn.hy || 0] }; }
+          var ddx = Math.abs(cd[1] - x), ddy = Math.abs(cd[2] - y), dd = Math.hypot(ddx, ddy); if (Math.hypot(cd[1] - qn.x, cd[2] - qn.y) < 10 / k) return;
+          var ok = (ddx < tol * 2.4 && ddy < tol * 5.5) || (ddy < tol * 2.4 && ddx < tol * 5.5);
+          if (!ok && dd < mhd && !mb) { mhd = dd; mh2 = { axis: cd[0], pj: pj, q: qn }; }
+          if (ok && dd < mbd) { mbd = dd; mh2 = null; mb = { axis: cd[0], pj: pj, q: qn, x: cd[1], y: cd[2], mh: cd[0] === 'v' ? [qn.hx || 0, -(qn.hy || 0)] : [-(qn.hx || 0), qn.hy || 0] }; }
         });
       }
       if (!mb && mh2) snapInfo.mirHint = mh2;
