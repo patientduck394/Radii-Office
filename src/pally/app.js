@@ -531,43 +531,34 @@
     var g = el('div', 'tg'); list.forEach(function (tp) { var s = PL.SIZES[tp[1]], b = el('button', 'tgt'); b.type = 'button'; b.title = tp[0]; var cv = document.createElement('canvas'); PL.renderPage(tp[2](s[1], s[2]), Math.min(220 / s[1], 220 / s[2]), function () { return null; }).then(function (c) { cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); }); b.appendChild(cv); var w = el('div', 'tgc'); w.appendChild(b); w.appendChild(el('b', 'dcname', esc(tp[0]))); b.addEventListener('click', function () { newDesign(s[1], s[2], tp); }); g.appendChild(w); }); return g;
   }
   function renderHome() {
-    var H = $('home'), q = homeQ.trim().toLowerCase();
-    H.innerHTML = ''; var rail = el('nav', 'hrail'), CC = PallyCreate.CATS;
-    var railBtn = function (on, hue, iconHtml, label, fn) { var b = el('button', on ? 'on' : '', '<span class="ri">' + iconHtml + '</span><span class="rl">' + label + '</span>'); b.type = 'button'; b.addEventListener('click', fn); rail.appendChild(b); };
-    CC.forEach(function (c) { var on = c.id === 'foryou' ? (homeView === 'home') : homeView === 'cat:' + c.id; railBtn(on, 0, PallyCreate.icon(c.icon), c.name, function () { if (c.action === 'custom') sizeDialog(true); else if (c.action === 'upload') pickPhoto(); else { homeView = c.id === 'foryou' ? 'home' : 'cat:' + c.id; homeFresh = true; renderHome(); } }); });
-    rail.appendChild(el('hr', 'hsep'));
-    [['projects', 'Projects', 'folder', 1], ['templates', 'Templates', 'templates', 3], ['fonts', 'Fonts', 'fontA', 5]].forEach(function (t) { railBtn(homeView === t[0], t[3], ico(t[2]), t[1], function () { if (t[0] === 'fonts') RadiiFonts.dialog(); else { homeView = t[0]; homeFresh = true; renderHome(); } }); });
-    var main = el('main', 'hmain'), hero = el('div', 'hhero');
-    hero.innerHTML = '<h1>What will you <i>Pally</i> today?</h1>';
-    var pills = el('div', 'hpills'); [['home', 'Home', 'home'], ['templates', 'Templates', 'templates']].forEach(function (t) { var b = el('button', 'hp' + (homeView === t[0] || (homeView === 'projects' && t[0] === 'home') ? ' on' : ''), ico(t[2]) + t[1]); b.type = 'button'; b.addEventListener('click', function () { homeView = t[0]; homeFresh = true; renderHome(); }); pills.appendChild(b); }); hero.appendChild(pills);
-    var sb = el('label', 'hsearch', ico('search')); var inp = el('input'); inp.type = 'search'; inp.placeholder = 'Search designs, sizes and templates'; inp.value = homeQ; inp.setAttribute('aria-label', 'Search'); sb.appendChild(inp); hero.appendChild(sb);
-    inp.addEventListener('input', function () { homeQ = inp.value; var pos = inp.selectionStart; renderHome(); var n = $('home').querySelector('.hsearch input'); n.focus(); n.setSelectionRange(pos, pos); });
-    main.appendChild(hero); var body = el('div', 'hbody');
-    var flat = []; PallyCreate.CATS.forEach(function (c) { (c.sizes || []).forEach(function (z) { if (!flat.some(function (f) { return f.z[0] === z[0] && f.z[1] === z[1] && f.z[2] === z[2]; })) flat.push({ z: z, cat: c }); }); });
-    var POP = ['Presentation 16:9', 'Instagram post', 'Instagram story', 'YouTube thumbnail', 'Poster', 'Flyer', 'Business card', 'A4 document', 'Facebook cover', 'Postcard', 'Résumé', 'Photo 6 x 4', 'Whiteboard', 'Chart'];
-    var sizes = q ? flat.filter(function (f) { return f.z[0].toLowerCase().indexOf(q) >= 0 || f.cat.name.toLowerCase().indexOf(q) >= 0; }) : POP.map(function (n) { return flat.filter(function (f) { return f.z[0] === n; })[0]; }).filter(Boolean);
+    var H = $('home'), q = homeQ.trim().toLowerCase(); H.innerHTML = '';
+    var left = el('section', 'hl'), right = el('section', 'hr2');
+    left.innerHTML = '<div class="hbl" style="--d:0"><h1>Pally Studio <small>by Radii Office</small></h1><p>Create a new design or open an existing file.</p></div>';
+    var btns = el('div', 'hbtns hbl'); btns.style.setProperty('--d', 1);
+    var nb = el('button', 'hbtn pri', ico('plus') + '<span>New design</span><kbd>Ctrl N</kbd>'); nb.type = 'button'; nb.addEventListener('click', function () { sizeDialog(true); });
+    var ob = el('button', 'hbtn', ico('open') + '<span>Open...</span><kbd>Ctrl O</kbd>'); ob.type = 'button'; ob.addEventListener('click', function () { $('openfile').click(); });
+    btns.appendChild(nb); btns.appendChild(ob); left.appendChild(btns);
+    var hint = el('p', 'hhint hbl', ico('image') + 'Drop a picture or a design file anywhere to open it.'); hint.style.setProperty('--d', 2); left.appendChild(hint);
+    var qs = el('div', 'hq hbl'); qs.style.setProperty('--d', 3); qs.appendChild(el('h3', '', 'Quick start'));
+    var flat = []; PallyCreate.CATS.forEach(function (c) { (c.sizes || []).forEach(function (z) { flat.push(z); }); });
+    ['Presentation 16:9', 'Instagram post', 'Instagram story', 'YouTube thumbnail', 'Poster', 'Business card', 'A4 document', 'Photo 6 x 4'].forEach(function (n) { var z = flat.filter(function (f) { return f[0] === n; })[0]; if (!z) return; var b = el('button', 'hqb', '<b>' + esc(z[0]) + '</b><small>' + z[1] + ' × ' + z[2] + ' px</small>'); b.type = 'button'; b.addEventListener('click', function () { newDesign(z[1], z[2]); }); qs.appendChild(b); });
+    left.appendChild(qs);
+    var head = el('div', 'hrh hbl'); head.style.setProperty('--d', 1);
+    var tabs = el('div', 'hrt'); [['recent', 'Open recent'], ['templates', 'Templates']].forEach(function (t) { var b = el('button', homeView === t[0] || (t[0] === 'recent' && homeView !== 'templates') ? 'on' : '', t[1]); b.type = 'button'; b.addEventListener('click', function () { homeView = t[0]; homeFresh = true; renderHome(); }); tabs.appendChild(b); }); head.appendChild(tabs);
     var mine = designs.slice().sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); }).filter(function (d) { return !q || (d.name || '').toLowerCase().indexOf(q) >= 0; });
     var tpls = PL.TEMPLATES.filter(function (t) { return !q || t[0].toLowerCase().indexOf(q) >= 0; });
-    var cat = /^cat:/.test(homeView) ? PallyCreate.CATS.filter(function (c) { return 'cat:' + c.id === homeView; })[0] : null;
-    if (cat) {
-      body.appendChild(el('h2', '', esc(cat.name))); body.appendChild(el('p', 'hnote', esc(cat.about || '')));
-      var cz = (cat.sizes || []).filter(function (z) { return !q || z[0].toLowerCase().indexOf(q) >= 0; }), cg = el('div', 'hcg');
-      if (cat.photo && !q) { var pb = el('button', 'ht hphoto'); pb.type = 'button'; pb.innerHTML = '<span class="hti"><span class="hpu">' + PallyCreate.icon('upload') + '</span></span><b>Edit a photo</b><small>Start from your picture</small>'; pb.addEventListener('click', pickPhoto); cg.appendChild(pb); }
-      cz.forEach(function (z, i) { cg.appendChild(typeTile(z, i + 40, z[3])); });
-      body.appendChild(cg);
-      if (cat.apps && !q) { body.appendChild(el('h3', 'hsub', 'Or use another Radii Office app')); var ag = el('div', 'hag'); cat.apps.forEach(function (a) { var l = el('a', 'happ', '<span class="ri">' + PallyCreate.icon(a[3]) + '</span><span><b>' + esc(a[0]) + '</b><small>' + esc(a[2]) + '</small></span>'); l.href = a[1]; ag.appendChild(l); }); body.appendChild(ag); }
-      if (!cz.length && !(cat.photo && !q)) body.appendChild(el('p', 'hnone', 'No sizes match that.'));
-    } else if (homeView === 'templates') { body.appendChild(el('h2', '', q ? 'Templates for "' + esc(homeQ) + '"' : 'Templates')); body.appendChild(tpls.length ? tplGrid(tpls) : el('p', 'hnone', 'No templates match that.')); }
-    else if (homeView === 'projects') { body.appendChild(el('h2', '', 'Your designs')); if (mine.length) { var g = el('div', 'dg'); mine.forEach(function (d) { g.appendChild(designCard(d)); }); body.appendChild(g); } else body.appendChild(el('p', 'hnone', q ? 'Nothing matches that.' : 'Nothing here yet. Press Create to start!')); }
-    else {
-      if (sizes.length) { var row = el('div', 'hrow'); sizes.forEach(function (p, i) { row.appendChild(typeTile(p.z, i, p.z[3])); }); body.appendChild(row); } else if (q) body.appendChild(el('p', 'hnone', 'No sizes match that.'));
-      if (!q || mine.length) { var hh = el('div', 'hh'); hh.appendChild(el('h2', '', 'Continue designing')); var sa = el('button', 'hlink', 'See all'); sa.type = 'button'; sa.addEventListener('click', function () { homeView = 'projects'; homeFresh = true; renderHome(); }); hh.appendChild(sa); body.appendChild(hh); if (mine.length) { var g2 = el('div', 'dg'); mine.slice(0, q ? 24 : 6).forEach(function (d) { g2.appendChild(designCard(d)); }); body.appendChild(g2); } else { var em = el('div', 'hempty', '<b>Your designs show up here</b><span>Pick a size above to start your first one!</span>'); body.appendChild(em); } }
-      if (q && tpls.length) { body.appendChild(el('h2', '', 'Templates')); body.appendChild(tplGrid(tpls)); }
-      if (!q) { var tl = el('button', 'hlink hteaser', 'Browse templates'); tl.type = 'button'; tl.addEventListener('click', function () { homeView = 'templates'; homeFresh = true; renderHome(); }); body.appendChild(tl); }   // templates are kept, one tap away under the Templates tab
-    }
-    main.appendChild(body); H.appendChild(rail); H.appendChild(main);
-    if (homeFresh && window.MoStagger) { homeFresh = false; MoStagger(rail); MoStagger(hero); [].forEach.call(body.children, function (k, i) { k.style.setProperty('--i', i + 2); k.classList.add('mo-in'); }); [].forEach.call(body.querySelectorAll('.hrow, .dg, .tg'), function (g) { MoStagger(g); }); }
+    var cnt = el('span', 'hrc', homeView === 'templates' ? tpls.length + ' templates' : mine.length + (mine.length === 1 ? ' design' : ' designs')); head.appendChild(cnt); right.appendChild(head);
+    var sb = el('label', 'hsrch hbl', ico('search')); sb.style.setProperty('--d', 2); var inp = el('input'); inp.type = 'search'; inp.placeholder = homeView === 'templates' ? 'Search templates' : 'Search recent files'; inp.value = homeQ; inp.setAttribute('aria-label', 'Search'); sb.appendChild(inp); right.appendChild(sb);
+    inp.addEventListener('input', function () { homeQ = inp.value; var pos = inp.selectionStart; homeFresh = false; renderHome(); var n = $('home').querySelector('.hsrch input'); n.focus(); n.setSelectionRange(pos, pos); });
+    var body = el('div', 'hgrid');
+    if (homeView === 'templates') body.appendChild(tpls.length ? tplGrid(tpls) : el('p', 'hnone', 'No templates match that.'));
+    else if (mine.length) { var g = el('div', 'dg'); mine.forEach(function (d) { g.appendChild(designCard(d)); }); body.appendChild(g); }
+    else body.appendChild(el('div', 'hempty', '<b>' + (q ? 'Nothing matches that' : 'Your designs show up here') + '</b>' + (q ? '' : 'Press New design or pick a quick start to begin.')));
+    right.appendChild(body); H.appendChild(left); H.appendChild(right);
+    [].forEach.call(H.querySelectorAll('.dc, .tgc'), function (c, i) { c.style.setProperty('--d', Math.min(i, 14) + 3); c.classList.add('hbl'); });
+    if (homeFresh) { homeFresh = false; H.classList.remove('go'); void H.offsetWidth; H.classList.add('go'); } else H.classList.add('go', 'still');
   }
+  document.addEventListener('keydown', function (e) { if (!$('home').hidden && (e.ctrlKey || e.metaKey)) { var k = e.key.toLowerCase(); if (k === 'n') { e.preventDefault(); sizeDialog(true); } else if (k === 'o') { e.preventDefault(); $('openfile').click(); } } });
   function showHome() { homeFresh = true; renderHome(); $('home').hidden = false; }
   function hideHome() { $('home').hidden = true; }
   $('gohome').addEventListener('click', async function () { await save(); await loadDesigns(); homeView = 'home'; showHome(); });
