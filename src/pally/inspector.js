@@ -208,7 +208,7 @@
     var bt = $('ibgt'); if (bt) bt.onchange = function () { var v = bt.value.replace('#', ''); if (/^[0-9a-f]{6}$/i.test(v)) { pg().bg = { t: 'solid', c: '#' + v }; P.drawPage(); P.commit(); render(); } };
     box.querySelectorAll('[data-pg]').forEach(function (r) { r.onclick = function () { var b = $('pages').querySelectorAll('.pg')[+r.dataset.pg]; if (b) b.click(); setTimeout(render, 80); }; });
     var pa = $('ipadd'); if (pa) pa.onclick = function () { var b = $('pages').querySelector('.addpg'); if (b) b.click(); setTimeout(render, 120); };
-    box.querySelectorAll('.lyr:not(.pgrow)').forEach(function (r) {
+    box.querySelectorAll('.lyr:not(.pgrow):not(.fold)').forEach(function (r) {
       r.onclick = function (ev) { var id = r.dataset.id; if (ev.target.closest('[data-hid],[data-lk]')) return; var cur = P.sel(); P.select(ev.shiftKey ? (cur.indexOf(id) >= 0 ? cur.filter(function (x) { return x !== id; }) : cur.concat(id)) : [id]); };
       r.querySelector('[data-hid]').onclick = function (ev) { ev.stopPropagation(); var e = pg().els.filter(function (x) { return x.id === r.dataset.id; })[0]; e.hidden = !e.hidden; P.drawPage(); P.commit(); render(); };
       r.querySelector('[data-lk]').onclick = function (ev) { ev.stopPropagation(); var e = pg().els.filter(function (x) { return x.id === r.dataset.id; })[0]; e.locked = !e.locked; P.drawPage(); P.commit(); render(); };
@@ -216,7 +216,7 @@
     box.querySelectorAll('.isw i').forEach(function (i) { i.onclick = function () { /* page palette: just copies */ navigator.clipboard && navigator.clipboard.writeText(i.title); }; });
   }
   var draggingUI = false; document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.props input[type=range], #insp input[type=range], .cpb')) draggingUI = true; }, true); document.addEventListener('pointerup', function () { setTimeout(function () { draggingUI = false; }, 60); }, true);
-  setInterval(function () { var a = document.activeElement; if (draggingUI || (a && (props.contains(a) || box.contains(a)) && /^(INPUT|SELECT)$/.test(a.tagName))) return; var s; try { s = sig(); } catch (e) { return; } if (s !== lastSig) { render(); if (swTab === 'navigator') { clearTimeout(navTimer); navTimer = setTimeout(drawNav, 350); } } }, 180);
+  setInterval(function () { var a = document.activeElement; if (draggingUI || (a && (props.contains(a) || box.contains(a)) && /^(INPUT|SELECT)$/.test(a.tagName))) return; var s; try { s = sig(); } catch (e) { return; } if (s !== lastSig) { lastSig = s; try { render(); } catch (err) { if (window.console) console.error(err); } if (swTab === 'navigator') { clearTimeout(navTimer); navTimer = setTimeout(drawNav, 350); } } }, 180);
 
   /* ---------- the strip at the right edge of the canvas: Properties, Adjustments, Character, Paragraph ---------- */
   var strip = el('div', 'rstrip'); if (work) work.appendChild(strip);

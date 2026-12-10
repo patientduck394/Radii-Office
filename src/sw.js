@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'd0311d4ce5b0';
+const VERSION = '659be0d57bab';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","abae8a103f"],
@@ -638,7 +638,7 @@ const CORE = [["/","abae8a103f"],
   ["/overshare-link.js?v=20261206g","b3eae47c1c"],
   ["/palette/","982f25b00b"],
   ["/palette/index.html","982f25b00b"],
-  ["/pally/","b192f44936"],
+  ["/pally/","ba5145fd2a"],
   ["/pally/adjust.js?v=20261209zzzzz","6977271611"],
   ["/pally/affinity.js?v=20261209a","f7c3ef69ef"],
   ["/pally/app.js?v=20261210ae","8196578fba"],
@@ -656,8 +656,8 @@ const CORE = [["/","abae8a103f"],
   ["/pally/favicon.svg?v=3","337ee98af0"],
   ["/pally/figma.js?v=20261210ae","b1fcb3d6d1"],
   ["/pally/fx.js?v=20261209j","76acf94959"],
-  ["/pally/index.html","b192f44936"],
-  ["/pally/inspector.js?v=20261210ae","97b81d84da"],
+  ["/pally/index.html","ba5145fd2a"],
+  ["/pally/inspector.js?v=20261210af","41737466e3"],
   ["/pally/manifest.json","10a5ad52fb"],
   ["/pally/nodeedit.js?v=20261210a","2780b37753"],
   ["/pally/offset.js?v=1","b3d27759ec"],
@@ -710,7 +710,7 @@ const CORE = [["/","abae8a103f"],
   ["/phosphor/radii-file.js?v=20261231a","8580a05212"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
-  ["/plume/Plume.zip","2ce7f9a209"],
+  ["/plume/Plume.zip","6fbf0fef27"],
   ["/poolside-site.css?v=20261208t","dd16f2faeb"],
   ["/products.html","908f5965a9"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],
