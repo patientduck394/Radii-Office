@@ -7,7 +7,7 @@
   var P = window.Palette, X = window.PallyPro, PLg = window.PL; if (!P || !X || !PLg) return;
   var $ = function (id) { return document.getElementById(id); };
   var NS = 'http://www.w3.org/2000/svg';
-  var opt = { objects: true, grid: true, angle: true }; try { var o = JSON.parse(localStorage.getItem('pally_pen_snap') || 'null'); if (o) opt = Object.assign(opt, o); } catch (e) { }
+  var opt = { objects: true, grid: true, angle: true, symmetry: true }; try { var o = JSON.parse(localStorage.getItem('pally_pen_snap') || 'null'); if (o) opt = Object.assign(opt, o); } catch (e) { }
   var active = false, layer = null, svg = null, nodes = [], closed = false, cur = null, drag = null, snapInfo = null, btn = null;
 
   function pg() { var d = P.doc(); return d.pages[d.cur]; }
@@ -30,13 +30,27 @@
     if (nodes.length > 2 && Math.hypot(nodes[0].x - x, nodes[0].y - y) < 12 / k) { snapInfo.pt = [nodes[0].x, nodes[0].y]; snapInfo.why = 'Close the shape'; return { x: nodes[0].x, y: nodes[0].y, close: true }; }
     // angle: keep 0, 45 or 90 degrees from the previous point
     if (from && (e && e.shiftKey || false) && opt.angle) { var dx = x - from.x, dy = y - from.y, a = Math.atan2(dy, dx), st = Math.PI / 4, ar = Math.round(a / st) * st, len = Math.hypot(dx, dy); x = from.x + Math.cos(ar) * len; y = from.y + Math.sin(ar) * len; why.push('Angle'); }
+    // symmetry: a point that mirrors one of your points across another one (an isosceles triangle, a vase, a heart...), wherever they are
+    var xLock = false, yLock = false;
+    if (opt.symmetry !== false && nodes.length >= 2) {
+      var fb = null, fd = tol * 1.4, px = null, pdx = tol, py = null, pdy = tol;
+      nodes.forEach(function (A) { nodes.forEach(function (P) {
+        if (A === P) return; var mx = 2 * P.x - A.x, my = 2 * P.y - A.y;
+        var d1 = Math.hypot(mx - x, A.y - y); if (d1 < fd) { fd = d1; fb = { kind: 'full', axis: 'v', A: A, P: P, x: mx, y: A.y }; }
+        var d2 = Math.hypot(A.x - x, my - y); if (d2 < fd) { fd = d2; fb = { kind: 'full', axis: 'h', A: A, P: P, x: A.x, y: my }; }
+        var e1 = Math.abs(mx - x); if (e1 < pdx) { pdx = e1; px = { kind: 'x', axis: 'v', A: A, P: P, x: mx }; }
+        var e2 = Math.abs(my - y); if (e2 < pdy) { pdy = e2; py = { kind: 'y', axis: 'h', A: A, P: P, y: my }; }
+      }); });
+      if (fb) { snapInfo.sym = fb; snapInfo.why = 'Symmetric'; return { x: fb.x, y: fb.y }; }
+      if (px) { x = px.x; xLock = true; snapInfo.sym = px; why.push('Symmetric'); } else if (py) { y = py.y; yLock = true; snapInfo.sym = py; why.push('Symmetric'); }
+    }
     // points first (they win), then lines
     var best = null, bd = tol; T.pts.forEach(function (q) { var d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = q; } });
     if (best) { x = best[0]; y = best[1]; snapInfo.pt = best; why.push('Point'); }
     else {
-      var bx = null, by = null, dxm = tol, dym = tol; T.xs.forEach(function (v) { var d = Math.abs(v - x); if (d < dxm) { dxm = d; bx = v; } }); T.ys.forEach(function (v) { var d = Math.abs(v - y); if (d < dym) { dym = d; by = v; } });
+      var bx = null, by = null, dxm = tol, dym = tol; if (!xLock) T.xs.forEach(function (v) { var d = Math.abs(v - x); if (d < dxm) { dxm = d; bx = v; } }); if (!yLock) T.ys.forEach(function (v) { var d = Math.abs(v - y); if (d < dym) { dym = d; by = v; } });
       if (bx != null) { x = bx; snapInfo.v.push(bx); why.push('Edge'); } if (by != null) { y = by; snapInfo.h.push(by); }
-      if (opt.grid) { var g = window.PallyPro && PallyPro.gridSize ? PallyPro.gridSize() : 0; if (g) { if (bx == null) { x = Math.round(x / g) * g; } if (by == null) { y = Math.round(y / g) * g; } if (bx == null || by == null) why.push('Grid'); } }
+      if (opt.grid) { var g = window.PallyPro && PallyPro.gridSize ? PallyPro.gridSize() : 0; if (g) { if (bx == null && !xLock) { x = Math.round(x / g) * g; } if (by == null && !yLock) { y = Math.round(y / g) * g; } if ((bx == null && !xLock) || (by == null && !yLock)) why.push('Grid'); } }
     }
     snapInfo.why = why.join(' + '); return { x: x, y: y };
   }
@@ -52,11 +66,17 @@
     if (!svg) return; var p = pg(), k = scale() || 1, c = Math.max(1, 1 / k), h = '';
     h += '<path d="' + d1(nodes, closed, closed ? null : cur) + '" fill="rgba(255,122,26,.12)" stroke="#ff7a1a" stroke-width="' + 2 * c + '" stroke-linejoin="round" stroke-dasharray="' + (cur && !closed ? '0' : '0') + '"/>';
     if (snapInfo) { snapInfo.v.forEach(function (x) { h += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + p.h + '" stroke="#ff2d78" stroke-width="' + c + '" stroke-dasharray="' + 5 * c + ' ' + 4 * c + '"/>'; }); snapInfo.h.forEach(function (y) { h += '<line x1="0" y1="' + y + '" x2="' + p.w + '" y2="' + y + '" stroke="#ff2d78" stroke-width="' + c + '" stroke-dasharray="' + 5 * c + ' ' + 4 * c + '"/>'; }); if (snapInfo.pt) h += '<circle cx="' + snapInfo.pt[0] + '" cy="' + snapInfo.pt[1] + '" r="' + 8 * c + '" fill="none" stroke="#ff2d78" stroke-width="' + 2 * c + '"/>'; }
+    if (snapInfo && snapInfo.sym) {
+      var S = snapInfo.sym, cy = '#22d3ee', da = ' stroke-dasharray="' + 6 * c + ' ' + 4 * c + '"', ln = function (x1, y1, x2, y2, w) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + cy + '" stroke-width="' + (w || 1.4) * c + '"' + da + '/>'; };
+      if (S.axis === 'v') h += ln(S.P.x, 0, S.P.x, p.h); else h += ln(0, S.P.y, p.w, S.P.y);
+      if (S.kind === 'full') { h += ln(S.A.x, S.A.y, S.x, S.y, 1.2) + '<circle cx="' + S.x + '" cy="' + S.y + '" r="' + 9 * c + '" fill="none" stroke="' + cy + '" stroke-width="' + 2 * c + '"/><circle cx="' + S.A.x + '" cy="' + S.A.y + '" r="' + 9 * c + '" fill="none" stroke="' + cy + '" stroke-width="' + 1.5 * c + '" opacity=".7"/>' + ln(S.P.x, S.P.y, S.P.x, S.P.y); }
+      else if (S.kind === 'x') h += ln(S.x, 0, S.x, p.h); else h += ln(0, S.y, p.w, S.y);
+    }
     nodes.forEach(function (n, i) {
       if (n.hx || n.hy) { h += '<line x1="' + (n.x - n.hx) + '" y1="' + (n.y - n.hy) + '" x2="' + (n.x + n.hx) + '" y2="' + (n.y + n.hy) + '" stroke="#0a84ff" stroke-width="' + c + '"/><circle cx="' + (n.x + n.hx) + '" cy="' + (n.y + n.hy) + '" r="' + 4 * c + '" fill="#fff" stroke="#0a84ff" stroke-width="' + c + '"/><circle cx="' + (n.x - n.hx) + '" cy="' + (n.y - n.hy) + '" r="' + 4 * c + '" fill="#fff" stroke="#0a84ff" stroke-width="' + c + '"/>'; }
       h += '<rect x="' + (n.x - 5 * c) + '" y="' + (n.y - 5 * c) + '" width="' + 10 * c + '" height="' + 10 * c + '" rx="' + (i === 0 ? 5 * c : 1.5 * c) + '" fill="' + (i === 0 ? '#ff7a1a' : '#fff') + '" stroke="#ff7a1a" stroke-width="' + 2 * c + '"/>';
     });
-    if (snapInfo && snapInfo.why && cur) h += '<text x="' + (cur.x + 14 * c) + '" y="' + (cur.y - 12 * c) + '" font-size="' + 12 * c + '" font-family="Inter, sans-serif" font-weight="700" fill="#ff2d78" paint-order="stroke" stroke="#fff" stroke-width="' + 3 * c + '">' + snapInfo.why + '</text>';
+    if (snapInfo && snapInfo.why && cur) h += '<text x="' + (cur.x + 14 * c) + '" y="' + (cur.y - 12 * c) + '" font-size="' + 12 * c + '" font-family="Inter, sans-serif" font-weight="700" fill="' + (snapInfo.sym ? '#0891b2' : '#ff2d78') + '" paint-order="stroke" stroke="#fff" stroke-width="' + 3 * c + '">' + snapInfo.why + '</text>';
     svg.innerHTML = h;
   }
 
@@ -108,7 +128,8 @@
 
   var dock = document.querySelector('.pro-dock'); setTimeout(tools, 400);
   var sb = X.btn('auto', 'Snaps', function (a) {
-    X.open(a, '<h5>Pen snaps</h5><label>Other things, page edges, centers<input type="checkbox" data-o="objects"' + (opt.objects ? ' checked' : '') + '></label><label>Grid (set it in Grid)<input type="checkbox" data-o="grid"' + (opt.grid ? ' checked' : '') + '></label><label>Angles with Shift<input type="checkbox" data-o="angle"' + (opt.angle ? ' checked' : '') + '></label><p class="pro-none">Hold Alt while drawing to snap to nothing. Your own points always snap, and the first point closes the shape!</p>', function (p) { p.querySelectorAll('[data-o]').forEach(function (c) { c.onchange = function () { opt[c.dataset.o] = c.checked; try { localStorage.setItem('pally_pen_snap', JSON.stringify(opt)); } catch (e) { } }; }); });
+    X.open(a, '<h5>Pen snaps</h5><label>Other things, page edges, centers<input type="checkbox" data-o="objects"' + (opt.objects ? ' checked' : '') + '></label><label>Grid (set it in Grid)<input type="checkbox" data-o="grid"' + (opt.grid ? ' checked' : '') + '></label><label>Symmetry (mirror your points)<input type="checkbox" data-o="symmetry"' + (opt.symmetry !== false ? ' checked' : '') + '></label>'
+      + '<label>Angles with Shift<input type="checkbox" data-o="angle"' + (opt.angle ? ' checked' : '') + '></label><p class="pro-none">Hold Alt while drawing to snap to nothing. Your own points always snap, and the first point closes the shape!</p>', function (p) { p.querySelectorAll('[data-o]').forEach(function (c) { c.onchange = function () { opt[c.dataset.o] = c.checked; try { localStorage.setItem('pally_pen_snap', JSON.stringify(opt)); } catch (e) { } }; }); });
   });
   
   window.PallyPen = { start: on, stop: off, snap: opt, isOn: function () { return active; }, snapAt: function (pos, e) { var keep = nodes; nodes = []; var r = snap(pos, e, null); nodes = keep; var info = snapInfo; return { x: r.x, y: r.y, info: info }; } };
