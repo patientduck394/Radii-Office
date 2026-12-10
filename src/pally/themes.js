@@ -65,7 +65,7 @@
     var meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.setAttribute('content', vars['--g0']);
     st.theme = t; if (!keep) lsSet('pally_theme2', { theme: t, layout: st.layout });
   }
-  function applyLayout(id, keep) { st.layout = id; if (id === 'classic') root.removeAttribute('data-layout'); else root.setAttribute('data-layout', id); if (!keep) lsSet('pally_theme2', { theme: st.theme, layout: id }); setTimeout(clampFree, 50); }
+  function applyLayout(id, keep) { if (!keep && id !== st.layout && window.__pallyFreeReset) window.__pallyFreeReset(); st.layout = id; if (id === 'classic') root.removeAttribute('data-layout'); else root.setAttribute('data-layout', id); if (!keep) lsSet('pally_theme2', { theme: st.theme, layout: id }); setTimeout(clampFree, 50); }
 
   /* start with the saved look before anything is drawn */
   var saved = lsGet('pally_theme2', null); custom = lsGet('pally_themes_custom', []);
@@ -91,7 +91,7 @@
     g.addEventListener('dblclick', function () { dock(id); });
     g.addEventListener('pointerdown', function (ev) {
       ev.preventDefault(); ev.stopPropagation(); var r = el.getBoundingClientRect();
-      if (!free[id]) { free[id] = { x: r.left, y: r.top, w: r.width, h: (id === 'rail' || id === 'insp') ? r.height : 0 }; place(el, id); setCols(); }
+      if (!free[id]) { free[id] = { x: r.left, y: r.top, w: Math.min(r.width, id === 'rail' || id === 'insp' ? 400 : innerWidth - 40), h: (id === 'rail' || id === 'insp') ? Math.min(r.height, innerHeight - 20) : 0 }; place(el, id); setCols(); }
       var p = free[id], sx = ev.clientX, sy = ev.clientY, ox = p.x, oy = p.y; el.classList.add('dragging'); g.setPointerCapture(ev.pointerId);
       var mv = function (e) { p.x = clamp(ox + e.clientX - sx, 60 - p.w, innerWidth - 60); p.y = clamp(oy + e.clientY - sy, 0, innerHeight - 40); el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; if (p.h) el.style.maxHeight = Math.max(160, innerHeight - p.y - 8) + 'px'; };
       var up = function () { el.classList.remove('dragging'); g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); lsSet('pally_ui_pos', free); };
@@ -100,6 +100,7 @@
   }
   function setupPanels() { PANELS.forEach(function (id) { var el = $(id); if (!el) return; gripFor(id); if (free[id]) place(el, id); }); setCols(); }
   function resetPanels() { PANELS.forEach(function (id) { if (free[id]) dock(id); }); free = {}; lsSet('pally_ui_pos', free); setCols(); }
+  window.__pallyFreeReset = function () { resetPanels(); };
   window.addEventListener('resize', clampFree);
   document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === '0' || e.key === ')' || e.code === 'Digit0')) { e.preventDefault(); resetPanels(); } });
 

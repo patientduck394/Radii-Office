@@ -41,7 +41,7 @@ html[data-font="mono"] body, html[data-font="mono"] .insp { font-family: ui-mono
 .grip::after { content: ""; position: absolute; inset: -6px -8px; }
 .arr:hover > .grip, html[data-arrange] .grip { opacity: .9; } .grip:hover { background: var(--acc); opacity: 1; } .grip:active { cursor: grabbing; }
 html[data-arrange] .arr { outline: 2px dashed var(--acc); outline-offset: -3px; }
-.arr.free { position: fixed !important; z-index: 120; margin: 0 !important; grid-area: auto !important; transform: none !important; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); border: 1px solid var(--g8) !important; border-radius: calc(16px * var(--rk, 1)) !important; max-height: calc(100vh - 12px); }
+.arr.free { position: fixed !important; z-index: 300 !important; margin: 0 !important; grid-area: auto !important; transform: none !important; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); border: 1px solid var(--g8) !important; border-radius: calc(16px * var(--rk, 1)) !important; max-height: calc(100vh - 12px); }
 #top.free, #bar.free, #opts.free { height: auto !important; }
 .arr.free.dragging { box-shadow: 0 26px 70px rgba(0, 0, 0, .55); transition: none; opacity: .96; }
 
