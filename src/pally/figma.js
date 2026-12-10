@@ -67,7 +67,7 @@
     var o = ['width: ' + Math.round(e.w) + 'px;', 'height: ' + Math.round(e.h) + 'px;', 'left: ' + Math.round(e.x) + 'px;', 'top: ' + Math.round(e.y) + 'px;'];
     if (e.rot) o.push('transform: rotate(' + Math.round(e.rot) + 'deg);'); if (e.opacity != null && e.opacity !== 1) o.push('opacity: ' + e.opacity + ';'); if (e.radius) o.push('border-radius: ' + e.radius + 'px;');
     var f = e.type === 'text' ? e.color : e.fill;
-    if (typeof f === 'string') o.push((e.type === 'text' ? 'color: ' : 'background: ') + f + ';'); else if (f && f.c1) o.push('background: linear-gradient(' + (f.a || 0) + 'deg, ' + f.c1 + ', ' + f.c2 + ');');
+    if (typeof f === 'string') o.push((e.type === 'text' ? 'color: ' : 'background: ') + f + ';'); else if (f && f.c1) o.push('background: ' + PL.cssGrad(f, e.w, e.h) + ';');
     if (e.type === 'text') { o.push('font-family: ' + (e.font || 'Inter') + ';'); o.push('font-size: ' + Math.round(e.size || 16) + 'px;'); if (e.bold) o.push('font-weight: 700;'); if (e.align) o.push('text-align: ' + e.align + ';'); }
     if (e.sw && e.stroke) o.push('border: ' + e.sw + 'px solid ' + e.stroke + ';');
     return o.join('\n');

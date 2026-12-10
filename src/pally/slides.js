@@ -19,8 +19,8 @@
 
   /* ---------- backgrounds ---------- */
   var SOLID = ['#ffffff', '#f6f1e7', '#e8eefc', '#fde68a', '#bbf7d0', '#fbcfe8', '#ff8a1f', '#14161f', '#1b1030', '#0b1b24'];
-  var GRAD = [{ t: 'grad', a: 160, c1: '#00d4ff', c2: '#1d4ed8' }, { t: 'grad', a: 135, c1: '#ff8a1f', c2: '#ec4899' }, { t: 'grad', a: 180, c1: '#2a1b5c', c2: '#7c5cff' }, { t: 'grad', a: 160, c1: '#10b981', c2: '#064e3b' }, { t: 'grad', a: 120, c1: '#fef3c7', c2: '#fdba74' }, { t: 'grad', a: 200, c1: '#0f172a', c2: '#334155' }];
-  function gradCss(g) { return 'linear-gradient(' + g.a + 'deg,' + g.c1 + ',' + g.c2 + ')'; }
+  var GRAD = [{ t: 'grad', a: 160, c1: '#00d4ff', c2: '#1d4ed8' }, { t: 'grad', a: 135, c1: '#ff8a1f', c2: '#ec4899' }, { t: 'grad', a: 180, c1: '#2a1b5c', c2: '#7c5cff' }, { t: 'grad', a: 160, c1: '#10b981', c2: '#064e3b' }, { t: 'grad', a: 120, c1: '#fef3c7', c2: '#fdba74' }, { t: 'grad', a: 200, c1: '#0f172a', c2: '#334155' }, { t: 'grad', kind: 'radial', rr: 1, c1: '#ffffff', c2: '#a5b4fc', p0: [0.5, 0.5], p1: [1.05, 0.5] }, { t: 'grad', kind: 'radial', rr: 1, c1: '#fb923c', c2: '#7c2d12', p0: [0.3, 0.3], p1: [1.1, 0.3] }, { t: 'grad', kind: 'radial', rr: 1, c1: '#38bdf8', c2: '#0b1b24', p0: [0.5, 0.45], p1: [1.0, 0.45] }];
+  function gradCss(g) { return PL.cssGrad(g, 100, 100); }
   var INK = ['#14161f', '#ffffff'], DIM = ['#6b7280', '#c4c4ca'];
   function applyBg(bg, all) {
     var d = P.doc(), list = all ? d.pages : [d.pages[d.cur]], dark = lumOf(bg) < .5;
