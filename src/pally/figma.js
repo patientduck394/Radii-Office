@@ -133,5 +133,5 @@
   });
   var host = $('work'); if (host) host.appendChild(dock);
   document.addEventListener('keydown', function (e) { var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; if ((e.ctrlKey || e.metaKey) && e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); makeComponent(); } if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') { e.preventDefault(); autoLayout('row', 16, 'center'); } });
-  window.PallyPro = { reg: reg, btn: btn, open: open, closePop: closePop, sels: sels, done: done, toast: toast, el: el, uid: uid, bbox: bbox, autoLayout: autoLayout, makeComponent: makeComponent, cssOf: cssOf, toFlowbin: toFlowbin };
+  window.PallyPro = { place: place, comps: comps, reg: reg, btn: btn, open: open, closePop: closePop, sels: sels, done: done, toast: toast, el: el, uid: uid, bbox: bbox, autoLayout: autoLayout, makeComponent: makeComponent, cssOf: cssOf, toFlowbin: toFlowbin };
 })();

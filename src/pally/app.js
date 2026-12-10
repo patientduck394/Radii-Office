@@ -73,6 +73,7 @@
   var nodes = {};
   function elStyle(e) { var s = 'left:' + e.x + 'px;top:' + e.y + 'px;width:' + e.w + 'px;' + (e.type === 'text' ? 'min-height:' + e.size * (e.lh || 1.2) + 'px;' : 'height:' + e.h + 'px;') + 'transform:rotate(' + (e.rot || 0) + 'deg)' + (e.flipX || e.flipY ? ' scale(' + (e.flipX ? -1 : 1) + ',' + (e.flipY ? -1 : 1) + ')' : '') + ';opacity:' + (e.opacity == null ? 1 : e.opacity) + ';'; var fl = []; if (e.shadow) fl.push('drop-shadow(' + e.shadow.x + 'px ' + e.shadow.y + 'px ' + e.shadow.b + 'px ' + e.shadow.c + ')'); if (PL.fxFilters) fl = fl.concat(PL.fxFilters(e)); if (fl.length) s += 'filter:' + fl.join(' ') + ';'; if (e.blend && e.blend !== 'normal') s += 'mix-blend-mode:' + e.blend + ';'; if (e.hidden) s += 'display:none;'; return s; }
   function paintEl(n, e) {
+    if (e.type === 'adjust' && PL.adjPaint) { PL.adjPaint(n, e, pg()); return n; }
     n.style.cssText = elStyle(e); n.className = 'el ' + (e.type === 'text' ? 'txt ' : '') + (e.locked ? 'locked' : ''); n.dataset.id = e.id;
     if (e.type === 'text') {
       n.textContent = e.text; if (e.kd && window.KDText) { n.classList.add('kd'); KDText.ready().then(function () { if (n.isConnected && !n.classList.contains('edit')) { n.innerHTML = KDText.html(e.text); measure(); drawSel(); } }, function () { }); } var f = 'font:' + PL.fontCss(e).replace(/^(italic )?(700 |400 )/, function (m) { return m; }) + ';';
@@ -159,6 +160,7 @@
   function pt(ev) { var r = $('page').getBoundingClientRect(); return { x: (ev.clientX - r.left) / Z, y: (ev.clientY - r.top) / Z }; }
   function drag(onMove, onEnd) { dragging = true; var mv = function (e) { onMove(e); }, up = function (e) { dragging = false; document.removeEventListener('pointermove', mv, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); try { if (onEnd) onEnd(e); } finally { guidesShow([]); } }; document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true); }
   function snapMove(list, dx, dy, start) {
+    if (window.PallyNoSnap) return [dx, dy];
     var p = pg(), thr = 6 / Z, b = { x: start.x + dx, y: start.y + dy, w: start.w, h: start.h }, xs = [], ys = [], lines = [];
     xs.push(0, p.w / 2, p.w); ys.push(0, p.h / 2, p.h);
     p.els.forEach(function (o) { if (sel.indexOf(o.id) >= 0 || o.hidden) return; xs.push(o.x, o.x + o.w / 2, o.x + o.w); ys.push(o.y, o.y + o.h / 2, o.y + o.h); });
@@ -169,7 +171,7 @@
     guidesShow(lines); return [dx, dy];
   }
   function startMove(ev, hit) {
-    var list = selEls().filter(function (e) { return !e.locked; }); if (!list.length) return;
+    var list = selEls().filter(function (e) { return !e.locked && !e.lockPos; }); if (!list.length) return;
     var p0 = pt(ev), starts = list.map(function (e) { return [e.id, e.x, e.y]; }), b0 = bboxOf(list), moved = false;
     drag(function (m) { var p1 = pt(m), dx = p1.x - p0.x, dy = p1.y - p0.y; if (!moved && Math.abs(dx) + Math.abs(dy) < 3 / Z) return; moved = true; var s = m.altKey ? [dx, dy] : snapMove(list, dx, dy, b0); starts.forEach(function (st) { var e = E(st[0]); e.x = st[1] + s[0]; e.y = st[2] + s[1]; var n = nodes[e.id]; if (n) { n.style.left = e.x + 'px'; n.style.top = e.y + 'px'; } }); drawSel(); },
       function () { guidesShow([]); if (moved) commit(); });

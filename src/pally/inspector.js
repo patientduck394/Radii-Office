@@ -16,12 +16,28 @@
   function hex(c) { return typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : typeof c === 'string' && /^#[0-9a-f]{3}$/i.test(c) ? '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : '#888888'; }
   function sig() { var l = sels(); return (P.doc().name || '') + swTab + lyTab + '|' + P.sel().join(',') + '|' + JSON.stringify(l) + '|' + pg().els.length + '|' + JSON.stringify(pg().bg) + '|' + (P.doc().cur); }
   function apply(props) { P.setProps(props); }
+  function apply2(props, quiet) { var l = sels(); l.forEach(function (e) { Object.keys(props).forEach(function (k) { e[k] = props[k]; }); }); P.drawPage(); P.select(P.sel()); if (!quiet) P.commit(); }
   function num(label, key, v, dis, step) { return '<label class="ifd"><i>' + label + '</i><input type="number" data-k="' + key + '" value="' + (v == null ? '' : Math.round(v * 100) / 100) + '"' + (dis ? ' disabled' : '') + (step ? ' step="' + step + '"' : '') + '></label>'; }
   function section(t, body, plus) { return '<section class="isec"><h6>' + t + (plus || '') + '</h6>' + body + '</section>'; }
   var ALIGN = [['l', 'M5 4v16M9 8h10M9 14h6'], ['c', 'M12 4v16M6 8h12M8 14h8'], ['r', 'M19 4v16M5 8h10M9 14h6'], ['t', 'M4 5h16M8 9v10M14 9v6'], ['m', 'M4 12h16M8 6v12M14 8v8'], ['b', 'M4 19h16M8 5v10M14 9v6']];
 
+  var PRESETS_HS = [['Custom', null], ['Vivid', { hue: 0, sat: 40, light: 0 }], ['Muted', { hue: 0, sat: -45, light: 0 }], ['Warm', { hue: -12, sat: 15, light: 4 }], ['Cool', { hue: 14, sat: 10, light: 0 }], ['Dusk', { hue: 160, sat: -10, light: -12 }], ['Faded', { hue: 0, sat: -30, light: 14 }]];
+  function adjRow(label, key, e, min, max, cls, unit) { var v = e[key] == null ? 0 : e[key]; return '<div class="adr"><span>' + label + '</span><label class="adn"><input type="number" data-adn="' + key + '" value="' + Math.round(v) + '"><i>' + (unit || '') + '</i></label></div><input type="range" class="' + (cls || '') + '" data-adr="' + key + '" min="' + min + '" max="' + max + '" value="' + v + '">'; }
+  function adjustPanel(e) {
+    var A = window.PL.ADJ[e.kind] || { name: 'Adjustment' }, h = '<div class="adh"><span class="adi">' + V('settings') + '</span><b>' + A.name + ' Properties</b></div>', body = '';
+    if (e.kind === 'huesat') {
+      var cur = 0; PRESETS_HS.forEach(function (p, i) { if (p[1] && p[1].hue === e.hue && p[1].sat === e.sat && p[1].light === e.light) cur = i; });
+      body += '<div class="adr2"><span>Preset</span><select data-adp>' + PRESETS_HS.map(function (p, i) { return '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + p[0] + '</option>'; }).join('') + '</select></div><button class="adbtn" data-adsave>Save adjustment preset...</button><div class="adr2"><span>Color range</span><select disabled><option>Master</option></select></div>' + adjRow('Hue', 'hue', e, -180, 180, 'rbw', '') + adjRow('Saturation', 'sat', e, -100, 100, 'sat2', '') + adjRow('Lightness', 'light', e, -100, 100, 'lig2', '') + '<label class="oc adc"><input type="checkbox" data-adc="colorize"' + (e.colorize ? ' checked' : '') + '><span class="cbx2"></span>Colorize</label><div class="rbar"></div>';
+    } else if (e.kind === 'bc') body += adjRow('Brightness', 'br', e, -100, 100, 'lig2', '') + adjRow('Contrast', 'co', e, -100, 100, '', '');
+    else if (e.kind === 'bw') body += adjRow('Amount', 'amt', e, 0, 100, 'lig2', '%') + adjRow('Contrast', 'co', e, -50, 100, '', '');
+    else if (e.kind === 'invert' || e.kind === 'sepia') body += adjRow('Amount', 'amt', e, 0, 100, 'lig2', '%');
+    else if (e.kind === 'blur') body += adjRow('Radius', 'r', e, 0, 60, '', 'px');
+    body += '<div class="adt"><label class="sw"><input type="checkbox" data-adv' + (e.hidden ? '' : ' checked') + '><i></i></label><span>Adjustment visible</span><label class="sw"><input type="checkbox" data-adk' + (e.clip ? ' checked' : '') + '><i></i></label><span>Clip to layer below</span></div>';
+    return h + '<div class="adbody">' + body + '</div>';
+  }
   function design() {
     var l = sels(), e = l[0], one = l.length === 1, h = '';
+    if (one && e.type === 'adjust') return adjustPanel(e);
     if (!l.length) {
       var p = pg(), bg = (p.bg && p.bg.t === 'solid') ? p.bg.c : '#ffffff';
       h += section('Page', '<div class="irow">' + num('W', 'pw', p.w, true) + num('H', 'ph', p.h, true) + '<button class="imini" id="irs" title="Change the page size">Resize</button></div>');
@@ -60,14 +76,39 @@
     var c = curColor(), t = hsl(c);
     return '<div class="clr"><div class="clrrow"><span>Hue</span><input type="range" class="hue" data-hsl="0" min="0" max="360" value="' + t[0] + '"><b>' + t[0] + '</b></div><div class="clrrow"><span>Saturation</span><input type="range" class="sat" data-hsl="1" min="0" max="100" value="' + t[1] + '" style="--h:' + t[0] + '"><b>' + t[1] + '</b></div><div class="clrrow"><span>Lightness</span><input type="range" class="lig" data-hsl="2" min="0" max="100" value="' + t[2] + '" style="--h:' + t[0] + '"><b>' + t[2] + '</b></div><div class="ifill" style="margin-top:10px"><input type="color" data-pick value="' + hex(c) + '"><input type="text" data-hexin value="' + hex(c).toUpperCase().slice(1) + '" maxlength="6"></div></div>';
   }
-  function thumb(e) { if (e.type === 'text') return '<span class="th t">T</span>'; if (e.type === 'image') { var src = (P.IMG() || {})[e.img]; return '<span class="th" style="background-image:url(' + (src ? src : '') + ')"></span>'; } var f = e.fill; var bg = typeof f === 'string' ? f : f && f.c1 ? 'linear-gradient(' + (f.a || 0) + 'deg,' + f.c1 + ',' + f.c2 + ')' : 'transparent'; return '<span class="th" style="background:' + bg + ';' + (e.stroke && typeof e.stroke === 'string' ? 'box-shadow:inset 0 0 0 2px ' + e.stroke + ';' : '') + (e.shape === 'circle' ? 'border-radius:50%' : '') + '"></span>'; }
+
+  function navTab() { var z = $('zoom') ? +$('zoom').value : 100; return '<div class="nav"><canvas id="navc" width="250" height="150"></canvas></div><div class="navz"><button class="ib sm" data-nz="out" title="Zoom out">' + V('minus') + '</button><input type="range" id="navzr" min="10" max="400" value="' + z + '"><b id="navzp">' + z + '%</b><button class="ib sm" data-nz="in" title="Zoom in">' + V('plus') + '</button></div>'; }
+  var navTimer = 0;
+  function drawNav() {
+    var c = $('navc'); if (!c || !window.PL || !PL.renderPage) return; var p = pg(), k = Math.min(250 / p.w, 150 / p.h), w = Math.max(1, Math.round(p.w * k)), h = Math.max(1, Math.round(p.h * k));
+    PL.renderPage(p, k, function (id) { return (P.IMG() || {})[id]; }).then(function (cv) { var cc = $('navc'); if (!cc) return; cc.width = w; cc.height = h; cc.getContext('2d').drawImage(cv, 0, 0); }).catch(function () { });
+  }
+  function libTab() {
+    var cs = (X && X.comps) ? X.comps() : {}, ks = Object.keys(cs);
+    return ks.length ? '<div class="libl">' + ks.map(function (k) { return '<button class="lib" data-lib="' + k + '"><span class="th t">' + V('component') + '</span><b>' + esc(cs[k].name) + '</b><small>' + Math.round(cs[k].w) + ' × ' + Math.round(cs[k].h) + '</small></button>'; }).join('') + '</div>' : '<p class="ihint" style="padding:6px">Components you make with the Components tool live here. Click one to place a copy!</p>';
+  }
+  function thumb(e) { if (e.type === 'adjust') return '<span class="th adjth"><i></i></span>'; if (e.type === 'text') return '<span class="th t">T</span>'; if (e.type === 'image') { var src = (P.IMG() || {})[e.img]; return '<span class="th" style="background-image:url(' + (src ? src : '') + ')"></span>'; } var f = e.fill; var bg = typeof f === 'string' ? f : f && f.c1 ? 'linear-gradient(' + (f.a || 0) + 'deg,' + f.c1 + ',' + f.c2 + ')' : 'transparent'; return '<span class="th" style="background:' + bg + ';' + (e.stroke && typeof e.stroke === 'string' ? 'box-shadow:inset 0 0 0 2px ' + e.stroke + ';' : '') + (e.shape === 'circle' ? 'border-radius:50%' : '') + '"></span>'; }
+  var kindF = 'all', collapsedG = {};
+  function kindOf(e) { return e.type === 'text' ? 'text' : e.type === 'image' ? 'image' : e.type === 'adjust' ? 'adjust' : e.shape === 'path' ? 'path' : 'shape'; }
+  function nameOf(e) { return e.type === 'adjust' ? e.name || 'Adjustment' : e.type === 'text' ? (e.text || 'Text').replace(/\s+/g, ' ').slice(0, 26) : e.type === 'image' ? 'Picture' : e.shape === 'path' ? 'Path' : ((window.PL.SHAPES[e.shape] || {}).name || 'Shape'); }
+  function row(e, ids, ind) { return '<div class="lyr' + (ids.indexOf(e.id) >= 0 ? ' on' : '') + (e.hidden ? ' hid' : '') + (ind ? ' ind' : '') + '" draggable="true" data-id="' + e.id + '"><button class="eye" data-hid title="Hide or show">' + V('eye') + '</button>' + thumb(e) + '<span class="nm">' + esc(nameOf(e)) + '</span><button class="lk' + (e.locked ? ' on' : '') + '" data-lk title="Lock or unlock">' + V(e.locked ? 'lock' : 'lock-open') + '</button></div>'; }
   function layers() {
-    var p = pg(), ids = P.sel(), e0 = sels()[0], h = '<div class="lybar"><label class="ifd"><i>Blend</i><select data-k="blend"' + (e0 ? '' : ' disabled') + '>' + ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity'].map(function (b) { return '<option' + (e0 && (e0.blend || 'normal') === b ? ' selected' : '') + '>' + b + '</option>'; }).join('') + '</select></label><label class="ifd" style="flex:0 0 96px"><i>Opacity</i><input type="number" data-k="opacity" value="' + (e0 ? Math.round((e0.opacity == null ? 1 : e0.opacity) * 100) : 100) + '"' + (e0 ? '' : ' disabled') + '><i>%</i></label></div><div class="ilist" id="lylist">';
-    p.els.slice().reverse().forEach(function (e) {
-      var name = e.type === 'text' ? (e.text || 'Text').replace(/\s+/g, ' ').slice(0, 26) : e.type === 'image' ? 'Picture' : e.shape === 'path' ? 'Path' : ((window.PL.SHAPES[e.shape] || {}).name || 'Shape');
-      h += '<div class="lyr' + (ids.indexOf(e.id) >= 0 ? ' on' : '') + (e.hidden ? ' hid' : '') + '" draggable="true" data-id="' + e.id + '"><button class="eye" data-hid title="Hide or show">' + V('eye') + '</button>' + thumb(e) + '<span class="nm">' + esc(name) + '</span><button class="lk' + (e.locked ? ' on' : '') + '" data-lk title="Lock or unlock">' + V(e.locked ? 'lock' : 'lock-open') + '</button></div>';
+    var p = pg(), ids = P.sel(), e0 = sels()[0], list = p.els.slice().reverse(), seenG = {}, gi = 0;
+    var h = '<div class="lyk"><label class="ifd"><i>Kind</i><select id="lykind">' + [['all', 'All'], ['shape', 'Shapes'], ['path', 'Paths'], ['text', 'Text'], ['image', 'Pictures'], ['adjust', 'Adjustments']].map(function (k) { return '<option value="' + k[0] + '"' + (kindF === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select></label></div>';
+    h += '<div class="lybar"><label class="ifd"><i>Blend</i><select data-k="blend"' + (e0 && e0.type !== 'adjust' ? '' : ' disabled') + '>' + ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity'].map(function (b) { return '<option' + (e0 && (e0.blend || 'normal') === b ? ' selected' : '') + '>' + b + '</option>'; }).join('') + '</select></label><label class="ifd"><i>Opacity</i><input type="number" data-k="opacity" value="' + (e0 ? Math.round((e0.opacity == null ? 1 : e0.opacity) * 100) : 100) + '"' + (e0 ? '' : ' disabled') + '><i>%</i></label></div>';
+    h += '<div class="lylock"><span>Lock</span><button data-lockall class="' + (e0 && e0.locked ? 'on' : '') + '" title="Lock everything about the picked layers">' + V('lock') + '</button><button data-lockpos class="' + (e0 && e0.lockPos ? 'on' : '') + '" title="Lock the position only">' + V('move') + '</button></div><div class="ilist" id="lylist">';
+    list.forEach(function (e) {
+      if (kindF !== 'all' && kindOf(e) !== kindF) return;
+      if (e.g && kindF === 'all') {
+        if (seenG[e.g]) return; seenG[e.g] = 1; gi++; var mem = list.filter(function (x) { return x.g === e.g; }), col = !!collapsedG[e.g], anyOn = mem.some(function (x) { return ids.indexOf(x.id) >= 0; });
+        h += '<div class="lyr fold' + (anyOn ? ' on' : '') + '" data-g="' + e.g + '"><button class="eye" data-ghid title="Hide or show the group">' + V('eye') + '</button><button class="chev' + (col ? ' c' : '') + '" data-gcol title="Open or close">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' + '</button><span class="th t">' + V('folder') + '</span><span class="nm"><b>Group ' + gi + '</b></span></div>';
+        if (!col) mem.forEach(function (m) { h += row(m, ids, true); }); return;
+      }
+      h += row(e, ids, false);
     });
-    return h + '</div>' + (p.els.length ? '' : '<p class="ihint">Nothing on this page yet. Draw something with the tools on the left!</p>');
+    h += '</div>' + (p.els.length ? '' : '<p class="ihint">Nothing on this page yet. Draw something with the tools on the left!</p>');
+    h += '<div class="lyact"><button data-la="group" title="Group the picked layers">' + V('folder') + '</button><button data-la="fx" title="Layer Style (effects)">' + V('sparkles') + '</button><button data-la="adj" title="New adjustment layer">' + V('contrast') + '</button><button data-la="new" title="New rectangle">' + V('plus') + '</button><button data-la="dup" title="Duplicate">' + V('copy') + '</button><button data-la="del" title="Delete">' + V('trash') + '</button></div>';
+    return h;
   }
   function pagesTab() {
     var d = P.doc(), p = pg(), bg = (p.bg && p.bg.t === 'solid') ? p.bg.c : '#ffffff', h = '<div class="ihd"><b>Pages</b><button class="iadd" id="ipadd" title="Add a page">' + V('plus') + '</button></div><div class="ilist">';
@@ -77,12 +118,12 @@
   /* ---------- the three places ---------- */
   var work = $('work'), props = el('div', 'props'); props.id = 'props'; props.innerHTML = '<div class="pph"><b>Properties</b><span class="ppk"></span><button class="ppb" data-pc title="Collapse">' + V('minus') + '</button></div><div class="ppb2"></div>'; if (work) work.appendChild(props);
   var propsBody = props.querySelector('.ppb2'), propsKind = props.querySelector('.ppk');
-  box.innerHTML = '<section class="pn" id="pnsw"><div class="itabs"><button data-st="swatches">Swatches</button><button data-st="color">Color</button><i class="tab-ind"></i></div><div class="ibody"></div></section><section class="pn grow" id="pnly"><div class="itabs"><button data-lt="layers">Layers</button><button data-lt="pages">Pages</button><i class="tab-ind"></i></div><div class="ibody"></div></section>';
+  box.innerHTML = '<section class="pn" id="pnsw"><div class="itabs"><button data-st="swatches">Swatches</button><button data-st="color">Color</button><button data-st="navigator">Navigator</button><button data-st="libraries">Libraries</button><i class="tab-ind"></i></div><div class="ibody"></div></section><section class="pn grow" id="pnly"><div class="itabs"><button data-lt="layers">Layers</button><button data-lt="pages">Pages</button><i class="tab-ind"></i></div><div class="ibody"></div></section>';
   var swBox = box.querySelector('#pnsw'), lyBox = box.querySelector('#pnly');
   function ind(panel) { var t = panel.querySelector('.itabs'), i = t.querySelector('.tab-ind'), b = t.querySelector('button.on'); if (b) { i.style.width = b.offsetWidth + 'px'; i.style.transform = 'translateX(' + b.offsetLeft + 'px)'; } }
   var collapsed = false; try { collapsed = localStorage.getItem('pally_props_collapsed') === '1'; } catch (e) { }
-  function renderProps() { var has = sels().length > 0; props.classList.toggle('show', has); props.classList.toggle('collapsed', collapsed); if (has) { var l = sels(), e = l[0]; propsKind.textContent = l.length > 1 ? l.length + ' things' : e.type === 'text' ? 'Text' : e.type === 'image' ? 'Picture' : e.shape === 'path' ? 'Path' : 'Shape'; propsBody.innerHTML = design().replace(/<div class="ihead">.*?<\/div>/, ''); wire(props); } }
-  function renderSw() { swBox.querySelectorAll('[data-st]').forEach(function (b) { b.classList.toggle('on', b.dataset.st === swTab); }); swBox.querySelector('.ibody').innerHTML = swTab === 'swatches' ? swatches() : colorTab(); ind(swBox); wireSw(); }
+  function renderProps() { var has = sels().length > 0; props.classList.toggle('show', has); props.classList.toggle('collapsed', collapsed); if (has) { var l = sels(), e = l[0]; propsKind.textContent = l.length > 1 ? l.length + ' things' : e.type === 'adjust' ? 'Adjustment' : e.type === 'text' ? 'Text' : e.type === 'image' ? 'Picture' : e.shape === 'path' ? 'Path' : 'Shape'; propsBody.innerHTML = design().replace(/<div class="ihead">.*?<\/div>/, ''); wire(props); } }
+  function renderSw() { swBox.querySelectorAll('[data-st]').forEach(function (b) { b.classList.toggle('on', b.dataset.st === swTab); }); swBox.querySelector('.ibody').innerHTML = swTab === 'swatches' ? swatches() : swTab === 'color' ? colorTab() : swTab === 'navigator' ? navTab() : libTab(); ind(swBox); wireSw(); }
   function renderLy() { lyBox.querySelectorAll('[data-lt]').forEach(function (b) { b.classList.toggle('on', b.dataset.lt === lyTab); }); lyBox.querySelector('.ibody').innerHTML = lyTab === 'layers' ? layers() : pagesTab(); ind(lyBox); wire(lyBox); wireLy(); }
   var dtab = el('div', 'doctab'); if (work) work.appendChild(dtab); var zi = el('span', 'zinfo'); var zb = $('zoombar'); if (zb) zb.appendChild(zi);
   function render() { renderProps(); renderSw(); renderLy(); var d = P.doc(), p = pg(); dtab.innerHTML = esc(d.name || 'Untitled design') + ' <i>' + p.w + ' × ' + p.h + '</i>'; zi.textContent = p.w + ' × ' + p.h + ' px · Page ' + (d.cur + 1) + ' of ' + d.pages.length; lastSig = sig(); }
@@ -96,12 +137,24 @@
       h.onpointerup = function () { h.onpointermove = null; props.classList.remove('drag'); try { localStorage.setItem('pally_props_pos', JSON.stringify({ x: parseInt(props.style.left, 10), y: parseInt(props.style.top, 10) })); } catch (e) { } }; }; })();
   function wireSw() {
     swBox.querySelectorAll('[data-sw]').forEach(function (b) { b.onclick = function () { setColor(b.dataset.sw); }; });
+    swBox.querySelectorAll('[data-lib]').forEach(function (b) { b.onclick = function () { var c = X.comps()[b.dataset.lib], p = pg(); X.place(b.dataset.lib, { x: Math.round(p.w / 2 - c.w / 2), y: Math.round(p.h / 2 - c.h / 2) }); }; });
+    var zr = $('navzr'); if (zr) { var zz = $('zoom'); zr.oninput = function () { if (zz) { zz.value = zr.value; zz.dispatchEvent(new Event('input', { bubbles: true })); } $('navzp').textContent = zr.value + '%'; }; swBox.querySelectorAll('[data-nz]').forEach(function (b) { b.onclick = function () { var bt = $(b.dataset.nz === 'in' ? 'zin' : 'zout'); if (bt) bt.click(); setTimeout(function () { var v = zz ? zz.value : 100; zr.value = v; $('navzp').textContent = Math.round(v) + '%'; }, 60); }; }); drawNav(); }
     var add = swBox.querySelector('[data-swadd]'); if (add) add.onclick = function () { var c = curColor(), d = P.doc(); d.colorStyles = d.colorStyles || []; if (d.colorStyles.indexOf(c) < 0 && DEF.indexOf(c) < 0) d.colorStyles.push(c); P.commit(); renderSw(); };
     var rg = swBox.querySelectorAll('[data-hsl]'); rg.forEach(function (r) { r.oninput = function () { var v = []; rg.forEach(function (x) { v.push(+x.value); }); rg.forEach(function (x) { x.style.setProperty('--h', v[0]); x.nextSibling.textContent = x.value; }); var c = fromHsl(v[0], v[1], v[2]); var he = swBox.querySelector('[data-hexin]'), pk = swBox.querySelector('[data-pick]'); if (he) he.value = c.toUpperCase().slice(1); if (pk) pk.value = c; setColor(c); }; });
     var pk = swBox.querySelector('[data-pick]'); if (pk) pk.oninput = function () { setColor(pk.value); };
     var he = swBox.querySelector('[data-hexin]'); if (he) he.onchange = function () { var v = he.value.replace('#', ''); if (/^[0-9a-f]{6}$/i.test(v)) { setColor('#' + v); renderSw(); } };
   }
+  function adjMenu(anchor) {
+    if (!X || !X.open) return; X.open(anchor, '<h5>New adjustment layer</h5><div class="pro-list">' + PL.ADJLIST.map(function (k) { return '<button data-adj="' + k + '"><i></i>' + PL.ADJ[k].name + '</button>'; }).join('') + '</div><p class="pro-none">An adjustment layer changes everything beneath it. Pick it in the Layers list to change its settings!</p>', function (pp) { pp.querySelectorAll('[data-adj]').forEach(function (b) { b.onclick = function () { addAdjust(b.dataset.adj); X.closePop(); }; }); });
+  }
+  function addAdjust(kind) { var p = pg(), e = PL.adjNew(kind, p), ids = P.sel(), at = p.els.length; if (ids.length) { var i = Math.max.apply(0, ids.map(function (id) { return p.els.map(function (x) { return x.id; }).indexOf(id); })); if (i >= 0) at = i + 1; } p.els.splice(at, 0, e); P.drawPage(); P.select([e.id]); P.commit(); render(); }
+  window.PallyAdjustAdd = addAdjust; window.PallyAdjustMenu = adjMenu;
   function wireLy() {
+    var ks = lyBox.querySelector('#lykind'); if (ks) ks.onchange = function () { kindF = ks.value; renderLy(); };
+    lyBox.querySelectorAll('[data-la]').forEach(function (b) { b.onclick = function () { var a = b.dataset.la; if (a === 'adj') adjMenu(b); else if (a === 'fx') { if (window.PallyLayerStyle) PallyLayerStyle(); } else if (a === 'group') { var l = sels(); if (l.length < 2) { X.toast('Pick two or more layers to group them!'); return; } var g = 'g' + Math.random().toString(36).slice(2, 8); l.forEach(function (e) { e.g = g; }); P.drawPage(); P.commit(); render(); } else if (a === 'new') { P.addShape('rect'); } else if (a === 'dup') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', ctrlKey: true, bubbles: true })); else if (a === 'del') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true })); }; });
+    lyBox.querySelectorAll('[data-lockall]').forEach(function (b) { b.onclick = function () { var l = sels(), to = !l.every(function (e) { return e.locked; }); l.forEach(function (e) { e.locked = to; }); P.drawPage(); P.commit(); render(); }; });
+    lyBox.querySelectorAll('[data-lockpos]').forEach(function (b) { b.onclick = function () { var l = sels(), to = !l.every(function (e) { return e.lockPos; }); l.forEach(function (e) { e.lockPos = to; }); P.commit(); render(); }; });
+    lyBox.querySelectorAll('.fold').forEach(function (r) { r.onclick = function (ev) { var g = r.dataset.g; if (ev.target.closest('[data-gcol]')) { collapsedG[g] = !collapsedG[g]; renderLy(); return; } if (ev.target.closest('[data-ghid]')) { var l = pg().els.filter(function (x) { return x.g === g; }), to = !l.every(function (x) { return x.hidden; }); l.forEach(function (x) { x.hidden = to; }); P.drawPage(); P.commit(); render(); return; } P.select(pg().els.filter(function (x) { return x.g === g; }).map(function (x) { return x.id; })); }; });
     var list = lyBox.querySelector('#lylist'); if (!list) return; var dragId = null;
     list.querySelectorAll('.lyr').forEach(function (r) {
       r.ondragstart = function (ev) { dragId = r.dataset.id; r.classList.add('dragging'); ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', dragId); } catch (e) { } };
@@ -111,7 +164,16 @@
       r.ondrop = function (ev) { ev.preventDefault(); var rc = r.getBoundingClientRect(), top = ev.clientY < rc.top + rc.height / 2, p = pg(); if (!dragId || dragId === r.dataset.id) return; var from = p.els.filter(function (x) { return x.id === dragId; })[0]; if (!from) return; p.els = p.els.filter(function (x) { return x.id !== dragId; }); var at = p.els.map(function (x) { return x.id; }).indexOf(r.dataset.id); p.els.splice(top ? at + 1 : at, 0, from); P.drawPage(); P.select(P.sel()); P.commit(); renderLy(); };
     });
   }
+  function alignSel(a) { var l = sels(), p = pg(); if (!l.length) return; var bb = l.length > 1 ? { x: Math.min.apply(0, l.map(function (q) { return q.x; })), y: Math.min.apply(0, l.map(function (q) { return q.y; })), x2: Math.max.apply(0, l.map(function (q) { return q.x + q.w; })), y2: Math.max.apply(0, l.map(function (q) { return q.y + q.h; })) } : { x: 0, y: 0, x2: p.w, y2: p.h }; l.forEach(function (e) { if (a === 'l') e.x = bb.x; if (a === 'c') e.x = Math.round((bb.x + bb.x2) / 2 - e.w / 2); if (a === 'r') e.x = bb.x2 - e.w; if (a === 't') e.y = bb.y; if (a === 'm') e.y = Math.round((bb.y + bb.y2) / 2 - e.h / 2); if (a === 'b') e.y = bb.y2 - e.h; }); P.drawPage(); P.select(P.sel()); P.commit(); render(); }
   function wire(box) {
+    var ae = function () { return sels()[0]; };
+    box.querySelectorAll('[data-adr]').forEach(function (r) { r.oninput = function () { var o = {}; o[r.dataset.adr] = +r.value; apply2(o, true); var n = box.querySelector('[data-adn="' + r.dataset.adr + '"]'); if (n) n.value = r.value; }; r.onchange = function () { P.commit(); }; });
+    box.querySelectorAll('[data-adn]').forEach(function (n) { n.onchange = function () { var o = {}; o[n.dataset.adn] = +n.value; apply2(o); var r = box.querySelector('[data-adr="' + n.dataset.adn + '"]'); if (r) r.value = n.value; }; });
+    box.querySelectorAll('[data-adc]').forEach(function (c) { c.onchange = function () { var o = {}; o[c.dataset.adc] = c.checked; apply2(o); }; });
+    var av = box.querySelector('[data-adv]'); if (av) av.onchange = function () { apply2({ hidden: !av.checked }); };
+    var ak = box.querySelector('[data-adk]'); if (ak) ak.onchange = function () { apply2({ clip: ak.checked }); };
+    var ap = box.querySelector('[data-adp]'); if (ap) ap.onchange = function () { var p = PRESETS_HS[+ap.value][1]; if (p) { apply2(p); render(); } };
+    var asv = box.querySelector('[data-adsave]'); if (asv) asv.onclick = function () { var e = ae(); PRESETS_HS.push(['Preset ' + PRESETS_HS.length, { hue: e.hue, sat: e.sat, light: e.light }]); X && X.toast && X.toast('Preset saved!'); render(); };
     box.querySelectorAll('input[type=number][data-k], select[data-k]').forEach(function (i) {
       i.onchange = function () { var k = i.dataset.k, v = i.tagName === 'SELECT' ? i.value : +i.value; if (i.tagName !== 'SELECT' && isNaN(v)) return; var o = {}; if (k === 'opacity') o.opacity = Math.max(0, Math.min(1, v / 100)); else if (k === 'w' || k === 'h') o[k] = Math.max(1, v); else if (k === 'sw' || k === 'radius' || k === 'size') o[k] = Math.max(0, v); else o[k] = v; apply(o); };
     });
@@ -123,7 +185,8 @@
     box.querySelectorAll('[data-ta]').forEach(function (b) { b.onclick = function () { apply({ align: b.dataset.ta }); render(); }; });
     box.querySelectorAll('[data-fl]').forEach(function (b) { b.onclick = function () { var e = sels()[0], o = {}; if (b.dataset.fl === 'x') o.flipX = !e.flipX; else o.flipY = !e.flipY; apply(o); }; });
     var sh = box.querySelector('[data-sh]'); if (sh) sh.onclick = function () { var e = sels()[0]; apply({ shadow: e.shadow ? null : { x: 0, y: 10, b: 28, c: 'rgba(0,0,0,.35)' } }); render(); };
-    box.querySelectorAll('[data-al]').forEach(function (b) { b.onclick = function () { var l = sels(), p = pg(), bb = l.length > 1 ? { x: Math.min.apply(0, l.map(function (q) { return q.x; })), y: Math.min.apply(0, l.map(function (q) { return q.y; })), x2: Math.max.apply(0, l.map(function (q) { return q.x + q.w; })), y2: Math.max.apply(0, l.map(function (q) { return q.y + q.h; })) } : { x: 0, y: 0, x2: p.w, y2: p.h }; l.forEach(function (e) { var a = b.dataset.al; if (a === 'l') e.x = bb.x; if (a === 'c') e.x = Math.round((bb.x + bb.x2) / 2 - e.w / 2); if (a === 'r') e.x = bb.x2 - e.w; if (a === 't') e.y = bb.y; if (a === 'm') e.y = Math.round((bb.y + bb.y2) / 2 - e.h / 2); if (a === 'b') e.y = bb.y2 - e.h; }); P.drawPage(); P.select(P.sel()); P.commit(); render(); }; });
+    box.querySelectorAll('[data-al]').forEach(function (b) { b.onclick = function () { alignSel(b.dataset.al); }; });
+    // (alignment lives in alignSel, shared with the options bar)
     var ofx = box.querySelector('[data-openfx]'); if (ofx) ofx.onclick = function () { var b = document.querySelector('#rail button[title=Effects]'); if (b) b.click(); };
     var rs = $('irs'); if (rs) rs.onclick = function () { $('resize').click(); };
     var bg = $('ibg'); if (bg) bg.oninput = function () { pg().bg = { t: 'solid', c: bg.value }; P.drawPage(); $('ibgt').value = bg.value.toUpperCase().slice(1); }; if (bg) bg.onchange = function () { P.commit(); };
@@ -137,8 +200,32 @@
     });
     box.querySelectorAll('.isw i').forEach(function (i) { i.onclick = function () { /* page palette: just copies */ navigator.clipboard && navigator.clipboard.writeText(i.title); }; });
   }
-  setInterval(function () { var a = document.activeElement; if (a && (props.contains(a) || box.contains(a)) && /^(INPUT|SELECT)$/.test(a.tagName) && a.type !== 'color' && a.type !== 'range') return; var s; try { s = sig(); } catch (e) { return; } if (s !== lastSig) render(); }, 180);
+  setInterval(function () { var a = document.activeElement; if (a && (props.contains(a) || box.contains(a)) && /^(INPUT|SELECT)$/.test(a.tagName) && a.type !== 'color' && a.type !== 'range') return; var s; try { s = sig(); } catch (e) { return; } if (s !== lastSig) { render(); if (swTab === 'navigator') { clearTimeout(navTimer); navTimer = setTimeout(drawNav, 350); } } }, 180);
+
+  /* ---------- the strip at the right edge of the canvas: Properties, Adjustments, Character, Paragraph ---------- */
+  var strip = el('div', 'rstrip'); if (work) work.appendChild(strip);
+  function sbtn(icon, title, fn) { var b = el('button', '', V(icon)); b.type = 'button'; b.title = title; b.onclick = function (e) { e.stopPropagation(); fn(b); }; strip.appendChild(b); return b; }
+  var closedProps = false; try { closedProps = localStorage.getItem('pally_props_closed') === '1'; } catch (e) { }
+  props.classList.toggle('closed', closedProps);
+  var pb = sbtn('settings', 'Properties', function (b) { closedProps = !closedProps; props.classList.toggle('closed', closedProps); b.classList.toggle('on', !closedProps); try { localStorage.setItem('pally_props_closed', closedProps ? '1' : '0'); } catch (e) { } }); pb.classList.toggle('on', !closedProps);
+  sbtn('contrast', 'Adjustments', function (b) { adjMenu(b); });
+  function texts() { return sels().filter(function (e) { return e.type === 'text'; }); }
+  function setT(o, quiet) { texts().forEach(function (e) { Object.keys(o).forEach(function (k) { e[k] = o[k]; }); }); P.drawPage(); P.select(P.sel()); if (!quiet) P.commit(); }
+  sbtn('type', 'Character', function (b) {
+    var t = texts(); if (!t.length) { X.toast('Pick some text first!'); return; } var e = t[0], fonts = (window.PL.FONTS || []).map(function (f) { return f[0]; });
+    X.open(b, '<h5>Character</h5><label>Font<select id="chf">' + fonts.map(function (f) { return '<option' + (e.font === f ? ' selected' : '') + '>' + f + '</option>'; }).join('') + '</select></label><label>Size<input type="number" id="chs" value="' + Math.round(e.size) + '"></label><div class="pro-row"><button id="chb" class="' + (e.bold ? 'on' : '') + '"><b>B</b></button><button id="chi" class="' + (e.italic ? 'on' : '') + '"><i>I</i></button><button id="chu" class="' + (e.upper ? 'on' : '') + '">AA</button></div><label>Color<input type="color" id="chc" value="' + hex(e.color) + '"></label>', function (p) {
+      p.querySelector('#chf').onchange = function (ev) { setT({ font: ev.target.value }); }; p.querySelector('#chs').onchange = function (ev) { setT({ size: Math.max(4, +ev.target.value || 16) }); };
+      [['chb', 'bold'], ['chi', 'italic'], ['chu', 'upper']].forEach(function (k) { p.querySelector('#' + k[0]).onclick = function (ev) { var on = !texts()[0][k[1]]; setT((function () { var o = {}; o[k[1]] = on; return o; })()); ev.currentTarget.classList.toggle('on', on); }; });
+      p.querySelector('#chc').oninput = function (ev) { setT({ color: ev.target.value }, true); }; p.querySelector('#chc').onchange = function () { P.commit(); };
+    });
+  });
+  sbtn('scroll-text', 'Paragraph', function (b) {
+    var t = texts(); if (!t.length) { X.toast('Pick some text first!'); return; } var e = t[0];
+    X.open(b, '<h5>Paragraph</h5><div class="pro-seg" id="pal">' + ['left', 'center', 'right'].map(function (a) { return '<button data-v="' + a + '"' + ((e.align || 'left') === a ? ' class="on"' : '') + '>' + a[0].toUpperCase() + a.slice(1) + '</button>'; }).join('') + '</div><label>Line height<input type="number" id="pal2" step="0.1" min="0.6" max="3" value="' + (e.lh || 1.2) + '"></label>', function (p) {
+      p.querySelector('#pal').onclick = function (ev) { var bt = ev.target.closest('button'); if (!bt) return; p.querySelectorAll('#pal button').forEach(function (x) { x.classList.toggle('on', x === bt); }); setT({ align: bt.dataset.v }); }; p.querySelector('#pal2').onchange = function (ev) { setT({ lh: Math.max(0.6, +ev.target.value || 1.2) }); };
+    });
+  });
   var sh = document.getElementById('sharebtn'); if (sh) { var sp = sh.querySelector('span[data-i]'); if (sp) sp.innerHTML = V('users'); }
   render();
-  window.PallyInspector = { render: render };
+  window.PallyInspector = { render: render, align: alignSel };
 })();

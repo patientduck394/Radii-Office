@@ -26,7 +26,7 @@
   }
   document.addEventListener('keydown', function (e) {
     var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) || e.ctrlKey || e.metaKey || e.altKey) return;
-    var k = e.key.toLowerCase(), m = { v: 'select', h: 'hand', r: 'rect', o: 'ellipse', l: 'line', t: 'text', i: 'eyedrop', u: 'image' }[k]; if (m === 'image') { e.preventDefault(); var f = $('file'); if (f) f.click(); } else if (m) { e.preventDefault(); set(m); }
+    var k = e.key.toLowerCase(), m = { v: 'select', h: 'hand', r: 'rect', o: 'ellipse', l: 'line', t: 'text', i: 'eyedrop', u: 'image', b: 'brush', e: 'eraser', c: 'crop', z: 'zoom' }[k]; if (m === 'image') { e.preventDefault(); var f = $('file'); if (f) f.click(); } else if (m) { e.preventDefault(); set(m); }
   });
 
   /* ---------- Effects: a stack of real effects (drop shadow, inner shadow, glows, outline, overlay, bevel, blur) ---------- */
@@ -219,7 +219,7 @@
   });
 
   /* ---------- the left toolbar ---------- */
-  var DRAW = [['select', 'Select (V)', 'move'], ['hand', 'Hand (H)', 'hand'], ['pen', 'Pen (P)', 'spline'], ['rect', 'Rectangle (R)', 'square'], ['ellipse', 'Ellipse (O)', 'circle'], ['line', 'Line (L)', 'minus'], ['text', 'Text (T)', 'type'], ['image', 'Image (U)', 'image'], ['eyedrop', 'Eyedropper (I)', 'pipette']];
+  var DRAW = [['select', 'Select (V)', 'move'], ['hand', 'Hand (H)', 'hand'], ['pen', 'Pen (P)', 'spline'], ['rect', 'Rectangle (R)', 'square'], ['ellipse', 'Ellipse (O)', 'circle'], ['line', 'Line (L)', 'minus'], ['text', 'Text (T)', 'type'], ['image', 'Image (U)', 'image'], ['brush', 'Brush (B)', 'paintbrush'], ['eraser', 'Eraser (E)', 'eraser'], ['crop', 'Crop (C)', 'frame'], ['zoom', 'Zoom (Z)', 'search'], ['eyedrop', 'Eyedropper (I)', 'pipette']];
   var IC = { 'Effects': 'sparkles', 'Transform': 'maximize', 'Arrange': 'blocks', 'Repeat': 'repeat', 'Mask': 'crop', 'Adjust': 'contrast', 'Blend': 'blend', 'Shape math': 'combine', 'Auto layout': 'layout-grid', 'Components': 'component', 'Styles': 'palette', 'Grid': 'ruler', 'Snaps': 'magnet', 'Inspect': 'code', 'Flowbin': 'share' };
   var ORDER = [['Effects', 'Transform', 'Arrange', 'Repeat', 'Mask', 'Adjust', 'Blend', 'Shape math'], ['Auto layout', 'Components', 'Styles', 'Grid', 'Snaps', 'Inspect', 'Flowbin']];
   function moveRailInd() { var r = $('rail'); if (!r) return; var ind = r.querySelector('.rail-ind'), on = r.querySelector('button.on'); if (!ind) return; if (!on) { ind.style.opacity = 0; return; } ind.style.opacity = 1; ind.style.width = on.offsetWidth + 'px'; ind.style.height = on.offsetHeight + 'px'; ind.style.transform = 'translate(' + (on.offsetLeft - 8) + 'px,' + on.offsetTop + 'px)'; }
@@ -229,6 +229,6 @@
     var by = {}; X.reg.forEach(function (r) { by[r.label] = r; });
     ORDER.forEach(function (g) { rail.appendChild(el('hr', 'rsep')); g.forEach(function (n) { var r = by[n]; if (!r) return; var b = el('button', '', V(IC[n] || 'sparkles')); b.type = 'button'; b.title = n; b.addEventListener('click', function (ev) { ev.stopPropagation(); r.fn(b); }); rail.appendChild(b); }); });
   };
-  window.PallyTools = { set: set, mark: mark };
+  window.PallyTools = { set: set, mark: mark, distribute: distribute, pageAlign: pageAlign };
   setTimeout(function () { if (P.render) P.render(); }, 30);
 })();
