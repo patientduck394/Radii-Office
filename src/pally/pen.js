@@ -7,7 +7,8 @@
   var P = window.Palette, X = window.PallyPro, PLg = window.PL; if (!P || !X || !PLg) return;
   var $ = function (id) { return document.getElementById(id); };
   var NS = 'http://www.w3.org/2000/svg';
-  var opt = { objects: true, grid: true, angle: true, symmetry: true, parallel: true, lines: true, equal: true }; try { var o = JSON.parse(localStorage.getItem('pally_pen_snap') || 'null'); if (o) opt = Object.assign(opt, o); } catch (e) { }
+  var opt = { objects: true, grid: true, angle: true, symmetry: true, parallel: true, lines: true, mirror: true }; try { var o = JSON.parse(localStorage.getItem('pally_pen_snap') || 'null'); if (o) opt = Object.assign(opt, o); } catch (e) { }
+  var redo = [], savedUR = null;
   var active = false, layer = null, svg = null, nodes = [], closed = false, cur = null, drag = null, snapInfo = null, btn = null;
 
   function pg() { var d = P.doc(); return d.pages[d.cur]; }
@@ -30,6 +31,18 @@
     if (nodes.length > 2 && Math.hypot(nodes[0].x - x, nodes[0].y - y) < 12 / k) { snapInfo.pt = [nodes[0].x, nodes[0].y]; snapInfo.why = 'Close the shape'; return { x: nodes[0].x, y: nodes[0].y, close: true }; }
     // angle: keep 0, 45 or 90 degrees from the previous point
     if (from && (e && e.shiftKey || false) && opt.angle) { var dx = x - from.x, dy = y - from.y, a = Math.atan2(dy, dx), st = Math.PI / 4, ar = Math.round(a / st) * st, len = Math.hypot(dx, dy); x = from.x + Math.cos(ar) * len; y = from.y + Math.sin(ar) * len; why.push('Angle'); }
+    // mirror: the next point lands where an earlier point would be if the left part were flipped across a vertical or horizontal line through one of your points (an arch, a letter, a vase...). The curve handles flip too.
+    if (opt.mirror !== false && nodes.length >= 3) {
+      var mm = nodes.length, mb = null, mbd = tol * 1.5;
+      for (var mj = Math.ceil(mm / 2); mj <= mm - 1; mj++) {
+        var mq = 2 * mj - mm; if (mq < 0 || mq >= mj) continue; var pj = nodes[mj], qn = nodes[mq];
+        [['v', 2 * pj.x - qn.x, qn.y], ['h', qn.x, 2 * pj.y - qn.y]].forEach(function (cd) {
+          var dd = Math.hypot(cd[1] - x, cd[2] - y); if (Math.hypot(cd[1] - qn.x, cd[2] - qn.y) < 10 / k) return;
+          if (dd < mbd) { mbd = dd; mb = { axis: cd[0], pj: pj, x: cd[1], y: cd[2], mh: cd[0] === 'v' ? [qn.hx || 0, -(qn.hy || 0)] : [-(qn.hx || 0), qn.hy || 0] }; }
+        });
+      }
+      if (mb) { snapInfo.mir = { axis: mb.axis, pj: mb.pj }; snapInfo.why = 'Mirror'; return { x: mb.x, y: mb.y, mh: mb.mh }; }
+    }
     // symmetry: a point that mirrors one of your points across another one (an isosceles triangle, a vase, a heart...), wherever they are
     var xLock = false, yLock = false;
     if (opt.symmetry !== false && nodes.length >= 2) {
@@ -52,14 +65,8 @@
         [1, -1].forEach(function (sg) { var cx = L.x + sg * vx, cy = L.y + sg * vy, d = Math.hypot(cx - x, cy - y); if (d < pfd) { pfd = d; pf = { a: qa, b: qb, x: cx, y: cy }; } });
         var ux = vx / vl, uy = vy / vl, rx = x - L.x, ry = y - L.y, t = rx * ux + ry * uy, perp = Math.abs(-rx * uy + ry * ux); if (perp < pdd && Math.abs(t) > 14 / k) { pdd = perp; pdir = { a: qa, b: qb, x: L.x + ux * t, y: L.y + uy * t }; }
       }
-      if (pf) { snapInfo.par = { kind: 'full', a: pf.a, b: pf.b, L: L, x: pf.x, y: pf.y }; snapInfo.eq = { a: pf.a, b: pf.b, L: L, x: pf.x, y: pf.y }; snapInfo.why = 'Parallel, same length'; return { x: pf.x, y: pf.y }; }
+      if (pf) { snapInfo.par = { kind: 'full', a: pf.a, b: pf.b, L: L, x: pf.x, y: pf.y }; snapInfo.why = 'Parallel, same length'; return { x: pf.x, y: pf.y }; }
       if (pdir) { x = pdir.x; y = pdir.y; xLock = true; yLock = true; snapInfo.par = { kind: 'dir', a: pdir.a, b: pdir.b, L: L, x: x, y: y }; why.push('Parallel'); }
-    }
-    // equal length: the new side is as long as one you already drew (a letter that looks the same turned upside down)
-    if (opt.equal !== false && nodes.length >= 2) {
-      var EL = nodes[nodes.length - 1], ed = Math.hypot(x - EL.x, y - EL.y), ek = null, ekd = tol * 0.9;
-      if (ed > 20 / k) for (var ei = 0; ei < nodes.length - 1; ei++) { var ea = nodes[ei], eb = nodes[ei + 1], el = Math.hypot(eb.x - ea.x, eb.y - ea.y), dd = Math.abs(el - ed); if (el > 20 / k && dd < ekd) { ekd = dd; ek = { a: ea, b: eb, len: el }; } }
-      if (ek) { var ef = ek.len / ed; x = EL.x + (x - EL.x) * ef; y = EL.y + (y - EL.y) * ef; xLock = true; yLock = true; snapInfo.eq = { a: ek.a, b: ek.b, L: EL, x: x, y: y }; why.push('Same length'); }
     }
     // points first (they win), then lines
     var best = null, bd = tol; T.pts.forEach(function (q) { var d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = q; } });
@@ -89,11 +96,8 @@
       if (S.kind === 'full') { h += ln(S.A.x, S.A.y, S.x, S.y, 1.2) + '<circle cx="' + S.x + '" cy="' + S.y + '" r="' + 9 * c + '" fill="none" stroke="' + cy + '" stroke-width="' + 2 * c + '"/><circle cx="' + S.A.x + '" cy="' + S.A.y + '" r="' + 9 * c + '" fill="none" stroke="' + cy + '" stroke-width="' + 1.5 * c + '" opacity=".7"/>' + ln(S.P.x, S.P.y, S.P.x, S.P.y); }
       else if (S.kind === 'x') h += ln(S.x, 0, S.x, p.h); else h += ln(0, S.y, p.w, S.y);
     }
-    if (snapInfo && snapInfo.eq) {
-      var E = snapInfo.eq, bl = '#3b82f6', best2 = null, bdv = 9;
-      [E.a, E.b].forEach(function (q) { var an = Math.atan2(E.y - q.y, E.x - q.x) * 180 / Math.PI, dv = Math.abs(((an % 90) + 90) % 90); dv = Math.min(dv, 90 - dv); if (Math.hypot(E.x - q.x, E.y - q.y) > 2 && dv < bdv) { bdv = dv; best2 = q; } });
-      var q0 = best2 || E.a, ux = E.x - q0.x, uy = E.y - q0.y, ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
-      h += '<line x1="' + (E.x - ux * 4000) + '" y1="' + (E.y - uy * 4000) + '" x2="' + (E.x + ux * 4000) + '" y2="' + (E.y + uy * 4000) + '" stroke="' + bl + '" stroke-width="' + 2.2 * c + '" stroke-dasharray="' + 7 * c + ' ' + 5 * c + '" stroke-linecap="round"/>';
+    if (snapInfo && snapInfo.mir) {
+      var M = snapInfo.mir, bl = '#3b82f6'; h += M.axis === 'v' ? '<line x1="' + M.pj.x + '" y1="-4000" x2="' + M.pj.x + '" y2="8000" stroke="' + bl + '" stroke-width="' + 2.2 * c + '" stroke-dasharray="' + 7 * c + ' ' + 5 * c + '" stroke-linecap="round"/>' : '<line x1="-4000" y1="' + M.pj.y + '" x2="8000" y2="' + M.pj.y + '" stroke="' + bl + '" stroke-width="' + 2.2 * c + '" stroke-dasharray="' + 7 * c + ' ' + 5 * c + '" stroke-linecap="round"/>';
     }
     if (snapInfo && snapInfo.par) {
       var Q = snapInfo.par, gr = '#22c55e', dot = function (x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + gr + '" stroke-width="' + 2.4 * c + '" stroke-linecap="round" stroke-dasharray="0.1 ' + 6.5 * c + '"/>'; };
@@ -103,7 +107,7 @@
       if (n.hx || n.hy) { h += '<line x1="' + (n.x - n.hx) + '" y1="' + (n.y - n.hy) + '" x2="' + (n.x + n.hx) + '" y2="' + (n.y + n.hy) + '" stroke="#0a84ff" stroke-width="' + c + '"/><circle cx="' + (n.x + n.hx) + '" cy="' + (n.y + n.hy) + '" r="' + 4 * c + '" fill="#fff" stroke="#0a84ff" stroke-width="' + c + '"/><circle cx="' + (n.x - n.hx) + '" cy="' + (n.y - n.hy) + '" r="' + 4 * c + '" fill="#fff" stroke="#0a84ff" stroke-width="' + c + '"/>'; }
       h += '<rect x="' + (n.x - 5 * c) + '" y="' + (n.y - 5 * c) + '" width="' + 10 * c + '" height="' + 10 * c + '" rx="' + (i === 0 ? 5 * c : 1.5 * c) + '" fill="' + (i === 0 ? '#ff7a1a' : '#fff') + '" stroke="#ff7a1a" stroke-width="' + 2 * c + '"/>';
     });
-    if (snapInfo && snapInfo.why && cur) h += '<text x="' + (cur.x + 14 * c) + '" y="' + (cur.y - 12 * c) + '" font-size="' + 12 * c + '" font-family="Inter, sans-serif" font-weight="700" fill="' + (snapInfo.eq && !snapInfo.par ? '#2563eb' : snapInfo.par ? '#16a34a' : snapInfo.sym ? '#0891b2' : '#ff2d78') + '" paint-order="stroke" stroke="#fff" stroke-width="' + 3 * c + '">' + snapInfo.why + '</text>';
+    if (snapInfo && snapInfo.why && cur) h += '<text x="' + (cur.x + 14 * c) + '" y="' + (cur.y - 12 * c) + '" font-size="' + 12 * c + '" font-family="Inter, sans-serif" font-weight="700" fill="' + (snapInfo.mir ? '#2563eb' : snapInfo.par ? '#16a34a' : snapInfo.sym ? '#0891b2' : '#ff2d78') + '" paint-order="stroke" stroke="#fff" stroke-width="' + 3 * c + '">' + snapInfo.why + '</text>';
     svg.innerHTML = h;
   }
 
@@ -123,39 +127,49 @@
     off(); P.addEl(e, true);
   }
   function cancel() { off(); }
+  /* undo and redo take points away and bring them back while the Pen is drawing */
+  function syncUndo() { if (!active || !savedUR) return; var u = $('undo'), r = $('redo'); if (u) u.disabled = !(nodes.length || !savedUR.u); if (r) r.disabled = !(redo.length || !savedUR.r); }
+  function ptUndo() { if (!active || !nodes.length) return false; redo.push(nodes.pop()); cur = null; syncUndo(); draw(); return true; }
+  function ptRedo() { if (!active || !redo.length) return false; nodes.push(redo.pop()); syncUndo(); draw(); return true; }
+  window.addEventListener('keydown', function (e) {
+    if (!active || !(e.ctrlKey || e.metaKey) || e.altKey) return; var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    var k = e.key.toLowerCase(), did = false; if (k === 'z' && !e.shiftKey) did = ptUndo(); else if ((k === 'z' && e.shiftKey) || k === 'y') did = ptRedo();
+    if (did) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  window.addEventListener('click', function (e) { if (!active || !e.target.closest) return; var b = e.target.closest('#undo, #redo'); if (!b) return; if (b.id === 'undo' ? ptUndo() : ptRedo()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 
   /* ---------- the tool ---------- */
   function on() {
-    if (active) return; active = true; nodes = []; closed = false; cur = null; snapInfo = null; P.select([]);
+    if (active) return; active = true; nodes = []; redo = []; savedUR = { u: $('undo') ? $('undo').disabled : true, r: $('redo') ? $('redo').disabled : true }; closed = false; cur = null; snapInfo = null; P.select([]);
     var page = $('page'); layer = document.createElement('div'); layer.className = 'pen-layer';
     svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pen-svg'); svg.setAttribute('viewBox', '0 0 ' + pg().w + ' ' + pg().h); svg.setAttribute('preserveAspectRatio', 'none');
     layer.appendChild(svg); page.appendChild(layer); document.body.classList.add('pen-on'); tools();
     layer.addEventListener('pointerdown', down); layer.addEventListener('pointermove', move); layer.addEventListener('pointerup', up); layer.addEventListener('dblclick', function (e) { e.preventDefault(); if (nodes.length > 1) { nodes.pop(); finish(true); } });
     X.toast('Pen on! Click for points, drag for curves, click the first point to close!');
   }
-  function off() { active = false; if (layer) layer.remove(); layer = svg = null; nodes = []; drag = null; document.body.classList.remove('pen-on'); tools(); }
+  function off() { active = false; if (savedUR) { if ($('undo')) $('undo').disabled = savedUR.u; if ($('redo')) $('redo').disabled = savedUR.r; } savedUR = null; redo = []; if (layer) layer.remove(); layer = svg = null; nodes = []; drag = null; document.body.classList.remove('pen-on'); tools(); }
   function tools() { if (window.PallyTools) PallyTools.mark(active ? 'pen' : null); }
   function down(e) {
     if (e.button !== 0) return; e.preventDefault(); layer.setPointerCapture(e.pointerId);
     var from = nodes.length ? nodes[nodes.length - 1] : null, s = snap(toPage(e), e, from);
     if (s.close) { closed = true; finish(false); return; }
-    var n = { x: s.x, y: s.y, hx: 0, hy: 0 }; nodes.push(n); drag = n; draw();
+    var n = { x: s.x, y: s.y, hx: s.mh ? s.mh[0] : 0, hy: s.mh ? s.mh[1] : 0, mh: s.mh }; redo = []; nodes.push(n); drag = n; syncUndo(); draw();
   }
   function move(e) {
     var from = drag ? null : (nodes.length ? nodes[nodes.length - 1] : null), raw = toPage(e);
-    if (drag) { var s2 = snap(raw, e, { x: drag.x, y: drag.y }); drag.hx = s2.x - drag.x; drag.hy = s2.y - drag.y; if (Math.hypot(drag.hx, drag.hy) < 3 / (scale() || 1)) { drag.hx = drag.hy = 0; } cur = { x: drag.x, y: drag.y }; draw(); return; }
+    if (drag) { var s2 = snap(raw, e, { x: drag.x, y: drag.y }); drag.hx = s2.x - drag.x; drag.hy = s2.y - drag.y; if (Math.hypot(drag.hx, drag.hy) < 3 / (scale() || 1)) { drag.hx = drag.mh ? drag.mh[0] : 0; drag.hy = drag.mh ? drag.mh[1] : 0; } cur = { x: drag.x, y: drag.y }; draw(); return; }
     var s = snap(raw, e, from); cur = { x: s.x, y: s.y }; draw();
   }
   function up(e) { drag = null; try { layer.releasePointerCapture(e.pointerId); } catch (x) { } draw(); }
   document.addEventListener('keydown', function (e) {
     var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
     if (!active) { if (e.key.toLowerCase() === 'p' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); on(); } return; }
-    if (e.key === 'Escape') { e.preventDefault(); cancel(); } else if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); nodes.pop(); draw(); } else if (e.key === 'Shift' || e.key === 'Alt') { draw(); }
+    if (e.key === 'Escape') { e.preventDefault(); cancel(); } else if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); ptUndo(); } else if (e.key === 'Shift' || e.key === 'Alt') { draw(); }
   }, true);
 
   var dock = document.querySelector('.pro-dock'); setTimeout(tools, 400);
   function snapPanel(a) {
-    X.open(a, '<h5>Snap settings</h5><div class="snp"><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><rect x="8" y="12" width="26" height="24" rx="3" fill="#6b7280" opacity=".55"/><line x1="34" y1="3" x2="34" y2="45" stroke="#ff2d78" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="34" cy="12" r="3.4" fill="#fff"/><rect x="44" y="20" width="18" height="14" rx="3" fill="#6b7280" opacity=".35"/></svg></div><div class="snt"><b>Edge lines</b><small>Pink dashed lines that line up with page edges, centers and your own points. Turn off to draw without them!</small></div><label class="sw"><input type="checkbox" data-o="lines"' + (opt.lines !== false ? ' checked' : '') + '><i></i></label></div><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><rect x="10" y="10" width="30" height="26" rx="3" fill="#6b7280" opacity=".55"/><circle cx="40" cy="10" r="5.5" fill="none" stroke="#ff2d78" stroke-width="1.8"/><circle cx="40" cy="10" r="2" fill="#fff"/><circle cx="55" cy="30" r="2.6" fill="#fff" opacity=".6"/></svg></div><div class="snt"><b>Corners and centers</b><small>Snap to the corners and middles of other things!</small></div><label class="sw"><input type="checkbox" data-o="objects"' + (opt.objects ? ' checked' : '') + '><i></i></label></div><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><g fill="#9ca3af" opacity=".7"><circle cx="12" cy="8" r="1.5"/><circle cx="12" cy="22" r="1.5"/><circle cx="12" cy="36" r="1.5"/><circle cx="26" cy="8" r="1.5"/><circle cx="26" cy="22" r="1.5"/><circle cx="26" cy="36" r="1.5"/><circle cx="40" cy="8" r="1.5"/><circle cx="40" cy="22" r="1.5"/><circle cx="40" cy="36" r="1.5"/><circle cx="54" cy="8" r="1.5"/><circle cx="54" cy="22" r="1.5"/><circle cx="54" cy="36" r="1.5"/><circle cx="68" cy="8" r="1.5"/><circle cx="68" cy="22" r="1.5"/><circle cx="68" cy="36" r="1.5"/></g><circle cx="40" cy="22" r="4.4" fill="none" stroke="#ff2d78" stroke-width="1.8"/></svg></div><div class="snt"><b>Grid</b><small>Snap to the grid (turn it on in Grid)!</small></div><label class="sw"><input type="checkbox" data-o="grid"' + (opt.grid ? ' checked' : '') + '><i></i></label></div><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><line x1="14" y1="38" x2="58" y2="38" stroke="#6b7280" stroke-width="1.4" stroke-dasharray="3 3"/><line x1="14" y1="38" x2="52" y2="10" stroke="#ff8a1f" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="38" r="3.4" fill="#ff8a1f"/></svg></div><div class="snt"><b>Angles (Shift)</b><small>Hold Shift to keep a line at 0, 45 or 90 degrees!</small></div><label class="sw"><input type="checkbox" data-o="angle"' + (opt.angle ? ' checked' : '') + '><i></i></label></div><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><line x1="36" y1="3" x2="36" y2="45" stroke="#0891b2" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M12 40L36 8L60 40" fill="none" stroke="#ff8a1f" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="40" r="3" fill="#ff8a1f"/><circle cx="36" cy="8" r="3" fill="#fff"/></svg></div><div class="snt"><b>Symmetric (cyan)</b><small>A point that mirrors one of yours, so triangles come out perfectly isosceles!</small></div><label class="sw"><input type="checkbox" data-o="symmetry"' + (opt.symmetry !== false ? ' checked' : '') + '><i></i></label></div><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><path d="M10 40L24 10H62" fill="none" stroke="#ff8a1f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><line x1="10" y1="40" x2="24" y2="10" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5"/><line x1="48" y1="40" x2="62" y2="10" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5"/></svg></div><div class="snt"><b>Parallel sides (green)</b><small>A side that matches the direction of one you already drew, shown as a green dotted line!</small></div><label class="sw"><input type="checkbox" data-o="parallel"' + (opt.parallel !== false ? ' checked' : '') + '><i></i></label></div><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><path d="M14 40V12H50V40" fill="none" stroke="#ff8a1f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><line x1="2" y1="40" x2="70" y2="40" stroke="#3b82f6" stroke-width="1.8" stroke-dasharray="5 4"/><circle cx="14" cy="40" r="3" fill="#ff8a1f"/></svg></div><div class="snt"><b>Same length (blue)</b><small>A side as long as one you already drew, shown as a blue dashed line, so a letter looks the same turned upside down!</small></div><label class="sw"><input type="checkbox" data-o="equal"' + (opt.equal !== false ? ' checked' : '') + '><i></i></label></div></div><p class="pro-none">Hold Alt while drawing to snap to nothing for a moment. Your own points always snap, and the first point closes the shape!</p>', function (p) { p.querySelectorAll('[data-o]').forEach(function (c) { c.onchange = function () { opt[c.dataset.o] = c.checked; try { localStorage.setItem('pally_pen_snap', JSON.stringify(opt)); } catch (e) { } }; }); });
+    X.open(a, '<h5>Snap settings</h5><div class="snp"><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><rect x="8" y="12" width="26" height="24" rx="3" fill="#6b7280" opacity=".55"/><line x1="34" y1="3" x2="34" y2="45" stroke="#ff2d78" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="34" cy="12" r="3.4" fill="#fff"/><rect x="44" y="20" width="18" height="14" rx="3" fill="#6b7280" opacity=".35"/></svg></div><div class="snt"><b>Edge lines</b><small>Pink dashed lines that line up with page edges, centers and your own points. Turn off to draw without them!</small></div><label class="sw"><input type="checkbox" data-o="lines"' + (opt.lines !== false ? ' checked' : '') + '><i></i></label></div><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><rect x="10" y="10" width="30" height="26" rx="3" fill="#6b7280" opacity=".55"/><circle cx="40" cy="10" r="5.5" fill="none" stroke="#ff2d78" stroke-width="1.8"/><circle cx="40" cy="10" r="2" fill="#fff"/><circle cx="55" cy="30" r="2.6" fill="#fff" opacity=".6"/></svg></div><div class="snt"><b>Corners and centers</b><small>Snap to the corners and middles of other things!</small></div><label class="sw"><input type="checkbox" data-o="objects"' + (opt.objects ? ' checked' : '') + '><i></i></label></div><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><g fill="#9ca3af" opacity=".7"><circle cx="12" cy="8" r="1.5"/><circle cx="12" cy="22" r="1.5"/><circle cx="12" cy="36" r="1.5"/><circle cx="26" cy="8" r="1.5"/><circle cx="26" cy="22" r="1.5"/><circle cx="26" cy="36" r="1.5"/><circle cx="40" cy="8" r="1.5"/><circle cx="40" cy="22" r="1.5"/><circle cx="40" cy="36" r="1.5"/><circle cx="54" cy="8" r="1.5"/><circle cx="54" cy="22" r="1.5"/><circle cx="54" cy="36" r="1.5"/><circle cx="68" cy="8" r="1.5"/><circle cx="68" cy="22" r="1.5"/><circle cx="68" cy="36" r="1.5"/></g><circle cx="40" cy="22" r="4.4" fill="none" stroke="#ff2d78" stroke-width="1.8"/></svg></div><div class="snt"><b>Grid</b><small>Snap to the grid (turn it on in Grid)!</small></div><label class="sw"><input type="checkbox" data-o="grid"' + (opt.grid ? ' checked' : '') + '><i></i></label></div><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><line x1="14" y1="38" x2="58" y2="38" stroke="#6b7280" stroke-width="1.4" stroke-dasharray="3 3"/><line x1="14" y1="38" x2="52" y2="10" stroke="#ff8a1f" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="38" r="3.4" fill="#ff8a1f"/></svg></div><div class="snt"><b>Angles (Shift)</b><small>Hold Shift to keep a line at 0, 45 or 90 degrees!</small></div><label class="sw"><input type="checkbox" data-o="angle"' + (opt.angle ? ' checked' : '') + '><i></i></label></div><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><line x1="36" y1="3" x2="36" y2="45" stroke="#0891b2" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M12 40L36 8L60 40" fill="none" stroke="#ff8a1f" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="40" r="3" fill="#ff8a1f"/><circle cx="36" cy="8" r="3" fill="#fff"/></svg></div><div class="snt"><b>Symmetric (cyan)</b><small>A point that mirrors one of yours, so triangles come out perfectly isosceles!</small></div><label class="sw"><input type="checkbox" data-o="symmetry"' + (opt.symmetry !== false ? ' checked' : '') + '><i></i></label></div><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><path d="M10 40L24 10H62" fill="none" stroke="#ff8a1f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><line x1="10" y1="40" x2="24" y2="10" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5"/><line x1="48" y1="40" x2="62" y2="10" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5"/></svg></div><div class="snt"><b>Parallel sides (green)</b><small>A side that matches the direction of one you already drew, shown as a green dotted line!</small></div><label class="sw"><input type="checkbox" data-o="parallel"' + (opt.parallel !== false ? ' checked' : '') + '><i></i></label></div><div class="snrow"><div class="snpv"><svg viewBox="0 0 72 48" width="72" height="48"><line x1="36" y1="2" x2="36" y2="46" stroke="#3b82f6" stroke-width="1.8" stroke-dasharray="5 4"/><path d="M10 40V20Q10 8 36 8" fill="none" stroke="#ff8a1f" stroke-width="2.2" stroke-linecap="round"/><path d="M36 8Q62 8 62 20V40" fill="none" stroke="#ff8a1f" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 5"/><circle cx="62" cy="40" r="5" fill="none" stroke="#3b82f6" stroke-width="1.8"/></svg></div><div class="snt"><b>Mirror line (blue)</b><small>Place a point where your earlier points would land if flipped across a line, so arches and letters match on both sides, curve handles included!</small></div><label class="sw"><input type="checkbox" data-o="mirror"' + (opt.mirror !== false ? ' checked' : '') + '><i></i></label></div></div><p class="pro-none">Hold Alt while drawing to snap to nothing for a moment. Your own points always snap, and the first point closes the shape!</p>', function (p) { p.querySelectorAll('[data-o]').forEach(function (c) { c.onchange = function () { opt[c.dataset.o] = c.checked; try { localStorage.setItem('pally_pen_snap', JSON.stringify(opt)); } catch (e) { } }; }); });
   }
   var sb = X.btn('auto', 'Snaps', snapPanel);
   
