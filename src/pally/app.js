@@ -149,15 +149,19 @@
     list = list.filter(function (e) { return !e.locked && !e.hidden; }); if (!list.length) return;
     var b0 = bboxOf(list), p0 = pt(ev), corner = h.length === 2, snap = list.map(function (e) { return { e: e, x: e.x, y: e.y, w: e.w, h: e.h, size: e.size, cx: e.x + e.w / 2, cy: e.y + e.h / 2 }; });
     drag(function (m) {
-      var p1 = pt(m), dx = p1.x - p0.x, dy = p1.y - p0.y, L = b0.x, R = b0.x + b0.w, T = b0.y, B = b0.y + b0.h;
-      if (h.indexOf('e') >= 0) R += dx; if (h.indexOf('w') >= 0) L += dx; if (h.indexOf('s') >= 0) B += dy; if (h.indexOf('n') >= 0) T += dy;
-      if (R - L < 24) { if (h.indexOf('e') >= 0) R = L + 24; else L = R - 24; } if (B - T < 24) { if (h.indexOf('s') >= 0) B = T + 24; else T = B - 24; }
-      if (corner) { var k = Math.max((R - L) / b0.w, (B - T) / b0.h); if (!isFinite(k) || k <= 0) k = 0.05; var nw = b0.w * k, nh = b0.h * k; if (h.indexOf('e') >= 0) R = L + nw; else L = R - nw; if (h.indexOf('s') >= 0) B = T + nh; else T = B - nh; }
+      var p1 = pt(m), dx = p1.x - p0.x, dy = p1.y - p0.y, L = b0.x, R = b0.x + b0.w, T = b0.y, B = b0.y + b0.h, alt = m.altKey, prop = corner || m.shiftKey, bcx = b0.x + b0.w / 2, bcy = b0.y + b0.h / 2;
+      if (h.indexOf('e') >= 0) { R += dx; if (alt) L -= dx; } if (h.indexOf('w') >= 0) { L += dx; if (alt) R -= dx; } if (h.indexOf('s') >= 0) { B += dy; if (alt) T -= dy; } if (h.indexOf('n') >= 0) { T += dy; if (alt) B -= dy; }
+      if (R - L < 24) { if (alt) { L = bcx - 12; R = bcx + 12; } else if (h.indexOf('e') >= 0) R = L + 24; else L = R - 24; } if (B - T < 24) { if (alt) { T = bcy - 12; B = bcy + 12; } else if (h.indexOf('s') >= 0) B = T + 24; else T = B - 24; }
+      if (prop) {
+        var k = corner ? Math.max((R - L) / b0.w, (B - T) / b0.h) : (h === 'e' || h === 'w') ? (R - L) / b0.w : (B - T) / b0.h; if (!isFinite(k) || k <= 0) k = 0.05; var nw = b0.w * k, nh = b0.h * k;
+        if (alt) { L = bcx - nw / 2; R = bcx + nw / 2; T = bcy - nh / 2; B = bcy + nh / 2; }
+        else { if (h.indexOf('e') >= 0) R = L + nw; else if (h.indexOf('w') >= 0) L = R - nw; else { L = bcx - nw / 2; R = bcx + nw / 2; } if (h.indexOf('s') >= 0) B = T + nh; else if (h.indexOf('n') >= 0) T = B - nh; else { T = bcy - nh / 2; B = bcy + nh / 2; } }
+      }
       var sx = (R - L) / b0.w, sy = (B - T) / b0.h;
       snap.forEach(function (s) {
         var e = s.e, ncx = L + (s.cx - b0.x) * sx, ncy = T + (s.cy - b0.y) * sy;
         e.w = Math.max(4, s.w * sx);
-        if (e.type === 'text') { e.size = Math.max(6, +(s.size * (corner ? sx : 1)).toFixed(1)); e.x = ncx - e.w / 2; e.y = T + (s.y - b0.y) * sy; }
+        if (e.type === 'text') { e.size = Math.max(6, +(s.size * (prop ? sx : 1)).toFixed(1)); e.x = ncx - e.w / 2; e.y = T + (s.y - b0.y) * sy; }
         else { e.h = Math.max(4, s.h * sy); e.x = ncx - e.w / 2; e.y = ncy - e.h / 2; }
         redrawOne(e);
       });
@@ -190,13 +194,19 @@
       function () { guidesShow([]); if (moved) commit(); });
   }
   function startResize(ev, h, e) {
-    var s = { x: e.x, y: e.y, w: e.w, h: e.h, rot: e.rot || 0, size: e.size }, c0 = { x: s.x + s.w / 2, y: s.y + s.h / 2 }, a = rad(s.rot), ca = Math.cos(a), sa = Math.sin(a), p0 = pt(ev), corner = h.length === 2, ratio = corner && (e.type !== 'shape' || ev.shiftKey);
+    var s = { x: e.x, y: e.y, w: e.w, h: e.h, rot: e.rot || 0, size: e.size }, c0 = { x: s.x + s.w / 2, y: s.y + s.h / 2 }, a = rad(s.rot), ca = Math.cos(a), sa = Math.sin(a), p0 = pt(ev), corner = h.length === 2;
     drag(function (m) {
+      var alt = m.altKey, ratio = (corner && e.type !== 'shape') || m.shiftKey;
       var p1 = pt(m), dx = p1.x - p0.x, dy = p1.y - p0.y, lx = dx * ca + dy * sa, ly = -dx * sa + dy * ca, L = -s.w / 2, R = s.w / 2, T = -s.h / 2, B = s.h / 2;
-      if (h.indexOf('e') >= 0) R += lx; if (h.indexOf('w') >= 0) L += lx; if (h.indexOf('s') >= 0) B += ly; if (h.indexOf('n') >= 0) T += ly;
-      if (e.type === 'text') { if (R - L < 24) { if (h.indexOf('e') >= 0) R = L + 24; else L = R - 24; } }
-      else { if (R - L < 12) { if (h.indexOf('e') >= 0) R = L + 12; else L = R - 12; } if (B - T < 12) { if (h.indexOf('s') >= 0) B = T + 12; else T = B - 12; } }
-      if (ratio) { var k = Math.max((R - L) / s.w, (B - T) / s.h); if (!isFinite(k) || k <= 0) k = 0.05; var nw = s.w * k, nh = s.h * k; if (h.indexOf('e') >= 0) R = L + nw; else L = R - nw; if (h.indexOf('s') >= 0) B = T + nh; else T = B - nh; }
+      if (h.indexOf('e') >= 0) { R += lx; if (alt) L -= lx; } if (h.indexOf('w') >= 0) { L += lx; if (alt) R -= lx; } if (h.indexOf('s') >= 0) { B += ly; if (alt) T -= ly; } if (h.indexOf('n') >= 0) { T += ly; if (alt) B -= ly; }
+      var mn = e.type === 'text' ? 24 : 12;
+      if (R - L < mn) { if (alt) { L = -mn / 2; R = mn / 2; } else if (h.indexOf('e') >= 0) R = L + mn; else L = R - mn; }
+      if (e.type !== 'text' && B - T < 12) { if (alt) { T = -6; B = 6; } else if (h.indexOf('s') >= 0) B = T + 12; else T = B - 12; }
+      if (ratio && e.type !== 'text' || ratio && corner) {
+        var k = corner ? Math.max((R - L) / s.w, (B - T) / s.h) : (h === 'e' || h === 'w') ? (R - L) / s.w : (B - T) / s.h; if (!isFinite(k) || k <= 0) k = 0.05; var nw = s.w * k, nh = s.h * k;
+        if (alt) { L = -nw / 2; R = nw / 2; T = -nh / 2; B = nh / 2; }
+        else { if (h.indexOf('e') >= 0) R = L + nw; else if (h.indexOf('w') >= 0) L = R - nw; else { L = -nw / 2; R = nw / 2; } if (h.indexOf('s') >= 0) B = T + nh; else if (h.indexOf('n') >= 0) T = B - nh; else { T = -nh / 2; B = nh / 2; } }
+      }
       var nw2 = R - L, nh2 = B - T, cx = (L + R) / 2, cy = (T + B) / 2, gx = c0.x + cx * ca - cy * sa, gy = c0.y + cx * sa + cy * ca;
       e.w = nw2; e.x = gx - nw2 / 2; if (e.type === 'text') { if (corner) e.size = Math.max(6, +(s.size * nw2 / s.w).toFixed(1)); } else { e.h = nh2; e.y = gy - nh2 / 2; }
       if (e.type === 'text') { e.y = s.y; if (h.indexOf('n') >= 0) e.y = s.y; }
