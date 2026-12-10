@@ -38,7 +38,15 @@
     ['Emboss', [['bevel', { d: 5, b: 5 }]]],
     ['Glass', [['iglow', { b: 18, c: '#ffffff', o: 0.6 }], ['inner', { y: 3, b: 4, c: '#ffffff', o: 0.5 }], ['drop', { y: 8, b: 20, o: 0.25 }]]],
     ['Neon', [['oglow', { b: 20, i: 2, c: '#ff8a1f', o: 0.9 }], ['outline', { w: 2, c: '#ffd199' }]]],
-    ['Pressed', [['inner', { y: 5, b: 9, o: 0.5 }]]]
+    ['Pressed', [['inner', { y: 5, b: 9, o: 0.5 }]]],
+    ['Long shadow', [['lshadow', { a: 45, l: 90, o: 0.28 }]]],
+    ['3D block', [['extrude', { a: 50, l: 24, c: '#334155' }]]],
+    ['Gloss', [['shine', {}], ['iglow', { b: 10, c: '#ffffff', o: 0.35 }]]],
+    ['Glitch', [['glitch', {}]]],
+    ['Retro print', [['duotone', {}], ['grain', { amt: 0.35 }]]],
+    ['Pixel art', [['pixel', { s: 10 }]]],
+    ['Mirror floor', [['reflect', {}]]],
+    ['Speed', [['motion', { a: 0, l: 56 }]]]
   ];
   function fxRows(f) {
     var C = function (key, label) { return '<label>' + label + '<input type="color" data-c="' + key + '" value="' + f[key] + '"></label>'; };
@@ -52,6 +60,18 @@
     if (f.k === 'overlay') return C('c', 'Color') + O();
     if (f.k === 'bevel') return Rg('d', 'Depth', 1, 30) + Rg('b', 'Soften', 0, 30) + C('hi', 'Light') + C('sh', 'Dark') + O();
     if (f.k === 'blur') return Rg('r', 'Radius', 1, 60);
+    if (f.k === 'lshadow') return Rg('a', 'Angle', 0, 360, 1, '°') + Rg('l', 'Length', 4, 200) + C('c', 'Color') + O();
+    if (f.k === 'extrude') return Rg('a', 'Angle', 0, 360, 1, '°') + Rg('l', 'Depth', 2, 80) + C('c', 'Color') + O();
+    if (f.k === 'istroke') return Rg('w', 'Width', 1, 40) + C('c', 'Color') + O();
+    if (f.k === 'glitch') return Rg('d', 'Split', 1, 40) + C('c', 'Color 1') + C('c2', 'Color 2') + O();
+    if (f.k === 'motion') return Rg('a', 'Angle', 0, 360, 1, '°') + Rg('l', 'Length', 2, 120) + O();
+    if (f.k === 'reflect') return Rg('g', 'Gap', 0, 40) + Rg('h', 'Height', 10, 100, 1, '%') + O();
+    if (f.k === 'shine') return Rg('a', 'Angle', 0, 360, 1, '°') + Rg('w', 'Width', 5, 100, 1, '%') + Rg('p', 'Position', 0, 100, 1, '%') + C('c', 'Color') + O();
+    if (f.k === 'pattern') return Rg('t', 'Pattern (1 lines, 2 dots, 3 grid)', 1, 3) + Rg('s', 'Size', 3, 60) + Rg('a', 'Angle', 0, 180, 1, '°') + C('c', 'Color') + O();
+    if (f.k === 'grain') return Rg('amt', 'Amount', 0, 1, 0.01) + Rg('s', 'Grain size', 1, 6, 0.5) + C('c', 'Dark color');
+    if (f.k === 'pixel') return Rg('s', 'Pixel size', 2, 40);
+    if (f.k === 'filter') return Rg('br', 'Brightness', 0, 200, 1, '%') + Rg('ct', 'Contrast', 0, 200, 1, '%') + Rg('sa', 'Saturation', 0, 300, 1, '%') + Rg('hue', 'Hue', 0, 360, 1, '°') + Rg('gray', 'Gray', 0, 100, 1, '%');
+    if (f.k === 'duotone') return C('c', 'Shadows') + C('c2', 'Lights') + O();
     return '';
   }
   function textEffects(a) {
@@ -100,7 +120,7 @@
 
 
   /* ---------- Layer Style: a window with a checklist of effects on the left and the settings of the chosen one on the right ---------- */
-  var LS_ROWS = [['drop', 'Drop Shadow'], ['inner', 'Inner Shadow'], ['oglow', 'Outer Glow'], ['iglow', 'Inner Glow'], ['outline', 'Outline'], ['overlay', 'Color Overlay'], ['bevel', 'Bevel & Emboss'], ['blur', 'Layer Blur']];
+  var LS_ROWS = [['drop', 'Drop Shadow'], ['inner', 'Inner Shadow'], ['oglow', 'Outer Glow'], ['iglow', 'Inner Glow'], ['outline', 'Outline'], ['overlay', 'Color Overlay'], ['bevel', 'Bevel & Emboss'], ['blur', 'Layer Blur'], ['lshadow', 'Long Shadow'], ['extrude', '3D Extrude'], ['istroke', 'Inside Stroke'], ['glitch', 'RGB Glitch'], ['motion', 'Motion Blur'], ['reflect', 'Reflection'], ['shine', 'Gloss Shine'], ['pattern', 'Pattern'], ['grain', 'Film Grain'], ['pixel', 'Pixelate'], ['filter', 'Color Adjust'], ['duotone', 'Duotone']];
   function layerStyle(first) {
     var l = sels(); if (!l.length) { X.toast('Pick something to add an effect to!'); return; }
     if (l[0].type === 'text') { textEffects($('rail').querySelector('[title=Effects]')); return; }
@@ -123,6 +143,18 @@
       else if (k === 'overlay') h += colorRow('Color', 'c', f) + row('Opacity', 'o', f, 0, 1, 0.01, '');
       else if (k === 'bevel') h += colorRow('Light', 'hi', f) + colorRow('Dark', 'sh', f) + row('Opacity', 'o', f, 0, 1, 0.01, '') + row('Depth', 'd', f, 1, 30, 1, 'px') + row('Soften', 'b', f, 0, 30, 1, 'px');
       else if (k === 'blur') h += row('Radius', 'r', f, 1, 60, 1, 'px');
+      else if (k === 'lshadow') h += colorRow('Color', 'c', f) + row('Opacity', 'o', f, 0, 1, 0.01, '') + row('Angle', 'a', f, 0, 360, 1, '°') + row('Length', 'l', f, 4, 200, 1, 'px');
+      else if (k === 'extrude') h += colorRow('Color', 'c', f) + row('Opacity', 'o', f, 0, 1, 0.01, '') + row('Angle', 'a', f, 0, 360, 1, '°') + row('Depth', 'l', f, 2, 80, 1, 'px');
+      else if (k === 'istroke') h += colorRow('Color', 'c', f) + row('Opacity', 'o', f, 0, 1, 0.01, '') + row('Width', 'w', f, 1, 40, 1, 'px');
+      else if (k === 'glitch') h += colorRow('Color 1', 'c', f) + colorRow('Color 2', 'c2', f) + row('Opacity', 'o', f, 0, 1, 0.01, '') + row('Split', 'd', f, 1, 40, 1, 'px');
+      else if (k === 'motion') h += row('Angle', 'a', f, 0, 360, 1, '°') + row('Length', 'l', f, 2, 120, 1, 'px');
+      else if (k === 'reflect') h += row('Opacity', 'o', f, 0, 1, 0.01, '') + row('Gap', 'g', f, 0, 40, 1, 'px') + row('Height', 'h', f, 10, 100, 1, '%');
+      else if (k === 'shine') h += colorRow('Color', 'c', f) + row('Opacity', 'o', f, 0, 1, 0.01, '') + row('Angle', 'a', f, 0, 360, 1, '°') + row('Width', 'w', f, 5, 100, 1, '%') + row('Position', 'p', f, 0, 100, 1, '%');
+      else if (k === 'pattern') h += colorRow('Color', 'c', f) + row('Opacity', 'o', f, 0, 1, 0.01, '') + row('Pattern 1 lines 2 dots 3 grid', 't', f, 1, 3, 1, '') + row('Size', 's', f, 3, 60, 1, 'px') + row('Angle', 'a', f, 0, 180, 1, '°');
+      else if (k === 'grain') h += colorRow('Dark color', 'c', f) + row('Amount', 'amt', f, 0, 1, 0.01, '') + row('Grain size', 's', f, 1, 6, 0.5, '');
+      else if (k === 'pixel') h += row('Pixel size', 's', f, 2, 40, 1, 'px');
+      else if (k === 'filter') h += row('Brightness', 'br', f, 0, 200, 1, '%') + row('Contrast', 'ct', f, 0, 200, 1, '%') + row('Saturation', 'sa', f, 0, 300, 1, '%') + row('Hue', 'hue', f, 0, 360, 1, '°') + row('Gray', 'gray', f, 0, 100, 1, '%');
+      else if (k === 'duotone') h += colorRow('Shadows', 'c', f) + colorRow('Lights', 'c2', f) + row('Opacity', 'o', f, 0, 1, 0.01, '');
       h += '</div>' + (find(k) ? '' : '<div class="lshint">Turn it on with the box on the left to use it</div>'); return h;
     }
     function draw() {
