@@ -75,7 +75,13 @@
   /* ---------- movable panels ---------- */
   var PANELS = ['rail', 'insp', 'bar', 'opts', 'top'], free = lsGet('pally_ui_pos', {});
   function $(id) { return document.getElementById(id); }
-  function setCols() { var m = $('main'); if (!m) return; if (free.rail) m.style.setProperty('--cr', '0px'); else m.style.removeProperty('--cr'); if (free.insp) m.style.setProperty('--ci', '0px'); else m.style.removeProperty('--ci'); }
+  var pill = null;
+  function pillSync() {
+    var any = PANELS.some(function (id) { return free[id]; });
+    if (any && !pill) { pill = document.createElement('button'); pill.type = 'button'; pill.className = 'resetpill'; pill.textContent = 'Put panels back'; pill.title = 'Move every panel back to its place (Ctrl+Shift+0)'; pill.onclick = function () { resetPanels(); }; document.body.appendChild(pill); }
+    if (pill) pill.hidden = !any;
+  }
+  function setCols() { pillSync(); var m = $('main'); if (!m) return; if (free.rail) m.style.setProperty('--cr', '0px'); else m.style.removeProperty('--cr'); if (free.insp) m.style.setProperty('--ci', '0px'); else m.style.removeProperty('--ci'); }
   function place(el, id) { var p = free[id]; if (!p) return; el.classList.add('free'); el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; el.style.width = p.w + 'px'; if (p.h) { el.style.height = p.h + 'px'; el.style.maxHeight = Math.max(160, innerHeight - p.y - 8) + 'px'; } }
   function dock(id) { var el = $(id); delete free[id]; lsSet('pally_ui_pos', free); if (el) { el.classList.remove('free'); ['left', 'top', 'width', 'height', 'maxHeight'].forEach(function (k) { el.style[k] = ''; }); } setCols(); }
   function clampFree() { PANELS.forEach(function (id) { var el = $(id), p = free[id]; if (!el || !p) return; p.x = clamp(p.x, 6 - p.w + 60, innerWidth - 60); p.y = clamp(p.y, 0, innerHeight - 40); el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; }); }
@@ -95,6 +101,7 @@
   function setupPanels() { PANELS.forEach(function (id) { var el = $(id); if (!el) return; gripFor(id); if (free[id]) place(el, id); }); setCols(); }
   function resetPanels() { PANELS.forEach(function (id) { if (free[id]) dock(id); }); free = {}; lsSet('pally_ui_pos', free); setCols(); }
   window.addEventListener('resize', clampFree);
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === '0' || e.key === ')' || e.code === 'Digit0')) { e.preventDefault(); resetPanels(); } });
 
   /* ---------- the window ---------- */
   var win = null, editing = null, backup = null;
