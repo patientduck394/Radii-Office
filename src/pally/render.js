@@ -52,7 +52,10 @@
   };
   /* A radial gradient has g.kind = 'radial', a center p0 and a point p1 on its edge (fractions of the box), and g.rr, the height of the ellipse as a share of its width (1 = a circle). */
   PL.radialGeo = function (g, w, h) { var cx = w / 2, cy = h / 2, px = cx + Math.max(w, h) / 2, py = cy; if (g.p0 && g.p1) { cx = g.p0[0] * w; cy = g.p0[1] * h; px = g.p1[0] * w; py = g.p1[1] * h; } return { cx: cx, cy: cy, R: Math.hypot(px - cx, py - cy) || 1, ang: Math.atan2(py - cy, px - cx), rr: g.rr > 0 ? g.rr : 1 }; };
+  /* A pattern fill repeats a small tile. { kind: 'pattern', tw, th, ox, oy, rot, tile } where tile is a color, a gradient, or a list of those (top first), all measured inside the tile. */
+  PL.tileList = function (g) { var t = g.tile; return t == null ? [] : Array.isArray(t) ? t : [t]; };
   PL.cssGrad = function (g, w, h) {
+    if (g.kind === 'pattern') { var layers = PL.tileList(g).map(function (t) { var css = typeof t === 'string' ? 'linear-gradient(' + t + ',' + t + ')' : PL.cssGrad(t, g.tw, g.th); return css + ' ' + (g.ox || 0) + 'px ' + (g.oy || 0) + 'px / ' + g.tw + 'px ' + g.th + 'px repeat'; }); return layers.join(','); }
     var st = PL.gradStops(g);
     if (g.kind === 'radial') { var G = PL.radialGeo(g, w, h), swap = Math.abs(Math.sin(G.ang)) > 0.7071, rx = swap ? G.R * G.rr : G.R, ry = swap ? G.R : G.R * G.rr, f2 = function (n) { return +n.toFixed(2); }; return 'radial-gradient(' + f2(rx) + 'px ' + f2(ry) + 'px at ' + f2(G.cx) + 'px ' + f2(G.cy) + 'px,' + st.map(function (s) { return s[1] + ' ' + +(s[0] * 100).toFixed(2) + '%'; }).join(',') + ')'; }
     if (!(g.p0 && g.p1 && w && h)) return 'linear-gradient(' + (g.a || 0) + 'deg,' + st.map(function (s) { return s[1] + ' ' + +(s[0] * 100).toFixed(2) + '%'; }).join(',') + ')';
@@ -61,14 +64,27 @@
     return 'linear-gradient(' + +ang.toFixed(2) + 'deg,' + st.map(function (s) { var px = l[0] + dx * s[0], py = l[1] + dy * s[0], pos = ((px - w / 2) * ux + (py - h / 2) * uy + L / 2) / L * 100; return s[1] + ' ' + +pos.toFixed(2) + '%'; }).join(',') + ')';
   };
   PL.svgGradDef = function (id, g, w, h) {
+    if (g.kind === 'pattern') {
+      var inner = '', body = '', list = PL.tileList(g).slice().reverse();
+      list.forEach(function (t, i) { var tid = id + 't' + i; if (typeof t === 'string') body += '<rect width="' + g.tw + '" height="' + g.th + '" fill="' + t + '"/>'; else if (t && t.src) body += '<image href="' + t.src + '" width="' + g.tw + '" height="' + g.th + '" preserveAspectRatio="none"/>'; else { inner += PL.svgGradDef(tid, t, g.tw, g.th).replace(/^<defs>|<\/defs>$/g, ''); body += '<rect width="' + g.tw + '" height="' + g.th + '" fill="url(#' + tid + ')"/>'; } });
+      return '<defs>' + inner + '<pattern id="' + id + '" patternUnits="userSpaceOnUse" x="' + (g.ox || 0) + '" y="' + (g.oy || 0) + '" width="' + g.tw + '" height="' + g.th + '"' + (g.rot ? ' patternTransform="rotate(' + g.rot + ')"' : '') + '>' + body + '</pattern></defs>';
+    }
     var stops = PL.gradStops(g).map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"/>'; }).join('');
     if (g.kind === 'radial') { var G = PL.radialGeo(g, w, h), deg = G.ang * 180 / Math.PI; return '<defs><radialGradient id="' + id + '" gradientUnits="userSpaceOnUse" cx="' + G.cx + '" cy="' + G.cy + '" r="' + G.R + '" gradientTransform="translate(' + G.cx + ' ' + G.cy + ') rotate(' + deg + ') scale(1 ' + G.rr + ') translate(' + -G.cx + ' ' + -G.cy + ')">' + stops + '</radialGradient></defs>'; }
     var l = PL.gradLine(g.a, w, h, g); return '<defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '">' + stops + '</linearGradient></defs>'; };
   // ---------- the canvas renderer ----------
   var CACHE = PL.imgCache = PL.imgCache || {};
   PL.loadImg = function (id, src) { if (CACHE[id] && CACHE[id].src === src) return CACHE[id].p; var im = new Image(), p = new Promise(function (ok) { im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; }); im.src = src; CACHE[id] = { src: src, p: p, im: im }; return p; };
+  var TILEIMG = {};
+  function tileImage(src) { var c = TILEIMG[src]; if (c) return c.done ? c.im : null; var im = new Image(); c = TILEIMG[src] = { im: im, done: false }; im.onload = function () { c.done = true; if (PL.onTileLoad) PL.onTileLoad(); }; im.src = src; return null; }
+  function patternFill(ctx, f, w, h) {
+    var t = ctx.getTransform ? ctx.getTransform() : null, sc = t ? Math.max(0.5, Math.min(4, Math.hypot(t.a, t.b))) : 1, tw = Math.max(1, f.tw || 8), th = Math.max(1, f.th || 8), off = document.createElement('canvas'); off.width = Math.max(1, Math.ceil(tw * sc)); off.height = Math.max(1, Math.ceil(th * sc)); var oc = off.getContext('2d'); oc.scale(sc, sc);
+    PL.tileList(f).slice().reverse().forEach(function (tl) { if (tl && tl.src) { var im = tileImage(tl.src); if (im) oc.drawImage(im, 0, 0, tw, th); } else { oc.fillStyle = fillStyle(oc, tl, tw, th); oc.fillRect(0, 0, tw, th); } });
+    var pat = ctx.createPattern(off, 'repeat'); if (pat && pat.setTransform && window.DOMMatrix) pat.setTransform(new DOMMatrix().rotate(f.rot || 0).translate(f.ox || 0, f.oy || 0).scale(1 / sc)); return pat || 'transparent';
+  }
   function fillStyle(ctx, f, w, h) {
     if (f && typeof f === 'object') {
+      if (f.kind === 'pattern') return patternFill(ctx, f, w, h);
       if (f.kind === 'radial') {
         var G = PL.radialGeo(f, w, h), stops = PL.gradStops(f); if (![G.cx, G.cy, G.R, G.rr].every(isFinite)) return f.c1 || '#000';
         if (Math.abs(G.rr - 1) < 0.001) { var rg = ctx.createRadialGradient(G.cx, G.cy, 0, G.cx, G.cy, G.R); stops.forEach(function (s) { rg.addColorStop(isFinite(s[0]) ? Math.max(0, Math.min(1, s[0])) : 0, s[1]); }); return rg; }

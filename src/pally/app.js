@@ -11,7 +11,7 @@
     plus: '<path d="M12 5v14M5 12h14"/>', trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V7a3 3 0 0 1 3-3h8"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', unlock: '<rect x="5" y="11" width="14" height="9" rx="3"/><path d="M8 11V8a4 4 0 0 1 7.5-1.5"/>', eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>', eyeoff: '<path d="M4 4l16 16M9.5 6a9 9 0 0 1 2.5-.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.7M6.3 8A16 16 0 0 0 2.5 12S6 18.5 12 18.5a8 8 0 0 0 3-.6"/>',
     bold: '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>', italic: '<path d="M10 5h8M6 19h8M14 5l-4 14"/>', underline: '<path d="M7 5v6a5 5 0 0 0 10 0V5M5 20h14"/>', alignL: '<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>', alignC: '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>', alignR: '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>', caps: '<path d="M4 18l5-12 5 12M5.8 14h6.4M15 18l3-7 3 7M16 16h4"/>',
     front: '<rect x="4" y="9" width="11" height="11" rx="3"/><path d="M9 5h9a2 2 0 0 1 2 2v9"/>', back: '<rect x="9" y="4" width="11" height="11" rx="3"/><path d="M15 20H6a2 2 0 0 1-2-2V9"/>', up: '<path d="M12 19V6M6 11l6-6 6 6"/>', down: '<path d="M12 5v13M6 13l6 6 6-6"/>', flipH: '<path d="M12 4v16M8 7 3 17h5zM16 7l5 10h-5z"/>', flipV: '<path d="M4 12h16M7 8l10-5v5zM7 16l10 5v-5z"/>',
-    zoomIn: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8.5v5M8.5 11h5"/>', zoomOut: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', shadow: '<rect x="5" y="5" width="11" height="11" rx="3"/><path d="M9 19h9a2 2 0 0 0 2-2V8"/>', sliders: '<path d="M5 8h9M18 8h1M5 16h1M10 16h9"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>', align: '<path d="M4 4v16M8 7h12M8 13h7"/>', pos: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>', opacity: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>', stroke: '<rect x="5" y="5" width="14" height="14" rx="4" stroke-dasharray="3 3"/>', gradient: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><g fill="currentColor" stroke="none"><circle cx="8" cy="8" r=".7"/><circle cx="12" cy="8" r="1"/><circle cx="16" cy="8" r="1.3"/><circle cx="8" cy="12" r="1"/><circle cx="12" cy="12" r="1.35"/><circle cx="16" cy="12" r="1.7"/><circle cx="8" cy="16" r="1.3"/><circle cx="12" cy="16" r="1.7"/><circle cx="16" cy="16" r="2.1"/></g>', gradradial: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.4" opacity=".6"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>', gradlinear: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 20l9-16M12.5 20l6.5-12" opacity=".55"/><path d="M5 14.5l5-9" opacity=".3"/>', radius: '<path d="M5 19V9a4 4 0 0 1 4-4h10"/>'
+    zoomIn: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8.5v5M8.5 11h5"/>', zoomOut: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', shadow: '<rect x="5" y="5" width="11" height="11" rx="3"/><path d="M9 19h9a2 2 0 0 0 2-2V8"/>', sliders: '<path d="M5 8h9M18 8h1M5 16h1M10 16h9"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>', align: '<path d="M4 4v16M8 7h12M8 13h7"/>', pos: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>', opacity: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>', stroke: '<rect x="5" y="5" width="14" height="14" rx="4" stroke-dasharray="3 3"/>', gradient: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><g fill="currentColor" stroke="none"><circle cx="8" cy="8" r=".7"/><circle cx="12" cy="8" r="1"/><circle cx="16" cy="8" r="1.3"/><circle cx="8" cy="12" r="1"/><circle cx="12" cy="12" r="1.35"/><circle cx="16" cy="12" r="1.7"/><circle cx="8" cy="16" r="1.3"/><circle cx="12" cy="16" r="1.7"/><circle cx="16" cy="16" r="2.1"/></g>', gradpattern: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M3.5 15.5l12-12M8.5 20.5l12-12M13 20.5l7.500-7.500" opacity=".7"/>', gradradial: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.4" opacity=".6"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>', gradlinear: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 20l9-16M12.5 20l6.5-12" opacity=".55"/><path d="M5 14.5l5-9" opacity=".3"/>', radius: '<path d="M5 19V9a4 4 0 0 1 4-4h10"/>'
   };
   // Vadivam icons where the set has one, Pally's own small drawings for the rest
   var VMAP = { present: 'presentation', camera: 'camera', heart: 'heart', image: 'image', spline: 'spline', magnet: 'magnet', pointer: 'pointer', users: 'users', home: 'house', search: 'search', fontA: 'type', undo: 'undo', redo: 'redo', open: 'folder', download: 'download', templates: 'layout-grid', elements: 'shapes', text: 'type', upload: 'upload', bg: 'palette', layers: 'layers', plus: 'plus', trash: 'trash', copy: 'copy', lock: 'lock', unlock: 'lock-open', eye: 'eye', cutout: 'scissors', restore: 'undo', size: 'expand', shadow: 'droplets', opacity: 'droplet', sliders: 'settings', radius: 'square', close: 'x', kd: 'code', italic: 'italic', underline: 'underline', bold: 'bold', pos: 'move', stroke: 'pen', up: 'arrow-up', down: 'arrow-down', fx: 'sparkles', group: 'boxes', ungroup: 'ungroup', pickColor: 'pipette' };
@@ -384,7 +384,7 @@
   // ---------- gradient stops: a list in the menu and nodes on the picture ----------
   var gradEdit = null;   // { id, key }: the element and property ('fill', 'stroke', 'color') whose gradient shows its nodes on the picture
   function gcopy(g) { return JSON.parse(JSON.stringify(g)); }
-  function gnorm(g) { var s = PL.gradStops(g); g.stops = s.map(function (x) { return [x[0], x[1]]; }); g.c1 = s[0][1]; g.c2 = s[s.length - 1][1]; return g; }
+  function gnorm(g) { if (g && g.kind === 'pattern') return g; var s = PL.gradStops(g); g.stops = s.map(function (x) { return [x[0], x[1]]; }); g.c1 = s[0][1]; g.c2 = s[s.length - 1][1]; return g; }
   function gline(g, e) { var l = PL.gradLine(g.a, e.w, e.h, g); return { x0: l[0], y0: l[1], x1: l[2], y1: l[3] }; }
   function gensure(g, e) { if (!g.p0 || !g.p1) { if (g.kind === 'radial') { var G = PL.radialGeo({}, e.w, e.h); g.p0 = [G.cx / e.w, G.cy / e.h]; g.p1 = [(G.cx + G.R) / e.w, G.cy / e.h]; } else { var l = PL.gradLine(g.a, e.w, e.h); g.p0 = [l[0] / e.w, l[1] / e.h]; g.p1 = [l[2] / e.w, l[3] / e.h]; } } return g; }
   function gangle(g, e) { var l = gline(g, e), a = Math.atan2(l.x1 - l.x0, -(l.y1 - l.y0)) * 180 / Math.PI; return Math.round(((a % 360) + 360) % 360); }
@@ -395,7 +395,7 @@
   function drawGradNodes() {
     var o = $('over'); [].slice.call(o.querySelectorAll('.gedit')).forEach(function (n) { n.remove(); });
     var ge = gradEdit; if (!ge) return; var e = E(ge.id); if (!e || sel.length !== 1 || sel[0] !== e.id || e.hidden || e.locked) return;
-    var g = e[ge.key]; if (!g || typeof g !== 'object') return; g = gcopy(g); gnorm(g); gensure(g, e);
+    var g = e[ge.key]; if (!g || typeof g !== 'object' || g.kind === 'pattern') return; g = gcopy(g); gnorm(g); gensure(g, e);
     var l = gline(g, e), A = toPage(e, l.x0, l.y0), B = toPage(e, l.x1, l.y1), box = el('div', 'gedit'), ns = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'gsvg');
     var mk = function (cls, w) { var ln = document.createElementNS(ns, 'line'); ln.setAttribute('x1', A.x * Z); ln.setAttribute('y1', A.y * Z); ln.setAttribute('x2', B.x * Z); ln.setAttribute('y2', B.y * Z); ln.setAttribute('class', cls); if (w) ln.setAttribute('stroke-width', w); svg.appendChild(ln); return ln; };
@@ -434,9 +434,51 @@
     o.appendChild(box);
   }
   var gradRefresh = null;
+  /* ---------- pattern fills: a small tile (stripes, dots, grid, or anything a style needs) repeated over the shape ---------- */
+  var PAT = { stripes: { name: 'Stripes', tw: 18, th: 18, rot: 45 }, dots: { name: 'Dots', tw: 20, th: 20, rot: 0 }, grid: { name: 'Grid', tw: 24, th: 24, rot: 0 } };
+  function patTile(pp, tw, th) {
+    var c1 = pp.c1 || '#ff8a1f', c2 = pp.grad ? (pp.c2 || '#7c5cff') : c1, none = 'rgba(0,0,0,0)', line = function (a, w) { return { a: a, c1: c1, c2: none, stops: [[0, c1], [w, c2], [w, none], [1, none]] }; }, out;
+    if (pp.name === 'dots') out = [{ kind: 'radial', a: 135, c1: c1, c2: none, rr: 1, p0: [0.5, 0.5], p1: [0.8, 0.5], stops: [[0, c1], [0.94, c2], [1, none]] }];
+    else if (pp.name === 'grid') out = [line(90, 0.1), line(180, 0.1)];
+    else out = [line(90, 0.5)];
+    if (pp.bg && pp.bg !== 'none') out.push(pp.bg); return out;
+  }
+  function makePattern(name, c1, old) {
+    var P0 = PAT[name] || PAT.stripes, pp = { name: name, c1: c1 || '#ff8a1f', c2: '#7c5cff', grad: false, bg: '#ffffff' };
+    var f = { kind: 'pattern', tw: P0.tw, th: P0.th, ox: 0, oy: 0, rot: P0.rot, pp: pp }; f.tile = patTile(pp, f.tw, f.th); return f;
+  }
+  function firstColor(g) { if (!g) return '#ff8a1f'; if (typeof g === 'string') return g; if (g.kind === 'pattern') return (g.pp && g.pp.c1) || '#ff8a1f'; return g.c1 || '#ff8a1f'; }
+  function kindButtons(m, c, on, key, e0) {
+    var row = el('div', 'gkind'), cur0 = c.kind === 'pattern' ? 'pattern' : c.kind === 'radial' ? 'radial' : 'linear';
+    [['linear', 'Linear', 'gradlinear'], ['radial', 'Radial', 'gradradial'], ['pattern', 'Pattern', 'gradpattern']].forEach(function (k) {
+      var b = el('button', cur0 === k[0] ? 'on' : '', ico(k[2]) + '<span>' + k[1] + '</span>'); b.type = 'button';
+      b.addEventListener('click', function () {
+        var ee = e0 ? (E(e0.id) || e0) : null, cur = (ee && typeof ee[key] === 'object' && ee[key]) ? gcopy(ee[key]) : gcopy(c), kind = cur.kind === 'pattern' ? 'pattern' : cur.kind === 'radial' ? 'radial' : 'linear'; if (kind === k[0]) return;
+        var col = firstColor(cur), nxt;
+        if (k[0] === 'pattern') nxt = makePattern('stripes', col);
+        else if (kind === 'pattern') { nxt = { a: 135, c1: col, c2: '#00d4ff', stops: [[0, col], [1, '#00d4ff']] }; if (k[0] === 'radial') { nxt.kind = 'radial'; nxt.rr = 1; } if (ee) gensure(nxt, ee); }
+        else { nxt = cur; if (k[0] === 'radial') { nxt.kind = 'radial'; nxt.rr = 1; } else { delete nxt.kind; delete nxt.rr; } delete nxt.p0; delete nxt.p1; if (ee) gensure(nxt, ee); gnorm(nxt); }
+        on(gcopy(nxt), false); m.textContent = ''; gradRows(m, nxt, on, key);
+      });
+      row.appendChild(b);
+    });
+    return row;
+  }
+  function patternRows(m, c, on, key, e0) {
+    var pp = c.pp, apply = function (ok, redo) { if (pp) c.tile = patTile(pp, c.tw, c.th); c.pp = pp; on(gcopy(c), ok); if (redo) { m.textContent = ''; gradRows(m, c, on, key); } };
+    m.appendChild(kindButtons(m, c, on, key, e0));
+    if (pp) {
+      var pr = el('div', 'gkind'); Object.keys(PAT).forEach(function (k) { var b = el('button', pp.name === k ? 'on' : '', '<span>' + PAT[k].name + '</span>'); b.type = 'button'; b.addEventListener('click', function () { var P0 = PAT[k]; pp.name = k; c.tw = P0.tw; c.th = P0.th; c.rot = P0.rot; apply(false, true); }); pr.appendChild(b); }); m.appendChild(pr);
+      var sw = function (label, prop) { var r = el('div', 'row gs'), b = el('button', 'cswatch'); b.type = 'button'; b.style.background = pp[prop] === 'none' ? 'transparent' : pp[prop]; b.title = label; b.addEventListener('click', function () { var pm = colorDialog(pp[prop] === 'none' ? '#ffffff' : pp[prop], function (v, ok) { pp[prop] = v; b.style.background = v; apply(!ok); }, label, b); }); r.appendChild(b); r.appendChild(el('span', 'gpos', label)); if (prop === 'bg') { var nb = el('button', 'btn', 'None'); nb.type = 'button'; nb.addEventListener('click', function () { pp.bg = 'none'; apply(false, true); }); r.appendChild(nb); } m.appendChild(r); };
+      sw('Pattern color', 'c1'); var g = el('label', 'row gs'); g.innerHTML = '<input type="checkbox"' + (pp.grad ? ' checked' : '') + '><span class="gpos">Gradient</span>'; g.querySelector('input').addEventListener('change', function (ev) { pp.grad = ev.target.checked; apply(false, true); }); m.appendChild(g); if (pp.grad) sw('Gradient end', 'c2'); sw('Background', 'bg');
+    } else m.appendChild(el('p', 'ghint', 'This pattern came from a style, so its tile is shown as it is. Pick Stripes, Dots or Grid above to make your own!'));
+    slider(m, 'Tile width', 4, 200, 1, Math.round(c.tw), function (v, ok) { c.tw = v; apply(ok); }); slider(m, 'Tile height', 4, 200, 1, Math.round(c.th), function (v, ok) { c.th = v; apply(ok); });
+    slider(m, 'Turn', 0, 180, 1, Math.round(c.rot || 0), function (v, ok) { c.rot = v; apply(ok); }, function (v) { return v + '°'; }); slider(m, 'Move across', 0, 200, 1, Math.round(c.ox || 0), function (v, ok) { c.ox = v; apply(ok); }); slider(m, 'Move down', 0, 200, 1, Math.round(c.oy || 0), function (v, ok) { c.oy = v; apply(ok); });
+    apply(true);
+  }
   function gradRows(m, c, on, key) {
-    var e0 = selEls()[0]; gnorm(c); if (e0) gensure(c, e0); gradEdit = e0 ? { id: e0.id, key: key } : null;
-    var kindRow = el('div', 'gkind'); [['linear', 'Linear', 'gradlinear'], ['radial', 'Radial', 'gradradial']].forEach(function (k) { var b = el('button', (c.kind === 'radial') === (k[0] === 'radial') ? 'on' : '', ico(k[2]) + '<span>' + k[1] + '</span>'); b.type = 'button'; b.addEventListener('click', function () { var ee = e0 ? (E(e0.id) || e0) : null, cur = (ee && typeof ee[key] === 'object') ? gcopy(ee[key]) : gcopy(c); if ((cur.kind === 'radial') === (k[0] === 'radial')) return; if (k[0] === 'radial') { cur.kind = 'radial'; cur.rr = 1; } else { delete cur.kind; delete cur.rr; } delete cur.p0; delete cur.p1; if (ee) gensure(cur, ee); gnorm(cur); on(gcopy(cur), false); m.textContent = ''; gradRows(m, cur, on, key); }); kindRow.appendChild(b); }); m.appendChild(kindRow);
+    var e0 = selEls()[0]; if (c.kind === 'pattern') { gradEdit = null; patternRows(m, c, on, key, e0); return; } gnorm(c); if (e0) gensure(c, e0); gradEdit = e0 ? { id: e0.id, key: key } : null;
+    var kindRow = kindButtons(m, c, on, key, e0); m.appendChild(kindRow);
     var list = el('div', 'gstops'), tools = el('div', 'gtools'); m.appendChild(list);
     var apply = function (ok) { gnorm(c); on(gcopy(c), ok); };
     var build = function () {

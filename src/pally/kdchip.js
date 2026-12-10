@@ -66,11 +66,33 @@
     splitTop(str, ',').forEach(function (s) { var inset = /\binset\b/.test(s); s = s.replace(/\binset\b/, '').trim(); var cm = /([a-zA-Z-]+\([^)]*\)|#[0-9a-fA-F]{3,8})/.exec(s); if (!cm) return; var rest = s.replace(cm[1], '').trim().split(/\s+/).map(px); out.push({ inset: inset, x: rest[0] || 0, y: rest[1] || 0, b: rest[2] || 0, s: rest[3] || 0, c: hexOf(cm[1]), o: +alphaOf(cm[1]).toFixed(3) }); });
     return out;
   }
+  /* repeating-linear-gradient(angle, a 0 4px, b 4px 8px) is one tile that repeats: turn it into a pattern fill */
+  function repeatPattern(layer, w, h) {
+    var m = /^repeating-linear-gradient\((.*)\)$/s.exec(layer.trim()); if (!m) return null; var parts = splitTop(m[1], ','), ang = 180, first = parts[0];
+    if (/^to\s/.test(first)) { var d = first.replace(/^to\s+/, ''); ang = { 'top': 0, 'right': 90, 'bottom': 180, 'left': 270, 'top right': 45, 'right top': 45, 'bottom right': 135, 'right bottom': 135, 'bottom left': 225, 'left bottom': 225, 'top left': 315, 'left top': 315 }[d] || 180; parts.shift(); }
+    else if (/^-?[\d.]+(deg|turn|rad|grad)$/.test(first)) { var v = parseFloat(first); ang = /turn$/.test(first) ? v * 360 : /rad$/.test(first) ? v * 180 / Math.PI : /grad$/.test(first) ? v * 0.9 : v; parts.shift(); }
+    var r = ang * Math.PI / 180, len = Math.abs(w * Math.sin(r)) + Math.abs(h * Math.cos(r)) || 1, st = [];
+    parts.forEach(function (p) { var cm = COLOR_RE.exec(p.trim()); if (!cm) return; var rest = (cm[2] || '').split(/\s+/).filter(Boolean), col = css(cm[1]); if (!rest.length) st.push([null, col]); else rest.slice(0, 2).forEach(function (t) { st.push([/%$/.test(t) ? parseFloat(t) / 100 * len : px(t), col]); }); });
+    if (st.length < 2) return null; if (st[0][0] == null) st[0][0] = 0; var lastKnown = st.filter(function (s) { return s[0] != null; }).pop(); if (st[st.length - 1][0] == null) st[st.length - 1][0] = lastKnown[0];
+    for (var i = 0; i < st.length; i++) if (st[i][0] == null) { var j = i; while (st[j][0] == null) j++; for (var q = i; q < j; q++) st[q][0] = st[i - 1][0] + (st[j][0] - st[i - 1][0]) * (q - i + 1) / (j - i + 1); i = j; }
+    var period = st[st.length - 1][0] - st[0][0]; if (!(period > 0.5)) return null;
+    var stops = st.map(function (s) { return [+Math.max(0, Math.min(1, (s[0] - st[0][0]) / period)).toFixed(4), s[1]]; }), dx = Math.sin(r), dy = -Math.cos(r), cd = (w / 2) * dx + (h / 2) * dy, ox = ((cd - len / 2 + st[0][0]) % period + period) % period;
+    return { kind: 'pattern', tw: +period.toFixed(3), th: +Math.max(period, 4).toFixed(3), ox: +ox.toFixed(3), oy: 0, rot: +(ang - 90).toFixed(2), tile: [{ a: 90, c1: stops[0][1], c2: stops[stops.length - 1][1], stops: stops }] };
+  }
   /* ---- the pieces of one styled element ---- */
   function fontName(stack) { var fam = String(stack || '').split(',')[0].replace(/["']/g, '').trim().toLowerCase(); var F = (PL.FONTS || []).filter(function (f) { return f[0].toLowerCase() === fam || String(f[1]).toLowerCase().split(',')[0].replace(/["']/g, '').trim() === fam; })[0]; return F ? F[0] : 'Inter'; }
   /* ---- a background layer, one by one ---- */
-  function dimOf(v, full) { if (!v || v === 'auto') return full; var n = /%$/.test(v) ? parseFloat(v) / 100 * full : px(v); return isFinite(n) ? n : full; }
-  function posTok(t, full, tile) { var K = { left: '0%', top: '0%', center: '50%', right: '100%', bottom: '100%' }; t = K[t] || t || '0%'; var n = /%$/.test(t) ? (full - tile) * parseFloat(t) / 100 : px(t); return isFinite(n) ? n : 0; }
+  /* lengths with calc(100% - 10px) and friends */
+  function calcOf(expr, full) {
+    var s = expr.replace(/^calc\(/, '(').replace(/\s+/g, ''), i = 0;
+    function num() { var m = /^-?[\d.]+(%|px|em|rem)?/.exec(s.slice(i)); if (!m) return 0; i += m[0].length; var v = parseFloat(m[0]); return /%$/.test(m[0]) ? v / 100 * full : /r?em$/.test(m[0]) ? v * 16 : v; }
+    function atom() { if (s[i] === '(') { i++; var v = sum(); i++; return v; } return num(); }
+    function prod() { var v = atom(); while (s[i] === '*' || s[i] === '/') { var op = s[i++], b = atom(); v = op === '*' ? v * b : v / (b || 1); } return v; }
+    function sum() { var v = prod(); while (s[i] === '+' || s[i] === '-') { var op = s[i++], b = prod(); v = op === '+' ? v + b : v - b; } return v; }
+    var r = sum(); return isFinite(r) ? r : full;
+  }
+  function dimOf(v, full) { if (!v || v === 'auto') return full; if (/^calc\(/.test(v)) return calcOf(v, full); var n = /%$/.test(v) ? parseFloat(v) / 100 * full : px(v); return isFinite(n) ? n : full; }
+  function posTok(t, full, tile) { var K = { left: '0%', top: '0%', center: '50%', right: '100%', bottom: '100%' }; t = K[t] || t || '0%'; if (/^calc\(/.test(t)) return calcOf(t, full - tile); var n = /%$/.test(t) ? (full - tile) * parseFloat(t) / 100 : px(t); return isFinite(n) ? n : 0; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   /* draw one background layer exactly as the browser does (repeats, conic, tiny pictures) into a picture the size of the box */
   function rasterLayer(layer, size, pos, rep, w, h) {
@@ -96,9 +118,11 @@
     var shadows = parseShadows(cs.boxShadow), drops = shadows.filter(function (s) { return !s.inset; }), inners = shadows.filter(function (s) { return s.inset; });
     var fills = []; if (!clear(cs.backgroundColor)) fills.push({ solid: css(cs.backgroundColor) });
     layers.slice().reverse().forEach(function (L, ri) {
-      var i = layers.length - 1 - ri, sz = (sizes[i % sizes.length] || 'auto').split(/\s+/), tw = sz[0] === 'cover' || sz[0] === 'contain' ? w : dimOf(sz[0], w), th = sz[0] === 'cover' || sz[0] === 'contain' ? h : dimOf(sz[1] || 'auto', h), rep = (reps[i % reps.length] || 'repeat').split(/\s+/)[0];
-      var ps = (poss[i % poss.length] || '0% 0%').split(/\s+/), px0 = posTok(ps[0], w, tw), py0 = posTok(ps[1], h, th);
+      var i = layers.length - 1 - ri, sz = splitTop(sizes[i % sizes.length] || 'auto', ' ').filter(Boolean), tw = sz[0] === 'cover' || sz[0] === 'contain' ? w : dimOf(sz[0], w), th = sz[0] === 'cover' || sz[0] === 'contain' ? h : dimOf(sz[1] || 'auto', h), rep = (reps[i % reps.length] || 'repeat').split(/\s+/)[0];
+      var ps = splitTop(poss[i % poss.length] || '0% 0%', ' ').filter(Boolean), px0 = posTok(ps[0], w, tw), py0 = posTok(ps[1], h, th);
       var tiled = (rep === 'repeat' || rep === 'space' || rep === 'round') && (tw < w - 0.5 || th < h - 0.5) || (rep === 'repeat-x' && tw < w - 0.5) || (rep === 'repeat-y' && th < h - 0.5);
+      if (/^repeating-linear-gradient\(/.test(L)) { var rp = repeatPattern(L, tw, th); if (rp) { fills.push({ grad: rp, name: 'stripes', rect: [px0, py0, tw, th] }); return; } }
+      if (tiled && rep === 'repeat' && !/^repeating-|conic-gradient|url\(/.test(L) && tw >= 2 && th >= 2) { var tg = parseGradient(L, tw, th); if (tg) { fills.push({ grad: { kind: 'pattern', tw: tw, th: th, ox: px0, oy: py0, rot: 0, tile: [tg.solid ? tg.solid : tg] }, name: 'pattern' }); return; } }
       var heavy = /^repeating-/.test(L) || /conic-gradient/.test(L) || /url\(\s*["']?data:/.test(L);
       if (/url\(/.test(L) && !/url\(\s*["']?data:/.test(L)) { notes.push('a picture background'); return; }
       if (tiled || heavy) { fills.push({ raster: { layer: L, size: sizes[i % sizes.length] || 'auto', pos: poss[i % poss.length] || '0% 0%', rep: reps[i % reps.length] || 'repeat' } }); return; }
@@ -111,7 +135,7 @@
     fills.forEach(function (f, i) {
       var p;
       if (f.raster) { p = { type: 'image', src: null, x: bx, y: by, w: bwid, h: bhei, rot: 0, opacity: 1, radius: shrink(radius), zoom: 1, ox: 0, oy: 0, name: 'Pattern' }; p._p = rasterLayer(f.raster.layer, f.raster.size, f.raster.pos, f.raster.rep, w, h); out.push(p); }
-      else p = mk(f.grad || f.solid, f.rect);
+      else p = mk(f.grad || f.solid, f.rect, { name: i === 0 ? 'Background' : 'Background ' + (i + 1) + (f.name ? ' (' + f.name + ')' : '') });
       if (i === 0 && !f.rect) base = p;
     });
     if (!base) base = out.filter(function (p) { return p.type === 'shape'; })[0] || null;
@@ -121,9 +145,9 @@
     else if (innerHole && bw.some(function (v) { return v > 0; })) {
       // the old "border triangle" trick: a box with no inside, so each colored side is a triangle or a slanted bar
       var sides = [[[0, 0], [w, 0], [w - bw[1], bw[0]], [bw[3], bw[0]]], [[w, 0], [w, h], [w - bw[1], h - bw[2]], [w - bw[1], bw[0]]], [[w, h], [0, h], [bw[3], h - bw[2]], [w - bw[1], h - bw[2]]], [[0, h], [0, 0], [bw[3], bw[0]], [bw[3], h - bw[2]]]];
-      sides.forEach(function (pts, k) { if (bw[k] > 0 && !clear(bc[k])) { var pc = polyPiece(pts.map(function (q) { return [box.x + q[0], box.y + q[1]]; }), css(bc[k])); out.push(pc); } });
+      sides.forEach(function (pts, k) { if (bw[k] > 0 && !clear(bc[k])) { var pc = polyPiece(pts.map(function (q) { return [box.x + q[0], box.y + q[1]]; }), css(bc[k])); pc.name = ['Border top', 'Border right', 'Border bottom', 'Border left'][k]; out.push(pc); } });
     }
-    else if (!uniform && bw.some(function (v) { return v > 0; })) { var sd2 = [[0, 0, w, bw[0], 0], [w - bw[1], 0, bw[1], h, 1], [0, h - bw[2], w, bw[2], 2], [0, 0, bw[3], h, 3]]; sd2.forEach(function (sd) { var k = sd[4]; if (bw[k] > 0 && !clear(bc[k])) out.push({ type: 'shape', shape: 'rect', x: box.x + sd[0], y: box.y + sd[1], w: sd[2], h: sd[3], rot: 0, opacity: 1, radius: 0, fill: css(bc[k]), stroke: null, sw: 0 }); }); }
+    else if (!uniform && bw.some(function (v) { return v > 0; })) { var sd2 = [[0, 0, w, bw[0], 0], [w - bw[1], 0, bw[1], h, 1], [0, h - bw[2], w, bw[2], 2], [0, 0, bw[3], h, 3]]; sd2.forEach(function (sd) { var k = sd[4]; if (bw[k] > 0 && !clear(bc[k])) out.push({ type: 'shape', shape: 'rect', x: box.x + sd[0], y: box.y + sd[1], w: sd[2], h: sd[3], rot: 0, opacity: 1, radius: 0, fill: css(bc[k]), stroke: null, sw: 0, name: ['Border top', 'Border right', 'Border bottom', 'Border left'][k] }); }); }
     var shapesOnly = out.filter(function (p) { return p.type === 'shape' && p.fill && p.shape === 'rect'; });
     if (base && base.type === 'shape' && drops.length) base.fxs = (base.fxs || []).concat(drops.map(function (s) { return { k: 'drop', on: true, x: s.x, y: s.y, b: s.b, s: Math.max(0, s.s), c: s.c, o: s.o }; }));
     var top = shapesOnly.filter(function (p) { return p.w >= bwid - 1 && p.h >= bhei - 1; }).pop() || base;
@@ -150,8 +174,8 @@
     if (pos === 'absolute' && /auto/.test(cs.top) && !/auto/.test(cs.bottom)) y = (er.bottom - rr.top) - px(cs.bottom) - h;
     var m = /matrix\(([^)]*)\)/.exec(cs.transform || ''), rot = 0, sx = 1, sy = 1, tx = 0, ty = 0; if (m) { var v = m[1].split(',').map(parseFloat); sx = Math.hypot(v[0], v[1]); sy = Math.hypot(v[2], v[3]); rot = Math.atan2(v[1], v[0]) * 180 / Math.PI; tx = v[4]; ty = v[5]; }
     var out = [], box = { x: x + tx - (sx - 1) * w / 2, y: y + ty - (sy - 1) * h / 2, w: w * sx, h: h * sy }, pieces = (w > 0 && h > 0) ? shapePieces(cs, box, notes).out : [];
-    pieces.forEach(function (p) { p.rot = rot; p.opacity = px(cs.opacity) || (cs.opacity === '0' ? 0 : 1); if (p.opacity === 0 && cs.opacity !== '0') p.opacity = 1; out.push(p); });
-    var str = /^["'](.*)["']$/.exec(content); if (str && str[1].trim()) { var fake = document.createTextNode(str[1]); out.push({ type: 'text', text: str[1], x: box.x, y: box.y, w: Math.max(w, size0(cs) * str[1].length * 0.7), h: Math.max(h, size0(cs) * 1.3), rot: rot, opacity: 1, font: fontName(cs.fontFamily), size: size0(cs), bold: parseInt(cs.fontWeight, 10) >= 600, italic: false, underline: false, align: 'center', color: css(cs.color), ls: 0, lh: 1.2, upper: false }); }
+    pieces.forEach(function (p) { p.name = which + (p.name ? ' ' + p.name : ''); p.rot = rot; p.opacity = px(cs.opacity) || (cs.opacity === '0' ? 0 : 1); if (p.opacity === 0 && cs.opacity !== '0') p.opacity = 1; out.push(p); });
+    var str = /^["'](.*)["']$/.exec(content); if (str && str[1].trim()) { var fake = document.createTextNode(str[1]); out.push({ name: which + ' text', type: 'text', text: str[1], x: box.x, y: box.y, w: Math.max(w, size0(cs) * str[1].length * 0.7), h: Math.max(h, size0(cs) * 1.3), rot: rot, opacity: 1, font: fontName(cs.fontFamily), size: size0(cs), bold: parseInt(cs.fontWeight, 10) >= 600, italic: false, underline: false, align: 'center', color: css(cs.color), ls: 0, lh: 1.2, upper: false }); }
     return out;
     function size0(c) { return px(c.fontSize) || 16; }
   }
@@ -164,9 +188,16 @@
     if (!tail) { out.push(open + t + open); out.push(open + t + open.split('').reverse().join('')); out.push(open + t + open.replace(/^[^A-Z+]*/, '')); } return out.filter(function (x, n) { return out.indexOf(x) === n; });
   };
   PL.kdRender = function (code, text, into) { var c = PL.kdCandidates(code, text), html = ''; for (var i = 0; i < c.length; i++) { html = window.Keydown.render(c[i]); if (/<span[^>]*(class|style|data-kd-src)=/.test(html)) { if (into) into.innerHTML = html; return { html: html, src: c[i] }; } } if (into) into.innerHTML = window.Keydown.render(c[0]); return { html: into ? into.innerHTML : window.Keydown.render(c[0]), src: c[0] }; };
+  /* the engine only brings the core styles; many families (Double Rule, Double Marker...) live in keydown.css, so load that sheet before drawing */
+  var cssP = null;
+  function kdSheet() {
+    if (cssP) return cssP; var KT = window.KDText, base = (KT && KT.ENGINE ? KT.ENGINE.replace(/\/waterflow\/keydown-engine\.js.*$/, '') : '');
+    cssP = new Promise(function (ok) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + '/keydown.css?v=1'; l.onload = function () { ok(); }; l.onerror = function () { ok(); }; document.head.appendChild(l); setTimeout(ok, 4000); }); return cssP;
+  }
+  PL.kdSheet = kdSheet;
   PL.kdChip = function (code, text, opts) {
     opts = opts || {}; var KT = window.KDText; if (!KT) return Promise.reject(new Error('Keydown is not here'));
-    return KT.ready().then(function () {
+    return KT.ready().then(kdSheet).then(function () {
       var stage = document.createElement('div'); stage.style.cssText = 'position:fixed;left:30px;top:30px;z-index:99999;font:32px/1.4 Inter,system-ui,sans-serif;color:' + (opts.dark ? '#f2f2f2' : '#14161f') + ';background:' + (opts.dark ? '#1d1d22' : '#fff') + ';padding:30px;visibility:hidden;white-space:nowrap'; document.body.appendChild(stage);
       try {
         PL.kdRender(code, text || 'Aa', stage); var root = pickRoot(stage), notes = [], rr = root.getBoundingClientRect(), W0 = Math.max(4, Math.round(rr.width * 100) / 100), H0 = Math.max(4, Math.round(rr.height * 100) / 100), parts = [], textFill = null;
