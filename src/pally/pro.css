@@ -362,3 +362,4 @@ button:focus, button:focus-visible, [role=button]:focus-visible, #tools *:focus-
 .nebar b { padding: 0 8px 0 6px; } .nebar em { font-style: normal; color: var(--g13); padding-right: 6px; } .nebar i { width: 1px; height: 20px; background: var(--g7); margin: 0 4px; }
 .nebar button { height: 30px; padding: 0 11px; border: 0; border-radius: calc(8px * var(--rk, 1)); background: transparent; color: var(--ink); font: inherit; cursor: pointer; } .nebar button:hover:not(:disabled) { background: var(--g6); } .nebar button:disabled { opacity: .35; cursor: default; } .nebar button.pri { background: var(--acc); color: var(--on-acc); }
 body.ne-on .doctab { top: 62px; }
+.pro-danger { background: #3a1517 !important; color: #ff8b8b !important; border: 1px solid #6a2428 !important; } .pro-danger:hover { background: #4a1a1d !important; } .pplive .pp.me { cursor: pointer; }

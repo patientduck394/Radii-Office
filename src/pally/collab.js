@@ -69,12 +69,13 @@
       } else if (m.t === 'ops') applyOps(m.ops);
       else if (m.t === 'people') { people = m.people; drawPeople(); Object.keys(cursors).forEach(function (t) { if (!people.some(function (p) { return p.tab === t; })) { cursors[t].n.remove(); delete cursors[t]; } }); }
       else if (m.t === 'cur') showCursor(m);
+      else if (m.t === 'stopped') { left(); toast('The owner stopped sharing this design. Your copy stays here!'); }
     };
     s.onclose = function () { if (ws !== s) return; clearInterval(poll); if (!opened && retry > 2) { toast('Could not open that design. Is the link right?'); return; } document.body.classList.remove('live'); retry++; setTimeout(function () { if (link && ws === s) connect(link.id, link.key); }, Math.min(8000, 800 * retry)); };
   }
   function drawPeople() {
     var host = $('pplive'); if (!host) return; host.innerHTML = '';
-    people.forEach(function (p) { var a = el('span', 'pp' + (p.tab === you ? ' me' : ''), esc((p.name || '?').trim()[0] || '?').toUpperCase()); a.style.setProperty('--c', p.color); a.title = p.name + (p.tab === you ? ' (you)' : '') + (p.role === 'view' ? ', watching' : ''); host.appendChild(a); });
+    people.forEach(function (p) { var a = el('span', 'pp' + (p.tab === you ? ' me' : ''), esc((p.name || '?').trim()[0] || '?').toUpperCase()); a.style.setProperty('--c', p.color); a.title = p.name + (p.tab === you ? ' (you, click to change your name)' : '') + (p.role === 'view' ? ', watching' : ''); if (p.tab === you) a.onclick = function (e) { e.stopPropagation(); namePanel(a); }; host.appendChild(a); });
   }
   function showCursor(m) {
     var page = $('page'); if (!page) return; var c = cursors[m.tab];
@@ -86,6 +87,27 @@
     curT = setTimeout(function () { curT = 0; }, 60); ws.send(JSON.stringify({ t: 'cur', i: d.cur, x: Math.round((e.clientX - r.left) / r.width * pg.w), y: Math.round((e.clientY - r.top) / r.height * pg.h) }));
   });
 
+  /* ----- leaving a shared design, and your name ----- */
+  function left() {
+    var old = ws; link = null; role = ''; people = []; clearInterval(poll); ws = null; if (old) { try { old.close(); } catch (e) { } }
+    document.body.classList.remove('live', 'viewonly'); Object.keys(cursors).forEach(function (t) { cursors[t].n.remove(); delete cursors[t]; }); drawPeople();
+    try { if (/^#\/[dv]\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+  }
+  function stopSharing() {
+    if (!link || !link.edit) { toast('Only the person with the edit link can stop sharing!'); return Promise.resolve(); }
+    return fetch(CLOUD + '/api/stop', { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'pally' }, body: JSON.stringify({ id: link.id, key: link.edit }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Failed'); return j; }); }).then(function () { left(); toast('Stopped sharing! The links do not work anymore, and your design stays here!'); }).catch(function (e) { toast(e.message || 'That did not work!'); });
+  }
+  function rename(n) {
+    n = (n || '').trim().slice(0, 24) || 'Guest'; myName = n; try { localStorage.setItem('pally_name', n); } catch (e) { }
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'name', name: n })); toast('Your name is now ' + n + '!');
+  }
+  function namePanel(anchor) {
+    var X = window.PallyPro; if (!X) return;
+    X.open(anchor, '<h5>Your name</h5><p class="pro-none" style="margin-top:0">This is what people see next to your pointer when you work together!</p><label>Name<input type="text" id="mynm" maxlength="24" value="' + esc(myName || '') + '" placeholder="Guest"></label><button class="pro-go" id="mynb">Save name</button>', function (p) {
+      var i = p.querySelector('#mynm'), go = function () { rename(i.value); var q = document.querySelector('.pro-pop'); if (q) q.classList.add('out'); }; p.querySelector('#mynb').onclick = go; i.onkeydown = function (e) { if (e.key === 'Enter') go(); }; setTimeout(function () { i.focus(); i.select(); }, 60);
+    });
+  }
+
   /* ----- sharing ----- */
   function askName() { return new Promise(function (ok) { if (myName) return ok(); var n = prompt('What should your collaborators call you?', ''); myName = (n || 'Guest').trim().slice(0, 24) || 'Guest'; try { localStorage.setItem('pally_name', myName); } catch (e) { } ok(); }); }
   function base() { return ON_CLOUD ? location.origin + '/app.html' : 'https://pally.radii-office.com/app.html'; }
@@ -93,7 +115,9 @@
     var X = window.PallyPro;
     function show(l) {
       var edit = base() + '#/d/' + l.id + '.' + l.edit, view = base() + '#/v/' + l.id + '.' + l.view;
-      X.open(anchor, '<h5>Share live</h5><p class="pro-none" style="margin-top:0">Anyone with a link can open this design. Keep the edit link for people you trust!</p><label>Can edit<input type="text" readonly value="' + edit + '" id="ce"></label><button class="pro-go" data-c="ce">Copy edit link</button><label>Can watch<input type="text" readonly value="' + view + '" id="cv"></label><div class="pro-row"><button data-c="cv">Copy view link</button></div>', function (p) {
+      X.open(anchor, '<h5>Share live</h5><p class="pro-none" style="margin-top:0">Anyone with a link can open this design. Keep the edit link for people you trust!</p><label>Can edit<input type="text" readonly value="' + edit + '" id="ce"></label><button class="pro-go" data-c="ce">Copy edit link</button><label>Can watch<input type="text" readonly value="' + view + '" id="cv"></label><div class="pro-row"><button data-c="cv">Copy view link</button></div><label>Your name<input type="text" id="mynm" maxlength="24" value="' + esc(myName || '') + '" placeholder="Guest"></label><div class="pro-row"><button id="mynb">Change name</button><button class="pro-danger" id="stpb">Stop sharing</button></div>', function (p) {
+        p.querySelector('#mynb').onclick = function () { rename(p.querySelector('#mynm').value); }; p.querySelector('#mynm').onkeydown = function (e) { if (e.key === 'Enter') rename(e.target.value); };
+        p.querySelector('#stpb').onclick = function () { var b = p.querySelector('#stpb'); if (b.dataset.sure) { stopSharing(); var q = document.querySelector('.pro-pop'); if (q) q.classList.add('out'); } else { b.dataset.sure = '1'; b.textContent = 'Really stop? Click again'; setTimeout(function () { if (b) { delete b.dataset.sure; b.textContent = 'Stop sharing'; } }, 4000); } };
         p.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { var v = p.querySelector('#' + b.dataset.c).value; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast('Link copied!'); }, function () { p.querySelector('#' + b.dataset.c).select(); toast('Press Ctrl C to copy!'); }); }; });
         p.querySelectorAll('input[type=text]').forEach(function (i) { i.onfocus = function () { i.select(); }; });
       });
@@ -120,5 +144,5 @@
   }
   window.addEventListener('hashchange', fromHash);
   setTimeout(fromHash, 60);
-  window.PallyLive = { share: share };
+    window.PallyLive = { share: share, stop: stopSharing, rename: rename, namePanel: namePanel, isShared: function () { return !!(link && link.edit); } };
 })();
