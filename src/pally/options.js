@@ -36,6 +36,6 @@
   var zi = document.querySelector('.zinfo'); var units = 'px'; try { units = localStorage.getItem('pally_units') || 'px'; } catch (e) { }
   var UN = { px: 1, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, pt: 96 / 72 };
   if (zi) { var us = el('select', 'ounits'); us.title = 'Units'; us.innerHTML = Object.keys(UN).map(function (k) { return '<option' + (k === units ? ' selected' : '') + '>' + k + '</option>'; }).join(''); zi.parentNode.insertBefore(us, zi); us.onchange = function () { units = us.value; try { localStorage.setItem('pally_units', units); } catch (e) { } paint(); };
-    var paint = function () { var d = P.doc(), p = d.pages[d.cur]; if (!p) return; var k = UN[units], f = function (v) { return units === 'px' ? Math.round(v) : (v / k).toFixed(units === 'in' ? 2 : 1); }; zi.textContent = f(p.w) + ' × ' + f(p.h) + ' ' + units + ' · RGB Color · 8 bit · Page ' + (d.cur + 1) + ' of ' + d.pages.length; }; setInterval(paint, 400); paint(); }
+    var paint = function () { var d = P.doc(), p = d.pages[d.cur]; if (!p) return; var k = UN[units], f = function (v) { return units === 'px' ? Math.round(v) : (v / k).toFixed(units === 'in' ? 2 : 1); }; zi.textContent = p.wb ? 'Whiteboard · endless canvas' : f(p.w) + ' × ' + f(p.h) + ' ' + units + ' · RGB Color · 8 bit · ' + (p.sl ? 'Slide ' : 'Page ') + (d.cur + 1) + ' of ' + d.pages.length; }; setInterval(paint, 400); paint(); }
   apply();
 })();

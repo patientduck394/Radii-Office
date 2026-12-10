@@ -1,0 +1,24 @@
+/* Whiteboard and Slides */
+body.wb #page { background: transparent !important; box-shadow: none !important; outline: 0 !important; border-radius: 0 !important; }
+body.wb #work { background-image: radial-gradient(rgba(140, 140, 150, .38) 1px, transparent 1.3px); background-size: 28px 28px; }
+body.wb #resize, body.wb #irs, body.wb .doctab i { }
+body.wb #resize { display: none; }
+.slbar { display: none; position: absolute; z-index: 36; top: 12px; left: 50%; transform: translateX(-50%); align-items: center; gap: 4px; padding: 5px; border: 1px solid var(--g7); border-radius: calc(14px * var(--rk, 1)); background: var(--g3); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); font: 600 12.5px Inter, system-ui, sans-serif; color: var(--ink); animation: thmIn .35s var(--ease) both; }
+body.sl .slbar { display: flex; } .slbar i { width: 1px; height: 20px; background: var(--g7); margin: 0 4px; } .slbar em { font-style: normal; color: var(--g13); padding: 0 10px 0 6px; font-weight: 600; }
+.slbar button { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border: 0; border-radius: calc(9px * var(--rk, 1)); background: transparent; color: var(--ink); font: inherit; cursor: pointer; transition: background .2s, color .2s; } .slbar button:hover { background: var(--g6); } #slpres { background: var(--acc); color: var(--on-acc); } #slpres:hover { background: var(--acc-hi); }
+body.sl .doctab { top: 12px; }
+/* the slide strip */
+body.sl #pages { display: flex !important; align-items: center; gap: 12px; height: 124px; padding: 10px 16px; background: var(--g3); border-top: 1px solid var(--g7); overflow-x: auto; overflow-y: hidden; border-radius: 0 0 calc(18px * var(--rk, 1)) calc(18px * var(--rk, 1)); }
+body.sl #pages .pg { position: relative; flex: none; width: 150px; height: 84px; padding: 0; border: 2px solid var(--g7); border-radius: calc(10px * var(--rk, 1)); background: var(--g1); overflow: hidden; cursor: pointer; transition: border-color .2s, transform .2s; } body.sl #pages .pg:hover { transform: translateY(-2px); } body.sl #pages .pg.on { border-color: var(--acc); }
+body.sl #pages .pg canvas { display: block; width: 100%; height: 100%; object-fit: contain; } body.sl #pages .pg .n { position: absolute; left: 6px; bottom: 5px; padding: 1px 7px; border-radius: 6px; background: rgba(0, 0, 0, .6); color: #fff; font: 700 11px Inter, sans-serif; }
+body.sl #pages .pg .x { position: absolute; top: 4px; width: 22px; height: 22px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 7px; background: rgba(0, 0, 0, .6); color: #fff; opacity: 0; cursor: pointer; transition: opacity .2s; } body.sl #pages .pg .x svg { width: 12px; height: 12px; } body.sl #pages .pg .x.dup { right: 30px; } body.sl #pages .pg .x:not(.dup) { right: 4px; } body.sl #pages .pg:hover .x { opacity: 1; }
+body.sl #pages .addpg { flex: none; width: 84px; height: 84px; display: grid; place-items: center; border: 2px dashed var(--g9); border-radius: calc(10px * var(--rk, 1)); background: transparent; color: var(--g13); cursor: pointer; } body.sl #pages .addpg:hover { border-color: var(--acc); color: var(--acc); } body.sl #pages .addpg svg { width: 22px; height: 22px; }
+/* popovers */
+.slscope { margin: 6px 0 10px; } .slsw { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; width: 288px; } .slsw button { aspect-ratio: 1; border: 2px solid var(--g8); border-radius: 9px; cursor: pointer; transition: transform .15s, border-color .15s; } .slsw button:hover { transform: scale(1.1); border-color: var(--acc); }
+.slcust { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; } .slcust input { width: 56px; height: 28px; padding: 0; border: 1px solid var(--g9); border-radius: 8px; background: none; }
+/* present mode */
+.present { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #000; cursor: pointer; }
+.present canvas { display: block; background: #fff; opacity: 0; } .present canvas.in { animation: plIn .45s var(--ease) both; } @keyframes plIn { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+.present .plc { position: absolute; right: 18px; bottom: 14px; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; font: 600 13px Inter, sans-serif; opacity: .0; transition: opacity .3s; } .present:hover .plc { opacity: 1; }
+.present .plx { position: absolute; right: 16px; top: 12px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font-size: 24px; cursor: pointer; opacity: 0; transition: opacity .3s; } .present:hover .plx { opacity: 1; }
+body.sl #pages .pg .n { top: auto; right: auto; height: auto; width: auto; min-width: 0; line-height: 1.4; }
