@@ -99,6 +99,7 @@
     } else if (e.type === 'image') {
       n.innerHTML = '<img alt="" draggable="false" src="' + (IMG[e.img] || '') + '" style="' + (e.filter ? 'filter:' + PL.filterCss(e.filter) + ';' : '') + 'border-radius:' + (e.radius || 0) + 'px">';
     }
+    if (e.type === 'chip' && PL.chipDom) { PL.chipDom(n, e, paintEl); return n; }
     if (e.type !== 'text' && PL.hasFxs && PL.hasFxs(e)) {
       var imgs = {}, ci = PL.imgCache && e.type === 'image' && PL.imgCache[e.img]; if (ci && ci.im && ci.im.complete) imgs[e.id] = ci.im;
       if (e.type === 'shape' || imgs[e.id]) { n.innerHTML = ''; n.appendChild(PL.fxCanvas(e, imgs)); }
@@ -346,6 +347,12 @@
       ibtn(g3, 'sliders', 'Spacing', function (btn) { popFor(btn, function (m) { slider(m, 'Letters', -10, 40, 0.5, e.ls || 0, function (v, c) { setProps({ ls: v }, !c); }); slider(m, 'Lines', 0.7, 2.4, 0.05, e.lh || 1.2, function (v, c) { setProps({ lh: v }, !c); }); }); });
       ibtn(g3, 'gradient', 'Gradient text', function (btn) { popFor(btn, function (m) { var c = typeof e.color === 'object' ? e.color : { a: 90, c1: '#7c5cff', c2: '#00d4ff' }; gradRows(m, c, function (v, ok) { setProps({ color: v }, !ok); }, 'color'); }); });
     }
+    if (kind === 'chip') {
+      var gch = grp(), dbtn = el('button', 'btn pri', 'Disassemble'); dbtn.type = 'button'; dbtn.title = 'Break this chip into pieces you can move and change'; dbtn.addEventListener('click', function () { if (window.PallyChip) PallyChip.disassemble(); });
+      var ebtn = el('button', 'btn', 'Edit words'); ebtn.type = 'button'; ebtn.addEventListener('click', function () { if (window.PallyChip) PallyChip.editText(ebtn); });
+      var sbtn = el('button', 'btn', 'Change style'); sbtn.type = 'button'; sbtn.addEventListener('click', function () { if (window.PallyChip) PallyChip.restyle(); });
+      gch.appendChild(dbtn); gch.appendChild(ebtn); gch.appendChild(sbtn);
+    }
     if (kind === 'shape') {
       var g4 = grp(); g4.appendChild(el('span', 'lab', 'Fill')); colorIn(g4, typeof e.fill === 'string' ? e.fill : (e.fill && e.fill.c1) || '#7c5cff', function (v, c) { setProps({ fill: v }, !c); }, 'Fill color');
       ibtn(g4, 'gradient', 'Gradient fill', function (btn) { popFor(btn, function (m) { var c = e.fill && typeof e.fill === 'object' ? e.fill : { a: 135, c1: '#7c5cff', c2: '#00d4ff' }; gradRows(m, c, function (v, ok) { setProps({ fill: v }, !ok); }, 'fill'); }); });
@@ -464,7 +471,7 @@
     var box = $('layers'); if (!box) return; box.textContent = ''; var p = pg();
     if (!p.els.length) box.appendChild(el('p', '', '<span style="color:var(--dim)">Nothing on this page yet.</span>'));
     p.els.slice().reverse().forEach(function (e) { var r = el('div', 'layer' + (sel.indexOf(e.id) >= 0 ? ' on' : '')), th = el('span', 'thumb', e.type === 'text' ? 'T' : e.type === 'image' ? '' : ''); if (e.type === 'image' && IMG[e.img]) th.innerHTML = '<img alt="" src="' + IMG[e.img] + '" style="width:100%;height:100%;object-fit:cover;border-radius:6px">'; if (e.type === 'shape') th.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="' + PL.SHAPES[e.shape].d(20, 20, 4) + '" transform="translate(2 2)" fill="' + (typeof e.fill === 'string' ? e.fill : (e.fill && e.fill.c1) || '#7c5cff') + '"/></svg>';
-      var nm = el('span', 'nm', esc(e.type === 'text' ? e.text.slice(0, 28) : e.type === 'image' ? 'Picture' : PL.SHAPES[e.shape].name)); nm.addEventListener('click', function (ev) { sel = ev.shiftKey ? sel.concat(e.id) : [e.id]; drawSel(); drawBar(); renderLayers(); });
+      var nm = el('span', 'nm', esc(e.type === 'text' ? e.text.slice(0, 28) : e.type === 'image' ? 'Picture' : e.type === 'chip' ? (e.name || 'Chip') : (PL.SHAPES[e.shape] || { name: 'Shape' }).name)); nm.addEventListener('click', function (ev) { sel = ev.shiftKey ? sel.concat(e.id) : [e.id]; drawSel(); drawBar(); renderLayers(); });
       var eye = el('button', 'ib sm', ico(e.hidden ? 'eyeoff' : 'eye')); eye.type = 'button'; eye.title = 'Show or hide'; eye.addEventListener('click', function () { e.hidden = !e.hidden; drawPage(); drawSel(); renderLayers(); commit(); });
       var lk = el('button', 'ib sm' + (e.locked ? ' on' : ''), ico(e.locked ? 'lock' : 'unlock')); lk.type = 'button'; lk.title = 'Lock'; lk.addEventListener('click', function () { e.locked = !e.locked; drawPage(); drawSel(); renderLayers(); commit(); });
       r.append(th, nm, eye, lk); box.appendChild(r); });

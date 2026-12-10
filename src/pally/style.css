@@ -121,3 +121,4 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
 .ghint { margin: 0 0 10px; font-size: 11.5px; line-height: 1.4; color: var(--dim); }
 .gn.gr { border-radius: 4px; transform: rotate(45deg); background: #fff; width: 15px; height: 15px; margin: -7px 0 0 -7px; border-width: 3px; }
 .gkind { display: flex; gap: 6px; margin: 4px 0 10px; } .gkind button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; height: 32px; border: 1px solid var(--g8, #3a3a40); border-radius: 9px; background: transparent; color: var(--ink); font: 600 12.5px Inter, sans-serif; cursor: pointer; } .gkind button svg { width: 17px; height: 17px; } .gkind button.on { background: var(--acc-soft, rgba(255, 138, 31, .14)); border-color: var(--acc, #ff8a1f); color: var(--acc, #ff8a1f); }
+.cp { position: absolute; user-select: none; transform-origin: 50% 50%; } .cp.ptxt { white-space: pre; } .el.chip { overflow: visible; }

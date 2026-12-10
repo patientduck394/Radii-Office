@@ -7,7 +7,7 @@
      KDText.cached(text, opts)            -> the picture if it is already made (and starts making it if not) */
 (function () {
   'use strict';
-  var KT = window.KDText = { ENGINE: '/waterflow/keydown-engine.js' }, loading = null, cache = new Map(), pending = new Map(), subs = [];
+  var KT = window.KDText = { ENGINE: (/^(radii-office\.com|www\.radii-office\.com|radii-office\.pages\.dev|localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : 'https://radii-office.com') + '/waterflow/keydown-engine.js' }, loading = null, cache = new Map(), pending = new Map(), subs = [];
   KT.onReady = function (fn) { subs.push(fn); };
   KT.ready = function () {
     if (window.Keydown && window.Keydown.render) return Promise.resolve();

@@ -83,6 +83,7 @@
     ctx.save();
     ctx.translate(e.x + e.w / 2, e.y + e.h / 2); ctx.rotate(rad(e.rot || 0)); if (e.flipX || e.flipY) ctx.scale(e.flipX ? -1 : 1, e.flipY ? -1 : 1); ctx.translate(-e.w / 2, -e.h / 2);
     ctx.globalAlpha = e.opacity == null ? 1 : e.opacity; if (PL.fxBlur) PL.fxBlur(ctx, e); if (e.blend && e.blend !== 'normal') ctx.globalCompositeOperation = e.blend;
+    if (e.type === 'chip' && PL.chipDraw) { PL.chipDraw(ctx, e, imgs, drawEl); ctx.restore(); return; }
     if (e.type !== 'text' && PL.hasFxs && PL.hasFxs(e) && PL.fxStackDraw) { PL.fxStackDraw(ctx, e, imgs, drawEl); ctx.restore(); return; }
     if (e.shadow) { ctx.shadowColor = e.shadow.c; ctx.shadowBlur = e.shadow.b; ctx.shadowOffsetX = e.shadow.x; ctx.shadowOffsetY = e.shadow.y; }
     if (e.type === 'shape') {
