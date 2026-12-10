@@ -1,3 +1,0 @@
-Pally uses one third-party file:
-
-pally/clipper.js - Clipper 6.4.2 by Angus Johnson (JavaScript translation by Timo), Boost Software License 1.0, full text in pally/clipper-LICENSE.txt and at the top of clipper.js. Everything else in Pally is Unlicense / CC0.
