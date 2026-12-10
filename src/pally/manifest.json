@@ -4,8 +4,8 @@
  "description": "A free design studio in your browser.",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#14161f",
- "theme_color": "#ffffff",
+ "background_color": "#050505",
+ "theme_color": "#050505",
  "icons": [
   {
    "src": "favicon.svg",
@@ -22,6 +22,12 @@
    "src": "icon-512.png",
    "sizes": "512x512",
    "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
   }
  ]
 }
