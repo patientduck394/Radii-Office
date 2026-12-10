@@ -901,3 +901,9 @@
 mark.an-hl.an-s-ink { color: color-mix(in srgb, var(--hl-c) 78%, #ffffff) !important; font-weight: 700 !important; background: none !important; }
 /* Gel Sorbet on dark pages: the fade would leave dark ink on a dark page, so the chip keeps a colored body from top to bottom */
 .gel-sorbet-chip { background: linear-gradient(180deg, var(--sb-t) 0%, var(--sb-d) 100%) !important; }
+
+/* The Gel Bubble-feel chips on dark pages: keep a colored body from top to bottom so the dark ink stays readable */
+.gel-sweep-chip { background: linear-gradient(90deg, var(--sw-t) 0%, var(--sw-d) 100%) !important; }
+.gel-candy-chip { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0 5px, rgba(255, 255, 255, 0.001) 5px 10px), linear-gradient(180deg, var(--cd-t) 0%, var(--cd-d) 100%) !important; }
+.gel-dotty-chip { background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.55) 0 1.5px, rgba(255, 255, 255, 0.001) 2px) 0 0 / 7px 7px, linear-gradient(180deg, var(--dt-t) 0%, var(--dt-d) 100%) !important; }
+.gel-cushion-chip { background: linear-gradient(180deg, var(--cu-t) 0%, var(--cu-d) 100%) !important; }
