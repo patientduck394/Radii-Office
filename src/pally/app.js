@@ -177,8 +177,20 @@
   // ---------- pointer work: move, resize, rotate, marquee ----------
   function pt(ev) { var r = $('page').getBoundingClientRect(); return { x: (ev.clientX - r.left) / Z, y: (ev.clientY - r.top) / Z }; }
   function drag(onMove, onEnd) { dragging = true; var mv = function (e) { onMove(e); }, up = function (e) { dragging = false; document.removeEventListener('pointermove', mv, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); try { if (onEnd) onEnd(e); } finally { guidesShow([]); } }; document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true); }
+  /* the corner points of an element in page coordinates (path nodes for paths, box corners for everything else) */
+  PL.vertsOf = function (e) {
+    var r = (e.rot || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), fx = e.flipX ? -1 : 1, fy = e.flipY ? -1 : 1, cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+    var L = e.type === 'shape' && e.pn && !e.subs ? e.pn.map(function (n) { return [n[0] * e.w - e.w / 2, n[1] * e.h - e.h / 2]; }) : [[-e.w / 2, -e.h / 2], [e.w / 2, -e.h / 2], [e.w / 2, e.h / 2], [-e.w / 2, e.h / 2]];
+    return L.map(function (q) { var x = q[0] * fx, y = q[1] * fy; return [cx + x * c - y * s, cy + x * s + y * c]; });
+  };
   function snapMove(list, dx, dy, start) {
     if (window.PallyNoSnap) return [dx, dy];
+    /* corner to corner first: a point of what you drag lands exactly on a point of another shape, so two shapes meet with no gap */
+    var pgx = pg(), thrP = 8 / Z, mineV = [], theirV = [];
+    list.forEach(function (e) { PL.vertsOf(e).forEach(function (q) { mineV.push(q); }); });
+    pgx.els.forEach(function (o) { if (sel.indexOf(o.id) >= 0 || o.hidden || o.type === 'adjust') return; PL.vertsOf(o).forEach(function (q) { theirV.push(q); }); });
+    var bestP = null; mineV.forEach(function (m) { theirV.forEach(function (t) { var ex = t[0] - (m[0] + dx), ey = t[1] - (m[1] + dy), d = Math.hypot(ex, ey); if (d < thrP && (!bestP || d < bestP.d)) bestP = { d: d, ex: ex, ey: ey, t: t }; }); });
+    if (bestP) { guidesShow([['v', bestP.t[0]], ['h', bestP.t[1]]]); return [dx + bestP.ex, dy + bestP.ey]; }
     var p = pg(), thr = 6 / Z, b = { x: start.x + dx, y: start.y + dy, w: start.w, h: start.h }, xs = [], ys = [], lines = [];
     xs.push(0, p.w / 2, p.w); ys.push(0, p.h / 2, p.h);
     p.els.forEach(function (o) { if (sel.indexOf(o.id) >= 0 || o.hidden) return; xs.push(o.x, o.x + o.w / 2, o.x + o.w); ys.push(o.y, o.y + o.h / 2, o.y + o.h); });

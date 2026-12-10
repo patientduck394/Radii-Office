@@ -40,6 +40,11 @@
   function boolOp(op) {
     var l = X.sels().filter(function (e) { return e.type !== 'text'; }); if (l.length < 2) { X.toast('Pick two or more shapes!'); return; }
     var d = P.doc(), pg = d.pages[d.cur], order = pg.els; l.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+    if (window.PallyBool && l.every(function (e) { return e.type === 'shape'; })) {
+      var ne0 = null; try { ne0 = PallyBool.apply(op, l); } catch (err) { ne0 = null; }
+      if (ne0 && ne0.empty) { X.toast('Nothing is left of those shapes!'); return; }
+      if (ne0) { var ids0 = l.map(function (e) { return e.id; }), at = Math.max.apply(null, l.map(function (e) { return pg.els.indexOf(e); })) - (l.length - 1); pg.els = pg.els.filter(function (e) { return ids0.indexOf(e.id) < 0; }); pg.els.splice(Math.max(0, Math.min(at, pg.els.length)), 0, ne0); P.drawPage(); P.select([ne0.id]); P.commit(); X.toast(op[0].toUpperCase() + op.slice(1) + ' done! It is still a path!'); return; }
+    }
     var b = X.bbox(l), pad = 2, W = Math.ceil(b.w + pad * 2), H = Math.ceil(b.h + pad * 2);
     var out = document.createElement('canvas'); out.width = W; out.height = H; var cx = out.getContext('2d');
     var chain = Promise.resolve(); var first = true;

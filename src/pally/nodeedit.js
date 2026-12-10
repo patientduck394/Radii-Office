@@ -132,6 +132,10 @@
     guides = []; if (e.altKey) return pos; var k = scale() || 1, tol = 8 / k, p = pg(), xs = [0, p.w / 2, p.w], ys = [0, p.h / 2, p.h], x = pos.x, y = pos.y;
     nodes.forEach(function (n, i) { if (skip.indexOf(i) < 0) { xs.push(n.x); ys.push(n.y); } });
     p.els.forEach(function (o) { if (o === el || o.hidden || o.type === 'adjust') return; xs.push(o.x, o.x + o.w / 2, o.x + o.w); ys.push(o.y, o.y + o.h / 2, o.y + o.h); });
+    /* a point of another shape wins: the node lands exactly on it */
+    var bestPt = null; p.els.forEach(function (o) { if (o === el || o.hidden || o.type === 'adjust' || !PL.vertsOf) return; PL.vertsOf(o).forEach(function (q) { var d = Math.hypot(q[0] - pos.x, q[1] - pos.y); if (d < tol && (!bestPt || d < bestPt.d)) bestPt = { d: d, q: q }; }); });
+    nodes.forEach(function (n, i) { if (skip.indexOf(i) < 0) { var d = Math.hypot(n.x - pos.x, n.y - pos.y); if (d < tol && (!bestPt || d < bestPt.d)) bestPt = { d: d, q: [n.x, n.y] }; } });
+    if (bestPt) { guides.push({ v: bestPt.q[0] }, { h: bestPt.q[1] }); return { x: bestPt.q[0], y: bestPt.q[1] }; }
     var bx = null, by = null, dx = tol, dy = tol; xs.forEach(function (v) { var d = Math.abs(v - x); if (d < dx) { dx = d; bx = v; } }); ys.forEach(function (v) { var d = Math.abs(v - y); if (d < dy) { dy = d; by = v; } });
     if (bx != null) { x = bx; guides.push({ v: bx }); } if (by != null) { y = by; guides.push({ h: by }); } return { x: x, y: y };
   }

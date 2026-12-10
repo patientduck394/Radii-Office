@@ -48,7 +48,7 @@
       parts.shift(); var atIdx = head.indexOf(' at '), pre = atIdx >= 0 ? head.slice(0, atIdx) : (/^at\b/.test(head) ? '' : head), pos = atIdx >= 0 ? head.slice(atIdx + 4) : (/^at\b/.test(head) ? head.slice(3) : '');
       if (/circle/.test(pre)) shape = 'circle'; var kw = /(closest-side|closest-corner|farthest-side|farthest-corner)/.exec(pre); if (kw) size = kw[1];
       var lens = pre.match(/[\d.]+(px|%)/g); if (lens) { rx = /%/.test(lens[0]) ? parseFloat(lens[0]) / 100 * w : parseFloat(lens[0]); ry = lens[1] ? (/%/.test(lens[1]) ? parseFloat(lens[1]) / 100 * h : parseFloat(lens[1])) : (shape === 'circle' ? rx : rx); if (!lens[1] && shape !== 'circle') ry = rx; }
-      if (pos.trim()) { var pt = pos.trim().split(/\s+/), nm = { left: '0%', center: '50%', right: '100%', top: '0%', bottom: '100%' }; var X = nm[pt[0]] || pt[0], Y = pt[1] ? (nm[pt[1]] || pt[1]) : '50%'; if ((pt[0] === 'top' || pt[0] === 'bottom') && pt[1]) { Y = nm[pt[0]]; X = nm[pt[1]] || pt[1]; } cx = /%$/.test(X) ? parseFloat(X) / 100 * w : parseFloat(X); cy = /%$/.test(Y) ? parseFloat(Y) / 100 * h : parseFloat(Y); }
+      if (pos.trim()) { var pt = splitTop(pos.trim(), ' ').filter(Boolean), nm = { left: '0%', center: '50%', right: '100%', top: '0%', bottom: '100%' }; var X = nm[pt[0]] || pt[0], Y = pt[1] ? (nm[pt[1]] || pt[1]) : '50%'; if ((pt[0] === 'top' || pt[0] === 'bottom') && pt[1]) { Y = nm[pt[0]]; X = nm[pt[1]] || pt[1]; } cx = dimOf(X, w); cy = dimOf(Y, h); }
     }
     if (rx == null) {
       var l = cx, rr = w - cx, t = cy, b = h - cy, cs2 = Math.min(l, rr), cs3 = Math.min(t, b), fs = Math.max(l, rr), fs2 = Math.max(t, b);
@@ -194,6 +194,30 @@
     if (cssP) return cssP; var KT = window.KDText, base = (KT && KT.ENGINE ? KT.ENGINE.replace(/\/waterflow\/keydown-engine\.js.*$/, '') : '');
     cssP = new Promise(function (ok) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + '/keydown.css?v=1'; l.onload = function () { ok(); }; l.onerror = function () { ok(); }; document.head.appendChild(l); setTimeout(ok, 4000); }); return cssP;
   }
+  /* The chip as the real CSS draws it: every element of the style is copied with the browser's own computed styles (and its ::before / ::after as real elements),
+     text is made see-through (the chip's own text sits on top), and the result is turned into a picture. Nothing about the CSS is rewritten. */
+  var EXACT_M = 24, EXACT_S = 3;
+  function inlineStyle(from, to, pseudo) {
+    var cs = getComputedStyle(from, pseudo || null), css = ''; for (var i = 0; i < cs.length; i++) { var n = cs[i]; css += n + ':' + cs.getPropertyValue(n) + ';'; } to.setAttribute('style', css);
+  }
+  function cloneExact(el) {
+    var c = el.cloneNode(false); if (c.nodeType !== 1) return c; inlineStyle(el, c);
+    ['::before', '::after'].forEach(function (ps) {
+      var pcs = getComputedStyle(el, ps), ct = pcs.content; if (!ct || ct === 'none' || ct === 'normal') return;
+      var sp = document.createElement('span'); inlineStyle(el, sp, ps); var txt = /^["']/.test(ct) ? ct.slice(1, -1) : ''; if (txt && txt !== '\\201C') sp.textContent = ''; sp.setAttribute('data-ps', ps); if (ps === '::before') c.insertBefore(sp, c.firstChild); else c.appendChild(sp);
+    });
+    [].forEach.call(el.childNodes, function (n) { if (n.nodeType === 1) c.appendChild(cloneExact(n)); else if (n.nodeType === 3) c.appendChild(document.createTextNode(n.textContent)); });
+    var st = c.getAttribute('style') + 'color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;visibility:visible;'; c.setAttribute('style', st); return c;
+  }
+  function exactSvg(root, rr) {
+    var m = EXACT_M, w = Math.ceil(rr.width + m * 2), h = Math.ceil(rr.height + m * 2), c = cloneExact(root), s = c.getAttribute('style') + 'margin:0;position:absolute;left:' + m + 'px;top:' + m + 'px;'; c.setAttribute('style', s);
+    var wrap = document.createElementNS('http://www.w3.org/1999/xhtml', 'div'); wrap.setAttribute('style', 'position:relative;width:' + w + 'px;height:' + h + 'px;'); wrap.appendChild(c);
+    var xml = new XMLSerializer().serializeToString(wrap);
+    return { w: w, h: h, m: m, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + w * EXACT_S + '" height="' + h * EXACT_S + '" viewBox="0 0 ' + w + ' ' + h + '"><foreignObject width="100%" height="100%">' + xml + '</foreignObject></svg>' };
+  }
+  function rasterSvg(o) {
+    return new Promise(function (ok) { var im = new Image(); im.onload = function () { try { var cv = document.createElement('canvas'); cv.width = o.w * EXACT_S; cv.height = o.h * EXACT_S; cv.getContext('2d').drawImage(im, 0, 0); ok(cv.toDataURL('image/png')); } catch (e) { ok(null); } }; im.onerror = function () { ok(null); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(o.svg); });
+  }
   PL.kdSheet = kdSheet;
   PL.kdChip = function (code, text, opts) {
     opts = opts || {}; var KT = window.KDText; if (!KT) return Promise.reject(new Error('Keydown is not here'));
@@ -208,13 +232,13 @@
           [].forEach.call(el.childNodes, function (n) { if (n.nodeType === 3) { var tp = textPiece(n, root, getComputedStyle(el), { fill: textFill && el !== root ? textFill : null }); if (tp) { if (textFill) tp.color = textFill; var wv = tp.wave; delete tp.wave; parts.push(tp); if (wv) parts.push(wavePiece(tp.x + tp.w / 2 - (tp.w - Math.max(4, tp.size * 0.6)) / 2, tp.y + tp.h * 0.88, tp.w - Math.max(4, tp.size * 0.6), wv.color, wv.thick)); } } else if (n.nodeType === 1) walk(n); });
           pseudoPieces(el, '::after', root, notes).forEach(function (p) { parts.push(p); });
         };
-        walk(root);
-        var rootOpacity = px(getComputedStyle(root).opacity), pend = parts.filter(function (p) { return p._p; }); return Promise.all(pend.map(function (p) { return p._p.then(function (src) { delete p._p; if (src) p.src = src; else p._drop = true; }); })).then(function () { parts = parts.filter(function (p) { return !p._drop; }); return finish(); });
+        walk(root); var exact = null; try { exact = exactSvg(root, rr); } catch (xe) { exact = null; }
+        var rootOpacity = px(getComputedStyle(root).opacity), pend = parts.filter(function (p) { return p._p; }); var exactP = exact ? rasterSvg(exact) : Promise.resolve(null); return Promise.all(pend.map(function (p) { return p._p.then(function (src) { delete p._p; if (src) p.src = src; else p._drop = true; }); })).then(function () { parts = parts.filter(function (p) { return !p._drop; }); return exactP; }).then(function (src) { if (src && exact) exact.src = src; else exact = null; return finish(); });
         function finish() {
         if (!parts.length) throw new Error('That style has nothing to build a chip from');
         var shiftX = 0, shiftY = 0, mnx = 0, mny = 0, mxx = W0, mxy = H0; parts.forEach(function (p) { mnx = Math.min(mnx, p.x); mny = Math.min(mny, p.y); mxx = Math.max(mxx, p.x + p.w); mxy = Math.max(mxy, p.y + p.h); });
         if (mnx < -0.01 || mny < -0.01 || mxx > W0 + 0.01 || mxy > H0 + 0.01) { shiftX = mnx; shiftY = mny; parts.forEach(function (p) { p.x -= mnx; p.y -= mny; }); W0 = Math.round((mxx - mnx) * 100) / 100; H0 = Math.round((mxy - mny) * 100) / 100; }
-        var sc = opts.scale || 1.25, name = opts.name || 'Chip', e = PL.chipNew({ W0: W0, H0: H0, w: Math.round(W0 * sc), h: Math.round(H0 * sc), parts: parts, name: name, kd: { code: code, text: text || 'Aa', cls: root.className, notes: notes, off: [shiftX, shiftY], root: [rr.left, rr.top] } });
+        var sc = opts.scale || 1.25, name = opts.name || 'Chip', e = PL.chipNew({ W0: W0, H0: H0, w: Math.round(W0 * sc), h: Math.round(H0 * sc), parts: parts, name: name, kd: { code: code, text: text || 'Aa', cls: root.className, notes: notes, off: [shiftX, shiftY], root: [rr.left, rr.top], exact: exact ? { src: exact.src, x: -shiftX - exact.m, y: -shiftY - exact.m, w: exact.w, h: exact.h } : null } });
         if (rootOpacity && rootOpacity < 1) e.opacity = rootOpacity; return e; }
       } finally { stage.remove(); }
     });
