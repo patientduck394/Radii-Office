@@ -8,7 +8,7 @@
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function load() {
     return new Promise(function (ok, no) {
-      if (window.ClipperLib) return ok(); var s = document.createElement('script'); s.src = 'clipper.js?v=1'; s.onload = function () { window.ClipperLib ? ok() : no(new Error('Could not load the geometry code.')); }; s.onerror = function () { no(new Error('Could not load the geometry code. Are you online?')); }; document.head.appendChild(s);
+      if (window.ClipperLib) return ok(); var s = document.createElement('script'); s.src = 'clipper.js?v=2'; s.onload = function () { window.ClipperLib ? ok() : no(new Error('Could not load the geometry code.')); }; s.onerror = function () { no(new Error('Could not load the geometry code. Are you online?')); }; document.head.appendChild(s);
     });
   }
   function frame(e) { var r = (e.rot || 0) * Math.PI / 180; return { cx: e.x + e.w / 2, cy: e.y + e.h / 2, c: Math.cos(r), s: Math.sin(r), fx: e.flipX ? -1 : 1, fy: e.flipY ? -1 : 1 }; }
