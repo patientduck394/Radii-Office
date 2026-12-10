@@ -94,10 +94,10 @@
       var strokePaint = e.stroke; if (e.stroke && typeof e.stroke === 'object') { var sid = 's' + e.id; def += PL.svgGradDef(sid, e.stroke, e.w, e.h); strokePaint = 'url(#' + sid + ')'; }
       // the outline sits around the shape (outside the edge), and the fill is in front of it
       if (e.open) { out = e.sw > 0 && e.stroke ? '<path d="' + sd + '" fill="none" stroke="' + strokePaint + '" stroke-width="' + e.sw + '" stroke-linecap="round" stroke-linejoin="round"/>' : ''; fill = 'none'; } else
-      if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, mid = 'm' + e.id; out = '<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '"><rect x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '" fill="#fff"/><path d="' + sd + '" fill="#000"' + eo + '/></mask><path d="' + sd + '" fill="none" stroke="' + strokePaint + '" stroke-width="' + e.sw * 2 + '" stroke-linejoin="round" mask="url(#' + mid + ')"/>'; }
+      if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, mid = 'm' + e.id; out = '<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '"><rect x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '" fill="#fff"/><path d="' + sd + '" fill="#000"' + eo + '/></mask><path d="' + sd + '" fill="none" stroke="' + strokePaint + '" stroke-width="' + e.sw * 2 + '" stroke-linejoin="round"' + (e.dash ? ' stroke-dasharray="' + PL.dashArr(e).join(' ') + '"' + (e.dash === 'dotted' ? ' stroke-linecap="round"' : '') : '') + ' mask="url(#' + mid + ')"/>'; }
       n.innerHTML = '<svg width="' + e.w + '" height="' + e.h + '" viewBox="0 0 ' + e.w + ' ' + e.h + '" style="overflow:visible">' + def + out + '<path d="' + sd + '" fill="' + fill + '"' + eo + '/></svg>';
     } else if (e.type === 'image') {
-      n.innerHTML = '<img alt="" draggable="false" src="' + (IMG[e.img] || '') + '" style="' + (e.filter ? 'filter:' + PL.filterCss(e.filter) + ';' : '') + 'border-radius:' + (e.radius || 0) + 'px">';
+      n.innerHTML = '<img alt="" draggable="false" src="' + (e.src || IMG[e.img] || '') + '" style="' + (e.filter ? 'filter:' + PL.filterCss(e.filter) + ';' : '') + 'border-radius:' + (e.radius || 0) + 'px">';
     }
     if (e.type === 'chip' && PL.chipDom) { PL.chipDom(n, e, paintEl); return n; }
     if (e.type !== 'text' && PL.hasFxs && PL.hasFxs(e)) {

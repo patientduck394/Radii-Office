@@ -24,7 +24,7 @@
   var COLOR_RE = /^([a-zA-Z-]+\([^)]*\)|#[0-9a-fA-F]{3,8}|[a-zA-Z]+)\s*(.*)$/;
   /* ---- gradients ---- */
   function stopsOf(parts, len) {
-    var st = parts.map(function (p) { var m = COLOR_RE.exec(p.trim()); if (!m) return null; var pos = null; (m[2] || '').split(/\s+/).filter(Boolean).forEach(function (t, i) { if (i) return; if (/%$/.test(t)) pos = parseFloat(t) / 100; else if (/px$/.test(t)) pos = parseFloat(t) / (len || 1); }); return [pos, css(m[1])]; }).filter(Boolean);
+    var st = parts.map(function (p) { var m = COLOR_RE.exec(p.trim()); if (!m) return null; var pos = null; (m[2] || '').split(/\s+/).filter(Boolean).forEach(function (t, i) { if (i) return; if (/%$/.test(t)) pos = parseFloat(t) / 100; else if (/px$/.test(t)) pos = parseFloat(t) / (len || 1); }); if (pos != null && !isFinite(pos)) pos = null; return [pos, css(m[1])]; }).filter(Boolean);
     if (st.length < 2) return null; if (st[0][0] == null) st[0][0] = 0; if (st[st.length - 1][0] == null) st[st.length - 1][0] = 1;
     for (var i = 1; i < st.length; i++) if (st[i][0] != null && st[i - 1][0] != null && st[i][0] < st[i - 1][0]) st[i][0] = st[i - 1][0];
     var i0 = 0; while (i0 < st.length) { if (st[i0][0] == null) { var j = i0; while (st[j][0] == null) j++; var a = st[i0 - 1][0], b = st[j][0]; for (var k = i0; k < j; k++) st[k][0] = a + (b - a) * (k - i0 + 1) / (j - i0 + 1); i0 = j; } i0++; }
@@ -68,34 +68,79 @@
   }
   /* ---- the pieces of one styled element ---- */
   function fontName(stack) { var fam = String(stack || '').split(',')[0].replace(/["']/g, '').trim().toLowerCase(); var F = (PL.FONTS || []).filter(function (f) { return f[0].toLowerCase() === fam || String(f[1]).toLowerCase().split(',')[0].replace(/["']/g, '').trim() === fam; })[0]; return F ? F[0] : 'Inter'; }
+  /* ---- a background layer, one by one ---- */
+  function dimOf(v, full) { if (!v || v === 'auto') return full; var n = /%$/.test(v) ? parseFloat(v) / 100 * full : px(v); return isFinite(n) ? n : full; }
+  function posTok(t, full, tile) { var K = { left: '0%', top: '0%', center: '50%', right: '100%', bottom: '100%' }; t = K[t] || t || '0%'; var n = /%$/.test(t) ? (full - tile) * parseFloat(t) / 100 : px(t); return isFinite(n) ? n : 0; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  /* draw one background layer exactly as the browser does (repeats, conic, tiny pictures) into a picture the size of the box */
+  function rasterLayer(layer, size, pos, rep, w, h) {
+    var style = 'width:' + w + 'px;height:' + h + 'px;background-image:' + layer + ';background-size:' + size + ';background-position:' + pos + ';background-repeat:' + rep + ';';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.ceil(w * 2) + '" height="' + Math.ceil(h * 2) + '" viewBox="0 0 ' + w + ' ' + h + '"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="' + esc(style) + '"></div></foreignObject></svg>';
+    return new Promise(function (ok) {
+      var im = new Image(); im.onload = function () { try { var c = document.createElement('canvas'); c.width = Math.ceil(w * 2); c.height = Math.ceil(h * 2); c.getContext('2d').drawImage(im, 0, 0); ok(c.toDataURL('image/png')); } catch (e) { ok(null); } }; im.onerror = function () { ok(null); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+  function polyPiece(pts, color) {
+    var x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; pts.forEach(function (p) { x1 = Math.min(x1, p[0]); y1 = Math.min(y1, p[1]); x2 = Math.max(x2, p[0]); y2 = Math.max(y2, p[1]); });
+    var w = Math.max(0.5, x2 - x1), h = Math.max(0.5, y2 - y1);
+    return { type: 'shape', shape: 'path', x: x1, y: y1, w: w, h: h, rot: 0, opacity: 1, fill: color, stroke: null, sw: 0, open: false, pn: pts.map(function (p) { return [(p[0] - x1) / w, (p[1] - y1) / h, 0, 0]; }) };
+  }
   function shapePieces(cs, box, notes) {
     var out = [], w = box.w, h = box.h; if (w < 0.5 || h < 0.5) return { fills: [], out: out };
-    var rads = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map(function (k) { var v = cs[k]; return /%/.test(v) ? parseFloat(v) / 100 * Math.min(w, h) : px(v); }), radius = Math.min(Math.max.apply(0, rads), Math.min(w, h) / 2);
+    var rads = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map(function (k) { var v = String(cs[k]).split(' ')[0]; return /%/.test(v) ? parseFloat(v) / 100 * Math.min(w, h) : px(v); }), maxR = Math.min(w, h) / 2, radArr = rads.map(function (r) { return Math.min(r, maxR); });
+    var sameR = radArr.every(function (r) { return Math.abs(r - radArr[0]) < 0.01; }), radius = sameR ? radArr[0] : radArr;
     var layers = splitTop(cs.backgroundImage || 'none', ',').filter(function (l) { return l && l !== 'none'; }), clipText = /text/.test(cs.webkitBackgroundClip || cs.backgroundClip || '');
-    var bw = ['borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'].map(function (k) { return cs[k.replace('Width', 'Style')] === 'none' ? 0 : px(cs[k]); }), bc = ['borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor'].map(function (k) { return cs[k]; });
+    var sizes = splitTop(cs.backgroundSize || 'auto', ','), poss = splitTop(cs.backgroundPosition || '0% 0%', ','), reps = splitTop(cs.backgroundRepeat || 'repeat', ',');
+    var bw = ['borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'].map(function (k) { return cs[k.replace('Width', 'Style')] === 'none' ? 0 : px(cs[k]); }), bc = ['borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor'].map(function (k) { return cs[k]; }), bst = ['borderTopStyle', 'borderRightStyle', 'borderBottomStyle', 'borderLeftStyle'].map(function (k) { return cs[k]; });
     var uniform = bw[0] > 0 && bw.every(function (v) { return Math.abs(v - bw[0]) < 0.01; }) && bc.every(function (c) { return c === bc[0]; }) && !clear(bc[0]);
     var shadows = parseShadows(cs.boxShadow), drops = shadows.filter(function (s) { return !s.inset; }), inners = shadows.filter(function (s) { return s.inset; });
-    var fills = []; if (!clear(cs.backgroundColor)) fills.push(css(cs.backgroundColor));
-    layers.slice().reverse().forEach(function (L) { var g = parseGradient(L, w, h); if (g && g.solid) fills.push(g.solid); else if (g) fills.push(g); else if (/url\(/.test(L)) notes.push('a picture background'); });
-    if (clipText) return { fills: fills, textFill: fills.filter(function (f) { return typeof f === 'object'; })[0] || null, out: [] };
-    var inset = uniform ? bw[0] : 0, bx = box.x + inset, by = box.y + inset, bwid = w - inset * 2, bhei = h - inset * 2, base = null;
-    var mkShape = function (fill, extra) { var p = Object.assign({ type: 'shape', shape: 'rect', x: bx, y: by, w: bwid, h: bhei, rot: 0, opacity: 1, radius: Math.max(0, radius - inset), fill: fill, stroke: null, sw: 0 }, extra || {}); out.push(p); return p; };
-    fills.forEach(function (f, i) { var p = mkShape(f); if (i === 0) base = p; if (i === fills.length - 1) { /* the top layer carries the inside shadows */ } });
-    if (!fills.length && (drops.length || uniform)) base = mkShape(null);
-    if (base && uniform) { base.stroke = css(bc[0]); base.sw = bw[0]; if (!fills.length) base.fill = null; }
-    else if (!uniform && bw.some(function (v) { return v > 0; })) { var sides = [[0, 0, w, bw[0], 0], [w - bw[1], 0, bw[1], h, 1], [0, h - bw[2], w, bw[2], 2], [0, 0, bw[3], h, 3]]; sides.forEach(function (sd) { var k = sd[4]; if (bw[k] > 0 && !clear(bc[k])) out.push({ type: 'shape', shape: 'rect', x: box.x + sd[0], y: box.y + sd[1], w: sd[2], h: sd[3], rot: 0, opacity: 1, radius: 0, fill: css(bc[k]), stroke: null, sw: 0 }); }); }
-    if (base && drops.length) base.fxs = (base.fxs || []).concat(drops.map(function (s) { return { k: 'drop', on: true, x: s.x, y: s.y, b: s.b, s: Math.max(0, s.s), c: s.c, o: s.o }; }));
-    var top = out.filter(function (p) { return p.type === 'shape' && p.fill; }).pop() || base;
-    if (top && inners.length) top.fxs = (top.fxs || []).concat(inners.map(function (s) { return { k: 'inner', on: true, x: s.x, y: s.y, b: s.b, c: s.c, o: s.o }; }));
+    var fills = []; if (!clear(cs.backgroundColor)) fills.push({ solid: css(cs.backgroundColor) });
+    layers.slice().reverse().forEach(function (L, ri) {
+      var i = layers.length - 1 - ri, sz = (sizes[i % sizes.length] || 'auto').split(/\s+/), tw = sz[0] === 'cover' || sz[0] === 'contain' ? w : dimOf(sz[0], w), th = sz[0] === 'cover' || sz[0] === 'contain' ? h : dimOf(sz[1] || 'auto', h), rep = (reps[i % reps.length] || 'repeat').split(/\s+/)[0];
+      var ps = (poss[i % poss.length] || '0% 0%').split(/\s+/), px0 = posTok(ps[0], w, tw), py0 = posTok(ps[1], h, th);
+      var tiled = (rep === 'repeat' || rep === 'space' || rep === 'round') && (tw < w - 0.5 || th < h - 0.5) || (rep === 'repeat-x' && tw < w - 0.5) || (rep === 'repeat-y' && th < h - 0.5);
+      var heavy = /^repeating-/.test(L) || /conic-gradient/.test(L) || /url\(\s*["']?data:/.test(L);
+      if (/url\(/.test(L) && !/url\(\s*["']?data:/.test(L)) { notes.push('a picture background'); return; }
+      if (tiled || heavy) { fills.push({ raster: { layer: L, size: sizes[i % sizes.length] || 'auto', pos: poss[i % poss.length] || '0% 0%', rep: reps[i % reps.length] || 'repeat' } }); return; }
+      if (tw < 0.5 || th < 0.5) return;
+      var g = parseGradient(L, tw, th); if (g && g.solid) fills.push({ solid: g.solid, rect: [px0, py0, tw, th] }); else if (g) fills.push({ grad: g, rect: [px0, py0, tw, th] });
+    });
+    if (clipText) return { fills: [], textFill: (fills.filter(function (f) { return f.grad; })[0] || {}).grad || (fills.filter(function (f) { return f.solid; })[0] || {}).solid || null, out: [] };
+    var inset = uniform ? bw[0] : 0, bx = box.x + inset, by = box.y + inset, bwid = w - inset * 2, bhei = h - inset * 2, base = null, shrink = function (r) { return Array.isArray(r) ? r.map(function (v) { return Math.max(0, v - inset); }) : Math.max(0, r - inset); };
+    var mk = function (fill, rect, extra) { var full = !rect || (Math.abs(rect[2] - w) < 0.6 && Math.abs(rect[3] - h) < 0.6 && Math.abs(rect[0]) < 0.6 && Math.abs(rect[1]) < 0.6); var p = Object.assign({ type: 'shape', shape: 'rect', x: full ? bx : box.x + rect[0], y: full ? by : box.y + rect[1], w: full ? bwid : rect[2], h: full ? bhei : rect[3], rot: 0, opacity: 1, radius: full ? shrink(radius) : 0, fill: fill, stroke: null, sw: 0 }, extra || {}); out.push(p); return p; };
+    fills.forEach(function (f, i) {
+      var p;
+      if (f.raster) { p = { type: 'image', src: null, x: bx, y: by, w: bwid, h: bhei, rot: 0, opacity: 1, radius: shrink(radius), zoom: 1, ox: 0, oy: 0, name: 'Pattern' }; p._p = rasterLayer(f.raster.layer, f.raster.size, f.raster.pos, f.raster.rep, w, h); out.push(p); }
+      else p = mk(f.grad || f.solid, f.rect);
+      if (i === 0 && !f.rect) base = p;
+    });
+    if (!base) base = out.filter(function (p) { return p.type === 'shape'; })[0] || null;
+    if (!fills.length && (drops.length || uniform)) base = mk(null);
+    var innerHole = (w - bw[1] - bw[3] <= 0.6 && bw[1] + bw[3] > 0) || (h - bw[0] - bw[2] <= 0.6 && bw[0] + bw[2] > 0);
+    if (uniform && !innerHole && base && base.type === 'shape') { base.stroke = css(bc[0]); base.sw = bw[0]; var ds = bst[0]; if (ds === 'dashed' || ds === 'dotted') base.dash = ds; }
+    else if (innerHole && bw.some(function (v) { return v > 0; })) {
+      // the old "border triangle" trick: a box with no inside, so each colored side is a triangle or a slanted bar
+      var sides = [[[0, 0], [w, 0], [w - bw[1], bw[0]], [bw[3], bw[0]]], [[w, 0], [w, h], [w - bw[1], h - bw[2]], [w - bw[1], bw[0]]], [[w, h], [0, h], [bw[3], h - bw[2]], [w - bw[1], h - bw[2]]], [[0, h], [0, 0], [bw[3], bw[0]], [bw[3], h - bw[2]]]];
+      sides.forEach(function (pts, k) { if (bw[k] > 0 && !clear(bc[k])) { var pc = polyPiece(pts.map(function (q) { return [box.x + q[0], box.y + q[1]]; }), css(bc[k])); out.push(pc); } });
+    }
+    else if (!uniform && bw.some(function (v) { return v > 0; })) { var sd2 = [[0, 0, w, bw[0], 0], [w - bw[1], 0, bw[1], h, 1], [0, h - bw[2], w, bw[2], 2], [0, 0, bw[3], h, 3]]; sd2.forEach(function (sd) { var k = sd[4]; if (bw[k] > 0 && !clear(bc[k])) out.push({ type: 'shape', shape: 'rect', x: box.x + sd[0], y: box.y + sd[1], w: sd[2], h: sd[3], rot: 0, opacity: 1, radius: 0, fill: css(bc[k]), stroke: null, sw: 0 }); }); }
+    var shapesOnly = out.filter(function (p) { return p.type === 'shape' && p.fill && p.shape === 'rect'; });
+    if (base && base.type === 'shape' && drops.length) base.fxs = (base.fxs || []).concat(drops.map(function (s) { return { k: 'drop', on: true, x: s.x, y: s.y, b: s.b, s: Math.max(0, s.s), c: s.c, o: s.o }; }));
+    var top = shapesOnly.filter(function (p) { return p.w >= bwid - 1 && p.h >= bhei - 1; }).pop() || base;
+    if (top && top.type === 'shape' && inners.length) top.fxs = (top.fxs || []).concat(inners.map(function (s) { return { k: 'inner', on: true, x: s.x, y: s.y, b: s.b, c: s.c, o: s.o }; }));
     if (cs.filter && cs.filter !== 'none') notes.push('a filter'); if (cs.backdropFilter && cs.backdropFilter !== 'none' || cs.webkitBackdropFilter && cs.webkitBackdropFilter !== 'none') notes.push('a blurred backdrop');
     return { fills: fills, out: out };
   }
+  function wavePiece(x, y, w, color, thick) {
+    var amp = Math.max(1.2, thick * 1.1), wl = Math.max(5, thick * 4), n = Math.max(4, Math.round(w / (wl / 4))), pts = []; for (var i = 0; i <= n; i++) pts.push([x + w * i / n, y + Math.sin(i / n * (w / wl) * Math.PI * 2) * amp]);
+    var p = polyPiece(pts, null); p.open = true; p.stroke = color; p.sw = thick; p.fill = null; p.name = 'Wavy line'; return p;
+  }
   function textPiece(node, root, cs, extra) {
     var txt = node.nodeValue.replace(/\s+/g, ' ').trim(); if (!txt) return null; var r = document.createRange(); r.selectNodeContents(node); var rc = r.getBoundingClientRect(), rr = root.getBoundingClientRect(); if (rc.width < 0.5) return null;
-    var up = /uppercase/.test(cs.textTransform), size = px(cs.fontSize), color = css(cs.color), shadow = null, ts = null;
+    var up = /uppercase/.test(cs.textTransform), size = px(cs.fontSize), fillC = cs.webkitTextFillColor, color = css(fillC && !clear(fillC) ? fillC : cs.color), wavy = /wavy/.test(cs.textDecorationStyle || ''), shadow = null, ts = null;
     if (cs.textShadow && cs.textShadow !== 'none') { var m = /([a-zA-Z-]+\([^)]*\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px(?:\s+([\d.]+)px)?/.exec(cs.textShadow); if (m) shadow = { x: +m[2], y: +m[3], b: +(m[4] || 0), c: css(m[1]) }; }
-    var room = Math.max(4, size * 0.6), p = { type: 'text', text: up ? txt.toUpperCase() : txt, x: rc.left - rr.left - room / 2, y: rc.top - rr.top, w: rc.width + room, h: rc.height, rot: 0, opacity: 1, font: fontName(cs.fontFamily), size: size, bold: parseInt(cs.fontWeight, 10) >= 600 || cs.fontWeight === 'bold', italic: cs.fontStyle === 'italic', underline: /underline/.test(cs.textDecorationLine || cs.textDecoration || ''), align: 'center', color: color, ls: /normal/.test(cs.letterSpacing) ? 0 : px(cs.letterSpacing), lh: 1.2, upper: false };
-    if (shadow) p.shadow = shadow; if (extra && extra.fill) p.color = extra.fill; return p;
+    var room = Math.max(4, size * 0.6), p = { type: 'text', text: up ? txt.toUpperCase() : txt, x: rc.left - rr.left - room / 2, y: rc.top - rr.top, w: rc.width + room, h: rc.height, rot: 0, opacity: 1, font: fontName(cs.fontFamily), size: size, bold: parseInt(cs.fontWeight, 10) >= 600 || cs.fontWeight === 'bold', italic: cs.fontStyle === 'italic', underline: !wavy && /underline/.test(cs.textDecorationLine || cs.textDecoration || ''), align: 'center', color: color, ls: /normal/.test(cs.letterSpacing) ? 0 : px(cs.letterSpacing), lh: 1.2, upper: false };
+    if (shadow) p.shadow = shadow; if (extra && extra.fill) p.color = extra.fill; if (wavy && /underline/.test(cs.textDecorationLine || '')) p.wave = { color: css(clear(cs.textDecorationColor) ? cs.color : cs.textDecorationColor), thick: px(cs.textDecorationThickness) || Math.max(1.5, size / 14) }; return p;
   }
   function pseudoPieces(el, which, root, notes) {
     var cs = getComputedStyle(el, which), content = cs.content; if (!content || content === 'none' || content === 'normal' || cs.display === 'none') return [];
@@ -122,22 +167,24 @@
   PL.kdChip = function (code, text, opts) {
     opts = opts || {}; var KT = window.KDText; if (!KT) return Promise.reject(new Error('Keydown is not here'));
     return KT.ready().then(function () {
-      var stage = document.createElement('div'); stage.style.cssText = 'position:fixed;left:30px;top:30px;z-index:99999;font:32px/1.4 Inter,system-ui,sans-serif;color:#14161f;background:#fff;padding:30px;visibility:hidden;white-space:nowrap'; document.body.appendChild(stage);
+      var stage = document.createElement('div'); stage.style.cssText = 'position:fixed;left:30px;top:30px;z-index:99999;font:32px/1.4 Inter,system-ui,sans-serif;color:' + (opts.dark ? '#f2f2f2' : '#14161f') + ';background:' + (opts.dark ? '#1d1d22' : '#fff') + ';padding:30px;visibility:hidden;white-space:nowrap'; document.body.appendChild(stage);
       try {
         PL.kdRender(code, text || 'Aa', stage); var root = pickRoot(stage), notes = [], rr = root.getBoundingClientRect(), W0 = Math.max(4, Math.round(rr.width * 100) / 100), H0 = Math.max(4, Math.round(rr.height * 100) / 100), parts = [], textFill = null;
         var walk = function (el) {
           var cs = getComputedStyle(el), box = { x: el === root ? 0 : el.getBoundingClientRect().left - rr.left, y: el === root ? 0 : el.getBoundingClientRect().top - rr.top, w: el === root ? W0 : el.getBoundingClientRect().width, h: el === root ? H0 : el.getBoundingClientRect().height };
           if (visual(el, cs)) { var sp = shapePieces(cs, box, notes); if (sp.textFill) textFill = sp.textFill; sp.out.forEach(function (p) { parts.push(p); }); }
           pseudoPieces(el, '::before', root, notes).forEach(function (p) { parts.push(p); });
-          [].forEach.call(el.childNodes, function (n) { if (n.nodeType === 3) { var tp = textPiece(n, root, getComputedStyle(el), { fill: textFill && el !== root ? textFill : null }); if (tp) { if (textFill) tp.color = textFill; parts.push(tp); } } else if (n.nodeType === 1) walk(n); });
+          [].forEach.call(el.childNodes, function (n) { if (n.nodeType === 3) { var tp = textPiece(n, root, getComputedStyle(el), { fill: textFill && el !== root ? textFill : null }); if (tp) { if (textFill) tp.color = textFill; var wv = tp.wave; delete tp.wave; parts.push(tp); if (wv) parts.push(wavePiece(tp.x + tp.w / 2 - (tp.w - Math.max(4, tp.size * 0.6)) / 2, tp.y + tp.h * 0.88, tp.w - Math.max(4, tp.size * 0.6), wv.color, wv.thick)); } } else if (n.nodeType === 1) walk(n); });
           pseudoPieces(el, '::after', root, notes).forEach(function (p) { parts.push(p); });
         };
         walk(root);
+        var rootOpacity = px(getComputedStyle(root).opacity), pend = parts.filter(function (p) { return p._p; }); return Promise.all(pend.map(function (p) { return p._p.then(function (src) { delete p._p; if (src) p.src = src; else p._drop = true; }); })).then(function () { parts = parts.filter(function (p) { return !p._drop; }); return finish(); });
+        function finish() {
         if (!parts.length) throw new Error('That style has nothing to build a chip from');
-        var mnx = 0, mny = 0, mxx = W0, mxy = H0; parts.forEach(function (p) { mnx = Math.min(mnx, p.x); mny = Math.min(mny, p.y); mxx = Math.max(mxx, p.x + p.w); mxy = Math.max(mxy, p.y + p.h); });
-        if (mnx < -0.01 || mny < -0.01 || mxx > W0 + 0.01 || mxy > H0 + 0.01) { parts.forEach(function (p) { p.x -= mnx; p.y -= mny; }); W0 = Math.round((mxx - mnx) * 100) / 100; H0 = Math.round((mxy - mny) * 100) / 100; }
-        var rcs = getComputedStyle(root), sc = opts.scale || 1.25, name = opts.name || 'Chip', e = PL.chipNew({ W0: W0, H0: H0, w: Math.round(W0 * sc), h: Math.round(H0 * sc), parts: parts, name: name, kd: { code: code, text: text || 'Aa', cls: root.className, notes: notes } });
-        if (px(rcs.opacity) && px(rcs.opacity) < 1) e.opacity = px(rcs.opacity); return e;
+        var shiftX = 0, shiftY = 0, mnx = 0, mny = 0, mxx = W0, mxy = H0; parts.forEach(function (p) { mnx = Math.min(mnx, p.x); mny = Math.min(mny, p.y); mxx = Math.max(mxx, p.x + p.w); mxy = Math.max(mxy, p.y + p.h); });
+        if (mnx < -0.01 || mny < -0.01 || mxx > W0 + 0.01 || mxy > H0 + 0.01) { shiftX = mnx; shiftY = mny; parts.forEach(function (p) { p.x -= mnx; p.y -= mny; }); W0 = Math.round((mxx - mnx) * 100) / 100; H0 = Math.round((mxy - mny) * 100) / 100; }
+        var sc = opts.scale || 1.25, name = opts.name || 'Chip', e = PL.chipNew({ W0: W0, H0: H0, w: Math.round(W0 * sc), h: Math.round(H0 * sc), parts: parts, name: name, kd: { code: code, text: text || 'Aa', cls: root.className, notes: notes, off: [shiftX, shiftY], root: [rr.left, rr.top] } });
+        if (rootOpacity && rootOpacity < 1) e.opacity = rootOpacity; return e; }
       } finally { stage.remove(); }
     });
   };

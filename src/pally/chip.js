@@ -9,9 +9,9 @@
   PL.chipParts = function (e, absolute) {
     var W0 = e.W0 || e.w, H0 = e.H0 || e.h, sx = e.w / W0, sy = e.h / H0, ks = Math.min(sx, sy), out = [];
     (e.parts || []).forEach(function (p, i) {
-      var q = clone(p); q.x = p.x * sx; q.y = p.y * sy; q.w = p.w * sx; q.h = p.h * sy;
+      var q = Object.assign({}, p); if (p.fxs) q.fxs = clone(p.fxs); if (p.shadow) q.shadow = clone(p.shadow); q.x = p.x * sx; q.y = p.y * sy; q.w = p.w * sx; q.h = p.h * sy;
       if (q.type === 'text') { q.size = Math.max(1, +(p.size * ks).toFixed(2)); q.w = p.w * ks; q.h = q.size * 1.3; q.x = (p.x + p.w / 2) * sx - q.w / 2; q.y = (p.y + p.h / 2) * sy - q.h / 2; if (q.ls) q.ls = p.ls * ks; if (q.shadow) { q.shadow.x *= ks; q.shadow.y *= ks; q.shadow.b *= ks; } }
-      else { if (q.radius != null) q.radius = p.radius * ks; if (q.sw) q.sw = p.sw * ks; }
+      else { if (Array.isArray(p.radius)) q.radius = p.radius.map(function (v) { return v * ks; }); else if (q.radius != null) q.radius = p.radius * ks; if (q.sw) q.sw = p.sw * ks; }
       (q.fxs || []).forEach(function (f) { (SCALE_FX[f.k] || []).forEach(function (k) { if (f[k] != null) f[k] = f[k] * ks; }); });
       q.id = e.id + '.' + i; out.push(q);
     });

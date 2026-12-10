@@ -8,7 +8,11 @@
   function ngon(n, w, h, off) { var p = []; for (var i = 0; i < n; i++) { var a = rad(-90 + (360 / n) * i + (off || 0)); p.push([w / 2 + Math.cos(a) * w / 2, h / 2 + Math.sin(a) * h / 2]); } return poly(p); }
   function star(n, w, h, inner) { var p = []; for (var i = 0; i < n * 2; i++) { var a = rad(-90 + (180 / n) * i), r = i % 2 ? inner : 1; p.push([w / 2 + Math.cos(a) * w / 2 * r, h / 2 + Math.sin(a) * h / 2 * r]); } return poly(p); }
   function sc(d, w, h) { var k = 0; return d.replace(/-?\d*\.?\d+/g, function (m) { var v = parseFloat(m) * (k % 2 ? h : w) / 100; k++; return v.toFixed(2); }); }
-  function rr(w, h, r) { r = Math.max(0, Math.min(r || 0, w / 2, h / 2)); if (!r) return 'M0 0H' + w + 'V' + h + 'H0Z'; return 'M' + r + ' 0H' + (w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + w + ' ' + r + 'V' + (h - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (w - r) + ' ' + h + 'H' + r + 'A' + r + ' ' + r + ' 0 0 1 0 ' + (h - r) + 'V' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + r + ' 0Z'; }
+  function rrArr(w, h, a) {   // four different corners: [top left, top right, bottom right, bottom left]
+    var m = Math.min(w, h) / 2, c = a.map(function (v) { return Math.max(0, Math.min(v || 0, m)); }), s = function (x, y, r, sx, sy) { return r ? 'A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + y : ''; };
+    return 'M' + c[0] + ' 0H' + (w - c[1]) + s(w, c[1], c[1]) + 'V' + (h - c[2]) + s(w - c[2], h, c[2]) + 'H' + c[3] + s(0, h - c[3], c[3]) + 'V' + c[0] + s(c[0], 0, c[0]) + 'Z';
+  }
+  function rr(w, h, r) { if (Array.isArray(r)) return rrArr(w, h, r); r = Math.max(0, Math.min(r || 0, w / 2, h / 2)); if (!r) return 'M0 0H' + w + 'V' + h + 'H0Z'; return 'M' + r + ' 0H' + (w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + w + ' ' + r + 'V' + (h - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (w - r) + ' ' + h + 'H' + r + 'A' + r + ' ' + r + ' 0 0 1 0 ' + (h - r) + 'V' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + r + ' 0Z'; }
   var SHAPES = {
     rect: { name: 'Square', d: function (w, h, r) { return rr(w, h, r); } },
     round: { name: 'Rounded', d: function (w, h, r) { return rr(w, h, r == null ? Math.min(w, h) * 0.22 : r); } },
@@ -66,16 +70,17 @@
   function fillStyle(ctx, f, w, h) {
     if (f && typeof f === 'object') {
       if (f.kind === 'radial') {
-        var G = PL.radialGeo(f, w, h), stops = PL.gradStops(f);
-        if (Math.abs(G.rr - 1) < 0.001) { var rg = ctx.createRadialGradient(G.cx, G.cy, 0, G.cx, G.cy, G.R); stops.forEach(function (s) { rg.addColorStop(Math.max(0, Math.min(1, s[0])), s[1]); }); return rg; }
+        var G = PL.radialGeo(f, w, h), stops = PL.gradStops(f); if (![G.cx, G.cy, G.R, G.rr].every(isFinite)) return f.c1 || '#000';
+        if (Math.abs(G.rr - 1) < 0.001) { var rg = ctx.createRadialGradient(G.cx, G.cy, 0, G.cx, G.cy, G.R); stops.forEach(function (s) { rg.addColorStop(isFinite(s[0]) ? Math.max(0, Math.min(1, s[0])) : 0, s[1]); }); return rg; }
         // an ellipse: paint it once on a small sheet, then use the sheet as the fill
-        var t = ctx.getTransform ? ctx.getTransform() : null, sc = t ? Math.max(0.1, Math.hypot(t.a, t.b)) : 1, off = document.createElement('canvas'); off.width = Math.max(1, Math.ceil(w * sc)); off.height = Math.max(1, Math.ceil(h * sc)); var oc = off.getContext('2d'); oc.scale(sc, sc); oc.translate(G.cx, G.cy); oc.rotate(G.ang); oc.scale(1, G.rr); var g2 = oc.createRadialGradient(0, 0, 0, 0, 0, G.R); stops.forEach(function (s) { g2.addColorStop(Math.max(0, Math.min(1, s[0])), s[1]); }); oc.fillStyle = g2; oc.fillRect(-(w + h) * 3, -(w + h) * 3, (w + h) * 6, (w + h) * 6);
+        var t = ctx.getTransform ? ctx.getTransform() : null, sc = t ? Math.max(0.1, Math.hypot(t.a, t.b)) : 1, off = document.createElement('canvas'); off.width = Math.max(1, Math.ceil(w * sc)); off.height = Math.max(1, Math.ceil(h * sc)); var oc = off.getContext('2d'); oc.scale(sc, sc); oc.translate(G.cx, G.cy); oc.rotate(G.ang); oc.scale(1, G.rr); var g2 = oc.createRadialGradient(0, 0, 0, 0, 0, G.R); stops.forEach(function (s) { g2.addColorStop(isFinite(s[0]) ? Math.max(0, Math.min(1, s[0])) : 0, s[1]); }); oc.fillStyle = g2; oc.fillRect(-(w + h) * 3, -(w + h) * 3, (w + h) * 6, (w + h) * 6);
         var pat = ctx.createPattern(off, 'no-repeat'); if (pat && pat.setTransform && window.DOMMatrix) pat.setTransform(new DOMMatrix().scale(1 / sc)); return pat || '#000';
       }
-      var l = PL.gradLine(f.a, w, h, f), g = ctx.createLinearGradient(l[0], l[1], l[2], l[3]); PL.gradStops(f).forEach(function (s) { g.addColorStop(Math.max(0, Math.min(1, s[0])), s[1]); }); return g;
+      var l = PL.gradLine(f.a, w, h, f); if (!l.every(isFinite)) return f.c1 || '#000'; var g = ctx.createLinearGradient(l[0], l[1], l[2], l[3]); PL.gradStops(f).forEach(function (s) { g.addColorStop(isFinite(s[0]) ? Math.max(0, Math.min(1, s[0])) : 0, s[1]); }); return g;
     }
     return f || '#000';
   }
+  PL.dashArr = function (e) { var w = Math.max(1, e.sw || 1) * 2; return e.dash === 'dotted' ? [0.01, w * 1.9] : [w * 3, w * 2]; };
   function wrap(ctx, text, maxW) { var out = []; String(text).split('\n').forEach(function (para) { var words = para.split(' '), line = ''; words.forEach(function (wd, i) { var t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = wd; } else line = t; }); out.push(line); }); return out; }
   PL.fontCss = function (e) { return (e.italic ? 'italic ' : '') + (e.bold ? '700 ' : '400 ') + e.size + 'px ' + PL.fontStack(e.font); };
   PL.fontStack = function (f) { var F = PL.FONTS.filter(function (x) { return x[0] === f; })[0]; return F ? F[1] : f; };
@@ -91,7 +96,7 @@
       if (PL.fxPre) PL.fxPre(ctx, e, function () { if (e.fill) { ctx.fillStyle = fillStyle(ctx, e.fill, e.w, e.h); ctx.fill(p, s.evenodd ? 'evenodd' : 'nonzero'); } });
       // the outline goes around the shape (outside the edge) and the fill is drawn in front of it
       if (e.open) { if (e.sw > 0 && e.stroke) { ctx.lineWidth = e.sw; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = typeof e.stroke === 'object' ? fillStyle(ctx, e.stroke, e.w, e.h) : e.stroke; ctx.stroke(p); } } else
-      if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, clipP = new Path2D(); clipP.rect(-S, -S, e.w + 2 * S, e.h + 2 * S); clipP.addPath(p); ctx.save(); ctx.shadowColor = 'transparent'; ctx.clip(clipP, 'evenodd'); ctx.lineWidth = e.sw * 2; ctx.strokeStyle = typeof e.stroke === 'object' ? fillStyle(ctx, e.stroke, e.w, e.h) : e.stroke; ctx.lineJoin = 'round'; ctx.stroke(p); ctx.restore(); }
+      if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, clipP = new Path2D(); clipP.rect(-S, -S, e.w + 2 * S, e.h + 2 * S); clipP.addPath(p); ctx.save(); ctx.shadowColor = 'transparent'; ctx.clip(clipP, 'evenodd'); ctx.lineWidth = e.sw * 2; ctx.strokeStyle = typeof e.stroke === 'object' ? fillStyle(ctx, e.stroke, e.w, e.h) : e.stroke; ctx.lineJoin = 'round'; if (e.dash) { ctx.lineCap = e.dash === 'dotted' ? 'round' : 'butt'; ctx.setLineDash(PL.dashArr(e)); } ctx.stroke(p); ctx.restore(); }
       if (e.fill && !e.open) { ctx.fillStyle = fillStyle(ctx, e.fill, e.w, e.h); ctx.fill(p, s.evenodd ? 'evenodd' : 'nonzero'); }
     } else if (e.type === 'image') {
       var im = imgs && imgs[e.id];
@@ -130,6 +135,11 @@
     var imgs = {};
 
     for (var j = 0; j < pg.els.length; j++) { var t = pg.els[j]; if (t.type === 'text' && t.kd && window.KDText) { try { imgs[t.id] = await KDText.raster(String(t.upper ? String(t.text).toUpperCase() : t.text), { w: t.w, size: t.size, color: t.color, font: PL.fontStack(t.font), bold: t.bold, italic: t.italic, align: t.align, lh: t.lh || 1.2, scale: Math.max(1, Math.min(3, scale)) }); } catch (x) { /* falls back to plain text */ } } }
+    for (var jj = 0; jj < pg.els.length; jj++) {
+      var t2 = pg.els[jj];
+      if (t2.type === 'image' && t2.src && !imgs[t2.id]) { try { imgs[t2.id] = await PL.loadImg(t2.id, t2.src); } catch (x) { } }
+      else if (t2.type === 'chip' && PL.chipParts) { var ps = PL.chipParts(t2); for (var q = 0; q < ps.length; q++) if (ps[q].type === 'image' && ps[q].src) { try { imgs[ps[q].id] = await PL.loadImg(ps[q].id, ps[q].src); } catch (x) { } } }
+    }
     PL.paintBg(ctx, pg);
     if (PL.adjPlan && pg.els.some(function (e) { return e.type === 'adjust'; })) PL.adjDraw(ctx, PL.adjPlan(pg), imgs, pg, scale, drawEl); else pg.els.forEach(function (e) { if (!e.hidden && e.type !== 'adjust') drawEl(ctx, e, imgs); });
     return cv;
