@@ -7,7 +7,7 @@
   var P = window.Palette, X = window.PallyPro, PLg = window.PL; if (!P || !X || !PLg) return;
   var $ = function (id) { return document.getElementById(id); };
   var NS = 'http://www.w3.org/2000/svg';
-  var opt = { objects: true, grid: true, angle: true, symmetry: true }; try { var o = JSON.parse(localStorage.getItem('pally_pen_snap') || 'null'); if (o) opt = Object.assign(opt, o); } catch (e) { }
+  var opt = { objects: true, grid: true, angle: true, symmetry: true, parallel: true }; try { var o = JSON.parse(localStorage.getItem('pally_pen_snap') || 'null'); if (o) opt = Object.assign(opt, o); } catch (e) { }
   var active = false, layer = null, svg = null, nodes = [], closed = false, cur = null, drag = null, snapInfo = null, btn = null;
 
   function pg() { var d = P.doc(); return d.pages[d.cur]; }
@@ -44,6 +44,17 @@
       if (fb) { snapInfo.sym = fb; snapInfo.why = 'Symmetric'; return { x: fb.x, y: fb.y }; }
       if (px) { x = px.x; xLock = true; snapInfo.sym = px; why.push('Symmetric'); } else if (py) { y = py.y; yLock = true; snapInfo.sym = py; why.push('Symmetric'); }
     }
+    // parallel: a new side that is parallel to one you already drew (a parallelogram, a slanted bar), and the same length when it lines up exactly
+    if (opt.parallel !== false && nodes.length >= 3) {
+      var L = nodes[nodes.length - 1], pf = null, pfd = tol * 1.4, pdir = null, pdd = tol;
+      for (var qi = 0; qi < nodes.length - 2; qi++) {
+        var qa = nodes[qi], qb = nodes[qi + 1], vx = qb.x - qa.x, vy = qb.y - qa.y, vl = Math.hypot(vx, vy); if (vl < 10) continue;
+        [1, -1].forEach(function (sg) { var cx = L.x + sg * vx, cy = L.y + sg * vy, d = Math.hypot(cx - x, cy - y); if (d < pfd) { pfd = d; pf = { a: qa, b: qb, x: cx, y: cy }; } });
+        var ux = vx / vl, uy = vy / vl, rx = x - L.x, ry = y - L.y, t = rx * ux + ry * uy, perp = Math.abs(-rx * uy + ry * ux); if (perp < pdd && Math.abs(t) > 14 / k) { pdd = perp; pdir = { a: qa, b: qb, x: L.x + ux * t, y: L.y + uy * t }; }
+      }
+      if (pf) { snapInfo.par = { kind: 'full', a: pf.a, b: pf.b, L: L, x: pf.x, y: pf.y }; snapInfo.why = 'Parallel, same length'; return { x: pf.x, y: pf.y }; }
+      if (pdir) { x = pdir.x; y = pdir.y; xLock = true; yLock = true; snapInfo.par = { kind: 'dir', a: pdir.a, b: pdir.b, L: L, x: x, y: y }; why.push('Parallel'); }
+    }
     // points first (they win), then lines
     var best = null, bd = tol; T.pts.forEach(function (q) { var d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = q; } });
     if (best) { x = best[0]; y = best[1]; snapInfo.pt = best; why.push('Point'); }
@@ -72,11 +83,17 @@
       if (S.kind === 'full') { h += ln(S.A.x, S.A.y, S.x, S.y, 1.2) + '<circle cx="' + S.x + '" cy="' + S.y + '" r="' + 9 * c + '" fill="none" stroke="' + cy + '" stroke-width="' + 2 * c + '"/><circle cx="' + S.A.x + '" cy="' + S.A.y + '" r="' + 9 * c + '" fill="none" stroke="' + cy + '" stroke-width="' + 1.5 * c + '" opacity=".7"/>' + ln(S.P.x, S.P.y, S.P.x, S.P.y); }
       else if (S.kind === 'x') h += ln(S.x, 0, S.x, p.h); else h += ln(0, S.y, p.w, S.y);
     }
+    if (snapInfo && snapInfo.par) {
+      var Q = snapInfo.par, gr = '#22c55e', dot = function (x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + gr + '" stroke-width="' + 2.4 * c + '" stroke-linecap="round" stroke-dasharray="0.1 ' + 6.5 * c + '"/>'; };
+      var tick = function (x1, y1, x2, y2) { var mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1, nx = -dy / l * 7 * c, ny = dx / l * 7 * c, ux = dx / l * 3 * c, uy = dy / l * 3 * c; return '<path d="M' + (mx - nx - ux) + ' ' + (my - ny - uy) + 'L' + (mx + nx - ux) + ' ' + (my + ny - uy) + 'M' + (mx - nx + ux) + ' ' + (my - ny + uy) + 'L' + (mx + nx + ux) + ' ' + (my + ny + uy) + '" stroke="' + gr + '" stroke-width="' + 2 * c + '" stroke-linecap="round" fill="none"/>'; };
+      h += dot(Q.a.x, Q.a.y, Q.b.x, Q.b.y) + dot(Q.L.x, Q.L.y, Q.x, Q.y) + tick(Q.a.x, Q.a.y, Q.b.x, Q.b.y) + tick(Q.L.x, Q.L.y, Q.x, Q.y);
+      if (Q.kind === 'full') h += '<circle cx="' + Q.x + '" cy="' + Q.y + '" r="' + 9 * c + '" fill="none" stroke="' + gr + '" stroke-width="' + 2 * c + '"/>';
+    }
     nodes.forEach(function (n, i) {
       if (n.hx || n.hy) { h += '<line x1="' + (n.x - n.hx) + '" y1="' + (n.y - n.hy) + '" x2="' + (n.x + n.hx) + '" y2="' + (n.y + n.hy) + '" stroke="#0a84ff" stroke-width="' + c + '"/><circle cx="' + (n.x + n.hx) + '" cy="' + (n.y + n.hy) + '" r="' + 4 * c + '" fill="#fff" stroke="#0a84ff" stroke-width="' + c + '"/><circle cx="' + (n.x - n.hx) + '" cy="' + (n.y - n.hy) + '" r="' + 4 * c + '" fill="#fff" stroke="#0a84ff" stroke-width="' + c + '"/>'; }
       h += '<rect x="' + (n.x - 5 * c) + '" y="' + (n.y - 5 * c) + '" width="' + 10 * c + '" height="' + 10 * c + '" rx="' + (i === 0 ? 5 * c : 1.5 * c) + '" fill="' + (i === 0 ? '#ff7a1a' : '#fff') + '" stroke="#ff7a1a" stroke-width="' + 2 * c + '"/>';
     });
-    if (snapInfo && snapInfo.why && cur) h += '<text x="' + (cur.x + 14 * c) + '" y="' + (cur.y - 12 * c) + '" font-size="' + 12 * c + '" font-family="Inter, sans-serif" font-weight="700" fill="' + (snapInfo.sym ? '#0891b2' : '#ff2d78') + '" paint-order="stroke" stroke="#fff" stroke-width="' + 3 * c + '">' + snapInfo.why + '</text>';
+    if (snapInfo && snapInfo.why && cur) h += '<text x="' + (cur.x + 14 * c) + '" y="' + (cur.y - 12 * c) + '" font-size="' + 12 * c + '" font-family="Inter, sans-serif" font-weight="700" fill="' + (snapInfo.par ? '#16a34a' : snapInfo.sym ? '#0891b2' : '#ff2d78') + '" paint-order="stroke" stroke="#fff" stroke-width="' + 3 * c + '">' + snapInfo.why + '</text>';
     svg.innerHTML = h;
   }
 
@@ -129,6 +146,7 @@
   var dock = document.querySelector('.pro-dock'); setTimeout(tools, 400);
   var sb = X.btn('auto', 'Snaps', function (a) {
     X.open(a, '<h5>Pen snaps</h5><label>Other things, page edges, centers<input type="checkbox" data-o="objects"' + (opt.objects ? ' checked' : '') + '></label><label>Grid (set it in Grid)<input type="checkbox" data-o="grid"' + (opt.grid ? ' checked' : '') + '></label><label>Symmetry (mirror your points)<input type="checkbox" data-o="symmetry"' + (opt.symmetry !== false ? ' checked' : '') + '></label>'
+      + '<label>Parallel sides<input type="checkbox" data-o="parallel"' + (opt.parallel !== false ? ' checked' : '') + '></label>'
       + '<label>Angles with Shift<input type="checkbox" data-o="angle"' + (opt.angle ? ' checked' : '') + '></label><p class="pro-none">Hold Alt while drawing to snap to nothing. Your own points always snap, and the first point closes the shape!</p>', function (p) { p.querySelectorAll('[data-o]').forEach(function (c) { c.onchange = function () { opt[c.dataset.o] = c.checked; try { localStorage.setItem('pally_pen_snap', JSON.stringify(opt)); } catch (e) { } }; }); });
   });
   

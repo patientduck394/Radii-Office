@@ -348,3 +348,6 @@ input.cpnative { display: none !important; }
 .props { position: fixed !important; z-index: 150; top: 120px; right: auto; max-height: calc(100vh - 100px); }
 .adapp { display: grid; gap: 6px; margin-top: 8px; color: #c4c4ca; } .adapp .pro-seg { margin: 0; } .adapp .pro-seg button { font-size: 12px; padding: 6px 4px; }
 .adpick { display: grid; gap: 6px; max-height: 130px; overflow-y: auto; padding: 8px 10px; border: 1px solid #3a3a40; border-radius: 10px; background: #1f1f22; } .adnote { margin: 4px 0 0; color: #8a8a92; font-size: 12px; }
+/* no stray blue focus rings on tool buttons after clicks or shortcut keys */
+button:focus, button:focus-visible, [role=button]:focus-visible, #tools *:focus-visible, #side *:focus-visible { outline: none !important; box-shadow: none; }
+::selection { background: rgba(255, 122, 24, .35); } #stage, #stage *, #tools, #tools *, #top, #bar { -webkit-user-select: none; user-select: none; } #stage input, #stage textarea, #stage [contenteditable] { -webkit-user-select: text; user-select: text; }
