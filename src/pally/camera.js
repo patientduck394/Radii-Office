@@ -19,7 +19,7 @@
   sc.addEventListener('wheel', function (e) {
     if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); e.stopImmediatePropagation();
     var r = sc.getBoundingClientRect(), c = cam(), sx = e.clientX - r.left + sc.scrollLeft, sy = e.clientY - r.top + sc.scrollTop, px = (sx - c.pad) / c.z, py = (sy - c.pad) / c.z;
-    var z = $('zoom'); if (!z) return; var next = Math.max(10, Math.min(400, Math.round(c.z * 100 * (e.deltaY < 0 ? 1.08 : 1 / 1.08)))); z.value = next; z.dispatchEvent(new Event('input', { bubbles: true }));
+    var z = $('zoom'); if (!z) return; var fac = e.deltaY < 0 ? 1.08 : 1 / 1.08; if (window.Palette && Palette.setZoom) Palette.setZoom(c.z * fac); else { var next = Math.max(1, Math.min(400, Math.round(c.z * 100 * fac))); z.value = next; z.dispatchEvent(new Event('input', { bubbles: true })); }
     var c2 = cam(); sc.scrollLeft = c2.pad + px * c2.z - (e.clientX - r.left); sc.scrollTop = c2.pad + py * c2.z - (e.clientY - r.top);
   }, { capture: true, passive: false });
 })();
