@@ -2,9 +2,9 @@
 /* Pally Pro: flat and dark like Flowbin (black and graphite, hairline borders, no glows, small corners) with an orange accent.
    Layout borrowed from the pro tools: a narrow tool strip on the left, assets panel, canvas with a floating tool bar, and an inspector on the right. */
 :root, :root:not([data-theme="dark"]) {
-  --acc: var(--acc); --acc2: var(--acc); --on-acc: var(--on-acc); --bg: var(--g1); --panel: var(--g3); --side: var(--g0); --line: var(--g7); --hover: var(--g6); --ink: #f2f2f2; --dim: var(--g14); --input: var(--g4);
-  --card: var(--g3); --work: var(--g1); --r: 10px; --rs: 6px; --rc: 10px; --rm: 14px; --rl: 18px; --hover: var(--g6); --cy: var(--acc); --cy2: var(--acc); --cybg: rgb(var(--acc-rgb) / .12); --acc-soft: rgb(var(--acc-rgb) / .14);
-  --ease: cubic-bezier(.22, 1, .36, 1); --pro-acc: var(--acc); --pro-line: var(--g7); --pro-ink: #f2f2f2; --pro-dim: var(--g14); --pro-card: var(--g3); --pro-card2: var(--g6); --pro-acc-soft: rgb(var(--acc-rgb) / .14);
+  --acc: #ff8a1f; --acc2: #ff8a1f; --on-acc: #1a0d00; --bg: var(--g1); --panel: var(--g3); --side: var(--g0); --line: var(--g7); --hover: var(--g6); --ink: #f2f2f2; --dim: var(--g14); --input: var(--g4);
+  --card: var(--g3); --work: var(--g1); --r: 10px; --rs: 6px; --rc: 10px; --rm: 14px; --rl: 18px; --hover: var(--g6); --cy: #ff8a1f; --cy2: #ff8a1f; --cybg: rgb(var(--acc-rgb) / .12); --acc-soft: rgb(var(--acc-rgb) / .14);
+  --ease: cubic-bezier(.22, 1, .36, 1); --pro-acc: #ff8a1f; --pro-line: var(--g7); --pro-ink: #f2f2f2; --pro-dim: var(--g14); --pro-card: var(--g3); --pro-card2: var(--g6); --pro-acc-soft: rgb(var(--acc-rgb) / .14);
   --shadow: 0 12px 40px rgba(0, 0, 0, .7); --font: Inter, "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; color-scheme: dark;
 }
 html, body { background: var(--g1); color: var(--ink); }

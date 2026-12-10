@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'f47fa64d02db';
+const VERSION = '1e4240e48d98';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","459e4dc49e"],
@@ -638,7 +638,7 @@ const CORE = [["/","459e4dc49e"],
   ["/overshare-link.js?v=20261206g","b3eae47c1c"],
   ["/palette/","982f25b00b"],
   ["/palette/index.html","982f25b00b"],
-  ["/pally/","5da7237d62"],
+  ["/pally/","e0e9bf8fa7"],
   ["/pally/adjust.js?v=20261209zzzzz","6977271611"],
   ["/pally/affinity.js?v=20261209a","f7c3ef69ef"],
   ["/pally/app.js?v=20261209zzzzz","f8ec8e12c3"],
@@ -656,13 +656,13 @@ const CORE = [["/","459e4dc49e"],
   ["/pally/favicon.svg?v=3","337ee98af0"],
   ["/pally/figma.js?v=20261209g","caba2259e3"],
   ["/pally/fx.js?v=20261209j","76acf94959"],
-  ["/pally/index.html","5da7237d62"],
+  ["/pally/index.html","e0e9bf8fa7"],
   ["/pally/inspector.js?v=20261209zzzzz","7b5d418237"],
   ["/pally/manifest.json","10a5ad52fb"],
   ["/pally/options.js?v=20261209y","8e93b266fe"],
   ["/pally/pen.js?v=20261210c","41e34d41c3"],
   ["/pally/picker.js?v=20261208m","78a9f778c2"],
-  ["/pally/pro.css?v=20261210c","877d08642c"],
+  ["/pally/pro.css?v=20261210d","0a138f3e49"],
   ["/pally/render.js?v=20261209zzzzz","5244d70303"],
   ["/pally/style.css?v=20261209e","7a07a0e680"],
   ["/pally/templates.js?v=2","54ae7ca07d"],
@@ -706,7 +706,7 @@ const CORE = [["/","459e4dc49e"],
   ["/phosphor/radii-file.js?v=20261231a","8580a05212"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
-  ["/plume/Plume.zip","094c85d385"],
+  ["/plume/Plume.zip","7b18a056c1"],
   ["/poolside-site.css?v=20261208t","dd16f2faeb"],
   ["/products.html","908f5965a9"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],
