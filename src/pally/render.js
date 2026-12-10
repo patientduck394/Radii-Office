@@ -33,7 +33,8 @@
   // a Pen path: nodes [x, y, hx, hy] as fractions of the box (hx, hy = the outgoing handle, the incoming one mirrors it)
   PL.pathD = function (pn, closed, w, h) {
     if (!pn || !pn.length) return ''; var f = function (n) { return +n.toFixed(2); }, d = 'M' + f(pn[0][0] * w) + ' ' + f(pn[0][1] * h), n = pn.length;
-    for (var i = 1; i < n + (closed ? 1 : 0); i++) { var a = pn[i - 1], b = pn[i % n]; if (!a[2] && !a[3] && !b[2] && !b[3]) d += 'L' + f(b[0] * w) + ' ' + f(b[1] * h); else d += 'C' + f((a[0] + a[2]) * w) + ' ' + f((a[1] + a[3]) * h) + ' ' + f((b[0] - b[2]) * w) + ' ' + f((b[1] - b[3]) * h) + ' ' + f(b[0] * w) + ' ' + f(b[1] * h); }
+    /* a node is [x, y, outX, outY] (the in handle mirrors the out handle) or [x, y, outX, outY, inX, inY] when the two handles differ; the in control point is node minus in */
+    for (var i = 1; i < n + (closed ? 1 : 0); i++) { var a = pn[i - 1], b = pn[i % n], bi = b.length > 4 ? [b[4], b[5]] : [b[2], b[3]]; if (!a[2] && !a[3] && !bi[0] && !bi[1]) d += 'L' + f(b[0] * w) + ' ' + f(b[1] * h); else d += 'C' + f((a[0] + a[2]) * w) + ' ' + f((a[1] + a[3]) * h) + ' ' + f((b[0] - bi[0]) * w) + ' ' + f((b[1] - bi[1]) * h) + ' ' + f(b[0] * w) + ' ' + f(b[1] * h); }
     return d + (closed ? 'Z' : '');
   };
   SHAPES.path = { name: 'Path', d: function (w, h, r, e) { return PL.pathD(e && e.pn, e && !e.open, w, h); } };

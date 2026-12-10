@@ -1,0 +1,200 @@
+/* Pally Node editor: edit the nodes and curve handles of any shape. Drag nodes and handles, click a line to add a node, double-click a node to
+   switch between corner and smooth, Delete removes nodes, Alt breaks a handle. Rectangles, circles, stars and the other built in shapes turn into
+   editable paths the first time you edit them. Unlicense. */
+(function () {
+  'use strict';
+  var P = window.Palette, X = window.PallyPro, PL = window.PL; if (!P || !X || !PL) return;
+  var $ = function (id) { return document.getElementById(id); }, NS = 'http://www.w3.org/2000/svg';
+  function pg() { var d = P.doc(); return d.pages[d.cur]; }
+  function scale() { var r = $('page').getBoundingClientRect(); return r.width / pg().w; }
+  function toPage(e) { var r = $('page').getBoundingClientRect(), k = r.width / pg().w; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* ---------- turn any shape into nodes ---------- */
+  function arcToCubics(x1, y1, rx, ry, phiDeg, fa, fs, x2, y2) {
+    if (!rx || !ry) return [[x1, y1, x2, y2, x2, y2]]; var phi = phiDeg * Math.PI / 180, c = Math.cos(phi), s = Math.sin(phi);
+    var dx = (x1 - x2) / 2, dy = (y1 - y2) / 2, x1p = c * dx + s * dy, y1p = -s * dx + c * dy; rx = Math.abs(rx); ry = Math.abs(ry);
+    var lam = x1p * x1p / (rx * rx) + y1p * y1p / (ry * ry); if (lam > 1) { var sl = Math.sqrt(lam); rx *= sl; ry *= sl; }
+    var num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p, den = rx * rx * y1p * y1p + ry * ry * x1p * x1p, co = (fa === fs ? -1 : 1) * Math.sqrt(Math.max(0, num / den));
+    var cxp = co * rx * y1p / ry, cyp = -co * ry * x1p / rx, cx = c * cxp - s * cyp + (x1 + x2) / 2, cy = s * cxp + c * cyp + (y1 + y2) / 2;
+    var ang = function (ux, uy, vx, vy) { var a = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy); return a; };
+    var t1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry), dt = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+    if (!fs && dt > 0) dt -= 2 * Math.PI; else if (fs && dt < 0) dt += 2 * Math.PI;
+    var n = Math.max(1, Math.ceil(Math.abs(dt) / (Math.PI / 2) - 1e-9)), out = [], d = dt / n, k = 4 / 3 * Math.tan(d / 4);
+    for (var i = 0; i < n; i++) {
+      var a1 = t1 + i * d, a2 = a1 + d, p = function (a) { return [cx + rx * Math.cos(a) * c - ry * Math.sin(a) * s, cy + rx * Math.cos(a) * s + ry * Math.sin(a) * c]; }, dv = function (a) { return [-rx * Math.sin(a) * c - ry * Math.cos(a) * s, -rx * Math.sin(a) * s + ry * Math.cos(a) * c]; };
+      var P1 = p(a1), P2 = p(a2), D1 = dv(a1), D2 = dv(a2); out.push([P1[0] + k * D1[0], P1[1] + k * D1[1], P2[0] - k * D2[0], P2[1] - k * D2[1], P2[0], P2[1]]);
+    }
+    return out;
+  }
+  function parseD(d) {
+    var tok = d.match(/[MLHVCSQTAZmlhvcsqtaz]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi) || [], i = 0, cmd = '', cx = 0, cy = 0, sx = 0, sy = 0, nodes = [], closed = false, lastC = null, started = false;
+    var num = function () { return parseFloat(tok[i++]); }, isNum = function () { return i < tok.length && !/^[A-Za-z]$/.test(tok[i]); };
+    var addSeg = function (c1x, c1y, c2x, c2y, x, y, line) { var a = nodes[nodes.length - 1]; if (!line) { a.o = [c1x - a.x, c1y - a.y]; } nodes.push({ x: x, y: y, o: [0, 0], i: line ? [0, 0] : [x - c2x, y - c2y] }); cx = x; cy = y; };
+    while (i < tok.length) {
+      if (/^[A-Za-z]$/.test(tok[i])) cmd = tok[i++]; var rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+      if (C === 'Z') { closed = true; cx = sx; cy = sy; continue; }
+      if (C === 'M') { if (started) return null; var x = num(), y = num(); if (rel) { x += cx; y += cy; } cx = sx = x; cy = sy = y; nodes.push({ x: x, y: y, o: [0, 0], i: [0, 0] }); started = true; cmd = rel ? 'l' : 'L'; continue; }
+      if (C === 'L') { var x = num(), y = num(); if (rel) { x += cx; y += cy; } addSeg(0, 0, 0, 0, x, y, true); lastC = null; }
+      else if (C === 'H') { var x = num(); if (rel) x += cx; addSeg(0, 0, 0, 0, x, cy, true); }
+      else if (C === 'V') { var y = num(); if (rel) y += cy; addSeg(0, 0, 0, 0, cx, y, true); }
+      else if (C === 'C') { var a = num(), b = num(), c = num(), dd = num(), x = num(), y = num(); if (rel) { a += cx; b += cy; c += cx; dd += cy; x += cx; y += cy; } addSeg(a, b, c, dd, x, y); lastC = [c, dd]; }
+      else if (C === 'S') { var c = num(), dd = num(), x = num(), y = num(); if (rel) { c += cx; dd += cy; x += cx; y += cy; } var rx1 = lastC ? 2 * cx - lastC[0] : cx, ry1 = lastC ? 2 * cy - lastC[1] : cy; addSeg(rx1, ry1, c, dd, x, y); lastC = [c, dd]; }
+      else if (C === 'Q') { var qx = num(), qy = num(), x = num(), y = num(); if (rel) { qx += cx; qy += cy; x += cx; y += cy; } addSeg(cx + 2 / 3 * (qx - cx), cy + 2 / 3 * (qy - cy), x + 2 / 3 * (qx - x), y + 2 / 3 * (qy - y), x, y); }
+      else if (C === 'A') { var rx = num(), ry = num(), ph = num(), fa = num(), fs = num(), x = num(), y = num(); if (rel) { x += cx; y += cy; } arcToCubics(cx, cy, rx, ry, ph, fa, fs, x, y).forEach(function (q) { addSeg(q[0], q[1], q[2], q[3], q[4], q[5]); }); }
+      else return null;
+      if (!isNum() && i >= tok.length) break;
+    }
+    if (nodes.length < 2) return null;
+    if (closed) { var f = nodes[0], l = nodes[nodes.length - 1]; if (nodes.length > 2 && Math.hypot(f.x - l.x, f.y - l.y) < 0.01) { f.i = l.i; nodes.pop(); } }
+    return { nodes: nodes, closed: closed };
+  }
+  function toPath(e) {
+    if (e.shape === 'path' && e.pn) return true; var sh = PL.SHAPES[e.shape]; if (!sh || e.type !== 'shape') return false;
+    var d = sh.d(e.w, e.h, e.radius, e), r = parseD(d); if (!r) return false;
+    e.pn = r.nodes.map(function (n) { var row = [n.x / e.w, n.y / e.h, n.o[0] / e.w, n.o[1] / e.h]; if (Math.abs(n.i[0] - n.o[0]) > 1e-6 || Math.abs(n.i[1] - n.o[1]) > 1e-6) { row.push(n.i[0] / e.w, n.i[1] / e.h); } return row; }); e.open = !r.closed; e.shape = 'path'; return true;
+  }
+
+  /* ---------- the element frame: rotation and flips ---------- */
+  function frame(e) { var r = (e.rot || 0) * Math.PI / 180; return { cx: e.x + e.w / 2, cy: e.y + e.h / 2, c: Math.cos(r), s: Math.sin(r), fx: e.flipX ? -1 : 1, fy: e.flipY ? -1 : 1 }; }
+  function l2p(F, x, y) { x *= F.fx; y *= F.fy; return [F.cx + x * F.c - y * F.s, F.cy + x * F.s + y * F.c]; }
+  function v2p(F, x, y) { x *= F.fx; y *= F.fy; return [x * F.c - y * F.s, x * F.s + y * F.c]; }
+  function p2l(F, px, py) { var dx = px - F.cx, dy = py - F.cy; return [(dx * F.c + dy * F.s) * F.fx, (-dx * F.s + dy * F.c) * F.fy]; }
+  function p2v(F, vx, vy) { return [(vx * F.c + vy * F.s) * F.fx, (-vx * F.s + vy * F.c) * F.fy]; }
+
+  var active = false, layer = null, svg = null, el = null, nodes = [], closed = false, sel = [], drag = null, guides = [], bar = null, hover = null, sticky = false;
+  function loadNodes() {
+    var e = el, F = frame(e); closed = !e.open;
+    nodes = e.pn.map(function (n) { var p = l2p(F, n[0] * e.w - e.w / 2, n[1] * e.h - e.h / 2), o = v2p(F, n[2] * e.w, n[3] * e.h), i = n.length > 4 ? v2p(F, n[4] * e.w, n[5] * e.h) : o; return { x: p[0], y: p[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1] }; });
+  }
+  function bezier(a, b, t) { var u = 1 - t, p0 = [a.x, a.y], p1 = [a.x + a.ox, a.y + a.oy], p2 = [b.x - b.ix, b.y - b.iy], p3 = [b.x, b.y]; return [u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]; }
+  function segs() { var n = nodes.length, out = []; for (var i = 0; i < n - (closed ? 0 : 1); i++) out.push([nodes[i], nodes[(i + 1) % n], i]); return out; }
+  function writeBack() {
+    var e = el, F = frame(e), L = nodes.map(function (n) { var q = p2l(F, n.x, n.y), o = p2v(F, n.ox, n.oy), i = p2v(F, n.ix, n.iy); return { x: q[0], y: q[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1] }; });
+    var x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9, n = L.length, sc = closed ? n : n - 1;
+    for (var s = 0; s < sc; s++) { var a = L[s], b = L[(s + 1) % n]; for (var t = 0; t <= 1.0001; t += 1 / 24) { var u = 1 - t, px = u * u * u * a.x + 3 * u * u * t * (a.x + a.ox) + 3 * u * t * t * (b.x - b.ix) + t * t * t * b.x, py = u * u * u * a.y + 3 * u * u * t * (a.y + a.oy) + 3 * u * t * t * (b.y - b.iy) + t * t * t * b.y; x1 = Math.min(x1, px); y1 = Math.min(y1, py); x2 = Math.max(x2, px); y2 = Math.max(y2, py); } }
+    if (sc < 1) { x1 = x2 = L[0].x; y1 = y2 = L[0].y; }
+    var bw = Math.max(1, x2 - x1), bh = Math.max(1, y2 - y1), cl = l2p(F, (x1 + x2) / 2, (y1 + y2) / 2);
+    e.pn = L.map(function (q) { var row = [(q.x - x1) / bw, (q.y - y1) / bh, q.ox / bw, q.oy / bh]; if (Math.abs(q.ix - q.ox) > 1e-6 || Math.abs(q.iy - q.oy) > 1e-6) row.push(q.ix / bw, q.iy / bh); return row; });
+    e.w = bw; e.h = bh; e.x = cl[0] - bw / 2; e.y = cl[1] - bh / 2; e.open = !closed;
+    // after the box changed, the page positions are the same, so only the stored frame has to be refreshed
+  }
+  function dStr() { var d = ''; nodes.forEach(function (n, i) { d += (i ? '' : 'M') + (i ? '' : n.x + ' ' + n.y); }); var n = nodes.length; d = 'M' + nodes[0].x + ' ' + nodes[0].y; segs().forEach(function (s) { var a = s[0], b = s[1]; if (!a.ox && !a.oy && !b.ix && !b.iy) d += 'L' + b.x + ' ' + b.y; else d += 'C' + (a.x + a.ox) + ' ' + (a.y + a.oy) + ' ' + (b.x - b.ix) + ' ' + (b.y - b.iy) + ' ' + b.x + ' ' + b.y; }); return d + (closed ? 'Z' : ''); }
+
+  /* ---------- drawing the editor ---------- */
+  function draw() {
+    if (!svg) return; var k = scale() || 1, c = 1 / k, h = '';
+    if (!el) { svg.innerHTML = ''; return; }
+    h += '<path d="' + dStr() + '" fill="none" stroke="#3b82f6" stroke-width="' + 1.5 * c + '"/>';
+    guides.forEach(function (g) { h += g.v != null ? '<line x1="' + g.v + '" y1="-20000" x2="' + g.v + '" y2="40000" stroke="#ff2d78" stroke-width="' + c + '" stroke-dasharray="' + 5 * c + ' ' + 4 * c + '"/>' : '<line x1="-20000" y1="' + g.h + '" x2="40000" y2="' + g.h + '" stroke="#ff2d78" stroke-width="' + c + '" stroke-dasharray="' + 5 * c + ' ' + 4 * c + '"/>'; });
+    nodes.forEach(function (n, i) {
+      var on = sel.indexOf(i) >= 0, near = on || (hover && hover.kind === 'node' && hover.i === i);
+      if (on) { [[n.ox, n.oy], [-n.ix, -n.iy]].forEach(function (hv) { if (hv[0] || hv[1]) h += '<line x1="' + n.x + '" y1="' + n.y + '" x2="' + (n.x + hv[0]) + '" y2="' + (n.y + hv[1]) + '" stroke="#3b82f6" stroke-width="' + 1.4 * c + '"/><circle cx="' + (n.x + hv[0]) + '" cy="' + (n.y + hv[1]) + '" r="' + 4.5 * c + '" fill="#fff" stroke="#3b82f6" stroke-width="' + 1.6 * c + '"/>'; }); }
+      var r = (near ? 5.5 : 4.5) * c, smooth = Math.abs(n.ox - n.ix) < 1e-6 && Math.abs(n.oy - n.iy) < 1e-6 && (n.ox || n.oy);
+      h += (smooth ? '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + r * 1.05 + '"' : '<rect x="' + (n.x - r) + '" y="' + (n.y - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" rx="' + c + '"') + ' fill="' + (on ? '#ff8a1f' : '#fff') + '" stroke="' + (on ? '#c2570a' : '#ff8a1f') + '" stroke-width="' + 2 * c + '"/>';
+    });
+    if (hover && hover.kind === 'seg') h += '<circle cx="' + hover.x + '" cy="' + hover.y + '" r="' + 5 * c + '" fill="#3b82f6" opacity=".7"/><path d="M' + (hover.x - 3 * c) + ' ' + hover.y + 'H' + (hover.x + 3 * c) + 'M' + hover.x + ' ' + (hover.y - 3 * c) + 'V' + (hover.y + 3 * c) + '" stroke="#fff" stroke-width="' + 1.6 * c + '"/>';
+    svg.innerHTML = h;
+  }
+
+  /* ---------- hit testing ---------- */
+  function hit(pos) {
+    var k = scale() || 1, tol = 9 / k;
+    for (var i = 0; i < nodes.length; i++) { if (sel.indexOf(i) < 0) continue; var n = nodes[i]; if (Math.hypot(pos.x - (n.x + n.ox), pos.y - (n.y + n.oy)) < tol && (n.ox || n.oy)) return { kind: 'out', i: i }; if (Math.hypot(pos.x - (n.x - n.ix), pos.y - (n.y - n.iy)) < tol && (n.ix || n.iy)) return { kind: 'in', i: i }; }
+    for (var j = nodes.length - 1; j >= 0; j--) if (Math.hypot(pos.x - nodes[j].x, pos.y - nodes[j].y) < tol) return { kind: 'node', i: j };
+    var best = null, bd = tol; segs().forEach(function (s) { for (var t = 0; t <= 1.0001; t += 1 / 40) { var p = bezier(s[0], s[1], t), d = Math.hypot(p[0] - pos.x, p[1] - pos.y); if (d < bd) { bd = d; best = { kind: 'seg', seg: s[2], t: t, x: p[0], y: p[1] }; } } });
+    return best;
+  }
+  function elementAt(pos) {
+    var els = pg().els.slice().reverse();
+    for (var i = 0; i < els.length; i++) { var e = els[i]; if (e.hidden || e.locked || e.type !== 'shape') continue; var F = frame(e), q = p2l(F, pos.x, pos.y); if (Math.abs(q[0]) <= e.w / 2 + 3 && Math.abs(q[1]) <= e.h / 2 + 3) return e; }
+    return null;
+  }
+
+  /* ---------- changing nodes ---------- */
+  function insertNode(segI, t) {
+    var a = nodes[segI], b = nodes[(segI + 1) % nodes.length], mix = function (p, q) { return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
+    var P0 = [a.x, a.y], P1 = [a.x + a.ox, a.y + a.oy], P2 = [b.x - b.ix, b.y - b.iy], P3 = [b.x, b.y], P01 = mix(P0, P1), P12 = mix(P1, P2), P23 = mix(P2, P3), P012 = mix(P01, P12), P123 = mix(P12, P23), M = mix(P012, P123);
+    var straight = !a.ox && !a.oy && !b.ix && !b.iy, m = { x: M[0], y: M[1], ox: straight ? 0 : P123[0] - M[0], oy: straight ? 0 : P123[1] - M[1], ix: straight ? 0 : M[0] - P012[0], iy: straight ? 0 : M[1] - P012[1] };
+    if (!straight) { a.ox = P01[0] - a.x; a.oy = P01[1] - a.y; b.ix = b.x - P23[0]; b.iy = b.y - P23[1]; }
+    nodes.splice(segI + 1, 0, m); return segI + 1;
+  }
+  function removeSel() { if (!sel.length) return; var keep = nodes.length - sel.length; if (keep < 2) return; nodes = nodes.filter(function (n, i) { return sel.indexOf(i) < 0; }); sel = []; flush(true); }
+  function makeCorner() { sel.forEach(function (i) { var n = nodes[i]; n.ox = n.oy = n.ix = n.iy = 0; }); flush(true); }
+  function makeSmooth() {
+    var N = nodes.length; sel.forEach(function (i) { var n = nodes[i], pv = nodes[(i - 1 + N) % N], nx = nodes[(i + 1) % N]; if (!closed && (i === 0 || i === N - 1)) { var o = i === 0 ? nx : pv, dx = (o.x - n.x) / 3, dy = (o.y - n.y) / 3; if (i === 0) { n.ox = dx; n.oy = dy; n.ix = dx; n.iy = dy; } else { n.ox = -dx; n.oy = -dy; n.ix = -dx; n.iy = -dy; } return; } var dx = (nx.x - pv.x) / 6, dy = (nx.y - pv.y) / 6; n.ox = n.ix = dx; n.oy = n.iy = dy; }); flush(true);
+  }
+  function toggleClose() { closed = !closed; flush(true); }
+  function flush(commit) { writeBack(); P.drawPage(); draw(); if (commit) { P.commit(); P.select([el.id]); updateBar(); } }
+
+  /* ---------- the pointer ---------- */
+  function snapNode(pos, e, skip) {
+    guides = []; if (e.altKey) return pos; var k = scale() || 1, tol = 8 / k, p = pg(), xs = [0, p.w / 2, p.w], ys = [0, p.h / 2, p.h], x = pos.x, y = pos.y;
+    nodes.forEach(function (n, i) { if (skip.indexOf(i) < 0) { xs.push(n.x); ys.push(n.y); } });
+    p.els.forEach(function (o) { if (o === el || o.hidden || o.type === 'adjust') return; xs.push(o.x, o.x + o.w / 2, o.x + o.w); ys.push(o.y, o.y + o.h / 2, o.y + o.h); });
+    var bx = null, by = null, dx = tol, dy = tol; xs.forEach(function (v) { var d = Math.abs(v - x); if (d < dx) { dx = d; bx = v; } }); ys.forEach(function (v) { var d = Math.abs(v - y); if (d < dy) { dy = d; by = v; } });
+    if (bx != null) { x = bx; guides.push({ v: bx }); } if (by != null) { y = by; guides.push({ h: by }); } return { x: x, y: y };
+  }
+  function down(e) {
+    if (e.button !== 0) return; e.preventDefault(); layer.setPointerCapture(e.pointerId); var pos = toPage(e), h = el ? hit(pos) : null;
+    if (h && (h.kind === 'out' || h.kind === 'in')) { drag = { kind: h.kind, i: h.i, broke: e.altKey }; return; }
+    if (h && h.kind === 'node') { if (e.shiftKey) { var at = sel.indexOf(h.i); if (at >= 0) sel.splice(at, 1); else sel.push(h.i); } else if (sel.indexOf(h.i) < 0) sel = [h.i]; drag = { kind: 'move', sx: pos.x, sy: pos.y, base: sel.map(function (i) { return [i, nodes[i].x, nodes[i].y]; }), moved: false }; updateBar(); draw(); return; }
+    if (h && h.kind === 'seg') { var ni = insertNode(h.seg, h.t); sel = [ni]; flush(false); drag = { kind: 'move', sx: pos.x, sy: pos.y, base: [[ni, nodes[ni].x, nodes[ni].y]], moved: false, fresh: true }; updateBar(); return; }
+    var o = elementAt(pos); if (o) { if (!toPath(o)) { X.toast && X.toast('That shape has holes, so it cannot be edited as one path yet!'); return; } select(o); return; }
+    sel = []; draw(); updateBar();
+  }
+  function move(e) {
+    var pos = toPage(e);
+    if (!drag) { var h = el ? hit(pos) : null; var nh = h && (h.kind === 'seg' || h.kind === 'node') ? h : null; if ((nh && !hover) || (!nh && hover) || (nh && hover && (nh.kind !== hover.kind || nh.i !== hover.i || nh.seg !== hover.seg || Math.abs(nh.t - hover.t) > 0.01))) { hover = nh; draw(); } return; }
+    if (drag.kind === 'move') {
+      var dx = pos.x - drag.sx, dy = pos.y - drag.sy; if (!drag.moved && Math.hypot(dx, dy) < 2 / (scale() || 1) && !drag.fresh) return; drag.moved = true;
+      if (e.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
+      if (drag.base.length === 1) { var b = drag.base[0], s = snapNode({ x: b[1] + dx, y: b[2] + dy }, e, [b[0]]); nodes[b[0]].x = s.x; nodes[b[0]].y = s.y; } else { guides = []; drag.base.forEach(function (b) { nodes[b[0]].x = b[1] + dx; nodes[b[0]].y = b[2] + dy; }); }
+      flush(false); return;
+    }
+    var n = nodes[drag.i], vx = pos.x - n.x, vy = pos.y - n.y; if (drag.kind === 'in') { vx = -vx; vy = -vy; }
+    if (e.shiftKey) { var an = Math.atan2(vy, vx), st = Math.PI / 4, ar = Math.round(an / st) * st, ln = Math.hypot(vx, vy); vx = Math.cos(ar) * ln; vy = Math.sin(ar) * ln; }
+    else { var an2 = Math.atan2(vy, vx), ar2 = Math.round(an2 / (Math.PI / 4)) * (Math.PI / 4); if (Math.abs(an2 - ar2) < 0.05) { var l2 = Math.hypot(vx, vy); vx = Math.cos(ar2) * l2; vy = Math.sin(ar2) * l2; } }
+    if (Math.abs(vx) < 1e-9) vx = 0; if (Math.abs(vy) < 1e-9) vy = 0; guides = [];
+    var linked = !(e.altKey || drag.broke); if (drag.kind === 'out') { var oldO = Math.hypot(n.ox, n.oy), oldI = Math.hypot(n.ix, n.iy), wasLinked = oldO < 1e-6 || oldI < 1e-6 || Math.abs(n.ox * n.iy - n.oy * n.ix) < 1e-4 * Math.max(1, oldO * oldI) && n.ox * n.ix + n.oy * n.iy > 0; n.ox = vx; n.oy = vy; if (linked && wasLinked) { var L = Math.hypot(vx, vy) || 1, li = oldI < 1e-6 ? L : oldI; n.ix = vx / L * li; n.iy = vy / L * li; } }
+    else { var oldO2 = Math.hypot(n.ox, n.oy), oldI2 = Math.hypot(n.ix, n.iy), wasLinked2 = oldO2 < 1e-6 || oldI2 < 1e-6 || Math.abs(n.ox * n.iy - n.oy * n.ix) < 1e-4 * Math.max(1, oldO2 * oldI2) && n.ox * n.ix + n.oy * n.iy > 0; n.ix = vx; n.iy = vy; if (linked && wasLinked2) { var L2 = Math.hypot(vx, vy) || 1, lo = oldO2 < 1e-6 ? L2 : oldO2; n.ox = vx / L2 * lo; n.oy = vy / L2 * lo; } }
+    flush(false);
+  }
+  function up(e) { if (drag && (drag.moved || drag.kind === 'in' || drag.kind === 'out' || drag.fresh)) { guides = []; flush(true); } drag = null; guides = []; try { layer.releasePointerCapture(e.pointerId); } catch (x) { } draw(); }
+  function dbl(e) {
+    var pos = toPage(e), h = el ? hit(pos) : null; if (h && h.kind === 'node') { var n = nodes[h.i]; sel = [h.i]; if (n.ox || n.oy || n.ix || n.iy) makeCorner(); else makeSmooth(); } else if (!h) { var o = elementAt(pos); if (!o) stop(); }
+  }
+
+  /* ---------- starting, stopping, the bar ---------- */
+  function select(e) { el = e; P.select([e.id]); loadNodes(); sel = []; hover = null; updateBar(); draw(); }
+  function updateBar() { if (!bar) return; bar.classList.toggle('has', !!el); bar.querySelector('[data-a=del]').disabled = !sel.length || nodes.length - sel.length < 2; bar.querySelector('[data-a=cor]').disabled = !sel.length; bar.querySelector('[data-a=smo]').disabled = !sel.length; bar.querySelector('[data-a=close] span').textContent = closed ? 'Open path' : 'Close path'; bar.querySelector('em').textContent = el ? nodes.length + ' nodes' + (sel.length ? ', ' + sel.length + ' selected' : '') : 'Click a shape'; }
+  function start(target) {
+    if (active) { if (target) select(target); return; }
+    var ids = P.sel(), cand = target || pg().els.filter(function (e) { return ids.indexOf(e.id) >= 0 && e.type === 'shape'; })[0];
+    active = true; el = null; nodes = []; sel = []; var page = $('page'); layer = document.createElement('div'); layer.className = 'pen-layer'; layer.style.cursor = 'default';
+    svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pen-svg'); svg.setAttribute('viewBox', '0 0 ' + pg().w + ' ' + pg().h); svg.setAttribute('preserveAspectRatio', 'none'); layer.appendChild(svg); page.appendChild(layer); document.body.classList.add('pen-on', 'ne-on');
+    layer.addEventListener('pointerdown', down); layer.addEventListener('pointermove', move); layer.addEventListener('pointerup', up); layer.addEventListener('dblclick', dbl);
+    bar = document.createElement('div'); bar.className = 'nebar'; bar.innerHTML = '<b>Node editor</b><em></em><i></i><button type="button" data-a="cor">Corner</button><button type="button" data-a="smo">Smooth</button><button type="button" data-a="del">Delete node</button><button type="button" data-a="close"><span>Close path</span></button><button type="button" data-a="done" class="pri">Done</button>';
+    $('work').appendChild(bar); bar.onclick = function (ev) { var b = ev.target.closest('button'); if (!b || b.disabled) return; var a = b.dataset.a; if (a === 'cor') makeCorner(); else if (a === 'smo') makeSmooth(); else if (a === 'del') removeSel(); else if (a === 'close' && el) toggleClose(); else if (a === 'done') { if (window.PallyTools) PallyTools.set('select'); else stop(); } };
+    if (cand && toPath(cand)) { P.commit(); select(cand); } else { updateBar(); X.toast && X.toast('Node editor! Click a shape to edit its nodes!'); }
+    if (window.PallyTools) PallyTools.mark('node'); draw();
+  }
+  function stop() { if (!active) return; active = false; if (layer) layer.remove(); if (bar) bar.remove(); layer = svg = bar = null; el = null; nodes = []; sel = []; drag = null; hover = null; guides = []; document.body.classList.remove('pen-on', 'ne-on'); if (window.PallyTools && document.querySelector('#rail .tool.on[data-tool=node]')) PallyTools.mark('select'); }
+  function refresh() { if (!active || !el) return; var f = pg().els.filter(function (o) { return o.id === el.id; })[0]; if (!f || !f.pn) { el = null; nodes = []; sel = []; updateBar(); draw(); return; } el = f; loadNodes(); sel = sel.filter(function (i) { return i < nodes.length; }); updateBar(); draw(); }
+  window.addEventListener('keydown', function (e) {
+    if (!active) return; var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; var k = e.key;
+    if ((e.ctrlKey || e.metaKey) && (k.toLowerCase() === 'z' || k.toLowerCase() === 'y')) { setTimeout(refresh, 40); return; }
+    if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'a' && el) { e.preventDefault(); e.stopImmediatePropagation(); sel = nodes.map(function (n, i) { return i; }); updateBar(); draw(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (k === 'Escape' || k === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); if (window.PallyTools) PallyTools.set('select'); else stop(); }
+    else if ((k === 'Delete' || k === 'Backspace') && el) { e.preventDefault(); e.stopImmediatePropagation(); removeSel(); }
+    else if (/^Arrow/.test(k) && el && sel.length) { e.preventDefault(); e.stopImmediatePropagation(); var st = e.shiftKey ? 10 : 1, dx = k === 'ArrowLeft' ? -st : k === 'ArrowRight' ? st : 0, dy = k === 'ArrowUp' ? -st : k === 'ArrowDown' ? st : 0; sel.forEach(function (i) { nodes[i].x += dx; nodes[i].y += dy; }); flush(true); }
+  }, true);
+  window.addEventListener('click', function (e) { if (active && e.target.closest && e.target.closest('#undo, #redo')) setTimeout(refresh, 60); }, true);
+  /* double-click a shape with the Select tool to edit its nodes */
+  document.addEventListener('dblclick', function (e) {
+    if (active || !e.target.closest) return; var n = e.target.closest('#els .el'); if (!n || n.dataset.id == null) return; var o = pg().els.filter(function (q) { return q.id === n.dataset.id; })[0]; if (!o || o.type !== 'shape') return;
+    if (window.PallyDraw && PallyDraw.mode && PallyDraw.mode()) return; if (window.PallyPen && PallyPen.isOn && PallyPen.isOn()) return; e.preventDefault(); P.select([o.id]); if (window.PallyTools) PallyTools.set('node'); else start(o);
+  });
+  window.PallyNode = { start: start, stop: stop, isOn: function () { return active; }, toPath: toPath };
+})();

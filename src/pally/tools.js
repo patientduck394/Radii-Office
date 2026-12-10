@@ -20,13 +20,13 @@
   var current = 'select';
   function mark(name) { setTimeout(function () { var r = $('rail'); if (r) moveRailInd(); }, 0); current = name || (window.PallyDraw && PallyDraw.mode()) || (window.PallyPen && PallyPen.isOn && PallyPen.isOn() ? 'pen' : 'select'); [].forEach.call(document.querySelectorAll('#rail [data-tool]'), function (b) { b.classList.toggle('on', b.dataset.tool === current); }); }
   function set(name) {
-    if (window.PallyPen && PallyPen.isOn()) PallyPen.stop(); if (window.PallyDraw) PallyDraw.stop();
-    if (name === 'pen') PallyPen.start(); else if (name !== 'select' && window.PallyDraw) PallyDraw.start(name);
+    if (window.PallyPen && PallyPen.isOn()) PallyPen.stop(); if (window.PallyDraw) PallyDraw.stop(); if (window.PallyNode && name !== 'node') PallyNode.stop();
+    if (name === 'node') { if (window.PallyNode) PallyNode.start(); } else if (name === 'pen') PallyPen.start(); else if (name !== 'select' && window.PallyDraw) PallyDraw.start(name);
     mark(name === 'eyedrop' ? null : name === 'select' ? 'select' : name);
   }
   document.addEventListener('keydown', function (e) {
     var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) || e.ctrlKey || e.metaKey || e.altKey) return;
-    var k = e.key.toLowerCase(), m = { v: 'select', h: 'hand', r: 'rect', o: 'ellipse', l: 'line', t: 'text', i: 'eyedrop', u: 'image', b: 'brush', e: 'eraser', c: 'crop', z: 'zoom' }[k]; if (m === 'image') { e.preventDefault(); var f = $('file'); if (f) f.click(); } else if (m) { e.preventDefault(); set(m); }
+    var k = e.key.toLowerCase(), m = { v: 'select', a: 'node', h: 'hand', r: 'rect', o: 'ellipse', l: 'line', t: 'text', i: 'eyedrop', u: 'image', b: 'brush', e: 'eraser', c: 'crop', z: 'zoom' }[k]; if (m === 'image') { e.preventDefault(); var f = $('file'); if (f) f.click(); } else if (m) { e.preventDefault(); set(m); }
   });
 
   /* ---------- Effects: a stack of real effects (drop shadow, inner shadow, glows, outline, overlay, bevel, blur) ---------- */
@@ -219,7 +219,8 @@
   });
 
   /* ---------- the left toolbar ---------- */
-  var DRAW = [['select', 'Select (V)', 'move'], ['hand', 'Hand (H)', 'hand'], ['pen', 'Pen (P)', 'spline'], ['rect', 'Rectangle (R)', 'square'], ['ellipse', 'Ellipse (O)', 'circle'], ['line', 'Line (L)', 'minus'], ['text', 'Text (T)', 'type'], ['image', 'Image (U)', 'image'], ['brush', 'Brush (B)', 'paintbrush'], ['eraser', 'Eraser (E)', 'eraser'], ['crop', 'Crop (C)', 'frame'], ['zoom', 'Zoom (Z)', 'search'], ['eyedrop', 'Eyedropper (I)', 'pipette']];
+  if (window.PHV_ALL && !PHV_ALL.nodecursor) PHV_ALL.nodecursor = '<path d="M6 3.2l12.4 8.1-5.4 1.2 3.3 6.2-2.4 1.3-3.3-6.2L6 17.3z" fill="currentColor"/>';
+  var DRAW = [['select', 'Select (V)', 'move'], ['node', 'Node editor (A)', 'nodecursor'], ['hand', 'Hand (H)', 'hand'], ['pen', 'Pen (P)', 'spline'], ['rect', 'Rectangle (R)', 'square'], ['ellipse', 'Ellipse (O)', 'circle'], ['line', 'Line (L)', 'minus'], ['text', 'Text (T)', 'type'], ['image', 'Image (U)', 'image'], ['brush', 'Brush (B)', 'paintbrush'], ['eraser', 'Eraser (E)', 'eraser'], ['crop', 'Crop (C)', 'frame'], ['zoom', 'Zoom (Z)', 'search'], ['eyedrop', 'Eyedropper (I)', 'pipette']];
   var IC = { 'Effects': 'sparkles', 'Transform': 'maximize', 'Arrange': 'blocks', 'Repeat': 'repeat', 'Mask': 'crop', 'Adjust': 'contrast', 'Blend': 'blend', 'Shape math': 'combine', 'Auto layout': 'layout-grid', 'Components': 'component', 'Styles': 'palette', 'Grid': 'ruler', 'Snaps': 'magnet', 'Inspect': 'code', 'Flowbin': 'share' };
   var ORDER = [['Effects', 'Transform', 'Arrange', 'Repeat', 'Mask', 'Adjust', 'Blend', 'Shape math'], ['Auto layout', 'Components', 'Styles', 'Grid', 'Snaps', 'Inspect', 'Flowbin']];
   function moveRailInd() { var r = $('rail'); if (!r) return; var ind = r.querySelector('.rail-ind'), on = r.querySelector('button.on'); if (!ind) return; if (!on) { ind.style.opacity = 0; return; } ind.style.opacity = 1; ind.style.width = on.offsetWidth + 'px'; ind.style.height = on.offsetHeight + 'px'; ind.style.transform = 'translate(' + (on.offsetLeft - 8) + 'px,' + on.offsetTop + 'px)'; }
