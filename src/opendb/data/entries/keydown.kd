@@ -7739,9 +7739,9 @@ A themeless gel chip with its own colors, beside Gel Bubble and Gel Orb: a Gel B
 * `#];SL];text];` #];SL];slate];
 * `#];BK];text];` #];BK];black];
 
-## Gel Candy chips
+## Gel Stripey chips
 
-A themeless gel chip with its own colors, beside Gel Bubble and Gel Orb: a Gel Bubble feel with soft candy stripes running diagonally behind the words! Written `#,;COLOR,;text,;`, in its own 16 colors:
+A themeless gel chip with its own colors, beside Gel Bubble and Gel Orb: a Gel Bubble feel with soft diagonal stripes running diagonally behind the words! Written `#,;COLOR,;text,;`, in its own 16 colors:
 
 * `#,;R,;text,;` #,;R,;red,;
 * `#,;O,;text,;` #,;O,;orange,;

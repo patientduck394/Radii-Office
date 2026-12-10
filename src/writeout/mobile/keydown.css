@@ -12851,26 +12851,26 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-sweep-fog { --sw-t: #d2dbe4; --sw-d: #8d9db0; --sw-i: #1f2a35; --sw-w: rgba(210, 219, 228, 0.14); }
 .gel-sweep-slate { --sw-t: #8497ad; --sw-d: #4a5d72; --sw-i: #0b141d; --sw-w: rgba(74, 93, 114, 0.7); }
 .gel-sweep-black { --sw-t: #555c67; --sw-d: #12151a; --sw-i: #f5f7fa; --sw-w: rgba(18, 21, 26, 0.7); }
-.gel-candy-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 10px; border-radius: 10px; color: var(--cd-i); border: 2px solid var(--cd-d); background:
+.gel-stripey-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 10px; border-radius: 10px; color: var(--cd-i); border: 2px solid var(--cd-d); background:
     repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0 5px, rgba(255, 255, 255, 0.001) 5px 10px),
     linear-gradient(180deg, var(--cd-t) 0%, var(--cd-w) 100%);
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.4); }
-.gel-candy-red { --cd-t: #f8778d; --cd-d: #df2040; --cd-i: #470a14; --cd-w: rgba(248, 119, 141, 0.2); }
-.gel-candy-orange { --cd-t: #f89a77; --cd-d: #df5320; --cd-i: #471b0a; --cd-w: rgba(248, 154, 119, 0.2); }
-.gel-candy-gold { --cd-t: #f8c477; --cd-d: #df9320; --cd-i: #472f0a; --cd-w: rgba(248, 196, 119, 0.2); }
-.gel-candy-yellow { --cd-t: #f8e277; --cd-d: #dfbf20; --cd-i: #473d0a; --cd-w: rgba(248, 226, 119, 0.2); }
-.gel-candy-lime { --cd-t: #cdf877; --cd-d: #9fdf20; --cd-i: #33470a; --cd-w: rgba(205, 248, 119, 0.2); }
-.gel-candy-green { --cd-t: #77f88d; --cd-d: #20df40; --cd-i: #0a4714; --cd-w: rgba(119, 248, 141, 0.2); }
-.gel-candy-turquoise { --cd-t: #77f8cd; --cd-d: #20df9f; --cd-i: #0a4733; --cd-w: rgba(119, 248, 205, 0.2); }
-.gel-candy-teal { --cd-t: #77f4f8; --cd-d: #20d9df; --cd-i: #0a4547; --cd-w: rgba(119, 244, 248, 0.2); }
-.gel-candy-cyan { --cd-t: #77d6f8; --cd-d: #20acdf; --cd-i: #0a3747; --cd-w: rgba(119, 214, 248, 0.2); }
-.gel-candy-blue { --cd-t: #77abf8; --cd-d: #206cdf; --cd-i: #0a2347; --cd-w: rgba(119, 171, 248, 0.2); }
-.gel-candy-purple { --cd-t: #a677f8; --cd-d: #6620df; --cd-i: #210a47; --cd-w: rgba(166, 119, 248, 0.2); }
-.gel-candy-pink { --cd-t: #f877d6; --cd-d: #df20ac; --cd-i: #470a37; --cd-w: rgba(248, 119, 214, 0.2); }
-.gel-candy-white { --cd-t: #f4f4f1; --cd-d: #c5c5bd; --cd-i: #34342e; --cd-w: rgba(244, 244, 241, 0.2); }
-.gel-candy-fog { --cd-t: #d2dbe4; --cd-d: #8d9db0; --cd-i: #1f2a35; --cd-w: rgba(210, 219, 228, 0.2); }
-.gel-candy-slate { --cd-t: #8497ad; --cd-d: #4a5d72; --cd-i: #0b141d; --cd-w: rgba(74, 93, 114, 0.7); }
-.gel-candy-black { --cd-t: #555c67; --cd-d: #12151a; --cd-i: #f5f7fa; --cd-w: rgba(18, 21, 26, 0.7); }
+.gel-stripey-red { --cd-t: #f8778d; --cd-d: #df2040; --cd-i: #470a14; --cd-w: rgba(248, 119, 141, 0.2); }
+.gel-stripey-orange { --cd-t: #f89a77; --cd-d: #df5320; --cd-i: #471b0a; --cd-w: rgba(248, 154, 119, 0.2); }
+.gel-stripey-gold { --cd-t: #f8c477; --cd-d: #df9320; --cd-i: #472f0a; --cd-w: rgba(248, 196, 119, 0.2); }
+.gel-stripey-yellow { --cd-t: #f8e277; --cd-d: #dfbf20; --cd-i: #473d0a; --cd-w: rgba(248, 226, 119, 0.2); }
+.gel-stripey-lime { --cd-t: #cdf877; --cd-d: #9fdf20; --cd-i: #33470a; --cd-w: rgba(205, 248, 119, 0.2); }
+.gel-stripey-green { --cd-t: #77f88d; --cd-d: #20df40; --cd-i: #0a4714; --cd-w: rgba(119, 248, 141, 0.2); }
+.gel-stripey-turquoise { --cd-t: #77f8cd; --cd-d: #20df9f; --cd-i: #0a4733; --cd-w: rgba(119, 248, 205, 0.2); }
+.gel-stripey-teal { --cd-t: #77f4f8; --cd-d: #20d9df; --cd-i: #0a4547; --cd-w: rgba(119, 244, 248, 0.2); }
+.gel-stripey-cyan { --cd-t: #77d6f8; --cd-d: #20acdf; --cd-i: #0a3747; --cd-w: rgba(119, 214, 248, 0.2); }
+.gel-stripey-blue { --cd-t: #77abf8; --cd-d: #206cdf; --cd-i: #0a2347; --cd-w: rgba(119, 171, 248, 0.2); }
+.gel-stripey-purple { --cd-t: #a677f8; --cd-d: #6620df; --cd-i: #210a47; --cd-w: rgba(166, 119, 248, 0.2); }
+.gel-stripey-pink { --cd-t: #f877d6; --cd-d: #df20ac; --cd-i: #470a37; --cd-w: rgba(248, 119, 214, 0.2); }
+.gel-stripey-white { --cd-t: #f4f4f1; --cd-d: #c5c5bd; --cd-i: #34342e; --cd-w: rgba(244, 244, 241, 0.2); }
+.gel-stripey-fog { --cd-t: #d2dbe4; --cd-d: #8d9db0; --cd-i: #1f2a35; --cd-w: rgba(210, 219, 228, 0.2); }
+.gel-stripey-slate { --cd-t: #8497ad; --cd-d: #4a5d72; --cd-i: #0b141d; --cd-w: rgba(74, 93, 114, 0.7); }
+.gel-stripey-black { --cd-t: #555c67; --cd-d: #12151a; --cd-i: #f5f7fa; --cd-w: rgba(18, 21, 26, 0.7); }
 .gel-dotty-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; font-weight: 800; white-space: nowrap; vertical-align: middle; padding: 2px 10px; border-radius: 10px; color: var(--dt-i); border: 2px solid var(--dt-d); background:
     radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.6) 0 1.5px, rgba(255, 255, 255, 0.001) 2px) 0 0 / 7px 7px,
     linear-gradient(180deg, var(--dt-t) 0%, var(--dt-w) 100%);
@@ -12911,7 +12911,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-cushion-slate { --cu-t: #8497ad; --cu-d: #4a5d72; --cu-i: #0b141d; --cu-w: rgba(74, 93, 114, 0.7); }
 .gel-cushion-black { --cu-t: #555c67; --cu-d: #12151a; --cu-i: #f5f7fa; --cu-w: rgba(18, 21, 26, 0.7); }
 /* kd-wrap:start */
-/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (682 selectors). */
+/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (683 selectors). */
 .aero-glass-badge-chip,
 .aero-tag-chip,
 .av-chip-heading,
@@ -13202,6 +13202,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-soda-chip,
 .gel-sorbet-chip,
 .gel-speech-chip,
+.gel-stripey-chip,
 .gel-stub-chip,
 .gel-sunray-chip,
 .gel-sweep-chip,

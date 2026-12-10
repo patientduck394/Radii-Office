@@ -158,7 +158,18 @@
         { id: 'lens', name: 'Gel Lens', icon: CHIP_SVG('<rect x="3" y="6" width="18" height="12" rx="6"/><path d="M10 8L7.5 16M14.5 8L12 16" stroke-width="1.5"/>') },
         { id: 'speech', name: 'Speech Bubble', icon: CHIP_SVG('<path d="M5.5 4.5h13a2.5 2.5 0 0 1 2.5 2.5v6.5a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h-1A2.5 2.5 0 0 1 3 13.5V7a2.5 2.5 0 0 1 2.5-2.5z"/>') },
         { id: 'logo', name: 'Logo Chip', icon: CHIP_SVG('<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8.2 9.5A4.2 4.2 0 0 1 12 7.4" stroke-width="2"/>') },
-        { id: 'aero', name: 'Aero Chip', icon: CHIP_SVG('<rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M5.5 10.5h13" stroke-width="1.4" opacity=".7"/>') }
+        { id: 'aero', name: 'Aero Chip', icon: CHIP_SVG('<rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M5.5 10.5h13" stroke-width="1.4" opacity=".7"/>') },
+        { id: 'pop', name: 'Gel Pop', icon: CHIP_SVG('<rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="7" cy="10.5" r="1.3"/><circle cx="16.5" cy="14" r="1"/>') },
+        { id: 'keyline', name: 'Gel Keyline', icon: CHIP_SVG('<rect x="3" y="6.5" width="18" height="11" rx="2.5"/><rect x="5.2" y="8.7" width="13.6" height="6.6" rx="1.2" stroke-width="1.2"/>') },
+        { id: 'leaf', name: 'Gel Leaf', icon: CHIP_SVG('<path d="M3 17.5V10a4 4 0 0 1 4-4h12.5v8a4 4 0 0 1-4 4z"/><path d="M6.5 14.5l5-4" stroke-width="1.4"/>') },
+        { id: 'sachet', name: 'Gel Sachet', icon: CHIP_SVG('<rect x="2.5" y="6.5" width="19" height="11" rx="3.5"/><path d="M6 10.5h12" stroke-width="1.4" opacity=".7"/>') },
+        { id: 'marble', name: 'Gel Marble', icon: CHIP_SVG('<rect x="2.5" y="7" width="19" height="10" rx="5"/><ellipse cx="12" cy="12" rx="5.5" ry="2" stroke-width="1.3"/>') },
+        { id: 'sorbet', name: 'Gel Sorbet', icon: CHIP_SVG('<rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M5 15.5h14" stroke-width="1.3" opacity=".6"/>') },
+        { id: 'aurora', name: 'Gel Aurora', icon: CHIP_SVG('<rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M5 16l5-6 4 3 5-5" stroke-width="1.4"/>') },
+        { id: 'sweep', name: 'Gel Sweep', icon: CHIP_SVG('<rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M3 9v6" stroke-width="3.2"/>') },
+        { id: 'stripey', name: 'Gel Stripey', icon: CHIP_SVG('<rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M8 18l5-12M13 18l5-12" stroke-width="1.3"/>') },
+        { id: 'dotty', name: 'Gel Dotty', icon: CHIP_SVG('<rect x="3" y="6" width="18" height="12" rx="3.5"/><circle cx="8" cy="10" r=".9"/><circle cx="12" cy="14" r=".9"/><circle cx="16" cy="10" r=".9"/>') },
+        { id: 'cushion', name: 'Gel Cushion', icon: CHIP_SVG('<rect x="2.5" y="5.5" width="19" height="13" rx="4.5"/><rect x="5" y="8" width="14" height="8" rx="2.5" stroke-width="1.2"/>') }
     ];
     const CHIP_COLORS = [['red', 'Red'], ['orange', 'Orange'], ['gold', 'Gold'], ['yellow', 'Yellow'], ['lime', 'Lime'], ['green', 'Green'], ['turquoise', 'Turquoise'], ['teal', 'Teal'], ['cyan', 'Cyan'], ['blue', 'Blue'], ['purple', 'Purple'], ['pink', 'Pink'], ['white', 'White'], ['fog', 'Fog'], ['slate', 'Slate'], ['black', 'Black']];
     OS.icons.chips = '<rect x="2" y="3" width="13" height="8" rx="4"/><path d="M6 11v3.2l3.2-3.2"/><rect x="9" y="13.5" width="13" height="7" rx="3.5"/>';
