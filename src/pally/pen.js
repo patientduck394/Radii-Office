@@ -24,7 +24,7 @@
     nodes.forEach(function (n) { xs.push(n.x); ys.push(n.y); pts.push([n.x, n.y]); });
     return { xs: xs, ys: ys, pts: pts };
   }
-  function snap(pos, e, from) {
+  function snap0(pos, e, from) {
     snapInfo = { v: [], h: [], pt: null, why: '' }; if (e && e.altKey) return pos;
     var k = scale() || 1, tol = 9 / k, x = pos.x, y = pos.y, T = targets(), why = [];
     // the first point closes the shape
@@ -96,7 +96,31 @@
     if (curPt && list.length && !close) { var a = list[list.length - 1]; d += (a.hx || a.hy) ? 'C' + (a.x + a.hx) + ' ' + (a.y + a.hy) + ' ' + curPt.x + ' ' + curPt.y + ' ' + curPt.x + ' ' + curPt.y : 'L' + curPt.x + ' ' + curPt.y; }
     return d;
   }
+  /* the blue line also fixes the point before: if the last point sits on the mirror line but short of the mirror level, and you move to that level, it goes to the exact spot */
+  function retroFind(pos, e) {
+    if (opt.mirror === false || drag || (e && e.altKey) || nodes.length < 4) return null;
+    var k = scale() || 1, tol = 9 / k, m = nodes.length, L = nodes[m - 1], best = null, bd = 1e9;
+    for (var j = Math.ceil((m - 1) / 2); j <= m - 2; j++) {
+      var qi = 2 * j - (m - 1); if (qi < 0 || qi >= j) continue; var pj = nodes[j], q = nodes[qi];
+      [['v', 2 * pj.x - q.x, q.y], ['h', q.x, 2 * pj.y - q.y]].forEach(function (cd) {
+        if (Math.hypot(cd[1] - q.x, cd[2] - q.y) < 10 / k) return; var off = Math.hypot(L.x - cd[1], L.y - cd[2]); if (off < 0.001 || off < 12 / k) return;
+        var onLine = cd[0] === 'v' ? Math.abs(L.x - cd[1]) < tol * 2.4 && Math.abs(pos.y - cd[2]) < tol * 1.5 : Math.abs(L.y - cd[2]) < tol * 2.4 && Math.abs(pos.x - cd[1]) < tol * 1.5;
+        if (onLine && off < bd) { bd = off; best = { n: L, axis: cd[0], pj: pj, q: q, x: cd[1], y: cd[2], mh: cd[0] === 'v' ? [q.hx || 0, -(q.hy || 0)] : [-(q.hx || 0), q.hy || 0] }; }
+      });
+    }
+    return best;
+  }
+  function snap(pos, e, from) {
+    var rt = retroFind(pos, e); if (!rt) return snap0(pos, e, from);
+    var L = rt.n, o = [L.x, L.y, L.hx, L.hy]; L.x = rt.x; L.y = rt.y; L.hx = rt.mh[0]; L.hy = rt.mh[1];
+    var r; try { r = snap0(pos, e, from); } finally { L.x = o[0]; L.y = o[1]; L.hx = o[2]; L.hy = o[3]; }
+    rt.old = o; r.retro = rt; snapInfo.retro = rt; snapInfo.mir = { axis: rt.axis, pj: rt.pj, q: rt.q }; snapInfo.why = 'Mirror, previous point aligned'; return r;
+  }
   function draw() {
+    var rt = snapInfo && snapInfo.retro, sv = null; if (rt) { sv = [rt.n.x, rt.n.y, rt.n.hx, rt.n.hy]; rt.n.x = rt.x; rt.n.y = rt.y; rt.n.hx = rt.mh[0]; rt.n.hy = rt.mh[1]; }
+    try { draw0(); } finally { if (sv) { rt.n.x = sv[0]; rt.n.y = sv[1]; rt.n.hx = sv[2]; rt.n.hy = sv[3]; } }
+  }
+  function draw0() {
     if (!svg) return; var p = pg(), k = scale() || 1, c = Math.max(1, 1 / k), h = '';
     h += '<path d="' + d1(nodes, closed, closed ? null : cur) + '" fill="rgba(255,122,26,.12)" stroke="#ff7a1a" stroke-width="' + 2 * c + '" stroke-linejoin="round" stroke-dasharray="' + (cur && !closed ? '0' : '0') + '"/>';
     if (snapInfo) { snapInfo.v.forEach(function (x) { h += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + p.h + '" stroke="#ff2d78" stroke-width="' + c + '" stroke-dasharray="' + 5 * c + ' ' + 4 * c + '"/>'; }); snapInfo.h.forEach(function (y) { h += '<line x1="0" y1="' + y + '" x2="' + p.w + '" y2="' + y + '" stroke="#ff2d78" stroke-width="' + c + '" stroke-dasharray="' + 5 * c + ' ' + 4 * c + '"/>'; }); if (snapInfo.pt) h += '<circle cx="' + snapInfo.pt[0] + '" cy="' + snapInfo.pt[1] + '" r="' + 8 * c + '" fill="none" stroke="#ff2d78" stroke-width="' + 2 * c + '"/>'; }
@@ -138,7 +162,7 @@
     }
     var x1 = Math.min.apply(0, xs), x2 = Math.max.apply(0, xs), y1 = Math.min.apply(0, ys), y2 = Math.max.apply(0, ys), w = Math.max(1, x2 - x1), h = Math.max(1, y2 - y1);
     var pn = nodes.map(function (q) { return [(q.x - x1) / w, (q.y - y1) / h, q.hx / w, q.hy / h]; });
-    var e = PLg.T.shape('path', Math.round(x1), Math.round(y1), Math.round(w), Math.round(h), isClosed ? '#ff7a1a' : null, { pn: pn, open: !isClosed, stroke: isClosed ? '#16181d' : '#ff7a1a', sw: isClosed ? 3 : 5 });
+    var e = PLg.T.shape('path', x1, y1, w, h, isClosed ? '#ff7a1a' : null, { pn: pn, open: !isClosed, stroke: isClosed ? '#16181d' : '#ff7a1a', sw: isClosed ? 3 : 5 });
     off(); P.addEl(e, true);
   }
   function cancel() { off(); }
@@ -168,6 +192,7 @@
     if (e.button !== 0) return; e.preventDefault(); layer.setPointerCapture(e.pointerId);
     var from = nodes.length ? nodes[nodes.length - 1] : null, s = snap(toPage(e), e, from);
     if (s.close) { closed = true; finish(false); return; }
+    if (s.retro) { var rn = s.retro.n; rn.x = s.retro.x; rn.y = s.retro.y; rn.hx = s.retro.mh[0]; rn.hy = s.retro.mh[1]; }
     var n = { x: s.x, y: s.y, hx: s.mh ? s.mh[0] : 0, hy: s.mh ? s.mh[1] : 0, mh: s.mh }; redo = []; nodes.push(n); drag = n; syncUndo(); draw();
   }
   function move(e) {
