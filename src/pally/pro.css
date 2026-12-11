@@ -379,3 +379,8 @@ body.ne-on .doctab { top: 62px; }
 .lyr.over-in { outline: 2px solid var(--acc); outline-offset: -2px; background: var(--g8); }
 .lyr .lyrename { width: 100%; min-width: 0; height: 26px; padding: 0 8px; border: 1px solid var(--acc); border-radius: calc(6px * var(--rk, 1)); background: var(--g2, #111); color: inherit; font: inherit; outline: none; }
 .lyr .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+
+.sel .cr { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #fff; border: 2px solid var(--acc, #ff8a1f); box-sizing: border-box; cursor: pointer; z-index: 3; pointer-events: auto; box-shadow: none; } .sel .cr:hover { background: var(--acc, #ff8a1f); }
+
+/* editing nodes: no transform box, handles, corner dots or gradient dots in the way */
+body.ne-on .sel, body.ne-on .gedit, body.ne-on .hov { display: none !important; }

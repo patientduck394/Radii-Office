@@ -8,6 +8,7 @@
   var el = X.el, uid = X.uid;
   function pg() { var d = P.doc(); return d.pages[d.cur]; }
   function sels() { var ids = P.sel(); return pg().els.filter(function (e) { return ids.indexOf(e.id) >= 0; }); }
+  if (window.PHV_ALL && !window.PHV_ALL.squircle) window.PHV_ALL.squircle = '<path d="M12 3.5c6.2 0 8.5 2.3 8.5 8.5s-2.3 8.5-8.5 8.5S3.5 18.2 3.5 12 5.8 3.5 12 3.5z"/>';
   function V(n) { var p = window.PHV_ALL && window.PHV_ALL[n]; return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (p || '') + '</svg>'; }
   function apply(o) { P.setProps(o); }
   function redraw() { P.drawPage(); P.select(P.sel()); }
@@ -26,7 +27,7 @@
   }
   document.addEventListener('keydown', function (e) {
     var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) || e.ctrlKey || e.metaKey || e.altKey) return;
-    var k = e.key.toLowerCase(), m = { v: 'select', a: 'node', h: 'hand', r: 'rect', o: 'ellipse', l: 'line', t: 'text', i: 'eyedrop', u: 'image', b: 'brush', e: 'eraser', c: 'crop', z: 'zoom' }[k]; if (m === 'image') { e.preventDefault(); var f = $('file'); if (f) f.click(); } else if (m) { e.preventDefault(); set(m); }
+    var k = e.key.toLowerCase(), m = { v: 'select', a: 'node', h: 'hand', r: 'rect', o: 'ellipse', q: 'squircle', l: 'line', t: 'text', i: 'eyedrop', u: 'image', b: 'brush', e: 'eraser', c: 'crop', z: 'zoom' }[k]; if (m === 'image') { e.preventDefault(); var f = $('file'); if (f) f.click(); } else if (m) { e.preventDefault(); set(m); }
   });
 
   /* ---------- Effects: a stack of real effects (drop shadow, inner shadow, glows, outline, overlay, bevel, blur) ---------- */
@@ -253,7 +254,7 @@
   /* ---------- the left toolbar ---------- */
   if (window.PHV_ALL && !PHV_ALL.nodecursor) PHV_ALL.nodecursor = '<path d="M6 3.2l12.4 8.1-5.4 1.2 3.3 6.2-2.4 1.3-3.3-6.2L6 17.3z" fill="currentColor"/>';
 if (window.PHV_ALL && !PHV_ALL.kdinsert) PHV_ALL.kdinsert = '<rect x="2.5" y="7.5" width="19" height="9" rx="4.5"/><path d="M12 10v4M10 12h4"/><path d="M6.5 5.2l.5 1M17.5 5.2l-.5 1M12 3.6v1.3" opacity=".6"/>';
-  var DRAW = [['select', 'Select (V)', 'move'], ['node', 'Node editor (A)', 'nodecursor'], ['hand', 'Hand (H)', 'hand'], ['pen', 'Pen (P)', 'spline'], ['rect', 'Rectangle (R)', 'square'], ['ellipse', 'Ellipse (O)', 'circle'], ['line', 'Line (L)', 'minus'], ['text', 'Text (T)', 'type'], ['image', 'Image (U)', 'image'], ['brush', 'Brush (B)', 'paintbrush'], ['eraser', 'Eraser (E)', 'eraser'], ['crop', 'Crop (C)', 'frame'], ['zoom', 'Zoom (Z)', 'search'], ['eyedrop', 'Eyedropper (I)', 'pipette']];
+  var DRAW = [['select', 'Select (V)', 'move'], ['node', 'Node editor (A)', 'nodecursor'], ['hand', 'Hand (H)', 'hand'], ['pen', 'Pen (P)', 'spline'], ['rect', 'Rectangle (R)', 'square'], ['ellipse', 'Ellipse (O)', 'circle'], ['squircle', 'Squircle (Q)', 'squircle'], ['line', 'Line (L)', 'minus'], ['text', 'Text (T)', 'type'], ['image', 'Image (U)', 'image'], ['brush', 'Brush (B)', 'paintbrush'], ['eraser', 'Eraser (E)', 'eraser'], ['crop', 'Crop (C)', 'frame'], ['zoom', 'Zoom (Z)', 'search'], ['eyedrop', 'Eyedropper (I)', 'pipette']];
   var IC = { 'Effects': 'sparkles', 'Transform': 'maximize', 'Arrange': 'blocks', 'Repeat': 'repeat', 'Mask': 'crop', 'Adjust': 'contrast', 'Blend': 'blend', 'Shape math': 'combine', 'Offset path': 'expand', 'Keydown Insert': 'kdinsert', 'Auto layout': 'layout-grid', 'Components': 'component', 'Styles': 'palette', 'Grid': 'ruler', 'Snaps': 'magnet', 'Inspect': 'code', 'Flowbin': 'share' };
   var ORDER = [['Effects', 'Transform', 'Arrange', 'Repeat', 'Mask', 'Adjust', 'Blend', 'Shape math', 'Offset path', 'Keydown Insert'], ['Auto layout', 'Components', 'Styles', 'Grid', 'Snaps', 'Inspect', 'Flowbin']];
   function moveRailInd() { var r = $('rail'); if (!r) return; var ind = r.querySelector('.rail-ind'), on = r.querySelector('button.on'); if (!ind) return; if (!on) { ind.style.opacity = 0; return; } ind.style.opacity = 1; ind.style.width = on.offsetWidth + 'px'; ind.style.height = on.offsetHeight + 'px'; ind.style.transform = 'translate(' + (on.offsetLeft - 8) + 'px,' + on.offsetTop + 'px)'; }

@@ -34,6 +34,7 @@
     if (start && cur) { var g = geom();
       if (mode === 'line') h += '<line x1="' + g.x1 + '" y1="' + g.y1 + '" x2="' + g.x2 + '" y2="' + g.y2 + '" stroke="#ff8a1f" stroke-width="' + 2 * c + '"/>';
       else if (mode === 'ellipse') h += '<ellipse cx="' + (g.x + g.w / 2) + '" cy="' + (g.y + g.h / 2) + '" rx="' + g.w / 2 + '" ry="' + g.h / 2 + '" fill="rgba(255,138,31,.15)" stroke="#ff8a1f" stroke-width="' + 2 * c + '"/>';
+      else if (mode === 'squircle') h += '<path transform="translate(' + g.x + ' ' + g.y + ')" d="' + PLg.squircleD(Math.max(1, g.w), Math.max(1, g.h), Math.min(g.w, g.h) * 0.22) + '" fill="rgba(255,138,31,.15)" stroke="#ff8a1f" stroke-width="' + 2 * c + '"/>';
       else h += '<rect x="' + g.x + '" y="' + g.y + '" width="' + g.w + '" height="' + g.h + '" fill="rgba(255,138,31,.15)" stroke="#ff8a1f" stroke-width="' + 2 * c + '"/>';
       var lab = mode === 'line' ? Math.round(Math.hypot(g.x2 - g.x1, g.y2 - g.y1)) + ' px' : Math.round(g.w) + ' x ' + Math.round(g.h);
       h += '<text x="' + (cur.x + 12 * c) + '" y="' + (cur.y + 22 * c) + '" font-size="' + 12 * c + '" font-family="Inter, sans-serif" font-weight="700" fill="#fff" paint-order="stroke" stroke="#000" stroke-width="' + 3 * c + '">' + lab + '</text>'; }
@@ -49,7 +50,7 @@
       e = PLg.T.shape('line', Math.round(mx - len / 2), Math.round(my - th / 2), Math.round(len), th, '#ff8a1f', { rot: Math.round(ang * 10) / 10 });
     } else {
       var w = g.w, h = g.h; if (w < 6 && h < 6) { w = h = Math.round(u * 0.2); g = { x: start.x - w / 2, y: start.y - h / 2, w: w, h: h }; }
-      e = PLg.T.shape(mode === 'ellipse' ? 'circle' : 'rect', Math.round(g.x), Math.round(g.y), Math.max(2, Math.round(w)), Math.max(2, Math.round(h)), '#ff8a1f', {});
+      e = PLg.T.shape(mode === 'ellipse' ? 'circle' : mode === 'squircle' ? 'squircle' : 'rect', Math.round(g.x), Math.round(g.y), Math.max(2, Math.round(w)), Math.max(2, Math.round(h)), '#ff8a1f', mode === 'squircle' ? { radius: Math.round(Math.min(Math.max(2, w), Math.max(2, h)) * 0.22) } : {});
     }
     stop(); P.addEl(e, true);
   }

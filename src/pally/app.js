@@ -126,6 +126,16 @@
   function fit() { var s = $('scroll'), p = pg(); if (p.wb) { wbFit(); return; } Z = clamp(Math.min((s.clientWidth - 90) / p.w, (s.clientHeight - 90) / p.h), 0.01, 2); layoutPage(); s.scrollLeft = Math.max(0, PAD - (s.clientWidth - p.w * Z) / 2); s.scrollTop = Math.max(0, PAD - (s.clientHeight - p.h * Z) / 2); drawSel(); }
   // ---------- selection box and handles ----------
   function bboxOf(list) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; list.forEach(function (e) { var cx = e.x + e.w / 2, cy = e.y + e.h / 2, a = rad(e.rot || 0), cs = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a)), hw = (e.w * cs + e.h * sn) / 2, hh = (e.w * sn + e.h * cs) / 2; x0 = Math.min(x0, cx - hw); y0 = Math.min(y0, cy - hh); x1 = Math.max(x1, cx + hw); y1 = Math.max(y1, cy + hh); }); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
+  /* the four corner radii of a shape, whatever way they are stored */
+  function radiiOf(e) { if (Array.isArray(e.radius)) return [0, 1, 2, 3].map(function (i) { return +e.radius[i] || 0; }); var v = e.radius == null ? (e.shape === 'round' || e.shape === 'squircle' ? Math.min(e.w, e.h) * 0.22 : 0) : e.radius; return [v, v, v, v]; }
+  function startRadius(ev, k) {
+    var e = selEls()[0]; if (!e) return; var m = Math.min(e.w, e.h) / 2 / (e.shape === 'squircle' ? 1.52866483 : 1), a = rad(e.rot || 0), c = Math.cos(a), s = Math.sin(a), cx = e.x + e.w / 2, cy = e.y + e.h / 2, fx = e.flipX ? -1 : 1, fy = e.flipY ? -1 : 1, base = radiiOf(e);
+    drag(function (mv) {
+      var p = pt(mv), dx = p.x - cx, dy = p.y - cy, lx = (dx * c + dy * s) * fx + e.w / 2, ly = (-dx * s + dy * c) * fy + e.h / 2, ix = (k === 0 || k === 3) ? lx : e.w - lx, iy = k < 2 ? ly : e.h - ly, r = Math.round(Math.max(0, Math.min(m, (ix + iy) / 2)) * 10) / 10;
+      if (mv.ctrlKey || mv.metaKey) { var arr = Array.isArray(e.radius) ? e.radius.slice() : base.slice(); arr[k] = r; e.radius = arr; } else e.radius = r;
+      drawPage(); drawSel(); if (typeof drawBar === 'function') drawBar();
+    }, function () { commit(); });
+  }
   function drawSel() {
     var o = $('over'); [].slice.call(o.querySelectorAll('.sel,.hov,.marq,.gedit')).forEach(function (n) { n.remove(); });
     var list = selEls().filter(function (e) { return !e.hidden; }); if (!list.length) return;
@@ -137,6 +147,8 @@
       Object.keys(H).forEach(function (k) { if (e0.type === 'text' && (k === 'n' || k === 's')) return; var h = el('div', 'h'); h.dataset.h = k; h.style.left = H[k][0] + '%'; h.style.top = H[k][1] + '%'; h.style.cursor = (k.length === 2 ? (k === 'nw' || k === 'se' ? 'nwse' : 'nesw') : (k === 'n' || k === 's' ? 'ns' : 'ew')) + '-resize'; s.appendChild(h); });
       s.appendChild(el('div', 'stem')); var r = el('div', 'h rot', ico('redo')); r.dataset.h = 'rot'; r.style.left = '50%'; r.style.top = '-22px'; r.style.background = '#fff'; r.style.color = '#7c5cff'; s.appendChild(r);
       s.appendChild(el('div', 'tag', Math.round(e0.w) + ' x ' + Math.round(e0.h)));
+      /* round dots in the corners: drag to round all four, hold Ctrl (or Cmd) to round only the one you grab */
+      if (/^(rect|round|squircle)$/.test(e0.shape) && !e0.open) { var rs0 = radiiOf(e0); for (var ck = 0; ck < 4; ck++) { var cd = el('div', 'cr'); cd.dataset.cr = ck; cd.title = 'Drag to round the corners. Hold Ctrl to round just this one.'; var rin = Math.max(rs0[ck], 12 / Z); cd.style.left = ((ck === 0 || ck === 3) ? rin : e0.w - rin) * Z + 'px'; cd.style.top = (ck < 2 ? rin : e0.h - rin) * Z + 'px'; s.appendChild(cd); } }
     }
     if (!single && list.some(function (x) { return !x.locked; })) {
       var HM = { nw: [0, 0], n: [50, 0], ne: [100, 0], e: [100, 50], se: [100, 100], s: [50, 100], sw: [0, 100], w: [0, 50] };
@@ -241,6 +253,7 @@
   $('scroll').addEventListener('pointerdown', function (ev) {
     if (ev.button !== 0) return; var t = ev.target;
     if (t.closest('.edit')) return;
+    var crh = t.closest('.cr'); if (crh && selEls().length === 1) { ev.preventDefault(); startRadius(ev, +crh.dataset.cr); return; }
     var h = t.closest('.h'); if (h && selEls().length > 1) { ev.preventDefault(); startResizeMulti(ev, h.dataset.h, selEls()); return; } if (h) { var e = selEls()[0]; if (!e) return; ev.preventDefault(); if (h.dataset.h === 'rot') startRotate(ev, e); else startResize(ev, h.dataset.h, e); return; }
     var n = t.closest('.el');
     if (n) { var id = n.dataset.id, gi = ev.altKey ? [id] : grpIds(id); if (ev.shiftKey) { sel = sel.indexOf(id) >= 0 ? sel.filter(function (x) { return gi.indexOf(x) < 0; }) : sel.concat(gi.filter(function (x) { return sel.indexOf(x) < 0; })); } else if (sel.indexOf(id) < 0) sel = gi; ev.preventDefault(); drawSel(); drawBar(); renderLayers(); if (sel.indexOf(id) >= 0) startMove(ev, n); return; }
@@ -397,7 +410,7 @@
       var g4 = grp(); g4.appendChild(el('span', 'lab', 'Fill')); colorIn(g4, typeof e.fill === 'string' ? e.fill : (e.fill && e.fill.c1) || '#7c5cff', function (v, c) { setProps({ fill: v }, !c); }, 'Fill color');
       ibtn(g4, 'gradient', 'Gradient fill', function (btn) { popFor(btn, function (m) { var c = e.fill && typeof e.fill === 'object' ? e.fill : { a: 135, c1: '#7c5cff', c2: '#00d4ff' }; gradRows(m, c, function (v, ok) { setProps({ fill: v }, !ok); }, 'fill'); }); });
       var g5 = grp(); g5.appendChild(el('span', 'lab', 'Outline')); colorIn(g5, typeof e.stroke === 'string' ? e.stroke : (e.stroke && e.stroke.c1) || '#14161f', function (v, c) { setProps({ stroke: v, sw: e.sw || 4 }, !c); }, 'Outline color'); ibtn(g5, 'gradient', 'Gradient outline', function (btn) { popFor(btn, function (m) { var c = e.stroke && typeof e.stroke === 'object' ? e.stroke : { a: 135, c1: '#7c5cff', c2: '#00d4ff' }; gradRows(m, c, function (v, ok) { setProps({ stroke: v, sw: e.sw || 6 }, !ok); }, 'stroke'); }); }); numIn(g5, e.sw || 0, 0, 80, function (v, c) { setProps({ sw: v, stroke: e.stroke || '#14161f' }, !c); }, 'Outline width');
-      if (e.shape === 'rect' || e.shape === 'round') { var g6 = grp(); g6.appendChild(el('span', 'lab', 'Corners')); numIn(g6, e.radius || 0, 0, 1000, function (v, c) { setProps({ radius: v }, !c); }, 'Corner radius'); }
+      if (e.shape === 'rect' || e.shape === 'round' || e.shape === 'squircle') { var g6 = grp(); g6.appendChild(el('span', 'lab', 'Corners')); numIn(g6, Array.isArray(e.radius) ? Math.max.apply(null, e.radius) : (e.radius == null ? (e.shape === 'rect' ? 0 : Math.round(Math.min(e.w, e.h) * 0.22)) : e.radius), 0, 1000, function (v, c) { setProps({ radius: v }, !c); }, 'Corner radius'); }
     }
     if (kind === 'image') {
       var g7 = grp(); ibtn(g7, 'sliders', 'Picture filters', function (btn) { popFor(btn, function (m) { var f = Object.assign({ br: 100, co: 100, sa: 100, gs: 0, bl: 0, se: 0 }, e.filter || {}); var set = function (k) { return function (v, c) { f[k] = v; setProps({ filter: Object.assign({}, f) }, !c); }; }; slider(m, 'Brightness', 40, 180, 1, f.br, set('br')); slider(m, 'Contrast', 40, 180, 1, f.co, set('co')); slider(m, 'Color', 0, 220, 1, f.sa, set('sa')); slider(m, 'Black and white', 0, 100, 1, f.gs, set('gs')); slider(m, 'Warmth', 0, 100, 1, f.se, set('se')); slider(m, 'Blur', 0, 20, 0.5, f.bl, set('bl')); var rs = el('button', 'btn sm', 'Reset'); rs.addEventListener('click', function () { setProps({ filter: null }); closeMenu(); }); m.appendChild(rs); }); });

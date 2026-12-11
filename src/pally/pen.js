@@ -43,7 +43,16 @@
         var e1 = Math.abs(mx - x); if (e1 < pdx) { pdx = e1; px = { kind: 'x', axis: 'v', A: A, P: P, x: mx }; }
         var e2 = Math.abs(my - y); if (e2 < pdy) { pdy = e2; py = { kind: 'y', axis: 'h', A: A, P: P, y: my }; }
       }); });
-      if (fb) { snapInfo.sym = fb; snapInfo.why = 'Symmetric'; return { x: fb.x, y: fb.y }; }
+      /* flipped versions count as symmetric too: the point turned half way round another point, and the point mirrored across any side you already drew (at any angle) */
+      nodes.forEach(function (A) { nodes.forEach(function (P) { if (A === P) return; var mx = 2 * P.x - A.x, my = 2 * P.y - A.y, d3 = Math.hypot(mx - x, my - y); if (d3 < fd) { fd = d3; fb = { kind: 'full', axis: 'p', A: A, P: P, x: mx, y: my }; } }); });
+      for (var qi2 = 0; qi2 < nodes.length - 1; qi2++) {
+        var Q = nodes[qi2], R = nodes[qi2 + 1], ux2 = R.x - Q.x, uy2 = R.y - Q.y, ul = Math.hypot(ux2, uy2); if (ul < 10) continue; ux2 /= ul; uy2 /= ul;
+        nodes.forEach(function (A) {
+          if (A === Q || A === R) return; var t2 = (A.x - Q.x) * ux2 + (A.y - Q.y) * uy2, fx2 = Q.x + ux2 * t2, fy2 = Q.y + uy2 * t2, mx = 2 * fx2 - A.x, my = 2 * fy2 - A.y; if (Math.hypot(mx - A.x, my - A.y) < 14 / k) return;
+          var d4 = Math.hypot(mx - x, my - y); if (d4 < fd) { fd = d4; fb = { kind: 'full', axis: 'l', A: A, P: { x: fx2, y: fy2 }, Q: Q, R: R, x: mx, y: my }; }
+        });
+      }
+      if (fb) { snapInfo.sym = fb; snapInfo.why = fb.axis === 'p' ? 'Symmetric (flipped round)' : fb.axis === 'l' ? 'Symmetric (mirrored across a side)' : 'Symmetric'; return { x: fb.x, y: fb.y }; }
       if (px) { x = px.x; xLock = true; snapInfo.sym = px; why.push('Symmetric'); } else if (py) { y = py.y; yLock = true; snapInfo.sym = py; why.push('Symmetric'); }
     }
     // parallel: a new side that is parallel to one you already drew (a parallelogram, a slanted bar), and the same length when it lines up exactly
@@ -89,7 +98,9 @@
     if (snapInfo) { snapInfo.v.forEach(function (x) { h += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + p.h + '" stroke="#ff2d78" stroke-width="' + c + '" stroke-dasharray="' + 5 * c + ' ' + 4 * c + '"/>'; }); snapInfo.h.forEach(function (y) { h += '<line x1="0" y1="' + y + '" x2="' + p.w + '" y2="' + y + '" stroke="#ff2d78" stroke-width="' + c + '" stroke-dasharray="' + 5 * c + ' ' + 4 * c + '"/>'; }); if (snapInfo.pt) h += '<circle cx="' + snapInfo.pt[0] + '" cy="' + snapInfo.pt[1] + '" r="' + 8 * c + '" fill="none" stroke="#ff2d78" stroke-width="' + 2 * c + '"/>'; }
     if (snapInfo && snapInfo.sym) {
       var S = snapInfo.sym, cy = '#22d3ee', da = ' stroke-dasharray="' + 6 * c + ' ' + 4 * c + '"', ln = function (x1, y1, x2, y2, w) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + cy + '" stroke-width="' + (w || 1.4) * c + '"' + da + '/>'; };
-      if (S.axis === 'v') h += ln(S.P.x, 0, S.P.x, p.h); else h += ln(0, S.P.y, p.w, S.P.y);
+      if (S.axis === 'v') h += ln(S.P.x, 0, S.P.x, p.h); else if (S.axis === 'h') h += ln(0, S.P.y, p.w, S.P.y);
+      else if (S.axis === 'l') { var lx = S.R.x - S.Q.x, ly = S.R.y - S.Q.y, ll = Math.hypot(lx, ly) || 1, L9 = 4000; h += ln(S.Q.x - lx / ll * L9, S.Q.y - ly / ll * L9, S.Q.x + lx / ll * L9, S.Q.y + ly / ll * L9); }
+      else if (S.axis === 'p') h += '<circle cx="' + S.P.x + '" cy="' + S.P.y + '" r="' + 5 * c + '" fill="' + cy + '"/>';
       if (S.kind === 'full') { h += ln(S.A.x, S.A.y, S.x, S.y, 1.2) + '<circle cx="' + S.x + '" cy="' + S.y + '" r="' + 9 * c + '" fill="none" stroke="' + cy + '" stroke-width="' + 2 * c + '"/><circle cx="' + S.A.x + '" cy="' + S.A.y + '" r="' + 9 * c + '" fill="none" stroke="' + cy + '" stroke-width="' + 1.5 * c + '" opacity=".7"/>' + ln(S.P.x, S.P.y, S.P.x, S.P.y); }
       else if (S.kind === 'x') h += ln(S.x, 0, S.x, p.h); else h += ln(0, S.y, p.w, S.y);
     }

@@ -13,8 +13,25 @@
     return 'M' + c[0] + ' 0H' + (w - c[1]) + s(w, c[1], c[1]) + 'V' + (h - c[2]) + s(w - c[2], h, c[2]) + 'H' + c[3] + s(0, h - c[3], c[3]) + 'V' + c[0] + s(c[0], 0, c[0]) + 'Z';
   }
   function rr(w, h, r) { if (Array.isArray(r)) return rrArr(w, h, r); r = Math.max(0, Math.min(r || 0, w / 2, h / 2)); if (!r) return 'M0 0H' + w + 'V' + h + 'H0Z'; return 'M' + r + ' 0H' + (w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + w + ' ' + r + 'V' + (h - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (w - r) + ' ' + h + 'H' + r + 'A' + r + ' ' + r + ' 0 0 1 0 ' + (h - r) + 'V' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + r + ' 0Z'; }
+  /* a squircle: a square whose corners ease in smoothly (the curve starts earlier than a plain round corner), like app icons. radius = the nominal corner size; an array gives [top left, top right, bottom right, bottom left] */
+  var SQ = 1.52866483;
+  function squircleD(w, h, r) {
+    var m = Math.min(w, h) / 2, a = Array.isArray(r) ? r : [r, r, r, r], c = a.map(function (v) { return Math.max(0, Math.min(v == null ? 0 : v, m / SQ)); }), f = function (n) { return +n.toFixed(3); };
+    var T = function (k, x, y) { return k === 0 ? [x, y] : k === 1 ? [w - y, x] : k === 2 ? [w - x, h - y] : [y, h - x]; };
+    var corner = function (k) {
+      var q = c[k]; if (!q) { var P = k === 0 ? [0, 0] : k === 1 ? [w, 0] : k === 2 ? [w, h] : [0, h]; return 'L' + f(P[0]) + ' ' + f(P[1]); }
+      var seq = [[0, SQ * q], [0, 1.08849296 * q], [0, 0.86840694 * q], [0.07491139 * q, 0.63149379 * q], [0.16905956 * q, 0.37282383 * q], [0.37282383 * q, 0.16905956 * q], [0.63149379 * q, 0.07491139 * q], [0.86840694 * q, 0], [1.08849296 * q, 0], [SQ * q, 0]], s = '';
+      // the first point is where the corner begins (already reached by the straight edge before it)
+      s += 'L' + T(k, seq[0][0], seq[0][1]).map(f).join(' ');
+      for (var i = 1; i + 2 < seq.length + 0; i += 3) { var p1 = T(k, seq[i][0], seq[i][1]), p2 = T(k, seq[i + 1][0], seq[i + 1][1]), p3 = T(k, seq[i + 2][0], seq[i + 2][1]); s += 'C' + p1.map(f).join(' ') + ' ' + p2.map(f).join(' ') + ' ' + p3.map(f).join(' '); }
+      return s;
+    };
+    return 'M' + f(SQ * c[0]) + ' 0' + 'H' + f(w - SQ * c[1]) + corner(1) + 'V' + f(h - SQ * c[2]) + corner(2) + 'H' + f(SQ * c[3]) + corner(3) + 'V' + f(SQ * c[0]) + corner(0) + 'Z';
+  }
+  PL.squircleD = squircleD;
   var SHAPES = {
     rect: { name: 'Square', d: function (w, h, r) { return rr(w, h, r); } },
+    squircle: { name: 'Squircle', d: function (w, h, r) { return squircleD(w, h, r == null ? Math.min(w, h) * 0.22 : r); } },
     round: { name: 'Rounded', d: function (w, h, r) { return rr(w, h, r == null ? Math.min(w, h) * 0.22 : r); } },
     circle: { name: 'Circle', d: function (w, h) { return 'M0 ' + h / 2 + 'A' + w / 2 + ' ' + h / 2 + ' 0 1 1 ' + w + ' ' + h / 2 + 'A' + w / 2 + ' ' + h / 2 + ' 0 1 1 0 ' + h / 2 + 'Z'; } },
     tri: { name: 'Triangle', d: function (w, h) { return poly([[w / 2, 0], [w, h], [0, h]]); } },

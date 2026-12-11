@@ -166,7 +166,10 @@
   }
   function up(e) { if (drag && (drag.moved || drag.kind === 'in' || drag.kind === 'out' || drag.fresh)) { guides = []; flush(true); } drag = null; guides = []; try { layer.releasePointerCapture(e.pointerId); } catch (x) { } draw(); }
   function dbl(e) {
-    var pos = toPage(e), h = el ? hit(pos) : null; if (h && h.kind === 'node') { var n = nodes[h.i]; sel = [h.i]; if (n.ox || n.oy || n.ix || n.iy) makeCorner(); else makeSmooth(); } else if (!h) { var o = elementAt(pos); if (!o) stop(); }
+    var pos = toPage(e), h = el ? hit(pos) : null;
+    /* double-click a round handle on a smooth node to take that handle away: the node keeps just the other one (a one-sided smooth node) */
+    if (h && (h.kind === 'out' || h.kind === 'in')) { var hn = nodes[h.i]; if (h.kind === 'out') { hn.ox = 0; hn.oy = 0; } else { hn.ix = 0; hn.iy = 0; } drag = null; sel = [h.i]; flush(true); return; }
+    if (h && h.kind === 'node') { var n = nodes[h.i]; sel = [h.i]; if (n.ox || n.oy || n.ix || n.iy) makeCorner(); else makeSmooth(); } else if (!h) { var o = elementAt(pos); if (!o) stop(); }
   }
 
   /* ---------- starting, stopping, the bar ---------- */
