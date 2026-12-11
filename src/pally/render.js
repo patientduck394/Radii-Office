@@ -153,7 +153,7 @@
     for (var j = 0; j < pg.els.length; j++) { var t = pg.els[j]; if (t.type === 'text' && t.kd && window.KDText) { try { imgs[t.id] = await KDText.raster(String(t.upper ? String(t.text).toUpperCase() : t.text), { w: t.w, size: t.size, color: t.color, font: PL.fontStack(t.font), bold: t.bold, italic: t.italic, align: t.align, lh: t.lh || 1.2, scale: Math.max(1, Math.min(3, scale)) }); } catch (x) { /* falls back to plain text */ } } }
     for (var jj = 0; jj < pg.els.length; jj++) {
       var t2 = pg.els[jj];
-      if (t2.type === 'image' && t2.src && !imgs[t2.id]) { try { imgs[t2.id] = await PL.loadImg(t2.id, t2.src); } catch (x) { } }
+      if (t2.type === 'image' && !imgs[t2.id]) { var isrc = t2.src || (imgSrc ? (imgSrc(t2) || imgSrc(t2.img)) : null); if (isrc) { try { imgs[t2.id] = await PL.loadImg(t2.src ? t2.id : (t2.img || t2.id), isrc); } catch (x) { } } }
       else if (t2.type === 'chip' && PL.chipParts) { var ps = PL.chipParts(t2); for (var q = 0; q < ps.length; q++) if (ps[q].type === 'image' && ps[q].src) { try { imgs[ps[q].id] = await PL.loadImg(ps[q].id, ps[q].src); } catch (x) { } } }
     }
     PL.paintBg(ctx, pg);
