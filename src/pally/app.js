@@ -249,6 +249,19 @@
     drag(function (m) { var p1 = pt(m), x = Math.min(p0.x, p1.x), y = Math.min(p0.y, p1.y), w = Math.abs(p1.x - p0.x), h = Math.abs(p1.y - p0.y); if (w + h > 3) moved = true; box.style.cssText = 'left:' + x * Z + 'px;top:' + y * Z + 'px;width:' + w * Z + 'px;height:' + h * Z + 'px'; sel = base.concat(pg().els.filter(function (e) { var b = bboxOf([e]); return !e.hidden && b.x < x + w && b.x + b.w > x && b.y < y + h && b.y + b.h > y; }).map(function (e) { return e.id; })); drawSelOnly(); }, function () { box.remove(); drawSel(); drawBar(); renderLayers(); });
   }
   function drawSelOnly() { var m = $('over').querySelector('.marq'); drawSel(); if (m) $('over').appendChild(m); }
+  var hitCtx = null;
+  function strokeHit(ev) {
+    var p = pg(), q = pt(ev), tol = 4 / Z; if (!hitCtx) hitCtx = document.createElement('canvas').getContext('2d');
+    for (var i = p.els.length - 1; i >= 0; i--) {
+      var e = p.els[i]; if (e.hidden || e.type !== 'shape' || !e.stroke || !(e.sw > 0)) continue;
+      var r = (e.rot || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), dx = q.x - (e.x + e.w / 2), dy = q.y - (e.y + e.h / 2), lx = (dx * c + dy * s) * (e.flipX ? -1 : 1) + e.w / 2, ly = (-dx * s + dy * c) * (e.flipY ? -1 : 1) + e.h / 2;
+      if (lx < -e.sw * 2 - 12 || ly < -e.sw * 2 - 12 || lx > e.w + e.sw * 2 + 12 || ly > e.h + e.sw * 2 + 12) continue;
+      var path; try { path = new Path2D(PL.shapeD(e)); } catch (x) { continue; }
+      hitCtx.lineWidth = (e.open ? e.sw : e.sw * 2) + tol * 2; hitCtx.lineJoin = 'round'; hitCtx.lineCap = 'round';
+      if (hitCtx.isPointInStroke(path, lx, ly)) return e;
+    }
+    return null;
+  }
   // pressing on the page
   $('scroll').addEventListener('pointerdown', function (ev) {
     if (ev.button !== 0) return; var t = ev.target;
@@ -256,6 +269,8 @@
     var crh = t.closest('.cr'); if (crh && selEls().length === 1) { ev.preventDefault(); startRadius(ev, +crh.dataset.cr); return; }
     var h = t.closest('.h'); if (h && selEls().length > 1) { ev.preventDefault(); startResizeMulti(ev, h.dataset.h, selEls()); return; } if (h) { var e = selEls()[0]; if (!e) return; ev.preventDefault(); if (h.dataset.h === 'rot') startRotate(ev, e); else startResize(ev, h.dataset.h, e); return; }
     var n = t.closest('.el');
+    /* a stroke counts as part of the shape: if the press lands on an outline (even outside the box), that shape is picked, unless something above it is under the pointer */
+    var sh = strokeHit(ev); if (sh && nodes[sh.id]) { var ni = n ? pg().els.map(function (x) { return x.id; }).indexOf(n.dataset.id) : -1, si = pg().els.indexOf(sh); if (!n || si > ni) n = nodes[sh.id]; }
     if (n) { var id = n.dataset.id, gi = ev.altKey ? [id] : grpIds(id); if (ev.shiftKey) { sel = sel.indexOf(id) >= 0 ? sel.filter(function (x) { return gi.indexOf(x) < 0; }) : sel.concat(gi.filter(function (x) { return sel.indexOf(x) < 0; })); } else if (sel.indexOf(id) < 0) sel = gi; ev.preventDefault(); drawSel(); drawBar(); renderLayers(); if (sel.indexOf(id) >= 0) startMove(ev, n); return; }
     ev.preventDefault(); startMarquee(ev);
   });

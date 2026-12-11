@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '73cd212d2596';
+const VERSION = '8a9992fe31ff';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","abae8a103f"],
@@ -639,10 +639,10 @@ const CORE = [["/","abae8a103f"],
   ["/overshare-link.js?v=20261206g","b3eae47c1c"],
   ["/palette/","982f25b00b"],
   ["/palette/index.html","982f25b00b"],
-  ["/pally/","d8b56deb6a"],
+  ["/pally/","38c2e10e60"],
   ["/pally/adjust.js?v=20261209zzzzz","6977271611"],
   ["/pally/affinity.js?v=20261210b","6a79a35d32"],
-  ["/pally/app.js?v=20261210as","0f384f1323"],
+  ["/pally/app.js?v=20261210at","e6e543af26"],
   ["/pally/apple-touch-icon.png","085b445072"],
   ["/pally/bgremove.js?v=1","f4730ed5d3"],
   ["/pally/boolean.js?v=1","f11b57781e"],
@@ -659,7 +659,7 @@ const CORE = [["/","abae8a103f"],
   ["/pally/favicon.svg?v=3","337ee98af0"],
   ["/pally/figma.js?v=20261210ae","b1fcb3d6d1"],
   ["/pally/fx.js?v=20261209j","76acf94959"],
-  ["/pally/index.html","d8b56deb6a"],
+  ["/pally/index.html","38c2e10e60"],
   ["/pally/inspector.js?v=20261210ap","920b0a34cb"],
   ["/pally/kdchip.js?v=20","75eb8134f2"],
   ["/pally/kdinsert.js?v=5","b1735a5a49"],
@@ -716,7 +716,7 @@ const CORE = [["/","abae8a103f"],
   ["/phosphor/radii-file.js?v=20261231a","8580a05212"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
-  ["/plume/Plume.zip","41307d7536"],
+  ["/plume/Plume.zip","5efde6bd67"],
   ["/poolside-site.css?v=20261208t","dd16f2faeb"],
   ["/products.html","908f5965a9"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],
