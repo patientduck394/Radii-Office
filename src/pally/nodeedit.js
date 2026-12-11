@@ -203,5 +203,5 @@
     if (active || !e.target.closest) return; var n = e.target.closest('#els .el'); if (!n || n.dataset.id == null) return; var o = pg().els.filter(function (q) { return q.id === n.dataset.id; })[0]; if (!o || o.type !== 'shape') return;
     if (window.PallyDraw && PallyDraw.mode && PallyDraw.mode()) return; if (window.PallyPen && PallyPen.isOn && PallyPen.isOn()) return; e.preventDefault(); P.select([o.id]); if (window.PallyTools) PallyTools.set('node'); else start(o);
   });
-  window.PallyNode = { start: start, stop: stop, isOn: function () { return active; }, toPath: toPath };
+  window.PallyNode = { _arc: arcToCubics, start: start, stop: stop, isOn: function () { return active; }, toPath: toPath };
 })();
