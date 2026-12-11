@@ -36,6 +36,8 @@
       var sd = PL.shapeD(e), eo = (PL.SHAPES[e.shape] || {}).evenodd ? ' fill-rule="evenodd"' : '', fill = paint(e.fill, 'f' + id, w, h, defs), stroke = e.stroke ? paint(e.stroke, 's' + id, w, h, defs) : 'none';
       if (e.open) body = e.sw > 0 && e.stroke ? '<path d="' + sd + '" fill="none" stroke="' + esc(stroke) + '" stroke-width="' + n2(e.sw) + '" stroke-linecap="round" stroke-linejoin="round"/>' : '';
       else {
+        if (e.sw > 0 && e.stroke && !e.fill) body += '<path d="' + sd + '" fill="none" stroke="' + esc(stroke) + '" stroke-width="' + n2(e.sw) + '" stroke-linejoin="round"' + (e.dash ? ' stroke-dasharray="' + PL.dashArr(e).map(n2).join(' ') + '"' + (e.dash === 'dotted' ? ' stroke-linecap="round"' : '') : '') + '/>';
+        else
         if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, mid = 'm' + id; defs.push('<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="' + -S + '" y="' + -S + '" width="' + n2(w + 2 * S) + '" height="' + n2(h + 2 * S) + '"><rect x="' + -S + '" y="' + -S + '" width="' + n2(w + 2 * S) + '" height="' + n2(h + 2 * S) + '" fill="#fff"/><path d="' + sd + '" fill="#000"' + eo + '/></mask>'); body += '<path d="' + sd + '" fill="none" stroke="' + esc(stroke) + '" stroke-width="' + n2(e.sw * 2) + '" stroke-linejoin="round"' + (e.dash ? ' stroke-dasharray="' + PL.dashArr(e).map(n2).join(' ') + '"' + (e.dash === 'dotted' ? ' stroke-linecap="round"' : '') : '') + ' mask="url(#' + mid + ')"/>'; }
         body += '<path d="' + sd + '" fill="' + esc(fill) + '"' + eo + '/>';
       }

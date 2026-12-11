@@ -94,6 +94,7 @@
       var strokePaint = e.stroke; if (e.stroke && typeof e.stroke === 'object') { var sid = 's' + e.id; def += PL.svgGradDef(sid, e.stroke, e.w, e.h); strokePaint = 'url(#' + sid + ')'; }
       // the outline sits around the shape (outside the edge), and the fill is in front of it
       if (e.open) { out = e.sw > 0 && e.stroke ? '<path d="' + sd + '" fill="none" stroke="' + strokePaint + '" stroke-width="' + e.sw + '" stroke-linecap="round" stroke-linejoin="round"/>' : ''; fill = 'none'; } else
+      if (e.sw > 0 && e.stroke && !e.fill) { /* no fill: the outline is just a line on the edge, with no mask */ out = '<path d="' + sd + '" fill="none" stroke="' + strokePaint + '" stroke-width="' + e.sw + '" stroke-linejoin="round"' + (e.dash ? ' stroke-dasharray="' + PL.dashArr(e).join(' ') + '"' + (e.dash === 'dotted' ? ' stroke-linecap="round"' : '') : '') + '/>'; } else
       if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, mid = 'm' + e.id; out = '<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '"><rect x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '" fill="#fff"/><path d="' + sd + '" fill="#000"' + eo + '/></mask><path d="' + sd + '" fill="none" stroke="' + strokePaint + '" stroke-width="' + e.sw * 2 + '" stroke-linejoin="round"' + (e.dash ? ' stroke-dasharray="' + PL.dashArr(e).join(' ') + '"' + (e.dash === 'dotted' ? ' stroke-linecap="round"' : '') : '') + ' mask="url(#' + mid + ')"/>'; }
       n.innerHTML = '<svg width="' + e.w + '" height="' + e.h + '" viewBox="0 0 ' + e.w + ' ' + e.h + '" style="overflow:visible">' + def + out + '<path d="' + sd + '" fill="' + fill + '"' + eo + '/></svg>';
     } else if (e.type === 'image') {
@@ -257,7 +258,7 @@
       var r = (e.rot || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), dx = q.x - (e.x + e.w / 2), dy = q.y - (e.y + e.h / 2), lx = (dx * c + dy * s) * (e.flipX ? -1 : 1) + e.w / 2, ly = (-dx * s + dy * c) * (e.flipY ? -1 : 1) + e.h / 2;
       if (lx < -e.sw * 2 - 12 || ly < -e.sw * 2 - 12 || lx > e.w + e.sw * 2 + 12 || ly > e.h + e.sw * 2 + 12) continue;
       var path; try { path = new Path2D(PL.shapeD(e)); } catch (x) { continue; }
-      hitCtx.lineWidth = (e.open ? e.sw : e.sw * 2) + tol * 2; hitCtx.lineJoin = 'round'; hitCtx.lineCap = 'round';
+      hitCtx.lineWidth = (e.open || !e.fill ? e.sw : e.sw * 2) + tol * 2; hitCtx.lineJoin = 'round'; hitCtx.lineCap = 'round';
       if (hitCtx.isPointInStroke(path, lx, ly)) return e;
     }
     return null;
