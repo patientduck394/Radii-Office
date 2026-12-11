@@ -144,7 +144,7 @@
     if (h && (h.kind === 'out' || h.kind === 'in')) { drag = { kind: h.kind, i: h.i, broke: e.altKey }; return; }
     if (h && h.kind === 'node') { if (e.shiftKey) { var at = sel.indexOf(h.i); if (at >= 0) sel.splice(at, 1); else sel.push(h.i); } else if (sel.indexOf(h.i) < 0) sel = [h.i]; drag = { kind: 'move', sx: pos.x, sy: pos.y, base: sel.map(function (i) { return [i, nodes[i].x, nodes[i].y]; }), moved: false }; updateBar(); draw(); return; }
     if (h && h.kind === 'seg') { var ni = insertNode(h.seg, h.t); sel = [ni]; flush(false); drag = { kind: 'move', sx: pos.x, sy: pos.y, base: [[ni, nodes[ni].x, nodes[ni].y]], moved: false, fresh: true }; updateBar(); return; }
-    var o = elementAt(pos); if (o) { if (!toPath(o)) { X.toast && X.toast('That shape has holes, so it cannot be edited as one path yet!'); return; } select(o); return; }
+    var o = elementAt(pos); if (o) { if (!toPath(o)) { X.toast && X.toast('That shape has holes. Use the Release button in the bar to split it into paths you can edit!'); return; } select(o); return; }
     sel = []; draw(); updateBar();
   }
   function move(e) {

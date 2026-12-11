@@ -357,6 +357,12 @@
     var out = [], placed = {}; p.els.forEach(function (e) { var o = PL.gOuter(p, e); if (!o) { out.push(e); return; } if (placed[o]) return; placed[o] = 1; p.els.forEach(function (x) { if (PL.gOuter(p, x) === o) out.push(x); }); }); p.els = out;
   };
   function grpIds(id) { var e = E(id), p = pg(); if (!e || !e.g) return [id]; var o = PL.gOuter(p, e); return PL.gMembers(p, o).map(function (x) { return x.id; }); }
+  /* a combined path (from Shape math) becomes one normal, editable path per outline */
+  function releaseCompound() {
+    var e = selEls()[0]; if (!e || e.shape !== 'compound' || !e.subs) return; var p = pg(), at = p.els.indexOf(e), made = [];
+    e.subs.forEach(function (pn) { var c = JSON.parse(JSON.stringify(e)); delete c.subs; c.id = PL.uid(); c.shape = 'path'; c.pn = JSON.parse(JSON.stringify(pn)); c.open = false; made.push(c); });
+    p.els.splice.apply(p.els, [at, 1].concat(made)); sel = made.map(function (c) { return c.id; }); renderAll(); commit(); toast('Released! Each outline is its own path now.');
+  }
   function group() { var l = selEls(); if (l.length < 2) { toast('Pick two or more things to group them!'); return; } PL.groupEls(pg(), l); PL.gNormalize(pg()); drawSel(); drawBar(); renderLayers(); commit(); toast('Grouped! Click one and they all move together.'); }
   function ungroup() { var l = selEls(); if (!l.some(function (e) { return e.g; })) return; PL.ungroupEls(pg(), l); drawSel(); drawBar(); renderLayers(); commit(); toast('Ungrouped!'); }
   /* copies get their own groups, with the same nesting and names */
@@ -405,7 +411,7 @@
     ibtn(gc, 'pos', 'Position and size', function (btn) { popFor(btn, function (m) { var one = list.length === 1 ? e : Object.assign(bboxOf(list), { rot: 0 }); [['x', 'X'], ['y', 'Y'], ['w', 'Width'], ['h', 'Height'], ['rot', 'Rotate']].forEach(function (f) { var r = el('div', 'row', '<label>' + f[1] + '</label>'), i = el('input'); i.type = 'number'; i.value = Math.round((one[f[0]] || 0) * 10) / 10; i.addEventListener('change', function () { if (list.length === 1) { e[f[0]] = +i.value; if (e.type === 'text' && f[0] === 'h') e.h = measureOf(e); redrawOne(e); measure(); drawSel(); commit(); } }); if (list.length > 1 && f[0] !== 'x' && f[0] !== 'y') i.disabled = true; r.appendChild(i); m.appendChild(r); }); }); });
     ibtn(gc, 'align', 'Align to the page', function (btn) { menuFor(btn, [{ label: 'Left', icon: 'alignL', run: function () { alignTo('l'); } }, { label: 'Center', icon: 'alignC', run: function () { alignTo('c'); } }, { label: 'Right', icon: 'alignR', run: function () { alignTo('r'); } }, '-', { label: 'Top', icon: 'up', run: function () { alignTo('t'); } }, { label: 'Middle', icon: 'pos', run: function () { alignTo('m'); } }, { label: 'Bottom', icon: 'down', run: function () { alignTo('b'); } }]); });
     ibtn(gc, 'layers', 'Order', function (btn) { menuFor(btn, [{ label: 'Bring to front', icon: 'front', run: function () { order('front'); } }, { label: 'Bring forward', icon: 'up', run: function () { order('up'); } }, { label: 'Send backward', icon: 'down', run: function () { order('down'); } }, { label: 'Send to back', icon: 'back', run: function () { order('back'); } }]); });
-    var gd = grp(); if (list.length > 1) ibtn(gd, 'group', 'Group (Ctrl+G)', group); if (list.some(function (x) { return x.g; })) ibtn(gd, 'ungroup', 'Ungroup (Ctrl+Shift+G)', ungroup); ibtn(gd, 'copy', 'Duplicate (Ctrl+D)', dup); ibtn(gd, list.every(function (x) { return x.locked; }) ? 'lock' : 'unlock', 'Lock', toggleLock, list.every(function (x) { return x.locked; })); ibtn(gd, 'trash', 'Delete', del);
+    var gd = grp(); if (list.length === 1 && list[0].shape === 'compound') ibtn(gd, 'ungroup', 'Release the combined path into separate paths', releaseCompound); if (list.length > 1) ibtn(gd, 'group', 'Group (Ctrl+G)', group); if (list.some(function (x) { return x.g; })) ibtn(gd, 'ungroup', 'Ungroup (Ctrl+Shift+G)', ungroup); ibtn(gd, 'copy', 'Duplicate (Ctrl+D)', dup); ibtn(gd, list.every(function (x) { return x.locked; }) ? 'lock' : 'unlock', 'Lock', toggleLock, list.every(function (x) { return x.locked; })); ibtn(gd, 'trash', 'Delete', del);
   }
   // Remove background: the cut-out replaces the picture, and the original is kept so it can come back
   function removeBg() {
