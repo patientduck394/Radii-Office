@@ -151,9 +151,10 @@
       var lines = wrap(ctx, txt, e.w), lh = e.size * (e.lh || 1.2);
       if (PL.fxBox) PL.fxBox(ctx, e);
       lines.forEach(function (ln, i) {
+        ctx.textBaseline = 'alphabetic'; /* the font's ascent and descent are measured from the baseline, so measure with it */
         var mt = ctx.measureText(ln), tw = mt.width, x = e.align === 'center' ? (e.w - tw) / 2 : e.align === 'right' ? e.w - tw : 0, y = i * lh + lh / 2, uy = y + e.size * 0.42;
         /* the page puts the text's own box (ascent + descent) in the middle of the line, so the picture does the same: that keeps downloaded text exactly where you see it */
-        if (mt.fontBoundingBoxAscent != null && mt.fontBoundingBoxDescent != null) { var A = mt.fontBoundingBoxAscent, D = mt.fontBoundingBoxDescent; ctx.textBaseline = 'alphabetic'; y = i * lh + (lh - (A + D)) / 2 + A; uy = y + e.size * 0.1; }
+        if (mt.fontBoundingBoxAscent != null && mt.fontBoundingBoxDescent != null) { var A = mt.fontBoundingBoxAscent, D = mt.fontBoundingBoxDescent; y = i * lh + (lh - (A + D)) / 2 + A; uy = y + e.size * 0.1; } else ctx.textBaseline = 'middle';
         if (PL.fxLine) PL.fxLine(ctx, e, ln, x, y); else ctx.fillText(ln, x, y);
         if (e.underline) { ctx.fillRect(x, uy, tw, Math.max(1, e.size / 18)); }
       });
