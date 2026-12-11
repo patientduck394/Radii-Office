@@ -222,7 +222,7 @@
   PL.kdChip = function (code, text, opts) {
     opts = opts || {}; var KT = window.KDText; if (!KT) return Promise.reject(new Error('Keydown is not here'));
     return KT.ready().then(kdSheet).then(function () {
-      var stage = document.createElement('div'); stage.style.cssText = 'position:fixed;left:30px;top:30px;z-index:99999;font:32px/1.4 Inter,system-ui,sans-serif;color:' + (opts.dark ? '#f2f2f2' : '#14161f') + ';background:' + (opts.dark ? '#1d1d22' : '#fff') + ';padding:30px;visibility:hidden;white-space:nowrap'; document.body.appendChild(stage);
+      var stage = document.createElement('div'); stage.className = 'kd-stage'; stage.style.cssText = 'position:fixed;left:30px;top:30px;z-index:99999;font:32px/1.4 Inter,system-ui,sans-serif;color:' + (opts.dark ? '#f2f2f2' : '#14161f') + ';background:' + (opts.dark ? '#1d1d22' : '#fff') + ';padding:30px;visibility:hidden;white-space:nowrap'; document.body.appendChild(stage);
       try {
         PL.kdRender(code, text || 'Aa', stage); var root = pickRoot(stage), notes = [], rr = root.getBoundingClientRect(), W0 = Math.max(4, Math.round(rr.width * 100) / 100), H0 = Math.max(4, Math.round(rr.height * 100) / 100), parts = [], textFill = null;
         var walk = function (el) {

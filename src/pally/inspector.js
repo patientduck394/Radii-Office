@@ -14,7 +14,7 @@
   function pg() { var d = P.doc(); return d.pages[d.cur]; }
   function sels() { var ids = P.sel(); return pg().els.filter(function (e) { return ids.indexOf(e.id) >= 0; }); }
   function hex(c) { return typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : typeof c === 'string' && /^#[0-9a-f]{3}$/i.test(c) ? '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : '#888888'; }
-  function sig() { var l = sels(); return (P.doc().name || '') + swTab + lyTab + '|' + P.sel().join(',') + '|' + JSON.stringify(l) + '|' + pg().els.length + '|' + JSON.stringify(pg().bg) + '|' + (P.doc().cur); }
+  function sig() { var l = sels(); return (P.doc().name || '') + swTab + lyTab + '|' + P.sel().join(',') + '|' + JSON.stringify(l) + '|' + pg().els.length + '|' + JSON.stringify(pg().bg) + '|' + (P.doc().cur) + '|' + JSON.stringify(pg().gp || {}) + JSON.stringify(pg().gn || {}); }
   function apply(props) { P.setProps(props); }
   function apply2(props, quiet) { var l = sels(); l.forEach(function (e) { Object.keys(props).forEach(function (k) { e[k] = props[k]; }); }); P.drawPage(); P.select(P.sel()); if (!quiet) P.commit(); }
   function num(label, key, v, dis, step) { return '<label class="ifd"><i>' + label + '</i><input type="number" data-k="' + key + '" value="' + (v == null ? '' : Math.round(v * 100) / 100) + '"' + (dis ? ' disabled' : '') + (step ? ' step="' + step + '"' : '') + '></label>'; }
@@ -92,22 +92,30 @@
     return ks.length ? '<div class="libl">' + ks.map(function (k) { return '<button class="lib" data-lib="' + k + '"><span class="th t">' + V('component') + '</span><b>' + esc(cs[k].name) + '</b><small>' + Math.round(cs[k].w) + ' × ' + Math.round(cs[k].h) + '</small></button>'; }).join('') + '</div>' : '<p class="ihint" style="padding:6px">Components you make with the Components tool live here. Click one to place a copy!</p>';
   }
   function thumb(e) { if (e.type === 'adjust') return e.kind === 'clear' ? '<span class="th adjth"><i style="background:#1e1e21;border-style:dashed"></i></span>' : '<span class="th adjth"><i></i></span>'; if (e.type === 'text') return '<span class="th t">T</span>'; if (e.type === 'image') { var src = e.src || (P.IMG() || {})[e.img]; return '<span class="th" style="background-image:url(' + (src ? src : '') + ')"></span>'; } if (e.type === 'chip') { var f0 = (e.parts || []).filter(function (p) { return p.type === 'shape' && p.fill; })[0]; e = { fill: f0 ? f0.fill : null, stroke: null, shape: 'rect' }; } var f = e.fill; var bg = typeof f === 'string' ? f : f && (f.c1 || f.kind === 'pattern') ? window.PL.cssGrad(f, 100, 100) : 'transparent'; return '<span class="th" style="background:' + bg + ';' + (e.stroke && typeof e.stroke === 'string' ? 'box-shadow:inset 0 0 0 2px ' + e.stroke + ';' : '') + (e.shape === 'circle' ? 'border-radius:50%' : '') + '"></span>'; }
-  var kindF = 'all', collapsedG = {};
+  var kindF = 'all', collapsedG = {}, lyAnchor = null;
   function kindOf(e) { return e.type === 'text' ? 'text' : e.type === 'image' ? 'image' : e.type === 'adjust' ? 'adjust' : e.shape === 'path' ? 'path' : 'shape'; }
   function nameOf(e) { return e.name ? String(e.name).slice(0, 40) : e.type === 'adjust' ? 'Adjustment' : e.type === 'text' ? (e.text || 'Text').replace(/\s+/g, ' ').slice(0, 26) : e.type === 'image' ? 'Picture' : e.shape === 'path' ? 'Path' : ((window.PL.SHAPES[e.shape] || {}).name || 'Shape'); }
-  function row(e, ids, ind) { return '<div class="lyr' + (ids.indexOf(e.id) >= 0 ? ' on' : '') + (e.hidden ? ' hid' : '') + (ind ? ' ind' : '') + '" draggable="true" data-id="' + e.id + '"><button class="eye" data-hid title="Hide or show">' + V('eye') + '</button>' + thumb(e) + '<span class="nm">' + esc(nameOf(e)) + '</span><button class="lk' + (e.locked ? ' on' : '') + '" data-lk title="Lock or unlock">' + V(e.locked ? 'lock' : 'lock-open') + '</button></div>'; }
+  function row(e, ids, ind) { var dp = ind === true ? 1 : (+ind || 0); return '<div class="lyr' + (ids.indexOf(e.id) >= 0 ? ' on' : '') + (e.hidden ? ' hid' : '') + (dp ? ' ind' : '') + '"' + (dp ? ' style="margin-left:' + dp * 16 + 'px"' : '') + ' draggable="true" data-id="' + e.id + '"><button class="eye" data-hid title="Hide or show">' + V('eye') + '</button>' + thumb(e) + '<span class="nm">' + esc(nameOf(e)) + '</span><button class="lk' + (e.locked ? ' on' : '') + '" data-lk title="Lock or unlock">' + V(e.locked ? 'lock' : 'lock-open') + '</button></div>'; }
   function layers() {
     var p = pg(), ids = P.sel(), e0 = sels()[0], list = p.els.slice().reverse(), seenG = {}, gi = 0;
     var h = '<div class="lyk"><label class="ifd"><i>Kind</i><select id="lykind">' + [['all', 'All'], ['shape', 'Shapes'], ['path', 'Paths'], ['text', 'Text'], ['image', 'Pictures'], ['adjust', 'Adjustments']].map(function (k) { return '<option value="' + k[0] + '"' + (kindF === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select></label></div>';
     h += '<div class="lybar"><label class="ifd"><i>Blend</i><select data-k="blend"' + (e0 && e0.type !== 'adjust' ? '' : ' disabled') + '>' + ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity'].map(function (b) { return '<option' + (e0 && (e0.blend || 'normal') === b ? ' selected' : '') + '>' + b + '</option>'; }).join('') + '</select></label><label class="ifd"><i>Opacity</i><input type="number" data-k="opacity" value="' + (e0 ? Math.round((e0.opacity == null ? 1 : e0.opacity) * 100) : 100) + '"' + (e0 ? '' : ' disabled') + '><i>%</i></label></div>';
     h += '<div class="lylock"><span>Lock</span><button data-lockall class="' + (e0 && e0.locked ? 'on' : '') + '" title="Lock everything about the picked layers">' + V('lock') + '</button><button data-lockpos class="' + (e0 && e0.lockPos ? 'on' : '') + '" title="Lock the position only">' + V('move') + '</button></div><div class="ilist" id="lylist">';
+    var folderIdx = 0;
+    var folder = function (g, depth) {
+      var mem = list.filter(function (x) { return PL.gHas(p, x, g); }), col = !!collapsedG[g], anyOn = mem.some(function (x) { return ids.indexOf(x.id) >= 0; }), nm = (p.gn && p.gn[g]) || ('Group ' + (++folderIdx)), out = '';
+      out += '<div class="lyr fold' + (anyOn ? ' on' : '') + (mem.every(function (x) { return x.hidden; }) ? ' hid' : '') + '" draggable="true" style="margin-left:' + depth * 16 + 'px" data-g="' + g + '"><button class="eye" data-ghid title="Hide or show the group">' + V('eye') + '</button><button class="chev' + (col ? ' c' : '') + '" data-gcol title="Open or close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="th t">' + V('folder') + '</span><span class="nm" data-gname><b>' + esc(nm) + '</b></span></div>';
+      if (col) return out; var seen = {};
+      mem.forEach(function (m) {
+        if (m.g === g) { out += row(m, ids, depth + 1); return; }
+        var c = PL.gChain(p, m), k = c.indexOf(g), child = k > 0 ? c[k - 1] : null; if (!child || seen[child]) return; seen[child] = 1; out += folder(child, depth + 1);
+      });
+      return out;
+    };
+    var rootSeen = {};
     list.forEach(function (e) {
       if (kindF !== 'all' && kindOf(e) !== kindF) return;
-      if (e.g && kindF === 'all') {
-        if (seenG[e.g]) return; seenG[e.g] = 1; gi++; var mem = list.filter(function (x) { return x.g === e.g; }), col = !!collapsedG[e.g], anyOn = mem.some(function (x) { return ids.indexOf(x.id) >= 0; });
-        h += '<div class="lyr fold' + (anyOn ? ' on' : '') + '" data-g="' + e.g + '"><button class="eye" data-ghid title="Hide or show the group">' + V('eye') + '</button><button class="chev' + (col ? ' c' : '') + '" data-gcol title="Open or close">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' + '</button><span class="th t">' + V('folder') + '</span><span class="nm"><b>Group ' + gi + '</b></span></div>';
-        if (!col) mem.forEach(function (m) { h += row(m, ids, true); }); return;
-      }
+      if (e.g && kindF === 'all') { var o = PL.gOuter(p, e); if (rootSeen[o]) return; rootSeen[o] = 1; h += folder(o, 0); return; }
       h += row(e, ids, false);
     });
     h += '</div>' + (p.els.length ? '' : '<p class="ihint">Nothing on this page yet. Draw something with the tools on the left!</p>');
@@ -165,17 +173,62 @@
   window.PallyAdjustAdd = addAdjust; window.PallyAdjustMenu = adjMenu;
   function wireLy() {
     var ks = lyBox.querySelector('#lykind'); if (ks) ks.onchange = function () { kindF = ks.value; renderLy(); };
-    lyBox.querySelectorAll('[data-la]').forEach(function (b) { b.onclick = function () { var a = b.dataset.la; if (a === 'adj') adjMenu(b); else if (a === 'fx') { if (window.PallyLayerStyle) PallyLayerStyle(); } else if (a === 'group') { var l = sels(); if (l.length < 2) { X.toast('Pick two or more layers to group them!'); return; } var g = 'g' + Math.random().toString(36).slice(2, 8); l.forEach(function (e) { e.g = g; }); P.drawPage(); P.commit(); render(); } else if (a === 'new') { P.addShape('rect'); } else if (a === 'dup') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', ctrlKey: true, bubbles: true })); else if (a === 'del') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true })); }; });
+    lyBox.querySelectorAll('[data-la]').forEach(function (b) { b.onclick = function () { var a = b.dataset.la; if (a === 'adj') adjMenu(b); else if (a === 'fx') { if (window.PallyLayerStyle) PallyLayerStyle(); } else if (a === 'group') { var l = sels(); if (l.length < 2) { X.toast('Pick two or more layers to group them!'); return; } PL.groupEls(pg(), l); PL.gNormalize(pg()); P.drawPage(); P.commit(); render(); } else if (a === 'new') { P.addShape('rect'); } else if (a === 'dup') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', ctrlKey: true, bubbles: true })); else if (a === 'del') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true })); }; });
     lyBox.querySelectorAll('[data-lockall]').forEach(function (b) { b.onclick = function () { var l = sels(), to = !l.every(function (e) { return e.locked; }); l.forEach(function (e) { e.locked = to; }); P.drawPage(); P.commit(); render(); }; });
     lyBox.querySelectorAll('[data-lockpos]').forEach(function (b) { b.onclick = function () { var l = sels(), to = !l.every(function (e) { return e.lockPos; }); l.forEach(function (e) { e.lockPos = to; }); P.commit(); render(); }; });
-    lyBox.querySelectorAll('.fold').forEach(function (r) { r.onclick = function (ev) { var g = r.dataset.g; if (ev.target.closest('[data-gcol]')) { collapsedG[g] = !collapsedG[g]; renderLy(); return; } if (ev.target.closest('[data-ghid]')) { var l = pg().els.filter(function (x) { return x.g === g; }), to = !l.every(function (x) { return x.hidden; }); l.forEach(function (x) { x.hidden = to; }); P.drawPage(); P.commit(); render(); return; } P.select(pg().els.filter(function (x) { return x.g === g; }).map(function (x) { return x.id; })); }; });
-    var list = lyBox.querySelector('#lylist'); if (!list) return; var dragId = null;
+    lyBox.querySelectorAll('.fold').forEach(function (r) { r.onclick = function (ev) {
+      var g = r.dataset.g, p = pg(); if (ev.target.closest('[data-gcol]')) { collapsedG[g] = !collapsedG[g]; renderLy(); return; }
+      var l = PL.gMembers(p, g); if (ev.target.closest('[data-ghid]')) { var to = !l.every(function (x) { return x.hidden; }); l.forEach(function (x) { x.hidden = to; }); P.drawPage(); P.commit(); render(); return; }
+      var ids = l.map(function (x) { return x.id; }), cur = P.sel(); P.select(ev.shiftKey || ev.ctrlKey || ev.metaKey ? cur.concat(ids.filter(function (i) { return cur.indexOf(i) < 0; })) : ids);
+    }; });
+    wireRename(lyBox);
+    var list = lyBox.querySelector('#lylist'); if (!list) return; var drag = null;
+    var zone = function (r, ev) { var rc = r.getBoundingClientRect(), y = (ev.clientY - rc.top) / rc.height; return y < 0.25 ? 't' : y > 0.75 ? 'b' : 'in'; };
+    var clearOver = function () { list.querySelectorAll('.lyr').forEach(function (x) { x.classList.remove('over-t', 'over-b', 'over-in'); }); };
     list.querySelectorAll('.lyr').forEach(function (r) {
-      r.ondragstart = function (ev) { dragId = r.dataset.id; r.classList.add('dragging'); ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', dragId); } catch (e) { } };
-      r.ondragend = function () { r.classList.remove('dragging'); list.querySelectorAll('.lyr').forEach(function (x) { x.classList.remove('over-t', 'over-b'); }); };
-      r.ondragover = function (ev) { ev.preventDefault(); var rc = r.getBoundingClientRect(), top = ev.clientY < rc.top + rc.height / 2; r.classList.toggle('over-t', top); r.classList.toggle('over-b', !top); };
-      r.ondragleave = function () { r.classList.remove('over-t', 'over-b'); };
-      r.ondrop = function (ev) { ev.preventDefault(); var rc = r.getBoundingClientRect(), top = ev.clientY < rc.top + rc.height / 2, p = pg(); if (!dragId || dragId === r.dataset.id) return; var from = p.els.filter(function (x) { return x.id === dragId; })[0]; if (!from) return; p.els = p.els.filter(function (x) { return x.id !== dragId; }); var at = p.els.map(function (x) { return x.id; }).indexOf(r.dataset.id); p.els.splice(top ? at + 1 : at, 0, from); P.drawPage(); P.select(P.sel()); P.commit(); renderLy(); };
+      r.ondragstart = function (ev) { drag = r.dataset.g ? { g: r.dataset.g } : { id: r.dataset.id }; r.classList.add('dragging'); ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', r.dataset.g || r.dataset.id); } catch (e) { } };
+      r.ondragend = function () { r.classList.remove('dragging'); clearOver(); drag = null; };
+      r.ondragover = function (ev) { ev.preventDefault(); var z = zone(r, ev); r.classList.toggle('over-t', z === 't'); r.classList.toggle('over-b', z === 'b'); r.classList.toggle('over-in', z === 'in'); };
+      r.ondragleave = function () { r.classList.remove('over-t', 'over-b', 'over-in'); };
+      r.ondrop = function (ev) { ev.preventDefault(); var z = zone(r, ev); clearOver(); if (!drag) return; var d = drag; drag = null; layerDrop(d, r.dataset.g ? { g: r.dataset.g } : { id: r.dataset.id }, z); };
+    });
+  }
+  /* drag and drop in the layer list: beside a row reorders (and joins that row's group), onto the middle of a group puts it inside, onto the middle of a layer makes a group of the two */
+  function layerDrop(d, t, z) {
+    var p = pg(), byId = function (id) { return p.els.filter(function (x) { return x.id === id; })[0]; }; p.gp = p.gp || {}; p.gn = p.gn || {};
+    var dragEls = d.g ? PL.gMembers(p, d.g) : [byId(d.id)].filter(Boolean); if (!dragEls.length) return;
+    var tEls = t.g ? PL.gMembers(p, t.g) : [byId(t.id)].filter(Boolean); if (!tEls.length) return;
+    var inside = function (g, of) { var n = 0; while (g && n++ < 60) { if (g === of) return true; g = p.gp[g]; } return false; };
+    if (d.g && (d.g === t.g || (t.g && inside(t.g, d.g)))) { if (z === 'in') return; }
+    if (!d.g && t.id === d.id) return; if (d.g && !t.g && dragEls.indexOf(tEls[0]) >= 0) return;
+    if (d.g && t.id && PL.gHas(p, tEls[0], d.g)) return;
+    /* where the dragged thing belongs afterwards: a group it moves into (or the group of the row it lands beside) */
+    var joinG = null, makeNew = false;
+    if (z === 'in') { if (t.g) joinG = t.g; else if (tEls[0].g) joinG = tEls[0].g; else makeNew = true; } else { joinG = t.g ? p.gp[t.g] || null : tEls[0].g || null; }
+    if (joinG && d.g && inside(joinG, d.g)) return;
+    /* the stack: take the dragged elements out, put them back next to the target (list is top first, so "above" means after in the array) */
+    p.els = p.els.filter(function (x) { return dragEls.indexOf(x) < 0; });
+    var tIdx = tEls.map(function (x) { return p.els.indexOf(x); }).filter(function (i) { return i >= 0; }), lo = Math.min.apply(null, tIdx), hi = Math.max.apply(null, tIdx), at = z === 't' ? hi + 1 : z === 'b' ? lo : hi + 1;
+    p.els.splice(at, 0, ...dragEls);
+    if (makeNew) { var G = PL.uid(); tEls.forEach(function (x) { if (!x.g) x.g = G; }); if (d.g) p.gp[d.g] = G; else dragEls[0].g = G; }
+    else if (d.g) { if (joinG) p.gp[d.g] = joinG; else delete p.gp[d.g]; }
+    else { if (joinG) dragEls[0].g = joinG; else delete dragEls[0].g; }
+    PL.gNormalize(p); P.drawPage(); P.select(dragEls.map(function (x) { return x.id; })); P.commit(); renderLy();
+  }
+  /* double-click a name to change it */
+  function wireRename(box) {
+    box.querySelectorAll('.lyr:not(.pgrow) .nm').forEach(function (nm) {
+      nm.ondblclick = function (ev) {
+        ev.stopPropagation(); ev.preventDefault(); var r = nm.closest('.lyr'), g = r.dataset.g, p = pg(), e = g ? null : p.els.filter(function (x) { return x.id === r.dataset.id; })[0]; if (!g && !e) return;
+        var cur = g ? ((p.gn && p.gn[g]) || nm.textContent) : nameOf(e), inp = document.createElement('input'); inp.type = 'text'; inp.className = 'lyrename'; inp.value = cur; inp.maxLength = 60; r.draggable = false; nm.textContent = ''; nm.appendChild(inp); inp.focus(); inp.select(); var done = false;
+        var finish = function (ok) {
+          if (done) return; done = true; var v = inp.value.trim().slice(0, 60);
+          if (ok) { if (g) { p.gn = p.gn || {}; if (v) p.gn[g] = v; else delete p.gn[g]; } else if (v && v !== nameOf(e)) e.name = v; else if (!v) delete e.name; P.commit(); }
+          renderLy();
+        };
+        inp.onkeydown = function (k) { k.stopPropagation(); if (k.key === 'Enter') finish(true); else if (k.key === 'Escape') finish(false); };
+        inp.onblur = function () { finish(true); }; inp.onclick = function (k) { k.stopPropagation(); }; inp.ondblclick = function (k) { k.stopPropagation(); }; inp.onmousedown = function (k) { k.stopPropagation(); };
+      };
     });
   }
   function alignSel(a) { var l = sels(), p = pg(); if (!l.length) return; var bb = l.length > 1 ? { x: Math.min.apply(0, l.map(function (q) { return q.x; })), y: Math.min.apply(0, l.map(function (q) { return q.y; })), x2: Math.max.apply(0, l.map(function (q) { return q.x + q.w; })), y2: Math.max.apply(0, l.map(function (q) { return q.y + q.h; })) } : { x: 0, y: 0, x2: p.w, y2: p.h }; l.forEach(function (e) { if (a === 'l') e.x = bb.x; if (a === 'c') e.x = Math.round((bb.x + bb.x2) / 2 - e.w / 2); if (a === 'r') e.x = bb.x2 - e.w; if (a === 't') e.y = bb.y; if (a === 'm') e.y = Math.round((bb.y + bb.y2) / 2 - e.h / 2); if (a === 'b') e.y = bb.y2 - e.h; }); P.drawPage(); P.select(P.sel()); P.commit(); render(); }
@@ -209,7 +262,15 @@
     box.querySelectorAll('[data-pg]').forEach(function (r) { r.onclick = function () { var b = $('pages').querySelectorAll('.pg')[+r.dataset.pg]; if (b) b.click(); setTimeout(render, 80); }; });
     var pa = $('ipadd'); if (pa) pa.onclick = function () { var b = $('pages').querySelector('.addpg'); if (b) b.click(); setTimeout(render, 120); };
     box.querySelectorAll('.lyr:not(.pgrow):not(.fold)').forEach(function (r) {
-      r.onclick = function (ev) { var id = r.dataset.id; if (ev.target.closest('[data-hid],[data-lk]')) return; var cur = P.sel(); P.select(ev.shiftKey ? (cur.indexOf(id) >= 0 ? cur.filter(function (x) { return x !== id; }) : cur.concat(id)) : [id]); };
+      r.onclick = function (ev) {
+        var id = r.dataset.id; if (ev.target.closest('[data-hid],[data-lk],.lyrename')) return; var cur = P.sel();
+        var anc0 = lyAnchor && lyBox.querySelector('.lyr[data-id="' + lyAnchor + '"]') ? lyAnchor : cur[cur.length - 1]; if (ev.shiftKey && anc0 && anc0 !== id) { /* every layer between the last one you clicked and this one, as the list shows them */
+          var rows = [].map.call(lyBox.querySelectorAll('.lyr:not(.pgrow):not(.fold)'), function (x) { return x.dataset.id; }), a = rows.indexOf(anc0), b = rows.indexOf(id);
+          if (a >= 0 && b >= 0) { var rng = rows.slice(Math.min(a, b), Math.max(a, b) + 1); P.select(ev.ctrlKey || ev.metaKey ? cur.concat(rng.filter(function (x) { return cur.indexOf(x) < 0; })) : rng); return; }
+        }
+        if (ev.ctrlKey || ev.metaKey || ev.shiftKey) { lyAnchor = id; P.select(cur.indexOf(id) >= 0 ? cur.filter(function (x) { return x !== id; }) : cur.concat(id)); return; }
+        lyAnchor = id; P.select([id]);
+      };
       r.querySelector('[data-hid]').onclick = function (ev) { ev.stopPropagation(); var e = pg().els.filter(function (x) { return x.id === r.dataset.id; })[0]; e.hidden = !e.hidden; P.drawPage(); P.commit(); render(); };
       r.querySelector('[data-lk]').onclick = function (ev) { ev.stopPropagation(); var e = pg().els.filter(function (x) { return x.id === r.dataset.id; })[0]; e.locked = !e.locked; P.drawPage(); P.commit(); render(); };
     });

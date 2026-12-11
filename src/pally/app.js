@@ -339,11 +339,33 @@
     };
     draw();
   }
-  function grpIds(id) { var e = E(id); if (!e || !e.g) return [id]; return pg().els.filter(function (x) { return x.g === e.g; }).map(function (x) { return x.id; }); }
-  function group() { var l = selEls(); if (l.length < 2) { toast('Pick two or more things to group them!'); return; } var g = PL.uid(); l.forEach(function (e) { e.g = g; }); drawSel(); drawBar(); renderLayers(); commit(); toast('Grouped! Click one and they all move together.'); }
-  function ungroup() { var l = selEls(); if (!l.some(function (e) { return e.g; })) return; l.forEach(function (e) { delete e.g; }); drawSel(); drawBar(); renderLayers(); commit(); toast('Ungrouped!'); }
-  function remapGroups(list) { var map = {}; list.forEach(function (c) { if (c.g) { map[c.g] = map[c.g] || PL.uid(); c.g = map[c.g]; } }); }
-  function dupPage(i) { var p = JSON.parse(JSON.stringify(doc.pages[i])); p.id = PL.uid(); var m = {}; p.els.forEach(function (e) { e.id = PL.uid(); if (e.g) { m[e.g] = m[e.g] || PL.uid(); e.g = m[e.g]; } }); doc.pages.splice(i + 1, 0, p); doc.cur = i + 1; sel = []; commitAll(); toast('Page duplicated!'); }
+  /* groups can sit inside groups: an element knows its innermost group (e.g), and the page keeps gp (group -> the group it is inside) and gn (names) */
+  PL.gChain = function (p, e) { var out = [], g = e && e.g, gp = p.gp || {}, n = 0; while (g && n++ < 50) { out.push(g); g = gp[g]; } return out; };
+  PL.gHas = function (p, e, g) { return PL.gChain(p, e).indexOf(g) >= 0; };
+  PL.gMembers = function (p, g) { return p.els.filter(function (x) { return PL.gHas(p, x, g); }); };
+  PL.gOuter = function (p, e) { var c = PL.gChain(p, e); return c.length ? c[c.length - 1] : null; };
+  /* put the elements into a new group; things that are already in groups go in as whole groups, so the old groups stay inside the new one */
+  PL.groupEls = function (p, list) { var g = PL.uid(), done = {}; p.gp = p.gp || {}; list.forEach(function (e) { var o = PL.gOuter(p, e); if (!o) e.g = g; else if (!done[o]) { done[o] = 1; p.gp[o] = g; } }); return g; };
+  /* take the outermost group of the picked things apart (their inner groups survive) */
+  PL.ungroupEls = function (p, list) {
+    p.gp = p.gp || {}; var gone = {}; list.forEach(function (e) { var o = PL.gOuter(p, e); if (o) gone[o] = 1; });
+    Object.keys(gone).forEach(function (o) { var up = p.gp[o]; p.els.forEach(function (x) { if (x.g === o) { if (up) x.g = up; else delete x.g; } }); Object.keys(p.gp).forEach(function (k) { if (p.gp[k] === o) { if (up) p.gp[k] = up; else delete p.gp[k]; } }); delete p.gp[o]; if (p.gn) delete p.gn[o]; });
+    return Object.keys(gone).length;
+  };
+  /* keep every group's members next to each other in the stack (the group sits where its first member was) */
+  PL.gNormalize = function (p) {
+    var out = [], placed = {}; p.els.forEach(function (e) { var o = PL.gOuter(p, e); if (!o) { out.push(e); return; } if (placed[o]) return; placed[o] = 1; p.els.forEach(function (x) { if (PL.gOuter(p, x) === o) out.push(x); }); }); p.els = out;
+  };
+  function grpIds(id) { var e = E(id), p = pg(); if (!e || !e.g) return [id]; var o = PL.gOuter(p, e); return PL.gMembers(p, o).map(function (x) { return x.id; }); }
+  function group() { var l = selEls(); if (l.length < 2) { toast('Pick two or more things to group them!'); return; } PL.groupEls(pg(), l); PL.gNormalize(pg()); drawSel(); drawBar(); renderLayers(); commit(); toast('Grouped! Click one and they all move together.'); }
+  function ungroup() { var l = selEls(); if (!l.some(function (e) { return e.g; })) return; PL.ungroupEls(pg(), l); drawSel(); drawBar(); renderLayers(); commit(); toast('Ungrouped!'); }
+  /* copies get their own groups, with the same nesting and names */
+  function remapGroups(list) {
+    var p = pg(), map = {}, mk = function (g) { if (!map[g]) map[g] = PL.uid(); return map[g]; }; p.gp = p.gp || {}; p.gn = p.gn || {};
+    list.forEach(function (c) { var g = c.g; while (g) { mk(g); g = p.gp[g]; } if (c.g) c.g = map[c.g]; });
+    Object.keys(map).forEach(function (o) { if (p.gp[o] && map[p.gp[o]]) p.gp[map[o]] = map[p.gp[o]]; if (p.gn[o]) p.gn[map[o]] = p.gn[o] + ' copy'; });
+  }
+  function dupPage(i) { var p = JSON.parse(JSON.stringify(doc.pages[i])); p.id = PL.uid(); var m = {}; p.els.forEach(function (e) { e.id = PL.uid(); if (e.g) { m[e.g] = m[e.g] || PL.uid(); e.g = m[e.g]; } }); if (p.gp || p.gn) { var gp2 = {}, gn2 = {}; Object.keys(p.gp || {}).forEach(function (k) { m[k] = m[k] || PL.uid(); m[p.gp[k]] = m[p.gp[k]] || PL.uid(); gp2[m[k]] = m[p.gp[k]]; }); Object.keys(p.gn || {}).forEach(function (k) { if (m[k]) gn2[m[k]] = p.gn[k]; }); p.gp = gp2; p.gn = gn2; } doc.pages.splice(i + 1, 0, p); doc.cur = i + 1; sel = []; commitAll(); toast('Page duplicated!'); }
   function movePage(i, d) { var j = i + d; if (j < 0 || j >= doc.pages.length) return; var t = doc.pages[i]; doc.pages[i] = doc.pages[j]; doc.pages[j] = t; doc.cur = j; commitAll(); }
   function drawBar() {
     var b = $('bar'); b.textContent = ''; var list = selEls(), e = list[0];
