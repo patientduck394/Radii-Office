@@ -1175,7 +1175,7 @@
             .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
             .replace(/(^|[^*\w])\*([^*\s][^*\n]*?)\*(?![*\w])/g, '$1<i>$2</i>')
             .replace(/==([^=\n]+)==/g, '<mark>$1</mark>')
-            .replace(/\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)/g, (m, a, u) => '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + a + '</a>');
+            .replace(/\[((?:[^[\]\n]|\[[^[\]\n]*\]\{[^}\n]*\})+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)/g, (m, a, u) => '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + a + '</a>');
         return t;
     }
     // lines of text -> paragraphs, lists, tables, pictures and code (what most of the new blocks hold)

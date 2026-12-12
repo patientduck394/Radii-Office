@@ -6400,7 +6400,7 @@ fn onstart():
         });
         s = s.replace(/\[([^\]\n]+)\]\((data:([a-z0-9.+-]+\/[a-z0-9.+-]+)?;base64,([A-Za-z0-9+/=]*))\)\{file\}/gi, (_, name, src, type, b64) => stash(fileChipHtml(name, type || '', src, b64)));
         // (the words of a link are drawn like any other text, so styles can sit inside a link: [**bold** and #R#red#](https://...))
-        s = s.replace(/\[([^[\]]+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)/g, (_, t, u) => stash('<a href="' + esc(u) + '" target="_blank" rel="noopener">\u0006' + t + '\u0007</a>'));
+        s = s.replace(/\[((?:[^[\]]|\[[^[\]]*\]\{[^}\n]*\})+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)/g, (_, t, u) => stash('<a href="' + esc(u) + '" target="_blank" rel="noopener">\u0006' + t + '\u0007</a>'));
         // Keydown triggers: the inside of each goes through the triggers too, so a highlight can hold bold or a chip!
         const triggers = (str) => {
             // the toolbar's own formatting: [words]{color=#dc2626 bg=#fde047 font="Georgia" size=24px weight=600}
