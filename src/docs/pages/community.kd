@@ -32,6 +32,21 @@ Live quiz games for the classroom, in the style of the popular quiz sites. Make 
 
 Players do not need an account, only the hosts do. Plunge is free and written for Radii Office!
 
+## Nextweb
+
+!!#B#Platform# [nextweb.radii-office.com](https://nextweb.radii-office.com)
+
+A platform for making your own sites, with a browser of its own to visit them in. You can:
+
+* Write pages in **YAML**, with no HTML at all: headings, text, buttons, inputs, cards, grids and more!
+* Add logic in a **Python-like language**: state that updates the page, functions, loops and timers!
+* Give a site a **server** with a `server.py` file and a small database, so guestbooks, counters and forms work for every visitor!
+* Visit sites at addresses like `nextweb://my-site` in tabs with back and forward, bookmarks, history, a console and a view-source button!
+* Build in the **Studio**, with a file list, a highlighted editor that saves by itself, and a live preview!
+* Pick the look with **Phosphor-style themes**: Poolside, Dark, Light, Twilight, Graphite, Dawn, or your own colors with moving backgrounds!
+
+Every site is open: you can read the YAML of any site you visit. Nextweb is free and written for Radii Office!
+
 ## Antimony
 
 #C#Boards#= [Open Antimony](/antimony)

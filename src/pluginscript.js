@@ -439,8 +439,10 @@
     }
     function iterate(v, line) { if (Array.isArray(v)) return v.slice(); if (typeof v === 'string') return Array.from(v); if (isDict(v)) return Object.keys(v); if (v && typeof v === 'object') return Object.keys(v); throw new PSError(typeName(v) + ' is not something you can loop over', line); }
 
+    var AG = Object.create(null);   // names that always mean the top level ones (a page's state), so a function can write count += 1 without saying global
+    if (opts.autoGlobals) opts.autoGlobals.forEach(function (n) { AG[n] = true; });
     function assign(target, v, scope, line) {
-      if (target.t === 'name') { if (scope.globals && scope.globals[target.n]) { rootScope(scope).vars[target.n] = v; } else scope.vars[target.n] = v; return; }
+      if (target.t === 'name') { if ((scope.globals && scope.globals[target.n]) || AG[target.n]) { rootScope(scope).vars[target.n] = v; } else scope.vars[target.n] = v; return; }
       if (target.t === 'index') { setItem(ev(target.o, scope), ev(target.i, scope), v, line); return; }
       if (target.t === 'attr') { var o = ev(target.o, scope); if (o === null || typeof o !== 'object') throw new PSError('You cannot set "' + target.n + '" here', line); if (own(BLOCKED, target.n)) throw new PSError('"' + target.n + '" is not allowed', line); o[target.n] = v; return; }
       var items = target.items, vals = iterate(v, line);
@@ -558,7 +560,15 @@
     }
     if (opts.onScope) opts.onScope(root0);
     var top = execBlock(ast, root0);
-    return { scope: root0, call: function (fn, args) { return callValue(fn, args || [], null, 0); } };
+    // a running script can be given more code later (exec) or asked for the value of an expression (evalExpr); pieces of code are only read once
+    var cache = Object.create(null);
+    return {
+      scope: root0,
+      call: function (fn, args) { return callValue(fn, args || [], null, 0); },
+      declare: function (n) { AG[n] = true; },
+      exec: function (code) { var a = cache['x' + code] || (cache['x' + code] = parse(code)); steps = 0; depth = 0; return execBlock(a, root0); },
+      evalExpr: function (code) { var a = cache['e' + code] || (cache['e' + code] = parse('__r__ = (' + code + ')')); steps = 0; depth = 0; execBlock(a, root0); var v = root0.vars.__r__; return v === undefined ? null : v; }
+    };
   }
 
   PS.PSError = PSError;
