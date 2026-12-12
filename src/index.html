@@ -243,6 +243,8 @@
     <script src="/offline.js?v=20261132g" defer></script>
     <link rel="stylesheet" href="/poolside-site.css?v=20261208t">
     <link rel="stylesheet" href="/home-extra.css?v=20261328r">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap">
+    <link rel="stylesheet" href="/landing.css?v=20261212a">
 </head>
 <body>
     <!-- Vadivam icons (MIT, https://github.com/praveenjuge/vadivam), used by the badges below -->
@@ -250,142 +252,112 @@
 
 
     <!-- Top Navigation Bar -->
-    <header class="top-navbar">
-        <a href="https://radii-office.com/" class="brand-logo">
-          <div style="display: flex; align-items: center; gap: 24px;">
+    <header class="lp-nav">
+        <a href="https://radii-office.com/" class="brand-logo lp-brand" aria-label="Radii Office home">
             <img class="logo-radii" src="/logo-radii.png?v=20261208v" alt="Radii" width="99" height="46">
             <img class="logo-office" src="/logo-office.png?v=20261208v" alt="Office" width="122" height="46">
-          </div>
         </a>
-        <nav class="nav-links">
-            <a href="/products">Products</a>
-            <a href="#why">Why Radii</a>
+        <nav class="lp-links" aria-label="Main">
+            <a href="#suite">Apps</a>
+            <a href="#platforms">Platforms</a>
+            <a href="#keydown">Keydown</a>
             <a href="#compare">Compare</a>
-            <a href="/about">About Studio</a>
-            <a href="/docs">Documentation</a>
-            <a href="mailto:team@radii-office.com">Contact</a>
+            <a href="/docs">Docs</a>
+            <a href="/about">About</a>
         </nav>
+        <a class="lp-navcta" href="/writeout/">Start writing</a>
     </header>
 
     <!-- Main Hero Section -->
-    <main class="hero-container">
-        
-        <!-- Left Banner Text -->
-        <section class="hero-text-block">
-            <h1 class="hero-title">Work at the speed of creation.</h1>
-            <p class="hero-subtitle">
-                Radii Office is a free, open-source Office suite that runs in your browser: write, calculate, present, draw, plan and more, with no account, no ads, and your files kept on your own computer!
-            </p>
-            <div class="hx-cta">
-                <a class="hx-btn primary" href="/writeout/">Start writing in Writeout →</a>
-                <a class="hx-btn" href="/products">Browse all 24 apps</a>
-                <a class="hx-btn" href="#compare">Compare with other suites</a>
+    <main class="lp">
+        <section class="lp-hero">
+            <div class="lp-hero-text hero-text-block">
+                <a class="lp-pill" href="#platforms"><span>New</span> Plunge quiz games and Nextweb sites are live →</a>
+                <h1 class="hero-title">Everything you make, <em>in one free suite.</em></h1>
+                <p class="hero-subtitle">
+                    Radii Office is a free, open-source suite that runs in your browser: write, calculate, present, draw, plan, chat and even build your own sites, with no account, no ads, and your files kept on your own computer!
+                </p>
+                <div class="lp-cta">
+                    <a class="lp-btn pri" href="/writeout/">Start writing in Writeout <span aria-hidden="true">→</span></a>
+                    <a class="lp-btn" href="#suite">Browse the apps</a>
+                    <a class="lp-btn ghost" href="/docs">Read the docs</a>
+                </div>
+                <ul class="lp-facts" aria-label="Highlights">
+                    <li>Free forever</li><li>No sign-up</li><li>Works offline</li><li>Open source</li>
+                </ul>
+            </div>
+            <div class="lp-stage" aria-hidden="true">
+                <div class="lp-win w1"><div class="lp-bar"><i></i><i></i><i></i><b>Writeout</b></div><div class="lp-body"><span class="lp-h"></span><span class="lp-l"></span><span class="lp-l s"></span><span class="lp-l"></span><span class="lp-l m"></span><div class="lp-chips"><em class="c1">bold</em><em class="c2">highlight</em><em class="c3">chip</em></div></div></div>
+                <div class="lp-win w2"><div class="lp-bar"><i></i><i></i><i></i><b>Imbuer</b></div><div class="lp-body"><div class="lp-sheet"><u>A</u><u>B</u><u>C</u><u>D</u><s>12</s><s>48</s><s class="hl">96</s><s>31</s><s>7</s><s>64</s><s>22</s><s>80</s></div><div class="lp-chart"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:95%"></i><i style="height:62%"></i></div></div></div>
+                <div class="lp-win w3"><div class="lp-bar"><i></i><i></i><i></i><b>Pally</b></div><div class="lp-body lp-poster"><span class="lp-sun"></span><span class="lp-t1"></span><span class="lp-t2"></span></div></div>
+                <div class="lp-win w4"><div class="lp-bar"><i></i><i></i><i></i><b>Phosphor</b></div><div class="lp-body"><div class="lp-msg"><span></span><p>Anyone up for a quiz?</p></div><div class="lp-msg r"><span></span><p>Yes, start the splash tag!</p></div><div class="lp-react">🌊 3 &nbsp; 🎉 2</div></div></div>
+                <span class="lp-orb o1"></span><span class="lp-orb o2"></span>
             </div>
         </section>
 
-        <!-- Right Quick-Launch App Grid -->
-        <section class="app-launcher-grid" id="suite">
-            <a href="/inkpath/" class="app-card-btn">
-                <img src="/Inkpath%20App.png?v=20261402g" width="50" height="50" alt="Inkpath Logo">
-                <span class="app-name">Inkpath</span>
-                <span class="app-desc">Vector graphics editor with custom .KV support</span>
-            </a>
+        <section class="lp-ticker" aria-hidden="true"><div class="lp-track"><img src="/Inkpath%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Mainkey%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Imbuer%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Writeout%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Amber%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Omicron%20App.png?v=20261210a" width="44" height="44" alt="" loading="lazy"><img src="/Hexa%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Pally%20App.png?v=20261210a" width="44" height="44" alt="" loading="lazy"><img src="/Onehub%20App.png?v=20261206a" width="44" height="44" alt="" loading="lazy"><img src="/Tiv%20App.png?v=20261206b" width="44" height="44" alt="" loading="lazy"><img src="/Audy%20App.png?v=20261205a" width="44" height="44" alt="" loading="lazy"><img src="/Vida%20App.png?v=20261402h" width="44" height="44" alt="" loading="lazy"><img src="/Taskra%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Zonerider%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Yuzu%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Delta%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Flowbin%20App.png?v=20261207a" width="44" height="44" alt="" loading="lazy"><img src="/Inkpath%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Mainkey%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Imbuer%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Writeout%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Amber%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Omicron%20App.png?v=20261210a" width="44" height="44" alt="" loading="lazy"><img src="/Hexa%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Pally%20App.png?v=20261210a" width="44" height="44" alt="" loading="lazy"><img src="/Onehub%20App.png?v=20261206a" width="44" height="44" alt="" loading="lazy"><img src="/Tiv%20App.png?v=20261206b" width="44" height="44" alt="" loading="lazy"><img src="/Audy%20App.png?v=20261205a" width="44" height="44" alt="" loading="lazy"><img src="/Vida%20App.png?v=20261402h" width="44" height="44" alt="" loading="lazy"><img src="/Taskra%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Zonerider%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Yuzu%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Delta%20App.png?v=20261402g" width="44" height="44" alt="" loading="lazy"><img src="/Flowbin%20App.png?v=20261207a" width="44" height="44" alt="" loading="lazy"></div></section>
 
-            <a href="/mainkey/" class="app-card-btn">
-                <img src="/Mainkey%20App.png?v=20261402g" width="50" height="50" alt="Mainkey Logo">
-                <span class="app-name">Mainkey</span>
-                <span class="app-desc">Relational database &amp; record manager</span>
-            </a>
+        <section class="lp-sec" id="suite">
+            <span class="lp-eye">The suite</span>
+            <h2>A whole office, in your browser tab</h2>
+            <p class="lp-lead">Every app shares one look and one formatting language. Open one, start typing, and it is saved on your own computer!</p>
+            <div class="lp-tabs" role="group" aria-label="Filter the apps"><button type="button" class="lp-tab on" data-cat="all" aria-pressed="true">All apps</button><button type="button" class="lp-tab" data-cat="write" aria-pressed="false">Write &amp; present</button><button type="button" class="lp-tab" data-cat="plan" aria-pressed="false">Calculate &amp; plan</button><button type="button" class="lp-tab" data-cat="design" aria-pressed="false">Design &amp; media</button><button type="button" class="lp-tab" data-cat="build" aria-pressed="false">Build &amp; code</button><button type="button" class="lp-tab" data-cat="connect" aria-pressed="false">Connect</button></div>
+            <div class="lp-apps">
+            <a class="lp-app" href="/inkpath/" data-cat="design"><img src="/Inkpath%20App.png?v=20261402g" width="56" height="56" alt="Inkpath logo" loading="lazy"><span class="lp-app-n">Inkpath</span><span class="lp-app-d">Vector graphics editor with custom .KV support</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/mainkey/" data-cat="plan"><img src="/Mainkey%20App.png?v=20261402g" width="56" height="56" alt="Mainkey logo" loading="lazy"><span class="lp-app-n">Mainkey</span><span class="lp-app-d">Relational database &amp; record manager</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/imbuer/" data-cat="plan"><img src="/Imbuer%20App.png?v=20261402g" width="56" height="56" alt="Imbuer logo" loading="lazy"><span class="lp-app-n">Imbuer</span><span class="lp-app-d">Data grid spreadsheet processor</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/writeout/" data-cat="write"><img src="/Writeout%20App.png?v=20261402g" width="56" height="56" alt="Writeout logo" loading="lazy"><span class="lp-app-n">Writeout</span><span class="lp-app-d">Rich-text document writer</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/amber/" data-cat="write"><img src="/Amber%20App.png?v=20261402g" width="56" height="56" alt="Amber logo" loading="lazy"><span class="lp-app-n">Amber</span><span class="lp-app-d">Slide deck presentation maker</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/omicron/" data-cat="build"><img src="/Omicron%20App.png?v=20261210a" width="56" height="56" alt="Omicron logo" loading="lazy"><span class="lp-app-n">Omicron</span><span class="lp-app-d">Visual web page layout builder</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/hexa/" data-cat="plan"><img src="/Hexa%20App.png?v=20261402g" width="56" height="56" alt="Hexa logo" loading="lazy"><span class="lp-app-n">Hexa</span><span class="lp-app-d">Calendar with events and .ICS support</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/pally/" data-cat="design"><img src="/Pally%20App.png?v=20261210a" width="56" height="56" alt="Pally logo" loading="lazy"><span class="lp-app-n">Pally</span><span class="lp-app-d">Design studio: posters, posts and slides from templates</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/onehub/" data-cat="connect"><img src="/Onehub%20App.png?v=20261206a" width="56" height="56" alt="Onehub logo" loading="lazy"><span class="lp-app-n">Onehub</span><span class="lp-app-d">A tablet on a site: every Radii app, your documents and notifications</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="https://tiv.radii-office.com/" data-cat="build"><img src="/Tiv%20App.png?v=20261206b" width="56" height="56" alt="Tiv logo" loading="lazy"><span class="lp-app-n">Tiv</span><span class="lp-app-d">A code editor in your browser, synced with Mintcode</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/audy/" data-cat="design"><img src="/Audy%20App.png?v=20261205a" width="56" height="56" alt="Audy logo" loading="lazy"><span class="lp-app-n">Audy</span><span class="lp-app-d">Music studio with every Suave instrument, a drum kit and a sampler</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/vida/" data-cat="design"><img src="/Vida%20App.png?v=20261402h" width="56" height="56" alt="Vida logo" loading="lazy"><span class="lp-app-n">Vida</span><span class="lp-app-d">Video editor and motion design studio with keyframes</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/taskra/" data-cat="plan"><img src="/Taskra%20App.png?v=20261402g" width="56" height="56" alt="Taskra logo" loading="lazy"><span class="lp-app-n">Taskra</span><span class="lp-app-d">To-do lists with priorities and .TK files</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/zonerider/" data-cat="design"><img src="/Zonerider%20App.png?v=20261402g" width="56" height="56" alt="Zonerider logo" loading="lazy"><span class="lp-app-n">Zonerider</span><span class="lp-app-d">3D modeling, animation and rendering</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/yuzu/" data-cat="connect"><img src="/Yuzu%20App.png?v=20261402g" width="56" height="56" alt="Yuzu logo" loading="lazy"><span class="lp-app-n">Yuzu</span><span class="lp-app-d">Email, with Keydown in every message</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/delta/" data-cat="plan"><img src="/Delta%20App.png?v=20261402g" width="56" height="56" alt="Delta logo" loading="lazy"><span class="lp-app-n">Delta</span><span class="lp-app-d">Graphing, LaTeX and a calculator</span><span class="lp-app-go">Open →</span></a>
+            <a class="lp-app" href="/flowbin/" data-cat="plan"><img src="/Flowbin%20App.png?v=20261207a" width="56" height="56" alt="Flowbin logo" loading="lazy"><span class="lp-app-n">Flowbin</span><span class="lp-app-d">Pages, databases, forms and agents, live</span><span class="lp-app-go">Open →</span></a>
+            </div>
+            <p class="lp-more"><a class="lp-btn" href="/products">See every app and download the desktop versions →</a></p>
+        </section>
 
-            <a href="/imbuer/" class="app-card-btn">
-                <img src="/Imbuer%20App.png?v=20261402g" width="50" height="50" alt="Imbuer Logo">
-                <span class="app-name">Imbuer</span>
-                <span class="app-desc">Data grid spreadsheet processor</span>
-            </a>
+        <section class="lp-sec" id="platforms">
+            <span class="lp-eye">Platforms</span>
+            <h2>More than documents</h2>
+            <p class="lp-lead">Radii Office also runs community services of its own. Make an account where you need one, and keep the rest account-free!</p>
+            <div class="lp-plats">
+            <a class="lp-plat" href="https://phosphor.radii-office.com" target="_blank" rel="noopener" style="--g1:#0b4a5d;--g2:#00e5ff"><span class="lp-plat-art" aria-hidden="true">💬</span><h3>Phosphor</h3><b>Chat for your communities</b><p>Servers, channels, voice, roles, forums, galleries and your own bots, written in BotScript.</p><span class="lp-plat-go">Open Phosphor →</span></a>
+            <a class="lp-plat" href="https://plunge.radii-office.com" target="_blank" rel="noopener" style="--g1:#0bc2cf;--g2:#3b7bff"><span class="lp-plat-art" aria-hidden="true">🌊</span><span class="lp-new">New</span><h3>Plunge</h3><b>Live quiz games for the classroom</b><p>Host a game with a code. Seven modes, from classic quizzes to splash tag and swim sprints!</p><span class="lp-plat-go">Open Plunge →</span></a>
+            <a class="lp-plat" href="https://nextweb.radii-office.com" target="_blank" rel="noopener" style="--g1:#7b3fe4;--g2:#ff9b3d"><span class="lp-plat-art" aria-hidden="true">🌐</span><span class="lp-new">New</span><h3>Nextweb</h3><b>Make your own sites</b><p>Pages in YAML, logic in a Python-like language, a server for each site, and a browser of its own.</p><span class="lp-plat-go">Open Nextweb →</span></a>
+            <a class="lp-plat" href="https://pally.radii-office.com" target="_blank" rel="noopener" style="--g1:#ff5fa8;--g2:#ff9b3d"><span class="lp-plat-art" aria-hidden="true">🎨</span><h3>Pally Cloud</h3><b>Design together, live</b><p>Share a design link and edit the same poster, post or slide at the same time.</p><span class="lp-plat-go">Open Pally Cloud →</span></a>
+            <a class="lp-plat" href="https://flowbin.radii-office.com/app" target="_blank" rel="noopener" style="--g1:#2dd4bf;--g2:#0a93b2"><span class="lp-plat-art" aria-hidden="true">🗂️</span><h3>Flowbin</h3><b>A workspace with agents</b><p>Pages, databases, workflows and forms, shared live, with agents that can work beside you.</p><span class="lp-plat-go">Open Flowbin →</span></a>
+            <a class="lp-plat" href="https://overshare.radii-office.com" target="_blank" rel="noopener" style="--g1:#4f8cff;--g2:#00e5ff"><span class="lp-plat-art" aria-hidden="true">📡</span><h3>Overshare</h3><b>Live shared files</b><p>Share a file and everyone sees changes as they happen, with groups like a small SharePoint.</p><span class="lp-plat-go">Open Overshare →</span></a>
+            <a class="lp-plat" href="https://mintcode.radii-office.com" target="_blank" rel="noopener" style="--g1:#34d399;--g2:#0a93b2"><span class="lp-plat-art" aria-hidden="true">🌿</span><h3>Mintcode</h3><b>Code hosting</b><p>Repositories with the Mint version control system, issues and a clean web editor.</p><span class="lp-plat-go">Open Mintcode →</span></a>
+            <a class="lp-plat" href="https://beta.radii-office.com" target="_blank" rel="noopener" style="--g1:#a3e635;--g2:#2dd4bf"><span class="lp-plat-art" aria-hidden="true">🫧</span><h3>Beta</h3><b>A friendly microblog</b><p>Short posts, topics, friends, questions and events, on a server you can run yourself.</p><span class="lp-plat-go">Open Beta →</span></a>
+            </div>
+        </section>
 
-            <a href="/writeout/" class="app-card-btn">
-                <img src="/Writeout%20App.png?v=20261402g" width="50" height="50" alt="Writeout Logo">
-                <span class="app-name">Writeout</span>
-                <span class="app-desc">Rich-text document writer</span>
-            </a>
-
-            <a href="/amber/" class="app-card-btn">
-                <img src="/Amber%20App.png?v=20261402g" width="50" height="50" alt="Amber Logo">
-                <span class="app-name">Amber</span>
-                <span class="app-desc">Slide deck presentation maker</span>
-            </a>
-
-            <a href="/omicron/" class="app-card-btn">
-                <img src="/Omicron%20App.png?v=20261210a" width="50" height="50" alt="Omicron Logo">
-                <span class="app-name">Omicron</span>
-                <span class="app-desc">Visual web page layout builder</span>
-            </a>
-
-            <a href="/hexa/" class="app-card-btn">
-                <img src="/Hexa%20App.png?v=20261402g" width="50" height="50" alt="Hexa Logo">
-                <span class="app-name">Hexa</span>
-                <span class="app-desc">Calendar with events and .ICS support</span>
-            </a>
-
-            <a href="/pally/" class="app-card-btn">
-                <img src="/Pally%20App.png?v=20261210a" width="50" height="50" alt="Pally Logo">
-                <span class="app-name">Pally</span>
-                <span class="app-desc">Design studio: posters, posts and slides from templates</span>
-            </a>
-
-            <a href="/onehub/" class="app-card-btn">
-                <img src="/Onehub%20App.png?v=20261206a" width="50" height="50" alt="Onehub Logo">
-                <span class="app-name">Onehub</span>
-                <span class="app-desc">A tablet on a site: every Radii app, your documents and notifications</span>
-            </a>
-
-            <a href="https://tiv.radii-office.com/" class="app-card-btn" target="_blank" rel="noopener">
-                <img src="/Tiv%20App.png?v=20261206b" width="50" height="50" alt="Tiv Logo">
-                <span class="app-name">Tiv</span>
-                <span class="app-desc">A code editor in your browser with Mintcode sync</span>
-            </a>
-
-            <a href="/audy/" class="app-card-btn">
-                <img src="/Audy%20App.png?v=20261205a" width="50" height="50" alt="Audy Logo">
-                <span class="app-name">Audy</span>
-                <span class="app-desc">Music studio with every Suave instrument, a drum kit and a sampler</span>
-            </a>
-
-            <a href="/vida/" class="app-card-btn">
-                <img src="/Vida%20App.png?v=20261402h" width="50" height="50" alt="Vida Logo">
-                <span class="app-name">Vida</span>
-                <span class="app-desc">Video editor and motion design studio with keyframes</span>
-            </a>
-
-            <a href="/taskra/" class="app-card-btn">
-                <img src="/Taskra%20App.png?v=20261402g" width="50" height="50" alt="Taskra Logo">
-                <span class="app-name">Taskra</span>
-                <span class="app-desc">To-do lists with priorities and .TK files</span>
-            </a>
-
-            <a href="/zonerider/" class="app-card-btn">
-                <img src="/Zonerider%20App.png?v=20261402g" width="50" height="50" alt="Zonerider Logo">
-                <span class="app-name">Zonerider</span>
-                <span class="app-desc">3D modeling, animation and rendering</span>
-            </a>
-
-            <a href="/yuzu/" class="app-card-btn">
-                <img src="/Yuzu%20App.png?v=20261402g" width="50" height="50" alt="Yuzu Logo">
-                <span class="app-name">Yuzu</span>
-                <span class="app-desc">Email, with Keydown in every message</span>
-            </a>
-
-            <a href="/delta/" class="app-card-btn">
-                <img src="/Delta%20App.png?v=20261402g" width="50" height="50" alt="Delta Logo">
-                <span class="app-name">Delta</span>
-                <span class="app-desc">Graphing, LaTeX and a calculator</span>
-            </a>
-
-            <a href="/flowbin/" class="app-card-btn">
-                <img src="/Flowbin%20App.png?v=20261207a" width="50" height="50" alt="Flowbin Logo">
-                <span class="app-name">Flowbin</span>
-                <span class="app-desc">Pages, databases, forms and agents, live</span>
-            </a>
+        <section class="lp-sec lp-kd" id="keydown">
+            <div class="lp-kd-copy">
+                <span class="lp-eye">Keydown</span>
+                <h2>Format by typing, everywhere</h2>
+                <p class="lp-lead">Keydown is the formatting language every Radii app understands. Type a few characters and the style appears, in documents, slides, chat, email and more. No toolbar needed!</p>
+                <ul class="lp-list">
+                    <li><code>**bold**</code> and <code>*italic*</code></li>
+                    <li><code>#Y#a highlight#</code> in any color</li>
+                    <li><code>++C''a bubble chip++</code> and thousands of styles</li>
+                    <li>Live values, charts, callouts, footnotes and more</li>
+                </ul>
+                <a class="lp-btn" href="/docs">Learn Keydown →</a>
+            </div>
+            <div class="lp-demo" aria-label="A live Keydown demo">
+                <div class="lp-pane"><span class="lp-lab">You type</span><pre id="lp-in" aria-live="off"></pre></div>
+                <div class="lp-arrow" aria-hidden="true">→</div>
+                <div class="lp-pane out"><span class="lp-lab">You get</span><div id="lp-out"></div></div>
+            </div>
         </section>
 
     </main>
@@ -558,6 +530,7 @@
         </a>
     </footer>
     <!-- Tip of the day -->
+    <script src="/landing.js?v=20261212a" defer></script>
     <script src="/tips.js?v=20261328r" defer></script>
     <script src="/logo-pref.js?v=20261208v" defer></script>
 </body>
