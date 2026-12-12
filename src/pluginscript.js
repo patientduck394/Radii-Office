@@ -556,11 +556,13 @@
       }
       throw new PSError('I do not know how to run "' + n.t + '"', n.line);
     }
+    if (opts.onScope) opts.onScope(root0);
     var top = execBlock(ast, root0);
     return { scope: root0, call: function (fn, args) { return callValue(fn, args || [], null, 0); } };
   }
 
   PS.PSError = PSError;
+  PS.isDict = isDict; PS.newDict = newDict;
   PS.parse = parse;
   PS.run = run;
   PS.repr = repr;

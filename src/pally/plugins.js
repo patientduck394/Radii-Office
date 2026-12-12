@@ -5,9 +5,9 @@
   function pg() { var d = P.doc(); return d.pages[d.cur]; }
   function sel() { var ids = P.sel(); return pg().els.filter(function (e) { return ids.indexOf(e.id) >= 0; }); }
   var EX = [
-    { name: 'Random colors', about: 'Gives every picked shape a new random color (one command).', code: '// ==Plugin==\n// @name Random colors\n// @description Gives every picked shape a new random color\n// @version 1.0\n// ==/Plugin==\napi.command({ label: "Random colors for the picked shapes", run: function () {\n  var els = api.pally.selection().filter(function (e) { return e.type === "shape"; });\n  if (!els.length) return api.toast("Pick some shapes first!");\n  els.forEach(function (e) { e.fill = "hsl(" + Math.floor(Math.random() * 360) + " 80% 55%)"; });\n  api.pally.commit();\n  api.toast("Colored " + els.length + " shapes!");\n} });' },
-    { name: 'Rainbow circles', about: 'Adds a row of rainbow circles to the page.', code: '// ==Plugin==\n// @name Rainbow circles\n// @description Adds a row of rainbow circles\n// @version 1.0\n// ==/Plugin==\napi.command({ label: "Add rainbow circles", run: function () {\n  var p = api.pally.page(), n = 7, d = Math.min(p.w / (n + 1), 160);\n  for (var i = 0; i < n; i++) api.pally.addShape("circle", { x: (p.w - n * d) / 2 + i * d, y: p.h / 2 - d / 2, w: d * 0.9, h: d * 0.9, fill: "hsl(" + (i * 360 / n) + " 85% 55%)" });\n  api.pally.commit();\n} });' },
-    { name: 'Count things', about: 'Shows how many layers are on the page whenever you press its command.', code: '// ==Plugin==\n// @name Count things\n// @description Counts what is on the page\n// @version 1.0\n// ==/Plugin==\napi.command({ label: "How many things are on this page?", run: function () {\n  var els = api.pally.page().els, kinds = {};\n  els.forEach(function (e) { kinds[e.type] = (kinds[e.type] || 0) + 1; });\n  api.toast(els.length + " layers: " + Object.keys(kinds).map(function (k) { return kinds[k] + " " + k; }).join(", "));\n} });' }
+    { name: 'Random colors', about: 'Gives every picked shape a new random color (one command).', code: '// ==Plugin==\n// @name Random colors\n// @description Gives every picked shape a new random color\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.command({ label: "Random colors for the picked shapes", run: function () {\n  var els = api.pally.selection().filter(function (e) { return e.type === "shape"; });\n  if (!els.length) return api.toast("Pick some shapes first!");\n  els.forEach(function (e) { e.fill = "hsl(" + Math.floor(Math.random() * 360) + " 80% 55%)"; });\n  api.pally.commit();\n  api.toast("Colored " + els.length + " shapes!");\n} });' },
+    { name: 'Rainbow circles', about: 'Adds a row of rainbow circles to the page.', code: '// ==Plugin==\n// @name Rainbow circles\n// @description Adds a row of rainbow circles\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.command({ label: "Add rainbow circles", run: function () {\n  var p = api.pally.page(), n = 7, d = Math.min(p.w / (n + 1), 160);\n  for (var i = 0; i < n; i++) api.pally.addShape("circle", { x: (p.w - n * d) / 2 + i * d, y: p.h / 2 - d / 2, w: d * 0.9, h: d * 0.9, fill: "hsl(" + (i * 360 / n) + " 85% 55%)" });\n  api.pally.commit();\n} });' },
+    { name: 'Count things', about: 'Shows how many layers are on the page whenever you press its command.', code: '// ==Plugin==\n// @name Count things\n// @description Counts what is on the page\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.command({ label: "How many things are on this page?", run: function () {\n  var els = api.pally.page().els, kinds = {};\n  els.forEach(function (e) { kinds[e.type] = (kinds[e.type] || 0) + 1; });\n  api.toast(els.length + " layers: " + Object.keys(kinds).map(function (k) { return kinds[k] + " " + k; }).join(", "));\n} });' }
   ];
 
   /* presets: ready-made plugins written in PluginScript */
@@ -16,6 +16,7 @@
 # @name Shape tools
 # @description Grids, rings, stripes and confetti
 # @version 1.0
+# @license = Unlicense
 # ==/Plugin==
 
 def ask_number(question, fallback):
@@ -86,6 +87,7 @@ def confetti():
 # @name Color tools
 # @description Recolor the picked shapes in one click
 # @version 1.0
+# @license = Unlicense
 # ==/Plugin==
 
 def shapes():
@@ -135,6 +137,7 @@ def swap():
 # @name Arrange tools
 # @description Align, distribute, match size, center on page
 # @version 1.0
+# @license = Unlicense
 # ==/Plugin==
 
 def picked(minimum):
@@ -206,6 +209,7 @@ def center():
 # @name Text tools
 # @description Change the case of text layers, add lorem ipsum
 # @version 1.0
+# @license = Unlicense
 # ==/Plugin==
 
 def texts():

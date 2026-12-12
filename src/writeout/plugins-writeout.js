@@ -8,9 +8,9 @@
   function toast(m) { var t = document.getElementById('os-toast'); if (!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2600); }
   function text() { try { if (window.KdModes && KdModes.sourceText) return KdModes.sourceText(); } catch (e) { /* fall back */ } try { return window.kdDoc.sourceOf(ed()); } catch (e) { return ed().innerText; } }
   var EX = [
-    { name: 'Word counter', about: 'A command that tells you the words and characters of your document or your selection.', code: '// ==Plugin==\n// @name Word counter\n// @description Words and characters of the document or the selection\n// @version 1.0\n// ==/Plugin==\napi.command({ label: "Count words", run: function () {\n  var t = api.writeout.selection() || api.writeout.text();\n  var words = (t.trim().match(/\\S+/g) || []).length;\n  api.toast(words + " words, " + t.length + " characters" + (api.writeout.selection() ? " (selection)" : ""));\n} });' },
-    { name: 'Insert date', about: 'Types today\'s date where the cursor is.', code: '// ==Plugin==\n// @name Insert date\n// @description Types today\'s date at the cursor\n// @version 1.0\n// ==/Plugin==\napi.command({ label: "Insert today\'s date", run: function () {\n  api.writeout.insert(new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }));\n} });' },
-    { name: 'Shout', about: 'Turns the selected text into CAPITALS.', code: '// ==Plugin==\n// @name Shout\n// @description Makes the selected text UPPERCASE\n// @version 1.0\n// ==/Plugin==\napi.command({ label: "SHOUT the selection", run: function () {\n  var s = api.writeout.selection();\n  if (!s) return api.toast("Select some text first!");\n  api.writeout.insert(s.toUpperCase());\n} });' }
+    { name: 'Word counter', about: 'A command that tells you the words and characters of your document or your selection.', code: '// ==Plugin==\n// @name Word counter\n// @description Words and characters of the document or the selection\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.command({ label: "Count words", run: function () {\n  var t = api.writeout.selection() || api.writeout.text();\n  var words = (t.trim().match(/\\S+/g) || []).length;\n  api.toast(words + " words, " + t.length + " characters" + (api.writeout.selection() ? " (selection)" : ""));\n} });' },
+    { name: 'Insert date', about: 'Types today\'s date where the cursor is.', code: '// ==Plugin==\n// @name Insert date\n// @description Types today\'s date at the cursor\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.command({ label: "Insert today\'s date", run: function () {\n  api.writeout.insert(new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }));\n} });' },
+    { name: 'Shout', about: 'Turns the selected text into CAPITALS.', code: '// ==Plugin==\n// @name Shout\n// @description Makes the selected text UPPERCASE\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.command({ label: "SHOUT the selection", run: function () {\n  var s = api.writeout.selection();\n  if (!s) return api.toast("Select some text first!");\n  api.writeout.insert(s.toUpperCase());\n} });' }
   ];
 
   /* presets: ready-made plugins written in PluginScript */
@@ -19,6 +19,7 @@
 # @name More Keydown
 # @description Keydown styles for the selected text
 # @version 1.0
+# @license = Unlicense
 # ==/Plugin==
 
 COLORS = ["R", "O", "Y", "L", "B", "C", "PR", "PK"]
@@ -85,6 +86,7 @@ def divider():
 # @name Writing tools
 # @description Counting, case, lines, find and replace
 # @version 1.0
+# @license = Unlicense
 # ==/Plugin==
 
 def change(fn):

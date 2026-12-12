@@ -4,9 +4,9 @@
   'use strict';
   var R = root.RadiiPlugins, FB = root.Flowbin, UI = FB && FB.ui; if (!R || !FB) return;
   var EX = [
-    { name: 'Daily note', about: 'A command that makes a page for today (or opens it if it exists).', code: '// ==Plugin==\n// @name Daily note\n// @description A page for today, one command away\n// @version 1.0\n// ==/Plugin==\napi.command({ label: "Open today\'s note", run: function () {\n  var title = "Notes " + new Date().toISOString().slice(0, 10);\n  var f = api.flowbin.pages().filter(function (p) { return p.title === title; })[0];\n  var p = f || api.flowbin.createPage({ title: title, body: "# " + title + "\\n\\n" });\n  api.flowbin.open(p.id);\n} });' },
-    { name: 'Page count', about: 'Tells you how many pages and databases you have.', code: '// ==Plugin==\n// @name Page count\n// @description How many pages and databases are in the workspace\n// @version 1.0\n// ==/Plugin==\napi.command({ label: "How many pages do I have?", run: function () {\n  var all = api.flowbin.pages();\n  var dbs = all.filter(function (p) { return p.type === "database"; }).length;\n  api.toast(all.length + " items: " + (all.length - dbs) + " pages and " + dbs + " databases");\n} });' },
-    { name: 'Page created log', about: 'Shows a toast whenever you make a new page (shows how events work).', code: '// ==Plugin==\n// @name Page created log\n// @description Toast on new pages\n// @version 1.0\n// ==/Plugin==\napi.on("change", function (info) {\n  if (info && info.kind === "page-new") api.toast("New page: " + (info.title || "Untitled"));\n});' }
+    { name: 'Daily note', about: 'A command that makes a page for today (or opens it if it exists).', code: '// ==Plugin==\n// @name Daily note\n// @description A page for today, one command away\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.command({ label: "Open today\'s note", run: function () {\n  var title = "Notes " + new Date().toISOString().slice(0, 10);\n  var f = api.flowbin.pages().filter(function (p) { return p.title === title; })[0];\n  var p = f || api.flowbin.createPage({ title: title, body: "# " + title + "\\n\\n" });\n  api.flowbin.open(p.id);\n} });' },
+    { name: 'Page count', about: 'Tells you how many pages and databases you have.', code: '// ==Plugin==\n// @name Page count\n// @description How many pages and databases are in the workspace\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.command({ label: "How many pages do I have?", run: function () {\n  var all = api.flowbin.pages();\n  var dbs = all.filter(function (p) { return p.type === "database"; }).length;\n  api.toast(all.length + " items: " + (all.length - dbs) + " pages and " + dbs + " databases");\n} });' },
+    { name: 'Page created log', about: 'Shows a toast whenever you make a new page (shows how events work).', code: '// ==Plugin==\n// @name Page created log\n// @description Toast on new pages\n// @version 1.0\n// @license = Unlicense\n// ==/Plugin==\napi.on("change", function (info) {\n  if (info && info.kind === "page-new") api.toast("New page: " + (info.title || "Untitled"));\n});' }
   ];
 
   /* presets: ready-made plugins written in PluginScript */
@@ -15,6 +15,7 @@
 # @name Productivity pack
 # @description Daily note, quick task, weekly review, meeting notes, inbox
 # @version 1.0
+# @license = Unlicense
 # ==/Plugin==
 
 def find_page(title):
@@ -65,6 +66,7 @@ def inbox():
 # @name Page tools
 # @description Work with the open page and with many pages at once
 # @version 1.0
+# @license = Unlicense
 # ==/Plugin==
 
 @command("Duplicate this page")
