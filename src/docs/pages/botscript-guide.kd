@@ -221,7 +221,26 @@ def poster(msg):
 
 A script can only read links that are written in the script itself or in the message that set it off. That is how Phosphor keeps people's designs private!
 
-## Lesson 10: testing and fixing
+## Lesson 10: give your bot a face
+
+Open the **Profile** card in the editor to upload a picture, pick a color and write a bio and a status. Your bot can also change its own profile, for example to show what it is doing:
+
+```python
+@cmd("busy")
+def busy(msg):
+    set_status("Busy rolling dice!")
+    send("I am rolling…")
+
+@cmd("calm")
+def calm(msg):
+    set_status("Waiting for commands")
+    set_name("Dice Bot")
+    send("Back to normal!")
+```
+
+`set_avatar(design)` even turns a Pally design into the profile picture. Changes show in every server the bot is in, and a bot can change its profile up to 12 times an hour.
+
+## Lesson 11: testing and fixing
 
 * **Run a test** pretends a message, a join or a reaction happened and lists exactly what the app would do. Nothing is sent.
 * Use `log("something", value)` to print values. They show in the test and in **What happened lately**.

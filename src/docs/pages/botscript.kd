@@ -40,6 +40,25 @@ count = store_add("rolls")         # remembered per server
 
 Moderation needs the **Moderate** power and uses the permissions of the person who installed the app. An app can never touch the server owner, other apps, or anyone ranked above that person. An app never answers other apps, and does at most 25 things per event.
 
+## The app's profile
+
+An app has a profile like a person: a name, a bio, a status, a color and a picture. Change it in the editor (the **Profile** card, with an **Upload a picture** button) or from the script:
+
+```python
+set_name("Dice Bot")
+set_bio("Rolls dice for the whole server")
+set_status("Rolling…")
+set_color("#ff9b3d")
+set_profile(name="Dice Bot", status="Ready!")   # several at once
+
+d = new_design(400, 400, "#0b2a4a")             # a square design
+d.add_text("🎲", 100, 120, 200, 160, color="#ffffff", align="center")
+set_avatar(d)                                   # drawn by Pally and used as the picture
+remove_avatar()
+```
+
+The profile shows in every server the app is in. An app can change its profile up to 12 times an hour, and a picture can be at most 256 KB (Pally draws avatars at 256 pixels, so that always fits).
+
 ## Reading recent messages
 
 `last_message` is a list of the newest messages in the channel, newest first (up to 10). `last_message[0]` is the latest, `last_message[1]` the one before it, and so on. Each message has `id`, `content`, `author`, `author_name`, `author_id`, `is_bot` and `mine`. When your app sends a message it is added at the front straight away. Use `len(last_message)` to see how many there are.
