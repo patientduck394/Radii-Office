@@ -1,0 +1,67 @@
+# Plugins and PluginScript
+
+Plugins add commands and features to Writeout, Flowbin and Pally. You write them in **PluginScript**, a small Python-like language made for Radii Office (JavaScript plugins work too).
+
+::divider{aqua}
+
+## Add a plugin
+
+1. Open the plugin window: Writeout has View > Plugins, Flowbin has Settings > Plugins (and Ctrl K runs plugin commands), Pally has the Plugins tool on the left.
+2. Add a **preset** with one click, or paste a script, pick a `.js` or `.ps` file, or give an https address.
+3. Run its commands from the Plugins menu (Writeout: View > Plugin Commands, Flowbin: Ctrl K, Pally: the Plugins tool).
+
+::tip Only install plugins you trust
+A plugin runs inside the app and can use everything the app can. PluginScript itself cannot reach the page or the network, and it stops by itself if a loop never ends, but a JavaScript plugin has no such limits.
+::end
+
+## Presets
+
+Presets are plugins that are already written. Add one, then press **Code** to read it and learn from it.
+
+- **Writeout:** More Keydown (highlights, underlines, boxes, chips, dividers in any color) and Writing tools (word count, case, sort lines, find and replace).
+- **Flowbin:** Productivity pack (today's note, quick task, weekly review, meeting notes, inbox) and Page tools (duplicate, sub-pages, word count, empty pages, tags).
+- **Pally:** Shape tools (grids, rings, stripes, confetti), Color tools, Arrange tools and Text tools.
+
+## PluginScript in five minutes
+
+```
+# ==Plugin==
+# @name Hello
+# @description Says hello
+# @version 1.0
+# ==/Plugin==
+
+@command("Say hello")
+def hello():
+    name = ask("Your name?", "friend")
+    if name is not None:
+        toast(f"Hello {name}!")
+```
+
+Blocks use indentation, like Python. A script can use numbers, strings and f-strings, `True`, `False`, `None`, lists, dicts, `if`/`elif`/`else`, `while`, `for`, `break`, `continue`, `def` (default values, keyword arguments, `*args`), `lambda`, `return`, `try`/`except`, `raise`, decorators, comprehensions like `[x * 2 for x in xs if x > 1]`, slices like `s[1:3]`, `in`, `not in`, `and`, `or`, `not` and `x if c else y`.
+
+Built-ins: `print`, `len`, `range`, `str`, `int`, `float`, `bool`, `list`, `dict`, `sum`, `min`, `max`, `abs`, `round`, `sorted`, `reversed`, `enumerate`, `zip`, `map`, `filter`, `any`, `all`, `type`, `sqrt`, `sin`, `cos`, `floor`, `ceil`, `pi`, `random`, `randint`, `choice`, `shuffle`, and the usual string, list and dict methods (`upper`, `split`, `join`, `replace`, `append`, `sort`, `get`, `items` and more).
+
+### Every app
+
+- `command("Label", fn)` or `@command("Label")` adds a command to the Plugins menu.
+- `on("change", fn)` runs `fn` when something happens (`@on("change")` works too).
+- `toast(text)`, `ask(question, default)`, `confirm(question)`, `dialog(title, text)`.
+- `storage_get(key, default)`, `storage_set(key, value)`, `storage_remove(key)` keep small settings for your plugin.
+- `today()` and `now()` give the date and time as text.
+
+### Writeout
+
+`text()`, `set_text(t)`, `selection()`, `insert(t)`, `insert_keydown(t)` (inserts Keydown text such as `#R#word##` with its look), `lines()`, `html()`, `word_count(s)`.
+
+### Flowbin
+
+`pages()`, `get_page(id)`, `current_page()`, `create_page(title, body=..., parent=...)`, `update_page(id, body=...)`, `open_page(id)`, `duplicate_page(id)`, `search(q)`, `add_task(name, due)`, `add_rows(database_id, rows)`.
+
+### Pally
+
+`selection()`, `page()`, `page_size()`, `select(list)`, `add_shape(kind, x=, y=, w=, h=, fill=)`, `add_text(text, x=, y=, size=)`, `remove(list)`, `commit()`, and color helpers `hsl(h, s, l)`, `mix(a, b, t)`, `darker(c)`, `lighter(c)`. Layers are objects: change `e.fill`, `e.x`, `e.w` and then call `commit()`.
+
+## JavaScript plugins
+
+Start the script with `// ==Plugin==` and use the `api` object: `api.command({label, run})`, `api.on(event, fn)`, `api.storage`, and `api.writeout`, `api.flowbin` or `api.pally` for the app itself.

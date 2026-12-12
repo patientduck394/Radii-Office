@@ -42,10 +42,39 @@
     if (a.host && a.host.api) { var extra = a.host.api(api, p) || {}; Object.keys(extra).forEach(function (k) { api[k] = extra[k]; }); }
     return api;
   }
+  /* PluginScript (a Python-like language, see pluginscript.js): what a script can call. The app's host adds its own functions with host.script(api). */
+  function scriptGlobals(a, p, api) {
+    var g = {};
+    g.app = a.name; g.plugin_name = p.name;
+    g.toast = function (m) { api.toast(m == null ? '' : String(m)); return null; };
+    g.command = function (label, fn, o) {
+      var reg = function (f, opts) { api.command({ label: String(label), hint: opts && opts.hint ? String(opts.hint) : '', run: function () { return f(); } }); return f; };
+      if (typeof fn !== 'function') return function (f) { return reg(f, fn); };   // used as a decorator: @command("Label")
+      reg(fn, o); return null;
+    };
+    g.on = function (ev, fn) { var reg = function (f) { api.on(String(ev), function (d) { f(d); }); return f; }; if (typeof fn !== 'function') return reg; reg(fn); return null; };
+    g.style = function (css) { api.style(css); return null; };
+    g.storage_get = function (k, d) { var v = api.storage.get(String(k), d === undefined ? null : d); return v; };
+    g.storage_set = function (k, v) { api.storage.set(String(k), v); return null; };
+    g.storage_remove = function (k) { api.storage.remove(String(k)); return null; };
+    g.ask = function (q, d) { var v = window.prompt(String(q), d == null ? '' : String(d)); return v === null ? null : v; };
+    g.confirm = function (q) { return window.confirm(String(q)); };
+    g.dialog = function (title, text) { dialog(String(title), '<div style="white-space:pre-wrap">' + esc(String(text == null ? '' : text)) + '</div>', [{ label: 'OK', primary: true }]); return null; };
+    g.today = function () { return new Date().toISOString().slice(0, 10); };
+    g.now = function () { return new Date().toISOString().slice(0, 19).replace('T', ' '); };
+    if (a.host && a.host.script) { var extra = a.host.script(api, p) || {}; Object.keys(extra).forEach(function (k) { g[k] = extra[k]; }); }
+    return g;
+  }
   function run(a, p) {
     p._cmds = []; p._els = []; p._off = []; p.error = '';
-    try { var api = makeApi(a, p); new Function('api', 'Radii', '"use strict";\n' + p.code + '\n//# sourceURL=radii-plugin-' + p.id + '.js')(api, api); p.running = true; }
-    catch (e) { p.error = (e && e.message) || String(e); p.running = false; unload(a, p); toast(a.name, 'The plugin ' + p.name + ' hit a problem: ' + p.error); }
+    try {
+      var api = makeApi(a, p);
+      if (window.PluginScript && PluginScript.looksLike(p.code)) {
+        p.lang = 'PluginScript';
+        PluginScript.run(p.code, scriptGlobals(a, p, api), { print: function (s) { try { console.log('[' + p.name + '] ' + s); } catch (e) { /* none */ } } });
+      } else { p.lang = 'JavaScript'; new Function('api', 'Radii', '"use strict";\n' + p.code + '\n//# sourceURL=radii-plugin-' + p.id + '.js')(api, api); }
+      p.running = true; }
+    catch (e) { p.error = e && e.ps ? String(e) : (e && e.message) || String(e); p.running = false; unload(a, p); toast(a.name, 'The plugin ' + p.name + ' hit a problem: ' + p.error); }
   }
   function unload(a, p) {
     (p._off || []).forEach(function (f) { try { f(); } catch (e) { /* ignore */ } });
@@ -77,7 +106,7 @@
   };
   R.setEnabled = function (app, id, on) { var a = apps[app], p = a && a.list.filter(function (x) { return x.id === id; })[0]; if (!p) return; p.enabled = !!on; if (on) run(a, p); else unload(a, p); save(app); a.changed(); };
   R.remove = function (app, id) { var a = apps[app], p = a && a.list.filter(function (x) { return x.id === id; })[0]; if (!p) return; unload(a, p); a.list = a.list.filter(function (x) { return x !== p; }); save(app); a.changed(); };
-  R.runCommand = function (app, id) { var c = apps[app] && apps[app].cmds.get(id); if (!c) return; try { var r = c.run(); if (r && r.catch) r.catch(function (e) { toast(app, 'The command failed: ' + ((e && e.message) || e)); }); } catch (e) { toast(app, 'The command failed: ' + ((e && e.message) || e)); } };
+  R.runCommand = function (app, id) { var c = apps[app] && apps[app].cmds.get(id); if (!c) return; try { var r = c.run(); if (r && r.catch) r.catch(function (e) { toast(app, 'The command failed: ' + (e && e.ps ? String(e) : ((e && e.message) || e))); }); } catch (e) { toast(app, 'The command failed: ' + (e && e.ps ? String(e) : ((e && e.message) || e))); } };
 
   /* ---------- the Plugins window ---------- */
   var CSS = '.rpl-back{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:grid;place-items:center;font:14px/1.45 system-ui,sans-serif}'
@@ -116,7 +145,7 @@
       a.list.forEach(function (p) {
         var c = mk('div', 'rpl-card'), r = mk('div', 'rpl-row'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = p.enabled !== false; cb.title = 'On or off';
         cb.onchange = function () { R.setEnabled(app, p.id, cb.checked); draw(); };
-        r.appendChild(cb); r.appendChild(mk('b', 'grow', esc(p.name) + ' <span class="rpl-muted">v' + esc(p.version) + (p.author ? ' by ' + esc(p.author) : '') + '</span>'));
+        r.appendChild(cb); r.appendChild(mk('b', 'grow', esc(p.name) + ' <span class="rpl-muted">v' + esc(p.version) + (p.author ? ' by ' + esc(p.author) : '') + (p.lang ? ' · ' + esc(p.lang) : '') + '</span>'));
         var vw = mk('button', 'rpl-btn', 'Code'); vw.onclick = function () { dialog(p.name + ' (code)', (function () { var t = mk('textarea'); t.rows = 16; t.readOnly = true; t.value = p.code; return t; })(), []); };
         var rm = mk('button', 'rpl-btn dng', 'Remove'); rm.onclick = function () { if (confirm('Remove the plugin ' + p.name + '?')) { R.remove(app, p.id); draw(); } };
         r.appendChild(vw); r.appendChild(rm); c.appendChild(r);
@@ -126,7 +155,7 @@
         list.appendChild(c);
       });
     };
-    var ta = mk('textarea'); ta.rows = 8; ta.placeholder = '// ==Plugin==\n// @name My plugin\n// @description What it does\n// @version 1.0\n// ==/Plugin==\napi.command({ label: "Say hi", run: function () { api.toast("Hi from my plugin!"); } });';
+    var ta = mk('textarea'); ta.rows = 8; ta.placeholder = '# ==Plugin==\n# @name My plugin\n# @description What it does\n# @version 1.0\n# ==/Plugin==\n\n@command("Say hi")\ndef say_hi():\n    toast("Hi from my plugin!")\n\n# PluginScript is a Python-like language. JavaScript plugins work too.';
     var url = mk('input'); url.type = 'text'; url.placeholder = 'https://example.com/my-plugin.js (the site must allow it)';
     var add = mk('button', 'rpl-btn pri', 'Install'), file = mk('input'); file.type = 'file'; file.accept = '.js,text/javascript'; file.style.display = 'none';
     var trust = function (name) { return confirm('Install "' + name + '"?\n\nA plugin can do anything this app can do. Only install plugins you trust!'); };
@@ -136,8 +165,14 @@
     var pick = mk('button', 'rpl-btn', 'Pick a .js file'); pick.onclick = function () { file.click(); };
     wrap.appendChild(mk('div', 'rpl-warn', 'A plugin is code that runs inside ' + esc(app) + '. It can read and change everything you can. <b>Only install plugins you trust!</b>'));
     wrap.appendChild(mk('h4', null, 'Your plugins')); wrap.appendChild(list);
+    var presets = (a.host.presets && a.host.presets()) || [];
+    if (presets.length) {
+      wrap.appendChild(mk('h4', null, 'Presets'));
+      wrap.appendChild(mk('div', 'rpl-muted', 'Ready-made plugin bundles, written in PluginScript. Add one and its commands show up in the Plugins menu. Press "Code" on it afterwards to read how it works!'));
+      presets.forEach(function (e) { var have = a.list.some(function (x) { return x.name === e.name; }), c = mk('div', 'rpl-card'), r = mk('div', 'rpl-row'), b = mk('button', 'rpl-btn' + (have ? '' : ' pri'), have ? 'Added' : 'Add'); b.disabled = have; b.onclick = function () { R.install(app, e.code, e.name); draw(); wrap.querySelectorAll('.rpl-preset-btn').forEach(function () { }); b.textContent = 'Added'; b.disabled = true; b.className = 'rpl-btn'; }; r.appendChild(mk('b', 'grow', esc(e.name) + ' <span class="rpl-muted">' + esc(e.tag || '') + '</span>')); r.appendChild(b); c.appendChild(r); c.appendChild(mk('div', 'rpl-muted', esc(e.about))); wrap.appendChild(c); });
+    }
     var ex = (a.host.examples && a.host.examples()) || [];
-    if (ex.length) { wrap.appendChild(mk('h4', null, 'Examples')); ex.forEach(function (e) { var c = mk('div', 'rpl-card'), r = mk('div', 'rpl-row'), b = mk('button', 'rpl-btn', 'Add'); b.onclick = function () { R.install(app, e.code, e.name); draw(); }; r.appendChild(mk('b', 'grow', esc(e.name))); r.appendChild(b); c.appendChild(r); c.appendChild(mk('div', 'rpl-muted', esc(e.about))); wrap.appendChild(c); }); }
+    if (ex.length) { wrap.appendChild(mk('h4', null, 'Small examples')); ex.forEach(function (e) { var c = mk('div', 'rpl-card'), r = mk('div', 'rpl-row'), b = mk('button', 'rpl-btn', 'Add'); b.onclick = function () { R.install(app, e.code, e.name); draw(); }; r.appendChild(mk('b', 'grow', esc(e.name))); r.appendChild(b); c.appendChild(r); c.appendChild(mk('div', 'rpl-muted', esc(e.about))); wrap.appendChild(c); }); }
     wrap.appendChild(mk('h4', null, 'Add a plugin')); wrap.appendChild(ta);
     var r2 = mk('div', 'rpl-row'); r2.appendChild(add); r2.appendChild(pick); r2.appendChild(file); wrap.appendChild(r2);
     wrap.appendChild(url); var r3 = mk('div', 'rpl-row'); r3.appendChild(fromUrl); wrap.appendChild(r3);

@@ -12,7 +12,170 @@
     { name: 'Insert date', about: 'Types today\'s date where the cursor is.', code: '// ==Plugin==\n// @name Insert date\n// @description Types today\'s date at the cursor\n// @version 1.0\n// ==/Plugin==\napi.command({ label: "Insert today\'s date", run: function () {\n  api.writeout.insert(new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }));\n} });' },
     { name: 'Shout', about: 'Turns the selected text into CAPITALS.', code: '// ==Plugin==\n// @name Shout\n// @description Makes the selected text UPPERCASE\n// @version 1.0\n// ==/Plugin==\napi.command({ label: "SHOUT the selection", run: function () {\n  var s = api.writeout.selection();\n  if (!s) return api.toast("Select some text first!");\n  api.writeout.insert(s.toUpperCase());\n} });' }
   ];
+
+  /* presets: ready-made plugins written in PluginScript */
+  var PRESETS = [
+    { name: 'More Keydown', tag: 'more Keydown', about: 'Style the selected text with Keydown highlights, underlines, boxes, bubble chips, Aero chips and double rules or markers in any color, and add dividers.', code: String.raw`# ==Plugin==
+# @name More Keydown
+# @description Keydown styles for the selected text
+# @version 1.0
+# ==/Plugin==
+
+COLORS = ["R", "O", "Y", "L", "B", "C", "PR", "PK"]
+
+def pick_color():
+    answer = ask("Color: R red, O orange, Y yellow, L lime, B blue, C cyan, PR purple, PK pink", "R")
+    if answer is None:
+        return None
+    code = answer.strip().upper()
+    if code not in COLORS:
+        toast("Use one of: " + ", ".join(COLORS))
+        return None
+    return code
+
+def style(opening, closing):
+    chosen = selection()
+    if chosen == "":
+        toast("Select some text first!")
+        return
+    color = pick_color()
+    if color is None:
+        return
+    insert_keydown(opening.replace("{c}", color) + chosen + closing.replace("{c}", color))
+
+@command("Highlight")
+def highlight():
+    style("#{c}#", "##")
+
+@command("Underline in a color")
+def underline():
+    style("#{c}#", "#_")
+
+@command("Strike through in a color")
+def strike():
+    style("#{c}#", "#~")
+
+@command("Box")
+def box():
+    style("#{c}#", "#=")
+
+@command("Bubble chip")
+def bubble():
+    style("#{c}#", "#")
+
+@command("Aero chip")
+def aero():
+    style("++{c}+", "++")
+
+@command("Double rule chip")
+def double_rule():
+    style("++{c}5", "++")
+
+@command("Double marker chip")
+def double_marker():
+    style("++{c}##", "++")
+
+@command("Insert a divider with a title")
+def divider():
+    title = ask("Title for the divider", "Section")
+    if title is not None:
+        insert_keydown("::divider{poolside|" + title + "|cyan}")
+` },
+    { name: 'Writing tools', tag: 'more tools', about: 'Word count and reading time, change case, sort and number lines, find and replace, insert the date.', code: String.raw`# ==Plugin==
+# @name Writing tools
+# @description Counting, case, lines, find and replace
+# @version 1.0
+# ==/Plugin==
+
+def change(fn):
+    chosen = selection()
+    if chosen != "":
+        insert(fn(chosen))
+    else:
+        set_text(fn(text()))
+
+def sentence_case(s):
+    parts = s.split(". ")
+    return ". ".join([p[:1].upper() + p[1:].lower() for p in parts])
+
+@command("Count words and reading time")
+def count():
+    t = selection()
+    if t == "":
+        t = text()
+    words = word_count(t)
+    minutes = max(1, round(words / 220))
+    toast(str(words) + " words, " + str(len(t)) + " characters, about " + str(minutes) + " min to read")
+
+@command("UPPERCASE")
+def upper_case():
+    change(lambda s: s.upper())
+
+@command("lowercase")
+def lower_case():
+    change(lambda s: s.lower())
+
+@command("Title Case")
+def title_case():
+    change(lambda s: s.title())
+
+@command("Sentence case")
+def to_sentence():
+    change(sentence_case)
+
+@command("Sort lines A to Z")
+def sort_lines():
+    change(lambda s: "\n".join(sorted(s.split("\n"))))
+
+@command("Reverse the order of lines")
+def reverse_lines():
+    change(lambda s: "\n".join(reversed(s.split("\n"))))
+
+@command("Remove empty lines")
+def no_blank():
+    change(lambda s: "\n".join([l for l in s.split("\n") if l.strip() != ""]))
+
+@command("Number the lines")
+def number_lines():
+    change(lambda s: "\n".join([str(i + 1) + ". " + l for i, l in enumerate(s.split("\n"))]))
+
+@command("Squeeze double spaces")
+def squeeze():
+    def fix(s):
+        while "  " in s:
+            s = s.replace("  ", " ")
+        return s
+    change(fix)
+
+@command("Find and replace...")
+def find_replace():
+    old = ask("Find this text")
+    if old is None or old == "":
+        return
+    new = ask("Replace it with", "")
+    if new is None:
+        return
+    t = text()
+    toast("Replaced " + str(t.count(old)) + " place(s)")
+    set_text(t.replace(old, new))
+
+@command("Insert today's date")
+def put_date():
+    insert(today())
+` }
+  ];
   R.init('writeout', {
+    presets: function () { return PRESETS; },
+    script: function () {
+      var text0 = function () { return text(); };
+      return {
+        text: text0, selection: function () { return String(window.getSelection ? window.getSelection() : ''); }, html: function () { return ed().innerHTML; }, lines: function () { return text().split('\n'); },
+        set_text: function (t) { var e = ed(); if (!e || !window.kdDoc) return null; e.innerHTML = kdDoc.textToHtml(String(t)); e.dispatchEvent(new Event('input', { bubbles: true })); return null; },
+        insert: function (t) { var e = ed(); if (!e) return null; e.focus(); document.execCommand('insertText', false, String(t)); return null; },
+        insert_keydown: function (t) { var e = ed(); if (!e || !window.kdDoc) return null; e.focus(); var h = kdDoc.textToHtml(String(t)), m = /^<div>([\s\S]*)<\/div>$/.exec(h); if (m && m[1].indexOf('<div') < 0) h = m[1]; document.execCommand('insertHTML', false, h); return null; },
+        word_count: function (s) { var t = s == null ? text() : String(s); return (t.trim().match(/\S+/g) || []).length; }
+      };
+    },
     toast: toast,
     examples: function () { return EX; },
     docs: function () { return 'api.writeout: text() (the document as Keydown text), html(), selection(), insert(text), replaceAll(keydownText). Events (api.on): "ready" and "change".'; },
@@ -21,7 +184,7 @@
         writeout: {
           text: text, html: function () { return ed().innerHTML; }, selection: function () { return String(window.getSelection ? window.getSelection() : ''); },
           insert: function (t) { var e = ed(); if (!e) return; e.focus(); document.execCommand('insertText', false, String(t)); },
-          replaceAll: function (t) { var e = ed(); if (!e || !window.kdDoc || !kdDoc.toEditorHtml) return; e.innerHTML = kdDoc.toEditorHtml(String(t)); e.dispatchEvent(new Event('input', { bubbles: true })); }
+          replaceAll: function (t) { var e = ed(); if (!e || !window.kdDoc || !kdDoc.textToHtml) return; e.innerHTML = kdDoc.textToHtml(String(t)); e.dispatchEvent(new Event('input', { bubbles: true })); }
         }
       };
     }

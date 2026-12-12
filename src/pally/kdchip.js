@@ -210,7 +210,7 @@
     var st = c.getAttribute('style') + 'color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;visibility:visible;'; c.setAttribute('style', st); return c;
   }
   function exactSvg(root, rr) {
-    var m = EXACT_M, w = Math.ceil(rr.width + m * 2), h = Math.ceil(rr.height + m * 2), c = cloneExact(root), s = c.getAttribute('style') + 'margin:0;position:absolute;left:' + m + 'px;top:' + m + 'px;'; c.setAttribute('style', s);
+    var m = EXACT_M, w = Math.ceil(rr.width + m * 2), h = Math.ceil(rr.height + m * 2), c = cloneExact(root), s = c.getAttribute('style') + 'display:block;box-sizing:border-box;width:' + rr.width + 'px;height:' + rr.height + 'px;margin:0;position:absolute;left:' + m + 'px;top:' + m + 'px;'; c.setAttribute('style', s);
     var wrap = document.createElementNS('http://www.w3.org/1999/xhtml', 'div'); wrap.setAttribute('style', 'position:relative;width:' + w + 'px;height:' + h + 'px;'); wrap.appendChild(c);
     var xml = new XMLSerializer().serializeToString(wrap);
     return { w: w, h: h, m: m, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + w * EXACT_S + '" height="' + h * EXACT_S + '" viewBox="0 0 ' + w + ' ' + h + '"><foreignObject width="100%" height="100%">' + xml + '</foreignObject></svg>' };
@@ -238,7 +238,7 @@
         if (!parts.length) throw new Error('That style has nothing to build a chip from');
         var shiftX = 0, shiftY = 0, mnx = 0, mny = 0, mxx = W0, mxy = H0; parts.forEach(function (p) { mnx = Math.min(mnx, p.x); mny = Math.min(mny, p.y); mxx = Math.max(mxx, p.x + p.w); mxy = Math.max(mxy, p.y + p.h); });
         if (mnx < -0.01 || mny < -0.01 || mxx > W0 + 0.01 || mxy > H0 + 0.01) { shiftX = mnx; shiftY = mny; parts.forEach(function (p) { p.x -= mnx; p.y -= mny; }); W0 = Math.round((mxx - mnx) * 100) / 100; H0 = Math.round((mxy - mny) * 100) / 100; }
-        var sc = opts.scale || 1.25, name = opts.name || 'Chip', e = PL.chipNew({ W0: W0, H0: H0, w: Math.round(W0 * sc), h: Math.round(H0 * sc), parts: parts, name: name, kd: { code: code, text: text || 'Aa', cls: root.className, notes: notes, off: [shiftX, shiftY], root: [rr.left, rr.top], exact: exact ? { src: exact.src, x: -shiftX - exact.m, y: -shiftY - exact.m, w: exact.w, h: exact.h } : null } });
+        var sc = opts.scale || 1.25, name = opts.name || 'Chip', e = PL.chipNew({ W0: W0, H0: H0, w: Math.round(W0 * sc), h: Math.round(H0 * sc), parts: parts, name: name, kd: { sc0: sc, code: code, text: text || 'Aa', cls: root.className, notes: notes, off: [shiftX, shiftY], root: [rr.left, rr.top], exact: exact ? { src: exact.src, x: -shiftX - exact.m, y: -shiftY - exact.m, w: exact.w, h: exact.h, px: EXACT_S } : null } });
         if (rootOpacity && rootOpacity < 1) e.opacity = rootOpacity; return e; }
       } finally { stage.remove(); }
     });

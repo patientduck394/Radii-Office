@@ -132,6 +132,15 @@
       if (e.sw > 0 && e.stroke && !e.fill) { ctx.save(); ctx.shadowColor = 'transparent'; ctx.lineWidth = e.sw; ctx.strokeStyle = typeof e.stroke === 'object' ? fillStyle(ctx, e.stroke, e.w, e.h) : e.stroke; ctx.lineJoin = 'round'; if (e.dash) { ctx.lineCap = e.dash === 'dotted' ? 'round' : 'butt'; ctx.setLineDash(PL.dashArr(e)); } ctx.stroke(p); ctx.restore(); } else
       if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, clipP = new Path2D(); clipP.rect(-S, -S, e.w + 2 * S, e.h + 2 * S); clipP.addPath(p); ctx.save(); ctx.shadowColor = 'transparent'; ctx.clip(clipP, 'evenodd'); ctx.lineWidth = e.sw * 2; ctx.strokeStyle = typeof e.stroke === 'object' ? fillStyle(ctx, e.stroke, e.w, e.h) : e.stroke; ctx.lineJoin = 'round'; if (e.dash) { ctx.lineCap = e.dash === 'dotted' ? 'round' : 'butt'; ctx.setLineDash(PL.dashArr(e)); } ctx.stroke(p); ctx.restore(); }
       if (e.fill && !e.open) { ctx.fillStyle = fillStyle(ctx, e.fill, e.w, e.h); ctx.fill(p, s.evenodd ? 'evenodd' : 'nonzero'); }
+    } else if (e.type === 'image' && e.slice && imgs && imgs[e.id]) {
+      /* a stretchable picture (a chip's look): corners keep their size, the middle stretches */
+      var Sl = e.slice, imS = imgs[e.id], px = Sl.px || 1, sL = Sl.l * px, sR = Sl.r * px, sT = Sl.t * px, sB = Sl.b * px, dL = Sl.l * Sl.k, dR = Sl.r * Sl.k, dT = Sl.t * Sl.k, dB = Sl.b * Sl.k;
+      if (dL + dR > e.w) { var f1 = e.w / (dL + dR); dL *= f1; dR *= f1; } if (dT + dB > e.h) { var f2 = e.h / (dT + dB); dT *= f2; dB *= f2; }
+      /* the nine pieces are put together on a whole-pixel canvas first (their edges meet exactly), then that is drawn once: no seams where translucent edges would overlap */
+      var tf = ctx.getTransform ? ctx.getTransform() : null, dsc = tf ? Math.max(1, Math.hypot(tf.a, tf.b)) : 1, OW = Math.max(1, Math.round(e.w * dsc)), OH = Math.max(1, Math.round(e.h * dsc)), off = document.createElement('canvas'); off.width = OW; off.height = OH; var oc = off.getContext('2d');
+      var xs = [0, sL, imS.width - sR, imS.width], ys = [0, sT, imS.height - sB, imS.height], xd = [0, Math.round(dL * dsc), OW - Math.round(dR * dsc), OW], yd = [0, Math.round(dT * dsc), OH - Math.round(dB * dsc), OH];
+      for (var gy = 0; gy < 3; gy++) for (var gx = 0; gx < 3; gx++) { var sw2 = xs[gx + 1] - xs[gx], sh2 = ys[gy + 1] - ys[gy], dw2 = xd[gx + 1] - xd[gx], dh2 = yd[gy + 1] - yd[gy]; if (sw2 > 0 && sh2 > 0 && dw2 > 0 && dh2 > 0) oc.drawImage(imS, xs[gx], ys[gy], sw2, sh2, xd[gx], yd[gy], dw2, dh2); }
+      ctx.drawImage(off, 0, 0, e.w, e.h);
     } else if (e.type === 'image') {
       var im = imgs && imgs[e.id];
       if (im) {

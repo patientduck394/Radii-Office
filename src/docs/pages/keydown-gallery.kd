@@ -366,7 +366,7 @@ The letters inside the tag pick the color, like R for red, B for blue and PK for
 | Tape | `==TU^text==` | ==TU^Sample== |
 | Logo | `;;T;text;;` | ;;T;Sample;; |
 
-## Families 321 to 326
+## Families 321 to 347
 
 | Family | Write | You get |
 | --- | --- | --- |
@@ -374,5 +374,26 @@ The letters inside the tag pick the color, like R for red, B for blue and PK for
 | Logo ribbon | `;;B~text;;` | ;;B~Sample;; |
 | Gel orbs | `=AQ=text=AQ=` | =AQ=Sample=AQ= |
 | Tag | `!#PK#text#` | !#PK#Sample# |
-| Effects | `~MP~text~MP~` | ~MP~Sample~MP~ |
-| Style packs | `~OLM~text~OLM~` | ~OLM~Sample~OLM~ |
+| Gel Sweep | `#];R];text];` | #];R];Sample]; |
+| Gel Stripey | `#,;O,;text,;` | #,;O,;Sample,; |
+| Gel Cushion | `#>;GL>;text>;` | #>;GL>;Sample>; |
+| Gel Aurora | `#-;Y-;text-;` | #-;Y-;Sample-; |
+| Gel Sorbet | `#?;L?;text?;` | #?;L?;Sample?; |
+| Gel Marble | `#.;G.;text.;` | #.;G.;Sample.; |
+| Gel Pop | `#(;TU(;text(;` | #(;TU(;Sample(; |
+| Gel Keyline | `#/;T/;text/;` | #/;T/;Sample/; |
+| Gel Leaf | `#<;C<;text<;` | #<;C<;Sample<; |
+| Gel Sachet | `#@;B@;text@;` | #@;B@;Sample@; |
+| Gel Satin | `#:,PR:,text:,` | #:,PR:,Sample:, |
+| Gel Mist | `#;,PK;,text;,` | #;,PK;,Sample;, |
+| Gel Lens | `#?,R?,text?,` | #?,R?,Sample?, |
+| Gel Pearl | `#(,O(,text(,` | #(,O(,Sample(, |
+| Gel Pool | `#/,GL/,text/,` | #/,GL/,Sample/, |
+| Gel Frost | `#<,Y<,text<,` | #<,Y<,Sample<, |
+| Gel Halo | `#>,L>,text>,` | #>,L>,Sample>, |
+| Gel Cell | `#-,G-,text-,` | #-,G-,Sample-, |
+| Gel Flow | `#.,TU.,text.,` | #.,TU.,Sample., |
+| Gel Dewdrop | `#=,T=,text=,` | #=,T=,Sample=, |
+| Gel Air | `#~,C~,text~,` | #~,C~,Sample~, |
+| Effects | `~LF~text~LF~` | ~LF~Sample~LF~ |
+| Style packs | `~GUM~text~GUM~` | ~GUM~Sample~GUM~ |

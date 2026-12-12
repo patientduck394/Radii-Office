@@ -97,6 +97,10 @@
       if (e.sw > 0 && e.stroke && !e.fill) { /* no fill: the outline is just a line on the edge, with no mask */ out = '<path d="' + sd + '" fill="none" stroke="' + strokePaint + '" stroke-width="' + e.sw + '" stroke-linejoin="round"' + (e.dash ? ' stroke-dasharray="' + PL.dashArr(e).join(' ') + '"' + (e.dash === 'dotted' ? ' stroke-linecap="round"' : '') : '') + '/>'; } else
       if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, mid = 'm' + e.id; out = '<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '"><rect x="' + -S + '" y="' + -S + '" width="' + (e.w + 2 * S) + '" height="' + (e.h + 2 * S) + '" fill="#fff"/><path d="' + sd + '" fill="#000"' + eo + '/></mask><path d="' + sd + '" fill="none" stroke="' + strokePaint + '" stroke-width="' + e.sw * 2 + '" stroke-linejoin="round"' + (e.dash ? ' stroke-dasharray="' + PL.dashArr(e).join(' ') + '"' + (e.dash === 'dotted' ? ' stroke-linecap="round"' : '') : '') + ' mask="url(#' + mid + ')"/>'; }
       n.innerHTML = '<svg width="' + e.w + '" height="' + e.h + '" viewBox="0 0 ' + e.w + ' ' + e.h + '" style="overflow:visible">' + def + out + '<path d="' + sd + '" fill="' + fill + '"' + eo + '/></svg>';
+    } else if (e.type === 'image' && e.slice) {
+      var Sc = e.slice, bw = [Sc.t * Sc.k, Sc.r * Sc.k, Sc.b * Sc.k, Sc.l * Sc.k], tot = [bw[1] + bw[3], bw[0] + bw[2]];
+      if (tot[0] > e.w) { var g1 = e.w / tot[0]; bw[1] *= g1; bw[3] *= g1; } if (tot[1] > e.h) { var g2 = e.h / tot[1]; bw[0] *= g2; bw[2] *= g2; }
+      n.innerHTML = '<div style="width:100%;height:100%;box-sizing:border-box;border-style:solid;border-width:' + bw.map(function (v) { return v.toFixed(2) + 'px'; }).join(' ') + ';border-image:url(' + (e.src || '') + ') ' + [Sc.t, Sc.r, Sc.b, Sc.l].map(function (v) { return Math.round(v * (Sc.px || 1)); }).join(' ') + ' fill / ' + bw.map(function (v) { return v.toFixed(2) + 'px'; }).join(' ') + ' stretch"></div>';
     } else if (e.type === 'image') {
       n.innerHTML = '<img alt="" draggable="false" src="' + (e.src || IMG[e.img] || '') + '" style="' + (e.filter ? 'filter:' + PL.filterCss(e.filter) + ';' : '') + 'border-radius:' + (e.radius || 0) + 'px">';
     }
@@ -222,7 +226,7 @@
   function startResize(ev, h, e) {
     var s = { x: e.x, y: e.y, w: e.w, h: e.h, rot: e.rot || 0, size: e.size }, c0 = { x: s.x + s.w / 2, y: s.y + s.h / 2 }, a = rad(s.rot), ca = Math.cos(a), sa = Math.sin(a), p0 = pt(ev), corner = h.length === 2;
     drag(function (m) {
-      var alt = m.altKey, ratio = (corner && e.type !== 'shape') || m.shiftKey;
+      var alt = m.altKey, ratio = (corner && e.type !== 'shape' && e.type !== 'chip') || m.shiftKey;
       var p1 = pt(m), dx = p1.x - p0.x, dy = p1.y - p0.y, lx = dx * ca + dy * sa, ly = -dx * sa + dy * ca, L = -s.w / 2, R = s.w / 2, T = -s.h / 2, B = s.h / 2;
       if (h.indexOf('e') >= 0) { R += lx; if (alt) L -= lx; } if (h.indexOf('w') >= 0) { L += lx; if (alt) R -= lx; } if (h.indexOf('s') >= 0) { B += ly; if (alt) T -= ly; } if (h.indexOf('n') >= 0) { T += ly; if (alt) B -= ly; }
       var mn = e.type === 'text' ? 24 : 12;
