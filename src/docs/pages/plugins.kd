@@ -65,3 +65,15 @@ Built-ins: `print`, `len`, `range`, `str`, `int`, `float`, `bool`, `list`, `dict
 ## JavaScript plugins
 
 Start the script with `// ==Plugin==` and use the `api` object: `api.command({label, run})`, `api.on(event, fn)`, `api.storage`, and `api.writeout`, `api.flowbin` or `api.pally` for the app itself.
+
+## Your own Keydown styles
+
+A plugin can make a Keydown style from plain CSS, and it works everywhere in the app, with no `@style` line in the document!
+
+```python
+keydown_style("hot", "background:#ff4400; color:#fff; padding:0 .3em; border-radius:.3em; &::before{content:'* '}")
+```
+
+After that `{hot}fire{/hot}` is styled in every document. Pick your own markers with `keydown_style("[[", "]]", css)`. Inside the CSS, `&::before{...}`, `&::after{...}` and `&:hover{...}` add effects. Unsafe CSS (outside requests, `position:fixed`) is cleaned away.
+
+The text can also carry its own CSS: `keydown_css("fire", "background:#ff4400")` gives `[fire]{css="background:#ff4400"}`, and Keydown formats that anywhere. Remove a style with `keydown_unstyle("{hot}")`. The **Style maker** preset in Writeout does all of this with a few commands!

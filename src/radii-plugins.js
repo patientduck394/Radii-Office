@@ -35,6 +35,16 @@
         set: function (k, v) { try { localStorage.setItem('radii_pl_' + a.name + '_' + p.id + '_' + k, JSON.stringify(v)); } catch (e) { /* full */ } },
         remove: function (k) { try { localStorage.removeItem('radii_pl_' + a.name + '_' + p.id + '_' + k); } catch (e) { /* none */ } }
       },
+      /* a Keydown style made from CSS, known in every document of the app:  api.keydownStyle('[[', ']]', 'background:#ff4400; &::before{content:"★ "}')  or just a name: api.keydownStyle('hot', css) makes {hot}text{/hot} */
+      keydownStyle: function (open, close, css) {
+        var KN = window.KeydownNext; if (!KN || !KN.defineStyle) throw new Error('Keydown styles need Keydown Next, and this app does not have it');
+        if (css === undefined) { css = close; close = null; }
+        open = String(open); if (!close && /^[A-Za-z][\w-]*$/.test(open)) { close = '{/' + open + '}'; open = '{' + open + '}'; }
+        KN.defineStyle(open, close || open, css); p._kd = p._kd || []; p._kd.push(open); p._off.push(function () { try { KN.removeStyle(open); } catch (e) { /* gone */ } });
+        return open;
+      },
+      /* the inline form that carries its CSS:  [text]{css='...'} */
+      keydownCss: function (text, css) { return '[' + String(text) + ']{css="' + String(css).replace(/"/g, "'").replace(/\n/g, ' ') + '"}'; },
       dialog: function (title, body, buttons) { return dialog(title, body, buttons); },
       prompt: function (q, d) { return window.prompt(q, d == null ? '' : d); },
       confirm: function (q) { return window.confirm(q); }
@@ -54,6 +64,11 @@
     };
     g.on = function (ev, fn) { var reg = function (f) { api.on(String(ev), function (d) { f(d); }); return f; }; if (typeof fn !== 'function') return reg; reg(fn); return null; };
     g.style = function (css) { api.style(css); return null; };
+    /* Keydown styles from CSS:  keydown_style("hot", "background:#ff4400; color:#fff; &::before{content:'★ '}")  then {hot}text{/hot} works in every document.
+       keydown_style("[[", "]]", css) picks your own markers. keydown_css("text", css) gives the text  [text]{css="..."}  that carries its own CSS. */
+    g.keydown_style = function (a1, a2, a3) { return a3 === undefined ? api.keydownStyle(a1, a2) : api.keydownStyle(a1, a2, a3); };
+    g.keydown_unstyle = function (open) { var KN = window.KeydownNext; if (KN && KN.removeStyle) KN.removeStyle(String(open)); return null; };
+    g.keydown_css = function (text, css) { return api.keydownCss(text, css); };
     g.storage_get = function (k, d) { var v = api.storage.get(String(k), d === undefined ? null : d); return v; };
     g.storage_set = function (k, v) { api.storage.set(String(k), v); return null; };
     g.storage_remove = function (k) { api.storage.remove(String(k)); return null; };
@@ -110,7 +125,7 @@
 
   /* ---------- syntax highlighting (own tokenizer: PluginScript and JavaScript) ---------- */
   var PY_KW = 'def return if elif else while for in break continue pass and or not is lambda try except finally raise global import from as del', JS_KW = 'function var let const return if else for while do break continue new this typeof instanceof try catch finally throw switch case default in of class extends async await';
-  var PY_BI = 'print len range str int float bool list dict sum min max abs round sorted reversed enumerate zip map filter any all type isinstance sqrt sin cos tan floor ceil pi random randint choice shuffle clamp ask confirm toast command on dialog storage_get storage_set storage_remove today now style Exception';
+  var PY_BI = 'print len range str int float bool list dict sum min max abs round sorted reversed enumerate zip map filter any all type isinstance sqrt sin cos tan floor ceil pi random randint choice shuffle clamp ask confirm toast command on dialog storage_get storage_set storage_remove today now style Exception keydown_style keydown_unstyle keydown_css';
   var wordRe = function (s) { return new RegExp('^(?:' + s.split(' ').join('|') + ')$'); }, RE_PYKW = wordRe(PY_KW), RE_JSKW = wordRe(JS_KW), RE_PYBI = wordRe(PY_BI);
   function hlEsc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function span(c, s) { return '<span class="rpl-' + c + '">' + hlEsc(s) + '</span>'; }

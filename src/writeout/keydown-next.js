@@ -483,6 +483,71 @@
         return span;
     }
     // wrap OPEN…CLOSE runs inside one line (they may hold other formatting, like **bold**)
+    // wraps the text from position a (the opening marker) to b (the closing marker) of a line's text map in a tag span; false when the places could not be found
+    function wrapAt(L, container, map, a, b, d) {
+        const r0 = map.at(a), r1 = map.at(a + d.open.length), r2 = map.at(b), r3 = map.at(b + d.close.length);
+        if (!r0 || !r3) return false;
+        // take the closing tag out first (so the earlier positions stay right), then the inside, then the opening tag
+        const cut = (p, q) => { const r = doc.createRange(); r.setStart(p.node, p.offset); r.setEnd(q.node, q.offset); r.deleteContents(); };
+        const inner = doc.createRange(); inner.setStart(r1.node, r1.offset); inner.setEnd(r2.node, r2.offset);
+        const span = doc.createElement('span');
+        span.className = 'kdx-tag ' + d.cls;
+        span.setAttribute('data-kd-open', d.open);
+        span.setAttribute('data-kd-close', d.close);
+        if (d.after) d.after(span);
+        span.appendChild(inner.extractContents());
+        inner.insertNode(span);
+        // the markers: the text right after the span begins with CLOSE, right before it ends with OPEN
+        const after = span.nextSibling, before = span.previousSibling;
+        if (after && after.nodeType === 3 && after.nodeValue.startsWith(d.close)) after.nodeValue = after.nodeValue.slice(d.close.length);
+        if (before && before.nodeType === 3 && before.nodeValue.endsWith(d.open)) before.nodeValue = before.nodeValue.slice(0, -d.open.length);
+        if (container == null) L.nodes = Array.from(new Set(L.nodes.filter((x) => x.parentNode).concat([span])));
+        return true;
+    }
+    /* Styles made by plugins (PluginScript keydown_style) and by hand: a style from CSS, known in every document, with no @style line needed.
+       Also the inline form  [text]{css='background:#ff4400; &::before{content:"★"}'}  that carries its CSS along. */
+    const GLOBALS = [];
+    function defineStyle(open, close, css) {
+        open = String(open || '').trim(); close = String(close || open).trim();
+        if (!open || /\s/.test(open) || /\s/.test(close)) throw new Error('A style marker has no spaces in it');
+        if (open.length > 24 || close.length > 24) throw new Error('A style marker is at most 24 characters');
+        const d = parseDef('@style ' + open + ' ' + close + ' {' + String(css || '') + '}');
+        if (!d) throw new Error('That style could not be read');
+        const i = GLOBALS.findIndex((g) => g.open === d.open);
+        if (i >= 0) GLOBALS[i] = d; else GLOBALS.push(d);
+        useDef(d);
+        refreshAll();
+        return d;
+    }
+    function removeStyle(open) { const i = GLOBALS.findIndex((g) => g.open === open); if (i < 0) return false; GLOBALS.splice(i, 1); refreshAll(); return true; }
+    function refreshAll() {
+        try {
+            doc.querySelectorAll('.kd-doc, #wysiwyg-canvas, .kdx-root, .kd-view, .kd-rendered').forEach((r) => { try { apply(r); } catch (e) { /* skip */ } });
+            doc.dispatchEvent(new CustomEvent('kdx-styles'));
+        } catch (e) { /* no page */ }
+    }
+    const CSS_SPAN = /\[([^\[\]\n]+)\]\{css\s*=\s*(?:'([^'\n]*)'|"([^"\n]*)")\}/;
+    function makeCssSpans(rootEl) {
+        let n = 0;
+        lines(rootEl).forEach((L) => {
+            if (L.widget) return;
+            const container = L.block || null;
+            let guard = 0;
+            while (guard++ < 50) {
+                const map = textMap(L, container);
+                const m = CSS_SPAN.exec(map.text);
+                if (!m) break;
+                const css = m[2] != null ? m[2] : m[3];
+                const closeStr = m[0].slice(1 + m[1].length);
+                const d = parseDef('@style [ ] {' + css + '}');
+                if (!d) break;
+                useDef(d);
+                if (!wrapAt(L, container, map, m.index, m.index + 1 + m[1].length, { open: '[', close: closeStr, cls: d.cls })) break;
+                n++;
+            }
+        });
+        return n;
+    }
     function applyTags(rootEl, defs) {
         if (!defs.length) return 0;
         let n = 0;
@@ -498,24 +563,8 @@
                     if (a < 0) break;
                     const b = s.indexOf(d.close, a + d.open.length);
                     if (b < 0) break;
-                    const r0 = map.at(a), r1 = map.at(a + d.open.length), r2 = map.at(b), r3 = map.at(b + d.close.length);
-                    if (!r0 || !r3) break;
-                    // take the closing tag out first (so the earlier positions stay right), then the inside, then the opening tag
-                    const cut = (p, q) => { const r = doc.createRange(); r.setStart(p.node, p.offset); r.setEnd(q.node, q.offset); r.deleteContents(); };
-                    const inner = doc.createRange(); inner.setStart(r1.node, r1.offset); inner.setEnd(r2.node, r2.offset);
-                    const span = doc.createElement('span');
-                    span.className = 'kdx-tag ' + d.cls;
-                    span.setAttribute('data-kd-open', d.open);
-                    span.setAttribute('data-kd-close', d.close);
-                    if (d.after) d.after(span);
-                    span.appendChild(inner.extractContents());
-                    inner.insertNode(span);
-                    // the markers: the text right after the span begins with CLOSE, right before it ends with OPEN
-                    const after = span.nextSibling, before = span.previousSibling;
-                    if (after && after.nodeType === 3 && after.nodeValue.startsWith(d.close)) after.nodeValue = after.nodeValue.slice(d.close.length);
-                    if (before && before.nodeType === 3 && before.nodeValue.endsWith(d.open)) before.nodeValue = before.nodeValue.slice(0, -d.open.length);
+                    if (!wrapAt(L, container, map, a, b, d)) break;
                     n++;
-                    if (container == null) L.nodes = Array.from(new Set(L.nodes.filter((x) => x.parentNode).concat([span])));
                 }
             }
         });
@@ -1930,8 +1979,8 @@
         makeBars(rootEl);
         injectDocsCss();
         try { docPasses(rootEl); } catch (e) { console.warn('[KeydownNext docs]', e); }
-        const defs = BUILTINS.concat(tipDefs(rootEl), chipDefs(rootEl), collectDefs(rootEl, editing));
-        const tags = applyTags(rootEl, defs);
+        const defs = BUILTINS.concat(GLOBALS, tipDefs(rootEl), chipDefs(rootEl), collectDefs(rootEl, editing));
+        const tags = applyTags(rootEl, defs) + makeCssSpans(rootEl);
         const values = makeLive(rootEl, editing);
         wireInputs(rootEl, editing);
         if (rootEl.querySelector('.kdx-val, .kdx-set')) { recalc(rootEl); hideSetLines(rootEl); }
@@ -1970,7 +2019,7 @@
         return n;
     }
 
-    root.KeydownNext = { apply, restore, recalc, builtins: BUILTINS, useDef, chipSpan, retagChip, parseChip, CHIP_LOOKS, tipSpan, parseTip, tipOpen, TIP_STYLES, BADGE_COLORS, BADGE_STYLES, BADGE_SIZES, BADGE_ICONS, parseBadge, setBar, parseBar, barText, BAR_COLORS, BAR_STYLES, BAR_LOOKS, setMark, parseMark, markText, MARK_KINDS, MARK_LOOKS, MARK_SIZES, MARK_POS, evaluate: (s, vars) => evaluate(parseExpr(s), vars || {}), parseDef, docs: DOC_BUILD, renderBody, version: '1.1.0', FUNCS: Object.keys(FUNCS) };
+    root.KeydownNext = { defineStyle, removeStyle, styles: () => GLOBALS.map((g) => ({ open: g.open, close: g.close })), apply, restore, recalc, builtins: BUILTINS, useDef, chipSpan, retagChip, parseChip, CHIP_LOOKS, tipSpan, parseTip, tipOpen, TIP_STYLES, BADGE_COLORS, BADGE_STYLES, BADGE_SIZES, BADGE_ICONS, parseBadge, setBar, parseBar, barText, BAR_COLORS, BAR_STYLES, BAR_LOOKS, setMark, parseMark, markText, MARK_KINDS, MARK_LOOKS, MARK_SIZES, MARK_POS, evaluate: (s, vars) => evaluate(parseExpr(s), vars || {}), parseDef, docs: DOC_BUILD, renderBody, version: '1.1.0', FUNCS: Object.keys(FUNCS) };
 
     // Writeout, Bitbook and Amber: the new things are made after Enter, after Re-format and when a page opens,
     // and Un-format / saving as text give their Keydown back

@@ -82,6 +82,56 @@ def divider():
     if title is not None:
         insert_keydown("::divider{poolside|" + title + "|cyan}")
 ` },
+    { name: 'Style maker', tag: 'custom Keydown', about: 'Make your own Keydown styles from plain CSS, like {hot}text{/hot}. They work everywhere in the app and are remembered.', code: `# ==Plugin==
+# @name Style maker
+# @description Your own Keydown styles from CSS
+# @version 1.0
+# @license = Unlicense
+# ==/Plugin==
+
+# every style you made comes back when the app starts
+saved = storage_get("styles", {})
+for name in saved:
+    keydown_style(name, saved[name])
+
+@command("New style from CSS")
+def new_style():
+    name = ask("Name for the style (letters and numbers), used as {name}text{/name}", "hot")
+    if name is None or name.strip() == "":
+        return
+    name = name.strip()
+    css = ask("CSS for it. You can add &::before{...} and &::after{...} effects.", "background:#ff4400; color:#fff; padding:0 .3em; border-radius:.3em; &::before{content:'* '}")
+    if css is None:
+        return
+    keydown_style(name, css)
+    saved[name] = css
+    storage_set("styles", saved)
+    toast("Made {" + name + "}text{/" + name + "}!")
+
+@command("Wrap selection in CSS")
+def wrap_css():
+    chosen = selection()
+    if chosen == "":
+        toast("Select some text first!")
+        return
+    css = ask("CSS for the selected text", "background:#ffe066; border-radius:.3em; padding:0 .2em")
+    if css is not None:
+        insert_keydown(keydown_css(chosen, css))
+
+@command("List my styles")
+def list_styles():
+    names = [("{" + n + "}") for n in saved]
+    dialog("My styles", ", ".join(names) if len(names) > 0 else "None yet. Use New style from CSS!")
+
+@command("Forget a style")
+def forget():
+    name = ask("Which style should be forgotten?", "")
+    if name is not None and name in saved:
+        keydown_unstyle("{" + name + "}")
+        saved.pop(name)
+        storage_set("styles", saved)
+        toast("Forgotten!")
+` },
     { name: 'Writing tools', tag: 'more tools', about: 'Word count and reading time, change case, sort and number lines, find and replace, insert the date.', code: String.raw`# ==Plugin==
 # @name Writing tools
 # @description Counting, case, lines, find and replace
