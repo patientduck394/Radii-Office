@@ -1,0 +1,57 @@
+# Phosphor apps and BotScript
+
+An **app** is a bot that lives in a Phosphor server. You write it in **BotScript**, a Python-like language (the same family as PluginScript). An app can send messages, react, moderate, remember things, and make Pally designs!
+
+::divider{aqua}
+
+## Make an app
+
+1. In Phosphor, right-click the server rail and pick **My apps (make a bot)**, then press **New app**.
+2. Edit the script. It is highlighted as you type, and **Run a test** shows what it would do without doing it.
+3. Press **Save**, then choose a server you manage and **Add to this server**. Pick its powers: Send, React, Moderate and Designs.
+
+Start every script with `# @license = Unlicense` (or another license) so people know how they can share it. Turn on **Public** and others can add it from **Browse public apps**!
+
+## Triggers
+
+```python
+@tr("hello")
+def greet(msg):
+    reply("Hi " + msg.author + "!")
+    react("👋")
+```
+
+`@tr(words)` runs when a message contains the words. Add `mode="starts"`, `"ends"`, `"exact"` or `"word"`, or `channel="general"`. A list of words works too.
+
+`@cmd("roll")` runs for `!roll 20`: `msg.args` is the list of words and `msg.rest` the rest of the text. `@on("join")`, `@on("reaction")` and `@on("message")` cover the other events.
+
+## What an app can do
+
+```python
+send("Hello")                # returns a message id, and last_message is set
+react("🎉")                  # reacts to the message that set the app off
+react("⭐", last_message)    # or to the last message the app sent
+edit(last_message, "Changed")
+delete(msg.id)
+timeout(msg.author, 600, "spam")   # also untimeout, kick, ban, warn
+count = store_add("rolls")         # remembered per server
+```
+
+Moderation needs the **Moderate** power and uses the permissions of the person who installed the app. An app can never touch the server owner, other apps, or anyone ranked above that person. An app never answers other apps, and does at most 25 things per event.
+
+## Pally designs
+
+```python
+d = load_design("https://pally.radii-office.com/#/v/....")   # a private copy
+d.set_text("Title", msg.rest)
+d.edit("Banner", fill="#ff4400")
+d.add_text("Hello", 40, 40, 700, 80, color="#ffffff")
+send_design(d, text="Fresh poster!")      # posts a permanent view link
+save_design(d, "poster")                  # keeps it in the app's own Pally
+```
+
+`load_design` never changes the original: the app edits its own copy. A Pally link must be written in the script or sent in the message. `send_design` makes a **permanent** view link that nobody can switch off. Designs an app keeps appear in its editor with a **Get a link** button.
+
+## Limits
+
+An app script is at most 60,000 characters and a run is stopped after about 400,000 steps. An app remembers up to 100 things per server (4,000 characters each) and keeps up to 20 designs.

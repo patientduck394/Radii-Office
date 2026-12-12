@@ -178,6 +178,10 @@
     "title": "Plugins and PluginScript"
    },
    {
+    "id": "botscript",
+    "title": "Phosphor apps and BotScript"
+   },
+   {
     "id": "bitlang",
     "title": "BitLang",
     "kind": "guide",
