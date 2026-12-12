@@ -51,11 +51,12 @@ d = load_design("https://pally.radii-office.com/#/v/....")   # a private copy
 d.set_text("Title", msg.rest)
 d.edit("Banner", fill="#ff4400")
 d.add_text("Hello", 40, 40, 700, 80, color="#ffffff")
-send_design(d, text="Fresh poster!")      # posts a permanent view link
+send_design(d, text="Fresh poster!")      # posts a PNG picture of the design
+send_design(d, mode="link")               # or a permanent Pally view link (mode="both" sends both)
 save_design(d, "poster")                  # keeps it in the app's own Pally
 ```
 
-`load_design` never changes the original: the app edits its own copy. A Pally link must be written in the script or sent in the message. `send_design` makes a **permanent** view link that nobody can switch off. Designs an app keeps appear in its editor with a **Get a link** button.
+`load_design` never changes the original: the app edits its own copy. A Pally link must be written in the script or sent in the message. `send_design` posts a **picture** (PNG) of the design, drawn by Pally itself, so effects and fonts look the same as in Pally. With `mode="link"` it makes a **permanent** view link that nobody can switch off instead. If a picture ever cannot be drawn, the link is sent so nothing is lost. Designs an app keeps appear in its editor with a **Get a link** button.
 
 ## Limits
 

@@ -202,7 +202,7 @@ def badge(msg):
     send_design(d, text="Here is your badge!")
 ```
 
-`send_design` posts a link to the finished design. The link lasts for good, and nobody can switch it off.
+`send_design` posts a picture (a PNG) of the finished design right in the chat. Want a link instead? Use `send_design(d, mode="link")` and you get a link that lasts for good and that nobody can switch off. `mode="both"` sends the picture and the link.
 
 To start from a design you already made, share it in Pally (Share button) and paste its link in the script:
 

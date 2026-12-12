@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pally render</title>
+<meta name="robots" content="noindex">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script src="../custom-fonts.js?v=1"></script>
+<script src="templates.js?v=2"></script>
+<script src="../vadivam-all.js?v=20261208k"></script>
+<script src="render.js?v=20261212b"></script>
+<script src="chip.js?v=6"></script>
+<script src="kdchip.js?v=22"></script>
+<script src="fx.js?v=20261209j"></script>
+<script src="effects.js?v=20261210ag"></script>
+<script src="adjust.js?v=20261209zzzzz"></script>
+<script src="../keydown-text.js?v=3"></script>
+</head><body>
+<script>
+/* A page with nothing on it but a way to draw one design to a picture: window.renderDoc({doc, IMG, page, max}) gives back a PNG as a data address.
+   Phosphor apps use it (through Pally's server) to post the picture of a design. Uncopyright. */
+window.renderDoc = async function (o) {
+  var doc = o.doc, IMG = o.IMG || {}, pg = doc.pages[Math.max(0, Math.min(doc.pages.length - 1, o.page || 0))];
+  if (pg.wb) {
+    var els = pg.els.filter(function (e) { return e.type !== 'adjust' && !e.hidden; }), x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9, m = 80;
+    els.forEach(function (e) { x1 = Math.min(x1, e.x); y1 = Math.min(y1, e.y); x2 = Math.max(x2, e.x + e.w); y2 = Math.max(y2, e.y + e.h); });
+    if (!els.length) { x1 = 0; y1 = 0; x2 = 1200; y2 = 800; m = 0; }
+    var bx = Math.floor(x1 - m), by = Math.floor(y1 - m), b = pg.bg || { t: 'solid', c: '#1d1d22' };
+    pg = Object.assign({}, pg, { wb: false, w: Math.ceil(x2 - x1 + m * 2), h: Math.ceil(y2 - y1 + m * 2), bg: b.t === 'grad' ? { t: 'solid', c: b.c1 || '#1d1d22' } : b, els: pg.els.map(function (e) { return Object.assign({}, e, { x: e.x - bx, y: e.y - by }); }) });
+  }
+  var max = o.max || 1600, scale = Math.min(2, max / Math.max(pg.w, pg.h));
+  var cv = await PL.renderPage(pg, scale, function (e) { return IMG[e && e.img ? e.img : e]; });
+  document.body.replaceChildren(cv);
+  if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) { /* none */ } }
+  return cv.toDataURL('image/png');
+};
+window.renderReady = true;
+</script></body></html>
