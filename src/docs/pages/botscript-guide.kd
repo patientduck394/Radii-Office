@@ -1,0 +1,241 @@
+# BotScript guide: build your first Phosphor app
+
+This guide takes you from nothing to a real bot, one small step at a time. You do not need to know how to program. Every example can be pasted straight into the app editor, and the **Run a test** button shows what it would do before anything happens!
+
+::divider{aqua}
+
+## Before you start
+
+1. Open Phosphor and right-click the server rail (the column of server icons). Pick **My apps (make a bot)**.
+2. Press **New app**. You get a small example script. Press **Save**.
+3. Pick a server you manage under **In these servers** and press **Add to this server**. The app joins as a member with a little bot badge.
+4. In the powers row, switch on **Send** and **React** (they start on). Say hello in a channel and the example answers!
+
+The app only does what its powers allow. If something does not happen, read **What happened lately** at the bottom of the editor, it tells you why.
+
+## Lesson 1: say hello
+
+A script is a list of things to watch for. Each one is a **trigger**, followed by a **function** that says what to do.
+
+```python
+# @license = Unlicense
+@tr("hello")
+def greet(msg):
+    reply("Hi " + msg.author + "!")
+```
+
+* `@tr("hello")` means: run the function below whenever a message contains the word hello.
+* `def greet(msg):` starts the function. `msg` is the message that set the bot off.
+* `msg.author` is the name of the person who wrote it.
+* `reply(...)` answers that message.
+* The lines under `def` are pushed in by four spaces. That is how BotScript knows what belongs to the function. The editor adds the spaces for you when you press Enter after a colon.
+
+Lines that start with `#` are notes for people. The very first line, `# @license = Unlicense`, says that anybody may copy your bot. Always put a license line in apps you share!
+
+## Lesson 2: different ways to match
+
+`@tr` can look at the text in several ways:
+
+```python
+@tr("good morning", mode="starts")     # the message begins with it
+def morning(msg):
+    reply("Good morning!")
+
+@tr("thanks", mode="ends")             # the message ends with it
+def welcome_back(msg):
+    reply("You are welcome!")
+
+@tr("ping", mode="exact")              # the whole message is exactly this
+def pong(msg):
+    reply("pong!")
+
+@tr("gg", mode="word")                 # the word on its own, not inside "eggs"
+def gg(msg):
+    react("🎉")
+
+@tr(["hi", "hey", "hello"])            # any of several words
+def hi(msg):
+    reply("Hey!")
+
+@tr("help", channel="support")         # only in the channel called support
+def help_me(msg):
+    reply("Describe your problem and someone will answer!")
+```
+
+Capital letters never matter, unless you add `case=True`. Inside the function, `msg.match` tells you which word fired it.
+
+## Lesson 3: commands
+
+A command is a message that starts with `!` and a name.
+
+```python
+@cmd("roll")
+def roll(msg):
+    sides = 6
+    if len(msg.args) > 0:
+        sides = int(msg.args[0])
+    send("You rolled a " + str(randint(1, sides)) + "!")
+```
+
+Typing `!roll` rolls a six sided die and `!roll 20` rolls a twenty sided one. `msg.args` is the list of words after the command, and `msg.rest` is the same text as one piece.
+
+`if` lets the bot choose, `int(...)` turns text into a number, `str(...)` turns a number into text, and `randint(1, 6)` picks a random whole number from 1 to 6.
+
+## Lesson 4: reactions and the last messages
+
+`react` puts an emoji on a message. Without an id it reacts to the message that set the bot off. `send` gives you back the id of the message it posted, and the special variable `last_message` is a **list of the newest messages in the channel**, newest first. `last_message[0]` is the latest one, `last_message[1]` is the one before it, and so on. When your bot sends something, that message jumps to the front of the list.
+
+```python
+@cmd("vote")
+def vote(msg):
+    react("👍")                 # on the person's message
+    send("Vote on this idea: " + msg.rest)
+    react("👍", last_message)   # on the bot's own post (the newest message now)
+    react("👎", last_message)
+
+@cmd("again")
+def again(msg):
+    # last_message[0] is "!again" itself, so [1] is the message before it
+    previous = last_message[1]
+    send(previous.author + " said: " + previous.content)
+```
+
+Each message in the list has `id`, `content`, `author`, `author_name`, `author_id`, `is_bot` and `mine` (true when the bot wrote it). Use `len(last_message)` to see how many there are, at most ten.
+
+You can also keep an id in your own variable and use it later: `first = send("One")`, then `edit(first, "One, edited")`. `edit` changes a message the bot sent, `delete` removes a message, `pin` pins it.
+
+To send into another channel, add its name: `send("Welcome!", channel="general")`.
+
+## Lesson 5: memory
+
+A bot forgets everything when its function ends, unless you store it. Stored things are kept per server.
+
+```python
+@cmd("count")
+def count(msg):
+    total = store_add("count")          # adds 1 and gives back the new total
+    send("This command has been used " + str(total) + " times!")
+
+@cmd("setnote")
+def setnote(msg):
+    store_set("note", msg.rest)
+    send("Saved!")
+
+@cmd("note")
+def note(msg):
+    send(store_get("note", "Nothing saved yet!"))
+```
+
+`store_get(key, default)` reads, `store_set(key, value)` writes, `store_add(key, n)` counts, `store_remove(key)` forgets. Values can be text, numbers, lists and dictionaries, up to 4,000 characters each.
+
+## Lesson 6: a points board
+
+Lists and dictionaries let you keep a score for each person.
+
+```python
+@cmd("point")
+def point(msg):
+    scores = store_get("scores", {})
+    who = msg.author
+    scores[who] = scores.get(who, 0) + 1
+    store_set("scores", scores)
+    react("⭐")
+
+@cmd("board")
+def board(msg):
+    scores = store_get("scores", {})
+    lines = []
+    for name in sorted(scores, key=lambda n: 0 - scores[n]):
+        lines.append(name + ": " + str(scores[name]))
+    if len(lines) == 0:
+        send("Nobody has any points yet!")
+    else:
+        send("Leaderboard\n" + "\n".join(lines))
+```
+
+## Lesson 7: welcome new people
+
+Besides messages, a bot can watch for other events.
+
+```python
+@on("join")
+def welcome(member):
+    send("Welcome, " + member.display + "! Say hello in the chat!", channel="general")
+```
+
+The events are `"join"` (someone joins with an invite), `"reaction"` (someone adds a reaction, `member.emoji` and `member.message_id` tell you what) and `"message"` (every message).
+
+## Lesson 8: moderation
+
+Give the app the **Moderate** power first. A moderating bot acts with the permissions of the person who installed it, so it can never do more than that person could. It also never touches the server owner, other apps, or people ranked higher.
+
+```python
+BAD = ["badword", "otherbadword"]
+
+@on("message")
+def watch(msg):
+    for word in BAD:
+        if word in msg.content.lower():
+            delete()
+            warn(msg.author, "Language")
+            timeout(msg.author, 60, "Language")
+            send("Please keep it friendly, " + msg.author + "!")
+            return
+```
+
+* `delete()` with nothing inside removes the message that set the bot off.
+* `warn`, `timeout(user, seconds, reason)`, `kick` and `ban` take a username.
+* `untimeout(user)` lifts a time-out early.
+
+Test a moderation bot on a spare account first! **Run a test** never does anything for real, so it is safe to experiment there.
+
+## Lesson 9: Pally designs
+
+An app can use designs made in Pally. It always works on a private copy, so the original stays safe. Give the app the **Designs** power (and **Send**).
+
+```python
+@cmd("badge")
+def badge(msg):
+    d = new_design(800, 400, "#0b2a4a")
+    d.add_shape("rect", 30, 30, 740, 340, "#ff9b3d", radius=30)
+    d.add_text(msg.rest, 60, 150, 680, 90, color="#ffffff", bold=True, align="center")
+    send_design(d, text="Here is your badge!")
+```
+
+`send_design` posts a link to the finished design. The link lasts for good, and nobody can switch it off.
+
+To start from a design you already made, share it in Pally (Share button) and paste its link in the script:
+
+```python
+@cmd("poster")
+def poster(msg):
+    d = load_design("https://pally.radii-office.com/#/v/PASTE-YOUR-LINK-HERE")
+    d.set_text("Title", msg.rest)
+    send_design(d)
+```
+
+* An element is found by its **name** (rename layers in Pally's layers list) or its id. `d.set_text("Title", "...")` changes the words in the layer named Title.
+* `d.edit("Banner", fill="#ff4400", opacity=0.8)` changes looks. You can change `x`, `y`, `w`, `h`, `rot`, `opacity`, `fill`, `stroke`, `sw`, `radius`, `text`, `color`, `size`, `font`, `bold`, `italic`, `align` and `name`.
+* `d.elements()` lists everything, `d.find("Title")` returns one, `d.remove("Title")` deletes it, `d.background("#000000")` colors the page.
+* `save_design(d, "poster")` keeps the design in the app's own Pally. Later, `my_design("poster")` brings it back. The editor lists saved designs and can make a link for each.
+
+A script can only read links that are written in the script itself or in the message that set it off. That is how Phosphor keeps people's designs private!
+
+## Lesson 10: testing and fixing
+
+* **Run a test** pretends a message, a join or a reaction happened and lists exactly what the app would do. Nothing is sent.
+* Use `log("something", value)` to print values. They show in the test and in **What happened lately**.
+* Errors name the line number. The most common ones are a missing colon after `def` or `if`, text that is not closed with a quote, and lines that are pushed in by a different number of spaces.
+* An app can do 25 things per event, and a script that runs too long is stopped. If the bot goes quiet, check the log.
+
+## Ideas to build next
+
+* A **welcome bot** with `@on("join")` and a rules message.
+* A **trivia bot** that stores a question with `store_set` and checks answers with `@tr`.
+* A **quote board** that saves the last ten quotes in a list.
+* A **birthday bot** that stores dates and answers `!birthdays`.
+* A **certificate maker** with Pally: `!certificate Sam` makes a design with Sam's name on it.
+
+When you are happy with your bot, switch on **Public** so other servers can add it. Keep the `# @license = Unlicense` line at the top!
+
+The full list of functions is in the reference: [Phosphor apps and BotScript](#/botscript)!

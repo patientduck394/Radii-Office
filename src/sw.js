@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'b7e2e9eb8a5c';
+const VERSION = 'f06b4f4a916b';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","abae8a103f"],
@@ -165,11 +165,12 @@ const CORE = [["/","abae8a103f"],
   ["/docs/generated/bitlang-guide.html","623897e057"],
   ["/docs/generated/style-pool.json","94370bd5ce"],
   ["/docs/kd-dark.js?v=20261329a","9092ef5980"],
-  ["/docs/nav.json","c2f74adbf8"],
+  ["/docs/nav.json","981356ffcb"],
   ["/docs/pages/amber.kd","02fdfa451d"],
   ["/docs/pages/bitbook.kd","56bcf9da5e"],
   ["/docs/pages/bitlang.kd","04660a069a"],
-  ["/docs/pages/botscript.kd","6de296cb9f"],
+  ["/docs/pages/botscript-guide.kd","a33bf4ee77"],
+  ["/docs/pages/botscript.kd","05ec955f6f"],
   ["/docs/pages/community.kd","6859425497"],
   ["/docs/pages/data-apps.kd","67cc9fb041"],
   ["/docs/pages/delta.kd","12505358e7"],
@@ -211,7 +212,7 @@ const CORE = [["/","abae8a103f"],
   ["/docs/pages/trigger.kd","4fc34fad16"],
   ["/docs/pages/writeout.kd","8fd00b6ba5"],
   ["/docs/pages/zonerider.kd","11a581a37c"],
-  ["/docs/search.json","b0c11d7508"],
+  ["/docs/search.json","f9085ea43c"],
   ["/doxy/","1d2b256b04"],
   ["/doxy/annotate-hl.css?v=20261401a","37ba5a9298"],
   ["/doxy/annotate-ink.js?v=20261210c","3a020dc52c"],
@@ -729,7 +730,7 @@ const CORE = [["/","abae8a103f"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
   ["/pluginscript.js?v=1","7e725f74e0"],
-  ["/plume/Plume.zip","17a3489e95"],
+  ["/plume/Plume.zip","e760f5370d"],
   ["/poolside-site.css?v=20261208t","dd16f2faeb"],
   ["/products.html","908f5965a9"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],

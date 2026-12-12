@@ -182,6 +182,10 @@
     "title": "Phosphor apps and BotScript"
    },
    {
+    "id": "botscript-guide",
+    "title": "BotScript guide"
+   },
+   {
     "id": "bitlang",
     "title": "BitLang",
     "kind": "guide",

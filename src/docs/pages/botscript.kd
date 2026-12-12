@@ -28,16 +28,21 @@ def greet(msg):
 ## What an app can do
 
 ```python
-send("Hello")                # returns a message id, and last_message is set
+send("Hello")                # returns a message id and adds it to last_message
 react("🎉")                  # reacts to the message that set the app off
-react("⭐", last_message)    # or to the last message the app sent
-edit(last_message, "Changed")
+react("⭐", last_message)    # or to the newest message (the one the app just sent)
+send("Before that: " + last_message[1].content)   # last_message[0] is the newest, [1] the one before
+edit(last_message, "Changed")   # an app can only edit its own messages
 delete(msg.id)
 timeout(msg.author, 600, "spam")   # also untimeout, kick, ban, warn
 count = store_add("rolls")         # remembered per server
 ```
 
 Moderation needs the **Moderate** power and uses the permissions of the person who installed the app. An app can never touch the server owner, other apps, or anyone ranked above that person. An app never answers other apps, and does at most 25 things per event.
+
+## Reading recent messages
+
+`last_message` is a list of the newest messages in the channel, newest first (up to 10). `last_message[0]` is the latest, `last_message[1]` the one before it, and so on. Each message has `id`, `content`, `author`, `author_name`, `author_id`, `is_bot` and `mine`. When your app sends a message it is added at the front straight away. Use `len(last_message)` to see how many there are.
 
 ## Pally designs
 
