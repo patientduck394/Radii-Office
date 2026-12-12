@@ -1,7 +1,7 @@
 /* Flowbin (Unlicense / CC0). Calm, roomy, clear. Blue and orange accents like the rest of Radii Office. */
 /* Flowbin (Unlicense / CC0). Corporate: black, greys, Froggy green and white. Flat, sharp and quiet. */
 :root, :root[data-theme="dark"] {
-    --accent: #6fd42f; --accent2: #6fd42f; --on-accent: #050805; --accent-text: #6fd42f; --moss: #2f7d06; --ember: #b85a00; --bun: #ff8a1f;
+    --accent: #6fd42f; --accent2: #6fd42f; --on-accent: #050805; --accent-text: #6fd42f; --moss: #2f7d06; --ember: #b85a00; --bun: #ff8a1f; --dex: #3d8bff; --cobalt: #1f56c4;
     --bg: #0a0a0a; --panel: #111111; --side: #050505; --line: #242424; --hover: #1b1b1b; --text: #f2f2f2; --muted: #8c8c8c; --input: #0d0d0d;
     --good: #6fd42f; --bad: #ff5a4f; --warn: #e0b340; --shadow: 0 12px 40px rgba(0, 0, 0, .7); --r: 4px;
     --font: 'Inter', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif; color-scheme: dark;

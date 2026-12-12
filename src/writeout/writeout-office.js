@@ -13,7 +13,7 @@
 
     /* ---------- Preferences (layout-only, never saved into documents) ---------- */
     const PREF_KEY = 'writeout_word_prefs';
-    const prefs = Object.assign({ pages: true, margins: 'normal', numbers: true, nav: true, pane: false, zoom: 1, focus: false }, (function () {
+    const prefs = Object.assign({ pages: true, pageless: false, margins: 'normal', numbers: true, nav: true, pane: false, zoom: 1, focus: false }, (function () {
         try { return JSON.parse(localStorage.getItem(PREF_KEY) || '{}') || {}; } catch (e) { return {}; }
     })());
     prefs.pane = false; // the Format sidebar is gone from this layout (Protect and Note Info still open their own panel)
@@ -28,6 +28,8 @@
     };
     let GAP = 28, printing = false, previewing = false;   // printing and Print Preview lay the pages edge to edge, at their real size
     function printLayout() { return printing || previewing; }
+    /* Pageless: no pages at all while you edit or read, just one page that keeps growing (printing still cuts pages) */
+    function pagelessOn() { return !!prefs.pageless && !printing; }
 
     function save() { try { if (typeof autoSaveCanvasContent === 'function') autoSaveCanvasContent(); } catch (e) {} }
 
@@ -573,7 +575,7 @@
     }
 
     function office() { return document.body.classList.contains('os-office'); }
-    function pagesOn() { return office() && (prefs.pages || printLayout()); }
+    function pagesOn() { return office() && !pagelessOn() && (prefs.pages || printLayout()); }
 
     function ensureWrap() {
         if (zoomer) return;
@@ -607,6 +609,7 @@
         const on = office();
         document.body.classList.toggle('wo-pages', pagesOn());
         document.body.classList.toggle('wo-web', on && !pagesOn());
+        document.body.classList.toggle('wo-pageless', on && pagelessOn());
         document.body.classList.toggle('wo-preview', previewing);
         document.body.classList.toggle('wo-nav-off', !prefs.nav);
         document.body.classList.toggle('wo-pane-on', !!prefs.pane);
@@ -839,7 +842,8 @@
     const MORE = function () { return window.WriteoutMore || {}; };
     const PRO = function () { return window.WriteoutPro || {}; };
 
-    function setPagesView(on) { prefs.pages = !!on; savePrefs(); applyView(); }
+    function setPagesView(on) { prefs.pages = !!on; if (on) prefs.pageless = false; savePrefs(); applyView(); }
+    function setPageless(on) { prefs.pageless = !!on; if (previewing && on) { previewing = false; GAP = 28; } savePrefs(); applyView(); OS.toast(on ? 'Pageless: one page that keeps growing, with no page breaks in the way!' : 'Pageless off!'); }
     function setMargins(k) { prefs.margins = k; savePrefs(); applyView(); OS.toast(MARGINS[k].label + ' margins!'); }
     function setFocus(on) {
         prefs.focus = !!on;
@@ -1230,7 +1234,7 @@
                     { big: true, icon: 'size', label: 'Size', menu: sizeMenu }
                 ] },
                 { label: 'Pages', items: [
-                    { big: true, icon: 'pages', label: 'Pages\nView', title: 'Show the document as separate pages, like Word\'s Print Layout!', run: function () { setPagesView(!prefs.pages); }, checked: function () { return prefs.pages; } },
+                    { big: true, icon: 'pages', label: 'Pages\nView', title: 'Show the document as separate pages, like Word\'s Print Layout!', run: function () { setPagesView(!prefs.pages); }, checked: function () { return prefs.pages && !prefs.pageless; } },
                     { big: true, icon: 'print', label: 'Print\nPreview', title: 'See the pages at the real size they will print: Letter paper, 100%, with every page margin!', run: function () { setPreview(!previewing); }, checked: function () { return previewing; } },
                     { big: true, icon: 'web', label: 'Color\nPreview', title: 'See the pages in black and white, or as people with color blindness see them!', menu: colorPreviewMenu },
                     { big: true, icon: 'pages', label: 'Page Number\nFormat', title: 'Front matter with no numbers, Roman numerals, letters or Greek letters: the numbers change from the page where you place it!', menu: pageNumberMenu },
@@ -1327,8 +1331,13 @@
                 ] },
                 { label: 'Views', items: [
                     { big: true, icon: 'pages', label: 'Pages', title: 'Print Layout: separate pages!', run: function () { setPagesView(true); }, checked: function () { return prefs.pages; } },
-                    { big: true, icon: 'web', label: 'Continuous', title: 'One long page, like Word\'s Web Layout!', run: function () { setPagesView(false); }, checked: function () { return !prefs.pages; } },
+                    { big: true, icon: 'web', label: 'Continuous', title: 'One long page, like Word\'s Web Layout!', run: function () { prefs.pageless = false; setPagesView(false); }, checked: function () { return !prefs.pages && !prefs.pageless; } },
+                    { big: true, icon: 'size', label: 'Pageless', title: 'No pages at all: everything sits on one page that keeps growing! Page breaks only show up when you print!', run: function () { setPageless(!prefs.pageless); }, checked: function () { return !!prefs.pageless; } },
                     { big: true, icon: 'focus', label: 'Focus', title: 'Hide everything but the page (Esc to exit)!', run: function () { setFocus(true); } }
+                ] },
+                { label: 'Plugins', items: [
+                    { big: true, icon: 'size', label: 'Plugins', title: 'Add plugins that extend Writeout, and turn them on or off!', run: function () { if (window.RadiiPlugins) RadiiPlugins.openManager('writeout'); } },
+                    { big: true, icon: 'code', label: 'Plugin\nCommands', title: 'Run the commands your plugins add!', menu: function () { return window.RadiiPlugins ? RadiiPlugins.commandMenu('writeout') : []; } }
                 ] },
                 { label: 'Show', items: [{ stack: [
                     { check: true, label: 'Navigation Pane', get: function () { return prefs.nav; }, set: function (v) { prefs.nav = v; savePrefs(); applyView(); } },
@@ -1414,7 +1423,7 @@
         status: function () {
             const s = stats();
             const goal = PRO().goalStatus ? PRO().goalStatus() : '';
-            return ['Page <b>' + currentPage() + '</b> of <b>' + pageCount + '</b>'].concat(goal ? [goal] : []).concat([ '<b>' + s.words.toLocaleString() + '</b> word' + (s.words === 1 ? '' : 's'), '<b>' + s.chars.toLocaleString() + '</b> characters', OS.esc((kdActiveTab() || {}).name || '')]);
+            return (pagelessOn() ? [] : ['Page <b>' + currentPage() + '</b> of <b>' + pageCount + '</b>']).concat(goal ? [goal] : []).concat([ '<b>' + s.words.toLocaleString() + '</b> word' + (s.words === 1 ? '' : 's'), '<b>' + s.chars.toLocaleString() + '</b> characters', OS.esc((kdActiveTab() || {}).name || '')]);
         },
         views: [
             { icon: 'navPane', title: 'Navigation Pane', run: function () { prefs.nav = !prefs.nav; savePrefs(); applyView(); }, active: function () { return prefs.nav; } },
@@ -1594,7 +1603,7 @@
     }
     function colorPreviewMenu() { return COLOR_PREVIEWS.map(function (c) { return { label: c[1], checked: colorPreview === c[0], run: function () { setColorPreview(c[0]); } }; }); }
     // Print Preview: the pages exactly as they will print (real paper size, 100%, no gaps)
-    function setPreview(on) { previewing = !!on; GAP = (previewing || printing) ? 0 : 28; applyView(); OS.toast(previewing ? 'Print Preview: the pages at their real printed size!' : 'Print Preview off!'); }
+    function setPreview(on) { if (on && prefs.pageless) { prefs.pageless = false; savePrefs(); } previewing = !!on; GAP = (previewing || printing) ? 0 : 28; applyView(); OS.toast(previewing ? 'Print Preview: the pages at their real printed size!' : 'Print Preview off!'); }
     applyView();
     window.WriteoutWord = { setPreview: setPreview, paginate: paginate, applyView: applyView, prefs: prefs, pageCount: function () { return pageCount; } };
 })();

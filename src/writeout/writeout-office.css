@@ -286,3 +286,10 @@ body.os-office .tabs-section { display: none; }
     .wo-print-nums { display: block; position: absolute; left: 0; top: 0; width: 100%; height: var(--wo-print-h); pointer-events: none; z-index: 2; }
     .wo-print-nums span { position: absolute; left: 0; right: 0; text-align: center; transform: translateY(-100%); margin-top: calc(var(--wo-mb) / -2 + 8px); font: 600 11px var(--os-brand-font, system-ui), sans-serif; color: #64748b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Pageless: one page that keeps growing. No page-break lines, no Pages list, no fixed page height (printing still breaks pages) */
+@media screen {
+    body.os-office.wo-pageless .kd-pagebreak { display: none !important; }
+    body.os-office.wo-pageless .pages-section { display: none !important; }
+    body.os-office.wo-pageless #wysiwyg-canvas { min-height: 60vh !important; width: min(var(--wo-pw), 100%) !important; box-shadow: none !important; border-radius: 0; }
+}
