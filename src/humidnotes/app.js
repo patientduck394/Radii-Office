@@ -108,7 +108,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     const live = S.notes.filter((n) => !n.trashed), v = S.ui.view;
     const it = (id, icon, name, n, dot) => '<button class="item' + (v === id && !S.ui.tag ? ' on' : '') + '" data-v="' + id + '">' + (dot ? '<span class="dot" style="background:' + dot + '"></span>' : ico(icon)) + '<span>' + esc(name) + '</span><span class="n">' + n + '</span></button>';
     const tags = allTags();
-    $('#nav').innerHTML = '<div class="brand"><img src="favicon.svg" alt="">Humidnotes</div>' +
+    $('#nav').innerHTML = '<div class="brand"><img src="favicon.svg?v=2" alt="">Humidnotes</div>' +
       '<div style="padding:0 12px 8px"><button class="btn pri" style="width:100%" data-a="new">' + ico('plus') + 'New note</button></div>' +
       '<div class="scroll">' + it('all', 'note', 'All notes', live.length) + it('pinned', 'pin', 'Pinned', live.filter((n) => n.pinned).length) +
       '<div class="sec"><span>Notebooks</span><button class="btn sm ico" data-a="newnb" title="New notebook" aria-label="New notebook">' + ico('plus', 14) + '</button></div>' +
@@ -151,7 +151,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   const words = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
   function renderEditor(focus) {
     const n = note(S.ui.sel), ed = $('#ed');
-    if (!n) { ed.innerHTML = '<div class="none"><div><img src="favicon.svg" alt=""><b>Pick a note</b>or press Ctrl+N to write a new one!</div></div>'; return; }
+    if (!n) { ed.innerHTML = '<div class="none"><div><img src="favicon.svg?v=2" alt=""><b>Pick a note</b>or press Ctrl+N to write a new one!</div></div>'; return; }
     const tr = n.trashed, m = S.ui.mode;
     ed.innerHTML = '<div class="ehead"><button class="btn ico back" data-a="tolist" aria-label="Notes">' + ico('back') + '</button><input class="title" id="title" type="text" placeholder="Untitled" maxlength="120" value="' + esc(n.title) + '" aria-label="Title"' + (tr ? ' disabled' : '') + '>' +
       '<div class="seg" role="group" aria-label="View"><button data-m="edit" class="' + (m === 'edit' ? 'on' : '') + '" title="Write">' + ico('edit', 15) + '</button><button data-m="split" class="' + (m === 'split' ? 'on' : '') + '" title="Write and preview">' + ico('split', 15) + '</button><button data-m="view" class="' + (m === 'view' ? 'on' : '') + '" title="Preview">' + ico('eye', 15) + '</button></div>' +
