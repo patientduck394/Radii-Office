@@ -2,11 +2,13 @@
    Radii Collab! Live co-editing, presence + cursors, comments and chat
    for Writeout, Amber, Imbuer and Bitbook, with NO database!
 
-   How: browsers meet on the same free public MQTT relays Phosphor and
-   Antimony use (central relay + automatic backups). Everything a room
-   sends is end-to-end encrypted (AES-GCM) with a key that lives ONLY in
-   the invite link's #fragment, which browsers never send to any server.
-   The relays just pass sealed envelopes along!
+   How: every room is a small live room on the Radii Collab server
+   (collab.radii-office.com, one Cloudflare Durable Object per room). The
+   server passes sealed messages along and keeps the latest sealed snapshot.
+   Everything a room sends is end-to-end encrypted (AES-GCM) with a key that
+   lives ONLY in the invite link's #fragment, which browsers never send to
+   any server, so the server can never read a document! (The old public
+   MQTT relays are only used for links to Phosphor and Antimony chats.)
 
    The document is a map of small "units" (a paragraph, a cell, a slide
    object...) and each unit is last-writer-wins with a Lamport clock, so
@@ -116,7 +118,7 @@
     /* ---------- A link to EVERY relay at once (like Phosphor)! ----------
        We listen on all of them and publish to every live one, so two people
        always share at least one relay, even when some are blocked or down! */
-    const relay = {
+    const legacy = {
         links: [], subs: new Set(), handlers: [], want: false,
         start: function () {
             if (this.want) return;
@@ -183,6 +185,85 @@
             this.liveLinks().forEach(function (L) { try { L.mq.publish(topic, payload, retain); ok = true; } catch (e) {} });
             return ok;
         }
+    };
+    /* ---------- The Radii Collab server: one WebSocket per room (replaces the public relays for rooms) ---------- */
+    const SERVER_URL = (typeof window !== 'undefined' && window.RADII_COLLAB_SERVER) || 'wss://collab.radii-office.com/ws';
+    const isRoomTopic = function (t) { return t.indexOf(ROOT + '/') === 0; };
+    const roomOf = function (t) { return t.slice(ROOT.length + 1).split('/')[0]; };
+    const chOf = function (t) { return t.slice(ROOT.length + 1).split('/').slice(1).join('/'); };
+    const rooms = new Map();   // room id -> { id, ws, live, tries, timer, ping, subs, out, kept }
+    function closeRoomLink(S) {
+        clearTimeout(S.timer); clearInterval(S.ping);
+        if (S.ws) { const w = S.ws; S.ws = null; S.live = false; try { w.close(1000); } catch (e) {} }
+    }
+    function openRoomLink(S) {
+        clearTimeout(S.timer);
+        if (!rooms.has(S.id) || S.ws) return;
+        let ws;
+        try { ws = new WebSocket(SERVER_URL + '?room=' + encodeURIComponent(S.id)); } catch (e) { retryRoomLink(S); return; }
+        S.ws = ws;
+        const giveUp = setTimeout(function () { if (!S.live) { try { ws.close(); } catch (e) {} } }, 12000);
+        ws.onopen = function () {
+            clearTimeout(giveUp); S.live = true; S.tries = 0;
+            clearInterval(S.ping); S.ping = setInterval(function () { try { ws.send('ping'); } catch (e) {} }, 25000);
+            const q = S.out.splice(0); q.forEach(function (m) { try { ws.send(m); } catch (e) {} });
+            Object.keys(S.kept).forEach(function (c) { try { ws.send(S.kept[c]); } catch (e) {} }); S.kept = {};
+            ui.status();
+            legacy.handlers.forEach(function (h) { if (h.open) h.open({ url: SERVER_URL }); });
+        };
+        ws.onmessage = function (e) {
+            if (typeof e.data !== 'string' || e.data === 'pong') return;
+            let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+            if (m && m.t === 'msg' && typeof m.p === 'string') legacy.handlers.forEach(function (h) { if (h.msg) h.msg(ROOT + '/' + S.id + '/' + m.ch, m.p); });
+        };
+        ws.onclose = function () {
+            clearTimeout(giveUp); clearInterval(S.ping);
+            if (S.ws === ws) { S.ws = null; S.live = false; ui.status(); retryRoomLink(S); }
+        };
+        ws.onerror = function () {};
+    }
+    function retryRoomLink(S) {
+        if (!rooms.has(S.id) || !S.subs.size) return;
+        S.tries++; clearTimeout(S.timer);
+        S.timer = setTimeout(function () { openRoomLink(S); }, Math.min(20000, 800 * S.tries));
+    }
+    const relay = {
+        handlers: legacy.handlers,
+        get want() { return legacy.want || rooms.size > 0; },
+        // rooms always use the Radii Collab server; start('legacy') is only for the public relays that Phosphor and Antimony chat links need
+        start: function (kind) { if (kind === 'legacy') legacy.start(); },
+        stop: function () { rooms.forEach(closeRoomLink); rooms.clear(); legacy.stop(); ui.status(); },
+        sub: function (topics) {
+            const old = [];
+            topics.forEach(function (t) {
+                if (!isRoomTopic(t)) { old.push(t); return; }
+                const id = roomOf(t); let S = rooms.get(id);
+                if (!S) { S = { id: id, ws: null, live: false, tries: 0, timer: null, ping: null, subs: new Set(), out: [], kept: {} }; rooms.set(id, S); }
+                S.subs.add(t); if (!S.ws) openRoomLink(S);
+            });
+            if (old.length) legacy.sub(old);
+        },
+        unsub: function (topics) {
+            const old = [];
+            topics.forEach(function (t) {
+                if (!isRoomTopic(t)) { old.push(t); return; }
+                const S = rooms.get(roomOf(t)); if (!S) return;
+                S.subs.delete(t); if (!S.subs.size) { closeRoomLink(S); rooms.delete(S.id); }
+            });
+            if (old.length) legacy.unsub(old);
+            ui.status();
+        },
+        pub: function (topic, payload, retain) {
+            if (!isRoomTopic(topic)) return legacy.pub(topic, payload, retain);
+            const S = rooms.get(roomOf(topic)); if (!S) return false;
+            const m = JSON.stringify({ t: 'pub', ch: chOf(topic), p: payload, retain: !!retain });
+            if (S.live && S.ws) { try { S.ws.send(m); return true; } catch (e) {} }
+            if (retain) S.kept[chOf(topic)] = m; else { S.out.push(m); if (S.out.length > 400) S.out.shift(); }
+            return true;   // it waits in line and goes out as soon as the room link is up
+        },
+        live: function () { let on = false; rooms.forEach(function (S) { if (S.live) on = true; }); return on || legacy.live(); },
+        host: function () { return this.hosts()[0] || ''; },
+        hosts: function () { const h = []; rooms.forEach(function (S) { if (S.live && h.indexOf('collab.radii-office.com') < 0) h.push('collab.radii-office.com'); }); return h.concat(legacy.hosts()); }
     };
     // The same envelope arrives once per relay: keep only the first copy!
     const seenEnv = new Set();
@@ -629,7 +710,7 @@
     }
     function startLinks() {
         if (!links.length) return;
-        relay.start();
+        relay.start('legacy');
         links.forEach(function (l) { relay.sub(linkTopics(l)); });
         clearInterval(phosphorBeat);
         phosphorBeat = setInterval(function () { if (me.name) linkPresence(true); }, 20000);
@@ -673,7 +754,7 @@
             const l = links.find(function (x) { return x.code === channel; });
             if (!l) return;
             if (l.kind === 'antimony' && l.owner !== me.id) { ui.toast('Antimony boards are read-only unless you own them!'); return; }
-            relay.start();
+            relay.start("legacy");
             const m = { v: 1, id: Date.now().toString(36) + rid(8), from: me.id, name: me.name, body: text, mentions: [], at: Date.now() };
             relay.pub(linkRoot(l) + '/msg/' + l.code, JSON.stringify(m), false);
             const list = linkMsgs.get(l.code) || [];

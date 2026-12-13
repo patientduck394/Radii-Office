@@ -1,6 +1,6 @@
 module ConductPage exposing (main)
 
-{-| The Code of Conduct (adapted from the Contributor Covenant 1.4)! Each section folds open and shut,
+{-| The Code of Conduct (written for Radii Office)! Each section folds open and shut,
 and the chips at the top jump straight to one!
 -}
 
@@ -147,58 +147,76 @@ viewBit bit =
 
 sections : List Section
 sections =
-    [ Section "pledge"
-        "Our Pledge"
-        [ Para [ T "In the interest of fostering an open and welcoming environment, we as contributors and maintainers pledge to make participation in our project and our community a harassment-free experience for everyone, regardless of age, body size, physical characteristics, neurodiversity, invisible or visible disability, ethnicity, caste, color, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation." ]
+    [
+      Section "short"
+        "The short version"
+        [ Para [ T "Be good to each other. Radii Office is made by people, for people. Everyone who shows up is welcome here, whether they came to use an app, report a bug, write code, fix a typo, chat in Phosphor or help a stranger with a spreadsheet." ]
+        , Para [ T "If you are ever unsure whether something is okay, picture the person on the other end reading it, and pick the kinder way." ]
         ]
-    , Section "standards"
-        "Our Standards"
-        [ Para [ T "Examples of behavior that contributes to creating a positive environment include:" ]
-        , Bullets
-            [ "Using welcoming and inclusive language"
-            , "Being respectful of differing viewpoints and experiences"
-            , "Gracefully accepting constructive criticism"
-            , "Focusing on what is best for the community"
-            , "Showing empathy towards other community members"
-            ]
-        , Para [ T "Examples of unacceptable behavior by participants include:" ]
-        , Bullets
-            [ "The use of sexualized language or imagery and unwelcome sexual attention advances"
-            , "Trolling, insulting/derogatory comments, and personal or political attacks"
-            , "Public or private harassment"
-            , "Publishing others' private information, such as a physical or electronic address, without explicit permission"
-            , "Other conduct which could reasonably be considered inappropriate in a professional setting"
+    , Section "hope"
+        "What we hope for"
+        [ Bullets
+            [ "Be kind and patient, especially with people who are new or who are still learning."
+            , "Assume good intentions, and ask a question before you assume something bad."
+            , "Explain things without making anyone feel small."
+            , "Disagree about ideas, not about people."
+            , "Give credit to the people whose work you build on."
+            , "Say sorry when you get it wrong, and then put it right."
+            , "Keep other people's private things private."
             ]
         ]
-    , Section "responsibilities"
-        "Our Responsibilities"
-        [ Para [ T "Project maintainers are responsible for clarifying the standards of acceptable behavior and are expected to take appropriate and fair corrective action in response to any instances of unacceptable behavior." ]
-        , Para [ T "Project maintainers have the right and responsibility to remove, edit, or reject comments, commits, code, wiki edits, issues, and other contributions that are not aligned to this Code of Conduct, or to ban temporarily or permanently any contributor for other behaviors that they deem inappropriate, threatening, offensive, or harmful." ]
+    , Section "never"
+        "What we will not accept"
+        [ Bullets
+            [ "Harassment, bullying, intimidation or threats of any kind."
+            , "Putting people down for who they are, including their race, ethnicity, nationality, religion, gender, sexuality, disability, neurodiversity, body, age or background."
+            , "Sexual content or sexual attention that nobody asked for."
+            , "Sharing someone's private information or private pictures without their say-so."
+            , "Following someone around, or contacting them again and again after they asked you to stop."
+            , "Spam, scams, impersonation, or tricking people on purpose."
+            , "Encouraging anyone to hurt themselves or other people."
+            , "Flooding, raiding or wrecking a space, or breaking other people's work on purpose."
+            , "Getting back at someone because they made a report."
+            ]
         ]
-    , Section "scope"
-        "Scope"
-        [ Para [ T "This Code of Conduct applies within all project spaces, and it also applies when an individual is representing the project or its community in public spaces. Examples of representing a project or community include using an official project e-mail address, posting via an official social media account, or acting as an appointed representative at an online or offline event. Representation of a project may be further defined and clarified by project maintainers." ]
+    , Section "where"
+        "Where this applies"
+        [ Para [ T "Everywhere the project lives: this website, the source code and its issues and discussions, the Phosphor servers we run, shared designs, documents and workspaces where people work together live, and any event or place where you speak for the project." ]
+        , Para [ T "People who run their own Phosphor server, Flowbin workspace or shared design may add rules of their own on top. They can only make things stricter, never looser." ]
         ]
-    , Section "enforcement"
-        "Enforcement"
+    , Section "care"
+        "Looking after each other"
+        [ Para [ T "If you see something that is not okay, you do not have to stay quiet. A calm word to the person, a kind message to whoever was hurt, or a report to us all help. You never have to confront anyone to be allowed to report." ]
+        ]
+    , Section "report"
+        "If something happens"
         [ Para
-            [ T "Instances of abusive, harassing, or otherwise unacceptable behavior may be reported by contacting the project team at "
+            [ T "Tell us at "
             , L "mailto:team@radii-office.com" "team@radii-office.com"
-            , T ". All complaints will be reviewed and investigated and will result in a response that is deemed necessary and appropriate to the circumstances. The project team is obligated to maintain confidentiality with regard to the reporter of an incident. Further details of specific enforcement policies may be posted separately."
+            , T ". Say what happened, who was involved and where it was, and add links or screenshots if you have them. You can report something that happened to you or something you saw."
             ]
-        , Para [ T "Project maintainers who do not follow or enforce the Code of Conduct in good faith may face temporary or permanent repercussions as determined by other members of the project's leadership." ]
+        , Para [ T "Reports go to the maintainers. If a report is about a maintainer, say so, and that person will not see it or have a say in it. We keep reports private, and we only share what is needed to sort things out. Nobody is ever punished for making a report in good faith." ]
         ]
-    , Section "attribution"
-        "Attribution"
-        [ Para
-            [ T "This Code of Conduct is adapted from the "
-            , L "https://www.contributor-covenant.org" "Contributor Covenant"
-            , T ", version 1.4, available at "
-            , L "https://www.contributor-covenant.org/version/1/4/code-of-conduct.html" "https://www.contributor-covenant.org/version/1/4/code-of-conduct.html"
+    , Section "action"
+        "What we may do"
+        [ Para [ T "We try to be fair and to fit the response to what happened. Depending on how serious it was and whether it keeps happening, we may:" ]
+        , Bullets
+            [ "have a private word and ask for the behavior to stop,"
+            , "ask you to edit or remove something,"
+            , "mute you or give you a time-out in a space,"
+            , "remove you from a space for a while, or for good,"
+            , "stop accepting your contributions,"
+            , "and, when someone is in danger or the law is involved, contact the authorities or the hosting provider."
             ]
-        , Para
-            [ T "For answers to common questions about this code of conduct, see "
-            , L "https://www.contributor-covenant.org/faq" "https://www.contributor-covenant.org/faq"
-            ]
+        , Para [ T "We listen to everyone involved before we decide, whenever it is safe to do that." ]
+        ]
+    , Section "appeal"
+        "If you think we got it wrong"
+        [ Para [ T "Tell us. A different maintainer will take a fresh look and answer you. We would rather fix a mistake than defend it." ]
+        ]
+    , Section "credit"
+        "About this text"
+        [ Para [ T "This Code of Conduct was written for Radii Office. We may improve it over time, and the page always shows the latest version." ]
+        , Para [ T "It is released into the public domain (CC0). Copy it, change it and use it for your own project, with no credit needed." ]
         ]
     ]
