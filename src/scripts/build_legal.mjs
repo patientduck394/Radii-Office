@@ -98,7 +98,7 @@ function privacy(p) {
   out += sec(++n, 'How long we keep it', '<p>We keep your data while you use the Service and delete it when you delete it or your account, as described in <a href="/data">Your data and deleting it</a>. Some records (for example abuse and ban records, and backups) are kept longer for the reasons given there.</p>');
   out += sec(++n, 'Your choices and rights', '<p>You can look at, change, export and delete much of your data in the Service itself. Depending on where you live, you may also have the right to ask us for a copy of your data, to correct it, to delete it, to object to or restrict some uses, and to complain to a data protection authority. Contact us at <a href="' + CONTACT + '">' + CONTACT.replace('https://', '') + '</a> and we will answer within a reasonable time.</p>');
   out += sec(++n, 'Cookies and browser storage', '<p>See <a href="/cookies">Cookies and storage</a>. We use only what the Service needs to work and no advertising or analytics cookies.</p>');
-  out += sec(++n, 'Children', '<p>The Service is not for children under 13. If you think a child under 13 has an account, contact us and we will remove it.</p>');
+  if (p.name === 'Phosphor') out += sec(++n, 'Children and parental approval', '<p>Phosphor is a chat service where you can meet other people, so if you are a child or teenager, please make sure a parent or guardian knows you use it and has approved. Parents and guardians: you can ask us to look at, correct or delete your child\'s account and data at any time, and we will take that request seriously. Contact us at <a href="' + CONTACT + '">' + CONTACT.replace('https://', '') + '</a> and we may ask you to confirm who you are.</p>');
   out += sec(++n, 'Changes', '<p>If we change how we handle data, we will update this page and its date, and tell you about big changes in the Service.</p>');
   return out;
 }
@@ -161,7 +161,7 @@ a{color:var(--ac)}a:hover{text-decoration:none}
 .wrap{max-width:820px;margin:0 auto;padding:0 20px}
 .top .wrap{display:flex;align-items:center;gap:14px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
 .brand{font-weight:800;font-size:1.15rem;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
-.brand i{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));display:inline-block}
+.brand img{display:block;border-radius:7px}
 .top .sp{flex:1}.open{background:var(--ac);color:#fff;text-decoration:none;font-weight:700;padding:8px 16px;border-radius:999px;font-size:.9rem}
 nav.legal{display:flex;gap:6px;flex-wrap:wrap;padding:14px 0}
 nav.legal a{color:var(--dim);text-decoration:none;font-size:.9rem;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
@@ -177,7 +177,7 @@ dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0;color:var(--dim)}
 footer{border-top:1px solid var(--line);color:var(--dim);font-size:.88rem;padding:20px 0 40px}
 footer .wrap{display:flex;gap:14px;flex-wrap:wrap}
 </style></head><body>
-<header class="top"><div class="wrap"><a class="brand" href="/"><i></i>${p.name}</a><span class="sp"></span><a class="open" href="${p.app}">Open ${p.name}</a></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28">${p.name}</a><span class="sp"></span><a class="open" href="${p.app}">Open ${p.name}</a></div></header>
 <div class="wrap"><nav class="legal" aria-label="Legal">${nav}</nav>
 <main><h1>${esc(title)}</h1><p class="date">${p.name} · last updated ${DATE}</p>
 <div class="note">This page is written in plain language and describes how ${p.name} really works today. It is not legal advice.</div>
