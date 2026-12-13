@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'a8e903f4b371';
+const VERSION = '95f03ddbe5e4';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","b79f01eb8e"],
@@ -409,7 +409,7 @@ const CORE = [["/","b79f01eb8e"],
   ["/humidnotes/favicon.svg?v=2","4b1f6198c0"],
   ["/humidnotes/icon-192.png?v=2","857b40d10d"],
   ["/humidnotes/index.html","6c5ca24254"],
-  ["/humidnotes/keydown-view.js?v=20261213r","7ca7643d52"],
+  ["/humidnotes/keydown-view.js?v=20261213r","6b367d8628"],
   ["/humidnotes/manifest.json","4ace85b5ed"],
   ["/humidnotes/style.css?v=20261213r","4897b9c15a"],
   ["/humidnotes/theme.js?v=20261213r","b07961b2fc"],
@@ -754,7 +754,7 @@ const CORE = [["/","b79f01eb8e"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
   ["/pluginscript.js?v=1","be832c988f"],
-  ["/plume/Plume.zip","831393b3d1"],
+  ["/plume/Plume.zip","da3b89b4ea"],
   ["/poolside-site.css?v=20261208t","dd16f2faeb"],
   ["/products.html","cb381457ad"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],

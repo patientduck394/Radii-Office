@@ -66,11 +66,27 @@
   function layerOf(cs) {
     var bc = toRgb(cs.backgroundColor), found = [], re = /(?:rgba?|color)\([^)]*\)/g, bi = cs.backgroundImage || '', m;
     while ((m = re.exec(bi))) { var c = toRgb(m[0]); if (c && c[3] > 0.3) found.push(c); }
-    if (found.length) { var avg = [0, 1, 2].map(function (i) { return found.reduce(function (t, c) { return t + c[i]; }, 0) / found.length; }); return avg.concat([1]); }
+    if (found.length) {
+      var avg = [0, 1, 2].map(function (i) { return found.reduce(function (t, c) { return t + c[i]; }, 0) / found.length; });
+      if (bc && bc[3] > 0.5) { var a = found.reduce(function (t, c) { return t + c[3]; }, 0) / found.length; avg = avg.map(function (v, i) { return v * a + bc[i] * (1 - a); }); }
+      return avg.concat([1]);
+    }
     return bc && bc[3] > 0.5 ? bc : null;
   }
   var LINES = /an-s-(ul|st|dl|du|dt|zz|sq|ub|ob|dn|dx|hc|ink|tc|ci|rg|sb|ls|br|db|cb|bs|gu)(\s|$)/;
+  // chips painted with see-through colors get a white layer behind them, so they look the same on every theme
+  var CHIPS = /(?:^|\s)(?:[a-z-]*chip[a-z-]*|milk-gel|jelly-bub|prism-cap)(?:\s|$)/;
+  function whiteBehind(root) {
+    Array.prototype.slice.call(root.querySelectorAll('*')).forEach(function (el) {
+      var cn = typeof el.className === 'string' ? el.className : '';
+      if (!CHIPS.test(cn) || /an-s-/.test(cn)) return;
+      var cs = getComputedStyle(el), bc = toRgb(cs.backgroundColor);
+      if ((cs.backgroundImage || '').indexOf('gradient') < 0 || (bc && bc[3] > 0.5)) return;
+      el.style.setProperty('background-color', '#ffffff');
+    });
+  }
   function fix(root) {
+    whiteBehind(root);
     var page = toRgb(getComputedStyle(document.body).backgroundColor) || [0, 0, 0, 1];
     var paper = toRgb(getComputedStyle(root.parentNode || document.body).backgroundColor);
     var base = paper && paper[3] > 0.5 ? paper : page;
