@@ -27,7 +27,7 @@
   };
   PL.FXLIST = ['drop', 'inner', 'oglow', 'iglow', 'outline', 'overlay', 'bevel', 'blur', 'lshadow', 'extrude', 'istroke', 'glitch', 'motion', 'reflect', 'shine', 'pattern', 'grain', 'pixel', 'filter', 'duotone'];
   PL.fxNew = function (k) { return Object.assign({ k: k, on: true }, JSON.parse(JSON.stringify(PL.FXKINDS[k].d))); };
-  PL.hasFxs = function (e) { return !!(e && e.fxs && e.fxs.some(function (f) { return f.on !== false; })); };
+  PL.hasFxs = function (e) { return !!(e && ((e.fxs && e.fxs.some(function (f) { return f.on !== false; })) || (e.photo && PL.photoActive && PL.photoActive(e.photo)))); };
   function active(e) { return (e.fxs || []).filter(function (f) { return f.on !== false && PL.FXKINDS[f.k]; }); }
   PL.fxPad = function (e) {
     var p = 4; active(e).forEach(function (f) {
@@ -68,7 +68,8 @@
   PL.fxStackDraw = function (ctx, e, imgs, drawEl) {
     var t = ctx.getTransform(), q = Math.max(1, Math.min(4, Math.hypot(t.a, t.b))), p = PL.fxPad(e), W = Math.ceil((e.w + 2 * p) * q), H = Math.ceil((e.h + 2 * p) * q);
     var B = mk(W, H), bc = B.getContext('2d'); bc.scale(q, q); bc.translate(p, p);
-    drawEl(bc, Object.assign({}, e, { x: 0, y: 0, rot: 0, flipX: false, flipY: false, opacity: 1, blend: 'normal', shadow: null, fxs: null, blur: 0 }), imgs);
+    drawEl(bc, Object.assign({}, e, { x: 0, y: 0, rot: 0, flipX: false, flipY: false, opacity: 1, blend: 'normal', shadow: null, fxs: null, photo: null, blur: 0 }), imgs);
+    if (e.photo && PL.photoProcess) B = PL.photoProcess(B, e.photo, q);
     var R = mk(W, H), rc = R.getContext('2d'), list = active(e), blur = 0, skipBase = false;
     // changes to the picture itself come first, in the order of the stack
     list.forEach(function (f) {
