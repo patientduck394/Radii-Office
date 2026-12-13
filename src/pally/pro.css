@@ -411,3 +411,6 @@ html.embed #gohome { pointer-events: none; } html.embed #open, html.embed #share
 .rt-bar label { display: grid; grid-template-columns: 76px 1fr 34px; gap: 8px; align-items: center; margin: 3px 0; } .rt-acts { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; } .rt-hint { margin: 6px 0 0; opacity: .65; font-size: 12px; }
 .rt-ring { position: fixed; z-index: 99989; pointer-events: none; border: 1.5px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.6), inset 0 0 0 1px rgba(0,0,0,.4); transform: translate(-50%, -50%); display: none; }
 body.retouching #work { cursor: none; }
+
+/* isolated blend groups on screen: the wrapper does not catch clicks, the things inside it do */
+.isog > .el { pointer-events: auto; }

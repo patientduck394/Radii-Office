@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = 'ce13b4cceec3';
+const VERSION = '1d6dd943e93c';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","435cf80caa"],
@@ -659,7 +659,7 @@ const CORE = [["/","435cf80caa"],
   ["/overshare-link.js?v=20261206g","b3eae47c1c"],
   ["/palette/","982f25b00b"],
   ["/palette/index.html","982f25b00b"],
-  ["/pally/","486552b8fb"],
+  ["/pally/","935f4538b6"],
   ["/pally/adjust.js?v=20261209zzzzz","6977271611"],
   ["/pally/affinity.js?v=20261210b","6a79a35d32"],
   ["/pally/app.js?v=20261212a","2390d84102"],
@@ -679,9 +679,9 @@ const CORE = [["/","435cf80caa"],
   ["/pally/favicon.svg?v=3","337ee98af0"],
   ["/pally/figma.js?v=20261210ae","b1fcb3d6d1"],
   ["/pally/fx.js?v=20261209j","76acf94959"],
-  ["/pally/index.html","486552b8fb"],
+  ["/pally/index.html","935f4538b6"],
   ["/pally/inspector.js?v=20261210aq","30b1c41968"],
-  ["/pally/isolate.js?v=1","d19bc2dbb8"],
+  ["/pally/isolate.js?v=2","cba12317ba"],
   ["/pally/kdchip.js?v=24","8847d7bc91"],
   ["/pally/kdinsert.js?v=6","4336e953cd"],
   ["/pally/manifest.json","10a5ad52fb"],
@@ -694,9 +694,9 @@ const CORE = [["/","435cf80caa"],
   ["/pally/photoengine.js?v=1","c31891b47a"],
   ["/pally/picker.js?v=20261208m","78a9f778c2"],
   ["/pally/plugins.js?v=2","b67ac8ddb2"],
-  ["/pally/pro.css?v=20261213a","fdd2ff2abd"],
-  ["/pally/render.html","ea8f34193b"],
-  ["/pally/render.js?v=20261213c","0a97d6bc23"],
+  ["/pally/pro.css?v=20261213b","830633c6a7"],
+  ["/pally/render.html","53f66d2a88"],
+  ["/pally/render.js?v=20261213d","0116556ddc"],
   ["/pally/slides.css?v=20261210b","c7323557d1"],
   ["/pally/slides.js?v=20261210c","011aac68a6"],
   ["/pally/style.css?v=20261210ah","655c69b0a1"],
