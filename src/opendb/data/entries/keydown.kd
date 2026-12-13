@@ -10752,11 +10752,19 @@ Real pens and brushes:
 
 ### Lacquer
 
-A glossy lacquered lens for your words! `#C.lacquer(words)` puts them in a high-gloss lozenge with a curved shine across the top, two bead glints, a sweep of light over the glass, a pool of light along the bottom edge, a clean white gasket and a see-through colored bezel with a soft glow in its own color. It is made only from the pen's own colors, so no theme changes it:
+A glossy lacquered lens for your words! `#C.lacquer(words)` puts them in a rounded lozenge that is brightest at the top, with a pool of light along the bottom edge, a clean white gasket and a see-through colored bezel with a soft glow in its own color. It is made only from the pen's own colors, so no theme changes it:
 
 * `#R.lacquer(words)` #R.lacquer(red lacquer)  `#O.lacquer(words)` #O.lacquer(orange lacquer)  `#Y.lacquer(words)` #Y.lacquer(yellow lacquer)
 * `#G.lacquer(words)` #G.lacquer(green lacquer)  `#C.lacquer(words)` #C.lacquer(cyan lacquer)  `#B.lacquer(words)` #B.lacquer(blue lacquer)
 * `#PR.lacquer(words)` #PR.lacquer(purple lacquer)  `#PK.lacquer(words)` #PK.lacquer(pink lacquer)  `#SL.lacquer(words)` #SL.lacquer(slate lacquer)
+
+### Papercut
+
+Your words on strips of cut paper! `#C.papercut(words)` stacks three flat, hard-edged layers: the top strip in the pen color with a crisp light lip along its top edge, and two darker strips peeking out below and to the right, each a step further away. No blur and no shine, just clean cut shapes, made only from the pen's own colors:
+
+* `#R.papercut(words)` #R.papercut(red papercut)  `#O.papercut(words)` #O.papercut(orange papercut)  `#Y.papercut(words)` #Y.papercut(yellow papercut)
+* `#G.papercut(words)` #G.papercut(green papercut)  `#C.papercut(words)` #C.papercut(cyan papercut)  `#B.papercut(words)` #B.papercut(blue papercut)
+* `#PR.papercut(words)` #PR.papercut(purple papercut)  `#PK.papercut(words)` #PK.papercut(pink papercut)  `#SL.papercut(words)` #SL.papercut(slate papercut)
 
 Plain underline and strike are Keydown text too: `_underline_` and `__strike__` (the Underline and Strikethrough buttons write them in Source). They never trigger inside snake_case words.
 
