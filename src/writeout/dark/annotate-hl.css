@@ -735,3 +735,27 @@ mark.an-hl.an-s-wc { background: radial-gradient(ellipse at 30% 40%, color-mix(i
 mark.an-hl.an-s-pc { background: linear-gradient(176deg, #ffffff 84%, color-mix(in srgb, #4b5563 60%, #ffffff) 84% 92%, #ffffff 92%), repeating-linear-gradient(164deg, color-mix(in srgb, #4b5563 26%, transparent) 0 0.06em, transparent 0.06em 0.2em); border-radius: 0.1em; }
 mark.an-hl.an-s-cl { background: radial-gradient(circle at 20% 40%, rgba(255, 255, 255, 0.35) 0 0.05em, transparent 0.06em) 0 0 / 0.35em 0.3em, radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.25) 0 0.04em, transparent 0.05em) 0 0 / 0.3em 0.4em, color-mix(in srgb, var(--hl-c) 60%, #1f2937); color: #fff; border-radius: 0.2em 0.35em 0.15em 0.3em; }
 mark.an-hl.an-s-ft { background: linear-gradient(180deg, color-mix(in srgb, var(--hl-c) 82%, #ffffff), color-mix(in srgb, var(--hl-c) 60%, #ffffff)); border-radius: 0.2em; box-shadow: inset 0 0.07em 0 rgba(255, 255, 255, 0.45), 0 0.05em 0.15em color-mix(in srgb, var(--hl-edge) 50%, transparent); }
+
+/* Lacquer (#R.lacquer(words), an-s-lq): the words sit in a glossy lacquered lens with a glowing bezel. A curved specular cap, two bead glints, a diagonal sweep of light across the glass, a pool of light along the bottom edge, a lit inner rim, a body that is brightest at the top, then a clean white gasket and a see-through colored bezel around it, and a soft glow cast in its own color. Built only from the pen's own two colors (--hl-c and --hl-edge), so no theme can change it. */
+mark.an-hl.an-s-lq {
+    --lq-top: color-mix(in srgb, var(--hl-c) 36%, #ffffff);
+    --lq-bot: color-mix(in srgb, var(--hl-c) 68%, var(--hl-edge));
+    --lq-ink: color-mix(in srgb, var(--hl-edge) 32%, #000000);
+    padding: 0.03em 0.52em 0.09em; margin: 0 -0.2em 0 -0.2em; border: 0; border-radius: 0.72em / 0.85em;
+    color: var(--lq-ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+    background:
+        radial-gradient(130% 72% at 50% -24%, rgba(255, 255, 255, 0.92) 0 36%, rgba(255, 255, 255, 0) 37%),
+        linear-gradient(103deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.34) 45% 53%, rgba(255, 255, 255, 0) 60%),
+        radial-gradient(0.3em 0.2em at 0.66em 30%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0)),
+        radial-gradient(0.22em 0.15em at calc(100% - 0.66em) 28%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0)),
+        radial-gradient(88% 52% at 50% 124%, color-mix(in srgb, var(--hl-c) 20%, #ffffff) 0, rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, var(--lq-top) 0%, var(--hl-c) 46%, var(--lq-bot) 100%);
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--hl-edge) 72%, transparent),
+        inset 0 0.07em 0.05em rgba(255, 255, 255, 0.78),
+        inset 0 -0.18em 0.26em color-mix(in srgb, var(--hl-edge) 40%, transparent),
+        0 0 0 0.09em rgba(255, 255, 255, 0.9),
+        0 0 0 0.2em color-mix(in srgb, var(--hl-c) 46%, transparent),
+        0 0.45em 0.8em 0.08em color-mix(in srgb, var(--hl-c) 52%, transparent);
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}

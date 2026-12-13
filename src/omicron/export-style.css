@@ -27455,3 +27455,27 @@ mark.an-hl.an-s-ft { background: linear-gradient(180deg, color-mix(in srgb, var(
 .gel-cushion-fog { --cu-t: #d2dbe4; --cu-d: #8d9db0; --cu-i: #1f2a35; --cu-w: rgba(210, 219, 228, 0.18); }
 .gel-cushion-slate { --cu-t: #8497ad; --cu-d: #4a5d72; --cu-i: #0b141d; --cu-w: rgba(74, 93, 114, 0.7); }
 .gel-cushion-black { --cu-t: #555c67; --cu-d: #12151a; --cu-i: #f5f7fa; --cu-w: rgba(18, 21, 26, 0.7); }
+
+/* Lacquer (#R.lacquer(words), an-s-lq): the words sit in a glossy lacquered lens with a glowing bezel. A curved specular cap, two bead glints, a diagonal sweep of light across the glass, a pool of light along the bottom edge, a lit inner rim, a body that is brightest at the top, then a clean white gasket and a see-through colored bezel around it, and a soft glow cast in its own color. Built only from the pen's own two colors (--hl-c and --hl-edge), so no theme can change it. */
+mark.an-hl.an-s-lq {
+    --lq-top: color-mix(in srgb, var(--hl-c) 36%, #ffffff);
+    --lq-bot: color-mix(in srgb, var(--hl-c) 68%, var(--hl-edge));
+    --lq-ink: color-mix(in srgb, var(--hl-edge) 32%, #000000);
+    padding: 0.03em 0.52em 0.09em; margin: 0 -0.2em 0 -0.2em; border: 0; border-radius: 0.72em / 0.85em;
+    color: var(--lq-ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+    background:
+        radial-gradient(130% 72% at 50% -24%, rgba(255, 255, 255, 0.92) 0 36%, rgba(255, 255, 255, 0) 37%),
+        linear-gradient(103deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.34) 45% 53%, rgba(255, 255, 255, 0) 60%),
+        radial-gradient(0.3em 0.2em at 0.66em 30%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0)),
+        radial-gradient(0.22em 0.15em at calc(100% - 0.66em) 28%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0)),
+        radial-gradient(88% 52% at 50% 124%, color-mix(in srgb, var(--hl-c) 20%, #ffffff) 0, rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, var(--lq-top) 0%, var(--hl-c) 46%, var(--lq-bot) 100%);
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--hl-edge) 72%, transparent),
+        inset 0 0.07em 0.05em rgba(255, 255, 255, 0.78),
+        inset 0 -0.18em 0.26em color-mix(in srgb, var(--hl-edge) 40%, transparent),
+        0 0 0 0.09em rgba(255, 255, 255, 0.9),
+        0 0 0 0.2em color-mix(in srgb, var(--hl-c) 46%, transparent),
+        0 0.45em 0.8em 0.08em color-mix(in srgb, var(--hl-c) 52%, transparent);
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}

@@ -10750,6 +10750,14 @@ Real pens and brushes:
 * `#Y.chalk(words)` chalk on a dark board: #Y.chalk(chalk words)
 * `#Y.felt(words)` a felt-tip pen: #Y.felt(felt words)
 
+### Lacquer
+
+A glossy lacquered lens for your words! `#C.lacquer(words)` puts them in a high-gloss lozenge with a curved shine across the top, two bead glints, a sweep of light over the glass, a pool of light along the bottom edge, a clean white gasket and a see-through colored bezel with a soft glow in its own color. It is made only from the pen's own colors, so no theme changes it:
+
+* `#R.lacquer(words)` #R.lacquer(red lacquer)  `#O.lacquer(words)` #O.lacquer(orange lacquer)  `#Y.lacquer(words)` #Y.lacquer(yellow lacquer)
+* `#G.lacquer(words)` #G.lacquer(green lacquer)  `#C.lacquer(words)` #C.lacquer(cyan lacquer)  `#B.lacquer(words)` #B.lacquer(blue lacquer)
+* `#PR.lacquer(words)` #PR.lacquer(purple lacquer)  `#PK.lacquer(words)` #PK.lacquer(pink lacquer)  `#SL.lacquer(words)` #SL.lacquer(slate lacquer)
+
 Plain underline and strike are Keydown text too: `_underline_` and `__strike__` (the Underline and Strikethrough buttons write them in Source). They never trigger inside snake_case words.
 
 ### Tooltip Underline
