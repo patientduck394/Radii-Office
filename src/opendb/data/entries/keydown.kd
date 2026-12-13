@@ -7710,64 +7710,174 @@ A Bubble Chip cousin shaped like a luggage tag, with a little eyelet hole, in th
 * `!#BK#text#` !#BK#black#
 
 
+## Milky Gel Lozenge chips
 
+A glossy chip with its own colors: a milky pastel gel lozenge with a saturated border! Written `%milk.COLOR(text)`, in its own 20 colors:
 
+* `%milk.R(text)` %milk.R(Ruby)
+* `%milk.CR(text)` %milk.CR(Crimson)
+* `%milk.CO(text)` %milk.CO(Coral)
+* `%milk.O(text)` %milk.O(Tangerine)
+* `%milk.GL(text)` %milk.GL(Gold)
+* `%milk.Y(text)` %milk.Y(Sunbeam)
+* `%milk.V(text)` %milk.V(Volt)
+* `%milk.L(text)` %milk.L(Lime)
+* `%milk.M(text)` %milk.M(Mint)
+* `%milk.G(text)` %milk.G(Emerald)
+* `%milk.TU(text)` %milk.TU(Turquoise)
+* `%milk.C(text)` %milk.C(Aquamarine)
+* `%milk.S(text)` %milk.S(Sky)
+* `%milk.B(text)` %milk.B(Cobalt)
+* `%milk.IN(text)` %milk.IN(Indigo)
+* `%milk.PR(text)` %milk.PR(Amethyst)
+* `%milk.MG(text)` %milk.MG(Orchid)
+* `%milk.PK(text)` %milk.PK(Fuchsia)
+* `%milk.W(text)` %milk.W(Quartz)
+* `%milk.SL(text)` %milk.SL(Slate)
 
+## Liquid Pool chips
 
+A glossy chip with its own colors: color pooled at the bottom that fades up to clear! Written `%floor.COLOR(text)`, in its own 8 colors:
 
+* `%floor.red(text)` %floor.red(Crimson Red)
+* `%floor.orange(text)` %floor.orange(Tangerine Orange)
+* `%floor.amber(text)` %floor.amber(Amber Gold)
+* `%floor.green(text)` %floor.green(Emerald Green)
+* `%floor.cyan(text)` %floor.cyan(Cyan Aqua)
+* `%floor.blue(text)` %floor.blue(Cobalt Blue)
+* `%floor.purple(text)` %floor.purple(Amethyst Purple)
+* `%floor.pink(text)` %floor.pink(Fuchsia Pink)
 
+## Dual-Edge Glass Lens chips
 
+A glossy chip with its own colors: color on both side edges that fades to a clear middle! Written `%edge.COLOR(text)`, in its own 8 colors:
 
+* `%edge.red(text)` %edge.red(Crimson Red)
+* `%edge.orange(text)` %edge.orange(Tangerine Orange)
+* `%edge.amber(text)` %edge.amber(Amber Gold)
+* `%edge.green(text)` %edge.green(Emerald Green)
+* `%edge.cyan(text)` %edge.cyan(Cyan Aqua)
+* `%edge.blue(text)` %edge.blue(Cobalt Blue)
+* `%edge.purple(text)` %edge.purple(Amethyst Purple)
+* `%edge.pink(text)` %edge.pink(Fuchsia Pink)
+
+## Gel Bingo chips
+
+A glossy chip with its own colors: a translucent plastic marker token with a recessed dish! Written `%bingo.COLOR(text)`, in its own 16 colors:
+
+* `%bingo.red(text)` %bingo.red(Crimson Red)
+* `%bingo.orange(text)` %bingo.orange(Tangerine Orange)
+* `%bingo.amber(text)` %bingo.amber(Amber Gold)
+* `%bingo.green(text)` %bingo.green(Emerald Green)
+* `%bingo.cyan(text)` %bingo.cyan(Cyan Aqua)
+* `%bingo.blue(text)` %bingo.blue(Cobalt Blue)
+* `%bingo.purple(text)` %bingo.purple(Amethyst Purple)
+* `%bingo.pink(text)` %bingo.pink(Fuchsia Pink)
+* `%bingo.gold(text)` %bingo.gold(Gold)
+* `%bingo.lime(text)` %bingo.lime(Lime Burst)
+* `%bingo.turquoise(text)` %bingo.turquoise(Turquoise)
+* `%bingo.teal(text)` %bingo.teal(Deep Teal)
+* `%bingo.quartz(text)` %bingo.quartz(Quartz White)
+* `%bingo.foggy(text)` %bingo.foggy(Foggy Gray)
+* `%bingo.slate(text)` %bingo.slate(Slate Steel)
+* `%bingo.void(text)` %bingo.void(Void Black)
+
+## Gel Game chips
+
+A glossy chip with its own colors: a bright glowing game token with a milled dashed ridge! Written `%game.COLOR(text)`, in its own 8 colors:
+
+* `%game.red(text)` %game.red(Crimson Red)
+* `%game.orange(text)` %game.orange(Tangerine Orange)
+* `%game.amber(text)` %game.amber(Amber Gold)
+* `%game.green(text)` %game.green(Emerald Green)
+* `%game.cyan(text)` %game.cyan(Cyan Aqua)
+* `%game.blue(text)` %game.blue(Cobalt Blue)
+* `%game.purple(text)` %game.purple(Amethyst Purple)
+* `%game.pink(text)` %game.pink(Fuchsia Pink)
+
+## Sea-Glass Pebble chips
+
+A glossy chip with its own colors: frosted wave-tumbled glass with an uneven pebble outline! Written `%sea.COLOR(text)`, in its own 16 colors:
+
+* `%sea.red(text)` %sea.red(Coral)
+* `%sea.orange(text)` %sea.orange(Apricot)
+* `%sea.amber(text)` %sea.amber(Sunbeam)
+* `%sea.green(text)` %sea.green(Seafoam)
+* `%sea.cyan(text)` %sea.cyan(Lagoon)
+* `%sea.blue(text)` %sea.blue(Periwinkle)
+* `%sea.purple(text)` %sea.purple(Lavender)
+* `%sea.pink(text)` %sea.pink(Blossom)
+* `%sea.gold(text)` %sea.gold(Honey Gold)
+* `%sea.lime(text)` %sea.lime(Key Lime)
+* `%sea.turquoise(text)` %sea.turquoise(Turquoise)
+* `%sea.teal(text)` %sea.teal(Shallow Teal)
+* `%sea.quartz(text)` %sea.quartz(Milk-Glass Quartz)
+* `%sea.foggy(text)` %sea.foggy(Mist Foggy)
+* `%sea.slate(text)` %sea.slate(Frosted Slate)
+* `%sea.rose(text)` %sea.rose(Rosewater)
+
+## Gel Cling chips
+
+A glossy chip with its own colors: sunlit translucent vinyl with a squishy rim! Written `%cling.COLOR(text)`, in its own 8 colors:
+
+* `%cling.red(text)` %cling.red(Crimson Red)
+* `%cling.orange(text)` %cling.orange(Tangerine Orange)
+* `%cling.amber(text)` %cling.amber(Amber Gold)
+* `%cling.green(text)` %cling.green(Emerald Green)
+* `%cling.cyan(text)` %cling.cyan(Cyan Aqua)
+* `%cling.blue(text)` %cling.blue(Cobalt Blue)
+* `%cling.purple(text)` %cling.purple(Amethyst Purple)
+* `%cling.pink(text)` %cling.pink(Fuchsia Pink)
 
 ## Aero Prism Capsule chips
 
-A glossy chip with its own colors: a glossy capsule with a glassy rim and a bright spectrum gradient! Written `#%.COLOR%.text%.`, in its own 20 colors:
+A glossy chip with its own colors: a glossy capsule with a glassy rim and a bright spectrum gradient! Written `%prism.COLOR(text)`, in its own 20 colors:
 
-* `#%.1%.text%.` #%.1%.Bubblegum%.
-* `#%.2%.text%.` #%.2%.Peach%.
-* `#%.3%.text%.` #%.3%.Ruby%.
-* `#%.4%.text%.` #%.4%.Apricot%.
-* `#%.5%.text%.` #%.5%.Sunset%.
-* `#%.6%.text%.` #%.6%.Ember%.
-* `#%.7%.text%.` #%.7%.Volt%.
-* `#%.8%.text%.` #%.8%.Spring%.
-* `#%.9%.text%.` #%.9%.Seafoam%.
-* `#%.10%.text%.` #%.10%.Emerald%.
-* `#%.11%.text%.` #%.11%.Skyglass%.
-* `#%.12%.text%.` #%.12%.Ocean%.
-* `#%.13%.text%.` #%.13%.Dusk%.
-* `#%.14%.text%.` #%.14%.Lavender%.
-* `#%.15%.text%.` #%.15%.Neon Orchid%.
-* `#%.16%.text%.` #%.16%.Fuchsia%.
-* `#%.17%.text%.` #%.17%.Mist%.
-* `#%.18%.text%.` #%.18%.Pearl%.
-* `#%.19%.text%.` #%.19%.Steel%.
-* `#%.20%.text%.` #%.20%.Onyx%.
+* `%prism.1(text)` %prism.1(Bubblegum)
+* `%prism.2(text)` %prism.2(Peach)
+* `%prism.3(text)` %prism.3(Ruby)
+* `%prism.4(text)` %prism.4(Apricot)
+* `%prism.5(text)` %prism.5(Sunset)
+* `%prism.6(text)` %prism.6(Ember)
+* `%prism.7(text)` %prism.7(Volt)
+* `%prism.8(text)` %prism.8(Spring)
+* `%prism.9(text)` %prism.9(Seafoam)
+* `%prism.10(text)` %prism.10(Emerald)
+* `%prism.11(text)` %prism.11(Skyglass)
+* `%prism.12(text)` %prism.12(Ocean)
+* `%prism.13(text)` %prism.13(Dusk)
+* `%prism.14(text)` %prism.14(Lavender)
+* `%prism.15(text)` %prism.15(Neon Orchid)
+* `%prism.16(text)` %prism.16(Fuchsia)
+* `%prism.17(text)` %prism.17(Mist)
+* `%prism.18(text)` %prism.18(Pearl)
+* `%prism.19(text)` %prism.19(Steel)
+* `%prism.20(text)` %prism.20(Onyx)
 
 ## Aero Jelly Bubble chips
 
-A glossy chip with its own colors: a bright, airy jelly bubble with a white glassy rim and a glossy top! Written `#&.COLOR&.text&.`, in its own 20 colors:
+A glossy chip with its own colors: a bright, airy jelly bubble with a white glassy rim and a glossy top! Written `%jelly.COLOR(text)`, in its own 20 colors:
 
-* `#&.R&.text&.` #&.R&.Rose&.
-* `#&.CR&.text&.` #&.CR&.Cherry&.
-* `#&.CO&.text&.` #&.CO&.Coral&.
-* `#&.O&.text&.` #&.O&.Tangerine&.
-* `#&.AM&.text&.` #&.AM&.Honey&.
-* `#&.Y&.text&.` #&.Y&.Sunbeam&.
-* `#&.V&.text&.` #&.V&.Volt&.
-* `#&.LM&.text&.` #&.LM&.Lime&.
-* `#&.M&.text&.` #&.M&.Mint&.
-* `#&.EM&.text&.` #&.EM&.Jade&.
-* `#&.T&.text&.` #&.T&.Lagoon&.
-* `#&.AQ&.text&.` #&.AQ&.Aqua&.
-* `#&.S&.text&.` #&.S&.Sky&.
-* `#&.B&.text&.` #&.B&.Breeze&.
-* `#&.IN&.text&.` #&.IN&.Periwinkle&.
-* `#&.PU&.text&.` #&.PU&.Orchid&.
-* `#&.MG&.text&.` #&.MG&.Berry&.
-* `#&.P&.text&.` #&.P&.Bubblegum&.
-* `#&.SL&.text&.` #&.SL&.Cloud&.
-* `#&.IC&.text&.` #&.IC&.Ice&.
+* `%jelly.R(text)` %jelly.R(Rose)
+* `%jelly.CR(text)` %jelly.CR(Cherry)
+* `%jelly.CO(text)` %jelly.CO(Coral)
+* `%jelly.O(text)` %jelly.O(Tangerine)
+* `%jelly.AM(text)` %jelly.AM(Honey)
+* `%jelly.Y(text)` %jelly.Y(Sunbeam)
+* `%jelly.V(text)` %jelly.V(Volt)
+* `%jelly.LM(text)` %jelly.LM(Lime)
+* `%jelly.M(text)` %jelly.M(Mint)
+* `%jelly.EM(text)` %jelly.EM(Jade)
+* `%jelly.T(text)` %jelly.T(Lagoon)
+* `%jelly.AQ(text)` %jelly.AQ(Aqua)
+* `%jelly.S(text)` %jelly.S(Sky)
+* `%jelly.B(text)` %jelly.B(Breeze)
+* `%jelly.IN(text)` %jelly.IN(Periwinkle)
+* `%jelly.PU(text)` %jelly.PU(Orchid)
+* `%jelly.MG(text)` %jelly.MG(Berry)
+* `%jelly.P(text)` %jelly.P(Bubblegum)
+* `%jelly.SL(text)` %jelly.SL(Cloud)
+* `%jelly.IC(text)` %jelly.IC(Ice)
 
 ## Gel Sweep chips
 

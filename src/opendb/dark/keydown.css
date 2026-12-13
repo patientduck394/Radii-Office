@@ -9337,8 +9337,207 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .jb-P  { background: linear-gradient(180deg, #fce7f3 0%, #f472b6 100%); border-color: #fdf2f8; }
 .jb-SL { background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%); border-color: #ffffff; color: #1e293b; text-shadow: none; }
 .jb-IC { background: linear-gradient(180deg, #f0f9ff 0%, #bae6fd 100%); border-color: #ffffff; color: #0369a1; text-shadow: none; }
+
+/* ===== MORE CHIPS (supplied styles): Milky Gel, Liquid Pool, Dual-Edge Lens, Gel Bingo, Gel Game, Sea-Glass, Gel Cling ===== */
+/* Milky Gel Lozenge */
+.milk-gel { display: inline-block; padding: 2px 12px; border-radius: 12px; font-weight: 800; font-size: 0.9rem; box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.95), 0 2px 5px rgba(0, 0, 0, 0.12); margin: 0 2px; vertical-align: middle; }
+.mg-R { background: linear-gradient(180deg, #fee2e2, #fca5a5); border: 2.5px solid #dc2626; color: #450a0a; }
+.mg-CR { background: linear-gradient(180deg, #ffe4e6, #fda4af); border: 2.5px solid #e11d48; color: #4c0519; }
+.mg-CO { background: linear-gradient(180deg, #ffedd5, #fdba74); border: 2.5px solid #ea580c; color: #431407; }
+.mg-O { background: linear-gradient(180deg, #fef3c7, #fcd34d); border: 2.5px solid #d97706; color: #451a03; }
+.mg-GL { background: linear-gradient(180deg, #fef9c3, #fde047); border: 2.5px solid #ca8a04; color: #422006; }
+.mg-Y { background: linear-gradient(180deg, #fefce8, #fef08a); border: 2.5px solid #eab308; color: #422006; }
+.mg-V { background: linear-gradient(180deg, #f7fee7, #F0FF00); border: 2.5px solid #65a30d; color: #1a2e05; }
+.mg-L { background: linear-gradient(180deg, #ecfccb, #bef264); border: 2.5px solid #4d7c0f; color: #1a2e05; }
+.mg-M { background: linear-gradient(180deg, #ecfdf5, #a7f3d0); border: 2.5px solid #059669; color: #022c22; }
+.mg-G { background: linear-gradient(180deg, #d1fae5, #6ee7b7); border: 2.5px solid #047857; color: #022c22; }
+.mg-TU { background: linear-gradient(180deg, #f0fdfa, #99f6e4); border: 2.5px solid #0d9488; color: #042f2e; }
+.mg-C { background: linear-gradient(180deg, #ecfeff, #a5f3fc); border: 2.5px solid #0891b2; color: #083344; }
+.mg-S { background: linear-gradient(180deg, #f0f9ff, #bae6fd); border: 2.5px solid #0284c7; color: #0c4a6e; }
+.mg-B { background: linear-gradient(180deg, #eff6ff, #bfdbfe); border: 2.5px solid #2563eb; color: #1e3a8a; }
+.mg-IN { background: linear-gradient(180deg, #eef2ff, #c7d2fe); border: 2.5px solid #4f46e5; color: #1e1b4b; }
+.mg-PR { background: linear-gradient(180deg, #faf5ff, #e9d5ff); border: 2.5px solid #9333ea; color: #3b0764; }
+.mg-MG { background: linear-gradient(180deg, #fdf4ff, #f5d0fe); border: 2.5px solid #c026d3; color: #4a044e; }
+.mg-PK { background: linear-gradient(180deg, #fdf2f8, #fbcfe8); border: 2.5px solid #db2777; color: #500724; }
+.mg-W { background: linear-gradient(180deg, #ffffff, #f1f5f9); border: 2.5px solid #94a3b8; color: #334155; }
+.mg-SL { background: linear-gradient(180deg, #f8fafc, #cbd5e1); border: 2.5px solid #475569; color: #0f172a; }
+
+.gel-floor-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    font-weight: 800;
+    box-shadow: rgba(0, 0, 0, 0.06) 0px 3px 6px, rgba(255, 255, 255, 0.6) 0px 1px 1px inset;
+    vertical-align: middle;
+    padding: 2px 10px;
+    border-radius: 10px;
+    white-space: nowrap;
+    margin: 0px 2px;
+    text-shadow: none !important;
+    -webkit-text-stroke: 0px !important;
+}
+.floor-chip-red { color: rgb(69, 10, 10); background: linear-gradient(0deg, rgba(239, 68, 68, 0.85) 0%, #ffffff 100%); border: 2px solid rgb(220, 38, 38); }
+.floor-chip-orange { color: rgb(67, 20, 7); background: linear-gradient(0deg, rgba(249, 115, 22, 0.85) 0%, #ffffff 100%); border: 2px solid rgb(234, 88, 12); }
+.floor-chip-amber { color: rgb(69, 26, 3); background: linear-gradient(0deg, rgba(245, 158, 11, 0.85) 0%, #ffffff 100%); border: 2px solid rgb(217, 119, 6); }
+.floor-chip-green { color: rgb(6, 78, 59); background: linear-gradient(0deg, rgba(16, 185, 129, 0.85) 0%, #ffffff 100%); border: 2px solid rgb(5, 150, 105); }
+.floor-chip-cyan { color: rgb(8, 51, 68); background: linear-gradient(0deg, rgba(6, 182, 212, 0.85) 0%, #ffffff 100%); border: 2px solid rgb(8, 145, 178); }
+.floor-chip-blue { color: rgb(23, 37, 84); background: linear-gradient(0deg, rgba(59, 130, 246, 0.85) 0%, #ffffff 100%); border: 2px solid rgb(37, 99, 235); }
+.floor-chip-purple { color: rgb(46, 16, 101); background: linear-gradient(0deg, rgba(168, 85, 247, 0.85) 0%, #ffffff 100%); border: 2px solid rgb(147, 51, 234); }
+.floor-chip-pink { color: rgb(80, 7, 36); background: linear-gradient(0deg, rgba(236, 72, 153, 0.85) 0%, #ffffff 100%); border: 2px solid rgb(219, 39, 119); }
+
+.gel-dual-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    font-weight: 800;
+    box-shadow: rgba(0, 0, 0, 0.06) 0px 3px 6px, rgba(255, 255, 255, 0.4) 0px 1px 1px inset;
+    vertical-align: middle;
+    padding: 2px 10px;
+    border-radius: 10px;
+    white-space: nowrap;
+    margin: 0px 2px;
+    text-shadow: none !important;
+    -webkit-text-stroke: 0px !important;
+}
+.lens-chip-red { color: rgb(69, 10, 10); background: linear-gradient(90deg, rgba(239, 68, 68, 0.75) 0%, #ffffff 32%, #ffffff 68%, rgba(239, 68, 68, 0.75) 100%); border: 2px solid rgb(220, 38, 38); }
+.lens-chip-orange { color: rgb(67, 20, 7); background: linear-gradient(90deg, rgba(249, 115, 22, 0.75) 0%, #ffffff 32%, #ffffff 68%, rgba(249, 115, 22, 0.75) 100%); border: 2px solid rgb(234, 88, 12); }
+.lens-chip-amber { color: rgb(69, 26, 3); background: linear-gradient(90deg, rgba(245, 158, 11, 0.75) 0%, #ffffff 32%, #ffffff 68%, rgba(245, 158, 11, 0.75) 100%); border: 2px solid rgb(217, 119, 6); }
+.lens-chip-green { color: rgb(6, 78, 59); background: linear-gradient(90deg, rgba(16, 185, 129, 0.75) 0%, #ffffff 32%, #ffffff 68%, rgba(16, 185, 129, 0.75) 100%); border: 2px solid rgb(5, 150, 105); }
+.lens-chip-cyan { color: rgb(8, 51, 68); background: linear-gradient(90deg, rgba(6, 182, 212, 0.75) 0%, #ffffff 32%, #ffffff 68%, rgba(6, 182, 212, 0.75) 100%); border: 2px solid rgb(8, 145, 178); }
+.lens-chip-blue { color: rgb(23, 37, 84); background: linear-gradient(90deg, rgba(59, 130, 246, 0.75) 0%, #ffffff 32%, #ffffff 68%, rgba(59, 130, 246, 0.75) 100%); border: 2px solid rgb(37, 99, 235); }
+.lens-chip-purple { color: rgb(46, 16, 101); background: linear-gradient(90deg, rgba(168, 85, 247, 0.75) 0%, #ffffff 32%, #ffffff 68%, rgba(168, 85, 247, 0.75) 100%); border: 2px solid rgb(147, 51, 234); }
+.lens-chip-pink { color: rgb(80, 7, 36); background: linear-gradient(90deg, rgba(236, 72, 153, 0.75) 0%, #ffffff 32%, #ffffff 68%, rgba(236, 72, 153, 0.75) 100%); border: 2px solid rgb(219, 39, 119); }
+
+.gel-bingo-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    font-weight: 800;
+    vertical-align: middle;
+    padding: 3px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+    margin: 0px 2px;
+    text-shadow: none !important;
+    -webkit-text-stroke: 0px !important;    box-shadow:
+        0 3px 5px rgba(0, 0, 0, 0.14),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85),
+        inset 0 0 0 3px rgba(255, 255, 255, 0.25),
+        inset 0 4px 5px rgba(0, 0, 0, 0.22);
+}
+.bingo-chip-red { color: rgb(69, 10, 10); background: radial-gradient(circle at 50% 50%, rgba(248, 113, 113, 0.65) 0%, rgba(239, 68, 68, 0.85) 100%); border: 2px solid rgb(220, 38, 38); }
+.bingo-chip-orange { color: rgb(67, 20, 7); background: radial-gradient(circle at 50% 50%, rgba(251, 146, 60, 0.65) 0%, rgba(249, 115, 22, 0.85) 100%); border: 2px solid rgb(234, 88, 12); }
+.bingo-chip-amber { color: rgb(69, 26, 3); background: radial-gradient(circle at 50% 50%, rgba(253, 224, 71, 0.7) 0%, rgba(245, 158, 11, 0.85) 100%); border: 2px solid rgb(217, 119, 6); }
+.bingo-chip-green { color: rgb(6, 78, 59); background: radial-gradient(circle at 50% 50%, rgba(52, 211, 153, 0.65) 0%, rgba(16, 185, 129, 0.85) 100%); border: 2px solid rgb(5, 150, 105); }
+.bingo-chip-cyan { color: rgb(8, 51, 68); background: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.65) 0%, rgba(6, 182, 212, 0.85) 100%); border: 2px solid rgb(8, 145, 178); }
+.bingo-chip-blue { color: rgb(23, 37, 84); background: radial-gradient(circle at 50% 50%, rgba(96, 165, 250, 0.65) 0%, rgba(59, 130, 246, 0.85) 100%); border: 2px solid rgb(37, 99, 235); }
+.bingo-chip-purple { color: rgb(46, 16, 101); background: radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.65) 0%, rgba(168, 85, 247, 0.85) 100%); border: 2px solid rgb(147, 51, 234); }
+.bingo-chip-pink { color: rgb(80, 7, 36); background: radial-gradient(circle at 50% 50%, rgba(244, 114, 182, 0.65) 0%, rgba(236, 72, 153, 0.85) 100%); border: 2px solid rgb(219, 39, 119); }
+.bingo-chip-gold { color: rgb(66, 32, 6); background: radial-gradient(circle at 50% 50%, rgba(254, 240, 138, 0.7) 0%, rgba(234, 179, 8, 0.85) 100%); border: 2px solid rgb(202, 138, 4); }
+.bingo-chip-lime { color: rgb(26, 46, 5); background: radial-gradient(circle at 50% 50%, rgba(190, 242, 100, 0.65) 0%, rgba(132, 204, 22, 0.85) 100%); border: 2px solid rgb(101, 163, 13); }
+.bingo-chip-turquoise { color: rgb(4, 47, 46); background: radial-gradient(circle at 50% 50%, rgba(94, 234, 212, 0.65) 0%, rgba(20, 184, 166, 0.85) 100%); border: 2px solid rgb(13, 148, 136); }
+.bingo-chip-teal { color: rgb(17, 94, 89); background: radial-gradient(circle at 50% 50%, rgba(45, 212, 191, 0.6) 0%, rgba(15, 118, 110, 0.85) 100%); border: 2px solid rgb(17, 94, 89); }
+.bingo-chip-quartz { color: rgb(30, 41, 59); background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.85) 0%, rgba(226, 232, 240, 0.9) 100%); border: 2px solid rgb(148, 163, 184); }
+.bingo-chip-foggy { color: rgb(15, 23, 42); background: radial-gradient(circle at 50% 50%, rgba(203, 213, 225, 0.75) 0%, rgba(148, 163, 184, 0.88) 100%); border: 2px solid rgb(100, 116, 139); }
+.bingo-chip-slate { color: rgb(248, 250, 252); background: radial-gradient(circle at 50% 50%, rgba(100, 116, 139, 0.75) 0%, rgba(51, 65, 85, 0.9) 100%); border: 2px solid rgb(30, 41, 59); }
+.bingo-chip-void { color: rgb(248, 250, 252); background: radial-gradient(circle at 50% 50%, rgba(51, 65, 85, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%); border: 2px solid rgb(2, 6, 23); }
+
+.gel-game-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    font-weight: 800;
+    vertical-align: middle;
+    padding: 3px 15px;
+    border-radius: 999px;
+    white-space: nowrap;
+    margin: 0px 2px;
+    position: relative;
+    text-shadow: none !important;
+    -webkit-text-stroke: 0px !important;
+    box-shadow:
+        0 3px 5px rgba(0, 0, 0, 0.14),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85),
+        inset 0 0 0 3px rgba(255, 255, 255, 0.25),
+        inset 0 4px 5px rgba(0, 0, 0, 0.2);
+}
+.gel-game-chip::after { content: ''; position: absolute; inset: 2px; border-radius: 999px; border: 1.5px dashed rgba(255, 255, 255, 0.75); pointer-events: none; }
+.game-chip-red { color: rgb(69, 10, 10); background: radial-gradient(circle at 50% 50%, rgba(254, 202, 202, 0.72) 0%, rgba(248, 113, 113, 0.85) 100%); border: 2px solid rgb(239, 68, 68); }
+.game-chip-orange { color: rgb(67, 20, 7); background: radial-gradient(circle at 50% 50%, rgba(254, 215, 170, 0.72) 0%, rgba(251, 146, 60, 0.85) 100%); border: 2px solid rgb(249, 115, 22); }
+.game-chip-amber { color: rgb(69, 26, 3); background: radial-gradient(circle at 50% 50%, rgba(254, 240, 138, 0.75) 0%, rgba(251, 191, 36, 0.85) 100%); border: 2px solid rgb(245, 158, 11); }
+.game-chip-green { color: rgb(6, 78, 59); background: radial-gradient(circle at 50% 50%, rgba(167, 243, 208, 0.72) 0%, rgba(52, 211, 153, 0.85) 100%); border: 2px solid rgb(16, 185, 129); }
+.game-chip-cyan { color: rgb(8, 51, 68); background: radial-gradient(circle at 50% 50%, rgba(165, 243, 252, 0.72) 0%, rgba(34, 211, 238, 0.85) 100%); border: 2px solid rgb(6, 182, 212); }
+.game-chip-blue { color: rgb(23, 37, 84); background: radial-gradient(circle at 50% 50%, rgba(191, 219, 254, 0.72) 0%, rgba(96, 165, 250, 0.85) 100%); border: 2px solid rgb(59, 130, 246); }
+.game-chip-purple { color: rgb(46, 16, 101); background: radial-gradient(circle at 50% 50%, rgba(233, 213, 255, 0.72) 0%, rgba(192, 132, 252, 0.85) 100%); border: 2px solid rgb(168, 85, 247); }
+.game-chip-pink { color: rgb(80, 7, 36); background: radial-gradient(circle at 50% 50%, rgba(251, 207, 232, 0.72) 0%, rgba(244, 114, 182, 0.85) 100%); border: 2px solid rgb(236, 72, 153); }
+
+.sea-glass-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    font-weight: 800;
+    vertical-align: middle;
+    padding: 3px 13px;
+    border-radius: 16px 11px 15px 12px;
+    white-space: nowrap;
+    margin: 0px 2px;
+    text-shadow: none !important;
+    -webkit-text-stroke: 0px !important;
+    box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.08),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.7),
+        inset 0 2px 4px rgba(255, 255, 255, 0.9);
+}
+.seaglass-chip-red { color: rgb(127, 29, 29); background: radial-gradient(circle at 35% 35%, rgba(254, 226, 226, 0.9) 0%, rgba(252, 165, 165, 0.78) 100%); border: 2px solid rgba(248, 113, 113, 0.9); }
+.seaglass-chip-orange { color: rgb(124, 45, 18); background: radial-gradient(circle at 35% 35%, rgba(255, 237, 213, 0.9) 0%, rgba(253, 186, 116, 0.78) 100%); border: 2px solid rgba(251, 146, 60, 0.9); }
+.seaglass-chip-amber { color: rgb(113, 63, 18); background: radial-gradient(circle at 35% 35%, rgba(254, 249, 195, 0.92) 0%, rgba(253, 224, 71, 0.78) 100%); border: 2px solid rgba(250, 204, 21, 0.9); }
+.seaglass-chip-green { color: rgb(6, 95, 70); background: radial-gradient(circle at 35% 35%, rgba(209, 250, 229, 0.9) 0%, rgba(110, 231, 183, 0.78) 100%); border: 2px solid rgba(52, 211, 153, 0.9); }
+.seaglass-chip-cyan { color: rgb(21, 94, 117); background: radial-gradient(circle at 35% 35%, rgba(207, 250, 254, 0.9) 0%, rgba(103, 232, 249, 0.78) 100%); border: 2px solid rgba(34, 211, 238, 0.9); }
+.seaglass-chip-blue { color: rgb(30, 64, 175); background: radial-gradient(circle at 35% 35%, rgba(219, 234, 254, 0.9) 0%, rgba(147, 197, 253, 0.78) 100%); border: 2px solid rgba(96, 165, 250, 0.9); }
+.seaglass-chip-purple { color: rgb(88, 28, 135); background: radial-gradient(circle at 35% 35%, rgba(243, 232, 255, 0.9) 0%, rgba(216, 180, 254, 0.78) 100%); border: 2px solid rgba(192, 132, 252, 0.9); }
+.seaglass-chip-pink { color: rgb(131, 24, 67); background: radial-gradient(circle at 35% 35%, rgba(252, 231, 243, 0.9) 0%, rgba(249, 168, 212, 0.78) 100%); border: 2px solid rgba(244, 114, 182, 0.9); }
+.seaglass-chip-gold { color: rgb(113, 63, 18); background: radial-gradient(circle at 35% 35%, rgba(254, 249, 195, 0.94) 0%, rgba(253, 224, 71, 0.82) 100%); border: 2px solid rgba(234, 179, 8, 0.9); }
+.seaglass-chip-lime { color: rgb(54, 83, 20); background: radial-gradient(circle at 35% 35%, rgba(236, 252, 203, 0.92) 0%, rgba(190, 242, 100, 0.8) 100%); border: 2px solid rgba(163, 230, 53, 0.9); }
+.seaglass-chip-turquoise { color: rgb(17, 94, 89); background: radial-gradient(circle at 35% 35%, rgba(204, 251, 241, 0.92) 0%, rgba(94, 234, 212, 0.8) 100%); border: 2px solid rgba(45, 212, 191, 0.9); }
+.seaglass-chip-teal { color: rgb(19, 78, 74); background: radial-gradient(circle at 35% 35%, rgba(153, 246, 228, 0.92) 0%, rgba(45, 212, 191, 0.78) 100%); border: 2px solid rgba(20, 184, 166, 0.9); }
+.seaglass-chip-quartz { color: rgb(51, 65, 85); background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.88) 100%); border: 2px solid rgba(203, 213, 225, 0.95); }
+.seaglass-chip-foggy { color: rgb(30, 41, 59); background: radial-gradient(circle at 35% 35%, rgba(248, 250, 252, 0.92) 0%, rgba(203, 213, 225, 0.84) 100%); border: 2px solid rgba(148, 163, 184, 0.9); }
+.seaglass-chip-slate { color: rgb(15, 23, 42); background: radial-gradient(circle at 35% 35%, rgba(226, 232, 240, 0.92) 0%, rgba(148, 163, 184, 0.82) 100%); border: 2px solid rgba(100, 116, 139, 0.9); }
+.seaglass-chip-rose { color: rgb(136, 19, 55); background: radial-gradient(circle at 35% 35%, rgba(255, 228, 230, 0.92) 0%, rgba(253, 164, 175, 0.8) 100%); border: 2px solid rgba(251, 113, 133, 0.9); }
+
+.gel-cling-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    font-weight: 800;
+    vertical-align: middle;
+    padding: 3px 13px;
+    border-radius: 14px;
+    white-space: nowrap;
+    margin: 0px 2px;
+    text-shadow: none !important;
+    -webkit-text-stroke: 0px !important;
+    box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.08),
+        inset 0 0 0 2.5px rgba(255, 255, 255, 0.55),
+        inset 0 2px 3px rgba(255, 255, 255, 0.85);
+}
+.cling-chip-red { color: rgb(127, 29, 29); background: radial-gradient(circle at 50% 50%, rgba(254, 202, 202, 0.82) 0%, rgba(252, 165, 165, 0.88) 100%); border: 2px solid rgb(248, 113, 113); }
+.cling-chip-orange { color: rgb(124, 45, 18); background: radial-gradient(circle at 50% 50%, rgba(254, 215, 170, 0.82) 0%, rgba(253, 186, 116, 0.88) 100%); border: 2px solid rgb(251, 146, 60); }
+.cling-chip-amber { color: rgb(113, 63, 18); background: radial-gradient(circle at 50% 50%, rgba(254, 249, 195, 0.86) 0%, rgba(253, 224, 71, 0.88) 100%); border: 2px solid rgb(250, 204, 21); }
+.cling-chip-green { color: rgb(6, 95, 70); background: radial-gradient(circle at 50% 50%, rgba(167, 243, 208, 0.82) 0%, rgba(110, 231, 183, 0.88) 100%); border: 2px solid rgb(52, 211, 153); }
+.cling-chip-cyan { color: rgb(21, 94, 117); background: radial-gradient(circle at 50% 50%, rgba(165, 243, 252, 0.82) 0%, rgba(103, 232, 249, 0.88) 100%); border: 2px solid rgb(34, 211, 238); }
+.cling-chip-blue { color: rgb(30, 64, 175); background: radial-gradient(circle at 50% 50%, rgba(191, 219, 254, 0.82) 0%, rgba(147, 197, 253, 0.88) 100%); border: 2px solid rgb(96, 165, 250); }
+.cling-chip-purple { color: rgb(88, 28, 135); background: radial-gradient(circle at 50% 50%, rgba(233, 213, 255, 0.82) 0%, rgba(216, 180, 254, 0.88) 100%); border: 2px solid rgb(192, 132, 252); }
+.cling-chip-pink { color: rgb(131, 24, 67); background: radial-gradient(circle at 50% 50%, rgba(251, 207, 232, 0.82) 0%, rgba(249, 168, 212, 0.88) 100%); border: 2px solid rgb(244, 114, 182); }
 /* kd-wrap:start */
-/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (683 selectors). */
+/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (689 selectors). */
 .aero-glass-badge-chip,
 .aero-tag-chip,
 .av-chip-heading,
@@ -9453,6 +9652,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-aurora-chip,
 .gel-backlit-chip,
 .gel-beacon-chip,
+.gel-bingo-chip,
 .gel-bokeh-chip,
 .gel-bubble-chip,
 .gel-cell-chip,
@@ -9465,16 +9665,20 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-chip-swayed,
 .gel-chip-waterdrop,
 .gel-chrome-chip,
+.gel-cling-chip,
 .gel-cushion-chip,
 .gel-dotty-chip,
 .gel-drop-chip,
+.gel-dual-chip,
 .gel-ember-chip,
 .gel-eobattery-chip,
 .gel-eozipper-chip,
 .gel-facet-chip,
 .gel-flag-chip,
+.gel-floor-chip,
 .gel-flow-chip,
 .gel-gair-chip,
+.gel-game-chip,
 .gel-gdew-chip,
 .gel-gfrost-chip,
 .gel-gglass-chip,
@@ -10021,6 +10225,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .pool-hl-7,
 .pool-hl-8,
 .pool-hl-9,
+.sea-glass-chip,
 .us-chip {
   display: inline !important;
   white-space: normal !important;
