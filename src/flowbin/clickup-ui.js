@@ -86,7 +86,7 @@
             out.textContent = ''; const me = lc(CU.me());
             let l = CU.allTasks().filter((t) => {
                 const done = CU.isDone(t.db, t.r); if (ev.st === 'open' && done) return false; if (ev.st === 'done' && !done) return false; if (ev.list !== 'all' && t.db.id !== ev.list) return false;
-                const a = CU.cell(t.db, 'Assignee', t.r) || ''; if (ev.who === 'me' && lc(a) !== me && lc(a) !== 'me') return false; if (ev.who === 'none' && a) return false; if (!['all', 'me', 'none'].includes(ev.who) && a !== ev.who) return false;
+                const a = CU.cell(t.db, 'Assignee', t.r) || ''; if (ev.who === 'me' && lc(a) !== me && lc(a) !== 'me' && !(UI.myTeamNames ? UI.myTeamNames() : []).includes(lc(a))) return false; if (ev.who === 'none' && a) return false; if (!['all', 'me', 'none'].includes(ev.who) && a !== ev.who) return false;
                 if (ev.pri !== 'all' && CU.cell(t.db, 'Priority', t.r) !== ev.pri) return false; if (ev.q && !lc(FB.rowTitle(t.db, t.r)).includes(lc(ev.q))) return false; return true;
             });
             const rank = (t) => { const p = CU.cell(t.db, 'Priority', t.r); const i = CU.PRIORITIES.findIndex(([n]) => n === p); return i < 0 ? 9 : i; };

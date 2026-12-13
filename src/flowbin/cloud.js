@@ -11,7 +11,8 @@
     const hashOf = (json) => E.hash(json == null ? 'null' : json);
     const saveMeta = () => { try { localStorage.setItem(metaKey, JSON.stringify(meta)); } catch (e) { /* fine */ } };
     const loadMeta = () => { try { meta = Object.assign({ seq: 0, items: {} }, JSON.parse(localStorage.getItem(metaKey) || '{}')); } catch (e) { meta = { seq: 0, items: {} }; } meta.items = meta.items || {}; };
-    const readOnly = () => C.role === 'viewer';
+    const readOnly = () => C.role === 'viewer' || C.role === 'commenter';
+    const pushBlocked = () => C.role === 'viewer';   // a commenter still syncs, but only comments (the server checks too)
 
     async function api(path, method, body) {
         const res = await fetch(path, { method: method || 'GET', credentials: 'same-origin', headers: Object.assign({ 'x-requested-with': 'flowbin' }, body ? { 'content-type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
@@ -121,15 +122,15 @@
     }
 
     // ---------- pushing and pulling ----------
-    C.dirty = function () { if (C.mode !== 'cloud' || !wsReady || readOnly()) return; if (C.status !== 'conflict') setStatus('saving'); schedule(FB.actor ? 600 : 1200); };
+    C.dirty = function () { if (C.mode !== 'cloud' || !wsReady || pushBlocked()) return; if (C.status !== 'conflict') setStatus('saving'); schedule(FB.actor ? 600 : 1200); };
     const schedule = (ms) => { clearTimeout(pushT); pushT = setTimeout(push, ms); };
     async function push() {
-        if (C.mode !== 'cloud' || !C.user || readOnly()) return;
+        if (C.mode !== 'cloud' || !C.user || pushBlocked()) return;
         if (pushing) { again = true; return; }
         pushing = true; again = false; FB.flush();
         try {
             for (let round = 0; round < 5; round++) {
-                const ops = pendingOps(); if (!ops.length) { setStatus('synced'); break; }
+                const ops = pendingOps().filter((o) => C.role !== 'commenter' || /^c:/.test(o.key)); if (!ops.length) { setStatus('synced'); break; }
                 const by = FB.actor ? { kind: 'agent', name: FB.actor.name } : undefined;
                 for (const o of ops) if (o._j != null) { let s = own.get(o.key); if (!s) own.set(o.key, s = new Set()); s.add(o._j); if (s.size > 12) s.delete(s.values().next().value); }
                 const r = await api(W('/push'), 'POST', { ops: ops.map((o) => ({ key: o.key, kind: o.kind, data: o.data, base: o.base })), by });
@@ -188,6 +189,7 @@
     async function loadActivity() { try { C.activity = (await api(W('/activity?limit=60'))).activity; const seen = parseInt(localStorage.getItem(seenKey + C.wid) || '0', 10); C.unread = C.activity.filter((a) => a.id > seen && !(a.actor_kind === 'user' && a.actor_name === C.user.display)).length; FB.emit('activity'); } catch (e) { /* later */ } }
     C.markSeen = () => { const top = C.activity[0]; if (top) { try { localStorage.setItem(seenKey + C.wid, String(top.id)); } catch (e) { /* fine */ } } C.unread = 0; FB.emit('activity'); };
     C.readOnly = readOnly;
+    C.canComment = () => C.role !== 'viewer';
 
     // ---------- sign out and account actions ----------
     C.signOut = async function () {

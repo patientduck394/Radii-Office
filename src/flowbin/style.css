@@ -487,3 +487,17 @@ body.focusmode #side, body.focusmode .mobbar, body.focusmode .pbar, body.focusmo
 .libdoc-b { max-height: 380px; overflow: auto; padding: 4px 18px 8px; font-size: 14px; } .libdoc-b h1 { font-size: 1.35em; margin: .6em 0 .3em; } .libdoc-b h2 { font-size: 1.1em; margin: .9em 0 .3em; } .libdoc-b table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: .95em; } .libdoc-b th, .libdoc-b td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
 .libdoc-act { padding: 8px 14px 0; } .libtype { border: 1px solid color-mix(in srgb, #22d3ee 55%, transparent); background: var(--panel); color: var(--text); border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 13px; }
 .libdoc-b > * { margin-top: 0 !important; } .libdoc-b h1, .libdoc-b h2, .libdoc-b h3 { margin: 12px 0 2px !important; padding: 0 !important; line-height: 1.25; } .libdoc-b p, .libdoc-b ul, .libdoc-b ol, .libdoc-b table { margin: 0 0 6px !important; } .libdoc-b li { margin: 1px 0; }
+
+/* teamwork: teams, reviews, reactions */
+.tw-team { display: flex; align-items: center; gap: 10px; margin-top: 12px; } .tw-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
+.tw-members { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 4px 22px; }
+.tw-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; border: 1px solid var(--line, #3a3a3a); font-size: 13px; }
+.tw-chip.st-approved { border-color: #4ade80; } .tw-chip.st-changes { border-color: #f87171; } .tw-chip .ico, .tw-chip svg { width: 14px; height: 14px; }
+.tw-x { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 2px; opacity: .6; display: inline-flex; } .tw-x:hover { opacity: 1; }
+.tw-reacts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tw-react { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line, #3a3a3a); background: none; color: inherit; cursor: pointer; font-size: 12px; }
+.tw-react svg { width: 14px; height: 14px; } .tw-react.empty { opacity: .45; } .tw-react.empty:hover { opacity: 1; } .tw-react.on { border-color: #4ade80; background: rgba(74, 222, 128, .15); } .tw-react:disabled { cursor: default; }
+.tw-review { border: 1px solid var(--line, #3a3a3a); border-left: 4px solid #facc15; border-radius: 16px; padding: 12px 16px; margin-bottom: 14px; } .tw-review.st-approved { border-left-color: #4ade80; } .tw-review.st-changes { border-left-color: #f87171; }
+.tw-rh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .tw-note { margin: 8px 0 0; opacity: .85; } .tw-who { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; } .tw-warn { margin: 4px 0 10px; color: #facc15; font-size: 13px; }
+.tw-pick { max-height: 240px; overflow: auto; display: flex; flex-direction: column; gap: 2px; margin: 10px 0; } .tw-opt { display: flex; align-items: center; gap: 8px; padding: 6px 4px; cursor: pointer; border-radius: 8px; } .tw-opt:hover { background: rgba(127, 127, 127, .12); }
+.tw-rrow { text-decoration: none; color: inherit; }
