@@ -1,0 +1,65 @@
+// Humidnotes' own Keydown viewer: loads the Keydown engine, turns note text into safe page content, and puts a white layer behind see-through chip fades
+// (Dark Keydown), so every chip reads well on every theme.
+(function () {
+  'use strict';
+  var engine = null;
+  var CLEAR = [/\btransparent\b/g, /rgba?\(\s*\d+[ ,]+\d+[ ,]+\d+\s*[ ,/]\s*0(?:\.0+)?%?\s*\)/g, /#[0-9a-fA-F]{6}00(?![0-9a-fA-F])/g, /#[0-9a-fA-F]{3}0(?![0-9a-fA-F])/g];
+  function split(body) { var out = [], d = 0, cur = ''; for (var i = 0; i < body.length; i++) { var c = body[i]; if (c === '(') d++; if (c === ')') d--; if (c === ',' && d === 0) { out.push(cur); cur = ''; } else cur += c; } out.push(cur); return out; }
+  function nearWhite(s) { var m = /^\s*(?:#([0-9a-f]{6})|rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+))/i.exec(s); if (!m) return false; var r, g, b; if (m[1]) { r = parseInt(m[1].substr(0, 2), 16); g = parseInt(m[1].substr(2, 2), 16); b = parseInt(m[1].substr(4, 2), 16); } else { r = +m[2]; g = +m[3]; b = +m[4]; } return r > 239 && g > 239 && b > 239; }
+  function whiten(css) {
+    var re = /(?:repeating-)?(?:linear|radial|conic)-gradient\(/g, out = '', last = 0, m;
+    while ((m = re.exec(css))) {
+      var start = re.lastIndex, i = start, d = 1;
+      while (i < css.length && d) { if (css[i] === '(') d++; else if (css[i] === ')') d--; i++; }
+      var body = css.slice(start, i - 1); re.lastIndex = i;
+      var decl = css.slice(Math.max(css.lastIndexOf(';', m.index), css.lastIndexOf('{', m.index)), m.index);
+      if (/mask/.test(decl)) continue;
+      var ps = split(body), isClear = function (p) { return CLEAR.some(function (rx) { rx.lastIndex = 0; var t = p.trim().split(' ')[0]; var x = rx.exec(t); return x && x[0] === t; }); };
+      var solid = ps.slice(1).filter(function (p) { return /^\s*(#|rgb)/i.test(p) && !isClear(p); });
+      if (solid.length && solid.every(nearWhite)) continue;
+      var changed = false;
+      var next = ps.map(function (p) { if (/\d(?:px|em|rem)\b/.test(p)) return p; var r = p; CLEAR.forEach(function (rx) { r = r.replace(rx, function () { changed = true; return '#ffffff'; }); }); return r; });
+      if (!changed) continue;
+      out += css.slice(last, start) + next.join(',') + ')'; last = i;
+    }
+    return out + css.slice(last);
+  }
+  var seen = new WeakSet();
+  function fixSheet(el) { if (!el || el.localName !== 'style' || seen.has(el)) return; seen.add(el); var t = el.textContent; if (t && t.length > 2000 && t.indexOf('gradient') > -1) { var w = whiten(t); if (w !== t) el.textContent = w; } }
+  try { new MutationObserver(function (l) { l.forEach(function (r) { r.addedNodes.forEach(fixSheet); }); }).observe(document.head, { childList: true }); document.head.querySelectorAll('style').forEach(fixSheet); } catch (e) { /* none */ }
+  function load() {
+    if (window.Keydown) return Promise.resolve(window.Keydown);
+    if (engine) return engine;
+    engine = new Promise(function (ok, no) {
+      window.__KeydownNoAuto = true;
+      var s = document.createElement('script'); s.src = window.HN_ENGINE || '/Keydown.js';
+      s.onload = function () { window.Keydown ? ok(window.Keydown) : no(new Error('no engine')); };
+      s.onerror = function () { engine = null; no(new Error('offline')); };
+      document.head.appendChild(s);
+    });
+    return engine;
+  }
+  var BAD = { script: 1, iframe: 1, frame: 1, object: 1, embed: 1, link: 1, meta: 1, style: 1, base: 1, form: 1, template: 1, noscript: 1, audio: 1, video: 1, foreignobject: 1, portal: 1, applet: 1 };
+  function safeUrl(v) { var t = String(v).replace(/[\u0000- ]+/g, ''); return !/^[a-z][a-z0-9+.-]*:/i.test(t) || /^(https?:|mailto:|data:image\/(png|jpe?g|gif|webp);base64,)/i.test(t); }
+  function scrub(root) {
+    Array.prototype.slice.call(root.querySelectorAll('*')).forEach(function (el) {
+      if (BAD[el.localName.toLowerCase()] || (el.localName === 'input' && el.getAttribute('type') !== 'checkbox')) { el.remove(); return; }
+      Array.prototype.slice.call(el.attributes).forEach(function (a) {
+        var n = a.name.toLowerCase();
+        if (n.indexOf('on') === 0 || (/^(href|src|xlink:href|action|formaction|poster|data|srcset)$/.test(n) && !safeUrl(a.value)) || (n === 'style' && /expression\(|javascript:|url\(/i.test(a.value))) el.removeAttribute(a.name);
+      });
+      if (el.localName === 'a') { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer'); }
+    });
+  }
+  window.HNKeydown = {
+    render: function (text) {
+      return load().then(function (K) {
+        var doc = new DOMParser().parseFromString('<!doctype html><body>' + K.render(String(text)), 'text/html');
+        scrub(doc.body);
+        var box = document.createElement('div'); box.className = 'kd-out';
+        while (doc.body.firstChild) box.appendChild(doc.body.firstChild);
+        return box;
+      });
+    },
+  };
+})();
