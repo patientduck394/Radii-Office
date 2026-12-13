@@ -186,6 +186,15 @@
     }
     function fitRun(pts, err, t1o, t2o) {
         const n = pts.length;
+        // a nearly straight run stays a straight line (no wobble on the sides of letters like # or H)
+        if (!t1o && n >= 2) {
+            const p0 = pts[0], p1 = pts[n - 1], dx = p1.x - p0.x, dy = p1.y - p0.y, L = Math.hypot(dx, dy);
+            if (L > 1e-6) {
+                let md = 0;
+                for (let i = 1; i < n - 1; i++) md = Math.max(md, Math.abs((pts[i].x - p0.x) * dy - (pts[i].y - p0.y) * dx) / L);
+                if (md < Math.sqrt(err) * 1.6 || md < L * 0.012) return [[p0, add(p0, mul({ x: dx, y: dy }, 1 / 3)), add(p0, mul({ x: dx, y: dy }, 2 / 3)), p1]];
+            }
+        }
         const look = (i, dir) => { const j = Math.max(0, Math.min(n - 1, i + dir * Math.min(4, n - 1))); return unit(sub(pts[j], pts[i])); };
         const t1 = t1o || look(0, 1), t2 = t2o || mul(look(n - 1, -1), 1);
         const out = [];
@@ -200,7 +209,7 @@
         const n = pts.length;
         // corners: the outline turns sharply
         const corner = new Array(n).fill(false);
-        const CORNER = Math.cos((50 * Math.PI) / 180);
+        const CORNER = Math.cos((38 * Math.PI) / 180);
         for (let i = 0; i < n; i++) {
             const p = pts[(i + n - 1) % n], c = pts[i], q = pts[(i + 1) % n];
             const v1 = sub(c, p), v2 = sub(q, c);
@@ -264,7 +273,7 @@
         try { if (document.fonts && document.fonts.load) await document.fonts.load(PL.fontCss(e), String(e.text || 'A')); } catch (x) { /* the font may still be loading */ }
         var M = await maskOf(e), loops = traceLoops(M.a, M.W, M.H);
         if (!loops.length) throw new Error('Nothing could be traced from that text!');
-        var eps = 0.45 * Math.max(1, M.k / 8), err = 1.1 * Math.max(1, M.k / 8), rad = ((e.rot || 0) * Math.PI) / 180, cs = Math.cos(rad), sn = Math.sin(rad), cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+        var gs = Math.max(1, (e.size || 24) * M.k / 220), eps = 0.9 * gs, err = 1.4 * gs, rad = ((e.rot || 0) * Math.PI) / 180, cs = Math.cos(rad), sn = Math.sin(rad), cx = e.x + e.w / 2, cy = e.y + e.h / 2;
         var place = function (p) {   // raster pixel -> the text's own box -> the page (with the text's rotation baked in)
             var x = e.x + p.x / M.k - M.pad, y = e.y + p.y / M.k - M.pad;
             if (rad) { var dx = x - cx, dy = y - cy; x = cx + dx * cs - dy * sn; y = cy + dx * sn + dy * cs; }

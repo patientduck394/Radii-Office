@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '926af529009d';
+const VERSION = '1ea82d1abc3b';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","09d934d3f8"],
@@ -692,7 +692,7 @@ const CORE = [["/","09d934d3f8"],
   ["/pally/svgexport.js?v=2","aec455bf6e"],
   ["/pally/svgimport.js?v=2","bc196e89bf"],
   ["/pally/templates.js?v=2","54ae7ca07d"],
-  ["/pally/texttopath.js?v=1","30fa49dad0"],
+  ["/pally/texttopath.js?v=1","0c601dcfee"],
   ["/pally/themes.css?v=20261210f","a3e9aa52e3"],
   ["/pally/themes.js?v=20261210f","8706956e01"],
   ["/pally/tools.js?v=20261212a","ccd977c3a7"],
@@ -734,7 +734,7 @@ const CORE = [["/","09d934d3f8"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
   ["/pluginscript.js?v=1","be832c988f"],
-  ["/plume/Plume.zip","5122e0eb15"],
+  ["/plume/Plume.zip","4418f9b008"],
   ["/poolside-site.css?v=20261208t","dd16f2faeb"],
   ["/products.html","c4d4de024c"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],
