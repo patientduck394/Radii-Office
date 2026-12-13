@@ -19,25 +19,32 @@
     var ne = { id: PL.uid(), type: 'image', img: id, x: e.x, y: e.y, w: e.w, h: e.h, rot: e.rot || 0, flipX: !!e.flipX, flipY: !!e.flipY, opacity: e.opacity == null ? 1 : e.opacity, blend: e.blend || 'normal', radius: 0, filter: null, name: e.name || 'Picture', fxs: e.fxs || null, photo: e.photo || null };
     var p = pg(), at = p.els.indexOf(e); p.els[at] = ne; P.drawPage(); P.select([ne.id]); return ne;
   }
+  // the shape drawn on its own (no effects, no photo settings, no retouch), as a picture the brushes can start from
+  async function baseSnapshot(e) {
+    var sc = Math.min(2, 2600 / Math.max(e.w, e.h, 1)), base = Object.assign({}, e, { x: 0, y: 0, rot: 0, flipX: false, flipY: false, opacity: 1, blend: 'normal', fxs: null, photo: null, retouch: null, shadow: null, blur: 0, hidden: false });
+    var cv = await PL.renderPage({ w: Math.max(1, Math.round(e.w)), h: Math.max(1, Math.round(e.h)), bg: { t: 'solid', c: 'rgba(0,0,0,0)' }, els: [base] }, sc, function (k) { return P.IMG()[k && k.img ? k.img : k]; });
+    return cv.toDataURL('image/png');
+  }
   async function start(tool) {
     if (S) { setTool(tool); return; }
     var e = X.sels()[0]; if (!e) { X.toast('Pick a picture, shape or path first!'); return; } if (e.type === 'text' || e.type === 'adjust' || e.type === 'group') { X.toast(e.type === 'text' ? 'Turn text into a path first (Text to path), then retouch it!' : 'Pick a picture, shape or path!'); return; }
-    if (e.type !== 'image' || e.slice) { X.toast('Turning it into a picture so the brushes can paint on it...'); e = await rasterize(e); }
-    var src = P.IMG()[e.img] || e.src; if (!src) { X.toast('That picture has nothing to paint on.'); return; }
+    var vector = e.type !== 'image';   // a shape, path or chip stays what it is: the painting becomes a retouch effect on it
+    if (e.type === 'image' && e.slice) { X.toast('Turning it into a picture so the brushes can paint on it...'); e = await rasterize(e); }
+    var src = vector ? (e.retouch && e.retouch.img ? P.IMG()[e.retouch.img] : await baseSnapshot(e)) : (P.IMG()[e.img] || e.src); if (!src) { X.toast('That picture has nothing to paint on.'); return; }
     var im = await loadImage(src), k = Math.min(1, 3000 / Math.max(im.naturalWidth, im.naturalHeight)), W = Math.max(1, Math.round(im.naturalWidth * k)), H = Math.max(1, Math.round(im.naturalHeight * k));
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0, W, H);
     var img = cx.getImageData(0, 0, W, H);
-    S = { e: e, cv: cv, cx: cx, img: img, buf: img.data, W: W, H: H, undo: [], tool: tool || 'dodge', size: 40, hard: 0.5, str: 0.5, src: null, down: false, last: null, node: null, carry: null };
+    S = { e: e, cv: cv, cx: cx, img: img, buf: img.data, W: W, H: H, undo: [], tool: tool || 'dodge', size: 40, hard: 0.5, str: 0.5, src: null, down: false, last: null, node: null, carry: null, vector: vector };
     var node = document.querySelector('#els [data-id="' + e.id + '"]'); S.node = node;
-    if (node) { S.ov = document.createElement('canvas'); S.ov.width = W; S.ov.height = H; S.ov.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:' + (e.radius || 0) + 'px'; S.ov.getContext('2d').drawImage(cv, 0, 0); node.appendChild(S.ov); var ni = node.querySelector('img'); if (ni) ni.style.visibility = 'hidden'; }
+    if (node) { S.ov = document.createElement('canvas'); S.ov.width = W; S.ov.height = H; S.ov.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:' + (e.radius || 0) + 'px'; S.ov.getContext('2d').drawImage(cv, 0, 0); node.appendChild(S.ov); [].slice.call(node.children).forEach(function (c) { if (c !== S.ov) { c.dataset.rtv = c.style.visibility || '-'; c.style.visibility = 'hidden'; } }); }
     buildBar(); document.addEventListener('pointerdown', down, true); document.addEventListener('pointermove', move, true); document.addEventListener('pointerup', up, true); document.addEventListener('keydown', keys, true);
     document.body.classList.add('retouching');
   }
   function end(keep) {
     if (!S) return; var s = S; S = null;
     document.removeEventListener('pointerdown', down, true); document.removeEventListener('pointermove', move, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('keydown', keys, true);
-    document.body.classList.remove('retouching'); if (s.bar) s.bar.remove(); if (s.ring) s.ring.remove(); if (s.ov) s.ov.remove(); var ni = s.node && s.node.querySelector('img'); if (ni) ni.style.visibility = '';
-    if (keep && s.undo.length) { s.cx.putImageData(s.img, 0, 0); var id = PL.uid(), url = s.cv.toDataURL('image/png'); P.IMG()[id] = url; PL.loadImg(id, url); var keepOrig = s.e.orig || s.e.img; s.e.img = id; s.e.orig = keepOrig; delete s.e.src; P.drawPage(); P.select([s.e.id]); P.commit(); X.toast('Retouch kept!'); }
+    document.body.classList.remove('retouching'); if (s.bar) s.bar.remove(); if (s.ring) s.ring.remove(); if (s.ov) s.ov.remove(); if (s.node) [].slice.call(s.node.children).forEach(function (c) { if (c.dataset && c.dataset.rtv != null) { c.style.visibility = c.dataset.rtv === '-' ? '' : c.dataset.rtv; delete c.dataset.rtv; } });
+    if (keep && s.undo.length) { s.cx.putImageData(s.img, 0, 0); var id = PL.uid(), url = s.cv.toDataURL('image/png'); P.IMG()[id] = url; PL.loadImg(id, url); if (s.vector) { s.e.retouch = { img: id }; P.drawPage(); P.select([s.e.id]); P.commit(); X.toast('Retouch kept! The shape is still a shape. Remove the retouch from the bar any time.'); } else { var keepOrig = s.e.orig || s.e.img; s.e.img = id; s.e.orig = keepOrig; delete s.e.src; P.drawPage(); P.select([s.e.id]); P.commit(); X.toast('Retouch kept!'); } }
     else { P.drawPage(); P.select([s.e.id]); }
   }
 
@@ -46,11 +53,12 @@
     var bar = el('div', 'rt-bar'); S.bar = bar;
     bar.innerHTML = '<div class="rt-tools">' + TOOLS.map(function (t) { return '<button type="button" data-t="' + t[0] + '" title="' + t[2] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<label>Size<input type="range" id="rtsz" min="4" max="240" value="' + S.size + '"><output id="rtszo"></output></label><label>Hardness<input type="range" id="rthd" min="0" max="100" value="' + Math.round(S.hard * 100) + '"></label><label>Strength<input type="range" id="rtst" min="2" max="100" value="' + Math.round(S.str * 100) + '"></label>' +
-      '<div class="rt-acts"><button type="button" id="rtundo">Undo stroke</button><button type="button" id="rtcancel">Cancel</button><button type="button" class="pri" id="rtdone">Done</button></div><p class="rt-hint" id="rthint"></p>';
+      '<div class="rt-acts">' + (S.vector && S.e.retouch ? '<button type="button" id="rtremove" title="Take the retouch off. The shape stays a shape.">Remove retouch</button>' : '') + '<button type="button" id="rtundo">Undo stroke</button><button type="button" id="rtcancel">Cancel</button><button type="button" class="pri" id="rtdone">Done</button></div><p class="rt-hint" id="rthint"></p>';
     document.body.appendChild(bar); setTool(S.tool);
     bar.querySelector('.rt-tools').onclick = function (ev) { var b = ev.target.closest('button'); if (b) setTool(b.dataset.t); };
     var sz = bar.querySelector('#rtsz'), szo = bar.querySelector('#rtszo'); var upd = function () { S.size = +sz.value; szo.textContent = S.size; S.ring && ringSize(); }; sz.oninput = upd; upd();
     bar.querySelector('#rthd').oninput = function (e) { S.hard = e.target.value / 100; }; bar.querySelector('#rtst').oninput = function (e) { S.str = e.target.value / 100; };
+    var rm = bar.querySelector('#rtremove'); if (rm) rm.onclick = function () { var e = S.e; end(false); delete e.retouch; P.drawPage(); P.select([e.id]); P.commit(); X.toast('Retouch removed!'); };
     bar.querySelector('#rtundo').onclick = undo; bar.querySelector('#rtcancel').onclick = function () { end(false); }; bar.querySelector('#rtdone').onclick = function () { end(true); };
     S.ring = el('div', 'rt-ring'); document.body.appendChild(S.ring);
   }
