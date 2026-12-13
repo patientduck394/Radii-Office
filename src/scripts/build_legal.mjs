@@ -73,10 +73,10 @@ function terms(p) {
   let n = 0, out = '';
   out += sec(++n, 'Who we are and what this is', '<p>' + p.name + ' (the "Service") is ' + p.what + '. It is a Radii Office product, offered at ' + p.host + '. In these Terms, "we", "us" and "our" mean the Radii Office project that runs the Service, and "you" means anyone who uses it.</p>');
   out += sec(++n, 'Agreeing to these Terms', '<p>By using the Service you agree to these Terms, the <a href="/privacy">Privacy Policy</a> and the <a href="/rules">Community Rules</a>. If you do not agree, please do not use the Service. If you use it for an organization, you confirm you may accept these Terms for that organization.</p>');
-  out += sec(++n, 'Who can use it', '<p>You must be at least 13 years old (or the minimum age in your country to use online services, if higher). If you are under 18, you should have a parent or guardian\'s permission. You must not use the Service if you have been banned from it.</p>');
   if (p.name !== 'Pally') out += sec(++n, 'Your account', '<p>Give accurate details, keep your password and tokens secret, and tell us if you think someone else has used your account. You are responsible for what happens under your account. You may not sell, share or transfer your account, or pretend to be someone else.</p>');
   p.extra_terms.forEach((x) => { out += sec(++n, x[0], '<p>' + x[1] + '</p>'); });
-  out += sec(++n, 'What you may not do', '<p>Follow the <a href="/rules">Community Rules</a>. In short: do not break the law, harm or harass people, post illegal or abusive content, spread malware, attack or overload the Service, probe it for weaknesses outside of responsible reporting, scrape or copy it at scale, or get around limits, bans or permissions.</p>');
+  if (p.name === 'Pally') out += sec(++n, 'Using Pally with other people', '<p>What you make on your own, on your own device, is yours to do as you like, apart from the law. When you collaborate live with someone else, another person is involved, so the <a href="/rules">Collaboration Guidelines</a> apply. They are strong suggestions, not strict rules, although we may remove a shared design or end a live room if something is clearly harmful or illegal, and we may limit abuse of the Service (for example flooding it).</p>');
+  else out += sec(++n, 'What you may not do', '<p>Follow the <a href="/rules">Community Rules</a>. In short: do not break the law, harm or harass people, post illegal or abusive content, spread malware, attack or overload the Service, probe it for weaknesses outside of responsible reporting, scrape or copy it at scale, or get around limits, bans or permissions.</p>');
   out += sec(++n, 'Your content and ownership', '<p>You keep the rights to what you create and post. You give us a worldwide, non-exclusive, royalty-free permission to host, store, copy, process and display your content as needed to run the Service and to show it to the people you chose to share it with. This permission ends when you delete the content or the account, except for copies kept for a short time in backups and for the records described in the Privacy Policy. You promise you have the right to post what you post. The Radii Office software and name, and the Service as a whole, belong to their respective owners and licensors; free software parts keep their own open licenses.</p>');
   out += sec(++n, 'Copyright and reports', '<p>If you believe something on the Service infringes your rights or breaks these Terms, tell us through <a href="' + CONTACT + '">our contact page</a> with enough detail to find it. We may remove content and may close accounts of people who repeatedly infringe.</p>');
   out += sec(++n, 'Changes, downtime and ending', '<p>We may change, pause or end parts of the Service. We try to give notice of big changes. We may suspend or end your access if you break these Terms or if we must by law. You may stop using the Service at any time and delete your account as described in <a href="/data">Your data and deleting it</a>.</p>');
@@ -103,7 +103,16 @@ function privacy(p) {
   return out;
 }
 
+function pallyRules() {
+  let out = '<p>Pally is a place to make things, and most of it is just you and your own designs, where there is nobody else to affect. These guidelines are only about <b>live collaboration and shared designs</b>, because that is where another person is involved. They are <b>strong suggestions, not strict rules</b>: we trust you to use good judgment.</p>';
+  out += sec(1, 'When you collaborate', li(['Be kind to the people in the room. Do not harass, bully or threaten them.', 'Do not draw or write hateful, sexually exploitative or illegal material in a shared design. Anything involving children being harmed is never okay.', 'Do not share other people\'s private information, or work you have no right to share.', 'Do not impersonate someone else in a shared design, or use a shared design to scam or deceive people.', 'Do not flood a room with junk, or try to break or overload the live service.', 'Only share a view link of something you are happy for everyone with the link to see.']));
+  out += sec(2, 'Not in collaboration', '<p>Designs that stay on your own device, or that you only share with yourself, are not covered by these guidelines. We do not look at them, and the guidelines do not tell you what to make. The law, and the <a href="/terms">Terms</a>, still apply.</p>');
+  out += sec(3, 'If something goes wrong', '<p>Most problems can be fixed by talking, leaving the room or stopping the share. If a shared design or live room is clearly harmful or illegal, or someone keeps abusing the service, we may remove it or limit access to it. You can tell us at <a href="' + CONTACT + '">' + CONTACT.replace('https://', '') + '</a> with the link, and if you think we made a mistake, say so and we will take another look.</p>');
+  return out;
+}
+
 function rules(p) {
+  if (p.name === 'Pally') return pallyRules();
   const base = ['Be kind. No harassment, bullying, threats, hate or targeting of people for who they are.', 'No illegal content or activity, and no content that sexually exploits or endangers children. This is reported and permanently banned.', 'No graphic violence, or sexual content that is not clearly labeled and allowed where you post it.', 'No spam, scams, phishing, fake giveaways or impersonation of people or organizations.', 'Respect privacy. Do not share other people\'s private information (doxxing), or content you have no right to share.', 'Respect other people\'s work. Do not post material that infringes copyright or trademarks.', 'No malware, and no attacks on the Service or other people\'s devices. Report security issues to us instead of exploiting them.', 'Do not get around bans, limits, permissions or moderation.'];
   const extra = {
     phosphor: ['Follow your server\'s own rules too. Moderators can remove content and members from their server.', 'Do not mass-message, raid or flood channels, and do not use Apps (bots) to do it.', 'Keep Apps honest: say what they do, only ask for the permissions they need, and never collect people\'s data secretly.', 'Mark or avoid sensitive topics where they are not welcome. Use report and block tools when something bothers you.'],
@@ -135,9 +144,9 @@ function data(p) {
 const PAGES = { terms: ['Terms of Service', terms], privacy: ['Privacy Policy', privacy], rules: ['Community Rules', rules], cookies: ['Cookies and Storage', cookies], data: ['Your Data and Deleting It', data] };
 
 function page(p, key) {
-  const [title, fn] = PAGES[key];
-  const nav = Object.keys(PAGES).map((k) => '<a href="/' + k + '"' + (k === key ? ' aria-current="page"' : '') + '>' + PAGES[k][0] + '</a>').join('');
-  return `<!doctype html>
+  const [title0, fn] = PAGES[key]; const title = key === 'rules' && p.name === 'Pally' ? 'Collaboration Guidelines' : title0;
+  const nav = Object.keys(PAGES).map((k) => '<a href="/' + k + '"' + (k === key ? ' aria-current="page"' : '') + '>' + (k === 'rules' && p.name === 'Pally' ? 'Collaboration Guidelines' : PAGES[k][0]) + '</a>').join('');
+  const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · ${p.name}</title>
 <meta name="description" content="${esc(title)} for ${p.name}, a Radii Office product.">
@@ -177,6 +186,7 @@ ${fn(p)}
 <footer><div class="wrap"><span>${p.name} is a Radii Office product.</span><a href="https://radii-office.com/">Radii Office</a><a href="${CONTACT}">Contact</a></div></footer>
 </body></html>
 `;
+  return p.name === 'Pally' ? html.replace(/Community Rules/g, 'Collaboration Guidelines').replace('and the <a href="/rules">Collaboration Guidelines</a>. If you do not agree', 'and the <a href="/rules">Collaboration Guidelines</a> (strong suggestions for live collaboration). If you do not agree') : html;
 }
 
 for (const [k, p] of Object.entries(P)) {
