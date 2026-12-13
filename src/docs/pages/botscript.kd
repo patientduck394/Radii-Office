@@ -77,6 +77,20 @@ save_design(d, "poster")                  # keeps it in the app's own Pally
 
 `load_design` never changes the original: the app edits its own copy. A Pally link must be written in the script or sent in the message. `send_design` posts a **picture** (PNG) of the design, drawn by Pally itself, so effects and fonts look the same as in Pally. With `mode="link"` it makes a **permanent** view link that nobody can switch off instead. If a picture ever cannot be drawn, the link is sent so nothing is lost. Designs an app keeps appear in its editor with a **Get a link** button.
 
+## Games can control an app
+
+A game on **Hyperplay** can send an app commands, and the app can tell the game what happened. In the app's script, answer a command with a `@game` handler:
+
+```python
+@game("feed")
+def feed(cmd):
+    send("Thanks for the " + cmd.args["food"] + ", " + cmd.player + "!", channel="general")
+    emit("fed", {"food": cmd.args["food"]})      # tells every game that is listening
+    respond({"mood": "happy"})                    # answers the game that sent the command
+```
+
+`cmd` has `name`, `args` (what the game sent), `game` and `player`. `@on("game")` catches every command. Open the app in **Apps** and press **Let games control this app** to make its secret key (shown once; make a new one any time, and turn game control off whenever you like). The game's owner connects the app in the Hyperplay Studio (Bots) with the app number, the server number and the key. A game can only send the commands the owner allows, and the app can only do what it was allowed in the server, so a game never gets more power than the app already had.
+
 ## Limits
 
 An app script is at most 60,000 characters and a run is stopped after about 400,000 steps. An app remembers up to 100 things per server (4,000 characters each) and keeps up to 20 designs.
