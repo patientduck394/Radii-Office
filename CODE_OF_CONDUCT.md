@@ -1,128 +1,68 @@
-# Contributor Covenant Code of Conduct
+# Code of Conduct
 
-## Our Pledge
+## The short version
 
-We as members, contributors, and leaders pledge to make participation in our
-community a harassment-free experience for everyone, regardless of age, body
-size, neurodiversity, visible or invisible disability, ethnicity, sex characteristics, gender
-identity and expression, level of experience, education, socio-economic status,
-nationality, personal appearance, race, religion, or sexual identity
-and orientation.
+Be good to each other. Radii Office is made by people, for people. Everyone who shows up is welcome here, whether they came to use an app, report a bug, write code, fix a typo, chat in Phosphor or help a stranger with a spreadsheet.
 
-We pledge to act and interact in ways that contribute to an open, welcoming,
-diverse, inclusive, and healthy community.
+If you are ever unsure whether something is okay, picture the person on the other end reading it, and pick the kinder way.
 
-## Our Standards
+## What we hope for
 
-Examples of behavior that contributes to a positive environment for our
-community include:
+* Be kind and patient, especially with people who are new or who are still learning.
+* Assume good intentions, and ask a question before you assume something bad.
+* Explain things without making anyone feel small.
+* Disagree about ideas, not about people.
+* Give credit to the people whose work you build on.
+* Say sorry when you get it wrong, and then put it right.
+* Keep other people's private things private.
 
-* Demonstrating empathy and kindness toward other people
-* Being respectful of differing opinions, viewpoints, and experiences
-* Giving and gracefully accepting constructive feedback
-* Accepting responsibility and apologizing to those affected by our mistakes,
-  and learning from the experience
-* Focusing on what is best not just for us as individuals, but for the
-  overall community
+## What we will not accept
 
-Examples of unacceptable behavior include:
+* Harassment, bullying, intimidation or threats of any kind.
+* Putting people down for who they are, including their race, ethnicity, nationality, religion, gender, sexuality, disability, neurodiversity, body, age or background.
+* Sexual content or sexual attention that nobody asked for.
+* Sharing someone's private information or private pictures without their say-so.
+* Following someone around, or contacting them again and again after they asked you to stop.
+* Spam, scams, impersonation, or tricking people on purpose.
+* Encouraging anyone to hurt themselves or other people.
+* Flooding, raiding or wrecking a space, or breaking other people's work on purpose.
+* Getting back at someone because they made a report.
 
-* The use of sexualized language or imagery, and sexual attention or
-  advances of any kind
-* Trolling, insulting or derogatory comments, and personal or political attacks
-* Public or private harassment
-* Publishing others' private information, such as a physical or email
-  address, without their explicit permission
-* Other conduct which could reasonably be considered inappropriate in a
-  professional setting
+## Where this applies
 
-## Enforcement Responsibilities
+Everywhere the project lives: this website, the source code and its issues and discussions, the Phosphor servers we run, shared designs, documents and workspaces where people work together live, and any event or place where you speak for the project.
 
-Community leaders are responsible for clarifying and enforcing our standards of
-acceptable behavior and will take appropriate and fair corrective action in
-response to any behavior that they deem inappropriate, threatening, offensive,
-or harmful.
+People who run their own Phosphor server, Flowbin workspace or shared design may add rules of their own on top. They can only make things stricter, never looser.
 
-Community leaders have the right and responsibility to remove, edit, or reject
-comments, commits, code, wiki edits, issues, and other contributions that are
-not aligned to this Code of Conduct, and will communicate reasons for moderation
-decisions when appropriate.
+## Looking after each other
 
-## Scope
+If you see something that is not okay, you do not have to stay quiet. A calm word to the person, a kind message to whoever was hurt, or a report to us all help. You never have to confront anyone to be allowed to report.
 
-This Code of Conduct applies within all community spaces, and also applies when
-an individual is officially representing the community in public spaces.
-Examples of representing our community include using an official e-mail address,
-posting via an official social media account, or acting as an appointed
-representative at an online or offline event.
+## If something happens
 
-## Enforcement
+Tell us at [team@radii-office.com](mailto:team@radii-office.com). Say what happened, who was involved and where it was, and add links or screenshots if you have them. You can report something that happened to you or something you saw.
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-patientduck0394@gmail.com.
-All complaints will be reviewed and investigated promptly and fairly.
+Reports go to the maintainers. If a report is about a maintainer, say so, and that person will not see it or have a say in it. We keep reports private, and we only share what is needed to sort things out. Nobody is ever punished for making a report in good faith.
 
-All community leaders are obligated to respect the privacy and security of the
-reporter of any incident.
+## What we may do
 
-## Enforcement Guidelines
+We try to be fair and to fit the response to what happened. Depending on how serious it was and whether it keeps happening, we may:
 
-Community leaders will follow these Community Impact Guidelines in determining
-the consequences for any action they deem in violation of this Code of Conduct:
+* have a private word and ask for the behavior to stop,
+* ask you to edit or remove something,
+* mute you or give you a time-out in a space,
+* remove you from a space for a while, or for good,
+* stop accepting your contributions,
+* and, when someone is in danger or the law is involved, contact the authorities or the hosting provider.
 
-### 1. Correction
+We listen to everyone involved before we decide, whenever it is safe to do that.
 
-**Community Impact**: Use of inappropriate language or other behavior deemed
-unprofessional or unwelcome in the community.
+## If you think we got it wrong
 
-**Consequence**: A private, written warning from community leaders, providing
-clarity around the nature of the violation and an explanation of why the
-behavior was inappropriate. A public apology may be requested.
+Tell us. A different maintainer will take a fresh look and answer you. We would rather fix a mistake than defend it.
 
-### 2. Warning
+## About this text
 
-**Community Impact**: A violation through a single incident or series
-of actions.
+This Code of Conduct was written for Radii Office. We may improve it over time, and the page always shows the latest version.
 
-**Consequence**: A warning with consequences for continued behavior. No
-interaction with the people involved, including unsolicited interaction with
-those enforcing the Code of Conduct, for a specified period of time. This
-includes avoiding interactions in community spaces as well as external channels
-like social media. Violating these terms may lead to a temporary or
-permanent ban.
-
-### 3. Temporary Ban
-
-**Community Impact**: A serious violation of community standards, including
-sustained inappropriate behavior.
-
-**Consequence**: A temporary ban from any sort of interaction or public
-communication with the community for a specified period of time. No public or
-private interaction with the people involved, including unsolicited interaction
-with those enforcing the Code of Conduct, is allowed during this period.
-Violating these terms may lead to a permanent ban.
-
-### 4. Permanent Ban
-
-**Community Impact**: Demonstrating a pattern of violation of community
-standards, including sustained inappropriate behavior,  harassment of an
-individual, or aggression toward or disparagement of classes of individuals.
-
-**Consequence**: A permanent ban from any sort of public interaction within
-the community.
-
-## Attribution
-
-This Code of Conduct is adapted from the [Contributor Covenant][homepage],
-version 2.0, available at
-https://www.contributor-covenant.org/version/2/0/code_of_conduct.html.
-
-Community Impact Guidelines were inspired by [Mozilla's code of conduct
-enforcement ladder](https://github.com/mozilla/diversity).
-
-[homepage]: https://www.contributor-covenant.org
-
-For answers to common questions about this code of conduct, see the FAQ at
-https://www.contributor-covenant.org/faq. Translations are available at
-https://www.contributor-covenant.org/translations.
+It is released into the public domain (CC0). Copy it, change it and use it for your own project, with no credit needed.
