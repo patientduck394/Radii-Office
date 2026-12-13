@@ -3,10 +3,10 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '26e64bda30ff';
+const VERSION = '98aa05891b68';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
-const CORE = [["/","5ca112c431"],
+const CORE = [["/","8b9e58eb31"],
   ["/404.html","01a3fdf43d"],
   ["/LICENSE.txt","c79a9c86ed"],
   ["/about.html","dc535f50fb"],
@@ -434,7 +434,7 @@ const CORE = [["/","5ca112c431"],
   ["/imbuer/xl-nav.js?v=20261204b","ac4c001fbd"],
   ["/imbuer/xl-sql.js?v=20261204a","8e06af4e73"],
   ["/imbuer/xl.js?v=20261204b","e44c894353"],
-  ["/index.html","5ca112c431"],
+  ["/index.html","8b9e58eb31"],
   ["/inkpath/","909fca96fb"],
   ["/inkpath/animation.js?v=20261212d","c1b41975a3"],
   ["/inkpath/app.js?v=20261122a","7bb8a668f1"],
@@ -468,7 +468,7 @@ const CORE = [["/","5ca112c431"],
   ["/keydown-text.js?v=2","0d505cab1b"],
   ["/keydown-text.js?v=3","0d505cab1b"],
   ["/landing.css?v=20261213a","9298a089fe"],
-  ["/landing.js?v=20261213a","f31c58cc2d"],
+  ["/landing.js?v=20261213b","61d4f02b11"],
   ["/lib/lib.js?v=20261209r","62d1c5640d"],
   ["/logo-letter.png?v=20261208v","8ec14e7d83"],
   ["/logo-office.png?v=20261208v","4e2175312c"],

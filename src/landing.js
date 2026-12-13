@@ -22,7 +22,7 @@
   var sh = null, shBox = null;
   function shadow() {
     if (sh) return shBox; try { sh = outEl.attachShadow({ mode: 'open' }); } catch (e) { sh = false; return null; }
-    sh.innerHTML = '<link rel="stylesheet" href="/keydown.css"><style>:host{display:block}.lp-kdo{font:inherit;line-height:1.9;word-break:break-word}.lp-kdo em{color:inherit}</style><div class="lp-kdo"></div>'; shBox = sh.querySelector('.lp-kdo'); return shBox;
+    sh.innerHTML = '<link rel="stylesheet" href="/opendb/dark/keydown.css"><link rel="stylesheet" href="/opendb/dark/annotate-hl.css"><style>:host{display:block}.lp-kdo{font:inherit;line-height:1.9;word-break:break-word}.lp-kdo em{color:inherit}</style><div class="lp-kdo"></div>'; shBox = sh.querySelector('.lp-kdo'); return shBox;
   }
   function real(t) { try { return String(window.Keydown.render(t)); } catch (e) { return null; } }
   function render(t) {
