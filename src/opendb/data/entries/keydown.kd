@@ -7718,6 +7718,57 @@ A Bubble Chip cousin shaped like a luggage tag, with a little eyelet hole, in th
 
 
 
+
+## Aero Prism Capsule chips
+
+A glossy chip with its own colors: a glossy capsule with a glassy rim and a bright spectrum gradient! Written `#*;COLOR*;text*;`, in its own 20 colors:
+
+* `#*;1*;text*;` #*;1*;Bubblegum*;
+* `#*;2*;text*;` #*;2*;Peach*;
+* `#*;3*;text*;` #*;3*;Ruby*;
+* `#*;4*;text*;` #*;4*;Apricot*;
+* `#*;5*;text*;` #*;5*;Sunset*;
+* `#*;6*;text*;` #*;6*;Ember*;
+* `#*;7*;text*;` #*;7*;Volt*;
+* `#*;8*;text*;` #*;8*;Spring*;
+* `#*;9*;text*;` #*;9*;Seafoam*;
+* `#*;10*;text*;` #*;10*;Emerald*;
+* `#*;11*;text*;` #*;11*;Skyglass*;
+* `#*;12*;text*;` #*;12*;Ocean*;
+* `#*;13*;text*;` #*;13*;Dusk*;
+* `#*;14*;text*;` #*;14*;Lavender*;
+* `#*;15*;text*;` #*;15*;Neon Orchid*;
+* `#*;16*;text*;` #*;16*;Fuchsia*;
+* `#*;17*;text*;` #*;17*;Mist*;
+* `#*;18*;text*;` #*;18*;Pearl*;
+* `#*;19*;text*;` #*;19*;Steel*;
+* `#*;20*;text*;` #*;20*;Onyx*;
+
+## Aero Jelly Bubble chips
+
+A glossy chip with its own colors: a bright, airy jelly bubble with a white glassy rim and a glossy top! Written `#&;COLOR&;text&;`, in its own 20 colors:
+
+* `#&;R&;text&;` #&;R&;Rose&;
+* `#&;CR&;text&;` #&;CR&;Cherry&;
+* `#&;CO&;text&;` #&;CO&;Coral&;
+* `#&;O&;text&;` #&;O&;Tangerine&;
+* `#&;AM&;text&;` #&;AM&;Honey&;
+* `#&;Y&;text&;` #&;Y&;Sunbeam&;
+* `#&;V&;text&;` #&;V&;Volt&;
+* `#&;LM&;text&;` #&;LM&;Lime&;
+* `#&;M&;text&;` #&;M&;Mint&;
+* `#&;EM&;text&;` #&;EM&;Jade&;
+* `#&;T&;text&;` #&;T&;Lagoon&;
+* `#&;AQ&;text&;` #&;AQ&;Aqua&;
+* `#&;S&;text&;` #&;S&;Sky&;
+* `#&;B&;text&;` #&;B&;Breeze&;
+* `#&;IN&;text&;` #&;IN&;Periwinkle&;
+* `#&;PU&;text&;` #&;PU&;Orchid&;
+* `#&;MG&;text&;` #&;MG&;Berry&;
+* `#&;P&;text&;` #&;P&;Bubblegum&;
+* `#&;SL&;text&;` #&;SL&;Cloud&;
+* `#&;IC&;text&;` #&;IC&;Ice&;
+
 ## Gel Sweep chips
 
 A themeless gel chip with its own colors, beside Gel Bubble and Gel Orb: a Gel Bubble feel that fades sideways, with a thick colored cap on its left edge! Written `#];COLOR];text];`, in its own 16 colors:

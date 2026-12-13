@@ -27486,3 +27486,77 @@ mark.an-hl.an-s-pp {
     box-shadow: 0.13em 0.13em 0 var(--pp-1), 0.26em 0.26em 0 var(--pp-2);
     -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
+
+/* ===== AERO PRISM CAPSULE and AERO JELLY BUBBLE (supplied styles, unchanged) ===== */
+/* Base Aero Prism Capsule */
+.prism-cap {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.8), 0 3px 8px rgba(0, 0, 0, 0.2);
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    margin: 0 2px;
+    vertical-align: middle;
+}
+.pr-1  { background: linear-gradient(180deg, #ff7eb3, #ff758c); }
+.pr-2  { background: linear-gradient(180deg, #ff9a9e, #f6416c); }
+.pr-3  { background: linear-gradient(180deg, #ffb199, #ff0844); }
+.pr-4  { background: linear-gradient(180deg, #f6d365, #fda085); color: #451a03; text-shadow: none; }
+.pr-5  { background: linear-gradient(180deg, #ff9a44, #fc6076); }
+.pr-6  { background: linear-gradient(180deg, #f9d423, #ff4e50); }
+.pr-7  { background: linear-gradient(180deg, #F0FF00, #a3e635); color: #1a2e05; text-shadow: none; }
+.pr-8  { background: linear-gradient(180deg, #96e6a1, #2af598); color: #022c22; text-shadow: none; }
+.pr-9  { background: linear-gradient(180deg, #43e97b, #38f9d7); color: #022c22; text-shadow: none; }
+.pr-10 { background: linear-gradient(180deg, #0ba360, #3cba92); }
+.pr-11 { background: linear-gradient(180deg, #4facfe, #00f2fe); color: #082f49; text-shadow: none; }
+.pr-12 { background: linear-gradient(180deg, #00c6fb, #005bea); }
+.pr-13 { background: linear-gradient(180deg, #667eea, #764ba2); }
+.pr-14 { background: linear-gradient(180deg, #a18cd1, #fbc2eb); color: #2e1065; text-shadow: none; }
+.pr-15 { background: linear-gradient(180deg, #b721ff, #21d4fd); }
+.pr-16 { background: linear-gradient(180deg, #f093fb, #f5576c); }
+.pr-17 { background: linear-gradient(180deg, #e0c3fc, #8ec5fc); color: #1e1b4b; text-shadow: none; }
+.pr-18 { background: linear-gradient(180deg, #fdfbfb, #ebedee); color: #0f172a; text-shadow: none; }
+.pr-19 { background: linear-gradient(180deg, #868f96, #596164); }
+.pr-20 { background: linear-gradient(180deg, #434343, #000000); border-color: #94a3b8; }
+
+/* Base Aero Jelly Bubble (Bright, Airy & Glossy) */
+.jelly-bub {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 18px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  border: 2px solid #ffffff;
+  box-shadow: 
+    inset 0 6px 4px -2px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.4),
+    0 3px 8px rgba(56, 189, 248, 0.25);
+  margin: 0 2px;
+  vertical-align: middle;
+}
+.jb-R  { background: linear-gradient(180deg, #fecaca 0%, #f87171 100%); border-color: #fee2e2; }
+.jb-CR { background: linear-gradient(180deg, #fecdd3 0%, #fb7185 100%); border-color: #ffe4e6; }
+.jb-CO { background: linear-gradient(180deg, #fed7aa 0%, #fb923c 100%); border-color: #ffedd5; }
+.jb-O  { background: linear-gradient(180deg, #fde68a 0%, #f59e0b 100%); border-color: #fef3c7; color: #451a03; text-shadow: none; }
+.jb-AM { background: linear-gradient(180deg, #fef08a 0%, #fbbf24 100%); border-color: #fef9c3; color: #451a03; text-shadow: none; }
+.jb-Y  { background: linear-gradient(180deg, #fef9c3 0%, #facc15 100%); border-color: #ffffff; color: #451a03; text-shadow: none; }
+.jb-V  { background: linear-gradient(180deg, #f7fee7 0%, #F0FF00 100%); border-color: #ffffff; color: #1a2e05; text-shadow: none; }
+.jb-LM { background: linear-gradient(180deg, #ecfccb 0%, #a3e635 100%); border-color: #f7fee7; color: #1a2e05; text-shadow: none; }
+.jb-M  { background: linear-gradient(180deg, #d1fae5 0%, #6ee7b7 100%); border-color: #ecfdf5; color: #022c22; text-shadow: none; }
+.jb-EM { background: linear-gradient(180deg, #a7f3d0 0%, #34d399 100%); border-color: #d1fae5; color: #022c22; text-shadow: none; }
+.jb-T  { background: linear-gradient(180deg, #ccfbf1 0%, #2dd4bf 100%); border-color: #f0fdfa; color: #042f2e; text-shadow: none; }
+.jb-AQ { background: linear-gradient(180deg, #cffafe 0%, #22d3ee 100%); border-color: #ecfeff; color: #083344; text-shadow: none; }
+.jb-S  { background: linear-gradient(180deg, #e0f2fe 0%, #38bdf8 100%); border-color: #f0f9ff; color: #0c4a6e; text-shadow: none; }
+.jb-B  { background: linear-gradient(180deg, #dbeafe 0%, #60a5fa 100%); border-color: #eff6ff; }
+.jb-IN { background: linear-gradient(180deg, #e0e7ff 0%, #818cf8 100%); border-color: #eef2ff; }
+.jb-PU { background: linear-gradient(180deg, #f3e8ff 0%, #c084fc 100%); border-color: #faf5ff; }
+.jb-MG { background: linear-gradient(180deg, #fae8ff 0%, #e879f9 100%); border-color: #fdf4ff; }
+.jb-P  { background: linear-gradient(180deg, #fce7f3 0%, #f472b6 100%); border-color: #fdf2f8; }
+.jb-SL { background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%); border-color: #ffffff; color: #1e293b; text-shadow: none; }
+.jb-IC { background: linear-gradient(180deg, #f0f9ff 0%, #bae6fd 100%); border-color: #ffffff; color: #0369a1; text-shadow: none; }
