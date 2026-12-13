@@ -32,6 +32,7 @@
     function navBtn(icon, label, hash, key, extra) { const on = (key === 'home' && route.v === 'home') || route.v === key; return h('a', { class: 'nav' + (on ? ' on' : ''), href: hash, 'aria-current': on ? 'page' : null }, ico(icon), h('span', { text: label }), extra || null); }
     function newMenu(anchor, parent) {
         UI.menu(anchor, [
+            { label: 'New Pally design', icon: 'palette', onclick: () => UI.newDesign(parent, go) },
             { label: 'New page', icon: 'file-plus', onclick: () => { const p = FB.createPage({ parent }); editing[p.id] = true; if (parent) { expanded.add(parent); saveOpen(); } go('#/p/' + p.id); } },
             { label: 'New database', icon: 'table', onclick: () => { const d = FB.createDatabase({ parent, title: 'Untitled database', properties: [{ name: 'Status', type: 'status' }, { name: 'Date', type: 'date' }] }); if (parent) { expanded.add(parent); saveOpen(); } go('#/p/' + d.id); } },
             { label: 'Import files...', icon: 'upload', onclick: () => UI.importDialog(parent) },
@@ -207,6 +208,8 @@
         if (p.type === 'database') {
             el.append(UI.dbView(p.id, {}));
             const note = h('textarea', { class: 'dbnote', rows: 2, placeholder: 'Add a description (Keydown works)...', 'aria-label': 'Description' }); note.value = p.body || ''; note.addEventListener('input', () => { p.body = note.value; p.updated = Date.now(); FB.changed('quiet'); }); el.insertBefore(note, el.querySelector('.dbblock'));
+        } else if (p.type === 'design') {
+            el.append(UI.designPage(p));
         } else {
             const body = h('div', { class: 'pbody' });
             if (isEdit) body.append(editor(p)); else { renderBody(body, p); body.addEventListener('dblclick', (e) => { if (e.target.closest('a,input,button,.dbblock,select')) return; if (p.trashed) return; editing[p.id] = true; show(); }); body.addEventListener('click', (e) => { if (e.target.closest('.placeholder')) { editing[p.id] = true; show(); } }); }
@@ -215,7 +218,7 @@
             if (kids.length) el.append(h('section', { class: 'extra' }, h('h4', { text: 'Pages inside' }), h('div', { class: 'chips' }, kids.map((k) => h('a', { class: 'pchip', href: '#/p/' + k.id }, UI.pageIcon(k), k.title)))));
             if (back.length) el.append(h('section', { class: 'extra' }, h('h4', { text: 'Linked from' }), h('div', { class: 'chips' }, back.map((k) => h('a', { class: 'pchip', href: '#/p/' + k.id }, UI.pageIcon(k), k.title)))));
         }
-        if (p.type === 'page' && (FB.cloud.mode === 'cloud' || FB.commentsOf(p.id).length)) el.append(UI.commentsPanel(p.id));
+        if ((p.type === 'page' || p.type === 'design') && (FB.cloud.mode === 'cloud' || FB.commentsOf(p.id).length)) el.append(UI.commentsPanel(p.id));
         el.append(h('p', { class: 'muted sm stamp', text: (p.type === 'page' ? FB.pageStats(p).words + ' words · ' + FB.pageStats(p).minutes + ' min read · ' : '') + 'Edited ' + UI.ago(p.updated) + (p.by === 'ai' ? ' · made by the AI' : p.by === 'agent' ? ' · made by an agent' : '') }));
         const off = FB.subscribe((k, info) => { if (!el.isConnected) { off(); return; } if (k === 'restore' || (k === 'page-edit' && info === p.id && !el.contains(document.activeElement)) || (k === 'page-trash' && info === p.id)) { clearTimeout(el._t); el._t = setTimeout(() => { if (el.isConnected && route.v === 'page' && route.id === p.id) { if (!FB.get(p.id)) go('#/'); else show(); } }, 60); } });
         return el;

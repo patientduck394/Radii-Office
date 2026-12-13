@@ -12,6 +12,10 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var ws = null, role = '', you = '', link = null, people = [], last = null, applying = false, known = {}, poll = 0, curT = 0, retry = 0, cursors = {};
   var myName = ''; try { myName = localStorage.getItem('pally_name') || ''; } catch (e) { }
+  /* Embedded in another Radii app (Flowbin shows a live design inside a page): ?embed=1 hides the chrome that leaves the design, ?name= is who is working */
+  var QS = new URLSearchParams(location.search), EMBED = QS.get('embed') === '1';
+  if (QS.get('name')) myName = String(QS.get('name')).trim().slice(0, 24) || myName;
+  if (EMBED) document.documentElement.classList.add('embed');
 
   /* ----- what changed since last time: ops ----- */
   function metaOf(d) { var o = {}; Object.keys(d).forEach(function (k) { if (k !== 'pages' && k !== 'cur') o[k] = d[k]; }); return o; }

@@ -501,3 +501,7 @@ body.focusmode #side, body.focusmode .mobbar, body.focusmode .pbar, body.focusmo
 .tw-rh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .tw-note { margin: 8px 0 0; opacity: .85; } .tw-who { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; } .tw-warn { margin: 4px 0 10px; color: #facc15; font-size: 13px; }
 .tw-pick { max-height: 240px; overflow: auto; display: flex; flex-direction: column; gap: 2px; margin: 10px 0; } .tw-opt { display: flex; align-items: center; gap: 8px; padding: 6px 4px; cursor: pointer; border-radius: 8px; } .tw-opt:hover { background: rgba(127, 127, 127, .12); }
 .tw-rrow { text-decoration: none; color: inherit; }
+
+/* a live Pally design inside a page */
+.dz { display: flex; flex-direction: column; gap: 10px; } .dzbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .dzbar svg { width: 18px; height: 18px; }
+.dzf { width: 100%; height: calc(100vh - 250px); min-height: 520px; border: 1px solid var(--line, #3a3a3a); border-radius: 16px; background: #1d1d22; }
