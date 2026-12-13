@@ -12,6 +12,12 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var ws = null, role = '', you = '', link = null, people = [], last = null, applying = false, known = {}, poll = 0, curT = 0, retry = 0, cursors = {};
   var myName = ''; try { myName = localStorage.getItem('pally_name') || ''; } catch (e) { }
+  /* every design has its OWN links: pally_links maps a design's id to { id, edit, view } of its live copy, and one live room belongs to one design only */
+  var LINKS = {}; try { LINKS = JSON.parse(localStorage.getItem('pally_links') || '{}') || {}; } catch (e) { LINKS = {}; }
+  function saveLinks() { try { localStorage.setItem('pally_links', JSON.stringify(LINKS)); } catch (e) { /* fine */ } }
+  function remember(designId, l) { if (!designId || !l) return; LINKS[designId] = { id: l.id, edit: l.edit || null, view: l.view || null }; saveLinks(); }
+  function forget(designId) { if (designId && LINKS[designId]) { delete LINKS[designId]; saveLinks(); } }
+  var liveDesign = '';   // the design (its id in this browser) that the open room belongs to
   /* Embedded in another Radii app (Flowbin shows a live design inside a page): ?embed=1 hides the chrome that leaves the design, ?name= is who is working */
   var QS = new URLSearchParams(location.search), EMBED = QS.get('embed') === '1';
   if (QS.get('name')) myName = String(QS.get('name')).trim().slice(0, 24) || myName;
@@ -67,7 +73,7 @@
     s.onmessage = function (ev) {
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.t === 'init') {
-        opened = true; retry = 0; role = m.role; you = m.you; people = m.people || []; known = {}; Object.keys(m.IMG || {}).forEach(function (k) { known[k] = 1; });
+        opened = true; retry = 0; liveDesign = P.curId ? P.curId() : ''; if (link) { if (link.edit && !link.view && m.view) link.view = m.view; remember(liveDesign, link); } role = m.role; you = m.you; people = m.people || []; known = {}; Object.keys(m.IMG || {}).forEach(function (k) { known[k] = 1; });
         var d = m.doc; d.cur = 0; d.name = d.name || 'Shared design'; P.setDoc(d, m.IMG || {}); last = snapshot(P.doc());
         document.body.classList.add('live'); document.body.classList.toggle('viewonly', role !== 'edit'); drawPeople(); clearInterval(poll); poll = setInterval(tick, 250); toast(role === 'edit' ? 'You are live! Everyone with the link sees your changes!' : 'You are watching this design live!');
       } else if (m.t === 'ops') applyOps(m.ops);
@@ -93,7 +99,7 @@
 
   /* ----- leaving a shared design, and your name ----- */
   function left() {
-    var old = ws; link = null; role = ''; people = []; clearInterval(poll); ws = null; if (old) { try { old.close(); } catch (e) { } }
+    var old = ws; link = null; liveDesign = ''; role = ''; people = []; clearInterval(poll); ws = null; if (old) { try { old.close(); } catch (e) { } }
     document.body.classList.remove('live', 'viewonly'); Object.keys(cursors).forEach(function (t) { cursors[t].n.remove(); delete cursors[t]; }); drawPeople();
     try { if (/^#\/[dv]\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
   }
@@ -101,7 +107,7 @@
   function stopSharing(mode) {
     if (!link || !link.edit) { toast('Only the person with the edit link can stop sharing!'); return Promise.resolve(); }
     var del = mode === 'delete';
-    return fetch(CLOUD + '/api/stop', { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'pally' }, body: JSON.stringify({ id: link.id, key: link.edit, mode: del ? 'delete' : 'freeze' }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Failed'); return j; }); }).then(function () { left(); toast(del ? 'Deleted from the cloud! None of the links work anymore, and your design stays here!' : 'Editing is off. The view link keeps working forever, and your design stays here!'); }).catch(function (e) { toast(e.message || 'That did not work!'); });
+    return fetch(CLOUD + '/api/stop', { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'pally' }, body: JSON.stringify({ id: link.id, key: link.edit, mode: del ? 'delete' : 'freeze' }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Failed'); return j; }); }).then(function () { var dsn = liveDesign || (P.curId ? P.curId() : ''), vw = link && link.view; if (del) forget(dsn); else if (vw) { LINKS[dsn] = { id: link.id, edit: null, view: vw }; saveLinks(); } left(); toast(del ? 'Deleted from the cloud! None of the links work anymore, and your design stays here!' : 'Editing is off. The view link keeps working forever, and your design stays here!'); }).catch(function (e) { toast(e.message || 'That did not work!'); });
   }
   function rename(n) {
     n = (n || '').trim().slice(0, 24) || 'Guest'; myName = n; try { localStorage.setItem('pally_name', n); } catch (e) { }
@@ -129,13 +135,17 @@
         p.querySelectorAll('input[type=text]').forEach(function (i) { i.onfocus = function () { i.select(); }; });
       });
     }
+    var mine = P.curId ? P.curId() : '';
+    if (link && liveDesign && liveDesign !== mine) { left(); }   // a room of ANOTHER design must never be shown (or fed) for this one
     if (link && link.edit) { show(link); return; }
     if (link && role !== 'edit') { toast('You can watch this design but not share it!'); return; }
+    var kept = LINKS[mine];   // this design was shared before: its own links come back
+    if (kept && kept.edit) { askName().then(function () { link = { id: kept.id, key: kept.edit, edit: kept.edit, view: kept.view }; if (ON_CLOUD) { history.replaceState(null, '', '#/d/' + kept.id + '.' + kept.edit); connect(kept.id, kept.edit); show(link); } else { location.href = base() + '#/d/' + kept.id + '.' + kept.edit; } }); return; }
     askName().then(function () {
       var d = P.doc(); toast('Making a live copy...');
       var body = JSON.stringify({ doc: d, IMG: P.IMG() });
       fetch(CLOUD + '/api/new', { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'pally' }, body: body }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Failed'); return j; }); }).then(function (j) {
-        link = { id: j.id, key: j.edit, edit: j.edit, view: j.view };
+        link = { id: j.id, key: j.edit, edit: j.edit, view: j.view }; remember(mine, link);
         if (ON_CLOUD) { history.replaceState(null, '', '#/d/' + j.id + '.' + j.edit); connect(j.id, j.edit); show(link); } else { location.href = base() + '#/d/' + j.id + '.' + j.edit; }
       }).catch(function (e) { toast(e.message || 'That did not work!'); });
     });
@@ -183,7 +193,7 @@
       if (pg) pg.style.width = Math.round((i - 1) / items.length * 100) + '%'; if (now) now.textContent = 'Sharing ' + (it.name || 'a design') + ' (' + i + ' of ' + items.length + ')';
       fetch(CLOUD + '/api/new', { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'pally' }, body: JSON.stringify({ doc: it.doc, IMG: it.IMG || {} }) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Failed'); return j; }); })
-        .then(function (j) { results.push({ id: it.id, name: it.name || 'Untitled design', link: { id: j.id, edit: j.edit, view: j.view } }); next(); })
+        .then(function (j) { remember(it.id, { id: j.id, edit: j.edit, view: j.view }); results.push({ id: it.id, name: it.name || 'Untitled design', link: { id: j.id, edit: j.edit, view: j.view } }); next(); })
         .catch(function (e) { results.push({ id: it.id, name: it.name || 'Untitled design', link: null, error: e.message }); next(); });
     }
     next();
@@ -198,6 +208,13 @@
     var pl = el('div', 'pplive'); pl.id = 'pplive'; if (top && dl) { top.insertBefore(pl, dl); top.insertBefore(b, dl); }
   }
   window.addEventListener('hashchange', fromHash);
+  /* another design was opened (from Home, New, a file...): the live room stays with ITS design, and the newly opened design brings its own links back (and its own live room) */
+  window.addEventListener('pally-design', function (ev) {
+    var id = ev.detail && ev.detail.id; if (!id) return;
+    if (ws && liveDesign && id !== liveDesign) left();
+    var kept = LINKS[id];
+    if (kept && !ws && !link && (kept.edit || kept.view)) { var key = kept.edit || kept.view; link = { id: kept.id, key: key, edit: kept.edit || null, view: kept.view || null }; askName().then(function () { if (link && link.id === kept.id) connect(kept.id, key); }); }
+  });
   setTimeout(fromHash, 60);
     window.PallyLive = { share: share, shareMany: shareMany, stop: stopSharing, rename: rename, namePanel: namePanel, isShared: function () { return !!(link && link.edit); } };
 })();

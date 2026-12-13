@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '1d6dd943e93c';
+const VERSION = '15ca33c5bc5c';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","435cf80caa"],
@@ -659,17 +659,17 @@ const CORE = [["/","435cf80caa"],
   ["/overshare-link.js?v=20261206g","b3eae47c1c"],
   ["/palette/","982f25b00b"],
   ["/palette/index.html","982f25b00b"],
-  ["/pally/","935f4538b6"],
+  ["/pally/","429cb6cbe1"],
   ["/pally/adjust.js?v=20261209zzzzz","6977271611"],
   ["/pally/affinity.js?v=20261210b","6a79a35d32"],
-  ["/pally/app.js?v=20261212a","2390d84102"],
+  ["/pally/app.js?v=20261213a","8cedc4ce1e"],
   ["/pally/apple-touch-icon.png","085b445072"],
   ["/pally/bgremove.js?v=1","f4730ed5d3"],
   ["/pally/boolean.js?v=1","f11b57781e"],
   ["/pally/bun-white.svg","94b62dfbd3"],
   ["/pally/camera.js?v=20261210ad","43e53bb020"],
   ["/pally/chip.js?v=6","8ad3a2006d"],
-  ["/pally/collab.js?v=20261210aa","f28d9353b6"],
+  ["/pally/collab.js?v=20261213a","a5863ff38b"],
   ["/pally/colorpick.js?v=20261209z","8767d12801"],
   ["/pally/command.js?v=20261210ai","060435756e"],
   ["/pally/create.js?v=3","d11b17a344"],
@@ -679,7 +679,7 @@ const CORE = [["/","435cf80caa"],
   ["/pally/favicon.svg?v=3","337ee98af0"],
   ["/pally/figma.js?v=20261210ae","b1fcb3d6d1"],
   ["/pally/fx.js?v=20261209j","76acf94959"],
-  ["/pally/index.html","935f4538b6"],
+  ["/pally/index.html","429cb6cbe1"],
   ["/pally/inspector.js?v=20261210aq","30b1c41968"],
   ["/pally/isolate.js?v=2","cba12317ba"],
   ["/pally/kdchip.js?v=24","8847d7bc91"],
