@@ -14,7 +14,7 @@
     zoomIn: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8.5v5M8.5 11h5"/>', zoomOut: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', shadow: '<rect x="5" y="5" width="11" height="11" rx="3"/><path d="M9 19h9a2 2 0 0 0 2-2V8"/>', sliders: '<path d="M5 8h9M18 8h1M5 16h1M10 16h9"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>', align: '<path d="M4 4v16M8 7h12M8 13h7"/>', pos: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>', opacity: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>', stroke: '<rect x="5" y="5" width="14" height="14" rx="4" stroke-dasharray="3 3"/>', gradient: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><g fill="currentColor" stroke="none"><circle cx="8" cy="8" r=".7"/><circle cx="12" cy="8" r="1"/><circle cx="16" cy="8" r="1.3"/><circle cx="8" cy="12" r="1"/><circle cx="12" cy="12" r="1.35"/><circle cx="16" cy="12" r="1.7"/><circle cx="8" cy="16" r="1.3"/><circle cx="12" cy="16" r="1.7"/><circle cx="16" cy="16" r="2.1"/></g>', gradpattern: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M3.5 15.5l12-12M8.5 20.5l12-12M13 20.5l7.500-7.500" opacity=".7"/>', gradradial: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.4" opacity=".6"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>', gradlinear: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 20l9-16M12.5 20l6.5-12" opacity=".55"/><path d="M5 14.5l5-9" opacity=".3"/>', radius: '<path d="M5 19V9a4 4 0 0 1 4-4h10"/>'
   };
   // Vadivam icons where the set has one, Pally's own small drawings for the rest
-  var VMAP = { nofill: 'ban', present: 'presentation', camera: 'camera', heart: 'heart', image: 'image', spline: 'spline', magnet: 'magnet', pointer: 'pointer', users: 'users', home: 'house', search: 'search', fontA: 'type', undo: 'undo', redo: 'redo', open: 'folder', download: 'download', templates: 'layout-grid', elements: 'shapes', text: 'type', upload: 'upload', bg: 'palette', layers: 'layers', plus: 'plus', trash: 'trash', copy: 'copy', lock: 'lock', unlock: 'lock-open', eye: 'eye', cutout: 'scissors', restore: 'undo', size: 'expand', shadow: 'droplets', opacity: 'droplet', sliders: 'settings', radius: 'square', close: 'x', kd: 'code', italic: 'italic', underline: 'underline', bold: 'bold', pos: 'move', stroke: 'pen', up: 'arrow-up', down: 'arrow-down', fx: 'sparkles', group: 'boxes', ungroup: 'ungroup', pickColor: 'pipette' };
+  var VMAP = { check: 'check', nofill: 'ban', present: 'presentation', camera: 'camera', heart: 'heart', image: 'image', spline: 'spline', magnet: 'magnet', pointer: 'pointer', users: 'users', home: 'house', search: 'search', fontA: 'type', undo: 'undo', redo: 'redo', open: 'folder', download: 'download', templates: 'layout-grid', elements: 'shapes', text: 'type', upload: 'upload', bg: 'palette', layers: 'layers', plus: 'plus', trash: 'trash', copy: 'copy', lock: 'lock', unlock: 'lock-open', eye: 'eye', cutout: 'scissors', restore: 'undo', size: 'expand', shadow: 'droplets', opacity: 'droplet', sliders: 'settings', radius: 'square', close: 'x', kd: 'code', italic: 'italic', underline: 'underline', bold: 'bold', pos: 'move', stroke: 'pen', up: 'arrow-up', down: 'arrow-down', fx: 'sparkles', group: 'boxes', ungroup: 'ungroup', pickColor: 'pipette' };
   ICON.fx = ICON.fx || '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16v4M17 18h4"/>'; ICON.group = ICON.group || '<rect x="4" y="4" width="9" height="9" rx="2"/><rect x="11" y="11" width="9" height="9" rx="2"/>'; ICON.ungroup = ICON.ungroup || '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>';
   var ico = function (n) { var v = window.PHV_ALL && VMAP[n] && window.PHV_ALL[VMAP[n]]; return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (v ? 1.6 : 1.7) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (v || ICON[n] || '') + '</svg>'; };
   var hydrate = function (root) { [].forEach.call((root || document).querySelectorAll('[data-i]'), function (e) { if (!e.firstChild || e.dataset.done !== '1') { e.insertAdjacentHTML('afterbegin', ico(e.dataset.i)); e.dataset.done = '1'; } }); };
@@ -658,7 +658,7 @@
   window.Palette = { openDoc: function (d, img) { curId = PL.uid(); doc = d; IMG = img || {}; uploads = []; Object.keys(IMG).forEach(function (k) { PL.loadImg(k, IMG[k]); }); sel = []; hist = []; hpos = -1; $('title').value = doc.name || ''; hideHome(); commitAll(); fit(); }, setZoom: function (z) { setZoom(z); }, getZoom: function () { return Z; }, newWhiteboard: newWhiteboard, newSlides: newSlides, setDoc: function (d, img) { doc = d; IMG = img || {}; uploads = []; Object.keys(IMG).forEach(function (k) { PL.loadImg(k, IMG[k]); }); sel = []; hist = [snap()]; hpos = 0; $('title').value = doc.name || ''; hideHome(); renderAll(); fit(); }, redrawQuiet: function () { drawPage(); drawSel(); renderLayers(); drawPages(); }, doc: function () { return doc; }, IMG: function () { return IMG; }, sel: function () { return sel; }, select: function (ids) { sel = ids; drawSel(); drawBar(); renderLayers(); }, addText: addText, addShape: addShape, addEl: addEl, undo: undo, redo: redo, commit: commit, fit: fit, drawPage: drawPage, download: download, setProps: setProps, render: renderAll, applySize: applySize };
   // ---------- Home: the first screen (create, search, templates, your designs) ----------
   ICON.home = '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'; ICON.folder = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'; ICON.fontA = '<path d="M5 19l5-14 5 14M7 14h6M17 9h3M18.5 9v10"/>'; ICON.search = '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'; ICON.x = '<path d="M6 6l12 12M18 6L6 18"/>';
-  var homeView = 'home', homeQ = '', homeFresh = true;
+  var homeView = 'home', homeQ = '', homeFresh = true, homeSelecting = false, homeSel = {};
   function ago(t) { var s = Math.max(1, (Date.now() - t) / 1000); if (s < 60) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago'; return Math.round(s / 86400) + ' d ago'; }
   // a size tile: a detailed little picture of the design (see create.js), its name and its size
   var KIND_ICON = { ig: 'heart', igstory: 'heart', tiktok: 'heart', pin: 'heart', xpost: 'heart', fb: 'heart', fbcover: 'heart', yt: 'copy', ytbanner: 'copy', pres: 'present', photo: 'camera', poster: 'text', flyer: 'text', card: 'text', postcard: 'text', a4: 'text', resume: 'text', cover: 'text' };
@@ -691,12 +691,29 @@
   function designCard(d) {
     var c = el('div', 'dc'), b = el('button', 'dct'); b.type = 'button'; b.style.aspectRatio = '4/3';
     if (d.thumb) b.innerHTML = '<img alt="" src="' + d.thumb + '">'; else b.innerHTML = '<span class="dcn">' + esc((d.name || 'U').slice(0, 1).toUpperCase()) + '</span>';
-    b.addEventListener('click', async function () { await openDesign(d.id); hideHome(); setTimeout(fit, 30); });
+    var mark = null;
+    if (homeSelecting) { mark = el('span', 'dcsel', ico('check')); c.classList.toggle('picked', !!homeSel[d.id]); }
+    b.addEventListener('click', async function () {
+      if (homeSelecting) { homeSel[d.id] = !homeSel[d.id]; homeFresh = false; renderHome(); return; }
+      await openDesign(d.id); hideHome(); setTimeout(fit, 30);
+    });
     var x = el('button', 'dcx', ico('x')); x.type = 'button'; x.title = 'Delete this design'; x.addEventListener('click', async function (e) { e.stopPropagation(); if (confirm('Delete "' + (d.name || 'Untitled') + '"?')) { await deleteDesign(d.id); renderHome(); } });
-    c.appendChild(b); c.appendChild(x); c.appendChild(el('b', 'dcname', esc(d.name || 'Untitled design'))); c.appendChild(el('span', 'dcmeta', (d.wb ? 'Whiteboard' : d.sl ? 'Slides · ' + (d.pages || 1) : esc(d.w + ' x ' + d.h)) + ' · ' + ago(d.updated || Date.now()))); return c;
+    c.appendChild(b); if (mark) c.appendChild(mark); else c.appendChild(x); if (d.shared && !homeSelecting) c.appendChild(el('span', 'dcshared', 'Shared')); c.appendChild(el('b', 'dcname', esc(d.name || 'Untitled design'))); c.appendChild(el('span', 'dcmeta', (d.wb ? 'Whiteboard' : d.sl ? 'Slides · ' + (d.pages || 1) : esc(d.w + ' x ' + d.h)) + ' · ' + ago(d.updated || Date.now()))); return c;
   }
   function tplGrid(list) {
     var g = el('div', 'tg'); list.forEach(function (tp) { var s = PL.SIZES[tp[1]], b = el('button', 'tgt'); b.type = 'button'; b.title = tp[0]; var cv = document.createElement('canvas'); PL.renderPage(tp[2](s[1], s[2]), Math.min(220 / s[1], 220 / s[2]), function () { return null; }).then(function (c) { cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); }); b.appendChild(cv); var w = el('div', 'tgc'); w.appendChild(b); w.appendChild(el('b', 'dcname', esc(tp[0]))); b.addEventListener('click', function () { newDesign(s[1], s[2], tp); }); g.appendChild(w); }); return g;
+  }
+  // share several saved designs at once: each gets its own live copy, and every link ends up in one list
+  async function shareSelected(list) {
+    if (!window.PallyLive || !PallyLive.shareMany) { toast('Sharing is not ready yet.'); return; }
+    var items = [];
+    for (var i = 0; i < list.length; i++) { var raw = await kvGet('d:' + list[i].id); if (!raw) continue; var o = JSON.parse(raw); items.push({ id: list[i].id, name: o.doc.name || list[i].name || 'Untitled design', doc: Object.assign({}, o.doc, { cur: 0 }), IMG: o.IMG || {} }); }
+    if (!items.length) { toast('Those designs could not be found.'); return; }
+    PallyLive.shareMany(items, async function (results) {
+      results.forEach(function (r) { var e = designs.filter(function (x) { return x.id === r.id; })[0]; if (e && r.link) e.shared = { id: r.link.id, view: r.link.view, edit: r.link.edit, at: Date.now() }; });
+      try { await kvPut('designs', JSON.stringify(designs)); } catch (e) { }
+      homeSelecting = false; homeSel = {}; homeFresh = false; renderHome();
+    });
   }
   function renderHome() {
     var H = $('home'), q = homeQ.trim().toLowerCase(); H.innerHTML = '';
@@ -716,7 +733,16 @@
     var tabs = el('div', 'hrt'); [['recent', 'Open recent'], ['templates', 'Templates']].forEach(function (t) { var b = el('button', homeView === t[0] || (t[0] === 'recent' && homeView !== 'templates') ? 'on' : '', t[1]); b.type = 'button'; b.addEventListener('click', function () { homeView = t[0]; homeFresh = true; renderHome(); }); tabs.appendChild(b); }); head.appendChild(tabs);
     var mine = designs.slice().sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); }).filter(function (d) { return !q || (d.name || '').toLowerCase().indexOf(q) >= 0; });
     var tpls = PL.TEMPLATES.filter(function (t) { return !q || t[0].toLowerCase().indexOf(q) >= 0; });
-    var cnt = el('span', 'hrc', homeView === 'templates' ? tpls.length + ' templates' : mine.length + (mine.length === 1 ? ' design' : ' designs')); head.appendChild(cnt); right.appendChild(head);
+    var cnt = el('span', 'hrc', homeView === 'templates' ? tpls.length + ' templates' : mine.length + (mine.length === 1 ? ' design' : ' designs')); head.appendChild(cnt);
+    if (homeView !== 'templates' && mine.length) { var sbt = el('button', 'hsel' + (homeSelecting ? ' on' : ''), homeSelecting ? 'Done' : 'Select'); sbt.type = 'button'; sbt.title = 'Pick several designs to share at once'; sbt.addEventListener('click', function () { homeSelecting = !homeSelecting; homeSel = {}; homeFresh = false; renderHome(); }); head.appendChild(sbt); }
+    right.appendChild(head);
+    if (homeSelecting && homeView !== 'templates') {
+      var picked = mine.filter(function (d) { return homeSel[d.id]; }), bar = el('div', 'hselbar');
+      bar.appendChild(el('span', '', picked.length + ' selected'));
+      var all = el('button', '', picked.length === mine.length ? 'Select none' : 'Select all'); all.type = 'button'; all.addEventListener('click', function () { var on = picked.length !== mine.length; homeSel = {}; if (on) mine.forEach(function (d) { homeSel[d.id] = true; }); homeFresh = false; renderHome(); }); bar.appendChild(all);
+      var sh = el('button', 'go', 'Share ' + picked.length + (picked.length === 1 ? ' design' : ' designs')); sh.type = 'button'; sh.disabled = !picked.length; sh.addEventListener('click', function () { shareSelected(picked); }); bar.appendChild(sh);
+      right.appendChild(bar);
+    }
     var sb = el('label', 'hsrch hbl', ico('search')); sb.style.setProperty('--d', 2); var inp = el('input'); inp.type = 'search'; inp.placeholder = homeView === 'templates' ? 'Search templates' : 'Search recent files'; inp.value = homeQ; inp.setAttribute('aria-label', 'Search'); sb.appendChild(inp); right.appendChild(sb);
     inp.addEventListener('input', function () { homeQ = inp.value; var pos = inp.selectionStart; homeFresh = false; renderHome(); var n = $('home').querySelector('.hsrch input'); n.focus(); n.setSelectionRange(pos, pos); });
     var body = el('div', 'hgrid');

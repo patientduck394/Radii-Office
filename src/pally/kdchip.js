@@ -141,7 +141,12 @@
     if (!base) base = out.filter(function (p) { return p.type === 'shape'; })[0] || null;
     if (!fills.length && (drops.length || uniform)) base = mk(null);
     var innerHole = (w - bw[1] - bw[3] <= 0.6 && bw[1] + bw[3] > 0) || (h - bw[0] - bw[2] <= 0.6 && bw[0] + bw[2] > 0);
-    if (uniform && !innerHole && base && base.type === 'shape') { base.stroke = css(bc[0]); base.sw = bw[0]; var ds = bst[0]; if (ds === 'dashed' || ds === 'dotted') base.dash = ds; }
+    if (uniform && !innerHole && base && base.type === 'shape') {
+      // the border is its OWN piece, drawn on top of the background. (If the stroke sat on the background shape, a chip's inner shadow, which lives on that same background in the CSS,
+      // would be mixed up with the border. In CSS the border hugs the outside of the box and the inner shadow starts inside it.)
+      var bh2 = bw[0] / 2, ring = { type: 'shape', shape: 'rect', name: 'Border', x: box.x + bh2, y: box.y + bh2, w: Math.max(0.5, w - bw[0]), h: Math.max(0.5, h - bw[0]), rot: 0, opacity: 1, radius: Array.isArray(radius) ? radius.map(function (v) { return Math.max(0, v - bh2); }) : Math.max(0, radius - bh2), fill: null, stroke: css(bc[0]), sw: bw[0] };
+      var ds = bst[0]; if (ds === 'dashed' || ds === 'dotted') ring.dash = ds; out.push(ring);
+    }
     else if (innerHole && bw.some(function (v) { return v > 0; })) {
       // the old "border triangle" trick: a box with no inside, so each colored side is a triangle or a slanted bar
       var sides = [[[0, 0], [w, 0], [w - bw[1], bw[0]], [bw[3], bw[0]]], [[w, 0], [w, h], [w - bw[1], h - bw[2]], [w - bw[1], bw[0]]], [[w, h], [0, h], [bw[3], h - bw[2]], [w - bw[1], h - bw[2]]], [[0, h], [0, 0], [bw[3], bw[0]], [bw[3], h - bw[2]]]];

@@ -69,7 +69,7 @@
       } else if (m.t === 'ops') applyOps(m.ops);
       else if (m.t === 'people') { people = m.people; drawPeople(); Object.keys(cursors).forEach(function (t) { if (!people.some(function (p) { return p.tab === t; })) { cursors[t].n.remove(); delete cursors[t]; } }); }
       else if (m.t === 'cur') showCursor(m);
-      else if (m.t === 'stopped') { left(); toast('The owner stopped sharing this design. Your copy stays here!'); }
+      else if (m.t === 'stopped') { left(); toast('The owner turned editing off or removed this design. Your copy stays here!'); }
     };
     s.onclose = function () { if (ws !== s) return; clearInterval(poll); if (!opened && retry > 2) { toast('Could not open that design. Is the link right?'); return; } document.body.classList.remove('live'); retry++; setTimeout(function () { if (link && ws === s) connect(link.id, link.key); }, Math.min(8000, 800 * retry)); };
   }
@@ -93,9 +93,11 @@
     document.body.classList.remove('live', 'viewonly'); Object.keys(cursors).forEach(function (t) { cursors[t].n.remove(); delete cursors[t]; }); drawPeople();
     try { if (/^#\/[dv]\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
   }
-  function stopSharing() {
+  // mode "freeze" (the usual way): editing is switched off, and the view link keeps working forever. mode "delete": gone for good, every link stops.
+  function stopSharing(mode) {
     if (!link || !link.edit) { toast('Only the person with the edit link can stop sharing!'); return Promise.resolve(); }
-    return fetch(CLOUD + '/api/stop', { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'pally' }, body: JSON.stringify({ id: link.id, key: link.edit }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Failed'); return j; }); }).then(function () { left(); toast('Stopped sharing! The links do not work anymore, and your design stays here!'); }).catch(function (e) { toast(e.message || 'That did not work!'); });
+    var del = mode === 'delete';
+    return fetch(CLOUD + '/api/stop', { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'pally' }, body: JSON.stringify({ id: link.id, key: link.edit, mode: del ? 'delete' : 'freeze' }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Failed'); return j; }); }).then(function () { left(); toast(del ? 'Deleted from the cloud! None of the links work anymore, and your design stays here!' : 'Editing is off. The view link keeps working forever, and your design stays here!'); }).catch(function (e) { toast(e.message || 'That did not work!'); });
   }
   function rename(n) {
     n = (n || '').trim().slice(0, 24) || 'Guest'; myName = n; try { localStorage.setItem('pally_name', n); } catch (e) { }
@@ -115,9 +117,10 @@
     var X = window.PallyPro;
     function show(l) {
       var edit = base() + '#/d/' + l.id + '.' + l.edit, view = base() + '#/v/' + l.id + '.' + l.view;
-      X.open(anchor, '<h5>Share live</h5><p class="pro-none" style="margin-top:0">Anyone with a link can open this design. Keep the edit link for people you trust!</p><label>Can edit<input type="text" readonly value="' + edit + '" id="ce"></label><button class="pro-go" data-c="ce">Copy edit link</button><label>Can watch<input type="text" readonly value="' + view + '" id="cv"></label><div class="pro-row"><button data-c="cv">Copy view link</button></div><label>Your name<input type="text" id="mynm" maxlength="24" value="' + esc(myName || '') + '" placeholder="Guest"></label><div class="pro-row"><button id="mynb">Change name</button><button class="pro-danger" id="stpb">Stop sharing</button></div>', function (p) {
+      X.open(anchor, '<h5>Share live</h5><p class="pro-none" style="margin-top:0">Anyone with a link can open this design. Keep the edit link for people you trust. The view link never expires!</p><label>Can edit<input type="text" readonly value="' + edit + '" id="ce"></label><button class="pro-go" data-c="ce">Copy edit link</button><label>Can watch<input type="text" readonly value="' + view + '" id="cv"></label><div class="pro-row"><button data-c="cv">Copy view link</button></div><label>Your name<input type="text" id="mynm" maxlength="24" value="' + esc(myName || '') + '" placeholder="Guest"></label><div class="pro-row"><button id="mynb">Change name</button><button class="pro-danger" id="stpb" title="Turns editing off. The view link keeps working forever.">Stop editing</button></div><div class="pro-row"><button class="pro-danger" id="delb" title="Removes the design from the cloud. Every link stops working.">Delete from the cloud</button></div>', function (p) {
         p.querySelector('#mynb').onclick = function () { rename(p.querySelector('#mynm').value); }; p.querySelector('#mynm').onkeydown = function (e) { if (e.key === 'Enter') rename(e.target.value); };
-        p.querySelector('#stpb').onclick = function () { var b = p.querySelector('#stpb'); if (b.dataset.sure) { stopSharing(); var q = document.querySelector('.pro-pop'); if (q) q.classList.add('out'); } else { b.dataset.sure = '1'; b.textContent = 'Really stop? Click again'; setTimeout(function () { if (b) { delete b.dataset.sure; b.textContent = 'Stop sharing'; } }, 4000); } };
+        p.querySelector('#stpb').onclick = function () { var b = p.querySelector('#stpb'); if (b.dataset.sure) { stopSharing('freeze'); var q = document.querySelector('.pro-pop'); if (q) q.classList.add('out'); } else { b.dataset.sure = '1'; b.textContent = 'Really stop editing? Click again'; setTimeout(function () { if (b) { delete b.dataset.sure; b.textContent = 'Stop editing'; } }, 4000); } };
+        p.querySelector('#delb').onclick = function () { var b = p.querySelector('#delb'); if (b.dataset.sure) { stopSharing('delete'); var q = document.querySelector('.pro-pop'); if (q) q.classList.add('out'); } else { b.dataset.sure = '1'; b.textContent = 'Really delete? Every link stops. Click again'; setTimeout(function () { if (b) { delete b.dataset.sure; b.textContent = 'Delete from the cloud'; } }, 5000); } };
         p.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { var v = p.querySelector('#' + b.dataset.c).value; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast('Link copied!'); }, function () { p.querySelector('#' + b.dataset.c).select(); toast('Press Ctrl C to copy!'); }); }; });
         p.querySelectorAll('input[type=text]').forEach(function (i) { i.onfocus = function () { i.select(); }; });
       });
@@ -134,6 +137,54 @@
     });
   }
 
+  /* ----- sharing several designs at once: one live copy for each, then every link in one list ----- */
+  var manyStyled = false;
+  function manyStyle() {
+    if (manyStyled) return; manyStyled = true; var s = document.createElement('style');
+    s.textContent = '.pmsh{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(5,10,18,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:pmshin .18s ease}@keyframes pmshin{from{opacity:0}}.pmsh-c{width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;border-radius:18px;padding:18px 20px;background:rgba(24,26,36,.92);color:#eef2f7;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.5);font:14px/1.45 system-ui,sans-serif}.pmsh-c h3{margin:0 0 4px;font-size:18px}.pmsh-c p{margin:0 0 12px;color:#aeb8c6}.pmsh-r{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.pmsh-r b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmsh-r.bad b{color:#ff8a8a}.pmsh-c button{font:inherit;font-weight:600;padding:6px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit;cursor:pointer}.pmsh-c button:hover{border-color:#ff9b3d}.pmsh-c button.go{background:#ff9b3d;color:#2b1400;border-color:transparent}.pmsh-bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}.pmsh-pg{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0}.pmsh-pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#ff9b3d);transition:width .2s}';
+    document.head.appendChild(s);
+  }
+  /* items: [{ id, name, doc, IMG }]. done(results) gets [{ id, name, link: { id, edit, view } | null, error }] */
+  function shareMany(items, done) {
+    manyStyle(); var veil = el('div', 'pmsh'), card = el('div', 'pmsh-c'), results = [], i = 0;
+    veil.appendChild(card); document.body.appendChild(veil);
+    var close = function () { veil.remove(); };
+    veil.addEventListener('pointerdown', function (e) { if (e.target === veil && i >= items.length) close(); });
+    card.innerHTML = '<h3>Sharing ' + items.length + ' design' + (items.length === 1 ? '' : 's') + '...</h3><p>Making a live copy of each one.</p><div class="pmsh-pg"><i></i></div><div id="pmsh-now">Starting...</div>';
+    function url(l, k) { return base() + '#/' + (k === 'edit' ? 'd' : 'v') + '/' + l.id + '.' + l[k]; }
+    function finish() {
+      if (done) { try { done(results); } catch (e) { } }
+      var ok = results.filter(function (r) { return r.link; });
+      card.innerHTML = '<h3>' + ok.length + ' of ' + results.length + ' shared!</h3><p>Everyone with a view link can watch (view links never expire). Keep the edit links for people you trust.</p>';
+      results.forEach(function (r) {
+        var row = el('div', 'pmsh-r' + (r.link ? '' : ' bad'));
+        row.appendChild(el('b', '', esc(r.name)));
+        if (r.link) {
+          var v = el('button', '', 'Copy view link'), e = el('button', '', 'Copy edit link');
+          v.onclick = function () { copy(url(r.link, 'view'), 'View link copied!'); }; e.onclick = function () { copy(url(r.link, 'edit'), 'Edit link copied!'); };
+          row.appendChild(v); row.appendChild(e);
+        } else { var m = el('span', '', esc(r.error || 'Could not share')); m.style.gridColumn = '2 / 4'; row.appendChild(m); }
+        card.appendChild(row);
+      });
+      var bar = el('div', 'pmsh-bar');
+      var allV = el('button', 'go', 'Copy all view links'), allE = el('button', '', 'Copy all edit links'), cl = el('button', '', 'Close');
+      allV.onclick = function () { copy(ok.map(function (r) { return r.name + ': ' + url(r.link, 'view'); }).join('\n'), ok.length + ' view links copied!'); };
+      allE.onclick = function () { copy(ok.map(function (r) { return r.name + ': ' + url(r.link, 'edit'); }).join('\n'), ok.length + ' edit links copied!'); };
+      cl.onclick = close; bar.appendChild(allV); bar.appendChild(allE); bar.appendChild(cl); card.appendChild(bar);
+    }
+    function copy(t, msg) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast(msg); }, function () { prompt('Copy this:', t); }); }
+    function next() {
+      if (i >= items.length) { finish(); return; }
+      var it = items[i++], pg = card.querySelector('.pmsh-pg i'), now = card.querySelector('#pmsh-now');
+      if (pg) pg.style.width = Math.round((i - 1) / items.length * 100) + '%'; if (now) now.textContent = 'Sharing ' + (it.name || 'a design') + ' (' + i + ' of ' + items.length + ')';
+      fetch(CLOUD + '/api/new', { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'pally' }, body: JSON.stringify({ doc: it.doc, IMG: it.IMG || {} }) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Failed'); return j; }); })
+        .then(function (j) { results.push({ id: it.id, name: it.name || 'Untitled design', link: { id: j.id, edit: j.edit, view: j.view } }); next(); })
+        .catch(function (e) { results.push({ id: it.id, name: it.name || 'Untitled design', link: null, error: e.message }); next(); });
+    }
+    next();
+  }
+
   /* ----- boot: open a link ----- */
   function fromHash() { var m = /^#\/([dv])\/([a-f0-9]{16})\.([a-f0-9]{32})$/.exec(location.hash); if (!m) return; link = { id: m[2], key: m[3], edit: m[1] === 'd' ? m[3] : null, view: m[1] === 'v' ? m[3] : null }; askName().then(function () { connect(m[2], m[3]); }); }
   var X = window.PallyPro;
@@ -144,5 +195,5 @@
   }
   window.addEventListener('hashchange', fromHash);
   setTimeout(fromHash, 60);
-    window.PallyLive = { share: share, stop: stopSharing, rename: rename, namePanel: namePanel, isShared: function () { return !!(link && link.edit); } };
+    window.PallyLive = { share: share, shareMany: shareMany, stop: stopSharing, rename: rename, namePanel: namePanel, isShared: function () { return !!(link && link.edit); } };
 })();
