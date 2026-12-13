@@ -190,7 +190,8 @@
       else if (t2.type === 'chip' && PL.chipParts) { var ps = PL.chipParts(t2); for (var q = 0; q < ps.length; q++) if (ps[q].type === 'image' && ps[q].src) { try { imgs[ps[q].id] = await PL.loadImg(ps[q].id, ps[q].src); } catch (x) { } } }
     }
     PL.paintBg(ctx, pg);
-    if (PL.adjPlan && pg.els.some(function (e) { return e.type === 'adjust'; })) PL.adjDraw(ctx, PL.adjPlan(pg), imgs, pg, scale, drawEl); else pg.els.forEach(function (e) { if (!e.hidden && e.type !== 'adjust') drawEl(ctx, e, imgs); });
+    var iso = PL.isoPlan && PL.isoPlan(pg);   // blend modes only mix inside their own group
+    if (PL.adjPlan && pg.els.some(function (e) { return e.type === 'adjust'; })) PL.adjDraw(ctx, PL.adjPlan(pg), imgs, pg, scale, drawEl); else if (iso) PL.isoDraw(ctx, iso, imgs, scale, drawEl); else pg.els.forEach(function (e) { if (!e.hidden && e.type !== 'adjust') drawEl(ctx, e, imgs); });
     return cv;
   };
   PL.FONTS = [

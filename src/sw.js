@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '63b16dcc946c';
+const VERSION = 'ce13b4cceec3';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","435cf80caa"],
@@ -659,10 +659,10 @@ const CORE = [["/","435cf80caa"],
   ["/overshare-link.js?v=20261206g","b3eae47c1c"],
   ["/palette/","982f25b00b"],
   ["/palette/index.html","982f25b00b"],
-  ["/pally/","35b9a85fce"],
+  ["/pally/","486552b8fb"],
   ["/pally/adjust.js?v=20261209zzzzz","6977271611"],
   ["/pally/affinity.js?v=20261210b","6a79a35d32"],
-  ["/pally/app.js?v=20261212a","a4f21e732d"],
+  ["/pally/app.js?v=20261212a","2390d84102"],
   ["/pally/apple-touch-icon.png","085b445072"],
   ["/pally/bgremove.js?v=1","f4730ed5d3"],
   ["/pally/boolean.js?v=1","f11b57781e"],
@@ -679,8 +679,9 @@ const CORE = [["/","435cf80caa"],
   ["/pally/favicon.svg?v=3","337ee98af0"],
   ["/pally/figma.js?v=20261210ae","b1fcb3d6d1"],
   ["/pally/fx.js?v=20261209j","76acf94959"],
-  ["/pally/index.html","35b9a85fce"],
+  ["/pally/index.html","486552b8fb"],
   ["/pally/inspector.js?v=20261210aq","30b1c41968"],
+  ["/pally/isolate.js?v=1","d19bc2dbb8"],
   ["/pally/kdchip.js?v=24","8847d7bc91"],
   ["/pally/kdinsert.js?v=6","4336e953cd"],
   ["/pally/manifest.json","10a5ad52fb"],
@@ -694,8 +695,8 @@ const CORE = [["/","435cf80caa"],
   ["/pally/picker.js?v=20261208m","78a9f778c2"],
   ["/pally/plugins.js?v=2","b67ac8ddb2"],
   ["/pally/pro.css?v=20261213a","fdd2ff2abd"],
-  ["/pally/render.html","1571f89c1d"],
-  ["/pally/render.js?v=20261212b","106756644f"],
+  ["/pally/render.html","ea8f34193b"],
+  ["/pally/render.js?v=20261213c","0a97d6bc23"],
   ["/pally/slides.css?v=20261210b","c7323557d1"],
   ["/pally/slides.js?v=20261210c","011aac68a6"],
   ["/pally/style.css?v=20261210ah","655c69b0a1"],

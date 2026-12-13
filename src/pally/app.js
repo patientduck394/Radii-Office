@@ -118,7 +118,7 @@
     document.body.classList.toggle('wb', !!p.wb); document.body.classList.toggle('sl', !!p.sl);
     var wkEl = $('work'); if (p.wb) { wkEl.style.backgroundColor = b.t === 'grad' ? (b.c1 || '#1d1d22') : b.c; $('page').style.background = 'transparent'; } else wkEl.style.backgroundColor = '';
     p.els.forEach(function (e) { var n = paintEl(el('div'), e); box.appendChild(n); nodes[e.id] = n; });
-    if (PL.adjDom && p.els.some(function (e) { return e.type === 'adjust'; })) PL.adjDom(p, box, nodes);
+    if (PL.adjDom && p.els.some(function (e) { return e.type === 'adjust'; })) PL.adjDom(p, box, nodes); else if (PL.isoDom) PL.isoDom(p, box, nodes);
     measure(); layoutPage();
   }
   function measure() { var p = pg(); p.els.forEach(function (e) { if (e.type === 'text' && nodes[e.id]) { var h = nodes[e.id].offsetHeight; if (h && Math.abs(h - e.h) > 0.5) e.h = h; } }); }
