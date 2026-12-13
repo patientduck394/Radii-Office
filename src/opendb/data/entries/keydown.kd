@@ -7879,6 +7879,13 @@ A glossy chip with its own colors: a bright, airy jelly bubble with a white glas
 * `%jelly.SL(text)` %jelly.SL(Cloud)
 * `%jelly.IC(text)` %jelly.IC(Ice)
 
+
+## Letter codes for chips
+
+The Liquid Pool, Glass Lens, Gel Game, Gel Cling, Gel Bingo and Sea-Glass chips also take the pen letters, so `%bingo.C(text)` means `%bingo.cyan(text)`! The letters are R red, O orange, GL gold, Y amber, L lime, G green, TU turquoise, T teal, C cyan, B blue, PR purple, PK pink, W quartz, FG foggy, SL slate and BK void. A family without that exact color uses the nearest one it has (for example gold becomes amber in Gel Game), and a letter with no match in a family, like BK in Gel Cling, is left as typed. The color words keep working too:
+
+* `%bingo.C(text)` %bingo.C(cyan bingo)  `%game.PR(text)` %game.PR(purple game)  `%sea.FG(text)` %sea.FG(foggy sea glass)
+
 ## Gel Sweep chips
 
 A themeless gel chip with its own colors, beside Gel Bubble and Gel Orb: a Gel Bubble feel that fades sideways, with a thick colored cap on its left edge! Written `#];COLOR];text];`, in its own 16 colors:
