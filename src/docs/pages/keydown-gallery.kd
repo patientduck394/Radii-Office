@@ -374,8 +374,8 @@ The letters inside the tag pick the color, like R for red, B for blue and PK for
 | Logo ribbon | `;;B~text;;` | ;;B~Sample;; |
 | Gel orbs | `=AQ=text=AQ=` | =AQ=Sample=AQ= |
 | Tag | `!#PK#text#` | !#PK#Sample# |
-| Aero Prism Capsule | `#*;1*;text*;` | #*;1*;Sample*; |
-| Aero Jelly Bubble | `#&;CR&;text&;` | #&;CR&;Sample&; |
+| Aero Prism Capsule | `#%.1%.text%.` | #%.1%.Sample%. |
+| Aero Jelly Bubble | `#&.CR&.text&.` | #&.CR&.Sample&. |
 | Gel Sweep | `#];GL];text];` | #];GL];Sample]; |
 | Gel Stripey | `#,;Y,;text,;` | #,;Y,;Sample,; |
 | Gel Cushion | `#>;L>;text>;` | #>;L>;Sample>; |
