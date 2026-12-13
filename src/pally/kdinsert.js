@@ -74,8 +74,8 @@
     if (!st.sel || st.busy) return; var e0 = st.sel, code = codeFor(e0, st.color), text = st.text || 'Aa'; st.busy = 1; toast('Lib is building your chip...');
     PL.kdChip(code, text, { name: e0.name, scale: 1, dark: pageDark() }).then(function (chip) {
       var p = pg(), base = p.wb ? 1000 : Math.min(p.w, p.h), sc = (base * 0.075 / chip.H0) * st.size / 100;
-      chip.w = Math.max(8, Math.round(chip.W0 * sc)); chip.h = Math.max(8, Math.round(chip.H0 * sc));
-      if (st.replace) { var old = p.els.filter(function (x) { return x.id === st.replace; })[0]; if (old) { var s0 = old.h / (old.H0 || old.h); chip.w = Math.round(chip.W0 * s0); chip.h = Math.round(chip.H0 * s0); Object.assign(old, { parts: chip.parts, W0: chip.W0, H0: chip.H0, w: chip.w, h: chip.h, kd: chip.kd, name: chip.name }); P.drawPage(); P.commit(); P.select([old.id]); P.render && P.render(); toast('Style changed!'); st.replace = null; close(); return; } }
+      chip.w = Math.max(8, Math.round(chip.W0 * sc)); chip.h = Math.max(8, Math.round(chip.H0 * sc)); if (chip.kd) chip.kd.sc0 = sc;   /* the size it was made at: its border and text are drawn at this size (a later resize stretches the middle) */
+      if (st.replace) { var old = p.els.filter(function (x) { return x.id === st.replace; })[0]; if (old) { var s0 = old.h / (old.H0 || old.h); chip.w = Math.round(chip.W0 * s0); chip.h = Math.round(chip.H0 * s0); if (chip.kd) chip.kd.sc0 = s0; Object.assign(old, { parts: chip.parts, W0: chip.W0, H0: chip.H0, w: chip.w, h: chip.h, kd: chip.kd, name: chip.name }); P.drawPage(); P.commit(); P.select([old.id]); P.render && P.render(); toast('Style changed!'); st.replace = null; close(); return; } }
       P.addEl(chip); if (pieces) { disassemble(chip.id); toast('Inserted as grouped pieces!'); } else toast('Chip inserted! Resize it, or Disassemble it to tinker!');
     }).catch(function (err) { toast(err.message || 'That did not work!'); }).then(function () { st.busy = 0; });
   }
@@ -101,7 +101,7 @@
   function editText(anchor) {
     var e = pg().els.filter(function (x) { return P.sel().indexOf(x.id) >= 0 && x.type === 'chip'; })[0]; if (!e || !e.kd) return;
     X.open(anchor, '<h5>Chip words</h5><label>Words<input type="text" id="kdw" maxlength="40" value="' + esc(e.kd.text || '') + '"></label><button class="pro-go" id="kdwg">Change the words</button>', function (p) {
-      var inp = p.querySelector('#kdw'), go = function () { var txt = inp.value || 'Aa'; PL.kdChip(e.kd.code, txt, { name: e.name, dark: pageDark() }).then(function (n) { var s0 = e.h / e.H0; Object.assign(e, { parts: n.parts, W0: n.W0, H0: n.H0, w: Math.round(n.W0 * s0), h: Math.round(n.H0 * s0), kd: n.kd }); P.drawPage(); P.commit(); P.select([e.id]); P.render && P.render(); var q = document.querySelector('.pro-pop'); if (q) q.classList.add('out'); }).catch(function (er) { toast(er.message || 'That did not work!'); }); };
+      var inp = p.querySelector('#kdw'), go = function () { var txt = inp.value || 'Aa'; PL.kdChip(e.kd.code, txt, { name: e.name, dark: pageDark() }).then(function (n) { var s0 = e.h / e.H0; if (n.kd) n.kd.sc0 = s0; Object.assign(e, { parts: n.parts, W0: n.W0, H0: n.H0, w: Math.round(n.W0 * s0), h: Math.round(n.H0 * s0), kd: n.kd }); P.drawPage(); P.commit(); P.select([e.id]); P.render && P.render(); var q = document.querySelector('.pro-pop'); if (q) q.classList.add('out'); }).catch(function (er) { toast(er.message || 'That did not work!'); }); };
       p.querySelector('#kdwg').onclick = go; inp.onkeydown = function (ev) { if (ev.key === 'Enter') go(); }; setTimeout(function () { inp.focus(); inp.select(); }, 60);
     });
   }

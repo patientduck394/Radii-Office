@@ -212,18 +212,21 @@
       var sp = document.createElement('span'); inlineStyle(el, sp, ps); var txt = /^["']/.test(ct) ? ct.slice(1, -1) : ''; if (txt && txt !== '\\201C') sp.textContent = ''; sp.setAttribute('data-ps', ps); if (ps === '::before') c.insertBefore(sp, c.firstChild); else c.appendChild(sp);
     });
     [].forEach.call(el.childNodes, function (n) { if (n.nodeType === 1) c.appendChild(cloneExact(n)); else if (n.nodeType === 3) c.appendChild(document.createTextNode(n.textContent)); });
-    var st = c.getAttribute('style') + 'color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;visibility:visible;'; c.setAttribute('style', st); return c;
+    // the picture only keeps shadows INSIDE the shape: an outside shadow is cut off at the picture's edge, and some browsers smear it into a grey block when the picture is scaled up
+    var keepIn = (el.ownerDocument.defaultView.getComputedStyle(el).boxShadow || '').split(/,(?![^(]*\))/).filter(function (x) { return /inset/.test(x); }).join(',');
+    var st = c.getAttribute('style') + 'color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;visibility:visible;box-shadow:' + (keepIn || 'none') + ';'; c.setAttribute('style', st); return c;
   }
   function exactSvg(root, rr) {
     var m = EXACT_M, w = Math.ceil(rr.width + m * 2), h = Math.ceil(rr.height + m * 2), c = cloneExact(root), s = c.getAttribute('style') + 'display:block;box-sizing:border-box;width:' + rr.width + 'px;height:' + rr.height + 'px;margin:0;position:absolute;left:' + m + 'px;top:' + m + 'px;'; c.setAttribute('style', s);
-    var wrap = document.createElementNS('http://www.w3.org/1999/xhtml', 'div'); wrap.setAttribute('style', 'position:relative;width:' + w + 'px;height:' + h + 'px;'); wrap.appendChild(c);
+    /* the picture is made EXACT_S times bigger by scaling the HTML itself (some browsers do not scale a foreignObject through the viewBox, and the chip then stays small in a big picture) */
+    var wrap = document.createElementNS('http://www.w3.org/1999/xhtml', 'div'); wrap.setAttribute('style', 'position:relative;width:' + w + 'px;height:' + h + 'px;transform:scale(' + EXACT_S + ');transform-origin:0 0;'); wrap.appendChild(c);
     var xml = new XMLSerializer().serializeToString(wrap);
-    return { w: w, h: h, m: m, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + w * EXACT_S + '" height="' + h * EXACT_S + '" viewBox="0 0 ' + w + ' ' + h + '"><foreignObject width="100%" height="100%">' + xml + '</foreignObject></svg>' };
+    return { w: w, h: h, m: m, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + w * EXACT_S + '" height="' + h * EXACT_S + '" viewBox="0 0 ' + w * EXACT_S + ' ' + h * EXACT_S + '"><foreignObject x="0" y="0" width="' + w * EXACT_S + '" height="' + h * EXACT_S + '">' + xml + '</foreignObject></svg>' };
   }
   function rasterSvg(o) {
     return new Promise(function (ok) { var im = new Image(); im.onload = function () { try { var cv = document.createElement('canvas'); cv.width = o.w * EXACT_S; cv.height = o.h * EXACT_S; cv.getContext('2d').drawImage(im, 0, 0); ok(cv.toDataURL('image/png')); } catch (e) { ok(null); } }; im.onerror = function () { ok(null); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(o.svg); });
   }
-  PL.kdSheet = kdSheet;
+  PL.kdSheet = kdSheet; PL._kdExact = { exactSvg: exactSvg, cloneExact: cloneExact };
   PL.kdChip = function (code, text, opts) {
     opts = opts || {}; var KT = window.KDText; if (!KT) return Promise.reject(new Error('Keydown is not here'));
     return KT.ready().then(kdSheet).then(function () {
