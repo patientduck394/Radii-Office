@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '72af93635787';
+const VERSION = 'd83017253877';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","b79f01eb8e"],
@@ -404,14 +404,14 @@ const CORE = [["/","b79f01eb8e"],
   ["/hexa/radii-file.js?v=20261231a","8580a05212"],
   ["/hexa/style.css","fef40cab31"],
   ["/home-extra.css?v=20261328r","02a070116f"],
-  ["/humidnotes/","d75cee0034"],
-  ["/humidnotes/app.js?v=4","e328149f73"],
+  ["/humidnotes/","205820345d"],
+  ["/humidnotes/app.js?v=5","c338712c93"],
   ["/humidnotes/favicon.svg?v=2","4b1f6198c0"],
   ["/humidnotes/icon-192.png?v=2","857b40d10d"],
-  ["/humidnotes/index.html","d75cee0034"],
-  ["/humidnotes/keydown-view.js?v=1","3b9bd279e7"],
+  ["/humidnotes/index.html","205820345d"],
+  ["/humidnotes/keydown-view.js?v=3","7ca7643d52"],
   ["/humidnotes/manifest.json","4ace85b5ed"],
-  ["/humidnotes/style.css?v=4","a16c0543e5"],
+  ["/humidnotes/style.css?v=5","4897b9c15a"],
   ["/humidnotes/theme.js?v=2","b07961b2fc"],
   ["/imbuer/","253577d330"],
   ["/imbuer/annotate-hl.css?v=20261231d","34799f7d6c"],
@@ -754,7 +754,7 @@ const CORE = [["/","b79f01eb8e"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
   ["/pluginscript.js?v=1","be832c988f"],
-  ["/plume/Plume.zip","8e0f0a078f"],
+  ["/plume/Plume.zip","370fdf9851"],
   ["/poolside-site.css?v=20261208t","dd16f2faeb"],
   ["/products.html","cb381457ad"],
   ["/radii-calm.js?v=20261330s","77e0d757b9"],

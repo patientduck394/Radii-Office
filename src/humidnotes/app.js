@@ -8,12 +8,68 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- Vadivam icons ----------
-  const NAMES = { note: 'sticky-note', book: 'notebook', pin: 'pin', trash: 'trash', search: 'search', plus: 'plus', theme: 'palette', down: 'download', up: 'upload', eye: 'eye', edit: 'pencil', split: 'split', back: 'arrow-left', more: 'ellipsis', style: 'sparkles', copy: 'copy', print: 'printer', x: 'x', check: 'check', restore: 'undo', menu: 'menu', list: 'list', quote: 'quote', code: 'code', head: 'type', italic: 'italic' };
+  const NAMES = { note: 'sticky-note', book: 'notebook', pin: 'pin', trash: 'trash', search: 'search', plus: 'plus', theme: 'palette', down: 'download', up: 'upload', eye: 'eye', edit: 'pencil', split: 'split', back: 'arrow-left', more: 'ellipsis', style: 'sparkles', copy: 'copy', print: 'printer', x: 'x', check: 'check', restore: 'undo', menu: 'menu', list: 'list', quote: 'quote', code: 'code', head: 'type', italic: 'italic', vol: 'volume-2', voloff: 'volume', max: 'maximize', min: 'minimize', outline: 'list-checks' };
   const ico = (n, s = 18) => {
     const set = window.PHV_ALL || {}, inner = set[NAMES[n]] || '';
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
   };
   const paintIcons = (root = document) => root.querySelectorAll('[data-i]').forEach((e) => { e.innerHTML = ico(e.dataset.i, +e.dataset.s || 18); });
+
+
+  // ---------- sounds (made with the Web Audio synthesizer, nothing is downloaded) ----------
+  let actx = null, soundOn = true;
+  try { soundOn = localStorage.getItem('hn-sound') !== 'off'; } catch (e) { /* on */ }
+  function tone(f, d, type, vol, at, slide) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t0 = actx.currentTime + (at || 0), o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + d);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.05, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+      o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + d + 0.03);
+    } catch (e) { /* no audio */ }
+  }
+  const SFX = {
+    tap: () => tone(1180, 0.05, 'triangle', 0.035),
+    pick: () => { tone(660, 0.07, 'sine', 0.05); tone(990, 0.09, 'sine', 0.04, 0.05); },
+    fresh: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'triangle', 0.05, i * 0.06)),
+    pin: () => { tone(880, 0.1, 'sine', 0.06); tone(1320, 0.18, 'sine', 0.05, 0.08); },
+    trash: () => tone(520, 0.22, 'sawtooth', 0.035, 0, 140),
+    restore: () => tone(300, 0.2, 'triangle', 0.05, 0, 760),
+    theme: () => [392, 494, 587].forEach((f, i) => tone(f, 0.14, 'sine', 0.05, i * 0.05)),
+    done: () => { tone(784, 0.1, 'triangle', 0.05); tone(1175, 0.2, 'triangle', 0.05, 0.09); },
+  };
+  const sfx = (n) => { if (SFX[n]) SFX[n](); };
+
+  // ---------- Keydown syntax colors for the writing box ----------
+  const HLC = { R: '#f25555', O: '#ff9b3d', GL: '#e3a600', Y: '#f0d400', L: '#8ad21a', G: '#22b573', TU: '#1fd0b4', T: '#0e9aa7', C: '#17c8e8', B: '#3b82f6', PR: '#a35cf2', PK: '#ec5fa5', SL: '#8497ad' };
+  const TOKEN = /(\\.)|(`[^`\n]+`)|(%[a-z]+\.[A-Za-z0-9]+\()([^)\n]*)(\))|(#[A-Z]{1,2}\.[a-z]+\()([^)\n]*)(\))|(#[A-Z]{1,2}#)([^#\n]*)(#[#_~=\]\-]?)|(\*\*[^*\n]+\*\*)|((?:^|[^*])\*[^*\n]+\*(?!\*))|(&amp;&amp;[^&\n]+&amp;&amp;)/g;
+  function inline(t) {
+    return t.replace(TOKEN, (all, esc1, code, chipO, chipT, chipC, penO, penT, penC, tagO, tagT, tagC, bold, ital, spark) => {
+      if (esc1) return '<span class="s-x">' + esc1 + '</span>';
+      if (code) return '<span class="s-c">' + code + '</span>';
+      if (chipO) return '<span class="s-chip">' + chipO + '</span><span class="s-in">' + chipT + '</span><span class="s-chip">' + chipC + '</span>';
+      if (penO) return '<span class="s-pen">' + penO + '</span><span class="s-in">' + penT + '</span><span class="s-pen">' + penC + '</span>';
+      if (tagO) { const col = HLC[tagO.slice(1, -1)] || 'var(--hi)'; return '<span class="s-tag" style="--k:' + col + '">' + tagO + '</span><span class="s-in">' + tagT + '</span><span class="s-tag" style="--k:' + col + '">' + tagC + '</span>'; }
+      if (bold) return '<span class="s-bold">' + bold + '</span>';
+      if (ital) { const i = ital.indexOf('*'); return ital.slice(0, i) + '<span class="s-it">' + ital.slice(i) + '</span>'; }
+      if (spark) return '<span class="s-spark">' + spark + '</span>';
+      return all;
+    });
+  }
+  function hlText(src) {
+    const e = src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return e.split('\n').map((line) => {
+      let m;
+      if ((m = /^(#{1,6}=?)( .*)$/.exec(line))) return '<span class="s-h">' + m[1] + m[2] + '</span>';
+      if ((m = /^(-# )(.*)$/.exec(line))) return '<span class="s-sub">' + m[1] + inline(m[2]) + '</span>';
+      if ((m = /^(&gt; ?)(.*)$/.exec(line))) return '<span class="s-q">' + m[1] + '</span>' + inline(m[2]);
+      if ((m = /^(\s*[*+-] )(.*)$/.exec(line))) return '<span class="s-b">' + m[1] + '</span>' + inline(m[2]);
+      return inline(line);
+    }).join('\n');
+  }
+  function paintHl() { const t = $('#body'), h = $('#hl'); if (!t || !h) return; h.innerHTML = hlText(t.value) + '\n'; h.scrollTop = t.scrollTop; }
 
   // ---------- storage ----------
   const WELCOME = `# Welcome to Humidnotes!
@@ -43,7 +99,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   const S = load();
   let saveT = 0;
   function save() { clearTimeout(saveT); saveT = setTimeout(flush, 250); }
-  function flush() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('This browser is full or blocks storage. Make a backup!'); } }
+  function flush() { try { localStorage.setItem(KEY, JSON.stringify(S)); const sv = $('#saved'); if (sv) { sv.textContent = 'Saved'; sv.classList.remove('pulse'); void sv.offsetWidth; sv.classList.add('pulse'); } } catch (e) { toast('This browser is full or blocks storage. Make a backup!'); } }
 
   // ---------- helpers ----------
   const note = (id) => S.notes.find((n) => n.id === id);
@@ -135,7 +191,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     const tok = ++viewTok;
     try {
       const out = await window.HNKeydown.render(n.body);
-      if (tok === viewTok) box.replaceChildren(out);
+      if (tok === viewTok) { box.replaceChildren(out); try { window.HNKeydown.fix(out); } catch (e) { /* colors stay */ } }
     } catch (e) { if (tok === viewTok) box.innerHTML = '<pre style="white-space:pre-wrap">' + esc(n.body) + '</pre>'; }
   }
   const words = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
@@ -146,12 +202,12 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     const bt = (f, label, inner) => '<button data-f="' + f + '" title="' + label + '" aria-label="' + label + '">' + inner + '</button>';
     ed.innerHTML = '<div class="phead"><button class="ib back" data-a="tolist" aria-label="Notes">' + ico('back') + '</button><input class="title" id="title" type="text" placeholder="Untitled" maxlength="120" value="' + esc(n.title) + '" aria-label="Title"' + (tr ? ' disabled' : '') + '>' +
       '<div class="seg" role="group" aria-label="View"><button data-m="edit" class="' + (m === 'edit' ? 'on' : '') + '" title="Write" aria-label="Write">' + ico('edit', 16) + '</button><button data-m="split" class="' + (m === 'split' ? 'on' : '') + '" title="Write and read" aria-label="Write and read">' + ico('split', 16) + '</button><button data-m="view" class="' + (m === 'view' ? 'on' : '') + '" title="Read" aria-label="Read">' + ico('eye', 16) + '</button></div>' +
-      (tr ? '<button class="btn sm solid" data-a="restore"><span class="ico">' + ico('restore', 15) + '</span>Restore</button><button class="btn sm warn" data-a="purge">Delete forever</button>' : '<button class="ib' + (n.pinned ? ' on' : '') + '" data-a="pin" title="Pin" aria-label="Pin">' + ico('pin') + '</button><button class="ib" data-a="more" aria-label="More">' + ico('more') + '</button>') + '</div>' +
+      '<button class="ib" data-a="focus" title="Focus mode" aria-label="Focus mode">' + ico(document.body.classList.contains('focus') ? 'min' : 'max') + '</button>' + (tr ? '<button class="btn sm solid" data-a="restore"><span class="ico">' + ico('restore', 15) + '</span>Restore</button><button class="btn sm warn" data-a="purge">Delete forever</button>' : '<button class="ib' + (n.pinned ? ' on' : '') + '" data-a="pin" title="Pin" aria-label="Pin">' + ico('pin') + '</button><button class="ib" data-a="more" aria-label="More">' + ico('more') + '</button>') + '</div>' +
       '<div class="info"><select id="nbsel" aria-label="Notebook"' + (tr ? ' disabled' : '') + '>' + S.notebooks.map((b) => '<option value="' + b.id + '"' + (b.id === n.nb ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('') + '</select><div class="chips">' + n.tags.map((t) => '<span class="chip">' + esc(t) + (tr ? '' : '<button data-rt="' + esc(t) + '" aria-label="Remove tag">' + ico('x', 12) + '</button>') + '</span>').join('') + (tr ? '' : '<input class="addtag" id="tagin" type="text" placeholder="+ tag" maxlength="24" aria-label="Add tag">') + '</div></div>' +
-      (tr ? '' : '<div class="bar" role="toolbar" aria-label="Formatting">' + bt('h1', 'Heading', ico('head', 16)) + bt('b', 'Bold (Ctrl+B)', '<b>B</b>') + bt('i', 'Italic (Ctrl+I)', ico('italic', 16)) + bt('code', 'Code', ico('code', 16)) + '<span class="gap"></span>' + bt('ul', 'Bullet list', ico('list', 16)) + bt('quote', 'Quote', ico('quote', 16)) + bt('sub', 'Subtext', '-#') + '<span class="gap"></span><button data-f="style" data-keep title="Highlights and chips">' + ico('style', 16) + 'Style</button></div>') +
-      '<div class="panes" data-mode="' + m + '"><div class="src"><textarea id="body" spellcheck="true" placeholder="Write in Keydown..." aria-label="Note"' + (tr ? ' readonly' : '') + '>' + esc(n.body) + '</textarea></div><div class="read"><div id="read" class="dim">Loading...</div></div></div>' +
-      '<div class="status"><span id="wc"></span><span class="sp"></span><span>Edited ' + ago(n.updated) + '</span></div>';
-    count(); drawRead();
+      (tr ? '' : '<div class="bar" role="toolbar" aria-label="Formatting">' + bt('h1', 'Heading', ico('head', 16)) + bt('b', 'Bold (Ctrl+B)', '<b>B</b>') + bt('i', 'Italic (Ctrl+I)', ico('italic', 16)) + bt('code', 'Code', ico('code', 16)) + '<span class="gap"></span>' + bt('ul', 'Bullet list', ico('list', 16)) + bt('quote', 'Quote', ico('quote', 16)) + bt('sub', 'Subtext', '-#') + '<span class="gap"></span><button data-f="style" data-keep title="Highlights and chips">' + ico('style', 16) + 'Style</button><button data-f="outline" data-keep title="Jump to a heading">' + ico('outline', 16) + 'Outline</button></div>') +
+      '<div class="panes" data-mode="' + m + '"><div class="src"><div class="wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="body" spellcheck="false" placeholder="Write in Keydown..." aria-label="Note"' + (tr ? ' readonly' : '') + '>' + esc(n.body) + '</textarea></div></div><div class="read"><div id="read" class="dim">Loading...</div></div></div>' +
+      '<div class="status"><span id="wc"></span><span class="sp"></span><span id="saved"></span><span>Edited ' + ago(n.updated) + '</span></div>';
+    count(); paintHl(); drawRead();
     if (focus && !tr) $('#body').focus();
   }
   const count = () => { const n = note(S.ui.sel), w = $('#wc'); if (n && w) w.textContent = words(n.body) + ' words, ' + n.body.length + ' characters'; };
@@ -169,10 +225,10 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     if (!S.notebooks.length) S.notebooks.push({ id: uid(), name: 'My notes', color: SHELF[0] });
     const n = { id: uid(), title: '', body: TEMPLATES[tpl || 'blank'] || '', nb: v.startsWith('nb:') ? v.slice(3) : S.notebooks[0].id, tags: S.ui.tag ? [S.ui.tag] : [], pinned: false, created: now, updated: now, trashed: 0 };
     S.notes.unshift(n); S.ui.sel = n.id; if (v === 'trash') S.ui.view = 'all'; S.ui.q = ''; $('#q').value = '';
-    save(); drawAll(); pane('ed'); const ti = $('#title'); if (ti) ti.focus();
+    save(); drawAll(); pane('ed'); sfx('fresh'); const fr = $('.row.on'); if (fr) fr.classList.add('fresh'); const ti = $('#title'); if (ti) ti.focus();
   }
   const touch = (n) => { n.updated = Date.now(); save(); };
-  function trashNote(n) { n.trashed = Date.now(); n.pinned = false; touch(n); const r = visible(); S.ui.sel = r[0] ? r[0].id : ''; drawAll(); pane('list'); toast('Moved to Trash'); }
+  function trashNote(n) { n.trashed = Date.now(); n.pinned = false; touch(n); const r = visible(); S.ui.sel = r[0] ? r[0].id : ''; drawAll(); pane('list'); toast('Moved to Trash'); sfx('trash'); }
   function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
   const fname = (n) => (titleOf(n).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'note');
   function importFiles(files) {
@@ -229,6 +285,15 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     draw(el);
   }
 
+  function outline(btn) {
+    const t = $('#body'); if (!t) return;
+    const heads = []; let pos = 0;
+    t.value.split('\n').forEach((l) => { const m = /^(#{1,6})=? (.+)$/.exec(l); if (m) heads.push({ lvl: m[1].length, text: m[2], pos }); pos += l.length + 1; });
+    pop(btn, '<div class="cap">Outline</div>' + (heads.length ? heads.map((h, i) => '<button class="mi" data-a="go" data-i="' + i + '" style="padding-left:' + (10 + (h.lvl - 1) * 14) + 'px">' + esc(h.text) + '</button>').join('') : '<div class="void" style="padding:14px 18px">Add a # heading to see it here!</div>'), (x, b) => {
+      const h = heads[+b.dataset.i]; closeAll(); t.focus(); t.setSelectionRange(h.pos, h.pos + h.text.length + h.lvl + 1);
+      const lh = parseFloat(getComputedStyle(t).lineHeight) || 24; t.scrollTop = Math.max(0, t.value.slice(0, h.pos).split('\n').length * lh - 80); paintHl();
+    }, 260);
+  }
   // ---------- events ----------
   document.addEventListener('click', (e) => {
     const t = e.target;
@@ -237,17 +302,18 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     const c = t.closest('[data-n]'); if (c) { S.ui.sel = c.dataset.n; save(); drawList(); drawPage(); pane('ed'); return; }
     const m = t.closest('[data-m]'); if (m) { S.ui.mode = m.dataset.m; save(); drawPage(); return; }
     const rt = t.closest('[data-rt]'); if (rt) { const n = note(S.ui.sel); n.tags = n.tags.filter((x) => x !== rt.dataset.rt); touch(n); drawAll(); return; }
-    const f = t.closest('[data-f]'); if (f) { const ta = $('#body'); if (!ta) return; const k = f.dataset.f; if (k === 'style') { stylePicker(f); return; } if (k === 'b') wrap(ta, '**', '**', 'bold'); else if (k === 'i') wrap(ta, '*', '*', 'italic'); else if (k === 'code') wrap(ta, '`', '`', 'code'); else if (k === 'h1') linePre(ta, '## '); else if (k === 'ul') linePre(ta, '* '); else if (k === 'quote') linePre(ta, '> '); else if (k === 'sub') linePre(ta, '-# '); return; }
+    const f = t.closest('[data-f]'); if (f) { const ta = $('#body'); if (!ta) return; const k = f.dataset.f; if (k === 'style') { stylePicker(f); return; } if (k === 'outline') { outline(f); return; } if (k === 'b') wrap(ta, '**', '**', 'bold'); else if (k === 'i') wrap(ta, '*', '*', 'italic'); else if (k === 'code') wrap(ta, '`', '`', 'code'); else if (k === 'h1') linePre(ta, '## '); else if (k === 'ul') linePre(ta, '* '); else if (k === 'quote') linePre(ta, '> '); else if (k === 'sub') linePre(ta, '-# '); return; }
     const a = t.closest('[data-a]'); if (!a || a.closest('.pop')) return;
     const act = a.dataset.a, n = note(S.ui.sel);
     if (act === 'newnb') ask('New notebook', '', (name) => { const b = { id: uid(), name, color: SHELF[S.notebooks.length % SHELF.length] }; S.notebooks.push(b); S.ui.view = 'nb:' + b.id; save(); drawAll(); });
     else if (act === 'nbmenu') { const b = nbOf(S.ui.view.slice(3)); if (b) pop(a, '<button class="mi" data-a="ren"><span class="ico">' + ico('edit', 16) + '</span>Rename</button><div class="cap">Spine color</div><div class="sw">' + SHELF.map((c) => '<button data-a="col" data-c="' + c + '" style="--c:' + c + '" class="' + (c === b.color ? 'on' : '') + '" aria-label="Color"></button>').join('') + '</div><hr><button class="mi warn" data-a="delnb"><span class="ico">' + ico('trash', 16) + '</span>Delete notebook</button>', (x, el) => { closeAll(); if (x === 'ren') ask('Rename notebook', b.name, (v2) => { b.name = v2; save(); drawAll(); }); else if (x === 'col') { b.color = el.dataset.c; save(); drawAll(); } else if (x === 'delnb') { if (S.notebooks.length < 2) return toast('Keep at least one notebook'); sure('Delete "' + b.name + '"?', 'Its notes move to another notebook.', 'Delete', () => { const to = S.notebooks.find((y) => y.id !== b.id); S.notes.forEach((q) => { if (q.nb === b.id) q.nb = to.id; }); S.notebooks = S.notebooks.filter((y) => y.id !== b.id); S.ui.view = 'all'; save(); drawAll(); }); } }, 230); }
-    else if (act === 'backup') { download('humidnotes-backup.json', JSON.stringify({ app: 'humidnotes', v: 2, notebooks: S.notebooks, notes: S.notes }, null, 1), 'application/json'); toast('Backup saved'); }
+    else if (act === 'backup') { download('humidnotes-backup.json', JSON.stringify({ app: 'humidnotes', v: 2, notebooks: S.notebooks, notes: S.notes }, null, 1), 'application/json'); toast('Backup saved'); sfx('done'); }
     else if (act === 'import') pickFiles();
+    else if (act === 'focus') { document.body.classList.toggle('focus'); drawPage(); sfx('pick'); }
     else if (act === 'tonav') pane('nav'); else if (act === 'tolist') pane('list');
     else if (act === 'empty') sure('Empty the Trash?', 'These notes will be gone for good.', 'Empty', () => { S.notes = S.notes.filter((q) => !q.trashed); S.ui.sel = ''; save(); drawAll(); });
-    else if (n && act === 'pin') { n.pinned = !n.pinned; touch(n); drawAll(); }
-    else if (n && act === 'restore') { n.trashed = 0; touch(n); S.ui.view = 'all'; drawAll(); toast('Restored'); }
+    else if (n && act === 'pin') { n.pinned = !n.pinned; touch(n); drawAll(); sfx('pin'); }
+    else if (n && act === 'restore') { n.trashed = 0; touch(n); S.ui.view = 'all'; drawAll(); toast('Restored'); sfx('restore'); }
     else if (n && act === 'purge') sure('Delete forever?', 'This note cannot come back.', 'Delete', () => { S.notes = S.notes.filter((q) => q !== n); S.ui.sel = ''; save(); drawAll(); pane('list'); });
     else if (n && act === 'more') pop(a, '<button class="mi" data-a="dup"><span class="ico">' + ico('copy', 16) + '</span>Duplicate</button><button class="mi" data-a="exp"><span class="ico">' + ico('down', 16) + '</span>Export as Keydown file</button><button class="mi" data-a="cp"><span class="ico">' + ico('copy', 16) + '</span>Copy Keydown text</button><button class="mi" data-a="prt"><span class="ico">' + ico('print', 16) + '</span>Print</button><hr><button class="mi warn" data-a="del"><span class="ico">' + ico('trash', 16) + '</span>Move to Trash</button>', (x) => {
       closeAll();
@@ -259,15 +325,16 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     }, 250);
   });
   $('#newbtn').addEventListener('click', (e) => pop(e.currentTarget, '<div class="cap">New note</div>' + Object.entries({ blank: 'Blank note', daily: 'Daily note', meeting: 'Meeting notes', todo: 'To-do list', idea: 'Idea' }).map(([k, l]) => '<button class="mi" data-a="tpl" data-k="' + k + '"><span class="ico">' + ico('note', 16) + '</span>' + l + '</button>').join(''), (x, b) => { closeAll(); newNote(b.dataset.k); }, 220));
-  $('#themebtn').addEventListener('click', (e) => pop(e.currentTarget, '<div class="cap">Theme</div>' + window.HNTheme.list.map((x) => '<button class="mi" data-a="th" data-k="' + x.id + '"><span class="ico">' + (document.documentElement.dataset.theme === x.id ? ico('check', 16) : '<span style="width:16px;display:inline-block"></span>') + '</span>' + x.n + '</button>').join(''), (x, b) => { window.HNTheme.set(b.dataset.k); closeAll(); scheduleView(); }, 200));
+  $('#themebtn').addEventListener('click', (e) => pop(e.currentTarget, '<div class="cap">Theme</div>' + window.HNTheme.list.map((x) => '<button class="mi" data-a="th" data-k="' + x.id + '"><span class="ico">' + (document.documentElement.dataset.theme === x.id ? ico('check', 16) : '<span style="width:16px;display:inline-block"></span>') + '</span>' + x.n + '</button>').join(''), (x, b) => { window.HNTheme.set(b.dataset.k); closeAll(); scheduleView(); sfx('theme'); }, 200));
   $('#menu').addEventListener('click', () => pane('nav'));
   $('#q').addEventListener('input', (e) => { S.ui.q = e.target.value; save(); drawList(); pane('list'); });
   document.addEventListener('input', (e) => {
     const t = e.target, n = note(S.ui.sel);
-    if (n && t.id === 'body') { n.body = t.value; touch(n); count(); scheduleView(); clearTimeout(inp.t); inp.t = setTimeout(drawList, 500); }
+    if (n && t.id === 'body') { n.body = t.value; paintHl(); touch(n); count(); scheduleView(); clearTimeout(inp.t); inp.t = setTimeout(drawList, 500); }
     else if (n && t.id === 'title') { n.title = t.value; touch(n); clearTimeout(inp.t); inp.t = setTimeout(drawList, 400); }
   });
   const inp = {};
+  document.addEventListener('scroll', (e) => { if (e.target && e.target.id === 'body') { const h = $('#hl'); if (h) { h.scrollTop = e.target.scrollTop; h.scrollLeft = e.target.scrollLeft; } } }, true);
   document.addEventListener('change', (e) => {
     const t = e.target, n = note(S.ui.sel);
     if (t.id === 'sort') { S.ui.sort = t.value; save(); drawList(); } else if (n && t.id === 'nbsel') { n.nb = t.value; touch(n); drawShelf(); drawList(); }
@@ -287,6 +354,10 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); importFiles(e.dataTransfer.files); } });
   addEventListener('beforeunload', flush);
 
+  document.addEventListener('click', (e) => { const b = e.target.closest('button, .row, .ln, .spine'); if (!b) return; if (b.closest('.pop')) sfx('pick'); else if (!b.matches('[data-a=pin], [data-a=restore], [data-a=focus], #newbtn')) sfx('tap'); });
+  const snd = $('#sndbtn'), paintSnd = () => { snd.innerHTML = ico(soundOn ? 'vol' : 'voloff'); snd.classList.toggle('on', soundOn); snd.setAttribute('aria-pressed', String(soundOn)); snd.title = soundOn ? 'Sounds are on' : 'Sounds are off'; };
+  snd.addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('hn-sound', soundOn ? 'on' : 'off'); } catch (e) { /* ok */ } paintSnd(); if (soundOn) sfx('done'); });
+  paintSnd();
   paintIcons();
   $('#menu').innerHTML = ico('menu'); $('#themebtn').innerHTML = ico('theme');
   $('#q').value = S.ui.q;

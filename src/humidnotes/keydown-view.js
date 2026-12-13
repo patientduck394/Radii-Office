@@ -51,7 +51,44 @@
       if (el.localName === 'a') { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer'); }
     });
   }
+
+  // text on a pale highlight or chip stays dark, and text on a dark one stays light
+  function toRgb(s) {
+    s = s || '';
+    var m = /color\(\s*srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)/.exec(s), k = 1;
+    if (m) k = 255; else m = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+%?))?/.exec(s);
+    if (!m) return null;
+    var a = m[4] === undefined ? 1 : (m[4].slice(-1) === '%' ? parseFloat(m[4]) / 100 : +m[4]);
+    return [+m[1] * k, +m[2] * k, +m[3] * k, a];
+  }
+  function lumOf(c) { var f = c.slice(0, 3).map(function (v) { v /= 255; return v < 0.04 ? v / 12.9 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; }
+  function ratio(a, b) { var x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function layerOf(cs) {
+    var bc = toRgb(cs.backgroundColor), found = [], re = /(?:rgba?|color)\([^)]*\)/g, bi = cs.backgroundImage || '', m;
+    while ((m = re.exec(bi))) { var c = toRgb(m[0]); if (c && c[3] > 0.3) found.push(c); }
+    if (found.length) { var avg = [0, 1, 2].map(function (i) { return found.reduce(function (t, c) { return t + c[i]; }, 0) / found.length; }); return avg.concat([1]); }
+    return bc && bc[3] > 0.5 ? bc : null;
+  }
+  var LINES = /an-s-(ul|st|dl|du|dt|zz|sq|ub|ob|dn|dx|hc|ink|tc|ci|rg|sb|ls|br|db|cb|bs|gu)(\s|$)/;
+  function fix(root) {
+    var page = toRgb(getComputedStyle(document.body).backgroundColor) || [0, 0, 0, 1];
+    var paper = toRgb(getComputedStyle(root.parentNode || document.body).backgroundColor);
+    var base = paper && paper[3] > 0.5 ? paper : page;
+    Array.prototype.slice.call(root.querySelectorAll('*')).forEach(function (el) {
+      var own = false; for (var i = 0; i < el.childNodes.length; i++) if (el.childNodes[i].nodeType === 3 && el.childNodes[i].data.trim()) { own = true; break; }
+      if (!own) return;
+      el.style.removeProperty('color');
+      var bg = null;
+      for (var n = el; n && n !== root.parentNode; n = n.parentElement) { if (LINES.test(n.className || '')) continue; var l = layerOf(getComputedStyle(n)); if (l) { bg = l; break; } }
+      bg = bg || base;
+      var fg = toRgb(getComputedStyle(el).color); if (!fg) return;
+      if (ratio(fg, bg) >= 4.2) return;
+      var dark = [14, 24, 32, 1], lite = [246, 249, 250, 1], best = ratio(dark, bg) >= ratio(lite, bg) ? dark : lite;
+      el.style.setProperty('color', 'rgb(' + best[0] + ',' + best[1] + ',' + best[2] + ')', 'important');
+    });
+  }
   window.HNKeydown = {
+    fix: fix,
     render: function (text) {
       return load().then(function (K) {
         var doc = new DOMParser().parseFromString('<!doctype html><body>' + K.render(String(text)), 'text/html');
