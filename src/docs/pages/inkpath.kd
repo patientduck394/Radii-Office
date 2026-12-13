@@ -1,6 +1,8 @@
 # Inkpath
 
-#PK#Vector#= **Inkpath** is a vector graphics editor with box selection, live Bézier point dragging, and panning and zooming around the canvas. Drawings are saved as `.kv` files and export as SVG or PNG!
+> **Archived!** Pally is the new standard for design. It has live sharing, shape math and Text to Path (one path whose parts are the letters). Inkpath stays here for your old `.kv` files!
+
+!!#PK#Vector# **Inkpath** is a vector graphics editor with box selection, live Bézier point dragging, and panning and zooming around the canvas. Drawings are saved as `.kv` files and export as SVG or PNG!
 
 [Open Inkpath](/inkpath) · [Phone version](/inkpath/mobile/)
 
@@ -8,18 +10,18 @@
 ::divider{wavy|Inkpath|red}
 ## Drawing tools
 
-* #R.bubble(Selection) with a drag box for several shapes at once!
-* #O.bubble(Path tools) with real-time Bézier node dragging, and a #PR.bucket(knife) for cutting!
-* #GL.bubble(Gradient tool) (press #PR.bucket(G)) with fill-line handles. Hold Shift to snap!
-* #Y.bubble(Rulers, guides and snapping), plus #PR.bucket(align), #PR.bucket(layers) and #PR.bucket(artboards)!
+* **Selection** with a drag box for several shapes at once!
+* **Path tools** with real-time Bézier node dragging, and a **knife** for cutting!
+* **Gradient tool** (press **G**) with fill-line handles. Hold Shift to snap!
+* **Rulers, guides and snapping**, plus **align**, **layers** and **artboards**!
 
 ## Blur Behind
 
-#Y.bucket(Blur Behind) turns a shape into frosted glass by blurring everything behind it. The effect survives export!
+**Blur Behind** turns a shape into frosted glass by blurring everything behind it. The effect survives export!
 
 ## Animation
 
-The #C.bucket(Animate) panel adds keyframes:
+The **Animate** panel adds keyframes:
 
 1. Set a keyframe!
 2. Move a shape!

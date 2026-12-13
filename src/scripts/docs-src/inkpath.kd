@@ -1,5 +1,7 @@
 # Inkpath
 
+> **Archived!** Pally is the new standard for design. It has live sharing, shape math and Text to Path (one path whose parts are the letters). Inkpath stays here for your old `.kv` files!
+
 !!#PK#Vector# **Inkpath** is a vector graphics editor with box selection, live Bézier point dragging, and panning and zooming around the canvas. Drawings are saved as `.kv` files and export as SVG or PNG!
 
 [Open Inkpath](/inkpath) · [Phone version](/inkpath/mobile/)
