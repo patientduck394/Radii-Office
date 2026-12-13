@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Pally render</title>
 <meta name="robots" content="noindex">
-<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<style>html,body{margin:0;background:transparent}canvas{display:block}
+@font-face { font-family: Kubasta; src: url("../fonts/Kubasta.ttf"); }
+@font-face { font-family: Monogram; src: url("../fonts/Monogram.ttf"); }
+@font-face { font-family: OpenDyslexic; src: url("../fonts/OpenDyslexic-Regular.otf"); }
+@font-face { font-family: "Iosevka Term"; src: url("../fonts/Iosevka-Term-Medium-01.ttf"); }</style>
 <script src="../custom-fonts.js?v=1"></script>
 <script src="templates.js?v=2"></script>
 <script src="../vadivam-all.js?v=20261208k"></script>
@@ -25,6 +29,11 @@ window.renderDoc = async function (o) {
     var bx = Math.floor(x1 - m), by = Math.floor(y1 - m), b = pg.bg || { t: 'solid', c: '#1d1d22' };
     pg = Object.assign({}, pg, { wb: false, w: Math.ceil(x2 - x1 + m * 2), h: Math.ceil(y2 - y1 + m * 2), bg: b.t === 'grad' ? { t: 'solid', c: b.c1 || '#1d1d22' } : b, els: pg.els.map(function (e) { return Object.assign({}, e, { x: e.x - bx, y: e.y - by }); }) });
   }
+  /* the picture is drawn on a server that has fewer fonts than a computer: add look-alike fonts a server usually has, and wait for every font to load before drawing */
+  var LIKE = { 'Verdana': ',"DejaVu Sans","Bitstream Vera Sans"', 'Georgia': ',"DejaVu Serif","Liberation Serif"', 'Trebuchet': ',"DejaVu Sans"', 'Courier': ',"Liberation Mono","DejaVu Sans Mono"', 'Palatino': ',"DejaVu Serif","Liberation Serif"', 'Baskerville': ',"DejaVu Serif","Liberation Serif"', 'Didot': ',"DejaVu Serif","Liberation Serif"', 'Inter': ',"Liberation Sans","DejaVu Sans"', 'Futura': ',"DejaVu Sans"', 'Optima': ',"DejaVu Sans"' };
+  var fs = PL.fontStack; PL.fontStack = function (f) { var r = fs(f); return r + (LIKE[f] || ''); };
+  var loads = []; pg.els.forEach(function (e) { if (e.type === 'text' && document.fonts && document.fonts.load) loads.push(document.fonts.load(PL.fontCss(e), String(e.text || 'A')).catch(function () { })); });
+  await Promise.all(loads);
   var max = o.max || 1600, scale = Math.min(2, max / Math.max(pg.w, pg.h));
   var cv = await PL.renderPage(pg, scale, function (e) { return IMG[e && e.img ? e.img : e]; });
   document.body.replaceChildren(cv);

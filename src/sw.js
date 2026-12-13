@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '1ea82d1abc3b';
+const VERSION = 'd8a495b62362';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","09d934d3f8"],
@@ -684,8 +684,8 @@ const CORE = [["/","09d934d3f8"],
   ["/pally/picker.js?v=20261208m","78a9f778c2"],
   ["/pally/plugins.js?v=2","b67ac8ddb2"],
   ["/pally/pro.css?v=20261210n","8e37475651"],
-  ["/pally/render.html","35c4cfaf8a"],
-  ["/pally/render.js?v=20261212b","5d90bcb3b1"],
+  ["/pally/render.html","c52b2cec8f"],
+  ["/pally/render.js?v=20261212b","c411a005bb"],
   ["/pally/slides.css?v=20261210b","c7323557d1"],
   ["/pally/slides.js?v=20261210c","011aac68a6"],
   ["/pally/style.css?v=20261210ah","655c69b0a1"],

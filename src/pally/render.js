@@ -58,6 +58,8 @@
     for (var i = 1; i < n + (closed ? 1 : 0); i++) { var a = pn[i - 1], b = pn[i % n], bi = b.length > 4 ? [b[4], b[5]] : [b[2], b[3]]; if (!a[2] && !a[3] && !bi[0] && !bi[1]) d += 'L' + f(b[0] * w) + ' ' + f(b[1] * h); else d += 'C' + f((a[0] + a[2]) * w) + ' ' + f((a[1] + a[3]) * h) + ' ' + f((b[0] - bi[0]) * w) + ' ' + f((b[1] - bi[1]) * h) + ' ' + f(b[0] * w) + ' ' + f(b[1] * h); }
     return d + (closed ? 'Z' : '');
   };
+  /* a combined path (what shape math and Text to Path make): several outlines in one shape, holes included. Defined here so every renderer draws it, not only the editor. */
+  SHAPES.compound = { name: 'Combined path', evenodd: true, d: function (w, h, r, e) { return ((e && e.subs) || []).map(function (pn) { return PL.pathD(pn, true, w, h); }).join(''); } };
   SHAPES.path = { name: 'Path', d: function (w, h, r, e) { return PL.pathD(e && e.pn, e && !e.open, w, h); } };
   PL.shapeD = function (e) { var s = SHAPES[e.shape] || SHAPES.rect; return s.d(Math.max(1, e.w), Math.max(1, e.h), e.radius, e); };
   // ---------- gradients ----------
