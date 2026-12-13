@@ -30,7 +30,7 @@
       return line.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>').replace(/#Y#([^#]+)#/g, '<mark>$1</mark>').replace(/\+\+C&#39;&#39;([^+]+)\+\+|\+\+C''([^+]+)\+\+/g, function (m, a, b) { return '<span class="chip">' + (a || b) + '</span>'; });
     }).join('<br>');
   }
-  var LINES = ["Plan: **ship the quiz** by *Friday*!", "#Y#Remember:# bring the ++C''slides++ and a **big** smile", "Todo: *review* the ++C''Phosphor++ chat and **celebrate**", "#C#this is a bubble chip#", "#C#this is a highlight##", "#@C@this is an aqua chip@"];
+  var LINES = ["Plan: **ship the quiz** by *Friday*!", "#Y#Remember:# bring the !!#C#slides# and a **big** smile", "Todo: *review* the ++C+Phosphor++ chat and **celebrate**", "#C#this is a bubble chip#", "#C#this is a highlight##", "#@C@this is an aqua chip@"];
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function show(t) { cur = t; inEl.textContent = t; var box = kd ? shadow() : null, r = box ? real(t) : null; if (box && r != null) { box.innerHTML = r; return; } outEl.innerHTML = render(t); }
   if (reduce) { show(LINES.join('\n')); return; }
