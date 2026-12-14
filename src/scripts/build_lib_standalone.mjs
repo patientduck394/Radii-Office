@@ -59,7 +59,7 @@ const SHIM = `
 })(typeof window !== 'undefined' ? window : globalThis);
 `;
 const catalogData = read('flowbin/kdcatalog.js');
-const libwrite = read('flowbin/libwrite.js');
+const libwrite = read('flowbin/libwrite.js') + '\n' + read('flowbin/libskills.js');
 const kdUI = `(function (root) { 'use strict'; const FB = root.Flowbin; const K = FB.kdUI = FB.kdUI || {};\n${catalogSeg}\n})(typeof window !== 'undefined' ? window : globalThis);`;
 let lib = read('flowbin/lib.js').split('brand/assets/lib-cyan.svg').join('\u0000LIBIMG\u0000');
 lib = lib.replace(/'\u0000LIBIMG\u0000'/g, 'root.__LIBIMG').replace(/\u0000LIBIMG\u0000/g, '');

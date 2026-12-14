@@ -505,3 +505,6 @@ body.focusmode #side, body.focusmode .mobbar, body.focusmode .pbar, body.focusmo
 /* a live Pally design inside a page */
 .dz { display: flex; flex-direction: column; gap: 10px; } .dzbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .dzbar svg { width: 18px; height: 18px; }
 .dzf { width: 100%; height: calc(100vh - 250px); min-height: 520px; border: 1px solid var(--line, #3a3a3a); border-radius: 16px; background: #1d1d22; }
+
+/* Lib skills: wide code never pushes the bubble past the panel */
+.libchat .libcol, .libquick .libcol { min-width: 0; max-width: 100%; } .libchat .libmsg pre, .libquick .libmsg pre { overflow-x: auto; max-width: 100%; } .libchat .libmsg, .libquick .libmsg { min-width: 0; max-width: 100%; overflow-wrap: anywhere; } .libstyleprev span { transition: transform .2s; } .libstyleprev span:hover { transform: scale(1.06); }

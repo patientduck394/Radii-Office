@@ -167,7 +167,7 @@
         return { md: pick(['Hmm, my shelves are quiet on that one!', 'I could not find that in ++C}Keydown++!', 'That one ++Y##stumped this bear++!'], seed) + ' Try the name of a chip (like *Aero chip*), a syntax (like `++R+text++`) or a topic (like *tables*).' + (close ? '\n\nMaybe:\n' + close : ''), actions: [{ label: 'What do you know?', icon: 'lightbulb', kind: 'ask', text: 'what can you do' }] };
     }
     Lib.reply = reply;
-    Lib.SUGGEST = ['/guide', 'What is a Gel Bubble Chip?', 'Write a project plan for a school garden', '#C#text#', 'How do I make a table?', 'Surprise me', 'Can I train my own AI?'];
+    Lib.SUGGEST = ['What can you do?', 'Create a glossy red pill style', 'Write a debounce function', 'Write a project plan for a school garden', 'What is a Gel Bubble Chip?', 'Tell me a joke', '/guide', 'Can I train my own AI?'];
 
     // ---------- writing documents ----------
     // A small trained model (libwrite-model.json, ~240 KB) picks the kind of document, plans it and fills it with what you said, using Keydown carefully.
@@ -246,6 +246,32 @@
         }
         return null;
     };
+
+    // ---------- skills: the style maker, the code helper and the chatty side (see libskills.js) ----------
+    const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    Lib.skillFlow = (text, kind) => {
+        const SK = root.LibSkills; if (!SK) return null; const seed = hash(text.toLowerCase());
+        if (kind === 'style') {
+            const r = SK.style(text);
+            if (r.ask) return { md: 'I would love to design a style with you! Describe it in your own words, with a ++C}color++, a ++C}finish++ (glossy, flat, glass, neon, outline, striped, dotted, rainbow, gradient, paper, 3D, sunken) and a ++C}shape++ (pill, square, leaf, blob). For example:', actions: ['Create a glossy red pill style', 'Make a neon cyan chip called night owl', 'Design a striped orange badge', 'Create a frosted glass lavender label', 'Make a paper sticker style in yellow'].map((t) => ({ kind: 'ask', label: t.replace(/^(Create|Make|Design) an? /, ''), icon: 'sparkle', text: t })) };
+            const md = pick(['Ooh, fun! Here is your new style: ', 'Done! Meet your new style: ', 'I designed it for you! '], seed) + '++C}' + r.name.replace(/-/g, ' ') + '++\n\n' + 'This is a real Keydown `@style` definition. Put the line below **once** on a page, then wrap your words in `{!' + r.name + '}` and `{/' + r.name + '}` anywhere on that page:\n\n```\n' + r.def + '\n```\n\n**Use it:** `' + r.use + '`\n\n-# Tweak it by saying "bigger", "rounder", "darker", "more glow", "another color" or "flatter"!';
+            const full = r.def + '\n\n' + r.use.replace('Your words', 'Your words here') + '\n';
+            return { md, node: () => { const wrap = h('div', { class: 'libstyleprev' }); [['#f4f7f9', '#1c2733'], ['#0f1a1f', '#e6f1f4']].forEach(([bg, fg]) => { const box = h('div', { style: 'flex:1;padding:14px 10px;border-radius:10px;text-align:center;background:' + bg + ';color:' + fg }); box.append(h('span', { style: r.decls.join(';') + ';display:inline-block;margin:2px' }, 'Your words'), h('span', { style: r.decls.join(';') + ';display:inline-block;margin:2px;font-size:.8em' }, 'small one')); wrap.append(box); }); wrap.style.cssText = 'display:flex;gap:8px;margin:8px 0'; return wrap; },
+                actions: [{ kind: 'insert', label: 'Insert', icon: 'plus', text: full }, { kind: 'copy', label: 'Copy definition', icon: 'copy', text: r.def }, { kind: 'copy', label: 'Copy as CSS', icon: 'copy', text: r.css }].concat(['Make it bigger', 'Make it rounder', 'More glow', 'Flatter', 'Another color'].map((t) => ({ kind: 'ask', label: t, icon: 'sparkle', text: t }))) };
+        }
+        if (kind === 'code') {
+            const r = SK.code(text);
+            if (!r) { const ts = SK.codeTitles().sort(() => Math.random() - 0.5).slice(0, 8); return { md: 'I write code from a shelf of **' + SK.codeCount() + ' patterns** that I know well (JavaScript, Python, HTML and CSS), and that one is not on it yet! I would rather say so than write something broken. Here are a few I can do:', actions: ts.map((t) => ({ kind: 'ask', label: t, icon: 'file', text: 'Write ' + t.toLowerCase() })) }; }
+            const fl = { js: 'javascript', py: 'python', html: 'html' }[r.lang], nice = { js: 'JavaScript', py: 'Python', html: 'HTML' }[r.lang];
+            let md = pick(['Here you go! ', 'Easy one! ', 'Coming right up! '], seed) + '**' + r.title + '** in ' + nice + '. ' + r.note + (r.other ? '\n\n-# I only write JavaScript, Python and HTML, so here is the ' + nice + ' version of the same idea!' : '') + '\n\n```' + fl + '\n' + r.src + '\n```';
+            const acts = [{ kind: 'copy', label: 'Copy code', icon: 'copy', text: r.src }, { kind: 'insert', label: 'Insert', icon: 'plus', text: '```' + fl + '\n' + r.src + '\n```\n' }].concat(r.langs.map((l2) => ({ kind: 'ask', label: 'In ' + { js: 'JavaScript', py: 'Python', html: 'HTML' }[l2], icon: 'file', text: 'now in ' + { js: 'javascript', py: 'python', html: 'html' }[l2] })));
+            const out = { md, actions: acts };
+            if (r.lang === 'html') out.node = () => { const f = h('iframe', { sandbox: 'allow-scripts', style: 'width:100%;height:170px;border:1px solid var(--line,#25343b);border-radius:10px;background:#fff;margin:6px 0' }); f.srcdoc = '<!doctype html><meta charset="utf-8"><body style="margin:12px">' + r.src + '</body>'; return f; };
+            return out;
+        }
+        if (kind === 'chat') { const r = SK.chat(text); return r || null; }
+        return null;
+    };
     Lib.wantsWrite = (q) => PRE_WRITE.test(q) || (lastWrite && AGAIN.test(q));
     function writeDoc(request, opts) {
         const LW = root.LibWrite; opts = Object.assign({}, opts || {});
@@ -317,12 +343,14 @@
             const bar2 = h('div', { class: 'libact libdoc-act' }, refine.map(([l, ex]) => h('button', { class: 'libchip', onclick: () => { add('me', h('div', { class: 'libmsg', text: l })); say(writeDoc(d.request, Object.assign({}, d.opts, ex, ex.seed ? {} : { seed: (d.opts.seed || 0) + 1 }))); } }, l)), types);
             return h('div', { class: 'libdoc' }, h('div', { class: 'libdoc-h' }, h('b', { text: d.typeName }), h('small', { text: d.words + ' words, ' + d.placeholders + ' yellow chips to fill in' })), prev, bar, bar2);
         };
-        const say = (r) => { const body = h('div', { class: 'libmsg kd-doc' }); UI.kd(body, r.md); if (r.guide != null) body.append(guideEl((n) => send(n), r.guide)); const acts = r.actions && r.actions.length ? h('div', { class: 'libact' }, r.actions.filter((a) => a.kind !== 'chips' || o.chips).map((a) => h('button', { class: 'btn sm', onclick: () => act(a) }, ico(a.icon || 'check'), a.label))) : null; const card = r.doc ? docCard(r.doc) : null; const bub = add('lib', h('div', { class: 'libcol' }, body, card, acts)); bub.classList.add('in'); if (r.guide != null) setTimeout(() => { log.scrollTop = bub.offsetTop - 6; }, 30); };
+        const say = (r) => { const body = h('div', { class: 'libmsg kd-doc' }); UI.kd(body, r.md); if (r.node) { try { body.append(r.node()); } catch (e) { /* preview not available */ } } if (r.guide != null) body.append(guideEl((n) => send(n), r.guide)); const acts = r.actions && r.actions.length ? h('div', { class: 'libact' }, r.actions.filter((a) => a.kind !== 'chips' || o.chips).map((a) => h('button', { class: 'btn sm', onclick: () => act(a) }, ico(a.icon || 'check'), a.label))) : null; const card = r.doc ? docCard(r.doc) : null; const bub = add('lib', h('div', { class: 'libcol' }, body, card, acts)); bub.classList.add('in'); if (r.guide != null) setTimeout(() => { log.scrollTop = bub.offsetTop - 6; }, 30); };
         const send = async (text) => {
             text = String(text || inp.value).trim(); if (!text) return; inp.value = ''; add('me', h('div', { class: 'libmsg', text })); sug.style.display = 'none';
             const dots = add('lib', h('div', { class: 'libdots', 'aria-label': 'Lib is thinking' }, h('i'), h('i'), h('i')));
-            await Lib.train(); let wr = null;
-            if (Lib.wantsSummary(text)) { try { await Lib.ensureWriter(); } catch (e) { /* the summarizer lives in the same file */ } wr = Lib.summaryFlow(text); }
+            await Lib.train(); let wr = null; const skill = root.LibSkills && text[0] !== '/' || /^\/(style|code)\b/i.test(text) ? (root.LibSkills && root.LibSkills.intent(text)) : null;
+            if (skill) wr = Lib.skillFlow(text, skill);
+            if (wr) { /* the skills answered */ }
+            else if (Lib.wantsSummary(text)) { try { await Lib.ensureWriter(); } catch (e) { /* the summarizer lives in the same file */ } wr = Lib.summaryFlow(text); }
             else if (Lib.wantsWrite(text)) { try { await Lib.ensureWriter(); wr = Lib.writeFlow(text); } catch (e) { wr = { md: 'I could not load my writing model just now (' + (e && e.message || e) + '). Check your connection and try again!', actions: [] }; } }
             if (!wr && /\b(train|create|build|make|teach|code)\b.{0,30}\b(ai|model|llm|chatbot|language model)\b|\b(the |your )?lab\b\s*[?!.]*$/i.test(text)) wr = { md: 'Yes, you can build your own small AI! Open the #C#Lab# ([Open the Lab](lab.html)), paste or add text, pick a size and press Train. It learns in a background worker, so your browser stays smooth, and the model is saved on your computer. You can write with it, ask it about your text, and download it!', actions: [] };
             if (!wr && text[0] !== '/' && !Lib.isSocial(text)) wr = smart(text);
@@ -339,7 +367,7 @@
         // first time: Lib studies Keydown, then says hello
         const study = h('div', { class: 'libstudy' }, h('b', { text: 'Lib is studying Keydown...' }), h('div', { class: 'gbar' }, h('i')), h('small', { class: 'muted', text: 'Reading the guide' }));
         if (!index) { sug.style.display = 'none'; add('lib', study); let done = 0; const total = 22; Lib.train((t) => { done++; study.querySelector('i').style.width = Math.min(100, Math.round(done / total * 100)) + '%'; study.lastChild.textContent = t; }).then(() => { study.closest('.libb').remove(); greet(); }); } else greet();
-        function greet() { say({ md: 'Hi, I am #C#Lib#! I have studied ++C}' + index.styles + ' chip styles++ and ++C}' + index.topics + ' Keydown topics++. Ask me by name (*Gel Bubble Chip*), by syntax (`#C#text#`) or by topic (*how do I make a heading*). I can also ++Y##write documents++ like plans, notes, guides and letters!', actions: [] }); sug.style.display = ''; setTimeout(() => inp.focus(), 50); }
+        function greet() { say({ md: 'Hi, I am #C#Lib#! I have studied ++C}' + index.styles + ' chip styles++ and ++C}' + index.topics + ' Keydown topics++. Ask me by name (*Gel Bubble Chip*), by syntax (`#C#text#`) or by topic (*how do I make a heading*). I can also ++Y##write documents++, ++Y##design new styles++ with you, ++Y##write code++ and ++Y##chat++! Ask me *what can you do*!', actions: [] }); sug.style.display = ''; setTimeout(() => inp.focus(), 50); }
         el.send = send; return el;
     };
     UI.askLib = (o) => { const chat = UI.libChat(o); const m = UI.modal('Ask Lib', chat, { wide: true, nofocus: true }); m.box.classList.add('libmodal'); return m; };
