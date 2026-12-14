@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="cyanturtle">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coda</title>
+<meta name="description" content="Coda is a coding assistant that writes code from a big shelf of patterns, reviews and explains your code, runs JavaScript safely, writes tests and decodes error messages.">
+<meta name="theme-color" content="#061110">
+<link rel="canonical" href="https://radii-office.com/coda/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="theme.js?v=1"></script>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="favicon.svg" alt="" width="34" height="34"><span>Coda</span></a>
+  <span class="tag">a coding assistant that shows its work</span>
+  <span class="grow"></span>
+  <button class="ib" id="themebtn" aria-label="Theme" title="Theme">Theme</button>
+</header>
+<div class="split">
+  <section class="chat" aria-label="Chat">
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="sug" id="sug"></div>
+    <form class="ask" id="form"><textarea id="q" rows="1" placeholder="Ask for code, paste code to review, or paste an error..." aria-label="Message Coda"></textarea><button class="go" id="go" type="submit">Send</button></form>
+  </section>
+  <section class="bench" aria-label="Workbench">
+    <div class="bar">
+      <b>Editor</b>
+      <select id="lang" aria-label="Language"><option value="auto">Auto</option><option value="js">JavaScript</option><option value="py">Python</option></select>
+      <span class="grow"></span>
+      <button class="b" data-t="run" title="Run JavaScript safely (Ctrl+Enter)">Run</button>
+      <button class="b" data-t="review">Review</button>
+      <button class="b" data-t="fix">Fix</button>
+      <button class="b" data-t="explain">Explain</button>
+      <button class="b" data-t="tests">Tests</button>
+      <button class="b" data-t="big">Big-O</button>
+      <button class="b" data-t="lm" title="Let the small language model continue your code">LM complete</button>
+    </div>
+    <div class="ed"><pre class="gut" id="gut" aria-hidden="true"></pre><textarea id="code" spellcheck="false" placeholder="// Paste or write code here, then press Run, Review, Fix, Explain, Tests or Big-O" aria-label="Code editor"></textarea></div>
+    <div class="out" id="out" aria-live="polite"><div class="hint">Output shows up here.</div></div>
+  </section>
+</div>
+<div id="layer"></div>
+<script src="/flowbin/libskills.js?v=20261213t"></script>
+<script src="engine.js?v=2"></script>
+<script src="shelf.js?v=1"></script>
+<script src="lm/lm.js?v=1"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>

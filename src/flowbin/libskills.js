@@ -310,5 +310,5 @@
         return null;
     }
     const codeTitles = () => CODE.map((c) => c.title);
-    root.LibSkills = { codeTitles, intent, style, code, chat, parseStyle, buildStyle, codeCount: () => CODE.length, remember: () => ({ name: mem.get('name', ''), notes: mem.get('notes', []) }) };
+    root.LibSkills = { shelf: CODE, addPattern: (o) => CODE.push(o), codeTitles, intent, style, code, chat, parseStyle, buildStyle, codeCount: () => CODE.length, remember: () => ({ name: mem.get('name', ''), notes: mem.get('notes', []) }) };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="cyanturtle">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lattice</title>
+<meta name="description" content="Lattice is a diagram editor: boxes, diamonds and arrows that stay attached, auto layout, and diagrams from plain text.">
+<meta name="theme-color" content="#061110">
+<link rel="canonical" href="https://radii-office.com/lattice/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="theme.js?v=1"></script>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28"><span>Lattice</span></a>
+  <input id="name" class="name" type="text" aria-label="Diagram name" placeholder="Untitled diagram">
+  <span class="grow"></span>
+  <button class="b" id="undo" title="Undo (Ctrl+Z)">Undo</button><button class="b" id="redo" title="Redo (Ctrl+Y)">Redo</button>
+  <button class="b" id="export">Export</button><button class="b" id="import">Import</button><button class="b" id="newd">New</button><button class="b" id="themebtn">Theme</button>
+</header>
+<div class="work">
+  <aside class="tools" id="tools"></aside>
+  <div class="stage" id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="currentColor" opacity=".25"/></pattern></defs><rect id="gridrect" x="-20000" y="-20000" width="40000" height="40000" fill="url(#grid)"/><g id="world"><g id="edges"></g><g id="nodes"></g><g id="over"></g></g></svg>
+    <div class="hud"><button class="b" id="zin">+</button><button class="b" id="zout">-</button><button class="b" id="fit">Fit</button><span id="zv" class="mute"></span></div>
+    <div class="hint" id="hint">Pick a shape, then click the canvas. Drag from a blue dot to connect.</div>
+  </div>
+  <aside class="side" id="side"></aside>
+</div>
+<input id="edit" class="edit" type="text" hidden>
+<div id="layer"></div>
+<script src="engine.js?v=1"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>

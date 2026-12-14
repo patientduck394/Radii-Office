@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="cyanturtle">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iKD Notebook</title>
+<meta name="description" content="iKD notebooks mix Keydown text and runnable JavaScript cells in one plain-text file.">
+<meta name="theme-color" content="#061110">
+<link rel="canonical" href="https://radii-office.com/ikd/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="theme.js?v=1"></script>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="favicon.svg" alt="" width="30" height="30"><span>iKD Notebook</span></a>
+  <input id="name" class="name" type="text" aria-label="Notebook name" placeholder="Untitled notebook">
+  <span class="grow"></span>
+  <button class="b" id="runall">Run all</button>
+  <button class="b" id="restart" title="Forget all variables">Restart</button>
+  <button class="b" id="export">Export .ikd</button>
+  <button class="b" id="import">Import</button>
+  <button class="b" id="newnb">New</button>
+  <button class="b" id="themebtn">Theme</button>
+</header>
+<main id="nb" class="nb"></main>
+<div class="addrow"><button class="b" id="addtext">+ Text</button><button class="b" id="addcode">+ Code</button></div>
+<div id="layer"></div>
+<script src="/vadivam-all.js?v=1"></script>
+<script>window.HN_ENGINE='/Keydown.js?v=20261213t';</script>
+<script src="keydown-view.js?v=1"></script>
+<script src="ikd.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

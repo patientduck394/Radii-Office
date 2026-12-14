@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="cyanturtle">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Boardly</title>
+<meta name="description" content="Boardly is an endless whiteboard: pen, highlighter, shapes, sticky notes, text and an eraser, on a canvas that zooms and pans.">
+<meta name="theme-color" content="#061110">
+<link rel="canonical" href="https://radii-office.com/boardly/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="theme.js?v=1"></script>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top" id="top">
+  <a class="brand" href="./"><img src="favicon.svg" alt="" width="26" height="26"><span>Boardly</span></a>
+  <input id="name" class="name" type="text" aria-label="Board name" placeholder="Untitled board">
+  <span class="grow"></span>
+  <button class="b" id="undo">Undo</button><button class="b" id="redo">Redo</button>
+  <button class="b" id="export">Export</button><button class="b" id="import">Import</button><button class="b" id="clear">Clear</button><button class="b" id="themebtn">Theme</button>
+  <button class="b go" id="done" hidden>Done</button><button class="b" id="cancel" hidden>Cancel</button>
+</header>
+<div class="stage" id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.5" fill="currentColor" opacity=".22"/></pattern></defs><rect id="bg" x="-50000" y="-50000" width="100000" height="100000" fill="url(#dots)"/><g id="world"><g id="objs"></g><g id="live"></g><g id="selbox"></g></g></svg></div>
+<div class="bar" id="bar"></div>
+<div class="zoom"><button class="b" id="zin">+</button><button class="b" id="zout">-</button><button class="b" id="fit">Fit</button><span id="zv" class="mute"></span></div>
+<textarea id="edit" class="edit" hidden></textarea>
+<script src="engine.js?v=1"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
