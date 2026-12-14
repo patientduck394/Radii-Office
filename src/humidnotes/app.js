@@ -8,7 +8,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- Vadivam icons ----------
-  const NAMES = { note: 'sticky-note', book: 'notebook', pin: 'pin', trash: 'trash', search: 'search', plus: 'plus', theme: 'palette', down: 'download', up: 'upload', eye: 'eye', edit: 'pencil', split: 'split', back: 'arrow-left', more: 'ellipsis', style: 'sparkles', copy: 'copy', print: 'printer', x: 'x', check: 'check', restore: 'undo', menu: 'menu', list: 'list', quote: 'quote', code: 'code', head: 'type', italic: 'italic', vol: 'volume-2', voloff: 'volume', max: 'maximize', min: 'minimize', outline: 'list-checks' };
+  const NAMES = { note: 'sticky-note', book: 'notebook', pin: 'pin', trash: 'trash', search: 'search', plus: 'plus', theme: 'palette', down: 'download', up: 'upload', eye: 'eye', edit: 'pencil', split: 'split', back: 'arrow-left', more: 'ellipsis', style: 'sparkles', copy: 'copy', print: 'printer', x: 'x', check: 'check', restore: 'undo', menu: 'menu', list: 'list', quote: 'quote', code: 'code', head: 'type', italic: 'italic', vol: 'volume-2', voloff: 'volume', max: 'maximize', min: 'minimize', outline: 'list-checks', bot: 'bot' };
   const ico = (n, s = 18) => {
     const set = window.PHV_ALL || {}, inner = set[NAMES[n]] || '';
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
@@ -361,6 +361,19 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   const snd = $('#sndbtn'), paintSnd = () => { snd.innerHTML = ico(soundOn ? 'vol' : 'voloff'); snd.classList.toggle('on', soundOn); snd.setAttribute('aria-pressed', String(soundOn)); snd.title = soundOn ? 'Sounds are on' : 'Sounds are off'; };
   snd.addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('hn-sound', soundOn ? 'on' : 'off'); } catch (e) { /* ok */ } paintSnd(); if (soundOn) sfx('done'); });
   paintSnd();
+  // Lib, the helper bear: loaded the first time he is asked for (Ctrl J or the button), then he lives in his own panel
+  let libLoading = null;
+  function openLib() {
+    const ui = window.Flowbin && window.Flowbin.ui;
+    if (ui && ui.libQuick) { ui.libQuick(); return; }
+    if (libLoading) return;
+    toast('Waking Lib up...');
+    libLoading = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/lib/lib.js?v=20261213t'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+    libLoading.then(() => { const u = window.Flowbin && window.Flowbin.ui; if (u && u.libQuick) u.libQuick(); }).catch(() => { libLoading = null; toast('Lib could not load. Check your connection!'); });
+  }
+  $('#libbtn').innerHTML = ico('bot');
+  $('#libbtn').addEventListener('click', openLib);
+  document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j' && !(window.Flowbin && window.Flowbin.ui && window.Flowbin.ui.libQuick)) { e.preventDefault(); openLib(); } });
   paintIcons();
   $('#menu').innerHTML = ico('menu'); $('#themebtn').innerHTML = ico('theme');
   $('#q').value = S.ui.q;
