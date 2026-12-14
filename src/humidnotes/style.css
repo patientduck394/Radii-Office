@@ -173,3 +173,5 @@ body, .top, .shelf, .page, .src textarea { transition: background-color .35s eas
 @keyframes glow { 0% { box-shadow: inset 0 0 0 2px var(--hi); } 100% { box-shadow: inset 0 0 0 2px transparent; } }
 @keyframes ping { 0% { transform: scale(.6) rotate(-20deg); } 60% { transform: scale(1.25) rotate(8deg); } 100% { transform: none; } }
 @keyframes saved { 0% { opacity: 0; color: var(--hi); } 15% { opacity: 1; color: var(--hi); } 100% { opacity: .75; color: var(--mute); } }
+
+.s-mod { color: #ffd23d; font-weight: 700; background: rgba(255, 210, 61, .12); border-radius: 3px; }

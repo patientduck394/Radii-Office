@@ -91,7 +91,7 @@
     var paper = toRgb(getComputedStyle(root.parentNode || document.body).backgroundColor);
     var base = paper && paper[3] > 0.5 ? paper : page;
     Array.prototype.slice.call(root.querySelectorAll('*')).forEach(function (el) {
-      var own = false; for (var i = 0; i < el.childNodes.length; i++) if (el.childNodes[i].nodeType === 3 && el.childNodes[i].data.trim()) { own = true; break; }
+      if (el.closest && el.closest('.kdx')) return; var own = false; for (var i = 0; i < el.childNodes.length; i++) if (el.childNodes[i].nodeType === 3 && el.childNodes[i].data.trim()) { own = true; break; }
       if (!own) return;
       el.style.removeProperty('color');
       var bg = null;
@@ -111,6 +111,8 @@
         scrub(doc.body);
         var box = document.createElement('div'); box.className = 'kd-out';
         while (doc.body.firstChild) box.appendChild(doc.body.firstChild);
+        // Keydown modules: {import int} at the top of a note turns on the interactive things (Humidnotes needs the import, there are no older notes to keep working)
+        if (window.KeydownNext) { try { window.KeydownNext.strict = true; window.KeydownNext.restore(box); window.KeydownNext.apply(box, { editing: false }); } catch (e) { /* plain Keydown */ } }
         return box;
       });
     },

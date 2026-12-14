@@ -9993,6 +9993,8 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
         else if (kind === 'steps') buildSteps(el, arg.trim(), bodyLines);
         else if (kind === 'stats') buildStats(el, arg.trim(), bodyLines);
         else if (kind === 'fold') buildFold(el, arg.trim(), bodyLines);
+        else if (kind === 'flashcards') buildFlashcards(el, arg.trim(), bodyLines);
+        else if (kind === 'slides') buildSlides(el, arg.trim(), bodyLines);
         else if (kind === 'timeline') buildTimeline(el, arg.trim(), bodyLines);
         else if (DOC_SINGLE.indexOf(kind) >= 0 || DOC_MULTI[kind]) {
             el.className = 'kdx kdx-block kdx-d-' + kind;
@@ -10771,7 +10773,7 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
         (doc.head || doc.documentElement).appendChild(st);
     }
 
-    const MULTI = new RegExp('^::(chart|poll|quiz|scene|steps|stats|fold|timeline|' + Object.keys(DOC_MULTI).join('|') + ')\\b', 'i'), SINGLE = new RegExp('^::(timer|map|progress|countdown|rating|' + DOC_SINGLE.join('|') + ')\\b', 'i');
+    const MULTI = new RegExp('^::(chart|poll|quiz|scene|steps|stats|fold|timeline|flashcards|slides|' + Object.keys(DOC_MULTI).join('|') + ')\\b', 'i'), SINGLE = new RegExp('^::(timer|map|progress|countdown|rating|' + DOC_SINGLE.join('|') + ')\\b', 'i');
     function makeBlocks(rootEl, editing) {
         let n = 0;
         // blocks made before (a saved page, or a second pass): drawn again from their text, so they work
@@ -10801,6 +10803,7 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
                 continue;
             }
             if (ls[i].widget || !t.startsWith('::')) continue;
+            { const km = /^::(\w+)/.exec(t); if (km && !kindAllowed(km[1].toLowerCase())) continue; }
             if (SINGLE.test(t)) {
                 const el = buildBlock(t, editing); el._kdx = true;
                 insertBefore(ls[i], el); removeLine(ls[i]); n++;
@@ -10820,22 +10823,137 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
         return n;
     }
 
+
+    /* ==================================================================
+       MODULES: {import int} at the start of a document (or message) turns on a bundle of features.
+         {import int}  or  {import int, fx}   one or more names, on the first line(s) of the document
+       int = INTERACTIVE: tooltips {tip}, ::fold, ::poll, ::quiz, ::timer, ::map, ::scene, ::countdown, ::rating, ::steps, ::tabs, ::accordion
+                          and the new {expand Label|hidden text}, {copy Label|text}, ::flashcards, ::slides.
+       The new ones need the import. The older interactive things keep working in documents that were written before modules
+       (unless an app sets KeydownNext.strict = true, as Humidnotes does, and then they need the import too).
+       ================================================================== */
+    const INT_OLD = ['poll', 'quiz', 'scene', 'timer', 'map', 'countdown', 'rating', 'steps', 'fold', 'tabs', 'accordion', 'faq'];
+    const INT_NEW = ['flashcards', 'slides'];
+    const MODULES = {
+        int: { title: 'Interactive', blurb: 'things you can click, open, flip and hover', items: ['{tip color|text}words{/tip}  tooltips', '{expand Label|hidden text}  expandable text', '{copy Label|text}  click to copy', '::fold  hide and show', '::tabs  ::accordion  ::faq', '::poll  ::quiz  ::rating  ::steps', '::timer  ::countdown  ::map  ::scene', '::flashcards  flip cards', '::slides  one slide at a time'] },
+    };
+    let CUR = new Set();
+    const strictOn = () => !!(root.KeydownNext && root.KeydownNext.strict);
+    const hasInt = () => CUR.has('int');
+    const legacyOn = () => hasInt() || !strictOn();
+    function kindAllowed(kind) { if (INT_NEW.indexOf(kind) >= 0) return hasInt(); if (INT_OLD.indexOf(kind) >= 0) return legacyOn(); return true; }
+    const MODS_API = {
+        list: () => Object.keys(MODULES).map((k) => ({ name: k, title: MODULES[k].title, blurb: MODULES[k].blurb, items: MODULES[k].items })),
+        define(name, def) { if (/^[a-z][a-z0-9_-]{0,23}$/.test(name)) MODULES[name] = Object.assign({ title: name, blurb: '', items: [] }, def); },
+        active: (el) => String((el && el.getAttribute && el.getAttribute('data-kd-modules')) || '').split(',').filter(Boolean),
+    };
+    function importChip(name, bad) {
+        const c = doc.createElement('span'); c.className = 'kdx kdx-mod' + (bad ? ' kdx-mod-bad' : ''); c.setAttribute('contenteditable', 'false'); c.setAttribute('data-kd-src', '{import ' + name + '}');
+        c.title = bad ? 'There is no module called "' + name + '". Modules: ' + Object.keys(MODULES).join(', ') : MODULES[name].title + ': ' + MODULES[name].blurb;
+        c.innerHTML = '<i>module</i> ' + esc(name); c._kdx = true; return c;
+    }
+    // {import ...} lines at the very start: chips for them, and the set of modules this document turned on
+    function readImports(rootEl) {
+        const mods = new Set(), RX = /^\s*\{import\s+([^}]*)\}[ \t]*/;
+        for (let guard = 0; guard < 8; guard++) {
+            const w = doc.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT); let t = null;
+            for (let n = w.nextNode(); n; n = w.nextNode()) {
+                if (n.parentElement && n.parentElement.closest('.kdx-mod')) continue;
+                if (!n.nodeValue.trim()) continue;
+                t = n; break;
+            }
+            if (!t || (t.parentElement && t.parentElement.closest(SKIP))) break;
+            const m = RX.exec(t.nodeValue); if (!m) break;
+            const frag = doc.createDocumentFragment();
+            m[1].split(/[,\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean).forEach((nm) => { frag.appendChild(importChip(nm, !MODULES[nm])); frag.appendChild(doc.createTextNode(' ')); });
+            t.nodeValue = t.nodeValue.slice(m[0].length);
+            t.parentNode.insertBefore(frag, t);
+        }
+        // the chips made now and the ones made on an earlier pass
+        rootEl.querySelectorAll('.kdx-mod').forEach((c) => { const nm = (c.getAttribute('data-kd-src') || '').replace(/^\{import\s+|\}$/g, ''); if (MODULES[nm]) mods.add(nm); });
+        CUR = mods; rootEl.setAttribute('data-kd-modules', Array.from(mods).join(','));
+        return mods;
+    }
+    function injectModCss() {
+        if (doc.getElementById('kdx-mod-css')) return;
+        const st = doc.createElement('style'); st.id = 'kdx-mod-css';
+        st.textContent = '.kdx-mod{display:inline-flex;align-items:center;gap:5px;padding:0 9px;margin:0 3px 0 0;border-radius:999px;border:1px dashed currentColor;font:700 .72em/1.9 system-ui,sans-serif;opacity:.8;vertical-align:middle;user-select:none}.kdx-mod i{font-style:normal;opacity:.65;text-transform:uppercase;letter-spacing:.06em;font-size:.9em}.kdx-mod-bad{color:#e5484d}' +
+            '.kdx-expand{display:inline}.kdx-expand .kdx-xl{font:inherit;font-weight:700;color:inherit;background:rgba(127,127,127,.14);border:1px solid rgba(127,127,127,.35);border-radius:8px;padding:0 8px;cursor:pointer}.kdx-expand .kdx-xl:hover{background:rgba(127,127,127,.26)}.kdx-expand .kdx-xa{display:inline-block;width:.55em;transition:transform .2s;margin-right:3px}.kdx-expand .kdx-xa::before{content:"\\25B8"}.kdx-expand.open .kdx-xa{transform:rotate(90deg)}.kdx-expand .kdx-xt{animation:kdxFade .25s ease}.kdx-expand .kdx-xt[hidden]{display:none}' +
+            '.kdx-copy{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;color:inherit;background:rgba(127,127,127,.14);border:1px solid rgba(127,127,127,.4);border-radius:999px;padding:0 11px;cursor:pointer;transition:transform .15s}.kdx-copy:hover{background:rgba(127,127,127,.26)}.kdx-copy:active{transform:scale(.94)}.kdx-copy.done{border-color:#22c55e;color:#16a34a}' +
+            '.kdx-flash{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:8px 0}.kdx-fc{perspective:700px;transform-style:preserve-3d;height:112px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit}.kdx-fc>span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;border-radius:12px;border:1px solid rgba(127,127,127,.4);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}.kdx-fc{position:relative}.kdx-fc .fb{transform:rotateY(180deg);background:rgba(34,197,94,.16);border-color:#22c55e}.kdx-fc .ff{background:rgba(127,127,127,.12)}.kdx-fc.flip .ff{transform:rotateY(-180deg)}.kdx-fc.flip .fb{transform:none}' +
+            '.kdx-slides{position:relative;border:1px solid rgba(127,127,127,.4);border-radius:14px;padding:14px 16px 10px;margin:8px 0}.kdx-sl-view{min-height:90px;display:grid;place-items:center;text-align:center;font-size:1.05em;animation:kdxFade .25s ease}.kdx-sl-bar{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px}.kdx-sl-bar button{font:inherit;font-weight:700;color:inherit;background:rgba(127,127,127,.14);border:1px solid rgba(127,127,127,.4);border-radius:8px;padding:2px 12px;cursor:pointer}.kdx-sl-bar button:disabled{opacity:.35;cursor:default}.kdx-sl-dots{display:flex;gap:5px}.kdx-sl-dots i{width:7px;height:7px;border-radius:50%;background:rgba(127,127,127,.4)}.kdx-sl-dots i.on{background:currentColor}' +
+            '@keyframes kdxFade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.kdx-fc>span,.kdx-expand .kdx-xt,.kdx-sl-view{transition:none;animation:none}}';
+        (doc.head || doc.documentElement).appendChild(st);
+    }
+    // {expand Label|hidden text} and {copy Label|text} inside a line of text
+    function makeIntInline(rootEl) {
+        if (!hasInt()) return 0;
+        const w = doc.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT), hits = [], RX = /\{(expand|copy)\s+([^{}]*)\}/g;
+        for (let t = w.nextNode(); t; t = w.nextNode()) if (t.nodeValue.indexOf('{') >= 0 && /\{(expand|copy)\s/.test(t.nodeValue) && !(t.parentElement && t.parentElement.closest(SKIP))) hits.push(t);
+        let n = 0;
+        hits.forEach((t) => {
+            const text = t.nodeValue, frag = doc.createDocumentFragment(); let last = 0, m; RX.lastIndex = 0;
+            while ((m = RX.exec(text))) {
+                if (m.index > last) frag.appendChild(doc.createTextNode(text.slice(last, m.index)));
+                const kind = m[1], body = m[2], bar = body.indexOf('|'), label = bar >= 0 ? body.slice(0, bar).trim() : '', rest = bar >= 0 ? body.slice(bar + 1) : body;
+                const el = kind === 'expand' ? buildExpand(label || 'Read more', rest.trim(), m[0]) : buildCopy(label || 'Copy', rest.trim(), m[0]);
+                frag.appendChild(el); n++; last = m.index + m[0].length;
+            }
+            if (!last) return;
+            if (last < text.length) frag.appendChild(doc.createTextNode(text.slice(last)));
+            t.parentNode.replaceChild(frag, t);
+        });
+        return n;
+    }
+    function buildExpand(label, text, src) {
+        const el = doc.createElement('span'); el.className = 'kdx kdx-expand'; el.setAttribute('contenteditable', 'false'); el.setAttribute('data-kd-src', src); el._kdx = true;
+        const b = doc.createElement('button'); b.type = 'button'; b.className = 'kdx-xl'; b.setAttribute('aria-expanded', 'false'); b.innerHTML = '<span class="kdx-xa"></span>' + esc(label);
+        const x = doc.createElement('span'); x.className = 'kdx-xt'; x.hidden = true; x.textContent = ' ' + text;
+        b.addEventListener('click', (e) => { e.preventDefault(); const open = x.hidden; x.hidden = !open; el.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); });
+        el.append(b, x); return el;
+    }
+    function buildCopy(label, text, src) {
+        const el = doc.createElement('button'); el.type = 'button'; el.className = 'kdx kdx-copy'; el.setAttribute('contenteditable', 'false'); el.setAttribute('data-kd-src', src); el.title = 'Click to copy'; el._kdx = true;
+        el.textContent = label; const base = label;
+        el.addEventListener('click', (e) => { e.preventDefault(); const done = () => { el.classList.add('done'); el.textContent = 'Copied!'; setTimeout(() => { el.classList.remove('done'); el.textContent = base; }, 1400); }; try { navigator.clipboard.writeText(text).then(done, done); } catch (er) { done(); } });
+        return el;
+    }
+    // ::flashcards  (* question | answer)  and  ::slides  (slides separated by a line with ---)
+    function buildFlashcards(el, arg, bodyLines) {
+        const cards = bodyLines.map((t) => t.trim()).filter((t) => /^[*-]\s+/.test(t)).map((t) => { const s = t.replace(/^[*-]\s+/, ''), i = s.indexOf('|'); return i < 0 ? [s, ''] : [s.slice(0, i).trim(), s.slice(i + 1).trim()]; });
+        el.innerHTML = (arg ? '<div class="kdx-title">' + esc(arg) + '</div>' : '') + '<div class="kdx-flash">' + (cards.length ? cards.map((c) => '<button type="button" class="kdx-fc" aria-label="Flip card"><span class="ff">' + esc(c[0]) + '</span><span class="fb">' + esc(c[1] || '...') + '</span></button>').join('') : '<div class="kdx-note">Write cards like <code>* Question | Answer</code>, one per line!</div>') + '</div>';
+        el.querySelectorAll('.kdx-fc').forEach((b) => b.addEventListener('click', () => b.classList.toggle('flip')));
+    }
+    function buildSlides(el, arg, bodyLines) {
+        const slides = []; let cur = [];
+        bodyLines.forEach((t) => { if (/^\s*---+\s*$/.test(t)) { slides.push(cur); cur = []; } else cur.push(t); }); slides.push(cur);
+        const list = slides.map((l) => l.join('\n').trim()).filter(Boolean); let i = 0;
+        if (!list.length) { el.innerHTML = '<div class="kdx-note">Write slides one after another and put a line with <code>---</code> between them!</div>'; return; }
+        el.innerHTML = (arg ? '<div class="kdx-title">' + esc(arg) + '</div>' : '') + '<div class="kdx-slides"><div class="kdx-sl-view" aria-live="polite"></div><div class="kdx-sl-bar"><button type="button" data-d="-1" aria-label="Previous slide">&lsaquo;</button><span class="kdx-sl-dots"></span><button type="button" data-d="1" aria-label="Next slide">&rsaquo;</button></div></div>';
+        const view = el.querySelector('.kdx-sl-view'), dots = el.querySelector('.kdx-sl-dots'), prev = el.querySelector('[data-d="-1"]'), next = el.querySelector('[data-d="1"]');
+        dots.innerHTML = list.map(() => '<i></i>').join('');
+        const show = () => { view.style.animation = 'none'; void view.offsetWidth; view.style.animation = ''; view.innerHTML = esc(list[i]).replace(/\n/g, '<br>'); dots.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i)); prev.disabled = i === 0; next.disabled = i === list.length - 1; };
+        el.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; i = Math.max(0, Math.min(list.length - 1, i + +b.getAttribute('data-d'))); show(); });
+        show();
+    }
+
     /* ==================================================================
        apply / restore
        ================================================================== */
     function apply(rootEl, opts) {
         if (!rootEl || !rootEl.nodeType) return { tags: 0, values: 0, blocks: 0 };
         opts = opts || {};
-        injectCss();
+        injectCss(); injectModCss();
+        readImports(rootEl);
         const editing = opts.editing !== undefined ? !!opts.editing : isEditing(rootEl);
         rootEl.classList.toggle('kdx-editing', editing);
         if (!editing) splitNewlines(rootEl);
-        const blocks = makeBlocks(rootEl, editing) + makePkInline(rootEl);
+        const blocks = makeBlocks(rootEl, editing) + makePkInline(rootEl) + makeIntInline(rootEl);
         BUILTINS.forEach(useDef);
         makeBars(rootEl);
         injectDocsCss();
         try { docPasses(rootEl); } catch (e) { console.warn('[KeydownNext docs]', e); }
-        const defs = BUILTINS.concat(GLOBALS, tipDefs(rootEl), chipDefs(rootEl), collectDefs(rootEl, editing));
+        const defs = BUILTINS.concat(GLOBALS, legacyOn() ? tipDefs(rootEl) : [], chipDefs(rootEl), collectDefs(rootEl, editing));
         const tags = applyTags(rootEl, defs) + makeCssSpans(rootEl);
         const values = makeLive(rootEl, editing);
         wireInputs(rootEl, editing);
@@ -10875,7 +10993,7 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
         return n;
     }
 
-    root.KeydownNext = { defineStyle, removeStyle, styles: () => GLOBALS.map((g) => ({ open: g.open, close: g.close })), apply, restore, recalc, builtins: BUILTINS, useDef, chipSpan, retagChip, parseChip, CHIP_LOOKS, tipSpan, parseTip, tipOpen, TIP_STYLES, BADGE_COLORS, BADGE_STYLES, BADGE_SIZES, BADGE_ICONS, parseBadge, setBar, parseBar, barText, BAR_COLORS, BAR_STYLES, BAR_LOOKS, setMark, parseMark, markText, MARK_KINDS, MARK_LOOKS, MARK_SIZES, MARK_POS, evaluate: (s, vars) => evaluate(parseExpr(s), vars || {}), parseDef, docs: DOC_BUILD, renderBody, version: '1.1.0', FUNCS: Object.keys(FUNCS) };
+    root.KeydownNext = { modules: MODS_API, strict: false, defineStyle, removeStyle, styles: () => GLOBALS.map((g) => ({ open: g.open, close: g.close })), apply, restore, recalc, builtins: BUILTINS, useDef, chipSpan, retagChip, parseChip, CHIP_LOOKS, tipSpan, parseTip, tipOpen, TIP_STYLES, BADGE_COLORS, BADGE_STYLES, BADGE_SIZES, BADGE_ICONS, parseBadge, setBar, parseBar, barText, BAR_COLORS, BAR_STYLES, BAR_LOOKS, setMark, parseMark, markText, MARK_KINDS, MARK_LOOKS, MARK_SIZES, MARK_POS, evaluate: (s, vars) => evaluate(parseExpr(s), vars || {}), parseDef, docs: DOC_BUILD, renderBody, version: '1.1.0', FUNCS: Object.keys(FUNCS) };
 
     // Writeout, Bitbook and Amber: the new things are made after Enter, after Re-format and when a page opens,
     // and Un-format / saving as text give their Keydown back

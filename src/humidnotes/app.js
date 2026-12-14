@@ -44,9 +44,10 @@
 
   // ---------- Keydown syntax colors for the writing box ----------
   const HLC = { R: '#f25555', O: '#ff9b3d', GL: '#e3a600', Y: '#f0d400', L: '#8ad21a', G: '#22b573', TU: '#1fd0b4', T: '#0e9aa7', C: '#17c8e8', B: '#3b82f6', PR: '#a35cf2', PK: '#ec5fa5', SL: '#8497ad' };
-  const TOKEN = /(\\.)|(`[^`\n]+`)|(%[a-z]+\.[A-Za-z0-9]+\()([^)\n]*)(\))|(#[A-Z]{1,2}\.[a-z]+\()([^)\n]*)(\))|(#[A-Z]{1,2}#)([^#\n]*)(#[#_~=\]\-]?)|(\*\*[^*\n]+\*\*)|((?:^|[^*])\*[^*\n]+\*(?!\*))|(&amp;&amp;[^&\n]+&amp;&amp;)/g;
+  const TOKEN = /(\{import [^}\n]*\})|(\\.)|(`[^`\n]+`)|(%[a-z]+\.[A-Za-z0-9]+\()([^)\n]*)(\))|(#[A-Z]{1,2}\.[a-z]+\()([^)\n]*)(\))|(#[A-Z]{1,2}#)([^#\n]*)(#[#_~=\]\-]?)|(\*\*[^*\n]+\*\*)|((?:^|[^*])\*[^*\n]+\*(?!\*))|(&amp;&amp;[^&\n]+&amp;&amp;)/g;
   function inline(t) {
-    return t.replace(TOKEN, (all, esc1, code, chipO, chipT, chipC, penO, penT, penC, tagO, tagT, tagC, bold, ital, spark) => {
+    return t.replace(TOKEN, (all, imp, esc1, code, chipO, chipT, chipC, penO, penT, penC, tagO, tagT, tagC, bold, ital, spark) => {
+      if (imp) return '<span class="s-mod">' + imp + '</span>';
       if (esc1) return '<span class="s-x">' + esc1 + '</span>';
       if (code) return '<span class="s-c">' + code + '</span>';
       if (chipO) return '<span class="s-chip">' + chipO + '</span><span class="s-in">' + chipT + '</span><span class="s-chip">' + chipC + '</span>';
@@ -275,11 +276,13 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     const draw = (el) => {
       const f = FAMS[fam], codes = f[2] === 'HL' ? HL.map((h) => h[0]) : f[2].split(' ');
       el.innerHTML = '<div class="cap">Highlights and pens</div><div class="fam">' + PENS.map((p, i) => '<button data-a="pen" data-i="' + i + '" class="' + (i === pen ? 'on' : '') + '">' + p[0] + '</button>').join('') + '</div><div class="sw">' + HL.map((h) => '<button data-a="hl" data-c="' + h[0] + '" style="--c:' + h[2] + '" title="' + h[1] + '" aria-label="' + h[1] + '"></button>').join('') + '</div><hr>' +
+        '<div class="cap">Modules</div><div class="codes"><button data-a="mod" data-m="int" title="Turns on tooltips, expandable text, copy chips, flashcards, slides, folds, tabs, polls and more">{import int} Interactive</button></div><hr>' +
         '<div class="cap">Chips</div><div class="fam">' + FAMS.map((x, i) => '<button data-a="fam" data-i="' + i + '" class="' + (i === fam ? 'on' : '') + '">' + x[0] + '</button>').join('') + '</div><div class="codes">' + codes.map((c) => '<button data-a="chip" data-c="' + c + '">' + c + '</button>').join('') + '</div>';
     };
     const el = pop(btn, '', (a, b, root) => {
       if (a === 'pen') { pen = +b.dataset.i; draw(root); } else if (a === 'fam') { fam = +b.dataset.i; draw(root); }
       else if (a === 'hl') { const p = PENS[pen]; wrap(t, p[1](b.dataset.c), p[2], 'text'); closeAll(); }
+      else if (a === 'mod') { const line = '{import ' + b.dataset.m + '}'; if (t.value.indexOf(line) !== 0) { t.value = line + '\n' + t.value; t.dispatchEvent(new Event('input', { bubbles: true })); } closeAll(); }
       else if (a === 'chip') { const f = FAMS[fam]; wrap(t, f[1](b.dataset.c), f[2] === 'HL' ? '#' : ')', 'text'); closeAll(); }
     }, 360);
     draw(el);

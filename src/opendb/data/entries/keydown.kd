@@ -62,6 +62,29 @@ Seven of the Annotator's tools, as tags: `#R#text##` is a highlight strip, `#R#t
 * `#PK#` pink: #PK#highlight## #PK#underline#_ #PK#strike#~ #PK#box#= #PK#brackets#] #PK#select#-
 * `#SL#` slate: #SL#highlight## #SL#underline#_ #SL#strike#~ #SL#box#= #SL#brackets#] #SL#select#-
 
+## Modules
+
+Keydown can load **modules**, bundles of extra features. Type `{import name}` at the very start of a document (or the first line of a Phosphor message, or of a Humidnotes note) and the module turns on:
+
+* `{import int}` imports the **int** module, short for interactive.
+
+{import int}
+
+### The int module
+
+Everything you can click, open, flip or hover lives here:
+
+* **Tooltips:** `{tip red dashed|the hint}words{/tip}` shows a hint when you hover the words.
+* **Expandable text:** `{expand Read more|the hidden words}` shows a button that opens the words right inside the sentence: {expand Read more|Like this! Click the button again to close it!}
+* **Copy chips:** `{copy Label|text to copy}` is a button that copies the text: {copy Copy a greeting|Hello from Keydown!}
+* **Fold:** `::fold Title` hides lines until you open it, and **tabs**, **accordion** and **faq** blocks do the same for several sections.
+* **Flashcards:** `::flashcards` with lines like `* Question | Answer` makes cards that flip when you click them.
+* **Slides:** `::slides` shows one slide at a time, with slides separated by a line that says `---`.
+* **Polls, quizzes, ratings and steps:** `::poll`, `::quiz`, `::rating` and `::steps` blocks you can answer or tick.
+* **Timers, countdowns, maps and 3D scenes:** `::timer`, `::countdown`, `::map` and `::scene`.
+
+Documents written before modules existed keep working without the import. Apps made after modules came (like Humidnotes and Nextweb) ask for it, and the new items above (`{expand}`, `{copy}`, `::flashcards`, `::slides`) always need `{import int}`. You can import more than one module with commas, like `{import int, other}`, and a name that is not a module shows a red chip instead.
+
 ## Writing a symbol as itself
 
 To keep a symbol from acting as formatting, put a backslash in front of it. The backslash disappears and the symbol stays as it is:
