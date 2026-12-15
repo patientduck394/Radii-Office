@@ -18,7 +18,7 @@ A Discord-style chat. Make an account and you can:
 * Jump anywhere with the #TU.flag(quick switcher) (Ctrl+K)!
 * Set #TU.flag(restrictions) on one person: switch off sending, attaching, reacting, editing, app commands, voice, invites, viewing the logs and moderator powers, for an hour, a day or until lifted! Right-click them and pick **Restrict**, or open Server settings > Restrictions!
 * #TU.flag(Leave a server) from its icon's right-click menu (owners hand it over first)!
-* Send bot `!commands` that only you and that bot can see!
+* Send bot `!commands` that only you and that bot can see (what the bot posts back is public, unless it messages you privately)!
 
 Messages are written in Keydown!
 
