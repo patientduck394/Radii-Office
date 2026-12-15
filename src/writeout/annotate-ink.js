@@ -384,9 +384,9 @@
         layer.innerHTML = DEFS + strokes.map((s, i) => '<g class="ank-stroke" data-i="' + i + '">' + strokeSvg(s) + '</g>').join('');
     }
     // the layer's markup for a list of strokes (keydown-doc.js uses this to open @@ink from .kd files)
-    function layerHtml(strokes) {
+    function layerHtml(strokes, paper) {
         const list = clean(strokes);
-        return '<svg class="an-ink-layer" xmlns="' + NS + '" contenteditable="false" aria-hidden="true" data-ink="' + esc(JSON.stringify(list)) + '">' + DEFS +
+        return '<svg class="an-ink-layer" xmlns="' + NS + '" contenteditable="false" aria-hidden="true"' + (paper && /^[a-z]+:[a-z]+$/.test(paper) ? ' data-paper="' + paper + '"' : '') + ' data-ink="' + esc(JSON.stringify(list)) + '">' + DEFS +
             list.map((s, i) => '<g class="ank-stroke" data-i="' + i + '">' + strokeSvg(s) + '</g>').join('') + '</svg>';
     }
 
@@ -479,7 +479,9 @@ body.ank-on #wysiwyg-canvas, body.ank-on .ank-target { user-select: none; -webki
 .ank-done { background: linear-gradient(180deg, #d8b4fe, #9333ea); color: #fff; border-color: #7e22ce; text-shadow: 0 1px 1px rgba(0,0,0,0.3); }
 .ank-done:hover { background: linear-gradient(180deg, #e9d5ff, #a855f7); }
 `;
-    let bar = null, on = false, ink = 'gel', color = 'red', size = 'm', erasing = false, undo = [], themesOpen = false, pack = 'aero';
+    let bar = null, on = false, ink = 'gel', color = 'red', size = 'm', erasing = false, undo = [], themesOpen = false, pack = 'aero', redo = [];
+    // every change to the drawing goes through pushU, so a new change forgets what Redo could bring back
+    const pushU = (list) => { undo.push(list); redo.length = 0; };
     function preview(t) {
         const s = { t: t, c: color, w: BASE[t] * (t === 'marker' ? 0.7 : 1), d: 'M3 11Q10 3 17 8T31 6' };
         return '<svg viewBox="0 0 34 16" aria-hidden="true">' + DEFS + strokeSvg(s) + '</svg>';
@@ -508,8 +510,9 @@ body.ank-on #wysiwyg-canvas, body.ank-on .ank-target { user-select: none; -webki
             else if (b.dataset.color) { color = b.dataset.color; erasing = false; }
             else if (b.dataset.size) size = b.dataset.size;
             else if (b.dataset.act === 'erase') erasing = !erasing;
-            else if (b.dataset.act === 'undo') { const layer = layerOf(false); if (layer && undo.length) { paint(layer, undo.pop()); saved(); } }
-            else if (b.dataset.act === 'clear') { const layer = layerOf(false); if (layer && strokesOf(layer).length) { undo.push(strokesOf(layer)); paint(layer, []); saved(); } }
+            else if (b.dataset.act === 'undo') undoInk();
+            else if (b.dataset.act === 'redo') redoInk();
+            else if (b.dataset.act === 'clear') { const layer = layerOf(false); if (layer && strokesOf(layer).length) { pushU(strokesOf(layer)); paint(layer, []); saved(); } }
             else if (b.dataset.act === 'done') { stop(); return; }
             render();
         });
@@ -532,12 +535,14 @@ body.ank-on #wysiwyg-canvas, body.ank-on .ank-target { user-select: none; -webki
             '<span class="ank-sep"></span><span class="ank-group">' +
             '<button type="button" class="ank-btn' + (erasing ? ' on' : '') + '" data-act="erase" title="Eraser: drag over a stroke to remove it">Eraser</button>' +
             '<button type="button" class="ank-btn" data-act="undo" title="Undo the last change">Undo</button>' +
+            '<button type="button" class="ank-btn" data-act="redo" title="Bring back what you undid">Redo</button>' +
             '<button type="button" class="ank-btn" data-act="clear" title="Remove every drawing from this note">Clear</button>' +
             '<button type="button" class="ank-btn ank-done" data-act="done" title="Back to typing (Esc)">Done</button></span>';
     }
     // start(): draw on Bitbook's note; start(element, { onStop }) draws on that element instead (onStop runs when you press Done)
     function start(el, opts) {
         if (on) stop();
+        if (window.GoodNotes) window.GoodNotes.started();
         // (a different page starts its own undo list)
         if (el && el.nodeType === 1) { if (el !== start.last) undo = []; start.last = el; target = el; el.classList.add('ank-target'); }
         onStop = opts && typeof opts.onStop === 'function' ? opts.onStop : null;
@@ -559,8 +564,9 @@ body.ank-on #wysiwyg-canvas, body.ank-on .ank-target { user-select: none; -webki
         document.body.classList.remove('ank-on', 'ank-erase');
         const layer = layerOf(false);
         // an empty layer leaves the note
-        if (layer && !strokesOf(layer).length) { layer.remove(); saved(); }
+        if (layer && !strokesOf(layer).length && !layer.getAttribute('data-paper')) { layer.remove(); saved(); }
         const done = onStop;
+        if (window.GoodNotes) window.GoodNotes.stopped();
         target = null; onStop = null; toLocal = null;
         if (done) { try { done(); } catch (e) {} }
     }
@@ -579,7 +585,7 @@ body.ank-on #wysiwyg-canvas, body.ank-on .ank-target { user-select: none; -webki
         const g = hits.map((h) => h.closest && h.closest('g.ank-stroke')).find((x) => x && layer.contains(x));
         if (!g) return;
         const list = strokesOf(layer);
-        undo.push(list.slice());
+        pushU(list.slice());
         list.splice(+g.getAttribute('data-i'), 1);
         paint(layer, list);
         saved();
@@ -589,9 +595,10 @@ body.ank-on #wysiwyg-canvas, body.ank-on .ank-target { user-select: none; -webki
         const layer = layerOf(false);
         if (!layer || !(e.target === layer || layer.contains(e.target))) return;
         e.preventDefault();
+        if (window.GoodNotes && window.GoodNotes.down(e, layer)) return;
         if (erasing) { cur = { erase: true }; eraseAt(layer, e); return; }
         const p = local(layer, e);
-        cur = { layer: layer, pts: [p], last: p, s: { t: ink, c: color, w: Math.round(BASE[ink] * SIZES.find((z) => z[0] === size)[2] * 10) / 10, d: '' } };
+        cur = { layer: layer, pts: [p], last: p, t: Date.now(), s: { t: ink, c: color, w: Math.round(BASE[ink] * SIZES.find((z) => z[0] === size)[2] * 10) / 10, d: '' } };
         cur.g = document.createElementNS(NS, 'g');
         cur.g.setAttribute('class', 'ank-stroke ank-live');
         layer.appendChild(cur.g);
@@ -605,7 +612,7 @@ body.ank-on #wysiwyg-canvas, body.ank-on .ank-target { user-select: none; -webki
         // smoothing: each new point moves only part of the way toward the pointer
         const k = 0.45, p = [cur.last[0] + (raw[0] - cur.last[0]) * k, cur.last[1] + (raw[1] - cur.last[1]) * k];
         if (Math.hypot(p[0] - cur.last[0], p[1] - cur.last[1]) < 1.2) return;
-        cur.pts.push(p); cur.last = p;
+        cur.pts.push(p); cur.last = p; cur.t = Date.now();
         cur.s.d = pathOf(cur.pts);
         cur.g.innerHTML = strokeSvg(cur.s);
     }, true);
@@ -615,8 +622,11 @@ body.ank-on #wysiwyg-canvas, body.ank-on .ank-target { user-select: none; -webki
             const raw = local(cur.layer, e);
             if (cur.pts.length > 1) cur.pts.push(raw);
             cur.s.d = pathOf(cur.pts);
+            // hold still at the end of a stroke and it turns into a clean line, circle or box (GoodNotes tools)
+            const snapped = window.GoodNotes && Date.now() - cur.t > 550 ? window.GoodNotes.snap(cur.pts) : null;
+            if (snapped) cur.s.d = snapped;
             const list = strokesOf(cur.layer);
-            undo.push(list.slice());
+            pushU(list.slice());
             list.push(cur.s);
             paint(cur.layer, list);
             saved();
@@ -627,15 +637,17 @@ body.ank-on #wysiwyg-canvas, body.ank-on .ank-target { user-select: none; -webki
     document.addEventListener('pointercancel', end, true);
     // Keys while annotating: caught on the window, before anything else sees them, so Bitbook's own undo (which
     // would undo the note and drop the caret into the text) never runs, and nothing gets typed into the note
-    function undoInk() { const layer = layerOf(false); if (layer && undo.length) { paint(layer, undo.pop()); saved(); } }
+    function undoInk() { const layer = layerOf(false); if (layer && undo.length) { redo.push(strokesOf(layer)); paint(layer, undo.pop()); saved(); if (window.GoodNotes) window.GoodNotes.changed(); } }
+    function redoInk() { const layer = layerOf(false); if (layer && redo.length) { undo.push(strokesOf(layer)); paint(layer, redo.pop()); saved(); if (window.GoodNotes) window.GoodNotes.changed(); } }
     window.addEventListener('keydown', (e) => {
         if (!on) return;
         const k = e.key;
+        if (window.GoodNotes && window.GoodNotes.key(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
         if (k === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); stop(); return; }
         const mod = e.metaKey || e.ctrlKey;
         if (mod && (k === 'z' || k === 'Z' || k === 'y' || k === 'Y')) {
             e.preventDefault(); e.stopImmediatePropagation();
-            if ((k === 'z' || k === 'Z') && !e.shiftKey) undoInk();
+            if ((k === 'z' || k === 'Z') && !e.shiftKey) undoInk(); else redoInk();
             return;
         }
         // typing keys stay out of the note while you draw (the bar's buttons still work with the keyboard)
@@ -675,6 +687,7 @@ body.ank-on #wysiwyg-canvas, body.ank-on .ank-target { user-select: none; -webki
     }
     // (Peeker draws with the same inks: strokeSvg draws one stroke, pathOf smooths points into a path, DEFS holds the filters)
     window.AnnotateInk = { start: start, stop: stop, isOn: () => on, layerHtml: layerHtml, strokesOf: strokesOf, strokeSvg: (st) => strokeSvg(clean([st])[0] || st), pathOf: pathOf,
+        api: { layerOf: layerOf, paint: paint, saved: saved, pushU: pushU, local: local, ed: ed, get: () => ({ ink: ink, color: color, w: Math.round(BASE[ink] * SIZES.find((z) => z[0] === size)[2] * 10) / 10 }), set: (o) => { if (o.color) color = colorName(o.color); if (o.ink && BASE[o.ink]) ink = o.ink; erasing = false; render(); }, setErase: (v) => { erasing = !!v; render(); }, isErase: () => erasing, rerender: () => { if (bar) render(); }, bar: () => bar },
         DEFS: DEFS, colorName: colorName, COLORS: COLORS, INKS: INKS, PACKS: PACKS, BASE: BASE };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();

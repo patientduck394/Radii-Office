@@ -109,7 +109,6 @@
     if (e.type === 'chip' && PL.chipDom) { PL.chipDom(n, e, paintEl); return n; }
     if (e.type !== 'text' && PL.hasFxs && PL.hasFxs(e)) {
       var imgs = {}, ci = PL.imgCache && e.type === 'image' && PL.imgCache[e.img]; if (ci && ci.im && ci.im.complete) imgs[e.id] = ci.im;
-      if (e.retouch && e.retouch.img) { var rc = PL.imgCache && PL.imgCache[e.retouch.img]; if (rc && rc.im && rc.im.complete) imgs[e.id + ':rt'] = rc.im; else if (IMG[e.retouch.img]) PL.loadImg(e.retouch.img, IMG[e.retouch.img]).then(function () { if (nodes[e.id]) redrawOne(e); }); }
       if (e.type === 'shape' || imgs[e.id]) { n.innerHTML = ''; n.appendChild(PL.fxCanvas(e, imgs)); }
     }
     return n;
@@ -456,7 +455,6 @@
     ibtn(gc, 'align', 'Align to the page', function (btn) { menuFor(btn, [{ label: 'Left', icon: 'alignL', run: function () { alignTo('l'); } }, { label: 'Center', icon: 'alignC', run: function () { alignTo('c'); } }, { label: 'Right', icon: 'alignR', run: function () { alignTo('r'); } }, '-', { label: 'Top', icon: 'up', run: function () { alignTo('t'); } }, { label: 'Middle', icon: 'pos', run: function () { alignTo('m'); } }, { label: 'Bottom', icon: 'down', run: function () { alignTo('b'); } }]); });
     ibtn(gc, 'layers', 'Order', function (btn) { menuFor(btn, [{ label: 'Bring to front', icon: 'front', run: function () { order('front'); } }, { label: 'Bring forward', icon: 'up', run: function () { order('up'); } }, { label: 'Send backward', icon: 'down', run: function () { order('down'); } }, { label: 'Send to back', icon: 'back', run: function () { order('back'); } }]); });
     var gd = grp(); if (list.some(function (x) { return x.type === 'text' && !x.kd; })) ibtn(gd, 'spline', 'Turn the text into a path (the letters become the parts of one path)', function () { if (window.PallyTextPath) PallyTextPath.convert(list.filter(function (x) { return x.type === 'text'; })); else toast('Text to path is not loaded.'); });
-    if (list.some(function (x) { return x.retouch; })) ibtn(gd, 'retouch', 'Remove the retouch (the shape stays a shape)', function () { list.forEach(function (x) { delete x.retouch; }); renderAll(); commit(); toast('Retouch removed!'); });
     if (list.length === 1 && list[0].shape === 'compound') ibtn(gd, 'ungroup', 'Release the combined path into separate paths', releaseCompound); if (list.length > 1) ibtn(gd, 'group', 'Group (Ctrl+G)', group); if (list.some(function (x) { return x.g; })) ibtn(gd, 'ungroup', 'Ungroup (Ctrl+Shift+G)', ungroup); ibtn(gd, 'copy', 'Duplicate (Ctrl+D)', dup); ibtn(gd, list.every(function (x) { return x.locked; }) ? 'lock' : 'unlock', 'Lock', toggleLock, list.every(function (x) { return x.locked; })); ibtn(gd, 'trash', 'Delete', del);
   }
   // Remove background: the cut-out replaces the picture, and the original is kept so it can come back

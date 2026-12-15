@@ -600,6 +600,7 @@
         const cs = getComputedStyle(ed);
         sheetBg = cs.backgroundImage && cs.backgroundImage !== 'none' ? cs.backgroundImage + ', ' + cs.backgroundColor : cs.backgroundColor;
         if (!sheetBg || sheetBg === 'rgba(0, 0, 0, 0)') sheetBg = '#ffffff';
+        try { const gp = window.GoodNotes && window.GoodNotes.sheetBg && window.GoodNotes.sheetBg(); if (gp) sheetBg = gp; } catch (e) { }
         if (had) document.body.classList.add('wo-pages');
         if (zoomer) zoomer.style.setProperty('--wo-sheet-bg', sheetBg);
     }
@@ -1460,7 +1461,7 @@
     // Keep pages, status and ribbon state fresh!
     ed.addEventListener('input', paginateSoon);
     new MutationObserver(paginateSoon).observe(ed, { childList: true, subtree: true, characterData: true });
-    new MutationObserver(function () { setTimeout(function () { captureSheetBg(); paginateSoon(); }, 30); }).observe(ed, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(function () { setTimeout(function () { captureSheetBg(); paginateSoon(); }, 30); }).observe(ed, { attributes: true, attributeFilter: ['class', 'data-paper'] });
     ed.addEventListener('load', paginateSoon, true);
     window.addEventListener('resize', paginateSoon);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(paginateSoon);

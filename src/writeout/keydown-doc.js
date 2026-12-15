@@ -1870,7 +1870,7 @@
             // ink:color:width:path for each stroke, | between them (no quotes, so nothing needs escaping)
             let list = [];
             try { list = JSON.parse(el.getAttribute('data-ink') || '[]'); } catch (e) {}
-            return '@@ink="' + params({ strokes: list.map((s) => [s.t, s.c, s.w, s.d].join(':')).join('|') }) + '"';
+            return '@@ink="' + params({ strokes: list.map((s) => [s.t, s.c, s.w, s.d].join(':')).join('|'), paper: el.getAttribute('data-paper') || '' }) + '"';
         }
         if (c.contains('dc-chip')) return '@@dice="' + params({ dice: el.getAttribute('data-dc') }) + '"';
         if (c.contains('tc-chip')) return '@@capsule="' + params({ label: txt('.tc-chip-name'), open: el.getAttribute('data-tc-open'), message: el.getAttribute('data-tc-msg') }) + '"';
@@ -1892,7 +1892,7 @@
         try {
             if (name === 'ink' && W.AnnotateInk) {
                 const list = String(p.strokes || '').split('|').filter(Boolean).map((x) => { const q = x.split(':'); return { t: q[0], c: q[1], w: parseFloat(q[2]) || 6, d: q.slice(3).join(':') }; });
-                return W.AnnotateInk.layerHtml(list);
+                return W.AnnotateInk.layerHtml(list, p.paper);
             }
             if (name === 'program' && W.BitLang && W.BitLang.blockHTML) return W.BitLang.blockHTML(body, null, p.title || 'Program', p.bbml || '');
             if (name === 'beepbox' && typeof W.bbBuildChip === 'function') {
