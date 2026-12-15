@@ -16085,3 +16085,17 @@ mark.an-hl.an-s-ink { color: color-mix(in srgb, var(--hl-c) 78%, #ffffff) !impor
 
 /* Hipen multiplies into the page, which turns it black on a dark one */
 .an-hl.an-s-hp { mix-blend-mode: normal !important; color: #0f172a !important; }
+
+/* ========================================================
+   WRAPPING CHIPS: Gel Aqua (and the other chips below it) break across lines like highlighted text, each line piece keeping its
+   own rounded ends. The white shine bar that used to be a separate layer is now a background layer of the chip itself, so every piece has one
+   ======================================================== */
+.gel-aqua-chip.gel-aqua-chip {
+  display: inline !important; white-space: normal !important; max-width: none; text-align: inherit; line-height: inherit; vertical-align: baseline;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.1)) 0.62em 2px / calc(100% - 1.24em) 0.34em no-repeat,
+    radial-gradient(ellipse 70% 55% at 50% 118%, color-mix(in srgb, var(--ga-c) 70%, rgba(255, 255, 255, 0.001)) 0%, rgba(255, 255, 255, 0.001) 100%),
+    linear-gradient(180deg, var(--ga-c) 0%, color-mix(in srgb, var(--ga-c) 30%, transparent) 62%, color-mix(in srgb, var(--ga-c) 8%, transparent) 100%);
+}
+.gel-aqua-chip.gel-aqua-chip::before { content: none !important; display: none !important; }
