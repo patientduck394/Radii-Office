@@ -11333,7 +11333,10 @@ span.bulleted-list.kd-todo { display: block; margin-left: 0; } span.bulleted-lis
   display: inline !important; white-space: normal !important; max-width: none; text-align: inherit; line-height: inherit; vertical-align: baseline;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.1)) 0.62em 2px / calc(100% - 1.24em) 0.34em no-repeat,
+    /* the shine bar with rounded ends: a middle strip and two round caps */
+    radial-gradient(ellipse 100% 78% at 100% 14%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.5) 60%, rgba(255, 255, 255, 0) 100%) 0.62em 2px / 0.2em 0.34em no-repeat,
+    radial-gradient(ellipse 100% 78% at 0% 14%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.5) 60%, rgba(255, 255, 255, 0) 100%) calc(100% - 0.82em) 2px / 0.2em 0.34em no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.1)) 0.82em 2px / calc(100% - 1.64em) 0.34em no-repeat,
     radial-gradient(ellipse 70% 55% at 50% 118%, color-mix(in srgb, var(--ga-c) 70%, rgba(255, 255, 255, 0.001)) 0%, rgba(255, 255, 255, 0.001) 100%),
     linear-gradient(180deg, var(--ga-c) 0%, color-mix(in srgb, var(--ga-c) 30%, transparent) 62%, color-mix(in srgb, var(--ga-c) 8%, transparent) 100%);
 }
