@@ -680,7 +680,7 @@ const MAX_ROWS = 2000, MAX_COLS = 104;
 const REF_COLORS = ['#3b6fd8', '#d64545', '#8e44ad', '#1f9d55', '#e07b00', '#0e9fb8', '#d63384', '#6d5d00'];
 
 let book = null;
-let prefs = { limited: false, gridlines: true, headings: true, formulaBar: true, dark: false, anim: true, sound: true, zoom: 1, showFormulas: false, layout: 'excel', sideCollapsed: false };
+let prefs = { limited: false, gridlines: true, headings: true, formulaBar: true, dark: false, anim: true, sound: true, zoom: 1, showFormulas: false, layout: 'excel', sideCollapsed: false, crosshair: false, banded: false };
 let calc = { values: [], hints: [] };
 
 function uid() {
@@ -3106,6 +3106,8 @@ function applyPrefs() {
     document.body.classList.toggle('dark', !!prefs.dark);
     document.body.classList.toggle('no-anim', !prefs.anim);
     document.body.classList.toggle('no-grid', !prefs.gridlines);
+    document.body.classList.toggle('xl-cross', !!prefs.crosshair);
+    document.body.classList.toggle('xl-band', !!prefs.banded);
     document.body.classList.toggle('no-heads', !prefs.headings);
     document.body.classList.toggle('no-fbar', !prefs.formulaBar);
     document.body.classList.toggle('show-formulas', !!prefs.showFormulas);
@@ -3202,3 +3204,17 @@ if (typeof module !== 'undefined' && module.exports) {
         formatValue, fmtGeneral, seriesFor, escapeHtml,
     };
 }
+
+/* Crosshair: the column of the selected cell is lit with a rule made from the header that is marked (the row uses :has in style.css) */
+(function () {
+    const grid = document.getElementById('grid'); if (!grid) return;
+    const tag = document.createElement('style'); document.head.appendChild(tag); let last = '';
+    function paint() {
+        const cols = document.body.classList.contains('xl-cross') ? Array.from(grid.querySelectorAll('thead th.on[data-c]'), (th) => +th.dataset.c) : [];
+        const css = cols.map((c) => 'body.xl-cross #grid td[data-c="' + c + '"]').join(',');
+        if (css !== last) { last = css; tag.textContent = css ? css + '{box-shadow:inset 0 0 0 100vmax var(--sel-fill)}' : ''; }
+    }
+    new MutationObserver(paint).observe(grid, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(paint).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    paint();
+})();

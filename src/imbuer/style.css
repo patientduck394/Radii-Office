@@ -2175,3 +2175,9 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 .xl-fq { width: calc(100% - 12px); margin: 2px 6px; padding: 4px 8px; border-radius: 6px; border: 1px solid #94a3b8; font: 12px system-ui; } .xl-fl { display: flex; flex-wrap: wrap; gap: 3px; padding: 4px 6px; } .xl-fn { padding: 2px 6px; border: 1px solid #94a3b8; border-radius: 5px; background: rgba(255,255,255,.7); font: 11px ui-monospace, Menlo, monospace; cursor: pointer; }
 .sb-g { font-weight: 700; margin: 10px 0 4px; } .sb-r { display: flex; gap: 8px; align-items: center; margin-bottom: 3px; } .sb-r > button:first-child { flex: 1; text-align: left; border: 0; background: none; font: 600 13px system-ui; cursor: pointer; color: inherit; } .sb-r.closed > button:first-child { opacity: .45; } .sb-r small { opacity: .55; } .sb-grp { width: 110px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font: 12px system-ui; }
 #xl-browse { flex: none; width: 28px; height: 28px; margin-right: 6px; display: inline-grid; place-items: center; border: 1px solid var(--line, #cbd5e1); border-radius: 8px; background: transparent; color: inherit; cursor: pointer; } #xl-browse:hover { background: rgba(6, 182, 212, .16); }
+
+/* View > Crosshair and Banded rows */
+body.xl-cross #grid tbody tr:has(> th.on) > td { background-image: linear-gradient(var(--sel-fill), var(--sel-fill)); }
+body.xl-band #grid tbody tr:nth-child(even) > td { box-shadow: inset 0 0 0 100vmax rgba(127, 127, 127, 0.09); }
+/* the F4 switch shows its whole reference */
+.fx-btns { height: auto; } .fx-btns #fx-fixmode { width: auto; min-width: 42px; margin-right: 4px; white-space: nowrap; }
