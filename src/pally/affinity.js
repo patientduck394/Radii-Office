@@ -32,7 +32,7 @@
     });
   });
 
-  /* ---------- Shape math: the bottom shape is the base, the others act on it. The result becomes one picture. ---------- */
+  /* ---------- Shape math: the bottom shape is the base, the others act on it. Shapes and lines stay paths; pictures become one picture. ---------- */
   function drawOne(e, d) {
     var pg = { w: d.pg.w, h: d.pg.h, bg: { t: 'solid', c: 'rgba(0,0,0,0)' }, els: [Object.assign({}, e, { opacity: 1, blend: 'normal', shadow: null, hidden: false })] };
     return PLg.renderPage(pg, 1, function (k) { return P.IMG()[k]; });
@@ -64,7 +64,7 @@
     }).catch(function () { X.toast('That did not work on these shapes!'); });
   }
   mk('bool', 'Shape math', function (a) {
-    X.open(a, '<h5>Shape math</h5><div class="af-bool"><button data-o="add"><svg viewBox="0 0 40 40"><circle cx="15" cy="20" r="11"/><circle cx="25" cy="20" r="11"/></svg>Add</button><button data-o="subtract"><svg viewBox="0 0 40 40"><path d="M15 9a11 11 0 1 0 6 20 11 11 0 0 1 0-20z"/></svg>Subtract</button><button data-o="intersect"><svg viewBox="0 0 40 40"><path d="M20 10a11 11 0 0 1 0 20 11 11 0 0 1 0-20z"/></svg>Intersect</button><button data-o="xor"><svg viewBox="0 0 40 40"><path fill-rule="evenodd" d="M15 9a11 11 0 1 0 0 22 11 11 0 0 0 5-1.2A11 11 0 0 0 25 31a11 11 0 1 0 0-22 11 11 0 0 0-5 1.2A11 11 0 0 0 15 9z"/></svg>Exclude</button></div><p class="pro-none">The lowest shape is the base. Add, Subtract, Intersect or Exclude with the shapes above it. The result is one picture!</p>', function (p) { p.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { X.closePop(); boolOp(b.dataset.o); }; }); });
+    X.open(a, '<h5>Shape math</h5><div class="af-bool"><button data-o="add"><svg viewBox="0 0 40 40"><circle cx="15" cy="20" r="11"/><circle cx="25" cy="20" r="11"/></svg>Add</button><button data-o="subtract"><svg viewBox="0 0 40 40"><path d="M15 9a11 11 0 1 0 6 20 11 11 0 0 1 0-20z"/></svg>Subtract</button><button data-o="intersect"><svg viewBox="0 0 40 40"><path d="M20 10a11 11 0 0 1 0 20 11 11 0 0 1 0-20z"/></svg>Intersect</button><button data-o="xor"><svg viewBox="0 0 40 40"><path fill-rule="evenodd" d="M15 9a11 11 0 1 0 0 22 11 11 0 0 0 5-1.2A11 11 0 0 0 25 31a11 11 0 1 0 0-22 11 11 0 0 0-5 1.2A11 11 0 0 0 15 9z"/></svg>Exclude</button></div><p class="pro-none">The lowest shape is the base. Add, Subtract, Intersect or Exclude with the shapes above it. Lines work too, so a line can cut right through a shape. Shapes stay shapes!</p>', function (p) { p.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { X.closePop(); boolOp(b.dataset.o); }; }); });
   });
 
   /* ---------- Grid and guides ---------- */

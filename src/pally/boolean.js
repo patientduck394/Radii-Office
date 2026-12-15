@@ -6,7 +6,40 @@
   var TOL = 0.02, EPS = 0.01;
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   /* the outline of a shape as closed loops of page points (curves are cut into short pieces) */
+  /* a line drawn with a stroke (an open path, or an outline with no fill) is not a shape yet: its stroke is turned into a real outline first */
+  function strokeOnly(e) { return e.type === 'shape' && e.sw > 0 && !!e.stroke && (!!e.open || !e.fill); }
+  function capsule(a, b, r) {
+    var ang = Math.atan2(b[1] - a[1], b[0] - a[0]), out = [], N = 8;
+    for (var i = 0; i <= N; i++) { var t = ang - Math.PI / 2 + Math.PI * i / N; out.push([b[0] + Math.cos(t) * r, b[1] + Math.sin(t) * r]); }
+    for (var k = 0; k <= N; k++) { var u = ang + Math.PI / 2 + Math.PI * k / N; out.push([a[0] + Math.cos(u) * r, a[1] + Math.sin(u) * r]); }
+    return out;
+  }
+  function thin(p, tol) {   /* fewer points, same line */
+    if (p.length < 3) return p; var keep = [p[0]], last = 0;
+    for (var i = 2; i < p.length; i++) { var a = p[last], b = p[i], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, far = false; for (var j = last + 1; j < i; j++) if (Math.abs((p[j][0] - a[0]) * dy - (p[j][1] - a[1]) * dx) / l > tol) { far = true; break; } if (far) { keep.push(p[i - 1]); last = i - 1; } }
+    keep.push(p[p.length - 1]); return keep;
+  }
+  function dashed(p, pat) {
+    var out = [], cur = [p[0]], k = 0, left = pat[0], draw = true;
+    for (var i = 1; i < p.length; i++) {
+      var a = p[i - 1], b = p[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]), at = 0;
+      while (len - at > left) { at += left; var q = [a[0] + (b[0] - a[0]) * at / len, a[1] + (b[1] - a[1]) * at / len]; if (draw) { cur.push(q); out.push(cur); } cur = [q]; draw = !draw; k = (k + 1) % pat.length; left = pat[k]; }
+      left -= len - at; cur.push(b);
+    }
+    if (draw && cur.length > 1) out.push(cur); return out;
+  }
+  function strokeLoops(e) {
+    var c = clone(e); if (c.shape !== 'compound' && (!window.PallyNode || !PallyNode.toPath(c))) return null;
+    var lines = [];
+    (c.shape === 'compound' && c.subs ? c.subs.map(function (pn) { return Object.assign(clone(c), { shape: 'path', pn: pn, open: false }); }) : [c]).forEach(function (t) {
+      var f = window.PallyOffset._flatten(t), pts = thin(f.pts, 0.15); if (f.closed && pts.length > 2) pts = pts.concat([pts[0]]); if (pts.length < 2) return;
+      (e.dash && PL.dashArr ? dashed(pts, PL.dashArr(e)) : [pts]).forEach(function (l) { lines.push(l); });
+    });
+    var caps = []; lines.forEach(function (l) { for (var i = 1; i < l.length; i++) if (Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]) > 0.02) caps.push([capsule(l[i - 1], l[i], e.sw / 2)]); });
+    if (!caps.length || caps.length > 500) return null; var loops = run('add', caps); return loops.length ? loops : null;
+  }
   function loopsOf(e) {
+    if (strokeOnly(e)) return strokeLoops(e);
     var c = clone(e); if (c.shape === 'compound' && c.subs) {
       var out = []; c.subs.forEach(function (pn) { var t = Object.assign(clone(c), { shape: 'path', pn: pn, open: false }); var f = window.PallyOffset._flatten(t); if (f.pts.length > 2) out.push(f.pts); }); return out;
     }
@@ -72,11 +105,13 @@
   PL.SHAPES.compound = { name: 'Combined path', evenodd: true, d: function (w, h, r, e) { return ((e && e.subs) || []).map(function (pn) { return PL.pathD(pn, true, w, h); }).join(''); } };
   /* returns the new element or null when a shape cannot be turned into an outline (then the old picture way is used) */
   window.PallyBool = {
-    run: run, loopsOf: loopsOf,
+    run: run, loopsOf: loopsOf, strokeOnly: strokeOnly,
+    /* the stroke of a line or outline becomes a filled shape */
+    outline: function (e) { if (!(e.sw > 0 && e.stroke) || !window.PallyOffset) return null; var loops = strokeLoops(e); if (!loops) return null; var ne = clone(e); ne.id = PL.uid(); ne.fill = e.stroke; ne.sw = 0; delete ne.dash; write(ne, loops); return ne; },
     apply: function (op, els) {
       if (!window.PallyOffset) return null; var ops = els.map(loopsOf); if (ops.some(function (o) { return !o; })) return null;
       var loops = run(op, ops); if (!loops.length) return { empty: true };
-      var ne = clone(els[0]); ne.id = PL.uid(); write(ne, loops); return ne;
+      var ne = clone(els[0]); ne.id = PL.uid(); if (strokeOnly(els[0])) { ne.fill = ne.stroke; ne.sw = 0; delete ne.dash; } write(ne, loops); return ne;
     }
   };
 })();
