@@ -8,7 +8,7 @@
    ===================================================================== */
 (function () {
     'use strict';
-    var PHOSPHOR = 'https://phosphor.radii-office.com';
+    var PHOSPHOR = /[#&]via=binlet/.test(location.hash) ? 'https://binlet.radii-office.com' : 'https://phosphor.radii-office.com';
     var om = /[#&]o=([^&]*)/.exec(location.hash);
     var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     // A file sent in Phosphor chat: #phosphor-copy=1 opens a PRIVATE copy (the chat hands the text over), #overshare=<id>.<key>&via=phosphor opens the LIVE shared copy that Phosphor keeps
@@ -17,7 +17,7 @@
     if (!m) return;
     var slug = m[1], key = m[2];
     var nm = /[#&]n=([^&]*)/.exec(location.hash);
-    var via = /[#&]via=phosphor/.test(location.hash);
+    var via = /[#&]via=(phosphor|binlet)/.test(location.hash);
     var API = local && om ? decodeURIComponent(om[1]) : via ? PHOSPHOR : 'https://overshare.radii-office.com';
     var NAME_KEY = 'overshare_name';
     var name = '';
@@ -42,7 +42,7 @@
         pill.innerHTML = '<button id="os-x" type="button" title="Hide this box (the file keeps syncing)" aria-label="Hide the Overshare box" style="position:absolute;top:5px;right:6px;width:22px;height:22px;border:0;border-radius:50%;background:#f0d2fb;color:#7b1fa2;font:700 13px/1 system-ui,sans-serif;cursor:pointer;padding:0">&#x2715;</button><div><b style="color:#a93ad4">Overshare</b> · ' + esc(state.name || 'a shared file') + ' · ' + esc(state.status) + (state.role === 'view' ? ' · <b>view only</b> (your changes stay on this page)' : '') + '</div>' +
             (people ? '<div style="margin-top:3px">' + people + '</div>' : '') +
             (ask ? '<div style="margin-top:6px"><input id="os-name" maxlength="24" placeholder="Your name" aria-label="Your name" style="font:inherit;padding:3px 8px;border:1.5px solid #d663ff;border-radius:8px;width:130px"> <button id="os-go" type="button" style="font:inherit;font-weight:700;border:0;border-radius:999px;padding:3px 12px;color:#fff;background:#a93ad4;cursor:pointer">Join in!</button></div>' : '') +
-            (via ? '<div style="margin-top:3px;opacity:.8">Shared in Phosphor chat</div>' : '<div style="margin-top:3px"><a href="' + esc(API) + '/f/' + esc(slug) + '#k=' + esc(key) + '" target="_blank" rel="noopener" style="color:#7b1fa2">Open in Overshare</a></div>');
+            (via ? '<div style="margin-top:3px;opacity:.8">Shared in ' + (/binlet/.test(PHOSPHOR) ? 'Binlet' : 'Phosphor') + ' chat</div>' : '<div style="margin-top:3px"><a href="' + esc(API) + '/f/' + esc(slug) + '#k=' + esc(key) + '" target="_blank" rel="noopener" style="color:#7b1fa2">Open in Overshare</a></div>');
         pill.querySelector('#os-x').addEventListener('click', function () { closed = true; if (pill) { pill.remove(); pill = null; } });
         var go = pill.querySelector('#os-go');
         if (go) go.addEventListener('click', function () { var v = (pill.querySelector('#os-name').value || '').trim().replace(/[^\w .'-]/g, '').slice(0, 24) || 'Guest'; name = v; try { localStorage.setItem(NAME_KEY, v); } catch (e) {} draw(); });

@@ -1,4 +1,4 @@
-// Builds the legal pages (Terms of Service, Privacy Policy, Community Rules, Cookies and Storage, Data and Deletion) for Phosphor, Pally and Flowbin.
+// Builds the legal pages (Terms of Service, Privacy Policy, Community Rules, Cookies and Storage, Data and Deletion) for Phosphor, Binlet, Pally and Flowbin.
 // Run: node scripts/build_legal.mjs   Output goes into each product's own public folder (Pally's goes into landing/ so sync.sh copies it). Uncopyright.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,7 @@ const CONTACT = 'https://radii-office.com/about';
 const P = {
   phosphor: {
     name: 'Phosphor', host: 'phosphor.radii-office.com', accent: '#0ea5e9', accent2: '#38bdf8', out: 'phosphor/public', app: '/',
-    what: 'a chat and community app with servers, channels, direct messages, voice, forums, galleries, apps (bots) and more',
+    what: 'a community chat app with servers, channels, direct messages, voice, forums, galleries, apps (bots) and more',
     data: [
       ['Account details', 'your username, display name, a password (stored only as a salted hash, never in readable form), an email address (new accounts need one; only site administrators can see it), your profile picture, banner, bio, status and settings.'],
       ['What you post', 'messages, direct messages, reactions, polls, forum and gallery posts, voice and audio you share, files and pictures you upload, whiteboard drawings, notebook entries, favorites and server settings. Messages in servers are visible to the people in those servers and to that server\'s moderators.'],
@@ -118,24 +118,25 @@ function rules(p) {
     phosphor: ['Follow your server\'s own rules too. Moderators can remove content and members from their server.', 'Do not mass-message, raid or flood channels, and do not use Apps (bots) to do it.', 'Keep Apps honest: say what they do, only ask for the permissions they need, and never collect people\'s data secretly.', 'Mark or avoid sensitive topics where they are not welcome. Use report and block tools when something bothers you.'],
     pally: ['Only share designs you are happy for people with the link to see.', 'Do not use Pally to make fake documents, IDs, receipts or anything meant to deceive people.', 'Do not use live collaboration to harass others in a shared design.'],
     flowbin: ['Only invite people who should see a workspace, and give them the smallest role they need.', 'Keep agent tokens secret and give agents only the role they need. Do not run agents or workflows that spam, scrape or overload.', 'Do not publish pages or forms that collect people\'s private details under false pretenses.']
+    , binlet: ['Follow your team\'s own rules too. Team owners and admins can remove content and members.', 'Only add people who agreed to join, and do not use invite links to flood or spam anyone.', 'Do not use Apps (bots) to harass people or to collect what your teammates write without telling them.']
   }[p.name.toLowerCase()];
   let out = '<p>These rules keep ' + p.name + ' a good place. They apply to everything you do and make here, including names, pictures and what you share.</p>';
   out += sec(1, 'The rules', li(base.concat(extra)));
   out += sec(2, 'What happens if rules are broken', '<p>Depending on how serious it is and whether it repeats, we may remove content, warn you, limit what you can do, suspend you for a while, or ban you permanently. The most serious things, such as threats or child exploitation, lead to an immediate ban and may be reported to the authorities. We try to be fair, but we may act first and explain afterwards when safety is at stake.</p>');
-  out += sec(3, 'Reporting and appeals', '<p>' + (p.name === 'Phosphor' ? 'Use the report options in the app, or tell a moderator or administrator. ' : '') + 'You can also contact us at <a href="' + CONTACT + '">' + CONTACT.replace('https://', '') + '</a> with a link or description. If you think we made a mistake, tell us and we will take another look.</p>');
+  out += sec(3, 'Reporting and appeals', '<p>' + (p.name === 'Phosphor' || p.name === 'Binlet' ? 'Use the report options in the app, or tell a moderator or administrator. ' : '') + 'You can also contact us at <a href="' + CONTACT + '">' + CONTACT.replace('https://', '') + '</a> with a link or description. If you think we made a mistake, tell us and we will take another look.</p>');
   return out;
 }
 
 function cookies(p) {
   let out = '<p>' + p.name + ' uses cookies and your browser\'s storage only for the things below. We do not use advertising or analytics cookies, and we do not track you across other websites.</p>';
   out += sec(1, 'What is stored on your device', '<dl>' + p.storage.map((d) => '<dt>' + esc(d[0]) + '</dt><dd>' + d[1] + '</dd>').join('') + '</dl>');
-  out += sec(2, 'Controlling it', '<p>You can clear cookies and site data in your browser at any time. Doing so signs you out' + (p.name === 'Phosphor' ? '' : ' and, for work kept only on this device, deletes it, so export anything you want to keep first') + '. Blocking all storage may stop ' + p.name + ' from working.</p>');
+  out += sec(2, 'Controlling it', '<p>You can clear cookies and site data in your browser at any time. Doing so signs you out' + (p.name === 'Phosphor' || p.name === 'Binlet' ? '' : ' and, for work kept only on this device, deletes it, so export anything you want to keep first') + '. Blocking all storage may stop ' + p.name + ' from working.</p>');
   return out;
 }
 
 function data(p) {
   let out = '<p>Your data is yours. Here is how to take it with you and how to delete it.</p>';
-  out += sec(1, 'Getting your data', '<p>' + (p.name === 'Phosphor' ? 'You can see and save your profile, messages you wrote, saved items and notebook inside Phosphor. To ask for a copy of everything we hold about you, contact us.' : p.name === 'Pally' ? 'Download your designs from Pally in the format you like (PNG, PDF, SVG or a Pally file that can be opened again).' : 'Export your pages, databases and tasks from Flowbin (Markdown, CSV, JSON and more). To ask for a copy of everything we hold about you, contact us.') + '</p>');
+  out += sec(1, 'Getting your data', '<p>' + (p.name === 'Phosphor' || p.name === 'Binlet' ? 'You can see and save your profile, messages you wrote, saved items and notebook inside ' + p.name + '. To ask for a copy of everything we hold about you, contact us.' : p.name === 'Pally' ? 'Download your designs from Pally in the format you like (PNG, PDF, SVG or a Pally file that can be opened again).' : 'Export your pages, databases and tasks from Flowbin (Markdown, CSV, JSON and more). To ask for a copy of everything we hold about you, contact us.') + '</p>');
   out += sec(2, 'Deleting your data', '<p>' + p.deletion + '</p>');
   out += sec(3, 'Asking us', '<p>For anything these tools do not cover, contact us at <a href="' + CONTACT + '">' + CONTACT.replace('https://', '') + '</a>. We may need to check it is really you before we act.</p>');
   return out;
@@ -189,6 +190,27 @@ ${fn(p)}
   return p.name === 'Pally' ? html.replace(/Community Rules/g, 'Collaboration Guidelines').replace('and the <a href="/rules">Collaboration Guidelines</a>. If you do not agree', 'and the <a href="/rules">Collaboration Guidelines</a> (strong suggestions for live collaboration). If you do not agree') : html;
 }
 
+{
+  const ph = P.phosphor;
+  P.binlet = {
+    name: 'Binlet', host: 'binlet.radii-office.com', accent: '#2f6fe0', accent2: '#6aa8ff', out: 'binlet/public', app: '/',
+    what: 'a private chat app for teams, with invite-only teams, channels, threads, direct messages, voice calls, whiteboards, files and apps (bots)',
+    data: [
+      ph.data[0],
+      ['What you post', 'messages, direct messages, reactions, polls, posts, voice you share, files and pictures you upload, whiteboard drawings, notebook entries, favorites and team settings. What you post in a team is seen by members of that team who can open the channel.'],
+      ['Safety and abuse prevention', ph.data[2][1].replaceAll('Phosphor', 'Binlet')],
+      ph.data[3],
+      ph.data[4]
+    ],
+    extra_terms: [
+      ['Teams, owners and admins', 'Teams are private and invite-only. A team belongs to its owner, who decides with the team admins who joins, what members may do, and what is kept. They can remove content and people. If you use Binlet for an employer, school or club, their own rules apply too. Binlet site staff have no way in the app to open or join your team; they handle reports, suspensions and bans. Whoever operates the service still stores the data and may access it where the law or the safety of the service requires it.'],
+      ['Apps and bots', 'Apps are written by users. An App works only in teams where someone allowed to manage the team added it, with the powers they gave it. You are responsible for the Apps you make or add.'],
+      ph.extra_terms[2]
+    ],
+    deletion: ph.deletion.replaceAll('servers', 'teams').replaceAll('server', 'team').replaceAll('Phosphor', 'Binlet'),
+    storage: ph.storage
+  };
+}
 for (const [k, p] of Object.entries(P)) {
   const dir = path.join(ROOT, p.out);
   fs.mkdirSync(dir, { recursive: true });

@@ -8,7 +8,7 @@ These apps run on servers, so they need an internet connection. Each is its own 
 
 #G#Messaging#= [phosphor.radii-office.com](https://phosphor.radii-office.com)
 
-A Discord-style chat. Make an account and you can:
+Community chat for friends, fans and clubs. Make an account and you can:
 
 * Create #TU.flag(servers) with #TU.flag(channels), #TU.flag(roles) and permissions!
 * Send #TU.flag(direct messages) and make #TU.flag(group chats), and add #TU.flag(friends)!
@@ -21,6 +21,18 @@ A Discord-style chat. Make an account and you can:
 * Send bot `!commands` that only you and that bot can see (what the bot posts back is public, unless it messages you privately)!
 
 Messages are written in Keydown!
+
+## Binlet
+
+#B#Team chat#= [binlet.radii-office.com](https://binlet.radii-office.com)
+
+Private chat for a work, class or club team:
+
+* Teams are #TU.flag(invite-only) and nothing is listed publicly!
+* Only team admins invite people, and you can message only your teammates!
+* #TU.flag(Channels), threads, direct messages, voice calls, whiteboards, events, files, polls and bots!
+* #TU.flag(Restrictions) switch off what one person may do!
+* Site staff have no way in the app to open your team!
 
 ## Plunge
 

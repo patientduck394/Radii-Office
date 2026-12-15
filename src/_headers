@@ -10,7 +10,7 @@
 # My Cheatsheet's storage page: the other Radii apps may frame it (and nothing else may)
 /lib/sheet
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self'; frame-ancestors 'self' https://radii-office.com https://phosphor.radii-office.com https://flowbin.radii-office.com https://onehub.radii-office.com https://tiv.radii-office.com https://pally.radii-office.com; base-uri 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; frame-ancestors 'self' https://radii-office.com https://phosphor.radii-office.com https://binlet.radii-office.com https://flowbin.radii-office.com https://onehub.radii-office.com https://tiv.radii-office.com https://pally.radii-office.com; base-uri 'none'
 
 # Lib's files: Phosphor and other Radii apps fetch his writing model from here
 /lib/*.json
