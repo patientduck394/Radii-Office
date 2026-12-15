@@ -15,3 +15,7 @@
 ## BitLang in pages
 
 Omicron includes the same BitLang engine as Bitbook, so small programs can run inside pages you build. See [BitLang](#/bitlang)!
+
+## Omicron Apps and Ripple
+
+**Omicron Apps** also has a **Code** tab with Ripple, a Python-like language, plus a console, debugger and autocomplete. See [Ripple](#/ripple)!

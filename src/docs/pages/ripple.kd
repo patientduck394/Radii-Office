@@ -1,0 +1,85 @@
+# Ripple: code for Omicron Apps
+
+**Ripple** is the Python-like language inside Omicron Apps. Open the **Code** tab beside Design and Logic, write a little Python, press **Run**, and your app comes alive. Everything runs in your browser, with nothing to install!
+
+[Open Omicron Apps](/omicron/apps/)
+
+::divider{aqua}
+
+## Your first program
+
+Every component you add in Design is an object with the same name as in the Explorer. Change what it shows by setting its properties:
+
+```python
+Title.text = "Hello from Ripple!"
+Title.color = "#14b8a6"
+```
+
+Name a function after a component and an event, and it runs when that happens:
+
+```python
+count = 0
+
+def Plus_clicked():
+    global count
+    count += 1
+    Count.text = str(count)
+```
+
+The same trick works for `Input_changed(value)`, `Input_submitted(value)`, `Checkbox_toggled(checked)` and `Name_tick()`. A function only gets the values it asks for. The **Events** section in Properties has a **Write code** button that adds the empty function for you!
+
+## The language
+
+Ripple follows Python closely: indentation, `def`, `class`, `if` / `elif` / `else`, `for`, `while`, `try` / `except` / `finally`, `with`, `lambda`, list / dict / set comprehensions, f-strings, slicing, `*args` and `**kwargs`, decorators, and the walrus `:=`.
+
+```python
+class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return f"{self.name} makes a sound"
+
+class Dog(Animal):
+    def speak(self):
+        return super().speak() + ": woof!"
+
+squares = {n: n * n for n in range(5)}
+print(Dog("Rex").speak(), squares)
+```
+
+Modules you can import: `math`, `random`, `time`, `json`, `re`, `string`, `datetime`, `collections`. Your own code files are modules too, so `import helpers` loads the unit named helpers.
+
+## Talking to your app
+
+* `Name.property` reads and sets a property. A typo gets a hint, like *Did you mean 'text'?*
+* `Name.click()`, `.focus()`, `.clear()`, `.show()`, `.hide()`, `.move(x, y)`, `.resize(w, h)`
+* `Name.on("clicked", function)` wires an event by hand
+* `Parent.add("button", text="Hi")` makes a new component, and `.remove()` deletes it
+* `app.say("text")`, `app.vars`, `storage.get("key", default)`, `storage.set("key", value)`
+* `after(seconds, function)` and `every(seconds, function)` for timers
+* `on_key(key)` runs for key presses, and `on_signal_name(value)` runs when a block broadcasts a signal
+* `http.get(url)` fetches from an https address
+
+## The Code workspace
+
+* **Run** (F5) starts your app in the preview and **Stop** ends it. A loop that never ends cannot freeze the page, because Stop always works!
+* Click a **line number** (or press F9) for a breakpoint. The app pauses there and the **Variables** tab shows everything. **F10** steps over a line, **F11** steps into a function, and Shift+F11 steps out.
+* The **immediate window** at the bottom runs one line at a time, even while paused. Try `2 + 2` or `Title.text = "Hi"`.
+* **Problems** lists mistakes while you type, such as a missing colon or a name that does not exist.
+* **Ctrl+Space** opens autocomplete for components, properties, modules and your own names. **Ctrl+/** comments a line, and **Ctrl+F** finds and replaces.
+* The left side holds **Snippets**, an **Objects** list you can click to insert, and a short **Reference**.
+
+## Code and blocks together
+
+The Logic tab has a **Code** category with three blocks: **run code** runs a line, **code value** gives back a result, and **call function** calls a function from your code. Blocks can use anything your code defines!
+
+## Sharing
+
+**Download as a web page** includes your code, and the exported page runs on its own with no builder needed.
+
+## Good to know
+
+* Numbers are one kind, so `3.0` prints as `3`, and very big whole numbers lose exactness.
+* There are no generators (`yield`).
+* Code that needs to wait, such as `sleep`, `input` and `http`, only works inside the running app, and the blocks above cannot wait.

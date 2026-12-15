@@ -1,3 +1,1314 @@
+function OmiRipple() {
+'use strict';
+/* ---- ripple 1-parse.js ---- */
+/* Ripple, part 1: the lexer and the parser. Ripple is a Python-like language: indentation makes blocks, colons start them, and
+   def / class / if / elif / else / for / while / try / except / with / lambda / f-strings / comprehensions all work the way you expect. */
+const SynErr = (msg, line, col) => { const e = new Error(msg); e.rpSyntax = true; e.line = line || 1; e.col = col || 0; return e; };
+const KW = new Set(['False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except', 'finally', 'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise', 'return', 'try', 'while', 'with', 'yield']);
+const OPS3 = ['**=', '//=', '>>=', '<<=', '...'], OPS2 = ['->', ':=', '==', '!=', '<=', '>=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '@=', '**', '//', '<<', '>>'];
+const ESC = { n: '\n', t: '\t', r: '\r', '0': '\0', a: '\x07', b: '\b', f: '\f', v: '\v', '\\': '\\', "'": "'", '"': '"' };
+function unesc(s, line) {
+  return s.replace(/\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|\n|.)/gs, (m, c) => {
+    if (c === '\n') return '';
+    if (c[0] === 'x' && c.length === 3) return String.fromCharCode(parseInt(c.slice(1), 16));
+    if (c[0] === 'u' && c.length === 5) return String.fromCharCode(parseInt(c.slice(1), 16));
+    if (c[0] === 'U' && c.length === 9) return String.fromCodePoint(parseInt(c.slice(1), 16));
+    return ESC[c] !== undefined ? ESC[c] : m;
+  });
+}
+// the pieces of an f-string: text, and {expression!conversion:spec}
+function fparts(body, raw, line, spec) {
+  const parts = []; let lit = '', i = 0; const n = body.length;
+  const flush = () => { if (lit) { parts.push({ s: raw ? lit : unesc(lit, line) }); lit = ''; } };
+  while (i < n) {
+    const c = body[i];
+    if (c === '{') {
+      if (body[i + 1] === '{' && !spec) { lit += '{'; i += 2; continue; }
+      let j = i + 1, d = 0, q = null;
+      for (; j < n; j++) { const x = body[j]; if (q) { if (x === '\\') j++; else if (x === q) q = null; continue; } if (x === '"' || x === "'") q = x; else if ('([{'.includes(x)) d++; else if (')]}'.includes(x)) { if (x === '}' && d === 0) break; d--; } }
+      if (j >= n) throw SynErr("f-string: expecting '}'", line);
+      let inner = body.slice(i + 1, j), conv = null, sp = null;
+      // split off !r and :spec at the top level
+      let dd = 0, qq = null, cut = -1, cut2 = -1;
+      for (let k = 0; k < inner.length; k++) { const x = inner[k]; if (qq) { if (x === qq) qq = null; continue; } if (x === '"' || x === "'") qq = x; else if ('([{'.includes(x)) dd++; else if (')]}'.includes(x)) dd--; else if (dd === 0) { if (x === '!' && inner[k + 1] !== '=' && cut < 0 && cut2 < 0) cut = k; else if (x === ':' && cut2 < 0) { cut2 = k; break; } } }
+      if (cut2 >= 0) { sp = inner.slice(cut2 + 1); inner = inner.slice(0, cut2); }
+      if (cut >= 0) { conv = inner.slice(cut + 1).trim(); inner = inner.slice(0, cut); }
+      let dbg = null; const mm = /^(.*[^=!<>])=\s*$/s.exec(inner); if (mm && !/[=!<>]=\s*$/.test(inner)) { dbg = inner; inner = mm[1]; if (!conv && sp == null) conv = 'r'; }
+      flush(); if (dbg != null) parts.push({ s: dbg });
+      parts.push({ src: inner, line: line, conv: conv, spec: sp != null ? fparts(sp, raw, line, true) : null });
+      i = j + 1; continue;
+    }
+    if (c === '}') { if (body[i + 1] === '}') { lit += '}'; i += 2; continue; } throw SynErr("f-string: single '}' is not allowed", line); }
+    lit += c; i++;
+  }
+  flush(); return parts;
+}
+function lex(src) {
+  src = src.replace(/\r\n?/g, '\n'); const toks = [], ind = [0], n = src.length; let i = 0, line = 1, ls = 0, depth = 0, bol = true;
+  const push = (t, v, x) => { const k = { t: t, v: v, line: line, col: i - ls }; if (x) Object.assign(k, x); toks.push(k); return k; };
+  while (i < n) {
+    if (bol && depth === 0) {
+      let j = i, w = 0; while (j < n && (src[j] === ' ' || src[j] === '\t')) { w += src[j] === '\t' ? 8 - (w % 8) : 1; j++; }
+      if (j >= n) { i = j; break; }
+      if (src[j] === '\n' || src[j] === '#') { while (j < n && src[j] !== '\n') j++; i = j; if (i < n) { i++; line++; ls = i; } continue; }
+      i = j;
+      if (w > ind[ind.length - 1]) { ind.push(w); push('indent'); }
+      else while (w < ind[ind.length - 1]) { ind.pop(); push('dedent'); if (w > ind[ind.length - 1]) throw SynErr('unindent does not match any outer indentation level', line, 0); }
+      bol = false;
+    }
+    const c = src[i];
+    if (c === ' ' || c === '\t') { i++; continue; }
+    if (c === '#') { while (i < n && src[i] !== '\n') i++; continue; }
+    if (c === '\n') { i++; if (depth === 0 && toks.length && toks[toks.length - 1].t !== 'nl') toks.push({ t: 'nl', line: line, col: 0 }); line++; ls = i; if (depth === 0) bol = true; continue; }
+    if (c === '\\' && src[i + 1] === '\n') { i += 2; line++; ls = i; continue; }
+    // strings (with their prefix)
+    const sm = /^([rRbBuUfF]{0,2})('''|"""|'|")/.exec(src.slice(i, i + 5));
+    if (sm && /^[rRbBuUfF]*$/.test(sm[1]) && (sm[1] === '' || /^(r|b|u|f|rb|br|fr|rf)$/i.test(sm[1]))) {
+      const pre = sm[1].toLowerCase(), q = sm[2], raw = pre.includes('r'), isf = pre.includes('f'), startLine = line, col = i - ls; i += sm[0].length; let body = '';
+      for (;;) {
+        if (i >= n) throw SynErr('unterminated string literal', startLine, col);
+        if (src.startsWith(q, i)) { i += q.length; break; }
+        const x = src[i];
+        if (x === '\n') { if (q.length === 1) throw SynErr('unterminated string literal', startLine, col); line++; ls = i + 1; }
+        if (x === '\\' && i + 1 < n) { body += x + src[i + 1]; if (src[i + 1] === '\n') { line++; ls = i + 2; } i += 2; continue; }
+        body += x; i++;
+      }
+      if (isf) toks.push({ t: 'fstr', parts: fparts(body, raw, startLine), line: startLine, col: col });
+      else toks.push({ t: 'str', v: raw ? body : unesc(body, startLine), line: startLine, col: col });
+      continue;
+    }
+    if (/[A-Za-z_]/.test(c) || c.charCodeAt(0) > 127) { let j = i + 1; while (j < n && (/[A-Za-z0-9_]/.test(src[j]) || src.charCodeAt(j) > 127)) j++; const w = src.slice(i, j); push(KW.has(w) ? 'kw' : 'name', w); i = j; continue; }
+    if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1] || ''))) {
+      const m = /^(0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|(?:[0-9][0-9_]*)?\.?[0-9_]*(?:[eE][+-]?[0-9]+)?)/.exec(src.slice(i));
+      let t = m[0]; if (/^[0-9][0-9_]*\.$/.test(t) && /[A-Za-z_]/.test(src[i + t.length] || '')) t = t.slice(0, -1);   // 1.real is not a thing, but 1..x is not either: keep the dot for attributes
+      const txt = t.replace(/_/g, ''); const v = /^0[bB]/.test(txt) ? parseInt(txt.slice(2), 2) : /^0[oO]/.test(txt) ? parseInt(txt.slice(2), 8) : /^0[xX]/.test(txt) ? parseInt(txt, 16) : parseFloat(txt);
+      if (isNaN(v)) throw SynErr('invalid number', line, i - ls); push('num', v); i += t.length; continue;
+    }
+    const s3 = src.substr(i, 3), s2 = src.substr(i, 2);
+    if (OPS3.includes(s3)) { push('op', s3); i += 3; continue; }
+    if (OPS2.includes(s2)) { push('op', s2); i += 2; continue; }
+    if ('+-*/%@&|^~<>()[]{},:.;='.includes(c)) { if ('([{'.includes(c)) depth++; else if (')]}'.includes(c)) depth = Math.max(0, depth - 1); push('op', c); i++; continue; }
+    throw SynErr("unexpected character '" + c + "'", line, i - ls);
+  }
+  if (toks.length && toks[toks.length - 1].t !== 'nl') toks.push({ t: 'nl', line: line, col: 0 });
+  while (ind.length > 1) { ind.pop(); toks.push({ t: 'dedent', line: line, col: 0 }); }
+  toks.push({ t: 'eof', line: line, col: 0 }); return toks;
+}
+const AUG = new Set(['+=', '-=', '*=', '/=', '//=', '%=', '**=', '>>=', '<<=', '&=', '|=', '^=', '@=']);
+function parseProgram(src, asExpr) {
+  const toks = lex(src); let p = 0;
+  const tk = () => toks[p], isOp = (v) => toks[p].t === 'op' && toks[p].v === v, isKw = (v) => toks[p].t === 'kw' && toks[p].v === v;
+  const eatOp = (v) => (isOp(v) ? (p++, true) : false), eatKw = (v) => (isKw(v) ? (p++, true) : false);
+  const bad = (m, t) => { t = t || toks[p]; return SynErr(m || 'invalid syntax', t.line, t.col); };
+  const wantOp = (v, m) => { if (!isOp(v)) throw bad(m || "expected '" + v + "'"); return toks[p++]; };
+  const wantName = (m) => { if (toks[p].t !== 'name') throw bad(m || 'expected a name'); return toks[p++].v; };
+  const sub = (s, line) => { const q = parseProgram('(' + s + ')', true); (function fix(o) { if (o && typeof o === 'object') { if (o.line != null) o.line = line; for (const k in o) if (k !== 'line') fix(o[k]); } })(q); return q; };
+  // ----- expressions -----
+  function exprStart() { const t = toks[p]; return t.t === 'name' || t.t === 'num' || t.t === 'str' || t.t === 'fstr' || (t.t === 'kw' && /^(None|True|False|not|lambda|await)$/.test(t.v)) || (t.t === 'op' && /^[\(\[\{\-\+~\*]$|^\.\.\.$/.test(t.v)); }
+  function testlist(star) {   // a, b, c  -> a tuple when there is a comma
+    const first = item(star); if (!isOp(',')) return first;
+    const els = [first], line = first.line; while (eatOp(',')) { if (!exprStart()) break; els.push(item(star)); }
+    return { k: 'tuple', els: els, line: line };
+  }
+  function item(star) { if (star && isOp('*')) { const t = toks[p++]; return { k: 'star', v: bitor(), line: t.line }; } return test(); }
+  function test() {
+    if (isKw('lambda')) return lambda();
+    const c = orTest();
+    if (isKw('if')) { const t = toks[p++]; const cond = orTest(); if (!eatKw('else')) throw bad("expected 'else' in the conditional expression"); const o = test(); return { k: 'ifx', c: cond, a: c, b: o, line: t.line }; }
+    if (isOp(':=') && c.k === 'name') { const t = toks[p++]; return { k: 'walrus', name: c.v, v: test(), line: t.line }; }
+    return c;
+  }
+  function lambda() { const t = toks[p++]; const params = paramList(':'); wantOp(':'); return { k: 'lambda', params: params, body: test(), line: t.line }; }
+  function orTest() { let l = andTest(); while (isKw('or')) { const t = toks[p++]; l = { k: 'or', l: l, r: andTest(), line: t.line }; } return l; }
+  function andTest() { let l = notTest(); while (isKw('and')) { const t = toks[p++]; l = { k: 'and', l: l, r: notTest(), line: t.line }; } return l; }
+  function notTest() { if (isKw('not')) { const t = toks[p++]; return { k: 'not', v: notTest(), line: t.line }; } return comparison(); }
+  function comparison() {
+    const first = bitor(); const ops = [], rest = []; let line = first.line;
+    for (;;) {
+      const t = toks[p]; let op = null;
+      if (t.t === 'op' && /^(<|>|==|>=|<=|!=)$/.test(t.v)) { op = t.v; p++; }
+      else if (isKw('in')) { op = 'in'; p++; }
+      else if (isKw('not') && toks[p + 1].t === 'kw' && toks[p + 1].v === 'in') { op = 'not in'; p += 2; }
+      else if (isKw('is')) { p++; op = eatKw('not') ? 'is not' : 'is'; }
+      else break;
+      ops.push(op); rest.push(bitor()); line = t.line;
+    }
+    return ops.length ? { k: 'cmp', first: first, ops: ops, rest: rest, line: line } : first;
+  }
+  const LV = [['|'], ['^'], ['&'], ['<<', '>>'], ['+', '-'], ['*', '/', '//', '%', '@']];
+  function lvl(i) { if (i === LV.length) return factor(); let l = lvl(i + 1); while (toks[p].t === 'op' && LV[i].includes(toks[p].v)) { const o = toks[p++]; l = { k: 'bin', op: o.v, l: l, r: lvl(i + 1), line: o.line }; } return l; }
+  function bitor() { return lvl(0); }
+  function factor() { const t = toks[p]; if (t.t === 'op' && (t.v === '-' || t.v === '+' || t.v === '~')) { p++; return { k: 'un', op: t.v, v: factor(), line: t.line }; } return power(); }
+  function power() { const l = awaitX(); if (isOp('**')) { const t = toks[p++]; return { k: 'bin', op: '**', l: l, r: factor(), line: t.line }; } return l; }
+  function awaitX() { if (isKw('await')) { const t = toks[p++]; return { k: 'await', v: awaitX(), line: t.line }; } return trailers(atom()); }
+  function trailers(e) {
+    for (;;) {
+      const t = toks[p];
+      if (t.t !== 'op') return e;
+      if (t.v === '.') { p++; const nm = toks[p]; if (nm.t !== 'name' && nm.t !== 'kw') throw bad('expected a name after the dot'); p++; e = { k: 'attr', o: e, name: nm.v, line: nm.line }; }
+      else if (t.v === '(') { p++; e = callArgs(e, t); }
+      else if (t.v === '[') { p++; e = { k: 'index', o: e, i: subscript(), line: t.line }; wantOp(']'); }
+      else return e;
+    }
+  }
+  function callArgs(f, t) {
+    const args = [], kw = [];
+    while (!isOp(')')) {
+      if (isOp('*')) { const s = toks[p++]; args.push({ k: 'star', v: test(), line: s.line }); }
+      else if (isOp('**')) { p++; kw.push({ dstar: true, v: test() }); }
+      else if (toks[p].t === 'name' && toks[p + 1].t === 'op' && toks[p + 1].v === '=') { const nm = toks[p].v; p += 2; kw.push({ name: nm, v: test() }); }
+      else { const e = test(); if (isKw('for')) args.push(comp('list', e, t)); else args.push(e); }
+      if (!eatOp(',')) break;
+    }
+    wantOp(')', "expected ')' to close the call"); return { k: 'call', f: f, args: args, kw: kw, line: t.line };
+  }
+  function subscript() {
+    const one = () => { const t = toks[p]; let lo = null, hi = null, st = null; if (!isOp(':')) lo = test(); if (!isOp(':')) return lo; p++; if (!isOp(':') && !isOp(']') && !isOp(',')) hi = test(); if (eatOp(':')) { if (!isOp(']') && !isOp(',')) st = test(); } return { k: 'slice', lo: lo, hi: hi, st: st, line: t.line }; };
+    const f = one(); if (!isOp(',')) return f; const els = [f]; while (eatOp(',')) { if (isOp(']')) break; els.push(one()); } return { k: 'tuple', els: els, line: f.line };
+  }
+  function compFor() {
+    const fors = [];
+    while (isKw('for') || (isKw('async') && toks[p + 1].v === 'for')) {
+      if (isKw('async')) p++; p++; const target = targetList(); if (!eatKw('in')) throw bad("expected 'in'"); const it = orTest(); const conds = []; while (isKw('if')) { p++; conds.push(orTestNoCond()); }
+      fors.push({ target: target, it: it, conds: conds });
+    }
+    return fors;
+  }
+  const orTestNoCond = () => { const c = orTest(); return c; };
+  function comp(kind, el, t, el2) { return { k: 'comp', kind: kind, el: el, el2: el2, fors: compFor(), line: t.line }; }
+  function atom() {
+    const t = toks[p];
+    if (t.t === 'num') { p++; return { k: 'num', v: t.v, line: t.line }; }
+    if (t.t === 'str' || t.t === 'fstr') {
+      const parts = []; while (toks[p].t === 'str' || toks[p].t === 'fstr') { const x = toks[p++]; if (x.t === 'str') parts.push({ s: x.v }); else x.parts.forEach((q) => parts.push(q)); }
+      const conv = (ps) => ps.map((q) => q.s != null ? q : { e: sub(q.src, q.line || t.line), conv: q.conv, spec: q.spec ? conv(q.spec) : null });
+      if (parts.every((q) => q.s != null)) return { k: 'str', v: parts.map((q) => q.s).join(''), line: t.line };
+      return { k: 'fstr', parts: conv(parts), line: t.line };
+    }
+    if (t.t === 'name') { p++; return { k: 'name', v: t.v, line: t.line }; }
+    if (t.t === 'kw') {
+      if (t.v === 'None') { p++; return { k: 'const', v: null, line: t.line }; } if (t.v === 'True') { p++; return { k: 'const', v: true, line: t.line }; } if (t.v === 'False') { p++; return { k: 'const', v: false, line: t.line }; }
+      if (t.v === 'yield') throw SynErr('yield is not supported in Ripple yet (use a list instead)', t.line, t.col);
+    }
+    if (t.t === 'op') {
+      if (t.v === '...') { p++; return { k: 'const', v: null, line: t.line }; }
+      if (t.v === '(') {
+        p++; if (eatOp(')')) return { k: 'tuple', els: [], line: t.line };
+        const f = item(true); if (isKw('for')) { const c = comp('list', f, t); wantOp(')'); return c; }
+        if (isOp(',')) { const els = [f]; while (eatOp(',')) { if (isOp(')')) break; els.push(item(true)); } wantOp(')', "expected ')'"); return { k: 'tuple', els: els, line: t.line }; }
+        wantOp(')', "expected ')' to close the bracket"); return f.k === 'star' ? { k: 'tuple', els: [f], line: t.line } : { k: 'paren', v: f, line: t.line };
+      }
+      if (t.v === '[') {
+        p++; if (eatOp(']')) return { k: 'list', els: [], line: t.line };
+        const f = item(true); if (isKw('for')) { const c = comp('list', f, t); wantOp(']'); return c; }
+        const els = [f]; while (eatOp(',')) { if (isOp(']')) break; els.push(item(true)); } wantOp(']', "expected ']' to close the list"); return { k: 'list', els: els, line: t.line };
+      }
+      if (t.v === '{') {
+        p++; if (eatOp('}')) return { k: 'dict', items: [], line: t.line };
+        if (isOp('**')) { p++; const first = { dstar: true, v: bitor() }; return dictRest([first], t); }
+        const f = item(true);
+        if (isOp(':')) { p++; const v = test(); if (isKw('for')) { const c = comp('dict', f, t, v); wantOp('}'); return c; } return dictRest([{ k: f, v: v }], t); }
+        if (isKw('for')) { const c = comp('set', f, t); wantOp('}'); return c; }
+        const els = [f]; while (eatOp(',')) { if (isOp('}')) break; els.push(item(true)); } wantOp('}', "expected '}' to close the set"); return { k: 'set', els: els, line: t.line };
+      }
+    }
+    throw bad(t.t === 'nl' || t.t === 'eof' ? 'unexpected end of the line' : t.t === 'dedent' || t.t === 'indent' ? 'unexpected indent' : 'invalid syntax');
+  }
+  function dictRest(items, t) {
+    while (eatOp(',')) { if (isOp('}')) break; if (isOp('**')) { p++; items.push({ dstar: true, v: bitor() }); continue; } const k = test(); wantOp(':', "expected ':' after the dictionary key"); items.push({ k: k, v: test() }); }
+    wantOp('}', "expected '}' to close the dictionary"); return { k: 'dict', items: items, line: t.line };
+  }
+  function targetList() {   // for a, b in ...   (stops before 'in')
+    const first = tgtItem(); if (!isOp(',')) return toTarget(first);
+    const els = [first]; while (eatOp(',')) { if (isKw('in') || isOp('=')) break; els.push(tgtItem()); } return toTarget({ k: 'tuple', els: els, line: first.line });
+  }
+  function tgtItem() { if (isOp('*')) { const t = toks[p++]; return { k: 'star', v: bitor(), line: t.line }; } return bitor(); }
+  function toTarget(e) {
+    if (e.k === 'paren') return toTarget(e.v);
+    if (e.k === 'name' || e.k === 'attr' || e.k === 'index') return e;
+    if (e.k === 'tuple' || e.k === 'list') return { k: 'tuple', els: e.els.map(toTarget), line: e.line };
+    if (e.k === 'star') return { k: 'star', v: toTarget(e.v), line: e.line };
+    throw SynErr('cannot assign to this: it is not a name, attribute or item', e.line);
+  }
+  function paramList(end) {
+    const ps = []; let seenStar = false;
+    while (!isOp(end)) {
+      if (isOp('/')) { p++; if (!eatOp(',')) break; continue; }
+      if (isOp('*')) { p++; if (toks[p].t === 'name') { ps.push({ name: toks[p++].v, star: '*' }); if (end === ')' && isOp(':')) { p++; test(); } } seenStar = true; if (!eatOp(',')) break; continue; }
+      if (isOp('**')) { p++; ps.push({ name: wantName(), star: '**' }); if (end === ')' && isOp(':')) { p++; test(); } if (!eatOp(',')) break; continue; }
+      const name = wantName('expected a parameter name'); let def; if (end === ')' && isOp(':')) { p++; test(); }
+      if (eatOp('=')) def = test(); ps.push({ name: name, def: def, kwonly: seenStar }); if (!eatOp(',')) break;
+    }
+    return ps;
+  }
+  // ----- statements -----
+  function endSimple() { if (toks[p].t === 'nl') { p++; return; } if (toks[p].t === 'eof' || toks[p].t === 'dedent') return; throw bad(); }
+  function suite() {
+    wantOp(':', "expected ':' at the end of this line");
+    if (toks[p].t === 'nl') {
+      p++; if (toks[p].t !== 'indent') throw bad('expected an indented block here');
+      p++; const body = []; while (toks[p].t !== 'dedent' && toks[p].t !== 'eof') { if (toks[p].t === 'indent') throw bad('unexpected indent'); stmt(body); }
+      if (toks[p].t === 'dedent') p++; return body;
+    }
+    const body = []; simple(body); return body;
+  }
+  function stmt(out) {
+    const t = toks[p];
+    if (t.t === 'nl') { p++; return; }
+    if (t.t === 'op' && t.v === '@') {
+      const decos = []; while (isOp('@')) { p++; decos.push(test()); if (toks[p].t !== 'nl') throw bad(); p++; }
+      if (isKw('async')) p++;
+      if (!isKw('def') && !isKw('class')) throw bad("a decorator must sit above a 'def' or a 'class'");
+      const d = isKw('def') ? defn() : classdef(); d.decos = decos; out.push(d); return;
+    }
+    if (t.t === 'kw') {
+      switch (t.v) {
+        case 'if': { p++; const tests = [test()], blocks = [suite()]; let els = null; while (isKw('elif')) { p++; tests.push(test()); blocks.push(suite()); } if (eatKw('else')) els = suite(); out.push({ k: 'if', tests: tests, blocks: blocks, els: els, line: t.line }); return; }
+        case 'while': { p++; const c = test(), body = suite(); let els = null; if (eatKw('else')) els = suite(); out.push({ k: 'while', c: c, body: body, els: els, line: t.line }); return; }
+        case 'for': { p++; const tg = targetList(); if (!eatKw('in')) throw bad("expected 'in' in this for loop"); const it = testlist(true), body = suite(); let els = null; if (eatKw('else')) els = suite(); out.push({ k: 'for', target: tg, it: it, body: body, els: els, line: t.line }); return; }
+        case 'async': { p++; if (!isKw('def') && !isKw('for') && !isKw('with')) throw bad(); stmt(out); return; }
+        case 'def': out.push(defn()); return;
+        case 'class': out.push(classdef()); return;
+        case 'try': return void out.push(tryst());
+        case 'with': { p++; const items = []; do { const e = test(); let as = null; if (eatKw('as')) as = toTarget(bitor()); items.push({ e: e, as: as }); } while (eatOp(',')); out.push({ k: 'with', items: items, body: suite(), line: t.line }); return; }
+      }
+    }
+    simple(out);
+  }
+  function simple(out) {
+    for (;;) { out.push(simpleOne()); if (eatOp(';')) { if (toks[p].t === 'nl') break; continue; } break; }
+    endSimple();
+  }
+  function dotted() { let s = wantName('expected a module name'); while (isOp('.')) { p++; s += '.' + wantName(); } return s; }
+  function simpleOne() {
+    const t = toks[p];
+    if (t.t === 'kw') {
+      switch (t.v) {
+        case 'pass': p++; return { k: 'pass', line: t.line };
+        case 'break': p++; return { k: 'break', line: t.line };
+        case 'continue': p++; return { k: 'continue', line: t.line };
+        case 'return': { p++; let v = null; if (toks[p].t !== 'nl' && toks[p].t !== 'eof' && !isOp(';')) v = testlist(true); return { k: 'return', v: v, line: t.line }; }
+        case 'raise': { p++; let e = null, from = null; if (toks[p].t !== 'nl' && toks[p].t !== 'eof') { e = test(); if (eatKw('from')) from = test(); } return { k: 'raise', e: e, from: from, line: t.line }; }
+        case 'global': case 'nonlocal': { p++; const names = [wantName()]; while (eatOp(',')) names.push(wantName()); return { k: t.v, names: names, line: t.line }; }
+        case 'del': { p++; const ts = [toTarget(bitor())]; while (eatOp(',')) ts.push(toTarget(bitor())); return { k: 'del', targets: ts, line: t.line }; }
+        case 'assert': { p++; const c = test(); let m = null; if (eatOp(',')) m = test(); return { k: 'assert', c: c, m: m, line: t.line }; }
+        case 'import': { p++; const items = []; do { const nm = dotted(); let as = null; if (eatKw('as')) as = wantName(); items.push({ name: nm, as: as }); } while (eatOp(',')); return { k: 'import', items: items, line: t.line }; }
+        case 'from': {
+          p++; const mod = dotted(); if (!eatKw('import')) throw bad("expected 'import'"); const names = [];
+          if (eatOp('*')) names.push({ name: '*' }); else { const par = eatOp('('); do { if (par && isOp(')')) break; const nm = wantName(); let as = null; if (eatKw('as')) as = wantName(); names.push({ name: nm, as: as }); } while (eatOp(',')); if (par) wantOp(')'); }
+          return { k: 'from', mod: mod, names: names, line: t.line };
+        }
+        case 'else': case 'elif': case 'except': case 'finally': throw bad("'" + t.v + "' without a matching 'if' or 'try'");
+      }
+    }
+    const first = testlist(true);
+    if (isOp('=')) {
+      const targets = [toTarget(first)]; let value = null;
+      while (eatOp('=')) { value = testlist(true); if (isOp('=')) targets.push(toTarget(value)); }
+      return { k: 'assign', targets: targets, v: value, line: t.line };
+    }
+    if (toks[p].t === 'op' && AUG.has(toks[p].v)) { const o = toks[p++]; if (first.k !== 'name' && first.k !== 'attr' && first.k !== 'index') throw SynErr('this cannot be changed with ' + o.v, o.line, o.col); return { k: 'aug', target: first, op: o.v.slice(0, -1), v: testlist(false), line: o.line }; }
+    if (isOp(':') && (first.k === 'name' || first.k === 'attr' || first.k === 'index')) { p++; test(); if (eatOp('=')) { return { k: 'assign', targets: [first], v: testlist(true), line: t.line }; } return { k: 'pass', line: t.line }; }
+    return { k: 'expr', v: first, line: t.line };
+  }
+  function defn() {
+    const t = toks[p++]; const name = wantName('expected a function name'); wantOp('(', "expected '(' after the function name"); const params = paramList(')'); wantOp(')');
+    if (eatOp('->')) test();
+    return { k: 'def', name: name, params: params, body: suite(), line: t.line };
+  }
+  function classdef() {
+    const t = toks[p++]; const name = wantName('expected a class name'); const bases = [];
+    if (eatOp('(')) { while (!isOp(')')) { if (toks[p].t === 'name' && toks[p + 1].t === 'op' && toks[p + 1].v === '=') { p += 2; test(); } else bases.push(test()); if (!eatOp(',')) break; } wantOp(')'); }
+    return { k: 'class', name: name, bases: bases, body: suite(), line: t.line };
+  }
+  function tryst() {
+    const t = toks[p++]; const body = suite(); const handlers = []; let els = null, fin = null;
+    while (isKw('except')) { const h = toks[p++]; let type = null, name = null; if (!isOp(':')) { type = test(); if (eatKw('as')) name = wantName(); } handlers.push({ type: type, name: name, body: suite(), line: h.line }); }
+    if (handlers.length && eatKw('else')) els = suite(); if (eatKw('finally')) fin = suite();
+    if (!handlers.length && !fin) throw bad("a 'try' needs an 'except' or a 'finally'");
+    return { k: 'try', body: body, handlers: handlers, els: els, fin: fin, line: t.line };
+  }
+  if (asExpr) { const e = testlist(true); if (toks[p].t === 'nl') p++; if (toks[p].t !== 'eof') throw bad(); return e; }
+  const body = []; while (toks[p].t !== 'eof') { if (toks[p].t === 'indent') throw bad('unexpected indent'); if (toks[p].t === 'dedent') { p++; continue; } stmt(body); }
+  return { k: 'module', body: body };
+}
+
+/* ---- ripple 2-core.js ---- */
+/* Ripple, part 2: the values (classes, instances, dicts, sets, ranges...), errors, and the methods of the built-in types. */
+const TICK = { tick: 1 }, BRK = { c: 1 }, CNT = { c: 2 };
+let cur = null;                          // the task that is running right now (its call stack gives the traceback)
+class Raise { constructor(exc) { this.exc = exc; } }
+class PyClass { constructor(name, bases, attrs) { this.name = name; this.bases = bases || []; this.attrs = attrs || Object.create(null); this.mro = null; } }
+class PyInst { constructor(cls) { this.cls = cls; this.d = Object.create(null); } }
+class PyFunc { constructor(name, params, body, closure, file, lam) { this.name = name; this.params = params; this.body = body; this.closure = closure; this.file = file; this.lam = lam; this.cls = null; this.defs = null; this.doc = null; } }
+class BFn { constructor(name, fn, gen) { this.name = name; this.fn = fn; this.gen = !!gen; } }
+class BType extends BFn { constructor(name, fn, chk, gen) { super(name, fn, gen); this.chk = chk; } }
+class Bound { constructor(self, fn) { this.self = self; this.fn = fn; } }
+class Prop { constructor(fget, fset) { this.fget = fget; this.fset = fset; } }
+class SMethod { constructor(fn) { this.fn = fn; } }
+class CMethod { constructor(fn) { this.fn = fn; } }
+class SuperP { constructor(inst, cls) { this.inst = inst; this.cls = cls; } }
+class Range { constructor(a, b, s) { this.a = a; this.b = b; this.s = s; } get len() { return Math.max(0, this.s > 0 ? Math.ceil((this.b - this.a) / this.s) : Math.ceil((this.a - this.b) / -this.s)); } }
+class PyIter { constructor(arr) { this.arr = arr; this.i = 0; } }
+class Module { constructor(name, attrs) { this.name = name; this.attrs = attrs; } }
+const isTuple = (v) => Array.isArray(v) && v.__t === true;
+const mkT = (a) => { a.__t = true; return a; };
+const isHost = (v) => v !== null && typeof v === 'object' && v.__host === true;
+function nk(k) {                          // the key a dict or set really uses (True is 1, tuples compare by what they hold)
+  if (typeof k === 'boolean') return +k;
+  if (Array.isArray(k)) { if (!k.__t) throw err('TypeError', "unhashable type: 'list'"); return '\u0000T' + k.map((x) => { const y = nk(x); return typeof y + ':' + String(y); }).join('\u0001'); }
+  if (k instanceof Dict) throw err('TypeError', "unhashable type: 'dict'"); if (k instanceof PySet) throw err('TypeError', "unhashable type: 'set'");
+  return k;
+}
+class Dict {
+  constructor() { this.m = new Map(); }
+  get(k) { const e = this.m.get(nk(k)); return e ? e[1] : undefined; }
+  set(k, v) { const key = nk(k), e = this.m.get(key); if (e) e[1] = v; else this.m.set(key, [k, v]); }
+  has(k) { return this.m.has(nk(k)); }
+  del(k) { return this.m.delete(nk(k)); }
+  keys() { return Array.from(this.m.values(), (e) => e[0]); }
+  vals() { return Array.from(this.m.values(), (e) => e[1]); }
+  items() { return Array.from(this.m.values(), (e) => mkT([e[0], e[1]])); }
+  get size() { return this.m.size; }
+}
+class PySet {
+  constructor(a) { this.m = new Map(); if (a) a.forEach((x) => this.add(x)); }
+  add(x) { const k = nk(x); if (!this.m.has(k)) this.m.set(k, x); }
+  has(x) { return this.m.has(nk(x)); }
+  del(x) { return this.m.delete(nk(x)); }
+  vals() { return Array.from(this.m.values()); }
+  get size() { return this.m.size; }
+}
+const mkDict = (pairs) => { const d = new Dict(); (pairs || []).forEach(([k, v]) => d.set(k, v)); return d; };
+// ---------- classes and errors ----------
+const mroOf = (c) => { if (c.mro) return c.mro; const out = []; const visit = (x) => { const i = out.indexOf(x); if (i >= 0) out.splice(i, 1); out.push(x); x.bases.forEach(visit); }; visit(c); return (c.mro = out); };
+const findAttr = (c, name) => { const m = mroOf(c); for (let i = 0; i < m.length; i++) { const v = m[i].attrs[name]; if (v !== undefined) return v; } return undefined; };
+const isSub = (c, base) => mroOf(c).indexOf(base) >= 0;
+const OBJECT = new PyClass('object', []);
+const EXC = {};
+function mkExc(name, base) { const c = new PyClass(name, [base || OBJECT]); EXC[name] = c; return c; }
+const BASEEXC = mkExc('BaseException'); BASEEXC.attrs.__init__ = new BFn('__init__', (a) => { a[0].d.args = mkT(a.slice(1)); return null; });
+const EXCEPTION = mkExc('Exception', BASEEXC);
+[['ArithmeticError'], ['ZeroDivisionError', 'ArithmeticError'], ['OverflowError', 'ArithmeticError'], ['AssertionError'], ['AttributeError'], ['ImportError'], ['ModuleNotFoundError', 'ImportError'], ['LookupError'], ['IndexError', 'LookupError'], ['KeyError', 'LookupError'], ['NameError'], ['UnboundLocalError', 'NameError'], ['OSError'], ['RuntimeError'], ['RecursionError', 'RuntimeError'], ['NotImplementedError', 'RuntimeError'], ['StopIteration'], ['SyntaxError'], ['TypeError'], ['ValueError'], ['UnicodeError', 'ValueError'], ['TimeoutError', 'OSError']].forEach(([n, b]) => mkExc(n, b ? EXC[b] : EXCEPTION));
+EXC.KeyboardInterrupt = mkExc('KeyboardInterrupt', BASEEXC);
+function makeExc(name, msg) { const i = new PyInst(EXC[name] || EXC.RuntimeError); i.d.args = mkT(msg === undefined ? [] : [msg]); return i; }
+const err = (name, msg) => new Raise(makeExc(name, msg));
+function excText(exc) { const a = exc.d.args || []; return a.length === 0 ? '' : a.length === 1 ? (typeof a[0] === 'string' ? a[0] : reprSync(a[0])) : reprSync(mkT(a)); }
+// ---------- names of types, truthiness ----------
+function typeName(v) {
+  if (v === null || v === undefined) return 'NoneType'; const t = typeof v;
+  if (t === 'number') return Number.isInteger(v) ? 'int' : 'float'; if (t === 'boolean') return 'bool'; if (t === 'string') return 'str';
+  if (Array.isArray(v)) return v.__t ? 'tuple' : 'list'; if (v instanceof Dict) return 'dict'; if (v instanceof PySet) return 'set'; if (v instanceof Range) return 'range';
+  if (v instanceof PyInst) return v.cls.name; if (v instanceof PyClass || v instanceof BType) return 'type'; if (v instanceof PyFunc || v instanceof BFn || v instanceof Bound) return 'function'; if (v instanceof Module) return 'module';
+  if (isHost(v)) return v.$type ? v.$type() : 'object'; return 'object';
+}
+function truthy(v) {
+  if (v === null || v === undefined || v === false || v === 0 || v === '') return false;
+  if (v === true) return true;
+  if (typeof v === 'number') return !isNaN(v);
+  if (Array.isArray(v)) return v.length > 0; if (v instanceof Dict || v instanceof PySet) return v.size > 0; if (v instanceof Range) return v.len > 0;
+  if (v instanceof PyInst) { let f = findAttr(v.cls, '__bool__'); if (f) return truthy(run0(callv(f, [v]))); f = findAttr(v.cls, '__len__'); if (f) return run0(callv(f, [v])) > 0; }
+  return true;
+}
+// ---------- showing values: str() and repr() (a value with a __str__ or __repr__ is asked) ----------
+function numStr(x) { if (x !== x) return 'nan'; if (x === Infinity) return 'inf'; if (x === -Infinity) return '-inf'; if (Object.is(x, -0)) return '-0'; return String(x); }
+function strRepr(s) { const q = s.includes("'") && !s.includes('"') ? '"' : "'"; let o = q; for (const ch of s) { const c = ch.codePointAt(0); o += ch === q ? '\\' + q : ch === '\\' ? '\\\\' : ch === '\n' ? '\\n' : ch === '\t' ? '\\t' : ch === '\r' ? '\\r' : c < 32 || c === 127 ? '\\x' + (c < 16 ? '0' : '') + c.toString(16) : ch; } return o + q; }
+function* rep(v, depth) {
+  depth = depth || 0; if (depth > 30) return '...';
+  if (v === null || v === undefined) return 'None'; const t = typeof v;
+  if (t === 'string') return strRepr(v); if (t === 'number') return numStr(v); if (t === 'boolean') return v ? 'True' : 'False';
+  if (Array.isArray(v)) { const p = []; for (const x of v) p.push(yield* rep(x, depth + 1)); return v.__t ? '(' + p.join(', ') + (p.length === 1 ? ',' : '') + ')' : '[' + p.join(', ') + ']'; }
+  if (v instanceof Dict) { const p = []; for (const [k, x] of v.m.values()) p.push((yield* rep(k, depth + 1)) + ': ' + (yield* rep(x, depth + 1))); return '{' + p.join(', ') + '}'; }
+  if (v instanceof PySet) { if (!v.size) return 'set()'; const p = []; for (const x of v.m.values()) p.push(yield* rep(x, depth + 1)); return '{' + p.join(', ') + '}'; }
+  if (v instanceof Range) return 'range(' + v.a + ', ' + v.b + (v.s !== 1 ? ', ' + v.s : '') + ')';
+  if (v instanceof PyInst) {
+    const f = findAttr(v.cls, '__repr__'); if (f) return yield* callv(f, [v]);
+    if (isSub(v.cls, BASEEXC)) return v.cls.name + '(' + (v.d.args || []).map(reprSync).join(', ') + ')';
+    return '<' + v.cls.name + ' object>';
+  }
+  if (v instanceof PyClass) return "<class '" + v.name + "'>"; if (v instanceof BType) return "<class '" + v.name + "'>";
+  if (v instanceof PyFunc) return '<function ' + v.name + '>'; if (v instanceof BFn) return '<built-in function ' + v.name + '>'; if (v instanceof Bound) return '<bound method ' + (v.fn.name || '') + '>';
+  if (v instanceof Module) return "<module '" + v.name + "'>"; if (v instanceof PyIter) return '<iterator>';
+  if (isHost(v)) return v.$repr ? v.$repr() : '<' + typeName(v) + '>';
+  return String(v);
+}
+function* str(v) {
+  if (typeof v === 'string') return v; if (v === null || v === undefined || typeof v !== 'object') return yield* rep(v);
+  if (v instanceof PyInst) {
+    const f = findAttr(v.cls, '__str__'); if (f) return yield* callv(f, [v]);
+    if (isSub(v.cls, BASEEXC)) return excText(v);
+  }
+  return yield* rep(v);
+}
+const run0 = (g) => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };     // finish a generator that never has to wait
+const reprSync = (v) => run0(rep(v)), strSync = (v) => run0(str(v));
+// ---------- tiny helpers for the built-in methods ----------
+const G = (f) => { f.gen = true; return f; };
+const need = (a, lo, hi, nm) => { if (a.length < lo || a.length > hi) throw err('TypeError', nm + '() takes ' + (lo === hi ? 'exactly ' + lo : 'from ' + lo + ' to ' + hi) + ' argument' + (hi === 1 ? '' : 's') + ' (' + a.length + ' given)'); };
+const intArg = (v, nm) => { if (typeof v === 'boolean') return +v; if (typeof v !== 'number' || !Number.isInteger(v)) throw err('TypeError', (nm || 'index') + ' must be an integer, not ' + typeName(v)); return v; };
+const kwGet = (k, name, d) => (k && k[name] !== undefined ? k[name] : d);
+function normIdx(i, len, what) { i = intArg(i); if (i < 0) i += len; if (i < 0 || i >= len) throw err('IndexError', what + ' index out of range'); return i; }
+function sliceBounds(len, lo, hi, st) {
+  st = st == null ? 1 : intArg(st, 'slice step'); if (st === 0) throw err('ValueError', 'slice step cannot be zero');
+  const clamp = (x, dflt, lowB, highB) => { if (x == null) return dflt; x = intArg(x, 'slice index'); if (x < 0) x += len; return Math.max(lowB, Math.min(highB, x)); };
+  if (st > 0) return { a: clamp(lo, 0, 0, len), b: clamp(hi, len, 0, len), s: st };
+  return { a: clamp(lo, len - 1, -1, len - 1), b: lo === undefined && hi == null ? -1 : clamp(hi, -1, -1, len - 1), s: st };
+}
+function sliceIdx(len, lo, hi, st) { const { a, b, s } = sliceBounds(len, lo, hi, st), out = []; if (s > 0) for (let i = a; i < b; i += s) out.push(i); else for (let i = a; i > b; i += s) out.push(i); return out; }
+// the python % and // for numbers
+const pmod = (a, b) => { if (b === 0) throw err('ZeroDivisionError', 'modulo by zero'); const r = a % b; return r !== 0 && (r < 0) !== (b < 0) ? r + b : r; };
+const fdiv = (a, b) => { if (b === 0) throw err('ZeroDivisionError', 'integer division or modulo by zero'); return Math.floor(a / b); };
+function pyRound(x, nd) { if (nd == null || nd === undefined) { const r = Math.round(x); return (Math.abs(x % 1) === 0.5 ? 2 * Math.round(x / 2) : r) + 0; } const f = Math.pow(10, nd); const v = Math.round(Math.abs(x) * f) / f; return Math.sign(x) * (isFinite(v) ? Number(v.toFixed(Math.max(0, nd))) : v) + 0; }
+// ---------- format specs: f"{x:>8.2f}" and "{:,}".format(n) ----------
+function fmtSpec(v, spec) {
+  if (!spec) return strSync(v);
+  const m = /^(?:(.)?([<>^=]))?([+\- ])?(#)?(0)?(\d+)?([,_])?(?:\.(\d+))?([bcdeEfFgGnosxX%])?$/s.exec(spec); if (!m) throw err('ValueError', "invalid format specifier '" + spec + "'");
+  let fill = m[1], align = m[2]; const sign = m[3] || '-', alt = m[4], zero = m[5], width = m[6] ? +m[6] : 0, grp = m[7], prec = m[8] != null ? +m[8] : null; let type = m[9];
+  let body, isNum = typeof v === 'number' || typeof v === 'boolean'; if (typeof v === 'boolean' && !type) isNum = false;
+  if (isNum) {
+    let x = +v, neg = x < 0 || Object.is(x, -0); x = Math.abs(x);
+    if (!type) type = Number.isInteger(x) && prec == null ? 'd' : prec != null ? 'g' : 'r';
+    if (type === 'd' || type === 'n') { if (!Number.isInteger(x)) throw err('ValueError', "Unknown format code 'd' for object of type 'float'"); body = String(x); }
+    else if (type === 'f' || type === 'F') body = x.toFixed(prec == null ? 6 : prec);
+    else if (type === 'e' || type === 'E') { body = x.toExponential(prec == null ? 6 : prec).replace(/e([+-])(\d)$/, 'e$10$2'); if (type === 'E') body = body.toUpperCase(); }
+    else if (type === 'g' || type === 'G') { const p = prec == null ? 6 : Math.max(1, prec); const e = x === 0 ? 0 : Math.floor(Math.log10(x)); body = e < -4 || e >= p ? x.toExponential(p - 1).replace(/\.?0+e/, 'e').replace(/e([+-])(\d)$/, 'e$10$2') : String(parseFloat(x.toPrecision(p))); }
+    else if (type === '%') body = (x * 100).toFixed(prec == null ? 6 : prec) + '%';
+    else if (type === 'x') body = (alt ? '0x' : '') + x.toString(16); else if (type === 'X') body = (alt ? '0X' : '') + x.toString(16).toUpperCase(); else if (type === 'o') body = (alt ? '0o' : '') + x.toString(8); else if (type === 'b') body = (alt ? '0b' : '') + x.toString(2);
+    else if (type === 'c') body = String.fromCodePoint(x); else if (type === 'r') body = numStr(x);
+    else throw err('ValueError', "Unknown format code '" + type + "' for object of type '" + typeName(v) + "'");
+    if (grp && /^[0-9]/.test(body)) { const [ip, fp] = body.split('.'); body = ip.replace(/\B(?=(\d{3})+(?!\d))/g, grp) + (fp != null ? '.' + fp : ''); }
+    const sg = neg ? '-' : sign === '+' ? '+' : sign === ' ' ? ' ' : '';
+    if (zero && !align) { fill = '0'; align = '='; } if (!align) align = '>'; if (!fill) fill = ' ';
+    const len = sg.length + body.length; const pad = Math.max(0, width - len);
+    if (align === '=') return sg + fill.repeat(pad) + body; if (align === '<') return sg + body + fill.repeat(pad); if (align === '^') { const l = pad >> 1; return fill.repeat(l) + sg + body + fill.repeat(pad - l); }
+    return fill.repeat(pad) + sg + body;
+  }
+  body = strSync(v); if (type && type !== 's') throw err('ValueError', "Unknown format code '" + type + "' for object of type '" + typeName(v) + "'");
+  if (prec != null) body = body.slice(0, prec); if (!fill) fill = zero ? '0' : ' '; if (!align) align = '<';
+  const pad = Math.max(0, width - body.length); if (align === '>') return fill.repeat(pad) + body; if (align === '^') { const l = pad >> 1; return fill.repeat(l) + body + fill.repeat(pad - l); } return body + fill.repeat(pad);
+}
+function* fmtValue(v, conv, spec) {
+  if (conv === 'r' || conv === 'a') v = yield* rep(v); else if (conv === 's') v = yield* str(v);
+  if (v instanceof PyInst && spec) { const f = findAttr(v.cls, '__format__'); if (f) return yield* callv(f, [v, spec]); }
+  return fmtSpec(v, spec);
+}
+// "%d items" % x
+function* pctFormat(f, args) {
+  const arr = isTuple(args) ? args : [args]; let ai = 0;
+  const named = args instanceof Dict;
+  let out = '';
+  const re = /%(?:\(([^)]*)\))?([#0\- +]*)(\*|\d+)?(?:\.(\d+))?([diouxXeEfFgGcrsa%])/g; let last = 0, m;
+  while ((m = re.exec(f))) {
+    out += f.slice(last, m.index); last = re.lastIndex; const t = m[5]; if (t === '%') { out += '%'; continue; }
+    const v = named && m[1] != null ? args.get(m[1]) : arr[ai++]; if (v === undefined && !(named && m[1] != null)) throw err('TypeError', 'not enough arguments for format string');
+    const flags = m[2] || '', w = m[3] === '*' ? arr[ai - 1] : m[3] || '', prec = m[4];
+    let s;
+    if (t === 's') s = yield* str(v); else if (t === 'r' || t === 'a') s = yield* rep(v); else if (t === 'c') s = typeof v === 'number' ? String.fromCodePoint(v) : String(v);
+    else { const sp = (flags.includes('+') ? '+' : flags.includes(' ') ? ' ' : '') + (flags.includes('0') && !flags.includes('-') ? '0' : '') + (w ? (flags.includes('-') ? '<' : '>') + w : '') + (prec != null ? '.' + prec : '') + (t === 'i' || t === 'u' ? 'd' : t); out += fmtSpec(typeof v === 'number' ? (t === 'd' || t === 'i' || t === 'u' ? Math.trunc(v) : v) : +v, sp.replace(/^([+ ]?)(0?)([<>])/, '$1$2$3').replace(/^([+ ]?)0>/, '$10')); continue; }
+    if (prec != null && t === 's') s = s.slice(0, +prec); if (w) s = flags.includes('-') ? s.padEnd(+w) : s.padStart(+w); out += s;
+  }
+  return out + f.slice(last);
+}
+// "{} and {name:>5}".format(...)
+function* strFormat(f, a, k) {
+  let auto = 0, out = '', i = 0;
+  while (i < f.length) {
+    const c = f[i];
+    if (c === '{') { if (f[i + 1] === '{') { out += '{'; i += 2; continue; } const j = f.indexOf('}', i); if (j < 0) throw err('ValueError', "Single '{' encountered in format string");
+      let field = f.slice(i + 1, j), conv = null, spec = ''; const ci = field.indexOf(':'); if (ci >= 0) { spec = field.slice(ci + 1); field = field.slice(0, ci); } const bi = field.indexOf('!'); if (bi >= 0) { conv = field.slice(bi + 1); field = field.slice(0, bi); }
+      if (spec.includes('{')) spec = spec.replace(/\{(\w*)\}/g, (_, nm) => strSync(nm === '' ? a[auto++] : /^\d+$/.test(nm) ? a[+nm] : k[nm]));
+      const base = field.split(/[.\[]/)[0]; let v = base === '' ? a[auto++] : /^\d+$/.test(base) ? a[+base] : k && k[base];
+      if (v === undefined) throw err(base === '' || /^\d+$/.test(base) ? 'IndexError' : 'KeyError', base === '' || /^\d+$/.test(base) ? 'Replacement index ' + (base === '' ? auto - 1 : base) + ' out of range for positional args tuple' : strRepr(base));
+      const rest = field.slice(base.length); const re = /\.(\w+)|\[(\w+)\]/g; let mm; while ((mm = re.exec(rest))) v = mm[1] ? yield* getAttr(v, mm[1]) : yield* getItem(v, /^\d+$/.test(mm[2]) ? +mm[2] : mm[2]);
+      out += yield* fmtValue(v, conv, spec); i = j + 1; continue; }
+    if (c === '}') { if (f[i + 1] === '}') { out += '}'; i += 2; continue; } throw err('ValueError', "Single '}' encountered in format string"); }
+    out += c; i++;
+  }
+  return out;
+}
+// ---------- list-ifying: for loops, list(), join, sorted ... ----------
+function* toList(v) {
+  if (Array.isArray(v)) return v; if (typeof v === 'string') return Array.from(v); if (v instanceof Dict) return v.keys(); if (v instanceof PySet) return v.vals();
+  if (v instanceof Range) { const n = v.len; if (n > 5e6) throw err('MemoryError' in EXC ? 'MemoryError' : 'RuntimeError', 'range is too big to make a list'); const o = new Array(n); for (let i = 0; i < n; i++) o[i] = v.a + i * v.s; return o; }
+  if (v instanceof PyIter) { const r = v.arr.slice(v.i); v.i = v.arr.length; return r; }
+  if (v instanceof PyInst) {
+    const it = findAttr(v.cls, '__iter__'); if (it) { const r = yield* callv(it, [v]); if (r === v) { const nx = findAttr(v.cls, '__next__'); if (!nx) throw err('TypeError', 'iter() returned an object with no __next__'); const out = []; for (;;) { try { out.push(yield* callv(nx, [v])); } catch (e) { if (e instanceof Raise && isSub(e.exc.cls, EXC.StopIteration)) break; throw e; } if (out.length > 5e6) throw err('RuntimeError', 'this iterator never stops'); } return out; } return yield* toList(r); }
+    const gi = findAttr(v.cls, '__getitem__'); if (gi) { const out = []; for (let i = 0; ; i++) { try { out.push(yield* callv(gi, [v, i])); } catch (e) { if (e instanceof Raise && isSub(e.exc.cls, EXC.IndexError)) break; throw e; } } return out; }
+  }
+  if (isHost(v) && v.$iter) return v.$iter();
+  throw err('TypeError', "'" + typeName(v) + "' object is not iterable");
+}
+// sorting: a stable merge sort that can ask a user's __lt__ or key function
+function* msort(arr, lt) {
+  if (arr.length < 2) return arr.slice();
+  const mid = arr.length >> 1, l = yield* msort(arr.slice(0, mid), lt), r = yield* msort(arr.slice(mid), lt), out = []; let i = 0, j = 0;
+  while (i < l.length && j < r.length) { if (yield* lt(r[j], l[i])) out.push(r[j++]); else out.push(l[i++]); }
+  while (i < l.length) out.push(l[i++]); while (j < r.length) out.push(r[j++]); return out;
+}
+function* sortBy(items, key, reverse) {
+  const keys = []; for (const x of items) keys.push(key ? yield* callv(key, [x]) : x);
+  const idx = items.map((_, i) => i); const sorted = yield* msort(idx, function* (a, b) { return yield* order('<', keys[a], keys[b]); });
+  if (reverse) { // reversed but stable for equal keys
+    const out = []; let i = 0; const n = sorted.length; const groups = []; while (i < n) { let j = i + 1; while (j < n && !(yield* order('<', keys[sorted[i]], keys[sorted[j]]))) j++; groups.push(sorted.slice(i, j)); i = j; } groups.reverse().forEach((g) => g.forEach((x) => out.push(items[x]))); return out;
+  }
+  return sorted.map((i) => items[i]);
+}
+// ---------- the methods of str, list, dict, set, tuple ----------
+const pyStrip = (s, chars, l, r) => { if (chars == null) return l && r ? s.trim() : l ? s.replace(/^\s+/, '') : s.replace(/\s+$/, ''); let a = 0, b = s.length; if (l) while (a < b && chars.includes(s[a])) a++; if (r) while (b > a && chars.includes(s[b - 1])) b--; return s.slice(a, b); };
+const strArg = (v, nm) => { if (typeof v !== 'string') throw err('TypeError', nm + ' must be str, not ' + typeName(v)); return v; };
+const STR = {
+  upper: (s) => s.toUpperCase(), lower: (s) => s.toLowerCase(), casefold: (s) => s.toLowerCase(), swapcase: (s) => Array.from(s, (c) => (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase())).join(''),
+  title: (s) => s.toLowerCase().replace(/(^|[^A-Za-z'])([a-z])/g, (m, a, b) => a + b.toUpperCase()), capitalize: (s) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(),
+  strip: (s, a) => pyStrip(s, a[0], true, true), lstrip: (s, a) => pyStrip(s, a[0], true, false), rstrip: (s, a) => pyStrip(s, a[0], false, true),
+  split: (s, a, k) => { const sep = a[0] !== undefined ? a[0] : kwGet(k, 'sep', null), mx = a[1] !== undefined ? a[1] : kwGet(k, 'maxsplit', -1); if (sep === null) { const parts = s.trim() === '' ? [] : s.trim().split(/\s+/); if (mx >= 0 && parts.length > mx + 1) { const head = parts.slice(0, mx); let rest = s.trim(); for (const h of head) rest = rest.slice(rest.indexOf(h) + h.length).replace(/^\s+/, ''); return head.concat([rest]); } return parts; } if (sep === '') throw err('ValueError', 'empty separator'); const parts = s.split(sep); if (mx >= 0 && parts.length > mx + 1) return parts.slice(0, mx).concat([parts.slice(mx).join(sep)]); return parts; },
+  rsplit: (s, a, k) => { const sep = a[0] !== undefined ? a[0] : null, mx = a[1] !== undefined ? a[1] : kwGet(k, 'maxsplit', -1); if (sep === null) return STR.split(s, [null, mx], null); const parts = s.split(sep); if (mx >= 0 && parts.length > mx + 1) return [parts.slice(0, parts.length - mx).join(sep)].concat(parts.slice(parts.length - mx)); return parts; },
+  splitlines: (s) => s.split(/\r?\n/).filter((x, i, arr) => !(i === arr.length - 1 && x === '')),
+  join: G(function* (s, a) { const items = yield* toList(a[0]); for (const x of items) if (typeof x !== 'string') throw err('TypeError', 'sequence item: expected str instance, ' + typeName(x) + ' found'); return items.join(s); }),
+  replace: (s, a) => { strArg(a[0], 'replace() argument 1'); const n = a[2] === undefined ? -1 : a[2]; if (n < 0) return s.split(a[0]).join(a[1]); let out = '', i = 0, c = 0; while (c < n) { const j = s.indexOf(a[0], i); if (j < 0) break; out += s.slice(i, j) + a[1]; i = j + a[0].length; c++; } return out + s.slice(i); },
+  startswith: (s, a) => (Array.isArray(a[0]) ? a[0].some((p) => s.startsWith(p, a[1] || 0)) : s.startsWith(strArg(a[0], 'startswith() argument'), a[1] || 0)), endswith: (s, a) => (Array.isArray(a[0]) ? a[0].some((p) => s.endsWith(p)) : s.endsWith(strArg(a[0], 'endswith() argument'))),
+  find: (s, a) => s.indexOf(a[0], a[1] || 0), rfind: (s, a) => s.lastIndexOf(a[0]), index: (s, a) => { const i = s.indexOf(a[0], a[1] || 0); if (i < 0) throw err('ValueError', 'substring not found'); return i; }, rindex: (s, a) => { const i = s.lastIndexOf(a[0]); if (i < 0) throw err('ValueError', 'substring not found'); return i; },
+  count: (s, a) => (a[0] === '' ? s.length + 1 : s.split(a[0]).length - 1),
+  isdigit: (s) => /^[0-9]+$/.test(s), isnumeric: (s) => /^[0-9]+$/.test(s), isdecimal: (s) => /^[0-9]+$/.test(s), isalpha: (s) => /^[A-Za-zÀ-￿]+$/.test(s), isalnum: (s) => /^[A-Za-z0-9À-￿]+$/.test(s), isspace: (s) => /^\s+$/.test(s),
+  isupper: (s) => s !== s.toLowerCase() && s === s.toUpperCase(), islower: (s) => s !== s.toUpperCase() && s === s.toLowerCase(), isidentifier: (s) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(s), istitle: (s) => s !== '' && STR.title(s) === s,
+  zfill: (s, a) => { const w = a[0]; const sg = /^[+-]/.test(s) ? s[0] : ''; const b = sg ? s.slice(1) : s; return sg + b.padStart(w - sg.length, '0'); },
+  center: (s, a) => { const w = a[0], f = a[1] || ' ', pad = Math.max(0, w - s.length), l = pad >> 1; return f.repeat(l) + s + f.repeat(pad - l); }, ljust: (s, a) => s.padEnd(a[0], a[1] || ' '), rjust: (s, a) => s.padStart(a[0], a[1] || ' '),
+  format: G(function* (s, a, k) { return yield* strFormat(s, a, k || {}); }), format_map: G(function* (s, a) { const k = {}; a[0].keys().forEach((x) => { k[x] = a[0].get(x); }); return yield* strFormat(s, [], k); }),
+  partition: (s, a) => { const i = s.indexOf(a[0]); return i < 0 ? mkT([s, '', '']) : mkT([s.slice(0, i), a[0], s.slice(i + a[0].length)]); }, rpartition: (s, a) => { const i = s.lastIndexOf(a[0]); return i < 0 ? mkT(['', '', s]) : mkT([s.slice(0, i), a[0], s.slice(i + a[0].length)]); },
+  removeprefix: (s, a) => (s.startsWith(a[0]) ? s.slice(a[0].length) : s), removesuffix: (s, a) => (a[0] && s.endsWith(a[0]) ? s.slice(0, -a[0].length) : s), expandtabs: (s, a) => s.replace(/\t/g, ' '.repeat(a[0] || 8)), __len__: (s) => s.length
+};
+const LIST = {
+  append: (l, a) => { if (l.__t) throw err('AttributeError', "'tuple' object has no attribute 'append'"); need(a, 1, 1, 'append'); l.push(a[0]); return null; },
+  extend: G(function* (l, a) { const it = yield* toList(a[0]); const c = it.slice(); for (const x of c) l.push(x); return null; }),
+  insert: (l, a) => { let i = intArg(a[0]); if (i < 0) i = Math.max(0, l.length + i); l.splice(Math.min(i, l.length), 0, a[1]); return null; },
+  pop: (l, a) => { if (!l.length) throw err('IndexError', 'pop from empty list'); const i = a.length ? normIdx(a[0], l.length, 'pop') : l.length - 1; return l.splice(i, 1)[0]; },
+  remove: G(function* (l, a) { for (let i = 0; i < l.length; i++) if (yield* eqv(l[i], a[0])) { l.splice(i, 1); return null; } throw err('ValueError', 'list.remove(x): x not in list'); }),
+  index: G(function* (l, a) { for (let i = a[1] || 0; i < l.length; i++) if (yield* eqv(l[i], a[0])) return i; throw err('ValueError', 'list.index(x): x not in list'); }),
+  count: G(function* (l, a) { let n = 0; for (const x of l) if (yield* eqv(x, a[0])) n++; return n; }),
+  sort: G(function* (l, a, k) { const s = yield* sortBy(l, kwGet(k, 'key', null), truthy(kwGet(k, 'reverse', false))); s.forEach((x, i) => { l[i] = x; }); return null; }),
+  reverse: (l) => { l.reverse(); return null; }, copy: (l) => (l.__t ? l : l.slice()), clear: (l) => { l.length = 0; return null; }
+};
+const TUPLE = { index: LIST.index, count: LIST.count };
+const DICT = {
+  get: (d, a) => { const v = d.get(a[0]); return v === undefined ? (a.length > 1 ? a[1] : null) : v; },
+  keys: (d) => d.keys(), values: (d) => d.vals(), items: (d) => d.items(),
+  pop: (d, a) => { const v = d.get(a[0]); if (v === undefined) { if (a.length > 1) return a[1]; throw err('KeyError', reprSync(a[0])); } d.del(a[0]); return v; },
+  popitem: (d) => { const it = d.items(); if (!it.length) throw err('KeyError', 'popitem(): dictionary is empty'); const e = it[it.length - 1]; d.del(e[0]); return e; },
+  setdefault: (d, a) => { const v = d.get(a[0]); if (v !== undefined) return v; const x = a.length > 1 ? a[1] : null; d.set(a[0], x); return x; },
+  update: G(function* (d, a, k) { if (a[0] instanceof Dict) a[0].items().forEach((e) => d.set(e[0], e[1])); else if (a[0] != null) for (const e of yield* toList(a[0])) d.set(e[0], e[1]); if (k) Object.keys(k).forEach((x) => d.set(x, k[x])); return null; }),
+  copy: (d) => { const n = new Dict(); d.items().forEach((e) => n.set(e[0], e[1])); return n; }, clear: (d) => { d.m.clear(); return null; }
+};
+const SETM = {
+  add: (s, a) => { s.add(a[0]); return null; }, remove: (s, a) => { if (!s.del(a[0])) throw err('KeyError', reprSync(a[0])); return null; }, discard: (s, a) => { s.del(a[0]); return null; }, pop: (s) => { const v = s.vals(); if (!v.length) throw err('KeyError', 'pop from an empty set'); s.del(v[0]); return v[0]; },
+  clear: (s) => { s.m.clear(); return null; }, copy: (s) => new PySet(s.vals()),
+  update: G(function* (s, a) { for (const o of a) for (const x of yield* toList(o)) s.add(x); return null; }),
+  union: G(function* (s, a) { const r = new PySet(s.vals()); for (const o of a) for (const x of yield* toList(o)) r.add(x); return r; }),
+  intersection: G(function* (s, a) { let r = new PySet(s.vals()); for (const o of a) { const t = new PySet(yield* toList(o)); r = new PySet(r.vals().filter((x) => t.has(x))); } return r; }),
+  difference: G(function* (s, a) { const r = new PySet(s.vals()); for (const o of a) for (const x of yield* toList(o)) r.del(x); return r; }),
+  symmetric_difference: G(function* (s, a) { const t = new PySet(yield* toList(a[0])); return new PySet(s.vals().filter((x) => !t.has(x)).concat(t.vals().filter((x) => !s.has(x)))); }),
+  issubset: G(function* (s, a) { const t = new PySet(yield* toList(a[0])); return s.vals().every((x) => t.has(x)); }), issuperset: G(function* (s, a) { const t = yield* toList(a[0]); return t.every((x) => s.has(x)); }),
+  isdisjoint: G(function* (s, a) { const t = yield* toList(a[0]); return !t.some((x) => s.has(x)); })
+};
+const NUMM = { is_integer: (n) => Number.isInteger(n), bit_length: (n) => (n === 0 ? 0 : Math.floor(Math.log2(Math.abs(n))) + 1), conjugate: (n) => n, __abs__: (n) => Math.abs(n) };
+
+/* ---- ripple 3-interp.js ---- */
+/* Ripple, part 3: the interpreter. Every piece that may have to wait (a call, sleep, input, fetch) is a generator, so a running program
+   is a task that gives the page back its turn often: loops never freeze the window, and Stop always works. */
+class Slice { constructor(lo, hi, st) { this.lo = lo; this.hi = hi; this.st = st; } }
+class Scope {
+  constructor(parent, kind) { this.v = Object.create(null); this.parent = parent; this.kind = kind; this.glob = null; this.nl = null; this.fn = null; this.exc = null; this.fr = parent ? parent.fr : null; this.file = parent ? parent.file : 'main'; }
+}
+let IP = null, steps = 0;
+const dbg = { on: false, bps: new Set(), mode: 'run', depth: 0, paused: null, last: null };
+const rootOf = (sc) => { while (sc.parent) sc = sc.parent; return sc; };
+function lookup(sc, name) {
+  for (let s = sc; s; s = s.parent) { const x = s.v[name]; if (x !== undefined) return x; }
+  const b = BI[name]; if (b !== undefined) return b;
+  throw err('NameError', "name '" + name + "' is not defined");
+}
+function setName(sc, name, val) {
+  if (sc.glob && sc.glob.has(name)) { rootOf(sc).v[name] = val; return; }
+  if (sc.nl && sc.nl.has(name)) { for (let s = sc.parent; s; s = s.parent) if (s.v[name] !== undefined) { s.v[name] = val; return; } throw err('SyntaxError', "no binding for nonlocal '" + name + "' found"); }
+  sc.v[name] = val === undefined ? null : val;
+}
+// ---------- calling ----------
+function bindArgs(f, sc, args, kw) {
+  const ps = f.params, v = sc.v; let ai = 0, kwargs = null, used = 0; const nm = f.name + '()';
+  for (let i = 0; i < ps.length; i++) {
+    const p = ps[i];
+    if (p.star === '**') { kwargs = new Dict(); continue; }
+    if (p.star === '*') { v[p.name] = mkT(args.slice(ai)); ai = args.length; continue; }
+    if (!p.kwonly && ai < args.length) { if (kw && kw[p.name] !== undefined) throw err('TypeError', nm + " got multiple values for argument '" + p.name + "'"); v[p.name] = args[ai++]; }
+    else if (kw && kw[p.name] !== undefined) { v[p.name] = kw[p.name]; used++; }
+    else if (p.def !== undefined) v[p.name] = f.defs[i];
+    else { const miss = ps.filter((q, j) => !q.star && q.def === undefined && !(!q.kwonly && j < args.length) && !(kw && kw[q.name] !== undefined)).map((q) => "'" + q.name + "'"); throw err('TypeError', nm + ' missing ' + miss.length + ' required ' + (ps.some((q) => q.kwonly && miss.includes("'" + q.name + "'")) ? 'keyword-only' : 'positional') + ' argument' + (miss.length === 1 ? '' : 's') + ': ' + (miss.length < 3 ? miss.join(' and ') : miss.slice(0, -1).join(', ') + ', and ' + miss[miss.length - 1])); }
+  }
+  if (ai < args.length) { const max = ps.filter((p) => !p.star && !p.kwonly).length; throw err('TypeError', nm + ' takes ' + max + ' positional argument' + (max === 1 ? '' : 's') + ' but ' + args.length + ' ' + (args.length === 1 ? 'was' : 'were') + ' given'); }
+  const nkw = kw ? Object.keys(kw).length : 0;
+  if (nkw > used) { if (!kwargs) { const bad = Object.keys(kw).find((k) => !ps.some((p) => p.name === k && !p.star)); throw err('TypeError', nm + " got an unexpected keyword argument '" + bad + "'"); } Object.keys(kw).forEach((k) => { if (!ps.some((p) => p.name === k && !p.star)) kwargs.set(k, kw[k]); }); }
+  if (kwargs) { const p = ps.find((x) => x.star === '**'); v[p.name] = kwargs; }
+}
+function* callFunc(f, args, kw) {
+  const sc = new Scope(f.closure, 'fn'); sc.fn = f; sc.file = f.file; bindArgs(f, sc, args, kw);
+  const st = cur ? cur.stack : []; if (st.length > 600) throw err('RecursionError', 'maximum recursion depth exceeded');
+  const fr = { fn: f.name, file: f.file, line: f.lam ? f.body.line : f.body[0] ? f.body[0].line : 0 }; sc.fr = fr; st.push(fr);
+  try {
+    if (f.lam) return yield* ev(f.body, sc);
+    const r = yield* execBlock(f.body, sc); return r && r.c === 3 ? r.v : null;
+  } catch (e) { if (e instanceof Raise) (e.exc.tb || (e.exc.tb = [])).push({ fn: f.name, file: f.file, line: fr.line }); throw e; }
+  finally { st.pop(); }
+}
+function* callv(f, args, kw) {
+  if (f instanceof PyFunc) return yield* callFunc(f, args, kw);
+  if (f instanceof BFn) { let r = f.gen ? yield* f.fn(args, kw || null) : f.fn(args, kw || null); if (r && typeof r.then === 'function') r = yield r; return r === undefined ? null : r; }
+  if (f instanceof Bound) return yield* callv(f.fn, [f.self].concat(args), kw);
+  if (f instanceof PyClass) return yield* instantiate(f, args, kw);
+  if (f instanceof PyInst) { const c = findAttr(f.cls, '__call__'); if (c) return yield* callv(c, [f].concat(args), kw); }
+  if (isHost(f) && f.$call) { let r = f.$call(args, kw || null); if (r && typeof r.then === 'function') r = yield r; return r === undefined ? null : r; }
+  throw err('TypeError', "'" + typeName(f) + "' object is not callable");
+}
+function* instantiate(cls, args, kw) {
+  const o = new PyInst(cls); if (isSub(cls, BASEEXC)) o.d.args = mkT(args.slice());
+  const init = findAttr(cls, '__init__'); if (init) yield* callv(init, [o].concat(args), kw);
+  return o;
+}
+// ---------- attributes ----------
+function* bindAttr(c, o) {
+  if (c instanceof PyFunc || c instanceof BFn) return new Bound(o, c);
+  if (c instanceof Prop) return yield* callv(c.fget, [o]);
+  if (c instanceof SMethod) return c.fn; if (c instanceof CMethod) return new Bound(o.cls, c.fn);
+  return c;
+}
+const wrapM = (tbl, name, self) => { const m = tbl[name]; return new BFn(name, (a, k) => m(self, a, k), !!m.gen); };
+function* getAttr(o, name) {
+  if (o instanceof PyInst) {
+    const d = o.d[name]; if (d !== undefined) return d;
+    const c = findAttr(o.cls, name); if (c !== undefined) return yield* bindAttr(c, o);
+    const ga = findAttr(o.cls, '__getattr__'); if (ga) return yield* callv(ga, [o, name]);
+    if (name === '__class__') return o.cls; if (name === '__dict__') { const d2 = new Dict(); Object.keys(o.d).forEach((k) => d2.set(k, o.d[k])); return d2; }
+    throw err('AttributeError', "'" + o.cls.name + "' object has no attribute '" + name + "'");
+  }
+  if (typeof o === 'string') { if (STR[name]) return wrapM(STR, name, o); }
+  else if (Array.isArray(o)) { const t = o.__t ? TUPLE : LIST; if (t[name]) return wrapM(t, name, o); }
+  else if (o instanceof Dict) { if (DICT[name]) return wrapM(DICT, name, o); }
+  else if (o instanceof PySet) { if (SETM[name]) return wrapM(SETM, name, o); }
+  else if (typeof o === 'number' || typeof o === 'boolean') { if (NUMM[name]) return wrapM(NUMM, name, +o); if (name === 'real') return +o; if (name === 'imag') return 0; }
+  else if (o instanceof PyClass) {
+    if (name === '__name__') return o.name;
+    const c = findAttr(o, name); if (c !== undefined) { if (c instanceof CMethod) return new Bound(o, c.fn); if (c instanceof SMethod) return c.fn; if (c instanceof Prop) return c; return c; }
+  }
+  else if (o instanceof BType) { if (name === '__name__') return o.name; if (o.methods && o.methods[name]) { const m = o.methods[name]; return new BFn(name, (a, k) => m(a[0], a.slice(1), k), !!m.gen); } if (o.statics && o.statics[name]) return o.statics[name]; }
+  else if (o instanceof Module) { const v = o.attrs[name]; if (v !== undefined) return v; throw err('AttributeError', "module '" + o.name + "' has no attribute '" + name + "'"); }
+  else if (o instanceof SuperP) {
+    const m = mroOf(o.inst.cls); let i = m.indexOf(o.cls) + 1;
+    for (; i < m.length; i++) { const c = m[i].attrs[name]; if (c !== undefined) return yield* bindAttr(c, o.inst); }
+    throw err('AttributeError', "'super' object has no attribute '" + name + "'");
+  }
+  else if (o instanceof PyFunc || o instanceof BFn) { if (name === '__name__') return o.name; if (name === '__doc__') return o.doc || null; }
+  else if (o instanceof Bound) { if (name === '__name__') return o.fn.name; if (name === '__self__') return o.self; }
+  else if (o instanceof Range) { if (name === 'start') return o.a; if (name === 'stop') return o.b; if (name === 'step') return o.s; }
+  else if (o instanceof Prop) { if (name === 'setter') return new BFn('setter', (a) => new Prop(o.fget, a[0])); if (name === 'getter') return new BFn('getter', (a) => new Prop(a[0], o.fset)); }
+  else if (isHost(o)) { const v = o.$get(name); if (v !== undefined) return v; }
+  if (o === null || o === undefined) throw err('AttributeError', "'NoneType' object has no attribute '" + name + "'");
+  throw err('AttributeError', "'" + typeName(o) + "' object has no attribute '" + name + "'");
+}
+function* setAttr(o, name, v) {
+  if (o instanceof PyInst) { const c = findAttr(o.cls, name); if (c instanceof Prop) { if (!c.fset) throw err('AttributeError', "can't set attribute '" + name + "'"); yield* callv(c.fset, [o, v]); return; } const sa = findAttr(o.cls, '__setattr__'); if (sa && !(sa instanceof BFn)) { yield* callv(sa, [o, name, v]); return; } o.d[name] = v; return; }
+  if (o instanceof PyClass) { o.attrs[name] = v; return; }
+  if (isHost(o)) { let r = o.$set(name, v); if (r && typeof r.then === 'function') yield r; return; }
+  throw err('AttributeError', "can't set attribute '" + name + "' on '" + typeName(o) + "'");
+}
+// ---------- items: a[i], a[i:j], a[k] = v ----------
+function* getItem(o, i) {
+  if (Array.isArray(o)) { if (i instanceof Slice) { const r = sliceIdx(o.length, i.lo, i.hi, i.st).map((x) => o[x]); return o.__t ? mkT(r) : r; } return o[normIdx(i, o.length, o.__t ? 'tuple' : 'list')]; }
+  if (typeof o === 'string') { if (i instanceof Slice) return sliceIdx(o.length, i.lo, i.hi, i.st).map((x) => o[x]).join(''); return o[normIdx(i, o.length, 'string')]; }
+  if (o instanceof Dict) { const v = o.get(i); if (v !== undefined) return v; if (o.dflt) { const d = yield* callv(o.dflt, []); o.set(i, d); return d; } throw err('KeyError', yield* rep(i)); }
+  if (o instanceof Range) { if (i instanceof Slice) { const ix = sliceIdx(o.len, i.lo, i.hi, i.st); return ix.map((k) => o.a + k * o.s); } return o.a + normIdx(i, o.len, 'range') * o.s; }
+  if (o instanceof PyInst) { const f = findAttr(o.cls, '__getitem__'); if (f) return yield* callv(f, [o, i]); }
+  if (isHost(o) && o.$item) { const v = o.$item(i); if (v !== undefined) return v; throw err('KeyError', yield* rep(i)); }
+  throw err('TypeError', "'" + typeName(o) + "' object is not subscriptable");
+}
+function* setItem(o, i, v) {
+  if (Array.isArray(o) && !o.__t) { if (i instanceof Slice) { const idx = sliceIdx(o.length, i.lo, i.hi, i.st), items = (yield* toList(v)).slice(); if (i.st == null || i.st === 1) { const { a, b } = sliceBounds(o.length, i.lo, i.hi, 1); o.splice(a, Math.max(0, b - a), ...items); } else { if (items.length !== idx.length) throw err('ValueError', 'attempt to assign sequence of size ' + items.length + ' to extended slice of size ' + idx.length); idx.forEach((x, k) => { o[x] = items[k]; }); } return; } o[normIdx(i, o.length, 'list assignment')] = v; return; }
+  if (o instanceof Dict) { o.set(i, v); return; }
+  if (o instanceof PyInst) { const f = findAttr(o.cls, '__setitem__'); if (f) { yield* callv(f, [o, i, v]); return; } }
+  if (isHost(o) && o.$setItem) { let r = o.$setItem(i, v); if (r && typeof r.then === 'function') yield r; return; }
+  throw err('TypeError', "'" + typeName(o) + "' object does not support item assignment");
+}
+function* delItem(o, i) {
+  if (Array.isArray(o) && !o.__t) { if (i instanceof Slice) { sliceIdx(o.length, i.lo, i.hi, i.st).sort((a, b) => b - a).forEach((x) => o.splice(x, 1)); return; } o.splice(normIdx(i, o.length, 'list assignment'), 1); return; }
+  if (o instanceof Dict) { if (!o.del(i)) throw err('KeyError', yield* rep(i)); return; }
+  if (o instanceof PyInst) { const f = findAttr(o.cls, '__delitem__'); if (f) { yield* callv(f, [o, i]); return; } }
+  throw err('TypeError', "'" + typeName(o) + "' object doesn't support item deletion");
+}
+// ---------- operators ----------
+const DUN = { '+': ['__add__', '__radd__'], '-': ['__sub__', '__rsub__'], '*': ['__mul__', '__rmul__'], '/': ['__truediv__', '__rtruediv__'], '//': ['__floordiv__', '__rfloordiv__'], '%': ['__mod__', '__rmod__'], '**': ['__pow__', '__rpow__'], '@': ['__matmul__', '__rmatmul__'], '&': ['__and__', '__rand__'], '|': ['__or__', '__ror__'], '^': ['__xor__', '__rxor__'], '<<': ['__lshift__', '__rlshift__'], '>>': ['__rshift__', '__rrshift__'] };
+const ORD = { '<': ['__lt__', '__gt__'], '>': ['__gt__', '__lt__'], '<=': ['__le__', '__ge__'], '>=': ['__ge__', '__le__'] };
+function bitop(op, a, b) {
+  if (Math.abs(a) < 2147483648 && Math.abs(b) < 2147483648) return op === '&' ? a & b : op === '|' ? a | b : op === '^' ? a ^ b : op === '<<' ? a * Math.pow(2, b) : Math.floor(a / Math.pow(2, b));
+  const x = BigInt(Math.trunc(a)), y = BigInt(Math.trunc(b)); return Number(op === '&' ? x & y : op === '|' ? x | y : op === '^' ? x ^ y : op === '<<' ? x << y : x >> y);
+}
+function numop(op, a, b) {
+  switch (op) {
+    case '+': return a + b; case '-': return a - b; case '*': return a * b;
+    case '/': if (b === 0) throw err('ZeroDivisionError', 'division by zero'); return a / b;
+    case '//': return fdiv(a, b); case '%': return pmod(a, b);
+    case '**': if (a === 0 && b < 0) throw err('ZeroDivisionError', '0.0 cannot be raised to a negative power'); return Math.pow(a, b);
+    case '&': case '|': case '^': case '<<': case '>>': return bitop(op, a, b);
+  }
+  return undefined;
+}
+function* binop(op, a, b) {
+  const ta = typeof a, tb = typeof b;
+  if ((ta === 'number' || ta === 'boolean') && (tb === 'number' || tb === 'boolean')) { const r = numop(op, +a, +b); if (r !== undefined) return r; }
+  if (ta === 'string') { if (op === '+' && tb === 'string') return a + b; if (op === '*' && tb === 'number') return b > 0 ? a.repeat(b) : ''; if (op === '%') return yield* pctFormat(a, b); }
+  else if (tb === 'string' && op === '*' && ta === 'number') return a > 0 ? b.repeat(a) : '';
+  if (Array.isArray(a)) {
+    if (op === '+' && Array.isArray(b)) { const r = a.concat(b); return a.__t && b.__t ? mkT(r) : r; }
+    if (op === '*' && tb === 'number') { let r = []; for (let i = 0; i < b; i++) r = r.concat(a); return a.__t ? mkT(r) : r; }
+  } else if (Array.isArray(b) && op === '*' && ta === 'number') { let r = []; for (let i = 0; i < a; i++) r = r.concat(b); return b.__t ? mkT(r) : r; }
+  if (a instanceof PySet && b instanceof PySet) {
+    if (op === '|') return new PySet(a.vals().concat(b.vals())); if (op === '&') return new PySet(a.vals().filter((x) => b.has(x))); if (op === '-') return new PySet(a.vals().filter((x) => !b.has(x)));
+    if (op === '^') return new PySet(a.vals().filter((x) => !b.has(x)).concat(b.vals().filter((x) => !a.has(x))));
+  }
+  if (a instanceof Dict && b instanceof Dict && op === '|') { const r = new Dict(); a.items().concat(b.items()).forEach((e) => r.set(e[0], e[1])); return r; }
+  const d = DUN[op];
+  if (a instanceof PyInst) { const f = findAttr(a.cls, d[0]); if (f) { const r = yield* callv(f, [a, b]); if (r !== NotImpl) return r; } }
+  if (b instanceof PyInst) { const f = findAttr(b.cls, d[1]); if (f) { const r = yield* callv(f, [b, a]); if (r !== NotImpl) return r; } }
+  if (isHost(a) && a.$binop) { const r = a.$binop(op, b); if (r !== undefined) return r; }
+  throw err('TypeError', (op === '+' && ta === 'string' ? 'can only concatenate str (not "' + typeName(b) + '") to str' : "unsupported operand type(s) for " + op + ": '" + typeName(a) + "' and '" + typeName(b) + "'"));
+}
+const NotImpl = { notimpl: 1 };
+function* eqv(a, b) {
+  if (a === b) return true;
+  const ta = typeof a, tb = typeof b;
+  if (ta === 'number' || ta === 'boolean') { if (tb === 'number' || tb === 'boolean') return +a === +b; }
+  else if (a === null || a === undefined || ta === 'string') { if (!(b instanceof PyInst)) return (a == null && b == null); }
+  else if (Array.isArray(a)) { if (!Array.isArray(b) || a.length !== b.length || !!a.__t !== !!b.__t) return false; for (let i = 0; i < a.length; i++) if (!(yield* eqv(a[i], b[i]))) return false; return true; }
+  else if (a instanceof Dict) { if (!(b instanceof Dict) || a.size !== b.size) return false; for (const [k, v] of a.m.values()) { const o = b.get(k); if (o === undefined || !(yield* eqv(v, o))) return false; } return true; }
+  else if (a instanceof PySet) { if (!(b instanceof PySet) || a.size !== b.size) return false; return a.vals().every((x) => b.has(x)); }
+  else if (a instanceof Range) { return b instanceof Range && a.len === b.len && (a.len === 0 || (a.a === b.a && a.s === b.s)); }
+  if (a instanceof PyInst) { const f = findAttr(a.cls, '__eq__'); if (f) { const r = yield* callv(f, [a, b]); if (r !== NotImpl) return truthy(r); } }
+  if (b instanceof PyInst) { const f = findAttr(b.cls, '__eq__'); if (f) { const r = yield* callv(f, [b, a]); if (r !== NotImpl) return truthy(r); } }
+  return false;
+}
+function* order(op, a, b) {
+  const ta = typeof a, tb = typeof b;
+  if ((ta === 'number' || ta === 'boolean') && (tb === 'number' || tb === 'boolean')) { a = +a; b = +b; return op === '<' ? a < b : op === '>' ? a > b : op === '<=' ? a <= b : a >= b; }
+  if (ta === 'string' && tb === 'string') return op === '<' ? a < b : op === '>' ? a > b : op === '<=' ? a <= b : a >= b;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    const n = Math.min(a.length, b.length);
+    for (let i = 0; i < n; i++) if (!(yield* eqv(a[i], b[i]))) return yield* order(op, a[i], b[i]);
+    return op === '<' ? a.length < b.length : op === '>' ? a.length > b.length : op === '<=' ? a.length <= b.length : a.length >= b.length;
+  }
+  if (a instanceof PySet && b instanceof PySet) { const sub = a.vals().every((x) => b.has(x)), sup = b.vals().every((x) => a.has(x)); return op === '<=' ? sub : op === '>=' ? sup : op === '<' ? sub && a.size < b.size : sup && a.size > b.size; }
+  const d = ORD[op];
+  if (a instanceof PyInst) { const f = findAttr(a.cls, d[0]); if (f) { const r = yield* callv(f, [a, b]); if (r !== NotImpl) return truthy(r); } }
+  if (b instanceof PyInst) { const f = findAttr(b.cls, d[1]); if (f) { const r = yield* callv(f, [b, a]); if (r !== NotImpl) return truthy(r); } }
+  throw err('TypeError', "'" + op + "' not supported between instances of '" + typeName(a) + "' and '" + typeName(b) + "'");
+}
+function* contains(c, x) {
+  if (typeof c === 'string') { if (typeof x !== 'string') throw err('TypeError', "'in <string>' requires string as left operand, not " + typeName(x)); return c.includes(x); }
+  if (Array.isArray(c)) { for (let i = 0; i < c.length; i++) if (yield* eqv(c[i], x)) return true; return false; }
+  if (c instanceof Dict || c instanceof PySet) return c.has(x);
+  if (c instanceof Range) { const n = +x; return typeof x === 'number' && Number.isInteger(n) && (c.s > 0 ? n >= c.a && n < c.b : n <= c.a && n > c.b) && (n - c.a) % c.s === 0; }
+  if (c instanceof PyInst) { const f = findAttr(c.cls, '__contains__'); if (f) return truthy(yield* callv(f, [c, x])); }
+  if (isHost(c) && c.$has) return !!c.$has(x);
+  const l = yield* toList(c); for (const y of l) if (yield* eqv(y, x)) return true; return false;
+}
+function* unop(op, v) {
+  if (typeof v === 'number' || typeof v === 'boolean') return op === '-' ? -v : op === '+' ? +v : -v - 1;
+  if (v instanceof PyInst) { const f = findAttr(v.cls, op === '-' ? '__neg__' : op === '+' ? '__pos__' : '__invert__'); if (f) return yield* callv(f, [v]); }
+  throw err('TypeError', "bad operand type for unary " + op + ": '" + typeName(v) + "'");
+}
+// ---------- assignment targets ----------
+function* assign(t, v, sc) {
+  switch (t.k) {
+    case 'name': setName(sc, t.v, v); return;
+    case 'attr': yield* setAttr(yield* ev(t.o, sc), t.name, v); return;
+    case 'index': { const o = yield* ev(t.o, sc); yield* setItem(o, yield* idx(t.i, sc), v); return; }
+    case 'tuple': {
+      const vals = yield* toList(v), si = t.els.findIndex((e) => e.k === 'star'), n = t.els.length;
+      if (si < 0) { if (vals.length !== n) throw err('ValueError', vals.length < n ? 'not enough values to unpack (expected ' + n + ', got ' + vals.length + ')' : 'too many values to unpack (expected ' + n + ')'); for (let i = 0; i < n; i++) yield* assign(t.els[i], vals[i], sc); return; }
+      if (vals.length < n - 1) throw err('ValueError', 'not enough values to unpack (expected at least ' + (n - 1) + ', got ' + vals.length + ')');
+      const after = n - si - 1; for (let i = 0; i < si; i++) yield* assign(t.els[i], vals[i], sc);
+      yield* assign(t.els[si].v, vals.slice(si, vals.length - after), sc); for (let i = 0; i < after; i++) yield* assign(t.els[si + 1 + i], vals[vals.length - after + i], sc); return;
+    }
+  }
+  throw err('SyntaxError', 'cannot assign here');
+}
+function* idx(i, sc) { if (i.k === 'slice') return new Slice(i.lo ? yield* ev(i.lo, sc) : undefined, i.hi ? yield* ev(i.hi, sc) : undefined, i.st ? yield* ev(i.st, sc) : undefined); if (i.k === 'tuple' && i.els.some((e) => e.k === 'slice')) { const o = []; for (const e of i.els) o.push(yield* idx(e, sc)); return mkT(o); } return yield* ev(i, sc); }
+// ---------- expressions ----------
+function* fstring(parts, sc) {
+  let out = '';
+  for (const p of parts) { if (p.s != null) out += p.s; else { const v = yield* ev(p.e, sc); const spec = p.spec ? yield* fstring(p.spec, sc) : ''; out += yield* fmtValue(v, p.conv, spec); } }
+  return out;
+}
+function* evArgs(n, sc) {
+  const args = []; for (const a of n.args) { if (a.k === 'star') { const l = yield* toList(yield* ev(a.v, sc)); for (const x of l) args.push(x); } else args.push(yield* ev(a, sc)); }
+  let kw = null; if (n.kw.length) { kw = Object.create(null); for (const k of n.kw) { if (k.dstar) { const d = yield* ev(k.v, sc); if (!(d instanceof Dict)) throw err('TypeError', 'argument after ** must be a mapping'); d.items().forEach((e) => { kw[e[0]] = e[1]; }); } else kw[k.name] = yield* ev(k.v, sc); } }
+  return { args: args, kw: kw };
+}
+function* comp(n, sc) {
+  const cs = new Scope(sc, 'comp'), out = n.kind === 'dict' ? new Dict() : n.kind === 'set' ? new PySet() : [];
+  function* loop(i) {
+    if (i === n.fors.length) { if (n.kind === 'dict') out.set(yield* ev(n.el, cs), yield* ev(n.el2, cs)); else if (n.kind === 'set') out.add(yield* ev(n.el, cs)); else out.push(yield* ev(n.el, cs)); return; }
+    const f = n.fors[i], it = yield* ev(f.it, i === 0 ? sc : cs), arr = it instanceof Range ? null : yield* toList(it);
+    const len = arr ? arr.length : it.len;
+    for (let j = 0; j < (arr ? arr.length : len); j++) {
+      yield* assign(f.target, arr ? arr[j] : it.a + j * it.s, cs); let ok = true;
+      for (const c of f.conds) if (!truthy(yield* ev(c, cs))) { ok = false; break; }
+      if (ok) yield* loop(i + 1);
+    }
+  }
+  yield* loop(0); return out;
+}
+function* ev(n, sc) {
+  switch (n.k) {
+    case 'num': case 'str': case 'const': return n.v;
+    case 'name': { for (let s = sc; s; s = s.parent) { const x = s.v[n.v]; if (x !== undefined) return x; } return lookup(sc, n.v); }
+    case 'paren': return yield* ev(n.v, sc);
+    case 'fstr': return yield* fstring(n.parts, sc);
+    case 'bin': {
+      const a = yield* ev(n.l, sc), b = yield* ev(n.r, sc);
+      if (typeof a === 'number' && typeof b === 'number') { const r = numop(n.op, a, b); if (r !== undefined) { return r; } }
+      sc.fr.line = n.line; return yield* binop(n.op, a, b);
+    }
+    case 'un': return yield* unop(n.op, yield* ev(n.v, sc));
+    case 'not': return !truthy(yield* ev(n.v, sc));
+    case 'and': { const a = yield* ev(n.l, sc); return truthy(a) ? yield* ev(n.r, sc) : a; }
+    case 'or': { const a = yield* ev(n.l, sc); return truthy(a) ? a : yield* ev(n.r, sc); }
+    case 'ifx': return truthy(yield* ev(n.c, sc)) ? yield* ev(n.a, sc) : yield* ev(n.b, sc);
+    case 'cmp': {
+      let a = yield* ev(n.first, sc);
+      for (let i = 0; i < n.ops.length; i++) {
+        const op = n.ops[i], b = yield* ev(n.rest[i], sc); let r;
+        if (typeof a === 'number' && typeof b === 'number' && op.length <= 2 && op !== 'in' && op !== 'is') r = op === '<' ? a < b : op === '>' ? a > b : op === '==' ? a === b : op === '!=' ? a !== b : op === '<=' ? a <= b : a >= b;
+        else { sc.fr.line = n.line; r = op === '==' ? yield* eqv(a, b) : op === '!=' ? !(yield* eqv(a, b)) : op === 'in' ? yield* contains(b, a) : op === 'not in' ? !(yield* contains(b, a)) : op === 'is' ? a === b || (a == null && b == null) : op === 'is not' ? !(a === b || (a == null && b == null)) : yield* order(op, a, b); }
+        if (!r) return false; a = b;
+      }
+      return true;
+    }
+    case 'attr': { const o = yield* ev(n.o, sc); sc.fr.line = n.line; return yield* getAttr(o, n.name); }
+    case 'index': { const o = yield* ev(n.o, sc), i = yield* idx(n.i, sc); sc.fr.line = n.line; return yield* getItem(o, i); }
+    case 'call': {
+      const fn = n.f;
+      if (fn.k === 'name' && fn.v === 'super' && n.args.length === 0) { let s = sc; while (s && !(s.fn && s.fn.cls)) s = s.parent; if (!s) throw err('RuntimeError', 'super(): no class here'); const self = s.v[s.fn.params[0].name]; return new SuperP(self, s.fn.cls); }
+      const f = yield* ev(fn, sc), { args, kw } = yield* evArgs(n, sc); sc.fr.line = n.line;
+      return yield* callv(f, args, kw);
+    }
+    case 'list': { const o = []; for (const e of n.els) { if (e.k === 'star') { for (const x of yield* toList(yield* ev(e.v, sc))) o.push(x); } else o.push(yield* ev(e, sc)); } return o; }
+    case 'tuple': { const o = []; for (const e of n.els) { if (e.k === 'star') { for (const x of yield* toList(yield* ev(e.v, sc))) o.push(x); } else o.push(yield* ev(e, sc)); } return mkT(o); }
+    case 'set': { const s = new PySet(); for (const e of n.els) { if (e.k === 'star') { for (const x of yield* toList(yield* ev(e.v, sc))) s.add(x); } else s.add(yield* ev(e, sc)); } return s; }
+    case 'dict': { const d = new Dict(); for (const it of n.items) { if (it.dstar) { const o = yield* ev(it.v, sc); if (!(o instanceof Dict)) throw err('TypeError', "'" + typeName(o) + "' object is not a mapping"); o.items().forEach((e) => d.set(e[0], e[1])); } else { const k = yield* ev(it.k, sc); d.set(k, yield* ev(it.v, sc)); } } return d; }
+    case 'comp': return yield* comp(n, sc);
+    case 'lambda': { const f = new PyFunc('<lambda>', n.params, n, sc, sc.file, true); f.body = n.body; f.defs = []; for (let i = 0; i < n.params.length; i++) if (n.params[i].def) f.defs[i] = yield* ev(n.params[i].def, sc); return f; }
+    case 'walrus': { const v = yield* ev(n.v, sc); let s = sc; while (s.kind === 'comp') s = s.parent; setName(s, n.name, v); return v; }
+    case 'await': { let v = yield* ev(n.v, sc); if (v && typeof v.then === 'function') v = yield v; return v; }
+    case 'slice': return new Slice(n.lo ? yield* ev(n.lo, sc) : undefined, n.hi ? yield* ev(n.hi, sc) : undefined, n.st ? yield* ev(n.st, sc) : undefined);
+    case 'star': throw err('SyntaxError', "can't use a starred expression here");
+  }
+  throw err('RuntimeError', 'cannot run this kind of expression: ' + n.k);
+}
+// ---------- statements ----------
+const NONE_FN = new BFn('__init__', () => null);
+function* execBlock(body, sc) { for (let i = 0; i < body.length; i++) { const r = yield* exec(body[i], sc); if (r) return r; } return undefined; }
+function dbgCheck(n, sc) {
+  const key = sc.file + ':' + n.line, depth = cur ? cur.stack.length : 0; let stop = false;
+  if (dbg.mode === 'into') stop = true; else if (dbg.mode === 'over' && depth <= dbg.depth) stop = true; else if (dbg.mode === 'out' && depth < dbg.depth) stop = true;
+  if (!stop && dbg.bps.has(key)) stop = true; if (!stop) return null;
+  dbg.mode = 'run';
+  return new Promise((res) => { dbg.paused = { file: sc.file, line: n.line, scope: sc, depth: depth, stack: cur ? cur.stack.map((f) => ({ fn: f.fn, file: f.file, line: f.line })) : [], resume: (mode) => { dbg.paused = null; dbg.mode = mode || 'run'; dbg.depth = depth; res(); } }; if (IP && IP.opts.onPause) IP.opts.onPause(dbg.paused); });
+}
+function* exec(n, sc) {
+  sc.fr.line = n.line;
+  if (++steps > 4000) { steps = 0; yield TICK; }
+  if (dbg.on) { const p = dbgCheck(n, sc); if (p) yield p; }
+  switch (n.k) {
+    case 'expr': yield* ev(n.v, sc); return undefined;
+    case 'assign': { const v = yield* ev(n.v, sc); for (const t of n.targets) yield* assign(t, v, sc); return undefined; }
+    case 'aug': {
+      const t = n.target; let o, i, cur0;
+      if (t.k === 'name') cur0 = yield* ev(t, sc); else if (t.k === 'attr') { o = yield* ev(t.o, sc); cur0 = yield* getAttr(o, t.name); } else { o = yield* ev(t.o, sc); i = yield* idx(t.i, sc); cur0 = yield* getItem(o, i); }
+      const r = yield* ev(n.v, sc); let nv;
+      if (typeof cur0 === 'number' && typeof r === 'number') { nv = numop(n.op, cur0, r); if (nv === undefined) nv = yield* binop(n.op, cur0, r); }
+      else if (Array.isArray(cur0) && !cur0.__t && n.op === '+') { for (const x of yield* toList(r)) cur0.push(x); nv = cur0; }
+      else { if (cur0 instanceof PyInst) { const f = findAttr(cur0.cls, '__i' + DUN[n.op][0].slice(2)); if (f) { nv = yield* callv(f, [cur0, r]); } } if (nv === undefined) nv = yield* binop(n.op, cur0, r); }
+      if (t.k === 'name') setName(sc, t.v, nv); else if (t.k === 'attr') yield* setAttr(o, t.name, nv); else yield* setItem(o, i, nv); return undefined;
+    }
+    case 'if': { for (let i = 0; i < n.tests.length; i++) if (truthy(yield* ev(n.tests[i], sc))) return yield* execBlock(n.blocks[i], sc); if (n.els) return yield* execBlock(n.els, sc); return undefined; }
+    case 'while': {
+      while (truthy(yield* ev(n.c, sc))) { const r = yield* execBlock(n.body, sc); if (r) { if (r === BRK) return undefined; if (r !== CNT) return r; } if (++steps > 4000) { steps = 0; yield TICK; } }
+      if (n.els) return yield* execBlock(n.els, sc); return undefined;
+    }
+    case 'for': {
+      const it = yield* ev(n.it, sc);
+      if (it instanceof Range) {
+        const len = it.len; for (let j = 0; j < len; j++) { yield* assign(n.target, it.a + j * it.s, sc); const r = yield* execBlock(n.body, sc); if (r) { if (r === BRK) return undefined; if (r !== CNT) return r; } }
+      } else {
+        const arr = yield* toList(it); for (let j = 0; j < arr.length; j++) { yield* assign(n.target, arr[j], sc); const r = yield* execBlock(n.body, sc); if (r) { if (r === BRK) return undefined; if (r !== CNT) return r; } }
+      }
+      if (n.els) return yield* execBlock(n.els, sc); return undefined;
+    }
+    case 'break': return BRK; case 'continue': return CNT; case 'pass': return undefined;
+    case 'return': return { c: 3, v: n.v ? yield* ev(n.v, sc) : null };
+    case 'def': {
+      const f = new PyFunc(n.name, n.params, n.body, sc.kind === 'class' ? sc.parent : sc, sc.file, false); f.defs = [];
+      for (let i = 0; i < n.params.length; i++) if (n.params[i].def) f.defs[i] = yield* ev(n.params[i].def, sc);
+      const b0 = n.body[0]; if (b0 && b0.k === 'expr' && b0.v.k === 'str') f.doc = b0.v.v;
+      let v = f; if (n.decos) for (let i = n.decos.length - 1; i >= 0; i--) v = yield* callv(yield* ev(n.decos[i], sc), [v]);
+      setName(sc, n.name, v); return undefined;
+    }
+    case 'class': {
+      const bases = []; for (const b of n.bases) { const c = yield* ev(b, sc); if (!(c instanceof PyClass)) throw err('TypeError', 'a class can only inherit from another class'); bases.push(c); }
+      const cs = new Scope(sc, 'class'); const r = yield* execBlock(n.body, cs); if (r && r.c === 3) return r;
+      const cls = new PyClass(n.name, bases.length ? bases : [OBJECT], cs.v);
+      Object.keys(cs.v).forEach((k) => { let a = cs.v[k]; if (a instanceof SMethod || a instanceof CMethod) a = a.fn; if (a instanceof Prop) { if (a.fget instanceof PyFunc) a.fget.cls = cls; if (a.fset instanceof PyFunc) a.fset.cls = cls; } if (a instanceof PyFunc) a.cls = cls; });
+      let v = cls; if (n.decos) for (let i = n.decos.length - 1; i >= 0; i--) v = yield* callv(yield* ev(n.decos[i], sc), [v]);
+      setName(sc, n.name, v); return undefined;
+    }
+    case 'try': {
+      let result;
+      try {
+        let raised = null;
+        try { result = yield* execBlock(n.body, sc); }
+        catch (e) {
+          const ex = toRaise(e); if (!ex) throw e;
+          let handled = false;
+          for (const h of n.handlers) {
+            let ok = !h.type;
+            if (!ok) { const t = yield* ev(h.type, sc); const ts = Array.isArray(t) ? t : [t]; ok = ts.some((c) => c instanceof PyClass && isSub(ex.exc.cls, c)); }
+            if (ok) {
+              if (h.name) setName(sc, h.name, ex.exc); const saved = sc.exc; sc.exc = ex; ex.exc.tb = null;
+              try { result = yield* execBlock(h.body, sc); } finally { sc.exc = saved; }
+              handled = true; break;
+            }
+          }
+          if (!handled) throw ex; raised = true;
+        }
+        if (!raised && n.els && !(result)) result = yield* execBlock(n.els, sc);
+      } finally {
+        if (n.fin) { const r2 = yield* execBlock(n.fin, sc); if (r2) return r2; }
+      }
+      return result;
+    }
+    case 'raise': {
+      if (!n.e) { if (!sc.exc) throw err('RuntimeError', 'No active exception to re-raise'); throw sc.exc; }
+      let v = yield* ev(n.e, sc); if (v instanceof PyClass) v = yield* instantiate(v, []);
+      if (!(v instanceof PyInst) || !isSub(v.cls, BASEEXC)) throw err('TypeError', 'exceptions must derive from BaseException');
+      throw new Raise(v);
+    }
+    case 'assert': { if (!truthy(yield* ev(n.c, sc))) { const m = n.m ? yield* ev(n.m, sc) : undefined; throw new Raise(makeExc('AssertionError', m)); } return undefined; }
+    case 'global': { sc.glob = sc.glob || new Set(); n.names.forEach((x) => sc.glob.add(x)); return undefined; }
+    case 'nonlocal': { sc.nl = sc.nl || new Set(); n.names.forEach((x) => sc.nl.add(x)); return undefined; }
+    case 'del': {
+      for (const t of n.targets) { if (t.k === 'name') { if (sc.v[t.v] === undefined) throw err('NameError', "name '" + t.v + "' is not defined"); delete sc.v[t.v]; } else if (t.k === 'index') yield* delItem(yield* ev(t.o, sc), yield* idx(t.i, sc)); else if (t.k === 'attr') { const o = yield* ev(t.o, sc); if (o instanceof PyInst) delete o.d[t.name]; } }
+      return undefined;
+    }
+    case 'import': { for (const it of n.items) { const first = it.name.split('.')[0]; const m = yield* IP.importMod(it.as ? it.name : first); setName(sc, it.as || first, m); } return undefined; }
+    case 'from': {
+      const m = yield* IP.importMod(n.mod);
+      for (const it of n.names) { if (it.name === '*') { Object.keys(m.attrs).forEach((k) => { if (!k.startsWith('_')) setName(sc, k, m.attrs[k]); }); continue; } const v = m.attrs[it.name]; if (v === undefined) throw err('ImportError', "cannot import name '" + it.name + "' from '" + n.mod + "'"); setName(sc, it.as || it.name, v); }
+      return undefined;
+    }
+    case 'with': {
+      const entered = [];
+      try {
+        for (const it of n.items) { const c = yield* ev(it.e, sc); let v = c; if (c instanceof PyInst) { const en = findAttr(c.cls, '__enter__'); if (en) v = yield* callv(en, [c]); } entered.push(c); if (it.as) yield* assign(it.as, v, sc); }
+        return yield* execBlock(n.body, sc);
+      } finally { for (let i = entered.length - 1; i >= 0; i--) { const c = entered[i]; if (c instanceof PyInst) { const ex = findAttr(c.cls, '__exit__'); if (ex) yield* callv(ex, [c, null, null, null]); } } }
+    }
+  }
+  throw err('RuntimeError', 'cannot run this kind of statement: ' + n.k);
+}
+function toRaise(e) {
+  if (e instanceof Raise) return e;
+  if (e instanceof RangeError) return err('RecursionError', 'maximum recursion depth exceeded');
+  if (e && e.rpSyntax) return err('SyntaxError', e.message);
+  if (e && e.rpAbort) return null;
+  if (e instanceof Error) return err('RuntimeError', 'internal error: ' + e.message);
+  return null;
+}
+
+/* ---- ripple 4-lib.js ---- */
+/* Ripple, part 4: the built-in functions, the little standard library (math, random, time, json, re, string, datetime, collections), and the Interp object the app talks to. */
+const BI = Object.create(null);
+const fn = (name, f, gen) => new BFn(name, f, gen);
+const def = (name, f, gen) => { BI[name] = fn(name, f, gen); };
+const mkType = (name, call, chk, methods, gen, statics) => { const t = new BType(name, call, chk, gen); t.methods = methods; t.statics = statics; BI[name] = t; return t; };
+function host(spec) {
+  const h = { __host: true, spec: spec, $get: spec.get || (() => undefined), $set: spec.set || ((n) => { throw err('AttributeError', "can't set '" + n + "'"); }), $type: () => spec.type || 'object', $repr: spec.repr || null };
+  ['item', 'setItem', 'call', 'iter', 'has', 'len', 'binop'].forEach((k) => { if (spec[k]) h['$' + k] = spec[k]; }); return h;
+}
+const hashId = new WeakMap(); let idN = 1000;
+const toInt = (v, base) => {
+  if (typeof v === 'number') { if (!isFinite(v)) throw err(isNaN(v) ? 'ValueError' : 'OverflowError', isNaN(v) ? 'cannot convert float NaN to integer' : 'cannot convert float infinity to integer'); return Math.trunc(v); } if (typeof v === 'boolean') return +v;
+  if (typeof v === 'string') { const s = v.trim().replace(/_/g, ''); const b = base || 10; const ok = b === 10 ? /^[+-]?\d+$/.test(s) : b === 16 ? /^[+-]?(0[xX])?[0-9a-fA-F]+$/.test(s) : b === 2 ? /^[+-]?(0[bB])?[01]+$/.test(s) : b === 8 ? /^[+-]?(0[oO])?[0-7]+$/.test(s) : /^[+-]?[0-9a-zA-Z]+$/.test(s); const n = ok ? parseInt(s.replace(/^([+-]?)0[xXbBoO]/, '$1'), b) : NaN; if (isNaN(n)) throw err('ValueError', 'invalid literal for int() with base ' + b + ': ' + strRepr(v)); return n; }
+  if (v instanceof PyInst) { const f = findAttr(v.cls, '__int__'); if (f) return run0(callv(f, [v])); }
+  throw err('TypeError', "int() argument must be a string, a bytes-like object or a real number, not '" + typeName(v) + "'");
+};
+const toFloat = (v) => {
+  if (typeof v === 'number') return v; if (typeof v === 'boolean') return +v;
+  if (typeof v === 'string') { const s = v.trim().replace(/_/g, '').toLowerCase(); if (/^[+-]?(inf|infinity)$/.test(s)) return s[0] === '-' ? -Infinity : Infinity; if (s === 'nan') return NaN; if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/.test(s)) throw err('ValueError', 'could not convert string to float: ' + strRepr(v)); return parseFloat(s); }
+  if (v instanceof PyInst) { const f = findAttr(v.cls, '__float__'); if (f) return run0(callv(f, [v])); }
+  throw err('TypeError', "float() argument must be a string or a number, not '" + typeName(v) + "'");
+};
+const T_INT = mkType('int', (a, k) => (a.length ? toInt(a[0], a[1] !== undefined ? a[1] : kwGet(k, 'base')) : 0), (v) => typeof v === 'number' && Number.isInteger(v), NUMM);
+const T_FLOAT = mkType('float', (a) => (a.length ? toFloat(a[0]) : 0), (v) => typeof v === 'number' && !Number.isInteger(v), NUMM);
+const T_BOOL = mkType('bool', (a) => (a.length ? truthy(a[0]) : false), (v) => typeof v === 'boolean', null);
+const T_STR = mkType('str', function* (a) { return a.length ? yield* str(a[0]) : ''; }, (v) => typeof v === 'string', STR, true);
+const T_LIST = mkType('list', function* (a) { return a.length ? (yield* toList(a[0])).slice() : []; }, (v) => Array.isArray(v) && !v.__t, LIST, true);
+const T_TUPLE = mkType('tuple', function* (a) { return mkT(a.length ? (yield* toList(a[0])).slice() : []); }, (v) => isTuple(v), TUPLE, true);
+const T_DICT = mkType('dict', function* (a, k) { const d = new Dict(); if (a.length) { if (a[0] instanceof Dict) a[0].items().forEach((e) => d.set(e[0], e[1])); else for (const e of yield* toList(a[0])) { const p = yield* toList(e); if (p.length !== 2) throw err('ValueError', 'dictionary update sequence element has the wrong length'); d.set(p[0], p[1]); } } if (k) Object.keys(k).forEach((x) => d.set(x, k[x])); return d; }, (v) => v instanceof Dict, DICT, true, { fromkeys: fn('fromkeys', (a) => { const d = new Dict(); run0(toList(a[0])).forEach((x) => d.set(x, a.length > 1 ? a[1] : null)); return d; }) });
+const T_SET = mkType('set', function* (a) { return new PySet(a.length ? yield* toList(a[0]) : []); }, (v) => v instanceof PySet, SETM, true);
+mkType('frozenset', function* (a) { return new PySet(a.length ? yield* toList(a[0]) : []); }, (v) => v instanceof PySet, SETM, true);
+mkType('range', (a) => { need(a, 1, 3, 'range'); const n = a.map((x) => intArg(x, 'range() argument')); const r = n.length === 1 ? new Range(0, n[0], 1) : new Range(n[0], n[1], n[2] === undefined ? 1 : n[2]); if (r.s === 0) throw err('ValueError', 'range() arg 3 must not be zero'); return r; }, (v) => v instanceof Range, {});
+mkType('object', () => new PyInst(OBJECT), () => true, {});
+OBJECT.attrs.__init__ = NONE_FN;
+Object.keys(EXC).forEach((k) => { BI[k] = EXC[k]; });
+BI.NotImplemented = NotImpl; BI.Ellipsis = null;
+BI.staticmethod = fn('staticmethod', (a) => new SMethod(a[0])); BI.classmethod = fn('classmethod', (a) => new CMethod(a[0])); BI.property = fn('property', (a) => new Prop(a[0], a[1] || null)); BI.super = fn('super', () => { throw err('RuntimeError', 'super() only works inside a method'); });
+def('print', function* (a, k) { const sep = kwGet(k, 'sep', ' '), end = kwGet(k, 'end', '\n'); const p = []; for (const x of a) p.push(yield* str(x)); if (IP && IP.opts.out) IP.opts.out(p.join(sep === null ? ' ' : sep) + (end === null ? '\n' : end), 'out'); return null; }, true);
+def('len', (a) => { need(a, 1, 1, 'len'); const v = a[0]; if (typeof v === 'string' || Array.isArray(v)) return v.length; if (v instanceof Dict || v instanceof PySet) return v.size; if (v instanceof Range) return v.len; if (isHost(v) && v.$len) return v.$len(); if (v instanceof PyInst) { const f = findAttr(v.cls, '__len__'); if (f) return run0(callv(f, [v])); } throw err('TypeError', "object of type '" + typeName(v) + "' has no len()"); });
+def('abs', (a) => { const v = a[0]; if (typeof v === 'number' || typeof v === 'boolean') return Math.abs(v); if (v instanceof PyInst) { const f = findAttr(v.cls, '__abs__'); if (f) return run0(callv(f, [v])); } throw err('TypeError', "bad operand type for abs(): '" + typeName(v) + "'"); });
+def('round', (a, k) => { const nd = a.length > 1 ? a[1] : kwGet(k, 'ndigits', undefined); if (typeof a[0] !== 'number' && typeof a[0] !== 'boolean') throw err('TypeError', "type " + typeName(a[0]) + " doesn't define __round__ method"); return pyRound(+a[0], nd === null ? undefined : nd); });
+def('min', function* (a, k) { return yield* minmax('min', a, k, '<'); }, true); def('max', function* (a, k) { return yield* minmax('max', a, k, '>'); }, true);
+function* minmax(nm, a, k, op) {
+  const items = a.length === 1 ? yield* toList(a[0]) : a, key = kwGet(k, 'key', null);
+  if (!items.length) { if (k && k.default !== undefined) return k.default; throw err('ValueError', nm + '() arg is an empty sequence'); }
+  let best = items[0], bk = key ? yield* callv(key, [best]) : best;
+  for (let i = 1; i < items.length; i++) { const kx = key ? yield* callv(key, [items[i]]) : items[i]; if (yield* order(op, kx, bk)) { best = items[i]; bk = kx; } }
+  return best;
+}
+def('sum', function* (a, k) { const items = yield* toList(a[0]); let t = a.length > 1 ? a[1] : kwGet(k, 'start', 0); if (typeof t === 'number' && items.every((x) => typeof x === 'number')) { let c = 0; for (const x of items) { const s = t + x; c += Math.abs(t) >= Math.abs(x) ? (t - s) + x : (x - s) + t; t = s; } return isFinite(t) ? t + c : t; } for (const x of items) t = yield* binop('+', t, x); return t; }, true);
+def('sorted', function* (a, k) { return yield* sortBy((yield* toList(a[0])).slice(), kwGet(k, 'key', null), truthy(kwGet(k, 'reverse', false))); }, true);
+def('reversed', function* (a) { return (yield* toList(a[0])).slice().reverse(); }, true);
+def('enumerate', function* (a, k) { const st = a.length > 1 ? a[1] : kwGet(k, 'start', 0); return (yield* toList(a[0])).map((x, i) => mkT([i + st, x])); }, true);
+def('zip', function* (a) { const ls = []; for (const x of a) ls.push(yield* toList(x)); const n = ls.length ? Math.min(...ls.map((l) => l.length)) : 0; const o = []; for (let i = 0; i < n; i++) o.push(mkT(ls.map((l) => l[i]))); return o; }, true);
+def('map', function* (a) { const ls = []; for (const x of a.slice(1)) ls.push(yield* toList(x)); const n = Math.min(...ls.map((l) => l.length)), o = []; for (let i = 0; i < n; i++) o.push(yield* callv(a[0], ls.map((l) => l[i]))); return o; }, true);
+def('filter', function* (a) { const o = []; for (const x of yield* toList(a[1])) if (truthy(a[0] === null ? x : yield* callv(a[0], [x]))) o.push(x); return o; }, true);
+def('any', function* (a) { for (const x of yield* toList(a[0])) if (truthy(x)) return true; return false; }, true); def('all', function* (a) { for (const x of yield* toList(a[0])) if (!truthy(x)) return false; return true; }, true);
+def('repr', function* (a) { return yield* rep(a[0]); }, true); def('format', function* (a) { return yield* fmtValue(a[0], null, a[1] || ''); }, true);
+def('chr', (a) => String.fromCodePoint(intArg(a[0]))); def('ord', (a) => { if (typeof a[0] !== 'string' || [...a[0]].length !== 1) throw err('TypeError', 'ord() expected a character'); return a[0].codePointAt(0); });
+def('hex', (a) => (a[0] < 0 ? '-0x' + (-a[0]).toString(16) : '0x' + a[0].toString(16))); def('bin', (a) => (a[0] < 0 ? '-0b' + (-a[0]).toString(2) : '0b' + a[0].toString(2))); def('oct', (a) => (a[0] < 0 ? '-0o' + (-a[0]).toString(8) : '0o' + a[0].toString(8)));
+def('divmod', (a) => mkT([fdiv(a[0], a[1]), pmod(a[0], a[1])]));
+def('pow', (a) => { if (a.length > 2) { let r = 1n, b = BigInt(a[0]) % BigInt(a[2]), e = BigInt(a[1]); const m = BigInt(a[2]); while (e > 0n) { if (e & 1n) r = (r * b) % m; b = (b * b) % m; e >>= 1n; } return Number(r); } return numop('**', a[0], a[1]); });
+def('isinstance', (a) => { const v = a[0], t = a[1]; const one = (c) => (c instanceof BType ? c.chk(v) : c instanceof PyClass ? (v instanceof PyInst ? isSub(v.cls, c) : c === OBJECT) : false); return Array.isArray(t) ? t.some(one) : one(t); });
+def('issubclass', (a) => { const one = (c) => a[0] instanceof PyClass && c instanceof PyClass && isSub(a[0], c); return Array.isArray(a[1]) ? a[1].some(one) : one(a[1]); });
+const typeObjs = {}; def('type', (a) => { const v = a[0]; if (v instanceof PyInst) return v.cls; const n = typeName(v); return BI[n] || typeObjs[n] || (typeObjs[n] = new BType(n, () => null, () => false, null)); });
+def('callable', (a) => a[0] instanceof PyFunc || a[0] instanceof BFn || a[0] instanceof Bound || a[0] instanceof PyClass || (a[0] instanceof PyInst && !!findAttr(a[0].cls, '__call__')) || (isHost(a[0]) && !!a[0].$call));
+def('hasattr', function* (a) { try { yield* getAttr(a[0], a[1]); return true; } catch (e) { if (e instanceof Raise && isSub(e.exc.cls, EXC.AttributeError)) return false; throw e; } }, true);
+def('getattr', function* (a) { try { return yield* getAttr(a[0], a[1]); } catch (e) { if (a.length > 2 && e instanceof Raise && isSub(e.exc.cls, EXC.AttributeError)) return a[2]; throw e; } }, true);
+def('setattr', function* (a) { yield* setAttr(a[0], a[1], a[2]); return null; }, true); def('delattr', (a) => { if (a[0] instanceof PyInst) delete a[0].d[a[1]]; return null; });
+def('id', (a) => { const v = a[0]; if (v === null || typeof v !== 'object') return typeof v === 'number' ? v : 1; if (!hashId.has(v)) hashId.set(v, ++idN); return hashId.get(v); });
+def('iter', function* (a) { return new PyIter((yield* toList(a[0])).slice()); }, true);
+def('next', function* (a) { const it = a[0]; if (it instanceof PyIter) { if (it.i < it.arr.length) return it.arr[it.i++]; if (a.length > 1) return a[1]; throw new Raise(makeExc('StopIteration')); } if (it instanceof PyInst) { const f = findAttr(it.cls, '__next__'); if (f) return yield* callv(f, [it]); } throw err('TypeError', "'" + typeName(it) + "' object is not an iterator"); }, true);
+def('input', (a) => (IP && IP.opts.ask ? IP.opts.ask(a.length ? strSync(a[0]) : '') : ''));
+def('dir', (a) => { const v = a[0]; let n = []; if (v instanceof PyInst) n = Object.keys(v.d).concat(...mroOf(v.cls).map((c) => Object.keys(c.attrs))); else if (v instanceof PyClass) n = [].concat(...mroOf(v).map((c) => Object.keys(c.attrs))); else if (v instanceof Module) n = Object.keys(v.attrs); else if (isHost(v) && v.spec.keys) n = v.spec.keys(); else if (typeof v === 'string') n = Object.keys(STR); else if (Array.isArray(v)) n = Object.keys(v.__t ? TUPLE : LIST); else if (v instanceof Dict) n = Object.keys(DICT); else if (v instanceof PySet) n = Object.keys(SETM); return Array.from(new Set(n)).filter((x) => !x.startsWith('__')).sort(); });
+def('vars', (a) => { const d = new Dict(); if (a[0] instanceof PyInst) Object.keys(a[0].d).forEach((k) => d.set(k, a[0].d[k])); return d; });
+def('eval', function* (a) { if (typeof a[0] !== 'string') throw err('TypeError', 'eval() arg 1 must be a string'); let ast; try { ast = parseProgram(a[0].trim(), true); } catch (e) { if (e && e.rpSyntax) throw err('SyntaxError', e.message); throw e; } return yield* ev(ast, IP.G); }, true);
+def('exit', () => { throw Object.assign(new Error('exit'), { rpAbort: true, rpExit: true }); }); BI.quit = BI.exit;
+// ---------- a seeded random numbers source ----------
+let seedState = (Math.random() * 4294967296) >>> 0;
+const rnd = () => { seedState = (seedState + 0x6D2B79F5) >>> 0; let t = seedState; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+// ---------- python <-> plain JavaScript values (json, fetch, storage) ----------
+function toJs(v) {
+  if (v === null || v === undefined) return null; if (typeof v !== 'object') return v;
+  if (Array.isArray(v)) return v.map(toJs); if (v instanceof PySet) return v.vals().map(toJs);
+  if (v instanceof Dict) { const o = {}; v.items().forEach((e) => { o[typeof e[0] === 'string' ? e[0] : strSync(e[0])] = toJs(e[1]); }); return o; }
+  if (v instanceof PyInst) { const o = {}; Object.keys(v.d).forEach((k) => { o[k] = toJs(v.d[k]); }); return o; }
+  throw err('TypeError', 'Object of type ' + typeName(v) + ' is not JSON serializable');
+}
+function fromJs(v) {
+  if (v === null || v === undefined) return null; if (typeof v !== 'object') return v;
+  if (Array.isArray(v)) return v.map(fromJs); const d = new Dict(); Object.keys(v).forEach((k) => d.set(k, fromJs(v[k]))); return d;
+}
+// ---------- the standard library ----------
+const mf = (f) => (a) => f(...a.map((x) => (typeof x === 'boolean' ? +x : x)));
+const num1 = (nm, f) => fn(nm, (a) => { if (typeof a[0] !== 'number' && typeof a[0] !== 'boolean') throw err('TypeError', 'must be real number, not ' + typeName(a[0])); return f(+a[0]); });
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; };
+const MATH = {
+  pi: Math.PI, e: Math.E, tau: 2 * Math.PI, inf: Infinity, nan: NaN,
+  sqrt: num1('sqrt', (x) => { if (x < 0) throw err('ValueError', 'math domain error'); return Math.sqrt(x); }), sin: num1('sin', Math.sin), cos: num1('cos', Math.cos), tan: num1('tan', Math.tan), asin: num1('asin', Math.asin), acos: num1('acos', Math.acos), atan: num1('atan', Math.atan),
+  sinh: num1('sinh', Math.sinh), cosh: num1('cosh', Math.cosh), tanh: num1('tanh', Math.tanh), exp: num1('exp', Math.exp), floor: num1('floor', Math.floor), ceil: num1('ceil', Math.ceil), trunc: num1('trunc', Math.trunc), fabs: num1('fabs', Math.abs),
+  log2: num1('log2', (x) => { if (x <= 0) throw err('ValueError', 'math domain error'); return Math.log2(x); }), log10: num1('log10', (x) => { if (x <= 0) throw err('ValueError', 'math domain error'); return Math.log10(x); }),
+  log: fn('log', (a) => { if (a[0] <= 0) throw err('ValueError', 'math domain error'); return a.length > 1 ? Math.log(a[0]) / Math.log(a[1]) : Math.log(a[0]); }),
+  atan2: fn('atan2', mf(Math.atan2)), pow: fn('pow', mf(Math.pow)), hypot: fn('hypot', mf(Math.hypot)), fmod: fn('fmod', mf((a, b) => a % b)), copysign: fn('copysign', mf((a, b) => Math.sign(b) * Math.abs(a))),
+  degrees: num1('degrees', (x) => (x * 180) / Math.PI), radians: num1('radians', (x) => (x * Math.PI) / 180), isnan: num1('isnan', isNaN), isinf: num1('isinf', (x) => x === Infinity || x === -Infinity), isfinite: num1('isfinite', isFinite),
+  factorial: fn('factorial', (a) => { const n = intArg(a[0]); if (n < 0) throw err('ValueError', 'factorial() not defined for negative values'); let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }),
+  gcd: fn('gcd', (a) => a.reduce((x, y) => gcd(x, y), 0)), lcm: fn('lcm', (a) => a.reduce((x, y) => (x && y ? Math.abs(x * y) / gcd(x, y) : 0), 1)),
+  comb: fn('comb', (a) => { let r = 1; const n = a[0], k = Math.min(a[1], n - a[1]); for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return Math.round(r); }), perm: fn('perm', (a) => { let r = 1; for (let i = 0; i < (a[1] === undefined ? a[0] : a[1]); i++) r *= a[0] - i; return r; }),
+  prod: fn('prod', (a) => run0(toList(a[0])).reduce((x, y) => x * y, 1)), isclose: fn('isclose', (a, k) => { const rt = kwGet(k, 'rel_tol', 1e-9), at = kwGet(k, 'abs_tol', 0); return Math.abs(a[0] - a[1]) <= Math.max(rt * Math.max(Math.abs(a[0]), Math.abs(a[1])), at); })
+};
+const RANDOM = {
+  random: fn('random', () => rnd()), seed: fn('seed', (a) => { let s = 0; const t = String(a[0]); for (let i = 0; i < t.length; i++) s = (Math.imul(s, 31) + t.charCodeAt(i)) >>> 0; seedState = s; return null; }),
+  randint: fn('randint', (a) => { const lo = intArg(a[0]), hi = intArg(a[1]); if (hi < lo) throw err('ValueError', 'empty range for randint()'); return lo + Math.floor(rnd() * (hi - lo + 1)); }),
+  randrange: fn('randrange', (a) => { const r = a.length === 1 ? new Range(0, a[0], 1) : new Range(a[0], a[1], a[2] || 1); if (r.len <= 0) throw err('ValueError', 'empty range for randrange()'); return r.a + Math.floor(rnd() * r.len) * r.s; }),
+  uniform: fn('uniform', (a) => a[0] + rnd() * (a[1] - a[0])), gauss: fn('gauss', (a) => { const u = 1 - rnd(), v = rnd(); return (a[0] || 0) + (a[1] === undefined ? 1 : a[1]) * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }),
+  choice: fn('choice', function* (a) { const l = yield* toList(a[0]); if (!l.length) throw err('IndexError', 'Cannot choose from an empty sequence'); return l[Math.floor(rnd() * l.length)]; }, true),
+  choices: fn('choices', function* (a, k) { const l = yield* toList(a[0]), n = kwGet(k, 'k', 1), o = []; for (let i = 0; i < n; i++) o.push(l[Math.floor(rnd() * l.length)]); return o; }, true),
+  shuffle: fn('shuffle', (a) => { const l = a[0]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return null; }),
+  sample: fn('sample', function* (a) { const l = (yield* toList(a[0])).slice(), n = a[1]; if (n > l.length) throw err('ValueError', 'Sample larger than population or is negative'); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l.slice(0, n); }, true)
+};
+const T0 = Date.now();
+const TIME = {
+  time: fn('time', () => Date.now() / 1000), monotonic: fn('monotonic', () => (Date.now() - T0) / 1000), perf_counter: fn('perf_counter', () => (typeof performance !== 'undefined' ? performance.now() : Date.now() - T0) / 1000),
+  sleep: fn('sleep', (a) => { const ms = Math.max(0, +a[0]) * 1000; return new Promise((ok) => setTimeout(() => ok(null), ms)); }),
+  ctime: fn('ctime', () => new Date().toString())
+};
+BI.sleep = TIME.sleep;
+function walkJson(v) { return fromJs(v); }
+const JSONM = {
+  loads: fn('loads', (a) => { try { return walkJson(JSON.parse(strArg(a[0], 'the JSON text'))); } catch (e) { if (e instanceof Raise) throw e; throw err('ValueError', 'Invalid JSON: ' + e.message); } }),
+  dumps: fn('dumps', (a, k) => { const ind = kwGet(k, 'indent', null); const sk = truthy(kwGet(k, 'sort_keys', false)); let o = toJs(a[0]); if (sk) { const sort = (x) => (Array.isArray(x) ? x.map(sort) : x && typeof x === 'object' ? Object.keys(x).sort().reduce((r, y) => { r[y] = sort(x[y]); return r; }, {}) : x); o = sort(o); } const dump = (x, lvl) => { if (x === null) return 'null'; if (typeof x === 'string') return JSON.stringify(x); if (typeof x === 'number') return isFinite(x) ? String(x) : (isNaN(x) ? 'NaN' : x > 0 ? 'Infinity' : '-Infinity'); if (typeof x === 'boolean') return x ? 'true' : 'false'; const pad = ind === null ? '' : '\n' + ' '.repeat(ind * (lvl + 1)), end = ind === null ? '' : '\n' + ' '.repeat(ind * lvl), sep = ind === null ? ', ' : ',' + pad; if (Array.isArray(x)) return x.length ? '[' + pad + x.map((y) => dump(y, lvl + 1)).join(sep) + end + ']' : '[]'; const ks = Object.keys(x); return ks.length ? '{' + pad + ks.map((k) => JSON.stringify(k) + ': ' + dump(x[k], lvl + 1)).join(sep) + end + '}' : '{}'; }; return dump(o, 0); })
+};
+function reFlags(f) { return ((f & 2) ? 'i' : '') + ((f & 8) ? 'm' : '') + ((f & 16) ? 's' : ''); }
+const reSrc = (s) => s.replace(/\(\?P<(\w+)>/g, '(?<$1>').replace(/\(\?P=(\w+)\)/g, '\\k<$1>').replace(/\\Z/g, '$').replace(/\\A/g, '^');
+function matchObj(m, str) {
+  if (!m) return null;
+  return host({ type: 'Match', repr: () => '<re.Match object; span=(' + m.index + ', ' + (m.index + m[0].length) + '), match=' + strRepr(m[0]) + '>',
+    item: (i) => { const v = typeof i === 'number' ? m[i] : m.groups && m.groups[i]; return v === undefined ? (typeof i === 'number' && i >= m.length ? undefined : null) : v; },
+    get: (n) => {
+      const grp = (i) => { const v = typeof i === 'string' ? (m.groups ? m.groups[i] : undefined) : m[i]; return v === undefined ? null : v; };
+      if (n === 'group') return fn('group', (a) => (a.length <= 1 ? grp(a.length ? a[0] : 0) : mkT(a.map(grp))));
+      if (n === 'groups') return fn('groups', () => mkT(m.slice(1).map((x) => (x === undefined ? null : x)))); if (n === 'groupdict') return fn('groupdict', () => { const d = new Dict(); if (m.groups) Object.keys(m.groups).forEach((k) => d.set(k, m.groups[k] === undefined ? null : m.groups[k])); return d; });
+      if (n === 'start') return fn('start', () => m.index); if (n === 'end') return fn('end', () => m.index + m[0].length); if (n === 'span') return fn('span', () => mkT([m.index, m.index + m[0].length])); if (n === 'string') return str;
+      return undefined;
+    } });
+}
+function mkRe(pat, flags) {
+  let rx; try { rx = new RegExp(reSrc(pat), reFlags(flags || 0) + 'g'); } catch (e) { throw err('ValueError', 'bad regular expression: ' + e.message); }
+  const one = (s, anch) => { const r = new RegExp(anch === 'full' ? '^(?:' + rx.source + ')$' : anch === 'start' ? '^(?:' + rx.source + ')' : rx.source, rx.flags.replace('g', '')); return matchObj(r.exec(s), s); };
+  const sub = function* (a, k) { const rep0 = a[0], s = a[1]; const cnt = a[2] !== undefined ? a[2] : kwGet(k, 'count', 0); let n = 0; const parts = []; let last = 0; rx.lastIndex = 0; let m;
+    while ((m = rx.exec(s)) && (!cnt || n < cnt)) { parts.push(s.slice(last, m.index)); if (typeof rep0 === 'string') parts.push(rep0.replace(/\\(\d+)|\\g<(\w+)>/g, (_, d, nm) => (d ? m[+d] : m.groups[nm]) || '').replace(/\\n/g, '\n')); else parts.push(yield* callv(rep0, [matchObj(m, s)])); last = m.index + m[0].length; n++; if (m[0] === '') rx.lastIndex++; }
+    parts.push(s.slice(last)); return parts.join(''); };
+  return host({ type: 'Pattern', get: (n) => ({
+    search: fn('search', (a) => one(a[0])), match: fn('match', (a) => one(a[0], 'start')), fullmatch: fn('fullmatch', (a) => one(a[0], 'full')),
+    findall: fn('findall', (a) => { const o = []; let m; rx.lastIndex = 0; while ((m = rx.exec(a[0]))) { o.push(m.length === 1 ? m[0] : m.length === 2 ? (m[1] === undefined ? '' : m[1]) : mkT(m.slice(1).map((x) => (x === undefined ? '' : x)))); if (m[0] === '') rx.lastIndex++; } return o; }),
+    sub: fn('sub', sub, true), split: fn('split', (a) => a[0].split(new RegExp(rx.source, rx.flags.replace('g', ''))).map((x) => (x === undefined ? null : x))), pattern: pat
+  })[n] });
+}
+const reCall = (m) => fn(m, (a, k) => mkRe(a[0], a[2] !== undefined ? a[2] : kwGet(k, 'flags', 0)).$get(m).fn(a.slice(1)));
+const REM = { IGNORECASE: 2, I: 2, MULTILINE: 8, M: 8, DOTALL: 16, S: 16, compile: fn('compile', (a, k) => mkRe(a[0], a[1] !== undefined ? a[1] : kwGet(k, 'flags', 0))), search: reCall('search'), match: reCall('match'), fullmatch: reCall('fullmatch'), findall: reCall('findall'), split: reCall('split'),
+  sub: fn('sub', function* (a, k) { const p = mkRe(a[0], a[3] !== undefined ? a[3] : kwGet(k, 'flags', 0)); return yield* p.$get('sub').fn(a.slice(1, 3).concat(a[3] !== undefined && typeof a[3] === 'number' && false ? [] : []), k); }, true), escape: fn('escape', (a) => a[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) };
+const STRM = { ascii_lowercase: 'abcdefghijklmnopqrstuvwxyz', ascii_uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ascii_letters: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', digits: '0123456789', hexdigits: '0123456789abcdefABCDEF', punctuation: '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~', whitespace: ' \t\n\r\x0b\x0c', printable: '' };
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const p2 = (n) => String(n).padStart(2, '0');
+function dtObj(d, dateOnly) {
+  const strf = (f) => f.replace(/%([YymdHMSIpAaBbjfwZ%])/g, (_, c) => ({ Y: d.getFullYear(), y: p2(d.getFullYear() % 100), m: p2(d.getMonth() + 1), d: p2(d.getDate()), H: p2(d.getHours()), M: p2(d.getMinutes()), S: p2(d.getSeconds()), I: p2(d.getHours() % 12 || 12), p: d.getHours() < 12 ? 'AM' : 'PM', A: DAYS[d.getDay()], a: DAYS[d.getDay()].slice(0, 3), B: MONTHS[d.getMonth()], b: MONTHS[d.getMonth()].slice(0, 3), j: String(Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5)).padStart(3, '0'), f: '000000', w: d.getDay(), Z: '', '%': '%' })[c]);
+  const iso = () => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + (dateOnly ? '' : 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()));
+  return host({ type: dateOnly ? 'date' : 'datetime', repr: () => (dateOnly ? 'date(' : 'datetime(') + iso() + ')', get: (n) => ({ year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds(), strftime: fn('strftime', (a) => strf(a[0])), isoformat: fn('isoformat', () => iso()), weekday: fn('weekday', () => (d.getDay() + 6) % 7), timestamp: fn('timestamp', () => d.getTime() / 1000) })[n] });
+}
+const DATETIME = { datetime: host({ type: 'type', get: (n) => ({ now: fn('now', () => dtObj(new Date())), today: fn('today', () => dtObj(new Date())), fromtimestamp: fn('fromtimestamp', (a) => dtObj(new Date(a[0] * 1000))) })[n] }), date: host({ type: 'type', get: (n) => ({ today: fn('today', () => dtObj(new Date(), true)) })[n] }) };
+const COLL = { defaultdict: fn('defaultdict', function* (a) { const d = new Dict(); d.dflt = a[0] || null; if (a[1]) for (const e of yield* toList(a[1])) d.set(e[0], e[1]); return d; }, true) };
+// ---------- Interp: what the app talks to ----------
+const ABORT = { rpAbort: true };
+class Interp {
+  constructor(opts) {
+    IP = this; this.opts = opts || {}; this.units = this.opts.units || {}; this.loaded = {}; this.G = new Scope(null, 'module'); this.G.fr = { fn: '<module>', file: 'main', line: 0 }; this.stopped = false; this.running = 0; this.dbg = dbg;
+    const mk = (name, attrs) => new Module(name, attrs); const mods = { math: mk('math', MATH), random: mk('random', RANDOM), time: mk('time', TIME), json: mk('json', JSONM), re: mk('re', REM), string: mk('string', STRM), datetime: mk('datetime', DATETIME), collections: mk('collections', COLL) };
+    this.mods = Object.assign(mods, this.opts.modules || {});
+  }
+  getModule(name) { const m = this.mods[name]; if (m) return m; throw err('ModuleNotFoundError', "No module named '" + name + "'"); }
+  // the other code units of a project are modules: import helpers, from helpers import double
+  *importMod(name) {
+    const m = this.mods[name]; if (m) return m; if (this.loaded[name]) return this.loaded[name];
+    if (this.units[name] !== undefined) {
+      const ast = this.parse(this.units[name], name), sc = new Scope(null, 'module'); sc.file = name; sc.fr = { fn: '<module>', file: name, line: 0 };
+      const mod = new Module(name, sc.v); this.loaded[name] = mod;
+      try { yield* execBlock(ast.body, sc); } catch (e) { delete this.loaded[name]; if (e instanceof Raise) (e.exc.tb || (e.exc.tb = [])).push({ fn: '<module>', file: name, line: sc.fr.line }); throw e; }
+      return mod;
+    }
+    throw err('ModuleNotFoundError', "No module named '" + name + "'");
+  }
+  eachGlobal(f) { const seen = (o) => Object.keys(o).forEach((k) => { if (o[k] !== undefined) f(k, o[k]); }); seen(this.G.v); Object.keys(this.loaded).forEach((n) => seen(this.loaded[n].attrs)); }
+  // for blocks: run an expression or call a function right now (it cannot wait for sleep, input or fetch)
+  evalSync(src, fnName, args) {
+    const self = this, ast = fnName ? null : parseProgram(src, true), task = { stack: [], label: 'block' };
+    const g = (function* () { if (fnName) return yield* callv(lookup(self.G, fnName), args || []); return yield* ev(ast, self.G); })();
+    const prev = cur; cur = task;
+    try { let r = g.next(); while (!r.done) { if (r.value && typeof r.value.then === 'function') throw err('RuntimeError', 'a block cannot wait here (sleep, input or fetch): use a "run code" block or an event handler'); r = g.next(); } return r.value; }
+    finally { cur = prev; }
+  }
+  parse(src, file) { try { return parseProgram(src); } catch (e) { if (e && e.rpSyntax) e.file = file || 'main'; throw e; } }
+  check(src) { try { parseProgram(src); return null; } catch (e) { if (e && e.rpSyntax) return { message: e.message, line: e.line, col: e.col }; throw e; } }
+  spawn(mk, label) {
+    const task = { stack: [], label: label }, gen = mk(), self = this; this.running++;
+    return new Promise((resolve, reject) => {
+      let sliceStart = Date.now();
+      const done = (f, v) => { self.running--; f(v); };
+      const step = (mode, val) => {
+        for (;;) {
+          if (self.stopped) return done(reject, ABORT);
+          const prev = cur; cur = task; let r;
+          try { r = mode === 'throw' ? gen.throw(val) : gen.next(val); } catch (e) { cur = prev; return done(reject, e); }
+          cur = prev;
+          if (r.done) return done(resolve, r.value);
+          const y = r.value;
+          if (y === TICK) { if (Date.now() - sliceStart > 8) { setTimeout(() => { sliceStart = Date.now(); step('next'); }, 0); return; } mode = 'next'; val = undefined; continue; }
+          if (y && typeof y.then === 'function') { y.then((v) => { sliceStart = Date.now(); step('next', v); }, (e) => step('throw', e instanceof Raise ? e : err(e && e.name === 'AbortError' ? 'TimeoutError' : 'OSError', String(e && e.message || e)))); return; }
+          mode = 'next'; val = y;
+        }
+      };
+      step('next');
+    });
+  }
+  runUnit(src, file) {
+    const ast = this.parse(src, file), G = this.G, fr = { fn: '<module>', file: file, line: 0 };
+    return this.spawn(function* () { G.file = file; G.fr = fr; try { yield* execBlock(ast.body, G); } catch (e) { if (e instanceof Raise) { (e.exc.tb || (e.exc.tb = [])).push({ fn: '<module>', file: file, line: fr.line }); } throw e; } }, file);
+  }
+  callFunction(f, args) { return this.spawn(function* () { return yield* callv(f, args || []); }, 'call'); }
+  fire(f, args) { return this.callFunction(f, args).catch((e) => this.report(e)); }
+  report(e) { if (this.stopped || (e && e.rpAbort)) return; const info = this.formatError(e); if (info && this.opts.error) this.opts.error(info); }
+  getGlobal(name) { const v = this.G.v[name]; return v === undefined ? undefined : v; }
+  setGlobal(name, v) { this.G.v[name] = v; }
+  evalLine(src, scope) {
+    let ast, isExpr = true; try { ast = parseProgram(src, true); } catch (e1) { try { ast = parseProgram(src); isExpr = false; } catch (e2) { throw e2; } }
+    const sc = scope || this.G;
+    return this.spawn(function* () { if (isExpr) { const v = yield* ev(ast, sc); return v === null ? { text: null } : { text: yield* rep(v) }; } yield* execBlock(ast.body, sc); return { text: null }; }, 'console');
+  }
+  scopeVars(scope) {
+    const out = []; const seen = new Set();
+    for (let s = scope || this.G; s; s = s.parent) { const isG = !s.parent; Object.keys(s.v).forEach((k) => { if (seen.has(k) || k.startsWith('__')) return; const v = s.v[k]; if (v instanceof PyFunc || v instanceof PyClass || v instanceof BFn || v instanceof Module || isHost(v)) return; seen.add(k); let t; try { t = reprSync(v); } catch (e) { t = '?'; } out.push({ name: k, value: t.length > 200 ? t.slice(0, 200) + '...' : t, type: typeName(v), scope: isG ? 'global' : 'local' }); }); }
+    return out;
+  }
+  formatError(e) {
+    if (e && e.rpSyntax) { const file = e.file || 'main'; return { type: 'SyntaxError', message: e.message, file: file, line: e.line, col: e.col, tb: [], text: '  File "' + file + '", line ' + e.line + '\nSyntaxError: ' + e.message }; }
+    const r = toRaise(e); if (!r) return null; const ex = r.exc, tb = (ex.tb || []).slice(), msg = excText(ex), type = ex.cls.name;
+    const lines = ['Traceback (most recent call last):'].concat(tb.slice().reverse().map((f) => '  File "' + f.file + '", line ' + f.line + ', in ' + f.fn));
+    return { type: type, message: msg, file: tb.length ? tb[0].file : null, line: tb.length ? tb[0].line : null, tb: tb, text: (tb.length ? lines.join('\n') + '\n' : '') + type + (msg ? ': ' + msg : '') };
+  }
+  stop() { this.stopped = true; if (dbg.paused) dbg.paused.resume('run'); dbg.paused = null; }
+  setBreakpoints(list) { dbg.bps = new Set(list); dbg.on = dbg.bps.size > 0 || dbg.mode !== 'run'; }
+  debug(on) { dbg.on = !!on; }
+}
+// ---------- the linter: names that are used but never made (typos) ----------
+function lintNames(ast, known) {
+  const defined = new Set(Object.keys(BI)), used = [];
+  const target = (t) => { if (!t) return; if (t.k === 'name') defined.add(t.v); else if (t.k === 'tuple' || t.k === 'list') t.els.forEach(target); else if (t.k === 'star') target(t.v); };
+  (function walk(n) {
+    if (!n || typeof n !== 'object') return;
+    if (Array.isArray(n)) { n.forEach(walk); return; }
+    switch (n.k) {
+      case 'name': used.push(n); return;
+      case 'assign': n.targets.forEach(target); break; case 'for': target(n.target); break; case 'with': n.items.forEach((i) => target(i.as)); break;
+      case 'def': defined.add(n.name); n.params.forEach((p) => defined.add(p.name)); break; case 'class': defined.add(n.name); break;
+      case 'lambda': n.params.forEach((p) => defined.add(p.name)); break; case 'walrus': defined.add(n.name); break;
+      case 'comp': n.fors.forEach((f) => target(f.target)); break;
+      case 'try': n.handlers.forEach((h) => { if (h.name) defined.add(h.name); }); break;
+      case 'import': n.items.forEach((i) => defined.add(i.as || i.name.split('.')[0])); break; case 'from': n.names.forEach((i) => defined.add(i.as || i.name)); break;
+      case 'global': case 'nonlocal': n.names.forEach((x) => defined.add(x)); break; case 'aug': break;
+    }
+    for (const k in n) if (k !== 'line' && n[k] && typeof n[k] === 'object') walk(n[k]);
+  })(ast);
+  (known || []).forEach((k) => defined.add(k));
+  const out = [], seen = new Set(); used.forEach((u) => { if (!defined.has(u.v) && !seen.has(u.v + u.line)) { seen.add(u.v + u.line); out.push({ line: u.line, name: u.v, message: "Name '" + u.v + "' is not defined" }); } }); return out;
+}
+return { Interp: Interp, parse: parseProgram, lex: lex, KW: Array.from(KW), builtins: () => Object.keys(BI), host: host, fn: fn, toJs: toJs, fromJs: fromJs, mkDict: mkDict, mkTuple: mkT, Dict: Dict, Raise: Raise, err: err, lint: lintNames, Module: Module, PyFunc: PyFunc, PyInst: PyInst, PyClass: PyClass, BFn: BFn, Bound: Bound, rep: (v) => reprSync(v), str: (v) => strSync(v), typeName: typeName, truthy: truthy, kwGet: kwGet, toListSync: (v) => run0(toList(v)), methodNames: { str: Object.keys(STR), list: Object.keys(LIST), dict: Object.keys(DICT), set: Object.keys(SETM) } };
+
+}
+if (typeof window !== 'undefined') window.OmiRipple = OmiRipple;
+if (typeof module !== 'undefined') module.exports = OmiRipple;
+
 /* Omicron App Builder: the runtime. RT(project, rootElement, options) draws the nodes of an app and runs their block scripts. It is self-contained on purpose
    (no outside names), because the editor's preview and the downloaded HTML file both run exactly this function. */
 function RT(P, root, opt) {
@@ -150,7 +1461,7 @@ function RT(P, root, opt) {
     if (t !== 'screen') place(n, e, p);
     if (p.visible === false) e.style.display = 'none';
   }
-  function needKd() { if (window.KdLite || window.__omiKd || !P.nodes.some((n) => n.type === 'label' && (n.props || {}).kd)) return; window.__omiKd = 1; window.__KeydownNoAuto = true; window.KD_ENGINE_URL = 'https://radii-office.com/Keydown.js?v=20261214m'; const sc = document.createElement('script'); sc.src = 'https://radii-office.com/docs/kd-dark.js?v=20261214b'; sc.onload = () => { P.nodes.forEach((n) => { if (n.type === 'label') paint(n.id); }); }; document.head.appendChild(sc); }
+  function needKd() { if (window.KdLite || window.__omiKd || !P.nodes.some((n) => n.type === 'label' && (n.props || {}).kd)) return; window.__omiKd = 1; window.__KeydownNoAuto = true; window.KD_ENGINE_URL = 'https://radii-office.com/Keydown.js?v=20261402d'; const sc = document.createElement('script'); sc.src = 'https://radii-office.com/docs/kd-dark.js?v=20261402c'; sc.onload = () => { P.nodes.forEach((n) => { if (n.type === 'label') paint(n.id); }); }; document.head.appendChild(sc); }
   const kids = (id) => P.nodes.filter((n) => n.parent === id && !MOD[n.type]);
   function buildTree(n, parentEl) { build(n, parentEl); paint(n.id); kids(n.id).forEach((k) => buildTree(k, els[n.id] || parentEl)); }
   // ---------- running scripts ----------
@@ -200,6 +1511,8 @@ function RT(P, root, opt) {
       case 'lhas': { const l = vars[x.name], v = ev(x.v, ctx); return Array.isArray(l) && l.some((i) => txt(i) === txt(v)); }
       case 'len': return txt(ev(x.a, ctx)).length;
       // Suave (the Radii Office language) running inside the app
+      case 'pyval': return rpSync(txt(x.code));
+      case 'pycall': { const fn = String(x.fn || '').trim(); let a = ev(x.a, ctx); if (typeof a === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(a)) a = parseFloat(a); return rpSync(null, fn, [a]); }
       case 'suaveval': return suaveEval(txt(x.code));
       case 'suavecall': { const fn = String(x.fn || '').trim(); if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(fn)) return ''; let a = ev(x.a, ctx); if (typeof a === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(a)) a = parseFloat(a); return suaveEval(fn + '(' + (typeof a === 'number' ? (isFinite(a) ? String(a) : '0') : typeof a === 'boolean' ? String(a) : JSON.stringify(txt(a))) + ')'); }
     }
@@ -228,9 +1541,10 @@ function RT(P, root, opt) {
         case 'say': { const m = txt(ev(b.v, ctx)); if (opt.say) opt.say(m); else alert(m); break; }
         case 'beep': beep(ev(b.v, ctx)); break;
         case 'suavecode': { const r = suaveEval(txt(b.code), true); if (r && typeof r.then === 'function') await r; break; }
+        case 'pycode': await rpRun(txt(b.code)); break;
         case 'until': while (alive && !ctx.halt && !bool(ev(b.cond, ctx))) { await run(b.body || [], ctx); await sleep(16); } break;
         case 'waituntil': while (alive && !ctx.halt && !bool(ev(b.cond, ctx))) await sleep(30); break;
-        case 'stopall': alive = false; unhook.forEach((f) => f()); Object.keys(timers).forEach((k) => clearInterval(timers[k])); if (opt.stopped) opt.stopped(); return;
+        case 'stopall': alive = false; rpStop(); unhook.forEach((f) => f()); Object.keys(timers).forEach((k) => clearInterval(timers[k])); if (opt.stopped) opt.stopped(); return;
         case 'stop': ctx.halt = true; return;
         case 'newlist': vars[b.name] = []; varChanged(); break;
         case 'ladd': listOf(b.name).push(ev(b.v, ctx)); varChanged(); break;
@@ -240,8 +1554,8 @@ function RT(P, root, opt) {
     }
   }
   function fire(pred, sig) { stacks.forEach((st) => { const h = st.blocks[0]; if (pred(h, st)) run(st.blocks.slice(1), { owner: st.owner, sig: sig }).catch((e) => opt.error && opt.error(e)); }); }
-  function emit(id, event, val) { if (opt.design) return; fire((h, st) => h.t === 'when' && idOf(h.node, st.owner) === id && h.event === event, val); }
-  function emitSignal(name, val) { fire((h) => h.t === 'recv' && txt(h.name) === name, val); }
+  function emit(id, event, val) { if (opt.design) return; codeFire(id, event, val); fire((h, st) => h.t === 'when' && idOf(h.node, st.owner) === id && h.event === event, val); }
+  function emitSignal(name, val) { if (rpSig[name] && alive) rpSig[name].slice().forEach((f) => callRp(f, [val])); fire((h) => h.t === 'recv' && txt(h.name) === name, val); }
   // variable watchers (the little boxes on the stage)
   const watchEl = {};
   function watchers() { Object.keys(P.watch || {}).forEach((k) => { if (!P.watch[k]) return; if (!watchEl[k]) { const w = mk('div', 'rt-watch'); w.style.top = 6 + Object.keys(watchEl).length * 30 + 'px'; root.appendChild(w); watchEl[k] = w; } watchEl[k].textContent = k + ': ' + txt(vars[k]); }); }
@@ -275,21 +1589,155 @@ function RT(P, root, opt) {
     try { const r = SV.S.run(src, '<block>'); if (r && typeof r.then === 'function') return wantPromise ? r : ''; if (r == null) return ''; return typeof r === 'number' || typeof r === 'string' || typeof r === 'boolean' ? r : SV.api.rt.show(r); }
     catch (e) { if (opt.error) opt.error(new Error(SV.api.formatError ? SV.api.formatError(e, src, false) : String(e && e.message || e))); return ''; }
   }
+  // ---------- Ripple, the Python-like language, running inside the app ----------
+  // Code units (project.code) run when the app starts. Every node is an object in the code, named like the node (Title, Button1...). Events are wired by name (def Button1_clicked():) or with Button1.on("clicked", fn).
+  const units = !opt.design && Array.isArray(P.code) ? P.code.filter((u) => u && /^[ \t]*[^#\s]/m.test(String(u.code || ''))) : [];
+  const usesRipple = units.length > 0 && typeof OmiRipple === 'function';
+  const blockCode = !opt.design && typeof OmiRipple === 'function' && JSON.stringify(P.nodes.map((n) => n.script || [])).indexOf('"t":"py') >= 0;
+  let RP = null, IP2 = null, dynN = 0; const rpTimers = [], rpH = {}, rpSig = {}, rpHost = {}, rpName = {}, rpKey = [];
+  const EVENTS = ['clicked', 'changed', 'submitted', 'toggled', 'tick'];
+  const HIDDEN = { pos: 1, dim: 1, anchor: 1, free: 1 };
+  const PYKW = 'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' ');
+  const ident = (name) => { let s = String(name || 'Node').replace(/[^A-Za-z0-9_]/g, '_'); if (/^[0-9]/.test(s)) s = '_' + s; if (PYKW.includes(s)) s += '_'; return s; };
+  const lev = (a, b) => { const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; } for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+  const didYouMean = (w, list) => { let best = null, bd = 99; list.forEach((x) => { const d = lev(w.toLowerCase(), x.toLowerCase()); if (d < bd) { bd = d; best = x; } }); return best && bd <= Math.max(2, Math.floor(w.length / 3)) ? ". Did you mean '" + best + "'?" : ''; };
+  const plain = (v) => (v !== null && typeof v === 'object' && !Array.isArray(v) ? RP.str(v) : v === undefined ? '' : v);
+  function faultBox(info) {
+    console.error(info.text);
+    if (opt.design) return; let b = document.getElementById('omi-fault'); if (!b) { b = document.createElement('pre'); b.id = 'omi-fault'; b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;max-height:40%;overflow:auto;margin:0;padding:10px 12px;border-radius:10px;background:#3b0d12;color:#fecaca;font:12px/1.5 ui-monospace,Menlo,monospace;z-index:99999;white-space:pre-wrap;box-shadow:0 6px 24px rgba(0,0,0,.35)'; b.title = 'Click to close'; b.onclick = () => b.remove(); document.body.appendChild(b); }
+    b.textContent = info.text + '\n\n(click to close)';
+  }
+  const faultInfo = (i) => { if (!i) return; if (opt.fault) opt.fault(i); else if (opt.error) opt.error(new Error(i.text)); else faultBox(i); };
+  const reportRp = (e) => { if (!IP2) return; faultInfo(IP2.formatError(e)); };
+  const argCount = (f) => { const g = f instanceof RP.Bound ? f.fn : f, ps = g.params || []; return ps.some((p) => p.star === '*') ? 99 : Math.max(0, ps.filter((p) => !p.star && !p.kwonly).length - (f instanceof RP.Bound ? 1 : 0)); };
+  const callRp = (f, args) => { if (!IP2 || !alive) return; IP2.fire(f, args.slice(0, argCount(f))); };
+  function codeFire(id, event, val) { const l = rpH[id + ':' + event]; if (l && alive) l.slice().forEach((f) => callRp(f, event === 'clicked' || event === 'tick' ? [] : [val])); }
+  function addHandler(id, event, f) { if (!EVENTS.includes(event)) throw RP.err('ValueError', "'" + event + "' is not an event" + didYouMean(event, EVENTS) + ' (events: ' + EVENTS.join(', ') + ')'); if (!(f instanceof RP.PyFunc || f instanceof RP.Bound)) throw RP.err('TypeError', 'on() needs a function'); (rpH[id + ':' + event] = rpH[id + ':' + event] || []).push(f); }
+  const uniqueNm = (b) => { let i = 1, n = b; while (P.nodes.some((x) => x.name === n)) { i++; n = b + i; } return n; };
+  function kidsHosts(id) { return kids(id).map((k) => nodeHost(k.id)); }
+  function propNames(id) { return Object.keys(state[id] || {}).filter((k) => !HIDDEN[k]).concat(['x', 'y', 'width', 'height']); }
+  function geoGet(id, k) { const p = state[id], e = els[id]; if (k === 'x') return p.pos ? p.pos.xo || 0 : e ? e.offsetLeft : 0; if (k === 'y') return p.pos ? p.pos.yo || 0 : e ? e.offsetTop : 0; if (k === 'width') return p.dim ? p.dim.xo || 0 : e ? e.offsetWidth : 0; return p.dim ? p.dim.yo || 0 : e ? e.offsetHeight : 0; }
+  function geoSet(id, k, v) {
+    const p = state[id], e = els[id], x = num(v);
+    if (k === 'x' || k === 'y') { p.pos = p.pos || { xs: 0, xo: 0, ys: 0, yo: 0 }; p.pos[k === 'x' ? 'xo' : 'yo'] = x; if (!p.anchor) p.anchor = { x: 0, y: 0 }; }
+    else { p.dim = p.dim || { xs: 0, xo: e ? e.offsetWidth : 100, ys: 0, yo: e ? e.offsetHeight : 40 }; p.dim[k === 'width' ? 'xo' : 'yo'] = x; }
+    paint(id);
+  }
+  function nodeHost(id) {
+    if (rpHost[id]) return rpHost[id];
+    const n = NODES[id], S = () => state[id], fnm = (name, f) => RP.fn(name, f);
+    const meth = {
+      click: fnm('click', () => { emit(id, 'clicked'); return null; }), focus: fnm('focus', () => { if (els[id] && els[id].focus) els[id].focus(); return null; }), clear: fnm('clear', () => { setProp(id, 'value', ''); return null; }),
+      start: fnm('start', () => { setProp(id, 'running', true); return null; }), stop: fnm('stop', () => { setProp(id, 'running', false); return null; }), show: fnm('show', () => { setProp(id, 'visible', true); return null; }), hide: fnm('hide', () => { setProp(id, 'visible', false); return null; }),
+      move: fnm('move', (a) => { geoSet(id, 'x', a[0]); geoSet(id, 'y', a[1]); return null; }), resize: fnm('resize', (a) => { geoSet(id, 'width', a[0]); geoSet(id, 'height', a[1]); return null; }),
+      on: fnm('on', (a) => { if (a.length > 1) { addHandler(id, a[0], a[1]); return null; } return RP.fn('on-decorator', (b) => { addHandler(id, a[0], b[0]); return b[0]; }); }),
+      remove: fnm('remove', () => { removeNode(id); return null; }), add: fnm('add', (a, k) => createNode(String(a[0]), id, k)), find: fnm('find', (a) => { const m = P.nodes.find((x) => x.name === a[0] && !MOD[x.type]); return m ? nodeHost(m.id) : null; })
+    };
+    const h = RP.host({
+      type: n.type, repr: () => '<' + n.type + ' ' + n.name + '>', keys: () => Object.keys(meth).concat(propNames(id), ['name', 'type', 'parent', 'children']),
+      get: (k) => {
+        if (meth[k]) return meth[k]; if (k === 'name') return n.name; if (k === 'type') return n.type;
+        if (k === 'parent') return n.parent && NODES[n.parent] ? nodeHost(n.parent) : null; if (k === 'children') return kidsHosts(id);
+        if (k === 'x' || k === 'y' || k === 'width' || k === 'height') return geoGet(id, k);
+        if (!HIDDEN[k] && Object.prototype.hasOwnProperty.call(S(), k)) { const v = S()[k]; return isOfs(v) ? v.o : v === undefined ? null : v; }
+        throw RP.err('AttributeError', "'" + n.name + "' (a " + n.type + ") has no property '" + k + "'" + didYouMean(k, propNames(id).concat(Object.keys(meth))));
+      },
+      set: (k, v) => {
+        if (k === 'x' || k === 'y' || k === 'width' || k === 'height') { geoSet(id, k, v); return; }
+        if (k === 'name' || k === 'type' || k === 'parent' || k === 'children' || meth[k]) throw RP.err('AttributeError', "'" + k + "' cannot be changed this way");
+        if (!HIDDEN[k] && (Object.prototype.hasOwnProperty.call(S(), k) || k === 'visible' || k === 'enabled' || k === 'opacity' || k === 'rot')) { setProp(id, k, v === undefined ? null : v); return; }
+        throw RP.err('AttributeError', "'" + n.name + "' (a " + n.type + ") has no property '" + k + "'" + didYouMean(k, propNames(id)));
+      }
+    });
+    return (rpHost[id] = h);
+  }
+  function regIdent(n) { let s = ident(n.name), i = 1; while (rpName[s] && rpName[s] !== n.id) { i++; s = ident(n.name) + '_' + i; } rpName[s] = n.id; IP2.setGlobal(s, nodeHost(n.id)); return s; }
+  function createNode(type, parentId, props) {
+    const T = (P.defaults || {})[String(type).toLowerCase()]; if (!T) throw RP.err('ValueError', "unknown component type '" + type + "'. Try: " + Object.keys(P.defaults || {}).filter((k) => !MOD[k]).join(', '));
+    const pid = parentId && NODES[parentId] ? parentId : ROOT.id; props = props ? Object.assign({}, props) : {};
+    const nm = props.name ? String(props.name) : uniqueNm(String(type)[0].toUpperCase() + String(type).slice(1).toLowerCase()); delete props.name;
+    const geo = {}; ['x', 'y', 'width', 'height'].forEach((k) => { if (props[k] !== undefined) { geo[k] = props[k]; delete props[k]; } });
+    Object.keys(props).forEach((k) => { props[k] = RP.toJs(props[k]); });
+    const n = { id: 'r' + (++dynN), type: String(type).toLowerCase(), name: nm, parent: pid, props: Object.assign(JSON.parse(JSON.stringify(T)), props), script: [] };
+    P.nodes.push(n); NODES[n.id] = n; state[n.id] = JSON.parse(JSON.stringify(n.props)); buildTree(n, els[pid]); paint(pid);
+    Object.keys(geo).forEach((k) => geoSet(n.id, k, geo[k]));
+    regIdent(n); return nodeHost(n.id);
+  }
+  function removeNode(id) {
+    const gone = new Set([id]); let more = true; while (more) { more = false; P.nodes.forEach((n) => { if (!gone.has(n.id) && gone.has(n.parent)) { gone.add(n.id); more = true; } }); }
+    gone.forEach((g) => { if (els[g] && els[g].parentNode) els[g].remove(); Object.keys(rpName).forEach((k) => { if (rpName[k] === g) { delete rpName[k]; if (IP2) delete IP2.G.v[k]; } }); delete els[g]; delete rpHost[g]; Object.keys(rpH).forEach((k) => { if (k.indexOf(g + ':') === 0) delete rpH[k]; }); delete NODES[g]; delete state[g]; });
+    P.nodes = P.nodes.filter((n) => !gone.has(n.id));
+  }
+  const storeKey = (k) => 'omiapp:' + (P.name || 'app') + ':' + k;
+  const timerHost = (stop) => RP.host({ type: 'Timer', get: (k) => (k === 'cancel' ? RP.fn('cancel', () => { stop(); return null; }) : undefined) });
+  const httpFetch = (method) => RP.fn(method, (a, k) => {
+    const url = String(a[0]); if (!/^https:\/\//i.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)/i.test(url)) throw RP.err('ValueError', 'http only talks to https:// addresses');
+    const init = { method: method.toUpperCase(), credentials: 'omit', referrerPolicy: 'no-referrer', headers: {} }; const hd = RP.kwGet(k, 'headers', null); if (hd) Object.assign(init.headers, RP.toJs(hd));
+    const js = RP.kwGet(k, 'json', undefined), dt = a.length > 1 ? a[1] : RP.kwGet(k, 'data', undefined);
+    if (js !== undefined) { init.body = JSON.stringify(RP.toJs(js)); init.headers['Content-Type'] = 'application/json'; } else if (dt !== undefined) init.body = typeof dt === 'string' ? dt : JSON.stringify(RP.toJs(dt));
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000); init.signal = ac.signal;
+    return fetch(url, init).then((r) => r.text().then((t) => { clearTimeout(to); return RP.host({ type: 'Response', repr: () => '<Response ' + r.status + '>', get: (n) => ({ status: r.status, ok: r.ok, text: t, url: r.url, json: RP.fn('json', () => { try { return RP.fromJs(JSON.parse(t)); } catch (e) { throw RP.err('ValueError', 'the answer is not JSON'); } }) })[n] }); }), (e) => { clearTimeout(to); throw RP.err('OSError', 'could not reach ' + url + (e && e.name === 'AbortError' ? ' (it took too long)' : '')); });
+  });
+  function startRipple() {
+    RP = OmiRipple();
+    const mods = {};
+    const sayFn = RP.fn('say', (a) => { const m = a.map((x) => RP.str(x)).join(' '); if (opt.say) opt.say(m); else alert(m); return null; });
+    IP2 = new RP.Interp({
+      out: (t, kind) => { if (opt.print) opt.print(t, kind || 'out'); else console.log(t.replace(/\n$/, '')); },
+      error: faultInfo, ask: (p) => (opt.ask ? opt.ask(p) : Promise.resolve(window.prompt ? window.prompt(p) || '' : '')),
+      units: units.slice(1).reduce((o, u) => { o[String(u.name || 'unit').replace(/\.(py|rpl)$/, '')] = u.code; return o; }, {}), modules: mods, onPause: opt.onPause
+    });
+    // names the code can use anywhere
+    const varsHost = RP.host({ type: 'vars', repr: () => RP.str(RP.fromJs(vars)), get: (k) => (k === 'keys' ? RP.fn('keys', () => Object.keys(vars)) : vars[k] === undefined ? null : vars[k]), set: (k, v) => { vars[k] = v; varChanged(); }, item: (k) => (vars[k] === undefined ? null : vars[k]), setItem: (k, v) => { vars[k] = v; varChanged(); }, has: (k) => k in vars, iter: () => Object.keys(vars), len: () => Object.keys(vars).length });
+    const storage = RP.host({ type: 'storage', get: (k) => ({
+      get: RP.fn('get', (a) => { try { const s = localStorage.getItem(storeKey(a[0])); return s === null ? (a.length > 1 ? a[1] : null) : RP.fromJs(JSON.parse(s)); } catch (e) { return a.length > 1 ? a[1] : null; } }),
+      set: RP.fn('set', (a) => { try { localStorage.setItem(storeKey(a[0]), JSON.stringify(RP.toJs(a[1]))); } catch (e) { throw RP.err('OSError', 'could not save (the storage is full or blocked)'); } return null; }),
+      delete: RP.fn('delete', (a) => { try { localStorage.removeItem(storeKey(a[0])); } catch (e) { /* blocked */ } return null; }),
+      keys: RP.fn('keys', () => { const o = [], p = storeKey(''); try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.indexOf(p) === 0) o.push(k.slice(p.length)); } } catch (e) { /* blocked */ } return o; })
+    })[k] });
+    const after = RP.fn('after', (a) => { const f = a[1]; const t = setTimeout(() => callRp(f, []), Math.max(0, num(a[0])) * 1000); rpTimers.push(() => clearTimeout(t)); return timerHost(() => clearTimeout(t)); });
+    const every = RP.fn('every', (a) => { const f = a[1]; const t = setInterval(() => callRp(f, []), Math.max(0.02, num(a[0])) * 1000); rpTimers.push(() => clearInterval(t)); return timerHost(() => clearInterval(t)); });
+    const emitFn = RP.fn('emit', (a) => { emitSignal(String(a[0]), a.length > 1 ? a[1] : null); return null; });
+    const appH = RP.host({ type: 'app', repr: () => '<app ' + (P.name || '') + '>', keys: () => ['say', 'emit', 'on', 'after', 'every', 'vars', 'storage', 'node', 'nodes', 'create', 'width', 'height', 'title', 'stop', 'beep'], get: (k) => ({
+      say: sayFn, emit: emitFn, after: after, every: every, vars: varsHost, storage: storage, width: root.clientWidth, height: root.clientHeight, title: P.name || '', beep: RP.fn('beep', (a) => { beep(a.length ? a[0] : 440); return null; }), stop: RP.fn('stop', () => { rpStop(); return null; }),
+      on: RP.fn('on', (a) => { const reg = (name, f) => { (rpSig[name] = rpSig[name] || []).push(f); }; if (a.length > 1) { reg(String(a[0]), a[1]); return null; } return RP.fn('on-decorator', (b) => { reg(String(a[0]), b[0]); return b[0]; }); }),
+      node: RP.fn('node', (a) => { const m = P.nodes.find((x) => x.name === a[0] && !MOD[x.type]); if (!m) throw RP.err('ValueError', "there is no node called '" + a[0] + "'" + didYouMean(String(a[0]), P.nodes.map((x) => x.name))); return nodeHost(m.id); }),
+      nodes: P.nodes.filter((x) => !MOD[x.type]).map((x) => nodeHost(x.id)), create: RP.fn('create', (a, k) => createNode(String(a[0]), a[1] && a[1].spec ? Object.keys(rpHost).find((id) => rpHost[id] === a[1]) : null, k))
+    })[k] });
+    IP2.setGlobal('app', appH); IP2.setGlobal('vars', varsHost); IP2.setGlobal('storage', storage); IP2.setGlobal('say', sayFn); IP2.setGlobal('emit', emitFn); IP2.setGlobal('after', after); IP2.setGlobal('every', every);
+    mods.http = new RP.Module('http', { get: httpFetch('get'), post: httpFetch('post'), put: httpFetch('put'), delete: httpFetch('delete') }); IP2.setGlobal('http', mods.http);
+    P.nodes.filter((n) => !MOD[n.type]).forEach((n) => regIdent(n));
+    if (opt.debug) { IP2.setBreakpoints(opt.debug.breakpoints || []); }
+    const first = units[0], file = String(first.name || 'main').replace(/\.(py|rpl)$/, '');
+    return IP2.runUnit(first.code, file).then(() => {
+      // wire the handlers named like their node: def Button1_clicked(): ..., def on_key(key): ..., def on_signal_go(value): ...
+      IP2.eachGlobal((k, v) => {
+        if (!(v instanceof RP.PyFunc)) return; let m;
+        if ((m = /^(.+)_(clicked|changed|submitted|toggled|tick)$/.exec(k)) && rpName[m[1]]) addHandler(rpName[m[1]], m[2], v);
+        else if (k === 'on_key') rpKey.push(v); else if ((m = /^on_signal_(.+)$/.exec(k))) (rpSig[m[1]] = rpSig[m[1]] || []).push(v);
+      });
+    });
+  }
+  function rpStop() { if (IP2) IP2.stop(); rpTimers.forEach((f) => f()); rpTimers.length = 0; }
+  const rpRun = (src) => { if (!IP2) return Promise.resolve(); return IP2.evalLine(src).then(() => { }, (e) => reportRp(e)); };
+  function rpSync(src, fnName, args) { if (!IP2) return ''; try { return plain(IP2.evalSync(src, fnName, args)); } catch (e) { reportRp(e); return ''; } }
+  const startBlockCode = () => { RP = OmiRipple(); IP2 = new RP.Interp({ out: (t, k) => { if (opt.print) opt.print(t, k || 'out'); else console.log(t.replace(/\n$/, '')); }, error: faultInfo }); P.nodes.filter((n) => !MOD[n.type]).forEach((n) => regIdent(n)); };
   // ---------- go ----------
   root.textContent = '';
   if (ROOT) { buildTree(ROOT, root); needKd(); watchers(); }
   if (!opt.design) {
     const rel = (e) => { const r = root.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; };
-    hook(document, 'keydown', (e) => { const k = e.key.toLowerCase(); if (!keys[k]) { keys[k] = true; fire((h) => h.t === 'whenkey' && normKey(txt(h.key)) === k, k); } });
+    hook(document, 'keydown', (e) => { const k = e.key.toLowerCase(); if (!keys[k]) { keys[k] = true; fire((h) => h.t === 'whenkey' && normKey(txt(h.key)) === k, k); rpKey.forEach((f) => callRp(f, [e.key])); } });
     hook(document, 'keyup', (e) => { keys[e.key.toLowerCase()] = false; });
     hook(document, 'pointermove', rel); hook(document, 'pointerdown', (e) => { rel(e); mouse.down = true; }); hook(document, 'pointerup', () => { mouse.down = false; });
     let sw = root.clientWidth, sh = root.clientHeight; const sized = () => { if (root.clientWidth !== sw || root.clientHeight !== sh) { sw = root.clientWidth; sh = root.clientHeight; fire((h) => h.t === 'whenscreen'); } };
     hook(window, 'resize', sized); if (window.ResizeObserver) { const ro = new ResizeObserver(sized); ro.observe(root); unhook.push(() => ro.disconnect()); }
   }
   const begin = () => { if (!alive) return; P.nodes.filter((n) => n.type === 'timer').forEach((n) => { if (state[n.id].running) timerSet(n.id); }); fire((h) => h.t === 'start'); };
-  if (!opt.design) { if (usesSuave) startSuave().then(begin, (e) => { if (opt.error) opt.error(e); else console.error(e); begin(); }); else begin(); }
+  const bootFail = (e) => { if (e && e.rpAbort) return; if (IP2 && IP2.formatError(e)) reportRp(e); else if (opt.error) opt.error(e); else console.error(e); };
+  if (!opt.design) { let boot = Promise.resolve(); if (usesSuave) boot = boot.then(() => startSuave()); if (usesRipple) boot = boot.then(() => startRipple()); else if (blockCode) startBlockCode(); boot.then(begin, (e) => { bootFail(e); begin(); }); }
   const runStack = (owner, blocks) => { const bl = blocks[0] && ['start', 'when', 'recv'].includes(blocks[0].t) ? blocks.slice(1) : blocks; run(bl, { owner: owner, sig: null }).catch((e) => opt.error && opt.error(e)); };
-  return { runStack: runStack, stop: () => { alive = false; if (window.OmiApp && SV) delete window.OmiApp; unhook.forEach((f) => f()); Object.keys(timers).forEach((k) => clearInterval(timers[k])); }, vars: () => vars, state: () => state, els: els };
+  return { runStack: runStack, stop: () => { alive = false; rpStop(); if (window.OmiApp && SV) delete window.OmiApp; unhook.forEach((f) => f()); Object.keys(timers).forEach((k) => clearInterval(timers[k])); }, vars: () => vars, state: () => state, els: els, ripple: () => IP2, rp: () => RP };
 }
 if (typeof window !== 'undefined') window.OmiRT = RT;
 
@@ -345,6 +1793,9 @@ const ICONS = {
   reset: '<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',
   hammer: '<path d="M5 19.5 12.8 11.7"/><path d="M21.3 9.8 17.8 13.3 10.7 6.2 14.2 2.7Z"/>',
   cHTML: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>', Suave: '<path d="M16.5 7c-1-2.5-9-2.5-9 1.2 0 3.8 9 1.8 9 5.6 0 3.7-8 3.7-9 1"/>', cSuave: '<path d="M16.5 7c-1-2.5-9-2.5-9 1.2 0 3.8 9 1.8 9 5.6 0 3.7-8 3.7-9 1"/>',
+  terminal: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/>', warn: '<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.1"/>', bug: '<rect x="8" y="8" width="8" height="12" rx="4"/><path d="M9 8a3 3 0 0 1 6 0M4 12h4M16 12h4M5 18l3-2M19 18l-3-2M5 6l3 2M19 6l-3 2"/>',
+  stepover: '<path d="M4 14a8 8 0 0 1 16 0"/><path d="m16 11 4 3-4 3"/><circle cx="12" cy="19" r="1.2"/>', stepin: '<path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><circle cx="12" cy="19" r="1.2"/>', stepout: '<path d="M12 14V4"/><path d="m8 8 4-4 4 4"/><circle cx="12" cy="19" r="1.2"/>',
+  Code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
   heading: '<path d="M5 5v14M5 12h10M15 5v14"/>', paragraph: '<path d="M4 6h16M4 10h16M4 14h16M4 18h9"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>', table: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 5v14"/>',
   code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>', embed: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/>', audio: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
@@ -477,12 +1928,13 @@ function addNode(type, parent, at) {
   }
   proj.nodes.push(n); sel = n.id; return n;
 }
-function blank() { uidN = 1; proj = { name: 'My app', vars: {}, watch: {}, nodes: [] }; const s = { id: 'n' + (uidN++), type: 'screen', name: 'Screen', parent: null, props: Object.assign(clone(TYPES.screen.props), { free: true }), script: [] }; proj.nodes.push(s); sel = s.id; return proj; }
-function load(p) { proj = clone(p); proj.vars = proj.vars || {}; proj.watch = proj.watch || {}; uidN = 1 + Math.max(0, ...proj.nodes.map((n) => parseInt(n.id.slice(1), 10) || 0)); sel = proj.nodes[0].id; $('pname').value = proj.name || 'My app'; hist = []; histI = -1; snap(); renderAll(); }
+function blank() { uidN = 1; proj = { name: 'My app', vars: {}, watch: {}, code: [], breaks: [], nodes: [] }; const s = { id: 'n' + (uidN++), type: 'screen', name: 'Screen', parent: null, props: Object.assign(clone(TYPES.screen.props), { free: true }), script: [] }; proj.nodes.push(s); sel = s.id; return proj; }
+function load(p) { proj = clone(p); proj.vars = proj.vars || {}; proj.watch = proj.watch || {}; proj.code = proj.code || []; proj.breaks = proj.breaks || []; uidN = 1 + Math.max(0, ...proj.nodes.map((n) => parseInt(n.id.slice(1), 10) || 0)); sel = proj.nodes[0].id; $('pname').value = proj.name || 'My app'; hist = []; histI = -1; snap(); renderAll(); }
 const store = () => { try { localStorage.setItem('omicron_app_v1', JSON.stringify(proj)); } catch (e) { } };
-function snap() { if (histLock) return; const j = JSON.stringify(proj); if (hist[histI] === j) return; hist = hist.slice(0, histI + 1); hist.push(j); if (hist.length > 80) hist.shift(); histI = hist.length - 1; undoState(); }
+const noCode = () => JSON.stringify(proj, (k, v) => (k === 'code' || k === 'breaks' ? undefined : v));
+function snap() { if (histLock) return; const j = noCode(); if (hist[histI] === j) return; hist = hist.slice(0, histI + 1); hist.push(j); if (hist.length > 80) hist.shift(); histI = hist.length - 1; undoState(); }
 function undoState() { $('undo').disabled = histI <= 0; $('redo').disabled = histI >= hist.length - 1; }
-function goHist(d) { const i = histI + d; if (i < 0 || i >= hist.length) return; histI = i; proj = JSON.parse(hist[i]); if (!nodeOf(sel)) sel = proj.nodes[0].id; store(); undoState(); renderAll(); }
+function goHist(d) { const i = histI + d; if (i < 0 || i >= hist.length) return; histI = i; const keepCode = proj.code, keepBreaks = proj.breaks; proj = JSON.parse(hist[i]); proj.code = keepCode || []; proj.breaks = keepBreaks || []; if (!nodeOf(sel)) sel = proj.nodes[0].id; store(); undoState(); renderAll(); }
 let snapT = 0; const snapSoon = () => { clearTimeout(snapT); snapT = setTimeout(snap, 500); };
 function delNode(id) { const gone = new Set([id]); let more = true; while (more) { more = false; proj.nodes.forEach((n) => { if (!gone.has(n.id) && gone.has(n.parent)) { gone.add(n.id); more = true; } }); } if (gone.has(proj.nodes[0].id)) return; const par = (nodeOf(id) || {}).parent; proj.nodes = proj.nodes.filter((n) => !gone.has(n.id)); if (gone.has(sel)) sel = par && nodeOf(par) ? par : proj.nodes[0].id; changed(); }
 function moveNode(id, d) { const n = nodeOf(id); if (!n) return; const sibs = proj.nodes.filter((x) => x.parent === n.parent), i = sibs.indexOf(n), o = sibs[i + d]; if (!o) return; const a = proj.nodes.indexOf(n), b = proj.nodes.indexOf(o); proj.nodes[a] = o; proj.nodes[b] = n; changed(); }
@@ -500,7 +1952,7 @@ app.innerHTML =
     '<div class="grp">' + tbtn('undo', 'undo', 'Undo (Ctrl+Z)') + tbtn('redo', 'redo', 'Redo (Ctrl+Shift+Z)') + '</div>' +
     '<input id="pname" class="pname" value="My app" spellcheck="false" maxlength="40" aria-label="Project name">' +
     '<div class="sp"></div>' +
-    '<div id="modes" class="seg" role="tablist"><button data-m="design" class="on" role="tab">' + ic('design') + 'Design</button><button data-m="logic" role="tab">' + ic('logic') + 'Logic</button></div>' +
+    '<div id="modes" class="seg" role="tablist"><button data-m="design" class="on" role="tab">' + ic('design') + 'Design</button><button data-m="logic" role="tab">' + ic('logic') + 'Logic</button><button data-m="code" role="tab">' + ic('Code') + 'Code</button></div>' +
     '<div class="sp"></div>' +
     '<div class="grp"><button class="tb run" id="test" title="Test the app (fills the window)" aria-label="Test">' + ic('play') + '<span>Test</span></button></div>' +
     tbtn('viewbtn', 'gear', 'Settings and layout', 'round') + tbtn('helpbtn', 'help', 'Help', 'round') +
@@ -515,6 +1967,7 @@ app.innerHTML =
         '<div id="zbar" class="floatbar">' + tbtn('zout', 'zoomout', 'Zoom out') + tbtn('zin', 'zoomin', 'Zoom in') + '<span id="zoomv">100%</span>' + tbtn('fitb', 'fit', 'Fit to window') + tbtn('snapb', 'magnet', 'Snap to guides') + '</div>' +
         '<div id="dinfo"></div>' +
       '</div>' +
+      '<div id="wsCode" class="wsp" hidden></div>' +
       '<div id="wsLogic" class="wsp" hidden>' +
         '<div id="codebar"><div class="who" id="who"></div><div class="sp"></div>' + tbtn('bzout', 'minus', 'Smaller') + '<span id="bzoomv">100%</span>' + tbtn('bzin', 'plus', 'Bigger') + '</div>' +
         '<div id="canvas"><div id="canvas-in"></div><div class="empty" id="empty">Drag blocks here from the left. Blocks snap onto each other, and you can click a stack to run it in the preview!</div></div>' +
@@ -532,7 +1985,7 @@ let zoom = 1;   // zoom of the block canvas
 const touch = () => store();
 /* Omicron editor, part 3: the Logic workspace. The block editor is the old Scratch-style one, unchanged in how it works: blocks, snapping, scripts per node. */
   // ---------- blocks ----------
-  const ORDER = ['Events', 'Control', 'Sensing', 'Nodes', 'Signals', 'Variables', 'Lists', 'Operators', 'Output', 'Suave'];
+  const ORDER = ['Events', 'Control', 'Sensing', 'Nodes', 'Signals', 'Variables', 'Lists', 'Operators', 'Output', 'Code', 'Suave'];
   const OPS = { math: ['+', '-', '*', '/', '%', '^'], cmp: ['=', '!=', '<', '>', '<=', '>='], logic: ['and', 'or'], ofspart: ['scale', 'offset'] };
   const SPEC = {
     start: { k: 'hat', cat: 'Events', parts: ['when the app starts'] },
@@ -566,6 +2019,10 @@ const touch = () => store();
     not: { k: 'bool', cat: 'Operators', parts: ['not', { key: 'a', kind: 'bool' }] },
     say: { k: 'stack', cat: 'Output', parts: ['say', { key: 'v', kind: 'expr', def: 'Hello!' }] },
     // Suave: the language of Radii Office, running inside the app. In Suave code: node_get(name, prop), node_set(name, prop, value), app_emit(signal, value), app_say(text), var_get(name), var_set(name, value)
+    // Code (Ripple, the Python-like language): run a line, ask for a value, call a function from the Code workspace
+    pycode: { k: 'stack', cat: 'Code', parts: ['run code', { key: 'code', kind: 'text', def: 'print("Hello!")' }] },
+    pyval: { k: 'rep', cat: 'Code', parts: ['code value', { key: 'code', kind: 'text', def: '2 + 3' }] },
+    pycall: { k: 'rep', cat: 'Code', parts: ['call function', { key: 'fn', kind: 'text', def: 'double' }, 'of', { key: 'a', kind: 'expr', def: 21 }] },
     suavecode: { k: 'stack', cat: 'Suave', parts: ['run Suave', { key: 'code', kind: 'text', def: 'app_say("Hello from Suave!")' }] },
     suaveval: { k: 'rep', cat: 'Suave', parts: ['Suave', { key: 'code', kind: 'text', def: '2 + 3' }] },
     suavecall: { k: 'rep', cat: 'Suave', parts: ['Suave function', { key: 'fn', kind: 'text', def: 'double' }, 'of', { key: 'a', kind: 'expr', def: 21 }] },
@@ -761,7 +2218,7 @@ const touch = () => store();
   });
 
 // ---------- Logic categories and toolbox: categories on the left, the blocks of the chosen category beside them ----------
-const catSel = { design: 'UI', logic: 'Events' };
+const catSel = { design: 'UI', logic: 'Events', code: 'snip' };
 const blockText = (k) => k + ' ' + SPEC[k].parts.map((p) => (typeof p === 'string' ? p : p.key)).join(' ');
 function drawLogicBox() {
   const p = $('tbody'), keep = p.scrollTop, q = $('q').value.trim().toLowerCase(); p.textContent = '';
@@ -1027,14 +2484,14 @@ window.addEventListener('pointerup', (e) => {
 function select(id, fromCanvas) {
   if (!nodeOf(id)) return; sel = id; multi = [];
   let p = nodeOf(id); while (p && p.parent) { p = nodeOf(p.parent); if (p) closed.delete(p.id); }
-  drawPane(); drawOverlay(); if (mode === 'logic') { drawScript(); drawLogicBox(); drawMini(); }
+  drawPane(); drawOverlay(); if (mode === 'logic') { drawScript(); drawLogicBox(); drawMini(); } if (mode === 'code') drawCodeBox();
   if (fromCanvas) { const r = document.querySelector('.xrow.on'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); }
 }
 
 // ---------- category bar ----------
 function drawCats() {
   const box = $('cats'); box.textContent = '';
-  const list = mode === 'design' ? designCats().map((c) => ({ id: c.id, name: c.name, icon: c.icon, neutral: c.neutral })) : ORDER.map((c) => ({ id: c, name: c, icon: c, color: 'var(--c-' + c + ')' }));
+  const list = mode === 'design' ? designCats().map((c) => ({ id: c.id, name: c.name, icon: c.icon, neutral: c.neutral })) : mode === 'code' ? [{ id: 'snip', name: 'Snippets', icon: 'code' }, { id: 'obj', name: 'Objects', icon: 'explorer' }, { id: 'ref', name: 'Reference', icon: 'help' }] : ORDER.map((c) => ({ id: c, name: c, icon: c, color: 'var(--c-' + c + ')' }));
   if (!list.some((c) => c.id === catSel[mode])) catSel[mode] = list[0].id;
   list.forEach((c) => {
     const b = el('button', 'cat' + (c.id === catSel[mode] ? ' on' : '') + (c.neutral ? ' neutral' : ''), '<span class="ci">' + ic(c.icon) + '</span><span>' + esc(c.name) + '</span>'); b.type = 'button';
@@ -1047,6 +2504,7 @@ function drawCats() {
 // ---------- toolbox ----------
 const foldedSecs = new Set();
 function drawToolbox() {
+  if (mode === 'code') return drawCodeBox();
   $('tbtitle').textContent = mode === 'design' ? 'Components' : 'Blocks'; $('q').placeholder = mode === 'design' ? 'Search components...' : 'Search blocks...';
   if (mode === 'logic') return drawLogicBox();
   const body = $('tbody'), keep = body.scrollTop, q = $('q').value.trim().toLowerCase(); body.textContent = '';
@@ -1118,6 +2576,11 @@ function drawProps(box) {
     rows.forEach((d) => { if (d[0] === '__geo') geoEditor(wrap, n); else wrap.appendChild(propField(n, d)); });
   });
   const ev = T.events || [];
+  if (ev.length && !isMod(n)) {
+    const eh = el('button', 'psec', ic('chevD') + 'Events (code)'); eh.type = 'button'; eh.style.cursor = 'default'; box.appendChild(eh); const eb = el('div', 'pbody evs');
+    ev.forEach((e) => { const fname = identOfName(n.name) + '_' + e[0], has = units().some((u) => new RegExp('^def[ \\t]+' + fname + '\\(', 'm').test(u.code)); const r = el('div', 'evrow'); r.appendChild(el('span', 'evn', '<b>' + esc(e[1]) + '</b><em>' + esc(fname) + '()</em>')); const b = el('button', 'evb' + (has ? ' has' : ''), ic('Code') + (has ? 'Go to code' : 'Write code')); b.type = 'button'; b.title = has ? 'Jump to ' + fname : 'Add def ' + fname + '() to your code'; b.addEventListener('click', () => writeHandler(n.id, e[0])); r.appendChild(b); eb.appendChild(r); });
+    box.appendChild(eb);
+  }
   if (ev.length || !isMod(n)) box.appendChild(el('p', 'note', (ev.length ? 'This object can start scripts when it <b>' + ev.map((e) => e[1]).join('</b> or <b>') + '</b>. ' : '') + (isMod(n) ? '' : 'Open <b>Logic</b> to give it scripts.') + (n.type === 'label' ? ' Turn on <b>Keydown</b> to write the text in Keydown (<code>**bold**</code>, <code>#C#chips#</code>).' : '')));
 }
 function propField(n, d) {
@@ -1240,12 +2703,374 @@ function moveInTree(id, parentId, refId, where) {
   closed.delete(parentId); sel = id; multi = []; changed();
 }
 
+/* ---- 27-code.js ---- */
+/* Omicron editor, part 5b: the Code workspace. Ripple (the Python-like language) gets a real editor: colours, autocomplete, errors as you type,
+   breakpoints and stepping, a console with an immediate window, live variables, and the running app beside it. */
+const RPL = typeof OmiRipple === 'function' ? OmiRipple() : null;      // only for checking, colouring and names (it never runs the app)
+const hasCodeText = (c) => /^[ \t]*[^#\s]/m.test(String(c || ''));
+const KW_SET = new Set(RPL ? RPL.KW : []), BI_SET = new Set(RPL ? RPL.builtins() : []);
+const APP_NAMES = ['app', 'vars', 'storage', 'http', 'say', 'emit', 'after', 'every'];
+const APP_MEMBERS = { say: 'show a message', emit: 'send a signal to blocks and code', on: 'listen for a signal', after: 'run a function after some seconds', every: 'run a function again and again', vars: 'the variables the blocks use', storage: 'save things for next time', node: 'find a node by name', nodes: 'all the nodes', create: 'make a new component while running', width: 'app width in px', height: 'app height in px', title: 'the project name', stop: 'stop the app', beep: 'play a beep' };
+const NODE_METHODS = { click: 'press it', focus: 'put the cursor in it', clear: 'empty it', start: 'start a timer', stop: 'stop a timer', show: 'make it visible', hide: 'hide it', move: 'move(x, y)', resize: 'resize(width, height)', on: 'on("clicked", function)', remove: 'delete it', add: 'add("label", text="Hi")', find: 'find a child by name' };
+const NODE_ALWAYS = ['x', 'y', 'width', 'height', 'name', 'type', 'parent', 'children', 'visible'];
+const MOD_MEMBERS = (() => { const o = {}; if (!RPL) return o; try { const ip = new RPL.Interp({}); Object.keys(ip.mods).forEach((m) => { o[m] = Object.keys(ip.mods[m].attrs); }); } catch (e) { /* no completions for modules */ } o.http = ['get', 'post', 'put', 'delete']; o.storage = ['get', 'set', 'delete', 'keys']; return o; })();
+const identOfName = (name) => { let s = String(name || 'Node').replace(/[^A-Za-z0-9_]/g, '_'); if (/^[0-9]/.test(s)) s = '_' + s; if (KW_SET.has(s)) s += '_'; return s; };
+const CE = { unit: null, running: null, paused: null, bottom: 'console', problems: [], bh: 230, repl: null, hist: [], hi: 0, askResolve: null, errLine: null, tokens: [], line: 1, side: true, built: false, pop: null, sideW: 400, liveT: 0 };
+try { CE.bh = Math.max(120, Math.min(600, +localStorage.getItem('omicron_code_bh') || 230)); CE.sideW = Math.max(240, Math.min(900, +localStorage.getItem('omicron_code_sw') || 400)); } catch (e) { /* private window */ }
+const STARTER = '# Welcome to Ripple, a Python-like language for your app!\n# Every component is an object named like it is in the Explorer.\n# Try:  Title.text = "Hello from code!"\n#\n# Click a component, open Properties, and press "Write code" next to an event.\n';
+function units() { if (!proj.code) proj.code = []; return proj.code; }
+function ensureUnit() { const u = units(); if (!u.length) u.push({ id: 'u1', name: 'main', code: STARTER }); if (!u.some((x) => x.id === CE.unit)) CE.unit = u[0].id; return u.find((x) => x.id === CE.unit); }
+const curUnit = () => ensureUnit();
+const unitByName = (n) => units().find((u) => u.name === n);
+const nodeIdents = () => proj.nodes.filter((n) => !isMod(n)).map((n) => ({ id: n.id, ident: identOfName(n.name), n: n }));
+// ---------- running copy of the project (the runtime needs the default values of every component type to create new ones) ----------
+function runCopy() { const p = clone(proj); p.defaults = {}; Object.keys(TYPES).forEach((k) => { if (TYPES[k].kind === 'component' || TYPES[k].kind === undefined) p.defaults[k] = clone(TYPES[k].props || {}); }); return p; }
+// ---------- building the workspace (once) ----------
+function buildCodeUI() {
+  if (CE.built) return; CE.built = true;
+  const ws = $('wsCode');
+  ws.innerHTML =
+    '<div id="ctop"><div id="ctabs"></div><div class="sp"></div>' +
+      '<button class="cbtn run" id="crun" title="Run the app (F5)">' + ic('play') + '<span>Run</span></button><button class="cbtn stop" id="cstop" title="Stop (Shift+F5)" disabled>' + ic('stop') + '<span>Stop</span></button><i class="csep"></i>' +
+      '<button class="cbtn dbg" id="ccont" title="Continue (F5)" disabled>' + ic('play') + '</button><button class="cbtn dbg" id="cover" title="Step over (F10)" disabled>' + ic('stepover') + '</button><button class="cbtn dbg" id="cinto" title="Step into (F11)" disabled>' + ic('stepin') + '</button><button class="cbtn dbg" id="cout2" title="Step out (Shift+F11)" disabled>' + ic('stepout') + '</button><i class="csep"></i>' +
+      '<button class="cbtn" id="cfindb" title="Find and replace (Ctrl+F)">' + ic('search') + '</button><button class="cbtn" id="cside" title="Show or hide the app preview">' + ic('panelR') + '</button></div>' +
+    '<div id="cbody"><div id="cedit"><div id="cgut"><div id="cgin"></div></div><div id="cscroll"><div id="chlw"><pre id="chl" aria-hidden="true"></pre></div><textarea id="cta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea></div>' +
+      '<div id="cfind" hidden><input id="cfq" placeholder="Find" autocomplete="off"><input id="cfr" placeholder="Replace with" autocomplete="off"><button class="cbtn" id="cfn" title="Next (Enter)">Next</button><button class="cbtn" id="cfa" title="Replace all">Replace all</button><span id="cfc"></span><button class="cbtn" id="cfx" title="Close (Esc)">' + ic('plus') + '</button></div><div id="cpop" hidden></div></div>' +
+      '<div class="split" id="csp2" title="Drag to resize"></div><div id="cprev"><div class="mh"><b>App</b><span id="cst">Not running</span></div><div id="cstage"><div id="cscreen"></div><div id="ctoast"></div></div></div></div>' +
+    '<div class="split h" id="csp1" title="Drag to resize"></div>' +
+    '<div id="cbot"><div id="cbtabs"><button data-b="console" class="on">' + ic('terminal') + 'Console</button><button data-b="problems">' + ic('warn') + 'Problems <em id="cpn">0</em></button><button data-b="vars">' + ic('bug') + 'Variables</button><div class="sp"></div><button id="cclear" title="Clear the console">' + ic('trash') + 'Clear</button></div>' +
+      '<div id="cout"></div><label id="cin"><span>&rsaquo;</span><input id="cinput" placeholder="Immediate window: type Python and press Enter (for example  2 + 2  or  Title.text = &quot;Hi&quot;)" autocomplete="off" spellcheck="false"></label></div>';
+  const ta = $('cta');
+  ta.addEventListener('input', onEdit); ta.addEventListener('scroll', syncScroll); ta.addEventListener('keydown', onKey); ta.addEventListener('click', () => { closePop(); caretInfo(); }); ta.addEventListener('keyup', (e) => { if (/Arrow|Home|End|Page/.test(e.key)) { closePop(); caretInfo(); } });
+  ta.addEventListener('blur', () => setTimeout(closePop, 120));
+  ta.addEventListener('paste', (e) => { const t = (e.clipboardData || window.clipboardData).getData('text'); if (t && /\t/.test(t)) { e.preventDefault(); insertText(t.replace(/\t/g, '    ')); } });
+  $('cgut').addEventListener('click', (e) => { const g = e.target.closest('.gl'); if (g) toggleBreak(+g.dataset.n); });
+  $('cgut').addEventListener('wheel', (e) => { ta.scrollTop += e.deltaY; e.preventDefault(); }, { passive: false });
+  $('crun').addEventListener('click', () => runCode()); $('cstop').addEventListener('click', () => stopCode());
+  $('ccont').addEventListener('click', () => stepP('run')); $('cover').addEventListener('click', () => stepP('over')); $('cinto').addEventListener('click', () => stepP('into')); $('cout2').addEventListener('click', () => stepP('out'));
+  $('cfindb').addEventListener('click', () => openFind()); $('cside').addEventListener('click', () => { CE.side = !CE.side; $('cprev').hidden = !CE.side; $('csp2').hidden = !CE.side; fitPreview(); });
+  $('cfq').addEventListener('input', () => findNext(false)); $('cfq').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); findNext(true, e.shiftKey); } if (e.key === 'Escape') closeFind(); });
+  $('cfr').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); replaceOne(); } if (e.key === 'Escape') closeFind(); });
+  $('cfn').addEventListener('click', () => findNext(true)); $('cfa').addEventListener('click', replaceAll); $('cfx').addEventListener('click', closeFind);
+  $('cbtabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'cclear') { $('cout').textContent = ''; CE.cur = null; return; } if (b.dataset.b) { CE.bottom = b.dataset.b; drawBottom(); } });
+  $('cinput').addEventListener('keydown', onConsoleKey);
+  const dragH = (id, get, set, axis, min, max, key) => { const h = $(id); h.addEventListener('pointerdown', (e) => { e.preventDefault(); h.setPointerCapture(e.pointerId); const s0 = axis === 'y' ? e.clientY : e.clientX, v0 = get(); const mv = (ev) => { set(Math.max(min, Math.min(max, v0 + (axis === 'y' ? s0 - ev.clientY : s0 - ev.clientX)))); fitPreview(); }; const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); try { localStorage.setItem(key, String(get())); } catch (x) { /* private */ } }; h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); }); };
+  dragH('csp1', () => CE.bh, (v) => { CE.bh = v; ws.style.setProperty('--cbh', v + 'px'); }, 'y', 100, 640, 'omicron_code_bh');
+  dragH('csp2', () => CE.sideW, (v) => { CE.sideW = v; ws.style.setProperty('--csw', v + 'px'); }, 'x', 220, 900, 'omicron_code_sw');
+  ws.style.setProperty('--cbh', CE.bh + 'px'); ws.style.setProperty('--csw', CE.sideW + 'px');
+  if (window.ResizeObserver) new ResizeObserver(() => fitPreview()).observe($('cprev'));
+  $('ctabs').addEventListener('click', (e) => {
+    const t = e.target.closest('.ctab'), x = e.target.closest('.cx'), add = e.target.closest('.cadd');
+    if (add) { newUnit(); return; }
+    if (x) { e.stopPropagation(); delUnit(x.parentNode.dataset.id); return; }
+    if (t) { CE.unit = t.dataset.id; loadUnit(); }
+  });
+  $('ctabs').addEventListener('dblclick', (e) => { const t = e.target.closest('.ctab'); if (t) renameUnit(t.dataset.id); });
+}
+// ---------- units: the files of the project ----------
+function drawTabs() {
+  const box = $('ctabs'); box.textContent = '';
+  units().forEach((u, i) => { const t = el('button', 'ctab' + (u.id === CE.unit ? ' on' : ''), ic('code') + '<span>' + esc(u.name) + '.py</span>' + (i > 0 ? '<i class="cx" title="Delete this unit">&times;</i>' : '')); t.type = 'button'; t.dataset.id = u.id; t.title = i === 0 ? 'The first unit runs when the app starts. Double-click to rename.' : 'A module: other code can  import ' + u.name; box.appendChild(t); });
+  const a = el('button', 'cadd', ic('plus')); a.type = 'button'; a.title = 'Add a code unit (a module you can import)'; box.appendChild(a);
+}
+function newUnit() { const raw = (prompt('Name of the new unit (letters, digits and _). Other code can then  import name') || '').trim(); if (!raw) return; const nm = raw.replace(/\.py$/, ''); if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(nm) || unitByName(nm)) { say('That name is not allowed or is already used.'); return; } const u = { id: 'u' + (Date.now() % 1e7), name: nm, code: '# ' + nm + ': import it with  import ' + nm + '\n\ndef hello():\n    return "Hello from ' + nm + '"\n' }; units().push(u); CE.unit = u.id; store(); loadUnit(); }
+function renameUnit(id) { const u = units().find((x) => x.id === id); if (!u) return; const raw = (prompt('New name for this unit:', u.name) || '').trim().replace(/\.py$/, ''); if (!raw || raw === u.name) return; if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(raw) || unitByName(raw)) { say('That name is not allowed or is already used.'); return; } u.name = raw; store(); drawTabs(); checkAll(); }
+function delUnit(id) { const u = units().find((x) => x.id === id); if (!u || units()[0] === u) return; if (!confirm('Delete the unit "' + u.name + '"?')) return; proj.code = units().filter((x) => x !== u); CE.unit = proj.code[0].id; store(); loadUnit(); }
+function loadUnit() { const u = curUnit(); const ta = $('cta'); ta.value = u.code; drawTabs(); highlight(); checkAll(); syncScroll(); }
+// ---------- highlighting ----------
+const HL_RE = /(#[^\n]*)|([rRbBuUfF]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)))|([rRbBuUfF]{0,2}"(?:\\.|[^"\\\n])*(?:"|(?=\n)|$)|[rRbBuUfF]{0,2}'(?:\\.|[^'\\\n])*(?:'|(?=\n)|$))|(\b0[xXbBoO][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?\b|\.\d+\b)|(@[A-Za-z_][\w.]*)|([A-Za-z_]\w*)/g;
+function tokenize(text) {
+  const out = []; const nd = new Set(nodeIdents().map((x) => x.ident)); let last = 0, prevWord = '', m; HL_RE.lastIndex = 0;
+  while ((m = HL_RE.exec(text))) {
+    if (m.index > last) out.push([last, m.index, '']);
+    let cls = m[1] ? 'com' : m[2] || m[3] ? 'str' : m[4] ? 'num' : m[5] ? 'deco' : '';
+    if (m[6]) { const w = m[6], before = text[m.index - 1]; cls = KW_SET.has(w) ? (/^(True|False|None)$/.test(w) ? 'const' : 'kw') : prevWord === 'def' ? 'fn' : prevWord === 'class' ? 'cls' : before === '.' ? 'at' : w === 'self' || w === 'cls' ? 'self' : nd.has(w) ? 'nd' : APP_NAMES.includes(w) ? 'app' : BI_SET.has(w) ? 'bi' : ''; prevWord = w; } else if (!m[1] && m[0].trim()) prevWord = '';
+    out.push([m.index, m.index + m[0].length, cls]); last = m.index + m[0].length; if (m[0].length === 0) HL_RE.lastIndex++;
+  }
+  if (last < text.length) out.push([last, text.length, '']); return out;
+}
+function highlight() {
+  const ta = $('cta'), text = ta.value, toks = tokenize(text); CE.tokens = toks;
+  const lines = ['']; let li = 0;
+  toks.forEach(([a, b, c]) => { const parts = text.slice(a, b).split('\n'); parts.forEach((p, i) => { if (i > 0) { li++; lines[li] = ''; } if (p) lines[li] += c ? '<span class="t-' + c + '">' + esc(p) + '</span>' : esc(p); }); });
+  const u = curUnit(), pl = CE.paused && CE.paused.file === u.name ? CE.paused.line : 0, el0 = CE.errLine && CE.errLine.file === u.name ? CE.errLine.line : 0;
+  const bad = {}; CE.problems.forEach((p) => { if (p.unit === u.name) bad[p.line] = bad[p.line] === 'error' ? 'error' : p.kind; });
+  $('chl').innerHTML = lines.map((h, i) => '<span class="l' + (i + 1 === pl ? ' paused' : '') + (i + 1 === el0 ? ' errl' : '') + (bad[i + 1] ? ' p-' + bad[i + 1] : '') + (i + 1 === CE.line ? ' cur' : '') + '">' + (h || ' ') + '</span>').join('');
+  drawGutter(lines.length, pl, bad);
+}
+function drawGutter(n, pl, bad) {
+  const u = curUnit(), bp = new Set(breaks().filter((b) => b.startsWith(u.name + ':')).map((b) => +b.split(':')[1])); const g = $('cgin'); let h = '';
+  for (let i = 1; i <= n; i++) h += '<div class="gl' + (bp.has(i) ? ' bp' : '') + (i === pl ? ' pa' : '') + (bad && bad[i] ? ' p-' + bad[i] : '') + '" data-n="' + i + '"><i></i><b>' + i + '</b></div>';
+  g.innerHTML = h; g.style.transform = 'translateY(' + -$('cta').scrollTop + 'px)';
+}
+function syncScroll() { const ta = $('cta'); $('chl').style.transform = 'translate(' + -ta.scrollLeft + 'px,' + -ta.scrollTop + 'px)'; $('cgin').style.transform = 'translateY(' + -ta.scrollTop + 'px)'; closePop(); }
+function caretInfo() { const ta = $('cta'), l = ta.value.slice(0, ta.selectionStart).split('\n').length; if (l !== CE.line) { CE.line = l; const cur = $('chl').querySelector('.cur'); if (cur) cur.classList.remove('cur'); const ls = $('chl').children[l - 1]; if (ls) ls.classList.add('cur'); } }
+function breaks() { if (!proj.breaks) proj.breaks = []; return proj.breaks; }
+function toggleBreak(n) { const u = curUnit(), k = u.name + ':' + n, b = breaks(), i = b.indexOf(k); if (i >= 0) b.splice(i, 1); else b.push(k); store(); highlight(); if (CE.running && CE.running.ripple()) CE.running.ripple().setBreakpoints(b); }
+// ---------- editing ----------
+function insertText(t) { const ta = $('cta'); ta.focus(); let ok = false; try { ok = document.execCommand('insertText', false, t); } catch (e) { ok = false; } if (!ok) { ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); } }
+function replaceRange(a, b, t, selA, selB) { const ta = $('cta'); ta.focus(); ta.setSelectionRange(a, b); insertText(t); if (selA != null) ta.setSelectionRange(selA, selB == null ? selA : selB); }
+let editT = 0;
+function onEdit() {
+  const ta = $('cta'), u = curUnit(), before = u.code; u.code = ta.value; store();
+  // breakpoints move with the lines when lines are added or removed above them
+  const dl = ta.value.split('\n').length - before.split('\n').length; if (dl !== 0 && breaks().length) { const at = ta.value.slice(0, ta.selectionStart).split('\n').length; proj.breaks = breaks().map((k) => { const [n, l] = k.split(':'); return n === u.name && +l > at - (dl > 0 ? dl : 0) ? n + ':' + Math.max(1, +l + dl) : k; }); }
+  CE.errLine = null; highlight(); caretInfo(); clearTimeout(editT); editT = setTimeout(() => { checkAll(); }, 450); popFor();
+}
+function lineInfo() { const ta = $('cta'), v = ta.value, s = ta.selectionStart, ls = v.lastIndexOf('\n', s - 1) + 1; let le = v.indexOf('\n', ta.selectionEnd); if (le < 0) le = v.length; return { v: v, s: s, ls: ls, le: le }; }
+function onKey(e) {
+  const ta = $('cta'), mod = e.metaKey || e.ctrlKey;
+  if (CE.pop) { if (e.key === 'ArrowDown') { e.preventDefault(); movePop(1); return; } if (e.key === 'ArrowUp') { e.preventDefault(); movePop(-1); return; } if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); acceptPop(); return; } if (e.key === 'Escape') { e.preventDefault(); closePop(); return; } }
+  if (e.key === 'F5' || (mod && e.key === 'Enter')) { e.preventDefault(); if (e.shiftKey) stopCode(); else if (CE.paused) stepP('run'); else runCode(); return; }
+  if (e.key === 'F9') { e.preventDefault(); toggleBreak(CE.line); return; } if (e.key === 'F10') { e.preventDefault(); stepP('over'); return; } if (e.key === 'F11') { e.preventDefault(); stepP(e.shiftKey ? 'out' : 'into'); return; }
+  if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); store(); say('Saved in this browser. Use File > Save to keep a file.'); return; }
+  if (mod && e.key.toLowerCase() === 'f') { e.preventDefault(); openFind(); return; }
+  if (mod && e.code === 'Space') { e.preventDefault(); popFor(true); return; }
+  if (mod && e.key === '/') { e.preventDefault(); toggleComment(); return; }
+  if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); const L = lineInfo(); replaceRange(L.le, L.le, '\n' + L.v.slice(L.ls, L.le)); return; }
+  if (e.key === 'Tab') {
+    e.preventDefault(); const L = lineInfo(), ta2 = ta;
+    if (ta2.selectionStart !== ta2.selectionEnd || e.shiftKey) {
+      const block = L.v.slice(L.ls, L.le), lines = block.split('\n'); const out = lines.map((l) => (e.shiftKey ? l.replace(/^ {1,4}/, '') : '    ' + l)).join('\n'); const a = ta2.selectionStart, b = ta2.selectionEnd;
+      replaceRange(L.ls, L.le, out); const d0 = e.shiftKey ? -Math.min(4, (lines[0].match(/^ */) || [''])[0].length) : 4; ta2.setSelectionRange(Math.max(L.ls, a + d0), L.ls + out.length - (b >= L.le ? 0 : 0)); return;
+    }
+    const col = ta2.selectionStart - L.ls; insertText(' '.repeat(4 - (col % 4))); return;
+  }
+  if (e.key === 'Enter' && !mod) {
+    const L = lineInfo(), before = L.v.slice(L.ls, ta.selectionStart); const ind = (before.match(/^ */) || [''])[0]; const more = /[:(\[{]\s*$/.test(before) && !/#/.test(before.replace(/(["']).*?\1/g, '')) ? '    ' : '';
+    const nxt = L.v[ta.selectionStart], pair = { '(': ')', '[': ']', '{': '}' }[before.trim().slice(-1)];
+    if (pair && nxt === pair && ta.selectionStart === ta.selectionEnd) { e.preventDefault(); const p = ta.selectionStart; insertText('\n' + ind + '    \n' + ind); ta.setSelectionRange(p + 1 + ind.length + 4, p + 1 + ind.length + 4); return; }
+    e.preventDefault(); insertText('\n' + ind + more); return;
+  }
+  if (e.key === 'Backspace' && ta.selectionStart === ta.selectionEnd && !mod) {
+    const L = lineInfo(), before = L.v.slice(L.ls, ta.selectionStart);
+    if (before.length && /^ +$/.test(before)) { e.preventDefault(); const k = before.length % 4 || 4; replaceRange(ta.selectionStart - k, ta.selectionStart, ''); return; }
+    const p = ta.selectionStart, pr = L.v[p - 1], nx = L.v[p]; if (pr && nx && { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'" }[pr] === nx) { e.preventDefault(); replaceRange(p - 1, p + 1, ''); return; }
+  }
+  if (!mod && !e.altKey && e.key.length === 1) {
+    const p = ta.selectionStart, nx = ta.value[p], sel = ta.selectionStart !== ta.selectionEnd;
+    if (')]}'.includes(e.key) && nx === e.key && !sel) { e.preventDefault(); ta.setSelectionRange(p + 1, p + 1); return; }
+    if ((e.key === '"' || e.key === "'") && !sel) { const pr = ta.value[p - 1]; if (nx === e.key) { e.preventDefault(); ta.setSelectionRange(p + 1, p + 1); return; } if (!/[\w"']/.test(pr || ' ') && (!nx || /[\s)\]},:]/.test(nx))) { e.preventDefault(); insertText(e.key + e.key); ta.setSelectionRange(p + 1, p + 1); return; } }
+    const close = { '(': ')', '[': ']', '{': '}' }[e.key];
+    if (close) { if (sel) { e.preventDefault(); const t = ta.value.slice(ta.selectionStart, ta.selectionEnd); const a = ta.selectionStart; insertText(e.key + t + close); ta.setSelectionRange(a + 1, a + 1 + t.length); return; } if (!nx || /[\s)\]},:]/.test(nx)) { e.preventDefault(); insertText(e.key + close); ta.setSelectionRange(p + 1, p + 1); return; } }
+  }
+}
+function toggleComment() {
+  const ta = $('cta'), L = lineInfo(), lines = L.v.slice(L.ls, L.le).split('\n'), all = lines.every((l) => !l.trim() || /^\s*#/.test(l));
+  const out = lines.map((l) => (!l.trim() ? l : all ? l.replace(/^(\s*)# ?/, '$1') : l.replace(/^(\s*)/, '$1# '))).join('\n'); const a = ta.selectionStart; replaceRange(L.ls, L.le, out); ta.setSelectionRange(L.ls, L.ls + out.length); void a;
+}
+function goTo(unitName, line) {
+  const u = unitByName(unitName) || units()[0]; if (!u) return; if (mode !== 'code') setMode('code'); buildCodeUI(); if (CE.unit !== u.id) { CE.unit = u.id; loadUnit(); }
+  const ta = $('cta'), v = ta.value.split('\n'); let pos = 0; for (let i = 0; i < Math.min(line - 1, v.length); i++) pos += v[i].length + 1; ta.focus(); ta.setSelectionRange(pos, pos + (v[line - 1] || '').length);
+  ta.scrollTop = Math.max(0, (line - 6) * 20); syncScroll(); caretInfo();
+}
+// ---------- autocomplete ----------
+function wordAt() { const ta = $('cta'), v = ta.value, p = ta.selectionStart; const m = /[A-Za-z_]\w*$/.exec(v.slice(Math.max(0, p - 60), p)); const w = m ? m[0] : ''; return { w: w, start: p - w.length, p: p, v: v }; }
+function inStringOrComment(p) { for (const [a, b, c] of CE.tokens) if (p > a && p <= b && (c === 'com' || c === 'str')) { const t = $('cta').value.slice(a, b); return !(c === 'str' && /^[fF]/.test(t) && false); } return false; }
+function userNames(v) {
+  const o = new Set(); let m; const re = /^[ \t]*(?:def|class)[ \t]+([A-Za-z_]\w*)|^[ \t]*([A-Za-z_]\w*)[ \t]*(?::[^=\n]+)?=(?!=)|\bfor[ \t]+([A-Za-z_]\w*)|\bas[ \t]+([A-Za-z_]\w*)|^[ \t]*import[ \t]+([A-Za-z_]\w*)|^[ \t]*from[ \t]+\w+[ \t]+import[ \t]+(.+)$/gm;
+  while ((m = re.exec(v))) { if (m[6]) m[6].split(',').forEach((x) => o.add(x.trim().split(/\s+as\s+/).pop())); else o.add(m[1] || m[2] || m[3] || m[4] || m[5]); }
+  const pr = /def[ \t]+\w+\(([^)]*)\)/g; while ((m = pr.exec(v))) m[1].split(',').forEach((x) => { const n = x.replace(/[*:=].*$/, '').replace(/\*/g, '').trim(); if (n) o.add(n); });
+  return Array.from(o).filter(Boolean);
+}
+function allUserNames() { const o = new Set(); units().forEach((u) => userNames(u.code).forEach((x) => o.add(x))); return Array.from(o); }
+function sigOf(name) { const re = new RegExp('^[ \\t]*def[ \\t]+' + name + '\\(([^)]*)\\)', 'm'); for (const u of units()) { const m = re.exec(u.code); if (m) return '(' + m[1] + ')'; } return ''; }
+function popFor(force) {
+  const ta = $('cta'); if (ta.selectionStart !== ta.selectionEnd) return closePop();
+  const { w, start, p, v } = wordAt(); if (inStringOrComment(p)) return closePop();
+  const before = v.slice(0, start), line = before.slice(before.lastIndexOf('\n') + 1), last = before.slice(-1);
+  let items = [];
+  const add = (label, kind, detail, ins) => items.push({ label: label, kind: kind, detail: detail || '', ins: ins || label });
+  const imp = /^[ \t]*(?:import|from)[ \t]+(\w*)$/.exec(line + w), frm = /^[ \t]*from[ \t]+(\w+)[ \t]+import[ \t]+(?:[\w, ]*,[ \t]*)?$/.exec(line);
+  if (last === '.' && !/^\s*(from|import)\b/.test(line)) {
+    const m = /([A-Za-z_][\w]*)((?:\.[A-Za-z_]\w*)*)\.$/.exec(before); if (!m) return closePop(); const root = m[1], chain = m[2];
+    const nd = nodeIdents().find((x) => x.ident === root);
+    if (!chain && root === 'app') Object.keys(APP_MEMBERS).forEach((k) => add(k, /^(say|emit|on|after|every|node|create|stop|beep)$/.test(k) ? 'fn' : 'prop', APP_MEMBERS[k]));
+    else if (!chain && root === 'vars') { Object.keys(proj.vars || {}).forEach((k) => add(k, 'prop', 'variable')); add('keys', 'fn', ''); }
+    else if (!chain && MOD_MEMBERS[root]) MOD_MEMBERS[root].forEach((k) => add(k, /^[A-Z_]+$/.test(k) || /^(pi|e|tau|inf|nan)$/.test(k) ? 'const' : 'fn', root));
+    else if (root === 'self' && !chain) { const seen = new Set(); let mm; const re = /self\.([A-Za-z_]\w*)\s*(?:[+\-*\/]?=(?!=)|:)/g; while ((mm = re.exec(v))) seen.add(mm[1]); const dm = /^[ \t]+def[ \t]+([A-Za-z_]\w*)\(self/gm; while ((mm = dm.exec(v))) seen.add(mm[1]); seen.forEach((k) => add(k, 'prop', 'self')); }
+    else if (nd && (!chain || /^\.(parent|children)$/.test(chain) || true)) {
+      const T = TYPES[nd.n.type]; Object.keys(NODE_METHODS).forEach((k) => add(k, 'fn', NODE_METHODS[k])); Object.keys(T.props || {}).filter((k) => !/^(pos|dim|anchor|free)$/.test(k)).forEach((k) => add(k, 'prop', T.name)); NODE_ALWAYS.forEach((k) => { if (!items.some((i) => i.label === k)) add(k, 'prop', ''); });
+    } else { ['str', 'list', 'dict', 'set'].forEach((t) => (RPL ? RPL.methodNames[t] : []).forEach((k) => { if (!items.some((i) => i.label === k)) add(k, 'fn', t); })); }
+  } else if (frm) { (MOD_MEMBERS[frm[1]] || []).forEach((k) => add(k, 'fn', frm[1])); const um = unitByName(frm[1]); if (um) userNames(um.code).forEach((k) => add(k, 'prop', um.name)); }
+  else if (imp) { Object.keys(MOD_MEMBERS).filter((k) => !/^(storage)$/.test(k)).forEach((k) => add(k, 'mod', 'module')); units().slice(1).forEach((u) => add(u.name, 'mod', 'your unit')); }
+  else {
+    if (!w && !force) return closePop();
+    KW_SET.forEach((k) => add(k, 'kw', 'keyword')); BI_SET.forEach((k) => { if (!/^[A-Z]/.test(k) || /^(Exception|ValueError|TypeError|KeyError|IndexError|RuntimeError)$/.test(k)) add(k, 'fn', 'built-in'); });
+    allUserNames().forEach((k) => add(k, 'prop', 'in your code' + (sigOf(k) ? ' ' + sigOf(k) : ''))); nodeIdents().forEach((x) => add(x.ident, 'node', TYPES[x.n.type].name)); APP_NAMES.forEach((k) => add(k, 'app', 'app'));
+  }
+  const q = w.toLowerCase(), seen = new Set();
+  items = items.filter((i) => { if (seen.has(i.label)) return false; seen.add(i.label); const l = i.label.toLowerCase(); return !q || l.startsWith(q) || (q.length > 1 && l.includes(q)); }).sort((a, b) => { const as = a.label.toLowerCase().startsWith(q) ? 0 : 1, bs = b.label.toLowerCase().startsWith(q) ? 0 : 1; return as - bs || a.label.length - b.label.length || a.label.localeCompare(b.label); }).slice(0, 14);
+  if (!items.length || (items.length === 1 && items[0].label === w)) return closePop();
+  showPop(items, start, w);
+}
+const KIND_ICON = { kw: 'k', fn: 'ƒ', prop: 'p', node: 'o', app: 'a', mod: 'm', const: 'c' };
+function showPop(items, start, w) {
+  const pop = $('cpop'), ta = $('cta'); pop.textContent = '';
+  items.forEach((it, i) => { const r = el('div', 'pi' + (i === 0 ? ' on' : ''), '<i class="k-' + it.kind + '">' + (KIND_ICON[it.kind] || '·') + '</i><b>' + esc(it.label) + '</b><em>' + esc(it.detail) + '</em>'); r.addEventListener('mousedown', (e) => { e.preventDefault(); CE.pop.i = i; acceptPop(); }); pop.appendChild(r); });
+  CE.pop = { items: items, i: 0, start: start, w: w };
+  const v = ta.value.slice(0, start), ln = v.split('\n'), row = ln.length - 1, col = ln[row].length, cw = charW();
+  pop.hidden = false; const ed = $('cedit').getBoundingClientRect(); const x = 14 + col * cw - ta.scrollLeft, y = 14 + (row + 1) * 20 - ta.scrollTop;
+  pop.style.left = Math.max(4, Math.min(x + 52, ed.width - 290)) + 'px'; pop.style.top = Math.min(y + 2, ed.height - 40) + 'px'; if (y > ed.height - 260) pop.style.top = Math.max(4, y - 20 - pop.offsetHeight) + 'px';
+}
+let CW = 0; function charW() { if (CW) return CW; const s = el('span', '', 'mmmmmmmmmm'); s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:13px/20px ui-monospace,Menlo,Consolas,monospace'; document.body.appendChild(s); CW = s.getBoundingClientRect().width / 10 || 7.8; s.remove(); return CW; }
+function closePop() { CE.pop = null; const p = $('cpop'); if (p) p.hidden = true; }
+function movePop(d) { const P = CE.pop; if (!P) return; P.i = (P.i + d + P.items.length) % P.items.length; [...$('cpop').children].forEach((c, i) => c.classList.toggle('on', i === P.i)); const c = $('cpop').children[P.i]; if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest' }); }
+function acceptPop() { const P = CE.pop; if (!P) return; const it = P.items[P.i], ta = $('cta'); const end = ta.selectionStart; let ins = it.ins; if (it.kind === 'fn' && !/^[A-Z]/.test(it.label) && !/^\s*(import|from)\b/.test(ta.value.slice(ta.value.lastIndexOf('\n', P.start) + 1, P.start))) ins += '()'; closePop(); replaceRange(P.start, end, ins); if (ins.endsWith('()')) { const p = P.start + ins.length - 1; ta.setSelectionRange(p, p); } }
+// ---------- find and replace ----------
+function openFind() { const f = $('cfind'); f.hidden = false; const ta = $('cta'); const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd); if (sel && !sel.includes('\n')) $('cfq').value = sel; $('cfq').focus(); $('cfq').select(); findNext(false); }
+function closeFind() { $('cfind').hidden = true; $('cta').focus(); }
+function findNext(advance, back) {
+  const ta = $('cta'), q = $('cfq').value, v = ta.value; if (!q) { $('cfc').textContent = ''; return; }
+  const idx = []; let i = -1; while ((i = v.indexOf(q, i + 1)) >= 0) idx.push(i); $('cfc').textContent = idx.length + (idx.length === 1 ? ' match' : ' matches'); if (!idx.length) return;
+  const from = advance ? (back ? ta.selectionStart - 1 : ta.selectionEnd) : ta.selectionStart; let pick = back ? [...idx].reverse().find((x) => x < from) : idx.find((x) => x >= from); if (pick == null) pick = back ? idx[idx.length - 1] : idx[0];
+  ta.setSelectionRange(pick, pick + q.length); const line = v.slice(0, pick).split('\n').length; if ((line - 1) * 20 < ta.scrollTop || line * 20 > ta.scrollTop + ta.clientHeight - 20) ta.scrollTop = Math.max(0, (line - 5) * 20); syncScroll(); caretInfo();
+}
+function replaceOne() { const ta = $('cta'), q = $('cfq').value; if (!q) return; if (ta.value.slice(ta.selectionStart, ta.selectionEnd) === q) replaceRange(ta.selectionStart, ta.selectionEnd, $('cfr').value); findNext(true); }
+function replaceAll() { const ta = $('cta'), q = $('cfq').value; if (!q) return; const n = ta.value.split(q).length - 1; replaceRange(0, ta.value.length, ta.value.split(q).join($('cfr').value)); $('cfc').textContent = n + ' replaced'; }
+// ---------- checking while you type ----------
+function checkAll() {
+  if (!RPL) return; const probs = [], known = APP_NAMES.concat(nodeIdents().map((x) => x.ident));
+  units().forEach((u) => {
+    let ast = null; try { ast = RPL.parse(u.code); } catch (e) { if (e && e.rpSyntax) probs.push({ unit: u.name, line: e.line, col: e.col, kind: 'error', message: 'SyntaxError: ' + e.message }); else throw e; }
+    if (ast) RPL.lint(ast, known).forEach((w) => probs.push({ unit: u.name, line: w.line, kind: 'warning', message: w.message }));
+  });
+  CE.problems = probs; const n = probs.length; const b = $('cpn'); if (b) { b.textContent = n; b.className = probs.some((p) => p.kind === 'error') ? 'bad' : n ? 'warn' : ''; }
+  highlight(); if (CE.bottom === 'problems') drawBottom();
+}
+// ---------- the console ----------
+function conLine(kind, text, loc, nolog) {
+  let e = null; if (!nolog) { CE.log = CE.log || []; e = { k: kind, t: text, loc: loc }; CE.log.push(e); if (CE.log.length > 1500) CE.log.shift(); }
+  const out = $('cout'); if (!out || CE.bottom !== 'console') return { e: e };
+  const stick = out.scrollTop + out.clientHeight >= out.scrollHeight - 24;
+  const d = el('div', 'cl ' + kind); if (loc) { d.classList.add('go'); d.addEventListener('click', () => goTo(loc.file, loc.line)); d.title = 'Jump to ' + loc.file + ', line ' + loc.line; } d.textContent = text; out.appendChild(d);
+  while (out.children.length > 1500) out.removeChild(out.firstChild); if (stick) out.scrollTop = out.scrollHeight; return { d: d, e: e };
+}
+function conWrite(text, kind) {
+  const parts = String(text).split('\n'), out = $('cout');
+  parts.forEach((p, i) => {
+    if (i === parts.length - 1 && p === '') { CE.cur = null; return; }
+    if (!CE.cur) CE.cur = conLine(kind === 'err' ? 'err' : 'out', ''); const c = CE.cur; if (c.e) c.e.t += p; if (c.d) c.d.textContent += p; if (i < parts.length - 1) CE.cur = null;
+  });
+  if (out && CE.bottom === 'console') out.scrollTop = out.scrollHeight;
+}
+function conFault(info) {
+  CE.cur = null; if (CE.bottom !== 'console') { CE.bottom = 'console'; drawBottom(); }
+  const first = info.text.split('\n'); first.forEach((ln, i) => { const m = /^\s*File "([^"]+)", line (\d+)/.exec(ln); conLine(i === first.length - 1 ? 'err bold' : 'err', ln, m ? { file: m[1], line: +m[2] } : null); });
+  if (info.file && info.line) { CE.errLine = { file: info.file, line: info.line }; if (mode === 'code') highlight(); }
+}
+function drawBottom() {
+  [...$('cbtabs').children].forEach((b) => { if (b.dataset.b) b.classList.toggle('on', b.dataset.b === CE.bottom); });
+  const out = $('cout'); $('cin').hidden = CE.bottom === 'problems' && false; clearInterval(CE.liveT);
+  if (CE.bottom === 'console') { out.className = ''; out.textContent = ''; CE.cur = null; (CE.log || []).forEach((l) => conLine(l.k, l.t, l.loc, true)); out.scrollTop = out.scrollHeight; return; }
+  CE.log = CE.log || []; out.className = 'panel2';
+  if (CE.bottom === 'problems') {
+    out.textContent = ''; if (!CE.problems.length) { out.appendChild(el('p', 'note', 'No problems found. Nice!')); return; }
+    CE.problems.forEach((p) => { const r = el('div', 'pr ' + p.kind, '<i></i><b>' + esc(p.message) + '</b><em>' + esc(p.unit) + '.py : line ' + p.line + '</em>'); r.addEventListener('click', () => goTo(p.unit, p.line)); out.appendChild(r); }); return;
+  }
+  if (CE.bottom === 'vars') { drawVars(); CE.liveT = setInterval(() => { if (CE.bottom === 'vars' && !CE.paused) drawVars(); }, 700); }
+}
+function drawVars() {
+  const out = $('cout'); if (CE.bottom !== 'vars') return; const ip = CE.running && CE.running.ripple(); out.textContent = '';
+  if (!ip) { out.appendChild(el('p', 'note', 'Run the app (F5) to watch its variables here. Click a line number in the editor to set a breakpoint, and the app will stop there.')); return; }
+  if (CE.paused) { const st = el('div', 'stk', '<b>Paused</b> in ' + esc(CE.paused.file) + ', line ' + CE.paused.line); out.appendChild(st); CE.paused.stack.slice().reverse().forEach((f) => { const r = el('div', 'pr', '<i></i><b>' + esc(f.fn) + '</b><em>' + esc(f.file) + '.py : line ' + f.line + '</em>'); r.addEventListener('click', () => goTo(f.file, f.line)); out.appendChild(r); }); }
+  const vs = ip.scopeVars(CE.paused ? CE.paused.scope : null); if (!vs.length) { out.appendChild(el('p', 'note', 'No variables yet.')); return; }
+  const t = el('table', 'vt', '<tr><th>Name</th><th>Value</th><th>Type</th></tr>'); vs.forEach((v) => { const r = el('tr', v.scope); r.innerHTML = '<td>' + esc(v.name) + '</td><td>' + esc(v.value) + '</td><td>' + esc(v.type) + '</td>'; t.appendChild(r); }); out.appendChild(t);
+}
+function onConsoleKey(e) {
+  const inp = $('cinput');
+  if (e.key === 'ArrowUp') { e.preventDefault(); if (CE.hi > 0) CE.hi--; inp.value = CE.hist[CE.hi] || ''; return; } if (e.key === 'ArrowDown') { e.preventDefault(); if (CE.hi < CE.hist.length) CE.hi++; inp.value = CE.hist[CE.hi] || ''; return; }
+  if (e.key !== 'Enter') return; const src = inp.value; inp.value = '';
+  if (CE.askResolve) { const r = CE.askResolve; CE.askResolve = null; inp.placeholder = CE.askHold; conLine('in', src); r(src); return; }
+  if (!src.trim()) return; CE.hist.push(src); CE.hi = CE.hist.length; CE.bottom = 'console'; drawBottom(); conLine('in', '›  ' + src);
+  let ip = CE.running && CE.running.ripple(), scope;
+  if (ip) { if (CE.paused) scope = CE.paused.scope; } else { if (!CE.repl) { const R = OmiRipple(); CE.repl = new R.Interp({ out: (t, k) => conWrite(t, k), error: (i) => conFault(i) }); CE.replR = R; } ip = CE.repl; }
+  let p; try { p = ip.evalLine(src, scope); } catch (x) { const i = ip.formatError(x); conLine('err', i ? i.text : String(x)); return; }
+  p.then((r) => { if (r && r.text != null) conLine('res', r.text); if (CE.paused) drawVars(); }, (x) => { const i = ip.formatError(x); if (i) conLine('err', i.text); });
+}
+// ---------- running, stopping, stepping ----------
+function appOpts(extra) {
+  return Object.assign({
+    print: (t, k) => conWrite(t, k), fault: (i) => { conFault(i); }, say: (m) => codeSay(m), error: (e) => { conLine('err', 'Oops: ' + e.message); codeSay('Oops: ' + e.message); },
+    ask: (p) => new Promise((ok) => { if (mode !== 'code') { ok(window.prompt(p) || ''); return; } CE.bottom = 'console'; drawBottom(); conLine('out', p); CE.askHold = $('cinput').placeholder; $('cinput').placeholder = 'The app asks: ' + p; $('cinput').focus(); CE.askResolve = ok; })
+  }, extra || {});
+}
+function codeSay(m) { const t = $('ctoast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(codeSay.t); codeSay.t = setTimeout(() => t.classList.remove('on'), 2600); }
+function fitPreview() { const s = $('cscreen'), box = $('cstage'); if (!s || !box || box.offsetParent === null) return; const w = $('cprev').clientWidth - 16; if (w < 40) return; const sc = w / DW; box.style.width = w + 'px'; box.style.height = Math.round(DH * sc) + 'px'; s.style.transform = 'scale(' + sc + ')'; }
+function drawCodePreview() { if (CE.running || !CE.built) return; const s = $('cscreen'); fitPreview(); OmiRT(runCopy(), s, { design: true, say: () => { }, error: () => { } }); }
+function runCode() {
+  if (!RPL) { say('The Ripple language did not load.'); return; }
+  checkAll(); const errs = CE.problems.filter((p) => p.kind === 'error');
+  if (errs.length) { CE.bottom = 'problems'; drawBottom(); goTo(errs[0].unit, errs[0].line); say('Fix the error first: ' + errs[0].message); return; }
+  stopCode(true); closeTest(); stopMini(true); CE.errLine = null; CE.log = []; CE.cur = null; CE.bottom = 'console'; drawBottom(); conLine('info', '— Running ' + (proj.name || 'app') + ' —');
+  fitPreview(); const s = $('cscreen'); $('cst').textContent = 'Running'; $('cstop').disabled = false; $('crun').classList.add('on');
+  CE.running = OmiRT(runCopy(), s, appOpts({ debug: { breakpoints: breaks() }, onPause: onPause, stopped: () => { conLine('info', '— The app stopped itself —'); stopCode(true); } }));
+}
+function stopCode(quiet) {
+  if (CE.running) { CE.running.stop(); CE.running = null; if (!quiet) conLine('info', '— Stopped —'); }
+  CE.paused = null; if (CE.askResolve) { CE.askResolve(''); CE.askResolve = null; if ($('cinput')) $('cinput').placeholder = CE.askHold || ''; }
+  if (!CE.built) return; $('cst').textContent = 'Not running'; $('cstop').disabled = true; $('crun').classList.remove('on'); setDbgButtons(false); if (!quiet) { drawCodePreview(); highlight(); }
+}
+function onPause(p) {
+  CE.paused = p; setDbgButtons(true); $('cst').textContent = 'Paused'; if (mode !== 'code') setMode('code'); goTo(p.file, p.line); CE.bottom = 'vars'; drawBottom(); highlight();
+}
+function stepP(m) { const p = CE.paused; if (!p) return; CE.paused = null; setDbgButtons(false); $('cst').textContent = 'Running'; p.resume(m); highlight(); }
+function setDbgButtons(on) { ['ccont', 'cover', 'cinto', 'cout2'].forEach((i) => { if ($(i)) $(i).disabled = !on; }); }
+// ---------- the left panel in the Code workspace: snippets, objects, reference ----------
+const SNIPPETS = [
+  ['When a button is clicked', 'def Button_clicked():\n    Label.text = "You clicked me!"\n'], ['When text changes', 'def Input_changed(value):\n    Label.text = "You typed: " + value\n'],
+  ['Count up (global)', 'count = 0\n\ndef Button_clicked():\n    global count\n    count += 1\n    Label.text = str(count)\n'], ['If / elif / else', 'if score > 90:\n    grade = "A"\nelif score > 80:\n    grade = "B"\nelse:\n    grade = "C"\n'],
+  ['For loop', 'for i in range(5):\n    print(i)\n'], ['While loop', 'n = 0\nwhile n < 3:\n    print(n)\n    n += 1\n'], ['Function', 'def greet(name, punctuation="!"):\n    return "Hello, " + name + punctuation\n'],
+  ['Class', 'class Player:\n    def __init__(self, name):\n        self.name = name\n        self.score = 0\n\n    def add(self, points):\n        self.score += points\n        return self.score\n'], ['Try / except', 'try:\n    n = int(Input.value)\nexcept ValueError:\n    say("Please type a number")\n'],
+  ['List comprehension', 'squares = [x * x for x in range(10) if x % 2 == 0]\n'], ['Dictionary', 'ages = {"Ann": 31, "Bo": 27}\nfor name, age in ages.items():\n    print(f"{name} is {age}")\n'], ['f-string', 'name = "Ada"\nprint(f"Hello {name}, 2 + 2 = {2 + 2}")\n'],
+  ['Repeat every second', 'def tick():\n    Label.text = str(int(Label.text) + 1)\n\nevery(1, tick)\n'], ['Do something later', 'def later():\n    say("Time is up!")\n\nafter(3, later)\n'], ['Wait (sleep)', 'def Button_clicked():\n    Label.text = "Wait..."\n    sleep(2)\n    Label.text = "Done!"\n'],
+  ['Make a component', 'item = Box.add("label", text="New!", size=20)\n'], ['Save and load', 'storage.set("name", "Ada")\nname = storage.get("name", "nobody")\n'], ['Send a signal', 'emit("go", 42)\n\ndef on_signal_go(value):\n    print("got", value)\n'],
+  ['Get data from the web', 'def Button_clicked():\n    r = http.get("https://api.github.com/zen")\n    Label.text = r.text\n'], ['Random number', 'import random\nn = random.randint(1, 6)\n'], ['Key pressed', 'def on_key(key):\n    if key == "ArrowUp":\n        Label.text = "Up!"\n']
+];
+const REFERENCE = [
+  ['Language', [['Variables', 'x = 5\nname = "Ada"\nok = True\nnothing = None\n'], ['Lists', 'fruits = ["apple", "kiwi"]\nfruits.append("fig")\nprint(fruits[0], len(fruits), fruits[-1])\n'], ['Dictionaries', 'd = {"a": 1}\nd["b"] = 2\nprint(d.get("c", 0), list(d.keys()))\n'], ['Slices', 's = "hello"\nprint(s[1:3], s[::-1], s[-2:])\n'], ['Lambda and sorting', 'words = ["pear", "fig", "apple"]\nprint(sorted(words, key=len))\nprint(list(map(lambda w: w.upper(), words)))\n'], ['Unpacking', 'a, b = 1, 2\nfirst, *rest = [1, 2, 3]\n'], ['Inheritance', 'class Dog(Animal):\n    def speak(self):\n        return super().speak() + " Woof!"\n'], ['Raise an error', 'if x < 0:\n    raise ValueError("x must be positive")\n'], ['import another unit', 'import helpers\nfrom helpers import hello\n']]],
+  ['Objects (your components)', [['Read and set properties', 'Title.text = "Hi"\nTitle.color = "#ef4444"\nprint(Input.value)\n'], ['Move and resize', 'Box.move(40, 80)\nBox.resize(300, 120)\nBox.x = 100\n'], ['Show / hide', 'Panel.hide()\nPanel.show()\nPanel.visible = False\n'], ['Events by name', 'def Button_clicked():   # Name_event\n    pass\n'], ['Events with on()', '@Button.on("clicked")\ndef pressed():\n    pass\n\nSlider.on("changed", lambda v: print(v))\n'], ['Find a component', 'btn = app.node("Button")\nprint(btn.type, btn.name)\n'], ['Make components while running', 'row = List.add("label", text="Item", size=18)\nrow.remove()\n']]],
+  ['App', [['Messages', 'say("Hello!")\n'], ['Variables shared with blocks', 'vars.score = 10\nprint(vars["score"])\n'], ['Signals', 'emit("go", 1)\napp.on("go", lambda v: print(v))\n'], ['Timers', 'every(1, tick)\nafter(5, finish)\n'], ['Storage', 'storage.set("k", [1, 2])\nprint(storage.get("k"))\n'], ['Web requests', 'r = http.get("https://example.com/data.json")\nprint(r.status, r.json())\n'], ['Beep', 'app.beep(660)\n']]],
+  ['Modules', [['math', 'import math\nprint(math.sqrt(16), math.pi, math.floor(2.7))\n'], ['random', 'import random\nrandom.choice(["a", "b"])\nrandom.randint(1, 10)\n'], ['json', 'import json\ntext = json.dumps({"a": [1, 2]}, indent=2)\ndata = json.loads(text)\n'], ['re', 'import re\nm = re.search(r"(\\d+)", "room 42")\nprint(m.group(1))\n'], ['time and datetime', 'import time\nfrom datetime import datetime\nprint(datetime.now().strftime("%H:%M"))\n']]]
+];
+function drawCodeBox() {
+  const p = $('tbody'), keep = p.scrollTop, q = $('q').value.trim().toLowerCase(); p.textContent = ''; $('tbtitle').textContent = 'Code'; $('q').placeholder = 'Search snippets and help...';
+  const sel0 = catSel.code, sec = (t) => p.appendChild(el('h3', 'sec static', esc(t)));
+  const card = (title, sub, code) => { const b = el('button', 'snip', '<b>' + esc(title) + '</b>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '<pre>' + esc(code.trim().split('\n').slice(0, 3).join('\n')) + '</pre>'); b.type = 'button'; b.title = 'Click to put this into your code'; b.addEventListener('click', () => insertSnippet(code)); p.appendChild(b); };
+  if (sel0 === 'snip' || q) { if (!q) sec('Snippets'); SNIPPETS.filter((s) => !q || (s[0] + s[1]).toLowerCase().includes(q)).forEach((s) => card(s[0], '', s[1])); }
+  if (sel0 === 'ref' || q) REFERENCE.forEach(([t, items]) => { const m = items.filter((s) => !q || (s[0] + s[1]).toLowerCase().includes(q)); if (!m.length) return; sec(t); m.forEach((s) => card(s[0], '', s[1])); });
+  if (sel0 === 'obj' && !q) {
+    sec('Your components'); p.appendChild(el('p', 'note modnote', 'Click a name to put it in your code. Use the arrow to see what it can do.'));
+    nodeIdents().forEach((x) => {
+      const T = TYPES[x.n.type], row = el('div', 'orow'), b = el('button', 'obtn', '<span class="ci">' + ic(T.icon) + '</span><b>' + esc(x.ident) + '</b><em>' + esc(T.name) + '</em>'); b.type = 'button'; b.addEventListener('click', () => { insertText(x.ident); select(x.id); }); row.appendChild(b);
+      const sub = el('div', 'osub'); sub.hidden = !CE.open || CE.open !== x.id; const tg = el('button', 'otg', ic(sub.hidden ? 'chevR' : 'chevD')); tg.type = 'button'; tg.addEventListener('click', () => { CE.open = CE.open === x.id ? null : x.id; drawCodeBox(); }); row.insertBefore(tg, b);
+      if (!sub.hidden) { Object.keys(T.props || {}).filter((k) => !/^(pos|dim|anchor|free)$/.test(k)).concat(NODE_ALWAYS.slice(0, 4)).forEach((k) => { const c = el('button', 'ochip', esc(k)); c.type = 'button'; c.addEventListener('click', () => insertText(x.ident + '.' + k)); sub.appendChild(c); }); Object.keys(NODE_METHODS).forEach((k) => { const c = el('button', 'ochip fn', esc(k) + '()'); c.type = 'button'; c.addEventListener('click', () => insertText(x.ident + '.' + k + '()')); sub.appendChild(c); }); }
+      p.appendChild(row); p.appendChild(sub);
+    });
+  }
+  p.scrollTop = keep;
+}
+function insertSnippet(code) { if (mode !== 'code') return; const ta = $('cta'), L = lineInfo(), ind = (L.v.slice(L.ls, ta.selectionStart).match(/^ */) || [''])[0]; const text = code.replace(/\n$/, '').split('\n').map((l, i) => (i ? ind + l : l)).join('\n'); insertText(text + '\n'); }
+// ---------- from the Properties panel: write code for an event ----------
+function eventStub(n, ev) { const id = identOfName(n.name), arg = { changed: 'value', submitted: 'value', toggled: 'checked' }[ev] || ''; return 'def ' + id + '_' + ev + '(' + arg + '):\n    pass\n'; }
+function writeHandler(nodeId, ev) {
+  const n = nodeOf(nodeId); if (!n) return; const fname = identOfName(n.name) + '_' + ev;
+  ensureUnit(); const re = new RegExp('^def[ \\t]+' + fname + '\\(', 'm'); const hit = units().find((u) => re.test(u.code));
+  if (hit) { const line = hit.code.slice(0, hit.code.search(re)).split('\n').length; if (mode !== 'code') setMode('code'); goTo(hit.name, line); return; }
+  const u = units()[0]; u.code = u.code.replace(/\s*$/, '') + '\n\n\n' + eventStub(n, ev); store(); if (mode !== 'code') setMode('code'); CE.unit = u.id; loadUnit();
+  const lines = u.code.split('\n').length; goTo(u.name, lines - 1); const ta = $('cta'); const L = lineInfo(); void L; ta.setSelectionRange(ta.value.length - 1, ta.value.length - 1);
+}
+function drawCode() {
+  buildCodeUI(); ensureUnit(); const u = curUnit(), ta = $('cta'); if (ta.value !== u.code) ta.value = u.code; drawTabs(); highlight(); checkAll(); drawBottom(); $('cprev').hidden = !CE.side; $('csp2').hidden = !CE.side;
+  requestAnimationFrame(() => { fitPreview(); drawCodePreview(); syncScroll(); });
+}
+
 /* ---- 30-shell.js ---- */
 /* Omicron editor, part 6: the shell behaviour. Panel layout (resize, hide, one saved layout per workspace), Design / Logic switching, the menus, the live preview, Test mode, files and samples. */
 // ---------- panel layout: each workspace remembers its own widths and which panels are open ----------
-const LAYOUT_DEFAULT = { design: { tw: 292, rw: 330, to: true, ro: true }, logic: { tw: 330, rw: 300, to: true, ro: true } };
+const LAYOUT_DEFAULT = { design: { tw: 292, rw: 330, to: true, ro: true }, logic: { tw: 330, rw: 300, to: true, ro: true }, code: { tw: 300, rw: 330, to: true, ro: true } };
 let LAYOUT = clone(LAYOUT_DEFAULT);
-try { const s = JSON.parse(localStorage.getItem('omicron_layout_v2') || 'null'); if (s) ['design', 'logic'].forEach((k) => { if (s[k]) LAYOUT[k] = Object.assign({}, LAYOUT_DEFAULT[k], s[k]); }); } catch (e) { }
+try { const s = JSON.parse(localStorage.getItem('omicron_layout_v2') || 'null'); if (s) ['design', 'logic', 'code'].forEach((k) => { if (s[k]) LAYOUT[k] = Object.assign({}, LAYOUT_DEFAULT[k], s[k]); }); } catch (e) { }
 const saveLayout = () => { try { localStorage.setItem('omicron_layout_v2', JSON.stringify(LAYOUT)); } catch (e) { } };
 function applyLayout() {
   const L = LAYOUT[mode], m = $('main');
@@ -1269,17 +3094,17 @@ function togglePanel(k) { const L = LAYOUT[mode]; L[k] = !L[k]; applyLayout(); s
 
 // ---------- Design / Logic: the same shell, different contents. Nothing is reloaded, the project stays as it is ----------
 function setMode(m) {
-  if (m === mode) return; mode = m; app.dataset.mode = m;
-  $('wsDesign').hidden = m !== 'design'; $('wsLogic').hidden = m !== 'logic';
+  if (m === mode) return; if (mode === 'code') stopCode(true); mode = m; app.dataset.mode = m;
+  $('wsDesign').hidden = m !== 'design'; $('wsLogic').hidden = m !== 'logic'; $('wsCode').hidden = m !== 'code';
   [...$('modes').children].forEach((b) => b.classList.toggle('on', b.dataset.m === m));
   $('q').value = ''; applyLayout(); drawCats(); drawToolbox(); drawPane();
-  if (m === 'design') { drawDesign(); applyZoom(); } else { drawScript(); drawMini(); }
+  if (m === 'design') { drawDesign(); applyZoom(); } else if (m === 'code') drawCode(); else { drawScript(); drawMini(); }
   try { localStorage.setItem('omicron_mode', m); } catch (e) { }
 }
 $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
 
-function renderAll() { drawCats(); drawToolbox(); drawPane(); if (mode === 'design') { drawDesign(); applyZoom(); } else { drawScript(); drawMini(); } }
-function changed(full) { store(); snap(); stopMini(true); if (mode === 'design') drawDesign(); drawPane(); if (full !== false) { drawToolbox(); if (mode === 'logic') drawScript(); } drawMini(); }
+function renderAll() { drawCats(); drawToolbox(); drawPane(); if (mode === 'design') { drawDesign(); applyZoom(); } else if (mode === 'code') { stopCode(true); drawCode(); } else { drawScript(); drawMini(); } }
+function changed(full) { store(); snap(); stopMini(true); if (mode === 'design') drawDesign(); drawPane(); if (full !== false) { drawToolbox(); if (mode === 'logic') drawScript(); } drawMini(); if (mode === 'code') drawCodePreview(); }
 $('pname').addEventListener('input', (e) => { proj.name = e.target.value; store(); });
 
 // ---------- the live preview in Logic, and Test mode ----------
@@ -1291,7 +3116,7 @@ function drawMini() {
 }
 function startMini() {
   stopMini(true); const s = $('mscreen'); $('mini').classList.add('open'); if (!miniOpen) toggleMini();
-  mini = OmiRT(clone(proj), s, { say: (m) => miniSay(m), error: (e) => miniSay('Oops: ' + e.message), stopped: () => stopMini() });
+  mini = OmiRT(runCopy(), s, appOpts({ say: (m) => miniSay(m), error: (e) => miniSay('Oops: ' + e.message), fault: (i) => { conFault(i); miniSay('Oops: ' + (i.message || i.type)); }, stopped: () => stopMini() }));
   $('mflag').classList.add('on'); $('mst').textContent = 'Running';
 }
 function stopMini(quiet) { if (mini) { mini.stop(); mini = null; } $('mflag').classList.remove('on'); $('mst').textContent = 'Not running'; if (!quiet) drawMini(); }
@@ -1301,8 +3126,8 @@ $('mflag').addEventListener('click', startMini); $('mstop').addEventListener('cl
 
 /* Test mode: the app fills the whole window and adapts to its size, like it will when it is really used. */
 function openTest() {
-  closeTest(); stopMini(true); $('testmode').hidden = false; const root = $('troot'); root.textContent = '';
-  test = { rt: OmiRT(clone(proj), root, { say: (m) => say(m), error: (e) => say('Oops: ' + e.message), stopped: () => say('The app stopped') }) };
+  closeTest(); stopMini(true); stopCode(true); $('testmode').hidden = false; const root = $('troot'); root.textContent = '';
+  test = { rt: OmiRT(runCopy(), root, appOpts({ say: (m) => say(m), error: (e) => say('Oops: ' + e.message), fault: (i) => { conFault(i); say('Oops: ' + (i.message || i.type) + ' (see the Console in Code)'); }, stopped: () => say('The app stopped') })) };
   const rep = () => { $('tsize').textContent = root.clientWidth + ' × ' + root.clientHeight + ' px'; }; rep();
   if (window.ResizeObserver) { test.ro = new ResizeObserver(rep); test.ro.observe(root); }
   const sc = proj.nodes[0]; root.style.background = (sc.props && sc.props.bg) || '#fff';
@@ -1337,10 +3162,10 @@ function showMenu(btn, items, cls) {
   app.appendChild(m); const r = btn.getBoundingClientRect(); m.style.top = r.bottom + 8 + 'px'; m.style.left = Math.max(8, Math.min(r.left, innerWidth - 270)) + 'px'; openMenu = m;
 }
 $('filebtn').addEventListener('click', () => showMenu($('filebtn'), [
-  { label: 'New project', run: newProject }, { label: 'Open project...', run: () => $('file').click() }, { label: 'Save project (download file)', run: saveFile }, { label: 'Download as a web page (HTML)', run: () => exportHtml(false) }, { label: 'Download as a web page with Suave inside (bigger)', run: () => exportHtml(true) }, '-', { head: 'Samples' }
+  { label: 'New project', run: newProject }, { label: 'Open project...', run: () => $('file').click() }, { label: 'Save project (download file)', run: saveFile }, { label: 'Run the code (F5)', run: () => { setMode('code'); runCode(); } }, { label: 'Download as a web page (HTML)', run: () => exportHtml(false) }, { label: 'Download as a web page with Suave inside (bigger)', run: () => exportHtml(true) }, '-', { head: 'Samples' }
 ].concat(Object.keys(SAMPLES).map((k) => ({ label: k, run: () => { load(SAMPLES[k]()); store(); } })))));
 $('viewbtn').addEventListener('click', () => showMenu($('viewbtn'), [
-  { head: 'Layout (' + (mode === 'design' ? 'Design' : 'Logic') + ')' },
+  { head: 'Layout (' + (mode === 'design' ? 'Design' : mode === 'code' ? 'Code' : 'Logic') + ')' },
   { label: 'Toolbox', on: LAYOUT[mode].to, run: () => togglePanel('to') }, { label: 'Explorer and Properties', on: LAYOUT[mode].ro, run: () => togglePanel('ro') },
   { label: 'Restore the default layout', run: () => { LAYOUT[mode] = clone(LAYOUT_DEFAULT[mode]); applyLayout(); saveLayout(); } }, '-',
   { head: 'Canvas' }, { label: 'Snap to guides', on: snapOn, run: () => { snapOn = !snapOn; applyZoom(); } }, { label: 'Fit canvas to window', run: () => { view.fit = true; if (mode === 'design') applyZoom(); } }, '-',
@@ -1350,6 +3175,7 @@ $('helpbtn').addEventListener('click', () => showMenu($('helpbtn'), [
   { head: 'Design' }, { text: 'Click an object to select it. Drag it to move it, drag the squares to resize it. Arrow keys nudge it, Delete removes it.' },
   { text: 'Space + drag (or middle mouse) pans. Ctrl + scroll zooms.' }, { text: 'Position and Size are <b>Scale %</b> (a share of the parent) plus <b>Offset px</b>.' }, '-',
   { head: 'Logic' }, { text: 'Pick a category on the left, drag blocks into the middle. Click a stack to run it in the Preview.' }, '-',
+  { head: 'Code (Ripple, a Python-like language)' }, { text: 'Every component is an object named like in the Explorer: <b>Title.text = "Hi"</b>. Name a function <b>Button_clicked</b> and it runs when that button is pressed. <b>F5</b> runs, click a line number for a breakpoint, <b>F10</b> / <b>F11</b> step. The box under the editor is an immediate window.' }, '-',
   { head: 'Test' }, { text: 'Test fills the window with your app. Resize the window to see it adapt. Esc closes it.' }
 ], 'wide'));
 
@@ -1371,8 +3197,9 @@ async function exportHtml(inlineSuave) {
   const css = Array.from(document.styleSheets).map((sh) => { try { return Array.from(sh.cssRules).filter(ours).map((r) => r.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
   // the same ground rules the editor's preview stands on, so every box, font and input measures exactly the same in the downloaded page
   const base = '*,*::before,*::after{box-sizing:border-box}:where(#app,#app *){font-family:"DM Sans",system-ui,sans-serif}:where(#app) :is(button,input,select,textarea){font:inherit;color:inherit}:where(#app) button{cursor:pointer}[hidden]{display:none!important}';
-  const kd = proj.nodes.some((n) => n.type === 'label' && n.props.kd) ? '<script>window.__KeydownNoAuto=true;window.KD_ENGINE_URL="https://radii-office.com/Keydown.js?v=20261214m";<\/script><script src="https://radii-office.com/docs/kd-dark.js?v=20261214b"><\/script>' : '';
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(proj.name) + '</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>' + base + 'html,body{margin:0;height:100%;font:500 16px "DM Sans",system-ui,sans-serif;color:#14161f}#app{height:100%;overflow:auto;position:relative}' + css + '</style></head><body><div id="app"></div>' + kd + sv + '<script>window.__KeydownNoAuto=true;const PROJECT = ' + JSON.stringify(proj).replace(/</g, '\\u003c') + ';\n' + window.OmiRT.toString() + '\nconst root = document.getElementById("app"); RT(PROJECT, root, {}); const s = root.querySelector(".rt-box"); if (s) { s.style.background = PROJECT.nodes[0].props.bg || "#fff"; }<\/script></body></html>';
+  const kd = proj.nodes.some((n) => n.type === 'label' && n.props.kd) ? '<script>window.__KeydownNoAuto=true;window.KD_ENGINE_URL="https://radii-office.com/Keydown.js?v=20261402d";<\/script><script src="https://radii-office.com/docs/kd-dark.js?v=20261402c"><\/script>' : '';
+  const needRp = !!RPL && (units().some((u) => hasCodeText(u.code)) || JSON.stringify(proj.nodes.map((n) => n.script || [])).indexOf('"t":"py') >= 0);
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(proj.name) + '</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>' + base + 'html,body{margin:0;height:100%;font:500 16px "DM Sans",system-ui,sans-serif;color:#14161f}#app{height:100%;overflow:auto;position:relative}' + css + '</style></head><body><div id="app"></div>' + kd + sv + '<script>window.__KeydownNoAuto=true;const PROJECT = ' + JSON.stringify(runCopy()).replace(/</g, '\\u003c') + ';\n' + (needRp ? window.OmiRipple.toString() + '\n' : '') + window.OmiRT.toString() + '\nconst root = document.getElementById("app"); RT(PROJECT, root, {}); const s = root.querySelector(".rt-box"); if (s) { s.style.background = PROJECT.nodes[0].props.bg || "#fff"; }<\/script></body></html>';
   dl(new Blob([html], { type: 'text/html' }), (proj.name || 'app').replace(/[^\w -]+/g, '') + '.html');
 }
 
@@ -1405,6 +3232,20 @@ const SAMPLES = {
     S('n5', 'label', 'Result', 'n1', { text: '...', color: '#0f172a', size: 34 }),
     S('n6', 'suave', 'Maths', 'n1', { code: 'fn square(n) { n * n }' })
   ] }),
+  // ----- samples written in Ripple, the Python-like language (open the Code workspace to read them) -----
+  'Python: Todo list': () => ({ name: 'Todo list', vars: {}, watch: {}, code: [{ id: 'u1', name: 'main', code: '# A todo list in Ripple, a Python-like language.\n# Tick a task to finish it. Your list is saved for next time (storage).\n\ntasks = storage.get("tasks", ["Try Omicron Apps", "Write some code"])\n\ndef show():\n    for old in Tasks.children:\n        old.remove()\n    for i, text in enumerate(tasks):\n        box = Tasks.add("checkbox", text=text)\n        box.on("toggled", finisher(i))\n    Info.text = f"{len(tasks)} task(s) left"\n\ndef finisher(i):\n    def done(checked):\n        if checked:\n            tasks.pop(i)\n            storage.set("tasks", tasks)\n            show()\n    return done\n\ndef add_task():\n    text = Task.value.strip()\n    if text:\n        tasks.append(text)\n        storage.set("tasks", tasks)\n        Task.clear()\n        show()\n\ndef Add_clicked():\n    add_task()\n\ndef Task_submitted(value):\n    add_task()\n\nshow()\n' }], nodes: [
+    S('n1', 'screen', 'Screen', null, { bg: '#f8fafc', gap: 12, justify: 'start', padding: 28 }), S('n2', 'label', 'Title', 'n1', { text: 'My tasks', size: 34, color: '#0f172a' }),
+    S('n3', 'box', 'Entry', 'n1', { dir: 'row', gap: 8 }), S('n4', 'input', 'Task', 'n3', { placeholder: 'What needs doing?' }), S('n5', 'button', 'Add', 'n3', { text: 'Add', bg: '#14b8a6' }),
+    S('n6', 'box', 'Tasks', 'n1', { dir: 'column', gap: 6, padding: 14, bg: '#ffffff', radius: 14, align: 'start' }), S('n7', 'label', 'Info', 'n1', { text: '', size: 15, color: '#64748b', bold: false })] }),
+  'Python: Calculator': () => ({ name: 'Calculator', vars: {}, watch: {}, code: [{ id: 'u1', name: 'main', code: '# A calculator. The buttons are made by a loop, and eval() does the maths.\n# You can also use the keyboard (on_key).\n\nexpr = ""\n\ndef press(key):\n    global expr\n    if key == "C":\n        expr = ""\n    elif key == "=":\n        try:\n            expr = str(eval(expr))\n        except Exception:\n            expr = "Error"\n    else:\n        if expr == "Error":\n            expr = ""\n        expr += key\n    Display.text = expr or "0"\n\nfor key in ["7", "8", "9", "/", "4", "5", "6", "*", "1", "2", "3", "-", "0", ".", "=", "+"]:\n    color = "#f59e0b" if key in "/*-+=" else "#334155"\n    b = Keys.add("button", text=key, size=26, bg=color, radius=14)\n    b.on("clicked", lambda key=key: press(key))\n\nclear = Keys.add("button", text="C", size=26, bg="#ef4444", radius=14)\nclear.on("clicked", lambda: press("C"))\n\ndef on_key(key):\n    if key in "0123456789.+-*/":\n        press(key)\n    elif key == "Enter":\n        press("=")\n    elif key == "Escape":\n        press("C")\n' }], nodes: [
+    S('n1', 'screen', 'Screen', null, { bg: '#0f172a', gap: 14, justify: 'center', align: 'stretch', padding: 28 }), S('n2', 'label', 'Display', 'n1', { text: '0', size: 46, color: '#ffffff', align: 'right' }),
+    S('n3', 'box', 'Keys', 'n1', { gap: 8, align: 'stretch' }), S('n4', 'mgrid', 'Grid', 'n3', { columns: 4, gap: 8, align: 'stretch' })] }),
+  'Python: Stopwatch': () => ({ name: 'Stopwatch', vars: {}, watch: {}, code: [{ id: 'u1', name: 'main', code: '# A stopwatch. every(0.1, tick) calls tick ten times a second.\n\nelapsed = 0.0\nrunning = False\n\ndef show():\n    minutes = int(elapsed // 60)\n    seconds = elapsed % 60\n    Time.text = f"{minutes:02d}:{seconds:04.1f}"\n\ndef tick():\n    global elapsed\n    if running:\n        elapsed += 0.1\n        show()\n\ndef Start_clicked():\n    global running\n    running = True\n\ndef Stop_clicked():\n    global running\n    running = False\n\ndef Reset_clicked():\n    global elapsed, running\n    elapsed = 0.0\n    running = False\n    show()\n\nevery(0.1, tick)\nshow()\n' }], nodes: [
+    S('n1', 'screen', 'Screen', null, { bg: '#14161f', gap: 18, justify: 'center' }), S('n2', 'label', 'Time', 'n1', { text: '00:00.0', size: 76, color: '#ffffff' }),
+    S('n3', 'box', 'Row', 'n1', { dir: 'row', gap: 12 }), S('n4', 'button', 'Start', 'n3', { text: 'Start', bg: '#10b981' }), S('n5', 'button', 'Stop', 'n3', { text: 'Stop', bg: '#ef4444' }), S('n6', 'button', 'Reset', 'n3', { text: 'Reset', bg: '#64748b' })] }),
+  'Python: Guess the number': () => ({ name: 'Guess the number', vars: {}, watch: {}, code: [{ id: 'u1', name: 'main', code: '# A guessing game: a class, random numbers, and try / except.\nimport random\n\nclass Game:\n    def __init__(self):\n        self.reset()\n\n    def reset(self):\n        self.secret = random.randint(1, 100)\n        self.tries = 0\n\n    def guess(self, n):\n        self.tries += 1\n        if n < self.secret:\n            return "Too low!"\n        if n > self.secret:\n            return "Too high!"\n        return f"Yes! It was {self.secret}. You needed {self.tries} tries."\n\ngame = Game()\nHint.text = "I am thinking of a number from 1 to 100"\n\ndef Go_clicked():\n    try:\n        n = int(Guess.value)\n    except ValueError:\n        Hint.text = "Please type a whole number"\n        return\n    Hint.text = game.guess(n)\n    Tries.text = f"Tries: {game.tries}"\n    if n == game.secret:\n        game.reset()\n    Guess.clear()\n' }], nodes: [
+    S('n1', 'screen', 'Screen', null, { bg: '#eef2ff', gap: 14, justify: 'center' }), S('n2', 'label', 'Hint', 'n1', { text: '', size: 24, color: '#312e81' }), S('n3', 'input', 'Guess', 'n1', { placeholder: 'Your guess' }),
+    S('n4', 'button', 'Go', 'n1', { text: 'Guess!', bg: '#6366f1' }), S('n5', 'label', 'Tries', 'n1', { text: 'Tries: 0', size: 16, color: '#64748b', bold: false })] }),
   'Traffic light': () => ({ name: 'Traffic light', vars: { step: 0 }, watch: { step: true }, nodes: [S('n1', 'screen', 'Screen', null, { justify: 'center', bg: '#14161f' }), S('n2', 'label', 'Light', 'n1', { text: 'STOP', size: 54, color: '#ef4444' }), S('n3', 'timer', 'Clock', 'n1', { interval: 1500, running: true }, [{ x: 20, y: 20, blocks: [hat('when', { node: 'this', event: 'tick' }), { t: 'chgvar', name: 'step', v: { lit: 1 } }, { t: 'if', cond: { t: 'cmp', op: '>', a: { t: 'var', name: 'step' }, b: { lit: 2 } }, body: [{ t: 'setvar', name: 'step', v: { lit: 0 } }], els: [] }, { t: 'emit', name: 'light', v: { t: 'var', name: 'step' } }] }]),
     S('n4', 'label', 'Message', 'n1', { text: '', color: '#cbd5e1', size: 18 }, [{ x: 20, y: 20, blocks: [hat('recv', { name: 'light' }), { t: 'if', cond: { t: 'cmp', op: '=', a: { t: 'sig' }, b: { lit: 0 } }, body: [{ t: 'set', node: 'n2', prop: 'text', v: { lit: 'STOP' } }, { t: 'set', node: 'n2', prop: 'color', v: { lit: '#ef4444' } }], els: [{ t: 'if', cond: { t: 'cmp', op: '=', a: { t: 'sig' }, b: { lit: 1 } }, body: [{ t: 'set', node: 'n2', prop: 'text', v: { lit: 'READY' } }, { t: 'set', node: 'n2', prop: 'color', v: { lit: '#f59e0b' } }], els: [{ t: 'set', node: 'n2', prop: 'text', v: { lit: 'GO' } }, { t: 'set', node: 'n2', prop: 'color', v: { lit: '#10b981' } }] }] }, { t: 'set', node: 'this', prop: 'text', v: { t: 'join', a: { lit: 'step ' }, b: { t: 'sig' } } }] }])] }),
   'Free layout': () => {
@@ -1422,10 +3263,10 @@ const SAMPLES = {
 };
 
 // ---------- start ----------
-window.OmiBuilder = { project: () => proj, load: load, blank: blank, SAMPLES: SAMPLES, register: register, registerCategory: registerCategory, setMode: setMode, test: openTest, closeTest: closeTest, select: (id) => select(id), run: startMini, stop: stopMini, layout: () => LAYOUT };
+window.OmiBuilder = { project: () => proj, load: load, blank: blank, SAMPLES: SAMPLES, register: register, registerCategory: registerCategory, setMode: setMode, test: openTest, closeTest: closeTest, select: (id) => select(id), run: startMini, stop: stopMini, layout: () => LAYOUT, code: () => CE, runCode: runCode, stopCode: stopCode, goTo: goTo, unitsOf: units, ripple: () => RPL };
 let saved = null; try { saved = JSON.parse(localStorage.getItem('omicron_app_v1') || 'null'); } catch (e) { }
-let m0 = 'design'; try { m0 = localStorage.getItem('omicron_mode') === 'logic' ? 'logic' : 'design'; } catch (e) { }
+let m0 = 'design'; try { { const mm = localStorage.getItem('omicron_mode'); m0 = mm === 'logic' || mm === 'code' ? mm : 'design'; } } catch (e) { }
 if (saved && saved.nodes && saved.nodes.length) load(saved); else load(SAMPLES.Counter());
-applyLayout(); if (m0 === 'logic') setMode('logic');
+applyLayout(); if (m0 !== 'design') setMode(m0);
 
 })();

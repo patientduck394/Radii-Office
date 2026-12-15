@@ -60,6 +60,10 @@
     "title": "Omicron"
    },
    {
+    "id": "ripple",
+    "title": "Ripple: code for Omicron Apps"
+   },
+   {
     "id": "data-apps",
     "title": "Data and planning apps"
    },
