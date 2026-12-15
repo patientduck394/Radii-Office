@@ -521,3 +521,10 @@ body.focusmode #side, body.focusmode .mobbar, body.focusmode .pbar, body.focusmo
 .libsheetbtn { padding: 8px 11px; flex: none; }
 .libg-cell { position: relative; display: grid; min-width: 0; } .libg-star { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(34,211,238,.16); color: inherit; cursor: pointer; opacity: 0; transition: opacity .12s; } .libg-cell:hover .libg-star, .libg-star:focus-visible { opacity: 1; } .libg-star .ic { width: 13px; height: 13px; }
 @media (hover: none) { .libg-star { opacity: .8; } }
+/* My Cheatsheet is its own menu, laid over the chat */
+.libchat { position: relative; }
+.libsheet-menu { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: inherit; background: var(--panel, #10181c); animation: libsIn .16s ease-out; }
+@keyframes libsIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.libsheet-menu .libs-back { align-self: flex-start; }
+.libsheet-menu .libsheet { display: flex; flex-direction: column; flex: 1; min-height: 0; margin: 0; }
+.libsheet-menu .libs-list { flex: 1; min-height: 0; max-height: none; align-content: start; }

@@ -306,7 +306,7 @@
     };
 
     // ---------- My Cheatsheet: favorite styles in a notebook ----------
-    const sheetReply = (md) => ({ md: md || 'Here is **My Cheatsheet**! Everything you save lives here, in every Radii app.', sheet: true, actions: [] });
+    const sheetReply = (md) => ({ md: md || 'I opened **My Cheatsheet** for you!', sheet: true, actions: [{ kind: 'sheet', label: 'Open it again', icon: 'book' }] });
     function saveReply(arg) {
         const code = String(arg || '').replace(/^`+|`+$/g, '').trim();
         if (!code) return { md: 'Tell me what to save, like `/save %bingo.C(text)`! You can also press **Save to Cheatsheet** under any style I show you.', actions: [{ kind: 'sheet', label: 'Open My Cheatsheet', icon: 'book' }] };
@@ -371,10 +371,19 @@
             else if (a.kind === 'chips') { if (o.chips) o.chips(a.style); else UI.toast('Open a page in edit mode and press Chips.'); }
             else if (a.kind === 'ask') send(a.text);
             else if (a.kind === 'save') keep(a.text, a.name);
-            else if (a.kind === 'sheet') say(sheetReply());
+            else if (a.kind === 'sheet') openSheet();
             else if (a.kind === 'sum') { if (!lastSum) return; add('me', h('div', { class: 'libmsg', text: a.label })); say(Lib.summaryFlow('summarize', Object.assign({}, lastSum.opts, { length: a.len, source: lastSum.source }))); }
             else if (a.kind === 'write') { add('me', h('div', { class: 'libmsg', text: a.label })); say(writeDoc(a.request, a.opts)); }
             else if (a.kind === 'page') { if (!FB.createPage) { UI.toast('Open Flowbin to make a page.'); return; } const p = FB.createPage({ title: a.title, body: a.text }); UI.toast('Made a page!'); if (UI.go) UI.go('#/p/' + p.id); }
+        };
+        let menu = null;
+        const closeSheet = () => { if (menu) { menu.remove(); menu = null; setTimeout(() => inp.focus(), 30); } };
+        const openSheet = () => {
+            if (menu) return;
+            menu = h('div', { class: 'libsheet-menu', role: 'dialog', 'aria-label': 'My Cheatsheet' },
+                h('button', { class: 'btn sm libs-back', type: 'button', onclick: closeSheet }, ico('x'), 'Back to Lib'), sheetEl(act));
+            menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); closeSheet(); } });
+            el.append(menu);
         };
         const docCard = (d) => {
             const prev = h('div', { class: 'libdoc-b kd-doc' }); UI.kd(prev, d.md);
@@ -388,7 +397,7 @@
             const bar2 = h('div', { class: 'libact libdoc-act' }, refine.map(([l, ex]) => h('button', { class: 'libchip', onclick: () => { add('me', h('div', { class: 'libmsg', text: l })); say(writeDoc(d.request, Object.assign({}, d.opts, ex, ex.seed ? {} : { seed: (d.opts.seed || 0) + 1 }))); } }, l)), types);
             return h('div', { class: 'libdoc' }, h('div', { class: 'libdoc-h' }, h('b', { text: d.typeName }), h('small', { text: d.words + ' words, ' + d.placeholders + ' yellow chips to fill in' })), prev, bar, bar2);
         };
-        const say = (r) => { const body = h('div', { class: 'libmsg kd-doc' }); UI.kd(body, r.md); if (r.node) { try { body.append(r.node()); } catch (e) { /* preview not available */ } } if (r.guide != null) body.append(guideEl((n) => send(n), r.guide)); if (r.sheet) body.append(sheetEl(act)); if (r.save) keep(r.save.code, r.save.name); const acts = r.actions && r.actions.length ? h('div', { class: 'libact' }, r.actions.filter((a) => a.kind !== 'chips' || o.chips).map((a) => h('button', { class: 'btn sm', onclick: () => act(a) }, ico(a.icon || 'check'), a.label))) : null; const card = r.doc ? docCard(r.doc) : null; const bub = add('lib', h('div', { class: 'libcol' }, body, card, acts)); bub.classList.add('in'); if (r.guide != null) setTimeout(() => { log.scrollTop = bub.offsetTop - 6; }, 30); };
+        const say = (r) => { const body = h('div', { class: 'libmsg kd-doc' }); UI.kd(body, r.md); if (r.node) { try { body.append(r.node()); } catch (e) { /* preview not available */ } } if (r.guide != null) body.append(guideEl((n) => send(n), r.guide)); if (r.sheet) openSheet(); if (r.save) keep(r.save.code, r.save.name); const acts = r.actions && r.actions.length ? h('div', { class: 'libact' }, r.actions.filter((a) => a.kind !== 'chips' || o.chips).map((a) => h('button', { class: 'btn sm', onclick: () => act(a) }, ico(a.icon || 'check'), a.label))) : null; const card = r.doc ? docCard(r.doc) : null; const bub = add('lib', h('div', { class: 'libcol' }, body, card, acts)); bub.classList.add('in'); if (r.guide != null) setTimeout(() => { log.scrollTop = bub.offsetTop - 6; }, 30); };
         const send = async (text) => {
             text = String(text || inp.value).trim(); if (!text) return; inp.value = ''; add('me', h('div', { class: 'libmsg', text })); sug.style.display = 'none';
             const dots = add('lib', h('div', { class: 'libdots', 'aria-label': 'Lib is thinking' }, h('i'), h('i'), h('i')));
@@ -406,7 +415,7 @@
             await new Promise((r) => setTimeout(r, 380 + Math.min(500, text.length * 8))); dots.remove(); say(wr || reply(text));
         };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
-        const form = h('div', { class: 'libin' }, h('button', { class: 'btn libsheetbtn', type: 'button', title: 'My Cheatsheet', 'aria-label': 'My Cheatsheet', onclick: () => Lib.train().then(() => say(sheetReply())) }, ico('book')), inp, h('button', { class: 'btn libgo', onclick: () => send() }, ico('send'), 'Ask'));
+        const form = h('div', { class: 'libin' }, h('button', { class: 'btn libsheetbtn', type: 'button', title: 'My Cheatsheet', 'aria-label': 'My Cheatsheet', onclick: () => openSheet() }, ico('book')), inp, h('button', { class: 'btn libgo', onclick: () => send() }, ico('send'), 'Ask'));
         Lib.SUGGEST.forEach((s) => sug.append(h('button', { class: 'libchip', onclick: () => send(s) }, s)));
         el.append(log, sug, form);
         // first time: Lib studies Keydown, then says hello

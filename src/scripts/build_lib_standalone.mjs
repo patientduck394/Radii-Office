@@ -26,7 +26,7 @@ const BASE_CSS = `
 .libquick .grow { flex: 1; } .libquick .muted { color: var(--muted); } .libquick .gbar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; } .libquick .gbar i { display: block; height: 100%; width: 0; border-radius: 999px; background: #22d3ee; transition: width .15s; }
 .libquick p { margin: 0 0 8px; } .libquick ul { padding-left: 20px; margin: 0 0 8px; } .libquick h1, .libquick h2, .libquick h3 { margin: 8px 0; }
 @keyframes cpcPop { from { opacity: 0; transform: scale(.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
-.libquick { z-index: 2147483000; }
+div.libquick { z-index: 2147483640; }
 .libuptoast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 2147483001; background: #04222a; color: #e6fbff; border: 1px solid #22d3ee; border-radius: 999px; padding: 8px 16px; font: 600 13px system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
 `;
 const SHIM = `
