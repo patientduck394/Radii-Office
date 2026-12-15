@@ -17,6 +17,8 @@
 
 ## Working with formulas
 
+#TU.flag(View > Crosshair) lights up your row and column, and #TU.flag(Banded rows) shades every other row! The #B.flag(Theme) button also keeps #GL.gem(your own themes)!
+
 Start a cell with `=`. References like `A1` and ranges like `A1:B10` work as usual, and functions take arguments in parentheses. A formula bar shows what is in the selected cell!
 
 ```

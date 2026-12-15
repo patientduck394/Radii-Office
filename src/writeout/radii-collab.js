@@ -1115,6 +1115,7 @@
             b._html = html;
             const before = this.peopleSeen || {};
             b.innerHTML = html;
+            if (cfg.app === 'writeout') this.shapeWays(b);
             const now = {};
             b.querySelectorAll('[data-follow]').forEach(function (row) {
                 now[row.dataset.follow] = true;
@@ -1164,6 +1165,38 @@
                     if (p && cfg.adapter.follow) cfg.adapter.follow(p.cur);
                 });
             });
+        },
+        /* Writeout: your name up top, then three plain choices (work together, send a copy, keep a file) with only the chosen one open */
+        shapeWays: function (b) {
+            const self = this, label = b.querySelector('.rc-label'), copy = b.querySelector('.rc-filecard');
+            if (!label) return;
+            const disk0 = label.nextElementSibling && label.nextElementSibling !== copy ? label.nextElementSibling : null;
+            const live = Array.from(b.children).filter(function (n) { return n !== label && n !== copy && n !== disk0; });
+            const me0 = document.createElement('div'); me0.className = 'rc-me';
+            const face = document.createElement('i'); face.style.background = colorOf(me.id); face.textContent = (me.name || '?').charAt(0).toUpperCase();
+            me0.append(face, label);
+            const icon = function (d) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+            const ways = [['live', 'Together', 'Edit at once', '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.4 3-5 5.5-5s4.900 1.600 5.500 5"/><circle cx="17" cy="9" r="2.500"/><path d="M16 14.200c2.400 0 4 1.500 4.500 4.300"/>', live],
+                ['copy', 'Send a copy', 'Theirs to keep', '<path d="M21 3 10.500 13.500"/><path d="M21 3l-6.500 18-4-7.500L3 9.500z"/>', copy ? [copy] : []],
+                ['file', 'Keep a file', 'On this device', '<path d="M12 3v12"/><path d="M7 10.500l5 5 5-5"/><path d="M4 20h16"/>', disk0 ? [disk0] : []]].filter(function (w) { return w[4].length; });
+            if (room.on || !ways.some(function (w) { return w[0] === self.way; })) this.way = 'live';
+            const bar = document.createElement('div'); bar.className = 'rc-ways'; bar.setAttribute('role', 'tablist');
+            const panes = ways.map(function (w) {
+                const t = document.createElement('button'); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.way = w[0];
+                t.innerHTML = icon(w[3]) + '<b>' + w[1] + '</b><small>' + w[2] + '</small>';
+                bar.appendChild(t);
+                const pane = document.createElement('div'); pane.className = 'rc-pane'; pane.dataset.pane = w[0];
+                w[4].forEach(function (n) { pane.appendChild(n); });
+                return pane;
+            });
+            const pick = function (id) {
+                self.way = id;
+                bar.querySelectorAll('button').forEach(function (t) { const on = t.dataset.way === id; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+                panes.forEach(function (p) { p.hidden = p.dataset.pane !== id; });
+            };
+            bar.addEventListener('click', function (e) { const t = e.target.closest('[data-way]'); if (t) pick(t.dataset.way); });
+            b.replaceChildren.apply(b, [me0, bar].concat(panes));
+            pick(this.way);
         },
         flashCopied: function () {
             const b = this.el && this.el.querySelector('.rc-copy');

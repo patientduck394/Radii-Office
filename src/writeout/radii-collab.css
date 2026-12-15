@@ -186,3 +186,25 @@ button.rc-person:hover { background: rgba(0, 0, 0, 0.05); }
 .rc-av i.rc-exit, .rc-tabdots i.rc-exit, .rc-cursors .rc-exit { animation: rcPopOut 0.2s ease forwards; }
 @keyframes rcPop { from { transform: scale(0); } }
 @keyframes rcPopOut { to { transform: scale(0); opacity: 0; } }
+
+/* Writeout's shape: a floating card instead of a full height drawer, colors from the layout's theme */
+body.os-office #rc-panel, body.os-tw #rc-panel, body.os-nova #rc-panel { top: 70px; right: 14px; bottom: auto; width: 372px; max-height: calc(100vh - 86px); border: 1px solid var(--tw-line, rgba(0, 0, 0, .1)); border-radius: 22px; overflow: hidden; background: var(--tw-card, #fff); color: var(--tw-ink, #1f2937); box-shadow: 0 22px 60px rgba(0, 0, 0, .34); }
+#rc-panel .rc-head b { font-family: inherit; font-size: 17px; color: inherit; }
+#rc-panel .rc-tabs { margin: 0 12px; padding: 4px; gap: 4px; border: 0; border-radius: 12px; background: color-mix(in srgb, currentColor 7%, transparent); }
+#rc-panel .rc-tabs button.on { background: var(--tw-card, #fff); color: inherit; border-color: color-mix(in srgb, currentColor 16%, transparent); box-shadow: 0 1px 3px rgba(0, 0, 0, .16); text-shadow: none; }
+#rc-panel .rc-me { display: flex; align-items: center; gap: 12px; }
+#rc-panel .rc-me > i { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font: 800 17px system-ui; font-style: normal; color: #fff; }
+#rc-panel .rc-me .rc-label { flex: 1; color: inherit; opacity: .95; }
+#rc-panel .rc-ways { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+#rc-panel .rc-ways button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 11px 6px 9px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, currentColor 14%, transparent); background: transparent; cursor: pointer; text-align: center; transition: background .15s, border-color .15s, transform .15s; }
+#rc-panel .rc-ways button:hover { transform: translateY(-1px); background: color-mix(in srgb, currentColor 5%, transparent); }
+#rc-panel .rc-ways button.on { border-color: var(--rc-b); background: color-mix(in srgb, var(--rc-b) 13%, transparent); }
+#rc-panel .rc-ways button svg { color: var(--rc-b); }
+#rc-panel .rc-ways b { font-size: 12.5px; } #rc-panel .rc-ways small { font-size: 11px; opacity: .65; }
+#rc-panel .rc-pane { display: flex; flex-direction: column; gap: 10px; } #rc-panel .rc-pane[hidden] { display: none; }
+#rc-panel .rc-card { background: color-mix(in srgb, currentColor 4%, transparent); border-color: color-mix(in srgb, currentColor 10%, transparent); box-shadow: none; border-radius: 14px; }
+#rc-panel .rc-card p, #rc-panel .rc-fine { color: inherit; opacity: .7; }
+#rc-panel .rc-input { background: color-mix(in srgb, var(--tw-card, #fff) 92%, currentColor); border-color: color-mix(in srgb, currentColor 18%, transparent); color: inherit; }
+#rc-panel .rc-btn:not(.rc-gel) { background: transparent; border-color: color-mix(in srgb, currentColor 18%, transparent); color: inherit; }
+#rc-panel .rc-btn.rc-gel { color: #fff; }
+@media (max-width: 520px) { body #rc-panel { left: 8px; right: 8px !important; width: auto !important; } }
