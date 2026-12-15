@@ -620,13 +620,13 @@
   function dialog(build) { var back = el('div', 'dlg-back'), d = el('div', 'dlg'); back.appendChild(d); build(d, function () { back.remove(); }); back.addEventListener('pointerdown', function (e) { if (e.target === back) back.remove(); }); document.body.appendChild(back); return back; }
   function sizeDialog(isNew) {
     dialog(function (d, close) {
-      d.innerHTML = '<h2>' + (isNew ? 'What will you design?' : 'Resize the page') + '</h2><p>' + (isNew ? 'Pick a size to start, or a template from the left afterwards.' : 'Pick a new size. Everything on the page is scaled to fit.') + '</p>';
+      d.innerHTML = '<h2>' + (isNew ? 'What will you design?' : 'Resize the page') + '</h2><p>' + (isNew ? 'Pick a size to start, or a template from the left afterwards.' : 'Pick a new size. Nothing gets stretched: the page grows or shrinks from its bottom right corner.') + '</p>';
       var g = el('div', 'sizes'); PL.SIZES.forEach(function (s) { var b = el('button', '', '<b>' + s[0] + '</b><small>' + s[1] + ' x ' + s[2] + ' px</small>'); b.type = 'button'; b.addEventListener('click', function () { applySize(s[1], s[2], isNew); close(); }); g.appendChild(b); }); d.appendChild(g);
       var r = el('div', 'row', '<span style="color:var(--dim)">Custom</span>'), w = el('input'), h = el('input'); w.type = h.type = 'number'; w.value = pg().w; h.value = pg().h; w.min = h.min = 50; w.max = h.max = 8000; var go = el('button', 'btn pri', isNew ? 'Create' : 'Resize'); go.type = 'button'; go.addEventListener('click', function () { applySize(clamp(+w.value || 1080, 50, 8000), clamp(+h.value || 1080, 50, 8000), isNew); close(); }); r.append(w, el('span', '', 'x'), h, go); d.appendChild(r);
       if (isNew) { var tp = el('div', 'row'); var rs = el('button', 'btn', 'Open a saved design'); rs.type = 'button'; rs.addEventListener('click', function () { close(); $('openfile').click(); }); tp.appendChild(rs); d.appendChild(tp); }
     });
   }
-  function applySize(w, h, fresh) { var p = pg(); if (fresh) { hideHome(); curId = PL.uid(); designOpened(); doc.name = 'Untitled design'; $('title').value = doc.name; IMG = {}; uploads = []; doc.pages = [PL.page(w, h)]; doc.cur = 0; } else { var sx = w / p.w, sy = h / p.h, k = Math.min(sx, sy); p.els.forEach(function (e) { e.x *= sx; e.y *= sy; e.w *= sx; e.h *= sy; if (e.type === 'text') { e.size = +(e.size * k).toFixed(1); e.h = e.size * 1.3; } }); p.w = w; p.h = h; } sel = []; commitAll(); }
+  function applySize(w, h, fresh) { var p = pg(); if (fresh) { hideHome(); curId = PL.uid(); designOpened(); doc.name = 'Untitled design'; $('title').value = doc.name; IMG = {}; uploads = []; doc.pages = [PL.page(w, h)]; doc.cur = 0; } else { /* only the page changes: the top left corner and everything on it stay put, so longer means more room on the right */ p.w = w; p.h = h; } sel = []; var sc = $('scroll'), keep = fresh ? null : [Z, sc.scrollLeft, sc.scrollTop]; commitAll(); if (keep) { Z = keep[0]; layoutPage(); sc.scrollLeft = keep[1]; sc.scrollTop = keep[2]; drawSel(); } }
 
   // ---------- download, open ----------
   function download(kind) {

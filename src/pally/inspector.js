@@ -14,7 +14,7 @@
   function pg() { var d = P.doc(); return d.pages[d.cur]; }
   function sels() { var ids = P.sel(); return pg().els.filter(function (e) { return ids.indexOf(e.id) >= 0; }); }
   function hex(c) { return typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : typeof c === 'string' && /^#[0-9a-f]{3}$/i.test(c) ? '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : '#888888'; }
-  function sig() { var l = sels(); return (P.doc().name || '') + swTab + lyTab + '|' + P.sel().join(',') + '|' + JSON.stringify(l) + '|' + pg().els.length + '|' + JSON.stringify(pg().bg) + '|' + (P.doc().cur) + '|' + JSON.stringify(pg().gp || {}) + JSON.stringify(pg().gn || {}); }
+  function sig() { var l = sels(); return (P.doc().name || '') + swTab + lyTab + '|' + P.sel().join(',') + '|' + JSON.stringify(l) + '|' + pg().els.length + '|' + pg().w + 'x' + pg().h + '|' + JSON.stringify(pg().bg) + '|' + (P.doc().cur) + '|' + JSON.stringify(pg().gp || {}) + JSON.stringify(pg().gn || {}); }
   function apply(props) { P.setProps(props); }
   function apply2(props, quiet) { var l = sels(); l.forEach(function (e) { Object.keys(props).forEach(function (k) { e[k] = props[k]; }); }); P.drawPage(); P.select(P.sel()); if (!quiet) P.commit(); }
   function num(label, key, v, dis, step) { return '<label class="ifd"><i>' + label + '</i><input type="number" data-k="' + key + '" value="' + (v == null ? '' : Math.round(v * 100) / 100) + '"' + (dis ? ' disabled' : '') + (step ? ' step="' + step + '"' : '') + '></label>'; }
