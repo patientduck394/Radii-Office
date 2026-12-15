@@ -5,7 +5,7 @@
     'use strict';
     const doc = document, KEY = 'wo-realistic', POSK = 'wo-real-pos', NOTEK = 'wo-real-notes', EXTRA = 'wo-real-extra';
     const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* no storage */ } } };
-    let canvas = null, layer = null, drawer = null, tray = null, hint = null, on = false, equipped = null, drag = null, use = null, undo = [], ours = false, tickT = 0;
+    let canvas = null, world = null, scroller = null, side = null, layer = null, drawer = null, tray = null, hint = null, on = false, equipped = null, drag = null, use = null, undo = [], ours = false, tickT = 0;
     const pos = store.get(POSK, {}), extra = store.get(EXTRA, { staple: false, night: false });
     const eraserSvg = '<svg width="64" height="32" viewBox="0 0 64 32"><rect x="0" y="4" width="64" height="24" rx="5" fill="#f4a3b4"/><rect x="26" y="4" width="38" height="24" rx="5" fill="#3b6fd1"/><rect x="26" y="4" width="8" height="24" fill="#2a56ac"/><rect x="40" y="10" width="18" height="3" rx="1.5" fill="rgba(255,255,255,.7)"/></svg>';
     const padSvg = '<svg width="58" height="58" viewBox="0 0 58 58"><rect x="3" y="5" width="52" height="50" fill="#e0c94a"/><rect x="1" y="2" width="52" height="50" fill="#ffe66d" stroke="rgba(0,0,0,.2)"/><rect x="1" y="2" width="52" height="9" fill="rgba(0,0,0,.07)"/><path d="M10 24h34M10 32h26M10 40h30" stroke="rgba(120,90,0,.35)" stroke-width="2"/></svg>';
@@ -49,12 +49,16 @@
         if (layer) return; canvas = doc.getElementById('wysiwyg-canvas'); if (!canvas) return;
         layer = el('div', null, null, doc.body); layer.id = 'wo-real-layer'; hint = el('div', null, '', doc.body); hint.id = 'wr-hint';
         el('div', null, '', doc.body).id = 'wr-night';
+        // the desk itself: whatever lies on it lives inside the scrolling page, so it moves with the paper
+        scroller = canvas.closest('.canvas-scrollbox') || canvas.parentElement; world = el('div', null, '', scroller); world.id = 'wr-world';
+        side = el('div', null, '<button type="button" class="wr-tab" title="Open or close the side drawer">SIDE DRAWER</button><div class="wr-side-body"><p>Drag things in here. They stay put while you scroll!</p></div>', layer); side.id = 'wr-side'; side.classList.toggle('open', !!extra.side);
+        side.querySelector('.wr-tab').addEventListener('click', () => openSide(!side.classList.contains('open')));
         drawer = el('div', null, '<div class="tray"></div><div class="front" title="Open or close the drawer"><span class="label">MY UTENSILS</span><span class="handle"></span><button type="button" class="wr-supply-btn">Supply Room</button></div>', layer); drawer.id = 'wr-drawer'; tray = drawer.querySelector('.tray');
         drawer.querySelector('.wr-supply-btn').addEventListener('click', (e) => { e.stopPropagation(); supplyRoom(); });
         drawer.querySelector('.front').addEventListener('click', () => { layoutDrawer(); drawer.classList.toggle('open'); if (drawer.classList.contains('open')) say('Drag a tool out onto the desk, or click it to pick it up and drag across the text'); });
         layoutDrawer();
         // furniture
-        const mk = (id, html, onclick) => { const n = el('div', 'wr-item', html, layer); n.id = id; n.style.cursor = onclick ? 'pointer' : 'default'; if (onclick) n.addEventListener('click', onclick); return n; };
+        const mk = (id, html, act) => { const n = el('div', 'wr-item wr-thing', html, world); n.id = id; n.style.cursor = act ? 'pointer' : 'grab'; const it = { id, kind: 'thing', node: n, act }; things.push(it); n.addEventListener('pointerdown', (e) => down(e, it)); return n; };
         mk('wr-lamp', '<svg width="92" height="150" viewBox="0 0 92 150"><ellipse cx="46" cy="140" rx="30" ry="7" fill="#2a2d33"/><rect x="40" y="108" width="12" height="32" fill="#3a3f47"/><path d="M46 110 24 52" stroke="#4a5059" stroke-width="7" stroke-linecap="round"/><path d="M24 52 60 22" stroke="#4a5059" stroke-width="7" stroke-linecap="round"/><path d="M46 8l40 26-26 24z" fill="#1f8a6d"/><path d="M46 8l12 8-4 34-26-16z" fill="#2fb28c"/><ellipse cx="70" cy="46" rx="9" ry="5" fill="#ffe9a8"/></svg>', () => { extra.night = !extra.night; store.set(EXTRA, extra); applyNight(); say(extra.night ? 'Lamp on: it is night in the office' : 'Lamp off'); });
         mk('wr-clock', '<svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" fill="#f7f3e8" stroke="#3a2a1a" stroke-width="5"/><g stroke="#444" stroke-width="2.5" stroke-linecap="round">' + Array.from({ length: 12 }, (_, i) => '<line x1="42" y1="9" x2="42" y2="' + (i % 3 ? 13 : 16) + '" transform="rotate(' + i * 30 + ' 42 42)"/>').join('') + '</g><line id="wr-hh" x1="42" y1="42" x2="42" y2="24" stroke="#222" stroke-width="4" stroke-linecap="round"/><line id="wr-mh" x1="42" y1="42" x2="42" y2="14" stroke="#222" stroke-width="3" stroke-linecap="round"/><line id="wr-sh" x1="42" y1="48" x2="42" y2="12" stroke="#d33" stroke-width="1.5"/><circle cx="42" cy="42" r="3" fill="#d33"/></svg>');
         mk('wr-plant', '<svg width="90" height="130" viewBox="0 0 90 130"><g class="leaves"><path d="M45 80C20 70 14 44 22 22c20 8 28 30 23 58z" fill="#3f9d52"/><path d="M45 80C70 66 78 42 68 18c-20 10-27 34-23 62z" fill="#4db862"/><path d="M45 82C40 56 46 30 58 8c8 24 2 52-13 74z" fill="#2f8444"/></g><path d="M20 84h50l-6 40c-1 4-4 6-8 6H34c-4 0-7-2-8-6z" fill="#c9683a"/><rect x="16" y="78" width="58" height="10" rx="3" fill="#dd7a48"/></svg>');
@@ -64,14 +68,47 @@
         canvas.addEventListener('pointerdown', useDown, true);
         doc.addEventListener('keydown', keys, true); doc.addEventListener('contextmenu', (e) => { if (equipped) { e.preventDefault(); putDown(); } }, true);
         canvas.addEventListener('input', () => { if (!ours) { undo.length = 0; } });
-        addEventListener('resize', tick); tick();
+        addEventListener('resize', tick); scroller.addEventListener('scroll', lampLight, { passive: true }); if (window.ResizeObserver) new ResizeObserver(() => { if (on) tick(); }).observe(doc.getElementById('wo-zoomer') || canvas); tick();
         // saved sticky notes, and whatever was taken from the Supply Room
         store.get(NOTEK, []).forEach(makeNote);
+        store.get(MARKS, []).forEach((m) => { if (m.a) mark(m.c, m.a, m.t); });
         drawSupplies();
     }
+    /* Things on the desk are remembered by where they lie next to the paper (from its middle and its top), so they stay with it when you scroll, zoom or resize.
+       Things in the side drawer are remembered by their spot in the drawer. */
+    const things = [];
+    function paper() { const sheet = doc.querySelector('#wo-sheets .wo-sheet') || canvas, r = sheet.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top, w: r.width, h: r.height, z: sheet.offsetWidth ? r.width / sheet.offsetWidth : 1 }; }
+    const spot = (x, y) => { const p = paper(); return { at: 'desk', dx: Math.round((x - p.x) / p.z), dy: Math.round((y - p.y) / p.z) }; };
+    function pin(n, a) {
+        const p = paper(), o = world.getBoundingClientRect(); n._a = a; if (n.parentNode !== world) world.append(n);
+        n.style.position = 'absolute'; n.style.left = Math.round(p.x + a.dx * p.z - o.left) + 'px'; n.style.top = Math.round(p.y + a.dy * p.z - o.top) + 'px';
+    }
+    const sideBody = () => side.querySelector('.wr-side-body');
+    function stow(n, a) { if (n.parentNode !== sideBody()) sideBody().append(n); n.style.position = 'absolute'; n.style.left = a.x + 'px'; n.style.top = a.y + 'px'; }
+    /* puts a thing where it was saved; older saves only had a screen position */
+    function settle(n, id, fallback) {
+        let a = pos[id]; if (a && !a.at) a = pos[id] = spot(a.x, a.y);
+        if (a && a.at === 'side') stow(n, a); else pin(n, a || fallback);
+    }
+    const MARKS = 'wo-real-marks';
+    const saveMarks = () => store.set(MARKS, Array.from(world.querySelectorAll('.wr-stain,.wr-stamp,.wr-tape')).map((n) => ({ c: n.className, a: n._a, t: n.style.transform })));
+    function mark(cls, a, turn) {
+        const n = el('div', cls, cls === 'wr-stamp' ? 'APPROVED' : '', world); pin(n, a); if (turn) n.style.transform = turn;
+        if (cls !== 'wr-stain') { n.title = 'Click to peel it off'; n.onclick = () => { n.remove(); saveMarks(); }; }
+        return n;
+    }
+    function openSide(v) { side.classList.toggle('open', v); extra.side = v; store.set(EXTRA, extra); }
+    const overSide = (x, y) => { if (!side.classList.contains('open')) return false; const r = sideBody().getBoundingClientRect(); return x >= r.left - 6 && y >= r.top - 20 && y <= r.bottom + 20; };
+    /* lets go of something: into the side drawer, or down on the desk */
+    function drop(it, x, y) {
+        const n = it.node, left = parseFloat(n.style.left), top = parseFloat(n.style.top); n.classList.remove('held');
+        if (overSide(x, y)) { const body = sideBody(), b = body.getBoundingClientRect(); pos[it.id] = { at: 'side', x: Math.round(Math.max(4, Math.min(left - b.left, b.width - n.offsetWidth - 4))), y: Math.round(Math.max(4, top - b.top + body.scrollTop)) }; stow(n, pos[it.id]); }
+        else { pos[it.id] = spot(left, top); pin(n, pos[it.id]); }
+        store.set(POSK, pos);
+    }
     function place(it) {
-        const n = it.node, p = pos[it.id];
-        if (p && !it.stash) { layer.append(n); n.style.cssText = 'position:fixed;left:' + p.x + 'px;top:' + p.y + 'px'; n.classList.remove('held'); it.onDesk = true; }
+        const n = it.node;
+        if (pos[it.id] && !it.stash) { n.style.cssText = ''; settle(n, it.id); n.classList.remove('held'); it.onDesk = true; }
         else { tray.append(n); n.style.cssText = 'position:absolute;left:' + it.home.x + 'px;top:' + (it.home.y + 24) + 'px'; it.onDesk = false; }
     }
     // ---------- dragging things around ----------
@@ -83,22 +120,25 @@
         if (equipped) { followHand(e); if (use) extend(e); return; }
         if (!drag) return; const d = drag, n = d.it.node;
         if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 5) { d.moved = true; const r = n.getBoundingClientRect(); layer.append(n); n.style.position = 'fixed'; n.style.left = r.left + 'px'; n.style.top = r.top + 'px'; n.classList.add('held'); }
-        if (d.moved) { n.style.left = e.clientX - d.ox + 'px'; n.style.top = e.clientY - d.oy + 'px'; }
+        if (d.moved) { n.style.left = e.clientX - d.ox + 'px'; n.style.top = e.clientY - d.oy + 'px'; if (e.clientX > innerWidth - 56) openSide(true); }
     }
     function up(e) {
         if (equipped) { if (use) finishUse(e); return; }
         if (!drag) return; const d = drag, it = d.it, n = it.node; drag = null; n.classList.remove('held');
         if (!d.moved) { clicked(it, e); return; }
-        const dr = drawer.getBoundingClientRect(), overDrawer = it.kind !== 'desk' && e.clientY > dr.top + 50 && e.clientX > dr.left && e.clientX < dr.right;
-        if (overDrawer) { delete pos[it.id]; store.set(POSK, pos); place(it); }
-        else { const r = n.getBoundingClientRect(); pos[it.id] = { x: Math.round(r.left), y: Math.round(r.top) }; store.set(POSK, pos); n.style.left = pos[it.id].x + 'px'; n.style.top = pos[it.id].y + 'px'; if (it.kind === 'mug' && overCanvas(e)) stain(e.clientX, e.clientY); }
+        const dr = drawer.getBoundingClientRect(), tool = it.kind === 'pen' || it.kind === 'erase' || it.kind === 'pad' || it.kind === 'stapler' || it.kind === 'mug';
+        if (tool && !overSide(e.clientX, e.clientY) && e.clientY > dr.top + 50 && e.clientX > dr.left && e.clientX < dr.right) { delete pos[it.id]; store.set(POSK, pos); place(it); return; }
+        const onPaper = overCanvas(e) && !overSide(e.clientX, e.clientY); drop(it, e.clientX, e.clientY); if (it.kind === 'mug' && onPaper) stain(e.clientX, e.clientY);
     }
     const overCanvas = (e) => { const r = canvas.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
     function clicked(it, e) {
         if (it.kind === 'desk') return useSupply(it, e);
-        if (it.kind === 'pad') { makeNote({ id: 'n' + Date.now(), x: Math.max(20, e.clientX + 40), y: Math.max(80, e.clientY - 200), text: '', r: Math.round(Math.random() * 8 - 4) }, true); store.set(NOTEK, notes()); return; }
+        if (it.kind === 'note') return;
+        if (it.kind === 'thing') { if (it.act) it.act(); return; }
+        if (it.kind === 'pad') { makeNote({ id: 'n' + Date.now(), x: Math.max(20, Math.min(e.clientX + 40, innerWidth - 170)), y: Math.max(80, e.clientY - 200), text: '', r: Math.round(Math.random() * 8 - 4) }, true); store.set(NOTEK, notes()); return; }
         if (it.kind === 'stapler') { extra.staple = !extra.staple; store.set(EXTRA, extra); say(extra.staple ? 'Ka-chunk! Your pages are stapled' : 'Staple removed'); tick(); return; }
-        if (it.kind === 'mug') { it.node.classList.remove('steam'); void it.node.offsetWidth; it.node.classList.add('steam'); say('Ahh, coffee! Drag the mug onto the paper to leave a ring'); return; }
+        if (it.kind === 'mug' && Date.now() - (it.last || 0) < 450) { world.querySelectorAll('.wr-stain').forEach((n) => n.remove()); saveMarks(); say('Wiped clean!'); return; }
+        if (it.kind === 'mug') { it.last = Date.now(); it.node.classList.remove('steam'); void it.node.offsetWidth; it.node.classList.add('steam'); say('Ahh, coffee! Drag the mug onto the paper to leave a ring'); return; }
         equip(it, e);
     }
     // ---------- holding a tool ----------
@@ -150,14 +190,14 @@
     let room = null;
     const taken = () => store.get(SKEY, []);
     function drawSupplies() {
-        const have = taken(); layer.querySelectorAll('.wr-supply').forEach((n) => { if (!have.includes(n.dataset.id)) n.remove(); });
+        const have = taken(); doc.querySelectorAll('.wr-supply').forEach((n) => { if (!have.includes(n.dataset.id)) n.remove(); });
         have.forEach((id, i) => {
-            const d = DESK_SUPPLIES.find((x) => x.id === id); if (!d || layer.querySelector('.wr-supply[data-id="' + id + '"]')) return;
+            const d = DESK_SUPPLIES.find((x) => x.id === id); if (!d || doc.querySelector('.wr-supply[data-id="' + id + '"]')) return;
             const it = { id: 'sup-' + id, kind: 'desk', name: d.name, still: true, def: d };
-            const node = el('div', 'wr-item wr-supply' + (extra['on-' + id] ? ' wr-' + d.toggle : ''), d.svg + (d.name_ ? '<span class="wr-plate" contenteditable="true" spellcheck="false">' + '</span>' : ''), layer); node.dataset.id = id; node.title = d.name; it.node = node; it.onDesk = true;
-            const sb = (doc.querySelector('.canvas-scrollbox') || doc.body).getBoundingClientRect();
-            const p = pos[it.id] || (pos[it.id] = { x: Math.round(i % 2 ? sb.right - 160 - (i % 6) * 8 : sb.left + 26 + (i % 6) * 8), y: Math.round(Math.max(sb.top + 90, innerHeight - (i % 2 ? 190 : 310) - Math.floor(i / 2) * 92)) });
-            node.style.cssText = 'position:fixed;left:' + Math.min(p.x, innerWidth - 60) + 'px;top:' + Math.min(p.y, innerHeight - 60) + 'px';
+            const node = el('div', 'wr-item wr-supply' + (extra['on-' + id] ? ' wr-' + d.toggle : ''), d.svg + (d.name_ ? '<span class="wr-plate" contenteditable="true" spellcheck="false">' + '</span>' : ''), world); node.dataset.id = id; node.title = d.name; it.node = node; it.onDesk = true;
+            const sb = scroller.getBoundingClientRect(), pp = paper(), right = i % 2, x = right ? pp.x + pp.w / 2 + 50 + (i % 6) * 8 : pp.x - pp.w / 2 - 140 - (i % 6) * 8;
+            if (!pos[it.id]) pos[it.id] = spot(Math.max(sb.left + 6, Math.min(x, sb.right - 150)), pp.y + (300 + Math.floor(i / 2) * 110) * pp.z);
+            settle(node, it.id);
             node.addEventListener('pointerdown', (e) => { if (e.target.closest('.wr-plate')) return; down(e, it); });
             const plate = node.querySelector('.wr-plate'); if (plate) { plate.textContent = store.get('wo-real-name', 'Your Name'); plate.addEventListener('input', () => store.set('wo-real-name', plate.textContent.slice(0, 24))); plate.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); plate.blur(); } e.stopPropagation(); }); }
         });
@@ -170,8 +210,8 @@
         if (d.calc) return calculator(it);
         if (d.toggle) { extra['on-' + d.id] = !extra['on-' + d.id]; store.set(EXTRA, extra); it.node.classList.toggle('wr-' + d.toggle, extra['on-' + d.id]); }
         if (d.ring) { it.node.classList.remove('wr-ring'); void it.node.offsetWidth; it.node.classList.add('wr-ring'); ringTone(); }
-        if (d.stamp) { const r = canvas.getBoundingClientRect(), m = el('div', 'wr-stamp', 'APPROVED', layer); m.style.left = Math.max(r.left, r.right - 250 - Math.random() * 60) + 'px'; m.style.top = Math.max(90, r.top + 30 + Math.random() * 90) + 'px'; m.title = 'Click to peel it off'; m.onclick = () => m.remove(); }
-        if (d.id === 'tape') { const t = el('div', 'wr-tape', '', layer); t.style.left = e.clientX - 140 + 'px'; t.style.top = e.clientY - 60 + 'px'; t.title = 'Click to peel it off'; t.onclick = () => t.remove(); }
+        if (d.stamp) { const r = canvas.getBoundingClientRect(); mark('wr-stamp', spot(Math.max(r.left, r.right - 250 - Math.random() * 60), Math.max(90, r.top + 30 + Math.random() * 90))); saveMarks(); }
+        if (d.id === 'tape') { mark('wr-tape', spot(Math.max(20, e.clientX - 140), e.clientY - 60)); saveMarks(); }
         if (d.say) say(d.say);
     }
     function calculator(it) {
@@ -197,32 +237,36 @@
         DESK_SUPPLIES.forEach((d) => card(desk, d.svg, d.name, have.includes(d.id), () => { store.set(SKEY, taken().concat(d.id)); drawSupplies(); }, () => { store.set(SKEY, taken().filter((x) => x !== d.id)); delete pos['sup-' + d.id]; store.set(POSK, pos); drawSupplies(); }));
     }
     // ---------- the playful things ----------
-    function stain(x, y) { const s = el('div', 'wr-stain', '', layer); s.style.left = x - 35 + 'px'; s.style.top = y - 20 + 'px'; s.style.transform = 'rotate(' + Math.random() * 360 + 'deg) scale(' + (0.85 + Math.random() * 0.3) + ')'; say('Oops, a coffee ring on the paper'); }
-    const notes = () => Array.from(layer.querySelectorAll('.wr-note')).map((n) => ({ id: n.dataset.id, x: parseInt(n.style.left, 10), y: parseInt(n.style.top, 10), text: n.querySelector('.t').textContent, r: +n.dataset.r }));
+    function stain(x, y) { mark('wr-stain', spot(x - 35, y - 20), 'rotate(' + Math.round(Math.random() * 360) + 'deg) scale(' + (0.85 + Math.random() * 0.3).toFixed(2) + ')'); saveMarks(); say('Oops, a coffee ring on the paper! Double click the mug to wipe rings'); }
+    const notes = () => Array.from(doc.querySelectorAll('.wr-note')).map((n) => ({ id: n.dataset.id, text: n.querySelector('.t').textContent, r: +n.dataset.r }));
     function makeNote(o, focus) {
-        const n = el('div', 'wr-note', '<b title="Throw away">x</b><div class="t" contenteditable="true" spellcheck="false" style="outline:none;min-height:80px"></div>', layer); n.dataset.id = o.id; n.dataset.r = o.r || 0; n.style.left = o.x + 'px'; n.style.top = o.y + 'px'; n.style.setProperty('--r', (o.r || 0) + 'deg'); n.querySelector('.t').textContent = o.text || '';
-        n.querySelector('b').onclick = () => { n.remove(); store.set(NOTEK, notes()); };
+        const n = el('div', 'wr-note', '<b title="Throw away">x</b><div class="t" contenteditable="true" spellcheck="false" style="outline:none;min-height:80px"></div>', world); n.dataset.id = o.id; n.dataset.r = o.r || 0; n.style.setProperty('--r', (o.r || 0) + 'deg'); n.querySelector('.t').textContent = o.text || '';
+        if (!pos[o.id]) pos[o.id] = spot(o.x, o.y); settle(n, o.id); store.set(POSK, pos);
+        n.querySelector('b').onclick = () => { n.remove(); delete pos[o.id]; store.set(POSK, pos); store.set(NOTEK, notes()); };
         n.querySelector('.t').addEventListener('input', () => store.set(NOTEK, notes()));
-        let nd = null; n.addEventListener('pointerdown', (e) => { if (e.target.closest('.t') && e.offsetY > 18 || e.target.closest('b')) return; const r = n.getBoundingClientRect(); nd = { ox: e.clientX - r.left, oy: e.clientY - r.top }; n.setPointerCapture(e.pointerId); });
-        n.addEventListener('pointermove', (e) => { if (!nd) return; n.style.left = e.clientX - nd.ox + 'px'; n.style.top = e.clientY - nd.oy + 'px'; });
-        n.addEventListener('pointerup', () => { if (nd) { nd = null; store.set(NOTEK, notes()); } });
-        if (focus) n.querySelector('.t').focus();
+        const it = { id: o.id, kind: 'note', node: n }; n.addEventListener('pointerdown', (e) => { if (e.target.closest('.t,b')) return; down(e, it); });
+        if (focus) n.querySelector('.t').focus({ preventScroll: true });
     }
     function applyNight() { doc.body.classList.toggle('wo-night', !!extra.night && on); }
-    // the furniture sits in the desk margins beside the paper, and the clock keeps time
+    // the lamp's light follows the lamp
+    function lampLight() { const l = doc.getElementById('wr-lamp'); if (!l || !on) return; const r = l.getBoundingClientRect(); doc.body.style.setProperty('--lx', Math.round((r.left + r.width / 2) / innerWidth * 100) + '%'); doc.body.style.setProperty('--ly', Math.round((r.top + 30) / innerHeight * 100) + '%'); }
+    // the clock and calendar hang on the wall, the lamp and plant stand on the desk, and the clock keeps time
     function tick() {
-        if (!on || !layer) return; const sb = doc.querySelector('.canvas-scrollbox') || doc.body, sr = sb.getBoundingClientRect(), cr = canvas.getBoundingClientRect(), ml = cr.left - 30 - sr.left, mr = sr.right - cr.right - 30;
-        const put = (id, x, y, show) => { const n = doc.getElementById(id); if (!n) return; n.style.display = show ? '' : 'none'; n.style.left = x + 'px'; n.style.top = y + 'px'; };
-        put('wr-clock', sr.left + (ml - 84) / 2, sr.top + 60, ml > 100); put('wr-plant', sr.left + (ml - 90) / 2, sr.bottom - 215, ml > 100);
-        put('wr-lamp', cr.right + (mr - 92) / 2, sr.top + 50, mr > 100); put('wr-cal', cr.right + (mr - 76) / 2, sr.top + 230, mr > 100);
-        const lamp = doc.getElementById('wr-lamp'); if (lamp) { const x = cr.right + mr / 2 + 20; doc.body.style.setProperty('--lx', Math.round(x / innerWidth * 100) + '%'); }
+        if (!on || !layer) return; const sr = scroller.getBoundingClientRect(), p = paper(), ml = p.x - p.w / 2 - 30 - sr.left, mr = sr.right - (p.x + p.w / 2) - 30;
+        const put = (id, x, dy, room) => { const n = doc.getElementById(id); if (!n || (drag && drag.it.node === n)) return; n.style.display = pos[id] || room > 100 ? '' : 'none'; settle(n, id, { at: 'desk', dx: Math.round((x - p.x) / p.z), dy }); };
+        const left = sr.left + ml / 2, right = sr.right - mr / 2;
+        put('wr-clock', left - 42, -230, ml); put('wr-plant', left - 45, 520, ml);
+        put('wr-lamp', right - 46, -40, mr); put('wr-cal', right - 38, -225, mr);
+        // everything else that lies on the desk
+        world.querySelectorAll('.wr-supply,.wr-note,.wr-stain,.wr-stamp,.wr-tape,.wr-item:not(.wr-thing)').forEach((n) => { const a = (n.dataset.id && pos[n.dataset.id]) || n._a; if (a && a.at === 'desk') pin(n, a); });
+        lampLight();
         const now = new Date(), hh = doc.getElementById('wr-hh'); if (hh) { doc.getElementById('wr-hh').setAttribute('transform', 'rotate(' + ((now.getHours() % 12) * 30 + now.getMinutes() / 2) + ' 42 42)'); doc.getElementById('wr-mh').setAttribute('transform', 'rotate(' + (now.getMinutes() * 6 + now.getSeconds() / 10) + ' 42 42)'); doc.getElementById('wr-sh').setAttribute('transform', 'rotate(' + now.getSeconds() * 6 + ' 42 42)'); }
         // staple and paper clip on the page
-        let st = doc.getElementById('wr-staple'); if (extra.staple) { if (!st) { st = el('div', 'wr-staple', '', layer); st.id = 'wr-staple'; st.style.animation = 'wrStaple .35s ease'; } st.style.left = cr.left + 16 + 'px'; st.style.top = cr.top + 18 + 'px'; } else if (st) st.remove();
-        let cl = doc.getElementById('wr-clip'); if (!cl) { cl = el('div', 'wr-clip', '<svg viewBox="0 0 22 60" width="22" height="60" fill="none" stroke="#b9c0c8" stroke-width="2.6" stroke-linecap="round"><path d="M6 40V12a5 5 0 0 1 10 0v36a8 8 0 0 1-16 0V16"/></svg>', layer); cl.id = 'wr-clip'; } cl.style.left = cr.right - 70 + 'px'; cl.style.top = cr.top - 8 + 'px';
+        let st = doc.getElementById('wr-staple'); if (extra.staple) { if (!st) { st = el('div', 'wr-staple', '', world); st.id = 'wr-staple'; st.style.animation = 'wrStaple .35s ease'; } pin(st, { at: 'desk', dx: Math.round(-p.w / p.z / 2) + 16, dy: 18 }); } else if (st) st.remove();
+        let cl = doc.getElementById('wr-clip'); if (!cl) { cl = el('div', 'wr-clip', '<svg viewBox="0 0 22 60" width="22" height="60" fill="none" stroke="#b9c0c8" stroke-width="2.6" stroke-linecap="round"><path d="M6 40V12a5 5 0 0 1 10 0v36a8 8 0 0 1-16 0V16"/></svg>', world); cl.id = 'wr-clip'; } pin(cl, { at: 'desk', dx: Math.round(p.w / p.z / 2) - 70, dy: -8 });
     }
     function setMode(v) {
-        v = !!v; if (v) build(); if (!canvas) return; on = v; doc.body.classList.toggle('wo-real', v); store.set(KEY, v); if (!v) { putDown(); closeSupplies(); doc.body.classList.remove('wo-night'); } else { layoutDrawer(); applyNight(); clearInterval(tickT); tickT = setInterval(tick, 300); tick(); setTimeout(() => say('Realistic mode: open the drawer at the bottom for your utensils'), 400); }
+        v = !!v; if (v) build(); if (!canvas) return; on = v; doc.body.classList.toggle('wo-real', v); store.set(KEY, v); if (!v) { putDown(); closeSupplies(); doc.body.classList.remove('wo-night'); } else { layoutDrawer(); applyNight(); clearInterval(tickT); tickT = setInterval(tick, 300); tick(); setTimeout(() => say('Realistic mode: your utensils are in the bottom drawer, and the side drawer holds things while you scroll'), 400); }
         if (!v) clearInterval(tickT);
         const b = doc.getElementById('wo-real-toggle'); if (b) b.lastChild.textContent = v ? 'Exit desk' : 'Realistic';
     }

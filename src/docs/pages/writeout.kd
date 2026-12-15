@@ -54,7 +54,7 @@ Documents are saved as `.kd` files. **File > Home** lists every saved document s
 * **Review > Comments** and #PR.flag(Track Changes) work like other word processors!
 * #GL.gem(Version History) (and #PR.flag(Save Version)) lets you look at and restore earlier copies!
 * **Share & Chat** edits the same document live with other people. See [Sharing](#/sharing)! Pick #B.flag(Together), #B.flag(Send a copy) or #B.flag(Keep a file)!
-* #TU.flag(Realistic mode) (Alt+R) puts your paper on an office desk. The drawer holds your own utensils, and the #GL.gem(Supply Room) hands out more pens and things for your desk!
+* #TU.flag(Realistic mode) (Alt+R) puts your paper on an office desk. The drawer holds your own utensils, and the #GL.gem(Supply Room) hands out more pens and things for your desk! Things on the desk scroll with your paper, and the #TU.flag(side drawer) keeps whatever you drag into it in view!
 
 ## Inserts worth knowing
 
