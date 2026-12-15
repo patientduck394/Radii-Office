@@ -8,15 +8,9 @@
   /* the outline of a shape as closed loops of page points (curves are cut into short pieces) */
   /* a line drawn with a stroke (an open path, or an outline with no fill) is not a shape yet: its stroke is turned into a real outline first */
   function strokeOnly(e) { return e.type === 'shape' && e.sw > 0 && !!e.stroke && (!!e.open || !e.fill); }
-  function capsule(a, b, r) {
-    var ang = Math.atan2(b[1] - a[1], b[0] - a[0]), out = [], N = 8;
-    for (var i = 0; i <= N; i++) { var t = ang - Math.PI / 2 + Math.PI * i / N; out.push([b[0] + Math.cos(t) * r, b[1] + Math.sin(t) * r]); }
-    for (var k = 0; k <= N; k++) { var u = ang + Math.PI / 2 + Math.PI * k / N; out.push([a[0] + Math.cos(u) * r, a[1] + Math.sin(u) * r]); }
-    return out;
-  }
   function thin(p, tol) {   /* fewer points, same line */
     if (p.length < 3) return p; var keep = [p[0]], last = 0;
-    for (var i = 2; i < p.length; i++) { var a = p[last], b = p[i], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, far = false; for (var j = last + 1; j < i; j++) if (Math.abs((p[j][0] - a[0]) * dy - (p[j][1] - a[1]) * dx) / l > tol) { far = true; break; } if (far) { keep.push(p[i - 1]); last = i - 1; } }
+    for (var i = 2; i < p.length; i++) { var a = p[last], b = p[i], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, far = false, off = 0; for (var j = last + 1; j < i; j++) off = Math.max(off, Math.abs((p[j][0] - a[0]) * dy - (p[j][1] - a[1]) * dx) / l); far = off > tol || (off > 0.004 && l > 5.5);   /* bends keep a point every few px, straight parts stay long */ if (far) { keep.push(p[i - 1]); last = i - 1; } }
     keep.push(p[p.length - 1]); return keep;
   }
   function dashed(p, pat) {
@@ -28,23 +22,101 @@
     }
     if (draw && cur.length > 1) out.push(cur); return out;
   }
+  function flat(e) {   /* the outline as page points, fine enough to find the curves again afterwards */
+    var f = window.PallyOffset._flatten(e, 3); return f;
+  }
+  /* ---- from many short pieces back to real curves: long pieces stay straight lines, sharp turns stay corners, the rest is fitted with Bezier curves ---- */
+  var LONG = 11, SHARP = 28 * Math.PI / 180, FIT = 0.3;
+  var sub = function (a, b) { return [a[0] - b[0], a[1] - b[1]]; }, add = function (a, b) { return [a[0] + b[0], a[1] + b[1]]; }, mul = function (a, k) { return [a[0] * k, a[1] * k]; }, dot = function (a, b) { return a[0] * b[0] + a[1] * b[1]; }, len = function (a) { return Math.hypot(a[0], a[1]); }, unit = function (a) { var l = len(a) || 1; return [a[0] / l, a[1] / l]; };
+  function bez(c, t) { var u = 1 - t; return [u * u * u * c[0][0] + 3 * u * u * t * c[1][0] + 3 * u * t * t * c[2][0] + t * t * t * c[3][0], u * u * u * c[0][1] + 3 * u * u * t * c[1][1] + 3 * u * t * t * c[2][1] + t * t * t * c[3][1]]; }
+  function fitRun(p, t1, t2, out, depth) {
+    var n = p.length, a = p[0], b = p[n - 1], d3 = len(sub(b, a)) / 3;
+    if (n === 2) { out.push([a, add(a, mul(t1, d3)), add(b, mul(t2, d3)), b]); return; }
+    var u = [0]; for (var i = 1; i < n; i++) u.push(u[i - 1] + len(sub(p[i], p[i - 1]))); u = u.map(function (x) { return x / u[n - 1]; });
+    var c, worst, at;
+    for (var round = 0; round < 6; round++) {
+      var c00 = 0, c01 = 0, c11 = 0, x0 = 0, x1 = 0;
+      for (var k = 0; k < n; k++) { var t = u[k], s = 1 - t, A1 = mul(t1, 3 * s * s * t), A2 = mul(t2, 3 * s * t * t), rest = sub(p[k], add(mul(a, s * s * s + 3 * s * s * t), mul(b, 3 * s * t * t + t * t * t))); c00 += dot(A1, A1); c01 += dot(A1, A2); c11 += dot(A2, A2); x0 += dot(A1, rest); x1 += dot(A2, rest); }
+      var det = c00 * c11 - c01 * c01, al = det ? (x0 * c11 - x1 * c01) / det : d3, ar = det ? (c00 * x1 - c01 * x0) / det : d3; if (al < 1e-6 || ar < 1e-6) al = ar = d3;
+      c = [a, add(a, mul(t1, al)), add(b, mul(t2, ar)), b]; worst = 0; at = n >> 1;
+      for (var m = 1; m < n - 1; m++) { var e = len(sub(bez(c, u[m]), p[m])); if (e > worst) { worst = e; at = m; } }
+      if (worst <= FIT) { out.push(c); return; }
+      if (worst > FIT * 8) break;
+      for (var q = 1; q < n - 1; q++) {   /* move each point's place on the curve closer (Newton's method) */
+        var v = u[q], w = 1 - v, pt = sub(bez(c, v), p[q]), d1 = add(add(mul(sub(c[1], c[0]), 3 * w * w), mul(sub(c[2], c[1]), 6 * w * v)), mul(sub(c[3], c[2]), 3 * v * v)), d2 = add(mul(add(sub(c[2], mul(c[1], 2)), c[0]), 6 * w), mul(add(sub(c[3], mul(c[2], 2)), c[1]), 6 * v)), den = dot(d1, d1) + dot(pt, d2);
+        if (den) u[q] = Math.max(0, Math.min(1, v - dot(pt, d1) / den));
+      }
+    }
+    if (depth > 24) { out.push(c); return; }
+    var mid = unit(sub(p[at - 1], p[at + 1]));   /* split at the worst point, keeping the join smooth */
+    fitRun(p.slice(0, at + 1), t1, mid, out, depth + 1); fitRun(p.slice(at), mul(mid, -1), t2, out, depth + 1);
+  }
+  /* drop doubled points and needle spikes (a step out and straight back) before looking for curves */
+  function tidy(lp) {
+    var o = lp.slice(), changed = true;
+    while (changed && o.length > 3) {
+      changed = false;
+      for (var i = 0; i < o.length && o.length > 3; i++) {
+        var n = o.length, a = o[(i - 1 + n) % n], b = o[i], c = o[(i + 1) % n], ab = sub(b, a), bc = sub(c, b), l1 = len(ab), l2 = len(bc);
+        if (l1 < 0.3 || (dot(ab, bc) < -0.9 * l1 * l2 && Math.abs(ab[0] * bc[1] - ab[1] * bc[0]) / Math.max(l1, l2) < 0.4)) { o.splice(i, 1); i--; changed = true; }
+      }
+    }
+    return o;
+  }
+  /* a closed loop of points -> Bezier pieces [start, control, control, end]; a straight piece has no controls */
+  function curves(lp) {
+    lp = tidy(lp);
+    var n = lp.length, dir = [], L = [], turn = [];
+    for (var i = 0; i < n; i++) { var d = sub(lp[(i + 1) % n], lp[i]); L.push(len(d)); dir.push(unit(d)); }
+    for (var j = 0; j < n; j++) turn.push(Math.acos(Math.max(-1, Math.min(1, dot(dir[(j - 1 + n) % n], dir[j])))));
+    var straight = L.map(function (l, k) { return l > LONG || (turn[k] > SHARP && turn[(k + 1) % n] > SHARP); });
+    var brk = function (k) { return turn[k] > SHARP || straight[k] || straight[(k - 1 + n) % n]; };
+    var start = 0; while (start < n && !brk(start)) start++; var whole = start === n; if (whole) start = 0;
+    var out = [];
+    for (var s = 0; s < n;) {
+      var a = (start + s) % n;
+      if (straight[a]) { out.push([lp[a], null, null, lp[(a + 1) % n]]); s++; continue; }
+      var run = [lp[a]], e = a; do { e = (e + 1) % n; run.push(lp[e]); s++; } while (s < n && !brk(e));
+      /* leave a straight neighbour in its own direction so the join is smooth; at a corner use the run's own direction */
+      var before = (a - 1 + n) % n, t1 = turn[a] <= SHARP && straight[before] ? dir[before] : dir[a];
+      var last = (e - 1 + n) % n, t2 = mul(turn[e] <= SHARP && straight[e] ? dir[e] : dir[last], -1);
+      if (whole) { t1 = unit(add(dir[n - 1], dir[0])); t2 = mul(t1, -1); }
+      fitRun(run, t1, t2, out, 0);
+    }
+    return out;
+  }
+  /* path nodes [x, y, outX, outY, inX, inY] as fractions of the box; the in control point is the node minus "in" */
+  function nodes(lp, x1, y1, w, h) {
+    var segs = curves(lp), m = segs.length;
+    return segs.map(function (s, i) {
+      var prev = segs[(i - 1 + m) % m], o = s[1] ? sub(s[1], s[0]) : [0, 0], inn = prev[2] ? sub(prev[3], prev[2]) : [0, 0];
+      return [(s[0][0] - x1) / w, (s[0][1] - y1) / h, o[0] / w, o[1] / h, inn[0] / w, inn[1] / h];
+    });
+  }
   function strokeLoops(e) {
     var c = clone(e); if (c.shape !== 'compound' && (!window.PallyNode || !PallyNode.toPath(c))) return null;
     var lines = [];
     (c.shape === 'compound' && c.subs ? c.subs.map(function (pn) { return Object.assign(clone(c), { shape: 'path', pn: pn, open: false }); }) : [c]).forEach(function (t) {
-      var f = window.PallyOffset._flatten(t), pts = thin(f.pts, 0.15); if (f.closed && pts.length > 2) pts = pts.concat([pts[0]]); if (pts.length < 2) return;
+      var f = flat(t), pts = thin(f.pts, 0.08); if (f.closed && pts.length > 2) pts = pts.concat([pts[0]]); if (pts.length < 2) return;
       (e.dash && PL.dashArr ? dashed(pts, PL.dashArr(e)) : [pts]).forEach(function (l) { lines.push(l); });
     });
-    var caps = []; lines.forEach(function (l) { for (var i = 1; i < l.length; i++) if (Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]) > 0.02) caps.push([capsule(l[i - 1], l[i], e.sw / 2)]); });
-    if (!caps.length || caps.length > 500) return null; var loops = run('add', caps); return loops.length ? loops : null;
+    /* each line (or dash) is moved out by half the width; a closed outline has an outer and an inner edge */
+    var r = e.sw / 2, loops = [], take = function (paths) { paths.forEach(function (l) { loops.push(l.map(function (q) { return [q.X, q.Y]; })); }); };
+    var total = lines.reduce(function (n, l) { return n + l.length; }, 0); if (total > 6000) return null;
+    lines.forEach(function (l) {
+      var shut = l.length > 3 && Math.hypot(l[0][0] - l[l.length - 1][0], l[0][1] - l[l.length - 1][1]) < 1e-6;
+      if (shut) { var ring = l.slice(0, -1); take(window.PallyOffset._points(ring, true, r, 'round', true)); take(window.PallyOffset._points(ring, true, -r, 'round', true)); }
+      else take(window.PallyOffset._points(l, false, r, 'round', true));
+    });
+    return loops.length ? loops : null;
   }
   function loopsOf(e) {
     if (strokeOnly(e)) return strokeLoops(e);
     var c = clone(e); if (c.shape === 'compound' && c.subs) {
-      var out = []; c.subs.forEach(function (pn) { var t = Object.assign(clone(c), { shape: 'path', pn: pn, open: false }); var f = window.PallyOffset._flatten(t); if (f.pts.length > 2) out.push(f.pts); }); return out;
+      var out = []; c.subs.forEach(function (pn) { var t = Object.assign(clone(c), { shape: 'path', pn: pn, open: false }); var f = flat(t); if (f.pts.length > 2) out.push(f.pts); }); return out;
     }
     if (c.type !== 'shape' || !window.PallyNode || !PallyNode.toPath(c)) return null;
-    var f = window.PallyOffset._flatten(c); return f.pts.length > 2 ? [f.pts] : null;
+    var f = flat(c); return f.pts.length > 2 ? [f.pts] : null;
   }
   function inside(loops, x, y) { var c = 0; loops.forEach(function (p) { var n = p.length; for (var i = 0, j = n - 1; i < n; j = i++) { var a = p[i], b = p[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c++; } }); return (c & 1) === 1; }
   function inter(a, b, c, d) {
@@ -92,20 +164,20 @@
       if (ok && chain.length >= 3) loops.push(chain.map(function (id) { return pts[id]; }));
     });
     /* drop points that sit on a straight line between their neighbours */
-    return loops.map(function (lp) { var o = lp.filter(function (p, i) { var a = lp[(i - 1 + lp.length) % lp.length], b = lp[(i + 1) % lp.length], cr = (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return Math.abs(cr) / l > 0.003; }); return o.length > 2 ? o : lp; }).filter(function (lp) { return Math.abs(area(lp)) > 0.05; });
+    return loops.map(function (lp) { var o = lp.filter(function (p, i) { var a = lp[(i - 1 + lp.length) % lp.length], b = lp[(i + 1) % lp.length], cr = (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return Math.abs(cr) / l > 0.0005; }); return o.length > 2 ? o : lp; }).filter(function (lp) { return Math.abs(area(lp)) > 0.05; });
   }
   function area(p) { var a = 0, n = p.length; for (var i = 0; i < n; i++) { var q = p[(i + 1) % n]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; }
   /* writes the loops into an element: one loop is a normal path, several loops (holes, pieces) a compound shape */
   function write(e, loops) {
     var x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; loops.forEach(function (l) { l.forEach(function (p) { x1 = Math.min(x1, p[0]); y1 = Math.min(y1, p[1]); x2 = Math.max(x2, p[0]); y2 = Math.max(y2, p[1]); }); });
-    var w = Math.max(1, x2 - x1), h = Math.max(1, y2 - y1), mk = function (l) { return l.map(function (p) { return [(p[0] - x1) / w, (p[1] - y1) / h, 0, 0]; }); };
+    var w = Math.max(1, x2 - x1), h = Math.max(1, y2 - y1), mk = function (l) { return nodes(l, x1, y1, w, h); };
     e.x = x1; e.y = y1; e.w = w; e.h = h; e.rot = 0; e.flipX = false; e.flipY = false; e.open = false; e.radius = 0;
     if (loops.length === 1) { e.shape = 'path'; e.pn = mk(loops[0]); delete e.subs; } else { e.shape = 'compound'; e.subs = loops.map(mk); delete e.pn; }
   }
   PL.SHAPES.compound = { name: 'Combined path', evenodd: true, d: function (w, h, r, e) { return ((e && e.subs) || []).map(function (pn) { return PL.pathD(pn, true, w, h); }).join(''); } };
   /* returns the new element or null when a shape cannot be turned into an outline (then the old picture way is used) */
   window.PallyBool = {
-    run: run, loopsOf: loopsOf, strokeOnly: strokeOnly,
+    run: run, loopsOf: loopsOf, strokeOnly: strokeOnly, nodes: nodes,
     /* the stroke of a line or outline becomes a filled shape */
     outline: function (e) { if (!(e.sw > 0 && e.stroke) || !window.PallyOffset) return null; var loops = strokeLoops(e); if (!loops) return null; var ne = clone(e); ne.id = PL.uid(); ne.fill = e.stroke; ne.sw = 0; delete ne.dash; write(ne, loops); return ne; },
     apply: function (op, els) {

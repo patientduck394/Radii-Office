@@ -10,13 +10,13 @@
   function l2p(F, x, y) { x *= F.fx; y *= F.fy; return [F.cx + x * F.c - y * F.s, F.cy + x * F.s + y * F.c]; }
   function v2p(F, x, y) { x *= F.fx; y *= F.fy; return [x * F.c - y * F.s, x * F.s + y * F.c]; }
   /* the outline as page points, curves cut into short straight pieces */
-  function flatten(e) {
+  function flatten(e, fine) {
     var F = frame(e), N = e.pn.map(function (n) { var p = l2p(F, n[0] * e.w - e.w / 2, n[1] * e.h - e.h / 2), o = v2p(F, n[2] * e.w, n[3] * e.h), i = n.length > 4 ? v2p(F, n[4] * e.w, n[5] * e.h) : o; return { x: p[0], y: p[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1] }; });
     var closed = !e.open, out = [], n = N.length, sc = closed ? n : n - 1;
     for (var s = 0; s < sc; s++) {
       var a = N[s], b = N[(s + 1) % n]; if (out.length === 0) out.push([a.x, a.y]);
       if (!a.ox && !a.oy && !b.ix && !b.iy) { out.push([b.x, b.y]); continue; }
-      var ch = Math.hypot(b.x - a.x, b.y - a.y) + Math.hypot(a.ox, a.oy) + Math.hypot(b.ix, b.iy), steps = Math.max(8, Math.min(96, Math.ceil(ch / 5)));
+      var ch = Math.hypot(b.x - a.x, b.y - a.y) + Math.hypot(a.ox, a.oy) + Math.hypot(b.ix, b.iy), steps = Math.max(8, Math.min(fine ? 600 : 96, Math.ceil(ch / (fine || 5))));
       for (var t = 1; t <= steps; t++) { var u = t / steps, v = 1 - u; out.push([v * v * v * a.x + 3 * v * v * u * (a.x + a.ox) + 3 * v * u * u * (b.x - b.ix) + u * u * u * b.x, v * v * v * a.y + 3 * v * v * u * (a.y + a.oy) + 3 * v * u * u * (b.y - b.iy) + u * u * u * b.y]); }
     }
     if (closed && out.length > 1) { var f = out[0], l = out[out.length - 1]; if (Math.hypot(f[0] - l[0], f[1] - l[1]) < 1e-6) out.pop(); }
@@ -30,7 +30,7 @@
   function distTo(p, closed, x, y) { var n = p.length, best = 1e18, last = closed ? n : n - 1; for (var i = 0; i < last; i++) { var q = p[(i + 1) % n], d = segDist(x, y, p[i][0], p[i][1], q[0], q[1]); if (d < best) best = d; } return best; }
   /* the moved outline, with joins; t > 0 outward, t < 0 inward; p must have a positive area (or be a doubled open line) */
   function rawOffset(p, t, join, open) {
-    var n = p.length, out = [], r = Math.abs(t), sgn = t >= 0 ? 1 : -1, step = 2 * Math.acos(Math.max(0, 1 - ARC / Math.max(r, ARC * 2)));
+    var n = p.length, out = [], r = Math.abs(t), sgn = t >= 0 ? 1 : -1, step = Math.min(2 * Math.acos(Math.max(0, 1 - ARC / Math.max(r, ARC * 2))), 7 / Math.max(r, 1));
     var nor = function (a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dy / l, -dx / l, dx / l, dy / l]; };
     for (var i = 0; i < n; i++) {
       var p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], A = nor(p0, p1), B = nor(p1, p2), cross = A[2] * B[3] - A[3] * B[2], dot = A[0] * B[0] + A[1] * B[1];
@@ -82,21 +82,23 @@
     return p.filter(function (q, i) { return keep[i]; });
   }
   /* returns the closed polygons (page points) left after moving the outline by d (positive = outward) */
-  function offsetPaths(e, d, join) {
-    var f = flatten(e), pts = clean(f.pts, f.closed), closed = f.closed; if (pts.length < 2) return [];
+  function offsetPaths(e, d, join) { var f = flatten(e, 3); return offsetPoints(f.pts, f.closed, d, join, false); }
+  /* the same for a ready list of points; "all" keeps every loop, which the outline of a wide line needs (its holes) */
+  function offsetPoints(list, closed, d, join, all) {
+    var pts = clean(list, closed); if (pts.length < 2) return [];
     var orig = pts, work;
     if (closed) { if (pts.length < 3) return []; work = areaOf(pts) < 0 ? pts.slice().reverse() : pts.slice(); }
     else { if (d < 0) return []; var back = pts.slice(1, -1).reverse(); work = pts.concat(back); }
     var raw = rawOffset(work, d, join, !closed); if (raw.length < 3) return [];
-    var loops = cleanOffset(raw, orig, closed, d).map(function (l) { return simplify(l.concat([l[0]]), 0.1).slice(0, -1); }).filter(function (l) { return l.length >= 3; });
+    var loops = cleanOffset(raw, orig, closed, d).map(function (l) { return simplify(l.concat([l[0]]), 0.02).slice(0, -1); }).filter(function (l) { return l.length >= 3; });
     var sgn = closed ? 1 : 0; loops = loops.filter(function (l) { var a = areaOf(l); return Math.abs(a) > 1 && (!closed || a > 0 || d > 0); });
     loops.sort(function (a, b) { return Math.abs(areaOf(b)) - Math.abs(areaOf(a)); });
-    if (d > 0 && loops.length > 1) loops = [loops[0]];
+    if (d > 0 && loops.length > 1 && !all) loops = [loops[0]];
     return loops.map(function (l) { return l.map(function (q) { return { X: q[0], Y: q[1] }; }); });
   }
   function writePath(e, poly) {
     var pts = poly.map(function (p) { return [p.X, p.Y]; }), x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; pts.forEach(function (p) { x1 = Math.min(x1, p[0]); y1 = Math.min(y1, p[1]); x2 = Math.max(x2, p[0]); y2 = Math.max(y2, p[1]); });
-    var w = Math.max(1, x2 - x1), h = Math.max(1, y2 - y1); e.pn = pts.map(function (p) { return [(p[0] - x1) / w, (p[1] - y1) / h, 0, 0]; }); e.x = x1; e.y = y1; e.w = w; e.h = h; e.rot = 0; e.flipX = false; e.flipY = false; e.open = false; e.shape = 'path';
+    var w = Math.max(1, x2 - x1), h = Math.max(1, y2 - y1); e.pn = window.PallyBool ? PallyBool.nodes(pts, x1, y1, w, h) : pts.map(function (p) { return [(p[0] - x1) / w, (p[1] - y1) / h, 0, 0]; }); e.x = x1; e.y = y1; e.w = w; e.h = h; e.rot = 0; e.flipX = false; e.flipY = false; e.open = false; e.shape = 'path';
   }
   function apply(d, join, keep) {
     var ids = P.sel(), list = pg().els.filter(function (e) { return ids.indexOf(e.id) >= 0 && e.type === 'shape'; });
@@ -125,5 +127,5 @@
       });
   }
   X.btn('auto', 'Offset path', panel);
-  window.PallyOffset = { apply: apply, panel: panel, _paths: offsetPaths, _flatten: flatten };
+  window.PallyOffset = { apply: apply, panel: panel, _paths: offsetPaths, _points: offsetPoints, _flatten: flatten };
 })();

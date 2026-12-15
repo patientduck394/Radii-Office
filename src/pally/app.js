@@ -279,6 +279,7 @@
     var n = t.closest('.el');
     /* a stroke counts as part of the shape: if the press lands on an outline (even outside the box), that shape is picked, unless something above it is under the pointer */
     var sh = strokeHit(ev); if (sh && nodes[sh.id]) { var ni = n ? pg().els.map(function (x) { return x.id; }).indexOf(n.dataset.id) : -1, si = pg().els.indexOf(sh); if (!n || si > ni) n = nodes[sh.id]; }
+    if (n && !n.isConnected) n = nodes[n.dataset.id];   /* the page was just redrawn because typing ended */
     if (n) { var id = n.dataset.id, gi = ev.altKey ? [id] : grpIds(id); if (ev.shiftKey) { sel = sel.indexOf(id) >= 0 ? sel.filter(function (x) { return gi.indexOf(x) < 0; }) : sel.concat(gi.filter(function (x) { return sel.indexOf(x) < 0; })); } else if (sel.indexOf(id) < 0) sel = gi; ev.preventDefault(); drawSel(); drawBar(); renderLayers(); if (sel.indexOf(id) >= 0) startMove(ev, n); return; }
     ev.preventDefault(); startMarquee(ev);
   });
@@ -286,7 +287,10 @@
     var n = ev.target.closest('.el.txt'); if (!n) return; var e = E(n.dataset.id); if (!e || e.locked) return; sel = [e.id]; drawSel();
     n.classList.add('edit'); if (e.kd) n.textContent = e.text; try { n.contentEditable = 'plaintext-only'; } catch (x) { } if (n.contentEditable !== 'plaintext-only') n.contentEditable = 'true'; n.focus();
     var r = document.createRange(); r.selectNodeContents(n); var s = getSelection(); s.removeAllRanges(); s.addRange(r);
-    var done = function () { n.removeEventListener('blur', done); n.classList.remove('edit'); n.contentEditable = 'false'; e.text = n.innerText.replace(/\n$/, '') || ' '; commit(); drawPage(); drawSel(); renderLayers(); };
+    var over = false, done = function () { if (over) return; over = true; n.removeEventListener('blur', done); document.removeEventListener('pointerdown', away, true); e.text = n.innerText.replace(/\n$/, '') || ' '; n.classList.remove('edit'); n.contentEditable = 'false'; getSelection().removeAllRanges(); commit(); drawPage(); drawSel(); renderLayers(); };
+    /* a press anywhere else ends the typing. It cannot wait for the browser to move the focus, because the page keeps the press to itself (preventDefault) */
+    var away = function (p) { if (n.contains(p.target)) return; n.blur(); done(); };
+    document.addEventListener('pointerdown', away, true);
     n.addEventListener('blur', done); n.addEventListener('keydown', function (k) { if (k.key === 'Escape') { k.stopPropagation(); n.blur(); } });
   });
   $('scroll').addEventListener('wheel', function (ev) { if (ev.ctrlKey || ev.metaKey) { ev.preventDefault(); setZoom(Z * (ev.deltaY < 0 ? 1.1 : 1 / 1.1)); } }, { passive: false });
