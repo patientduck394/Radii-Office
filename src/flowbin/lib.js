@@ -314,30 +314,58 @@
     }
     const SHEET_ASK = /^\s*(show|open|see|view)?\s*(me\s+)?(my\s+)?cheat\s?sheet\s*[?!.]*$|^\s*(show|open|see|view)\s+(me\s+)?my\s+(favorites|saved styles)\s*[?!.]*$/i;
     const shown = (code) => code.replace(/\btext\b/, 'Aa');
-    function sheetEl(act) {
-        const box = h('div', { class: 'libsheet' }); const list = h('div', { class: 'libs-list' }); const note = h('small', { class: 'libs-note', text: 'Opening your notebook...' });
-        const find = h('input', { class: 'inp', type: 'search', placeholder: 'Search your cheatsheet...', 'aria-label': 'Search My Cheatsheet' });
-        const own = h('input', { class: 'inp', placeholder: 'Add your own, like %bingo.C(text)', 'aria-label': 'Add to My Cheatsheet' });
-        let items = [], stop = null;
+    function sheetEl(act, close) {
+        const box = h('div', { class: 'libsheet' }); const list = h('div', { class: 'libs-list' });
+        const note = h('small', { class: 'libs-note', text: 'Opening your notebook...' });
+        const empty = h('div', { class: 'libs-empty' });
+        const find = h('input', { class: 'libs-find', type: 'search', placeholder: 'Search...', 'aria-label': 'Search My Cheatsheet' });
+        const own = h('input', { class: 'libs-own', placeholder: 'Add your own, like %bingo.C(text)', 'aria-label': 'Add to My Cheatsheet' });
+        let items = [], stop = null, first = true;
+        const rows = new Map();   // id -> row. Rows are kept and updated, so typing is never interrupted and nothing flashes
         const fail = (e) => { note.textContent = e.message || 'That did not work!'; };
+        const tool = (icon, label, onclick, cls) => h('button', { class: 'libs-tool' + (cls ? ' ' + cls : ''), type: 'button', title: label, 'aria-label': label, onclick }, ico(icon));
+        const make = (x) => {
+            const pv = h('div', { class: 'libs-pv kd-doc' }); UI.kd(pv, shown(x.code));
+            const nm = h('input', { class: 'libs-name', placeholder: 'Name it', 'aria-label': 'Name' }); nm.addEventListener('change', () => root.LibSheet.update(x.id, { name: nm.value }).catch(fail));
+            const nt = h('input', { class: 'libs-memo', placeholder: 'Add a note...', 'aria-label': 'Note' }); nt.addEventListener('change', () => root.LibSheet.update(x.id, { note: nt.value }).catch(fail));
+            const el = h('div', { class: 'libs-row' },
+                h('div', { class: 'libs-top' }, pv, nm, h('div', { class: 'libs-btns' },
+                    tool('plus', 'Insert', () => act({ kind: 'insert', text: x.code })),
+                    tool('copy', 'Copy', () => act({ kind: 'copy', text: x.code })),
+                    tool('trash', 'Remove', () => { el.classList.add('out'); setTimeout(() => root.LibSheet.remove(x.id).catch((e) => { el.classList.remove('out'); fail(e); }), 190); }, 'del'))),
+                h('button', { class: 'libs-code', type: 'button', title: 'Copy', onclick: () => act({ kind: 'copy', text: x.code }) }, x.code), nt);
+            return { el, nm, nt };
+        };
         const draw = () => {
-            const q = find.value.trim().toLowerCase(); const some = items.filter((x) => !q || (x.name + ' ' + x.code + ' ' + x.note).toLowerCase().includes(q));
-            list.textContent = '';
-            note.textContent = items.length ? items.length + ' saved' : 'Nothing saved yet! Press Save to Cheatsheet under a style, or tap the stars in /guide.';
-            some.forEach((x) => {
-                const pv = h('div', { class: 'libs-pv kd-doc' }); UI.kd(pv, shown(x.code));
-                const nm = h('input', { class: 'libs-name', value: x.name, placeholder: 'Name it', 'aria-label': 'Name' }); nm.addEventListener('change', () => root.LibSheet.update(x.id, { name: nm.value }).catch(fail));
-                const nt = h('input', { class: 'libs-memo', value: x.note, placeholder: 'Write a note...', 'aria-label': 'Note' }); nt.addEventListener('change', () => root.LibSheet.update(x.id, { note: nt.value }).catch(fail));
-                list.append(h('div', { class: 'libs-row' }, pv, h('div', { class: 'libs-mid' }, nm, h('code', { text: x.code }), nt),
-                    h('div', { class: 'libs-btns' }, h('button', { class: 'btn sm', onclick: () => act({ kind: 'insert', text: x.code }) }, ico('plus'), 'Insert'), h('button', { class: 'btn sm', onclick: () => act({ kind: 'copy', text: x.code }) }, ico('copy'), 'Copy'), h('button', { class: 'btn sm', title: 'Remove from My Cheatsheet', onclick: () => root.LibSheet.remove(x.id).catch(fail) }, ico('trash'), 'Remove'))));
+            const q = find.value.trim().toLowerCase(); let shownCount = 0, at = 0;
+            note.textContent = items.length ? items.length + ' saved' : '';
+            const ids = new Set(items.map((x) => x.id));
+            rows.forEach((r, id) => { if (!ids.has(id)) { r.el.remove(); rows.delete(id); } });
+            items.forEach((x) => {
+                let r = rows.get(x.id);
+                if (!r) { r = make(x); rows.set(x.id, r); r.el.style.setProperty('--i', first ? Math.min(at, 8) : 0); }
+                if (document.activeElement !== r.nm) r.nm.value = x.name || '';
+                if (document.activeElement !== r.nt) r.nt.value = x.note || '';
+                if (list.children[at] !== r.el) list.insertBefore(r.el, list.children[at] || null);
+                at++;
+                const hit = !q || (x.name + ' ' + x.code + ' ' + x.note).toLowerCase().includes(q);
+                r.el.hidden = !hit; if (hit) shownCount++;
             });
+            empty.textContent = !items.length ? 'Nothing saved yet! Press Save to Cheatsheet under a style, or tap the stars in /guide.' : !shownCount ? 'Nothing matches that!' : '';
+            empty.hidden = !empty.textContent; find.hidden = items.length < 2 && !q; foot.hidden = !items.length;
+            if (items.length) first = false;
         };
         const addOwn = () => { const code = own.value.trim(); if (!code) return; own.value = ''; root.LibSheet.add({ code, name: '' }).catch(fail); };
         own.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addOwn(); } });
         find.addEventListener('input', draw);
         const page = () => '# My Cheatsheet\n\n' + items.map((x) => '- ' + (x.name ? '**' + x.name.replace(/\*/g, '') + '** ' : '') + shown(x.code) + ' `' + x.code.replace(/`/g, '') + '`' + (x.note ? ' ' + x.note : '')).join('\n');
-        box.append(h('div', { class: 'libs-head' }, h('b', {}, ico('book'), 'My Cheatsheet'), note), find, list, h('div', { class: 'libs-add' }, own, h('button', { class: 'btn sm', onclick: addOwn }, ico('plus'), 'Add')),
-            h('div', { class: 'libact' }, h('button', { class: 'btn sm', onclick: () => { if (items.length) act({ kind: 'copy', text: page() }); } }, ico('copy'), 'Copy as a page'), h('button', { class: 'btn sm', onclick: () => { if (items.length) act({ kind: 'insert', text: page() }); } }, ico('plus'), 'Insert as a page')));
+        const foot = h('div', { class: 'libs-foot' },
+            h('button', { class: 'libs-link', type: 'button', onclick: () => act({ kind: 'copy', text: page() }) }, ico('copy'), 'Copy as a page'),
+            h('button', { class: 'libs-link', type: 'button', onclick: () => act({ kind: 'insert', text: page() }) }, ico('plus'), 'Insert as a page'));
+        foot.hidden = true; find.hidden = true; empty.hidden = true;
+        box.append(h('div', { class: 'libs-head' }, close ? tool('back', 'Back to Lib', close, 'libs-back') : null, h('b', {}, 'My Cheatsheet'), note), find,
+            h('div', { class: 'libs-scroll' }, list, empty, foot),
+            h('div', { class: 'libs-add' }, own, tool('plus', 'Add', addOwn, 'go')));
         const show = (l) => { if (stop && !box.isConnected) { stop(); return; } items = l; draw(); };
         stop = root.LibSheet.watch(show);
         root.LibSheet.list().then((l) => { items = l; draw(); }).catch(fail);
@@ -377,11 +405,11 @@
             else if (a.kind === 'page') { if (!FB.createPage) { UI.toast('Open Flowbin to make a page.'); return; } const p = FB.createPage({ title: a.title, body: a.text }); UI.toast('Made a page!'); if (UI.go) UI.go('#/p/' + p.id); }
         };
         let menu = null;
-        const closeSheet = () => { if (menu) { menu.remove(); menu = null; setTimeout(() => inp.focus(), 30); } };
+        const closeSheet = () => { if (!menu) return; const m = menu; menu = null; m.classList.add('out'); setTimeout(() => { m.remove(); inp.focus(); }, 200); };
         const openSheet = () => {
             if (menu) return;
             menu = h('div', { class: 'libsheet-menu', role: 'dialog', 'aria-label': 'My Cheatsheet' },
-                h('button', { class: 'btn sm libs-back', type: 'button', onclick: closeSheet }, ico('x'), 'Back to Lib'), sheetEl(act));
+                sheetEl(act, closeSheet));
             menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); closeSheet(); } });
             el.append(menu);
         };

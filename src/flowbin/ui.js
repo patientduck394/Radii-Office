@@ -5,7 +5,7 @@
     const ICONS = root.PHV_ALL || {};
     UI.ICONS = ICONS;
     // names the app uses that Vadivam spells differently
-    const ALIAS = { 'alert-triangle': 'triangle-exclamation-point', 'arrow-up-down': 'arrow-up', 'book-open': 'book', 'calendar-days': 'calendar', 'eye-off': 'eye', 'file-plus': 'file', 'filter': 'funnel', 'history': 'clock', 'home': 'house', 'layout-list': 'list', 'maximize-2': 'expand', 'panel-left': 'menu', 'align-left': 'scroll-text', 'circle-dot': 'circle', 'check-square': 'circle-check', 'columns-3': 'kanban', 'list-ordered': 'list', 'h1': 'type', 'h2': 'type', 'bold': 'type', 'music': 'image', 'chart-bar': 'layout-grid', 'database': 'database' };
+    const ALIAS = { back: 'arrow-left', 'alert-triangle': 'triangle-exclamation-point', 'arrow-up-down': 'arrow-up', 'book-open': 'book', 'calendar-days': 'calendar', 'eye-off': 'eye', 'file-plus': 'file', 'filter': 'funnel', 'history': 'clock', 'home': 'house', 'layout-list': 'list', 'maximize-2': 'expand', 'panel-left': 'menu', 'align-left': 'scroll-text', 'circle-dot': 'circle', 'check-square': 'circle-check', 'columns-3': 'kanban', 'list-ordered': 'list', 'h1': 'type', 'h2': 'type', 'bold': 'type', 'music': 'image', 'chart-bar': 'layout-grid', 'database': 'database' };
     const has = (n) => !!(ICONS[n] || ICONS[ALIAS[n]]); UI.hasIcon = has;
     const iconSrc = (n) => ICONS[n] || ICONS[ALIAS[n]] || '<circle cx="12" cy="12" r="2"/>';
 
