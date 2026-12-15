@@ -52,7 +52,7 @@ const SHIM = `
     UI.libEnsureKeydown = (go) => {
         ensureDark();
         if (root.Keydown && root.Keydown.render) return go();
-        const s = document.createElement('script'); s.src = (location.hostname.endsWith('radii-office.com') || location.hostname.endsWith('radii-office.pages.dev') ? '/' : 'https://radii-office.com/') + 'Keydown.js'; s.onload = go; s.onerror = () => UI.toast('Lib could not load Keydown!'); document.head.append(s);
+        const s = document.createElement('script'); s.src = (/^(www\\.)?radii-office\\.com$|^radii-office\\.pages\\.dev$/.test(location.hostname) ? '/' : 'https://radii-office.com/') + 'Keydown.js'; s.onload = go; s.onerror = () => UI.toast('Lib could not load Keydown!'); document.head.append(s);
     };
     const st = document.createElement('style'); st.id = 'lib-standalone-css'; st.textContent = ${JSON.stringify(BASE_CSS + '\n' + css)}; document.head.append(st);
     root.__LIBIMG = ${JSON.stringify(LIBIMG)};
