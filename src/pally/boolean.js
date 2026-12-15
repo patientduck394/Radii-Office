@@ -69,7 +69,7 @@
     var n = lp.length, dir = [], L = [], turn = [];
     for (var i = 0; i < n; i++) { var d = sub(lp[(i + 1) % n], lp[i]); L.push(len(d)); dir.push(unit(d)); }
     for (var j = 0; j < n; j++) turn.push(Math.acos(Math.max(-1, Math.min(1, dot(dir[(j - 1 + n) % n], dir[j])))));
-    var straight = L.map(function (l, k) { return l > LONG || (turn[k] > SHARP && turn[(k + 1) % n] > SHARP); });
+    var straight = L.map(function (l, k) { return (l > LONG && l > 2.5 * Math.min(L[(k - 1 + n) % n], L[(k + 1) % n])) || l > 60 || (turn[k] > SHARP && turn[(k + 1) % n] > SHARP); });
     var brk = function (k) { return turn[k] > SHARP || straight[k] || straight[(k - 1 + n) % n]; };
     var start = 0; while (start < n && !brk(start)) start++; var whole = start === n; if (whole) start = 0;
     var out = [];
@@ -86,12 +86,22 @@
     return out;
   }
   /* path nodes [x, y, outX, outY, inX, inY] as fractions of the box; the in control point is the node minus "in" */
-  function nodes(lp, x1, y1, w, h) {
-    var segs = curves(lp), m = segs.length;
+  function toPn(segs, x1, y1, w, h) {
+    var m = segs.length;
     return segs.map(function (s, i) {
       var prev = segs[(i - 1 + m) % m], o = s[1] ? sub(s[1], s[0]) : [0, 0], inn = prev[2] ? sub(prev[3], prev[2]) : [0, 0];
       return [(s[0][0] - x1) / w, (s[0][1] - y1) / h, o[0] / w, o[1] / h, inn[0] / w, inn[1] / h];
     });
+  }
+  function nodes(lp, x1, y1, w, h) { return toPn(curves(lp), x1, y1, w, h); }
+  function bounds(g) {
+    var out = [g[0], g[3]];
+    if (g[1]) [0, 1].forEach(function (k) {
+      var a = -g[0][k] + 3 * g[1][k] - 3 * g[2][k] + g[3][k], b = 2 * (g[0][k] - 2 * g[1][k] + g[2][k]), c = g[1][k] - g[0][k], d = b * b - 4 * a * c, ts = [];
+      if (Math.abs(a) < 1e-9) { if (b) ts.push(-c / b); } else if (d >= 0) ts.push((-b + Math.sqrt(d)) / (2 * a), (-b - Math.sqrt(d)) / (2 * a));
+      ts.forEach(function (t) { if (t > 0 && t < 1) out.push(bez(g, t)); });
+    });
+    return out;
   }
   function strokeLoops(e) {
     var c = clone(e); if (c.shape !== 'compound' && (!window.PallyNode || !PallyNode.toPath(c))) return null;
@@ -110,13 +120,32 @@
     });
     return loops.length ? loops : null;
   }
-  function loopsOf(e) {
-    if (strokeOnly(e)) return strokeLoops(e);
-    var c = clone(e); if (c.shape === 'compound' && c.subs) {
-      var out = []; c.subs.forEach(function (pn) { var t = Object.assign(clone(c), { shape: 'path', pn: pn, open: false }); var f = flat(t); if (f.pts.length > 2) out.push(f.pts); }); return out;
+  /* a loop of curve pieces becomes points to work with, and every short edge remembers its curve and where on it it lies */
+  function sample(segs) {
+    var pts = [], src = [];
+    segs.forEach(function (g) {
+      var steps = 1;
+      if (g[1]) steps = Math.max(12, Math.min(500, Math.ceil((len(sub(g[1], g[0])) + len(sub(g[2], g[1])) + len(sub(g[3], g[2]))) / 3)));
+      for (var k = 0; k < steps; k++) { pts.push(k ? bez(g, k / steps) : g[0]); src.push({ c: g, a: k / steps, b: (k + 1) / steps }); }
+    });
+    pts.src = src; return pts;
+  }
+  /* the exact curve pieces of a shape, straight from its nodes: nothing is guessed */
+  function exact(t) {
+    var N = window.PallyOffset._nodes(t), n = N.length, out = [];
+    for (var i = 0; i < (t.open ? n - 1 : n); i++) {
+      var a = N[i], b = N[(i + 1) % n], p = [a.x, a.y], q = [b.x, b.y];
+      if (!a.ox && !a.oy && !b.ix && !b.iy) { if (len(sub(q, p)) > 1e-6) out.push([p, null, null, q]); } else out.push([p, [a.x + a.ox, a.y + a.oy], [b.x - b.ix, b.y - b.iy], q]);
     }
+    if (out.length && len(sub(out[0][0], out[out.length - 1][3])) > 1e-6) out.push([out[out.length - 1][3], null, null, out[0][0]]);
+    return out;
+  }
+  function loopsOf(e) {
+    if (strokeOnly(e)) { var l = strokeLoops(e); return l && l.map(function (lp) { return sample(curves(lp)); }); }
+    var c = clone(e);
+    if (c.shape === 'compound' && c.subs) return c.subs.map(function (pn) { return sample(exact(Object.assign(clone(c), { shape: 'path', pn: pn, open: false }))); }).filter(function (l) { return l.length > 2; });
     if (c.type !== 'shape' || !window.PallyNode || !PallyNode.toPath(c)) return null;
-    var f = flat(c); return f.pts.length > 2 ? [f.pts] : null;
+    var one = sample(exact(c)); return one.length > 2 ? [one] : null;
   }
   function inside(loops, x, y) { var c = 0; loops.forEach(function (p) { var n = p.length; for (var i = 0, j = n - 1; i < n; j = i++) { var a = p[i], b = p[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c++; } }); return (c & 1) === 1; }
   function inter(a, b, c, d) {
@@ -128,8 +157,8 @@
   function run(op, operands) {
     var pts = [], grid = {};
     function ident(q) { var cx = Math.floor(q[0] / TOL), cy = Math.floor(q[1] / TOL); for (var gx = -1; gx <= 1; gx++) for (var gy = -1; gy <= 1; gy++) { var l = grid[(cx + gx) + ',' + (cy + gy)]; if (l) for (var i = 0; i < l.length; i++) { var p = pts[l[i]]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= TOL) return l[i]; } } pts.push(q); var k = cx + ',' + cy; (grid[k] = grid[k] || []).push(pts.length - 1); return pts.length - 1; }
-    var L = []; operands.forEach(function (loops, oi) { loops.forEach(function (lp) { var ids = lp.map(ident), clean = ids.filter(function (id, i) { return id !== ids[(i + 1) % ids.length]; }); if (clean.length > 2) L.push({ o: oi, ids: clean }); }); });
-    var E = []; L.forEach(function (lp, li) { lp.ids.forEach(function (id, i) { E.push({ l: li, a: id, b: lp.ids[(i + 1) % lp.ids.length], cut: [] }); }); });
+    var L = []; operands.forEach(function (loops, oi) { loops.forEach(function (lp) { L.push({ o: oi, ids: lp.map(ident), src: lp.src }); }); });
+    var E = []; L.forEach(function (lp, li) { lp.ids.forEach(function (id, i) { var to = lp.ids[(i + 1) % lp.ids.length]; if (to !== id) E.push({ l: li, a: id, b: to, s: lp.src[i], cut: [] }); }); });
     var bb = E.map(function (e) { var p = pts[e.a], q = pts[e.b]; return [Math.min(p[0], q[0]) - TOL, Math.min(p[1], q[1]) - TOL, Math.max(p[0], q[0]) + TOL, Math.max(p[1], q[1]) + TOL]; });
     for (var i = 0; i < E.length; i++) for (var j = i + 1; j < E.length; j++) {
       var A = bb[i], B = bb[j]; if (A[2] < B[0] || B[2] < A[0] || A[3] < B[1] || B[3] < A[1]) continue;
@@ -150,27 +179,66 @@
       for (var k = 0; k + 1 < seq.length; k++) {
         var a = seq[k][1], b = seq[k + 1][1]; if (a === b) continue; var p = pts[a], q = pts[b], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy); if (len < 1e-9) continue;
         var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, nx = dy / len * EPS, ny = -dx / len * EPS, L1 = f(mx + nx, my + ny), L2 = f(mx - nx, my - ny); if (L1 === L2) continue;
-        var from = L1 ? a : b, to = L1 ? b : a, key = from + '>' + to; if (seen[key]) continue; seen[key] = 1; (out[from] = out[from] || []).push({ a: from, b: to, used: false });
+        var from = L1 ? a : b, to = L1 ? b : a, key = from + '>' + to; if (seen[key]) continue; seen[key] = 1; var g = e.s, ta = g.a + (g.b - g.a) * seq[k][0], tb = g.a + (g.b - g.a) * seq[k + 1][0]; (out[from] = out[from] || []).push({ a: from, b: to, used: false, c: g.c, t0: L1 ? ta : tb, t1: L1 ? tb : ta });
       }
     });
     var loops = [], all = []; Object.keys(out).forEach(function (k) { out[k].forEach(function (s) { all.push(s); }); });
     all.forEach(function (s0) {
       if (s0.used) return; var chain = [], cur = s0, guard = 0, ok = false;
       while (cur && !cur.used && guard++ < 200000) {
-        cur.used = true; chain.push(cur.a); if (cur.b === s0.a) { ok = true; break; }
+        cur.used = true; chain.push(cur); if (cur.b === s0.a) { ok = true; break; }
         var cand = (out[cur.b] || []).filter(function (q) { return !q.used; }); if (!cand.length) break;
         if (cand.length > 1) { var ix = pts[cur.b][0] - pts[cur.a][0], iy = pts[cur.b][1] - pts[cur.a][1], best = -1e18, pick = cand[0]; cand.forEach(function (q) { var ox = pts[q.b][0] - pts[q.a][0], oy = pts[q.b][1] - pts[q.a][1], c = (ix * oy - iy * ox) / ((Math.hypot(ix, iy) * Math.hypot(ox, oy)) || 1); if (c > best) { best = c; pick = q; } }); cur = pick; } else cur = cand[0];
       }
-      if (ok && chain.length >= 3) loops.push(chain.map(function (id) { return pts[id]; }));
+      if (ok && chain.length >= 2) loops.push(rebuild(chain, pts));
     });
-    /* drop points that sit on a straight line between their neighbours */
-    return loops.map(function (lp) { var o = lp.filter(function (p, i) { var a = lp[(i - 1 + lp.length) % lp.length], b = lp[(i + 1) % lp.length], cr = (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return Math.abs(cr) / l > 0.0005; }); return o.length > 2 ? o : lp; }).filter(function (lp) { return Math.abs(area(lp)) > 0.05; });
+    return loops.filter(function (l) { return l.length > 1; });
+  }
+  /* where on a curve a point lies, starting from a good guess */
+  function nearest(c, p, t) {
+    for (var i = 0; i < 8; i++) {
+      var w = 1 - t, q = sub(bez(c, t), p), d1 = add(add(mul(sub(c[1], c[0]), 3 * w * w), mul(sub(c[2], c[1]), 6 * w * t)), mul(sub(c[3], c[2]), 3 * t * t)), d2 = add(mul(add(sub(c[2], mul(c[1], 2)), c[0]), 6 * w), mul(add(sub(c[3], mul(c[2], 2)), c[1]), 6 * t)), den = dot(d1, d1) + dot(q, d2);
+      if (!den) break; t = Math.max(0, Math.min(1, t - dot(q, d1) / den));
+    }
+    return t;
+  }
+  /* the part of a curve between two places on it (backwards when the second comes first) */
+  function part(c, a, b) {
+    var mix = function (p, q, t) { return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
+    var cut = function (g, t) { var p = mix(g[0], g[1], t), q = mix(g[1], g[2], t), r = mix(g[2], g[3], t), pq = mix(p, q, t), qr = mix(q, r, t), m = mix(pq, qr, t); return [[g[0], p, pq, m], [m, qr, r, g[3]]]; };
+    var lo = Math.min(a, b), hi = Math.max(a, b), g = lo > 0 ? cut(c, lo)[1] : c;
+    if (hi < 1) g = cut(g, lo < 1 ? (hi - lo) / (1 - lo) : 0)[0];
+    return a <= b ? g : [g[3], g[2], g[1], g[0]];
+  }
+  /* short edges that follow one another on the same curve are one piece of it again */
+  function rebuild(chain, pts) {
+    var runs = [];
+    chain.forEach(function (s) {
+      var r = runs[runs.length - 1];
+      if (r && r.c === s.c && (s.t1 > s.t0) === (r.t1 > r.t0) && Math.abs(s.t0 - r.t1) < 0.05) { r.t1 = s.t1; r.b = s.b; } else runs.push({ c: s.c, t0: s.t0, t1: s.t1, a: s.a, b: s.b });
+    });
+    var f = runs[0], l = runs[runs.length - 1];
+    if (runs.length > 1 && l.c === f.c && (l.t1 > l.t0) === (f.t1 > f.t0) && Math.abs(f.t0 - l.t1) < 0.05) { f.t0 = l.t0; f.a = l.a; runs.pop(); }
+    var segs = [];
+    runs.forEach(function (r) {
+      var p = pts[r.a], q = pts[r.b];
+      if (!r.c[1]) { segs.push([p, null, null, q]); return; }
+      var g = part(r.c, nearest(r.c, p, r.t0), nearest(r.c, q, r.t1)), d0 = sub(p, g[0]), d1 = sub(q, g[3]);
+      segs.push([p, add(g[1], d0), add(g[2], d1), q]);
+    });
+    /* leave out crumbs, and join straight pieces that carry on in the same direction */
+    for (var i = 0; i < segs.length && segs.length > 2; i++) {
+      var g = segs[i], nx = segs[(i + 1) % segs.length];
+      if (len(sub(g[3], g[0])) < 0.15 && (!g[1] || len(sub(g[1], g[0])) + len(sub(g[2], g[3])) < 0.3)) { var before = segs[(i - 1 + segs.length) % segs.length]; before[3] = g[3]; segs.splice(i, 1); i--; continue; }
+      if (!g[1] && !nx[1]) { var u = sub(g[3], g[0]), v = sub(nx[3], nx[0]); if (dot(u, v) > 0 && Math.abs(u[0] * v[1] - u[1] * v[0]) / (len(add(u, v)) || 1) < 0.01) { segs[i] = [g[0], null, null, nx[3]]; segs.splice((i + 1) % segs.length, 1); i -= (i + 1) > segs.length ? 2 : 1; } }
+    }
+    return segs;
   }
   function area(p) { var a = 0, n = p.length; for (var i = 0; i < n; i++) { var q = p[(i + 1) % n]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; }
   /* writes the loops into an element: one loop is a normal path, several loops (holes, pieces) a compound shape */
   function write(e, loops) {
-    var x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; loops.forEach(function (l) { l.forEach(function (p) { x1 = Math.min(x1, p[0]); y1 = Math.min(y1, p[1]); x2 = Math.max(x2, p[0]); y2 = Math.max(y2, p[1]); }); });
-    var w = Math.max(1, x2 - x1), h = Math.max(1, y2 - y1), mk = function (l) { return nodes(l, x1, y1, w, h); };
+    var x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; loops.forEach(function (l) { l.forEach(function (g) { bounds(g).forEach(function (p) { x1 = Math.min(x1, p[0]); y1 = Math.min(y1, p[1]); x2 = Math.max(x2, p[0]); y2 = Math.max(y2, p[1]); }); }); });
+    var w = Math.max(1, x2 - x1), h = Math.max(1, y2 - y1), mk = function (l) { return toPn(l, x1, y1, w, h); };
     e.x = x1; e.y = y1; e.w = w; e.h = h; e.rot = 0; e.flipX = false; e.flipY = false; e.open = false; e.radius = 0;
     if (loops.length === 1) { e.shape = 'path'; e.pn = mk(loops[0]); delete e.subs; } else { e.shape = 'compound'; e.subs = loops.map(mk); delete e.pn; }
   }
@@ -179,7 +247,7 @@
   window.PallyBool = {
     run: run, loopsOf: loopsOf, strokeOnly: strokeOnly, nodes: nodes,
     /* the stroke of a line or outline becomes a filled shape */
-    outline: function (e) { if (!(e.sw > 0 && e.stroke) || !window.PallyOffset) return null; var loops = strokeLoops(e); if (!loops) return null; var ne = clone(e); ne.id = PL.uid(); ne.fill = e.stroke; ne.sw = 0; delete ne.dash; write(ne, loops); return ne; },
+    outline: function (e) { if (!(e.sw > 0 && e.stroke) || !window.PallyOffset) return null; var loops = strokeLoops(e); if (!loops) return null; loops = loops.map(curves); var ne = clone(e); ne.id = PL.uid(); ne.fill = e.stroke; ne.sw = 0; delete ne.dash; write(ne, loops); return ne; },
     apply: function (op, els) {
       if (!window.PallyOffset) return null; var ops = els.map(loopsOf); if (ops.some(function (o) { return !o; })) return null;
       var loops = run(op, ops); if (!loops.length) return { empty: true };

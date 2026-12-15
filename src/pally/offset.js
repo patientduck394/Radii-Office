@@ -10,8 +10,9 @@
   function l2p(F, x, y) { x *= F.fx; y *= F.fy; return [F.cx + x * F.c - y * F.s, F.cy + x * F.s + y * F.c]; }
   function v2p(F, x, y) { x *= F.fx; y *= F.fy; return [x * F.c - y * F.s, x * F.s + y * F.c]; }
   /* the outline as page points, curves cut into short straight pieces */
+  function pageNodes(e) { var F = frame(e); return e.pn.map(function (n) { var p = l2p(F, n[0] * e.w - e.w / 2, n[1] * e.h - e.h / 2), o = v2p(F, n[2] * e.w, n[3] * e.h), i = n.length > 4 ? v2p(F, n[4] * e.w, n[5] * e.h) : o; return { x: p[0], y: p[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1] }; }); }
   function flatten(e, fine) {
-    var F = frame(e), N = e.pn.map(function (n) { var p = l2p(F, n[0] * e.w - e.w / 2, n[1] * e.h - e.h / 2), o = v2p(F, n[2] * e.w, n[3] * e.h), i = n.length > 4 ? v2p(F, n[4] * e.w, n[5] * e.h) : o; return { x: p[0], y: p[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1] }; });
+    var N = pageNodes(e);
     var closed = !e.open, out = [], n = N.length, sc = closed ? n : n - 1;
     for (var s = 0; s < sc; s++) {
       var a = N[s], b = N[(s + 1) % n]; if (out.length === 0) out.push([a.x, a.y]);
@@ -127,5 +128,5 @@
       });
   }
   X.btn('auto', 'Offset path', panel);
-  window.PallyOffset = { apply: apply, panel: panel, _paths: offsetPaths, _points: offsetPoints, _flatten: flatten };
+  window.PallyOffset = { apply: apply, panel: panel, _paths: offsetPaths, _points: offsetPoints, _flatten: flatten, _nodes: pageNodes };
 })();
