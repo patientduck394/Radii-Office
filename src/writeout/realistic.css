@@ -105,3 +105,20 @@ body:not(.wo-real) #wr-world { display: none; }
 #wr-side .wr-side-body > p { position: static; margin: 0; padding: 16px 18px; font: 600 12px/1.5 system-ui; color: #cfe0d6; text-align: center; }
 #wr-side .wr-side-body > p:not(:last-child) { opacity: 0; }
 @media print { #wr-world { display: none !important; } }
+
+/* the office takes over the whole window: every other bar and panel is hidden until the regular layout is back on */
+body.wo-real #sidebar, body.wo-real #format-sidebar, body.wo-real #top-format-bar, body.wo-real #aero-block-toolbar, body.wo-real #aero-selection-toolbar,
+body.wo-real #os-top, body.wo-real #os-ribbon, body.wo-real #os-status, body.wo-real #os-bubbles, body.wo-real #nv-bar, body.wo-real #nv-capsule, body.wo-real #nv-dock, body.wo-real #nv-panel, body.wo-real #nv-status,
+body.wo-real #tw-pill, body.wo-real #tw-tray, body.wo-real #tw-foot, body.wo-real .kd-modes, body.wo-real #wc-btn, body.wo-real .rc-share, body.wo-real #rc-panel { display: none !important; }
+body.wo-real main.workspace-viewport-wrapper { position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important; z-index: 1; }
+body.wo-real #wr-hint { top: 18px; }
+#wo-real-toggle svg { flex: none; }
+/* the new office things: a screensaver that bounces about, and a monitor that can be switched off */
+.wr-saver { overflow: hidden; }
+.wr-bx { animation: wrBx 7.3s linear infinite alternate; } .wr-by { animation: wrBy 4.9s linear infinite alternate; }
+@keyframes wrBx { from { transform: translateX(0); } to { transform: translateX(114px); } }
+@keyframes wrBy { from { transform: translateY(0); } to { transform: translateY(78px); } }
+#wr-monitor.wr-off .scr { fill: #07090c; } #wr-monitor.wr-off .wr-saver { display: none; }
+#wr-board, #wr-cert, #wr-poster { filter: drop-shadow(1px 3px 3px rgba(0, 0, 0, .35)); }
+@media (max-width: 1100px) { #wr-board, #wr-cert, #wr-poster, #wr-monitor, #wr-pens, #wr-inbox, #wr-cards, #wr-binders { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .wr-bx, .wr-by { animation: none; } }

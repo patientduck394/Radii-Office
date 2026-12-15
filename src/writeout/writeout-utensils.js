@@ -530,9 +530,16 @@
         var anim = st.anim && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!anim) { marks.forEach(function (m) { m.classList.add('wu-settle'); }); return Promise.resolve(); }
         var tool = makeTool(u, tint), t = 0, plan = [];
+        var keysFor = function (l, dur) {
+            if (u[2] === 'stamp') { var cx = (l.left + l.right) / 2, cy = (l.top + l.bottom) / 2 + 6; return [{ transform: pose(cx, cy - 90, -6, 1.15), offset: 0 }, { transform: pose(cx, cy - 90, -6, 1.15), offset: 0.15 }, { transform: pose(cx, cy, 0, 1), offset: 0.5 }, { transform: pose(cx, cy, 0, 0.94), offset: 0.62 }, { transform: pose(cx, cy - 40, -4, 1.08), offset: 1 }]; }
+            return path(u[2], l, dur, u);
+        };
+        // the numbers inside a pose, so the tool can glide from where it is to where it goes next
+        var nums = function (tr) { var m = /translate\(([-\d.]+)px,([-\d.]+)px\) rotate\(([-\d.]+)deg\) scale\(([-\d.]+)\)/.exec(tr); return m ? [+m[1], +m[2], +m[3], +m[4]] : [0, 0, TILT, 1]; };
+        var endT = null;
         lines.forEach(function (l) {
             var w = l.right - l.left, dur = u[2] === 'stamp' ? 520 / sp : clamp(w / (0.8 * sp), 260 / sp, 1300 / sp);
-            plan.push({ l: l, start: t, dur: dur }); t += dur + 90 / sp;
+            plan.push({ l: l, start: t, dur: dur, keys: keysFor(l, dur) }); t += dur + 90 / sp;
         });
         // each mark is uncovered as the tool passes it
         marks.forEach(function (m) {
@@ -550,23 +557,26 @@
         return new Promise(function (done) {
             function next() {
                 if (i >= plan.length) { finish(); return; }
-                var p = plan[i++], keys;
-                if (u[2] === 'stamp') {
-                    var cx = (p.l.left + p.l.right) / 2, cy = (p.l.top + p.l.bottom) / 2 + 6;
-                    keys = [{ transform: pose(cx, cy - 90, -6, 1.15), offset: 0 }, { transform: pose(cx, cy - 90, -6, 1.15), offset: 0.15 }, { transform: pose(cx, cy, 0, 1), offset: 0.5 }, { transform: pose(cx, cy, 0, 0.94), offset: 0.62 }, { transform: pose(cx, cy - 40, -4, 1.08), offset: 1 }];
-                    setTimeout(function () { for (var s = 0; s < 8; s++) spawn('splat', cx + (Math.random() - 0.5) * 40, cy, c); }, p.dur * 0.5);
-                } else keys = path(u[2], p.l, p.dur, u);
-                var a = tool.animate(keys, { duration: p.dur, easing: u[2] === 'lasso' ? 'ease-in-out' : 'linear', fill: 'forwards' });
-                var iv = u[3] && u[2] !== 'stamp' ? setInterval(function () { var q = tipPos(tool); spawn(u[3], q[0], q[1], c); }, u[3] === 'ring' ? 130 : 45) : 0;
-                a.onfinish = function () { if (iv) clearInterval(iv); setTimeout(next, 90 / sp); };
+                var p = plan[i++], keys = p.keys, first = keys[0].transform;
+                var go = function () {
+                    if (u[2] === 'stamp') { var cx = (p.l.left + p.l.right) / 2, cy = (p.l.top + p.l.bottom) / 2 + 6; setTimeout(function () { for (var s = 0; s < 8; s++) spawn('splat', cx + (Math.random() - 0.5) * 40, cy, c); }, p.dur * 0.5); }
+                    var a = tool.animate(keys, { duration: p.dur, easing: u[2] === 'lasso' ? 'ease-in-out' : 'linear', fill: 'forwards' });
+                    endT = keys[keys.length - 1].transform;
+                    var iv = u[3] && u[2] !== 'stamp' ? setInterval(function () { var q = tipPos(tool); spawn(u[3], q[0], q[1], c); }, u[3] === 'ring' ? 130 : 45) : 0;
+                    a.onfinish = function () { if (iv) clearInterval(iv); setTimeout(next, 30 / sp); };
+                };
+                if (endT && endT !== first) {   // glide to the next line instead of jumping
+                    var A = nums(endT), B = nums(first), d = Math.hypot(B[0] - A[0], B[1] - A[1]);
+                    tool.animate([{ transform: endT }, { transform: first }], { duration: clamp(d / 1.4, 140, 380) / sp, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' }).onfinish = go;
+                } else go();
             }
             function finish() {
-                var last = tool.getAnimations().slice(-1)[0], q = tipPos(tool);
-                tool.animate([{ opacity: 1, transform: pose(q[0], q[1]) }, { opacity: 0, transform: pose(q[0] + 36, q[1] - 46, TILT + 22) }], { duration: 320, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { tool.remove(); done(); };
+                var q = nums(endT || plan[plan.length - 1].keys[0].transform);
+                tool.animate([{ transform: pose(q[0], q[1], q[2], q[3]), opacity: 1 }, { transform: pose(q[0] + 36, q[1] - 46, TILT + 22), opacity: 0 }], { duration: 320, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { tool.remove(); done(); };
             }
             // the tool arrives from the top corner of the first line
-            var f = plan[0].l; tool.style.opacity = '0';
-            tool.animate([{ opacity: 0, transform: pose(f.left - 60, f.top - 70, TILT + 20) }, { opacity: 1, transform: pose(f.left - 8, (f.top + f.bottom) / 2, TILT) }], { duration: 220 / sp, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' }).onfinish = function () { tool.style.opacity = ''; next(); };
+            var f = plan[0].l; endT = plan[0].keys[0].transform; tool.style.opacity = '0';
+            tool.animate([{ opacity: 0, transform: pose(f.left - 60, f.top - 70, TILT + 20) }, { opacity: 1, transform: plan[0].keys[0].transform }], { duration: 260 / sp, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' }).onfinish = function () { tool.style.opacity = ''; next(); };
         });
     }
     function applyNow(force) {
