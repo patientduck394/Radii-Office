@@ -11034,8 +11034,8 @@ function uniWireSkills() {
 // Both engines define a global "beepbox", so each one is grabbed right as it loads
 // and window.beepbox always goes back to the AbyssBox engine (or nothing)!
 var BB_ENGINES = {
-    abyss: { src: 'abyssbox_synth.min.js?v=20261018', lib: null, promise: null },
-    jukebox: { src: 'jukebox_synth.min.js?v=20261016', lib: null, promise: null }
+    abyss: { src: 'abyssbox_synth.min.js?v=20261214b', lib: null, promise: null },
+    jukebox: { src: 'jukebox_synth.min.js?v=20261214b', lib: null, promise: null }
 };
 function bbEngineFor(data) {
     return String(data || '').charAt(0) === 'J' ? 'jukebox' : 'abyss';
@@ -13514,7 +13514,7 @@ function fmtInsertImageDataURL(dataUrl, name) {
 // loaded the first time the dialog opens so Bitbook still starts fast!
 // Click previews, double-click / Enter inserts and keeps the grid open!
 // ==========================================
-var SY_DATA_URL = 'symbols-data.js?v=20261065';
+var SY_DATA_URL = 'symbols-data.js?v=20261214b';
 var SY_RECENT_KEY = 'bitbook_symbols_recent';
 var SY_RECENT_MAX = 40;
 var sySavedRange = null;

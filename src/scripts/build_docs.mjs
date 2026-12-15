@@ -4,6 +4,7 @@
 //   docs/search.json                    the search index for every page, including the sections of the full Keydown article
 // Run: node scripts/build_docs.mjs
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -118,8 +119,11 @@ console.log('Search index:', index.length, 'entries,', Math.round(JSON.stringify
       continue;
     }
     const ex = [...s.text.matchAll(/^\* `([^`\n]*\btext\b[^`\n]*)` /gm)].map((m) => m[1]).filter((e) => !/::|\{|\||^-#|\\|color|COLOR/.test(e));
-    if (ex.length >= 12) { pool.push({ name: s.title, tags: ex.slice(0, 16) }); }
+    // (the %family.color chips may come in as few as eight colors)
+    if (ex.length >= 12 || (ex.length >= 8 && ex[0][0] === '%')) { pool.push({ name: s.title, tags: ex.slice(0, 16) }); }
   }
+  // the two named highlights are written as #COLOR.name(words), so they are added here
+  for (const name of ['Lacquer', 'Papercut']) pool.push({ name, tags: ['R', 'O', 'Y', 'G', 'C', 'B', 'PR', 'PK', 'SL', 'R', 'O', 'Y'].map((c) => '#' + c + '.' + name.toLowerCase() + '(text)') });
   const unique = [...uniq.entries()].map(([id, name]) => ({ id, name }));
   write(path.join(ROOT, 'docs/generated/style-pool.json'), JSON.stringify({ colors: COLORS, pool, unique }));
   // gallery: one row per family, the color rotating down the page so many colors show
@@ -136,4 +140,12 @@ console.log('Search index:', index.length, 'entries,', Math.round(JSON.stringify
   }
   write(path.join(ROOT, 'docs/pages/keydown-gallery.kd'), out);
   console.log('Style pool:', pool.length, 'families,', unique.length, 'Unique Styles families; gallery page written');
+}
+
+// ---------- version stamps: browsers keep Keydown.js for a day, so its tag in docs.html must change whenever the engine does ----------
+{
+  const hash = (t) => createHash('sha256').update(t).digest('hex').slice(0, 10);
+  const pages = fs.readdirSync(path.join(ROOT, 'docs/pages')).sort().map((f) => read(path.join(ROOT, 'docs/pages', f))).join('') + read(path.join(ROOT, 'opendb/data/entries/keydown.kd'));
+  const html = read(path.join(ROOT, 'docs.html'));
+  write(path.join(ROOT, 'docs.html'), html.replace(/window\.DOCS_V = '[^']*'/, "window.DOCS_V = '" + hash(pages) + "'").replace(/window\.DOCS_KD_V = '[^']*'/, "window.DOCS_KD_V = '" + hash(read(path.join(ROOT, 'Keydown.js'))) + "'"));
 }

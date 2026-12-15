@@ -3380,6 +3380,9 @@ mark.an-hl.an-s-ink { color: color-mix(in srgb, var(--hl-c) 78%, #ffffff) !impor
 .gel-dotty-chip { background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.55) 0 1.5px, rgba(255, 255, 255, 0.001) 2px) 0 0 / 7px 7px, linear-gradient(180deg, var(--dt-t) 0%, var(--dt-d) 100%) !important; }
 .gel-cushion-chip { background: linear-gradient(180deg, var(--cu-t) 0%, var(--cu-d) 100%) !important; }
 
+/* Hipen multiplies into the page, which turns it black on a dark one */
+.an-hl.an-s-hp { mix-blend-mode: normal !important; color: #0f172a !important; }
+
 /* Dark Keydown for the document blocks (::cards, ::note, ::accordion, ::tabs, stats, steps, checklists, pros and cons...): their own style sheet is light, so on a dark page they get dark panels */
 .kdx-block { background: linear-gradient(180deg, #151c22, #0f1519) !important; color: #d5e3ec !important; border-color: rgba(56, 189, 248, .28) !important; box-shadow: none !important; }
 .kdx-block.kdx-pk { background: #10181d !important; border-color: #27414f !important; }

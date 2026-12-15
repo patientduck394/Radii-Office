@@ -199,7 +199,10 @@
       if (!hasText) continue;
       const fg = colorsIn(getComputedStyle(el).color)[0];
       if (!fg) continue;
-      const bg = backdrop(el);
+      // named highlights whose fill cannot be measured: line styles let the page show behind the words, the others are pale
+      const pen = el.closest('mark.an-hl');
+      const bg = pen && /\ban-s-(ul|st|zz|br|gu|db)\b/.test(pen.className) ? backdrop(pen.parentElement)
+        : pen && /\ban-s-(cb|bk|tr|bo|pk|fl|gm|hp)\b/.test(pen.className) ? [255, 255, 255, 1] : backdrop(el);
       const cs = getComputedStyle(el);
       const size = parseFloat(cs.fontSize) || 16;
       const large = size >= 24 || (size >= 18.66 && parseInt(cs.fontWeight, 10) >= 700);

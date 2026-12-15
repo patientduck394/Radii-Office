@@ -22,6 +22,7 @@
         T('Math', 'math latex equation formula $ formulae', 'Put LaTeX between dollar signs: `$x^2 + y^2 = z^2$` for inline math and `$$ ... $$` for a display equation.', '$x^2 + y^2 = z^2$'),
         T('Links and page links', 'link links url page wiki backlink reference', 'Link to a page in your workspace with double brackets: `[[Page title]]`. Link to the web with `[words](https://example.com)`. Flowbin keeps a Backlinks list for every page.', '[[Welcome to Flowbin]]'),
         T('Blocks', 'block blocks columns accordion agenda toc contents date divider page break pagebreak foldout', 'Blocks start with `::`. Some one-liners: `::toc 3 Contents`, `::date`, `::pagebreak`, `::divider{gel|Section}`. Some wrap text until `::end`: `::columns 2` (split with `|||`), `::accordion` (with `@item Question`), `::agenda`, `::note`, `::tip`, `::warning`. The Blocks menu in the editor inserts them for you.', '::date'),
+        T('Newest chips and highlights', 'new newest newer latest recent bingo game milk milky pool floor lens edge sea glass cling prism jelly lacquer papercut percent family', 'The newest chips are written `%family.color(text)`: a percent sign, the family, a dot, a color letter and your words in brackets.\n\n- `%bingo.C(text)` Gel Bingo: %bingo.C(Aa)\n- `%game.G(text)` Gel Game: %game.G(Aa)\n- `%milk.R(text)` Milky Gel: %milk.R(Aa)\n- `%floor.B(text)` Liquid Pool: %floor.B(Aa)\n- `%edge.O(text)` Glass Lens: %edge.O(Aa)\n- `%sea.C(text)` Sea-Glass: %sea.C(Aa)\n- `%cling.P(text)` Gel Cling: %cling.P(Aa)\n- `%prism.1(text)` Prism Capsule: %prism.1(Aa)\n- `%jelly.R(text)` Jelly Bubble: %jelly.R(Aa)\n\nThere are also two new highlights: `#C.lacquer(text)` gives #C.lacquer(Lacquer) and `#Y.papercut(text)` gives #Y.papercut(Papercut).', '%bingo.C(Bingo) %game.G(Game) %milk.R(Milk) %sea.C(Sea) #Y.papercut(Papercut)'),
         T('Badges', 'badge badges status label icon', 'A badge is a little pill with an optional icon: `{badge Words | color | style | icon}`. There are 12 colors (blue, sky, teal, green, lime, yellow, orange, red, pink, purple, indigo, gray) and 11 styles (soft, solid, outline, dashed, pill, square, tag, glow, gradient, glass, dot).', '{badge Ready | green | soft}'),
         T('Spoilers', 'spoiler hidden secret reveal', 'Hide words until they are clicked with `*sp(secret words)`.', '*sp(the butler did it)'),
         T('Small text tags', 'tag tags sub sup subscript superscript kbd keyboard mono monospace spaced upper lower drop cap boxed mark', 'Wrap words in a tag and its closing twin: `{sub}2{/sub}` subscript, `{sup}2{/sup}` superscript, `{kbd}Ctrl{/kbd}` key, `{mono}`, `{mark}`, `{boxed}`, `{spaced}`, `{upper}`, `{lower}` and `{drop}` for a drop cap.', 'H{sub}2{/sub}O'),
@@ -110,7 +111,7 @@
         if (hit.text) { const raw = e.tag ? codes[0].replace(/text/, hit.text) : e.codes[0].split(colorToken(e.codes[0])).join(hit.color || colorToken(e.codes[0])).replace(/text/, hit.text); md += '\n**Your version:** `' + raw + '`\n\n**Live:** ' + raw + '\n'; }
         const fact = e.cat === 'Core' ? 'Core styles are the ones I would use first.' : e.cat === 'Unique styles' ? 'Each unique family has dozens of numbered looks.' : 'You can find every style in the **Chips** button, hover a circle to read its name.';
         md += '\n-# ' + pick(['Fun fact: ', 'Nerd note: ', 'Pro tip: '], seed + 1) + fact;
-        return { md, actions: [{ label: 'Insert', icon: 'plus', kind: 'insert', text: codes[Math.floor(codes.length / 3)] || codes[0] }, { label: 'Open in Chips', icon: 'sparkles', kind: 'chips', style: e.name }, { label: 'Copy syntax', icon: 'copy', kind: 'copy', text: codes[0] }] };
+        return { md, actions: [{ label: 'Insert', icon: 'plus', kind: 'insert', text: codes[Math.floor(codes.length / 3)] || codes[0] }, { label: 'Open in Chips', icon: 'sparkles', kind: 'chips', style: e.name }, { label: 'Copy syntax', icon: 'copy', kind: 'copy', text: codes[0] }, { label: 'Save to Cheatsheet', icon: 'star', kind: 'save', text: codes[Math.floor(codes.length / 3)] || codes[0], name: e.name.replace(/ Chips?$/, '') }] };
     }
     function topicAnswer(t, seed) {
         const intro = pick(['Happy to explain!', 'Here is the cheat sheet:', 'Let me show you!', 'Easy one, take a look:', 'Time for some Keydown!'], seed);
@@ -131,10 +132,10 @@
         const MORE = [{ kind: 'ask', label: 'What do you know?', icon: 'help', text: 'What can you do?' }];
         if (aboutLib && /\b(stupid|dumb|idiot|useless|trash|garbage|suck|sucks|terrible|awful|worst|hate you|shut up|annoying|bad bot|ugly|moron|loser|bad|wrong|rubbish|pathetic|lame|boring)\b/.test(t) && !/\b(not|isnt|isn't|never)\s+(stupid|bad|useless)\b/.test(t)) return R(['Ouch, that ++O}stung a little++! I am a small bear with a big book, and I do not know everything. Tell me what went wrong and I will ++Y##try again++!', 'That is fair, I am #C#still learning#! Tell me what you were looking for and I will dig through my shelves again!', 'I hear you! Bad day or bad answer, I am here either way. Ask me again, a bit differently, and I will ++Y##do my best++!', 'Okay, okay, I will go back to my ++C}books++! What were you trying to find or write?'], MORE);
         if (/\b(you are|youre|you're|ur|u r|u are)\b.*\b(best|great|awesome|amazing|smart|cool|nice|helpful|good|brilliant|genius|cute|funny|wonderful|fantastic|goat|clever|sweet|kind|perfect|lovely|adorable|the man|a legend|legend)\b|\b(good (bot|bear|boy|job|work|lib)|great (job|work|bear|bot)|nice (job|work|one)|well done|love you|i love lib|i like you|you rock|you rule|you are the best|best (bot|bear|helper)|thank you so much|many thanks|big thanks)\b|^(best|awesome|amazing|brilliant|wow|nice|great|perfect|legend)\b.{0,12}$/.test(t)) return R(['Aww, thank you! That made my ++Y##whole day++. Nerding out about ++C}Keydown++ with you is my #O#favorite thing#!', 'You are too kind! My ears are turning #PK#pink# under all this fur. Want me to ++Y##write something for you++ or show you a fun style?', 'Thank you! I study hard so I can be #G#useful#. Ask me for a ++C}surprise chip++ if you want to celebrate!', 'That is so nice of you to say! Back at you, you ask ++Y##great questions++!', 'Hehe, thanks! A compliment is worth at least ++O}three honey cakes++ to a bear!'], [{ kind: 'ask', label: 'Surprise me', icon: 'sparkle', text: 'Surprise me' }, { kind: 'ask', label: 'Write me a document', icon: 'file', text: '/write' }]);
-        if (/^(how are you|how are you doing|how r u|how are u|hows it going|how is it going|whats up|what's up|sup|how do you do|are you ok|you ok|you okay)\b/.test(t)) return R(['I am doing ++Y##great++, thanks for asking! I just finished reading about ++C}tables++, so I am in a good mood. How about you?', 'Wonderful! My shelves are #C#tidy# and my tea is ++O}warm++. What can I help you with today?', 'Doing well! A little sleepy, but a good chip question wakes me ++Y##right up++!'], MORE);
-        if (/^(who are you|what are you|who is lib|are you (a |an )?(bear|bot|ai|robot|real|human)|what is your name|whats your name|your name)\b/.test(t)) return R(['I am #C#Lib#, a nerdy bear who has read all of ++C}Keydown++! I know every chip style, I can explain the syntax, and I can ++Y##write documents++ like plans, notes, guides and letters. I am a ++O}small helper++ that runs right here in your browser, not a giant AI!', '#C#Lib# the bear, at your service! I live in your browser, I have studied Keydown from top to bottom, and I never invent facts when I write a document. I leave a ++Y##yellow chip++ instead!'], MORE);
-        if (/^(bye|goodbye|good bye|see you|see ya|cya|good night|goodnight|gtg|later|take care)\b/.test(t)) return R(['See you ++Y##soon++! I will be here with my books whenever you need me!', 'Goodbye for now! Come back any time, I do not mind being asked the ++C}same thing twice++!', 'Take care! Press #C#Ctrl J# when you want me again!']);
-        if (/^(sorry|my bad|oops|whoops|excuse me|pardon)\b/.test(t)) return R(['No worries at all! Ask me anything, there are ++Y##no bad questions++ on my shelves!', 'Nothing to be sorry about! Shall we ++C}try again++?']);
+        if (/^(how are you|how are you doing|how r u|how are u|hows it going|how is it going|whats up|what's up|sup|how do you do|are you ok|you ok|you okay)\b/.test(t)) return R(['I am doing #Y.papercut(great), thanks for asking! I just finished reading about ++C}tables++, so I am in a good mood. How about you?', 'Wonderful! My shelves are %sea.C(tidy) and my tea is ++O}warm++. What can I help you with today?', 'Doing well! A little sleepy, but a good chip question wakes me ++Y##right up++!'], MORE);
+        if (/^(who are you|what are you|who is lib|are you (a |an )?(bear|bot|ai|robot|real|human)|what is your name|whats your name|your name)\b/.test(t)) return R(['I am %bingo.C(Lib), a nerdy bear who has read all of ++C}Keydown++! I know every chip style, I can explain the syntax, and I can #C.lacquer(write documents) like plans, notes, guides and letters. I am a ++O}small helper++ that runs right here in your browser, not a giant AI!', '%bingo.C(Lib) the bear, at your service! I live in your browser, I have studied Keydown from top to bottom, and I never invent facts when I write a document. I leave a ++Y##yellow chip++ instead!'], MORE);
+        if (/^(bye|goodbye|good bye|see you|see ya|cya|good night|goodnight|gtg|later|take care)\b/.test(t)) return R(['See you #C.lacquer(soon)! I will be here with my books whenever you need me!', 'Goodbye for now! Come back any time, I do not mind being asked the ++C}same thing twice++!', 'Take care! Press #C#Ctrl J# when you want me again!']);
+        if (/^(sorry|my bad|oops|whoops|excuse me|pardon)\b/.test(t)) return R(['No worries at all! Ask me anything, there are #C.lacquer(no bad questions) on my shelves!', 'Nothing to be sorry about! Shall we ++C}try again++?']);
         if (/^(lol|haha|hehe|lmao|rofl|funny)\b/.test(t)) return R(['Hehe! Bears are funny, it is the ++O}fur++!', 'Glad that made you ++Y##smile++!']);
         if (/^(ok|okay|k|alright|sure|yes|yeah|yep|no|nope|nah)$/.test(t)) return R(['Alright! Ask me whenever you are ready, I will be right here!', 'Okay! Tell me a chip, a syntax or a document to write and I will get going!'], MORE);
         return null;
@@ -146,13 +147,15 @@
             const m = /^\/(\w+)\s*(.*)$/.exec(q); const cmd = m ? m[1].toLowerCase() : ''; const arg = m ? m[2].trim() : '';
             if (cmd === 'guide' || cmd === 'browse' || cmd === 'styles') return { md: 'Here is my guide! Pick a shelf, then tap a style to hear all about it.', guide: arg || '', actions: [] };
             if (cmd === 'surprise' || cmd === 'random') return surprise(seed);
-            if (cmd === 'help' || cmd === 'commands') return { md: '**My commands:**\n\n- `/guide` browse every style by category\n- `/guide jelly` jump to one category\n- `/surprise` a random style\n- `/summarize` a short summary of your page, your selected text or text you paste\n- `/write` write a document (try *write a project plan for a school garden*)\n- `/help` this list\n\nOr just ask: *what is a Gel Bubble Chip*, `#C#text#` or *how do I make a table*!', actions: [] };
+            if (cmd === 'cheatsheet' || cmd === 'sheet' || cmd === 'favorites') return sheetReply();
+            if (cmd === 'save') return saveReply(arg);
+            if (cmd === 'help' || cmd === 'commands') return { md: '**My commands:**\n\n- `/guide` browse every style by category\n- `/guide jelly` jump to one category\n- `/surprise` a random style\n- `/cheatsheet` open **My Cheatsheet**, your notebook of favorite styles\n- `/save` keep something in it, like `/save %bingo.C(text)`\n- `/summarize` a short summary of your page, your selected text or text you paste\n- `/write` write a document (try *write a project plan for a school garden*)\n- `/help` this list\n\nOr just ask: *what is a Gel Bubble Chip*, `#C#text#` or *how do I make a table*!', actions: [] };
             return { md: 'I do not know the command `/' + cmd + '`! Try `/guide`, `/surprise` or `/help`!', actions: [] };
         }
-        if (/^(hi|hello|hey|yo|hiya|good (morning|afternoon|evening))\b/i.test(q) && q.length < 30) return { md: pick(['Hello there! I am #C#Lib#, the bear who reads ++C}Keydown++ for fun. Ask me about a chip, a syntax like `#C#text#`, or ask me to ++Y##write a document++!', 'Hi! #C#Lib# here, ready to talk ++C}Keydown++. Try *what is a Jelly chip* or paste a syntax!'], seed), actions: [] };
+        if (/^(hi|hello|hey|yo|hiya|good (morning|afternoon|evening))\b/i.test(q) && q.length < 30) return { md: pick(['Hello there! I am %bingo.C(Lib), the bear who reads ++C}Keydown++ for fun. Ask me about a chip, a syntax like `#C#text#`, or ask me to ++Y##write a document++!', 'Hi! %bingo.C(Lib) here, ready to talk ++C}Keydown++. Try *what is a Jelly chip* or paste a syntax!'], seed), actions: [] };
         const soc = social(q, seed); if (soc) return soc;
         const sm = smart(q); if (sm) return sm;
-        if (/^(thanks|thank you|thx|cool|nice|great|awesome)\b/i.test(q)) return { md: pick(['Anytime! Nerding out about ++C}Keydown++ is my ++Y##favorite hobby++!', 'You are welcome! Ask me another one whenever you like, I #C#love# it!'], seed), actions: [] };
+        if (/^(thanks|thank you|thx|cool|nice|great|awesome)\b/i.test(q)) return { md: pick(['Anytime! Nerding out about ++C}Keydown++ is my #Y.papercut(favorite hobby)!', 'You are welcome! Ask me another one whenever you like, I #C#love# it!'], seed), actions: [] };
         if (/\b(surprise|random|anything)\b/.test(lq)) return surprise(seed);
         if (/\b(what (can|do) you|help|categories|shelves|list (all|everything)|everything you know|topics)\b/.test(lq)) return overview();
         const syn = bySyntax(q); if (syn && !syn.near) return styleAnswer(syn, q, seed);
@@ -172,7 +175,7 @@
     // ---------- writing documents ----------
     // A small trained model (libwrite-model.json, ~240 KB) picks the kind of document, plans it and fills it with what you said, using Keydown carefully.
     // It never invents facts: whatever it cannot know is a yellow placeholder chip. See flowbin/libwrite.js and scripts/train_lib_writer.mjs.
-    const MODEL_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libwrite-model.json' : 'libwrite-model.json?v=20261209b');
+    const MODEL_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libwrite-model.json' : 'libwrite-model.json?v=20261214b');
     const PRE_WRITE = /^\s*(\/write\b|(?:please |kindly |can you |could you |would you |help me |i need |i want |i would like |i'd like |let's |lets )?(?:write|draft|create|make|prepare|compose|generate|put together|build|produce|give me|plan|outline|summari[sz]e|compare)\b|(?:a|an|my|the)\s+(?:readme|changelog|cover letter|press release|faq)\b)/i;
     const AGAIN = /^\s*(?:make it |try |do it |write it |give me )?(shorter|longer|more formal|formal|friendlier|more casual|casual|another|again|a different|different|redo|rewrite)\b/i;
     let lastWrite = null;
@@ -219,7 +222,7 @@
     };
 
     // ---------- general facts: only from his small checked shelf, otherwise he says he does not know ----------
-    const FACTS_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libfacts.json' : 'libfacts.json?v=20261209b');
+    const FACTS_URL = () => (root.__LIBBASE ? root.__LIBBASE + 'libfacts.json' : 'libfacts.json?v=20261214b');
     Lib.ensureFacts = () => (root.LibWrite ? root.LibWrite.loadFacts(FACTS_URL()) : Promise.reject(new Error('no writer')));
     Lib.isSocial = (q) => !!social(q, 0);
     let lastFact = null;
@@ -231,14 +234,14 @@
     Lib.factFlow = (text) => {
         const LW = root.LibWrite; if (!LW || !LW.factsReady()) return null; const seed = hash(text.toLowerCase());
         const more = /^\s*(tell me more|more( please)?|what else|anything else|another one|go on|and\??|another)\s*[?!.]*$/i.test(text);
-        if (more && lastFact) { const n = LW.factNear(lastFact.q, lastFact.shown)[0]; if (n) { lastFact.shown.push(n.i); return { md: pick(['Here is something close to that! #C#Fact# ', 'There is more! #C#Fact# ', 'Related, from my shelf: #C#Fact# '], seed) + n.a, actions: [{ kind: 'ask', label: 'Tell me more', icon: 'sparkle', text: 'tell me more' }] }; } return { md: 'That is everything I know about that one! Try another question, or ask for a ++Y##fun fact++!', actions: [{ kind: 'ask', label: 'A fun fact', icon: 'sparkle', text: 'Tell me a fun fact' }] }; }
+        if (more && lastFact) { const n = LW.factNear(lastFact.q, lastFact.shown)[0]; if (n) { lastFact.shown.push(n.i); return { md: pick(['Here is something close to that! %bingo.C(Fact) ', 'There is more! %bingo.C(Fact) ', 'Related, from my shelf: %bingo.C(Fact) '], seed) + n.a, actions: [{ kind: 'ask', label: 'Tell me more', icon: 'sparkle', text: 'tell me more' }] }; } return { md: 'That is everything I know about that one! Try another question, or ask for a ++Y##fun fact++!', actions: [{ kind: 'ask', label: 'A fun fact', icon: 'sparkle', text: 'Tell me a fun fact' }] }; }
         if (LW.kdish(text)) return null;
         if (/^\s*(tell me|give me|got|do you have|share)\s+(a |an |some |another )?(fun |random |cool |interesting )?(bear |animal |science |space )?(fact|facts|trivia)\b|^\s*(another|one more) fact\b|^\s*fun fact/i.test(text)) {
             const bear = /bear/i.test(text); const a = LW.randomFact(bear ? seed % 20 : seed + Date.now() % 1000);
             return { md: 'Here is a #C#fun fact#! ' + a, actions: [{ kind: 'ask', label: 'Another fact', icon: 'sparkle', text: 'Tell me a fun fact' }, { kind: 'ask', label: 'A bear fact', icon: 'sparkle', text: 'Tell me a bear fact' }] };
         }
         const f = LW.fact(text);
-        if (f) { lastFact = { q: text, shown: [f.i] }; return { md: pick(['Good question! #C#Fact# ', 'Ooh, I know this one! #C#Fact# ', 'Let me check my shelf... #C#Fact# '], seed) + f.a, actions: [{ kind: 'ask', label: 'Tell me more', icon: 'sparkle', text: 'tell me more' }] }; }
+        if (f) { lastFact = { q: text, shown: [f.i] }; return { md: pick(['Good question! %bingo.C(Fact) ', 'Ooh, I know this one! %bingo.C(Fact) ', 'Let me check my shelf... %bingo.C(Fact) '], seed) + f.a, actions: [{ kind: 'ask', label: 'Tell me more', icon: 'sparkle', text: 'tell me more' }] }; }
         if (LW.generalQuestion(text)) {
             const near = LW.factNear(LW.fixTypos(text)).filter((x) => x.score >= 0.34).slice(0, 2);
             if (near.length) return { md: 'I am not sure I understood that one! ' + 'Did you mean one of these?', actions: near.map((x) => ({ kind: 'ask', label: LW.factQuestion ? LW.factQuestion(x.i) : 'This one', icon: 'help', text: LW.factQuestion ? LW.factQuestion(x.i) : text })) };
@@ -302,6 +305,46 @@
         return null;
     };
 
+    // ---------- My Cheatsheet: favorite styles in a notebook ----------
+    const sheetReply = (md) => ({ md: md || 'Here is **My Cheatsheet**! Everything you save lives here, in every Radii app.', sheet: true, actions: [] });
+    function saveReply(arg) {
+        const code = String(arg || '').replace(/^`+|`+$/g, '').trim();
+        if (!code) return { md: 'Tell me what to save, like `/save %bingo.C(text)`! You can also press **Save to Cheatsheet** under any style I show you.', actions: [{ kind: 'sheet', label: 'Open My Cheatsheet', icon: 'book' }] };
+        return { md: 'Saving `' + code.replace(/`/g, '') + '` to **My Cheatsheet**!', save: { code, name: '' }, actions: [{ kind: 'sheet', label: 'Open My Cheatsheet', icon: 'book' }] };
+    }
+    const SHEET_ASK = /^\s*(show|open|see|view)?\s*(me\s+)?(my\s+)?cheat\s?sheet\s*[?!.]*$|^\s*(show|open|see|view)\s+(me\s+)?my\s+(favorites|saved styles)\s*[?!.]*$/i;
+    const shown = (code) => code.replace(/\btext\b/, 'Aa');
+    function sheetEl(act) {
+        const box = h('div', { class: 'libsheet' }); const list = h('div', { class: 'libs-list' }); const note = h('small', { class: 'libs-note', text: 'Opening your notebook...' });
+        const find = h('input', { class: 'inp', type: 'search', placeholder: 'Search your cheatsheet...', 'aria-label': 'Search My Cheatsheet' });
+        const own = h('input', { class: 'inp', placeholder: 'Add your own, like %bingo.C(text)', 'aria-label': 'Add to My Cheatsheet' });
+        let items = [], stop = null;
+        const fail = (e) => { note.textContent = e.message || 'That did not work!'; };
+        const draw = () => {
+            const q = find.value.trim().toLowerCase(); const some = items.filter((x) => !q || (x.name + ' ' + x.code + ' ' + x.note).toLowerCase().includes(q));
+            list.textContent = '';
+            note.textContent = items.length ? items.length + ' saved' : 'Nothing saved yet! Press Save to Cheatsheet under a style, or tap the stars in /guide.';
+            some.forEach((x) => {
+                const pv = h('div', { class: 'libs-pv kd-doc' }); UI.kd(pv, shown(x.code));
+                const nm = h('input', { class: 'libs-name', value: x.name, placeholder: 'Name it', 'aria-label': 'Name' }); nm.addEventListener('change', () => root.LibSheet.update(x.id, { name: nm.value }).catch(fail));
+                const nt = h('input', { class: 'libs-memo', value: x.note, placeholder: 'Write a note...', 'aria-label': 'Note' }); nt.addEventListener('change', () => root.LibSheet.update(x.id, { note: nt.value }).catch(fail));
+                list.append(h('div', { class: 'libs-row' }, pv, h('div', { class: 'libs-mid' }, nm, h('code', { text: x.code }), nt),
+                    h('div', { class: 'libs-btns' }, h('button', { class: 'btn sm', onclick: () => act({ kind: 'insert', text: x.code }) }, ico('plus'), 'Insert'), h('button', { class: 'btn sm', onclick: () => act({ kind: 'copy', text: x.code }) }, ico('copy'), 'Copy'), h('button', { class: 'btn sm', title: 'Remove from My Cheatsheet', onclick: () => root.LibSheet.remove(x.id).catch(fail) }, ico('trash'), 'Remove'))));
+            });
+        };
+        const addOwn = () => { const code = own.value.trim(); if (!code) return; own.value = ''; root.LibSheet.add({ code, name: '' }).catch(fail); };
+        own.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addOwn(); } });
+        find.addEventListener('input', draw);
+        const page = () => '# My Cheatsheet\n\n' + items.map((x) => '- ' + (x.name ? '**' + x.name.replace(/\*/g, '') + '** ' : '') + shown(x.code) + ' `' + x.code.replace(/`/g, '') + '`' + (x.note ? ' ' + x.note : '')).join('\n');
+        box.append(h('div', { class: 'libs-head' }, h('b', {}, ico('book'), 'My Cheatsheet'), note), find, list, h('div', { class: 'libs-add' }, own, h('button', { class: 'btn sm', onclick: addOwn }, ico('plus'), 'Add')),
+            h('div', { class: 'libact' }, h('button', { class: 'btn sm', onclick: () => { if (items.length) act({ kind: 'copy', text: page() }); } }, ico('copy'), 'Copy as a page'), h('button', { class: 'btn sm', onclick: () => { if (items.length) act({ kind: 'insert', text: page() }); } }, ico('plus'), 'Insert as a page')));
+        const show = (l) => { if (stop && !box.isConnected) { stop(); return; } items = l; draw(); };
+        stop = root.LibSheet.watch(show);
+        root.LibSheet.list().then((l) => { items = l; draw(); }).catch(fail);
+        return box;
+    }
+    const keep = (code, name) => root.LibSheet.add({ code, name: name || '' }).then(() => UI.toast('Saved to My Cheatsheet!')).catch((e) => UI.toast(e.message || 'That did not save!', { bad: true }));
+
     // ---------- /guide: browse the styles by category ----------
     const guideCache = new Map();
     const sample = (code) => { const k = code; if (guideCache.has(k)) return guideCache.get(k); const el = h('span'); try { UI.kd(el, code.replace(/text/, 'Aa')); } catch (e) { el.textContent = 'Aa'; } guideCache.set(k, el.innerHTML); return el.innerHTML; };
@@ -311,7 +354,7 @@
         const draw = () => {
             tabs.textContent = ''; cats.forEach(([n, l], i) => tabs.append(h('button', { class: 'libg-tab' + (i === cur ? ' on' : ''), onclick: () => { cur = i; limit = 48; draw(); } }, n, h('small', { text: String(l.length) }))));
             grid.textContent = ''; more.textContent = ''; const [name, list] = cats[cur]; box.dataset.cat = name;
-            list.slice(0, limit).forEach((e, i) => { const b = h('button', { class: 'libg-item', title: e.name + '  ' + (e.tag ? tagForm(e)[0] : fmtSyntax(e)), style: '--i:' + (i % 24), onclick: () => ask(e.name) }); const s = h('span', { class: 'libg-s' }); s.innerHTML = sample(e.tag ? tagForm(e)[0] : e.codes[0]); b.append(s, h('small', { text: e.name.replace(/ Chips?$/, '') })); grid.append(b); });
+            list.slice(0, limit).forEach((e, i) => { const b = h('button', { class: 'libg-item', title: e.name + '  ' + (e.tag ? tagForm(e)[0] : fmtSyntax(e)), style: '--i:' + (i % 24), onclick: () => ask(e.name) }); const s = h('span', { class: 'libg-s' }); s.innerHTML = sample(e.tag ? tagForm(e)[0] : e.codes[0]); b.append(s, h('small', { text: e.name.replace(/ Chips?$/, '') })); const code = e.tag ? tagForm(e)[0] : e.codes[0]; const star = h('button', { class: 'libg-star', type: 'button', title: 'Save ' + e.name + ' to My Cheatsheet', 'aria-label': 'Save to My Cheatsheet', onclick: () => keep(code, e.name.replace(/ Chips?$/, '')) }, ico('star')); grid.append(h('div', { class: 'libg-cell' }, b, star)); });
             if (list.length > limit) more.append(h('button', { class: 'btn sm', onclick: () => { limit += 60; draw(); } }, 'Show more (' + (list.length - limit) + ' left)'));
         };
         box.append(tabs, grid, more); draw(); return box;
@@ -327,6 +370,8 @@
             else if (a.kind === 'insert') { if (o.insert) { o.insert(a.text); UI.toast('Inserted!'); } else { try { navigator.clipboard.writeText(a.text); UI.toast('Copied! Paste it in a page.'); } catch (e) { /* no clipboard */ } } }
             else if (a.kind === 'chips') { if (o.chips) o.chips(a.style); else UI.toast('Open a page in edit mode and press Chips.'); }
             else if (a.kind === 'ask') send(a.text);
+            else if (a.kind === 'save') keep(a.text, a.name);
+            else if (a.kind === 'sheet') say(sheetReply());
             else if (a.kind === 'sum') { if (!lastSum) return; add('me', h('div', { class: 'libmsg', text: a.label })); say(Lib.summaryFlow('summarize', Object.assign({}, lastSum.opts, { length: a.len, source: lastSum.source }))); }
             else if (a.kind === 'write') { add('me', h('div', { class: 'libmsg', text: a.label })); say(writeDoc(a.request, a.opts)); }
             else if (a.kind === 'page') { if (!FB.createPage) { UI.toast('Open Flowbin to make a page.'); return; } const p = FB.createPage({ title: a.title, body: a.text }); UI.toast('Made a page!'); if (UI.go) UI.go('#/p/' + p.id); }
@@ -343,13 +388,13 @@
             const bar2 = h('div', { class: 'libact libdoc-act' }, refine.map(([l, ex]) => h('button', { class: 'libchip', onclick: () => { add('me', h('div', { class: 'libmsg', text: l })); say(writeDoc(d.request, Object.assign({}, d.opts, ex, ex.seed ? {} : { seed: (d.opts.seed || 0) + 1 }))); } }, l)), types);
             return h('div', { class: 'libdoc' }, h('div', { class: 'libdoc-h' }, h('b', { text: d.typeName }), h('small', { text: d.words + ' words, ' + d.placeholders + ' yellow chips to fill in' })), prev, bar, bar2);
         };
-        const say = (r) => { const body = h('div', { class: 'libmsg kd-doc' }); UI.kd(body, r.md); if (r.node) { try { body.append(r.node()); } catch (e) { /* preview not available */ } } if (r.guide != null) body.append(guideEl((n) => send(n), r.guide)); const acts = r.actions && r.actions.length ? h('div', { class: 'libact' }, r.actions.filter((a) => a.kind !== 'chips' || o.chips).map((a) => h('button', { class: 'btn sm', onclick: () => act(a) }, ico(a.icon || 'check'), a.label))) : null; const card = r.doc ? docCard(r.doc) : null; const bub = add('lib', h('div', { class: 'libcol' }, body, card, acts)); bub.classList.add('in'); if (r.guide != null) setTimeout(() => { log.scrollTop = bub.offsetTop - 6; }, 30); };
+        const say = (r) => { const body = h('div', { class: 'libmsg kd-doc' }); UI.kd(body, r.md); if (r.node) { try { body.append(r.node()); } catch (e) { /* preview not available */ } } if (r.guide != null) body.append(guideEl((n) => send(n), r.guide)); if (r.sheet) body.append(sheetEl(act)); if (r.save) keep(r.save.code, r.save.name); const acts = r.actions && r.actions.length ? h('div', { class: 'libact' }, r.actions.filter((a) => a.kind !== 'chips' || o.chips).map((a) => h('button', { class: 'btn sm', onclick: () => act(a) }, ico(a.icon || 'check'), a.label))) : null; const card = r.doc ? docCard(r.doc) : null; const bub = add('lib', h('div', { class: 'libcol' }, body, card, acts)); bub.classList.add('in'); if (r.guide != null) setTimeout(() => { log.scrollTop = bub.offsetTop - 6; }, 30); };
         const send = async (text) => {
             text = String(text || inp.value).trim(); if (!text) return; inp.value = ''; add('me', h('div', { class: 'libmsg', text })); sug.style.display = 'none';
             const dots = add('lib', h('div', { class: 'libdots', 'aria-label': 'Lib is thinking' }, h('i'), h('i'), h('i')));
-            await Lib.train(); let wr = null; const skill = root.LibSkills && text[0] !== '/' || /^\/(style|code)\b/i.test(text) ? (root.LibSkills && root.LibSkills.intent(text)) : null;
+            await Lib.train(); let wr = SHEET_ASK.test(text) ? sheetReply() : null; const sheetAsk = !!wr; const skill = !sheetAsk && root.LibSkills && text[0] !== '/' || /^\/(style|code)\b/i.test(text) ? (root.LibSkills && root.LibSkills.intent(text)) : null;
             if (skill) wr = Lib.skillFlow(text, skill);
-            if (wr) { /* the skills answered */ }
+            if (wr) { /* the skills or the cheatsheet answered */ }
             else if (Lib.wantsSummary(text)) { try { await Lib.ensureWriter(); } catch (e) { /* the summarizer lives in the same file */ } wr = Lib.summaryFlow(text); }
             else if (Lib.wantsWrite(text)) { try { await Lib.ensureWriter(); wr = Lib.writeFlow(text); } catch (e) { wr = { md: 'I could not load my writing model just now (' + (e && e.message || e) + '). Check your connection and try again!', actions: [] }; } }
             if (!wr && /\b(train|create|build|make|teach|code)\b.{0,30}\b(ai|model|llm|chatbot|language model)\b|\b(the |your )?lab\b\s*[?!.]*$/i.test(text)) wr = { md: 'Yes, you can build your own small AI! Open the #C#Lab# ([Open the Lab](lab.html)), paste or add text, pick a size and press Train. It learns in a background worker, so your browser stays smooth, and the model is saved on your computer. You can write with it, ask it about your text, and download it!', actions: [] };
@@ -361,13 +406,13 @@
             await new Promise((r) => setTimeout(r, 380 + Math.min(500, text.length * 8))); dots.remove(); say(wr || reply(text));
         };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
-        const form = h('div', { class: 'libin' }, inp, h('button', { class: 'btn libgo', onclick: () => send() }, ico('send'), 'Ask'));
+        const form = h('div', { class: 'libin' }, h('button', { class: 'btn libsheetbtn', type: 'button', title: 'My Cheatsheet', 'aria-label': 'My Cheatsheet', onclick: () => Lib.train().then(() => say(sheetReply())) }, ico('book')), inp, h('button', { class: 'btn libgo', onclick: () => send() }, ico('send'), 'Ask'));
         Lib.SUGGEST.forEach((s) => sug.append(h('button', { class: 'libchip', onclick: () => send(s) }, s)));
         el.append(log, sug, form);
         // first time: Lib studies Keydown, then says hello
         const study = h('div', { class: 'libstudy' }, h('b', { text: 'Lib is studying Keydown...' }), h('div', { class: 'gbar' }, h('i')), h('small', { class: 'muted', text: 'Reading the guide' }));
         if (!index) { sug.style.display = 'none'; add('lib', study); let done = 0; const total = 22; Lib.train((t) => { done++; study.querySelector('i').style.width = Math.min(100, Math.round(done / total * 100)) + '%'; study.lastChild.textContent = t; }).then(() => { study.closest('.libb').remove(); greet(); }); } else greet();
-        function greet() { say({ md: 'Hi, I am #C#Lib#! I have studied ++C}' + index.styles + ' chip styles++ and ++C}' + index.topics + ' Keydown topics++. Ask me by name (*Gel Bubble Chip*), by syntax (`#C#text#`) or by topic (*how do I make a heading*). I can also ++Y##write documents++, ++Y##design new styles++ with you, ++Y##write code++ and ++Y##chat++! Ask me *what can you do*!', actions: [] }); sug.style.display = ''; setTimeout(() => inp.focus(), 50); }
+        function greet() { say({ md: 'Hi, I am %bingo.C(Lib)! I have studied ++C}' + index.styles + ' chip styles++ and ++C}' + index.topics + ' Keydown topics++. Ask me by name (*Gel Bubble Chip*), by syntax (`#C#text#`) or by topic (*how do I make a heading*). I can also ++Y##write documents++, ++Y##design new styles++ with you, ++Y##write code++ and ++Y##chat++! Ask me *what can you do*!', actions: [] }); sug.style.display = ''; setTimeout(() => inp.focus(), 50); }
         el.send = send; return el;
     };
     UI.askLib = (o) => { const chat = UI.libChat(o); const m = UI.modal('Ask Lib', chat, { wide: true, nofocus: true }); m.box.classList.add('libmodal'); return m; };

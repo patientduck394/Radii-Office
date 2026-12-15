@@ -49,3 +49,9 @@ Use **Print Preview** in Writeout or Bitbook first. Some gradients print as low-
 | Waterflow, Phosphor | `Ctrl+K`{key} | Quick switcher |
 | Inkpath | `G`{key} | Gradient tool |
 | Peeker | `E`{key} | Edit tool |
+
+## Ask Lib and My Cheatsheet
+
+Press Ctrl J (Cmd J) to ask Lib about any style! **My Cheatsheet** is your notebook of favorite styles: press **Save to Cheatsheet** under a style Lib shows you, tap a star in `/guide`, or type `/save %bingo.C(text)`. Open it with the book button next to the message box or by typing `/cheatsheet`. You can name each style, write a note on it, search, insert, copy, or turn the whole notebook into a page.
+
+It is shared by Writeout, Flowbin, Phosphor and Humidnotes in the same browser. It does not travel between different browsers or devices, and the desktop apps each keep their own.

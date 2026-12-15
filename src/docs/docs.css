@@ -163,15 +163,11 @@ pre:hover .copy, .copy:focus-visible { opacity: 1; }
 .doc .guide td { background: var(--panel); }
 .doc .guide kbd { font: 600 .8em var(--mono); padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); }
 
-/* highlight marks with no fill of their own (underline, strike, brackets) keep light text on the dark page */
-html:not([data-theme="light"]) .doc .kd-out mark.an-s-ul, html:not([data-theme="light"]) .doc .kd-out mark.an-s-st, html:not([data-theme="light"]) .doc .kd-out mark.an-s-cb { color: var(--text) !important; }
 /* accordions follow the page colors */
 html:not([data-theme="light"]) .doc .kd-out details.kdx-acc { background: var(--panel) !important; border-color: var(--line) !important; color: var(--text) !important; }
 html:not([data-theme="light"]) .doc .kd-out details.kdx-acc summary { color: var(--head) !important; }
 .dh .brand { white-space: nowrap; }
 @media (max-width: 520px) { .dh .brand small { display: none; } .dh { gap: 10px; padding: 0 14px; } }
-/* gel highlights are pale, so their words stay dark (the fill-less underline, strike and brackets marks keep light text above) */
-html:not([data-theme="light"]) .doc .kd-out mark.an-hl { color: #0f172a; }
 /* highlight pens sit inside sentences, so they get a little room on both sides */
 .doc .kd-out mark.an-hl { margin: 0 .22em; padding-top: .05em; padding-bottom: .05em; }
 .doc .kd-out td mark.an-hl:first-child, .doc .kd-out li > mark.an-hl:first-child { margin-left: 0; }
@@ -217,3 +213,6 @@ html:not([data-theme="light"]) .doc .kd-out mark.an-hl { color: #0f172a; }
 /* table stripes stay clearly teal, not near-black */
 .doc .kd-out table.rt-table tr:nth-child(even) td { background: color-mix(in srgb, var(--panel) 62%, var(--bg)) !important; }
 html[data-theme="light"] .doc .kd-out table.rt-table tr:nth-child(even) td { background: var(--panel2) !important; }
+
+/* Hipen multiplies into the page, which turns it black on a dark one */
+html:not([data-theme="light"]) .doc .kd-out mark.an-s-hp { mix-blend-mode: normal; }

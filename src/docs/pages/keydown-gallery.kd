@@ -366,7 +366,7 @@ The letters inside the tag pick the color, like R for red, B for blue and PK for
 | Tape | `==TU^text==` | ==TU^Sample== |
 | Logo | `;;T;text;;` | ;;T;Sample;; |
 
-## Families 321 to 352
+## Families 321 to 358
 
 | Family | Write | You get |
 | --- | --- | --- |
@@ -375,30 +375,36 @@ The letters inside the tag pick the color, like R for red, B for blue and PK for
 | Gel orbs | `=AQ=text=AQ=` | =AQ=Sample=AQ= |
 | Tag | `!#PK#text#` | !#PK#Sample# |
 | Milky Gel Lozenge | `%milk.R(text)` | %milk.R(Sample) |
-| Gel Bingo | `%bingo.orange(text)` | %bingo.orange(Sample) |
-| Sea-Glass Pebble | `%sea.amber(text)` | %sea.amber(Sample) |
-| Aero Prism Capsule | `%prism.4(text)` | %prism.4(Sample) |
-| Aero Jelly Bubble | `%jelly.AM(text)` | %jelly.AM(Sample) |
-| Gel Sweep | `#];G];text];` | #];G];Sample]; |
-| Gel Stripey | `#,;TU,;text,;` | #,;TU,;Sample,; |
-| Gel Cushion | `#>;T>;text>;` | #>;T>;Sample>; |
-| Gel Aurora | `#-;C-;text-;` | #-;C-;Sample-; |
-| Gel Sorbet | `#?;B?;text?;` | #?;B?;Sample?; |
-| Gel Marble | `#.;PR.;text.;` | #.;PR.;Sample.; |
-| Gel Pop | `#(;PK(;text(;` | #(;PK(;Sample(; |
-| Gel Keyline | `#/;R/;text/;` | #/;R/;Sample/; |
-| Gel Leaf | `#<;O<;text<;` | #<;O<;Sample<; |
-| Gel Sachet | `#@;GL@;text@;` | #@;GL@;Sample@; |
-| Gel Satin | `#:,Y:,text:,` | #:,Y:,Sample:, |
-| Gel Mist | `#;,L;,text;,` | #;,L;,Sample;, |
-| Gel Lens | `#?,G?,text?,` | #?,G?,Sample?, |
-| Gel Pearl | `#(,TU(,text(,` | #(,TU(,Sample(, |
-| Gel Pool | `#/,T/,text/,` | #/,T/,Sample/, |
-| Gel Frost | `#<,C<,text<,` | #<,C<,Sample<, |
-| Gel Halo | `#>,B>,text>,` | #>,B>,Sample>, |
-| Gel Cell | `#-,PR-,text-,` | #-,PR-,Sample-, |
-| Gel Flow | `#.,PK.,text.,` | #.,PK.,Sample., |
-| Gel Dewdrop | `#=,R=,text=,` | #=,R=,Sample=, |
-| Gel Air | `#~,O~,text~,` | #~,O~,Sample~, |
-| Effects | `~CB~text~CB~` | ~CB~Sample~CB~ |
-| Style packs | `~OLE~text~OLE~` | ~OLE~Sample~OLE~ |
+| Liquid Pool | `%floor.blue(text)` | %floor.blue(Sample) |
+| Dual-Edge Glass Lens | `%edge.purple(text)` | %edge.purple(Sample) |
+| Gel Bingo | `%bingo.green(text)` | %bingo.green(Sample) |
+| Gel Game | `%game.red(text)` | %game.red(Sample) |
+| Sea-Glass Pebble | `%sea.blue(text)` | %sea.blue(Sample) |
+| Gel Cling | `%cling.amber(text)` | %cling.amber(Sample) |
+| Aero Prism Capsule | `%prism.8(text)` | %prism.8(Sample) |
+| Aero Jelly Bubble | `%jelly.M(text)` | %jelly.M(Sample) |
+| Gel Sweep | `#];B];text];` | #];B];Sample]; |
+| Gel Stripey | `#,;PR,;text,;` | #,;PR,;Sample,; |
+| Gel Cushion | `#>;PK>;text>;` | #>;PK>;Sample>; |
+| Gel Aurora | `#-;R-;text-;` | #-;R-;Sample-; |
+| Gel Sorbet | `#?;O?;text?;` | #?;O?;Sample?; |
+| Gel Marble | `#.;GL.;text.;` | #.;GL.;Sample.; |
+| Gel Pop | `#(;Y(;text(;` | #(;Y(;Sample(; |
+| Gel Keyline | `#/;L/;text/;` | #/;L/;Sample/; |
+| Gel Leaf | `#<;G<;text<;` | #<;G<;Sample<; |
+| Gel Sachet | `#@;TU@;text@;` | #@;TU@;Sample@; |
+| Gel Satin | `#:,T:,text:,` | #:,T:,Sample:, |
+| Gel Mist | `#;,C;,text;,` | #;,C;,Sample;, |
+| Gel Lens | `#?,B?,text?,` | #?,B?,Sample?, |
+| Gel Pearl | `#(,PR(,text(,` | #(,PR(,Sample(, |
+| Gel Pool | `#/,PK/,text/,` | #/,PK/,Sample/, |
+| Gel Frost | `#<,R<,text<,` | #<,R<,Sample<, |
+| Gel Halo | `#>,O>,text>,` | #>,O>,Sample>, |
+| Gel Cell | `#-,GL-,text-,` | #-,GL-,Sample-, |
+| Gel Flow | `#.,Y.,text.,` | #.,Y.,Sample., |
+| Gel Dewdrop | `#=,L=,text=,` | #=,L=,Sample=, |
+| Gel Air | `#~,G~,text~,` | #~,G~,Sample~, |
+| Effects | `~FE~text~FE~` | ~FE~Sample~FE~ |
+| Style packs | `~FOAM~text~FOAM~` | ~FOAM~Sample~FOAM~ |
+| Lacquer | `#SL.lacquer(text)` | #SL.lacquer(Sample) |
+| Papercut | `#R.papercut(text)` | #R.papercut(Sample) |

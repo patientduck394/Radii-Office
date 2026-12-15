@@ -160,7 +160,7 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
         let letter = null;
         if (bp.letter) { letter = letterOf(p, o); md = letter.md.split('\n'); }
         else {
-            let tpl = bp.title; const suf = /:\s*([A-Za-z ()]+)$/.exec(tpl); if (suf && p.topic && p.topic.toLowerCase().indexOf(suf[1].toLowerCase().split(' ')[0]) >= 0) tpl = tpl.replace(/:[^:]*$/, ''); const title = fill(tpl, p); md.push('# ' + chips(title)); if (bp.sub) md.push('-# ' + chips(fill(bp.sub, p))); md.push('++B+' + bp.name + '++ #O#Draft#', '');
+            let tpl = bp.title; const suf = /:\s*([A-Za-z ()]+)$/.exec(tpl); if (suf && p.topic && p.topic.toLowerCase().indexOf(suf[1].toLowerCase().split(' ')[0]) >= 0) tpl = tpl.replace(/:[^:]*$/, ''); const title = fill(tpl, p); md.push('# ' + chips(title)); if (bp.sub) md.push('-# ' + chips(fill(bp.sub, p))); md.push('%bingo.B(' + bp.name.replace(/[()]/g, '') + ') %sea.O(Draft)', '');
             const used = new Set();
             const mainSec = bp.sections.filter((s) => s.use && s.w <= wmax).sort((a, b) => a.v.length - b.v.length).pop();
             const wantedHead = (h) => secPts.findIndex((x) => { const a = toks(x).map(stem), b = toks(h || '').map(stem); return a.length && a.every((t) => b.indexOf(t) >= 0) || (b.length && b.every((t) => a.indexOf(t) >= 0)); });
@@ -207,7 +207,7 @@ const goalOf = (p) => p.goal ? toBase(p.goal) : (p.topicRaw ? (p.type === 'howto
     LW.lint = (md) => {
         const problems = []; let text = String(md), fixed = false; const lines = text.split('\n');
         const left = text.replace(/\|\{flat\}/g, '|').match(/\{[A-Za-z]+\}|\[\[|\]\]|\{\{|\}\}/g); if (left) problems.push('Leftover slots: ' + left.slice(0, 3).join(' '));
-        const sem = (text.match(/#(?!Y#)[A-Z]{1,2}#[^#\n]+#/g) || []).length + (text.match(/\+\+[A-Z]{1,2}\+[^+\n]+\+\+/g) || []).length; if (sem > 14) problems.push('Too many colored chips: ' + sem);
+        const sem = (text.match(/#(?!Y#)[A-Z]{1,2}#[^#\n]+#/g) || []).length + (text.match(/\+\+[A-Z]{1,2}\+[^+\n]+\+\+/g) || []).length + (text.match(/%[a-z]+\.[A-Z]{1,2}\([^)\n]+\)/g) || []).length; if (sem > 14) problems.push('Too many colored chips: ' + sem);
         text.split('\n').forEach((l, k, all) => { if (/^\|[ -:|]+\|(?!\{flat\})$/.test(l) && /^\| ?-{3}/.test(l.replace(/^\|\s*/, '| '))) problems.push('A table is not flat'); });
         const heads = {}; lines.forEach((l) => { const m = /^(#{2,6})\s+(.*)$/.exec(l); if (m) { const k = m[2].trim().toLowerCase(); if (!k) problems.push('Empty heading'); if (heads[k]) problems.push('Duplicate heading: ' + m[2]); heads[k] = 1; } });
         let i = 0; while (i < lines.length) { if (/^\|/.test(lines[i])) { const rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]); const cnt = rows.map((r) => r.split(/(?<!\\)\|/).length - 2); if (new Set(cnt).size > 1) problems.push('Table rows differ in width'); } else i++; }

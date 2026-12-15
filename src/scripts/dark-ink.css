@@ -907,3 +907,6 @@ mark.an-hl.an-s-ink { color: color-mix(in srgb, var(--hl-c) 78%, #ffffff) !impor
 .gel-stripey-chip { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0 5px, rgba(255, 255, 255, 0.001) 5px 10px), linear-gradient(180deg, var(--cd-t) 0%, var(--cd-d) 100%) !important; }
 .gel-dotty-chip { background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.55) 0 1.5px, rgba(255, 255, 255, 0.001) 2px) 0 0 / 7px 7px, linear-gradient(180deg, var(--dt-t) 0%, var(--dt-d) 100%) !important; }
 .gel-cushion-chip { background: linear-gradient(180deg, var(--cu-t) 0%, var(--cu-d) 100%) !important; }
+
+/* Hipen multiplies into the page, which turns it black on a dark one */
+.an-hl.an-s-hp { mix-blend-mode: normal !important; color: #0f172a !important; }

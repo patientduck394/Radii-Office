@@ -300,6 +300,8 @@
     // =========================================================== router
     function intent(text) {
         const t = String(text || '').trim(); if (!t) return null;
+        // the built-in newer styles are answered from the shelf, not designed from scratch
+        if (/\b(bingo|liquid pool|dual.?edge|lens chips?|game chips?|sea.?glass|gel cling|milky|milk gel|lacquer|papercut|prism capsule|jelly bubble)\b/i.test(t) && !/\b(called|custom|my own|own style)\b/i.test(t)) return null;
         const asking = /^\s*(how|what|where|why|which|who|does|is|are|do|can i|could i|should i)\b/i.test(t) && !/\b(new|custom|my own|own style)\b/i.test(t);
         const docWord = /\b(document|essay|letter|report|plan|readme|article|blog|guide|notes|summary|proposal|resume|email|newsletter)\b/i.test(t) && !/\b(function|script|snippet|program|algorithm|regex|code)\b/i.test(t);
         const kdTalk = docWord || (/\b(keydown|gel|highlighter|syntax|chip styles?)\b/i.test(t) && !/\b(css|javascript|python|html|js)\b/i.test(t));

@@ -15,7 +15,7 @@
   function clean(t) { return String(t).replace(/```[\s\S]*?```/g, ' ').replace(/#[A-Z]{1,2}#([^#\n]*)#/g, '$1').replace(/^#{1,6}\s+/gm, '').replace(/[*_`>]/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'); }
   function stats() { const t = tokensOf($('data').value), v = new Set(t); $('stats').innerHTML = '<span><b>' + t.length.toLocaleString() + '</b> words</span><span><b>' + v.size.toLocaleString() + '</b> different</span><span>' + (t.length < 300 ? 'add more text for a better AI' : t.length < 3000 ? 'a good start' : 'plenty to learn from') + '</span>'; }
   /* ---------- the worker ---------- */
-  function startWorker() { if (worker) return worker; worker = new Worker('lab-worker.js?v=20261209b'); worker.onmessage = onMsg; worker.onerror = (e) => { $('err').textContent = 'The worker stopped: ' + (e.message || 'unknown'); busy = false; ui(); }; return worker; }
+  function startWorker() { if (worker) return worker; worker = new Worker('lab-worker.js?v=20261214b'); worker.onmessage = onMsg; worker.onerror = (e) => { $('err').textContent = 'The worker stopped: ' + (e.message || 'unknown'); busy = false; ui(); }; return worker; }
   let pending = {};
   function onMsg(ev) {
     const m = ev.data;
@@ -70,7 +70,7 @@
   $('clear').addEventListener('click', () => { $('data').value = ''; stats(); });
   $('files').addEventListener('click', () => $('fileIn').click()); $('fileIn').addEventListener('change', async (e) => { let t = ''; for (const f of e.target.files) t += '\n\n' + (await f.text()); $('data').value = ($('data').value + t).trim(); stats(); e.target.value = ''; });
   $('pages').addEventListener('click', () => { try { const ws = JSON.parse(localStorage.getItem('flowbin_workspace_v1') || 'null'); const ps = ws && ws.pages ? Object.values(ws.pages).filter((p) => p.type === 'page' && !p.trashed && p.body) : []; if (!ps.length) { $('err').textContent = 'No Flowbin pages were found on this address.'; return; } $('data').value = ($('data').value + '\n\n' + ps.map((p) => p.title + '.\n' + clean(p.body)).join('\n\n')).trim(); stats(); } catch (e) { $('err').textContent = 'Could not read your pages.'; } });
-  $('shelf').addEventListener('click', async () => { try { const j = await (await fetch('libfacts.json?v=20261209')).json(); $('data').value = ($('data').value + '\n\n' + j.items.map((x) => x.a).join('\n')).trim(); stats(); } catch (e) { $('err').textContent = 'Could not load the fact shelf.'; } });
+  $('shelf').addEventListener('click', async () => { try { const j = await (await fetch('libfacts.json?v=20261214b')).json(); $('data').value = ($('data').value + '\n\n' + j.items.map((x) => x.a).join('\n')).trim(); stats(); } catch (e) { $('err').textContent = 'Could not load the fact shelf.'; } });
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.t; document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b)); $('prompt').placeholder = mode === 'ask' ? 'What is a bear?' : 'Once upon a time'; ui(); });
   $('go').addEventListener('click', go); $('prompt').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !$('go').disabled) go(); });
   $('copy').addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText($('out').textContent); });

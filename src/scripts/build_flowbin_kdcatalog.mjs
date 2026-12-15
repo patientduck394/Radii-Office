@@ -26,6 +26,15 @@ for (const g of raw) {
   let rows = g.rows.filter((c) => /text/.test(c) && c.length < 40 && !/Demo/.test(c)); if (rows.length < 4) continue; if (rows.length > 32) rows = rows.slice(0, 16);
   out.push([name, cat(name, rows[0]), rows]);
 }
+// the newer %family.color(words) chips and the two newer named highlights are not listed in Keydown.guide() as their own groups, so add them from the engine
+const engine = fs.readFileSync('/Users/patientduck394/Desktop/Web Projects/radii-office deployment/Keydown.js', 'utf8');
+for (const [fam, name, group] of [['bingo', 'Gel Bingo Chips', 'Orbs and bubbles'], ['game', 'Gel Game Chips', 'Orbs and bubbles'], ['milk', 'Milky Gel Lozenge Chips', 'Gel and glass'], ['floor', 'Liquid Pool Chips', 'Gel and glass'], ['edge', 'Dual-Edge Glass Lens Chips', 'Gel and glass'], ['sea', 'Sea-Glass Pebble Chips', 'Gel and glass'], ['cling', 'Gel Cling Chips', 'Gel and glass']]) {
+  const seen = new Set(), codes = [];
+  for (const m of engine.matchAll(new RegExp('\\{"o": "%' + fam + '\\.([A-Z]{1,2})\\(", "c": "\\)", "cls": "([^"]+)"', 'g'))) if (!seen.has(m[2])) { seen.add(m[2]); codes.push('%' + fam + '.' + m[1] + '(text)'); }
+  if (codes.length < 8) throw new Error('could not read the ' + fam + ' chips from Keydown.js');
+  const at = out.findIndex((x) => x[0] === name); if (at >= 0) out.splice(at, 1); out.push([name, group, codes]);
+}
+for (const [style, name] of [['lacquer', 'Lacquer Highlights'], ['papercut', 'Papercut Highlights']]) out.push([name, 'Annotate pens', ['R', 'O', 'GL', 'Y', 'L', 'G', 'TU', 'T', 'C', 'B', 'PR', 'PK', 'SL'].map((c) => '#' + c + '.' + style + '(text)')]);
 const cats = [...new Set(out.map((x) => x[1]))]; const counts = Object.fromEntries(cats.map((c) => [c, out.filter((x) => x[1] === c).length]));
 console.log(out.length, JSON.stringify(counts));
 const js = '/* Flowbin Keydown chip catalog (Unlicense / CC0): [style name, category, one code per color variation]. Made by scripts/build_flowbin_kdcatalog.mjs from Keydown.guide(). */\nwindow.FBKDCAT = ' + JSON.stringify(out) + ';\n';

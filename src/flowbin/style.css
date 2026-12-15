@@ -508,3 +508,16 @@ body.focusmode #side, body.focusmode .mobbar, body.focusmode .pbar, body.focusmo
 
 /* Lib skills: wide code never pushes the bubble past the panel */
 .libchat .libcol, .libquick .libcol { min-width: 0; max-width: 100%; } .libchat .libmsg pre, .libquick .libmsg pre { overflow-x: auto; max-width: 100%; } .libchat .libmsg, .libquick .libmsg { min-width: 0; max-width: 100%; overflow-wrap: anywhere; } .libstyleprev span { transition: transform .2s; } .libstyleprev span:hover { transform: scale(1.06); }
+
+/* My Cheatsheet */
+.libsheet { display: grid; gap: 8px; margin-top: 8px; min-width: 0; }
+.libs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; } .libs-head b { display: inline-flex; align-items: center; gap: 6px; } .libs-note { opacity: .7; }
+.libs-list { display: grid; gap: 6px; max-height: 340px; overflow: auto; }
+.libs-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 10px; padding: 8px 10px; border: 1px solid var(--line); border-left: 4px solid #22d3ee; border-radius: 10px; }
+.libs-pv { align-self: center; overflow: hidden; } .libs-mid { display: grid; gap: 2px; min-width: 0; } .libs-mid code { overflow-wrap: anywhere; font-size: 12px; }
+.libs-name, .libs-memo { width: 100%; border: 0; border-bottom: 1px dashed var(--line); background: none; color: inherit; font: inherit; padding: 1px 0; } .libs-name { font-weight: 700; } .libs-memo { font-size: 12px; }
+.libs-btns { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.libs-add { display: flex; gap: 6px; } .libs-add .inp { flex: 1; min-width: 0; }
+.libsheetbtn { padding: 8px 11px; flex: none; }
+.libg-cell { position: relative; display: grid; min-width: 0; } .libg-star { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(34,211,238,.16); color: inherit; cursor: pointer; opacity: 0; transition: opacity .12s; } .libg-cell:hover .libg-star, .libg-star:focus-visible { opacity: 1; } .libg-star .ic { width: 13px; height: 13px; }
+@media (hover: none) { .libg-star { opacity: .8; } }
