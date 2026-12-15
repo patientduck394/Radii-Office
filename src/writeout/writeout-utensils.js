@@ -823,5 +823,14 @@
         w.append(seg, lab); c.appendChild(w);
         pickers.push(function () { [].forEach.call(seg.children, function (b, i) { b.classList.toggle('on', [0.6, 1, 1.8][i] === st.speed); }); cb.checked = !!st.anim; });
     }
-    window.WriteoutUtensils = { applyWith: function (id) { var prev = st.cur; st.cur = id; try { applyNow(true); } finally { st.cur = prev; } }, tryStyle: function (st, range) { resolveStyle(st); var m = st.tag && st.cls ? styleRange(range, st) : styleViaEngine(range, st); return m.length; }, art: art, tools: function () { return U.map(function (u) { return u[0]; }); }, toggle: function () { setOn(!st.on); }, on: function () { return st.on; }, make: function () { openMaker(); }, buildPicker: buildPicker, buildMotion: buildMotion, state: st, list: function () { return hls.slice(); }, apply: applyNow };
+    // (realistic mode's Supply Room hands out new pens through add, and ready() makes sure the starting pens exist)
+    var addPen = function (name, tool, syn) {
+        var have = hls.filter(function (h) { return h.name === name; })[0]; if (have) return have.id;
+        var all = []; try { window.kdDoc.styleCategories().forEach(function (c) { c.styles.forEach(function (x) { all.push(x); }); }); } catch (e) { return null; }
+        var x = all.filter(function (y) { return (y.open + 'text' + y.close) === syn; })[0]; if (!x) return null;
+        var sy = { syn: syn, tag: x.tag, cls: x.cls, pre: x.open, post: x.close };
+        var h = { id: 'h' + Math.random().toString(36).slice(2, 8), name: name, tool: tool, tint: autoTint(sy), s: sy }; hls.push(h); keep(); refresh(); return h.id;
+    };
+    var dropPen = function (id) { hls = hls.filter(function (h) { return h.id !== id; }); if (st.cur === id) st.cur = hls[0] ? hls[0].id : ''; keep(); refresh(); };
+    window.WriteoutUtensils = { add: addPen, remove: dropPen, ready: function () { try { seed(); } catch (e) { } }, syntaxes: function () { var out = []; try { window.kdDoc.styleCategories().forEach(function (c) { c.styles.forEach(function (x) { out.push(x.open + 'text' + x.close); }); }); } catch (e) { } return out; }, applyWith: function (id) { var prev = st.cur; st.cur = id; try { applyNow(true); } finally { st.cur = prev; } }, tryStyle: function (st, range) { resolveStyle(st); var m = st.tag && st.cls ? styleRange(range, st) : styleViaEngine(range, st); return m.length; }, art: art, tools: function () { return U.map(function (u) { return u[0]; }); }, toggle: function () { setOn(!st.on); }, on: function () { return st.on; }, make: function () { openMaker(); }, buildPicker: buildPicker, buildMotion: buildMotion, state: st, list: function () { return hls.slice(); }, apply: applyNow };
 })();
