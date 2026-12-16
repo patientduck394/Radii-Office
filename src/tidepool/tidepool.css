@@ -140,3 +140,21 @@ body.player #stage { width: min(100vw, 960px, 133vh); }
 .ptfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 10px; border-top: 1px solid var(--line); } .ptfoot label { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; color: var(--dim); } .ptfoot input[type=text] { height: 30px; border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; width: 160px; }
 .ptkind { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--acc2); background: var(--accbg); padding: 3px 9px; border-radius: 999px; }
 .sdhead .ptb { height: 34px; font-size: 13px; }
+
+/* extension picker: cyan top bar, light cyan side column, cards with a colored tile */
+.cat.addext { margin-top: auto; position: sticky; bottom: 0; background: #f6fafc; border-top: 1px solid var(--line); border-radius: 10px; } .cat.addext i { background: var(--acc); } .cat.ext i { border-radius: 8px; }
+#cats { }
+.extscreen { position: fixed; inset: 0; z-index: 1500; display: flex; flex-direction: column; background: #fff; outline: 0; }
+.exthead { flex: none; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: #16b5d3; color: #fff; } .exthead h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; } .extclose { width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .22); color: #fff; } .extclose:hover { background: rgba(255, 255, 255, .38); }
+.extbody { flex: 1; min-height: 0; display: flex; }
+.extside { flex: none; width: 21%; min-width: 150px; max-width: 280px; padding: 14px 10px; background: #68e7ff; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+.extgroup { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border: 0; border-radius: 12px; background: transparent; color: #05424f; font-weight: 700; text-align: left; } .extgroup small { font-weight: 700; opacity: .7; } .extgroup:hover { background: rgba(255, 255, 255, .4); } .extgroup.on { background: #fff; box-shadow: 0 2px 8px rgba(5, 66, 79, .18); }
+.extgrid { flex: 1; min-width: 0; overflow: auto; padding: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 22px; align-content: start; }
+.extcard { position: relative; container-type: inline-size; display: flex; flex-direction: column; padding: 0; text-align: left; border: 3px solid #ccc; border-radius: 21px; background: #f8f8f8; overflow: hidden; cursor: pointer; transition: transform .12s, box-shadow .12s; min-height: 250px; }
+.extcard:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15, 30, 46, .18); } .extcard:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.exttile { flex: none; aspect-ratio: 353 / 238; background: var(--band); padding: 20% 7% 0; border-bottom: 3px solid #ccc; display: flex; }
+.extinner { flex: 1; background: var(--tile); border-radius: 11% 11% 0 0 / 20% 20% 0 0; display: grid; place-items: center; }
+.extglyph { color: #fff; font: 800 31cqw/1 Verdana, 'DejaVu Sans', sans-serif; letter-spacing: -.02em; white-space: pre; transform: translateY(-3%); } .extglyph.px { font-family: ui-monospace, Menlo, monospace; font-weight: 900; letter-spacing: .06em; }
+.exttext { padding: 4.4cqw 4.4cqw 6cqw; display: flex; flex-direction: column; gap: 6px; } .exttext b { font: 500 9.7cqw/1.2 Inter, system-ui, sans-serif; color: #14161f; } .exttext span { font: 400 9.4cqw/1.2 Inter, system-ui, sans-serif; color: #7d7e82; }
+.extbadge { position: absolute; right: 10px; top: 10px; display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-weight: 700; font-size: 12px; color: #fff; background: rgba(0, 0, 0, .45); padding: 3px 9px; border-radius: 999px; }
+.extcard.added { border-color: #8bd7e4; }

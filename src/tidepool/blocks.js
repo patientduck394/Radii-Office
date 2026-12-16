@@ -291,5 +291,5 @@
         return out;
     }
     for (const k in OPS) OPS[k].parts = parseSpec(OPS[k].spec);
-    global.TidepoolBlocks = { OPS, CATS, MENUS, PALETTE, ORDER, parseSpec, Ret };
+    global.TidepoolBlocks = { OPS, CATS, MENUS, PALETTE, ORDER, parseSpec, Ret, B, EXTS: [] };
 })(typeof window !== 'undefined' ? window : globalThis);

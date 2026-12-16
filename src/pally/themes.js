@@ -3,14 +3,14 @@
   'use strict';
   var root = document.documentElement;
   var STOPS = [0x14, 0x18, 0x1c, 0x1f, 0x22, 0x26, 0x2b, 0x30, 0x36, 0x3c, 0x45, 0x55, 0x7d, 0x8a, 0xa8, 0xc4, 0xd4];
-  var DEFAULT = { id: 'graphite', name: 'Graphite', mode: 'dark', bg: '#18181b', acc: '#ff8a1f', rk: 1, font: 'inter' };
+  var DEFAULT = { id: 'ocean', name: 'Ocean', mode: 'dark', bg: '#0b1b24', acc: '#22d3ee', rk: 1, font: 'inter' };
   var PRESETS = [
     DEFAULT,
+    { id: 'graphite', name: 'Graphite', mode: 'dark', bg: '#18181b', acc: '#ff8a1f', rk: 1, font: 'inter' },
     { id: 'midnight', name: 'Midnight', mode: 'dark', bg: '#0f1424', acc: '#5b8cff', rk: 1, font: 'inter' },
     { id: 'oled', name: 'Black', mode: 'dark', bg: '#050505', acc: '#a78bfa', rk: 1, font: 'inter' },
     { id: 'forest', name: 'Forest', mode: 'dark', bg: '#111a15', acc: '#34d399', rk: 1, font: 'inter' },
     { id: 'rose', name: 'Rose', mode: 'dark', bg: '#1d1418', acc: '#fb5c93', rk: 1.2, font: 'rounded' },
-    { id: 'ocean', name: 'Ocean', mode: 'dark', bg: '#0b1b24', acc: '#22d3ee', rk: 1, font: 'inter' },
     { id: 'crimson', name: 'Crimson', mode: 'dark', bg: '#1b1011', acc: '#ef4444', rk: .6, font: 'inter' },
     { id: 'terminal', name: 'Terminal', mode: 'dark', bg: '#0a120a', acc: '#4ade80', rk: 0, font: 'mono' },
     { id: 'paper', name: 'Paper', mode: 'light', bg: '#f1f1f3', acc: '#2563eb', rk: 1, font: 'inter' },

@@ -190,7 +190,30 @@
   }
   // the pink snap lines: shown only while something is being dragged. They are wiped when the drag ends for any reason (a lost pointer, a key press, a redraw, or just time passing with no drag).
   var dragging = false, guideT = 0;
-  function guidesShow(lines) { var g = $('guides'); g.textContent = ''; clearTimeout(guideT); lines.forEach(function (l) { var d = el('div', 'gl ' + l[0]); d.style[l[0] === 'v' ? 'left' : 'top'] = l[1] + 'px'; d.style[l[0] === 'v' ? 'width' : 'height'] = (1.5 / Z) + 'px'; g.appendChild(d); }); if (lines.length) guideT = setTimeout(function () { if (!dragging) guidesShow([]); }, 900); }
+  function guidesShow(lines) { var g = $('guides'); g.textContent = ''; clearTimeout(guideT); lines.forEach(function (l) { if (l[0] === 'gx' || l[0] === 'gy') { gapMark(g, l); return; } var d = el('div', 'gl ' + l[0]); d.style[l[0] === 'v' ? 'left' : 'top'] = l[1] + 'px'; d.style[l[0] === 'v' ? 'width' : 'height'] = (1.5 / Z) + 'px'; g.appendChild(d); }); if (lines.length) guideT = setTimeout(function () { if (!dragging) guidesShow([]); }, 900); }
+  // an equal-gap marker: a pink bar with a tick at each end and the size of the gap in the middle. l = ['gx', from, to, y] (a gap along x) or ['gy', from, to, x]
+  function gapMark(g, l) {
+    var hz = l[0] === 'gx', w = 1.5 / Z, tk = 9 / Z, a = Math.min(l[1], l[2]), len = Math.abs(l[2] - l[1]);
+    var bar = el('div', 'gl gapbar'); bar.style.cssText = 'left:' + (hz ? a : l[3]) + 'px;top:' + (hz ? l[3] : a) + 'px;width:' + (hz ? len : w) + 'px;height:' + (hz ? w : len) + 'px;';
+    [0, len].forEach(function (o) { var t = el('div', 'gl gaptick'); t.style.cssText = hz ? 'left:' + (a + o - w / 2) + 'px;top:' + (l[3] - tk / 2 + w / 2) + 'px;width:' + w + 'px;height:' + tk + 'px;' : 'left:' + (l[3] - tk / 2 + w / 2) + 'px;top:' + (a + o - w / 2) + 'px;width:' + tk + 'px;height:' + w + 'px;'; g.appendChild(t); });
+    var lab = el('div', 'gaplab'); lab.textContent = String(Math.round(len)); lab.style.cssText = 'left:' + (hz ? a + len / 2 : l[3]) + 'px;top:' + (hz ? l[3] : a + len / 2) + 'px;font-size:' + (11 / Z) + 'px;padding:' + (1 / Z) + 'px ' + (5 / Z) + 'px;border-radius:' + (8 / Z) + 'px;';
+    g.appendChild(bar); g.appendChild(lab);
+  }
+  // snapping to equal gaps: the box you drag lands so the space next to it is the same as a space already between two other shapes (or so the spaces on both sides of it match)
+  function gapSnap(others, b, thr, hz) {
+    var lo = hz ? 'x' : 'y', sz = hz ? 'w' : 'h', ol = hz ? 'y' : 'x', os = hz ? 'h' : 'w', m0 = b[lo], mo0 = b[ol], mo1 = b[ol] + b[os];
+    var list = others.filter(function (o) { return o[ol] < mo1 && o[ol] + o[os] > mo0 && o[sz] > 0; }).map(function (o) { return { a: o[lo], z: o[lo] + o[sz], c: o[ol] + o[os] / 2 }; }).sort(function (p, q) { return p.a - q.a; });
+    var best = null, mc = (mo0 + mo1) / 2, mid = function (p, q) { return (p + q) / 2; };
+    function cand(pos, marks) { var d = pos - m0; if (Math.abs(d) < thr && (!best || Math.abs(d) < Math.abs(best.d))) best = { d: d, marks: marks }; }
+    for (var i = 0; i + 1 < list.length; i++) {
+      var A = list[i], B = list[i + 1], g = B.a - A.z, pc = mid(A.c, B.c); if (g < 1) continue;
+      cand(B.z + g, [[A.z, B.a, pc], [B.z, B.z + g, mid(B.c, mc)]]);
+      cand(A.a - g - b[sz], [[A.a - g, A.a, mid(A.c, mc)], [A.z, B.a, pc]]);
+      if (g >= b[sz]) { var ps = A.z + (g - b[sz]) / 2; cand(ps, [[A.z, ps, mid(A.c, mc)], [ps + b[sz], B.a, mid(B.c, mc)]]); }
+    }
+    if (!best) return null;
+    return { d: best.d, lines: best.marks.map(function (m) { return [hz ? 'gx' : 'gy', m[0], m[1], m[2]]; }) };
+  }
   ['pointerup', 'pointercancel', 'blur', 'keydown', 'pointerdown'].forEach(function (t) { window.addEventListener(t, function () { if (t === 'pointerdown' || !dragging) guidesShow([]); else if (t === 'pointerup' || t === 'pointercancel' || t === 'blur') setTimeout(function () { dragging = false; guidesShow([]); }, 0); }, true); });
 
   // ---------- pointer work: move, resize, rotate, marquee ----------
@@ -217,6 +240,9 @@
     mine.forEach(function (m) { xs.forEach(function (t) { var d = t - m; if (Math.abs(d) < thr && (bx == null || Math.abs(d) < Math.abs(bx.d))) bx = { d: d, t: t }; }); });
     mineY.forEach(function (m) { ys.forEach(function (t) { var d = t - m; if (Math.abs(d) < thr && (by == null || Math.abs(d) < Math.abs(by.d))) by = { d: d, t: t }; }); });
     if (bx) { dx += bx.d; lines.push(['v', bx.t]); } if (by) { dy += by.d; lines.push(['h', by.t]); }
+    var others = p.els.filter(function (o) { return sel.indexOf(o.id) < 0 && !o.hidden && o.type !== 'adjust'; }), gb = { x: start.x + dx, y: start.y + dy, w: start.w, h: start.h };
+    if (!bx) { var gx = gapSnap(others, gb, thr, true); if (gx) { dx += gx.d; gb.x += gx.d; gx.lines.forEach(function (l) { lines.push(l); }); } }
+    if (!by) { var gy = gapSnap(others, gb, thr, false); if (gy) { dy += gy.d; gy.lines.forEach(function (l) { lines.push(l); }); } }
     guidesShow(lines); return [dx, dy];
   }
   function startMove(ev, hit) {

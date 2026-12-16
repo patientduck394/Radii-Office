@@ -49,6 +49,7 @@
     function newBlock(op, extra) {
         const o = OPS[op], b = { id: uid(), op, args: {} };
         if (o && o.parts) o.parts.forEach((p) => { if (p.t === 'in' && p.type !== 'b' && !o.variable) { let d = p.def; if (p.type === 'n' && d !== '' && !isNaN(Number(d))) d = Number(d); b.args[p.name] = d; } });
+        if (o && o.ext && o.parts) o.parts.forEach((p) => { if (p.t === 'in' && p.type === 'v') b.args[p.name] = menuCtx().vars[0] || ''; });
         if (o && o.kind === 'c') b.subs = {};
         if (op === 'when_backdrop') b.args.b = E.proj.targets[0].costumes[0].name;
         if (op === 'switch_backdrop') b.args.b = E.proj.targets[0].costumes[0].name;
@@ -167,7 +168,7 @@
     const STAGE_NO = new Set(['move', 'turn_r', 'turn_l', 'goto_xy', 'goto', 'glide', 'glide_to', 'point_dir', 'point_towards', 'change_x', 'set_x', 'change_y', 'set_y', 'bounce', 'rotstyle', 'x_pos', 'y_pos', 'direction', 'say', 'say_for', 'think', 'think_for', 'switch_costume', 'next_costume', 'change_size', 'set_size', 'show', 'hide', 'goto_layer', 'move_layers', 'costume_val', 'size_val', 'when_clicked', 'when_clone', 'create_clone', 'delete_clone', 'touching', 'touching_color', 'distance', 'set_drag', 'pen_stamp', 'pen_down', 'pen_up', 'pen_color', 'pen_change', 'pen_set', 'pen_size_change', 'pen_size_set']);
     function drawPalette() {
         const pal = WS.palette; pal.innerHTML = ''; const t = E.target;
-        BL.ORDER.forEach((cat) => {
+        catOrder().forEach((cat) => {
             const sec = el('div', 'psec'); sec.dataset.cat = cat; sec.appendChild(el('h4', '', '<i style="background:' + CATS[cat].color + '"></i>' + CATS[cat].name));
             BL.PALETTE[cat].forEach((ent) => {
                 if (ent === '--') { sec.appendChild(el('div', 'psep')); return; }
@@ -431,9 +432,43 @@
 
     /* ---------- tabs and categories ---------- */
     function selectCat(cat) { E.cat = cat; if (E.tab !== 'code') setTab('code'); const sec = WS.palette.querySelector('.psec[data-cat="' + cat + '"]'); if (sec) WS.palette.scrollTop = sec.offsetTop - WS.palette.offsetTop; drawCats(); }
+    /* ---------- extensions ---------- */
+    const catOrder = () => BL.ORDER.concat((E.proj.exts || []).filter((id) => CATS[id]));
+    function usesExt(id) { let n = 0; allBlocks((b) => { if (OPS[b.op] && OPS[b.op].ext === id) n++; }); return n; }
+    function removeExt(id) {
+        const n = usesExt(id); if (n && !confirm('Blocks from ' + CATS[id].name + ' are used in this project (' + n + '). Remove the extension and those blocks?')) return;
+        pushUndo(); if (n) { const kill = (b) => { for (let p = null, c = b; c; p = c, c = c.next) { /* handled below */ } }; realTargets().forEach((t) => { t.scripts = t.scripts.filter((sc) => !(OPS[sc.b.op] && OPS[sc.b.op].ext === id)); }); stripExt(id); }
+        E.proj.exts = E.proj.exts.filter((x) => x !== id); if (E.cat === id) E.cat = 'motion'; drawAll(); changed();
+    }
+    function stripExt(id) { // take extension blocks out of the middle of scripts and out of slots
+        const clean = (b) => { while (b && OPS[b.op] && OPS[b.op].ext === id) b = b.next; if (!b) return null; if (b.args) for (const k in b.args) { const v = b.args[k]; if (v && typeof v === 'object' && v.op && OPS[v.op] && OPS[v.op].ext === id) b.args[k] = ''; else if (v && typeof v === 'object' && v.op) b.args[k] = clean(v) || ''; } if (b.subs) for (const k in b.subs) b.subs[k] = clean(b.subs[k]); b.next = clean(b.next); return b; };
+        realTargets().forEach((t) => { t.scripts = t.scripts.map((sc) => { sc.b = clean(sc.b); return sc; }).filter((sc) => sc.b); });
+    }
+    function addExt(id) { E.proj.exts = E.proj.exts || []; if (!E.proj.exts.includes(id)) { pushUndo(); E.proj.exts.push(id); changed(); } E.cat = id; drawAll(); setTimeout(() => selectCat(id), 0); }
+    function extensionScreen() {
+        closeCtx(); const old = $('#extscreen'); if (old) old.remove();
+        const groups = ['All'].concat([...new Set(BL.EXTS.map((x) => x.group))]); let group = 'All';
+        const back = el('div', 'extscreen'); back.id = 'extscreen'; back.setAttribute('role', 'dialog'); back.setAttribute('aria-label', 'Choose an Extension');
+        const head = el('header', 'exthead', '<button class="extclose" aria-label="Close">' + ic('arrow-left', 20) + '</button><h2>Choose an Extension</h2>');
+        const side = el('aside', 'extside'), grid = el('main', 'extgrid');
+        const draw = () => {
+            side.innerHTML = ''; groups.forEach((g) => { const n = g === 'All' ? BL.EXTS.length : BL.EXTS.filter((x) => x.group === g).length; const b = el('button', 'extgroup' + (g === group ? ' on' : ''), esc(g) + '<small>' + n + '</small>'); b.onclick = () => { group = g; draw(); }; side.appendChild(b); });
+            grid.innerHTML = '';
+            BL.EXTS.filter((x) => group === 'All' || x.group === group).forEach((x) => {
+                const on = (E.proj.exts || []).includes(x.id);
+                const c = el('button', 'extcard' + (on ? ' added' : ''), '<div class="exttile" style="--band:' + (x.band || x.dark) + ';--tile:' + x.color + '"><div class="extinner"><span class="extglyph' + (x.id === 'vectors' ? ' px' : '') + '">' + esc(x.glyph) + '</span></div></div><div class="exttext"><b>' + esc(x.name) + '</b><span>' + esc(x.desc) + '</span></div>' + (on ? '<em class="extbadge">' + ic('check', 14) + ' Added</em>' : ''));
+                c.onclick = () => { back.remove(); addExt(x.id); toast(on ? x.name + ' is already added!' : 'Added ' + x.name + '!'); }; grid.appendChild(c);
+            });
+        };
+        draw(); back.append(head, el('div', 'extbody'));
+        back.querySelector('.extbody').append(side, grid); back.querySelector('.extclose').onclick = () => back.remove();
+        back.addEventListener('keydown', (e) => { if (e.key === 'Escape') back.remove(); });
+        $('#app').appendChild(back); back.tabIndex = -1; back.focus();
+    }
     function drawCats() {
         const box = $('#cats'); box.innerHTML = '';
-        BL.ORDER.forEach((c) => { const b = el('button', 'cat' + (E.cat === c ? ' on' : ''), '<i style="background:' + CATS[c].color + '">' + ic(CATS[c].icon, 14) + '</i><span>' + CATS[c].name + '</span>'); b.onclick = () => selectCat(c); box.appendChild(b); });
+        catOrder().forEach((c) => { const b = el('button', 'cat' + (E.cat === c ? ' on' : '') + (CATS[c].ext ? ' ext' : ''), '<i style="background:' + CATS[c].color + '">' + ic(CATS[c].icon, 14) + '</i><span>' + CATS[c].name + '</span>'); b.onclick = () => selectCat(c); if (CATS[c].ext) b.oncontextmenu = (e) => { e.preventDefault(); ctxMenu(e, [['Remove the ' + CATS[c].name + ' extension', () => removeExt(c)]]); }; box.appendChild(b); });
+        const ab = el('button', 'cat addext', '<i>' + ic('plus', 16) + '</i><span>Add Extension</span>'); ab.title = 'Add an extension'; ab.onclick = extensionScreen; box.appendChild(ab);
     }
     function setTab(t) { if (E.tab === 'costumes' && t !== 'costumes' && window.TidepoolPaint) window.TidepoolPaint.flush(); E.tab = t; document.querySelectorAll('.tabbtn').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); document.querySelectorAll('.tabpane').forEach((p) => { p.hidden = p.dataset.t !== t; }); const cb = document.querySelector('.tabbtn[data-t=costumes] span'); if (cb) cb.textContent = E.target && E.target.isStage ? 'Backdrops' : 'Costumes'; if (t === 'costumes' && window.TidepoolPaint) window.TidepoolPaint.show(E); if (t === 'sounds' && window.TidepoolPaint) window.TidepoolPaint.showSounds(E); }
     function drawAll() { drawCats(); drawPalette(); drawScripts(); drawSprites(); E.S.reset(); E.rt.render(); setTab(E.tab); }
@@ -443,6 +478,9 @@
         E.rt.stopAll();
         p.targets = p.targets || [LIB.stage()]; if (!p.targets[0].isStage) p.targets.unshift(LIB.stage());
         p.targets.forEach((t) => { (t.scripts || []).forEach((s) => ensureIds(s.b)); });
+        p.exts = Array.isArray(p.exts) ? p.exts.filter((id) => CATS[id]) : [];
+        const seen = (b) => { for (; b; b = b.next) { const o = OPS[b.op]; if (o && o.ext && !p.exts.includes(o.ext)) p.exts.push(o.ext); if (b.args) for (const k in b.args) { const v = b.args[k]; if (v && typeof v === 'object' && v.op) seen(v); } if (b.subs) for (const k in b.subs) seen(b.subs[k]); } };
+        p.targets.forEach((t) => (t.scripts || []).forEach((s) => seen(s.b)));
         E.proj = p; E.undo = []; E.redo = []; await E.rt.load(p); E.target = p.targets[1] || p.targets[0]; E.tab = 'code'; $('#pname').value = p.name || 'Untitled'; drawAll(); E.dirty = false;
     }
     function ensureIds(b) { for (; b; b = b.next) { if (!b.id) b.id = uid(); if (b.args) for (const k in b.args) { const v = b.args[k]; if (v && typeof v === 'object' && v.op) ensureIds(v); } if (b.subs) for (const k in b.subs) ensureIds(b.subs[k]); } }
@@ -453,7 +491,7 @@
     async function exportPlayer() {
         E.proj.name = $('#pname').value || 'Untitled';
         const get = (f) => fetch(f).then((r) => r.text());
-        const [rt, bl, st, css] = await Promise.all([get('runtime.js'), get('blocks.js'), get('stage.js'), get('tidepool.css')]);
+        const [rt, bl0, ex, st, css] = await Promise.all([get('runtime.js'), get('blocks.js'), get('extensions.js'), get('stage.js'), get('tidepool.css')]); const bl = bl0 + '\n' + ex;
         const data = E.rt.save().replace(/</g, '\\u003c');
         const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(E.proj.name) + '</title><style>' + css + '</style></head><body class="player"><div class="pbar"><button id="pg" aria-label="Green flag">&#9873;</button><button id="ps" aria-label="Stop">&#9632;</button><span>' + esc(E.proj.name) + '</span><em>Made with Tidepool</em></div><div id="stage"></div><script>' + rt.replace(/<\/script>/g, '<\\/script>') + '\n' + bl.replace(/<\/script>/g, '<\\/script>') + '\n' + st.replace(/<\/script>/g, '<\\/script>') + '\nconst S=TidepoolStage.create(document.getElementById("stage"),{captureKeys:true,dragMonitors:false});S.rt.load(' + data + ').then(()=>{S.reset();S.rt.start();});document.getElementById("pg").onclick=()=>{S.rt.green();S.canvas.focus();};document.getElementById("ps").onclick=()=>{S.rt.stopAll();};<\/script></body></html>';
         download(safeName() + '.html', html, 'text/html'); toast('Saved a player page you can open anywhere!');
@@ -489,7 +527,7 @@
         E.rt = E.S.rt;
         WS.palette = $('#palette'); WS.scroll = $('#wsscroll'); WS.canvas = $('#wscanvas');
         WS.palette.addEventListener('pointerdown', pointerDownPalette); WS.canvas.addEventListener('pointerdown', pointerDownWorkspace); WS.scroll.addEventListener('contextmenu', wsContext);
-        WS.palette.addEventListener('scroll', () => { let cur = BL.ORDER[0]; WS.palette.querySelectorAll('.psec').forEach((s) => { if (s.offsetTop - WS.palette.offsetTop <= WS.palette.scrollTop + 30 && !s.classList.contains('empty')) cur = s.dataset.cat; }); if (cur !== E.cat) { E.cat = cur; drawCats(); } });
+        WS.palette.addEventListener('scroll', () => { let cur = catOrder()[0]; WS.palette.querySelectorAll('.psec').forEach((s) => { if (s.offsetTop - WS.palette.offsetTop <= WS.palette.scrollTop + 30 && !s.classList.contains('empty')) cur = s.dataset.cat; }); if (cur !== E.cat) { E.cat = cur; drawCats(); } });
         WS.scroll.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); E.zoom = Math.max(0.5, Math.min(1.6, E.zoom + (e.deltaY < 0 ? 0.1 : -0.1))); drawScripts(); } }, { passive: false });
         document.querySelectorAll('[data-ico]').forEach((e) => { e.innerHTML = window.TPIcons.svg(e.dataset.ico, +e.dataset.s || 18); if (e.dataset.fill) e.firstChild.style.fill = 'currentColor'; });
         setupTop();

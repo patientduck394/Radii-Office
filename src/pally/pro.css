@@ -1,10 +1,10 @@
-:root { --g0: #141416; --g1: #18181b; --g2: #1c1c1f; --g3: #1e1e21; --g4: #212124; --g5: #26262a; --g6: #2a2a2e; --g7: #2f2f33; --g8: #36363a; --g9: #3a3a3f; --g10: #45454b; --g11: #55555c; --g12: #7d7d85; --g13: #8a8a92; --g14: #a8a8b0; --g15: #c4c4ca; --g16: #d4d4d8; --acc-hi: #ff9a3a; --acc-pale: #ffcf9e; --acc-rgb: 255 138 31; --on-rgb: 26 13 0; --rk: 1; }
+:root { --g0: #09161e; --g1: #0b1b24; --g2: #0d202a; --g3: #0f232e; --g4: #112632; --g5: #132b38; --g6: #17303e; --g7: #1a3645; --g8: #1f3c4c; --g9: #244254; --g10: #2b4c5e; --g11: #3a5c6f; --g12: #688392; --g13: #778f9d; --g14: #9aacb6; --g15: #bbc7cd; --g16: #cdd6db; --acc-hi: #48dbf1; --acc-pale: #b0eff9; --acc-rgb: 34 211 238; --on-rgb: 20 17 13; --rk: 1; }
 /* Pally Pro: flat and dark like Flowbin (black and graphite, hairline borders, no glows, small corners) with an orange accent.
    Layout borrowed from the pro tools: a narrow tool strip on the left, assets panel, canvas with a floating tool bar, and an inspector on the right. */
 :root, :root:not([data-theme="dark"]) {
-  --acc: #ff8a1f; --acc2: #ff8a1f; --on-acc: #1a0d00; --bg: var(--g1); --panel: var(--g3); --side: var(--g0); --line: var(--g7); --hover: var(--g6); --ink: #f2f2f2; --dim: var(--g14); --input: var(--g4);
-  --card: var(--g3); --work: var(--g1); --r: 10px; --rs: 6px; --rc: 10px; --rm: 14px; --rl: 18px; --hover: var(--g6); --cy: #ff8a1f; --cy2: #ff8a1f; --cybg: rgb(var(--acc-rgb) / .12); --acc-soft: rgb(var(--acc-rgb) / .14);
-  --ease: cubic-bezier(.22, 1, .36, 1); --pro-acc: #ff8a1f; --pro-line: var(--g7); --pro-ink: #f2f2f2; --pro-dim: var(--g14); --pro-card: var(--g3); --pro-card2: var(--g6); --pro-acc-soft: rgb(var(--acc-rgb) / .14);
+  --acc: #22d3ee; --acc2: #22d3ee; --on-acc: #14110d; --bg: var(--g1); --panel: var(--g3); --side: var(--g0); --line: var(--g7); --hover: var(--g6); --ink: #f2f2f2; --dim: var(--g14); --input: var(--g4);
+  --card: var(--g3); --work: var(--g1); --r: 10px; --rs: 6px; --rc: 10px; --rm: 14px; --rl: 18px; --hover: var(--g6); --cy: #22d3ee; --cy2: #22d3ee; --cybg: rgb(var(--acc-rgb) / .12); --acc-soft: rgb(var(--acc-rgb) / .14);
+  --ease: cubic-bezier(.22, 1, .36, 1); --pro-acc: #22d3ee; --pro-line: var(--g7); --pro-ink: #f2f2f2; --pro-dim: var(--g14); --pro-card: var(--g3); --pro-card2: var(--g6); --pro-acc-soft: rgb(var(--acc-rgb) / .14);
   --shadow: 0 12px 40px rgba(0, 0, 0, .7); --font: Inter, "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; color-scheme: dark;
 }
 html, body { background: var(--g1); color: var(--ink); }
