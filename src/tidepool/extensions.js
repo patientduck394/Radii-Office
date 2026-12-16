@@ -72,8 +72,8 @@
     B('heap_size', 'heaps', 'rep', 'size of the heap in {var|v}', function (th, a) { return hp(this, th, a('var')).length; });
     B('heap_empty', 'heaps', 'bool', 'heap in {var|v} is empty?', function (th, a) { return hp(this, th, a('var')).length === 0; });
 
-    /* ---------- Bricks: a grid of colored squares drawn on the stage (they share the pen layer) ---------- */
-    const BR = ['brick_size', 'brick_place', 'brick_remove', 'brick_clear', '--', 'brick_has', 'brick_color', 'brick_on', '--', 'brick_col', 'brick_row', 'brick_x', 'brick_y'];
+    /* ---------- Old Bricks (colored squares on the pen layer): kept so older projects still run, no longer in the palette ---------- */
+    const BR = ['bk_define', 'bk_forget_type', '--', 'bk_type_exists', 'bk_types', 'bk_type_fields', 'bk_type_field_kind', 'bk_type_parent', 'bk_type_sub', '--', 'bk_new', 'bk_get', 'bk_has', 'bk_set', 'bk_set_var', 'bk_change_var', 'bk_merge', '--', 'bk_fields', 'bk_type', 'bk_is', 'bk_valid', 'bk_same', '--', 'bk_add_kid', 'bk_add_kid_var', 'bk_remove_kid', 'bk_kids', 'bk_kid', 'bk_kid_count', 'bk_kids_of', 'bk_inside', 'bk_count_inside', 'bk_depth', '--', 'bk_to_tag', 'bk_from_tag'];
     const bs = (rt) => (rt._bsize || (rt._bsize = 24));
     const bm = (rt) => (rt._bricks || (rt._bricks = new Map()));
     const paintBrick = (rt, c, r, color) => { const s = bs(rt), x = W / 2 + c * s, y = H / 2 - (r + 1) * s; rt.pen.clearRect(x, y, s, s); if (color) { rt.pen.fillStyle = color; rt.pen.fillRect(x, y, s, s); rt.pen.strokeStyle = 'rgba(0,0,0,.25)'; rt.pen.lineWidth = 1; rt.pen.strokeRect(x + .5, y + .5, s - 1, s - 1); } rt._redraw = true; };
@@ -130,10 +130,67 @@
     B('vec_move', 'vectors', 'stack', 'move by {v|s|<10, 0>}', function (th, a) { const p = vp(a('v')); this.moveTo(th.t, th.t.x + p[0], th.t.y + p[1]); });
 
     // ---- register the six sets (colors follow the picker cards: bright tile, darker band)
+    /* ---------- Bricks: struct-like tags. A brick has a type name, typed fields and child bricks, and reads like a tag:
+       <Player hp="10" name="Bo"><Item name="Key" /></Player>. Types can extend other types. A brick is plain JSON text:
+       {"brick":"Player","fields":{"hp":10},"kids":[...]} ---------- */
+    const A = (v) => JSON.stringify(v);
+    const lit2 = (v) => (v === 'true' ? true : v === 'false' ? false : lit(v));
+    const bt = (rt) => (rt._btypes || (rt._btypes = new Map()));
+    const bkOf = (v) => { const x = typeof v === 'object' && v ? v : J(str(v)); return x && typeof x === 'object' && !Array.isArray(x) && typeof x.brick === 'string' ? { brick: x.brick, fields: x.fields && typeof x.fields === 'object' && !Array.isArray(x.fields) ? x.fields : {}, kids: Array.isArray(x.kids) ? x.kids : [] } : null; };
+    const bkOut = (b) => JSON.stringify({ brick: b.brick, fields: b.fields, kids: b.kids });
+    const KINDS = ['number', 'text', 'boolean', 'any'];
+    const kindOk = (k, v) => (k === 'number' ? (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && U.isNumLike(v))) : k === 'boolean' ? (typeof v === 'boolean' || v === 'true' || v === 'false') : k === 'text' ? (typeof v !== 'object' || v === null) : true);
+    const kindFix = (k, v) => (k === 'number' ? num(v) : k === 'boolean' ? bool(v) : k === 'text' ? str(out(v)) : v);
+    const parseDecl = (s) => { s = str(s).trim(); const o = {}; if (!s) return o; const j = J(s); if (j && typeof j === 'object' && !Array.isArray(j)) { for (const k in j) o[k] = { def: j[k], kind: 'any' }; return o; } for (const part of s.split(',')) { const m = /^\s*([\w-]+)\s*(?::\s*(\w+))?\s*(?:=(.*))?$/.exec(part); if (!m) continue; const kind = KINDS.includes(m[2]) ? m[2] : 'any'; o[m[1]] = { def: m[3] === undefined ? (kind === 'number' ? 0 : kind === 'boolean' ? false : '') : lit2(m[3].trim()), kind }; } return o; };
+    const chain = (rt, name) => { const o = []; let n = name, g = 0; while (n && bt(rt).has(n) && g++ < 30) { o.unshift(n); n = bt(rt).get(n).parent; } return o; };
+    const declOf = (rt, name) => { const d = {}; for (const t of chain(rt, name)) Object.assign(d, bt(rt).get(t).fields); return d; };
+    const isA = (rt, name, t) => chain(rt, name).includes(t) || name === t;
+    const mkBrick = (rt, type, over) => { const d = declOf(rt, type), f = {}; for (const k in d) f[k] = d[k].def; const known = bt(rt).has(type); const ov = parseDecl2(over); for (const k in ov) { if (known && !d[k]) continue; f[k] = known && d[k] ? kindFix(d[k].kind, ov[k]) : ov[k]; } return { brick: type, fields: f, kids: [] }; };
+    const parseDecl2 = (s) => { s = str(s).trim(); const o = {}; if (!s) return o; const j = J(s); if (j && typeof j === 'object' && !Array.isArray(j)) return j; for (const part of s.split(',')) { const i = part.indexOf('='); if (i > 0) o[part.slice(0, i).trim()] = lit2(part.slice(i + 1).trim()); } return o; };
+    const setField = (rt, b, k, v) => { k = str(k); const d = declOf(rt, b.brick); if (bt(rt).has(b.brick)) { if (!d[k] || !kindOk(d[k].kind, lit2(v))) return b; b.fields[k] = kindFix(d[k].kind, lit2(v)); } else b.fields[k] = lit2(v); return b; };
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), unesc = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    const tagOf = (b, ind) => { const pad = '  '.repeat(ind), at = Object.keys(b.fields).map((k) => ' ' + k + '="' + esc(typeof b.fields[k] === 'string' ? b.fields[k] : JSON.stringify(b.fields[k])) + '"').join(''); const kids = b.kids.map(bkOf).filter(Boolean); if (!kids.length) return pad + '<' + b.brick + at + ' />'; return pad + '<' + b.brick + at + '>\n' + kids.map((k) => tagOf(k, ind + 1)).join('\n') + '\n' + pad + '</' + b.brick + '>'; };
+    function parseTag(s) { let i = 0; const ws = () => { while (i < s.length && /\s/.test(s[i])) i++; }; const one = () => { ws(); if (s[i] !== '<') throw 0; i++; const nm = /^[A-Za-z_][\w.-]*/.exec(s.slice(i)); if (!nm) throw 0; i += nm[0].length; const b = { brick: nm[0], fields: {}, kids: [] }; for (;;) { ws(); const m = /^([\w-]+)\s*=\s*"([^"]*)"/.exec(s.slice(i)); if (!m) break; i += m[0].length; const raw = unesc(m[2]); b.fields[m[1]] = raw === 'true' ? true : raw === 'false' ? false : lit(raw); } if (s.startsWith('/>', i)) { i += 2; return b; } if (s[i] !== '>') throw 0; i++; for (;;) { ws(); if (s.startsWith('</', i)) { const end = s.indexOf('>', i); if (end < 0 || s.slice(i + 2, end).trim() !== b.brick) throw 0; i = end + 1; return b; } b.kids.push(one()); } }; try { const b = one(); return b; } catch (e) { return null; } }
+    const allIn = (b) => b.kids.map(bkOf).filter(Boolean).flatMap((k) => [k].concat(allIn(k)));
+    const depthOf = (b) => 1 + Math.max(0, ...b.kids.map(bkOf).filter(Boolean).map(depthOf));
+    const needB = (v) => bkOf(v) || { brick: '', fields: {}, kids: [] };
+    B('bk_define', 'bricks', 'stack', 'define brick type {name|s|Player} extending {parent|s|} with fields {f|s|hp:number=10, name:text=Bo}', function (th, a) { const n = str(a('name')).trim(); if (!/^[A-Za-z_][\w.-]*$/.test(n)) return; const p = str(a('parent')).trim(); bt(this).set(n, { parent: p && p !== n ? p : '', fields: parseDecl(a('f')) }); });
+    B('bk_forget_type', 'bricks', 'stack', 'forget brick type {name|s|Player}', function (th, a) { bt(this).delete(str(a('name'))); });
+    B('bk_type_exists', 'bricks', 'bool', 'brick type {name|s|Player} exists?', function (th, a) { return bt(this).has(str(a('name'))); });
+    B('bk_types', 'bricks', 'rep', 'all brick types', function () { return A([...bt(this).keys()]); });
+    B('bk_type_fields', 'bricks', 'rep', 'fields of brick type {name|s|Player}', function (th, a) { return A(Object.keys(declOf(this, str(a('name'))))); });
+    B('bk_type_field_kind', 'bricks', 'rep', 'kind of field {f|s|hp} in brick type {name|s|Player}', function (th, a) { const d = declOf(this, str(a('name')))[str(a('f'))]; return d ? d.kind : ''; });
+    B('bk_type_parent', 'bricks', 'rep', 'parent of brick type {name|s|Player}', function (th, a) { const t = bt(this).get(str(a('name'))); return t ? t.parent : ''; });
+    B('bk_type_sub', 'bricks', 'bool', 'type {a|s|Boss} is a kind of {b|s|Player}?', function (th, a) { return isA(this, str(a('a')), str(a('b'))); });
+    B('bk_new', 'bricks', 'rep', 'new {type|s|Player} brick with {f|s|name=Bo}', function (th, a) { return bkOut(mkBrick(this, str(a('type')), a('f'))); });
+    B('bk_get', 'bricks', 'rep', '{f|s|hp} of brick {b|s|}', function (th, a) { const b = needB(a('b')), v = b.fields[str(a('f'))]; return v === undefined ? '' : out(v); });
+    B('bk_has', 'bricks', 'bool', 'brick {b|s|} has field {f|s|hp}?', function (th, a) { return Object.prototype.hasOwnProperty.call(needB(a('b')).fields, str(a('f'))); });
+    B('bk_set', 'bricks', 'rep', 'brick {b|s|} with {f|s|hp} set to {v|s|5}', function (th, a) { const b = bkOf(a('b')); return b ? bkOut(setField(this, b, a('f'), a('v'))) : str(a('b')); });
+    B('bk_set_var', 'bricks', 'stack', 'set field {f|s|hp} of the brick in {var|v} to {v|s|5}', function (th, a) { const b = bkOf(getV(this, th, a('var'))); if (b) setV(this, th, a('var'), bkOut(setField(this, b, a('f'), a('v')))); });
+    B('bk_change_var', 'bricks', 'stack', 'change field {f|s|hp} of the brick in {var|v} by {n|n|1}', function (th, a) { const b = bkOf(getV(this, th, a('var'))); if (b) setV(this, th, a('var'), bkOut(setField(this, b, a('f'), num(b.fields[str(a('f'))]) + num(a('n'))))); });
+    B('bk_fields', 'bricks', 'rep', 'field names of brick {b|s|}', function (th, a) { return A(Object.keys(needB(a('b')).fields)); });
+    B('bk_type', 'bricks', 'rep', 'type of brick {b|s|}', function (th, a) { return needB(a('b')).brick; });
+    B('bk_is', 'bricks', 'bool', 'brick {b|s|} is a {t|s|Player}?', function (th, a) { const b = bkOf(a('b')); return !!b && isA(this, b.brick, str(a('t'))); });
+    B('bk_valid', 'bricks', 'bool', 'brick {b|s|} fits its type?', function (th, a) { const b = bkOf(a('b')); if (!b || !bt(this).has(b.brick)) return false; const d = declOf(this, b.brick); return Object.keys(d).every((k) => k in b.fields && kindOk(d[k].kind, b.fields[k])) && Object.keys(b.fields).every((k) => k in d); });
+    B('bk_add_kid', 'bricks', 'rep', 'brick {b|s|} with the child {k|s|} added', function (th, a) { const b = bkOf(a('b')), k = bkOf(a('k')); if (!b || !k) return str(a('b')); b.kids.push(k); return bkOut(b); });
+    B('bk_add_kid_var', 'bricks', 'stack', 'add the child {k|s|} to the brick in {var|v}', function (th, a) { const b = bkOf(getV(this, th, a('var'))), k = bkOf(a('k')); if (b && k) { b.kids.push(k); setV(this, th, a('var'), bkOut(b)); } });
+    B('bk_kids', 'bricks', 'rep', 'children of brick {b|s|}', function (th, a) { return A(needB(a('b')).kids); });
+    B('bk_kid', 'bricks', 'rep', 'child {i|n|1} of brick {b|s|}', function (th, a) { const k = needB(a('b')).kids[Math.floor(num(a('i'))) - 1]; return k ? bkOut(bkOf(k) || needB('')) : ''; });
+    B('bk_kid_count', 'bricks', 'rep', 'number of children of brick {b|s|}', function (th, a) { return needB(a('b')).kids.length; });
+    B('bk_kids_of', 'bricks', 'rep', 'children of brick {b|s|} that are a {t|s|Item}', function (th, a) { const t = str(a('t')); return A(needB(a('b')).kids.filter((k) => { const x = bkOf(k); return x && isA(this, x.brick, t); })); });
+    B('bk_inside', 'bricks', 'rep', 'every brick inside {b|s|} that is a {t|s|Item}', function (th, a) { const t = str(a('t')); return A(allIn(needB(a('b'))).filter((x) => isA(this, x.brick, t)).map((x) => JSON.parse(bkOut(x)))); });
+    B('bk_count_inside', 'bricks', 'rep', 'how many bricks are inside {b|s|} (all levels)', function (th, a) { return allIn(needB(a('b'))).length; });
+    B('bk_depth', 'bricks', 'rep', 'depth of brick {b|s|}', function (th, a) { const b = bkOf(a('b')); return b ? depthOf(b) : 0; });
+    B('bk_remove_kid', 'bricks', 'rep', 'brick {b|s|} without child number {i|n|1}', function (th, a) { const b = bkOf(a('b')); if (!b) return str(a('b')); b.kids.splice(Math.floor(num(a('i'))) - 1, 1); return bkOut(b); });
+    B('bk_to_tag', 'bricks', 'rep', 'show brick {b|s|} as a tag', function (th, a) { const b = bkOf(a('b')); return b ? tagOf(b, 0) : ''; });
+    B('bk_from_tag', 'bricks', 'rep', 'brick from the tag {t|s|<Player hp="10" />}', function (th, a) { const b = parseTag(str(a('t'))); return b ? bkOut(b) : ''; });
+    B('bk_same', 'bricks', 'bool', 'brick {a|s|} is the same as {b|s|}?', function (th, a) { const x = bkOf(a('a')), y = bkOf(a('b')); return !!x && !!y && bkOut(x) === bkOut(y); });
+    B('bk_merge', 'bricks', 'rep', 'brick {b|s|} with fields from {c|s|} copied in', function (th, a) { const b = bkOf(a('b')), c = bkOf(a('c')); if (!b || !c) return str(a('b')); for (const k in c.fields) setField(this, b, k, c.fields[k]); return bkOut(b); });
+    const oldLoad = R.prototype.load; R.prototype.load = function () { this._btypes = null; return oldLoad.apply(this, arguments); };
     add('arrays', 'Arrays', 'Blocks for managing arrays.', '[ ]', '#e70000', '#cc0000', 'brackets', 'Data', ARR);
     add('objects', 'Objects', 'Blocks for managing objects.', '{ }', '#e79900', '#d08700', 'braces', 'Data', OBJ);
     add('heaps', 'Heaps', 'Blocks for managing heaps.', '+ +', '#e7e400', '#cfcc00', 'pyramid', 'Data', HEAP);
-    add('bricks', 'Bricks', 'Blocks for building with bricks.', '< >', '#1ce700', '#17c400', 'blocks', 'Graphics', BR);
+    add('bricks', 'Bricks', 'Structs as typed tags with children.', '< >', '#1ce700', '#17c400', 'blocks', 'Data', BR);
     add('tuples', 'Tuples', 'Blocks for managing tuples.', '( )', '#00eff3', '#00c4cc', 'parentheses', 'Data', TUP);
     add('vectors', 'Vectors', 'Blocks for working with vectors.', 'x y', '#00a2e7', '#008ed0', 'angle', 'Math', VEC);
     const BAND = { arrays: '#9f0000', objects: '#9f5f00', heaps: '#9f9a00', bricks: '#009f02', tuples: '#00aebb', vectors: '#005d9f' }; BL.EXTS.forEach((e) => { e.band = BAND[e.id]; });
