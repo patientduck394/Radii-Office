@@ -422,6 +422,31 @@
     const BL_MARK = (el) => { for (const k in BL_CLS) if (BL_CLS[k] && el.classList && el.classList.contains(BL_CLS[k])) return k; return '*'; };
         /* ``` code blocks: ```lang{style lines|Title} ... ``` (style = terminal mac dark paper blueprint neon ember gel diff) */
     const CODE_STYLES = ['terminal', 'mac', 'dark', 'paper', 'blueprint', 'neon', 'ember', 'gel', 'diff'];
+    // ```botscript (also bs, pluginscript, bot): BotScript colors, drawn by Keydown's own little tokenizer
+    const BS_KW = { def: 1, 'return': 1, 'if': 1, elif: 1, 'else': 1, 'while': 1, 'for': 1, 'in': 1, 'break': 1, 'continue': 1, pass: 1, and: 1, or: 1, not: 1, is: 1, lambda: 1, 'try': 1, except: 1, finally: 1, raise: 1, global: 1 };
+    const BS_FN = {}; ('send reply edit delete react unreact pin unpin mention timeout untimeout kick ban warn store_get store_set store_remove store_keys store_add random randint choice shuffle now today timestamp log tr cmd on new_design load_design my_design save_design send_design psend set_name set_bio set_status set_color set_avatar print len range str int float bool list dict sum min max abs round sorted reversed enumerate zip map filter any all type isinstance respond emit').split(' ').forEach((w) => { BS_FN[w] = 1; });
+    const BS_RE = /(#[^\n]*)|([fFrR]{0,2}"(?:\\.|[^"\\\n])*"|[fFrR]{0,2}'(?:\\.|[^'\\\n])*')|(@[A-Za-z_]\w*)|(\b\d[\d_]*\.?\d*\b)|([A-Za-z_]\w*)|([\s\S])/g;
+    function kdBotHl(line) {
+        let out = '', m, prev = '';
+        const sp = (c, t) => '<span class="kd-t-' + c + '">' + esc(t) + '</span>';
+        BS_RE.lastIndex = 0;
+        while ((m = BS_RE.exec(line))) {
+            if (m[1] !== undefined) { out += sp('c', m[1]); continue; }
+            if (m[2] !== undefined) { out += sp('s', m[2]); prev = ''; continue; }
+            if (m[3] !== undefined) { out += sp('d', m[3]); prev = ''; continue; }
+            if (m[4] !== undefined) { out += sp('n', m[4]); prev = ''; continue; }
+            if (m[5] !== undefined) {
+                const w = m[5];
+                if (BS_KW[w] === 1) { out += sp('k', w); prev = w; continue; }
+                if (w === 'True' || w === 'False' || w === 'None') { out += sp('n', w); prev = ''; continue; }
+                if (prev === 'def') { out += sp('f', w); prev = ''; continue; }
+                if (BS_FN[w] === 1 && Object.prototype.hasOwnProperty.call(BS_FN, w)) { out += sp('b', w); prev = ''; continue; }
+                out += esc(w); prev = ''; continue;
+            }
+            out += esc(m[6]); if (!/\s/.test(m[6])) prev = '';
+        }
+        return out;
+    }
     function codeFence(info, body) {
         const m = /^\s*([A-Za-z0-9_+#.-]*)\s*(?:\{([^{}]*)\})?\s*$/.exec(info || '');
         const raw = body.join('\n');
@@ -431,7 +456,8 @@
         const style = words.filter((w) => CODE_STYLES.indexOf(w) !== -1)[0] || '';
         const lines = words.indexOf('lines') !== -1, title = parts.slice(1).join('|').trim();
         const diff = style === 'diff';
-        const rows = body.map((l) => '<span class="kd-ln' + (diff ? (/^\+/.test(l) ? ' kd-ln-add' : /^-/.test(l) ? ' kd-ln-del' : '') : '') + '">' + esc(l) + '</span>').join('\n');
+        const botLang = /^(botscript|bs|pluginscript|bot)$/i.test(m[1] || '');
+        const rows = body.map((l) => '<span class="kd-ln' + (diff ? (/^\+/.test(l) ? ' kd-ln-add' : /^-/.test(l) ? ' kd-ln-del' : '') : '') + '">' + (botLang ? kdBotHl(l) : esc(l)) + '</span>').join('\n');
         return '<pre class="kd-cb' + (style ? ' kd-cb-' + style : '') + (lines ? ' kd-cb-lines' : '') + '" data-kd-info="' + esc(info.trim()) + '"' + (title ? ' data-title="' + esc(title) + '"' : '') + (m[1] ? ' data-lang="' + esc(m[1]) + '"' : '') + '><code>' + rows + '</code></pre>';
     }
 
