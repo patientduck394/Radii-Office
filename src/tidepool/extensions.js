@@ -139,4 +139,5 @@
     const BAND = { arrays: '#9f0000', objects: '#9f5f00', heaps: '#9f9a00', bricks: '#009f02', tuples: '#00aebb', vectors: '#005d9f' }; BL.EXTS.forEach((e) => { e.band = BAND[e.id]; });
     for (const k in BL.OPS) { if (!BL.OPS[k].parts) BL.OPS[k].parts = BL.parseSpec(BL.OPS[k].spec); }
     for (const e of BL.EXTS) for (const op of BL.PALETTE[e.id]) if (BL.OPS[op]) BL.OPS[op].ext = e.id;
+    BL.H = { add, J, arr, obj, lit, out, at, same, getV, setV, vp, vs, tp, tstr, rn };
 })(typeof window !== 'undefined' ? window : globalThis);

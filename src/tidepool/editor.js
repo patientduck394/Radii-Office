@@ -491,7 +491,7 @@
     async function exportPlayer() {
         E.proj.name = $('#pname').value || 'Untitled';
         const get = (f) => fetch(f).then((r) => r.text());
-        const [rt, bl0, ex, st, css] = await Promise.all([get('runtime.js'), get('blocks.js'), get('extensions.js'), get('stage.js'), get('tidepool.css')]); const bl = bl0 + '\n' + ex;
+        const [rt, bl0, ex, ex2, st, css] = await Promise.all([get('runtime.js'), get('blocks.js'), get('extensions.js'), get('extensions2.js'), get('stage.js'), get('tidepool.css')]); const bl = bl0 + '\n' + ex + '\n' + ex2;
         const data = E.rt.save().replace(/</g, '\\u003c');
         const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(E.proj.name) + '</title><style>' + css + '</style></head><body class="player"><div class="pbar"><button id="pg" aria-label="Green flag">&#9873;</button><button id="ps" aria-label="Stop">&#9632;</button><span>' + esc(E.proj.name) + '</span><em>Made with Tidepool</em></div><div id="stage"></div><script>' + rt.replace(/<\/script>/g, '<\\/script>') + '\n' + bl.replace(/<\/script>/g, '<\\/script>') + '\n' + st.replace(/<\/script>/g, '<\\/script>') + '\nconst S=TidepoolStage.create(document.getElementById("stage"),{captureKeys:true,dragMonitors:false});S.rt.load(' + data + ').then(()=>{S.reset();S.rt.start();});document.getElementById("pg").onclick=()=>{S.rt.green();S.canvas.focus();};document.getElementById("ps").onclick=()=>{S.rt.stopAll();};<\/script></body></html>';
         download(safeName() + '.html', html, 'text/html'); toast('Saved a player page you can open anywhere!');
