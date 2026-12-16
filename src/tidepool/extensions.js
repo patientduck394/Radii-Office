@@ -130,12 +130,12 @@
     B('vec_move', 'vectors', 'stack', 'move by {v|s|<10, 0>}', function (th, a) { const p = vp(a('v')); this.moveTo(th.t, th.t.x + p[0], th.t.y + p[1]); });
 
     // ---- register the six sets (colors follow the picker cards: bright tile, darker band)
-    add('arrays', 'Arrays', 'Blocks for managing arrays.', '[ ]', '#e70000', '#b30000', 'brackets', 'Data', ARR);
-    add('objects', 'Objects', 'Blocks for managing objects.', '{ }', '#e79900', '#b87800', 'braces', 'Data', OBJ);
-    add('heaps', 'Heaps', 'Blocks for managing heaps.', '+ +', '#e7e400', '#a8a500', 'pyramid', 'Data', HEAP);
-    add('bricks', 'Bricks', 'Blocks for building with bricks.', '< >', '#1ce700', '#0f9f00', 'blocks', 'Graphics', BR);
-    add('tuples', 'Tuples', 'Blocks for managing tuples.', '( )', '#00eff3', '#00a0ad', 'parentheses', 'Data', TUP);
-    add('vectors', 'Vectors', 'Blocks for working with vectors.', 'x y', '#00a2e7', '#0078b4', 'angle', 'Math', VEC);
+    add('arrays', 'Arrays', 'Blocks for managing arrays.', '[ ]', '#e70000', '#cc0000', 'brackets', 'Data', ARR);
+    add('objects', 'Objects', 'Blocks for managing objects.', '{ }', '#e79900', '#d08700', 'braces', 'Data', OBJ);
+    add('heaps', 'Heaps', 'Blocks for managing heaps.', '+ +', '#e7e400', '#cfcc00', 'pyramid', 'Data', HEAP);
+    add('bricks', 'Bricks', 'Blocks for building with bricks.', '< >', '#1ce700', '#17c400', 'blocks', 'Graphics', BR);
+    add('tuples', 'Tuples', 'Blocks for managing tuples.', '( )', '#00eff3', '#00c4cc', 'parentheses', 'Data', TUP);
+    add('vectors', 'Vectors', 'Blocks for working with vectors.', 'x y', '#00a2e7', '#008ed0', 'angle', 'Math', VEC);
     const BAND = { arrays: '#9f0000', objects: '#9f5f00', heaps: '#9f9a00', bricks: '#009f02', tuples: '#00aebb', vectors: '#005d9f' }; BL.EXTS.forEach((e) => { e.band = BAND[e.id]; });
     for (const k in BL.OPS) { if (!BL.OPS[k].parts) BL.OPS[k].parts = BL.parseSpec(BL.OPS[k].spec); }
     for (const e of BL.EXTS) for (const op of BL.PALETTE[e.id]) if (BL.OPS[op]) BL.OPS[op].ext = e.id;

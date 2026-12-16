@@ -1,5 +1,5 @@
 /* Pally: structure of the editor. The look (colors, corners, motion) lives in pro.css. */
-@font-face { font-family: Kubasta; src: url("../fonts/Kubasta.ttf"); font-display: swap; }
+@font-face { font-family: Kubasta; src: url("../fonts/Kubasta.otf") format("opentype"); font-display: swap; }
 @font-face { font-family: Monogram; src: url("../fonts/Monogram.ttf"); font-display: swap; }
 @font-face { font-family: OpenDyslexic; src: url("../fonts/OpenDyslexic-Regular.otf"); font-display: swap; }
 @font-face { font-family: "Iosevka Term"; src: url("../fonts/Iosevka-Term-Medium-01.ttf"); font-display: swap; }

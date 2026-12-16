@@ -1,3 +1,4 @@
+@font-face { font-family: Kubasta; src: url('../fonts/Kubasta.otf') format('opentype'); font-display: swap; }
 /* Tidepool: block coding studio (Uncopyright) */
 :root { --bg: #eef5f9; --panel: #ffffff; --ink: #0f1e2e; --dim: #5b6e82; --line: #d6e2ec; --acc: #06b6d4; --acc2: #0891b2; --accbg: #e0f7fb; --warm: #ff8a3d; --r: 12px; }
 * { box-sizing: border-box; }
@@ -154,7 +155,9 @@ body.player #stage { width: min(100vw, 960px, 133vh); }
 .extcard:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15, 30, 46, .18); } .extcard:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
 .exttile { flex: none; aspect-ratio: 353 / 238; background: var(--band); padding: 20% 7% 0; border-bottom: 3px solid #ccc; display: flex; }
 .extinner { flex: 1; background: var(--tile); border-radius: 11% 11% 0 0 / 20% 20% 0 0; display: grid; place-items: center; }
-.extglyph { color: #fff; font: 800 31cqw/1 Verdana, 'DejaVu Sans', sans-serif; letter-spacing: -.02em; white-space: pre; transform: translateY(-3%); } .extglyph.px { font-family: ui-monospace, Menlo, monospace; font-weight: 900; letter-spacing: .06em; }
+.extglyph { color: #fff; font: 800 31cqw/1 Verdana, 'DejaVu Sans', sans-serif; letter-spacing: -.02em; white-space: pre; transform: translateY(-3%); } .extglyph.px { font-family: Kubasta, ui-monospace, Menlo, monospace; font-weight: 400; letter-spacing: 0; font-size: 31cqw; line-height: 1.2; transform: translateY(-9%); }
 .exttext { padding: 4.4cqw 4.4cqw 6cqw; display: flex; flex-direction: column; gap: 6px; } .exttext b { font: 500 9.7cqw/1.2 Inter, system-ui, sans-serif; color: #14161f; } .exttext span { font: 400 9.4cqw/1.2 Inter, system-ui, sans-serif; color: #7d7e82; }
 .extbadge { position: absolute; right: 10px; top: 10px; display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-weight: 700; font-size: 12px; color: #fff; background: rgba(0, 0, 0, .45); padding: 3px 9px; border-radius: 999px; }
 .extcard.added { border-color: #8bd7e4; }
+
+.blk[class*="c-arrays"], .blk[class*="c-objects"], .blk[class*="c-bricks"], .blk[class*="c-tuples"], .blk[class*="c-vectors"] { text-shadow: 0 1px 1px rgba(0, 0, 0, .35); } .blk.c-heaps, .blk.c-heaps .lbl { color: #3b3a00; }
