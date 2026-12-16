@@ -149,13 +149,47 @@
         const attBox = h('div', { class: 'dlatts' });
         const paintAtts = () => {
             attBox.textContent = '';
-            for (const a of cur.atts) attBox.append(h('div', { class: 'dlatt' }, ico(KIND[a.kind][0]), h('span', { class: 'dlatn' }, h('b', { text: a.title || KIND[a.kind][1] }), h('small', { class: 'muted', text: KIND[a.kind][1] + (a.kind === 'link' ? ' · ' + a.url : '') })), h('button', { class: 'ibtn', title: 'Remove', 'aria-label': 'Remove ' + (a.title || 'attachment'), onclick: () => { cur.atts = cur.atts.filter((x) => x !== a); paintAtts(); } }, ico('x'))));
+            for (const a of cur.atts) attBox.append(h('div', { class: 'dlatt' }, ico(KIND[a.kind][0]), h('span', { class: 'dlatn' }, h('b', { text: a.title || KIND[a.kind][1] }), h('small', { class: 'muted', text: KIND[a.kind][1] + (a.kind === 'link' ? ' · ' + a.url : '') + (a.from ? ' · from ' + a.from : '') })), h('button', { class: 'ibtn', title: 'Remove', 'aria-label': 'Remove ' + (a.title || 'attachment'), onclick: () => { cur.atts = cur.atts.filter((x) => x !== a); paintAtts(); } }, ico('x'))));
             if (!cur.atts.length) attBox.append(h('p', { class: 'muted sm', text: 'Nothing attached yet.' }));
         };
         paintAtts();
         const addBar = h('div', { class: 'row gap wrap' },
             h('button', { class: 'btn sm', onclick: () => addAtt('link') }, ico('link'), ' Link'), h('button', { class: 'btn sm', onclick: () => addAtt('file') }, ico('file'), ' File'),
-            h('button', { class: 'btn sm', onclick: () => addAtt('page') }, ico('users'), ' Shared page'), h('button', { class: 'btn sm', onclick: () => addAtt('work') }, ico('lock'), ' Private worksheet'));
+            h('button', { class: 'btn sm', onclick: () => addAtt('page') }, ico('users'), ' Shared page'), h('button', { class: 'btn sm', onclick: () => addAtt('work') }, ico('lock'), ' Private worksheet'),
+            h('button', { class: 'btn sm pri', onclick: () => fromApp() }, ico('upload'), ' Insert from an app'));
+
+        // insert a document made in any app: a file from this computer, a file in Files, or a page. It can stay ONE live shared copy, or become a copy for each person that they can inbook.
+        function fromApp() {
+            const src = h('select', { class: 'sel', 'aria-label': 'Where from' }, [['upload', 'A file from this computer (Writeout .kd, Bitbook, Taskra, text, CSV, JSON...)'], ['file', 'A file in this workspace\'s Files'], ['page', 'A page in this workspace']].map(([v, t]) => h('option', { value: v, text: t })));
+            const pick = h('div', { class: 'hform' }); let upText = '', upName = '';
+            const nm = h('input', { class: 'inp', placeholder: 'Name shown on the item', 'aria-label': 'Name' });
+            const mode = (v, title, sub, on) => h('label', { class: 'checkrow dlmode' }, h('input', { type: 'radio', name: 'dlmode', value: v, checked: !!on }), h('span', {}, h('b', { text: title }), h('small', { class: 'muted', text: ' ' + sub })));
+            const modes = h('div', { class: 'dlmodes' }, mode('shared', 'Collaborative', 'Everyone who can edit works on one live copy.', true), mode('copy', 'A copy for each person', 'Everyone gets their own private copy that they can inbook.'));
+            let fsel = null, psel = null, upIn = null;
+            const draw = () => {
+                pick.textContent = ''; fsel = psel = upIn = null;
+                if (src.value === 'upload') { upIn = h('input', { type: 'file', class: 'inp', 'aria-label': 'Choose a file', accept: '.kd,.md,.txt,.csv,.tsv,.json,.html,.css,.js,.tk,.kn,.ka,.kh,.ks,.kv,.kc,text/*,application/json', onchange: async () => { const f = upIn.files[0]; if (!f) return; if (f.size > 400000) { UI.toast('That file is too big. Keep it under about 400 KB of text.', { bad: true }); upIn.value = ''; return; } const t = await f.text(); if (t.includes('\u0000')) { UI.toast('That looks like a picture or program, not a text document.', { bad: true }); upIn.value = ''; return; } upText = t; upName = f.name; if (!nm.value.trim()) nm.value = f.name; } }); pick.append(upIn); }
+                else if (src.value === 'file') { const fs = FB.listFiles(); if (!fs.length) pick.append(h('p', { class: 'muted sm', text: 'There are no files in this workspace yet.' })); else { fsel = h('select', { class: 'sel', 'aria-label': 'File' }, fs.map((x) => h('option', { value: x.id, text: x.name }))); pick.append(fsel); } }
+                else { const ps = Object.values(FB.pages()).filter((p) => !p.trashed && p.type !== 'database'); if (!ps.length) pick.append(h('p', { class: 'muted sm', text: 'There are no pages yet.' })); else { psel = h('select', { class: 'sel', 'aria-label': 'Page' }, ps.map((x) => h('option', { value: x.id, text: x.title || 'Untitled' }))); pick.append(psel); } }
+            };
+            src.addEventListener('change', draw); draw();
+            const uniqueName = (n) => { const have = new Set(FB.listFiles().map((x) => x.name.toLowerCase())); if (!have.has(n.toLowerCase())) return n; const m = /^(.*?)(\.[^.]*)?$/.exec(n); for (let i = 2; i < 99; i++) { const c = m[1] + ' (' + i + ')' + (m[2] || ''); if (!have.has(c.toLowerCase())) return c; } return n; };
+            UI.modal('Insert from an app', h('div', { class: 'hform' }, h('p', { class: 'muted sm', text: 'Bring a document into this item, then choose how people use it.' }), src, pick, nm, modes), { wide: true, footer: (close) => [h('button', { class: 'btn', text: 'Cancel', onclick: close }), h('button', { class: 'btn pri', text: 'Insert', onclick: () => {
+                const shared = document.querySelector('input[name="dlmode"]:checked').value === 'shared'; let text = '', name = '', page = null, file = null;
+                if (src.value === 'upload') { if (!upName) { UI.toast('Choose a file first.', { bad: true }); return; } text = upText; name = upName; }
+                else if (src.value === 'file') { if (!fsel) return; file = FB.listFiles().find((x) => x.id === fsel.value); if (!file) return; text = String(file.content || ''); name = file.name; }
+                else { if (!psel) return; page = FB.get(psel.value); if (!page) return; text = String(page.body || ''); name = page.title || 'Page'; }
+                const title = nm.value.trim().slice(0, 80) || name;
+                if (shared) {
+                    if (page) cur.atts.push({ id: uid(), kind: 'page', ref: page.id, title });
+                    else { let f = file; if (!f) f = FB.writeFile(uniqueName(name), text, { by: meUser().display || 'you' }).file; cur.atts.push({ id: uid(), kind: 'file', ref: f.id, title }); }
+                } else {
+                    if (text.length > 40000) { UI.toast('That document is too long to hand out as copies (about 40,000 characters). Make it collaborative instead.', { bad: true, ms: 6000 }); return; }
+                    cur.atts.push({ id: uid(), kind: 'work', title, template: text, from: name });
+                }
+                paintAtts(); close();
+            } })] });
+        }
         function addAtt(kind) {
             const f = { id: uid(), kind }; let body;
             const nm = h('input', { class: 'inp', placeholder: 'Name shown on the item', 'aria-label': 'Name' });
@@ -183,7 +217,12 @@
             else if (a.kind === 'file') {
                 const f = FB.listFiles().find((x) => x.id === a.ref);
                 if (!f) sec.append(h('p', { class: 'muted', text: 'This file was removed.' }));
-                else { const pre = h('pre', { class: 'dlpre' }); pre.textContent = String(f.content || '').slice(0, 6000) + (String(f.content || '').length > 6000 ? '\n…' : ''); sec.append(h('div', { class: 'row gap' }, h('button', { class: 'btn sm', onclick: () => UI.download(f.name, f.content || '') }, ico('download'), ' Download'), h('button', { class: 'btn sm', onclick: () => go('#/files') }, 'Open Files')), pre); }
+                else if (!ro()) {   // collaborative: everyone who can edit works on this one live copy
+                    const ta = h('textarea', { class: 'inp dlwork', rows: 10, 'aria-label': f.name }); ta.value = String(f.content || ''); let t = null; const stat = h('small', { class: 'muted', text: 'Shared copy. Changes save for everyone.' });
+                    ta.addEventListener('input', () => { stat.textContent = 'Typing…'; clearTimeout(t); t = setTimeout(() => { FB.writeFile(f.name, ta.value); stat.textContent = 'Saved for everyone.'; }, 700); });
+                    const sub = FB.subscribe((k) => { if (!ta.isConnected) { sub(); return; } if (k === 'file' && document.activeElement !== ta) { const g = FB.listFiles().find((x) => x.id === a.ref); if (g && g.content !== ta.value) ta.value = g.content; } });
+                    sec.append(h('p', { class: 'muted sm', text: 'Collaborative: everyone who can edit works on this one live file.' }), ta, h('div', { class: 'row gap' }, h('button', { class: 'btn sm', onclick: () => UI.download(f.name, ta.value) }, ico('download'), ' Download'), stat));
+                } else { const pre = h('pre', { class: 'dlpre' }); pre.textContent = String(f.content || '').slice(0, 6000) + (String(f.content || '').length > 6000 ? '\n…' : ''); sec.append(h('div', { class: 'row gap' }, h('button', { class: 'btn sm', onclick: () => UI.download(f.name, f.content || '') }, ico('download'), ' Download'), h('button', { class: 'btn sm', onclick: () => go('#/files') }, 'Open Files')), pre); }
             } else if (a.kind === 'page') {
                 const p = FB.get(a.ref);
                 if (!p || p.trashed) sec.append(h('p', { class: 'muted', text: 'This page was removed.' }));
@@ -194,7 +233,7 @@
                 const save = async () => { clearTimeout(timer); if (!dirty) return; dirty = false; stat.textContent = 'Saving…'; try { await Work.put(l.id, key, ta.value); stat.textContent = 'Saved. Only you can see this copy.'; } catch (e) { dirty = true; stat.textContent = e.message || 'Could not save.'; } };
                 ta.addEventListener('input', () => { dirty = true; stat.textContent = 'Typing…'; clearTimeout(timer); timer = setTimeout(save, 900); });
                 const tog = h('button', { class: 'btn sm', onclick: () => { tab = tab === 'edit' ? 'view' : 'edit'; if (tab === 'view') { UI.kd(prev, ta.value); } ta.hidden = tab === 'view'; prev.hidden = tab === 'edit'; tog.textContent = tab === 'view' ? 'Back to writing' : 'Preview'; } }, 'Preview');
-                sec.append(h('p', { class: 'muted sm', text: 'Private worksheet: this is your own copy. Nobody else can read it until you inbook it.' }), ta, prev, h('div', { class: 'row gap' }, tog, stat));
+                sec.append(h('p', { class: 'muted sm', text: (a.from ? 'Your own copy of ' + a.from + '. ' : 'Private worksheet: this is your own copy. ') + 'Only you can see it until you inbook it.' }), ta, prev, h('div', { class: 'row gap' }, tog, stat));
                 Work.get(l.id, key, a.template).then((v) => { ta.value = v; ta.disabled = false; stat.textContent = 'Your own copy. Changes save by themselves.'; }).catch(() => { ta.disabled = false; stat.textContent = ''; });
                 savers.push(save);
             }
@@ -207,6 +246,7 @@
             body.append(h('section', { class: 'dlatsec' }, h('div', { class: 'dlath' }, ico('send'), h('b', { text: 'Inbook this assignment' })), h('p', { class: 'muted sm', text: cloud() ? 'Sends your work and what you attached to the Inbooks list. Staff can read it. You can inbook again after changes.' : 'Inbooks need a shared workspace you are signed in to.' }), stBox));
         }
         const m = UI.modal(it.title, body, { wide: true, onclose: () => { savers.forEach((s) => s()); }, footer: (close) => [can ? h('button', { class: 'btn', onclick: () => { close(); editItem(l, it); } }, ico('pencil'), ' Edit') : null, h('span', { class: 'grow' }), h('button', { class: 'btn', text: 'Close', onclick: close }), it.assign ? h('button', { class: 'btn pri', disabled: !cloud(), onclick: async () => { for (const s of savers) await s(); if (await inbook([{ l, it }], note.value.trim())) { close(); FB.emit('settings'); } } }, ico('send'), mine ? ' Inbook again' : ' Inbook') : null] });
+        const away = () => m.close(); root.addEventListener('hashchange', away, { once: true });   // moving to another screen closes the big view
         return m;
     }
 

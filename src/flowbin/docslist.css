@@ -44,3 +44,4 @@
 .dlbadge { margin-left: auto; background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 0 7px; font-size: 11.5px; font-weight: 700; }
 .dlbadge[hidden] { display: none; }
 @media (max-width: 640px) { .dlitem { grid-template-columns: auto 1fr; } .dlmeta { grid-column: 1 / -1; justify-content: flex-start; } }
+.dlmodes { display: grid; gap: 8px; margin-top: 4px; } .dlmode { align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; } .dlmode span { display: grid; }
