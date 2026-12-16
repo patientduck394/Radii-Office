@@ -83,6 +83,7 @@
                 h('div', { class: 'navs' },
                 h('button', { class: 'nav srch', onclick: () => UI.palette() }, ico('search'), h('span', { text: 'Search' }), h('kbd', { text: 'Ctrl K' })),
                 navBtn('home', 'Overview', '#/', 'home'),
+                UI.moreNav ? UI.moreNav(navBtn) : null,
                 navBtn('list-checks', 'Tasks', '#/tasks', 'tasks'), navBtn('workflow', 'Workflows', '#/workflows', 'workflows'), navBtn('folder', 'Files', '#/files', 'files'), navBtn('git-branch', 'Graph', '#/graph', 'graph'), h('a', { class: 'nav lib' + (route.v === 'lib' ? ' on' : ''), href: '#/lib' }, h('img', { class: 'libnav', src: 'brand/assets/lib-cyan.svg', width: 20, height: 14, alt: '' }), h('span', { text: 'Ask Lib' })),
                 FB.cloud.mode === 'cloud' ? [navBtn('bell', 'Activity', '#/activity', 'activity', FB.cloud.unread ? h('small', { class: 'badge', text: FB.cloud.unread > 99 ? '99+' : FB.cloud.unread }) : null), navBtn('users', 'Team', '#/team', 'team'), navBtn('list-checks', 'Reviews', '#/reviews', 'reviews', UI.reviewCount && UI.reviewCount() ? h('small', { class: 'badge', text: String(UI.reviewCount()) }) : null)] : null),
                 UI.extraRoutes ? [h('div', { class: 'sect' }, h('span', { text: 'Work' })), navBtn('layout-grid', 'Spaces', '#/spaces', 'spaces'), navBtn('list', 'Everything', '#/everything', 'everything'), navBtn('user', 'My work', '#/mywork', 'mywork'), navBtn('chart-bar', 'Dashboards', '#/dash', 'dash'), navBtn('target', 'Goals', '#/goals', 'goals'), navBtn('zap', 'Sprints', '#/sprints', 'sprints'), navBtn('clock', 'Time', '#/time', 'time'), navBtn('users', 'Workload', '#/workload', 'workload')] : null,
@@ -203,6 +204,8 @@
                 h('button', { class: 'ibtn', title: 'More', 'aria-label': 'More', onclick: (e) => pageMenu(e.currentTarget, p) }, ico('ellipsis'))]);
         el.append(bar); if (p.cover) el.append(h('div', { class: 'pcover', style: FB.coverStyle(p.cover) })); el.append(h('div', { class: 'phead' }, iconBtn, title)); if (p.type === 'page' || p.type === 'database') el.append(UI.tagBar(p));
         if (UI.reviewBar && p.review) el.append(UI.reviewBar(p, () => show()));
+        if (UI.dailyBar && p.type === 'page') { const db = UI.dailyBar(p); if (db) el.append(db); }
+        if (UI.verifyBar) { const vb = UI.verifyBar(p, () => show()); if (vb) el.append(vb); }
         if (p.locked) el.append(h('div', { class: 'lockbar' }, ico('lock'), 'This page is locked. Unlock it from the ... menu to edit.'));
         if (p.view && p.view.wide) el.classList.add('wide'); if (p.view && p.view.font) el.classList.add('font-' + p.view.font);
         if (p.type === 'database') {
