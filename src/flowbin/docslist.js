@@ -24,6 +24,7 @@
     const dueText = (d) => { if (!d) return ''; return 'Due ' + UI.fmtDate(d); };
     const isLate = (it, mine) => !!(it.assign && it.due && it.due < FB.today() && !mine);
     const go = (hash) => { location.hash = hash; };
+    const lan = (w) => h('img', { class: 'lanmark', src: 'brand/assets/lan-brown.svg', width: w, height: Math.round(w * 0.642), alt: 'Lan, the otter' });
 
     // ---------- the server side: private copies and inbooks ----------
     const API = (p) => '/api/w/' + C().wid + '/dl' + p;
@@ -69,16 +70,42 @@
         catch (e) { UI.toast(e.message || 'Could not send that.', { bad: true }); return false; }
     }
 
+
+    // ---------- your apps' documents, through the read-only documents bridge (docs-bridge.html on radii-office.com) ----------
+    const Bridge = (() => {
+        let frame = null, ready = null, seq = 0, origin = ''; const pend = new Map();
+        const url = () => root.RADII_DOCS_BRIDGE || (/^(localhost|127\.0\.0\.1)$|(^|\.)radii-office\.(com|pages\.dev)$/.test(location.hostname) ? location.origin + '/docs-bridge.html' : 'https://radii-office.com/docs-bridge.html');
+        function open() {
+            if (ready) return ready;
+            ready = new Promise((ok, no) => {
+                const u = new URL(url(), location.href); origin = u.origin;
+                const t = setTimeout(() => { ready = null; if (frame) frame.remove(); frame = null; no(new Error('Your apps did not answer.')); }, 9000);
+                root.addEventListener('message', (e) => {
+                    if (e.origin !== origin) return; const m = e.data; if (!m || m.docs !== 1) return;
+                    if (m.event === 'ready') { clearTimeout(t); ok(); return; }
+                    const p = pend.get(m.id); if (p) { pend.delete(m.id); if (m.ok) p.ok(m); else p.no(new Error(m.error || 'That did not work.')); }
+                });
+                frame = document.createElement('iframe'); frame.hidden = true; frame.setAttribute('aria-hidden', 'true'); frame.title = 'Radii documents'; frame.src = u.href; document.body.append(frame);
+            });
+            return ready;
+        }
+        async function ask(op, extra) {
+            await open();
+            return new Promise((ok, no) => { const id = ++seq; pend.set(id, { ok, no }); frame.contentWindow.postMessage(Object.assign({ docs: 1, id, op }, extra || {}), origin); setTimeout(() => { if (pend.delete(id)) no(new Error('Your apps did not answer.')); }, 9000); });
+        }
+        return { ask };
+    })();
+
     // ---------- the home screen: every list ----------
     function homeView() {
         const el = h('div', { class: 'screen dlscreen' });
         const draw = () => {
             el.textContent = ''; const ls = lists(); const can = !ro();
-            el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Docslist' }), h('p', { class: 'muted', text: 'Boards of documents, links and work. Open an item to enlarge it. Assignments can be inbooked for staff to read.' })),
+            el.append(h('div', { class: 'scrhead' }, h('div', { class: 'dlheadwrap' }, lan(54), h('div', {}, h('h1', { text: 'Docslist' }), h('p', { class: 'muted', text: 'Boards of documents, links and work. Open an item to enlarge it. Assignments can be inbooked for staff to read.' }))),
                 h('div', { class: 'row gap' }, can ? h('button', { class: 'btn pri', onclick: () => editList() }, ico('plus'), ' New list') : null, h('button', { class: 'btn', onclick: () => go('#/inbooks') }, ico('inbox'), ' Inbooks'))));
             const up = allAssignments().filter((x) => !(mineFor(x.l.id, x.it.id))).sort((a, b) => String(a.it.due || '9999').localeCompare(String(b.it.due || '9999'))).slice(0, 6);
             if (up.length) el.append(h('section', { class: 'card dlsoon' }, h('h3', { text: 'To hand in' }), up.map((x) => h('button', { class: 'dlsrow', onclick: () => { go('#/docslist/' + x.l.id); setTimeout(() => openItem(x.l, x.it), 60); } }, h('i', { class: 'dldot', style: 'background:' + x.l.color }), h('span', { class: 'dlst', text: x.it.title }), h('small', { class: 'muted', text: x.l.title }), x.it.due ? h('span', { class: 'tagc ' + (isLate(x.it, null) ? 'c-red' : 'c-gray'), text: dueText(x.it.due) }) : null))));
-            if (!ls.length) { el.append(h('div', { class: 'empty' }, ico('graduation-cap', 'big'), h('p', { text: 'No Docslists yet.' }), h('p', { class: 'muted', text: can ? 'Make one for a class, a project or a team. Add items, attach links and files, and mark the ones people should hand in.' : 'Nothing has been shared with you yet.' }), can ? h('button', { class: 'btn pri', onclick: () => editList() }, 'Make the first list') : null)); return; }
+            if (!ls.length) { el.append(h('div', { class: 'empty' }, lan(110), h('p', { text: 'No Docslists yet.' }), h('p', { class: 'muted', text: can ? 'Make one for a class, a project or a team. Add items, attach links and files, and mark the ones people should hand in.' : 'Nothing has been shared with you yet.' }), can ? h('button', { class: 'btn pri', onclick: () => editList() }, 'Make the first list') : null)); return; }
             el.append(h('div', { class: 'dlgrid' }, ls.map((l) => {
                 const its = itemsOf(l.id), asg = its.filter((i) => i.assign);
                 return h('button', { class: 'dlcard', style: '--dl:' + l.color, onclick: () => go('#/docslist/' + l.id), 'aria-label': 'Open ' + l.title }, h('div', { class: 'dlband' }, ico('graduation-cap')), h('div', { class: 'dlcb' }, h('b', { text: l.title }), h('p', { class: 'muted sm', text: l.desc || 'No description' }), h('small', { class: 'muted', text: its.length + ' item' + (its.length === 1 ? '' : 's') + (asg.length ? ' · ' + asg.length + ' to hand in' : '') })));
@@ -158,34 +185,56 @@
             h('button', { class: 'btn sm', onclick: () => addAtt('page') }, ico('users'), ' Shared page'), h('button', { class: 'btn sm', onclick: () => addAtt('work') }, ico('lock'), ' Private worksheet'),
             h('button', { class: 'btn sm pri', onclick: () => fromApp() }, ico('upload'), ' Insert from an app'));
 
-        // insert a document made in any app: a file from this computer, a file in Files, or a page. It can stay ONE live shared copy, or become a copy for each person that they can inbook.
+        // insert a document you have been working on in one of your apps (Writeout, Bitbook, Humidnotes). It can stay ONE live shared copy in this workspace,
+        // or become a copy for each person that they can inbook. (A file from this computer, a file in Files and a page are the "more" sources.)
         function fromApp() {
-            const src = h('select', { class: 'sel', 'aria-label': 'Where from' }, [['upload', 'A file from this computer (Writeout .kd, Bitbook, Taskra, text, CSV, JSON...)'], ['file', 'A file in this workspace\'s Files'], ['page', 'A page in this workspace']].map(([v, t]) => h('option', { value: v, text: t })));
-            const pick = h('div', { class: 'hform' }); let upText = '', upName = '';
+            const SRC = [['apps', 'Your apps'], ['upload', 'A file from this computer'], ['file', 'A file in Files'], ['page', 'A page here']];
+            let srcKey = 'apps', chosen = null, upText = '', upName = '';
+            const tabs = h('div', { class: 'sp-tabs dltabs', role: 'tablist' }); const pick = h('div', { class: 'dlpick' });
             const nm = h('input', { class: 'inp', placeholder: 'Name shown on the item', 'aria-label': 'Name' });
             const mode = (v, title, sub, on) => h('label', { class: 'checkrow dlmode' }, h('input', { type: 'radio', name: 'dlmode', value: v, checked: !!on }), h('span', {}, h('b', { text: title }), h('small', { class: 'muted', text: ' ' + sub })));
-            const modes = h('div', { class: 'dlmodes' }, mode('shared', 'Collaborative', 'Everyone who can edit works on one live copy.', true), mode('copy', 'A copy for each person', 'Everyone gets their own private copy that they can inbook.'));
-            let fsel = null, psel = null, upIn = null;
-            const draw = () => {
-                pick.textContent = ''; fsel = psel = upIn = null;
-                if (src.value === 'upload') { upIn = h('input', { type: 'file', class: 'inp', 'aria-label': 'Choose a file', accept: '.kd,.md,.txt,.csv,.tsv,.json,.html,.css,.js,.tk,.kn,.ka,.kh,.ks,.kv,.kc,text/*,application/json', onchange: async () => { const f = upIn.files[0]; if (!f) return; if (f.size > 400000) { UI.toast('That file is too big. Keep it under about 400 KB of text.', { bad: true }); upIn.value = ''; return; } const t = await f.text(); if (t.includes('\u0000')) { UI.toast('That looks like a picture or program, not a text document.', { bad: true }); upIn.value = ''; return; } upText = t; upName = f.name; if (!nm.value.trim()) nm.value = f.name; } }); pick.append(upIn); }
-                else if (src.value === 'file') { const fs = FB.listFiles(); if (!fs.length) pick.append(h('p', { class: 'muted sm', text: 'There are no files in this workspace yet.' })); else { fsel = h('select', { class: 'sel', 'aria-label': 'File' }, fs.map((x) => h('option', { value: x.id, text: x.name }))); pick.append(fsel); } }
+            const modes = h('div', { class: 'dlmodes' }, mode('shared', 'Collaborative', 'One live copy in this workspace that everyone who can edit works on together.', true), mode('copy', 'A copy for each person', 'Everyone gets their own private copy that they can inbook.'));
+            let fsel = null, psel = null;
+            const drawTabs = () => { tabs.textContent = ''; SRC.forEach(([k, t]) => tabs.append(h('button', { class: srcKey === k ? 'on' : '', role: 'tab', 'aria-selected': String(srcKey === k), onclick: () => { srcKey = k; chosen = null; drawTabs(); draw(); } }, t))); };
+            async function draw() {
+                pick.textContent = ''; fsel = psel = null;
+                if (srcKey === 'apps') {
+                    const status = h('p', { class: 'muted sm', text: 'Looking for your documents…' }); const q = h('input', { class: 'inp dlsearch', type: 'search', placeholder: 'Search your documents', 'aria-label': 'Search your documents' }); const list = h('div', { class: 'dlappl', role: 'listbox', 'aria-label': 'Your documents' });
+                    pick.append(q, status, list);
+                    let docs = [];
+                    try { docs = (await Bridge.ask('list')).items; } catch (e) { status.textContent = 'Could not reach your apps (' + (e.message || 'no answer') + '). Open Flowbin at radii-office.com or flowbin.radii-office.com in the same browser you write in.'; return; }
+                    if (srcKey !== 'apps') return;
+                    const paint = () => {
+                        const s = q.value.trim().toLowerCase(); list.textContent = '';
+                        const shown = docs.filter((d) => !s || (d.title + ' ' + d.appName).toLowerCase().includes(s));
+                        status.textContent = docs.length ? (shown.length ? docs.length + ' document' + (docs.length === 1 ? '' : 's') + ' found in Writeout, Bitbook and Humidnotes. Pick one.' : 'Nothing matches that.') : 'No documents yet. Write something in Writeout, Bitbook or Humidnotes in this browser and it shows up here.';
+                        for (const d of shown) list.append(h('button', { class: 'dlappr' + (chosen === d ? ' on' : ''), role: 'option', 'aria-selected': String(chosen === d), onclick: () => { chosen = d; if (!nm.value.trim() || nm.dataset.auto) { nm.value = d.title; nm.dataset.auto = '1'; } paint(); } }, h('span', { class: 'tagc c-gray', text: d.appName }), h('span', { class: 'dlappt' }, h('b', { text: d.title }), h('small', { class: 'muted', text: (d.chars || 0) + ' characters' + (d.modified ? ' · ' + UI.ago(d.modified) : '') }))));
+                    };
+                    q.addEventListener('input', paint); paint();
+                }
+                else if (srcKey === 'upload') { const up = h('input', { type: 'file', class: 'inp', 'aria-label': 'Choose a file', accept: '.kd,.md,.txt,.csv,.tsv,.json,.html,.css,.js,.tk,.kn,.ka,.kh,.ks,.kv,.kc,text/*,application/json', onchange: async () => { const f = up.files[0]; if (!f) return; if (f.size > 400000) { UI.toast('That file is too big. Keep it under about 400 KB of text.', { bad: true }); up.value = ''; return; } const t = await f.text(); if (t.includes('\u0000')) { UI.toast('That looks like a picture or program, not a text document.', { bad: true }); up.value = ''; return; } upText = t; upName = f.name; if (!nm.value.trim()) nm.value = f.name; } }); pick.append(up); }
+                else if (srcKey === 'file') { const fs = FB.listFiles(); if (!fs.length) pick.append(h('p', { class: 'muted sm', text: 'There are no files in this workspace yet.' })); else { fsel = h('select', { class: 'sel', 'aria-label': 'File' }, fs.map((x) => h('option', { value: x.id, text: x.name }))); pick.append(fsel); } }
                 else { const ps = Object.values(FB.pages()).filter((p) => !p.trashed && p.type !== 'database'); if (!ps.length) pick.append(h('p', { class: 'muted sm', text: 'There are no pages yet.' })); else { psel = h('select', { class: 'sel', 'aria-label': 'Page' }, ps.map((x) => h('option', { value: x.id, text: x.title || 'Untitled' }))); pick.append(psel); } }
-            };
-            src.addEventListener('change', draw); draw();
+            }
             const uniqueName = (n) => { const have = new Set(FB.listFiles().map((x) => x.name.toLowerCase())); if (!have.has(n.toLowerCase())) return n; const m = /^(.*?)(\.[^.]*)?$/.exec(n); for (let i = 2; i < 99; i++) { const c = m[1] + ' (' + i + ')' + (m[2] || ''); if (!have.has(c.toLowerCase())) return c; } return n; };
-            UI.modal('Insert from an app', h('div', { class: 'hform' }, h('p', { class: 'muted sm', text: 'Bring a document into this item, then choose how people use it.' }), src, pick, nm, modes), { wide: true, footer: (close) => [h('button', { class: 'btn', text: 'Cancel', onclick: close }), h('button', { class: 'btn pri', text: 'Insert', onclick: () => {
+            drawTabs(); draw();
+            UI.modal('Insert from an app', h('div', { class: 'hform' }, h('p', { class: 'muted sm', text: 'Pick a document you have been working on, then choose how people use it. Your original stays where it is.' }), tabs, pick, nm, modes), { wide: true, footer: (close) => [h('button', { class: 'btn', text: 'Cancel', onclick: close }), h('button', { class: 'btn pri', text: 'Insert', onclick: async (ev) => {
                 const shared = document.querySelector('input[name="dlmode"]:checked').value === 'shared'; let text = '', name = '', page = null, file = null;
-                if (src.value === 'upload') { if (!upName) { UI.toast('Choose a file first.', { bad: true }); return; } text = upText; name = upName; }
-                else if (src.value === 'file') { if (!fsel) return; file = FB.listFiles().find((x) => x.id === fsel.value); if (!file) return; text = String(file.content || ''); name = file.name; }
+                if (srcKey === 'apps') {
+                    if (!chosen) { UI.toast('Pick a document first.', { bad: true }); return; }
+                    ev.target.disabled = true; try { const r = await Bridge.ask('read', { app: chosen.app, doc: chosen.doc, tab: chosen.tab }); text = r.text; } catch (e) { ev.target.disabled = false; UI.toast(e.message || 'Could not read that document.', { bad: true }); return; }
+                    name = chosen.title.replace(/[\\/:*?"<>|]+/g, '-') + '.kd'; ev.target.disabled = false;
+                }
+                else if (srcKey === 'upload') { if (!upName) { UI.toast('Choose a file first.', { bad: true }); return; } text = upText; name = upName; }
+                else if (srcKey === 'file') { if (!fsel) return; file = FB.listFiles().find((x) => x.id === fsel.value); if (!file) return; text = String(file.content || ''); name = file.name; }
                 else { if (!psel) return; page = FB.get(psel.value); if (!page) return; text = String(page.body || ''); name = page.title || 'Page'; }
-                const title = nm.value.trim().slice(0, 80) || name;
+                const title = nm.value.trim().slice(0, 80) || name; const from = srcKey === 'apps' ? chosen.appName + ': ' + chosen.title : name;
                 if (shared) {
-                    if (page) cur.atts.push({ id: uid(), kind: 'page', ref: page.id, title });
-                    else { let f = file; if (!f) f = FB.writeFile(uniqueName(name), text, { by: meUser().display || 'you' }).file; cur.atts.push({ id: uid(), kind: 'file', ref: f.id, title }); }
+                    if (page) cur.atts.push({ id: uid(), kind: 'page', ref: page.id, title, from });
+                    else { let f = file; if (!f) f = FB.writeFile(uniqueName(name), text, { by: meUser().display || 'you' }).file; cur.atts.push({ id: uid(), kind: 'file', ref: f.id, title, from }); }
                 } else {
                     if (text.length > 40000) { UI.toast('That document is too long to hand out as copies (about 40,000 characters). Make it collaborative instead.', { bad: true, ms: 6000 }); return; }
-                    cur.atts.push({ id: uid(), kind: 'work', title, template: text, from: name });
+                    cur.atts.push({ id: uid(), kind: 'work', title, template: text, from });
                 }
                 paintAtts(); close();
             } })] });
@@ -256,7 +305,7 @@
         const draw = () => {
             el.textContent = '';
             el.append(h('div', { class: 'scrhead' }, h('div', {}, h('h1', { text: 'Inbooks' }), h('p', { class: 'muted', text: data && data.staff ? 'Work people sent in. Only staff can read all of it.' : 'Work you sent in, and what the staff said about it.' })), h('button', { class: 'btn', onclick: () => go('#/docslist') }, ico('graduation-cap'), ' Docslist')));
-            if (!cloud()) { el.append(h('div', { class: 'empty' }, ico('inbox', 'big'), h('p', { text: 'Inbooks live in a shared workspace.' }), h('p', { class: 'muted', text: 'Sign in to a cloud workspace. Work kept only on this device cannot be sent to staff.' }))); return; }
+            if (!cloud()) { el.append(h('div', { class: 'empty' }, lan(90), h('p', { text: 'Inbooks live in a shared workspace.' }), h('p', { class: 'muted', text: 'Sign in to a cloud workspace. Work kept only on this device cannot be sent to staff.' }))); return; }
             if (!data) { el.append(h('p', { class: 'muted pad', text: 'Loading…' })); return; }
             const staff = data.staff; const rows = data.inbooks.filter((b) => (filter === 'all' || b.status === filter) && (!q || (b.title + ' ' + b.display + ' ' + b.username + ' ' + b.list_title).toLowerCase().includes(q)));
             const count = (s) => data.inbooks.filter((b) => b.status === s).length;

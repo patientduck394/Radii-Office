@@ -26,5 +26,8 @@
 .lt.or { background: #ff8a1f; color: #050505; border-color: #ff8a1f; }
 @media (max-width: 760px) { .mascots { grid-template-columns: 1fr; } }
 
-.mascots { grid-template-columns: repeat(4, 1fr); } .stage.b { min-height: 300px; border-radius: 24px; background: radial-gradient(500px 300px at 50% 40%, rgba(61, 139, 255, .22), transparent 70%), var(--k2); } .lt.bl { background: #3d8bff; color: #050505; border-color: #3d8bff; } @media (max-width: 1000px) { .mascots { grid-template-columns: 1fr 1fr; } } .stage.c { min-height: 300px; border-radius: 24px; background: radial-gradient(500px 300px at 50% 40%, rgba(34, 211, 238, .2), transparent 70%), var(--k2); } .lt.cy { background: #22d3ee; color: #050505; border-color: #22d3ee; }
+.mascots { grid-template-columns: repeat(5, 1fr); } .stage.b { min-height: 300px; border-radius: 24px; background: radial-gradient(500px 300px at 50% 40%, rgba(61, 139, 255, .22), transparent 70%), var(--k2); } .lt.bl { background: #3d8bff; color: #050505; border-color: #3d8bff; } @media (max-width: 1000px) { .mascots { grid-template-columns: 1fr 1fr; } } .stage.c { min-height: 300px; border-radius: 24px; background: radial-gradient(500px 300px at 50% 40%, rgba(34, 211, 238, .2), transparent 70%), var(--k2); } .lt.cy { background: #22d3ee; color: #050505; border-color: #22d3ee; }
 @media (max-width: 900px) { .mascots { grid-template-columns: 1fr; } }
+
+.stage.n { min-height: 300px; border-radius: 24px; background: radial-gradient(500px 300px at 50% 40%, rgba(185, 119, 62, .26), transparent 70%), var(--k2); } .lt.br { background: #b9773e; color: #050505; }
+@media (max-width: 1100px) { .mascots { grid-template-columns: 1fr 1fr; } }

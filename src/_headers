@@ -12,6 +12,11 @@
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self'; frame-ancestors 'self' https://radii-office.com https://phosphor.radii-office.com https://binlet.radii-office.com https://flowbin.radii-office.com https://onehub.radii-office.com https://tiv.radii-office.com https://pally.radii-office.com; base-uri 'none'
 
+# the documents bridge: Flowbin may frame it to list and read your Writeout, Bitbook and Humidnotes documents (read only)
+/docs-bridge.html
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'self' https://flowbin.radii-office.com; base-uri 'none'; object-src 'none'
+
 # Lib's files: Phosphor and other Radii apps fetch his writing model from here
 /lib/*.json
   Access-Control-Allow-Origin: *

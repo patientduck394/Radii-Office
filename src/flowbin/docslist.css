@@ -45,3 +45,9 @@
 .dlbadge[hidden] { display: none; }
 @media (max-width: 640px) { .dlitem { grid-template-columns: auto 1fr; } .dlmeta { grid-column: 1 / -1; justify-content: flex-start; } }
 .dlmodes { display: grid; gap: 8px; margin-top: 4px; } .dlmode { align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; } .dlmode span { display: grid; }
+.dlpick { display: grid; gap: 8px; } .dlappl { display: grid; gap: 6px; max-height: 280px; overflow: auto; }
+.dlappr { display: flex; align-items: center; gap: 10px; text-align: left; width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: inherit; cursor: pointer; font: inherit; }
+.dlappr:hover { background: var(--hover); } .dlappr.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.dlappt { display: grid; min-width: 0; } .dlappt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lanmark { display: block; margin: 0 auto 14px; height: auto; } .dlheadwrap { display: flex; gap: 14px; align-items: center; } .dlheadwrap .lanmark { margin: 0; flex: none; }
+.empty .lanmark { opacity: .95; }

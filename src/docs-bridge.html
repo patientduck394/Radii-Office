@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Radii documents bridge</title></head>
+<body>
+<script>
+/* The documents bridge (Unlicense / CC0): a page with no picture that lets Flowbin (flowbin.radii-office.com, or Flowbin on radii-office.com) LIST and READ
+   your Writeout, Bitbook and Humidnotes documents, because those apps keep them in this site's browser storage. It can only read. It never writes,
+   changes or deletes anything. Only the Radii sites talk to it; any other page is ignored. Messages are { docs: 1, id, op }: hello, list, read.
+   Documents come back as Keydown text (Writeout and Bitbook keep pages as HTML, so basic formatting is turned back into Keydown). */
+(function () {
+  'use strict';
+  var ALLOW = ['https://flowbin.radii-office.com', 'https://radii-office.com', 'https://www.radii-office.com', 'https://radii-office.pages.dev', location.origin];
+  var ls = null; try { ls = window.localStorage; ls.length; } catch (e) { ls = null; }
+  var HTML_APPS = [{ key: 'writeout', name: 'Writeout', tabs: 'writeout_tabs_v1' }, { key: 'bitbook', name: 'Bitbook', tabs: 'bitbook_tabs_v1' }];
+  function parse(k) { try { return JSON.parse(ls.getItem(k)); } catch (e) { return null; } }
+
+  // ---- HTML page -> Keydown text ----
+  function inline(n) {
+    var out = '';
+    n.childNodes.forEach(function (c) {
+      if (c.nodeType === 3) { out += c.nodeValue.replace(/\s+/g, ' '); return; }
+      if (c.nodeType !== 1) return;
+      var t = c.tagName.toLowerCase(), inner = inline(c);
+      if (t === 'br') out += '\n';
+      else if (!inner.trim() && t !== 'a') out += inner;
+      else if (t === 'b' || t === 'strong') out += '**' + inner.trim() + '**' + (/\s$/.test(inner) ? ' ' : '');
+      else if (t === 'i' || t === 'em') out += '*' + inner.trim() + '*' + (/\s$/.test(inner) ? ' ' : '');
+      else if (t === 'u') out += '__' + inner.trim() + '__';
+      else if (t === 's' || t === 'strike' || t === 'del') out += '-_' + inner.trim() + '_-';
+      else if (t === 'code') out += '`' + inner.replace(/`/g, "'") + '`';
+      else if (t === 'a' && /^https?:/i.test(c.getAttribute('href') || '')) out += '[' + (inner.trim() || c.getAttribute('href')) + '](' + c.getAttribute('href') + ')';
+      else out += inner;
+    });
+    return out;
+  }
+  function blocks(n, ind) {
+    var out = '';
+    n.childNodes.forEach(function (c) {
+      if (c.nodeType === 3) { var s = c.nodeValue.replace(/\s+/g, ' ').trim(); if (s) out += ind + s + '\n\n'; return; }
+      if (c.nodeType !== 1) return;
+      var t = c.tagName.toLowerCase();
+      if (c.classList && c.classList.contains('kd-pagebreak')) { out += '::pagebreak\n\n'; return; }
+      if (/^h[1-6]$/.test(t)) { var x = inline(c).trim(); if (x) out += '#'.repeat(+t[1]) + ' ' + x + '\n\n'; }
+      else if (t === 'ul' || t === 'ol') {
+        var i = 0; c.childNodes.forEach(function (li) {
+          if (!li.tagName || li.tagName.toLowerCase() !== 'li') return; i++;
+          var nested = li.querySelectorAll(':scope > ul, :scope > ol'), line = '';
+          var copy = li.cloneNode(true); copy.querySelectorAll('ul, ol').forEach(function (z) { z.remove(); });
+          line = inline(copy).trim(); out += ind + (t === 'ol' ? i + '. ' : '- ') + line + '\n';
+          nested.forEach(function (nl) { out += blocks({ childNodes: [nl] }, ind + '  ').replace(/\n\n$/, '\n'); });
+        }); out += '\n';
+      }
+      else if (t === 'blockquote') { out += blocks(c, '').trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n'; }
+      else if (t === 'pre') { out += '```\n' + c.textContent.replace(/\n$/, '') + '\n```\n\n'; }
+      else if (t === 'hr') out += '---\n\n';
+      else if (t === 'table') { c.querySelectorAll('tr').forEach(function (r) { out += Array.prototype.map.call(r.children, function (d) { return inline(d).trim().replace(/\|/g, '/'); }).join(' | ') + '\n'; }); out += '\n'; }
+      else if (t === 'p' || t === 'span' || t === 'a' || t === 'b' || t === 'strong' || t === 'i' || t === 'em' || t === 'u') { var y = inline(c).trim(); if (y) out += ind + y + '\n\n'; }
+      else if (t === 'div' || t === 'section' || t === 'article' || t === 'li') {
+        var hasBlock = c.querySelector('h1,h2,h3,h4,h5,h6,p,ul,ol,pre,table,blockquote,div,hr,.kd-pagebreak');
+        if (hasBlock) out += blocks(c, ind); else { var z = inline(c).trim(); if (z) out += ind + z + '\n\n'; }
+      }
+      else if (t === 'script' || t === 'style' || t === 'img' || t === 'svg') { /* nothing to say */ }
+      else { var w = inline(c).trim(); if (w) out += ind + w + '\n\n'; }
+    });
+    return out;
+  }
+  function htmlToKd(html) {
+    var doc = new DOMParser().parseFromString('<body>' + String(html || '') + '</body>', 'text/html');
+    return blocks(doc.body, '').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+  }
+
+  // ---- what exists ----
+  function regOf(app) { var r = parse('radii_docs_' + app.key); return r && r.docs ? r.docs : {}; }
+  function idsFor(app) {
+    var reg = regOf(app), seen = {}, ids = [];
+    Object.keys(reg).forEach(function (i) { seen[i] = 1; ids.push(i); });
+    for (var i = 0; i < ls.length; i++) { var k = ls.key(i); if (k.indexOf(app.tabs + '@') === 0) { var id = k.slice(app.tabs.length + 1); if (!seen[id]) { seen[id] = 1; ids.push(id); } } }
+    if (!seen['']) ids.unshift('');
+    return { ids: ids, reg: reg };
+  }
+  function listAll() {
+    var out = [];
+    HTML_APPS.forEach(function (app) {
+      var s = idsFor(app);
+      s.ids.forEach(function (id) {
+        var tabs = parse(app.tabs + (id ? '@' + id : '')); if (!Array.isArray(tabs)) return;
+        var meta = s.reg[id] || {}, dname = meta.name || (id ? 'Document ' + id.slice(0, 4) : 'Main document');
+        var real = tabs.filter(function (t) { return t && String(t.html || '').replace(/<[^>]*>/g, '').trim(); });
+        var generic = /^(main( document)?|untitled|page( \d+)?|document( \w+)?)$/i;
+        real.forEach(function (t) {
+          var plain = String(t.html).replace(/<\/(p|div|h[1-6]|li|tr)>|<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+          var first = (plain.split('\n').map(function (l) { return l.trim(); }).filter(Boolean)[0] || '').slice(0, 60);
+          var label = real.length > 1 ? (generic.test(t.name || '') ? (first || dname) : (dname + ' / ' + (t.name || 'Page'))) : (generic.test(dname) && first ? first : dname);
+          out.push({ app: app.key, appName: app.name, doc: id, tab: t.id, title: label, name: t.name || '', modified: meta.modified || 0, chars: plain.trim().length });
+        });
+      });
+    });
+    var hn = parse('hn-data');
+    if (hn && Array.isArray(hn.notes)) hn.notes.forEach(function (n) {
+      if (n.trashed || !String(n.body || '').trim()) return;
+      var ttl = String(n.title || '').trim() || String(n.body).split('\n').map(function (l) { return l.replace(/^[#>*\-\s]+/, '').trim(); }).filter(Boolean)[0] || 'Untitled';
+      out.push({ app: 'humidnotes', appName: 'Humidnotes', doc: n.id, tab: '', title: ttl.slice(0, 80), name: '', modified: n.updated || 0, chars: String(n.body).length });
+    });
+    out.sort(function (a, b) { return (b.modified || 0) - (a.modified || 0); });
+    return out.slice(0, 400);
+  }
+  function readOne(m) {
+    if (m.app === 'humidnotes') { var hn = parse('hn-data'), n = hn && Array.isArray(hn.notes) ? hn.notes.filter(function (x) { return x.id === m.doc; })[0] : null; if (!n) throw new Error('That note is gone.'); return { text: String(n.body || ''), name: (n.title || 'Note') }; }
+    var app = HTML_APPS.filter(function (a) { return a.key === m.app; })[0]; if (!app) throw new Error('Unknown app.');
+    var tabs = parse(app.tabs + (m.doc ? '@' + m.doc : '')); if (!Array.isArray(tabs)) throw new Error('That document is gone.');
+    var t = tabs.filter(function (x) { return x && x.id === m.tab; })[0]; if (!t) throw new Error('That page is gone.');
+    return { text: htmlToKd(t.html), name: t.name || 'Page' };
+  }
+
+  function reply(src, origin, id, data) { try { src.postMessage(Object.assign({ docs: 1, id: id, ok: true }, data || {}), origin); } catch (e) { /* the sender went away */ } }
+  function fail(src, origin, id, why) { try { src.postMessage({ docs: 1, id: id, ok: false, error: why }, origin); } catch (e) { /* gone */ } }
+  window.addEventListener('message', function (e) {
+    if (ALLOW.indexOf(e.origin) < 0) return;
+    var m = e.data; if (!m || m.docs !== 1 || typeof m.op !== 'string') return;
+    if (!ls) return fail(e.source, e.origin, m.id, 'This browser blocks storage for the Radii sites');
+    try {
+      if (m.op === 'hello') return reply(e.source, e.origin, m.id, { version: 1 });
+      if (m.op === 'list') return reply(e.source, e.origin, m.id, { items: listAll() });
+      if (m.op === 'read') return reply(e.source, e.origin, m.id, readOne(m));
+      fail(e.source, e.origin, m.id, 'Unknown request');
+    } catch (err) { fail(e.source, e.origin, m.id, String(err && err.message || err)); }
+  });
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ docs: 1, event: 'ready' }, '*'); } catch (e) { /* no parent */ }
+})();
+</script>
+</body></html>
