@@ -1,4 +1,4 @@
-/* Ask Lib, standalone (Unlicense / CC0). Built by scripts/build_lib_standalone.mjs: press Ctrl J (Cmd J) to ask Lib about Keydown. */
+/* Ask Lib, standalone (Unlicense / CC0). Built by scripts/build_lib_standalone.mjs: window.RadiiLib.open() opens the Ask Lib panel (apps give it a button; Ctrl J is the Recall menu). */
 
 (function (root) {
     'use strict';
@@ -1270,10 +1270,9 @@ window.FBKDCAT = [["Gel Highlights","Annotate pens",["#R#text##","#O#text##","#G
         const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); quick.close(); } }; document.addEventListener('keydown', esc, true);
         quick.close = () => { document.removeEventListener('keydown', esc, true); el.classList.remove('in'); setTimeout(() => el.remove(), 160); };
     };
-    window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'j') { e.preventDefault(); e.stopImmediatePropagation(); UI.libQuick(); } }, true);
     UI.libView = () => { const el = h('div', { class: 'screen libscreen' }); const card = h('div', { class: 'libcard' }, h('div', { class: 'libqh libhero' }, h('span', { class: 'libav big' }, h('img', { src: root.__LIBIMG, alt: 'Lib' })), h('div', {}, h('b', { text: 'Ask Lib' }), h('small', { text: 'The nerdy bear who has studied Keydown' }))), UI.libChat({})); el.append(card); return el; };
     UI.extraRoutes = Object.assign(UI.extraRoutes || {}, { lib: UI.libView }); UI.extraTitles = Object.assign(UI.extraTitles || {}, { lib: 'Ask Lib' });
 })(typeof window !== 'undefined' ? window : globalThis);
 
 
-(function (root) { const UI = root.Flowbin.ui; const open = UI.libQuick; UI.libQuick = () => { if (document.querySelector('.libquick')) return open(); UI.libEnsureKeydown(() => open()); }; })(typeof window !== 'undefined' ? window : globalThis);
+(function (root) { const UI = root.Flowbin.ui; const open = UI.libQuick; UI.libQuick = () => { if (document.querySelector('.libquick')) return open(); UI.libEnsureKeydown(() => open()); }; root.RadiiLib = { open: () => UI.libQuick() }; })(typeof window !== 'undefined' ? window : globalThis);

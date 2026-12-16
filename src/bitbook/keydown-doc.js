@@ -2117,7 +2117,7 @@
        RECALL KEYDOWN: a search box for every Keydown style and its syntax. Type a bit of syntax (#R#, !!, @neon...) or a name (rim chip, wavy,
        jelly) and the matching styles show up drawn as they will look, each with the syntax to write. Enter (or a click) puts the style into the
        page or the Source text, Copy keeps just the syntax. Searches: the style catalog, the core syntax, Poolside styles and Unique Styles!
-       Open it with the "Recall" button next to Keydown Styles or with Ctrl+Alt+J (Ctrl+J opens Ask Lib).
+       Open it with the "Recall" button next to Keydown Styles or with Ctrl+Alt+J (Ctrl+J opens it too, and Ask Lib is a button inside).
        ===================================================================== */
     const RC_RECENT_KEY = 'radii_recall_recent_v1';
     const CORE_SYNTAX = [
@@ -2381,6 +2381,7 @@
                 '#kd-recall .rc-top{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #2d3350}' +
                 '#kd-recall .rc-top svg{width:20px;height:20px;color:#8aa4ff;flex:none}' +
                 '#kd-recall input{flex:1;background:transparent;border:0;outline:0;color:#fff;font:600 18px "Inter",system-ui,sans-serif;min-width:0}#kd-recall input::placeholder{color:#7d86a6;font-weight:500}' +
+                '#kd-recall .rc-lib{font:600 12px system-ui;color:#031319;background:#22d3ee;border:0;border-radius:999px;padding:5px 12px;cursor:pointer}#kd-recall .rc-lib:hover{filter:brightness(1.1)}' +
                 '#kd-recall .rc-esc{font:600 11px system-ui;color:#7d86a6;border:1px solid #2d3350;border-radius:7px;padding:3px 7px}' +
                 '#kd-recall .rc-tabs{display:flex;gap:6px;padding:10px 16px 4px;flex-wrap:wrap}#kd-recall .rc-tabs button.rc-tab{flex:0 0 auto;width:auto;white-space:nowrap;line-height:1.2;padding:6px 13px;min-height:0;border-radius:999px}' +
                 '#kd-recall .rc-tab{border:1px solid #2d3350;background:transparent;color:#9aa3c4;border-radius:999px;padding:5px 12px;font:600 12px system-ui;cursor:pointer}#kd-recall .rc-tab:hover{background:#22273f;color:#fff}#kd-recall .rc-tab.on{background:#8aa4ff22;color:#cfd9ff;border-color:#8aa4ff88}' +
@@ -2400,7 +2401,7 @@
         const ov = document.createElement('div');
         ov.id = 'kd-recall';
         ov.innerHTML = '<div class="rc-box" role="dialog" aria-label="Recall Keydown"><div class="rc-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>' +
-            '<input type="text" spellcheck="false" autocomplete="off" placeholder="Type syntax (#R#, !!, @neon) or a style name (rim chip, wavy, jelly)..." aria-label="Search Keydown styles and syntax"><span class="rc-esc">Esc</span></div>' +
+            '<input type="text" spellcheck="false" autocomplete="off" placeholder="Type syntax (#R#, !!, @neon) or a style name (rim chip, wavy, jelly)..." aria-label="Search Keydown styles and syntax">'+(window.RadiiLib?'<button type="button" class="rc-lib" title="Open Ask Lib, the helper bear">Ask Lib</button>':'')+'<span class="rc-esc">Esc</span></div>' +
             '<div class="rc-tabs"></div><div class="rc-list" role="listbox"></div><div class="rc-foot"><span class="rc-count"></span><span>↑ ↓ choose · Enter inserts · Esc closes</span></div></div>';
         document.body.appendChild(ov);
         const input = ov.querySelector('input'), list = ov.querySelector('.rc-list'), tabsEl = ov.querySelector('.rc-tabs'), countEl = ov.querySelector('.rc-count');
@@ -2411,6 +2412,7 @@
         const tabOk = (e) => filter === 'all' || (TABP[filter] ? TABP[filter](e) : e.src === filter);
         tabsEl.innerHTML = TABS.map((t) => '<button type="button" class="rc-tab' + (t[0] === 'all' ? ' on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>').join('');
         const close = () => { ov.remove(); rcOpen = null; document.removeEventListener('keydown', onKey, true); if (cv) cv.focus(); };
+        const libBtn = ov.querySelector('.rc-lib'); if (libBtn) libBtn.addEventListener('click', () => { close(); try { window.RadiiLib.open(); } catch (x) {} });
         const insert = (e) => { rcRemember(e.k); close(); if (!rcInsert(e, saved) && root.alert) root.alert('Click in the page first!'); };
         const copy = (e, btn) => { try { navigator.clipboard.writeText(e.syn); btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy syntax'; }, 1200); } catch (x) {} };
         let groupView = null;
@@ -2527,7 +2529,7 @@
     if (typeof document !== 'undefined' && !root.__kdRecallKey) {
         root.__kdRecallKey = true;
         document.addEventListener('keydown', function (e) {
-            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.altKey && (e.key === 'J' || e.key === 'j' || e.code === 'KeyJ') && document.getElementById('wysiwyg-canvas')) { e.preventDefault(); recallOpen(); }
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'J' || e.key === 'j' || e.code === 'KeyJ') && document.getElementById('wysiwyg-canvas')) { e.preventDefault(); recallOpen(); }
         });
     }
 

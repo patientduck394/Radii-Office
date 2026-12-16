@@ -62,11 +62,13 @@ const catalogData = read('flowbin/kdcatalog.js');
 const libwrite = read('flowbin/libwrite.js') + '\n' + read('flowbin/libskills.js') + '\n' + read('flowbin/libsheet.js');
 fs.mkdirSync(path.join(root, 'lib'), { recursive: true }); fs.writeFileSync(path.join(root, 'lib/libsheet.js'), read('flowbin/libsheet.js'));   // lib/sheet.html runs it too
 const kdUI = `(function (root) { 'use strict'; const FB = root.Flowbin; const K = FB.kdUI = FB.kdUI || {};\n${catalogSeg}\n})(typeof window !== 'undefined' ? window : globalThis);`;
-let lib = read('flowbin/lib.js').split('brand/assets/lib-cyan.svg').join('\u0000LIBIMG\u0000');
+// In the apps that have the Recall Keydown menu (Writeout, Phosphor...), Ctrl J belongs to that menu and Lib is a button: no Ctrl J handler here
+const stripJ = (t) => t.split('\n').filter((l) => !(l.includes("addEventListener('keydown'") && l.includes("=== 'j'") && l.includes('UI.libQuick'))).join('\n');
+let lib = stripJ(read('flowbin/lib.js')).split('brand/assets/lib-cyan.svg').join('\u0000LIBIMG\u0000');
 lib = lib.replace(/'\u0000LIBIMG\u0000'/g, 'root.__LIBIMG').replace(/\u0000LIBIMG\u0000/g, '');
 const tail = `
-(function (root) { const UI = root.Flowbin.ui; const open = UI.libQuick; UI.libQuick = () => { if (document.querySelector('.libquick')) return open(); UI.libEnsureKeydown(() => open()); }; })(typeof window !== 'undefined' ? window : globalThis);
+(function (root) { const UI = root.Flowbin.ui; const open = UI.libQuick; UI.libQuick = () => { if (document.querySelector('.libquick')) return open(); UI.libEnsureKeydown(() => open()); }; root.RadiiLib = { open: () => UI.libQuick() }; })(typeof window !== 'undefined' ? window : globalThis);
 `;
-const out = '/* Ask Lib, standalone (Unlicense / CC0). Built by scripts/build_lib_standalone.mjs: press Ctrl J (Cmd J) to ask Lib about Keydown. */\n' + SHIM + '\n' + libwrite + '\n' + catalogData + '\n' + kdUI + '\n' + lib + '\n' + tail;
+const out = '/* Ask Lib, standalone (Unlicense / CC0). Built by scripts/build_lib_standalone.mjs: window.RadiiLib.open() opens the Ask Lib panel (apps give it a button; Ctrl J is the Recall menu). */\n' + SHIM + '\n' + libwrite + '\n' + catalogData + '\n' + kdUI + '\n' + lib + '\n' + tail;
 fs.mkdirSync(path.join(root, 'lib'), { recursive: true }); fs.writeFileSync(path.join(root, 'lib/lib.js'), out);
 console.log('lib/lib.js', out.length, 'bytes');
