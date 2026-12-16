@@ -6547,8 +6547,7 @@ fn onstart():
             return toks;
         }
         if (L.diff) {
-            for (const line of src.split('\n')) { const c = /^(\+\+\+|---)/.test(line) ? 'd' : /^@@/.test(line) ? 'b' : /^\+/.test(line) ? 'ga' : /^-/.test(line) ? 'gd' : /^(diff|index) /.test(line) ? 'd' : ''; push(c, line); push('', '\n'); }
-            if (toks.length) { const last = toks[toks.length - 1]; if (last[1] === '\n') toks.pop(); }
+            src.split('\n').forEach((line, li) => { const c = /^(\+\+\+|---)/.test(line) ? 'd' : /^@@/.test(line) ? 'b' : /^\+/.test(line) ? 'ga' : /^-/.test(line) ? 'gd' : /^(diff|index) /.test(line) ? 'd' : ''; if (li) push('', '\n'); push(c, line); });
             return toks;
         }
         let depth = 0;
