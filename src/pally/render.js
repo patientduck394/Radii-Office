@@ -177,7 +177,50 @@
   PL.filterCss = function (f) { return 'brightness(' + (f.br == null ? 100 : f.br) + '%) contrast(' + (f.co == null ? 100 : f.co) + '%) saturate(' + (f.sa == null ? 100 : f.sa) + '%) grayscale(' + (f.gs || 0) + '%) blur(' + (f.bl || 0) + 'px) sepia(' + (f.se || 0) + '%)' + (f.hu ? ' hue-rotate(' + f.hu + 'deg)' : '') + (f.iv ? ' invert(' + f.iv + '%)' : ''); };
   PL.paintBg = function (ctx, pg) { var b = pg.bg || { t: 'solid', c: '#fff' }; ctx.fillStyle = b.t === 'grad' ? fillStyle(ctx, b, pg.w, pg.h) : b.c; ctx.fillRect(0, 0, pg.w, pg.h); };
   // a whole page as a canvas (scale 1 = the page's own pixels); images are loaded first
+  /* safeText: a text element with safe:true keeps its words inside their box. Settings on the element: lines (most lines to show, the rest is cut with ...), fit (shrink the text until it fits the box, down to minsize),
+     valign (top, middle or bottom: where the text sits in the box; text that is too tall spills the other way, so "bottom" lets it go up), grow (down, up or both: the box gets taller instead of spilling) and push (things that
+     would be covered are moved out of the way). Shrinking comes first, then cutting at the line limit, then growing. It works on a copy of the page, so the design itself is never changed. */
+  PL.safeLayout = function (pg) {
+    if (!pg || !pg.els || !pg.els.some(function (e) { return e && e.type === 'text' && e.safe && !e.kd; })) return pg;
+    var cv = document.createElement('canvas'), ctx = cv.getContext('2d'), els = pg.els.slice(), copied = {};
+    function own(i) { if (!copied[i]) { els[i] = Object.assign({}, els[i]); copied[i] = 1; } return els[i]; }
+    var order = []; pg.els.forEach(function (e, i) { if (e && e.type === 'text' && e.safe && !e.kd) order.push(i); });
+    order.sort(function (a, b) { return (pg.els[a].y || 0) - (pg.els[b].y || 0); });
+    order.forEach(function (i) {
+      var e = own(i), txt = e.upper ? String(e.text == null ? '' : e.text).toUpperCase() : String(e.text == null ? '' : e.text);
+      var w = Math.max(1, e.w || 1), boxH = Math.max(1, e.h || 1), size = Math.max(1, e.size || 16), lhk = e.lh || 1.2;
+      var maxL = e.lines > 0 ? Math.floor(e.lines) : 1e9, minS = e.minsize > 0 ? e.minsize : Math.max(6, Math.round(size * 0.4));
+      function setFont(sz) { ctx.font = PL.fontCss({ italic: e.italic, bold: e.bold, size: sz, font: e.font }); if ('letterSpacing' in ctx) ctx.letterSpacing = (e.ls || 0) + 'px'; }
+      function measure(sz) { setFont(sz); var ls = wrap(ctx, txt, w); return { lines: ls, h: ls.length * sz * lhk }; }
+      var m = measure(size);
+      if (e.fit) { while (size > minS && !(m.lines.length <= maxL && m.h <= boxH + 0.5)) { size = Math.max(minS, size - 1); m = measure(size); } }
+      var lines = m.lines;
+      if (lines.length > maxL) {
+        lines = lines.slice(0, maxL);
+        if (e.ellipsis !== false) { setFont(size); var last = lines[maxL - 1].replace(/\s+$/, ''); while (last && ctx.measureText(last + '…').width > w) { var sp = last.lastIndexOf(' '); last = (sp > 0 ? last.slice(0, sp) : last.slice(0, -1)).replace(/\s+$/, ''); } lines[maxL - 1] = last + '…'; }
+      }
+      var lh = size * lhk, need = lines.length * lh, baseY = e.y || 0, baseH = boxH, extra = 0;
+      if (e.grow && need > boxH + 0.5) {
+        extra = need - boxH;
+        if (e.grow === 'up') e.y = baseY - extra; else if (e.grow === 'both') e.y = baseY - extra / 2;
+        boxH = need;
+        if (e.push) {
+          var bx0 = e.x || 0, bx1 = bx0 + w, upShare = e.grow === 'up' ? extra : e.grow === 'both' ? extra / 2 : 0, downShare = e.grow === 'down' ? extra : e.grow === 'both' ? extra / 2 : 0;
+          els.forEach(function (o, j) {
+            if (j === i || !o || o.hidden || o.type === 'adjust') return;
+            var ox0 = o.x || 0, ox1 = ox0 + (o.w || 0); if (Math.min(ox1, bx1) - Math.max(ox0, bx0) <= 0) return;
+            if (downShare && (o.y || 0) >= baseY + baseH - 1) own(j).y = (o.y || 0) + downShare;
+            else if (upShare && (o.y || 0) + (o.h || 0) <= baseY + 1) own(j).y = (o.y || 0) - upShare;
+          });
+        }
+      }
+      var off = e.valign === 'middle' ? (boxH - need) / 2 : e.valign === 'bottom' ? boxH - need : 0;   // too tall for the box? the number is negative and the text spills the other way
+      e.size = size; e.text = lines.join('\n'); e.y = (e.y || 0) + off; e.h = need;
+    });
+    return Object.assign({}, pg, { els: els });
+  };
   PL.renderPage = async function (pg, scale, imgSrc) {
+    pg = PL.safeLayout(pg);
     var cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(pg.w * scale)); cv.height = Math.max(1, Math.round(pg.h * scale));
     var ctx = cv.getContext('2d'); ctx.scale(scale, scale);
     var imgs = {};
