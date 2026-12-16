@@ -113,8 +113,9 @@
         if (t.v === 'try') {
           next(); var body = block(), hs = [], fin = null;
           while (isKw('except')) { next(); var nm2 = null; if (!isOp(':')) { if (peek().t === 'NAME' && toks[p + 1].t === 'OP' && toks[p + 1].v === ':') nm2 = next().v; else { expr(); if (acceptKw('as')) nm2 = next().v; } } hs.push({ name: nm2, b: block() }); }
+          var els = null; if (isKw('else')) { if (!hs.length) err('An else after try needs an except first'); next(); els = block(); }
           if (isKw('finally')) { next(); fin = block(); }
-          if (!hs.length && !fin) err('A try needs an except'); return { t: 'try', body: body, hs: hs, fin: fin, line: line };
+          if (!hs.length && !fin) err('A try needs an except'); return { t: 'try', body: body, hs: hs, els: els, fin: fin, line: line };
         }
       }
       var s = simpleLine(); return s.length === 1 ? s[0] : { t: 'multi', body: s, line: line };
@@ -547,11 +548,15 @@
         case 'raise': { var val = n.v ? ev(n.v, scope) : 'Error'; throw new PSError(val && typeof val === 'object' && 'message' in val ? str(val.message) : str(val), n.line); }
         case 'try': {
           var res = null;
-          try { res = execBlock(n.body, scope); }
-          catch (e) {
-            if (!(e && e.ps) && !(e && e.message !== undefined)) throw e; if (e && e.ps && /ran for too long/.test(e.message)) throw e;
-            if (!n.hs.length) throw e;
-            var h0 = n.hs[0]; if (h0.name) scope.vars[h0.name] = (function () { var d = newDict(); d.message = e.message; return d; })(); res = execBlock(h0.b, scope);
+          try {
+            var finished = false;   // the else block runs only when the try block ended without a problem (and without return or break)
+            try { res = execBlock(n.body, scope); finished = true; }
+            catch (e) {
+              if (!(e && e.ps) && !(e && e.message !== undefined)) throw e; if (e && e.ps && /ran for too long/.test(e.message)) throw e;
+              if (!n.hs.length) throw e;
+              var h0 = n.hs[0]; if (h0.name) scope.vars[h0.name] = (function () { var d = newDict(); d.message = e.message; return d; })(); res = execBlock(h0.b, scope);
+            }
+            if (finished && n.els && !res) res = execBlock(n.els, scope);
           } finally { if (n.fin) { var fr = execBlock(n.fin, scope); if (fr) res = fr; } }
           return res;
         }

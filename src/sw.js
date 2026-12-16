@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '370fb9dd1921';
+const VERSION = '11220c8db0bc';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","62d98ee406"],
@@ -367,7 +367,7 @@ const CORE = [["/","62d98ee406"],
   ["/flowbin/more.js?v=20261216a","0542a09786"],
   ["/flowbin/pally-link.js?v=20261214b","99bb9f29db"],
   ["/flowbin/plugins-flowbin.js?v=20261214b","458833c791"],
-  ["/flowbin/pluginscript.js?v=20261214b","be832c988f"],
+  ["/flowbin/pluginscript.js?v=20261214b","e4ceb13a27"],
   ["/flowbin/privacy.html","281abdc3f6"],
   ["/flowbin/radii-plugins.js?v=20261214b","e839ffc1a1"],
   ["/flowbin/rules.html","bbf5792541"],
@@ -807,9 +807,9 @@ const CORE = [["/","62d98ee406"],
   ["/phosphor/radii-file.js?v=20261214b","8580a05212"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
-  ["/pluginscript.js?v=20261214b","be832c988f"],
-  ["/pluginscript.js?v=20261215a","be832c988f"],
-  ["/plume/Plume.zip","0f8beea288"],
+  ["/pluginscript.js?v=20261214b","e4ceb13a27"],
+  ["/pluginscript.js?v=20261215a","e4ceb13a27"],
+  ["/plume/Plume.zip","a76a6ba5c3"],
   ["/poolside-site.css?v=20261214b","dd16f2faeb"],
   ["/products.html","9f95b76333"],
   ["/radii-calm.js?v=20261214f","b46f3ac404"],
