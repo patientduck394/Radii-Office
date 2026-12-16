@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '5417b30806ec';
+const VERSION = '9547de259de2';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","62d98ee406"],
@@ -800,9 +800,9 @@ const CORE = [["/","62d98ee406"],
   ["/phosphor/styles.css","60a243a650"],
   ["/pluginscript.js?v=20261214b","be832c988f"],
   ["/pluginscript.js?v=20261215a","be832c988f"],
-  ["/plume/Plume.zip","d0c8940efb"],
+  ["/plume/Plume.zip","e68f0e2df5"],
   ["/poolside-site.css?v=20261214b","dd16f2faeb"],
-  ["/products.html","60ac3c7573"],
+  ["/products.html","9f95b76333"],
   ["/radii-calm.js?v=20261214f","b46f3ac404"],
   ["/radii-plugins.js?v=20261214b","6d91a7f319"],
   ["/radii-plugins.js?v=20261215a","6d91a7f319"],
@@ -844,6 +844,16 @@ const CORE = [["/","62d98ee406"],
   ["/tgms/style.css?v=20261214b","6840e0cce8"],
   ["/tgms/tgms.js?v=20261214b","9215cee5fb"],
   ["/tgms/theme.js?v=20261214b","60ea8efe3c"],
+  ["/tidepool/","d3ab27b751"],
+  ["/tidepool/blocks.js?v=20261215a","e4cd34df8b"],
+  ["/tidepool/editor.js?v=20261215a","bc6d848052"],
+  ["/tidepool/favicon.svg","f702343516"],
+  ["/tidepool/index.html","d3ab27b751"],
+  ["/tidepool/library.js?v=20261215a","0251973e48"],
+  ["/tidepool/paint.js?v=20261215a","81d36578c1"],
+  ["/tidepool/runtime.js?v=20261215a","24bf57c8b4"],
+  ["/tidepool/stage.js?v=20261215a","5ef315b9f2"],
+  ["/tidepool/tidepool.css?v=20261215a","f60446d49c"],
   ["/tips.js?v=20261214b","a618c7461a"],
   ["/trigger/","25704a4511"],
   ["/trigger/app.js?v=20261214b","57740caa87"],
