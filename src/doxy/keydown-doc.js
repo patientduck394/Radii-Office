@@ -422,6 +422,125 @@
     const BL_MARK = (el) => { for (const k in BL_CLS) if (BL_CLS[k] && el.classList && el.classList.contains(BL_CLS[k])) return k; return '*'; };
         /* ``` code blocks: ```lang{style lines|Title} ... ``` (style = terminal mac dark paper blueprint neon ember gel diff) */
     const CODE_STYLES = ['terminal', 'mac', 'dark', 'paper', 'blueprint', 'neon', 'ember', 'gel', 'diff'];
+    // ---- syntax colors for ```lang code blocks: one small scanner with a few language tables (written for Keydown, no outside code) ----
+    const kdWords = (s) => { const o = Object.create(null); s.split(' ').forEach((w) => { if (w) o[w] = 1; }); return o; };
+    const KD_C_LIKE = { line: ['//'], block: ['/*', '*/'], str: '"\'', fn: true };
+    const KD_LANGS = (function () {
+        const L = {};
+        const jsKw = kdWords('break case catch class const continue debugger default delete do else export extends finally for function if import in instanceof new return super switch this throw try typeof var let void while with yield async await of static get set from as enum interface type implements namespace declare public private protected readonly abstract');
+        const jsB = kdWords('true false null undefined NaN Infinity console window document Math JSON Promise Array Object String Number Boolean Map Set Date Error RegExp Symbol require module exports process string number boolean any unknown never void');
+        L.js = Object.assign({}, KD_C_LIKE, { str: '"\'`', kw: jsKw, bi: jsB, num: true });
+        const py = { line: ['#'], str: '"\'', triple: true, kw: kdWords('def return if elif else while for in break continue pass and or not is lambda try except finally raise global nonlocal class import from as with yield async await del assert match case'), bi: kdWords('True False None self cls print len range str int float bool list dict set tuple type isinstance enumerate zip map filter sum min max abs round sorted reversed open super input any all'), at: true, fn: true, num: true };
+        L.python = py;
+        L.c = Object.assign({}, KD_C_LIKE, { kw: kdWords('auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while class namespace template typename using new delete public private protected virtual override try catch throw bool final constexpr nullptr this operator explicit friend mutable'), bi: kdWords('true false NULL nullptr std string vector map size_t uint8_t uint32_t int32_t int64_t'), num: true, meta: '#' });
+        L.java = Object.assign({}, KD_C_LIKE, { kw: kdWords('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while var record sealed permits'), bi: kdWords('true false null String Integer Long Double Boolean List Map Set Object System'), at: true, num: true });
+        L.csharp = Object.assign({}, KD_C_LIKE, { kw: kdWords('abstract as base bool break byte case catch char checked class const continue decimal default delegate do double else enum event explicit extern finally fixed float for foreach goto if implicit in int interface internal is lock long namespace new object operator out override params private protected public readonly ref return sbyte sealed short sizeof stackalloc static string struct switch this throw try typeof uint ulong unchecked unsafe ushort using var virtual void volatile while async await record init get set'), bi: kdWords('true false null Console List Dictionary String Task'), num: true, str: '"\'' });
+        L.go = Object.assign({}, KD_C_LIKE, { str: '"\'`', kw: kdWords('break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var'), bi: kdWords('true false nil iota string int int8 int16 int32 int64 uint uint8 uint32 uint64 float32 float64 bool byte rune error any make new len cap append copy delete panic recover fmt'), num: true });
+        L.rust = Object.assign({}, KD_C_LIKE, { kw: kdWords('as async await break const continue crate dyn else enum extern fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait type unsafe use where while'), bi: kdWords('true false None Some Ok Err String Vec Option Result Box i8 i16 i32 i64 u8 u16 u32 u64 usize isize f32 f64 bool str char println vec'), at: true, num: true });
+        L.kotlin = Object.assign({}, KD_C_LIKE, { kw: kdWords('as break class continue do else for fun if in interface is null object package return super this throw try typealias val var when while by catch constructor delegate dynamic field file finally get import init param property receiver set setparam value where abstract actual annotation companion const crossinline data enum expect external final infix inline inner internal lateinit noinline open operator out override private protected public reified sealed suspend tailrec vararg'), bi: kdWords('true false null String Int Long Double Boolean List Map Set Unit Any'), at: true, num: true });
+        L.swift = Object.assign({}, KD_C_LIKE, { kw: kdWords('associatedtype class deinit enum extension fileprivate func import init inout internal let open operator private precedencegroup protocol public rethrows static struct subscript typealias var break case catch continue default defer do else fallthrough for guard if in repeat return throw switch where while as Any await is nil self Self super throws try async actor'), bi: kdWords('true false nil String Int Double Bool Array Dictionary Set Optional'), at: true, num: true });
+        L.php = Object.assign({}, KD_C_LIKE, { line: ['//', '#'], kw: kdWords('abstract and array as break callable case catch class clone const continue declare default do echo else elseif empty enddeclare endfor endforeach endif endswitch endwhile extends final finally fn for foreach function global goto if implements include include_once instanceof insteadof interface isset list match namespace new or print private protected public readonly require require_once return static switch throw trait try unset use var while xor yield'), bi: kdWords('true false null TRUE FALSE NULL self parent'), dollar: true, num: true });
+        L.ruby = { line: ['#'], str: '"\'', kw: kdWords('alias and begin break case class def defined? do else elsif end ensure for if in module next nil not or redo rescue retry return self super then undef unless until when while yield'), bi: kdWords('true false nil puts print require attr_accessor attr_reader attr_writer'), fn: true, num: true };
+        L.sql = { line: ['--'], block: ['/*', '*/'], str: '\'"', ci: true, kw: kdWords('select from where and or not in is null as join inner left right full outer cross on group by order having limit offset insert into values update set delete create table drop alter add column index view primary key foreign references unique default constraint distinct union all case when then else end exists between like ilike asc desc with returning truncate begin commit rollback if'), bi: kdWords('count sum avg min max coalesce now date int integer text varchar char boolean bool float real numeric timestamp serial true false'), num: true, fn: true };
+        L.bash = { line: ['#'], str: '"\'`', kw: kdWords('if then else elif fi for while until do done case esac in function select time return exit break continue local export readonly declare unset source alias set shift trap'), bi: kdWords('echo cd ls cat grep sed awk curl wget git npm node python pip sudo rm mv cp mkdir touch chmod chown tar head tail sort uniq find xargs kill ps docker make true false'), dollar: true, num: true, flag: true };
+        L.json = { json: true, str: '"', kw: kdWords('true false null'), num: true };
+        L.yaml = { yaml: true, line: ['#'], str: '"\'', kw: kdWords('true false null yes no on off'), num: true };
+        L.toml = { yaml: true, line: ['#'], str: '"\'', kw: kdWords('true false'), num: true };
+        L.css = { css: true, block: ['/*', '*/'], str: '"\'' };
+        L.html = { html: true };
+        L.diff = { diff: true };
+        return L;
+    })();
+    const KD_ALIAS = { js: 'js', javascript: 'js', jsx: 'js', ts: 'js', typescript: 'js', tsx: 'js', mjs: 'js', cjs: 'js', node: 'js', json: 'json', jsonc: 'json', json5: 'json', py: 'python', python: 'python', python3: 'python', py3: 'python', c: 'c', h: 'c', cpp: 'c', 'c++': 'c', cc: 'c', hpp: 'c', cxx: 'c', objc: 'c', java: 'java', cs: 'csharp', csharp: 'csharp', 'c#': 'csharp', go: 'go', golang: 'go', rs: 'rust', rust: 'rust', kt: 'kotlin', kotlin: 'kotlin', swift: 'swift', php: 'php', rb: 'ruby', ruby: 'ruby', sql: 'sql', mysql: 'sql', postgres: 'sql', postgresql: 'sql', sqlite: 'sql', sh: 'bash', bash: 'bash', zsh: 'bash', shell: 'bash', console: 'bash', fish: 'bash', yaml: 'yaml', yml: 'yaml', toml: 'toml', ini: 'toml', css: 'css', scss: 'css', less: 'css', html: 'html', xml: 'html', svg: 'html', htm: 'html', vue: 'html', diff: 'diff', patch: 'diff' };
+    function kdTokens(L, src) {
+        const toks = []; let i = 0; const n = src.length;
+        const push = (c, t) => { if (!t) return; const last = toks[toks.length - 1]; if (last && last[0] === c) last[1] += t; else toks.push([c, t]); };
+        const idStart = /[A-Za-z_$À-￿]/, idChar = /[\w$À-￿-]/;
+        const nextNonSpace = (j) => { while (j < n && (src[j] === ' ' || src[j] === '\t')) j++; return src[j]; };
+        const atLineStart = (j) => { let k = j - 1; while (k >= 0 && (src[k] === ' ' || src[k] === '\t' || src[k] === '-')) k--; return k < 0 || src[k] === '\n'; };
+        if (L.html) {
+            while (i < n) {
+                if (src.startsWith('<!--', i)) { let e = src.indexOf('-->', i + 4); e = e < 0 ? n : e + 3; push('c', src.slice(i, e)); i = e; continue; }
+                if (src[i] === '<' && /[A-Za-z\/!?]/.test(src[i + 1] || '')) {
+                    let j = i + 1; if (src[j] === '/' || src[j] === '!' || src[j] === '?') j++;
+                    push('', src.slice(i, j)); i = j; let k = i; while (k < n && /[\w:.-]/.test(src[k])) k++; push('t', src.slice(i, k)); i = k;
+                    while (i < n && src[i] !== '>') {
+                        const ch = src[i];
+                        if (ch === '"' || ch === "'") { let e = src.indexOf(ch, i + 1); e = e < 0 ? n : e + 1; push('s', src.slice(i, e)); i = e; }
+                        else if (/[A-Za-z_:@]/.test(ch)) { let e = i; while (e < n && /[\w:.@-]/.test(src[e])) e++; push('p', src.slice(i, e)); i = e; }
+                        else { push('', ch); i++; }
+                    }
+                    if (i < n) { push('', '>'); i++; }
+                    continue;
+                }
+                if (src[i] === '&' ) { const m = /^&#?\w+;/.exec(src.slice(i, i + 12)); if (m) { push('n', m[0]); i += m[0].length; continue; } }
+                push('', src[i]); i++;
+            }
+            return toks;
+        }
+        if (L.diff) {
+            for (const line of src.split('\n')) { const c = /^(\+\+\+|---)/.test(line) ? 'd' : /^@@/.test(line) ? 'b' : /^\+/.test(line) ? 'ga' : /^-/.test(line) ? 'gd' : /^(diff|index) /.test(line) ? 'd' : ''; push(c, line); push('', '\n'); }
+            if (toks.length) { const last = toks[toks.length - 1]; if (last[1] === '\n') toks.pop(); }
+            return toks;
+        }
+        let depth = 0;
+        while (i < n) {
+            const ch = src[i];
+            if (ch === '\n' || ch === ' ' || ch === '\t' || ch === '\r') { push('', ch); i++; continue; }
+            if (L.line) { let hit = null; for (const s of L.line) if (src.startsWith(s, i)) { hit = s; break; } if (hit && !(L.meta && false)) { let e = src.indexOf('\n', i); if (e < 0) e = n; push('c', src.slice(i, e)); i = e; continue; } }
+            if (L.block && src.startsWith(L.block[0], i)) { let e = src.indexOf(L.block[1], i + L.block[0].length); e = e < 0 ? n : e + L.block[1].length; push('c', src.slice(i, e)); i = e; continue; }
+            if (L.meta && ch === L.meta && atLineStart(i) ) { let e = src.indexOf('\n', i); if (e < 0) e = n; push('d', src.slice(i, e)); i = e; continue; }
+            if (L.triple && (src.startsWith('"""', i) || src.startsWith("'''", i))) { const q = src.slice(i, i + 3); let e = src.indexOf(q, i + 3); e = e < 0 ? n : e + 3; push('s', src.slice(i, e)); i = e; continue; }
+            if (L.str && L.str.indexOf(ch) >= 0) {
+                let j = i + 1; const multi = ch === '`';
+                while (j < n && src[j] !== ch) { if (src[j] === '\\') j++; else if (src[j] === '\n' && !multi) break; j++; }
+                if (j < n && src[j] === ch) j++;
+                const text = src.slice(i, j);
+                let c = 's'; if ((L.json || L.yaml) && ch === '"' && nextNonSpace(j) === ':') c = 'p';
+                push(c, text); i = j; continue;
+            }
+            if (L.css) {
+                if (ch === '{') { depth++; push('', ch); i++; continue; }
+                if (ch === '}') { depth = Math.max(0, depth - 1); push('', ch); i++; continue; }
+                if (ch === '@') { const m = /^@[\w-]+/.exec(src.slice(i, i + 40)); if (m) { push('k', m[0]); i += m[0].length; continue; } }
+                if (ch === '#') { const m = /^#[0-9a-fA-F]{3,8}\b/.exec(src.slice(i, i + 12)); if (m && depth > 0) { push('n', m[0]); i += m[0].length; continue; } }
+                if (depth === 0 && (ch === '.' || ch === '#') && /[A-Za-z_-]/.test(src[i + 1] || '')) { let e = i + 1; while (e < n && idChar.test(src[e])) e++; push('f', src.slice(i, e)); i = e; continue; }
+                const nm = /^-?\d*\.?\d+(?:px|em|rem|%|vh|vw|vmin|vmax|s|ms|deg|fr|ch|pt)?/.exec(src.slice(i, i + 24));
+                if (nm && nm[0] && (/\d/.test(ch) || (ch === '-' || ch === '.') && /\d/.test(src[i + 1] || '')) && depth > 0) { push('n', nm[0]); i += nm[0].length; continue; }
+                if (idStart.test(ch) || ch === '-') { let e = i + 1; while (e < n && idChar.test(src[e])) e++; const w = src.slice(i, e); if (depth > 0 && nextNonSpace(e) === ':') push('p', w); else if (depth === 0) push('b', w); else push('', w); i = e; continue; }
+                push('', ch); i++; continue;
+            }
+            if (L.dollar && ch === '$') { const m = /^\$(?:\{[^}]*\}|[A-Za-z_]\w*|[0-9@#?*!$-])/.exec(src.slice(i, i + 60)); if (m) { push('b', m[0]); i += m[0].length; continue; } }
+            if (L.at && ch === '@' && /[A-Za-z_]/.test(src[i + 1] || '')) { let e = i + 1; while (e < n && /[\w.]/.test(src[e])) e++; push('d', src.slice(i, e)); i = e; continue; }
+            if (L.flag && ch === '-' && /[A-Za-z-]/.test(src[i + 1] || '') && /[\s]/.test(src[i - 1] || ' ')) { let e = i + 1; while (e < n && /[\w-]/.test(src[e])) e++; push('p', src.slice(i, e)); i = e; continue; }
+            if (L.num && /\d/.test(ch) && !(i > 0 && /[\w$]/.test(src[i - 1]))) { const m = /^(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\d[\d_]*\.?\d*(?:[eE][+-]?\d+)?)/.exec(src.slice(i, i + 40)); if (m) { push('n', m[0]); i += m[0].length; continue; } }
+            if (idStart.test(ch)) {
+                let e = i + 1; while (e < n && /[\w$À-￿]/.test(src[e])) e++;
+                if (L.sql && false) e = e;
+                const w = src.slice(i, e), key = L.ci ? w.toLowerCase() : w;
+                if (L.yaml && !L.kw[key] && nextNonSpace(e) === ':' && atLineStart(i)) { push('p', w); i = e; continue; }
+                if (L.kw && L.kw[key] === 1) push((L.json || L.yaml || (L.bi && L.bi[key])) && /^(true|false|null|yes|no|on|off)$/.test(key) ? 'n' : 'k', w);
+                else if (L.bi && L.bi[key] === 1) push('b', w);
+                else if (L.fn && nextNonSpace(e) === '(') push('f', w);
+                else push('', w);
+                i = e; continue;
+            }
+            push('', ch); i++;
+        }
+        return toks;
+    }
+    // the colored HTML of each line of a block (null when the language is not known)
+    function kdHighlightLines(lang, src) {
+        const key = KD_ALIAS[String(lang || '').toLowerCase()]; if (!key || src.length > 30000) return null;
+        const L = KD_LANGS[key]; if (!L) return null;
+        let toks; try { toks = kdTokens(L, src); } catch (e) { return null; }
+        const lines = ['']; 
+        for (const [c, t] of toks) {
+            const parts = t.split('\n');
+            parts.forEach((part, pi) => { if (pi > 0) lines.push(''); if (part) lines[lines.length - 1] += c ? '<span class="kd-t-' + c + '">' + esc(part) + '</span>' : esc(part); });
+        }
+        return lines;
+    }
     // ```botscript (also bs, pluginscript, bot): BotScript colors, drawn by Keydown's own little tokenizer
     const BS_KW = { def: 1, 'return': 1, 'if': 1, elif: 1, 'else': 1, 'while': 1, 'for': 1, 'in': 1, 'break': 1, 'continue': 1, pass: 1, and: 1, or: 1, not: 1, is: 1, lambda: 1, 'try': 1, except: 1, finally: 1, raise: 1, global: 1 };
     const BS_FN = {}; ('send reply edit delete react unreact pin unpin mention timeout untimeout kick ban warn store_get store_set store_remove store_keys store_add random randint choice shuffle now today timestamp log tr cmd on new_design load_design my_design save_design send_design psend set_name set_bio set_status set_color set_avatar print len range str int float bool list dict sum min max abs round sorted reversed enumerate zip map filter any all type isinstance respond emit').split(' ').forEach((w) => { BS_FN[w] = 1; });
@@ -457,7 +576,8 @@
         const lines = words.indexOf('lines') !== -1, title = parts.slice(1).join('|').trim();
         const diff = style === 'diff';
         const botLang = /^(botscript|bs|pluginscript|bot)$/i.test(m[1] || '');
-        const rows = body.map((l) => '<span class="kd-ln' + (diff ? (/^\+/.test(l) ? ' kd-ln-add' : /^-/.test(l) ? ' kd-ln-del' : '') : '') + '">' + (botLang ? kdBotHl(l) : esc(l)) + '</span>').join('\n');
+        const hlLines = botLang ? null : kdHighlightLines(m[1], raw);
+        const rows = body.map((l, li) => '<span class="kd-ln' + (diff ? (/^\+/.test(l) ? ' kd-ln-add' : /^-/.test(l) ? ' kd-ln-del' : '') : '') + '">' + (botLang ? kdBotHl(l) : (hlLines && hlLines.length === body.length ? hlLines[li] : esc(l))) + '</span>').join('\n');
         return '<pre class="kd-cb' + (style ? ' kd-cb-' + style : '') + (lines ? ' kd-cb-lines' : '') + '" data-kd-info="' + esc(info.trim()) + '"' + (title ? ' data-title="' + esc(title) + '"' : '') + (m[1] ? ' data-lang="' + esc(m[1]) + '"' : '') + '><code>' + rows + '</code></pre>';
     }
 
