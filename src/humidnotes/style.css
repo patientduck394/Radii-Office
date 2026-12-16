@@ -175,3 +175,8 @@ body, .top, .shelf, .page, .src textarea { transition: background-color .35s eas
 @keyframes saved { 0% { opacity: 0; color: var(--hi); } 15% { opacity: 1; color: var(--hi); } 100% { opacity: .75; color: var(--mute); } }
 
 .s-mod { color: #ffd23d; font-weight: 700; background: rgba(255, 210, 61, .12); border-radius: 3px; }
+
+/* `code` gets a real code style (a tinted chip with an accent edge), not just a monospace font. Styled ones (kd-ic-*, kd-cb-*) keep their own looks. */
+.read .kd-out code:not([class]) { font: .88em var(--mono); color: var(--hi); background: color-mix(in srgb, var(--hi) 13%, transparent); border: 1px solid color-mix(in srgb, var(--hi) 34%, transparent); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; margin: 0 1px; white-space: break-spaces; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.read .kd-out pre:not([class]) { position: relative; margin: 14px 0; padding: 14px 18px 14px 20px; background: color-mix(in srgb, var(--ink) 7%, transparent); border: 1px solid var(--rule); border-left: 4px solid var(--hi); border-radius: 4px 10px 10px 4px; overflow: auto; line-height: 1.6; tab-size: 2; }
+.read .kd-out pre:not([class]) code:not([class]) { font: .9em var(--mono); color: var(--ink); background: none; border: 0; padding: 0; margin: 0; white-space: pre; }

@@ -110,7 +110,7 @@
             const id = c.key.split(':')[1];
             if (c.kind === 'p') { if (c.deleted) FB.emit('page-delete', id); else FB.emit('page-edit', id); FB.emit('page-new', id); FB.emit('remote-page', id); }
             else if (c.kind === 'r') dbs.add(id);
-            else if (c.kind === 'f') FB.emit('file', id); else if (c.kind === 'w') FB.emit('workflow', id); else if (c.kind === 'c') FB.emit('comment', (FB.ws().comments[id] || {}).page);
+            else if (c.kind === 's') FB.emit('settings'); else if (c.kind === 'f') FB.emit('file', id); else if (c.kind === 'w') FB.emit('workflow', id); else if (c.kind === 'c') FB.emit('comment', (FB.ws().comments[id] || {}).page);
         }
         for (const d of dbs) FB.emit('db-rows', d);
     }

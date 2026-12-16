@@ -23,7 +23,7 @@
         return ws;
     }
     function flush() {
-        clearTimeout(saveT); if (FB.suppressSave) return;
+        clearTimeout(saveT); if (FB.suppressSave || !ws) return;   // a page closed before the workspace loaded must not write an empty one over the saved copy
         try { localStorage.setItem(KEY, JSON.stringify(ws)); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* fine */ } }
         catch (e) { emit('quota', e); }
     }
