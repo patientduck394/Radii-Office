@@ -74,7 +74,7 @@
     // ---------- your apps' documents, through the read-only documents bridge (docs-bridge.html on radii-office.com) ----------
     const Bridge = (() => {
         let frame = null, ready = null, seq = 0, origin = ''; const pend = new Map();
-        const url = () => root.RADII_DOCS_BRIDGE || (/^(localhost|127\.0\.0\.1)$|(^|\.)radii-office\.(com|pages\.dev)$/.test(location.hostname) ? location.origin + '/docs-bridge.html' : 'https://radii-office.com/docs-bridge.html');
+        const url = () => root.RADII_DOCS_BRIDGE || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin + '/docs-bridge.html' : /(^|\.)radii-office\.(com|pages\.dev)$/.test(location.hostname) && !/^flowbin\./.test(location.hostname) ? location.origin + '/docs-bridge' : 'https://radii-office.com/docs-bridge');   // the clean address: the .html one redirects, and the redirect would lose the frame rule
         function open() {
             if (ready) return ready;
             ready = new Promise((ok, no) => {

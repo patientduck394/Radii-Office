@@ -16,6 +16,9 @@
 /docs-bridge.html
   ! Content-Security-Policy
   Content-Security-Policy: frame-ancestors 'self' https://flowbin.radii-office.com; base-uri 'none'; object-src 'none'
+/docs-bridge
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'self' https://flowbin.radii-office.com; base-uri 'none'; object-src 'none'
 
 # Lib's files: Phosphor and other Radii apps fetch his writing model from here
 /lib/*.json
