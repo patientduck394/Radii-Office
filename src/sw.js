@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '19fa3c85bca6';
+const VERSION = 'ad106b586051';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","c2873c0022"],
@@ -714,14 +714,14 @@ const CORE = [["/","c2873c0022"],
   ["/overshare-link.js?v=20261214b","c52ac1ef73"],
   ["/palette/","982f25b00b"],
   ["/palette/index.html","982f25b00b"],
-  ["/pally/","edac0dda0e"],
+  ["/pally/","939cf2607e"],
   ["/pally/adjust.js?v=20261214b","6977271611"],
   ["/pally/adjust.js?v=20261215a","6977271611"],
   ["/pally/affinity.js?v=20261214f","af59e48ce6"],
   ["/pally/app.js?v=20261216a","0ff7ab6069"],
   ["/pally/apple-touch-icon.png","085b445072"],
   ["/pally/bgremove.js?v=20261215a","f4730ed5d3"],
-  ["/pally/boolean.js?v=20261217a","421c29773e"],
+  ["/pally/boolean.js?v=20261217b","05f759ca34"],
   ["/pally/bun-white.svg","94b62dfbd3"],
   ["/pally/camera.js?v=20261215a","43e53bb020"],
   ["/pally/chip.js?v=20261214b","8ad3a2006d"],
@@ -739,7 +739,7 @@ const CORE = [["/","c2873c0022"],
   ["/pally/figma.js?v=20261215a","b1fcb3d6d1"],
   ["/pally/fx.js?v=20261214b","76acf94959"],
   ["/pally/fx.js?v=20261215a","76acf94959"],
-  ["/pally/index.html","edac0dda0e"],
+  ["/pally/index.html","939cf2607e"],
   ["/pally/inspector.js?v=20261215a","c1767bba7d"],
   ["/pally/isolate.js?v=20261214b","cba12317ba"],
   ["/pally/isolate.js?v=20261215a","cba12317ba"],
@@ -809,7 +809,7 @@ const CORE = [["/","c2873c0022"],
   ["/phosphor/styles.css","60a243a650"],
   ["/pluginscript.js?v=20261214b","e4ceb13a27"],
   ["/pluginscript.js?v=20261215a","e4ceb13a27"],
-  ["/plume/Plume.zip","626cb76e78"],
+  ["/plume/Plume.zip","c9cdfeeba6"],
   ["/poolside-site.css?v=20261214b","dd16f2faeb"],
   ["/products.html","9f95b76333"],
   ["/radii-calm.js?v=20261214f","b46f3ac404"],

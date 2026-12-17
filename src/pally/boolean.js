@@ -107,10 +107,87 @@
     var c = clone(e); if (c.shape !== 'compound' && (!window.PallyNode || !PallyNode.toPath(c))) return null;
     /* the offset math can come back empty for one way of thinning the points and work for another (a smooth arch with a thick stroke did), so a few ways are tried */
     var tries = [0.08, 0, 0.2, 0.5, 1];
+    /* a line that comes close to itself (the middle bar of a B touches its spine) is widened piece by piece and joined, which keeps every hole; other lines use the faster offset */
+    var lines = strokeLines(e, c, 0.3);
+    /* dashes that overlap each other (a dash that runs across where a closed line starts) would leave holes if they were just laid on top of each other, so they are joined the same way */
+    if (lines && (touchesItself(lines, e.sw) || (lines.length > 1 && e.dash))) { var u = strokeUnion(lines, e.sw / 2); if (u) return u; }
     for (var ti = 0; ti < tries.length; ti++) { var got = strokeLoopsAt(e, c, tries[ti]); if (got === false) return null; if (got) return got; }
     return null;
   }
-  /* returns the loops, null when this thinning gave nothing, false when the line is too big to try at all */
+  function strokeLines(e, c, tol) {
+    var lines = [];
+    (c.shape === 'compound' && c.subs ? c.subs.map(function (pn) { return Object.assign(clone(c), { shape: 'path', pn: pn, open: false }); }) : [c]).forEach(function (t) {
+      var f = flat(t), pts = tol ? thin(f.pts, tol) : f.pts.slice(); if (f.closed && pts.length > 2) pts = pts.concat([pts[0]]); if (pts.length < 2) return;
+      (e.dash && PL.dashArr ? dashed(pts, PL.dashArr(e)) : [pts]).forEach(function (l) { lines.push(l); });
+    });
+    return lines;
+  }
+  /* true when two parts of the line that are far apart along it come closer than the stroke is wide */
+  function touchesItself(lines, sw) {
+    var total = lines.reduce(function (n, l) { return n + l.length; }, 0); if (total > 1500) return false;
+    for (var li = 0; li < lines.length; li++) {
+      var l = lines[li], acc = [0]; for (var i = 1; i < l.length; i++) acc.push(acc[i - 1] + Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]));
+      for (var a = 0; a < l.length; a++) for (var b = a + 2; b < l.length; b++) if (acc[b] - acc[a] > sw * 2.5 && Math.hypot(l[a][0] - l[b][0], l[a][1] - l[b][1]) < sw * 0.95) return true;
+    }
+    return false;
+  }
+  /* the stroke as a picture of distances: every cell of a fine grid knows how far it is from the line, and the edge of the stroke is traced where that distance equals half the width
+     (marching squares). Holes come out by themselves, however the line crosses or touches itself. */
+  function strokeUnion(lines, r) {
+    var x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; lines.forEach(function (l) { l.forEach(function (p) { x1 = Math.min(x1, p[0]); y1 = Math.min(y1, p[1]); x2 = Math.max(x2, p[0]); y2 = Math.max(y2, p[1]); }); });
+    var step = Math.max(0.3, (Math.max(x2 - x1, y2 - y1) + 2 * r) / 1300), pad = r + step * 3, ox = x1 - pad, oy = y1 - pad;
+    var nx = Math.ceil((x2 - x1 + 2 * pad) / step) + 1, ny = Math.ceil((y2 - y1 + 2 * pad) / step) + 1; if (nx * ny > 2200000) return null;
+    var F = new Float32Array(nx * ny).fill(r * 4);
+    lines.forEach(function (l) {
+      for (var i = 0; i + 1 < l.length; i++) {
+        var a = l[i], b = l[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, reach = r + step * 2;
+        var i0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - reach - ox) / step)), i1 = Math.min(nx - 1, Math.ceil((Math.max(a[0], b[0]) + reach - ox) / step));
+        var j0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - reach - oy) / step)), j1 = Math.min(ny - 1, Math.ceil((Math.max(a[1], b[1]) + reach - oy) / step));
+        for (var j = j0; j <= j1; j++) for (var k = i0; k <= i1; k++) {
+          var px = ox + k * step, py = oy + j * step, t = l2 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l2)) : 0, d = Math.hypot(px - a[0] - dx * t, py - a[1] - dy * t);
+          if (d < F[j * nx + k]) F[j * nx + k] = d;
+        }
+      }
+    });
+    var V = function (i, j) { return F[j * nx + i] - r; };
+    var pts = {}, adj = {};
+    var cross = function (kind, i, j) {   /* where the edge of a cell is crossed: kind h = from (i,j) to (i+1,j), v = from (i,j) to (i,j+1) */
+      var key = kind + i + ',' + j; if (pts[key]) return key;
+      var i2 = kind === 'h' ? i + 1 : i, j2 = kind === 'h' ? j : j + 1, va = V(i, j), vb = V(i2, j2), t = va / (va - vb);
+      pts[key] = [ox + (i + (i2 - i) * t) * step, oy + (j + (j2 - j) * t) * step]; return key;
+    };
+    var link = function (a, b) { (adj[a] = adj[a] || []).push(b); (adj[b] = adj[b] || []).push(a); };
+    for (var j = 0; j + 1 < ny; j++) for (var i = 0; i + 1 < nx; i++) {
+      var tl = V(i, j), tr = V(i + 1, j), br = V(i + 1, j + 1), bl = V(i, j + 1), ins = [tl < 0, tr < 0, br < 0, bl < 0];
+      if (ins[0] === ins[1] && ins[1] === ins[2] && ins[2] === ins[3]) continue;
+      var e = [];   /* crossings around the cell: top, right, bottom, left */
+      if (ins[0] !== ins[1]) e.push(['t', cross('h', i, j)]); if (ins[1] !== ins[2]) e.push(['r', cross('v', i + 1, j)]); if (ins[3] !== ins[2]) e.push(['b', cross('h', i, j + 1)]); if (ins[0] !== ins[3]) e.push(['l', cross('v', i, j)]);
+      if (e.length === 2) link(e[0][1], e[1][1]);
+      else if (e.length === 4) {
+        var mid = (tl + tr + br + bl) / 4 < 0, T = e[0][1], R = e[1][1], B = e[2][1], L = e[3][1];
+        if (mid === ins[0]) { link(T, L); link(R, B); } else { link(T, R); link(L, B); }
+      }
+    }
+    var seen = {}, loops = [];
+    Object.keys(adj).forEach(function (k0) {
+      if (seen[k0]) return; var loop = [], cur = k0, prev = null, guard = 0;
+      while (cur && !seen[cur] && guard++ < 400000) { seen[cur] = 1; loop.push(pts[cur]); var nb = adj[cur], nx2 = null; for (var q = 0; q < nb.length; q++) if (nb[q] !== prev && !seen[nb[q]]) { nx2 = nb[q]; break; } prev = cur; cur = nx2; }
+      if (loop.length > 3) loops.push(rdp(loop, Math.max(0.12, step * 0.45)));
+    });
+    return loops.filter(function (lp) { return lp.length > 2; });
+  }
+  /* fewer points on a closed loop, keeping it within tol of the original */
+  function rdp(loop, tol) {
+    var n = loop.length, far = 0, fd = -1; for (var i = 1; i < n; i++) { var d = Math.hypot(loop[i][0] - loop[0][0], loop[i][1] - loop[0][1]); if (d > fd) { fd = d; far = i; } }
+    var part = function (a, b) {   /* points from index a to b (inclusive), simplified */
+      var seg = []; for (var i = a; i <= b; i++) seg.push(loop[i % n]); var keep = new Array(seg.length).fill(false); keep[0] = keep[seg.length - 1] = true; var st = [[0, seg.length - 1]];
+      while (st.length) { var q = st.pop(), s = q[0], e = q[1], mx = 0, mi = -1; for (var k = s + 1; k < e; k++) { var d2 = segD(seg[k], seg[s], seg[e]); if (d2 > mx) { mx = d2; mi = k; } } if (mi >= 0 && mx > tol) { keep[mi] = true; st.push([s, mi], [mi, e]); } }
+      return seg.filter(function (_, k) { return keep[k]; });
+    };
+    var A = part(0, far), B = part(far, n);
+    return A.slice(0, -1).concat(B.slice(0, -1));
+  }
+  function segD(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy; if (!l2) return Math.hypot(p[0] - a[0], p[1] - a[1]); var t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t); }
   function strokeLoopsAt(e, c, tol) {
     var lines = [];
     (c.shape === 'compound' && c.subs ? c.subs.map(function (pn) { return Object.assign(clone(c), { shape: 'path', pn: pn, open: false }); }) : [c]).forEach(function (t) {
@@ -122,7 +199,12 @@
     var total = lines.reduce(function (n, l) { return n + l.length; }, 0); if (total > 6000) return false;
     lines.forEach(function (l) {
       var shut = l.length > 3 && Math.hypot(l[0][0] - l[l.length - 1][0], l[0][1] - l[l.length - 1][1]) < 1e-6;
-      if (shut) { var ring = l.slice(0, -1); take(window.PallyOffset._points(ring, true, r, 'round', true)); take(window.PallyOffset._points(ring, true, -r, 'round', true)); }
+      if (shut) {
+        /* a closed line that touches or crosses itself (the middle of a B) has no clean "inside", so it is widened like an open line that comes back to its start; that keeps every hole */
+        var whole = window.PallyOffset._points(l, false, r, 'round', true);
+        if (whole && whole.length) take(whole);
+        else { var ring = l.slice(0, -1); take(window.PallyOffset._points(ring, true, r, 'round', true)); take(window.PallyOffset._points(ring, true, -r, 'round', true)); }
+      }
       else take(window.PallyOffset._points(l, false, r, 'round', true));
     });
     return loops.length ? loops : null;
@@ -252,7 +334,7 @@
   PL.SHAPES.compound = { name: 'Combined path', evenodd: true, d: function (w, h, r, e) { return ((e && e.subs) || []).map(function (pn) { return PL.pathD(pn, true, w, h); }).join(''); } };
   /* returns the new element or null when a shape cannot be turned into an outline (then the old picture way is used) */
   window.PallyBool = {
-    run: run, loopsOf: loopsOf, strokeOnly: strokeOnly, nodes: nodes,
+    run: run, loopsOf: loopsOf, strokeOnly: strokeOnly, nodes: nodes, _stroke: { lines: strokeLines, touches: touchesItself, union: strokeUnion },
     /* the stroke of a line or outline becomes a filled shape */
     outline: function (e) { if (!(e.sw > 0 && e.stroke) || !window.PallyOffset) return null; var loops = strokeLoops(e); if (!loops) return null; loops = loops.map(curves); var ne = clone(e); ne.id = PL.uid(); ne.fill = e.stroke; ne.sw = 0; delete ne.dash; write(ne, loops); return ne; },
     apply: function (op, els) {
