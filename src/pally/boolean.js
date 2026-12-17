@@ -331,7 +331,18 @@
     e.x = x1; e.y = y1; e.w = w; e.h = h; e.rot = 0; e.flipX = false; e.flipY = false; e.open = false; e.radius = 0;
     if (loops.length === 1) { e.shape = 'path'; e.pn = mk(loops[0]); delete e.subs; } else { e.shape = 'compound'; e.subs = loops.map(mk); delete e.pn; }
   }
-  PL.SHAPES.compound = { name: 'Combined path', evenodd: true, d: function (w, h, r, e) { return ((e && e.subs) || []).map(function (pn) { return PL.pathD(pn, true, w, h); }).join(''); } };
+  /* holes must run the opposite way round to the outline around them: the page does not care (it fills "every other layer"), but font tools such as Glyphr Studio only cut a hole
+     where the direction is opposite. So loops are written outline-clockwise and hole-counterclockwise, however deep they sit in each other. */
+  function reversePn(pn) { var o = []; for (var i = pn.length - 1; i >= 0; i--) { var n = pn[i]; o.push([n[0], n[1], -(n[4] || 0), -(n[5] || 0), -(n[2] || 0), -(n[3] || 0)]); } return o; }
+  function orientSubs(subs, w, h) {
+    var polys = subs.map(function (pn) { return pn.map(function (n) { return [n[0] * w, n[1] * h]; }); });
+    return subs.map(function (pn, i) {
+      var depth = 0, q = polys[i][0]; polys.forEach(function (pl, j) { if (j !== i && inside([pl], q[0], q[1])) depth++; });
+      var a = 0, pl2 = polys[i]; for (var k = 0; k < pl2.length; k++) { var b = pl2[(k + 1) % pl2.length]; a += pl2[k][0] * b[1] - b[0] * pl2[k][1]; }
+      var want = depth % 2 ? -1 : 1; return a && (a > 0 ? 1 : -1) !== want ? reversePn(pn) : pn;
+    });
+  }
+  PL.SHAPES.compound = { name: 'Combined path', evenodd: true, d: function (w, h, r, e) { var subs = (e && e.subs) || []; return orientSubs(subs, w, h).map(function (pn) { return PL.pathD(pn, true, w, h); }).join(''); } };
   /* returns the new element or null when a shape cannot be turned into an outline (then the old picture way is used) */
   window.PallyBool = {
     run: run, loopsOf: loopsOf, strokeOnly: strokeOnly, nodes: nodes, _stroke: { lines: strokeLines, touches: touchesItself, union: strokeUnion },
