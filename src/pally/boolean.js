@@ -10,7 +10,7 @@
   function strokeOnly(e) { return e.type === 'shape' && e.sw > 0 && !!e.stroke && (!!e.open || !e.fill); }
   function thin(p, tol) {   /* fewer points, same line */
     if (p.length < 3) return p; var keep = [p[0]], last = 0;
-    for (var i = 2; i < p.length; i++) { var a = p[last], b = p[i], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, far = false, off = 0; for (var j = last + 1; j < i; j++) off = Math.max(off, Math.abs((p[j][0] - a[0]) * dy - (p[j][1] - a[1]) * dx) / l); far = off > tol || (off > 0.004 && l > 5.5);   /* bends keep a point every few px, straight parts stay long */ if (far) { keep.push(p[i - 1]); last = i - 1; } }
+    for (var i = 2; i < p.length; i++) { var a = p[last], b = p[i], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, far = false, off = 0; for (var j = last + 1; j < i; j++) off = Math.max(off, segD(p[j], a, b));   /* distance to the piece itself, so a line that goes out and comes straight back (the arm of an asterisk) keeps its tip */ far = off > tol || (off > 0.004 && l > 5.5);   /* bends keep a point every few px, straight parts stay long */ if (far) { keep.push(p[i - 1]); last = i - 1; } }
     keep.push(p[p.length - 1]); return keep;
   }
   function dashed(p, pat) {
@@ -112,7 +112,8 @@
     /* dashes that overlap each other (a dash that runs across where a closed line starts) would leave holes if they were just laid on top of each other, so they are joined the same way */
     if (lines && (touchesItself(lines, e.sw) || (lines.length > 1 && e.dash))) { var u = strokeUnion(lines, e.sw / 2); if (u) return u; }
     for (var ti = 0; ti < tries.length; ti++) { var got = strokeLoopsAt(e, c, tries[ti]); if (got === false) return null; if (got) return got; }
-    return null;
+    /* the offset gave nothing in every try: the line is traced from the distance picture instead */
+    var fine = strokeLines(e, c, 0.08); return fine ? strokeUnion(fine, e.sw / 2) : null;
   }
   function strokeLines(e, c, tol) {
     var lines = [];
