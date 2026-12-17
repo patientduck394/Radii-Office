@@ -138,3 +138,10 @@ body{font-family:var(--lp-font)!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 .lp-plat-art .lp-ico{color:#fff;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}.lp-react{display:inline-flex;align-items:center;gap:5px}.lp-react .lp-ico{vertical-align:middle}
+
+/* Mascot call banner at the very top of the home page */
+.lp-banner{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:9px 16px;background:linear-gradient(90deg,#ff9b3d,#ffb766 50%,#ff9b3d);color:#2a1300;font-weight:800;font-size:14px;letter-spacing:.07em;text-align:center}
+.lp-banner strong{font-weight:800}
+.lp-banner-sep{width:5px;height:5px;border-radius:50%;background:#2a1300;opacity:.55}
+.lp-banner a{color:#2a1300;text-decoration:underline;text-underline-offset:3px;font-weight:800}
+.lp-banner a:hover{text-decoration-thickness:3px}
