@@ -105,14 +105,21 @@
   }
   function strokeLoops(e) {
     var c = clone(e); if (c.shape !== 'compound' && (!window.PallyNode || !PallyNode.toPath(c))) return null;
+    /* the offset math can come back empty for one way of thinning the points and work for another (a smooth arch with a thick stroke did), so a few ways are tried */
+    var tries = [0.08, 0, 0.2, 0.5, 1];
+    for (var ti = 0; ti < tries.length; ti++) { var got = strokeLoopsAt(e, c, tries[ti]); if (got === false) return null; if (got) return got; }
+    return null;
+  }
+  /* returns the loops, null when this thinning gave nothing, false when the line is too big to try at all */
+  function strokeLoopsAt(e, c, tol) {
     var lines = [];
     (c.shape === 'compound' && c.subs ? c.subs.map(function (pn) { return Object.assign(clone(c), { shape: 'path', pn: pn, open: false }); }) : [c]).forEach(function (t) {
-      var f = flat(t), pts = thin(f.pts, 0.08); if (f.closed && pts.length > 2) pts = pts.concat([pts[0]]); if (pts.length < 2) return;
+      var f = flat(t), pts = tol ? thin(f.pts, tol) : f.pts.slice(); if (f.closed && pts.length > 2) pts = pts.concat([pts[0]]); if (pts.length < 2) return;
       (e.dash && PL.dashArr ? dashed(pts, PL.dashArr(e)) : [pts]).forEach(function (l) { lines.push(l); });
     });
     /* each line (or dash) is moved out by half the width; a closed outline has an outer and an inner edge */
     var r = e.sw / 2, loops = [], take = function (paths) { paths.forEach(function (l) { loops.push(l.map(function (q) { return [q.X, q.Y]; })); }); };
-    var total = lines.reduce(function (n, l) { return n + l.length; }, 0); if (total > 6000) return null;
+    var total = lines.reduce(function (n, l) { return n + l.length; }, 0); if (total > 6000) return false;
     lines.forEach(function (l) {
       var shut = l.length > 3 && Math.hypot(l[0][0] - l[l.length - 1][0], l[0][1] - l[l.length - 1][1]) < 1e-6;
       if (shut) { var ring = l.slice(0, -1); take(window.PallyOffset._points(ring, true, r, 'round', true)); take(window.PallyOffset._points(ring, true, -r, 'round', true)); }
