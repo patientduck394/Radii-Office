@@ -456,7 +456,7 @@
     /* ---------- Room state ---------- */
     let cfg = null;
     const room = {
-        id: null, key: null, keyStr: null, role: null, on: false,
+        id: null, key: null, keyStr: null, role: null, view: false, on: false,
         units: new Map(),   // key -> {v: json string | null, c: clock, w: writer}
         clock: 0,
         peers: new Map(),   // id -> {name, color, cur, at}
@@ -516,11 +516,11 @@
     // Throttled (not debounced), so a long drag streams live instead of waiting!
     function localChanged() {
         disk.touched();
-        if (!room.on || applying || !room.synced || diffTimer) return;
+        if (!room.on || room.view || applying || !room.synced || diffTimer) return;
         diffTimer = setTimeout(function () { diffTimer = null; diffAndSend(); }, 120);
     }
     function diffAndSend() {
-        if (!room.on || applying) return;
+        if (!room.on || room.view || applying) return;
         const snap = readSnapshot();
         const out = {};
         let any = false;
@@ -593,7 +593,8 @@
         return o;
     }
     function onDoc(m) {
-        if (m.t === 'ops') merge(m.units);
+        if (m.t === 'app') { try { cfg.adapter.onApp && cfg.adapter.onApp(m.d, m.from); } catch (e) { console.error(e); } }
+        else if (m.t === 'ops') merge(m.units);
         else if (m.t === 'hello') {
             // Someone new! ONE peer answers with the whole document (first one wins)!
             if (!room.synced) return;
@@ -625,7 +626,7 @@
     function snapshotSoon(ms) {
         clearTimeout(snapTimer);
         snapTimer = setTimeout(async function () {
-            if (!room.on || !room.synced) return;
+            if (!room.on || room.view || !room.synced) return;
             const sealed = await seal({ t: 'state', from: me.id, units: allUnits() });
             if (sealed.length <= SNAPSHOT_MAX) relay.pub(topic('s'), sealed, true);
         }, ms || 4000);
@@ -641,7 +642,7 @@
         if (!force && s === lastCur && Date.now() - (beat.at || 0) < AW_MS) return;
         lastCur = s;
         beat.at = Date.now();
-        send('a', { t: 'aw', from: me.id, name: me.name, color: colorOf(me.id), cur: cur, at: Date.now() });
+        send('a', { t: 'aw', from: me.id, name: me.name, color: colorOf(me.id), cur: cur, view: room.view ? 1 : 0, at: Date.now() });
     }
     let curTimer = null;
     function cursorMoved() {
@@ -652,7 +653,7 @@
         if (m.t === 'bye') { room.peers.delete(m.from); drawPeers(); return; }
         if (m.t !== 'aw') return;
         const isNew = !room.peers.has(m.from);
-        room.peers.set(m.from, { id: m.from, name: String(m.name || 'Guest').slice(0, 24), color: m.color || colorOf(m.from), cur: m.cur, at: Date.now() });
+        room.peers.set(m.from, { id: m.from, name: String(m.name || 'Guest').slice(0, 24), color: m.color || colorOf(m.from), cur: m.cur, view: !!m.view, at: Date.now() });
         if (isNew) { ui.toast(String(m.name || 'Someone') + ' joined!'); beat(true); }
         drawPeers();
     }
@@ -765,15 +766,15 @@
     }
 
     /* ---------- Sessions: start, join, leave ---------- */
-    function linkFor(id, keyStr) {
+    function linkFor(id, keyStr, view) {
         const u = new URL(location.href);
         u.search = '';
-        u.hash = 'collab=' + id + '.' + keyStr;
+        u.hash = 'collab=' + id + '.' + keyStr + (view ? '&view=1' : '');   // a view link: this person watches live but cannot change anything
         return u.toString();
     }
     function parseHash() {
         const m = String(location.hash || '').match(/collab=([a-z0-9]{8,32})\.([A-Za-z0-9_-]{20,64})/);
-        return m ? { id: m[1], key: m[2] } : null;
+        return m ? { id: m[1], key: m[2], view: /[&?]view=1/.test(String(location.hash)) } : null;
     }
     /* ---------- Content links: the whole file, packed into a long number after # ----------
        The number never reaches any server (browsers keep everything after # to themselves),
@@ -845,8 +846,10 @@
     }
 
     // mode: 'host' (fresh session), 'guest' (first join), 'rejoin' (after a reload)!
-    async function openRoom(id, keyStr, role, mode) {
+    async function openRoom(id, keyStr, role, mode, view) {
         mode = mode || role;
+        view = !!view && role !== 'host' && !!(cfg.adapter && cfg.adapter.setViewer);   // only apps that can lock themselves honor a view link
+        room.view = view;
         room.id = id;
         room.keyStr = keyStr;
         room.key = await importKey(b64u.dec(keyStr));
@@ -857,9 +860,11 @@
         room.peers = new Map();
         room.chat = [];
         room.synced = mode === 'host';
-        try { sessionStorage.setItem(cfg.app + '_collab_session', JSON.stringify({ id: id, key: keyStr, role: role })); } catch (e) {}
+        try { sessionStorage.setItem(cfg.app + '_collab_session', JSON.stringify({ id: id, key: keyStr, role: role, view: view })); } catch (e) {}
         try { cfg.adapter.begin && cfg.adapter.begin(mode); } catch (e) { console.error(e); }
         document.body.classList.add('rc-live');
+        document.body.classList.toggle('rc-viewer', view);
+        try { cfg.adapter.setViewer && cfg.adapter.setViewer(view); } catch (e) { console.error(e); }
         relay.start();
         relay.sub([topic('d'), topic('a'), topic('c'), topic('s')]);
         if (mode === 'host') {
@@ -869,6 +874,7 @@
             room.waitTimer = setTimeout(function () {
                 if (!room.on || room.synced) return;
                 room.synced = true;
+                if (room.view) { ui.toast('Nobody is sharing this yet. You will see it as soon as the owner is online!'); ui.render(); return; }
                 ui.toast(mode === 'rejoin' ? 'Back in the session! Nobody else is online right now!' : 'Nobody is in this room yet! Your edits sync as people arrive!');
                 diffAndSend();
                 snapshotSoon();
@@ -906,8 +912,8 @@
         copyLink();
         ui.toast('Live session started! The invite link is copied: send it to your collaborators!');
     }
-    async function join(id, keyStr, quiet) {
-        if (!me.name) { ui.askName(function () { join(id, keyStr, quiet); }); return; }
+    async function join(id, keyStr, quiet, view) {
+        if (!me.name) { ui.askName(function () { join(id, keyStr, quiet, view); }); return; }
         if (room.on && room.id === id) return;
         if (room.on) leave(true);
         if (!quiet) {
@@ -916,7 +922,7 @@
             try { if (cfg.adapter.backup) ok = cfg.adapter.backup() !== false; } catch (e) { console.error(e); }
             if (!ok) return;
         }
-        await openRoom(id, keyStr, 'guest', quiet ? 'rejoin' : 'guest');
+        await openRoom(id, keyStr, 'guest', quiet ? 'rejoin' : 'guest', view);
         clearHash();
         ui.toast('Joining the session... syncing the document!');
     }
@@ -934,7 +940,8 @@
         try { sessionStorage.removeItem(cfg.app + '_collab_session'); } catch (e) {}
         try { cfg.adapter.end && cfg.adapter.end(); } catch (e) {}
         try { if (cfg.adapter.drawCursors) cfg.adapter.drawCursors([]); } catch (e) {}
-        document.body.classList.remove('rc-live');
+        document.body.classList.remove('rc-live', 'rc-viewer');
+        if (room.view) { room.view = false; try { cfg.adapter.setViewer && cfg.adapter.setViewer(false); } catch (e) {} }
         if (!links.length) setTimeout(function () { if (!room.on && !links.length) relay.stop(); }, 300);
         ui.status();
         ui.render();
@@ -949,7 +956,7 @@
     function joinFromText(text) {
         const m = String(text || '').match(/collab=([a-z0-9]{8,32})\.([A-Za-z0-9_-]{20,64})/);
         if (!m) { ui.toast('Paste a full invite link (it ends with #collab=...)!'); return; }
-        join(m[1], m[2]);
+        join(m[1], m[2], false, /[&?]view=1/.test(String(text)));
     }
 
     /* ---------- Keyed rendering: animate ONLY real joins + leaves! ----------
@@ -1099,11 +1106,11 @@
                 if (cfg.adapter.hasBackup && cfg.adapter.hasBackup()) html += '<button type="button" class="rc-btn rc-restore">Restore my own ' + esc(cfg.docName) + '</button>';
                 html += '<p class="rc-fine"><svg class="rc-i" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Private by design: there\'s no database! Browsers meet on free public relays and everything is end-to-end encrypted with a key that only lives in the invite link. The relay keeps a sealed copy so the room can reopen later!</p>';
             } else {
-                html += '<div class="rc-card"><b>' + (room.synced ? '<svg class="rc-i" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="#22c55e" stroke="none"/></svg> Live session' : '<svg class="rc-i" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg> Syncing…') + '</b><div class="rc-row"><input class="rc-input rc-link" readonly value="' + esc(linkFor(room.id, room.keyStr)) + '"><button type="button" class="rc-btn rc-gel rc-copy">Copy</button></div><p class="rc-fine">Anyone with this link can join and edit! Send it privately!</p></div>';
+                html += '<div class="rc-card"><b>' + (room.synced ? '<svg class="rc-i" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="#22c55e" stroke="none"/></svg> Live session' : '<svg class="rc-i" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg> Syncing…') + '</b>' + (room.view ? '<p class="rc-fine">You are watching: you can see every change live and chat, but you cannot change the ' + esc(cfg.docName) + '!</p>' : '<div class="rc-row"><input class="rc-input rc-link" readonly value="' + esc(linkFor(room.id, room.keyStr)) + '"><button type="button" class="rc-btn rc-gel rc-copy">Copy</button></div>' + (cfg.adapter.setViewer ? '<div class="rc-row"><input class="rc-input rc-vlink" readonly value="' + esc(linkFor(room.id, room.keyStr, true)) + '"><button type="button" class="rc-btn rc-copyv">Copy view link</button></div><p class="rc-fine">The first link lets people edit, the second lets them only watch! Send them privately!</p>' : '<p class="rc-fine">Anyone with this link can join and edit! Send it privately!</p>')) + '</div>';
                 html += '<div class="rc-label">In this ' + esc(cfg.docName) + ' (' + (room.peers.size + 1) + ')</div><div class="rc-people">';
-                html += '<div class="rc-person"><i style="background:' + colorOf(me.id) + '">' + esc((me.name || '?').charAt(0).toUpperCase()) + '</i><span><b>' + esc(me.name) + ' (you)</b><small>' + esc(cfg.adapter.where ? cfg.adapter.where(cursorNow()) : '') + '</small></span></div>';
+                html += '<div class="rc-person"><i style="background:' + colorOf(me.id) + '">' + esc((me.name || '?').charAt(0).toUpperCase()) + '</i><span><b>' + esc(me.name) + (room.view ? ' (you, viewing)' : ' (you)') + '</b><small>' + esc(cfg.adapter.where ? cfg.adapter.where(cursorNow()) : '') + '</small></span></div>';
                 room.peers.forEach(function (p) {
-                    html += '<button type="button" class="rc-person" data-follow="' + esc(p.id) + '" title="Jump to ' + esc(p.name) + '"><i style="background:' + p.color + '">' + esc(p.name.charAt(0).toUpperCase()) + '</i><span><b>' + esc(p.name) + '</b><small>' + esc(cfg.adapter.where ? cfg.adapter.where(p.cur) : '') + '</small></span></button>';
+                    html += '<button type="button" class="rc-person" data-follow="' + esc(p.id) + '" title="Jump to ' + esc(p.name) + '"><i style="background:' + p.color + '">' + esc(p.name.charAt(0).toUpperCase()) + '</i><span><b>' + esc(p.name) + (p.view ? ' (viewing)' : '') + '</b><small>' + esc(cfg.adapter.where ? cfg.adapter.where(p.cur) : '') + '</small></span></button>';
                 });
                 if (!room.peers.size) html += '<p class="rc-fine">Nobody else yet! Share the link above!</p>';
                 html += '</div><button type="button" class="rc-btn rc-leave">Leave session</button>';
@@ -1135,6 +1142,7 @@
             on('.rc-start', function () { nm.dispatchEvent(new Event('change')); start(); });
             on('.rc-join', function () { nm.dispatchEvent(new Event('change')); joinFromText(b.querySelector('.rc-paste').value); });
             on('.rc-copy', function () { copyLink(); });
+            on('.rc-copyv', function () { try { navigator.clipboard.writeText(linkFor(room.id, room.keyStr, true)).catch(function () {}); } catch (e) {} const vb = b.querySelector('.rc-copyv'); if (vb) { vb.textContent = 'Copied!'; setTimeout(function () { vb.textContent = 'Copy view link'; }, 1300); } });
             const copyDoc = function (asLink) {
                 packDoc().then(function (num) {
                     const text = asLink ? docLink(num) : num;
@@ -1325,20 +1333,20 @@
         try { saved = JSON.parse(sessionStorage.getItem(cfg.app + '_collab_session') || 'null'); } catch (e) {}
         if (fromLink) {
             setTimeout(function () {
-                if (saved && saved.id === fromLink.id) { join(fromLink.id, fromLink.key, true); return; }
+                if (saved && saved.id === fromLink.id) { join(fromLink.id, fromLink.key, true, fromLink.view); return; }
                 ui.open('people');
-                if (!me.name) ui.askName(function () { join(fromLink.id, fromLink.key); });
-                else join(fromLink.id, fromLink.key);
+                if (!me.name) ui.askName(function () { join(fromLink.id, fromLink.key, false, fromLink.view); });
+                else join(fromLink.id, fromLink.key, false, fromLink.view);
             }, 400);
         } else if (saved && saved.id) {
             setTimeout(function () {
-                openRoom(saved.id, saved.key, saved.role || 'guest', 'rejoin');
+                openRoom(saved.id, saved.key, saved.role || 'guest', 'rejoin', saved.view);
             }, 400);
         }
         if (links.length) setTimeout(startLinks, 600);
         document.addEventListener('selectionchange', cursorMoved);
         window.addEventListener('beforeunload', function () { if (room.on) send('a', { t: 'bye', from: me.id }); });
-        window.addEventListener('hashchange', function () { const h = parseHash(); if (h) join(h.id, h.key); });
+        window.addEventListener('hashchange', function () { const h = parseHash(); if (h) join(h.id, h.key, false, h.view); });
     }
 
     /* ---------- A real file on this computer, kept up to date as you type! ----------
@@ -1613,6 +1621,8 @@
         start: start,
         leave: leave,
         isLive: function () { return room.on; },
+        isViewer: function () { return room.on && room.view; },
+        sendApp: function (d) { if (room.on) send('d', { t: 'app', from: me.id, d: d }); },
         isSynced: function () { return room.on && room.synced; },
         isApplying: function () { return applying; },
         me: function () { return me; },
