@@ -120,7 +120,7 @@
     function loadIcons() {
         if (window.AMBER_ICONS) return Promise.resolve(window.AMBER_ICONS);
         if (!iconsLoading) iconsLoading = new Promise(function (res, rej) {
-            const s = document.createElement('script'); s.src = 'vadivam-icons.js?v=20261219b';
+            const s = document.createElement('script'); s.src = 'vadivam-icons.js?v=20261219c';
             s.onload = function () { res(window.AMBER_ICONS); }; s.onerror = function () { iconsLoading = null; rej(new Error('icons')); };
             document.head.appendChild(s);
         });
