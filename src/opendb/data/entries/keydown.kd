@@ -7733,6 +7733,50 @@ A Bubble Chip cousin shaped like a luggage tag, with a little eyelet hole, in th
 * `!#BK#text#` !#BK#black#
 
 
+
+
+## Gel Glacier chips
+
+A themeless gel chip with its own colors, beside Gel Bubble and Gel Orb: a glassy chip: the color melts from a deep top through a light middle into white, with a bright rim on top and a soft glow at the bottom! Written `#*;COLOR*;text*;`, in its own 16 colors:
+
+* `#*;R*;text*;` #*;R*;red*;
+* `#*;O*;text*;` #*;O*;orange*;
+* `#*;GL*;text*;` #*;GL*;gold*;
+* `#*;Y*;text*;` #*;Y*;yellow*;
+* `#*;L*;text*;` #*;L*;lime*;
+* `#*;G*;text*;` #*;G*;green*;
+* `#*;TU*;text*;` #*;TU*;turquoise*;
+* `#*;T*;text*;` #*;T*;teal*;
+* `#*;C*;text*;` #*;C*;cyan*;
+* `#*;B*;text*;` #*;B*;blue*;
+* `#*;PR*;text*;` #*;PR*;purple*;
+* `#*;PK*;text*;` #*;PK*;pink*;
+* `#*;W*;text*;` #*;W*;white*;
+* `#*;FG*;text*;` #*;FG*;fog*;
+* `#*;SL*;text*;` #*;SL*;slate*;
+* `#*;BK*;text*;` #*;BK*;black*;
+
+## Gel Crystal chips
+
+A themeless gel chip with its own colors, beside Gel Bubble and Gel Orb: a glassy chip: the color melts from a deep top through a light middle into white, with a bright rim on top and a soft glow at the bottom! Written `#*;COLOR*;text*;`, in its own 16 colors:
+
+* `#*;R*;text*;` #*;R*;red*;
+* `#*;O*;text*;` #*;O*;orange*;
+* `#*;GL*;text*;` #*;GL*;gold*;
+* `#*;Y*;text*;` #*;Y*;yellow*;
+* `#*;L*;text*;` #*;L*;lime*;
+* `#*;G*;text*;` #*;G*;green*;
+* `#*;TU*;text*;` #*;TU*;turquoise*;
+* `#*;T*;text*;` #*;T*;teal*;
+* `#*;C*;text*;` #*;C*;cyan*;
+* `#*;B*;text*;` #*;B*;blue*;
+* `#*;PR*;text*;` #*;PR*;purple*;
+* `#*;PK*;text*;` #*;PK*;pink*;
+* `#*;W*;text*;` #*;W*;white*;
+* `#*;FG*;text*;` #*;FG*;fog*;
+* `#*;SL*;text*;` #*;SL*;slate*;
+* `#*;BK*;text*;` #*;BK*;black*;
+
 ## Milky Gel Lozenge chips
 
 A glossy chip with its own colors: a milky pastel gel lozenge with a saturated border! Written `%milk.COLOR(text)`, in its own 20 colors:

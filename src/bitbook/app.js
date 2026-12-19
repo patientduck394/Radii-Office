@@ -4587,6 +4587,22 @@ if (canvas) {
             { open: '#@FG@', close: '@', className: 'gel-aqua-chip gel-aqua-fog' },
             { open: '#@SL@', close: '@', className: 'gel-aqua-chip gel-aqua-slate' },
             { open: '#@BK@', close: '@', className: 'gel-aqua-chip gel-aqua-black' },
+            { open: '#*;R*;', close: '*;', className: 'gel-glacier-chip gel-glacier-red' },
+            { open: '#*;O*;', close: '*;', className: 'gel-glacier-chip gel-glacier-orange' },
+            { open: '#*;GL*;', close: '*;', className: 'gel-glacier-chip gel-glacier-gold' },
+            { open: '#*;Y*;', close: '*;', className: 'gel-glacier-chip gel-glacier-yellow' },
+            { open: '#*;L*;', close: '*;', className: 'gel-glacier-chip gel-glacier-lime' },
+            { open: '#*;G*;', close: '*;', className: 'gel-glacier-chip gel-glacier-green' },
+            { open: '#*;TU*;', close: '*;', className: 'gel-glacier-chip gel-glacier-turquoise' },
+            { open: '#*;T*;', close: '*;', className: 'gel-glacier-chip gel-glacier-teal' },
+            { open: '#*;C*;', close: '*;', className: 'gel-glacier-chip gel-glacier-cyan' },
+            { open: '#*;B*;', close: '*;', className: 'gel-glacier-chip gel-glacier-blue' },
+            { open: '#*;PR*;', close: '*;', className: 'gel-glacier-chip gel-glacier-purple' },
+            { open: '#*;PK*;', close: '*;', className: 'gel-glacier-chip gel-glacier-pink' },
+            { open: '#*;W*;', close: '*;', className: 'gel-glacier-chip gel-glacier-white' },
+            { open: '#*;FG*;', close: '*;', className: 'gel-glacier-chip gel-glacier-fog' },
+            { open: '#*;SL*;', close: '*;', className: 'gel-glacier-chip gel-glacier-slate' },
+            { open: '#*;BK*;', close: '*;', className: 'gel-glacier-chip gel-glacier-black' },
             { open: '%floor.R(', close: ')', className: 'gel-floor-chip floor-chip-red' },
             { open: '%floor.O(', close: ')', className: 'gel-floor-chip floor-chip-orange' },
             { open: '%floor.GL(', close: ')', className: 'gel-floor-chip floor-chip-amber' },
@@ -11034,8 +11050,8 @@ function uniWireSkills() {
 // Both engines define a global "beepbox", so each one is grabbed right as it loads
 // and window.beepbox always goes back to the AbyssBox engine (or nothing)!
 var BB_ENGINES = {
-    abyss: { src: 'abyssbox_synth.min.js?v=20261214b', lib: null, promise: null },
-    jukebox: { src: 'jukebox_synth.min.js?v=20261214b', lib: null, promise: null }
+    abyss: { src: 'abyssbox_synth.min.js?v=20261219a', lib: null, promise: null },
+    jukebox: { src: 'jukebox_synth.min.js?v=20261219a', lib: null, promise: null }
 };
 function bbEngineFor(data) {
     return String(data || '').charAt(0) === 'J' ? 'jukebox' : 'abyss';
@@ -13514,7 +13530,7 @@ function fmtInsertImageDataURL(dataUrl, name) {
 // loaded the first time the dialog opens so Bitbook still starts fast!
 // Click previews, double-click / Enter inserts and keeps the grid open!
 // ==========================================
-var SY_DATA_URL = 'symbols-data.js?v=20261214b';
+var SY_DATA_URL = 'symbols-data.js?v=20261219a';
 var SY_RECENT_KEY = 'bitbook_symbols_recent';
 var SY_RECENT_MAX = 40;
 var sySavedRange = null;

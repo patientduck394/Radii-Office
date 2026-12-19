@@ -7554,8 +7554,51 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .cling-chip-blue { color: rgb(30, 64, 175); background: radial-gradient(circle at 50% 50%, rgba(191, 219, 254, 0.82) 0%, rgba(147, 197, 253, 0.88) 100%); border: 2px solid rgb(96, 165, 250); }
 .cling-chip-purple { color: rgb(88, 28, 135); background: radial-gradient(circle at 50% 50%, rgba(233, 213, 255, 0.82) 0%, rgba(216, 180, 254, 0.88) 100%); border: 2px solid rgb(192, 132, 252); }
 .cling-chip-pink { color: rgb(131, 24, 67); background: radial-gradient(circle at 50% 50%, rgba(251, 207, 232, 0.82) 0%, rgba(249, 168, 212, 0.88) 100%); border: 2px solid rgb(244, 114, 182); }
+
+/* ========================================================
+   GEL GLACIER (own palette, background layers only so it wraps line by line)
+   ======================================================== */
+.gel-glacier-chip { display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 2px; padding: 2px 11px; border-radius: 12px; font-weight: 800; letter-spacing: .01em; white-space: nowrap; vertical-align: middle; color: var(--gc-i); border: 2px solid var(--gc-d); background: linear-gradient(180deg, var(--gc-t) 0%, var(--gc-m) 55%, var(--gc-e) 100%);
+  box-shadow: 0 4px 10px var(--gc-o), inset 0 2px 2px rgba(255, 255, 255, 0.85), inset 0 -2px 4px var(--gc-s); backdrop-filter: blur(5px); }
+.gel-glacier-red { --gc-t: #e5342e; --gc-m: #f8807c; --gc-d: #ad2925; --gc-i: #440604; --gc-e: #fff; --gc-s: rgba(173, 41, 37, 0.22); --gc-o: rgba(173, 41, 37, 0.16); }
+.gel-glacier-orange { --gc-t: #e5772e; --gc-m: #f8ae7c; --gc-d: #ad5b25; --gc-i: #441d04; --gc-e: #fff; --gc-s: rgba(173, 91, 37, 0.22); --gc-o: rgba(173, 91, 37, 0.16); }
+.gel-glacier-gold { --gc-t: #e5ae2e; --gc-m: #f8d37c; --gc-d: #ad8425; --gc-i: #443104; --gc-e: #fff; --gc-s: rgba(173, 132, 37, 0.22); --gc-o: rgba(173, 132, 37, 0.16); }
+.gel-glacier-yellow { --gc-t: #e5d32e; --gc-m: #f8ec7c; --gc-d: #ad9f25; --gc-i: #443d04; --gc-e: #fff; --gc-s: rgba(173, 159, 37, 0.22); --gc-o: rgba(173, 159, 37, 0.16); }
+.gel-glacier-lime { --gc-t: #90e52e; --gc-m: #bef87c; --gc-d: #6dad25; --gc-i: #264404; --gc-e: #fff; --gc-s: rgba(109, 173, 37, 0.22); --gc-o: rgba(109, 173, 37, 0.16); }
+.gel-glacier-green { --gc-t: #2ee56b; --gc-m: #7cf8a5; --gc-d: #25ad52; --gc-i: #044419; --gc-e: #fff; --gc-s: rgba(37, 173, 82, 0.22); --gc-o: rgba(37, 173, 82, 0.16); }
+.gel-glacier-turquoise { --gc-t: #2ee5b7; --gc-m: #7cf8d9; --gc-d: #25ad8b; --gc-i: #044434; --gc-e: #fff; --gc-s: rgba(37, 173, 139, 0.22); --gc-o: rgba(37, 173, 139, 0.16); }
+.gel-glacier-teal { --gc-t: #2ee5df; --gc-m: #7cf8f4; --gc-d: #25ada8; --gc-i: #044442; --gc-e: #fff; --gc-s: rgba(37, 173, 168, 0.22); --gc-o: rgba(37, 173, 168, 0.16); }
+.gel-glacier-cyan { --gc-t: #2ed3e5; --gc-m: #7cecf8; --gc-d: #259fad; --gc-i: #043d44; --gc-e: #fff; --gc-s: rgba(37, 159, 173, 0.22); --gc-o: rgba(37, 159, 173, 0.16); }
+.gel-glacier-blue { --gc-t: #2e7ae5; --gc-m: #7cb0f8; --gc-d: #255dad; --gc-i: #041e44; --gc-e: #fff; --gc-s: rgba(37, 93, 173, 0.22); --gc-o: rgba(37, 93, 173, 0.16); }
+.gel-glacier-purple { --gc-t: #842ee5; --gc-m: #b67cf8; --gc-d: #6425ad; --gc-i: #220444; --gc-e: #fff; --gc-s: rgba(100, 37, 173, 0.22); --gc-o: rgba(100, 37, 173, 0.16); }
+.gel-glacier-pink { --gc-t: #e52e96; --gc-m: #f87cc2; --gc-d: #ad2572; --gc-i: #440428; --gc-e: #fff; --gc-s: rgba(173, 37, 114, 0.22); --gc-o: rgba(173, 37, 114, 0.16); }
+.gel-glacier-white { --gc-t: #f1f3f4; --gc-m: #fbfbfb; --gc-d: #b9c0c4; --gc-i: #2b3236; --gc-e: #fff; --gc-s: rgba(185, 192, 196, 0.22); --gc-o: rgba(185, 192, 196, 0.16); }
+.gel-glacier-fog { --gc-t: #bfcbd6; --gc-m: #dde5ec; --gc-d: #8b9aa8; --gc-i: #1b2630; --gc-e: #fff; --gc-s: rgba(139, 154, 168, 0.22); --gc-o: rgba(139, 154, 168, 0.16); }
+.gel-glacier-slate { --gc-t: #6f8399; --gc-m: #a9b8c8; --gc-d: #47596c; --gc-i: #0a131c; --gc-e: #dfe7ef; --gc-s: rgba(71, 89, 108, 0.22); --gc-o: rgba(71, 89, 108, 0.16); }
+.gel-glacier-black { --gc-t: #3b4350; --gc-m: #7b8594; --gc-d: #12161c; --gc-i: #f5f7fa; --gc-e: #9aa4b2; --gc-s: rgba(18, 22, 28, 0.22); --gc-o: rgba(18, 22, 28, 0.16); }
+
+
+/* ========================================================
+   WRAPPING CHIPS: Gel Aqua (and the other chips below it) break across lines like highlighted text, each line piece keeping its
+   own rounded ends. The white shine bar that used to be a separate layer is now a background layer of the chip itself, so every piece has one
+   ======================================================== */
+.gel-aqua-chip.gel-aqua-chip {
+  display: inline !important; white-space: normal !important; max-width: none; text-align: inherit; line-height: inherit; vertical-align: baseline;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background:
+    /* the shine bar: one drawn bar with round ends, as wide as the chip piece it sits on (no seams) */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='white' stop-opacity='.95'/%3E%3Cstop offset='1' stop-color='white' stop-opacity='.1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%' height='100%' ry='50%' fill='url(%23g)'/%3E%3C/svg%3E") 0.62em 2px / calc(100% - 1.24em) 0.34em no-repeat,
+    radial-gradient(ellipse 70% 55% at 50% 118%, color-mix(in srgb, var(--ga-c) 70%, rgba(255, 255, 255, 0.001)) 0%, rgba(255, 255, 255, 0.001) 100%),
+    linear-gradient(180deg, var(--ga-c) 0%, color-mix(in srgb, var(--ga-c) 30%, transparent) 62%, color-mix(in srgb, var(--ga-c) 8%, transparent) 100%);
+}
+.gel-aqua-chip.gel-aqua-chip::before { content: none !important; display: none !important; }
+
+/* BotScript code blocks */
+.kd-cb .kd-t-c{color:#6b7280;font-style:italic}.kd-cb .kd-t-s{color:#15803d}.kd-cb .kd-t-n{color:#c2410c}.kd-cb .kd-t-k{color:#7e22ce;font-weight:700}.kd-cb .kd-t-b{color:#0369a1}.kd-cb .kd-t-d{color:#b45309;font-weight:700}.kd-cb .kd-t-f{color:#1d4ed8;font-weight:700}.kd-cb-terminal .kd-t-c{color:#8aa4ad}.kd-cb-terminal .kd-t-s{color:#9be29f}.kd-cb-terminal .kd-t-n{color:#ffb26b}.kd-cb-terminal .kd-t-k{color:#d99cf7}.kd-cb-terminal .kd-t-b{color:#7cc4ff}.kd-cb-terminal .kd-t-d{color:#ffb454}.kd-cb-terminal .kd-t-f{color:#7cc4ff}.kd-cb-mac .kd-t-c{color:#8aa4ad}.kd-cb-mac .kd-t-s{color:#9be29f}.kd-cb-mac .kd-t-n{color:#ffb26b}.kd-cb-mac .kd-t-k{color:#d99cf7}.kd-cb-mac .kd-t-b{color:#7cc4ff}.kd-cb-mac .kd-t-d{color:#ffb454}.kd-cb-mac .kd-t-f{color:#7cc4ff}.kd-cb-dark .kd-t-c{color:#8aa4ad}.kd-cb-dark .kd-t-s{color:#9be29f}.kd-cb-dark .kd-t-n{color:#ffb26b}.kd-cb-dark .kd-t-k{color:#d99cf7}.kd-cb-dark .kd-t-b{color:#7cc4ff}.kd-cb-dark .kd-t-d{color:#ffb454}.kd-cb-dark .kd-t-f{color:#7cc4ff}.kd-cb-blueprint .kd-t-c{color:#8aa4ad}.kd-cb-blueprint .kd-t-s{color:#9be29f}.kd-cb-blueprint .kd-t-n{color:#ffb26b}.kd-cb-blueprint .kd-t-k{color:#d99cf7}.kd-cb-blueprint .kd-t-b{color:#7cc4ff}.kd-cb-blueprint .kd-t-d{color:#ffb454}.kd-cb-blueprint .kd-t-f{color:#7cc4ff}.kd-cb-neon .kd-t-c{color:#8aa4ad}.kd-cb-neon .kd-t-s{color:#9be29f}.kd-cb-neon .kd-t-n{color:#ffb26b}.kd-cb-neon .kd-t-k{color:#d99cf7}.kd-cb-neon .kd-t-b{color:#7cc4ff}.kd-cb-neon .kd-t-d{color:#ffb454}.kd-cb-neon .kd-t-f{color:#7cc4ff}.kd-cb-ember .kd-t-c{color:#8aa4ad}.kd-cb-ember .kd-t-s{color:#9be29f}.kd-cb-ember .kd-t-n{color:#ffb26b}.kd-cb-ember .kd-t-k{color:#d99cf7}.kd-cb-ember .kd-t-b{color:#7cc4ff}.kd-cb-ember .kd-t-d{color:#ffb454}.kd-cb-ember .kd-t-f{color:#7cc4ff}.kd-cb-diff .kd-t-c{color:#8aa4ad}.kd-cb-diff .kd-t-s{color:#9be29f}.kd-cb-diff .kd-t-n{color:#ffb26b}.kd-cb-diff .kd-t-k{color:#d99cf7}.kd-cb-diff .kd-t-b{color:#7cc4ff}.kd-cb-diff .kd-t-d{color:#ffb454}.kd-cb-diff .kd-t-f{color:#7cc4ff}.kd-cb-gel .kd-t-c{color:#8aa4ad}.kd-cb-gel .kd-t-s{color:#9be29f}.kd-cb-gel .kd-t-n{color:#ffb26b}.kd-cb-gel .kd-t-k{color:#d99cf7}.kd-cb-gel .kd-t-b{color:#7cc4ff}.kd-cb-gel .kd-t-d{color:#ffb454}.kd-cb-gel .kd-t-f{color:#7cc4ff}
+/* syntax colors, more tokens */
+.kd-cb .kd-t-p{color:#0e7490}.kd-cb .kd-t-t{color:#be123c}.kd-cb .kd-t-ga{color:#15803d}.kd-cb .kd-t-gd{color:#b91c1c}.kd-cb-terminal .kd-t-p{color:#67e8f9}.kd-cb-terminal .kd-t-t{color:#fb7185}.kd-cb-terminal .kd-t-ga{color:#86efac}.kd-cb-terminal .kd-t-gd{color:#fca5a5}.kd-cb-mac .kd-t-p{color:#67e8f9}.kd-cb-mac .kd-t-t{color:#fb7185}.kd-cb-mac .kd-t-ga{color:#86efac}.kd-cb-mac .kd-t-gd{color:#fca5a5}.kd-cb-dark .kd-t-p{color:#67e8f9}.kd-cb-dark .kd-t-t{color:#fb7185}.kd-cb-dark .kd-t-ga{color:#86efac}.kd-cb-dark .kd-t-gd{color:#fca5a5}.kd-cb-blueprint .kd-t-p{color:#67e8f9}.kd-cb-blueprint .kd-t-t{color:#fb7185}.kd-cb-blueprint .kd-t-ga{color:#86efac}.kd-cb-blueprint .kd-t-gd{color:#fca5a5}.kd-cb-neon .kd-t-p{color:#67e8f9}.kd-cb-neon .kd-t-t{color:#fb7185}.kd-cb-neon .kd-t-ga{color:#86efac}.kd-cb-neon .kd-t-gd{color:#fca5a5}.kd-cb-ember .kd-t-p{color:#67e8f9}.kd-cb-ember .kd-t-t{color:#fb7185}.kd-cb-ember .kd-t-ga{color:#86efac}.kd-cb-ember .kd-t-gd{color:#fca5a5}.kd-cb-diff .kd-t-p{color:#67e8f9}.kd-cb-diff .kd-t-t{color:#fb7185}.kd-cb-diff .kd-t-ga{color:#86efac}.kd-cb-diff .kd-t-gd{color:#fca5a5}.kd-cb-gel .kd-t-p{color:#67e8f9}.kd-cb-gel .kd-t-t{color:#fb7185}.kd-cb-gel .kd-t-ga{color:#86efac}.kd-cb-gel .kd-t-gd{color:#fca5a5}
 /* kd-wrap:start */
-/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (689 selectors). */
+/* Chips wrap with the text: a long chip breaks across lines and each line gets its own piece. Generated by scripts/build_keydown_wrap.mjs (690 selectors). */
 .aero-glass-badge-chip,
 .aero-tag-chip,
 .av-chip-heading,
@@ -7700,6 +7743,7 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 .gel-gdew-chip,
 .gel-gfrost-chip,
 .gel-gglass-chip,
+.gel-glacier-chip,
 .gel-glens-chip,
 .gel-glossdew-chip,
 .gel-gmist-chip,
@@ -8436,23 +8480,3 @@ li.kd-todo { list-style: none; margin-left: -1.15em; } li.kd-todo::marker { cont
 .kd-todo.done > .kd-tick { text-decoration: none; }
 span.bulleted-list.kd-todo { display: block; margin-left: 0; } span.bulleted-list.kd-todo::before { content: none !important; }
 /* kd-wrap:end */
-
-/* ========================================================
-   WRAPPING CHIPS: Gel Aqua (and the other chips below it) break across lines like highlighted text, each line piece keeping its
-   own rounded ends. The white shine bar that used to be a separate layer is now a background layer of the chip itself, so every piece has one
-   ======================================================== */
-.gel-aqua-chip.gel-aqua-chip {
-  display: inline !important; white-space: normal !important; max-width: none; text-align: inherit; line-height: inherit; vertical-align: baseline;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  background:
-    /* the shine bar: one drawn bar with round ends, as wide as the chip piece it sits on (no seams) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='white' stop-opacity='.95'/%3E%3Cstop offset='1' stop-color='white' stop-opacity='.1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%' height='100%' ry='50%' fill='url(%23g)'/%3E%3C/svg%3E") 0.62em 2px / calc(100% - 1.24em) 0.34em no-repeat,
-    radial-gradient(ellipse 70% 55% at 50% 118%, color-mix(in srgb, var(--ga-c) 70%, rgba(255, 255, 255, 0.001)) 0%, rgba(255, 255, 255, 0.001) 100%),
-    linear-gradient(180deg, var(--ga-c) 0%, color-mix(in srgb, var(--ga-c) 30%, transparent) 62%, color-mix(in srgb, var(--ga-c) 8%, transparent) 100%);
-}
-.gel-aqua-chip.gel-aqua-chip::before { content: none !important; display: none !important; }
-
-/* BotScript code blocks */
-.kd-cb .kd-t-c{color:#6b7280;font-style:italic}.kd-cb .kd-t-s{color:#15803d}.kd-cb .kd-t-n{color:#c2410c}.kd-cb .kd-t-k{color:#7e22ce;font-weight:700}.kd-cb .kd-t-b{color:#0369a1}.kd-cb .kd-t-d{color:#b45309;font-weight:700}.kd-cb .kd-t-f{color:#1d4ed8;font-weight:700}.kd-cb-terminal .kd-t-c{color:#8aa4ad}.kd-cb-terminal .kd-t-s{color:#9be29f}.kd-cb-terminal .kd-t-n{color:#ffb26b}.kd-cb-terminal .kd-t-k{color:#d99cf7}.kd-cb-terminal .kd-t-b{color:#7cc4ff}.kd-cb-terminal .kd-t-d{color:#ffb454}.kd-cb-terminal .kd-t-f{color:#7cc4ff}.kd-cb-mac .kd-t-c{color:#8aa4ad}.kd-cb-mac .kd-t-s{color:#9be29f}.kd-cb-mac .kd-t-n{color:#ffb26b}.kd-cb-mac .kd-t-k{color:#d99cf7}.kd-cb-mac .kd-t-b{color:#7cc4ff}.kd-cb-mac .kd-t-d{color:#ffb454}.kd-cb-mac .kd-t-f{color:#7cc4ff}.kd-cb-dark .kd-t-c{color:#8aa4ad}.kd-cb-dark .kd-t-s{color:#9be29f}.kd-cb-dark .kd-t-n{color:#ffb26b}.kd-cb-dark .kd-t-k{color:#d99cf7}.kd-cb-dark .kd-t-b{color:#7cc4ff}.kd-cb-dark .kd-t-d{color:#ffb454}.kd-cb-dark .kd-t-f{color:#7cc4ff}.kd-cb-blueprint .kd-t-c{color:#8aa4ad}.kd-cb-blueprint .kd-t-s{color:#9be29f}.kd-cb-blueprint .kd-t-n{color:#ffb26b}.kd-cb-blueprint .kd-t-k{color:#d99cf7}.kd-cb-blueprint .kd-t-b{color:#7cc4ff}.kd-cb-blueprint .kd-t-d{color:#ffb454}.kd-cb-blueprint .kd-t-f{color:#7cc4ff}.kd-cb-neon .kd-t-c{color:#8aa4ad}.kd-cb-neon .kd-t-s{color:#9be29f}.kd-cb-neon .kd-t-n{color:#ffb26b}.kd-cb-neon .kd-t-k{color:#d99cf7}.kd-cb-neon .kd-t-b{color:#7cc4ff}.kd-cb-neon .kd-t-d{color:#ffb454}.kd-cb-neon .kd-t-f{color:#7cc4ff}.kd-cb-ember .kd-t-c{color:#8aa4ad}.kd-cb-ember .kd-t-s{color:#9be29f}.kd-cb-ember .kd-t-n{color:#ffb26b}.kd-cb-ember .kd-t-k{color:#d99cf7}.kd-cb-ember .kd-t-b{color:#7cc4ff}.kd-cb-ember .kd-t-d{color:#ffb454}.kd-cb-ember .kd-t-f{color:#7cc4ff}.kd-cb-diff .kd-t-c{color:#8aa4ad}.kd-cb-diff .kd-t-s{color:#9be29f}.kd-cb-diff .kd-t-n{color:#ffb26b}.kd-cb-diff .kd-t-k{color:#d99cf7}.kd-cb-diff .kd-t-b{color:#7cc4ff}.kd-cb-diff .kd-t-d{color:#ffb454}.kd-cb-diff .kd-t-f{color:#7cc4ff}.kd-cb-gel .kd-t-c{color:#8aa4ad}.kd-cb-gel .kd-t-s{color:#9be29f}.kd-cb-gel .kd-t-n{color:#ffb26b}.kd-cb-gel .kd-t-k{color:#d99cf7}.kd-cb-gel .kd-t-b{color:#7cc4ff}.kd-cb-gel .kd-t-d{color:#ffb454}.kd-cb-gel .kd-t-f{color:#7cc4ff}
-/* syntax colors, more tokens */
-.kd-cb .kd-t-p{color:#0e7490}.kd-cb .kd-t-t{color:#be123c}.kd-cb .kd-t-ga{color:#15803d}.kd-cb .kd-t-gd{color:#b91c1c}.kd-cb-terminal .kd-t-p{color:#67e8f9}.kd-cb-terminal .kd-t-t{color:#fb7185}.kd-cb-terminal .kd-t-ga{color:#86efac}.kd-cb-terminal .kd-t-gd{color:#fca5a5}.kd-cb-mac .kd-t-p{color:#67e8f9}.kd-cb-mac .kd-t-t{color:#fb7185}.kd-cb-mac .kd-t-ga{color:#86efac}.kd-cb-mac .kd-t-gd{color:#fca5a5}.kd-cb-dark .kd-t-p{color:#67e8f9}.kd-cb-dark .kd-t-t{color:#fb7185}.kd-cb-dark .kd-t-ga{color:#86efac}.kd-cb-dark .kd-t-gd{color:#fca5a5}.kd-cb-blueprint .kd-t-p{color:#67e8f9}.kd-cb-blueprint .kd-t-t{color:#fb7185}.kd-cb-blueprint .kd-t-ga{color:#86efac}.kd-cb-blueprint .kd-t-gd{color:#fca5a5}.kd-cb-neon .kd-t-p{color:#67e8f9}.kd-cb-neon .kd-t-t{color:#fb7185}.kd-cb-neon .kd-t-ga{color:#86efac}.kd-cb-neon .kd-t-gd{color:#fca5a5}.kd-cb-ember .kd-t-p{color:#67e8f9}.kd-cb-ember .kd-t-t{color:#fb7185}.kd-cb-ember .kd-t-ga{color:#86efac}.kd-cb-ember .kd-t-gd{color:#fca5a5}.kd-cb-diff .kd-t-p{color:#67e8f9}.kd-cb-diff .kd-t-t{color:#fb7185}.kd-cb-diff .kd-t-ga{color:#86efac}.kd-cb-diff .kd-t-gd{color:#fca5a5}.kd-cb-gel .kd-t-p{color:#67e8f9}.kd-cb-gel .kd-t-t{color:#fb7185}.kd-cb-gel .kd-t-ga{color:#86efac}.kd-cb-gel .kd-t-gd{color:#fca5a5}
