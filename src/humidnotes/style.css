@@ -258,3 +258,51 @@ body, .top, .shelf, .page, .src textarea { transition: background-color .35s eas
   [data-layout=obs] .shelf { padding: 0; } [data-layout=obs] .phead { padding: 10px 14px 2px; } [data-layout=obs] .phead .title { font-size: 24px; } [data-layout=obs] .read { padding: 14px 16px 40px; }
 }
 @media print { .ribbon, .rside, .tabs { display: none !important; } }
+
+/* ---------- Recall (Ctrl J): search every Keydown style, ported from Phosphor ---------- */
+.rcl { position: fixed; inset: 0; z-index: 90; display: flex; justify-content: center; align-items: flex-start; padding: 9vh 16px 0; background: rgba(0, 0, 0, .45); backdrop-filter: blur(3px); animation: fade .16s ease both; }
+.rcl-box { width: min(760px, 100%); max-height: 78vh; display: flex; flex-direction: column; border-radius: 14px; background: var(--pop); border: 1px solid var(--rule); box-shadow: var(--lift); overflow: hidden; animation: pop .2s var(--spring) both; }
+.rcl-top { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--rule); }
+.rcl-top input { flex: 1; min-width: 0; margin: 0; background: transparent; border: 0; box-shadow: none; outline: 0; color: var(--ink); font-weight: 600; font-size: 17px; padding: 2px 0; }
+.rcl-top input::placeholder { color: var(--mute); font-weight: 500; }
+.rcl-lib { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: var(--ink); background: var(--wash); border: 1px solid var(--hi); border-radius: 999px; padding: 3px 14px; }
+.rcl-lib:hover { background: var(--pick); }
+.rcl-esc { font-weight: 600; font-size: 11px; color: var(--mute); border: 1px solid var(--rule); border-radius: 6px; padding: 3px 7px; }
+.rcl-tabs { display: flex; gap: 6px; padding: 10px 16px 4px; flex-wrap: wrap; }
+.rcl-tab { border: 1px solid var(--rule); background: transparent; color: var(--mute); border-radius: 999px; padding: 3px 12px; font-weight: 600; font-size: 12px; }
+.rcl-tab:hover { color: var(--ink); }
+.rcl-tab.on { background: var(--pick); border-color: var(--hi); color: var(--ink); }
+.rcl-list { overflow-y: auto; padding: 8px 10px 12px; display: grid; gap: 6px; }
+.rcl-head { padding: 6px 8px 2px; color: var(--mute); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.rcl-item { display: grid; grid-template-columns: minmax(130px, 190px) 1fr auto; gap: 14px; align-items: center; padding: 9px 10px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; }
+.rcl-item:hover, .rcl-item.sel { background: var(--wash); border-color: var(--rule); }
+.rcl-prev { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; min-height: 22px; display: flex; align-items: center; overflow: hidden; line-height: 1.3; }
+.rcl-prev .kd-out { white-space: normal; }
+.rcl-prev .kd-out > * { margin: 0; }
+.rcl-name { font-weight: 700; font-size: 14px; }
+.rcl-cat { color: var(--mute); font-size: 12px; margin-top: 2px; }
+.rcl-syn { display: inline-block; margin-top: 6px; font: 600 12.5px var(--mono); color: var(--ink); background: var(--field); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 8px; max-width: 100%; overflow-wrap: anywhere; }
+.rcl-acts { display: flex; gap: 6px; }
+.rcl-acts .btn.primary { background: var(--hi); border-color: var(--hi); color: var(--on-hi); }
+.rcl-empty { padding: 28px; text-align: center; color: var(--mute); }
+.rcl-more { display: flex; justify-content: center; padding: 8px; }
+.rcl-foot { padding: 8px 16px; border-top: 1px solid var(--rule); color: var(--mute); font-size: 12px; }
+@media (max-width: 640px) { .rcl-item { grid-template-columns: 1fr; } .rcl { padding-top: 3vh; } }
+
+/* ---------- pen tray ---------- */
+.pop .tray { display: grid; gap: 6px; padding: 2px 4px 6px; } .tray.t4 { grid-template-columns: repeat(4, 1fr); } .tray.t3 { grid-template-columns: repeat(3, 1fr); }
+.tip { display: grid; justify-items: center; gap: 0; padding: 6px 2px 7px; border: 1px solid var(--rule); border-radius: 10px; background: transparent; color: var(--mute); transition: background .15s, border-color .15s, transform .15s var(--spring); }
+.tip span { font-size: 12px; font-weight: 600; margin-top: -2px; }
+.tip:hover { background: var(--wash); color: var(--ink); transform: translateY(-1px); }
+.tip.on { background: var(--pick); border-color: var(--hi); color: var(--ink); box-shadow: 0 0 0 1px var(--hi) inset; }
+.cmenu { display: flex; align-items: center; gap: 10px; width: calc(100% - 8px); margin: 2px 4px 4px; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--wash); text-align: left; }
+.cmenu:hover { background: var(--pick); } .cmenu[aria-expanded=true] { border-color: var(--hi); }
+.cmenu i { width: 22px; height: 22px; border-radius: 7px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .4); }
+.cmenu b { font-weight: 700; } .cmenu em { color: var(--mute); font-style: normal; font-size: 12px; font-family: var(--mono); margin-right: auto; }
+.cmenu .chev { display: inline-flex; color: var(--mute); transition: transform .2s var(--spring); } .cmenu .chev.up { transform: rotate(180deg); }
+.cgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 8px 8px 6px; margin: 0 4px 4px; border: 1px solid var(--rule); border-radius: 10px; background: var(--field); }
+.cgrid button { aspect-ratio: 1; border-radius: 8px; border: 2px solid transparent; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .35); transition: transform .15s var(--spring); }
+.cgrid button:hover { transform: scale(1.12); } .cgrid button.on { border-color: var(--ink); outline: 2px solid var(--hi); outline-offset: 1px; }
+.penprev { margin: 6px 4px 4px; padding: 12px 14px; min-height: 48px; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); display: flex; align-items: center; overflow: hidden; line-height: 1.35; font-size: 16px; }
+.penprev .kd-out > * { margin: 0; }
+.penrow { display: flex; padding: 4px; } .penrow .btn { flex: 1; justify-content: center; height: 36px; }

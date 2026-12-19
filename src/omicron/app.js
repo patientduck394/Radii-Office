@@ -803,8 +803,8 @@ function exportBodyHTML() {
 
 // Pages holding BitLang programs carry the tiny runtime so they play when exported!
 let blSrc = '', bbSrc = '';
-fetch('bitlang.js?v=20261219k').then(r => r.text()).then(t => { blSrc = t; }).catch(() => {});
-fetch('bb-lite.js?v=20261219k').then(r => r.text()).then(t => { bbSrc = t; }).catch(() => {});
+fetch('bitlang.js?v=20261219l').then(r => r.text()).then(t => { blSrc = t; }).catch(() => {});
+fetch('bb-lite.js?v=20261219l').then(r => r.text()).then(t => { bbSrc = t; }).catch(() => {});
 function blExportScript() {
   const body = exportBodyHTML();
   const hasProg = /bl-prog/.test(body), hasSong = /bb-chip/.test(body);

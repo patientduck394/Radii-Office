@@ -124,3 +124,14 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
 .cp { position: absolute; user-select: none; transform-origin: 50% 50%; } .cp.ptxt { white-space: pre; } .el.chip { overflow: visible; }
 
 .gl.gapbar { background: #ff3d8b; } .gl.gaptick { background: #ff3d8b; } .gaplab { position: absolute; transform: translate(-50%, -50%); background: #ff3d8b; color: #fff; font-weight: 700; font-family: Inter, system-ui, sans-serif; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+
+/* HSVA color picker: transparency slider and H S V A number boxes */
+.cpk-alpha { position: relative; height: 14px; border-radius: 999px; cursor: pointer; touch-action: none; }
+.cpk-alpha > b { position: absolute; inset: 0; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.cpk-alpha .cpk-h { top: 50%; background-clip: padding-box; }
+.cpk-prev { background-clip: padding-box; }
+.cpk-hsva { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cpk-hsva label { display: grid; gap: 3px; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--dim, #64748b); text-align: center; }
+.cpk-hsva input { width: 100%; min-width: 0; box-sizing: border-box; height: 28px; padding: 0 2px; text-align: center; border-radius: 8px; border: 1px solid rgba(15, 23, 42, .25); background: #fff; color: #14161f; font: inherit; font-size: 12px; -moz-appearance: textfield; }
+.cpk-hsva input::-webkit-outer-spin-button, .cpk-hsva input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cpswb, .cswatch, .cpk-sw button { background-clip: padding-box; }

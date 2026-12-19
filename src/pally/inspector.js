@@ -13,7 +13,10 @@
   function setIcon(btn, name) { if (btn) { var s = btn.querySelector('svg'); if (s) s.outerHTML = V(name); } }
   function pg() { var d = P.doc(); return d.pages[d.cur]; }
   function sels() { var ids = P.sel(); return pg().els.filter(function (e) { return ids.indexOf(e.id) >= 0; }); }
-  function hex(c) { return typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : typeof c === 'string' && /^#[0-9a-f]{3}$/i.test(c) ? '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : '#888888'; }
+  // the six-digit color inside any color (#rgb, #rrggbb, #rrggbbaa, rgba()), the alpha (0 to 1), and the text for a hex box (with the two alpha digits when it is see-through)
+  function hex(c) { var p = typeof c === 'string' && window.PallyPicker ? PallyPicker.parse(c) : null; return p ? PallyPicker.fmt(p.r, p.g, p.b, 1) : '#888888'; }
+  function al(c) { var p = typeof c === 'string' && window.PallyPicker ? PallyPicker.parse(c) : null; return p ? Math.round(p.a * 100) / 100 : 1; }
+  function ftxt(c) { var p = typeof c === 'string' && window.PallyPicker ? PallyPicker.parse(c) : null; return p ? PallyPicker.fmt(p.r, p.g, p.b, p.a).slice(1).toUpperCase() : ''; }
   function sig() { var l = sels(); return (P.doc().name || '') + swTab + lyTab + '|' + P.sel().join(',') + '|' + JSON.stringify(l) + '|' + pg().els.length + '|' + pg().w + 'x' + pg().h + '|' + JSON.stringify(pg().bg) + '|' + (P.doc().cur) + '|' + JSON.stringify(pg().gp || {}) + JSON.stringify(pg().gn || {}); }
   function apply(props) { P.setProps(props); }
   function apply2(props, quiet) { var l = sels(); l.forEach(function (e) { Object.keys(props).forEach(function (k) { e[k] = props[k]; }); }); P.drawPage(); P.select(P.sel()); if (!quiet) P.commit(); }
@@ -45,7 +48,7 @@
     if (!l.length) {
       var p = pg(), bg = (p.bg && p.bg.t === 'solid') ? p.bg.c : '#ffffff';
       h += section('Page', '<div class="irow">' + num('W', 'pw', p.w, true) + num('H', 'ph', p.h, true) + '<button class="imini" id="irs" title="Change the page size">Resize</button></div>');
-      h += section('Background', '<div class="ifill"><input type="color" id="ibg" value="' + hex(bg) + '"><input type="text" id="ibgt" value="' + hex(bg).toUpperCase().slice(1) + '" maxlength="6"></div>');
+      h += section('Background', '<div class="ifill"><input type="color" id="ibg" data-alpha data-a="' + al(bg) + '" value="' + hex(bg) + '"><input type="text" id="ibgt" value="' + ftxt(bg) + '" maxlength="8"></div>');
       var st = (P.doc().colorStyles || []); h += section('Color styles', '<div class="isw">' + (st.length ? st.map(function (c) { return '<i style="background:' + c + '" title="' + c + '"></i>'; }).join('') : '<small>Save colors from the Styles button below the canvas.</small>') + '</div>');
       h += '<p class="ihint">Pick something on the page to edit it here. Press <kbd>P</kbd> for the Pen!</p>'; return h;
     }
@@ -57,11 +60,11 @@
     h += section('Appearance', '<div class="irow">' + num('Opacity %', 'opacity', Math.round((e.opacity == null ? 1 : e.opacity) * 100), false) + (e.type !== 'text' ? num('Radius', 'radius', Array.isArray(e.radius) ? Math.max.apply(null, e.radius) : (e.radius || 0), e.shape === 'path') : '') + '</div><label class="ifd wide"><i>Blend</i><select data-k="blend">' + ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity'].map(function (b) { return '<option' + ((e.blend || 'normal') === b ? ' selected' : '') + '>' + b + '</option>'; }).join('') + '</select></label>');
     if (e.type === 'text') {
       h += section('Text', '<div class="irow">' + num('Size', 'size', e.size, false) + '<button class="imini' + (e.bold ? ' on' : '') + '" data-tg="bold">Bold</button><button class="imini' + (e.italic ? ' on' : '') + '" data-tg="italic">Italic</button></div><div class="ialign two">' + ['left', 'center', 'right'].map(function (a) { return '<button data-ta="' + a + '"' + ((e.align || 'left') === a ? ' class="on"' : '') + '>' + a[0].toUpperCase() + a.slice(1) + '</button>'; }).join('') + '</div>');
-      h += section('Color', '<div class="ifill"><input type="color" data-c="color" value="' + hex(e.color) + '"><input type="text" data-ct="color" value="' + hex(e.color).toUpperCase().slice(1) + '" maxlength="6"></div>');
+      h += section('Color', '<div class="ifill"><input type="color" data-c="color" data-alpha data-a="' + al(e.color) + '" value="' + hex(e.color) + '"><input type="text" data-ct="color" value="' + ftxt(e.color) + '" maxlength="8"></div>');
     } else if (e.type === 'shape') {
       var f = e.fill, grad = f && typeof f === 'object';
-      h += section('Fill', e.open ? '<small class="ihint">Open paths have a line only.</small>' : '<div class="ifill">' + (grad ? '<span class="gsw" style="background:' + PL.cssGrad(f, 100, 100) + '"></span><span class="gtx">Gradient</span><button class="imini" data-solid>Solid</button>' : '<input type="color" data-c="fill" value="' + hex(f) + '"><input type="text" data-ct="fill" value="' + (f ? hex(f).toUpperCase().slice(1) : '') + '" placeholder="none" maxlength="6"><button class="imini" data-nofill title="No fill">None</button>') + '</div>');
-      h += section('Stroke', '<div class="ifill"><input type="color" data-c="stroke" value="' + hex(e.stroke) + '"><input type="text" data-ct="stroke" value="' + (typeof e.stroke === 'string' ? hex(e.stroke).toUpperCase().slice(1) : '') + '" placeholder="none" maxlength="6">' + num('Weight', 'sw', e.sw || 0, false, 1) + '</div>');
+      h += section('Fill', e.open ? '<small class="ihint">Open paths have a line only.</small>' : '<div class="ifill">' + (grad ? '<span class="gsw" style="background:' + PL.cssGrad(f, 100, 100) + '"></span><span class="gtx">Gradient</span><button class="imini" data-solid>Solid</button>' : '<input type="color" data-c="fill" data-alpha data-a="' + al(f) + '" value="' + hex(f) + '"><input type="text" data-ct="fill" value="' + (f ? ftxt(f) : '') + '" placeholder="none" maxlength="8"><button class="imini" data-nofill title="No fill">None</button>') + '</div>');
+      h += section('Stroke', '<div class="ifill"><input type="color" data-c="stroke" data-alpha data-a="' + al(e.stroke) + '" value="' + hex(e.stroke) + '"><input type="text" data-ct="stroke" value="' + (typeof e.stroke === 'string' ? ftxt(e.stroke) : '') + '" placeholder="none" maxlength="8">' + num('Weight', 'sw', e.sw || 0, false, 1) + '</div>');
     }
     var fl = (e.fxs || []).map(function (f) { return '<span class="ifx' + (f.on === false ? ' off' : '') + '">' + (window.PL.FXKINDS[f.k] ? window.PL.FXKINDS[f.k].name : f.k) + '</span>'; }).join('');
     h += section('Effects', (fl ? '<div class="ifxl">' + fl + '</div>' : '') + '<div class="irow"><button class="imini" data-openfx>' + (fl ? 'Edit effects' : 'Add effects') + '</button></div>');
@@ -246,8 +249,8 @@
     box.querySelectorAll('input[type=number][data-k], select[data-k]').forEach(function (i) {
       i.onchange = function () { var k = i.dataset.k, v = i.tagName === 'SELECT' ? i.value : +i.value; if (i.tagName !== 'SELECT' && isNaN(v)) return; var o = {}; if (k === 'opacity') o.opacity = Math.max(0, Math.min(1, v / 100)); else if (k === 'w' || k === 'h') o[k] = Math.max(1, v); else if (k === 'sw' || k === 'radius' || k === 'size') o[k] = Math.max(0, v); else o[k] = v; apply(o); };
     });
-    box.querySelectorAll('[data-c]').forEach(function (c) { c.oninput = function () { var o = {}; o[c.dataset.c] = c.value; apply(o); var t = box.querySelector('[data-ct=' + c.dataset.c + ']'); if (t) t.value = c.value.toUpperCase().slice(1); }; });
-    box.querySelectorAll('[data-ct]').forEach(function (t) { t.onchange = function () { var v = t.value.trim().replace('#', ''), o = {}; if (!v) o[t.dataset.ct] = null; else if (/^[0-9a-f]{6}$/i.test(v)) o[t.dataset.ct] = '#' + v; else return; apply(o); render(); }; });
+    box.querySelectorAll('[data-c]').forEach(function (c) { c.oninput = function () { var o = {}, full = window.PallyColor ? PallyColor.val(c) : c.value; o[c.dataset.c] = full; apply(o); var t = box.querySelector('[data-ct=' + c.dataset.c + ']'); if (t) t.value = ftxt(full); }; });
+    box.querySelectorAll('[data-ct]').forEach(function (t) { t.onchange = function () { var v = t.value.trim().replace('#', ''), o = {}; if (!v) o[t.dataset.ct] = null; else if (/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(v)) o[t.dataset.ct] = '#' + v.toLowerCase(); else return; apply(o); render(); }; });
     var nf = box.querySelector('[data-nofill]'); if (nf) nf.onclick = function () { apply({ fill: null }); render(); };
     var so = box.querySelector('[data-solid]'); if (so) so.onclick = function () { apply({ fill: '#ff8a1f' }); render(); };
     box.querySelectorAll('[data-tg]').forEach(function (b) { b.onclick = function () { var o = {}, e = sels()[0]; o[b.dataset.tg] = !e[b.dataset.tg]; apply(o); render(); }; });
@@ -258,8 +261,8 @@
     // (alignment lives in alignSel, shared with the options bar)
     var ofx = box.querySelector('[data-openfx]'); if (ofx) ofx.onclick = function () { var b = document.querySelector('#rail button[title=Effects]'); if (b) b.click(); };
     var rs = $('irs'); if (rs) rs.onclick = function () { $('resize').click(); };
-    var bg = $('ibg'); if (bg) bg.oninput = function () { pg().bg = { t: 'solid', c: bg.value }; P.drawPage(); $('ibgt').value = bg.value.toUpperCase().slice(1); }; if (bg) bg.onchange = function () { P.commit(); };
-    var bt = $('ibgt'); if (bt) bt.onchange = function () { var v = bt.value.replace('#', ''); if (/^[0-9a-f]{6}$/i.test(v)) { pg().bg = { t: 'solid', c: '#' + v }; P.drawPage(); P.commit(); render(); } };
+    var bg = $('ibg'); if (bg) bg.oninput = function () { var full = window.PallyColor ? PallyColor.val(bg) : bg.value; pg().bg = { t: 'solid', c: full }; P.drawPage(); $('ibgt').value = ftxt(full); }; if (bg) bg.onchange = function () { P.commit(); };
+    var bt = $('ibgt'); if (bt) bt.onchange = function () { var v = bt.value.replace('#', ''); if (/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(v)) { pg().bg = { t: 'solid', c: '#' + v.toLowerCase() }; P.drawPage(); P.commit(); render(); } };
     box.querySelectorAll('[data-pg]').forEach(function (r) { r.onclick = function () { var b = $('pages').querySelectorAll('.pg')[+r.dataset.pg]; if (b) b.click(); setTimeout(render, 80); }; });
     var pa = $('ipadd'); if (pa) pa.onclick = function () { var b = $('pages').querySelector('.addpg'); if (b) b.click(); setTimeout(render, 120); };
     box.querySelectorAll('.lyr:not(.pgrow):not(.fold)').forEach(function (r) {

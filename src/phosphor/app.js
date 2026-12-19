@@ -1,6 +1,6 @@
 import { createCalls } from './rtc.js';
 import { mountCallUI } from './call-ui.js';
-import { createNets, NETS } from './nets.js?v=20261219k';
+import { createNets, NETS } from './nets.js?v=20261219l';
 // Phosphor LIVE! Zero-setup chat: public MQTT relays, local identity, no accounts!
 // Open the page, pick a name, create or join a Space with a code. That's it!
 

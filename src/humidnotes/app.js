@@ -8,7 +8,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- Vadivam icons ----------
-  const NAMES = { note: 'sticky-note', book: 'notebook', pin: 'pin', trash: 'trash', search: 'search', plus: 'plus', theme: 'palette', down: 'download', up: 'upload', eye: 'eye', edit: 'pencil', split: 'split', back: 'arrow-left', more: 'ellipsis', style: 'sparkles', copy: 'copy', print: 'printer', x: 'x', check: 'check', restore: 'undo', menu: 'menu', list: 'list', quote: 'quote', code: 'code', head: 'type', italic: 'italic', vol: 'volume-2', voloff: 'volume', max: 'maximize', min: 'minimize', outline: 'list-checks', bot: 'bot', folder: 'folder', file: 'sticky-note', tag: 'tag', gear: 'settings', hash: 'hash' };
+  const NAMES = { note: 'sticky-note', book: 'notebook', pin: 'pin', trash: 'trash', search: 'search', plus: 'plus', theme: 'palette', down: 'download', up: 'upload', eye: 'eye', edit: 'pencil', split: 'split', back: 'arrow-left', more: 'ellipsis', style: 'sparkles', copy: 'copy', print: 'printer', x: 'x', check: 'check', restore: 'undo', menu: 'menu', list: 'list', quote: 'quote', code: 'code', head: 'type', italic: 'italic', vol: 'volume-2', voloff: 'volume', max: 'maximize', min: 'minimize', outline: 'list-checks', bot: 'bot', folder: 'folder', file: 'sticky-note', tag: 'tag', gear: 'settings', hash: 'hash', chev: 'arrow-down' };
   const ico = (n, s = 18) => {
     const set = window.PHV_ALL || {}, inner = set[NAMES[n]] || '';
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
@@ -229,7 +229,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   function drawRibbon() {
     const r = $('#ribbon'); if (!r) return;
     const b = (k, i, t) => '<button class="rb" data-r="' + k + '" title="' + t + '" aria-label="' + t + '">' + ico(i, 19) + '</button>';
-    r.innerHTML = b('left', 'menu', 'Toggle the left sidebar') + b('new', 'plus', 'New note (Ctrl+N)') + b('find', 'search', 'Search (Ctrl+O)') + b('tags', 'tag', 'Tags') + '<span class="sp"></span>' + b('lib', 'bot', 'Ask Lib (Ctrl+J)') + '<button class="rb" data-r="snd" id="rsnd" aria-label="Sounds"></button>' + b('theme', 'gear', 'Appearance') + b('right', 'outline', 'Toggle the right sidebar');
+    r.innerHTML = b('left', 'menu', 'Toggle the left sidebar') + b('new', 'plus', 'New note (Ctrl+N)') + b('find', 'search', 'Search (Ctrl+O)') + b('tags', 'tag', 'Tags') + '<span class="sp"></span>' + b('lib', 'bot', 'Ask Lib (Ctrl+Shift+L)') + '<button class="rb" data-r="snd" id="rsnd" aria-label="Sounds"></button>' + b('theme', 'gear', 'Appearance') + b('right', 'outline', 'Toggle the right sidebar');
     paintSnd();
   }
   function tabsHtml() {
@@ -387,7 +387,49 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     ['Aero Jelly', (c) => '%jelly.' + c + '(', 'R CR CO O AM Y V LM M EM T AQ S B IN PU MG P SL IC'], ['Gel Game', (c) => '%game.' + c + '(', C8], ['Gel Cling', (c) => '%cling.' + c + '(', C8], ['Liquid Pool', (c) => '%floor.' + c + '(', C8],
     ['Glass Lens', (c) => '%edge.' + c + '(', C8], ['Gel Bingo', (c) => '%bingo.' + c + '(', C8 + ' gold lime turquoise teal quartz foggy slate void'], ['Sea-Glass', (c) => '%sea.' + c + '(', C8 + ' gold lime turquoise teal quartz foggy slate rose'],
   ];
-  const PENS = [['Highlight', (c) => '#' + c + '#', '##'], ['Underline', (c) => '#' + c + '#', '#_'], ['Strike', (c) => '#' + c + '#', '#~'], ['Box', (c) => '#' + c + '#', '#='], ['Lacquer', (c) => '#' + c + '.lacquer(', ')'], ['Papercut', (c) => '#' + c + '.papercut(', ')'], ['Marker', (c) => '#' + c + '.marker(', ')'], ['Glow', (c) => '#' + c + '.glow(', ')']];
+  // ---------- the pen tray: pen and highlighter tips in the Keydown styles, a color menu, and a live preview ----------
+  const BINGO = { R: 'red', O: 'orange', GL: 'gold', Y: 'amber', L: 'lime', G: 'green', TU: 'turquoise', T: 'teal', C: 'cyan', B: 'blue', PR: 'purple', PK: 'pink', SL: 'slate' };
+  // [name, nib shape, mark look, opening text from a color code, closing text]
+  const PENS = [
+    ['Highlight', 'chisel', 'wash', (c) => '#' + c + '#', '##'], ['Underline', 'fine', 'under', (c) => '#' + c + '#', '#_'], ['Strike', 'fine', 'strike', (c) => '#' + c + '#', '#~'], ['Box', 'felt', 'box', (c) => '#' + c + '#', '#='],
+    ['Lacquer', 'chisel', 'lens', (c) => '#' + c + '.lacquer(', ')'], ['Papercut', 'felt', 'cut', (c) => '#' + c + '.papercut(', ')'], ['Marker', 'chisel', 'rough', (c) => '#' + c + '.marker(', ')'], ['Glow', 'brush', 'glow', (c) => '#' + c + '.glow(', ')'],
+  ];
+  const CHIPPENS = [
+    ['Bubble chip', 'felt', 'bubble', (c) => '#' + c + '#', '#'], ['Rim chip', 'brush', 'rim', (c) => '!!#' + c + '#', '#'], ['Aero chip', 'chisel', 'aero', (c) => '++' + c + '+', '++'],
+    ['Aqua chip', 'brush', 'aqua', (c) => '#@' + c + '@', '@'], ['Bingo chip', 'felt', 'bingo', (c) => '%bingo.' + BINGO[c] + '(', ')'], ['Gel Flow', 'brush', 'flow', (c) => '#.,' + c + '.,', '.,'],
+  ];
+  const mixHex = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
+  let penUid = 0;
+  // one pen: a barrel, a grip in the chosen color, the nib, and a short mark that looks like what the pen writes
+  function penSvg(nib, look, col) {
+    const u = 'pn' + (++penUid), lt = mixHex(col, '#ffffff', 0.45), dk = mixHex(col, '#000000', 0.28), nibs = {
+      chisel: '<path d="M21 31h14l-2 16-10-3z" fill="' + col + '"/><path d="M23 33h4l-1 9z" fill="#fff" opacity=".35"/>',
+      fine: '<path d="M23 31h10l-5 19z" fill="' + col + '"/><path d="M25 33h2l-1 8z" fill="#fff" opacity=".4"/>',
+      felt: '<path d="M21 31h14v9a7 7 0 0 1-14 0z" fill="' + col + '"/><path d="M24 33h3v6h-3z" fill="#fff" opacity=".35"/>',
+      brush: '<path d="M21 31h14c0 8-3.5 14-7 19-3.5-5-7-11-7-19z" fill="' + col + '"/><path d="M24 33h3c0 5-1 9-2.5 12-.4-4-.5-8-.5-12z" fill="#fff" opacity=".35"/>',
+    };
+    const W = 18, H = 54;
+    const marks = {
+      wash: '<rect x="2" y="3" width="52" height="9" rx="1.5" fill="' + col + '" opacity=".55"/>',
+      under: '<rect x="2" y="9" width="52" height="3.6" rx="1.8" fill="' + col + '"/>',
+      strike: '<rect x="2" y="6.4" width="52" height="3.2" rx="1.6" fill="' + col + '"/>',
+      box: '<rect x="3" y="2.5" width="50" height="10" rx="2" fill="none" stroke="' + col + '" stroke-width="2.4"/>',
+      lens: '<rect x="2" y="2" width="52" height="11" rx="5.5" fill="url(#' + u + 'a)"/><rect x="5" y="3.4" width="46" height="3.6" rx="1.8" fill="#fff" opacity=".6"/>',
+      cut: '<path d="M2 3h52v2.2l-1.6 1.4 1.6 1.4v1.6l-1.6 1.4 1.6 1.4V13H2v-2l1.6-1.4L2 8.2V6.6l1.6-1.4L2 3.8z" fill="' + col + '"/>',
+      rough: '<path d="M2 5l6-2 8 1.4 9-1.6 10 1.6 9-1.4 8 1.6v8l-9 1-9-1.4-10 1.4-9-1.2-6 1z" fill="' + col + '" opacity=".8"/>',
+      glow: '<rect x="4" y="4" width="48" height="8" rx="4" fill="' + col + '" filter="url(#' + u + 'f)"/><rect x="10" y="6.5" width="36" height="3" rx="1.5" fill="#fff" opacity=".75"/>',
+      bubble: '<rect x="2" y="2" width="52" height="11" rx="5.5" fill="' + col + '"/><rect x="6" y="3.4" width="44" height="3.4" rx="1.7" fill="#fff" opacity=".55"/>',
+      rim: '<rect x="2.8" y="2.8" width="50.4" height="9.4" rx="4.7" fill="' + col + '" opacity=".22"/><rect x="2.8" y="2.8" width="50.4" height="9.4" rx="4.7" fill="none" stroke="' + col + '" stroke-width="2"/><rect x="5" y="5" width="46" height="5" rx="2.5" fill="none" stroke="#fff" stroke-width=".8" opacity=".5"/>',
+      aero: '<rect x="2" y="2" width="52" height="11" rx="3.5" fill="url(#' + u + 'a)" stroke="' + dk + '" stroke-width=".9"/><path d="M3 3.2h50a2 2 0 0 1 2 2v1.6c-9 2.6-45 2.6-54 0V5.2a2 2 0 0 1 2-2z" fill="#fff" opacity=".5"/>',
+      aqua: '<rect x="2" y="2" width="52" height="11" rx="5.5" fill="url(#' + u + 'r)"/><ellipse cx="17" cy="5.2" rx="11" ry="2.1" fill="#fff" opacity=".7"/>',
+      bingo: '<rect x="2" y="2" width="52" height="11" rx="2" fill="' + col + '"/><circle cx="2" cy="7.5" r="2.6" fill="var(--pop)"/><circle cx="54" cy="7.5" r="2.6" fill="var(--pop)"/>' + [12, 20, 28, 36, 44].map((x) => '<circle cx="' + x + '" cy="7.5" r="1.5" fill="#fff" opacity=".6"/>').join(''),
+      flow: '<path d="M3 8c5-7 8 7 13 0s8 7 13 0 8 7 13 0 8 5 11 1" fill="none" stroke="' + col + '" stroke-width="5" stroke-linecap="round"/><path d="M3 7c5-7 8 7 13 0s8 7 13 0 8 7 13 0 8 5 11 1" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>',
+    };
+    return '<svg viewBox="0 0 ' + 56 + ' ' + 68 + '" width="56" height="68" aria-hidden="true"><defs><linearGradient id="' + u + 'b" x1="0" x2="1"><stop offset="0" stop-color="#d7dbe3"/><stop offset=".55" stop-color="#9aa3b2"/><stop offset="1" stop-color="#6a7283"/></linearGradient><linearGradient id="' + u + 'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + lt + '"/><stop offset="1" stop-color="' + col + '"/></linearGradient><radialGradient id="' + u + 'r" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="' + lt + '"/><stop offset="1" stop-color="' + col + '"/></radialGradient><filter id="' + u + 'f" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>' +
+      '<g transform="translate(6 -2) rotate(-24 28 30) scale(.74)"><rect x="21" y="2" width="14" height="30" rx="3" fill="url(#' + u + 'b)"/><rect x="21" y="24" width="14" height="7" fill="' + col + '"/><rect x="21" y="24" width="14" height="2" fill="#000" opacity=".16"/>' + (nibs[nib] || nibs.felt) + '</g>' +
+      '<g transform="translate(0 50)">' + (marks[look] || marks.bubble) + '</g></svg>';
+  }
+  const penPref = () => { try { const o = JSON.parse(localStorage.getItem('hn-pen') || '{}'); return { tip: o.tip || 'Highlight', col: o.col || 'C' }; } catch (e) { return { tip: 'Highlight', col: 'C' }; } };
   function wrap(t, a, b, ph) {
     const s = t.selectionStart, e = t.selectionEnd, sel = t.value.slice(s, e) || ph || 'text';
     t.focus(); t.setRangeText(a + sel + b, s, e, 'end'); t.setSelectionRange(s + a.length, s + a.length + sel.length); t.dispatchEvent(new Event('input', { bubbles: true }));
@@ -395,19 +437,35 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   function linePre(t, p) { const s = t.selectionStart, ls = t.value.lastIndexOf('\n', s - 1) + 1; t.focus(); t.setRangeText(p, ls, ls, 'end'); t.setSelectionRange(s + p.length, s + p.length); t.dispatchEvent(new Event('input', { bubbles: true })); }
   function stylePicker(btn) {
     const t = $('#body'); if (!t) return;
-    let fam = 0, pen = 0;
+    let fam = 0, cm = false, pref = penPref(), ptok = 0;
+    const ALL = PENS.concat(CHIPPENS), tipOf = () => ALL.find((p) => p[0] === pref.tip) || ALL[0], hlOf = () => HL.find((h) => h[0] === pref.col) || HL[8];
+    const tile = (p) => '<button class="tip' + (p[0] === pref.tip ? ' on' : '') + '" data-a="tip" data-tip="' + p[0] + '" title="' + p[0] + '">' + penSvg(p[1], p[2], hlOf()[2]) + '<span>' + p[0] + '</span></button>';
+    const save2 = () => { try { localStorage.setItem('hn-pen', JSON.stringify(pref)); } catch (e) { /* not saved */ } };
+    const preview = async (root) => {
+      const box = root.querySelector('.penprev'); if (!box) return; const p = tipOf(), tok = ++ptok, src = p[3](pref.col) + 'Sample words' + p[4];
+      box.textContent = src; try { const out = await window.HNKeydown.render(src); if (tok === ptok && box.isConnected) { box.replaceChildren(out); try { window.HNKeydown.fix(out); } catch (e) { /* colors stay */ } } } catch (e) { /* plain text stays */ }
+    };
     const draw = (el) => {
-      const f = FAMS[fam], codes = f[2] === 'HL' ? HL.map((h) => h[0]) : f[2].split(' ');
-      el.innerHTML = '<div class="cap">Highlights and pens</div><div class="fam">' + PENS.map((p, i) => '<button data-a="pen" data-i="' + i + '" class="' + (i === pen ? 'on' : '') + '">' + p[0] + '</button>').join('') + '</div><div class="sw">' + HL.map((h) => '<button data-a="hl" data-c="' + h[0] + '" style="--c:' + h[2] + '" title="' + h[1] + '" aria-label="' + h[1] + '"></button>').join('') + '</div><hr>' +
+      const f = FAMS[fam], codes = f[2] === 'HL' ? HL.map((h) => h[0]) : f[2].split(' '), h = hlOf();
+      el.innerHTML = '<div class="cap">Highlighters</div><div class="tray t4">' + PENS.map(tile).join('') + '</div>' +
+        '<div class="cap">Chip pens</div><div class="tray t3">' + CHIPPENS.map(tile).join('') + '</div>' +
+        '<div class="cap">Color</div><button class="cmenu" data-a="cm" aria-expanded="' + cm + '"><i style="--c:' + h[2] + '"></i><b>' + h[1] + '</b><em>' + h[0] + '</em><span class="chev' + (cm ? ' up' : '') + '">' + ico('chev', 14) + '</span></button>' +
+        (cm ? '<div class="cgrid">' + HL.map((x) => '<button data-a="col" data-c="' + x[0] + '" style="--c:' + x[2] + '" class="' + (x[0] === pref.col ? 'on' : '') + '" title="' + x[1] + '" aria-label="' + x[1] + '"></button>').join('') + '</div>' : '') +
+        '<div class="penprev" aria-label="Preview"></div><div class="penrow"><button class="btn solid" data-a="apply">' + ico('check', 16) + 'Apply ' + tipOf()[0] + '</button></div><hr>' +
         '<div class="cap">Modules</div><div class="codes"><button data-a="mod" data-m="int" title="Turns on tooltips, expandable text, copy chips, flashcards, slides, folds, tabs, polls and more">{import int} Interactive</button></div><hr>' +
-        '<div class="cap">Chips</div><div class="fam">' + FAMS.map((x, i) => '<button data-a="fam" data-i="' + i + '" class="' + (i === fam ? 'on' : '') + '">' + x[0] + '</button>').join('') + '</div><div class="codes">' + codes.map((c) => '<button data-a="chip" data-c="' + c + '">' + c + '</button>').join('') + '</div>';
+        '<div class="cap">More chips</div><div class="fam">' + FAMS.map((x, i) => '<button data-a="fam" data-i="' + i + '" class="' + (i === fam ? 'on' : '') + '">' + x[0] + '</button>').join('') + '</div><div class="codes">' + codes.map((c) => '<button data-a="chip" data-c="' + c + '">' + c + '</button>').join('') + '</div>';
+      preview(el);
     };
     const el = pop(btn, '', (a, b, root) => {
-      if (a === 'pen') { pen = +b.dataset.i; draw(root); } else if (a === 'fam') { fam = +b.dataset.i; draw(root); }
-      else if (a === 'hl') { const p = PENS[pen]; wrap(t, p[1](b.dataset.c), p[2], 'text'); closeAll(); }
+      if (a === 'tip') { pref.tip = b.dataset.tip; save2(); draw(root); }
+      else if (a === 'cm') { cm = !cm; draw(root); }
+      else if (a === 'col') { pref.col = b.dataset.c; cm = false; save2(); draw(root); }
+      else if (a === 'apply') { const p = tipOf(); wrap(t, p[3](pref.col), p[4], 'text'); closeAll(); }
+      else if (a === 'fam') { fam = +b.dataset.i; draw(root); }
       else if (a === 'mod') { const line = '{import ' + b.dataset.m + '}'; if (t.value.indexOf(line) !== 0) { t.value = line + '\n' + t.value; t.dispatchEvent(new Event('input', { bubbles: true })); } closeAll(); }
       else if (a === 'chip') { const f = FAMS[fam]; wrap(t, f[1](b.dataset.c), f[2] === 'HL' ? '#' : ')', 'text'); closeAll(); }
-    }, 360);
+    }, 400);
+    el.addEventListener('dblclick', (e) => { const b = e.target.closest('[data-a=tip]'); if (b) { const p = tipOf(); wrap(t, p[3](pref.col), p[4], 'text'); closeAll(); } });
     draw(el);
   }
 
@@ -487,19 +545,21 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   const snd = $('#sndbtn'), paintSnd = () => { snd.innerHTML = ico(soundOn ? 'vol' : 'voloff'); snd.classList.toggle('on', soundOn); snd.setAttribute('aria-pressed', String(soundOn)); const rs = $('#rsnd'); if (rs) { rs.innerHTML = ico(soundOn ? 'vol' : 'voloff', 19); rs.classList.toggle('on', soundOn); rs.title = soundOn ? 'Sounds are on' : 'Sounds are off'; } snd.title = soundOn ? 'Sounds are on' : 'Sounds are off'; };
   snd.addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('hn-sound', soundOn ? 'on' : 'off'); } catch (e) { /* ok */ } paintSnd(); if (soundOn) sfx('done'); });
   paintSnd();
-  // Lib, the helper bear: loaded the first time he is asked for (Ctrl J or the button), then he lives in his own panel
+  // Lib, the helper bear: loaded the first time he is asked for (the button, Ctrl Shift L, or the button inside Recall), then he lives in his own panel
   let libLoading = null;
   function openLib() {
     const ui = window.Flowbin && window.Flowbin.ui;
     if (ui && ui.libQuick) { ui.libQuick(); return; }
     if (libLoading) return;
     toast('Waking Lib up...');
-    libLoading = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/lib/lib.js?v=20261219k'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+    libLoading = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/lib/lib.js?v=20261219l'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
     libLoading.then(() => { const u = window.Flowbin && window.Flowbin.ui; if (u && u.libQuick) u.libQuick(); }).catch(() => { libLoading = null; toast('Lib could not load. Check your connection!'); });
   }
   $('#libbtn').innerHTML = ico('bot');
   $('#libbtn').addEventListener('click', openLib);
-  document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j' && !(window.Flowbin && window.Flowbin.ui && window.Flowbin.ui.libQuick)) { e.preventDefault(); openLib(); } });
+  window.HNOpenLib = openLib; window.HNToast = toast;
+  // Ctrl J opens Recall (recall.js, search for every Keydown style); Lib is the ribbon button, the button inside Recall, or Ctrl Shift L
+  document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'l') { e.preventDefault(); openLib(); } });
   paintIcons(); drawRibbon();
   $('#menu').innerHTML = ico('menu'); $('#themebtn').innerHTML = ico('theme');
   $('#q').value = S.ui.q;

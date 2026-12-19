@@ -64,12 +64,16 @@
     var style = (e.blend && e.blend !== 'normal' ? ' style="mix-blend-mode:' + e.blend + '"' : '');
     return (defs.length ? '<defs>' + defs.join('') + '</defs>' : '') + '<g transform="' + tr + '"' + (e.opacity != null && e.opacity < 1 ? ' opacity="' + n2(e.opacity) + '"' : '') + f + style + (e.name ? ' data-name="' + esc(e.name) + '"' : '') + '>' + body + '</g>';
   }
+  // #rrggbbaa colors are written the way every vector editor reads them: the six digits plus fill-opacity (stroke-opacity, stop-opacity, flood-opacity)
+  function alphaAttrs(svg) {
+    return svg.replace(/\b(fill|stroke|stop-color|flood-color)="#([0-9a-fA-F]{6})([0-9a-fA-F]{2})"/g, function (m, k, rgb, aa) { var o = k === 'stop-color' ? 'stop-opacity' : k === 'flood-color' ? 'flood-opacity' : k + '-opacity'; return k + '="#' + rgb + '" ' + o + '="' + (Math.round(parseInt(aa, 16) / 255 * 1000) / 1000) + '"'; });
+  }
   async function make(pg, opt) {
     opt = opt || {}; var ctx = { imgSrc: opt.imgSrc, skipped: {} }, defs = [], bg = '', pgd = pg.gp || {};
     if (opt.bg !== false) { var b = pg.bg || { t: 'solid', c: '#ffffff' }; if (b.t === 'grad') { var d = PL.svgGradDef('pbg', b, pg.w, pg.h); defs.push(d.replace(/^<defs>|<\/defs>$/g, '')); bg = '<rect width="' + pg.w + '" height="' + pg.h + '" fill="url(#pbg)"/>'; } else bg = '<rect width="' + pg.w + '" height="' + pg.h + '" fill="' + esc(b.c || '#ffffff') + '"/>'; }
     var out = ''; for (var i = 0; i < pg.els.length; i++) out += await one(pg.els[i], ctx, false);
     var skipped = Object.keys(ctx.skipped);
-    return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + n2(pg.w) + '" height="' + n2(pg.h) + '" viewBox="0 0 ' + n2(pg.w) + ' ' + n2(pg.h) + '">' + (skipped.length ? '<!-- Pally could not write these effects as vectors: ' + skipped.join(', ') + ' -->' : '') + (defs.length ? '<defs>' + defs.join('') + '</defs>' : '') + bg + out + '</svg>';
+    return alphaAttrs('<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + n2(pg.w) + '" height="' + n2(pg.h) + '" viewBox="0 0 ' + n2(pg.w) + ' ' + n2(pg.h) + '">' + (skipped.length ? '<!-- Pally could not write these effects as vectors: ' + skipped.join(', ') + ' -->' : '') + (defs.length ? '<defs>' + defs.join('') + '</defs>' : '') + bg + out + '</svg>');
   }
   window.PallySVGOut = { make: make };
 })();

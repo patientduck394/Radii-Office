@@ -408,3 +408,13 @@ html.embed #gohome { pointer-events: none; } html.embed #open, html.embed #share
 
 /* isolated blend groups on screen: the wrapper does not catch clicks, the things inside it do */
 .isog > .el { pointer-events: auto; }
+
+/* HSVA in the small popup (native color inputs) */
+.cpalpha { position: relative; height: 14px; margin-top: 12px; border-radius: 999px; cursor: pointer; touch-action: none; }
+.cpalpha > b { position: absolute; inset: 0; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.cpalpha > i { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .35); pointer-events: none; background-clip: padding-box; }
+.cpnums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+.cpnums label { display: grid; gap: 3px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-align: center; color: var(--g50, #9a9aa2); }
+.cpnums input { width: 100%; min-width: 0; box-sizing: border-box; height: 28px; padding: 0 2px; text-align: center; border-radius: calc(7px * var(--rk, 1)); border: 1px solid var(--g10); background: transparent; color: inherit; font: inherit; font-size: 12px; -moz-appearance: textfield; }
+.cpnums input::-webkit-outer-spin-button, .cpnums input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cpprev, .cpb { background-clip: padding-box; }

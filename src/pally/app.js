@@ -353,13 +353,13 @@
   // ---------- the bar above the page ----------
   function grp() { var g = el('div', 'grp'); $('bar').appendChild(g); return g; }
   function ibtn(g, icon, title, fn, on) { var b = el('button', 'ib' + (on ? ' on' : ''), ico(icon)); b.type = 'button'; b.title = title; b.addEventListener('click', function (e) { fn(b, e); }); g.appendChild(b); return b; }
-  function docColors() { var o = {}; doc.pages.forEach(function (p) { if (p.bg && p.bg.c) o[p.bg.c] = 1; p.els.forEach(function (e) { [e.color, e.fill, e.stroke].forEach(function (c) { if (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) o[c.toLowerCase()] = 1; else if (c && typeof c === 'object') { if (c.c1) o[c.c1] = 1; if (c.c2) o[c.c2] = 1; } }); if (e.fx && e.fx.c) o[e.fx.c] = 1; }); }); return Object.keys(o).slice(0, 16); }
-  function pickerFor(box, val, fn) { if (window.PallyPicker) PallyPicker.build(box, /^#[0-9a-f]{6}$/i.test(val) ? val : '#000000', fn, { doc: docColors(), palette: PL.COLORS }); }
+  function docColors() { var o = {}; doc.pages.forEach(function (p) { if (p.bg && p.bg.c) o[p.bg.c] = 1; p.els.forEach(function (e) { [e.color, e.fill, e.stroke].forEach(function (c) { if (typeof c === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(c)) o[c.toLowerCase()] = 1; else if (c && typeof c === 'object') { if (c.c1) o[c.c1] = 1; if (c.c2) o[c.c2] = 1; } }); if (e.fx && e.fx.c) o[e.fx.c] = 1; }); }); return Object.keys(o).slice(0, 16); }
+  function pickerFor(box, val, fn) { if (window.PallyPicker) PallyPicker.build(box, /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(val) ? val : '#000000', fn, { doc: docColors(), palette: PL.COLORS }); }
   // the custom color picker is a small popover next to the swatch (it keeps any open menu open and scrolls when the screen is short)
   var colorPopEl = null, colorPopOff = null;
   function closeColorPop() { if (colorPopEl) { colorPopEl.remove(); colorPopEl = null; } if (colorPopOff) { colorPopOff(); colorPopOff = null; } }
   function colorDialog(val, fn, title, anchor) {
-    closeColorPop(); var cur = /^#[0-9a-f]{6}$/i.test(val) ? val : '#000000', m = el('div', 'menu pop cpkpop'), wrap = el('div', 'cpkwrap');
+    closeColorPop(); var cur = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(val) ? val : '#000000', m = el('div', 'menu pop cpkpop'), wrap = el('div', 'cpkwrap');
     m.appendChild(el('div', 'cpktitle', esc(title || 'Color'))); m.appendChild(wrap); pickerFor(wrap, cur, fn);
     document.body.appendChild(m); colorPopEl = m; m.style.maxHeight = innerHeight - 16 + 'px';
     var r = anchor ? anchor.getBoundingClientRect() : { left: innerWidth / 2, right: innerWidth / 2, top: 80, bottom: 80 }, w = m.offsetWidth, h = m.offsetHeight;
@@ -373,14 +373,14 @@
   }
   // a color swatch that opens the picker popup
   function colorIn(g, val, fn, title) {
-    var b = el('button', 'cswatch'); b.type = 'button'; b.title = title || 'Color'; b.setAttribute('aria-label', title || 'Color'); b.style.background = /^#[0-9a-f]{6}$/i.test(val) ? val : '#000000'; b.dataset.v = val;
-    b.addEventListener('click', function () { if (colorPopEl && colorPopEl._for === b) { closeColorPop(); return; } closeMenu(); var pm = colorDialog(b.dataset.v, function (v, ok) { b.dataset.v = v; b.style.background = v; fn(v, ok); }, title, b); pm._for = b; });
+    var b = el('button', 'cswatch'); b.type = 'button'; b.title = title || 'Color'; b.setAttribute('aria-label', title || 'Color'); b.style.background = window.PallyPicker ? PallyPicker.paint(/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(val) ? val : '#000000') : val; b.dataset.v = val;
+    b.addEventListener('click', function () { if (colorPopEl && colorPopEl._for === b) { closeColorPop(); return; } closeMenu(); var pm = colorDialog(b.dataset.v, function (v, ok) { b.dataset.v = v; b.style.background = PallyPicker.paint(v); fn(v, ok); }, title, b); pm._for = b; });
     g.appendChild(b); return b;
   }
   // a labelled color row for menus that hold several colors, it opens the same popup
   function inlineColor(m, label, val, fn) {
-    var r = el('div', 'row', '<label>' + label + '</label>'), b = el('button', 'cswatch'); b.type = 'button'; b.style.background = val; b.dataset.v = val;
-    b.addEventListener('click', function () { if (colorPopEl && colorPopEl._for === b) { closeColorPop(); return; } var pm = colorDialog(b.dataset.v, function (v, ok) { b.dataset.v = v; b.style.background = v; fn(v, ok); }, label, b); pm._for = b; });
+    var r = el('div', 'row', '<label>' + label + '</label>'), b = el('button', 'cswatch'); b.type = 'button'; b.style.background = (window.PallyPicker ? PallyPicker.paint(val) : val); b.dataset.v = val;
+    b.addEventListener('click', function () { if (colorPopEl && colorPopEl._for === b) { closeColorPop(); return; } var pm = colorDialog(b.dataset.v, function (v, ok) { b.dataset.v = v; b.style.background = (window.PallyPicker ? PallyPicker.paint(v) : v); fn(v, ok); }, label, b); pm._for = b; });
     r.appendChild(b); m.appendChild(r); return b;
   }
   function numIn(g, val, min, max, fn, title) { var i = el('input'); i.type = 'number'; i.min = min; i.max = max; i.value = Math.round(val * 10) / 10; i.title = title || ''; i.addEventListener('input', function () { if (i.value !== '') fn(+i.value, false); }); i.addEventListener('change', function () { fn(clamp(+i.value || min, min, max), true); }); g.appendChild(i); return i; }
@@ -579,7 +579,7 @@
     m.appendChild(kindButtons(m, c, on, key, e0));
     if (pp) {
       var pr = el('div', 'gkind'); Object.keys(PAT).forEach(function (k) { var b = el('button', pp.name === k ? 'on' : '', '<span>' + PAT[k].name + '</span>'); b.type = 'button'; b.addEventListener('click', function () { var P0 = PAT[k]; pp.name = k; c.tw = P0.tw; c.th = P0.th; c.rot = P0.rot; apply(false, true); }); pr.appendChild(b); }); m.appendChild(pr);
-      var sw = function (label, prop) { var r = el('div', 'row gs'), b = el('button', 'cswatch'); b.type = 'button'; b.style.background = pp[prop] === 'none' ? 'transparent' : pp[prop]; b.title = label; b.addEventListener('click', function () { var pm = colorDialog(pp[prop] === 'none' ? '#ffffff' : pp[prop], function (v, ok) { pp[prop] = v; b.style.background = v; apply(!ok); }, label, b); }); r.appendChild(b); r.appendChild(el('span', 'gpos', label)); if (prop === 'bg') { var nb = el('button', 'btn', 'None'); nb.type = 'button'; nb.addEventListener('click', function () { pp.bg = 'none'; apply(false, true); }); r.appendChild(nb); } m.appendChild(r); };
+      var sw = function (label, prop) { var r = el('div', 'row gs'), b = el('button', 'cswatch'); b.type = 'button'; b.style.background = pp[prop] === 'none' ? 'transparent' : pp[prop]; b.title = label; b.addEventListener('click', function () { var pm = colorDialog(pp[prop] === 'none' ? '#ffffff' : pp[prop], function (v, ok) { pp[prop] = v; b.style.background = (window.PallyPicker ? PallyPicker.paint(v) : v); apply(!ok); }, label, b); }); r.appendChild(b); r.appendChild(el('span', 'gpos', label)); if (prop === 'bg') { var nb = el('button', 'btn', 'None'); nb.type = 'button'; nb.addEventListener('click', function () { pp.bg = 'none'; apply(false, true); }); r.appendChild(nb); } m.appendChild(r); };
       sw('Pattern color', 'c1'); var g = el('label', 'row gs'); g.innerHTML = '<input type="checkbox"' + (pp.grad ? ' checked' : '') + '><span class="gpos">Gradient</span>'; g.querySelector('input').addEventListener('change', function (ev) { pp.grad = ev.target.checked; apply(false, true); }); m.appendChild(g); if (pp.grad) sw('Gradient end', 'c2'); sw('Background', 'bg');
     } else m.appendChild(el('p', 'ghint', 'This pattern came from a style, so its tile is shown as it is. Pick Stripes, Dots or Grid above to make your own!'));
     slider(m, 'Tile width', 4, 200, 1, Math.round(c.tw), function (v, ok) { c.tw = v; apply(ok); }); slider(m, 'Tile height', 4, 200, 1, Math.round(c.th), function (v, ok) { c.th = v; apply(ok); });
@@ -595,8 +595,8 @@
       list.textContent = ''; c = (e0 && E(e0.id) && typeof E(e0.id)[key] === 'object') ? gcopy(E(e0.id)[key]) : c; gnorm(c); if (e0) gensure(c, E(e0.id) || e0);
       c.stops.forEach(function (s, i) {
         var end = i === 0 || i === c.stops.length - 1, r = el('div', 'row gs'), sw = el('button', 'cswatch'), num = el('input'), rm = el('button', 'gx', ico('close'));
-        sw.type = 'button'; sw.style.background = s[1]; sw.dataset.v = s[1]; sw.title = 'Stop color';
-        sw.addEventListener('click', function () { if (colorPopEl && colorPopEl._for === sw) { closeColorPop(); return; } var pm = colorDialog(sw.dataset.v, function (v, ok) { sw.dataset.v = v; sw.style.background = v; c.stops[i][1] = v; apply(ok); }, 'Stop ' + (i + 1), sw); pm._for = sw; });
+        sw.type = 'button'; sw.style.background = (window.PallyPicker ? PallyPicker.paint(s[1]) : s[1]); sw.dataset.v = s[1]; sw.title = 'Stop color';
+        sw.addEventListener('click', function () { if (colorPopEl && colorPopEl._for === sw) { closeColorPop(); return; } var pm = colorDialog(sw.dataset.v, function (v, ok) { sw.dataset.v = v; sw.style.background = (window.PallyPicker ? PallyPicker.paint(v) : v); c.stops[i][1] = v; apply(ok); }, 'Stop ' + (i + 1), sw); pm._for = sw; });
         num.type = 'number'; num.min = 0; num.max = 100; num.value = Math.round(s[0] * 100); num.disabled = end; num.title = 'Where along the line, in percent';
         num.addEventListener('change', function () { var lo = i > 0 ? c.stops[i - 1][0] * 100 + 1 : 0, hi = i < c.stops.length - 1 ? c.stops[i + 1][0] * 100 - 1 : 100; c.stops[i][0] = clamp(+num.value || 0, lo, hi) / 100; apply(true); build(); });
         rm.type = 'button'; rm.title = 'Remove this stop'; rm.disabled = end; rm.addEventListener('click', function () { c.stops.splice(i, 1); apply(true); build(); });
