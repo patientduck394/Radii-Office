@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prodly: find the right software for what you want to do</title>
+<meta name="description" content="Tell Prodly what you want to get done and it recommends software products that fit, with the reasons. Free, open source and paid tools for any computer or phone.">
+<link rel="canonical" href="https://radii-office.com/prodly/">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="prodly.css?v=1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="22" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter>
+    <filter id="goo-s"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter>
+  </defs>
+</svg>
+<div class="liquid" aria-hidden="true"><div class="blobs"><i></i><i></i><i></i><i></i><i></i></div></div>
+
+<header class="top">
+  <a class="brand" href="./" aria-label="Prodly home"><span class="drop"></span><b>Prodly</b></a>
+  <nav class="tools">
+    <div class="swatches" id="swatches" role="radiogroup" aria-label="Accent color"></div>
+    <button class="pill" id="savedBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg><span>Saved</span><em id="savedCount">0</em></button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="kicker">Software, picked for you</p>
+    <h1>What do you want to <span class="flow" id="flow">get done</span>?</h1>
+    <form id="ask" class="ask" autocomplete="off">
+      <div class="field">
+        <textarea id="q" rows="2" maxlength="300" placeholder="Describe it in your own words, like “take private notes that work offline” or “edit videos for youtube for free”" aria-label="What do you want software for?"></textarea>
+        <button class="liquid-btn" type="submit"><span>Find my software</span></button>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="cats" id="cats" aria-label="Or start from a topic"></div>
+    </form>
+  </section>
+
+  <section id="results" class="results" aria-live="polite" hidden>
+    <div class="rhead"><h2 id="rtitle"></h2><p id="rsub"></p></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<aside id="drawer" class="drawer" hidden>
+  <div class="dhead"><h2>Saved</h2><button type="button" class="x" id="drawerX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="savedList" class="saved-list"></div>
+  <button class="liquid-btn small" id="compareBtn" type="button"><span>Compare the saved ones</span></button>
+</aside>
+<div id="modal" class="modal" hidden><div class="sheet"><button type="button" class="x" id="modalX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="modalBody"></div></div></div>
+
+<footer class="foot">Prodly recommends software, never physical things. Prices and features change, so check each product's own site before you pay. Made by Radii Office.</footer>
+<script src="data.js?v=1"></script>
+<script src="prodly.js?v=1"></script>
+</body>
+</html>

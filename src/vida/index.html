@@ -11,9 +11,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261219a">
-<link rel="stylesheet" href="../ui-motion.css?v=20261219a">
-<link rel="stylesheet" href="radii-collab.css?v=20261219a">
+<link rel="stylesheet" href="style.css?v=20261219b">
+<link rel="stylesheet" href="../ui-motion.css?v=20261219b">
+<link rel="stylesheet" href="radii-collab.css?v=20261219b">
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -38,7 +38,7 @@
       <div id="lbody"></div>
     </aside>
     <section id="center">
-      <div id="viewport"><div id="stagewrap"><canvas id="cv"></canvas><div id="ov"></div></div></div>
+      <div id="viewport"><div id="stagewrap"><canvas id="cv"></canvas><div id="ov"></div></div><span id="vpos" class="vpos" role="button" tabindex="0"></span></div>
       <div id="transport">
         <button class="ib" id="tostart" title="Go to start (Home)" data-i="start"></button>
         <button class="ib" id="stepb" title="Back one frame (Left)" data-i="stepb"></button>
@@ -48,9 +48,12 @@
         <span id="time">00:00.00</span><span class="dim" id="total">/ 00:00.00</span>
         <div class="sp"></div>
         <button class="ib" id="loop" title="Loop playback" data-i="loop"></button>
-        <button class="ib" id="vzoomout" title="Zoom the preview out" data-i="zoomout"></button>
-        <span id="vzoom">Fit</span>
-        <button class="ib" id="vzoomin" title="Zoom the preview in" data-i="zoomin"></button>
+        <button class="ib" id="vhand" title="Hand tool: drag to move around (H). The middle mouse button or the empty area around the picture also moves it, and the wheel or a two finger swipe too" data-i="hand"></button>
+        <button class="ib" id="vsel" title="Zoom to the picked clip (F)" data-i="target"></button>
+        <button class="ib" id="vactual" title="Actual size, one video pixel per screen pixel (1)" data-i="actual"></button>
+        <button class="ib" id="vzoomout" title="Zoom the preview out (-). Ctrl and the wheel zoom to the pointer" data-i="zoomout"></button>
+        <span id="vzoom" title="Click to fit the whole picture (0)">Fit</span>
+        <button class="ib" id="vzoomin" title="Zoom the preview in (+)" data-i="zoomin"></button>
       </div>
     </section>
     <aside id="right" class="panel"><div id="rbody"></div></aside>
@@ -84,30 +87,30 @@
 <div id="toast"></div>
 <input type="file" id="file" accept="video/*,image/*,audio/*" multiple hidden>
 <input type="file" id="openfile" accept=".vida,application/json" hidden>
-<script src="../custom-fonts.js?v=20261219a"></script>
-<script src="../keydown-text.js?v=20261219a"></script>
-<script src="../ui-motion.js?v=20261219a"></script>
-<script src="bg.js?v=20261219a"></script>
-<script src="core.js?v=20261219a"></script>
-<script src="render.js?v=20261219a"></script>
-<script src="fx.js?v=20261219a"></script>
-<script src="gamekit.js?v=20261219a"></script>
-<script src="shake.js?v=20261219a"></script>
-<script src="dodge.js?v=20261219a"></script>
-<script src="swim.js?v=20261219a"></script>
-<script src="splash.js?v=20261219a"></script>
-<script src="games2.js?v=20261219a"></script>
-<script src="games3.js?v=20261219a"></script>
-<script src="games4.js?v=20261219a"></script>
-<script src="games5.js?v=20261219a"></script>
-<script src="games7.js?v=20261219a"></script>
-<script src="games6.js?v=20261219a"></script>
-<script src="volley.js?v=20261219a"></script>
-<script src="games.js?v=20261219a"></script>
-<script src="app.js?v=20261219a"></script>
-<script src="hub.js?v=20261219a"></script>
-<script src="radii-collab.js?v=20261219a"></script>
-<script src="collab-vida.js?v=20261219a"></script>
+<script src="../custom-fonts.js?v=20261219b"></script>
+<script src="../keydown-text.js?v=20261219b"></script>
+<script src="../ui-motion.js?v=20261219b"></script>
+<script src="bg.js?v=20261219b"></script>
+<script src="core.js?v=20261219b"></script>
+<script src="render.js?v=20261219b"></script>
+<script src="fx.js?v=20261219b"></script>
+<script src="gamekit.js?v=20261219b"></script>
+<script src="shake.js?v=20261219b"></script>
+<script src="dodge.js?v=20261219b"></script>
+<script src="swim.js?v=20261219b"></script>
+<script src="splash.js?v=20261219b"></script>
+<script src="games2.js?v=20261219b"></script>
+<script src="games3.js?v=20261219b"></script>
+<script src="games4.js?v=20261219b"></script>
+<script src="games5.js?v=20261219b"></script>
+<script src="games7.js?v=20261219b"></script>
+<script src="games6.js?v=20261219b"></script>
+<script src="volley.js?v=20261219b"></script>
+<script src="games.js?v=20261219b"></script>
+<script src="app.js?v=20261219b"></script>
+<script src="hub.js?v=20261219b"></script>
+<script src="radii-collab.js?v=20261219b"></script>
+<script src="collab-vida.js?v=20261219b"></script>
 <script>(function(){var g=function(i){return document.getElementById(i)};MoWatch(g("lbody"));MoWatchOn(document.querySelector(".tabs"));document.querySelectorAll("#top,#main > *,#timeline").forEach(function(n,i){n.style.setProperty("--i",i);n.classList.add("mo-in")});})();</script>
 </body>
 </html>

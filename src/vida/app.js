@@ -10,7 +10,7 @@
   document.querySelectorAll('[data-i]').forEach((e) => { e.innerHTML = V.icon(e.dataset.i); });
 
   // ---------- state ----------
-  let sel = null, T = 0, playing = false, loop = false, lastNow = 0, pps = 80, snapOn = true, autoKey = false, vzoom = null, exporting = false, ltab = 'media';
+  let sel = null, T = 0, playing = false, loop = false, lastNow = 0, pps = 80, snapOn = true, autoKey = false, vzoom = null, panX = 0, panY = 0, handOn = false, exporting = false, ltab = 'media';
   const ROWH = 46;
   const P = () => V.proj;
   const selClip = () => (sel ? V.clipOf(sel) : null);
@@ -31,12 +31,51 @@
   function stageScale() { const vp = $('viewport'), fit = Math.min((vp.clientWidth - 36) / P().w, (vp.clientHeight - 36) / P().h); return Math.max(0.05, vzoom == null ? fit : fit * vzoom); }
   function sizeStage() {
     const p = P(); if (cv.width !== p.w || cv.height !== p.h) { cv.width = p.w; cv.height = p.h; }
-    const s = stageScale(), w = $('stagewrap'); w.style.width = Math.round(p.w * s) + 'px'; w.style.height = Math.round(p.h * s) + 'px'; $('vzoom').textContent = vzoom == null ? 'Fit' : Math.round(vzoom * 100) + '%';
+    const s = stageScale(), w = $('stagewrap'); w.style.width = Math.round(p.w * s) + 'px'; w.style.height = Math.round(p.h * s) + 'px'; $('vzoom').textContent = vzoom == null ? 'Fit' : Math.round(s * 100) + '%'; w.style.transform = 'translate(-50%,-50%) translate(' + Math.round(panX) + 'px,' + Math.round(panY) + 'px)';
   }
   new ResizeObserver(() => { sizeStage(); drawOverlay(); }).observe($('viewport'));
-  $('vzoomin').onclick = () => { vzoom = clamp((vzoom == null ? 1 : vzoom) * 1.25, 0.25, 4); sizeStage(); drawOverlay(); };
-  $('vzoomout').onclick = () => { vzoom = clamp((vzoom == null ? 1 : vzoom) / 1.25, 0.25, 4); sizeStage(); drawOverlay(); };
-  $('vzoom').onclick = () => { vzoom = null; sizeStage(); drawOverlay(); };
+  // ---------- the camera: move around, zoom to the cursor, jump to a spot (this changes what you see, never the video) ----------
+  const ZMIN = 0.05, ZMAX = 16;
+  const fitScale = () => { const vp = $('viewport'); return Math.min((vp.clientWidth - 36) / P().w, (vp.clientHeight - 36) / P().h); };
+  function applyView() { sizeStage(); drawOverlay(); readout(); }
+  // zoom to a new level, keeping the spot under (mx, my) (measured from the middle of the preview area) where it is
+  function zoomTo(z, mx, my) {
+    const fit = fitScale(), old = vzoom == null ? 1 : vzoom, nz = clamp(z, ZMIN, ZMAX), k = nz / old;
+    panX = mx - (mx - panX) * k; panY = my - (my - panY) * k; vzoom = nz; if (Math.abs(nz - 1) < 1e-6 && Math.abs(panX) < 1 && Math.abs(panY) < 1) vzoom = null; applyView();
+  }
+  const zoomBy = (f, ev) => { const vp = $('viewport').getBoundingClientRect(); zoomTo((vzoom == null ? 1 : vzoom) * f, ev ? ev.clientX - vp.left - vp.width / 2 : 0, ev ? ev.clientY - vp.top - vp.height / 2 : 0); };
+  const viewFit = () => { vzoom = null; panX = panY = 0; applyView(); };
+  const viewActual = () => { vzoom = 1 / fitScale(); panX = panY = 0; applyView(); };   // one video pixel per screen pixel
+  const viewCenter = () => { panX = panY = 0; applyView(); };
+  // jump straight to a spot, in video pixels from the top left corner (the middle of the picture is width/2, height/2)
+  function goTo(x, y, z) { if (z) vzoom = clamp(z, ZMIN, ZMAX); const s = stageScale(); panX = -(x - P().w / 2) * s; panY = -(y - P().h / 2) * s; applyView(); }
+  const viewToSel = () => { const c = selClip(); if (!c) { toast('Pick a clip first!'); return; } const b = boxOf(c); const fit = fitScale(), vp = $('viewport'); const need = Math.min((vp.clientWidth * 0.8) / Math.max(40, b.w * kx(b)), (vp.clientHeight * 0.8) / Math.max(40, b.h * ky(b))); goTo(b.x, b.y, clamp(need / fit, ZMIN, ZMAX)); };
+  $('vzoomin').onclick = () => zoomBy(1.25); $('vzoomout').onclick = () => zoomBy(1 / 1.25);
+  $('vzoom').onclick = viewFit; $('vactual').onclick = viewActual; $('vsel').onclick = viewToSel;
+  $('vhand').onclick = () => setHand(!handOn);
+  function setHand(on) { handOn = on; $('vhand').classList.toggle('on', on); $('viewport').classList.toggle('handing', on); }
+  // wheel or two finger swipe moves around; Ctrl (or a pinch) zooms to the cursor; Shift swaps the swipe direction
+  $('viewport').addEventListener('wheel', (e) => {
+    if (e.target.closest && e.target.closest('input,select,textarea')) return; e.preventDefault();
+    if (e.ctrlKey || e.metaKey) { zoomBy(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0025)), e); return; }
+    const k = e.deltaMode === 1 ? 16 : 1; let dx = e.deltaX * k, dy = e.deltaY * k; if (e.shiftKey && !dx) { dx = dy; dy = 0; } panX -= dx; panY -= dy; applyView();
+  }, { passive: false });
+  // drag to move: the Hand tool, the middle mouse button, or any drag on the empty area around the picture
+  $('viewport').addEventListener('pointerdown', (e) => {
+    if (exporting || tool) return;
+    const empty = e.target === $('viewport'), mid = e.button === 1;
+    if (!(mid || (e.button === 0 && (handOn || empty)))) return;
+    e.preventDefault(); e.stopImmediatePropagation(); const x0 = e.clientX, y0 = e.clientY, p0 = [panX, panY], vp = $('viewport'); vp.classList.add('panning'); try { vp.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
+    const mv = (ev) => { panX = p0[0] + ev.clientX - x0; panY = p0[1] + ev.clientY - y0; applyView(); };
+    const up = () => { vp.classList.remove('panning'); vp.removeEventListener('pointermove', mv); vp.removeEventListener('pointerup', up); vp.removeEventListener('pointercancel', up); };
+    vp.addEventListener('pointermove', mv); vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+  }, true);
+  $('viewport').addEventListener('dblclick', (e) => { if (e.target === $('viewport')) viewFit(); });
+  // where the pointer is, in video pixels (so far away spots can be read off exactly)
+  function readout(ev) { const r = cv.getBoundingClientRect(); if (ev) { const s = r.width / P().w; $('vpos').textContent = Math.round((ev.clientX - r.left) / s) + ', ' + Math.round((ev.clientY - r.top) / s) + ' px'; } else if (!$('vpos').textContent) $('vpos').textContent = '0, 0 px'; }
+  $('viewport').addEventListener('pointermove', readout);
+  $('vpos').title = 'Where the pointer is on the video, in pixels. Click to jump somewhere!';
+  $('vpos').onclick = () => { const v = prompt('Jump to a spot: x, y and optionally a zoom in percent (like 1200, 300, 200)', Math.round(P().w / 2) + ', ' + Math.round(P().h / 2)); if (!v) return; const n = v.split(/[ ,]+/).map(Number).filter((q) => Number.isFinite(q)); if (n.length < 2) { toast('Type two numbers, like 1200, 300!'); return; } goTo(n[0], n[1], n[2] ? (n[2] / 100) / fitScale() * 1 : 0); };
 
   // ---------- on-canvas selection: move, scale and rotate with handles ----------
   const kx = (b) => b.sc * (b.sx == null ? 1 : b.sx), ky = (b) => b.sc * (b.sy == null ? 1 : b.sy);   // how much the box is stretched across and down
@@ -501,7 +540,7 @@
       const p = P(); rbody.appendChild(el('div', 'h', 'Project')); rbody.appendChild(el('p', 'note', 'Nothing is selected. Click a clip on the timeline or an object in the preview to edit it.'));
       rbody.appendChild(fr('Size', el('span', 'dim', p.w + ' × ' + p.h))); rbody.appendChild(fr('Frame rate', el('span', 'dim', p.fps + ' fps'))); rbody.appendChild(fr('Length', el('span', 'dim', fmt(V.endTime()))));
       const b = el('button', 'btn', V.icon('size') + 'Canvas settings'); b.onclick = canvasDialog; rbody.appendChild(b);
-      rbody.appendChild(el('div', 'h', 'Shortcuts')); rbody.appendChild(el('p', 'note', 'Space play or pause. S split at the playhead. Left and Right step a frame (hold Shift for a second). Delete removes the clip. Ctrl+D duplicates. Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste a clip, even into another video. Ctrl+Z undoes. In the preview, drag to move, use the corners to scale and the orange dot to rotate.'));
+      rbody.appendChild(el('div', 'h', 'Shortcuts')); rbody.appendChild(el('p', 'note', 'Space play or pause. S split at the playhead. Left and Right step a frame (hold Shift for a second). Delete removes the clip. Ctrl+D duplicates. Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste a clip, even into another video. Ctrl+Z undoes. In the preview, drag to move, use the corners to scale and the orange dot to rotate. To look around: H is the Hand tool, the wheel or a two finger swipe moves the view, Ctrl and the wheel zoom to the pointer, + and - zoom, 0 fits, 1 is actual size, F zooms to the picked clip, and clicking the pixel numbers jumps to any spot.'));
       return;
     }
     const nameRow = el('div', 'h', V.icon(c.type === 'solid' ? 'solid' : c.type) + ' ' + esc(c.type) + ' clip'); nameRow.style.display = 'flex'; nameRow.style.gap = '6px'; nameRow.style.alignItems = 'center'; rbody.appendChild(nameRow);
@@ -740,7 +779,8 @@
   document.addEventListener('keydown', (e) => {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || exporting || !$('modal').hidden) return;
     const mod = e.ctrlKey || e.metaKey, k = e.key;
-    if (k === ' ') { e.preventDefault(); play(); } else if (mod && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? $('redo').click() : $('undo').click(); } else if (mod && k.toLowerCase() === 'y') { e.preventDefault(); $('redo').click(); }
+    if (!mod && !e.altKey && (k === 'h' || k === 'H')) { setHand(!handOn); } else if (!mod && (k === '=' || k === '+')) { e.preventDefault(); zoomBy(1.25); } else if (!mod && k === '-') { e.preventDefault(); zoomBy(1 / 1.25); } else if (!mod && k === '0') { viewFit(); } else if (!mod && k === '1') { viewActual(); } else if (!mod && (k === 'f' || k === 'F')) { viewToSel(); }
+    else if (k === ' ') { e.preventDefault(); play(); } else if (mod && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? $('redo').click() : $('undo').click(); } else if (mod && k.toLowerCase() === 'y') { e.preventDefault(); $('redo').click(); }
     else if (mod && k.toLowerCase() === 'c') { e.preventDefault(); copyClip(false); } else if (mod && k.toLowerCase() === 'x') { e.preventDefault(); copyClip(true); } else if (mod && k.toLowerCase() === 'v') { e.preventDefault(); pasteClip(); }
     else if (mod && k.toLowerCase() === 'd') { e.preventDefault(); dupClip(); } else if (k === 's' || k === 'S') { if (!mod) splitAt(); } else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); delClip(); }
     else if (k === 'ArrowLeft') { e.preventDefault(); pause(); seek(T - (e.shiftKey ? 1 : 1 / P().fps)); } else if (k === 'ArrowRight') { e.preventDefault(); pause(); seek(T + (e.shiftKey ? 1 : 1 / P().fps)); } else if (k === 'Home') { pause(); seek(0); } else if (k === 'End') { pause(); seek(V.endTime()); }
