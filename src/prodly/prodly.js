@@ -9,18 +9,14 @@
   var store = { get: function (k, d) { try { var v = localStorage.getItem('prodly_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem('prodly_' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
   var state = { plat: [], free: false, level: 3, who: 'any', saved: store.get('saved', []).filter(function (i) { return D[i]; }) };
 
-  // ---- look: nine accent colors
-  function setAccent(name) {
-    var c = COLORS.filter(function (x) { return x[0] === name; })[0] || COLORS[4];
-    document.documentElement.style.setProperty('--a', c[1]); store.set('accent', c[0]);
-    document.querySelectorAll('.sw').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.c === c[0])); });
-    document.querySelector('meta[name=theme-color]').content = '#000000';
-  }
-  COLORS.forEach(function (c) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.dataset.c = c[0]; b.style.setProperty('--c', c[1]); b.setAttribute('role', 'radio'); b.title = c[0][0].toUpperCase() + c[0].slice(1); b.setAttribute('aria-label', b.title + ' accent');
-    b.onclick = function () { setAccent(c[0]); }; $('swatches').appendChild(b);
-  });
-  setAccent(store.get('accent', 'cyan'));
+  // ---- look: all nine accent colors are used together. Every topic gets one of them, every badge another.
+  function hue(i) { return COLORS[((i % 9) + 9) % 9][1]; }
+  var cats = []; D.forEach(function (p) { if (cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+  function catColor(c) { return hue(cats.indexOf(c) * 4 + 1); }
+  (function () { var d = new Date(); $('date').textContent = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }); })();
+  var BL = document.querySelectorAll('.blobs i'); COLORS.forEach(function (c, i) { if (BL[i]) BL[i].style.background = c[1]; });
+  // the topic strip under the masthead
+  cats.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'sec'; b.style.setProperty('--c', catColor(c)); b.innerHTML = '<i></i>'; b.appendChild(document.createTextNode(c)); b.onclick = function () { run('', c); }; $('sections').appendChild(b); });
 
   // the button fills from the pointer
   document.addEventListener('pointermove', function (e) { var b = e.target.closest && e.target.closest('.liquid-btn'); if (!b) return; var r = b.getBoundingClientRect(); b.style.setProperty('--x', (e.clientX - r.left) + 'px'); b.style.setProperty('--y', (e.clientY - r.top) + 'px'); });
@@ -41,8 +37,6 @@
     var w = group('For'); var wv = [['any', 'Anyone'], ['solo', 'Just me'], ['team', 'A team']], wb = [];
     wv.forEach(function (x) { var c = chip(x[1], x[0] === 'any', function () { state.who = x[0]; wb.forEach(function (q, j) { q.setAttribute('aria-pressed', String(wv[j][0] === x[0])); }); }); wb.push(c); w.appendChild(c); });
   })();
-  var cats = []; D.forEach(function (p) { if (cats.indexOf(p.cat) < 0) cats.push(p.cat); });
-  cats.forEach(function (c) { $('cats').appendChild(chip(c, false, function () { run('', c); })); });
 
   // ---- the matching: words in your sentence against names, tags, topics and descriptions
   var STOP = 'a an and the to for of in on at my me i we you want need like with that is it be can do how what some something something to get make use using app apps tool tools software program good best easy simple help looking find need want would please that this are or but so just really very also into from your our their'.split(' ');
@@ -102,29 +96,64 @@
   // ---- drawing
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   var ICON = { save: '<svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>', out: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg>', cmp: '<svg viewBox="0 0 24 24"><path d="M4 7h10M4 17h10M17 4l3 3-3 3M7 14l-3 3 3 3"/></svg>' };
-  function card(r, i) {
-    var p = r.p, c = el('article', 'card'); c.style.setProperty('--i', i);
-    var head = el('div', 'chead'), ring = el('div', 'ring');
-    ring.innerHTML = '<svg viewBox="0 0 54 54"><circle class="bg" cx="27" cy="27" r="24" /><circle class="fg" cx="27" cy="27" r="24" style="--off:' + (150.8 * (1 - r.pct / 100)).toFixed(1) + '"/></svg>'; ring.appendChild(el('b', '', r.pct + '%')); ring.title = r.pct + '% match';
-    var t = el('div'); t.appendChild(el('div', 'cat', p.cat)); t.appendChild(el('h3', '', p.name)); head.appendChild(ring); head.appendChild(t);
-    c.appendChild(head); c.appendChild(el('p', 'desc', p.desc));
-    var why = el('div', 'why'); reasons(r).forEach(function (x) { why.appendChild(el('span', '', x)); }); if (why.children.length) c.appendChild(why);
-    var m = el('div', 'meta'); m.appendChild(el('span', 'price', PRICE[p.price])); m.appendChild(el('span', '', p.plat.map(function (k) { return PLAT[k]; }).join(' · '))); c.appendChild(m);
+  // badges come straight from what the catalog knows about a product
+  function badges(p, first) {
+    var b = []; if (first) b.push([first, '#ffd60a']);
+    b.push(p.price === 'oss' ? ['Open source', '#30d158'] : p.price === 'free' ? ['Free', '#30d158'] : p.price === 'freemium' ? ['Free to start', '#22d3ee'] : ['Paid', '#ff8a1f']);
+    if (p.level === 1) b.push(['Easy', '#3b82f6']); if (p.level === 3) b.push(['Pro', '#a855f7']);
+    if (p.who === 'team') b.push(['Team', '#e81ce8']);
+    if (p.plat.length >= 5) b.push(['Everywhere', '#ff2e93']);
+    if (p.tags.indexOf('offline') >= 0) b.push(['Offline', '#ff3b4e']);
+    if (p.tags.indexOf('privacy') >= 0) b.push(['Private', '#ff8a1f']);
+    return b.slice(0, 5);
+  }
+  function badgeRow(p, first) { var r = el('div', 'badges'); badges(p, first).forEach(function (x) { var s = el('span', 'badge'); s.style.setProperty('--b', x[1]); s.appendChild(el('i')); s.appendChild(document.createTextNode(x[0])); r.appendChild(s); }); return r; }
+  function actions(p) {
     var a = el('div', 'acts'), go = el('a', 'btn go'); go.href = p.url; go.target = '_blank'; go.rel = 'noopener noreferrer'; go.innerHTML = 'Visit ' + ICON.out; a.appendChild(go);
-    var sv = el('button', 'btn' + (state.saved.indexOf(p.id) >= 0 ? ' on' : '')); sv.type = 'button'; sv.innerHTML = ICON.save + '<span>' + (state.saved.indexOf(p.id) >= 0 ? 'Saved' : 'Save') + '</span>';
+    var on0 = state.saved.indexOf(p.id) >= 0, sv = el('button', 'btn' + (on0 ? ' on' : '')); sv.type = 'button'; sv.innerHTML = ICON.save + '<span>' + (on0 ? 'Saved' : 'Save') + '</span>';
     sv.onclick = function () { toggleSave(p.id); var on = state.saved.indexOf(p.id) >= 0; sv.classList.toggle('on', on); sv.querySelector('span').textContent = on ? 'Saved' : 'Save'; };
-    a.appendChild(sv); c.appendChild(a); return c;
+    a.appendChild(sv); return a;
+  }
+  function ringEl(pct) { var ring = el('div', 'ring'); ring.innerHTML = '<svg viewBox="0 0 54 54"><circle class="bg" cx="27" cy="27" r="24" /><circle class="fg" cx="27" cy="27" r="24" style="--off:' + (150.8 * (1 - pct / 100)).toFixed(1) + '"/></svg>'; ring.appendChild(el('b', '', pct + '%')); ring.title = pct + '% match'; return ring; }
+  function card(r, i) {
+    var p = r.p, lead = i === 0, c = el('article', 'card' + (lead ? ' lead' : '')); c.style.setProperty('--i', i); c.style.setProperty('--c', catColor(p.cat));
+    var head = el('div', 'chead'), t = el('div', 'ct'); t.appendChild(el('div', 'cat', p.cat)); t.appendChild(el(lead ? 'h2' : 'h3', '', p.name)); head.appendChild(t); head.appendChild(ringEl(r.pct));
+    c.appendChild(head); c.appendChild(badgeRow(p, lead ? 'Best match' : (r.pct >= 85 ? 'Top pick' : '')));
+    c.appendChild(el('p', 'desc', p.desc));
+    var why = el('div', 'why'); reasons(r).forEach(function (x) { why.appendChild(el('span', '', x)); }); if (why.children.length) c.appendChild(why);
+    var m = el('div', 'meta'); m.appendChild(el('span', '', p.plat.map(function (k) { return PLAT[k]; }).join(' · '))); c.appendChild(m);
+    c.appendChild(actions(p)); return c;
+  }
+  // the front page: a lead story, a few more picks and one block for every topic
+  function front() {
+    var box = $('front'); box.textContent = ''; var d = new Date(), seed = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
+    var pick = function (k) { return D[(seed * 7919 + k * 37) % D.length]; };
+    var top = el('div', 'top-story'), lp = pick(0), lead = el('article', 'card lead story'); lead.style.setProperty('--c', catColor(lp.cat));
+    lead.appendChild(el('div', 'cat', 'Pick of the day · ' + lp.cat)); lead.appendChild(el('h2', '', lp.name)); lead.appendChild(badgeRow(lp)); lead.appendChild(el('p', 'desc', lp.desc));
+    var m = el('div', 'meta'); m.appendChild(el('span', '', lp.plat.map(function (k) { return PLAT[k]; }).join(' · '))); lead.appendChild(m); lead.appendChild(actions(lp)); top.appendChild(lead);
+    var side = el('div', 'side'); side.appendChild(el('h4', '', 'Also worth a look'));
+    var seen = {}; seen[lp.id] = 1; for (var k = 1, n = 0; n < 4 && k < 40; k++) { var q = pick(k); if (seen[q.id]) continue; seen[q.id] = 1; n++; var row = el('a', 'srow2'); row.href = q.url; row.target = '_blank'; row.rel = 'noopener noreferrer'; row.style.setProperty('--c', catColor(q.cat)); row.appendChild(el('span', 'k', q.cat)); row.appendChild(el('b', '', q.name)); row.appendChild(el('small', '', q.desc)); row.appendChild(badgeRow(q)); side.appendChild(row); }
+    top.appendChild(side); box.appendChild(top);
+    var cols = el('div', 'cols');
+    cats.forEach(function (c) {
+      var list = D.filter(function (p) { return p.cat === c; }), s = seed % list.length, sec = el('section', 'col'); sec.style.setProperty('--c', catColor(c));
+      var hd = el('button', 'colh'); hd.type = 'button'; hd.appendChild(el('span', '', c)); hd.appendChild(el('em', '', list.length + ' picks →')); hd.onclick = function () { run('', c); }; sec.appendChild(hd);
+      for (var i = 0; i < 3 && i < list.length; i++) { var p = list[(s + i) % list.length], it = el('a', 'item'); it.href = p.url; it.target = '_blank'; it.rel = 'noopener noreferrer'; it.appendChild(el('b', '', p.name)); it.appendChild(el('small', '', p.desc)); it.appendChild(badgeRow(p)); sec.appendChild(it); }
+      cols.appendChild(sec);
+    });
+    box.appendChild(cols);
   }
   var last = { text: '', cat: '' };
   function run(text, cat) {
     last = { text: text, cat: cat || '' };
-    var res = recommend(text, cat), box = $('results'), grid = $('grid'); grid.textContent = ''; box.hidden = false;
+    var res = recommend(text, cat), box = $('results'), grid = $('grid'); grid.textContent = ''; box.hidden = false; $('front').hidden = true;
     $('rtitle').textContent = res.length ? (cat ? cat : 'Software that fits') : 'Nothing fits that yet';
     $('rsub').textContent = res.length ? res.length + ' pick' + (res.length === 1 ? '' : 's') + (text ? ' for “' + text.slice(0, 80) + (text.length > 80 ? '…' : '') + '”' : '') + ', best match first.' : 'Try other words, or loosen a filter above.';
     if (!res.length) grid.appendChild(el('div', 'empty', 'No software matched. Try describing the job in a few simple words, like “edit photos” or “manage tasks for a team”.'));
     res.forEach(function (r, i) { grid.appendChild(card(r, i)); });
     box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
+  $('backBtn').onclick = function () { $('results').hidden = true; $('front').hidden = false; last = { text: '', cat: '' }; $('q').value = ''; window.scrollTo({ top: 0, behavior: 'smooth' }); };
   $('ask').addEventListener('submit', function (e) { e.preventDefault(); run($('q').value.trim(), ''); });
   $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('ask').requestSubmit(); } });
 
@@ -151,6 +180,6 @@
   $('modalX').onclick = function () { $('modal').hidden = true; };
   $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) $('modal').hidden = true; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('modal').hidden = true; $('drawer').hidden = true; } });
-  counts();
+  counts(); front();
   window.Prodly = { recommend: recommend, state: state, run: run };
 })();
