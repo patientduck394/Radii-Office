@@ -8,7 +8,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- Vadivam icons ----------
-  const NAMES = { note: 'sticky-note', book: 'notebook', pin: 'pin', trash: 'trash', search: 'search', plus: 'plus', theme: 'palette', down: 'download', up: 'upload', eye: 'eye', edit: 'pencil', split: 'split', back: 'arrow-left', more: 'ellipsis', style: 'sparkles', copy: 'copy', print: 'printer', x: 'x', check: 'check', restore: 'undo', menu: 'menu', list: 'list', quote: 'quote', code: 'code', head: 'type', italic: 'italic', vol: 'volume-2', voloff: 'volume', max: 'maximize', min: 'minimize', outline: 'list-checks', bot: 'bot' };
+  const NAMES = { note: 'sticky-note', book: 'notebook', pin: 'pin', trash: 'trash', search: 'search', plus: 'plus', theme: 'palette', down: 'download', up: 'upload', eye: 'eye', edit: 'pencil', split: 'split', back: 'arrow-left', more: 'ellipsis', style: 'sparkles', copy: 'copy', print: 'printer', x: 'x', check: 'check', restore: 'undo', menu: 'menu', list: 'list', quote: 'quote', code: 'code', head: 'type', italic: 'italic', vol: 'volume-2', voloff: 'volume', max: 'maximize', min: 'minimize', outline: 'list-checks', bot: 'bot', folder: 'folder', file: 'sticky-note', tag: 'tag', gear: 'settings', hash: 'hash' };
   const ico = (n, s = 18) => {
     const set = window.PHV_ALL || {}, inner = set[NAMES[n]] || '';
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
@@ -88,7 +88,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
 
 -# Notes save by themselves in this browser. Use Backup on the shelf to keep a copy!
 `;
-  const DEF = { view: 'all', tag: '', q: '', sel: '', mode: 'split', sort: 'updated' };
+  const DEF = { view: 'all', tag: '', q: '', sel: '', mode: 'split', sort: 'updated', left: true, right: true, lt: 'files', rt: 'outline', tabs: [], fold: {} };
   function fresh() {
     const nb = { id: uid(), name: 'My notes', color: SHELF[0] }, now = Date.now();
     return { v: 2, notebooks: [nb], notes: [{ id: uid(), title: 'Welcome to Humidnotes', body: WELCOME, nb: nb.id, tags: ['welcome'], pinned: true, created: now, updated: now, trashed: 0 }], ui: Object.assign({}, DEF) };
@@ -160,8 +160,10 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
 
   // ---------- drawing ----------
   const app = $('#app');
-  const pane = (p) => { app.dataset.pane = p; };
-  function drawShelf() {
+  const obs = () => document.documentElement.dataset.layout !== 'classic';
+  const pane = (p) => { app.dataset.pane = (p === 'list' && obs()) ? 'nav' : p; };
+  const drawShelf = () => { if (obs()) drawTree(); else drawShelfClassic(); };
+  function drawShelfClassic() {
     const live = S.notes.filter((n) => !n.trashed), v = S.ui.view, tags = allTags();
     const ln = (id, icon, name, n) => '<button class="ln' + (v === id && !S.ui.tag ? ' on' : '') + '" data-v="' + id + '"><span class="ico">' + ico(icon) + '</span><span>' + name + '</span><span class="ct">' + n + '</span></button>';
     $('#shelf').innerHTML = ln('all', 'note', 'All notes', live.length) + ln('pinned', 'pin', 'Pinned', live.filter((n) => n.pinned).length) +
@@ -198,21 +200,142 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   const words = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
   function drawPage(focus) {
     const n = note(S.ui.sel), ed = $('#ed');
-    if (!n) { ed.innerHTML = '<div class="blank"><div><img src="favicon.svg?v=2" alt=""><b>Pick a note</b>or press Ctrl+N to write a new one!</div></div>'; return; }
+    if (!n) { ed.innerHTML = (obs() ? tabsHtml() : '') + '<div class="blank"><div><img src="favicon.svg?v=2" alt=""><b>Pick a note</b>or press Ctrl+N to write a new one!</div></div>'; return; }
     const tr = n.trashed, m = S.ui.mode;
     const bt = (f, label, inner) => '<button data-f="' + f + '" title="' + label + '" aria-label="' + label + '">' + inner + '</button>';
-    ed.innerHTML = '<div class="phead"><button class="ib back" data-a="tolist" aria-label="Notes">' + ico('back') + '</button><input class="title" id="title" type="text" placeholder="Untitled" maxlength="120" value="' + esc(n.title) + '" aria-label="Title"' + (tr ? ' disabled' : '') + '>' +
+    ed.innerHTML = (obs() ? tabsHtml() : '') + '<div class="phead"><button class="ib back" data-a="tolist" aria-label="Notes">' + ico('back') + '</button><input class="title" id="title" type="text" placeholder="Untitled" maxlength="120" value="' + esc(n.title) + '" aria-label="Title"' + (tr ? ' disabled' : '') + '>' +
       '<div class="seg" role="group" aria-label="View"><button data-m="edit" class="' + (m === 'edit' ? 'on' : '') + '" title="Write" aria-label="Write">' + ico('edit', 16) + '</button><button data-m="split" class="' + (m === 'split' ? 'on' : '') + '" title="Write and read" aria-label="Write and read">' + ico('split', 16) + '</button><button data-m="view" class="' + (m === 'view' ? 'on' : '') + '" title="Read" aria-label="Read">' + ico('eye', 16) + '</button></div>' +
       '<button class="ib" data-a="focus" title="Focus mode" aria-label="Focus mode">' + ico(document.body.classList.contains('focus') ? 'min' : 'max') + '</button>' + (tr ? '<button class="btn sm solid" data-a="restore"><span class="ico">' + ico('restore', 15) + '</span>Restore</button><button class="btn sm warn" data-a="purge">Delete forever</button>' : '<button class="ib' + (n.pinned ? ' on' : '') + '" data-a="pin" title="Pin" aria-label="Pin">' + ico('pin') + '</button><button class="ib" data-a="more" aria-label="More">' + ico('more') + '</button>') + '</div>' +
       '<div class="info"><select id="nbsel" aria-label="Notebook"' + (tr ? ' disabled' : '') + '>' + S.notebooks.map((b) => '<option value="' + b.id + '"' + (b.id === n.nb ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('') + '</select><div class="chips">' + n.tags.map((t) => '<span class="chip">' + esc(t) + (tr ? '' : '<button data-rt="' + esc(t) + '" aria-label="Remove tag">' + ico('x', 12) + '</button>') + '</span>').join('') + (tr ? '' : '<input class="addtag" id="tagin" type="text" placeholder="+ tag" maxlength="24" aria-label="Add tag">') + '</div></div>' +
       (tr ? '' : '<div class="bar" role="toolbar" aria-label="Formatting">' + bt('h1', 'Heading', ico('head', 16)) + bt('b', 'Bold (Ctrl+B)', '<b>B</b>') + bt('i', 'Italic (Ctrl+I)', ico('italic', 16)) + bt('code', 'Code', ico('code', 16)) + '<span class="gap"></span>' + bt('ul', 'Bullet list', ico('list', 16)) + bt('quote', 'Quote', ico('quote', 16)) + bt('sub', 'Subtext', '-#') + '<span class="gap"></span><button data-f="style" data-keep title="Highlights and chips">' + ico('style', 16) + 'Style</button><button data-f="outline" data-keep title="Jump to a heading">' + ico('outline', 16) + 'Outline</button></div>') +
       '<div class="panes" data-mode="' + m + '"><div class="src"><div class="wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="body" spellcheck="false" placeholder="Write in Keydown..." aria-label="Note"' + (tr ? ' readonly' : '') + '>' + esc(n.body) + '</textarea></div></div><div class="read"><div id="read" class="dim">Loading...</div></div></div>' +
       '<div class="status"><span id="wc"></span><span class="sp"></span><span id="saved"></span><span>Edited ' + ago(n.updated) + '</span></div>';
-    count(); paintHl(); drawRead();
+    count(); paintHl(); drawRead(); drawRside();
     if (focus && !tr) $('#body').focus();
   }
   const count = () => { const n = note(S.ui.sel), w = $('#wc'); if (n && w) w.textContent = words(n.body) + ' words, ' + n.body.length + ' characters'; };
-  const drawAll = () => { drawShelf(); drawList(); drawPage(); };
+  const drawAll = () => { applyLayout(); drawShelf(); drawList(); drawPage(); drawRside(); };
+
+
+  // ---------- the Obsidian layout: a ribbon, a file tree, tabs, a right sidebar and a status bar ----------
+  let oq = '';
+  const tagOpen = {};
+  const byTitle = (a, b) => titleOf(a).localeCompare(titleOf(b), undefined, { sensitivity: 'base' });
+  function applyLayout() {
+    app.classList.toggle('noleft', !S.ui.left); app.classList.toggle('noright', !S.ui.right);
+    document.querySelectorAll('[data-r=left]').forEach((b) => b.classList.toggle('on', S.ui.left)); document.querySelectorAll('[data-r=right]').forEach((b) => b.classList.toggle('on', S.ui.right));
+    if (obs() && app.dataset.pane === 'list') app.dataset.pane = 'nav';
+  }
+  function drawRibbon() {
+    const r = $('#ribbon'); if (!r) return;
+    const b = (k, i, t) => '<button class="rb" data-r="' + k + '" title="' + t + '" aria-label="' + t + '">' + ico(i, 19) + '</button>';
+    r.innerHTML = b('left', 'menu', 'Toggle the left sidebar') + b('new', 'plus', 'New note (Ctrl+N)') + b('find', 'search', 'Search (Ctrl+O)') + b('tags', 'tag', 'Tags') + '<span class="sp"></span>' + b('lib', 'bot', 'Ask Lib (Ctrl+J)') + '<button class="rb" data-r="snd" id="rsnd" aria-label="Sounds"></button>' + b('theme', 'gear', 'Appearance') + b('right', 'outline', 'Toggle the right sidebar');
+    paintSnd();
+  }
+  function tabsHtml() {
+    S.ui.tabs = S.ui.tabs.filter((id, i, a) => note(id) && a.indexOf(id) === i);
+    if (S.ui.sel && note(S.ui.sel) && !S.ui.tabs.includes(S.ui.sel)) S.ui.tabs.push(S.ui.sel);
+    return '<div class="tabs" role="tablist">' + S.ui.tabs.map((id) => { const n = note(id); return '<div class="tab' + (id === S.ui.sel ? ' on' : '') + '" role="tab" data-n="' + id + '" title="' + esc(titleOf(n)) + '"><span>' + esc(titleOf(n)) + '</span><button class="tx" data-a="closetab" data-id="' + id + '" aria-label="Close tab">' + ico('x', 13) + '</button></div>'; }).join('') + '<button class="tplus" data-a="onew" title="New note" aria-label="New note">' + ico('plus', 15) + '</button></div>';
+  }
+  function openNote(id, newTab) {
+    const cur = S.ui.sel, tabs = S.ui.tabs;
+    if (!tabs.includes(id)) { const i = tabs.indexOf(cur); if (i >= 0 && !newTab) tabs[i] = id; else tabs.push(id); }
+    S.ui.sel = id; save(); drawTree(); drawPage(); pane('ed');
+  }
+  function closeTab(id) {
+    const i = S.ui.tabs.indexOf(id); if (i < 0) return;
+    S.ui.tabs.splice(i, 1);
+    if (S.ui.sel === id) S.ui.sel = S.ui.tabs[Math.min(i, S.ui.tabs.length - 1)] || '';
+    save(); drawTree(); drawPage();
+  }
+  function drawTree() {
+    const sh = $('#shelf'); if (!sh) return;
+    const lt = S.ui.lt, live = S.notes.filter((n) => !n.trashed);
+    const ot = (k, i, l) => '<button class="ot' + (lt === k ? ' on' : '') + '" data-lt="' + k + '" title="' + l + '" aria-label="' + l + '">' + ico(i, 17) + '</button>';
+    let body = '';
+    if (lt === 'files') {
+      const row = (n) => '<button class="tn' + (S.ui.sel === n.id ? ' on' : '') + '" data-n="' + n.id + '" title="' + esc(titleOf(n)) + '"><span class="tt">' + esc(titleOf(n)) + '</span>' + (n.pinned ? '<span class="pn">' + ico('pin', 12) + '</span>' : '') + '</button>';
+      const folder = (id, name, list, color, menu) => { const closed = !!S.ui.fold[id]; return '<div class="fd' + (closed ? ' closed' : '') + '"><div class="fh' + (S.ui.view === 'nb:' + id ? ' cur' : '') + '" data-fd="' + id + '"><i class="ch"></i>' + (color ? '<i class="dot" style="background:' + color + '"></i>' : '') + '<span class="fn">' + esc(name) + '</span><span class="ct">' + list.length + '</span>' + (menu ? '<button class="fm" data-a="nbmenu" data-id="' + id + '" aria-label="Folder options">' + ico('more', 14) + '</button>' : '') + '</div>' + (closed ? '' : '<div class="fc">' + (list.length ? list.slice().sort(byTitle).map(row).join('') : '<div class="emp">Empty</div>') + '</div>') + '</div>'; };
+      const pinned = live.filter((n) => n.pinned), trash = S.notes.filter((n) => n.trashed);
+      body = '<div class="otool"><button data-a="onew" title="New note" aria-label="New note">' + ico('plus', 16) + '</button><button data-a="otpl" title="New note from a template" aria-label="New note from a template">' + ico('file', 16) + '</button><button data-a="newnb" title="New notebook" aria-label="New notebook">' + ico('folder', 16) + '</button><button data-a="foldall" title="Collapse or expand all" aria-label="Collapse or expand all">' + ico('list', 16) + '</button></div><div class="tree">' +
+        (pinned.length ? folder('_pin', 'Pinned', pinned) : '') + S.notebooks.map((b) => folder(b.id, b.name, live.filter((n) => n.nb === b.id), b.color, true)).join('') + (trash.length ? folder('_trash', 'Trash', trash) : '') + '</div>';
+    } else if (lt === 'search') {
+      body = '<div class="sp"><input id="oq" type="search" placeholder="Search notes" aria-label="Search notes" value="' + esc(oq) + '" autocomplete="off"></div><div class="tree" id="oqr"></div>';
+    } else {
+      const tags = allTags();
+      body = '<div class="tree">' + (tags.length ? tags.map((t) => { const list = live.filter((n) => n.tags.includes(t)); return '<div class="fd' + (tagOpen[t] ? '' : ' closed') + '"><div class="fh" data-tg2="' + esc(t) + '"><i class="ch"></i><span class="fn">#' + esc(t) + '</span><span class="ct">' + list.length + '</span></div>' + (tagOpen[t] ? '<div class="fc">' + list.sort(byTitle).map((n) => '<button class="tn' + (S.ui.sel === n.id ? ' on' : '') + '" data-n="' + n.id + '"><span class="tt">' + esc(titleOf(n)) + '</span></button>').join('') + '</div>' : '') + '</div>'; }).join('') : '<div class="emp pad">No tags yet. Add one in a note.</div>') + '</div>';
+    }
+    sh.innerHTML = '<div class="otabs">' + ot('files', 'folder', 'Files') + ot('search', 'search', 'Search') + ot('tags', 'tag', 'Tags') + '</div>' + body + '<div class="lfoot"><span class="vn">' + ico('book', 15) + 'Humidnotes</span><button data-a="backup" title="Backup" aria-label="Backup">' + ico('down', 15) + '</button><button data-a="import" title="Import" aria-label="Import">' + ico('up', 15) + '</button></div>';
+    if (lt === 'search') drawSearch();
+  }
+  function drawSearch() {
+    const box = $('#oqr'); if (!box) return;
+    const q = oq.trim().toLowerCase();
+    if (!q) { box.innerHTML = '<div class="emp pad">Type to search every note.</div>'; return; }
+    const hits = S.notes.filter((n) => !n.trashed && (n.title + '\n' + n.body + '\n' + n.tags.join(' ')).toLowerCase().includes(q)).sort(byTitle).slice(0, 80);
+    box.innerHTML = hits.length ? hits.map((n) => { const p = plain(n.body), i = p.toLowerCase().indexOf(q), sn = i < 0 ? p.slice(0, 80) : (i > 30 ? '…' : '') + p.slice(Math.max(0, i - 30), i + 60); return '<button class="tn hit' + (S.ui.sel === n.id ? ' on' : '') + '" data-n="' + n.id + '"><span class="tt">' + esc(titleOf(n)) + '</span><span class="sn">' + esc(sn) + '</span></button>'; }).join('') : '<div class="emp pad">Nothing found.</div>';
+  }
+  function drawRside() {
+    const rs = $('#rside'); if (!rs || !obs()) return;
+    const n = note(S.ui.sel), rt = S.ui.rt;
+    const ot = (k, i, l) => '<button class="ot' + (rt === k ? ' on' : '') + '" data-rt2="' + k + '" title="' + l + '" aria-label="' + l + '">' + ico(i, 17) + '</button>';
+    let body = '';
+    if (!n) body = '<div class="emp pad">No note is open.</div>';
+    else if (rt === 'outline') {
+      const heads = []; let pos = 0;
+      n.body.split('\n').forEach((l) => { const m = /^(#{1,6})=? (.+)$/.exec(l); if (m) heads.push({ lvl: m[1].length, text: m[2].replace(/#[A-Z]{1,2}#|[*`]/g, '').trim(), pos }); pos += l.length + 1; });
+      body = '<div class="rh">Outline</div>' + (heads.length ? heads.map((h) => '<button class="ol" data-a="ogo" data-pos="' + h.pos + '" data-len="' + h.text.length + '" style="padding-left:' + (10 + (h.lvl - 1) * 14) + 'px">' + esc(h.text) + '</button>').join('') : '<div class="emp pad">No headings yet. Start a line with # to add one.</div>');
+    } else {
+      const b = nbOf(n.nb), kv = (k, v) => '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>';
+      body = '<div class="rh">Note info</div>' + kv('Notebook', b ? esc(b.name) : '-') + kv('Words', words(n.body)) + kv('Characters', n.body.length) + kv('Lines', n.body.split('\n').length) + kv('Created', new Date(n.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })) + kv('Edited', ago(n.updated)) + kv('Pinned', n.pinned ? 'Yes' : 'No') + '<div class="rh">Tags</div><div class="chips2">' + (n.tags.length ? n.tags.map((t) => '<span>#' + esc(t) + '</span>').join('') : '<span class="emp">None</span>') + '</div>';
+    }
+    rs.innerHTML = '<div class="otabs">' + ot('outline', 'outline', 'Outline') + ot('info', 'file', 'Note info') + '</div><div class="rbody">' + body + '</div>';
+  }
+  function obsClick(t, e) {
+    if (!obs()) return false;
+    const cl = t.closest('[data-a=closetab]'); if (cl) { closeTab(cl.dataset.id); return true; }
+    const r = t.closest('[data-r]');
+    if (r) {
+      const k = r.dataset.r;
+      if (k === 'left') { S.ui.left = !S.ui.left; save(); applyLayout(); } else if (k === 'right') { S.ui.right = !S.ui.right; save(); applyLayout(); drawRside(); }
+      else if (k === 'new') newNote();
+      else if (k === 'find') { S.ui.left = true; S.ui.lt = 'search'; save(); applyLayout(); pane('nav'); drawTree(); const i = $('#oq'); if (i) i.focus(); }
+      else if (k === 'tags') { S.ui.left = true; S.ui.lt = 'tags'; save(); applyLayout(); pane('nav'); drawTree(); }
+      else if (k === 'lib') openLib(); else if (k === 'snd') snd.click();
+      else if (k === 'theme') themePop(r);
+      return true;
+    }
+    const lt = t.closest('[data-lt]'); if (lt) { S.ui.lt = lt.dataset.lt; save(); drawTree(); const i = $('#oq'); if (i) i.focus(); return true; }
+    const rt = t.closest('[data-rt2]'); if (rt) { S.ui.rt = rt.dataset.rt2; save(); drawRside(); return true; }
+    const a = t.closest('[data-a]');
+    if (a && !a.closest('.pop')) {
+      const act = a.dataset.a;
+      if (act === 'onew') { newNote(); return true; }
+      if (act === 'otpl') { $('#newbtn').dispatchEvent(new CustomEvent('click', { detail: { anchor: a } })); return true; }
+      if (act === 'foldall') { const open = S.notebooks.some((b) => !S.ui.fold[b.id]); S.notebooks.forEach((b) => { S.ui.fold[b.id] = open; }); save(); drawTree(); return true; }
+      if (act === 'nbmenu' && a.dataset.id) S.ui.view = 'nb:' + a.dataset.id;
+      if (act === 'ogo') { const ta = $('#body'); if (ta) { const p = +a.dataset.pos, len = +a.dataset.len; ta.focus(); ta.setSelectionRange(p, p + len + 2); const lh = parseFloat(getComputedStyle(ta).lineHeight) || 24; ta.scrollTop = Math.max(0, ta.value.slice(0, p).split('\n').length * lh - 80); paintHl(); } else toast('Switch to Write or Split to jump there'); return true; }
+    }
+    const fd = !a && t.closest('[data-fd]'); if (fd) { const id = fd.dataset.fd; S.ui.fold[id] = !S.ui.fold[id]; if (!id.startsWith('_')) S.ui.view = 'nb:' + id; save(); drawTree(); return true; }
+    const tg = t.closest('[data-tg2]'); if (tg) { const k = tg.dataset.tg2; tagOpen[k] = !tagOpen[k]; drawTree(); return true; }
+    const c = t.closest('[data-n]'); if (c) { openNote(c.dataset.n, e.metaKey || e.ctrlKey); return true; }
+    return false;
+  }
+  function themePop(anchor) {
+    const L = window.HNTheme, cur = L.accent(), lay = L.layout();
+    const mark = (on) => '<span class="ico">' + (on ? ico('check', 16) : '<span style="width:16px;display:inline-block"></span>') + '</span>';
+    const html = () => '<div class="cap">Layout</div><button class="mi" data-a="lay" data-k="obs">' + mark(L.layout() === 'obs') + 'Obsidian</button><button class="mi" data-a="lay" data-k="classic">' + mark(L.layout() === 'classic') + 'Classic</button>' +
+      '<div class="cap">Accent color</div><div class="sw acc">' + L.accents.map((a) => '<button data-a="acc" data-c="' + a[0] + '" style="--c:' + a[2] + '" class="' + (L.accent() === a[0] ? 'on' : '') + '" title="' + a[1] + '" aria-label="' + a[1] + '"></button>').join('') + '</div>' +
+      '<div class="accrow"><button class="mi" data-a="acc" data-c="theme">' + mark(L.accent() === 'theme') + 'Theme color</button><label class="mi cust" title="Pick any color">Custom <input type="color" id="accin" value="' + (L.accentColor(L.accent()) || '#8b6cef') + '"></label></div>' +
+      '<div class="cap">Theme</div>' + L.list.map((x) => '<button class="mi" data-a="th" data-k="' + x.id + '">' + mark(document.documentElement.dataset.theme === x.id) + x.n + '</button>').join('');
+    const el = pop(anchor, html(), (x, b, root) => {
+      if (x === 'th') { L.set(b.dataset.k); closeAll(); scheduleView(); sfx('theme'); return; }
+      if (x === 'lay') { L.setLayout(b.dataset.k); closeAll(); drawRibbon(); drawAll(); scheduleView(); sfx('theme'); return; }
+      if (x === 'acc') { L.setAccent(b.dataset.c); root.innerHTML = html(); wire(root); scheduleView(); sfx('pick'); }
+    }, 250);
+    const wire = (root) => { const i = $('#accin', root); if (i) i.addEventListener('input', () => { L.setAccent(i.value); scheduleView(); }); };
+    wire(el);
+  }
 
   // ---------- actions ----------
   const TEMPLATES = {
@@ -229,7 +352,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     save(); drawAll(); pane('ed'); sfx('fresh'); const fr = $('.row.on'); if (fr) fr.classList.add('fresh'); const ti = $('#title'); if (ti) ti.focus();
   }
   const touch = (n) => { n.updated = Date.now(); save(); };
-  function trashNote(n) { n.trashed = Date.now(); n.pinned = false; touch(n); const r = visible(); S.ui.sel = r[0] ? r[0].id : ''; drawAll(); pane('list'); toast('Moved to Trash'); sfx('trash'); }
+  function trashNote(n) { n.trashed = Date.now(); n.pinned = false; S.ui.tabs = S.ui.tabs.filter((id) => id !== n.id); touch(n); const r = visible(); S.ui.sel = r[0] ? r[0].id : ''; drawAll(); pane('list'); toast('Moved to Trash'); sfx('trash'); }
   function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
   const fname = (n) => (titleOf(n).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'note');
   function importFiles(files) {
@@ -300,6 +423,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   // ---------- events ----------
   document.addEventListener('click', (e) => {
     const t = e.target;
+    if (obsClick(t, e)) return;
     const v = t.closest('[data-v]'); if (v) { S.ui.view = v.dataset.v; S.ui.tag = ''; save(); drawShelf(); drawList(); pane('list'); return; }
     const tg = t.closest('[data-t]'); if (tg) { S.ui.tag = S.ui.tag === tg.dataset.t ? '' : tg.dataset.t; save(); drawShelf(); drawList(); pane('list'); return; }
     const c = t.closest('[data-n]'); if (c) { S.ui.sel = c.dataset.n; save(); drawList(); drawPage(); pane('ed'); return; }
@@ -313,7 +437,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     else if (act === 'backup') { download('humidnotes-backup.json', JSON.stringify({ app: 'humidnotes', v: 2, notebooks: S.notebooks, notes: S.notes }, null, 1), 'application/json'); toast('Backup saved'); sfx('done'); }
     else if (act === 'import') pickFiles();
     else if (act === 'focus') { document.body.classList.toggle('focus'); drawPage(); sfx('pick'); }
-    else if (act === 'tonav') pane('nav'); else if (act === 'tolist') pane('list');
+    else if (act === 'tonav') pane('nav'); else if (act === 'tolist') pane(obs() ? 'nav' : 'list');
     else if (act === 'empty') sure('Empty the Trash?', 'These notes will be gone for good.', 'Empty', () => { S.notes = S.notes.filter((q) => !q.trashed); S.ui.sel = ''; save(); drawAll(); });
     else if (n && act === 'pin') { n.pinned = !n.pinned; touch(n); drawAll(); sfx('pin'); }
     else if (n && act === 'restore') { n.trashed = 0; touch(n); S.ui.view = 'all'; drawAll(); toast('Restored'); sfx('restore'); }
@@ -327,14 +451,15 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
       else if (x === 'del') trashNote(n);
     }, 250);
   });
-  $('#newbtn').addEventListener('click', (e) => pop(e.currentTarget, '<div class="cap">New note</div>' + Object.entries({ blank: 'Blank note', daily: 'Daily note', meeting: 'Meeting notes', todo: 'To-do list', idea: 'Idea' }).map(([k, l]) => '<button class="mi" data-a="tpl" data-k="' + k + '"><span class="ico">' + ico('note', 16) + '</span>' + l + '</button>').join(''), (x, b) => { closeAll(); newNote(b.dataset.k); }, 220));
-  $('#themebtn').addEventListener('click', (e) => pop(e.currentTarget, '<div class="cap">Theme</div>' + window.HNTheme.list.map((x) => '<button class="mi" data-a="th" data-k="' + x.id + '"><span class="ico">' + (document.documentElement.dataset.theme === x.id ? ico('check', 16) : '<span style="width:16px;display:inline-block"></span>') + '</span>' + x.n + '</button>').join(''), (x, b) => { window.HNTheme.set(b.dataset.k); closeAll(); scheduleView(); sfx('theme'); }, 200));
+  $('#newbtn').addEventListener('click', (e) => pop((e.detail && e.detail.anchor) || e.currentTarget, '<div class="cap">New note</div>' + Object.entries({ blank: 'Blank note', daily: 'Daily note', meeting: 'Meeting notes', todo: 'To-do list', idea: 'Idea' }).map(([k, l]) => '<button class="mi" data-a="tpl" data-k="' + k + '"><span class="ico">' + ico('note', 16) + '</span>' + l + '</button>').join(''), (x, b) => { closeAll(); newNote(b.dataset.k); }, 220));
+  $('#themebtn').addEventListener('click', (e) => themePop((e.detail && e.detail.anchor) || e.currentTarget));
   $('#menu').addEventListener('click', () => pane('nav'));
   $('#q').addEventListener('input', (e) => { S.ui.q = e.target.value; save(); drawList(); pane('list'); });
   document.addEventListener('input', (e) => {
     const t = e.target, n = note(S.ui.sel);
-    if (n && t.id === 'body') { n.body = t.value; paintHl(); touch(n); count(); scheduleView(); clearTimeout(inp.t); inp.t = setTimeout(drawList, 500); }
-    else if (n && t.id === 'title') { n.title = t.value; touch(n); clearTimeout(inp.t); inp.t = setTimeout(drawList, 400); }
+    if (t.id === 'oq') { oq = t.value; drawSearch(); return; }
+    if (n && t.id === 'body') { n.body = t.value; paintHl(); touch(n); count(); scheduleView(); clearTimeout(inp.t); inp.t = setTimeout(() => { drawList(); if (obs()) drawRside(); }, 500); }
+    else if (n && t.id === 'title') { n.title = t.value; touch(n); clearTimeout(inp.t); inp.t = setTimeout(() => { drawList(); if (obs()) { drawTree(); const tt = document.querySelector('.tab.on > span'); if (tt) tt.textContent = titleOf(n); } }, 400); }
   });
   const inp = {};
   document.addEventListener('scroll', (e) => { if (e.target && e.target.id === 'body') { const h = $('#hl'); if (h) { h.scrollTop = e.target.scrollTop; h.scrollLeft = e.target.scrollLeft; } } }, true);
@@ -349,7 +474,8 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     if (!mod) return;
     const k = e.key.toLowerCase();
     if (k === 'n') { e.preventDefault(); newNote(); }
-    else if (k === 'k') { e.preventDefault(); $('#q').focus(); }
+    else if (k === 'k' && !obs()) { e.preventDefault(); $('#q').focus(); }
+    else if ((k === 'o' || k === 'k') && obs()) { e.preventDefault(); const r = $('[data-r=find]'); if (r) r.click(); }
     else if (k === '/') { e.preventDefault(); S.ui.mode = S.ui.mode === 'split' ? 'view' : S.ui.mode === 'view' ? 'edit' : 'split'; save(); drawPage(true); }
     else if ((k === 'b' || k === 'i') && e.target.id === 'body') { e.preventDefault(); if (k === 'b') wrap(e.target, '**', '**', 'bold'); else wrap(e.target, '*', '*', 'italic'); }
   });
@@ -358,7 +484,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
   addEventListener('beforeunload', flush);
 
   document.addEventListener('click', (e) => { const b = e.target.closest('button, .row, .ln, .spine'); if (!b) return; if (b.closest('.pop')) sfx('pick'); else if (!b.matches('[data-a=pin], [data-a=restore], [data-a=focus], #newbtn')) sfx('tap'); });
-  const snd = $('#sndbtn'), paintSnd = () => { snd.innerHTML = ico(soundOn ? 'vol' : 'voloff'); snd.classList.toggle('on', soundOn); snd.setAttribute('aria-pressed', String(soundOn)); snd.title = soundOn ? 'Sounds are on' : 'Sounds are off'; };
+  const snd = $('#sndbtn'), paintSnd = () => { snd.innerHTML = ico(soundOn ? 'vol' : 'voloff'); snd.classList.toggle('on', soundOn); snd.setAttribute('aria-pressed', String(soundOn)); const rs = $('#rsnd'); if (rs) { rs.innerHTML = ico(soundOn ? 'vol' : 'voloff', 19); rs.classList.toggle('on', soundOn); rs.title = soundOn ? 'Sounds are on' : 'Sounds are off'; } snd.title = soundOn ? 'Sounds are on' : 'Sounds are off'; };
   snd.addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('hn-sound', soundOn ? 'on' : 'off'); } catch (e) { /* ok */ } paintSnd(); if (soundOn) sfx('done'); });
   paintSnd();
   // Lib, the helper bear: loaded the first time he is asked for (Ctrl J or the button), then he lives in his own panel
@@ -368,13 +494,13 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     if (ui && ui.libQuick) { ui.libQuick(); return; }
     if (libLoading) return;
     toast('Waking Lib up...');
-    libLoading = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/lib/lib.js?v=20261219i'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+    libLoading = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/lib/lib.js?v=20261219k'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
     libLoading.then(() => { const u = window.Flowbin && window.Flowbin.ui; if (u && u.libQuick) u.libQuick(); }).catch(() => { libLoading = null; toast('Lib could not load. Check your connection!'); });
   }
   $('#libbtn').innerHTML = ico('bot');
   $('#libbtn').addEventListener('click', openLib);
   document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j' && !(window.Flowbin && window.Flowbin.ui && window.Flowbin.ui.libQuick)) { e.preventDefault(); openLib(); } });
-  paintIcons();
+  paintIcons(); drawRibbon();
   $('#menu').innerHTML = ico('menu'); $('#themebtn').innerHTML = ico('theme');
   $('#q').value = S.ui.q;
   if (!S.ui.sel || !note(S.ui.sel)) { const r = visible(); S.ui.sel = r[0] ? r[0].id : ''; }
