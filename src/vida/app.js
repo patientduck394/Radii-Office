@@ -892,17 +892,19 @@
   // ---------- export ----------
   $('export').onclick = () => {
     if (V.endTime() <= 0) { toast('Add something to the timeline first'); return; } pause();
-    const c = modal('<h2>Export video</h2><p class="note">Vida records the preview in real time, so the export takes as long as your video. Keep this tab open and in front.</p><div class="presets" id="exq"></div><div class="bar" hidden id="exbar"><i></i></div><p class="note" id="exmsg"></p><div class="row"><button class="btn" id="exc">Cancel</button><button class="btn" id="exf">Save a still frame (PNG)</button><button class="btn pri" id="exg">Start export</button></div>');
+    const c = modal('<h2>Export video</h2><p class="note">Vida records the preview in real time, so the export takes as long as your video. Keep this tab open and in front.</p><div class="presets" id="exq"></div><div class="bar" hidden id="exbar"><i></i></div><p class="note" id="exmsg"></p><div class="row"><button class="btn" id="exc">Cancel</button><button class="btn" id="exf">Save a still frame (PNG)</button><button class="btn" id="exm" title="Record the video, then send it straight to MangoTube">Export and send to MangoTube</button><button class="btn pri" id="exg">Start export</button></div>');
     let bits = 8e6; const q = c.querySelector('#exq'); [['Good', 5e6], ['Better', 8e6], ['Best', 14e6]].forEach(([n, b], i) => { const x = el('button', i === 1 ? 'on' : '', n); x.onclick = () => { bits = b; Array.from(q.children).forEach((y) => y.classList.toggle('on', y === x)); }; q.appendChild(x); });
     c.querySelector('#exc').onclick = () => { if (exporting) cancelExport = true; else closeModal(); };
     c.querySelector('#exf').onclick = () => { V.drawFrame(cx, T); cv.toBlob((b) => download(b, (P().name || 'frame') + '.png'), 'image/png'); };
     c.querySelector('#exg').onclick = () => runExport(bits, c);
+    c.querySelector('#exm').onclick = () => runExport(bits, c, true);
+    if (window.VidaMango && VidaMango.linked) { const m = c.querySelector('#exm'); m.classList.add('pri'); c.querySelector('#exg').classList.remove('pri'); }
   };
   let cancelExport = false;
   function download(blob, name) { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name.replace(/[^\w .-]+/g, ''); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
-  async function runExport(bits, card) {
+  async function runExport(bits, card, toMango) {
     if (!window.MediaRecorder) { toast('This browser cannot record video. Try Chrome, Edge or Firefox.'); return; }
-    V.initAudio(); exporting = V.exporting = true; cancelExport = false; if (window.VidaBg) { VidaBg.mode('orange'); VidaBg.paused = true; } $('ov').textContent = ''; const bar = card.querySelector('#exbar'), msg = card.querySelector('#exmsg'); bar.hidden = false; card.querySelector('#exg').disabled = true; card.querySelector('#exf').disabled = true;
+    V.initAudio(); exporting = V.exporting = true; cancelExport = false; if (window.VidaBg) { VidaBg.mode('orange'); VidaBg.paused = true; } $('ov').textContent = ''; const bar = card.querySelector('#exbar'), msg = card.querySelector('#exmsg'); bar.hidden = false; card.querySelector('#exg').disabled = true; card.querySelector('#exm').disabled = true; card.querySelector('#exf').disabled = true;
     const end = V.endTime(), stream = cv.captureStream(P().fps); if (V.recDest) V.recDest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
     const mimes = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'], mime = mimes.find((m) => MediaRecorder.isTypeSupported(m)) || '';
     const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bits }), chunks = []; rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
@@ -918,7 +920,8 @@
     await new Promise((ok) => { const step = (now) => { if (hiddenAt) { requestAnimationFrame(step); return; } const t = (performance.now() - t0 - shift) / 1000; T = Math.min(t, end); V.syncMedia(T, true); V.drawFrame(cx, T); updateTime(); bar.firstChild.style.width = Math.min(100, T / end * 100) + '%'; if (cancelExport || t >= end) ok(); else requestAnimationFrame(step); }; requestAnimationFrame(step); });
     document.removeEventListener('visibilitychange', onVis); if (rec.state === 'paused') rec.resume(); rec.stop(); V.pauseAll(); await stopped; exporting = V.exporting = false; if (window.VidaBg) { VidaBg.paused = false; VidaBg.mode('cyan'); }
     if (cancelExport) { msg.textContent = 'Export cancelled.'; closeModal(); renderNow(); return; }
-    const blob = new Blob(chunks, { type: mime.split(';')[0] || 'video/webm' }), ext = /mp4/.test(blob.type) ? 'mp4' : 'webm'; download(blob, (P().name || 'video') + '.' + ext); closeModal(); toast('Exported ' + ext.toUpperCase() + ' (' + Math.round(blob.size / 1048576 * 10) / 10 + ' MB)'); seek(0);
+    const blob = new Blob(chunks, { type: mime.split(';')[0] || 'video/webm' }), ext = /mp4/.test(blob.type) ? 'mp4' : 'webm'; if (toMango && window.VidaMango) { const end2 = V.endTime(); V.drawFrame(cx, Math.min(1, end2 / 4)); const thumb = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.82)); closeModal(); seek(0); VidaMango.deliver({ blob, ext, name: P().name || 'My video', duration: end2, w: P().w, h: P().h, thumb }); return; }
+    download(blob, (P().name || 'video') + '.' + ext); closeModal(); toast('Exported ' + ext.toUpperCase() + ' (' + Math.round(blob.size / 1048576 * 10) / 10 + ' MB)'); seek(0);
   }
 
   // ---------- files ----------

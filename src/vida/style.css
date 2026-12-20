@@ -362,3 +362,7 @@ body.playing #time { animation: vi-breathe 1.6s ease-in-out infinite; }
 #viewport:fullscreen #fsbar { display: flex; position: absolute; left: 50%; bottom: 24px; transform: translate(-50%, 16px); width: min(760px, calc(100% - 48px)); align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: rgba(8, 20, 32, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 5; font: 600 13px Inter, system-ui, sans-serif; }
 #viewport:fullscreen #fsbar.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
 #fsbar .ib { color: #fff; background: rgba(255, 255, 255, .12); } #fsbar svg { width: 20px; height: 20px; } #fsbar input[type=range] { flex: 1; min-width: 0; } #fstime, #fstotal { font-variant-numeric: tabular-nums; }
+
+/* ---------- MangoTube link (mango.js) ---------- */
+.mgbar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: #1c1308; color: #fff; border: 1px solid rgba(255, 170, 40, .6); box-shadow: 0 8px 30px rgba(0, 0, 0, .5); max-width: calc(100vw - 24px); font-size: 13px; flex-wrap: wrap; }
+.mgbar b { color: #ffb020; font-size: 14px; } .mgbar .btn { padding: 4px 10px; }
