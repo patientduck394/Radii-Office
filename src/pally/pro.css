@@ -12,7 +12,7 @@ body { font-family: Inter, "Helvetica Neue", Helvetica, Arial, system-ui, sans-s
 h1, h2, h3, .brand b, #panel h3, #panel h4 { font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; }
 /* no glows, no gradients, no dashes, no frosted glass anywhere */
 /* Pally's own panels are flat, but Keydown styles (the Lib previews and the chip stage) keep every shadow they are made with */
-*:not(.kdp):not(.kdp *):not(.kd-stage):not(.kd-stage *), *:not(.kdp):not(.kdp *):not(.kd-stage):not(.kd-stage *)::before, *:not(.kdp):not(.kdp *):not(.kd-stage):not(.kd-stage *)::after { box-shadow: none !important; text-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+*:not(.kdp):not(.kdp *):not(.kd-stage):not(.kd-stage *):not(.bgb), *:not(.kdp):not(.kdp *):not(.kd-stage):not(.kd-stage *):not(.bgb)::before, *:not(.kdp):not(.kdp *):not(.kd-stage):not(.kd-stage *):not(.bgb)::after { box-shadow: none !important; text-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 #bg-canvas { display: none !important; }
 .menu, .dlg, .pro-pop, .cpkpop, .toast { box-shadow: 0 8px 24px rgba(0,0,0,.6) !important; }
 .pro-dock { box-shadow: none !important; }
