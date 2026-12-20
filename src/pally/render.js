@@ -124,7 +124,8 @@
     ctx.translate(e.x + e.w / 2, e.y + e.h / 2); ctx.rotate(rad(e.rot || 0)); if (e.flipX || e.flipY) ctx.scale(e.flipX ? -1 : 1, e.flipY ? -1 : 1); ctx.translate(-e.w / 2, -e.h / 2);
     ctx.globalAlpha = e.opacity == null ? 1 : e.opacity; if (PL.fxBlur) PL.fxBlur(ctx, e); if (e.blend && e.blend !== 'normal') ctx.globalCompositeOperation = e.blend;
     if (e.type === 'chip' && PL.chipDraw) { PL.chipDraw(ctx, e, imgs, drawEl); ctx.restore(); return; }
-    if (e.type !== 'text' && PL.hasFxs && PL.hasFxs(e) && PL.fxStackDraw) { PL.fxStackDraw(ctx, e, imgs, drawEl); ctx.restore(); return; }
+    if (e.type === 'text' && e.fx && PL.fxMigrate) PL.fxMigrate(e);
+    if (!(e.type === 'text' && e.kd) && PL.hasFxs && PL.hasFxs(e) && PL.fxStackDraw) { PL.fxStackDraw(ctx, e, imgs, drawEl); ctx.restore(); return; }
     if (e.shadow) { ctx.shadowColor = e.shadow.c; ctx.shadowBlur = e.shadow.b; ctx.shadowOffsetX = e.shadow.x; ctx.shadowOffsetY = e.shadow.y; }
     if (e.type === 'shape') {
       var p = new Path2D(PL.shapeD(e)), s = SHAPES[e.shape] || SHAPES.rect;
@@ -161,13 +162,12 @@
       ctx.font = PL.fontCss(e); ctx.fillStyle = fillStyle(ctx, e.color, e.w, e.h); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
       if ('letterSpacing' in ctx) ctx.letterSpacing = (e.ls || 0) + 'px';
       var lines = wrap(ctx, txt, e.w), lh = e.size * (e.lh || 1.2);
-      if (PL.fxBox) PL.fxBox(ctx, e);
       lines.forEach(function (ln, i) {
         ctx.textBaseline = 'alphabetic'; /* the font's ascent and descent are measured from the baseline, so measure with it */
         var mt = ctx.measureText(ln), tw = mt.width, x = e.align === 'center' ? (e.w - tw) / 2 : e.align === 'right' ? e.w - tw : 0, y = i * lh + lh / 2, uy = y + e.size * 0.42;
         /* the page puts the text's own box (ascent + descent) in the middle of the line, so the picture does the same: that keeps downloaded text exactly where you see it */
         if (mt.fontBoundingBoxAscent != null && mt.fontBoundingBoxDescent != null) { var A = mt.fontBoundingBoxAscent, D = mt.fontBoundingBoxDescent; y = i * lh + (lh - (A + D)) / 2 + A; uy = y + e.size * 0.1; } else ctx.textBaseline = 'middle';
-        if (PL.fxLine) PL.fxLine(ctx, e, ln, x, y); else ctx.fillText(ln, x, y);
+        ctx.fillText(ln, x, y);
         if (e.underline) { ctx.fillRect(x, uy, tw, Math.max(1, e.size / 18)); }
       });
     }

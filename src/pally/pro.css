@@ -421,3 +421,5 @@ html.embed #gohome { pointer-events: none; } html.embed #open, html.embed #share
 
 .gbtn { display: inline-flex; align-items: center; justify-content: center; } .gbtn svg { width: 15px; height: 15px; }
 .menu.pop, .cpkpop { z-index: 420; }
+
+.pro-pop { max-height: calc(100vh - 20px); overflow-y: auto; }

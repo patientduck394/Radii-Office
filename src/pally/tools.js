@@ -75,56 +75,10 @@
     if (f.k === 'duotone') return C('c', 'Shadows') + C('c2', 'Lights') + O();
     return '';
   }
-  function textEffects(a) {
-    var l = sels(); if (!l.length) { X.toast('Pick something to add an effect to!'); return; }
-    var open = {};
-    function draw(p) {
-      var e = sels()[0]; if (!e) { X.closePop(); return; }
-      var text = e.type === 'text', h = '<h5>Effects <small>' + (e.fxs ? e.fxs.length : 0) + '</small></h5>';
-      if (text) {
-        var sh = e.shadow;
-        h += '<div class="fxrow"><div class="fxh"><b>Drop shadow</b><button data-ts="' + (sh ? 'off' : 'on') + '" class="imini' + (sh ? ' on' : '') + '">' + (sh ? 'On' : 'Off') + '</button></div></div>';
-        if (sh) h += '<div class="fxbody"><label>X<input type="range" data-t="x" min="-60" max="60" value="' + sh.x + '"><b>' + sh.x + '</b></label><label>Y<input type="range" data-t="y" min="-60" max="60" value="' + sh.y + '"><b>' + sh.y + '</b></label><label>Blur<input type="range" data-t="b" min="0" max="80" value="' + sh.b + '"><b>' + sh.b + '</b></label></div>';
-        h += '<div class="fxrow"><div class="fxh"><b>Layer blur</b></div></div><div class="fxbody"><label>Radius<input type="range" data-t="blur" min="0" max="30" value="' + (e.blur || 0) + '"><b>' + (e.blur || 0) + '</b></label></div>';
-        h += '<h5 style="margin-top:12px">Text effects</h5><div class="af-looks">' + PLg.fxOrder.map(function (k) { return '<button data-fx="' + k + '"' + ((e.fx && e.fx.k) === k || (!e.fx && k === 'none') ? ' style="border-color:var(--acc);color:var(--acc)"' : '') + '>' + (k === 'none' ? 'None' : (PLg.FX[k] || {}).name || k) + '</button>'; }).join('') + '</div>';
-        p.innerHTML = h; wireText(p, e); return;
-      }
-      h += '<div class="fxadd"><select id="fxadd"><option value="">Add an effect...</option>' + PLg.FXLIST.map(function (k) { return '<option value="' + k + '">' + PLg.FXKINDS[k].name + '</option>'; }).join('') + '</select></div>';
-      (e.fxs || []).forEach(function (f, i) {
-        h += '<div class="fxrow' + (f.on === false ? ' off' : '') + '"><div class="fxh"><input type="checkbox" data-on="' + i + '"' + (f.on === false ? '' : ' checked') + '><b data-ex="' + i + '">' + PLg.FXKINDS[f.k].name + '</b><button class="fxx" data-del="' + i + '" title="Remove">' + V('x') + '</button></div>' + (open[i] !== false ? '<div class="fxbody">' + fxRows(f) + '</div>' : '') + '</div>';
-      });
-      h += '<h5 style="margin-top:12px">Presets</h5><div class="af-looks">' + PRESETS.map(function (pr, i) { return '<button data-pr="' + i + '">' + pr[0] + '</button>'; }).join('') + '</div>' + ((e.fxs || []).length ? '<button class="pro-go" id="fxclr">Remove all effects</button>' : '');
-      p.innerHTML = h; wire(p);
-    }
-    function setList(list, quiet) { P.setProps({ fxs: list.length ? list.map(function (f) { return JSON.parse(JSON.stringify(f)); }) : null, shadow: null }, !!quiet); }
-    function wireText(p, e) {
-      p.querySelectorAll('[data-ts]').forEach(function (b) { b.onclick = function () { apply({ shadow: b.dataset.ts === 'on' ? { x: 0, y: 10, b: 24, c: 'rgba(0,0,0,.35)' } : null }); draw(p); }; });
-      p.querySelectorAll('input[data-t]').forEach(function (r) { r.oninput = function () { r.nextSibling.textContent = r.value; var k = r.dataset.t; if (k === 'blur') P.setProps({ blur: +r.value }, true); else { var s = Object.assign({}, sels()[0].shadow); s[k] = +r.value; P.setProps({ shadow: s }, true); } }; r.onchange = function () { P.commit(); }; });
-      p.querySelectorAll('[data-fx]').forEach(function (b) { b.onclick = function () { apply({ fx: b.dataset.fx === 'none' ? null : PLg.fxMake(b.dataset.fx) }); draw(p); }; });
-    }
-    function wire(p) {
-      var e = sels()[0];
-      p.querySelector('#fxadd').onchange = function (ev) { var k = ev.target.value; if (!k) return; var list = (e.fxs || []).slice(); list.push(PLg.fxNew(k)); setList(list); draw(p); };
-      p.querySelectorAll('[data-on]').forEach(function (c) { c.onchange = function () { var list = e.fxs.slice(); list[+c.dataset.on] = Object.assign({}, list[+c.dataset.on], { on: c.checked }); setList(list); draw(p); }; });
-      p.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { var list = e.fxs.slice(); list.splice(+b.dataset.del, 1); setList(list); draw(p); }; });
-      p.querySelectorAll('[data-ex]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.ex; open[i] = open[i] === false; draw(p); }; });
-      var rows = p.querySelectorAll('.fxrow'); 
-      p.querySelectorAll('.fxrow').forEach(function (row, i) {
-        row.querySelectorAll('input[data-r]').forEach(function (r) { r.oninput = function () { r.nextSibling.textContent = r.value; var list = sels()[0].fxs.map(function (f) { return Object.assign({}, f); }); list[i][r.dataset.r] = +r.value; setList(list, true); }; r.onchange = function () { P.commit(); }; });
-        row.querySelectorAll('input[data-c]').forEach(function (c) { c.oninput = function () { var list = sels()[0].fxs.map(function (f) { return Object.assign({}, f); }); list[i][c.dataset.c] = c.value; setList(list, true); }; c.onchange = function () { P.commit(); }; });
-      });
-      p.querySelectorAll('[data-pr]').forEach(function (b) { b.onclick = function () { var pr = PRESETS[+b.dataset.pr][1]; setList(pr.map(function (q) { return Object.assign(PLg.fxNew(q[0]), q[1]); })); draw(p); }; });
-      var clr = p.querySelector('#fxclr'); if (clr) clr.onclick = function () { setList([]); draw(p); };
-    }
-    X.open(a, '', function (p) { p.style.width = '300px'; p.style.maxHeight = '78vh'; p.style.overflowY = 'auto'; draw(p); });
-  }
-
-
   /* ---------- Layer Style: a window with a checklist of effects on the left and the settings of the chosen one on the right ---------- */
   var LS_ROWS = [['drop', 'Drop Shadow'], ['inner', 'Inner Shadow'], ['oglow', 'Outer Glow'], ['iglow', 'Inner Glow'], ['outline', 'Outline'], ['overlay', 'Color Overlay'], ['bevel', 'Bevel & Emboss'], ['blur', 'Layer Blur'], ['lshadow', 'Long Shadow'], ['extrude', '3D Extrude'], ['istroke', 'Inside Stroke'], ['glitch', 'RGB Glitch'], ['motion', 'Motion Blur'], ['reflect', 'Reflection'], ['shine', 'Gloss Shine'], ['pattern', 'Pattern'], ['grain', 'Film Grain'], ['pixel', 'Pixelate'], ['filter', 'Color Adjust'], ['duotone', 'Duotone']];
   function layerStyle(first) {
     var l = sels(); if (!l.length) { X.toast('Pick something to add an effect to!'); return; }
-    if (l[0].type === 'text') { textEffects($('rail').querySelector('[title=Effects]')); return; }
     closeLS(); var back = el('div', 'ls-back'), win = el('div', 'ls'); back.appendChild(win); document.body.appendChild(back); requestAnimationFrame(function () { back.classList.add('in'); });
     var cur = (typeof first === 'string' && PLg.FXKINDS[first]) ? first : 'drop';
     function list() { return (sels()[0] && sels()[0].fxs) || []; }

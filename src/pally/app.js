@@ -88,7 +88,7 @@
     n.style.cssText = elStyle(e); n.className = 'el ' + (e.type === 'text' ? 'txt ' : '') + (e.locked ? 'locked' : ''); n.dataset.id = e.id;
     if (e.type === 'text') {
       n.textContent = e.text; if (e.kd && window.KDText) { n.classList.add('kd'); KDText.ready().then(function () { if (n.isConnected && !n.classList.contains('edit')) { n.innerHTML = KDText.html(e.text); measure(); drawSel(); } }, function () { }); } var f = 'font:' + PL.fontCss(e).replace(/^(italic )?(700 |400 )/, function (m) { return m; }) + ';';
-      n.style.cssText += 'font-family:' + PL.fontStack(e.font) + ';font-size:' + e.size + 'px;font-weight:' + (e.bold ? 700 : 400) + ';font-style:' + (e.italic ? 'italic' : 'normal') + ';text-decoration:' + (e.underline ? 'underline' : 'none') + ';text-align:' + e.align + ';letter-spacing:' + (e.ls || 0) + 'px;line-height:' + (e.lh || 1.2) + ';text-transform:' + (e.upper ? 'uppercase' : 'none') + ';' + (e.color && typeof e.color === 'object' ? 'background:' + PL.cssGrad(e.color, e.w, e.h) + ';-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;' : 'color:' + e.color + ';') + (PL.fxTextCss ? PL.fxTextCss(e) : '');
+      n.style.cssText += 'font-family:' + PL.fontStack(e.font) + ';font-size:' + e.size + 'px;font-weight:' + (e.bold ? 700 : 400) + ';font-style:' + (e.italic ? 'italic' : 'normal') + ';text-decoration:' + (e.underline ? 'underline' : 'none') + ';text-align:' + e.align + ';letter-spacing:' + (e.ls || 0) + 'px;line-height:' + (e.lh || 1.2) + ';text-transform:' + (e.upper ? 'uppercase' : 'none') + ';' + (e.color && typeof e.color === 'object' ? 'background:' + PL.cssGrad(e.color, e.w, e.h) + ';-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;' : 'color:' + e.color + ';') + '';
     } else if (e.type === 'shape') {
       var gid = 'g' + e.id, def = '', fill = e.fill ? 'none' : 'none';
       if (e.fill && typeof e.fill === 'object') { def = PL.svgGradDef(gid, e.fill, e.w, e.h); fill = 'url(#' + gid + ')'; } else if (e.fill) fill = e.fill;
@@ -107,6 +107,12 @@
       n.innerHTML = '<img alt="" draggable="false" src="' + (e.src || IMG[e.img] || '') + '" style="' + (e.filter ? 'filter:' + PL.filterCss(e.filter) + ';' : '') + 'border-radius:' + (e.radius || 0) + 'px">';
     }
     if (e.type === 'chip' && PL.chipDom) { PL.chipDom(n, e, paintEl); return n; }
+    if (e.type === 'text' && e.fx && PL.fxMigrate) PL.fxMigrate(e);
+    if (e.type === 'text' && !e.kd && PL.hasFxs && PL.hasFxs(e) && !n.classList.contains('edit')) {
+      /* the words stay in the page (so they keep their size and can be edited) but are hidden; a canvas on top shows them with their effects */
+      n.style.color = 'transparent'; n.style.webkitTextFillColor = 'transparent'; n.style.background = 'none'; n.style.webkitBackgroundClip = 'border-box'; n.style.backgroundClip = 'border-box';
+      var tc = PL.fxCanvas(Object.assign({}, e, { h: Math.max(e.h || 0, n.offsetHeight || 0) }), {}); tc.className = 'fxov'; n.appendChild(tc);
+    }
     if (e.type !== 'text' && PL.hasFxs && PL.hasFxs(e)) {
       var imgs = {}, ci = PL.imgCache && e.type === 'image' && PL.imgCache[e.img]; if (ci && ci.im && ci.im.complete) imgs[e.id] = ci.im;
       if (e.type === 'shape' || imgs[e.id]) { n.innerHTML = ''; n.appendChild(PL.fxCanvas(e, imgs)); }
@@ -310,7 +316,7 @@
   });
   $('scroll').addEventListener('dblclick', function (ev) {
     var n = ev.target.closest('.el.txt'); if (!n) return; var e = E(n.dataset.id); if (!e || e.locked) return; sel = [e.id]; drawSel();
-    n.classList.add('edit'); if (e.kd) n.textContent = e.text; try { n.contentEditable = 'plaintext-only'; } catch (x) { } if (n.contentEditable !== 'plaintext-only') n.contentEditable = 'true'; n.focus();
+    n.classList.add('edit'); var ov = n.querySelector('.fxov'); if (ov) { ov.remove(); n.style.webkitTextFillColor = ''; n.style.color = (e.color && typeof e.color === 'string') ? e.color : ''; } if (e.kd) n.textContent = e.text; try { n.contentEditable = 'plaintext-only'; } catch (x) { } if (n.contentEditable !== 'plaintext-only') n.contentEditable = 'true'; n.focus();
     var r = document.createRange(); r.selectNodeContents(n); var s = getSelection(); s.removeAllRanges(); s.addRange(r);
     var over = false, done = function () { if (over) return; over = true; n.removeEventListener('blur', done); document.removeEventListener('pointerdown', away, true); e.text = n.innerText.replace(/\n$/, '') || ' '; n.classList.remove('edit'); n.contentEditable = 'false'; getSelection().removeAllRanges(); commit(); drawPage(); drawSel(); renderLayers(); };
     /* a press anywhere else ends the typing. It cannot wait for the browser to move the focus, because the page keeps the press to itself (preventDefault) */
@@ -478,7 +484,7 @@
     }
     var gc = grp();
     ibtn(gc, 'opacity', 'Transparency and shadow', function (btn) { popFor(btn, function (m) { slider(m, 'Opacity', 0, 100, 1, Math.round((e.opacity == null ? 1 : e.opacity) * 100), function (v, c) { setProps({ opacity: v / 100 }, !c); }, function (v) { return v + '%'; }); var sh = e.shadow || { x: 0, y: 8, b: 20, c: 'rgba(0,0,0,.35)' }; var tog = el('label', 'row', '<label style="width:auto"><input type="checkbox"> Shadow</label>'); tog.querySelector('input').checked = !!e.shadow; tog.querySelector('input').addEventListener('change', function (ev) { setProps({ shadow: ev.target.checked ? sh : null }); }); m.appendChild(tog); slider(m, 'Blur', 0, 80, 1, sh.b, function (v, c) { sh.b = v; setProps({ shadow: Object.assign({}, sh) }, !c); }); slider(m, 'Distance', 0, 60, 1, sh.y, function (v, c) { sh.y = v; sh.x = Math.round(v / 3); setProps({ shadow: Object.assign({}, sh) }, !c); }); }); });
-    ibtn(gc, 'fx', 'Effects: shadow, outline, glow, neon and more', function (btn) { popFor(btn, function (m) { fxMenu(m, list); }); });
+    ibtn(gc, 'fx', 'Effects: shadow, outline, glow, neon and more', function (btn) { var rb = $('rail') && $('rail').querySelector('[title=Effects]'); if (rb) rb.click(); else popFor(btn, function (m) { fxMenu(m, list); }); });
     ibtn(gc, 'pos', 'Position and size', function (btn) { popFor(btn, function (m) { var one = list.length === 1 ? e : Object.assign(bboxOf(list), { rot: 0 }); [['x', 'X'], ['y', 'Y'], ['w', 'Width'], ['h', 'Height'], ['rot', 'Rotate']].forEach(function (f) { var r = el('div', 'row', '<label>' + f[1] + '</label>'), i = el('input'); i.type = 'number'; i.value = Math.round((one[f[0]] || 0) * 10) / 10; i.addEventListener('change', function () { if (list.length === 1) { e[f[0]] = +i.value; if (e.type === 'text' && f[0] === 'h') e.h = measureOf(e); redrawOne(e); measure(); drawSel(); commit(); } }); if (list.length > 1 && f[0] !== 'x' && f[0] !== 'y') i.disabled = true; r.appendChild(i); m.appendChild(r); }); }); });
     ibtn(gc, 'align', 'Align to the page', function (btn) { menuFor(btn, [{ label: 'Left', icon: 'alignL', run: function () { alignTo('l'); } }, { label: 'Center', icon: 'alignC', run: function () { alignTo('c'); } }, { label: 'Right', icon: 'alignR', run: function () { alignTo('r'); } }, '-', { label: 'Top', icon: 'up', run: function () { alignTo('t'); } }, { label: 'Middle', icon: 'pos', run: function () { alignTo('m'); } }, { label: 'Bottom', icon: 'down', run: function () { alignTo('b'); } }]); });
     ibtn(gc, 'layers', 'Order', function (btn) { menuFor(btn, [{ label: 'Bring to front', icon: 'front', run: function () { order('front'); } }, { label: 'Bring forward', icon: 'up', run: function () { order('up'); } }, { label: 'Send backward', icon: 'down', run: function () { order('down'); } }, { label: 'Send to back', icon: 'back', run: function () { order('back'); } }]); });

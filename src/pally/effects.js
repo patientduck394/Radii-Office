@@ -28,6 +28,17 @@
   PL.FXLIST = ['drop', 'inner', 'oglow', 'iglow', 'outline', 'overlay', 'bevel', 'blur', 'lshadow', 'extrude', 'istroke', 'glitch', 'motion', 'reflect', 'shine', 'pattern', 'grain', 'pixel', 'filter', 'duotone'];
   PL.fxNew = function (k) { return Object.assign({ k: k, on: true }, JSON.parse(JSON.stringify(PL.FXKINDS[k].d))); };
   PL.hasFxs = function (e) { return !!(e && ((e.fxs && e.fxs.some(function (f) { return f.on !== false; })) || (e.photo && PL.photoActive && PL.photoActive(e.photo)))); };
+  // text used to have its own one-pick effects (e.fx); they are turned into stack effects (e.fxs) the first time the text is drawn
+  PL.fxMigrate = function (e) {
+    if (!e || e.type !== 'text' || !e.fx) return;
+    var f = e.fx, add = null; delete e.fx;
+    if (f.k === 'shadow' || f.k === 'lift') add = { k: 'drop', on: true, x: 0, y: f.d || 8, b: f.b || 14, s: 0, c: f.c || '#000000', o: f.w == null ? 0.4 : f.w };
+    else if (f.k === 'outline' || f.k === 'hollow' || f.k === 'splice') add = { k: 'outline', on: true, w: f.w || 3, c: f.c || '#14161f', o: 1 };
+    else if (f.k === 'glow' || f.k === 'neon') add = { k: 'oglow', on: true, b: f.b || 22, i: f.k === 'neon' ? 2 : 1, c: f.c || '#ffd23f', o: 0.9 };
+    else if (f.k === 'glitch') add = { k: 'glitch', on: true, d: f.d || 5, c: f.c || '#00e5ff', c2: f.c2 || '#ff2bd6', o: 0.85 };
+    else if (f.k === 'echo') add = { k: 'lshadow', on: true, a: 45, l: (f.d || 8) * 2, c: f.c || '#ff8a1f', o: 0.4 };
+    if (add) e.fxs = (e.fxs || []).concat([add]);
+  };
   function active(e) { return (e.fxs || []).filter(function (f) { return f.on !== false && PL.FXKINDS[f.k]; }); }
   PL.fxPad = function (e) {
     var p = 4; active(e).forEach(function (f) {

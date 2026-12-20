@@ -552,7 +552,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     if (ui && ui.libQuick) { ui.libQuick(); return; }
     if (libLoading) return;
     toast('Waking Lib up...');
-    libLoading = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/lib/lib.js?v=20261219m'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+    libLoading = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/lib/lib.js?v=20261219n'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
     libLoading.then(() => { const u = window.Flowbin && window.Flowbin.ui; if (u && u.libQuick) u.libQuick(); }).catch(() => { libLoading = null; toast('Lib could not load. Check your connection!'); });
   }
   $('#libbtn').innerHTML = ico('bot');
