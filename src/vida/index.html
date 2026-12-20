@@ -38,7 +38,8 @@
       <div id="lbody"></div>
     </aside>
     <section id="center">
-      <div id="viewport"><div id="stagewrap"><canvas id="cv"></canvas><div id="ov"></div></div><span id="vpos" class="vpos" role="button" tabindex="0"></span></div>
+      <div id="viewport"><div id="stagewrap"><canvas id="cv"></canvas><div id="ov"></div></div><span id="vpos" class="vpos" role="button" tabindex="0"></span>
+        <div id="fsbar" aria-label="Full screen controls"><button class="ib" id="fsplay" title="Play or pause (Space)"></button><span id="fstime">00:00.00</span><input type="range" id="fsseek" min="0" max="1" step="0.01" value="0" aria-label="Where you are in the video"><span id="fstotal">00:00.00</span><button class="ib" id="fsexit" title="Leave full screen (Esc)"></button></div></div>
       <div id="transport">
         <button class="ib" id="tostart" title="Go to start (Home)" data-i="start"></button>
         <button class="ib" id="stepb" title="Back one frame (Left)" data-i="stepb"></button>
@@ -48,6 +49,7 @@
         <span id="time">00:00.00</span><span class="dim" id="total">/ 00:00.00</span>
         <div class="sp"></div>
         <button class="ib" id="loop" title="Loop playback" data-i="loop"></button>
+        <button class="ib" id="vfull" title="Watch the video full screen (Shift+F)" data-i="fullscreen"></button>
         <button class="ib" id="vhand" title="Hand tool: drag to move around (H). The middle mouse button or the empty area around the picture also moves it, and the wheel or a two finger swipe too" data-i="hand"></button>
         <button class="ib" id="vsel" title="Zoom to the picked clip (F)" data-i="target"></button>
         <button class="ib" id="vactual" title="Actual size, one video pixel per screen pixel (1)" data-i="actual"></button>

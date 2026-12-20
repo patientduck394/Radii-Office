@@ -28,10 +28,11 @@
   V.onChange = () => { if (sel && !selClip()) sel = null; V.prefetchSound(); sizeStage(); buildKfPick(); buildTimeline(); renderInspector(); renderLeft(); renderNow(); V.autosave(); };
 
   // ---------- the stage ----------
-  function stageScale() { const vp = $('viewport'), fit = Math.min((vp.clientWidth - 36) / P().w, (vp.clientHeight - 36) / P().h); return Math.max(0.05, vzoom == null ? fit : fit * vzoom); }
+  const isFull = () => document.fullscreenElement === $('viewport') || document.webkitFullscreenElement === $('viewport');
+  function stageScale() { const vp = $('viewport'); if (isFull()) return Math.max(0.05, Math.min(vp.clientWidth / P().w, vp.clientHeight / P().h)); const fit = Math.min((vp.clientWidth - 36) / P().w, (vp.clientHeight - 36) / P().h); return Math.max(0.05, vzoom == null ? fit : fit * vzoom); }
   function sizeStage() {
     const p = P(); if (cv.width !== p.w || cv.height !== p.h) { cv.width = p.w; cv.height = p.h; }
-    const s = stageScale(), w = $('stagewrap'); w.style.width = Math.round(p.w * s) + 'px'; w.style.height = Math.round(p.h * s) + 'px'; $('vzoom').textContent = vzoom == null ? 'Fit' : Math.round(s * 100) + '%'; w.style.transform = 'translate(-50%,-50%) translate(' + Math.round(panX) + 'px,' + Math.round(panY) + 'px)';
+    const s = stageScale(), w = $('stagewrap'); w.style.width = Math.round(p.w * s) + 'px'; w.style.height = Math.round(p.h * s) + 'px'; $('vzoom').textContent = vzoom == null ? 'Fit' : Math.round(s * 100) + '%'; w.style.transform = isFull() ? 'translate(-50%,-50%)' : 'translate(-50%,-50%) translate(' + Math.round(panX) + 'px,' + Math.round(panY) + 'px)';
   }
   new ResizeObserver(() => { sizeStage(); drawOverlay(); }).observe($('viewport'));
   // ---------- the camera: move around, zoom to the cursor, jump to a spot (this changes what you see, never the video) ----------
@@ -81,7 +82,7 @@
   const kx = (b) => b.sc * (b.sx == null ? 1 : b.sx), ky = (b) => b.sc * (b.sy == null ? 1 : b.sy);   // how much the box is stretched across and down
   function boxOf(c) { const b = c._b; if (!b || T < c.start || T >= c.start + c.dur) return null; return b; }
   function drawOverlay() {
-    const ov = $('ov'); ov.textContent = ''; ov.style.cursor = tool ? 'crosshair' : ''; if (tool) { paintTool(ov); return; } const c = selClip(); if (!c || exporting) return; const b = boxOf(c); if (!b) return;
+    const ov = $('ov'); ov.textContent = ''; if (isFull()) return; ov.style.cursor = tool ? 'crosshair' : ''; if (tool) { paintTool(ov); return; } const c = selClip(); if (!c || exporting) return; const b = boxOf(c); if (!b) return;
     if (V.cropEdit === c.id) { drawCropOverlay(ov, c, b); return; }
     const s = stageScale(), w = b.w * kx(b) * s, h = b.h * ky(b) * s, d = el('div', 'selbox'); d.style.cssText = 'left:' + (b.x * s - w / 2) + 'px;top:' + (b.y * s - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px;transform:rotate(' + b.rot + 'deg)';
     [['nw', 0, 0], ['ne', 1, 0], ['sw', 0, 1], ['se', 1, 1], ['n', 0.5, 0], ['s', 0.5, 1], ['w', 0, 0.5], ['e', 1, 0.5]].forEach(([k, px, py]) => { const hd = el('i', 'hd ' + k); hd.dataset.h = k; hd.style.cssText = 'left:' + px * 100 + '%;top:' + py * 100 + '%'; d.appendChild(hd); });
@@ -119,6 +120,32 @@
     return { kind: 'sxy', c: c, axis: axis, d0: Math.abs((px - b.x) * ux + (py - b.y) * uy), s0: V.valueAt(c, axis === 'x' ? 'sx' : 'sy', T - c.start) };
   }
   function setProp(c, prop, v) { const tl = clamp(T - c.start, 0, c.dur); if (autoKey || V.kfList(c, prop).length) V.setKey(c, prop, tl, v); else if ((prop === 'w' || prop === 'h') && c.shape) c.shape[prop] = Math.max(2, v); else c.p[prop] = v; }
+  // ---------- full screen: just the picture on black, with a small bar that hides itself ----------
+  let fsHide = 0;
+  const fsShow = () => { const b = $('fsbar'); b.classList.add('show'); $('viewport').style.cursor = ''; clearTimeout(fsHide); fsHide = setTimeout(() => { if (playing) { b.classList.remove('show'); $('viewport').style.cursor = 'none'; } }, 2500); };
+  function toggleFull() {
+    const vp = $('viewport');
+    if (isFull()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    const rq = vp.requestFullscreen || vp.webkitRequestFullscreen; if (!rq) { toast('This browser cannot show full screen'); return; }
+    if (V.cropEdit) { V.cropEdit = null; renderInspector(); }
+    const r = rq.call(vp); if (r && r.catch) r.catch(() => toast('Full screen was blocked, try again'));
+  }
+  const onFull = () => {
+    const f = isFull(); document.body.classList.toggle('fs', f);
+    if (f) { fsShow(); fsTick(); } else { clearTimeout(fsHide); $('viewport').style.cursor = ''; $('fsbar').classList.remove('show'); }
+    sizeStage(); drawOverlay(); renderNow();
+  };
+  document.addEventListener('fullscreenchange', onFull); document.addEventListener('webkitfullscreenchange', onFull);
+  function fsTick() {
+    if (!isFull()) return; const end = Math.max(V.endTime(), 0.01), sk = $('fsseek');
+    if (document.activeElement !== sk) { sk.max = end; sk.value = Math.min(T, end); } $('fstime').textContent = fmt(T); $('fstotal').textContent = fmt(end);
+    $('fsplay').innerHTML = V.icon(playing ? 'pause' : 'play'); requestAnimationFrame(fsTick);
+  }
+  $('vfull').onclick = toggleFull; $('fsexit').innerHTML = V.icon('fsexit'); $('fsexit').onclick = toggleFull; $('fsplay').onclick = (e) => { e.stopPropagation(); playing ? pause() : play(); fsShow(); };
+  $('fsseek').addEventListener('input', () => { seek(parseFloat($('fsseek').value)); fsShow(); });
+  $('viewport').addEventListener('mousemove', () => { if (isFull()) fsShow(); });
+  $('ov').addEventListener('pointerdown', (e) => { if (!isFull()) return; e.stopImmediatePropagation(); e.preventDefault(); playing ? pause() : play(); fsShow(); }, true);
+  document.addEventListener('keydown', (e) => { if (e.shiftKey && (e.key === 'F' || e.key === 'f') && !/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) { e.preventDefault(); toggleFull(); } });
   $('ov').addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || exporting) return; const r = cv.getBoundingClientRect(), s = r.width / P().w, px = (e.clientX - r.left) / s, py = (e.clientY - r.top) / s; const h = e.target.dataset && e.target.dataset.h, c = selClip();
     if (h && h.startsWith('c:') && c && c._b) { $('ov').setPointerCapture(e.pointerId); drag = { kind: 'crop', c: c, edge: h.slice(2), F: fullBoxOf(c, c._b), k0: Object.assign({ l: 0, t: 0, r: 0, b: 0 }, c.crop) }; return; }
