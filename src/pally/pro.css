@@ -423,3 +423,6 @@ html.embed #gohome { pointer-events: none; } html.embed #open, html.embed #share
 .menu.pop, .cpkpop { z-index: 420; }
 
 .pro-pop { max-height: calc(100vh - 20px); overflow-y: auto; }
+
+/* the color panel always sits above any other panel it was opened from (gradient popup, Layer Style, Properties) */
+.cpp, .menu.pop.cpkpop { z-index: 700; }
