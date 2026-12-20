@@ -23,11 +23,13 @@
     grain: { name: 'Film grain', d: { amt: 0.3, s: 1, c: '#000000' } },
     pixel: { name: 'Pixelate', d: { s: 8 } },
     filter: { name: 'Color adjust', d: { br: 100, ct: 100, sa: 100, hue: 0, gray: 0 } },
-    duotone: { name: 'Duotone', d: { c: '#1e1b4b', c2: '#fbbf24', o: 1 } }
+    duotone: { name: 'Duotone', d: { c: '#1e1b4b', c2: '#fbbf24', o: 1 } },
+    bgblur: { name: 'Background blur', d: { r: 12 } },
+    bgtint: { name: 'Background tint', d: { c: '#ffffff', o: 0.35 } }
   };
-  PL.FXLIST = ['drop', 'inner', 'oglow', 'iglow', 'outline', 'overlay', 'bevel', 'blur', 'lshadow', 'extrude', 'istroke', 'glitch', 'motion', 'reflect', 'shine', 'pattern', 'grain', 'pixel', 'filter', 'duotone'];
+  PL.FXLIST = ['drop', 'inner', 'oglow', 'iglow', 'outline', 'overlay', 'bevel', 'blur', 'lshadow', 'extrude', 'istroke', 'glitch', 'motion', 'reflect', 'shine', 'pattern', 'grain', 'pixel', 'filter', 'duotone', 'bgblur', 'bgtint'];
   PL.fxNew = function (k) { return Object.assign({ k: k, on: true }, JSON.parse(JSON.stringify(PL.FXKINDS[k].d))); };
-  PL.hasFxs = function (e) { return !!(e && ((e.fxs && e.fxs.some(function (f) { return f.on !== false; })) || (e.photo && PL.photoActive && PL.photoActive(e.photo)))); };
+  PL.hasFxs = function (e) { return !!(e && ((e.fxs && e.fxs.some(function (f) { return f.on !== false && f.k !== 'bgblur' && f.k !== 'bgtint'; })) || (e.photo && PL.photoActive && PL.photoActive(e.photo)))); };
   // text used to have its own one-pick effects (e.fx); they are turned into stack effects (e.fxs) the first time the text is drawn
   PL.fxMigrate = function (e) {
     if (!e || e.type !== 'text' || !e.fx) return;

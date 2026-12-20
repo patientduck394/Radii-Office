@@ -61,8 +61,8 @@
     h += section('Size', '<div class="irow">' + num('W', 'w', one ? e.w : bb.x2 - bb.x, !one) + num('H', 'h', one ? e.h : bb.y2 - bb.y, !one) + '</div>');
     h += section('Appearance', '<div class="irow">' + num('Opacity %', 'opacity', Math.round((e.opacity == null ? 1 : e.opacity) * 100), false) + (e.type !== 'text' ? num('Radius', 'radius', Array.isArray(e.radius) ? Math.max.apply(null, e.radius) : (e.radius || 0), e.shape === 'path') : '') + '</div><label class="ifd wide"><i>Blend</i><select data-k="blend">' + ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity'].map(function (b) { return '<option' + ((e.blend || 'normal') === b ? ' selected' : '') + '>' + b + '</option>'; }).join('') + '</select></label>');
     if (one && (e.type === 'shape' || e.type === 'image') && !e.open && PL.isTrans) {
-      var on = PL.isTrans(e), dz = on ? '' : ' disabled', tn = e.bgtint || '';
-      h += section('Glass', '<div class="irow">' + num('Bg blur', 'bgblur', e.bgblur || 0, !on, 1) + num('Tint %', 'bgtinta', e.bgtinta == null ? 35 : e.bgtinta, !on, 5) + '</div><div class="ifill"><input type="color" data-c="bgtint" value="' + hex(tn || '#ffffff') + '"' + dz + '><input type="text" data-ct="bgtint" value="' + (tn ? ftxt(tn) : '') + '" placeholder="no tint" maxlength="8"' + dz + '></div>' + (on ? '' : '<small class="ihint">Lower Opacity or the fill transparency to use these!</small>'));
+      var on = PL.isTrans(e), dz = on ? '' : ' disabled', bo = PL.bgOf(e), tn = bo.tintFx ? bo.tintFx.c : '#ffffff';
+      h += section('Glass', '<div class="irow"><label class="ifd"><i>Bg blur</i><input type="number" data-bg="blur" min="0" max="100" value="' + (bo.blurFx && bo.blurFx.on !== false ? bo.blurFx.r : 0) + '"' + dz + '></label><label class="ifd"><i>Tint %</i><input type="number" data-bg="tinto" min="0" max="100" step="5" value="' + (bo.tint ? Math.round(bo.tint.o * 100) : 0) + '"' + dz + '></label></div><div class="ifill"><input type="color" data-bg="tintc" value="' + hex(tn) + '"' + dz + '><input type="text" data-bg="tintt" value="' + (bo.tint ? ftxt(tn) : '') + '" placeholder="no tint" maxlength="6"' + dz + '></div>' + (on ? '<small class="ihint">These are effects too: open Effects to turn them on or off!</small>' : '<small class="ihint">Lower Opacity or the fill transparency to use these!</small>'));
     }
     if (e.type === 'text') {
       h += section('Text', '<div class="irow">' + num('Size', 'size', e.size, false) + '<button class="imini' + (e.bold ? ' on' : '') + '" data-tg="bold">Bold</button><button class="imini' + (e.italic ? ' on' : '') + '" data-tg="italic">Italic</button></div><div class="ialign two">' + ['left', 'center', 'right'].map(function (a) { return '<button data-ta="' + a + '"' + ((e.align || 'left') === a ? ' class="on"' : '') + '>' + a[0].toUpperCase() + a.slice(1) + '</button>'; }).join('') + '</div>');
@@ -255,6 +255,15 @@
     var asv = box.querySelector('[data-adsave]'); if (asv) asv.onclick = function () { var e = ae(); PRESETS_HS.push(['Preset ' + PRESETS_HS.length, { hue: e.hue, sat: e.sat, light: e.light }]); X && X.toast && X.toast('Preset saved!'); render(); };
     box.querySelectorAll('input[type=number][data-k], select[data-k]').forEach(function (i) {
       i.onchange = function () { var k = i.dataset.k, v = i.tagName === 'SELECT' ? i.value : +i.value; if (i.tagName !== 'SELECT' && isNaN(v)) return; var o = {}; if (k === 'opacity') o.opacity = Math.max(0, Math.min(1, v / 100)); else if (k === 'w' || k === 'h') o[k] = Math.max(1, v); else if (k === 'sw' || k === 'radius' || k === 'size') o[k] = Math.max(0, v); else if (k === 'bgblur') o[k] = Math.max(0, Math.min(100, v)); else if (k === 'bgtinta') o[k] = Math.max(0, Math.min(100, v)); else o[k] = v; apply(o); };
+    });
+    box.querySelectorAll('[data-bg]').forEach(function (i) {
+      var kind = i.dataset.bg, set = function (quiet) {
+        var e = sels()[0], patch = {}, v = i.value; if (!e) return;
+        if (kind === 'blur') patch.blur = Math.max(0, Math.min(100, +v || 0)); else if (kind === 'tinto') patch.tinto = Math.max(0, Math.min(100, +v || 0)) / 100;
+        else if (kind === 'tintc') patch.tintc = hex(v); else { var t = v.trim().replace('#', ''); if (!/^[0-9a-f]{6}$/i.test(t)) return; patch.tintc = '#' + t.toLowerCase(); }
+        if (kind === 'blur' && !patch.blur && !PL.bgOf(e).blurFx) return; P.setProps({ fxs: PL.bgSet(e, patch) }, !!quiet);
+      };
+      i.oninput = function () { set(true); }; i.onchange = function () { set(false); if (kind === 'tintt') render(); };
     });
     box.querySelectorAll('[data-c]').forEach(function (c) { c.oninput = function () { var o = {}, full = window.PallyColor ? PallyColor.val(c) : c.value; o[c.dataset.c] = full; apply(o); var t = box.querySelector('[data-ct=' + c.dataset.c + ']'); if (t) t.value = ftxt(full); }; });
     box.querySelectorAll('[data-ct]').forEach(function (t) { t.onchange = function () { var v = t.value.trim().replace('#', ''), o = {}; if (!v) o[t.dataset.ct] = null; else if (/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(v)) o[t.dataset.ct] = '#' + v.toLowerCase(); else return; apply(o); render(); }; });

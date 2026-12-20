@@ -76,7 +76,7 @@
     return '';
   }
   /* ---------- Layer Style: a window with a checklist of effects on the left and the settings of the chosen one on the right ---------- */
-  var LS_ROWS = [['drop', 'Drop Shadow'], ['inner', 'Inner Shadow'], ['oglow', 'Outer Glow'], ['iglow', 'Inner Glow'], ['outline', 'Outline'], ['overlay', 'Color Overlay'], ['bevel', 'Bevel & Emboss'], ['blur', 'Layer Blur'], ['lshadow', 'Long Shadow'], ['extrude', '3D Extrude'], ['istroke', 'Inside Stroke'], ['glitch', 'RGB Glitch'], ['motion', 'Motion Blur'], ['reflect', 'Reflection'], ['shine', 'Gloss Shine'], ['pattern', 'Pattern'], ['grain', 'Film Grain'], ['pixel', 'Pixelate'], ['filter', 'Color Adjust'], ['duotone', 'Duotone']];
+  var LS_ROWS = [['drop', 'Drop Shadow'], ['inner', 'Inner Shadow'], ['oglow', 'Outer Glow'], ['iglow', 'Inner Glow'], ['outline', 'Outline'], ['overlay', 'Color Overlay'], ['bevel', 'Bevel & Emboss'], ['blur', 'Layer Blur'], ['lshadow', 'Long Shadow'], ['extrude', '3D Extrude'], ['istroke', 'Inside Stroke'], ['glitch', 'RGB Glitch'], ['motion', 'Motion Blur'], ['reflect', 'Reflection'], ['shine', 'Gloss Shine'], ['pattern', 'Pattern'], ['grain', 'Film Grain'], ['pixel', 'Pixelate'], ['filter', 'Color Adjust'], ['duotone', 'Duotone'], ['bgblur', 'Background Blur'], ['bgtint', 'Background Tint']];
   function layerStyle(first) {
     var l = sels(); if (!l.length) { X.toast('Pick something to add an effect to!'); return; }
     closeLS(); var back = el('div', 'ls-back'), win = el('div', 'ls'); back.appendChild(win); document.body.appendChild(back); requestAnimationFrame(function () { back.classList.add('in'); });
@@ -110,10 +110,12 @@
       else if (k === 'pixel') h += row('Pixel size', 's', f, 2, 40, 1, 'px');
       else if (k === 'filter') h += row('Brightness', 'br', f, 0, 200, 1, '%') + row('Contrast', 'ct', f, 0, 200, 1, '%') + row('Saturation', 'sa', f, 0, 300, 1, '%') + row('Hue', 'hue', f, 0, 360, 1, '°') + row('Gray', 'gray', f, 0, 100, 1, '%');
       else if (k === 'duotone') h += colorRow('Shadows', 'c', f) + colorRow('Lights', 'c2', f) + row('Opacity', 'o', f, 0, 1, 0.01, '');
+      else if (k === 'bgblur') h += row('Blur', 'r', f, 0, 100, 1, 'px') + '<div class="lshint" style="position:static;margin-top:8px">Blurs what is behind this. It only shows when the thing is see-through (lower its Opacity or the fill transparency)!</div>';
+      else if (k === 'bgtint') h += colorRow('Color', 'c', f) + row('Amount', 'o', f, 0, 1, 0.01, '') + '<div class="lshint" style="position:static;margin-top:8px">Colors the area behind this. It only shows when the thing is see-through!</div>';
       h += '</div>' + (find(k) ? '' : '<div class="lshint">Turn it on with the box on the left to use it</div>'); return h;
     }
     function draw() {
-      var nav = LS_ROWS.map(function (r) { var f = find(r[0]); return '<button class="lsi' + (cur === r[0] ? ' on' : '') + '" data-k="' + r[0] + '"><span class="cbx' + (f && f.on !== false ? ' on' : '') + '" data-cb="' + r[0] + '"></span>' + r[1] + '</button>'; }).join('');
+      var okT = (sels()[0] || {}).type, nav = LS_ROWS.filter(function (r) { return !/^bg/.test(r[0]) || okT === 'shape' || okT === 'image'; }).map(function (r) { var f = find(r[0]); return '<button class="lsi' + (cur === r[0] ? ' on' : '') + '" data-k="' + r[0] + '"><span class="cbx' + (f && f.on !== false ? ' on' : '') + '" data-cb="' + r[0] + '"></span>' + r[1] + '</button>'; }).join('');
       win.innerHTML = '<div class="lst"><b>Layer Style</b><button class="lsx" data-close title="Close">' + V('x') + '</button></div><div class="lsm"><nav class="lsl">' + nav + '</nav><section class="lsp" id="lsp">' + pane() + '</section></div><div class="lsf"><span>Changes apply as you move the controls</span><button class="btn pri" data-close>Done</button></div>'; wire();
     }
     function paneOnly() { $('lsp').innerHTML = pane(); wirePane(); }
