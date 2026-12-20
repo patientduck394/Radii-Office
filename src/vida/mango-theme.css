@@ -1,0 +1,98 @@
+/* Vida in the colors of Mango: dark warm panels, a tilted orange, yellow and lime glow, flat shapes.
+   Only loaded when MangoTube opens Vida (index.html adds the "mango" class and this file). Uncopyright, my own CSS. */
+html.mango { --orange: #ff8000; --yellow: #ffff00; --lime: #80ff00; --bg: #0d0c0a; --panel: #17150f; --card: #1d1a13; --card2: #262219; --line: rgba(255, 244, 220, .09); --line2: rgba(255, 244, 220, .16); --ink: #f2eee6; --dim: #a39b8c;
+  --cy: #80ff00; --cy2: #b6ff4d; --cybg: rgba(128, 255, 0, .14); --or: #ff8000; --or2: #ff9933; --orbg: rgba(255, 128, 0, .16); --shadow: 0 10px 30px rgba(0, 0, 0, .45); color-scheme: dark; }
+html.mango body { background: linear-gradient(160deg, #241000 0%, #1f1f00 52%, #0f2300 100%) fixed; color: var(--ink); }
+html.mango #bg-canvas { display: none; }
+html.mango * { font-family: 'DM Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+html.mango h1, html.mango h2, html.mango h3, html.mango .brand b, html.mango .tab, html.mango .h, html.mango #time { font-family: 'DM Sans', 'Inter', system-ui, sans-serif; }
+html.mango ::-webkit-scrollbar-thumb { background: #4a4333; }
+/* panels */
+html.mango .glass, html.mango .panel, html.mango #top, html.mango #transport, html.mango #timeline, html.mango #viewport { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--line); box-shadow: none; }
+html.mango .panel, html.mango #top, html.mango #transport, html.mango #viewport { border-radius: 18px; }
+html.mango #stagewrap { background: transparent; }
+html.mango .brand b { color: var(--orange); } html.mango .brand b i { color: var(--lime); }
+html.mango .brand .logo { box-shadow: 0 6px 16px -6px rgba(255, 128, 0, .6); }
+html.mango .title, html.mango .title:hover, html.mango .title:focus { color: var(--ink); } html.mango .title:hover { background: var(--card); border-color: var(--line); } html.mango .title:focus { background: var(--card); border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255, 255, 0, .16); }
+/* buttons */
+html.mango .ib { color: var(--dim); border-radius: 12px; } html.mango .ib:hover:not(:disabled):not(.play) { background: var(--card2); border-color: var(--line); color: var(--ink); box-shadow: none; }
+html.mango .btn { background: var(--card); border: 1px solid var(--line); color: var(--ink); border-radius: 12px; box-shadow: none; }
+html.mango .btn:hover:not(.pri):not(.cy):not(:disabled) { background: var(--card2); border-color: var(--line2); box-shadow: none; }
+html.mango .btn.pri, html.mango .btn.pri:hover:not(:disabled), html.mango #export, html.mango #export:hover:not(:disabled) { background: var(--orange); color: #241000; border: 0; box-shadow: none; filter: none; clip-path: none; font-weight: 800; }
+html.mango .btn.pri:hover:not(:disabled) { background: var(--or2); } html.mango .btn.pri::before, html.mango #play::before { display: none; }
+html.mango .btn.pri > span[data-i], html.mango .btn.pri > svg { background: none; box-shadow: none; color: #241000; } html.mango .btn.pri > span[data-i] svg { color: #241000; stroke: #241000; }
+html.mango .btn.cy { background: var(--lime); color: #132200; box-shadow: none; }
+html.mango .tg { background: var(--card); border-color: var(--line); color: var(--dim); } html.mango .tg:hover { background: var(--card2); color: var(--ink); }
+html.mango .tg.on, html.mango .presets button.on, html.mango .seg button.on { background: var(--lime); color: #132200; border-color: transparent; box-shadow: none; }
+html.mango .tabs { border-bottom: 1px solid var(--line); } html.mango .tabs button { color: var(--dim); } html.mango .tabs button:hover { background: var(--card2); color: var(--ink); }
+html.mango .tabs button.on { background: var(--lime); color: #132200; box-shadow: none; }
+html.mango #play, html.mango .ib.play, html.mango #play:hover:not(:disabled), html.mango .ib.play:hover:not(:disabled) { background: var(--lime); color: #132200; border: 0; box-shadow: none; border-radius: 50%; width: 42px; height: 42px; }
+html.mango #play svg, html.mango .ib.play svg { color: #132200; stroke: #132200; fill: #132200; }
+html.mango #time { background: var(--card2); color: var(--yellow); box-shadow: none; border: 1px solid var(--line); border-radius: 12px; }
+html.mango #time::before, html.mango #time::after { display: none; }
+html.mango #autokey.on { background: var(--orange); color: #241000; }
+/* section labels: plain */
+html.mango .h { background: none; box-shadow: none; padding: 0; border-radius: 0; color: var(--dim); letter-spacing: .1em; width: auto; }
+html.mango .h::before, html.mango .h::after, html.mango .sec > .h::before, html.mango .sec > .h::after { display: none; }
+html.mango .sec { background-image: none; border-top: 1px solid var(--line); }
+html.mango .sec > .h, html.mango #rbody > .h:first-child { color: var(--yellow); background: none; }
+html.mango #rbody > .h:first-child { border: 0; padding: 0; } html.mango #rbody > .h:first-child svg { color: var(--yellow); }
+html.mango .note, html.mango .dim { color: var(--dim); }
+/* fields */
+html.mango .fr input[type=number], html.mango .fr input[type=text], html.mango .fr select, html.mango .fr textarea, html.mango .hubw .hubq, html.mango .card input[type=text], html.mango .card input[type=number], html.mango .card select, html.mango .card textarea { background: #100f0c; background-image: none; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; box-shadow: none; }
+html.mango .fr input[type=number]:focus, html.mango .fr input[type=text]:focus, html.mango .fr select:focus, html.mango .fr textarea:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255, 255, 0, .14); outline: 0; }
+html.mango .fr input[type=checkbox] { filter: none; accent-color: var(--lime); }
+html.mango input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--orange), var(--yellow), var(--lime)); height: 5px; box-shadow: none; }
+html.mango input[type=range]::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -5.5px; background: radial-gradient(circle at 35% 30%, #fff, var(--yellow) 65%); border: 0; box-shadow: 0 0 0 3px rgba(255, 255, 0, .25); }
+html.mango input[type=range]::-moz-range-track { background: linear-gradient(90deg, var(--orange), var(--yellow), var(--lime)); height: 5px; box-shadow: none; }
+html.mango input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: radial-gradient(circle at 35% 30%, #fff, var(--yellow) 65%); border: 0; box-shadow: none; }
+/* left panel */
+html.mango .drop { border: 1.5px dashed rgba(255, 255, 0, .4); background: rgba(255, 255, 0, .05); color: var(--dim); } html.mango .drop b { color: var(--yellow); } html.mango .drop:hover { background: rgba(255, 255, 0, .1); }
+html.mango .asset, html.mango .tile, html.mango .fxc, html.mango .assets > * { background: var(--card); border: 1px solid var(--line); box-shadow: none; color: var(--ink); } html.mango .asset:hover, html.mango .tile:hover { border-color: var(--lime); }
+html.mango .tile .pv { background: var(--card2); color: var(--ink); } html.mango .tile.or .pv { background: rgba(255, 128, 0, .2); color: var(--orange); }
+/* preview handles */
+html.mango .selbox, html.mango .croprect { border-color: var(--lime); box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); } html.mango .hd { background: #fff; border-color: var(--lime); }
+html.mango .rotline { background: var(--lime); }
+/* timeline */
+html.mango #timeline { border-radius: 18px; } html.mango #tltools { border-bottom: 1px solid var(--line); }
+html.mango #tlnames { background: #14120d; border-right: 1px solid var(--line); } html.mango #ruler { background: #14120d; color: var(--dim); } html.mango .tick { border-color: var(--line2); color: var(--dim); }
+html.mango .trow, html.mango .tname { border-bottom: 1px solid var(--line); } html.mango .trow { background-image: linear-gradient(90deg, rgba(255, 244, 220, .05) 1px, transparent 1px); background-size: var(--sec, 80px) 100%; }
+html.mango .trow::after, html.mango .tname::after { display: none; } html.mango .tname { color: var(--ink); }
+html.mango #playhead { background: var(--yellow); box-shadow: 0 0 10px rgba(255, 255, 0, .6); } html.mango #playhead.snapped { background: var(--lime); box-shadow: 0 0 12px rgba(128, 255, 0, .8); }
+html.mango #vsplit { background: transparent; }
+html.mango .clip, html.mango .clip.sel { box-shadow: none; }
+html.mango .clip::after { display: none; }
+html.mango .clip.video, html.mango .clip.image, html.mango .clip.audio, html.mango .clip.text, html.mango .clip.shape, html.mango .clip.solid { border: 0; border-radius: 10px; color: #1a1300; background-image: none; }
+html.mango .clip.video { background: var(--orange); } html.mango .clip.image { background: var(--yellow); } html.mango .clip.audio { background: var(--lime); } html.mango .clip.text { background: #ffb347; } html.mango .clip.shape { background: #d6ff66; } html.mango .clip.solid { background: #ffe14d; }
+html.mango .clip span, html.mango .clip.video span, html.mango .clip.image span, html.mango .clip.audio span { color: #1a1300; text-shadow: none; background: none; }
+html.mango .clip.sel { box-shadow: 0 0 0 2px #0d0c0a, 0 0 0 4px #fff; outline: 0; }
+html.mango .edge { background: rgba(0, 0, 0, .28); border-radius: 8px; }
+html.mango .kdot { background: #fff; border-color: #1a1300; }
+html.mango .tname .kfb.on, html.mango .camk.on { color: var(--orange); }
+/* dialogs, toast, hub window */
+html.mango #modal { background: rgba(8, 6, 2, .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html.mango .card { background: var(--panel); color: var(--ink); border: 1px solid var(--line2); box-shadow: 0 24px 70px rgba(0, 0, 0, .65); border-radius: 20px; }
+html.mango .card::before { background: linear-gradient(90deg, var(--orange), var(--yellow), var(--lime)); height: 5px; opacity: 1; border-radius: 20px 20px 0 0; }
+html.mango .bar { background: var(--card2); } html.mango .bar i { background: linear-gradient(90deg, var(--orange), var(--yellow), var(--lime)); }
+html.mango #toast { background: #262219; color: var(--ink); border: 1px solid var(--line2); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+html.mango .hubw-back { background: rgba(8, 6, 2, .72); } html.mango .hubw { background: var(--panel); color: var(--ink); border: 1px solid var(--line2); box-shadow: 0 24px 70px rgba(0, 0, 0, .65); }
+html.mango .hubw-side { background: #14120d; border-color: var(--line); } html.mango .hubw-main { background: var(--panel); } html.mango .hubw-top, html.mango .hubw-head { border-color: var(--line); color: var(--dim); }
+html.mango .hubw-brand h2, html.mango .hubw-name, html.mango .hubw-count { color: var(--ink); } html.mango .hubw-brand p, html.mango .hubw-note, html.mango .hubw-len, html.mango .hubw-ago { color: var(--dim); }
+html.mango .hubw-logo { background: var(--orange); color: #241000; box-shadow: none; } html.mango .hubw-logo svg { color: #241000; }
+html.mango .hubw-gauge .g-track { stroke: var(--card2); } html.mango .hubw-gauge text, html.mango #hubpct { fill: var(--ink); color: var(--ink); }
+html.mango .hubw-row { border-color: var(--line); background: transparent; } html.mango .hubw-row:hover { background: var(--hover, rgba(255, 244, 220, .05)); } html.mango .hubw-row.now { background: rgba(128, 255, 0, .09); }
+html.mango .hubw-sort button { color: var(--dim); } html.mango .hubw-sort button.on { background: var(--lime); color: #132200; }
+html.mango .hubw-badge { background: var(--yellow); color: #2a2a00; }
+/* the bar that says this window sends to MangoTube */
+html.mango .mgbar { background: #17150f; border: 1px solid rgba(255, 255, 0, .4); } html.mango .mgbar b { color: var(--lime); font-size: 14px; } html.mango .mgbar .btn { background: var(--lime); color: #132200; border: 0; }
+html.mango .mgbar::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: conic-gradient(var(--orange), var(--yellow), var(--lime), var(--orange)); }
+html.mango .trow:nth-child(even) { background-color: rgba(255, 244, 220, .025); } html.mango .trow:nth-child(odd) { background-color: transparent; }
+html.mango .brand .logo { content: url(https://mango.radii-office.com/logo.png); object-fit: contain; border-radius: 0; box-shadow: none; }
+html.mango .presets button, html.mango .seg button { background: var(--card); color: var(--dim); border: 1px solid var(--line); box-shadow: none; } html.mango .presets button:hover, html.mango .seg button:hover { background: var(--card2); color: var(--ink); }
+html.mango .presets button.on, html.mango .seg button.on { background: var(--lime); color: #132200; border-color: transparent; }
+html.mango .hubw-sort { background: var(--card); border: 1px solid var(--line); box-shadow: none; } html.mango .hubw-sort button { background: transparent; box-shadow: none; } html.mango .hubw-sort button.on { background: var(--lime); color: #132200; box-shadow: none; }
+html.mango .hubw-empty span { background: var(--card2); color: var(--yellow); box-shadow: none; } html.mango .hubw-empty span svg { color: var(--yellow); stroke: var(--yellow); } html.mango .hubw-empty b { color: var(--ink); } html.mango .hubw-empty p { color: var(--dim); }
+html.mango #hubg stop:first-child { stop-color: #ffff00; } html.mango #hubg stop:last-child { stop-color: #80ff00; } html.mango .hubw-gauge .g-mid, html.mango .hubw-gauge circle:not(.g-track) { stroke: url(#hubg); }
+html.mango .hubw-th { background: var(--card2); color: var(--yellow); border-color: var(--line); } html.mango .hubw-act .btn { background: var(--card2); }
+html.mango .hubw .btn.pri { background: var(--orange); color: #241000; }
+html.mango .hubw-rn { background: #100f0c; color: var(--ink); border-color: var(--yellow); }

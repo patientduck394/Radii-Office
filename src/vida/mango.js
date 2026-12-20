@@ -51,6 +51,7 @@
     }
   });
   if (M.linked) {
+    if (window.VidaBg) VidaBg.paused = true;   // the dot background is hidden in the Mango look
     // tell MangoTube we are ready (it replies with the video if you chose "Edit in Vida")
     const hello = () => { try { window.opener.postMessage({ type: 'vida-ready', mode: mode }, M.origin); } catch (e) { /* no opener */ } };
     window.addEventListener('load', () => setTimeout(hello, 400)); if (document.readyState === 'complete') setTimeout(hello, 400);
