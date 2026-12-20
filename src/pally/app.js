@@ -117,6 +117,7 @@
       var imgs = {}, ci = PL.imgCache && e.type === 'image' && PL.imgCache[e.img]; if (ci && ci.im && ci.im.complete) imgs[e.id] = ci.im;
       if (e.type === 'shape' || imgs[e.id]) { n.innerHTML = ''; n.appendChild(PL.fxCanvas(e, imgs)); }
     }
+    if (PL.bgDom && PL.bgOn && PL.bgOn(e)) PL.bgDom(n, e);
     return n;
   }
   function drawPage() {
