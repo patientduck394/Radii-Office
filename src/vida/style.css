@@ -326,3 +326,28 @@ body.playing #time { animation: vi-breathe 1.6s ease-in-out infinite; }
 .vpos:hover { opacity: 1; }
 .vpos:empty { display: none; }
 #viewport #stagewrap { position: absolute; left: 50%; top: 50%; margin: 0; }
+
+/* the Share button sits in the top bar: it must only be as wide as its words (radii-collab.css makes .rc-pad full width for side panels) */
+#top .rc-share.rc-pad { width: auto; flex: none; }
+#top .btn, #top .ib { flex: none; }
+
+/* gradient fill editor */
+.gradbox { margin: 4px 0 10px; display: grid; gap: 8px; }
+.gradbox .gradtg { justify-self: start; } .gradbox .gradtg svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+.gradbox .gradtg.on { background: rgba(34, 211, 238, .14); border-color: #22d3ee; }
+.gradprev { width: 100%; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: repeating-conic-gradient(#e2e8f0 0 25%, #fff 0 50%) 0 0 / 12px 12px; }
+.gradpre { display: flex; flex-wrap: wrap; gap: 6px; } .gradpre button { width: 34px; height: 22px; border-radius: 7px; border: 1px solid rgba(15, 23, 42, .2); padding: 0; cursor: pointer; } .gradpre button:hover { transform: translateY(-1px); }
+.gradstop { display: grid; grid-template-columns: 38px minmax(0, 1fr) 30px; gap: 6px; align-items: center; margin-bottom: 4px; } .gradstop input[type=range] { width: 100%; accent-color: var(--cy); } .gradstop .btn { padding: 0; justify-content: center; width: 30px; } .gradstop .btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+
+/* the camera layer */
+#camlane { position: relative; }
+.camlr { position: relative; border-bottom: 1px solid var(--line); background-image: linear-gradient(90deg, rgba(249, 115, 22, .06) 1px, transparent 1px); background-size: var(--sec, 80px) 100%; }
+.camhead { background-color: rgba(249, 115, 22, .06); cursor: pointer; } .camhead.sel { background-color: rgba(249, 115, 22, .16); }
+.camsubl { background-color: rgba(248, 250, 252, .6); } .camsubl.has { background-color: rgba(249, 115, 22, .05); }
+.camk { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; transform: rotate(45deg); background: #f97316; border: 1.5px solid #fff; border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); cursor: grab; z-index: 2; }
+.camk.on { background: #22d3ee; outline: 2px solid #0891b2; } .camk.sum { background: #fb923c; opacity: .9; cursor: pointer; }
+.tname.camname { background: rgba(249, 115, 22, .08); cursor: pointer; font-weight: 800; } .tname.camname.sel { background: rgba(249, 115, 22, .2); }
+.tname.camname::after, .tname.camsub::after { display: none; }
+.tname.camsub { padding-left: 30px; font-weight: 600; color: #475569; border-bottom: 1px solid var(--line); }
+.tname .camtog { width: 22px; height: 22px; padding: 0; } .tname .camtog svg { width: 12px; height: 12px; transition: transform .18s; } .tname .camtog.open svg { transform: rotate(90deg); }
+.tname .kfb { width: 22px; height: 22px; padding: 0; margin-left: auto; opacity: .55; } .tname .kfb.on { opacity: 1; color: #f97316; } .tname .kfb svg { width: 13px; height: 13px; }

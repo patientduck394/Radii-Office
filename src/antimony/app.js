@@ -3,7 +3,7 @@
 // Open the page, pick a name, create or join a Space with a code. That's it!
 
 import { MiniMqtt } from './mqtt.js';
-import { createNets, NETS } from './nets.js?v=20261219l';
+import { createNets, NETS } from './nets.js?v=20261219m';
 
 const ROOT = 'radii-antimony/v1';
 // ONE central meeting-point relay + automatic backups! Everyone prefers the

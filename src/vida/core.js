@@ -33,6 +33,7 @@
     drop: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.5"/>',
     cup: '<path d="M6 5h12l-1.6 15H7.6z"/><path d="M9 11h6M13 5l3-3"/>', dodge: '<circle cx="9" cy="14" r="6"/><path d="M3 14h12M9 8v12M17 7l4-2M18 12h4M17 17l4 2"/>', swim: '<circle cx="17" cy="6" r="2.4"/><path d="M4 19c2-1.4 3.5-1.4 5.5 0s3.5 1.4 5.5 0 3.5-1.4 5.5 0M5 14l5-3.5 3.5 2.5 3-2"/>',
     ball: '<circle cx="12" cy="12" r="9"/><path d="M3.5 8.5c4 1.2 8 1.2 17 0M3.5 15.5c4-1.2 8-1.2 17 0M12 3c-3 4-3 14 0 18"/>',
+    gradient: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><g fill="currentColor" stroke="none"><circle cx="8" cy="8" r=".7"/><circle cx="12" cy="8" r="1"/><circle cx="16" cy="8" r="1.3"/><circle cx="8" cy="12" r="1"/><circle cx="12" cy="12" r="1.35"/><circle cx="16" cy="12" r="1.7"/><circle cx="8" cy="16" r="1.3"/><circle cx="12" cy="16" r="1.7"/><circle cx="16" cy="16" r="2.1"/></g>',
     motion: '<path d="M3 17c4 0 4-10 9-10s5 10 9 10"/><circle cx="3" cy="17" r="1.4"/><circle cx="21" cy="17" r="1.4"/>'
   };
   V.icon = (n) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (I[n] || '') + '</svg>';
@@ -101,6 +102,8 @@
   // ---------- clips and keyframes ----------
   // A clip's animatable numbers: x, y (center, in canvas pixels), sc (scale), rot (degrees), op (opacity 0..1).
   V.PROPS = { x: { label: 'Position X', def: 0, step: 1 }, y: { label: 'Position Y', def: 0, step: 1 }, sc: { label: 'Scale', def: 1, step: 0.01 }, sx: { label: 'Scale X', def: 1, step: 0.01 }, sy: { label: 'Scale Y', def: 1, step: 0.01 }, w: { label: 'Width', def: 100, step: 1 }, h: { label: 'Height', def: 100, step: 1 }, rot: { label: 'Rotation', def: 0, step: 1 }, op: { label: 'Opacity', def: 1, step: 0.01 } };
+  // the camera (one per video, a layer on the timeline): move, zoom, rotate and filter the whole picture, every number can have keyframes
+  Object.assign(V.PROPS, { cx: { label: 'Move X', def: 0, step: 1 }, cy: { label: 'Move Y', def: 0, step: 1 }, cz: { label: 'Zoom', def: 1, step: 0.01 }, cr: { label: 'Rotation', def: 0, step: 0.5 }, cb: { label: 'Brightness', def: 1, step: 0.01 }, cc: { label: 'Contrast', def: 1, step: 0.01 }, cs: { label: 'Saturation', def: 1, step: 0.01 }, cbl: { label: 'Blur', def: 0, step: 0.5 }, ch: { label: 'Hue turn', def: 0, step: 1 } });
   V.base = (clip, prop) => ((prop === 'w' || prop === 'h') && clip.shape ? clip.shape[prop] : clip.p[prop] != null ? clip.p[prop] : V.PROPS[prop].def);
   V.kfList = (clip, prop) => (clip.kf && clip.kf[prop]) || [];
   // value of a property at clip-local time tl: between the two keyframes around it, shaped by the easing of the earlier key
@@ -118,7 +121,7 @@
   };
   V.keyAt = (clip, prop, tl, eps) => V.kfList(clip, prop).find((k) => Math.abs(k.t - tl) <= (eps || 0.5 / V.proj.fps));
   // Position X and Position Y keyframe together: one diamond makes, moves and removes both
-  const TWIN = { x: 'y', y: 'x' }; V.TWIN = TWIN;
+  const TWIN = { x: 'y', y: 'x', cx: 'cy', cy: 'cx' }; V.TWIN = TWIN;
   V.setKey = (clip, prop, tl, v, e, solo) => {
     clip.kf = clip.kf || {}; const ks = (clip.kf[prop] = clip.kf[prop] || []); const ex = V.keyAt(clip, prop, tl); let k;
     if (ex) { ex.v = v; if (e) ex.e = e; k = ex; } else { k = { t: Math.max(0, tl), v: v, e: e || 'easeInOut' }; ks.push(k); ks.sort((a, b) => a.t - b.t); }
@@ -128,6 +131,16 @@
   V.twinKey = (clip, prop, k) => (TWIN[prop] ? V.keyAt(clip, TWIN[prop], k.t) : null);
   V.delKey = (clip, prop, k, solo) => { const tw = !solo && V.twinKey(clip, prop, k); const ks = V.kfList(clip, prop); const i = ks.indexOf(k); if (i >= 0) ks.splice(i, 1); if (!ks.length && clip.kf) delete clip.kf[prop]; if (tw) V.delKey(clip, TWIN[prop], tw, true); };
 
+  // the camera belongs to the project: P.camera = { id: 'camera', p: {}, kf: {}, start: 0, dur, on, open }. It acts like a clip that lasts the whole video so the keyframe tools work on it too
+  V.CAMPROPS = ['cx', 'cy', 'cz', 'cr', 'cb', 'cc', 'cs', 'cbl', 'ch'];
+  V.cam = (make) => { const P = V.proj; if (!P.camera && make) P.camera = { id: 'camera', type: 'camera', p: {}, kf: {}, start: 0, dur: 1, on: true, open: true }; if (P.camera) P.camera.dur = Math.max(1, V.endTime()); return P.camera || null; };
+  // the camera at time T: null when it does nothing (no camera, switched off, or every number still at its normal value)
+  V.camAt = (T) => {
+    const c = V.proj.camera; if (!c || c.on === false) return null;
+    const v = {}; V.CAMPROPS.forEach((k) => { v[k] = V.valueAt(c, k, T); });
+    const st = { x: v.cx, y: v.cy, z: Math.max(0.05, v.cz), r: v.cr, b: v.cb, c: v.cc, s: v.cs, bl: Math.max(0, v.cbl), h: v.ch };
+    return (st.x || st.y || st.z !== 1 || st.r || st.b !== 1 || st.c !== 1 || st.s !== 1 || st.bl || st.h) ? st : null;
+  };
   V.defaultFx = () => ({ brightness: 1, contrast: 1, saturate: 1, blur: 0, hue: 0, grayscale: 0, sepia: 0, invert: 0 });
   V.makeClip = (type, o) => {
     const P = V.proj, c = { id: V.uid(), type: type, track: 0, start: 0, dur: 3, in: 0, speed: 1, vol: 1, p: { x: P.w / 2, y: P.h / 2, sc: 1, rot: 0, op: 1 }, kf: {}, fx: V.defaultFx(), fadeIn: 0, fadeOut: 0, animIn: 'none', animOut: 'none', animDur: 0.6, loopAnim: 'none', blend: 'source-over', name: '' };

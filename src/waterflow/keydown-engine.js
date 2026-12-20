@@ -2291,7 +2291,7 @@ Object.assign(window, { tcBuildChip, tcToggleChip, tcSweep, flBuildChip, flFlip,
 (function () {
     'use strict';
     if (typeof window.bbToggleChip === 'function') return;
-    const SRC = window.BB_SYNTH_URL || 'abyssbox_synth.min.js?v=20261219l';
+    const SRC = window.BB_SYNTH_URL || 'abyssbox_synth.min.js?v=20261219m';
     let lib = null, loading = null, synth = null, owner = null, token = 0;
 
     function loadSynth() {

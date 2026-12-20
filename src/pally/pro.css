@@ -418,3 +418,6 @@ html.embed #gohome { pointer-events: none; } html.embed #open, html.embed #share
 .cpnums input { width: 100%; min-width: 0; box-sizing: border-box; height: 28px; padding: 0 2px; text-align: center; border-radius: calc(7px * var(--rk, 1)); border: 1px solid var(--g10); background: transparent; color: inherit; font: inherit; font-size: 12px; -moz-appearance: textfield; }
 .cpnums input::-webkit-outer-spin-button, .cpnums input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .cpprev, .cpb { background-clip: padding-box; }
+
+.gbtn { display: inline-flex; align-items: center; justify-content: center; } .gbtn svg { width: 15px; height: 15px; }
+.menu.pop, .cpkpop { z-index: 420; }

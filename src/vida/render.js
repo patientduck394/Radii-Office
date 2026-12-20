@@ -117,6 +117,45 @@
     return { w: Math.max(10, w + (t.bg ? t.bgPad * 2 : 0)), h: Math.max(10, lines.length * t.size * (t.lineH || 1.2) + (t.bg ? t.bgPad * 2 : 0)), lines: lines };
   };
   function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  // ---------- gradients for text and shapes, with optional movement ----------
+  // grad = { on, type: 'linear' | 'radial', angle (0 = left to right, 90 = top to bottom), stops: [[0 to 1, '#hex'], ...], anim: 'none' | 'flow' | 'sweep' | 'rotate' | 'hue' | 'pulse', speed (cycles per second) }
+  V.GRAD_ANIMS = [['none', 'Still'], ['flow', 'Flow (scrolls forever)'], ['sweep', 'Sweep (back and forth)'], ['rotate', 'Spin'], ['hue', 'Rainbow shift'], ['pulse', 'Pulse (breathes)']];
+  V.GRAD_PRESETS = [['Poolside', [[0, '#22d3ee'], [1, '#ff8a1f']]], ['Sunset', [[0, '#ff5f6d'], [0.55, '#ff9b3d'], [1, '#ffd93d']]], ['Ocean', [[0, '#0ea5e9'], [1, '#6366f1']]], ['Neon', [[0, '#f0abfc'], [0.5, '#22d3ee'], [1, '#a3e635']]], ['Aurora', [[0, '#34d399'], [0.5, '#22d3ee'], [1, '#a78bfa']]], ['Candy', [[0, '#f472b6'], [1, '#fbbf24']]], ['Rainbow', [[0, '#ef4444'], [0.2, '#f59e0b'], [0.4, '#84cc16'], [0.6, '#06b6d4'], [0.8, '#6366f1'], [1, '#ec4899']]], ['Steel', [[0, '#f1f5f9'], [0.5, '#94a3b8'], [1, '#475569']]]];
+  V.defaultGrad = (a, b) => ({ on: true, type: 'linear', angle: 90, stops: [[0, a || '#22d3ee'], [1, b || '#ff8a1f']], anim: 'none', speed: 0.5 });
+  const hexParts = (c) => { const m = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(String(c || '')); if (!m) return [255, 255, 255, 1]; let h = m[1]; if (h.length === 3) h = h.replace(/(.)/g, '$1$1'); const n = parseInt(h.slice(0, 6), 16); return [n >> 16, (n >> 8) & 255, n & 255, h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1]; };
+  // the same color with its hue turned by deg degrees (stays a #rrggbbaa so the canvas reads it everywhere)
+  V.hueShift = (c, deg) => {
+    const p = hexParts(c), r = p[0] / 255, g = p[1] / 255, b = p[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2; let h = 0, s = 0;
+    if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+    h = (((h + deg) % 360) + 360) % 360; const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))), x = (v) => ('0' + Math.round(v * 255).toString(16)).slice(-2);
+    return '#' + x(f(0)) + x(f(8)) + x(f(4)) + (p[3] < 1 ? x(p[3]) : '');
+  };
+  // a canvas gradient for a box of w by h centered on 0,0, at t seconds into the clip
+  V.gradient = (c, g, w, h, t) => {
+    const anim = g.anim || 'none', sp = g.speed == null ? 0.5 : g.speed; t = t || 0;
+    let stops = (g.stops && g.stops.length ? g.stops : [[0, '#22d3ee'], [1, '#ff8a1f']]).map((q) => [clamp(+q[0] || 0, 0, 1), q[1]]).sort((a, b) => a[0] - b[0]);
+    if (anim === 'hue') stops = stops.map((q) => [q[0], V.hueShift(q[1], t * sp * 360)]);
+    let gr;
+    if (g.type === 'radial') {
+      const R = Math.hypot(w, h) / 2; let cx = 0, cy = 0, k = 1;
+      if (anim === 'pulse' || anim === 'flow' || anim === 'sweep') k = 0.72 + 0.28 * Math.sin(t * sp * Math.PI * 2);
+      else if (anim === 'rotate') { const a = t * sp * Math.PI * 2; cx = Math.cos(a) * w * 0.22; cy = Math.sin(a) * h * 0.22; }
+      gr = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(1, R * k));
+    } else {
+      const ang = ((g.angle || 0) + (anim === 'rotate' ? t * sp * 360 : 0)) * Math.PI / 180, dx = Math.cos(ang), dy = Math.sin(ang), L = Math.max(1, Math.abs(w * dx) + Math.abs(h * dy));
+      if (anim === 'flow') {
+        // one period is the colors out and back, so the end meets the start and the scroll never jumps
+        const ph = (t * sp) % 1, a0 = -L / 2 + (ph - 1) * L, a1 = a0 + 2 * L; gr = c.createLinearGradient(dx * a0, dy * a0, dx * a1, dy * a1);
+        const per = stops.map((q) => [q[0] / 2, q[1]]).concat(stops.slice().reverse().map((q) => [1 - q[0] / 2, q[1]]));
+        for (let k = 0; k < 2; k++) per.forEach((q) => gr.addColorStop(clamp((k + q[0]) / 2, 0, 1), q[1]));
+        return gr;
+      }
+      let shift = 0; if (anim === 'sweep') { const u = (t * sp) % 1, tri = u < 0.5 ? u * 2 : 2 - u * 2; shift = (tri - 0.5) * L * 0.9; }
+      gr = c.createLinearGradient(dx * (-L / 2 + shift), dy * (-L / 2 + shift), dx * (L / 2 + shift), dy * (L / 2 + shift));
+    }
+    stops.forEach((q) => gr.addColorStop(q[0], q[1]));
+    return gr;
+  };
   function drawText(c, clip, ch) {
     const t = clip.text, mm = V.measureText(clip); clip.p.w = mm.w; clip.p.h = mm.h;
     c.font = (t.italic ? 'italic ' : '') + (t.bold ? '800 ' : '500 ') + t.size + 'px ' + fontStack(t.font); try { c.letterSpacing = (t.spacing || 0) + 'px'; } catch (e) { }
@@ -128,7 +167,7 @@
       if (left <= 0) return; const s = l.slice(0, left); left -= l.length; const y = -mm.h / 2 + (t.bg ? t.bgPad : 0) + lh * (i + 0.5);
       if (t.shadow) { c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = t.shadow; c.shadowOffsetY = t.shadow / 3; }
       if (t.stroke > 0) { c.lineWidth = t.stroke; c.strokeStyle = t.strokeColor; c.lineJoin = 'round'; c.strokeText(s, x0, y); }
-      c.fillStyle = t.color; c.fillText(s, x0, y); c.shadowColor = 'transparent';
+      c.fillStyle = t.grad && t.grad.on ? V.gradient(c, t.grad, mm.w, mm.h, V._t) : t.color; c.fillText(s, x0, y); c.shadowColor = 'transparent';
     });
   }
   function shapePath(c, k, w, h, radius) {
@@ -143,7 +182,7 @@
   }
   function drawShape(c, clip, sz) {
     const s = clip.shape, w = sz.w, h = sz.h; shapePath(c, s.kind, w, h, s.radius);
-    if (s.kind !== 'line') { if (s.fill2) { const g = c.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2); g.addColorStop(0, s.fill); g.addColorStop(1, s.fill2); c.fillStyle = g; } else c.fillStyle = s.fill; c.fill(); }
+    if (s.kind !== 'line') { if (s.grad && s.grad.on) c.fillStyle = V.gradient(c, s.grad, w, h, V._t); else if (s.fill2) { const g = c.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2); g.addColorStop(0, s.fill); g.addColorStop(1, s.fill2); c.fillStyle = g; } else c.fillStyle = s.fill; c.fill(); }
     if (s.stroke > 0 || s.kind === 'line') { c.lineWidth = Math.max(s.stroke, s.kind === 'line' ? 6 : 0); c.strokeStyle = s.kind === 'line' ? s.fill : s.strokeColor; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); }
   }
   const filterOf = (fx, extraBlur) => { const f = []; if (fx.brightness !== 1) f.push('brightness(' + fx.brightness + ')'); if (fx.contrast !== 1) f.push('contrast(' + fx.contrast + ')'); if (fx.saturate !== 1) f.push('saturate(' + fx.saturate + ')'); const bl = (fx.blur || 0) + (extraBlur || 0); if (bl > 0) f.push('blur(' + bl + 'px)'); if (fx.hue) f.push('hue-rotate(' + fx.hue + 'deg)'); if (fx.grayscale) f.push('grayscale(' + fx.grayscale + ')'); if (fx.sepia) f.push('sepia(' + fx.sepia + ')'); if (fx.invert) f.push('invert(' + fx.invert + ')'); return f.length ? f.join(' ') : 'none'; };
@@ -169,6 +208,7 @@
         const sz = clip.type === 'shape' ? { w: Math.max(2, st.w), h: Math.max(2, st.h) } : V.sizeOf(clip); clip._b = { x: st.x, y: st.y, w: sz.w, h: sz.h, sc: st.sc, sx: st.sx, sy: st.sy, rot: st.rot };
         c.save(); c.globalAlpha = st.op; c.globalCompositeOperation = clip.blend || 'source-over'; c.filter = filterOf(clip.fx, st.blur);
         c.translate(st.x, st.y); c.rotate(st.rot * Math.PI / 180); c.scale(st.sc * st.sx, st.sc * st.sy);
+        V._t = T - clip.start;
         const paint = (cc) => {
           if (clip.type === 'text') drawText(cc, clip, st.ch); else if (clip.type === 'shape') drawShape(cc, clip, sz);
           else if (clip.type === 'solid') { cc.fillStyle = clip.color || '#22d3ee'; cc.fillRect(-P.w / 2, -P.h / 2, P.w, P.h); }
@@ -178,7 +218,21 @@
         c.restore();
       }
     }
-    if (P.watermark && P.watermark.on) V.drawWatermark(c, P);
+    if (P.watermark && P.watermark.on && !o.noWM) V.drawWatermark(c, P);
+  };
+  // the camera: the whole frame is drawn once, then placed (moved, zoomed, turned, filtered) onto the real canvas
+  const rawFrame = V.drawFrame; let camTmp = null; V.camPreview = true;
+  V.drawFrame = (c, T, o) => {
+    o = o || {}; const st = (V.camPreview !== false || V.exporting) ? V.camAt(T) : null; if (!st) return rawFrame(c, T, o);
+    const P = V.proj; if (!camTmp) camTmp = document.createElement('canvas'); if (camTmp.width !== P.w || camTmp.height !== P.h) { camTmp.width = P.w; camTmp.height = P.h; }
+    rawFrame(camTmp.getContext('2d'), T, Object.assign({}, o, { noWM: true }));
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.filter = 'none'; c.fillStyle = P.bg; c.fillRect(0, 0, P.w, P.h);
+    const f = []; if (st.b !== 1) f.push('brightness(' + st.b + ')'); if (st.c !== 1) f.push('contrast(' + st.c + ')'); if (st.s !== 1) f.push('saturate(' + st.s + ')'); if (st.h) f.push('hue-rotate(' + st.h + 'deg)'); if (st.bl > 0) f.push('blur(' + st.bl + 'px)');
+    c.save(); c.filter = f.join(' ') || 'none'; c.translate(P.w / 2 + st.x, P.h / 2 + st.y); c.rotate(st.r * Math.PI / 180); c.scale(st.z, st.z); c.translate(-P.w / 2, -P.h / 2); c.drawImage(camTmp, 0, 0); c.restore(); c.filter = 'none';
+    // the boxes of the clips follow the camera, so the handles in the editor sit on the picture
+    const ca = Math.cos(st.r * Math.PI / 180), sa = Math.sin(st.r * Math.PI / 180);
+    P.clips.forEach((clip) => { const b = clip._b; if (!b || b._cam === T || T < clip.start || T >= clip.start + clip.dur) return; const dx = (b.x - P.w / 2) * st.z, dy = (b.y - P.h / 2) * st.z; b.x = P.w / 2 + st.x + dx * ca - dy * sa; b.y = P.h / 2 + st.y + dx * sa + dy * ca; b.sc *= st.z; b.rot += st.r; b._cam = T; });
+    if (P.watermark && P.watermark.on && !o.noWM) V.drawWatermark(c, P);
   };
   // ---------- the optional Vida watermark: the Vida logo and its wordmark (Vi in cyan, da in orange) in a corner of the picture. Off unless the project turns it on (Canvas settings) ----------
   let wmImg = null;

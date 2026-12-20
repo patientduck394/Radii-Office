@@ -19,7 +19,7 @@
         var BC = ['blue', 'sky', 'teal', 'green', 'lime', 'yellow', 'orange', 'red', 'pink', 'purple', 'indigo', 'gray'], BS = ['soft', 'solid', 'outline', 'dashed', 'pill', 'square', 'tag', 'glow', 'gradient', 'glass', 'dot'];
         BS.forEach(function (s) { list.push({ name: s + ' badge', cat: 'Badges', codes: BC.map(function (c) { return '{badge text | ' + c + ' | ' + s + '}'; }) }); });
         list.forEach(function (e) { e.words = norm(e.name + ' ' + e.cat); }); cat = list; ok(cat); };
-      if (window.FBKDCAT) return go(); var s = document.createElement('script'); s.src = ON_CLOUD ? 'kdcatalog.js?v=20261219l' : '../flowbin/kdcatalog.js?v=20261219l'; s.onload = go; s.onerror = function () { no(new Error('Lib could not open his book')); }; document.head.appendChild(s);
+      if (window.FBKDCAT) return go(); var s = document.createElement('script'); s.src = ON_CLOUD ? 'kdcatalog.js?v=20261219m' : '../flowbin/kdcatalog.js?v=20261219m'; s.onload = go; s.onerror = function () { no(new Error('Lib could not open his book')); }; document.head.appendChild(s);
     });
     return loading;
   }

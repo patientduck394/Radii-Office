@@ -247,7 +247,9 @@
 
   // ---------- transport ----------
   function updateTime() { $('time').textContent = fmt(T); $('total').textContent = '/ ' + fmt(V.endTime()); placePlayhead(); }
-  function seek(t, noSync) { T = clamp(t, 0, Math.max(V.endTime(), 0.001) + 3600); if (!playing) V.syncMedia(T, false); requestRender(); if (!noSync) refreshInspectorValues(true); }
+  // the little key buttons next to the camera rows light up when the playhead sits on a keyframe
+  function paintCamKeys() { const cam = V.cam(false); if (!cam) return; document.querySelectorAll('.kfb[data-p]').forEach((b) => b.classList.toggle('on', !!V.keyAt(cam, b.dataset.p.split(',')[0], clamp(T, 0, cam.dur)))); }
+  function seek(t, noSync) { T = clamp(t, 0, Math.max(V.endTime(), 0.001) + 3600); if (!playing) V.syncMedia(T, false); requestRender(); paintCamKeys(); if (!noSync) refreshInspectorValues(true); }
   function play() {
     if (exporting) return; if (playing) { pause(); return; }
     V.initAudio(); if (V.endTime() <= 0) { toast('Add something to the timeline first'); return; } if (T >= V.endTime() - 0.02) T = 0;
@@ -257,7 +259,7 @@
   function tick(now) {
     if (!playing) return; const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now; T += dt; const end = V.endTime();
     if (T >= end) { if (loop) { T = 0; } else { T = end; V.drawFrame(cx, T); drawOverlay(); updateTime(); pause(); return; } }
-    V.syncMedia(T, true); V.drawFrame(cx, T); drawOverlay(); updateTime(); followPlayhead(); if (selClip() && Object.keys(selClip().kf || {}).length) refreshInspectorValues(); requestAnimationFrame(tick);
+    V.syncMedia(T, true); V.drawFrame(cx, T); drawOverlay(); updateTime(); followPlayhead(); if ((selClip() && Object.keys(selClip().kf || {}).length) || sel === 'camera') refreshInspectorValues(); requestAnimationFrame(tick);
   }
   $('play').onclick = play; $('tostart').onclick = () => { pause(); seek(0); }; $('toend').onclick = () => { pause(); seek(V.endTime()); };
   $('stepf').onclick = () => { pause(); seek(T + 1 / P().fps); }; $('stepb').onclick = () => { pause(); seek(T - 1 / P().fps); };
@@ -375,6 +377,58 @@
     };
     host.appendChild(btn);
   }
+  // ---------- the camera layer: a collapsible row above the tracks, with a lane of keyframe diamonds for each thing it can change ----------
+  const CAMROWS = [['Move', ['cx', 'cy']], ['Zoom', ['cz']], ['Rotation', ['cr']], ['Brightness', ['cb']], ['Contrast', ['cc']], ['Saturation', ['cs']], ['Blur', ['cbl']], ['Hue turn', ['ch']]];
+  let camKey = null;   // the diamond that is picked: { prop, k }
+  const CAMH = 30, CAMSUB = 24;
+  function buildCameraRows() {
+    const lane = $('camlane'), cam = V.cam(false), open = !!(cam && cam.open !== false && cam.open); lane.textContent = '';
+    // name column
+    const hd = el('div', 'tname camname' + (sel === 'camera' ? ' sel' : '')); hd.style.height = CAMH + 'px';
+    const tog = el('button', 'ib camtog' + (open ? ' open' : ''), V.icon('play')); tog.title = open ? 'Fold the camera layer' : 'Open the camera layer'; tog.onclick = (e) => { e.stopPropagation(); const c = V.cam(true); c.open = !open; commit(); buildTimeline(); };
+    hd.append(tog, el('span', '', 'Camera'));
+    const on = el('button', 'ib' + (cam && cam.on === false ? ' on' : ''), V.icon(cam && cam.on === false ? 'eyeoff' : 'eye')); on.title = cam && cam.on === false ? 'Turn the camera on' : 'Turn the camera off'; on.onclick = (e) => { e.stopPropagation(); const c = V.cam(true); c.on = c.on === false; commit(); buildTimeline(); renderNow(); renderInspector(); }; hd.appendChild(on);
+    hd.onclick = () => { V.cam(true); select('camera'); }; hd.title = 'The camera moves, zooms, turns and filters the whole picture. Click to edit it!'; names.appendChild(hd);
+    const sumRow = el('div', 'camlr camhead' + (sel === 'camera' ? ' sel' : '')); sumRow.style.height = CAMH + 'px'; lane.appendChild(sumRow);
+    const addAt = (e, props, row) => { const r = row.getBoundingClientRect(), t = Math.max(0, (e.clientX - r.left) / pps); const c = V.cam(true); props.forEach((pr) => { V.setKey(c, pr, t, V.valueAt(c, pr, t), null, true); }); seek(t); commit(); buildTimeline(); renderNow(); renderInspector(); };
+    const dot = (row, pr, k, props) => {
+      const d = el('i', 'camk' + (camKey && camKey.k === k ? ' on' : '')); d.style.left = k.t * pps + 'px'; d.title = V.PROPS[pr].label + ' at ' + r2(k.t) + 's. Drag to move it, Delete removes it';
+      d.onpointerdown = (e) => {
+        e.stopPropagation(); e.preventDefault(); const c = V.cam(true); camKey = { prop: pr, k: k, props: props }; if (sel !== 'camera') { sel = 'camera'; renderInspector(); } seek(k.t);
+        const x0 = e.clientX, t0 = k.t, refs = (props || [pr]).map((q) => [q, V.kfList(c, q).find((z) => Math.abs(z.t - t0) < 1e-6)]).filter((z) => z[1]); let moved = false;
+        const mv = (ev) => { moved = true; const nt = Math.max(0, t0 + (ev.clientX - x0) / pps); refs.forEach(([q, kk]) => { kk.t = nt; V.kfList(c, q).sort((a, b) => a.t - b.t); }); buildTimeline(); renderNow(); };
+        const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (moved) { commit(); renderInspector(); } else buildTimeline(); };
+        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); buildTimeline();
+      };
+      row.appendChild(d);
+    };
+    if (cam) {
+      // the summary lane: every diamond of every thing
+      const seen = {}; CAMROWS.forEach(([, props]) => V.kfList(cam, props[0]).forEach((k) => { const key = Math.round(k.t * 1000); if (!seen[key]) { seen[key] = 1; const d = el('i', 'camk sum'); d.style.left = k.t * pps + 'px'; d.onpointerdown = (e) => { e.stopPropagation(); seek(k.t); V.cam(true); select('camera'); }; sumRow.appendChild(d); } }));
+      sumRow.ondblclick = (e) => { if (e.target === sumRow) addAt(e, ['cx', 'cy', 'cz', 'cr'], sumRow); };
+    }
+    sumRow.onpointerdown = (e) => { if (e.target === sumRow) { V.cam(true); if (sel !== 'camera') select('camera'); } };
+    let h = CAMH;
+    if (open) CAMROWS.forEach(([label, props]) => {
+      const nm = el('div', 'tname camsub'); nm.style.height = CAMSUB + 'px'; nm.appendChild(el('span', '', label));
+      const has = props.some((pr) => V.kfList(cam, pr).length), tlc = clamp(T, 0, cam.dur), atKey = V.keyAt(cam, props[0], tlc);
+      const kb = el('button', 'ib kfb' + (atKey ? ' on' : ''), V.icon('key')); kb.title = 'Make or remove a ' + label + ' keyframe at the playhead'; kb.dataset.p = props.join(','); kb.onclick = (e) => { e.stopPropagation(); const t1 = clamp(T, 0, cam.dur), here = V.keyAt(cam, props[0], t1); if (here) props.forEach((pr) => { const k = V.keyAt(cam, pr, t1); if (k) V.delKey(cam, pr, k, true); }); else props.forEach((pr) => V.setKey(cam, pr, t1, V.valueAt(cam, pr, t1), null, true)); commit(); buildTimeline(); renderNow(); if (sel === 'camera') renderInspector(); }; nm.appendChild(kb); names.appendChild(nm);
+      const row = el('div', 'camlr camsubl' + (has ? ' has' : '')); row.style.height = CAMSUB + 'px'; row.ondblclick = (e) => { if (e.target === row) addAt(e, props, row); };
+      row.onpointerdown = (e) => { if (e.target === row) { V.cam(true); if (sel !== 'camera') select('camera'); } };
+      V.kfList(cam, props[0]).forEach((k) => dot(row, props[0], k, props.length > 1 ? props : null)); lane.appendChild(row); h += CAMSUB;
+    });
+    return h;
+  }
+  function camInspector() {
+    const c = V.cam(true); rbody.appendChild(el('div', 'h', V.icon('video') + ' camera'));
+    rbody.appendChild(el('p', 'note', 'The camera looks at the whole picture. Move, zoom, turn or filter it, and use the diamond beside a number to keyframe it at the playhead. Fold it up on the timeline to get it out of the way!'));
+    const on = el('input'); on.type = 'checkbox'; on.checked = c.on !== false; on.onchange = () => { c.on = on.checked; commit(); buildTimeline(); renderNow(); }; rbody.appendChild(fr('Camera on', on));
+    const pv = el('input'); pv.type = 'checkbox'; pv.checked = V.camPreview !== false; pv.onchange = () => { V.camPreview = pv.checked; renderNow(); }; rbody.appendChild(fr('Show it here', pv)); rbody.appendChild(el('p', 'note', 'Turn "Show it here" off to drag things around the picture without the camera moving them. The export always uses the camera!'));
+    const g = (title, list) => { const s = sec(title); list.forEach(([pr, lo, hi]) => s.appendChild(propRow(c, pr, lo, hi))); rbody.appendChild(s); };
+    g('Movement', [['cx', -P().w, P().w], ['cy', -P().h, P().h], ['cz', 0.1, 4], ['cr', -180, 180]]);
+    g('Filter', [['cb', 0, 2], ['cc', 0, 2], ['cs', 0, 3], ['cbl', 0, 30], ['ch', -180, 180]]);
+    const rs = el('button', 'btn', V.icon('trash') + 'Remove the camera'); rs.type = 'button'; rs.onclick = () => { delete P().camera; camKey = null; select(null); commit(); renderNow(); }; rbody.appendChild(rs);
+  }
   function buildTimeline() {
     buildKfPick();   // keyframes may have just been made or removed, so the focus list is refreshed too
     const p = P(), len = tlLen(); $('tlinner').style.width = Math.ceil(len * pps) + 'px'; $('tlinner').style.setProperty('--sec', pps + 'px');
@@ -383,6 +437,7 @@
     const minor = step / (step >= 1 ? 5 : 2), per = Math.round(step / minor); for (let i = 0; i * minor <= len; i++) { const t = i * minor, major = i % per === 0; const k = el('div', 'tick' + (major ? '' : ' mn')); k.style.left = t * pps + 'px'; if (major) k.appendChild(el('b', '', fmt(Math.round(t * 100) / 100 + 1e-6).slice(0, step < 1 ? 8 : 5))); ruler.appendChild(k); }
     // names + tracks
     Array.from(names.children).forEach((n) => { if (n.id !== 'tlcorner') n.remove(); }); tracksEl.textContent = '';
+    const camH = buildCameraRows();
     p.tracks.forEach((tr, ti) => {
       const nm = el('div', 'tname'); nm.dataset.t = ti; nm.appendChild(el('span', '', esc(tr.name)));
       const mk = (ic, title, f, on) => { const b = el('button', 'ib' + (on ? ' on' : ''), V.icon(ic)); b.title = title; b.onclick = f; nm.appendChild(b); };
@@ -394,7 +449,7 @@
       row.ondrop = (e) => { const id = e.dataTransfer.getData('text/vida-asset'); if (!id) return; e.preventDefault(); const x = e.clientX - row.getBoundingClientRect().left; const a = V.assets[id], c = V.makeClip(a.type, { asset: id, dur: a.type === 'image' ? 5 : Math.max(0.2, a.dur || 5), name: a.name }); c.start = Math.max(0, x / pps); c.track = ti; p.clips.push(c); sel = c.id; commit(); buildTimeline(); renderInspector(); renderNow(); };
       p.clips.filter((c) => c.track === ti).forEach((c) => row.appendChild(clipEl(c))); tracksEl.appendChild(row);
     });
-    $('tlinner').style.minHeight = 28 + p.tracks.length * ROWH + 'px'; placePlayhead();
+    $('tlinner').style.minHeight = 28 + camH + p.tracks.length * ROWH + 'px'; placePlayhead();
   }
   // ---------- little audio lines on sound clips: the file is read once for its loudness, then bars are drawn from the part of the sound the clip uses ----------
   function peaksOf(a) {
@@ -535,7 +590,7 @@
   }
   function sec(t) { const d = el('div', 'sec'); d.appendChild(el('div', 'h', t)); return d; }
   function renderInspector() {
-    valueRefs = []; rbody.textContent = ''; const c = selClip();
+    valueRefs = []; rbody.textContent = ''; if (sel === 'camera') { camInspector(); return; } const c = selClip();
     if (!c) {
       const p = P(); rbody.appendChild(el('div', 'h', 'Project')); rbody.appendChild(el('p', 'note', 'Nothing is selected. Click a clip on the timeline or an object in the preview to edit it.'));
       rbody.appendChild(fr('Size', el('span', 'dim', p.w + ' × ' + p.h))); rbody.appendChild(fr('Frame rate', el('span', 'dim', p.fps + ' fps'))); rbody.appendChild(fr('Length', el('span', 'dim', fmt(V.endTime()))));
@@ -583,11 +638,38 @@
     if (!any) s.appendChild(el('p', 'note', 'No keyframes yet. Click an orange diamond next to a Transform value.'));
   }
   function refreshInspectorValues(force) { if (!force && document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && rbody.contains(document.activeElement)) { valueRefs.forEach((f) => f()); return; } valueRefs.forEach((f) => f()); }
+  // ---------- gradient fill for text and shapes (with optional movement) ----------
+  function gradBlock(host, o, seedA, seedB) {
+    const wrap = el('div', 'gradbox'); host.appendChild(wrap);
+    const draw = () => {
+      wrap.textContent = ''; const g = o.grad, on = !!(g && g.on);
+      const tg = el('button', 'btn sm gradtg' + (on ? ' on' : ''), V.icon('gradient') + (on ? 'Gradient fill is on' : 'Gradient fill')); tg.type = 'button'; tg.title = 'Fill with a gradient instead of one color';
+      tg.onclick = () => { if (!o.grad) o.grad = V.defaultGrad(seedA(), seedB()); else o.grad.on = !o.grad.on; touchC(); draw(); }; wrap.appendChild(tg);
+      if (!on) return;
+      const cv = el('canvas', 'gradprev'); cv.width = 240; cv.height = 34; wrap.appendChild(cv); const cx = cv.getContext('2d'), t0 = performance.now();
+      const tick = () => { if (!cv.isConnected) return; cx.clearRect(0, 0, 240, 34); cx.save(); cx.translate(120, 17); cx.fillStyle = V.gradient(cx, g, 240, 34, (performance.now() - t0) / 1000); cx.fillRect(-120, -17, 240, 34); cx.restore(); requestAnimationFrame(tick); }; tick();
+      const pr = el('div', 'gradpre'); V.GRAD_PRESETS.forEach(([n, st]) => { const b = el('button', ''); b.type = 'button'; b.title = n; b.setAttribute('aria-label', n); b.style.background = 'linear-gradient(90deg,' + st.map((q) => q[1] + ' ' + Math.round(q[0] * 100) + '%').join(',') + ')'; b.onclick = () => { g.stops = st.map((q) => q.slice()); touchC(); draw(); }; pr.appendChild(b); }); wrap.appendChild(pr);
+      wrap.appendChild(fr('Shape', sel2([['linear', 'Straight line'], ['radial', 'Circle from the middle']], g.type || 'linear', (v) => { g.type = v; touchC(); draw(); })));
+      if ((g.type || 'linear') === 'linear') wrap.appendChild(fr('Angle', sld(g.angle || 0, 0, 360, 1, (v) => { g.angle = v; touchC(); })));
+      const stopsEl = el('div', 'gradstops');
+      g.stops.forEach((q, i) => {
+        const row = el('div', 'gradstop'), ci = el('input'); ci.type = 'color'; ci.value = /^#[0-9a-f]{6}$/i.test(q[1]) ? q[1] : '#ffffff'; ci.oninput = () => { q[1] = ci.value; touchC(); };
+        const ps = sld(q[0], 0, 1, 0.01, (v) => { q[0] = v; touchC(); }); ps.title = 'Where this color sits';
+        const rm = el('button', 'btn sm', V.icon('trash')); rm.type = 'button'; rm.title = 'Remove this color'; rm.disabled = g.stops.length <= 2; rm.onclick = () => { g.stops.splice(i, 1); touchC(); draw(); };
+        row.append(ci, ps, rm); stopsEl.appendChild(row);
+      });
+      wrap.appendChild(stopsEl);
+      const add = el('button', 'btn sm', V.icon('plus') + 'Add a color'); add.type = 'button'; add.disabled = g.stops.length >= 6; add.onclick = () => { const l = g.stops[g.stops.length - 1]; g.stops.push([1, l[1]]); g.stops.forEach((q, i) => { q[0] = i / (g.stops.length - 1); }); touchC(); draw(); }; wrap.appendChild(add);
+      wrap.appendChild(fr('Movement', sel2(V.GRAD_ANIMS, g.anim || 'none', (v) => { g.anim = v; touchC(); draw(); })));
+      if (g.anim && g.anim !== 'none') { wrap.appendChild(fr('Speed', sld(g.speed == null ? 0.5 : g.speed, 0.05, 3, 0.05, (v) => { g.speed = v; touchC(); }))); wrap.appendChild(el('p', 'note', 'The moving gradient plays with the video and is in the export. The strip above shows how it moves!')); }
+    };
+    draw();
+  }
   function textSection(c) {
     const t = c.text, s = sec('Text'); const ta = el('textarea'); ta.value = t.text; ta.oninput = () => { t.text = ta.value; buildTimeline(); touchC(); }; s.appendChild(fr('Words', ta));
     const kdb = el('input'); kdb.type = 'checkbox'; kdb.checked = !!t.kd; kdb.onchange = () => { t.kd = kdb.checked; touchC(); }; s.appendChild(fr('Keydown', kdb)); if (t.kd) s.appendChild(el('p', 'note', 'Write Keydown in Words: **bold**, #R#highlight#, =B=gel orb=B=, # Big title and more. It is drawn with the real Keydown styles.'));
     s.appendChild(fr('Font', (() => { const w = el('div', 'ctl'); w.appendChild(sel2(V.FONTS.map((f) => [f[0], f[0]]), t.font, (v) => { t.font = v; touchC(); })); const fb = el('button', 'btn sm', 'Fonts…'); fb.type = 'button'; fb.title = 'Add your own fonts'; fb.onclick = () => RadiiFonts.dialog(); w.appendChild(fb); return w; })())); s.appendChild(fr('Size', (() => { const w = el('div', 'ctl'); const n = num(t.size, (x) => { t.size = clamp(x, 6, 600); touchC(); }); w.appendChild(sld(t.size, 12, 400, 1, (x) => { t.size = x; n.value = x; touchC(); })); n.classList.add('num'); w.appendChild(n); return w; })()));
-    const col = el('input'); col.type = 'color'; col.value = /^#/.test(t.color) ? t.color : '#ffffff'; col.oninput = () => { t.color = col.value; touchC(); }; s.appendChild(fr('Color', col));
+    const col = el('input'); col.type = 'color'; col.value = /^#/.test(t.color) ? t.color : '#ffffff'; col.oninput = () => { t.color = col.value; touchC(); }; s.appendChild(fr('Color', col)); if (t.kd) s.appendChild(el('p', 'note', 'Gradient fills work on plain text. Turn Keydown off to use one!')); else gradBlock(s, t, () => t.color, () => '#ff8a1f');
     const st = el('div', 'seg'); [['bold', 'B'], ['italic', 'I']].forEach(([k, l]) => { const b = el('button', t[k] ? 'on' : '', l); b.style.fontWeight = k === 'bold' ? 900 : 600; if (k === 'italic') b.style.fontStyle = 'italic'; b.onclick = () => { t[k] = !t[k]; b.classList.toggle('on', t[k]); touchC(); }; st.appendChild(b); }); ['left', 'center', 'right'].forEach((a) => { const b = el('button', t.align === a ? 'on' : '', a[0].toUpperCase()); b.title = 'Align ' + a; b.onclick = () => { t.align = a; Array.from(st.children).forEach((x) => { if (x.title && x.title.startsWith('Align')) x.classList.toggle('on', x === b); }); touchC(); }; st.appendChild(b); }); s.appendChild(fr('Style', st));
     s.appendChild(fr('Spacing', sld(t.spacing || 0, -5, 40, 0.5, (v) => { t.spacing = v; touchC(); }))); s.appendChild(fr('Outline', sld(t.stroke, 0, 30, 0.5, (v) => { t.stroke = v; touchC(); })));
     const sc = el('input'); sc.type = 'color'; sc.value = t.strokeColor; sc.oninput = () => { t.strokeColor = sc.value; touchC(); }; s.appendChild(fr('Outline color', sc)); s.appendChild(fr('Shadow', sld(t.shadow, 0, 60, 1, (v) => { t.shadow = v; touchC(); })));
@@ -596,7 +678,7 @@
   function shapeSection(c) {
     const s0 = c.shape, s = sec('Shape'); s.appendChild(fr('Kind', sel2([['rect', 'Rectangle'], ['circle', 'Circle'], ['tri', 'Triangle'], ['star', 'Star'], ['heart', 'Heart'], ['arrow', 'Arrow'], ['line', 'Line']], s0.kind, (v) => { s0.kind = v; touchC(); })));
     const f1 = el('input'); f1.type = 'color'; f1.value = /^#/.test(s0.fill) ? s0.fill : '#22d3ee'; f1.oninput = () => { s0.fill = f1.value; touchC(); }; const f2 = el('input'); f2.type = 'color'; f2.value = /^#/.test(s0.fill2) ? s0.fill2 : '#ff8a1f'; const g2 = el('input'); g2.type = 'checkbox'; g2.checked = !!s0.fill2; f2.oninput = () => { if (g2.checked) { s0.fill2 = f2.value; touchC(); } }; g2.onchange = () => { s0.fill2 = g2.checked ? f2.value : ''; touchC(); };
-    s.appendChild(fr('Fill', f1)); const gw = el('div', 'ctl'); gw.append(g2, f2); s.appendChild(fr('Gradient to', gw)); s.appendChild(fr('Corners', sld(s0.radius, 0, 300, 1, (v) => { s0.radius = v; touchC(); }))); s.appendChild(fr('Outline', sld(s0.stroke, 0, 40, 0.5, (v) => { s0.stroke = v; touchC(); })));
+    s.appendChild(fr('Fill', f1)); const gw = el('div', 'ctl'); gw.append(g2, f2); s.appendChild(fr('Gradient to', gw)); gradBlock(s, s0, () => s0.fill, () => s0.fill2 || '#ff8a1f'); s.appendChild(fr('Corners', sld(s0.radius, 0, 300, 1, (v) => { s0.radius = v; touchC(); }))); s.appendChild(fr('Outline', sld(s0.stroke, 0, 40, 0.5, (v) => { s0.stroke = v; touchC(); })));
     const sc = el('input'); sc.type = 'color'; sc.value = s0.strokeColor; sc.oninput = () => { s0.strokeColor = sc.value; touchC(); }; s.appendChild(fr('Outline color', sc)); rbody.appendChild(s);
   }
 
@@ -736,7 +818,7 @@
   function download(blob, name) { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name.replace(/[^\w .-]+/g, ''); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
   async function runExport(bits, card) {
     if (!window.MediaRecorder) { toast('This browser cannot record video. Try Chrome, Edge or Firefox.'); return; }
-    V.initAudio(); exporting = true; cancelExport = false; if (window.VidaBg) { VidaBg.mode('orange'); VidaBg.paused = true; } $('ov').textContent = ''; const bar = card.querySelector('#exbar'), msg = card.querySelector('#exmsg'); bar.hidden = false; card.querySelector('#exg').disabled = true; card.querySelector('#exf').disabled = true;
+    V.initAudio(); exporting = V.exporting = true; cancelExport = false; if (window.VidaBg) { VidaBg.mode('orange'); VidaBg.paused = true; } $('ov').textContent = ''; const bar = card.querySelector('#exbar'), msg = card.querySelector('#exmsg'); bar.hidden = false; card.querySelector('#exg').disabled = true; card.querySelector('#exf').disabled = true;
     const end = V.endTime(), stream = cv.captureStream(P().fps); if (V.recDest) V.recDest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
     const mimes = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'], mime = mimes.find((m) => MediaRecorder.isTypeSupported(m)) || '';
     const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bits }), chunks = []; rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
@@ -750,7 +832,7 @@
     };
     document.addEventListener('visibilitychange', onVis);
     await new Promise((ok) => { const step = (now) => { if (hiddenAt) { requestAnimationFrame(step); return; } const t = (performance.now() - t0 - shift) / 1000; T = Math.min(t, end); V.syncMedia(T, true); V.drawFrame(cx, T); updateTime(); bar.firstChild.style.width = Math.min(100, T / end * 100) + '%'; if (cancelExport || t >= end) ok(); else requestAnimationFrame(step); }; requestAnimationFrame(step); });
-    document.removeEventListener('visibilitychange', onVis); if (rec.state === 'paused') rec.resume(); rec.stop(); V.pauseAll(); await stopped; exporting = false; if (window.VidaBg) { VidaBg.paused = false; VidaBg.mode('cyan'); }
+    document.removeEventListener('visibilitychange', onVis); if (rec.state === 'paused') rec.resume(); rec.stop(); V.pauseAll(); await stopped; exporting = V.exporting = false; if (window.VidaBg) { VidaBg.paused = false; VidaBg.mode('cyan'); }
     if (cancelExport) { msg.textContent = 'Export cancelled.'; closeModal(); renderNow(); return; }
     const blob = new Blob(chunks, { type: mime.split(';')[0] || 'video/webm' }), ext = /mp4/.test(blob.type) ? 'mp4' : 'webm'; download(blob, (P().name || 'video') + '.' + ext); closeModal(); toast('Exported ' + ext.toUpperCase() + ' (' + Math.round(blob.size / 1048576 * 10) / 10 + ' MB)'); seek(0);
   }
@@ -782,7 +864,7 @@
     if (!mod && !e.altKey && (k === 'h' || k === 'H')) { setHand(!handOn); } else if (!mod && (k === '=' || k === '+')) { e.preventDefault(); zoomBy(1.25); } else if (!mod && k === '-') { e.preventDefault(); zoomBy(1 / 1.25); } else if (!mod && k === '0') { viewFit(); } else if (!mod && k === '1') { viewActual(); } else if (!mod && (k === 'f' || k === 'F')) { viewToSel(); }
     else if (k === ' ') { e.preventDefault(); play(); } else if (mod && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? $('redo').click() : $('undo').click(); } else if (mod && k.toLowerCase() === 'y') { e.preventDefault(); $('redo').click(); }
     else if (mod && k.toLowerCase() === 'c') { e.preventDefault(); copyClip(false); } else if (mod && k.toLowerCase() === 'x') { e.preventDefault(); copyClip(true); } else if (mod && k.toLowerCase() === 'v') { e.preventDefault(); pasteClip(); }
-    else if (mod && k.toLowerCase() === 'd') { e.preventDefault(); dupClip(); } else if (k === 's' || k === 'S') { if (!mod) splitAt(); } else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); delClip(); }
+    else if (mod && k.toLowerCase() === 'd') { e.preventDefault(); dupClip(); } else if (k === 's' || k === 'S') { if (!mod) splitAt(); } else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); if (sel === 'camera' && camKey) { const c = V.cam(false); (camKey.props || [camKey.prop]).forEach((pr) => { const kk = V.kfList(c, pr).find((z) => Math.abs(z.t - camKey.k.t) < 1e-6); if (kk) V.delKey(c, pr, kk, true); }); camKey = null; commit(); buildTimeline(); renderNow(); renderInspector(); } else delClip(); }
     else if (k === 'ArrowLeft') { e.preventDefault(); pause(); seek(T - (e.shiftKey ? 1 : 1 / P().fps)); } else if (k === 'ArrowRight') { e.preventDefault(); pause(); seek(T + (e.shiftKey ? 1 : 1 / P().fps)); } else if (k === 'Home') { pause(); seek(0); } else if (k === 'End') { pause(); seek(V.endTime()); }
   });
 
