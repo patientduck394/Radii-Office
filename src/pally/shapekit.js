@@ -39,7 +39,7 @@
   var sun = function () {
     var d = circ(50, 50, 22), i; for (i = 0; i < 12; i++) { var a = i * 30; d += poly(round2([polar(32, a - 7), polar(50, a), polar(32, a + 7)])); } return d;
   };
-  var flower = function (n) { var d = circ(50, 50, 15), i; for (i = 0; i < n; i++) { var p = polar(31, -90 + i * 360 / n); d += circ(+p[0].toFixed(2), +p[1].toFixed(2), 19); } return d; };
+  var flower = function (n) { var d = circ(50, 50, 24), i; for (i = 0; i < n; i++) { var p = polar(31, -90 + i * 360 / n); d += circ(+p[0].toFixed(2), +p[1].toFixed(2), 19); } return d; };
 
   /* ----- the shapes: [key, name, path on a 100 x 100 square (or a function of w and h), evenodd?] in categories ----- */
   var CATS = [
@@ -51,7 +51,7 @@
       ['sk-semi', 'Half circle', 'M0 100A50 100 0 0 1 100 100Z'], ['sk-quarter', 'Quarter circle', 'M0 100V0A100 100 0 0 1 100 100Z'], ['sk-pie', 'Pie', 'M50 50H100A50 50 0 1 1 50 0Z'],
       ['sk-chord', 'Chord', 'M93.3 75A50 50 0 1 1 93.3 25Z'], ['sk-crescent', 'Crescent', 'M70 6.4A48 48 0 1 0 70 93.6A38 38 0 0 1 70 6.4Z'], ['sk-teardrop', 'Teardrop', 'M50 0C50 0 100 40 100 62A50 50 0 0 1 0 62C0 40 50 0 50 0Z'],
       ['ring'], ['sk-frame', 'Frame', 'M0 0H100V100H0ZM14 14V86H86V14Z', true], ['sk-lshape', 'L shape', 'M0 0H40V60H100V100H0Z'], ['sk-arch', 'Arch', 'M0 100V50A50 50 0 0 1 100 50V100Z'],
-      ['sk-tab', 'Tab', 'M0 100V22Q0 0 22 0H78Q100 0 100 22V100Z'], ['sk-ticket', 'Ticket', 'M0 0H100V38A12 12 0 0 0 100 62V100H0V62A12 12 0 0 0 0 38Z'], ['sk-halfring', 'Half ring', 'M0 100A50 100 0 0 1 100 100H72A22 44 0 0 0 28 100Z']
+      ['sk-tab', 'Tab', 'M0 100V22Q0 0 22 0H78Q100 0 100 22V100Z'], ['sk-ticket', 'Ticket', 'M0 0H100V38A12 12 0 0 0 100 62V100H0V62A12 12 0 0 0 0 38Z'], ['sk-halfring', 'Half ring', 'M0 100A50 100 0 0 1 100 100H80A30 70 0 0 0 20 100Z']
     ]],
     ['Arrows', [
       ['arrow'], ['sk-larrow', 'Left arrow', poly([[100, 33], [40, 33], [40, 0], [0, 50], [40, 100], [40, 67], [100, 67]])], ['sk-uarrow', 'Up arrow', poly([[33, 100], [33, 40], [0, 40], [50, 0], [100, 40], [67, 40], [67, 100]])],
@@ -61,7 +61,7 @@
       ['sk-pentarrow', 'Pentagon arrow', poly([[0, 0], [70, 0], [100, 50], [70, 100], [0, 100]])], ['sk-notcharrow', 'Notched arrow', poly([[0, 0], [70, 0], [100, 50], [70, 100], [0, 100], [30, 50]])],
       ['sk-stripearrow', 'Striped arrow', rect(0, 34, 12, 32) + rect(18, 34, 12, 32) + poly([[36, 34], [64, 34], [64, 6], [100, 50], [64, 94], [64, 66], [36, 66]])],
       ['sk-bentarrow', 'Bent arrow', poly([[0, 100], [0, 50], [10, 30], [30, 18], [56, 18], [56, 0], [100, 30], [56, 60], [56, 42], [38, 42], [28, 54], [28, 100]])],
-      ['sk-uturn', 'U-turn arrow', 'M0 100V40A40 40 0 0 1 40 0H50A40 40 0 0 1 90 40V50H100L75 85L50 50H60V40A10 10 0 0 0 50 30H40A10 10 0 0 0 30 40V100Z'], ['sk-curvearrow', 'Curved arrow', 'M0 80A50 70 0 0 1 80 20H72L90 0L100 28L90 18A38 52 0 0 0 28 80Z'],
+      ['sk-uturn', 'U-turn arrow', 'M0 100V40A40 40 0 0 1 40 0H50A40 40 0 0 1 90 40V50H100L75 85L50 50H60V40A10 10 0 0 0 50 30H40A10 10 0 0 0 30 40V100Z'], ['sk-curvearrow', 'Curved arrow', 'M0 100A50 50 0 0 1 90 70L98.8 63.4L98.4 96.2L66.8 87.4L75.6 80.8A32 32 0 0 0 18 100Z'],
       ['sk-play', 'Play', poly([[0, 0], [100, 50], [0, 100]])], ['sk-cornerarrow', 'Corner arrow', poly([[0, 100], [0, 36], [60, 36], [60, 12], [100, 50], [60, 88], [60, 64], [26, 64], [26, 100]])]
     ]],
     ['Stars', [
@@ -73,7 +73,7 @@
       ['bubble'], ['sk-speechoval', 'Oval speech', 'M50 4C26 4 6 20 6 42C6 60 18 74 36 80L22 98L54 82C78 80 94 64 94 42C94 20 74 4 50 4Z'],
       ['sk-speechl', 'Speech, left tail', 'M12 0H88A12 12 0 0 1 100 12V58A12 12 0 0 1 88 70H44L22 94V70H12A12 12 0 0 1 0 58V12A12 12 0 0 1 12 0Z'], ['sk-speechr', 'Speech, right tail', 'M12 0H88A12 12 0 0 1 100 12V58A12 12 0 0 1 88 70H78V94L56 70H12A12 12 0 0 1 0 58V12A12 12 0 0 1 12 0Z'],
       ['sk-speechsq', 'Square callout', 'M0 0H100V70H60L50 100L40 70H0Z'], ['sk-thought', 'Thought', 'M26 72C10 72 4 60 6 50C8 40 16 34 24 34C24 18 38 8 52 12C60 4 76 6 80 20C92 20 98 32 96 44C94 60 84 72 72 72Z' + circ(30, 84, 7) + circ(16, 95, 4.5)],
-      ['sk-tag', 'Tag', 'M0 0H58L100 50L58 100H0ZM6 50A8 8 0 1 0 22 50A8 8 0 1 0 6 50Z', true], ['sk-banner', 'Ribbon banner', 'M0 18H18V84H0L10 51ZM18 0H82V66H18ZM82 18H100L90 51L100 84H82Z'],
+      ['sk-tag', 'Tag', 'M0 0H58L100 50L58 100H0ZM6 50A8 8 0 1 0 22 50A8 8 0 1 0 6 50Z', true], ['sk-banner', 'Ribbon banner', 'M0 20H24V84H0L10 52ZM76 20H100L90 52L100 84H76ZM14 0H86V66H14Z'],
       ['sk-note', 'Folded note', 'M0 0H100V70L70 100H0ZM70 100V70H100Z', true]
     ]],
     ['Symbols', [
@@ -89,10 +89,10 @@
       ['sk-fc-terminator', 'Terminator', function (w, h) { var r = Math.min(w, h) / 2; return 'M' + r + ' 0H' + (w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (w - r) + ' ' + h + 'H' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + r + ' 0Z'; }],
       ['sk-fc-data', 'Data', 'M25 0H100L75 100H0Z'], ['sk-fc-document', 'Document', 'M0 0H100V82C84 72 70 90 50 82C30 74 16 92 0 82Z'], ['sk-fc-predef', 'Predefined process', 'M0 0H100V100H0ZM12 0H16V100H12ZM84 0H88V100H84Z', true],
       ['sk-fc-manual', 'Manual input', 'M0 22L100 0V100H0Z'], ['sk-fc-prep', 'Preparation', poly([[0, 50], [20, 0], [80, 0], [100, 50], [80, 100], [20, 100]])], ['sk-fc-delay', 'Delay', 'M0 0H50A50 50 0 0 1 50 100H0Z'],
-      ['sk-fc-db', 'Database', 'M0 15C0 4 22 0 50 0S100 4 100 15V85C100 96 78 100 50 100S0 96 0 85ZM0 15C0 26 22 30 50 30S100 26 100 15Z', true], ['sk-fc-display', 'Display', 'M0 50L18 0H80A20 50 0 0 1 80 100H18Z'],
+      ['sk-fc-db', 'Database', 'M0 15C0 4 22 0 50 0S100 4 100 15V85C100 96 78 100 50 100S0 96 0 85ZM0 15C0 27 22 31 50 31S100 27 100 15C100 24 78 25 50 25S0 24 0 15Z', true], ['sk-fc-display', 'Display', 'M0 50L18 0H80A20 50 0 0 1 80 100H18Z'],
       ['sk-fc-offpage', 'Off page link', poly([[0, 0], [100, 0], [100, 60], [50, 100], [0, 60]])], ['sk-fc-merge', 'Merge', poly([[0, 0], [100, 0], [50, 100]])], ['sk-fc-extract', 'Extract', poly([[50, 0], [100, 100], [0, 100]])],
-      ['sk-fc-or', 'Or', circ(50, 50, 50) + 'M48 6H52V94H48ZM6 48H94V52H6Z', true], ['sk-fc-collate', 'Collate', 'M0 0H100L0 100H100Z'], ['sk-fc-sort', 'Sort', 'M50 0L100 50L50 100L0 50ZM0 48H100V52H0Z', true],
-      ['sk-fc-internal', 'Internal storage', 'M0 0H100V100H0ZM12 0H16V100H12ZM0 12V16H100V12Z', true]
+      ['sk-fc-or', 'Or', circ(50, 50, 50) + circ(50, 50, 42) + poly([[47, 10], [53, 10], [53, 47], [90, 47], [90, 53], [53, 53], [53, 90], [47, 90], [47, 53], [10, 53], [10, 47], [47, 47]]), true], ['sk-fc-collate', 'Collate', 'M0 0H100L0 100H100Z'], ['sk-fc-sort', 'Sort', 'M50 0L100 50L50 100L0 50ZM0 48H100V52H0Z', true],
+      ['sk-fc-internal', 'Internal storage', rect(0, 0, 100, 100) + rect(6, 6, 88, 88) + poly([[20, 6], [26, 6], [26, 20], [94, 20], [94, 26], [20, 26]]), true]
     ]],
     ['Frames', [
       ['sk-plaque', 'Plaque', 'M14 0H86A14 14 0 0 0 100 14V86A14 14 0 0 0 86 100H14A14 14 0 0 0 0 86V14A14 14 0 0 0 14 0Z'], ['sk-snip', 'Snipped corners', poly([[14, 0], [86, 0], [100, 14], [100, 86], [86, 100], [14, 100], [0, 86], [0, 14]])],
