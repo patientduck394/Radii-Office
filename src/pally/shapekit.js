@@ -7,15 +7,32 @@
 
   /* ----- path helpers: shapes are written on a 100 x 100 square and stretched to the real width and height ----- */
   var NUM = /-?\d*\.?\d+(?:e-?\d+)?/g;
-  function stretch(d, w, h) {
-    var sx = w / 100, sy = h / 100, f = function (n) { return +n.toFixed(2); };
+  /* Resizing: most shapes just scale, but shapes with round corners, notches or tails must not look stretched. REST gives, for such a shape, the parts of the 100 x 100 square that MAY stretch (bands); everything else keeps its size and sits at its edge. 'fit' keeps the whole shape undistorted in the middle of the box. Ellipses, blobs and Pen paths always stretch freely. */
+  var REST = {};
+  function axisMap(bands, W, s) {
+    var B = 0; bands.forEach(function (b) { B += b[1] - b[0]; });
+    var k = B > 0 ? Math.max(0, (W - (100 - B) * s) / B) : s;
+    return function (v) {
+      var pos = 0, cur = 0, i, b;
+      for (i = 0; i < bands.length; i++) { b = bands[i]; if (v <= b[0]) return pos + (v - cur) * s; pos += (b[0] - cur) * s; if (v <= b[1]) return pos + (v - b[0]) * k; pos += (b[1] - b[0]) * k; cur = b[1]; }
+      return pos + (v - cur) * s;
+    };
+  }
+  function stretch(d, w, h, z) {
+    var sx = w / 100, sy = h / 100, f = function (n) { return +n.toFixed(2); }, mx = function (v) { return v * sx; }, my = function (v) { return v * sy; }, rx = sx, ry = sy;
+    if (z) {
+      var s = Math.min(w, h) / 100;
+      if (z === 'fit') { var ox = (w - 100 * s) / 2, oy = (h - 100 * s) / 2; mx = function (v) { return ox + v * s; }; my = function (v) { return oy + v * s; }; }
+      else { mx = axisMap(z[0] || [], w, s); my = axisMap(z[1] || [], h, s); }
+      rx = ry = s;
+    }
     return d.replace(/([MLHVCSQTAZ])([^MLHVCSQTAZ]*)/g, function (m, c, rest) {
       var n = (rest.match(NUM) || []).map(parseFloat), o = [], i;
       if (c === 'Z') return 'Z';
-      if (c === 'H') { for (i = 0; i < n.length; i++) o.push(f(n[i] * sx)); return 'H' + o.join(' '); }
-      if (c === 'V') { for (i = 0; i < n.length; i++) o.push(f(n[i] * sy)); return 'V' + o.join(' '); }
-      if (c === 'A') { for (i = 0; i + 6 < n.length + 0; i += 7) o.push(f(n[i] * sx), f(n[i + 1] * sy), n[i + 2], n[i + 3], n[i + 4], f(n[i + 5] * sx), f(n[i + 6] * sy)); return 'A' + o.join(' '); }
-      for (i = 0; i + 1 < n.length + 0; i += 2) o.push(f(n[i] * sx), f(n[i + 1] * sy));
+      if (c === 'H') { for (i = 0; i < n.length; i++) o.push(f(mx(n[i]))); return 'H' + o.join(' '); }
+      if (c === 'V') { for (i = 0; i < n.length; i++) o.push(f(my(n[i]))); return 'V' + o.join(' '); }
+      if (c === 'A') { for (i = 0; i + 6 < n.length + 0; i += 7) o.push(f(n[i] * rx), f(n[i + 1] * ry), n[i + 2], n[i + 3], n[i + 4], f(mx(n[i + 5])), f(my(n[i + 6]))); return 'A' + o.join(' '); }
+      for (i = 0; i + 1 < n.length + 0; i += 2) o.push(f(mx(n[i])), f(my(n[i + 1])));
       return c + o.join(' ');
     });
   }
@@ -112,12 +129,20 @@
     ]]
   ];
 
+  REST['sk-plaque'] = [[[14, 86]], [[14, 86]]]; REST['sk-snip'] = REST['sk-plaque']; REST['sk-snip1'] = [[[0, 76]], [[24, 100]]]; REST['sk-round1'] = REST['sk-snip1'];
+  REST['sk-ticket'] = [[[12, 88]], [[0, 38], [62, 100]]]; REST['sk-tab'] = [[[22, 78]], [[22, 100]]]; REST['sk-frame'] = [[[14, 86]], [[14, 86]]]; REST['sk-frame2'] = [[[7, 93]], [[7, 93]]];
+  REST['sk-speechl'] = [[[44, 88]], [[12, 58]]]; REST['sk-speechr'] = [[[12, 56]], [[12, 58]]]; REST['sk-speechsq'] = [[[0, 40], [60, 100]], [[0, 70]]];
+  REST['sk-note'] = [[[0, 70]], [[0, 70]]]; REST['sk-fold'] = REST['sk-note']; REST['sk-fc-db'] = [[[0, 100]], [[31, 69]]]; REST['sk-bracket'] = [[[10, 40]], [[10, 90]]];
+  REST['sk-minus'] = [[[0, 100]], [[0, 36], [64, 100]]]; REST['sk-equals'] = [[[0, 100]], [[0, 20], [42, 58], [80, 100]]]; REST['sk-divide'] = [[[0, 39], [61, 100]], [[27, 42], [58, 73]]];
+  REST['sk-fc-predef'] = [[[16, 84]], [[0, 100]]]; REST['sk-fc-internal'] = [[[26, 94]], [[26, 94]]]; REST['sk-lshape'] = [[[40, 100]], [[0, 60]]];
+  ['sk-gear', 'sk-cog', 'sk-sun', 'sk-flower', 'sk-flower6', 'sk-badge', 'sk-seal16', 'sk-seal24', 'sk-star4', 'sk-star6', 'sk-star7', 'sk-star8', 'sk-star10', 'sk-ribbon', 'sk-pin', 'sk-bell', 'sk-lock'].forEach(function (k) { REST[k] = 'fit'; });
+
   /* ----- register every new shape with Pally ----- */
   var FLAT = {}, ALL = [];   // FLAT: shapes whose path depends on width and height (pills), shown wide in the box   // [category, key, name]
   CATS.forEach(function (c) {
     c[1].forEach(function (s) {
       var key = s[0];
-      if (!SH[key] && s[2] != null) { var spec = s[2], eo = !!s[3]; if (typeof spec === 'function') FLAT[key] = 1; SH[key] = { name: s[1], evenodd: eo, d: typeof spec === 'function' ? spec : (function (d) { return function (w, h) { return stretch(d, w, h); }; })(spec) }; }
+      if (!SH[key] && s[2] != null) { var spec = s[2], eo = !!s[3]; if (typeof spec === 'function') FLAT[key] = 1; SH[key] = { name: s[1], evenodd: eo, d: typeof spec === 'function' ? spec : (function (d, key) { return function (w, h) { return stretch(d, w, h, REST[key]); }; })(spec, key) }; }
       if (SH[key]) ALL.push([c[0], key, SH[key].name || s[1]]);
     });
   });

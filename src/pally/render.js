@@ -52,15 +52,25 @@
   };
   PL.SHAPES = SHAPES;
   // a Pen path: nodes [x, y, hx, hy] as fractions of the box (hx, hy = the outgoing handle, the incoming one mirrors it)
-  PL.pathD = function (pn, closed, w, h) {
-    if (!pn || !pn.length) return ''; var f = function (n) { return +n.toFixed(2); }, d = 'M' + f(pn[0][0] * w) + ' ' + f(pn[0][1] * h), n = pn.length;
+  /* resting points: nodes (and their handles) marked in the Node editor keep their size and their distance from the nearest edge when the shape is resized, so round corners and notches do not stretch. rest = { w, h, i: [node numbers] } where w and h are the box size the fractions were written at. */
+  PL.pnPix = function (pn, w, h, rest) {
+    var set = {}; if (rest && rest.i) rest.i.forEach(function (k) { set[k] = 1; });
+    return pn.map(function (n, k) {
+      var rw = set[k] ? rest.w : w, rh = set[k] ? rest.h : h, x = n[0] * rw, y = n[1] * rh;
+      if (set[k]) { x = n[0] < 0.5 ? x : w - (1 - n[0]) * rw; y = n[1] < 0.5 ? y : h - (1 - n[1]) * rh; }
+      var ix = n.length > 4 ? n[4] : n[2], iy = n.length > 4 ? n[5] : n[3];
+      return [x, y, n[2] * rw, n[3] * rh, ix * rw, iy * rh];
+    });
+  };
+  PL.pathD = function (pn, closed, w, h, rest) {
+    if (!pn || !pn.length) return ''; var f = function (n) { return +n.toFixed(2); }, q = PL.pnPix(pn, w, h, rest), d = 'M' + f(q[0][0]) + ' ' + f(q[0][1]), n = q.length;
     /* a node is [x, y, outX, outY] (the in handle mirrors the out handle) or [x, y, outX, outY, inX, inY] when the two handles differ; the in control point is node minus in */
-    for (var i = 1; i < n + (closed ? 1 : 0); i++) { var a = pn[i - 1], b = pn[i % n], bi = b.length > 4 ? [b[4], b[5]] : [b[2], b[3]]; if (!a[2] && !a[3] && !bi[0] && !bi[1]) d += 'L' + f(b[0] * w) + ' ' + f(b[1] * h); else d += 'C' + f((a[0] + a[2]) * w) + ' ' + f((a[1] + a[3]) * h) + ' ' + f((b[0] - bi[0]) * w) + ' ' + f((b[1] - bi[1]) * h) + ' ' + f(b[0] * w) + ' ' + f(b[1] * h); }
+    for (var i = 1; i < n + (closed ? 1 : 0); i++) { var a = q[i - 1], b = q[i % n]; if (!a[2] && !a[3] && !b[4] && !b[5]) d += 'L' + f(b[0]) + ' ' + f(b[1]); else d += 'C' + f(a[0] + a[2]) + ' ' + f(a[1] + a[3]) + ' ' + f(b[0] - b[4]) + ' ' + f(b[1] - b[5]) + ' ' + f(b[0]) + ' ' + f(b[1]); }
     return d + (closed ? 'Z' : '');
   };
   /* a combined path (what shape math and Text to Path make): several outlines in one shape, holes included. Defined here so every renderer draws it, not only the editor. */
   SHAPES.compound = { name: 'Combined path', evenodd: true, d: function (w, h, r, e) { return ((e && e.subs) || []).map(function (pn) { return PL.pathD(pn, true, w, h); }).join(''); } };
-  SHAPES.path = { name: 'Path', d: function (w, h, r, e) { return PL.pathD(e && e.pn, e && !e.open, w, h); } };
+  SHAPES.path = { name: 'Path', d: function (w, h, r, e) { return PL.pathD(e && e.pn, e && !e.open, w, h, e && e.rest); } };
   PL.shapeD = function (e) { var s = SHAPES[e.shape] || SHAPES.rect; return s.d(Math.max(1, e.w), Math.max(1, e.h), e.radius, e); };
   // ---------- gradients ----------
   // A gradient is { a, c1, c2 } and may also carry stops [[offset 0..1, color], ...] and a line p0/p1 ([x, y] as fractions of the box, they can sit outside it).

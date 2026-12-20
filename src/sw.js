@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '9995d77a2b06';
+const VERSION = 'b0e749639663';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","53512da20d"],
@@ -740,7 +740,7 @@ const CORE = [["/","53512da20d"],
   ["/pally/kdchip.js?v=20261219p","61a54e1b6e"],
   ["/pally/kdinsert.js?v=20261219p","4abc235d28"],
   ["/pally/manifest.json","10a5ad52fb"],
-  ["/pally/nodeedit.js?v=20261219p","f26bd39cee"],
+  ["/pally/nodeedit.js?v=20261219p","a3e7c3ab53"],
   ["/pally/offset.js?v=20261219p","2cc12f9749"],
   ["/pally/options.js?v=20261219p","1260024a1d"],
   ["/pally/pen.js?v=20261219p","853d1addde"],
@@ -748,10 +748,10 @@ const CORE = [["/","53512da20d"],
   ["/pally/photoengine.js?v=20261219p","c31891b47a"],
   ["/pally/picker.js?v=20261219p","a143f847fe"],
   ["/pally/plugins.js?v=20261219p","aca4711a3b"],
-  ["/pally/pro.css?v=20261219p","8e3cf75ed9"],
+  ["/pally/pro.css?v=20261219p","ea47812dc7"],
   ["/pally/render.html","880eb7ae17"],
-  ["/pally/render.js?v=20261219p","db45fb2978"],
-  ["/pally/shapekit.js?v=20261219p","d94579ab6f"],
+  ["/pally/render.js?v=20261219p","0ec3ee45da"],
+  ["/pally/shapekit.js?v=20261219p","01dbedf6da"],
   ["/pally/slides.css?v=20261219p","c7323557d1"],
   ["/pally/slides.js?v=20261219p","011aac68a6"],
   ["/pally/style.css?v=20261219p","65b6954d94"],
@@ -800,7 +800,7 @@ const CORE = [["/","53512da20d"],
   ["/phosphor/sound.js","96f77f489c"],
   ["/phosphor/styles.css","60a243a650"],
   ["/pluginscript.js?v=20261219p","d454bf380c"],
-  ["/plume/Plume.zip","5bb07d32f5"],
+  ["/plume/Plume.zip","f33c27d3de"],
   ["/poolside-site.css?v=20261219p","dd16f2faeb"],
   ["/prodly/","d25f5b4e32"],
   ["/prodly/data.js?v=20261219p","2918b5772b"],

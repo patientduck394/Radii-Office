@@ -65,7 +65,8 @@
   var active = false, layer = null, svg = null, el = null, nodes = [], closed = false, sel = [], drag = null, guides = [], bar = null, hover = null, sticky = false;
   function loadNodes() {
     var e = el, F = frame(e); closed = !e.open;
-    nodes = e.pn.map(function (n) { var p = l2p(F, n[0] * e.w - e.w / 2, n[1] * e.h - e.h / 2), o = v2p(F, n[2] * e.w, n[3] * e.h), i = n.length > 4 ? v2p(F, n[4] * e.w, n[5] * e.h) : o; return { x: p[0], y: p[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1] }; });
+    var rs = {}; if (e.rest && e.rest.i) e.rest.i.forEach(function (k) { rs[k] = 1; });
+    nodes = PL.pnPix(e.pn, e.w, e.h, e.rest).map(function (n, k) { var p = l2p(F, n[0] - e.w / 2, n[1] - e.h / 2), o = v2p(F, n[2], n[3]), i = v2p(F, n[4], n[5]); return { x: p[0], y: p[1], ox: o[0], oy: o[1], ix: i[0], iy: i[1], rest: !!rs[k] }; });
   }
   function bezier(a, b, t) { var u = 1 - t, p0 = [a.x, a.y], p1 = [a.x + a.ox, a.y + a.oy], p2 = [b.x - b.ix, b.y - b.iy], p3 = [b.x, b.y]; return [u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]; }
   function segs() { var n = nodes.length, out = []; for (var i = 0; i < n - (closed ? 0 : 1); i++) out.push([nodes[i], nodes[(i + 1) % n], i]); return out; }
@@ -76,6 +77,7 @@
     if (sc < 1) { x1 = x2 = L[0].x; y1 = y2 = L[0].y; }
     var bw = Math.max(1, x2 - x1), bh = Math.max(1, y2 - y1), cl = l2p(F, (x1 + x2) / 2, (y1 + y2) / 2);
     e.pn = L.map(function (q) { var row = [(q.x - x1) / bw, (q.y - y1) / bh, q.ox / bw, q.oy / bh]; if (Math.abs(q.ix - q.ox) > 1e-6 || Math.abs(q.iy - q.oy) > 1e-6) row.push(q.ix / bw, q.iy / bh); return row; });
+    var ri = []; nodes.forEach(function (q, k) { if (q.rest) ri.push(k); }); if (ri.length) e.rest = { w: bw, h: bh, i: ri }; else delete e.rest;
     e.w = bw; e.h = bh; e.x = cl[0] - bw / 2; e.y = cl[1] - bh / 2; e.open = !closed;
     // after the box changed, the page positions are the same, so only the stored frame has to be refreshed
   }
@@ -92,6 +94,7 @@
       if (on) { [[n.ox, n.oy], [-n.ix, -n.iy]].forEach(function (hv) { if (hv[0] || hv[1]) h += '<line x1="' + n.x + '" y1="' + n.y + '" x2="' + (n.x + hv[0]) + '" y2="' + (n.y + hv[1]) + '" stroke="#3b82f6" stroke-width="' + 1.4 * c + '"/><circle cx="' + (n.x + hv[0]) + '" cy="' + (n.y + hv[1]) + '" r="' + 4.5 * c + '" fill="#fff" stroke="#3b82f6" stroke-width="' + 1.6 * c + '"/>'; }); }
       var r = (near ? 5.5 : 4.5) * c, smooth = Math.abs(n.ox - n.ix) < 1e-6 && Math.abs(n.oy - n.iy) < 1e-6 && (n.ox || n.oy);
       h += (smooth ? '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + r * 1.05 + '"' : '<rect x="' + (n.x - r) + '" y="' + (n.y - r) + '" width="' + r * 2 + '" height="' + r * 2 + '" rx="' + c + '"') + ' fill="' + (on ? '#ff8a1f' : '#fff') + '" stroke="' + (on ? '#c2570a' : '#ff8a1f') + '" stroke-width="' + 2 * c + '"/>';
+      if (n.rest) h += '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + r * 1.9 + '" fill="none" stroke="#22d3ee" stroke-width="' + 1.6 * c + '" stroke-dasharray="' + 3 * c + ' ' + 2.5 * c + '"/>';
     });
     if (hover && hover.kind === 'seg') h += '<circle cx="' + hover.x + '" cy="' + hover.y + '" r="' + 5 * c + '" fill="#3b82f6" opacity=".7"/><path d="M' + (hover.x - 3 * c) + ' ' + hover.y + 'H' + (hover.x + 3 * c) + 'M' + hover.x + ' ' + (hover.y - 3 * c) + 'V' + (hover.y + 3 * c) + '" stroke="#fff" stroke-width="' + 1.6 * c + '"/>';
     svg.innerHTML = h;
@@ -120,6 +123,7 @@
     nodes.splice(segI + 1, 0, m); return segI + 1;
   }
   function removeSel() { if (!sel.length) return; var keep = nodes.length - sel.length; if (keep < 2) return; nodes = nodes.filter(function (n, i) { return sel.indexOf(i) < 0; }); sel = []; flush(true); }
+  function makeRest() { if (!sel.length) return; var all = sel.every(function (i) { return nodes[i].rest; }); sel.forEach(function (i) { nodes[i].rest = !all; }); flush(true); X.toast && X.toast(all ? 'Those points stretch with the shape again!' : 'Resting points! They keep their size and stay put near the edge when you resize!'); }
   function makeCorner() { sel.forEach(function (i) { var n = nodes[i]; n.ox = n.oy = n.ix = n.iy = 0; }); flush(true); }
   function makeSmooth() {
     var N = nodes.length; sel.forEach(function (i) { var n = nodes[i], pv = nodes[(i - 1 + N) % N], nx = nodes[(i + 1) % N]; if (!closed && (i === 0 || i === N - 1)) { var o = i === 0 ? nx : pv, dx = (o.x - n.x) / 3, dy = (o.y - n.y) / 3; if (i === 0) { n.ox = dx; n.oy = dy; n.ix = dx; n.iy = dy; } else { n.ox = -dx; n.oy = -dy; n.ix = -dx; n.iy = -dy; } return; } var dx = (nx.x - pv.x) / 6, dy = (nx.y - pv.y) / 6; n.ox = n.ix = dx; n.oy = n.iy = dy; }); flush(true);
@@ -174,15 +178,15 @@
 
   /* ---------- starting, stopping, the bar ---------- */
   function select(e) { el = e; P.select([e.id]); loadNodes(); sel = []; hover = null; updateBar(); draw(); }
-  function updateBar() { if (!bar) return; bar.classList.toggle('has', !!el); bar.querySelector('[data-a=del]').disabled = !sel.length || nodes.length - sel.length < 2; bar.querySelector('[data-a=cor]').disabled = !sel.length; bar.querySelector('[data-a=smo]').disabled = !sel.length; bar.querySelector('[data-a=close] span').textContent = closed ? 'Open path' : 'Close path'; bar.querySelector('em').textContent = el ? nodes.length + ' nodes' + (sel.length ? ', ' + sel.length + ' selected' : '') : 'Click a shape'; }
+  function updateBar() { if (!bar) return; bar.classList.toggle('has', !!el); bar.querySelector('[data-a=del]').disabled = !sel.length || nodes.length - sel.length < 2; bar.querySelector('[data-a=cor]').disabled = !sel.length; bar.querySelector('[data-a=smo]').disabled = !sel.length; var rb = bar.querySelector('[data-a=rest]'); rb.disabled = !sel.length; rb.classList.toggle('on', !!sel.length && sel.every(function (i) { return nodes[i].rest; })); bar.querySelector('[data-a=close] span').textContent = closed ? 'Open path' : 'Close path'; bar.querySelector('em').textContent = el ? nodes.length + ' nodes' + (sel.length ? ', ' + sel.length + ' selected' : '') : 'Click a shape'; }
   function start(target) {
     if (active) { if (target) select(target); return; }
     var ids = P.sel(), cand = target || pg().els.filter(function (e) { return ids.indexOf(e.id) >= 0 && e.type === 'shape'; })[0];
     active = true; el = null; nodes = []; sel = []; var page = $('page'); layer = document.createElement('div'); layer.className = 'pen-layer'; layer.style.cursor = 'default';
     svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pen-svg'); svg.setAttribute('viewBox', '0 0 ' + pg().w + ' ' + pg().h); svg.setAttribute('preserveAspectRatio', 'none'); layer.appendChild(svg); page.appendChild(layer); document.body.classList.add('pen-on', 'ne-on');
     layer.addEventListener('pointerdown', down); layer.addEventListener('pointermove', move); layer.addEventListener('pointerup', up); layer.addEventListener('dblclick', dbl);
-    bar = document.createElement('div'); bar.className = 'nebar'; bar.innerHTML = '<b>Node editor</b><em></em><i></i><button type="button" data-a="cor">Corner</button><button type="button" data-a="smo">Smooth</button><button type="button" data-a="del">Delete node</button><button type="button" data-a="close"><span>Close path</span></button><button type="button" data-a="done" class="pri">Done</button>';
-    $('work').appendChild(bar); bar.onclick = function (ev) { var b = ev.target.closest('button'); if (!b || b.disabled) return; var a = b.dataset.a; if (a === 'cor') makeCorner(); else if (a === 'smo') makeSmooth(); else if (a === 'del') removeSel(); else if (a === 'close' && el) toggleClose(); else if (a === 'done') { if (window.PallyTools) PallyTools.set('select'); else stop(); } };
+    bar = document.createElement('div'); bar.className = 'nebar'; bar.innerHTML = '<b>Node editor</b><em></em><i></i><button type="button" data-a="cor">Corner</button><button type="button" data-a="smo">Smooth</button><button type="button" data-a="rest" title="Resting point: the area around it will not stretch when you resize the shape">Resting point</button><button type="button" data-a="del">Delete node</button><button type="button" data-a="close"><span>Close path</span></button><button type="button" data-a="done" class="pri">Done</button>';
+    $('work').appendChild(bar); bar.onclick = function (ev) { var b = ev.target.closest('button'); if (!b || b.disabled) return; var a = b.dataset.a; if (a === 'cor') makeCorner(); else if (a === 'smo') makeSmooth(); else if (a === 'rest') makeRest(); else if (a === 'del') removeSel(); else if (a === 'close' && el) toggleClose(); else if (a === 'done') { if (window.PallyTools) PallyTools.set('select'); else stop(); } };
     if (cand && toPath(cand)) { P.commit(); select(cand); } else { updateBar(); X.toast && X.toast('Node editor! Click a shape to edit its nodes!'); }
     if (window.PallyTools) PallyTools.mark('node'); draw();
   }
