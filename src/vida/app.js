@@ -82,9 +82,22 @@
   function boxOf(c) { const b = c._b; if (!b || T < c.start || T >= c.start + c.dur) return null; return b; }
   function drawOverlay() {
     const ov = $('ov'); ov.textContent = ''; ov.style.cursor = tool ? 'crosshair' : ''; if (tool) { paintTool(ov); return; } const c = selClip(); if (!c || exporting) return; const b = boxOf(c); if (!b) return;
+    if (V.cropEdit === c.id) { drawCropOverlay(ov, c, b); return; }
     const s = stageScale(), w = b.w * kx(b) * s, h = b.h * ky(b) * s, d = el('div', 'selbox'); d.style.cssText = 'left:' + (b.x * s - w / 2) + 'px;top:' + (b.y * s - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px;transform:rotate(' + b.rot + 'deg)';
     [['nw', 0, 0], ['ne', 1, 0], ['sw', 0, 1], ['se', 1, 1], ['n', 0.5, 0], ['s', 0.5, 1], ['w', 0, 0.5], ['e', 1, 0.5]].forEach(([k, px, py]) => { const hd = el('i', 'hd ' + k); hd.dataset.h = k; hd.style.cssText = 'left:' + px * 100 + '%;top:' + py * 100 + '%'; d.appendChild(hd); });
     const rl = el('i', 'rotline'); rl.style.cssText = 'left:calc(50% - 1px);top:-26px;height:26px'; d.appendChild(rl); const rh = el('i', 'hd rot'); rh.dataset.h = 'rot'; rh.style.cssText = 'left:50%;top:-26px'; d.appendChild(rh);
+    d.style.pointerEvents = 'none'; ov.appendChild(d);
+  }
+  // where the whole (uncropped) picture sits on the canvas: its middle, its size and its turn
+  function fullBoxOf(c, b) {
+    const cp = V.cropOf(c) || { l: 0, t: 0, r: 0, b: 0 }, fw = b.w / (1 - cp.l - cp.r), fh = b.h / (1 - cp.t - cp.b), a = b.rot * Math.PI / 180, ox = (cp.l - cp.r) / 2 * fw * kx(b), oy = (cp.t - cp.b) / 2 * fh * ky(b);
+    return { x: b.x - (ox * Math.cos(a) - oy * Math.sin(a)), y: b.y - (ox * Math.sin(a) + oy * Math.cos(a)), w: fw, h: fh, rot: b.rot, kx: kx(b), ky: ky(b) };
+  }
+  function drawCropOverlay(ov, c, b) {
+    const s = stageScale(), F = fullBoxOf(c, b), cp = V.cropOf(c) || { l: 0, t: 0, r: 0, b: 0 }, w = F.w * F.kx * s, h = F.h * F.ky * s;
+    const d = el('div', 'selbox cropfull'); d.style.cssText = 'left:' + (F.x * s - w / 2) + 'px;top:' + (F.y * s - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px;transform:rotate(' + F.rot + 'deg)';
+    const k = el('div', 'croprect'); k.style.cssText = 'left:' + cp.l * 100 + '%;top:' + cp.t * 100 + '%;right:' + cp.r * 100 + '%;bottom:' + cp.b * 100 + '%'; d.appendChild(k);
+    [['nw', 0, 0], ['ne', 1, 0], ['sw', 0, 1], ['se', 1, 1], ['n', 0.5, 0], ['s', 0.5, 1], ['w', 0, 0.5], ['e', 1, 0.5]].forEach(([n, px, py]) => { const hd = el('i', 'hd ' + n + ' crophd'); hd.dataset.h = 'c:' + n; hd.style.cssText = 'left:' + px * 100 + '%;top:' + py * 100 + '%'; k.appendChild(hd); });
     d.style.pointerEvents = 'none'; ov.appendChild(d);
   }
   function hitClip(px, py) {   // px, py in canvas pixels; the top-most clip under the point
@@ -108,6 +121,7 @@
   function setProp(c, prop, v) { const tl = clamp(T - c.start, 0, c.dur); if (autoKey || V.kfList(c, prop).length) V.setKey(c, prop, tl, v); else if ((prop === 'w' || prop === 'h') && c.shape) c.shape[prop] = Math.max(2, v); else c.p[prop] = v; }
   $('ov').addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || exporting) return; const r = cv.getBoundingClientRect(), s = r.width / P().w, px = (e.clientX - r.left) / s, py = (e.clientY - r.top) / s; const h = e.target.dataset && e.target.dataset.h, c = selClip();
+    if (h && h.startsWith('c:') && c && c._b) { $('ov').setPointerCapture(e.pointerId); drag = { kind: 'crop', c: c, edge: h.slice(2), F: fullBoxOf(c, c._b), k0: Object.assign({ l: 0, t: 0, r: 0, b: 0 }, c.crop) }; return; }
     if (h && c && c._b) {
       const b = c._b; $('ov').setPointerCapture(e.pointerId);
       if (h === 'rot') drag = { kind: 'rot', c: c, a0: Math.atan2(py - b.y, px - b.x), r0: V.valueAt(c, 'rot', T - c.start) };
@@ -116,7 +130,7 @@
       return;
     }
     // the little handle boxes have no pointer events of their own; test them by position
-    if (c && c._b) { const b = c._b, a = b.rot * Math.PI / 180, hw = b.w * kx(b) / 2, hh = b.h * ky(b) / 2, near = (lx, ly) => { const X = b.x + lx * Math.cos(a) - ly * Math.sin(a), Y = b.y + lx * Math.sin(a) + ly * Math.cos(a); return Math.hypot(px - X, py - Y) < 14 / s; };
+    if (c && c._b && V.cropEdit !== c.id) { const b = c._b, a = b.rot * Math.PI / 180, hw = b.w * kx(b) / 2, hh = b.h * ky(b) / 2, near = (lx, ly) => { const X = b.x + lx * Math.cos(a) - ly * Math.sin(a), Y = b.y + lx * Math.sin(a) + ly * Math.cos(a); return Math.hypot(px - X, py - Y) < 14 / s; };
       if (near(0, -hh - 26 / s)) { $('ov').setPointerCapture(e.pointerId); drag = { kind: 'rot', c: c, a0: Math.atan2(py - b.y, px - b.x), r0: V.valueAt(c, 'rot', T - c.start) }; return; }
       for (const [k, lx, ly] of [['w', -hw, 0], ['e', hw, 0], ['n', 0, -hh], ['s', 0, hh]]) if (near(lx, ly)) { $('ov').setPointerCapture(e.pointerId); drag = stretchDrag(c, b, k, px, py); return; }
       if (near(-hw, -hh) || near(hw, -hh) || near(-hw, hh) || near(hw, hh)) { $('ov').setPointerCapture(e.pointerId); drag = { kind: 'sc', c: c, d0: Math.hypot(px - b.x, py - b.y), s0: V.valueAt(c, 'sc', T - c.start) }; return; } }
@@ -126,6 +140,12 @@
   $('ov').addEventListener('pointermove', (e) => {
     if (!drag) return; const r = cv.getBoundingClientRect(), s = r.width / P().w, px = (e.clientX - r.left) / s, py = (e.clientY - r.top) / s, c = drag.c;
     if (drag.kind === 'move') { let nx = drag.x0 + px - drag.px, ny = drag.y0 + py - drag.py; const tol = 8 / s; if (Math.abs(nx - P().w / 2) < tol) nx = P().w / 2; if (Math.abs(ny - P().h / 2) < tol) ny = P().h / 2; setProp(c, 'x', Math.round(nx)); setProp(c, 'y', Math.round(ny)); drag.moved = true; }
+    else if (drag.kind === 'crop') {
+      const F = drag.F, a = -F.rot * Math.PI / 180, dx = px - F.x, dy = py - F.y, lx = (dx * Math.cos(a) - dy * Math.sin(a)) / F.kx / F.w + 0.5, ly = (dx * Math.sin(a) + dy * Math.cos(a)) / F.ky / F.h + 0.5, k = c.crop || (c.crop = { l: 0, t: 0, r: 0, b: 0 }), ed = drag.edge, g = 0.05;
+      if (ed.includes('w')) k.l = clamp(lx, 0, 1 - k.r - g); if (ed.includes('e')) k.r = clamp(1 - lx, 0, 1 - k.l - g); if (ed.includes('n')) k.t = clamp(ly, 0, 1 - k.b - g); if (ed.includes('s')) k.b = clamp(1 - ly, 0, 1 - k.t - g);
+      if (e.shiftKey && ed.length === 2) { /* keep the shape it had */ }
+      renderNow(); drawOverlay(); return;
+    }
     else if (drag.kind === 'sxy') { const b = c._b, a = b.rot * Math.PI / 180, ux = drag.axis === 'x' ? Math.cos(a) : -Math.sin(a), uy = drag.axis === 'x' ? Math.sin(a) : Math.cos(a), now = Math.abs((px - b.x) * ux + (py - b.y) * uy); setProp(c, drag.axis === 'x' ? 'sx' : 'sy', r2(clamp(drag.s0 * now / Math.max(1, drag.d0), 0.02, 40))); }
     else if (drag.kind === 'sc') { const b = c._b; setProp(c, 'sc', r2(clamp(drag.s0 * Math.hypot(px - b.x, py - b.y) / Math.max(1, drag.d0), 0.02, 40))); }
     else { const b = c._b; let rot = drag.r0 + (Math.atan2(py - b.y, px - b.x) - drag.a0) * 180 / Math.PI; if (e.shiftKey) rot = Math.round(rot / 15) * 15; setProp(c, 'rot', Math.round(rot)); }
@@ -240,10 +260,11 @@
   const toolUp = (e) => { if (tool && tool.kind === 'edit') { e.stopImmediatePropagation(); tool.drag = -1; drawOverlay(); return; } if (!tool || tool.kind !== 'trace' || tool.mode === 'points') return; e.stopImmediatePropagation(); tool.down = false; if (tool.moved && tool.pts.length >= 8) { finishTrace(); return; } tool.poly = true; drawOverlay(); };
   $('ov').addEventListener('pointerup', toolUp, true); $('ov').addEventListener('pointercancel', toolUp, true);
   $('ov').addEventListener('dblclick', (e) => { if (!tool) return; if (tool.kind === 'trace') { e.stopImmediatePropagation(); if (tool.mode === 'points' && tool.pts.length > 3) tool.pts.pop(); finishTrace(); } else if (tool.kind === 'edit') { e.stopImmediatePropagation(); const hit = editHit(toCanvas(e)); if (hit && hit.pt != null && tool.f.pts.length > 3) { tool.f.pts.splice(hit.pt, 1); tool.changed = true; renderNow(); drawOverlay(); } } }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') { if (V.cropEdit && !/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) { V.cropEdit = null; renderNow(); renderInspector(); drawOverlay(); } } });
   document.addEventListener('keydown', (e) => { if (!tool) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); cancelTool(); } else if (e.key === 'Enter' && tool.kind === 'trace') { e.preventDefault(); e.stopImmediatePropagation(); finishTrace(); } else if (e.key === 'Enter' && tool.kind === 'edit') { e.preventDefault(); e.stopImmediatePropagation(); finishEdit(); } else if ((e.key === 'Backspace' || e.key === 'Delete' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')) && tool.kind === 'trace') { e.preventDefault(); e.stopImmediatePropagation(); tool.pts.pop(); drawOverlay(); } }, true);
 
   // ---------- selection ----------
-  function select(id) { if (tool && tool.c && tool.c.id !== id) cancelTool(); sel = id; document.querySelectorAll('.clip').forEach((n) => n.classList.toggle('sel', n.dataset.id === id)); buildKfPick(); buildTimeline(); renderInspector(); drawOverlay(); }
+  function select(id) { if (tool && tool.c && tool.c.id !== id) cancelTool(); if (V.cropEdit && V.cropEdit !== id) { V.cropEdit = null; renderNow(); } sel = id; document.querySelectorAll('.clip').forEach((n) => n.classList.toggle('sel', n.dataset.id === id)); buildKfPick(); buildTimeline(); renderInspector(); drawOverlay(); }
 
   // ---------- transport ----------
   function updateTime() { $('time').textContent = fmt(T); $('total').textContent = '/ ' + fmt(V.endTime()); placePlayhead(); }
@@ -588,6 +609,30 @@
     ctl.append(gbtn, diamond, sl, n); valueRefs.push(() => { const t = clamp(T - c.start, 0, c.dur), x = V.valueAt(c, prop, t); if (document.activeElement !== n) n.value = r2(x); sl.value = x; setDiamond(); });
     return fr(def.label, ctl);
   }
+  // ---------- crop: cut away the edges of a picture or video (sliders, ready-made shapes, or drag the edges on the canvas) ----------
+  function cropSection(c) {
+    const s = sec('Crop'), cr = () => c.crop || (c.crop = { l: 0, t: 0, r: 0, b: 0 });
+    const on = V.cropEdit === c.id, tb = el('button', 'btn' + (on ? ' on' : ''), on ? 'Done cropping' : 'Crop on the picture'); tb.type = 'button';
+    tb.onclick = () => { V.cropEdit = on ? null : c.id; renderInspector(); drawOverlay(); renderNow(); };
+    s.appendChild(fr('Edges', tb));
+    const rows = {};
+    [['l', 'Left'], ['t', 'Top'], ['r', 'Right'], ['b', 'Bottom']].forEach(([k, label]) => {
+      const w = el('div', 'ctl'), n = el('input'); n.type = 'text'; n.className = 'num'; n.readOnly = true; const show = () => { n.value = Math.round((c.crop && c.crop[k] || 0) * 100) + '%'; };
+      const sl = sld((c.crop && c.crop[k]) || 0, 0, 0.9, 0.005, (v) => { const k2 = cr(); k2[k] = v; const tot = k === 'l' || k === 'r' ? k2.l + k2.r : k2.t + k2.b; if (tot > 0.95) { k2[k] = v - (tot - 0.95); sl.value = k2[k]; } show(); touchC(); drawOverlay(); });
+      rows[k] = { sl: sl, show: show }; w.appendChild(sl); show(); w.appendChild(n); s.appendChild(fr(label, w));
+    });
+    const sync = () => { Object.keys(rows).forEach((k) => { rows[k].sl.value = (c.crop && c.crop[k]) || 0; rows[k].show(); }); touchC(); drawOverlay(); };
+    const asp = el('div', 'ctl'); asp.style.cssText = 'flex-wrap:wrap;gap:4px';
+    [['Free', null], ['1:1', 1], ['16:9', 16 / 9], ['9:16', 9 / 16], ['4:3', 4 / 3], ['3:4', 3 / 4]].forEach(([label, A]) => {
+      const b = el('button', 'btn', label); b.type = 'button'; b.title = A ? 'Crop to ' + label + ', in the middle' : 'Remove the crop';
+      b.onclick = () => {
+        if (!A) { c.crop = null; } else { const z = V.sizeOf(c), F = z.w / z.h, k = cr(); k.l = k.r = k.t = k.b = 0; if (A > F) { k.t = k.b = (1 - F / A) / 2; } else { k.l = k.r = (1 - A / F) / 2; } }
+        sync();
+      };
+      asp.appendChild(b);
+    });
+    s.appendChild(fr('Shape', asp)); rbody.appendChild(s);
+  }
   function sec(t) { const d = el('div', 'sec'); d.appendChild(el('div', 'h', t)); return d; }
   function renderInspector() {
     valueRefs = []; rbody.textContent = ''; if (sel === 'camera') { camInspector(); return; } const c = selClip();
@@ -621,6 +666,7 @@
       if (c.type !== 'image') s.appendChild(fr('Volume', (() => { const w = el('div', 'ctl'); const n = num(r2(c.vol), (x) => { c.vol = clamp(x, 0, 2); touchC(); }, { step: 0.05 }); w.appendChild(sld(c.vol, 0, 2, 0.05, (x) => { c.vol = x; n.value = r2(x); touchC(); })); n.classList.add('num'); w.appendChild(n); return w; })()));
       if (c.type !== 'audio') s.appendChild(fr('Corners', sld(c.round || 0, 0, 300, 1, (x) => { c.round = x; touchC(); })));
       rbody.appendChild(s); }
+    if (c.type === 'image' || c.type === 'video') cropSection(c);
     if (c.type !== 'audio') {
       const an = sec('Animation'); an.appendChild(fr('Intro', sel2(V.ANIMS, c.animIn, (v) => { c.animIn = v; touchC(); }))); an.appendChild(fr('Outro', sel2(V.ANIMS, c.animOut, (v) => { c.animOut = v; touchC(); }))); an.appendChild(fr('Loop', sel2(V.LOOPS, c.loopAnim, (v) => { c.loopAnim = v; touchC(); })));
       an.appendChild(fr('Speed of intro', sld(c.animDur, 0.1, 2.5, 0.05, (v) => { c.animDur = v; touchC(); }))); rbody.appendChild(an);

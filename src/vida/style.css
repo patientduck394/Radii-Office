@@ -351,3 +351,6 @@ body.playing #time { animation: vi-breathe 1.6s ease-in-out infinite; }
 .tname.camsub { padding-left: 30px; font-weight: 600; color: #475569; border-bottom: 1px solid var(--line); }
 .tname .camtog { width: 22px; height: 22px; padding: 0; } .tname .camtog svg { width: 12px; height: 12px; transition: transform .18s; } .tname .camtog.open svg { transform: rotate(90deg); }
 .tname .kfb { width: 22px; height: 22px; padding: 0; margin-left: auto; opacity: .55; } .tname .kfb.on { opacity: 1; color: #f97316; } .tname .kfb svg { width: 13px; height: 13px; }
+
+/* crop on the picture */
+.selbox.cropfull { border: 1px dashed rgba(255, 255, 255, .75); box-shadow: none; } .croprect { position: absolute; border: 2px solid var(--cy); box-shadow: 0 0 0 1px rgba(255, 255, 255, .6); pointer-events: none; } .hd.crophd { background: #fff; }
