@@ -607,6 +607,17 @@
     // type-specific
     if (c.type === 'text') textSection(c); else if (c.type === 'shape') shapeSection(c); else if (c.type === 'solid') { const s = sec('Color'); const i = el('input'); i.type = 'color'; i.value = c.color || '#22d3ee'; i.oninput = () => { c.color = i.value; touchC(); }; s.appendChild(fr('Fill', i)); rbody.appendChild(s); }
     else { const s = sec(c.type === 'audio' ? 'Sound' : 'Media'); s.appendChild(fr('Speed', (() => { const w = el('div', 'ctl'); const n = num(c.speed, (x) => { x = clamp(x, 0.1, 8); const old = c.speed; c.dur = c.dur * old / x; c.speed = x; buildTimeline(); touchC(); }, { step: 0.1 }); w.appendChild(sld(c.speed, 0.25, 4, 0.05, (x) => { const old = c.speed; c.dur = c.dur * old / x; c.speed = x; n.value = r2(x); buildTimeline(); touchC(); })); n.classList.add('num'); w.appendChild(n); return w; })()));
+      if (c.type !== 'image') {
+        // high-pass (cuts the low rumble) and low-pass (cuts the hiss and the highs); the slider is spaced by pitch, so the middle feels even
+        const lg = (hz) => Math.log(hz / V.FILTER_MIN) / Math.log(V.FILTER_MAX / V.FILTER_MIN), hz = (t) => Math.round(V.FILTER_MIN * Math.pow(V.FILTER_MAX / V.FILTER_MIN, t));
+        const filterRow = (label, key, off) => {
+          const w = el('div', 'ctl'), n = el('input'); n.type = 'text'; n.className = 'num'; n.readOnly = true;
+          const show = () => { const v = c[key]; n.value = (key === 'hp' ? !(v > V.FILTER_MIN) : !(v && v < V.FILTER_MAX)) ? 'Off' : (v >= 1000 ? r2(v / 1000) + ' kHz' : Math.round(v) + ' Hz'); };
+          const sl = sld(lg(c[key] || off), 0, 1, 0.005, (t) => { const v = hz(t); c[key] = (key === 'hp' ? v <= V.FILTER_MIN : v >= V.FILTER_MAX) ? 0 : v; show(); touchC(); });
+          w.appendChild(sl); show(); w.appendChild(n); return fr(label, w);
+        };
+        s.appendChild(filterRow('High-pass', 'hp', V.FILTER_MIN)); s.appendChild(filterRow('Low-pass', 'lp', V.FILTER_MAX));
+      }
       if (c.type !== 'image') s.appendChild(fr('Volume', (() => { const w = el('div', 'ctl'); const n = num(r2(c.vol), (x) => { c.vol = clamp(x, 0, 2); touchC(); }, { step: 0.05 }); w.appendChild(sld(c.vol, 0, 2, 0.05, (x) => { c.vol = x; n.value = r2(x); touchC(); })); n.classList.add('num'); w.appendChild(n); return w; })()));
       if (c.type !== 'audio') s.appendChild(fr('Corners', sld(c.round || 0, 0, 300, 1, (x) => { c.round = x; touchC(); })));
       rbody.appendChild(s); }

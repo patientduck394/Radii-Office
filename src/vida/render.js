@@ -28,13 +28,28 @@
     if (!b && V.actx && a.blob) { bufs[a.id] = 'loading'; a.blob.arrayBuffer().then((ab) => V.actx.decodeAudioData(ab)).then((buf) => { bufs[a.id] = buf; if (V.onSeeked) V.onSeeked(); }).catch(() => { bufs[a.id] = 'failed'; }); }
     return null;
   }
+  // every sound has a high-pass and a low-pass filter after its volume (clip.hp = lowest pitch let through, clip.lp = highest; no value = off)
+  const filt = {};
+  function chain(clip, g) {
+    let f = filt[clip.id]; if (f) return f;
+    const hp = V.actx.createBiquadFilter(), lp = V.actx.createBiquadFilter();
+    hp.type = 'highpass'; lp.type = 'lowpass'; hp.Q.value = 0.707; lp.Q.value = 0.707; hp.frequency.value = 10; lp.frequency.value = Math.min(22000, V.actx.sampleRate / 2);
+    g.connect(hp); hp.connect(lp); lp.connect(V.master); f = filt[clip.id] = { hp: hp, lp: lp };
+    return f;
+  }
+  V.FILTER_MIN = 20; V.FILTER_MAX = 20000;
+  function setFilter(clip) {
+    const f = filt[clip.id]; if (!f) return;
+    const h = clip.hp > V.FILTER_MIN ? clip.hp : 10, l = clip.lp && clip.lp < V.FILTER_MAX ? clip.lp : Math.min(22000, V.actx.sampleRate / 2), t = V.actx.currentTime;
+    f.hp.frequency.setTargetAtTime(h, t, 0.01); f.lp.frequency.setTargetAtTime(l, t, 0.01);
+  }
   // returns true when the sound is handled here (false = fall back to the <audio> player, for example when the file cannot be decoded)
   function syncSound(clip, a, on, playing, want, vol) {
     if (!V.actx || !a || !a.blob) return false;
     if (!on || !playing) { stopVoice(clip.id); return bufs[a.id] !== 'failed'; }
     const buf = bufferOf(a); if (!buf) return bufs[a.id] === 'loading';   // still decoding: quiet for a moment
-    let g = gains[clip.id]; if (!g) { g = V.actx.createGain(); g.connect(V.master); gains[clip.id] = g; }
-    g.gain.value = vol;
+    let g = gains[clip.id]; if (!g) { g = V.actx.createGain(); gains[clip.id] = g; }
+    chain(clip, g); setFilter(clip); g.gain.value = vol;
     let v = voices[clip.id]; const speed = clamp(clip.speed, 0.0625, 16);
     if (v && (Math.abs(v.off + (V.actx.currentTime - v.at) * v.speed - want) > 0.06 || v.speed !== speed)) { stopVoice(clip.id); v = null; }   // you jumped, or the speed changed
     if (!v) {
@@ -59,7 +74,7 @@
   }
   V.initAudio = () => { if (!ensureCtx()) return; if (V.actx.state === 'suspended') V.actx.resume(); };
   V.prefetchSound = () => { V.proj.clips.forEach((c) => { if (c.type !== 'audio') return; const a = V.assets[c.asset]; if (a && a.blob && !bufs[a.id] && ensureCtx()) bufferOf(a); }); };
-  function wire(clip, e) { if (gains[clip.id] || !V.actx) return; try { const s = V.actx.createMediaElementSource(e), g = V.actx.createGain(); s.connect(g); g.connect(V.master); gains[clip.id] = g; } catch (x) { } }
+  function wire(clip, e) { if (gains[clip.id] || !V.actx) return; try { const s = V.actx.createMediaElementSource(e), g = V.actx.createGain(); s.connect(g); gains[clip.id] = g; chain(clip, g); } catch (x) { } }
 
   // ---------- animation presets (an "in" at the start of the clip, an "out" at the end) ----------
   V.ANIMS = [['none', 'None'], ['fade', 'Fade'], ['slideUp', 'Slide up'], ['slideDown', 'Slide down'], ['slideLeft', 'Slide from left'], ['slideRight', 'Slide from right'], ['pop', 'Pop'], ['zoomIn', 'Zoom in'], ['zoomOut', 'Zoom out'], ['spin', 'Spin'], ['blur', 'Blur'], ['drop', 'Drop and bounce'], ['typewriter', 'Typewriter']];
@@ -268,7 +283,7 @@
       if (!on) { if (!e.paused) e.pause(); return; }
       const want = clip.in + (T - clip.start) * clip.speed, g = gains[clip.id];
       const vol = muted ? 0 : clip.vol * Math.min(clip.fadeIn > 0 ? clamp((T - clip.start) / clip.fadeIn, 0, 1) : 1, clip.fadeOut > 0 ? clamp((clip.start + clip.dur - T) / clip.fadeOut, 0, 1) : 1);
-      if (g) g.gain.value = vol; else e.volume = clamp(vol, 0, 1);
+      if (g) { g.gain.value = vol; chain(clip, g); setFilter(clip); } else e.volume = clamp(vol, 0, 1);
       e.playbackRate = clamp(clip.speed, 0.0625, 16);
       if (playing) { if (Math.abs((e.currentTime || 0) - want) > 0.25) e.currentTime = want; if (e.paused) e.play().catch(() => { }); }
       else { if (!e.paused) e.pause(); if (Math.abs((e.currentTime || 0) - want) > 0.02 && !e.seeking) e.currentTime = want; }
