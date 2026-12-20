@@ -428,3 +428,7 @@ html.embed #gohome { pointer-events: none; } html.embed #open, html.embed #share
 .cpp, .menu.pop.cpkpop { z-index: 700; }
 
 .nebar button.on { background: rgba(34, 211, 238, .22); color: var(--ink); box-shadow: inset 0 0 0 1px #22d3ee; }
+
+/* Prototype (animations) in the properties panel */
+.pxc{border:1px solid var(--g8,#2a2a30);border-radius:10px;padding:8px 8px 6px;margin:0 0 8px;background:rgba(127,127,127,.06)}
+.pxc .irow{margin-bottom:6px}.pxc select,.pxc input[type=text],.pxc input[type=number]{width:100%;min-width:0}

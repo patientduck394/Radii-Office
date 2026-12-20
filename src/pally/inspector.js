@@ -75,6 +75,7 @@
     }
     var fl = (e.fxs || []).map(function (f) { return '<span class="ifx' + (f.on === false ? ' off' : '') + '">' + (window.PL.FXKINDS[f.k] ? window.PL.FXKINDS[f.k].name : f.k) + '</span>'; }).join('');
     h += section('Effects', (fl ? '<div class="ifxl">' + fl + '</div>' : '') + '<div class="irow"><button class="imini" data-openfx>' + (fl ? 'Edit effects' : 'Add effects') + '</button></div>');
+    if (one && window.PallyProto) h += PallyProto.panel(e);
     return h;
   }
 
@@ -136,7 +137,7 @@
   function pagesTab() {
     var d = P.doc(), p = pg(), bg = (p.bg && p.bg.t === 'solid') ? p.bg.c : '#ffffff', h = '<div class="ihd"><b>Pages</b><button class="iadd" id="ipadd" title="Add a page">' + V('plus') + '</button></div><div class="ilist">';
     d.pages.forEach(function (q, i) { h += '<div class="lyr pgrow' + (i === d.cur ? ' on' : '') + '" data-pg="' + i + '"><span class="th t">' + (i + 1) + '</span><span class="nm">Page ' + (i + 1) + '</span></div>'; });
-    return h + '</div>' + section('Page', '<div class="irow">' + num('W', 'pw', p.w, true) + num('H', 'ph', p.h, true) + '<button class="imini" id="irs" title="Change the page size">Resize</button></div><div class="ifill" style="margin-top:8px"><input type="color" id="ibg" value="' + hex(bg) + '"><input type="text" id="ibgt" value="' + hex(bg).toUpperCase().slice(1) + '" maxlength="6"></div>');
+    return h + '</div>' + section('Page', '<div class="irow">' + num('W', 'pw', p.w, true) + num('H', 'ph', p.h, true) + '<button class="imini" id="irs" title="Change the page size">Resize</button></div><div class="ifill" style="margin-top:8px"><input type="color" id="ibg" value="' + hex(bg) + '"><input type="text" id="ibgt" value="' + hex(bg).toUpperCase().slice(1) + '" maxlength="6"></div>') + (window.PallyProto ? PallyProto.panel(null) : '');
   }
   /* ---------- the three places ---------- */
   var work = $('work'), props = el('div', 'props'); props.id = 'props'; props.innerHTML = '<div class="pph"><b>Properties</b><span class="ppk"></span><button class="ppb" data-pc title="Collapse">' + V('minus') + '</button></div><div class="ppb2"></div>'; document.body.appendChild(props);
@@ -296,7 +297,7 @@
       r.querySelector('[data-hid]').onclick = function (ev) { ev.stopPropagation(); var e = pg().els.filter(function (x) { return x.id === r.dataset.id; })[0]; e.hidden = !e.hidden; P.drawPage(); P.commit(); render(); };
       r.querySelector('[data-lk]').onclick = function (ev) { ev.stopPropagation(); var e = pg().els.filter(function (x) { return x.id === r.dataset.id; })[0]; e.locked = !e.locked; P.drawPage(); P.commit(); render(); };
     });
-    box.querySelectorAll('.isw i').forEach(function (i) { i.onclick = function () { /* page palette: just copies */ navigator.clipboard && navigator.clipboard.writeText(i.title); }; });
+    box.querySelectorAll('.isw i').forEach(function (i) { i.onclick = function () { /* page palette: just copies */ navigator.clipboard && navigator.clipboard.writeText(i.title); }; });    if (window.PallyProto) PallyProto.bind(box, render);
   }
   var draggingUI = false; document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.props input[type=range], #insp input[type=range], .cpb')) draggingUI = true; }, true); document.addEventListener('pointerup', function () { setTimeout(function () { draggingUI = false; }, 60); }, true);
   setInterval(function () { var a = document.activeElement; if (draggingUI || (a && (props.contains(a) || box.contains(a)) && /^(INPUT|SELECT)$/.test(a.tagName))) return; var s; try { s = sig(); } catch (e) { return; } if (s !== lastSig) { lastSig = s; try { render(); } catch (err) { if (window.console) console.error(err); } if (swTab === 'navigator') { clearTimeout(navTimer); navTimer = setTimeout(drawNav, 350); } } }, 180);
