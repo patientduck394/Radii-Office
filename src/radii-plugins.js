@@ -17,6 +17,17 @@
     if (m) m[1].split('\n').forEach(function (l) { var x = /@(\w+)[ \t]*=?[ \t]*(.*)$/.exec(l); if (x) meta[x[1]] = x[2].trim(); });
     return meta;
   }
+  /* PluginScript plugins start with one line saying which app they help (required):   helping Writeout   or   helping Writeout, Pally
+     The line is taken out before the script runs (its place is kept empty so error line numbers stay right). */
+  var APP_NAMES = { writeout: 'Writeout', flowbin: 'Flowbin', pally: 'Pally' };
+  function readHelping(code) {
+    var m = /^helping[ \t]+([^\n#]*?)[ \t]*(#[^\n]*)?$/m.exec(String(code));
+    if (!m) return { apps: [], names: [], code: code, problem: 'Add a line near the top that says which app your plugin helps, for example:  helping Writeout' };
+    var parts = m[1].split(/\s*(?:,|\band\b)\s*/).filter(Boolean), apps = [], names = [], bad = null;
+    parts.forEach(function (x) { var k = x.toLowerCase(); if (APP_NAMES[k]) { if (apps.indexOf(k) < 0) { apps.push(k); names.push(APP_NAMES[k]); } } else if (!bad) bad = x; });
+    if (bad || !apps.length) return { apps: [], names: [], code: code, problem: 'I do not know the app "' + (bad || '') + '" in your helping line. The apps are Writeout, Flowbin and Pally.' };
+    return { apps: apps, names: names, code: String(code).replace(m[0], ''), problem: '' };
+  }
   function toast(app, msg) { var a = apps[app]; if (a && a.host && a.host.toast) a.host.toast(msg); else { try { console.log('[plugins] ' + msg); } catch (e) { /* none */ } } }
 
   /* the object a plugin receives (api): the same for every app, plus what the app's host adds under api.<app> */
@@ -86,7 +97,11 @@
       var api = makeApi(a, p);
       if (window.PluginScript && PluginScript.looksLike(p.code)) {
         p.lang = 'PluginScript';
-        PluginScript.run(p.code, scriptGlobals(a, p, api), { print: function (s) { try { console.log('[' + p.name + '] ' + s); } catch (e) { /* none */ } } });
+        var h = readHelping(p.code);   // every PluginScript plugin says which app it helps, like:  helping Writeout
+        if (h.problem) throw new Error(h.problem);
+        if (h.apps.indexOf(a.name) < 0) { p.error = 'This plugin helps ' + h.names.join(' and ') + ', so it stays off in ' + a.name.charAt(0).toUpperCase() + a.name.slice(1) + '.'; p.running = false; p.skipped = true; return; }
+        p.skipped = false;
+        PluginScript.run(h.code, scriptGlobals(a, p, api), { print: function (s) { try { console.log('[' + p.name + '] ' + s); } catch (e) { /* none */ } } });
       } else { p.lang = 'JavaScript'; new Function('api', 'Radii', '"use strict";\n' + p.code + '\n//# sourceURL=radii-plugin-' + p.id + '.js')(api, api); }
       p.running = true; }
     catch (e) { p.error = e && e.ps ? String(e) : (e && e.message) || String(e); p.running = false; unload(a, p); toast(a.name, 'The plugin ' + p.name + ' hit a problem: ' + p.error); }
@@ -124,7 +139,7 @@
   R.runCommand = function (app, id) { var c = apps[app] && apps[app].cmds.get(id); if (!c) return; try { var r = c.run(); if (r && r.catch) r.catch(function (e) { toast(app, 'The command failed: ' + (e && e.ps ? String(e) : ((e && e.message) || e))); }); } catch (e) { toast(app, 'The command failed: ' + (e && e.ps ? String(e) : ((e && e.message) || e))); } };
 
   /* ---------- syntax highlighting (own tokenizer: PluginScript and JavaScript) ---------- */
-  var PY_KW = 'def return if elif else while for in break continue pass and or not is lambda try except finally raise global import from as del', JS_KW = 'function var let const return if else for while do break continue new this typeof instanceof try catch finally throw switch case default in of class extends async await';
+  var PY_KW = 'helping def return if elif else while for in break continue pass and or not is lambda try except finally raise global import from as del', JS_KW = 'function var let const return if else for while do break continue new this typeof instanceof try catch finally throw switch case default in of class extends async await';
   var PY_BI = 'print len range str int float bool list dict sum min max abs round sorted reversed enumerate zip map filter any all type isinstance sqrt sin cos tan floor ceil pi random randint choice shuffle clamp ask confirm toast command on dialog storage_get storage_set storage_remove today now style Exception keydown_style keydown_unstyle keydown_css';
   var wordRe = function (s) { return new RegExp('^(?:' + s.split(' ').join('|') + ')$'); }, RE_PYKW = wordRe(PY_KW), RE_JSKW = wordRe(JS_KW), RE_PYBI = wordRe(PY_BI);
   function hlEsc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -248,7 +263,7 @@
     }
     function addTab() {
       var box = mk('div'), ed = mk('div', 'rpl-ed'), gut = mk('div', 'rpl-gut'), pre = mk('pre'), ta = mk('textarea');
-      ta.spellcheck = false; ta.setAttribute('wrap', 'off'); ta.placeholder = '# ==Plugin==\n# @name My plugin\n# @description What it does\n# @version 1.0\n# @license = Unlicense\n# ==/Plugin==\n\n@command("Say hi")\ndef say_hi():\n    toast("Hi from my plugin!")\n';
+      ta.spellcheck = false; ta.setAttribute('wrap', 'off'); ta.placeholder = '# ==Plugin==\n# @name My plugin\n# @description What it does\n# @version 1.0\n# @license = Unlicense\n# ==/Plugin==\n\nhelping ' + (APP_NAMES[app] || 'Writeout') + '\n\n@command("Say hi")\ndef say_hi():\n    toast("Hi from my plugin!")\n';
       var sync = function () { var v = ta.value, lang = langOf(v); pre.innerHTML = highlight(v, lang) + '\n'; var n = Math.max(v.split('\n').length, 14); gut.textContent = Array.apply(null, Array(n)).map(function (_, i) { return i + 1; }).join('\n'); pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; gut.scrollTop = ta.scrollTop; lg.textContent = v.trim() ? langOf(v) : 'PluginScript or JavaScript'; };
       var lg = mk('span', 'rpl-chip ps', 'PluginScript or JavaScript');
       ta.addEventListener('input', sync); ta.addEventListener('scroll', function () { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; gut.scrollTop = ta.scrollTop; });

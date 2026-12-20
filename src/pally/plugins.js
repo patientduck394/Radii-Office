@@ -19,6 +19,8 @@
 # @license = Unlicense
 # ==/Plugin==
 
+helping Pally
+
 def ask_number(question, fallback):
     answer = ask(question, str(fallback))
     if answer is None:
@@ -90,6 +92,8 @@ def confetti():
 # @license = Unlicense
 # ==/Plugin==
 
+helping Pally
+
 def shapes():
     found = [e for e in selection() if e.type == "shape"]
     if not found:
@@ -139,6 +143,8 @@ def swap():
 # @version 1.0
 # @license = Unlicense
 # ==/Plugin==
+
+helping Pally
 
 def picked(minimum):
     found = selection()
@@ -211,6 +217,8 @@ def center():
 # @version 1.0
 # @license = Unlicense
 # ==/Plugin==
+
+helping Pally
 
 def texts():
     found = [e for e in selection() if e.type == "text"]

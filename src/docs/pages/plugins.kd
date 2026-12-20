@@ -31,12 +31,18 @@ Presets are plugins that are already written. Add one, then press **Code** to re
 # @version 1.0
 # ==/Plugin==
 
+helping Writeout
+
 @command("Say hello")
 def hello():
     name = ask("Your name?", "friend")
     if name is not None:
         toast(f"Hello {name}!")
 ```
+
+### The `helping` line (required)
+
+Every PluginScript plugin says which app it works for, on a line of its own near the top: `helping Writeout`. If it works for more than one app, list them: `helping Writeout, Pally` (or `helping Writeout and Pally`). The apps are Writeout, Flowbin and Pally. A plugin without the line will not start and tells you what to add. A plugin that helps another app stays switched off here and says so.
 
 Blocks use indentation, like Python. A script can use numbers, strings and f-strings, `True`, `False`, `None`, lists, dicts, `if`/`elif`/`else`, `while`, `for`, `break`, `continue`, `def` (default values, keyword arguments, `*args`), `lambda`, `return`, `try`/`except`, `raise`, decorators, comprehensions like `[x * 2 for x in xs if x > 1]`, slices like `s[1:3]`, `in`, `not in`, `and`, `or`, `not` and `x if c else y`.
 
@@ -53,6 +59,22 @@ Built-ins: `print`, `len`, `range`, `str`, `int`, `float`, `bool`, `list`, `dict
 ### Writeout
 
 `text()`, `set_text(t)`, `selection()`, `insert(t)`, `insert_keydown(t)` (inserts Keydown text such as `#R#word##` with its look), `lines()`, `html()`, `word_count(s)`.
+
+#### Writeout: put things in the document and move the cursor
+
+- `insert(words, back=0)` and `insert_keydown(words, back=0)` type at the cursor, then move the cursor back by `back` characters, so `insert("{box}{/box}", back=6)` leaves the cursor between the two tags.
+- `inject(words, at="start" | "end" | "cursor", back=0, keydown=False)` puts words at the very start, the very end or the cursor.
+- `inject_around("{box}", "{/box}")` wraps the selection, or types both tags and leaves the cursor between them when nothing is selected.
+- `cursor_to("start")`, `cursor_to("end")`, `cursor_to("after:words")`, `cursor_to("before:words")`, `cursor_move(-3)`, `select_text(words)`, `select_all()`, `replace_selection(words)`.
+
+#### Writeout: change the app itself
+
+- `add_pane("Title", "text")` adds a section to the side bar and gives back its id (`at="top"` puts it first). Then `pane_set(id, text)`, `pane_title(id, text)`, `pane_button(id, label, fn)`, `pane_item(id, label, fn)`, `pane_clear(id)` and `remove_pane(id)`.
+- `ui_list(selector)` shows the first 50 things on screen that match a CSS selector, and `ui_count(selector)` counts them, so you can find what to change.
+- `ui_text`, `ui_hide`, `ui_show`, `ui_style(selector, css)`, `ui_class(selector, name, on=True)` and `ui_attr(selector, name, value)` change any part of the screen.
+- `ui_add(selector, markup, where="end")` adds plain markup (no scripts) and `ui_button(selector, label, fn, where="end")` adds a real button into any part of the app. `where` can be start, end, before or after.
+- `ui_on(selector, "click", fn)` runs `fn` on clicks and other events, and `ui_click(selector)` presses something.
+- Everything a plugin changes on screen is put back when you turn the plugin off or remove it.
 
 ### Flowbin
 

@@ -585,6 +585,6 @@
   PS.looksLike = function (code) {
     code = String(code || ''); if (/^\s*#\s*(language|lang)\s*[:=]\s*pluginscript/im.test(code)) return true; if (/^\s*\/\/\s*(language|lang)\s*[:=]\s*(js|javascript)/im.test(code)) return false;
     if (/\bapi\./.test(code) || /\bfunction\s*\(|=>|;\s*$/m.test(code) && !/^\s*#/m.test(code)) return false;
-    return /^\s*#/m.test(code) || /^\s*(def |@command|command\(|on\(|for \w+ in |if .*:\s*$)/m.test(code);
+    return /^\s*#/m.test(code) || /^\s*(helping |def |@command|command\(|on\(|for \w+ in |if .*:\s*$)/m.test(code);
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -18,6 +18,8 @@
 # @license = Unlicense
 # ==/Plugin==
 
+helping Flowbin
+
 def find_page(title):
     for p in pages():
         if p.title == title:
@@ -68,6 +70,8 @@ def inbox():
 # @version 1.0
 # @license = Unlicense
 # ==/Plugin==
+
+helping Flowbin
 
 @command("Duplicate this page")
 def duplicate():
