@@ -66,7 +66,7 @@
     emojirain: { name: 'Emoji Rain', icon: 'fx_emoji', group: 'Meme', desc: 'Emojis fall, float up or bounce all over the clip. Type any emojis you like.', ps: [T('emoji', 'Emojis', '😂💀🔥', 30), N('count', 'How many', 1, 80, 1, 24), N('size', 'Size (%)', 3, 40, 1, 10), N('speed', 'Speed', 0, 10, 0.1, 2.5), S('mode', 'Motion', [['fall', 'Fall down'], ['rise', 'Float up'], ['bounce', 'Bounce']], 'fall')] },
     punch: { name: 'Zoom Punch', icon: 'fx_punch', group: 'Meme', desc: 'A sudden crash zoom that snaps in and eases back. Repeat it to pulse to the beat.', ps: [N('at', 'First punch at (s)', 0, 60, 0.05, 1), N('amount', 'Zoom', 1, 3, 0.01, 1.4), N('dur', 'Length (s)', 0.05, 2, 0.01, 0.35), B('repeat', 'Repeat', false), N('every', 'Every (s)', 0.1, 10, 0.05, 0.5)] },
     spin: { name: 'Dizzy Spin', icon: 'fx_spin', group: 'Meme', desc: 'The whole clip turns around and around (or wobbles from side to side).', ps: [N('speed', 'Turns per second', -3, 3, 0.05, 0.5), B('wobble', 'Wobble instead of spinning', false), N('angle', 'Wobble angle', 1, 45, 1, 12)] },
-    flip: { name: 'Flip', icon: 'fx_flip', group: 'Meme', desc: 'The clip flips sideways around its middle: its width goes from normal through nothing to backwards (a negative scale), with a smooth ease in and out. Turn on Keep flipping and it flips back and forth, with a pause between flips.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 0), N('speed', 'Speed (flips per second)', 0.1, 8, 0.05, 1.5), B('repeat', 'Keep flipping', true), Object.assign(N('wait', 'Pause between flips (s)', 0, 10, 0.05, 0.5), { when: (f) => f.repeat !== false }), N('times', 'Stops after (0 = never)', 0, 60, 1, 0)] },
+    flip: { name: 'Flip', icon: 'fx_flip', group: 'Meme', desc: 'The clip flips sideways around its middle: its width goes from normal through nothing to backwards (a negative scale), with a smooth ease in and out. Turn on Keep flipping and it flips back and forth, with a pause between flips.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 0), S('unit', 'Measure speed in', [['bpm', 'BPM (beats per minute)'], ['sec', 'Flips per second']], 'bpm'), Object.assign(N('bpm', 'Speed (BPM, one flip per beat)', 6, 480, 1, 90), { when: (f) => f.unit !== 'sec' }), Object.assign(N('speed', 'Flips per second', 0.1, 8, 0.05, 1.5), { when: (f) => f.unit === 'sec' }), B('repeat', 'Keep flipping', true), Object.assign(N('wait', 'Pause between flips (s)', 0, 10, 0.05, 0.5), { when: (f) => f.repeat !== false }), N('times', 'Stops after (0 = never)', 0, 60, 1, 0)] },
     wiggle: { name: 'Bounce', icon: 'fx_wiggle', group: 'Meme', desc: 'The clip squashes wide and slowly stretches back tall, then pops down fast, hopping up a little as it does, and does it again and again at the BPM you set. Turn on Reverse and each bounce plays backwards: a slow stretch up, then a quick drop down, in the same place. Made to match a motion built in Alight Motion.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 0), S('unit', 'Measure speed in', [['bpm', 'BPM (beats per minute)'], ['sec', 'Bounces per second']], 'bpm'), Object.assign(N('bpm', 'Speed (BPM)', 18, 480, 1, 107), { when: (f) => f.unit !== 'sec' }), Object.assign(N('speed', 'Bounces per second', 0.3, 8, 0.05, 1.79), { when: (f) => f.unit === 'sec' }), N('amount', 'Squash and stretch', 0, 1.5, 0.01, 1), N('hop', 'Hop up on the pop (%)', 0, 20, 0.1, 6), N('sink', 'Sink while it swells (%)', 0, 10, 0.1, 1.5), N('pop', 'Pop takes (% of a bounce)', 8, 60, 1, 29), S('anchor', 'Stands on', [['bottom', 'The ground (bottom edge)'], ['center', 'The middle']], 'bottom'), N('times', 'Stops after (0 = never)', 0, 60, 1, 0), B('reverse', 'Reverse (stretch up slowly, drop down fast)', false)] },
     censor: { name: 'Censor', icon: 'fx_censor', group: 'Meme', desc: 'A black bar or blocky pixels over one spot, for things that should not be seen.', ps: [S('style', 'Kind', [['bar', 'Black bar'], ['pixel', 'Pixels']], 'bar'), N('x', 'Across (%)', 0, 100, 1, 50), N('y', 'Down (%)', 0, 100, 1, 50), N('w', 'Width (%)', 5, 100, 1, 40), N('h', 'Height (%)', 3, 60, 1, 12)] },
     explosion: { name: 'Explosion', icon: 'fx_fire', group: 'Break', desc: 'Rings of fire burst out from the middle and grow outward, flames flood the picture, then burn out. The clip stays whole underneath.', ps: [N('at', 'Starts at (s)', 0, 60, 0.05, 1), N('dur', 'Lasts (s)', 0.6, 8, 0.05, 2.4), B('twin', 'Two explosions (off = just one)', true), Nw('rings', 'Rings (more = longer blast)', 1, 5, 1, 3, (g) => g.twin !== false), N('power', 'Size', 0.3, 2.5, 0.05, 1), N('intensity', 'Brightness', 0.2, 1.6, 0.05, 1), N('seed', 'Look (pick a number)', 1, 99, 1, 7), B('flash', 'Bright core', true), B('shock', 'Shock ring', true), N('shake', 'Camera shake (px)', 0, 40, 1, 8), B('repeat', 'Repeat the explosion', false), Nw('every', 'Repeat every (s)', 0.3, 30, 0.1, 3, (g) => !!g.repeat), Nw('times', 'How many times (0 = until the clip ends)', 0, 50, 1, 0, (g) => !!g.repeat)] },
@@ -385,6 +385,26 @@
     c.save(); c.globalAlpha = ga; c.drawImage(fireCv, -R, -R, R * 2, R * 2); c.restore();
   }
 
+  // ---------- camera layers: the same effects, but they act on the whole picture. Each layer has a start and a length (0 = until the end) ----------
+  const CAM_NO = { cutout: 1, chroma: 1, censor: 1, shades: 1, memetext: 1, outline: 1, shadow: 1 };
+  V.camFxTypes = () => V.FX_ORDER.filter((t) => V.FX[t] && !CAM_NO[t] && !V.FX[t].pts && !V.FX[t].pick);
+  V.camLayerNew = (type) => { const f = V.fxNew(type, { dur: 3 }); f.start = 0; f.len = 0; return f; };
+  V.camLayersAt = (T) => { const c = V.proj.camera; if (!c || c.on === false || !c.layers) return []; return c.layers.filter((f) => f.on !== false && V.FX[f.type] && T >= (f.start || 0) && (!f.len || T < f.start + f.len)); };
+  let layA = null, layB = null;
+  // runs every active camera layer over the finished picture src (a canvas the size of the frame) and returns the canvas holding the result
+  V.camFxRun = (src, T, list) => {
+    const P = V.proj; if (!layA) { layA = document.createElement('canvas'); layB = document.createElement('canvas'); }
+    [layA, layB].forEach((c) => { if (c.width !== P.w || c.height !== P.h) { c.width = P.w; c.height = P.h; } });
+    let from = src, to = layA;
+    list.forEach((f) => {
+      const x = to.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.filter = 'none'; x.clearRect(0, 0, to.width, to.height);
+      x.translate(P.w / 2, P.h / 2);
+      V.fxDraw(x, { id: 'camera', start: f.start || 0, dur: f.len || 1e6, fxs: [f] }, { tl: T - (f.start || 0) }, { w: P.w, h: P.h }, (p) => { p.drawImage(from, -P.w / 2, -P.h / 2); }, [f]);
+      from = to; to = from === layA ? layB : layA;
+    });
+    return from;
+  };
+
   // ---------- drawing a clip that has effects ----------
   V.fxDraw = (c, clip, st, sz, paint, list) => {
     const tl = st.tl, ex = list.filter((f) => f.type === 'shatter').pop(), fire = list.filter((f) => f.type === 'explosion').pop(), sh = list.filter((f) => f.type === 'shake').pop();
@@ -418,7 +438,7 @@
       }
       else if (f.type === 'flip') {
         // the width goes 1 -> -1 (or back) around the middle, easing in and out; the clip is edge-on for a moment halfway
-        const D = 1 / Math.max(0.1, f.speed || 1.5), gap = f.repeat === false ? 1e9 : Math.max(0, f.wait == null ? 0.5 : f.wait), per = D + gap, t0 = tl - (f.at || 0);
+        const D = 1 / Math.max(0.1, f.unit === 'sec' || f.bpm == null ? (f.speed || 1.5) : f.bpm / 60), gap = f.repeat === false ? 1e9 : Math.max(0, f.wait == null ? 0.5 : f.wait), per = D + gap, t0 = tl - (f.at || 0);
         if (t0 >= 0) {
           const n = Math.floor(t0 / per), q = Math.min(1, (t0 - n * per) / D), done = f.times > 0 ? Math.min(n, f.times) : n;
           if (!(f.times > 0 && n >= f.times)) { const e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; c.scale(((done % 2) ? -1 : 1) * (1 - 2 * e), 1); }   // the sign of the scale is what flips the picture

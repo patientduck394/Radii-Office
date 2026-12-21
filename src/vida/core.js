@@ -155,7 +155,8 @@
 
   // the camera belongs to the project: P.camera = { id: 'camera', p: {}, kf: {}, start: 0, dur, on, open }. It acts like a clip that lasts the whole video so the keyframe tools work on it too
   V.CAMPROPS = ['cx', 'cy', 'cz', 'cr', 'cb', 'cc', 'cs', 'cbl', 'ch'];
-  V.cam = (make) => { const P = V.proj; if (!P.camera && make) P.camera = { id: 'camera', type: 'camera', p: {}, kf: {}, start: 0, dur: 1, on: true, open: true }; if (P.camera) P.camera.dur = Math.max(1, V.endTime()); return P.camera || null; };
+  // the camera is always there (it cannot be deleted); P.camera.layers is a list of camera layers: effects (Zoom Punch, Shake...) that act on the whole picture, each with its own start and length
+  V.cam = () => { const P = V.proj; if (!P.camera) P.camera = { id: 'camera', type: 'camera', p: {}, kf: {}, start: 0, dur: 1, on: true, open: false }; if (!P.camera.layers) P.camera.layers = []; P.camera.dur = Math.max(1, V.endTime()); return P.camera; };
   // the camera at time T: null when it does nothing (no camera, switched off, or every number still at its normal value)
   V.camAt = (T) => {
     const c = V.proj.camera; if (!c || c.on === false) return null;

@@ -217,7 +217,7 @@
       if (p.kind === 'num') { const n = num(r2(f[p.k]), (x) => { f[p.k] = clamp(x, p.min, p.max); s2.value = f[p.k]; touchC(); }, { step: p.step }), s2 = sld(f[p.k], p.min, p.max, p.step, (x) => { f[p.k] = x; n.value = r2(x); touchC(); }); n.classList.add('num'); const w = el('div', 'ctl'); w.append(s2, n); card.appendChild(fr(p.label, w)); }
       else if (p.kind === 'color') { const i2 = el('input'); i2.type = 'color'; i2.value = f[p.k]; i2.oninput = () => { f[p.k] = i2.value; touchC(); }; card.appendChild(fr(p.label, i2)); }
       else if (p.kind === 'bool') { const i2 = el('input'); i2.type = 'checkbox'; i2.checked = !!f[p.k]; i2.onchange = () => { f[p.k] = i2.checked; touchC(); if (d.ps.some((q) => q.when)) renderInspector(); }; card.appendChild(fr(p.label, i2)); }
-      else if (p.kind === 'choice') card.appendChild(fr(p.label, sel2(p.options, f[p.k], (v) => { if (p.k === 'unit' && f.type === 'wiggle') { if (v === 'sec' && f.unit !== 'sec') f.speed = Math.round((f.bpm || 107) / 60 * 100) / 100; else if (v !== 'sec' && f.unit === 'sec') f.bpm = Math.max(18, Math.min(480, Math.round((f.speed || 1.79) * 60))); } f[p.k] = v; touchC(); if (d.ps.some((q) => q.when)) renderInspector(); })));
+      else if (p.kind === 'choice') card.appendChild(fr(p.label, sel2(p.options, f[p.k], (v) => { if (p.k === 'unit' && (f.type === 'wiggle' || f.type === 'flip')) { const lo = f.type === 'flip' ? 6 : 18; if (v === 'sec' && f.unit !== 'sec') f.speed = Math.round((f.bpm || (f.type === 'flip' ? 90 : 107)) / 60 * 100) / 100; else if (v !== 'sec' && f.unit === 'sec') f.bpm = Math.max(lo, Math.min(480, Math.round((f.speed || (f.type === 'flip' ? 1.5 : 1.79)) * 60))); } f[p.k] = v; touchC(); if (d.ps.some((q) => q.when)) renderInspector(); })));
       else if (p.kind === 'text') { const i2 = el('input'); i2.type = 'text'; i2.maxLength = p.max || 60; i2.value = f[p.k] == null ? '' : f[p.k]; i2.oninput = () => { f[p.k] = i2.value; touchC(); }; card.appendChild(fr(p.label, i2)); }
     });
     if (d.pts) { const row = el('div', 'fxrow'); const tr = el('button', 'btn pri', V.icon('fx_cut') + 'Click points'); tr.title = 'Click around the shape to place a point at every corner'; tr.onclick = () => startTrace(c, f, 'points'); const fr2 = el('button', 'btn', 'Draw freehand'); fr2.title = 'Drag around the shape with the mouse'; fr2.onclick = () => startTrace(c, f, 'free'); const cl = el('button', 'btn', 'Clear'); cl.onclick = () => { f.pts = []; commit(); renderInspector(); renderNow(); }; row.append(tr, fr2); if (f.pts && f.pts.length >= 3) { const ed = el('button', 'btn', 'Edit points'); ed.title = 'Drag, add or delete the points of the outline'; ed.onclick = () => startEdit(c, f); row.appendChild(ed); } row.appendChild(cl); card.appendChild(row); card.appendChild(el('p', 'note fxd', f.pts && f.pts.length >= 3 ? f.pts.length + ' points traced. The outline follows the clip if you move or scale it.' : 'Nothing traced yet, so the whole clip shows. Press Click points and click around what you want to keep, one corner at a time. Backspace takes a point back, the orange dot or Enter finishes, Esc cancels. Edit points moves, adds (the small +) or deletes (Alt-click) points later.')); }
@@ -448,7 +448,7 @@
     const tog = el('button', 'ib camtog' + (open ? ' open' : ''), V.icon('play')); tog.title = open ? 'Fold the camera layer' : 'Open the camera layer'; tog.onclick = (e) => { e.stopPropagation(); const c = V.cam(true); c.open = !open; commit(); buildTimeline(); };
     hd.append(tog, el('span', '', 'Camera'));
     const on = el('button', 'ib' + (cam && cam.on === false ? ' on' : ''), V.icon(cam && cam.on === false ? 'eyeoff' : 'eye')); on.title = cam && cam.on === false ? 'Turn the camera on' : 'Turn the camera off'; on.onclick = (e) => { e.stopPropagation(); const c = V.cam(true); c.on = c.on === false; commit(); buildTimeline(); renderNow(); renderInspector(); }; hd.appendChild(on);
-    hd.onclick = () => { V.cam(true); select('camera'); }; hd.title = 'The camera moves, zooms, turns and filters the whole picture. Click to edit it!'; names.appendChild(hd);
+    hd.onclick = () => { V.cam(true); select('camera'); }; hd.title = 'The camera moves, zooms, turns and filters the whole picture. It is always there and cannot be deleted. Click to edit it!'; names.appendChild(hd);
     const sumRow = el('div', 'camlr camhead' + (sel === 'camera' ? ' sel' : '')); sumRow.style.height = CAMH + 'px'; lane.appendChild(sumRow);
     const addAt = (e, props, row) => { const r = row.getBoundingClientRect(), t = Math.max(0, (e.clientX - r.left) / pps); const c = V.cam(true); props.forEach((pr) => { V.setKey(c, pr, t, V.valueAt(c, pr, t), null, true); }); seek(t); commit(); buildTimeline(); renderNow(); renderInspector(); };
     const dot = (row, pr, k, props) => {
@@ -477,17 +477,54 @@
       row.onpointerdown = (e) => { if (e.target === row) { V.cam(true); if (sel !== 'camera') select('camera'); } };
       V.kfList(cam, props[0]).forEach((k) => dot(row, props[0], k, props.length > 1 ? props : null)); lane.appendChild(row); h += CAMSUB;
     });
+    // camera layers: effects that act on the whole picture, a blue bar each that you can drag and stretch
+    cam.layers.forEach((f) => {
+      const d = V.FX[f.type]; if (!d) return; const id = 'cl:' + f.id, isSel = sel === id;
+      const nm = el('div', 'tname camsub camlay' + (isSel ? ' sel' : '') + (f.on === false ? ' off' : '')); nm.style.height = CAMSUB + 'px'; nm.title = d.name + ' camera layer. Click to edit it, Delete removes it';
+      nm.appendChild(el('span', 'camli', V.icon(d.icon))); nm.appendChild(el('span', '', esc(d.name)));
+      const eye = el('button', 'ib', V.icon(f.on === false ? 'eyeoff' : 'eye')); eye.title = f.on === false ? 'Turn this camera layer on' : 'Turn this camera layer off'; eye.onclick = (e) => { e.stopPropagation(); f.on = f.on === false; commit(); buildTimeline(); renderNow(); if (sel === id) renderInspector(); }; nm.appendChild(eye);
+      const xb = el('button', 'ib', V.icon('x')); xb.title = 'Remove this camera layer'; xb.onclick = (e) => { e.stopPropagation(); removeCamLayer(f); }; nm.appendChild(xb);
+      nm.onclick = () => select(id); names.appendChild(nm);
+      const row = el('div', 'camlr camsubl camlayl'); row.style.height = CAMSUB + 'px'; row.onpointerdown = (e) => { if (e.target === row) select(id); };
+      const bar = el('div', 'camlayer' + (isSel ? ' sel' : '') + (f.on === false ? ' off' : ''), '<span>' + esc(d.name) + '</span><i class="edge l" data-edge="l"></i><i class="edge r" data-edge="r"></i>');
+      const lenOf = () => f.len || Math.max(0.2, cam.dur - (f.start || 0)); bar.style.left = (f.start || 0) * pps + 'px'; bar.style.width = Math.max(10, lenOf() * pps) + 'px';
+      bar.onpointerdown = (e) => {
+        if (e.button !== 0) return; e.stopPropagation(); e.preventDefault(); if (sel !== id) { sel = id; renderInspector(); }
+        const edge = e.target.dataset && e.target.dataset.edge, x0 = e.clientX, s0 = f.start || 0, l0 = lenOf(); let moved = false;
+        const mv = (ev) => { moved = true; const dt = (ev.clientX - x0) / pps; if (edge === 'r') f.len = Math.max(0.1, l0 + dt); else if (edge === 'l') { const ns = Math.max(0, Math.min(s0 + l0 - 0.1, s0 + dt)); f.len = l0 - (ns - s0); f.start = ns; } else f.start = Math.max(0, s0 + dt); f.start = r2(f.start); if (f.len) f.len = r2(f.len); buildTimeline(); renderNow(); };
+        const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (moved) { commit(); renderInspector(); } else buildTimeline(); };
+        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); buildTimeline();
+      };
+      row.appendChild(bar); lane.appendChild(row); h += CAMSUB;
+    });
     return h;
   }
+  function camRefuse() { toast('The camera cannot be deleted. Every video has one! Turn it off with its eye if you do not want it'); const t = document.querySelector('.tname.camname'); if (t) { t.classList.remove('nope'); void t.offsetWidth; t.classList.add('nope'); } }
+  function removeCamLayer(f) { const c = V.cam(); const i = c.layers.indexOf(f); if (i < 0) return; c.layers.splice(i, 1); if (sel === 'cl:' + f.id) sel = 'camera'; commit(); buildTimeline(); renderInspector(); renderNow(); }
+  function addCamLayer(type) {
+    const c = V.cam(), f = V.camLayerNew(type); if ('at' in f) f.at = 0; f.start = r2(Math.max(0, T)); c.layers.push(f); sel = 'cl:' + f.id; commit(); buildTimeline(); renderInspector(); renderNow(); toast(V.FX[type].name + ' added as a camera layer. It starts at the playhead and runs to the end: drag its blue bar or edges to change that');
+  }
+  function camLayerInspector(f) {
+    const c = V.cam(), d = V.FX[f.type]; rbody.appendChild(el('div', 'h', V.icon(d.icon) + ' ' + esc(d.name) + ' (camera layer)'));
+    rbody.appendChild(el('p', 'note', 'This effect acts on the whole picture, on top of everything the camera sees. Drag its blue bar on the timeline to move it, or drag its edges to change how long it lasts!'));
+    const back = el('button', 'btn', V.icon('video') + 'Back to the camera'); back.type = 'button'; back.onclick = () => select('camera'); rbody.appendChild(back);
+    const s = sec('Time'), st = num(r2(f.start || 0), (x) => { f.start = Math.max(0, x); touchC(); buildTimeline(); }, { step: 0.1 }), ln = num(r2(f.len || 0), (x) => { f.len = Math.max(0, x); touchC(); buildTimeline(); }, { step: 0.1 });
+    st.classList.add('num'); ln.classList.add('num'); s.appendChild(fr('Starts at (s)', st)); s.appendChild(fr('Lasts (s, 0 = to the end)', ln)); rbody.appendChild(s);
+    rbody.appendChild(fxCard({ fxs: c.layers }, f, c.layers.indexOf(f)));
+    const rm = el('button', 'btn', V.icon('trash') + 'Remove this camera layer'); rm.type = 'button'; rm.onclick = () => removeCamLayer(f); rbody.appendChild(rm);
+  }
   function camInspector() {
-    const c = V.cam(true); rbody.appendChild(el('div', 'h', V.icon('video') + ' camera'));
-    rbody.appendChild(el('p', 'note', 'The camera looks at the whole picture. Move, zoom, turn or filter it, and use the diamond beside a number to keyframe it at the playhead. Fold it up on the timeline to get it out of the way!'));
+    const c = V.cam(); rbody.appendChild(el('div', 'h', V.icon('video') + ' camera'));
+    rbody.appendChild(el('p', 'note', 'The camera looks at the whole picture, and it is always on the timeline. Move, zoom, turn or filter it, and use the diamond beside a number to keyframe it at the playhead!'));
     const on = el('input'); on.type = 'checkbox'; on.checked = c.on !== false; on.onchange = () => { c.on = on.checked; commit(); buildTimeline(); renderNow(); }; rbody.appendChild(fr('Camera on', on));
     const pv = el('input'); pv.type = 'checkbox'; pv.checked = V.camPreview !== false; pv.onchange = () => { V.camPreview = pv.checked; renderNow(); }; rbody.appendChild(fr('Show it here', pv)); rbody.appendChild(el('p', 'note', 'Turn "Show it here" off to drag things around the picture without the camera moving them. The export always uses the camera!'));
     const g = (title, list) => { const s = sec(title); list.forEach(([pr, lo, hi]) => s.appendChild(propRow(c, pr, lo, hi))); rbody.appendChild(s); };
     g('Movement', [['cx', -P().w, P().w], ['cy', -P().h, P().h], ['cz', 0.1, 4], ['cr', -180, 180]]);
     g('Filter', [['cb', 0, 2], ['cc', 0, 2], ['cs', 0, 3], ['cbl', 0, 30], ['ch', -180, 180]]);
-    const rs = el('button', 'btn', V.icon('trash') + 'Remove the camera'); rs.type = 'button'; rs.onclick = () => { delete P().camera; camKey = null; select(null); commit(); renderNow(); }; rbody.appendChild(rs);
+    const ls = sec('Camera layers'); ls.appendChild(el('p', 'note', 'A camera layer is an effect for the whole picture, like Zoom Punch. Pick one to add it at the playhead!'));
+    if (c.layers.length) { const list = el('div', 'camlist'); c.layers.forEach((f) => { const d = V.FX[f.type]; if (!d) return; const b = el('button', 'btn' + (f.on === false ? ' off' : ''), V.icon(d.icon) + esc(d.name)); b.type = 'button'; b.onclick = () => select('cl:' + f.id); list.appendChild(b); }); ls.appendChild(list); }
+    const grid = el('div', 'camadd'); V.camFxTypes().forEach((t) => { const d = V.FX[t], b = el('button', 'btn', V.icon(d.icon) + esc(d.name)); b.type = 'button'; b.title = d.desc; b.onclick = () => addCamLayer(t); grid.appendChild(b); }); ls.appendChild(grid); rbody.appendChild(ls);
+    const rs = el('button', 'btn', V.icon('trash') + 'Delete the camera'); rs.type = 'button'; rs.onclick = camRefuse; rbody.appendChild(rs);
   }
   function buildTimeline() {
     buildKfPick();   // keyframes may have just been made or removed, so the focus list is refreshed too
@@ -692,7 +729,7 @@
   }
   function sec(t) { const d = el('div', 'sec'); d.appendChild(el('div', 'h', t)); return d; }
   function renderInspector() {
-    valueRefs = []; rbody.textContent = ''; if (sel === 'camera') { camInspector(); return; } const c = selClip();
+    valueRefs = []; rbody.textContent = ''; if (sel === 'camera') { camInspector(); return; } if (sel && sel.startsWith('cl:')) { const lf = V.cam().layers.find((q) => 'cl:' + q.id === sel); if (lf) { camLayerInspector(lf); return; } sel = 'camera'; buildTimeline(); camInspector(); return; } const c = selClip();
     if (!c) {
       const p = P(); rbody.appendChild(el('div', 'h', 'Project')); rbody.appendChild(el('p', 'note', 'Nothing is selected. Click a clip on the timeline or an object in the preview to edit it.'));
       rbody.appendChild(fr('Size', el('span', 'dim', p.w + ' × ' + p.h))); rbody.appendChild(fr('Frame rate', el('span', 'dim', p.fps + ' fps'))); rbody.appendChild(fr('Length', el('span', 'dim', fmt(V.endTime()))));
@@ -972,7 +1009,7 @@
     if (!mod && !e.altKey && (k === 'h' || k === 'H')) { setHand(!handOn); } else if (!mod && (k === '=' || k === '+')) { e.preventDefault(); zoomBy(1.25); } else if (!mod && k === '-') { e.preventDefault(); zoomBy(1 / 1.25); } else if (!mod && k === '0') { viewFit(); } else if (!mod && k === '1') { viewActual(); } else if (!mod && (k === 'f' || k === 'F')) { viewToSel(); }
     else if (k === ' ') { e.preventDefault(); play(); } else if (mod && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? $('redo').click() : $('undo').click(); } else if (mod && k.toLowerCase() === 'y') { e.preventDefault(); $('redo').click(); }
     else if (mod && k.toLowerCase() === 'c') { e.preventDefault(); copyClip(false); } else if (mod && k.toLowerCase() === 'x') { e.preventDefault(); copyClip(true); } else if (mod && k.toLowerCase() === 'v') { e.preventDefault(); pasteClip(); }
-    else if (mod && k.toLowerCase() === 'd') { e.preventDefault(); dupClip(); } else if (k === 's' || k === 'S') { if (!mod) splitAt(); } else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); if (sel === 'camera' && camKey) { const c = V.cam(false); (camKey.props || [camKey.prop]).forEach((pr) => { const kk = V.kfList(c, pr).find((z) => Math.abs(z.t - camKey.k.t) < 1e-6); if (kk) V.delKey(c, pr, kk, true); }); camKey = null; commit(); buildTimeline(); renderNow(); renderInspector(); } else delClip(); }
+    else if (mod && k.toLowerCase() === 'd') { e.preventDefault(); dupClip(); } else if (k === 's' || k === 'S') { if (!mod) splitAt(); } else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); if (sel === 'camera' && camKey) { const c = V.cam(false); (camKey.props || [camKey.prop]).forEach((pr) => { const kk = V.kfList(c, pr).find((z) => Math.abs(z.t - camKey.k.t) < 1e-6); if (kk) V.delKey(c, pr, kk, true); }); camKey = null; commit(); buildTimeline(); renderNow(); renderInspector(); } else if (sel === 'camera') camRefuse(); else if (sel && sel.startsWith('cl:')) { const lf = V.cam().layers.find((q) => 'cl:' + q.id === sel); if (lf) removeCamLayer(lf); } else delClip(); }
     else if (k === 'ArrowLeft') { e.preventDefault(); pause(); seek(T - (e.shiftKey ? 1 : 1 / P().fps)); } else if (k === 'ArrowRight') { e.preventDefault(); pause(); seek(T + (e.shiftKey ? 1 : 1 / P().fps)); } else if (k === 'Home') { pause(); seek(0); } else if (k === 'End') { pause(); seek(V.endTime()); }
   });
 

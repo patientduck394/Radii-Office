@@ -341,12 +341,12 @@ body.playing #time { animation: vi-breathe 1.6s ease-in-out infinite; }
 
 /* the camera layer */
 #camlane { position: relative; }
-.camlr { position: relative; border-bottom: 1px solid var(--line); background-image: linear-gradient(90deg, rgba(249, 115, 22, .06) 1px, transparent 1px); background-size: var(--sec, 80px) 100%; }
-.camhead { background-color: rgba(249, 115, 22, .06); cursor: pointer; } .camhead.sel { background-color: rgba(249, 115, 22, .16); }
-.camsubl { background-color: rgba(248, 250, 252, .6); } .camsubl.has { background-color: rgba(249, 115, 22, .05); }
-.camk { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; transform: rotate(45deg); background: #f97316; border: 1.5px solid #fff; border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); cursor: grab; z-index: 2; }
-.camk.on { background: #22d3ee; outline: 2px solid #0891b2; } .camk.sum { background: #fb923c; opacity: .9; cursor: pointer; }
-.tname.camname { background: rgba(249, 115, 22, .08); cursor: pointer; font-weight: 800; } .tname.camname.sel { background: rgba(249, 115, 22, .2); }
+.camlr { position: relative; border-bottom: 1px solid var(--line); background-image: linear-gradient(90deg, rgba(37, 99, 235, .07) 1px, transparent 1px); background-size: var(--sec, 80px) 100%; }
+.camhead { background-color: rgba(37, 99, 235, .08); cursor: pointer; } .camhead.sel { background-color: rgba(37, 99, 235, .2); }
+.camsubl { background-color: rgba(248, 250, 252, .6); } .camsubl.has { background-color: rgba(37, 99, 235, .06); }
+.camk { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; transform: rotate(45deg); background: #2563eb; border: 1.5px solid #fff; border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); cursor: grab; z-index: 2; }
+.camk.on { background: #fff; outline: 2px solid #1d4ed8; } .camk.sum { background: #60a5fa; opacity: .9; cursor: pointer; }
+.tname.camname { background: rgba(37, 99, 235, .1); color: #1e3a8a; cursor: pointer; font-weight: 800; } .tname.camname.sel { background: rgba(37, 99, 235, .24); }
 .tname.camname::after, .tname.camsub::after { display: none; }
 .tname.camsub { padding-left: 30px; font-weight: 600; color: #475569; border-bottom: 1px solid var(--line); }
 .tname .camtog { width: 22px; height: 22px; padding: 0; } .tname .camtog svg { width: 12px; height: 12px; transition: transform .18s; } .tname .camtog.open svg { transform: rotate(90deg); }
@@ -373,3 +373,16 @@ body.fs #viewport #fsbar.show { opacity: 1; pointer-events: auto; transform: tra
 #total { white-space: nowrap; } #time { white-space: nowrap; margin-left: 10px; }
 #transport .zgroup { display: flex; align-items: center; gap: 2px; padding: 2px 4px; border-radius: 12px; background: rgba(148, 163, 184, .14); margin: 0 6px; } #transport .zgroup .ib { width: 30px; height: 30px; } #vzoom { min-width: 44px; cursor: pointer; font-weight: 700; }
 #vfull svg { width: 20px; height: 20px; }
+
+/* the camera is a blue layer that is always there; camera layers are blue bars under it */
+.tname.camname .camlock { margin-left: 4px; opacity: .55; display: inline-flex; } .tname.camname .camlock svg { width: 11px; height: 11px; }
+.tname.camname.nope { animation: camnope .4s; } @keyframes camnope { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+.tname.camlay { gap: 3px; } .tname.camlay .camli { display: inline-flex; color: #2563eb; } .tname.camlay .camli svg { width: 13px; height: 13px; } .tname.camlay.sel { background: rgba(37, 99, 235, .18); } .tname.camlay.off { opacity: .55; cursor: pointer; }
+.tname.camlay .ib { width: 20px; height: 20px; padding: 0; } .tname.camlay .ib svg { width: 12px; height: 12px; }
+.camlayl { background-color: rgba(37, 99, 235, .04); }
+.camlayer { position: absolute; top: 3px; bottom: 3px; border-radius: 8px; background: linear-gradient(#60a5fa, #2563eb); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; padding: 0 10px; overflow: hidden; cursor: grab; box-shadow: 0 3px 8px -4px rgba(29, 78, 216, .7); border: 1px solid rgba(255, 255, 255, .7); }
+.camlayer span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; } .camlayer.sel { outline: 2px solid #fff; outline-offset: -3px; box-shadow: 0 0 0 2px #2563eb, 0 6px 14px -6px rgba(29, 78, 216, .8); } .camlayer.off { opacity: .45; filter: grayscale(.6); }
+.camlayer .edge { position: absolute; top: 0; bottom: 0; width: 8px; cursor: ew-resize; } .camlayer .edge.l { left: 0; } .camlayer .edge.r { right: 0; }
+.camadd, .camlist { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .camadd .btn, .camlist .btn { font-size: 11.5px; padding: 4px 8px; display: inline-flex; align-items: center; gap: 4px; } .camadd .btn svg, .camlist .btn svg { width: 13px; height: 13px; } .camlist .btn.off { opacity: .5; }
+
+.tname.camname { background: rgba(37, 99, 235, .16); box-shadow: inset 4px 0 0 #2563eb; } .camhead { background-color: rgba(37, 99, 235, .16) !important; box-shadow: inset 0 0 0 1px rgba(37, 99, 235, .25); }

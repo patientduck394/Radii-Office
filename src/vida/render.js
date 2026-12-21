@@ -251,12 +251,12 @@
   // the camera: the whole frame is drawn once, then placed (moved, zoomed, turned, filtered) onto the real canvas
   const rawFrame = V.drawFrame; let camTmp = null; V.camPreview = true;
   V.drawFrame = (c, T, o) => {
-    o = o || {}; const st = (V.camPreview !== false || V.exporting) ? V.camAt(T) : null; if (!st) return rawFrame(c, T, o);
+    o = o || {}; const live = V.camPreview !== false || V.exporting, lay = live && V.camLayersAt ? V.camLayersAt(T) : [], st = live ? (V.camAt(T) || (lay.length ? { x: 0, y: 0, z: 1, r: 0, b: 1, c: 1, s: 1, bl: 0, h: 0 } : null)) : null; if (!st) return rawFrame(c, T, o);
     const P = V.proj; if (!camTmp) camTmp = document.createElement('canvas'); if (camTmp.width !== P.w || camTmp.height !== P.h) { camTmp.width = P.w; camTmp.height = P.h; }
     rawFrame(camTmp.getContext('2d'), T, Object.assign({}, o, { noWM: true }));
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.filter = 'none'; c.fillStyle = P.bg; c.fillRect(0, 0, P.w, P.h);
     const f = []; if (st.b !== 1) f.push('brightness(' + st.b + ')'); if (st.c !== 1) f.push('contrast(' + st.c + ')'); if (st.s !== 1) f.push('saturate(' + st.s + ')'); if (st.h) f.push('hue-rotate(' + st.h + 'deg)'); if (st.bl > 0) f.push('blur(' + st.bl + 'px)');
-    c.save(); c.filter = f.join(' ') || 'none'; c.translate(P.w / 2 + st.x, P.h / 2 + st.y); c.rotate(st.r * Math.PI / 180); c.scale(st.z, st.z); c.translate(-P.w / 2, -P.h / 2); c.drawImage(camTmp, 0, 0); c.restore(); c.filter = 'none';
+    c.save(); c.filter = f.join(' ') || 'none'; c.translate(P.w / 2 + st.x, P.h / 2 + st.y); c.rotate(st.r * Math.PI / 180); c.scale(st.z, st.z); c.translate(-P.w / 2, -P.h / 2); c.drawImage(lay.length ? V.camFxRun(camTmp, T, lay) : camTmp, 0, 0); c.restore(); c.filter = 'none';
     // the boxes of the clips follow the camera, so the handles in the editor sit on the picture
     const ca = Math.cos(st.r * Math.PI / 180), sa = Math.sin(st.r * Math.PI / 180);
     P.clips.forEach((clip) => { const b = clip._b; if (!b || b._cam === T || T < clip.start || T >= clip.start + clip.dur) return; const dx = (b.x - P.w / 2) * st.z, dy = (b.y - P.h / 2) * st.z; b.x = P.w / 2 + st.x + dx * ca - dy * sa; b.y = P.h / 2 + st.y + dx * sa + dy * ca; b.sc *= st.z; b.rot += st.r; b._cam = T; });

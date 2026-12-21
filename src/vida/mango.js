@@ -45,7 +45,7 @@
     const shape = () => {
       const P = V.proj, used = [...new Set(P.clips.map((c) => c.track))].sort((a, b) => a - b), cam = P.camera;
       const tidy = (k, v) => (k[0] === '_' || k === 'id' || k === 'name' || k === 'film' || (k === 'crop' && v && !v.l && !v.t && !v.r && !v.b) || (k === 'kf' && v && !Object.keys(v).length) ? undefined : k === 'crop' && !v ? undefined : v);
-      return JSON.stringify([P.w, P.h, P.bg, !!(P.watermark && P.watermark.on), cam && cam.on !== false && (Object.keys(cam.kf || {}).length || Object.keys(cam.p || {}).length) ? [cam.kf, cam.p] : 0,
+      return JSON.stringify([P.w, P.h, P.bg, !!(P.watermark && P.watermark.on), cam && cam.on !== false && (Object.keys(cam.kf || {}).length || Object.keys(cam.p || {}).length || (cam.layers || []).length) ? [cam.kf, cam.p, cam.layers] : 0,
         P.clips.map((c) => { const t = P.tracks[c.track] || {}; return JSON.stringify(Object.assign({}, c, { track: used.indexOf(c.track), off: !!t.hidden, quiet: !!t.muted }), tidy); }).sort()]);
     };
     const same = () => fresh ? !V.proj.clips.length : untouched !== null && shape() === untouched, nudge = () => A.toast(fresh ? 'Add something first! Import a video or picture, add text or a song.' : 'Change something first! Trim it, add text, an effect or a song.');
