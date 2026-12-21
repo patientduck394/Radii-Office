@@ -37,7 +37,7 @@
     });
     return;
   }
-  // Vida Lite: the same Vida, inside Mango, for remixing a video. Fewer buttons, plus a Music tab with songs from MangoTube Music
+  // Vida Lite: the same Vida, inside Mango, for remixing a video. Fewer buttons, plus a Music tab with songs from MangoTunes
   if (mode === 'lite' && window.parent !== window && from && okOrigin(from)) {
     const tell = (d) => window.parent.postMessage(d, from);
     let songs = [], wanted = null, loaded = false;
@@ -52,7 +52,7 @@
     const close = document.createElement('button'); close.className = 'btn'; close.id = 'lclose'; close.textContent = 'Close'; close.onclick = () => tell({ type: 'vida-close' });
     $('export').after(close);
     M.musicPanel = (body) => {
-      const note = document.createElement('p'); note.className = 'note'; note.textContent = songs.length ? 'CC0 songs from MangoTube Music. Click one to add it at the playhead. Your own sound files go in Media.' : 'No songs on MangoTube Music yet. Add your own sound file in Media.';
+      const note = document.createElement('p'); note.className = 'note'; note.textContent = songs.length ? 'CC0 songs from MangoTunes. Click one to add it at the playhead. Your own sound files go in Media.' : 'No songs on MangoTunes yet. Add your own sound file in Media.';
       body.appendChild(note);
       songs.forEach((x) => { const b = document.createElement('button'); b.className = 'btn lsong'; b.innerHTML = esc(x.title) + '<small>' + esc(x.artist) + '</small>'; b.onclick = () => { wanted = x.id; A.toast('Getting the song...'); tell({ type: 'vida-song', id: x.id }); }; body.appendChild(b); });
     };
