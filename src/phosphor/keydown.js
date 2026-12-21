@@ -395,7 +395,7 @@ function kdRenderFolds(text) {
             if (!lines[j].trim()) { let k = j + 1; while (k < lines.length && !lines[k].trim()) k++; if (body.length && k < lines.length && /^( {2}|\t)/.test(lines[k])) { body.push(""); continue; } break; }
             const lead = /^( {2,}|\t)/.exec(lines[j]);
             if (!lead) break;
-            if (!pad) pad = lead[0].charAt(0) !== ' ' ? 1 : lead[0].length >= 4 ? 4 : 2;   // one level is 2 or 4 spaces (or a tab or |)
+            if (!pad) pad = lead[0].charAt(0) !== ' ' ? 1 : Math.min(4, lead[0].length);   // one level is 2, 3 or 4 spaces (or a tab or |)
             body.push(lines[j].slice(Math.min(pad, lead[0].length)));
         }
         out.push('<details class="kd-foldout"' + (m[1] === "-" ? " open" : "") + '><summary>' + kdRender(m[2]) + '</summary><div class="kd-foldout-body">' + kdRender(body.join("\n")) + '</div></details>');
