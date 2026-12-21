@@ -88,7 +88,33 @@ html[data-kd-app="waterflow"] .kd-hr { height: 0; background: none; border-radiu
 html[data-kd-app="flowbin"] .kd-hr { height: 1px; background: color-mix(in srgb, currentColor 16%, transparent); border-radius: 0; margin: .9em 0; }
 html[data-kd-app="opendb"] .kd-hr, html[data-kd-app="docs"] .kd-hr, html[data-kd-app="lib"] .kd-hr { height: 2px; background: linear-gradient(90deg, var(--kd-acc), color-mix(in srgb, var(--kd-acc) 0%, transparent)); }
 `;
-const TODO_ALL = TODO + QCSS;
+/* foldouts (">+ Title"), with their own look in each app */
+const fa = 'var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #3b82f6))))))';
+const fmix = (c, n) => 'color-mix(in srgb, ' + c + ' ' + n + '%, transparent)';
+let FCSS = '\n/* foldouts */\n' +
+  '.kd-foldout { margin: .7em 0; color: inherit; }\n' +
+  '.kd-foldout > summary { list-style: none; cursor: pointer; display: block; font-weight: 650; padding: .25em 0; }\n' +
+  '.kd-foldout > summary::-webkit-details-marker { display: none; }\n' +
+  '.kd-foldout > summary::before { content: ""; display: inline-block; margin: 0 .65em .08em 0; width: .42em; height: .42em; border-right: 2px solid ' + fa + '; border-bottom: 2px solid ' + fa + '; transform: rotate(-45deg); transition: transform .15s; }\n' +
+  '.kd-foldout[open] > summary::before { transform: rotate(45deg); }\n' +
+  '.kd-foldout > .kd-foldout-body { padding: .2em 0 .2em 1.3em; }\n';
+const box = (bg, edge, radius) => 'border: 1px solid ' + edge + '; border-radius: ' + radius + '; background: ' + bg + ';';
+const FOLDS = {
+  writeout: { d: box('transparent', fmix('currentColor', 20), '6px'), s: 'padding: 8px 14px;', o: 'border-bottom: 1px solid ' + fmix('currentColor', 14) + ';', b: 'padding: 8px 14px 10px;' },
+  doxy: { d: box(fmix(fa, 6), fmix(fa, 30), '8px') + ' border-left: 5px solid ' + fa + ';', s: 'padding: 9px 14px;', b: 'padding: 2px 14px 10px;' },
+  amber: { d: 'border: 0;', s: 'padding: 4px 6px; border-radius: 4px;', b: 'padding: 2px 0 2px 1.55em;' },
+  humidnotes: { d: 'border: 0;', s: 'font-weight: 600;', b: 'margin-left: .2em; padding-left: 1em; border-left: 1px solid ' + fmix('currentColor', 25) + ';' },
+  phosphor: { d: box(fmix('currentColor', 6), 'transparent', '10px'), s: 'padding: 7px 12px;', b: 'padding: 0 12px 8px;' },
+  waterflow: { d: 'border-top: 1px solid ' + fmix('currentColor', 30) + '; border-bottom: 1px solid ' + fmix('currentColor', 30) + ';', s: 'padding: 6px 2px; font-family: Georgia, serif;', b: 'padding: 2px 2px 8px 1.3em;' },
+  flowbin: { d: box('transparent', 'currentColor', '3px'), s: 'padding: 8px 14px; font-size: 1.04em;', b: 'padding: 0 14px 10px;' },
+  opendb: { d: box('transparent', fmix('currentColor', 22), '6px'), s: 'padding: 8px 12px; background: ' + fmix('currentColor', 6) + ';', b: 'padding: 6px 12px 10px;' }
+};
+FOLDS.bitbook = FOLDS.doxy; FOLDS.docs = FOLDS.opendb; FOLDS.lib = FOLDS.opendb;
+for (const [app, f] of Object.entries(FOLDS)) {
+  const p = 'html[data-kd-app="' + app + '"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout';
+  FCSS += p + ' { ' + f.d + ' }\n' + p + ' > summary { ' + f.s + ' }\n' + p + ' > .kd-foldout-body { ' + f.b + ' }\n' + (f.o ? p + '[open] > summary { ' + f.o + ' }\n' : '');
+}
+const TODO_ALL = TODO + QCSS + FCSS;
 const LAYERED = '/* chips with a highlight layer: one pill whose text wraps inside it */\n' + layered.join(',\n') + ` {\n  display: inline-block !important;\n  white-space: normal !important;\n  max-width: calc(100% - 9px);\n  box-sizing: border-box;\n  text-align: center;\n  line-height: 1.3;\n}\n`;
 const block = block0.replace('@@LAYERED@@', LAYERED).replace('@@SPLIT@@', SPLIT).replace('@@TODO@@', TODO_ALL);
 const files = [];

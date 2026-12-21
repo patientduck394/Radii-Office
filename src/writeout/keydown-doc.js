@@ -596,6 +596,23 @@
         for (let i = 0; i < lines.length; i++) {
             let t = lines[i].trim();
             let m;
+            // ">+ Title" (closed) or ">- Title" (open): a foldout; the indented lines under it fold away
+            if ((m = /^>([+-])[ \t]+(\S.*)$/.exec(t))) {
+                const body = []; let j = i + 1, pad = 0;
+                for (; j < lines.length; j++) {
+                    const l = lines[j];
+                    if (!l.trim()) { let k = j + 1; while (k < lines.length && !lines[k].trim()) k++; if (body.length && k < lines.length && /^( {2}|\t)/.test(lines[k])) { body.push(''); continue; } break; }
+                    const lead = /^( {2,}|\t|\|(?![^\n]*\|\s*(\{[a-z]+\})?$))/.exec(l);
+                    if (!lead) break;
+                    if (!pad) pad = lead[0].length;
+                    body.push(l.slice(Math.min(pad, lead[0].length)));
+                }
+                endList();
+                const open = m[1] === '-';
+                out.push('<details class="kd-foldout" data-kd-open="' + (open ? 1 : 0) + '"' + (open ? ' open' : '') + '><summary>' + inline(m[2], opts) + '</summary><div class="kd-foldout-body">' + (body.length ? textToHtml(body.join('\n'), opts) : '<div><br></div>') + '</div></details>');
+                i = j - 1;
+                continue;
+            }
             // ;;pk{ Poolside Keydown } is read as ONE block (its lines are not Keydown, so none of them is formatted here)
             if (t.startsWith(';;pk{')) {
                 let acc = '', end = -1, j = i;
@@ -711,7 +728,7 @@
     }
 
     /* ---------- editor HTML -> Keydown text ---------- */
-    const BLOCK = /^(P|DIV|H1|H2|H3|H4|H5|H6|UL|OL|LI|BLOCKQUOTE|PRE|FIGURE|TABLE|SECTION|ARTICLE|HR)$/;
+    const BLOCK = /^(P|DIV|H1|H2|H3|H4|H5|H6|UL|OL|LI|BLOCKQUOTE|PRE|FIGURE|TABLE|SECTION|ARTICLE|HR|DETAILS)$/;
     // Plain words that only look like Keydown (#R#x##, **y**) keep their symbols as themselves when the file opens: \#R\#x\#\#
     const MAYBE_TAG = /[#*~=%!@^_+;[\]{}$`|\\<>&]/;
     const unEsc = (h) => h.replace(/<span class="kd-esc">([^<]*)<\/span>/g, '$1');
@@ -912,6 +929,14 @@
             }
             if (tag === 'PRE') { flush(); lines.push('```' + (el.getAttribute('data-kd-info') || '')); el.textContent.replace(/\n$/, '').split('\n').forEach((l) => lines.push(l)); lines.push('```'); return; }
             if (tag === 'HR') { push('---'); return; }
+            if (tag === 'DETAILS' && el.classList.contains('kd-foldout')) {
+                flush();
+                const head = el.querySelector(':scope > summary'), body = el.querySelector(':scope > .kd-foldout-body');
+                const title = head ? Array.from(head.childNodes).map(inlineText).join('').replace(/\u200b/g, '').replace(/\s*\n\s*/g, ' ').trim() : '';
+                lines.push((el.getAttribute('data-kd-open') === '1' ? '>-' : '>+') + ' ' + (title || 'More'));
+                if (body) htmlToText(body.innerHTML).replace(/\n+$/, '').split('\n').forEach((l) => lines.push(l ? '  ' + l : ''));
+                return;
+            }
             if (BLOCK.test(tag)) {
                 flush();
                 const hasBlocks = Array.from(el.children).some((c) => BLOCK.test(c.tagName) || c.classList.contains('kd-math-display') || c.hasAttribute('data-kd-media') || c.classList.contains('bl-prog'));
@@ -1134,7 +1159,7 @@
     }
 
     /* ---------- Enter at the end of a line: every Keydown tag on it becomes its formatting, in place ---------- */
-    const LINE_BLOCK = /^(DIV|P|LI|H1|H2|H3|H4|H5|H6|BLOCKQUOTE|PRE|UL|OL|TABLE|FIGURE)$/;
+    const LINE_BLOCK = /^(DETAILS|SUMMARY|DIV|P|LI|H1|H2|H3|H4|H5|H6|BLOCKQUOTE|PRE|UL|OL|TABLE|FIGURE)$/;
     const SKIP = 'code, pre, a, .kd-math, .kd-tpl, [contenteditable="false"]';
     // ``` fences: a line that starts with ``` opens one and the next such line closes it; nothing on those lines
     // or between them is ever formatted, even many lines apart! (```like this``` on one line just covers itself)

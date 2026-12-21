@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NextScript: a Python-like language for websites</title>
+<meta name="description" content="NextScript is a small Python-like language for making websites, with simple styles and Keydown built in.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1115;color:#e8eef2;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #222c36}header h1{font-size:20px;margin:0 12px 0 0}
+button,select{font:inherit;background:#1a232c;color:inherit;border:1px solid #2d3a46;border-radius:9px;padding:6px 12px;cursor:pointer}button.go{background:#4f9cf9;border-color:#4f9cf9;color:#06121f;font-weight:700}
+main{display:grid;grid-template-columns:1fr 1fr;height:calc(100vh - 57px)}
+textarea{width:100%;height:100%;resize:none;border:0;border-right:1px solid #222c36;background:#0a0d11;color:#dbe7ee;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;padding:14px;outline:0;tab-size:4;white-space:pre}
+.right{display:flex;flex-direction:column;min-height:0}iframe{flex:1;border:0;width:100%;background:#101418}
+#errors{margin:0;padding:8px 14px;background:#3a1417;color:#ffd7d7;white-space:pre-wrap;display:none}
+details{padding:10px 16px;border-top:1px solid #222c36}pre{background:#0a0d11;border-radius:10px;padding:12px;overflow:auto}
+@media(max-width:760px){main{grid-template-columns:1fr;height:auto}textarea{height:55vh}iframe{height:70vh;flex:none}}
+</style>
+</head>
+<body>
+<header><h1>NextScript</h1><select id="pick" aria-label="Examples"></select><button class="go" id="run">Run</button><button id="save">Download website</button><button id="source">Download .ns file</button></header>
+<main><textarea id="code" spellcheck="false" aria-label="NextScript code"></textarea><div class="right"><pre id="errors" role="alert"></pre><iframe id="view" sandbox="allow-scripts allow-popups" title="Your website"></iframe></div></main>
+<details><summary>How to write NextScript</summary>
+<pre>app "Name of your site"
+
+state count = 0            # a value the page shows
+saved todos = []           # a value that is remembered
+
+style:                     # simple styles (NWSS)
+    button:
+        color: white
+        round: 12
+
+keystyle fire "!!":        # your own Keydown style: !!like this!!
+    color: orange
+
+def double(n):             # Python-like code
+    return n * 2
+
+every 1s:                  # also: on start:
+    count += 1
+
+page:                      # more pages: page "about":
+    title f"Count: {count}"
+    button "Add":          # the lines under a button run when it is clicked
+        count += 1
+    for todo in todos:
+        text todo
+    keydown:
+        **Keydown** works here, and {count} is filled in.</pre>
+<p><b>Things to show:</b> title, heading, text, button, link, image, input, textarea, checkbox, slider, select, progress, badge, quote, code, divider, spacer, keydown.<br><b>Boxes to put them in:</b> box, row, column, card, grid, header, footer, nav, list (with item), group.<br>Add your own style name with a dot, like <code>button.big</code>. Move between pages with <code>go("about")</code> or a link to <code>"#about"</code>.</p>
+</details>
+<script src="lib/nwml.js"></script><script src="lib/nwss.js"></script><script src="lib/wy.js"></script><script src="ns.js"></script><script src="examples.js"></script><script src="play.js"></script>
+</body>
+</html>

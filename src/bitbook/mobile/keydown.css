@@ -10313,4 +10313,46 @@ html[data-kd-app="docs"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-bq-neon { backg
 html[data-kd-app="lib"] :is(#wysiwyg-canvas, .kd-doc, body) .blockquote-list:not(.kd-bq) { background: none; border: 0; border-radius: 0; box-shadow: none; font-style: normal; margin: 1em 0; padding: 4px 0 4px 16px; border-left: 3px solid color-mix(in srgb, currentColor 45%, transparent); background: linear-gradient(90deg, color-mix(in srgb, currentColor 7%, transparent), transparent); color: inherit; }
 html[data-kd-app="lib"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-bq-glass { background: none; border: 0; border-radius: 0; box-shadow: none; font-style: normal; margin: 1em 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #2563eb)))))); background: linear-gradient(90deg, color-mix(in srgb, var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #2563eb)))))) 14%, transparent), transparent); color: inherit; }
 html[data-kd-app="lib"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-bq-neon { background: none; border: 0; border-radius: 0; box-shadow: none; font-style: normal; margin: 1em 0; padding: 4px 0 4px 16px; border-left: 3px solid #f59e0b; background: linear-gradient(90deg, color-mix(in srgb, #f59e0b 16%, transparent), transparent); color: inherit; }
+
+/* foldouts */
+.kd-foldout { margin: .7em 0; color: inherit; }
+.kd-foldout > summary { list-style: none; cursor: pointer; display: block; font-weight: 650; padding: .25em 0; }
+.kd-foldout > summary::-webkit-details-marker { display: none; }
+.kd-foldout > summary::before { content: ""; display: inline-block; margin: 0 .65em .08em 0; width: .42em; height: .42em; border-right: 2px solid var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #3b82f6)))))); border-bottom: 2px solid var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #3b82f6)))))); transform: rotate(-45deg); transition: transform .15s; }
+.kd-foldout[open] > summary::before { transform: rotate(45deg); }
+.kd-foldout > .kd-foldout-body { padding: .2em 0 .2em 1.3em; }
+html[data-kd-app="writeout"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout { border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 6px; background: transparent; }
+html[data-kd-app="writeout"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > summary { padding: 8px 14px; }
+html[data-kd-app="writeout"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > .kd-foldout-body { padding: 8px 14px 10px; }
+html[data-kd-app="writeout"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout[open] > summary { border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+html[data-kd-app="doxy"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout { border: 1px solid color-mix(in srgb, var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #3b82f6)))))) 30%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #3b82f6)))))) 6%, transparent); border-left: 5px solid var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #3b82f6)))))); }
+html[data-kd-app="doxy"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > summary { padding: 9px 14px; }
+html[data-kd-app="doxy"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > .kd-foldout-body { padding: 2px 14px 10px; }
+html[data-kd-app="amber"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout { border: 0; }
+html[data-kd-app="amber"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > summary { padding: 4px 6px; border-radius: 4px; }
+html[data-kd-app="amber"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > .kd-foldout-body { padding: 2px 0 2px 1.55em; }
+html[data-kd-app="humidnotes"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout { border: 0; }
+html[data-kd-app="humidnotes"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > summary { font-weight: 600; }
+html[data-kd-app="humidnotes"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > .kd-foldout-body { margin-left: .2em; padding-left: 1em; border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+html[data-kd-app="phosphor"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout { border: 1px solid transparent; border-radius: 10px; background: color-mix(in srgb, currentColor 6%, transparent); }
+html[data-kd-app="phosphor"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > summary { padding: 7px 12px; }
+html[data-kd-app="phosphor"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > .kd-foldout-body { padding: 0 12px 8px; }
+html[data-kd-app="waterflow"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout { border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+html[data-kd-app="waterflow"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > summary { padding: 6px 2px; font-family: Georgia, serif; }
+html[data-kd-app="waterflow"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > .kd-foldout-body { padding: 2px 2px 8px 1.3em; }
+html[data-kd-app="flowbin"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout { border: 1px solid currentColor; border-radius: 3px; background: transparent; }
+html[data-kd-app="flowbin"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > summary { padding: 8px 14px; font-size: 1.04em; }
+html[data-kd-app="flowbin"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > .kd-foldout-body { padding: 0 14px 10px; }
+html[data-kd-app="opendb"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 6px; background: transparent; }
+html[data-kd-app="opendb"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > summary { padding: 8px 12px; background: color-mix(in srgb, currentColor 6%, transparent); }
+html[data-kd-app="opendb"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > .kd-foldout-body { padding: 6px 12px 10px; }
+html[data-kd-app="bitbook"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout { border: 1px solid color-mix(in srgb, var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #3b82f6)))))) 30%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #3b82f6)))))) 6%, transparent); border-left: 5px solid var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #3b82f6)))))); }
+html[data-kd-app="bitbook"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > summary { padding: 9px 14px; }
+html[data-kd-app="bitbook"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > .kd-foldout-body { padding: 2px 14px 10px; }
+html[data-kd-app="docs"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 6px; background: transparent; }
+html[data-kd-app="docs"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > summary { padding: 8px 12px; background: color-mix(in srgb, currentColor 6%, transparent); }
+html[data-kd-app="docs"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > .kd-foldout-body { padding: 6px 12px 10px; }
+html[data-kd-app="lib"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 6px; background: transparent; }
+html[data-kd-app="lib"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > summary { padding: 8px 12px; background: color-mix(in srgb, currentColor 6%, transparent); }
+html[data-kd-app="lib"] :is(#wysiwyg-canvas, .kd-doc, body) .kd-foldout > .kd-foldout-body { padding: 6px 12px 10px; }
 /* kd-wrap:end */

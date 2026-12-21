@@ -381,11 +381,35 @@ function kdMathHtml(tex, display) {
     return "<" + (display ? "div" : "span") + ' class="kd-math' + (display ? " kd-math-display" : "") + '" contenteditable="false" data-tex="' + kdEscapeHtml(tex) + '" data-display="' + (display ? "1" : "0") + '" title="Double-click to edit this equation!">' + inner + "</" + (display ? "div" : "span") + ">";
 }
 try { var kdA = (location.pathname.split('/')[1] || location.hostname.split('.')[0] || '').toLowerCase().replace(/[^a-z0-9-]/g, ''); if (kdA && document.documentElement && !document.documentElement.hasAttribute('data-kd-app')) document.documentElement.setAttribute('data-kd-app', kdA); } catch (e) { /* no page */ }
+// ">+ Title" (closed) or ">- Title" (open) with indented lines under it is a foldout!
+function kdRenderFolds(text) {
+    const lines = text.split("\n"), out = [];
+    let code = false;
+    for (let i = 0; i < lines.length; i++) {
+        if (/^\s*```/.test(lines[i])) code = !code;
+        const m = code ? null : /^[ \t]*>([+-])[ \t]+(\S.*)$/.exec(lines[i]);
+        if (!m) { out.push(kdRender(lines[i])); continue; }
+        const body = [];
+        let j = i + 1, pad = 0;
+        for (; j < lines.length; j++) {
+            if (!lines[j].trim()) { let k = j + 1; while (k < lines.length && !lines[k].trim()) k++; if (body.length && k < lines.length && /^( {2}|\t)/.test(lines[k])) { body.push(""); continue; } break; }
+            const lead = /^( {2,}|\t)/.exec(lines[j]);
+            if (!lead) break;
+            if (!pad) pad = lead[0].length;
+            body.push(lines[j].slice(Math.min(pad, lead[0].length)));
+        }
+        out.push('<details class="kd-foldout"' + (m[1] === "-" ? " open" : "") + '><summary>' + kdRender(m[2]) + '</summary><div class="kd-foldout-body">' + kdRender(body.join("\n")) + '</div></details>');
+        i = j - 1;
+    }
+    return out.join("\n");
+}
+
 function kdRender(raw) {
     if (raw === undefined || raw === null) return "";
     if (typeof raw === "number") return String(raw);
     const text = String(raw);
     // Several lines render one by one, so line shortcuts work on each!
+    if (/^[ \t]*>[+-][ \t]+\S/m.test(text)) return kdRenderFolds(text);
     if (text.indexOf("\n") !== -1) return text.split("\n").map(kdRender).join("\n");
     const trimmed = text.trim();
     // each | at the start of a line is one indent step (just that line's first line)!
