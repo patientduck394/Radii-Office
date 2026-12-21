@@ -104,7 +104,7 @@ html[data-kd-app="phosphor"] .rt-table.rt-auto th{color:var(--rt-acc);border-bot
 .rt-note.bad{color:#b91c1c}
 `;
     function injectCss() {
-        try { const a = (location.pathname.split('/')[1] || '').toLowerCase().replace(/[^a-z0-9-]/g, ''); if (a && !document.documentElement.hasAttribute('data-kd-app')) document.documentElement.setAttribute('data-kd-app', a); } catch (e) { /* no path */ }
+        try { const a = (location.pathname.split('/')[1] || location.hostname.split('.')[0] || '').toLowerCase().replace(/[^a-z0-9-]/g, ''); if (a && !document.documentElement.hasAttribute('data-kd-app')) document.documentElement.setAttribute('data-kd-app', a); } catch (e) { /* no path */ }
         if (document.getElementById('rt-css')) return;
         const st = document.createElement('style');
         st.id = 'rt-css';

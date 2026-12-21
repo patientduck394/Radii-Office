@@ -380,6 +380,7 @@ function kdMathHtml(tex, display) {
     if (!inner) inner = '<code class="kd-math-src">' + kdEscapeHtml((display ? "$$" : "$") + tex + (display ? "$$" : "$")) + "</code>";
     return "<" + (display ? "div" : "span") + ' class="kd-math' + (display ? " kd-math-display" : "") + '" contenteditable="false" data-tex="' + kdEscapeHtml(tex) + '" data-display="' + (display ? "1" : "0") + '" title="Double-click to edit this equation!">' + inner + "</" + (display ? "div" : "span") + ">";
 }
+try { var kdA = (location.pathname.split('/')[1] || location.hostname.split('.')[0] || '').toLowerCase().replace(/[^a-z0-9-]/g, ''); if (kdA && document.documentElement && !document.documentElement.hasAttribute('data-kd-app')) document.documentElement.setAttribute('data-kd-app', kdA); } catch (e) { /* no page */ }
 function kdRender(raw) {
     if (raw === undefined || raw === null) return "";
     if (typeof raw === "number") return String(raw);
@@ -396,6 +397,8 @@ function kdRender(raw) {
     const sm = /^(\s*)-#\s+(\S[\s\S]*)$/.exec(text);
     if (sm) return sm[1] + '<span class="kd-subtext" style="display:block">' + kdRender(sm[2]) + '</span>';
     if (qm) return qm[1] + '<span class="blockquote-list kd-bq kd-bq-' + { '!>': 'neon', '?>': 'glass', '>>': 'pull', '%>': 'gradient', '*>': 'marker', '+>': 'green', '->': 'red', '=>': 'dashed', '~>': 'whisper', '$>': 'paper', '#>': 'terminal', '^>': 'ribbon', '@>': 'bubble', '&>': 'card' }[qm[2]] + '">' + kdRender(qm[3]) + "</span>";
+    // --- (or *** or ___) alone on a line is a horizontal rule, drawn differently in each app
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) return '<hr class="kd-hr">';
     const bm = /^::([a-z]+)(?:\{([^}]*)\})?$/.exec(trimmed);
     if (bm && KD_BLOCKS.includes(bm[1])) return kdRenderBlock(bm[1], bm[2]);
     // Line shortcuts: "# " "## " "### " headings, "#### " to "###### " more headings, "#= " the mega header, "* " a bullet!

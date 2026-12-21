@@ -10272,4 +10272,13 @@ li.kd-todo { list-style: none; margin-left: 0; padding-left: .1em; } li.kd-todo:
 .kd-todo.done { opacity: .78; text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 .kd-todo.done > .kd-tick { text-decoration: none; }
 span.bulleted-list.kd-todo { display: block; margin-left: 0; padding-left: 1.6em; } span.bulleted-list.kd-todo::before { content: none !important; }
+/* --- horizontal rules: one per app, like Markdown looks different in each place */
+.kd-hr { --kd-acc: var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #2563eb)))))); display: block; border: 0; height: 3px; margin: 1.4em 0; border-radius: 3px; background: color-mix(in srgb, var(--kd-acc) 38%, transparent); overflow: visible; }
+html[data-kd-app="doxy"] .kd-hr { height: 2px; background: linear-gradient(90deg, transparent, var(--kd-acc) 20%, var(--kd-acc) 80%, transparent); }
+html[data-kd-app="amber"] .kd-hr { height: 0; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 0; background: none; margin: 1.1em 0; }
+html[data-kd-app="humidnotes"] .kd-hr { height: auto; background: none; border-radius: 0; text-align: center; margin: 1.6em 0; line-height: 1; } html[data-kd-app="humidnotes"] .kd-hr::after { content: "\2022  \2022  \2022"; letter-spacing: .35em; color: var(--kd-acc); font-size: 1.1em; }
+html[data-kd-app="phosphor"] .kd-hr { height: 0; border-top: 1px dashed color-mix(in srgb, var(--kd-acc) 55%, transparent); border-radius: 0; background: none; margin: .7em 0; }
+html[data-kd-app="waterflow"] .kd-hr { height: 0; background: none; border-radius: 0; border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); padding-top: 2px; margin: 1em 0; }
+html[data-kd-app="flowbin"] .kd-hr { height: 1px; background: color-mix(in srgb, currentColor 16%, transparent); border-radius: 0; margin: .9em 0; }
+html[data-kd-app="opendb"] .kd-hr, html[data-kd-app="docs"] .kd-hr, html[data-kd-app="lib"] .kd-hr { height: 2px; background: linear-gradient(90deg, var(--kd-acc), color-mix(in srgb, var(--kd-acc) 0%, transparent)); }
 /* kd-wrap:end */

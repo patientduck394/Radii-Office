@@ -9,6 +9,7 @@
    One identical copy lives in writeout/ and bitbook/, and OpenDB loads the Writeout one! */
 (function (root) {
     'use strict';
+    try { var kdA = (location.pathname.split('/')[1] || location.hostname.split('.')[0] || '').toLowerCase().replace(/[^a-z0-9-]/g, ''); if (kdA && document.documentElement && !document.documentElement.hasAttribute('data-kd-app')) document.documentElement.setAttribute('data-kd-app', kdA); } catch (e) { /* no page */ }
 
     // Where OpenDB lives, worked out from this script's own address (works from every app and page)
     const SCRIPT = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || '';
@@ -642,6 +643,7 @@
                 out.push(h ? '<p>' + h + '</p>' : '<pre><code>' + esc(['@@program=```'].concat(body, ['```']).join('\n')) + '</code></pre>');
                 continue;
             }
+            if (/^(-{3,}|\*{3,}|_{3,})$/.test(t)) { endList(); out.push('<hr class="kd-hr">'); continue; }
             if (/^```/.test(t)) {
                 endList();
                 const body = [];
@@ -909,7 +911,7 @@
                 return;
             }
             if (tag === 'PRE') { flush(); lines.push('```' + (el.getAttribute('data-kd-info') || '')); el.textContent.replace(/\n$/, '').split('\n').forEach((l) => lines.push(l)); lines.push('```'); return; }
-            if (tag === 'HR') { push(''); return; }
+            if (tag === 'HR') { push('---'); return; }
             if (BLOCK.test(tag)) {
                 flush();
                 const hasBlocks = Array.from(el.children).some((c) => BLOCK.test(c.tagName) || c.classList.contains('kd-math-display') || c.hasAttribute('data-kd-media') || c.classList.contains('bl-prog'));
