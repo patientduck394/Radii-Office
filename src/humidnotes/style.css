@@ -146,7 +146,8 @@ button { cursor: pointer; }
 }
 @media print { .top, .shelf, .notes, .phead, .info, .bar, .status, #layer, .src { display: none !important; } body { overflow: visible; display: block; background: #fff; color: #000; } .app, .page, .panes { display: block !important; height: auto; } .read { display: block !important; padding: 0; overflow: visible; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-.read .kd-out :is(p, li, blockquote, td, th, dd, dt) { color: var(--ink); }
+.read .kd-out :is(p, blockquote, td, th, dd, dt) { color: var(--ink); }
+.read .kd-out li { color: inherit; }   /* bullet text matches the body text */
 
 /* focus mode */
 body.focus .top, body.focus .shelf, body.focus .notes { display: none; }
