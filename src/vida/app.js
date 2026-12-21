@@ -348,6 +348,8 @@
       const g = el('div', 'grid2'); [['Title', { text: 'Big Title', size: 140 }], ['Subtitle', { text: 'A smaller line', size: 64, bold: false }], ['Caption', { text: 'Caption text', size: 48, bg: 'rgba(0,0,0,.6)', bold: false }], ['Outlined', { text: 'OUTLINE', size: 150, color: 'rgba(0,0,0,0)', stroke: 6, strokeColor: '#22d3ee', font: 'Display' }]].forEach(([n, o]) => { const t = el('button', 'tile', '<span class="pv">' + V.icon('text') + '</span>' + n); t.onclick = () => addText(o); g.appendChild(t); }); body.appendChild(g);
       body.appendChild(el('div', 'h', 'Shapes')); const s = el('div', 'grid2'); [['Rectangle', 'rect', 'rect'], ['Circle', 'circle', 'circle'], ['Triangle', 'tri', 'tri'], ['Star', 'star', 'star'], ['Heart', 'heart', 'heart'], ['Arrow', 'arrow', 'arrow'], ['Line', 'line', 'line']].forEach(([n, k, i]) => { const t = el('button', 'tile or', '<span class="pv">' + V.icon(i) + '</span>' + n); t.onclick = () => addShape(k); s.appendChild(t); }); body.appendChild(s);
       body.appendChild(el('div', 'h', 'Backgrounds')); const b = el('div', 'grid2'); [['Cyan', '#0e7490'], ['Orange', '#c2410c'], ['Night', '#050a12'], ['White', '#f5fafc']].forEach(([n, col]) => { const t = el('button', 'tile', '<span class="pv" style="background:' + col + '"></span>' + n); t.onclick = () => addClip(V.makeClip('solid', { color: col, dur: 5, name: n + ' color' })); b.appendChild(t); }); body.appendChild(b);
+    } else if (ltab === 'music') {
+      if (window.VidaMango && VidaMango.musicPanel) VidaMango.musicPanel(body);
     } else if (ltab === 'fx') {
       ['Meme', 'Break', 'Cut', 'Look', 'Move', 'Edge'].forEach((grp) => {
         body.appendChild(el('div', 'h', grp)); const g = el('div', 'grid2');
@@ -900,6 +902,7 @@
     c.querySelector('#exf').onclick = () => { V.drawFrame(cx, T); cv.toBlob((b) => download(b, (P().name || 'frame') + '.png'), 'image/png'); };
     c.querySelector('#exg').onclick = () => runExport(bits, c);
     c.querySelector('#exm').onclick = () => runExport(bits, c, true);
+    if (window.VidaMango && VidaMango.lite) VidaMango.dressExport(c);
     if (window.VidaMango && VidaMango.linked) { const m = c.querySelector('#exm'); m.classList.add('pri'); c.querySelector('#exg').classList.remove('pri'); }
   };
   let cancelExport = false;
@@ -961,7 +964,7 @@
   async function init() {
     V.snap(); renderLeft(); sizeStage(); buildTimeline(); renderInspector(); renderNow(); $('undo').disabled = true; $('redo').disabled = true;
     // Mango shows Vida in a hidden frame to turn a Hub video into a file: then nothing here is restored or saved, so your own work is never touched
-    if (window.parent !== window && /[?&]mango=render(&|$)/.test(location.search)) { V.store.saveAsset = V.store.saveProj = V.store.clear = () => Promise.resolve(); V.autosave = () => {}; return; }
+    if (window.parent !== window && /[?&]mango=(render|lite)(&|$)/.test(location.search)) { V.store.saveAsset = V.store.saveProj = V.store.clear = () => Promise.resolve(); V.autosave = () => {}; return; }
     const saved = await V.store.load();
     if (saved.proj) { try { const proj = JSON.parse(saved.proj); if (proj && proj.clips) { saved.assets.forEach((a) => { const x = { id: a.id, name: a.name, type: a.type, blob: a.blob, url: URL.createObjectURL(a.blob), w: a.w, h: a.h, dur: a.dur }; V.assets[a.id] = x; if (x.type === 'video') thumbOf(x).then(() => { renderLeft(); buildTimeline(); }); }); V.proj = proj; $('title').value = proj.name; V.hist = []; V.histI = -1; V.snap(); V.onChange('restore'); } } catch (e) { } }
   }

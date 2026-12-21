@@ -37,6 +37,48 @@
     });
     return;
   }
+  // Vida Lite: the same Vida, inside Mango, for remixing a video. Fewer buttons, plus a Music tab with songs from MangoTube Music
+  if (mode === 'lite' && window.parent !== window && from && okOrigin(from)) {
+    const tell = (d) => window.parent.postMessage(d, from);
+    let songs = [], wanted = null, loaded = false;
+    M.lite = true;
+    document.documentElement.classList.add('lite');
+    const css = document.createElement('style');
+    css.textContent = 'html.lite #break,html.lite #hub,html.lite #open,html.lite #save,html.lite #graphbtn,html.lite #autokey,html.lite #kfpick,html.lite #ltabs [data-t=tpl],html.lite [class^=rc-],html.lite [id^=rc-]{display:none!important}.lsong{display:block;width:100%;text-align:left;margin:0 0 6px}.lsong small{display:block;opacity:.7}';
+    document.head.appendChild(css);
+    document.querySelector('#ltabs [data-t=music]').hidden = false;
+    const brand = document.querySelector('.brand b'); if (brand) brand.insertAdjacentHTML('beforeend', ' <small>Lite</small>');
+    $('export').lastChild.textContent = 'Make my remix';
+    const close = document.createElement('button'); close.className = 'btn'; close.id = 'lclose'; close.textContent = 'Close'; close.onclick = () => tell({ type: 'vida-close' });
+    $('export').after(close);
+    M.musicPanel = (body) => {
+      const note = document.createElement('p'); note.className = 'note'; note.textContent = songs.length ? 'CC0 songs from MangoTube Music. Click one to add it at the playhead. Your own sound files go in Media.' : 'No songs on MangoTube Music yet. Add your own sound file in Media.';
+      body.appendChild(note);
+      songs.forEach((x) => { const b = document.createElement('button'); b.className = 'btn lsong'; b.innerHTML = esc(x.title) + '<small>' + esc(x.artist) + '</small>'; b.onclick = () => { wanted = x.id; A.toast('Getting the song...'); tell({ type: 'vida-song', id: x.id }); }; body.appendChild(b); });
+    };
+    M.dressExport = (card) => { card.querySelector('h2').textContent = 'Make my remix'; card.querySelector('#exg').hidden = true; card.querySelector('#exf').hidden = true; const go = card.querySelector('#exm'); go.textContent = 'Make my remix'; go.classList.add('pri'); };
+    M.deliver = (d) => tell(Object.assign(pack(d), { type: 'vida-remix' }));
+    window.addEventListener('message', async (e) => {
+      if (e.origin !== from || e.source !== window.parent || !e.data) return;
+      const d = e.data;
+      try {
+        if (d.type === 'mango-video' && d.file instanceof Blob && !loaded) {
+          loaded = true; songs = Array.isArray(d.songs) ? d.songs : [];
+          const a = await A.importFile(d.file); if (!a) throw new Error('bad file');
+          if (a.w && a.h) { const k = Math.min(1, 1280 / Math.max(a.w, a.h)); V.proj.w = Math.round(a.w * k / 2) * 2; V.proj.h = Math.round(a.h * k / 2) * 2; }
+          V.proj.name = String(d.name || 'My remix').slice(0, 60); $('title').value = V.proj.name;
+          A.addAssetClip(a); A.seek(0); V.onChange();
+          tell({ type: 'vida-loaded' });
+        } else if (d.type === 'mango-song' && d.file instanceof Blob && d.id === wanted) {
+          wanted = null; const a = await A.importFile(d.file); if (a) { A.addAssetClip(a); A.toast('The song is on the timeline!'); }
+        }
+      } catch (x) { A.toast('That could not be opened'); }
+    });
+    const hello = () => tell({ type: 'vida-ready', mode: 'lite' });
+    if (document.readyState === 'complete') setTimeout(hello, 300); else window.addEventListener('load', () => setTimeout(hello, 300));
+    return;
+  }
+
   // the export is done: hand the video to MangoTube
   M.deliver = M.deliver || function (d) {
     if (M.linked && window.opener && !window.opener.closed) {

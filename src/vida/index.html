@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261220e">
-<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('mango')&&q.get('from')&&window.opener){document.documentElement.classList.add('mango');var l=document.createElement('link');l.rel='stylesheet';l.href='mango-theme.css?v=20261220d';document.head.appendChild(l);}}catch(e){}})();</script>
+<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('mango')&&q.get('from')&&(window.opener||window.parent!==window)){document.documentElement.classList.add('mango');var l=document.createElement('link');l.rel='stylesheet';l.href='mango-theme.css?v=20261220d';document.head.appendChild(l);}}catch(e){}})();</script>
 <link rel="stylesheet" href="../ui-motion.css?v=20261219p">
 <link rel="stylesheet" href="radii-collab.css?v=20261219p">
 </head>
@@ -35,7 +35,7 @@
   </header>
   <main id="main">
     <aside id="left" class="panel">
-      <div class="tabs" id="ltabs"><button data-t="media" class="on">Media</button><button data-t="add">Add</button><button data-t="fx">FX</button><button data-t="tpl">Motion</button></div>
+      <div class="tabs" id="ltabs"><button data-t="media" class="on">Media</button><button data-t="add">Add</button><button data-t="fx">FX</button><button data-t="tpl">Motion</button><button data-t="music" hidden>Music</button></div>
       <div id="lbody"></div>
     </aside>
     <section id="center">
@@ -107,9 +107,9 @@
 <script src="games6.js?v=20261219p"></script>
 <script src="volley.js?v=20261219p"></script>
 <script src="games.js?v=20261219p"></script>
-<script src="app.js?v=20261221a"></script>
-<script src="hub.js?v=20261221a"></script>
-<script src="mango.js?v=20261221a"></script>
+<script src="app.js?v=20261221b"></script>
+<script src="hub.js?v=20261221b"></script>
+<script src="mango.js?v=20261221b"></script>
 <script src="radii-collab.js?v=20261219p"></script>
 <script src="collab-vida.js?v=20261219p"></script>
 <script>(function(){var g=function(i){return document.getElementById(i)};MoWatch(g("lbody"));MoWatchOn(document.querySelector(".tabs"));document.querySelectorAll("#top,#main > *,#timeline").forEach(function(n,i){n.style.setProperty("--i",i);n.classList.add("mo-in")});})();</script>
