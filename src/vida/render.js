@@ -227,7 +227,7 @@
         const sz = clip.type === 'shape' ? { w: Math.max(2, st.w), h: Math.max(2, st.h) } : V.sizeOf(clip); clip._b = { x: st.x, y: st.y, w: sz.w, h: sz.h, sc: st.sc, sx: st.sx, sy: st.sy, rot: st.rot };
         const cp = V.cropOf(clip);   // a cropped picture: the box you grab is only the part that stays, still sitting where it was
         if (cp) { const ca = st.rot * Math.PI / 180, ox = (cp.l - cp.r) / 2 * sz.w * st.sc * st.sx, oy = (cp.t - cp.b) / 2 * sz.h * st.sc * st.sy; clip._b.x += ox * Math.cos(ca) - oy * Math.sin(ca); clip._b.y += ox * Math.sin(ca) + oy * Math.cos(ca); clip._b.w = sz.w * (1 - cp.l - cp.r); clip._b.h = sz.h * (1 - cp.t - cp.b); }
-        c.save(); c.globalAlpha = st.op; c.globalCompositeOperation = clip.blend || 'source-over'; c.filter = filterOf(clip.fx, st.blur);
+        c.save(); c.globalAlpha = st.op; c.globalCompositeOperation = clip.blend || 'source-over'; c.filter = filterOf(V.fxAt(clip, T - clip.start), st.blur);
         c.translate(st.x, st.y); c.rotate(st.rot * Math.PI / 180); c.scale(st.sc * st.sx, st.sc * st.sy);
         V._t = T - clip.start;
         const paint = (cc) => {

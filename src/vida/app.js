@@ -124,7 +124,7 @@
     if (c.speed > 0) c.film = c.dur * c.speed;
     const film = c.film || c.dur; c.dur = v > 0 ? film / v : film; c.speed = v;
   }
-  function setProp(c, prop, v) { const tl = clamp(T - c.start, 0, c.dur); if (autoKey || V.kfList(c, prop).length) V.setKey(c, prop, tl, v); else if (prop === 'speed') setSpeed(c, v); else if (prop === 'hp') c.hp = v <= V.FILTER_MIN ? 0 : v; else if (prop === 'lp') c.lp = v >= V.FILTER_MAX ? 0 : v; else if (prop === 'vol' || prop === 'round') c[prop] = v; else if ((prop === 'w' || prop === 'h') && c.shape) c.shape[prop] = Math.max(2, v); else c.p[prop] = v; }
+  function setProp(c, prop, v) { const tl = clamp(T - c.start, 0, c.dur); if (autoKey || V.kfList(c, prop).length) V.setKey(c, prop, tl, v); else if (prop === 'speed') setSpeed(c, v); else if (prop.startsWith('fx_')) c.fx[prop.slice(3)] = v; else if (prop === 'hp') c.hp = v <= V.FILTER_MIN ? 0 : v; else if (prop === 'lp') c.lp = v >= V.FILTER_MAX ? 0 : v; else if (prop === 'vol' || prop === 'round') c[prop] = v; else if ((prop === 'w' || prop === 'h') && c.shape) c.shape[prop] = Math.max(2, v); else c.p[prop] = v; }
   // ---------- full screen: just the picture on black, with a small bar that hides itself ----------
   let fsHide = 0;
   const fsShow = () => { const b = $('fsbar'); b.classList.add('show'); $('viewport').style.cursor = ''; clearTimeout(fsHide); fsHide = setTimeout(() => { if (playing) { b.classList.remove('show'); $('viewport').style.cursor = 'none'; } }, 2500); };
@@ -721,9 +721,9 @@
     if (c.type !== 'audio') fxSection(c);
     const fd = sec('Fades'); fd.appendChild(fr('Fade in', sld(c.fadeIn, 0, Math.min(5, c.dur), 0.05, (v) => { c.fadeIn = v; touchC(); }))); fd.appendChild(fr('Fade out', sld(c.fadeOut, 0, Math.min(5, c.dur), 0.05, (v) => { c.fadeOut = v; touchC(); }))); rbody.appendChild(fd);
     if (c.type !== 'audio') {
-      const fx = sec('Color and blur'); [['Brightness', 'brightness', 0, 2, 0.01], ['Contrast', 'contrast', 0, 2, 0.01], ['Saturation', 'saturate', 0, 3, 0.01], ['Blur', 'blur', 0, 30, 0.5], ['Hue', 'hue', -180, 180, 1], ['Black and white', 'grayscale', 0, 1, 0.01], ['Sepia', 'sepia', 0, 1, 0.01], ['Invert', 'invert', 0, 1, 0.01]].forEach(([l, k, lo, hi, st]) => fx.appendChild(fr(l, sld(c.fx[k], lo, hi, st, (v) => { c.fx[k] = v; touchC(); }))));
+      const fx = sec('Color and blur'); V.FXKEYS.forEach(([, k, lo, hi]) => fx.appendChild(mediaRow(c, 'fx_' + k, { lo: lo, hi: hi })));
       fx.appendChild(fr('Blend', sel2([['source-over', 'Normal'], ['screen', 'Screen'], ['multiply', 'Multiply'], ['overlay', 'Overlay'], ['lighter', 'Add'], ['difference', 'Difference'], ['hard-light', 'Hard light']], c.blend, (v) => { c.blend = v; touchC(); })));
-      const rs = el('button', 'btn', 'Reset effects'); rs.onclick = () => { c.fx = V.defaultFx(); c.blend = 'source-over'; touchC(); renderInspector(); }; fx.appendChild(rs); rbody.appendChild(fx);
+      const rs = el('button', 'btn', 'Reset effects'); rs.onclick = () => { c.fx = V.defaultFx(); c.blend = 'source-over'; V.FXKEYS.forEach((f) => { if (c.kf) delete c.kf['fx_' + f[1]]; }); buildTimeline(); touchC(); renderInspector(); }; fx.appendChild(rs); rbody.appendChild(fx);
     }
     const tm = sec('Timing'); tm.appendChild(fr('Starts at', num(r2(c.start), (x) => { c.start = Math.max(0, x); buildTimeline(); touchC(); }, { step: 0.1 }))); tm.appendChild(fr('Length', num(r2(c.dur), (x) => { c.dur = Math.max(0.1, x); buildTimeline(); touchC(); }, { step: 0.1 }))); rbody.appendChild(tm);
     const kfs = sec('Keyframes'); kfs.id = 'kfsec'; rbody.appendChild(kfs); refreshKeyList();

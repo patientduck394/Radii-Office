@@ -108,6 +108,11 @@
   // the Media numbers (speed, sound filters, volume, corners) live on the clip itself; a filter that is off counts as the far end of its range
   Object.assign(V.PROPS, { speed: { label: 'Speed', def: 1, step: 0.05 }, hp: { label: 'High-pass', def: 20, step: 1, log: true }, lp: { label: 'Low-pass', def: 20000, step: 1, log: true }, vol: { label: 'Volume', def: 1, step: 0.05 }, round: { label: 'Corners', def: 0, step: 1 } });
   V.MEDIA = { speed: (c) => (c.speed == null ? 1 : c.speed), hp: (c) => c.hp || V.FILTER_MIN, lp: (c) => c.lp || V.FILTER_MAX, vol: (c) => (c.vol == null ? 1 : c.vol), round: (c) => c.round || 0 };
+  // Color and blur live in clip.fx. Their keyframes are named fx_ so they never mix with the camera's own brightness and blur
+  V.FXKEYS = [['Brightness', 'brightness', 0, 2, 0.01], ['Contrast', 'contrast', 0, 2, 0.01], ['Saturation', 'saturate', 0, 3, 0.01], ['Blur', 'blur', 0, 30, 0.5], ['Hue', 'hue', -180, 180, 1], ['Black and white', 'grayscale', 0, 1, 0.01], ['Sepia', 'sepia', 0, 1, 0.01], ['Invert', 'invert', 0, 1, 0.01]];
+  V.FXKEYS.forEach(([label, k, lo, hi, step]) => { const def = k === 'brightness' || k === 'contrast' || k === 'saturate' ? 1 : 0; V.PROPS['fx_' + k] = { label: label, def: def, step: step }; V.MEDIA['fx_' + k] = (c) => (c.fx && c.fx[k] != null ? c.fx[k] : def); });
+  // the color and blur a clip has at clip-local time tl
+  V.fxAt = (clip, tl) => { if (!clip.kf || !V.FXKEYS.some((f) => V.kfList(clip, 'fx_' + f[1]).length)) return clip.fx; const o = Object.assign({}, clip.fx); V.FXKEYS.forEach(([, k, lo, hi]) => { if (V.kfList(clip, 'fx_' + k).length) o[k] = Math.min(hi, Math.max(lo, V.valueAt(clip, 'fx_' + k, tl))); }); return o; };
   V.base = (clip, prop) => (V.MEDIA[prop] ? V.MEDIA[prop](clip) : (prop === 'w' || prop === 'h') && clip.shape ? clip.shape[prop] : clip.p[prop] != null ? clip.p[prop] : V.PROPS[prop].def);
   V.kfList = (clip, prop) => (clip.kf && clip.kf[prop]) || [];
   // value of a property at clip-local time tl: between the two keyframes around it, shaped by the easing of the earlier key
