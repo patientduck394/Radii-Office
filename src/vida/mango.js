@@ -11,11 +11,34 @@
   // opened by MangoTube? then answers go back to that window, and only if it really is Mango
   if (mode && window.opener && from && okOrigin(from)) { M.linked = true; M.origin = from; }
   window.VidaMango = M;
+
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pack = (d) => ({ type: 'vida-video', file: new File([d.blob], (d.name || 'My video').replace(/[^\w .-]+/g, '') + '.' + d.ext, { type: d.blob.type }), name: d.name, duration: d.duration, w: d.w, h: d.h, thumb: d.thumb });
 
+  // Mango picked a Hub video: render it here, inside Mango's hidden frame, and hand the finished file back
+  if (mode === 'render' && window.parent !== window && from && okOrigin(from)) {
+    const tell = (d) => window.parent.postMessage(d, from);
+    window.addEventListener('load', async () => {
+      try {
+        const H = window.VidaHub, id = q.get('id'); if (!H) throw new Error('no hub');
+        H.id = null; H.quiet = true;
+        H.keepCurrent = async () => {};
+        if (!(await H.open(id))) throw new Error('missing');
+        H.id = null;   // nothing is written back to the Hub
+        if (!(V.endTime() > 0)) throw new Error('empty');
+        await new Promise((r) => setTimeout(r, 1200));   // let the pictures and clips load
+        const card = document.createElement('div');
+        card.innerHTML = '<div id="exbar"><i></i></div><p id="exmsg"></p><button id="exg"></button><button id="exm"></button><button id="exf"></button>';
+        M.deliver = (d) => tell(pack(d));   // (M.deliver below is the two-window way; here the answer goes to the frame's parent)
+        const tick = setInterval(() => tell({ type: 'vida-progress', p: parseFloat(card.querySelector('i').style.width) || 0 }), 400);
+        await A.runExport(8e6, card, true);
+        clearInterval(tick);
+      } catch (e) { tell({ type: 'vida-failed', why: String(e && e.message || e) }); }
+    });
+    return;
+  }
   // the export is done: hand the video to MangoTube
-  M.deliver = function (d) {
+  M.deliver = M.deliver || function (d) {
     if (M.linked && window.opener && !window.opener.closed) {
       window.opener.postMessage(pack(d), M.origin);
       A.toast('Sent to MangoTube!');

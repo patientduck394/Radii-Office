@@ -960,6 +960,8 @@
   // ---------- start: bring back what the last visit left behind ----------
   async function init() {
     V.snap(); renderLeft(); sizeStage(); buildTimeline(); renderInspector(); renderNow(); $('undo').disabled = true; $('redo').disabled = true;
+    // Mango shows Vida in a hidden frame to turn a Hub video into a file: then nothing here is restored or saved, so your own work is never touched
+    if (window.parent !== window && /[?&]mango=render(&|$)/.test(location.search)) { V.store.saveAsset = V.store.saveProj = V.store.clear = () => Promise.resolve(); V.autosave = () => {}; return; }
     const saved = await V.store.load();
     if (saved.proj) { try { const proj = JSON.parse(saved.proj); if (proj && proj.clips) { saved.assets.forEach((a) => { const x = { id: a.id, name: a.name, type: a.type, blob: a.blob, url: URL.createObjectURL(a.blob), w: a.w, h: a.h, dur: a.dur }; V.assets[a.id] = x; if (x.type === 'video') thumbOf(x).then(() => { renderLeft(); buildTimeline(); }); }); V.proj = proj; $('title').value = proj.name; V.hist = []; V.histI = -1; V.snap(); V.onChange('restore'); } } catch (e) { } }
   }

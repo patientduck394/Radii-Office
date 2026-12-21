@@ -8,7 +8,7 @@
   const run = (db, stores, mode, f) => new Promise((ok, no) => { const t = db.transaction(stores, mode); let out; Promise.resolve(f(t)).then((v) => { out = v; }).catch(no); t.oncomplete = () => ok(out); t.onerror = () => no(t.error); t.onabort = () => no(t.error); });
   const req = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const H = { id: null, dirty: false };
-  try { H.id = localStorage.getItem('vida-hub-id') || null; } catch (e) { /* private mode */ }
+  try { H.id = window.parent !== window && /[?&]mango=render(&|$)/.test(location.search) ? null : localStorage.getItem('vida-hub-id') || null; } catch (e) { /* private mode */ }
   const remember = () => { try { if (H.id) localStorage.setItem('vida-hub-id', H.id); else localStorage.removeItem('vida-hub-id'); } catch (e) { /* private mode */ } };
   const uid = () => 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const fmtSize = (b) => b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + ' KB' : b < 1024 * 1024 * 1024 ? (b / 1048576).toFixed(b < 1e7 ? 1 : 0) + ' MB' : (b / 1073741824).toFixed(1) + ' GB';
@@ -48,7 +48,7 @@
     const rows = await run(db, 'media', 'readonly', (t) => req(t.objectStore('media').index('vid').getAll(IDBKeyRange.only(id))));
     await H.keepCurrent();
     A.loadProject(JSON.parse(meta.proj), rows.map((r) => ({ id: r.asset, name: r.name, type: r.type, w: r.w, h: r.h, dur: r.dur, blob: r.blob })));
-    H.id = id; H.dirty = false; remember(); return true;
+    H.id = id; H.dirty = false; if (!H.quiet) remember(); return true;
   };
   // before another video replaces this one, the one on screen is saved: nothing gets lost by opening something else
   H.keepCurrent = async () => { if (V.proj.clips.length && (!H.id || H.dirty)) { const m = await H.save(false); A.toast('Saved "' + m.name + '" to your hub first'); } };
