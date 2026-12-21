@@ -40,7 +40,7 @@
   // Vida Lite: the same Vida, inside Mango, for remixing a video. Fewer buttons, plus a Music tab with songs from MangoTunes
   if (mode === 'lite' && window.parent !== window && from && okOrigin(from)) {
     const tell = (d) => window.parent.postMessage(d, from);
-    let songs = [], wanted = null, loaded = false, untouched = null;
+    let songs = [], wanted = null, loaded = false, untouched = null, fresh = false;   // fresh = a brand new video made from nothing
     // a remix has to change something. This is what the video looks and sounds like (names, ids and leftovers from just looking around do not count)
     const shape = () => {
       const P = V.proj, used = [...new Set(P.clips.map((c) => c.track))].sort((a, b) => a - b), cam = P.camera;
@@ -48,7 +48,7 @@
       return JSON.stringify([P.w, P.h, P.bg, !!(P.watermark && P.watermark.on), cam && cam.on !== false && (Object.keys(cam.kf || {}).length || Object.keys(cam.p || {}).length) ? [cam.kf, cam.p] : 0,
         P.clips.map((c) => { const t = P.tracks[c.track] || {}; return JSON.stringify(Object.assign({}, c, { track: used.indexOf(c.track), off: !!t.hidden, quiet: !!t.muted }), tidy); }).sort()]);
     };
-    const same = () => untouched !== null && shape() === untouched, nudge = () => A.toast('Change something first! Trim it, add text, an effect or a song.');
+    const same = () => fresh ? !V.proj.clips.length : untouched !== null && shape() === untouched, nudge = () => A.toast(fresh ? 'Add something first! Import a video or picture, add text or a song.' : 'Change something first! Trim it, add text, an effect or a song.');
     document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#export, #exm') && same()) { e.preventDefault(); e.stopImmediatePropagation(); nudge(); } }, true);
     M.lite = true;
     document.documentElement.classList.add('lite');
@@ -65,13 +65,17 @@
       body.appendChild(note);
       songs.forEach((x) => { const b = document.createElement('button'); b.className = 'btn lsong'; b.innerHTML = esc(x.title) + '<small>' + esc(x.artist) + '</small>'; b.onclick = () => { wanted = x.id; A.toast('Getting the song...'); tell({ type: 'vida-song', id: x.id }); }; body.appendChild(b); });
     };
-    M.dressExport = (card) => { card.querySelector('h2').textContent = 'Make my remix'; card.querySelector('#exg').hidden = true; card.querySelector('#exf').hidden = true; const go = card.querySelector('#exm'); go.textContent = 'Make my remix'; go.classList.add('pri'); };
+    M.dressExport = (card) => { card.querySelector('h2').textContent = fresh ? 'Make my video' : 'Make my remix'; card.querySelector('#exg').hidden = true; card.querySelector('#exf').hidden = true; const go = card.querySelector('#exm'); go.textContent = fresh ? 'Make my video' : 'Make my remix'; go.classList.add('pri'); };
     M.deliver = (d) => (same() ? nudge() : tell(Object.assign(pack(d), { type: 'vida-remix' })));
     window.addEventListener('message', async (e) => {
       if (e.origin !== from || e.source !== window.parent || !e.data) return;
       const d = e.data;
       try {
-        if (d.type === 'mango-video' && d.file instanceof Blob && !loaded) {
+        if (d.type === 'mango-new' && !loaded) {
+          loaded = true; fresh = true; songs = Array.isArray(d.songs) ? d.songs : [];
+          V.proj.name = 'My new video'; $('title').value = V.proj.name; if (d.tall) { V.proj.w = 720; V.proj.h = 1280; } V.onChange();
+          $('export').lastChild.textContent = 'Make my video'; tell({ type: 'vida-loaded' });
+        } else if (d.type === 'mango-video' && d.file instanceof Blob && !loaded) {
           loaded = true; songs = Array.isArray(d.songs) ? d.songs : [];
           const a = await A.importFile(d.file); if (!a) throw new Error('bad file');
           if (a.w && a.h) { const k = Math.min(1, 1280 / Math.max(a.w, a.h)); V.proj.w = Math.round(a.w * k / 2) * 2; V.proj.h = Math.round(a.h * k / 2) * 2; }
