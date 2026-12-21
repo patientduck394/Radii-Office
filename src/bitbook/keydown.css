@@ -11359,12 +11359,15 @@ u.kd-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-d
 
 .gel-split-chip { display: inline-block !important; max-width: calc(100% - 9px); box-sizing: border-box; white-space: normal !important; text-align: center; line-height: 1.35; vertical-align: middle; position: relative; isolation: isolate; background: #ffffff; border-radius: 9px; }
 
-li.kd-todo { list-style: none; margin-left: -1.15em; } li.kd-todo::marker { content: ""; } li.kd-todo::before { content: none !important; }
-.kd-tick { display: inline-block; position: relative; box-sizing: border-box; width: 1.05em; height: 1.05em; margin-right: .55em; vertical-align: -.16em; border: 2px solid currentColor; border-radius: .3em; opacity: .75; cursor: pointer; transition: background .15s, border-color .15s, opacity .15s; }
-.kd-tick:hover { opacity: 1; }
-.kd-todo.done > .kd-tick { background: #10b981; border-color: #10b981; opacity: 1; }
-.kd-todo.done > .kd-tick::after { content: ""; position: absolute; left: 28%; top: 6%; width: 26%; height: 52%; border: solid #fff; border-width: 0 2.2px 2.2px 0; transform: rotate(45deg); }
-.kd-todo.done { text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+/* checkboxes: indented like a list (not out in the margin), a rounded box that follows the app's accent color, and a white tick when done, like Markdown task lists */
+.kd-todo, .kd-tick { --kd-acc: var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #2563eb)))))); }
+li.kd-todo { list-style: none; margin-left: 0; padding-left: .1em; } li.kd-todo::marker { content: ""; } li.kd-todo::before { content: none !important; }
+.kd-tick { display: inline-block; position: relative; box-sizing: border-box; width: 1.1em; height: 1.1em; margin-right: .6em; vertical-align: -.2em; border: 2px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: .28em; background: transparent; cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s, transform .12s; }
+.kd-tick:hover { border-color: var(--kd-acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--kd-acc) 22%, transparent); }
+.kd-tick:active { transform: scale(.88); }
+.kd-todo.done > .kd-tick { background: var(--kd-acc); border-color: var(--kd-acc); }
+.kd-todo.done > .kd-tick::after { content: ""; position: absolute; left: 31%; top: 9%; width: 25%; height: 50%; border: solid #fff; border-width: 0 2.2px 2.2px 0; transform: rotate(45deg); }
+.kd-todo.done { opacity: .78; text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 .kd-todo.done > .kd-tick { text-decoration: none; }
-span.bulleted-list.kd-todo { display: block; margin-left: 0; } span.bulleted-list.kd-todo::before { content: none !important; }
+span.bulleted-list.kd-todo { display: block; margin-left: 0; padding-left: 1.6em; } span.bulleted-list.kd-todo::before { content: none !important; }
 /* kd-wrap:end */

@@ -12,6 +12,7 @@
     if (window.RadiiTable) return;
 
     const STYLES = [
+        { id: 'auto', name: 'Auto (matches the app)' },
         { id: 'blue', name: 'Aero Blue' },
         { id: 'green', name: 'Gel Green' },
         { id: 'purple', name: 'Amethyst' },
@@ -37,6 +38,35 @@
 .rt-table.rt-amber{--rt-line:#fde68a;--rt-ink:#78350f;--rt-head:linear-gradient(180deg,#fef3c7 0%,#fcd34d 49%,#fbbf24 51%,#d97706 100%);--rt-alt:#fffbeb}
 .rt-table.rt-plain{--rt-line:#d4d4d8;--rt-ink:inherit;--rt-head:transparent;--rt-head-ink:inherit;--rt-row:transparent;--rt-alt:transparent;border-radius:0;box-shadow:none}
 .rt-table.rt-plain th{text-shadow:none;border-bottom-width:2px}
+/* Auto: the look tables get when no style is asked for. It takes the app's accent color and, like Markdown in different apps, looks a little different in each Radii Office app. */
+.rt-table.rt-auto{--rt-acc:var(--kd-accent,var(--tw-accent,var(--nv-primary,var(--os-accent,var(--hi,var(--accent,#2563eb))))));--rt-line:color-mix(in srgb,currentColor 20%,transparent);--rt-ink:inherit;--rt-head:color-mix(in srgb,var(--rt-acc) 14%,transparent);--rt-head-ink:inherit;--rt-row:transparent;--rt-alt:color-mix(in srgb,var(--rt-acc) 5%,transparent);border-radius:8px;box-shadow:none}
+.rt-table.rt-auto th{text-shadow:none;border-bottom:2px solid var(--rt-acc)}
+.rt-table.rt-auto tbody tr:hover>td{background:color-mix(in srgb,var(--rt-acc) 10%,transparent)}
+html[data-kd-app="bitbook"] .rt-table.rt-auto{border:0;border-radius:0;--rt-head:transparent;--rt-alt:transparent}
+html[data-kd-app="bitbook"] .rt-table.rt-auto :is(td,th){border-right:0}
+html[data-kd-app="bitbook"] .rt-table.rt-auto th{color:var(--rt-acc);font-weight:700;letter-spacing:.02em}
+html[data-kd-app="amber"] .rt-table.rt-auto{border-radius:4px;--rt-head:color-mix(in srgb,currentColor 7%,transparent);--rt-alt:transparent}
+html[data-kd-app="amber"] .rt-table.rt-auto th{border-bottom:1px solid var(--rt-line);color:color-mix(in srgb,currentColor 70%,var(--rt-acc));text-transform:uppercase;font-size:.78em;letter-spacing:.07em}
+html[data-kd-app="imbuer"] .rt-table.rt-auto{border:0;border-radius:0;border-top:2px solid var(--rt-acc);border-bottom:2px solid var(--rt-acc);--rt-head:transparent;--rt-alt:transparent}
+html[data-kd-app="imbuer"] .rt-table.rt-auto :is(td,th){border-right:0}
+html[data-kd-app="imbuer"] .rt-table.rt-auto th{border-bottom:1px solid var(--rt-acc)}
+html[data-kd-app="doxy"] .rt-table.rt-auto{border-radius:12px;border-color:var(--rt-acc);--rt-alt:color-mix(in srgb,var(--rt-acc) 7%,transparent)}
+html[data-kd-app="doxy"] .rt-table.rt-auto th{background:var(--rt-acc);color:#fff;border-bottom:0}
+html[data-kd-app="humidnotes"] .rt-table.rt-auto{border:0;border-left:4px solid var(--rt-acc);border-radius:6px;--rt-head:color-mix(in srgb,var(--rt-acc) 12%,transparent);--rt-alt:transparent}
+html[data-kd-app="humidnotes"] .rt-table.rt-auto :is(td,th){border-right:0;border-bottom-style:dotted}
+html[data-kd-app="humidnotes"] .rt-table.rt-auto th{border-bottom:1px solid var(--rt-acc)}
+html[data-kd-app="humidnotes"] .rt-table.rt-auto tbody td:first-child{font-weight:700}
+html[data-kd-app="waterflow"] .rt-table.rt-auto{border-radius:0;border:1px solid var(--rt-line);--rt-head:color-mix(in srgb,var(--rt-acc) 10%,transparent);--rt-alt:transparent}
+html[data-kd-app="waterflow"] .rt-table.rt-auto :is(td,th){border:1px solid var(--rt-line)}
+html[data-kd-app="waterflow"] .rt-table.rt-auto th{border-bottom:1px solid var(--rt-line);text-align:center}
+html[data-kd-app="flowbin"] .rt-table.rt-auto{border:0;border-radius:0;--rt-head:transparent;--rt-alt:transparent}
+html[data-kd-app="flowbin"] .rt-table.rt-auto :is(td,th){border-right:0}
+html[data-kd-app="flowbin"] .rt-table.rt-auto th{border-bottom:1px solid var(--rt-line);font-weight:600;opacity:.75;font-size:.9em}
+html[data-kd-app="opendb"] .rt-table.rt-auto,html[data-kd-app="docs"] .rt-table.rt-auto{border-radius:6px;--rt-head:color-mix(in srgb,var(--rt-acc) 20%,transparent)}
+html[data-kd-app="opendb"] .rt-table.rt-auto th,html[data-kd-app="docs"] .rt-table.rt-auto th{color:var(--rt-acc);border-bottom-width:1px}
+html[data-kd-app="phosphor"] .rt-table.rt-auto{font-size:.88em;border-radius:6px;--rt-alt:transparent}
+html[data-kd-app="phosphor"] .rt-table.rt-auto :is(td,th){padding:4px 9px}
+html[data-kd-app="phosphor"] .rt-table.rt-auto th{color:var(--rt-acc);border-bottom-width:1px}
 .rt-table.rt-dark{--rt-line:rgba(148,197,255,.35);--rt-ink:#e0f2fe;--rt-head:linear-gradient(180deg,rgba(125,211,252,.55),rgba(14,116,144,.75));--rt-row:rgba(15,23,42,.55);--rt-alt:rgba(30,41,59,.6);backdrop-filter:blur(8px)}
 /* Flat tables: no gradients or shadows. A big rounded outline, thick lines between the cells, a darker header row and striped body rows. */
 .rt-table.rt-flat,.rt-table.rt-flatblue,.rt-table.rt-flatgreen,.rt-table.rt-flatpurple{border-radius:18px;box-shadow:none;border:2px solid var(--rt-line)}
@@ -74,6 +104,7 @@
 .rt-note.bad{color:#b91c1c}
 `;
     function injectCss() {
+        try { const a = (location.pathname.split('/')[1] || '').toLowerCase().replace(/[^a-z0-9-]/g, ''); if (a && !document.documentElement.hasAttribute('data-kd-app')) document.documentElement.setAttribute('data-kd-app', a); } catch (e) { /* no path */ }
         if (document.getElementById('rt-css')) return;
         const st = document.createElement('style');
         st.id = 'rt-css';
@@ -82,12 +113,12 @@
     }
 
     /* ---------- building a table ---------- */
-    // rows: arrays of cells; a cell is text, or { text, style }. opts: { header: true, style: 'blue' }
+    // rows: arrays of cells; a cell is text, or { text, style }. opts: { header: true, style: 'auto' }
     function fromRows(rows, opts) {
         opts = opts || {};
         injectCss();
         const t = document.createElement('table');
-        t.className = 'rt-table rt-' + (STYLES.some((s) => s.id === opts.style) ? opts.style : 'blue');
+        t.className = 'rt-table rt-' + (STYLES.some((s) => s.id === opts.style) ? opts.style : 'auto');
         const width = Math.max(1, ...rows.map((r) => r.length));
         const addRow = (parent, cells, tag) => {
             const tr = document.createElement('tr');
@@ -291,7 +322,7 @@
         opts = opts || {};
         injectCss();
         const OS = window.OfficeShell;
-        const state = { mode: 'new', style: opts.style || 'blue', rows: 3, cols: 3, header: true, imp: null, impHeader: true, keepLook: true };
+        const state = { mode: 'new', style: opts.style || 'auto', rows: 3, cols: 3, header: true, imp: null, impHeader: true, keepLook: true };
         const body = document.createElement('div');
         body.className = 'rt-dlg';
         body.innerHTML =

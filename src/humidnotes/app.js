@@ -194,7 +194,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     const tok = ++viewTok;
     try {
       const out = await window.HNKeydown.render(n.body);
-      if (tok === viewTok) { box.replaceChildren(out); try { window.HNKeydown.fix(out); } catch (e) { /* colors stay */ } }
+      if (tok === viewTok) { box.replaceChildren(out); out.querySelectorAll('.kd-tick').forEach((t) => { t.tabIndex = 0; }); try { window.HNKeydown.fix(out); } catch (e) { /* colors stay */ } }
     } catch (e) { if (tok === viewTok) box.innerHTML = '<pre style="white-space:pre-wrap">' + esc(n.body) + '</pre>'; }
   }
   const words = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
@@ -352,6 +352,27 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     save(); drawAll(); pane('ed'); sfx('fresh'); const fr = $('.row.on'); if (fr) fr.classList.add('fresh'); const ti = $('#title'); if (ti) ti.focus();
   }
   const touch = (n) => { n.updated = Date.now(); save(); };
+  // ticking a checkbox in the preview rewrites that task line ("- [ ]" and "- [x]") in the note, so it is saved and sticks
+  function flipTask(tick) {
+    const n = note(S.ui.sel), read = $('#read'); if (!n || n.trashed || !read) return;
+    const idx = Array.from(read.querySelectorAll('.kd-tick')).indexOf(tick); if (idx < 0) return;
+    const lines = n.body.split('\n'); let k = -1, fence = false, hit = -1;
+    for (let i = 0; i < lines.length; i++) {
+      if (/^\s*(```|~~~)/.test(lines[i])) { fence = !fence; continue; }
+      if (fence || !/^\s*[*+\-.~=]\s+\[[ xX]\]\s+\S/.test(lines[i])) continue;
+      if (++k === idx) { hit = i; break; }
+    }
+    if (hit < 0) return;
+    const on = /\[[xX]\]/.test(lines[hit]);
+    lines[hit] = lines[hit].replace(/\[[ xX]\]/, on ? '[ ]' : '[x]');
+    n.body = lines.join('\n');
+    const item = tick.parentElement; if (item) { item.classList.toggle('done', !on); tick.setAttribute('aria-checked', String(!on)); }
+    const ta = $('#body'); if (ta) ta.value = n.body;
+    touch(n); paintHl(); count();
+  }
+  document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('#read .kd-tick'); if (t) { e.preventDefault(); flipTask(t); } });
+  document.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && e.target.classList && e.target.classList.contains('kd-tick') && e.target.closest('#read')) { e.preventDefault(); flipTask(e.target); } });
+
   function trashNote(n) { n.trashed = Date.now(); n.pinned = false; S.ui.tabs = S.ui.tabs.filter((id) => id !== n.id); touch(n); const r = visible(); S.ui.sel = r[0] ? r[0].id : ''; drawAll(); pane('list'); toast('Moved to Trash'); sfx('trash'); }
   function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
   const fname = (n) => (titleOf(n).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'note');

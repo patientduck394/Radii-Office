@@ -287,7 +287,7 @@
         const corner = String.fromCharCode(97 + lastCol) + lastRow;
         if (lastRow && !parts.some((p) => p.startsWith(corner + ':') || p.startsWith(corner + 'h:'))) parts.push(corner + ":''");
         const style = (/(?:^|\s)rt-(?!table)([a-z]+)/.exec(el.className) || [])[1];
-        return '@@table=[' + parts.join(',') + ']' + (style && style !== 'blue' ? '{' + style + '}' : '');
+        return '@@table=[' + parts.join(',') + ']' + (style && style !== 'auto' ? '{' + style + '}' : '');
     }
 
     /* ---------- Keydown text -> editor HTML ---------- */
@@ -398,7 +398,7 @@
     function tableHtml(block, opts) {
         const sep = block.findIndex((l) => TABLE_SEP.test(l));
         if (sep !== 0 && sep !== 1) return null;
-        const style = (TABLE_SEP.exec(block[sep])[3]) || 'blue';
+        const style = (TABLE_SEP.exec(block[sep])[3]) || 'auto';
         const cells = (line) => line.replace(/^\|/, '').replace(/(^|[^\\])\|$/, '$1').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
         const row = (line, tag) => '<tr>' + cells(line).map((c) => '<' + tag + '>' + (c ? inline(c, opts) : '<br>') + '</' + tag + '>').join('') + '</tr>';
         const body = block.filter((l, k) => k !== sep && !(sep === 1 && k === 0));
@@ -901,7 +901,7 @@
                 const cellText = (c) => (c ? Array.from(c.childNodes).map(inlineText).join('').replace(/\s*\n\s*/g, ' ').trim().replace(/\|/g, '\\|') : '');
                 const line = (r) => '| ' + Array.from({ length: width }, (_, k) => cellText(r.cells[k])).join(' | ') + ' |';
                 const style = (/(?:^|\s)rt-(?!table)([a-z]+)/.exec(el.className) || [])[1];
-                const sepLine = '|' + ' --- |'.repeat(width) + (style && style !== 'blue' ? '{' + style + '}' : '');
+                const sepLine = '|' + ' --- |'.repeat(width) + (style && style !== 'auto' ? '{' + style + '}' : '');
                 const head = el.tHead && el.tHead.rows.length ? el.tHead.rows[0] : (Array.from(rows[0].cells).every((c) => c.tagName === 'TH') ? rows[0] : null);
                 if (head) lines.push(line(head));
                 lines.push(sepLine);
