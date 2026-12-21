@@ -28,7 +28,7 @@
   V.onChange = () => { if (sel && !selClip()) sel = null; V.prefetchSound(); sizeStage(); buildKfPick(); buildTimeline(); renderInspector(); renderLeft(); renderNow(); V.autosave(); };
 
   // ---------- the stage ----------
-  const isFull = () => document.fullscreenElement === $('viewport') || document.webkitFullscreenElement === $('viewport');
+  const isFull = () => document.fullscreenElement === $('viewport') || document.webkitFullscreenElement === $('viewport') || $('viewport').classList.contains('pfs');
   function stageScale() { const vp = $('viewport'); if (isFull()) return Math.max(0.05, Math.min(vp.clientWidth / P().w, vp.clientHeight / P().h)); const fit = Math.min((vp.clientWidth - 36) / P().w, (vp.clientHeight - 36) / P().h); return Math.max(0.05, vzoom == null ? fit : fit * vzoom); }
   function sizeStage() {
     const p = P(); if (cv.width !== p.w || cv.height !== p.h) { cv.width = p.w; cv.height = p.h; }
@@ -52,9 +52,8 @@
   function goTo(x, y, z) { if (z) vzoom = clamp(z, ZMIN, ZMAX); const s = stageScale(); panX = -(x - P().w / 2) * s; panY = -(y - P().h / 2) * s; applyView(); }
   const viewToSel = () => { const c = selClip(); if (!c) { toast('Pick a clip first!'); return; } const b = boxOf(c); const fit = fitScale(), vp = $('viewport'); const need = Math.min((vp.clientWidth * 0.8) / Math.max(40, b.w * kx(b)), (vp.clientHeight * 0.8) / Math.max(40, b.h * ky(b))); goTo(b.x, b.y, clamp(need / fit, ZMIN, ZMAX)); };
   $('vzoomin').onclick = () => zoomBy(1.25); $('vzoomout').onclick = () => zoomBy(1 / 1.25);
-  $('vzoom').onclick = viewFit; $('vactual').onclick = viewActual; $('vsel').onclick = viewToSel;
-  $('vhand').onclick = () => setHand(!handOn);
-  function setHand(on) { handOn = on; $('vhand').classList.toggle('on', on); $('viewport').classList.toggle('handing', on); }
+  $('vzoom').onclick = viewFit;   // the hand, zoom to the picked clip and actual size still work with the H, F and 1 keys
+  function setHand(on) { handOn = on; const hb = $('vhand'); if (hb) hb.classList.toggle('on', on); $('viewport').classList.toggle('handing', on); }
   // wheel or two finger swipe moves around; Ctrl (or a pinch) zooms to the cursor; Shift swaps the swipe direction
   $('viewport').addEventListener('wheel', (e) => {
     if (e.target.closest && e.target.closest('input,select,textarea')) return; e.preventDefault();
@@ -125,11 +124,15 @@
   const fsShow = () => { const b = $('fsbar'); b.classList.add('show'); $('viewport').style.cursor = ''; clearTimeout(fsHide); fsHide = setTimeout(() => { if (playing) { b.classList.remove('show'); $('viewport').style.cursor = 'none'; } }, 2500); };
   function toggleFull() {
     const vp = $('viewport');
-    if (isFull()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
-    const rq = vp.requestFullscreen || vp.webkitRequestFullscreen; if (!rq) { toast('This browser cannot show full screen'); return; }
+    if (vp.classList.contains('pfs')) { vp.classList.remove('pfs'); onFull(); return; }
+    if (document.fullscreenElement === vp || document.webkitFullscreenElement === vp) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
     if (V.cropEdit) { V.cropEdit = null; renderInspector(); }
-    const r = rq.call(vp); if (r && r.catch) r.catch(() => toast('Full screen was blocked, try again'));
+    // when the browser does not allow real full screen (for example inside another page), the preview fills the window instead
+    const fallback = () => { vp.classList.add('pfs'); onFull(); };
+    const rq = vp.requestFullscreen || vp.webkitRequestFullscreen; if (!rq) { fallback(); return; }
+    try { const r = rq.call(vp); if (r && r.catch) r.catch(fallback); } catch (e) { fallback(); }
   }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('viewport').classList.contains('pfs')) { e.stopPropagation(); toggleFull(); } }, true);
   const onFull = () => {
     const f = isFull(); document.body.classList.toggle('fs', f);
     if (f) { fsShow(); fsTick(); } else { clearTimeout(fsHide); $('viewport').style.cursor = ''; $('fsbar').classList.remove('show'); }
@@ -310,7 +313,6 @@
     V.syncMedia(T, true); V.drawFrame(cx, T); drawOverlay(); updateTime(); followPlayhead(); if ((selClip() && Object.keys(selClip().kf || {}).length) || sel === 'camera') refreshInspectorValues(); requestAnimationFrame(tick);
   }
   $('play').onclick = play; $('tostart').onclick = () => { pause(); seek(0); }; $('toend').onclick = () => { pause(); seek(V.endTime()); };
-  $('stepf').onclick = () => { pause(); seek(T + 1 / P().fps); }; $('stepb').onclick = () => { pause(); seek(T - 1 / P().fps); };
   $('loop').onclick = () => { loop = !loop; $('loop').classList.toggle('on', loop); };
 
   // ---------- adding things ----------

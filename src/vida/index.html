@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261219p">
+<link rel="stylesheet" href="style.css?v=20261220e">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('mango')&&q.get('from')&&window.opener){document.documentElement.classList.add('mango');var l=document.createElement('link');l.rel='stylesheet';l.href='mango-theme.css?v=20261220d';document.head.appendChild(l);}}catch(e){}})();</script>
 <link rel="stylesheet" href="../ui-motion.css?v=20261219p">
 <link rel="stylesheet" href="radii-collab.css?v=20261219p">
@@ -43,20 +43,17 @@
         <div id="fsbar" aria-label="Full screen controls"><button class="ib" id="fsplay" title="Play or pause (Space)"></button><span id="fstime">00:00.00</span><input type="range" id="fsseek" min="0" max="1" step="0.01" value="0" aria-label="Where you are in the video"><span id="fstotal">00:00.00</span><button class="ib" id="fsexit" title="Leave full screen (Esc)"></button></div></div>
       <div id="transport">
         <button class="ib" id="tostart" title="Go to start (Home)" data-i="start"></button>
-        <button class="ib" id="stepb" title="Back one frame (Left)" data-i="stepb"></button>
         <button class="ib play" id="play" title="Play or pause (Space)" data-i="play"></button>
-        <button class="ib" id="stepf" title="Forward one frame (Right)" data-i="stepf"></button>
         <button class="ib" id="toend" title="Go to end (End)" data-i="end"></button>
         <span id="time">00:00.00</span><span class="dim" id="total">/ 00:00.00</span>
         <div class="sp"></div>
         <button class="ib" id="loop" title="Loop playback" data-i="loop"></button>
-        <button class="ib" id="vfull" title="Watch the video full screen (Shift+F)" data-i="fullscreen"></button>
-        <button class="ib" id="vhand" title="Hand tool: drag to move around (H). The middle mouse button or the empty area around the picture also moves it, and the wheel or a two finger swipe too" data-i="hand"></button>
-        <button class="ib" id="vsel" title="Zoom to the picked clip (F)" data-i="target"></button>
-        <button class="ib" id="vactual" title="Actual size, one video pixel per screen pixel (1)" data-i="actual"></button>
-        <button class="ib" id="vzoomout" title="Zoom the preview out (-). Ctrl and the wheel zoom to the pointer" data-i="zoomout"></button>
-        <span id="vzoom" title="Click to fit the whole picture (0)">Fit</span>
-        <button class="ib" id="vzoomin" title="Zoom the preview in (+)" data-i="zoomin"></button>
+        <div class="zgroup">
+          <button class="ib" id="vzoomout" title="Zoom the preview out (-). Ctrl and the wheel zoom to the pointer" data-i="zoomout"></button>
+          <span id="vzoom" title="Click to fit the whole picture (0)">Fit</span>
+          <button class="ib" id="vzoomin" title="Zoom the preview in (+)" data-i="zoomin"></button>
+        </div>
+        <button class="ib" id="vfull" title="Full screen (Shift+F)" aria-label="Full screen" data-i="fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
     </section>
     <aside id="right" class="panel"><div id="rbody"></div></aside>
@@ -110,7 +107,7 @@
 <script src="games6.js?v=20261219p"></script>
 <script src="volley.js?v=20261219p"></script>
 <script src="games.js?v=20261219p"></script>
-<script src="app.js?v=20261219p"></script>
+<script src="app.js?v=20261220e"></script>
 <script src="hub.js?v=20261219p"></script>
 <script src="mango.js?v=20261220b"></script>
 <script src="radii-collab.js?v=20261219p"></script>
