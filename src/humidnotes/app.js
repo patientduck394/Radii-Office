@@ -8,7 +8,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- Vadivam icons ----------
-  const NAMES = { note: 'sticky-note', book: 'notebook', pin: 'pin', trash: 'trash', search: 'search', plus: 'plus', theme: 'palette', down: 'download', up: 'upload', eye: 'eye', edit: 'pencil', split: 'split', back: 'arrow-left', more: 'ellipsis', style: 'sparkles', copy: 'copy', print: 'printer', x: 'x', check: 'check', restore: 'undo', menu: 'menu', list: 'list', quote: 'quote', code: 'code', head: 'type', italic: 'italic', vol: 'volume-2', voloff: 'volume', max: 'maximize', min: 'minimize', outline: 'list-checks', bot: 'bot', folder: 'folder', file: 'sticky-note', tag: 'tag', gear: 'settings', hash: 'hash', chev: 'arrow-down' };
+  const NAMES = { note: 'sticky-note', book: 'notebook', pin: 'pin', trash: 'trash', search: 'search', plus: 'plus', theme: 'palette', down: 'download', up: 'upload', eye: 'eye', edit: 'pencil', visual: 'wand', split: 'split', back: 'arrow-left', more: 'ellipsis', style: 'sparkles', copy: 'copy', print: 'printer', x: 'x', check: 'check', restore: 'undo', menu: 'menu', list: 'list', quote: 'quote', code: 'code', head: 'type', italic: 'italic', vol: 'volume-2', voloff: 'volume', max: 'maximize', min: 'minimize', outline: 'list-checks', bot: 'bot', folder: 'folder', file: 'sticky-note', tag: 'tag', gear: 'settings', hash: 'hash', chev: 'arrow-down' };
   const ico = (n, s = 18) => {
     const set = window.PHV_ALL || {}, inner = set[NAMES[n]] || '';
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
@@ -197,6 +197,34 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
       if (tok === viewTok) { box.replaceChildren(out); out.querySelectorAll('.kd-tick').forEach((t) => { t.tabIndex = 0; }); try { window.HNKeydown.fix(out); } catch (e) { /* colors stay */ } }
     } catch (e) { if (tok === viewTok) box.innerHTML = '<pre style="white-space:pre-wrap">' + esc(n.body) + '</pre>'; }
   }
+
+  // ---------- visual editing: the formatted note is the editing surface (Keydown's own live editor), and what you do is written back as Keydown text ----------
+  let visT = 0;
+  async function drawVis(focus) {
+    const n = note(S.ui.sel), box = $('#vis'); if (!n || !box) return;
+    try {
+      const K = await window.HNKeydown.engine(); if (!box.isConnected || note(S.ui.sel) !== n) return;
+      if (n.trashed) { box.replaceChildren(await window.HNKeydown.render(n.body)); return; }
+      K.editor(box, { value: n.body, delay: 300, spellcheck: false, onChange: (t) => {
+        if (note(S.ui.sel) !== n || t === n.body) return;
+        n.body = t; touch(n); count(); clearTimeout(visT); visT = setTimeout(() => { drawList(); if (obs()) drawRside(); }, 500);
+      } });
+      box.querySelectorAll('.kd-tick').forEach((t) => { t.tabIndex = 0; });
+      try { window.HNKeydown.fix(box); } catch (e) { /* colors stay */ }
+      if (focus) box.focus();
+    } catch (e) { box.textContent = n.body; }
+  }
+  // the toolbar in visual mode works on the selection in the formatted note
+  function visFormat(k) {
+    const box = $('#vis'); if (!box) return; const sl = window.getSelection(); if (!(sl.rangeCount && box.contains(sl.anchorNode))) box.focus();
+    const ex = (c, v) => document.execCommand(c, false, v);
+    if (k === 'b') ex('bold'); else if (k === 'i') ex('italic');
+    else if (k === 'h1') { const cur = (document.queryCommandValue('formatBlock') || '').toLowerCase(); ex('formatBlock', cur === 'h2' ? 'div' : 'h2'); }
+    else if (k === 'ul') ex('insertUnorderedList');
+    else if (k === 'quote') { const cur = (document.queryCommandValue('formatBlock') || '').toLowerCase(); ex('formatBlock', cur === 'blockquote' ? 'div' : 'blockquote'); }
+    else if (k === 'code') { const sel = String(window.getSelection() || ''); if (sel) ex('insertHTML', '<code>' + esc(sel) + '</code>'); }
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  }
   const words = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
   function drawPage(focus) {
     const n = note(S.ui.sel), ed = $('#ed');
@@ -204,14 +232,14 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     const tr = n.trashed, m = S.ui.mode;
     const bt = (f, label, inner) => '<button data-f="' + f + '" title="' + label + '" aria-label="' + label + '">' + inner + '</button>';
     ed.innerHTML = (obs() ? tabsHtml() : '') + '<div class="phead"><button class="ib back" data-a="tolist" aria-label="Notes">' + ico('back') + '</button><input class="title" id="title" type="text" placeholder="Untitled" maxlength="120" value="' + esc(n.title) + '" aria-label="Title"' + (tr ? ' disabled' : '') + '>' +
-      '<div class="seg" role="group" aria-label="View"><button data-m="edit" class="' + (m === 'edit' ? 'on' : '') + '" title="Write" aria-label="Write">' + ico('edit', 16) + '</button><button data-m="split" class="' + (m === 'split' ? 'on' : '') + '" title="Write and read" aria-label="Write and read">' + ico('split', 16) + '</button><button data-m="view" class="' + (m === 'view' ? 'on' : '') + '" title="Read" aria-label="Read">' + ico('eye', 16) + '</button></div>' +
+      '<div class="seg" role="group" aria-label="View"><button data-m="edit" class="' + (m === 'edit' ? 'on' : '') + '" title="Write" aria-label="Write">' + ico('edit', 16) + '</button><button data-m="split" class="' + (m === 'split' ? 'on' : '') + '" title="Write and read" aria-label="Write and read">' + ico('split', 16) + '</button><button data-m="view" class="' + (m === 'view' ? 'on' : '') + '" title="Read" aria-label="Read">' + ico('eye', 16) + '</button><button data-m="visual" class="' + (m === 'visual' ? 'on' : '') + '" title="Visual: edit the formatted note directly" aria-label="Visual editing">' + ico('visual', 16) + '</button></div>' +
       '<button class="ib" data-a="focus" title="Focus mode" aria-label="Focus mode">' + ico(document.body.classList.contains('focus') ? 'min' : 'max') + '</button>' + (tr ? '<button class="btn sm solid" data-a="restore"><span class="ico">' + ico('restore', 15) + '</span>Restore</button><button class="btn sm warn" data-a="purge">Delete forever</button>' : '<button class="ib' + (n.pinned ? ' on' : '') + '" data-a="pin" title="Pin" aria-label="Pin">' + ico('pin') + '</button><button class="ib" data-a="more" aria-label="More">' + ico('more') + '</button>') + '</div>' +
       '<div class="info"><select id="nbsel" aria-label="Notebook"' + (tr ? ' disabled' : '') + '>' + S.notebooks.map((b) => '<option value="' + b.id + '"' + (b.id === n.nb ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('') + '</select><div class="chips">' + n.tags.map((t) => '<span class="chip">' + esc(t) + (tr ? '' : '<button data-rt="' + esc(t) + '" aria-label="Remove tag">' + ico('x', 12) + '</button>') + '</span>').join('') + (tr ? '' : '<input class="addtag" id="tagin" type="text" placeholder="+ tag" maxlength="24" aria-label="Add tag">') + '</div></div>' +
-      (tr ? '' : '<div class="bar" role="toolbar" aria-label="Formatting">' + bt('h1', 'Heading', ico('head', 16)) + bt('b', 'Bold (Ctrl+B)', '<b>B</b>') + bt('i', 'Italic (Ctrl+I)', ico('italic', 16)) + bt('code', 'Code', ico('code', 16)) + '<span class="gap"></span>' + bt('ul', 'Bullet list', ico('list', 16)) + bt('quote', 'Quote', ico('quote', 16)) + bt('sub', 'Subtext', '-#') + '<span class="gap"></span><button data-f="style" data-keep title="Highlights and chips">' + ico('style', 16) + 'Style</button><button data-f="outline" data-keep title="Jump to a heading">' + ico('outline', 16) + 'Outline</button></div>') +
-      '<div class="panes" data-mode="' + m + '"><div class="src"><div class="wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="body" spellcheck="false" placeholder="Write in Keydown..." aria-label="Note"' + (tr ? ' readonly' : '') + '>' + esc(n.body) + '</textarea></div></div><div class="read"><div id="read" class="dim">Loading...</div></div></div>' +
+      (tr ? '' : '<div class="bar" role="toolbar" aria-label="Formatting">' + bt('h1', 'Heading', ico('head', 16)) + bt('b', 'Bold (Ctrl+B)', '<b>B</b>') + bt('i', 'Italic (Ctrl+I)', ico('italic', 16)) + bt('code', 'Code', ico('code', 16)) + '<span class="gap"></span>' + bt('ul', 'Bullet list', ico('list', 16)) + bt('quote', 'Quote', ico('quote', 16)) + (m === 'visual' ? '' : bt('sub', 'Subtext', '-#') + '<span class="gap"></span><button data-f="style" data-keep title="Highlights and chips">' + ico('style', 16) + 'Style</button><button data-f="outline" data-keep title="Jump to a heading">' + ico('outline', 16) + 'Outline</button>') + '</div>') +
+      '<div class="panes" data-mode="' + m + '"><div class="src"><div class="wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="body" spellcheck="false" placeholder="Write in Keydown..." aria-label="Note"' + (tr ? ' readonly' : '') + '>' + esc(n.body) + '</textarea></div></div><div class="read">' + (m === 'visual' ? '<div id="vis" class="kd-out" role="textbox" aria-multiline="true" aria-label="Note, visual editing"></div>' : '<div id="read" class="dim">Loading...</div>') + '</div></div>' +
       '<div class="status"><span id="wc"></span><span class="sp"></span><span id="saved"></span><span>Edited ' + ago(n.updated) + '</span></div>';
-    count(); paintHl(); drawRead(); drawRside();
-    if (focus && !tr) $('#body').focus();
+    count(); drawRside();
+    if (m === 'visual') drawVis(focus); else { paintHl(); drawRead(); if (focus && !tr) $('#body').focus(); }
   }
   const count = () => { const n = note(S.ui.sel), w = $('#wc'); if (n && w) w.textContent = words(n.body) + ' words, ' + n.body.length + ' characters'; };
   const drawAll = () => { applyLayout(); drawShelf(); drawList(); drawPage(); drawRside(); };
@@ -371,7 +399,10 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     touch(n); paintHl(); count();
   }
   document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('#read .kd-tick'); if (t) { e.preventDefault(); flipTask(t); } });
-  document.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && e.target.classList && e.target.classList.contains('kd-tick') && e.target.closest('#read')) { e.preventDefault(); flipTask(e.target); } });
+  // in visual mode the box is part of the editable note: flip it and let the editor write the change back
+  function flipVisTick(t) { const item = t.parentElement, on = !item.classList.contains('done'); item.classList.toggle('done', on); t.setAttribute('aria-checked', String(on)); const box = $('#vis'); if (box) box.dispatchEvent(new Event('input', { bubbles: true })); }
+  document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('#vis .kd-tick'); if (t) { e.preventDefault(); flipVisTick(t); } });
+  document.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && e.target.classList && e.target.classList.contains('kd-tick') && e.target.closest('#read')) { e.preventDefault(); flipTask(e.target); } else if ((e.key === ' ' || e.key === 'Enter') && e.target.classList && e.target.classList.contains('kd-tick') && e.target.closest('#vis')) { e.preventDefault(); flipVisTick(e.target); } });
 
   function trashNote(n) { n.trashed = Date.now(); n.pinned = false; S.ui.tabs = S.ui.tabs.filter((id) => id !== n.id); touch(n); const r = visible(); S.ui.sel = r[0] ? r[0].id : ''; drawAll(); pane('list'); toast('Moved to Trash'); sfx('trash'); }
   function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
@@ -508,7 +539,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     const c = t.closest('[data-n]'); if (c) { S.ui.sel = c.dataset.n; save(); drawList(); drawPage(); pane('ed'); return; }
     const m = t.closest('[data-m]'); if (m) { S.ui.mode = m.dataset.m; save(); drawPage(); return; }
     const rt = t.closest('[data-rt]'); if (rt) { const n = note(S.ui.sel); n.tags = n.tags.filter((x) => x !== rt.dataset.rt); touch(n); drawAll(); return; }
-    const f = t.closest('[data-f]'); if (f) { const ta = $('#body'); if (!ta) return; const k = f.dataset.f; if (k === 'style') { stylePicker(f); return; } if (k === 'outline') { outline(f); return; } if (k === 'b') wrap(ta, '**', '**', 'bold'); else if (k === 'i') wrap(ta, '*', '*', 'italic'); else if (k === 'code') wrap(ta, '`', '`', 'code'); else if (k === 'h1') linePre(ta, '## '); else if (k === 'ul') linePre(ta, '* '); else if (k === 'quote') linePre(ta, '> '); else if (k === 'sub') linePre(ta, '-# '); return; }
+    const f = t.closest('[data-f]'); if (f) { if (S.ui.mode === 'visual') { visFormat(f.dataset.f); return; } const ta = $('#body'); if (!ta) return; const k = f.dataset.f; if (k === 'style') { stylePicker(f); return; } if (k === 'outline') { outline(f); return; } if (k === 'b') wrap(ta, '**', '**', 'bold'); else if (k === 'i') wrap(ta, '*', '*', 'italic'); else if (k === 'code') wrap(ta, '`', '`', 'code'); else if (k === 'h1') linePre(ta, '## '); else if (k === 'ul') linePre(ta, '* '); else if (k === 'quote') linePre(ta, '> '); else if (k === 'sub') linePre(ta, '-# '); return; }
     const a = t.closest('[data-a]'); if (!a || a.closest('.pop')) return;
     const act = a.dataset.a, n = note(S.ui.sel);
     if (act === 'newnb') ask('New notebook', '', (name) => { const b = { id: uid(), name, color: SHELF[S.notebooks.length % SHELF.length] }; S.notebooks.push(b); S.ui.view = 'nb:' + b.id; save(); drawAll(); });
@@ -526,7 +557,7 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
       if (x === 'dup') { const c2 = Object.assign({}, n, { id: uid(), title: (n.title || titleOf(n)) + ' copy', tags: n.tags.slice(), created: Date.now(), updated: Date.now(), pinned: false }); S.notes.unshift(c2); S.ui.sel = c2.id; save(); drawAll(); }
       else if (x === 'exp') download(fname(n) + '.kd', n.body);
       else if (x === 'cp') { try { navigator.clipboard.writeText(n.body); toast('Copied'); } catch (er) { toast('Copy failed'); } }
-      else if (x === 'prt') { if (S.ui.mode === 'edit') { S.ui.mode = 'split'; drawPage(); } setTimeout(() => print(), 450); }
+      else if (x === 'prt') { if (S.ui.mode === 'edit' || S.ui.mode === 'visual') { S.ui.mode = 'split'; drawPage(); } setTimeout(() => print(), 450); }
       else if (x === 'del') trashNote(n);
     }, 250);
   });

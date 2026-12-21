@@ -32,7 +32,7 @@
     if (engine) return engine;
     engine = new Promise(function (ok, no) {
       window.__KeydownNoAuto = true;
-      var s = document.createElement('script'); s.src = window.HN_ENGINE || '/Keydown.js?v=20261220q';
+      var s = document.createElement('script'); s.src = window.HN_ENGINE || '/Keydown.js?v=20261220r';
       s.onload = function () { window.Keydown ? ok(window.Keydown) : no(new Error('no engine')); };
       s.onerror = function () { engine = null; no(new Error('offline')); };
       document.head.appendChild(s);
@@ -105,6 +105,7 @@
   }
   window.HNKeydown = {
     fix: fix,
+    engine: function () { return load(); },
     render: function (text) {
       return load().then(function (K) {
         var doc = new DOMParser().parseFromString('<!doctype html><body>' + K.render(String(text)), 'text/html');

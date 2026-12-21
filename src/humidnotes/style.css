@@ -79,7 +79,10 @@ button { cursor: pointer; }
 .bar button:hover { background: var(--wash); color: var(--ink); }
 .bar .gap { width: 1px; height: 18px; background: var(--rule); margin: 0 5px; }
 .panes { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; }
-.panes[data-mode=edit], .panes[data-mode=view] { grid-template-columns: 1fr; }
+.panes[data-mode=edit], .panes[data-mode=view], .panes[data-mode=visual] { grid-template-columns: 1fr; }
+.panes[data-mode=visual] .src { display: none; }
+.read #vis { outline: none; min-height: 60vh; caret-color: var(--hi); }
+.read #vis:focus-visible { outline: none; }
 .panes[data-mode=edit] .read, .panes[data-mode=view] .src { display: none; }
 .src, .read { min-width: 0; min-height: 0; overflow: auto; }
 .src { border-right: 1px solid var(--rule); }
