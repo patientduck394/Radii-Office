@@ -107,7 +107,7 @@
   Object.assign(V.PROPS, { cx: { label: 'Move X', def: 0, step: 1 }, cy: { label: 'Move Y', def: 0, step: 1 }, cz: { label: 'Zoom', def: 1, step: 0.01 }, cr: { label: 'Rotation', def: 0, step: 0.5 }, cb: { label: 'Brightness', def: 1, step: 0.01 }, cc: { label: 'Contrast', def: 1, step: 0.01 }, cs: { label: 'Saturation', def: 1, step: 0.01 }, cbl: { label: 'Blur', def: 0, step: 0.5 }, ch: { label: 'Hue turn', def: 0, step: 1 } });
   // the Media numbers (speed, sound filters, volume, corners) live on the clip itself; a filter that is off counts as the far end of its range
   Object.assign(V.PROPS, { speed: { label: 'Speed', def: 1, step: 0.05 }, hp: { label: 'High-pass', def: 20, step: 1, log: true }, lp: { label: 'Low-pass', def: 20000, step: 1, log: true }, vol: { label: 'Volume', def: 1, step: 0.05 }, round: { label: 'Corners', def: 0, step: 1 } });
-  V.MEDIA = { speed: (c) => c.speed || 1, hp: (c) => c.hp || V.FILTER_MIN, lp: (c) => c.lp || V.FILTER_MAX, vol: (c) => (c.vol == null ? 1 : c.vol), round: (c) => c.round || 0 };
+  V.MEDIA = { speed: (c) => (c.speed == null ? 1 : c.speed), hp: (c) => c.hp || V.FILTER_MIN, lp: (c) => c.lp || V.FILTER_MAX, vol: (c) => (c.vol == null ? 1 : c.vol), round: (c) => c.round || 0 };
   V.base = (clip, prop) => (V.MEDIA[prop] ? V.MEDIA[prop](clip) : (prop === 'w' || prop === 'h') && clip.shape ? clip.shape[prop] : clip.p[prop] != null ? clip.p[prop] : V.PROPS[prop].def);
   V.kfList = (clip, prop) => (clip.kf && clip.kf[prop]) || [];
   // value of a property at clip-local time tl: between the two keyframes around it, shaped by the easing of the earlier key
@@ -124,7 +124,7 @@
     return last.v;
   };
   // where in the file a clip is at clip-local time tl. With Speed keyframes the speed changes along the way, so it is added up in small steps
-  V.speedAt = (clip, tl) => Math.min(8, Math.max(0.1, V.valueAt(clip, 'speed', tl) || 1));
+  V.speedAt = (clip, tl) => { const v = V.valueAt(clip, 'speed', tl); return isFinite(v) ? Math.min(8, Math.max(0, v)) : 1; };   // 0 holds one frame still
   const travel = new WeakMap(), STEP = 1 / 60;
   V.srcTime = (clip, tl) => {
     const ks = V.kfList(clip, 'speed'), at = clip.in || 0;

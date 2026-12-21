@@ -118,7 +118,13 @@
     const axis = h === 'w' || h === 'e' ? 'x' : 'y', a = b.rot * Math.PI / 180, ux = axis === 'x' ? Math.cos(a) : -Math.sin(a), uy = axis === 'x' ? Math.sin(a) : Math.cos(a);
     return { kind: 'sxy', c: c, axis: axis, d0: Math.abs((px - b.x) * ux + (py - b.y) * uy), s0: V.valueAt(c, axis === 'x' ? 'sx' : 'sy', T - c.start) };
   }
-  function setProp(c, prop, v) { const tl = clamp(T - c.start, 0, c.dur); if (autoKey || V.kfList(c, prop).length) V.setKey(c, prop, tl, v); else if (prop === 'speed') { c.dur = c.dur * c.speed / v; c.speed = v; } else if (prop === 'hp') c.hp = v <= V.FILTER_MIN ? 0 : v; else if (prop === 'lp') c.lp = v >= V.FILTER_MAX ? 0 : v; else if (prop === 'vol' || prop === 'round') c[prop] = v; else if ((prop === 'w' || prop === 'h') && c.shape) c.shape[prop] = Math.max(2, v); else c.p[prop] = v; }
+  // a new speed stretches or shrinks the clip so it shows the same piece of film. At 0 (a frozen frame) there is no such length, so it goes back to the length at normal speed
+  function setSpeed(c, v) {
+    if (v === c.speed) return;
+    if (c.speed > 0) c.film = c.dur * c.speed;
+    const film = c.film || c.dur; c.dur = v > 0 ? film / v : film; c.speed = v;
+  }
+  function setProp(c, prop, v) { const tl = clamp(T - c.start, 0, c.dur); if (autoKey || V.kfList(c, prop).length) V.setKey(c, prop, tl, v); else if (prop === 'speed') setSpeed(c, v); else if (prop === 'hp') c.hp = v <= V.FILTER_MIN ? 0 : v; else if (prop === 'lp') c.lp = v >= V.FILTER_MAX ? 0 : v; else if (prop === 'vol' || prop === 'round') c[prop] = v; else if ((prop === 'w' || prop === 'h') && c.shape) c.shape[prop] = Math.max(2, v); else c.p[prop] = v; }
   // ---------- full screen: just the picture on black, with a small bar that hides itself ----------
   let fsHide = 0;
   const fsShow = () => { const b = $('fsbar'); b.classList.add('show'); $('viewport').style.cursor = ''; clearTimeout(fsHide); fsHide = setTimeout(() => { if (playing) { b.classList.remove('show'); $('viewport').style.cursor = 'none'; } }, 2500); };
@@ -571,8 +577,8 @@
     const o = { start: c.start, dur: c.dur, in: c.in, track: c.track }, x0 = e.clientX, y0 = e.clientY, a = V.assets[c.asset], maxSrc = a && c.type !== 'image' ? (a.dur || 1e9) : 1e9; let moved = false;
     const mv = (ev) => {
       moved = true; const dt = (ev.clientX - x0) / pps;
-      if (edge === 'l') { let ns = snapTime(o.start + dt, c.id); let delta = ns - o.start; delta = clamp(delta, -o.start, o.dur - 0.1); if (c.type === 'video' || c.type === 'audio') delta = Math.max(delta, -o.in / c.speed); c.start = o.start + delta; c.dur = o.dur - delta; c.in = V.srcTime({ in: o.in, speed: c.speed, kf: c.kf }, delta); }
-      else if (edge === 'r') { let ne = snapTime(o.start + o.dur + dt, c.id); let nd = Math.max(0.1, ne - o.start); if (c.type === 'video' || c.type === 'audio') nd = Math.min(nd, (maxSrc - o.in) / ((V.srcTime(c, o.dur) - c.in) / o.dur || c.speed)); c.dur = nd; }
+      if (edge === 'l') { let ns = snapTime(o.start + dt, c.id); let delta = ns - o.start; delta = clamp(delta, -o.start, o.dur - 0.1); if (c.type === 'video' || c.type === 'audio') delta = c.speed > 0 ? Math.max(delta, -o.in / c.speed) : delta; c.start = o.start + delta; c.dur = o.dur - delta; c.in = V.srcTime({ in: o.in, speed: c.speed, kf: c.kf }, delta); }
+      else if (edge === 'r') { let ne = snapTime(o.start + o.dur + dt, c.id); let nd = Math.max(0.1, ne - o.start); if (c.type === 'video' || c.type === 'audio') { const rate = (V.srcTime(c, o.dur) - c.in) / o.dur; if (rate > 0) nd = Math.min(nd, (maxSrc - o.in) / rate); }; c.dur = nd; }
       else { let ns = Math.max(0, o.start + dt); const s1 = snapTime(ns, c.id), s2 = snapTime(ns + o.dur, c.id) - o.dur; ns = Math.abs(s1 - ns) <= Math.abs(s2 - ns) ? s1 : s2; c.start = Math.max(0, ns); const rows = tracksEl.getBoundingClientRect(); const ti = clamp(Math.floor((ev.clientY - rows.top) / ROWH), 0, P().tracks.length - 1); if (!P().tracks[ti].locked) c.track = ti; }
       buildTimeline(); updateTime(); requestRender();
     };
@@ -641,7 +647,7 @@
     const put = (v) => { setProp(c, prop, v); if (prop === 'speed') buildTimeline(); touchC(); setDiamond(); refreshKeyList(); };
     const update = () => { const v = V.valueAt(c, prop, now()); sl.value = log ? lg(v) : v; show(v); setDiamond(); };
     sl = log ? sld(0, 0, 1, 0.005, (t) => { const v = hz(t); put(v); show(v); }) : sld(0, o.lo, o.hi, def.step, (x) => { put(x); show(x); });
-    if (log) { n = el('input'); n.type = 'text'; n.readOnly = true; } else if (o.box) n = num(0, (x) => { const v = clamp(x, o.min, o.max); put(v); sl.value = v; }, { step: def.step });
+    if (log) { n = el('input'); n.type = 'text'; n.readOnly = true; } else if (o.box) n = num(0, (x) => { let v = clamp(x, o.min, o.max); if (prop === 'speed' && v > 0) v = Math.max(0.05, v); put(v); sl.value = v; }, { step: def.step });
     gbtn.title = 'Easing graph between these two keyframes'; gbtn.onclick = () => { const g = segAt(c, prop, now()); if (g) easeDialog(c, prop, g.a); };
     diamond.title = 'Keyframe: ' + def.label + ' at the playhead';
     diamond.onclick = () => { const t = now(), ex = V.keyAt(c, prop, t); if (ex) V.delKey(c, prop, ex); else V.setKey(c, prop, t, V.valueAt(c, prop, t)); update(); touchC(); buildTimeline(); refreshKeyList(); };
@@ -702,7 +708,7 @@
     }
     // type-specific
     if (c.type === 'text') textSection(c); else if (c.type === 'shape') shapeSection(c); else if (c.type === 'solid') { const s = sec('Color'); const i = el('input'); i.type = 'color'; i.value = c.color || '#22d3ee'; i.oninput = () => { c.color = i.value; touchC(); }; s.appendChild(fr('Fill', i)); rbody.appendChild(s); }
-    else { const s = sec(c.type === 'audio' ? 'Sound' : 'Media'); s.appendChild(mediaRow(c, 'speed', { lo: 0.25, hi: 4, box: true, min: 0.1, max: 8 }));
+    else { const s = sec(c.type === 'audio' ? 'Sound' : 'Media'); s.appendChild(mediaRow(c, 'speed', { lo: 0, hi: 4, box: true, min: 0, max: 8 }));
       // high-pass (cuts the low rumble) and low-pass (cuts the hiss and the highs); the slider is spaced by pitch, so the middle feels even
       if (c.type !== 'image') { s.appendChild(mediaRow(c, 'hp', {})); s.appendChild(mediaRow(c, 'lp', {})); s.appendChild(mediaRow(c, 'vol', { lo: 0, hi: 2, box: true, min: 0, max: 2 })); }
       if (c.type !== 'audio') s.appendChild(mediaRow(c, 'round', { lo: 0, hi: 300 }));

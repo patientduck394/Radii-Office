@@ -47,6 +47,7 @@
   function syncSound(clip, a, on, playing, want, vol, speed, tl) {
     if (!V.actx || !a || !a.blob) return false;
     if (!on || !playing) { stopVoice(clip.id); return bufs[a.id] !== 'failed'; }
+    if (speed < 0.0625) { stopVoice(clip.id); return true; }   // a frozen frame makes no sound
     const buf = bufferOf(a); if (!buf) return bufs[a.id] === 'loading';   // still decoding: quiet for a moment
     let g = gains[clip.id]; if (!g) { g = V.actx.createGain(); gains[clip.id] = g; }
     chain(clip, g); setFilter(clip, tl); g.gain.value = vol;
@@ -296,6 +297,10 @@
       const tl = T - clip.start, want = V.srcTime(clip, tl), g = gains[clip.id], sp = V.speedAt(clip, tl);
       const vol = muted ? 0 : clamp(V.valueAt(clip, 'vol', tl), 0, 2) * Math.min(clip.fadeIn > 0 ? clamp((T - clip.start) / clip.fadeIn, 0, 1) : 1, clip.fadeOut > 0 ? clamp((clip.start + clip.dur - T) / clip.fadeOut, 0, 1) : 1);
       if (g) { g.gain.value = vol; chain(clip, g); setFilter(clip, tl); } else e.volume = clamp(vol, 0, 1);
+      if (sp < 0.0625) {   // frozen (or too slow for the browser to play): hold the player and move it to the right frame by hand, without sound
+        if (g) g.gain.value = 0; else e.volume = 0;
+        if (!e.paused) e.pause(); if (Math.abs((e.currentTime || 0) - want) > 0.02 && !e.seeking) e.currentTime = want; return;
+      }
       if (Math.abs(e.playbackRate - sp) > 0.005) e.playbackRate = sp;
       if (playing) { if (Math.abs((e.currentTime || 0) - want) > 0.25) e.currentTime = want; if (e.paused) e.play().catch(() => { }); }
       else { if (!e.paused) e.pause(); if (Math.abs((e.currentTime || 0) - want) > 0.02 && !e.seeking) e.currentTime = want; }
