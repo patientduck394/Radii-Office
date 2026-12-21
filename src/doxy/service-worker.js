@@ -32,7 +32,7 @@ var WRITEOUT_SHELL = [
   'collab-kd.js?v=20261219p',
   'manifest.json',
   'latex.js?v=20261219p',
-  'keydown-doc.js?v=20261220s',
+  'keydown-doc.js?v=20261220t',
   'keydown-next.js?v=20261219p',
   'radii-table.js?v=20261220s',
   'favicon.svg',

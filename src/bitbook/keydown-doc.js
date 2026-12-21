@@ -604,12 +604,12 @@
                     if (!l.trim()) { let k = j + 1; while (k < lines.length && !lines[k].trim()) k++; if (body.length && k < lines.length && /^( {2}|\t)/.test(lines[k])) { body.push(''); continue; } break; }
                     const lead = /^( {2,}|\t|\|(?![^\n]*\|\s*(\{[a-z]+\})?$))/.exec(l);
                     if (!lead) break;
-                    if (!pad) pad = lead[0].length;
+                    if (!pad) pad = lead[0].charAt(0) !== ' ' ? 1 : lead[0].length >= 4 ? 4 : 2;   // one level is 2 or 4 spaces (or a tab or |)
                     body.push(l.slice(Math.min(pad, lead[0].length)));
                 }
                 endList();
                 const open = m[1] === '-';
-                out.push('<details class="kd-foldout" data-kd-open="' + (open ? 1 : 0) + '"' + (open ? ' open' : '') + '><summary>' + inline(m[2], opts) + '</summary><div class="kd-foldout-body">' + (body.length ? textToHtml(body.join('\n'), opts) : '<div><br></div>') + '</div></details>');
+                out.push('<details class="kd-foldout" data-kd-open="' + (open ? 1 : 0) + '" data-kd-pad="' + (pad === 4 ? 4 : 2) + '"' + (open ? ' open' : '') + '><summary>' + inline(m[2], opts) + '</summary><div class="kd-foldout-body">' + (body.length ? textToHtml(body.join('\n'), opts) : '<div><br></div>') + '</div></details>');
                 i = j - 1;
                 continue;
             }
@@ -934,7 +934,7 @@
                 const head = el.querySelector(':scope > summary'), body = el.querySelector(':scope > .kd-foldout-body');
                 const title = head ? Array.from(head.childNodes).map(inlineText).join('').replace(/\u200b/g, '').replace(/\s*\n\s*/g, ' ').trim() : '';
                 lines.push((el.getAttribute('data-kd-open') === '1' ? '>-' : '>+') + ' ' + (title || 'More'));
-                if (body) htmlToText(body.innerHTML).replace(/\n+$/, '').split('\n').forEach((l) => lines.push(l ? '  ' + l : ''));
+                if (body) htmlToText(body.innerHTML).replace(/\n+$/, '').split('\n').forEach((l) => lines.push(l ? (el.getAttribute('data-kd-pad') === '4' ? '    ' : '  ') + l : ''));
                 return;
             }
             if (BLOCK.test(tag)) {
