@@ -233,7 +233,7 @@
         const paint = (cc) => {
           if (clip.type === 'text') drawText(cc, clip, st.ch); else if (clip.type === 'shape') drawShape(cc, clip, sz);
           else if (clip.type === 'solid') { cc.fillStyle = clip.color || '#22d3ee'; cc.fillRect(-P.w / 2, -P.h / 2, P.w, P.h); }
-          else { const e = V.mediaEl(clip); if (e && ((e.videoWidth || e.naturalWidth) > 0) && (clip.type === 'image' || e.readyState >= 2)) { cc.save(); const cp = V.cropOf(clip), iw = e.videoWidth || e.naturalWidth, ih = e.videoHeight || e.naturalHeight, rad = Math.max(0, V.valueAt(clip, 'round', T - clip.start));
+          else { const e = pictureOf(clip), held = e && e.tagName === 'CANVAS'; if (e && (held || (((e.videoWidth || e.naturalWidth) > 0) && (clip.type === 'image' || e.readyState >= 2)))) { cc.save(); const cp = V.cropOf(clip), iw = held ? e.width : e.videoWidth || e.naturalWidth, ih = held ? e.height : e.videoHeight || e.naturalHeight, rad = Math.max(0, V.valueAt(clip, 'round', T - clip.start));
             if (cp) {
               const dx = -sz.w / 2 + cp.l * sz.w, dy = -sz.h / 2 + cp.t * sz.h, dw = sz.w * (1 - cp.l - cp.r), dh = sz.h * (1 - cp.t - cp.b);
               if (V.cropEdit === clip.id && !V.exporting) { cc.save(); cc.globalAlpha *= 0.3; cc.drawImage(e, -sz.w / 2, -sz.h / 2, sz.w, sz.h); cc.restore(); }   // while you crop, the cut-away part stays visible but faded
@@ -281,7 +281,29 @@
   };
 
   // ---------- keeping the hidden players in step with the playhead ----------
+  // While a video jumps to another spot it has no picture for a moment, which showed as a dark flash (most with freeze frames). So the frame
+  // on screen is copied just before every jump, and drawn until the new one has arrived
+  const holds = {};   // clip id -> canvas; asset id -> the latest one, for a clip that has no frame of its own yet (just split off)
+  function jump(clip, e, t) {
+    if (clip.type === 'video' && !e.seeking && e.readyState >= 2 && e.videoWidth) {
+      const h = holds[clip.id] || (holds[clip.id] = document.createElement('canvas'));
+      if (h.width !== e.videoWidth || h.height !== e.videoHeight) { h.width = e.videoWidth; h.height = e.videoHeight; }
+      h.getContext('2d').drawImage(e, 0, 0); holds[clip.asset] = h;
+    }
+    e.currentTime = t;
+  }
+  // what to draw for a picture or video clip right now
+  function pictureOf(clip) {
+    const e = V.mediaEl(clip); if (!e || clip.type !== 'video') return e;
+    if (e.readyState >= 2 && !e.seeking) return e;
+    return holds[clip.id] || holds[clip.asset] || e;
+  }
   V.syncMedia = (T, playing) => {
+    // a video that starts soon is loaded and waiting at its first frame, so a cut does not flash either
+    V.proj.clips.forEach((clip) => {
+      if (clip.type !== 'video' || !(clip.start > T && clip.start - T < 2)) return;
+      const e = V.mediaEl(clip); if (e && !e.seeking && Math.abs((e.currentTime || 0) - clip.in) > 0.02) e.currentTime = clip.in;
+    });
     V.proj.clips.forEach((clip) => {
       if (clip.type !== 'video' && clip.type !== 'audio') return;
       const on = T >= clip.start && T < clip.start + clip.dur && !(clip.type === 'video' && V.proj.tracks[clip.track] && V.proj.tracks[clip.track].hidden);
@@ -299,11 +321,11 @@
       if (g) { g.gain.value = vol; chain(clip, g); setFilter(clip, tl); } else e.volume = clamp(vol, 0, 1);
       if (sp < 0.0625) {   // frozen (or too slow for the browser to play): hold the player and move it to the right frame by hand, without sound
         if (g) g.gain.value = 0; else e.volume = 0;
-        if (!e.paused) e.pause(); if (Math.abs((e.currentTime || 0) - want) > 0.02 && !e.seeking) e.currentTime = want; return;
+        if (!e.paused) e.pause(); if (Math.abs((e.currentTime || 0) - want) > 0.02 && !e.seeking) jump(clip, e, want); return;
       }
       if (Math.abs(e.playbackRate - sp) > 0.005) e.playbackRate = sp;
-      if (playing) { if (Math.abs((e.currentTime || 0) - want) > 0.25) e.currentTime = want; if (e.paused) e.play().catch(() => { }); }
-      else { if (!e.paused) e.pause(); if (Math.abs((e.currentTime || 0) - want) > 0.02 && !e.seeking) e.currentTime = want; }
+      if (playing) { if (Math.abs((e.currentTime || 0) - want) > 0.25) jump(clip, e, want); if (e.paused) e.play().catch(() => { }); }
+      else { if (!e.paused) e.pause(); if (Math.abs((e.currentTime || 0) - want) > 0.02 && !e.seeking) jump(clip, e, want); }
     });
   };
 })();
