@@ -319,17 +319,17 @@ body, .top, .shelf, .page, .src textarea { transition: background-color .35s eas
 .read ul.bulleted-list > li.kd-todo::before { content: none !important; display: none !important; }
 /* * an ink drop: a solid dot with a soft ring around it */
 .read ul.bulleted-list:not([class*=kd-bl-]) > li:not(.kd-todo)::before { background: radial-gradient(circle, var(--hi) 0 27%, color-mix(in srgb, var(--hi) 30%, transparent) 30% 50%, transparent 53%) !important; }
-/* - a pencil stroke: a short tilted line that fades out at the end */
-.read ul.kd-bl-dash > li:not(.kd-todo)::before { background: linear-gradient(90deg, var(--hi), color-mix(in srgb, var(--hi) 45%, transparent)) center / 86% .17em no-repeat !important; border-radius: 99px; transform: rotate(-7deg); }
-.read ul.kd-bl-dash > li:not(.kd-todo):hover::before { transform: rotate(-7deg) scaleX(1.25); }
-/* + a cross made of two strokes */
-.read ul.kd-bl-plus > li:not(.kd-todo)::before { background: linear-gradient(var(--hi), var(--hi)) center / 78% .17em no-repeat, linear-gradient(var(--hi), var(--hi)) center / .17em 78% no-repeat !important; }
-.read ul.kd-bl-plus > li:not(.kd-todo):hover::before { transform: rotate(90deg) scale(1.15); }
+/* - a short straight dash */
+.read ul.kd-bl-dash > li:not(.kd-todo)::before { background: linear-gradient(var(--hi), var(--hi)) center / 70% .16em no-repeat !important; }
+.read ul.kd-bl-dash > li:not(.kd-todo):hover::before { transform: scaleX(1.2); }
+/* + a plain cross */
+.read ul.kd-bl-plus > li:not(.kd-todo)::before { background: linear-gradient(var(--hi), var(--hi)) center / 70% .16em no-repeat, linear-gradient(var(--hi), var(--hi)) center / .16em 70% no-repeat !important; }
+.read ul.kd-bl-plus > li:not(.kd-todo):hover::before { transform: scale(1.2); }
 /* . an open dot, stamped twice so it looks drawn by hand */
 .read ul.kd-bl-ring > li:not(.kd-todo)::before { width: .62em !important; min-width: .62em !important; height: .62em; margin: 0 .78em 0 .27em !important; vertical-align: .02em; border: .15em solid var(--hi); border-radius: 50%; box-shadow: .1em .09em 0 -.02em color-mix(in srgb, var(--hi) 35%, transparent); }
-/* ~ a wave: a squiggle line */
-.read ul.kd-bl-diamond > li:not(.kd-todo)::before { background-color: var(--hi) !important; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 14c2.6-7 5.4-7 8 0s5.4 7 8 0l3-3' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 14c2.6-7 5.4-7 8 0s5.4 7 8 0l3-3' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
-/* = an arrow pointing the way */
-.read ul.kd-bl-arrow > li:not(.kd-todo)::before { background-color: var(--hi) !important; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12h16M13 5.5l6.5 6.5-6.5 6.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12h16M13 5.5l6.5 6.5-6.5 6.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
-.read ul.kd-bl-arrow > li:not(.kd-todo):hover::before { transform: translateX(.18em); }
+/* ~ a small solid diamond */
+.read ul.kd-bl-diamond > li:not(.kd-todo)::before { background: linear-gradient(var(--hi), var(--hi)) center / .44em .44em no-repeat !important; transform: rotate(45deg); vertical-align: -.24em; }
+/* = two straight lines, like an equals sign */
+.read ul.kd-bl-arrow > li:not(.kd-todo)::before { background: linear-gradient(var(--hi), var(--hi)) center 33% / 70% .14em no-repeat, linear-gradient(var(--hi), var(--hi)) center 67% / 70% .14em no-repeat !important; }
+.read ul.kd-bl-arrow > li:not(.kd-todo):hover::before { transform: scale(1.2); }
 @media print { .read ul.bulleted-list > li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
