@@ -326,9 +326,9 @@ body, .top, .shelf, .page, .src textarea { transition: background-color .35s eas
 .read ul.kd-bl-plus > li:not(.kd-todo)::before { background: linear-gradient(var(--hi), var(--hi)) center / 70% .16em no-repeat, linear-gradient(var(--hi), var(--hi)) center / .16em 70% no-repeat !important; }
 .read ul.kd-bl-plus > li:not(.kd-todo):hover::before { transform: scale(1.2); }
 /* . an open dot, stamped twice so it looks drawn by hand */
-.read ul.kd-bl-ring > li:not(.kd-todo)::before { width: .62em !important; min-width: .62em !important; height: .62em; margin: 0 .78em 0 .27em !important; vertical-align: .02em; border: .15em solid var(--hi); border-radius: 50%; box-shadow: .1em .09em 0 -.02em color-mix(in srgb, var(--hi) 35%, transparent); }
+.read ul.kd-bl-ring > li:not(.kd-todo)::before { width: .62em !important; min-width: .62em !important; height: .62em; margin: 0 .78em 0 .27em !important; vertical-align: -.09em; border: .15em solid var(--hi); border-radius: 50%; box-shadow: .1em .09em 0 -.02em color-mix(in srgb, var(--hi) 35%, transparent); }
 /* ~ a small solid diamond */
-.read ul.kd-bl-diamond > li:not(.kd-todo)::before { background: linear-gradient(var(--hi), var(--hi)) center / .44em .44em no-repeat !important; transform: rotate(45deg); vertical-align: -.24em; }
+.read ul.kd-bl-diamond > li:not(.kd-todo)::before { background: linear-gradient(var(--hi), var(--hi)) center / .44em .44em no-repeat !important; transform: rotate(45deg); vertical-align: -.14em !important; }
 /* = two straight lines, like an equals sign */
 .read ul.kd-bl-arrow > li:not(.kd-todo)::before { background: linear-gradient(var(--hi), var(--hi)) center 33% / 70% .14em no-repeat, linear-gradient(var(--hi), var(--hi)) center 67% / 70% .14em no-repeat !important; }
 .read ul.kd-bl-arrow > li:not(.kd-todo):hover::before { transform: scale(1.2); }
