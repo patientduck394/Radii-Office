@@ -197,7 +197,7 @@
   var cssP = null;
   function kdSheet() {
     if (cssP) return cssP; var KT = window.KDText, base = (KT && KT.ENGINE ? KT.ENGINE.replace(/\/waterflow\/keydown-engine\.js.*$/, '') : '');
-    cssP = new Promise(function (ok) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + '/keydown.css?v=20261220p'; l.onload = function () { ok(); }; l.onerror = function () { ok(); }; document.head.appendChild(l); setTimeout(ok, 4000); }); return cssP;
+    cssP = new Promise(function (ok) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + '/keydown.css?v=20261220q'; l.onload = function () { ok(); }; l.onerror = function () { ok(); }; document.head.appendChild(l); setTimeout(ok, 4000); }); return cssP;
   }
   /* The chip as the real CSS draws it: every element of the style is copied with the browser's own computed styles (and its ::before / ::after as real elements),
      text is made see-through (the chip's own text sits on top), and the result is turned into a picture. Nothing about the CSS is rewritten. */

@@ -51,8 +51,8 @@ const QUOTES = {
   doxy: { p: 'background: ' + mix('currentColor', 5) + '; border: 1px solid ' + mix('currentColor', 18) + '; border-left: 5px solid ' + mix('currentColor', 40) + '; border-radius: 8px; box-shadow: none; font-style: normal; padding: 10px 16px; margin: 1em 0;', q: 'background: ' + mix(QACC, 9) + '; border: 1px solid ' + mix(QACC, 35) + '; border-left: 5px solid ' + QACC + '; border-radius: 8px; box-shadow: none; padding: 10px 16px; margin: 1em 0;', w: 'background: ' + mix(QWARN, 11) + '; border: 1px solid ' + mix(QWARN, 40) + '; border-left: 5px solid ' + QWARN + '; border-radius: 8px; box-shadow: none; padding: 10px 16px; margin: 1em 0;' },
   // Notion-like callouts: soft rounded blocks with no lines
   amber: { p: 'background: ' + mix('currentColor', 6) + '; border: 0; border-radius: 6px; box-shadow: none; font-style: normal; padding: 10px 16px; margin: .9em 0;', q: 'background: ' + mix(QACC, 12) + '; border: 0; border-radius: 6px; box-shadow: none; padding: 10px 16px; margin: .9em 0;', w: 'background: ' + mix(QWARN, 14) + '; border: 0; border-radius: 6px; box-shadow: none; padding: 10px 16px; margin: .9em 0;' },
-  // notebook look: a serif italic quote with a big quote mark, a dashed edge for questions, a solid one for warnings
-  humidnotes: { p: RESET + " font-family: var(--serif, Georgia, serif); font-style: italic; border-left: 0; padding-left: 28px; position: relative;", q: RESET + ' border-left: 3px dashed ' + QACC + ';', w: RESET + ' border-left: 3px solid ' + QWARN + '; font-weight: 600;' },
+  // plain Markdown quotes: a simple bar on the left
+  humidnotes: { p: RESET + ' border-left: 4px solid ' + mix('currentColor', 30) + '; opacity: .92;', q: RESET + ' border-left: 4px solid ' + QACC + ';', w: RESET + ' border-left: 4px solid ' + QWARN + ';' },
   // chat look: a short rounded bar
   phosphor: { p: RESET + ' border-left: 4px solid ' + mix('currentColor', 30) + '; border-radius: 4px; padding-left: 12px; margin: .4em 0;', q: RESET + ' border-left: 4px solid ' + QACC + '; border-radius: 4px; padding-left: 12px; margin: .4em 0;', w: RESET + ' border-left: 4px solid ' + QWARN + '; border-radius: 4px; padding-left: 12px; margin: .4em 0;' },
   // wiki look: an indented, quiet quote; notices are boxed like a wiki message box
@@ -65,7 +65,6 @@ const QUOTES = {
 QUOTES.docs = QUOTES.opendb; QUOTES.lib = QUOTES.opendb;
 let QCSS = '\n/* quotes that look different in each app */\n';
 for (const [app, k] of Object.entries(QUOTES)) for (const [kind, css] of Object.entries(k)) QCSS += 'html[data-kd-app="' + app + '"] :is(#wysiwyg-canvas, .kd-doc, body) ' + QKIND[kind] + ' { ' + css + ' color: inherit; }\n';
-QCSS += 'html[data-kd-app="humidnotes"] :is(#wysiwyg-canvas, .kd-doc, body) .blockquote-list:not(.kd-bq)::before { content: "\\201C"; position: absolute; left: 0; top: -.12em; font: 700 2.4em/1 Georgia, serif; color: ' + QACC + '; opacity: .55; }\n';
 // checkbox list items ("- [ ] text" and "- [x] text"): a drawn box, a tick when done, struck-through text
 const TODO = `
 /* checkboxes: indented like a list (not out in the margin), a rounded box that follows the app's accent color, and a white tick when done, like Markdown task lists */
@@ -83,7 +82,7 @@ span.bulleted-list.kd-todo { display: block; margin-left: 0; padding-left: 1.6em
 .kd-hr { --kd-acc: var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #2563eb)))))); display: block; border: 0; height: 3px; margin: 1.4em 0; border-radius: 3px; background: color-mix(in srgb, var(--kd-acc) 38%, transparent); overflow: visible; }
 html[data-kd-app="doxy"] .kd-hr { height: 2px; background: linear-gradient(90deg, transparent, var(--kd-acc) 20%, var(--kd-acc) 80%, transparent); }
 html[data-kd-app="amber"] .kd-hr { height: 0; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 0; background: none; margin: 1.1em 0; }
-html[data-kd-app="humidnotes"] .kd-hr { height: auto; background: none; border-radius: 0; text-align: center; margin: 1.6em 0; line-height: 1; } html[data-kd-app="humidnotes"] .kd-hr::after { content: "\\2022  \\2022  \\2022"; letter-spacing: .35em; color: var(--kd-acc); font-size: 1.1em; }
+html[data-kd-app="humidnotes"] .kd-hr { height: 0; background: none; border-radius: 0; border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent); margin: 1.4em 0; }
 html[data-kd-app="phosphor"] .kd-hr { height: 0; border-top: 1px dashed color-mix(in srgb, var(--kd-acc) 55%, transparent); border-radius: 0; background: none; margin: .7em 0; }
 html[data-kd-app="waterflow"] .kd-hr { height: 0; background: none; border-radius: 0; border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); padding-top: 2px; margin: 1em 0; }
 html[data-kd-app="flowbin"] .kd-hr { height: 1px; background: color-mix(in srgb, currentColor 16%, transparent); border-radius: 0; margin: .9em 0; }
