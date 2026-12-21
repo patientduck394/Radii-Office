@@ -38,20 +38,21 @@
     return f;
   }
   V.FILTER_MIN = 20; V.FILTER_MAX = 20000;
-  function setFilter(clip) {
+  function setFilter(clip, tl) {
     const f = filt[clip.id]; if (!f) return;
-    const h = clip.hp > V.FILTER_MIN ? clip.hp : 10, l = clip.lp && clip.lp < V.FILTER_MAX ? clip.lp : Math.min(22000, V.actx.sampleRate / 2), t = V.actx.currentTime;
+    const top = Math.min(22000, V.actx.sampleRate / 2), hv = V.valueAt(clip, 'hp', tl), lv = V.valueAt(clip, 'lp', tl), h = hv > V.FILTER_MIN ? Math.min(hv, top) : 10, l = lv > 0 && lv < V.FILTER_MAX ? Math.min(Math.max(lv, 10), top) : top, t = V.actx.currentTime;
     f.hp.frequency.setTargetAtTime(h, t, 0.01); f.lp.frequency.setTargetAtTime(l, t, 0.01);
   }
   // returns true when the sound is handled here (false = fall back to the <audio> player, for example when the file cannot be decoded)
-  function syncSound(clip, a, on, playing, want, vol) {
+  function syncSound(clip, a, on, playing, want, vol, speed, tl) {
     if (!V.actx || !a || !a.blob) return false;
     if (!on || !playing) { stopVoice(clip.id); return bufs[a.id] !== 'failed'; }
     const buf = bufferOf(a); if (!buf) return bufs[a.id] === 'loading';   // still decoding: quiet for a moment
     let g = gains[clip.id]; if (!g) { g = V.actx.createGain(); gains[clip.id] = g; }
-    chain(clip, g); setFilter(clip); g.gain.value = vol;
-    let v = voices[clip.id]; const speed = clamp(clip.speed, 0.0625, 16);
-    if (v && (Math.abs(v.off + (V.actx.currentTime - v.at) * v.speed - want) > 0.06 || v.speed !== speed)) { stopVoice(clip.id); v = null; }   // you jumped, or the speed changed
+    chain(clip, g); setFilter(clip, tl); g.gain.value = vol;
+    let v = voices[clip.id];
+    if (v && v.speed !== speed) { const now = V.actx.currentTime; v.off += (now - v.at) * v.speed; v.at = now; v.speed = speed; v.node.playbackRate.value = speed; }   // the speed changed: carry on at the new one
+    if (v && Math.abs(v.off + (V.actx.currentTime - v.at) * v.speed - want) > 0.06) { stopVoice(clip.id); v = null; }   // you jumped
     if (!v) {
       if (want >= buf.duration) return true;
       const node = V.actx.createBufferSource(); node.buffer = buf; node.playbackRate.value = speed; node.connect(g); const off = Math.max(0, want);
@@ -231,13 +232,13 @@
         const paint = (cc) => {
           if (clip.type === 'text') drawText(cc, clip, st.ch); else if (clip.type === 'shape') drawShape(cc, clip, sz);
           else if (clip.type === 'solid') { cc.fillStyle = clip.color || '#22d3ee'; cc.fillRect(-P.w / 2, -P.h / 2, P.w, P.h); }
-          else { const e = V.mediaEl(clip); if (e && ((e.videoWidth || e.naturalWidth) > 0) && (clip.type === 'image' || e.readyState >= 2)) { cc.save(); const cp = V.cropOf(clip), iw = e.videoWidth || e.naturalWidth, ih = e.videoHeight || e.naturalHeight;
+          else { const e = V.mediaEl(clip); if (e && ((e.videoWidth || e.naturalWidth) > 0) && (clip.type === 'image' || e.readyState >= 2)) { cc.save(); const cp = V.cropOf(clip), iw = e.videoWidth || e.naturalWidth, ih = e.videoHeight || e.naturalHeight, rad = Math.max(0, V.valueAt(clip, 'round', T - clip.start));
             if (cp) {
               const dx = -sz.w / 2 + cp.l * sz.w, dy = -sz.h / 2 + cp.t * sz.h, dw = sz.w * (1 - cp.l - cp.r), dh = sz.h * (1 - cp.t - cp.b);
               if (V.cropEdit === clip.id && !V.exporting) { cc.save(); cc.globalAlpha *= 0.3; cc.drawImage(e, -sz.w / 2, -sz.h / 2, sz.w, sz.h); cc.restore(); }   // while you crop, the cut-away part stays visible but faded
-              if (clip.round) { rr(cc, dx, dy, dw, dh, clip.round); cc.clip(); }
+              if (rad > 0) { rr(cc, dx, dy, dw, dh, rad); cc.clip(); }
               cc.drawImage(e, cp.l * iw, cp.t * ih, iw * (1 - cp.l - cp.r), ih * (1 - cp.t - cp.b), dx, dy, dw, dh);
-            } else { if (clip.round) { rr(cc, -sz.w / 2, -sz.h / 2, sz.w, sz.h, clip.round); cc.clip(); } cc.drawImage(e, -sz.w / 2, -sz.h / 2, sz.w, sz.h); }
+            } else { if (rad > 0) { rr(cc, -sz.w / 2, -sz.h / 2, sz.w, sz.h, rad); cc.clip(); } cc.drawImage(e, -sz.w / 2, -sz.h / 2, sz.w, sz.h); }
             cc.restore(); } else { cc.fillStyle = '#0b2330'; cc.fillRect(-sz.w / 2, -sz.h / 2, sz.w, sz.h); } }
         };
         const fxl = V.fxActive ? V.fxActive(clip) : []; if (fxl.length) V.fxDraw(c, clip, st, sz, paint, fxl); else paint(c);
@@ -285,17 +286,17 @@
       const on = T >= clip.start && T < clip.start + clip.dur && !(clip.type === 'video' && V.proj.tracks[clip.track] && V.proj.tracks[clip.track].hidden);
       const muted = V.proj.tracks[clip.track] && V.proj.tracks[clip.track].muted;
       if (clip.type === 'audio') {
-        const w0 = clip.in + (T - clip.start) * clip.speed, vol0 = muted ? 0 : clip.vol * Math.min(clip.fadeIn > 0 ? clamp((T - clip.start) / clip.fadeIn, 0, 1) : 1, clip.fadeOut > 0 ? clamp((clip.start + clip.dur - T) / clip.fadeOut, 0, 1) : 1);
-        if (syncSound(clip, V.assets[clip.asset], on, playing, w0, vol0)) { const pe = els[clip.id]; if (pe && !pe.paused) pe.pause(); return; }
+        const t0 = T - clip.start, s0 = V.speedAt(clip, t0), w0 = on ? V.srcTime(clip, t0) : 0, vol0 = muted ? 0 : clamp(V.valueAt(clip, 'vol', t0), 0, 2) * Math.min(clip.fadeIn > 0 ? clamp((T - clip.start) / clip.fadeIn, 0, 1) : 1, clip.fadeOut > 0 ? clamp((clip.start + clip.dur - T) / clip.fadeOut, 0, 1) : 1);
+        if (syncSound(clip, V.assets[clip.asset], on, playing, w0, vol0, s0, t0)) { const pe = els[clip.id]; if (pe && !pe.paused) pe.pause(); return; }
       }
       const e = on ? V.mediaEl(clip) : els[clip.id];
       if (!e) return;
       if (V.actx && !gains[clip.id]) wire(clip, e);
       if (!on) { if (!e.paused) e.pause(); return; }
-      const want = clip.in + (T - clip.start) * clip.speed, g = gains[clip.id];
-      const vol = muted ? 0 : clip.vol * Math.min(clip.fadeIn > 0 ? clamp((T - clip.start) / clip.fadeIn, 0, 1) : 1, clip.fadeOut > 0 ? clamp((clip.start + clip.dur - T) / clip.fadeOut, 0, 1) : 1);
-      if (g) { g.gain.value = vol; chain(clip, g); setFilter(clip); } else e.volume = clamp(vol, 0, 1);
-      e.playbackRate = clamp(clip.speed, 0.0625, 16);
+      const tl = T - clip.start, want = V.srcTime(clip, tl), g = gains[clip.id], sp = V.speedAt(clip, tl);
+      const vol = muted ? 0 : clamp(V.valueAt(clip, 'vol', tl), 0, 2) * Math.min(clip.fadeIn > 0 ? clamp((T - clip.start) / clip.fadeIn, 0, 1) : 1, clip.fadeOut > 0 ? clamp((clip.start + clip.dur - T) / clip.fadeOut, 0, 1) : 1);
+      if (g) { g.gain.value = vol; chain(clip, g); setFilter(clip, tl); } else e.volume = clamp(vol, 0, 1);
+      if (Math.abs(e.playbackRate - sp) > 0.005) e.playbackRate = sp;
       if (playing) { if (Math.abs((e.currentTime || 0) - want) > 0.25) e.currentTime = want; if (e.paused) e.play().catch(() => { }); }
       else { if (!e.paused) e.pause(); if (Math.abs((e.currentTime || 0) - want) > 0.02 && !e.seeking) e.currentTime = want; }
     });

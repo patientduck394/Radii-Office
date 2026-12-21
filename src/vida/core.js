@@ -105,7 +105,10 @@
   V.PROPS = { x: { label: 'Position X', def: 0, step: 1 }, y: { label: 'Position Y', def: 0, step: 1 }, sc: { label: 'Scale', def: 1, step: 0.01 }, sx: { label: 'Scale X', def: 1, step: 0.01 }, sy: { label: 'Scale Y', def: 1, step: 0.01 }, w: { label: 'Width', def: 100, step: 1 }, h: { label: 'Height', def: 100, step: 1 }, rot: { label: 'Rotation', def: 0, step: 1 }, op: { label: 'Opacity', def: 1, step: 0.01 } };
   // the camera (one per video, a layer on the timeline): move, zoom, rotate and filter the whole picture, every number can have keyframes
   Object.assign(V.PROPS, { cx: { label: 'Move X', def: 0, step: 1 }, cy: { label: 'Move Y', def: 0, step: 1 }, cz: { label: 'Zoom', def: 1, step: 0.01 }, cr: { label: 'Rotation', def: 0, step: 0.5 }, cb: { label: 'Brightness', def: 1, step: 0.01 }, cc: { label: 'Contrast', def: 1, step: 0.01 }, cs: { label: 'Saturation', def: 1, step: 0.01 }, cbl: { label: 'Blur', def: 0, step: 0.5 }, ch: { label: 'Hue turn', def: 0, step: 1 } });
-  V.base = (clip, prop) => ((prop === 'w' || prop === 'h') && clip.shape ? clip.shape[prop] : clip.p[prop] != null ? clip.p[prop] : V.PROPS[prop].def);
+  // the Media numbers (speed, sound filters, volume, corners) live on the clip itself; a filter that is off counts as the far end of its range
+  Object.assign(V.PROPS, { speed: { label: 'Speed', def: 1, step: 0.05 }, hp: { label: 'High-pass', def: 20, step: 1, log: true }, lp: { label: 'Low-pass', def: 20000, step: 1, log: true }, vol: { label: 'Volume', def: 1, step: 0.05 }, round: { label: 'Corners', def: 0, step: 1 } });
+  V.MEDIA = { speed: (c) => c.speed || 1, hp: (c) => c.hp || V.FILTER_MIN, lp: (c) => c.lp || V.FILTER_MAX, vol: (c) => (c.vol == null ? 1 : c.vol), round: (c) => c.round || 0 };
+  V.base = (clip, prop) => (V.MEDIA[prop] ? V.MEDIA[prop](clip) : (prop === 'w' || prop === 'h') && clip.shape ? clip.shape[prop] : clip.p[prop] != null ? clip.p[prop] : V.PROPS[prop].def);
   V.kfList = (clip, prop) => (clip.kf && clip.kf[prop]) || [];
   // value of a property at clip-local time tl: between the two keyframes around it, shaped by the easing of the earlier key
   V.valueAt = (clip, prop, tl) => {
@@ -116,9 +119,22 @@
     if (tl >= last.t) return last.v;
     for (let i = 0; i < ks.length - 1; i++) {
       const a = ks[i], b = ks[i + 1];
-      if (tl >= a.t && tl <= b.t) { const u = (tl - a.t) / Math.max(1e-6, b.t - a.t); return V.lerp(a.v, b.v, V.easeFn(a)(u)); }
+      if (tl >= a.t && tl <= b.t) { const u = (tl - a.t) / Math.max(1e-6, b.t - a.t); const e = V.easeFn(a)(u); return V.PROPS[prop] && V.PROPS[prop].log && a.v > 0 && b.v > 0 ? a.v * Math.pow(b.v / a.v, e) : V.lerp(a.v, b.v, e); }
     }
     return last.v;
+  };
+  // where in the file a clip is at clip-local time tl. With Speed keyframes the speed changes along the way, so it is added up in small steps
+  V.speedAt = (clip, tl) => Math.min(8, Math.max(0.1, V.valueAt(clip, 'speed', tl) || 1));
+  const travel = new WeakMap(), STEP = 1 / 60;
+  V.srcTime = (clip, tl) => {
+    const ks = V.kfList(clip, 'speed'), at = clip.in || 0;
+    if (!ks.length) return at + tl * clip.speed;
+    if (tl <= 0) return at + tl * V.speedAt(clip, 0);
+    const sig = JSON.stringify(ks); let m = travel.get(clip);
+    if (!m || m.sig !== sig) travel.set(clip, (m = { sig: sig, sum: [0] }));
+    const n = Math.floor(Math.min(tl, 36000) / STEP);
+    while (m.sum.length <= n) { const i = m.sum.length - 1; m.sum.push(m.sum[i] + V.speedAt(clip, (i + 0.5) * STEP) * STEP); }
+    return at + m.sum[n] + V.speedAt(clip, tl) * (tl - n * STEP);
   };
   V.keyAt = (clip, prop, tl, eps) => V.kfList(clip, prop).find((k) => Math.abs(k.t - tl) <= (eps || 0.5 / V.proj.fps));
   // Position X and Position Y keyframe together: one diamond makes, moves and removes both

@@ -118,7 +118,7 @@
     const axis = h === 'w' || h === 'e' ? 'x' : 'y', a = b.rot * Math.PI / 180, ux = axis === 'x' ? Math.cos(a) : -Math.sin(a), uy = axis === 'x' ? Math.sin(a) : Math.cos(a);
     return { kind: 'sxy', c: c, axis: axis, d0: Math.abs((px - b.x) * ux + (py - b.y) * uy), s0: V.valueAt(c, axis === 'x' ? 'sx' : 'sy', T - c.start) };
   }
-  function setProp(c, prop, v) { const tl = clamp(T - c.start, 0, c.dur); if (autoKey || V.kfList(c, prop).length) V.setKey(c, prop, tl, v); else if ((prop === 'w' || prop === 'h') && c.shape) c.shape[prop] = Math.max(2, v); else c.p[prop] = v; }
+  function setProp(c, prop, v) { const tl = clamp(T - c.start, 0, c.dur); if (autoKey || V.kfList(c, prop).length) V.setKey(c, prop, tl, v); else if (prop === 'speed') { c.dur = c.dur * c.speed / v; c.speed = v; } else if (prop === 'hp') c.hp = v <= V.FILTER_MIN ? 0 : v; else if (prop === 'lp') c.lp = v >= V.FILTER_MAX ? 0 : v; else if (prop === 'vol' || prop === 'round') c[prop] = v; else if ((prop === 'w' || prop === 'h') && c.shape) c.shape[prop] = Math.max(2, v); else c.p[prop] = v; }
   // ---------- full screen: just the picture on black, with a small bar that hides itself ----------
   let fsHide = 0;
   const fsShow = () => { const b = $('fsbar'); b.classList.add('show'); $('viewport').style.cursor = ''; clearTimeout(fsHide); fsHide = setTimeout(() => { if (playing) { b.classList.remove('show'); $('viewport').style.cursor = 'none'; } }, 2500); };
@@ -393,7 +393,9 @@
       const type = file.type.startsWith('video') ? 'video' : file.type.startsWith('image') ? 'image' : file.type.startsWith('audio') ? 'audio' : null; if (!type) { toast(file.name + ' is not a video, picture or sound'); return ok(); }
       const a = { id: V.uid(), name: file.name, type: type, blob: file, url: URL.createObjectURL(file), w: 0, h: 0, dur: 0 }; const done = () => { V.assets[a.id] = a; V.store.saveAsset(a); renderLeft(); ok(a); };
       if (type === 'image') { const im = new Image(); im.onload = () => { a.w = im.naturalWidth; a.h = im.naturalHeight; done(); }; im.onerror = no; im.src = a.url; }
-      else { const m = document.createElement(type === 'video' ? 'video' : 'audio'); m.preload = 'metadata'; m.muted = true; m.onloadedmetadata = () => { a.dur = m.duration || 0; a.w = m.videoWidth || 0; a.h = m.videoHeight || 0; if (type === 'video') thumbOf(a).then(done); else done(); }; m.onerror = no; m.src = a.url; }
+      else { const m = document.createElement(type === 'video' ? 'video' : 'audio'); m.preload = 'metadata'; m.muted = true; const got = () => { a.dur = isFinite(m.duration) ? m.duration || 0 : 0; a.w = m.videoWidth || 0; a.h = m.videoHeight || 0; if (type === 'video') thumbOf(a).then(done); else done(); };
+        // some recordings have no length written in them (it reads as endless, which froze the timeline): jumping far past the end makes the browser work it out
+        m.onloadedmetadata = () => { if (isFinite(m.duration)) return got(); let t = 0; const ready = () => { if (!isFinite(m.duration) && t) return; clearTimeout(t); t = 0; m.ondurationchange = null; got(); }; t = setTimeout(() => { t = 0; ready(); }, 8000); m.ondurationchange = ready; m.currentTime = 1e101; }; m.onerror = no; m.src = a.url; }
     });
   }
   function thumbOf(a) { return new Promise((ok) => { const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = a.url; v.onloadeddata = () => { v.currentTime = Math.min(0.5, (a.dur || 1) / 2); }; v.onseeked = () => { try { const c = document.createElement('canvas'); c.width = 160; c.height = Math.round(160 * (a.h || 90) / (a.w || 160)); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); a.thumb = c.toDataURL('image/jpeg', 0.7); } catch (e) { } ok(); }; v.onerror = () => ok(); setTimeout(ok, 4000); }); }
@@ -524,7 +526,7 @@
     const cv = el('canvas', 'wave'), w = Math.max(4, c.dur * pps - 24), h = ROWH - 8, dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.min(4096, Math.ceil(w * dpr)), k = pw / w;
     cv.width = pw; cv.height = Math.ceil(h * dpr); const g = cv.getContext('2d'), pk = peaksOf(a), gap = Math.max(4, w / 1800 * 4); g.lineCap = 'round'; g.strokeStyle = '#0891b2'; g.lineWidth = 2 * Math.min(dpr, k);
     for (let x = 2; x < w - 1; x += gap) {
-      let amp; if (pk) { const t = c.in + (x / w) * c.dur * c.speed, i = Math.floor(t * pk.per); amp = pk.data[Math.min(pk.data.length - 1, Math.max(0, i))]; } else amp = 0.18 + 0.1 * Math.sin(x * 0.7 + c.start * 5);   // quiet placeholder bars until the file has been read
+      let amp; if (pk) { const t = V.srcTime(c, (x / w) * c.dur), i = Math.floor(t * pk.per); amp = pk.data[Math.min(pk.data.length - 1, Math.max(0, i))]; } else amp = 0.18 + 0.1 * Math.sin(x * 0.7 + c.start * 5);   // quiet placeholder bars until the file has been read
       const bh = Math.max(3, amp * (h - 10)) * dpr, X = x * k, cy = cv.height / 2; g.beginPath(); g.moveTo(X, cy - bh / 2); g.lineTo(X, cy + bh / 2); g.stroke();
     }
     return cv;
@@ -569,8 +571,8 @@
     const o = { start: c.start, dur: c.dur, in: c.in, track: c.track }, x0 = e.clientX, y0 = e.clientY, a = V.assets[c.asset], maxSrc = a && c.type !== 'image' ? (a.dur || 1e9) : 1e9; let moved = false;
     const mv = (ev) => {
       moved = true; const dt = (ev.clientX - x0) / pps;
-      if (edge === 'l') { let ns = snapTime(o.start + dt, c.id); let delta = ns - o.start; delta = clamp(delta, -o.start, o.dur - 0.1); if (c.type === 'video' || c.type === 'audio') delta = Math.max(delta, -o.in / c.speed); c.start = o.start + delta; c.dur = o.dur - delta; c.in = o.in + delta * c.speed; }
-      else if (edge === 'r') { let ne = snapTime(o.start + o.dur + dt, c.id); let nd = Math.max(0.1, ne - o.start); if (c.type === 'video' || c.type === 'audio') nd = Math.min(nd, (maxSrc - o.in) / c.speed); c.dur = nd; }
+      if (edge === 'l') { let ns = snapTime(o.start + dt, c.id); let delta = ns - o.start; delta = clamp(delta, -o.start, o.dur - 0.1); if (c.type === 'video' || c.type === 'audio') delta = Math.max(delta, -o.in / c.speed); c.start = o.start + delta; c.dur = o.dur - delta; c.in = V.srcTime({ in: o.in, speed: c.speed, kf: c.kf }, delta); }
+      else if (edge === 'r') { let ne = snapTime(o.start + o.dur + dt, c.id); let nd = Math.max(0.1, ne - o.start); if (c.type === 'video' || c.type === 'audio') nd = Math.min(nd, (maxSrc - o.in) / ((V.srcTime(c, o.dur) - c.in) / o.dur || c.speed)); c.dur = nd; }
       else { let ns = Math.max(0, o.start + dt); const s1 = snapTime(ns, c.id), s2 = snapTime(ns + o.dur, c.id) - o.dur; ns = Math.abs(s1 - ns) <= Math.abs(s2 - ns) ? s1 : s2; c.start = Math.max(0, ns); const rows = tracksEl.getBoundingClientRect(); const ti = clamp(Math.floor((ev.clientY - rows.top) / ROWH), 0, P().tracks.length - 1); if (!P().tracks[ti].locked) c.track = ti; }
       buildTimeline(); updateTime(); requestRender();
     };
@@ -589,7 +591,7 @@
   // split, duplicate, delete
   function splitAt() {
     pause(); let c = selClip(); if (!c || T <= c.start + 0.03 || T >= c.start + c.dur - 0.03) c = P().clips.filter((x) => T > x.start + 0.03 && T < x.start + x.dur - 0.03).sort((a, b) => a.track - b.track)[0]; if (!c) { toast('Put the playhead inside a clip to split it'); return; }
-    const cut = T - c.start, b = JSON.parse(JSON.stringify(c)); b.id = V.uid(); b.start = T; b.dur = c.dur - cut; b.in = c.in + cut * c.speed; Object.keys(b.kf || {}).forEach((pr) => b.kf[pr].forEach((k) => { k.t -= cut; })); c.dur = cut; c.animOut = 'none'; c.fadeOut = 0; b.animIn = 'none'; b.fadeIn = 0;
+    const cut = T - c.start, b = JSON.parse(JSON.stringify(c)); b.id = V.uid(); b.start = T; b.dur = c.dur - cut; b.in = V.srcTime(c, cut); Object.keys(b.kf || {}).forEach((pr) => b.kf[pr].forEach((k) => { k.t -= cut; })); c.dur = cut; c.animOut = 'none'; c.fadeOut = 0; b.animIn = 'none'; b.fadeIn = 0;
     P().clips.push(b); sel = b.id; commit(); buildTimeline(); renderInspector(); renderNow();
   }
   function dupClip() { const c = selClip(); if (!c) return; const b = JSON.parse(JSON.stringify(c)); b.id = V.uid(); b.start = c.start + c.dur; b.track = pickTrack(c.type, b.start, b.dur); P().clips.push(b); sel = b.id; commit(); buildTimeline(); renderInspector(); renderNow(); }
@@ -629,6 +631,24 @@
   function sld(v, lo, hi, step, f) { const i = el('input'); i.type = 'range'; i.min = lo; i.max = hi; i.step = step; i.value = v; i.addEventListener('input', () => f(parseFloat(i.value))); return i; }
   function sel2(list, v, f) { const s = el('select'); list.forEach((o) => { const op = el('option', '', esc(o[1])); op.value = o[0]; if (o[0] === v) op.selected = true; s.appendChild(op); }); s.onchange = () => f(s.value); return s; }
   const touchC = () => { renderNow(); commitSoon(); };
+  // a Media value: the same diamond and easing button as the Transform values
+  function mediaRow(c, prop, o) {
+    const def = V.PROPS[prop], log = !!def.log, now = () => clamp(T - c.start, 0, c.dur), ctl = el('div', 'ctl'), diamond = el('button', 'kf', V.icon('key')), gbtn = el('button', 'eseg', V.icon('curve'));
+    const lg = (hz) => Math.log(hz / V.FILTER_MIN) / Math.log(V.FILTER_MAX / V.FILTER_MIN), hz = (t) => Math.round(V.FILTER_MIN * Math.pow(V.FILTER_MAX / V.FILTER_MIN, t));
+    let n = null, sl = null;
+    const show = (v) => { if (!n || document.activeElement === n) return; n.value = !log ? r2(v) : (prop === 'hp' ? v <= V.FILTER_MIN : v >= V.FILTER_MAX) ? 'Off' : v >= 1000 ? Math.round(v / 100) / 10 + ' kHz' : Math.round(v) + ' Hz'; };
+    function setDiamond() { const t = now(); gbtn.style.display = segAt(c, prop, t) ? '' : 'none'; diamond.classList.toggle('has', V.kfList(c, prop).length > 0); diamond.classList.toggle('on', !!V.keyAt(c, prop, t)); }
+    const put = (v) => { setProp(c, prop, v); if (prop === 'speed') buildTimeline(); touchC(); setDiamond(); refreshKeyList(); };
+    const update = () => { const v = V.valueAt(c, prop, now()); sl.value = log ? lg(v) : v; show(v); setDiamond(); };
+    sl = log ? sld(0, 0, 1, 0.005, (t) => { const v = hz(t); put(v); show(v); }) : sld(0, o.lo, o.hi, def.step, (x) => { put(x); show(x); });
+    if (log) { n = el('input'); n.type = 'text'; n.readOnly = true; } else if (o.box) n = num(0, (x) => { const v = clamp(x, o.min, o.max); put(v); sl.value = v; }, { step: def.step });
+    gbtn.title = 'Easing graph between these two keyframes'; gbtn.onclick = () => { const g = segAt(c, prop, now()); if (g) easeDialog(c, prop, g.a); };
+    diamond.title = 'Keyframe: ' + def.label + ' at the playhead';
+    diamond.onclick = () => { const t = now(), ex = V.keyAt(c, prop, t); if (ex) V.delKey(c, prop, ex); else V.setKey(c, prop, t, V.valueAt(c, prop, t)); update(); touchC(); buildTimeline(); refreshKeyList(); };
+    ctl.append(gbtn, diamond, sl); if (n) { n.classList.add('num'); ctl.appendChild(n); }
+    update(); valueRefs.push(update);
+    return fr(def.label, ctl);
+  }
   function propRow(c, prop, lo, hi) {
     const def = V.PROPS[prop], tl = clamp(T - c.start, 0, c.dur), ctl = el('div', 'ctl'), diamond = el('button', 'kf', V.icon('key')), has = V.kfList(c, prop).length > 0;
     const v = V.valueAt(c, prop, tl), n = num(r2(v), (x) => { setProp(c, prop, x); sl.value = x; touchC(); setDiamond(); refreshKeyList(); }, { step: def.step }), sl = sld(v, lo, hi, def.step, (x) => { setProp(c, prop, x); n.value = r2(x); touchC(); setDiamond(); refreshKeyList(); });
@@ -682,20 +702,10 @@
     }
     // type-specific
     if (c.type === 'text') textSection(c); else if (c.type === 'shape') shapeSection(c); else if (c.type === 'solid') { const s = sec('Color'); const i = el('input'); i.type = 'color'; i.value = c.color || '#22d3ee'; i.oninput = () => { c.color = i.value; touchC(); }; s.appendChild(fr('Fill', i)); rbody.appendChild(s); }
-    else { const s = sec(c.type === 'audio' ? 'Sound' : 'Media'); s.appendChild(fr('Speed', (() => { const w = el('div', 'ctl'); const n = num(c.speed, (x) => { x = clamp(x, 0.1, 8); const old = c.speed; c.dur = c.dur * old / x; c.speed = x; buildTimeline(); touchC(); }, { step: 0.1 }); w.appendChild(sld(c.speed, 0.25, 4, 0.05, (x) => { const old = c.speed; c.dur = c.dur * old / x; c.speed = x; n.value = r2(x); buildTimeline(); touchC(); })); n.classList.add('num'); w.appendChild(n); return w; })()));
-      if (c.type !== 'image') {
-        // high-pass (cuts the low rumble) and low-pass (cuts the hiss and the highs); the slider is spaced by pitch, so the middle feels even
-        const lg = (hz) => Math.log(hz / V.FILTER_MIN) / Math.log(V.FILTER_MAX / V.FILTER_MIN), hz = (t) => Math.round(V.FILTER_MIN * Math.pow(V.FILTER_MAX / V.FILTER_MIN, t));
-        const filterRow = (label, key, off) => {
-          const w = el('div', 'ctl'), n = el('input'); n.type = 'text'; n.className = 'num'; n.readOnly = true;
-          const show = () => { const v = c[key]; n.value = (key === 'hp' ? !(v > V.FILTER_MIN) : !(v && v < V.FILTER_MAX)) ? 'Off' : (v >= 1000 ? r2(v / 1000) + ' kHz' : Math.round(v) + ' Hz'); };
-          const sl = sld(lg(c[key] || off), 0, 1, 0.005, (t) => { const v = hz(t); c[key] = (key === 'hp' ? v <= V.FILTER_MIN : v >= V.FILTER_MAX) ? 0 : v; show(); touchC(); });
-          w.appendChild(sl); show(); w.appendChild(n); return fr(label, w);
-        };
-        s.appendChild(filterRow('High-pass', 'hp', V.FILTER_MIN)); s.appendChild(filterRow('Low-pass', 'lp', V.FILTER_MAX));
-      }
-      if (c.type !== 'image') s.appendChild(fr('Volume', (() => { const w = el('div', 'ctl'); const n = num(r2(c.vol), (x) => { c.vol = clamp(x, 0, 2); touchC(); }, { step: 0.05 }); w.appendChild(sld(c.vol, 0, 2, 0.05, (x) => { c.vol = x; n.value = r2(x); touchC(); })); n.classList.add('num'); w.appendChild(n); return w; })()));
-      if (c.type !== 'audio') s.appendChild(fr('Corners', sld(c.round || 0, 0, 300, 1, (x) => { c.round = x; touchC(); })));
+    else { const s = sec(c.type === 'audio' ? 'Sound' : 'Media'); s.appendChild(mediaRow(c, 'speed', { lo: 0.25, hi: 4, box: true, min: 0.1, max: 8 }));
+      // high-pass (cuts the low rumble) and low-pass (cuts the hiss and the highs); the slider is spaced by pitch, so the middle feels even
+      if (c.type !== 'image') { s.appendChild(mediaRow(c, 'hp', {})); s.appendChild(mediaRow(c, 'lp', {})); s.appendChild(mediaRow(c, 'vol', { lo: 0, hi: 2, box: true, min: 0, max: 2 })); }
+      if (c.type !== 'audio') s.appendChild(mediaRow(c, 'round', { lo: 0, hi: 300 }));
       rbody.appendChild(s); }
     if (c.type === 'image' || c.type === 'video') cropSection(c);
     if (c.type !== 'audio') {
@@ -723,7 +733,7 @@
       const gb = el('button', 'egb'); gb.title = 'Open the easing graph'; gb.appendChild(miniCurve(k)); gb.onclick = () => easeDialog(c, pr, k);
       bd.appendChild(vn); bd.appendChild(easePick(k.e, (e) => { k.e = e; const tw = V.twinKey(c, pr, k); if (tw) { tw.e = e; tw.ep = k.ep ? JSON.parse(JSON.stringify(k.ep)) : null; } gb.replaceChildren(miniCurve(k)); touchC(); })); bd.appendChild(gb); r.appendChild(hd); r.appendChild(bd); s.appendChild(r);
     }));
-    if (!any) s.appendChild(el('p', 'note', 'No keyframes yet. Click an orange diamond next to a Transform value.'));
+    if (!any) s.appendChild(el('p', 'note', 'No keyframes yet. Click an orange diamond next to a value.'));
   }
   function refreshInspectorValues(force) { if (!force && document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && rbody.contains(document.activeElement)) { valueRefs.forEach((f) => f()); return; } valueRefs.forEach((f) => f()); }
   // ---------- gradient fill for text and shapes (with optional movement) ----------
