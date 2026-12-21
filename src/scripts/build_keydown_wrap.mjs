@@ -37,6 +37,35 @@ const block0 = `${START}\n/* Chips wrap with the text: a long chip breaks across
 const SPLIT = `
 .gel-split-chip { display: inline-block !important; max-width: calc(100% - 9px); box-sizing: border-box; white-space: normal !important; text-align: center; line-height: 1.35; vertical-align: middle; position: relative; isolation: isolate; background: #ffffff; border-radius: 9px; }
 `;
+
+// quotes: plain ">" , "?>" (glass) and "!>" (neon) look different in each app, the way Markdown quotes and callouts do in different places.
+// Specificity: the prefix repeats the same :is(#wysiwyg-canvas, ...) the base looks use, so these win without !important.
+const QACC = 'var(--kd-accent, var(--tw-accent, var(--nv-primary, var(--os-accent, var(--hi, var(--accent, #2563eb))))))', QWARN = '#f59e0b';
+const QKIND = { p: '.blockquote-list:not(.kd-bq)', q: '.kd-bq-glass', w: '.kd-bq-neon' };
+const RESET = 'background: none; border: 0; border-radius: 0; box-shadow: none; font-style: normal; margin: 1em 0; padding: 4px 0 4px 16px;';
+const mix = (c, n) => 'color-mix(in srgb, ' + c + ' ' + n + '%, transparent)';
+const QUOTES = {
+  // GitHub-like: a thin bar, no box
+  writeout: { p: RESET + ' border-left: 4px solid ' + mix('currentColor', 28) + '; opacity: .9;', q: RESET + ' border-left: 4px solid ' + QACC + ';', w: RESET + ' border-left: 4px solid ' + QWARN + ';' },
+  // docs-site admonitions: a framed box with a bold edge
+  doxy: { p: 'background: ' + mix('currentColor', 5) + '; border: 1px solid ' + mix('currentColor', 18) + '; border-left: 5px solid ' + mix('currentColor', 40) + '; border-radius: 8px; box-shadow: none; font-style: normal; padding: 10px 16px; margin: 1em 0;', q: 'background: ' + mix(QACC, 9) + '; border: 1px solid ' + mix(QACC, 35) + '; border-left: 5px solid ' + QACC + '; border-radius: 8px; box-shadow: none; padding: 10px 16px; margin: 1em 0;', w: 'background: ' + mix(QWARN, 11) + '; border: 1px solid ' + mix(QWARN, 40) + '; border-left: 5px solid ' + QWARN + '; border-radius: 8px; box-shadow: none; padding: 10px 16px; margin: 1em 0;' },
+  // Notion-like callouts: soft rounded blocks with no lines
+  amber: { p: 'background: ' + mix('currentColor', 6) + '; border: 0; border-radius: 6px; box-shadow: none; font-style: normal; padding: 10px 16px; margin: .9em 0;', q: 'background: ' + mix(QACC, 12) + '; border: 0; border-radius: 6px; box-shadow: none; padding: 10px 16px; margin: .9em 0;', w: 'background: ' + mix(QWARN, 14) + '; border: 0; border-radius: 6px; box-shadow: none; padding: 10px 16px; margin: .9em 0;' },
+  // notebook look: a serif italic quote with a big quote mark, a dashed edge for questions, a solid one for warnings
+  humidnotes: { p: RESET + " font-family: var(--serif, Georgia, serif); font-style: italic; border-left: 0; padding-left: 28px; position: relative;", q: RESET + ' border-left: 3px dashed ' + QACC + ';', w: RESET + ' border-left: 3px solid ' + QWARN + '; font-weight: 600;' },
+  // chat look: a short rounded bar
+  phosphor: { p: RESET + ' border-left: 4px solid ' + mix('currentColor', 30) + '; border-radius: 4px; padding-left: 12px; margin: .4em 0;', q: RESET + ' border-left: 4px solid ' + QACC + '; border-radius: 4px; padding-left: 12px; margin: .4em 0;', w: RESET + ' border-left: 4px solid ' + QWARN + '; border-radius: 4px; padding-left: 12px; margin: .4em 0;' },
+  // wiki look: an indented, quiet quote; notices are boxed like a wiki message box
+  waterflow: { p: RESET + ' border-left: 1px solid ' + mix('currentColor', 35) + '; margin-left: 1.6em; font-style: italic; padding-left: 14px;', q: 'background: ' + mix(QACC, 7) + '; border: 1px solid ' + mix(QACC, 40) + '; border-radius: 2px; box-shadow: none; padding: 8px 14px; margin: .9em 0;', w: 'background: ' + mix(QWARN, 9) + '; border: 1px solid ' + mix(QWARN, 55) + '; border-left: 10px solid ' + QWARN + '; border-radius: 2px; box-shadow: none; padding: 8px 14px; margin: .9em 0;' },
+  // workspace look: a heavy dark bar for quotes, tinted blocks for the rest
+  flowbin: { p: RESET + ' border-left: 3px solid currentColor; padding-left: 14px; font-size: 1.04em;', q: 'background: ' + mix(QACC, 10) + '; border: 0; border-radius: 4px; box-shadow: none; padding: 8px 14px; margin: .9em 0;', w: 'background: ' + mix(QWARN, 13) + '; border: 0; border-radius: 4px; box-shadow: none; padding: 8px 14px; margin: .9em 0;' },
+  // reference look (OpenDB, Docs, Lib): bold accent lines on the left with a tint
+  opendb: { p: RESET + ' border-left: 3px solid ' + mix('currentColor', 45) + '; background: linear-gradient(90deg, ' + mix('currentColor', 7) + ', transparent);', q: RESET + ' border-left: 3px solid ' + QACC + '; background: linear-gradient(90deg, ' + mix(QACC, 14) + ', transparent);', w: RESET + ' border-left: 3px solid ' + QWARN + '; background: linear-gradient(90deg, ' + mix(QWARN, 16) + ', transparent);' },
+};
+QUOTES.docs = QUOTES.opendb; QUOTES.lib = QUOTES.opendb;
+let QCSS = '\n/* quotes that look different in each app */\n';
+for (const [app, k] of Object.entries(QUOTES)) for (const [kind, css] of Object.entries(k)) QCSS += 'html[data-kd-app="' + app + '"] :is(#wysiwyg-canvas, .kd-doc, body) ' + QKIND[kind] + ' { ' + css + ' color: inherit; }\n';
+QCSS += 'html[data-kd-app="humidnotes"] :is(#wysiwyg-canvas, .kd-doc, body) .blockquote-list:not(.kd-bq)::before { content: "\\201C"; position: absolute; left: 0; top: -.12em; font: 700 2.4em/1 Georgia, serif; color: ' + QACC + '; opacity: .55; }\n';
 // checkbox list items ("- [ ] text" and "- [x] text"): a drawn box, a tick when done, struck-through text
 const TODO = `
 /* checkboxes: indented like a list (not out in the margin), a rounded box that follows the app's accent color, and a white tick when done, like Markdown task lists */
@@ -60,8 +89,9 @@ html[data-kd-app="waterflow"] .kd-hr { height: 0; background: none; border-radiu
 html[data-kd-app="flowbin"] .kd-hr { height: 1px; background: color-mix(in srgb, currentColor 16%, transparent); border-radius: 0; margin: .9em 0; }
 html[data-kd-app="opendb"] .kd-hr, html[data-kd-app="docs"] .kd-hr, html[data-kd-app="lib"] .kd-hr { height: 2px; background: linear-gradient(90deg, var(--kd-acc), color-mix(in srgb, var(--kd-acc) 0%, transparent)); }
 `;
+const TODO_ALL = TODO + QCSS;
 const LAYERED = '/* chips with a highlight layer: one pill whose text wraps inside it */\n' + layered.join(',\n') + ` {\n  display: inline-block !important;\n  white-space: normal !important;\n  max-width: calc(100% - 9px);\n  box-sizing: border-box;\n  text-align: center;\n  line-height: 1.3;\n}\n`;
-const block = block0.replace('@@LAYERED@@', LAYERED).replace('@@SPLIT@@', SPLIT).replace('@@TODO@@', TODO);
+const block = block0.replace('@@LAYERED@@', LAYERED).replace('@@SPLIT@@', SPLIT).replace('@@TODO@@', TODO_ALL);
 const files = [];
 (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { if (f.name === 'node_modules' || f.name === 'dark' || f.name.startsWith('.')) continue; const p = path.join(d, f.name); if (f.isDirectory()) { if (!/^(src|downloads)$/.test(f.name)) walk(p); } else if (f.name === 'keydown.css') files.push(p); } })(root);
 files.push(path.join(root, 'writeout/unique-styles.css'));
