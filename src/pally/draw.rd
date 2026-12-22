@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Draw (Unlicense / CC0): the drawing tools of the left toolbar: Hand, Rectangle, Ellipse, Line, Text and the Eyedropper.
 # Drag on the page to draw (Shift keeps a square or circle, Alt draws from the center). Snaps follow the Pen's snap settings (Alt switches them off).
-use strict
 P = window.Palette
 PLg = window.PL
 X = window.PallyPro
@@ -357,6 +356,6 @@ def on_keydown(e):
     if mode and e.key == "Escape":
         stop()
 document.addEventListener("keydown", on_keydown, True)
-def fn_2():
+def mode_2():
     return mode
-window.PallyDraw = {"start": startMode, "stop": stop, "mode": fn_2, "brush": brush}
+window.PallyDraw = {"start": startMode, "stop": stop, "mode": mode_2, "brush": brush}

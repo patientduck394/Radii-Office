@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Camera (Unlicense / CC0): move around the workspace freely. Hold Space and drag (or drag with the middle button) to pan anywhere, scroll or use two fingers to pan,
 # Ctrl or Command with the wheel zooms toward the pointer. Things can sit outside the page, and the page is clipped only in the picture you download.
-use strict
 def fn_id(id):
     return document.getElementById(id)
 $ = fn_id
@@ -38,17 +37,17 @@ def on_pointerdown(e):
     pan = {"x": e.clientX, "y": e.clientY, "l": sc.scrollLeft, "t": sc.scrollTop}
     sc.setPointerCapture(e.pointerId)
     document.body.classList.add("panning")
-    def fn_m(m):
+    def onpointermove_2(m):
         if pan:
             sc.scrollLeft = pan.l - (m.clientX - pan.x)
             sc.scrollTop = pan.t - (m.clientY - pan.y)
-    sc.onpointermove = fn_m
-    def fn():
+    sc.onpointermove = onpointermove_2
+    def onpointerup_2():
         pan = None
         sc.onpointermove = None
         sc.onpointerup = None
         document.body.classList.remove("panning")
-    sc.onpointerup = fn
+    sc.onpointerup = onpointerup_2
 sc.addEventListener("pointerdown", on_pointerdown, True)
 # zoom toward the pointer
 def on_wheel(e):
@@ -71,7 +70,7 @@ def on_wheel(e):
     else:
         var next = Math.max(1, Math.min(400, Math.round(c.z * 100 * fac)))
         z.value = next
-        z.dispatchEvent(new Event("input", {"bubbles": True}))
+        z.dispatchEvent(Event("input", {"bubbles": True}))
     c2 = cam()
     sc.scrollLeft = c2.pad + px * c2.z - (e.clientX - r.left)
     sc.scrollTop = c2.pad + py * c2.z - (e.clientY - r.top)

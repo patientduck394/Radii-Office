@@ -75,10 +75,10 @@
       s = document.createElement("script");
       s.src = ON_CLOUD ? "kdcatalog.js?v=20261219p" : "../flowbin/kdcatalog.js?v=20261219p";
       s.onload = go;
-      function fn_2() {
-        no(new Error("Lib could not open his book"));
+      function onerror_2() {
+        no(Error("Lib could not open his book"));
       }
-      s.onerror = fn_2;
+      s.onerror = onerror_2;
       document.head.appendChild(s);
     }
     loading = new Promise(fn_ok);
@@ -228,7 +228,7 @@
     let q, t, s, go, sp;
     q = win.querySelector("#kdq");
     if (q) {
-      function fn_3() {
+      function oninput_2() {
         let r;
         st.q = q.value;
         r = search(st.q);
@@ -239,58 +239,58 @@
         }
         refreshList();
       }
-      q.oninput = fn_3;
-      function fn_e(e) {
+      q.oninput = oninput_2;
+      function onkeydown_2(e) {
         if (((e.key === "Enter") && st.list[0]) && (!st.sel)) {
           pick(st.list[0]);
         }
       }
-      q.onkeydown = fn_e;
+      q.onkeydown = onkeydown_2;
     }
     function each_b(b) {
-      function fn_4() {
+      function onclick_2() {
         pick(st.list[(+b.dataset.i)]);
       }
-      b.onclick = fn_4;
+      b.onclick = onclick_2;
     }
     win.querySelectorAll(".kdc").forEach(each_b);
     t = win.querySelector("#kdt");
     if (t) {
-      function fn_5() {
+      function oninput_3() {
         st.text = t.value;
         refreshPreviews();
       }
-      t.oninput = fn_5;
+      t.oninput = oninput_3;
     }
     function each_b_2(b) {
-      function fn_6() {
+      function onclick_3() {
         st.color = b.dataset.c;
         render();
       }
-      b.onclick = fn_6;
+      b.onclick = onclick_3;
     }
     win.querySelectorAll(".kdcol button").forEach(each_b_2);
     s = win.querySelector("#kds");
     if (s) {
-      function fn_7() {
+      function oninput_4() {
         st.size = +s.value;
         s.nextSibling.textContent = st.size + "%";
       }
-      s.oninput = fn_7;
+      s.oninput = oninput_4;
     }
     go = win.querySelector("#kdgo");
     if (go) {
-      function fn_8() {
+      function onclick_4() {
         insert(false);
       }
-      go.onclick = fn_8;
+      go.onclick = onclick_4;
     }
     sp = win.querySelector("#kdsep");
     if (sp) {
-      function fn_9() {
+      function onclick_5() {
         insert(true);
       }
-      sp.onclick = fn_9;
+      sp.onclick = onclick_5;
     }
   }
   function refreshList() {
@@ -419,17 +419,17 @@
         sx = ev.clientX;
         sy = ev.clientY;
         hd.setPointerCapture(ev.pointerId);
-        function fn_e_2(e) {
+        function fn_e(e) {
           win.style.left = clamp(((r.left + e.clientX) - sx), 0, (innerWidth - 80)) + "px";
           win.style.top = clamp(((r.top + e.clientY) - sy), 0, (innerHeight - 40)) + "px";
           win.style.right = "auto";
         }
-        mv = fn_e_2;
-        function fn_10() {
+        mv = fn_e;
+        function fn_2() {
           hd.removeEventListener("pointermove", mv);
           hd.removeEventListener("pointerup", up);
         }
-        up = fn_10;
+        up = fn_2;
         hd.addEventListener("pointermove", mv);
         hd.addEventListener("pointerup", up);
       }
@@ -454,7 +454,7 @@
     function on_error_2(err) {
       win.querySelector(".kdb").innerHTML = ((("<div class=\"kdlib\">" + BEAR) + "<p>") + esc((err.message || "I could not open my book!"))) + " Check your connection and try again!</p></div>";
     }
-    Promise.all([loadCatalog(), (window.KDText ? KDText.ready().then(then_3) : Promise.reject(new Error("Keydown is not here")))]).then(then_4).catch(on_error_2);
+    Promise.all([loadCatalog(), (window.KDText ? KDText.ready().then(then_3) : Promise.reject(Error("Keydown is not here")))]).then(then_4).catch(on_error_2);
   }
   function close() {
     if (win) {
@@ -512,7 +512,7 @@
     }
     function open_fn_p(p) {
       let inp, go;
-      function fn_11() {
+      function fn_3() {
         let txt;
         txt = inp.value || "Aa";
         function then_n(n) {
@@ -537,14 +537,14 @@
         PL.kdChip(e.kd.code, txt, {name: e.name, dark: pageDark()}).then(then_n).catch(on_error_3);
       }
       inp = p.querySelector("#kdw");
-      go = fn_11;
+      go = fn_3;
       p.querySelector("#kdwg").onclick = go;
-      function fn_ev(ev) {
+      function onkeydown_3(ev) {
         if (ev.key === "Enter") {
           go();
         }
       }
-      inp.onkeydown = fn_ev;
+      inp.onkeydown = onkeydown_3;
       function later_2() {
         inp.focus();
         inp.select();

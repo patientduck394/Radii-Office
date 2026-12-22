@@ -1,8 +1,7 @@
-# radix: js wrap
+# radix: js strict wrap
 # ========================================================
 # WRITEOUT SETTINGS — effects and restore options
 # ========================================================
-use strict
 # Floating background spheres on/off (persists bitbook_hide_ambient)!
 AMBIENT_HIDE_KEY = "bitbook_hide_ambient"
 def ambientHidden():
@@ -259,6 +258,6 @@ def on_domcontentloaded():
             renderFavToggles()
         sBtn.addEventListener("click", on_click_2)
 document.addEventListener("DOMContentLoaded", on_domcontentloaded)
-def fn():
+def refresh_2():
     pass
-window.WriteoutSettings = {"refresh": fn, "aeroUiMode": aeroUiMode, "setAeroUi": setAeroUi, "ambientHidden": ambientHidden, "setAmbientHidden": setAmbientHidden, "restoreDocs": restoreDocs, "setRestoreDocs": setRestoreDocs, "saveNoteInfo": saveNoteInfo, "setSaveNoteInfo": setSaveNoteInfo, "loadNoteInfo": loadNoteInfo, "setLoadNoteInfo": setLoadNoteInfo, "clearNoteInfo": clearNoteInfo, "setClearNoteInfo": setClearNoteInfo}
+window.WriteoutSettings = {"refresh": refresh_2, "aeroUiMode": aeroUiMode, "setAeroUi": setAeroUi, "ambientHidden": ambientHidden, "setAmbientHidden": setAmbientHidden, "restoreDocs": restoreDocs, "setRestoreDocs": setRestoreDocs, "saveNoteInfo": saveNoteInfo, "setSaveNoteInfo": setSaveNoteInfo, "loadNoteInfo": loadNoteInfo, "setLoadNoteInfo": setLoadNoteInfo, "clearNoteInfo": clearNoteInfo, "setClearNoteInfo": setClearNoteInfo}

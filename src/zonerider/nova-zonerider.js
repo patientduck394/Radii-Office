@@ -192,60 +192,60 @@
   }
   GROUPS = [{id: "tools", name: "Tools", icon: "move", title: "Move, rotate, scale, snap and modes"}, {id: "add", name: "Add", icon: "plus", title: "Add shapes, lights and cameras"}, {id: "object", name: "Object", icon: "cube", title: "Work on the selected object"}, {id: "view", name: "View", icon: "eye", title: "Views, shading and panels"}, {id: "render", name: "Render", icon: "camera", title: "Render images and videos"}, {id: "scene", name: "Scene", icon: "list", title: "The outliner: every object in the scene"}];
   function groupBody(id) {
-    let body, z;
+    let body, z, shade;
     body = el("div", "nv-pbody");
     z = Z();
     if (id === "tools") {
       function tile_fn() {
         click("[data-tool=\"translate\"]");
       }
-      function fn() {
+      function on_2() {
         return pressed("[data-tool=\"translate\"]");
       }
       function tile_fn_2() {
         click("[data-tool=\"rotate\"]");
       }
-      function fn_2() {
+      function on_3() {
         return pressed("[data-tool=\"rotate\"]");
       }
       function tile_fn_3() {
         click("[data-tool=\"scale\"]");
       }
-      function fn_3() {
+      function on_4() {
         return pressed("[data-tool=\"scale\"]");
       }
       function tile_fn_4() {
         click("[data-space=\"world\"]");
       }
-      function fn_4() {
+      function on_5() {
         return pressed("[data-space=\"world\"]");
       }
       function tile_fn_5() {
         click("[data-space=\"local\"]");
       }
-      function fn_5() {
+      function on_6() {
         return pressed("[data-space=\"local\"]");
       }
       function tile_fn_6() {
         click("#zr-snap");
       }
-      function fn_6() {
+      function on_7() {
         return pressed("#zr-snap");
       }
-      body.appendChild(section("Transform", [tile("Move", "move", tile_fn, {kbd: "G", keep: true, on: fn}), tile("Rotate", "rotate", tile_fn_2, {kbd: "R", keep: true, on: fn_2}), tile("Scale", "scale", tile_fn_3, {kbd: "Shift S", keep: true, on: fn_3}), tile("Global axes", "globe", tile_fn_4, {keep: true, on: fn_4}), tile("Local axes", "object", tile_fn_5, {keep: true, on: fn_5}), tile("Snap", "magnet", tile_fn_6, {keep: true, on: fn_6})], 2));
+      body.appendChild(section("Transform", [tile("Move", "move", tile_fn, {kbd: "G", keep: true, on: on_2}), tile("Rotate", "rotate", tile_fn_2, {kbd: "R", keep: true, on: on_3}), tile("Scale", "scale", tile_fn_3, {kbd: "Shift S", keep: true, on: on_4}), tile("Global axes", "globe", tile_fn_4, {keep: true, on: on_5}), tile("Local axes", "object", tile_fn_5, {keep: true, on: on_6}), tile("Snap", "magnet", tile_fn_6, {keep: true, on: on_7})], 2));
       function tile_fn_7() {
         click("[data-mode=\"object\"]");
       }
-      function fn_7() {
+      function on_8() {
         return pressed("[data-mode=\"object\"]");
       }
       function tile_fn_8() {
         click("[data-mode=\"edit\"]");
       }
-      function fn_8() {
+      function on_9() {
         return pressed("[data-mode=\"edit\"]");
       }
-      body.appendChild(section("Mode", [tile("Object Mode", "cube", tile_fn_7, {kbd: "Tab", keep: true, on: fn_7}), tile("Edit Mode", "edit", tile_fn_8, {kbd: "Tab", keep: true, on: fn_8})], 2));
+      body.appendChild(section("Mode", [tile("Object Mode", "cube", tile_fn_7, {kbd: "Tab", keep: true, on: on_8}), tile("Edit Mode", "edit", tile_fn_8, {kbd: "Tab", keep: true, on: on_9})], 2));
       function each_g(g) {
         body.appendChild(section((g.title || "Edit"), g.items.map(itemTile), 2));
       }
@@ -254,29 +254,29 @@
       function tile_fn_9() {
         click("[data-shade=\"wire\"]");
       }
-      function fn_9() {
+      function on_10() {
         return pressed("[data-shade=\"wire\"]");
       }
       function tile_fn_10() {
         click("[data-shade=\"solid\"]");
       }
-      function fn_10() {
+      function on_11() {
         return pressed("[data-shade=\"solid\"]");
       }
       function tile_fn_11() {
         click("[data-shade=\"material\"]");
       }
-      function fn_11() {
+      function on_12() {
         return pressed("[data-shade=\"material\"]");
       }
       function tile_fn_12() {
         click("[data-shade=\"rendered\"]");
       }
-      function fn_12() {
+      function on_13() {
         return pressed("[data-shade=\"rendered\"]");
       }
-      body.appendChild(section("Shading", [tile("Wireframe", "wire", tile_fn_9, {kbd: "Z", keep: true, on: fn_9}), tile("Solid", "solid", tile_fn_10, {keep: true, on: fn_10}), tile("Material", "material", tile_fn_11, {keep: true, on: fn_11}), tile("Rendered", "sun", tile_fn_12, {keep: true, on: fn_12})], 2));
-      const shade = /^(Wireframe|Solid|Material Preview|Rendered)$/;
+      body.appendChild(section("Shading", [tile("Wireframe", "wire", tile_fn_9, {kbd: "Z", keep: true, on: on_10}), tile("Solid", "solid", tile_fn_10, {keep: true, on: on_11}), tile("Material", "material", tile_fn_11, {keep: true, on: on_12}), tile("Rendered", "sun", tile_fn_12, {keep: true, on: on_13})], 2));
+      shade = /^(Wireframe|Solid|Material Preview|Rendered)$/;
       function row_tiles_fn_r(r) {
         return !shade.test(r.label);
       }
@@ -431,12 +431,12 @@
   }
   function moreItems() {
     let items;
-    function fn_13() {
+    function run_2() {
     }
-    function fn_14() {
+    function run_3() {
       setLayout("classic");
     }
-    items = [{head: "Layout"}, {label: "Nova (this layout)", icon: "sparkle", checked: true, run: fn_13}, {label: "Classic Zonerider", icon: "layout", run: fn_14}, "-", {head: "Nova"}, {label: (dark ? "Light Nova" : "Dark Nova"), icon: (dark ? "sun" : "moon"), run: toggleDark}];
+    items = [{head: "Layout"}, {label: "Nova (this layout)", icon: "sparkle", checked: true, run: run_2}, {label: "Classic Zonerider", icon: "layout", run: run_3}, "-", {head: "Nova"}, {label: (dark ? "Light Nova" : "Dark Nova"), icon: (dark ? "sun" : "moon"), run: toggleDark}];
     function each_r_2(r) {
       if (!r.head) {
         items.push({label: r.label, icon: r.icon, kbd: r.kbd, run: r.run});
@@ -457,10 +457,10 @@
       rows(m[0]).forEach(each_r_3);
     }
     [["file", "File"], ["edit", "Edit"], ["add", "Add"], ["object", "Object"], ["view", "View"], ["render", "Render"], ["help", "Help"]].forEach(each_m);
-    function fn_15() {
+    function run_4() {
       setLayout("classic");
     }
-    out.push({label: "Classic layout", where: "Layout", icon: "layout", run: fn_15});
+    out.push({label: "Classic layout", where: "Layout", icon: "layout", run: run_4});
     out.push({label: (dark ? "Light Nova" : "Dark Nova"), where: "Nova", icon: (dark ? "sun" : "moon"), run: toggleDark});
     return out;
   }
@@ -700,7 +700,7 @@
     }
   }
   function build() {
-    let app, view, dock, logo, main, props, end, file, theme, more, bar, left, search, right, share, panel, pill, top, src;
+    let app, view, dock, logo, main, props, end, file, theme, more, bar, left, search, right, share, panel, pill, top, b, sp, src, mirror;
     if (built) {
       return;
     }
@@ -839,22 +839,22 @@
     nodes.dock = dock;
     top = document.querySelector(".zr-top");
     if (top && (!top.querySelector(".zr-nova-btn"))) {
-      const b = el("button", "zr-toggle zr-nova-btn", "Nova layout");
+      b = el("button", "zr-toggle zr-nova-btn", "Nova layout");
       b.type = "button";
       b.title = "Switch to the Nova layout";
       function on_click_11() {
         setLayout("nova");
       }
       b.addEventListener("click", on_click_11);
-      const sp = top.querySelector(".zr-spacer");
+      sp = top.querySelector(".zr-spacer");
       top.insertBefore(b, (sp ? sp.nextSibling : null));
     }
     src = $("zr-status");
     if (src && window.MutationObserver) {
-      function fn_16() {
+      function fn() {
         pill.innerHTML = src.innerHTML;
       }
-      const mirror = fn_16;
+      mirror = fn;
       statusObs = new MutationObserver(mirror);
       statusObs.observe(src, {childList: true, subtree: true, characterData: true});
       mirror();
@@ -916,7 +916,7 @@
     }
   }
   function sync() {
-    let s;
+    let s, n, a;
     if (!on) {
       return;
     }
@@ -928,7 +928,7 @@
     document.querySelectorAll(".nv-t").forEach(each_b_3);
     s = st();
     if (s) {
-      const n = s.selected ? s.selected.length : 0;
+      n = s.selected ? s.selected.length : 0;
       function each_b_4(b) {
         if (b._needSel) {
           b.disabled = !n;
@@ -936,7 +936,7 @@
       }
       document.querySelectorAll(".nv-capsule .nv-t").forEach(each_b_4);
       if (nodes.sel) {
-        const a = s.active;
+        a = s.active;
         nodes.sel.querySelector("b").textContent = n ? (((a ? a.name : "Selection")) + (((n > 1) ? (" +" + ((n - 1))) : ""))) : "Nothing selected";
         nodes.sel.classList.toggle("none", (!n));
       }
@@ -974,7 +974,7 @@
     dockSync();
   }
   function enter() {
-    let z;
+    let z, d;
     if (on) {
       return;
     }
@@ -984,7 +984,7 @@
     }
     on = true;
     try {
-      const d = localStorage.getItem(DARK_KEY);
+      d = localStorage.getItem(DARK_KEY);
       dark = (d === null) ? true : (d === "1");
     } catch (__e9) {
       {
@@ -1033,21 +1033,22 @@
   function init() {
     let t0;
     function every_3() {
+      let top, b, sp;
       if ((!Z()) || (!Z().menus)) {
         return;
       }
       clearInterval(t0);
       if (!built) {
-        const top = document.querySelector(".zr-top");
+        top = document.querySelector(".zr-top");
         if (top && (!top.querySelector(".zr-nova-btn"))) {
-          const b = el("button", "zr-toggle zr-nova-btn", "Nova layout");
+          b = el("button", "zr-toggle zr-nova-btn", "Nova layout");
           b.type = "button";
           b.title = "Switch to the Nova layout";
           function on_click_12() {
             setLayout("nova");
           }
           b.addEventListener("click", on_click_12);
-          const sp = top.querySelector(".zr-spacer");
+          sp = top.querySelector(".zr-spacer");
           top.insertBefore(b, sp);
         }
       }
@@ -1065,10 +1066,10 @@
     }
     window.addEventListener("storage", on_storage);
   }
-  function fn_17() {
+  function on_14() {
     return on;
   }
-  window.ZonerNova = {on: fn_17, set: setLayout, palette: openPalette};
+  window.ZonerNova = {on: on_14, set: setLayout, palette: openPalette};
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
   } else {

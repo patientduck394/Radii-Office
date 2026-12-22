@@ -353,7 +353,7 @@
     }
     bar.innerHTML = ("<b>Warp</b><em></em><i></i><select data-a=\"pre\" title=\"A ready-made bend\"><option value=\"\">Custom</option>" + PL.WARPS.map(map_w).join("")) + "</select><label class=\"wpl\" title=\"How strong the bend is\">Amount <input type=\"range\" data-a=\"amt\" min=\"-100\" max=\"100\" step=\"1\" value=\"50\"></label><label class=\"wpl\" title=\"How many points the net has\">Points <select data-a=\"grid\"><option value=\"3\">3 x 3</option><option value=\"5\">5 x 5</option><option value=\"7\">7 x 7</option></select></label><i></i><button type=\"button\" data-a=\"reset\">Reset</button><button type=\"button\" class=\"pri\" data-a=\"done\">Done</button>";
     $("work").appendChild(bar);
-    function fn_ev(ev) {
+    function onchange_2(ev) {
       if (!el) {
         return;
       }
@@ -363,30 +363,30 @@
       }
       setPreset(ev.target.value);
     }
-    bar.querySelector("[data-a=pre]").onchange = fn_ev;
-    function fn_ev_2(ev) {
+    bar.querySelector("[data-a=pre]").onchange = onchange_2;
+    function oninput_2(ev) {
       amt = (+ev.target.value) / 100;
       if (el && preset) {
         el.warp.p = PL.warpPreset(preset, amt, el.warp.n, (el.w / Math.max(1, el.h)));
         flush(false);
       }
     }
-    bar.querySelector("[data-a=amt]").oninput = fn_ev_2;
-    function fn_2() {
+    bar.querySelector("[data-a=amt]").oninput = oninput_2;
+    function onchange_3() {
       if (el && preset) {
         flush(true);
       }
     }
-    bar.querySelector("[data-a=amt]").onchange = fn_2;
-    function fn_ev_3(ev) {
+    bar.querySelector("[data-a=amt]").onchange = onchange_3;
+    function onchange_4(ev) {
       if (!el) {
         return;
       }
       el.warp = PL.warpResample(el.warp, (+ev.target.value));
       flush(true);
     }
-    bar.querySelector("[data-a=grid]").onchange = fn_ev_3;
-    function fn_3() {
+    bar.querySelector("[data-a=grid]").onchange = onchange_4;
+    function onclick_2() {
       if (!el) {
         return;
       }
@@ -397,7 +397,7 @@
       preset = "";
       flush(true);
     }
-    bar.querySelector("[data-a=reset]").onclick = fn_3;
+    bar.querySelector("[data-a=reset]").onclick = onclick_2;
     bar.querySelector("[data-a=done]").onclick = stop;
     if (cand) {
       select(cand);
@@ -473,11 +473,11 @@
     }
   }
   window.addEventListener("keydown", on_keydown, true);
-  function fn_4() {
+  function is_on() {
     return active;
   }
-  function fn_e(e) {
+  function remove_2(e) {
     delete e.warp;
   }
-  window.PallyWarp = {start: start, stop: stop, isOn: fn_4, remove: fn_e};
+  window.PallyWarp = {start: start, stop: stop, isOn: is_on, remove: remove_2};
 })();

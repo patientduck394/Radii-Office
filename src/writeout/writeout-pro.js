@@ -28,8 +28,9 @@
     return Math.random().toString(36).slice(2, 9);
   }
   function lsGet(k, d) {
+    let v;
     try {
-      const v = localStorage.getItem(k);
+      v = localStorage.getItem(k);
       return (v === null) ? d : JSON.parse(v);
     } catch (__e2) {
       {
@@ -297,12 +298,12 @@
     toast("Footnote added! Type the note at the end of the document!");
   }
   function on_click(e) {
-    let t, jump, ref, back;
+    let t, jump, h, ref, txt, back, li, r;
     t = e.target;
     jump = t.closest && t.closest("[data-wo-jump]");
     if (jump) {
       e.preventDefault();
-      const h = document.getElementById(jump.getAttribute("data-wo-jump"));
+      h = document.getElementById(jump.getAttribute("data-wo-jump"));
       if (h) {
         h.scrollIntoView({block: "start", behavior: "smooth"});
         flash(h);
@@ -316,7 +317,7 @@
     }
     ref = t.closest && t.closest(".wo-fn-ref");
     if (ref) {
-      const txt = ed.querySelector(((".wo-footnotes li[data-fn=\"" + ref.getAttribute("data-fn")) + "\"] .wo-fn-text"));
+      txt = ed.querySelector(((".wo-footnotes li[data-fn=\"" + ref.getAttribute("data-fn")) + "\"] .wo-fn-text"));
       if (txt) {
         txt.scrollIntoView({block: "center", behavior: "smooth"});
         txt.focus();
@@ -326,8 +327,8 @@
     }
     back = t.closest && t.closest(".wo-fn-back");
     if (back) {
-      const li = back.closest("li");
-      const r = li && ed.querySelector(((".wo-fn-ref[data-fn=\"" + li.getAttribute("data-fn")) + "\"]"));
+      li = back.closest("li");
+      r = li && ed.querySelector(((".wo-fn-ref[data-fn=\"" + li.getAttribute("data-fn")) + "\"]"));
       if (r) {
         r.scrollIntoView({block: "center", behavior: "smooth"});
         flash(r);
@@ -438,11 +439,11 @@
       return (((("<li>" + esc(x.s.slice(0, 110))) + (((x.s.length > 110) ? "…" : ""))) + " <b>(") + x.n) + ")</b></li>";
     }
     html = (((((((("<table class=\"wo-rd\">" + row("Reading ease", ((Math.round(a.ease) + " · ") + easeLabel(a.ease)))) + row("School grade", (Math.max(1, Math.round(a.grade)) + ""))) + row("Words", a.words.toLocaleString())) + row("Sentences", a.sentences.toLocaleString())) + row("Words per sentence", ((a.words / Math.max(1, a.sentences))).toFixed(1))) + row("Reading time", mins(a.words, 230))) + row("Speaking time", mins(a.words, 130))) + "</table>") + ((a.long.length ? (((((("<p style=\"margin:10px 0 0;font-weight:700\">" + a.long.length) + " long sentence") + (((a.long.length === 1) ? "" : "s"))) + " (over 25 words):</p><ol class=\"wo-rd-long\">") + a.long.slice(0, 5).map(map_x).join("")) + "</ol>") : "<p style=\"margin:10px 0 0\">No sentence is over 25 words. Nice and clear!</p>"));
-    function fn_2() {
+    function value_2() {
       setLong((!prefs.long));
       return true;
     }
-    dialog("Readability", html, [{label: (prefs.long ? "Stop marking long sentences" : "Mark long sentences"), value: fn_2}, {label: "OK", value: true, primary: true}]);
+    dialog("Readability", html, [{label: (prefs.long ? "Stop marking long sentences" : "Mark long sentences"), value: value_2}, {label: "OK", value: true, primary: true}]);
   }
   prefs = Object.assign({long: false, goal: 0}, lsGet("writeout_pro_prefs", {}));
   function savePrefs() {
@@ -465,19 +466,19 @@
     }
     ranges = [];
     function each_line(line) {
-      let nodes, starts, all, w, re;
+      let nodes, starts, all, w, re, s0, s1, at, r, a, b;
       if (line.closest(".wo-toc, .wo-footnotes")) {
         return;
       }
       nodes = [];
       starts = [];
       all = "";
-      function fn_n(n) {
+      function accept_node(n) {
         let x;
         x = n.parentNode.closest(".wo-fn-ref, [contenteditable=\"false\"]");
         return (x && line.contains(x)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
       }
-      w = document.createTreeWalker(line, NodeFilter.SHOW_TEXT, {acceptNode: fn_n});
+      w = document.createTreeWalker(line, NodeFilter.SHOW_TEXT, {acceptNode: accept_node});
       let n;
       while (n = w.nextNode()) {
         nodes.push(n);
@@ -493,8 +494,8 @@
         if (((m[0].match(WORD) || [])).length <= 25) {
           continue;
         }
-        const s0 = m.index + ((m[0].length - m[0].replace(/^\s+/, "").length));
-        const s1 = m.index + m[0].replace(/\s+$/, "").length;
+        s0 = m.index + ((m[0].length - m[0].replace(/^\s+/, "").length));
+        s1 = m.index + m[0].replace(/\s+$/, "").length;
         function fn_pos(pos) {
           for (let i = nodes.length - 1; i >= 0; i -= 1) {
             if (starts[i] <= pos) {
@@ -503,10 +504,10 @@
           }
           return [nodes[0], 0];
         }
-        const at = fn_pos;
-        const r = document.createRange();
-        const a = at(s0);
-        const b = at(s1);
+        at = fn_pos;
+        r = document.createRange();
+        a = at(s0);
+        b = at(s1);
         try {
           r.setStart(a[0], a[1]);
           r.setEnd(b[0], b[1]);
@@ -526,7 +527,7 @@
     box = document.createElement("div");
     box.innerHTML = "<label class=\"os-field\"><span>Word goal for this document (0 = no goal)</span><input class=\"os-dlg-input\" id=\"wo-goal-n\" type=\"number\" min=\"0\" step=\"50\"></label>";
     box.querySelector("#wo-goal-n").value = prefs.goal || 1000;
-    function fn_b(b) {
+    function value_3(b) {
       return Math.max(0, Math.round((Number(b.querySelector("#wo-goal-n").value) || 0)));
     }
     function then_v(v) {
@@ -546,7 +547,7 @@
         }
       }
     }
-    dialog("Word Goal", box, [{label: "Cancel", value: null}, {label: "Set Goal", primary: true, value: fn_b}]).then(then_v);
+    dialog("Word Goal", box, [{label: "Cancel", value: null}, {label: "Set Goal", primary: true, value: value_3}]).then(then_v);
   }
   goalWords = 0;
   goalAt = 0;
@@ -564,8 +565,9 @@
   }
   VKEY = "writeout_versions_v1";
   function tabKey() {
+    let t;
     try {
-      const t = ((typeof kdActiveTab) === "function") ? kdActiveTab() : null;
+      t = ((typeof kdActiveTab) === "function") ? kdActiveTab() : null;
       return t ? String(t.id) : "doc";
     } catch (__e9) {
       {
@@ -609,7 +611,7 @@
     box = document.createElement("div");
     box.innerHTML = "<label class=\"os-field\"><span>Name this version</span><input class=\"os-dlg-input\" id=\"wo-ver-name\" spellcheck=\"false\"></label>";
     box.querySelector("#wo-ver-name").value = "Version of " + new Date().toLocaleString();
-    function fn_b_2(b) {
+    function value_4(b) {
       return b.querySelector("#wo-ver-name").value;
     }
     function then_n(n) {
@@ -617,7 +619,7 @@
         keepVersion(n);
       }
     }
-    dialog("Save Version", box, [{label: "Cancel", value: null}, {label: "Save", primary: true, value: fn_b_2}]).then(then_n);
+    dialog("Save Version", box, [{label: "Cancel", value: null}, {label: "Save", primary: true, value: value_4}]).then(then_n);
   }
   function history() {
     let box;
@@ -639,7 +641,7 @@
     }
     draw();
     function on_click_2(e) {
-      let b, id, v, act;
+      let b, id, v, act, f;
       b = e.target.closest && e.target.closest("[data-a]");
       if (!b) {
         return;
@@ -654,7 +656,7 @@
       }
       act = b.getAttribute("data-a");
       if (act === "view") {
-        const f = document.createElement("iframe");
+        f = document.createElement("iframe");
         f.className = "wo-vh-frame";
         f.setAttribute("sandbox", "");
         f.srcdoc = ("<!doctype html><meta charset=\"utf-8\"><body style=\"font-family:system-ui,sans-serif;padding:18px;line-height:1.6\">" + v.html) + "</body>";
@@ -695,13 +697,13 @@
   mergeAt = 0;
   mergeLive = false;
   function csvParse(text) {
-    let rows, row, cell, q, i, head;
+    let rows, row, cell, q, c, i, head;
     rows = [];
     row = [];
     cell = "";
     q = false;
     for (let i = 0; i < text.length; i += 1) {
-      const c = text[i];
+      c = text[i];
       if (q) {
         if (c === "\"") {
           if (text[(i + 1)] === "\"") {
@@ -763,35 +765,35 @@
       let s;
       s = document.createElement("script");
       s.src = "../mainkey/live/mainkey-live.js";
-      function fn_3() {
-        window.Mainkey ? res(window.Mainkey) : rej(new Error("no Mainkey"));
+      function onload_2() {
+        window.Mainkey ? res(window.Mainkey) : rej(Error("no Mainkey"));
       }
-      s.onload = fn_3;
-      function fn_4() {
-        rej(new Error("Could not load the Mainkey reader"));
+      s.onload = onload_2;
+      function onerror_2() {
+        rej(Error("Could not load the Mainkey reader"));
       }
-      s.onerror = fn_4;
+      s.onerror = onerror_2;
       document.head.appendChild(s);
     }
     return new Promise(fn_res);
   }
   function readData(file) {
     function then_text(text) {
-      let name;
+      let name, j, recs, fields;
       name = file.name || "data";
       if (/\.csv$/i.test(name)) {
         return csvParse(text.replace(/^﻿/, ""));
       }
       if (/\.json$/i.test(name)) {
-        const j = JSON.parse(text);
-        const recs = Array.isArray(j) ? j : (((j && Array.isArray(j.records)) ? j.records : null));
+        j = JSON.parse(text);
+        recs = Array.isArray(j) ? j : (((j && Array.isArray(j.records)) ? j.records : null));
         if (!recs) {
-          throw new Error("That JSON needs a list of records!");
+          throw Error("That JSON needs a list of records!");
         }
         function map_f(f) {
           return f.id || f;
         }
-        const fields = j.fields ? j.fields.map(map_f) : Object.keys((recs[0] || {}));
+        fields = j.fields ? j.fields.map(map_f) : Object.keys((recs[0] || {}));
         return {fields: fields, records: recs};
       }
       function then_M(M) {
@@ -815,7 +817,7 @@
       }
       fields = ((d.fields || [])).filter(keep_f).map(String);
       if ((!fields.length) || (!d.records.length)) {
-        throw new Error("No fields or records found in that file!");
+        throw Error("No fields or records found in that file!");
       }
       function map_r_2(r) {
         let o;
@@ -950,7 +952,7 @@
       }
     }
     box.addEventListener("click", on_click_3);
-    function fn_5() {
+    function value_5() {
       let blob, a;
       if (!merge) {
         toast("Load some data first!");
@@ -969,7 +971,7 @@
       setTimeout(later, 1000);
       toast((merge.records.length + " copies downloaded as one HTML file (one per page when printed)!"));
     }
-    function fn_6() {
+    function value_6() {
       let w;
       if (!merge) {
         toast("Load some data first!");
@@ -999,17 +1001,17 @@
       mergeLive = false;
       paintFields();
     }
-    dialog("Mail Merge", box, [{label: "Download merged copies", keep: true, value: fn_5}, {label: "Print all copies", keep: true, value: fn_6}, {label: "Done", value: null, primary: true}]).then(then_2);
+    dialog("Mail Merge", box, [{label: "Download merged copies", keep: true, value: value_5}, {label: "Print all copies", keep: true, value: value_6}, {label: "Done", value: null, primary: true}]).then(then_2);
   }
   function fieldMenu() {
     if (!merge) {
       return [{label: "Load data in Mail Merge first", icon: "folder", run: mailMerge}];
     }
     function map_f_5(f) {
-      function fn_7() {
+      function run_2() {
         insertField(f);
       }
-      return {label: (("«" + f) + "»"), run: fn_7};
+      return {label: (("«" + f) + "»"), run: run_2};
     }
     return merge.fields.map(map_f_5);
   }
@@ -1034,11 +1036,11 @@
     paintFields();
   }
   setTimeout(later_4, 600);
-  function fn_8() {
+  function update_tocs() {
     updateTOCs(false);
   }
-  function fn_9() {
+  function long_on() {
     return !(!prefs.long);
   }
-  window.WriteoutPro = {insertTOC: insertTOC, updateTOCs: fn_8, insertFootnote: insertFootnote, readability: readability, setGoal: setGoal, goalStatus: goalStatus, longOn: fn_9, setLong: setLong, saveVersion: saveVersion, history: history, mailMerge: mailMerge, fieldMenu: fieldMenu, analyze: analyze};
+  window.WriteoutPro = {insertTOC: insertTOC, updateTOCs: update_tocs, insertFootnote: insertFootnote, readability: readability, setGoal: setGoal, goalStatus: goalStatus, longOn: long_on, setLong: setLong, saveVersion: saveVersion, history: history, mailMerge: mailMerge, fieldMenu: fieldMenu, analyze: analyze};
 })();

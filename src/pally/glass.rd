@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally glass: a background blur and a background tint for shapes and pictures. They only do something when the thing is see-through
 # (Opacity under 100 or a fill with transparency), because otherwise nothing behind it can be seen. Unlicense.
-use strict
 PL = window.PL
 if not PL:
     return
@@ -13,7 +12,7 @@ def alphaOf(c):
         return p.a if p else 1
     return 1
 # is there any transparency to see through?
-def fn_e(e):
+def is_trans(e):
     if not e:
         return False
     if e.opacity != None and e.opacity < 0.999:
@@ -26,7 +25,7 @@ def fn_e(e):
     def any_s(s):
         return alphaOf(s[1]) < 0.999
     return PL.gradStops(f).some(any_s) if PL.gradStops else False
-PL.isTrans = fn_e
+PL.isTrans = is_trans
 # the glass settings are two effects in the effect stack: bgblur { r } and bgtint { c, o }
 def migrate(e):
     # the first version kept them as plain properties
@@ -43,7 +42,7 @@ def migrate(e):
     del e.bgblur
     del e.bgtint
     del e.bgtinta
-def fn_e_2(e):
+def bg_of(e):
     migrate(e)
     r = {"blur": 0, "tint": None, "blurFx": None, "tintFx": None}
     def each_f(f):
@@ -57,9 +56,9 @@ def fn_e_2(e):
                 r.tint = f
     (e.fxs or []).forEach(each_f)
     return r
-PL.bgOf = fn_e_2
+PL.bgOf = bg_of
 # the new list of effects after changing the blur (px) and/or the tint (color, amount 0 to 1)
-def fn_e_3(e, patch):
+def bg_set(e, patch):
     def map_f(f):
         return Object.assign({}, f)
     ls = (e.fxs or []).map(map_f)
@@ -87,16 +86,16 @@ def fn_e_3(e, patch):
             ti.o = patch.tinto
         ti.on = True
     return ls
-PL.bgSet = fn_e_3
-def fn_e_4(e):
+PL.bgSet = bg_set
+def bg_on(e):
     if not e or e.type != "shape" and e.type != "image" or e.open:
         return False
     g = PL.bgOf(e)
     return g.blur > 0 or not not g.tint and g.tint.o > 0
-PL.bgOn = fn_e_4
-def fn_e_5(e):
+PL.bgOn = bg_on
+def bg_active(e):
     return PL.bgOn(e) and PL.isTrans(e)
-PL.bgActive = fn_e_5
+PL.bgActive = bg_active
 def tintCss(e):
     t = PL.bgOf(e).tint
     if not t:
@@ -112,7 +111,7 @@ def shapePath(e):
     r = Math.min(Math.max.apply(None, e.radius) if Array.isArray(e.radius) else e.radius or 0, e.w / 2, e.h / 2)
     return "M" + r + " 0H" + (e.w - r) + "A" + r + " " + r + " 0 0 1 " + e.w + " " + r + "V" + (e.h - r) + "A" + r + " " + r + " 0 0 1 " + (e.w - r) + " " + e.h + "H" + r + "A" + r + " " + r + " 0 0 1 0 " + (e.h - r) + "V" + r + "A" + r + " " + r + " 0 0 1 " + r + " 0Z" if r > 0 else "M0 0H" + e.w + "V" + e.h + "H0Z"
 # on screen: the element's own opacity and filter move to an inner layer, so the glass layer can see the page behind it
-def fn_n(n, e):
+def bg_dom(n, e):
     if not PL.bgActive(e):
         return
     inner = document.createElement("div")
@@ -129,9 +128,9 @@ def fn_n(n, e):
     g.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;clip-path:path(" + ("evenodd," if eo else "") + "'" + shapePath(e) + "');" + ("-webkit-backdrop-filter:blur(" + PL.bgOf(e).blur + "px);backdrop-filter:blur(" + PL.bgOf(e).blur + "px);" if PL.bgOf(e).blur > 0 else "") + ("background:" + t + ";" if t else "")
     n.appendChild(g)
     n.appendChild(inner)
-PL.bgDom = fn_n
+PL.bgDom = bg_dom
 # in a picture: copy what was drawn so far, blur the copy, and put it back inside the shape
-def fn_ctx(ctx, e):
+def bg_draw(ctx, e):
     if not PL.bgActive(e) or not ctx.getTransform:
         return
     cv = ctx.canvas
@@ -154,7 +153,7 @@ def fn_ctx(ctx, e):
         ctx.scale(-1 if e.flipX else 1, -1 if e.flipY else 1)
     ctx.translate(-e.w / 2, -e.h / 2)
     eo = e.type == "shape" and PL.evenOdd(e)
-    ctx.clip(new Path2D(shapePath(e)), "evenodd" if eo else "nonzero")
+    ctx.clip(Path2D(shapePath(e)), "evenodd" if eo else "nonzero")
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     if snap:
         ctx.clearRect(0, 0, cv.width, cv.height)
@@ -164,4 +163,4 @@ def fn_ctx(ctx, e):
         ctx.fillStyle = t
         ctx.fillRect(0, 0, cv.width, cv.height)
     ctx.restore()
-PL.bgDraw = fn_ctx
+PL.bgDraw = bg_draw

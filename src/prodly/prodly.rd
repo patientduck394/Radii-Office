@@ -1,6 +1,5 @@
-# radix: js wrap
+# radix: js strict wrap
 # Prodly: describe what you want to do, get software that fits, with the reasons. Uncopyright (public domain).
-use strict
 def fn_id(id):
     return document.getElementById(id)
 D = window.PRODLY_DATA
@@ -14,19 +13,19 @@ def each_p(p):
     byId[p.id] = p
 D.forEach(each_p)
 LEVEL = {1: "Easy to pick up", 2: "Takes a little learning", 3: "For experienced people"}
-def fn_k(k, d):
+def get_2(k, d):
     try:
         var v = localStorage.getItem("prodly_" + k)
         return d if v == None else JSON.parse(v)
     except Exception as e:
         return d
-def fn_k_2(k, v):
+def set_2(k, v):
     try:
         localStorage.setItem("prodly_" + k, JSON.stringify(v))
     except Exception as e:
         # private mode
         pass
-store = {"get": fn_k, "set": fn_k_2}
+store = {"get": get_2, "set": set_2}
 state = {"plat": [], "free": False, "level": 3, "who": "any", "from": "any", "saved": store.get("saved", [])}
 # ---- look: cyan is the main color. Other colors show up in badges, topic names and small details.
 TOPICS = window.PRODLY_TOPICS
@@ -44,7 +43,7 @@ def topics():
     cats = TOPICS.filter(keep_t)
 topics()
 def fn_2():
-    d = new Date()
+    d = Date()
     $("date").textContent = d.toLocaleDateString(undefined, {"weekday": "long", "month": "long", "day": "numeric"})
 fn_2()
 BL = document.querySelectorAll(".blobs i")
@@ -63,9 +62,9 @@ def nav():
         b.style.setProperty("--c", catColor(c))
         b.innerHTML = "<i></i>"
         b.appendChild(document.createTextNode(c))
-        def fn_3():
+        def onclick_2():
             run("", c)
-        b.onclick = fn_3
+        b.onclick = onclick_2
         n.appendChild(b)
     cats.forEach(each_c_2)
 nav()
@@ -99,9 +98,9 @@ def chip(label, on, fn):
     b.className = "chip"
     b.textContent = label
     b.setAttribute("aria-pressed", String(not not on))
-    def fn_4():
+    def onclick_3():
         fn(b)
-    b.onclick = fn_4
+    b.onclick = onclick_3
     return b
 def group(title):
     g = document.createElement("div")
@@ -299,21 +298,21 @@ def actions(p):
     sv = el("button", "btn" + (" on" if on0 else ""))
     sv.type = "button"
     sv.innerHTML = ICON.save + "<span>" + ("Saved" if on0 else "Save") + "</span>"
-    def fn_5():
+    def onclick_4():
         toggleSave(p.id)
         on = state.saved.indexOf(p.id) >= 0
         sv.classList.toggle("on", on)
         sv.querySelector("span").textContent = "Saved" if on else "Save"
-    sv.onclick = fn_5
+    sv.onclick = onclick_4
     a.appendChild(sv)
     if p.by == "user":
         var rp = el("button", "btn rep")
         rp.type = "button"
         rp.textContent = "Report"
         rp.title = "Report this product if it is spam or does not belong here"
-        def fn_6():
+        def onclick_5():
             report(p, rp)
-        rp.onclick = fn_6
+        rp.onclick = onclick_5
         a.appendChild(rp)
     return a
 def ringEl(pct):
@@ -353,14 +352,14 @@ def card(r, i, small):
 def front():
     box = $("front")
     box.textContent = ""
-    d = new Date()
+    d = Date()
     seed = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()
     def keep_p(p):
         return p.by == "radii" and p.name != "Prodly"
-    def fn_k_3(k):
+    def fn_k(k):
         return OFF[(seed * 7919 + k * 37) % OFF.length]
     OFF = D.filter(keep_p)
-    pick = fn_k_3
+    pick = fn_k
     top = el("div", "top-story")
     lp = pick(0)
     lead = el("article", "card lead story")
@@ -420,9 +419,9 @@ def front():
         hd.type = "button"
         hd.appendChild(el("span", "", c))
         hd.appendChild(el("em", "", all.length + " pick" + ("" if all.length == 1 else "s") + " →"))
-        def fn_7():
+        def onclick_6():
             run("", c)
-        hd.onclick = fn_7
+        hd.onclick = onclick_6
         sec.appendChild(hd)
         def each_p_3(p):
             it = el("a", "item")
@@ -479,13 +478,13 @@ def run(text, cat):
         grid.appendChild(card(r, i))
     res.forEach(each_r)
     box.scrollIntoView({"behavior": "auto" if matchMedia("(prefers-reduced-motion: reduce)").matches else "smooth", "block": "start"})
-def fn_8():
+def onclick_7():
     $("results").hidden = True
     $("front").hidden = False
     last = {"text": "", "cat": ""}
     $("q").value = ""
     window.scrollTo({"top": 0, "behavior": "smooth"})
-$("backBtn").onclick = fn_8
+$("backBtn").onclick = onclick_7
 def on_submit(e):
     e.preventDefault()
     run($("q").value.trim(), "")
@@ -536,23 +535,23 @@ def drawSaved():
         rm = el("button", "btn")
         rm.type = "button"
         rm.textContent = "Remove"
-        def fn_9():
+        def onclick_8():
             toggleSave(id)
-        rm.onclick = fn_9
+        rm.onclick = onclick_8
         r.appendChild(rm)
         l.appendChild(r)
     state.saved.filter(keep_id_2).forEach(each_id)
     $("compareBtn").style.display = "" if savedNow().length > 1 else "none"
-def fn_10():
+def onclick_9():
     $("drawer").hidden = False
     drawSaved()
-$("savedBtn").onclick = fn_10
-def fn_11():
+$("savedBtn").onclick = onclick_9
+def onclick_10():
     $("drawer").hidden = True
     if last.text or last.cat:
         run(last.text, last.cat)
-$("drawerX").onclick = fn_11
-def fn_12():
+$("drawerX").onclick = onclick_10
+def onclick_11():
     def map_i(i):
         return byId[i]
     ps = savedNow().slice(-4).map(map_i)
@@ -593,10 +592,10 @@ def fn_12():
     if savedNow().length > 4:
         b.appendChild(el("p", "desc", "Comparing your 4 newest saves."))
     $("modal").hidden = False
-$("compareBtn").onclick = fn_12
-def fn_13():
+$("compareBtn").onclick = onclick_11
+def onclick_12():
     $("modal").hidden = True
-$("modalX").onclick = fn_13
+$("modalX").onclick = onclick_12
 def on_click(e):
     if e.target == $("modal"):
         $("modal").hidden = True
@@ -710,7 +709,7 @@ def submitForm():
     go.type = "submit"
     go.appendChild(el("span", "", "Submit"))
     f.appendChild(go)
-    def fn_e(e):
+    def onsubmit_2(e):
         e.preventDefault()
         err.textContent = ""
         go.disabled = True
@@ -728,7 +727,7 @@ def submitForm():
             go.disabled = False
             err.textContent = "That did not go through. Check your connection and try again!"
         fetch(API + "/api/submit", {"method": "POST", "headers": {"content-type": "application/json"}, "body": JSON.stringify({"name": name.value, "topic": topic.value, "desc": desc.value, "url": url.value, "website": hp.value})}).then(then_r_3).then(then_d_3).catch(on_error_3)
-    f.onsubmit = fn_e
+    f.onsubmit = onsubmit_2
     b.appendChild(f)
     $("modal").hidden = False
     name.focus()

@@ -61,7 +61,7 @@
     }
   }
   function handleTriggers(e) {
-    let selection, range, textNode, line, list;
+    let selection, range, textNode, line, list, v, open, close, openIdx, closeIdx, before, inner, after, span, tail, nr;
     if ((e.key !== " ") && (e.key !== "Enter")) {
       return;
     }
@@ -80,33 +80,33 @@
     }
     list = allVariants();
     for (let n = 0; n < list.length; n += 1) {
-      const v = list[n];
+      v = list[n];
       if (!v.trigger) {
         continue;
       }
-      const open = v.trigger.open;
-      const close = v.trigger.close;
-      const openIdx = line.indexOf(open);
+      open = v.trigger.open;
+      close = v.trigger.close;
+      openIdx = line.indexOf(open);
       if (openIdx === (-1)) {
         continue;
       }
-      const closeIdx = line.indexOf(close, (openIdx + open.length));
+      closeIdx = line.indexOf(close, (openIdx + open.length));
       if (closeIdx === (-1)) {
         continue;
       }
       e.preventDefault();
-      const before = line.substring(0, openIdx);
-      const inner = line.substring((openIdx + open.length), closeIdx).trim();
-      const after = line.substring((closeIdx + close.length));
+      before = line.substring(0, openIdx);
+      inner = line.substring((openIdx + open.length), closeIdx).trim();
+      after = line.substring((closeIdx + close.length));
       textNode.nodeValue = before;
-      const span = document.createElement("span");
+      span = document.createElement("span");
       span.className = v.className;
       span.setAttribute("spellcheck", "false");
       span.textContent = inner || "Styled";
       range.insertNode(span);
-      const tail = document.createTextNode((after + (((e.key === " ") ? " " : "\n"))));
+      tail = document.createTextNode((after + (((e.key === " ") ? " " : "\n"))));
       span.parentNode.insertBefore(tail, span.nextSibling);
-      const nr = document.createRange();
+      nr = document.createRange();
       nr.setStart(tail, Math.min(1, tail.length));
       nr.collapse(true);
       selection.removeAllRanges();
@@ -128,12 +128,12 @@
     }
   }
   document.addEventListener("DOMContentLoaded", on_domcontentloaded);
-  function fn() {
+  function installed_2() {
     return IDS.slice();
   }
-  function fn_2() {
+  function install_2() {
   }
-  function fn_3() {
+  function triggers_2() {
     function keep_v(v) {
       return v.trigger;
     }
@@ -142,5 +142,5 @@
     }
     return allVariants().filter(keep_v).map(map_v);
   }
-  window.KeydownPacks = {catalog: CATALOG, installed: fn, install: fn_2, apply: apply, variants: allVariants, triggers: fn_3};
+  window.KeydownPacks = {catalog: CATALOG, installed: installed_2, install: install_2, apply: apply, variants: allVariants, triggers: triggers_2};
 })();

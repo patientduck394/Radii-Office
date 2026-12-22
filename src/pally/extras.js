@@ -209,18 +209,18 @@
   function mk_fn_a(a) {
     function open_fn_p(p) {
       function each_b(b) {
-        function fn_2() {
+        function onclick_2() {
           X.closePop();
           ({ path: convert, outline: outline, arrow: function () { arrowHeads(false); }, arrows: function () { arrowHeads(true); } })[b.dataset.a]();
         }
-        b.onclick = fn_2;
+        b.onclick = onclick_2;
       }
       p.querySelectorAll("[data-a]").forEach(each_b);
       function each_b_2(b) {
-        function fn_5() {
+        function onclick_3() {
           setDash(b.dataset.d);
         }
-        b.onclick = fn_5;
+        b.onclick = onclick_3;
       }
       p.querySelectorAll("[data-d]").forEach(each_b_2);
     }
@@ -240,7 +240,7 @@
   }
   function wireSets(p, after) {
     function each_b_3(b) {
-      function fn_6() {
+      function onclick_4() {
         opt.set = +b.dataset.s;
         function each_x(x) {
           x.classList.toggle("on", (x === b));
@@ -250,7 +250,7 @@
           after();
         }
       }
-      b.onclick = fn_6;
+      b.onclick = onclick_4;
     }
     p.querySelectorAll("[data-s]").forEach(each_b_3);
   }
@@ -398,7 +398,7 @@
     function open_fn_p_2(p) {
       wireSets(p);
       function each_b_4(b) {
-        function fn_7() {
+        function onclick_5() {
           let rows, title;
           function map_l(l) {
             let i;
@@ -417,7 +417,7 @@
           X.closePop();
           chart(b.dataset.k, rows, title);
         }
-        b.onclick = fn_7;
+        b.onclick = onclick_5;
       }
       p.querySelectorAll("[data-k]").forEach(each_b_4);
     }
@@ -427,7 +427,7 @@
   function mk_fn_a_3(a) {
     function open_fn_p_3(p) {
       wireSets(p);
-      function fn_8() {
+      function onclick_6() {
         let rows, n, cw, rh, c, els;
         function keep_l(l) {
           return l.trim();
@@ -460,7 +460,7 @@
         X.closePop();
         place(els, (cw * n), (rows.length * rh), "Table added!");
       }
-      p.querySelector("#extgo").onclick = fn_8;
+      p.querySelector("#extgo").onclick = onclick_6;
     }
     X.open(a, (("<h5>Table maker</h5><textarea id=\"extd\" rows=\"6\" spellcheck=\"false\">Task | Owner | Due\nDesign | Sam | Mon\nBuild | Ari | Wed\nShip | Lee | Fri</textarea>" + setPicker()) + "<button class=\"pro-go\" id=\"extgo\">Add table</button><p class=\"pro-none\">One row per line, with | between the cells. The first row is the header!</p>"), open_fn_p_3);
   }
@@ -532,14 +532,14 @@
   function mk_fn_a_4(a) {
     function open_fn_p_4(p) {
       wireSets(p);
-      function fn_9() {
+      function onclick_7() {
         recolor(false);
       }
-      p.querySelector("#exr").onclick = fn_9;
-      function fn_10() {
+      p.querySelector("#exr").onclick = onclick_7;
+      function onclick_8() {
         recolor(true);
       }
-      p.querySelector("#exs").onclick = fn_10;
+      p.querySelector("#exs").onclick = onclick_8;
     }
     X.open(a, (("<h5>Recolor</h5>" + setPicker()) + "<div class=\"pro-row\"><button class=\"pro-go\" id=\"exr\">Apply colors</button><button class=\"pro-go\" id=\"exs\">Shuffle</button></div><p class=\"pro-none\">Changes the selection, or the whole page when nothing is selected!</p>"), open_fn_p_4);
   }

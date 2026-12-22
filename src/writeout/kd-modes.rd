@@ -120,10 +120,10 @@ def fn_hj2e():
         return "<span class=\"" + cls + "\">" + escH(t) + "</span>"
     # chip and tag marks: ++R+ ++ ;;R; !!#R# #R# ##  ~X~ =R= ^^R^ %R% &&  *sp(  @family-1@  and friends
     MARKS = "\\{(?:bar|mark|tip)(?:\\s+[#\\w-]+)*(?:\\|[^{}\\n]*)?\\}|\\{/?(?:sc|dots|dim|tip)\\}|\\+\\+[A-Z]{1,2}(?:==|~~|\\^\\^|!!|%%|\\?\\?|##|\\.\\.|--|,,|\\|\\||<<|>>|\\(\\(|\\)\\)|\"\"|\\x27\\x27|\\]\\]|\\}\\}|::|//|;;|\\*\\*|__|&&|@@|[=~^!%?*#\\-/:.,;<>|_+$)}@(&\"\\x27{\\[0-9]\\]|[=~^!%?*#\\-/:.,;&+$@_0-9]\\)|[=~^!%?*#\\-/:.,;&+$@_0-9][}:]|[=~^!%?*#\\-/:.,;&+$@_0-9]\\(|[+~!%?*:^=/\\-@;#&.,_$|<>()\\[\\]{}\"\\x271234567890])|;;[A-Z]{1,2}[;:~]|(?:~~|==|//|\\(\\()[A-Z]{1,2}[~=./(^]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,.\"\\x270-9]\\]?[A-Z]{1,2}[#!]?|[!?]{2}[A-Z]{1,2}[!?]|#\\/[A-Z]{1,2}[\\/=~+^%!?#.\\-*@&$|<>_()\\[\\]{}\"1-4]|#[A-Z]{1,2}#(?:[_~=.][a-z]*)?|~[A-Z][A-Z0-9-]*~|=[A-Z]{1,2}=|\\^\\^[A-Z]{1,2}\\^|%[A-Z]{1,2}%|%\\d{1,2}%[A-Z]{1,2}%|&&|@[a-z0-9]+(?:-[1-5])?@|##|#_|#~|#=|#\\]|#-|#\\[\\[|#\\[|#>|\\+\\+|;;|\\^\\^|!!|\\?\\?|\\*>|\\+>"
-    INLINE = new RegExp("(`[^`\\n]+`(?:\\{[A-Za-z0-9|-]+\\})?)|(\\$\\$[^$\\n]+\\$\\$|\\$[^$\\n]+\\$)|(\\[\\[[^\\]\\n]+\\]\\]|\\[[^\\]\\n]+\\]\\([^)\\n]+\\))|(\\*\\*[^*\\n]+\\*\\*)|(\\{\\{[^{}\\n]*\\}\\}|\\[\\^[^\\]\\n]+\\]|\\{align=[a-z]+\\})|(#[A-Z]{1,2}(?:\\.[a-z]+)?\\(|\\*sp\\(|#[%^+:;][A-Z]{1,2}[%^+:;]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,.\"\\x270-9]\\]?[A-Z]{1,2}#)|(" + MARKS + ")|(\\*[^*\\s][^*\\n]*\\*)|(⟪…[^⟫\\n]*⟫)|(\\[(?:__|##)\\d+(?:\\|[^\\]\\n]*)?\\])", "g")
+    INLINE = RegExp("(`[^`\\n]+`(?:\\{[A-Za-z0-9|-]+\\})?)|(\\$\\$[^$\\n]+\\$\\$|\\$[^$\\n]+\\$)|(\\[\\[[^\\]\\n]+\\]\\]|\\[[^\\]\\n]+\\]\\([^)\\n]+\\))|(\\*\\*[^*\\n]+\\*\\*)|(\\{\\{[^{}\\n]*\\}\\}|\\[\\^[^\\]\\n]+\\]|\\{align=[a-z]+\\})|(#[A-Z]{1,2}(?:\\.[a-z]+)?\\(|\\*sp\\(|#[%^+:;][A-Z]{1,2}[%^+:;]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,.\"\\x270-9]\\]?[A-Z]{1,2}#)|(" + MARKS + ")|(\\*[^*\\s][^*\\n]*\\*)|(⟪…[^⟫\\n]*⟫)|(\\[(?:__|##)\\d+(?:\\|[^\\]\\n]*)?\\])", "g")
     # every chip family that is written as an opener, the words and a closer (the many #<mark>C<mark>text<mark> families, ,,R,text,, __R_text__ %%R%text%% ((R(text)) =+R+=text=+R+= %1%name%text%## {tag}text{/tag} [R]__text__):
     # one rule finds them all by their shape, so a new family is colored without anyone touching this list
-    SHAPE = new RegExp(["#(?<m>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<m>(?:(?!\\k<m>)[^\\n])+\\k<m>", "(?<![\\w:/])(?<p>==|~~|\\/\\/|;;|!!|\\?\\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\k<p>)[^\\n])+\\k<p>", "\\(\\([A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\)\\))[^\\n])+\\)\\)", "=\\+[A-Z]{1,2}\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=", "%\\d{1,2}%[A-Za-z]+%[^%\\n]+%##", "\\{(?<t>[a-z][\\w-]*)\\}(?:(?!\\{\\/\\k<t>\\})[^\\n])*\\{\\/\\k<t>\\}", "(?<![\\w;]);(?<st>[A-Z]{2});(?:(?!;\\k<st>;)[^\\n])+;\\k<st>;", "\\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\\](?:__|~_|-_)[^\\n]+?(?:__|_~|_-)"].join("|"), "g")
+    SHAPE = RegExp(["#(?<m>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<m>(?:(?!\\k<m>)[^\\n])+\\k<m>", "(?<![\\w:/])(?<p>==|~~|\\/\\/|;;|!!|\\?\\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\k<p>)[^\\n])+\\k<p>", "\\(\\([A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\)\\))[^\\n])+\\)\\)", "=\\+[A-Z]{1,2}\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=", "%\\d{1,2}%[A-Za-z]+%[^%\\n]+%##", "\\{(?<t>[a-z][\\w-]*)\\}(?:(?!\\{\\/\\k<t>\\})[^\\n])*\\{\\/\\k<t>\\}", "(?<![\\w;]);(?<st>[A-Z]{2});(?:(?!;\\k<st>;)[^\\n])+;\\k<st>;", "\\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\\](?:__|~_|-_)[^\\n]+?(?:__|_~|_-)"].join("|"), "g")
     SHAPE_OPEN = regex(r"^(?:#(?<m>[^\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\k<m>|(?<p>==|~~|\/\/|;;|!!|\?\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\s]|(?<pp>\(\()[A-Z]{1,2}[^A-Za-z0-9\s]|(?<eq>=\+[A-Z]{1,2}\+=)|(?<pc>%\d{1,2}%[A-Za-z]+%)|(?<tag>\{[a-z][\w-]*\})|(?<stn>;[A-Z]{2};)|(?<ul>\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\](?:__|~_|-_)))", "")
     def shapeParts(c):
         # { op, cl } of a chip written in one of the shapes above (null when it is not one of them)
@@ -143,7 +143,7 @@ def fn_hj2e():
         out = ""
         last = 0
         let m
-        re = new RegExp(SHAPE.source, "g")
+        re = RegExp(SHAPE.source, "g")
         while (m := re.exec(t)):
             if m.index > last:
                 out += hlInline0(t.slice(last, m.index))
@@ -157,22 +157,22 @@ def fn_hj2e():
         out = ""
         last = 0
         let m
-        re = new RegExp(INLINE.source, "g")
+        re = RegExp(INLINE.source, "g")
         # (its own copy: the insides are colored by calling this again)
         while (m := re.exec(t)):
             if m.index > last:
                 out += escH(t.slice(last, m.index))
-            let end = m.index + m[0].length
+            end = m.index + m[0].length
             if m[4]:
                 out += "<span class=\"m-b\"><span class=\"m-x\">**</span>" + hlInline(m[0].slice(2, -2)) + "<span class=\"m-x\">**</span></span>"
             elif m[8]:
                 out += "<span class=\"m-i\"><span class=\"m-x\">*</span>" + hlInline(m[0].slice(1, -1)) + "<span class=\"m-x\">*</span></span>"
             elif m[6]:
                 # a name( ... ): the closing ) is the one that matches, counting any ( ) inside
-                let depth = 1
-                let i = end
-                const paren = m[0].charAt(m[0].length - 1) == "("
-                const closer = ")" if paren else m[0].charAt(m[0].length - 1)
+                depth = 1
+                i = end
+                paren = m[0].charAt(m[0].length - 1) == "("
+                closer = ")" if paren else m[0].charAt(m[0].length - 1)
                 # (#:G:text: and its cousins end with the same mark that opened them)
                 if paren:
                     while i < t.length and depth > 0:
@@ -184,9 +184,9 @@ def fn_hj2e():
                 else:
                     depth = 1
                     while i < t.length:
-                        const ch = t.charAt(i)
+                        ch = t.charAt(i)
                         if ch == "$":
-                            const z = t.indexOf("$", i + 1)
+                            z = t.indexOf("$", i + 1)
                             if z > 0:
                                 i = z + 1
                                 continue
@@ -198,7 +198,7 @@ def fn_hj2e():
                         i += 1
                 if depth == 0 and regex(r"^#[A-Z]{1,2}\($", "").test(m[0]):
                     # #R(words): Color Ink. The words are bold and in the ink's color (the color follows the chip-colors setting), the #R( and ) are dimmed like the ** of bold
-                    const hex = CHIP_HEX[m[0].charAt(1)] or ""
+                    hex = CHIP_HEX[m[0].charAt(1)] or ""
                     out += "<span class=\"m-ink\"" + (" style=\"--chipc:" + hex + "\"" if hex else "") + "><span class=\"m-x\">" + escH(m[0]) + "</span>" + hlInline(t.slice(end, i - 1)) + "<span class=\"m-x\">" + escH(closer) + "</span></span>"
                     end = i
                     re.lastIndex = i
@@ -230,7 +230,7 @@ def fn_hj2e():
         return out + escH(t.slice(last))
     # a slight colored glow behind every chip (#C#a chip#, !!#R#text#, ++R!text++ and friends): a second layer under the colored text, same text and same font,
     # so nothing moves. (A glow, not padding: padding would push the words out of line with the real text box.)
-    CHIP_BG = new RegExp(["!{1,3}[^A-Z\\s]{0,2}([A-Z]{1,2})#[^#\\n]+#", "\\+\\+([A-Z]{1,2})[!~%:^+?]?[^+\\n]+?\\+\\+", "#([A-Z]{1,2})#[^#\\n]+#[#_~=\\]\\[>-]?", "=([A-Z]{1,2})=[^=\\n]+=(?:[A-Z]{1,2}=)?", "\\^\\^([A-Z]{1,2})\\^[^^\\n]+\\^\\^", "%([A-Z]{1,2})%[^%\\n]+%", "\\{badge\\b[^{}\\n]*\\}", "#([%^+:;&@?])([A-Z]{1,2})\\7(?:\\$[^$\\n]*\\$|(?!\\7)[^\\n])+\\7", "#\\/([A-Z]{1,2})([\\/=~+^%!?#.\\-*@&$|<>_()\\[\\]{}\"1-4])(?:(?!\\10)[^\\n])+\\10", "(?<![\\w:/])(==|~~|\\/\\/|;;|!!|\\?\\?|,,|__|%%)([A-Z]{1,2})[^A-Za-z0-9\\s](?:(?!\\11)[^\\n])+\\11", "\\(\\(([A-Z]{1,2})[^A-Za-z0-9\\s](?:(?!\\)\\))[^\\n])+\\)\\)", "%\\d{1,2}%([A-Z]{1,2})%[^%\\n]+%##", "=\\+([A-Z]{1,2})\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=", "~[A-Z][A-Z0-9-]*~[^~\\n]+~(?:[A-Z][A-Z0-9-]*~)?", "#(?<gm>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<gm>(?:(?!\\k<gm>)[^\\n])+\\k<gm>"].join("|"), "g")
+    CHIP_BG = RegExp(["!{1,3}[^A-Z\\s]{0,2}([A-Z]{1,2})#[^#\\n]+#", "\\+\\+([A-Z]{1,2})[!~%:^+?]?[^+\\n]+?\\+\\+", "#([A-Z]{1,2})#[^#\\n]+#[#_~=\\]\\[>-]?", "=([A-Z]{1,2})=[^=\\n]+=(?:[A-Z]{1,2}=)?", "\\^\\^([A-Z]{1,2})\\^[^^\\n]+\\^\\^", "%([A-Z]{1,2})%[^%\\n]+%", "\\{badge\\b[^{}\\n]*\\}", "#([%^+:;&@?])([A-Z]{1,2})\\7(?:\\$[^$\\n]*\\$|(?!\\7)[^\\n])+\\7", "#\\/([A-Z]{1,2})([\\/=~+^%!?#.\\-*@&$|<>_()\\[\\]{}\"1-4])(?:(?!\\10)[^\\n])+\\10", "(?<![\\w:/])(==|~~|\\/\\/|;;|!!|\\?\\?|,,|__|%%)([A-Z]{1,2})[^A-Za-z0-9\\s](?:(?!\\11)[^\\n])+\\11", "\\(\\(([A-Z]{1,2})[^A-Za-z0-9\\s](?:(?!\\)\\))[^\\n])+\\)\\)", "%\\d{1,2}%([A-Z]{1,2})%[^%\\n]+%##", "=\\+([A-Z]{1,2})\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=", "~[A-Z][A-Z0-9-]*~[^~\\n]+~(?:[A-Z][A-Z0-9-]*~)?", "#(?<gm>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<gm>(?:(?!\\k<gm>)[^\\n])+\\k<gm>"].join("|"), "g")
     BADGE_HEX = {"blue": "#2563eb", "sky": "#0ea5e9", "teal": "#0d9488", "green": "#16a34a", "lime": "#84cc16", "yellow": "#eab308", "orange": "#f97316", "red": "#dc2626", "pink": "#ec4899", "purple": "#9333ea", "indigo": "#4f46e5", "gray": "#64748b"}
     CHIP_HEX = {"R": "#ef4444", "O": "#f97316", "Y": "#eab308", "G": "#22c55e", "L": "#84cc16", "T": "#14b8a6", "C": "#06b6d4", "B": "#3b82f6", "I": "#6366f1", "P": "#a855f7", "K": "#ec4899", "M": "#d946ef", "W": "#94a3b8", "F": "#94a3b8", "D": "#475569"}
     CHIP_OPEN = regex(r"^(?:!{1,2}[#^~=+%:;?\/-]?[A-Z]{1,2}#|\+\+[A-Z]{1,2}[!~%:^+?]?|#[A-Z]{1,2}#|=[A-Z]{1,2}=|\^\^[A-Z]{1,2}\^|%[A-Z]{1,2}%|#[%^+:;][A-Z]{1,2}[%^+:;]|\{badge\b ?)", "")
@@ -259,10 +259,10 @@ def fn_hj2e():
             let m
             CHIP_BG.lastIndex = 0
             while (m := CHIP_BG.exec(line)):
-                const letter = m[1] or m[2] or m[3] or m[4] or m[5] or m[6] or m[8] or m[9] or m[12] or m[13] or m[14] or m[15] or (regex(r"^[^A-Za-z]*([A-Z])", "").exec(m[0]) or [])[1] or ""
-                const isBadge = regex(r"^\{badge", "").test(m[0])
+                letter = m[1] or m[2] or m[3] or m[4] or m[5] or m[6] or m[8] or m[9] or m[12] or m[13] or m[14] or m[15] or (regex(r"^[^A-Za-z]*([A-Z])", "").exec(m[0]) or [])[1] or ""
+                isBadge = regex(r"^\{badge", "").test(m[0])
                 # (what color a chip or badge really gets is decided by CSS: one color for all, or its own when the chip-colors setting is on)
-                const hex = BADGE_HEX[((m[0].match(regex(r"\|\s*([a-z]+|#[0-9a-f]{3,6})\s*(?=\||\})", "i")) or [])[1] or "").toLowerCase()] or (m[0].match(regex(r"\|\s*(#[0-9a-f]{3,6})", "i"))[1] if regex(r"^#", "").test((m[0].match(regex(r"\|\s*(#[0-9a-f]{3,6})", "i")) or [])[1] or "") else "") if isBadge else CHIP_HEX[letter.charAt(0)] or ""
+                hex = BADGE_HEX[((m[0].match(regex(r"\|\s*([a-z]+|#[0-9a-f]{3,6})\s*(?=\||\})", "i")) or [])[1] or "").toLowerCase()] or (m[0].match(regex(r"\|\s*(#[0-9a-f]{3,6})", "i"))[1] if regex(r"^#", "").test((m[0].match(regex(r"\|\s*(#[0-9a-f]{3,6})", "i")) or [])[1] or "") else "") if isBadge else CHIP_HEX[letter.charAt(0)] or ""
                 out += escH(line.slice(last, m.index)) + "<mark data-k=\"" + ("badge" if isBadge else "chip") + "\"" + (" style=\"--chipc:" + hex + "\"" if hex else "") + ">" + chipHtml(m[0]) + "</mark>"
                 last = m.index + m[0].length
                 if m[0].length == 0:
@@ -323,10 +323,10 @@ def fn_hj2e():
     PH_G = regex(r"⟪…[^⟫\n]*#(\d+)⟫", "g")
     def expand(v):
         t = String(v)
-        cfor let k = 0; k < 6; k += 1:
+        for k in range(6):
             def replace_all(all, id):
                 return folds[id] if folds[id] != undefined else all
-            const n = t.replace(PH_G, replace_all)
+            n = t.replace(PH_G, replace_all)
             if n == t:
                 break
             t = n
@@ -342,10 +342,10 @@ def fn_hj2e():
     def foldInfo(lines):
         out = []
         cfor let i = 0; i < lines.length; i += 1:
-            const l = lines[i]
+            l = lines[i]
             if OPEN_FENCE.test(l) or regex(r"^\s*\$\$\s*$", "").test(l):
-                const dollar = regex(r"^\s*\$\$\s*$", "").test(l)
-                let j = i + 1
+                dollar = regex(r"^\s*\$\$\s*$", "").test(l)
+                j = i + 1
                 while j < lines.length and not (regex(r"^\s*\$\$\s*$", "").test(lines[j]) if dollar else regex(r"^\s*```\s*$", "").test(lines[j])):
                     j += 1
                 if j < lines.length and j - i >= 2:
@@ -365,10 +365,10 @@ def fn_hj2e():
         return h.toString(36) + ":" + t.length
     def foldMem():
         try:
-            const a = JSON.parse(localStorage.getItem(FOLD_KEY) or "[]")
-            return new Set(a if Array.isArray(a) else [])
+            a = JSON.parse(localStorage.getItem(FOLD_KEY) or "[]")
+            return Set(a if Array.isArray(a) else [])
         except Exception as e:
-            return new Set()
+            return Set()
     def foldRemember(key, on):
         m = foldMem()
         if on:
@@ -395,7 +395,7 @@ def fn_hj2e():
             return not f.folded
         def each_f(f):
             if f.kind == "block":
-                const inner = lines.slice(f.i + 1, f.j)
+                inner = lines.slice(f.i + 1, f.j)
                 if not mem.has("b" + foldHash(inner.join("\n"))):
                     return
                 const id = (nextFold++)
@@ -403,7 +403,7 @@ def fn_hj2e():
                 lines.splice(f.i + 1, inner.length, "⟪…" + inner.length + (" line #" if inner.length == 1 else " lines #") + id + "⟫")
                 changed = True
             else:
-                const m = IMG.exec(lines[f.i]) or SKILL.exec(lines[f.i])
+                m = IMG.exec(lines[f.i]) or SKILL.exec(lines[f.i])
                 if not m or not mem.has("l" + foldHash(m[2])):
                     return
                 const id = (nextFold++)
@@ -434,7 +434,7 @@ def fn_hj2e():
                     del folds[id]
             else:
                 const id = (nextFold++)
-                const inner = lines.slice(i + 1, info.j)
+                inner = lines.slice(i + 1, info.j)
                 folds[id] = inner.join("\n")
                 foldRemember("b" + foldHash(folds[id]), True)
                 lines.splice(i + 1, inner.length, "⟪…" + inner.length + (" line #" if inner.length == 1 else " lines #") + id + "⟫")
@@ -448,7 +448,7 @@ def fn_hj2e():
             lines[i] = lines[i].replace(PH_G, replace_all_2)
         else:
             const id = (nextFold++)
-            const m = IMG.exec(lines[i]) or SKILL.exec(lines[i])
+            m = IMG.exec(lines[i]) or SKILL.exec(lines[i])
             folds[id] = m[2]
             foldRemember("l" + foldHash(m[2]), True)
             lines[i] = m[1] + "⟪…" + (Math.round(m[2].length / 1024) + " KB" if m[2].length > 1024 else m[2].length + " characters") + " #" + id + "⟫" + m[3]
@@ -530,7 +530,7 @@ def fn_hj2e():
             if bgPre:
                 def map_l_2(l):
                     return "<div class=\"kd-l\">" + (l or "​") + "</div>"
-                const cl = chipLines(src.value).map(map_l_2).join("")
+                cl = chipLines(src.value).map(map_l_2).join("")
                 bgPre.innerHTML = cl
                 if fgPre:
                     fgPre.innerHTML = cl
@@ -606,15 +606,15 @@ def fn_hj2e():
             if e.key == "Tab" and not e.metaKey and not e.ctrlKey and not e.altKey:
                 # Tab puts one | at the start of each picked line (one | is one indent step), and Shift+Tab takes one away!
                 e.preventDefault()
-                const v = src.value
-                const a = src.selectionStart
-                const z = src.selectionEnd
-                const from_ = v.lastIndexOf("\n", a - 1) + 1
-                let to = v.indexOf("\n", z - 1 if z > a and v.charAt(z - 1) == "\n" else z)
+                v = src.value
+                a = src.selectionStart
+                z = src.selectionEnd
+                from_ = v.lastIndexOf("\n", a - 1) + 1
+                to = v.indexOf("\n", z - 1 if z > a and v.charAt(z - 1) == "\n" else z)
                 if to < 0:
                     to = v.length
-                let moved = 0
-                let first = 0
+                moved = 0
+                first = 0
                 def map_ln(ln, k):
                     if not e.shiftKey:
                         if k == 0:
@@ -628,12 +628,12 @@ def fn_hj2e():
                         moved -= 1
                         return ln.slice(1)
                     return ln
-                const out = v.slice(from_, to).split("\n").map(map_ln).join("\n")
+                out = v.slice(from_, to).split("\n").map(map_ln).join("\n")
                 src.setRangeText(out, from_, to, "preserve")
-                const na = Math.max(from_, a + first)
-                const nz = Math.max(na, z + moved)
+                na = Math.max(from_, a + first)
+                nz = Math.max(na, z + moved)
                 src.setSelectionRange(na, nz)
-                src.dispatchEvent(new Event("input"))
+                src.dispatchEvent(Event("input"))
         src.addEventListener("keydown", on_keydown)
         return src
     # ---------- things added while in Source (Skills, Insert, emoji...) are written into the text box, where the caret is ----------
@@ -645,7 +645,7 @@ def fn_hj2e():
         z = v.length
         # (the caret stays where you left it when you click a ribbon button; before you touch the box, things go at the end)
         if touched:
-            const sel = lastSel or [s.selectionStart, s.selectionEnd]
+            sel = lastSel or [s.selectionStart, s.selectionEnd]
             a = Math.min(v.length, sel[0] or 0)
             z = Math.min(v.length, sel[1] or 0)
         ins = String(text)
@@ -658,7 +658,7 @@ def fn_hj2e():
         touched = True
         lastSel = [s.selectionStart, s.selectionEnd]
         lastText = textNow()
-        s.dispatchEvent(new Event("input"))
+        s.dispatchEvent(Event("input"))
         try:
             s.scrollTop = Math.max(s.scrollTop, 0)
         except Exception as e:
@@ -681,9 +681,10 @@ def fn_hj2e():
         orig = window[name]
         if typeof(orig) != "function":
             return
+        @function
         def fn_node(node):
             if mode == "source" and node:
-                const t = nodeToText(node)
+                t = nodeToText(node)
                 if t.text:
                     srcInsert(t.text, t.block)
                     return True
@@ -728,7 +729,7 @@ def fn_hj2e():
         s.setSelectionRange(a, z)
         touched = True
         lastSel = [a, z]
-        s.dispatchEvent(new Event("input"))
+        s.dispatchEvent(Event("input"))
     def srcWrap(mark):
         s = ensureSrc()
         r = srcRange()
@@ -763,7 +764,8 @@ def fn_hj2e():
             return
         shimmed = True
         exec = document.execCommand.bind(document)
-        def fn_cmd(cmd):
+        @function
+        def exec_command(cmd):
             if mode == "source":
                 if cmd == "bold":
                     srcWrap("**")
@@ -775,19 +777,21 @@ def fn_hj2e():
                     srcBullets()
                     return True
             return exec.apply(document, arguments)
-        document.execCommand = fn_cmd
+        document.execCommand = exec_command
         if window.KdBlockEditor and typeof(window.KdBlockEditor.toggleList) == "function":
-            const tl = window.KdBlockEditor.toggleList
-            def fn_2():
+            tl = window.KdBlockEditor.toggleList
+            @function
+            def toggle_list():
                 if mode == "source":
                     srcBullets()
                     return True
                 return tl.apply(this, arguments)
-            window.KdBlockEditor.toggleList = fn_2
+            window.KdBlockEditor.toggleList = toggle_list
         # Annotate draws on the page itself, so it needs the page showing
         if window.AnnotateInk and typeof(window.AnnotateInk.start) == "function":
-            const st = window.AnnotateInk.start
-            def fn_el(el, opts):
+            st = window.AnnotateInk.start
+            @function
+            def start_2(el, opts):
                 if mode != "source":
                     return st.apply(this, arguments)
                 # Source: show the page to draw on, then come back to Source, where the drawing is now an @@ink line
@@ -795,14 +799,14 @@ def fn_hj2e():
                 self = this
                 back = opts.onStop if opts and typeof(opts.onStop) == "function" else None
                 def later_3():
-                    def fn_3():
+                    def on_stop():
                         if back:
                             back()
                         set("source")
                         toast("Your drawing is in the Source as @@ink!")
-                    st.call(self, el, Object.assign({}, opts, {"onStop": fn_3}))
+                    st.call(self, el, Object.assign({}, opts, {"onStop": on_stop}))
                 setTimeout(later_3, 60)
-            window.AnnotateInk.start = fn_el
+            window.AnnotateInk.start = start_2
     # ---------- View: no editing ----------
     NAV = regex(r"^(Arrow|Page|Home|End|Escape|Tab|F\d+)", "")
     def blockKeys(e):
@@ -929,7 +933,7 @@ def fn_hj2e():
         busy = busy.then(then_2).catch(on_error)
         return busy
     # another page tab (or a file) opened while in Source or View: show that page the same way
-    def fn_4():
+    def fn_2():
         if applying:
             return
         # a BitLang program starting or stopping rearranges the page by itself: rebuilding it now would end the program 120 ms after it starts
@@ -941,12 +945,12 @@ def fn_hj2e():
                 if mode == "view" and not applying and not (window.BitLang and ed.querySelector(":scope > .bl-view")):
                     build(textNow())
             viewTimer = setTimeout(later_5, 120)
-    new MutationObserver(fn_4).observe(ed, {"childList": True})
-    def fn_5():
+    MutationObserver(fn_2).observe(ed, {"childList": True})
+    def fn_3():
         if mode == "source" and src and not applying:
             clearTimeout(diffTimer)
             diffTimer = setTimeout(followPage, 40)
-    new MutationObserver(fn_5).observe(ed, {"childList": True, "subtree": True, "characterData": True})
+    MutationObserver(fn_3).observe(ed, {"childList": True, "subtree": True, "characterData": True})
     # Code themes
     CODE_THEMES = [["monokai", "Monokai"], ["poolside", "Poolside"], ["poolside-light", "Poolside Light"], ["dracula", "Dracula"], ["solarized", "Solarized Dark"], ["nord", "Nord"]]
     THEME_KEY = "writeout_code_theme"
@@ -998,13 +1002,13 @@ def fn_hj2e():
     if chipColors():
         document.body.setAttribute("data-kd-chipcolor", "")
     document.body.setAttribute("data-kd-code", codeTheme())
-    def fn_6():
+    def get_2():
         return mode
-    def fn_text(text):
+    def highlight_2(text):
         def map_l_4(l):
             return "<div class=\"kd-l\">" + (l or "​") + "</div>"
         return hlLines(text).map(map_l_4).join("")
-    window.KdModes = {"set": set, "get": fn_6, "sourceText": textNow, "highlight": fn_text, "themes": CODE_THEMES, "codeTheme": codeTheme, "setCodeTheme": setCodeTheme, "chipColors": chipColors, "setChipColors": setChipColors}
+    window.KdModes = {"set": set, "get": get_2, "sourceText": textNow, "highlight": highlight_2, "themes": CODE_THEMES, "codeTheme": codeTheme, "setCodeTheme": setCodeTheme, "chipColors": chipColors, "setChipColors": setChipColors}
     paintBar()
     # the mode you used last comes back (once the page has loaded)
     def later_6():

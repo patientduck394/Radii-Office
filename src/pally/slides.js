@@ -92,23 +92,23 @@
     function open_fn_pop(pop) {
       let c;
       function each_b(b) {
-        function fn() {
+        function onclick_2() {
           scopeAll = b.dataset.s === "all";
           function each_x(x) {
             x.classList.toggle("on", (x === b));
           }
           pop.querySelectorAll(".slscope button").forEach(each_x);
         }
-        b.onclick = fn;
+        b.onclick = onclick_2;
       }
       pop.querySelectorAll(".slscope button").forEach(each_b);
       function each_b_2(b) {
-        function fn_2() {
+        function onclick_3() {
           let k;
           k = b.dataset.i;
           applyBg(((k[0] === "s") ? {t: "solid", c: SOLID[(+k.slice(1))]} : GRAD[(+k.slice(1))]), scopeAll);
         }
-        b.onclick = fn_2;
+        b.onclick = onclick_3;
       }
       pop.querySelectorAll(".slsw button").forEach(each_b_2);
       c = pop.querySelector("#slc");
@@ -160,10 +160,10 @@
     }
     function open_fn_pop_2(pop) {
       function each_b_3(b) {
-        function fn_3() {
+        function onclick_4() {
           addSlide(b.dataset.l);
         }
-        b.onclick = fn_3;
+        b.onclick = onclick_4;
       }
       pop.querySelectorAll("[data-l]").forEach(each_b_3);
     }
@@ -302,18 +302,18 @@
     ov.remove();
     ov = null;
   }
-  function fn_4() {
+  function onclick_5() {
     start();
   }
-  $("slpres").onclick = fn_4;
-  function fn_e(e) {
+  $("slpres").onclick = onclick_5;
+  function onclick_6(e) {
     bgPanel(e.currentTarget);
   }
-  $("slbg").onclick = fn_e;
-  function fn_e_2(e) {
+  $("slbg").onclick = onclick_6;
+  function onclick_7(e) {
     addPanel(e.currentTarget);
   }
-  $("sladd").onclick = fn_e_2;
+  $("sladd").onclick = onclick_7;
   function every() {
     let d, p, c;
     d = P.doc();
@@ -331,11 +331,11 @@
     }
   }
   document.addEventListener("keydown", on_keydown);
-  function fn_5() {
+  function background_2() {
     bgPanel($("slbg"));
   }
-  function fn_6() {
+  function add_2() {
     addPanel($("sladd"));
   }
-  window.PallySlides = {present: start, addSlide: addSlide, background: fn_5, add: fn_6};
+  window.PallySlides = {present: start, addSlide: addSlide, background: background_2, add: add_2};
 })();

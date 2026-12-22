@@ -83,12 +83,12 @@
     box = document.createElement("div");
     box.className = "am-mdlg";
     box.innerHTML = ((("<label>" + esc(label)) + "</label><input type=\"number\" step=\"any\" value=\"") + esc(value)) + "\">";
-    function fn_b(b) {
+    function value_2(b) {
       let v;
       v = parseFloat(b.querySelector("input").value);
       return isNaN(v) ? null : v;
     }
-    return OS.dialog(title, box, [{label: "Cancel", value: null}, {label: (okLabel || "OK"), primary: true, value: fn_b}]);
+    return OS.dialog(title, box, [{label: "Cancel", value: null}, {label: (okLabel || "OK"), primary: true, value: value_2}]);
   }
   function norm(a) {
     a = (((a % 360) + 360)) % 360;
@@ -107,19 +107,19 @@
       }
       return fn_2;
     }
-    function fn_3() {
+    function run_2() {
       function change_fn_e_2(e) {
         e.flipX = !e.flipX;
       }
       change(change_fn_e_2);
     }
-    function fn_4() {
+    function run_3() {
       function change_fn_e_3(e) {
         e.flipY = !e.flipY;
       }
       change(change_fn_e_3);
     }
-    function fn_5() {
+    function run_4() {
       function need_el_fn_e_2(e) {
         function then_v(v) {
           if (v == null) {
@@ -137,7 +137,7 @@
       }
       needEl(need_el_fn_e_2);
     }
-    function fn_6() {
+    function run_5() {
       function change_fn_e_4(e) {
         delete e.rotation;
         delete e.flipX;
@@ -145,13 +145,13 @@
       }
       change(change_fn_e_4, "Back to normal!");
     }
-    return [{label: "Rotate Right 15°", icon: "redo", run: turn(15)}, {label: "Rotate Left 15°", icon: "undo", run: turn((-15))}, {label: "Rotate Right 90°", icon: "redo", run: turn(90)}, {label: "Rotate Left 90°", icon: "undo", run: turn((-90))}, {sep: true}, {label: "Flip Sideways", icon: "aCenter", checked: (!(!((activeEl() && activeEl().flipX)))), run: fn_3}, {label: "Flip Upside Down", icon: "aJustify", checked: (!(!((activeEl() && activeEl().flipY)))), run: fn_4}, {sep: true}, {label: "Exact Angle…", icon: "pen", run: fn_5}, {label: "Straighten and Unflip", icon: "trash", run: fn_6}];
+    return [{label: "Rotate Right 15°", icon: "redo", run: turn(15)}, {label: "Rotate Left 15°", icon: "undo", run: turn((-15))}, {label: "Rotate Right 90°", icon: "redo", run: turn(90)}, {label: "Rotate Left 90°", icon: "undo", run: turn((-90))}, {sep: true}, {label: "Flip Sideways", icon: "aCenter", checked: (!(!((activeEl() && activeEl().flipX)))), run: run_2}, {label: "Flip Upside Down", icon: "aJustify", checked: (!(!((activeEl() && activeEl().flipY)))), run: run_3}, {sep: true}, {label: "Exact Angle…", icon: "pen", run: run_4}, {label: "Straighten and Unflip", icon: "trash", run: run_5}];
   }
   function transparencyMenu() {
     let cur;
     cur = activeEl() ? (((activeEl().opacity == null) ? 1 : activeEl().opacity)) : 1;
     function map_v(v) {
-      function fn_7() {
+      function run_6() {
         function change_fn_e_5(e) {
           if (v === 1) {
             delete e.opacity;
@@ -161,7 +161,7 @@
         }
         change(change_fn_e_5);
       }
-      return {label: ((Math.round((v * 100)) + "% visible") + (((v === 1) ? " (normal)" : ""))), checked: (Math.abs((cur - v)) < 0.01), run: fn_7};
+      return {label: ((Math.round((v * 100)) + "% visible") + (((v === 1) ? " (normal)" : ""))), checked: (Math.abs((cur - v)) < 0.01), run: run_6};
     }
     return [1, 0.9, 0.75, 0.5, 0.25, 0.1].map(map_v);
   }
@@ -169,28 +169,28 @@
     let cur, names, items;
     cur = activeEl() ? activeEl().shadow : null;
     names = {soft: "Soft", lift: "Lifted", hard: "Hard offset", long: "Long", glow: "Glow", ink: "Dark outline"};
-    function fn_8() {
+    function run_7() {
       function change_fn_e_6(e) {
         delete e.shadow;
       }
       change(change_fn_e_6);
     }
-    items = [{label: "No Shadow", checked: (!cur), run: fn_8}, {sep: true}];
+    items = [{label: "No Shadow", checked: (!cur), run: run_7}, {sep: true}];
     function each_k(k) {
-      function fn_9() {
+      function run_8() {
         function change_fn_e_7(e) {
           e.shadow = k;
         }
         change(change_fn_e_7);
       }
-      items.push({label: names[k], checked: (cur === k), run: fn_9});
+      items.push({label: names[k], checked: (cur === k), run: run_8});
     }
     Object.keys(names).forEach(each_k);
     return items;
   }
   function alignMenu() {
     function put(fn) {
-      function fn_10() {
+      function fn_3() {
         function change_fn_e_8(e) {
           fn(e);
           e.left = Math.round(e.left);
@@ -198,7 +198,7 @@
         }
         change(change_fn_e_8);
       }
-      return fn_10;
+      return fn_3;
     }
     function put_fn_e(e) {
       e.left = 0;
@@ -244,7 +244,7 @@
         }
       }
       box.querySelector("#sp-w").addEventListener("input", on_input);
-      function fn_b_2(b) {
+      function value_3(b) {
         function g(id) {
           return parseFloat(b.querySelector(("#sp-" + id)).value);
         }
@@ -255,6 +255,7 @@
           return;
         }
         function change_fn_el(el) {
+          let a;
           if (!isNaN(v.x)) {
             el.left = v.x;
           }
@@ -268,7 +269,7 @@
             el.height = Math.max(10, v.h);
           }
           if (!isNaN(v.r)) {
-            const a = norm(v.r);
+            a = norm(v.r);
             if (a) {
               el.rotation = a;
             } else {
@@ -278,7 +279,7 @@
         }
         change(change_fn_el);
       }
-      OS.dialog("Size & Position", box, [{label: "Cancel", value: null}, {label: "Apply", primary: true, value: fn_b_2}]).then(then_v_2);
+      OS.dialog("Size & Position", box, [{label: "Cancel", value: null}, {label: "Apply", primary: true, value: value_3}]).then(then_v_2);
     }
     needEl(need_el_fn_e_3);
   }
@@ -292,15 +293,15 @@
         let s;
         s = document.createElement("script");
         s.src = "vadivam-icons.js?v=20261219p";
-        function fn_11() {
+        function onload_2() {
           res(window.AMBER_ICONS);
         }
-        s.onload = fn_11;
-        function fn_12() {
+        s.onload = onload_2;
+        function onerror_2() {
           iconsLoading = null;
-          rej(new Error("icons"));
+          rej(Error("icons"));
         }
-        s.onerror = fn_12;
+        s.onerror = onerror_2;
         document.head.appendChild(s);
       }
       iconsLoading = new Promise(fn_res);
@@ -323,7 +324,7 @@
     return s ? {name: s.getAttribute("data-icon"), color: (s.getAttribute("stroke") || "#ffffff"), sw: (parseFloat(s.getAttribute("stroke-width")) || 2)} : null;
   }
   async function iconDialog(existing) {
-    let icons, names, old, cur, sizes, box, grid, ok;
+    let icons, names, old, cur, sizes, box, grid, ok, id;
     try {
       await loadIcons();
     } catch (__e4) {
@@ -414,7 +415,7 @@
       existing.color = cur.color;
       toast("Icon updated!");
     } else {
-      const id = uid("el");
+      id = uid("el");
       slide().elements.push({id: id, type: "text", content: iconSvg(cur.name, cur.color, cur.sw), top: Math.round((((H - cur.size)) / 2)), left: Math.round((((W - cur.size)) / 2)), width: cur.size, height: cur.size, zIndex: (slide().elements.length + 1), fontSize: "16px", color: cur.color, textAlign: "center"});
       activeElementId = id;
       editingElementId = null;
@@ -457,7 +458,7 @@
     return {id: uid("el"), type: "text", content: esc(text), top: Math.round(top), left: Math.round(left), width: Math.round(w), height: Math.round(h), zIndex: 1, fontSize: size, color: color, textAlign: "center"};
   }
   function buildDiagram(kind, items, pal) {
-    let C, n, out, fs;
+    let C, n, out, fs, gap, bw, total, bh, lh, span, m;
     C = DG_COLORS[pal] || DG_COLORS.amber;
     n = items.length;
     out = [];
@@ -466,9 +467,9 @@
     }
     fs = (n > 6) ? "13px" : (((n > 4) ? "15px" : "17px"));
     if (kind === "process") {
-      const gap = 34;
-      const bw = Math.min(150, ((((W - 60) - (gap * ((n - 1))))) / n));
-      const total = (bw * n) + (gap * ((n - 1)));
+      gap = 34;
+      bw = Math.min(150, ((((W - 60) - (gap * ((n - 1))))) / n));
+      total = (bw * n) + (gap * ((n - 1)));
       const x0 = ((W - total)) / 2;
       function each_t(t, i) {
         out.push(shapeEl("rounded", t, (x0 + (i * ((bw + gap)))), 150, bw, 100, col(i), {fontSize: fs}));
@@ -478,7 +479,7 @@
       }
       items.forEach(each_t);
     } else if (kind === "list") {
-      const bh = Math.min(58, ((((H - 120)) / n) - 8));
+      bh = Math.min(58, ((((H - 120)) / n) - 8));
       const y0 = (((H - (((bh * n) + (8 * ((n - 1))))))) / 2) + 14;
       function each_t_2(t, i) {
         out.push(shapeEl("rounded", t, 110, (y0 + (i * ((bh + 8)))), 500, bh, col(i), {fontSize: fs}));
@@ -497,7 +498,7 @@
       items.forEach(each_t_3);
       out.push(shapeEl("ring", "", (cx - 34), (cy - 34), 68, 68, "#ffffff", {fontSize: "10px"}));
     } else if (kind === "pyramid") {
-      const lh = Math.min(62, ((((H - 110)) / n) - 4));
+      lh = Math.min(62, ((((H - 110)) / n) - 4));
       const y0 = (((H - (((lh * n) + (4 * ((n - 1))))))) / 2) + 14;
       function each_t_4(t, i) {
         let w;
@@ -507,7 +508,7 @@
       items.forEach(each_t_4);
     } else if (kind === "timeline") {
       const x0 = 70;
-      const span = W - 140;
+      span = W - 140;
       out.push(shapeEl("rect", "", (x0 - 20), 198, (span + 40), 6, "#ffffff"));
       function each_t_5(t, i) {
         let x, up;
@@ -522,7 +523,7 @@
       const cy = (H / 2) + 14;
       const R = 135;
       const d = 92;
-      const m = n - 1;
+      m = n - 1;
       function each_t_6(t, i) {
         let a;
         a = ((-Math.PI) / 2) + (((i * 2) * Math.PI) / Math.max(1, m));
@@ -578,10 +579,10 @@
     box.addEventListener("input", upd);
     box.addEventListener("change", upd);
     upd();
-    function fn_13() {
+    function value_4() {
       return read() || undefined;
     }
-    r = await OS.dialog("Insert Diagram", box, [{label: "Cancel", value: null}, {label: "Insert", primary: true, value: fn_13}]);
+    r = await OS.dialog("Insert Diagram", box, [{label: "Cancel", value: null}, {label: "Insert", primary: true, value: value_4}]);
     if (!r) {
       return;
     }
@@ -605,7 +606,7 @@
       return null;
     }
     src = f.find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp((f.whole ? (("\\b" + src) + "\\b") : src), (f.matchCase ? "g" : "gi"));
+    return RegExp((f.whole ? (("\\b" + src) + "\\b") : src), (f.matchCase ? "g" : "gi"));
   }
   function eachTextNode(html, fn) {
     let d, w, nodes, hits;
@@ -688,7 +689,7 @@
       return r;
     }
     box.addEventListener("input", count);
-    function fn_14() {
+    function value_5() {
       let r;
       r = count();
       if (r.hits && (r.first >= 0)) {
@@ -701,7 +702,7 @@
         }
       }
     }
-    function fn_15() {
+    function value_6() {
       return read();
     }
     function then_f(f) {
@@ -714,7 +715,7 @@
       redraw();
       toast((r.hits ? (((((("Replaced " + r.hits) + " on ") + r.slides) + " slide") + (((r.slides === 1) ? "" : "s"))) + "!") : "Nothing to replace!"));
     }
-    OS.dialog("Find & Replace", box, [{label: "Close", value: null}, {label: "Go to first", keep: true, value: fn_14}, {label: "Replace All", primary: true, value: fn_15}]).then(then_f);
+    OS.dialog("Find & Replace", box, [{label: "Close", value: null}, {label: "Go to first", keep: true, value: value_5}, {label: "Replace All", primary: true, value: value_6}]).then(then_f);
     function later_2() {
       try {
         box.querySelector("#fr-f").focus();
@@ -774,6 +775,7 @@
     charts = 0;
     function each_s_2(s) {
       function each_e_2(e) {
+        let p;
         objs += 1;
         if (e.type === "shape") {
           shapes += 1;
@@ -784,7 +786,7 @@
           } else if (e.content.indexOf("am-icon") >= 0) {
             icons += 1;
           } else {
-            const p = plain(e.content);
+            p = plain(e.content);
             if (p) {
               words += p.split(/\s+/).length;
             }
@@ -806,10 +808,10 @@
     box.innerHTML = ((((row("Slides", slides.length) + row("Objects", (((((((objs + " (") + shapes) + " shapes, ") + charts) + " charts, ") + icons) + " icons)"))) + row("Words on the slides", words)) + row("Words in the speaker notes", notesW)) + row("Time to present", ((("about " + mins) + " minute") + (((mins === 1) ? "" : "s"))))) + "<div class=\"note\">Counted at a relaxed 130 words a minute, using your notes when you wrote some!</div>";
     OS.dialog("Deck Stats", box, [{label: "Nice!", primary: true, value: true}]);
   }
-  function fn_16() {
+  function icon_dialog() {
     iconDialog();
   }
-  window.AmberMore = {rotateMenu: rotateMenu, transparencyMenu: transparencyMenu, shadowMenu: shadowMenu, alignMenu: alignMenu, sizeDialog: sizeDialog, iconDialog: fn_16, editIcon: editIcon, diagramDialog: diagramDialog, findDialog: findDialog, agendaSlide: agendaSlide, statsDialog: statsDialog};
+  window.AmberMore = {rotateMenu: rotateMenu, transparencyMenu: transparencyMenu, shadowMenu: shadowMenu, alignMenu: alignMenu, sizeDialog: sizeDialog, iconDialog: icon_dialog, editIcon: editIcon, diagramDialog: diagramDialog, findDialog: findDialog, agendaSlide: agendaSlide, statsDialog: statsDialog};
   function on_keydown(e) {
     if ((((((e.metaKey || e.ctrlKey)) && (!e.shiftKey)) && (e.key.toLowerCase() === "f")) && (!e.target.closest("input, textarea, [contenteditable=\"true\"]"))) && document.getElementById("slide-canvas")) {
       e.preventDefault();

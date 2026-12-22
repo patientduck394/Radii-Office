@@ -89,16 +89,16 @@
       }
     }
   }
-  function fn_2() {
+  function cut_2() {
     restore();
     document.execCommand("cut");
     after();
   }
-  function fn_3() {
+  function copy_2() {
     restore();
     document.execCommand("copy");
   }
-  function fn_4() {
+  function paste_2() {
     restore();
     if (navigator.clipboard && navigator.clipboard.readText) {
       function then_t(t) {
@@ -114,19 +114,19 @@
       toast((("Press " + MOD) + "V to paste!"));
     }
   }
-  function fn_5() {
+  function plain_2() {
     DO.paste();
   }
-  function fn_6() {
+  function all_2() {
     ed.focus();
     document.execCommand("selectAll");
   }
-  function fn_7() {
+  function clear_2() {
     restore();
     document.execCommand("removeFormat");
     after();
   }
-  function fn_8() {
+  function link_2() {
     let r;
     restore();
     r = saved ? saved.cloneRange() : null;
@@ -152,7 +152,7 @@
       OS.prompt("Link", "Web address", "https://", "Add link").then(then_v);
     }
   }
-  function fn_9() {
+  function kd_2() {
     let s, d, t;
     s = window.getSelection();
     if ((!s.rangeCount) || s.isCollapsed) {
@@ -177,7 +177,7 @@
     }
     (((navigator.clipboard && navigator.clipboard.writeText) ? navigator.clipboard.writeText(t) : Promise.reject())).then(then_2).catch(on_error_2);
   }
-  function fn_10() {
+  function utensils_2() {
     let t, all;
     try {
       if (OS && OS.showTab) {
@@ -197,14 +197,14 @@
       }
     }
   }
-  DO = {cut: fn_2, copy: fn_3, paste: fn_4, plain: fn_5, all: fn_6, clear: fn_7, link: fn_8, kd: fn_9, utensils: fn_10};
+  DO = {cut: cut_2, copy: copy_2, paste: paste_2, plain: plain_2, all: all_2, clear: clear_2, link: link_2, kd: kd_2, utensils: utensils_2};
   function mark(cmd) {
-    function fn_11() {
+    function fn_2() {
       restore();
       document.execCommand(cmd);
       after();
     }
-    return fn_11;
+    return fn_2;
   }
   KINDS = [[/gel-pop-chip/, "pop"], [/gel-drop-chip|gel-dewdrop/, "drop"], [/gel-split-chip/, "split"], [/gel-rim-chip/, "rim"], [/gel-aerobubble/, "orb"], [/gel-aerotoast|gel-enamel/, "toast"], [/gel-amcircle/, "circled"], [/gel-aeromark/, "mark"], [/gel-jwobble|gel-ring-chip/, "wobble"], [/mkt-cp|gel-obsidian|gel-ember|gel-visor/, "dark"], [/gel-aqua/, "aqua"], [/gel-tide/, "tide"], [/gel-well/, "well"], [/gel-glint|gel-pane|gel-chrome/, "glint"], [/gel-backlit/, "backlit"], [/gel-prism/, "prism"], [/gel-aero-chip|gel-gem|gel-syrup|gel-slide|gel-gleam|gel-glassbar|gel-glimmer/, "aero"], [/gel-crescent|gel-cabochon|gel-pearl|gel-sunray/, "orb"], [/gel-visor|gel-neon|gel-lumen/, "dark"], [/gel-peppermint|gel-facet/, "aero"], [/an-hl/, "select"], [/gel-bubble|gel-chip-/, "bubble"]];
   function circleKind(h) {
@@ -331,25 +331,25 @@
     r = m.getBoundingClientRect();
     m.style.left = Math.max(8, Math.min(x, ((innerWidth - r.width) - 8))) + "px";
     m.style.top = Math.max(8, Math.min(y, ((innerHeight - r.height) - 8))) + "px";
-    function fn_e(e) {
+    function _out_2(e) {
       if (!m.contains(e.target)) {
         close();
       }
     }
-    m._out = fn_e;
-    function fn_e_2(e) {
+    m._out = _out_2;
+    function _esc_2(e) {
       if (e.key === "Escape") {
         e.stopPropagation();
         close();
       }
     }
-    m._esc = fn_e_2;
-    function fn_e_3(e) {
+    m._esc = _esc_2;
+    function _sc_2(e) {
       if (!m.contains(e.target)) {
         close();
       }
     }
-    m._sc = fn_e_3;
+    m._sc = _sc_2;
     document.addEventListener("mousedown", m._out, true);
     document.addEventListener("keydown", m._esc, true);
     window.addEventListener("scroll", m._sc, true);

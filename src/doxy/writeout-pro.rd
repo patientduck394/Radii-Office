@@ -1,11 +1,10 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Writeout's document tools! The things a real document needs and a
 # notebook doesn't: a Table of Contents (with page numbers), Footnotes,
 # Readability + a Word Goal, Version History, and Mail Merge with a
 # Mainkey database (.kb), CSV or JSON. Loaded after writeout-office.js!
 # =====================================================================
-use strict
 ed = document.getElementById("wysiwyg-canvas")
 if not ed:
     return
@@ -24,7 +23,7 @@ def rid():
     return Math.random().toString(36).slice(2, 9)
 def lsGet(k, d):
     try:
-        const v = localStorage.getItem(k)
+        v = localStorage.getItem(k)
         return d if v is null else JSON.parse(v)
     except Exception as e:
         return d
@@ -219,7 +218,7 @@ def on_click(e):
     jump = t.closest and t.closest("[data-wo-jump]")
     if jump:
         e.preventDefault()
-        const h = document.getElementById(jump.getAttribute("data-wo-jump"))
+        h = document.getElementById(jump.getAttribute("data-wo-jump"))
         if h:
             h.scrollIntoView({"block": "start", "behavior": "smooth"})
             flash(h)
@@ -230,7 +229,7 @@ def on_click(e):
         return
     ref = t.closest and t.closest(".wo-fn-ref")
     if ref:
-        const txt = ed.querySelector(".wo-footnotes li[data-fn=\"" + ref.getAttribute("data-fn") + "\"] .wo-fn-text")
+        txt = ed.querySelector(".wo-footnotes li[data-fn=\"" + ref.getAttribute("data-fn") + "\"] .wo-fn-text")
         if txt:
             txt.scrollIntoView({"block": "center", "behavior": "smooth"})
             txt.focus()
@@ -238,8 +237,8 @@ def on_click(e):
         return
     back = t.closest and t.closest(".wo-fn-back")
     if back:
-        const li = back.closest("li")
-        const r = li and ed.querySelector(".wo-fn-ref[data-fn=\"" + li.getAttribute("data-fn") + "\"]")
+        li = back.closest("li")
+        r = li and ed.querySelector(".wo-fn-ref[data-fn=\"" + li.getAttribute("data-fn") + "\"]")
         if r:
             r.scrollIntoView({"block": "center", "behavior": "smooth"})
             flash(r)
@@ -319,10 +318,10 @@ def readability():
     def map_x(x):
         return "<li>" + esc(x.s.slice(0, 110)) + ("…" if x.s.length > 110 else "") + " <b>(" + x.n + ")</b></li>"
     html = "<table class=\"wo-rd\">" + row("Reading ease", Math.round(a.ease) + " · " + easeLabel(a.ease)) + row("School grade", Math.max(1, Math.round(a.grade)) + "") + row("Words", a.words.toLocaleString()) + row("Sentences", a.sentences.toLocaleString()) + row("Words per sentence", (a.words / Math.max(1, a.sentences)).toFixed(1)) + row("Reading time", mins(a.words, 230)) + row("Speaking time", mins(a.words, 130)) + "</table>" + ("<p style=\"margin:10px 0 0;font-weight:700\">" + a.long.length + " long sentence" + ("" if a.long.length == 1 else "s") + " (over 25 words):</p><ol class=\"wo-rd-long\">" + a.long.slice(0, 5).map(map_x).join("") + "</ol>" if a.long.length else "<p style=\"margin:10px 0 0\">No sentence is over 25 words. Nice and clear!</p>")
-    def fn_2():
+    def value_2():
         setLong(not prefs.long)
         return True
-    dialog("Readability", html, [{"label": "Stop marking long sentences" if prefs.long else "Mark long sentences", "value": fn_2}, {"label": "OK", "value": True, "primary": True}])
+    dialog("Readability", html, [{"label": "Stop marking long sentences" if prefs.long else "Mark long sentences", "value": value_2}, {"label": "OK", "value": True, "primary": True}])
 # Long sentences are marked with the CSS Highlight API, so nothing is written into the document
 prefs = Object.assign({"long": False, "goal": 0}, lsGet("writeout_pro_prefs", {}))
 def savePrefs():
@@ -345,10 +344,10 @@ def markLong():
         nodes = []
         starts = []
         all = ""
-        def fn_n(n):
+        def accept_node(n):
             x = n.parentNode.closest(".wo-fn-ref, [contenteditable=\"false\"]")
             return NodeFilter.FILTER_REJECT if x and line.contains(x) else NodeFilter.FILTER_ACCEPT
-        w = document.createTreeWalker(line, NodeFilter.SHOW_TEXT, {"acceptNode": fn_n})
+        w = document.createTreeWalker(line, NodeFilter.SHOW_TEXT, {"acceptNode": accept_node})
         let n
         while (n := w.nextNode()):
             nodes.push(n)
@@ -361,17 +360,17 @@ def markLong():
         while (m := re.exec(all)):
             if (m[0].match(WORD) or []).length <= 25:
                 continue
-            const s0 = m.index + (m[0].length - m[0].replace(regex(r"^\s+", ""), "").length)
-            const s1 = m.index + m[0].replace(regex(r"\s+$", ""), "").length
+            s0 = m.index + (m[0].length - m[0].replace(regex(r"^\s+", ""), "").length)
+            s1 = m.index + m[0].replace(regex(r"\s+$", ""), "").length
             def fn_pos(pos):
                 cfor let i = nodes.length - 1; i >= 0; i -= 1:
                     if starts[i] <= pos:
                         return [nodes[i], Math.min(nodes[i].nodeValue.length, pos - starts[i])]
                 return [nodes[0], 0]
-            const at = fn_pos
-            const r = document.createRange()
-            const a = at(s0)
-            const b = at(s1)
+            at = fn_pos
+            r = document.createRange()
+            a = at(s0)
+            b = at(s1)
             try:
                 r.setStart(a[0], a[1])
                 r.setEnd(b[0], b[1])
@@ -384,7 +383,7 @@ def setGoal():
     box = document.createElement("div")
     box.innerHTML = "<label class=\"os-field\"><span>Word goal for this document (0 = no goal)</span><input class=\"os-dlg-input\" id=\"wo-goal-n\" type=\"number\" min=\"0\" step=\"50\"></label>"
     box.querySelector("#wo-goal-n").value = prefs.goal or 1000
-    def fn_b(b):
+    def value_3(b):
         return Math.max(0, Math.round(Number(b.querySelector("#wo-goal-n").value) or 0))
     def then_v(v):
         if v is null or v == undefined:
@@ -397,7 +396,7 @@ def setGoal():
                 OS.sync()
         except Exception as e:
             pass
-    dialog("Word Goal", box, [{"label": "Cancel", "value": None}, {"label": "Set Goal", "primary": True, "value": fn_b}]).then(then_v)
+    dialog("Word Goal", box, [{"label": "Cancel", "value": None}, {"label": "Set Goal", "primary": True, "value": value_3}]).then(then_v)
 goalWords = 0
 goalAt = 0
 def goalStatus():
@@ -412,7 +411,7 @@ def goalStatus():
 VKEY = "writeout_versions_v1"
 def tabKey():
     try:
-        const t = kdActiveTab() if typeof(kdActiveTab) == "function" else None
+        t = kdActiveTab() if typeof(kdActiveTab) == "function" else None
         return String(t.id) if t else "doc"
     except Exception as e:
         return "doc"
@@ -442,13 +441,13 @@ def keepVersion(name, quiet):
 def saveVersion():
     box = document.createElement("div")
     box.innerHTML = "<label class=\"os-field\"><span>Name this version</span><input class=\"os-dlg-input\" id=\"wo-ver-name\" spellcheck=\"false\"></label>"
-    box.querySelector("#wo-ver-name").value = "Version of " + new Date().toLocaleString()
-    def fn_b_2(b):
+    box.querySelector("#wo-ver-name").value = "Version of " + Date().toLocaleString()
+    def value_4(b):
         return b.querySelector("#wo-ver-name").value
     def then_n(n):
         if n is not null and n != undefined:
             keepVersion(n)
-    dialog("Save Version", box, [{"label": "Cancel", "value": None}, {"label": "Save", "primary": True, "value": fn_b_2}]).then(then_n)
+    dialog("Save Version", box, [{"label": "Cancel", "value": None}, {"label": "Save", "primary": True, "value": value_4}]).then(then_n)
 def history():
     box = document.createElement("div")
     def draw():
@@ -459,7 +458,7 @@ def history():
             box.innerHTML = "<p class=\"os-dlg-text\">No versions of this page yet! Use Save Version to keep a copy you can come back to!</p>"
             return
         def map_v(v):
-            return "<div class=\"wo-vh-row\" data-id=\"" + v.id + "\"><span class=\"wo-vh-name\" title=\"" + esc(v.name) + "\">" + esc(v.name) + "</span><span class=\"wo-vh-meta\">" + new Date(v.at).toLocaleString() + " · " + v.words.toLocaleString() + " words</span><button type=\"button\" class=\"wo-mini\" data-a=\"view\">Preview</button><button type=\"button\" class=\"wo-mini\" data-a=\"restore\">Restore</button><button type=\"button\" class=\"wo-mini danger\" data-a=\"del\">Delete</button></div>"
+            return "<div class=\"wo-vh-row\" data-id=\"" + v.id + "\"><span class=\"wo-vh-name\" title=\"" + esc(v.name) + "\">" + esc(v.name) + "</span><span class=\"wo-vh-meta\">" + Date(v.at).toLocaleString() + " · " + v.words.toLocaleString() + " words</span><button type=\"button\" class=\"wo-mini\" data-a=\"view\">Preview</button><button type=\"button\" class=\"wo-mini\" data-a=\"restore\">Restore</button><button type=\"button\" class=\"wo-mini danger\" data-a=\"del\">Delete</button></div>"
         box.innerHTML = "<div class=\"wo-vh\">" + mine.map(map_v).join("") + "</div>"
     draw()
     def on_click_2(e):
@@ -474,7 +473,7 @@ def history():
             return
         act = b.getAttribute("data-a")
         if act == "view":
-            const f = document.createElement("iframe")
+            f = document.createElement("iframe")
             f.className = "wo-vh-frame"
             f.setAttribute("sandbox", "")
             # (a frozen picture of the version: nothing in it can run)
@@ -488,7 +487,7 @@ def history():
             keepVersion("Before restoring \"" + v.name + "\"", True)
             # (so the restore itself can be undone)
             ed.innerHTML = v.html
-            ed.dispatchEvent(new Event("input", {"bubbles": True}))
+            ed.dispatchEvent(Event("input", {"bubbles": True}))
             save()
             renumber()
             updateTOCs(True)
@@ -518,7 +517,7 @@ def csvParse(text):
     cell = ""
     q = False
     cfor let i = 0; i < text.length; i += 1:
-        const c = text[i]
+        c = text[i]
         if q:
             if c == "\"":
                 if text[i + 1] == "\"":
@@ -565,27 +564,27 @@ def loadMainkey():
     def fn_res(res, rej):
         s = document.createElement("script")
         s.src = "../mainkey/live/mainkey-live.js"
-        def fn_3():
-            res(window.Mainkey) if window.Mainkey else rej(new Error("no Mainkey"))
-        s.onload = fn_3
-        def fn_4():
-            rej(new Error("Could not load the Mainkey reader"))
-        s.onerror = fn_4
+        def onload_2():
+            res(window.Mainkey) if window.Mainkey else rej(Error("no Mainkey"))
+        s.onload = onload_2
+        def onerror_2():
+            rej(Error("Could not load the Mainkey reader"))
+        s.onerror = onerror_2
         document.head.appendChild(s)
-    return new Promise(fn_res)
+    return Promise(fn_res)
 def readData(file):
     def then_text(text):
         name = file.name or "data"
         if regex(r"\.csv$", "i").test(name):
             return csvParse(text.replace(regex(r"^﻿", ""), ""))
         if regex(r"\.json$", "i").test(name):
-            const j = JSON.parse(text)
-            const recs = j if Array.isArray(j) else (j.records if j and Array.isArray(j.records) else None)
+            j = JSON.parse(text)
+            recs = j if Array.isArray(j) else (j.records if j and Array.isArray(j.records) else None)
             if not recs:
-                raise new Error("That JSON needs a list of records!")
+                raise Error("That JSON needs a list of records!")
             def map_f(f):
                 return f.id or f
-            const fields = j.fields.map(map_f) if j.fields else Object.keys(recs[0] or {})
+            fields = j.fields.map(map_f) if j.fields else Object.keys(recs[0] or {})
             return {"fields": fields, "records": recs}
         # .kb (Mainkey): YAML or JSON with fields + records
         def then_M(M):
@@ -602,7 +601,7 @@ def readData(file):
             return f and f != "id"
         fields = (d.fields or []).filter(keep_f).map(String)
         if not fields.length or not d.records.length:
-            raise new Error("No fields or records found in that file!")
+            raise Error("No fields or records found in that file!")
         def map_r_2(r):
             o = {}
             def each_f(f):
@@ -697,11 +696,11 @@ def mailMerge():
             paintFields()
             draw()
     box.addEventListener("click", on_click_3)
-    def fn_5():
+    def value_5():
         if not merge:
             toast("Load some data first!")
             return
-        blob = new Blob([mergedPage()], {"type": "text/html"})
+        blob = Blob([mergedPage()], {"type": "text/html"})
         a = document.createElement("a")
         a.href = URL.createObjectURL(blob)
         a.download = "mail-merge.html"
@@ -712,7 +711,7 @@ def mailMerge():
             a.remove()
         setTimeout(later, 1000)
         toast(merge.records.length + " copies downloaded as one HTML file (one per page when printed)!")
-    def fn_6():
+    def value_6():
         if not merge:
             toast("Load some data first!")
             return
@@ -733,14 +732,14 @@ def mailMerge():
     def then_2():
         mergeLive = False
         paintFields()
-    dialog("Mail Merge", box, [{"label": "Download merged copies", "keep": True, "value": fn_5}, {"label": "Print all copies", "keep": True, "value": fn_6}, {"label": "Done", "value": None, "primary": True}]).then(then_2)
+    dialog("Mail Merge", box, [{"label": "Download merged copies", "keep": True, "value": value_5}, {"label": "Print all copies", "keep": True, "value": value_6}, {"label": "Done", "value": None, "primary": True}]).then(then_2)
 def fieldMenu():
     if not merge:
         return [{"label": "Load data in Mail Merge first", "icon": "folder", "run": mailMerge}]
     def map_f_5(f):
-        def fn_7():
+        def run_2():
             insertField(f)
-        return {"label": "«" + f + "»", "run": fn_7}
+        return {"label": "«" + f + "»", "run": run_2}
     return merge.fields.map(map_f_5)
 # ---------- Keep things fresh while writing ----------
 tq = 0
@@ -760,8 +759,8 @@ def later_4():
     markLong()
     paintFields()
 setTimeout(later_4, 600)
-def fn_8():
+def update_tocs():
     updateTOCs(False)
-def fn_9():
+def long_on():
     return not not prefs.long
-window.WriteoutPro = {"insertTOC": insertTOC, "updateTOCs": fn_8, "insertFootnote": insertFootnote, "readability": readability, "setGoal": setGoal, "goalStatus": goalStatus, "longOn": fn_9, "setLong": setLong, "saveVersion": saveVersion, "history": history, "mailMerge": mailMerge, "fieldMenu": fieldMenu, "analyze": analyze}
+window.WriteoutPro = {"insertTOC": insertTOC, "updateTOCs": update_tocs, "insertFootnote": insertFootnote, "readability": readability, "setGoal": setGoal, "goalStatus": goalStatus, "longOn": long_on, "setLong": setLong, "saveVersion": saveVersion, "history": history, "mailMerge": mailMerge, "fieldMenu": fieldMenu, "analyze": analyze}

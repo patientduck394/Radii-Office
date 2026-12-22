@@ -17,18 +17,18 @@
     function fn_ok(ok, no) {
       let r;
       r = indexedDB.open("radii-fonts", 1);
-      function fn_2() {
+      function onupgradeneeded_2() {
         r.result.createObjectStore("kv");
       }
-      r.onupgradeneeded = fn_2;
-      function fn_3() {
+      r.onupgradeneeded = onupgradeneeded_2;
+      function onsuccess_2() {
         ok(r.result);
       }
-      r.onsuccess = fn_3;
-      function fn_4() {
+      r.onsuccess = onsuccess_2;
+      function onerror_2() {
         no(r.error);
       }
-      r.onerror = fn_4;
+      r.onerror = onerror_2;
     }
     return new Promise(fn_ok);
   }
@@ -48,14 +48,14 @@
       function fn_ok_2(ok) {
         let q;
         q = d.transaction("kv").objectStore("kv").get("fonts");
-        function fn_5() {
+        function onsuccess_3() {
           ok((q.result ? JSON.parse(q.result) : []));
         }
-        q.onsuccess = fn_5;
-        function fn_6() {
+        q.onsuccess = onsuccess_3;
+        function onerror_3() {
           ok([]);
         }
-        q.onerror = fn_6;
+        q.onerror = onerror_3;
       }
       return await new Promise(fn_ok_2);
     } catch (__e2) {
@@ -115,19 +115,19 @@
     function fn_ok_3(ok, no) {
       let r;
       r = new FileReader();
-      function fn_7() {
+      function onload_2() {
         ok(r.result);
       }
-      r.onload = fn_7;
-      function fn_8() {
+      r.onload = onload_2;
+      function onerror_4() {
         no(r.error);
       }
-      r.onerror = fn_8;
+      r.onerror = onerror_4;
       r.readAsDataURL(file);
     }
     return new Promise(fn_ok_3);
   }
-  function fn_9() {
+  function ready_2() {
     if (!ready) {
       async function then_a(a) {
         items = a || [];
@@ -141,25 +141,25 @@
     }
     return ready;
   }
-  function fn_10() {
+  function list_2() {
     return items.slice();
   }
-  function fn_list(list) {
+  function attach_2(list) {
     if (lists.indexOf(list) < 0) {
       lists.push(list);
     }
     R.ready().then(sync);
   }
-  function fn_fn(fn) {
+  function on_change(fn) {
     subs.push(fn);
   }
-  async function fn_file(file) {
+  async function add_file(file) {
     let name, k, base, f;
     if (!/\.(ttf|otf|woff2?)$/i.test(file.name)) {
-      throw new Error("Pick a .ttf, .otf, .woff or .woff2 file!");
+      throw Error("Pick a .ttf, .otf, .woff or .woff2 file!");
     }
     if (file.size > ((6 * 1024) * 1024)) {
-      throw new Error("That font file is over 6 MB!");
+      throw Error("That font file is over 6 MB!");
     }
     name = nice(file.name);
     k = 2;
@@ -172,24 +172,24 @@
     }
     f = {name: name, data: (await readFile(file))};
     if (!(await register(f))) {
-      throw new Error("The browser could not read that font!");
+      throw Error("The browser could not read that font!");
     }
     items.push(f);
     await persist();
     sync();
     return f;
   }
-  async function fn_name(name) {
+  async function add_system(name) {
     let f;
     name = String((name || "")).trim().replace(/"/g, "");
     if (!name) {
-      throw new Error("Type the name of the font!");
+      throw Error("Type the name of the font!");
     }
     function any_x_2(x) {
       return x.name.toLowerCase() === name.toLowerCase();
     }
     if (items.some(any_x_2)) {
-      throw new Error("You already have that one!");
+      throw Error("You already have that one!");
     }
     f = {name: name, system: true};
     items.push(f);
@@ -197,7 +197,7 @@
     sync();
     return f;
   }
-  async function fn_name_2(name) {
+  async function remove_2(name) {
     function keep_x(x) {
       return x.name !== name;
     }
@@ -205,7 +205,7 @@
     await persist();
     sync();
   }
-  function fn_names(names) {
+  function used_2(names) {
     let set;
     set = {};
     function each_n(n) {
@@ -220,7 +220,7 @@
     }
     return items.filter(keep_f).map(map_f);
   }
-  async function fn_arr(arr) {
+  async function adopt_2(arr) {
     let changed;
     changed = false;
     for (var i = 0; i < ((arr || [])).length; i += 1) {
@@ -241,7 +241,7 @@
       sync();
     }
   }
-  function fn_11() {
+  function dialog_2() {
     let back, q, msg, draw, close;
     back = document.createElement("div");
     back.className = "rf-back";
@@ -258,7 +258,7 @@
     }
     q = fn_s_2;
     msg = fn_t;
-    function fn_12() {
+    function fn_2() {
       let l;
       l = q(".rf-list");
       function map_f_2(f) {
@@ -266,12 +266,12 @@
       }
       l.innerHTML = items.length ? items.map(map_f_2).join("") : "<p class=\"rf-none\">No custom fonts yet!</p>";
     }
-    draw = fn_12;
+    draw = fn_2;
     draw();
-    function fn_13() {
+    function fn_3() {
       back.remove();
     }
-    close = fn_13;
+    close = fn_3;
     function on_mousedown(e) {
       if (e.target === back) {
         close();
@@ -331,7 +331,7 @@
       }
     }
     back.addEventListener("click", on_click);
-    async function on_change(e) {
+    async function on_change_2(e) {
       let fs;
       fs = [].slice.call(e.target.files);
       e.target.value = "";
@@ -348,9 +348,9 @@
       }
       draw();
     }
-    q("input[type=file]").addEventListener("change", on_change);
+    q("input[type=file]").addEventListener("change", on_change_2);
   }
-  R = window.RadiiFonts = {ready: fn_9, list: fn_10, attach: fn_list, onChange: fn_fn, addFile: fn_file, addSystem: fn_name, remove: fn_name_2, used: fn_names, adopt: fn_arr, dialog: fn_11};
+  R = window.RadiiFonts = {ready: ready_2, list: list_2, attach: attach_2, onChange: on_change, addFile: add_file, addSystem: add_system, remove: remove_2, used: used_2, adopt: adopt_2, dialog: dialog_2};
   st = document.createElement("style");
   st.textContent = ".rf-back{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(6,8,16,.55);backdrop-filter:blur(4px)}.rf-dlg{width:min(560px,100%);max-height:88vh;overflow:auto;padding:20px 22px;border-radius:18px;background:var(--panel,#fff);color:var(--ink,#0f172a);border:1px solid var(--line,#cbd5e1);box-shadow:0 30px 80px rgba(0,0,0,.4);font:500 13px system-ui,sans-serif}.rf-dlg h2{margin:0 0 6px;font-size:18px}.rf-dlg p{margin:0 0 12px;color:var(--dim,#64748b)}.rf-row{display:flex;gap:8px;align-items:center;margin:10px 0}.rf-row.end{justify-content:flex-end}.rf-in{flex:1;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line,#cbd5e1);background:var(--card,#f8fafc);color:inherit;font:inherit}.rf-b{height:34px;padding:0 14px;border-radius:10px;border:1px solid var(--line,#cbd5e1);background:var(--card,#f1f5f9);color:inherit;font:700 13px system-ui,sans-serif;cursor:pointer}.rf-pri{background:#06b6d4;border-color:#0891b2;color:#083344}.rf-msg{min-height:18px;font-weight:700}.rf-item{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:6px;border-radius:10px;border:1px solid var(--line,#e2e8f0);background:var(--card,#f8fafc)}.rf-item span{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rf-item small{color:var(--dim,#64748b)}.rf-x{width:24px;height:24px;border:0;border-radius:50%;background:rgba(100,116,139,.25);color:inherit;font-size:16px;cursor:pointer}.rf-none{margin:6px 0}.rf-all h3{margin:14px 0 6px;font-size:13px}.rf-all{max-height:200px;overflow:auto}.rf-chip{margin:3px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,#cbd5e1);background:var(--card,#f1f5f9);color:inherit;font-size:14px;cursor:pointer}.rf-chip:hover{border-color:#06b6d4}";
   document.head.appendChild(st);

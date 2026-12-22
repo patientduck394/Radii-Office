@@ -1,9 +1,8 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Animations (Unlicense / CC0): Figma-style interactions between pages. Every page is a state; a layer can say "on click / while hovering / after a delay / on a key,
 # go to that page" and the layers that exist on both pages tween (Smart animate: position, size, turning, see-through, and a cross-fade when they look different).
 # Play shows it in a full screen window, and "Interactive website (.html)" saves one single file that runs anywhere (hover, click, keys, links, easing, reduced motion).
 # Data model: e.ix / page.ix = [ { on: 'click'|'hover'|'delay'|'key', ms, key, go: pageId|'next'|'prev'|'back'|'url', url, anim, dur, ease, delay } ].
-use strict
 P = window.Palette
 PL = window.PL
 X = window.PallyPro
@@ -77,13 +76,13 @@ def protoPlayer(D, root, opt):
                 t = (lo + hi) / 2
             return 3 * b * t * (1 - t) * (1 - t) + 3 * d * t * t * (1 - t) + t * t * t
         return fn_x
-    def fn_t(t):
+    def linear_2(t):
         return t
-    def fn_t_2(t):
+    def back_2(t):
         s = 1.70158
         t -= 1
         return t * t * ((s + 1) * t + s) + 1
-    def fn_t_3(t):
+    def bounce_2(t):
         n = 7.5625
         d = 2.75
         if t < 1 / d:
@@ -96,11 +95,11 @@ def protoPlayer(D, root, opt):
             return n * t * t + 0.9375
         t -= 2.625 / d
         return n * t * t + 0.984375
-    def fn_t_4(t):
+    def elastic_2(t):
         return t if t == 0 or t == 1 else Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (2 * Math.PI / 3)) + 1
-    def fn_t_5(t):
+    def spring_2(t):
         return 1 if t >= 1 else 1 - Math.exp(-6.5 * t) * Math.cos(11 * t)
-    EASE = {"linear": fn_t, "ease": bez(0.25, 0.1, 0.25, 1), "ease-in": bez(0.42, 0, 1, 1), "ease-out": bez(0, 0, 0.58, 1), "ease-in-out": bez(0.42, 0, 0.58, 1), "back": fn_t_2, "bounce": fn_t_3, "elastic": fn_t_4, "spring": fn_t_5}
+    EASE = {"linear": linear_2, "ease": bez(0.25, 0.1, 0.25, 1), "ease-in": bez(0.42, 0, 1, 1), "ease-out": bez(0, 0, 0.58, 1), "ease-in-out": bez(0.42, 0, 0.58, 1), "back": back_2, "bounce": bounce_2, "elastic": elastic_2, "spring": spring_2}
     def fn_v(v):
         return 0 if v < 0 else (1 if v > 1 else v)
     def fn_a(a, b, t):
@@ -203,12 +202,12 @@ def protoPlayer(D, root, opt):
             elif x.on == "key":
                 keyList.push(x)
         (p.ix or []).forEach(each_x_2)
-        def fn():
+        def onclick_2():
             def each_x_3(x):
                 if x.on == "click":
                     fire(x, None)
             (p.ix or []).forEach(each_x_3)
-        stage.onclick = fn
+        stage.onclick = onclick_2
     def fire(x, extra):
         if dead:
             return
@@ -266,22 +265,22 @@ def protoPlayer(D, root, opt):
         dur = Math.max(0, +x.dur if x.dur >= 0 else 300)
         ease = EASE[x.ease] or EASE["ease-out"]
         wait = Math.max(0, +x.delay or 0)
-        def fn_2():
+        def fn():
             show(b)
             done()
-        finish = fn_2
+        finish = fn
         if anim == "instant" or dur == 0:
             setTimeout(finish, wait)
             return
-        def fn_3():
+        def fn_2():
             keys = {}
             stage.innerHTML = ""
             stage.onclick = None
-            def fn_4():
+            def fn_3():
                 cur = b
                 fit()
                 cur = a
-            pages[b] and fn_4()
+            pages[b] and fn_3()
             if anim == "smart":
                 var bgA = bgDiv(A)
                 var bgB = bgDiv(B)
@@ -324,7 +323,7 @@ def protoPlayer(D, root, opt):
                     items.push({"d": d, "a": ea, "b": {"x": ea.x, "y": ea.y, "w": ea.w, "h": ea.h, "rot": ea.rot, "op": 0}})
                     stage.appendChild(d)
                 A.els.forEach(each_ea)
-                def fn_t_6(t):
+                def fn_t(t):
                     bgB.style.opacity = clamp(t)
                     def each_it(it):
                         s = it.a
@@ -338,7 +337,7 @@ def protoPlayer(D, root, opt):
                                 it.ia.style.opacity = 1 if t < 0.6 else clamp(1 - (t - 0.6) / 0.4)
                                 it.ib.style.opacity = clamp(t)
                     items.forEach(each_it)
-                var frame = fn_t_6
+                var frame = fn_t
                 frame(0)
                 runTween(dur, ease, frame, finish)
                 return
@@ -363,7 +362,7 @@ def protoPlayer(D, root, opt):
             if kind == "slide":
                 v = [-v[0], -v[1]]
             # "slide in from right" means the page moves left while it arrives
-            def fn_t_7(t):
+            def fn_t_2(t):
                 if kind == "dissolve":
                     Lb.style.opacity = clamp(t)
                     return
@@ -374,12 +373,12 @@ def protoPlayer(D, root, opt):
                     Lb.style.transform = "translate(" + -sx * (1 - t) + "px," + -sy * (1 - t) + "px)"
                 else:
                     Lb.style.transform = "translate(" + -sx * (1 - t) + "px," + -sy * (1 - t) + "px)"
-            f2 = fn_t_7
+            f2 = fn_t_2
             if kind == "dissolve":
                 Lb.style.opacity = 0
             f2(0)
             runTween(dur, ease, f2, finish)
-        var begin = fn_3
+        var begin = fn_2
         if wait:
             setTimeout(begin, wait)
         else:
@@ -438,20 +437,20 @@ def protoPlayer(D, root, opt):
         begin()
     else:
         def each_u(u):
-            im = new Image()
-            def fn_5():
+            im = Image()
+            def onerror_2():
                 if (--left) <= 0:
                     begin()
-            im.onload = im.onerror = fn_5
+            im.onload = im.onerror = onerror_2
             im.src = u
         D.imgs.forEach(each_u)
     setTimeout(begin, 4000)
-    def fn_id_2(id):
+    def go_2(id):
         if id in byId:
             clearTimers()
             busy = False
             show(byId[id])
-    def fn_6():
+    def destroy_2():
         dead = True
         clearTimers()
         cancelAnimationFrame(raf)
@@ -459,7 +458,7 @@ def protoPlayer(D, root, opt):
         win.removeEventListener("resize", fit)
         st.remove()
         view.remove()
-    return {"go": fn_id_2, "destroy": fn_6}
+    return {"go": go_2, "destroy": destroy_2}
 # ==================================================================================================================================================
 # turning the design into player data
 def clean(ix):
@@ -484,14 +483,14 @@ def anyInteraction(d):
         return p.ix and p.ix.length or p.els.some(any_e)
     return d.pages.some(any_p)
 async def buildData(onStep):
-    def fn_id_3(id):
+    def fn_id_2(id):
         return IMG[id]
     d = P.doc()
     IMG = P.IMG() or {}
     imgs = []
     seen = {}
     made = {}
-    imgSrc = fn_id_3
+    imgSrc = fn_id_2
     def fn_url(url):
         if seen[url] == None:
             seen[url] = imgs.length
@@ -601,7 +600,7 @@ async def exportHtml():
     html = "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + esc(D.name) + "</title>" + "<style>html,body{margin:0;height:100%;overflow:hidden;background:" + back + "}body{position:relative}</style></head><body>\n" + "<script>var D=" + JSON.stringify(D).replace(regex(r"<", "g"), "\\u003c").replace(regex(r"\u2028", "g"), "\\u2028").replace(regex(r"\u2029", "g"), "\\u2029") + ";(" + protoPlayer.toString() + ")(D,document.body,{back:" + JSON.stringify(back) + "});</" + "script>\n</body></html>\n"
     a = document.createElement("a")
     name = (D.name or "design").replace(regex(r"[^\w\- ]+", "g"), "").trim() or "design"
-    a.href = URL.createObjectURL(new Blob([html], {"type": "text/html"}))
+    a.href = URL.createObjectURL(Blob([html], {"type": "text/html"}))
     a.download = name + ".html"
     document.body.appendChild(a)
     a.click()
@@ -679,20 +678,20 @@ def bind(box, rerender):
         return
     isPageBox = not not box.querySelector("#ipadd")
     # the Pages panel is the one with the page list
-    def fn_7():
+    def fn_4():
         return target(True) if isPageBox else target(False)
-    pick = fn_7
+    pick = fn_4
     if add:
-        def fn_8():
+        def onclick_3():
             t = pick()
             if not t:
                 return
             t.ix = (t.ix or []).concat([{"on": "delay" if isPageBox else "click", "go": "next", "ms": 1000, "anim": "smart", "dur": 300, "ease": "ease-out", "delay": 0}])
             P.commit()
             rerender()
-        add.onclick = fn_8
+        add.onclick = onclick_3
     def each_b(b):
-        def fn_9():
+        def onclick_4():
             c = b.closest("[data-pxi]")
             t = pick()
             if not t or not c:
@@ -704,10 +703,10 @@ def bind(box, rerender):
                 del t.ix
             P.commit()
             rerender()
-        b.onclick = fn_9
+        b.onclick = onclick_4
     box.querySelectorAll("[data-px-del]").forEach(each_b)
     def each_i(i):
-        def fn_10():
+        def onchange_2():
             c = i.closest("[data-pxi]")
             t = pick()
             if not t or not c or not t.ix:
@@ -726,18 +725,18 @@ def bind(box, rerender):
             P.commit()
             if f == "on" or f == "go":
                 rerender()
-        i.onchange = fn_10
+        i.onchange = onchange_2
     box.querySelectorAll("[data-px]").forEach(each_i)
     pl = box.querySelector("[data-px-play]")
     if pl:
-        def fn_11():
+        def onclick_5():
             play()
-        pl.onclick = fn_11
+        pl.onclick = onclick_5
     wb = box.querySelector("[data-px-web]")
     if wb:
-        def fn_12():
+        def onclick_6():
             exportHtml()
-        wb.onclick = fn_12
+        wb.onclick = onclick_6
 # the Play button in the top bar
 b = $("protoplay")
 if b:

@@ -1,5 +1,4 @@
-# radix: js wrap
-use strict
+# radix: js strict wrap
 # ========================================================
 # KEYDOWN STYLE PACKS
 # Every extra Keydown style (23 packs, ~400 styles) is built in now:
@@ -64,30 +63,30 @@ def handleTriggers(e):
         return
     list = allVariants()
     cfor let n = 0; n < list.length; n += 1:
-        const v = list[n]
+        v = list[n]
         if not v.trigger:
             continue
-        const open = v.trigger.open
-        const close = v.trigger.close
-        const openIdx = line.indexOf(open)
+        open = v.trigger.open
+        close = v.trigger.close
+        openIdx = line.indexOf(open)
         if openIdx == -1:
             continue
-        const closeIdx = line.indexOf(close, openIdx + open.length)
+        closeIdx = line.indexOf(close, openIdx + open.length)
         if closeIdx == -1:
             continue
         e.preventDefault()
-        const before = line.substring(0, openIdx)
-        const inner = line.substring(openIdx + open.length, closeIdx).trim()
-        const after = line.substring(closeIdx + close.length)
+        before = line.substring(0, openIdx)
+        inner = line.substring(openIdx + open.length, closeIdx).trim()
+        after = line.substring(closeIdx + close.length)
         textNode.nodeValue = before
-        const span = document.createElement("span")
+        span = document.createElement("span")
         span.className = v.className
         span.setAttribute("spellcheck", "false")
         span.textContent = inner or "Styled"
         range.insertNode(span)
-        const tail = document.createTextNode(after + (" " if e.key == " " else "\n"))
+        tail = document.createTextNode(after + (" " if e.key == " " else "\n"))
         span.parentNode.insertBefore(tail, span.nextSibling)
-        const nr = document.createRange()
+        nr = document.createRange()
         nr.setStart(tail, Math.min(1, tail.length))
         nr.collapse(True)
         selection.removeAllRanges()
@@ -102,11 +101,11 @@ def on_domcontentloaded():
     if canvas:
         canvas.addEventListener("keydown", handleTriggers, True)
 document.addEventListener("DOMContentLoaded", on_domcontentloaded)
-def fn():
+def installed_2():
     return IDS.slice()
-def fn_2():
+def install_2():
     pass
-def fn_3():
+def triggers_2():
     # every pack is always on
     # [open, close, 'span', className] rows for the Keydown converter
     def keep_v(v):
@@ -114,4 +113,4 @@ def fn_3():
     def map_v(v):
         return [v.trigger.open, v.trigger.close, "span", v.className]
     return allVariants().filter(keep_v).map(map_v)
-window.KeydownPacks = {"catalog": CATALOG, "installed": fn, "install": fn_2, "apply": apply, "variants": allVariants, "triggers": fn_3}
+window.KeydownPacks = {"catalog": CATALOG, "installed": installed_2, "install": install_2, "apply": apply, "variants": allVariants, "triggers": triggers_2}

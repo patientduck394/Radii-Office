@@ -85,53 +85,53 @@ function fn_nylo() {
     let out;
     out = [];
     function each_s(s) {
-      function fn_2() {
+      function run_2() {
         s.go();
       }
-      out.push({label: s.name, where: ("Space " + s.code), icon: "hash", run: fn_2});
+      out.push({label: s.name, where: ("Space " + s.code), icon: "hash", run: run_2});
     }
     spaceRows().forEach(each_s);
-    function fn_3() {
+    function run_3() {
       call("openSpaceModal");
     }
-    out.push({label: "New Space", where: "Spaces", icon: "plus", run: fn_3});
-    function fn_4() {
+    out.push({label: "New Space", where: "Spaces", icon: "plus", run: run_3});
+    function run_4() {
       call("openJoinModal");
     }
-    out.push({label: "Join a Space", where: "Spaces", icon: "link", run: fn_4});
-    function fn_5() {
+    out.push({label: "Join a Space", where: "Spaces", icon: "link", run: run_4});
+    function run_5() {
       clickId("file-input");
     }
-    out.push({label: "Share a file", where: "Share", icon: "attach", run: fn_5});
-    function fn_6() {
+    out.push({label: "Share a file", where: "Share", icon: "attach", run: run_5});
+    function run_6() {
       clickId("folder-input");
     }
-    out.push({label: "Share a folder as ZIP", where: "Share", icon: "folder", run: fn_6});
-    function fn_7() {
+    out.push({label: "Share a folder as ZIP", where: "Share", icon: "folder", run: run_6});
+    function run_7() {
       clickId("invite-code");
     }
-    out.push({label: "Copy invite link", where: "Space", icon: "copy", run: fn_7});
-    function fn_8() {
+    out.push({label: "Copy invite link", where: "Space", icon: "copy", run: run_7});
+    function run_8() {
       call("toggleTheme");
     }
-    out.push({label: "Light or dark", where: "Settings", icon: (document.body.classList.contains("light-theme") ? "moon" : "sun"), run: fn_8});
-    function fn_9() {
+    out.push({label: "Light or dark", where: "Settings", icon: (document.body.classList.contains("light-theme") ? "moon" : "sun"), run: run_8});
+    function run_9() {
       call("toggleSound");
     }
-    out.push({label: "Sound on or off", where: "Settings", icon: "music", run: fn_9});
-    function fn_10() {
+    out.push({label: "Sound on or off", where: "Settings", icon: "music", run: run_9});
+    function run_10() {
       call("toggleMentionBadges");
     }
-    out.push({label: "Mention badges on or off", where: "Settings", icon: "tag", run: fn_10});
-    function fn_11() {
+    out.push({label: "Mention badges on or off", where: "Settings", icon: "tag", run: run_10});
+    function run_11() {
       call("openFilterModal");
     }
-    out.push({label: "Mention filter", where: "Settings", icon: "user", run: fn_11});
-    function fn_12() {
+    out.push({label: "Mention filter", where: "Settings", icon: "user", run: run_11});
+    function run_12() {
       call("switchName");
     }
-    out.push({label: "Switch name", where: "Settings", icon: "pencil", run: fn_12});
-    function fn_13() {
+    out.push({label: "Switch name", where: "Settings", icon: "pencil", run: run_12});
+    function run_13() {
       try {
         window.RadiiDocs.openDialog();
       } catch (__e2) {
@@ -140,17 +140,17 @@ function fn_nylo() {
         }
       }
     }
-    out.push({label: "Saved profiles", where: "Settings", icon: "doc", run: fn_13});
-    function fn_14() {
+    out.push({label: "Saved profiles", where: "Settings", icon: "doc", run: run_13});
+    function run_14() {
       setLayout("classic");
     }
-    out.push({label: "Classic layout", where: "Layout", icon: "layout", run: fn_14});
+    out.push({label: "Classic layout", where: "Layout", icon: "layout", run: run_14});
     function each_g(g) {
       function each_it(it) {
-        function fn_15() {
+        function run_15() {
           insertKd(it[1], it[2]);
         }
-        out.push({label: ((((it[0] + "  ") + it[1]) + "text") + it[2]), where: ("Keydown " + g.g), icon: (it[3] || "sparkle"), run: fn_15});
+        out.push({label: ((((it[0] + "  ") + it[1]) + "text") + it[2]), where: ("Keydown " + g.g), icon: (it[3] || "sparkle"), run: run_15});
       }
       g.items.forEach(each_it);
     }
@@ -178,15 +178,15 @@ function fn_nylo() {
       }
       name = sp ? Array.prototype.filter.call(sp.childNodes, call_fn_n).map(map_n).join("").replace(/^#\s*/, "").trim() : b.textContent.trim();
       bd = b.querySelector(".mention-badge");
-      function fn_16() {
+      function go_2() {
         b.click();
       }
-      function fn_17() {
+      function leave_2() {
         if (x) {
           x.click();
         }
       }
-      rows.push({name: (name || code), code: code, active: b.classList.contains("active"), banned: b.classList.contains("banned"), badge: (bd ? bd.textContent : ""), go: fn_16, leave: fn_17});
+      rows.push({name: (name || code), code: code, active: b.classList.contains("active"), banned: b.classList.contains("banned"), badge: (bd ? bd.textContent : ""), go: go_2, leave: leave_2});
     }
     document.querySelectorAll("#space-list .space-row").forEach(each_r);
     return rows;
@@ -478,31 +478,31 @@ function fn_nylo() {
       f.innerHTML = ("<div class=\"phn-fh\">" + ic("gear")) + "<b>More</b><small>Settings and layout</small></div>";
       const card = el("section", "phn-card");
       const grid = el("div", "phn-grid phn-grid1");
-      function fn_18() {
+      function fn_2() {
         call("toggleTheme");
       }
-      function fn_19() {
+      function fn_3() {
         call("toggleSound");
       }
-      function fn_20() {
+      function fn_4() {
         call("toggleMentionBadges");
       }
-      function fn_21() {
+      function fn_5() {
         call("openFilterModal");
       }
-      function fn_22() {
+      function fn_6() {
         call("switchName");
       }
-      function fn_23() {
+      function fn_7() {
         try {
           window.RadiiDocs.openDialog();
-        } catch (__e3) {
+        } catch (__e4) {
           {
-            const e = __e3;
+            const e = __e4;
           }
         }
       }
-      function fn_24() {
+      function fn_8() {
         setLayout("classic");
       }
       function each_r_3(r) {
@@ -517,7 +517,7 @@ function fn_nylo() {
         t.addEventListener("click", on_click_17);
         grid.appendChild(t);
       }
-      [["moon", "Light or dark", "Switch the look", fn_18], ["music", "Sounds", "Mute or unmute the UI sounds", fn_19], ["tag", "Mention badges", "Red counts on Spaces", fn_20], ["user", "Mention filter", "Hide people from @ suggestions", fn_21], ["pencil", "Switch name", "Pick a different display name", fn_22], ["doc", "Saved profiles", "Open, copy, rename, delete", fn_23], ["layout", "Classic layout", "Go back to the original Phosphor", fn_24]].forEach(each_r_3);
+      [["moon", "Light or dark", "Switch the look", fn_2], ["music", "Sounds", "Mute or unmute the UI sounds", fn_3], ["tag", "Mention badges", "Red counts on Spaces", fn_4], ["user", "Mention filter", "Hide people from @ suggestions", fn_5], ["pencil", "Switch name", "Pick a different display name", fn_6], ["doc", "Saved profiles", "Open, copy, rename, delete", fn_7], ["layout", "Classic layout", "Go back to the original Phosphor", fn_8]].forEach(each_r_3);
       card.appendChild(grid);
       f.appendChild(card);
     }
@@ -614,9 +614,9 @@ function fn_nylo() {
       closePalette();
       try {
         c.run();
-      } catch (__e4) {
+      } catch (__e5) {
         {
-          const e = __e4;
+          const e = __e5;
           console.error(e);
         }
       }
@@ -657,7 +657,7 @@ function fn_nylo() {
   }
   queued = false;
   function sync() {
-    let light, rows, sig, cv, live, nm, mt, inv, nc, dot, on, lab, me, tb;
+    let light, rows, sig, add, join, cv, live, nm, mt, inv, nc, dot, on, lab, me, tb;
     if (!built) {
       return;
     }
@@ -691,14 +691,14 @@ function fn_nylo() {
         refs.spaces.appendChild(b);
       }
       rows.forEach(each_r_4);
-      const add = el("button", "phn-sp phn-sp-add", ic("plus"));
+      add = el("button", "phn-sp phn-sp-add", ic("plus"));
       add.type = "button";
       add.title = "New Space";
       function on_click_21() {
         call("openSpaceModal");
       }
       add.addEventListener("click", on_click_21);
-      const join = el("button", "phn-sp phn-sp-add", ic("link"));
+      join = el("button", "phn-sp phn-sp-add", ic("link"));
       join.type = "button";
       join.title = "Join a Space with a code";
       function on_click_22() {
@@ -793,9 +793,9 @@ function fn_nylo() {
   function getLayout() {
     try {
       return (localStorage.getItem(KEY) === "classic") ? "classic" : "nova";
-    } catch (__e5) {
+    } catch (__e6) {
       {
-        const e = __e5;
+        const e = __e6;
         return "nova";
       }
     }
@@ -803,9 +803,9 @@ function fn_nylo() {
   function setLayout(l) {
     try {
       localStorage.setItem(KEY, l);
-    } catch (__e6) {
+    } catch (__e7) {
       {
-        const e = __e6;
+        const e = __e7;
       }
     }
     apply(l);

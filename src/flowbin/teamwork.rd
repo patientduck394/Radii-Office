@@ -10,21 +10,34 @@ def fn_root_byeg(root):
     UI = FB.ui
     h = UI.h
     ico = UI.ico
-    C = lambda: FB.cloud
-    slugOf = lambda s: String(s or "").toLowerCase().replace(regex(r"[^a-z0-9._-]+", "g"), "-").replace(regex(r"^-+|-+$", "g"), "").slice(0, 30)
-    cloud = lambda: C() and C().mode == "cloud"
+    def C():
+        return FB.cloud
+    def slugOf(s):
+        return String(s or "").toLowerCase().replace(regex(r"[^a-z0-9._-]+", "g"), "-").replace(regex(r"^-+|-+$", "g"), "").slice(0, 30)
+    def cloud():
+        return C() and C().mode == "cloud"
     def myUser():
         u = C() and C().user or {}
         return {"username": String(u.username or "").toLowerCase(), "display": u.display or u.username or "You"}
-    teams = lambda: FB.settings().teams or []
+    def teams():
+        return FB.settings().teams or []
     def myTeams():
         u = myUser().username
-        return teams().filter(lambda t: (t.members or []).map(lambda m: String(m).toLowerCase()).includes(u))
+        def keep_t(t):
+            def map_m(m):
+                return String(m).toLowerCase()
+            return (t.members or []).map(map_m).includes(u)
+        return teams().filter(keep_t)
     TEAM_COLORS = ["#38bdf8", "#a78bfa", "#f472b6", "#fb923c", "#facc15", "#4ade80", "#2dd4bf", "#94a3b8"]
-    UI.myTeamNames = lambda: myTeams().map(lambda t: t.name.toLowerCase())
-    canEdit = lambda: not not C() and not C().readOnly()
+    def my_team_names():
+        def map_t(t):
+            return t.name.toLowerCase()
+        return myTeams().map(map_t)
+    UI.myTeamNames = my_team_names
+    def canEdit():
+        return not not C() and not C().readOnly()
     # ---------- teams ----------
-    def fn_redraw(redraw):
+    def teams_card(redraw):
         c = C()
         owner = c.role == "owner"
         list = teams()
@@ -36,28 +49,46 @@ def fn_root_byeg(root):
         if not list.length:
             card.append(h("p", {"class": "muted sm", "text": "No teams yet."}))
         for t in list:
-            const row = h("div", {"class": "tw-team"}, h("span", {"class": "tw-dot", "style": "background:" + (t.color or TEAM_COLORS[0])}), h("span", {"class": "pn"}, h("b", {"text": t.name}), h("small", {"text": "@" + (t.slug or slugOf(t.name)) + " · " + (t.members or []).length + " member" + ("" if (t.members or []).length == 1 else "s")})))
-            const mem = h("div", {"class": "tw-members"})
+            row = h("div", {"class": "tw-team"}, h("span", {"class": "tw-dot", "style": "background:" + (t.color or TEAM_COLORS[0])}), h("span", {"class": "pn"}, h("b", {"text": t.name}), h("small", {"text": "@" + (t.slug or slugOf(t.name)) + " · " + (t.members or []).length + " member" + ("" if (t.members or []).length == 1 else "s")})))
+            mem = h("div", {"class": "tw-members"})
             for u in t.members or []:
-                const p = people.find(lambda x: String(x.username).toLowerCase() == String(u).toLowerCase())
-                mem.append(h("span", {"class": "tw-chip"}, UI.avatar(p.display if p else u, {"sm": True}), p.display if p else u, h("button", {"class": "tw-x", "title": "Remove from the team", "aria-label": "Remove " + u, "onclick": lambda: save(teams().map(lambda x: Object.assign({}, x, {"members": (x.members or []).filter(lambda m: m != u)}) if x.id == t.id else x))}, ico("x")) if owner else None))
+                def find_x(x):
+                    return String(x.username).toLowerCase() == String(u).toLowerCase()
+                const p = people.find(find_x)
+                def onclick_2():
+                    def map_x(x):
+                        def keep_m(m):
+                            return m != u
+                        return Object.assign({}, x, {"members": (x.members or []).filter(keep_m)}) if x.id == t.id else x
+                    return save(teams().map(map_x))
+                mem.append(h("span", {"class": "tw-chip"}, UI.avatar(p.display if p else u, {"sm": True}), p.display if p else u, h("button", {"class": "tw-x", "title": "Remove from the team", "aria-label": "Remove " + u, "onclick": onclick_2}, ico("x")) if owner else None))
             if owner:
-                const free = people.filter(lambda p: not (t.members or []).map(lambda m: String(m).toLowerCase()).includes(String(p.username).toLowerCase()))
+                def keep_p(p):
+                    def map_m_2(m):
+                        return String(m).toLowerCase()
+                    return not (t.members or []).map(map_m_2).includes(String(p.username).toLowerCase())
+                free = people.filter(keep_p)
                 if free.length:
-                    def fn_e(e):
+                    def onchange_2(e):
                         v = e.target.value
                         if not v:
                             return
-                        save(teams().map(lambda x: Object.assign({}, x, {"members": (x.members or []).concat([v])}) if x.id == t.id else x))
-                    mem.append(h("select", {"class": "sel sm", "aria-label": "Add someone to " + t.name, "onchange": fn_e}, [h("option", {"value": "", "text": "Add a person..."})].concat(free.map(lambda p: h("option", {"value": p.username, "text": p.display})))))
-                async def fn():
+                        def map_x_2(x):
+                            return Object.assign({}, x, {"members": (x.members or []).concat([v])}) if x.id == t.id else x
+                        save(teams().map(map_x_2))
+                    def map_p(p):
+                        return h("option", {"value": p.username, "text": p.display})
+                    mem.append(h("select", {"class": "sel sm", "aria-label": "Add someone to " + t.name, "onchange": onchange_2}, [h("option", {"value": "", "text": "Add a person..."})].concat(free.map(map_p))))
+                async def onclick_3():
                     if await UI.confirm("Delete the team \"" + t.name + "\"?", "The people stay in the workspace. Only the team goes away.", "Delete team", True):
-                        save(teams().filter(lambda x: x.id != t.id))
-                mem.append(h("button", {"class": "ibtn", "title": "Delete team", "aria-label": "Delete " + t.name, "onclick": fn}, ico("trash")))
+                        def keep_x(x):
+                            return x.id != t.id
+                        save(teams().filter(keep_x))
+                mem.append(h("button", {"class": "ibtn", "title": "Delete team", "aria-label": "Delete " + t.name, "onclick": onclick_3}, ico("trash")))
             card.append(row, mem)
         if owner:
-            const nm = h("input", {"class": "inp sm", "placeholder": "New team, for example Design", "aria-label": "New team name", "maxlength": 30})
-            def fn_2():
+            nm = h("input", {"class": "inp sm", "placeholder": "New team, for example Design", "aria-label": "New team name", "maxlength": 30})
+            def fn():
                 name = nm.value.trim()
                 if not name:
                     return
@@ -65,11 +96,15 @@ def fn_root_byeg(root):
                 if not slug:
                     UI.toast("Use letters or numbers in the name.", {"bad": True})
                     return
-                if teams().some(lambda t: (t.slug or slugOf(t.name)) == slug) or people.some(lambda p: slugOf(p.username) == slug):
+                def any_t(t):
+                    return (t.slug or slugOf(t.name)) == slug
+                def any_p(p):
+                    return slugOf(p.username) == slug
+                if teams().some(any_t) or people.some(any_p):
                     UI.toast("That name is already taken by a team or a person.", {"bad": True})
                     return
                 save(teams().concat([{"id": FB.uid("t"), "name": name, "slug": slug, "color": TEAM_COLORS[teams().length % TEAM_COLORS.length], "members": []}]))
-            const add = fn_2
+            add = fn
             def on_keydown(e):
                 if e.key == "Enter":
                     add()
@@ -78,22 +113,24 @@ def fn_root_byeg(root):
         elif list.length:
             card.append(h("p", {"class": "muted sm", "text": "Only the owner can change teams."}))
         return card
-    UI.teamsCard = fn_redraw
+    UI.teamsCard = teams_card
     # ---------- reactions on comments ----------
     REACT = [["heart", "Love it"], ["check", "Agree"], ["star", "Great"], ["lightbulb", "Good idea"], ["rocket", "Ship it"]]
-    def fn_cm(cm):
+    def react_bar(cm):
         me = myUser().display
         can = not C() or C().canComment() if not C() or C().canComment else True
         rs = cm.reactions or {}
         bar = h("div", {"class": "tw-reacts"})
         for name, tip in REACT:
-            const who = rs[name] or []
+            who = rs[name] or []
             const mine = who.includes(me)
             if not who.length and not can:
                 continue
-            def fn_3():
+            def onclick_4():
                 next = Object.assign({}, cm.reactions or {})
-                l = (next[name] or []).filter(lambda x: x != me)
+                def keep_x_2(x):
+                    return x != me
+                l = (next[name] or []).filter(keep_x_2)
                 if not mine:
                     l.push(me)
                 if l.length:
@@ -101,71 +138,97 @@ def fn_root_byeg(root):
                 else:
                     del next[name]
                 FB.setComment(cm.id, {"reactions": next})
-            bar.append(h("button", {"class": "tw-react" + (" on" if mine else "") + ("" if who.length else " empty"), "title": tip + (" · " + who.join(", ") if who.length else ""), "aria-label": tip + ", " + who.length, "aria-pressed": "true" if mine else "false", "disabled": not can or None, "onclick": fn_3}, ico(name), h("small", {"text": String(who.length)}) if who.length else None))
+            bar.append(h("button", {"class": "tw-react" + (" on" if mine else "") + ("" if who.length else " empty"), "title": tip + (" · " + who.join(", ") if who.length else ""), "aria-label": tip + ", " + who.length, "aria-pressed": "true" if mine else "false", "disabled": not can or None, "onclick": onclick_4}, ico(name), h("small", {"text": String(who.length)}) if who.length else None))
         return bar
-    UI.reactBar = fn_cm
+    UI.reactBar = react_bar
     # ---------- reviews ----------
-    people = lambda: C() and C().members and C().members.people or []
+    def people():
+        return C() and C().members and C().members.people or []
     def decisionsOf(p):
         rv = p.review
         if not rv:
             return []
-        latest = new Map()
+        latest = Map()
         for c in FB.commentsOf(p.id):
             if c.review and c.review.id == rv.id:
                 latest.set(c.review.u or c.by.n, {"u": c.review.u or "", "n": c.by.n, "st": c.review.st, "at": c.at, "text": c.text})
         return [*latest.values()]
     def teamHas(slug, u):
-        t = teams().find(lambda x: (x.slug or slugOf(x.name)) == slug)
-        return not not t and (t.members or []).map(lambda m: String(m).toLowerCase()).includes(u)
-    isReviewer = lambda rv, u: (rv.reviewers or []).some(lambda r: teamHas(r.s, u) if r.t == "team" else String(r.s).toLowerCase() == u)
+        def find_x_2(x):
+            return (x.slug or slugOf(x.name)) == slug
+        t = teams().find(find_x_2)
+        def map_m_3(m):
+            return String(m).toLowerCase()
+        return not not t and (t.members or []).map(map_m_3).includes(u)
+    def isReviewer(rv, u):
+        def any_r(r):
+            return teamHas(r.s, u) if r.t == "team" else String(r.s).toLowerCase() == u
+        return (rv.reviewers or []).some(any_r)
     def statusOf(p):
         rv = p.review
         if not rv:
             return None
         ds = decisionsOf(p)
-        if ds.some(lambda d: d.st == "changes"):
+        def any_d(d):
+            return d.st == "changes"
+        if ds.some(any_d):
             return "changes"
-        ok = (rv.reviewers or []).length and (rv.reviewers or []).every(lambda r: ds.some(lambda d: d.st == "approved" and (teamHas(r.s, String(d.u).toLowerCase()) if r.t == "team" else String(r.s).toLowerCase() == String(d.u).toLowerCase())))
+        def all_r(r):
+            def any_d_2(d):
+                return d.st == "approved" and (teamHas(r.s, String(d.u).toLowerCase()) if r.t == "team" else String(r.s).toLowerCase() == String(d.u).toLowerCase())
+            return ds.some(any_d_2)
+        ok = (rv.reviewers or []).length and (rv.reviewers or []).every(all_r)
         return "approved" if ok else "requested"
     LABEL = {"requested": ["Waiting for review", "c-yellow"], "approved": ["Approved", "c-green"], "changes": ["Changes requested", "c-red"]}
     def reviewsToDo():
         if not cloud():
             return []
         u = myUser().username
-        return Object.values(FB.pages()).filter(lambda p: not p.trashed and p.review and isReviewer(p.review, u) and not decisionsOf(p).some(lambda d: String(d.u).toLowerCase() == u) and statusOf(p) != "approved" or False).filter(lambda p: p.review)
-    def fn_4():
+        def keep_p_2(p):
+            def any_d_3(d):
+                return String(d.u).toLowerCase() == u
+            return not p.trashed and p.review and isReviewer(p.review, u) and not decisionsOf(p).some(any_d_3) and statusOf(p) != "approved" or False
+        def keep_p_3(p):
+            return p.review
+        return Object.values(FB.pages()).filter(keep_p_2).filter(keep_p_3)
+    def review_count():
         try:
             return reviewsToDo().length
         except Exception as e:
             return 0
-    UI.reviewCount = fn_4
+    UI.reviewCount = review_count
     def requestDialog(p, done):
         me = myUser()
-        picked = new Set((p.review and p.review.reviewers or []).map(lambda r: r.t + ":" + r.s))
+        def map_r(r):
+            return r.t + ":" + r.s
+        picked = Set((p.review and p.review.reviewers or []).map(map_r))
         note = h("textarea", {"class": "inp", "rows": 3, "placeholder": "What should they look at? (optional)", "aria-label": "Note for the reviewers", "maxlength": 500})
         box = h("div", {"class": "tw-pick"})
         for t in teams():
             const k = "team:" + (t.slug or slugOf(t.name))
-            def fn_e_2(e):
+            def onchange_3(e):
                 picked.add(k) if e.target.checked else picked.delete(k)
-            box.append(h("label", {"class": "tw-opt"}, h("input", {"type": "checkbox", "checked": picked.has(k) or None, "onchange": fn_e_2}), h("span", {"class": "tw-dot", "style": "background:" + (t.color or TEAM_COLORS[0])}), t.name, h("small", {"class": "muted", "text": " team"})))
+            box.append(h("label", {"class": "tw-opt"}, h("input", {"type": "checkbox", "checked": picked.has(k) or None, "onchange": onchange_3}), h("span", {"class": "tw-dot", "style": "background:" + (t.color or TEAM_COLORS[0])}), t.name, h("small", {"class": "muted", "text": " team"})))
         for x in people():
             if String(x.username).toLowerCase() == me.username:
                 continue
             const k = "user:" + String(x.username).toLowerCase()
-            def fn_e_3(e):
+            def onchange_4(e):
                 picked.add(k) if e.target.checked else picked.delete(k)
-            box.append(h("label", {"class": "tw-opt"}, h("input", {"type": "checkbox", "checked": picked.has(k) or None, "onchange": fn_e_3}), UI.avatar(x.display, {"sm": True}), x.display, h("small", {"class": "muted", "text": " @" + x.username})))
+            box.append(h("label", {"class": "tw-opt"}, h("input", {"type": "checkbox", "checked": picked.has(k) or None, "onchange": onchange_4}), UI.avatar(x.display, {"sm": True}), x.display, h("small", {"class": "muted", "text": " @" + x.username})))
         if not box.children.length:
             box.append(h("p", {"class": "muted sm", "text": "Invite people to this workspace first, then ask them to review."}))
-        def fn_close(close):
-            def fn_6():
-                def map_k_2(k):
+        def footer_2(close):
+            def onclick_5():
+                def map_k(k):
                     const [t, s] = [k.slice(0, k.indexOf(":")), k.slice(k.indexOf(":") + 1)]
-                    nm = (teams().find(lambda x: (x.slug or slugOf(x.name)) == s) or {}).name or s if t == "team" else (people().find(lambda x: String(x.username).toLowerCase() == s) or {}).display or s
+                    def find_x_3(x):
+                        return (x.slug or slugOf(x.name)) == s
+                    def find_x_4(x):
+                        return String(x.username).toLowerCase() == s
+                    nm = (teams().find(find_x_3) or {}).name or s if t == "team" else (people().find(find_x_4) or {}).display or s
                     return {"t": t, "s": s, "n": nm}
-                reviewers = [*picked].map(map_k_2)
+                reviewers = [*picked].map(map_k)
                 if not reviewers.length:
                     UI.toast("Pick at least one reviewer.", {"bad": True})
                     return
@@ -174,12 +237,12 @@ def fn_root_byeg(root):
                 close()
                 UI.toast("Review requested.")
                 done and done()
-            return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Ask for review", "onclick": fn_6})]
-        UI.modal("Ask for a review", h("div", {"class": "form"}, h("p", {"class": "mtext", "text": "Pick who should look at \"" + p.title + "\". They get a message in their inbox, and the page shows who has approved."}), box, note), {"footer": fn_close})
+            return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Ask for review", "onclick": onclick_5})]
+        UI.modal("Ask for a review", h("div", {"class": "form"}, h("p", {"class": "mtext", "text": "Pick who should look at \"" + p.title + "\". They get a message in their inbox, and the page shows who has approved."}), box, note), {"footer": footer_2})
     def answer(p, st, done):
         note = h("textarea", {"class": "inp", "rows": 3, "placeholder": "Anything to add? (optional)" if st == "approved" else "What needs to change?", "aria-label": "Your note", "maxlength": 500})
-        def fn_close_2(close):
-            def fn_8():
+        def footer_3(close):
+            def onclick_6():
                 me = myUser()
                 rv = p.review
                 if st != "approved" and not note.value.trim():
@@ -187,7 +250,7 @@ def fn_root_byeg(root):
                     return
                 text = ("Approved this page" if st == "approved" else "Asked for changes") + (": " + note.value.trim() if note.value.trim() else "")
                 try:
-                    const cm = FB.addComment({"page": p.id, "text": text, "by": {"k": "user", "n": me.display}})
+                    cm = FB.addComment({"page": p.id, "text": text, "by": {"k": "user", "n": me.display}})
                     FB.setComment(cm.id, {"review": {"id": rv.id, "st": st, "u": me.username, "to": rv.by and rv.by.u or ""}})
                 except Exception as e:
                     UI.toast(e.message, {"bad": True})
@@ -195,16 +258,18 @@ def fn_root_byeg(root):
                 close()
                 UI.toast("Approved." if st == "approved" else "Changes requested.")
                 done and done()
-            return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Approve" if st == "approved" else "Ask for changes", "onclick": fn_8})]
-        UI.modal("Approve this page" if st == "approved" else "Ask for changes", h("div", {"class": "form"}, note), {"footer": fn_close_2})
-    def fn_p(p, redraw):
+            return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Approve" if st == "approved" else "Ask for changes", "onclick": onclick_6})]
+        UI.modal("Approve this page" if st == "approved" else "Ask for changes", h("div", {"class": "form"}, note), {"footer": footer_3})
+    def review_button(p, redraw):
         if not cloud() or p.trashed or not canEdit():
             return None
         active = not not p.review
-        return h("button", {"class": "ibtn", "title": "Review: " + (LABEL[statusOf(p)] or [""])[0] if active else "Ask for a review", "aria-label": "Ask for a review", "onclick": lambda: requestDialog(p, redraw)}, ico("list-checks"))
-    UI.reviewButton = fn_p
+        def onclick_7():
+            return requestDialog(p, redraw)
+        return h("button", {"class": "ibtn", "title": "Review: " + (LABEL[statusOf(p)] or [""])[0] if active else "Ask for a review", "aria-label": "Ask for a review", "onclick": onclick_7}, ico("list-checks"))
+    UI.reviewButton = review_button
     # the bar redraws itself when answers arrive (they are comments, possibly from someone else)
-    def fn_p_2(p, redraw):
+    def review_bar(p, redraw):
         wrap = h("div", {"class": "tw-rwrap"})
         def build():
             cur = FB.get(p.id)
@@ -229,7 +294,7 @@ def fn_root_byeg(root):
                 wrap._t = setTimeout(later, 120)
         off = FB.subscribe(subscribe_fn_k)
         return wrap
-    UI.reviewBar = fn_p_2
+    UI.reviewBar = review_bar
     def reviewBarOf(p, redraw):
         rv = p.review
         st = statusOf(p)
@@ -241,20 +306,32 @@ def fn_root_byeg(root):
             bar.append(h("p", {"class": "tw-note", "text": rv.note}))
         who = h("div", {"class": "tw-who"})
         for r in rv.reviewers or []:
-            const d = ds.find(lambda x: teamHas(r.s, String(x.u).toLowerCase()) if r.t == "team" else String(x.u).toLowerCase() == String(r.s).toLowerCase())
-            who.append(h("span", {"class": "tw-chip st-" + (d.st if d else "wait"), "title": d.n + ": " + d.text if d else "Has not answered yet"}, h("span", {"class": "tw-dot", "style": "background:" + ((teams().find(lambda x: (x.slug or slugOf(x.name)) == r.s) or {}).color or TEAM_COLORS[0])}) if r.t == "team" else UI.avatar(r.n, {"sm": True}), r.n, ico("check" if d.st == "approved" else "x") if d else h("small", {"class": "muted", "text": " waiting"})))
+            def find_x_5(x):
+                return teamHas(r.s, String(x.u).toLowerCase()) if r.t == "team" else String(x.u).toLowerCase() == String(r.s).toLowerCase()
+            const d = ds.find(find_x_5)
+            def find_x_6(x):
+                return (x.slug or slugOf(x.name)) == r.s
+            who.append(h("span", {"class": "tw-chip st-" + (d.st if d else "wait"), "title": d.n + ": " + d.text if d else "Has not answered yet"}, h("span", {"class": "tw-dot", "style": "background:" + ((teams().find(find_x_6) or {}).color or TEAM_COLORS[0])}) if r.t == "team" else UI.avatar(r.n, {"sm": True}), r.n, ico("check" if d.st == "approved" else "x") if d else h("small", {"class": "muted", "text": " waiting"})))
         bar.append(who)
-        if st == "approved" and p.updated - (rv.at or 0) > 0 and ds.length and p.updated > Math.max.apply(None, ds.map(lambda d: d.at)) + 15000:
+        def map_d(d):
+            return d.at
+        if st == "approved" and p.updated - (rv.at or 0) > 0 and ds.length and p.updated > Math.max.apply(None, ds.map(map_d)) + 15000:
             bar.append(h("p", {"class": "tw-warn", "text": "This page was edited after it was approved."}))
         acts = h("div", {"class": "row gap wrap"})
         reviewer = isReviewer(rv, me.username) and C().canComment and C().canComment()
         if reviewer:
-            acts.append(h("button", {"class": "btn sm pri", "onclick": lambda: answer(p, "approved", redraw)}, ico("check"), "Approve"), h("button", {"class": "btn sm", "onclick": lambda: answer(p, "changes", redraw)}, ico("x"), "Ask for changes"))
+            def onclick_8():
+                return answer(p, "approved", redraw)
+            def onclick_9():
+                return answer(p, "changes", redraw)
+            acts.append(h("button", {"class": "btn sm pri", "onclick": onclick_8}, ico("check"), "Approve"), h("button", {"class": "btn sm", "onclick": onclick_9}, ico("x"), "Ask for changes"))
         if canEdit() and (me.username == String(rv.by and rv.by.u or "").toLowerCase() or C().role == "owner"):
-            def fn_9():
+            def onclick_10():
+                return requestDialog(p, redraw)
+            def onclick_11():
                 FB.updatePage(p.id, {"review": None})
                 redraw and redraw()
-            acts.append(h("button", {"class": "btn sm", "onclick": lambda: requestDialog(p, redraw)}, "Ask again"), h("button", {"class": "btn sm", "onclick": fn_9}, "Close review"))
+            acts.append(h("button", {"class": "btn sm", "onclick": onclick_10}, "Ask again"), h("button", {"class": "btn sm", "onclick": onclick_11}, "Close review"))
         if acts.children.length:
             bar.append(acts)
         return bar
@@ -267,17 +344,25 @@ def fn_root_byeg(root):
             if not cloud():
                 el.append(h("p", {"class": "muted pad", "text": "Reviews are for shared workspaces. Sign in and open a shared workspace to ask teammates to review pages."}))
                 return
-            all = Object.values(FB.pages()).filter(lambda p: not p.trashed and p.review)
+            def keep_p_4(p):
+                return not p.trashed and p.review
+            def keep_p_5(p):
+                return p.review.by and String(p.review.by.u).toLowerCase() == me.username
+            all = Object.values(FB.pages()).filter(keep_p_4)
             todo = reviewsToDo()
-            mine = all.filter(lambda p: p.review.by and String(p.review.by.u).toLowerCase() == me.username)
-            rest = all.filter(lambda p: not todo.includes(p) and not mine.includes(p))
+            mine = all.filter(keep_p_5)
+            def keep_p_6(p):
+                return not todo.includes(p) and not mine.includes(p)
+            rest = all.filter(keep_p_6)
             def section(title, list, empty):
                 s = h("section", {"class": "card"}, h("h3", {"text": title + (" (" + list.length + ")" if list.length else "")}))
                 if not list.length:
                     s.append(h("p", {"class": "muted sm", "text": empty}))
-                for p in list.sort(lambda a, b: (b.review.at or 0) - (a.review.at or 0)):
-                    const st = statusOf(p)
-                    const l = LABEL[st]
+                def compare_a(a, b):
+                    return (b.review.at or 0) - (a.review.at or 0)
+                for p in list.sort(compare_a):
+                    st = statusOf(p)
+                    l = LABEL[st]
                     s.append(h("a", {"class": "prow tw-rrow", "href": "#/p/" + p.id}, UI.pageIcon(p), h("span", {"class": "pn"}, h("b", {"text": p.title}), h("small", {"text": "asked by " + (p.review.by and p.review.by.n or "?") + " · " + UI.ago(p.review.at) + (" · " + p.review.note if p.review.note else "")})), h("span", {"class": "tagc " + l[1], "text": l[0]})))
                 return s
             el.append(section("Waiting for you", todo, "Nothing is waiting for your review."), section("You asked for these", mine, "You have not asked anyone to review a page yet. Use the checklist button at the top of a page."))

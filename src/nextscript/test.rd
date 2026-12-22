@@ -7,7 +7,7 @@ for f in ["lib/nwml.js", "lib/nwss.js", "lib/wy.js", "ns.js", "examples.js"]:
 bad = 0
 for n, s in Object.entries(NS_EXAMPLES):
     const r = NS.compile(s)
-    const v = WY.verify(r.program.js) if r.ok else ""
+    v = WY.verify(r.program.js) if r.ok else ""
     const ok = r.ok and not r.errors.length and not v
     if not ok:
         bad += 1

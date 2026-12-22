@@ -22,17 +22,17 @@ def fn_root_lg6c(root):
             if t.every == "month":
                 t.date = Math.max(1, Math.min(28, parseInt(t.date, 10) or 1))
         if t.type == "row_added" or t.type == "row_changed":
-            const d = FB.findDb(t.db)
+            d = FB.findDb(t.db)
             if not d:
-                raise new Error("The trigger needs a database (db) that exists")
+                raise Error("The trigger needs a database (db) that exists")
             t.db = d.id
         return t
     def cleanSteps(steps):
         if not Array.isArray(steps) or not steps.length:
-            raise new Error("A workflow needs at least one step")
+            raise Error("A workflow needs at least one step")
         def map_s(s, i):
             if not s or not STEP_TYPES.includes(s.type):
-                raise new Error("Step " + (i + 1) + " has an unknown type \"" + (s and s.type) + "\". Use: " + STEP_TYPES.join(", "))
+                raise Error("Step " + (i + 1) + " has an unknown type \"" + (s and s.type) + "\". Use: " + STEP_TYPES.join(", "))
             return Object.assign({}, s)
         return steps.map(map_s)
     def nextRun(w, from_):
@@ -40,12 +40,13 @@ def fn_root_lg6c(root):
         if t.type != "schedule":
             return None
         f = from_ or Date.now()
-        d = new Date(f)
+        d = Date(f)
         if t.every == "hour":
             return f + 3600 * 1000
         h, m = t.time.split(":").map(Number)
         d.setHours(h, m, 0, 0)
-        ok = lambda x: x.getTime() > f and (t.every != "weekday" or x.getDay() > 0 and x.getDay() < 6) and (t.every != "week" or DAYS[x.getDay()] == t.day) and (t.every != "month" or x.getDate() == t.date)
+        def ok(x):
+            return x.getTime() > f and (t.every != "weekday" or x.getDay() > 0 and x.getDay() < 6) and (t.every != "week" or DAYS[x.getDay()] == t.day) and (t.every != "month" or x.getDate() == t.date)
         cfor let n = 0; n < 400 and not ok(d); n += 1:
             d.setDate(d.getDate() + 1)
             d.setHours(h, m, 0, 0)
@@ -53,12 +54,18 @@ def fn_root_lg6c(root):
     def find(ref):
         all = FB.workflows()
         q = String(ref or "").toLowerCase()
-        return all.find(lambda w: w.id == ref) or all.find(lambda w: w.name.toLowerCase() == q) or all.find(lambda w: w.name.toLowerCase().includes(q)) or None
+        def find_w(w):
+            return w.id == ref
+        def find_w_2(w):
+            return w.name.toLowerCase() == q
+        def find_w_3(w):
+            return w.name.toLowerCase().includes(q)
+        return all.find(find_w) or all.find(find_w_2) or all.find(find_w_3) or None
     def fill(v, ctx):
         if typeof(v) != "string":
             return v
         def replace_all(all, k):
-            d = new Date()
+            d = Date()
             if k == "date":
                 return FB.today()
             if k == "time":
@@ -68,15 +75,17 @@ def fn_root_lg6c(root):
             if k == "prev":
                 return "" if ctx.prev == None else String(ctx.prev)
             if k.startsWith("trigger."):
-                const x = ctx.trigger and ctx.trigger[k.slice(8)]
+                x = ctx.trigger and ctx.trigger[k.slice(8)]
                 return "" if x == None else (x.join(", ") if Array.isArray(x) else String(x))
             return all
         return v.replace(regex(r"\{\{\s*([^}]+?)\s*\}\}", "g"), replace_all)
     def fillObj(o, ctx):
         if Array.isArray(o):
-            return o.map(lambda x: fillObj(x, ctx))
+            def map_x(x):
+                return fillObj(x, ctx)
+            return o.map(map_x)
         if o and typeof(o) == "object":
-            const r = {}
+            r = {}
             for k, v in Object.entries(o):
                 r[k] = fillObj(v, ctx)
             return r
@@ -87,7 +96,7 @@ def fn_root_lg6c(root):
         async def call(name, input):
             const r = await T.run(name, input)
             if r.error:
-                raise new Error(r.error)
+                raise Error(r.error)
             return r
         switch s.type:
             case "create_page":
@@ -121,34 +130,36 @@ def fn_root_lg6c(root):
                     return x.text
             case "http":
                 block:
-                    const url = String(x.url or "")
+                    url = String(x.url or "")
                     if not regex(r"^https:\/\/", "i").test(url):
-                        raise new Error("The web request needs an https:// address")
-                    const ctl = new AbortController()
-                    const to = setTimeout(lambda: ctl.abort(), 15000)
-                    const method = String(x.method or "GET").toUpperCase()
-                    const headers = {}
+                        raise Error("The web request needs an https:// address")
+                    ctl = AbortController()
+                    def later():
+                        return ctl.abort()
+                    to = setTimeout(later, 15000)
+                    method = String(x.method or "GET").toUpperCase()
+                    headers = {}
                     def each_l(l):
                         i = l.indexOf(":")
                         if i > 0:
                             headers[l.slice(0, i).trim()] = l.slice(i + 1).trim()
                     String(x.headers or "").split("\n").forEach(each_l)
                     try:
-                        const res = await fetch(url, {"method": method, "headers": headers, "body": undefined if method == "GET" or method == "HEAD" else String(x.body or ""), "signal": ctl.signal})
-                        const txt = await res.text()
+                        res = await fetch(url, {"method": method, "headers": headers, "body": undefined if method == "GET" or method == "HEAD" else String(x.body or ""), "signal": ctl.signal})
+                        txt = await res.text()
                         if not res.ok:
-                            raise new Error("The address answered " + res.status)
+                            raise Error("The address answered " + res.status)
                         return txt.slice(0, 4000)
                     except Exception as e:
-                        raise new Error("The web request took too long" if e.name == "AbortError" else "The web request failed: " + e.message)
+                        raise Error("The web request took too long" if e.name == "AbortError" else "The web request failed: " + e.message)
                     finally:
                         clearTimeout(to)
             case "condition":
                 block:
-                    const l = String("" if x.left == None else x.left)
+                    l = String("" if x.left == None else x.left)
                     const r = String("" if x.right == None else x.right)
-                    const ln = parseFloat(l)
-                    const rn = parseFloat(r)
+                    ln = parseFloat(l)
+                    rn = parseFloat(r)
                     let ok
                     switch x.op:
                         case "equals":
@@ -172,14 +183,16 @@ def fn_root_lg6c(root):
                         default:
                             ok = l.toLowerCase().includes(r.toLowerCase())
                     if not ok:
-                        raise new StopFlow("Condition was not met, so the workflow stopped here")
+                        raise StopFlow("Condition was not met, so the workflow stopped here")
                     return "Condition met"
             case "wait":
                 block:
                     const s = Math.max(0, Math.min(20, parseFloat(x.seconds) or 1))
-                    await new Promise(lambda res: setTimeout(res, s * 1000))
+                    def fn_res(res):
+                        return setTimeout(res, s * 1000)
+                    await Promise(fn_res)
                     return "Waited " + s + " s"
-        raise new Error("Unknown step " + s.type)
+        raise Error("Unknown step " + s.type)
     async def run(w, o):
         o = o or {}
         depth = o.depth or 0
@@ -189,13 +202,13 @@ def fn_root_lg6c(root):
         busy += 1
         try:
             cfor let i = 0; i < w.steps.length; i += 1:
-                const s = w.steps[i]
+                s = w.steps[i]
                 try:
-                    const r = await runStep(s, ctx, depth)
+                    r = await runStep(s, ctx, depth)
                     ctx.prev = r
                     log.push({"step": i + 1, "type": s.type, "ok": True, "text": String("" if r == None else r).slice(0, 300)})
                 except Exception as e:
-                    if e instanceof StopFlow:
+                    if isinstance(e, StopFlow):
                         log.push({"step": i + 1, "type": s.type, "ok": True, "text": e.message})
                         break
                     ok = False
@@ -234,21 +247,29 @@ def fn_root_lg6c(root):
             return
         # changes made BY a workflow never start another one (no loops)
         if kind == "db-rows":
-            const d = FB.get(info)
+            d = FB.get(info)
             if not d or d.type != "database":
                 return
-            const old = known[d.id] or {}
-            const added = d.rows.filter(lambda r: not r.id in old)
-            const edited = d.rows.filter(lambda r: r.id in old and old[r.id] != r.updated)
+            old = known[d.id] or {}
+            def keep_r(r):
+                return not r.id in old
+            added = d.rows.filter(keep_r)
+            def keep_r_2(r):
+                return r.id in old and old[r.id] != r.updated
+            edited = d.rows.filter(keep_r_2)
             known[d.id] = dbSnap(d)
             for w in FB.workflows():
                 if w.enabled != False and w.trigger.db == d.id:
                     if w.trigger.type == "row_added":
-                        added.forEach(lambda r: run(w, {"by": "trigger", "trigger": Object.assign({"title": FB.rowTitle(d, r)}, FB.rowToObject(d, r))}))
+                        def each_r_2(r):
+                            return run(w, {"by": "trigger", "trigger": Object.assign({"title": FB.rowTitle(d, r)}, FB.rowToObject(d, r))})
+                        added.forEach(each_r_2)
                     if w.trigger.type == "row_changed":
-                        edited.forEach(lambda r: run(w, {"by": "trigger", "trigger": Object.assign({"title": FB.rowTitle(d, r)}, FB.rowToObject(d, r))}))
+                        def each_r_3(r):
+                            return run(w, {"by": "trigger", "trigger": Object.assign({"title": FB.rowTitle(d, r)}, FB.rowToObject(d, r))})
+                        edited.forEach(each_r_3)
         elif kind == "page-new":
-            const p = FB.get(info)
+            p = FB.get(info)
             if not p or p.by == "workflow":
                 return
             if p.type == "database":
@@ -281,7 +302,7 @@ def fn_root_lg6c(root):
         if t.type == "page_created":
             return "When a page is created"
         if t.type == "row_added" or t.type == "row_changed":
-            const d = FB.get(t.db)
+            d = FB.get(t.db)
             return ("When a row is added to " if t.type == "row_added" else "When a row changes in ") + (d.title if d else "a database")
         if t.every == "hour":
             return "Every hour"

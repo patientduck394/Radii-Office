@@ -113,7 +113,7 @@
     }
   }
   document.addEventListener("DOMContentLoaded", on_domcontentloaded);
-  function fn() {
+  function refresh_2() {
   }
-  window.WriteoutSettings = {refresh: fn, ambientHidden: ambientHidden, setAmbientHidden: setAmbientHidden, restoreDocs: restoreDocs, setRestoreDocs: setRestoreDocs};
+  window.WriteoutSettings = {refresh: refresh_2, ambientHidden: ambientHidden, setAmbientHidden: setAmbientHidden, restoreDocs: restoreDocs, setRestoreDocs: setRestoreDocs};
 })();

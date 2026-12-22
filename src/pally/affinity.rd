@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Pro, Affinity side: blend modes, picture adjustments with presets, shape math (Add, Subtract, Intersect, Exclude), and grid + guides.
 # Uses the dock from figma.js. Uncopyright.
-use strict
 X = window.PallyPro
 P = window.Palette
 PLg = window.PL
@@ -33,7 +32,7 @@ def mk_fn_a(a):
         return "<button data-b=\"" + b[0] + "\"" + (" class=\"on\"" if b[0] == cur else "") + "><i></i>" + b[1] + "</button>"
     def open_fn_p(p):
         def each_b(b):
-            def fn_2():
+            def onclick_2():
                 def each_e(e):
                     e.blend = b.dataset.b
                 X.sels().forEach(each_e)
@@ -42,19 +41,19 @@ def mk_fn_a(a):
                 p.querySelectorAll("[data-b]").forEach(each_x)
                 redraw()
                 P.commit()
-            b.onclick = fn_2
+            b.onclick = onclick_2
         p.querySelectorAll("[data-b]").forEach(each_b)
         r = p.querySelector("#afo")
-        def fn_3():
+        def oninput_2():
             p.querySelector("#afov").textContent = r.value + "%"
             def each_e_2(e):
                 e.opacity = r.value / 100
             X.sels().forEach(each_e_2)
             redraw()
-        r.oninput = fn_3
-        def fn_4():
+        r.oninput = oninput_2
+        def onchange_2():
             P.commit()
-        r.onchange = fn_4
+        r.onchange = onchange_2
     X.open(a, "<h5>Blend mode</h5><div class=\"pro-list af-bl\">" + BLENDS.map(map_b).join("") + "</div><label>Opacity <input type=\"range\" min=\"0\" max=\"100\" value=\"" + Math.round(op * 100) + "\" id=\"afo\"><b id=\"afov\">" + Math.round(op * 100) + "%</b></label>", open_fn_p)
 mk("blend", "Blend", mk_fn_a)
 # ---------- Adjustments (live, on pictures) ----------
@@ -79,25 +78,25 @@ def mk_fn_a_2(a):
             l.forEach(each_e_3)
             redraw()
         def each_r(r):
-            def fn_5():
+            def oninput_3():
                 f[r.dataset.k] = +r.value
                 apply(f)
-            r.oninput = fn_5
-            def fn_6():
+            r.oninput = oninput_3
+            def onchange_3():
                 P.commit()
-            r.onchange = fn_6
+            r.onchange = onchange_3
         p.querySelectorAll("input[data-k]").forEach(each_r)
         def each_b_2(b):
-            def fn_7():
+            def onclick_3():
                 f = Object.assign({}, LOOKS[+b.dataset.l][1])
                 def each_k(k):
                     p.querySelector("[data-k=" + k[0] + "]").value = f[k[0]] if f[k[0]] != None else k[4]
                 ADJ.forEach(each_k)
                 apply(f)
                 P.commit()
-            b.onclick = fn_7
+            b.onclick = onclick_3
         p.querySelectorAll("[data-l]").forEach(each_b_2)
-        def fn_8():
+        def onclick_4():
             f = {}
             def each_k_2(k):
                 p.querySelector("[data-k=" + k[0] + "]").value = k[4]
@@ -107,7 +106,7 @@ def mk_fn_a_2(a):
             l.forEach(each_e_4)
             redraw()
             P.commit()
-        p.querySelector("#afr").onclick = fn_8
+        p.querySelector("#afr").onclick = onclick_4
     X.open(a, "<h5>Adjustments <small>live</small></h5><div class=\"af-looks\">" + LOOKS.map(map_k).join("") + "</div>" + ADJ.map(map_k_2).join("") + "<button class=\"pro-go\" id=\"afr\">Reset</button>", open_fn_p_2)
 mk("adj", "Adjust", mk_fn_a_2)
 # ---------- Shape math: the bottom shape is the base, the others act on it. Shapes and lines stay paths; pictures become one picture. ----------
@@ -233,10 +232,10 @@ def boolOp(op):
 def mk_fn_a_3(a):
     def open_fn_p_3(p):
         def each_b_3(b):
-            def fn_9():
+            def onclick_5():
                 X.closePop()
                 boolOp(b.dataset.o)
-            b.onclick = fn_9
+            b.onclick = onclick_5
         p.querySelectorAll("[data-o]").forEach(each_b_3)
     X.open(a, "<h5>Shape math</h5><div class=\"af-bool\"><button data-o=\"add\"><svg viewBox=\"0 0 40 40\"><circle cx=\"15\" cy=\"20\" r=\"11\"/><circle cx=\"25\" cy=\"20\" r=\"11\"/></svg>Add</button><button data-o=\"subtract\"><svg viewBox=\"0 0 40 40\"><path d=\"M15 9a11 11 0 1 0 6 20 11 11 0 0 1 0-20z\"/></svg>Subtract</button><button data-o=\"intersect\"><svg viewBox=\"0 0 40 40\"><path d=\"M20 10a11 11 0 0 1 0 20 11 11 0 0 1 0-20z\"/></svg>Intersect</button><button data-o=\"xor\"><svg viewBox=\"0 0 40 40\"><path fill-rule=\"evenodd\" d=\"M15 9a11 11 0 1 0 0 22 11 11 0 0 0 5-1.2A11 11 0 0 0 25 31a11 11 0 1 0 0-22 11 11 0 0 0-5 1.2A11 11 0 0 0 15 9z\"/></svg>Exclude</button><button data-o=\"combine\"><svg viewBox=\"0 0 40 40\"><path d=\"M7 7h16v10h10v16H17V23H7z\"/></svg>Combine</button><button data-o=\"divide\"><svg viewBox=\"0 0 40 40\"><path d=\"M8 8h13v13H8z\"/><path d=\"M23 14h9v9h-9zM14 23h9v9h-9z\" opacity=\".55\"/></svg>Divide</button><button data-o=\"minusback\"><svg viewBox=\"0 0 40 40\"><path fill-rule=\"evenodd\" d=\"M6 6h20v20H6zM17 17h17v17H17z\" opacity=\".9\"/></svg>Minus back</button></div><p class=\"pro-none\">The lowest shape is the base. Add, Subtract, Intersect or Exclude with the shapes above it. Lines work too, so a line can cut right through a shape. Combine joins the outlines into one path without cutting them (overlaps stay filled), Divide makes every overlapping region its own shape, and Minus back cuts the lower shapes out of the top one. Shapes stay shapes!</p>", open_fn_p_3)
 mk("bool", "Shape math", mk_fn_a_3)
@@ -271,7 +270,7 @@ def mk_fn_a_4(a):
     def map_n(n):
         return "<button data-v=\"" + n + "\"" + (" class=\"on\"" if st.grid == n else "") + ">" + (n if n else "Off") + "</button>"
     def open_fn_p_4(p):
-        def fn_e(e):
+        def onclick_6(e):
             b = e.target.closest("button")
             if not b:
                 return
@@ -280,20 +279,20 @@ def mk_fn_a_4(a):
                 x.classList.toggle("on", x == b)
             p.querySelectorAll("[data-k=g] button").forEach(each_x_2)
             paintGuides()
-        p.querySelector("[data-k=g]").onclick = fn_e
-        def fn_e_2(e):
+        p.querySelector("[data-k=g]").onclick = onclick_6
+        def onchange_4(e):
             st.guides = e.target.checked
             paintGuides()
-        p.querySelector("#afg").onchange = fn_e_2
-        def fn_e_3(e):
+        p.querySelector("#afg").onchange = onchange_4
+        def onchange_5(e):
             st.margin = e.target.checked
             paintGuides()
-        p.querySelector("#afm").onchange = fn_e_3
+        p.querySelector("#afm").onchange = onchange_5
     X.open(a, "<h5>Grid and guides</h5><div class=\"pro-seg\" data-k=\"g\">" + [0, 8, 16, 32, 64].map(map_n).join("") + "</div><label>Center and thirds <input type=\"checkbox\" id=\"afg\"" + (" checked" if st.guides else "") + "></label><label>Safe margin <input type=\"checkbox\" id=\"afm\"" + (" checked" if st.margin else "") + "></label>", open_fn_p_4)
 mk("grid", "Grid", mk_fn_a_4)
-def fn_10():
+def grid_size():
     return st.grid
-X.gridSize = fn_10
+X.gridSize = grid_size
 drawPageOrig = P.drawPage
 def every_2():
     if ov and $("page") and not $("page").contains(ov):

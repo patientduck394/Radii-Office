@@ -157,15 +157,15 @@
       window.__KeydownNoAuto = true;
       s = document.createElement("script");
       s.src = window.HN_ENGINE || "/Keydown.js?v=20261222a";
-      function fn() {
-        window.Keydown ? ok(window.Keydown) : no(new Error("no engine"));
+      function onload_2() {
+        window.Keydown ? ok(window.Keydown) : no(Error("no engine"));
       }
-      s.onload = fn;
-      function fn_2() {
+      s.onload = onload_2;
+      function onerror_2() {
         engine = null;
-        no(new Error("offline"));
+        no(Error("offline"));
       }
-      s.onerror = fn_2;
+      s.onerror = onerror_2;
       document.head.appendChild(s);
     }
     engine = new Promise(fn_ok);
@@ -330,10 +330,10 @@
     }
     Array.prototype.slice.call(root.querySelectorAll("*")).forEach(each_el_3);
   }
-  function fn_3() {
+  function engine_2() {
     return load();
   }
-  function fn_text(text) {
+  function render_2(text) {
     function then_K(K) {
       let doc, box;
       doc = new DOMParser().parseFromString(("<!doctype html><body>" + K.render(String(text))), "text/html");
@@ -358,5 +358,5 @@
     }
     return load().then(then_K);
   }
-  window.HNKeydown = {fix: fix, engine: fn_3, render: fn_text};
+  window.HNKeydown = {fix: fix, engine: engine_2, render: render_2};
 })();

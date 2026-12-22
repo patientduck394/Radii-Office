@@ -86,6 +86,7 @@ def fn_bga2():
         orig = window[name]
         if typeof(orig) != "function":
             return
+        @function
         def fn():
             r = orig.apply(this, arguments)
             try:
@@ -130,7 +131,7 @@ def fn_bga2():
         drawing = True
         document.body.classList.add("am-annotating")
         renderActiveSlide()
-        def fn_e(e):
+        def to_local(e):
             # the slide is zoomed to fit the window: a point on screen goes back to the slide's own 720 x 405 pixels
             # (browsers disagree about zoom: some report the zoomed box, WebKit reports the unzoomed one while the pointer stays zoomed)
             c = canvas()
@@ -141,7 +142,7 @@ def fn_bga2():
             x = (e.clientX - r.left) / z if zoomedBox else e.clientX / z - r.left
             y = (e.clientY - r.top) / z if zoomedBox else e.clientY / z - r.top
             return [x * V_W / w, y * V_H / (c.offsetHeight or V_H)]
-        def fn_2():
+        def on_stop():
             drawing = False
             document.body.classList.remove("am-annotating")
             keep()
@@ -151,7 +152,7 @@ def fn_bga2():
                     window.OfficeShell.sync()
             except Exception as e:
                 pass
-        ai.start(canvas(), {"toLocal": fn_e, "onStop": fn_2})
+        ai.start(canvas(), {"toLocal": to_local, "onStop": on_stop})
         try:
             if window.OfficeShell:
                 window.OfficeShell.sync()
@@ -199,10 +200,10 @@ def fn_bga2():
     st = document.createElement("style")
     st.textContent = "#slide-canvas > svg.an-ink-layer.am-ink{z-index:9000}" + ".am-thumb-ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9000;overflow:visible}" + ".as-slide > .am-show-ink{position:absolute;left:0;top:0;width:" + V_W + "px;height:" + V_H + "px;pointer-events:none;z-index:9000;overflow:visible}" + "body.am-annotating #slide-canvas .slide-element{pointer-events:none}"
     document.head.appendChild(st)
-    def fn_3():
+    def is_on():
         return drawing
-    def fn_slide(slide):
+    def show_layer(slide):
         # the slide show adds each slide's drawing on top of it
         return inkSvg(inkOf(slide), "am-show-ink")
-    window.AmberAnnotate = {"start": start, "isOn": fn_3, "clearSlide": clearSlide, "clearAll": clearAll, "showLayer": fn_slide}
+    window.AmberAnnotate = {"start": start, "isOn": is_on, "clearSlide": clearSlide, "clearAll": clearAll, "showLayer": show_layer}
 fn_bga2()

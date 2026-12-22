@@ -290,12 +290,12 @@ on("change", refresh)
 ` }
   ];""")
     declare PRESETS
-    def fn_3():
+    def presets_2():
         return PRESETS
-    def fn_api(api, p):
-        def fn_4():
+    def script_2(api, p):
+        def fn_3():
             return text()
-        text0 = fn_4
+        text0 = fn_3
         undo = []
         def push_fn():
             def each_f(f):
@@ -317,17 +317,17 @@ on("change", refresh)
         split = fn_args
         # trailing name=value options
         def fn_m(m):
-            raise new Error(m)
+            raise Error(m)
         bad = fn_m
         # ----- the document: put things in and move the cursor -----
-        def fn_5():
+        def fn_4():
             return window.getSelection()
-        sel = fn_5
-        def fn_6():
+        sel = fn_4
+        def fn_5():
             s = sel()
             e = ed()
             return not not (s and s.rangeCount and e and e.contains(s.anchorNode))
-        inDoc = fn_6
+        inDoc = fn_5
         def fn_where(where):
             # "start" or "end" of the document
             e = ed()
@@ -392,31 +392,35 @@ on("change", refresh)
                     return {"node": n, "at": k + f.length if after else k, "len": f.length}
             return None
         findNode = fn_find
-        def fn_7():
+        def selection_2():
             return String(sel() or "")
-        def fn_8():
+        def html_2():
             return ed().innerHTML
-        def fn_9():
+        def lines_2():
             return text().split("\n")
-        def fn_t_2(t):
+        def set_text_2(t):
             e = ed()
             if not e or not window.kdDoc:
                 return None
             e.innerHTML = kdDoc.textToHtml(String(t))
-            e.dispatchEvent(new Event("input", {"bubbles": True}))
+            e.dispatchEvent(Event("input", {"bubbles": True}))
             return None
-        def fn_10():
+        @function
+        def insert_2():
             # insert("{box}{/box}", back=6) types the words at the cursor and leaves the cursor 6 characters before the end, so between the two tags
             x = split(arguments)
             return put(x.a[0], False, x.kw.at, x.kw.back)
-        def fn_11():
+        @function
+        def insert_keydown_2():
             x = split(arguments)
             return put(x.a[0], True, x.kw.at, x.kw.back)
-        def fn_12():
+        @function
+        def inject_2():
             # inject("words", at="start" | "end" | "cursor", back=0, keydown=False)
             x = split(arguments)
             return put(x.a[0], not not x.kw.keydown, x.kw.at or "cursor", x.kw.back)
-        def fn_13():
+        @function
+        def inject_around_2():
             # inject_around("{box}", "{/box}") wraps the selection, or (with nothing selected) types both and leaves the cursor between them
             x = split(arguments)
             o = String("" if x.a[0] == None else x.a[0])
@@ -425,9 +429,9 @@ on("change", refresh)
             kd = not not x.kw.keydown
             put(o + chosen + c, kd, "cursor", 0 if chosen else c.length)
             return None
-        def fn_t_3(t):
+        def replace_selection_2(t):
             return put(t, False, "cursor", 0)
-        def fn_where_2(where):
+        def cursor_to_2(where):
             # "start", "end", or words in the page: cursor_to("after:Dear")  cursor_to("before:Dear")
             w = String(where)
             m = regex(r"^(after|before):([\s\S]+)$", "").exec(w)
@@ -447,7 +451,7 @@ on("change", refresh)
                 bad("cursor_to wants \"start\", \"end\", \"after:words\" or \"before:words\"")
             caret(w)
             return True
-        def fn_n_3(n):
+        def cursor_move_2(n):
             e = ed()
             if not e:
                 return None
@@ -456,7 +460,7 @@ on("change", refresh)
                 caret("end")
             back(-n) if n < 0 else forward(n)
             return None
-        def fn_find_2(find):
+        def select_text_2(find):
             f = findNode(find, False)
             if not f:
                 return False
@@ -468,17 +472,17 @@ on("change", refresh)
             s.removeAllRanges()
             s.addRange(r)
             return True
-        def fn_14():
+        def select_all_2():
             e = ed()
             if not e:
                 return None
             e.focus()
             document.execCommand("selectAll")
             return None
-        def fn_s(s):
+        def word_count_2(s):
             t = text() if s == None else String(s)
             return (t.trim().match(regex(r"\S+", "g")) or []).length
-        doc = {"text": text0, "selection": fn_7, "html": fn_8, "lines": fn_9, "set_text": fn_t_2, "insert": fn_10, "insert_keydown": fn_11, "inject": fn_12, "inject_around": fn_13, "replace_selection": fn_t_3, "cursor_to": fn_where_2, "cursor_move": fn_n_3, "select_text": fn_find_2, "select_all": fn_14, "word_count": fn_s}
+        doc = {"text": text0, "selection": selection_2, "html": html_2, "lines": lines_2, "set_text": set_text_2, "insert": insert_2, "insert_keydown": insert_keydown_2, "inject": inject_2, "inject_around": inject_around_2, "replace_selection": replace_selection_2, "cursor_to": cursor_to_2, "cursor_move": cursor_move_2, "select_text": select_text_2, "select_all": select_all_2, "word_count": word_count_2}
         # ----- the app itself: panes in the side bar, and changes to any part of the screen (all of it is undone when the plugin is turned off) -----
         def fn_selector(selector):
             var l
@@ -530,7 +534,8 @@ on("change", refresh)
             b.addEventListener("click", on_click)
             return b
         mkBtn = fn_label
-        def fn_15():
+        @function
+        def add_pane_2():
             # add_pane("Word stats", "Nothing yet") puts a new section in the side bar (under Pages and Outline) and gives back its id.  add_pane("Notes", "", at="top") puts it first.
             x = split(arguments)
             box = document.querySelector(".side-scroll-box")
@@ -563,21 +568,21 @@ on("change", refresh)
                 del panes[id]
             undo.push(push_fn_2)
             return id
-        def fn_id_2(id, t):
+        def pane_set_2(id, t):
             q = paneOf(id)
             (q.body.firstChild.nodeValue := String("" if t == None else t)) if q.body.firstChild and q.body.firstChild.nodeType == 3 else q.body.insertBefore(document.createTextNode(String("" if t == None else t)), q.body.firstChild)
             return None
-        def fn_id_3(id, t):
+        def pane_title_2(id, t):
             paneOf(id).head.textContent = String(t)
             return None
-        def fn_id_4(id, label, fn):
+        def pane_button_2(id, label, fn):
             q = paneOf(id)
             b = mkBtn(label, fn)
             b.classList.add("plugin-pane-extra")
             b.style.margin = "6px 6px 0 0"
             q.body.appendChild(b)
             return None
-        def fn_id_5(id, label, fn):
+        def pane_item_2(id, label, fn):
             # one clickable line
             q = paneOf(id)
             d = document.createElement("div")
@@ -599,16 +604,16 @@ on("change", refresh)
                 d.addEventListener("click", on_click_2)
             q.body.appendChild(d)
             return None
-        def fn_id_6(id):
+        def pane_clear_2(id):
             q = paneOf(id)
             q.body.textContent = ""
             return None
-        def fn_id_7(id):
+        def remove_pane_2(id):
             q = paneOf(id)
             q.sec.remove()
             del panes[id]
             return None
-        def fn_selector_2(selector):
+        def ui_list_2(selector):
             # look around: ui_list("button") tells you the first 50 matching things on screen (what they are, their id and their words)
             def map_n(n):
                 d = Object.create(None)
@@ -618,9 +623,9 @@ on("change", refresh)
                 d.text = (n.textContent or "").trim().slice(0, 60)
                 return d
             return cssAll(selector).slice(0, 50).map(map_n)
-        def fn_selector_3(selector):
+        def ui_count_2(selector):
             return cssAll(selector).length
-        def fn_selector_4(selector, t):
+        def ui_text_2(selector, t):
             def each_n_3(n):
                 old = n.innerHTML
                 n.textContent = String(t)
@@ -629,7 +634,7 @@ on("change", refresh)
                 undo.push(push_fn_3)
             cssAll(selector).forEach(each_n_3)
             return None
-        def fn_selector_5(selector):
+        def ui_hide_2(selector):
             def each_n_4(n):
                 old = n.style.display
                 n.style.display = "none"
@@ -638,7 +643,7 @@ on("change", refresh)
                 undo.push(push_fn_4)
             cssAll(selector).forEach(each_n_4)
             return None
-        def fn_selector_6(selector):
+        def ui_show_2(selector):
             def each_n_5(n):
                 old = n.style.display
                 n.style.display = ""
@@ -647,7 +652,7 @@ on("change", refresh)
                 undo.push(push_fn_5)
             cssAll(selector).forEach(each_n_5)
             return None
-        def fn_selector_7(selector, css):
+        def ui_style_2(selector, css):
             def each_n_6(n):
                 old = n.getAttribute("style")
                 n.style.cssText += ";" + String(css)
@@ -656,7 +661,8 @@ on("change", refresh)
                 undo.push(push_fn_6)
             cssAll(selector).forEach(each_n_6)
             return None
-        def fn_16():
+        @function
+        def ui_class_2():
             x = split(arguments)
             on = True if x.kw.on == undefined else not not x.kw.on
             name = String(x.a[1]).replace(regex(r"[^\w -]", "g"), "")
@@ -670,7 +676,7 @@ on("change", refresh)
                 undo.push(push_fn_7)
             cssAll(x.a[0]).forEach(each_n_7)
             return None
-        def fn_selector_8(selector, name, value):
+        def ui_attr_2(selector, name, value):
             k = String(name).toLowerCase()
             if not regex(r"^(title|placeholder|aria-label|aria-hidden|alt|lang|dir|tabindex|class|hidden|data-[\w-]+)$", "").test(k):
                 bad("You can change title, placeholder, aria-label, alt, lang, hidden, class and data-... on screen")
@@ -682,7 +688,8 @@ on("change", refresh)
                 undo.push(push_fn_8)
             cssAll(selector).forEach(each_n_8)
             return None
-        def fn_17():
+        @function
+        def ui_add_2():
             # ui_add("#some-bar", "<b>Hi</b>", where="end") adds plain markup inside (or "start", "before", "after" the thing)
             x = split(arguments)
             where = x.kw.where or "end"
@@ -706,7 +713,8 @@ on("change", refresh)
                 added.forEach(each_k)
             undo.push(push_fn_9)
             return None
-        def fn_18():
+        @function
+        def ui_button_2():
             # ui_button(".toolbar", "Shout", shout_fn)  puts a real button into any part of the app
             x = split(arguments)
             where = x.kw.where or "end"
@@ -730,7 +738,7 @@ on("change", refresh)
                 added.forEach(each_b)
             undo.push(push_fn_10)
             return added.length
-        def fn_selector_9(selector, ev, fn):
+        def ui_on_2(selector, ev, fn):
             ev = String(ev)
             if not regex(r"^(click|dblclick|input|change|focus|blur|keydown|keyup|mouseenter|mouseleave|contextmenu)$", "").test(ev):
                 bad("ui_on can listen for click, dblclick, input, change, focus, blur, keydown, keyup, mouseenter, mouseleave and contextmenu")
@@ -751,12 +759,12 @@ on("change", refresh)
                 undo.push(push_fn_11)
             cssAll(selector).forEach(each_n_11)
             return None
-        def fn_selector_10(selector):
+        def ui_click_2(selector):
             n = cssAll(selector)[0]
             if n and n.click:
                 n.click()
             return not not n
-        ui = {"add_pane": fn_15, "pane_set": fn_id_2, "pane_title": fn_id_3, "pane_button": fn_id_4, "pane_item": fn_id_5, "pane_clear": fn_id_6, "remove_pane": fn_id_7, "ui_list": fn_selector_2, "ui_count": fn_selector_3, "ui_text": fn_selector_4, "ui_hide": fn_selector_5, "ui_show": fn_selector_6, "ui_style": fn_selector_7, "ui_class": fn_16, "ui_attr": fn_selector_8, "ui_add": fn_17, "ui_button": fn_18, "ui_on": fn_selector_9, "ui_click": fn_selector_10}
+        ui = {"add_pane": add_pane_2, "pane_set": pane_set_2, "pane_title": pane_title_2, "pane_button": pane_button_2, "pane_item": pane_item_2, "pane_clear": pane_clear_2, "remove_pane": remove_pane_2, "ui_list": ui_list_2, "ui_count": ui_count_2, "ui_text": ui_text_2, "ui_hide": ui_hide_2, "ui_show": ui_show_2, "ui_style": ui_style_2, "ui_class": ui_class_2, "ui_attr": ui_attr_2, "ui_add": ui_add_2, "ui_button": ui_button_2, "ui_on": ui_on_2, "ui_click": ui_click_2}
         out = {}
         def each_k_2(k):
             out[k] = doc[k]
@@ -765,29 +773,29 @@ on("change", refresh)
             out[k] = ui[k]
         Object.keys(ui).forEach(each_k_3)
         return out
-    def fn_19():
+    def examples_2():
         return EX
-    def fn_20():
+    def docs_2():
         return "PluginScript for Writeout starts with the line  helping Writeout .  Document: text(), selection(), insert(words, back=0), insert_keydown(words, back=0), inject(words, at=\"start\"|\"end\"|\"cursor\"), inject_around(open, close), cursor_to(\"start\"|\"end\"|\"after:words\"|\"before:words\"), cursor_move(n), select_text(words). App: add_pane(title, text), pane_set, pane_button, pane_item, ui_list, ui_text, ui_hide, ui_show, ui_style, ui_add, ui_button, ui_on, ui_click. JavaScript plugins: api.writeout (text, html, selection, insert, replaceAll) and api.on(\"ready\"|\"change\")."
-    def fn_21():
-        def fn_22():
+    def api_2():
+        def html_3():
             return ed().innerHTML
-        def fn_23():
+        def selection_3():
             return String(window.getSelection() if window.getSelection else "")
-        def fn_t_4(t):
+        def insert_3(t):
             e = ed()
             if not e:
                 return
             e.focus()
             document.execCommand("insertText", False, String(t))
-        def fn_t_5(t):
+        def replace_all(t):
             e = ed()
             if not e or not window.kdDoc or not kdDoc.textToHtml:
                 return
             e.innerHTML = kdDoc.textToHtml(String(t))
-            e.dispatchEvent(new Event("input", {"bubbles": True}))
-        return {"writeout": {"text": text, "html": fn_22, "selection": fn_23, "insert": fn_t_4, "replaceAll": fn_t_5}}
-    R.init("writeout", {"presets": fn_3, "script": fn_api, "toast": toast, "examples": fn_19, "docs": fn_20, "api": fn_21})
+            e.dispatchEvent(Event("input", {"bubbles": True}))
+        return {"writeout": {"text": text, "html": html_3, "selection": selection_3, "insert": insert_3, "replaceAll": replace_all}}
+    R.init("writeout", {"presets": presets_2, "script": script_2, "toast": toast, "examples": examples_2, "docs": docs_2, "api": api_2})
     # events: the page changed (debounced), and everything is ready
     ct = 0
     e0 = ed()
@@ -801,9 +809,9 @@ on("change", refresh)
     def later_3():
         R.emit("writeout", "ready", {})
     setTimeout(later_3, 300)
-    def fn_24():
+    def open_2():
         R.openManager("writeout")
-    def fn_25():
+    def menu_2():
         return R.commandMenu("writeout")
-    window.WriteoutPlugins = {"open": fn_24, "menu": fn_25}
+    window.WriteoutPlugins = {"open": open_2, "menu": menu_2}
 fn_4fs6()

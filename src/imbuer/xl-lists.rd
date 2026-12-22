@@ -9,27 +9,35 @@ def fn_9q57():
     X = (window.ImbuerXL := window.ImbuerXL or {})
     FE = window.FormulaEngine
     esc = escapeHtml
-    lists = lambda: (book.lists := book.lists or [])
+    def lists():
+        return (book.lists := book.lists or [])
     def itemsOf(l):
         src = String(l.src or "").trim()
         if src[0] == "=" and window.ImbuerPro:
             return ImbuerPro.listItems({"list": src})
-        return src.split(regex(r"\n|,", "")).map(lambda x: x.trim()).filter(Boolean)
-    def fn_src(src):
+        def map_x(x):
+            return x.trim()
+        return src.split(regex(r"\n|,", "")).map(map_x).filter(Boolean)
+    def list_items_of(src):
         if src == "@*":
-            const o = []
+            o = []
             def each_l(l):
-                def each_i_2(i):
+                def each_i(i):
                     if not o.includes(i):
                         o.push(i)
-                return itemsOf(l).forEach(each_i_2)
+                return itemsOf(l).forEach(each_i)
             lists().forEach(each_l)
             return o
-        l = lists().find(lambda x: "@" + x.name == src)
+        def find_x(x):
+            return "@" + x.name == src
+        l = lists().find(find_x)
         return itemsOf(l) if l else []
-    X.listItemsOf = fn_src
+    X.listItemsOf = list_items_of
     # ---------- the manager ----------
-    toText = lambda: lists().map(lambda l: ("[" + String(l.name) + String(" | " + l.group if l.group else "") + "]\n" + String(l.src))).join("\n\n")
+    def toText():
+        def map_l(l):
+            return ("[" + String(l.name) + String(" | " + l.group if l.group else "") + "]\n" + String(l.src))
+        return lists().map(map_l).join("\n\n")
     def fromText(t):
         out = []
         cur = None
@@ -42,7 +50,7 @@ def fn_9q57():
                 cur.src += ("\n" if cur.src else "") + ln.trim()
         t.split("\n").forEach(each_ln)
         return out
-    async def fn():
+    async def lists_dialog():
         r = await openDialog({"title": "Dropdown Lists", "width": 520, "body": ("<p class=\"dlg-hint\">Each list starts with <b>[name | group]</b>, then one item per line, or a range like <b>=Sheet2!A1:A9</b>. The order here is the order in the dropdown.</p><textarea class=\"dlg-input\" id=\"ls-t\" rows=\"14\" spellcheck=\"false\" style=\"width:100%;font-family:ui-monospace,Menlo,monospace\">" + String(esc(toText() or "[nails | Hardware]\n2cm nail\n3cm nail\n\n[screws | Hardware]\nM3 screw\nM4 screw")) + "</textarea><label class=\"dlg-field\"><span><input type=\"checkbox\" id=\"ls-use\"> Use all these lists in the selected cells (names first, then the items)</span></label>"), "buttons": [{"label": "Save", "value": "ok", "primary": True}, {"label": "Cancel", "value": None}]})
         if r.value != "ok":
             return
@@ -52,9 +60,11 @@ def fn_9q57():
         def change_fn():
             book.lists = parsed
             if use:
-                const R = rng()
-                const s = sh()
-                s.validation = (s.validation or []).filter(lambda x: not (x.range.r0 >= R.r0 and x.range.r1 <= R.r1 and x.range.c0 >= R.c0 and x.range.c1 <= R.c1))
+                R = rng()
+                s = sh()
+                def keep_x(x):
+                    return not (x.range.r0 >= R.r0 and x.range.r1 <= R.r1 and x.range.c0 >= R.c0 and x.range.c1 <= R.c1)
+                s.validation = (s.validation or []).filter(keep_x)
                 s.validation.push({"range": {"r0": R.r0, "r1": R.r1, "c0": R.c0, "c1": R.c1}, "type": "list", "op": "between", "v1": "", "v2": "", "list": "@*", "blank": True, "dropdown": True, "alert": "stop", "errTitle": "", "errMsg": "", "inTitle": "", "inMsg": ""})
         change(change_fn)
         toast("Lists saved: " + parsed.length + "!")
@@ -63,15 +73,15 @@ def fn_9q57():
                 ImbuerPro.updateDvUi()
             except Exception as e:
                 pass
-    X.listsDialog = fn
+    X.listsDialog = lists_dialog
     # ---------- the picker: names (grouped) first, then the list, with Back and a filter box ----------
     pop = None
-    def fn_2():
+    def close_pick():
         if pop:
             pop.remove()
         pop = None
-    X.closePick = fn_2
-    def fn_rule(rule, rc):
+    X.closePick = close_pick
+    def pick_list(rule, rc):
         if pop:
             X.closePick()
             return
@@ -104,7 +114,7 @@ def fn_9q57():
             q = (q or "").toLowerCase()
             h = ""
             if not view:
-                let g = None
+                g = None
                 def each_l_2(l, i):
                     if q and not l.name.toLowerCase().includes(q):
                         return
@@ -117,8 +127,10 @@ def fn_9q57():
                 if not h:
                     h = "<div class=\"xl-e\">No lists yet. Make some in Data > Dropdown Lists!</div>"
             else:
-                const l = lists().find(lambda x: x.name == view.name)
-                const its = itemsOf(l) if l else []
+                def find_x_2(x):
+                    return x.name == view.name
+                l = lists().find(find_x_2)
+                its = itemsOf(l) if l else []
                 h = "" if single else f"<button class=\"xl-b\" data-back=\"1\">← {esc(view.name)}</button>"
                 def each_it(it, i):
                     if not q or it.toLowerCase().includes(q):
@@ -128,7 +140,9 @@ def fn_9q57():
         pop.innerHTML = "<input class=\"xl-f\" placeholder=\"Filter…\"><div class=\"xl-list\"></div>"
         draw("")
         f = pop.querySelector(".xl-f")
-        f.addEventListener("input", lambda: draw(f.value))
+        def on_input():
+            return draw(f.value)
+        f.addEventListener("input", on_input)
         def on_click(e):
             b = e.target.closest("button")
             if not b:
@@ -144,35 +158,44 @@ def fn_9q57():
                 draw("")
                 return
             if b.dataset.v != None:
-                const l = lists().find(lambda x: x.name == view.name)
+                def find_x_3(x):
+                    return x.name == view.name
+                l = lists().find(find_x_3)
                 put(itemsOf(l)[+b.dataset.v], l.name)
         pop.addEventListener("click", on_click)
         inner.appendChild(pop)
         f.focus()
-        js(r"""setTimeout(() => document.addEventListener('mousedown', function off(e) { if (!pop || pop.contains(e.target)) return; X.closePick(); document.removeEventListener('mousedown', off); }), 0);""")
-    X.pickList = fn_rule
+        def later():
+            return js("document.addEventListener('mousedown', function off(e) { if (!pop || pop.contains(e.target)) return; X.closePick(); document.removeEventListener('mousedown', off); })")
+        setTimeout(later, 0)
+    X.pickList = pick_list
     # ---------- B8.type / B8.cat ----------
     prev = FE.evaluateWorkbook
-    def fn_sheets(sheets):
+    @function
+    def evaluate_workbook(sheets):
         def map_s(s, si):
             real = book.sheets[si]
             data = s.data
             ch = False
             for id in Object.keys(s.data):
-                const v = s.data[id]
+                v = s.data[id]
                 if typeof(v) == "string" and v[0] == "=" and regex(r"\.(type|cat)\b", "i").test(v):
                     def replace_m(m, sn, ref):
-                        sheet = book.sheets.find(lambda x: x.name.toLowerCase() == sn.toLowerCase()) if sn else real
+                        def find_x_4(x):
+                            return x.name.toLowerCase() == sn.toLowerCase()
+                        sheet = book.sheets.find(find_x_4) if sn else real
                         if not sheet:
                             return m
                         k = ref.replace(regex(r"\$", "g"), "").toUpperCase()
                         cat = (sheet.cat or {})[k]
                         if not cat:
-                            const val = String("" if sheet.data[k] == undefined else sheet.data[k])
-                            const l = lists().find(lambda x: itemsOf(x).includes(val))
+                            val = String("" if sheet.data[k] == undefined else sheet.data[k])
+                            def find_x_5(x):
+                                return itemsOf(x).includes(val)
+                            l = lists().find(find_x_5)
                             cat = l.name if l else ""
                         return "\"" + cat + "\""
-                    const t = v.replace(regex(r"\b(?:([A-Za-z_][A-Za-z0-9_]*)\.)?(\$?[A-Z]{1,3}\$?\d+)\.(?:type|cat)\b", "gi"), replace_m)
+                    t = v.replace(regex(r"\b(?:([A-Za-z_][A-Za-z0-9_]*)\.)?(\$?[A-Z]{1,3}\$?\d+)\.(?:type|cat)\b", "gi"), replace_m)
                     if t != v:
                         if not ch:
                             data = Object.assign({}, s.data)
@@ -181,11 +204,13 @@ def fn_9q57():
             return Object.assign({}, s, {"data": data}) if ch else s
         fixed = sheets.map(map_s)
         return prev.call(this, fixed)
-    FE.evaluateWorkbook = fn_sheets
+    FE.evaluateWorkbook = evaluate_workbook
     # ---------- #9: react to a click ----------
-    def fn_code(code):
+    def run_code(code):
         s = sh()
         n = 0
+        def map_x_2(x):
+            return x.trim()
         def each_ln_2(ln):
             if regex(r"^(insert|update|delete|select)\b", "i").test(ln) and X.sql:
                 X.sql(ln)
@@ -197,30 +222,35 @@ def fn_9q57():
             id = m[1].replace(regex(r"\$", "g"), "").toUpperCase()
             p = rcOf(id)
             val = FE.computeFormula("=" + m[2], s.data)
-            change(lambda: setRaw(s, p.r, p.c, String(val) if typeof(val) == "number" or typeof(val) == "string" else ""))
+            def change_fn_3():
+                return setRaw(s, p.r, p.c, String(val) if typeof(val) == "number" or typeof(val) == "string" else "")
+            change(change_fn_3)
             n += 1
-        String(code or "").split(regex(r'\n|;(?![^"]*"[^"]*(?:"[^"]*"[^"]*)*$)', "")).map(lambda x: x.trim()).filter(Boolean).forEach(each_ln_2)
+        String(code or "").split(regex(r'\n|;(?![^"]*"[^"]*(?:"[^"]*"[^"]*)*$)', "")).map(map_x_2).filter(Boolean).forEach(each_ln_2)
         return n
-    X.runCode = fn_code
-    rx = lambda s: (s.react := s.react or {})
-    async def fn_3():
+    X.runCode = run_code
+    def rx(s):
+        return (s.react := s.react or {})
+    async def react_dialog():
         s = sh()
         id = idOf(sel.act.r, sel.act.c)
         cur = rx(s)[id] or {"kind": "url", "target": "", "label": ""}
-        r = await openDialog({"title": "React to Click · " + id, "width": 440, "body": ("<label class=\"dlg-field\"><span>What happens</span><select class=\"dlg-input\" id=\"rx-k\">" + String([["url", "Open a web address or file"], ["sheet", "Go to another sheet or cell"], ["code", "Run code (like A1 = A1 + 1)"], ["", "Nothing (remove the button)"]].map(lambda [v, t]: ("<option value=\"" + String(v) + "\"" + String(" selected" if v == cur.kind else "") + ">" + String(t) + "</option>")).join("")) + "</select></label><label class=\"dlg-field\"><span>Address, sheet!cell or code</span><textarea class=\"dlg-input\" id=\"rx-t\" rows=\"3\" spellcheck=\"false\">" + String(esc(cur.target)) + "</textarea></label><label class=\"dlg-field\"><span>Button text</span><input class=\"dlg-input\" id=\"rx-l\" value=\"" + String(esc(cur.label or "")) + "\" placeholder=\"Go\"></label>"), "buttons": [{"label": "Save", "value": "ok", "primary": True}, {"label": "Cancel", "value": None}]})
+        def map_2([v, t]):
+            return ("<option value=\"" + String(v) + "\"" + String(" selected" if v == cur.kind else "") + ">" + String(t) + "</option>")
+        r = await openDialog({"title": "React to Click · " + id, "width": 440, "body": ("<label class=\"dlg-field\"><span>What happens</span><select class=\"dlg-input\" id=\"rx-k\">" + String([["url", "Open a web address or file"], ["sheet", "Go to another sheet or cell"], ["code", "Run code (like A1 = A1 + 1)"], ["", "Nothing (remove the button)"]].map(map_2).join("")) + "</select></label><label class=\"dlg-field\"><span>Address, sheet!cell or code</span><textarea class=\"dlg-input\" id=\"rx-t\" rows=\"3\" spellcheck=\"false\">" + String(esc(cur.target)) + "</textarea></label><label class=\"dlg-field\"><span>Button text</span><input class=\"dlg-input\" id=\"rx-l\" value=\"" + String(esc(cur.label or "")) + "\" placeholder=\"Go\"></label>"), "buttons": [{"label": "Save", "value": "ok", "primary": True}, {"label": "Cancel", "value": None}]})
         if r.value != "ok":
             return
         k = r.el.querySelector("#rx-k").value
-        def change_fn_3():
+        def change_fn_4():
             if not k:
                 del rx(s)[id]
             else:
                 rx(s)[id] = {"kind": k, "target": r.el.querySelector("#rx-t").value.trim(), "label": r.el.querySelector("#rx-l").value.trim()}
-        change(change_fn_3)
+        change(change_fn_4)
         X.paintRx()
-    X.reactDialog = fn_3
+    X.reactDialog = react_dialog
     rl = None
-    def fn_4():
+    def paint_rx():
         if rl:
             rl.remove()
         rl = None
@@ -246,7 +276,9 @@ def fn_9q57():
             b.textContent = a.label or ("▶" if a.kind == "code" else ("↪" if a.kind == "sheet" else "↗"))
             b.title = a.kind + ": " + a.target
             b.style.cssText = f"left:{rc.x + rc.w - 4}px;top:{rc.y + Math.max(1, (rc.h - 20) / 2)}px;transform:translateX(-100%)"
-            b.addEventListener("mousedown", lambda e: e.stopPropagation())
+            def on_mousedown_2(e):
+                return e.stopPropagation()
+            b.addEventListener("mousedown", on_mousedown_2)
             def on_click_2(e):
                 e.stopPropagation()
                 X.fire(a)
@@ -254,10 +286,10 @@ def fn_9q57():
             rl.appendChild(b)
         ks.forEach(each_id)
         host.appendChild(rl)
-    X.paintRx = fn_4
-    def fn_a(a):
+    X.paintRx = paint_rx
+    def fire_2(a):
         if a.kind == "url":
-            let u = a.target
+            u = a.target
             if not regex(r"^[a-z][a-z0-9+.-]*:", "i").test(u):
                 u = "https://" + u if regex(r"^[\w.-]+\.[a-z]{2,}", "i").test(u) else u
             window.open(u, "_blank", "noopener")
@@ -265,23 +297,24 @@ def fn_9q57():
             if window.ImbuerPro:
                 ImbuerPro.followLink({"url": "#" + a.target.replace(regex(r"^#", ""), "")})
         elif a.kind == "code":
-            const n = X.runCode(a.target)
+            n = X.runCode(a.target)
             toast("Done!" if n else "Nothing to run!")
-    X.fire = fn_a
+    X.fire = fire_2
     rA2 = window.renderAll
     if typeof(rA2) == "function":
-        def fn_5():
+        @function
+        def render_all():
             o = rA2.apply(this, arguments)
             try:
                 X.paintRx()
             except Exception as e:
                 pass
             return o
-        window.renderAll = fn_5
-    def later():
+        window.renderAll = render_all
+    def later_2():
         try:
             X.paintRx()
         except Exception as e:
             pass
-    setTimeout(later, 900)
+    setTimeout(later_2, 900)
 fn_9q57()

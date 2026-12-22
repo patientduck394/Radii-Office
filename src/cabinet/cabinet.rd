@@ -1,10 +1,9 @@
-# radix: js wrap
+# radix: js strict wrap
 # ========================================================
 # CABINET — file drawer: upload, cards, share-as-a-file!
 # Persisted via localStorage: cabinet_drawer_v1
 # Share format: .kc (JSON bundle, legacy .drawer supported)!
 # ========================================================
-use strict
 DRAWER_KEY = "cabinet_drawer_v1"
 DRAWER_FORMAT = "kc"
 DRAWER_FORMAT_LEGACY = "cabinet-drawer"
@@ -34,11 +33,11 @@ VIEW_MODE_KEY = "cabinet_view_mode_v1"
 cabinetViewMode = "cards"
 def applyCabinetViewMode():
     try:
-        const grid = document.getElementById("file-grid")
+        grid = document.getElementById("file-grid")
         if grid:
             grid.classList.toggle("list-view", cabinetViewMode == "list")
-        const listBtn = document.getElementById("view-list-btn")
-        const cardsBtn = document.getElementById("view-cards-btn")
+        listBtn = document.getElementById("view-list-btn")
+        cardsBtn = document.getElementById("view-cards-btn")
         if listBtn:
             listBtn.classList.toggle("active", cabinetViewMode == "list")
         if cardsBtn:
@@ -54,7 +53,7 @@ def setCabinetViewMode(mode):
     applyCabinetViewMode()
 def loadCabinetViewMode():
     try:
-        const raw = localStorage.getItem(VIEW_MODE_KEY)
+        raw = localStorage.getItem(VIEW_MODE_KEY)
         cabinetViewMode = "list" if raw == "list" else "cards"
     except Exception as e:
         cabinetViewMode = "cards"
@@ -74,30 +73,30 @@ localSavedAt = 0
 def openCabinetDB():
     try:
         if typeof(indexedDB) == "undefined":
-            return Promise.reject(new Error("no-indexeddb"))
+            return Promise.reject(Error("no-indexeddb"))
         if window._cabinetDBPromise:
             return window._cabinetDBPromise
         def fn_resolve(resolve, reject):
             try:
-                const req = indexedDB.open(IDB_DB, 1)
-                def fn():
+                req = indexedDB.open(IDB_DB, 1)
+                def onupgradeneeded_2():
                     try:
                         req.result.createObjectStore(IDB_STORE)
                     except Exception as e:
                         pass
-                req.onupgradeneeded = fn
-                def fn_2():
+                req.onupgradeneeded = onupgradeneeded_2
+                def onsuccess_2():
                     resolve(req.result)
-                req.onsuccess = fn_2
-                def fn_3():
-                    reject(req.error or new Error("idb-open-failed"))
-                req.onerror = fn_3
-                def fn_4():
-                    reject(new Error("idb-blocked"))
-                req.onblocked = fn_4
+                req.onsuccess = onsuccess_2
+                def onerror_2():
+                    reject(req.error or Error("idb-open-failed"))
+                req.onerror = onerror_2
+                def onblocked_2():
+                    reject(Error("idb-blocked"))
+                req.onblocked = onblocked_2
             except Exception as e:
                 reject(e)
-        window._cabinetDBPromise = new Promise(fn_resolve)
+        window._cabinetDBPromise = Promise(fn_resolve)
         return window._cabinetDBPromise
     except Exception as e:
         return Promise.reject(e)
@@ -105,35 +104,35 @@ def idbSetState(state):
     def then_db(db):
         def fn_resolve_2(resolve, reject):
             try:
-                const tx = db.transaction(IDB_STORE, "readwrite")
-                const store = tx.objectStore(IDB_STORE)
-                const req = store.put(state, IDB_KEY)
-                def fn_5():
+                tx = db.transaction(IDB_STORE, "readwrite")
+                store = tx.objectStore(IDB_STORE)
+                req = store.put(state, IDB_KEY)
+                def onsuccess_3():
                     resolve(True)
-                req.onsuccess = fn_5
-                def fn_6():
-                    reject(req.error or new Error("idb-put-failed"))
-                req.onerror = fn_6
+                req.onsuccess = onsuccess_3
+                def onerror_3():
+                    reject(req.error or Error("idb-put-failed"))
+                req.onerror = onerror_3
             except Exception as e:
                 reject(e)
-        return new Promise(fn_resolve_2)
+        return Promise(fn_resolve_2)
     return openCabinetDB().then(then_db)
 def idbGetState():
     def then_db_2(db):
         def fn_resolve_3(resolve, reject):
             try:
-                const tx = db.transaction(IDB_STORE, "readonly")
-                const store = tx.objectStore(IDB_STORE)
-                const req = store.get(IDB_KEY)
-                def fn_7():
+                tx = db.transaction(IDB_STORE, "readonly")
+                store = tx.objectStore(IDB_STORE)
+                req = store.get(IDB_KEY)
+                def onsuccess_4():
                     resolve(req.result or None)
-                req.onsuccess = fn_7
-                def fn_8():
-                    reject(req.error or new Error("idb-get-failed"))
-                req.onerror = fn_8
+                req.onsuccess = onsuccess_4
+                def onerror_4():
+                    reject(req.error or Error("idb-get-failed"))
+                req.onerror = onerror_4
             except Exception as e:
                 reject(e)
-        return new Promise(fn_resolve_3)
+        return Promise(fn_resolve_3)
     return openCabinetDB().then(then_db_2)
 def stripLargeDataUrls(drawerList, maxLen):
     def map_d(d):
@@ -180,7 +179,7 @@ def queueIDBSave():
         pass
 def updateStorageFoot():
     try:
-        const foot = document.getElementById("drawer-foot-count")
+        foot = document.getElementById("drawer-foot-count")
         if not foot:
             return
         if lastPersistOverflow:
@@ -222,7 +221,7 @@ def D():
         if d.id == activeDrawerId:
             return d
     if not drawers.length:
-        const fresh = {"id": uid(), "name": "My Drawer", "files": [], "folders": []}
+        fresh = {"id": uid(), "name": "My Drawer", "files": [], "folders": []}
         drawers.push(fresh)
         activeDrawerId = fresh.id
     else:
@@ -234,16 +233,16 @@ ICON_OPEN = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1e
 # Fix: ctx.resume() is async! Playing immediately while suspended = silent sometimes!
 def ensureCabinetAudioCtx():
     try:
-        const Ctx = window.AudioContext or window.webkitAudioContext
+        Ctx = window.AudioContext or window.webkitAudioContext
         if not Ctx:
             return None
-        let ctx = window._cabinetAudioCtx
+        ctx = window._cabinetAudioCtx
         if not ctx or ctx.state == "closed":
             ctx = new Ctx()
             window._cabinetAudioCtx = ctx
         if ctx.state == "suspended":
             try:
-                const p = ctx.resume()
+                p = ctx.resume()
                 if p and typeof(p.catch) == "function":
                     def on_error_3():
                         pass
@@ -255,29 +254,29 @@ def ensureCabinetAudioCtx():
         return None
 def playCabinetSound(frequency, duration):
     try:
-        const Ctx = window.AudioContext or window.webkitAudioContext
+        Ctx = window.AudioContext or window.webkitAudioContext
         if not Ctx:
             return
-        let ctx = window._cabinetAudioCtx
+        ctx = window._cabinetAudioCtx
         if not ctx or ctx.state == "closed":
             ctx = new Ctx()
             window._cabinetAudioCtx = ctx
-        const freq = frequency or 600
-        const dur = duration or 0.08
-        def fn_9():
+        freq = frequency or 600
+        dur = duration or 0.08
+        def fn():
             try:
                 if ctx.state == "suspended":
                     return
-                const t = ctx.currentTime
-                const oscillator = ctx.createOscillator()
-                const gainNode = ctx.createGain()
+                t = ctx.currentTime
+                oscillator = ctx.createOscillator()
+                gainNode = ctx.createGain()
                 oscillator.type = "sine"
                 oscillator.frequency.value = freq
                 gainNode.gain.setValueAtTime(0.14, t)
                 gainNode.gain.exponentialRampToValueAtTime(0.001, t + dur)
                 oscillator.connect(gainNode)
                 gainNode.connect(ctx.destination)
-                def fn_10():
+                def onended_2():
                     try:
                         oscillator.disconnect()
                     except Exception as e:
@@ -286,15 +285,15 @@ def playCabinetSound(frequency, duration):
                         gainNode.disconnect()
                     except Exception as e:
                         pass
-                oscillator.onended = fn_10
+                oscillator.onended = onended_2
                 oscillator.start(t)
                 oscillator.stop(t + dur)
             except Exception as e:
                 pass
-        const playTone = fn_9
+        playTone = fn
         if ctx.state == "suspended":
             try:
-                const p = ctx.resume()
+                p = ctx.resume()
                 if p and typeof(p.then) == "function":
                     p.then(playTone, playTone)
                 else:
@@ -513,7 +512,7 @@ def saveDrawer():
         lastPersistOverflow = True
         # Lite fallback: keep names/tags/structure in localStorage without big blobs!
         try:
-            let lite = None
+            lite = None
             try:
                 lite = {"drawers": stripLargeDataUrls(drawers, 100 * 1024), "activeId": activeDrawerId, "savedAt": payload.savedAt, "lite": True}
                 localStorage.setItem(DRAWERS_KEY, JSON.stringify(lite))
@@ -540,7 +539,7 @@ def saveDrawer():
     return ok
 def loadDrawer():
     try:
-        const raw = localStorage.getItem(DRAWERS_KEY)
+        raw = localStorage.getItem(DRAWERS_KEY)
         if raw:
             const parsed = JSON.parse(raw)
             if parsed and Array.isArray(parsed.drawers) and parsed.drawers.length:
@@ -558,7 +557,7 @@ def loadDrawer():
                 updateStorageFoot()
                 return True
         # One-time legacy migration (single-drawer era)!
-        const legacy = localStorage.getItem(DRAWER_KEY)
+        legacy = localStorage.getItem(DRAWER_KEY)
         if legacy:
             const parsed = JSON.parse(legacy)
             if parsed and Array.isArray(parsed.files):
@@ -610,7 +609,7 @@ def yamlFlowItems(s):
     cur = ""
     inQ = False
     cfor let i = 0; i < inner.length; i += 1:
-        const ch = inner[i]
+        ch = inner[i]
         if ch == "\"" and (i == 0 or inner[i - 1] != "\\"):
             inQ = not inQ
             cur += ch
@@ -722,7 +721,7 @@ def kcEmitFolders(folders, indent, out):
             kcEmitMergeNotes(f.notes, indent + 4, out)
     folders.forEach(each_f_4)
 def kcStringifyDrawer(name, files, folders):
-    out = ["---", "app: \"Radii Cabinet\"", "format: \"" + DRAWER_FORMAT + "\"", "version: 1", "name: " + yamlEscape(name), "exported_at: \"" + new Date().toISOString() + "\"", "---", ""]
+    out = ["---", "app: \"Radii Cabinet\"", "format: \"" + DRAWER_FORMAT + "\"", "version: 1", "name: " + yamlEscape(name), "exported_at: \"" + Date().toISOString() + "\"", "---", ""]
     kcEmitFiles(files, 0, out)
     kcEmitFolders(folders, 0, out)
     return out.join("\n") + "\n"
@@ -738,26 +737,26 @@ def kcScalar(key, val):
 def kcParseBlock(lines, pos, baseIndent):
     obj = {}
     while pos < lines.length:
-        const raw = lines[pos]
+        raw = lines[pos]
         if raw.trim() == "" or raw.trim().startsWith("#"):
             pos += 1
             continue
-        const ind = kcYamlIndent(raw)
+        ind = kcYamlIndent(raw)
         if ind != baseIndent:
             break
-        const m = raw.trim().match(regex(r"^([A-Za-z0-9_]+):\s*(.*)$", ""))
+        m = raw.trim().match(regex(r"^([A-Za-z0-9_]+):\s*(.*)$", ""))
         if not m:
             pos += 1
             continue
-        const key = m[1]
-        const val = m[2].trim()
+        key = m[1]
+        val = m[2].trim()
         pos += 1
         if val == "|-":
             const r = kcParseLiteral(lines, pos, ind)
             obj[key] = r.text
             pos = r.pos
         elif val == "":
-            let p2 = pos
+            p2 = pos
             while p2 < lines.length and lines[p2].trim() == "":
                 p2 += 1
             if p2 < lines.length and regex(r"^\s*-\s", "").test(lines[p2]):
@@ -773,12 +772,12 @@ def kcParseLiteral(lines, pos, keyIndent):
     buf = []
     strip = None
     while pos < lines.length:
-        const l2 = lines[pos]
+        l2 = lines[pos]
         if l2.trim() == "":
             buf.push("")
             pos += 1
             continue
-        const i2 = kcYamlIndent(l2)
+        i2 = kcYamlIndent(l2)
         if i2 <= keyIndent:
             break
         if strip is null:
@@ -791,48 +790,48 @@ def kcParseLiteral(lines, pos, keyIndent):
 def kcParseList(lines, pos, listIndent):
     items = []
     while pos < lines.length:
-        const raw = lines[pos]
+        raw = lines[pos]
         if raw.trim() == "" or raw.trim().startsWith("#"):
             pos += 1
             continue
-        const ind = kcYamlIndent(raw)
+        ind = kcYamlIndent(raw)
         if ind != listIndent:
             break
-        const t = raw.trim()
+        t = raw.trim()
         if t != "-" and not t.startsWith("- "):
             break
-        const rest = "" if t == "-" else t.slice(2)
+        rest = "" if t == "-" else t.slice(2)
         pos += 1
-        const item = {}
+        item = {}
         if rest != "":
-            const m = rest.match(regex(r"^([A-Za-z0-9_]+):\s*(.*)$", ""))
+            m = rest.match(regex(r"^([A-Za-z0-9_]+):\s*(.*)$", ""))
             if m:
                 item[m[1]] = kcScalar(m[1], m[2].trim())
         while pos < lines.length:
-            const r2 = lines[pos]
+            r2 = lines[pos]
             if r2.trim() == "" or r2.trim().startsWith("#"):
                 pos += 1
                 continue
-            const i2 = kcYamlIndent(r2)
+            i2 = kcYamlIndent(r2)
             if i2 <= listIndent:
                 break
-            const m2 = r2.trim().match(regex(r"^([A-Za-z0-9_]+):\s*(.*)$", ""))
+            m2 = r2.trim().match(regex(r"^([A-Za-z0-9_]+):\s*(.*)$", ""))
             if not m2:
                 pos += 1
                 continue
-            const k2 = m2[1]
-            const v2 = m2[2].trim()
+            k2 = m2[1]
+            v2 = m2[2].trim()
             pos += 1
             if v2 == "|-":
-                const r = kcParseLiteral(lines, pos, i2)
+                r = kcParseLiteral(lines, pos, i2)
                 item[k2] = r.text
                 pos = r.pos
             elif v2 == "":
-                let p3 = pos
+                p3 = pos
                 while p3 < lines.length and lines[p3].trim() == "":
                     p3 += 1
                 if p3 < lines.length and regex(r"^\s*-\s", "").test(lines[p3]):
-                    const rr = kcParseList(lines, p3, kcYamlIndent(lines[p3]))
+                    rr = kcParseList(lines, p3, kcYamlIndent(lines[p3]))
                     item[k2] = rr.items
                     pos = rr.pos
                 else:
@@ -849,7 +848,7 @@ def kcAsList(v):
     return []
 def kcConvertTags(v):
     if Array.isArray(v):
-        const out = []
+        out = []
         cfor let i = 0; i < v.length; i += 1:
             if typeof(v[i]) == "string" and v[i] != "":
                 out.push(v[i])
@@ -861,14 +860,14 @@ def kcConvertLinks(list):
     out = []
     arr = kcAsList(list)
     cfor let i = 0; i < arr.length; i += 1:
-        const l = arr[i]
+        l = arr[i]
         if not l:
             continue
-        const hasFile = typeof(l.fileId) == "string" and l.fileId
-        const hasFolder = typeof(l.folderId) == "string" and l.folderId
+        hasFile = typeof(l.fileId) == "string" and l.fileId
+        hasFolder = typeof(l.folderId) == "string" and l.folderId
         if not hasFile and not hasFolder:
             continue
-        const entry = {"id": l.id if typeof(l.id) == "string" and l.id else uid(), "addedAt": Number(l.addedAt) or Date.now()}
+        entry = {"id": l.id if typeof(l.id) == "string" and l.id else uid(), "addedAt": Number(l.addedAt) or Date.now()}
         if hasFile:
             entry.fileId = l.fileId
         if hasFolder:
@@ -879,7 +878,7 @@ def kcConvertFiles(list):
     out = []
     arr = kcAsList(list)
     cfor let i = 0; i < arr.length; i += 1:
-        const f = arr[i]
+        f = arr[i]
         if not f or typeof(f.name) != "string" or typeof(f.data) != "string":
             return None
         out.push({"id": f.id if typeof(f.id) == "string" and f.id else uid(), "name": f.name, "type": f.type if typeof(f.type) == "string" else "", "size": Number(f.size) or 0, "dataUrl": String(f.data).replace(regex(r"\s+", "g"), ""), "tags": kcConvertTags(f.tags)})
@@ -888,7 +887,7 @@ def kcConvertEntries(list):
     out = []
     arr = kcAsList(list)
     cfor let i = 0; i < arr.length; i += 1:
-        const e = arr[i]
+        e = arr[i]
         if not e or typeof(e.text) != "string":
             continue
         out.push({"id": e.id if typeof(e.id) == "string" and e.id else uid(), "text": e.text.substring(0, 280), "addedAt": Number(e.addedAt) or Date.now()})
@@ -897,7 +896,7 @@ def kcConvertMergeNotes(list):
     out = []
     arr = kcAsList(list)
     cfor let i = 0; i < arr.length; i += 1:
-        const n = arr[i]
+        n = arr[i]
         if not n or typeof(n.note) != "string":
             continue
         out.push({"id": n.id if typeof(n.id) == "string" and n.id else uid(), "from": n.from.substring(0, 60) if typeof(n.from) == "string" else "", "note": n.note.substring(0, 280), "at": Number(n.at) or Date.now()})
@@ -909,11 +908,11 @@ def kcConvertFolders(list):
         const f = arr[i]
         if not f or typeof(f.name) != "string":
             continue
-        const kind = normFolderKind(f.kind)
-        def fn_11():
+        kind = normFolderKind(f.kind)
+        def fn_2():
             c = kcConvertFiles(f.files)
             return [] if c is null else c
-        out.push({"id": f.id if typeof(f.id) == "string" and f.id else uid(), "name": String(f.name).substring(0, 60) or "Folder", "kind": kind, "note": f.note.substring(0, 280) if typeof(f.note) == "string" else "", "powered": (False if f.powered == False or f.powered == "false" else True) if kind == "node" else undefined, "code": cleanBranchCode(f.code) if kind == "branch" else undefined, "color": cleanBranchColor(f.color) if kind == "branch" else undefined, "links": kcConvertLinks(f.links) if kindHoldsLinks(kind) else [], "entries": kcConvertEntries(f.entries) if kind == "log" else [], "notes": kcConvertMergeNotes(f.notes) if kind == "merge" else [], "tags": kcConvertTags(f.tags), "files": fn_11(), "folders": kcConvertFolders(f.folders)})
+        out.push({"id": f.id if typeof(f.id) == "string" and f.id else uid(), "name": String(f.name).substring(0, 60) or "Folder", "kind": kind, "note": f.note.substring(0, 280) if typeof(f.note) == "string" else "", "powered": (False if f.powered == False or f.powered == "false" else True) if kind == "node" else undefined, "code": cleanBranchCode(f.code) if kind == "branch" else undefined, "color": cleanBranchColor(f.color) if kind == "branch" else undefined, "links": kcConvertLinks(f.links) if kindHoldsLinks(kind) else [], "entries": kcConvertEntries(f.entries) if kind == "log" else [], "notes": kcConvertMergeNotes(f.notes) if kind == "merge" else [], "tags": kcConvertTags(f.tags), "files": fn_2(), "folders": kcConvertFolders(f.folders)})
     return out
 def kcParseYamlDrawer(str):
     lines = String(str).replace(regex(r"^\uFEFF", ""), "").replace(regex(r"\r\n", "g"), "\n").replace(regex(r"\r", "g"), "\n").split("\n")
@@ -925,9 +924,9 @@ def kcParseYamlDrawer(str):
     pos += 1
     front = {}
     while pos < lines.length and lines[pos].trim() != "---":
-        const line = lines[pos]
+        line = lines[pos]
         if line.trim() != "" and not line.trim().startsWith("#"):
-            const m = line.match(regex(r"^([A-Za-z0-9_]+):\s*(.*)$", ""))
+            m = line.match(regex(r"^([A-Za-z0-9_]+):\s*(.*)$", ""))
             if m:
                 front[m[1]] = yamlUnquote(m[2])
         pos += 1
@@ -972,8 +971,8 @@ def cabinetParseDrawer(text):
     return {"name": String(parsed.name or "Shared Drawer").substring(0, 60) or "Shared Drawer", "files": files, "folders": parseFolders(parsed.folders or [])}
 def downloadBlob(blob, filename):
     try:
-        const url = window.URL.createObjectURL(blob) if (window.URL or {}).createObjectURL else None
-        const a = document.createElement("a")
+        url = window.URL.createObjectURL(blob) if (window.URL or {}).createObjectURL else None
+        a = document.createElement("a")
         a.href = url or "data:application/octet-stream;base64,"
         a.download = filename
         document.body.appendChild(a)
@@ -998,17 +997,17 @@ def slugName(name):
 def readFileAsDataURL(file):
     def fn_resolve_4(resolve, reject):
         try:
-            const reader = new FileReader()
-            def fn_12():
+            reader = FileReader()
+            def onload_2():
                 resolve(String(reader.result or ""))
-            reader.onload = fn_12
-            def fn_13():
-                reject(new Error("unreadable"))
-            reader.onerror = fn_13
+            reader.onload = onload_2
+            def onerror_5():
+                reject(Error("unreadable"))
+            reader.onerror = onerror_5
             reader.readAsDataURL(file)
         except Exception as e:
             reject(e)
-    return new Promise(fn_resolve_4)
+    return Promise(fn_resolve_4)
 def cabinetAddFiles(fileList):
     files = Array.from(fileList or [])
     if not files.length:
@@ -1036,7 +1035,7 @@ def findFileRecursive(folder, id):
         if f.id == id:
             return f
     for sub in folder.folders or []:
-        const found = findFileRecursive(sub, id)
+        found = findFileRecursive(sub, id)
         if found:
             return found
     return None
@@ -1045,7 +1044,7 @@ def findParentOfFile(folder, id):
         if f.id == id:
             return folder
     for sub in folder.folders or []:
-        const found = findParentOfFile(sub, id)
+        found = findParentOfFile(sub, id)
         if found:
             return found
     return None
@@ -1053,7 +1052,7 @@ def findFolderById(folder, id):
     for sub in folder.folders or []:
         if sub.id == id:
             return sub
-        const found = findFolderById(sub, id)
+        found = findFolderById(sub, id)
         if found:
             return found
     return None
@@ -1147,7 +1146,7 @@ def findFolder(path):
     for folderId in path or []:
         def find_f(f):
             return f.id == folderId
-        const folder = (current.folders or []).find(find_f)
+        folder = (current.folders or []).find(find_f)
         if not folder:
             return None
         folder.folders = folder.folders or []
@@ -1266,12 +1265,12 @@ def cabinetReorderFile(sourceId, targetId):
     if sIdx != -1:
         entry = parent.files.splice(sIdx, 1)[0]
     else:
-        const elsewhere = findParentOfFile(D(), sourceId)
+        elsewhere = findParentOfFile(D(), sourceId)
         if not elsewhere:
             return False
         def find_index_f_4(f):
             return f.id == sourceId
-        const eIdx = (elsewhere.files or []).findIndex(find_index_f_4)
+        eIdx = (elsewhere.files or []).findIndex(find_index_f_4)
         if eIdx == -1:
             return False
         entry = elsewhere.files.splice(eIdx, 1)[0]
@@ -1297,11 +1296,11 @@ def armPickInside(connectorId):
     cabinetPickLinkId = None
     cabinetPickMergeId = None
     try:
-        const grid = document.getElementById("file-grid")
+        grid = document.getElementById("file-grid")
         if grid:
             grid.classList.add("picking-inside")
-        const hint = document.getElementById("pick-hint")
-        const hintText = document.getElementById("pick-hint-text")
+        hint = document.getElementById("pick-hint")
+        hintText = document.getElementById("pick-hint-text")
         if hintText:
             hintText.textContent = "Click a file or folder to move it inside \"" + target.name + "\" — Esc to cancel!"
         if hint:
@@ -1319,11 +1318,11 @@ def armPickLink(connectorId):
     cabinetPickMergeId = None
     cabinetPickMergeId = None
     try:
-        const grid = document.getElementById("file-grid")
+        grid = document.getElementById("file-grid")
         if grid:
             grid.classList.add("picking-inside")
-        const hint = document.getElementById("pick-hint")
-        const hintText = document.getElementById("pick-hint-text")
+        hint = document.getElementById("pick-hint")
+        hintText = document.getElementById("pick-hint-text")
         if hintText:
             hintText.textContent = "Click a file or folder to link it to \"" + target.name + "\" — Esc to cancel!"
         if hint:
@@ -1340,11 +1339,11 @@ def armPickMerge(mergeId):
     cabinetPickInsideId = None
     cabinetPickLinkId = None
     try:
-        const grid = document.getElementById("file-grid")
+        grid = document.getElementById("file-grid")
         if grid:
             grid.classList.add("picking-inside")
-        const hint = document.getElementById("pick-hint")
-        const hintText = document.getElementById("pick-hint-text")
+        hint = document.getElementById("pick-hint")
+        hintText = document.getElementById("pick-hint-text")
         if hintText:
             hintText.textContent = "Click a Branch or Node to merge it into \"" + target.name + "\" — Esc to cancel!"
         if hint:
@@ -1398,7 +1397,7 @@ def cabinetMergeInto(mergeId, sourceId):
     if mergePath:
         currentTagFilter = ""
         try:
-            const tagFilterEl = document.getElementById("tag-filter")
+            tagFilterEl = document.getElementById("tag-filter")
             if tagFilterEl:
                 tagFilterEl.value = ""
         except Exception as e:
@@ -1449,10 +1448,10 @@ def disarmPickInside():
     cabinetPickLinkId = None
     cabinetPickMergeId = None
     try:
-        const grid = document.getElementById("file-grid")
+        grid = document.getElementById("file-grid")
         if grid:
             grid.classList.remove("picking-inside")
-        const hint = document.getElementById("pick-hint")
+        hint = document.getElementById("pick-hint")
         if hint:
             hint.classList.remove("open")
         def each_el(el):
@@ -1466,7 +1465,7 @@ def findPathToFile(folder, fileId, base):
         if f.id == fileId:
             return base.slice()
     for sub in folder.folders or []:
-        const found = findPathToFile(sub, fileId, base.concat(sub.id))
+        found = findPathToFile(sub, fileId, base.concat(sub.id))
         if found:
             return found
     return None
@@ -1475,7 +1474,7 @@ def findPathToFolder(folder, folderId, base):
     for sub in folder.folders or []:
         if sub.id == folderId:
             return base.concat(sub.id)
-        const found = findPathToFolder(sub, folderId, base.concat(sub.id))
+        found = findPathToFolder(sub, folderId, base.concat(sub.id))
         if found:
             return found
     return None
@@ -1505,7 +1504,7 @@ def cabinetAddFilesToFolder(folderId, fileList):
     def then_entries_2(entries):
         # Linkers can't hold files: land uploads in the parent and link them!
         if target.kind == "linker":
-            const host = findParentFolderOf(D(), folderId) or D()
+            host = findParentFolderOf(D(), folderId) or D()
             host.files = (host.files or []).concat(entries)
             target.links = target.links or []
             def each_en_2(en):
@@ -1618,12 +1617,12 @@ def cabinetSetBranchColor(folderId, hex):
 # Read the RGB sliders inside a Branch color panel!
 def branchPanelHex(panel):
     try:
-        const r = panel.querySelector("[data-branch-r]")
-        const g = panel.querySelector("[data-branch-g]")
-        const b = panel.querySelector("[data-branch-b]")
-        const hex = rgbToHex(r.value if r else 0, g.value if g else 0, b.value if b else 0)
-        const swatch = panel.querySelector("[data-branch-swatch]")
-        const label = panel.querySelector("[data-branch-hex]")
+        r = panel.querySelector("[data-branch-r]")
+        g = panel.querySelector("[data-branch-g]")
+        b = panel.querySelector("[data-branch-b]")
+        hex = rgbToHex(r.value if r else 0, g.value if g else 0, b.value if b else 0)
+        swatch = panel.querySelector("[data-branch-swatch]")
+        label = panel.querySelector("[data-branch-hex]")
         if swatch:
             swatch.style.background = hex
         if label:
@@ -1635,7 +1634,7 @@ def findParentFolderOf(folder, id):
     for sub in folder.folders or []:
         if sub.id == id:
             return folder
-        const found = findParentFolderOf(sub, id)
+        found = findParentFolderOf(sub, id)
         if found:
             return found
     return None
@@ -1774,7 +1773,7 @@ def cabinetExportFolder(folderId):
         return False
     bundle = kcStringifyDrawer(target.name, target.files, target.folders)
     playCabinetSound(750, 0.12)
-    return downloadBlob(new Blob([bundle], {"type": "text/yaml;charset=utf-8"}), slugName(target.name) + ".kc")
+    return downloadBlob(Blob([bundle], {"type": "text/yaml;charset=utf-8"}), slugName(target.name) + ".kc")
 def cabinetRemoveFolder(folderId):
     folder = getCurrentFolder() or D()
     def keep_f_8(f):
@@ -1820,15 +1819,15 @@ def cabinetDownloadFile(id):
     parts = f.dataUrl.split(",")
     mime = (parts[0].match(regex(r"data:([^;]+)", "")) or [])[1] or "application/octet-stream"
     try:
-        return downloadBlob(new Blob([bytes], {"type": mime}), f.name)
+        return downloadBlob(Blob([bytes], {"type": mime}), f.name)
     except Exception as e:
         return False
 def dataUrlToBytes(dataUrl):
     try:
-        const parts = String(dataUrl or "").split(",")
-        const base64 = parts[1] or ""
-        const bin = atob(base64)
-        const bytes = new Uint8Array(bin.length)
+        parts = String(dataUrl or "").split(",")
+        base64 = parts[1] or ""
+        bin = atob(base64)
+        bytes = Uint8Array(bin.length)
         cfor let i = 0; i < bin.length; i += 1:
             bytes[i] = bin.charCodeAt(i)
         return bytes
@@ -1838,9 +1837,9 @@ def dataUrlToBytes(dataUrl):
 ZIP_CRC_TABLE = None
 def zipCrc32(bytes):
     if not ZIP_CRC_TABLE:
-        ZIP_CRC_TABLE = new Uint32Array(256)
+        ZIP_CRC_TABLE = Uint32Array(256)
         cfor let n = 0; n < 256; n += 1:
-            let c = n
+            c = n
             cfor let k = 0; k < 8; k += 1:
                 c = 0xEDB88320 ^ c >>> 1 if c & 1 else c >>> 1
             ZIP_CRC_TABLE[n] = c >>> 0
@@ -1849,26 +1848,26 @@ def zipCrc32(bytes):
         crc = ZIP_CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ crc >>> 8
     return (crc ^ 0xFFFFFFFF) >>> 0
 def zipDosTime(date):
-    d = date or new Date()
+    d = date or Date()
     time = (d.getHours() & 31) << 11 | (d.getMinutes() & 63) << 5 | Math.floor(d.getSeconds() / 2) & 31
     day = d.getFullYear() - 1980 << 9 | (d.getMonth() + 1 & 15) << 5 | d.getDate() & 31
     return {"time": time, "date": day}
 def zipEncodeName(name):
     try:
         if typeof(TextEncoder) != "undefined":
-            return new TextEncoder().encode(name)
+            return TextEncoder().encode(name)
     except Exception as e:
         pass
     bytes = []
     cfor let i = 0; i < name.length; i += 1:
-        let code = name.charCodeAt(i)
+        code = name.charCodeAt(i)
         if code < 128:
             bytes.push(code)
         elif code < 2048:
             bytes.push(192 | code >> 6, 128 | code & 63)
         else:
             bytes.push(224 | code >> 12, 128 | code >> 6 & 63, 128 | code & 63)
-    return new Uint8Array(bytes)
+    return Uint8Array(bytes)
 def zipSanitizeSegment(name):
     return String(name or "untitled").replace(regex(r'[\\/:*?"<>|]', "g"), "_").replace(regex(r"^\.+", ""), "_").substring(0, 100) or "untitled"
 def collectFolderZipEntries(folder, basePath, seen):
@@ -1885,8 +1884,8 @@ def collectFolderZipEntries(folder, basePath, seen):
         filePath = basePath + zipSanitizeSegment(name)
         n = 1
         while seen[filePath]:
-            const seg = zipSanitizeSegment(name)
-            const dot = seg.lastIndexOf(".")
+            seg = zipSanitizeSegment(name)
+            dot = seg.lastIndexOf(".")
             filePath = basePath + seg.substring(0, dot) + " (" + (n++) + ")" + seg.substring(dot) if dot > 0 else basePath + seg + " (" + (n++) + ")"
         seen[filePath] = True
         entries.push({"path": filePath, "dir": False, "bytes": bytes})
@@ -1912,22 +1911,22 @@ def collectFolderZipEntries(folder, basePath, seen):
         def map_en(en):
             stamp = ""
             try:
-                stamp = new Date(en.addedAt).toISOString()
+                stamp = Date(en.addedAt).toISOString()
             except Exception as e:
                 stamp = ""
             return ("[" + stamp + "] " if stamp else "") + String(en.text or "")
-        const text = (folder.entries or []).map(map_en).join("\n") + "\n"
+        text = (folder.entries or []).map(map_en).join("\n") + "\n"
         pushFile("_log.txt", zipEncodeName(text))
     # Connector links ship as handy copies under _links/ (references stay put)!
     if folderHoldsLinks(folder):
         def each_l_2(l):
             if l.folderId:
                 # Linked folders materialize as full subtrees under _links/!
-                const linked = findFolderById(D(), l.folderId)
+                linked = findFolderById(D(), l.folderId)
                 if not linked:
                     return
                 const linkDir = basePath + "_links/" + zipSanitizeSegment(linked.name) + "/"
-                let uniqueDir = linkDir
+                uniqueDir = linkDir
                 let n = 1
                 while seen[uniqueDir]:
                     uniqueDir = basePath + "_links/" + zipSanitizeSegment(linked.name) + " (" + (n++) + ")/"
@@ -1950,15 +1949,15 @@ def collectFolderZipEntries(folder, basePath, seen):
             filePath = linkDir + zipSanitizeSegment(target.name)
             let n = 1
             while seen[filePath]:
-                const seg = zipSanitizeSegment(target.name)
-                const dot = seg.lastIndexOf(".")
+                seg = zipSanitizeSegment(target.name)
+                dot = seg.lastIndexOf(".")
                 filePath = linkDir + seg.substring(0, dot) + " (" + (n++) + ")" + seg.substring(dot) if dot > 0 else linkDir + seg + " (" + (n++) + ")"
             seen[filePath] = True
             entries.push({"path": filePath, "dir": False, "bytes": bytes})
         (folder.links or []).forEach(each_l_2)
     return entries
 def zipBuild(entries):
-    dos = zipDosTime(new Date())
+    dos = zipDosTime(Date())
     def map_e_3(e):
         return zipEncodeName(e.path)
     encNames = entries.map(map_e_3)
@@ -1970,9 +1969,9 @@ def zipBuild(entries):
         centralSize += 46 + nameLen
     entries.forEach(each_e_3)
     totalSize += centralSize + 22
-    buf = new ArrayBuffer(totalSize)
-    view = new DataView(buf)
-    out = new Uint8Array(buf)
+    buf = ArrayBuffer(totalSize)
+    view = DataView(buf)
+    out = Uint8Array(buf)
     offset = 0
     offsets = []
     def each_e_4(e, i):
@@ -2067,7 +2066,7 @@ def zipBuild(entries):
     offset += 4
     view.setUint16(offset, 0, True)
     offset += 2
-    return new Blob([buf], {"type": "application/zip"})
+    return Blob([buf], {"type": "application/zip"})
 def cabinetDownloadFolder(folderId):
     target = findFolderById(D(), folderId)
     if not target:
@@ -2078,18 +2077,18 @@ def cabinetDownloadFolder(folderId):
         # Empty folder? Still ship a zip with the directory entry!
         entries.push({"path": base, "dir": True, "bytes": None})
     try:
-        const blob = zipBuild(entries)
+        blob = zipBuild(entries)
         playCabinetSound(700, 0.12)
         return downloadBlob(blob, slugName(target.name) + ".zip")
     except Exception as e:
         return False
 def cabinetExportDrawer():
-    return downloadBlob(new Blob([cabinetSerializeDrawer()], {"type": "text/yaml;charset=utf-8"}), slugName(D().name) + ".kc")
+    return downloadBlob(Blob([cabinetSerializeDrawer()], {"type": "text/yaml;charset=utf-8"}), slugName(D().name) + ".kc")
 # Whole-drawer .zip export: plain files + folders, links as _links/ copies!
 def cabinetExportZip():
     try:
-        const entries = collectFolderZipEntries(D(), "", {})
-        const blob = zipBuild(entries)
+        entries = collectFolderZipEntries(D(), "", {})
+        blob = zipBuild(entries)
         return downloadBlob(blob, slugName(D().name) + ".zip")
     except Exception as e:
         return False
@@ -2097,8 +2096,8 @@ def cabinetImportDrawer(file):
     if not file:
         return Promise.resolve(False)
     def fn_resolve_5(resolve):
-        reader = new FileReader()
-        def fn_14():
+        reader = FileReader()
+        def onload_3():
             parsed = cabinetParseDrawer(reader.result)
             if not parsed:
                 resolve(False)
@@ -2108,29 +2107,29 @@ def cabinetImportDrawer(file):
             saveDrawer()
             renderDrawer()
             resolve(True)
-        reader.onload = fn_14
-        def fn_15():
+        reader.onload = onload_3
+        def onerror_6():
             resolve(False)
-        reader.onerror = fn_15
+        reader.onerror = onerror_6
         try:
             reader.readAsText(file)
         except Exception as e:
             resolve(False)
-    return new Promise(fn_resolve_5)
+    return Promise(fn_resolve_5)
 # The file "Keep a file on this computer" writes and reads: a .kc drawer (the open one)
-def fn_16():
+def make_2():
     return cabinetSerializeDrawer()
-def fn_text(text):
+def load_2(text):
     parsed = cabinetParseDrawer(text)
     if not parsed:
-        raise new Error("That is not a Cabinet drawer")
+        raise Error("That is not a Cabinet drawer")
     d = D()
     d.name = parsed.name
     d.files = parsed.files
     d.folders = parsed.folders or []
     saveDrawer()
     renderDrawer()
-window.radiiFileFormat = {"ext": ".kc", "mime": "text/yaml", "make": fn_16, "load": fn_text}
+window.radiiFileFormat = {"ext": ".kc", "mime": "text/yaml", "make": make_2, "load": load_2}
 def cabinetNewDrawer():
     d = {"id": uid(), "name": "Drawer " + (drawers.length + 1), "files": [], "folders": []}
     drawers.push(d)
@@ -2251,7 +2250,7 @@ def renderDrawer():
     currentFolder = getCurrentFolder() or D()
     # Collect all unique tags from current drawer (all folders + folder tags + links!)
     def collectTags(folder):
-        tags = new Set()
+        tags = Set()
         def each_f_7(f):
             def each_t_2(t):
                 tags.add(t)
@@ -2263,13 +2262,13 @@ def renderDrawer():
             (f.tags or []).forEach(each_t_3)
             def each_l_3(l):
                 if l.fileId:
-                    const target = findFileRecursive(D(), l.fileId)
+                    target = findFileRecursive(D(), l.fileId)
                     if target:
                         def each_t_4(t):
                             tags.add(t)
                         (target.tags or []).forEach(each_t_4)
                 elif l.folderId:
-                    const linked = findFolderById(D(), l.folderId)
+                    linked = findFolderById(D(), l.folderId)
                     if linked:
                         def each_t_5(t):
                             tags.add(t)
@@ -2283,7 +2282,7 @@ def renderDrawer():
     allTags = collectTags(D())
     # Update tag filter dropdown
     if tagFilter:
-        const currentValue = tagFilter.value
+        currentValue = tagFilter.value
         tagFilter.innerHTML = "<option value=\"\">All Files</option>"
         def each_tag(tag):
             opt = document.createElement("option")
@@ -2296,7 +2295,7 @@ def renderDrawer():
     # Build breadcrumb
     if breadcrumb:
         breadcrumb.innerHTML = ""
-        const root = document.createElement("span")
+        root = document.createElement("span")
         root.className = "breadcrumb-item"
         root.textContent = D().name
         root.setAttribute("data-path", "")
@@ -2304,11 +2303,11 @@ def renderDrawer():
         def each_folderId(folderId, index):
             folder = findFolder(currentFolderPath.slice(0, index + 1))
             if folder:
-                const sep = document.createElement("span")
+                sep = document.createElement("span")
                 sep.className = "breadcrumb-sep"
                 sep.textContent = " / "
                 breadcrumb.appendChild(sep)
-                const item = document.createElement("span")
+                item = document.createElement("span")
                 item.className = "breadcrumb-item"
                 item.textContent = folder.name
                 item.setAttribute("data-path", JSON.stringify(currentFolderPath.slice(0, index + 1)))
@@ -2333,10 +2332,10 @@ def renderDrawer():
                     return True
                 def any_l_5(l):
                     if l.fileId:
-                        const target = findFileRecursive(D(), l.fileId)
+                        target = findFileRecursive(D(), l.fileId)
                         return target and (target.tags or []).includes(currentTagFilter)
                     if l.folderId:
-                        const linked = findFolderById(D(), l.folderId)
+                        linked = findFolderById(D(), l.folderId)
                         return linked and (linked.tags or []).includes(currentTagFilter)
                     return False
                 if (folder.links or []).some(any_l_5):
@@ -2451,10 +2450,10 @@ def folderCardHTML(f):
     # Connector + Linker links and actions live below the filename!
     connectorExtra = ""
     if isConnector or isLinker:
-        const links = f.links or []
+        links = f.links or []
         def map_l_4(l):
             if l.folderId:
-                const linked = findFolderById(D(), l.folderId)
+                linked = findFolderById(D(), l.folderId)
                 if not linked:
                     return "<div class=\"link-row link-broken\"><div class=\"link-top\"><span class=\"link-name\" title=\"Linked folder is missing!\">Missing folder</span></div>" + "<div class=\"link-btns\"><button type=\"button\" class=\"link-btn\" data-link-unlink=\"" + escHtml(f.id) + ":" + escHtml(l.id) + "\">Unlink</button></div></div>"
                 return "<div class=\"link-row\"><div class=\"link-top\"><span class=\"link-name\" data-link-open-folder=\"" + escHtml(f.id) + ":" + escHtml(l.id) + "\" title=\"" + escHtml(linked.name) + " (click to open!)\">" + escHtml(linked.name) + "</span>" + "<span class=\"link-sub\">Folder · " + countItems(linked) + " item" + ("s" if countItems(linked) != 1 else "") + "</span></div>" + "<div class=\"link-btns\">" + "<button type=\"button\" class=\"link-btn\" data-link-unlink=\"" + escHtml(f.id) + ":" + escHtml(l.id) + "\">Unlink</button></div></div>"
@@ -2463,42 +2462,42 @@ def folderCardHTML(f):
                 return "<div class=\"link-row link-broken\"><div class=\"link-top\"><span class=\"link-name\" title=\"Linked file is missing!\">Missing file</span></div>" + "<div class=\"link-btns\"><button type=\"button\" class=\"link-btn\" data-link-unlink=\"" + escHtml(f.id) + ":" + escHtml(l.id) + "\">Unlink</button></div></div>"
             insideBtn = "" if isLinker else "<button type=\"button\" class=\"link-btn\" data-link-inside=\"" + escHtml(f.id) + ":" + escHtml(l.id) + "\" title=\"Move the real file inside!\">Move</button>"
             return "<div class=\"link-row\"><div class=\"link-top\"><span class=\"link-name\" data-link-open=\"" + escHtml(f.id) + ":" + escHtml(l.id) + "\" title=\"" + escHtml(target.name) + " (click to open!)\">" + escHtml(target.name) + "</span>" + "<span class=\"link-sub\">" + escHtml(fileExt(target.name)) + " · " + escHtml(fmtSize(target.size)) + "</span></div>" + "<div class=\"link-btns\">" + insideBtn + "<button type=\"button\" class=\"link-btn\" data-link-unlink=\"" + escHtml(f.id) + ":" + escHtml(l.id) + "\">Unlink</button></div></div>"
-        const linkRows = links.map(map_l_4).join("")
-        const moveBtn = "" if isLinker else "<button type=\"button\" data-connector-pick=\"" + escHtml(f.id) + "\" title=\"Pick an existing file to move inside!\">Move</button>"
+        linkRows = links.map(map_l_4).join("")
+        moveBtn = "" if isLinker else "<button type=\"button\" data-connector-pick=\"" + escHtml(f.id) + "\" title=\"Pick an existing file to move inside!\">Move</button>"
         connectorExtra = "<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle " + ("linker-toggle" if isLinker else "connector-toggle") + "\" data-detail-toggle=\"" + escHtml(f.id) + "\" title=\"Linked files live here!\">Links (" + links.length + ") " + detailArrow + "</button></div>" + "<div class=\"folder-detail" + (" open" if detailOpen else "") + "\"><div class=\"connector-link-list\">" + (linkRows or "<div class=\"connector-empty\">No links yet! Use “Link” below to connect one!</div>") + "</div>" + "<div class=\"connector-detail-btns\"><button type=\"button\" data-connector-add=\"" + escHtml(f.id) + "\" title=\"Upload files!\">Add…</button>" + moveBtn + "<button type=\"button\" data-connector-link=\"" + escHtml(f.id) + "\" title=\"Pick an existing file to link without moving!\">Link</button></div></div>"
     # Log entries live below the filename in a tidy accordion (Keydown renders)!
     logExtra = ""
     if isLog:
-        const entries = f.entries or []
+        entries = f.entries or []
         def map_en_2(en):
             stamp = ""
             try:
-                stamp = new Date(en.addedAt).toLocaleString()
+                stamp = Date(en.addedAt).toLocaleString()
             except Exception as e:
                 stamp = ""
             return "<div class=\"log-row\"><div class=\"log-top\"><span class=\"log-text\" title=\"" + escHtml(en.text) + "\">" + renderKeydownNote(en.text) + "</span>" + "<button type=\"button\" class=\"log-del\" data-log-del=\"" + escHtml(f.id) + ":" + escHtml(en.id) + "\" title=\"Delete entry!\">×</button></div>" + "<div class=\"log-stamp\">" + escHtml(stamp) + "</div></div>"
-        const entryRows = entries.map(map_en_2).join("")
+        entryRows = entries.map(map_en_2).join("")
         logExtra = "<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle log-toggle\" data-detail-toggle=\"" + escHtml(f.id) + "\" title=\"Timestamped log entries live here!\">Log (" + entries.length + ") " + detailArrow + "</button></div>" + "<div class=\"folder-detail" + (" open" if detailOpen else "") + "\"><div class=\"log-list\">" + (entryRows or "<div class=\"log-empty\">No entries yet! Log one below!</div>") + "</div>" + "<div class=\"log-add-row\"><button type=\"button\" data-log-add=\"" + escHtml(f.id) + "\" title=\"Append a timestamped entry!\">Log entry…</button></div></div>"
     # Branch superpowers: clone with lineage, recolor, export!
     branchExtra = ""
     if isBranch:
-        const rgb = hexToRgb(f.color)
-        const cr = rgb.r if rgb else 59
-        const cg = rgb.g if rgb else 255
-        const cb = rgb.b if rgb else 65
+        rgb = hexToRgb(f.color)
+        cr = rgb.r if rgb else 59
+        cg = rgb.g if rgb else 255
+        cb = rgb.b if rgb else 65
         branchExtra = "<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle branch-toggle\" data-detail-toggle=\"" + escHtml(f.id) + "\" title=\"Branch superpowers live here!\">Branch " + escHtml(f.code or "????") + " " + detailArrow + "</button></div>" + "<div class=\"folder-detail" + (" open" if detailOpen else "") + "\"><div class=\"node-btn-grid\">" + "<button type=\"button\" data-branch-clone=\"" + escHtml(f.id) + "\" title=\"Clone this Branch (stamps your code as a tag)!\">Clone</button>" + "<button type=\"button\" data-branch-export=\"" + escHtml(f.id) + "\" title=\"Export this Branch as .kc!\">Export</button>" + "</div><div class=\"branch-color-row\"><button type=\"button\" data-branch-color=\"" + escHtml(f.id) + "\" title=\"Pick a custom preview color!\">Color…</button></div>" + "<div class=\"branch-color-menu\" data-branch-panel=\"" + escHtml(f.id) + "\" hidden>" + "<div class=\"branch-color-row\"><span>R</span><input type=\"range\" min=\"0\" max=\"255\" value=\"" + cr + "\" data-branch-r=\"" + escHtml(f.id) + "\"><b data-branch-rv=\"" + escHtml(f.id) + "\">" + cr + "</b></div>" + "<div class=\"branch-color-row\"><span>G</span><input type=\"range\" min=\"0\" max=\"255\" value=\"" + cg + "\" data-branch-g=\"" + escHtml(f.id) + "\"><b data-branch-gv=\"" + escHtml(f.id) + "\">" + cg + "</b></div>" + "<div class=\"branch-color-row\"><span>B</span><input type=\"range\" min=\"0\" max=\"255\" value=\"" + cb + "\" data-branch-b=\"" + escHtml(f.id) + "\"><b data-branch-bv=\"" + escHtml(f.id) + "\">" + cb + "</b></div>" + "<div class=\"branch-color-row\"><span class=\"branch-swatch\" data-branch-swatch=\"" + escHtml(f.id) + "\"></span><span class=\"branch-hex\" data-branch-hex=\"" + escHtml(f.id) + "\">" + escHtml(rgbToHex(cr, cg, cb)) + "</span></div>" + "<div class=\"branch-color-row\"><button type=\"button\" data-branch-save=\"" + escHtml(f.id) + "\">Save</button>" + "<button type=\"button\" data-branch-reset=\"" + escHtml(f.id) + "\" title=\"Back to default green!\">Reset</button></div>" + "</div></div>"
     # Merge absorption: collected notes + Absorb button!
     mergeExtra = ""
     if isMerge:
-        const notes = f.notes or []
+        notes = f.notes or []
         def map_n_3(n):
             return "<div class=\"merge-note-row\"><div class=\"merge-note-from\">from " + escHtml(n.from or "unknown") + "</div>" + "<div class=\"merge-note-text\" title=\"" + escHtml(n.note) + "\">" + renderKeydownNote(n.note) + "</div></div>"
-        const noteRows = notes.map(map_n_3).join("")
+        noteRows = notes.map(map_n_3).join("")
         mergeExtra = "<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle merge-toggle\" data-detail-toggle=\"" + escHtml(f.id) + "\" title=\"Absorbed notes live here!\">Merge (" + notes.length + ") " + detailArrow + "</button></div>" + "<div class=\"folder-detail" + (" open" if detailOpen else "") + "\"><div class=\"merge-note-list\">" + (noteRows or "<div class=\"merge-empty\">Nothing absorbed yet! Absorb a Branch or Node below!</div>") + "</div>" + "<div class=\"merge-absorb-row\"><button type=\"button\" data-merge-pick=\"" + escHtml(f.id) + "\" title=\"Pick a Branch or Node to absorb!\">Absorb…</button></div></div>"
     # Branches can recolor their preview via the RGB picker!
     previewStyle = ""
     if isBranch and f.color:
-        const bottom = shadeHex(f.color, 0.72)
+        bottom = shadeHex(f.color, 0.72)
         if bottom:
             previewStyle = " style=\"background: linear-gradient(180deg, " + escHtml(f.color) + " 0%, " + escHtml(bottom) + " 100%);\""
     return "<div class=\"" + previewClass + "\" data-folder=\"" + escHtml(f.id) + "\"" + previewStyle + ">" + badge + icon + "</div>" + "<div class=\"file-tags\">" + folderTagDisplay + "<button type=\"button\" class=\"add-tag-btn\" data-add-folder-tag=\"" + escHtml(f.id) + "\">+ Tag</button></div>" + "<div class=\"file-meta\"><div class=\"file-name\" data-rename-folder=\"" + escHtml(f.id) + "\" title=\"" + escHtml(f.name) + " (double-click to rename!)\">" + escHtml(f.name) + "</div>" + note + "<div class=\"file-sub\">" + fileCount + " item" + ("s" if fileCount != 1 else "") + "</div></div>" + connectorExtra + nodeExtra + logExtra + branchExtra + mergeExtra + "<div class=\"file-actions\"><button type=\"button\" data-download-folder=\"" + escHtml(f.id) + "\">Download</button>" + "<button type=\"button\" class=\"danger\" data-remove-folder=\"" + escHtml(f.id) + "\">Delete</button></div>"
@@ -2755,9 +2754,9 @@ def initCabinet():
         def on_click_13(e):
             # Pick mode armed: plain clicks move, link, or merge!
             if cabinetPickInsideId or cabinetPickLinkId or cabinetPickMergeId:
-                const onBtn = e.target.closest("button, a, input, select, .tag-chip, .link-row") if e.target.closest else None
+                onBtn = e.target.closest("button, a, input, select, .tag-chip, .link-row") if e.target.closest else None
                 if not onBtn:
-                    const pickCard = e.target.closest("[data-file-card]") if e.target.closest else None
+                    pickCard = e.target.closest("[data-file-card]") if e.target.closest else None
                     if pickCard and not cabinetPickMergeId:
                         e.preventDefault()
                         e.stopPropagation()
@@ -2773,8 +2772,8 @@ def initCabinet():
                             playCabinetSound(650, 0.12)
                             cabinetMoveFileToFolder(fid, tid)
                         return
-                    const pickFolder = e.target.closest("[data-folder-card]") if e.target.closest else None
-                    const armedId = cabinetPickInsideId or cabinetPickLinkId or cabinetPickMergeId
+                    pickFolder = e.target.closest("[data-folder-card]") if e.target.closest else None
+                    armedId = cabinetPickInsideId or cabinetPickLinkId or cabinetPickMergeId
                     if pickFolder and pickFolder.getAttribute("data-folder-card") != armedId:
                         e.preventDefault()
                         e.stopPropagation()
@@ -2785,7 +2784,7 @@ def initCabinet():
                             playCabinetSound(650, 0.12)
                             cabinetLinkFolder(tid, fid)
                         elif cabinetPickMergeId:
-                            const cand = findFolderById(D(), fid)
+                            cand = findFolderById(D(), fid)
                             if cand and (cand.kind == "branch" or cand.kind == "node"):
                                 const tid = cabinetPickMergeId
                                 disarmPickInside()
@@ -2867,7 +2866,7 @@ def initCabinet():
                 e.stopPropagation()
                 playCabinetSound(500, 0.08)
                 const panel = branchColorBtn.closest(".folder-detail") if branchColorBtn.closest else None
-                const menu = panel.querySelector("[data-branch-panel]") if panel else None
+                menu = panel.querySelector("[data-branch-panel]") if panel else None
                 if menu:
                     if menu.hasAttribute("hidden"):
                         menu.removeAttribute("hidden")
@@ -2879,7 +2878,7 @@ def initCabinet():
                 e.stopPropagation()
                 const id = branchSave.getAttribute("data-branch-save")
                 const panel = branchSave.closest("[data-branch-panel]") if branchSave.closest else None
-                const hex = branchPanelHex(panel) if panel else ""
+                hex = branchPanelHex(panel) if panel else ""
                 playCabinetSound(650, 0.1)
                 cabinetSetBranchColor(id, hex)
                 return
@@ -2915,7 +2914,7 @@ def initCabinet():
                 e.stopPropagation()
                 playCabinetSound(500, 0.1)
                 const target = findFolderById(D(), nodeNote.getAttribute("data-node-note"))
-                const cur = target.note if target and target.note else ""
+                cur = target.note if target and target.note else ""
                 const val = prompt("Node note (Keydown: **bold** *italic* `code` ~G~gel~G~ #C#chip#):", cur)
                 if val is not null:
                     cabinetSetFolderNote(nodeNote.getAttribute("data-node-note"), val.trim())
@@ -2941,21 +2940,21 @@ def initCabinet():
             if tagClose:
                 e.stopPropagation()
                 playCabinetSound(350, 0.08)
-                const chip = tagClose.closest(".tag-chip") if tagClose.closest else tagClose.parentNode
-                const tagName = chip.getAttribute("data-tag") if chip and chip.getAttribute else None
+                chip = tagClose.closest(".tag-chip") if tagClose.closest else tagClose.parentNode
+                tagName = chip.getAttribute("data-tag") if chip and chip.getAttribute else None
                 if tagName:
-                    const folderCard = tagClose.closest("[data-folder-card]") if tagClose.closest else None
-                    const fileCard = tagClose.closest("[data-file-card]") if tagClose.closest else None
+                    folderCard = tagClose.closest("[data-folder-card]") if tagClose.closest else None
+                    fileCard = tagClose.closest("[data-file-card]") if tagClose.closest else None
                     if folderCard:
                         cabinetRemoveFolderTag(folderCard.getAttribute("data-folder-card"), tagName)
                     elif fileCard:
                         cabinetRemoveTag(fileCard.getAttribute("data-file-card"), tagName)
                     else:
                         # Fallback: try inner preview ids
-                        const gridItem = chip.closest(".file-card") or chip.closest(".folder-card") if chip.closest else None
+                        gridItem = chip.closest(".file-card") or chip.closest(".folder-card") if chip.closest else None
                         if gridItem:
-                            const innerFile = gridItem.querySelector("[data-preview]") if gridItem.querySelector else None
-                            const innerFolder = gridItem.querySelector("[data-folder]") if gridItem.querySelector else None
+                            innerFile = gridItem.querySelector("[data-preview]") if gridItem.querySelector else None
+                            innerFolder = gridItem.querySelector("[data-folder]") if gridItem.querySelector else None
                             if innerFolder:
                                 cabinetRemoveFolderTag(innerFolder.getAttribute("data-folder"), tagName)
                             elif innerFile:
@@ -2967,9 +2966,9 @@ def initCabinet():
                 playCabinetSound(500, 0.1)
                 const newTag = prompt("Enter a new tag:")
                 if newTag and newTag.trim():
-                    const trimmed = newTag.trim().substring(0, 30)
+                    trimmed = newTag.trim().substring(0, 30)
                     const id = addTagBtn.getAttribute("data-add-tag")
-                    const f = findFileRecursive(D(), id)
+                    f = findFileRecursive(D(), id)
                     if f:
                         f.tags = f.tags or []
                         if not f.tags.includes(trimmed):
@@ -2990,15 +2989,15 @@ def initCabinet():
             if connAdd:
                 e.stopPropagation()
                 playCabinetSound(500, 0.1)
-                const targetId = connAdd.getAttribute("data-connector-add")
-                const picker = document.createElement("input")
+                targetId = connAdd.getAttribute("data-connector-add")
+                picker = document.createElement("input")
                 picker.type = "file"
                 picker.multiple = True
-                def fn_17():
+                def onchange_2():
                     def on_error_6():
                         pass
                     cabinetAddFilesToFolder(targetId, picker.files).catch(on_error_6)
-                picker.onchange = fn_17
+                picker.onchange = onchange_2
                 try:
                     picker.click()
                 except Exception as err:
@@ -3009,7 +3008,7 @@ def initCabinet():
             if linkOpen:
                 e.stopPropagation()
                 const parts = (linkOpen.getAttribute("data-link-open") or "").split(":")
-                const fileId = parts.slice(1).join(":")
+                fileId = parts.slice(1).join(":")
                 const target = findFileRecursive(D(), fileId)
                 if not target:
                     return
@@ -3026,19 +3025,19 @@ def initCabinet():
                 e.stopPropagation()
                 const parts = (linkOpenFolder.getAttribute("data-link-open-folder") or "").split(":")
                 const linkId = parts.slice(1).join(":")
-                const card = linkOpenFolder.closest("[data-folder-card]") if linkOpenFolder.closest else None
-                const host = findFolderById(D(), card.getAttribute("data-folder-card")) if card else None
+                card = linkOpenFolder.closest("[data-folder-card]") if linkOpenFolder.closest else None
+                host = findFolderById(D(), card.getAttribute("data-folder-card")) if card else None
                 def find_x(x):
                     return x.id == linkId
-                const link = (host.links or []).find(find_x) if host else None
+                link = (host.links or []).find(find_x) if host else None
                 if not link or not link.folderId:
                     return
-                const path = findPathToFolder(D(), link.folderId, [])
+                path = findPathToFolder(D(), link.folderId, [])
                 if not path:
                     return
                 playCabinetSound(600, 0.08)
                 currentTagFilter = ""
-                const tagFilterEl = document.getElementById("tag-filter")
+                tagFilterEl = document.getElementById("tag-filter")
                 if tagFilterEl:
                     tagFilterEl.value = ""
                 currentFolderPath = path
@@ -3085,7 +3084,7 @@ def initCabinet():
                     touchReorderTarget = None
                     if not cabinetDragFileId and not cabinetDragFolderId:
                         cabinetReorderMode = False
-                const card = e.target.closest("[data-file-card]") or e.target.closest("[data-folder-card]") if e.target.closest else None
+                card = e.target.closest("[data-file-card]") or e.target.closest("[data-folder-card]") if e.target.closest else None
                 cabinetDragButton = e.button if card and typeof(e.button) == "number" else 0
                 if card and e.button == 1:
                     e.preventDefault()
@@ -3103,13 +3102,13 @@ def initCabinet():
         # RGB sliders live-update the Branch swatch + hex readout!
         def on_input_2(e):
             try:
-                const slider = e.target.closest("[data-branch-r], [data-branch-g], [data-branch-b]") if e.target.closest else None
+                slider = e.target.closest("[data-branch-r], [data-branch-g], [data-branch-b]") if e.target.closest else None
                 if not slider:
                     return
-                const panel = slider.closest("[data-branch-panel]") if slider.closest else None
+                panel = slider.closest("[data-branch-panel]") if slider.closest else None
                 if not panel:
                     return
-                const valEl = panel.querySelector("[data-branch-rv]") if slider.hasAttribute("data-branch-r") else (panel.querySelector("[data-branch-gv]") if slider.hasAttribute("data-branch-g") else panel.querySelector("[data-branch-bv]"))
+                valEl = panel.querySelector("[data-branch-rv]") if slider.hasAttribute("data-branch-r") else (panel.querySelector("[data-branch-gv]") if slider.hasAttribute("data-branch-g") else panel.querySelector("[data-branch-bv]"))
                 if valEl:
                     valEl.textContent = slider.value
                 branchPanelHex(panel)
@@ -3120,7 +3119,7 @@ def initCabinet():
         def on_touchstart(e):
             try:
                 if e.touches and e.touches.length >= 2:
-                    const card = e.target.closest("[data-file-card]") if e.target.closest else None
+                    card = e.target.closest("[data-file-card]") if e.target.closest else None
                     if card and not touchReorderId:
                         touchReorderId = card.getAttribute("data-file-card")
                         touchReorderArmed = True
@@ -3138,7 +3137,7 @@ def initCabinet():
                 pass
             el = None
             try:
-                const t = e.touches and e.touches[0]
+                t = e.touches and e.touches[0]
                 if t and typeof(document.elementFromPoint) == "function":
                     el = document.elementFromPoint(t.clientX, t.clientY)
             except Exception as err:
@@ -3177,7 +3176,7 @@ def initCabinet():
                 e.preventDefault()
                 e.stopPropagation()
                 const id = nameEl.getAttribute("data-rename-file")
-                const f = findFileRecursive(D(), id)
+                f = findFileRecursive(D(), id)
                 if not f:
                     return
                 playCabinetSound(500, 0.1)
@@ -3191,7 +3190,7 @@ def initCabinet():
                 e.preventDefault()
                 e.stopPropagation()
                 const id = folderNameEl.getAttribute("data-rename-folder")
-                const target = findFolderById(D(), id)
+                target = findFolderById(D(), id)
                 if not target:
                     return
                 playCabinetSound(500, 0.1)
@@ -3218,7 +3217,7 @@ def initCabinet():
         def hoverTargetEl(e):
             try:
                 if typeof(document.elementFromPoint) == "function" and e.clientX != undefined and e.clientY != undefined:
-                    const el = document.elementFromPoint(e.clientX, e.clientY)
+                    el = document.elementFromPoint(e.clientX, e.clientY)
                     if el and el.closest:
                         const t = el.closest("[data-folder-card], [data-file-card]")
                         if t:
@@ -3233,7 +3232,7 @@ def initCabinet():
         def dragTypes(e):
             out = {"file": not not cabinetDragFileId, "folder": not not cabinetDragFolderId, "os": False, "reorder": cabinetReorderMode}
             try:
-                const types = e.dataTransfer.types if e.dataTransfer else []
+                types = e.dataTransfer.types if e.dataTransfer else []
                 cfor let i = 0; i < types.length; i += 1:
                     if types[i] == "text/cabinet-file-id":
                         out.file = True
@@ -3291,21 +3290,21 @@ def initCabinet():
                 return
             folderCard = hovered.closest("[data-folder-card]") if hovered and hovered.closest else None
             if folderCard:
-                const hasFileId = dt.file
-                const hasFolderId = dt.folder
-                const hasOsFiles = dt.os
+                hasFileId = dt.file
+                hasFolderId = dt.folder
+                hasOsFiles = dt.os
                 if hasFileId or hasFolderId or hasOsFiles or e.dataTransfer and e.dataTransfer.types and e.dataTransfer.types.length == 0:
-                    const fid = folderCard.getAttribute("data-folder-card")
-                    let kind = ""
+                    fid = folderCard.getAttribute("data-folder-card")
+                    kind = ""
                     try:
-                        const t = findFolderById(D(), fid)
+                        t = findFolderById(D(), fid)
                         kind = t and t.kind
                     except Exception as err:
                         pass
                     # Invalid folder drops (self, own child, or folders into linkers)!
                     if hasFolderId and not hasFileId:
-                        const draggedId = cabinetDragFolderId
-                        let dragged = None
+                        draggedId = cabinetDragFolderId
+                        dragged = None
                         try:
                             dragged = findFolderById(D(), draggedId) if draggedId else None
                         except Exception as err:
@@ -3314,7 +3313,7 @@ def initCabinet():
                             return
                     e.preventDefault()
                     # Cursor tells the truth: link for app files on linkers!
-                    const linking = kind == "linker" and hasFileId and not hasOsFiles and not hasFolderId
+                    linking = kind == "linker" and hasFileId and not hasOsFiles and not hasFolderId
                     try:
                         e.dataTransfer.dropEffect = "link" if linking else ("copy" if hasOsFiles and not hasFileId and not hasFolderId else "move")
                     except Exception as err:
@@ -3349,7 +3348,7 @@ def initCabinet():
             def elAtPoint():
                 try:
                     if typeof(document.elementFromPoint) == "function" and e.clientX != undefined and e.clientY != undefined:
-                        const el = document.elementFromPoint(e.clientX, e.clientY)
+                        el = document.elementFromPoint(e.clientX, e.clientY)
                         if el:
                             return el
                 except Exception as err:
@@ -3357,7 +3356,7 @@ def initCabinet():
                 return None
             def dropTargetEl():
                 try:
-                    const pointed = elAtPoint()
+                    pointed = elAtPoint()
                     if pointed and pointed.closest:
                         const t = pointed.closest("[data-folder-card], [data-file-card]")
                         if t:
@@ -3386,17 +3385,17 @@ def initCabinet():
             def dropOsFiles():
                 return e.dataTransfer.files if e.dataTransfer and e.dataTransfer.files and e.dataTransfer.files.length else None
             try:
-                const hit = dropTargetEl()
-                const reorderMode = cabinetReorderMode
-                const folderCard = hit.closest("[data-folder-card]") if hit and hit.closest else None
+                hit = dropTargetEl()
+                reorderMode = cabinetReorderMode
+                folderCard = hit.closest("[data-folder-card]") if hit and hit.closest else None
                 if folderCard:
                     # OS files dropped onto any folder card go straight inside it!
                     # (Linkers land them in the parent and link them instead!)
-                    const osFiles = dropOsFiles()
-                    const fileId = dropFileId()
-                    const dragFolderId = dropFolderId()
-                    const folderId = folderCard.getAttribute("data-folder-card")
-                    const target = findFolderById(D(), folderId)
+                    osFiles = dropOsFiles()
+                    fileId = dropFileId()
+                    dragFolderId = dropFolderId()
+                    folderId = folderCard.getAttribute("data-folder-card")
+                    target = findFolderById(D(), folderId)
                     if not fileId and not dragFolderId and osFiles:
                         e.preventDefault()
                         e.stopPropagation()
@@ -3426,7 +3425,7 @@ def initCabinet():
                         if target and target.kind == "linker":
                             return
                         if target and target.kind == "merge":
-                            const dragged = findFolderById(D(), dragFolderId)
+                            dragged = findFolderById(D(), dragFolderId)
                             if dragged and (dragged.kind == "branch" or dragged.kind == "node"):
                                 if cabinetMergeInto(folderId, dragFolderId):
                                     playCabinetSound(650, 0.12)
@@ -3435,10 +3434,10 @@ def initCabinet():
                             playCabinetSound(650, 0.12)
                         return
                 # File dropped onto another file: reorder in reorder mode, else group!
-                const mergeHit = hit.closest("[data-file-card]") if hit and hit.closest else None
+                mergeHit = hit.closest("[data-file-card]") if hit and hit.closest else None
                 if mergeHit:
-                    const targetFileId = mergeHit.getAttribute("data-file-card")
-                    const sourceFileId = dropFileId()
+                    targetFileId = mergeHit.getAttribute("data-file-card")
+                    sourceFileId = dropFileId()
                     if sourceFileId and targetFileId and sourceFileId != targetFileId:
                         e.preventDefault()
                         e.stopPropagation()
@@ -3447,9 +3446,9 @@ def initCabinet():
                                 playCabinetSound(650, 0.12)
                             return
                         playCabinetSound(550, 0.1)
-                        const targetEntry = findFileRecursive(D(), targetFileId)
-                        const suggested = targetEntry.name.replace(regex(r"\.[a-z0-9]{1,8}$", "i"), "") + " Folder" if targetEntry else "New Folder"
-                        const name = prompt("Folder name for these 2 files:", suggested)
+                        targetEntry = findFileRecursive(D(), targetFileId)
+                        suggested = targetEntry.name.replace(regex(r"\.[a-z0-9]{1,8}$", "i"), "") + " Folder" if targetEntry else "New Folder"
+                        name = prompt("Folder name for these 2 files:", suggested)
                         if name is not null:
                             if cabinetGroupFilesIntoFolder(sourceFileId, targetFileId, name):
                                 playCabinetSound(650, 0.12)
@@ -3539,7 +3538,7 @@ def initCabinet():
             item = e.target.closest(".breadcrumb-item") if e.target.closest else None
             if item:
                 playCabinetSound(600, 0.08)
-                const pathStr = item.getAttribute("data-path")
+                pathStr = item.getAttribute("data-path")
                 if pathStr == "":
                     currentFolderPath = []
                 else:
@@ -3550,10 +3549,10 @@ def initCabinet():
         def on_dragover_2(e):
             item = e.target.closest(".breadcrumb-item") if e.target.closest else None
             if item:
-                let hasFileId = not not cabinetDragFileId
-                let hasFolderId = not not cabinetDragFolderId
+                hasFileId = not not cabinetDragFileId
+                hasFolderId = not not cabinetDragFolderId
                 try:
-                    const types = e.dataTransfer.types if e.dataTransfer else []
+                    types = e.dataTransfer.types if e.dataTransfer else []
                     cfor let i = 0; i < types.length; i += 1:
                         if types[i] == "text/cabinet-file-id":
                             hasFileId = True
@@ -3575,20 +3574,20 @@ def initCabinet():
         def on_drop_4(e):
             item = e.target.closest(".breadcrumb-item") if e.target.closest else None
             if item:
-                let fileId = cabinetDragFileId
+                fileId = cabinetDragFileId
                 if not fileId:
                     try:
                         fileId = e.dataTransfer.getData("text/cabinet-file-id")
                     except Exception as err:
                         pass
-                let folderDragId = cabinetDragFolderId
+                folderDragId = cabinetDragFolderId
                 if not folderDragId:
                     try:
                         folderDragId = e.dataTransfer.getData("text/cabinet-folder-id")
                     except Exception as err:
                         pass
-                const pathStr = item.getAttribute("data-path")
-                let targetPath = []
+                pathStr = item.getAttribute("data-path")
+                targetPath = []
                 if pathStr and pathStr != "":
                     try:
                         targetPath = JSON.parse(pathStr)
@@ -3614,19 +3613,19 @@ def initCabinet():
             breadcrumb.querySelectorAll(".drag-over-path").forEach(each_el_4)
         breadcrumb.addEventListener("drop", on_drop_4)
 document.addEventListener("DOMContentLoaded", initCabinet)
-def fn_18():
+def drawer_2():
     # Hooks for live collaboration (collab-cabinet.js)!
     return D()
-def fn_19():
+def id_2():
     return activeDrawerId
-def fn_20():
+def path_2():
     return currentFolderPath.slice()
-def fn_p(p):
+def go_path(p):
     currentFolderPath = p.slice()
     if currentFolderPath.length and not getCurrentFolder():
         currentFolderPath = []
     renderDrawer()
-def fn_name(name, files, folders, comments):
+def set_2(name, files, folders, comments):
     d = D()
     d.name = name
     d.files = files
@@ -3639,7 +3638,7 @@ def fn_name(name, files, folders, comments):
         currentFolderPath = []
     renderDrawer()
     saveDrawer()
-def fn_name_2(name):
+def fresh_2(name):
     d = {"id": uid(), "name": name or "Shared Drawer", "files": [], "folders": []}
     drawers.push(d)
     activeDrawerId = d.id
@@ -3649,7 +3648,7 @@ def fn_name_2(name):
     saveDrawer()
     renderDrawer()
     return d.id
-def fn_id(id):
+def switch_to(id):
     def any_x(x):
         return x.id == id
     if not drawers.some(any_x):
@@ -3661,32 +3660,32 @@ def fn_id(id):
     saveDrawer()
     renderDrawer()
     return True
-def fn_id_2(id):
+def has_2(id):
     def any_x_2(x):
         return x.id == id
     return drawers.some(any_x_2)
-def fn_id_3(id):
+def remove_2(id):
     def keep_x(x):
         return x.id != id
     drawers = drawers.filter(keep_x)
-def fn_21():
+def files_2():
     cur = getCurrentFolder() or D()
     return (cur.files or []).slice()
-def fn_22():
+def name_2():
     return D().name
-def fn_23():
+def drawers_2():
     def map_d_4(d):
         return {"id": d.id, "name": d.name, "files": d.files.slice()}
     return drawers.map(map_d_4)
-def fn_24():
+def active_id():
     return activeDrawerId
-def fn_name_3(name):
+def create_branch(name):
     return cabinetCreateFolder(name or "New Branch", "branch")
-def fn_25():
+def view_mode():
     return cabinetViewMode
-def fn_26():
+def storage_info():
     return {"overflow": lastPersistOverflow, "localBytes": stateDataBytes(drawers), "localSavedAt": localSavedAt}
-def fn_27():
+def flush_storage():
     try:
         if idbSaveTimer:
             clearTimeout(idbSaveTimer)
@@ -3694,4 +3693,4 @@ def fn_27():
         return idbSetState({"drawers": drawers, "activeId": activeDrawerId, "savedAt": Date.now()})
     except Exception as e:
         return Promise.reject(e)
-window.RadiiCabinet = {"_collab": {"drawer": fn_18, "id": fn_19, "path": fn_20, "goPath": fn_p, "set": fn_name, "fresh": fn_name_2, "switchTo": fn_id, "has": fn_id_2, "remove": fn_id_3}, "init": initCabinet, "render": renderDrawer, "files": fn_21, "name": fn_22, "addFiles": cabinetAddFiles, "removeFile": cabinetRemoveFile, "renameFile": cabinetRenameFile, "renameFolder": cabinetRenameFolder, "rename": cabinetRename, "fresh": cabinetFreshDrawer, "newDrawer": cabinetNewDrawer, "switchDrawer": cabinetSwitchDrawer, "deleteDrawer": cabinetDeleteDrawer, "drawers": fn_23, "activeId": fn_24, "serialize": cabinetSerializeDrawer, "parse": cabinetParseDrawer, "exportDrawer": cabinetExportDrawer, "exportZip": cabinetExportZip, "importDrawer": cabinetImportDrawer, "downloadFile": cabinetDownloadFile, "downloadFolder": cabinetDownloadFolder, "lightbox": openLightbox, "sound": playCabinetSound, "fmtSize": fmtSize, "createFolder": cabinetCreateFolder, "createBranch": fn_name_3, "branchClone": cabinetBranchClone, "setBranchColor": cabinetSetBranchColor, "renameFolder": cabinetRenameFolder, "createNode": cabinetCreateNode, "createConnector": cabinetCreateConnector, "linkFileToConnector": cabinetLinkFileToConnector, "linkFolder": cabinetLinkFolder, "mergeInto": cabinetMergeInto, "armPickMerge": armPickMerge, "unlinkFile": cabinetUnlinkFile, "bringLinkInside": cabinetBringLinkInside, "jumpToFile": cabinetJumpToFile, "addFilesToFolder": cabinetAddFilesToFolder, "removeFolder": cabinetRemoveFolder, "duplicateFolder": cabinetDuplicateFolder, "setFolderNote": cabinetSetFolderNote, "toggleFolderPower": cabinetToggleFolderPower, "exportFolder": cabinetExportFolder, "addFolderTag": cabinetAddFolderTag, "removeFolderTag": cabinetRemoveFolderTag, "moveFileToFolder": cabinetMoveFileToFolder, "moveFileToPath": cabinetMoveFileToPath, "reorderFile": cabinetReorderFile, "armPickInside": armPickInside, "armPickLink": armPickLink, "disarmPickInside": disarmPickInside, "viewMode": fn_25, "setViewMode": setCabinetViewMode, "moveFolderToFolder": cabinetMoveFolderToFolder, "moveFolderToPath": cabinetMoveFolderToPath, "groupFilesIntoFolder": cabinetGroupFilesIntoFolder, "navigateFolder": cabinetNavigateFolder, "currentFolder": getCurrentFolder, "storageInfo": fn_26, "flushStorage": fn_27}
+window.RadiiCabinet = {"_collab": {"drawer": drawer_2, "id": id_2, "path": path_2, "goPath": go_path, "set": set_2, "fresh": fresh_2, "switchTo": switch_to, "has": has_2, "remove": remove_2}, "init": initCabinet, "render": renderDrawer, "files": files_2, "name": name_2, "addFiles": cabinetAddFiles, "removeFile": cabinetRemoveFile, "renameFile": cabinetRenameFile, "renameFolder": cabinetRenameFolder, "rename": cabinetRename, "fresh": cabinetFreshDrawer, "newDrawer": cabinetNewDrawer, "switchDrawer": cabinetSwitchDrawer, "deleteDrawer": cabinetDeleteDrawer, "drawers": drawers_2, "activeId": active_id, "serialize": cabinetSerializeDrawer, "parse": cabinetParseDrawer, "exportDrawer": cabinetExportDrawer, "exportZip": cabinetExportZip, "importDrawer": cabinetImportDrawer, "downloadFile": cabinetDownloadFile, "downloadFolder": cabinetDownloadFolder, "lightbox": openLightbox, "sound": playCabinetSound, "fmtSize": fmtSize, "createFolder": cabinetCreateFolder, "createBranch": create_branch, "branchClone": cabinetBranchClone, "setBranchColor": cabinetSetBranchColor, "renameFolder": cabinetRenameFolder, "createNode": cabinetCreateNode, "createConnector": cabinetCreateConnector, "linkFileToConnector": cabinetLinkFileToConnector, "linkFolder": cabinetLinkFolder, "mergeInto": cabinetMergeInto, "armPickMerge": armPickMerge, "unlinkFile": cabinetUnlinkFile, "bringLinkInside": cabinetBringLinkInside, "jumpToFile": cabinetJumpToFile, "addFilesToFolder": cabinetAddFilesToFolder, "removeFolder": cabinetRemoveFolder, "duplicateFolder": cabinetDuplicateFolder, "setFolderNote": cabinetSetFolderNote, "toggleFolderPower": cabinetToggleFolderPower, "exportFolder": cabinetExportFolder, "addFolderTag": cabinetAddFolderTag, "removeFolderTag": cabinetRemoveFolderTag, "moveFileToFolder": cabinetMoveFileToFolder, "moveFileToPath": cabinetMoveFileToPath, "reorderFile": cabinetReorderFile, "armPickInside": armPickInside, "armPickLink": armPickLink, "disarmPickInside": disarmPickInside, "viewMode": view_mode, "setViewMode": setCabinetViewMode, "moveFolderToFolder": cabinetMoveFolderToFolder, "moveFolderToPath": cabinetMoveFolderToPath, "groupFilesIntoFolder": cabinetGroupFilesIntoFolder, "navigateFolder": cabinetNavigateFolder, "currentFolder": getCurrentFolder, "storageInfo": storage_info, "flushStorage": flush_storage}

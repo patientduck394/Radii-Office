@@ -3,14 +3,14 @@ function fn_root_e7yd(root) {
   'use strict';
   let SCALE, PAD, SEL, cache, placed, working, BOX, POS, style;
   if (!/Firefox\//.test(navigator.userAgent)) {
-    function fn() {
+    function prepare_2() {
       return Promise.resolve();
     }
-    function fn_2() {
+    function on_2() {
     }
-    function fn_3() {
+    function off_2() {
     }
-    root.KdPrintRaster = {prepare: fn, on: fn_2, off: fn_3, active: false};
+    root.KdPrintRaster = {prepare: prepare_2, on: on_2, off: off_2, active: false};
     return;
   }
   SCALE = 4;
@@ -109,9 +109,10 @@ function fn_root_e7yd(root) {
     function fn_resolve(resolve) {
       let img;
       img = new Image();
-      function fn_4() {
+      function onload_2() {
+        let c;
         try {
-          const c = document.createElement("canvas");
+          c = document.createElement("canvas");
           c.width = Math.round((W * SCALE));
           c.height = Math.round((H * SCALE));
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
@@ -123,11 +124,11 @@ function fn_root_e7yd(root) {
           }
         }
       }
-      img.onload = fn_4;
-      function fn_5() {
+      img.onload = onload_2;
+      function onerror_2() {
         resolve(null);
       }
-      img.onerror = fn_5;
+      img.onerror = onerror_2;
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
     return new Promise(fn_resolve);
@@ -236,10 +237,10 @@ function fn_root_e7yd(root) {
     placed.forEach(each_r);
     placed = [];
   }
-  function fn_6() {
+  function count_2() {
     return placed.length;
   }
-  root.KdPrintRaster = {prepare: prepare, on: on, off: off, active: true, count: fn_6};
+  root.KdPrintRaster = {prepare: prepare, on: on, off: off, active: true, count: count_2};
   window.addEventListener("afterprint", off);
 }
 fn_root_e7yd(window);

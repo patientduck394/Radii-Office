@@ -466,8 +466,8 @@
     }
   }
   document.addEventListener("keydown", on_keydown, true);
-  function fn_2() {
+  function mode_2() {
     return mode;
   }
-  window.PallyDraw = {start: startMode, stop: stop, mode: fn_2, brush: brush};
+  window.PallyDraw = {start: startMode, stop: stop, mode: mode_2, brush: brush};
 })();

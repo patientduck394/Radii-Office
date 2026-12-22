@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Pro: the Figma-style tools. Auto layout, same size, components with instances, color styles, an Inspect panel with copy-able CSS, and Send to Flowbin.
 # It sits on top of window.Palette (the data is plain: doc.pages[doc.cur].els). Uncopyright.
-use strict
 P = window.Palette
 if not P:
     return
@@ -359,7 +358,7 @@ def open(anchor, html, wire):
         var fit = fn_2
         fit()
         if window.ResizeObserver:
-            var ro = new ResizeObserver(fit)
+            var ro = ResizeObserver(fit)
             ro.observe(p)
         def later_5():
             js(r"""document.addEventListener('pointerdown', function h(e) { if (pop && !pop.contains(e.target) && !(e.target.closest && e.target.closest('#rail'))) { closePop(); } if (!pop) document.removeEventListener('pointerdown', h, true); }, true);""")
@@ -392,20 +391,20 @@ def btn_fn_a(a):
         def fn_k(k):
             return p.querySelector("[data-k=" + k + "] .on").dataset.v
         v = fn_k
-        def fn_3():
+        def onclick_2():
             autoLayout(v("dir"), +p.querySelector("#pg").value or 0, v("al"))
             closePop()
-        p.querySelector("#pgo").onclick = fn_3
-        def fn_4():
+        p.querySelector("#pgo").onclick = onclick_2
+        def onclick_3():
             same("w")
-        p.querySelector("#psw").onclick = fn_4
-        def fn_5():
+        p.querySelector("#psw").onclick = onclick_3
+        def onclick_4():
             same("h")
-        p.querySelector("#psh").onclick = fn_5
-        def fn_6():
+        p.querySelector("#psh").onclick = onclick_4
+        def onclick_5():
             tidy()
             closePop()
-        p.querySelector("#ptd").onclick = fn_6
+        p.querySelector("#ptd").onclick = onclick_5
     open(a, "<h5>Auto layout</h5><div class=\"pro-seg\" data-k=\"dir\"><button class=\"on\" data-v=\"row\">Row</button><button data-v=\"column\">Column</button></div><label>Gap <input type=\"number\" value=\"16\" min=\"0\" id=\"pg\"></label><div class=\"pro-seg\" data-k=\"al\"><button data-v=\"start\">Start</button><button class=\"on\" data-v=\"center\">Center</button><button data-v=\"end\">End</button></div><button class=\"pro-go\" id=\"pgo\">Apply</button><div class=\"pro-row\"><button id=\"psw\">Same width</button><button id=\"psh\">Same height</button><button id=\"ptd\">Tidy up</button></div>", open_fn_p)
 btn("auto", "Auto layout", btn_fn_a)
 def btn_fn_a_2(a):
@@ -414,21 +413,21 @@ def btn_fn_a_2(a):
     def map_k(k):
         return "<button data-c=\"" + k + "\"><i></i>" + c[k].name.replace(regex(r"<", "g"), "&lt;") + "<small>" + Math.round(c[k].w) + " x " + Math.round(c[k].h) + "</small></button>"
     def open_fn_p_2(p):
-        def fn_7():
+        def onclick_6():
             makeComponent()
             closePop()
-        p.querySelector("#pmk").onclick = fn_7
-        def fn_8():
+        p.querySelector("#pmk").onclick = onclick_6
+        def onclick_7():
             updateInstances()
             closePop()
-        p.querySelector("#pup").onclick = fn_8
+        p.querySelector("#pup").onclick = onclick_7
         def each_b(b):
-            def fn_9():
+            def onclick_8():
                 d = doc()
                 pgz = pg()
                 place(b.dataset.c, {"x": Math.round(pgz.w / 2 - comps()[b.dataset.c].w / 2), "y": Math.round(pgz.h / 2 - comps()[b.dataset.c].h / 2)})
                 closePop()
-            b.onclick = fn_9
+            b.onclick = onclick_8
         p.querySelectorAll("[data-c]").forEach(each_b)
     open(a, "<h5>Components</h5><div class=\"pro-row\"><button id=\"pmk\" class=\"pro-go\">Create from selection</button><button id=\"pup\">Update copies</button></div>" + ("<div class=\"pro-list\">" + ks.map(map_k).join("") + "</div>" if ks.length else "<p class=\"pro-none\">Pick things, then press Create. Every copy you add follows the main one when you press Update copies!</p>"), open_fn_p_2)
 btn("comp", "Components", btn_fn_a_2)
@@ -437,20 +436,20 @@ def btn_fn_a_3(a):
         def map_c(c, i):
             return "<button data-i=\"" + i + "\" title=\"" + c + "\" style=\"--c:" + c + "\"></button>"
         p.innerHTML = "<h5>Color styles</h5><div class=\"pro-sw\">" + styles().map(map_c).join("") + "<button class=\"add\" title=\"Save the picked color\">+</button></div><p class=\"pro-none\">Press a swatch to paint the picked things. Right-click a swatch to remove it!</p>"
-        def fn_10():
+        def onclick_9():
             if addStyleFromSel():
                 draw(p)
-        p.querySelector(".add").onclick = fn_10
+        p.querySelector(".add").onclick = onclick_9
         def each_b_2(b):
-            def fn_11():
+            def onclick_10():
                 applyStyle(styles()[+b.dataset.i])
-            b.onclick = fn_11
-            def fn_e(e):
+            b.onclick = onclick_10
+            def oncontextmenu_2(e):
                 e.preventDefault()
                 styles().splice(+b.dataset.i, 1)
                 P.commit()
                 draw(p)
-            b.oncontextmenu = fn_e
+            b.oncontextmenu = oncontextmenu_2
         p.querySelectorAll("[data-i]").forEach(each_b_2)
     open(a, "", draw)
 btn("style", "Styles", btn_fn_a_3)
@@ -461,25 +460,25 @@ def btn_fn_a_4(a):
         return
     css = cssOf(e)
     def open_fn_p_3(p):
-        def fn_12():
+        def onclick_11():
             def then_4():
                 toast("Copied the CSS!")
             def then_5():
                 toast("The browser did not allow copying!")
             (navigator.clipboard.writeText(css) if navigator.clipboard else Promise.reject()).then(then_4, then_5)
-        p.querySelector("#pcp").onclick = fn_12
+        p.querySelector("#pcp").onclick = onclick_11
     open(a, "<h5>Inspect <small>" + e.type + "</small></h5><pre>" + css.replace(regex(r"<", "g"), "&lt;") + "</pre><button class=\"pro-go\" id=\"pcp\">Copy CSS</button>", open_fn_p_3)
 btn("code", "Inspect", btn_fn_a_4)
 def btn_fn_a_5(a):
     def open_fn_p_4(p):
-        def fn_13():
+        def onclick_12():
             closePop()
             toFlowbin(False)
-        p.querySelector("#pf1").onclick = fn_13
-        def fn_14():
+        p.querySelector("#pf1").onclick = onclick_12
+        def onclick_13():
             closePop()
             toFlowbin(True)
-        p.querySelector("#pf2").onclick = fn_14
+        p.querySelector("#pf2").onclick = onclick_13
     open(a, "<h5>Flowbin</h5><p class=\"pro-none\">Put a picture of your design on a new Flowbin page, ready for notes, tasks and sharing!</p><div class=\"pro-row\"><button class=\"pro-go\" id=\"pf1\">This page</button><button id=\"pf2\">All pages</button></div>", open_fn_p_4)
 btn("flow", "Flowbin", btn_fn_a_5)
 host = $("work")

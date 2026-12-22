@@ -11,9 +11,10 @@ function tcEncode(text) {
   return btoa(bin);
 }
 function tcDecode(b64) {
+  let bin, bytes;
   try {
-    const bin = atob((b64 || ""));
-    const bytes = new Uint8Array(bin.length);
+    bin = atob((b64 || ""));
+    bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i += 1) {
       bytes[i] = bin.charCodeAt(i);
     }
@@ -61,7 +62,7 @@ function tcLocalInputValue(ms) {
   return (((((((d.getFullYear() + "-") + p((d.getMonth() + 1))) + "-") + p(d.getDate())) + "T") + p(d.getHours())) + ":") + p(d.getMinutes());
 }
 function tcRefreshChip(chip, now) {
-  let open, ready, count, t;
+  let open, ready, count, want, t;
   open = parseInt(chip.getAttribute("data-tc-open"), 10) || 0;
   ready = now >= open;
   count = chip.querySelector(".tc-chip-count");
@@ -72,7 +73,7 @@ function tcRefreshChip(chip, now) {
     chip.classList.remove("tc-ready");
   }
   if (count) {
-    const want = chip.classList.contains("tc-opened") ? "Opened!" : ((ready ? "Tap to open!" : tcLeftLabel((open - now))));
+    want = chip.classList.contains("tc-opened") ? "Opened!" : ((ready ? "Tap to open!" : tcLeftLabel((open - now))));
     if (count.textContent !== want) {
       count.textContent = want;
     }
@@ -117,7 +118,7 @@ function tcBuildChip(label, msg, openMs) {
   return chip;
 }
 function tcToggleChip(chip) {
-  let open, shown;
+  let open, shown, m;
   open = parseInt(chip.getAttribute("data-tc-open"), 10) || 0;
   if (Date.now() < open) {
     chip.classList.remove("tc-shake");
@@ -143,7 +144,7 @@ function tcToggleChip(chip) {
     shown.remove();
     chip.classList.remove("tc-opened");
   } else {
-    const m = document.createElement("span");
+    m = document.createElement("span");
     m.className = "tc-chip-msg";
     m.textContent = tcDecode(chip.getAttribute("data-tc-msg"));
     chip.appendChild(m);
@@ -199,7 +200,7 @@ function pmFormat(ms) {
   return (m + ":") + String(s).padStart(2, "0");
 }
 function pmRefreshChip(chip, now) {
-  let mins, end, count, ring;
+  let mins, end, count, ring, left;
   mins = parseFloat(chip.getAttribute("data-pm-min")) || 25;
   end = parseInt(chip.getAttribute("data-pm-end"), 10) || 0;
   count = chip.querySelector(".pm-chip-count");
@@ -220,7 +221,7 @@ function pmRefreshChip(chip, now) {
   }
   ring = chip.querySelector(".pm-chip-ring");
   if (ring) {
-    const left = (state === "run") ? (((end - now)) / ((mins * 60000))) : (((state === "done") ? 0 : 1));
+    left = (state === "run") ? (((end - now)) / ((mins * 60000))) : (((state === "done") ? 0 : 1));
     ring.style.setProperty("--pm-left", String(Math.max(0, Math.min(1, left))));
   }
   if (chip.getAttribute("data-pm-state") !== state) {
@@ -288,10 +289,10 @@ function pmBuildChip(label, mins) {
   return chip;
 }
 function pmToggle(chip) {
-  let state;
+  let state, mins;
   state = chip.getAttribute("data-pm-state");
   if (state === "idle") {
-    const mins = parseFloat(chip.getAttribute("data-pm-min")) || 25;
+    mins = parseFloat(chip.getAttribute("data-pm-min")) || 25;
     chip.setAttribute("data-pm-end", String((Date.now() + (mins * 60000))));
     try {
       if ((typeof playAeroClickSound) === "function") {
@@ -320,9 +321,10 @@ var dcSavedRange = null;
 var dcCount = 1;
 var dcSides = 20;
 function dcRandInt(n) {
+  let a, lim;
   try {
-    const a = new Uint32Array(1);
-    const lim = Math.floor((0x100000000 / n)) * n;
+    a = new Uint32Array(1);
+    lim = Math.floor((0x100000000 / n)) * n;
     do {
       crypto.getRandomValues(a);
     } while (a[0] >= lim);
@@ -407,9 +409,13 @@ function dcRollChip(chip) {
 }
 function fn_y1l3() {
   'use strict';
-  let $, cv, lastRange, SHEETS, hide, onOk, check, esc, field, ICON, TAGS, pills, SKILLS;
-  $ = (id) => document.getElementById(id);
-  cv = () => $("wysiwyg-canvas");
+  let lastRange, SHEETS, onOk, check, ICON, TAGS, SKILLS;
+  function $(id) {
+    return document.getElementById(id);
+  }
+  function cv() {
+    return $("wysiwyg-canvas");
+  }
   function click(f, v) {
     try {
       if ((typeof playAeroClickSound) === "function") {
@@ -434,9 +440,10 @@ function fn_y1l3() {
   }
   lastRange = null;
   function on_selectionchange() {
+    let sel, c;
     try {
-      const sel = window.getSelection();
-      const c = cv();
+      sel = window.getSelection();
+      c = cv();
       if ((sel.rangeCount && c) && c.contains(sel.anchorNode)) {
         lastRange = sel.getRangeAt(0).cloneRange();
       }
@@ -448,7 +455,7 @@ function fn_y1l3() {
   }
   document.addEventListener("selectionchange", on_selectionchange);
   function insertChip(chip) {
-    let c, range, sp;
+    let c, range, sp, caret, sel;
     c = cv();
     if (!c) {
       return;
@@ -466,10 +473,10 @@ function fn_y1l3() {
     sp = document.createTextNode(" ");
     chip.parentNode.insertBefore(sp, chip.nextSibling);
     try {
-      const caret = document.createRange();
+      caret = document.createRange();
       caret.setStart(sp, 1);
       caret.collapse(true);
-      const sel = window.getSelection();
+      sel = window.getSelection();
       sel.removeAllRanges();
       sel.addRange(caret);
       lastRange = caret.cloneRange();
@@ -505,7 +512,9 @@ function fn_y1l3() {
       }
     }
   }
-  hide = () => show(null);
+  function hide() {
+    return show(null);
+  }
   onOk = null;
   check = null;
   function form(title, okLabel, html, setup) {
@@ -534,16 +543,23 @@ function fn_y1l3() {
       setTimeout(later_4, 60);
     }
   }
-  esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[ch]));
-  field = (id, label, value, type) => ((("<label>" + esc(label)) + (((type === "area") ? (((("<textarea id=\"" + id) + "\">") + esc((value || ""))) + "</textarea>") : (((((("<input id=\"" + id) + "\" type=\"") + ((type || "text"))) + "\" value=\"") + esc((value || ""))) + "\" autocomplete=\"off\">")))) + "</label>");
+  function esc(s) {
+    function replace_ch(ch) {
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[ch];
+    }
+    return String(s).replace(/[&<>"]/g, replace_ch);
+  }
+  function field(id, label, value, type) {
+    return (("<label>" + esc(label)) + (((type === "area") ? (((("<textarea id=\"" + id) + "\">") + esc((value || ""))) + "</textarea>") : (((((("<input id=\"" + id) + "\" type=\"") + ((type || "text"))) + "\" value=\"") + esc((value || ""))) + "\" autocomplete=\"off\">")))) + "</label>";
+  }
   function textForm(title, label, value, make) {
     function form_fn_body(body) {
       let inp;
       inp = body.querySelector("#sl-f1");
-      function fn_2() {
+      function check_2() {
         $("sl-form-ok").disabled = !inp.value.trim();
       }
-      check = fn_2;
+      check = check_2;
       inp.addEventListener("input", check);
       function on_keydown(e) {
         if (e.key === "Enter") {
@@ -552,7 +568,10 @@ function fn_y1l3() {
         }
       }
       inp.addEventListener("keydown", on_keydown);
-      onOk = () => make(inp.value.trim());
+      function on_ok() {
+        return make(inp.value.trim());
+      }
+      onOk = on_ok;
     }
     form(title, "Insert", field("sl-f1", label, value), form_fn_body);
   }
@@ -567,28 +586,28 @@ function fn_y1l3() {
     }
     return s;
   }
-  function fn_3() {
-    function text_form_fn_v_2(v) {
+  function important_2() {
+    function text_form_fn_v(v) {
       let s;
       s = span("tag-important-chip");
       s.insertAdjacentHTML("afterbegin", ICON.important);
       s.appendChild(document.createTextNode(v));
       return s;
     }
-    return textForm("Important", "Important:", "", text_form_fn_v_2);
+    return textForm("Important", "Important:", "", text_form_fn_v);
   }
-  function fn_4() {
-    function text_form_fn_v_4(v) {
+  function idea_2() {
+    function text_form_fn_v_2(v) {
       let s;
       s = span("tag-idea-chip");
       s.insertAdjacentHTML("afterbegin", ICON.idea);
       s.appendChild(document.createTextNode(v));
       return s;
     }
-    return textForm("Idea", "Idea:", "", text_form_fn_v_4);
+    return textForm("Idea", "Idea:", "", text_form_fn_v_2);
   }
-  function fn_5() {
-    function text_form_fn_v_6(v) {
+  function checkbox_2() {
+    function text_form_fn_v_3(v) {
       let box, tick;
       box = span("tag-check-chip");
       box.setAttribute("contenteditable", "false");
@@ -600,12 +619,21 @@ function fn_y1l3() {
       box.lastChild.removeAttribute("spellcheck");
       return box;
     }
-    return textForm("Checkbox", "Checkbox label:", "Task", text_form_fn_v_6);
+    return textForm("Checkbox", "Checkbox label:", "Task", text_form_fn_v_3);
   }
-  function fn_6() {
-    function text_form_fn_v_8(v) {
+  function user_2() {
+    function text_form_fn_v_4(v) {
+      return span("tag-user-chip", ("@" + v));
+    }
+    return textForm("User tag", "Tag user:", "", text_form_fn_v_4);
+  }
+  function dropdown_2() {
+    function text_form_fn_v_5(v) {
       let opts, wrap, sel;
-      opts = v.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 20);
+      function map_s(s) {
+        return s.trim();
+      }
+      opts = v.split(",").map(map_s).filter(Boolean).slice(0, 20);
       if (!opts.length) {
         return null;
       }
@@ -613,111 +641,140 @@ function fn_y1l3() {
       wrap.setAttribute("contenteditable", "false");
       sel = document.createElement("select");
       sel.className = "tag-drop-select";
-      function each_o_2(o) {
+      function each_o(o) {
         let op;
         op = document.createElement("option");
         op.value = o;
         op.textContent = o;
         sel.appendChild(op);
       }
-      opts.forEach(each_o_2);
+      opts.forEach(each_o);
       wrap.appendChild(sel);
       return wrap;
     }
-    return textForm("Dropdown chip", "Options (comma-separated):", "To do, Doing, Done", text_form_fn_v_8);
+    return textForm("Dropdown chip", "Options (comma-separated):", "To do, Doing, Done", text_form_fn_v_5);
   }
-  function fn_7() {
+  function date_2() {
     hide();
     insertChip(span("tag-date-chip", new Date().toLocaleDateString()));
   }
-  function fn_8() {
-    function text_form_fn_v_10(v) {
+  function hashtag_2() {
+    function text_form_fn_v_6(v) {
       let t;
       t = v.replace(/^#+/, "");
       return t ? span("tag-hash-chip", ("#" + t)) : null;
     }
-    return textForm("Hashtag", "Hashtag:", "", text_form_fn_v_10);
+    return textForm("Hashtag", "Hashtag:", "", text_form_fn_v_6);
   }
-  TAGS = {important: fn_3, idea: fn_4, checkbox: fn_5, user: () => textForm("User tag", "Tag user:", "", (v) => span("tag-user-chip", ("@" + v))), dropdown: fn_6, date: fn_7, hashtag: fn_8, contact: () => textForm("Contact", "Contact info (name, phone, email...):", "", (v) => span("tag-contact-chip", v))};
-  pills = (attr, vals, cur, fmt) => (("<div class=\"sl-pills\">" + vals.map((v) => (((((((("<button type=\"button\" class=\"sl-pill" + (((v === cur) ? " active" : ""))) + "\" ") + attr) + "=\"") + v) + "\">") + ((fmt ? fmt(v) : v))) + "</button>")).join("")) + "</div>");
+  function contact_2() {
+    function text_form_fn_v_7(v) {
+      return span("tag-contact-chip", v);
+    }
+    return textForm("Contact", "Contact info (name, phone, email...):", "", text_form_fn_v_7);
+  }
+  TAGS = {important: important_2, idea: idea_2, checkbox: checkbox_2, user: user_2, dropdown: dropdown_2, date: date_2, hashtag: hashtag_2, contact: contact_2};
+  function pills(attr, vals, cur, fmt) {
+    function map_v(v) {
+      return ((((((("<button type=\"button\" class=\"sl-pill" + (((v === cur) ? " active" : ""))) + "\" ") + attr) + "=\"") + v) + "\">") + ((fmt ? fmt(v) : v))) + "</button>";
+    }
+    return ("<div class=\"sl-pills\">" + vals.map(map_v).join("")) + "</div>";
+  }
   function pickPills(body, attr, set) {
     function each_b(b) {
-      function on_click_2() {
-        body.querySelectorAll((("[" + attr) + "]")).forEach((x) => x.classList.toggle("active", (x === b)));
+      function on_click() {
+        function each_x(x) {
+          return x.classList.toggle("active", (x === b));
+        }
+        body.querySelectorAll((("[" + attr) + "]")).forEach(each_x);
         set(parseFloat(b.getAttribute(attr)));
       }
-      return b.addEventListener("click", on_click_2);
+      return b.addEventListener("click", on_click);
     }
     body.querySelectorAll((("[" + attr) + "]")).forEach(each_b);
   }
-  function fn_9() {
-    function form_fn_body_3(body) {
+  function dice_2() {
+    function pills_fn_v(v) {
+      return "d" + v;
+    }
+    function form_fn_body_2(body) {
       function prev() {
         body.querySelector("#sl-dc-prev").textContent = ((("Rolls " + dcCount) + "d") + dcSides) + "! Tap the chip to roll again!";
       }
-      function pick_pills_fn_v_3(v) {
+      function pick_pills_fn_v(v) {
         dcCount = v;
         prev();
       }
-      pickPills(body, "data-n", pick_pills_fn_v_3);
-      function pick_pills_fn_v_4(v) {
+      pickPills(body, "data-n", pick_pills_fn_v);
+      function pick_pills_fn_v_2(v) {
         dcSides = v;
         prev();
       }
-      pickPills(body, "data-s", pick_pills_fn_v_4);
+      pickPills(body, "data-s", pick_pills_fn_v_2);
       prev();
-      onOk = () => dcBuildChip(dcCount, dcSides);
+      function on_ok_2() {
+        return dcBuildChip(dcCount, dcSides);
+      }
+      onOk = on_ok_2;
     }
-    return form("Dice Roller", "Insert", (((("<label>How many dice" + pills("data-n", [1, 2, 3, 4, 5, 6], dcCount)) + "</label><label>Sides") + pills("data-s", [4, 6, 8, 10, 12, 20, 100], dcSides, (v) => ("d" + v))) + "</label><div class=\"sl-status\" id=\"sl-dc-prev\"></div>"), form_fn_body_3);
+    return form("Dice Roller", "Insert", (((("<label>How many dice" + pills("data-n", [1, 2, 3, 4, 5, 6], dcCount)) + "</label><label>Sides") + pills("data-s", [4, 6, 8, 10, 12, 20, 100], dcSides, pills_fn_v)) + "</label><div class=\"sl-status\" id=\"sl-dc-prev\"></div>"), form_fn_body_2);
   }
-  function fn_11() {
-    function form_fn_body_5(body) {
+  function timer_2() {
+    function form_fn_body_3(body) {
       let min;
       min = body.querySelector("#sl-pm-min");
-      function pick_pills_fn_v_6(v) {
+      function pick_pills_fn_v_3(v) {
         min.value = String(v);
         check();
       }
-      pickPills(body, "data-m", pick_pills_fn_v_6);
-      function fn_12() {
+      pickPills(body, "data-m", pick_pills_fn_v_3);
+      function check_3() {
         let v;
         v = parseFloat(min.value);
         $("sl-form-ok").disabled = !((isFinite(v) && (v > 0)));
       }
-      check = fn_12;
-      function on_input_2() {
-        body.querySelectorAll("[data-m]").forEach((x) => x.classList.toggle("active", (parseFloat(x.getAttribute("data-m")) === parseFloat(min.value))));
+      check = check_3;
+      function on_input() {
+        function each_x_2(x) {
+          return x.classList.toggle("active", (parseFloat(x.getAttribute("data-m")) === parseFloat(min.value)));
+        }
+        body.querySelectorAll("[data-m]").forEach(each_x_2);
         check();
       }
-      min.addEventListener("input", on_input_2);
-      onOk = () => pmBuildChip((body.querySelector("#sl-pm-label").value.trim() || "Focus"), Math.max(1, Math.min(180, (parseFloat(min.value) || 25))));
+      min.addEventListener("input", on_input);
+      function on_ok_3() {
+        return pmBuildChip((body.querySelector("#sl-pm-label").value.trim() || "Focus"), Math.max(1, Math.min(180, (parseFloat(min.value) || 25))));
+      }
+      onOk = on_ok_3;
     }
-    return form("Focus Timer", "Insert", ((((field("sl-pm-label", "Label", "Focus") + "<label>Minutes") + pills("data-m", [5, 10, 15, 25, 45, 60], 25)) + "</label>") + field("sl-pm-min", "Or type minutes (1 to 180)", "25", "number")), form_fn_body_5);
+    return form("Focus Timer", "Insert", ((((field("sl-pm-label", "Label", "Focus") + "<label>Minutes") + pills("data-m", [5, 10, 15, 25, 45, 60], 25)) + "</label>") + field("sl-pm-min", "Or type minutes (1 to 180)", "25", "number")), form_fn_body_3);
   }
-  function fn_14() {
-    function form_fn_body_7(body) {
+  function flashcard_2() {
+    function form_fn_body_4(body) {
       let f, b;
       f = body.querySelector("#sl-fl-front");
       b = body.querySelector("#sl-fl-back");
-      function fn_15() {
+      function check_4() {
         $("sl-form-ok").disabled = (!f.value.trim()) || (!b.value.trim());
       }
-      check = fn_15;
+      check = check_4;
       f.addEventListener("input", check);
       b.addEventListener("input", check);
-      onOk = () => flBuildChip(f.value.trim(), b.value.trim());
+      function on_ok_4() {
+        return flBuildChip(f.value.trim(), b.value.trim());
+      }
+      onOk = on_ok_4;
     }
-    return form("Flashcard", "Insert", (field("sl-fl-front", "Front (question)", "", "area") + field("sl-fl-back", "Back (answer)", "", "area")), form_fn_body_7);
+    return form("Flashcard", "Insert", (field("sl-fl-front", "Front (question)", "", "area") + field("sl-fl-back", "Back (answer)", "", "area")), form_fn_body_4);
   }
-  function fn_17() {
-    function form_fn_body_9(body) {
+  function capsule_2() {
+    function form_fn_body_5(body) {
       let msg, when, st;
       msg = body.querySelector("#sl-tc-msg");
       when = body.querySelector("#sl-tc-when");
       st = body.querySelector("#sl-tc-status");
       when.min = tcLocalInputValue((Date.now() + 60000));
-      function each_b_3(b) {
-        function on_click_6() {
+      function each_b_2(b) {
+        function on_click_2() {
           let d, a;
           d = new Date();
           a = b.getAttribute("data-add");
@@ -731,13 +788,16 @@ function fn_y1l3() {
             d.setFullYear((d.getFullYear() + 1));
           }
           when.value = tcLocalInputValue(d.getTime());
-          body.querySelectorAll("[data-add]").forEach((x) => x.classList.toggle("active", (x === b)));
+          function each_x_3(x) {
+            return x.classList.toggle("active", (x === b));
+          }
+          body.querySelectorAll("[data-add]").forEach(each_x_3);
           check();
         }
-        return b.addEventListener("click", on_click_6);
+        return b.addEventListener("click", on_click_2);
       }
-      body.querySelectorAll("[data-add]").forEach(each_b_3);
-      function fn_18() {
+      body.querySelectorAll("[data-add]").forEach(each_b_2);
+      function check_5() {
         let t, ok, bad;
         t = when.value ? new Date(when.value).getTime() : NaN;
         ok = false;
@@ -759,15 +819,18 @@ function fn_y1l3() {
         st.classList.toggle("bad", bad);
         $("sl-form-ok").disabled = !ok;
       }
-      check = fn_18;
+      check = check_5;
       msg.addEventListener("input", check);
       when.addEventListener("input", check);
       when.addEventListener("change", check);
-      onOk = () => tcBuildChip((body.querySelector("#sl-tc-label").value.trim() || "Time Capsule"), msg.value.trim(), new Date(when.value).getTime());
+      function on_ok_5() {
+        return tcBuildChip((body.querySelector("#sl-tc-label").value.trim() || "Time Capsule"), msg.value.trim(), new Date(when.value).getTime());
+      }
+      onOk = on_ok_5;
     }
-    return form("Time Capsule", "Seal it", (((field("sl-tc-label", "Label", "Time Capsule") + field("sl-tc-msg", "A message for the future", "", "area")) + field("sl-tc-when", "Opens on", tcLocalInputValue((Date.now() + (7 * 86400000))), "datetime-local")) + "<div class=\"sl-pills\"><button type=\"button\" class=\"sl-pill\" data-add=\"day\">+1 day</button><button type=\"button\" class=\"sl-pill active\" data-add=\"week\">+1 week</button><button type=\"button\" class=\"sl-pill\" data-add=\"month\">+1 month</button><button type=\"button\" class=\"sl-pill\" data-add=\"year\">+1 year</button></div><div class=\"sl-status\" id=\"sl-tc-status\"></div>"), form_fn_body_9);
+    return form("Time Capsule", "Seal it", (((field("sl-tc-label", "Label", "Time Capsule") + field("sl-tc-msg", "A message for the future", "", "area")) + field("sl-tc-when", "Opens on", tcLocalInputValue((Date.now() + (7 * 86400000))), "datetime-local")) + "<div class=\"sl-pills\"><button type=\"button\" class=\"sl-pill\" data-add=\"day\">+1 day</button><button type=\"button\" class=\"sl-pill active\" data-add=\"week\">+1 week</button><button type=\"button\" class=\"sl-pill\" data-add=\"month\">+1 month</button><button type=\"button\" class=\"sl-pill\" data-add=\"year\">+1 year</button></div><div class=\"sl-status\" id=\"sl-tc-status\"></div>"), form_fn_body_5);
   }
-  SKILLS = {dice: fn_9, timer: fn_11, flashcard: fn_14, capsule: fn_17};
+  SKILLS = {dice: dice_2, timer: timer_2, flashcard: flashcard_2, capsule: capsule_2};
   function toNewStyle() {
     try {
       localStorage.setItem("radii-mobile-style-bitbook", "new");
@@ -785,23 +848,32 @@ function fn_y1l3() {
     }
     tagsBtn = $("sl-tags-btn");
     skillsBtn = $("sl-skills-btn");
-    [tagsBtn, skillsBtn].forEach((b) => (b && b.addEventListener("mousedown", (e) => e.preventDefault())));
+    function each_b_3(b) {
+      function on_mousedown(e) {
+        return e.preventDefault();
+      }
+      return b && b.addEventListener("mousedown", on_mousedown);
+    }
+    [tagsBtn, skillsBtn].forEach(each_b_3);
     if (tagsBtn) {
-      function on_click_7() {
+      function on_click_3() {
         click(700);
         show(($("sl-tags-sheet").hidden ? "sl-tags-sheet" : null));
       }
-      tagsBtn.addEventListener("click", on_click_7);
+      tagsBtn.addEventListener("click", on_click_3);
     }
     if (skillsBtn) {
-      function on_click_8() {
+      function on_click_4() {
         click(700);
         show(($("sl-skills-sheet").hidden ? "sl-skills-sheet" : null));
       }
-      skillsBtn.addEventListener("click", on_click_8);
+      skillsBtn.addEventListener("click", on_click_4);
     }
     $("sl-shield").addEventListener("click", hide);
-    document.querySelectorAll(".sl-sheet .sl-x").forEach((x) => x.addEventListener("click", hide));
+    function each_x_4(x) {
+      return x.addEventListener("click", hide);
+    }
+    document.querySelectorAll(".sl-sheet .sl-x").forEach(each_x_4);
     $("sl-form-cancel").addEventListener("click", hide);
     function on_keydown_2(e) {
       if ((e.key === "Escape") && (!$("sl-shield").hidden)) {
@@ -810,18 +882,18 @@ function fn_y1l3() {
     }
     document.addEventListener("keydown", on_keydown_2);
     function each_b_4(b) {
-      function on_click_10() {
+      function on_click_5() {
         let f;
         f = TAGS[b.getAttribute("data-tag")];
         if (f) {
           f();
         }
       }
-      return b.addEventListener("click", on_click_10);
+      return b.addEventListener("click", on_click_5);
     }
     document.querySelectorAll("#sl-tags-sheet [data-tag]").forEach(each_b_4);
     function each_b_5(b) {
-      function on_click_12() {
+      function on_click_6() {
         let f;
         f = SKILLS[b.getAttribute("data-skill")];
         if (f) {
@@ -830,10 +902,10 @@ function fn_y1l3() {
           toNewStyle();
         }
       }
-      return b.addEventListener("click", on_click_12);
+      return b.addEventListener("click", on_click_6);
     }
     document.querySelectorAll("#sl-skills-sheet [data-skill]").forEach(each_b_5);
-    function on_click_13() {
+    function on_click_7() {
       let chip;
       if (this.disabled || (!onOk)) {
         return;
@@ -845,28 +917,29 @@ function fn_y1l3() {
       hide();
       insertChip(chip);
     }
-    $("sl-form-ok").addEventListener("click", on_click_13);
+    $("sl-form-ok").addEventListener("click", on_click_7);
     c = cv();
     if (!c) {
       return;
     }
     ACT = [[".fl-chip", flFlip], [".pm-chip", pmToggle], [".dc-chip", dcRollChip], [".tc-chip", tcToggleChip]];
     function chipAt(t) {
+      let el;
       for (let [sel, fn] of ACT) {
-        const el = (t && t.closest) ? t.closest(sel) : null;
+        el = (t && t.closest) ? t.closest(sel) : null;
         if (el && c.contains(el)) {
           return [el, fn];
         }
       }
       return null;
     }
-    function on_mousedown(e) {
+    function on_mousedown_2(e) {
       if (chipAt(e.target)) {
         e.preventDefault();
       }
     }
-    c.addEventListener("mousedown", on_mousedown);
-    function on_click_14(e) {
+    c.addEventListener("mousedown", on_mousedown_2);
+    function on_click_8(e) {
       let hit, box;
       hit = chipAt(e.target);
       if (hit) {
@@ -885,21 +958,21 @@ function fn_y1l3() {
         save();
       }
     }
-    c.addEventListener("click", on_click_14);
+    c.addEventListener("click", on_click_8);
     function on_change(e) {
       let s;
       s = e.target;
       if (((!s) || (!s.classList)) || (!s.classList.contains("tag-drop-select"))) {
         return;
       }
-      function each_o_3(o) {
+      function each_o_2(o) {
         if (o.selected) {
           o.setAttribute("selected", "");
         } else {
           o.removeAttribute("selected");
         }
       }
-      Array.from(s.options).forEach(each_o_3);
+      Array.from(s.options).forEach(each_o_2);
       save();
     }
     c.addEventListener("change", on_change);

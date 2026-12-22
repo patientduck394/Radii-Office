@@ -8,10 +8,11 @@ def fn_root_23wo(root):
     HOME = "https://radii-office.com"
     MAX = 500
     APPS = regex(r"^https:\/\/(www\.|phosphor\.|flowbin\.|onehub\.|tiv\.|pally\.)?radii-office\.com$", "")
-    cut = lambda s, n: String("" if s == None else s).slice(0, n)
+    def cut(s, n):
+        return String("" if s == None else s).slice(0, n)
     def read():
         try:
-            const v = JSON.parse(localStorage.getItem(KEY) or "[]")
+            v = JSON.parse(localStorage.getItem(KEY) or "[]")
             return v if Array.isArray(v) else []
         except Exception as e:
             return []
@@ -23,14 +24,18 @@ def fn_root_23wo(root):
         list = read()
         o = op or {}
         if o.do == "add":
-            const code = cut(o.item and o.item.code, 2000).trim()
+            code = cut(o.item and o.item.code, 2000).trim()
             if not code:
                 return list
-            if not list.some(lambda x: x.code == code):
+            def any_x(x):
+                return x.code == code
+            if not list.some(any_x):
                 list.unshift({"id": Date.now().toString(36) + Math.random().toString(36).slice(2, 6), "code": code, "name": cut(o.item.name, 80), "note": cut(o.item.note, 300), "added": Date.now()})
                 list = write(list.slice(0, MAX))
         elif o.do == "remove":
-            list = write(list.filter(lambda x: x.id != o.id and x.code != o.id))
+            def keep_x(x):
+                return x.id != o.id and x.code != o.id
+            list = write(list.filter(keep_x))
         elif o.do == "update":
             def each_x(x):
                 if x.id == o.id:
@@ -43,7 +48,7 @@ def fn_root_23wo(root):
         return list
     # ---------- the hidden page's side ----------
     if root.__LIBSHEET_HOME:
-        let parent = ""
+        parent = ""
         def on_message(e):
             d = e.data
             if not APPS.test(e.origin) or e.source != root.parent or not d or d.libsheet != 1:
@@ -66,18 +71,19 @@ def fn_root_23wo(root):
         return
     # ---------- the app's side ----------
     remote = location.origin != HOME and APPS.test(location.origin)
-    subs = new Set()
+    subs = Set()
     def tell(l):
-        def each_f_2(f):
+        def each_f(f):
             try:
                 f(l)
             except Exception as e:
+                # a closed view
                 pass
-        return subs.forEach(each_f_2)
+        return subs.forEach(each_f)
     frame = None
     ready = None
     seq = 0
-    waiting = new Map()
+    waiting = Map()
     def connect():
         if ready:
             return ready
@@ -91,7 +97,7 @@ def fn_root_23wo(root):
             def later():
                 frame.remove()
                 ready = None
-                no(new Error("I could not reach your notebook just now. Check your connection and try again!"))
+                no(Error("I could not reach your notebook just now. Check your connection and try again!"))
             timer = setTimeout(later, 8000)
             def on_message_2(e):
                 d = e.data
@@ -103,15 +109,15 @@ def fn_root_23wo(root):
                 elif d.changed:
                     tell(d.changed)
                 elif waiting.has(d.id):
-                    const w = waiting.get(d.id)
+                    w = waiting.get(d.id)
                     waiting.delete(d.id)
                     if d.error:
-                        w.no(new Error(d.error))
+                        w.no(Error(d.error))
                     else:
                         w.ok(d.list)
             addEventListener("message", on_message_2)
             document.body.appendChild(frame)
-        ready = new Promise(fn_ok)
+        ready = Promise(fn_ok)
         return ready
     async def run(op):
         if not remote:
@@ -126,9 +132,9 @@ def fn_root_23wo(root):
             frame.contentWindow.postMessage({"libsheet": 1, "id": id, "op": op}, HOME)
             def later_2():
                 if waiting.delete(id):
-                    no(new Error("Your notebook did not answer. Try again!"))
+                    no(Error("Your notebook did not answer. Try again!"))
             setTimeout(later_2, 8000)
-        const l = await new Promise(fn_ok_2)
+        const l = await Promise(fn_ok_2)
         if op and op.do:
             tell(l)
         return l
@@ -137,8 +143,18 @@ def fn_root_23wo(root):
             if e.key == KEY:
                 tell(read())
         addEventListener("storage", on_storage_2)
-    def fn_f(f):
+    def list_2():
+        return run(None)
+    def add_2(item):
+        return run({"do": "add", "item": item})
+    def remove_2(id):
+        return run({"do": "remove", "id": id})
+    def update_2(id, patch):
+        return run(Object.assign({"do": "update", "id": id}, patch))
+    def watch_2(f):
         subs.add(f)
-        return lambda: subs.delete(f)
-    root.LibSheet = {"list": lambda: run(None), "add": lambda item: run({"do": "add", "item": item}), "remove": lambda id: run({"do": "remove", "id": id}), "update": lambda id, patch: run(Object.assign({"do": "update", "id": id}, patch)), "watch": fn_f}
+        def fn():
+            return subs.delete(f)
+        return fn
+    root.LibSheet = {"list": list_2, "add": add_2, "remove": remove_2, "update": update_2, "watch": watch_2}
 fn_root_23wo(window if typeof(window) != "undefined" else globalThis)

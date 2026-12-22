@@ -18,17 +18,17 @@ function fn_8wyl() {
     return (((off || 0)) + n) + 1;
   }
   function lex(src, off) {
-    let tokens, lines, stack, depth, cont;
+    let tokens, lines, stack, depth, cont, line, lineNo, i, joining, ind, c, w, j, out, n, two, last;
     tokens = [];
     lines = String(src).replace(/\r\n?/g, "\n").split("\n");
     stack = [0];
     depth = 0;
     cont = false;
     for (let ln = 0; ln < lines.length; ln += 1) {
-      let line = lines[ln];
-      const lineNo = lineAt(off, ln);
-      let i = 0;
-      const joining = cont;
+      line = lines[ln];
+      lineNo = lineAt(off, ln);
+      i = 0;
+      joining = cont;
       cont = false;
       if (joining && /^\s*(#.*)?$/.test(line)) {
         cont = true;
@@ -38,7 +38,7 @@ function fn_8wyl() {
         if (/^\s*(#.*)?$/.test(line)) {
           continue;
         }
-        let ind = 0;
+        ind = 0;
         while ((i < line.length) && (((line[i] === " ") || (line[i] === "\t")))) {
           ind += (line[i] === "\t") ? 4 : 1;
           i += 1;
@@ -57,7 +57,7 @@ function fn_8wyl() {
         }
       }
       while (i < line.length) {
-        const c = line[i];
+        c = line[i];
         if ((c === " ") || (c === "\t")) {
           i += 1;
           continue;
@@ -79,7 +79,7 @@ function fn_8wyl() {
         }
         if (/[A-Za-z_]/.test(c)) {
           const m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(line.slice(i));
-          const w = m[0];
+          w = m[0];
           tokens.push((KEYWORDS[w] ? {t: "KW", v: w, line: lineNo} : {t: "NAME", v: w, line: lineNo}));
           i += w.length;
           continue;
@@ -90,11 +90,11 @@ function fn_8wyl() {
           continue;
         }
         if ((c === "\"") || (c === "'")) {
-          let j = i + 1;
-          let out = "";
+          j = i + 1;
+          out = "";
           while ((j < line.length) && (line[j] !== c)) {
             if ((line[j] === "\\") && ((j + 1) < line.length)) {
-              const n = line[(j + 1)];
+              n = line[(j + 1)];
               out += (n === "n") ? "\n" : (((n === "t") ? "\t" : n));
               j += 2;
             } else {
@@ -108,7 +108,7 @@ function fn_8wyl() {
           i = j + 1;
           continue;
         }
-        const two = line.slice(i, (i + 2));
+        two = line.slice(i, (i + 2));
         if ((((((((((((two === "~>") || (two === "<|")) || (two === "|>")) || (two === "**")) || (two === "==")) || (two === "!=")) || (two === "<=")) || (two === ">=")) || (two === "+=")) || (two === "-=")) || (two === "*=")) || (two === "/=")) {
           tokens.push({t: "OP", v: two, line: lineNo});
           i += 2;
@@ -128,7 +128,7 @@ function fn_8wyl() {
         fail(lineNo, (("I do not know what \"" + c) + "\" means here!"));
       }
       if (depth === 0) {
-        const last = tokens[(tokens.length - 1)];
+        last = tokens[(tokens.length - 1)];
         if (((last && (last.t === "OP")) && (last.v === "&")) && (last.line === lineNo)) {
           cont = true;
         } else {
@@ -144,16 +144,16 @@ function fn_8wyl() {
     return tokens;
   }
   function scanTo(src, i, stopAt) {
-    let depth;
+    let depth, c, q, m;
     depth = 0;
     for (; i < src.length; i += 1) {
-      const c = src[i];
+      c = src[i];
       if ((((c === "\"") && (src[(i + 1)] === ">")) && /\]\s*$/.test(src.slice(Math.max(0, (i - 40)), i)))) {
         i += 1;
         continue;
       }
       if ((c === "\"") || (c === "'")) {
-        const q = c;
+        q = c;
         i += 1;
         while (((i < src.length) && (src[i] !== q)) && (src[i] !== "\n")) {
           if (src[i] === "\\") {
@@ -170,7 +170,7 @@ function fn_8wyl() {
         continue;
       }
       if (((c === "h") && /^https?:\/\//.test(src.slice(i, (i + 8)))) && (!/\w/.test((src[(i - 1)] || " ")))) {
-        const m = /^https?:\/\/[^\s,)\]}]*/.exec(src.slice(i));
+        m = /^https?:\/\/[^\s,)\]}]*/.exec(src.slice(i));
         i += m[0].length - 1;
         continue;
       }
@@ -186,18 +186,18 @@ function fn_8wyl() {
     return -1;
   }
   function splitStatements(inner) {
-    let out, start, depth, i;
+    let out, start, depth, c, i, q, m;
     out = [];
     start = 0;
     depth = 0;
     for (let i = 0; i < inner.length; i += 1) {
-      const c = inner[i];
+      c = inner[i];
       if ((((c === "\"") && (inner[(i + 1)] === ">")) && /\]\s*$/.test(inner.slice(Math.max(0, (i - 40)), i)))) {
         i += 1;
         continue;
       }
       if ((c === "\"") || (c === "'")) {
-        const q = c;
+        q = c;
         i += 1;
         while (((i < inner.length) && (inner[i] !== q)) && (inner[i] !== "\n")) {
           if (inner[i] === "\\") {
@@ -214,7 +214,7 @@ function fn_8wyl() {
         continue;
       }
       if (((c === "h") && /^https?:\/\//.test(inner.slice(i, (i + 8)))) && (!/\w/.test((inner[(i - 1)] || " ")))) {
-        const m = /^https?:\/\/[^\s,)\]}]*/.exec(inner.slice(i));
+        m = /^https?:\/\/[^\s,)\]}]*/.exec(inner.slice(i));
         i += m[0].length - 1;
         continue;
       }
@@ -231,10 +231,10 @@ function fn_8wyl() {
     return out;
   }
   function inStringOrComment(text) {
-    let q, i;
+    let q, c, i;
     q = "";
     for (let i = 0; i < text.length; i += 1) {
-      const c = text[i];
+      c = text[i];
       if (q) {
         if (c === "\\") {
           i += 1;
@@ -252,7 +252,7 @@ function fn_8wyl() {
     return !(!q);
   }
   function preLam(src, ctx, off) {
-    let out, last, re;
+    let out, last, re, lineStart, before, close, inner, idx, nlIn;
     if (src.indexOf("lam") === (-1)) {
       return src;
     }
@@ -262,16 +262,16 @@ function fn_8wyl() {
     let m;
     while (m = re.exec(src)) {
       const open = (m.index + m[0].length) - 1;
-      const lineStart = src.lastIndexOf("\n", m.index) + 1;
-      const before = src.slice(lineStart, (m.index + m[1].length));
+      lineStart = src.lastIndexOf("\n", m.index) + 1;
+      before = src.slice(lineStart, (m.index + m[1].length));
       if (inStringOrComment(before)) {
         continue;
       }
-      const close = scanTo(src, (open + 1));
+      close = scanTo(src, (open + 1));
       if (close === (-1)) {
         continue;
       }
-      const inner = src.slice((open + 1), close);
+      inner = src.slice((open + 1), close);
       function fn_upto(upto) {
         return ((src.slice(0, upto).match(/\n/g) || [])).length;
       }
@@ -294,11 +294,11 @@ function fn_8wyl() {
         pieces.push(text);
       }
       splitStatements(inner).forEach(each_pc);
-      const idx = ctx.lams.length;
+      idx = ctx.lams.length;
       ctx.lams.push([]);
       ctx.lams[idx] = parse(pieces.join("\n"), ctx, lineMap);
-      const nlIn = ((inner.match(/\n/g) || [])).length;
-      out += (((src.slice(last, (m.index + m[1].length)) + "lam(") + idx) + new Array((nlIn + 1)).join("\n")) + ")";
+      nlIn = ((inner.match(/\n/g) || [])).length;
+      out += (((src.slice(last, (m.index + m[1].length)) + "lam(") + idx) + Array((nlIn + 1)).join("\n")) + ")";
       last = close + 1;
       re.lastIndex = close + 1;
     }
@@ -379,7 +379,7 @@ function fn_8wyl() {
       return body;
     }
     function statement() {
-      let t, line, nx;
+      let t, line, pairIn, from_, to, pairs, key, lib, pkgs, temp, params, pn, def_, arms, els, c, it, nx, v;
       t = peek();
       line = t.line;
       if (((((t.t === "NAME") && (t.v === "matc")) && (toks[(p + 1)].t === "NAME")) && (toks[(p + 2)].t === "OP")) && (toks[(p + 2)].v === "[")) {
@@ -397,13 +397,13 @@ function fn_8wyl() {
           expectOp("]");
           return {k: k, v: v};
         }
-        const pairIn = fn_2;
-        const from_ = pairIn();
+        pairIn = fn_2;
+        from_ = pairIn();
         if (!isOp("\">")) {
           fail(peek().line, "matc needs the mouse operator \"> between the old pair and the new one!");
         }
         p += 1;
-        const to = pairIn();
+        to = pairIn();
         expectNL();
         return {k: "matc", name: name, from: from_, to: to, line: line};
       }
@@ -412,7 +412,7 @@ function fn_8wyl() {
         const name = next().v;
         p += 1;
         expectOp("(");
-        const pairs = [];
+        pairs = [];
         while (!isOp(")")) {
           if (peek().t === "EOF") {
             fail(line, "This matcher is missing its closing )!");
@@ -421,7 +421,7 @@ function fn_8wyl() {
             p += 1;
             continue;
           }
-          const key = expr();
+          key = expr();
           if (!isOp("~>")) {
             fail(peek().line, "A matcher line reads: \"what to find\" ~> what it becomes!");
           }
@@ -434,11 +434,11 @@ function fn_8wyl() {
       }
       if ((((t.t === "NAME") && (t.v === "use")) && (toks[(p + 1)].t === "NAME")) && ((((((toks[(p + 2)].t === "NL") || (toks[(p + 2)].t === "EOF")) || (toks[(p + 2)].t === "DEDENT")) || (toks[(p + 2)].t === "NAME")) || ((toks[(p + 2)].t === "OP") && (toks[(p + 2)].v === ","))))) {
         p += 1;
-        const lib = next().v;
+        lib = next().v;
         if (["python", "sqlite", "lua"].indexOf(lib) < 0) {
           fail(line, (("I do not know the library \"" + lib) + "\" (try: use python, use sqlite or use lua)!"));
         }
-        const pkgs = [];
+        pkgs = [];
         while ((peek().t === "NAME") || isOp(",")) {
           if (isOp(",")) {
             p += 1;
@@ -452,7 +452,7 @@ function fn_8wyl() {
       if (t.t === "KW") {
         if (t.v === "var") {
           p += 1;
-          let temp = false;
+          temp = false;
           if (isKw("temp")) {
             p += 1;
             temp = true;
@@ -473,13 +473,13 @@ function fn_8wyl() {
             fail(n.line, "A function needs a name after fn!");
           }
           expectOp("(");
-          const params = [];
+          params = [];
           while (!isOp(")")) {
-            const pn = next();
+            pn = next();
             if (pn.t !== "NAME") {
               fail(pn.line, "A parameter needs a name!");
             }
-            let def_ = null;
+            def_ = null;
             if (isOp("=")) {
               p += 1;
               def_ = expr();
@@ -496,8 +496,8 @@ function fn_8wyl() {
         }
         if (t.v === "if") {
           p += 1;
-          const arms = [];
-          let els = null;
+          arms = [];
+          els = null;
           arms.push({c: expr(), body: block()});
           while (isKw("elif")) {
             p += 1;
@@ -511,7 +511,7 @@ function fn_8wyl() {
         }
         if (t.v === "while") {
           p += 1;
-          const c = expr();
+          c = expr();
           return {k: "while", c: c, body: block(), line: line};
         }
         if (t.v === "for") {
@@ -524,7 +524,7 @@ function fn_8wyl() {
             fail(peek().line, "A for loop reads: for item in something:");
           }
           p += 1;
-          const it = expr();
+          it = expr();
           return {k: "for", name: n.v, it: it, body: block(), line: line};
         }
         if (t.v === "return") {
@@ -549,7 +549,7 @@ function fn_8wyl() {
         if (((e.k !== "name") && (e.k !== "index")) && (e.k !== "member")) {
           fail(nx.line, "You can only put a value into a variable, a list slot or a map key!");
         }
-        const v = expr();
+        v = expr();
         expectNL();
         return {k: "assign", target: e, op: nx.v, e: v, line: line};
       }
@@ -560,35 +560,36 @@ function fn_8wyl() {
       return orExpr();
     }
     function orExpr() {
-      let l;
+      let l, line;
       l = andExpr();
       while (isKw("or")) {
-        const line = next().line;
+        line = next().line;
         l = {k: "bin", op: "or", l: l, r: andExpr(), line: line};
       }
       return l;
     }
     function andExpr() {
-      let l;
+      let l, line;
       l = notExpr();
       while (isKw("and")) {
-        const line = next().line;
+        line = next().line;
         l = {k: "bin", op: "and", l: l, r: notExpr(), line: line};
       }
       return l;
     }
     function notExpr() {
+      let line;
       if (isKw("not")) {
-        const line = next().line;
+        line = next().line;
         return {k: "not", e: notExpr(), line: line};
       }
       return cmp();
     }
     function cmp() {
-      let l;
+      let l, t;
       l = add();
       for (; ; ) {
-        const t = peek();
+        t = peek();
         if ((t.t === "OP") && (((((((t.v === "==") || (t.v === "!=")) || (t.v === "<")) || (t.v === ">")) || (t.v === "<=")) || (t.v === ">=")))) {
           p += 1;
           l = {k: "bin", op: t.v, l: l, r: add(), line: t.line};
@@ -602,10 +603,10 @@ function fn_8wyl() {
       return l;
     }
     function add() {
-      let l;
+      let l, t;
       l = mul();
       for (; ; ) {
-        const t = peek();
+        t = peek();
         if ((t.t === "OP") && ((((t.v === "+") || (t.v === "-")) || (t.v === "&")))) {
           p += 1;
           l = {k: "bin", op: t.v, l: l, r: mul(), line: t.line};
@@ -616,10 +617,10 @@ function fn_8wyl() {
       return l;
     }
     function mul() {
-      let l;
+      let l, t;
       l = unary();
       for (; ; ) {
-        const t = peek();
+        t = peek();
         if ((t.t === "OP") && ((((t.v === "*") || (t.v === "/")) || (t.v === "%")))) {
           p += 1;
           l = {k: "bin", op: t.v, l: l, r: unary(), line: t.line};
@@ -630,30 +631,31 @@ function fn_8wyl() {
       return l;
     }
     function unary() {
+      let line;
       if (isOp("-")) {
-        const line = next().line;
+        line = next().line;
         return {k: "neg", e: unary(), line: line};
       }
       return pow();
     }
     function pow() {
-      let l;
+      let l, line;
       l = postfix();
       if (isOp("**")) {
-        const line = next().line;
+        line = next().line;
         return {k: "bin", op: "**", l: l, r: unary(), line: line};
       }
       return l;
     }
     function postfix() {
-      let e;
+      let e, args, name, i, n;
       e = primary();
       for (; ; ) {
         if (isOp("(")) {
           const line = next().line;
-          const args = [];
+          args = [];
           while (!isOp(")")) {
-            let name = null;
+            name = null;
             if (((peek().t === "NAME") && (toks[(p + 1)].t === "OP")) && (toks[(p + 1)].v === "=")) {
               name = next().v;
               p += 1;
@@ -669,12 +671,12 @@ function fn_8wyl() {
           e = {k: "call", f: e, args: args, line: line};
         } else if (isOp("[")) {
           const line = next().line;
-          const i = expr();
+          i = expr();
           expectOp("]");
           e = {k: "index", e: e, i: i, line: line};
         } else if (isOp(".")) {
           const line = next().line;
-          const n = next();
+          n = next();
           if ((n.t !== "NAME") && (n.t !== "KW")) {
             fail(n.line, "A dot needs a name after it!");
           }
@@ -686,7 +688,7 @@ function fn_8wyl() {
       return e;
     }
     function primary() {
-      let t;
+      let t, e, depth, semi, comma, tk, startsElement, matrix, save, rows, kt;
       t = next();
       if (t.t === "NUM") {
         return {k: "lit", v: t.v, line: t.line};
@@ -712,7 +714,7 @@ function fn_8wyl() {
         }
       }
       if ((t.t === "OP") && (t.v === "(")) {
-        const e = expr();
+        e = expr();
         expectOp(")");
         return e;
       }
@@ -730,11 +732,11 @@ function fn_8wyl() {
         return {k: "vec", items: items, line: t.line};
       }
       if ((t.t === "OP") && (t.v === "[")) {
-        let depth = 0;
-        let semi = false;
-        let comma = false;
+        depth = 0;
+        semi = false;
+        comma = false;
         for (let q = p; q < toks.length; q += 1) {
-          const tk = toks[q];
+          tk = toks[q];
           if (tk.t === "OP") {
             if ((((tk.v === "(") || (tk.v === "[")) || (tk.v === "{")) || (tk.v === "<|")) {
               depth += 1;
@@ -760,10 +762,10 @@ function fn_8wyl() {
           x = peek();
           return ((((x.t === "NUM") || (x.t === "NAME")) || (x.t === "STR")) || ((x.t === "KW") && ((((x.v === "true") || (x.v === "false")) || (x.v === "null"))))) || ((x.t === "OP") && (((((x.v === "(") || (x.v === "[")) || (x.v === "-")) || (x.v === "<|"))));
         }
-        const startsElement = fn_3;
-        let matrix = semi;
+        startsElement = fn_3;
+        matrix = semi;
         if (((!semi) && (!comma)) && (!isOp("]"))) {
-          const save = p;
+          save = p;
           try {
             unary();
             if ((!isOp("]")) && startsElement()) {
@@ -778,7 +780,7 @@ function fn_8wyl() {
           p = save;
         }
         if (matrix) {
-          const rows = [[]];
+          rows = [[]];
           while (!isOp("]")) {
             if (isOp(";")) {
               p += 1;
@@ -815,7 +817,7 @@ function fn_8wyl() {
       if ((t.t === "OP") && (t.v === "{")) {
         const items = [];
         while (!isOp("}")) {
-          const kt = next();
+          kt = next();
           if ((kt.t !== "NAME") && (kt.t !== "STR")) {
             fail(kt.line, "A map key must be a name or text!");
           }
@@ -843,10 +845,10 @@ function fn_8wyl() {
     }
     return body;
   }
-  function fn_4() {
+  function to_string() {
     return "inherit";
   }
-  INHERIT = {__inherit: true, toString: fn_4};
+  INHERIT = {__inherit: true, toString: to_string};
   function Signal(kind, v) {
     this.kind = kind;
     this.v = v;
@@ -909,6 +911,7 @@ function fn_8wyl() {
     return list;
   }
   function revive(v) {
+    let o;
     if (Array.isArray(v)) {
       return v.map(revive);
     }
@@ -922,7 +925,7 @@ function fn_8wyl() {
         }
         return new BitMat(v.$mat.map(map_r));
       }
-      const o = {};
+      o = {};
       function each_k(k) {
         o[k] = revive(v[k]);
       }
@@ -935,7 +938,7 @@ function fn_8wyl() {
     return (m.r.length + "×") + ((m.r[0] ? m.r[0].length : 0));
   }
   function matMul(A, B, line) {
-    let n, k, m, out;
+    let n, k, m, out, row, t;
     n = A.r.length;
     k = A.r[0].length;
     m = B.r[0].length;
@@ -944,9 +947,9 @@ function fn_8wyl() {
     }
     out = [];
     for (let i = 0; i < n; i += 1) {
-      const row = [];
+      row = [];
       for (let j = 0; j < m; j += 1) {
-        let t = 0;
+        t = 0;
         for (let x = 0; x < k; x += 1) {
           t += A.r[i][x] * B.r[x][j];
         }
@@ -957,10 +960,10 @@ function fn_8wyl() {
     return new BitMat(out);
   }
   function transpose(M) {
-    let out;
+    let out, row;
     out = [];
     for (let j = 0; j < M.r[0].length; j += 1) {
-      const row = [];
+      row = [];
       for (let i = 0; i < M.r.length; i += 1) {
         row.push(M.r[i][j]);
       }
@@ -969,10 +972,10 @@ function fn_8wyl() {
     return new BitMat(out);
   }
   function identity(n) {
-    let out;
+    let out, row;
     out = [];
     for (let i = 0; i < n; i += 1) {
-      const row = [];
+      row = [];
       for (let j = 0; j < n; j += 1) {
         row.push(((i === j) ? 1 : 0));
       }
@@ -981,7 +984,7 @@ function fn_8wyl() {
     return new BitMat(out);
   }
   function det(M, line) {
-    let n, a, d;
+    let n, a, d, piv, t, f;
     if (M.r.length !== M.r[0].length) {
       fail(line, "Only square matrices have a determinant!");
     }
@@ -992,7 +995,7 @@ function fn_8wyl() {
     a = M.r.map(map_r_2);
     d = 1;
     for (let c = 0; c < n; c += 1) {
-      let piv = c;
+      piv = c;
       for (let i = c + 1; i < n; i += 1) {
         if (Math.abs(a[i][c]) > Math.abs(a[piv][c])) {
           piv = i;
@@ -1002,14 +1005,14 @@ function fn_8wyl() {
         return 0;
       }
       if (piv !== c) {
-        const t = a[piv];
+        t = a[piv];
         a[piv] = a[c];
         a[c] = t;
         d = -d;
       }
       d *= a[c][c];
       for (let i = c + 1; i < n; i += 1) {
-        const f = a[i][c] / a[c][c];
+        f = a[i][c] / a[c][c];
         for (let j = c; j < n; j += 1) {
           a[i][j] -= f * a[c][j];
         }
@@ -1018,7 +1021,7 @@ function fn_8wyl() {
     return d;
   }
   function inverse(M, line) {
-    let n, a;
+    let n, a, piv, t, d, f;
     if (M.r.length !== M.r[0].length) {
       fail(line, "Only square matrices can be inverted!");
     }
@@ -1028,7 +1031,7 @@ function fn_8wyl() {
     n = M.r.length;
     a = M.r.map(map_r_3);
     for (let c = 0; c < n; c += 1) {
-      let piv = c;
+      piv = c;
       for (let i = c + 1; i < n; i += 1) {
         if (Math.abs(a[i][c]) > Math.abs(a[piv][c])) {
           piv = i;
@@ -1037,16 +1040,16 @@ function fn_8wyl() {
       if (Math.abs(a[piv][c]) < 1e-12) {
         fail(line, "This matrix has no inverse (its determinant is 0)!");
       }
-      const t = a[piv];
+      t = a[piv];
       a[piv] = a[c];
       a[c] = t;
-      const d = a[c][c];
+      d = a[c][c];
       for (let j = 0; j < (2 * n); j += 1) {
         a[c][j] /= d;
       }
       for (let i = 0; i < n; i += 1) {
         if (i !== c) {
-          const f = a[i][c];
+          f = a[i][c];
           for (let j = 0; j < (2 * n); j += 1) {
             a[i][j] -= f * a[c][j];
           }
@@ -1140,19 +1143,19 @@ function fn_8wyl() {
       return new BitVec(out.r[0]);
     }
     if (isN(r) && ((isV(l) || isM(l)))) {
-      function fn_x(x) {
+      function __2(x) {
         return arith("+", x, r, line);
       }
-      function fn_x_2(x) {
+      function __3(x) {
         return arith("-", x, r, line);
       }
-      function fn_x_3(x) {
+      function __4(x) {
         return arith("*", x, r, line);
       }
-      function fn_x_4(x) {
+      function __5(x) {
         return arith("/", x, r, line);
       }
-      const f = {"+": fn_x, "-": fn_x_2, "*": fn_x_3, "/": fn_x_4}[op];
+      const f = {"+": __2, "-": __3, "*": __4, "/": __5}[op];
       if (f) {
         function map_row_4(row) {
           return row.map(f);
@@ -1174,16 +1177,16 @@ function fn_8wyl() {
       }
     }
     if (isN(l) && ((isV(r) || isM(r)))) {
-      function fn_x_5(x) {
+      function __6(x) {
         return arith("+", l, x, line);
       }
-      function fn_x_6(x) {
+      function __7(x) {
         return arith("-", l, x, line);
       }
-      function fn_x_7(x) {
+      function __8(x) {
         return arith("*", l, x, line);
       }
-      const f = {"+": fn_x_5, "-": fn_x_6, "*": fn_x_7}[op];
+      const f = {"+": __6, "-": __7, "*": __8}[op];
       if (f) {
         function map_row_5(row) {
           return row.map(f);
@@ -1197,7 +1200,7 @@ function fn_8wyl() {
     this.vars = Object.create(null);
     this.parent = parent || null;
   }
-  function fn_n(n) {
+  function find_2(n) {
     for (let s = this; s; s = s.parent) {
       if (n in s.vars) {
         return s;
@@ -1205,7 +1208,7 @@ function fn_8wyl() {
     }
     return null;
   }
-  Scope.prototype.find = fn_n;
+  Scope.prototype.find = find_2;
   function truthy(v) {
     return !(((((((v === false) || (v === null)) || (v === undefined)) || (v === 0)) || (v === "")) || (Array.isArray(v) && (!v.length))));
   }
@@ -1263,11 +1266,12 @@ function fn_8wyl() {
     this.lams = this.ast.lams || [];
     this.libs = [];
     function each_st(st) {
+      let l;
       if (st.k === "use") {
         function find_x(x) {
           return x.lib === st.lib;
         }
-        let l = this.libs.find(find_x);
+        l = this.libs.find(find_x);
         if (!l) {
           l = {lib: st.lib, pkgs: [], line: st.line};
           this.libs.push(l);
@@ -1294,13 +1298,13 @@ function fn_8wyl() {
     this.timers = [];
     installBuiltins(this);
   }
-  function fn_line(line) {
+  function tick_2(line) {
     if (((++this.steps)) > this.budget) {
       fail(line, "This program took too long without a break (an endless loop?)! I stopped it.");
     }
   }
-  Runtime.prototype.tick = fn_line;
-  function fn_scope(scope, name, line) {
+  Runtime.prototype.tick = tick_2;
+  function lookup_2(scope, name, line) {
     let s;
     s = scope.find(name);
     if (s) {
@@ -1308,8 +1312,9 @@ function fn_8wyl() {
     }
     fail(line, (("I do not know a \"" + name) + "\" (check the spelling, or create it with var)!"));
   }
-  Runtime.prototype.lookup = fn_scope;
-  function fn_e(e, scope) {
+  Runtime.prototype.lookup = lookup_2;
+  function eval_e(e, scope) {
+    let rows, v, i, n, ix;
     this.tick(e.line);
     switch (e.k) {
       case "lit":
@@ -1334,7 +1339,7 @@ function fn_8wyl() {
             }
             return numOnly(r.map(map_x_7, this), e.line, "A matrix");
           }
-          const rows = e.rows.map(map_r_6, this);
+          rows = e.rows.map(map_r_6, this);
           if ((!rows.length) || (!rows[0].length)) {
             fail(e.line, "A matrix needs at least one number!");
           }
@@ -1357,7 +1362,7 @@ function fn_8wyl() {
         }
       case "neg":
         {
-          const v = this.evalE(e.e, scope);
+          v = this.evalE(e.e, scope);
           if (v instanceof BitVec) {
             function map_x_8(x) {
               return -x;
@@ -1385,12 +1390,12 @@ function fn_8wyl() {
       case "index":
         {
           const o = this.evalE(e.e, scope);
-          const i = this.evalE(e.i, scope);
+          i = this.evalE(e.i, scope);
           if ((o instanceof BitVec) || (o instanceof BitMat)) {
             if ((typeof i) !== "number") {
               fail(e.line, "A position must be a number!");
             }
-            const n = (o instanceof BitVec) ? o.a.length : o.r.length;
+            n = (o instanceof BitVec) ? o.a.length : o.r.length;
             const k = (i < 0) ? (n + i) : i;
             if ((k < 0) || (k >= n)) {
               return null;
@@ -1413,7 +1418,7 @@ function fn_8wyl() {
         {
           const o = this.evalE(e.e, scope);
           if (o instanceof BitVec) {
-            const ix = {x: 0, y: 1, z: 2, w: 3}[e.name];
+            ix = {x: 0, y: 1, z: 2, w: 3}[e.name];
             if (ix !== undefined) {
               return (ix < o.a.length) ? o.a[ix] : null;
             }
@@ -1449,8 +1454,8 @@ function fn_8wyl() {
     }
     fail(e.line, "Unknown expression!");
   }
-  Runtime.prototype.evalE = fn_e;
-  function fn_e_2(e, scope) {
+  Runtime.prototype.evalE = eval_e;
+  function binary_2(e, scope) {
     let op;
     op = e.op;
     if (op === "and") {
@@ -1547,7 +1552,7 @@ function fn_8wyl() {
         fail(e.line, "You can only use in with lists, text and maps!");
     }
   }
-  Runtime.prototype.binary = fn_e_2;
+  Runtime.prototype.binary = binary_2;
   function show0(v) {
     return ((typeof v) === "string") ? v : show(v);
   }
@@ -1572,8 +1577,8 @@ function fn_8wyl() {
     }
     fail(e.line, "I can only compare two numbers or two pieces of text!");
   }
-  function fn_e_3(e, scope) {
-    let f, args, kw;
+  function call_e(e, scope) {
+    let f, args, kw, posIdx, posEx, ve;
     if (((((e.f.k === "name") && (e.f.name === "remvar")) && (e.args.length === 1)) && (e.args[0].e.k === "name")) && (!this.fns.remvar)) {
       const nm = e.args[0].e.name;
       const sc = scope.find(nm);
@@ -1613,11 +1618,11 @@ function fn_8wyl() {
         return x.name === "variable";
       }
       if (!e.args.some(any_x_2)) {
-        const posIdx = (e.f.name === "textbox") ? 1 : 0;
+        posIdx = (e.f.name === "textbox") ? 1 : 0;
         function keep_x(x) {
           return !x.name;
         }
-        const posEx = e.args.filter(keep_x)[posIdx];
+        posEx = e.args.filter(keep_x)[posIdx];
         if ((((posEx && (posEx.e.k === "name")) && scope.find(posEx.e.name)) && (!(scope.find(posEx.e.name).vars[posEx.e.name] instanceof BitFn))) && ((typeof scope.find(posEx.e.name).vars[posEx.e.name]) !== "function")) {
           args.splice(posIdx, 1);
           kw.variable = {bindName: posEx.e.name, bindScope: scope.find(posEx.e.name)};
@@ -1626,7 +1631,7 @@ function fn_8wyl() {
       function find_x_2(x) {
         return x.name === "variable";
       }
-      const ve = e.args.find(find_x_2);
+      ve = e.args.find(find_x_2);
       if (ve) {
         const nm = (ve.e.k === "name") ? ve.e.name : ((((typeof kw.variable) === "string") ? kw.variable : null));
         const sc = nm ? scope.find(nm) : null;
@@ -1638,8 +1643,9 @@ function fn_8wyl() {
     }
     return this.callFn(f, args, kw, e.line, e.f.name);
   }
-  Runtime.prototype.callE = fn_e_3;
-  function fn_f(f, args, kw, line, label) {
+  Runtime.prototype.callE = call_e;
+  function call_fn(f, args, kw, line, label) {
+    let sc, keepDepth;
     if ((typeof f) === "function") {
       try {
         return f.call(this, args, kw, line);
@@ -1654,8 +1660,8 @@ function fn_8wyl() {
       }
     }
     if (f instanceof BitFn) {
-      const sc = this.bindArgs(f, args, kw, line, label);
-      const keepDepth = this.depth;
+      sc = this.bindArgs(f, args, kw, line, label);
+      keepDepth = this.depth;
       this.depth = 0;
       try {
         this.execBlock(f.def.body, sc);
@@ -1674,11 +1680,12 @@ function fn_8wyl() {
     }
     fail(line, "That is not something you can call!");
   }
-  Runtime.prototype.callFn = fn_f;
-  function fn_f_2(f, args, kw, line, label) {
+  Runtime.prototype.callFn = call_fn;
+  function bind_args(f, args, kw, line, label) {
+    let sc, defs;
     {
-      const sc = new Scope(f.closure);
-      const defs = f.def.params;
+      sc = new Scope(f.closure);
+      defs = f.def.params;
       function each_pr(pr, i) {
         if (i < args.length) {
           sc.vars[pr.name] = args[i];
@@ -1697,14 +1704,15 @@ function fn_8wyl() {
       return sc;
     }
   }
-  Runtime.prototype.bindArgs = fn_f_2;
-  function fn_body(body, scope) {
+  Runtime.prototype.bindArgs = bind_args;
+  function exec_block(body, scope) {
     for (let i = 0; i < body.length; i += 1) {
       this.exec(body[i], scope);
     }
   }
-  Runtime.prototype.execBlock = fn_body;
-  function fn_s(s, scope) {
+  Runtime.prototype.execBlock = exec_block;
+  function exec_2(s, scope) {
+    let hs, sc, m, oldK, oldV, list;
     this.tick(s.line);
     switch (s.k) {
       case "var":
@@ -1718,7 +1726,7 @@ function fn_8wyl() {
             this.savedNames[s.name] = true;
           }
           if (s.temp) {
-            const hs = scope;
+            hs = scope;
             (hs.temps = hs.temps || {})[s.name] = true;
           }
           return;
@@ -1728,13 +1736,13 @@ function fn_8wyl() {
         return;
       case "matc":
         {
-          const sc = scope.find(s.name);
-          const m = sc ? sc.vars[s.name] : null;
+          sc = scope.find(s.name);
+          m = sc ? sc.vars[s.name] : null;
           if (!(m instanceof BitMatcher)) {
             fail(s.line, (((("\"" + s.name) + "\" is not a matcher (make one with: mat ") + s.name) + ": ( \"find\" ~> \"becomes\" ))!"));
           }
-          const oldK = this.evalE(s.from.k, scope);
-          const oldV = this.evalE(s.from.v, scope);
+          oldK = this.evalE(s.from.k, scope);
+          oldV = this.evalE(s.from.v, scope);
           function find_index_pr(pr) {
             return same(this.evalE(pr.k, m.scope), oldK) && same(this.evalE(pr.v, m.scope), oldV);
           }
@@ -1791,7 +1799,7 @@ function fn_8wyl() {
         }
       case "for":
         {
-          const list = this.loopList(s, scope);
+          list = this.loopList(s, scope);
           for (let i = 0; i < list.length; i += 1) {
             scope.vars[s.name] = list[i];
             try {
@@ -1822,14 +1830,14 @@ function fn_8wyl() {
     }
     fail(s.line, "Unknown statement!");
   }
-  Runtime.prototype.exec = fn_s;
-  function fn_s_2(s, v) {
+  Runtime.prototype.exec = exec_2;
+  function shown_2(s, v) {
     if ((((typeof v) === "string") && this.host.renderRT) && ((((s.e.k === "call") && (v.indexOf("⁣") !== (-1))) || ((s.e.k === "bin") && (s.e.op === "&"))))) {
       this.host.renderRT(v, null, this, s.line);
     }
   }
-  Runtime.prototype.shown = fn_s_2;
-  function fn_s_3(s, scope) {
+  Runtime.prototype.shown = shown_2;
+  function loop_list(s, scope) {
     let it, list;
     it = this.evalE(s.it, scope);
     function map_r_8(r) {
@@ -1841,14 +1849,15 @@ function fn_8wyl() {
     }
     return list;
   }
-  Runtime.prototype.loopList = fn_s_3;
-  function* fn_body_2(body, scope) {
+  Runtime.prototype.loopList = loop_list;
+  function* exec_block_g(body, scope) {
     for (let i = 0; i < body.length; i += 1) {
       yield* this.execG(body[i], scope);
     }
   }
-  Runtime.prototype.execBlockG = fn_body_2;
-  function* fn_s_4(s, scope) {
+  Runtime.prototype.execBlockG = exec_block_g;
+  function* exec_g(s, scope) {
+    let e, f, sec, list;
     function loop(g) {
       if ((g instanceof Signal) && (g.kind === "break")) {
         return "break";
@@ -1861,12 +1870,12 @@ function fn_8wyl() {
     switch (s.k) {
       case "expr":
         {
-          const e = s.e;
-          const f = (((e.k === "call") && (e.f.k === "name")) && scope.find(e.f.name)) ? scope.find(e.f.name).vars[e.f.name] : null;
+          e = s.e;
+          f = (((e.k === "call") && (e.f.k === "name")) && scope.find(e.f.name)) ? scope.find(e.f.name).vars[e.f.name] : null;
           if (f === this.waitFn) {
             this.tick(s.line);
             const a = this.argsOf(e, scope);
-            const sec = a.args.length ? a.args[0] : a.kw.seconds;
+            sec = a.args.length ? a.args[0] : a.kw.seconds;
             if (((typeof sec) !== "number") || (!(sec >= 0))) {
               fail(s.line, "wait needs a number of seconds (like wait(2) or wait(0.5))!");
             }
@@ -1915,7 +1924,7 @@ function fn_8wyl() {
       case "for":
         {
           this.tick(s.line);
-          const list = this.loopList(s, scope);
+          list = this.loopList(s, scope);
           for (let i = 0; i < list.length; i += 1) {
             scope.vars[s.name] = list[i];
             try {
@@ -1934,8 +1943,8 @@ function fn_8wyl() {
     }
     this.exec(s, scope);
   }
-  Runtime.prototype.execG = fn_s_4;
-  function fn_e_4(e, scope) {
+  Runtime.prototype.execG = exec_g;
+  function args_of(e, scope) {
     let args, kw;
     args = [];
     kw = {};
@@ -1956,8 +1965,8 @@ function fn_8wyl() {
     }
     return {args: args, kw: kw};
   }
-  Runtime.prototype.argsOf = fn_e_4;
-  function* fn_f_3(f, args, kw, line, label) {
+  Runtime.prototype.argsOf = args_of;
+  function* call_fn_g(f, args, kw, line, label) {
     let sc, keepDepth;
     if (!(f instanceof BitFn)) {
       return this.callFn(f, args, kw, line, label);
@@ -1980,8 +1989,8 @@ function fn_8wyl() {
     }
     return null;
   }
-  Runtime.prototype.callFnG = fn_f_3;
-  function fn_gen(gen, done, wrap) {
+  Runtime.prototype.callFnG = call_fn_g;
+  function drive_2(gen, done, wrap) {
     let rt;
     rt = this;
     function step() {
@@ -1994,10 +2003,10 @@ function fn_8wyl() {
       function fn_fn(fn) {
         fn();
       }
-      function fn_5() {
+      function fn_4() {
         r = gen.next();
       }
-      ((wrap || (fn_fn)))(fn_5);
+      ((wrap || (fn_fn)))(fn_4);
       if ((!r) || rt.halted) {
         return;
       }
@@ -2016,34 +2025,35 @@ function fn_8wyl() {
     }
     step();
   }
-  Runtime.prototype.drive = fn_gen;
-  function fn_6() {
+  Runtime.prototype.drive = drive_2;
+  function halt_2() {
     this.halted = true;
     this.timers.forEach(clearTimeout);
     this.timers = [];
   }
-  Runtime.prototype.halt = fn_6;
-  function fn_f_4(f, args, label, wrap) {
+  Runtime.prototype.halt = halt_2;
+  function go_2(f, args, label, wrap) {
+    let rt;
     if (!(f instanceof BitFn)) {
       return;
     }
     if (!this.waits) {
-      const rt = this;
+      rt = this;
       function fn_fn_2(fn) {
         fn();
       }
-      function fn_7() {
+      function fn_5() {
         rt.steps = 0;
         rt.callFn(f, (args || []), {}, 0, label);
       }
-      ((wrap || (fn_fn_2)))(fn_7);
+      ((wrap || (fn_fn_2)))(fn_5);
       return;
     }
     this.drive(this.callFnG(f, (args || []), {}, 0, label), null, wrap);
   }
-  Runtime.prototype.go = fn_f_4;
-  function fn_s_5(s, scope) {
-    let t, v, combine, o, key;
+  Runtime.prototype.go = go_2;
+  function assign_2(s, scope) {
+    let t, v, combine, sc, o, key, row;
     t = s.target;
     v = this.evalE(s.e, scope);
     function fn_cur(cur) {
@@ -2056,7 +2066,7 @@ function fn_8wyl() {
     }
     combine = (fn_cur).bind(this);
     if (t.k === "name") {
-      const sc = scope.find(t.name);
+      sc = scope.find(t.name);
       if (!sc) {
         fail(s.line, (("Create \"" + t.name) + "\" with var before changing it!"));
       }
@@ -2089,7 +2099,7 @@ function fn_8wyl() {
         fail(s.line, "That matrix row does not exist!");
       }
       const nv = combine(new BitVec(o.r[k]));
-      const row = (nv instanceof BitVec) ? nv.a : ((Array.isArray(nv) ? nv : null));
+      row = (nv instanceof BitVec) ? nv.a : ((Array.isArray(nv) ? nv : null));
       if ((!row) || (row.length !== o.r[0].length)) {
         fail(s.line, (("A row needs " + o.r[0].length) + " numbers!"));
       }
@@ -2111,25 +2121,25 @@ function fn_8wyl() {
       fail(s.line, "You can only set slots in lists and maps!");
     }
   }
-  Runtime.prototype.assign = fn_s_5;
-  function fn_8() {
+  Runtime.prototype.assign = assign_2;
+  function start_2() {
     this.savedNames = {};
     this.execBlock(this.ast, this.globals);
   }
-  Runtime.prototype.start = fn_8;
-  function fn_name(name) {
+  Runtime.prototype.start = start_2;
+  function has_2(name) {
     return this.fns[name] instanceof BitFn;
   }
-  Runtime.prototype.has = fn_name;
-  function fn_name_2(name, args) {
+  Runtime.prototype.has = has_2;
+  function call_2(name, args) {
     if (!this.has(name)) {
       return null;
     }
     this.steps = 0;
     return this.callFn(this.fns[name], (args || []), {}, 0, name);
   }
-  Runtime.prototype.call = fn_name_2;
-  function fn_9() {
+  Runtime.prototype.call = call_2;
+  function save_vars() {
     let out;
     out = {};
     function each_n_2(n) {
@@ -2150,7 +2160,7 @@ function fn_8wyl() {
     Object.keys((this.savedNames || {})).forEach(each_n_2, this);
     return out;
   }
-  Runtime.prototype.saveVars = fn_9;
+  Runtime.prototype.saveVars = save_vars;
   function installBuiltins(rt) {
     let g, host, AN_TYPES, AN_COLORS, FX, TINTS;
     g = rt.globals.vars;
@@ -2601,14 +2611,14 @@ function fn_8wyl() {
     def_("effect_shadow", def_fn_a_33);
     TINTS = {red: "#ff2222", orange: "#ff7f22", gold: "#ffb300", yellow: "#ffd122", lime: "#9be000", green: "#04db00", turquoise: "#00d6a8", teal: "#00a8a8", cyan: "#00cedb", blue: "#2277ff", purple: "#9b30ff", pink: "#ff2fa8", slate: "#7f8ea3", white: "#ffffff", black: "#000000", gray: "#888888", grey: "#888888", silver: "#c0c0c0", brown: "#8b5a2b", navy: "#10246b", magenta: "#ff00ff", violet: "#8a2be2", indigo: "#4b0082", maroon: "#800000", olive: "#808000", salmon: "#fa8072", coral: "#ff7f50", sky: "#38bdf8", mint: "#7dffc4", peach: "#ffb88c", lavender: "#b9a5ff"};
     function tintRGB(v, line) {
-      let s, m;
+      let s, m, h;
       s = ((typeof v) === "number") ? (AN_COLORS[(Math.round(v) - 1)] || "") : String(v).trim().toLowerCase();
       if (TINTS[s]) {
         s = TINTS[s];
       }
       m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(s);
       if (m) {
-        const h = (m[1].length === 3) ? m[1].replace(/./g, "$&$&") : m[1];
+        h = (m[1].length === 3) ? m[1].replace(/./g, "$&$&") : m[1];
         return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
       }
       m = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(s);
@@ -2702,6 +2712,7 @@ function fn_8wyl() {
     }
     def_("lam", def_fn_a_39);
     function plain(v, line, d) {
+      let o;
       if (d > 8) {
         fail(line, "That is nested too deeply to save!");
       }
@@ -2724,7 +2735,7 @@ function fn_8wyl() {
         return v.map(map_x_10);
       }
       if ((v && ((typeof v) === "object")) && (!(v instanceof BitFn))) {
-        const o = {};
+        o = {};
         function each_kk(kk) {
           o[kk] = plain(v[kk], line, (((d || 0)) + 1));
         }
@@ -2762,10 +2773,10 @@ function fn_8wyl() {
     }
     def_("ls_set", def_fn_a_40);
     function def_fn_a_41(a, k, line) {
-      let dflt;
+      let dflt, t;
       dflt = (a.length > 1) ? a[1] : (((k.default !== undefined) ? k.default : null));
       try {
-        const t = localStorage.getItem(lsKey(a[0], k, line));
+        t = localStorage.getItem(lsKey(a[0], k, line));
         return (t === null) ? dflt : revive(JSON.parse(t));
       } catch (__e10) {
         {
@@ -2793,12 +2804,12 @@ function fn_8wyl() {
     }
     def_("ls_remove", def_fn_a_42);
     function def_fn_a_43(a, k) {
-      let pre, out;
+      let pre, out, n;
       pre = k.shared ? "bitlang_ls:shared:" : (host.lsPrefix || "bitlang_ls:x:");
       out = [];
       try {
         for (let i = 0; i < localStorage.length; i += 1) {
-          const n = localStorage.key(i);
+          n = localStorage.key(i);
           if (n.indexOf(pre) === 0) {
             out.push(n.slice(pre.length));
           }
@@ -2812,10 +2823,10 @@ function fn_8wyl() {
     }
     def_("ls_keys", def_fn_a_43);
     function def_fn_a_44(a, k) {
-      let pre;
+      let pre, del_;
       pre = k.shared ? "bitlang_ls:shared:" : (host.lsPrefix || "bitlang_ls:x:");
       try {
-        const del_ = [];
+        del_ = [];
         for (let i = 0; i < localStorage.length; i += 1) {
           const n = localStorage.key(i);
           if (n.indexOf(pre) === 0) {
@@ -2886,7 +2897,7 @@ function fn_8wyl() {
         fl += extra;
       }
       try {
-        return new RegExp(ps, fl);
+        return RegExp(ps, fl);
       } catch (__e15) {
         {
           const e = __e15;
@@ -3074,10 +3085,10 @@ function fn_8wyl() {
         fail(line, "zeros needs sizes from 1 to 256!");
       }
       if (c === null) {
-        return new BitVec(new Array(r).fill(0));
+        return new BitVec(Array(r).fill(0));
       }
       function from_fn() {
-        return new Array(c).fill(0);
+        return Array(c).fill(0);
       }
       return new BitMat(Array.from({length: r}, from_fn));
     }
@@ -3158,6 +3169,7 @@ function fn_8wyl() {
       return String(v);
     }
     function toJs(v) {
+      let o;
       if (v instanceof BitVec) {
         return v.a.slice();
       }
@@ -3174,7 +3186,7 @@ function fn_8wyl() {
         return null;
       }
       if (v && ((typeof v) === "object")) {
-        const o = {};
+        o = {};
         function each_kk_3(kk) {
           o[kk] = toJs(v[kk]);
         }
@@ -3195,7 +3207,7 @@ function fn_8wyl() {
       return o;
     }
     function def_fn_a_69(a, k, line) {
-      let lib, py, raw, code;
+      let lib, py, raw, code, vars, r, js_, lines;
       lib = L("python", line);
       py = lib.py;
       raw = a.length ? a[0] : k.code;
@@ -3207,29 +3219,29 @@ function fn_8wyl() {
         fail(line, "That Python code is too long!");
       }
       try {
-        const vars = kwVars(k, ["code"]);
+        vars = kwVars(k, ["code"]);
         function each_n_8(n) {
           let v;
           v = vars[n];
           lib.ns.set(n, (((v !== null) && ((typeof v) === "object")) ? py.toPy(v) : v));
         }
         Object.keys(vars).forEach(each_n_8);
-        function fn_t(t) {
+        function batched_2(t) {
           if (host.print) {
             host.print(t);
           }
         }
-        py.setStdout({batched: fn_t});
-        function fn_t_2(t) {
+        py.setStdout({batched: batched_2});
+        function batched_3(t) {
           if (host.print) {
             host.print(t);
           }
         }
-        py.setStderr({batched: fn_t_2});
-        const r = py.runPython(code, {globals: lib.ns});
+        py.setStderr({batched: batched_3});
+        r = py.runPython(code, {globals: lib.ns});
         py.runPython("import sys\nsys.stdout.flush()\nsys.stderr.flush()");
         if ((r && ((typeof r) === "object")) && ((typeof r.toJs) === "function")) {
-          const js_ = r.toJs({dict_converter: Object.fromEntries, create_pyproxies: false});
+          js_ = r.toJs({dict_converter: Object.fromEntries, create_pyproxies: false});
           if (r.destroy) {
             r.destroy();
           }
@@ -3242,33 +3254,33 @@ function fn_8wyl() {
           if (e instanceof BitError) {
             throw e;
           }
-          const lines = String(((e && e.message) || e)).trim().split("\n");
+          lines = String(((e && e.message) || e)).trim().split("\n");
           fail(line, (("Python: " + ((lines[(lines.length - 1)] || "something went wrong"))) + "!"));
         }
       }
     }
     def_("python", def_fn_a_69);
     function def_fn_a_70(a, k, line) {
-      let lib, q, params;
+      let lib, q, params, st, rows, res, last;
       lib = L("sqlite", line);
       q = show0((a.length ? a[0] : k.query));
       params = (a.length > 1) ? a[1] : (((k.params !== undefined) ? k.params : null));
       try {
         if ((params !== null) && (params !== undefined)) {
-          const st = lib.db.prepare(q);
+          st = lib.db.prepare(q);
           st.bind(toJs((Array.isArray(params) ? params : [params])));
-          const rows = [];
+          rows = [];
           while (st.step()) {
             rows.push(fromJs(st.getAsObject()));
           }
           st.free();
           return (rows.length || /^\s*select/i.test(q)) ? rows : lib.db.getRowsModified();
         }
-        const res = lib.db.exec(q);
+        res = lib.db.exec(q);
         if (!res.length) {
           return lib.db.getRowsModified();
         }
-        const last = res[(res.length - 1)];
+        last = res[(res.length - 1)];
         function map_vals(vals) {
           let o;
           o = {};
@@ -3316,7 +3328,7 @@ function fn_8wyl() {
     }
     def_("sql_save", def_fn_a_71);
     function def_fn_a_72(a, k, line) {
-      let lib, t;
+      let lib, t, bin, bytes;
       lib = L("sqlite", line);
       t = null;
       try {
@@ -3330,8 +3342,8 @@ function fn_8wyl() {
         return false;
       }
       try {
-        const bin = atob(t);
-        const bytes = new Uint8Array(bin.length);
+        bin = atob(t);
+        bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i += 1) {
           bytes[i] = bin.charCodeAt(i);
         }
@@ -3347,7 +3359,7 @@ function fn_8wyl() {
     }
     def_("sql_load", def_fn_a_72);
     function def_fn_a_73(a, k, line) {
-      let lib, fg, lua, la, S, Ls, raw, top;
+      let lib, fg, lua, la, S, Ls, raw, top, vars, buf, st, ticks, v;
       lib = L("lua", line);
       fg = lib.fg;
       lua = fg.lua;
@@ -3361,12 +3373,12 @@ function fn_8wyl() {
       if (raw.length > 100000) {
         fail(line, "That Lua code is too long!");
       }
-      function fn_t_3(t) {
+      function out_2(t) {
         if (host.print) {
           host.print(t);
         }
       }
-      lib.out = fn_t_3;
+      lib.out = out_2;
       function pushLua(v, d) {
         if (((v === null) || (v === undefined)) || (d > 20)) {
           lua.lua_pushnil(Ls);
@@ -3395,7 +3407,7 @@ function fn_8wyl() {
         }
       }
       function readLua(idx, d) {
-        let t;
+        let t, abs, keys, vals, kt, isList, arr, o;
         t = lua.lua_type(Ls, idx);
         if ((t === lua.LUA_TNIL) || (t === lua.LUA_TNONE)) {
           return null;
@@ -3413,12 +3425,12 @@ function fn_8wyl() {
           if (d > 20) {
             return null;
           }
-          const abs = lua.lua_absindex(Ls, idx);
-          const keys = [];
-          const vals = [];
+          abs = lua.lua_absindex(Ls, idx);
+          keys = [];
+          vals = [];
           lua.lua_pushnil(Ls);
           while (lua.lua_next(Ls, abs) !== 0) {
-            const kt = lua.lua_type(Ls, (-2));
+            kt = lua.lua_type(Ls, (-2));
             keys.push(((kt === lua.LUA_TNUMBER) ? lua.lua_tonumber(Ls, (-2)) : (((kt === lua.LUA_TSTRING) ? lua.lua_tojsstring(Ls, (-2)) : null))));
             vals.push(readLua((-1), (d + 1)));
             lua.lua_pop(Ls, 1);
@@ -3430,16 +3442,16 @@ function fn_8wyl() {
           function all_kk(kk) {
             return ((((typeof kk) === "number") && (kk >= 1)) && (kk === Math.floor(kk))) && (kk <= keys.length);
           }
-          const isList = keys.every(all_kk);
+          isList = keys.every(all_kk);
           if (isList) {
-            const arr = new Array(keys.length);
+            arr = Array(keys.length);
             function each_kk_5(kk, i) {
               arr[(kk - 1)] = vals[i];
             }
             keys.forEach(each_kk_5);
             return arr;
           }
-          const o = {};
+          o = {};
           function each_kk_6(kk, i) {
             if (kk !== null) {
               o[String(kk)] = vals[i];
@@ -3455,14 +3467,14 @@ function fn_8wyl() {
       }
       top = lua.lua_gettop(Ls);
       try {
-        const vars = kwVars(k, ["code"]);
+        vars = kwVars(k, ["code"]);
         function each_n_9(n) {
           pushLua(vars[n], 0);
           lua.lua_setglobal(Ls, S(n));
         }
         Object.keys(vars).forEach(each_n_9);
-        let buf = S(("return " + raw));
-        let st = la.luaL_loadbufferx(Ls, buf, buf.length, S("=lua"), null);
+        buf = S(("return " + raw));
+        st = la.luaL_loadbufferx(Ls, buf, buf.length, S("=lua"), null);
         if (st !== lua.LUA_OK) {
           lua.lua_settop(Ls, top);
           buf = S(raw);
@@ -3473,7 +3485,7 @@ function fn_8wyl() {
           lua.lua_settop(Ls, top);
           fail(line, (("Lua: " + clean(msg)) + "!"));
         }
-        let ticks = 0;
+        ticks = 0;
         function lua_sethook_fn_L2(L2) {
           if (((++ticks)) > 3000) {
             la.luaL_error(L2, S("this Lua code took too long (an endless loop?), so it was stopped"));
@@ -3487,7 +3499,7 @@ function fn_8wyl() {
           lua.lua_settop(Ls, top);
           fail(line, (("Lua: " + clean(msg)) + "!"));
         }
-        const v = (lua.lua_gettop(Ls) > top) ? readLua((top + 1), 0) : null;
+        v = (lua.lua_gettop(Ls) > top) ? readLua((top + 1), 0) : null;
         lua.lua_settop(Ls, top);
         return v;
       } catch (__e21) {
@@ -3518,6 +3530,7 @@ function fn_8wyl() {
       return m.pairs.map(map_pr);
     }
     function matchOne(input, pairs) {
+      let keys, out, hit;
       for (let i = 0; i < pairs.length; i += 1) {
         if (same(input, pairs[i].k)) {
           return {hit: true, v: pairs[i].v};
@@ -3530,13 +3543,13 @@ function fn_8wyl() {
         function compare_x(x, y) {
           return y.k.length - x.k.length;
         }
-        const keys = pairs.filter(keep_pr).sort(compare_x);
+        keys = pairs.filter(keep_pr).sort(compare_x);
         if (!keys.length) {
           return {hit: false, v: input};
         }
-        let out = "";
+        out = "";
         let i = 0;
-        let hit = false;
+        hit = false;
         while (i < input.length) {
           function find_x_3(x) {
             return input.startsWith(x.k, i);
@@ -3614,7 +3627,7 @@ function fn_8wyl() {
   HL_EVENTS = ["onstart", "onkey", "onkeyup", "onend"];
   HL_RE = /(#[^\n]*)|(https?:\/\/[^\s"'\)\],]+)|((?<=\][ \t]*)">|~>)|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
   function highlight(code) {
-    let out, last, prevKw;
+    let out, last, prevKw, c, w;
     out = "";
     last = 0;
     prevKw = "";
@@ -3623,7 +3636,7 @@ function fn_8wyl() {
     while (m = HL_RE.exec(code)) {
       out += esc(code.slice(last, m.index));
       last = m.index + m[0].length;
-      let c = "";
+      c = "";
       if (m[1]) {
         c = "c";
       } else if (m[3]) {
@@ -3633,7 +3646,7 @@ function fn_8wyl() {
       } else if (m[5]) {
         c = "n";
       } else {
-        const w = m[6];
+        w = m[6];
         if (((KEYWORDS[w] || ((((w === "mat") || (w === "matc"))) && /^\s*(mat\s+\w+\s*:|matc\s+\w+\s*\[)/.test(code.slice(Math.max(0, (code.lastIndexOf("\n", m.index) + 1)))))) || ((w === "use") && /^\s*use\s+(python|sqlite|lua)\b/.test(code.slice(Math.max(0, (code.lastIndexOf("\n", m.index) + 1))))))) {
           c = "k";
         } else if (prevKw === "fn") {
@@ -3654,7 +3667,7 @@ function fn_8wyl() {
   }
   BB_LINE = 100000;
   function parseBBML(src) {
-    let root, stack, i, line, text, textLine;
+    let root, stack, i, line, text, textLine, c, end, startLine, m, top, nm, el, closed, an, val, q, d, j, bw;
     root = {name: "#root", kids: [], line: 1};
     stack = [root];
     i = 0;
@@ -3671,7 +3684,7 @@ function fn_8wyl() {
       throw new BitError(msg, (BB_LINE + ((ln || line))));
     }
     while (i < src.length) {
-      const c = src[i];
+      c = src[i];
       if ((c === "\\") && (((((src[(i + 1)] === "<") || (src[(i + 1)] === "{")) || (src[(i + 1)] === "}")) || (src[(i + 1)] === "\\")))) {
         if (!text) {
           textLine = line;
@@ -3682,20 +3695,20 @@ function fn_8wyl() {
       }
       if (src.startsWith("<!--", i)) {
         const e = src.indexOf("-->", (i + 4));
-        const end = (e < 0) ? src.length : (e + 3);
+        end = (e < 0) ? src.length : (e + 3);
         line += ((src.slice(i, end).match(/\n/g) || [])).length;
         i = end;
         continue;
       }
       if ((c === "<") && /[A-Za-z\/]/.test((src[(i + 1)] || ""))) {
         flush();
-        const startLine = line;
+        startLine = line;
         if (src[(i + 1)] === "/") {
-          const m = /^<\/([A-Za-z][\w-]*)\s*>/.exec(src.slice(i));
+          m = /^<\/([A-Za-z][\w-]*)\s*>/.exec(src.slice(i));
           if (!m) {
             bad("A closing tag should look like </line>!");
           }
-          const top = stack[(stack.length - 1)];
+          top = stack[(stack.length - 1)];
           if ((stack.length < 2) || (top.name !== m[1].toLowerCase())) {
             bad((((("</" + m[1]) + "> closes ") + (((stack.length < 2) ? "nothing" : (("the wrong tag (the open one is <" + top.name) + ">)")))) + "!"));
           }
@@ -3703,10 +3716,10 @@ function fn_8wyl() {
           i += m[0].length;
           continue;
         }
-        const nm = /^<([A-Za-z][\w-]*)/.exec(src.slice(i));
-        const el = {t: "el", name: nm[1].toLowerCase(), attrs: {}, kids: [], line: startLine};
+        nm = /^<([A-Za-z][\w-]*)/.exec(src.slice(i));
+        el = {t: "el", name: nm[1].toLowerCase(), attrs: {}, kids: [], line: startLine};
         i += nm[0].length;
-        let closed = false;
+        closed = false;
         for (; ; ) {
           while ((i < src.length) && /\s/.test(src[i])) {
             if (src[i] === "\n") {
@@ -3726,15 +3739,15 @@ function fn_8wyl() {
             i += 1;
             break;
           }
-          const an = /^[A-Za-z_][\w:-]*/.exec(src.slice(i));
+          an = /^[A-Za-z_][\w:-]*/.exec(src.slice(i));
           if (!an) {
             bad((("I do not understand this part of the <" + el.name) + "> tag!"), line);
           }
           i += an[0].length;
-          let val = true;
+          val = true;
           if (src[i] === "=") {
             i += 1;
-            const q = src[i];
+            q = src[i];
             if ((q === "\"") || (q === "'")) {
               const e = src.indexOf(q, (i + 1));
               if (e < 0) {
@@ -3744,8 +3757,8 @@ function fn_8wyl() {
               line += ((val.s.match(/\n/g) || [])).length;
               i = e + 1;
             } else if (q === "{") {
-              let d = 0;
-              let j = i;
+              d = 0;
+              j = i;
               for (; j < src.length; j += 1) {
                 if (src[j] === "{") {
                   d += 1;
@@ -3756,7 +3769,7 @@ function fn_8wyl() {
               val = {x: src.slice((i + 1), j)};
               i = j + 1;
             } else {
-              const bw = /^[^\s>]+/.exec(src.slice(i));
+              bw = /^[^\s>]+/.exec(src.slice(i));
               val = {s: (bw ? bw[0].replace(/\/$/, "") : "")};
               i += bw ? (bw[0].length - ((/\/$/.test(bw[0]) ? 1 : 0))) : 0;
             }
@@ -3788,7 +3801,7 @@ function fn_8wyl() {
     return ("\"" + String(t).replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/\n/g, "\\n")) + "\"";
   }
   function bbText(t) {
-    let parts, i, buf, x;
+    let parts, i, buf, d, j, ex, q, ch, x;
     parts = [];
     i = 0;
     buf = "";
@@ -3799,8 +3812,8 @@ function fn_8wyl() {
         continue;
       }
       if (t[i] === "{") {
-        let d = 0;
-        let j = i;
+        d = 0;
+        j = i;
         for (; j < t.length; j += 1) {
           if (t[j] === "{") {
             d += 1;
@@ -3816,10 +3829,10 @@ function fn_8wyl() {
           parts.push(bbStr(buf));
           buf = "";
         }
-        const ex = t.slice((i + 1), j);
-        let q = "";
+        ex = t.slice((i + 1), j);
+        q = "";
         for (let x = 0; x < ex.length; x += 1) {
-          const ch = ex[x];
+          ch = ex[x];
           if (q) {
             if (ch === "\\") {
               x += 1;
@@ -3867,8 +3880,9 @@ function fn_8wyl() {
     let parts;
     parts = [];
     function each_k_2(k, idx) {
+      let v;
       if (k.t === "text") {
-        let v = k.v.replace(/\s*\n\s*/g, " ");
+        v = k.v.replace(/\s*\n\s*/g, " ");
         if (idx === 0) {
           v = v.replace(/^\s+/, "");
         }
@@ -3887,6 +3901,7 @@ function fn_8wyl() {
     return parts.length ? parts.join(" & ") : "\"\"";
   }
   function bbElement(el) {
+    let ex, tr, trs, tn, ta, f, d, bt, v, args, val, ty, co, src, link, lb, open;
     function bad(msg) {
       throw new BitError(msg, (BB_LINE + el.line));
     }
@@ -3904,9 +3919,9 @@ function fn_8wyl() {
       case "effect":
       case "fx":
         {
-          let ex = content();
-          const tr = bbAttr(el, "transition", "num");
-          const trs = (tr !== null) ? (", transition=" + tr) : "";
+          ex = content();
+          tr = bbAttr(el, "transition", "num");
+          trs = (tr !== null) ? (", transition=" + tr) : "";
           function each_n_10(n) {
             const v = bbAttr(el, n, "num");
             if (v !== null) {
@@ -3914,12 +3929,12 @@ function fn_8wyl() {
             }
           }
           ["saturation", "brightness", "contrast", "grayscale", "sepia", "invert", "hue", "blur", "opacity", "size"].forEach(each_n_10);
-          const tn = bbAttr(el, "tint", "text");
+          tn = bbAttr(el, "tint", "text");
           if (tn !== null) {
-            const ta = bbAttr(el, "tintamount", "num");
+            ta = bbAttr(el, "tintamount", "num");
             ex = ((((("effect_tint(" + ex) + ", ") + tn) + (((ta !== null) ? (", " + ta) : ""))) + trs) + ")";
           }
-          const f = bbAttr(el, "filter", "text");
+          f = bbAttr(el, "filter", "text");
           if (f !== null) {
             ex = (((("effect(" + ex) + ", ") + f) + trs) + ")";
           }
@@ -3935,22 +3950,22 @@ function fn_8wyl() {
       case "btn":
       case "button":
         {
-          const d = bbAttr(el, "do", "code") || bbAttr(el, "onclick", "code");
+          d = bbAttr(el, "do", "code") || bbAttr(el, "onclick", "code");
           if (!d) {
             bad("<btn> needs do=\"the function to run\", like <btn do=\"start\">Start</btn>!");
           }
           const oh = bbAttr(el, "onhover", "text");
-          const bt = bbAttr(el, "transition", "num");
+          bt = bbAttr(el, "transition", "num");
           return ((((("btn(" + d) + ", ") + content()) + (((oh !== null) ? (", onhover=" + oh) : ""))) + ((((oh !== null) && (bt !== null)) ? (", transition=" + bt) : ""))) + ")";
         }
       case "textbox":
       case "counter":
         {
-          const v = bbAttr(el, "var", "code");
+          v = bbAttr(el, "var", "code");
           if ((v !== null) && (!/^[A-Za-z_]\w*$/.test(v))) {
             bad((("<" + el.name) + " var=\"...\"> needs the name of a variable!"));
           }
-          const args = [content()];
+          args = [content()];
           if (v) {
             args.push(("variable=" + v));
           }
@@ -3962,7 +3977,7 @@ function fn_8wyl() {
             }
           }
           ["min", "max"].forEach(each_n_11);
-          const val = bbAttr(el, "value", "text");
+          val = bbAttr(el, "value", "text");
           if (val !== null) {
             args.push(("value=" + val));
           }
@@ -3971,24 +3986,24 @@ function fn_8wyl() {
       case "annotate":
       case "mark":
         {
-          const ty = bbAttr(el, "type", "text") || "\"highlight\"";
-          const co = bbAttr(el, "color", "num");
+          ty = bbAttr(el, "type", "text") || "\"highlight\"";
+          co = bbAttr(el, "color", "num");
           return (((("skill(skill=\"annotate\", type=" + ty) + (((co !== null) ? (", color=" + co) : ""))) + ", content=") + content()) + ")";
         }
       case "beepbox":
       case "song":
         {
-          const src = (el.attrs.src || el.attrs.href) || el.attrs.get;
+          src = (el.attrs.src || el.attrs.href) || el.attrs.get;
           if (!src) {
             bad("<beepbox> needs src=\"the song link\"!");
           }
-          const link = (src.x !== undefined) ? (("(" + src.x) + ")") : bbStr(src.s);
-          const lb = bbAttr(el, "label", "text");
+          link = (src.x !== undefined) ? (("(" + src.x) + ")") : bbStr(src.s);
+          lb = bbAttr(el, "label", "text");
           return (("beepbox(" + link) + (((lb !== null) ? (", label=" + lb) : ""))) + ")";
         }
       default:
         {
-          let open = "<" + el.name;
+          open = "<" + el.name;
           function each_n_12(n) {
             let a;
             a = el.attrs[n];
@@ -4009,6 +4024,7 @@ function fn_8wyl() {
       map.push((BB_LINE + ln));
     }
     function each_k_3(k) {
+      let n, kh, ph;
       if (k.t === "text") {
         function each_ln(ln, j) {
           let t;
@@ -4022,13 +4038,13 @@ function fn_8wyl() {
         return;
       }
       if ((k.name === "line") || (k.name === "row")) {
-        const n = bbAttr(k, "n", "code") || bbAttr(k, "line", "code");
-        const kh = bbAttr(k, "onhover", "text");
+        n = bbAttr(k, "n", "code") || bbAttr(k, "line", "code");
+        kh = bbAttr(k, "onhover", "text");
         emit((((("renderRT(" + bbContent(k.kids)) + ((n ? (", line=" + n) : ""))) + (((kh !== null) ? (", onhover=" + kh) : ""))) + ")"), k.line);
         return;
       }
       if (k.name === "pt") {
-        const ph = bbAttr(k, "onhover", "text");
+        ph = bbAttr(k, "onhover", "text");
         emit(((("renderPT(" + bbContent(k.kids)) + (((ph !== null) ? (", onhover=" + ph) : ""))) + ")"), k.line);
         return;
       }
@@ -4038,7 +4054,7 @@ function fn_8wyl() {
     return {code: code.join("\n"), map: map};
   }
   function highlightBBML(src) {
-    let out, i;
+    let out, i, tag, c, an;
     out = "";
     i = 0;
     function plain(t) {
@@ -4055,13 +4071,13 @@ function fn_8wyl() {
         i = end;
         continue;
       }
-      const tag = /^<(\/?)([A-Za-z][\w-]*)/.exec(src.slice(i, (i + 64)));
+      tag = /^<(\/?)([A-Za-z][\w-]*)/.exec(src.slice(i, (i + 64)));
       if (tag) {
         plain(("<" + tag[1]));
         out += ("<span class=\"bl-t-tag\">" + esc(tag[2])) + "</span>";
         i += tag[0].length;
         while ((i < src.length) && (src[i] !== ">")) {
-          const c = src[i];
+          c = src[i];
           if ((c === "\"") || (c === "'")) {
             const e = src.indexOf(c, (i + 1));
             const end = (e < 0) ? src.length : (e + 1);
@@ -4083,7 +4099,7 @@ function fn_8wyl() {
             i = j + 1;
             continue;
           }
-          const an = /^[A-Za-z_][\w:-]*/.exec(src.slice(i));
+          an = /^[A-Za-z_][\w:-]*/.exec(src.slice(i));
           if (an) {
             out += ("<span class=\"bl-t-b\">" + esc(an[0])) + "</span>";
             i += an[0].length;
@@ -4147,10 +4163,11 @@ function fn_8wyl() {
   }
   audio = null;
   function beepNow(freq, ms) {
+    let o, g;
     try {
       audio = audio || new ((window.AudioContext || window.webkitAudioContext))();
-      const o = audio.createOscillator();
-      const g = audio.createGain();
+      o = audio.createOscillator();
+      g = audio.createGain();
       o.type = "square";
       o.frequency.value = Math.max(40, Math.min(4000, (Number(freq) || 440)));
       g.gain.value = 0.04;
@@ -4165,17 +4182,17 @@ function fn_8wyl() {
     }
   }
   function richText(html) {
-    let pkParts, k, d, kdOld, full, kd, result;
+    let pkParts, out, at, depth, end, c, k, d, kdOld, full, kd, w, hits, fenced, fmt, result;
     pkParts = [];
     if (((((((typeof html) === "string") && (html.indexOf(";;pk{") >= 0)) && window.PK) && window.PK.toKD) && window.kdDoc) && window.kdDoc.textToHtml) {
-      let out = "";
-      let at = 0;
+      out = "";
+      at = 0;
       let i;
       while ((i = html.indexOf(";;pk{", at)) >= 0) {
-        let depth = 0;
-        let end = -1;
+        depth = 0;
+        end = -1;
         for (let k = i + 4; k < html.length; k += 1) {
-          const c = html[k];
+          c = html[k];
           if (c === "\\") {
             k += 1;
             continue;
@@ -4213,12 +4230,12 @@ function fn_8wyl() {
       [].slice.call(n.attributes).forEach(each_a_3);
     }
     d.querySelectorAll("*").forEach(each_n_14);
-    function fn_t_4(t) {
+    function fn_t(t) {
       return t.replace(/=[A-Za-z]=(.+?)=[A-Za-z]=/g, "<mark>$1</mark>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
     }
-    kdOld = (window.RadiiCollab && window.RadiiCollab.kdRender) || (fn_t_4);
+    kdOld = (window.RadiiCollab && window.RadiiCollab.kdRender) || (fn_t);
     full = window.kdDoc && window.kdDoc.inlineHtml;
-    function fn_t_5(t) {
+    function fn_t_2(t) {
       let box, w2, left;
       box = d.createElement("span");
       box.innerHTML = full(t);
@@ -4242,15 +4259,15 @@ function fn_8wyl() {
       left.forEach(each_n_15);
       return box.innerHTML;
     }
-    kd = (!full) ? kdOld : (fn_t_5);
+    kd = (!full) ? kdOld : (fn_t_2);
     if (kd) {
-      const w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
-      const hits = [];
+      w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
+      hits = [];
       let t;
       while (t = w.nextNode()) {
         hits.push(t);
       }
-      let fenced = false;
+      fenced = false;
       function fn_text(text) {
         function map_part(part, i, all) {
           let ticks;
@@ -4262,7 +4279,7 @@ function fn_8wyl() {
         }
         return text.split("```").map(map_part).join("");
       }
-      const fmt = fn_text;
+      fmt = fn_text;
       function each_n_16(n) {
         let sp;
         if ((n.parentNode && n.parentNode.closest) && n.parentNode.closest(".bl-pt")) {
@@ -4280,14 +4297,14 @@ function fn_8wyl() {
     result = d.body.innerHTML;
     if (pkParts.length) {
       function replace_m0(m0, n) {
-        let src;
+        let src, h, box;
         src = pkParts[(+n)];
         if (src === undefined) {
           return "";
         }
         try {
-          let h = window.kdDoc.textToHtml(window.PK.toKD(src), {notes: {}});
-          const box = document.createElement("div");
+          h = window.kdDoc.textToHtml(window.PK.toKD(src), {notes: {}});
+          box = document.createElement("div");
           box.innerHTML = h;
           if (((box.children.length === 1) && /^(DIV|P)$/.test(box.firstElementChild.tagName)) && (!box.firstElementChild.className)) {
             h = box.firstElementChild.innerHTML;
@@ -4312,7 +4329,7 @@ function fn_8wyl() {
     if (!luaP) {
       function then_2() {
         if (!window.fengari) {
-          throw new Error("Lua did not load");
+          throw Error("Lua did not load");
         }
         return window.fengari;
       }
@@ -4363,11 +4380,11 @@ function fn_8wyl() {
       sc = document.createElement("script");
       sc.src = src;
       sc.onload = res;
-      function fn_10() {
+      function onerror_2() {
         sc.remove();
-        rej(new Error((("Could not load " + src) + " (are you online?)")));
+        rej(Error((("Could not load " + src) + " (are you online?)")));
       }
-      sc.onerror = fn_10;
+      sc.onerror = onerror_2;
       document.head.appendChild(sc);
     }
     return new Promise(fn_res);
@@ -4375,10 +4392,10 @@ function fn_8wyl() {
   function loadSQL() {
     if (!sqlP) {
       function then_3() {
-        function fn_f_5(f) {
+        function locate_file(f) {
           return SQLJS + f;
         }
-        return window.initSqlJs({locateFile: fn_f_5});
+        return window.initSqlJs({locateFile: locate_file});
       }
       function on_error_2(e) {
         sqlP = null;
@@ -4514,7 +4531,7 @@ function fn_8wyl() {
         if (l.lib === "python") {
           function then_ok(ok) {
             if (!ok) {
-              throw new Error("Python was not allowed, so the program did not start");
+              throw Error("Python was not allowed, so the program did not start");
             }
             note("Loading Python… (about 10 MB the first time)");
             function then_py_3(py) {
@@ -4535,7 +4552,7 @@ function fn_8wyl() {
   }
   current = null;
   function play(prog) {
-    let ta, cont, over, frag, prevEdit, swapped, liveViews, patched, noSave, out, st, mo, watch, swapTimer, lines, autoNext, autoMap, host;
+    let ta, cont, over, frag, prevEdit, swapped, liveViews, patched, noSave, out, st, mo, watch, swapTimer, lines, autoNext, autoMap, host, note;
     BitLang.lastChange = performance.now();
     if (current && (current !== prog)) {
       stop(current, true, "another program was started");
@@ -4583,7 +4600,7 @@ function fn_8wyl() {
     patched = false;
     if (cont !== document.body) {
       try {
-        function fn_11() {
+        function get_2() {
           let d;
           d = document.createElement("div");
           function call_fn_n(n) {
@@ -4598,11 +4615,11 @@ function fn_8wyl() {
           [].forEach.call(d.querySelectorAll(".bl-playing"), call_fn_x);
           return d.innerHTML;
         }
-        function fn_v(v) {
+        function set_2(v) {
           stop(prog, true, "the page replaced its own content");
           cont.innerHTML = v;
         }
-        Object.defineProperty(cont, "innerHTML", {configurable: true, get: fn_11, set: fn_v});
+        Object.defineProperty(cont, "innerHTML", {configurable: true, get: get_2, set: set_2});
         patched = true;
       } catch (__e30) {
         {
@@ -4617,9 +4634,9 @@ function fn_8wyl() {
     window.addEventListener("beforeunload", onHide);
     noSave = null;
     if ((typeof window.autoSaveCanvasContent) === "function") {
-      function fn_12() {
+      function no_save() {
       }
-      noSave = fn_12;
+      noSave = no_save;
       window.savedAutoSave = window.autoSaveCanvasContent;
       window.autoSaveCanvasContent = noSave;
     }
@@ -4633,12 +4650,12 @@ function fn_8wyl() {
     }
     mo = null;
     try {
-      function fn_13() {
+      function fn_6() {
         if ((live.get(prog) === st) && gone()) {
           stop(prog, true, goneWhy());
         }
       }
-      mo = new MutationObserver(fn_13);
+      mo = new MutationObserver(fn_6);
       mo.observe(cont, {childList: true});
     } catch (__e31) {
       {
@@ -4677,14 +4694,15 @@ function fn_8wyl() {
     prog.classList.add("bl-playing");
     lines = {};
     function lineEl(n) {
+      let d, after;
       if (!lines[n]) {
-        const d = document.createElement("div");
+        d = document.createElement("div");
         d.className = "bl-line";
         d.setAttribute("data-line", n);
         function call_fn_c(c) {
           return parseFloat(c.getAttribute("data-line")) > parseFloat(n);
         }
-        const after = [].find.call(out.children, call_fn_c);
+        after = [].find.call(out.children, call_fn_c);
         out.insertBefore(d, (after || null));
         lines[n] = d;
       }
@@ -4693,8 +4711,9 @@ function fn_8wyl() {
     autoNext = 1;
     autoMap = {};
     function resolveLine(ln, srcLine) {
+      let n;
       if ((ln !== null) && (ln !== undefined)) {
-        const n = parseFloat(ln);
+        n = parseFloat(ln);
         if ((!isNaN(n)) && (n >= autoNext)) {
           autoNext = Math.floor(n) + 1;
         }
@@ -4717,7 +4736,7 @@ function fn_8wyl() {
       l.textContent = (((err instanceof BitError) ? ((err.line ? ((((err.line > BB_LINE) ? ("BBML line " + ((err.line - BB_LINE))) : ("Line " + err.line))) + ": ") : "")) : "Oops: ")) + (((err && err.message) || err));
       halt();
     }
-    function fn_name_3(name, text) {
+    function export_file_2(name, text) {
       let blob, url, a;
       blob = new Blob([text], {type: "text/plain;charset=utf-8"});
       url = URL.createObjectURL(blob);
@@ -4733,7 +4752,7 @@ function fn_8wyl() {
       }
       setTimeout(later_4, 1000);
     }
-    function fn_cb(cb, accept) {
+    function import_file_2(cb, accept) {
       let inp;
       inp = document.createElement("input");
       inp.type = "file";
@@ -4751,24 +4770,24 @@ function fn_8wyl() {
           return;
         }
         fr = new FileReader();
-        function fn_14() {
+        function onload_2() {
           if (live.get(prog) !== st) {
             return;
           }
           st.rt.go(cb, [f.name, String(fr.result)].slice(0, ((cb instanceof BitFn) ? cb.def.params.length : 2)), "import", run);
         }
-        fr.onload = fn_14;
-        function fn_15() {
+        fr.onload = onload_2;
+        function onerror_3() {
           showError(new BitError("I could not read that file!", 0));
         }
-        fr.onerror = fn_15;
+        fr.onerror = onerror_3;
         fr.readAsText(f);
       }
       inp.addEventListener("change", on_change);
       document.body.appendChild(inp);
       inp.click();
     }
-    function fn_16() {
+    function clear_ink() {
       function each_n_18(n) {
         let el, inks;
         el = lines[n];
@@ -4787,19 +4806,20 @@ function fn_8wyl() {
       }
       Object.keys(lines).forEach(each_n_18);
     }
-    function fn_s_6(s) {
+    function print_2(s) {
       let d;
       d = lineEl(String(((autoNext++))));
       d.className = "bl-line bl-print";
       d.textContent = s;
     }
-    function fn_html(html, ln, rt, srcLine) {
+    function render_rt(html, ln, rt, srcLine) {
       let el, ae, hadFocus, fIdx, fS, fE, tokens, shown;
       ln = resolveLine(ln, srcLine);
       el = lineEl(ln);
       function expandAll() {
+        let before;
         for (let n = 0; n < 8; n += 1) {
-          const before = html;
+          before = html;
           function replace_m_2(m, i) {
             let sk;
             sk = rt.skills[(+i)];
@@ -4829,15 +4849,16 @@ function fn_8wyl() {
       }
       expandAll();
       function syncInputs(focusIdx, selS, selE) {
+        let again;
         function call_fn_inp(inp) {
-          let en, fresh, wrap;
+          let en, cur, fresh, wrap;
           en = rt.inputs[(+inp.getAttribute("data-bl-in"))];
           if (!en) {
             return;
           }
           let shown;
           if (en.sc) {
-            const cur = en.sc.vars[en.name];
+            cur = en.sc.vars[en.name];
             if ((cur === en.last) && ((typeof en.raw) === "string")) {
               shown = en.raw;
             } else {
@@ -4860,7 +4881,7 @@ function fn_8wyl() {
         }
         [].forEach.call(el.querySelectorAll("input[data-bl-in]"), call_fn_inp);
         if (focusIdx !== null) {
-          const again = el.querySelector((("input[data-bl-in=\"" + focusIdx) + "\"]"));
+          again = el.querySelector((("input[data-bl-in=\"" + focusIdx) + "\"]"));
           if (again) {
             again.focus();
             try {
@@ -4918,7 +4939,7 @@ function fn_8wyl() {
       }
       tokens.forEach(each_tk_2);
     }
-    host = {keys: st.keys, mouse: st.mouse, t0: st.t0, vars: loadVars(prog), lsPrefix: (("bitlang_ls:" + ((prog.getAttribute("data-bl-id") || "x"))) + ":"), exportFile: fn_name_3, importFile: fn_cb, clearInk: fn_16, print: fn_s_6, beep: beepNow, renderRT: fn_html};
+    host = {keys: st.keys, mouse: st.mouse, t0: st.t0, vars: loadVars(prog), lsPrefix: (("bitlang_ls:" + ((prog.getAttribute("data-bl-id") || "x"))) + ":"), exportFile: export_file_2, importFile: import_file_2, clearInk: clear_ink, print: print_2, beep: beepNow, renderRT: render_rt};
     function run(fn) {
       if (st.dead) {
         return;
@@ -5002,7 +5023,7 @@ function fn_8wyl() {
       return text.replace(/=[A-Za-z]=(.+?)=[A-Za-z]=/g, "$1").replace(/\*\*(.+?)\*\*/g, "$1").replace(/#[A-Za-z]#(.+?)#/g, "$1");
     }
     function onType(e, commit) {
-      let inp, en, raw;
+      let inp, en, raw, t, dot;
       inp = e.target;
       if (((!inp.getAttribute) || (inp.getAttribute("data-bl-in") === null)) || (!st.rt)) {
         return;
@@ -5014,9 +5035,9 @@ function fn_8wyl() {
       raw = inp.value.replace(/\u2063/g, "");
       let val;
       if (en.kind === "number") {
-        let t = raw.replace(/[^0-9.\-]/g, "");
+        t = raw.replace(/[^0-9.\-]/g, "");
         t = (((t.charAt(0) === "-") ? "-" : "")) + t.replace(/-/g, "");
-        const dot = t.indexOf(".");
+        dot = t.indexOf(".");
         if (dot !== (-1)) {
           t = t.slice(0, (dot + 1)) + t.slice((dot + 1)).replace(/\./g, "");
         }
@@ -5095,10 +5116,10 @@ function fn_8wyl() {
       }
     }
     function setup() {
-      let bbEl;
+      let bbEl, comp;
       bbEl = prog.querySelector(".bl-bbml");
       if (bbEl && bbEl.value.trim()) {
-        const comp = compileBBML(bbEl.value);
+        comp = compileBBML(bbEl.value);
         rt.execBlock(parse(comp.code, {lams: rt.lams}, comp.map), rt.globals);
       }
       if (rt.has("onclick")) {
@@ -5139,6 +5160,7 @@ function fn_8wyl() {
       frames();
     }
     function frames() {
+      let last, frame;
       if ((live.get(prog) !== st) || st.dead) {
         return;
       }
@@ -5148,7 +5170,7 @@ function fn_8wyl() {
       }
       swap();
       if (st.rt.has("onframe")) {
-        let last = performance.now();
+        last = performance.now();
         function fn_now(now) {
           let dt;
           if ((live.get(prog) !== st) || st.dead) {
@@ -5161,18 +5183,18 @@ function fn_8wyl() {
             st.raf = requestAnimationFrame(frame);
           }
         }
-        const frame = fn_now;
+        frame = fn_now;
         st.raf = requestAnimationFrame(frame);
       }
     }
     if (rt.libs.length) {
-      function fn_t_6(t) {
+      function fn_t_3(t) {
         let l;
         l = lineEl("lib");
         l.className = "bl-line bl-print";
         l.textContent = t;
       }
-      const note = fn_t_6;
+      note = fn_t_3;
       function then_got(got) {
         if (live.get(prog) !== st) {
           return;
@@ -5195,15 +5217,16 @@ function fn_8wyl() {
     }
   }
   function earlyNote(why, ms) {
+    let n;
     try {
-      console.warn((((("[BitLang] The program was stopped after " + Math.round(ms)) + " ms because ") + why) + "!"), new Error().stack);
+      console.warn((((("[BitLang] The program was stopped after " + Math.round(ms)) + " ms because ") + why) + "!"), Error().stack);
     } catch (__e39) {
       {
         const e = __e39;
       }
     }
     try {
-      const n = document.createElement("div");
+      n = document.createElement("div");
       n.className = "bl-whynote";
       n.setAttribute("role", "status");
       n.style.cssText = "position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#1c1c28;color:#fff;border:1px solid #f87171;border-radius:12px;padding:8px 14px;font:13px system-ui,sans-serif;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.4)";
@@ -5294,7 +5317,7 @@ function fn_8wyl() {
   }
   function codeKeys(ta) {
     function on_keydown_2(e) {
-      let v, a, z, lineStart, indentEnd;
+      let v, a, z, lineStart, indentEnd, cut, back, caret, cs, ce, to, anchor, s, before, ln, ind;
       e.stopPropagation();
       v = ta.value;
       a = ta.selectionStart;
@@ -5314,7 +5337,7 @@ function fn_8wyl() {
       }
       if ((e.key === "Tab") && e.shiftKey) {
         e.preventDefault();
-        const cut = Math.min(4, (indentEnd - lineStart)) && (((((indentEnd - lineStart)) % 4) || 4));
+        cut = Math.min(4, (indentEnd - lineStart)) && (((((indentEnd - lineStart)) % 4) || 4));
         if (cut) {
           ta.setRangeText("", lineStart, (lineStart + cut), "preserve");
           ta.setSelectionRange(Math.max(lineStart, (a - cut)), Math.max(lineStart, (z - cut)));
@@ -5334,14 +5357,14 @@ function fn_8wyl() {
         ta.setRangeText("", a, nextStop(a), "start");
         changed();
       } else if ((((((e.key === "ArrowLeft") || (e.key === "ArrowRight"))) && (!e.altKey)) && (!e.metaKey)) && (!e.ctrlKey)) {
-        const back = ta.selectionDirection === "backward";
-        const caret = e.shiftKey ? ((back ? a : z)) : (((e.key === "ArrowLeft") ? a : z));
+        back = ta.selectionDirection === "backward";
+        caret = e.shiftKey ? ((back ? a : z)) : (((e.key === "ArrowLeft") ? a : z));
         if ((!e.shiftKey) && (a !== z)) {
           return;
         }
-        const cs = v.lastIndexOf("\n", (caret - 1)) + 1;
-        const ce = cs + /^ */.exec(v.slice(cs))[0].length;
-        let to = null;
+        cs = v.lastIndexOf("\n", (caret - 1)) + 1;
+        ce = cs + /^ */.exec(v.slice(cs))[0].length;
+        to = null;
         if (((e.key === "ArrowLeft") && (caret > cs)) && (caret <= ce)) {
           const col = caret - cs;
           to = caret - (((col % 4) || 4));
@@ -5357,14 +5380,14 @@ function fn_8wyl() {
         if (!e.shiftKey) {
           ta.setSelectionRange(to, to);
         } else {
-          const anchor = back ? z : a;
+          anchor = back ? z : a;
           ta.setSelectionRange(Math.min(anchor, to), Math.max(anchor, to), ((to < anchor) ? "backward" : "forward"));
         }
       } else if (e.key === "Enter") {
-        const s = ta.selectionStart;
-        const before = ta.value.slice(0, s);
-        const ln = before.slice((before.lastIndexOf("\n") + 1));
-        const ind = /^\s*/.exec(ln)[0] + ((/:\s*$/.test(ln) ? "    " : ""));
+        s = ta.selectionStart;
+        before = ta.value.slice(0, s);
+        ln = before.slice((before.lastIndexOf("\n") + 1));
+        ind = /^\s*/.exec(ln)[0] + ((/:\s*$/.test(ln) ? "    " : ""));
         e.preventDefault();
         ta.setRangeText(("\n" + ind), s, ta.selectionEnd, "end");
         ta.dispatchEvent(new Event("input", {bubbles: true}));
@@ -5381,13 +5404,15 @@ function fn_8wyl() {
   }
   CODE_THEMES = [["monokai", "Monokai"], ["poolside", "Poolside"], ["poolside-light", "Poolside Light"]];
   function openDraw(prog, done) {
-    let cont, cs, pad, w, h, back, page;
+    let cont, cs, w, h, back, page;
     if (!window.AnnotateInk) {
       return;
     }
     cont = prog.closest("#wysiwyg-canvas, #wysiwyg-page, .page-paper, [data-bl-host]") || document.body;
     cs = getComputedStyle(cont);
-    pad = (k) => (parseFloat(cs[k]) || 0);
+    function pad(k) {
+      return parseFloat(cs[k]) || 0;
+    }
     w = Math.max(240, ((((cont.clientWidth || 800)) - pad("paddingLeft")) - pad("paddingRight")));
     h = Math.max(240, ((((cont.clientHeight || 600)) - pad("paddingTop")) - pad("paddingBottom")));
     back = document.createElement("div");
@@ -5395,7 +5420,7 @@ function fn_8wyl() {
     back.innerHTML = (((("<div class=\"bl-draw-head\"><b>✏️ Draw</b><span>A blank page the size of your note’s page! Draw with the inks below, then press <b>Done</b> to put the drawing into your code!</span></div>" + "<div class=\"bl-draw-page\" style=\"width:") + w) + "px;height:") + h) + "px\"></div>";
     document.body.appendChild(back);
     page = back.querySelector(".bl-draw-page");
-    function fn_17() {
+    function on_stop() {
       let layer, list;
       layer = page.querySelector("svg.an-ink-layer");
       list = layer ? window.AnnotateInk.strokesOf(layer) : [];
@@ -5407,10 +5432,10 @@ function fn_8wyl() {
         done((("@@ink=\"strokes='" + list.map(map_k_2).join("|")) + "'\""));
       }
     }
-    window.AnnotateInk.start(page, {onStop: fn_17});
+    window.AnnotateInk.start(page, {onStop: on_stop});
   }
   function openEditor(prog) {
-    let ta, back, name, code, bbTa, bufs, mode, hlEl;
+    let ta, back, db, name, code, bbTa, bufs, mode, hlEl;
     stop(prog, true);
     ta = prog.querySelector(".bl-code");
     back = document.createElement("div");
@@ -5418,7 +5443,7 @@ function fn_8wyl() {
     back.innerHTML = ("<div class=\"bl-edit-dlg\" role=\"dialog\" aria-label=\"Edit program\"><div class=\"bl-docs-head\"><b>Edit program</b><button type=\"button\" class=\"bl-docs-x\" title=\"Close\">✕</button></div>" + "<div class=\"bl-edit-body\"><label class=\"bl-edit-lbl\">Name<input class=\"bl-edit-name\" type=\"text\" maxlength=\"40\" spellcheck=\"false\"></label><div class=\"bl-edit-lbl\">Code<span class=\"bl-seg\" role=\"tablist\" aria-label=\"Code language\"><button type=\"button\" class=\"bl-seg-b on\" data-mode=\"bitlang\" role=\"tab\" aria-selected=\"true\">BitLang</button><button type=\"button\" class=\"bl-seg-b\" data-mode=\"bbml\" role=\"tab\" aria-selected=\"false\">BBML</button></span><span class=\"bl-edit-wrap\"><pre class=\"bl-hl\" aria-hidden=\"true\"></pre><textarea class=\"bl-edit-code\" spellcheck=\"false\" autocomplete=\"off\" autocapitalize=\"off\"></textarea></span><span class=\"bl-seg-note\" hidden>BBML sets up the page before <b>onstart</b> runs: <code>&lt;line&gt;</code>, <code>&lt;btn do=\"fn\"&gt;</code>, <code>&lt;textbox var=\"x\"&gt;</code>, <code>{expressions}</code>… (see the Guide)</span></div></div>") + "<div class=\"bl-edit-foot\"><button type=\"button\" class=\"bl-btn bl-docs\" data-a=\"docs\" title=\"BitLang guide\">? Guide</button><button type=\"button\" class=\"bl-btn bl-draw\" data-a=\"draw\" title=\"Draw on a blank page the size of this note: Done puts the drawing into your code\">✏️ Draw</button><span class=\"bl-sp\"></span><label class=\"bl-theme\">Theme <select class=\"bl-theme-sel\" aria-label=\"Code theme\"></select></label><button type=\"button\" class=\"bl-btn bl-cancel\" data-a=\"cancel\">Cancel</button><button type=\"button\" class=\"bl-btn\" data-a=\"save\">Save</button><button type=\"button\" class=\"bl-btn bl-run\" data-a=\"play\">Save &amp; ▶ Play</button></div></div>";
     document.body.appendChild(back);
     if (!window.AnnotateInk) {
-      const db = back.querySelector(".bl-draw");
+      db = back.querySelector(".bl-draw");
       if (db) {
         db.remove();
       }
@@ -5432,7 +5457,7 @@ function fn_8wyl() {
     bufs = {bitlang: code.value, bbml: (bbTa ? bbTa.value : "")};
     mode = "bitlang";
     hlEl = back.querySelector(".bl-hl");
-    function fn_18() {
+    function fn_7() {
       let sel;
       sel = back.querySelector(".bl-theme-sel");
       if (!sel) {
@@ -5447,7 +5472,7 @@ function fn_8wyl() {
       }
       sel.addEventListener("change", on_change_3);
     }
-    fn_18();
+    fn_7();
     function paint() {
       hlEl.innerHTML = (((mode === "bbml") ? highlightBBML(code.value) : highlight(code.value))) + "\n";
       hlEl.scrollTop = code.scrollTop;
@@ -5553,7 +5578,10 @@ function fn_8wyl() {
           at = code.selectionStart;
           before = code.value.slice(0, at);
           cur = before.slice((before.lastIndexOf("\n") + 1));
-          prev = before.split("\n").reverse().find((ln) => ln.trim()) || "";
+          function find_ln(ln) {
+            return ln.trim();
+          }
+          prev = before.split("\n").reverse().find(find_ln) || "";
           ind = /^\s*/.exec((cur.trim() ? cur : prev))[0] + ((((!cur.trim()) && /:\s*$/.test(prev)) ? "    " : ""));
           text = ((((cur.trim() ? "\n" : "")) + ind) + line) + "\n";
           code.focus();
@@ -5677,7 +5705,7 @@ function fn_8wyl() {
     docsEl.querySelector(".bl-docs-x").addEventListener("click", close);
   }
   BL_CSS = "\n.bl-hv, .bl-ubtn.bl-hv { display: inline-grid; align-items: center; vertical-align: baseline; } .bl-hv { justify-items: start; } .bl-ubtn.bl-hv { justify-items: center; } .bl-hv > .bl-hv-a, .bl-hv > .bl-hv-b { grid-area: 1 / 1; transition: opacity var(--bl-hvt, 0.2s) ease; } .bl-hv > .bl-hv-b { opacity: 0; pointer-events: none; } .bl-hv:hover > .bl-hv-a { opacity: 0; pointer-events: none; } .bl-hv:hover > .bl-hv-b { opacity: 1; pointer-events: auto; } .bl-hv:not(:hover) > .bl-hv-b .bl-fx { filter: none !important; --bl-sz: 1 !important; } .bl-fx-size { display: inline-block; transform: scale(var(--bl-sz, 1)); transform-origin: center; }\n.bl-prog { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; margin: 2px 3px; padding: 3px 5px 3px 4px; border-radius: 7px; border: 1px solid #3b4a63; border-bottom-color: #0b1220; background: linear-gradient(180deg, #243247 0%, #111b2c 55%, #0b1220 100%); color: #e2e8f0; font: 700 13px/1.3 'JetBrains Mono', monospace; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(56,189,248,0.1), 0 2px 6px rgba(2,6,23,0.4); cursor: pointer; user-select: none; white-space: nowrap; transition: filter 0.15s, box-shadow 0.15s; }\n.bl-prog:hover { filter: brightness(1.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 0 0 1px rgba(74,222,128,0.35), 0 2px 10px rgba(74,222,128,0.25); }\n.bl-prog.bl-playing { border-color: #f87171; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 0 0 2px rgba(248,113,113,0.35), 0 2px 10px rgba(248,113,113,0.4); }\n.bl-chip-icon { width: 20px; height: 20px; border-radius: 5px; display: inline-grid; place-items: center; background: linear-gradient(180deg, #86efac 0%, #16a34a 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 2px rgba(0,0,0,0.4); }\n.bl-chip-icon::before { content: \"▶\"; color: #052e16; font-size: 9px; margin-left: 1px; }\n.bl-prog.bl-playing .bl-chip-icon { background: linear-gradient(180deg, #fca5a5 0%, #dc2626 100%); }\n.bl-prog.bl-playing .bl-chip-icon::before { content: \"■\"; color: #450a0a; margin-left: 0; }\n.bl-chip-text { padding: 0 1px; }\n.bl-chip-text::before { content: \"</> \"; color: #38bdf8; font-weight: 800; }\n.bl-chip-text::after { content: \"▍\"; color: #4ade80; margin-left: 2px; animation: bl-blink 1.1s steps(1) infinite; }\n@keyframes bl-blink { 50% { opacity: 0; } }\n.bl-chip-edit { width: 21px; height: 21px; padding: 0; border-radius: 5px; border: 1px solid #475569; background: linear-gradient(180deg, #334155, #1e293b); color: #cbd5e1; font-size: 12px; line-height: 1; cursor: pointer; }\n.bl-chip-edit:hover { color: #fff; border-color: #38bdf8; }\n.bl-prog .bl-code { display: none; }\n.bl-view { position: relative; display: block; width: 100%; flex: 1 1 100%; box-sizing: border-box; min-height: 120px; }\n.bl-over-stop { position: absolute; top: 4px; right: 4px; z-index: 3; font: 800 12px 'JetBrains Mono', monospace; color: #fff; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.8); background: linear-gradient(180deg, #fca5a5 0%, #dc2626 100%); text-shadow: 0 1px 2px rgba(0,0,0,0.35); box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 2px 8px rgba(0,0,0,0.35); cursor: pointer; }\n.bl-over-stop:hover { filter: brightness(1.1); }\n.bl-out { font-size: 15px; line-height: 1.6; }\n.bl-line { margin: 4px 0; }\n.bl-print { font-family: 'JetBrains Mono', monospace; opacity: 0.85; }\n.bl-error { color: #b91c1c; font-weight: 700; background: #fee2e2; border-radius: 6px; padding: 4px 8px; }\n.bl-skill-wait { opacity: 0.6; }\n.bl-btn { font: 800 13px 'JetBrains Mono', monospace; color: #fff; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.75); background: linear-gradient(180deg, #86efac 0%, #16a34a 100%); text-shadow: 0 1px 2px rgba(0,0,0,0.3); box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 2px 6px rgba(0,0,0,0.25); cursor: pointer; transition: transform 0.12s, filter 0.15s; }\n.bl-ubtn { all: unset; display: inline; cursor: pointer; -webkit-tap-highlight-color: transparent; }\n.bl-ubtn:focus-visible { outline: 2px solid #0284c7; outline-offset: 2px; border-radius: 4px; }\n.bl-ubtn:hover { filter: brightness(1.08); }\n.bl-ubtn:active { filter: brightness(0.92); }\n.bl-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }\n.bl-btn:active { transform: translateY(1px); }\n.bl-cancel { background: linear-gradient(180deg, #fca5a5 0%, #dc2626 100%); }\n.bl-docs { background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%); color: #075985; text-shadow: none; }\n.bl-sp { flex: 1; }\n.bl-edit-back { position: fixed; inset: 0; z-index: 2147483000; background: rgba(15,23,42,0.6); display: grid; place-items: center; padding: 16px; backdrop-filter: blur(3px); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }\n.bl-edit-dlg { width: min(760px, 100%); max-height: 94vh; display: flex; flex-direction: column; background: #fff; color: #1e293b; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,0.4); }\n.bl-edit-body { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }\n.bl-edit-lbl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 800; color: #075985; }\n.bl-edit-name { font: 14px system-ui, sans-serif; padding: 7px 10px; border: 1px solid #94a3b8; border-radius: 8px; }\n.bl-edit-foot { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-top: 1px solid #e2e8f0; background: #f1f5f9; }\n.bl-docs { background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%); color: #075985; text-shadow: none; padding: 5px 10px; }\n.bl-docs-back { position: fixed; inset: 0; z-index: 2147483000; background: rgba(15, 23, 42, 0.6); display: grid; place-items: center; padding: 16px; backdrop-filter: blur(3px); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }\n.bl-docs-dlg { width: min(860px, 100%); max-height: 92vh; display: flex; flex-direction: column; background: #fff; color: #1e293b; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,0.4); }\n.bl-docs-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; color: #fff; font-weight: 800; background: linear-gradient(180deg, #38bdf8, #0369a1); }\n.bl-docs-x { border: 0; background: rgba(255,255,255,0.22); color: #fff; width: 28px; height: 28px; border-radius: 6px; font-size: 15px; cursor: pointer; }\n.bl-docs-body { padding: 6px 22px 22px; overflow: auto; line-height: 1.55; font-size: 14px; }\n.bl-docs-body h1 { margin: 14px 0 6px; font-size: 26px; color: #0369a1; }\n.bl-docs-body h2 { margin: 22px 0 6px; font-size: 17px; color: #075985; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }\n.bl-docs-body pre { background: var(--kc-bg); color: var(--kc-fg); padding: 12px 14px; border-radius: 10px; overflow: auto; font: 12.5px/1.55 'JetBrains Mono', monospace; }\n.bl-docs-body code { font-family: 'JetBrains Mono', monospace; background: #e0f2fe; color: #075985; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }\n.bl-docs-body pre code { background: transparent; color: inherit; padding: 0; }\n.bl-docs-body table { border-collapse: collapse; width: 100%; margin: 8px 0; }\n.bl-docs-body td { border-bottom: 1px solid #e2e8f0; padding: 6px 8px; vertical-align: top; }\n.bl-docs-body td:first-child { white-space: nowrap; }\n\n.bl-edit-wrap { position: relative; display: block; background: var(--kc-bg); border: 1px solid var(--kc-line); border-radius: 10px; overflow: hidden; }\n.bl-hl, .bl-edit-code { margin: 0; border: 0; padding: 12px 14px; font: 12.5px/1.6 'JetBrains Mono', monospace; tab-size: 4; white-space: pre; letter-spacing: 0; box-sizing: border-box; width: 100%; height: 340px; }\n.bl-hl { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--kc-fg); }\n.bl-edit-code { position: relative; display: block; background: transparent !important; color: transparent !important; caret-color: var(--kc-caret); resize: none; outline: none; overflow: auto; min-height: 0; border: 0 !important; border-radius: 0 !important; }\n.bl-edit-code::selection { background: var(--kc-sel); color: transparent; }\n.bl-t-k { color: var(--kc-k); font-weight: 700; }\n.bl-t-s { color: var(--kc-s); }\n.bl-t-n { color: var(--kc-n); }\n.bl-t-c { color: var(--kc-c); font-style: italic; }\n.bl-t-b { color: var(--kc-t); }\n.bl-t-f { color: var(--kc-b); font-weight: 700; }\n.bl-t-e { color: var(--kc-h); font-weight: 700; }\n.bl-view { user-select: text; }\n.bl-tb { position: relative; display: inline-block; vertical-align: middle; min-width: 12em; margin: 2px 4px; }\n.bl-in { font: inherit; color: inherit; width: 100%; box-sizing: border-box; padding: 5px 10px; border: 1.5px solid rgba(100,116,139,0.55); border-radius: 8px; background: rgba(255,255,255,0.65); box-shadow: inset 0 1px 3px rgba(0,0,0,0.12); outline: none; position: relative; z-index: 1; }\n.bl-in:focus { border-color: #0284c7; box-shadow: inset 0 1px 3px rgba(0,0,0,0.12), 0 0 0 3px rgba(2,132,199,0.25); }\n.bl-ph { position: absolute; left: 11px; right: 8px; top: 50%; transform: translateY(-50%); z-index: 2; pointer-events: none; opacity: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n.bl-tb.bl-empty .bl-ph { opacity: 0.45; }\n.bl-tb.bl-empty .bl-in:focus + .bl-ph, .bl-tb.bl-empty:focus-within .bl-ph { opacity: 0.3; }\n.bl-ct { min-width: 0; width: 6.5em; }\n.bl-ct .bl-in { padding: 2px 6px; font-size: 0.9em; text-align: right; border-radius: 6px; }\n.bl-ct .bl-ph { left: 7px; right: 7px; text-align: right; font-size: 0.9em; }\n.bl-pt { white-space: pre-wrap; }\n.bl-prog .bl-bbml { display: none; }\n.bl-t-tag { color: var(--kc-p); font-weight: 700; }\n.bl-seg { display: inline-flex; align-self: flex-start; margin: 2px 0 2px; vertical-align: middle; border: 1px solid #0369a1; border-radius: 999px; overflow: hidden; box-shadow: inset 0 1px 1px rgba(255,255,255,0.7); }\n.bl-seg-b { font: 800 11px 'JetBrains Mono', monospace; padding: 3px 12px; border: 0; background: linear-gradient(180deg, #ffffff, #e0f2fe); color: #075985; cursor: pointer; }\n.bl-seg-b + .bl-seg-b { border-left: 1px solid #0369a1; }\n.bl-seg-b.on { background: linear-gradient(180deg, #38bdf8, #0369a1); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.3); }\n.bl-seg-note { font-size: 12px; font-weight: 500; color: #334155; }\n.bl-seg-note[hidden] { display: none; }\n.bl-draw { background: linear-gradient(180deg, #d8b4fe 0%, #9333ea 100%); }\n.bl-draw-back { position: fixed; inset: 0; z-index: 2147483200; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 16px 120px; background: rgba(15,23,42,0.72); backdrop-filter: blur(3px); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }\n.bl-draw-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; justify-content: center; color: #fff; font-size: 13px; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }\n.bl-draw-head b { font-size: 16px; }\n.bl-draw-page { flex: none; background: #fff; border-radius: 6px; box-shadow: 0 20px 60px rgba(0,0,0,0.45); }\n\n:root { --kc-bg: #06323d; --kc-line: #0f6a7d; --kc-fg: #d6f4fa; --kc-caret: #ffa94d; --kc-sel: #0f7a90; --kc-h: #2ee6ff; --kc-k: #ff9b3d; --kc-s: #a8f1ff; --kc-n: #5aa9ff; --kc-c: #4f93a3; --kc-t: #6fe7ff; --kc-p: #7cc0ff; --kc-b: #ffb066; }\nbody[data-kd-code=\"poolside-light\"] { --kc-bg: #f2fcff; --kc-line: #36cdee; --kc-fg: #0b2a44; --kc-caret: #f97316; --kc-sel: #b9ecf7; --kc-h: #0a93b2; --kc-k: #c85f00; --kc-s: #0e7490; --kc-n: #1b6fe0; --kc-c: #6b8fa0; --kc-t: #0a93b2; --kc-p: #1b6fe0; --kc-b: #c85f00; }\nbody[data-kd-code=\"monokai\"] { --kc-bg: #272822; --kc-line: #3e3d32; --kc-fg: #f8f8f2; --kc-caret: #f8f8f0; --kc-sel: #49483e; --kc-h: #a6e22e; --kc-k: #f92672; --kc-s: #e6db74; --kc-n: #ae81ff; --kc-c: #75715e; --kc-t: #66d9ef; --kc-p: #fd971f; --kc-b: #fd971f; }\n.bl-theme { display: inline-flex; align-items: center; gap: 6px; font: 700 12px system-ui, sans-serif; color: #475569; } .bl-theme select { font: inherit; padding: 2px 8px; border: 1px solid #94a3b8; border-radius: 999px; background: #fff; color: #1e293b; }";
-  function fn_19() {
+  function fn_8() {
     let st;
     if (document.getElementById("bitlang-style")) {
       return;
@@ -5687,7 +5715,7 @@ function fn_8wyl() {
     st.textContent = BL_CSS;
     document.head.appendChild(st);
   }
-  fn_19();
+  fn_8();
   function codeTheme() {
     let t;
     t = "poolside";

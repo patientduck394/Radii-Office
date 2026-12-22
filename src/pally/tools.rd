@@ -1,8 +1,7 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Tools (Unlicense / CC0): the left toolbar. Drawing tools (Select, Hand, Pen, Rectangle, Ellipse, Line, Text, Eyedropper) and the tool panels
 # (Effects, Transform, Arrange, Repeat, Mask, Adjust, Blend, Shape math, Auto layout, Components, Styles, Grid, Snaps, Inspect, Flowbin).
 # The panels open next to the toolbar.
-use strict
 P = window.Palette
 X = window.PallyPro
 PLg = window.PL
@@ -39,14 +38,14 @@ def range(label, key, v, min, max, step, unit):
     return "<label>" + label + "<input type=\"range\" data-r=\"" + key + "\" min=\"" + min + "\" max=\"" + max + "\" step=\"" + (step or 1) + "\" value=\"" + v + "\"><b>" + v + (unit or "") + "</b></label>"
 def bindRanges(p, fn, commit):
     def each_r(r):
-        def fn_2():
+        def oninput_2():
             r.nextSibling.textContent = r.value + (r.dataset.u or "")
             fn(r.dataset.r, +r.value)
-        r.oninput = fn_2
-        def fn_3():
+        r.oninput = oninput_2
+        def onchange_2():
             if commit:
                 commit()
-        r.onchange = fn_3
+        r.onchange = onchange_2
     p.querySelectorAll("input[data-r]").forEach(each_r)
 # ---------- the current tool ----------
 current = "select"
@@ -99,9 +98,9 @@ def fxRows(f):
     def fn_key_2(key, label, min, max, step, unit):
         return "<label>" + label + "<input type=\"range\" data-r=\"" + key + "\" min=\"" + min + "\" max=\"" + max + "\" step=\"" + (step or 1) + "\" value=\"" + (0 if f[key] == None else f[key]) + "\"><b>" + (0 if f[key] == None else f[key]) + (unit or "") + "</b></label>"
     Rg = fn_key_2
-    def fn_4():
+    def fn_2():
         return Rg("o", "Opacity", 0, 1, 0.01)
-    O = fn_4
+    O = fn_2
     if f.k == "drop":
         return Rg("x", "X", -80, 80) + Rg("y", "Y", -80, 80) + Rg("b", "Blur", 0, 100) + Rg("s", "Spread", 0, 40) + C("c", "Color") + O()
     if f.k == "inner":
@@ -270,7 +269,7 @@ def layerStyle(first):
             b.onclick = closeLS
         win.querySelectorAll("[data-close]").forEach(each_b)
         def each_b_2(b):
-            def fn_ev(ev):
+            def onclick_2(ev):
                 cb = ev.target.closest("[data-cb]")
                 k = b.dataset.k
                 if cb:
@@ -291,7 +290,7 @@ def layerStyle(first):
                 void p.offsetWidth
                 p.classList.add("swap")
                 paneOnly()
-            b.onclick = fn_ev
+            b.onclick = onclick_2
         win.querySelectorAll(".lsi").forEach(each_b_2)
         wirePane()
     def wirePane():
@@ -306,20 +305,20 @@ def layerStyle(first):
                     h.remove()
         def each_r_2(r):
             n = r.parentNode.querySelector("[data-n]")
-            def fn_5():
+            def oninput_3():
                 ensure()
                 o = {}
                 o[r.dataset.r] = +r.value / 100 if r.hasAttribute("data-pct") else +r.value
                 update(cur, o, True)
                 if n:
                     n.value = r.value
-            r.oninput = fn_5
-            def fn_6():
+            r.oninput = oninput_3
+            def onchange_3():
                 P.commit()
-            r.onchange = fn_6
+            r.onchange = onchange_3
         p.querySelectorAll("input[data-r]").forEach(each_r_2)
         def each_n(n):
-            def fn_7():
+            def onchange_4():
                 ensure()
                 o = {}
                 o[n.dataset.n] = +n.value / 100 if n.hasAttribute("data-pct") else +n.value
@@ -327,10 +326,10 @@ def layerStyle(first):
                 r = n.parentNode.parentNode.querySelector("[data-r]")
                 if r:
                     r.value = n.value
-            n.onchange = fn_7
+            n.onchange = onchange_4
         p.querySelectorAll("input[data-n]").forEach(each_n)
         def each_c(c):
-            def fn_8():
+            def oninput_4():
                 ensure()
                 o = {}
                 o[c.dataset.c] = c.value
@@ -338,10 +337,10 @@ def layerStyle(first):
                 lb = c.parentNode.querySelector("i")
                 if lb:
                     lb.textContent = (PallyColor.val(c) if window.PallyColor else c.value).toUpperCase()
-            c.oninput = fn_8
-            def fn_9():
+            c.oninput = oninput_4
+            def onchange_5():
                 P.commit()
-            c.onchange = fn_9
+            c.onchange = onchange_5
         p.querySelectorAll("input[data-c]").forEach(each_c)
         def polar(a, d):
             r = a * Math.PI / 180
@@ -351,7 +350,7 @@ def layerStyle(first):
         dr = p.querySelector("[data-dist]")
         dn = p.querySelector("[data-distn]")
         if dial:
-            def fn_10():
+            def fn_3():
                 return +dr.value
             def fn_a(a):
                 a = (Math.round(a) % 360 + 360) % 360
@@ -359,9 +358,9 @@ def layerStyle(first):
                 an.value = a
                 ensure()
                 polar(a, getD())
-            var getD = fn_10
+            var getD = fn_3
             var setA = fn_a
-            def fn_ev_2(ev):
+            def onpointerdown_2(ev):
                 dial.setPointerCapture(ev.pointerId)
                 def fn_e(e):
                     r = dial.getBoundingClientRect()
@@ -369,29 +368,29 @@ def layerStyle(first):
                 mv = fn_e
                 mv(ev)
                 dial.onpointermove = mv
-                def fn_11():
+                def onpointerup_2():
                     dial.onpointermove = None
                     P.commit()
-                dial.onpointerup = fn_11
-            dial.onpointerdown = fn_ev_2
-            def fn_12():
+                dial.onpointerup = onpointerup_2
+            dial.onpointerdown = onpointerdown_2
+            def onchange_6():
                 setA(+an.value or 0)
                 P.commit()
-            an.onchange = fn_12
-            def fn_13():
+            an.onchange = onchange_6
+            def oninput_5():
                 dn.value = dr.value
                 ensure()
                 polar(+an.value, +dr.value)
-            dr.oninput = fn_13
-            def fn_14():
+            dr.oninput = oninput_5
+            def onchange_7():
                 P.commit()
-            dr.onchange = fn_14
-            def fn_15():
+            dr.onchange = onchange_7
+            def onchange_8():
                 dr.value = dn.value
                 ensure()
                 polar(+an.value, +dn.value)
                 P.commit()
-            dn.onchange = fn_15
+            dn.onchange = onchange_8
     def on_pointerdown(e):
         if e.target == back:
             closeLS()
@@ -423,7 +422,7 @@ def btn_fn_a_2(a):
         return
     def open_fn_p(p):
         def each_b_3(b):
-            def fn_16():
+            def onclick_3():
                 t = b.dataset.t
                 l = sels()
                 def each_e(e):
@@ -436,7 +435,7 @@ def btn_fn_a_2(a):
                 l.forEach(each_e)
                 redraw()
                 P.commit()
-            b.onclick = fn_16
+            b.onclick = onclick_3
         p.querySelectorAll("[data-t]").forEach(each_b_3)
         base = None
         def bind_ranges_fn_k(k, v):
@@ -457,13 +456,13 @@ def btn_fn_a_2(a):
             base = None
             P.commit()
         bindRanges(p, bind_ranges_fn_k, bind_ranges_fn)
-        def fn_ev_3(ev):
+        def onchange_9(ev):
             apply({"rot": +ev.target.value or 0})
-        p.querySelector("#trot").onchange = fn_ev_3
-        def fn_17():
+        p.querySelector("#trot").onchange = onchange_9
+        def onclick_4():
             apply({"rot": 0, "flipX": False, "flipY": False})
             X.closePop()
-        p.querySelector("#treset").onclick = fn_17
+        p.querySelector("#treset").onclick = onclick_4
     X.open(a, "<h5>Transform</h5><div class=\"pro-row\"><button data-t=\"r-90\">Rotate -90</button><button data-t=\"r90\">Rotate 90</button><button data-t=\"r180\">Rotate 180</button></div><div class=\"pro-row\"><button data-t=\"fx\">Flip left to right</button><button data-t=\"fy\">Flip top to bottom</button></div>" + range("Scale", "sc", 100, 10, 300, 1, "%") + "<label>Rotation<input type=\"number\" id=\"trot\" value=\"" + Math.round(l[0].rot or 0) + "\"></label><button class=\"pro-go\" id=\"treset\">Reset rotation and flips</button>", open_fn_p)
 X.btn("auto", "Transform", btn_fn_a_2)
 # ---------- Arrange ----------
@@ -539,21 +538,21 @@ def btn_fn_a_3(a):
         return
     def open_fn_p_2(p):
         def each_b_5(b):
-            def fn_18():
+            def onclick_5():
                 moveZ(b.dataset.z)
-            b.onclick = fn_18
+            b.onclick = onclick_5
         p.querySelectorAll("[data-z]").forEach(each_b_5)
         def each_b_6(b):
-            def fn_19():
+            def onclick_6():
                 pageAlign(b.dataset.a)
-            b.onclick = fn_19
+            b.onclick = onclick_6
         p.querySelectorAll("[data-a]").forEach(each_b_6)
         def each_b_7(b):
-            def fn_20():
+            def onclick_7():
                 distribute(b.dataset.d)
-            b.onclick = fn_20
+            b.onclick = onclick_7
         p.querySelectorAll("[data-d]").forEach(each_b_7)
-        def fn_21():
+        def onclick_8():
             l = sels()
             if l.length < 2:
                 X.toast("Pick two or more things to group!")
@@ -565,16 +564,16 @@ def btn_fn_a_3(a):
             redraw()
             P.commit()
             X.closePop()
-        p.querySelector("[data-g=\"1\"]").onclick = fn_21
-        def fn_22():
+        p.querySelector("[data-g=\"1\"]").onclick = onclick_8
+        def onclick_9():
             def each_e_6(e):
                 del e.g
             sels().forEach(each_e_6)
             redraw()
             P.commit()
             X.closePop()
-        p.querySelector("[data-g=\"0\"]").onclick = fn_22
-        def fn_23():
+        p.querySelector("[data-g=\"0\"]").onclick = onclick_9
+        def onclick_10():
             def all_e(e):
                 return e.locked
             l = sels()
@@ -585,7 +584,7 @@ def btn_fn_a_3(a):
             redraw()
             P.commit()
             X.closePop()
-        p.querySelector("[data-k=\"1\"]").onclick = fn_23
+        p.querySelector("[data-k=\"1\"]").onclick = onclick_10
     X.open(a, "<h5>Arrange</h5><div class=\"pro-row\"><button data-z=\"front\">To front</button><button data-z=\"up\">Forward</button></div><div class=\"pro-row\"><button data-z=\"down\">Backward</button><button data-z=\"back\">To back</button></div><h5 style=\"margin-top:12px\">Align to the page</h5><div class=\"pro-row\"><button data-a=\"l\">Left</button><button data-a=\"c\">Center</button><button data-a=\"r\">Right</button></div><div class=\"pro-row\"><button data-a=\"t\">Top</button><button data-a=\"m\">Middle</button><button data-a=\"b\">Bottom</button></div><h5 style=\"margin-top:12px\">Space evenly</h5><div class=\"pro-row\"><button data-d=\"x\">Across</button><button data-d=\"y\">Down</button></div><div class=\"pro-row\"><button data-g=\"1\">Group</button><button data-g=\"0\">Ungroup</button><button data-k=\"1\">Lock</button></div>", open_fn_p_2)
 X.btn("auto", "Arrange", btn_fn_a_3)
 # ---------- Repeat ----------
@@ -660,7 +659,7 @@ def btn_fn_a_4(a):
         return
     def open_fn_p_3(p):
         o = {"mode": "row", "count": 5, "gap": 20, "cols": 3, "radius": 240, "turn": True}
-        def fn_ev_4(ev):
+        def onclick_11(ev):
             b = ev.target.closest("button")
             if not b:
                 return
@@ -668,22 +667,22 @@ def btn_fn_a_4(a):
                 x.classList.toggle("on", x == b)
             p.querySelectorAll("[data-k=m] button").forEach(each_x_3)
             o.mode = b.dataset.v
-        p.querySelector("[data-k=m]").onclick = fn_ev_4
+        p.querySelector("[data-k=m]").onclick = onclick_11
         def bind_ranges_fn_k_2(k, v):
             o[k] = v
         bindRanges(p, bind_ranges_fn_k_2)
-        def fn_ev_5(ev):
+        def onchange_10(ev):
             o.turn = ev.target.checked
-        p.querySelector("#rturn").onchange = fn_ev_5
-        def fn_24():
+        p.querySelector("#rturn").onchange = onchange_10
+        def onclick_12():
             repeat(o)
             X.closePop()
-        p.querySelector("#rgo").onclick = fn_24
+        p.querySelector("#rgo").onclick = onclick_12
         def each_b_8(b):
-            def fn_25():
+            def onclick_13():
                 mirror(b.dataset.mi)
                 X.closePop()
-            b.onclick = fn_25
+            b.onclick = onclick_13
         p.querySelectorAll("[data-mi]").forEach(each_b_8)
     X.open(a, "<h5>Repeat</h5><div class=\"pro-seg\" data-k=\"m\"><button class=\"on\" data-v=\"row\">Row</button><button data-v=\"column\">Column</button><button data-v=\"grid\">Grid</button><button data-v=\"circle\">Circle</button></div>" + range("Copies", "count", 5, 2, 40) + range("Gap", "gap", 20, 0, 200) + range("Columns", "cols", 3, 1, 10) + range("Radius", "radius", 240, 40, 700) + "<label>Turn each copy<input type=\"checkbox\" id=\"rturn\" checked></label><button class=\"pro-go\" id=\"rgo\">Repeat</button><div class=\"pro-row\"><button data-mi=\"x\">Mirror right</button><button data-mi=\"y\">Mirror down</button></div>", open_fn_p_3)
 X.btn("auto", "Repeat", btn_fn_a_4)
@@ -697,14 +696,14 @@ def btn_fn_a_5(a):
         return
     def open_fn_p_4(p):
         def each_b_9(b):
-            def fn_26():
+            def onclick_14():
                 def each_e_10(e):
                     m = Math.min(e.w, e.h)
                     e.radius = Math.round(m / 2) if b.dataset.m == "circle" or b.dataset.m == "pill" else (Math.round(m * 0.18) if b.dataset.m == "round" else 0)
                 sels().forEach(each_e_10)
                 redraw()
                 P.commit()
-            b.onclick = fn_26
+            b.onclick = onclick_14
         p.querySelectorAll("[data-m]").forEach(each_b_9)
         def bind_ranges_fn_k_3(k, v):
             def each_e_11(e):
@@ -714,7 +713,7 @@ def btn_fn_a_5(a):
         def bind_ranges_fn_2():
             P.commit()
         bindRanges(p, bind_ranges_fn_k_3, bind_ranges_fn_2)
-        def fn_27():
+        def onclick_15():
             def each_e_12(e):
                 m = Math.min(e.w, e.h)
                 e.x += (e.w - m) / 2
@@ -723,7 +722,7 @@ def btn_fn_a_5(a):
             sels().forEach(each_e_12)
             redraw()
             P.commit()
-        p.querySelector("[data-sq]").onclick = fn_27
+        p.querySelector("[data-sq]").onclick = onclick_15
     X.open(a, "<h5>Mask</h5><div class=\"af-bool\"><button data-m=\"circle\">Circle</button><button data-m=\"pill\">Pill</button><button data-m=\"round\">Rounded</button><button data-m=\"square\">Square</button></div>" + range("Corners", "rad", Math.round(l[0].radius or 0), 0, 300) + "<div class=\"pro-row\"><button data-sq=\"1\">Make it square</button></div>", open_fn_p_4)
 X.btn("auto", "Mask", btn_fn_a_5)
 # ---------- the left toolbar ----------
@@ -751,7 +750,7 @@ def moveRailInd():
     ind.style.width = on.offsetWidth + "px"
     ind.style.height = on.offsetHeight + "px"
     ind.style.transform = "translate(" + (on.offsetLeft - 8) + "px," + on.offsetTop + "px)"
-def fn_rail(rail):
+def pally_rail(rail):
     rail.appendChild(el("i", "rail-ind"))
     setTimeout(moveRailInd, 30)
     def each_t(t):
@@ -796,7 +795,7 @@ def fn_rail(rail):
             rail.appendChild(b)
         g.forEach(each_n_2)
     ORDER.forEach(each_g)
-window.PallyRail = fn_rail
+window.PallyRail = pally_rail
 window.PallyTools = {"set": set, "mark": mark, "distribute": distribute, "pageAlign": pageAlign}
 def later_3():
     if P.render:

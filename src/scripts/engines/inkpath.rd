@@ -18,14 +18,18 @@ export def pathLength(nodes):
     if nodes.length < 2:
         return 0.0
     total = 0.0
-    cfor let i = 1; i < nodes.length; i += 1:
+    for i in range(1, nodes.length):
         total += cubicLength(nodes[i - 1], nodes[i])
     return total
 export def pathBbox(nodes):
     if nodes.length == 0:
         return {"x": 0.0, "y": 0.0, "w": 10.0, "h": 10.0}
-    xs = nodes.flatMap(lambda nd: [nd.x, nd.cx1, nd.cx2])
-    ys = nodes.flatMap(lambda nd: [nd.y, nd.cy1, nd.cy2])
+    def flat_map_nd(nd):
+        return [nd.x, nd.cx1, nd.cx2]
+    xs = nodes.flatMap(flat_map_nd)
+    def flat_map_nd_2(nd):
+        return [nd.y, nd.cy1, nd.cy2]
+    ys = nodes.flatMap(flat_map_nd_2)
     x0 = Math.min(*xs)
     x1 = Math.max(*xs)
     y0 = Math.min(*ys)
@@ -35,7 +39,7 @@ export def flattenPath(nodes, segments=16):
     if nodes.length == 0:
         return []
     pts = [{"x": nodes[0].x, "y": nodes[0].y}]
-    cfor let i = 1; i < nodes.length; i += 1:
+    for i in range(1, nodes.length):
         cfor let j = 1; j <= segments; j += 1:
             const [x, y] = cubicPoint(nodes[i - 1], nodes[i], j / segments)
             pts.push({"x": x, "y": y})
@@ -48,8 +52,8 @@ export def buildPathData(nodes):
     if nodes.length == 0:
         return ""
     d = f"M {numstr(nodes[0].x)} {numstr(nodes[0].y)}"
-    cfor let i = 1; i < nodes.length; i += 1:
-        const prev = nodes[i - 1]
-        const cur = nodes[i]
+    for i in range(1, nodes.length):
+        prev = nodes[i - 1]
+        cur = nodes[i]
         d += f" C {numstr(prev.cx2)} {numstr(prev.cy2)}," + f" {numstr(cur.cx1)} {numstr(cur.cy1)}," + f" {numstr(cur.x)} {numstr(cur.y)}"
     return d

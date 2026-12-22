@@ -1,34 +1,36 @@
-# radix: js wrap
+# radix: js strict wrap
 # Vida games, part 7: Floatie Hopper (cross the pool by hopping from floatie to floatie), Cannonball Contest (set the angle, then the power, and splash into the target ring)
 # and Balloon Catch (catch the balloons in your bucket, dodge the rocks). Each one is small on purpose: read a game's start, update and draw to see how it works.
-use strict
 W = 960
 H = 540
-rnd = lambda a, b: a + Math.random() * (b - a)
-clamp = lambda v, a, b: Math.max(a, Math.min(b, v))
+def rnd(a, b):
+    return a + Math.random() * (b - a)
+def clamp(v, a, b):
+    return Math.max(a, Math.min(b, v))
 # ================= Floatie Hopper =================
 RH = 60
 CW = 60
 def lanes(lv):
     out = []
     cfor let r = 1; r <= 7; r += 1:
-        const w = Math.round(rnd(90, 140))
-        const gap = rnd(80, 140) + Math.min(40, lv * 4)
-        const P = w + gap
-        const N = Math.ceil(W / P) + 2
+        w = Math.round(rnd(90, 140))
+        gap = rnd(80, 140) + Math.min(40, lv * 4)
+        P = w + gap
+        N = Math.ceil(W / P) + 2
         out.push({"w": w, "P": P, "N": N, "dir": (1 if r % 2 else -1) * (-1 if Math.random() < 0.2 else 1), "sp": rnd(45, 80) + lv * 7, "o": rnd(0, P * N)})
     return out
-edge = lambda L, i: (i * L.P + L.o) % (L.P * L.N) - L.P
+def edge(L, i):
+    return (i * L.P + L.o) % (L.P * L.N) - L.P
 def support(L, px):
     cfor let i = 0; i < L.N; i += 1:
-        const x = edge(L, i)
+        x = edge(L, i)
         if px > x - 4 and px < x + L.w + 4:
             return True
     return False
-def fn_onclose(onClose):
-    def fn_g_5(g):
+def hop_2(onClose):
+    def start_2(g):
         g.S = {"lives": 3, "lv": 1, "lanes": lanes(1), "px": W / 2, "row": 8, "hop": 0, "dead": 0}
-    def fn_g_6(g, k, down):
+    def key_2(g, k, down):
         if not down:
             return
         S = g.S
@@ -47,25 +49,25 @@ def fn_onclose(onClose):
         S.q = S.q or []
         if S.q.length < 3:
             S.q.push({"dr": dr, "dx": dx})
-    def fn_g_7(g, dt):
+    def update_2(g, dt):
         S = g.S
         S.hop = Math.max(0, S.hop - dt)
         S.dead = Math.max(0, S.dead - dt)
         if S.q and S.q.length and S.dead <= 0 and S.hop <= 0.02:
-            const m = S.q.shift()
+            m = S.q.shift()
             S.row = clamp(S.row + m.dr, 0, 8)
             S.px = clamp(S.px + m.dx, 20, W - 20)
             S.hop = 0.12
             g.tone(420 + (8 - S.row) * 25, 0.07, "triangle", 0.04)
         elif S.dead > 0:
             S.q = []
-        def each_L_3(L):
+        def each_L(L):
             L.o = ((L.o + L.dir * L.sp * dt) % (L.P * L.N) + L.P * L.N) % (L.P * L.N)
-        S.lanes.forEach(each_L_3)
+        S.lanes.forEach(each_L)
         if S.dead > 0:
             return
         if S.row >= 1 and S.row <= 7:
-            const L = S.lanes[S.row - 1]
+            L = S.lanes[S.row - 1]
             if S.hop <= 0:
                 if not support(L, S.px):
                     return hurt(g)
@@ -81,7 +83,7 @@ def fn_onclose(onClose):
             S.lanes = lanes(S.lv)
             S.row = 8
             S.px = W / 2
-    def fn_g_8(g):
+    def draw_2(g):
         c = g.c
         S = g.S
         t = g.t
@@ -106,15 +108,15 @@ def fn_onclose(onClose):
                 const y = r * RH + 18 + Math.sin(t * 1.5 + x * 0.04 + r) * 4
                 c.lineTo(x, y) if x else c.moveTo(x, y)
             c.stroke()
-        def each_r_2(r):
+        def each_r(r):
             c.fillStyle = "#ffe9d2" if r else "#d5f6fb"
             c.fillRect(0, r * RH, W, RH)
             c.fillStyle = "rgba(6,182,212,.13)"
-            cfor let x = 0; x < W; x += 40:
+            for x in range(0, W, 40):
                 c.fillRect(x, r * RH + (0 if x / 40 % 2 else 30), 40, 30)
-        [0, 8].forEach(each_r_2)
+        [0, 8].forEach(each_r)
         c.fillStyle = "#fff"
-        cfor let x = 0; x < W; x += 12:
+        for x in range(0, W, 12):
             c.fillStyle = "#fff" if Math.floor(x / 12) % 3 else "#f97316"
             c.beginPath()
             c.arc(x + 6, RH, 3.5, 0, 7)
@@ -122,7 +124,7 @@ def fn_onclose(onClose):
             c.beginPath()
             c.arc(x + 6, RH * 8, 3.5, 0, 7)
             c.fill()
-        def each_L_4(L, li):
+        def each_L_2(L, li):
             const y = (li + 1) * RH
             cfor let i = 0; i < L.N; i += 1:
                 const x = edge(L, i)
@@ -138,7 +140,8 @@ def fn_onclose(onClose):
                 c.lineWidth = 5
                 g.rr(x + 6, y + 13, L.w - 12, RH - 30, 11)
                 c.stroke()
-        S.lanes.forEach(each_L_4)
+        S.lanes.forEach(each_L_2)
+        # the hopper
         gy = S.row * RH + RH / 2
         k = Math.sin(Math.PI * (1 - S.hop / 0.14)) if S.hop > 0 else 0
         sc = 1 + k * 0.3
@@ -176,8 +179,8 @@ def fn_onclose(onClose):
         c.font = g.font(700, 28)
         c.fillText(String(g.score or 0), 110, 50)
         drops(g, S.lives)
-    return window.GameKit.run({"title": ["Floatie", "Hopper"], "sub": "Hop across the pool from floatie to floatie to reach the far deck!", "bestKey": "vida_hop_best", "unit": " crossings", "onClose": onClose, "help": ["Hop with the arrow keys or WASD (one hop per press)", "Stand on a floatie and it carries you  ·  fall in the water and you lose a drop"], "start": fn_g_5, "key": fn_g_6, "update": fn_g_7, "draw": fn_g_8})
-window.GameKit.hop = fn_onclose
+    return window.GameKit.run({"title": ["Floatie", "Hopper"], "sub": "Hop across the pool from floatie to floatie to reach the far deck!", "bestKey": "vida_hop_best", "unit": " crossings", "onClose": onClose, "help": ["Hop with the arrow keys or WASD (one hop per press)", "Stand on a floatie and it carries you  ·  fall in the water and you lose a drop"], "start": start_2, "key": key_2, "update": update_2, "draw": draw_2})
+window.GameKit.hop = hop_2
 def hurt(g):
     S = g.S
     S.lives -= 1
@@ -197,9 +200,9 @@ def drops(g, n):
     c.fillStyle = "#0891b2"
     c.font = g.font(700, 14)
     c.fillText("DROPS", W - 24, 28)
-    cfor let i = 0; i < 3; i += 1:
-        const x = W - 36 - i * 30
-        const on = i < n
+    for i in range(3):
+        x = W - 36 - i * 30
+        on = i < n
         c.fillStyle = "#22d3ee" if on else "rgba(148,163,184,.45)"
         c.beginPath()
         c.moveTo(x, 34)
@@ -212,15 +215,15 @@ BY = 200
 WY = 420
 G = 640
 ROUNDS = 6
-def fn_onclose_2(onClose):
-    def fn_g_14(g):
+def cannon_2(onClose):
+    def start_3(g):
         g.S = {"phase": 0, "ph0": 0, "round": 0, "total": 0, "shot": None, "wait": 0, "tp": rnd(0, 6), "ts": rnd(0.5, 0.9), "res": "", "ang": 45, "pow": 0}
-    def fn_g_15(g, k, down):
+    def key_3(g, k, down):
         if down and (k == " " or k == "Enter"):
             next(g)
-    def fn_g_16(g):
+    def down_2(g):
         next(g)
-    def fn_g_17(g, dt):
+    def update_3(g, dt):
         S = g.S
         T = g.t
         S.tx = 600 + 230 * Math.sin(T * S.ts + S.tp)
@@ -230,7 +233,7 @@ def fn_onclose_2(onClose):
         elif S.phase == 1:
             S.pow = 0.5 - 0.5 * Math.cos((T - S.ph0) * 3.1)
         elif S.phase == 2:
-            const s = S.shot
+            s = S.shot
             s.vy += G * dt
             s.x += s.vx * dt
             s.y += s.vy * dt
@@ -240,8 +243,8 @@ def fn_onclose_2(onClose):
             if s.y >= WY:
                 S.phase = 3
                 S.wait = 1.6
-                const d = Math.abs(s.x - S.tx)
-                const r = S.tw / 2
+                d = Math.abs(s.x - S.tx)
+                r = S.tw / 2
                 let pts
                 let msg
                 if s.x < 360:
@@ -278,7 +281,7 @@ def fn_onclose_2(onClose):
                 S.phase = 0
                 S.ph0 = T
                 S.shot = None
-    def fn_g_18(g):
+    def draw_3(g):
         c = g.c
         S = g.S
         T = g.t
@@ -297,8 +300,8 @@ def fn_onclose_2(onClose):
         c.fillStyle = sky
         c.fillRect(0, 0, W, H)
         c.fillStyle = "rgba(6,182,212,.14)"
-        cfor let x = 20; x < W; x += 34:
-            cfor let y = 14; y < 90; y += 34:
+        for x in range(20, W, 34):
+            for y in range(14, 90, 34):
                 c.beginPath()
                 c.arc(x, y, 2, 0, 7)
                 c.fill()
@@ -311,7 +314,7 @@ def fn_onclose_2(onClose):
         c.fillRect(360, WY, W - 360, H - WY)
         c.strokeStyle = "rgba(255,255,255,.3)"
         c.lineWidth = 2
-        cfor let k = 0; k < 3; k += 1:
+        for k in range(3):
             c.beginPath()
             cfor let x = 360; x <= W; x += 14:
                 const y = WY + 22 + k * 30 + Math.sin(T * 1.6 + x * 0.04 + k) * 4
@@ -326,13 +329,14 @@ def fn_onclose_2(onClose):
         c.fill()
         c.fillStyle = "#7ae8fb"
         c.fillRect(70, BY + 3, 170, 4)
+        # the target ring floats on the water
         tx = S.tx
         tw = S.tw
         c.fillStyle = "rgba(8,80,110,.2)"
         c.beginPath()
         c.ellipse(tx, WY + 8, tw / 2 + 6, 12, 0, 0, 7)
         c.fill()
-        cfor let k = 0; k < 12; k += 1:
+        for k in range(12):
             c.strokeStyle = "#fff" if k % 2 else "#f97316"
             c.lineWidth = 12
             c.beginPath()
@@ -342,6 +346,7 @@ def fn_onclose_2(onClose):
         c.beginPath()
         c.ellipse(tx, WY + 4, tw / 4, 6, 0, 0, 7)
         c.fill()
+        # the diver and the aim
         flying = S.phase >= 2 and S.shot
         dx = BX + 18
         dy = BY - 18
@@ -351,8 +356,8 @@ def fn_onclose_2(onClose):
             if S.phase == 3:
                 dy = WY + 6
         if S.phase < 2:
-            const a = S.ang * Math.PI / 180
-            const len = 70 + (S.pow * 150 if S.phase == 1 else 60)
+            a = S.ang * Math.PI / 180
+            len = 70 + (S.pow * 150 if S.phase == 1 else 60)
             c.strokeStyle = "#f97316"
             c.lineWidth = 4
             c.setLineDash([8, 8])
@@ -366,9 +371,9 @@ def fn_onclose_2(onClose):
             c.lineWidth = 3
             c.setLineDash([2, 9])
             c.beginPath()
-            def each_p_2(p, i):
+            def each_p(p, i):
                 c.lineTo(p[0], p[1]) if i else c.moveTo(p[0], p[1])
-            S.shot.trail.forEach(each_p_2)
+            S.shot.trail.forEach(each_p)
             c.stroke()
             c.setLineDash([])
         if S.phase != 3:
@@ -392,6 +397,7 @@ def fn_onclose_2(onClose):
             c.arc(0, -15, 8, 0, 7)
             c.fill()
             c.restore()
+        # meters
         c.textAlign = "left"
         c.fillStyle = "#0c2f3f"
         c.font = g.font(700, 14)
@@ -417,8 +423,8 @@ def fn_onclose_2(onClose):
             c.lineJoin = "round"
             c.strokeText(S.res, W / 2, 140)
             c.fillText(S.res, W / 2, 140)
-    return window.GameKit.run({"title": ["Cannonball", "Contest"], "sub": "Jump off the board and splash down in the target ring!", "bestKey": "vida_cannon_best", "unit": " points", "onClose": onClose, "help": ["Press Space or click to lock the angle, then again to lock the power", "Six jumps  ·  the closer to the middle of the ring, the more points"], "start": fn_g_14, "key": fn_g_15, "down": fn_g_16, "update": fn_g_17, "draw": fn_g_18})
-window.GameKit.cannon = fn_onclose_2
+    return window.GameKit.run({"title": ["Cannonball", "Contest"], "sub": "Jump off the board and splash down in the target ring!", "bestKey": "vida_cannon_best", "unit": " points", "onClose": onClose, "help": ["Press Space or click to lock the angle, then again to lock the power", "Six jumps  ·  the closer to the middle of the ring, the more points"], "start": start_3, "key": key_3, "down": down_2, "update": update_3, "draw": draw_3})
+window.GameKit.cannon = cannon_2
 def next(g):
     S = g.S
     T = g.t
@@ -427,18 +433,18 @@ def next(g):
         S.ph0 = T
         g.tone(500, 0.08, "triangle", 0.05)
     elif S.phase == 1:
-        const a = S.ang * Math.PI / 180
-        const v = 250 + S.pow * 400
+        a = S.ang * Math.PI / 180
+        v = 250 + S.pow * 400
         S.shot = {"x": BX + 18, "y": BY - 18, "vx": Math.cos(a) * v, "vy": -Math.sin(a) * v, "trail": []}
         S.phase = 2
         g.tone(300, 0.2, "sawtooth", 0.04)
 # ================= Balloon Catch =================
-def fn_onclose_3(onClose):
-    def fn_g_23(g):
+def balloon_2(onClose):
+    def start_4(g):
         g.S = {"x": W / 2, "items": [], "tm": 0.6, "lives": 3, "el": 0}
-    def fn_g_24(g, p):
+    def move_2(g, p):
         g.S.x = clamp(p.x, 60, W - 60)
-    def fn_g_25(g, dt):
+    def update_4(g, dt):
         S = g.S
         S.el += dt
         sp = 360 * dt
@@ -449,10 +455,10 @@ def fn_onclose_3(onClose):
         S.tm -= dt
         if S.tm <= 0:
             S.tm = Math.max(0.38, 1.05 - S.el * 0.012) * rnd(0.7, 1.2)
-            const r = Math.random()
+            r = Math.random()
             S.items.push({"x": rnd(50, W - 50), "y": -30, "v": rnd(150, 210) + S.el * 3.2, "type": "rock" if r < 0.2 else ("gold" if r < 0.4 else "bal"), "rot": rnd(0, 6)})
         cfor let i = S.items.length - 1; i >= 0; i -= 1:
-            const o = S.items[i]
+            o = S.items[i]
             o.y += o.v * dt
             o.rot += dt * 2
             if o.y > 452 and o.y < 500 and Math.abs(o.x - S.x) < 62:
@@ -469,7 +475,7 @@ def fn_onclose_3(onClose):
                 if o.type != "rock":
                     g.burst(o.x, H - 20, 8, ["#fff", "#22d3ee"], 160)
                     loseDrop(g, "Missed one!")
-    def fn_g_26(g):
+    def draw_4(g):
         c = g.c
         S = g.S
         if not S.items:
@@ -482,23 +488,23 @@ def fn_onclose_3(onClose):
         c.fillStyle = sky
         c.fillRect(0, 0, W, H)
         c.fillStyle = "rgba(6,182,212,.13)"
-        cfor let x = 20; x < W; x += 34:
-            cfor let y = 14; y < H; y += 34:
+        for x in range(20, W, 34):
+            for y in range(14, H, 34):
                 c.beginPath()
                 c.arc(x, y, 2, 0, 7)
                 c.fill()
         c.fillStyle = "#ffe9d2"
         c.fillRect(0, 500, W, 40)
-        def each_o_2(o):
+        def each_o(o):
             c.save()
             c.translate(o.x, o.y)
             if o.type == "rock":
                 c.rotate(o.rot)
                 c.fillStyle = "#64748b"
                 c.beginPath()
-                cfor let k = 0; k < 7; k += 1:
-                    const a = k / 7 * 6.283
-                    const r = 17 if k % 2 else 23
+                for k in range(7):
+                    a = k / 7 * 6.283
+                    r = 17 if k % 2 else 23
                     c.lineTo(Math.cos(a) * r, Math.sin(a) * r)
                 c.closePath()
                 c.fill()
@@ -507,7 +513,7 @@ def fn_onclose_3(onClose):
                 c.arc(-5, -6, 6, 0, 7)
                 c.fill()
             else:
-                const col = "#f97316" if o.type == "gold" else "#22d3ee"
+                col = "#f97316" if o.type == "gold" else "#22d3ee"
                 c.fillStyle = "rgba(8,80,110,.15)"
                 c.beginPath()
                 c.ellipse(4, 6, 20, 24, 0, 0, 7)
@@ -527,7 +533,8 @@ def fn_onclose_3(onClose):
                 c.ellipse(-7, -8, 5, 8, -0.4, 0, 7)
                 c.fill()
             c.restore()
-        S.items.forEach(each_o_2)
+        S.items.forEach(each_o)
+        # the bucket
         c.save()
         c.translate(S.x, 482)
         c.fillStyle = "rgba(8,80,110,.2)"
@@ -555,8 +562,8 @@ def fn_onclose_3(onClose):
         c.font = g.font(700, 32)
         c.fillText(String(g.score or 0), 110, 70)
         drops(g, S.lives)
-    return window.GameKit.run({"title": ["Balloon", "Catch"], "sub": "Catch the falling water balloons in your bucket, and dodge the rocks!", "bestKey": "vida_balloon_best", "unit": " points", "onClose": onClose, "help": ["Move with the mouse or the arrow keys (A and D too)", "Cyan balloon +1  ·  orange balloon +3  ·  a missed balloon or a caught rock costs a drop"], "start": fn_g_23, "move": fn_g_24, "update": fn_g_25, "draw": fn_g_26})
-window.GameKit.balloon = fn_onclose_3
+    return window.GameKit.run({"title": ["Balloon", "Catch"], "sub": "Catch the falling water balloons in your bucket, and dodge the rocks!", "bestKey": "vida_balloon_best", "unit": " points", "onClose": onClose, "help": ["Move with the mouse or the arrow keys (A and D too)", "Cyan balloon +1  ·  orange balloon +3  ·  a missed balloon or a caught rock costs a drop"], "start": start_4, "move": move_2, "update": update_4, "draw": draw_4})
+window.GameKit.balloon = balloon_2
 def loseDrop(g, msg):
     S = g.S
     S.lives -= 1

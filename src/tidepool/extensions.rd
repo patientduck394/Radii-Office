@@ -35,24 +35,30 @@ def fn_global_zm7l(global_):
             return v
         t = v.trim()
         if regex(r"^[\[{]", "").test(t):
-            const x = J(t)
+            x = J(t)
             if x != undefined:
                 return x
         return num(v) if U.isNumLike(v) else v
     # text typed in a slot becomes a number, array or object when it looks like one
-    out = lambda x: JSON.stringify(x) if x is not null and typeof(x) == "object" else ("" if x == undefined else x)
+    def out(x):
+        return JSON.stringify(x) if x is not null and typeof(x) == "object" else ("" if x == undefined else x)
     def at(i, len):
         if i == "last":
             return len
         if i == "random":
             return Math.floor(Math.random() * len) + 1
         return Math.floor(num(i))
-    same = lambda a, b: JSON.stringify(lit(a)) == JSON.stringify(lit(b))
-    getV = lambda rt, th, n: rt.getVar(th.t, str(n))
-    setV = lambda rt, th, n, v: rt.setVar(th.t, str(n), v)
+    def same(a, b):
+        return JSON.stringify(lit(a)) == JSON.stringify(lit(b))
+    def getV(rt, th, n):
+        return rt.getVar(th.t, str(n))
+    def setV(rt, th, n, v):
+        return rt.setVar(th.t, str(n), v)
     # ---------- Arrays ----------
     ARR = ["array_empty", "array_of", "array_split", "--", "array_item", "array_length", "array_index", "array_has", "--", "array_add", "array_set", "array_del", "array_insert", "--", "array_join", "array_rev", "array_sort", "array_slice", "--", "array_push_var", "array_set_var"]
-    B("array_empty", "arrays", "rep", "empty array", lambda: "[]")
+    def b_fn():
+        return "[]"
+    B("array_empty", "arrays", "rep", "empty array", b_fn)
     def b_fn_th(th, a):
         return JSON.stringify([a("a"), a("b"), a("c")].map(lit))
     B("array_of", "arrays", "rep", "array {a|s|1} {b|s|2} {c|s|3}", b_fn_th)
@@ -68,11 +74,15 @@ def fn_global_zm7l(global_):
     B("array_length", "arrays", "rep", "length of array {arr|s|[1,2,3]}", b_fn_th_4)
     def b_fn_th_5(th, a):
         x = a("x")
-        return arr(a("arr")).findIndex(lambda y: same(y, x)) + 1
+        def find_index_y(y):
+            return same(y, x)
+        return arr(a("arr")).findIndex(find_index_y) + 1
     B("array_index", "arrays", "rep", "position of {x|s|2} in array {arr|s|[1,2,3]}", b_fn_th_5)
     def b_fn_th_6(th, a):
         x = a("x")
-        return arr(a("arr")).some(lambda y: same(y, x))
+        def any_y(y):
+            return same(y, x)
+        return arr(a("arr")).some(any_y)
     B("array_has", "arrays", "bool", "array {arr|s|[1,2,3]} contains {x|s|2}?", b_fn_th_6)
     def b_fn_th_7(th, a):
         return JSON.stringify(arr(a("arr")).concat([lit(a("x"))]))
@@ -98,23 +108,29 @@ def fn_global_zm7l(global_):
         return JSON.stringify(l)
     B("array_insert", "arrays", "rep", "array {arr|s|[1,2,3]} with {x|s|9} inserted at {i|n|1}", b_fn_th_10)
     def b_fn_th_11(th, a):
-        return arr(a("arr")).map(lambda x: str(out(x))).join(str(a("sep")))
+        def map_x(x):
+            return str(out(x))
+        return arr(a("arr")).map(map_x).join(str(a("sep")))
     B("array_join", "arrays", "rep", "join array {arr|s|[1,2,3]} with {sep|s|, }", b_fn_th_11)
     def b_fn_th_12(th, a):
         return JSON.stringify(arr(a("arr")).reverse())
     B("array_rev", "arrays", "rep", "reversed {arr|s|[1,2,3]}", b_fn_th_12)
     def b_fn_th_13(th, a):
-        return JSON.stringify(arr(a("arr")).sort(lambda x, y: x - y if typeof(x) == "number" and typeof(y) == "number" else str(out(x)).localeCompare(str(out(y)))))
+        def compare_x(x, y):
+            return x - y if typeof(x) == "number" and typeof(y) == "number" else str(out(x)).localeCompare(str(out(y)))
+        return JSON.stringify(arr(a("arr")).sort(compare_x))
     B("array_sort", "arrays", "rep", "sorted {arr|s|[3,1,2]}", b_fn_th_13)
     def b_fn_th_14(th, a):
         l = arr(a("arr"))
         return JSON.stringify(l.slice(Math.max(0, num(a("from")) - 1), Math.max(0, num(a("to")))))
     B("array_slice", "arrays", "rep", "items {from|n|1} to {to|n|2} of {arr|s|[1,2,3]}", b_fn_th_14)
+    @function
     def b_fn_th_15(th, a):
         l = arr(getV(this, th, a("var")))
         l.push(lit(a("x")))
         setV(this, th, a("var"), JSON.stringify(l))
     B("array_push_var", "arrays", "stack", "add {x|s|thing} to the array in {var|v}", b_fn_th_15)
+    @function
     def b_fn_th_16(th, a):
         l = arr(getV(this, th, a("var")))
         i = at(a("i"), l.length) - 1
@@ -122,10 +138,13 @@ def fn_global_zm7l(global_):
             l[i] = lit(a("x"))
         setV(this, th, a("var"), JSON.stringify(l))
     B("array_set_var", "arrays", "stack", "set item {i|n|1} of the array in {var|v} to {x|s|9}", b_fn_th_16)
-    clampI = lambda v, lo, hi: Math.max(lo, Math.min(hi, v))
+    def clampI(v, lo, hi):
+        return Math.max(lo, Math.min(hi, v))
     # ---------- Objects ----------
     OBJ = ["obj_empty", "obj_of", "--", "obj_get", "obj_has", "obj_keys", "obj_values", "obj_size", "--", "obj_set", "obj_del", "obj_merge", "--", "obj_set_var"]
-    B("obj_empty", "objects", "rep", "empty object", lambda: "{}")
+    def b_fn_2():
+        return "{}"
+    B("obj_empty", "objects", "rep", "empty object", b_fn_2)
     def b_fn_th_17(th, a):
         return JSON.stringify({[str(a("k"))]: lit(a("v"))})
     B("obj_of", "objects", "rep", "object {k|s|name} : {v|s|Tide}", b_fn_th_17)
@@ -157,6 +176,7 @@ def fn_global_zm7l(global_):
     def b_fn_th_25(th, a):
         return JSON.stringify(Object.assign({}, obj(a("a")), obj(a("b"))))
     B("obj_merge", "objects", "rep", "merge {a|s|} and {b|s|}", b_fn_th_25)
+    @function
     def b_fn_th_26(th, a):
         o = obj(getV(this, th, a("var")))
         o[str(a("key"))] = lit(a("v"))
@@ -164,23 +184,30 @@ def fn_global_zm7l(global_):
     B("obj_set_var", "objects", "stack", "set {key|s|name} of the object in {var|v} to {v|s|Tide}", b_fn_th_26)
     # ---------- Heaps: the smallest priority comes out first; a heap lives in a variable ----------
     HEAP = ["heap_new", "heap_push", "heap_pop", "--", "heap_top", "heap_top_pri", "heap_size", "heap_empty"]
-    hp = lambda rt, th, n: arr(getV(rt, th, n)).filter(lambda e: Array.isArray(e) and e.length == 2)
-    hsave = lambda rt, th, n, h: setV(rt, th, n, JSON.stringify(h))
+    def hp(rt, th, n):
+        def keep_e(e):
+            return Array.isArray(e) and e.length == 2
+        return arr(getV(rt, th, n)).filter(keep_e)
+    def hsave(rt, th, n, h):
+        return setV(rt, th, n, JSON.stringify(h))
+    @function
     def b_fn_th_27(th, a):
         hsave(this, th, a("var"), [])
     B("heap_new", "heaps", "stack", "make {var|v} an empty heap", b_fn_th_27)
+    @function
     def b_fn_th_28(th, a):
         h = hp(this, th, a("var"))
         h.push([num(a("p")), lit(a("x"))])
         i = h.length - 1
         while i > 0:
-            const p = i - 1 >> 1
+            p = i - 1 >> 1
             if h[p][0] <= h[i][0]:
                 break
             js(r"""[h[p], h[i]] = [h[i], h[p]];""")
             i = p
         hsave(this, th, a("var"), h)
     B("heap_push", "heaps", "stack", "push {x|s|thing} with priority {p|n|1} onto the heap in {var|v}", b_fn_th_28)
+    @function
     def b_fn_th_29(th, a):
         h = hp(this, th, a("var"))
         if not h.length:
@@ -189,11 +216,11 @@ def fn_global_zm7l(global_):
         last = h.pop()
         if h.length:
             h[0] = last
-            let i = 0
+            i = 0
             cfor ; ; :
-                const l = 2 * i + 1
-                const r = l + 1
-                let m = i
+                l = 2 * i + 1
+                r = l + 1
+                m = i
                 if l < h.length and h[l][0] < h[m][0]:
                     m = l
                 if r < h.length and h[r][0] < h[m][0]:
@@ -205,24 +232,30 @@ def fn_global_zm7l(global_):
         hsave(this, th, a("var"), h)
         return out(top[1])
     B("heap_pop", "heaps", "rep", "pop smallest from the heap in {var|v}", b_fn_th_29)
+    @function
     def b_fn_th_30(th, a):
         h = hp(this, th, a("var"))
         return out(h[0][1]) if h.length else ""
     B("heap_top", "heaps", "rep", "smallest in the heap in {var|v}", b_fn_th_30)
+    @function
     def b_fn_th_31(th, a):
         h = hp(this, th, a("var"))
         return h[0][0] if h.length else ""
     B("heap_top_pri", "heaps", "rep", "smallest priority in the heap in {var|v}", b_fn_th_31)
+    @function
     def b_fn_th_32(th, a):
         return hp(this, th, a("var")).length
     B("heap_size", "heaps", "rep", "size of the heap in {var|v}", b_fn_th_32)
+    @function
     def b_fn_th_33(th, a):
         return hp(this, th, a("var")).length == 0
     B("heap_empty", "heaps", "bool", "heap in {var|v} is empty?", b_fn_th_33)
     # ---------- Old Bricks (colored squares on the pen layer): kept so older projects still run, no longer in the palette ----------
     BR = ["bk_define", "bk_forget_type", "--", "bk_type_exists", "bk_types", "bk_type_fields", "bk_type_field_kind", "bk_type_parent", "bk_type_sub", "--", "bk_new", "bk_get", "bk_has", "bk_set", "bk_set_var", "bk_change_var", "bk_merge", "--", "bk_fields", "bk_type", "bk_is", "bk_valid", "bk_same", "--", "bk_add_kid", "bk_add_kid_var", "bk_remove_kid", "bk_kids", "bk_kid", "bk_kid_count", "bk_kids_of", "bk_inside", "bk_count_inside", "bk_depth", "--", "bk_to_tag", "bk_from_tag"]
-    bs = lambda rt: rt._bsize or (rt._bsize := 24)
-    bm = lambda rt: rt._bricks or (rt._bricks := new Map())
+    def bs(rt):
+        return rt._bsize or (rt._bsize := 24)
+    def bm(rt):
+        return rt._bricks or (rt._bricks := Map())
     def paintBrick(rt, c, r, color):
         s = bs(rt)
         x = W / 2 + c * s
@@ -237,11 +270,15 @@ def fn_global_zm7l(global_):
         rt._redraw = True
     def hex(v):
         t = str(v).trim()
-        return t.toLowerCase() if regex(r"^#[0-9a-f]{6}$", "i").test(t) else ("#" + t.slice(1).split("").map(lambda c: c + c).join("").toLowerCase() if regex(r"^#[0-9a-f]{3}$", "i").test(t) else "#c0392b")
+        def map_c(c):
+            return c + c
+        return t.toLowerCase() if regex(r"^#[0-9a-f]{6}$", "i").test(t) else ("#" + t.slice(1).split("").map(map_c).join("").toLowerCase() if regex(r"^#[0-9a-f]{3}$", "i").test(t) else "#c0392b")
+    @function
     def b_fn_th_34(th, a):
         this._bsize = Math.max(4, Math.min(240, num(a("n"))))
         bm(this).clear()
     B("brick_size", "bricks", "stack", "set brick size to {n|n|24}", b_fn_th_34)
+    @function
     def b_fn_th_35(th, a):
         c = Math.floor(num(a("c")))
         r = Math.floor(num(a("r")))
@@ -249,45 +286,55 @@ def fn_global_zm7l(global_):
         bm(this).set(c + "," + r, col)
         paintBrick(this, c, r, col)
     B("brick_place", "bricks", "stack", "place a {color|c|#c0392b} brick at column {c|n|0} row {r|n|0}", b_fn_th_35)
+    @function
     def b_fn_th_36(th, a):
         c = Math.floor(num(a("c")))
         r = Math.floor(num(a("r")))
         if bm(this).delete(c + "," + r):
             paintBrick(this, c, r, None)
     B("brick_remove", "bricks", "stack", "remove the brick at column {c|n|0} row {r|n|0}", b_fn_th_36)
-    def b_fn():
+    @function
+    def b_fn_3():
         for k in [*bm(this).keys()]:
             const [c, r] = k.split(",").map(Number)
             paintBrick(this, c, r, None)
         bm(this).clear()
-    B("brick_clear", "bricks", "stack", "remove all bricks", b_fn)
+    B("brick_clear", "bricks", "stack", "remove all bricks", b_fn_3)
+    @function
     def b_fn_th_37(th, a):
         return bm(this).has(Math.floor(num(a("c"))) + "," + Math.floor(num(a("r"))))
     B("brick_has", "bricks", "bool", "brick at column {c|n|0} row {r|n|0}?", b_fn_th_37)
+    @function
     def b_fn_th_38(th, a):
         return bm(this).get(Math.floor(num(a("c"))) + "," + Math.floor(num(a("r")))) or ""
     B("brick_color", "bricks", "rep", "color of brick at column {c|n|0} row {r|n|0}", b_fn_th_38)
+    @function
     def b_fn_th_39(th):
         return bm(this).has(Math.floor(th.t.x / bs(this)) + "," + Math.floor(th.t.y / bs(this)))
     B("brick_on", "bricks", "bool", "this sprite is on a brick?", b_fn_th_39)
+    @function
     def b_fn_th_40(th, a):
         return Math.floor(num(a("x")) / bs(this))
     B("brick_col", "bricks", "rep", "column at x {x|n|0}", b_fn_th_40)
+    @function
     def b_fn_th_41(th, a):
         return Math.floor(num(a("y")) / bs(this))
     B("brick_row", "bricks", "rep", "row at y {y|n|0}", b_fn_th_41)
+    @function
     def b_fn_th_42(th, a):
         return (num(a("c")) + .5) * bs(this)
     B("brick_x", "bricks", "rep", "x of the middle of column {c|n|0}", b_fn_th_42)
+    @function
     def b_fn_th_43(th, a):
         return (num(a("r")) + .5) * bs(this)
     B("brick_y", "bricks", "rep", "y of the middle of row {r|n|0}", b_fn_th_43)
     oldClear = R.prototype.clearPen
-    def fn():
+    @function
+    def clear_pen():
         if this._bricks:
             this._bricks.clear()
         return oldClear.call(this)
-    R.prototype.clearPen = fn
+    R.prototype.clearPen = clear_pen
     # ---------- Tuples: a fixed group of values written like (1, 2) ----------
     TUP = ["tup_two", "tup_three", "--", "tup_item", "tup_first", "tup_second", "tup_length", "--", "tup_swap", "tup_with", "tup_eq", "tup_to_array", "tup_from_array"]
     def tp(v):
@@ -296,8 +343,12 @@ def fn_global_zm7l(global_):
             return []
         x = J("[" + s.slice(1, -1) + "]")
         return x if Array.isArray(x) else []
-    tstr = lambda items: "(" + items.map(lambda x: JSON.stringify(x)).join(", ") + ")"
-    tl = lambda v: (num(v) if U.isNumLike(v) else v) if typeof(v) == "string" and not regex(r"^[\[{]", "").test(v.trim()) else lit(v)
+    def tstr(items):
+        def map_x_2(x):
+            return JSON.stringify(x)
+        return "(" + items.map(map_x_2).join(", ") + ")"
+    def tl(v):
+        return (num(v) if U.isNumLike(v) else v) if typeof(v) == "string" and not regex(r"^[\[{]", "").test(v.trim()) else lit(v)
     def b_fn_th_44(th, a):
         return tstr([tl(a("a")), tl(a("b"))])
     B("tup_two", "tuples", "rep", "tuple {a|s|1} , {b|s|2}", b_fn_th_44)
@@ -338,11 +389,13 @@ def fn_global_zm7l(global_):
     B("tup_from_array", "tuples", "rep", "array {arr|s|[1,2]} as a tuple", b_fn_th_54)
     # ---------- Vectors: a pair of numbers written like <3, 4> ----------
     VEC = ["vec_new", "vec_x", "vec_y", "--", "vec_add", "vec_sub", "vec_scale", "vec_dot", "--", "vec_len", "vec_norm", "vec_dir", "vec_rot", "vec_dist", "--", "vec_pos", "vec_goto", "vec_move"]
-    rn = lambda n: Math.round(n * 1e6) / 1e6
+    def rn(n):
+        return Math.round(n * 1e6) / 1e6
     def vp(v):
         m = regex(r"^\s*<\s*(-?[\d.]+(?:e[+-]?\d+)?)\s*,\s*(-?[\d.]+(?:e[+-]?\d+)?)\s*>\s*$", "i").exec(str(v))
         return [Number(m[1]), Number(m[2])] if m else [0, 0]
-    vs = lambda x, y: "<" + rn(x) + ", " + rn(y) + ">"
+    def vs(x, y):
+        return "<" + rn(x) + ", " + rn(y) + ">"
     def b_fn_th_55(th, a):
         return vs(num(a("x")), num(a("y")))
     B("vec_new", "vectors", "rep", "vector x: {x|n|3} y: {y|n|4}", b_fn_th_55)
@@ -400,10 +453,12 @@ def fn_global_zm7l(global_):
     def b_fn_th_67(th):
         return vs(th.t.x, th.t.y)
     B("vec_pos", "vectors", "rep", "position of this sprite", b_fn_th_67)
+    @function
     def b_fn_th_68(th, a):
         p = vp(a("v"))
         this.moveTo(th.t, p[0], p[1])
     B("vec_goto", "vectors", "stack", "go to {v|s|<0, 0>}", b_fn_th_68)
+    @function
     def b_fn_th_69(th, a):
         p = vp(a("v"))
         this.moveTo(th.t, th.t.x + p[0], th.t.y + p[1])
@@ -412,16 +467,22 @@ def fn_global_zm7l(global_):
     # ---------- Bricks: struct-like tags. A brick has a type name, typed fields and child bricks, and reads like a tag:
     # <Player hp="10" name="Bo"><Item name="Key" /></Player>. Types can extend other types. A brick is plain JSON text:
     # {"brick":"Player","fields":{"hp":10},"kids":[...]} ----------
-    A = lambda v: JSON.stringify(v)
-    lit2 = lambda v: True if v == "true" else (False if v == "false" else lit(v))
-    bt = lambda rt: rt._btypes or (rt._btypes := new Map())
+    def A(v):
+        return JSON.stringify(v)
+    def lit2(v):
+        return True if v == "true" else (False if v == "false" else lit(v))
+    def bt(rt):
+        return rt._btypes or (rt._btypes := Map())
     def bkOf(v):
         x = v if typeof(v) == "object" and v else J(str(v))
         return {"brick": x.brick, "fields": x.fields if x.fields and typeof(x.fields) == "object" and not Array.isArray(x.fields) else {}, "kids": x.kids if Array.isArray(x.kids) else []} if x and typeof(x) == "object" and not Array.isArray(x) and typeof(x.brick) == "string" else None
-    bkOut = lambda b: JSON.stringify({"brick": b.brick, "fields": b.fields, "kids": b.kids})
+    def bkOut(b):
+        return JSON.stringify({"brick": b.brick, "fields": b.fields, "kids": b.kids})
     KINDS = ["number", "text", "boolean", "any"]
-    kindOk = lambda k, v: typeof(v) == "number" or typeof(v) == "string" and v.trim() != "" and U.isNumLike(v) if k == "number" else (typeof(v) == "boolean" or v == "true" or v == "false" if k == "boolean" else (typeof(v) != "object" or v is null if k == "text" else True))
-    kindFix = lambda k, v: num(v) if k == "number" else (bool(v) if k == "boolean" else (str(out(v)) if k == "text" else v))
+    def kindOk(k, v):
+        return typeof(v) == "number" or typeof(v) == "string" and v.trim() != "" and U.isNumLike(v) if k == "number" else (typeof(v) == "boolean" or v == "true" or v == "false" if k == "boolean" else (typeof(v) != "object" or v is null if k == "text" else True))
+    def kindFix(k, v):
+        return num(v) if k == "number" else (bool(v) if k == "boolean" else (str(out(v)) if k == "text" else v))
     def parseDecl(s):
         s = str(s).trim()
         o = {}
@@ -433,10 +494,10 @@ def fn_global_zm7l(global_):
                 o[k] = {"def": j[k], "kind": "any"}
             return o
         for part in s.split(","):
-            const m = regex(r"^\s*([\w-]+)\s*(?::\s*(\w+))?\s*(?:=(.*))?$", "").exec(part)
+            m = regex(r"^\s*([\w-]+)\s*(?::\s*(\w+))?\s*(?:=(.*))?$", "").exec(part)
             if not m:
                 continue
-            const kind = m[2] if KINDS.includes(m[2]) else "any"
+            kind = m[2] if KINDS.includes(m[2]) else "any"
             o[m[1]] = {"def": (0 if kind == "number" else (False if kind == "boolean" else "")) if m[3] == undefined else lit2(m[3].trim()), "kind": kind}
         return o
     def chain(rt, name):
@@ -452,7 +513,8 @@ def fn_global_zm7l(global_):
         for t in chain(rt, name):
             Object.assign(d, bt(rt).get(t).fields)
         return d
-    isA = lambda rt, name, t: chain(rt, name).includes(t) or name == t
+    def isA(rt, name, t):
+        return chain(rt, name).includes(t) or name == t
     def mkBrick(rt, type, over):
         d = declOf(rt, type)
         f = {}
@@ -474,7 +536,7 @@ def fn_global_zm7l(global_):
         if j and typeof(j) == "object" and not Array.isArray(j):
             return j
         for part in s.split(","):
-            const i = part.indexOf("=")
+            i = part.indexOf("=")
             if i > 0:
                 o[part.slice(0, i).trim()] = lit2(part.slice(i + 1).trim())
         return o
@@ -488,15 +550,21 @@ def fn_global_zm7l(global_):
         else:
             b.fields[k] = lit2(v)
         return b
-    esc = lambda s: String(s).replace(regex(r"&", "g"), "&amp;").replace(regex(r'"', "g"), "&quot;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;")
-    unesc = lambda s: s.replace(regex(r"&lt;", "g"), "<").replace(regex(r"&gt;", "g"), ">").replace(regex(r"&quot;", "g"), "\"").replace(regex(r"&amp;", "g"), "&")
+    def esc(s):
+        return String(s).replace(regex(r"&", "g"), "&amp;").replace(regex(r'"', "g"), "&quot;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;")
+    def unesc(s):
+        return s.replace(regex(r"&lt;", "g"), "<").replace(regex(r"&gt;", "g"), ">").replace(regex(r"&quot;", "g"), "\"").replace(regex(r"&amp;", "g"), "&")
     def tagOf(b, ind):
+        def map_k(k):
+            return " " + k + "=\"" + esc(b.fields[k] if typeof(b.fields[k]) == "string" else JSON.stringify(b.fields[k])) + "\""
         pad = "  ".repeat(ind)
-        const at = Object.keys(b.fields).map(lambda k: " " + k + "=\"" + esc(b.fields[k] if typeof(b.fields[k]) == "string" else JSON.stringify(b.fields[k])) + "\"").join("")
+        const at = Object.keys(b.fields).map(map_k).join("")
         kids = b.kids.map(bkOf).filter(Boolean)
         if not kids.length:
             return pad + "<" + b.brick + at + " />"
-        return pad + "<" + b.brick + at + ">\n" + kids.map(lambda k: tagOf(k, ind + 1)).join("\n") + "\n" + pad + "</" + b.brick + ">"
+        def map_k_2(k):
+            return tagOf(k, ind + 1)
+        return pad + "<" + b.brick + at + ">\n" + kids.map(map_k_2).join("\n") + "\n" + pad + "</" + b.brick + ">"
     def parseTag(s):
         i = 0
         def ws():
@@ -514,11 +582,11 @@ def fn_global_zm7l(global_):
             const b = {"brick": nm[0], "fields": {}, "kids": []}
             cfor ; ; :
                 ws()
-                const m = regex(r'^([\w-]+)\s*=\s*"([^"]*)"', "").exec(s.slice(i))
+                m = regex(r'^([\w-]+)\s*=\s*"([^"]*)"', "").exec(s.slice(i))
                 if not m:
                     break
                 i += m[0].length
-                const raw = unesc(m[2])
+                raw = unesc(m[2])
                 b.fields[m[1]] = True if raw == "true" else (False if raw == "false" else lit(raw))
             if s.startsWith("/>", i):
                 i += 2
@@ -529,20 +597,26 @@ def fn_global_zm7l(global_):
             cfor ; ; :
                 ws()
                 if s.startsWith("</", i):
-                    const end = s.indexOf(">", i)
+                    end = s.indexOf(">", i)
                     if end < 0 or s.slice(i + 2, end).trim() != b.brick:
                         raise 0
                     i = end + 1
                     return b
                 b.kids.push(one())
         try:
-            const b = one()
+            b = one()
             return b
         except Exception as e:
             return None
-    allIn = lambda b: b.kids.map(bkOf).filter(Boolean).flatMap(lambda k: [k].concat(allIn(k)))
-    depthOf = lambda b: 1 + Math.max(0, *b.kids.map(bkOf).filter(Boolean).map(depthOf))
-    needB = lambda v: bkOf(v) or {"brick": "", "fields": {}, "kids": []}
+    def allIn(b):
+        def flat_map_k(k):
+            return [k].concat(allIn(k))
+        return b.kids.map(bkOf).filter(Boolean).flatMap(flat_map_k)
+    def depthOf(b):
+        return 1 + Math.max(0, *b.kids.map(bkOf).filter(Boolean).map(depthOf))
+    def needB(v):
+        return bkOf(v) or {"brick": "", "fields": {}, "kids": []}
+    @function
     def b_fn_th_70(th, a):
         n = str(a("name")).trim()
         if not regex(r"^[A-Za-z_][\w.-]*$", "").test(n):
@@ -550,29 +624,37 @@ def fn_global_zm7l(global_):
         p = str(a("parent")).trim()
         bt(this).set(n, {"parent": p if p and p != n else "", "fields": parseDecl(a("f"))})
     B("bk_define", "bricks", "stack", "define brick type {name|s|Player} extending {parent|s|} with fields {f|s|hp:number=10, name:text=Bo}", b_fn_th_70)
+    @function
     def b_fn_th_71(th, a):
         bt(this).delete(str(a("name")))
     B("bk_forget_type", "bricks", "stack", "forget brick type {name|s|Player}", b_fn_th_71)
+    @function
     def b_fn_th_72(th, a):
         return bt(this).has(str(a("name")))
     B("bk_type_exists", "bricks", "bool", "brick type {name|s|Player} exists?", b_fn_th_72)
-    def b_fn_2():
+    @function
+    def b_fn_4():
         return A([*bt(this).keys()])
-    B("bk_types", "bricks", "rep", "all brick types", b_fn_2)
+    B("bk_types", "bricks", "rep", "all brick types", b_fn_4)
+    @function
     def b_fn_th_73(th, a):
         return A(Object.keys(declOf(this, str(a("name")))))
     B("bk_type_fields", "bricks", "rep", "fields of brick type {name|s|Player}", b_fn_th_73)
+    @function
     def b_fn_th_74(th, a):
         d = declOf(this, str(a("name")))[str(a("f"))]
         return d.kind if d else ""
     B("bk_type_field_kind", "bricks", "rep", "kind of field {f|s|hp} in brick type {name|s|Player}", b_fn_th_74)
+    @function
     def b_fn_th_75(th, a):
         t = bt(this).get(str(a("name")))
         return t.parent if t else ""
     B("bk_type_parent", "bricks", "rep", "parent of brick type {name|s|Player}", b_fn_th_75)
+    @function
     def b_fn_th_76(th, a):
         return isA(this, str(a("a")), str(a("b")))
     B("bk_type_sub", "bricks", "bool", "type {a|s|Boss} is a kind of {b|s|Player}?", b_fn_th_76)
+    @function
     def b_fn_th_77(th, a):
         return bkOut(mkBrick(this, str(a("type")), a("f")))
     B("bk_new", "bricks", "rep", "new {type|s|Player} brick with {f|s|name=Bo}", b_fn_th_77)
@@ -584,15 +666,18 @@ def fn_global_zm7l(global_):
     def b_fn_th_79(th, a):
         return Object.prototype.hasOwnProperty.call(needB(a("b")).fields, str(a("f")))
     B("bk_has", "bricks", "bool", "brick {b|s|} has field {f|s|hp}?", b_fn_th_79)
+    @function
     def b_fn_th_80(th, a):
         b = bkOf(a("b"))
         return bkOut(setField(this, b, a("f"), a("v"))) if b else str(a("b"))
     B("bk_set", "bricks", "rep", "brick {b|s|} with {f|s|hp} set to {v|s|5}", b_fn_th_80)
+    @function
     def b_fn_th_81(th, a):
         b = bkOf(getV(this, th, a("var")))
         if b:
             setV(this, th, a("var"), bkOut(setField(this, b, a("f"), a("v"))))
     B("bk_set_var", "bricks", "stack", "set field {f|s|hp} of the brick in {var|v} to {v|s|5}", b_fn_th_81)
+    @function
     def b_fn_th_82(th, a):
         b = bkOf(getV(this, th, a("var")))
         if b:
@@ -604,16 +689,22 @@ def fn_global_zm7l(global_):
     def b_fn_th_84(th, a):
         return needB(a("b")).brick
     B("bk_type", "bricks", "rep", "type of brick {b|s|}", b_fn_th_84)
+    @function
     def b_fn_th_85(th, a):
         b = bkOf(a("b"))
         return not not b and isA(this, b.brick, str(a("t")))
     B("bk_is", "bricks", "bool", "brick {b|s|} is a {t|s|Player}?", b_fn_th_85)
+    @function
     def b_fn_th_86(th, a):
         b = bkOf(a("b"))
         if not b or not bt(this).has(b.brick):
             return False
         d = declOf(this, b.brick)
-        return Object.keys(d).every(lambda k: k in b.fields and kindOk(d[k].kind, b.fields[k])) and Object.keys(b.fields).every(lambda k: k in d)
+        def all_k(k):
+            return k in b.fields and kindOk(d[k].kind, b.fields[k])
+        def all_k_2(k):
+            return k in d
+        return Object.keys(d).every(all_k) and Object.keys(b.fields).every(all_k_2)
     B("bk_valid", "bricks", "bool", "brick {b|s|} fits its type?", b_fn_th_86)
     def b_fn_th_87(th, a):
         b = bkOf(a("b"))
@@ -623,6 +714,7 @@ def fn_global_zm7l(global_):
         b.kids.push(k)
         return bkOut(b)
     B("bk_add_kid", "bricks", "rep", "brick {b|s|} with the child {k|s|} added", b_fn_th_87)
+    @function
     def b_fn_th_88(th, a):
         b = bkOf(getV(this, th, a("var")))
         const k = bkOf(a("k"))
@@ -640,17 +732,22 @@ def fn_global_zm7l(global_):
     def b_fn_th_91(th, a):
         return needB(a("b")).kids.length
     B("bk_kid_count", "bricks", "rep", "number of children of brick {b|s|}", b_fn_th_91)
+    @function
     def b_fn_th_92(th, a):
         t = str(a("t"))
-        @arrow
         def keep_k(k):
             x = bkOf(k)
             return x and isA(this, x.brick, t)
         return A(needB(a("b")).kids.filter(keep_k))
     B("bk_kids_of", "bricks", "rep", "children of brick {b|s|} that are a {t|s|Item}", b_fn_th_92)
+    @function
     def b_fn_th_93(th, a):
         t = str(a("t"))
-        return A(allIn(needB(a("b"))).filter(lambda x: isA(this, x.brick, t)).map(lambda x: JSON.parse(bkOut(x))))
+        def keep_x(x):
+            return isA(this, x.brick, t)
+        def map_x_3(x):
+            return JSON.parse(bkOut(x))
+        return A(allIn(needB(a("b"))).filter(keep_x).map(map_x_3))
     B("bk_inside", "bricks", "rep", "every brick inside {b|s|} that is a {t|s|Item}", b_fn_th_93)
     def b_fn_th_94(th, a):
         return allIn(needB(a("b"))).length
@@ -679,6 +776,7 @@ def fn_global_zm7l(global_):
         y = bkOf(a("b"))
         return not not x and not not y and bkOut(x) == bkOut(y)
     B("bk_same", "bricks", "bool", "brick {a|s|} is the same as {b|s|}?", b_fn_th_99)
+    @function
     def b_fn_th_100(th, a):
         b = bkOf(a("b"))
         c = bkOf(a("c"))
@@ -689,10 +787,11 @@ def fn_global_zm7l(global_):
         return bkOut(b)
     B("bk_merge", "bricks", "rep", "brick {b|s|} with fields from {c|s|} copied in", b_fn_th_100)
     oldLoad = R.prototype.load
-    def fn_2():
+    @function
+    def load_2():
         this._btypes = None
         return oldLoad.apply(this, arguments)
-    R.prototype.load = fn_2
+    R.prototype.load = load_2
     add("arrays", "Arrays", "Blocks for managing arrays.", "[ ]", "#e70000", "#cc0000", "brackets", "Data", ARR)
     add("objects", "Objects", "Blocks for managing objects.", "{ }", "#e79900", "#d08700", "braces", "Data", OBJ)
     add("heaps", "Heaps", "Blocks for managing heaps.", "+ +", "#e7e400", "#cfcc00", "pyramid", "Data", HEAP)

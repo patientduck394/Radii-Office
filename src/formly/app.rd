@@ -1,43 +1,54 @@
-# radix: js wrap
+# radix: js strict wrap
 # Formly! Build a form, preview it like a visitor, and trade .kfe (editable), .kfv (viewable)
 # and .kfa (answers) files. Plain JavaScript, no build step!
 # The whole form lives in one state object as plain data, and becomes JSON only at the edges!
-use strict
 STORAGE_KEY = "formly_doc_v1"
 # Formly's violet accent
 ACCENT = "#9D84FF"
 FIELD_TYPES = ["text", "textarea", "select", "chip", "optrow", "rating", "checkbox"]
 TYPE_NAMES = {"optrow": "Option Row"}
-typeName = lambda t: TYPE_NAMES[t] or t[0].toUpperCase() + t.slice(1)
+def typeName(t):
+    return TYPE_NAMES[t] or t[0].toUpperCase() + t.slice(1)
 # an Option Row has between 2 and 10 buttons
 ROW_MIN = 2
 ROW_MAX = 10
-starterForm = lambda: {"title": "My Awesome Frutiger Aero Form", "description": "Please fill out the fields below and export your answers when finished!", "fields": [{"id": "f1", "type": "text", "label": "#G#Your Full Name#", "placeholder": "e.g. Duck User", "value": "", "options": ""}, {"id": "f2", "type": "select", "label": "Favorite Design Aesthetic", "placeholder": "", "value": "Frutiger Aero", "options": "Frutiger Aero, Flat Design, Neumorphism, Y2K Retro"}, {"id": "f3", "type": "chip", "label": "Preferred Platforms", "placeholder": "", "value": "Bluesky", "options": "Bluesky, Mastodon, Matrix, Discord"}, {"id": "f4", "type": "rating", "label": "Rate this interface experience", "placeholder": "", "value": "5", "options": "1, 2, 3, 4, 5"}, {"id": "f5", "type": "textarea", "label": "Why do you love glossy interfaces?", "placeholder": "Write your thoughts here...", "value": "", "options": ""}, {"id": "f6", "type": "checkbox", "label": "Subscribe to Aero updates newsletter", "placeholder": "", "value": True, "options": ""}]}
+def starterForm():
+    return {"title": "My Awesome Frutiger Aero Form", "description": "Please fill out the fields below and export your answers when finished!", "fields": [{"id": "f1", "type": "text", "label": "#G#Your Full Name#", "placeholder": "e.g. Duck User", "value": "", "options": ""}, {"id": "f2", "type": "select", "label": "Favorite Design Aesthetic", "placeholder": "", "value": "Frutiger Aero", "options": "Frutiger Aero, Flat Design, Neumorphism, Y2K Retro"}, {"id": "f3", "type": "chip", "label": "Preferred Platforms", "placeholder": "", "value": "Bluesky", "options": "Bluesky, Mastodon, Matrix, Discord"}, {"id": "f4", "type": "rating", "label": "Rate this interface experience", "placeholder": "", "value": "5", "options": "1, 2, 3, 4, 5"}, {"id": "f5", "type": "textarea", "label": "Why do you love glossy interfaces?", "placeholder": "Write your thoughts here...", "value": "", "options": ""}, {"id": "f6", "type": "checkbox", "label": "Subscribe to Aero updates newsletter", "placeholder": "", "value": True, "options": ""}]}
 # mode is "builder", "view" or "readonly-answers"
 # locked is true for a viewable (.kfv) form: it can be filled in, never edited
 state = {"form": starterForm(), "mode": "builder", "locked": False}
 # The ribbon and live collaboration hook in here instead of wrapping functions!
 renderHooks = []
 changeHooks = []
-$ = lambda id: document.getElementById(id)
-form = lambda: state.form
-fields = lambda: state.form.fields
-mode = lambda: state.mode
-builder = lambda: state.mode == "builder"
-locked = lambda: not not state.locked
-notify = lambda msg: window.OfficeShell.toast(msg) if window.OfficeShell and window.OfficeShell.toast else alert(msg)
+def $(id):
+    return document.getElementById(id)
+def form():
+    return state.form
+def fields():
+    return state.form.fields
+def mode():
+    return state.mode
+def builder():
+    return state.mode == "builder"
+def locked():
+    return not not state.locked
+def notify(msg):
+    return window.OfficeShell.toast(msg) if window.OfficeShell and window.OfficeShell.toast else alert(msg)
 LOCKED_MSG = "This is a view-only form: you can fill it in, but not edit it!"
-filled = lambda s: s != undefined and s is not null and s != ""
+def filled(s):
+    return s != undefined and s is not null and s != ""
 def updateField(id, f):
-    state.form = Object.assign({}, state.form, {"fields": fields().map(lambda x: f(Object.assign({}, x)) if x.id == id else x)})
+    def map_x(x):
+        return f(Object.assign({}, x)) if x.id == id else x
+    state.form = Object.assign({}, state.form, {"fields": fields().map(map_x)})
 # --- Web Audio synthesizer ---
 def clickSound(frequency=600, duration=0.08):
     try:
-        const C = window.AudioContext or window.webkitAudioContext
-        const ctx = window.audioCtx or (window.audioCtx := new C())
-        const osc = ctx.createOscillator()
-        const gain = ctx.createGain()
-        const now = ctx.currentTime
+        C = window.AudioContext or window.webkitAudioContext
+        ctx = window.audioCtx or (window.audioCtx := new C())
+        osc = ctx.createOscillator()
+        gain = ctx.createGain()
+        now = ctx.currentTime
         osc.type = "sine"
         osc.frequency.value = frequency
         gain.gain.setValueAtTime(0.05, now)
@@ -64,7 +75,9 @@ def save():
     except Exception as e:
         # storage full or blocked
         pass
-    changeHooks.forEach(lambda f: f())
+    def each_f(f):
+        return f()
+    changeHooks.forEach(each_f)
 # --- Little DOM helpers ---
 def el(tag, css):
     e = document.createElement(tag)
@@ -72,7 +85,10 @@ def el(tag, css):
         e.style.cssText = css
     return e
 MONO = "font-family: 'JetBrains Mono', monospace;"
-optionsOf = lambda field, fallback: (field.options or fallback).split(",").map(lambda s: s.trim())
+def optionsOf(field, fallback):
+    def map_s(s):
+        return s.trim()
+    return (field.options or fallback).split(",").map(map_s)
 # --- Chip Select chips: each option gets its own gel color, in order ---
 CHIP_COLORS = ["blue", "green", "purple", "orange", "pink", "teal", "gold", "red", "cyan", "lime"]
 justPicked = ""
@@ -109,12 +125,14 @@ def optionRow(field, locked):
         b.setAttribute("aria-checked", String(on))
         b.disabled = locked
         b.textContent = o
-        def fn():
+        def onclick_2():
             clickSound(620 + i * 50, 0.06)
             justPicked = key
-            updateField(field.id, lambda f: Object.assign(f, {"value": o}))
+            def update_field_fn_f(f):
+                return Object.assign(f, {"value": o})
+            updateField(field.id, update_field_fn_f)
             render()
-        b.onclick = fn
+        b.onclick = onclick_2
         row.appendChild(b)
     optionsOf(field, "Option 1, Option 2, Option 3").forEach(each_o)
     justPicked = ""
@@ -123,7 +141,8 @@ def optionRow(field, locked):
 def buttonCount(field):
     wrap = el("div")
     wrap.className = "fm-count"
-    names = lambda: optionsOf(field, "").filter(Boolean)
+    def names():
+        return optionsOf(field, "").filter(Boolean)
     n = names().length
     def step(d):
         list = names()
@@ -132,7 +151,9 @@ def buttonCount(field):
             list.push("Option " + (list.length + 1))
         list.length = want
         clickSound(760 if d > 0 else 520, 0.05)
-        updateField(field.id, lambda f: Object.assign(f, {"options": list.join(", "), "value": f.value if list.includes(f.value) else ""}))
+        def update_field_fn_f_2(f):
+            return Object.assign(f, {"options": list.join(", "), "value": f.value if list.includes(f.value) else ""})
+        updateField(field.id, update_field_fn_f_2)
         render()
     label = el("span")
     label.textContent = "Buttons"
@@ -146,10 +167,16 @@ def buttonCount(field):
     plus.setAttribute("aria-label", "More buttons")
     minus.disabled = n <= ROW_MIN
     plus.disabled = n >= ROW_MAX
-    minus.onclick = lambda: step(-1)
-    plus.onclick = lambda: step(1)
+    def onclick_3():
+        return step(-1)
+    minus.onclick = onclick_3
+    def onclick_4():
+        return step(1)
+    plus.onclick = onclick_4
     count.textContent = String(n)
-    [label, minus, count, plus].forEach(lambda x: wrap.appendChild(x))
+    def each_x(x):
+        return wrap.appendChild(x)
+    [label, minus, count, plus].forEach(each_x)
     return wrap
 # --- One field card ---
 def builderHeader(field):
@@ -161,24 +188,28 @@ def builderHeader(field):
     typeSelect = el("select", MONO + "font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; background: #fff; outline: none; cursor: pointer; color: #334155;")
     del_ = el("button", "background: #ef4444; color: #fff; border: none; border-radius: 50%; width: 24px; height: 24px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center;")
     def labelNow():
-        f = fields().find(lambda x: x.id == id)
+        def find_x(x):
+            return x.id == id
+        f = fields().find(find_x)
         return f.label if f else undefined
     title.contentEditable = True
     title.innerHTML = keydownHTML(field.label)
     badge.src = "keydown.svg"
     badge.alt = "Keydown Active"
     badge.title = "Valid Keydown syntax detected!"
-    def fn_2():
+    def oninput_2():
         text = title.textContent
-        updateField(id, lambda f: Object.assign(f, {"label": text}))
+        def update_field_fn_f_3(f):
+            return Object.assign(f, {"label": text})
+        updateField(id, update_field_fn_f_3)
         badge.style.display = "block" if keydown(text) else "none"
-    title.oninput = fn_2
-    def fn_3():
+    title.oninput = oninput_2
+    def onblur_2():
         title.innerHTML = keydownHTML(labelNow())
-    title.onblur = fn_3
-    def fn_4():
+    title.onblur = onblur_2
+    def onfocus_2():
         title.textContent = labelNow()
-    title.onfocus = fn_4
+    title.onfocus = onfocus_2
     box.appendChild(title)
     box.appendChild(badge)
     def each_t(t):
@@ -189,24 +220,26 @@ def builderHeader(field):
             opt.selected = True
         typeSelect.appendChild(opt)
     FIELD_TYPES.forEach(each_t)
-    def fn_e(e):
+    def onchange_2(e):
         clickSound(500, 0.05)
         t = e.target.value
-        def update_field_fn_f(f):
+        def update_field_fn_f_4(f):
             f.type = t
             if t == "checkbox":
                 f.value = False
             return f
-        updateField(id, update_field_fn_f)
+        updateField(id, update_field_fn_f_4)
         render()
-    typeSelect.onchange = fn_e
+    typeSelect.onchange = onchange_2
     del_.innerHTML = "&times;"
     del_.title = "Remove Field"
-    def fn_5():
+    def onclick_5():
         clickSound(300, 0.08)
-        state.form = Object.assign({}, state.form, {"fields": fields().filter(lambda x: x.id != id)})
+        def keep_x(x):
+            return x.id != id
+        state.form = Object.assign({}, state.form, {"fields": fields().filter(keep_x)})
         render()
-    del_.onclick = fn_5
+    del_.onclick = onclick_5
     row.appendChild(box)
     row.appendChild(typeSelect)
     row.appendChild(del_)
@@ -216,16 +249,22 @@ def optionsInput(field):
     input.type = "text"
     input.value = field.options or ""
     input.placeholder = "Options separated by comma (e.g. Option 1, Option 2)"
-    def fn_e_2(e):
+    def oninput_3(e):
         v = e.target.value
-        updateField(field.id, lambda f: Object.assign(f, {"options": v}))
-    input.oninput = fn_e_2
+        def update_field_fn_f_5(f):
+            return Object.assign(f, {"options": v})
+        updateField(field.id, update_field_fn_f_5)
+    input.oninput = oninput_3
     return input
 def answerInput(field):
     id = field.id
     const locked = builder()
-    setValue = lambda v: updateField(id, lambda f: Object.assign(f, {"value": v}))
-    text = lambda v: "" if v == undefined or v is null or v == False else String(v)
+    def setValue(v):
+        def update_field_fn_f_6(f):
+            return Object.assign(f, {"value": v})
+        return updateField(id, update_field_fn_f_6)
+    def text(v):
+        return "" if v == undefined or v is null or v == False else String(v)
     boxCss = MONO + "width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: rgba(255,255,255,0.9); outline: none; box-sizing: border-box; color: #334155;"
     def choices(fallback, sound, redraw):
         select = el("select", boxCss + "cursor: pointer;")
@@ -238,30 +277,34 @@ def answerInput(field):
                 opt.selected = True
             select.appendChild(opt)
         optionsOf(field, fallback).forEach(each_o_2)
-        def fn_e_3(e):
+        def onchange_3(e):
             clickSound(sound, 0.05)
             setValue(e.target.value)
             if redraw:
                 render()
-        select.onchange = fn_e_3
+        select.onchange = onchange_3
         return select
     switch field.type:
         case "text":
             block:
-                const input = el("input", boxCss)
+                input = el("input", boxCss)
                 input.type = "text"
                 input.value = text(field.value)
                 input.placeholder = field.placeholder or "Enter value..."
                 input.disabled = locked
-                input.oninput = lambda e: setValue(e.target.value)
+                def oninput_4(e):
+                    return setValue(e.target.value)
+                input.oninput = oninput_4
                 return input
         case "textarea":
             block:
-                const area = el("textarea", boxCss + "height: 80px; resize: vertical;")
+                area = el("textarea", boxCss + "height: 80px; resize: vertical;")
                 area.value = text(field.value)
                 area.placeholder = field.placeholder or "Enter detailed text..."
                 area.disabled = locked
-                area.oninput = lambda e: setValue(e.target.value)
+                def oninput_5(e):
+                    return setValue(e.target.value)
+                area.oninput = oninput_5
                 return area
         case "select":
             return choices("Option 1, Option 2", 650, False)
@@ -288,33 +331,33 @@ def answerInput(field):
         case "rating":
             block:
                 const row = el("div", "display: flex; gap: 6px; align-items: center;")
-                let current = parseInt(field.value, 10)
+                current = parseInt(field.value, 10)
                 if isNaN(current):
                     current = 5
                 cfor let i = 1; i <= 5; i += 1:
-                    const star = el("button", "background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: " + ("#f59e0b" if i <= current else "#cbd5e1") + ";")
+                    star = el("button", "background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: " + ("#f59e0b" if i <= current else "#cbd5e1") + ";")
                     star.type = "button"
                     star.innerHTML = "★" if i <= current else "☆"
                     star.disabled = locked
-                    def fn_6():
+                    def onclick_6():
                         clickSound(750 + i * 30, 0.06)
                         setValue(String(i))
                         render()
-                    star.onclick = fn_6
+                    star.onclick = onclick_6
                     row.appendChild(star)
                 return row
         case "checkbox":
             block:
-                const label = el("label", "display: flex; align-items: center; gap: 10px;" + MONO + "font-size: 0.9rem; cursor: pointer; color: #334155;")
-                const box = el("input")
-                const span = el("span")
+                label = el("label", "display: flex; align-items: center; gap: 10px;" + MONO + "font-size: 0.9rem; cursor: pointer; color: #334155;")
+                box = el("input")
+                span = el("span")
                 box.type = "checkbox"
                 box.checked = not not field.value
                 box.disabled = locked
-                def fn_e_4(e):
+                def onchange_4(e):
                     clickSound(700, 0.05)
                     setValue(e.target.checked)
-                box.onchange = fn_e_4
+                box.onchange = onchange_4
                 span.textContent = "Enable / True"
                 label.appendChild(box)
                 label.appendChild(span)
@@ -332,14 +375,14 @@ def fieldCard(field):
         if field.type == "optrow":
             card.appendChild(buttonCount(field))
     else:
-        const label = el("div", MONO + "font-weight: 700; font-size: 0.95rem; color: #1e293b;")
+        label = el("div", MONO + "font-weight: 700; font-size: 0.95rem; color: #1e293b;")
         label.innerHTML = keydownHTML(field.label or "Untitled Field")
         card.appendChild(label)
     if mode() == "readonly-answers":
-        const read = el("div", MONO + "width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: rgba(157, 132, 255, 0.1); color: #1e293b; box-sizing: border-box; font-weight: bold;")
+        read = el("div", MONO + "width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: rgba(157, 132, 255, 0.1); color: #1e293b; box-sizing: border-box; font-weight: bold;")
         if field.type == "chip" and filled(field.value):
             # a chip answer shows as the chip that was picked
-            const opts = optionsOf(field, String(field.value))
+            opts = optionsOf(field, String(field.value))
             read.appendChild(chipButton(String(field.value), Math.max(0, opts.indexOf(String(field.value))), True, False, True, None))
         elif field.type == "optrow":
             # an Option Row answer shows the whole row, with the picked button lit
@@ -375,7 +418,7 @@ def render():
         $("btn-download-kfe").style.display = "flex"
         $("btn-download-kfv-text").textContent = "Download Viewable"
     else:
-        const answers = mode() == "readonly-answers"
+        answers = mode() == "readonly-answers"
         let header = $("view-form-header")
         if not header:
             header = el("div")
@@ -401,9 +444,13 @@ def render():
     badge.style.color = ACCENT
     list = $("form-fields-list")
     list.innerHTML = ""
-    fields().forEach(lambda f: list.appendChild(fieldCard(f)))
+    def each_f_2(f):
+        return list.appendChild(fieldCard(f))
+    fields().forEach(each_f_2)
     save()
-    renderHooks.forEach(lambda f: f())
+    def each_f_3(f):
+        return f()
+    renderHooks.forEach(each_f_3)
 # --- Building ---
 def addField(type):
     if locked():
@@ -425,7 +472,7 @@ def resetForm():
     render()
 # --- Files: .kfe (editable), .kfv (viewable), .kfa (answers) ---
 def download(content, filename, contentType):
-    url = URL.createObjectURL(new Blob([content], {"type": contentType}))
+    url = URL.createObjectURL(Blob([content], {"type": contentType}))
     a = document.createElement("a")
     a.href = url
     a.download = filename
@@ -433,8 +480,10 @@ def download(content, filename, contentType):
     a.click()
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
-fileName = lambda suffix: (form().title or "form") + suffix
-pretty = lambda data: JSON.stringify(data, None, 2)
+def fileName(suffix):
+    return (form().title or "form") + suffix
+def pretty(data):
+    return JSON.stringify(data, None, 2)
 def downloadKfe():
     if locked():
         notify(LOCKED_MSG)
@@ -455,10 +504,10 @@ def exportKfa():
         ["id", "label", "type", "value", "options"].forEach(each_k)
         return o
     answers = fields().map(map_f)
-    download(pretty({"format": "kfa", "version": "1.0", "formTitle": form().title, "submittedAt": new Date().toISOString(), "answers": answers}), fileName("_answers.kfa"), "application/json")
+    download(pretty({"format": "kfa", "version": "1.0", "formTitle": form().title, "submittedAt": Date().toISOString(), "answers": answers}), fileName("_answers.kfa"), "application/json")
 def loadFileText(text):
     try:
-        const doc = JSON.parse(text)
+        doc = JSON.parse(text)
         switch doc.format:
             case "kfe":
                 state.form = doc.form
@@ -475,7 +524,7 @@ def loadFileText(text):
             case "kfa":
                 state.mode = "readonly-answers"
                 state.locked = False
-                state.form = {"title": doc.formTitle or "Submitted Form Response", "description": "Submitted at: " + new Date(doc.submittedAt).toLocaleString(), "fields": Array.from(doc.answers or [])}
+                state.form = {"title": doc.formTitle or "Submitted Form Response", "description": "Submitted at: " + Date(doc.submittedAt).toLocaleString(), "fields": Array.from(doc.answers or [])}
                 alert("Loaded Form Answers (.kfa) successfully!")
                 break
             default:
@@ -487,16 +536,18 @@ def loadFileText(text):
     except Exception as e:
         alert("Error parsing file: Invalid format.")
 # The file "Keep a file on this computer" writes and reads: a .kfe editable form
-def fn_text(text):
+def make_2():
+    return pretty({"format": "kfe", "version": "1.0", "form": form()})
+def load_2(text):
     doc = JSON.parse(text)
     f = doc.form or (doc if Array.isArray(doc.fields) else None)
     if not f:
-        raise new Error("Invalid form")
+        raise Error("Invalid form")
     state.form = f
     state.mode = "builder"
     state.locked = False
     render()
-window.radiiFileFormat = {"ext": ".kfe", "mime": "application/json", "make": lambda: pretty({"format": "kfe", "version": "1.0", "form": form()}), "load": fn_text}
+window.radiiFileFormat = {"ext": ".kfe", "mime": "application/json", "make": make_2, "load": load_2}
 # --- Wiring the page ---
 def on(id, ev, f):
     e = $(id)
@@ -513,7 +564,11 @@ def wire():
     def on_fn_3(e):
         state.form = Object.assign({}, state.form, {"description": e.target.value})
     on("form-desc-input", "input", on_fn_3)
-    document.querySelectorAll(".add-field-btn").forEach(lambda btn: btn.addEventListener("click", lambda: addField(btn.dataset.type)))
+    def each_btn(btn):
+        def on_click():
+            return addField(btn.dataset.type)
+        return btn.addEventListener("click", on_click)
+    document.querySelectorAll(".add-field-btn").forEach(each_btn)
     def on_fn_4():
         clickSound(750, 0.08)
         setMode("builder")
@@ -533,17 +588,19 @@ def wire():
     def on_fn_7(e):
         file = e.target.files[0]
         if file:
-            const reader = new FileReader()
-            reader.onload = lambda ev: loadFileText(ev.target.result)
+            reader = FileReader()
+            def onload_2(ev):
+                return loadFileText(ev.target.result)
+            reader.onload = onload_2
             reader.readAsText(file)
         $("hidden-file-input").value = ""
     on("hidden-file-input", "change", on_fn_7)
     # typing anywhere in the form saves it (without redrawing under your cursor)
     def each_ev(ev):
-        def on_e_2(e):
+        def on_e(e):
             if e.target and e.target.closest and e.target.closest("#form-builder-root"):
                 save()
-        return document.addEventListener(ev, on_e_2)
+        return document.addEventListener(ev, on_e)
     ["input", "change"].forEach(each_ev)
     def on_focusout(e):
         if e.target.closest and e.target.closest("#form-fields-list"):
@@ -551,7 +608,7 @@ def wire():
     document.addEventListener("focusout", on_focusout)
 def restore():
     try:
-        const d = JSON.parse(localStorage.getItem(STORAGE_KEY) or "null")
+        d = JSON.parse(localStorage.getItem(STORAGE_KEY) or "null")
         if d and d.form and Array.isArray(d.form.fields):
             state.form = d.form
             # a view-only form stays view-only after a reload

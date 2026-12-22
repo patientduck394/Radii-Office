@@ -128,49 +128,49 @@ def tags():
         dialog("Tags", "\n".join(["#" + k + "  (" + str(v) + ")" for k, v in seen.items()]))
 ` }
   ];
-  function fn() {
+  function presets_2() {
     return PRESETS;
   }
-  function fn_2() {
+  function script_2() {
     let hashId;
-    function fn_3() {
+    function fn() {
       let m;
       m = /^#\/p\/([^\/?]+)/.exec((location.hash || ""));
       return m ? m[1] : null;
     }
-    hashId = fn_3;
-    function fn_4() {
+    hashId = fn;
+    function pages_2() {
       function keep_x(x) {
         return !x.trashed;
       }
       return Object.values(FB.pages()).filter(keep_x);
     }
-    function fn_id(id) {
+    function get_page_2(id) {
       return FB.get(id) || null;
     }
-    function fn_5() {
+    function current_page_2() {
       let id;
       id = hashId();
       return id ? (FB.get(id) || null) : null;
     }
-    function fn_title(title, o) {
+    function create_page_2(title, o) {
       o = o || {};
       return FB.createPage({title: String(title), body: (o.body || ""), parent: (o.parent || null), icon: (o.icon || "")});
     }
-    function fn_id_2(id, o) {
+    function update_page_2(id, o) {
       return FB.updatePage(id, (o || {}));
     }
-    function fn_id_3(id) {
+    function open_page_2(id) {
       location.hash = "#/p/" + id;
       return null;
     }
-    function fn_id_4(id) {
+    function duplicate_page_2(id) {
       return FB.duplicate(id);
     }
-    function fn_q(q) {
+    function search_2(q) {
       return FB.search(String((q || " ")), 30);
     }
-    function fn_name(name, due) {
+    function add_task_2(name, due) {
       let db, row;
       db = FB.ensureTasks();
       row = {Name: String(name)};
@@ -180,57 +180,57 @@ def tags():
       FB.addRows(db.id, [row]);
       return null;
     }
-    function fn_dbid(dbId, rows) {
+    function add_rows_2(dbId, rows) {
       return FB.addRows(dbId, (rows || []));
     }
-    return {pages: fn_4, get_page: fn_id, current_page: fn_5, create_page: fn_title, update_page: fn_id_2, open_page: fn_id_3, duplicate_page: fn_id_4, search: fn_q, add_task: fn_name, add_rows: fn_dbid};
+    return {pages: pages_2, get_page: get_page_2, current_page: current_page_2, create_page: create_page_2, update_page: update_page_2, open_page: open_page_2, duplicate_page: duplicate_page_2, search: search_2, add_task: add_task_2, add_rows: add_rows_2};
   }
-  function fn_m(m) {
+  function toast_2(m) {
     if (UI && UI.toast) {
       UI.toast(m);
     }
   }
-  function fn_6() {
+  function examples_2() {
     return EX;
   }
-  function fn_7() {
+  function docs_2() {
     return "api.flowbin: pages() (not in the trash), get(id), createPage({title, body, parent}), updatePage(id, patch), open(id), search(text), addRows(databaseId, rows). Events (api.on): \"change\". Commands also appear in Ctrl K.";
   }
-  function fn_8() {
-    function fn_9() {
+  function api_2() {
+    function pages_3() {
       function keep_p(p) {
         return !p.trashed;
       }
       return Object.values(FB.pages()).filter(keep_p);
     }
-    function fn_id_5(id) {
+    function get_2(id) {
       return FB.get(id);
     }
-    function fn_o(o) {
+    function create_page_3(o) {
       return FB.createPage((o || {}));
     }
-    function fn_id_6(id, patch) {
+    function update_page_3(id, patch) {
       return FB.updatePage(id, (patch || {}));
     }
-    function fn_id_7(id) {
+    function open_2(id) {
       location.hash = "#/p/" + id;
     }
-    function fn_q_2(q, n) {
+    function search_3(q, n) {
       return FB.search(String((q || " ")), (n || 20));
     }
-    function fn_dbid_2(dbId, rows) {
+    function add_rows_3(dbId, rows) {
       return FB.addRows(dbId, (rows || []));
     }
-    return {flowbin: {pages: fn_9, get: fn_id_5, createPage: fn_o, updatePage: fn_id_6, open: fn_id_7, search: fn_q_2, addRows: fn_dbid_2}};
+    return {flowbin: {pages: pages_3, get: get_2, createPage: create_page_3, updatePage: update_page_3, open: open_2, search: search_3, addRows: add_rows_3}};
   }
-  R.init("flowbin", {presets: fn, script: fn_2, toast: fn_m, examples: fn_6, docs: fn_7, api: fn_8});
+  R.init("flowbin", {presets: presets_2, script: script_2, toast: toast_2, examples: examples_2, docs: docs_2, api: api_2});
   function subscribe_fn_kind(kind, info) {
     R.emit("flowbin", "change", Object.assign({kind: kind}, ((info && ((typeof info) === "object")) ? ((info.id ? {id: info.id, title: info.title} : info)) : {})));
   }
   FB.subscribe(subscribe_fn_kind);
-  function fn_10() {
+  function open_3() {
     R.openManager("flowbin");
   }
-  root.FlowbinPlugins = {open: fn_10};
+  root.FlowbinPlugins = {open: open_3};
 }
 fn_root_bifg(window);

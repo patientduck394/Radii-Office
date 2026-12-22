@@ -1,15 +1,14 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Photo engine (Unlicense / CC0): non-destructive photo adjustments for ANY element (pictures, shapes, paths, chips). The element is drawn to a canvas first
 # (vectors included), then this engine changes its pixels: exposure, contrast, highlights, shadows, whites, blacks, levels, curves, white balance, vibrance, saturation,
 # hue, fade, clarity, sharpen, noise reduction, vignette and grain. Settings live in e.photo and are applied wherever the element is drawn (screen, PNG, PDF, bots).
-use strict
 PL = (window.PL := window.PL or {})
 PL.PHOTO_DEFAULT = {"ex": 0, "br": 0, "co": 0, "hi": 0, "sh": 0, "wh": 0, "bl": 0, "lb": 0, "lw": 255, "lg": 1, "temp": 0, "tint": 0, "vib": 0, "sat": 0, "hue": 0, "fade": 0, "clar": 0, "shp": 0, "nr": 0, "vig": 0, "vigs": 50, "grain": 0, "curves": None}
 D = PL.PHOTO_DEFAULT
-def fn():
+def photo_new():
     return JSON.parse(JSON.stringify(D))
-PL.photoNew = fn
-def fn_p(p):
+PL.photoNew = photo_new
+def photo_active(p):
     if not p:
         return False
     forin k in D:
@@ -22,7 +21,7 @@ def fn_p(p):
         if p[k] != None and p[k] != D[k]:
             return True
     return False
-PL.photoActive = fn_p
+PL.photoActive = photo_active
 def isIdentity(pts):
     def all_q(q):
         return Math.abs(q[0] - q[1]) < 0.5
@@ -31,8 +30,8 @@ def fn_v(v, a, b):
     return a if v < a else (b if v > b else v)
 clamp = fn_v
 # a smooth curve through points (monotone cubic, so it never overshoots) -> 256 values 0..255
-def fn_pts(pts):
-    L = new Float32Array(256)
+def curve_lut(pts):
+    L = Float32Array(256)
     var i
     if not pts or pts.length < 2 or isIdentity(pts):
         cfor i = 0; i < 256; i += 1:
@@ -82,16 +81,16 @@ def fn_pts(pts):
         var u3 = u2 * u
         L[i] = clamp((2 * u3 - 3 * u2 + 1) * P[seg][1] + (u3 - 2 * u2 + u) * h * t[seg] + (-2 * u3 + 3 * u2) * P[seg + 1][1] + (u3 - u2) * h * t[seg + 1], 0, 255)
     return L
-PL.curveLut = fn_pts
+PL.curveLut = curve_lut
 # tones: levels, exposure, brightness, contrast, highlights, shadows, whites, blacks, fade, then the master curve and each color's own curve
 def toneLuts(p):
     master = PL.curveLut(p.curves and p.curves.m)
     cr = PL.curveLut(p.curves and p.curves.r)
     cg = PL.curveLut(p.curves and p.curves.g)
     cb = PL.curveLut(p.curves and p.curves.b)
-    R = new Uint8ClampedArray(256)
-    G = new Uint8ClampedArray(256)
-    B = new Uint8ClampedArray(256)
+    R = Uint8ClampedArray(256)
+    G = Uint8ClampedArray(256)
+    B = Uint8ClampedArray(256)
     lb = (p.lb or 0) / 255
     lw = Math.max(lb + 0.004, (255 if p.lw == None else p.lw) / 255)
     gam = Math.max(0.1, p.lg or 1)
@@ -139,8 +138,8 @@ def boxPass(src, dst, w, h, r, horiz):
                 acc += src[base + clamp(i + r + 1, 0, len - 1) * step] - src[base + clamp(i - r, 0, len - 1) * step]
 def blurData(data, w, h, r):
     r = Math.max(1, Math.round(r))
-    a = new Float32Array(data.length)
-    b = new Float32Array(data.length)
+    a = Float32Array(data.length)
+    b = Float32Array(data.length)
     var i
     cfor i = 0; i < data.length; i += 1:
         a[i] = data[i]
@@ -150,14 +149,14 @@ def blurData(data, w, h, r):
     return a
 def seeded(seed):
     t = seed >>> 0
-    def fn_2():
+    def fn():
         t += 0x6D2B79F5
         r = Math.imul(t ^ t >>> 15, 1 | t)
         r ^= r + Math.imul(r ^ r >>> 7, 61 | r)
         return ((r ^ r >>> 14) >>> 0) / 4294967296
-    return fn_2
+    return fn
 # the whole pipeline on a canvas (a new canvas comes back); q is how many canvas pixels are one page pixel
-def fn_src(src, p, q):
+def photo_process(src, p, q):
     if not PL.photoActive(p):
         return src
     q = q or 1
@@ -294,21 +293,21 @@ def fn_src(src, p, q):
                     d[oo + 2] += nz
     ox.putImageData(img, 0, 0)
     return out
-PL.photoProcess = fn_src
+PL.photoProcess = photo_process
 # a ready-made look is a set of changes on top of the neutral settings
 PL.PHOTO_LOOKS = [["Original", {}], ["Vivid", {"co": 14, "vib": 38, "sat": 10, "clar": 14}], ["Matte", {"fade": 55, "co": -6, "sat": -8, "sh": 18}], ["Warm film", {"temp": 26, "tint": 6, "fade": 24, "co": 8, "grain": 26, "vig": 18}], ["Cool cinema", {"temp": -24, "co": 18, "sh": 12, "hi": -16, "vib": 14, "vig": 26}], ["B&W punch", {"sat": -100, "co": 38, "clar": 26, "vig": 20}], ["Soft dream", {"br": 10, "co": -14, "fade": 30, "clar": -18, "vib": 18, "hi": -12}], ["HDR", {"hi": -52, "sh": 58, "clar": 45, "vib": 28, "co": 8}], ["Vintage", {"temp": 20, "sat": -22, "fade": 42, "grain": 36, "vig": 34, "co": -4}], ["Dramatic", {"co": 34, "hi": -30, "sh": -12, "bl": -26, "clar": 34, "vig": 40, "sat": -10}]]
-def fn_name(name):
+def photo_look(name):
     def keep_l(l):
         return l[0] == name
     f = PL.PHOTO_LOOKS.filter(keep_l)[0]
     return Object.assign(PL.photoNew(), f[1] if f else {})
-PL.photoLook = fn_name
+PL.photoLook = photo_look
 # auto enhance: stretch the levels to where the picture really starts and ends, add a little life
-def fn_canvas(canvas):
+def photo_auto(canvas):
     w = canvas.width
     h = canvas.height
     d = canvas.getContext("2d", {"willReadFrequently": True}).getImageData(0, 0, w, h).data
-    hist = new Uint32Array(256)
+    hist = Uint32Array(256)
     cnt = 0
     var i
     cfor i = 0; i < d.length; i += 4:
@@ -351,4 +350,4 @@ def fn_canvas(canvas):
     elif mid > 0.62:
         p.lg = 0.9
     return p
-PL.photoAuto = fn_canvas
+PL.photoAuto = photo_auto

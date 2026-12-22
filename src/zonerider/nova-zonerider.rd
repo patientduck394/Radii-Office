@@ -1,5 +1,4 @@
-# radix: js wrap
-use strict
+# radix: js strict wrap
 # ========================================================
 # ZONERIDER: THE NOVA LAYOUT
 # Its own dock, bar, capsule, flyout panels, palette and status pill, drawn on top of the same editor.
@@ -11,7 +10,7 @@ use strict
 LAYOUT_KEY = "zonerider_layout"
 DARK_KEY = "zonerider_nova_dark"
 # inside Writeout or Bitbook's 3D Scene block: never Nova
-if new URLSearchParams(location.search).has("embed") and window.parent != window:
+if URLSearchParams(location.search).has("embed") and window.parent != window:
     return
 ICONS = window.NovaIcons or {}
 def esc(s):
@@ -74,7 +73,7 @@ def st():
     return z and z.state
 def refit():
     def later():
-        window.dispatchEvent(new Event("resize"))
+        window.dispatchEvent(Event("resize"))
     setTimeout(later, 30)
 # ---------- the menus the editor already has, as lists of rows ----------
 def rows(name):
@@ -150,60 +149,60 @@ def groupBody(id):
     if id == "tools":
         def tile_fn():
             click("[data-tool=\"translate\"]")
-        def fn():
+        def on_2():
             return pressed("[data-tool=\"translate\"]")
         def tile_fn_2():
             click("[data-tool=\"rotate\"]")
-        def fn_2():
+        def on_3():
             return pressed("[data-tool=\"rotate\"]")
         def tile_fn_3():
             click("[data-tool=\"scale\"]")
-        def fn_3():
+        def on_4():
             return pressed("[data-tool=\"scale\"]")
         def tile_fn_4():
             click("[data-space=\"world\"]")
-        def fn_4():
+        def on_5():
             return pressed("[data-space=\"world\"]")
         def tile_fn_5():
             click("[data-space=\"local\"]")
-        def fn_5():
+        def on_6():
             return pressed("[data-space=\"local\"]")
         def tile_fn_6():
             click("#zr-snap")
-        def fn_6():
+        def on_7():
             return pressed("#zr-snap")
-        body.appendChild(section("Transform", [tile("Move", "move", tile_fn, {"kbd": "G", "keep": True, "on": fn}), tile("Rotate", "rotate", tile_fn_2, {"kbd": "R", "keep": True, "on": fn_2}), tile("Scale", "scale", tile_fn_3, {"kbd": "Shift S", "keep": True, "on": fn_3}), tile("Global axes", "globe", tile_fn_4, {"keep": True, "on": fn_4}), tile("Local axes", "object", tile_fn_5, {"keep": True, "on": fn_5}), tile("Snap", "magnet", tile_fn_6, {"keep": True, "on": fn_6})], 2))
+        body.appendChild(section("Transform", [tile("Move", "move", tile_fn, {"kbd": "G", "keep": True, "on": on_2}), tile("Rotate", "rotate", tile_fn_2, {"kbd": "R", "keep": True, "on": on_3}), tile("Scale", "scale", tile_fn_3, {"kbd": "Shift S", "keep": True, "on": on_4}), tile("Global axes", "globe", tile_fn_4, {"keep": True, "on": on_5}), tile("Local axes", "object", tile_fn_5, {"keep": True, "on": on_6}), tile("Snap", "magnet", tile_fn_6, {"keep": True, "on": on_7})], 2))
         def tile_fn_7():
             click("[data-mode=\"object\"]")
-        def fn_7():
+        def on_8():
             return pressed("[data-mode=\"object\"]")
         def tile_fn_8():
             click("[data-mode=\"edit\"]")
-        def fn_8():
+        def on_9():
             return pressed("[data-mode=\"edit\"]")
-        body.appendChild(section("Mode", [tile("Object Mode", "cube", tile_fn_7, {"kbd": "Tab", "keep": True, "on": fn_7}), tile("Edit Mode", "edit", tile_fn_8, {"kbd": "Tab", "keep": True, "on": fn_8})], 2))
+        body.appendChild(section("Mode", [tile("Object Mode", "cube", tile_fn_7, {"kbd": "Tab", "keep": True, "on": on_8}), tile("Edit Mode", "edit", tile_fn_8, {"kbd": "Tab", "keep": True, "on": on_9})], 2))
         def each_g(g):
             body.appendChild(section(g.title or "Edit", g.items.map(itemTile), 2))
         rowTiles("edit").forEach(each_g)
     elif id == "view":
         def tile_fn_9():
             click("[data-shade=\"wire\"]")
-        def fn_9():
+        def on_10():
             return pressed("[data-shade=\"wire\"]")
         def tile_fn_10():
             click("[data-shade=\"solid\"]")
-        def fn_10():
+        def on_11():
             return pressed("[data-shade=\"solid\"]")
         def tile_fn_11():
             click("[data-shade=\"material\"]")
-        def fn_11():
+        def on_12():
             return pressed("[data-shade=\"material\"]")
         def tile_fn_12():
             click("[data-shade=\"rendered\"]")
-        def fn_12():
+        def on_13():
             return pressed("[data-shade=\"rendered\"]")
-        body.appendChild(section("Shading", [tile("Wireframe", "wire", tile_fn_9, {"kbd": "Z", "keep": True, "on": fn_9}), tile("Solid", "solid", tile_fn_10, {"keep": True, "on": fn_10}), tile("Material", "material", tile_fn_11, {"keep": True, "on": fn_11}), tile("Rendered", "sun", tile_fn_12, {"keep": True, "on": fn_12})], 2))
-        const shade = regex(r"^(Wireframe|Solid|Material Preview|Rendered)$", "")
+        body.appendChild(section("Shading", [tile("Wireframe", "wire", tile_fn_9, {"kbd": "Z", "keep": True, "on": on_10}), tile("Solid", "solid", tile_fn_10, {"keep": True, "on": on_11}), tile("Material", "material", tile_fn_11, {"keep": True, "on": on_12}), tile("Rendered", "sun", tile_fn_12, {"keep": True, "on": on_13})], 2))
+        shade = regex(r"^(Wireframe|Solid|Material Preview|Rendered)$", "")
         def row_tiles_fn_r(r):
             return not shade.test(r.label)
         def each_g_2(g):
@@ -323,11 +322,11 @@ def exportItems():
         return {"label": r.label, "icon": r.icon, "run": r.run}
     return rows("file").filter(keep_r).map(map_r_2)
 def moreItems():
-    def fn_13():
+    def run_2():
         pass
-    def fn_14():
+    def run_3():
         setLayout("classic")
-    items = [{"head": "Layout"}, {"label": "Nova (this layout)", "icon": "sparkle", "checked": True, "run": fn_13}, {"label": "Classic Zonerider", "icon": "layout", "run": fn_14}, "-", {"head": "Nova"}, {"label": "Light Nova" if dark else "Dark Nova", "icon": "sun" if dark else "moon", "run": toggleDark}]
+    items = [{"head": "Layout"}, {"label": "Nova (this layout)", "icon": "sparkle", "checked": True, "run": run_2}, {"label": "Classic Zonerider", "icon": "layout", "run": run_3}, "-", {"head": "Nova"}, {"label": "Light Nova" if dark else "Dark Nova", "icon": "sun" if dark else "moon", "run": toggleDark}]
     def each_r_2(r):
         if not r.head:
             items.push({"label": r.label, "icon": r.icon, "kbd": r.kbd, "run": r.run})
@@ -342,9 +341,9 @@ def commands():
                 out.push({"label": r.label, "where": m[1], "icon": r.icon or "sparkle", "kbd": r.kbd, "run": r.run})
         rows(m[0]).forEach(each_r_3)
     [["file", "File"], ["edit", "Edit"], ["add", "Add"], ["object", "Object"], ["view", "View"], ["render", "Render"], ["help", "Help"]].forEach(each_m)
-    def fn_15():
+    def run_4():
         setLayout("classic")
-    out.push({"label": "Classic layout", "where": "Layout", "icon": "layout", "run": fn_15})
+    out.push({"label": "Classic layout", "where": "Layout", "icon": "layout", "run": run_4})
     out.push({"label": "Light Nova" if dark else "Dark Nova", "where": "Nova", "icon": "sun" if dark else "moon", "run": toggleDark})
     return out
 def closePalette():
@@ -648,21 +647,21 @@ def build():
     # the classic top bar offers a way in
     top = document.querySelector(".zr-top")
     if top and not top.querySelector(".zr-nova-btn"):
-        const b = el("button", "zr-toggle zr-nova-btn", "Nova layout")
+        b = el("button", "zr-toggle zr-nova-btn", "Nova layout")
         b.type = "button"
         b.title = "Switch to the Nova layout"
         def on_click_11():
             setLayout("nova")
         b.addEventListener("click", on_click_11)
-        const sp = top.querySelector(".zr-spacer")
+        sp = top.querySelector(".zr-spacer")
         top.insertBefore(b, sp.nextSibling if sp else None)
     # status mirrors the editor's own status line
     src = $("zr-status")
     if src and window.MutationObserver:
-        def fn_16():
+        def fn():
             pill.innerHTML = src.innerHTML
-        const mirror = fn_16
-        statusObs = new MutationObserver(mirror)
+        mirror = fn
+        statusObs = MutationObserver(mirror)
         statusObs.observe(src, {"childList": True, "subtree": True, "characterData": True})
         mirror()
     def on_mousedown_2(e):
@@ -715,13 +714,13 @@ def sync():
     document.querySelectorAll(".nv-t").forEach(each_b_3)
     s = st()
     if s:
-        const n = s.selected.length if s.selected else 0
+        n = s.selected.length if s.selected else 0
         def each_b_4(b):
             if b._needSel:
                 b.disabled = not n
         document.querySelectorAll(".nv-capsule .nv-t").forEach(each_b_4)
         if nodes.sel:
-            const a = s.active
+            a = s.active
             nodes.sel.querySelector("b").textContent = (a.name if a else "Selection") + (" +" + (n - 1) if n > 1 else "") if n else "Nothing selected"
             nodes.sel.classList.toggle("none", not n)
     dockSync()
@@ -754,7 +753,7 @@ def enter():
         return
     on = True
     try:
-        const d = localStorage.getItem(DARK_KEY)
+        d = localStorage.getItem(DARK_KEY)
         dark = True if d is null else d == "1"
     except Exception as e:
         dark = True
@@ -796,15 +795,15 @@ def init():
         clearInterval(t0)
         if not built:
             # build lazily, but always add the switch button to the classic bar
-            const top = document.querySelector(".zr-top")
+            top = document.querySelector(".zr-top")
             if top and not top.querySelector(".zr-nova-btn"):
-                const b = el("button", "zr-toggle zr-nova-btn", "Nova layout")
+                b = el("button", "zr-toggle zr-nova-btn", "Nova layout")
                 b.type = "button"
                 b.title = "Switch to the Nova layout"
                 def on_click_12():
                     setLayout("nova")
                 b.addEventListener("click", on_click_12)
-                const sp = top.querySelector(".zr-spacer")
+                sp = top.querySelector(".zr-spacer")
                 top.insertBefore(b, sp)
         apply()
     t0 = setInterval(every_3, 60)
@@ -815,9 +814,9 @@ def init():
         if e.key == LAYOUT_KEY:
             apply()
     window.addEventListener("storage", on_storage)
-def fn_17():
+def on_14():
     return on
-window.ZonerNova = {"on": fn_17, "set": setLayout, "palette": openPalette}
+window.ZonerNova = {"on": on_14, "set": setLayout, "palette": openPalette}
 if document.readyState == "loading":
     document.addEventListener("DOMContentLoaded", init)
 else:

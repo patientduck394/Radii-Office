@@ -44,9 +44,9 @@ me = None
 spaces = []
 # [{code, name, desc, mine}]
 activeCode = None
-members = new Map()
+members = Map()
 # clientId -> {name, at}
-seenIds = new Set()
+seenIds = Set()
 activeBrokerUrl = None
 # first live relay (conn tooltip)!
 heartbeatTimer = None
@@ -54,14 +54,14 @@ sweepTimer = None
 dirNudgeTimer = None
 relays = []
 # [{url, host, mqtt, retryTimer}] — one link per relay!
-wantedSubs = new Set()
+wantedSubs = Set()
 # every topic we want, on every live relay!
 meshWon = False
 def esc(s):
     return String(s ?? "").replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;")
 def storeGet(key, fallback):
     try:
-        const raw = localStorage.getItem(key)
+        raw = localStorage.getItem(key)
         return JSON.parse(raw) if raw else fallback
     except Exception as e:
         return fallback
@@ -105,7 +105,7 @@ def toggleTheme():
 def initTheme():
     applyTheme(getTheme())
 # ---------- Mentions (@ context menu + chips + red space badges!) ----------
-stagedMentions = new Map()
+stagedMentions = Map()
 # lowerName -> {name, id}
 mentionCandidates = []
 # [{name, id}] currently shown in the menu!
@@ -124,7 +124,7 @@ def saveMentionBadges():
     storeSet("antimony_mentions", mentionBadges)
 def loadMentionPref():
     try:
-        const raw = localStorage.getItem("antimony_mention_badges")
+        raw = localStorage.getItem("antimony_mention_badges")
         mentionBadgesEnabled = raw != "0"
     except Exception as e:
         mentionBadgesEnabled = True
@@ -136,7 +136,7 @@ BELL_SVG = "<svg class=\"btn-icon\" xmlns=\"http://www.w3.org/2000/svg\" width=\
 ONLINE_SVG = "<svg class=\"btn-icon\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\"><path d=\"M0 0h24v24H0z\" fill=\"none\" /><g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M2 9.483c5.603-5.31 14.397-5.31 20 0\" /><path d=\"M19 12.9c-3.866-3.867-10.134-3.867-14 0m11 3.257a5.657 5.657 0 0 0-8 0m4 3.093v-.5\" /></g></svg>"
 def updateMentionToggle():
     try:
-        const btn = document.getElementById("mention-toggle")
+        btn = document.getElementById("mention-toggle")
         if btn:
             btn.innerHTML = BELL_SVG + "<span>Mentions: " + ("On!" if mentionBadgesEnabled else "Off!") + "</span>"
             btn.classList.toggle("off", not mentionBadgesEnabled)
@@ -175,7 +175,9 @@ knownUsers = []
 # global directory of everyone ever seen {name, id, at}!
 def loadKnownUsers():
     saved = storeGet("antimony_known_users", [])
-    knownUsers = saved.filter(lambda u: u and u.name) if Array.isArray(saved) else []
+    def keep_u(u):
+        return u and u.name
+    knownUsers = saved.filter(keep_u) if Array.isArray(saved) else []
 def saveKnownUsers():
     storeSet("antimony_known_users", knownUsers.slice(-200))
 def rememberUser(name, id):
@@ -185,7 +187,9 @@ def rememberUser(name, id):
     if me and id and id == me.clientId:
         return
     key = clean.toLowerCase()
-    existing = knownUsers.find(lambda u: String(u.name).toLowerCase() == key)
+    def find_u(u):
+        return String(u.name).toLowerCase() == key
+    existing = knownUsers.find(find_u)
     if existing:
         existing.name = clean
         if id:
@@ -198,7 +202,7 @@ def rememberUser(name, id):
     saveKnownUsers()
 def getKnownUsers(opts):
     includeHidden = not not (opts and opts.includeHidden)
-    byLower = new Map()
+    byLower = Map()
     def add(name, id, online):
         clean = String(name or "").trim().slice(0, 24)
         if clean.length < 2:
@@ -240,26 +244,34 @@ def getKnownUsers(opts):
     # Hidden trolls stay out of suggestions (moderation still sees them)!
     if not includeHidden:
         try:
-            const hidden = new Set(hiddenUsers.map(lambda u: u.key))
+            def map_u(u):
+                return u.key
+            hidden = Set(hiddenUsers.map(map_u))
             if hidden.size:
-                list = list.filter(lambda u: not hidden.has(u.name.toLowerCase()))
+                def keep_u_2(u):
+                    return not hidden.has(u.name.toLowerCase())
+                list = list.filter(keep_u_2)
         except Exception as e:
             pass
-    return list.sort(lambda a, b: b.online - a.online or a.name.localeCompare(b.name))
+    def compare_a(a, b):
+        return b.online - a.online or a.name.localeCompare(b.name)
+    return list.sort(compare_a)
 def extractMentionNames(text):
     out = []
-    seen = new Set()
+    seen = Set()
     re = regex(r"@([A-Za-z0-9_.\-]{2,24})", "g")
     let m
     while (m := re.exec(String(text ?? ""))):
-        const key = m[1].toLowerCase()
+        key = m[1].toLowerCase()
         if not seen.has(key):
             seen.add(key)
             out.push(m[1])
     return out
 def resolveMention(name):
     key = String(name or "").toLowerCase()
-    known = getKnownUsers().find(lambda u: u.name.toLowerCase() == key)
+    def find_u_2(u):
+        return u.name.toLowerCase() == key
+    known = getKnownUsers().find(find_u_2)
     if known:
         return known
     return {"name": String(name).slice(0, 24), "id": None}
@@ -268,7 +280,9 @@ def findUnstagedMentionMatch(text):
         const key = name.toLowerCase()
         if stagedMentions.has(key):
             continue
-        const known = getKnownUsers().find(lambda u: u.name.toLowerCase() == key)
+        def find_u_3(u):
+            return u.name.toLowerCase() == key
+        known = getKnownUsers().find(find_u_3)
         if known:
             return known
     return None
@@ -303,7 +317,7 @@ def renderMentionChips():
         tray.appendChild(chip);
     }""")
 def resetMentionComposer():
-    stagedMentions = new Map()
+    stagedMentions = Map()
     mentionCandidates = []
     mentionMenuIndex = 0
     try:
@@ -316,7 +330,7 @@ def resetMentionComposer():
         pass
 def isMentionMenuOpen():
     try:
-        const menu = document.getElementById("mention-menu")
+        menu = document.getElementById("mention-menu")
         return not not menu and menu.style.display != "none"
     except Exception as e:
         return False
@@ -352,19 +366,19 @@ def openMentionMenu(cands, query):
         hide.className = "mention-hide"
         hide.innerText = "✖"
         hide.title = "Hide @" + u.name + " from suggestions!"
-        def fn_e(e):
+        def onmousedown_2(e):
             e.preventDefault()
             e.stopPropagation()
             hideUser(u.name)
-        hide.onmousedown = fn_e
+        hide.onmousedown = onmousedown_2
         b.appendChild(av)
         b.appendChild(label)
         b.appendChild(dot)
         b.appendChild(hide)
-        def fn_e_2(e):
+        def onmousedown_3(e):
             e.preventDefault()
             pickMention(i)
-        b.onmousedown = fn_e_2
+        b.onmousedown = onmousedown_3
         menu.appendChild(b)
     cands.forEach(each_u)
     menu.style.display = "flex"
@@ -372,7 +386,9 @@ def highlightMentionMenu():
     menu = document.getElementById("mention-menu")
     if not menu:
         return
-    [*menu.children].forEach(lambda el, i: el.classList.toggle("active", i == mentionMenuIndex))
+    def each_el(el, i):
+        return el.classList.toggle("active", i == mentionMenuIndex)
+    [*menu.children].forEach(each_el)
 def getMentionQuery():
     input = document.getElementById("send-input")
     if not input:
@@ -390,7 +406,9 @@ def refreshMentionMenu():
         return
     users = getKnownUsers()
     ql = q.query.toLowerCase()
-    cands = users.filter(lambda u: u.name.toLowerCase().startsWith(ql)).slice(0, 8)
+    def keep_u_3(u):
+        return u.name.toLowerCase().startsWith(ql)
+    cands = users.filter(keep_u_3).slice(0, 8)
     if not cands.length:
         closeMentionMenu()
         return
@@ -408,7 +426,7 @@ def pickMention(i):
     stageMention(u.name, u.id)
     closeMentionMenu()
     try:
-        const pos = q.start + u.name.length + 2
+        pos = q.start + u.name.length + 2
         input.focus()
         input.setSelectionRange(pos, pos)
     except Exception as e:
@@ -423,7 +441,9 @@ def wireMentionSystem():
     input.dataset.mentionWired = "1"
     input.addEventListener("input", refreshMentionMenu)
     input.addEventListener("click", refreshMentionMenu)
-    input.addEventListener("blur", lambda: setTimeout(closeMentionMenu, 150))
+    def on_blur():
+        return setTimeout(closeMentionMenu, 150)
+    input.addEventListener("blur", on_blur)
     def on_keydown(e):
         if not isMentionMenuOpen():
             return
@@ -450,24 +470,28 @@ def wireMentionSystem():
     document.addEventListener("click", on_click)
 def highlightMentionsInHtml(html, msg):
     try:
-        const names = []
+        names = []
         if msg and Array.isArray(msg.mentions):
             for m in msg.mentions:
                 if m and m.name:
                     names.push(String(m.name))
         for n in extractMentionNames(msg and msg.body):
-            if not names.some(lambda x: x.toLowerCase() == n.toLowerCase()):
+            def any_x(x):
+                return x.toLowerCase() == n.toLowerCase()
+            if not names.some(any_x):
                 names.push(n)
         if not names.length:
             return html
-        const escRe = lambda t: t.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
-        const parts = String(html).split(regex(r"(<[^>]*>)", "g"))
+        def fn_t(t):
+            return t.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
+        escRe = fn_t
+        parts = String(html).split(regex(r"(<[^>]*>)", "g"))
         cfor let i = 0; i < parts.length; i += 1:
             if parts[i].startsWith("<"):
                 continue
             for name in names:
-                const isMe = me and name.toLowerCase() == me.name.toLowerCase()
-                parts[i] = parts[i].replace(new RegExp("@" + escRe(name) + "\\b", "g"), ("<span class=\"mention-chip" + String(" mention-me" if isMe else "") + "\">@" + String(esc(name)) + "</span>"))
+                isMe = me and name.toLowerCase() == me.name.toLowerCase()
+                parts[i] = parts[i].replace(RegExp("@" + escRe(name) + "\\b", "g"), ("<span class=\"mention-chip" + String(" mention-me" if isMe else "") + "\">@" + String(esc(name)) + "</span>"))
         return parts.join("")
     except Exception as e:
         return html
@@ -485,10 +509,12 @@ def isMentioned(msg):
                     return True
     except Exception as e:
         pass
-    return extractMentionNames(msg.body).some(lambda n: n.toLowerCase() == me.name.toLowerCase())
+    def any_n(n):
+        return n.toLowerCase() == me.name.toLowerCase()
+    return extractMentionNames(msg.body).some(any_n)
 def buildMentionsForSend(text):
     out = []
-    seen = new Set()
+    seen = Set()
     def push(name, id):
         key = String(name).toLowerCase()
         if seen.has(key):
@@ -530,14 +556,18 @@ def clearBan(code):
         del bans[code]
         saveBans()
 def isSpaceOwner(code):
-    s = spaces.find(lambda x: x.code == code)
+    def find_x(x):
+        return x.code == code
+    s = spaces.find(find_x)
     if not s or not me:
         return False
     if s.owner:
         return s.owner == me.clientId
     return not not s.mine
 def isSenderOwner(code, senderId):
-    s = spaces.find(lambda x: x.code == code)
+    def find_x_2(x):
+        return x.code == code
+    s = spaces.find(find_x_2)
     if not s or not senderId or not s.owner:
         return False
     return senderId == s.owner
@@ -549,28 +579,40 @@ def isSenderOwner(code, senderId):
 pendingStaff = {}
 # code -> [{from, st}] frames that arrived before the Space knew its owner!
 def staffOf(code):
-    s = spaces.find(lambda x: x.code == code) or {}
+    def find_x_3(x):
+        return x.code == code
+    s = spaces.find(find_x_3) or {}
     return {"admins": s.admins if Array.isArray(s.admins) else [], "adminsAt": Number(s.adminsAt) or 0, "words": s.blockwords if Array.isArray(s.blockwords) else [], "wordsAt": Number(s.wordsAt) or 0}
 def isAdminId(code, id):
-    return not not id and staffOf(code).admins.some(lambda a: a.id == id)
+    def any_a(a):
+        return a.id == id
+    return not not id and staffOf(code).admins.some(any_a)
 def isStaffId(code, id):
     return isSenderOwner(code, id) or isAdminId(code, id)
 def canModerate(code):
     return not not code and (isSpaceOwner(code) or not not me and isAdminId(code, me.clientId))
 def cleanAdmins(list):
-    return (list if Array.isArray(list) else []).filter(lambda a: a and typeof(a.id) == "string" and a.id).slice(0, 50).map(lambda a: {"id": a.id.slice(0, 64), "name": String(a.name or "?").slice(0, 24)})
+    def keep_a(a):
+        return a and typeof(a.id) == "string" and a.id
+    def map_a(a):
+        return {"id": a.id.slice(0, 64), "name": String(a.name or "?").slice(0, 24)}
+    return (list if Array.isArray(list) else []).filter(keep_a).slice(0, 50).map(map_a)
 def cleanWords(list):
-    seen = new Set()
+    seen = Set()
+    def map_w(w):
+        return String(w or "").trim().slice(0, 40)
     def keep_w(w):
         k = w.toLowerCase()
         if not w or seen.has(k):
             return False
         seen.add(k)
         return True
-    return (list if Array.isArray(list) else []).map(lambda w: String(w or "").trim().slice(0, 40)).filter(keep_w).slice(0, 200)
+    return (list if Array.isArray(list) else []).map(map_w).filter(keep_w).slice(0, 200)
 # Save new admins and/or blocked words, then tell everyone linked right now!
 def setStaff(code, patch):
-    s = spaces.find(lambda x: x.code == code)
+    def find_x_4(x):
+        return x.code == code
+    s = spaces.find(find_x_4)
     if not s:
         return
     if patch.admins:
@@ -591,11 +633,17 @@ def setStaff(code, patch):
             pass
 # A linked browser shared the Space's staff list: the owner decides admins, staff decide blocked words!
 def onStaffFrame(code, from_, st):
-    if not spaces.some(lambda x: x.code == code):
+    def any_x_2(x):
+        return x.code == code
+    if not spaces.some(any_x_2):
         return
-    s = spaces.find(lambda x: x.code == code)
+    def find_x_5(x):
+        return x.code == code
+    s = spaces.find(find_x_5)
     if not s.owner:
-        const list = (pendingStaff[code] := pendingStaff[code] or []).filter(lambda p: p.from != from_)
+        def keep_p(p):
+            return p.from != from_
+        list = (pendingStaff[code] := pendingStaff[code] or []).filter(keep_p)
         list.push({"from": from_, "st": st})
         pendingStaff[code] = list.slice(-10)
         return
@@ -623,13 +671,15 @@ def replayPendingStaff(code):
     if not list:
         return
     del pendingStaff[code]
-    list.forEach(lambda p: onStaffFrame(code, p.from, p.st))
+    def each_p(p):
+        return onStaffFrame(code, p.from, p.st)
+    list.forEach(each_p)
 def blockedWordIn(code, text):
     t = String(text or "")
     if not t:
         return None
     for w in staffOf(code).words:
-        const re = new RegExp("(^|[^\\p{L}\\p{N}])" + w.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\function splitTarget(rest) {") + "(?=$|[^\\p{L}\\p{N}])", "iu")
+        re = RegExp("(^|[^\\p{L}\\p{N}])" + w.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\function splitTarget(rest) {") + "(?=$|[^\\p{L}\\p{N}])", "iu")
         if re.test(t):
             return w
     return None
@@ -647,7 +697,7 @@ def splitTarget(rest):
     best = None
     for u in users:
         if r.length >= u.name.length and r.slice(0, u.name.length).toLowerCase() == u.name.toLowerCase():
-            const after = r.slice(u.name.length)
+            after = r.slice(u.name.length)
             if after == "" or regex("^[\\s\"']", "").test(after):
                 if not best or u.name.length > best.name.length:
                     best = {"name": u.name, "rest": after.trim()}
@@ -659,7 +709,9 @@ def resolveTarget(name):
     key = String(name or "").trim().toLowerCase().replace(regex(r"^@", ""), "")
     if not key:
         return None
-    hit = getKnownUsers({"includeHidden": True}).find(lambda u: u.name.toLowerCase() == key)
+    def find_u_4(u):
+        return u.name.toLowerCase() == key
+    hit = getKnownUsers({"includeHidden": True}).find(find_u_4)
     if hit:
         return {"id": hit.id or None, "name": hit.name}
     return None
@@ -694,10 +746,10 @@ def buildSysNotice(text):
     return div
 def showLocalNotice(text):
     try:
-        const box = document.getElementById("messages")
+        box = document.getElementById("messages")
         if not box:
             return
-        const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120
+        nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120
         box.appendChild(buildSysNotice(text))
         if nearBottom:
             box.scrollTop = box.scrollHeight
@@ -707,10 +759,10 @@ def addSysNotice(code, text, id):
     entry = {"id": id or genMsgId(), "from": "", "name": "", "body": "", "at": Date.now(), "kind": "sys", "text": String(text or "").slice(0, 500)}
     try:
         if code == activeCode:
-            const box = document.getElementById("messages")
+            box = document.getElementById("messages")
             if box:
-                const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120
-                const div = buildSysNotice(entry.text)
+                nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120
+                div = buildSysNotice(entry.text)
                 try:
                     div.dataset.mid = String(entry.id)
                 except Exception as e:
@@ -725,7 +777,7 @@ def addSysNotice(code, text, id):
     except Exception as e:
         pass
     try:
-        const hist = loadHist(code)
+        hist = loadHist(code)
         hist.push(entry)
         saveHist(code, hist)
     except Exception as e:
@@ -744,7 +796,9 @@ def onModMessage(code, m):
     # forged or unverifiable: ignore!
     if not byOwner and (action == "admin" or action == "demote"):
         return
-    space = spaces.find(lambda s: s.code == code)
+    def find_s(s):
+        return s.code == code
+    space = spaces.find(find_s)
     sname = space and space.name or code
     ownerName = space and space.ownerName or m.name if byOwner else String(m.name or "An admin").slice(0, 24)
     target = mod.target or {}
@@ -752,10 +806,12 @@ def onModMessage(code, m):
     if not byOwner and target.id and isStaffId(code, target.id):
         return
     if action == "blockword" or action == "unblockword":
-        const word = String(mod.text or "").trim().slice(0, 40)
+        word = String(mod.text or "").trim().slice(0, 40)
         if not word:
             return
-        const words = staffOf(code).words.filter(lambda w: w.toLowerCase() != word.toLowerCase())
+        def keep_w_2(w):
+            return w.toLowerCase() != word.toLowerCase()
+        words = staffOf(code).words.filter(keep_w_2)
         if action == "blockword":
             words.push(word)
         setStaff(code, {"words": words, "at": m.at})
@@ -764,11 +820,13 @@ def onModMessage(code, m):
     if action == "admin" or action == "demote":
         if not target.id:
             return
-        const admins = staffOf(code).admins.filter(lambda a: a.id != target.id)
+        def keep_a_2(a):
+            return a.id != target.id
+        admins = staffOf(code).admins.filter(keep_a_2)
         if action == "admin":
             admins.push({"id": target.id, "name": tname})
         setStaff(code, {"admins": admins, "at": m.at})
-        const isMeT = me and target.id == me.clientId
+        isMeT = me and target.id == me.clientId
         addSysNotice(code, (ownerName + " made you an admin! You can now /kick, /ban, /warn, /delete and /blockword!" if isMeT else ownerName + " made @" + tname + " an admin!") if action == "admin" else (ownerName + " removed your admin powers!" if isMeT else ownerName + " demoted @" + tname + "!"), m.id)
         if code == activeCode:
             try:
@@ -782,11 +840,11 @@ def onModMessage(code, m):
         if not isMe:
             return
         # private: only the target ever sees it!
-        const entry = {"id": m.id, "from": m.from, "name": m.name, "body": String(mod.text or "").slice(0, 2000), "at": m.at or Date.now(), "kind": "warn", "warnFrom": ownerName}
+        entry = {"id": m.id, "from": m.from, "name": m.name, "body": String(mod.text or "").slice(0, 2000), "at": m.at or Date.now(), "kind": "warn", "warnFrom": ownerName}
         if code == activeCode:
             showMessage(entry, True)
         try:
-            const hist = loadHist(code)
+            hist = loadHist(code)
             hist.push(entry)
             saveHist(code, hist)
         except Exception as e:
@@ -794,10 +852,10 @@ def onModMessage(code, m):
         uiSound("mention")
         return
     if action == "delete":
-        const ids = target.ids.map(String).slice(0, 200) if target and Array.isArray(target.ids) else []
+        ids = target.ids.map(String).slice(0, 200) if target and Array.isArray(target.ids) else []
         if not ids.length:
             return
-        const removed = deleteLocalMessages(code, ids)
+        removed = deleteLocalMessages(code, ids)
         if removed:
             addSysNotice(code, ownerName + " deleted " + removed + " message(s)!", m.id)
         return
@@ -824,7 +882,7 @@ def onModMessage(code, m):
                 pass
             if activeCode == code:
                 activeCode = None
-                members = new Map()
+                members = Map()
                 document.getElementById("empty-chat").style.display = "block"
                 document.getElementById("chat-view").style.display = "none"
             renderSpaces()
@@ -841,7 +899,9 @@ def checkModTarget(target, splitName):
         showLocalNotice("You cannot target yourself!")
         uiSound("error")
         return False
-    space = spaces.find(lambda s: s.code == activeCode)
+    def find_s_2(s):
+        return s.code == activeCode
+    space = spaces.find(find_s_2)
     if space and space.owner and target.id and target.id == space.owner:
         showLocalNotice("That is the Space owner — untouchable!")
         uiSound("error")
@@ -865,7 +925,9 @@ def refreshStaffUi():
 def doAdminCmd(cmd, rest):
     st = staffOf(activeCode)
     if not rest:
-        showLocalNotice("Admins: " + st.admins.map(lambda a: "@" + a.name).join(", ") + "!" if st.admins.length else "No admins yet! The owner can add one with /admin @name!")
+        def map_a_2(a):
+            return "@" + a.name
+        showLocalNotice("Admins: " + st.admins.map(map_a_2).join(", ") + "!" if st.admins.length else "No admins yet! The owner can add one with /admin @name!")
         return True
     if not isSpaceOwner(activeCode):
         showLocalNotice("Only the Space owner and admins can use /" + cmd + "!")
@@ -893,7 +955,9 @@ def doAdminCmd(cmd, rest):
     msg = sendMod(activeCode, cmd, target, "")
     if not msg:
         return True
-    admins = st.admins.filter(lambda a: a.id != target.id)
+    def keep_a_3(a):
+        return a.id != target.id
+    admins = st.admins.filter(keep_a_3)
     if cmd == "admin":
         admins.push({"id": target.id, "name": target.name})
     setStaff(activeCode, {"admins": admins, "at": msg.at})
@@ -913,7 +977,9 @@ def doBlockwordCmd(cmd, rest):
         uiSound("error")
         return True
     word = word.slice(0, 40)
-    has = st.words.some(lambda w: w.toLowerCase() == word.toLowerCase())
+    def any_w(w):
+        return w.toLowerCase() == word.toLowerCase()
+    has = st.words.some(any_w)
     if cmd == "blockword" and has:
         showLocalNotice("“" + word + "” is already blocked!")
         return True
@@ -923,7 +989,9 @@ def doBlockwordCmd(cmd, rest):
     msg = sendMod(activeCode, cmd, {"id": None, "name": ""}, word)
     if not msg:
         return True
-    words = st.words.filter(lambda w: w.toLowerCase() != word.toLowerCase())
+    def keep_w_3(w):
+        return w.toLowerCase() != word.toLowerCase()
+    words = st.words.filter(keep_w_3)
     if cmd == "blockword":
         words.push(word)
     setStaff(activeCode, {"words": words, "at": msg.at})
@@ -1004,37 +1072,47 @@ def parseDeleteSpec(rest, total):
     s = String(rest or "").trim()
     if not s:
         return {"nums": [], "error": "Give message numbers! Try /delete 1-3&5!"}
-    parts = s.split("&").map(lambda x: x.trim()).filter(lambda x: x.length)
+    def map_x(x):
+        return x.trim()
+    def keep_x(x):
+        return x.length
+    parts = s.split("&").map(map_x).filter(keep_x)
     if not parts.length:
         return {"nums": [], "error": "Give message numbers! Try /delete 1-3&5!"}
-    set = new Set()
+    set = Set()
     for part in parts:
-        const m = regex(r"^(\d+)(?:\s*-\s*(\d+))?$", "").exec(part)
+        m = regex(r"^(\d+)(?:\s*-\s*(\d+))?$", "").exec(part)
         if not m:
             return {"nums": [], "error": "Bad bit \"" + part.slice(0, 20) + "\"! Use numbers and ranges like 1-3&5!"}
-        const a = parseInt(m[1], 10)
-        const b = a if m[2] == undefined else parseInt(m[2], 10)
+        a = parseInt(m[1], 10)
+        b = a if m[2] == undefined else parseInt(m[2], 10)
         if not a >= 1 or not b >= 1:
             return {"nums": [], "error": "Numbers start at 1! Bad bit \"" + part.slice(0, 20) + "\"!"}
-        const lo = Math.min(a, b)
-        const hi = Math.max(a, b)
+        lo = Math.min(a, b)
+        hi = Math.max(a, b)
         if lo > total:
             return {"nums": [], "error": "Only " + total + " message(s) here! #" + lo + " is out of range!"}
-        const top = Math.min(hi, total)
+        top = Math.min(hi, total)
         cfor let n = lo; n <= top; n += 1:
             set.add(n)
     if not set.size:
         return {"nums": [], "error": "Nothing to delete!"}
-    return {"nums": [*set].sort(lambda x, y: x - y), "error": None}
+    def compare_x(x, y):
+        return x - y
+    return {"nums": [*set].sort(compare_x), "error": None}
 def compactRanges(nums):
-    sorted = [*new Set(nums)].map(Number).filter(lambda n: n >= 1).sort(lambda x, y: x - y)
+    def keep_n(n):
+        return n >= 1
+    def compare_x_2(x, y):
+        return x - y
+    sorted = [*Set(nums)].map(Number).filter(keep_n).sort(compare_x_2)
     if not sorted.length:
         return ""
     out = []
     start = sorted[0]
     prev = sorted[0]
     cfor let i = 1; i <= sorted.length; i += 1:
-        const cur = sorted[i]
+        cur = sorted[i]
         if cur == prev + 1:
             prev = cur
             continue
@@ -1053,25 +1131,25 @@ def sendDelete(code, ids, nums):
         return None
     return msg
 def deleteLocalMessages(code, ids):
-    wanted = new Set((ids or []).map(String))
+    wanted = Set((ids or []).map(String))
     if not wanted.size:
         return 0
     removed = 0
     try:
-        const hist = loadHist(code)
+        hist = loadHist(code)
         def keep_m(m):
             const id = String(m.id) if m and m.id else ""
             if id and wanted.has(id):
                 removed += 1
                 return False
             return True
-        const kept = hist.filter(keep_m)
+        kept = hist.filter(keep_m)
         if removed:
             saveHist(code, kept)
             # Drop in-flight file transfers for removed messages!
             try:
                 for id in wanted:
-                    const t = fileTransfers.get(id)
+                    t = fileTransfers.get(id)
                     if t:
                         try:
                             clearInterval(t.sendTimer)
@@ -1114,7 +1192,7 @@ def doDeleteCmd(rest):
         return True
     ids = []
     for n in parsed.nums:
-        const m = hist[n - 1]
+        m = hist[n - 1]
         if m and m.id:
             ids.push(String(m.id))
     if not ids.length:
@@ -1167,7 +1245,11 @@ hiddenUsers = []
 # [{name, key}] — filtered out of @ suggestions!
 def loadHiddenUsers():
     saved = storeGet("antimony_hidden_users", [])
-    hiddenUsers = saved.filter(lambda u: u and u.key).map(lambda u: {"name": String(u.name or u.key).slice(0, 24), "key": String(u.key).toLowerCase().slice(0, 24)}) if Array.isArray(saved) else []
+    def keep_u_4(u):
+        return u and u.key
+    def map_u_2(u):
+        return {"name": String(u.name or u.key).slice(0, 24), "key": String(u.key).toLowerCase().slice(0, 24)}
+    hiddenUsers = saved.filter(keep_u_4).map(map_u_2) if Array.isArray(saved) else []
 def saveHiddenUsers():
     storeSet("antimony_hidden_users", hiddenUsers.slice(-200))
 def hideUser(name):
@@ -1175,7 +1257,9 @@ def hideUser(name):
     if clean.length < 2:
         return False
     key = clean.toLowerCase()
-    if not hiddenUsers.some(lambda u: u.key == key):
+    def any_u(u):
+        return u.key == key
+    if not hiddenUsers.some(any_u):
         hiddenUsers.push({"name": clean, "key": key})
         if hiddenUsers.length > 200:
             hiddenUsers = hiddenUsers.slice(-200)
@@ -1192,7 +1276,9 @@ def unhideUser(name):
     key = String(name or "").trim().toLowerCase()
     if not key:
         return False
-    hiddenUsers = hiddenUsers.filter(lambda u: u.key != key)
+    def keep_u_5(u):
+        return u.key != key
+    hiddenUsers = hiddenUsers.filter(keep_u_5)
     saveHiddenUsers()
     updateFilterButton()
     renderHiddenList()
@@ -1226,43 +1312,47 @@ def clearKnownUsers():
     return False
 def updateFilterButton():
     try:
-        const btn = document.getElementById("filter-open-btn")
+        btn = document.getElementById("filter-open-btn")
         if btn:
             btn.innerText = "Mention filter (" + hiddenUsers.length + ")!" if hiddenUsers.length else "Mention filter!"
     except Exception as e:
         pass
 def renderHiddenList():
     try:
-        const count = document.getElementById("hidden-count")
+        count = document.getElementById("hidden-count")
         if count:
             count.innerText = String(hiddenUsers.length)
-        const indexed = document.getElementById("indexed-count")
+        indexed = document.getElementById("indexed-count")
         if indexed:
             indexed.innerText = String(knownUsers.length)
-        const all = document.getElementById("unhide-all-btn")
+        all = document.getElementById("unhide-all-btn")
         if all:
             all.style.display = "inline-block" if hiddenUsers.length else "none"
-        const list = document.getElementById("hidden-list")
+        list = document.getElementById("hidden-list")
         if not list:
             return
         list.innerHTML = ""
         if not hiddenUsers.length:
-            const empty = document.createElement("div")
+            empty = document.createElement("div")
             empty.className = "modal-note"
             empty.innerText = "Nobody hidden! Everyone shows up in @ suggestions!"
             list.appendChild(empty)
             return
-        for u in hiddenUsers.slice().sort(lambda a, b: a.name.localeCompare(b.name)):
-            const row = document.createElement("div")
+        def compare_a_2(a, b):
+            return a.name.localeCompare(b.name)
+        for u in hiddenUsers.slice().sort(compare_a_2):
+            row = document.createElement("div")
             row.className = "hidden-row"
-            const label = document.createElement("span")
+            label = document.createElement("span")
             label.innerText = "@" + u.name
-            const btn = document.createElement("button")
+            btn = document.createElement("button")
             btn.type = "button"
             btn.className = "mini-btn"
             btn.innerText = "Unhide"
             btn.title = "Suggest @" + u.name + " again!"
-            btn.onclick = lambda: unhideUser(u.key)
+            def onclick_2():
+                return unhideUser(u.key)
+            btn.onclick = onclick_2
             row.appendChild(label)
             row.appendChild(btn)
             list.appendChild(row)
@@ -1279,10 +1369,12 @@ def initFilter():
     updateFilterButton()
     renderHiddenList()
     try:
-        const all = document.getElementById("unhide-all-btn")
+        all = document.getElementById("unhide-all-btn")
         if all and not all.dataset.wired:
             all.dataset.wired = "1"
-            all.onclick = lambda: unhideAllUsers()
+            def onclick_3():
+                return unhideAllUsers()
+            all.onclick = onclick_3
     except Exception as e:
         pass
 # ---------- Identity (your "account" lives in this browser!) ----------
@@ -1296,7 +1388,7 @@ def enterName(e):
     e.preventDefault()
     name = document.getElementById("auth-name").value.trim().slice(0, 24)
     if name.length < 2:
-        const err = document.getElementById("auth-error")
+        err = document.getElementById("auth-error")
         err.innerText = "Pick a name (2+ chars)!"
         err.style.display = "block"
         return False
@@ -1334,7 +1426,7 @@ def saveSpaces():
 def newCode():
     chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     code = ""
-    bytes = new Uint8Array(8)
+    bytes = Uint8Array(8)
     crypto.getRandomValues(bytes)
     for b in bytes:
         code += chars[b % chars.length]
@@ -1352,26 +1444,30 @@ def renderSpaces():
             b.title = "Banned from " + s.name + "!"
         badgeCount = parseInt(mentionBadges[s.code], 10) or 0 if mentionBadgesEnabled else 0
         if badgeCount > 0:
-            const badge = document.createElement("span")
+            badge = document.createElement("span")
             badge.className = "mention-badge"
             badge.innerText = "99+" if badgeCount > 99 else String(badgeCount)
             badge.title = badgeCount + " mention" + ("" if badgeCount == 1 else "s") + "!"
             b.appendChild(badge)
-        b.onclick = lambda: openSpace(s.code)
+        def onclick_4():
+            return openSpace(s.code)
+        b.onclick = onclick_4
         x = document.createElement("button")
         x.className = "leave-btn"
         x.innerText = "✖"
         x.title = "Leave " + s.name + "!"
-        def fn_e_3(e):
+        def onclick_5(e):
             e.stopPropagation()
             askLeaveSpace(s.code)
-        x.onclick = fn_e_3
+        x.onclick = onclick_5
         row.appendChild(b)
         row.appendChild(x)
         list.appendChild(row)
     spaces.forEach(each_s_2)
 def askLeaveSpace(code):
-    s = spaces.find(lambda x: x.code == code)
+    def find_x_6(x):
+        return x.code == code
+    s = spaces.find(find_x_6)
     if s and confirm(f"Leave {s.name}? Its local history goes too!"):
         leaveSpace(code)
 def leaveSpace(code):
@@ -1381,7 +1477,9 @@ def leaveSpace(code):
             mesh.unsubscribe([topicMsg(code), topicDir(code), ROOT + "/presence/" + code + "/+"])
         except Exception as e:
             pass
-    spaces = spaces.filter(lambda s: s.code != code)
+    def keep_s(s):
+        return s.code != code
+    spaces = spaces.filter(keep_s)
     saveSpaces()
     try:
         localStorage.removeItem(histKey(code))
@@ -1398,7 +1496,7 @@ def leaveSpace(code):
     renderSpaces()
     if activeCode == code:
         activeCode = None
-        members = new Map()
+        members = Map()
         document.getElementById("empty-chat").style.display = "block"
         document.getElementById("chat-view").style.display = "none"
 def openSpaceModal():
@@ -1420,14 +1518,14 @@ def closeModals():
 # hides, files hide, sending refuses — only the owner publishes posts!
 def refreshComposer():
     try:
-        const mod = not not activeCode and canModerate(activeCode)
-        const anchor = document.getElementById("composer-anchor")
+        mod = not not activeCode and canModerate(activeCode)
+        anchor = document.getElementById("composer-anchor")
         if anchor:
             anchor.style.display = "" if mod else "none"
-        const note = document.getElementById("read-only-note")
+        note = document.getElementById("read-only-note")
         if note:
             note.style.display = "block" if activeCode and not mod else "none"
-        const postBtn = document.getElementById("post-open-btn")
+        postBtn = document.getElementById("post-open-btn")
         if postBtn:
             postBtn.style.display = "" if mod else "none"
         syncPostFab()
@@ -1449,10 +1547,10 @@ def isDockOpen():
     return not not d and d.style.display != "none"
 def syncPostFab():
     try:
-        const fab = dockEl("post-fab")
+        fab = dockEl("post-fab")
         if not fab:
             return
-        const mod = not not activeCode and canModerate(activeCode)
+        mod = not not activeCode and canModerate(activeCode)
         fab.style.display = "" if mod and not isDockOpen() else "none"
     except Exception as e:
         pass
@@ -1460,11 +1558,11 @@ def draftKey():
     return "antimony_draft_" + activeCode if activeCode else None
 def saveDraft():
     try:
-        const key = draftKey()
+        key = draftKey()
         if not key:
             return
-        const body = dockEl("post-body")
-        const subj = dockEl("post-subject")
+        body = dockEl("post-body")
+        subj = dockEl("post-subject")
         if not body:
             return
         if not body.value.trim() and not (subj and subj.value.trim()):
@@ -1478,12 +1576,12 @@ def saveDraft():
         pass
 def loadDraft():
     try:
-        const key = draftKey()
+        key = draftKey()
         if not key:
             return
-        const d = storeGet(key, None)
-        const body = dockEl("post-body")
-        const subj = dockEl("post-subject")
+        d = storeGet(key, None)
+        body = dockEl("post-body")
+        subj = dockEl("post-subject")
         if d and typeof(d) == "object" and body:
             body.value = String(d.body or "").slice(0, 2000)
             if subj:
@@ -1494,7 +1592,7 @@ def loadDraft():
         pass
 def clearDraft():
     try:
-        const key = draftKey()
+        key = draftKey()
         if key:
             localStorage.removeItem(key)
     except Exception as e:
@@ -1581,14 +1679,14 @@ attachLit = ""
 attachCount = 0
 def paintAttach():
     try:
-        const cells = document.querySelectorAll(".post-attach-cell")
+        cells = document.querySelectorAll(".post-attach-cell")
         def each_c(c):
             try:
                 c.classList.toggle("lit", not not c.dataset and c.dataset.act == attachLit)
             except Exception as e:
                 pass
         cells.forEach(each_c)
-        const label = dockEl("post-attach-label")
+        label = dockEl("post-attach-label")
         if label:
             if attachLit and ATTACH_ACTS[attachLit]:
                 label.innerText = "❚ " + ATTACH_ACTS[attachLit].label
@@ -1596,10 +1694,10 @@ def paintAttach():
             else:
                 label.innerText = ATTACH_DEFAULT_CAP
                 label.style.color = ""
-        const count = dockEl("post-attach-count")
+        count = dockEl("post-attach-count")
         if count:
             if attachCount > 0:
-                const a = ATTACH_ACTS[lastAttachAct] or ATTACH_ACTS.upload
+                a = ATTACH_ACTS[lastAttachAct] or ATTACH_ACTS.upload
                 count.innerText = "^" + attachCount
                 count.style.color = a.color
             else:
@@ -1621,8 +1719,8 @@ def syncAttachLit():
         if isToolsMenuOpen():
             attachLit = "tools"
         else:
-            const t2 = dockEl("post-tools-2")
-            const t1 = dockEl("post-tools-1")
+            t2 = dockEl("post-tools-2")
+            t1 = dockEl("post-tools-1")
             if t2 and t2.style.display != "none":
                 attachLit = "tools"
             elif t1 and t1.style.display != "none":
@@ -1679,7 +1777,7 @@ def toolsMenuGo():
         insertPostText(" " + url + " ")
         highlightAttach("link")
     else:
-        const link = "https://duckduckgo.com/?q=" + encodeURIComponent(q)
+        link = "https://duckduckgo.com/?q=" + encodeURIComponent(q)
         try:
             window.open(link, "_blank", "noopener")
         except Exception as e:
@@ -1699,7 +1797,7 @@ def toolsMenuPick(which):
         closeToolsMenu()
         return pickAttach("photo", "photo-input")
     if which == "link":
-        const inp = dockEl("tools-search")
+        inp = dockEl("tools-search")
         if inp and not isToolsMenuOpen():
             toggleToolsMenu()
         if inp:
@@ -1715,7 +1813,7 @@ def toolsMenuPick(which):
         return insertPostMention()
     if which == "location":
         closeToolsMenu()
-        let place = ""
+        place = ""
         try:
             place = String(prompt("Where? (e.g. Reef Cafe)", "") or "").trim().slice(0, 120)
         except Exception as e:
@@ -1728,7 +1826,7 @@ def toolsMenuPick(which):
         return False
     if which == "blocks":
         closeToolsMenu()
-        const el = dockEl("post-tools-2")
+        el = dockEl("post-tools-2")
         if el and el.style.display == "none":
             return togglePostTools("post-tools-2")
         return False
@@ -1767,10 +1865,14 @@ def togglePostSubject():
     uiSound("click")
     return False
 def setPostTone(id):
-    postTone = id if POST_TONES.some(lambda t: t.id == id) else "white"
+    def any_t(t):
+        return t.id == id
+    postTone = id if POST_TONES.some(any_t) else "white"
     btn = dockEl("post-tone-btn")
     if btn:
-        const t = POST_TONES.find(lambda x: x.id == postTone)
+        def find_x_7(x):
+            return x.id == postTone
+        t = POST_TONES.find(find_x_7)
         btn.innerText = t.dot + " " + t.label
     prev = dockEl("post-preview")
     if prev:
@@ -1778,7 +1880,9 @@ def setPostTone(id):
         if postTone != "white":
             prev.classList.add("tone-" + postTone)
 def cyclePostTone():
-    i = POST_TONES.findIndex(lambda t: t.id == postTone)
+    def find_index_t(t):
+        return t.id == postTone
+    i = POST_TONES.findIndex(find_index_t)
     setPostTone(POST_TONES[(i + 1) % POST_TONES.length].id)
     uiSound("click")
     return False
@@ -1871,12 +1975,12 @@ def schedulePost():
     return False
 def updatePublishState():
     try:
-        const ta = dockEl("post-body")
-        const btn = dockEl("post-publish-btn")
+        ta = dockEl("post-body")
+        btn = dockEl("post-publish-btn")
         if not ta or not btn:
             return
         saveDraft()
-        const ready = not not ta.value.trim()
+        ready = not not ta.value.trim()
         btn.disabled = not ready
         btn.classList.toggle("ready", ready)
     except Exception as e:
@@ -1913,15 +2017,15 @@ def updatePostPreview():
     except Exception as e:
         pass
     try:
-        const ta = dockEl("post-body")
-        const prev = dockEl("post-preview")
+        ta = dockEl("post-body")
+        prev = dockEl("post-preview")
         if not ta or not prev:
             return
-        const raw = ta.value.trim()
+        raw = ta.value.trim()
         if not raw:
             prev.innerHTML = "<span class=\"modal-note\">Nothing yet — type above and watch it glow!</span>"
             return
-        let html = ""
+        html = ""
         try:
             html = kdRender(raw) if typeof(kdRender) == "function" else esc(raw)
         except Exception as e:
@@ -1998,21 +2102,21 @@ def createSpace():
 # ---------- Invites (click the Invite link -> invite page -> click to join!) ----------
 def inviteUrl(code):
     try:
-        const u = new URL("invite.html", location.href)
+        u = URL("invite.html", location.href)
         u.searchParams.set("code", code)
         return u.toString()
     except Exception as e:
         return "invite.html?code=" + encodeURIComponent(code)
 def getInviteCodeFromUrl():
     try:
-        const q = new URLSearchParams(location.search)
-        const c = String(q.get("code") or q.get("invite") or q.get("space") or "").trim().toUpperCase().replace(regex(r"[^A-Z0-9]", "g"), "")
+        q = URLSearchParams(location.search)
+        c = String(q.get("code") or q.get("invite") or q.get("space") or "").trim().toUpperCase().replace(regex(r"[^A-Z0-9]", "g"), "")
         if c.length >= 4:
             return c
     except Exception as e:
         pass
     try:
-        const h = String(location.hash or "").replace(regex(r"^#", ""), "").replace(regex(r"^code=", "i"), "").trim().toUpperCase().replace(regex(r"[^A-Z0-9]", "g"), "")
+        h = String(location.hash or "").replace(regex(r"^#", ""), "").replace(regex(r"^code=", "i"), "").trim().toUpperCase().replace(regex(r"[^A-Z0-9]", "g"), "")
         if h.length >= 4:
             return h
     except Exception as e:
@@ -2020,7 +2124,7 @@ def getInviteCodeFromUrl():
     return ""
 def clearInviteCodeFromUrl():
     try:
-        const u = new URL(location.href)
+        u = URL(location.href)
         u.searchParams.delete("code")
         u.searchParams.delete("invite")
         u.searchParams.delete("space")
@@ -2033,10 +2137,14 @@ def joinSpace():
     joinSpaceByCode(code)
 # A WebRTC peer handed over its recent history: merge what we missed!
 def mergeSyncedHistory(code, items):
-    if not spaces.some(lambda s: s.code == code):
+    def any_s(s):
+        return s.code == code
+    if not spaces.some(any_s):
         return
     hist = loadHist(code)
-    have = new Set(hist.map(lambda m: m.id))
+    def map_m(m):
+        return m.id
+    have = Set(hist.map(map_m))
     added = 0
     for it in items:
         if not it or typeof(it.id) != "string" or have.has(it.id) or typeof(it.body) != "string" or typeof(it.from) != "string":
@@ -2044,11 +2152,11 @@ def mergeSyncedHistory(code, items):
         if not it.body or not it.from or it.kind == "sys" or it.kind == "warn":
             continue
         # system notes + private warnings stay with their owner!
-        const clean = {"id": it.id.slice(0, 64), "from": it.from.slice(0, 64), "name": String(it.name or "?").slice(0, 24), "body": it.body.slice(0, 2000), "subject": String(it.subject or "").slice(0, 120), "tone": cleanTone(it.tone), "at": Number(it.at) or Date.now(), "mentions": it.mentions.slice(0, 20) if Array.isArray(it.mentions) else []}
+        clean = {"id": it.id.slice(0, 64), "from": it.from.slice(0, 64), "name": String(it.name or "?").slice(0, 24), "body": it.body.slice(0, 2000), "subject": String(it.subject or "").slice(0, 120), "tone": cleanTone(it.tone), "at": Number(it.at) or Date.now(), "mentions": it.mentions.slice(0, 20) if Array.isArray(it.mentions) else []}
         if blockedMessage(code, Object.assign({"file": it.file}, clean)):
             continue
         if it.kind == "file" and it.file and typeof(it.file) == "object":
-            const f = it.file
+            f = it.file
             clean.kind = "file"
             clean.file = {"name": String(f.name or "file").slice(0, 120), "size": f.size, "type": String(f.type or "").slice(0, 80)}
             if typeof(f.data) == "string" and f.data.startsWith("data:") and f.data.length <= MAX_FILE_DATA_CHARS:
@@ -2060,7 +2168,9 @@ def mergeSyncedHistory(code, items):
         added += 1
     if not added:
         return
-    hist.sort(lambda a, b: (a.at or 0) - (b.at or 0))
+    def compare_a_3(a, b):
+        return (a.at or 0) - (b.at or 0)
+    hist.sort(compare_a_3)
     saveHist(code, hist)
     if code == activeCode:
         renderHistory()
@@ -2074,7 +2184,9 @@ def joinSpaceByCode(rawCode):
         alert("You are banned from this Space! Ask the owner for /unban!")
         uiSound("error")
         return False
-    if not spaces.some(lambda s: s.code == code):
+    def any_s_2(s):
+        return s.code == code
+    if not spaces.some(any_s_2):
         spaces.push({"code": code, "name": code, "description": "Resolving…", "mine": False})
         saveSpaces()
     closeModals()
@@ -2111,10 +2223,12 @@ def topicDir(code):
 def topicPresence(code, id):
     return f"{ROOT}/presence/{code}/{id}"
 def spaceMsgTopics():
-    return spaces.map(lambda s: topicMsg(s.code))
+    def map_s(s):
+        return topicMsg(s.code)
+    return spaces.map(map_s)
 def subscribeAllSpaceMsgs():
     try:
-        const topics = spaceMsgTopics()
+        topics = spaceMsgTopics()
         if topics.length:
             mesh.subscribe(topics)
     except Exception as e:
@@ -2127,12 +2241,14 @@ def openSpace(code):
     uiSound("open")
     leaveView(False)
     activeCode = code
-    members = new Map()
-    seenIds = new Set()
+    members = Map()
+    seenIds = Set()
     clearMentionBadge(code)
     resetMentionComposer()
     renderSpaces()
-    space = spaces.find(lambda s: s.code == code) or {"code": code, "name": code, "description": ""}
+    def find_s_3(s):
+        return s.code == code
+    space = spaces.find(find_s_3) or {"code": code, "name": code, "description": ""}
     document.getElementById("empty-chat").style.display = "none"
     document.getElementById("chat-view").style.display = "flex"
     document.getElementById("chat-name").innerText = "# " + space.name
@@ -2140,7 +2256,7 @@ def openSpace(code):
     invite = document.getElementById("invite-code")
     invite.innerText = "Invite: " + code
     invite.title = "Copy invite link! Share it, friends click Join on the invite page!"
-    def fn():
+    def onclick_6():
         link = inviteUrl(code)
         try:
             if navigator.clipboard:
@@ -2153,7 +2269,7 @@ def openSpace(code):
         def later_4():
             invite.innerText = "Invite: " + code
         setTimeout(later_4, 1200)
-    invite.onclick = fn
+    invite.onclick = onclick_6
     renderHistory()
     subscribeAllSpaceMsgs()
     mesh.subscribe([topicDir(code), ROOT + "/presence/" + code + "/+"])
@@ -2176,24 +2292,32 @@ def leaveView(clearActive=True):
         document.getElementById("empty-chat").style.display = "block"
         document.getElementById("chat-view").style.display = "none"
 def isUnresolved(code):
-    s = spaces.find(lambda x: x.code == code)
+    def find_x_8(x):
+        return x.code == code
+    s = spaces.find(find_x_8)
     return not not (s and not s.mine and s.name == s.code)
 def updateMeta():
-    online = [*members.values()].filter(lambda m: m.online).length
-    space = spaces.find(lambda s: s.code == activeCode)
+    def keep_m_2(m):
+        return m.online
+    online = [*members.values()].filter(keep_m_2).length
+    def find_s_4(s):
+        return s.code == activeCode
+    space = spaces.find(find_s_4)
     js(r"""const names = [...members.entries()].filter(([, m]) => m.online).map(([id, m]) => m.name + (isSenderOwner(activeCode, id) ? ' 👑' : isAdminId(activeCode, id) ? ' 🛡' : '')).slice(0, 12).join(', ');""")
     declare names
     metaEl = document.getElementById("chat-meta")
     if space and space.name == space.code and not space.mine:
-        const live = relaysConnected().length
-        const total = relays.length or BROKERS.length
+        live = relaysConnected().length
+        total = relays.length or BROKERS.length
         if not mesh.connected:
             metaEl.innerText = "Still resolving… No relays yet! Wi-Fi may block chat ports! Click to retry! · " + online + " online!"
         else:
             metaEl.innerText = "Still resolving… Waiting for host! (" + live + "/" + total + " relays)! Click to retry! · " + online + " online!"
         metaEl.style.cursor = "pointer"
         metaEl.title = "Retry resolving this Space!"
-        metaEl.onclick = lambda: retryResolving()
+        def onclick_7():
+            return retryResolving()
+        metaEl.onclick = onclick_7
     else:
         metaEl.innerText = (space and space.description or "No description!") + f" · {online} online!"
         metaEl.style.cursor = ""
@@ -2231,7 +2355,9 @@ def saveHist(code, list):
     if trySaveHist(code, trimmed):
         return
     # Still failing: keep last text messages only!
-    trySaveHist(code, trimmed.filter(lambda m: not (m and m.kind == "file")).slice(-30))
+    def keep_m_3(m):
+        return not (m and m.kind == "file")
+    trySaveHist(code, trimmed.filter(keep_m_3).slice(-30))
 def trySaveHist(code, list):
     try:
         localStorage.setItem(histKey(code), JSON.stringify(list))
@@ -2242,7 +2368,7 @@ def trimFilePayloads(trimmed):
     # File contents are heavy: keep only the newest few, older ones stay as stubs!
     kept = 0
     cfor let i = trimmed.length - 1; i >= 0; i -= 1:
-        const m = trimmed[i]
+        m = trimmed[i]
         if m and m.kind == "file" and m.file and m.file.data:
             kept += 1
             if kept > KEPT_FILE_PAYLOADS:
@@ -2260,7 +2386,7 @@ def renderFileCard(m):
     card.className = "file-card"
     hasData = not not (f.data and not f.expired and typeof(f.data) == "string" and f.data.startsWith("data:"))
     if hasData and regex(r"^data:image\/", "").test(f.data):
-        const thumb = document.createElement("img")
+        thumb = document.createElement("img")
         thumb.className = "file-thumb"
         thumb.src = f.data
         thumb.alt = String(f.name or "image")
@@ -2277,7 +2403,7 @@ def renderFileCard(m):
     info.appendChild(sz)
     card.appendChild(info)
     if hasData:
-        const a = document.createElement("a")
+        a = document.createElement("a")
         a.className = "file-dl"
         a.href = f.data
         a.download = String(f.name or "download")
@@ -2285,7 +2411,7 @@ def renderFileCard(m):
         a.title = "Download " + String(f.name or "file") + "!"
         card.appendChild(a)
     else:
-        const exp = document.createElement("div")
+        exp = document.createElement("div")
         exp.className = "file-expired"
         exp.textContent = "No longer stored here — ask the sender to resend!"
         card.appendChild(exp)
@@ -2311,8 +2437,8 @@ def shareFile(el):
         uiSound("error")
         return False
     code = activeCode
-    reader = new FileReader()
-    def fn_2():
+    reader = FileReader()
+    def onload_2():
         dataUrl = String(reader.result or "")
         if not dataUrl.startsWith("data:"):
             alert("Could not package that file!")
@@ -2323,11 +2449,11 @@ def shareFile(el):
             uiSound("error")
             return
         deliverFile({"name": String(f.name).slice(0, 120), "type": String(f.type or "").slice(0, 80), "size": f.size, "dataUrl": dataUrl}, code)
-    reader.onload = fn_2
-    def fn_3():
+    reader.onload = onload_2
+    def onerror_2():
         alert("Could not read that file!")
         uiSound("error")
-    reader.onerror = fn_3
+    reader.onerror = onerror_2
     try:
         reader.readAsDataURL(f)
     except Exception as e:
@@ -2361,6 +2487,10 @@ def shareFolder(el):
         return False
     code = activeCode
     uiSound("open")
+    def map_f(f):
+        def then_buf(buf):
+            return {"f": f, "buf": buf}
+        return f.arrayBuffer().then(then_buf)
     def then_items(items):
         if not me or activeCode != code:
             alert("You switched Spaces — pick the folder again!")
@@ -2388,12 +2518,12 @@ def shareFolder(el):
     def on_error_2():
         alert("Could not read that folder!")
         uiSound("error")
-    Promise.all(files.map(lambda f: f.arrayBuffer().then(lambda buf: {"f": f, "buf": buf}))).then(then_items).catch(on_error_2)
+    Promise.all(files.map(map_f)).then(then_items).catch(on_error_2)
     return False
 def singleFileLimit():
     # Respect the TRAFFIC relay: EMQX drops packets over ~1 MB!
     try:
-        const p = preferredRelay()
+        p = preferredRelay()
         if not p:
             return 512 * 1024
         if regex(r"emqx\.io", "i").test(p.url or ""):
@@ -2411,7 +2541,7 @@ def deliverFile(p, code):
     except Exception as e:
         pass
     if p.size <= singleFileLimit() and p.dataUrl.length <= MAX_FILE_DATA_CHARS:
-        const msg = {"v": 1, "id": genMsgId(), "from": me.clientId, "name": me.name, "body": "📎 " + p.name + " (" + fmtSize(p.size) + ")", "kind": "file", "file": {"name": p.name, "size": p.size, "type": p.type, "data": p.dataUrl}, "at": Date.now()}
+        msg = {"v": 1, "id": genMsgId(), "from": me.clientId, "name": me.name, "body": "📎 " + p.name + " (" + fmtSize(p.size) + ")", "kind": "file", "file": {"name": p.name, "size": p.size, "type": p.type, "data": p.dataUrl}, "at": Date.now()}
         seenIds.add(msg.id)
         try:
             mesh.publish(topicMsg(code), JSON.stringify(msg), False)
@@ -2422,21 +2552,21 @@ def deliverFile(p, code):
         if code == activeCode:
             showMessage(msg, True)
         uiSound("send")
-        const hist = loadHist(code)
+        hist = loadHist(code)
         hist.push({"id": msg.id, "from": msg.from, "name": msg.name, "body": msg.body, "at": msg.at, "kind": "file", "file": msg.file})
         saveHist(code, hist)
         return True
     return startChunkedTransfer(p, code)
 # ---------- Chunked big-file transfers (progress + retries, all over MQTT!) ----------
-fileTransfers = new Map()
+fileTransfers = Map()
 # msgId -> transfer (both directions)!
-transferByTid = new Map()
+transferByTid = Map()
 # transferId -> transfer!
-orphanChunks = new Map()
+orphanChunks = Map()
 # transferId -> {at, map} chunks before file-start!
-sentChunkCache = new Map()
+sentChunkCache = Map()
 # transferId -> {chunks} kept briefly for retries!
-fileBlobs = new Map()
+fileBlobs = Map()
 # msgId -> dataUrl of completed downloads!
 fileBlobBytes = 0
 def stashFileBlob(msgId, dataUrl):
@@ -2447,7 +2577,7 @@ def stashFileBlob(msgId, dataUrl):
         fileBlobs.set(msgId, dataUrl)
         fileBlobBytes += dataUrl.length
         while fileBlobBytes > MAX_BLOB_BYTES and fileBlobs.size > 1:
-            const oldest = fileBlobs.keys().next().value
+            oldest = fileBlobs.keys().next().value
             if oldest == msgId:
                 break
             fileBlobBytes -= (fileBlobs.get(oldest) or "").length
@@ -2509,16 +2639,18 @@ def pumpSendQueue(t):
         try:
             if not mesh.connected:
                 return
-            if not spaces.some(lambda s: s.code == t.code):
+            def any_s_3(s):
+                return s.code == t.code
+            if not spaces.some(any_s_3):
                 clearInterval(t.sendTimer)
                 t.sendTimer = None
                 t.failed = True
                 refreshFileSlot(t.msgId)
                 uiSound("error")
                 return
-            let n = 0
+            n = 0
             while n < CHUNK_PER_TICK and t.sent < t.total:
-                const i = t.sent
+                i = t.sent
                 mesh.publish(topicMsg(t.code), JSON.stringify({"v": 1, "id": t.transferId + ":" + i, "from": me.clientId, "name": me.name, "kind": "file-chunk", "chunk": {"t": t.transferId, "i": i, "d": t.chunks[i]}}), False)
                 t.sent += 1
                 n += 1
@@ -2554,7 +2686,7 @@ def registerIncomingTransfer(code, m):
     if not tid or total < 1 or total > 400 or size > MAX_FILE_BYTES:
         m.file = {"name": f.name, "size": f.size, "type": f.type, "expired": True}
         return
-    t = {"msgId": m.id, "code": code, "transferId": tid, "name": String(f.name or "file").slice(0, 120), "size": size, "type": String(f.type or "").slice(0, 80), "total": total, "chunks": None, "sent": 0, "received": new Array(total).fill(None), "count": 0, "isSender": False, "fromId": m.from, "done": False, "failed": False, "retries": 0, "lastActivity": Date.now(), "sendTimer": None, "retryTimer": None, "msg": m}
+    t = {"msgId": m.id, "code": code, "transferId": tid, "name": String(f.name or "file").slice(0, 120), "size": size, "type": String(f.type or "").slice(0, 80), "total": total, "chunks": None, "sent": 0, "received": Array(total).fill(None), "count": 0, "isSender": False, "fromId": m.from, "done": False, "failed": False, "retries": 0, "lastActivity": Date.now(), "sendTimer": None, "retryTimer": None, "msg": m}
     fileTransfers.set(m.id, t)
     transferByTid.set(tid, t)
     pruneTransferMaps()
@@ -2584,11 +2716,11 @@ def onFileChunk(code, m):
         return
     t = transferByTid.get(tid)
     if not t:
-        let o = orphanChunks.get(tid)
+        o = orphanChunks.get(tid)
         if not o:
             if orphanChunks.size > 20:
                 orphanChunks.delete(orphanChunks.keys().next().value)
-            o = {"at": Date.now(), "map": new Map()}
+            o = {"at": Date.now(), "map": Map()}
             orphanChunks.set(tid, o)
         if idx < 2000:
             o.map.set(idx, c.d)
@@ -2610,7 +2742,9 @@ def onFileRetry(code, m):
     cache = sentChunkCache.get(String(r.t or ""))
     if not cache or not mesh.connected or not me:
         return
-    missing = (r.missing if Array.isArray(r.missing) else []).filter(lambda i: Number.isInteger(i) and i >= 0 and i < cache.chunks.length).slice(0, 500)
+    def keep_i(i):
+        return Number.isInteger(i) and i >= 0 and i < cache.chunks.length
+    missing = (r.missing if Array.isArray(r.missing) else []).filter(keep_i).slice(0, 500)
     for i in missing:
         try:
             mesh.publish(topicMsg(code), JSON.stringify({"v": 1, "id": r.t + ":" + i, "from": me.clientId, "name": me.name, "kind": "file-chunk", "chunk": {"t": r.t, "i": i, "d": cache.chunks[i]}}), False)
@@ -2621,7 +2755,9 @@ def scheduleRetryCheck(t):
         clearTimeout(t.retryTimer)
     except Exception as e:
         pass
-    t.retryTimer = setTimeout(lambda: checkTransfer(t), RETRY_WAIT_MS)
+    def later_6():
+        return checkTransfer(t)
+    t.retryTimer = setTimeout(later_6, RETRY_WAIT_MS)
 def checkTransfer(t):
     if not t or t.done or t.failed:
         return
@@ -2668,7 +2804,7 @@ def effectiveFile(m):
     base = m and m.file or {}
     try:
         if m and m.id and fileBlobs.has(m.id):
-            const d = fileBlobs.get(m.id)
+            d = fileBlobs.get(m.id)
             fileBlobs.delete(m.id)
             fileBlobs.set(m.id, d)
             return {"name": base.name, "size": base.size, "type": base.type, "data": d}
@@ -2707,38 +2843,40 @@ def buildFileProgress(t):
     return card
 def refreshFileSlot(msgId):
     try:
-        const t = fileTransfers.get(msgId)
+        t = fileTransfers.get(msgId)
         if not t or not t.msg:
             return
-        const box = document.getElementById("messages")
+        box = document.getElementById("messages")
         if not box:
             return
-        const slot = box.querySelector("[data-fslot=\"" + msgId + "\"]")
+        slot = box.querySelector("[data-fslot=\"" + msgId + "\"]")
         if not slot:
             return
-        const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120
+        nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120
         slot.replaceChildren(buildFileContent(t.msg))
         if nearBottom:
             box.scrollTop = box.scrollHeight
     except Exception as e:
         pass
 # ---------- Tiny stored (uncompressed) ZIP writer for folder uploads! ----------
-def fn_4():
-    tab = new Uint32Array(256)
+def fn():
+    tab = Uint32Array(256)
     cfor let n = 0; n < 256; n += 1:
-        let c = n
+        c = n
         cfor let k = 0; k < 8; k += 1:
             c = 0xEDB88320 ^ c >>> 1 if c & 1 else c >>> 1
         tab[n] = c >>> 0
     return tab
-_zipCrcTable = fn_4()
+_zipCrcTable = fn()
 def zipCrc32(bytes):
     c = 0xFFFFFFFF
     cfor let i = 0; i < bytes.length; i += 1:
         c = _zipCrcTable[(c ^ bytes[i]) & 0xFF] ^ c >>> 8
     return (c ^ 0xFFFFFFFF) >>> 0
 def cleanZipPath(p):
-    return String(p or "").split("/").filter(lambda seg: seg and seg != "." and seg != "..").join("/").slice(0, 500)
+    def keep_seg(seg):
+        return seg and seg != "." and seg != ".."
+    return String(p or "").split("/").filter(keep_seg).join("/").slice(0, 500)
 def b64encodeBytes(bytes):
     s = ""
     STEP = 0x8000
@@ -2746,38 +2884,44 @@ def b64encodeBytes(bytes):
         s += String.fromCharCode.apply(None, bytes.subarray(i, i + STEP))
     return btoa(s)
 def buildStoredZip(entries):
-    enc = new TextEncoder()
+    enc = TextEncoder()
     def w16(v):
-        b = new Uint8Array(2)
-        new DataView(b.buffer).setUint16(0, v, True)
+        b = Uint8Array(2)
+        DataView(b.buffer).setUint16(0, v, True)
         return b
     def w32(v):
-        b = new Uint8Array(4)
-        new DataView(b.buffer).setUint32(0, v >>> 0, True)
+        b = Uint8Array(4)
+        DataView(b.buffer).setUint32(0, v >>> 0, True)
         return b
     locals = []
     centrals = []
     offset = 0
     for e in entries:
-        const nameB = enc.encode(e.path)
-        const data = e.data
-        const crc = zipCrc32(data)
-        const d = new Date(e.time or Date.now())
-        const time = (d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1) & 0xFFFF
-        const date = (d.getFullYear() - 1980 << 9 | d.getMonth() + 1 << 5 | d.getDate()) & 0xFFFF
-        const lh = [w32(0x04034b50), w16(20), w16(0x0800), w16(0), w16(time), w16(date), w32(crc), w32(data.length), w32(data.length), w16(nameB.length), w16(0), nameB, data]
-        const lhSize = lh.reduce(lambda n, p: n + p.length, 0)
+        nameB = enc.encode(e.path)
+        data = e.data
+        crc = zipCrc32(data)
+        d = Date(e.time or Date.now())
+        time = (d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1) & 0xFFFF
+        date = (d.getFullYear() - 1980 << 9 | d.getMonth() + 1 << 5 | d.getDate()) & 0xFFFF
+        lh = [w32(0x04034b50), w16(20), w16(0x0800), w16(0), w16(time), w16(date), w32(crc), w32(data.length), w32(data.length), w16(nameB.length), w16(0), nameB, data]
+        def reduce_n(n, p):
+            return n + p.length
+        lhSize = lh.reduce(reduce_n, 0)
         locals.push(*lh)
         centrals.push([w32(0x02014b50), w16(20), w16(20), w16(0x0800), w16(0), w16(time), w16(date), w32(crc), w32(data.length), w32(data.length), w16(nameB.length), w16(0), w16(0), w16(0), w16(0), w32(0), w32(offset), nameB])
         offset += lhSize
     centralParts = []
     for parts in centrals:
         centralParts.push(*parts)
-    cdSize = centralParts.reduce(lambda n, p: n + p.length, 0)
+    def reduce_n_2(n, p):
+        return n + p.length
+    cdSize = centralParts.reduce(reduce_n_2, 0)
     end = [w32(0x06054b50), w16(0), w16(0), w16(centrals.length), w16(centrals.length), w32(cdSize), w32(offset), w16(0)]
     all = [*locals, *centralParts, *end]
-    total = all.reduce(lambda n, p: n + p.length, 0)
-    out = new Uint8Array(total)
+    def reduce_n_3(n, p):
+        return n + p.length
+    total = all.reduce(reduce_n_3, 0)
+    out = Uint8Array(total)
     o = 0
     for p in all:
         out.set(p, o)
@@ -2798,16 +2942,16 @@ def renderHistory():
 # so /delete numbers match exactly what you see! Local-only notes stay blank!
 def renumberMessages():
     try:
-        const box = document.getElementById("messages")
+        box = document.getElementById("messages")
         if not box:
             return
-        let n = 0
+        n = 0
         for el in box.children:
             try:
                 if not el.dataset or not el.dataset.mid:
                     continue
                 n += 1
-                let badge = None
+                badge = None
                 try:
                     badge = el.querySelector(":scope > .msg-num")
                 except Exception as e:
@@ -2823,8 +2967,8 @@ def renumberMessages():
     except Exception as e:
         pass
 def fmtTime(ts):
-    d = new Date(ts)
-    now = new Date()
+    d = Date(ts)
+    now = Date()
     sameDay = d.toDateString() == now.toDateString()
     hh = String(d.getHours()).padStart(2, "0")
     mm = String(d.getMinutes()).padStart(2, "0")
@@ -2850,10 +2994,10 @@ def renderMessage(m):
         return div
     if m.kind == "warn":
         div.className = "msg warn"
-        const head = document.createElement("div")
+        head = document.createElement("div")
         head.className = "warn-head"
         head.textContent = "⚠️ Warning from " + (m.warnFrom or m.name) + " — only you can see this!"
-        const bodyEl = document.createElement("div")
+        bodyEl = document.createElement("div")
         bodyEl.className = "warn-body"
         bodyEl.innerHTML = highlightMentionsInHtml(kdBody(m.body), m)
         div.appendChild(head)
@@ -2869,7 +3013,7 @@ def renderMessage(m):
         div.innerHTML += f"<br><span class=\"post-subject\">{esc(String(m.subject).slice(0, 120))}</span>"
     if m.kind == "file" and m.file:
         div.appendChild(document.createElement("br"))
-        const slot = document.createElement("div")
+        slot = document.createElement("div")
         slot.className = "file-slot"
         try:
             slot.dataset.fslot = m.id or ""
@@ -2910,14 +3054,16 @@ def onChatMessage(code, payload):
         return
     seenIds.add(m.id)
     if seenIds.size > 500:
-        seenIds = new Set([*seenIds].slice(-300))
+        seenIds = Set([*seenIds].slice(-300))
     if m.kind == "mod":
         onModMessage(code, m)
         return
     m.body = String(m.body).slice(0, 2000)
     # Boards: only the owner and admins post (once we know who the owner is)!
     block:
-        const sp = spaces.find(lambda x: x.code == code)
+        def find_x_9(x):
+            return x.code == code
+        sp = spaces.find(find_x_9)
         if sp and sp.owner and not isStaffId(code, m.from):
             return
     if blockedMessage(code, m):
@@ -2926,7 +3072,7 @@ def onChatMessage(code, payload):
     if not Array.isArray(m.mentions):
         m.mentions = []
     if m.kind == "file":
-        const f = m.file if m.file and typeof(m.file) == "object" else None
+        f = m.file if m.file and typeof(m.file) == "object" else None
         if not f:
             return
         if f.chunked:
@@ -2959,7 +3105,9 @@ def onDirMessage(code, payload):
         return
     if not d or not d.name:
         return
-    s = spaces.find(lambda x: x.code == code)
+    def find_x_10(x):
+        return x.code == code
+    s = spaces.find(find_x_10)
     if s and not s.mine:
         s.name = String(d.name).slice(0, 40)
         s.description = String(d.description or "").slice(0, 200)
@@ -2986,7 +3134,9 @@ def onPresenceMessage(clientId, payload):
         return
     if not p:
         return
-    peerRelays = p.relays.map(lambda r: String(r).slice(0, 40)).slice(0, 6) if Array.isArray(p.relays) else []
+    def map_r(r):
+        return String(r).slice(0, 40)
+    peerRelays = p.relays.map(map_r).slice(0, 6) if Array.isArray(p.relays) else []
     if me and clientId == me.clientId:
         if p.online == False:
             members.delete(clientId)
@@ -3015,7 +3165,7 @@ def sweepPresence():
         updateMeta()
 def myRelayHosts():
     try:
-        const p = preferredRelay()
+        p = preferredRelay()
         return [String(p.host).slice(0, 40)] if p else []
     except Exception as e:
         return []
@@ -3037,7 +3187,7 @@ def saveOutbox(o):
     storeSet("antimony_outbox", o)
 def outboxCount(code):
     try:
-        const o = loadOutbox()
+        o = loadOutbox()
         return o[code].length if o and Array.isArray(o[code]) else 0
     except Exception as e:
         return 0
@@ -3058,11 +3208,13 @@ def flushOutbox():
         return False
     sent = 0
     for code in codes:
-        const list = o[code]
+        list = o[code]
         if not Array.isArray(list) or not list.length:
             del o[code]
             continue
-        if isBanned(code) or not spaces.some(lambda s: s.code == code):
+        def any_s_4(s):
+            return s.code == code
+        if isBanned(code) or not spaces.some(any_s_4):
             del o[code]
             continue
         if not canModerate(code):
@@ -3070,8 +3222,8 @@ def flushOutbox():
             continue
         # viewers never publish!
         while list.length:
-            const entry = list[0]
-            const msg = {"v": 1, "id": genMsgId(), "from": me.clientId, "name": me.name, "body": String(entry.body).slice(0, 2000), "subject": String(entry.subject or "").slice(0, 120), "tone": cleanTone(entry.tone), "mentions": entry.mentions.slice(0, 20) if Array.isArray(entry.mentions) else [], "at": Date.now()}
+            entry = list[0]
+            msg = {"v": 1, "id": genMsgId(), "from": me.clientId, "name": me.name, "body": String(entry.body).slice(0, 2000), "subject": String(entry.subject or "").slice(0, 120), "tone": cleanTone(entry.tone), "mentions": entry.mentions.slice(0, 20) if Array.isArray(entry.mentions) else [], "at": Date.now()}
             try:
                 mesh.publish(topicMsg(code), JSON.stringify(msg), False)
             except Exception as e:
@@ -3082,7 +3234,7 @@ def flushOutbox():
                 showMessage(msg, True)
             uiSound("send")
             try:
-                const hist = loadHist(code)
+                hist = loadHist(code)
                 hist.push({"id": msg.id, "from": msg.from, "name": msg.name, "body": msg.body, "subject": msg.subject, "tone": msg.tone, "at": msg.at, "mentions": msg.mentions})
                 saveHist(code, hist)
             except Exception as e:
@@ -3106,26 +3258,34 @@ def setConn(on, label):
         dot.classList.toggle("on", not not on)
         dot.style.cursor = "pointer"
         dot.title = "Connection! Click to retry!"
-        dot.onclick = lambda: reconnectNow()
+        def onclick_8():
+            return reconnectNow()
+        dot.onclick = onclick_8
     lab = document.getElementById("conn-label")
     if lab:
         lab.innerText = label or ("Live!" if on else "Connecting…")
         lab.style.cursor = "pointer"
         lab.title = "Click to reconnect!"
-        lab.onclick = lambda: reconnectNow()
+        def onclick_9():
+            return reconnectNow()
+        lab.onclick = onclick_9
 def relayHost(url):
     try:
-        return new URL(url).hostname.replace(regex(r"^broker\.", ""), "")
+        return URL(url).hostname.replace(regex(r"^broker\.", ""), "")
     except Exception as e:
         return url
 def relaysConnected():
-    return relays.filter(lambda r: r.mqtt and r.mqtt.connected)
+    def keep_r(r):
+        return r.mqtt and r.mqtt.connected
+    return relays.filter(keep_r)
 # Centralized traffic! ONE preferred relay (first connected in BROKERS
 # order = central when reachable) carries everything, so all devices meet
 # on the same broker! Other live relays are hot standby for instant failover!
 def preferredRelay():
     for url in BROKERS:
-        const e = relays.find(lambda r: r.url == url)
+        def find_r(r):
+            return r.url == url
+        e = relays.find(find_r)
         if e and e.mqtt and e.mqtt.connected:
             return e
     return None
@@ -3133,7 +3293,7 @@ def preferredRelay():
 def splitRoutes(topics, op):
     rest = []
     for t in topics if Array.isArray(topics) else [topics]:
-        const own = nets.route(t)
+        own = nets.route(t)
         if own:
             own[op]([t])
         else:
@@ -3204,7 +3364,7 @@ def meshRoute(topic, payload, fromEntry):
 # One-hop bridge across relays (legacy mesh mode)! Disabled while CENTRALIZED:
 # single-path traffic means nobody listens on the other relays, so bridging
 # would only burn data! Kept for fallback if multi-path ever returns!
-bridgedIds = new Set()
+bridgedIds = Set()
 bridgedDirAt = {}
 # code -> last bridged time (dirs carry no id)!
 def bridgePacket(topic, payload, fromEntry, retain):
@@ -3213,7 +3373,7 @@ def bridgePacket(topic, payload, fromEntry, retain):
             return
         if relaysConnected().length < 2:
             return
-        let m = None
+        m = None
         try:
             m = JSON.parse(payload)
         except Exception as e:
@@ -3226,10 +3386,10 @@ def bridgePacket(topic, payload, fromEntry, retain):
             return
         if m.file and m.file.chunked:
             return
-        const isDir = topic.startsWith(ROOT + "/dir/")
+        isDir = topic.startsWith(ROOT + "/dir/")
         if isDir:
-            const code = topic.slice((ROOT + "/dir/").length)
-            const now = Date.now()
+            code = topic.slice((ROOT + "/dir/").length)
+            now = Date.now()
             if bridgedDirAt[code] and now - bridgedDirAt[code] < 5000:
                 return
             bridgedDirAt[code] = now
@@ -3242,9 +3402,9 @@ def bridgePacket(topic, payload, fromEntry, retain):
                 return
             bridgedIds.add(m.id)
             if bridgedIds.size > 1000:
-                bridgedIds = new Set([*bridgedIds].slice(-600))
+                bridgedIds = Set([*bridgedIds].slice(-600))
         m.b = 1
-        const out = JSON.stringify(m)
+        out = JSON.stringify(m)
         for r in relaysConnected():
             if fromEntry and r == fromEntry:
                 continue
@@ -3262,10 +3422,10 @@ def refreshConn():
         const central = p.url == BROKERS[0]
         setConn(True, "Live! via " + p.host + (" (central)!" if central else " (backup)!"))
         try:
-            const lab = document.getElementById("conn-label")
+            lab = document.getElementById("conn-label")
             if lab:
                 lab.title = "Relay: " + p.host + (" (central meeting point)!" if central else " (backup — central unreachable)!") + " Click to reconnect!"
-            const dot = document.getElementById("conn-dot")
+            dot = document.getElementById("conn-dot")
             if dot:
                 dot.title = "Connected via " + p.host + "! Click to reconnect!"
         except Exception as e:
@@ -3277,11 +3437,13 @@ def refreshConn():
     # Preferred relay changed? Move the single traffic path with it!
     cur = p.url if p else None
     if cur != lastPreferredUrl:
-        const was = lastPreferredUrl
+        was = lastPreferredUrl
         lastPreferredUrl = cur
         if was and cur:
             try:
-                const old = relays.find(lambda r: r.url == was)
+                def find_r_2(r):
+                    return r.url == was
+                old = relays.find(find_r_2)
                 if old and old.mqtt and old.mqtt.connected:
                     old.mqtt.unsubscribe([*wantedSubs])
             except Exception as e:
@@ -3339,7 +3501,7 @@ def gossipKnownDirs():
         if not s or not s.name or s.name == s.code:
             continue
         try:
-            const payload = {"name": s.name, "description": s.description or "", "at": Date.now()}
+            payload = {"name": s.name, "description": s.description or "", "at": Date.now()}
             if s.owner:
                 payload.owner = String(s.owner).slice(0, 32)
                 payload.ownerName = String(s.ownerName or "").slice(0, 24)
@@ -3355,7 +3517,9 @@ def nudgeUnresolvedDir():
     try:
         if not me or not activeCode:
             return
-        const s = spaces.find(lambda x: x.code == activeCode)
+        def find_x_11(x):
+            return x.code == activeCode
+        s = spaces.find(find_x_11)
         if not s or s.name != s.code:
             return
         if mesh.connected:
@@ -3371,21 +3535,21 @@ def watchResolving(code):
         clearTimeout(resolveTimer)
     except Exception as e:
         pass
-    def later_6():
+    def later_7():
         try:
             if activeCode != code or not isUnresolved(code):
                 return
             if not mesh.connected:
                 showLocalNotice("Still resolving… No relays connected! This Wi-Fi may block chat ports (only 443 gets through)! Waiting + retrying automatically — click the status above to retry now!")
             else:
-                const live = relaysConnected().length
-                const total = relays.length or BROKERS.length
+                live = relaysConnected().length
+                total = relays.length or BROKERS.length
                 showLocalNotice("Still resolving… Connected (" + live + "/" + total + " relays) but no host card yet! Wrong code, or owner offline on a different relay! Retrying automatically — click the status above to retry now!")
                 mesh.subscribe(topicDir(code))
             uiSound("error")
         except Exception as e:
             pass
-    resolveTimer = setTimeout(later_6, 8000)
+    resolveTimer = setTimeout(later_7, 8000)
 def retryResolving():
     try:
         uiSound("click")
@@ -3413,10 +3577,10 @@ def scheduleRelayRetry(entry):
     entry.failCount = (entry.failCount or 0) + 1
     wait = relayBackoffMs(entry)
     entry.nextRetryAt = Date.now() + wait
-    def later_7():
+    def later_8():
         if me:
             dialRelay(entry)
-    entry.retryTimer = setTimeout(later_7, wait)
+    entry.retryTimer = setTimeout(later_8, wait)
     refreshConn()
 def reconnectNow():
     try:
@@ -3426,9 +3590,9 @@ def reconnectNow():
         if typeof(navigator) != "undefined" and not navigator.onLine:
             showLocalNotice("You look offline! Check Wi-Fi, then click to retry!")
             return False
-        let redialed = 0
+        redialed = 0
         for entry in relays:
-            const live = entry.mqtt and entry.mqtt.connected
+            live = entry.mqtt and entry.mqtt.connected
             if not live:
                 try:
                     clearTimeout(entry.retryTimer)
@@ -3484,7 +3648,7 @@ def wireNetListeners():
                     return
                 heartbeat()
                 nudgeUnresolvedDir()
-                let dead = 0
+                dead = 0
                 for entry in relays:
                     if not (entry.mqtt and entry.mqtt.connected):
                         dead += 1
@@ -3523,7 +3687,7 @@ def dialRelay(entry):
         return
     entry.mqtt = m
     done = False
-    def later_8():
+    def later_9():
         if done:
             return
         done = True
@@ -3535,8 +3699,8 @@ def dialRelay(entry):
             entry.mqtt = None
         scheduleRelayRetry(entry)
         refreshConn()
-    failTimer = setTimeout(later_8, 7000)
-    def fn_5():
+    failTimer = setTimeout(later_9, 7000)
+    def onopen_2():
         if done or entry.mqtt != m or not me:
             return
         done = True
@@ -3550,19 +3714,21 @@ def dialRelay(entry):
                 activeBrokerUrl = entry.url
             except Exception as e:
                 pass
-        m.onmessage = lambda t, p: meshRoute(t, p, entry)
-        def fn_6():
+        def onmessage_2(t, p):
+            return meshRoute(t, p, entry)
+        m.onmessage = onmessage_2
+        def onclose_2():
             if entry.mqtt != m:
                 return
             entry.mqtt = None
             refreshConn()
             scheduleRelayRetry(entry)
-        m.onclose = fn_6
-        def fn_7():
+        m.onclose = onclose_2
+        def onerror_3():
             pass
-        m.onerror = fn_7
+        m.onerror = onerror_3
         try:
-            const subs = [*wantedSubs]
+            subs = [*wantedSubs]
             if subs.length:
                 m.subscribe(subs)
         except Exception as e:
@@ -3586,8 +3752,8 @@ def dialRelay(entry):
             flushOutbox()
         except Exception as e:
             pass
-    m.onopen = fn_5
-    def fn_8():
+    m.onopen = onopen_2
+    def onclose_3():
         if done or entry.mqtt != m:
             return
         done = True
@@ -3595,8 +3761,8 @@ def dialRelay(entry):
         entry.mqtt = None
         refreshConn()
         scheduleRelayRetry(entry)
-    m.onclose = fn_8
-    def fn_9():
+    m.onclose = onclose_3
+    def onerror_4():
         # Blocked ports fire error before close: fail fast, don't wait out the timer!
         if done or entry.mqtt != m or m.connected:
             return
@@ -3612,7 +3778,7 @@ def dialRelay(entry):
         entry.mqtt = None
         scheduleRelayRetry(entry)
         refreshConn()
-    m.onerror = fn_9
+    m.onerror = onerror_4
     try:
         m.connect()
     except Exception as e:
@@ -3633,16 +3799,18 @@ def connect():
         setConn(False, "Offline! Check Wi-Fi!")
     else:
         setConn(False, "Connecting…")
-    relays = BROKERS.map(lambda url: {"url": url, "host": relayHost(url), "mqtt": None, "retryTimer": None, "failCount": 0, "nextRetryAt": 0})
+    def map_url(url):
+        return {"url": url, "host": relayHost(url), "mqtt": None, "retryTimer": None, "failCount": 0, "nextRetryAt": 0}
+    relays = BROKERS.map(map_url)
     # Stagger dials so one slow relay can't hog the burst + first win lands fast!
     def each_entry(entry, i):
         if i == 0:
             dialRelay(entry)
         else:
-            def later_9():
+            def later_10():
                 if me and relays.includes(entry) and not (entry.mqtt and entry.mqtt.connected):
                     dialRelay(entry)
-            setTimeout(later_9, i * 400)
+            setTimeout(later_10, i * 400)
     relays.forEach(each_entry)
     refreshConn()
     clearInterval(heartbeatTimer)
@@ -3701,7 +3869,7 @@ def sendMessage(e):
         if not activeCode:
             return False
         # Offline? Queue it instead of dropping it! Flushes on reconnect!
-        const mentions = buildMentionsForSend(body)
+        mentions = buildMentionsForSend(body)
         queueMessage(activeCode, body, mentions)
         try:
             reconnectNow()
@@ -3754,7 +3922,7 @@ def isKeydownDetected(text):
     # Primary check: does the full Keydown renderer produce rich output?!
     try:
         if typeof(kdRender) == "function":
-            const html = kdRender(s)
+            html = kdRender(s)
             if regex(r"<(span|code|strong|em|div)[\s>]", "i").test(html):
                 return True
     except Exception as e:
@@ -3778,10 +3946,16 @@ def wireKdTypingIcon():
         return
     input.dataset.kdWired = "1"
     # Keydown while typing: re-check on every keystroke + paste + cut!
-    input.addEventListener("keydown", lambda: requestAnimationFrame(updateKdTypingIcon))
+    def on_keydown_2():
+        return requestAnimationFrame(updateKdTypingIcon)
+    input.addEventListener("keydown", on_keydown_2)
     input.addEventListener("input", updateKdTypingIcon)
-    input.addEventListener("paste", lambda: requestAnimationFrame(updateKdTypingIcon))
-    input.addEventListener("cut", lambda: requestAnimationFrame(updateKdTypingIcon))
+    def on_paste():
+        return requestAnimationFrame(updateKdTypingIcon)
+    input.addEventListener("paste", on_paste)
+    def on_cut():
+        return requestAnimationFrame(updateKdTypingIcon)
+    input.addEventListener("cut", on_cut)
     updateKdTypingIcon()
 def enterApp():
     document.getElementById("auth-view").style.display = "none"
@@ -3799,12 +3973,34 @@ def enterApp():
     except Exception as e:
         pass
 # ---------- Board network (WebRTC only!) ----------
-def fn_c(c):
+def me_2():
+    return me
+def space_of(c):
+    def find_s_5(s):
+        return s.code == c
+    return spaces.find(find_s_5)
+def staff_2(c):
     st = staffOf(c)
     return {"admins": st.admins, "adminsAt": st.adminsAt, "words": st.words, "wordsAt": st.wordsAt}
-def fn_10():
+def on_staff(c, from_, st):
+    return onStaffFrame(c, from_, st)
+def deliver_2(t, p):
+    return meshRoute(t, p, None)
+def publish_2(t, p):
+    return mesh.publish(t, p, False)
+def subscribe_2(t):
+    return mesh.subscribe(t)
+def unsubscribe_2(t):
+    return mesh.unsubscribe(t)
+def history_2(c):
+    return loadHist(c)
+def on_sync(c, items):
+    return mergeSyncedHistory(c, items)
+def toast_2(m):
+    return showLocalNotice(m)
+def on_change():
     pass
-nets = createNets({"root": ROOT, "label": "antimony", "me": lambda: me, "spaceOf": lambda c: spaces.find(lambda s: s.code == c), "staff": fn_c, "onStaff": lambda c, from_, st: onStaffFrame(c, from_, st), "deliver": lambda t, p: meshRoute(t, p, None), "sig": {"publish": lambda t, p: mesh.publish(t, p, False), "subscribe": lambda t: mesh.subscribe(t), "unsubscribe": lambda t: mesh.unsubscribe(t)}, "history": lambda c: loadHist(c), "onSync": lambda c, items: mergeSyncedHistory(c, items), "toast": lambda m: showLocalNotice(m), "onChange": fn_10})
+nets = createNets({"root": ROOT, "label": "antimony", "me": me_2, "spaceOf": space_of, "staff": staff_2, "onStaff": on_staff, "deliver": deliver_2, "sig": {"publish": publish_2, "subscribe": subscribe_2, "unsubscribe": unsubscribe_2}, "history": history_2, "onSync": on_sync, "toast": toast_2, "onChange": on_change})
 # Inline handlers (the page uses onclick)!
 Object.assign(window, {"enterName": enterName, "switchName": switchName, "openSpaceModal": openSpaceModal, "openJoinModal": openJoinModal, "closeModals": closeModals, "createSpace": createSpace, "joinSpace": joinSpace, "joinSpaceByCode": joinSpaceByCode, "inviteUrl": inviteUrl, "getInviteCodeFromUrl": getInviteCodeFromUrl, "retryResolving": retryResolving, "reconnectNow": reconnectNow, "sendMessage": sendMessage, "shareFile": shareFile, "shareFolder": shareFolder, "askLeaveSpace": askLeaveSpace, "leaveSpace": leaveSpace, "toggleTheme": toggleTheme, "toggleMentionBadges": toggleMentionBadges, "pickMention": pickMention, "unstageMention": unstageMention, "openFilterModal": openFilterModal, "clearKnownUsers": clearKnownUsers, "openPostModal": openPostModal, "closePostModal": closePostModal, "minimizePostModal": minimizePostModal, "expandPostModal": expandPostModal, "wrapPost": wrapPost, "insertPostBlock": insertPostBlock, "insertPostText": insertPostText, "insertPostLink": insertPostLink, "insertPostMention": insertPostMention, "togglePostTools": togglePostTools, "togglePostSubject": togglePostSubject, "setPostTone": setPostTone, "cyclePostTone": cyclePostTone, "updatePostPreview": updatePostPreview, "updatePublishState": updatePublishState, "publishPost": publishPost, "schedulePost": schedulePost, "highlightAttach": highlightAttach, "unhighlightAttach": unhighlightAttach, "syncAttachLit": syncAttachLit, "pickAttach": pickAttach, "bumpAttachCount": bumpAttachCount, "toggleToolsMenu": toggleToolsMenu, "closeToolsMenu": closeToolsMenu, "isToolsMenuOpen": isToolsMenuOpen, "toolsMenuGo": toolsMenuGo, "toolsMenuPick": toolsMenuPick, "refreshComposer": refreshComposer})
 # ---------- Boot ----------

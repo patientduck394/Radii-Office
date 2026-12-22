@@ -1,11 +1,10 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Twilight, Graphite and Dawn for the apps that have their own Nova (Imbuer, Inkpath, Peeker, Zonerider, Antimony)!
 # Their Theme button used to flip between light and dark. Now it opens a small menu: Light, Dark, Twilight, Graphite, Dawn, and your own themes.
 # A palette is applied through each app's own color values (desk, card, ink, dim, line and the accent), so nothing else in the app has to change.
 # One identical file at the site root, loaded after the app's own Nova script!
 # =====================================================================
-use strict
 APPS = {"imbuer": {"p": "--nvi", "dark": ["body", "dark"], "acc": ["--nvi", "--nvi-d"]}, "inkpath": {"p": "--ik", "dark": ["body", "ik-dark"], "acc": []}, "peeker": {"p": "--pn", "dark": ["body", "pn-dark"], "acc": ["--pn-primary", "--pn-primary-d"]}, "zonerider": {"p": "--nv", "dark": ["body", "nv-dark"], "acc": ["--nv-primary", "--nv-primary-d"]}, "antimony": {"p": "--an", "dark": ["html", "data-theme"], "acc": ["--an-primary", "--an-primary-d"]}}
 def keep_s(s):
     return APPS[s]

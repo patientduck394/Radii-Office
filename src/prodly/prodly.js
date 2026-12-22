@@ -17,7 +17,7 @@
   }
   D.forEach(each_p);
   LEVEL = {1: "Easy to pick up", 2: "Takes a little learning", 3: "For experienced people"};
-  function fn_k(k, d) {
+  function get_2(k, d) {
     try {
       var v = localStorage.getItem(("prodly_" + k));
       return (v == null) ? d : JSON.parse(v);
@@ -28,7 +28,7 @@
       }
     }
   }
-  function fn_k_2(k, v) {
+  function set_2(k, v) {
     try {
       localStorage.setItem(("prodly_" + k), JSON.stringify(v));
     } catch (__e2) {
@@ -37,7 +37,7 @@
       }
     }
   }
-  store = {get: fn_k, set: fn_k_2};
+  store = {get: get_2, set: set_2};
   state = {plat: [], free: false, level: 3, who: "any", from: "any", saved: store.get("saved", [])};
   TOPICS = window.PRODLY_TOPICS;
   cats = [];
@@ -84,10 +84,10 @@
       b.style.setProperty("--c", catColor(c));
       b.innerHTML = "<i></i>";
       b.appendChild(document.createTextNode(c));
-      function fn_3() {
+      function onclick_2() {
         run("", c);
       }
-      b.onclick = fn_3;
+      b.onclick = onclick_2;
       n.appendChild(b);
     }
     cats.forEach(each_c_2);
@@ -128,10 +128,10 @@
     b.className = "chip";
     b.textContent = label;
     b.setAttribute("aria-pressed", String((!(!on))));
-    function fn_4() {
+    function onclick_3() {
       fn(b);
     }
-    b.onclick = fn_4;
+    b.onclick = onclick_3;
     return b;
   }
   function group(title) {
@@ -400,24 +400,24 @@
     sv = el("button", ("btn" + ((on0 ? " on" : ""))));
     sv.type = "button";
     sv.innerHTML = ((ICON.save + "<span>") + ((on0 ? "Saved" : "Save"))) + "</span>";
-    function fn_5() {
+    function onclick_4() {
       let on;
       toggleSave(p.id);
       on = state.saved.indexOf(p.id) >= 0;
       sv.classList.toggle("on", on);
       sv.querySelector("span").textContent = on ? "Saved" : "Save";
     }
-    sv.onclick = fn_5;
+    sv.onclick = onclick_4;
     a.appendChild(sv);
     if (p.by === "user") {
       var rp = el("button", "btn rep");
       rp.type = "button";
       rp.textContent = "Report";
       rp.title = "Report this product if it is spam or does not belong here";
-      function fn_6() {
+      function onclick_5() {
         report(p, rp);
       }
-      rp.onclick = fn_6;
+      rp.onclick = onclick_5;
       a.appendChild(rp);
     }
     return a;
@@ -471,11 +471,11 @@
     function keep_p(p) {
       return (p.by === "radii") && (p.name !== "Prodly");
     }
-    function fn_k_3(k) {
+    function fn_k(k) {
       return OFF[((((seed * 7919) + (k * 37))) % OFF.length)];
     }
     OFF = D.filter(keep_p);
-    pick = fn_k_3;
+    pick = fn_k;
     top = el("div", "top-story");
     lp = pick(0);
     lead = el("article", "card lead story");
@@ -543,10 +543,10 @@
       hd.type = "button";
       hd.appendChild(el("span", "", c));
       hd.appendChild(el("em", "", (((all.length + " pick") + (((all.length === 1) ? "" : "s"))) + " →")));
-      function fn_7() {
+      function onclick_6() {
         run("", c);
       }
-      hd.onclick = fn_7;
+      hd.onclick = onclick_6;
       sec.appendChild(hd);
       function each_p_3(p) {
         let it;
@@ -614,14 +614,14 @@
     res.forEach(each_r);
     box.scrollIntoView({behavior: (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "start"});
   }
-  function fn_8() {
+  function onclick_7() {
     $("results").hidden = true;
     $("front").hidden = false;
     last = {text: "", cat: ""};
     $("q").value = "";
     window.scrollTo({top: 0, behavior: "smooth"});
   }
-  $("backBtn").onclick = fn_8;
+  $("backBtn").onclick = onclick_7;
   function on_submit(e) {
     e.preventDefault();
     run($("q").value.trim(), "");
@@ -685,29 +685,29 @@
       rm = el("button", "btn");
       rm.type = "button";
       rm.textContent = "Remove";
-      function fn_9() {
+      function onclick_8() {
         toggleSave(id);
       }
-      rm.onclick = fn_9;
+      rm.onclick = onclick_8;
       r.appendChild(rm);
       l.appendChild(r);
     }
     state.saved.filter(keep_id_2).forEach(each_id);
     $("compareBtn").style.display = (savedNow().length > 1) ? "" : "none";
   }
-  function fn_10() {
+  function onclick_9() {
     $("drawer").hidden = false;
     drawSaved();
   }
-  $("savedBtn").onclick = fn_10;
-  function fn_11() {
+  $("savedBtn").onclick = onclick_9;
+  function onclick_10() {
     $("drawer").hidden = true;
     if (last.text || last.cat) {
       run(last.text, last.cat);
     }
   }
-  $("drawerX").onclick = fn_11;
-  function fn_12() {
+  $("drawerX").onclick = onclick_10;
+  function onclick_11() {
     let ps, b, t, h, th, rows, tb;
     function map_i(i) {
       return byId[i];
@@ -761,11 +761,11 @@
     }
     $("modal").hidden = false;
   }
-  $("compareBtn").onclick = fn_12;
-  function fn_13() {
+  $("compareBtn").onclick = onclick_11;
+  function onclick_12() {
     $("modal").hidden = true;
   }
-  $("modalX").onclick = fn_13;
+  $("modalX").onclick = onclick_12;
   function on_click(e) {
     if (e.target === $("modal")) {
       $("modal").hidden = true;
@@ -907,7 +907,7 @@
     go.type = "submit";
     go.appendChild(el("span", "", "Submit"));
     f.appendChild(go);
-    function fn_e(e) {
+    function onsubmit_2(e) {
       e.preventDefault();
       err.textContent = "";
       go.disabled = true;
@@ -930,7 +930,7 @@
       }
       fetch((API + "/api/submit"), {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({name: name.value, topic: topic.value, desc: desc.value, url: url.value, website: hp.value})}).then(then_r_3).then(then_d_3).catch(on_error_3);
     }
-    f.onsubmit = fn_e;
+    f.onsubmit = onsubmit_2;
     b.appendChild(f);
     $("modal").hidden = false;
     name.focus();

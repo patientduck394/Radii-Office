@@ -49,20 +49,20 @@
     pan = {x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop};
     sc.setPointerCapture(e.pointerId);
     document.body.classList.add("panning");
-    function fn_m(m) {
+    function onpointermove_2(m) {
       if (pan) {
         sc.scrollLeft = pan.l - ((m.clientX - pan.x));
         sc.scrollTop = pan.t - ((m.clientY - pan.y));
       }
     }
-    sc.onpointermove = fn_m;
-    function fn() {
+    sc.onpointermove = onpointermove_2;
+    function onpointerup_2() {
       pan = null;
       sc.onpointermove = null;
       sc.onpointerup = null;
       document.body.classList.remove("panning");
     }
-    sc.onpointerup = fn;
+    sc.onpointerup = onpointerup_2;
   }
   sc.addEventListener("pointerdown", on_pointerdown, true);
   function on_wheel(e) {

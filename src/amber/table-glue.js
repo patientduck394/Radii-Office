@@ -4,8 +4,8 @@
   if (!window.RadiiTable) {
     return;
   }
-  function fn() {
-    function fn_table(table) {
+  function amber_insert_table() {
+    function on_insert(table) {
       let rows, cols, id;
       saveState();
       rows = table.rows.length;
@@ -30,17 +30,17 @@
         }
       }
     }
-    RadiiTable.open({onInsert: fn_table});
+    RadiiTable.open({onInsert: on_insert});
   }
-  window.amberInsertTable = fn;
+  window.amberInsertTable = amber_insert_table;
   function start() {
     let c;
     c = document.getElementById("slide-canvas");
     if (c) {
-      function fn_t(t) {
+      function editable_2(t) {
         return !(!t.closest(".slide-element.editing"));
       }
-      function fn_2() {
+      function on_change() {
         try {
           renderThumbnails();
         } catch (__e2) {
@@ -49,7 +49,7 @@
           }
         }
       }
-      RadiiTable.attach(c, {editable: fn_t, onChange: fn_2});
+      RadiiTable.attach(c, {editable: editable_2, onChange: on_change});
     }
   }
   if (document.readyState === "loading") {

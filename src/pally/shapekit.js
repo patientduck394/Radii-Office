@@ -62,14 +62,14 @@
       if (z === "fit") {
         var ox = ((w - (100 * s))) / 2;
         var oy = ((h - (100 * s))) / 2;
-        function fn_v_4(v) {
+        function mx_2(v) {
           return ox + (v * s);
         }
-        mx = fn_v_4;
-        function fn_v_5(v) {
+        mx = mx_2;
+        function my_2(v) {
           return oy + (v * s);
         }
-        my = fn_v_5;
+        my = my_2;
       } else {
         mx = axisMap((z[0] || []), w, s);
         my = axisMap((z[1] || []), h, s);
@@ -452,8 +452,8 @@
     }
     setTimeout(later_2, 0);
   }
-  function fn_a(a) {
+  function toggle_2(a) {
     box ? close() : open(a);
   }
-  window.PallyShapeKit = {open: open, close: close, toggle: fn_a};
+  window.PallyShapeKit = {open: open, close: close, toggle: toggle_2};
 })();

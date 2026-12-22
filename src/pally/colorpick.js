@@ -141,7 +141,7 @@
       nb[f[0]] = i;
       lab.appendChild(i);
       nums.appendChild(lab);
-      function fn_3() {
+      function oninput_2() {
         let n;
         n = parseFloat(i.value);
         if (isNaN(n)) {
@@ -159,11 +159,11 @@
         }
         paint(true, true);
       }
-      i.oninput = fn_3;
-      function fn_4() {
+      i.oninput = oninput_2;
+      function onchange_2() {
         commit();
       }
-      i.onchange = fn_4;
+      i.onchange = onchange_2;
     }
     [["h", "H", 360], ["s", "S", 100], ["v", "V", 100], ["a", "A", 100]].forEach(each_f);
     if (!useA) {
@@ -206,7 +206,7 @@
       }
     }
     function drag(node, fn) {
-      function fn_e(e) {
+      function onpointerdown_2(e) {
         let mv;
         e.preventDefault();
         node.setPointerCapture(e.pointerId);
@@ -218,13 +218,13 @@
         mv = fn_m;
         mv(e);
         node.onpointermove = mv;
-        function fn_5() {
+        function onpointerup_2() {
           node.onpointermove = null;
           commit();
         }
-        node.onpointerup = fn_5;
+        node.onpointerup = onpointerup_2;
       }
-      node.onpointerdown = fn_e;
+      node.onpointerdown = onpointerdown_2;
     }
     function drag_fn_x(x, y) {
       s = x;
@@ -274,15 +274,15 @@
       }
       paint(true);
     }
-    function fn_6() {
+    function oninput_3() {
       let t;
       t = hx.value.trim().replace("#", "");
       if (/^([0-9a-f]{6}|[0-9a-f]{8})$/i.test(t) && ((useA || (t.length === 6)))) {
         setCol(("#" + t));
       }
     }
-    hx.oninput = fn_6;
-    function fn_7() {
+    hx.oninput = oninput_3;
+    function onchange_3() {
       let t;
       t = hx.value.trim().replace("#", "");
       if (/^([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(t) && ((useA || (t.length !== 8)))) {
@@ -291,7 +291,7 @@
       commit();
       hx.value = full().toUpperCase();
     }
-    hx.onchange = fn_7;
+    hx.onchange = onchange_3;
     doc = ((window.Palette && Palette.doc) && Palette.doc().colorStyles) || [];
     function each_c(c) {
       let b;
@@ -299,15 +299,15 @@
       b.type = "button";
       b.style.background = P ? P.paint(c) : c;
       b.title = c;
-      function fn_8() {
+      function onclick_2() {
         setCol(c);
         commit();
       }
-      b.onclick = fn_8;
+      b.onclick = onclick_2;
       sw.appendChild(b);
     }
     DEF.concat(doc, recent).slice(0, 32).forEach(each_c);
-    function fn_9() {
+    function onclick_3() {
       if (!window.EyeDropper) {
         hx.value = "No eyedropper here";
         return;
@@ -328,7 +328,7 @@
       }
       new EyeDropper().open().then(then_r).catch(on_error);
     }
-    pop.querySelector(".cpeye").onclick = fn_9;
+    pop.querySelector(".cpeye").onclick = onclick_3;
     paint(false);
     r = anchor.getBoundingClientRect();
     pw = 252;
@@ -349,12 +349,12 @@
     }
     pop.style.left = x + "px";
     pop.style.top = y + "px";
-    function fn_e_2(e) {
+    function off_2(e) {
       if ((pop && (!pop.contains(e.target))) && (!((e.target.closest && e.target.closest(".cpb"))))) {
         close();
       }
     }
-    off = fn_e_2;
+    off = off_2;
     function later_2() {
       document.addEventListener("pointerdown", off, true);
     }
@@ -388,7 +388,7 @@
     inp.classList.add("cpnative");
     paintBtn(b, inp);
     b._in = inp;
-    function fn_e_3(e) {
+    function onclick_4(e) {
       let useA;
       e.preventDefault();
       e.stopPropagation();
@@ -411,7 +411,7 @@
       }
       open(b, val(inp), open_fn_c, open_fn, useA);
     }
-    b.onclick = fn_e_3;
+    b.onclick = onclick_4;
   }
   function scan(root) {
     ((root || document)).querySelectorAll("input[type=color]:not([data-cp])").forEach(upgrade);

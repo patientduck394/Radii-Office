@@ -1,6 +1,5 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Command search (Unlicense / CC0): press Ctrl K (or /) to find any tool or command by name. Arrow keys move, Enter runs, Esc closes.
-use strict
 P = window.Palette
 X = window.PallyPro
 if not P or not X:
@@ -28,7 +27,7 @@ def railBtn(title):
     return fn_2
 def key(k, o):
     def fn_3():
-        document.dispatchEvent(new KeyboardEvent("keydown", Object.assign({"key": k, "bubbles": True}, o or {})))
+        document.dispatchEvent(KeyboardEvent("keydown", Object.assign({"key": k, "bubbles": True}, o or {})))
     return fn_3
 def cmds():
     def fn_4():
@@ -253,13 +252,13 @@ def render(q):
         return "<div class=\"cmdk-i" + (" on" if i == sel else "") + "\" data-i=\"" + i + "\" style=\"--i:" + Math.min(i, 12) + "\">" + V(c[1]) + "<b>" + c[0] + "</b>" + ("<kbd>" + c[2] + "</kbd>" if c[2] else "") + "</div>"
     l.innerHTML = shown.map(map_c_2).join("") if shown.length else "<div class=\"cmdk-none\">Nothing matches that</div>"
     def each_r(r):
-        def fn_56():
+        def onmouseenter_2():
             sel = +r.dataset.i
             mark()
-        r.onmouseenter = fn_56
-        def fn_57():
+        r.onmouseenter = onmouseenter_2
+        def onclick_2():
             run(+r.dataset.i)
-        r.onclick = fn_57
+        r.onclick = onclick_2
     l.querySelectorAll(".cmdk-i").forEach(each_r)
 def mark():
     def each_r_2(r, i):

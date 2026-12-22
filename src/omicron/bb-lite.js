@@ -22,29 +22,29 @@
       let s;
       s = document.createElement("script");
       s.src = SRC;
-      function fn() {
+      function onload_2() {
         if (window.beepbox && window.beepbox.Synth) {
           lib = window.beepbox;
           resolve(lib);
         } else {
           loading = null;
-          reject(new Error("synth missing"));
+          reject(Error("synth missing"));
         }
       }
-      s.onload = fn;
-      function fn_2() {
+      s.onload = onload_2;
+      function onerror_2() {
         loading = null;
         s.remove();
-        reject(new Error("synth load failed"));
+        reject(Error("synth load failed"));
       }
-      s.onerror = fn_2;
+      s.onerror = onerror_2;
       document.head.appendChild(s);
     }
     loading = new Promise(fn_resolve);
     return loading;
   }
   function candidates(raw) {
-    let s, h, trimmed, out;
+    let s, h, song, trimmed, out;
     s = String((raw || "")).trim();
     if ((s.indexOf("#") === (-1)) && /%23/i.test(s)) {
       try {
@@ -63,7 +63,7 @@
     }
     s = s.replace(/[\r\n\t]+/g, "");
     if (/^[a-z]+=/.test(s)) {
-      let song = "";
+      song = "";
       function each_p(p) {
         if (p.indexOf("song=") === 0) {
           song = p.slice(5);
@@ -89,7 +89,7 @@
   function bytesToB64(bytes) {
     let bin;
     bin = "";
-    for (let i = 0; i < bytes.length; i += 0x8000) {
+    for (let i = 0; i < bytes.length; i += 32768) {
       bin += String.fromCharCode.apply(null, bytes.subarray(i, (i + 0x8000)));
     }
     return btoa(bin);
@@ -130,7 +130,7 @@
       return Promise.resolve((chip.getAttribute("data-bb-song") || ""));
     }
     if ((typeof DecompressionStream) !== "function") {
-      return Promise.reject(new Error("no DecompressionStream"));
+      return Promise.reject(Error("no DecompressionStream"));
     }
     function then_b(b) {
       return new TextDecoder().decode(b);
@@ -160,9 +160,9 @@
       if (chip && chip.classList) {
         chip.classList.toggle("bb-playing", on);
       }
-    } catch (__e2) {
+    } catch (__e3) {
       {
-        const e = __e2;
+        const e = __e3;
       }
     }
   }
@@ -174,9 +174,9 @@
         synth.pause();
         synth.snapToStart();
       }
-    } catch (__e3) {
+    } catch (__e4) {
       {
-        const e = __e3;
+        const e = __e4;
       }
     }
     was = owner;
@@ -193,7 +193,7 @@
     setState(chip, true);
     function then_d(d) {
       if (String(d).charAt(0) === "J") {
-        throw new Error("JukeBox songs only play in Bitbook");
+        throw Error("JukeBox songs only play in Bitbook");
       }
       function then_bb(bb) {
         return [bb, d];
@@ -209,7 +209,7 @@
       d = both[1];
       song = new bb.Song(d);
       if ((!song.channels) || (!song.channels.length)) {
-        throw new Error("unreadable");
+        throw Error("unreadable");
       }
       if (!synth) {
         synth = new bb.Synth(d);
@@ -239,9 +239,9 @@
           chip.classList.remove("bb-error");
         }
         setTimeout(later, 1200);
-      } catch (__e4) {
+      } catch (__e5) {
         {
-          const e = __e4;
+          const e = __e5;
         }
       }
     }
@@ -254,18 +254,18 @@
   window.bbStop = stop;
   window.bbOwner = null;
   if (window.BitLang && (!window.BitLang.host)) {
-    function fn_name(name, sk) {
+    function skill_2(name, sk) {
       let c;
       c = candidates(sk.get);
       if (!c.length) {
-        return Promise.reject(new Error("No song data in that link (copy the full link with the # part)"));
+        return Promise.reject(Error("No song data in that link (copy the full link with the # part)"));
       }
       function then_packed(packed) {
         return buildChip(packed, (sk.label || "BeepBox Song")).outerHTML;
       }
       return packSong(c[0]).then(then_packed);
     }
-    window.BitLang.host = {skill: fn_name};
+    window.BitLang.host = {skill: skill_2};
   }
   function on_mousedown(e) {
     if (e.target.closest && e.target.closest(".bb-chip")) {

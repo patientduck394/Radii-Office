@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Amber More! Another round of features for Amber:
 # Rotate & Flip      turn an object by any angle, flip it sideways or upside down
@@ -13,7 +13,6 @@
 # Deck Stats         slides, words, objects and how long it takes to say it
 # Rotation, flip, transparency and shadow are saved with the slide (see applyElFx in slides-app.js).
 # =====================================================================
-use strict
 if not window.OfficeShell or typeof(slides) == "undefined":
     return
 OS = window.OfficeShell
@@ -69,10 +68,10 @@ def numPrompt(title, label, value, okLabel):
     box = document.createElement("div")
     box.className = "am-mdlg"
     box.innerHTML = "<label>" + esc(label) + "</label><input type=\"number\" step=\"any\" value=\"" + esc(value) + "\">"
-    def fn_b(b):
+    def value_2(b):
         v = parseFloat(b.querySelector("input").value)
         return None if isNaN(v) else v
-    return OS.dialog(title, box, [{"label": "Cancel", "value": None}, {"label": okLabel or "OK", "primary": True, "value": fn_b}])
+    return OS.dialog(title, box, [{"label": "Cancel", "value": None}, {"label": okLabel or "OK", "primary": True, "value": value_2}])
 # ---------- Rotate, flip, transparency, shadow ----------
 def norm(a):
     a = (a % 360 + 360) % 360
@@ -86,15 +85,15 @@ def rotateMenu():
                     del e.rotation
             change(change_fn_e)
         return fn_2
-    def fn_3():
+    def run_2():
         def change_fn_e_2(e):
             e.flipX = not e.flipX
         change(change_fn_e_2)
-    def fn_4():
+    def run_3():
         def change_fn_e_3(e):
             e.flipY = not e.flipY
         change(change_fn_e_3)
-    def fn_5():
+    def run_4():
         def need_el_fn_e_2(e):
             def then_v(v):
                 if v == None:
@@ -106,51 +105,51 @@ def rotateMenu():
                 change(change_fn_x)
             numPrompt("Exact Angle", "Angle in degrees (-180 to 180)", e.rotation or 0, "Turn").then(then_v)
         needEl(need_el_fn_e_2)
-    def fn_6():
+    def run_5():
         def change_fn_e_4(e):
             del e.rotation
             del e.flipX
             del e.flipY
         change(change_fn_e_4, "Back to normal!")
-    return [{"label": "Rotate Right 15°", "icon": "redo", "run": turn(15)}, {"label": "Rotate Left 15°", "icon": "undo", "run": turn(-15)}, {"label": "Rotate Right 90°", "icon": "redo", "run": turn(90)}, {"label": "Rotate Left 90°", "icon": "undo", "run": turn(-90)}, {"sep": True}, {"label": "Flip Sideways", "icon": "aCenter", "checked": not not (activeEl() and activeEl().flipX), "run": fn_3}, {"label": "Flip Upside Down", "icon": "aJustify", "checked": not not (activeEl() and activeEl().flipY), "run": fn_4}, {"sep": True}, {"label": "Exact Angle…", "icon": "pen", "run": fn_5}, {"label": "Straighten and Unflip", "icon": "trash", "run": fn_6}]
+    return [{"label": "Rotate Right 15°", "icon": "redo", "run": turn(15)}, {"label": "Rotate Left 15°", "icon": "undo", "run": turn(-15)}, {"label": "Rotate Right 90°", "icon": "redo", "run": turn(90)}, {"label": "Rotate Left 90°", "icon": "undo", "run": turn(-90)}, {"sep": True}, {"label": "Flip Sideways", "icon": "aCenter", "checked": not not (activeEl() and activeEl().flipX), "run": run_2}, {"label": "Flip Upside Down", "icon": "aJustify", "checked": not not (activeEl() and activeEl().flipY), "run": run_3}, {"sep": True}, {"label": "Exact Angle…", "icon": "pen", "run": run_4}, {"label": "Straighten and Unflip", "icon": "trash", "run": run_5}]
 def transparencyMenu():
     cur = (1 if activeEl().opacity == None else activeEl().opacity) if activeEl() else 1
     def map_v(v):
-        def fn_7():
+        def run_6():
             def change_fn_e_5(e):
                 if v == 1:
                     del e.opacity
                 else:
                     e.opacity = v
             change(change_fn_e_5)
-        return {"label": Math.round(v * 100) + "% visible" + (" (normal)" if v == 1 else ""), "checked": Math.abs(cur - v) < 0.01, "run": fn_7}
+        return {"label": Math.round(v * 100) + "% visible" + (" (normal)" if v == 1 else ""), "checked": Math.abs(cur - v) < 0.01, "run": run_6}
     return [1, 0.9, 0.75, 0.5, 0.25, 0.1].map(map_v)
 def shadowMenu():
     cur = activeEl().shadow if activeEl() else None
     names = {"soft": "Soft", "lift": "Lifted", "hard": "Hard offset", "long": "Long", "glow": "Glow", "ink": "Dark outline"}
-    def fn_8():
+    def run_7():
         def change_fn_e_6(e):
             del e.shadow
         change(change_fn_e_6)
-    items = [{"label": "No Shadow", "checked": not cur, "run": fn_8}, {"sep": True}]
+    items = [{"label": "No Shadow", "checked": not cur, "run": run_7}, {"sep": True}]
     def each_k(k):
-        def fn_9():
+        def run_8():
             def change_fn_e_7(e):
                 e.shadow = k
             change(change_fn_e_7)
-        items.push({"label": names[k], "checked": cur == k, "run": fn_9})
+        items.push({"label": names[k], "checked": cur == k, "run": run_8})
     Object.keys(names).forEach(each_k)
     return items
 # ---------- Align to slide, size and position ----------
 def alignMenu():
     def put(fn):
-        def fn_10():
+        def fn_3():
             def change_fn_e_8(e):
                 fn(e)
                 e.left = Math.round(e.left)
                 e.top = Math.round(e.top)
             change(change_fn_e_8)
-        return fn_10
+        return fn_3
     def put_fn_e(e):
         e.left = 0
     def put_fn_e_2(e):
@@ -178,11 +177,12 @@ def sizeDialog():
             return "<div><label>" + label + "</label><input type=\"number\" step=\"1\" id=\"sp-" + id + "\" value=\"" + Math.round(v) + "\"></div>"
         box.innerHTML = "<div class=\"row\">" + f("x", "Left (x)", e.left) + f("y", "Top (y)", e.top) + "</div><div class=\"row\">" + f("w", "Width", e.width or 120) + f("h", "Height", e.height or 60) + "</div>" + "<div class=\"row\">" + f("r", "Angle (degrees)", e.rotation or 0) + "<div><label>Slide is</label><input type=\"text\" disabled value=\"" + W + " × " + H + "\"></div></div>" + "<label class=\"chk\"><input type=\"checkbox\" id=\"sp-lock\"> Keep the shape proportions when I change the width</label>"
         ratio = (e.width or 120) / (e.height or 60)
+        @function
         def on_input():
             if box.querySelector("#sp-lock").checked:
                 box.querySelector("#sp-h").value = Math.round((+this.value or 10) / ratio)
         box.querySelector("#sp-w").addEventListener("input", on_input)
-        def fn_b_2(b):
+        def value_3(b):
             def g(id):
                 return parseFloat(b.querySelector("#sp-" + id).value)
             return {"x": g("x"), "y": g("y"), "w": g("w"), "h": g("h"), "r": g("r")}
@@ -199,13 +199,13 @@ def sizeDialog():
                 if not isNaN(v.h):
                     el.height = Math.max(10, v.h)
                 if not isNaN(v.r):
-                    const a = norm(v.r)
+                    a = norm(v.r)
                     if a:
                         el.rotation = a
                     else:
                         del el.rotation
             change(change_fn_el)
-        OS.dialog("Size & Position", box, [{"label": "Cancel", "value": None}, {"label": "Apply", "primary": True, "value": fn_b_2}]).then(then_v_2)
+        OS.dialog("Size & Position", box, [{"label": "Cancel", "value": None}, {"label": "Apply", "primary": True, "value": value_3}]).then(then_v_2)
     needEl(need_el_fn_e_3)
 # ---------- Icons from Vadivam ----------
 iconsLoading = None
@@ -216,15 +216,15 @@ def loadIcons():
         def fn_res(res, rej):
             s = document.createElement("script")
             s.src = "vadivam-icons.js?v=20261219p"
-            def fn_11():
+            def onload_2():
                 res(window.AMBER_ICONS)
-            s.onload = fn_11
-            def fn_12():
+            s.onload = onload_2
+            def onerror_2():
                 iconsLoading = None
-                rej(new Error("icons"))
-            s.onerror = fn_12
+                rej(Error("icons"))
+            s.onerror = onerror_2
             document.head.appendChild(s)
-        iconsLoading = new Promise(fn_res)
+        iconsLoading = Promise(fn_res)
     return iconsLoading
 def iconSvg(name, color, sw):
     inner = (window.AMBER_ICONS or {})[name] or ""
@@ -306,7 +306,7 @@ async def iconDialog(existing):
         existing.color = cur.color
         toast("Icon updated!")
     else:
-        const id = uid("el")
+        id = uid("el")
         slide().elements.push({"id": id, "type": "text", "content": iconSvg(cur.name, cur.color, cur.sw), "top": Math.round((H - cur.size) / 2), "left": Math.round((W - cur.size) / 2), "width": cur.size, "height": cur.size, "zIndex": slide().elements.length + 1, "fontSize": "16px", "color": cur.color, "textAlign": "center"})
         activeElementId = id
         editingElementId = None
@@ -345,9 +345,9 @@ def buildDiagram(kind, items, pal):
         return C[i % C.length]
     fs = "13px" if n > 6 else ("15px" if n > 4 else "17px")
     if kind == "process":
-        const gap = 34
-        const bw = Math.min(150, (W - 60 - gap * (n - 1)) / n)
-        const total = bw * n + gap * (n - 1)
+        gap = 34
+        bw = Math.min(150, (W - 60 - gap * (n - 1)) / n)
+        total = bw * n + gap * (n - 1)
         const x0 = (W - total) / 2
         def each_t(t, i):
             out.push(shapeEl("rounded", t, x0 + i * (bw + gap), 150, bw, 100, col(i), {"fontSize": fs}))
@@ -355,7 +355,7 @@ def buildDiagram(kind, items, pal):
                 out.push(shapeEl("arrow-right", "", x0 + i * (bw + gap) + bw + 4, 186, gap - 8, 28, "#ffffff", {"fontSize": "10px", "color": "#92400e"}))
         items.forEach(each_t)
     elif kind == "list":
-        const bh = Math.min(58, (H - 120) / n - 8)
+        bh = Math.min(58, (H - 120) / n - 8)
         const y0 = (H - (bh * n + 8 * (n - 1))) / 2 + 14
         def each_t_2(t, i):
             out.push(shapeEl("rounded", t, 110, y0 + i * (bh + 8), 500, bh, col(i), {"fontSize": fs}))
@@ -371,7 +371,7 @@ def buildDiagram(kind, items, pal):
         items.forEach(each_t_3)
         out.push(shapeEl("ring", "", cx - 34, cy - 34, 68, 68, "#ffffff", {"fontSize": "10px"}))
     elif kind == "pyramid":
-        const lh = Math.min(62, (H - 110) / n - 4)
+        lh = Math.min(62, (H - 110) / n - 4)
         const y0 = (H - (lh * n + 4 * (n - 1))) / 2 + 14
         def each_t_4(t, i):
             w = 120 + (500 - 120) * (i / Math.max(1, n - 1))
@@ -379,7 +379,7 @@ def buildDiagram(kind, items, pal):
         items.forEach(each_t_4)
     elif kind == "timeline":
         const x0 = 70
-        const span = W - 140
+        span = W - 140
         out.push(shapeEl("rect", "", x0 - 20, 198, span + 40, 6, "#ffffff"))
         def each_t_5(t, i):
             x = W / 2 if n == 1 else x0 + span * i / (n - 1)
@@ -392,7 +392,7 @@ def buildDiagram(kind, items, pal):
         const cy = H / 2 + 14
         const R = 135
         const d = 92
-        const m = n - 1
+        m = n - 1
         def each_t_6(t, i):
             a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(1, m)
             out.push(shapeEl("rounded", t, cx + R * 1.25 * Math.cos(a) - d / 2, cy + R * 0.95 * Math.sin(a) - 28, d, 56, col(i + 1), {"fontSize": "13px"}))
@@ -433,9 +433,9 @@ async def diagramDialog():
     box.addEventListener("input", upd)
     box.addEventListener("change", upd)
     upd()
-    def fn_13():
+    def value_4():
         return read() or undefined
-    r = await OS.dialog("Insert Diagram", box, [{"label": "Cancel", "value": None}, {"label": "Insert", "primary": True, "value": fn_13}])
+    r = await OS.dialog("Insert Diagram", box, [{"label": "Cancel", "value": None}, {"label": "Insert", "primary": True, "value": value_4}])
     if not r:
         return
     saveState()
@@ -455,7 +455,7 @@ def matcher(f):
     if not f.find:
         return None
     src = f.find.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
-    return new RegExp("\\b" + src + "\\b" if f.whole else src, "g" if f.matchCase else "gi")
+    return RegExp("\\b" + src + "\\b" if f.whole else src, "g" if f.matchCase else "gi")
 def eachTextNode(html, fn):
     d = document.createElement("div")
     d.innerHTML = html
@@ -476,7 +476,7 @@ def findAll(f, replace):
     if not re:
         return {"hits": 0, "slides": 0, "first": -1}
     total = 0
-    inSlides = new Set()
+    inSlides = Set()
     def each_s(s, si):
         def each_el(el):
             if typeof(el.content) != "string":
@@ -514,7 +514,7 @@ def findDialog():
         box.querySelector("#fr-n").textContent = "Type something to find!" if not lastFind.find else (r.hits + " found on " + r.slides + " slide" + ("" if r.slides == 1 else "s") + "!" if r.hits else "Nothing found!")
         return r
     box.addEventListener("input", count)
-    def fn_14():
+    def value_5():
         global activeSlideIndex
         r = count()
         if r.hits and r.first >= 0:
@@ -524,7 +524,7 @@ def findDialog():
                 activeSlideIndex = r.first
                 renderThumbnails()
                 renderActiveSlide()
-    def fn_15():
+    def value_6():
         return read()
     def then_f(f):
         if not f or not f.find:
@@ -533,7 +533,7 @@ def findDialog():
         r = findAll(f, True)
         redraw()
         toast("Replaced " + r.hits + " on " + r.slides + " slide" + ("" if r.slides == 1 else "s") + "!" if r.hits else "Nothing to replace!")
-    OS.dialog("Find & Replace", box, [{"label": "Close", "value": None}, {"label": "Go to first", "keep": True, "value": fn_14}, {"label": "Replace All", "primary": True, "value": fn_15}]).then(then_f)
+    OS.dialog("Find & Replace", box, [{"label": "Close", "value": None}, {"label": "Go to first", "keep": True, "value": value_5}, {"label": "Replace All", "primary": True, "value": value_6}]).then(then_f)
     def later_2():
         try:
             box.querySelector("#fr-f").focus()
@@ -588,7 +588,7 @@ def statsDialog():
                 elif e.content.indexOf("am-icon") >= 0:
                     icons += 1
                 else:
-                    const p = plain(e.content)
+                    p = plain(e.content)
                     if p:
                         words += p.split(regex(r"\s+", "")).length
         s.elements.forEach(each_e_2)
@@ -602,9 +602,9 @@ def statsDialog():
         return "<div style=\"display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(120,120,120,.25)\"><span>" + a + "</span><b>" + b + "</b></div>"
     box.innerHTML = row("Slides", slides.length) + row("Objects", objs + " (" + shapes + " shapes, " + charts + " charts, " + icons + " icons)") + row("Words on the slides", words) + row("Words in the speaker notes", notesW) + row("Time to present", "about " + mins + " minute" + ("" if mins == 1 else "s")) + "<div class=\"note\">Counted at a relaxed 130 words a minute, using your notes when you wrote some!</div>"
     OS.dialog("Deck Stats", box, [{"label": "Nice!", "primary": True, "value": True}])
-def fn_16():
+def icon_dialog():
     iconDialog()
-window.AmberMore = {"rotateMenu": rotateMenu, "transparencyMenu": transparencyMenu, "shadowMenu": shadowMenu, "alignMenu": alignMenu, "sizeDialog": sizeDialog, "iconDialog": fn_16, "editIcon": editIcon, "diagramDialog": diagramDialog, "findDialog": findDialog, "agendaSlide": agendaSlide, "statsDialog": statsDialog}
+window.AmberMore = {"rotateMenu": rotateMenu, "transparencyMenu": transparencyMenu, "shadowMenu": shadowMenu, "alignMenu": alignMenu, "sizeDialog": sizeDialog, "iconDialog": icon_dialog, "editIcon": editIcon, "diagramDialog": diagramDialog, "findDialog": findDialog, "agendaSlide": agendaSlide, "statsDialog": statsDialog}
 def on_keydown(e):
     if (e.metaKey or e.ctrlKey) and not e.shiftKey and e.key.toLowerCase() == "f" and not e.target.closest("input, textarea, [contenteditable=\"true\"]") and document.getElementById("slide-canvas"):
         e.preventDefault()

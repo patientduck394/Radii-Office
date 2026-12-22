@@ -8,7 +8,7 @@ APPS = {"inkpath": "Inkpath", "mainkey": "Mainkey", "imbuer": "Imbuer", "writeou
 def start():
     grid = document.querySelector(".product-grid")
     if grid:
-        const host = document.createElement("div")
+        host = document.createElement("div")
         grid.parentNode.insertBefore(host, grid)
         mount(ProductFinder, {"target": host, "props": {"grid": grid, "archives": document.getElementById("archives")}})
     # One popup for every card's Download button (data-download-app="writeout" -> Writeout's builds)!
@@ -16,7 +16,9 @@ def start():
     def each_b(b):
         name = APPS[b.getAttribute("data-download-app")]
         if name:
-            b.addEventListener("click", lambda: popup.open(name))
+            def on_click():
+                return popup.open(name)
+            b.addEventListener("click", on_click)
     document.querySelectorAll("[data-download-app]").forEach(each_b)
 if document.readyState == "loading":
     document.addEventListener("DOMContentLoaded", start)

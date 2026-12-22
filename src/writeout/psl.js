@@ -10,12 +10,12 @@ function fn_root_k0pv(root) {
   SCRIPT = (document.currentScript && document.currentScript.src) || "";
   STYLES = [];
   function each_f(f) {
-    function each_pal_2(pal, i) {
+    function each_pal(pal, i) {
       let id;
       id = (f[0] + "-") + ((i + 1));
       STYLES.push({id: id, fam: f[0], famName: f[1], name: pal, col: f[3], colName: (DATA.cols[f[3]] || f[3]), n: (i + 1), cls: ((("us-chip us-" + f[0]) + " us-") + id), kd: (("@" + id) + "@Text@"), hay: (((((((f[1] + " ") + pal) + " ") + id) + " ") + ((DATA.cols[f[3]] || "")))).toLowerCase()});
     }
-    return f[2].forEach(each_pal_2);
+    return f[2].forEach(each_pal);
   }
   DATA.fams.forEach(each_f);
   BY_ID = {};
@@ -26,9 +26,13 @@ function fn_root_k0pv(root) {
   favs = [];
   listeners = [];
   function read() {
+    let a;
     try {
-      const a = JSON.parse((localStorage.getItem(KEY) || "[]"));
-      return Array.isArray(a) ? a.filter((id) => (((typeof id) === "string") && BY_ID[id])) : [];
+      a = JSON.parse((localStorage.getItem(KEY) || "[]"));
+      function keep_id(id) {
+        return ((typeof id) === "string") && BY_ID[id];
+      }
+      return Array.isArray(a) ? a.filter(keep_id) : [];
     } catch (__e1) {
       {
         const e = __e1;
@@ -66,7 +70,16 @@ function fn_root_k0pv(root) {
     }
   }
   window.addEventListener("storage", on_storage);
-  function fn_id(id) {
+  function find_2(id) {
+    return BY_ID[id] || null;
+  }
+  function favs_2() {
+    return favs.slice();
+  }
+  function is_fav(id) {
+    return favs.indexOf(id) !== (-1);
+  }
+  function toggle_2(id) {
     let i;
     if (!BY_ID[id]) {
       return false;
@@ -83,7 +96,7 @@ function fn_root_k0pv(root) {
     refresh();
     return i === (-1);
   }
-  function fn_ids(ids) {
+  function add_2(ids) {
     let changed;
     favs = read();
     changed = false;
@@ -101,26 +114,27 @@ function fn_root_k0pv(root) {
     }
     return changed;
   }
-  function fn_fn(fn) {
+  function on_change(fn) {
     listeners.push(fn);
   }
-  api = {styles: STYLES, find: (id) => (BY_ID[id] || null), favs: () => favs.slice(), isFav: (id) => (favs.indexOf(id) !== (-1)), toggle: fn_id, add: fn_ids, onChange: fn_fn, open: open, close: close};
+  api = {styles: STYLES, find: find_2, favs: favs_2, isFav: is_fav, toggle: toggle_2, add: add_2, onChange: on_change, open: open, close: close};
   root.PSL = api;
   box = null;
   opts = null;
   state = {q: "", col: "all", shown: 72};
   PAGE = 72;
   function ensureCss() {
+    let l, v, st;
     if (!document.getElementById("psl-us-css")) {
-      const l = document.createElement("link");
+      l = document.createElement("link");
       l.id = "psl-us-css";
       l.rel = "stylesheet";
-      const v = /[?&]v=([\w]+)/.exec(SCRIPT);
+      v = /[?&]v=([\w]+)/.exec(SCRIPT);
       l.href = SCRIPT.replace(/psl\.js[^\/]*$/, "unique-styles.css") + ((v ? ("?v=" + v[1]) : ""));
       document.head.appendChild(l);
     }
     if (!document.getElementById("psl-style")) {
-      const st = document.createElement("style");
+      st = document.createElement("style");
       st.id = "psl-style";
       st.textContent = [".psl-back { position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center; background: rgba(5, 40, 70, .45); padding: 14px; }", ".psl-box { width: min(860px, 100%); max-height: min(720px, 100%); display: flex; flex-direction: column; border-radius: 18px; border: 2px solid #36cdee; background: #f2fcff; color: #0b2a44; font: 14px/1.4 system-ui, -apple-system, \"Segoe UI\", sans-serif; box-shadow: 0 20px 60px rgba(0, 40, 80, .4); overflow: hidden; }", ".psl-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #d2f7fc; border-bottom: 2px solid #36cdee; }", ".psl-head h3 { margin: 0; font-size: 17px; flex: 1; }", ".psl-x { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #36cdee; background: #fff; color: #0a93b2; cursor: pointer; font-weight: 800; line-height: 1; }", ".psl-tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 6px; }", ".psl-q { flex: 1 1 220px; min-width: 0; padding: 8px 14px; border-radius: 999px; border: 2px solid #36cdee; background: #fff; color: inherit; font: inherit; outline: none; }", ".psl-cols { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 8px; }", ".psl-col { padding: 4px 12px; border-radius: 999px; border: 2px solid #36cdee; background: #fff; color: #0a93b2; font: 700 12px system-ui, sans-serif; cursor: pointer; }", ".psl-col.on { background: #36cdee; color: #fff; }", ".psl-count { align-self: center; font-size: 12px; color: #4d6e89; margin-left: auto; }", ".psl-grid { flex: 1; min-height: 120px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; padding: 8px 16px 14px; align-content: start; }", ".psl-card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 8px; border-radius: 12px; border: 2px solid #b9ecf7; background: #fff; text-align: left; cursor: pointer; font: inherit; color: inherit; }", ".psl-card:hover { border-color: #36cdee; background: #f2fcff; }", ".psl-stage { min-height: 38px; display: flex; align-items: center; font-size: 17px; overflow: hidden; }", ".psl-name { font-size: 12px; font-weight: 700; padding-right: 26px; }", ".psl-sub { font-size: 11px; color: #4d6e89; }", ".psl-star { position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; display: grid; place-items: center; border: 0; background: none; color: #9bb7c6; cursor: pointer; border-radius: 50%; padding: 0; }", ".psl-star:hover { background: #d2f7fc; color: #ff8a1b; }", ".psl-star.on { color: #ff8a1b; }", ".psl-star svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }", ".psl-star.on svg { fill: currentColor; }", ".psl-more, .psl-none { grid-column: 1 / -1; text-align: center; padding: 8px; }", ".psl-more button { padding: 7px 18px; border-radius: 999px; border: 2px solid #36cdee; background: #d2f7fc; color: #0a93b2; font: 700 13px system-ui, sans-serif; cursor: pointer; }", ".psl-foot { padding: 8px 16px 12px; font-size: 12px; color: #4d6e89; border-top: 1px solid #b9ecf7; }", "@media (prefers-color-scheme: dark) { body[data-theme=\"night\"] .psl-box { background: #0d2640; color: #e6f4ff; } }", "body[data-theme=\"night\"] .psl-box { background: #0d2640; color: #e6f4ff; border-color: #36cdee; } body[data-theme=\"night\"] .psl-head { background: #12395e; } body[data-theme=\"night\"] .psl-card, body[data-theme=\"night\"] .psl-q, body[data-theme=\"night\"] .psl-col:not(.on), body[data-theme=\"night\"] .psl-x { background: #12395e; color: #e6f4ff; border-color: #2b5f8f; } body[data-theme=\"night\"] .psl-sub, body[data-theme=\"night\"] .psl-foot, body[data-theme=\"night\"] .psl-count { color: #93b6d3; }"].join("\n");
       document.head.appendChild(st);
@@ -138,21 +152,30 @@ function fn_root_k0pv(root) {
       } else if ((state.col !== "all") && (s.col !== state.col)) {
         return false;
       }
-      return words.every((w) => (s.hay.indexOf(w) !== (-1)));
+      function all_w(w) {
+        return s.hay.indexOf(w) !== (-1);
+      }
+      return words.every(all_w);
     }
     return STYLES.filter(keep_s);
   }
   function esc(t) {
-    return String(t).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
+    function replace_c(c) {
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
+    }
+    return String(t).replace(/[&<>"]/g, replace_c);
   }
   function refresh() {
-    let list, cols, count, grid, keepScroll;
+    let list, cols, count, grid, keepScroll, n, m;
     if (!box) {
       return;
     }
     list = matches();
     cols = box.querySelector(".psl-cols");
     cols.innerHTML = "";
+    function map_k(k) {
+      return [k, DATA.cols[k]];
+    }
     function each_c(c) {
       let b;
       b = document.createElement("button");
@@ -167,7 +190,7 @@ function fn_root_k0pv(root) {
       b.addEventListener("click", on_click);
       cols.appendChild(b);
     }
-    [["all", "All"], ["fav", (("Favorites (" + favs.length) + ")")]].concat(Object.keys(DATA.cols).map((k) => [k, DATA.cols[k]])).forEach(each_c);
+    [["all", "All"], ["fav", (("Favorites (" + favs.length) + ")")]].concat(Object.keys(DATA.cols).map(map_k)).forEach(each_c);
     count = document.createElement("span");
     count.className = "psl-count";
     count.textContent = (list.length + " style") + (((list.length === 1) ? "" : "s"));
@@ -209,12 +232,12 @@ function fn_root_k0pv(root) {
     }
     list.slice(0, state.shown).forEach(each_s_2);
     if (!list.length) {
-      const n = document.createElement("div");
+      n = document.createElement("div");
       n.className = "psl-none";
       n.textContent = (state.col === "fav") ? "No favorites yet! Press the star on a style to keep it here." : "No styles match that search!";
       grid.appendChild(n);
     } else if (list.length > state.shown) {
-      const m = document.createElement("div");
+      m = document.createElement("div");
       m.className = "psl-more";
       m.innerHTML = ("<button type=\"button\">Show more (" + ((list.length - state.shown))) + " left)</button>";
       function on_click_3() {
@@ -260,7 +283,10 @@ function fn_root_k0pv(root) {
     }
     box.addEventListener("keydown", on_keydown_2);
     refresh();
-    setTimeout(() => q.focus(), 30);
+    function later() {
+      return q.focus();
+    }
+    setTimeout(later, 30);
   }
   function close() {
     if (box) {

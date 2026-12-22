@@ -6,19 +6,22 @@ def fn_root_kw15(root):
     UI = FB.ui
     h = UI.h
     ico = UI.ico
-    C = lambda: FB.cloud
-    initial = lambda n: String(n or "?").trim()[0].toUpperCase()
+    def C():
+        return FB.cloud
+    def initial(n):
+        return String(n or "?").trim()[0].toUpperCase()
     COLORS = ["#6fd42f", "#ffffff", "#9aa0a6", "#e0b340", "#8be84e", "#c4c4c4"]
     def colorOf(s):
         x = 0
         for c in String(s):
             x = x * 31 + c.charCodeAt(0) >>> 0
         return COLORS[x % COLORS.length]
-    def fn_name(name, o):
+    def avatar_2(name, o):
         o = o or {}
         return h("span", {"class": "av" + (" agent" if o.agent else "") + (" sm" if o.sm else ""), "title": name + (" (agent)" if o.agent else ""), "style": "" if o.agent else "--avc:" + colorOf(name)}, ico("bot") if o.agent else initial(name))
-    UI.avatar = fn_name
-    nameOfKey = lambda key, a: a.title or ("a page" if key[0] == "p" else ("a row" if key[0] == "r" else ("a file" if key[0] == "f" else ("a comment" if key[0] == "c" else "an item"))))
+    UI.avatar = avatar_2
+    def nameOfKey(key, a):
+        return a.title or ("a page" if key[0] == "p" else ("a row" if key[0] == "r" else ("a file" if key[0] == "f" else ("a comment" if key[0] == "c" else "an item"))))
     def openKey(key):
         parts = key.split(":")
         if parts[0] == "p" and FB.get(parts[1]):
@@ -26,7 +29,7 @@ def fn_root_kw15(root):
         elif parts[0] == "r" and FB.get(parts[1]):
             UI.go("#/p/" + parts[1])
         elif parts[0] == "c":
-            const c = (FB.ws().comments or {})[parts[1]]
+            c = (FB.ws().comments or {})[parts[1]]
             if c and FB.get(c.page):
                 UI.go("#/p/" + c.page)
         elif parts[0] == "f":
@@ -34,22 +37,26 @@ def fn_root_kw15(root):
         elif parts[0] == "w":
             UI.go("#/workflows")
     # ---------- who is on this page ----------
-    def fn_pageid(pageId):
+    def faces_2(pageId):
         box = h("span", {"class": "faces", "aria-label": "People and agents on this page"})
         def draw():
             box.textContent = ""
             if C().mode != "cloud":
                 return
             here = C().others(pageId)
-            seen = new Set()
+            seen = Set()
             for p in here:
                 if seen.has(p.id):
                     continue
                 seen.add(p.id)
-                const editing = here.some(lambda x: x.id == p.id and x.editing)
+                def any_x(x):
+                    return x.id == p.id and x.editing
+                editing = here.some(any_x)
                 box.append(h("span", {"class": "face" + (" typing" if editing else "")}, UI.avatar(p.name), h("i", {"class": "pen", "title": p.name + " is typing"}) if editing else None))
                 box.lastChild.title = p.name + (" is editing" if editing else " is here")
-            bots = C().presence.filter(lambda p: p.agent and p.agent.busy and String(p.id) != String(C().user.id))
+            def keep_p(p):
+                return p.agent and p.agent.busy and String(p.id) != String(C().user.id)
+            bots = C().presence.filter(keep_p)
             for p in bots:
                 box.append(h("span", {"class": "face typing", "title": "Flowbin AI is working for " + p.name}, UI.avatar("AI", {"agent": True}), h("i", {"class": "pen"})))
             for a in C().members.agents or []:
@@ -66,49 +73,53 @@ def fn_root_kw15(root):
                 draw()
         off = FB.subscribe(subscribe_fn_k)
         return box
-    UI.faces = fn_pageid
+    UI.faces = faces_2
     # ---------- workspace switcher ----------
-    def fn():
+    def ws_switcher():
         c = C()
         if c.mode != "cloud":
             return None
-        sp = c.spaces.find(lambda x: x.id == c.wid) or {}
-        def fn_e(e):
+        def find_x(x):
+            return x.id == c.wid
+        sp = c.spaces.find(find_x) or {}
+        def onclick_2(e):
             def map_s(s):
-                def fn_2():
+                def onclick_3():
                     if s.id != c.wid:
                         c.switchTo(s.id)
-                return {"label": s.name, "icon": "home" if s.personal else "users", "sub": s.role, "checked": s.id == c.wid, "onclick": fn_2}
-            async def fn_3():
+                return {"label": s.name, "icon": "home" if s.personal else "users", "sub": s.role, "checked": s.id == c.wid, "onclick": onclick_3}
+            def onclick_4():
+                return UI.go("#/team")
+            async def onclick_5():
                 n = await UI.ask("New shared workspace", "Name", "Team workspace", "Create")
                 if not n or not n.trim():
                     return
                 try:
-                    const r = await c.api("/api/workspaces", "POST", {"name": n.trim()})
+                    r = await c.api("/api/workspaces", "POST", {"name": n.trim()})
                     c.switchTo(r.id)
                 except Exception as err:
                     UI.toast(err.message, {"bad": True})
-            UI.menu(e.currentTarget, c.spaces.map(map_s).concat([{"sep": True}, {"label": "Team and agents", "icon": "users", "onclick": lambda: UI.go("#/team")}, {"label": "New shared workspace", "icon": "plus", "onclick": fn_3}]))
-        return h("button", {"class": "wsbtn", "title": "Switch workspace", "onclick": fn_e}, h("span", {"class": "wsname", "text": c.name or "Workspace"}), h("small", {"class": "wsrole", "text": "Personal" if c.personal else c.members.people.length + " people" + (" + " + c.members.agents.length + " agents" if c.members.agents.length else "")}), UI.chev(False))
-    UI.wsSwitcher = fn
+            UI.menu(e.currentTarget, c.spaces.map(map_s).concat([{"sep": True}, {"label": "Team and agents", "icon": "users", "onclick": onclick_4}, {"label": "New shared workspace", "icon": "plus", "onclick": onclick_5}]))
+        return h("button", {"class": "wsbtn", "title": "Switch workspace", "onclick": onclick_2}, h("span", {"class": "wsname", "text": c.name or "Workspace"}), h("small", {"class": "wsrole", "text": "Personal" if c.personal else c.members.people.length + " people" + (" + " + c.members.agents.length + " agents" if c.members.agents.length else "")}), UI.chev(False))
+    UI.wsSwitcher = ws_switcher
     # ---------- activity ----------
     def sentence(a):
         who = a.actor_name
         verb = {"created": "created", "edited": "edited", "deleted": "deleted", "trashed": "moved to the Trash"}[a.verb] or a.verb
         what = {"p": "page", "r": "row", "f": "file", "w": "workflow", "c": "comment"}[a.kind] or "item"
         return [h("b", {"text": who}), " " + verb + " " + what + " ", h("span", {"class": "at", "text": nameOfKey(a.key, a)})]
-    def fn_4():
+    def activity_view():
         el = h("div", {"class": "screen act"})
         tab = "all"
         def draw():
             el.textContent = ""
             c = C()
-            def map_3([k, t]):
-                def fn_6():
+            def map_2([k, t]):
+                def onclick_6():
                     tab = k
                     draw()
-                return h("button", {"class": "vtab" + (" on" if tab == k else ""), "onclick": fn_6}, t)
-            el.append(h("div", {"class": "scrhead"}, h("div", {}, h("h1", {"text": "Activity"}), h("p", {"class": "muted", "text": "What people and agents changed in " + c.name + ", as it happens." if c.mode == "cloud" else "Sign in to a Flowbin account to see what your team and agents change."}))), h("div", {"class": "vtabs"}, [["all", "All activity"], ["mentions", "Mentions and assignments"]].map(map_3)))
+                return h("button", {"class": "vtab" + (" on" if tab == k else ""), "onclick": onclick_6}, t)
+            el.append(h("div", {"class": "scrhead"}, h("div", {}, h("h1", {"text": "Activity"}), h("p", {"class": "muted", "text": "What people and agents changed in " + c.name + ", as it happens." if c.mode == "cloud" else "Sign in to a Flowbin account to see what your team and agents change."}))), h("div", {"class": "vtabs"}, [["all", "All activity"], ["mentions", "Mentions and assignments"]].map(map_2)))
             if c.mode != "cloud":
                 el.append(h("div", {"class": "empty"}, h("img", {"class": "bunmark", "src": "brand/assets/bun-orange.svg", "width": 84, "height": 69, "alt": "Bun"}), h("p", {"text": "Activity appears here in a shared workspace."})))
                 return
@@ -118,7 +129,9 @@ def fn_root_kw15(root):
                 if not c.activity.length:
                     list.append(h("p", {"class": "muted pad", "text": "Nothing has changed yet."}))
                 for a in c.activity:
-                    list.append(h("button", {"class": "actrow", "onclick": lambda: openKey(a.key)}, UI.avatar(a.actor_name, {"agent": a.actor_kind == "agent"}), h("span", {"class": "sent"}, sentence(a)), h("span", {"class": "tagc c-green", "text": "agent"}) if a.actor_kind == "agent" else None, h("small", {"class": "muted", "text": UI.ago(a.at)})))
+                    def onclick_7():
+                        return openKey(a.key)
+                    list.append(h("button", {"class": "actrow", "onclick": onclick_7}, UI.avatar(a.actor_name, {"agent": a.actor_kind == "agent"}), h("span", {"class": "sent"}, sentence(a)), h("span", {"class": "tagc c-green", "text": "agent"}) if a.actor_kind == "agent" else None, h("small", {"class": "muted", "text": UI.ago(a.at)})))
             else:
                 list.append(h("p", {"class": "muted pad", "text": "Loading..."}))
                 def then_r(r):
@@ -126,12 +139,12 @@ def fn_root_kw15(root):
                     if not r.items.length:
                         list.append(h("p", {"class": "muted pad", "text": "No one has mentioned you or assigned you anything."}))
                     for i in r.items:
-                        def fn_7():
+                        def onclick_8():
                             if i.space_id != c.wid:
                                 c.switchTo(i.space_id)
                             else:
                                 openKey(i.ref or "")
-                        list.append(h("button", {"class": "actrow" + ("" if i.read else " unread"), "onclick": fn_7}, UI.avatar(i.from_name), h("span", {"class": "sent"}, h("b", {"text": i.from_name}), " assigned you a task: " if i.kind == "assigned" else (" on review: " if i.kind == "review" else " mentioned you: "), h("span", {"class": "at", "text": i.title or i.text})), h("small", {"class": "muted", "text": i.space_name + " · " + UI.ago(i.at)})))
+                        list.append(h("button", {"class": "actrow" + ("" if i.read else " unread"), "onclick": onclick_8}, UI.avatar(i.from_name), h("span", {"class": "sent"}, h("b", {"text": i.from_name}), " assigned you a task: " if i.kind == "assigned" else (" on review: " if i.kind == "review" else " mentioned you: "), h("span", {"class": "at", "text": i.title or i.text})), h("small", {"class": "muted", "text": i.space_name + " · " + UI.ago(i.at)})))
                     def on_error():
                         pass
                     c.api("/api/inbox/read", "POST", {}).catch(on_error)
@@ -142,7 +155,7 @@ def fn_root_kw15(root):
         c0(el, draw)
         C().markSeen()
         return el
-    UI.activityView = fn_4
+    UI.activityView = activity_view
     def c0(el, draw):
         def subscribe_fn_k_2(k):
             if not el.isConnected:
@@ -160,9 +173,10 @@ def fn_root_kw15(root):
         cmd = "claude mcp add --transport http flowbin " + origin + "/mcp --header \"Authorization: Bearer " + token + "\""
         cfg = JSON.stringify({"mcpServers": {"flowbin": {"type": "http", "url": origin + "/mcp", "headers": {"Authorization": "Bearer " + token}}}}, None, 2)
         curl = "curl -s " + origin + "/api/agent/tool \\\n  -H \"Authorization: Bearer " + token + "\" -H \"content-type: application/json\" \\\n  -d '{\"name\":\"get_overview\",\"input\":{}}'"
-        code = lambda t: h("pre", {"class": "code", "text": t})
+        def code(t):
+            return h("pre", {"class": "code", "text": t})
         return h("div", {"class": "form"}, h("p", {"class": "mtext", "text": "Copy this token now. For safety it is shown only once."}), h("div", {"class": "recbox", "text": token}), h("h4", {"text": "Claude Code (MCP)"}), code(cmd), h("h4", {"text": "Any MCP client"}), code(cfg), h("h4", {"text": "Plain HTTP"}), code(curl), h("p", {"class": "muted sm", "text": name + " appears in the team list, in presence and in the activity feed, and can be @mentioned in comments. Start it with the get_inbox tool to see what people asked."}))
-    def fn_8():
+    def team_view():
         el = h("div", {"class": "screen team"})
         async def draw():
             c = C()
@@ -170,24 +184,28 @@ def fn_root_kw15(root):
             if c.mode != "cloud":
                 el.append(h("div", {"class": "scrhead"}, h("div", {}, h("h1", {"text": "Team"}), h("p", {"class": "muted", "text": "Shared workspaces need a Flowbin account."}))), h("a", {"class": "btn pri", "href": "https://flowbin.radii-office.com/app"}, "Sign in at flowbin.radii-office.com"))
                 return
-            sp = c.spaces.find(lambda x: x.id == c.wid) or {}
+            def find_x_2(x):
+                return x.id == c.wid
+            sp = c.spaces.find(find_x_2) or {}
             owner = c.role == "owner"
-            async def fn_9():
+            async def onclick_9():
                 n = await UI.ask("Rename workspace", "Name", c.name)
                 if n and n.trim():
                     await c.api("/api/w/" + c.wid, "PATCH", {"name": n.trim()})
                     c.name = n.trim()
                     c.switchTo(c.wid)
-            el.append(h("div", {"class": "scrhead"}, h("div", {}, h("h1", {"text": c.name}), h("p", {"class": "muted", "text": ("Your personal workspace" if c.personal else "Shared workspace") + " · you are " + ("the owner" if owner else ("an editor" if c.role == "editor" else ("a commenter" if c.role == "commenter" else "a viewer")))})), h("button", {"class": "btn", "onclick": fn_9}, ico("pencil"), "Rename") if owner and not c.personal else None))
+            el.append(h("div", {"class": "scrhead"}, h("div", {}, h("h1", {"text": c.name}), h("p", {"class": "muted", "text": ("Your personal workspace" if c.personal else "Shared workspace") + " · you are " + ("the owner" if owner else ("an editor" if c.role == "editor" else ("a commenter" if c.role == "commenter" else "a viewer")))})), h("button", {"class": "btn", "onclick": onclick_9}, ico("pencil"), "Rename") if owner and not c.personal else None))
             # people
             people = h("section", {"class": "card"}, h("h3", {"text": "People"}))
             for p in c.members.people:
-                async def fn_e_2(e):
+                async def onchange_2(e):
                     await c.api("/api/w/" + c.wid + "/members/" + p.id, "PATCH", {"staff": e.target.checked})
-                async def fn_e_3(e):
+                async def onchange_3(e):
                     await c.api("/api/w/" + c.wid + "/members/" + p.id, "PATCH", {"role": e.target.value})
                     draw()
-                async def fn_10():
+                def map_3([k, t]):
+                    return h("option", {"value": k, "selected": p.role == k, "text": t})
+                async def onclick_10():
                     if not await UI.confirm("Leave this workspace?" if String(p.id) == String(c.user.id) else "Remove " + p.display + "?", "They will lose access to this workspace.", "Remove", True):
                         return
                     await c.api("/api/w/" + c.wid + "/members/" + p.id, "DELETE")
@@ -195,26 +213,28 @@ def fn_root_kw15(root):
                         location.href = location.pathname
                     else:
                         draw()
-                people.append(h("div", {"class": "prow"}, UI.avatar(p.display), h("span", {"class": "pn"}, h("b", {"text": p.display}), h("small", {"text": "@" + p.username})), h("label", {"class": "checkrow sm", "title": "Staff can read everything sent to Inbooks in Docslist"}, Object.assign(h("input", {"type": "checkbox", "aria-label": p.display + " is staff", "onchange": fn_e_2}), {"checked": not not p.staff}), h("span", {"text": "Staff"})) if owner and p.role != "owner" else (h("span", {"class": "tagc c-blue", "text": "staff"}) if p.staff or p.role == "owner" else None), h("select", {"class": "sel sm", "aria-label": "Role of " + p.display, "onchange": fn_e_3}, [["editor", "Can edit"], ["commenter", "Can comment"], ["viewer", "Can view"]].map(lambda [k, t]: h("option", {"value": k, "selected": p.role == k, "text": t}))) if owner and p.role != "owner" else h("span", {"class": "tagc " + ("c-green" if p.role == "owner" else "c-gray"), "text": p.role}), h("button", {"class": "ibtn", "title": "Leave" if String(p.id) == String(c.user.id) else "Remove", "aria-label": "Remove " + p.display, "onclick": fn_10}, ico("x")) if owner and p.role != "owner" or String(p.id) == String(c.user.id) and p.role != "owner" else None))
+                people.append(h("div", {"class": "prow"}, UI.avatar(p.display), h("span", {"class": "pn"}, h("b", {"text": p.display}), h("small", {"text": "@" + p.username})), h("label", {"class": "checkrow sm", "title": "Staff can read everything sent to Inbooks in Docslist"}, Object.assign(h("input", {"type": "checkbox", "aria-label": p.display + " is staff", "onchange": onchange_2}), {"checked": not not p.staff}), h("span", {"text": "Staff"})) if owner and p.role != "owner" else (h("span", {"class": "tagc c-blue", "text": "staff"}) if p.staff or p.role == "owner" else None), h("select", {"class": "sel sm", "aria-label": "Role of " + p.display, "onchange": onchange_3}, [["editor", "Can edit"], ["commenter", "Can comment"], ["viewer", "Can view"]].map(map_3)) if owner and p.role != "owner" else h("span", {"class": "tagc " + ("c-green" if p.role == "owner" else "c-gray"), "text": p.role}), h("button", {"class": "ibtn", "title": "Leave" if String(p.id) == String(c.user.id) else "Remove", "aria-label": "Remove " + p.display, "onclick": onclick_10}, ico("x")) if owner and p.role != "owner" or String(p.id) == String(c.user.id) and p.role != "owner" else None))
             if owner:
-                const un = h("input", {"class": "inp sm", "placeholder": "Add by username", "aria-label": "Add by username"})
-                async def fn_11():
+                un = h("input", {"class": "inp sm", "placeholder": "Add by username", "aria-label": "Add by username"})
+                async def onclick_11():
                     try:
                         await c.api("/api/w/" + c.wid + "/members", "POST", {"username": un.value, "role": "editor"})
                         un.value = ""
                         draw()
                     except Exception as e:
                         UI.toast(e.message, {"bad": True})
-                people.append(h("div", {"class": "row gap wrap addp"}, un, h("button", {"class": "btn sm", "onclick": fn_11}, ico("plus"), "Add"), h("span", {"class": "grow"}), h("button", {"class": "btn sm pri", "onclick": lambda: inviteDialog(draw)}, ico("link"), "Invite link")))
+                def onclick_12():
+                    return inviteDialog(draw)
+                people.append(h("div", {"class": "row gap wrap addp"}, un, h("button", {"class": "btn sm", "onclick": onclick_11}, ico("plus"), "Add"), h("span", {"class": "grow"}), h("button", {"class": "btn sm pri", "onclick": onclick_12}, ico("link"), "Invite link")))
                 try:
-                    const inv = (await c.api("/api/w/" + c.wid + "/invites")).invites
+                    inv = (await c.api("/api/w/" + c.wid + "/invites")).invites
                     for i in inv:
-                        def fn_12():
+                        def onclick_13():
                             copy(location.origin + "/app?join=" + i.code)
-                        async def fn_13():
+                        async def onclick_14():
                             await c.api("/api/w/" + c.wid + "/invites/" + i.code, "DELETE")
                             draw()
-                        people.append(h("div", {"class": "prow inv"}, ico("link"), h("span", {"class": "pn"}, h("b", {"text": "Invite link (" + i.role + ")"}), h("small", {"text": "expires " + new Date(i.expires).toLocaleDateString()})), h("button", {"class": "btn sm", "onclick": fn_12}, "Copy link"), h("button", {"class": "ibtn", "title": "Revoke", "aria-label": "Revoke invite", "onclick": fn_13}, ico("x"))))
+                        people.append(h("div", {"class": "prow inv"}, ico("link"), h("span", {"class": "pn"}, h("b", {"text": "Invite link (" + i.role + ")"}), h("small", {"text": "expires " + Date(i.expires).toLocaleDateString()})), h("button", {"class": "btn sm", "onclick": onclick_13}, "Copy link"), h("button", {"class": "ibtn", "title": "Revoke", "aria-label": "Revoke invite", "onclick": onclick_14}, ico("x"))))
                 except Exception as e:
                     # none
                     pass
@@ -224,18 +244,20 @@ def fn_root_kw15(root):
             if not c.members.agents.length:
                 agents.append(h("p", {"class": "muted sm", "text": "No outside agents yet."}))
             for a in c.members.agents:
-                async def fn_14():
+                async def onclick_15():
                     if await UI.confirm("Remove " + a.name + "?", "Its token stops working immediately.", "Remove", True):
                         await c.api("/api/w/" + c.wid + "/agents/" + a.id, "DELETE")
                         draw()
-                agents.append(h("div", {"class": "prow"}, UI.avatar(a.name, {"agent": True}), h("span", {"class": "pn"}, h("b", {"text": a.name}), h("small", {"text": "@" + a.slug + " · " + ("active " + UI.ago(a.last_seen) if a.last_seen else "never connected")})), h("span", {"class": "tagc c-gray", "text": "read only" if a.role == "viewer" else "can edit"}), h("button", {"class": "ibtn", "title": "Remove agent", "aria-label": "Remove " + a.name, "onclick": fn_14}, ico("x")) if owner else None))
+                agents.append(h("div", {"class": "prow"}, UI.avatar(a.name, {"agent": True}), h("span", {"class": "pn"}, h("b", {"text": a.name}), h("small", {"text": "@" + a.slug + " · " + ("active " + UI.ago(a.last_seen) if a.last_seen else "never connected")})), h("span", {"class": "tagc c-gray", "text": "read only" if a.role == "viewer" else "can edit"}), h("button", {"class": "ibtn", "title": "Remove agent", "aria-label": "Remove " + a.name, "onclick": onclick_15}, ico("x")) if owner else None))
             if owner:
-                agents.append(h("div", {"class": "row gap"}, h("button", {"class": "btn pri", "onclick": lambda: agentDialog(draw)}, ico("bot"), "Add an agent")))
+                def onclick_16():
+                    return agentDialog(draw)
+                agents.append(h("div", {"class": "row gap"}, h("button", {"class": "btn pri", "onclick": onclick_16}, ico("bot"), "Add an agent")))
             el.append(agents)
             if UI.teamsCard:
                 el.append(UI.teamsCard(draw))
             if owner and not c.personal:
-                async def fn_15():
+                async def onclick_17():
                     if not await UI.confirm("Delete \"" + c.name + "\"?", "Every page, database, file and comment in it is deleted for everyone. This cannot be undone.", "Delete workspace", True):
                         return
                     await c.api("/api/w/" + c.wid, "DELETE")
@@ -246,7 +268,7 @@ def fn_root_kw15(root):
                         # fine
                         pass
                     location.href = location.pathname
-                el.append(h("section", {"class": "card"}, h("h3", {"text": "Danger zone"}), h("button", {"class": "btn danger", "onclick": fn_15}, ico("trash"), "Delete this workspace")))
+                el.append(h("section", {"class": "card"}, h("h3", {"text": "Danger zone"}), h("button", {"class": "btn danger", "onclick": onclick_17}, ico("trash"), "Delete this workspace")))
         def on_error_3(e):
             el.append(h("p", {"class": "bad", "text": e.message}))
         draw().catch(on_error_3)
@@ -266,7 +288,7 @@ def fn_root_kw15(root):
                 el._t = setTimeout(later, 120)
         off = FB.subscribe(subscribe_fn_k_3)
         return el
-    UI.teamView = fn_8
+    UI.teamView = team_view
     def copy(t):
         try:
             navigator.clipboard.writeText(t)
@@ -274,43 +296,51 @@ def fn_root_kw15(root):
         except Exception as e:
             UI.toast("Could not copy.", {"bad": True})
     def inviteDialog(done):
-        role = h("select", {"class": "sel", "aria-label": "Role"}, [["editor", "Can edit"], ["commenter", "Can comment"], ["viewer", "Can view"]].map(lambda [k, t]: h("option", {"value": k, "text": t})))
-        def fn_close(close):
-            async def fn_19():
+        def map_4([k, t]):
+            return h("option", {"value": k, "text": t})
+        role = h("select", {"class": "sel", "aria-label": "Role"}, [["editor", "Can edit"], ["commenter", "Can comment"], ["viewer", "Can view"]].map(map_4))
+        def footer_2(close):
+            async def onclick_18():
                 try:
-                    const r = await C().api("/api/w/" + C().wid + "/invites", "POST", {"role": role.value})
+                    r = await C().api("/api/w/" + C().wid + "/invites", "POST", {"role": role.value})
                     close()
-                    const link = location.origin + "/app?join=" + r.code
-                    def fn_c2_2(c2):
-                        def fn_21():
+                    link = location.origin + "/app?join=" + r.code
+                    def footer_3(c2):
+                        def onclick_19():
+                            return copy(link)
+                        def onclick_20():
                             c2()
                             done()
-                        return [h("button", {"class": "btn", "onclick": lambda: copy(link)}, "Copy link"), h("button", {"class": "btn pri", "text": "Done", "onclick": fn_21})]
-                    UI.modal("Invite link", h("div", {"class": "form"}, h("div", {"class": "recbox sm", "text": link})), {"footer": fn_c2_2})
+                        return [h("button", {"class": "btn", "onclick": onclick_19}, "Copy link"), h("button", {"class": "btn pri", "text": "Done", "onclick": onclick_20})]
+                    UI.modal("Invite link", h("div", {"class": "form"}, h("div", {"class": "recbox sm", "text": link})), {"footer": footer_3})
                 except Exception as e:
                     UI.toast(e.message, {"bad": True})
-            return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Create link", "onclick": fn_19})]
-        UI.modal("Invite people", h("div", {"class": "form"}, h("p", {"class": "mtext", "text": "Anyone with the link who signs in or creates an account joins this workspace. The link works for 7 days."}), role), {"footer": fn_close})
+            return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Create link", "onclick": onclick_18})]
+        UI.modal("Invite people", h("div", {"class": "form"}, h("p", {"class": "mtext", "text": "Anyone with the link who signs in or creates an account joins this workspace. The link works for 7 days."}), role), {"footer": footer_2})
     def agentDialog(done):
         name = h("input", {"class": "inp", "placeholder": "Agent name, for example Atlas", "aria-label": "Agent name", "maxlength": 30})
-        role = h("select", {"class": "sel", "aria-label": "Access"}, [["editor", "Can read and edit"], ["viewer", "Read only"]].map(lambda [k, t]: h("option", {"value": k, "text": t})))
-        def fn_close_2(close):
-            async def fn_25():
+        def map_5([k, t]):
+            return h("option", {"value": k, "text": t})
+        role = h("select", {"class": "sel", "aria-label": "Access"}, [["editor", "Can read and edit"], ["viewer", "Read only"]].map(map_5))
+        def footer_4(close):
+            async def onclick_21():
                 try:
-                    const r = await C().api("/api/w/" + C().wid + "/agents", "POST", {"name": name.value, "role": role.value})
+                    r = await C().api("/api/w/" + C().wid + "/agents", "POST", {"name": name.value, "role": role.value})
                     close()
-                    def fn_c2_4(c2):
-                        def fn_27():
+                    def footer_5(c2):
+                        def onclick_22():
+                            return copy(r.token)
+                        def onclick_23():
                             c2()
                             done()
-                        return [h("button", {"class": "btn", "onclick": lambda: copy(r.token)}, "Copy token"), h("button", {"class": "btn pri", "text": "Done", "onclick": fn_27})]
-                    UI.modal(r.name + " is ready", connectHelp(r.token, r.name), {"wide": True, "footer": fn_c2_4})
+                        return [h("button", {"class": "btn", "onclick": onclick_22}, "Copy token"), h("button", {"class": "btn pri", "text": "Done", "onclick": onclick_23})]
+                    UI.modal(r.name + " is ready", connectHelp(r.token, r.name), {"wide": True, "footer": footer_5})
                 except Exception as e:
                     UI.toast(e.message, {"bad": True})
-            return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Create agent", "onclick": fn_25})]
-        UI.modal("Add an agent", h("div", {"class": "form"}, h("p", {"class": "mtext", "text": "Give the agent a name people will recognize. You get a token for it to connect with."}), name, role), {"footer": fn_close_2})
+            return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Create agent", "onclick": onclick_21})]
+        UI.modal("Add an agent", h("div", {"class": "form"}, h("p", {"class": "mtext", "text": "Give the agent a name people will recognize. You get a token for it to connect with."}), name, role), {"footer": footer_4})
     # ---------- comments on a page ----------
-    def fn_pageid_2(pageId):
+    def comments_panel(pageId):
         box = h("section", {"class": "comments"})
         def draw():
             cs = FB.commentsOf(pageId)
@@ -327,9 +357,11 @@ def fn_root_kw15(root):
             keep = box._draft or ""
             box.append(h("h4", {}, "Comments" + (" (" + cs.length + ")" if cs.length else "")))
             for cm in cs:
-                def fn_28():
+                def onclick_24():
                     FB.setComment(cm.id, {"resolved": not cm.resolved})
-                box.append(h("div", {"class": "cm" + (" done" if cm.resolved else "")}, UI.avatar(cm.by.n, {"agent": cm.by.k == "agent", "sm": True}), h("div", {"class": "cmb"}, h("div", {"class": "cmh"}, h("b", {"text": cm.by.n}), h("span", {"class": "tagc c-green", "text": "agent"}) if cm.by.k == "agent" else None, h("small", {"class": "muted", "text": UI.ago(cm.at)})), h("div", {"class": "cmt"}, mentionize(cm.text)), UI.reactBar(cm) if UI.reactBar else None, h("div", {"class": "cma"}, h("button", {"class": "tlink", "onclick": fn_28}, "Reopen" if cm.resolved else "Resolve"), h("button", {"class": "tlink", "onclick": lambda: FB.deleteComment(cm.id)}, "Delete") if not c.user or cm.by.n == (c.user and c.user.display) or c.role == "owner" else None))))
+                def onclick_25():
+                    return FB.deleteComment(cm.id)
+                box.append(h("div", {"class": "cm" + (" done" if cm.resolved else "")}, UI.avatar(cm.by.n, {"agent": cm.by.k == "agent", "sm": True}), h("div", {"class": "cmb"}, h("div", {"class": "cmh"}, h("b", {"text": cm.by.n}), h("span", {"class": "tagc c-green", "text": "agent"}) if cm.by.k == "agent" else None, h("small", {"class": "muted", "text": UI.ago(cm.at)})), h("div", {"class": "cmt"}, mentionize(cm.text)), UI.reactBar(cm) if UI.reactBar else None, h("div", {"class": "cma"}, h("button", {"class": "tlink", "onclick": onclick_24}, "Reopen" if cm.resolved else "Resolve"), h("button", {"class": "tlink", "onclick": onclick_25}, "Delete") if not c.user or cm.by.n == (c.user and c.user.display) or c.role == "owner" else None))))
             if c.canComment and not c.canComment():
                 return
             ta = h("textarea", {"class": "inp cmin", "rows": 2, "placeholder": "Write a comment. Type @ to mention a person or an agent." if names.length else "Write a comment", "aria-label": "New comment"})
@@ -355,7 +387,9 @@ def fn_root_kw15(root):
                     pop.style.display = "none"
                     return
                 q = m[2].toLowerCase()
-                opts = names.filter(lambda n: n[0].includes(q) or n[1].toLowerCase().includes(q)).slice(0, 6)
+                def keep_n(n):
+                    return n[0].includes(q) or n[1].toLowerCase().includes(q)
+                opts = names.filter(keep_n).slice(0, 6)
                 if not opts.length:
                     pop.style.display = "none"
                     return
@@ -363,10 +397,10 @@ def fn_root_kw15(root):
                 pop.style.display = ""
                 pop.textContent = ""
                 def each_o(o, i):
-                    def fn_e_5(e):
+                    def onmousedown_2(e):
                         e.preventDefault()
                         pick(i)
-                    return pop.append(h("button", {"class": "mitem" + (" on" if i == sel else ""), "onmousedown": fn_e_5}, UI.avatar(o[1], {"agent": o[2], "sm": True}), h("span", {"text": o[1]}), h("small", {"text": "@" + o[0]})))
+                    return pop.append(h("button", {"class": "mitem" + (" on" if i == sel else ""), "onmousedown": onmousedown_2}, UI.avatar(o[1], {"agent": o[2], "sm": True}), h("span", {"text": o[1]}), h("small", {"text": "@" + o[0]})))
                 opts.forEach(each_o)
             def pick(i):
                 o = opts[i]
@@ -404,7 +438,9 @@ def fn_root_kw15(root):
             box.append(h("div", {"class": "cmnew"}, ta, pop, h("div", {"class": "row gap end"}, h("small", {"class": "muted", "text": "Ctrl+Enter to send"}), h("button", {"class": "btn sm pri", "onclick": send}, "Comment"))))
         def mentionize(t):
             f = document.createDocumentFragment()
-            String(t).split(regex(r"(@[\w.-]+)", "")).forEach(lambda s: f.append(h("span", {"class": "mention-chip", "text": s}) if regex(r"^@[\w.-]+$", "").test(s) else document.createTextNode(s)))
+            def each_s(s):
+                return f.append(h("span", {"class": "mention-chip", "text": s}) if regex(r"^@[\w.-]+$", "").test(s) else document.createTextNode(s))
+            String(t).split(regex(r"(@[\w.-]+)", "")).forEach(each_s)
             return f
         draw()
         def subscribe_fn_k_4(k, info):
@@ -416,15 +452,15 @@ def fn_root_kw15(root):
             if k == "comment" and (info == pageId or not info) and not box.contains(document.activeElement):
                 draw()
             elif k == "comment" and info == pageId:
-                const n = FB.commentsOf(pageId).length
+                n = FB.commentsOf(pageId).length
                 if n != box._n:
                     # someone else commented while I type: keep my draft
-                    const a = box.querySelector(".cmin")
+                    a = box.querySelector(".cmin")
                     box._draft = a.value if a else ""
                     draw()
             box._n = FB.commentsOf(pageId).length
         off = FB.subscribe(subscribe_fn_k_4)
         box._n = FB.commentsOf(pageId).length
         return box
-    UI.commentsPanel = fn_pageid_2
+    UI.commentsPanel = comments_panel
 fn_root_kw15(window if typeof(window) != "undefined" else globalThis)

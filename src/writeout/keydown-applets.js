@@ -27,7 +27,7 @@
   }
   timers = new Set();
   function inner(kind, label, st) {
-    let L;
+    let L, cap, cells, now, locked;
     L = esc(label);
     switch (kind) {
       case "toggle":
@@ -38,8 +38,8 @@
         return ((((("<span>" + L) + ": ") + ((st.kdLevel || "0"))) + "%</span><div class=\"dial-knob\"") + ((st.kdLevel ? ((" style=\"transform:rotate(" + ((parseInt(st.kdLevel, 10) / 100) * 270)) + "deg)\"") : ""))) + "></div>";
       case "battery":
         {
-          const cap = parseInt((st.kdCap || "3"), 10);
-          let cells = "";
+          cap = parseInt((st.kdCap || "3"), 10);
+          cells = "";
           for (let i = 0; i < 3; i += 1) {
             cells += ("<div class=\"juice-block" + (((i < cap) ? "" : " drain"))) + "\"></div>";
           }
@@ -47,7 +47,7 @@
         }
       case "calendar":
         {
-          const now = new Date();
+          now = new Date();
           return ((("<div class=\"cal-deck-top\">" + MONTHS[now.getMonth()]) + "</div><div class=\"cal-deck-body\">") + now.getDate()) + "</div>";
         }
       case "stars":
@@ -63,7 +63,7 @@
         return ((("<span>" + L) + "</span><div class=\"badge-count-orb\">") + ((st.kdCount || "0"))) + "</div>";
       case "latch":
         {
-          const locked = st.kdLocked !== "0";
+          locked = st.kdLocked !== "0";
           return ((((("<span class=\"latch-icon-frame\">" + ((locked ? "🔒" : "🔓"))) + "</span> <span>") + L) + ": ") + ((locked ? "LOCKED" : "OPEN"))) + "</span>";
         }
       case "playback":
@@ -122,7 +122,7 @@
     return "";
   }
   function make(el) {
-    let kind, label;
+    let kind, fresh, label;
     if (el.getAttribute("data-kd") || (!el.isConnected)) {
       return;
     }
@@ -131,7 +131,7 @@
       return;
     }
     if (el.children.length) {
-      const fresh = el.cloneNode(false);
+      fresh = el.cloneNode(false);
       fresh.textContent = el.textContent;
       el.replaceWith(fresh);
       el = fresh;
@@ -154,7 +154,7 @@
     root.querySelectorAll(SEL).forEach(make);
   }
   function click(el) {
-    let kind, label, st;
+    let kind, label, st, lv, knob, cap, orb, locked, id, angles, step, v, open, on, active, f, fill, secure;
     kind = el.getAttribute("data-kd");
     label = el.getAttribute("data-label") || "";
     st = el.dataset;
@@ -179,9 +179,9 @@
         break;
       case "volume":
         {
-          const lv = ((parseInt((st.kdLevel || "0"), 10) + 25)) % 125;
+          lv = ((parseInt((st.kdLevel || "0"), 10) + 25)) % 125;
           st.kdLevel = String(lv);
-          const knob = el.querySelector(".dial-knob");
+          knob = el.querySelector(".dial-knob");
           if (knob) {
             knob.style.transform = ("rotate(" + ((lv / 100) * 270)) + "deg)";
           }
@@ -194,7 +194,7 @@
         }
       case "battery":
         {
-          let cap = parseInt((st.kdCap || "3"), 10);
+          cap = parseInt((st.kdCap || "3"), 10);
           cap = (cap === 0) ? 3 : (cap - 1);
           st.kdCap = String(cap);
           blip((300 + (cap * 100)), 0.1);
@@ -223,7 +223,7 @@
           const n = parseInt((st.kdCount || "0"), 10) + 1;
           st.kdCount = String(n);
           blip(800, 0.05);
-          const orb = el.querySelector(".badge-count-orb");
+          orb = el.querySelector(".badge-count-orb");
           if (orb) {
             orb.textContent = String(n);
           }
@@ -231,7 +231,7 @@
         }
       case "latch":
         {
-          const locked = st.kdLocked !== "0";
+          locked = st.kdLocked !== "0";
           st.kdLocked = locked ? "0" : "1";
           blip((locked ? 900 : 350), (locked ? 0.15 : 0.12));
           el.classList.toggle("latch-unlocked", locked);
@@ -264,7 +264,7 @@
                 timers.delete(id);
               }
             }
-            const id = setInterval(every_2, 100);
+            id = setInterval(every_2, 100);
             st.kdTimer = String(id);
             timers.add(id);
           }
@@ -272,8 +272,8 @@
         }
       case "cpu":
         {
-          const angles = [(-90), (-45), 0, 45, 90];
-          const step = ((parseInt((st.kdStep || "0"), 10) + 1)) % angles.length;
+          angles = [(-90), (-45), 0, 45, 90];
+          step = ((parseInt((st.kdStep || "0"), 10) + 1)) % angles.length;
           st.kdStep = String(step);
           blip((500 + (step * 80)), 0.06);
           const n = el.querySelector(".gauge-needle-vector");
@@ -284,7 +284,7 @@
         }
       case "stepper":
         {
-          const v = parseInt((st.kdVal || "1"), 10) + 1;
+          v = parseInt((st.kdVal || "1"), 10) + 1;
           st.kdVal = String(v);
           blip(750, 0.04);
           const sp = el.querySelector("span");
@@ -309,7 +309,7 @@
         }
       case "lockslider":
         {
-          const open = st.kdOpen === "1";
+          open = st.kdOpen === "1";
           st.kdOpen = open ? "0" : "1";
           blip((open ? 400 : 850), (open ? 0.08 : 0.1));
           el.classList.toggle("unlocked-state", (!open));
@@ -338,7 +338,7 @@
         break;
       case "signal":
         {
-          const on = st.kdOn !== "0";
+          on = st.kdOn !== "0";
           st.kdOn = on ? "0" : "1";
           blip((on ? 300 : 800), (on ? 0.12 : 0.05));
           el.classList.toggle("sig-disconnect", on);
@@ -375,7 +375,7 @@
         }
       case "latchtoggle":
         {
-          const active = st.kdActive === "1";
+          active = st.kdActive === "1";
           st.kdActive = active ? "0" : "1";
           blip((active ? 400 : 800), 0.08);
           el.classList.toggle("latch-active-state", (!active));
@@ -383,11 +383,11 @@
         }
       case "prog":
         {
-          let f = parseInt((st.kdFill || "35"), 10);
+          f = parseInt((st.kdFill || "35"), 10);
           f = (f >= 95) ? 15 : (f + 20);
           st.kdFill = String(f);
           blip((550 + f), 0.05);
-          const fill = el.querySelector(".capsule-fluid-fill");
+          fill = el.querySelector(".capsule-fluid-fill");
           if (fill) {
             fill.style.width = f + "%";
           }
@@ -406,7 +406,7 @@
         }
       case "latchlock":
         {
-          const secure = st.kdSecure === "1";
+          secure = st.kdSecure === "1";
           st.kdSecure = secure ? "0" : "1";
           blip((secure ? 350 : 850), 0.1);
           el.classList.toggle("latch-secure", (!secure));

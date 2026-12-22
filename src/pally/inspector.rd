@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Inspector (Unlicense / CC0): the right-hand panel. "Design" shows and edits what you picked (position, size, appearance, fill, stroke);
 # with nothing picked it shows the page. "Layers" lists everything on the page. Built on window.Palette.
-use strict
 P = window.Palette
 X = window.PallyPro
 if not P:
@@ -446,27 +445,27 @@ def render():
     zi.textContent = "Whiteboard · endless canvas" if p.wb else p.w + " × " + p.h + " px · " + ("Slide " if p.sl else "Page ") + (d.cur + 1) + " of " + d.pages.length
     lastSig = sig()
 def each_b_3(b):
-    def fn_2():
+    def onclick_2():
         swTab = b.dataset.st
         renderSw()
-    b.onclick = fn_2
+    b.onclick = onclick_2
 swBox.querySelectorAll("[data-st]").forEach(each_b_3)
 def each_b_4(b):
-    def fn_3():
+    def onclick_3():
         lyTab = b.dataset.lt
         renderLy()
-    b.onclick = fn_3
+    b.onclick = onclick_3
 lyBox.querySelectorAll("[data-lt]").forEach(each_b_4)
-def fn_4():
+def onclick_4():
     collapsed = not collapsed
     props.classList.toggle("collapsed", collapsed)
     try:
         localStorage.setItem("pally_props_collapsed", "1" if collapsed else "0")
     except Exception as e:
         pass
-props.querySelector("[data-pc]").onclick = fn_4
+props.querySelector("[data-pc]").onclick = onclick_4
 # drag the panel by its header: anywhere in the window, on top of the menus too
-def fn_5():
+def fn_2():
     h = props.querySelector(".pph")
     pos = None
     try:
@@ -495,7 +494,7 @@ def fn_5():
             home()
         clamp()
     window.addEventListener("resize", on_resize)
-    def fn_ev(ev):
+    def onpointerdown_2(ev):
         if ev.target.closest("button"):
             return
         r = props.getBoundingClientRect()
@@ -503,11 +502,11 @@ def fn_5():
         oy = ev.clientY - r.top
         h.setPointerCapture(ev.pointerId)
         props.classList.add("drag")
-        def fn_e(e):
+        def onpointermove_2(e):
             props.style.left = Math.max(6, Math.min(innerWidth - r.width - 6, e.clientX - ox)) + "px"
             props.style.top = Math.max(6, Math.min(innerHeight - 50, e.clientY - oy)) + "px"
-        h.onpointermove = fn_e
-        def fn_6():
+        h.onpointermove = onpointermove_2
+        def onpointerup_2():
             h.onpointermove = None
             props.classList.remove("drag")
             pos = {"x": parseInt(props.style.left, 10), "y": parseInt(props.style.top, 10)}
@@ -515,41 +514,41 @@ def fn_5():
                 localStorage.setItem("pally_props_pos2", JSON.stringify(pos))
             except Exception as e:
                 pass
-        h.onpointerup = fn_6
-    h.onpointerdown = fn_ev
-    def fn_7():
+        h.onpointerup = onpointerup_2
+    h.onpointerdown = onpointerdown_2
+    def ondblclick_2():
         pos = None
         try:
             localStorage.removeItem("pally_props_pos2")
         except Exception as e:
             pass
         home()
-    h.ondblclick = fn_7
-fn_5()
+    h.ondblclick = ondblclick_2
+fn_2()
 def wireSw():
     def each_b_5(b):
-        def fn_8():
+        def onclick_5():
             setColor(b.dataset.sw)
-        b.onclick = fn_8
+        b.onclick = onclick_5
     swBox.querySelectorAll("[data-sw]").forEach(each_b_5)
     def each_b_6(b):
-        def fn_9():
+        def onclick_6():
             c = X.comps()[b.dataset.lib]
             p = pg()
             X.place(b.dataset.lib, {"x": Math.round(p.w / 2 - c.w / 2), "y": Math.round(p.h / 2 - c.h / 2)})
-        b.onclick = fn_9
+        b.onclick = onclick_6
     swBox.querySelectorAll("[data-lib]").forEach(each_b_6)
     zr = $("navzr")
     if zr:
         var zz = $("zoom")
-        def fn_10():
+        def oninput_2():
             if zz:
                 zz.value = zr.value
-                zz.dispatchEvent(new Event("input", {"bubbles": True}))
+                zz.dispatchEvent(Event("input", {"bubbles": True}))
             $("navzp").textContent = zr.value + "%"
-        zr.oninput = fn_10
+        zr.oninput = oninput_2
         def each_b_7(b):
-            def fn_11():
+            def onclick_7():
                 bt = $("zin" if b.dataset.nz == "in" else "zout")
                 if bt:
                     bt.click()
@@ -558,12 +557,12 @@ def wireSw():
                     zr.value = v
                     $("navzp").textContent = Math.round(v) + "%"
                 setTimeout(later, 60)
-            b.onclick = fn_11
+            b.onclick = onclick_7
         swBox.querySelectorAll("[data-nz]").forEach(each_b_7)
         drawNav()
     add = swBox.querySelector("[data-swadd]")
     if add:
-        def fn_12():
+        def onclick_8():
             c = curColor()
             d = P.doc()
             d.colorStyles = d.colorStyles or []
@@ -571,10 +570,10 @@ def wireSw():
                 d.colorStyles.push(c)
             P.commit()
             renderSw()
-        add.onclick = fn_12
+        add.onclick = onclick_8
     rg = swBox.querySelectorAll("[data-hsl]")
     def each_r(r):
-        def fn_13():
+        def oninput_3():
             v = []
             def each_x(x):
                 v.push(+x.value)
@@ -591,21 +590,21 @@ def wireSw():
             if pk:
                 pk.value = c
             setColor(c)
-        r.oninput = fn_13
+        r.oninput = oninput_3
     rg.forEach(each_r)
     pk = swBox.querySelector("[data-pick]")
     if pk:
-        def fn_14():
+        def oninput_4():
             setColor(pk.value)
-        pk.oninput = fn_14
+        pk.oninput = oninput_4
     he = swBox.querySelector("[data-hexin]")
     if he:
-        def fn_15():
+        def onchange_2():
             v = he.value.replace("#", "")
             if regex(r"^[0-9a-f]{6}$", "i").test(v):
                 setColor("#" + v)
                 renderSw()
-        he.onchange = fn_15
+        he.onchange = onchange_2
 def adjMenu(anchor):
     if not X or not X.open:
         return
@@ -613,10 +612,10 @@ def adjMenu(anchor):
         return "<button data-adj=\"" + k + "\"><i></i>" + PL.ADJ[k].name + "</button>"
     def open_fn_pp(pp):
         def each_b_8(b):
-            def fn_16():
+            def onclick_9():
                 addAdjust(b.dataset.adj)
                 X.closePop()
-            b.onclick = fn_16
+            b.onclick = onclick_9
         pp.querySelectorAll("[data-adj]").forEach(each_b_8)
     X.open(anchor, "<h5>New adjustment layer</h5><div class=\"pro-list\">" + PL.ADJLIST.map(map_k_3).join("") + "<button data-adj=\"clear\"><i style=\"background:#8a8a92\"></i>Clear<small>stops effects above</small></button></div><p class=\"pro-none\">With layers picked, the adjustment changes only those layers. With nothing picked it changes everything below it, never the page background. A Clear layer stops adjustments above it from reaching the layers under it!</p>", open_fn_pp)
 def addAdjust(kind):
@@ -650,12 +649,12 @@ window.PallyAdjustMenu = adjMenu
 def wireLy():
     ks = lyBox.querySelector("#lykind")
     if ks:
-        def fn_17():
+        def onchange_3():
             kindF = ks.value
             renderLy()
-        ks.onchange = fn_17
+        ks.onchange = onchange_3
     def each_b_9(b):
-        def fn_18():
+        def onclick_10():
             a = b.dataset.la
             if a == "adj":
                 adjMenu(b)
@@ -675,13 +674,13 @@ def wireLy():
             elif a == "new":
                 P.addShape("rect")
             elif a == "dup":
-                document.dispatchEvent(new KeyboardEvent("keydown", {"key": "d", "ctrlKey": True, "bubbles": True}))
+                document.dispatchEvent(KeyboardEvent("keydown", {"key": "d", "ctrlKey": True, "bubbles": True}))
             elif a == "del":
-                document.dispatchEvent(new KeyboardEvent("keydown", {"key": "Delete", "bubbles": True}))
-        b.onclick = fn_18
+                document.dispatchEvent(KeyboardEvent("keydown", {"key": "Delete", "bubbles": True}))
+        b.onclick = onclick_10
     lyBox.querySelectorAll("[data-la]").forEach(each_b_9)
     def each_b_10(b):
-        def fn_19():
+        def onclick_11():
             def all_e(e):
                 return e.locked
             l = sels()
@@ -692,10 +691,10 @@ def wireLy():
             P.drawPage()
             P.commit()
             render()
-        b.onclick = fn_19
+        b.onclick = onclick_11
     lyBox.querySelectorAll("[data-lockall]").forEach(each_b_10)
     def each_b_11(b):
-        def fn_20():
+        def onclick_12():
             def all_e_2(e):
                 return e.lockPos
             l = sels()
@@ -705,10 +704,10 @@ def wireLy():
             l.forEach(each_e_5)
             P.commit()
             render()
-        b.onclick = fn_20
+        b.onclick = onclick_12
     lyBox.querySelectorAll("[data-lockpos]").forEach(each_b_11)
     def each_r_2(r):
-        def fn_ev_2(ev):
+        def onclick_13(ev):
             g = r.dataset.g
             p = pg()
             if ev.target.closest("[data-gcol]"):
@@ -734,7 +733,7 @@ def wireLy():
             def keep_i(i):
                 return cur.indexOf(i) < 0
             P.select(cur.concat(ids.filter(keep_i)) if ev.shiftKey or ev.ctrlKey or ev.metaKey else ids)
-        r.onclick = fn_ev_2
+        r.onclick = onclick_13
     lyBox.querySelectorAll(".fold").forEach(each_r_2)
     wireRename(lyBox)
     list = lyBox.querySelector("#lylist")
@@ -746,13 +745,13 @@ def wireLy():
         y = (ev.clientY - rc.top) / rc.height
         return "t" if y < 0.25 else ("b" if y > 0.75 else "in")
     zone = fn_r
-    def fn_21():
+    def fn_3():
         def each_x_4(x):
             x.classList.remove("over-t", "over-b", "over-in")
         list.querySelectorAll(".lyr").forEach(each_x_4)
-    clearOver = fn_21
+    clearOver = fn_3
     def each_r_3(r):
-        def fn_ev_3(ev):
+        def ondragstart_2(ev):
             drag = {"g": r.dataset.g} if r.dataset.g else {"id": r.dataset.id}
             r.classList.add("dragging")
             ev.dataTransfer.effectAllowed = "move"
@@ -760,23 +759,23 @@ def wireLy():
                 ev.dataTransfer.setData("text/plain", r.dataset.g or r.dataset.id)
             except Exception as e:
                 pass
-        r.ondragstart = fn_ev_3
-        def fn_22():
+        r.ondragstart = ondragstart_2
+        def ondragend_2():
             r.classList.remove("dragging")
             clearOver()
             drag = None
-        r.ondragend = fn_22
-        def fn_ev_4(ev):
+        r.ondragend = ondragend_2
+        def ondragover_2(ev):
             ev.preventDefault()
             z = zone(r, ev)
             r.classList.toggle("over-t", z == "t")
             r.classList.toggle("over-b", z == "b")
             r.classList.toggle("over-in", z == "in")
-        r.ondragover = fn_ev_4
-        def fn_23():
+        r.ondragover = ondragover_2
+        def ondragleave_2():
             r.classList.remove("over-t", "over-b", "over-in")
-        r.ondragleave = fn_23
-        def fn_ev_5(ev):
+        r.ondragleave = ondragleave_2
+        def ondrop_2(ev):
             ev.preventDefault()
             z = zone(r, ev)
             clearOver()
@@ -785,7 +784,7 @@ def wireLy():
             d = drag
             drag = None
             layerDrop(d, {"g": r.dataset.g} if r.dataset.g else {"id": r.dataset.id}, z)
-        r.ondrop = fn_ev_5
+        r.ondrop = ondrop_2
     list.querySelectorAll(".lyr").forEach(each_r_3)
 # drag and drop in the layer list: beside a row reorders (and joins that row's group), onto the middle of a group puts it inside, onto the middle of a layer makes a group of the two
 def layerDrop(d, t, z):
@@ -877,7 +876,7 @@ def layerDrop(d, t, z):
 # double-click a name to change it
 def wireRename(box):
     def each_nm(nm):
-        def fn_ev_6(ev):
+        def ondblclick_3(ev):
             ev.stopPropagation()
             ev.preventDefault()
             def keep_x_5(x):
@@ -919,26 +918,26 @@ def wireRename(box):
                     P.commit()
                 renderLy()
             finish = fn_ok
-            def fn_k(k):
+            def onkeydown_2(k):
                 k.stopPropagation()
                 if k.key == "Enter":
                     finish(True)
                 elif k.key == "Escape":
                     finish(False)
-            inp.onkeydown = fn_k
-            def fn_24():
+            inp.onkeydown = onkeydown_2
+            def onblur_2():
                 finish(True)
-            inp.onblur = fn_24
-            def fn_k_2(k):
+            inp.onblur = onblur_2
+            def onclick_14(k):
                 k.stopPropagation()
-            inp.onclick = fn_k_2
-            def fn_k_3(k):
+            inp.onclick = onclick_14
+            def ondblclick_4(k):
                 k.stopPropagation()
-            inp.ondblclick = fn_k_3
-            def fn_k_4(k):
+            inp.ondblclick = ondblclick_4
+            def onmousedown_2(k):
                 k.stopPropagation()
-            inp.onmousedown = fn_k_4
-        nm.ondblclick = fn_ev_6
+            inp.onmousedown = onmousedown_2
+        nm.ondblclick = ondblclick_3
     box.querySelectorAll(".lyr:not(.pgrow) .nm").forEach(each_nm)
 def alignSel(a):
     l = sels()
@@ -973,47 +972,47 @@ def alignSel(a):
     P.commit()
     render()
 def wire(box):
-    def fn_25():
+    def fn_4():
         return sels()[0]
-    ae = fn_25
+    ae = fn_4
     def each_r_4(r):
-        def fn_26():
+        def oninput_5():
             o = {}
             o[r.dataset.adr] = +r.value
             apply2(o, True)
             n = box.querySelector("[data-adn=\"" + r.dataset.adr + "\"]")
             if n:
                 n.value = r.value
-        r.oninput = fn_26
-        def fn_27():
+        r.oninput = oninput_5
+        def onchange_4():
             P.commit()
-        r.onchange = fn_27
+        r.onchange = onchange_4
     box.querySelectorAll("[data-adr]").forEach(each_r_4)
     def each_n(n):
-        def fn_28():
+        def onchange_5():
             o = {}
             o[n.dataset.adn] = +n.value
             apply2(o)
             r = box.querySelector("[data-adr=\"" + n.dataset.adn + "\"]")
             if r:
                 r.value = n.value
-        n.onchange = fn_28
+        n.onchange = onchange_5
     box.querySelectorAll("[data-adn]").forEach(each_n)
     def each_c(c):
-        def fn_29():
+        def onchange_6():
             o = {}
             o[c.dataset.adc] = c.checked
             apply2(o)
-        c.onchange = fn_29
+        c.onchange = onchange_6
     box.querySelectorAll("[data-adc]").forEach(each_c)
     av = box.querySelector("[data-adv]")
     if av:
-        def fn_30():
+        def onchange_7():
             apply2({"hidden": not av.checked})
-        av.onchange = fn_30
+        av.onchange = onchange_7
     aa = box.querySelector("[data-adapp]")
     if aa:
-        def fn_ev_7(ev):
+        def onclick_15(ev):
             b = ev.target.closest("button")
             if not b:
                 return
@@ -1028,9 +1027,9 @@ def wire(box):
                 o.pick = pp.els.slice(0, at).filter(keep_x_6).slice(-1).map(map_x_6)
             apply2(o)
             render()
-        aa.onclick = fn_ev_7
+        aa.onclick = onclick_15
     def each_c_2(c):
-        def fn_31():
+        def onchange_8():
             var e = ae()
             pk = (e.pick or []).slice()
             i = pk.indexOf(c.dataset.adpk)
@@ -1039,26 +1038,26 @@ def wire(box):
             if not c.checked and i >= 0:
                 pk.splice(i, 1)
             apply2({"pick": pk})
-        c.onchange = fn_31
+        c.onchange = onchange_8
     box.querySelectorAll("[data-adpk]").forEach(each_c_2)
     ap = box.querySelector("[data-adp]")
     if ap:
-        def fn_32():
+        def onchange_9():
             p = PRESETS_HS[+ap.value][1]
             if p:
                 apply2(p)
                 render()
-        ap.onchange = fn_32
+        ap.onchange = onchange_9
     asv = box.querySelector("[data-adsave]")
     if asv:
-        def fn_33():
+        def onclick_16():
             var e = ae()
             PRESETS_HS.push(["Preset " + PRESETS_HS.length, {"hue": e.hue, "sat": e.sat, "light": e.light}])
             X and X.toast and X.toast("Preset saved!")
             render()
-        asv.onclick = fn_33
+        asv.onclick = onclick_16
     def each_i(i):
-        def fn_34():
+        def onchange_10():
             k = i.dataset.k
             v = i.value if i.tagName == "SELECT" else +i.value
             if i.tagName != "SELECT" and isNaN(v):
@@ -1077,7 +1076,7 @@ def wire(box):
             else:
                 o[k] = v
             apply(o)
-        i.onchange = fn_34
+        i.onchange = onchange_10
     box.querySelectorAll("input[type=number][data-k], select[data-k]").forEach(each_i)
     def each_i_2(i):
         def fn_quiet(quiet):
@@ -1102,17 +1101,17 @@ def wire(box):
             P.setProps({"fxs": PL.bgSet(e, patch)}, not not quiet)
         kind = i.dataset.bg
         set = fn_quiet
-        def fn_35():
+        def oninput_6():
             set(True)
-        i.oninput = fn_35
-        def fn_36():
+        i.oninput = oninput_6
+        def onchange_11():
             set(False)
             if kind == "tintt":
                 render()
-        i.onchange = fn_36
+        i.onchange = onchange_11
     box.querySelectorAll("[data-bg]").forEach(each_i_2)
     def each_c_3(c):
-        def fn_37():
+        def oninput_7():
             o = {}
             full = PallyColor.val(c) if window.PallyColor else c.value
             o[c.dataset.c] = full
@@ -1120,10 +1119,10 @@ def wire(box):
             t = box.querySelector("[data-ct=" + c.dataset.c + "]")
             if t:
                 t.value = ftxt(full)
-        c.oninput = fn_37
+        c.oninput = oninput_7
     box.querySelectorAll("[data-c]").forEach(each_c_3)
     def each_t(t):
-        def fn_38():
+        def onchange_12():
             v = t.value.trim().replace("#", "")
             o = {}
             if not v:
@@ -1134,49 +1133,49 @@ def wire(box):
                 return
             apply(o)
             render()
-        t.onchange = fn_38
+        t.onchange = onchange_12
     box.querySelectorAll("[data-ct]").forEach(each_t)
     nf = box.querySelector("[data-nofill]")
     if nf:
-        def fn_39():
+        def onclick_17():
             apply({"fill": None})
             render()
-        nf.onclick = fn_39
+        nf.onclick = onclick_17
     def each_g(g):
-        def fn_40():
+        def onclick_18():
             if window.PallyGradPop:
                 PallyGradPop(g)
-        g.onclick = fn_40
+        g.onclick = onclick_18
     box.querySelectorAll("[data-gp]").forEach(each_g)
     st2 = box.querySelector("[data-solid-t]")
     if st2:
-        def fn_41():
+        def onclick_19():
             apply({"color": "#ffffff"})
             render()
-        st2.onclick = fn_41
+        st2.onclick = onclick_19
     so = box.querySelector("[data-solid]")
     if so:
-        def fn_42():
+        def onclick_20():
             apply({"fill": "#ff8a1f"})
             render()
-        so.onclick = fn_42
+        so.onclick = onclick_20
     def each_b_12(b):
-        def fn_43():
+        def onclick_21():
             o = {}
             var e = sels()[0]
             o[b.dataset.tg] = not e[b.dataset.tg]
             apply(o)
             render()
-        b.onclick = fn_43
+        b.onclick = onclick_21
     box.querySelectorAll("[data-tg]").forEach(each_b_12)
     def each_b_13(b):
-        def fn_44():
+        def onclick_22():
             apply({"align": b.dataset.ta})
             render()
-        b.onclick = fn_44
+        b.onclick = onclick_22
     box.querySelectorAll("[data-ta]").forEach(each_b_13)
     def each_b_14(b):
-        def fn_45():
+        def onclick_23():
             var e = sels()[0]
             o = {}
             if b.dataset.fl == "x":
@@ -1184,33 +1183,33 @@ def wire(box):
             else:
                 o.flipY = not e.flipY
             apply(o)
-        b.onclick = fn_45
+        b.onclick = onclick_23
     box.querySelectorAll("[data-fl]").forEach(each_b_14)
     var sh = box.querySelector("[data-sh]")
     if sh:
-        def fn_46():
+        def onclick_24():
             var e = sels()[0]
             apply({"shadow": None if e.shadow else {"x": 0, "y": 10, "b": 28, "c": "rgba(0,0,0,.35)"}})
             render()
-        sh.onclick = fn_46
+        sh.onclick = onclick_24
     def each_b_15(b):
-        def fn_47():
+        def onclick_25():
             alignSel(b.dataset.al)
-        b.onclick = fn_47
+        b.onclick = onclick_25
     box.querySelectorAll("[data-al]").forEach(each_b_15)
     # (alignment lives in alignSel, shared with the options bar)
     rmb = box.querySelector("[data-rmbg]")
     if rmb:
-        def fn_48():
+        def onclick_26():
             if window.Palette and window.Palette.removeBg:
                 window.Palette.removeBg()
-        rmb.onclick = fn_48
+        rmb.onclick = onclick_26
     rsb = box.querySelector("[data-restorebg]")
     if rsb:
-        def fn_49():
+        def onclick_27():
             if window.Palette and window.Palette.restoreOriginal:
                 window.Palette.restoreOriginal()
-        rsb.onclick = fn_49
+        rsb.onclick = onclick_27
     def fn_fn(fn):
         l = sels()
         def each_o(o):
@@ -1231,7 +1230,7 @@ def wire(box):
     stkSet = fn_fn
     stA = box.querySelector("[data-stk-add]")
     if stA:
-        def fn_50():
+        def onclick_28():
             def stk_set_fn_fx(fx, at):
                 if at < 0:
                     var n = PL.fxNew("outline")
@@ -1239,17 +1238,17 @@ def wire(box):
                     n.w = 6
                     fx.push(n)
             stkSet(stk_set_fn_fx)
-        stA.onclick = fn_50
+        stA.onclick = onclick_28
     stO = box.querySelector("[data-stk-off]")
     if stO:
-        def fn_51():
+        def onclick_29():
             def stk_set_fn_fx_2(fx, at):
                 if at >= 0:
                     fx.splice(at, 1)
             stkSet(stk_set_fn_fx_2)
-        stO.onclick = fn_51
+        stO.onclick = onclick_29
     def each_inp(inp):
-        def fn_52():
+        def onchange_13():
             key = inp.dataset.stk
             v = Math.max(0, Math.min(80, +inp.value or 0)) if key == "w" else inp.value
             def stk_set_fn_fx_3(fx, at):
@@ -1257,17 +1256,17 @@ def wire(box):
                     fx[at] = Object.assign({}, fx[at])
                     fx[at][key] = v
             stkSet(stk_set_fn_fx_3)
-        inp.onchange = fn_52
+        inp.onchange = onchange_13
     box.querySelectorAll("[data-stk]").forEach(each_inp)
     wpe = box.querySelector("[data-warp-edit]")
     if wpe:
-        def fn_53():
+        def onclick_30():
             if window.PallyWarp:
                 PallyWarp.start(sels()[0])
-        wpe.onclick = fn_53
+        wpe.onclick = onclick_30
     wpc = box.querySelector("[data-warp-clear]")
     if wpc:
-        def fn_54():
+        def onclick_31():
             l = sels()
             def each_o_2(o):
                 del o.warp
@@ -1277,59 +1276,59 @@ def wire(box):
             def map_o_2(o):
                 return o.id
             P.select(l.map(map_o_2))
-        wpc.onclick = fn_54
+        wpc.onclick = onclick_31
     ofx = box.querySelector("[data-openfx]")
     if ofx:
-        def fn_55():
+        def onclick_32():
             b = document.querySelector("#rail button[title=Effects]")
             if b:
                 b.click()
-        ofx.onclick = fn_55
+        ofx.onclick = onclick_32
     rs = $("irs")
     if rs:
-        def fn_56():
+        def onclick_33():
             $("resize").click()
-        rs.onclick = fn_56
+        rs.onclick = onclick_33
     bg = $("ibg")
     if bg:
-        def fn_57():
+        def oninput_8():
             full = PallyColor.val(bg) if window.PallyColor else bg.value
             pg().bg = {"t": "solid", "c": full}
             P.drawPage()
             $("ibgt").value = ftxt(full)
-        bg.oninput = fn_57
+        bg.oninput = oninput_8
     if bg:
-        def fn_58():
+        def onchange_14():
             P.commit()
-        bg.onchange = fn_58
+        bg.onchange = onchange_14
     bt = $("ibgt")
     if bt:
-        def fn_59():
+        def onchange_15():
             v = bt.value.replace("#", "")
             if regex(r"^[0-9a-f]{6}([0-9a-f]{2})?$", "i").test(v):
                 pg().bg = {"t": "solid", "c": "#" + v.toLowerCase()}
                 P.drawPage()
                 P.commit()
                 render()
-        bt.onchange = fn_59
+        bt.onchange = onchange_15
     def each_r_5(r):
-        def fn_60():
+        def onclick_34():
             b = $("pages").querySelectorAll(".pg")[+r.dataset.pg]
             if b:
                 b.click()
             setTimeout(render, 80)
-        r.onclick = fn_60
+        r.onclick = onclick_34
     box.querySelectorAll("[data-pg]").forEach(each_r_5)
     pa = $("ipadd")
     if pa:
-        def fn_61():
+        def onclick_35():
             b = $("pages").querySelector(".addpg")
             if b:
                 b.click()
             setTimeout(render, 120)
-        pa.onclick = fn_61
+        pa.onclick = onclick_35
     def each_r_6(r):
-        def fn_ev_8(ev):
+        def onclick_36(ev):
             id = r.dataset.id
             if ev.target.closest("[data-hid],[data-lk],.lyrename"):
                 return
@@ -1356,8 +1355,8 @@ def wire(box):
                 return
             lyAnchor = id
             P.select([id])
-        r.onclick = fn_ev_8
-        def fn_ev_9(ev):
+        r.onclick = onclick_36
+        def onclick_37(ev):
             ev.stopPropagation()
             def keep_x_9(x):
                 return x.id == r.dataset.id
@@ -1366,8 +1365,8 @@ def wire(box):
             P.drawPage()
             P.commit()
             render()
-        r.querySelector("[data-hid]").onclick = fn_ev_9
-        def fn_ev_10(ev):
+        r.querySelector("[data-hid]").onclick = onclick_37
+        def onclick_38(ev):
             ev.stopPropagation()
             def keep_x_10(x):
                 return x.id == r.dataset.id
@@ -1376,13 +1375,13 @@ def wire(box):
             P.drawPage()
             P.commit()
             render()
-        r.querySelector("[data-lk]").onclick = fn_ev_10
+        r.querySelector("[data-lk]").onclick = onclick_38
     box.querySelectorAll(".lyr:not(.pgrow):not(.fold)").forEach(each_r_6)
     def each_i_3(i):
-        def fn_62():
+        def onclick_39():
             # page palette: just copies
             navigator.clipboard and navigator.clipboard.writeText(i.title)
-        i.onclick = fn_62
+        i.onclick = onclick_39
     box.querySelectorAll(".isw i").forEach(each_i_3)
     if window.PallyProto:
         PallyProto.bind(box, render)
@@ -1424,10 +1423,10 @@ def sbtn(icon, title, fn):
     b = el("button", "", V(icon))
     b.type = "button"
     b.title = title
-    def fn_e_2(e):
+    def onclick_40(e):
         e.stopPropagation()
         fn(b)
-    b.onclick = fn_e_2
+    b.onclick = onclick_40
     strip.appendChild(b)
     return b
 closedProps = False
@@ -1475,29 +1474,29 @@ def sbtn_fn_b_3(b):
     def map_f_3(f):
         return "<option" + (" selected" if e.font == f else "") + ">" + f + "</option>"
     def open_fn_p(p):
-        def fn_ev_11(ev):
+        def onchange_16(ev):
             setT({"font": ev.target.value})
-        p.querySelector("#chf").onchange = fn_ev_11
-        def fn_ev_12(ev):
+        p.querySelector("#chf").onchange = onchange_16
+        def onchange_17(ev):
             setT({"size": Math.max(4, +ev.target.value or 16)})
-        p.querySelector("#chs").onchange = fn_ev_12
+        p.querySelector("#chs").onchange = onchange_17
         def each_k_3(k):
-            def fn_ev_13(ev):
+            def onclick_41(ev):
                 on = not texts()[0][k[1]]
-                def fn_63():
+                def fn_5():
                     o = {}
                     o[k[1]] = on
                     return o
-                setT(fn_63())
+                setT(fn_5())
                 ev.currentTarget.classList.toggle("on", on)
-            p.querySelector("#" + k[0]).onclick = fn_ev_13
+            p.querySelector("#" + k[0]).onclick = onclick_41
         [["chb", "bold"], ["chi", "italic"], ["chu", "upper"]].forEach(each_k_3)
-        def fn_ev_14(ev):
+        def oninput_9(ev):
             setT({"color": ev.target.value}, True)
-        p.querySelector("#chc").oninput = fn_ev_14
-        def fn_64():
+        p.querySelector("#chc").oninput = oninput_9
+        def onchange_18():
             P.commit()
-        p.querySelector("#chc").onchange = fn_64
+        p.querySelector("#chc").onchange = onchange_18
     X.open(b, "<h5>Character</h5><label>Font<select id=\"chf\">" + fonts.map(map_f_3).join("") + "</select></label><label>Size<input type=\"number\" id=\"chs\" value=\"" + Math.round(e.size) + "\"></label><div class=\"pro-row\"><button id=\"chb\" class=\"" + ("on" if e.bold else "") + "\"><b>B</b></button><button id=\"chi\" class=\"" + ("on" if e.italic else "") + "\"><i>I</i></button><button id=\"chu\" class=\"" + ("on" if e.upper else "") + "\">AA</button></div><label>Color<input type=\"color\" id=\"chc\" value=\"" + hex(e.color) + "\"></label>", open_fn_p)
 sbtn("type", "Character", sbtn_fn_b_3)
 def sbtn_fn_b_4(b):
@@ -1509,7 +1508,7 @@ def sbtn_fn_b_4(b):
     def map_a_4(a):
         return "<button data-v=\"" + a + "\"" + (" class=\"on\"" if (e.align or "left") == a else "") + ">" + a[0].toUpperCase() + a.slice(1) + "</button>"
     def open_fn_p_2(p):
-        def fn_ev_15(ev):
+        def onclick_42(ev):
             bt = ev.target.closest("button")
             if not bt:
                 return
@@ -1517,10 +1516,10 @@ def sbtn_fn_b_4(b):
                 x.classList.toggle("on", x == bt)
             p.querySelectorAll("#pal button").forEach(each_x_6)
             setT({"align": bt.dataset.v})
-        p.querySelector("#pal").onclick = fn_ev_15
-        def fn_ev_16(ev):
+        p.querySelector("#pal").onclick = onclick_42
+        def onchange_19(ev):
             setT({"lh": Math.max(0.6, +ev.target.value or 1.2)})
-        p.querySelector("#pal2").onchange = fn_ev_16
+        p.querySelector("#pal2").onchange = onchange_19
     X.open(b, "<h5>Paragraph</h5><div class=\"pro-seg\" id=\"pal\">" + ["left", "center", "right"].map(map_a_4).join("") + "</div><label>Line height<input type=\"number\" id=\"pal2\" step=\"0.1\" min=\"0.6\" max=\"3\" value=\"" + (e.lh or 1.2) + "\"></label>", open_fn_p_2)
 sbtn("scroll-text", "Paragraph", sbtn_fn_b_4)
 sh = document.getElementById("sharebtn")

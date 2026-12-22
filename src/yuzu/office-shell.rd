@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Radii Office Shell! The Office-style layout (title bar, ribbon, File
 # screen, status bar, menus, toasts) shared by Writeout, Amber and Bitbook!
@@ -9,7 +9,6 @@
 # settings. The original ("Classic") layout stays untouched underneath:
 # body.os-office shows this shell, body.os-classic hides it!
 # =====================================================================
-use strict
 ICONS = {"save": "<path d=\"M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M7 3v5h8V3M7 21v-7h10v7\"/>", "undo": "<path d=\"M9 14L4 9l5-5\"/><path d=\"M4 9h11a5 5 0 0 1 0 10h-3\"/>", "redo": "<path d=\"M15 14l5-5-5-5\"/><path d=\"M20 9H9a5 5 0 0 0 0 10h3\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-5-5\"/>", "chevUp": "<path d=\"M6 15l6-6 6 6\"/>", "chevDown": "<path d=\"M6 9l6 6 6-6\"/>", "chevRight": "<path d=\"M9 6l6 6-6 6\"/>", "chevLeft": "<path d=\"M15 6l-6 6 6 6\"/>", "paste": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 2h6v4H9z\"/><path d=\"M8.5 11h7M8.5 15h4.5\"/>", "cut": "<circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"18\" r=\"3\"/><path d=\"M8.2 16L18 3M15.8 16L6 3\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"13\" rx=\"2\"/><path d=\"M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2\"/>", "brush": "<path d=\"M18.4 2.6l3 3-9.2 9.2-3-3z\"/><path d=\"M9.2 11.8c-2.9 0-4.7 2-4.7 4.6 0 1.6-1 3-2 3.1 2.2 1.2 6 .9 7.9-1 1.4-1.4 1.8-2.8 1.8-3.7\"/>", "growFont": "<path d=\"M2.5 19L8 5l5.5 14M4.6 14h6.8\"/><path d=\"M16 10l3-3 3 3M19 7v9\"/>", "shrinkFont": "<path d=\"M2.5 19L8 5l5.5 14M4.6 14h6.8\"/><path d=\"M16 13l3 3 3-3M19 16V7\"/>", "aLeft": "<path d=\"M3 5h18M3 10h12M3 15h18M3 20h12\"/>", "aCenter": "<path d=\"M3 5h18M6 10h12M3 15h18M6 20h12\"/>", "aRight": "<path d=\"M3 5h18M9 10h12M3 15h18M9 20h12\"/>", "aJustify": "<path d=\"M3 5h18M3 10h18M3 15h18M3 20h18\"/>", "indent": "<path d=\"M3 5h18M11 10h10M11 15h10M3 20h18M3 9l4 3-4 3\"/>", "outdent": "<path d=\"M3 5h18M11 10h10M11 15h10M3 20h18M7 9l-4 3 4 3\"/>", "bullets": "<circle cx=\"4.5\" cy=\"6\" r=\"1.4\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"12\" r=\"1.4\" fill=\"currentColor\"/><circle cx=\"4.5\" cy=\"18\" r=\"1.4\" fill=\"currentColor\"/><path d=\"M9 6h12M9 12h12M9 18h12\"/>", "numbers": "<text x=\"1.5\" y=\"8.5\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" stroke=\"none\">1</text><text x=\"1.5\" y=\"14.5\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" stroke=\"none\">2</text><text x=\"1.5\" y=\"20.5\" font-size=\"7\" font-weight=\"700\" fill=\"currentColor\" stroke=\"none\">3</text><path d=\"M9 6h12M9 12h12M9 18h12\"/>", "quote": "<path d=\"M4 11h5v6H4zM4 11c0-3 1.5-5 4-6M14 11h5v6h-5zM14 11c0-3 1.5-5 4-6\"/>", "code": "<path d=\"M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16\"/>", "sigma": "<path d=\"M18 5H6l6 7-6 7h12\"/>", "clearFormat": "<path d=\"M5 5h12M11 5l-3 14M15 13l6 6M21 13l-6 6\"/>", "highlighter": "<path d=\"M14.5 4.5l5 5-8 8H6.5v-5z\"/><path d=\"M4 21h16\" stroke-width=\"3\"/>", "fontColor": "<path d=\"M6 17L12 3l6 14M8.3 12h7.4\"/>", "palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.8-1.5 1.7-1.5H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"10\" cy=\"7\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"7.2\" r=\"1.2\" fill=\"currentColor\"/>", "orb": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M8.5 9a4 4 0 0 1 3.5-2.5\" stroke-width=\"2.2\"/>", "bubble": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"10\" rx=\"5\"/><path d=\"M7 10.5a2 2 0 0 1 2-1.5h5\" stroke-width=\"2\"/>", "sparkle": "<path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/><path d=\"M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z\"/>", "image": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><circle cx=\"9\" cy=\"10\" r=\"2\"/><path d=\"M21 16l-5-5-9 9\"/>", "link": "<path d=\"M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1\"/><path d=\"M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1\"/>", "file": "<path d=\"M6 2h9l5 5v15H6z\"/><path d=\"M14 2v6h6\"/>", "attach": "<path d=\"M20 11.5l-8.2 8.2a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15 7\"/>", "table": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9.5h18M3 14.8h18M9 9.5V20M15 9.5V20\"/>", "divider": "<path d=\"M3 12h18\"/><path d=\"M6 7h12M6 17h12\" opacity=\".4\"/>", "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "newDoc": "<path d=\"M6 2h9l5 5v15H6z\"/><path d=\"M14 2v6h6M13 12v6M10 15h6\"/>", "folder": "<path d=\"M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "export": "<path d=\"M12 15V3M7 8l5-5 5 5M4 21h16\"/>", "import": "<path d=\"M12 3v12M7 10l5 5 5-5M4 21h16\"/>", "download": "<path d=\"M12 3v12M7 10l5 5 5-5M4 21h16\"/>", "print": "<path d=\"M6 9V3h12v6\"/><rect x=\"3\" y=\"9\" width=\"18\" height=\"8\" rx=\"2\"/><path d=\"M6 14h12v7H6z\"/>", "home": "<path d=\"M3 11l9-8 9 8v10H3z\"/><path d=\"M9 21v-6h6v6\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6M12 7.5v.01\"/>", "store": "<path d=\"M4 9l1.5-5h13L20 9\"/><path d=\"M4 9h16v2a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 11z\"/><path d=\"M5 13v8h14v-8M10 21v-5h4v5\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>", "layout": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M9 4v16M9 10h12\"/>", "pages": "<rect x=\"4\" y=\"2.5\" width=\"12\" height=\"15\" rx=\"1.5\"/><rect x=\"8\" y=\"6.5\" width=\"12\" height=\"15\" rx=\"1.5\" fill=\"var(--os-ribbon, #fff)\"/>", "page": "<rect x=\"5\" y=\"2.5\" width=\"14\" height=\"19\" rx=\"1.5\"/><path d=\"M8.5 7h7M8.5 10.5h7M8.5 14h4.5\"/>", "web": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9h18M6.5 6.5h.01M9 6.5h.01\"/>", "orientation": "<rect x=\"3\" y=\"6\" width=\"11\" height=\"15\" rx=\"1.5\"/><rect x=\"10\" y=\"3\" width=\"11\" height=\"8\" rx=\"1.5\" opacity=\".55\"/>", "size": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"1.5\"/><path d=\"M9 7h6M12 7v10M9 17h6\" opacity=\".6\"/>", "margins": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"1.5\"/><rect x=\"7.5\" y=\"6.5\" width=\"9\" height=\"11\" stroke-dasharray=\"2 1.6\"/>", "ruler": "<rect x=\"2\" y=\"8\" width=\"20\" height=\"8\" rx=\"1.5\"/><path d=\"M6 8v3M10 8v4M14 8v3M18 8v4\"/>", "zoom": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-5-5M8 11h6M11 8v6\"/>", "zoomOut": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-5-5M8 11h6\"/>", "eye": "<path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "navPane": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M9 4v16\"/><path d=\"M5 8h2M5 11h2M5 14h2\"/>", "sidePane": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M15 4v16\"/><path d=\"M17 8h2M17 11h2M17 14h2\"/>", "focus": "<path d=\"M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "moon": "<path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/>", "droplets": "<circle cx=\"7\" cy=\"8\" r=\"3\"/><circle cx=\"16\" cy=\"6\" r=\"2\"/><circle cx=\"15\" cy=\"16\" r=\"4\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "minus": "<path d=\"M5 12h14\"/>", "x": "<path d=\"M6 6l12 12M18 6L6 18\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>", "trash": "<path d=\"M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6\"/>", "duplicate": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/><path d=\"M14 11v6M11 14h6\"/>", "arrowUp": "<path d=\"M12 19V5M6 11l6-6 6 6\"/>", "arrowDown": "<path d=\"M12 5v14M6 13l6 6 6-6\"/>", "slide": "<rect x=\"2.5\" y=\"4.5\" width=\"19\" height=\"13\" rx=\"1.5\"/><path d=\"M12 17.5V21M8 21h8\"/>", "newSlide": "<rect x=\"2.5\" y=\"4.5\" width=\"15\" height=\"11\" rx=\"1.5\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"4\" fill=\"var(--os-ribbon, #fff)\"/><path d=\"M18.5 15.6v3.8M16.6 17.5h3.8\"/>", "play": "<path d=\"M7 4.5v15l12.5-7.5z\"/>", "playFrom": "<rect x=\"2.5\" y=\"4.5\" width=\"13\" height=\"10\" rx=\"1.5\"/><path d=\"M14 13v8l7-4z\" fill=\"currentColor\"/>", "stop": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"1.5\"/>", "textbox": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"1.5\" stroke-dasharray=\"2.5 2\"/><path d=\"M8 9h8M12 9v7\"/>", "shapes": "<circle cx=\"8\" cy=\"8\" r=\"4.5\"/><rect x=\"11\" y=\"11\" width=\"10\" height=\"10\" rx=\"1.5\"/><path d=\"M3 21l4-7 4 7z\"/>", "cube": "<path d=\"M12 2.8l8 4.4v9.6l-8 4.4-8-4.4V7.2z\"/><path d=\"M4 7.2l8 4.4 8-4.4M12 11.6v9.6\"/>", "bringFront": "<rect x=\"3\" y=\"3\" width=\"11\" height=\"11\" rx=\"1.5\" opacity=\".5\"/><rect x=\"10\" y=\"10\" width=\"11\" height=\"11\" rx=\"1.5\" fill=\"currentColor\" fill-opacity=\".25\"/>", "sendBack": "<rect x=\"3\" y=\"3\" width=\"11\" height=\"11\" rx=\"1.5\" fill=\"currentColor\" fill-opacity=\".25\"/><rect x=\"10\" y=\"10\" width=\"11\" height=\"11\" rx=\"1.5\" opacity=\".5\"/>", "grid": "<path d=\"M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18\"/>", "magnet": "<path d=\"M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z\"/><path d=\"M6 7h4M14 7h4\"/>", "background": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 15l5-5 4 4 3-3 6 6\" /><circle cx=\"16\" cy=\"8.5\" r=\"1.5\"/>", "transition": "<rect x=\"2\" y=\"6\" width=\"11\" height=\"12\" rx=\"1.5\"/><rect x=\"11\" y=\"6\" width=\"11\" height=\"12\" rx=\"1.5\" fill=\"currentColor\" fill-opacity=\".25\"/><path d=\"M7 12h8M13 10l2 2-2 2\"/>", "star": "<path d=\"M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z\"/>", "mail": "<path d=\"M3 6.5h18v11H3z\"/><path d=\"M3 7l9 6.5L21 7\"/>", "reply": "<path d=\"M9 7L3 12l6 5\"/><path d=\"M3 12h11a6 6 0 0 1 6 6v1\"/>", "animPane": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M15 4v16\"/><path d=\"M5.5 9l1.5-2 1.5 2M5.5 15l1.5-2 1.5 2\"/><path d=\"M17 8h2M17 12h2M17 16h2\"/>", "timer": "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2.5 2M10 2h4\"/>", "notebook": "<rect x=\"5\" y=\"2.5\" width=\"14\" height=\"19\" rx=\"2\"/><path d=\"M5 7H3M5 12H3M5 17H3M9 2.5v19\"/>", "section": "<path d=\"M4 6h16M4 12h16M4 18h10\"/><rect x=\"2\" y=\"3\" width=\"20\" height=\"18\" rx=\"2\" opacity=\".4\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.4\"/>", "todo": "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"4\"/><path d=\"M7.5 12.5l3 3 6-7\"/>", "lightbulb": "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z\"/>", "importantStar": "<path d=\"M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z\" fill=\"#f59e0b\" stroke=\"#b45309\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "hash": "<path d=\"M5 9h15M4 15h15M10 3L8 21M16 3l-2 18\"/>", "symbol": "<path d=\"M6 19h4.5v-1.6a6.8 6.8 0 1 1 3 0V19H18\"/>", "music": "<path d=\"M9 18V5l11-2v13\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"16\" r=\"2.5\"/>", "dice": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><circle cx=\"8\" cy=\"8\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"16\" cy=\"16\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/>", "pixel": "<path d=\"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z\"/>", "cards": "<rect x=\"3\" y=\"6\" width=\"14\" height=\"14\" rx=\"2\"/><path d=\"M7 6V4h14v14h-4\"/>", "capsule": "<rect x=\"4\" y=\"8\" width=\"16\" height=\"8\" rx=\"4\" transform=\"rotate(-35 12 12)\"/><path d=\"M9.5 8.5l5 7\" />", "pen": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/>", "lines": "<path d=\"M3 6h18M3 10h18M3 14h18M3 18h18\" opacity=\".7\"/>", "pageColor": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\" fill=\"currentColor\" fill-opacity=\".18\"/><path d=\"M8 8h8M8 12h8M8 16h5\"/>", "css": "<path d=\"M8 4c-2 0-3 1-3 3v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3\"/>", "jumper": "<path d=\"M4 17c3-9 7-9 9-5s5 3 7-3\"/><circle cx=\"20\" cy=\"9\" r=\"1.5\" fill=\"currentColor\"/>", "annotate": "<path d=\"M4 4h16v12H9l-5 4z\"/><path d=\"M8 8h8M8 11.5h5\"/>", "font": "<path d=\"M5 20L11 4h2l6 16M7.5 14h9\"/>", "weight": "<path d=\"M7 4h6a4 4 0 0 1 0 8H7zM7 12h7a4 4 0 0 1 0 8H7z\"/>", "effects": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/>", "reset": "<path d=\"M4 11a8 8 0 1 1 2.3 5.7\"/><path d=\"M4 4v7h7\"/>", "keyboard": "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><path d=\"M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10\"/>", "fullscreen": "<path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/>", "notes": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 14h18M6 17h8\"/>", "sorter": "<rect x=\"3\" y=\"4\" width=\"8\" height=\"6\" rx=\"1\"/><rect x=\"13\" y=\"4\" width=\"8\" height=\"6\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"8\" height=\"6\" rx=\"1\"/><rect x=\"13\" y=\"14\" width=\"8\" height=\"6\" rx=\"1\"/>", "smallCaps": "<path d=\"M2.5 18L7 6l4.5 12M4.1 14h5.8\"/><path d=\"M14 18l3-7.5 3 7.5M15.1 16h3.8\"/>", "emphasisDots": "<circle cx=\"6\" cy=\"6\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"6\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"18\" cy=\"6\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M3.5 12h4M10 12h4M16.5 12h4M3.5 17h6M12 17h8.5\" stroke-width=\"2.2\"/>", "superscript": "<path d=\"M3 20l8-10M11 20L3 10\"/><path d=\"M14.5 8c0-2.5 4.5-2.5 4.5-.3 0 2-4.5 2.5-4.5 4.8h4.8\" stroke-width=\"1.5\"/>", "subscript": "<path d=\"M3 5l8 10M11 5L3 15\"/><path d=\"M14.5 17c0-2.5 4.5-2.5 4.5-.3 0 2-4.5 2.5-4.5 4.8h4.8\" stroke-width=\"1.5\"/>", "dim": "<circle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6\" stroke-opacity=\".55\" stroke-dasharray=\"1.2 1.8\"/>", "changeBar": "<path d=\"M3.5 4v16\" stroke-width=\"3\"/><path d=\"M8.5 6h12M8.5 10h12M8.5 14h12M8.5 18h7\"/>", "tooltipUnderline": "<path d=\"M4 3.500h16v8.500h-6.500L10 15.500V12H4z\"/><path d=\"M4 20.500h16\" stroke-width=\"2.500\"/>", "marginMarks": "<rect x=\"8\" y=\"3\" width=\"13\" height=\"18\" rx=\"2\"/><path d=\"M12 8h5M12 12h5M12 16h3\"/><path d=\"M3.5 5v6\" stroke-width=\"2.6\"/><circle cx=\"4\" cy=\"16.5\" r=\"2\" fill=\"currentColor\"/>", "templates": "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M15 3v4h4\"/><path d=\"M9 12h7M9 16h7M9 9h3\"/><path d=\"M3 8v12a2 2 0 0 0 2 2h10\" stroke-opacity=\".55\"/>", "codeTheme": "<path d=\"M8 7l-5 5 5 5M16 7l5 5-5 5\"/><circle cx=\"12\" cy=\"12\" r=\"3.4\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"M12 6v2M12 16v2\" stroke-opacity=\".6\"/>", "js": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M10 9v5.5c0 1.5-.8 2.2-2 2.2-.9 0-1.5-.4-1.9-1.1M17.3 9.8c-.4-.5-1-.8-1.7-.8-1 0-1.7.6-1.7 1.4 0 2.1 3.6 1.1 3.6 3.2 0 .9-.8 1.6-1.9 1.6-.9 0-1.5-.3-2-1\"/>"}
 def ico(name, cls):
     return "<svg class=\"os-ico" + (" " + cls if cls else "") + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + (ICONS[name] or ICONS.sparkle) + "</svg>"
@@ -19,7 +18,7 @@ def esc(s):
     return String("" if s == None else s).replace(regex("[&<>\"']", "g"), replace_c)
 def lsGet(k, d):
     try:
-        const v = localStorage.getItem(k)
+        v = localStorage.getItem(k)
         return d if v is null else v
     except Exception as e:
         return d
@@ -128,8 +127,8 @@ def buildButton(it):
             restartAnim(b, "os-pop")
         b.addEventListener("click", on_click_2)
     if it.menu and it.run:
-        const wrap = el("div", "os-split " + size)
-        const arrow = el("button", "os-split-arrow", "▾")
+        wrap = el("div", "os-split " + size)
+        arrow = el("button", "os-split-arrow", "▾")
         arrow.type = "button"
         arrow.title = (it.title or itemLabel(it)) + " options"
         def on_click_3(e):
@@ -318,7 +317,7 @@ def buildGallery(it):
         items.forEach(each_gi)
     render()
     if it.menu:
-        const more = el("button", "os-gal-more", ico("chevDown"))
+        more = el("button", "os-gal-more", ico("chevDown"))
         more.type = "button"
         more.title = "More"
         def on_click_6(e):
@@ -332,7 +331,7 @@ def buildItem(it):
     if it.sep:
         return el("span", "os-rsep")
     if it.stack:
-        const s = el("div", "os-stack")
+        s = el("div", "os-stack")
         def each_x(x):
             s.appendChild(buildItem(x))
         it.stack.forEach(each_x)
@@ -375,7 +374,7 @@ def indexCommands(items, tabLabel):
         if it.run and (it.label or it.title):
             commandIndex.push({"label": it.title or itemLabel(it), "icon": it.icon, "where": tabLabel, "it": it})
         if it.gallery and not it.noIndex:
-            const items2 = it.items() if typeof(it.items) == "function" else it.items
+            items2 = it.items() if typeof(it.items) == "function" else it.items
             def each_gi_2(gi):
                 if gi.run:
                     commandIndex.push({"label": gi.title or gi.label, "icon": it.icon or "sparkle", "where": tabLabel, "it": gi})
@@ -468,7 +467,7 @@ def sync():
         it = c.it
         try:
             if c.kind == "tab":
-                const vis = not not it.visible() if it.visible else True
+                vis = not not it.visible() if it.visible else True
                 if c.el.hidden == vis:
                     c.el.hidden = not vis
                     if vis:
@@ -478,7 +477,7 @@ def sync():
                     moveInk()
                 return
             if it.disabled:
-                const d = not not it.disabled()
+                d = not not it.disabled()
                 if c.el.disabled != d:
                     c.el.disabled = d
             if c.kind == "select":
@@ -488,7 +487,7 @@ def sync():
                         def call_fn_o(o):
                             return o.value == String(v)
                         if not [].some.call(c.el.options, call_fn_o):
-                            const op = document.createElement("option")
+                            op = document.createElement("option")
                             op.value = v
                             op.textContent = v
                             c.el.appendChild(op)
@@ -496,7 +495,7 @@ def sync():
             elif c.kind == "number":
                 if document.activeElement != c.el and it.get:
                     const v = it.get()
-                    const t = "" if v == None else fmtNum(v, it.step or 1)
+                    t = "" if v == None else fmtNum(v, it.step or 1)
                     if c.el.value != t:
                         c.el.value = t
                 c.wrap.classList.toggle("os-disabled", not not c.el.disabled)
@@ -518,13 +517,13 @@ def sync():
                 if it.checked:
                     c.el.classList.toggle("on", not not it.checked())
                 if it.bar:
-                    const col = it.bar()
-                    const bar = c.el.querySelector(".os-cbar")
+                    col = it.bar()
+                    bar = c.el.querySelector(".os-cbar")
                     if bar:
                         bar.style.background = col or "transparent"
                 if typeof(it.label) == "function" and (it.big or it.sm):
-                    const sp = c.el.querySelector("span")
-                    const want = esc(itemLabel(it)).replace(regex(r"\n", "g"), "<br>") + (" <i class=\"os-caret\">▾</i>" if it.menu and it.big else "")
+                    sp = c.el.querySelector("span")
+                    want = esc(itemLabel(it)).replace(regex(r"\n", "g"), "<br>") + (" <i class=\"os-caret\">▾</i>" if it.menu and it.big else "")
                     if sp and sp.innerHTML != want:
                         sp.innerHTML = want
         except Exception as e:
@@ -575,7 +574,7 @@ def openMenu(anchor, items, opts):
             m.appendChild(mi.node)
             return
         if mi.swatches:
-            const grid = el("div", "os-swatches" + (" " + mi.cls if mi.cls else ""))
+            grid = el("div", "os-swatches" + (" " + mi.cls if mi.cls else ""))
             if mi.cols:
                 grid.style.gridTemplateColumns = "repeat(" + mi.cols + ", 1fr)"
             def each_sw(sw):
@@ -704,7 +703,7 @@ def dialog(title, bodyNode, buttons, opts):
                 e.stopPropagation()
                 done(None)
             elif e.key == "Enter" and not (e.target and e.target.tagName == "TEXTAREA"):
-                const p = foot.querySelector(".primary")
+                p = foot.querySelector(".primary")
                 if p:
                     e.preventDefault()
                     p.click()
@@ -716,14 +715,14 @@ def dialog(title, bodyNode, buttons, opts):
                 if f.select:
                     f.select()
         setTimeout(later_5, 30)
-    return new Promise(fn_resolve)
+    return Promise(fn_resolve)
 def prompt(title, label, value, okLabel):
     wrap = el("div")
     wrap.innerHTML = "<label class=\"os-field\"><span>" + esc(label) + "</span><input class=\"os-dlg-input\" spellcheck=\"false\"></label>"
     wrap.querySelector("input").value = value or ""
-    def fn_b(b):
+    def value_2(b):
         return b.querySelector("input").value
-    return dialog(title, wrap, [{"label": "Cancel", "value": None}, {"label": okLabel or "OK", "primary": True, "value": fn_b}])
+    return dialog(title, wrap, [{"label": "Cancel", "value": None}, {"label": okLabel or "OK", "primary": True, "value": value_2}])
 def confirmBox(title, text, okLabel, danger):
     return dialog(title, "<p class=\"os-dlg-text\">" + esc(text) + "</p>", [{"label": "Cancel", "value": False}, {"label": okLabel or "OK", "value": True, "primary": True, "danger": not not danger}])
 # ---------- Title + status ----------
@@ -767,9 +766,9 @@ def updateStatus():
         [].forEach.call(views.children, call_fn_b_2)
     z = cfg.zoom
     if z:
-        const pct = Math.round(z.get() * 100)
-        const sl = document.getElementById("os-zoom")
-        const lab = document.getElementById("os-zoom-lab")
+        pct = Math.round(z.get() * 100)
+        sl = document.getElementById("os-zoom")
+        lab = document.getElementById("os-zoom-lab")
         if sl and document.activeElement != sl:
             sl.value = pct
         if lab:
@@ -821,7 +820,7 @@ def buildBackstage():
         else:
             def find_x_2(x):
                 return x.id == b.dataset.bs
-            const p = backstagePages().find(find_x_2)
+            p = backstagePages().find(find_x_2)
             if p and p.action:
                 closeBackstage()
                 p.action()
@@ -892,7 +891,7 @@ def applyLayout(l):
     CALM_LAYOUTS.forEach(each_c_3)
     # Nova is an Office-style layout too: the page and panes stay, and Nova draws its own chrome (nova.js)
     try:
-        window.dispatchEvent(new CustomEvent("os-layout", {"detail": l}))
+        window.dispatchEvent(CustomEvent("os-layout", {"detail": l}))
     except Exception as e:
         pass
     b.classList.toggle("os-dark", not not prefs.dark)
@@ -931,7 +930,7 @@ def setLayout(l):
                 cfg.onLayout(l)
         except Exception as e:
             console.error(e)
-        window.dispatchEvent(new Event("resize"))
+        window.dispatchEvent(Event("resize"))
         toast(l.charAt(0).toUpperCase() + l.slice(1) + " layout: a floating pill with your tabs, a tray of tools that slides down under it, and the whole window for the page!" if CALM_LAYOUTS.indexOf(l) >= 0 else ("Nova layout: a tool dock, floating panels and a format capsule over the page!" if l == "nova" else (cfg.officeName + " layout: ribbon, tabs and a status bar!" if l == "office" else cfg.classicToast or cfg.app + " Classic: the original glassy layout!")))
     if not animOn():
         swap()
@@ -1030,16 +1029,16 @@ def searchHits(q, limit):
     if regex(r"^temp:", "").test(q):
         return extra.slice(0, limit)
     def map_p_2(p):
-        def fn():
+        def run_2():
             if p.action:
                 p.action()
             else:
                 openBackstage(p.id)
-        return {"label": p.label, "icon": p.icon, "where": "File", "it": {"run": fn}}
+        return {"label": p.label, "icon": p.icon, "where": "File", "it": {"run": run_2}}
     pages = backstagePages().map(map_p_2)
-    def fn_2():
+    def run_3():
         setLayout("classic")
-    all = commandIndex.concat(pages, [{"label": "Switch to " + cfg.app + " Classic layout", "icon": "layout", "where": "Settings", "it": {"run": fn_2}}])
+    all = commandIndex.concat(pages, [{"label": "Switch to " + cfg.app + " Classic layout", "icon": "layout", "where": "Settings", "it": {"run": run_3}}])
     def keep_c(c):
         return c.label.toLowerCase().indexOf(q) != -1 or (c.where or "").toLowerCase() == q
     return extra.concat(all.filter(keep_c)).slice(0, limit)
@@ -1053,7 +1052,7 @@ def openPalette():
         palEl.querySelector("input").focus()
         return
     if not document.getElementById("os-pal-css"):
-        const st = el("style")
+        st = el("style")
         st.id = "os-pal-css"
         st.textContent = ".os-pal-back{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:start center;padding:14vh 12px 12px;background:rgba(5,30,55,.38);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}" + ".os-pal{width:min(600px,100%);overflow:hidden;border-radius:16px;background:var(--os-menu,#fff);color:var(--os-text,#1f2937);border:1px solid var(--os-menu-line,rgba(0,0,0,.15));box-shadow:0 24px 70px rgba(0,0,0,.4);font:14px/1.4 system-ui,-apple-system,\"Segoe UI\",sans-serif}" + ".os-pal-in{display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--os-menu-line,rgba(0,0,0,.12))}.os-pal-in svg{width:18px;height:18px;flex:none;opacity:.6}" + ".os-pal input{flex:1;min-width:0;border:0;background:none;color:inherit;padding:15px 0;font-size:17px;outline:none}" + ".os-pal-list{max-height:48vh;overflow:auto;padding:6px}.os-pal-row{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:0;border-radius:10px;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}" + ".os-pal-row svg{width:18px;height:18px;flex:none;opacity:.75}.os-pal-row small{margin-left:auto;opacity:.65;font-size:11px;white-space:nowrap}.os-pal-row.on{background:var(--os-hover,#e6f0fa);box-shadow:inset 0 0 0 2px var(--os-accent,#2b7de9)}" + ".os-pal-hint{padding:8px 16px 10px;font-size:12px;opacity:.65;border-top:1px solid var(--os-menu-line,rgba(0,0,0,.12))}.os-pal-none{padding:14px;text-align:center;opacity:.7}"
         document.head.appendChild(st)
@@ -1206,10 +1205,10 @@ def buildChrome():
         views.appendChild(b)
     (cfg.views or []).forEach(each_v)
     if cfg.zoom:
-        const z = cfg.zoom
-        const zb = status.querySelector(".os-zoom-box")
+        z = cfg.zoom
+        zb = status.querySelector(".os-zoom-box")
         zb.innerHTML = "<button type=\"button\" class=\"os-zbtn\" data-z=\"-\" title=\"Zoom Out\">−</button><input type=\"range\" id=\"os-zoom\" min=\"" + (z.min or 50) + "\" max=\"" + (z.max or 200) + "\" step=\"10\" value=\"100\" aria-label=\"Zoom\"><button type=\"button\" class=\"os-zbtn\" data-z=\"+\" title=\"Zoom In\">+</button><button type=\"button\" id=\"os-zoom-lab\" title=\"Reset zoom to 100%\">100%</button>"
-        const sl = zb.querySelector("#os-zoom")
+        sl = zb.querySelector("#os-zoom")
         def on_input_2():
             z.set(+sl.value / 100)
             updateStatus()
@@ -1268,21 +1267,21 @@ def wireChrome():
         if b.dataset.os == "settings":
             openBackstage("settings")
         elif b.dataset.os == "layout":
-            def fn_3():
+            def run_4():
                 setLayout("office")
-            def fn_4():
+            def run_5():
                 setLayout("classic")
-            def fn_5():
+            def run_6():
                 setLayout("nova")
-            def fn_6():
+            def run_7():
                 setLayout("twilight")
-            def fn_7():
+            def run_8():
                 setLayout("graphite")
-            def fn_8():
+            def run_9():
                 setLayout("dawn")
-            def fn_9():
+            def run_10():
                 openBackstage("settings")
-            openMenu(b, [{"label": cfg.officeName, "icon": "layout", "checked": currentLayout() == "office", "run": fn_3}, {"label": cfg.app + " Classic", "icon": "sparkle", "checked": currentLayout() == "classic", "run": fn_4}, {"label": "Nova", "icon": "layout", "checked": currentLayout() == "nova", "run": fn_5} if cfg.nova and window.WriteoutNova and not document.body.classList.contains("os-phone") else None, {"label": "Twilight", "icon": "layout", "checked": currentLayout() == "twilight", "run": fn_6} if cfg.nova and window.WriteoutNova and not document.body.classList.contains("os-phone") else None, {"label": "Graphite", "icon": "layout", "checked": currentLayout() == "graphite", "run": fn_7} if cfg.nova and window.WriteoutNova and not document.body.classList.contains("os-phone") else None, {"label": "Dawn", "icon": "layout", "checked": currentLayout() == "dawn", "run": fn_8} if cfg.nova and window.WriteoutNova and not document.body.classList.contains("os-phone") else None, {"sep": True}, {"label": "Settings…", "icon": "gear", "run": fn_9}])
+            openMenu(b, [{"label": cfg.officeName, "icon": "layout", "checked": currentLayout() == "office", "run": run_4}, {"label": cfg.app + " Classic", "icon": "sparkle", "checked": currentLayout() == "classic", "run": run_5}, {"label": "Nova", "icon": "layout", "checked": currentLayout() == "nova", "run": run_6} if cfg.nova and window.WriteoutNova and not document.body.classList.contains("os-phone") else None, {"label": "Twilight", "icon": "layout", "checked": currentLayout() == "twilight", "run": run_7} if cfg.nova and window.WriteoutNova and not document.body.classList.contains("os-phone") else None, {"label": "Graphite", "icon": "layout", "checked": currentLayout() == "graphite", "run": run_8} if cfg.nova and window.WriteoutNova and not document.body.classList.contains("os-phone") else None, {"label": "Dawn", "icon": "layout", "checked": currentLayout() == "dawn", "run": run_9} if cfg.nova and window.WriteoutNova and not document.body.classList.contains("os-phone") else None, {"sep": True}, {"label": "Settings…", "icon": "gear", "run": run_10}])
     document.querySelector("#os-title").addEventListener("click", on_click_21)
     dn = document.getElementById("os-docname")
     def on_change_5():
@@ -1385,21 +1384,21 @@ def init(config):
         if isOffice() and not document.hidden:
             updateStatus()
     setInterval(every_3, 1500)
-def fn_10():
+def is_nova():
     return document.body.classList.contains("os-nova")
-def fn_11():
+def config_2():
     return cfg
-def fn_12():
+def title_2():
     try:
         return cfg.title()
     except Exception as e:
         return ""
-def fn_13():
+def is_phone():
     return document.body.classList.contains("os-phone")
-def fn_14():
+def rebuild_2():
     buildRibbon()
     queueSync()
-def fn_15():
+def prefs_2():
     return prefs
-api = {"init": init, "ico": ico, "icons": ICONS, "esc": esc, "toast": toast, "dialog": dialog, "prompt": prompt, "confirm": confirmBox, "openMenu": openMenu, "closeMenu": closeMenu, "openBackstage": openBackstage, "closeBackstage": closeBackstage, "bsCards": bsCards, "layoutCards": layoutCards, "syncLayoutCards": syncLayoutCards, "setLayout": setLayout, "layout": currentLayout, "isNova": fn_10, "config": fn_11, "run": run, "title": fn_12, "isOffice": isOffice, "isPhone": fn_13, "sync": queueSync, "showTab": showTab, "flashSaved": flashSaved, "restoreSelection": restoreSelection, "rebuild": fn_14, "optRow": optRow, "el": el, "prefs": fn_15}
+api = {"init": init, "ico": ico, "icons": ICONS, "esc": esc, "toast": toast, "dialog": dialog, "prompt": prompt, "confirm": confirmBox, "openMenu": openMenu, "closeMenu": closeMenu, "openBackstage": openBackstage, "closeBackstage": closeBackstage, "bsCards": bsCards, "layoutCards": layoutCards, "syncLayoutCards": syncLayoutCards, "setLayout": setLayout, "layout": currentLayout, "isNova": is_nova, "config": config_2, "run": run, "title": title_2, "isOffice": isOffice, "isPhone": is_phone, "sync": queueSync, "showTab": showTab, "flashSaved": flashSaved, "restoreSelection": restoreSelection, "rebuild": rebuild_2, "optRow": optRow, "el": el, "prefs": prefs_2}
 window.OfficeShell = api

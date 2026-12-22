@@ -1,6 +1,5 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally extras: turn lines into paths and strokes into shapes, give lines dashes and arrowheads, make charts and tables, and recolor a page. Uncopyright.
-use strict
 P = window.Palette
 X = window.PallyPro
 PL = window.PL
@@ -154,15 +153,15 @@ def clone(o):
 def mk_fn_a(a):
     def open_fn_p(p):
         def each_b(b):
-            def fn_2():
+            def onclick_2():
                 X.closePop()
                 js(r"""({ path: convert, outline: outline, arrow: function () { arrowHeads(false); }, arrows: function () { arrowHeads(true); } })[b.dataset.a]();""")
-            b.onclick = fn_2
+            b.onclick = onclick_2
         p.querySelectorAll("[data-a]").forEach(each_b)
         def each_b_2(b):
-            def fn_5():
+            def onclick_3():
                 setDash(b.dataset.d)
-            b.onclick = fn_5
+            b.onclick = onclick_3
         p.querySelectorAll("[data-d]").forEach(each_b_2)
     X.open(a, "<h5>Lines and paths</h5><div class=\"pro-row\"><button class=\"pro-go\" data-a=\"path\">Convert to path</button><button class=\"pro-go\" data-a=\"outline\">Stroke to shape</button></div><h5>Line style</h5><div class=\"pro-seg\"><button data-d=\"\">Solid</button><button data-d=\"dashed\">Dashed</button><button data-d=\"dotted\">Dotted</button></div><div class=\"pro-row\"><button class=\"pro-go\" data-a=\"arrow\">Add arrow</button><button class=\"pro-go\" data-a=\"arrows\">Arrows on both ends</button></div><p class=\"pro-none\">Turn a line into a path to bend it, or turn a stroke into a shape to fill and combine it!</p>", open_fn_p)
 mk("convert", "Convert", mk_fn_a)
@@ -177,14 +176,14 @@ def setPicker():
     return "<div class=\"ex-sets\">" + SETS.map(map_s).join("") + "</div>"
 def wireSets(p, after):
     def each_b_3(b):
-        def fn_6():
+        def onclick_4():
             opt.set = +b.dataset.s
             def each_x(x):
                 x.classList.toggle("on", x == b)
             p.querySelectorAll("[data-s]").forEach(each_x)
             if after:
                 after()
-        b.onclick = fn_6
+        b.onclick = onclick_4
     p.querySelectorAll("[data-s]").forEach(each_b_3)
 def place(list, w, h, msg):
     p = pg()
@@ -300,7 +299,7 @@ def mk_fn_a_2(a):
     def open_fn_p_2(p):
         wireSets(p)
         def each_b_4(b):
-            def fn_7():
+            def onclick_5():
                 def map_l(l):
                     i = l.lastIndexOf(",")
                     return None if i < 0 else [l.slice(0, i).trim(), Math.abs(parseFloat(l.slice(i + 1)))]
@@ -313,14 +312,14 @@ def mk_fn_a_2(a):
                 title = p.querySelector("#exct").value.trim()
                 X.closePop()
                 chart(b.dataset.k, rows, title)
-            b.onclick = fn_7
+            b.onclick = onclick_5
         p.querySelectorAll("[data-k]").forEach(each_b_4)
     X.open(a, "<h5>Chart maker</h5><input type=\"text\" id=\"exct\" placeholder=\"Title\" value=\"My chart\"><textarea id=\"excd\" rows=\"6\" spellcheck=\"false\">Jan, 12\nFeb, 19\nMar, 15\nApr, 27</textarea>" + setPicker() + "<div class=\"pro-row\"><button class=\"pro-go\" data-k=\"bar\">Bars</button><button class=\"pro-go\" data-k=\"line\">Line</button><button class=\"pro-go\" data-k=\"pie\">Pie</button><button class=\"pro-go\" data-k=\"donut\">Donut</button></div><p class=\"pro-none\">One row each: a name, a comma and a number!</p>", open_fn_p_2)
 mk("chart", "Chart", mk_fn_a_2)
 def mk_fn_a_3(a):
     def open_fn_p_3(p):
         wireSets(p)
-        def fn_8():
+        def onclick_6():
             def keep_l(l):
                 return l.trim()
             def map_l_2(l):
@@ -344,7 +343,7 @@ def mk_fn_a_3(a):
             rows.forEach(each_r_4)
             X.closePop()
             place(els, cw * n, rows.length * rh, "Table added!")
-        p.querySelector("#extgo").onclick = fn_8
+        p.querySelector("#extgo").onclick = onclick_6
     X.open(a, "<h5>Table maker</h5><textarea id=\"extd\" rows=\"6\" spellcheck=\"false\">Task | Owner | Due\nDesign | Sam | Mon\nBuild | Ari | Wed\nShip | Lee | Fri</textarea>" + setPicker() + "<button class=\"pro-go\" id=\"extgo\">Add table</button><p class=\"pro-none\">One row per line, with | between the cells. The first row is the header!</p>", open_fn_p_3)
 mk("table", "Table", mk_fn_a_3)
 # swaps every flat color on the page for one from the set, keeping light colors light and dark colors dark
@@ -396,12 +395,12 @@ def recolor(shuffle):
 def mk_fn_a_4(a):
     def open_fn_p_4(p):
         wireSets(p)
-        def fn_9():
+        def onclick_7():
             recolor(False)
-        p.querySelector("#exr").onclick = fn_9
-        def fn_10():
+        p.querySelector("#exr").onclick = onclick_7
+        def onclick_8():
             recolor(True)
-        p.querySelector("#exs").onclick = fn_10
+        p.querySelector("#exs").onclick = onclick_8
     X.open(a, "<h5>Recolor</h5>" + setPicker() + "<div class=\"pro-row\"><button class=\"pro-go\" id=\"exr\">Apply colors</button><button class=\"pro-go\" id=\"exs\">Shuffle</button></div><p class=\"pro-none\">Changes the selection, or the whole page when nothing is selected!</p>", open_fn_p_4)
 mk("recolor", "Recolor", mk_fn_a_4)
 css = document.createElement("style")

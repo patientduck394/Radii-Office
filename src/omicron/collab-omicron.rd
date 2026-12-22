@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Radii Collab adapter for Omicron! Every CARD is its own synced unit,
 # plus one unit for the card order (merged, so two people adding cards
@@ -7,7 +7,6 @@
 # patched in place so your caret never jumps! Teammates show up as
 # glowing card outlines with name tags, and comments ride on the cards!
 # =====================================================================
-use strict
 if not window.RadiiCollab or typeof(elementsList) == "undefined":
     return
 RC = window.RadiiCollab
@@ -42,7 +41,7 @@ def insertMissing(out, list, exists):
             return
         at = 0
         cfor let k = i - 1; k >= 0; k -= 1:
-            const p = out.indexOf(list[k])
+            p = out.indexOf(list[k])
             if p != -1:
                 at = p + 1
                 break
@@ -93,15 +92,15 @@ def reconcile(dirty, all):
         el = have[item.id]
         del have[item.id]
         if el and (all or dirty[item.id]):
-            const fresh = buildBlock(item)
+            fresh = buildBlock(item)
             if el.contains(active) and active.isContentEditable:
                 # Patch the card you're typing in, keeping your caret!
-                const olds = el.querySelectorAll("[contenteditable=\"true\"]")
-                const news = fresh.querySelectorAll("[contenteditable=\"true\"]")
-                const i = [].indexOf.call(olds, active)
+                olds = el.querySelectorAll("[contenteditable=\"true\"]")
+                news = fresh.querySelectorAll("[contenteditable=\"true\"]")
+                i = [].indexOf.call(olds, active)
                 if olds.length == news.length and i != -1 and el.firstElementChild and fresh.firstElementChild and el.firstElementChild.className == fresh.firstElementChild.className:
                     if active.innerHTML != news[i].innerHTML:
-                        const off = caretOffset(active)
+                        off = caretOffset(active)
                         active.innerHTML = news[i].innerHTML
                         if off != None:
                             setCaret(active, off)
@@ -164,7 +163,7 @@ def apply(changed, full, lost):
         if meta.accent and meta.accent != accentColor:
             accentColor = meta.accent
             all = True
-            const i = document.getElementById("accent-color")
+            i = document.getElementById("accent-color")
             if i:
                 i.value = meta.accent
         if meta.width and widthSel and widthSel.value != meta.width:
@@ -300,7 +299,7 @@ def redraw(item):
     d[item.id] = True
     reconcile(d, False)
     saveDoc()
-def fn():
+def list_2():
     out = []
     def each_item_2(item, i):
         def each_c(c):
@@ -308,7 +307,7 @@ def fn():
         (item.comments or []).forEach(each_c)
     elementsList.forEach(each_item_2)
     return out
-def fn_text(text, me):
+def add_2(text, me):
     b = myBlock()
     item = b and find(b.dataset.id)
     if not item:
@@ -318,7 +317,7 @@ def fn_text(text, me):
     item.comments.push({"id": "c" + RC.uid(8), "items": [{"by": me.id, "name": me.name, "text": text, "at": Date.now()}]})
     redraw(item)
     return True
-def fn_id(id, text, me):
+def reply_2(id, text, me):
     p = id.split("|")
     item = find(p[0])
     def find_x_2(x):
@@ -327,7 +326,7 @@ def fn_id(id, text, me):
     if c:
         c.items.push({"by": me.id, "name": me.name, "text": text, "at": Date.now()})
         redraw(item)
-def fn_id_2(id):
+def resolve_2(id):
     p = id.split("|")
     item = find(p[0])
     if item:
@@ -337,7 +336,7 @@ def fn_id_2(id):
         if not item.comments.length:
             del item.comments
         redraw(item)
-def fn_id_3(id):
+def jump_2(id):
     b = page.querySelector(".wysiwyg-block[data-id=\"" + id.split("|")[0] + "\"]")
     if b:
         b.scrollIntoView({"block": "center", "behavior": "smooth"})
@@ -345,7 +344,7 @@ def fn_id_3(id):
         def later():
             b.classList.remove("rc-flash")
         setTimeout(later, 1300)
-comments = {"hint": "Comment on the card you are on", "list": fn, "add": fn_text, "reply": fn_id, "resolve": fn_id_2, "jump": fn_id_3}
+comments = {"hint": "Comment on the card you are on", "list": list_2, "add": add_2, "reply": reply_2, "resolve": resolve_2, "jump": jump_2}
 # A little 💬 badge on cards with comments (it never reaches the export)!
 def badge(el, item):
     bd = el.querySelector(":scope > .om-com-badge")
@@ -368,20 +367,20 @@ def badge(el, item):
         el.appendChild(bd)
     bd.textContent = "💬 " + n
 origBuild = window.buildBlock
-def fn_item(item):
+def build_block(item):
     el = origBuild(item)
     badge(el, item)
     return el
-window.buildBlock = fn_item
-def fn_k(k):
+window.buildBlock = build_block
+def mergeable_2(k):
     return k == "order"
-RC.init({"app": "omicron", "appName": "Omicron", "docName": "page", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": fn_k, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
+RC.init({"app": "omicron", "appName": "Omicron", "docName": "page", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": mergeable_2, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
 # Every change ends in saveDoc(): that's our "something changed" signal!
-def fn_2():
+def on_omicron_change():
     RC.changed()
     RC.cursorMoved()
     drawSoon()
-window.onOmicronChange = fn_2
+window.onOmicronChange = on_omicron_change
 def on_input():
     typing = Date.now()
 page.addEventListener("input", on_input)

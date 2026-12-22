@@ -5,11 +5,11 @@
   NWKd = window.NWKd = {};
   state = "idle";
   waiting = [];
-  function fn_2() {
+  function available_2() {
     return !(!((window.Keydown && window.Keydown.render)));
   }
-  NWKd.available = fn_2;
-  function fn_cb(cb) {
+  NWKd.available = available_2;
+  function ready_2(cb) {
     if (NWKd.available()) {
       cb();
       return true;
@@ -20,7 +20,7 @@
       var s = document.createElement("script");
       s.src = "https://radii-office.com/Keydown.js?v=20261222a";
       s.async = true;
-      function fn_3() {
+      function onload_2() {
         state = NWKd.available() ? "ready" : "failed";
         function each_f(f) {
           try {
@@ -33,22 +33,22 @@
         }
         waiting.splice(0).forEach(each_f);
       }
-      s.onload = fn_3;
-      function fn_4() {
+      s.onload = onload_2;
+      function onerror_2() {
         state = "failed";
       }
-      s.onerror = fn_4;
+      s.onerror = onerror_2;
       document.head.appendChild(s);
     }
     return false;
   }
-  NWKd.ready = fn_cb;
-  function fn_5() {
+  NWKd.ready = ready_2;
+  function failed_2() {
     return state === "failed";
   }
-  NWKd.failed = fn_5;
+  NWKd.failed = failed_2;
   CLS = /^[A-Za-z0-9_-]{1,30}$/;
-  function fn_s(s) {
+  function clean_style(s) {
     let open, close, cls;
     if ((!s) || ((typeof s) !== "object")) {
       return null;
@@ -61,11 +61,11 @@
     }
     return {opener: open, closer: close, cls: cls.toLowerCase()};
   }
-  NWKd.cleanStyle = fn_s;
-  function fn_s_2(s) {
+  NWKd.cleanStyle = clean_style;
+  function fn_s(s) {
     return s.replace(/[.*+?^${}()|[\]\\\/-]/g, "\\$&");
   }
-  rx = fn_s_2;
+  rx = fn_s;
   function applyCustom(text, styles) {
     let keep, t;
     keep = [];
@@ -82,7 +82,7 @@
     }
     function each_x(x) {
       let re;
-      re = new RegExp(((rx(x.s.opener) + "([^\\n]+?)") + rx(x.s.closer)), "g");
+      re = RegExp(((rx(x.s.opener) + "([^\\n]+?)") + rx(x.s.closer)), "g");
       function replace_m_2(m, inner) {
         return ((("" + x.i) + "") + inner) + "";
       }
@@ -216,7 +216,7 @@
     }
     Array.prototype.slice.call(node.childNodes).forEach(each_c);
   }
-  function fn_html(html) {
+  function sanitize_2(html) {
     let doc, frag;
     doc = new DOMParser().parseFromString(("<body>" + html), "text/html");
     frag = document.createDocumentFragment();
@@ -226,10 +226,10 @@
     }
     return frag;
   }
-  NWKd.sanitize = fn_html;
+  NWKd.sanitize = sanitize_2;
   cache = {};
   cacheN = 0;
-  function fn_text(text, styles) {
+  function render_2(text, styles) {
     let key, hit, out;
     if (!NWKd.available()) {
       return null;
@@ -282,5 +282,5 @@
     }
     return out;
   }
-  NWKd.render = fn_text;
+  NWKd.render = render_2;
 })();

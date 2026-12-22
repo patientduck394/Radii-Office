@@ -8,7 +8,7 @@
 def fn_root_nnut(root):
     use strict
     def Err(msg, line):
-        e = new Error(msg)
+        e = Error(msg)
         e.line = line
         return e
     # ----- reading the file into logical lines (strings, brackets and comments are understood) -----
@@ -924,7 +924,7 @@ def fn_root_nnut(root):
     def verify(js_):
         try:
             # eslint-disable-next-line no-new-func
-            new Function("S", "B", "with(S){with(B){ (async function(){" + js_ + "\n}) }}")
+            Function("S", "B", "with(S){with(B){ (async function(){" + js_ + "\n}) }}")
             return ""
         except Exception as e:
             return String(e.message if e and e.message else e)

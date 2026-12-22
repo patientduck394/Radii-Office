@@ -63,7 +63,7 @@ def fn_cxlr():
                 d = ev.data
                 if d.zr == "ready":
                     ready = True
-                    const w = back.querySelector(".zrs-wait")
+                    w = back.querySelector(".zrs-wait")
                     if w:
                         w.remove()
                     (ev.source or frame.contentWindow).postMessage({"zr": "load", "t": token, "scene": scene or None}, location.origin)
@@ -87,22 +87,24 @@ def fn_cxlr():
                     toast("Zonerider could not be opened! Check your internet connection and try again!")
                     finish(None)
             timer = setTimeout(later, 25000)
-        return new Promise(fn_resolve)
+        return Promise(fn_resolve)
     window.ZoneriderScene = {"open": open}
-    editor = lambda: document.getElementById("wysiwyg-canvas")
+    def editor():
+        return document.getElementById("wysiwyg-canvas")
     if not editor():
         return
-    viewOnly = lambda: document.body.classList.contains("kd-mode-view")
+    def viewOnly():
+        return document.body.classList.contains("kd-mode-view")
     def caret():
         try:
-            const s = window.getSelection()
+            s = window.getSelection()
             if s.rangeCount and editor().contains(s.anchorNode):
                 return s.getRangeAt(0).cloneRange()
         except Exception as e:
             pass
         return None
     def saved():
-        editor().dispatchEvent(new Event("input", {"bubbles": True}))
+        editor().dispatchEvent(Event("input", {"bubbles": True}))
         if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
     def fill(img, r):
@@ -120,7 +122,7 @@ def fn_cxlr():
             ed.focus()
             try:
                 if at:
-                    const s = window.getSelection()
+                    s = window.getSelection()
                     s.removeAllRanges()
                     s.addRange(at)
             except Exception as e:
@@ -166,14 +168,15 @@ def fn_cxlr():
     # Classic Insert menu: "3D Scene (Zonerider)..." under the Inkpath item
     after = document.querySelector("#insert-menu-popup [data-insert=\"inkpath\"]") or document.querySelector("#insert-menu-popup [data-insert=\"image\"]")
     if after:
-        const b = after.cloneNode(True)
+        b = after.cloneNode(True)
         b.setAttribute("data-insert", "zonerider")
         if b.lastChild and b.lastChild.nodeType == 3:
             b.lastChild.nodeValue = "3D Scene (Zonerider)..."
         after.after(b)
     orig = window.runInsertKind
     if typeof(orig) == "function":
-        def fn_kind(kind):
+        @function
+        def run_insert_kind(kind):
             if kind == "zonerider":
                 try:
                     if typeof(closeInsertMenu) == "function":
@@ -183,5 +186,5 @@ def fn_cxlr():
                 insert()
                 return
             return orig.apply(this, arguments)
-        window.runInsertKind = fn_kind
+        window.runInsertKind = run_insert_kind
 fn_cxlr()

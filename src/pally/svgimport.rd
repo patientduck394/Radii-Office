@@ -1,8 +1,7 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally SVG: Open SVG (a new design from the file) and Import SVG (puts the file into the design you are working on as a group).
 # Written for Pally: the file is read with the browser's own XML reader, then every piece becomes a normal Pally element
 # (shapes, paths, text, pictures, gradients), with <g> groups kept as nested Pally groups. Uncopyright.
-use strict
 P = window.Palette
 PL = window.PL
 X = window.PallyPro
@@ -361,10 +360,10 @@ def pnOf(sub, x1, y1, w, h):
 # ---------- the reader ----------
 def convert(text, opt):
     opt = opt or {}
-    doc = new DOMParser().parseFromString(text, "image/svg+xml")
+    doc = DOMParser().parseFromString(text, "image/svg+xml")
     root = doc.documentElement
     if not root or root.nodeName.toLowerCase() != "svg" or doc.querySelector("parsererror"):
-        raise new Error("That does not look like an SVG file")
+        raise Error("That does not look like an SVG file")
     def fn_id(id):
         try:
             return doc.querySelector("[id=\"" + String(id).replace(regex(r'"', "g"), "") + "\"]")
@@ -979,13 +978,13 @@ def importSvg(text, name):
     P.commit()
     say("Imported " + (name or "the SVG") + " as a group of " + r.els.length + " pieces!" + notes(r))
 def readFile(f, mode):
-    fr = new FileReader()
-    def fn_4():
+    fr = FileReader()
+    def onload_2():
         try:
             (openSvg if mode == "open" else importSvg)(String(fr.result), f.name)
         except Exception as e:
             say(e.message or "That SVG did not work!")
-    fr.onload = fn_4
+    fr.onload = onload_2
     fr.readAsText(f)
 input = None
 def pick(mode):
@@ -996,10 +995,10 @@ def pick(mode):
         input.hidden = True
         document.body.appendChild(input)
     input.value = ""
-    def fn_5():
+    def onchange_2():
         if input.files[0]:
             readFile(input.files[0], mode)
-    input.onchange = fn_5
+    input.onchange = onchange_2
     input.click()
 window.PallySVG = {"convert": convert, "pick": pick, "openText": openSvg, "importText": importSvg}
 # where the buttons live
@@ -1007,14 +1006,14 @@ def menu(a):
     html = "<h5>SVG</h5><p class=\"pro-none\" style=\"margin-top:0\">Pieces become normal Pally shapes, paths and text, and the file arrives as a group!</p><div class=\"pro-row\"><button class=\"pro-go\" id=\"svi\">Import into this design</button></div><div class=\"pro-row\"><button class=\"pro-go\" id=\"svo\">Open as a new design</button></div>"
     if X and X.open:
         def open_fn_p(p):
-            def fn_6():
+            def onclick_2():
                 X.closePop and X.closePop()
                 pick("import")
-            p.querySelector("#svi").onclick = fn_6
-            def fn_7():
+            p.querySelector("#svi").onclick = onclick_2
+            def onclick_3():
                 X.closePop and X.closePop()
                 pick("open")
-            p.querySelector("#svo").onclick = fn_7
+            p.querySelector("#svo").onclick = onclick_3
         X.open(a, html, open_fn_p)
 if X and X.btn:
     X.btn("auto", "SVG", menu)
@@ -1052,29 +1051,29 @@ def menu2(btn):
     m = document.createElement("div")
     m.className = "ctxm"
     m.style.cssText = "position:fixed;z-index:99999;left:" + Math.min(r.left, innerWidth - 240) + "px;top:" + (r.bottom + 6) + "px;min-width:220px;padding:6px;border-radius:12px;background:var(--g3,#222);border:1px solid var(--g7,#444);display:grid;gap:2px"
-    def fn_8():
+    def fn_4():
         document.getElementById("openfile").click()
-    def fn_9():
+    def fn_5():
         pick("open")
-    def fn_10():
+    def fn_6():
         pick("import")
     def each_it(it):
         b = document.createElement("button")
         b.type = "button"
         b.textContent = it[0]
         b.style.cssText = "text-align:left;padding:9px 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer"
-        def fn_11():
+        def onmouseenter_2():
             b.style.background = "var(--g6,#333)"
-        b.onmouseenter = fn_11
-        def fn_12():
+        b.onmouseenter = onmouseenter_2
+        def onmouseleave_2():
             b.style.background = "transparent"
-        b.onmouseleave = fn_12
-        def fn_13():
+        b.onmouseleave = onmouseleave_2
+        def onclick_4():
             m.remove()
             it[1]()
-        b.onclick = fn_13
+        b.onclick = onclick_4
         m.appendChild(b)
-    [["Open a design file", fn_8], ["Open an SVG as a new design", fn_9], ["Import an SVG into this design", fn_10]].forEach(each_it)
+    [["Open a design file", fn_4], ["Open an SVG as a new design", fn_5], ["Import an SVG into this design", fn_6]].forEach(each_it)
     document.body.appendChild(m)
     def later():
         js(r"""document.addEventListener('pointerdown', function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', off, true); } }, true);""")

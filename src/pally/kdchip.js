@@ -473,7 +473,7 @@
     function fn_ok(ok) {
       let im;
       im = new Image();
-      function fn() {
+      function onload_2() {
         try {
           var c = document.createElement("canvas");
           c.width = Math.ceil((w * 2));
@@ -487,11 +487,11 @@
           }
         }
       }
-      im.onload = fn;
-      function fn_2() {
+      im.onload = onload_2;
+      function onerror_2() {
         ok(null);
       }
-      im.onerror = fn_2;
+      im.onerror = onerror_2;
       im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
     return new Promise(fn_ok);
@@ -884,7 +884,7 @@
     }
     return box.firstElementChild || box;
   }
-  function fn_code(code, text) {
+  function kd_candidates(code, text) {
     let t, i, out, open, tail;
     t = text || "Aa";
     i = code.indexOf("text");
@@ -904,8 +904,8 @@
     }
     return out.filter(keep_x);
   }
-  PL.kdCandidates = fn_code;
-  function fn_code_2(code, text, into) {
+  PL.kdCandidates = kd_candidates;
+  function kd_render(code, text, into) {
     let c, html;
     c = PL.kdCandidates(code, text);
     html = "";
@@ -923,7 +923,7 @@
     }
     return {html: (into ? into.innerHTML : window.Keydown.render(c[0])), src: c[0]};
   }
-  PL.kdRender = fn_code_2;
+  PL.kdRender = kd_render;
   cssP = null;
   function kdSheet() {
     let KT, base;
@@ -937,14 +937,14 @@
       l = document.createElement("link");
       l.rel = "stylesheet";
       l.href = base + "/keydown.css?v=20261222a";
-      function fn_3() {
+      function onload_3() {
         ok();
       }
-      l.onload = fn_3;
-      function fn_4() {
+      l.onload = onload_3;
+      function onerror_3() {
         ok();
       }
-      l.onerror = fn_4;
+      l.onerror = onerror_3;
       document.head.appendChild(l);
       setTimeout(ok, 4000);
     }
@@ -1025,7 +1025,7 @@
     function fn_ok_3(ok) {
       let im;
       im = new Image();
-      function fn_5() {
+      function onload_4() {
         try {
           var cv = document.createElement("canvas");
           cv.width = o.w * EXACT_S;
@@ -1039,23 +1039,23 @@
           }
         }
       }
-      im.onload = fn_5;
-      function fn_6() {
+      im.onload = onload_4;
+      function onerror_4() {
         ok(null);
       }
-      im.onerror = fn_6;
+      im.onerror = onerror_4;
       im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(o.svg);
     }
     return new Promise(fn_ok_3);
   }
   PL.kdSheet = kdSheet;
   PL._kdExact = {exactSvg: exactSvg, cloneExact: cloneExact};
-  function fn_code_3(code, text, opts) {
+  function kd_chip(code, text, opts) {
     let KT;
     opts = opts || {};
     KT = window.KDText;
     if (!KT) {
-      return Promise.reject(new Error("Keydown is not here"));
+      return Promise.reject(Error("Keydown is not here"));
     }
     function then_2() {
       let stage;
@@ -1161,7 +1161,7 @@
         function finish() {
           let shiftX, shiftY, mnx, mny, mxx, mxy, sc, name, e;
           if (!parts.length) {
-            throw new Error("That style has nothing to build a chip from");
+            throw Error("That style has nothing to build a chip from");
           }
           shiftX = 0;
           shiftY = 0;
@@ -1201,5 +1201,5 @@
     }
     return KT.ready().then(kdSheet).then(then_2);
   }
-  PL.kdChip = fn_code_3;
+  PL.kdChip = kd_chip;
 })();

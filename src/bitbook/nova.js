@@ -58,7 +58,7 @@ function fn_ghrh() {
     }
   }
   function sfxPlay(name) {
-    let d;
+    let d, t0;
     d = SFX[name];
     if ((!d) || (!sfxOn())) {
       return;
@@ -68,7 +68,7 @@ function fn_ghrh() {
       if (sfxCtx.state === "suspended") {
         sfxCtx.resume();
       }
-      const t0 = sfxCtx.currentTime + 0.01;
+      t0 = sfxCtx.currentTime + 0.01;
       function each_n(n) {
         let o, g;
         o = sfxCtx.createOscillator();
@@ -95,9 +95,9 @@ function fn_ghrh() {
   }
   function silenceOldBeep() {
     try {
-      function fn_2() {
+      function play_aero_click_sound() {
       }
-      window.playAeroClickSound = fn_2;
+      window.playAeroClickSound = play_aero_click_sound;
     } catch (__e3) {
       {
         const e = __e3;
@@ -107,7 +107,7 @@ function fn_ghrh() {
   silenceOldBeep();
   setTimeout(silenceOldBeep, 0);
   setTimeout(silenceOldBeep, 1500);
-  function fn_v(v) {
+  function set_2(v) {
     try {
       localStorage.setItem(SFX_KEY, (v ? "1" : "0"));
     } catch (__e4) {
@@ -119,7 +119,7 @@ function fn_ghrh() {
       sfxPlay("on");
     }
   }
-  window.RadiiSfx = {play: sfxPlay, enabled: sfxOn, set: fn_v};
+  window.RadiiSfx = {play: sfxPlay, enabled: sfxOn, set: set_2};
   function on_click(e) {
     let t, now;
     if (!sfxOn()) {
@@ -241,7 +241,7 @@ function fn_ghrh() {
     m.setAttribute("role", "menu");
     m.style.setProperty("--nv-c", (((((anchor && anchor.closest("[data-nvc]")) ? anchor.closest("[data-nvc]").dataset.nvc : "")) || opts.color) || "var(--nv-primary)"));
     function each_mi(mi) {
-      let b;
+      let g, b;
       if (!mi) {
         return;
       }
@@ -258,7 +258,7 @@ function fn_ghrh() {
         return;
       }
       if (mi.swatches) {
-        const g = el("div", ("nv-sw" + ((mi.cls ? (" " + mi.cls) : ""))));
+        g = el("div", ("nv-sw" + ((mi.cls ? (" " + mi.cls) : ""))));
         if (mi.cols) {
           g.style.gridTemplateColumns = ("repeat(" + mi.cols) + ", 1fr)";
         }
@@ -326,7 +326,7 @@ function fn_ghrh() {
   GLYPH_ICON = {B: "bold", I: "italic", U: "underline", ab: "strike"};
   ICONS.underlineWavy = ["v", "<path d=\"M5 2v8.616C5 14.448 8.004 18 12 18s7-3.553 7-7.385V2M3 21.5c1.5-1.8 3-1.8 4.5 0s3 1.8 4.5 0 3-1.8 4.5 0 3 1.8 4.5 0\"/>"];
   function buildButton(it, into) {
-    let size, b, gi, glyph, lab, car;
+    let size, b, gi, glyph, lab, car, wrap, arrow;
     size = it.big ? "big" : ((it.sm ? "sm" : "ic"));
     b = el("button", (("nv-t nv-" + size) + ((it.cls ? (" " + it.cls) : ""))));
     b.type = "button";
@@ -355,8 +355,8 @@ function fn_ghrh() {
       b.addEventListener("click", on_click_5);
     }
     if (it.menu && it.run) {
-      const wrap = el("span", ("nv-split nv-sp-" + size));
-      const arrow = el("button", "nv-t nv-arrow", ic("chevDown"));
+      wrap = el("span", ("nv-split nv-sp-" + size));
+      arrow = el("button", "nv-t nv-arrow", ic("chevDown"));
       arrow.type = "button";
       arrow.title = ((it.title || itemLabel(it))) + " options";
       function on_click_6(e) {
@@ -520,7 +520,7 @@ function fn_ghrh() {
     return lab;
   }
   function buildGallery(it, into) {
-    let g, list;
+    let g, list, more;
     g = el("div", ("nv-gallery" + ((it.cls ? (" " + it.cls) : ""))));
     list = el("div", "nv-gal-list");
     g.appendChild(list);
@@ -545,7 +545,7 @@ function fn_ghrh() {
     }
     render();
     if (it.menu) {
-      const more = el("button", "nv-t nv-ic", ic("more"));
+      more = el("button", "nv-t nv-ic", ic("more"));
       more.type = "button";
       more.title = "More";
       function on_click_10(e) {
@@ -559,6 +559,7 @@ function fn_ghrh() {
     return g;
   }
   function buildItem(it, into) {
+    let c;
     if ((!it) || it.sep) {
       return null;
     }
@@ -602,7 +603,7 @@ function fn_ghrh() {
       return buildGallery(it, into);
     }
     if (it.custom) {
-      const c = el("div", "nv-custom");
+      c = el("div", "nv-custom");
       try {
         it.custom(c);
       } catch (__e8) {
@@ -631,11 +632,11 @@ function fn_ghrh() {
   }
   function syncControls(list) {
     function each_c(c) {
-      let it;
+      let it, d, op, t, col, bar, sp, want;
       it = c.it;
       try {
         if (it.disabled) {
-          const d = !(!it.disabled());
+          d = !(!it.disabled());
           if (c.el.disabled !== d) {
             c.el.disabled = d;
           }
@@ -648,7 +649,7 @@ function fn_ghrh() {
                 return o.value === String(v);
               }
               if (![].some.call(c.el.options, call_fn_o)) {
-                const op = el("option");
+                op = el("option");
                 op.value = v;
                 op.textContent = v;
                 c.el.appendChild(op);
@@ -659,7 +660,7 @@ function fn_ghrh() {
         } else if (c.kind === "number") {
           if ((document.activeElement !== c.el) && it.get) {
             const v = it.get();
-            const t = (v == null) ? "" : String((Math.round((Number(v) * 100)) / 100));
+            t = (v == null) ? "" : String((Math.round((Number(v) * 100)) / 100));
             if (c.el.value !== t) {
               c.el.value = t;
             }
@@ -683,15 +684,15 @@ function fn_ghrh() {
             c.el.classList.toggle("on", (!(!it.checked())));
           }
           if (it.bar) {
-            const col = it.bar();
-            const bar = c.el.querySelector(".nv-cbar");
+            col = it.bar();
+            bar = c.el.querySelector(".nv-cbar");
             if (bar) {
               bar.style.background = col || "transparent";
             }
           }
           if (((typeof it.label) === "function") && ((it.big || it.sm))) {
-            const sp = c.el.querySelector(".nv-lab");
-            const want = esc(itemLabel(it)).replace(/\n/g, "<br>");
+            sp = c.el.querySelector(".nv-lab");
+            want = esc(itemLabel(it)).replace(/\n/g, "<br>");
             if (sp && (sp.innerHTML !== want)) {
               sp.innerHTML = want;
             }
@@ -706,7 +707,7 @@ function fn_ghrh() {
     list.forEach(each_c);
   }
   function sync() {
-    let dn, parts, html, pb, nb, nv0;
+    let dn, t, parts, html, pb, nb, nv0;
     if (twOn && cfg) {
       syncControls(twControls);
       twFoot();
@@ -718,10 +719,10 @@ function fn_ghrh() {
     syncControls(controls);
     syncControls(panelControls);
     function each_t_2(t) {
-      let b;
+      let b, vis;
       b = nodes.dockBtns && nodes.dockBtns[t.id];
       if (b && t.contextual) {
-        const vis = t.visible ? (!(!t.visible())) : true;
+        vis = t.visible ? (!(!t.visible())) : true;
         if (b.hidden === vis) {
           b.hidden = !vis;
           if ((!vis) && (panelTab === t.id)) {
@@ -733,7 +734,7 @@ function fn_ghrh() {
     cfg.tabs.forEach(each_t_2);
     dn = nodes.docname;
     if (dn && (document.activeElement !== dn)) {
-      const t = OS.title() || "Untitled";
+      t = OS.title() || "Untitled";
       if (dn.value !== t) {
         dn.value = t;
       }
@@ -893,10 +894,10 @@ function fn_ghrh() {
     cfg.tabs.forEach(each_t_3);
     function each_l(l) {
       if (l.id !== "nova") {
-        function fn_3() {
+        function run_2() {
           OS.setLayout(l.id);
         }
-        out.push({label: l.label, icon: "layout", where: "Layout", it: {run: fn_3}, c: "var(--nv-primary)"});
+        out.push({label: l.label, icon: "layout", where: "Layout", it: {run: run_2}, c: "var(--nv-primary)"});
       }
     }
     layoutChoices().forEach(each_l);
@@ -947,11 +948,11 @@ function fn_ghrh() {
       hits.forEach(each_h);
     }
     function search() {
-      let q, list;
+      let q, list, terms;
       q = inp.value.trim().toLowerCase();
       list = index;
       if (q) {
-        const terms = q.split(/\s+/);
+        terms = q.split(/\s+/);
         function map_c(c) {
           let l;
           l = c.label.toLowerCase();
@@ -985,7 +986,7 @@ function fn_ghrh() {
       draw();
     }
     function go(i) {
-      let h;
+      let h, sec;
       h = hits[i];
       if (!h) {
         return;
@@ -995,7 +996,7 @@ function fn_ghrh() {
         function find_t_2(t) {
           return meta(t).name === h.where;
         }
-        const sec = cfg.tabs.find(find_t_2);
+        sec = cfg.tabs.find(find_t_2);
         if (sec) {
           openPanel(sec.id);
         }
@@ -1010,6 +1011,7 @@ function fn_ghrh() {
     }
     inp.addEventListener("input", search);
     function on_keydown_3(e) {
+      let k;
       if (e.key === "Escape") {
         e.preventDefault();
         closePalette();
@@ -1020,7 +1022,7 @@ function fn_ghrh() {
         }
         idx = (((idx + (((e.key === "ArrowDown") ? 1 : (-1)))) + hits.length)) % hits.length;
         draw();
-        const k = res.querySelector(".kb");
+        k = res.querySelector(".kb");
         if (k) {
           k.scrollIntoView({block: "nearest"});
         }
@@ -1161,7 +1163,7 @@ function fn_ghrh() {
     return b;
   }
   function build() {
-    let dock, logo, main, end, file, lay, theme, set, bar, dn, saved, left, search, right, share, paneItem, navView, cap, panel, st, vbox, viewIcons;
+    let dock, logo, main, end, file, lay, theme, set, bar, dn, saved, left, search, right, share, paneItem, pb, navView, nb, cap, panel, st, vbox, viewIcons, z, zb, mk, lab;
     nodes.dockBtns = {};
     dock = el("nav", "nv nv-dock");
     dock.id = "nv-dock";
@@ -1203,10 +1205,10 @@ function fn_ghrh() {
       let cur;
       cur = OS.layout();
       function map_l(l) {
-        function fn_4() {
+        function run_3() {
           OS.setLayout(l.id);
         }
-        return {label: l.name, icon: ((l.id === "nova") ? "sparkle" : (((l.id === "classic") ? "pen" : "layout"))), checked: (cur === l.id), run: fn_4};
+        return {label: l.name, icon: ((l.id === "nova") ? "sparkle" : (((l.id === "classic") ? "pen" : "layout"))), checked: (cur === l.id), run: run_3};
       }
       openPop(lay, [{header: "Layout"}, ...layoutChoices().map(map_l)], {side: "right"});
       e.stopPropagation();
@@ -1217,11 +1219,11 @@ function fn_ghrh() {
     theme.classList.add("nv-theme-btn");
     function on_click_16(e) {
       function map_t(t) {
-        function fn_5() {
+        function run_4() {
           setTheme(t[0]);
           theme.querySelector("svg").outerHTML = ic((document.body.classList.contains("nv-dark") ? "sun" : "moon"));
         }
-        return {label: t[1], icon: t[2], checked: (themeNow() === t[0]), run: fn_5};
+        return {label: t[1], icon: t[2], checked: (themeNow() === t[0]), run: run_4};
       }
       openPop(theme, [{header: "Theme"}].concat(THEMES.map(map_t)), {side: "right"});
       e.stopPropagation();
@@ -1318,7 +1320,7 @@ function fn_ghrh() {
       function mk_bar_fn_e_2(e) {
         run(paneItem, e);
       }
-      const pb = mkBar("brush", "Format pane", mk_bar_fn_e_2);
+      pb = mkBar("brush", "Format pane", mk_bar_fn_e_2);
       pb._it = paneItem;
       nodes.paneBtn = pb;
       right.appendChild(pb);
@@ -1331,7 +1333,7 @@ function fn_ghrh() {
       function mk_bar_fn_e_3(e) {
         run(navView, e);
       }
-      const nb = mkBar("panelRight", (navView.title || "Navigation"), mk_bar_fn_e_3);
+      nb = mkBar("panelRight", (navView.title || "Navigation"), mk_bar_fn_e_3);
       nodes.navBtn = nb;
       right.appendChild(nb);
     }
@@ -1378,8 +1380,8 @@ function fn_ghrh() {
     }
     ((cfg.views || [])).forEach(each_v_2);
     if (cfg.zoom) {
-      const z = cfg.zoom;
-      const zb = st.querySelector(".nv-zoom");
+      z = cfg.zoom;
+      zb = st.querySelector(".nv-zoom");
       function fn_t(t, d, title) {
         let b;
         b = el("button", "nv-t nv-ic nv-zb", ic(d));
@@ -1394,8 +1396,8 @@ function fn_ghrh() {
         b.addEventListener("click", on_click_21);
         return b;
       }
-      const mk = fn_t;
-      const lab = el("button", "nv-zlab", "100%");
+      mk = fn_t;
+      lab = el("button", "nv-zlab", "100%");
       lab.type = "button";
       lab.title = "Back to 100%";
       function on_click_22() {
@@ -1685,13 +1687,13 @@ function fn_ghrh() {
       grid.appendChild(e);
     }
     extras.forEach(each_e);
-    function fn_6() {
+    function _restore_2() {
       function each_s(s) {
         s.parent.insertBefore(s.e, ((s.next && (s.next.parentNode === s.parent)) ? s.next : null));
       }
       spots.slice().reverse().forEach(each_s);
     }
-    m._restore = fn_6;
+    m._restore = _restore_2;
     m._anchor = anchor;
     document.body.appendChild(m);
     r = anchor.getBoundingClientRect();
@@ -1903,15 +1905,15 @@ function fn_ghrh() {
       let cur;
       cur = OS.layout();
       function map_l_2(l) {
-        function fn_7() {
+        function run_5() {
           OS.setLayout(l.id);
         }
-        return {label: l.name, icon: ((l.id === "nova") ? "sparkle" : (((l.id === "classic") ? "pen" : "layout"))), checked: (cur === l.id), run: fn_7};
+        return {label: l.name, icon: ((l.id === "nova") ? "sparkle" : (((l.id === "classic") ? "pen" : "layout"))), checked: (cur === l.id), run: run_5};
       }
-      function fn_8() {
+      function run_6() {
         OS.openBackstage("settings");
       }
-      openPop(more, [{header: "Layout"}].concat(layoutChoices().map(map_l_2)).concat([{sep: true}, {label: "Settings", icon: "gear", run: fn_8}]), {side: "bottom"});
+      openPop(more, [{header: "Layout"}].concat(layoutChoices().map(map_l_2)).concat([{sep: true}, {label: "Settings", icon: "gear", run: run_6}]), {side: "bottom"});
       e.stopPropagation();
     }
     more.addEventListener("click", on_click_26);
@@ -1927,7 +1929,7 @@ function fn_ghrh() {
     document.body.appendChild(pill);
     document.body.appendChild(tw.tray);
     document.body.appendChild(tw.foot);
-    function fn_e(e) {
+    function outside_2(e) {
       if ((!twTab) && (!twHost)) {
         return;
       }
@@ -1936,8 +1938,8 @@ function fn_ghrh() {
       }
       twCloseTray();
     }
-    tw.outside = fn_e;
-    function fn_e_2(e) {
+    tw.outside = outside_2;
+    function esc_2(e) {
       if (e.key === "Escape") {
         if (twHost) {
           twCloseHost();
@@ -1946,7 +1948,7 @@ function fn_ghrh() {
         }
       }
     }
-    tw.esc = fn_e_2;
+    tw.esc = esc_2;
     document.addEventListener("mousedown", tw.outside, true);
     document.addEventListener("keydown", tw.esc);
     document.body.classList.add("tw-on");
@@ -2063,7 +2065,7 @@ function fn_ghrh() {
   }
   document.addEventListener("input", on_input, true);
   origFlash = OS.flashSaved;
-  function fn_t_2(t) {
+  function flash_saved(t) {
     try {
       origFlash.apply(this, arguments);
     } catch (__e21) {
@@ -2078,9 +2080,9 @@ function fn_ghrh() {
       nodes.saved.classList.add("blip");
     }
   }
-  OS.flashSaved = fn_t_2;
+  OS.flashSaved = flash_saved;
   origSync = OS.sync;
-  function fn_9() {
+  function sync_2() {
     try {
       origSync.apply(this, arguments);
     } catch (__e22) {
@@ -2090,15 +2092,15 @@ function fn_ghrh() {
     }
     queueSync();
   }
-  OS.sync = fn_9;
+  OS.sync = sync_2;
   function on_resize() {
     closePop();
   }
   window.addEventListener("resize", on_resize);
-  function fn_10() {
+  function is_on() {
     return on;
   }
-  window.WriteoutNova = {openPalette: openPalette, enter: enter, leave: leave, open: openPanel, isOn: fn_10};
+  window.WriteoutNova = {openPalette: openPalette, enter: enter, leave: leave, open: openPanel, isOn: is_on};
   if (document.readyState !== "loading") {
     function later_4() {
       if ((OS.isNova && OS.isNova()) && (!document.body.classList.contains("os-tw"))) {

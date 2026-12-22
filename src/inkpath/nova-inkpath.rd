@@ -1,5 +1,4 @@
-# radix: js
-use strict
+# radix: js strict
 # ========================================================
 # INKPATH NOVA: the Nova layout for the vector editor.
 # Its own DOM and CSS (nova-inkpath.css), driven by Inkpath's own tools and commands, so nothing is reimplemented:
@@ -56,6 +55,7 @@ def fn_eice():
         c.setAttribute("aria-hidden", "true")
         return c.outerHTML
     # ---------- the commands (all of them are Inkpath's own functions) ----------
+    @function
     def call(name):
         a = Array.prototype.slice.call(arguments, 1)
         def fn_ev(ev):
@@ -72,29 +72,29 @@ def fn_eice():
     def sections():
         def T(id, label):
             return {"id": "tool-" + id, "label": label, "icon": toolIc(id), "tool": id, "run": tool(id)}
-        def fn_ev_2(ev):
+        def run_2(ev):
             f = g("toggleFxWindow")
             if typeof(f) == "function":
                 f(ev)
-        def fn_3():
+        def run_3():
             if window.inkpathAnim:
                 window.inkpathAnim.toggle()
-        def fn_4():
+        def run_4():
             if window.RadiiDocs:
                 window.RadiiDocs.openDialog()
-        def fn_5():
+        def run_5():
             f = document.getElementById("file-kv")
             if f:
                 f.click()
-        def fn_6():
+        def run_6():
             f = document.getElementById("file-svg")
             if f:
                 f.click()
-        def fn_7():
+        def run_7():
             f = g("openCssToSvg") or window.openCssToSvg
             if typeof(f) == "function":
                 f()
-        return {"shapes": {"title": "Shapes", "icon": "shapes", "groups": [{"name": "Draw a shape", "items": [T("rect", "Rectangle"), T("circle", "Circle"), T("ellipse", "Ellipse"), T("triangle", "Triangle"), T("polygon", "Star / Polygon"), T("line", "Line")]}]}, "tools": {"title": "More tools", "icon": "wand", "groups": [{"name": "Tools", "items": [T("gradient", "Gradient"), T("eyedropper", "Eyedropper"), T("eraser", "Eraser"), T("zoom", "Zoom / Focus")]}]}, "arrange": {"title": "Shape tools", "icon": "layout", "groups": [{"name": "Edit", "items": [{"id": "undo", "label": "Undo", "icon": ic("undo"), "run": call("undo")}, {"id": "redo", "label": "Redo", "icon": ic("redo"), "run": call("redo")}, {"id": "duplicate", "label": "Duplicate", "icon": ic("duplicate"), "run": call("duplicateSelected"), "sel": True}, {"id": "delete", "label": "Delete", "icon": ic("trash"), "run": call("deleteSelectedObject"), "sel": True}, {"id": "topath", "label": "Convert to Path", "icon": ic("pen"), "run": call("convertToPathMenu"), "sel": True}]}, {"name": "Boolean", "items": [{"id": "union", "label": "Union", "icon": ic("plus"), "run": call("doBooleanOp", "union"), "sel": True}, {"id": "subtract", "label": "Subtract", "icon": ic("minus"), "run": call("doBooleanOp", "subtract"), "sel": True}, {"id": "intersect", "label": "Intersect", "icon": ic("cube"), "run": call("doBooleanOp", "intersect"), "sel": True}, {"id": "exclude", "label": "Exclude", "icon": ic("x"), "run": call("doBooleanOp", "exclude"), "sel": True}]}, {"name": "Clip and mask", "items": [{"id": "clip", "label": "Clip", "icon": ic("capsule"), "run": call("doClip"), "sel": True}, {"id": "mask", "label": "Mask", "icon": ic("eye"), "run": call("doMask"), "sel": True}, {"id": "release", "label": "Release", "icon": ic("reset"), "run": call("releaseOp"), "sel": True}]}, {"name": "Stacking order", "items": [{"id": "front", "label": "To Front", "icon": ic("bringFront"), "run": call("moveLayer", "top"), "sel": True}, {"id": "up", "label": "Forward", "icon": ic("arrowUp"), "run": call("moveLayer", "up"), "sel": True}, {"id": "down", "label": "Backward", "icon": ic("arrowDown"), "run": call("moveLayer", "down"), "sel": True}, {"id": "back", "label": "To Back", "icon": ic("background"), "run": call("moveLayer", "bottom"), "sel": True}]}]}, "effects": {"title": "Effects", "icon": "effects", "groups": [{"name": "Look and motion", "items": [{"id": "filters", "label": "Filters Studio", "icon": ic("droplets"), "run": fn_ev_2}, {"id": "animate", "label": "Animate", "icon": ic("play"), "run": fn_3}]}]}, "file": {"title": "File", "icon": "file", "groups": [{"name": "Drawings", "items": [{"id": "docs", "label": "Documents", "icon": ic("folder"), "run": fn_4}, {"id": "clear", "label": "Clear Canvas", "icon": ic("trash"), "run": call("clearCanvas")}]}, {"name": "Import", "items": [{"id": "impkv", "label": "Import .KV", "icon": ic("import"), "run": fn_5}, {"id": "impsvg", "label": "Import SVG", "icon": ic("import"), "run": fn_6}, {"id": "css", "label": "CSS to SVG", "icon": ic("css"), "run": fn_7}]}, {"name": "Export", "items": [{"id": "expsvg", "label": "Export SVG", "icon": ic("export"), "run": call("exportSVG")}, {"id": "exppng", "label": "Export PNG", "icon": ic("image"), "run": call("exportPNG")}, {"id": "expkv", "label": "Export .KV", "icon": ic("save"), "run": call("exportKV")}]}]}}
+        return {"shapes": {"title": "Shapes", "icon": "shapes", "groups": [{"name": "Draw a shape", "items": [T("rect", "Rectangle"), T("circle", "Circle"), T("ellipse", "Ellipse"), T("triangle", "Triangle"), T("polygon", "Star / Polygon"), T("line", "Line")]}]}, "tools": {"title": "More tools", "icon": "wand", "groups": [{"name": "Tools", "items": [T("gradient", "Gradient"), T("eyedropper", "Eyedropper"), T("eraser", "Eraser"), T("zoom", "Zoom / Focus")]}]}, "arrange": {"title": "Shape tools", "icon": "layout", "groups": [{"name": "Edit", "items": [{"id": "undo", "label": "Undo", "icon": ic("undo"), "run": call("undo")}, {"id": "redo", "label": "Redo", "icon": ic("redo"), "run": call("redo")}, {"id": "duplicate", "label": "Duplicate", "icon": ic("duplicate"), "run": call("duplicateSelected"), "sel": True}, {"id": "delete", "label": "Delete", "icon": ic("trash"), "run": call("deleteSelectedObject"), "sel": True}, {"id": "topath", "label": "Convert to Path", "icon": ic("pen"), "run": call("convertToPathMenu"), "sel": True}]}, {"name": "Boolean", "items": [{"id": "union", "label": "Union", "icon": ic("plus"), "run": call("doBooleanOp", "union"), "sel": True}, {"id": "subtract", "label": "Subtract", "icon": ic("minus"), "run": call("doBooleanOp", "subtract"), "sel": True}, {"id": "intersect", "label": "Intersect", "icon": ic("cube"), "run": call("doBooleanOp", "intersect"), "sel": True}, {"id": "exclude", "label": "Exclude", "icon": ic("x"), "run": call("doBooleanOp", "exclude"), "sel": True}]}, {"name": "Clip and mask", "items": [{"id": "clip", "label": "Clip", "icon": ic("capsule"), "run": call("doClip"), "sel": True}, {"id": "mask", "label": "Mask", "icon": ic("eye"), "run": call("doMask"), "sel": True}, {"id": "release", "label": "Release", "icon": ic("reset"), "run": call("releaseOp"), "sel": True}]}, {"name": "Stacking order", "items": [{"id": "front", "label": "To Front", "icon": ic("bringFront"), "run": call("moveLayer", "top"), "sel": True}, {"id": "up", "label": "Forward", "icon": ic("arrowUp"), "run": call("moveLayer", "up"), "sel": True}, {"id": "down", "label": "Backward", "icon": ic("arrowDown"), "run": call("moveLayer", "down"), "sel": True}, {"id": "back", "label": "To Back", "icon": ic("background"), "run": call("moveLayer", "bottom"), "sel": True}]}]}, "effects": {"title": "Effects", "icon": "effects", "groups": [{"name": "Look and motion", "items": [{"id": "filters", "label": "Filters Studio", "icon": ic("droplets"), "run": run_2}, {"id": "animate", "label": "Animate", "icon": ic("play"), "run": run_3}]}]}, "file": {"title": "File", "icon": "file", "groups": [{"name": "Drawings", "items": [{"id": "docs", "label": "Documents", "icon": ic("folder"), "run": run_4}, {"id": "clear", "label": "Clear Canvas", "icon": ic("trash"), "run": call("clearCanvas")}]}, {"name": "Import", "items": [{"id": "impkv", "label": "Import .KV", "icon": ic("import"), "run": run_5}, {"id": "impsvg", "label": "Import SVG", "icon": ic("import"), "run": run_6}, {"id": "css", "label": "CSS to SVG", "icon": ic("css"), "run": run_7}]}, {"name": "Export", "items": [{"id": "expsvg", "label": "Export SVG", "icon": ic("export"), "run": call("exportSVG")}, {"id": "exppng", "label": "Export PNG", "icon": ic("image"), "run": call("exportPNG")}, {"id": "expkv", "label": "Export .KV", "icon": ic("save"), "run": call("exportKV")}]}]}}
     # ---------- the flyout panel ----------
     flyEl = None
     flyKey = ""
@@ -173,9 +173,9 @@ def fn_eice():
             out.push({"label": t[1], "where": "Tools", "icon": toolIc(t[0]), "run": tool(t[0])})
         [["select", "Select"], ["node", "Edit Nodes"], ["bezier", "Bezier Pen"], ["text", "Text"]].forEach(each_t)
         out.push({"label": "Dark or light Nova", "where": "Layout", "icon": ic("moon"), "run": toggleDark})
-        def fn_8():
+        def run_8():
             setLayout("classic")
-        out.push({"label": "Back to the classic layout", "where": "Layout", "icon": ic("layout"), "run": fn_8})
+        out.push({"label": "Back to the classic layout", "where": "Layout", "icon": ic("layout"), "run": run_8})
         out.push({"label": "Show or hide the Inspector", "where": "Layout", "icon": ic("panelRight"), "run": toggleInspector})
         return out
     def openPalette():
@@ -273,7 +273,7 @@ def fn_eice():
         def all_o(o):
             return o[typeProp] == "none" or o[prop] == "none"
         if objs.every(all_o):
-            const f = g("setFillType" if prop == "fill" else "setStrokeType")
+            f = g("setFillType" if prop == "fill" else "setStrokeType")
             if typeof(f) == "function":
                 f("color")
         keepA = alphaOf(objs[0][prop])
@@ -498,12 +498,12 @@ def fn_eice():
     def zoomBy(f):
         global zoomLevel
         try:
-            const rect = svg.getBoundingClientRect()
-            const mx = rect.width / 2
-            const my = rect.height / 2
-            const wx = (mx - panOffset.x) / zoomLevel
-            const wy = (my - panOffset.y) / zoomLevel
-            const nz = 1 if f == 0 else Math.max(0.2, Math.min(5, zoomLevel * f))
+            rect = svg.getBoundingClientRect()
+            mx = rect.width / 2
+            my = rect.height / 2
+            wx = (mx - panOffset.x) / zoomLevel
+            wy = (my - panOffset.y) / zoomLevel
+            nz = 1 if f == 0 else Math.max(0.2, Math.min(5, zoomLevel * f))
             if f == 0:
                 panOffset.x = 0
                 panOffset.y = 0
@@ -594,7 +594,7 @@ def fn_eice():
         if nodes.inspBtn:
             nodes.inspBtn.classList.toggle("on", open)
         try:
-            window.dispatchEvent(new Event("resize"))
+            window.dispatchEvent(Event("resize"))
         except Exception as e:
             pass
     def currentLayout():
@@ -630,7 +630,7 @@ def fn_eice():
             sync(False)
         timer = setInterval(every_2, 180)
         try:
-            window.dispatchEvent(new Event("resize"))
+            window.dispatchEvent(Event("resize"))
         except Exception as e:
             pass
     def leave():
@@ -645,7 +645,7 @@ def fn_eice():
         root = None
         document.body.classList.remove("ik-nova", "ik-dark", "ik-insp")
         try:
-            window.dispatchEvent(new Event("resize"))
+            window.dispatchEvent(Event("resize"))
         except Exception as e:
             pass
     def apply():
@@ -693,7 +693,7 @@ def fn_eice():
         if not on or not nodes.xy or not e.target.closest or not e.target.closest("#viewport"):
             return
         try:
-            const p = getMousePos(e)
+            p = getMousePos(e)
             nodes.xy.textContent = "x " + Math.round(p.x) + " · y " + Math.round(p.y)
         except Exception as err:
             pass
@@ -703,9 +703,9 @@ def fn_eice():
             # stay: only a fresh load picks the classic layout on phones
             pass
     window.addEventListener("resize", on_resize)
-    def fn_9():
+    def is_on():
         return on
-    window.InkpathNova = {"enter": apply, "setLayout": setLayout, "openPalette": openPalette, "layout": currentLayout, "isOn": fn_9}
+    window.InkpathNova = {"enter": apply, "setLayout": setLayout, "openPalette": openPalette, "layout": currentLayout, "isOn": is_on}
     if document.readyState == "loading":
         document.addEventListener("DOMContentLoaded", apply)
     else:

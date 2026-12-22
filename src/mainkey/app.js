@@ -24,15 +24,16 @@ function persist() {
   }
 }
 function restore() {
+  let raw, doc;
   try {
     if ((typeof localStorage) === "undefined") {
       return;
     }
-    const raw = localStorage.getItem(STORAGE_KEY);
+    raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       return;
     }
-    const doc = JSON.parse(raw);
+    doc = JSON.parse(raw);
     if ((doc && Array.isArray(doc.fields)) && Array.isArray(doc.records)) {
       if (doc.fields.length > 0) {
         fields = doc.fields;
@@ -52,12 +53,21 @@ function setViewMode(mode) {
   render();
 }
 function getFilteredSorted() {
-  let query, filtered;
+  let query, filtered, sortKey, numeric;
   query = document.getElementById("search-input").value.toLowerCase();
-  filtered = records.filter((r) => Object.values(r).some((val) => String(val).toLowerCase().includes(query)));
+  function keep_r(r) {
+    function any_val(val) {
+      return String(val).toLowerCase().includes(query);
+    }
+    return Object.values(r).some(any_val);
+  }
+  filtered = records.filter(keep_r);
   if (sortField) {
-    const sortKey = sortField;
-    const numeric = fields.find((f) => (f.id === sortKey))?.type === "number";
+    sortKey = sortField;
+    function find_f(f) {
+      return f.id === sortKey;
+    }
+    numeric = fields.find(find_f)?.type === "number";
     function compare_a(a, b) {
       let av, bv;
       av = a[sortKey];
@@ -104,7 +114,10 @@ function renderStatsBar(data) {
   if (!bar) {
     return;
   }
-  numericFields = fields.filter((f) => (f.type === "number"));
+  function keep_f(f) {
+    return f.type === "number";
+  }
+  numericFields = fields.filter(keep_f);
   if (data.length === 0) {
     bar.innerText = "No records to summarize! Add one to get started!";
     return;
@@ -112,11 +125,20 @@ function renderStatsBar(data) {
   parts = [`${data.length} shown`];
   function each_f(f) {
     let vals, sum, avg;
-    vals = data.map((r) => Number(r[f.id])).filter((v) => (!isNaN(v)));
+    function map_r(r) {
+      return Number(r[f.id]);
+    }
+    function keep_v(v) {
+      return !isNaN(v);
+    }
+    vals = data.map(map_r).filter(keep_v);
     if (vals.length === 0) {
       return;
     }
-    sum = vals.reduce((a, b) => (a + b), 0);
+    function reduce_a(a, b) {
+      return a + b;
+    }
+    sum = vals.reduce(reduce_a, 0);
     avg = sum / vals.length;
     parts.push(`${f.name}: sum ${sum} / avg ${(Math.round((avg * 100)) / 100)}`);
   }
@@ -128,7 +150,10 @@ function renderStatsBar(data) {
     statuses[s] = ((statuses[s] || 0)) + 1;
   }
   data.forEach(each_r);
-  topStatus = Object.entries(statuses).sort((a, b) => (b[1] - a[1]))[0];
+  function compare_a_2(a, b) {
+    return b[1] - a[1];
+  }
+  topStatus = Object.entries(statuses).sort(compare_a_2)[0];
   if (topStatus) {
     parts.push(`top status: ${topStatus[0]} (${topStatus[1]})`);
   }
@@ -140,31 +165,52 @@ function renderStatsMedians(bar, data, numericFields) {
   if ((typeof RadiiStats) === "undefined") {
     return;
   }
-  jobs = numericFields.map((f) => ({name: f.name, vals: data.map((r) => Number(r[f.id])).filter((v) => (!isNaN(v)))})).filter((j) => (j.vals.length > 0));
+  function map_f(f) {
+    function map_r_2(r) {
+      return Number(r[f.id]);
+    }
+    function keep_v_2(v) {
+      return !isNaN(v);
+    }
+    return {name: f.name, vals: data.map(map_r_2).filter(keep_v_2)};
+  }
+  function keep_j(j) {
+    return j.vals.length > 0;
+  }
+  jobs = numericFields.map(map_f).filter(keep_j);
   if (jobs.length === 0) {
     return;
   }
   bar.innerHTML += "  •  <span id=\"stats-meds\"></span>";
   el = document.getElementById("stats-meds");
   if (el) {
-    el.textContent = "medians: " + jobs.map((j) => `${j.name} ${(Math.round((RadiiStats.summary(j.vals).median * 100)) / 100)}`).join(" / ");
+    function map_j(j) {
+      return `${j.name} ${(Math.round((RadiiStats.summary(j.vals).median * 100)) / 100)}`;
+    }
+    el.textContent = "medians: " + jobs.map(map_j).join(" / ");
   }
 }
 function renderTable(data) {
   let headerRow, tbody;
   headerRow = document.getElementById("table-header-row");
   tbody = document.getElementById("table-body");
-  function map_f(f) {
+  function map_f_2(f) {
     let arrow;
     arrow = (sortField === f.id) ? (((sortDir === 1) ? " ▲" : " ▼")) : "";
     return `<th class="sortable-th" onclick="sortBy('${escapeHtml(f.id)}')" title="Click to sort!">${escapeHtml(f.name)}${arrow}</th>`;
   }
-  headerRow.innerHTML = fields.map(map_f).join("") + "<th>Actions</th>";
+  headerRow.innerHTML = fields.map(map_f_2).join("") + "<th>Actions</th>";
   if (data.length === 0) {
     tbody.innerHTML = `<tr><td colspan="${(fields.length + 1)}" style="text-align:center; padding:20px; color:#64748b;">No matching records! Try a different search!</td></tr>`;
     return;
   }
-  tbody.innerHTML = data.map((rec) => ((((((((("\n        <tr>\n            " + String(fields.map((f) => ((("<td>" + String(escapeHtml(((rec[f.id] !== undefined) ? rec[f.id] : "")))) + "</td>"))).join(""))) + "\n            <td class=\"row-actions\">\n                <button onclick=\"editRecord(") + String(rec.id)) + ")\" title=\"Edit!\" style=\"cursor:pointer; background:none; border:none;\">✏️</button>\n                <button onclick=\"duplicateRecord(") + String(rec.id)) + ")\" title=\"Duplicate!\" style=\"cursor:pointer; background:none; border:none;\">📋</button>\n                <button onclick=\"deleteRecord(") + String(rec.id)) + ")\" title=\"Delete!\" style=\"cursor:pointer; background:none; border:none;\">🗑️</button>\n            </td>\n        </tr>\n    "))).join("");
+  function map_rec(rec) {
+    function map_f_3(f) {
+      return (("<td>" + String(escapeHtml(((rec[f.id] !== undefined) ? rec[f.id] : "")))) + "</td>");
+    }
+    return (((((((("\n        <tr>\n            " + String(fields.map(map_f_3).join(""))) + "\n            <td class=\"row-actions\">\n                <button onclick=\"editRecord(") + String(rec.id)) + ")\" title=\"Edit!\" style=\"cursor:pointer; background:none; border:none;\">✏️</button>\n                <button onclick=\"duplicateRecord(") + String(rec.id)) + ")\" title=\"Duplicate!\" style=\"cursor:pointer; background:none; border:none;\">📋</button>\n                <button onclick=\"deleteRecord(") + String(rec.id)) + ")\" title=\"Delete!\" style=\"cursor:pointer; background:none; border:none;\">🗑️</button>\n            </td>\n        </tr>\n    ");
+  }
+  tbody.innerHTML = data.map(map_rec).join("");
 }
 function renderCards(data) {
   let container;
@@ -173,14 +219,26 @@ function renderCards(data) {
     container.innerHTML = "<div style=\"padding:20px; color:#64748b;\">No matching records! Try a different search!</div>";
     return;
   }
-  container.innerHTML = data.map((rec) => ((((((((((((("\n        <div class=\"aero-card\" onclick=\"editRecord(" + String(rec.id)) + ")\">\n            <span class=\"status-badge\">") + String(escapeHtml((rec.status || "General")))) + "</span>\n            <div style=\"font-size:14px; font-weight:bold;\">") + String(escapeHtml((rec.title || "Untitled")))) + "</div>\n            ") + String(fields.filter((f) => ((f.id !== "title") && (f.id !== "status"))).map((f) => ((((("\n                <div style=\"font-size:11px; color:#64748b;\">\n                    <strong>" + String(escapeHtml(f.name))) + ":</strong> ") + String(escapeHtml(((rec[f.id] !== undefined) ? rec[f.id] : "")))) + "\n                </div>\n            "))).join(""))) + "\n            <div class=\"card-actions\" onclick=\"event.stopPropagation()\">\n                <button onclick=\"duplicateRecord(") + String(rec.id)) + ")\" title=\"Duplicate!\">📋 Duplicate</button>\n                <button onclick=\"deleteRecord(") + String(rec.id)) + ")\" title=\"Delete!\">🗑️ Delete</button>\n            </div>\n        </div>\n    "))).join("");
+  function map_rec_2(rec) {
+    function keep_f_2(f) {
+      return (f.id !== "title") && (f.id !== "status");
+    }
+    function map_f_4(f) {
+      return (((("\n                <div style=\"font-size:11px; color:#64748b;\">\n                    <strong>" + String(escapeHtml(f.name))) + ":</strong> ") + String(escapeHtml(((rec[f.id] !== undefined) ? rec[f.id] : "")))) + "\n                </div>\n            ");
+    }
+    return (((((((((((("\n        <div class=\"aero-card\" onclick=\"editRecord(" + String(rec.id)) + ")\">\n            <span class=\"status-badge\">") + String(escapeHtml((rec.status || "General")))) + "</span>\n            <div style=\"font-size:14px; font-weight:bold;\">") + String(escapeHtml((rec.title || "Untitled")))) + "</div>\n            ") + String(fields.filter(keep_f_2).map(map_f_4).join(""))) + "\n            <div class=\"card-actions\" onclick=\"event.stopPropagation()\">\n                <button onclick=\"duplicateRecord(") + String(rec.id)) + ")\" title=\"Duplicate!\">📋 Duplicate</button>\n                <button onclick=\"deleteRecord(") + String(rec.id)) + ")\" title=\"Delete!\">🗑️ Delete</button>\n            </div>\n        </div>\n    ");
+  }
+  container.innerHTML = data.map(map_rec_2).join("");
 }
 function openRecordModal(rec = null) {
   let form;
   editingRecordId = rec ? rec.id : null;
   document.getElementById("modal-title-text").innerText = rec ? "Edit Record" : "Add Record";
   form = document.getElementById("record-form-fields");
-  form.innerHTML = fields.map((f) => ((((((((("\n        <div class=\"control-group\">\n            <label>" + String(escapeHtml(f.name))) + "</label>\n            <input type=\"") + String(((f.type === "number") ? "number" : "text"))) + "\" id=\"field-input-") + String(escapeHtml(f.id))) + "\" value=\"") + String(escapeHtml(((rec && (rec[f.id] !== undefined)) ? rec[f.id] : "")))) + "\">\n        </div>\n    "))).join("");
+  function map_f_5(f) {
+    return (((((((("\n        <div class=\"control-group\">\n            <label>" + String(escapeHtml(f.name))) + "</label>\n            <input type=\"") + String(((f.type === "number") ? "number" : "text"))) + "\" id=\"field-input-") + String(escapeHtml(f.id))) + "\" value=\"") + String(escapeHtml(((rec && (rec[f.id] !== undefined)) ? rec[f.id] : "")))) + "\">\n        </div>\n    ");
+  }
+  form.innerHTML = fields.map(map_f_5).join("");
   document.getElementById("record-modal").style.display = "flex";
 }
 function closeRecordModal() {
@@ -188,7 +246,10 @@ function closeRecordModal() {
 }
 function saveRecord() {
   let rec;
-  rec = editingRecordId ? records.find((r) => (r.id === editingRecordId)) : {id: Date.now()};
+  function find_r(r) {
+    return r.id === editingRecordId;
+  }
+  rec = editingRecordId ? records.find(find_r) : {id: Date.now()};
   function each_f_2(f) {
     let val;
     val = document.getElementById(`field-input-${f.id}`).value;
@@ -204,14 +265,20 @@ function saveRecord() {
 }
 function editRecord(id) {
   let rec;
-  rec = records.find((r) => (r.id === id));
+  function find_r_2(r) {
+    return r.id === id;
+  }
+  rec = records.find(find_r_2);
   if (rec) {
     openRecordModal(rec);
   }
 }
 function duplicateRecord(id) {
   let rec, copy;
-  rec = records.find((r) => (r.id === id));
+  function find_r_3(r) {
+    return r.id === id;
+  }
+  rec = records.find(find_r_3);
   if (!rec) {
     return;
   }
@@ -224,7 +291,10 @@ function duplicateRecord(id) {
   render();
 }
 function deleteRecord(id) {
-  records = records.filter((r) => (r.id !== id));
+  function keep_r_2(r) {
+    return r.id !== id;
+  }
+  records = records.filter(keep_r_2);
   persist();
   render();
 }
@@ -241,12 +311,15 @@ function renderExistingFields() {
   if (!box) {
     return;
   }
-  box.innerHTML = fields.map((f) => `
+  function map_f_6(f) {
+    return `
         <div class="field-row">
             <span>${escapeHtml(f.name)} <small>(${escapeHtml(f.type)})</small></span>
             <button onclick="deleteField('${escapeHtml(f.id)}')" title="Delete field!">🗑️</button>
         </div>
-    `).join("");
+    `;
+  }
+  box.innerHTML = fields.map(map_f_6).join("");
 }
 function createField() {
   let name, type, id, suffix, base;
@@ -261,7 +334,10 @@ function createField() {
   }
   suffix = 2;
   base = id;
-  while (fields.some((f) => (f.id === id))) {
+  function any_f(f) {
+    return f.id === id;
+  }
+  while (fields.some(any_f)) {
     id = `${base}_${((suffix++))}`;
   }
   fields.push({id: id, name: name, type: type});
@@ -275,7 +351,10 @@ function deleteField(id) {
     alert("Keep at least one field!");
     return;
   }
-  fields = fields.filter((f) => (f.id !== id));
+  function keep_f_3(f) {
+    return f.id !== id;
+  }
+  fields = fields.filter(keep_f_3);
   function each_r_2(r) {
     delete r[id];
   }
@@ -313,8 +392,17 @@ function csvCell(v) {
 }
 function exportCSV() {
   let header, lines;
-  header = fields.map((f) => csvCell(f.name)).join(",");
-  lines = records.map((rec) => fields.map((f) => csvCell(rec[f.id])).join(","));
+  function map_f_7(f) {
+    return csvCell(f.name);
+  }
+  header = fields.map(map_f_7).join(",");
+  function map_rec_3(rec) {
+    function map_f_8(f) {
+      return csvCell(rec[f.id]);
+    }
+    return fields.map(map_f_8).join(",");
+  }
+  lines = records.map(map_rec_3);
   downloadFile(new Blob([[header, ...lines].join("\n")], {type: "text/csv"}), "database.csv");
 }
 function exportKB() {
@@ -329,7 +417,7 @@ function importKB(evt) {
     return;
   }
   reader = new FileReader();
-  function fn_e(e) {
+  function onload_2(e) {
     let doc;
     doc = jsyaml.load(e.target.result);
     if ((doc && doc.records) && doc.fields) {
@@ -340,7 +428,7 @@ function importKB(evt) {
       render();
     }
   }
-  reader.onload = fn_e;
+  reader.onload = onload_2;
   reader.readAsText(file);
 }
 function downloadFile(blob, filename) {
@@ -368,7 +456,7 @@ function setKitStatus(msg) {
 function fetchLibrary() {
   function then_res(res) {
     if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
+      throw Error(`HTTP ${res.status}`);
     }
     return res.text();
   }
@@ -378,7 +466,10 @@ function downloadLibrary() {
   function then_code(code) {
     downloadFile(new Blob([code], {type: "text/javascript"}), "mainkey-live.js");
   }
-  fetchLibrary().then(then_code).catch(() => setKitStatus("Could not load the library! Check your connection and try again!"));
+  function on_error() {
+    return setKitStatus("Could not load the library! Check your connection and try again!");
+  }
+  fetchLibrary().then(then_code).catch(on_error);
 }
 function buildLivePage(code) {
   let data, lib;
@@ -408,13 +499,20 @@ function downloadLivePage() {
   function then_code_2(code) {
     downloadFile(new Blob([buildLivePage(code)], {type: "text/html"}), "database.html");
   }
-  fetchLibrary().then(then_code_2).catch(() => setKitStatus("Could not load the library! Check your connection and try again!"));
+  function on_error_2() {
+    return setKitStatus("Could not load the library! Check your connection and try again!");
+  }
+  fetchLibrary().then(then_code_2).catch(on_error_2);
 }
 function copyKitSnippet() {
-  let text, done, fail;
+  let text;
   text = document.getElementById("kit-snippet").textContent || "";
-  done = () => setKitStatus("Copied!");
-  fail = () => setKitStatus("Select the snippet and copy it by hand!");
+  function done() {
+    return setKitStatus("Copied!");
+  }
+  function fail() {
+    return setKitStatus("Select the snippet and copy it by hand!");
+  }
   try {
     navigator.clipboard.writeText(text).then(done, fail);
   } catch (__e4) {

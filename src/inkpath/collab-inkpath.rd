@@ -49,7 +49,7 @@ def fn_ol25():
                 return
             at = 0
             cfor let k = i - 1; k >= 0; k -= 1:
-                const p = out.indexOf(list[k])
+                p = out.indexOf(list[k])
                 if p != -1:
                     at = p + 1
                     break
@@ -83,7 +83,7 @@ def fn_ol25():
                     again.push(k)
                 return cur
             if cur and (k in changed or full):
-                const v = RC.unit(k)
+                v = RC.unit(k)
                 def each_f(f):
                     if not f in v:
                         del cur[f]
@@ -224,7 +224,7 @@ def fn_ol25():
         if o.type == "text":
             return "“" + String(o.text or "").slice(0, 24) + "”"
         return o.name or o.type.charAt(0).toUpperCase() + o.type.slice(1)
-    def fn():
+    def list_2():
         out = []
         def each_o_5(o):
             def each_c(c):
@@ -232,7 +232,7 @@ def fn_ol25():
             (o.comments or []).forEach(each_c)
         objects.forEach(each_o_5)
         return out
-    def fn_text(text, me):
+    def add_2(text, me):
         o = objects[selectedIndices[0]]
         if not o:
             RC.toast("Select a shape first, then write your comment!")
@@ -242,7 +242,7 @@ def fn_ol25():
         o.comments.push({"id": "c" + RC.uid(8), "items": [{"by": me.id, "name": me.name, "text": text, "at": Date.now()}]})
         render()
         return True
-    def fn_id(id, text, me):
+    def reply_2(id, text, me):
         p = id.split("|")
         o = byRid(p[0])
         def find_x(x):
@@ -251,7 +251,7 @@ def fn_ol25():
         if c:
             c.items.push({"by": me.id, "name": me.name, "text": text, "at": Date.now()})
             render()
-    def fn_id_2(id):
+    def resolve_2(id):
         p = id.split("|")
         o = byRid(p[0])
         if o:
@@ -261,7 +261,7 @@ def fn_ol25():
             if not o.comments.length:
                 del o.comments
             render()
-    def fn_id_3(id):
+    def jump_2(id):
         global selectedIndices
         def find_index_o_3(o):
             return o.rid == id.split("|")[0]
@@ -269,7 +269,7 @@ def fn_ol25():
         if i >= 0:
             selectedIndices = [i]
             render()
-    comments = {"hint": "Comment on the selected shape", "list": fn, "add": fn_text, "reply": fn_id, "resolve": fn_id_2, "jump": fn_id_3}
+    comments = {"hint": "Comment on the selected shape", "list": list_2, "add": add_2, "reply": reply_2, "resolve": resolve_2, "jump": jump_2}
     # The drawing autosaves in this browser (under its ?file= ID), so files persist and can be opened by link!
     DOC_KEY = "inkpath_doc_v1"
     saveT = 0
@@ -282,7 +282,7 @@ def fn_ol25():
                 pass
         saveT = setTimeout(later, 600)
     try:
-        const saved = JSON.parse(localStorage.getItem(DOC_KEY) or "null")
+        saved = JSON.parse(localStorage.getItem(DOC_KEY) or "null")
         if Array.isArray(saved) and saved.length and not objects.length:
             def each_o_6(o):
                 objects.push(o)
@@ -290,18 +290,19 @@ def fn_ol25():
             render()
     except Exception as e:
         pass
-    def fn_k(k):
+    def mergeable_2(k):
         return k == "order"
-    RC.init({"app": "inkpath", "appName": "Inkpath", "docName": "drawing", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": fn_k, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
+    RC.init({"app": "inkpath", "appName": "Inkpath", "docName": "drawing", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": mergeable_2, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
     # Every change ends in render(): that's our "something changed" signal!
     origRender = window.render
-    def fn_2():
+    @function
+    def render_2():
         r = origRender.apply(this, arguments)
         RC.changed()
         RC.cursorMoved()
         autosave()
         return r
-    window.render = fn_2
+    window.render = render_2
     window.addEventListener("resize", drawSoon)
     def on_wheel():
         setTimeout(drawSoon, 30)

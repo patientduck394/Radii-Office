@@ -1,17 +1,22 @@
-# radix: js wrap
+# radix: js strict wrap
 # Lattice: the editor. The maths lives in engine.js.
-use strict
 E = window.LatticeEngine
-$ = lambda s, r=document: r.querySelector(s)
+def $(s, r=document):
+    return r.querySelector(s)
 NS = "http://www.w3.org/2000/svg"
 KEY = "lattice-diagram"
-esc = lambda s: String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
+def esc(s):
+    def replace_c(c):
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
+    return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
 def toast(m):
     t = document.createElement("div")
     t.className = "toast"
     t.textContent = m
     document.body.append(t)
-    setTimeout(lambda: t.remove(), 2400)
+    def later():
+        return t.remove()
+    setTimeout(later, 2400)
 svg = $("#svg")
 world = $("#world")
 gEdges = $("#edges")
@@ -27,7 +32,8 @@ fut = []
 drag = None
 snap = True
 GRID = 20
-snapv = lambda v: Math.round(v / GRID) * GRID if snap else v
+def snapv(v):
+    return Math.round(v / GRID) * GRID if snap else v
 def theme():
     cs = getComputedStyle(document.documentElement)
     return {"ink": cs.getPropertyValue("--ink").trim() or "#222", "fill": cs.getPropertyValue("--sunk").trim() or "#fff", "line": cs.getPropertyValue("--mute").trim() or "#666"}
@@ -64,7 +70,7 @@ def redo():
     draw()
     persist()
 try:
-    const st = JSON.parse(localStorage.getItem(KEY) or "null")
+    st = JSON.parse(localStorage.getItem(KEY) or "null")
     if st and st.d:
         D = st.d
         $("#name").value = st.name or ""
@@ -82,7 +88,10 @@ def mk(tag, attrs, html):
     if html != None:
         e.innerHTML = html
     return e
-idx = lambda: Object.fromEntries(D.nodes.map(lambda n: [n.id, n]))
+def idx():
+    def map_n(n):
+        return [n.id, n]
+    return Object.fromEntries(D.nodes.map(map_n))
 def draw():
     th = theme()
     ix = idx()
@@ -102,12 +111,14 @@ def draw():
         g = mk("g", {"class": "edge" + (" sel" if selKind == "edge" and sel == e.id else ""), "data-id": e.id})
         g.append(mk("path", {"d": r.d, "fill": "none", "stroke": th.line, "stroke-width": 2}))
         if e.arrow:
-            g.append(mk("polygon", {"points": E.arrowHead(r.pts).map(lambda p: p.x + "," + p.y).join(" "), "fill": th.line}))
+            def map_p(p):
+                return p.x + "," + p.y
+            g.append(mk("polygon", {"points": E.arrowHead(r.pts).map(map_p).join(" "), "fill": th.line}))
         g.append(mk("path", {"d": r.d, "class": "hit"}))
         if e.text:
-            const t = mk("text", {"x": r.label.x, "y": r.label.y - 6, "text-anchor": "middle", "fill": th.ink, "font-size": 13})
+            t = mk("text", {"x": r.label.x, "y": r.label.y - 6, "text-anchor": "middle", "fill": th.ink, "font-size": 13})
             t.textContent = e.text
-            const bg = mk("rect", {"x": r.label.x - e.text.length * 3.6 - 3, "y": r.label.y - 20, "width": e.text.length * 7.2 + 6, "height": 18, "fill": getComputedStyle(document.documentElement).getPropertyValue("--paper"), "opacity": 0.85})
+            bg = mk("rect", {"x": r.label.x - e.text.length * 3.6 - 3, "y": r.label.y - 20, "width": e.text.length * 7.2 + 6, "height": 18, "fill": getComputedStyle(document.documentElement).getPropertyValue("--paper"), "opacity": 0.85})
             g.append(bg, t)
         if selKind == "edge" and sel == e.id:
             g.firstChild.setAttribute("stroke", getComputedStyle(document.documentElement).getPropertyValue("--hi"))
@@ -128,19 +139,29 @@ def draw():
         gNodes.append(g)
     D.nodes.forEach(each_n)
     if selKind == "node":
-        const n = ix[sel]
+        n = ix[sel]
         if n:
-            const hi = lambda c, x, y, cls, extra: gOver.append(mk("circle", Object.assign({"cx": x, "cy": y, "r": 6, "class": cls, "data-h": c}, extra or {})))
-            [["nw", n.x, n.y], ["ne", n.x + n.w, n.y], ["sw", n.x, n.y + n.h], ["se", n.x + n.w, n.y + n.h]].forEach(lambda h: hi(h[0], h[1], h[2], "handle"))
-            [["t", n.x + n.w / 2, n.y - 16], ["b", n.x + n.w / 2, n.y + n.h + 16], ["l", n.x - 16, n.y + n.h / 2], ["r", n.x + n.w + 16, n.y + n.h / 2]].forEach(lambda h: hi("dot", h[1], h[2], "dot", {"data-from": n.id}))
+            def fn_c(c, x, y, cls, extra):
+                return gOver.append(mk("circle", Object.assign({"cx": x, "cy": y, "r": 6, "class": cls, "data-h": c}, extra or {})))
+            hi = fn_c
+            def each_h(h):
+                return hi(h[0], h[1], h[2], "handle")
+            [["nw", n.x, n.y], ["ne", n.x + n.w, n.y], ["sw", n.x, n.y + n.h], ["se", n.x + n.w, n.y + n.h]].forEach(each_h)
+            def each_h_2(h):
+                return hi("dot", h[1], h[2], "dot", {"data-from": n.id})
+            [["t", n.x + n.w / 2, n.y - 16], ["b", n.x + n.w / 2, n.y + n.h + 16], ["l", n.x - 16, n.y + n.h / 2], ["r", n.x + n.w + 16, n.y + n.h / 2]].forEach(each_h_2)
     side()
 # ---------- tools column ----------
 ICON = {"select": "<path d=\"M8 4l14 8-6 2-3 6z\" fill=\"currentColor\"/>", "pan": "<path d=\"M6 12V8M10 12V5M14 12V6M18 12V9M6 12c0 6 3 8 7 8s6-3 6-8l-3 3\" />", "connect": "<circle cx=\"6\" cy=\"16\" r=\"3\"/><circle cx=\"24\" cy=\"6\" r=\"3\"/><path d=\"M9 14 21 8\"/>", "box": "<rect x=\"3\" y=\"4\" width=\"24\" height=\"14\" rx=\"2\"/>", "round": "<rect x=\"3\" y=\"4\" width=\"24\" height=\"14\" rx=\"7\"/>", "diamond": "<path d=\"M15 2 28 11 15 20 2 11z\"/>", "ellipse": "<ellipse cx=\"15\" cy=\"11\" rx=\"12\" ry=\"8\"/>", "para": "<path d=\"M8 4h20l-6 14H2z\"/>", "cylinder": "<ellipse cx=\"15\" cy=\"5\" rx=\"10\" ry=\"3\"/><path d=\"M5 5v12c0 2 4 3 10 3s10-1 10-3V5\"/>", "note": "<path d=\"M4 3h16l6 6v10H4z\"/>", "text": "<path d=\"M6 5h18M15 5v14\"/>"}
 NAMEOF = {"select": "Select", "pan": "Pan", "connect": "Connect", "box": "Box", "round": "Round", "diamond": "Decision", "ellipse": "Oval", "para": "Data", "cylinder": "Store", "note": "Note", "text": "Text"}
-$("#tools").innerHTML = Object.keys(ICON).map(lambda k, i: ("<hr>" if i == 3 else "") + "<button data-t=\"" + k + "\" title=\"" + NAMEOF[k] + "\"><svg viewBox=\"0 0 30 22\">" + ICON[k] + "</svg>" + NAMEOF[k] + "</button>").join("")
+def map_k(k, i):
+    return ("<hr>" if i == 3 else "") + "<button data-t=\"" + k + "\" title=\"" + NAMEOF[k] + "\"><svg viewBox=\"0 0 30 22\">" + ICON[k] + "</svg>" + NAMEOF[k] + "</button>"
+$("#tools").innerHTML = Object.keys(ICON).map(map_k).join("")
 def setTool(t):
     tool = t
-    document.querySelectorAll("#tools button").forEach(lambda b: b.classList.toggle("on", b.dataset.t == t))
+    def each_b(b):
+        return b.classList.toggle("on", b.dataset.t == t)
+    document.querySelectorAll("#tools button").forEach(each_b)
     svg.style.cursor = "grab" if t == "pan" else ("default" if t == "select" else "crosshair")
     $("#hint").textContent = "Drag shapes, drag the blue dots to connect, double-click to edit text." if t == "select" else ("Drag to move around." if t == "pan" else ("Drag from one shape to another." if t == "connect" else "Click the canvas to place a " + NAMEOF[t].toLowerCase() + "."))
 def on_click(e):
@@ -151,11 +172,17 @@ $("#tools").addEventListener("click", on_click)
 setTool("select")
 # ---------- the side panel ----------
 def side():
+    def find_x(x):
+        return x.id == sel
     n = idx()[sel] if selKind == "node" else None
-    ed = D.edges.find(lambda x: x.id == sel) if selKind == "edge" else None
+    ed = D.edges.find(find_x) if selKind == "edge" else None
     h = ""
     if n:
-        h += "<div><h4>Shape</h4><div class=\"sw\">" + COLORS.map(lambda c: "<button data-c=\"" + c + "\" class=\"" + ("on" if n.color == c else "") + "\" style=\"background:" + (c or "var(--paper)") + "\" title=\"" + (c or "Default") + "\"></button>").join("") + "</div></div><div><h4>Kind</h4><select data-k=\"kind\">" + Object.keys(E.SIZE).map(lambda k: "<option value=\"" + k + "\"" + (" selected" if k == n.kind else "") + ">" + NAMEOF[k] + "</option>").join("") + "</select></div><div class=\"row\"><button class=\"b\" data-a=\"dup\">Duplicate</button> <button class=\"b\" data-a=\"del\">Delete</button></div>"
+        def map_c(c):
+            return "<button data-c=\"" + c + "\" class=\"" + ("on" if n.color == c else "") + "\" style=\"background:" + (c or "var(--paper)") + "\" title=\"" + (c or "Default") + "\"></button>"
+        def map_k_2(k):
+            return "<option value=\"" + k + "\"" + (" selected" if k == n.kind else "") + ">" + NAMEOF[k] + "</option>"
+        h += "<div><h4>Shape</h4><div class=\"sw\">" + COLORS.map(map_c).join("") + "</div></div><div><h4>Kind</h4><select data-k=\"kind\">" + Object.keys(E.SIZE).map(map_k_2).join("") + "</select></div><div class=\"row\"><button class=\"b\" data-a=\"dup\">Duplicate</button> <button class=\"b\" data-a=\"del\">Delete</button></div>"
     if ed:
         h += "<div><h4>Line</h4><select data-k=\"route\"><option value=\"ortho\"" + (" selected" if ed.route == "ortho" else "") + ">Right angles</option><option value=\"straight\"" + (" selected" if ed.route == "straight" else "") + ">Straight</option><option value=\"curve\"" + (" selected" if ed.route == "curve" else "") + ">Curved</option></select></div><div><label><input type=\"checkbox\" data-k=\"arrow\"" + (" checked" if ed.arrow else "") + "> Arrow head</label></div><div class=\"row\"><button class=\"b\" data-a=\"flip\">Reverse</button> <button class=\"b\" data-a=\"del\">Delete</button></div>"
     h += "<div><h4>Diagram from text</h4><textarea id=\"dsl\" spellcheck=\"false\" placeholder=\"Start -> Check -> {OK?}\n{OK?} -> Done: yes\n{OK?} -> Fix: no\"></textarea><div class=\"row\"><button class=\"b go\" data-a=\"dslnew\">Replace</button> <button class=\"b\" data-a=\"dsladd\">Add</button></div><p class=\"mute\">(Round) [Box] {Decision?} ((Oval)) &lt;Note&gt; [(Store)] /Data/ and -> arrows, -- plain lines, \": label\" after a line.</p></div><div><h4>Arrange</h4><div class=\"row\"><button class=\"b\" data-a=\"lay-down\">Tidy top to bottom</button> <button class=\"b\" data-a=\"lay-right\">Tidy left to right</button></div><label><input type=\"checkbox\" id=\"snap\"" + (" checked" if snap else "") + "> Snap to grid</label></div>"
@@ -177,26 +204,30 @@ def on_click_2(e):
     if x == "del":
         delSel()
     elif x == "dup" and selKind == "node":
-        const n = idx()[sel]
-        const cp = E.node(Object.assign({}, n, {"id": undefined, "x": n.x + 30, "y": n.y + 30}))
+        n = idx()[sel]
+        cp = E.node(Object.assign({}, n, {"id": undefined, "x": n.x + 30, "y": n.y + 30}))
         D.nodes.push(cp)
         sel = cp.id
         commit()
         draw()
     elif x == "flip" and selKind == "edge":
-        const ed = D.edges.find(lambda q: q.id == sel)
+        def find_q(q):
+            return q.id == sel
+        ed = D.edges.find(find_q)
         ed.from, ed.to = [ed.to, ed.from]
         commit()
         draw()
     elif x == "dslnew" or x == "dsladd":
-        const t = $("#dsl").value
+        t = $("#dsl").value
         if not t.trim():
             return toast("Write a few lines first")
-        const nd = E.fromText(t)
+        nd = E.fromText(t)
         if x == "dslnew":
             D = nd
         else:
-            const ox = Math.max(0, *D.nodes.map(lambda n: n.x + n.w)) + 80
+            def map_n_2(n):
+                return n.x + n.w
+            ox = Math.max(0, *D.nodes.map(map_n_2)) + 80
             def each_n_2(n):
                 n.x += ox
             nd.nodes.forEach(each_n_2)
@@ -220,13 +251,15 @@ def on_change(e):
     if not k:
         return
     if selKind == "node" and k == "kind":
-        const n = idx()[sel]
+        n = idx()[sel]
         n.kind = e.target.value
-        const s = E.SIZE[n.kind]
+        s = E.SIZE[n.kind]
         n.w = s[0]
         n.h = s[1]
     elif selKind == "edge":
-        const ed = D.edges.find(lambda q: q.id == sel)
+        def find_q_2(q):
+            return q.id == sel
+        ed = D.edges.find(find_q_2)
         if k == "arrow":
             ed.arrow = e.target.checked
         else:
@@ -238,10 +271,16 @@ def delSel():
     if not sel:
         return
     if selKind == "node":
-        D.nodes = D.nodes.filter(lambda n: n.id != sel)
-        D.edges = D.edges.filter(lambda e: e.from != sel and e.to != sel)
+        def keep_n(n):
+            return n.id != sel
+        D.nodes = D.nodes.filter(keep_n)
+        def keep_e(e):
+            return e.from != sel and e.to != sel
+        D.edges = D.edges.filter(keep_e)
     else:
-        D.edges = D.edges.filter(lambda e: e.id != sel)
+        def keep_e_2(e):
+            return e.id != sel
+        D.edges = D.edges.filter(keep_e_2)
     sel = None
     commit()
     draw()
@@ -251,7 +290,7 @@ def pt(ev):
     return {"x": (ev.clientX - r.left - view.x) / view.k, "y": (ev.clientY - r.top - view.y) / view.k}
 def nodeAt(p, skip):
     cfor let i = D.nodes.length - 1; i >= 0; i -= 1:
-        const n = D.nodes[i]
+        n = D.nodes[i]
         if n.id != skip and p.x >= n.x and p.x <= n.x + n.w and p.y >= n.y and p.y <= n.y + n.h:
             return n
     return None
@@ -321,32 +360,32 @@ def on_pointermove(ev):
         drag.moved = True
         draw()
     elif drag.k == "resize":
-        const o = drag.o
-        const n = drag.n
+        o = drag.o
+        n = drag.n
         const c = drag.c
-        let x = o.x
-        let y = o.y
-        let w = o.w
-        let h = o.h
+        x = o.x
+        y = o.y
+        w = o.w
+        h = o.h
         if c.includes("e"):
             w = Math.max(40, snapv(p.x) - o.x)
         if c.includes("s"):
             h = Math.max(24, snapv(p.y) - o.y)
         if c.includes("w"):
-            const nx = Math.min(snapv(p.x), o.x + o.w - 40)
+            nx = Math.min(snapv(p.x), o.x + o.w - 40)
             w = o.x + o.w - nx
             x = nx
         if c.includes("n"):
-            const ny = Math.min(snapv(p.y), o.y + o.h - 24)
+            ny = Math.min(snapv(p.y), o.y + o.h - 24)
             h = o.y + o.h - ny
             y = ny
         Object.assign(n, {"x": x, "y": y, "w": w, "h": h})
         draw()
     elif drag.k == "link":
         draw()
-        const a = idx()[drag.from]
+        a = idx()[drag.from]
         const c = E.center(a)
-        const t = nodeAt(p, drag.from)
+        t = nodeAt(p, drag.from)
         gOver.append(mk("line", {"x1": c.x, "y1": c.y, "x2": p.x, "y2": p.y, "stroke": getComputedStyle(document.documentElement).getPropertyValue("--hi"), "stroke-width": 2, "stroke-dasharray": "6 4"}))
         if t:
             gOver.append(mk("rect", {"x": t.x - 4, "y": t.y - 4, "width": t.w + 8, "height": t.h + 8, "fill": "none", "stroke": getComputedStyle(document.documentElement).getPropertyValue("--hi"), "stroke-width": 2, "rx": 8}))
@@ -362,13 +401,13 @@ def on_pointerup(ev):
     elif d.k == "resize":
         commit()
     elif d.k == "link":
-        const t = nodeAt(p, d.from)
+        t = nodeAt(p, d.from)
         if t:
             D.edges.push(E.edge({"from": d.from, "to": t.id}))
             commit()
         elif Math.hypot(p.x - d.p.x, p.y - d.p.y) > 30:
-            const a = idx()[d.from]
-            const n = E.node({"kind": "box" if a.kind == "text" else a.kind, "x": snapv(p.x - a.w / 2), "y": snapv(p.y - a.h / 2), "text": ""})
+            a = idx()[d.from]
+            n = E.node({"kind": "box" if a.kind == "text" else a.kind, "x": snapv(p.x - a.w / 2), "y": snapv(p.y - a.h / 2), "text": ""})
             D.nodes.push(n)
             D.edges.push(E.edge({"from": d.from, "to": n.id}))
             sel = n.id
@@ -385,9 +424,11 @@ def on_dblclick(ev):
     if ng:
         startEdit(idx()[ng.dataset.id])
     elif eg:
-        startEdit(D.edges.find(lambda e: e.id == eg.dataset.id), True)
+        def find_e(e):
+            return e.id == eg.dataset.id
+        startEdit(D.edges.find(find_e), True)
     else:
-        const n = E.node({"kind": "box", "x": snapv(pt(ev).x - 70), "y": snapv(pt(ev).y - 30)})
+        n = E.node({"kind": "box", "x": snapv(pt(ev).x - 70), "y": snapv(pt(ev).y - 30)})
         D.nodes.push(n)
         sel = n.id
         selKind = "node"
@@ -398,11 +439,11 @@ svg.addEventListener("dblclick", on_dblclick)
 def on_wheel(ev):
     ev.preventDefault()
     if ev.ctrlKey or ev.metaKey or Math.abs(ev.deltaY) > 40:
-        const r = svg.getBoundingClientRect()
-        const mx = ev.clientX - r.left
-        const my = ev.clientY - r.top
-        const k0 = view.k
-        const k1 = Math.min(3, Math.max(0.2, k0 * Math.exp(-ev.deltaY * 0.0015)))
+        r = svg.getBoundingClientRect()
+        mx = ev.clientX - r.left
+        my = ev.clientY - r.top
+        k0 = view.k
+        k1 = Math.min(3, Math.max(0.2, k0 * Math.exp(-ev.deltaY * 0.0015)))
         view.x = mx - (mx - view.x) * (k1 / k0)
         view.y = my - (my - view.y) * (k1 / k0)
         view.k = k1
@@ -430,14 +471,14 @@ def fit():
     view.x = (r.width - (x1 - x0) * k) / 2 - x0 * k
     view.y = (r.height - (y1 - y0) * k) / 2 - y0 * k
     draw()
-def fn():
+def onclick_2():
     view.k = Math.min(3, view.k * 1.2)
     draw()
-$("#zin").onclick = fn
-def fn_2():
+$("#zin").onclick = onclick_2
+def onclick_3():
     view.k = Math.max(0.2, view.k / 1.2)
     draw()
-$("#zout").onclick = fn_2
+$("#zout").onclick = onclick_3
 $("#fit").onclick = fit
 # ---------- editing text on the canvas ----------
 edit = $("#edit")
@@ -473,7 +514,8 @@ def startEdit(o, isEdge):
             done(True)
         elif e.key == "Escape":
             done(False)
-    bl = lambda: done(True)
+    def bl():
+        return done(True)
     edit.addEventListener("keydown", kd)
     edit.addEventListener("blur", bl)
 # ---------- keys ----------
@@ -493,7 +535,7 @@ def on_keydown(e):
     elif mod and e.key.toLowerCase() == "d" and selKind == "node":
         e.preventDefault()
         const n = idx()[sel]
-        const cp = E.node(Object.assign({}, n, {"id": undefined, "x": n.x + 30, "y": n.y + 30}))
+        cp = E.node(Object.assign({}, n, {"id": undefined, "x": n.x + 30, "y": n.y + 30}))
         D.nodes.push(cp)
         sel = cp.id
         commit()
@@ -501,7 +543,7 @@ def on_keydown(e):
     elif selKind == "node" and regex(r"^Arrow", "").test(e.key):
         e.preventDefault()
         const n = idx()[sel]
-        const s = GRID if e.shiftKey else 5
+        s = GRID if e.shiftKey else 5
         if e.key == "ArrowLeft":
             n.x -= s
         if e.key == "ArrowRight":
@@ -513,7 +555,7 @@ def on_keydown(e):
         commit()
         draw()
     elif not mod:
-        const k = {"v": "select", "h": "pan", "c": "connect", "b": "box", "r": "round", "d": "diamond", "o": "ellipse", "n": "note", "t": "text"}[e.key.toLowerCase()]
+        k = {"v": "select", "h": "pan", "c": "connect", "b": "box", "r": "round", "d": "diamond", "o": "ellipse", "n": "note", "t": "text"}[e.key.toLowerCase()]
         if k:
             setTool(k)
 document.addEventListener("keydown", on_keydown)
@@ -523,41 +565,54 @@ $("#redo").onclick = redo
 $("#name").addEventListener("input", persist)
 def dl(name, data, type):
     a = document.createElement("a")
-    a.href = URL.createObjectURL(new Blob([data], {"type": type}))
+    a.href = URL.createObjectURL(Blob([data], {"type": type}))
     a.download = name
     document.body.append(a)
     a.click()
-    def later():
+    def later_2():
         URL.revokeObjectURL(a.href)
         a.remove()
-    setTimeout(later, 400)
-base = lambda: $("#name").value.trim().replace(regex(r"[^\w\- ]+", "g"), "").replace(regex(r"\s+", "g"), "-") or "diagram"
-def fn_ev(ev):
-    document.querySelectorAll(".pop").forEach(lambda p: p.remove())
+    setTimeout(later_2, 400)
+def base():
+    return $("#name").value.trim().replace(regex(r"[^\w\- ]+", "g"), "").replace(regex(r"\s+", "g"), "-") or "diagram"
+def onclick_4(ev):
+    def each_p(p):
+        return p.remove()
+    document.querySelectorAll(".pop").forEach(each_p)
     p = document.createElement("div")
     p.className = "pop"
     r = ev.currentTarget.getBoundingClientRect()
     p.style.cssText = "top:" + (r.bottom + 6) + "px;right:12px"
+    def fn():
+        return dl(base() + ".svg", E.toSVG(D, exportTheme), "image/svg+xml")
+    def fn_2():
+        return dl(base() + ".lattice.json", JSON.stringify({"lattice": 1, "name": $("#name").value, "d": D}), "application/json")
     def fn_3():
         ix = idx()
-        dl(base() + ".txt", D.edges.map(lambda e: ix[e.from].text + (" -> " if e.arrow else " -- ") + ix[e.to].text + (": " + e.text if e.text else "")).join("\n"), "text/plain")
+        def map_e(e):
+            return ix[e.from].text + (" -> " if e.arrow else " -- ") + ix[e.to].text + (": " + e.text if e.text else "")
+        dl(base() + ".txt", D.edges.map(map_e).join("\n"), "text/plain")
     def each([l, f]):
         b = document.createElement("button")
         b.textContent = l
-        def fn_4():
+        def onclick_5():
             p.remove()
             f()
-        b.onclick = fn_4
+        b.onclick = onclick_5
         p.append(b)
-    [["SVG picture", lambda: dl(base() + ".svg", E.toSVG(D, exportTheme), "image/svg+xml")], ["PNG picture", pngOut], ["Diagram file (.json)", lambda: dl(base() + ".lattice.json", JSON.stringify({"lattice": 1, "name": $("#name").value, "d": D}), "application/json")], ["Text version", fn_3]].forEach(each)
+    [["SVG picture", fn], ["PNG picture", pngOut], ["Diagram file (.json)", fn_2], ["Text version", fn_3]].forEach(each)
     document.body.append(p)
-    setTimeout(lambda: document.addEventListener("click", lambda: p.remove(), {"once": True}), 0)
-$("#export").onclick = fn_ev
+    def later_3():
+        def on_click_3():
+            return p.remove()
+        return document.addEventListener("click", on_click_3, {"once": True})
+    setTimeout(later_3, 0)
+$("#export").onclick = onclick_4
 def pngOut():
     s = E.toSVG(D, exportTheme)
-    img = new Image()
+    img = Image()
     vb = regex(r'viewBox="([^"]+)"', "").exec(s)[1].split(" ").map(Number)
-    def fn_5():
+    def onload_2():
         c = document.createElement("canvas")
         k = 2
         c.width = vb[2] * k
@@ -566,25 +621,27 @@ def pngOut():
         g.fillStyle = "#fff"
         g.fillRect(0, 0, c.width, c.height)
         g.drawImage(img, 0, 0, c.width, c.height)
-        c.toBlob(lambda b: dl(base() + ".png", b, "image/png"))
-    img.onload = fn_5
+        def to_blob_fn_b(b):
+            return dl(base() + ".png", b, "image/png")
+        c.toBlob(to_blob_fn_b)
+    img.onload = onload_2
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.replace("<svg ", "<svg width=\"" + vb[2] + "\" height=\"" + vb[3] + "\" "))
-def fn_6():
+def onclick_6():
     i = document.createElement("input")
     i.type = "file"
     i.accept = ".json,.txt"
-    def fn_7():
+    def onchange_2():
         f = i.files[0]
         if not f:
             return
-        r = new FileReader()
-        def fn_8():
+        r = FileReader()
+        def onload_3():
             try:
-                const t = String(r.result)
+                t = String(r.result)
                 if t.trim()[0] == "{":
-                    const j = JSON.parse(t)
+                    j = JSON.parse(t)
                     if not j.d or not Array.isArray(j.d.nodes):
-                        raise new Error("not a Lattice file")
+                        raise Error("not a Lattice file")
                     D = j.d
                     $("#name").value = j.name or ""
                 else:
@@ -596,12 +653,12 @@ def fn_6():
                 toast("Imported " + f.name)
             except Exception as e:
                 toast("Could not read that: " + e.message)
-        r.onload = fn_8
+        r.onload = onload_3
         r.readAsText(f)
-    i.onchange = fn_7
+    i.onchange = onchange_2
     i.click()
-$("#import").onclick = fn_6
-def fn_9():
+$("#import").onclick = onclick_6
+def onclick_7():
     if not confirm("Start a new diagram? Export the current one first if you want to keep it."):
         return
     D = {"nodes": [], "edges": []}
@@ -609,9 +666,11 @@ def fn_9():
     $("#name").value = ""
     commit()
     draw()
-$("#newd").onclick = fn_9
-def fn_ev_2(ev):
-    document.querySelectorAll(".pop").forEach(lambda p: p.remove())
+$("#newd").onclick = onclick_7
+def onclick_8(ev):
+    def each_p_2(p):
+        return p.remove()
+    document.querySelectorAll(".pop").forEach(each_p_2)
     p = document.createElement("div")
     p.className = "pop"
     r = ev.currentTarget.getBoundingClientRect()
@@ -619,17 +678,23 @@ def fn_ev_2(ev):
     def each_x(x):
         b = document.createElement("button")
         b.textContent = x.n
-        def fn_10():
+        def onclick_9():
             window.AppTheme.set(x.id)
             p.remove()
             setTimeout(draw, 50)
-        b.onclick = fn_10
+        b.onclick = onclick_9
         p.append(b)
     window.AppTheme.list.forEach(each_x)
     document.body.append(p)
-    setTimeout(lambda: document.addEventListener("click", lambda: p.remove(), {"once": True}), 0)
-$("#themebtn").onclick = fn_ev_2
+    def later_4():
+        def on_click_4():
+            return p.remove()
+        return document.addEventListener("click", on_click_4, {"once": True})
+    setTimeout(later_4, 0)
+$("#themebtn").onclick = onclick_8
 addEventListener("resize", draw)
 draw()
 setTimeout(fit, 50)
-window.LatticeApp = {"get": lambda: D, "draw": draw, "fit": fit}
+def get_2():
+    return D
+window.LatticeApp = {"get": get_2, "draw": draw, "fit": fit}

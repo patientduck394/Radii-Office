@@ -319,7 +319,7 @@
     s = new WebSocket(url);
     ws = s;
     opened = false;
-    function fn_ev(ev) {
+    function onmessage_2(ev) {
       var m;
       try {
         m = JSON.parse(ev.data);
@@ -380,8 +380,8 @@
         toast("The owner turned editing off or removed this design. Your copy stays here!");
       }
     }
-    s.onmessage = fn_ev;
-    function fn() {
+    s.onmessage = onmessage_2;
+    function onclose_2() {
       if (ws !== s) {
         return;
       }
@@ -399,7 +399,7 @@
       }
       setTimeout(later, Math.min(8000, (800 * retry)));
     }
-    s.onclose = fn;
+    s.onclose = onclose_2;
   }
   function drawPeople() {
     let host;
@@ -414,11 +414,11 @@
       a.style.setProperty("--c", p.color);
       a.title = (p.name + (((p.tab === you) ? " (you, click to change your name)" : ""))) + (((p.role === "view") ? ", watching" : ""));
       if (p.tab === you) {
-        function fn_e(e) {
+        function onclick_2(e) {
           e.stopPropagation();
           namePanel(a);
         }
-        a.onclick = fn_e;
+        a.onclick = onclick_2;
       }
       host.appendChild(a);
     }
@@ -516,7 +516,7 @@
     function then_r(r) {
       function then_j(j) {
         if (!r.ok) {
-          throw new Error((j.error || "Failed"));
+          throw Error((j.error || "Failed"));
         }
         return j;
       }
@@ -562,7 +562,7 @@
     }
     function open_fn_p(p) {
       let i, go;
-      function fn_2() {
+      function fn() {
         let q;
         rename(i.value);
         q = document.querySelector(".pro-pop");
@@ -571,14 +571,14 @@
         }
       }
       i = p.querySelector("#mynm");
-      go = fn_2;
+      go = fn;
       p.querySelector("#mynb").onclick = go;
-      function fn_e_2(e) {
+      function onkeydown_2(e) {
         if (e.key === "Enter") {
           go();
         }
       }
-      i.onkeydown = fn_e_2;
+      i.onkeydown = onkeydown_2;
       function later_3() {
         i.focus();
         i.select();
@@ -617,17 +617,17 @@
       edit = (((base() + "#/d/") + l.id) + ".") + l.edit;
       view = (((base() + "#/v/") + l.id) + ".") + l.view;
       function open_fn_p_2(p) {
-        function fn_3() {
+        function onclick_3() {
           rename(p.querySelector("#mynm").value);
         }
-        p.querySelector("#mynb").onclick = fn_3;
-        function fn_e_3(e) {
+        p.querySelector("#mynb").onclick = onclick_3;
+        function onkeydown_3(e) {
           if (e.key === "Enter") {
             rename(e.target.value);
           }
         }
-        p.querySelector("#mynm").onkeydown = fn_e_3;
-        function fn_4() {
+        p.querySelector("#mynm").onkeydown = onkeydown_3;
+        function onclick_4() {
           var b = p.querySelector("#stpb");
           if (b.dataset.sure) {
             stopSharing("freeze");
@@ -647,8 +647,8 @@
             setTimeout(later_4, 4000);
           }
         }
-        p.querySelector("#stpb").onclick = fn_4;
-        function fn_5() {
+        p.querySelector("#stpb").onclick = onclick_4;
+        function onclick_5() {
           var b = p.querySelector("#delb");
           if (b.dataset.sure) {
             stopSharing("delete");
@@ -668,9 +668,9 @@
             setTimeout(later_5, 5000);
           }
         }
-        p.querySelector("#delb").onclick = fn_5;
+        p.querySelector("#delb").onclick = onclick_5;
         function each_b(b) {
-          function fn_6() {
+          function onclick_6() {
             let v;
             v = p.querySelector(("#" + b.dataset.c)).value;
             function then_3() {
@@ -682,14 +682,14 @@
             }
             ((navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject())).then(then_3, then_4);
           }
-          b.onclick = fn_6;
+          b.onclick = onclick_6;
         }
         p.querySelectorAll("[data-c]").forEach(each_b);
         function each_i(i) {
-          function fn_7() {
+          function onfocus_2() {
             i.select();
           }
-          i.onfocus = fn_7;
+          i.onfocus = onfocus_2;
         }
         p.querySelectorAll("input[type=text]").forEach(each_i);
       }
@@ -730,7 +730,7 @@
       function then_r_2(r) {
         function then_j_2(j) {
           if (!r.ok) {
-            throw new Error((j.error || "Failed"));
+            throw Error((j.error || "Failed"));
           }
           return j;
         }
@@ -774,10 +774,10 @@
     i = 0;
     veil.appendChild(card);
     document.body.appendChild(veil);
-    function fn_8() {
+    function fn_2() {
       veil.remove();
     }
-    close = fn_8;
+    close = fn_2;
     function on_pointerdown(e) {
       if ((e.target === veil) && (i >= items.length)) {
         close();
@@ -811,14 +811,14 @@
         if (r.link) {
           var v = el("button", "", "Copy view link");
           var e = el("button", "", "Copy edit link");
-          function fn_9() {
+          function onclick_7() {
             copy(url(r.link, "view"), "View link copied!");
           }
-          v.onclick = fn_9;
-          function fn_10() {
+          v.onclick = onclick_7;
+          function onclick_8() {
             copy(url(r.link, "edit"), "Edit link copied!");
           }
-          e.onclick = fn_10;
+          e.onclick = onclick_8;
           row.appendChild(v);
           row.appendChild(e);
         } else {
@@ -833,20 +833,20 @@
       allV = el("button", "go", "Copy all view links");
       allE = el("button", "", "Copy all edit links");
       cl = el("button", "", "Close");
-      function fn_11() {
+      function onclick_9() {
         function map_r(r) {
           return (r.name + ": ") + url(r.link, "view");
         }
         copy(ok.map(map_r).join("\n"), (ok.length + " view links copied!"));
       }
-      allV.onclick = fn_11;
-      function fn_12() {
+      allV.onclick = onclick_9;
+      function onclick_10() {
         function map_r_2(r) {
           return (r.name + ": ") + url(r.link, "edit");
         }
         copy(ok.map(map_r_2).join("\n"), (ok.length + " edit links copied!"));
       }
-      allE.onclick = fn_12;
+      allE.onclick = onclick_10;
       cl.onclick = close;
       bar.appendChild(allV);
       bar.appendChild(allE);
@@ -880,7 +880,7 @@
       function then_r_3(r) {
         function then_j_4(j) {
           if (!r.ok) {
-            throw new Error((j.error || "Failed"));
+            throw Error((j.error || "Failed"));
           }
           return j;
         }
@@ -955,8 +955,8 @@
   }
   window.addEventListener("pally-design", on_pally_design);
   setTimeout(fromHash, 60);
-  function fn_13() {
+  function is_shared() {
     return !(!((link && link.edit)));
   }
-  window.PallyLive = {share: share, shareMany: shareMany, stop: stopSharing, rename: rename, namePanel: namePanel, isShared: fn_13};
+  window.PallyLive = {share: share, shareMany: shareMany, stop: stopSharing, rename: rename, namePanel: namePanel, isShared: is_shared};
 })();

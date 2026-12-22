@@ -260,15 +260,15 @@ def lorem():
 ` }
   ];""")
     declare PRESETS
-    def fn_m(m):
+    def toast_2(m):
         X.toast(m)
-    def fn():
+    def examples_2():
         return EX
-    def fn_2():
+    def docs_2():
         return "api.pally: doc(), page(), selection(), select(ids), addShape(shape, props), addText(text, props), update(el, props), remove(els), commit(). Events (api.on): \"select\" and \"change\"."
-    def fn_3():
+    def presets_2():
         return PRESETS
-    def fn_api(api):
+    def script_2(api):
         cc = None
         def fn_c(c):
             if not cc:
@@ -287,25 +287,25 @@ def lorem():
                 return ("0" if n < 16 else "") + n.toString(16)
             return "#" + r.map(map_n).join("")
         hex = fn_r
-        def fn_4():
+        def page_size_2():
             p = pg()
             return [p.w, p.h]
-        def fn_l(l):
+        def select_2(l):
             def map_x(x):
                 return x.id if x and x.id else x
             P.select((l or []).map(map_x))
             return None
-        def fn_kind(kind, o):
+        def add_shape_2(kind, o):
             o = o or {}
             e = PL.T.shape(String(kind), o.x or 0, o.y or 0, o.w or 200, o.h or (o.w or 200), "#ff8a1f" if o.fill == undefined else o.fill, o)
             pg().els.push(e)
             return e
-        def fn_text(text, o):
+        def add_text_2(text, o):
             o = o or {}
             e = PL.T.text(String(text), o.x or 0, o.y or 0, o.w or 600, o.size or 48, o)
             pg().els.push(e)
             return e
-        def fn_l_2(l):
+        def remove_2(l):
             def map_x_2(x):
                 return x.id if x and x.id else x
             ids = (l if Array.isArray(l) else [l]).map(map_x_2)
@@ -314,48 +314,48 @@ def lorem():
                 return ids.indexOf(e.id) < 0
             p.els = p.els.filter(keep_e_2)
             return None
-        def fn_5():
+        def commit_2():
             P.drawPage()
             P.commit()
             return None
-        def fn_h(h, s, l):
+        def hsl_2(h, s, l):
             return "hsl(" + Math.round(h) % 360 + " " + Math.round(s) + "% " + Math.round(l) + "%)"
-        def fn_a(a, b, t):
+        def mix_2(a, b, t):
             x = rgbOf(a)
             y = rgbOf(b)
             return hex([x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t])
-        def fn_c_2(c, t):
+        def darker_2(c, t):
             def map_v(v):
                 return v * (1 - (0.2 if t == None else t))
             return hex(rgbOf(c).map(map_v))
-        def fn_c_3(c, t):
+        def lighter_2(c, t):
             def map_v_2(v):
                 return v + (255 - v) * (0.2 if t == None else t)
             return hex(rgbOf(c).map(map_v_2))
-        return {"selection": sel, "page": pg, "page_size": fn_4, "select": fn_l, "add_shape": fn_kind, "add_text": fn_text, "remove": fn_l_2, "commit": fn_5, "hsl": fn_h, "mix": fn_a, "darker": fn_c_2, "lighter": fn_c_3}
-    def fn_api_2(api):
-        def fn_6():
+        return {"selection": sel, "page": pg, "page_size": page_size_2, "select": select_2, "add_shape": add_shape_2, "add_text": add_text_2, "remove": remove_2, "commit": commit_2, "hsl": hsl_2, "mix": mix_2, "darker": darker_2, "lighter": lighter_2}
+    def api_2(api):
+        def doc_2():
             return P.doc()
-        def fn_ids(ids):
+        def select_3(ids):
             def map_x_3(x):
                 return x.id if x and x.id else x
             P.select((ids or []).map(map_x_3))
-        def fn_shape(shape, o):
+        def add_shape_3(shape, o):
             o = o or {}
             e = PL.T.shape(shape, o.x or 0, o.y or 0, o.w or 200, o.h or 200, "#ff8a1f" if o.fill == undefined else o.fill, o)
             pg().els.push(e)
             P.drawPage()
             return e
-        def fn_text_2(text, o):
+        def add_text_3(text, o):
             o = o or {}
             e = PL.T.text(text, o.x or 0, o.y or 0, o.w or 400, o.size or 48, o)
             pg().els.push(e)
             P.drawPage()
             return e
-        def fn_e(e, props):
+        def update_2(e, props):
             Object.assign(e, props or {})
             P.drawPage()
-        def fn_els(els):
+        def remove_3(els):
             def map_x_4(x):
                 return x.id or x
             ids = (els or []).map(map_x_4)
@@ -364,15 +364,16 @@ def lorem():
                 return ids.indexOf(e.id) < 0
             p.els = p.els.filter(keep_e_3)
             P.drawPage()
-        def fn_7():
+        def commit_3():
             P.drawPage()
             P.commit()
-        return {"pally": {"doc": fn_6, "page": pg, "selection": sel, "select": fn_ids, "addShape": fn_shape, "addText": fn_text_2, "update": fn_e, "remove": fn_els, "commit": fn_7}}
-    R.init("pally", {"toast": fn_m, "examples": fn, "docs": fn_2, "presets": fn_3, "script": fn_api, "api": fn_api_2})
+        return {"pally": {"doc": doc_2, "page": pg, "selection": sel, "select": select_3, "addShape": add_shape_3, "addText": add_text_3, "update": update_2, "remove": remove_3, "commit": commit_3}}
+    R.init("pally", {"toast": toast_2, "examples": examples_2, "docs": docs_2, "presets": presets_2, "script": script_2, "api": api_2})
     # events for plugins: the design changed, the selection changed
     oc = P.commit
     os = P.select
-    def fn_8():
+    @function
+    def commit_4():
         r = oc.apply(this, arguments)
         try:
             R.emit("pally", "change", {"page": pg()})
@@ -380,8 +381,9 @@ def lorem():
             # plugins never break the app
             pass
         return r
-    P.commit = fn_8
-    def fn_9():
+    P.commit = commit_4
+    @function
+    def select_4():
         r = os.apply(this, arguments)
         try:
             R.emit("pally", "select", {"selection": sel()})
@@ -389,25 +391,25 @@ def lorem():
             # none
             pass
         return r
-    P.select = fn_9
+    P.select = select_4
     def menu(a):
         cmds = R.commands("pally")
         def map_c(c, i):
             return "<button class=\"pro-go\" data-i=\"" + i + "\" title=\"" + (c.plugin or "").replace(regex(r'"', "g"), "") + "\">" + c.label.replace(regex(r"<", "g"), "&lt;") + "</button>"
         def open_fn_p(p):
             def each_b(b):
-                def fn_10():
+                def onclick_2():
                     X.closePop and X.closePop()
                     R.runCommand("pally", cmds[+b.dataset.i].id)
-                b.onclick = fn_10
+                b.onclick = onclick_2
             p.querySelectorAll("#plc [data-i]").forEach(each_b)
-            def fn_11():
+            def onclick_3():
                 X.closePop and X.closePop()
                 R.openManager("pally")
-            p.querySelector("#plm").onclick = fn_11
+            p.querySelector("#plm").onclick = onclick_3
         X.open(a, "<h5>Plugins</h5>" + ("<div class=\"pro-col\" id=\"plc\">" + cmds.map(map_c).join("") + "</div>" if cmds.length else "<p class=\"pro-none\" style=\"margin-top:0\">No plugin commands yet!</p>") + "<div class=\"pro-row\"><button class=\"pro-go\" id=\"plm\">Manage plugins…</button></div>", open_fn_p)
     X.btn("auto", "Plugins", menu)
-    def fn_12():
+    def open_2():
         R.openManager("pally")
-    window.PallyPlugins = {"open": fn_12}
+    window.PallyPlugins = {"open": open_2}
 fn_9xpl()

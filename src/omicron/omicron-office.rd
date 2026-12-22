@@ -40,7 +40,7 @@ def fn_qc4m():
             return Promise.resolve(styleCss)
         def then_r(r):
             if not r.ok:
-                raise new Error("HTTP " + r.status)
+                raise Error("HTTP " + r.status)
             return r.text()
         def then_t(t):
             styleCss = t
@@ -123,10 +123,10 @@ def fn_qc4m():
             return
         ed.focus()
         if atEnd != False:
-            const r = document.createRange()
+            r = document.createRange()
             r.selectNodeContents(ed)
             r.collapse(False)
-            const s = window.getSelection()
+            s = window.getSelection()
             s.removeAllRanges()
             s.addRange(r)
     # Sway-style: new cards land right after the one you're on!
@@ -208,7 +208,7 @@ def fn_qc4m():
         return b.querySelector("[contenteditable=\"true\"]") if b else None
     def changed(host):
         if host:
-            host.dispatchEvent(new Event("input", {"bubbles": True}))
+            host.dispatchEvent(Event("input", {"bubbles": True}))
     def insertNode(node, space):
         host = caretHost()
         if not host:
@@ -290,7 +290,7 @@ def fn_qc4m():
         c.collapse(True)
         s.removeAllRanges()
         s.addRange(c)
-        host.dispatchEvent(new KeyboardEvent("keydown", {"key": " ", "bubbles": True, "cancelable": True}))
+        host.dispatchEvent(KeyboardEvent("keydown", {"key": " ", "bubbles": True, "cancelable": True}))
         if t.parentNode and not t.nodeValue:
             t.remove()
     # ---------- Keydown style lists ----------
@@ -349,27 +349,27 @@ def fn_qc4m():
         def each_st(st):
             out.push({"header": st[1]})
             def map_c_7(c):
-                def fn_2():
+                def run_2():
                     wrap(hlClass(c, st[0]), None, {"__tag": "mark"})
-                return {"cls": "om-sw", "html": "<mark class=\"" + hlClass(c, st[0]) + "\">Aa</mark>", "title": c + " " + st[1].toLowerCase(), "run": fn_2}
+                return {"cls": "om-sw", "html": "<mark class=\"" + hlClass(c, st[0]) + "\">Aa</mark>", "title": c + " " + st[1].toLowerCase(), "run": run_2}
             out.push({"cols": 7, "cls": "om-sw-grid", "swatches": HL_COLORS.map(map_c_7)})
         HL_STYLES.forEach(each_st)
         out.push({"sep": True}, {"label": "Remove highlight", "icon": "clearFormat", "run": unmark})
         return out
     def chipMenu(title, list, cols):
         def map_s(s):
-            def fn_3():
+            def run_3():
                 wrap(s.cls)
-            return {"cls": "om-sw", "html": "<span class=\"" + s.cls + "\">Aa</span>", "title": s.label, "run": fn_3}
+            return {"cls": "om-sw", "html": "<span class=\"" + s.cls + "\">Aa</span>", "title": s.label, "run": run_3}
         return [{"header": title}, {"cols": cols or 4, "cls": "om-sw-grid", "swatches": list.map(map_s)}]
     def marketMenu():
         if not MKT.length:
             return [{"header": "Style Packs"}, {"label": "Loading the style packs…", "disabled": True}]
         out = [{"header": "Style Packs (" + MKT.length + " packs)"}]
         def each_p_2(p):
-            def fn_4():
+            def run_4():
                 marketPack(p)
-            out.push({"label": p.name, "hint": (p.styles or []).length + " style" + ("" if (p.styles or []).length == 1 else "s"), "icon": "store", "run": fn_4})
+            out.push({"label": p.name, "hint": (p.styles or []).length + " style" + ("" if (p.styles or []).length == 1 else "s"), "icon": "store", "run": run_4})
         MKT.forEach(each_p_2)
         return out
     def marketPack(p):
@@ -388,12 +388,12 @@ def fn_qc4m():
             b.addEventListener("click", on_click)
             box.appendChild(b)
         (p.styles or []).forEach(each_s_2)
-        def fn_b(b):
+        def value_2(b):
             return b._pick or (p.styles or [])[0]
         def then_s(s):
             if s:
                 wrap(s.className)
-        OS.dialog(p.name, box, [{"label": "Cancel", "value": None}, {"label": "Apply style!", "primary": True, "value": fn_b}]).then(then_s)
+        OS.dialog(p.name, box, [{"label": "Cancel", "value": None}, {"label": "Apply style!", "primary": True, "value": value_2}]).then(then_s)
     # ---------- Tags (Bitbook's chips, same markup!) ----------
     SVG_STAR = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\"><path d=\"M0 0h24v24H0z\" fill=\"none\" /><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M7.629 8.662a1.22 1.22 0 0 0 1.136-.826a30.3 30.3 0 0 1 2.286-5.295c.409-.73 1.499-.712 1.898 0a30 30 0 0 1 2.285 5.295c.164.476.634.818 1.137.826a32 32 0 0 1 4.741.473c.861.15 1.184 1.132.572 1.73a35 35 0 0 1-3.789 3.216a1.14 1.14 0 0 0-.42 1.28a30.3 30.3 0 0 1 1.267 5.48c.111.839-.788 1.431-1.567 1.031a31.7 31.7 0 0 1-4.422-2.749a1.3 1.3 0 0 0-1.507 0a32 32 0 0 1-4.422 2.749c-.78.4-1.678-.192-1.566-1.032c.25-1.862.674-3.696 1.266-5.478a1.14 1.14 0 0 0-.42-1.281a34.5 34.5 0 0 1-3.789-3.216c-.61-.598-.287-1.58.573-1.73a33 33 0 0 1 4.74-.473\" /></svg>"
     SVG_IDEA = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\"><path d=\"M9 18h6M10 21h4\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"2\" /><path d=\"M12 3a6 6 0 0 0-3.5 10.9c.8.6 1.5 1.6 1.5 2.6h4c0-1 .7-2 1.5-2.6A6 6 0 0 0 12 3\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" /></svg>"
@@ -407,13 +407,13 @@ def fn_qc4m():
         return n
     def ask(title, label, value):
         OS.restoreSelection()
-        def fn_5():
+        def fn_2():
             s = window.getSelection()
             return s.getRangeAt(0).cloneRange() if s.rangeCount and editableAt(s.anchorNode) else None
-        keep = fn_5()
+        keep = fn_2()
         def then_v(v):
             if keep:
-                const s = window.getSelection()
+                s = window.getSelection()
                 s.removeAllRanges()
                 s.addRange(keep)
             return None if v == None or not String(v).trim() else String(v).trim()
@@ -421,7 +421,7 @@ def fn_qc4m():
     def tag(kind):
         E = OS.esc
         if kind == "date":
-            insertNode(chip("tag-date-chip", E(new Date().toLocaleDateString())))
+            insertNode(chip("tag-date-chip", E(Date().toLocaleDateString())))
             return
         q = {"important": ["Important", "Important:"], "idea": ["Idea", "Idea:"], "checkbox": ["To Do", "Checkbox label:", "Task"], "user": ["Person", "Tag user:"], "dropdown": ["Dropdown", "Options (comma-separated):", "To do, Doing, Done"], "hashtag": ["Hashtag", "Hashtag:"], "contact": ["Contact", "Contact info (name, phone, email...):"]}[kind]
         def then_v_2(v):
@@ -442,7 +442,7 @@ def fn_qc4m():
             elif kind == "dropdown":
                 def map_s_2(s):
                     return s.trim()
-                const opts = v.split(",").map(map_s_2).filter(Boolean).slice(0, 20)
+                opts = v.split(",").map(map_s_2).filter(Boolean).slice(0, 20)
                 if opts.length:
                     def map_o_4(o):
                         return "<option value=\"" + E(o) + "\">" + E(o) + "</option>"
@@ -494,8 +494,8 @@ def fn_qc4m():
                 def map_c_8(c):
                     return "<button type=\"button\" data-col=\"" + c[0] + "\" class=\"" + ("on" if st.col == c[0] else "") + "\">" + c[1] + "</button>"
                 h += "<div class=\"os-seg om-skill-cols\">" + COLS.map(map_c_8).join("") + "</div>" + "<input class=\"os-dlg-input om-skill-q\" placeholder=\"Search styles (neon, gold, jelly...)\" value=\"" + OS.esc(st.q) + "\"><div class=\"om-skill-grid om-us-grid\">"
-                const q = st.q.toLowerCase()
-                let n = 0
+                q = st.q.toLowerCase()
+                n = 0
                 def each_f(f):
                     if (f[3] or "regular") != st.col and not q:
                         return
@@ -544,7 +544,7 @@ def fn_qc4m():
             draw()
         box.addEventListener("click", on_click_2)
         draw()
-        def fn_6():
+        def value_3():
             return Object.assign({}, st)
         def then_v_3(v):
             if not v:
@@ -557,11 +557,11 @@ def fn_qc4m():
                 wrap(v.us)
             else:
                 OS.toast("Pick a style first!")
-        OS.dialog("Skills", box, [{"label": "Cancel", "value": None}, {"label": "Apply style!", "primary": True, "value": fn_6}], {"cls": "om-skill-dlg"}).then(then_v_3)
+        OS.dialog("Skills", box, [{"label": "Cancel", "value": None}, {"label": "Apply style!", "primary": True, "value": value_3}], {"cls": "om-skill-dlg"}).then(then_v_3)
     # ---------- Bitbook notes ----------
     # Imported HTML never brings scripts or inline handlers along!
     def clean(html):
-        d = new DOMParser().parseFromString("<body>" + html + "</body>", "text/html")
+        d = DOMParser().parseFromString("<body>" + html + "</body>", "text/html")
         def each_n(n):
             n.remove()
         d.querySelectorAll("script, iframe, object, embed, link, meta, style[data-skip]").forEach(each_n)
@@ -575,7 +575,7 @@ def fn_qc4m():
     def parseKn(text):
         body = String(text or "")
         if body.indexOf("---") == 0:
-            const end = body.indexOf("---", 3)
+            end = body.indexOf("---", 3)
             if end != -1:
                 if regex(r'doc_password:\s*"[^"]+"', "").test(body.substring(3, end)):
                     return {"locked": True}
@@ -613,7 +613,7 @@ def fn_qc4m():
                 res(i.files[0] if i.files and i.files[0] else None)
             i.addEventListener("change", on_change_2)
             i.click()
-        return new Promise(fn_res)
+        return Promise(fn_res)
     def importBitbook():
         def then_f_2(f):
             if not f:
@@ -621,7 +621,7 @@ def fn_qc4m():
             def then_text(text):
                 isHtml = regex(r"\.html?$", "i").test(f.name)
                 isTxt = regex(r"\.txt$", "i").test(f.name)
-                got = {"pages": [{"name": f.name, "html": (new DOMParser().parseFromString(text, "text/html").body or {}).innerHTML or ""}]} if isHtml else ({"pages": [{"name": f.name, "html": OS.esc(text)}]} if isTxt else parseKn(text))
+                got = {"pages": [{"name": f.name, "html": (DOMParser().parseFromString(text, "text/html").body or {}).innerHTML or ""}]} if isHtml else ({"pages": [{"name": f.name, "html": OS.esc(text)}]} if isTxt else parseKn(text))
                 if got.locked:
                     OS.toast("That note is locked! Unlock it in Bitbook first, then try again!")
                     return
@@ -657,7 +657,7 @@ def fn_qc4m():
                 def map_p(p, i):
                     return "<label><input type=\"checkbox\" checked data-i=\"" + i + "\"> " + OS.esc(p.name or "Page " + (i + 1)) + "</label>"
                 box.innerHTML = "<p class=\"os-dlg-text\">This notebook has " + pages.length + " pages! Which ones should come in?</p>" + "<div class=\"om-pages\">" + pages.map(map_p).join("") + "</div>"
-                def fn_b_2(b):
+                def value_4(b):
                     def call_fn_c(c):
                         return c.checked
                     def map_c_9(c):
@@ -666,17 +666,17 @@ def fn_qc4m():
                 def then_list(list):
                     if list and list.length:
                         go(list)
-                OS.dialog("Insert Bitbook Note", box, [{"label": "Cancel", "value": None}, {"label": "Insert", "primary": True, "value": fn_b_2}]).then(then_list)
+                OS.dialog("Insert Bitbook Note", box, [{"label": "Cancel", "value": None}, {"label": "Insert", "primary": True, "value": value_4}]).then(then_list)
             f.text().then(then_text)
         pickFile(".kn,.kd,.html,.htm,.txt").then(then_f_2)
     # ---------- Export: index.html + Style.css in a ZIP ----------
     crcT = None
     def crc32(b):
         if not crcT:
-            crcT = new Uint32Array(256)
-            cfor let n = 0; n < 256; n += 1:
+            crcT = Uint32Array(256)
+            for n in range(256):
                 let c = n
-                cfor let k = 0; k < 8; k += 1:
+                for k in range(8):
                     c = 0xEDB88320 ^ c >>> 1 if c & 1 else c >>> 1
                 crcT[n] = c >>> 0
         let c = 0xFFFFFFFF
@@ -685,7 +685,7 @@ def fn_qc4m():
         return (c ^ 0xFFFFFFFF) >>> 0
     # Stored (uncompressed) ZIP: [{ name, data }] -> Uint8Array!
     def buildZip(files):
-        enc = new TextEncoder()
+        enc = TextEncoder()
         parts = []
         central = []
         offset = 0
@@ -708,7 +708,7 @@ def fn_qc4m():
             u32(h, data.length)
             u16(h, name.length)
             u16(h, 0)
-            parts.push(new Uint8Array(h), name, data)
+            parts.push(Uint8Array(h), name, data)
             c = [0x50, 0x4B, 0x01, 0x02]
             u16(c, 20)
             u16(c, 20)
@@ -726,7 +726,7 @@ def fn_qc4m():
             u16(c, 0)
             u32(c, 0)
             u32(c, offset)
-            central.push(new Uint8Array(c), name)
+            central.push(Uint8Array(c), name)
             offset += h.length + name.length + data.length
         files.forEach(each_f_2)
         csize = 0
@@ -741,8 +741,8 @@ def fn_qc4m():
         u32(e, csize)
         u32(e, offset)
         u16(e, 0)
-        all = parts.concat(central, [new Uint8Array(e)])
-        out = new Uint8Array(offset + csize + e.length)
+        all = parts.concat(central, [Uint8Array(e)])
+        out = Uint8Array(offset + csize + e.length)
         p = 0
         def each_a_2(a):
             out.set(a, p)
@@ -750,7 +750,7 @@ def fn_qc4m():
         all.forEach(each_a_2)
         return out
     def download(name, data, type):
-        url = URL.createObjectURL(new Blob([data], {"type": type}))
+        url = URL.createObjectURL(Blob([data], {"type": type}))
         a = document.createElement("a")
         a.href = url
         a.download = name
@@ -809,13 +809,13 @@ def fn_qc4m():
             f.text().then(then_t_2)
         pickFile(".json").then(then_f_3)
     # The file "Keep a file on this computer" writes and reads: an Omicron project (.omicron.json)
-    def fn_7():
+    def make_2():
         return JSON.stringify({"omicron": 1, "title": docTitle(), "accentColor": accentColor, "width": document.getElementById("canvas-width-select").value, "elementsList": elementsList}, None, 1)
-    def fn_text(text):
+    def load_2(text):
         global elementsList
         d = JSON.parse(text)
         if not d or not Array.isArray(d.elementsList):
-            raise new Error("That is not an Omicron project")
+            raise Error("That is not an Omicron project")
         def map_x_2(x):
             x.content = String(x.content) if x.type == "image" else clean(String(x.content))
             return x
@@ -825,7 +825,7 @@ def fn_qc4m():
         if d.width:
             updateCanvasWidth(d.width)
         setAccent(d.accentColor or "#00D6B6")
-    window.radiiFileFormat = {"ext": ".omicron.json", "mime": "application/json", "make": fn_7, "load": fn_text}
+    window.radiiFileFormat = {"ext": ".omicron.json", "mime": "application/json", "make": make_2, "load": load_2}
     def setTitle(t):
         try:
             localStorage.setItem(TITLE_KEY, String(t).substring(0, 80))
@@ -861,51 +861,51 @@ def fn_qc4m():
         ta.spellcheck = False
         ta.value = pageHTML()
         b.appendChild(ta)
-        def fn_8():
+        def run_5():
             ta.select()
             try:
                 navigator.clipboard.writeText(ta.value)
             except Exception as e:
                 document.execCommand("copy")
             OS.toast("Copied!")
-        b.appendChild(OS.bsCards([{"label": "Copy code", "hint": "To the clipboard!", "icon": "copy", "run": fn_8}, {"label": "Download ZIP", "hint": "index.html + Style.css!", "icon": "download", "run": exportZip}]))
+        b.appendChild(OS.bsCards([{"label": "Copy code", "hint": "To the clipboard!", "icon": "copy", "run": run_5}, {"label": "Download ZIP", "hint": "index.html + Style.css!", "icon": "download", "run": exportZip}]))
     # ---------- File screen ----------
     def stats():
         text = page.innerText or ""
         return {"blocks": elementsList.length, "words": (text.match(regex(r"[^\s]+", "g")) or []).length}
     def greet():
-        h = new Date().getHours()
+        h = Date().getHours()
         return "Good morning" if h < 12 else ("Good afternoon" if h < 18 else "Good evening")
-    def fn_9():
+    def run_6():
         OS.openBackstage("code")
-    EXPORTS = [{"label": "Website ZIP", "hint": "index.html + Style.css, ready to host!", "icon": "web", "run": exportZip}, {"label": "Single HTML file", "hint": "Every style inlined into one file!", "icon": "page", "run": exportSingle}, {"label": "HTML code", "hint": "View and copy the code!", "icon": "code", "run": fn_9}, {"label": "Omicron project", "hint": "A .json you can open again later!", "icon": "save", "run": saveProject}]
-    def fn_b_3(b):
+    EXPORTS = [{"label": "Website ZIP", "hint": "index.html + Style.css, ready to host!", "icon": "web", "run": exportZip}, {"label": "Single HTML file", "hint": "Every style inlined into one file!", "icon": "page", "run": exportSingle}, {"label": "HTML code", "hint": "View and copy the code!", "icon": "code", "run": run_6}, {"label": "Omicron project", "hint": "A .json you can open again later!", "icon": "save", "run": saveProject}]
+    def render_2(b):
         b.innerHTML = "<h1>" + greet() + "!</h1>"
-        def fn_10():
+        def run_7():
             OS.closeBackstage()
             importBitbook()
-        b.appendChild(OS.bsCards([{"label": "New page", "hint": "Start a blank page!", "icon": "newDoc", "run": newPage}, {"label": "Insert a Bitbook note", "hint": "A .kn note, tags and skills included!", "icon": "notebook", "run": fn_10}, {"label": "Export a website", "hint": "index.html + Style.css in a ZIP!", "icon": "web", "run": exportZip}]))
+        b.appendChild(OS.bsCards([{"label": "New page", "hint": "Start a blank page!", "icon": "newDoc", "run": newPage}, {"label": "Insert a Bitbook note", "hint": "A .kn note, tags and skills included!", "icon": "notebook", "run": run_7}, {"label": "Export a website", "hint": "index.html + Style.css in a ZIP!", "icon": "web", "run": exportZip}]))
         s = stats()
         b.insertAdjacentHTML("beforeend", "<h2>This page</h2><div class=\"bb-bs-doc om-bs-doc\"><img src=\"" + LOGO + "\" alt=\"\"><div><b>" + OS.esc(docTitle()) + "</b><span>" + s.blocks + " card" + ("" if s.blocks == 1 else "s") + " · " + s.words.toLocaleString() + " words · saves automatically in this browser!</span></div></div>")
-    def fn_b_4(b):
+    def render_3(b):
         b.innerHTML = "<h1>New</h1>"
         b.appendChild(OS.bsCards([{"label": "Blank page", "hint": "Clears this page!", "icon": "newDoc", "run": newPage}]))
-    def fn_b_5(b):
+    def render_4(b):
         b.innerHTML = "<h1>Open</h1>"
-        def fn_11():
+        def run_8():
             OS.closeBackstage()
             importBitbook()
-        b.appendChild(OS.bsCards([{"label": "Omicron project", "hint": "A .omicron.json file!", "icon": "folder", "run": openProject}, {"label": "Bitbook note", "hint": "Insert a .kn note as a paragraph!", "icon": "notebook", "run": fn_11}]))
-    def fn_b_6(b):
+        b.appendChild(OS.bsCards([{"label": "Omicron project", "hint": "A .omicron.json file!", "icon": "folder", "run": openProject}, {"label": "Bitbook note", "hint": "Insert a .kn note as a paragraph!", "icon": "notebook", "run": run_8}]))
+    def render_5(b):
         b.innerHTML = "<h1>Save a Copy</h1>"
         b.appendChild(OS.bsCards([EXPORTS[3]]))
-    def fn_b_7(b):
+    def render_6(b):
         b.innerHTML = "<h1>Export</h1>"
         b.appendChild(OS.bsCards(EXPORTS))
-    def fn_b_8(b):
+    def render_7(b):
         s = stats()
         b.innerHTML = "<h1>Info</h1><table class=\"bb-wc\"><tr><td>Cards</td><td><b>" + s.blocks + "</b></td></tr><tr><td>Words</td><td><b>" + s.words + "</b></td></tr><tr><td>Width</td><td><b>" + OS.esc(document.getElementById("canvas-width-select").value) + "</b></td></tr><tr><td>Accent</td><td><b style=\"color:" + OS.esc(accentColor) + "\">" + OS.esc(accentColor) + "</b></td></tr><tr><td>Style packs</td><td><b>" + MKT.length + "</b></td></tr></table>"
-    backstage = [{"id": "home", "label": "Home", "icon": "home", "render": fn_b_3}, {"id": "new", "label": "New", "icon": "newDoc", "render": fn_b_4}, {"id": "open", "label": "Open", "icon": "folder", "render": fn_b_5}, {"id": "save", "label": "Save a Copy", "icon": "save", "render": fn_b_6}, {"id": "export", "label": "Export", "icon": "export", "render": fn_b_7}, {"id": "code", "label": "HTML Code", "icon": "code", "render": codeView}, {"id": "info", "label": "Info", "icon": "info", "render": fn_b_8}]
+    backstage = [{"id": "home", "label": "Home", "icon": "home", "render": render_2}, {"id": "new", "label": "New", "icon": "newDoc", "render": render_3}, {"id": "open", "label": "Open", "icon": "folder", "render": render_4}, {"id": "save", "label": "Save a Copy", "icon": "save", "render": render_5}, {"id": "export", "label": "Export", "icon": "export", "render": render_6}, {"id": "code", "label": "HTML Code", "icon": "code", "render": codeView}, {"id": "info", "label": "Info", "icon": "info", "render": render_7}]
     def settingsExtra(b):
         b.insertAdjacentHTML("beforeend", "<h2>Omicron</h2>")
         o = document.createElement("div")
@@ -933,54 +933,54 @@ def fn_qc4m():
     def currentWidth():
         return document.getElementById("canvas-width-select").value
     MACROS = [["::aqua", "Aqua Box"], ["::glass", "Glass Block"], ["::console", "Debug Console"], ["::code", "Code Block"], ["::alert", "Alert Plate"], ["::foldout", "Foldout Panel"], ["::bubble", "Liquid Bubble"], ["::divider", "Liquid Divider"]]
-    def fn_12():
+    def run_9():
         setVariant("heading", "h1")
-    def fn_13():
+    def active_2():
         return curType() == "heading:h1"
-    def fn_14():
+    def run_10():
         setVariant("heading", "h2")
-    def fn_15():
+    def active_3():
         return curType() == "heading:h2"
-    def fn_16():
+    def run_11():
         setVariant("heading", "subtitle")
-    def fn_17():
+    def active_4():
         return curType() == "heading:subtitle"
-    def fn_18():
+    def run_12():
         setVariant("paragraph", "standard")
-    def fn_19():
+    def active_5():
         return curType() == "paragraph:standard"
-    def fn_20():
+    def run_13():
         setVariant("paragraph", "lead")
-    def fn_21():
+    def active_6():
         return curType() == "paragraph:lead"
-    def fn_22():
+    def run_14():
         setVariant("paragraph", "quote")
-    def fn_23():
+    def active_7():
         return curType() == "paragraph:quote"
-    cardsGallery = [{"label": "Title", "preview": "<i class=\"om-gp om-gp-h1\">Aa</i>", "run": fn_12, "active": fn_13}, {"label": "Heading", "preview": "<i class=\"om-gp om-gp-h2\">Aa</i>", "run": fn_14, "active": fn_15}, {"label": "Subtitle", "preview": "<i class=\"om-gp om-gp-sub\">Aa</i>", "run": fn_16, "active": fn_17}, {"label": "Text", "preview": "<i class=\"om-gp om-gp-p\">Aa</i>", "run": fn_18, "active": fn_19}, {"label": "Lead", "preview": "<i class=\"om-gp om-gp-lead\">Aa</i>", "run": fn_20, "active": fn_21}, {"label": "Quote", "preview": "<i class=\"om-gp om-gp-q\">Aa</i>", "run": fn_22, "active": fn_23}]
-    def fn_24():
+    cardsGallery = [{"label": "Title", "preview": "<i class=\"om-gp om-gp-h1\">Aa</i>", "run": run_9, "active": active_2}, {"label": "Heading", "preview": "<i class=\"om-gp om-gp-h2\">Aa</i>", "run": run_10, "active": active_3}, {"label": "Subtitle", "preview": "<i class=\"om-gp om-gp-sub\">Aa</i>", "run": run_11, "active": active_4}, {"label": "Text", "preview": "<i class=\"om-gp om-gp-p\">Aa</i>", "run": run_12, "active": active_5}, {"label": "Lead", "preview": "<i class=\"om-gp om-gp-lead\">Aa</i>", "run": run_13, "active": active_6}, {"label": "Quote", "preview": "<i class=\"om-gp om-gp-q\">Aa</i>", "run": run_14, "active": active_7}]
+    def run_15():
         tag("checkbox")
-    def fn_25():
+    def run_16():
         tag("important")
-    def fn_26():
+    def run_17():
         tag("idea")
-    def fn_27():
+    def run_18():
         tag("contact")
-    def fn_28():
+    def run_19():
         tag("user")
-    def fn_29():
+    def run_20():
         tag("hashtag")
-    def fn_30():
+    def run_21():
         tag("date")
-    def fn_31():
+    def run_22():
         tag("dropdown")
-    tagGallery = [{"label": "To Do", "preview": "<i class=\"bb-tg bb-tg-todo\">☐</i>", "title": "To Do: a checkbox you can tick!", "run": fn_24}, {"label": "Important", "preview": "<i class=\"bb-tg bb-tg-imp\">★</i>", "run": fn_25}, {"label": "Idea", "preview": "<i class=\"bb-tg bb-tg-idea\">💡</i>", "run": fn_26}, {"label": "Contact", "preview": "<i class=\"bb-tg bb-tg-contact\">☎</i>", "run": fn_27}, {"label": "Person", "preview": "<i class=\"bb-tg bb-tg-user\">@</i>", "title": "Tag a person (@name)", "run": fn_28}, {"label": "Hashtag", "preview": "<i class=\"bb-tg bb-tg-hash\">#</i>", "run": fn_29}, {"label": "Date", "preview": "<i class=\"bb-tg bb-tg-date\">📅</i>", "run": fn_30}, {"label": "Dropdown", "preview": "<i class=\"bb-tg bb-tg-drop\">▾</i>", "title": "A dropdown chip (To do / Doing / Done)", "run": fn_31}]
+    tagGallery = [{"label": "To Do", "preview": "<i class=\"bb-tg bb-tg-todo\">☐</i>", "title": "To Do: a checkbox you can tick!", "run": run_15}, {"label": "Important", "preview": "<i class=\"bb-tg bb-tg-imp\">★</i>", "run": run_16}, {"label": "Idea", "preview": "<i class=\"bb-tg bb-tg-idea\">💡</i>", "run": run_17}, {"label": "Contact", "preview": "<i class=\"bb-tg bb-tg-contact\">☎</i>", "run": run_18}, {"label": "Person", "preview": "<i class=\"bb-tg bb-tg-user\">@</i>", "title": "Tag a person (@name)", "run": run_19}, {"label": "Hashtag", "preview": "<i class=\"bb-tg bb-tg-hash\">#</i>", "run": run_20}, {"label": "Date", "preview": "<i class=\"bb-tg bb-tg-date\">📅</i>", "run": run_21}, {"label": "Dropdown", "preview": "<i class=\"bb-tg bb-tg-drop\">▾</i>", "title": "A dropdown chip (To do / Doing / Done)", "run": run_22}]
     def cardMenu(type):
         m = {"heading": [["h1", "Main Hero Title"], ["h2", "Section Heading"], ["subtitle", "Subtitle / Lead"]], "paragraph": [["standard", "Standard Paragraph"], ["lead", "Large Lead Text"], ["quote", "Blockquote Callout"]], "button": [["primary", "Solid Accent Button"], ["glass", "Frosted Glass Button"], ["outline", "Neon Outline Button"]], "image": [["hero", "Wide Hero Banner"], ["card", "Aspect Square Card"], ["avatar", "Circular Avatar"]], "card": [["border", "Left Border Accent"], ["glass", "Full Aero Glass Panel"]]}[type]
         def map_v(v):
-            def fn_32():
+            def run_23():
                 addBlock(type, v[0])
-            return {"label": v[1], "run": fn_32}
+            return {"label": v[1], "run": run_23}
         return m.map(map_v)
     def insertImage():
         def then_u(u):
@@ -1073,7 +1073,7 @@ def fn_qc4m():
             def map_x_3(x):
                 return "0" if x == "" else x
             return v.map(map_x_3).join(" ")
-        def fn_b_9(b):
+        def value_5(b):
             o = {}
             def call_fn_x_2(x):
                 if x.value != "":
@@ -1095,7 +1095,7 @@ def fn_qc4m():
                 del it.style
             renderDocument()
             focusBlock(it.id, False)
-        OS.dialog("Margin, Padding & Size", box, [{"label": "Cancel", "value": None}, {"label": "Apply", "primary": True, "value": fn_b_9}], {"cls": "om-adv-dlg"}).then(then_o)
+        OS.dialog("Margin, Padding & Size", box, [{"label": "Cancel", "value": None}, {"label": "Apply", "primary": True, "value": value_5}], {"cls": "om-adv-dlg"}).then(then_o)
     def codeDialog(tab):
         box = document.createElement("div")
         box.className = "om-codebox"
@@ -1131,7 +1131,7 @@ def fn_qc4m():
                 show()
         box.querySelector(".om-code-tabs").addEventListener("click", on_click_3)
         show()
-        def fn_b_10(b):
+        def value_6(b):
             o = {}
             def call_fn_x_5(x):
                 o[x.dataset.t] = x.value
@@ -1144,19 +1144,19 @@ def fn_qc4m():
             pageCode = {"css": o.css, "js": o.js, "head": o.head}
             renderDocument()
             OS.toast("Page code saved! Use Preview Page to run it!")
-        OS.dialog("Page Code", box, [{"label": "Cancel", "value": None}, {"label": "Save code", "primary": True, "value": fn_b_10}], {"cls": "om-code-dlg"}).then(then_o_2)
+        OS.dialog("Page Code", box, [{"label": "Cancel", "value": None}, {"label": "Save code", "primary": True, "value": value_6}], {"cls": "om-code-dlg"}).then(then_o_2)
     def alignBtn(icon, title, val):
-        def fn_33():
+        def run_24():
             setStyle("textAlign", "" if styleOf("textAlign") == val else val)
-        def fn_34():
+        def checked_2():
             return styleOf("textAlign") == val
-        return {"icon": icon, "title": title, "run": fn_33, "checked": fn_34}
+        return {"icon": icon, "title": title, "run": run_24, "checked": checked_2}
     def blockBtn(icon, title, val):
-        def fn_35():
+        def run_25():
             setStyle("blockAlign", "" if styleOf("blockAlign") == val else val)
-        def fn_36():
+        def checked_3():
             return styleOf("blockAlign") == val
-        return {"icon": icon, "title": title, "run": fn_35, "checked": fn_36}
+        return {"icon": icon, "title": title, "run": run_25, "checked": checked_3}
     # ---------- Easy layouts: content blocks + flexbox presets, drawn as little pictures ----------
     PH = "data:image/svg+xml," + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\"><rect width=\"400\" height=\"300\" fill=\"#f1f5f9\"/><circle cx=\"165\" cy=\"115\" r=\"16\" fill=\"#94a3b8\"/><path d=\"M90 210l60-70 40 45 35-35 85 60z\" fill=\"#94a3b8\"/></svg>")
     def ph(extra):
@@ -1167,19 +1167,19 @@ def fn_qc4m():
         return "<p style=\"margin:8px 0 0;text-align:center;font-weight:700\">Caption</p>"
     def grid(n, inner, gap):
         return "<div style=\"display:grid;grid-template-columns:" + ("repeat(" + n + ",minmax(0,1fr))" if typeof(n) == "number" else n) + ";gap:" + (gap or 18) + "px;align-items:start;width:100%\">" + inner + "</div>"
-    def fn_37():
+    def fn_3():
         return grid(2, "<div>" + ph() + "</div><div style=\"align-self:center\">" + tt("Title") + "</div>", 22)
-    def fn_38():
+    def fn_4():
         return grid(2, "<div>" + ph() + tt("First") + "</div><div>" + ph() + tt("Second") + "</div>")
-    def fn_39():
+    def fn_5():
         return grid("minmax(0,1fr) minmax(0,2fr)", "<div style=\"display:grid;gap:14px\">" + ph() + ph() + "</div><div>" + ph() + "</div>")
-    def fn_40():
+    def fn_6():
         return grid(3, "<div>" + ph() + tt("One") + "</div><div>" + ph() + tt("Two") + "</div><div>" + ph() + tt("Three") + "</div>")
-    def fn_41():
+    def fn_7():
         return grid(2, "<div style=\"display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:center\"><div>" + ph() + "</div><div>" + tt("First") + "</div></div><div style=\"display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:center\"><div>" + ph() + "</div><div>" + tt("Second") + "</div></div>", 26)
-    def fn_42():
+    def fn_8():
         return grid(4, "<div>" + ph() + cap() + "</div><div>" + ph() + cap() + "</div><div>" + ph() + cap() + "</div><div>" + ph() + cap() + "</div>", 14)
-    CONTENT_BLOCKS = [["Picture + text", "One picture with a title and text beside it", fn_37, "a"], ["Two pictures", "Two pictures, each with a title and text", fn_38, "b"], ["Gallery", "Two small pictures beside one big one", fn_39, "c"], ["Three columns", "Three pictures with titles and text", fn_40, "d"], ["Two features", "Two small pictures, each with text beside it", fn_41, "e"], ["Four pictures", "A row of four pictures with captions", fn_42, "f"]]
+    CONTENT_BLOCKS = [["Picture + text", "One picture with a title and text beside it", fn_3, "a"], ["Two pictures", "Two pictures, each with a title and text", fn_4, "b"], ["Gallery", "Two small pictures beside one big one", fn_5, "c"], ["Three columns", "Three pictures with titles and text", fn_6, "d"], ["Two features", "Two small pictures, each with text beside it", fn_7, "e"], ["Four pictures", "A row of four pictures with captions", fn_8, "f"]]
     # Little line drawings (like Google Slides' Content Blocks)!
     def dia(kind):
         def R(x, y, w, h):
@@ -1254,18 +1254,18 @@ def fn_qc4m():
     SPACE = [["None", "0"], ["Small", "8px"], ["Medium", "16px"], ["Large", "32px"], ["Extra large", "64px"]]
     def spaceMenu(key):
         def map_o_6(o):
-            def fn_43():
+            def run_26():
                 setStyle(key, "" if o[1] == "0" else o[1])
-            return {"label": o[0], "hint": o[1], "checked": styleOf(key) == o[1], "run": fn_43}
+            return {"label": o[0], "hint": o[1], "checked": styleOf(key) == o[1], "run": run_26}
         items = [{"header": "Margin (space outside)" if key == "margin" else "Padding (space inside)"}].concat(SPACE.map(map_o_6))
         if key == "margin":
-            def fn_44():
+            def run_27():
                 setStyle("margin", "0 auto")
-            items.push({"label": "Centered (auto)", "hint": "0 auto", "checked": styleOf("margin") == "0 auto", "run": fn_44})
+            items.push({"label": "Centered (auto)", "hint": "0 auto", "checked": styleOf("margin") == "0 auto", "run": run_27})
         else:
-            def fn_45():
+            def run_28():
                 setStyle("padding", "16px 24px")
-            items.push({"label": "Comfortable", "hint": "16px 24px", "checked": styleOf("padding") == "16px 24px", "run": fn_45})
+            items.push({"label": "Comfortable", "hint": "16px 24px", "checked": styleOf("padding") == "16px 24px", "run": run_28})
         items.push({"sep": True}, {"label": "Exact numbers…", "icon": "size", "run": advancedLayout})
         return items
     # Double-click a placeholder (or any picture inside a rich card) to swap it for a free online one!
@@ -1275,21 +1275,21 @@ def fn_qc4m():
             return
         e.preventDefault()
         host = img.closest(".wysiwyg-rich")
-        def fn_r(r):
+        def on_pick(r):
             img.src = r.url
             img.alt = r.alt
             img.removeAttribute("data-ph")
             img.title = r.credit
             if r.withCredit:
-                const small = document.createElement("p")
+                small = document.createElement("p")
                 small.style.cssText = "margin:4px 0 0;font-size:.7rem;color:#64748b"
                 small.innerHTML = r.creditHtml
-                def fn_46():
+                def remove_2():
                     pass
-                (img.parentNode.querySelector("p[style*=\"font-size:.7rem\"]") or {"remove": fn_46}).remove()
+                (img.parentNode.querySelector("p[style*=\"font-size:.7rem\"]") or {"remove": remove_2}).remove()
                 img.after(small)
-            host.dispatchEvent(new Event("input", {"bubbles": True}))
-        window.RadiiImages.open({"title": "Swap this picture", "accent": "#00a88f", "accent2": "#00D6B6", "glow": "rgba(0,214,182,.3)", "hotlink": True, "onPick": fn_r})
+            host.dispatchEvent(Event("input", {"bubbles": True}))
+        window.RadiiImages.open({"title": "Swap this picture", "accent": "#00a88f", "accent2": "#00D6B6", "glow": "rgba(0,214,182,.3)", "hotlink": True, "onPick": on_pick})
     page.addEventListener("dblclick", on_dblclick)
     # A fresh full-width line directly below the card you're on (never joins the flexed block above)!
     def lineBelow():
@@ -1324,7 +1324,7 @@ def fn_qc4m():
             btn = e.target.closest("button[data-a]")
             if btn:
                 curId = id
-                const a = btn.dataset.a
+                a = btn.dataset.a
                 if a == "up":
                     moveBlock(-1)
                 elif a == "down":
@@ -1425,10 +1425,10 @@ def fn_qc4m():
         pane.querySelector(".omp-foot").innerHTML = elementsList.length + " card" + ("" if elementsList.length == 1 else "s") + " · <a href=\"#\" class=\"omp-add\">+ Line below</a>"
         add = pane.querySelector(".omp-add")
         if add:
-            def fn_e(e):
+            def onclick_2(e):
                 e.preventDefault()
                 lineBelow()
-            add.onclick = fn_e
+            add.onclick = onclick_2
     def setPane(on):
         prefs.pane = not not on
         savePrefs()
@@ -1566,10 +1566,10 @@ def fn_qc4m():
         base = d.m0 if d.g == "m" else d.p0
         v = Math.max(0, Math.min(400, Math.round(base[d.s] + raw)))
         if e.shiftKey:
-            cfor let i = 0; i < 4; i += 1:
+            for i in range(4):
                 arr[i] = v
         else:
-            cfor let i = 0; i < 4; i += 1:
+            for i in range(4):
                 arr[i] = base[i]
             arr[d.s] = v
         def map_x_9(x):
@@ -1582,16 +1582,16 @@ def fn_qc4m():
         d = gripDrag
         gripDrag = None
         if d:
-            const st = (d.it.style := d.it.style or {})
+            st = (d.it.style := d.it.style or {})
             def fn_arr(arr):
                 def all_x_2(x):
                     return x == 0
                 def map_x_10(x):
                     return x + "px"
                 return "" if arr.every(all_x_2) else arr.map(map_x_10).join(" ")
-            const out = fn_arr
-            const mm = out(d.m)
-            const pp = out(d.p)
+            out = fn_arr
+            mm = out(d.m)
+            pp = out(d.p)
             if mm:
                 st.margin = mm
             else:
@@ -1634,17 +1634,17 @@ def fn_qc4m():
         dy = (e.clientY - d.y) / d.k
         label = ""
         if regex(r"e|w", "").test(h):
-            let w = Math.max(40, d.w + (-dx if regex(r"w", "").test(h) else dx))
+            w = Math.max(40, d.w + (-dx if regex(r"w", "").test(h) else dx))
             if e.altKey:
                 w = Math.round(w)
                 d.b.style.width = w + "px"
                 label = w + "px"
             else:
-                const pct = Math.max(5, Math.min(100, Math.round(w / d.pw * 100)))
+                pct = Math.max(5, Math.min(100, Math.round(w / d.pw * 100)))
                 d.b.style.width = pct + "%"
                 label = pct + "%"
         if regex(r"n|s", "").test(h):
-            const hh = Math.max(30, Math.round(d.hh + (-dy if regex(r"n", "").test(h) else dy)))
+            hh = Math.max(30, Math.round(d.hh + (-dy if regex(r"n", "").test(h) else dy)))
             d.b.style.height = hh + "px"
             label += (" × " if label else "") + hh + "px"
         d.label = label + ("  (hold Alt for px)" if regex(r"e|w", "").test(h) else "")
@@ -1654,7 +1654,7 @@ def fn_qc4m():
         d = hDrag
         hDrag = None
         if d:
-            const st = (d.it.style := d.it.style or {})
+            st = (d.it.style := d.it.style or {})
             if d.b.style.width:
                 st.width = d.b.style.width
             if d.b.style.height:
@@ -1665,14 +1665,15 @@ def fn_qc4m():
         OS.sync()
     document.addEventListener("scroll", soonHandles, True)
     window.addEventListener("resize", soonHandles)
-    new MutationObserver(soonHandles).observe(page, {"childList": True, "subtree": True, "attributes": True, "attributeFilter": ["style", "class"]})
+    MutationObserver(soonHandles).observe(page, {"childList": True, "subtree": True, "attributes": True, "attributeFilter": ["style", "class"]})
     origRender = window.renderDocument
-    def fn_47():
+    @function
+    def render_document():
         r = origRender.apply(this, arguments)
         paneRefresh()
         soonHandles()
         return r
-    window.renderDocument = fn_47
+    window.renderDocument = render_document
     def on_mousedown_3():
         def later_3():
             paneRefresh()
@@ -1689,112 +1690,112 @@ def fn_qc4m():
     def onlinePicture():
         if not window.RadiiImages:
             return
-        def fn_r_2(r):
+        def on_pick_2(r):
             img = addBlock("image", "hero", r.url)
             if r.withCredit:
-                const c = addBlock("paragraph", "standard", "<span style=\"font-size:.75rem;color:#64748b\">" + r.creditHtml + "</span>")
+                c = addBlock("paragraph", "standard", "<span style=\"font-size:.75rem;color:#64748b\">" + r.creditHtml + "</span>")
             OS.toast("Picture added with its source line!" if r.withCredit else "Picture added!")
-        window.RadiiImages.open({"title": "OpenDB Images", "accent": "#00a88f", "accent2": "#00D6B6", "glow": "rgba(0,214,182,.3)", "hotlink": True, "onPick": fn_r_2})
+        window.RadiiImages.open({"title": "OpenDB Images", "accent": "#00a88f", "accent2": "#00D6B6", "glow": "rgba(0,214,182,.3)", "hotlink": True, "onPick": on_pick_2})
     window.openOnlinePictures = onlinePicture
-    def fn_48():
+    def run_29():
         addBlock("heading", "h2")
-    def fn_49():
+    def menu_2():
         return cardMenu("heading")
-    def fn_50():
+    def run_30():
         addBlock("paragraph", "standard")
-    def fn_51():
+    def menu_3():
         return cardMenu("paragraph")
-    def fn_52():
+    def run_31():
         addBlock("rich", "", "")
-    def fn_53():
+    def run_32():
         addBlock("button", "primary")
-    def fn_54():
+    def menu_4():
         return cardMenu("button")
-    def fn_55():
+    def menu_5():
         return cardMenu("image")
-    def fn_56():
+    def run_33():
         addBlock("card", "border")
-    def fn_57():
+    def menu_6():
         return cardMenu("card")
-    def fn_58():
+    def run_34():
         addBlock("html", "", "<div style=\"padding:20px;border-radius:12px;background:#f1f5f9\">Hello from your own HTML!</div>")
-    CARDS_GROUP = {"label": "Cards", "items": [{"big": True, "icon": "font", "label": "Heading", "run": fn_48, "menu": fn_49}, {"big": True, "icon": "page", "label": "Text", "run": fn_50, "menu": fn_51}, {"big": True, "icon": "notes", "label": "Rich\nText", "title": "A free-form Keydown card (tags, skills, chips)!", "run": fn_52}, {"stack": [{"sm": True, "icon": "bubble", "label": "Button", "run": fn_53, "menu": fn_54}, {"sm": True, "icon": "image", "label": "Picture", "run": insertImage, "menu": fn_55}, {"sm": True, "icon": "cards", "label": "Feature Card", "run": fn_56, "menu": fn_57}]}, {"big": True, "icon": "search", "label": "OpenDB\nImages", "title": "Pick a free CC0 picture from OpenDB!", "run": onlinePicture}, {"big": True, "icon": "code", "label": "HTML\nBlock", "title": "Your own HTML, with a live preview!", "run": fn_58}]}
-    def fn_59():
+    CARDS_GROUP = {"label": "Cards", "items": [{"big": True, "icon": "font", "label": "Heading", "run": run_29, "menu": menu_2}, {"big": True, "icon": "page", "label": "Text", "run": run_30, "menu": menu_3}, {"big": True, "icon": "notes", "label": "Rich\nText", "title": "A free-form Keydown card (tags, skills, chips)!", "run": run_31}, {"stack": [{"sm": True, "icon": "bubble", "label": "Button", "run": run_32, "menu": menu_4}, {"sm": True, "icon": "image", "label": "Picture", "run": insertImage, "menu": menu_5}, {"sm": True, "icon": "cards", "label": "Feature Card", "run": run_33, "menu": menu_6}]}, {"big": True, "icon": "search", "label": "OpenDB\nImages", "title": "Pick a free CC0 picture from OpenDB!", "run": onlinePicture}, {"big": True, "icon": "code", "label": "HTML\nBlock", "title": "Your own HTML, with a live preview!", "run": run_34}]}
+    def run_35():
         OS.toast("Use ⌘V (Ctrl+V) to paste!")
-    def fn_60():
+    def run_36():
         exec("cut")
-    def fn_61():
+    def run_37():
         exec("copy")
-    def fn_62():
+    def run_38():
         exec("removeFormat")
-    def fn_63():
+    def run_39():
         exec("bold")
-    def fn_64():
+    def checked_4():
         return inTag("b, strong")
-    def fn_65():
+    def run_40():
         exec("italic")
-    def fn_66():
+    def checked_5():
         return inTag("i, em")
-    def fn_67():
+    def run_41():
         exec("underline")
-    def fn_68():
+    def checked_6():
         return inTag("u")
-    def fn_69():
+    def run_42():
         exec("strikethrough")
-    def fn_70():
+    def checked_7():
         return inTag("s, strike, del")
-    def fn_71():
+    def run_43():
         wrapTag("code")
-    def fn_72():
+    def checked_8():
         return inTag("code")
-    def fn_73():
+    def menu_7():
         return chipMenu("Gel Orbs", ORBS, 4)
         return chipMenu("Gel Orbs", ORBS.concat(BEACONS), 4)
-    def fn_74():
+    def menu_8():
         return chipMenu("Gel Bubbles", BUBBLES, 4)
-    def fn_75():
+    def menu_9():
         return chipMenu("Bubble Chip Cousins", BUBBLE_COUSINS, 4)
-    def fn_76():
+    def menu_10():
         return chipMenu("Tag Chips", TAGCHIPS, 4)
-    def fn_77():
+    def menu_11():
         return chipMenu("Keydown Effects", EFFECTS, 4)
-    def fn_78():
+    def menu_12():
         return chipMenu("Pastels, Pills & Badges", PASTELS, 5)
-    def fn_79():
+    def menu_13():
         def map_g(g):
             return {"label": g.label, "checked": g.active(), "run": g.run}
         return [{"header": "Card Styles"}].concat(cardsGallery.map(map_g))
-    def fn_80():
+    def run_44():
         skill("us")
-    def fn_81():
-        def fn_82():
+    def menu_14():
+        def run_45():
             skill("uni")
-        def fn_83():
+        def run_46():
             skill("cc")
-        def fn_84():
+        def run_47():
             skill("us")
-        return [{"label": "Uni-Chip", "icon": "palette", "run": fn_82}, {"label": "Custom Chip", "icon": "bubble", "run": fn_83}, {"label": "Unique Styles", "icon": "sparkle", "run": fn_84}]
-    def fn_85():
+        return [{"label": "Uni-Chip", "icon": "palette", "run": run_45}, {"label": "Custom Chip", "icon": "bubble", "run": run_46}, {"label": "Unique Styles", "icon": "sparkle", "run": run_47}]
+    def run_48():
         moveBlock(-1)
-    def fn_86():
+    def run_49():
         moveBlock(1)
     def map_c_10(c, i):
-        def fn_87():
+        def run_50():
             insertContentBlock(i)
-        return {"label": c[0], "title": c[1], "preview": dia(c[3]), "run": fn_87}
-    def fn_88():
+        return {"label": c[0], "title": c[1], "preview": dia(c[3]), "run": run_50}
+    def run_51():
         skill("uni")
-    def fn_89():
+    def run_52():
         skill("cc")
-    def fn_90():
+    def run_53():
         skill("us")
-    def fn_91():
+    def menu_15():
         def map_m(m):
-            def fn_92():
+            def run_54():
                 blockMacro(m[0])
-            return {"label": m[1], "hint": m[0], "run": fn_92}
+            return {"label": m[1], "hint": m[0], "run": run_54}
         return MACROS.map(map_m)
-    def fn_c(c):
+    def custom_2(c):
         c.className += " om-accents"
         def each_a_3(a):
             const b = document.createElement("button")
@@ -1806,111 +1807,111 @@ def fn_qc4m():
             b.addEventListener("click", on_click_5)
             c.appendChild(b)
         ACCENTS.forEach(each_a_3)
-    def fn_93():
+    def run_55():
         i = document.getElementById("accent-color")
         if i:
             i.click()
-    def fn_v(v):
+    def set_2(v):
         updateCanvasWidth(v)
-    def fn_94():
+    def run_56():
         def then_v_4(v):
             if v:
                 setTitle(v)
                 OS.rebuild()
         OS.prompt("Page Title", "Title (used for the export too):", docTitle(), "Rename").then(then_v_4)
     def map_pr(pr):
-        def fn_95():
+        def run_57():
             applyFlexPreset(pr)
-        def fn_96():
+        def active_8():
             return pr[4] == 0 and pageFlex.dir == pr[3].dir and pageFlex.wrap == pr[3].wrap and pageFlex.justify == pr[3].justify and pageFlex.align == pr[3].align
-        return {"label": pr[0], "title": pr[1], "preview": dia(pr[2]), "run": fn_95, "active": fn_96}
-    def fn_97():
+        return {"label": pr[0], "title": pr[1], "preview": dia(pr[2]), "run": run_57, "active": active_8}
+    def get_2():
         return pageFlex.dir
-    def fn_v_2(v):
+    def set_3(v):
         setFlex("dir", v)
-    def fn_98():
+    def get_3():
         return pageFlex.wrap
-    def fn_v_3(v):
+    def set_4(v):
         setFlex("wrap", v)
-    def fn_99():
+    def get_4():
         return parseInt(pageFlex.gap, 10) or 0
-    def fn_v_4(v):
+    def set_5(v):
         setFlex("gap", v)
-    def fn_100():
+    def get_5():
         return pageFlex.justify
-    def fn_v_5(v):
+    def set_6(v):
         setFlex("justify", v)
-    def fn_101():
+    def get_6():
         return pageFlex.align
-    def fn_v_6(v):
+    def set_7(v):
         setFlex("align", v)
-    def fn_102():
+    def run_58():
         setPane(not prefs.pane)
-    def fn_103():
+    def checked_9():
         return prefs.pane
-    def fn_104():
+    def menu_16():
         return spaceMenu("margin")
-    def fn_105():
+    def menu_17():
         return spaceMenu("padding")
-    def fn_106():
+    def run_59():
         prefs.spacing = not prefs.spacing
         savePrefs()
         placeHandles()
         OS.sync()
-    def fn_107():
+    def checked_10():
         return prefs.spacing
-    def fn_108():
+    def get_7():
         return styleOf("width")
-    def fn_v_7(v):
+    def set_8(v):
         setStyle("width", v)
-    def fn_109():
+    def get_8():
         return styleOf("height")
-    def fn_v_8(v):
+    def set_9(v):
         setStyle("height", v)
-    def fn_110():
+    def get_9():
         return styleOf("fontSize")
-    def fn_v_9(v):
+    def set_10(v):
         setStyle("fontSize", v)
-    def fn_111():
+    def get_10():
         return styleOf("lineHeight")
-    def fn_v_10(v):
+    def set_11(v):
         setStyle("lineHeight", v)
-    def fn_112():
+    def run_60():
         addBlock("html", "", "<div style=\"padding:20px;border-radius:12px;background:#f1f5f9\">Hello from your own HTML!</div>")
-    def fn_113():
+    def run_61():
         codeDialog("css")
-    def fn_114():
+    def run_62():
         codeDialog("js")
-    def fn_115():
+    def run_63():
         codeDialog("head")
-    def fn_116():
+    def menu_18():
         def map_z(z):
-            def fn_117():
+            def run_64():
                 setZoom(z / 100)
-            return {"label": z + "%", "checked": Math.round(prefs.zoom * 100) == z, "run": fn_117}
+            return {"label": z + "%", "checked": Math.round(prefs.zoom * 100) == z, "run": run_64}
         return [50, 75, 90, 100, 125, 150].map(map_z)
-    def fn_118():
+    def run_65():
         setZoom(1)
-    def fn_119():
+    def get_11():
         return prefs.outlines
-    def fn_v_11(v):
+    def set_12(v):
         prefs.outlines = v
         savePrefs()
         applyView()
-    def fn_120():
+    def get_12():
         return prefs.pane
-    def fn_v_12(v):
+    def set_13(v):
         setPane(v)
-    def fn_121():
-        def fn_122():
+    def menu_19():
+        def run_66():
             OS.setLayout("office")
-        def fn_123():
+        def run_67():
             OS.setLayout("classic")
-        return [{"label": "Sway", "checked": True, "icon": "layout", "run": fn_122}, {"label": "Omicron Classic", "icon": "sparkle", "run": fn_123}]
-    def fn_124():
+        return [{"label": "Sway", "checked": True, "icon": "layout", "run": run_66}, {"label": "Omicron Classic", "icon": "sparkle", "run": run_67}]
+    def run_68():
         if window.BitLang:
             BitLang.openDocs()
-    tabs = [{"id": "home", "label": "Home", "groups": [{"label": "Clipboard", "items": [{"big": True, "icon": "paste", "label": "Paste", "run": fn_59}, {"stack": [{"sm": True, "icon": "cut", "label": "Cut", "run": fn_60}, {"sm": True, "icon": "copy", "label": "Copy", "run": fn_61}, {"sm": True, "icon": "clearFormat", "label": "Clear Formatting", "run": fn_62}]}]}, {"label": "Font", "items": [{"rows": [[{"glyph": "B", "glyphCls": "b", "title": "Bold", "kbd": "⌘B", "run": fn_63, "checked": fn_64}, {"glyph": "I", "glyphCls": "it", "title": "Italic", "kbd": "⌘I", "run": fn_65, "checked": fn_66}, {"glyph": "U", "glyphCls": "u", "title": "Underline", "kbd": "⌘U", "run": fn_67, "checked": fn_68}, {"glyph": "ab", "glyphCls": "s", "title": "Strikethrough", "run": fn_69, "checked": fn_70}, {"icon": "code", "title": "Inline Code", "run": fn_71, "checked": fn_72}], [{"icon": "highlighter", "title": "Highlighter (Annotate styles: highlight, underline, strike, box, halo, corner brackets, spotlight)", "menu": highlightMenu}, {"icon": "orb", "title": "Gel Orbs", "menu": fn_73}, {"icon": "bubble", "title": "Gel Bubbles", "menu": fn_74}, {"icon": "bubble", "title": "Bubble Cousins (Ticket, Arrow, Dogear, Keycap)", "menu": fn_75}, {"icon": "tag", "title": "Tag Chips", "menu": fn_76}, {"icon": "sparkle", "title": "Effects", "menu": fn_77}, {"icon": "droplets", "title": "Pastels, Pills & Badges", "menu": fn_78}]]}]}, {"label": "Card Styles", "items": [{"gallery": True, "cls": "om-card-gal", "items": cardsGallery, "menu": fn_79}]}, {"label": "Keydown", "items": [{"big": True, "icon": "store", "label": "Style\nPacks", "title": "Every Keydown style pack!", "menu": marketMenu}, {"big": True, "icon": "palette", "label": "Skills", "title": "Uni-Chip, Custom Chip and 4050 Unique Styles!", "run": fn_80, "menu": fn_81}]}, {"label": "Arrange", "items": [{"stack": [{"sm": True, "icon": "arrowUp", "label": "Move Up", "run": fn_85}, {"sm": True, "icon": "arrowDown", "label": "Move Down", "run": fn_86}, {"sm": True, "icon": "duplicate", "label": "Duplicate", "run": duplicateBlock}]}, {"big": True, "icon": "trash", "label": "Delete\nCard", "run": deleteBlock}]}]}, {"id": "insert", "label": "Insert", "groups": [CARDS_GROUP, {"label": "Content Blocks", "items": [{"gallery": True, "cls": "om-cb-gal", "items": CONTENT_BLOCKS.map(map_c_10)}]}, {"label": "Bitbook", "items": [{"big": True, "icon": "notebook", "label": "Bitbook\nNote", "title": "Insert a .kn note as a paragraph (tags + skills included)!", "run": importBitbook}]}, {"label": "Tags", "items": [{"gallery": True, "cls": "bb-tag-gal", "items": tagGallery}]}, {"label": "Skills", "items": [{"big": True, "icon": "palette", "label": "Uni-Chip", "run": fn_88}, {"big": True, "icon": "bubble", "label": "Custom\nChip", "run": fn_89}, {"big": True, "icon": "sparkle", "label": "Unique\nStyles", "run": fn_90}]}, {"label": "Keydown Blocks", "items": [{"big": True, "icon": "shapes", "label": "Blocks", "menu": fn_91}]}]}, {"id": "design", "label": "Design", "groups": [{"label": "Accent", "items": [{"custom": fn_c}, {"big": True, "icon": "palette", "label": "Custom\nColor", "run": fn_93}]}, {"label": "Page", "items": [{"select": True, "title": "Page Width", "width": 190, "options": WIDTHS, "get": currentWidth, "set": fn_v}]}, {"label": "Page Title", "items": [{"big": True, "icon": "textbox", "label": "Rename", "run": fn_94}]}]}, {"id": "layout", "label": "Layout", "groups": [{"label": "Page Layout", "items": [{"gallery": True, "cls": "om-fx-gal", "items": FLEX_PRESETS.map(map_pr)}]}, {"label": "Fine-tune Flexbox", "items": [{"rows": [[{"select": True, "title": "Direction", "width": 110, "options": [["column", "Column ↓"], ["row", "Row →"], ["column-reverse", "Column ↑"], ["row-reverse", "Row ←"]], "get": fn_97, "set": fn_v_2}, {"select": True, "title": "Wrap", "width": 92, "options": [["nowrap", "No wrap"], ["wrap", "Wrap"]], "get": fn_98, "set": fn_v_3}, {"number": True, "title": "Gap (px)", "width": 46, "min": 0, "max": 200, "get": fn_99, "set": fn_v_4}], [{"select": True, "title": "Justify content", "width": 128, "options": [["flex-start", "Start"], ["center", "Center"], ["flex-end", "End"], ["space-between", "Space between"], ["space-around", "Space around"], ["space-evenly", "Space evenly"]], "get": fn_100, "set": fn_v_5}, {"select": True, "title": "Align items", "width": 108, "options": [["stretch", "Stretch"], ["flex-start", "Top"], ["center", "Middle"], ["flex-end", "Bottom"], ["baseline", "Baseline"]], "get": fn_101, "set": fn_v_6}]]}]}, {"label": "Manage", "items": [{"big": True, "icon": "navPane", "label": "Cards\nList", "title": "A list of every card: select, reorder, resize", "run": fn_102, "checked": fn_103}, {"big": True, "icon": "plus", "label": "Line\nBelow", "title": "A new full-width line under this card (it never joins a flexed row)", "run": lineBelow}]}, {"label": "Card Spacing", "items": [{"big": True, "icon": "margins", "label": "Margin", "title": "Space OUTSIDE the card", "menu": fn_104}, {"big": True, "icon": "pageColor", "label": "Padding", "title": "Space INSIDE the card", "menu": fn_105}, {"big": True, "icon": "size", "label": "Box &\nSize…", "title": "Margin, padding and size on one picture", "run": advancedLayout}, {"big": True, "icon": "ruler", "label": "Spacing\nGuides", "title": "Show the orange margin and green padding bands with drag grips", "run": fn_106, "checked": fn_107}]}, {"label": "Card Align", "items": [{"rows": [[alignBtn("aLeft", "Text: left", "left"), alignBtn("aCenter", "Text: center", "center"), alignBtn("aRight", "Text: right", "right"), alignBtn("aJustify", "Text: justify", "justify")], [blockBtn("aLeft", "Card: left side", "left"), blockBtn("aCenter", "Card: centered", "center"), blockBtn("aRight", "Card: right side", "right")]]}]}, {"label": "Card Size", "items": [{"rows": [[{"select": True, "title": "Width", "width": 92, "options": WIDTHS_CARD, "get": fn_108, "set": fn_v_7}, {"select": True, "title": "Height", "width": 108, "options": HEIGHTS_CARD, "get": fn_109, "set": fn_v_8}], [{"select": True, "title": "Font size", "width": 92, "options": FONT_S, "get": fn_110, "set": fn_v_9}, {"select": True, "title": "Line height", "width": 108, "options": LINE_H, "get": fn_111, "set": fn_v_10}]]}]}]}, {"id": "code", "label": "Code", "groups": [{"label": "Insert", "items": [{"big": True, "icon": "code", "label": "HTML\nBlock", "title": "Your own HTML, with a live preview!", "run": fn_112}]}, {"label": "Page Code", "items": [{"big": True, "icon": "css", "label": "CSS", "title": "Styles for the whole page", "run": fn_113}, {"big": True, "icon": "js", "label": "JavaScript", "title": "Script for the exported page", "run": fn_114}, {"big": True, "icon": "web", "label": "Head\nHTML", "title": "Extra tags for <head>", "run": fn_115}]}, {"label": "Run", "items": [{"big": True, "icon": "eye", "label": "Preview\nPage", "title": "Run the page with your CSS and JavaScript", "run": previewPage}]}]}, {"id": "view", "label": "View", "groups": [{"label": "Zoom", "items": [{"big": True, "icon": "zoom", "label": "Zoom", "menu": fn_116}, {"big": True, "glyph": "100", "label": "100%", "run": fn_118}]}, {"label": "Show", "items": [{"stack": [{"check": True, "label": "Card Outlines", "get": fn_119, "set": fn_v_11}, {"check": True, "label": "Cards List", "get": fn_120, "set": fn_v_12}]}]}, {"label": "Preview", "items": [{"big": True, "icon": "eye", "label": "Preview\nPage", "title": "Open the exported page in a new tab!", "run": previewPage}]}, {"label": "Layout", "items": [{"big": True, "icon": "layout", "label": "Layout", "menu": fn_121}]}]}, {"id": "help", "label": "Help", "groups": [{"label": "Help", "items": [{"big": True, "icon": "keyboard", "label": "Keydown\nCheat Sheet", "run": cheatSheet}]}, {"label": "BitLang", "items": [{"big": True, "icon": "code", "label": "BitLang\nGuide", "run": fn_124}]}]}]
+    tabs = [{"id": "home", "label": "Home", "groups": [{"label": "Clipboard", "items": [{"big": True, "icon": "paste", "label": "Paste", "run": run_35}, {"stack": [{"sm": True, "icon": "cut", "label": "Cut", "run": run_36}, {"sm": True, "icon": "copy", "label": "Copy", "run": run_37}, {"sm": True, "icon": "clearFormat", "label": "Clear Formatting", "run": run_38}]}]}, {"label": "Font", "items": [{"rows": [[{"glyph": "B", "glyphCls": "b", "title": "Bold", "kbd": "⌘B", "run": run_39, "checked": checked_4}, {"glyph": "I", "glyphCls": "it", "title": "Italic", "kbd": "⌘I", "run": run_40, "checked": checked_5}, {"glyph": "U", "glyphCls": "u", "title": "Underline", "kbd": "⌘U", "run": run_41, "checked": checked_6}, {"glyph": "ab", "glyphCls": "s", "title": "Strikethrough", "run": run_42, "checked": checked_7}, {"icon": "code", "title": "Inline Code", "run": run_43, "checked": checked_8}], [{"icon": "highlighter", "title": "Highlighter (Annotate styles: highlight, underline, strike, box, halo, corner brackets, spotlight)", "menu": highlightMenu}, {"icon": "orb", "title": "Gel Orbs", "menu": menu_7}, {"icon": "bubble", "title": "Gel Bubbles", "menu": menu_8}, {"icon": "bubble", "title": "Bubble Cousins (Ticket, Arrow, Dogear, Keycap)", "menu": menu_9}, {"icon": "tag", "title": "Tag Chips", "menu": menu_10}, {"icon": "sparkle", "title": "Effects", "menu": menu_11}, {"icon": "droplets", "title": "Pastels, Pills & Badges", "menu": menu_12}]]}]}, {"label": "Card Styles", "items": [{"gallery": True, "cls": "om-card-gal", "items": cardsGallery, "menu": menu_13}]}, {"label": "Keydown", "items": [{"big": True, "icon": "store", "label": "Style\nPacks", "title": "Every Keydown style pack!", "menu": marketMenu}, {"big": True, "icon": "palette", "label": "Skills", "title": "Uni-Chip, Custom Chip and 4050 Unique Styles!", "run": run_44, "menu": menu_14}]}, {"label": "Arrange", "items": [{"stack": [{"sm": True, "icon": "arrowUp", "label": "Move Up", "run": run_48}, {"sm": True, "icon": "arrowDown", "label": "Move Down", "run": run_49}, {"sm": True, "icon": "duplicate", "label": "Duplicate", "run": duplicateBlock}]}, {"big": True, "icon": "trash", "label": "Delete\nCard", "run": deleteBlock}]}]}, {"id": "insert", "label": "Insert", "groups": [CARDS_GROUP, {"label": "Content Blocks", "items": [{"gallery": True, "cls": "om-cb-gal", "items": CONTENT_BLOCKS.map(map_c_10)}]}, {"label": "Bitbook", "items": [{"big": True, "icon": "notebook", "label": "Bitbook\nNote", "title": "Insert a .kn note as a paragraph (tags + skills included)!", "run": importBitbook}]}, {"label": "Tags", "items": [{"gallery": True, "cls": "bb-tag-gal", "items": tagGallery}]}, {"label": "Skills", "items": [{"big": True, "icon": "palette", "label": "Uni-Chip", "run": run_51}, {"big": True, "icon": "bubble", "label": "Custom\nChip", "run": run_52}, {"big": True, "icon": "sparkle", "label": "Unique\nStyles", "run": run_53}]}, {"label": "Keydown Blocks", "items": [{"big": True, "icon": "shapes", "label": "Blocks", "menu": menu_15}]}]}, {"id": "design", "label": "Design", "groups": [{"label": "Accent", "items": [{"custom": custom_2}, {"big": True, "icon": "palette", "label": "Custom\nColor", "run": run_55}]}, {"label": "Page", "items": [{"select": True, "title": "Page Width", "width": 190, "options": WIDTHS, "get": currentWidth, "set": set_2}]}, {"label": "Page Title", "items": [{"big": True, "icon": "textbox", "label": "Rename", "run": run_56}]}]}, {"id": "layout", "label": "Layout", "groups": [{"label": "Page Layout", "items": [{"gallery": True, "cls": "om-fx-gal", "items": FLEX_PRESETS.map(map_pr)}]}, {"label": "Fine-tune Flexbox", "items": [{"rows": [[{"select": True, "title": "Direction", "width": 110, "options": [["column", "Column ↓"], ["row", "Row →"], ["column-reverse", "Column ↑"], ["row-reverse", "Row ←"]], "get": get_2, "set": set_3}, {"select": True, "title": "Wrap", "width": 92, "options": [["nowrap", "No wrap"], ["wrap", "Wrap"]], "get": get_3, "set": set_4}, {"number": True, "title": "Gap (px)", "width": 46, "min": 0, "max": 200, "get": get_4, "set": set_5}], [{"select": True, "title": "Justify content", "width": 128, "options": [["flex-start", "Start"], ["center", "Center"], ["flex-end", "End"], ["space-between", "Space between"], ["space-around", "Space around"], ["space-evenly", "Space evenly"]], "get": get_5, "set": set_6}, {"select": True, "title": "Align items", "width": 108, "options": [["stretch", "Stretch"], ["flex-start", "Top"], ["center", "Middle"], ["flex-end", "Bottom"], ["baseline", "Baseline"]], "get": get_6, "set": set_7}]]}]}, {"label": "Manage", "items": [{"big": True, "icon": "navPane", "label": "Cards\nList", "title": "A list of every card: select, reorder, resize", "run": run_58, "checked": checked_9}, {"big": True, "icon": "plus", "label": "Line\nBelow", "title": "A new full-width line under this card (it never joins a flexed row)", "run": lineBelow}]}, {"label": "Card Spacing", "items": [{"big": True, "icon": "margins", "label": "Margin", "title": "Space OUTSIDE the card", "menu": menu_16}, {"big": True, "icon": "pageColor", "label": "Padding", "title": "Space INSIDE the card", "menu": menu_17}, {"big": True, "icon": "size", "label": "Box &\nSize…", "title": "Margin, padding and size on one picture", "run": advancedLayout}, {"big": True, "icon": "ruler", "label": "Spacing\nGuides", "title": "Show the orange margin and green padding bands with drag grips", "run": run_59, "checked": checked_10}]}, {"label": "Card Align", "items": [{"rows": [[alignBtn("aLeft", "Text: left", "left"), alignBtn("aCenter", "Text: center", "center"), alignBtn("aRight", "Text: right", "right"), alignBtn("aJustify", "Text: justify", "justify")], [blockBtn("aLeft", "Card: left side", "left"), blockBtn("aCenter", "Card: centered", "center"), blockBtn("aRight", "Card: right side", "right")]]}]}, {"label": "Card Size", "items": [{"rows": [[{"select": True, "title": "Width", "width": 92, "options": WIDTHS_CARD, "get": get_7, "set": set_8}, {"select": True, "title": "Height", "width": 108, "options": HEIGHTS_CARD, "get": get_8, "set": set_9}], [{"select": True, "title": "Font size", "width": 92, "options": FONT_S, "get": get_9, "set": set_10}, {"select": True, "title": "Line height", "width": 108, "options": LINE_H, "get": get_10, "set": set_11}]]}]}]}, {"id": "code", "label": "Code", "groups": [{"label": "Insert", "items": [{"big": True, "icon": "code", "label": "HTML\nBlock", "title": "Your own HTML, with a live preview!", "run": run_60}]}, {"label": "Page Code", "items": [{"big": True, "icon": "css", "label": "CSS", "title": "Styles for the whole page", "run": run_61}, {"big": True, "icon": "js", "label": "JavaScript", "title": "Script for the exported page", "run": run_62}, {"big": True, "icon": "web", "label": "Head\nHTML", "title": "Extra tags for <head>", "run": run_63}]}, {"label": "Run", "items": [{"big": True, "icon": "eye", "label": "Preview\nPage", "title": "Run the page with your CSS and JavaScript", "run": previewPage}]}]}, {"id": "view", "label": "View", "groups": [{"label": "Zoom", "items": [{"big": True, "icon": "zoom", "label": "Zoom", "menu": menu_18}, {"big": True, "glyph": "100", "label": "100%", "run": run_65}]}, {"label": "Show", "items": [{"stack": [{"check": True, "label": "Card Outlines", "get": get_11, "set": set_12}, {"check": True, "label": "Cards List", "get": get_12, "set": set_13}]}]}, {"label": "Preview", "items": [{"big": True, "icon": "eye", "label": "Preview\nPage", "title": "Open the exported page in a new tab!", "run": previewPage}]}, {"label": "Layout", "items": [{"big": True, "icon": "layout", "label": "Layout", "menu": menu_19}]}]}, {"id": "help", "label": "Help", "groups": [{"label": "Help", "items": [{"big": True, "icon": "keyboard", "label": "Keydown\nCheat Sheet", "run": cheatSheet}]}, {"label": "BitLang", "items": [{"big": True, "icon": "code", "label": "BitLang\nGuide", "run": run_68}]}]}]
     def wrapTag(t):
         host = caretHost()
         if not host:
@@ -1952,36 +1953,36 @@ def fn_qc4m():
         box.innerHTML = "<p class=\"os-dlg-text\">Type a trigger in any card, then press Space!</p><table>" + rows.map(map_r).join("") + "</table>"
         OS.dialog("Keydown Cheat Sheet", box, [{"label": "Done", "primary": True, "value": True}])
     # ---------- Boot ----------
-    def fn_125():
+    def editor_2():
         return page
-    def fn_name(name):
+    def rename_2(name):
         setTitle(name)
-    def fn_126():
+    def run_69():
         exec("undo")
-    def fn_127():
+    def run_70():
         exec("redo")
-    def fn_128():
+    def status_2():
         s = stats()
         i = curIndex()
         return [("" if i == -1 else "Card <b>" + (i + 1) + "</b> of ") + "<b>" + s.blocks + "</b> card" + ("" if s.blocks == 1 else "s"), "<b>" + s.words.toLocaleString() + "</b> word" + ("" if s.words == 1 else "s"), "Width <b>" + OS.esc(currentWidth()) + "</b>"]
-    def fn_129():
+    def get_13():
         return prefs.zoom
-    def fn_q(q):
+    def search_extra(q):
         out = []
         def each_p_4(p):
             if p.name.toLowerCase().indexOf(q) != -1:
-                def fn_130():
+                def run_71():
                     marketPack(p)
-                out.push({"label": "Style pack: " + p.name, "icon": "store", "where": "Keydown", "it": {"run": fn_130}})
+                out.push({"label": "Style pack: " + p.name, "icon": "store", "where": "Keydown", "it": {"run": run_71}})
         MKT.forEach(each_p_4)
         return out.slice(0, 6)
-    def fn_131():
+    def on_layout():
         applyView()
-    OS.init({"app": "Omicron", "officeName": "Sway", "kind": "word", "key": "omicron", "icon": LOGO, "officeHint": "A teal ribbon with cards, styles, tags and skills, and a File screen with a website ZIP export, like Sway!", "classicHint": "The original Omicron: a dark glass sidebar and gel dropdowns!", "classicToast": "Omicron Classic: dark glass and gel!", "nova": True, "theme": {"accent": "#00D6B6", "accent-d": "#00a88f", "accent-l": "#ccfbf1", "title": "#00a88f", "gel1": "#00D6B6", "gel2": "#00a88f", "gel-border": "#7effeb", "gel-glow": "rgba(0, 214, 182, 0.5)", "glow": "rgba(204, 251, 241, 0.9)", "thumb-bg": "#0f172a"}, "editor": fn_125, "keepSelection": True, "title": docTitle, "rename": fn_name, "qat": [{"icon": "save", "title": "Save a copy (.omicron.json)", "run": saveProject}, {"icon": "undo", "title": "Undo (⌘Z)", "run": fn_126}, {"icon": "redo", "title": "Redo (⌘⇧Z)", "run": fn_127}, {"icon": "web", "title": "Export website ZIP", "run": exportZip}], "tabs": tabs, "backstage": backstage, "settings": settingsExtra, "status": fn_128, "zoom": {"get": fn_129, "set": setZoom, "min": 50, "max": 200}, "searchExtra": fn_q, "onLayout": fn_131})
+    OS.init({"app": "Omicron", "officeName": "Sway", "kind": "word", "key": "omicron", "icon": LOGO, "officeHint": "A teal ribbon with cards, styles, tags and skills, and a File screen with a website ZIP export, like Sway!", "classicHint": "The original Omicron: a dark glass sidebar and gel dropdowns!", "classicToast": "Omicron Classic: dark glass and gel!", "nova": True, "theme": {"accent": "#00D6B6", "accent-d": "#00a88f", "accent-l": "#ccfbf1", "title": "#00a88f", "gel1": "#00D6B6", "gel2": "#00a88f", "gel-border": "#7effeb", "gel-glow": "rgba(0, 214, 182, 0.5)", "glow": "rgba(204, 251, 241, 0.9)", "thumb-bg": "#0f172a"}, "editor": editor_2, "keepSelection": True, "title": docTitle, "rename": rename_2, "qat": [{"icon": "save", "title": "Save a copy (.omicron.json)", "run": saveProject}, {"icon": "undo", "title": "Undo (⌘Z)", "run": run_69}, {"icon": "redo", "title": "Redo (⌘⇧Z)", "run": run_70}, {"icon": "web", "title": "Export website ZIP", "run": exportZip}], "tabs": tabs, "backstage": backstage, "settings": settingsExtra, "status": status_2, "zoom": {"get": get_13, "set": setZoom, "min": 50, "max": 200}, "searchExtra": search_extra, "onLayout": on_layout})
     # Omicron Classic gets a Layout button (with the layout cards) too!
     foot = document.querySelector(".aero-sidebar .sidebar-footer-controls")
     if foot:
-        const b = document.createElement("button")
+        b = document.createElement("button")
         b.type = "button"
         b.className = "sidebar-action-btn om-classic-layout"
         b.textContent = "🧩 Layout & Settings"
@@ -2013,7 +2014,7 @@ def fn_qc4m_2():
     page = document.getElementById("wysiwyg-page")
     if not page or not window.BitLang or not window.MutationObserver:
         return
-    def fn_132():
+    def fn_9():
         BitLang.hydrate(page)
-    new MutationObserver(fn_132).observe(page, {"childList": True, "subtree": True})
+    MutationObserver(fn_9).observe(page, {"childList": True, "subtree": True})
 fn_qc4m_2()

@@ -1,11 +1,12 @@
-# radix: js wrap
+# radix: js strict wrap
 # Vida games, part 11: Poolfight. Start in the Poolside Plaza: walk around, test your gear on the training floaty, and visit Coach Wave's shop to buy and upgrade your pool noodle and your water guns.
 # Then walk through the gate to the arena and fight wave after wave of water-fight rivals. Your coins and gear are saved on this computer.
-use strict
 W = 960
 H = 540
-rnd = lambda a, b: a + Math.random() * (b - a)
-clamp = lambda v, a, b: Math.max(a, Math.min(b, v))
+def rnd(a, b):
+    return a + Math.random() * (b - a)
+def clamp(v, a, b):
+    return Math.max(a, Math.min(b, v))
 TAU = Math.PI * 2
 KEY = "vida_fight_save"
 GUNS = {"pistol": {"name": "Splash Pistol", "desc": "Quick and cheap. It never leaves you dry.", "price": 0, "dmg": 6, "cd": 0.22, "tank": 24, "regen": 5, "use": 1, "spd": 620, "range": 520, "n": 1, "spread": 0.03, "col": "#22d3ee"}, "rifle": {"name": "Soaker Rifle", "desc": "Long range and hits hard, but thirsty.", "price": 150, "dmg": 15, "cd": 0.5, "tank": 20, "regen": 3, "use": 3, "spd": 920, "range": 800, "n": 1, "spread": 0.01, "col": "#0891b2"}, "shotgun": {"name": "Shower Shotgun", "desc": "A burst of drops. Great up close.", "price": 260, "dmg": 5, "cd": 0.8, "tank": 30, "regen": 4, "use": 8, "spd": 700, "range": 330, "n": 6, "spread": 0.36, "col": "#f97316"}, "hose": {"name": "Hose Blaster", "desc": "A nonstop stream of water.", "price": 380, "dmg": 2.8, "cd": 0.05, "tank": 80, "regen": 9, "use": 0.8, "spd": 700, "range": 430, "n": 1, "spread": 0.12, "col": "#38bdf8"}, "bubble": {"name": "Bubble Wand", "desc": "Big slow bubbles float through rivals.", "price": 300, "dmg": 9, "cd": 0.45, "tank": 26, "regen": 4, "use": 3, "mode": "bubble", "spd": 170, "range": 560, "col": "#a5f3fc"}, "whirl": {"name": "Whirlpool Gun", "desc": "Spawns a whirlpool that drags rivals in.", "price": 340, "dmg": 5, "cd": 0.9, "tank": 30, "regen": 3, "use": 6, "mode": "whirl", "spd": 480, "range": 520, "col": "#818cf8"}, "boom": {"name": "Squirt Boomerang", "desc": "Flies out, curves back and hits twice.", "price": 420, "dmg": 12, "cd": 0.8, "tank": 26, "regen": 3.5, "use": 4, "mode": "boom", "range": 340, "col": "#fde047"}, "jelly": {"name": "Jelly Launcher", "desc": "Jellyfish that swim after the nearest rival.", "price": 440, "dmg": 14, "cd": 0.7, "tank": 24, "regen": 3, "use": 5, "mode": "jelly", "spd": 300, "range": 700, "col": "#f472b6"}, "mine": {"name": "Water Mines", "desc": "Leave mines that burst when rivals walk by.", "price": 520, "dmg": 40, "cd": 0.6, "tank": 32, "regen": 3, "use": 8, "mode": "mine", "splash": 80, "range": 260, "col": "#0e7490"}, "turret": {"name": "Sprinkler Turret", "desc": "Plants a spinning sprinkler for 9 seconds.", "price": 640, "dmg": 3.6, "cd": 1.2, "tank": 34, "regen": 2.5, "use": 14, "mode": "turret", "range": 300, "col": "#34d399"}, "tidal": {"name": "Tidal Wave", "desc": "A big wave that shoves rivals and swats shots.", "price": 760, "dmg": 18, "cd": 1.0, "tank": 36, "regen": 2.5, "use": 12, "mode": "tidal", "spd": 360, "range": 420, "col": "#38bdf8"}, "balloon": {"name": "Water Balloon", "desc": "Throw a balloon: it bursts and leaves a soggy puddle that slows rivals.", "price": 280, "dmg": 20, "cd": 0.8, "tank": 28, "regen": 3, "use": 7, "mode": "balloon", "splash": 70, "range": 520, "col": "#60a5fa"}, "launcher": {"name": "Balloon Launcher", "desc": "Lobs a balloon that bursts in a big splash.", "price": 520, "dmg": 32, "cd": 1.1, "tank": 30, "regen": 2.5, "use": 10, "lob": True, "splash": 85, "spd": 0, "range": 600, "n": 1, "spread": 0, "col": "#fb923c"}}
@@ -15,9 +16,12 @@ NCOL = ["#22d3ee", "#34d399", "#fcd34d", "#f97316", "#f43f5e", None]
 # melee weapons: swing them with Space or right click, switch with V. The Pool Noodle is the starter; the others are bought at Coach Wave's shop and upgraded like guns.
 MELEE = {"noodle": {"name": "Pool Noodle", "desc": "A wide, friendly slap. Swats water out of the air.", "price": 0, "dmg": 14, "reach": 64, "cd": 0.5, "arc": 2.0, "col": "#22d3ee"}, "paddle": {"name": "Kickboard Paddle", "desc": "A wide, heavy swat that shoves rivals far away.", "price": 220, "dmg": 22, "reach": 58, "cd": 0.7, "arc": 2.6, "knock": 1.7, "col": "#38bdf8"}, "flipper": {"name": "Flipper Slap", "desc": "Lightning-quick slaps, best up close.", "price": 260, "dmg": 9, "reach": 50, "cd": 0.22, "arc": 2.2, "col": "#f97316"}, "trident": {"name": "Pool Trident", "desc": "A long, narrow jab with the best reach.", "price": 300, "dmg": 26, "reach": 108, "cd": 0.65, "arc": 0.9, "knock": 1.2, "col": "#34d399"}, "sponge": {"name": "Mega Sponge", "desc": "Soaks rivals so they walk slower for a moment.", "price": 340, "dmg": 16, "reach": 60, "cd": 0.55, "arc": 2.0, "soak": True, "col": "#facc15"}, "oar": {"name": "Giant Oar", "desc": "A slow, huge sweep that clears a crowd.", "price": 420, "dmg": 34, "reach": 94, "cd": 1.0, "arc": 3.4, "knock": 1.3, "col": "#a16207"}, "ring": {"name": "Life Ring Spin", "desc": "Spin a ring all the way around you.", "price": 480, "dmg": 18, "reach": 66, "cd": 0.9, "arc": 6.4, "knock": 1.1, "col": "#f43f5e"}}
 MELEE_ORDER = ["noodle", "paddle", "flipper", "trident", "sponge", "oar", "ring"]
-meleeLv = lambda sv, k: sv.noodle if k == "noodle" else sv.melees and sv.melees[k] or 0
-meleeUp = lambda sv, k: NOODLE_COST[sv.noodle - 1] if k == "noodle" else Math.round(MELEE[k].price * 0.5 * meleeLv(sv, k))
-meleeMax = lambda k: 6 if k == "noodle" else 5
+def meleeLv(sv, k):
+    return sv.noodle if k == "noodle" else sv.melees and sv.melees[k] or 0
+def meleeUp(sv, k):
+    return NOODLE_COST[sv.noodle - 1] if k == "noodle" else Math.round(MELEE[k].price * 0.5 * meleeLv(sv, k))
+def meleeMax(k):
+    return 6 if k == "noodle" else 5
 # one shape for every melee weapon, drawn along the +x direction from 10 to reach (used in the swing, in the hand and in the shop)
 def meleeSprite(c, k, reach, lv):
     c.save()
@@ -126,8 +130,10 @@ def meleeSprite(c, k, reach, lv):
         c.setLineDash([])
     c.restore()
 def cycleMelee(g):
+    def keep_k(k):
+        return meleeLv(S.sv, k) > 0
     S = g.S
-    own = MELEE_ORDER.filter(lambda k: meleeLv(S.sv, k) > 0)
+    own = MELEE_ORDER.filter(keep_k)
     if own.length < 2:
         return
     S.sv.melee = own[(own.indexOf(S.sv.melee) + 1) % own.length]
@@ -137,7 +143,7 @@ def cycleMelee(g):
     popText(S, S.p.x, S.p.y - 34, MELEE[S.sv.melee].name, "#0891b2")
 def load():
     try:
-        const d = JSON.parse(localStorage.getItem(KEY))
+        d = JSON.parse(localStorage.getItem(KEY))
         if d and typeof(d.coins) == "number" and d.guns:
             if d.guns.slush:
                 d.coins += 340 * (d.guns.slush or 1)
@@ -166,26 +172,36 @@ def gun(sv, k):
     G = GUNS[k]
     lv = sv.guns[k] or 1
     return Object.assign({"k": k, "lv": lv}, G, {"dmg": G.dmg * (1 + 0.35 * (lv - 1)), "cd": G.cd * (1 - 0.08 * (lv - 1)), "tank": Math.round(G.tank * (1 + 0.25 * (lv - 1)) * (1 + 0.1 * gearLv(sv, "bottle")))})
-upCost = lambda k, lv: Math.round(Math.max(60, GUNS[k].price) * 0.45 * lv)
+def upCost(k, lv):
+    return Math.round(Math.max(60, GUNS[k].price) * 0.45 * lv)
 def noodleFill(c, lv, x0, y0, x1, y1):
     if NCOL[lv - 1]:
         return NCOL[lv - 1]
     g = c.createLinearGradient(x0, y0, x1, y1)
-    ["#f43f5e", "#f97316", "#fcd34d", "#34d399", "#22d3ee"].forEach(lambda col, i: g.addColorStop(i / 4, col))
+    def each_col(col, i):
+        return g.addColorStop(i / 4, col)
+    ["#f43f5e", "#f97316", "#fcd34d", "#34d399", "#22d3ee"].forEach(each_col)
     return g
 BOOTH = {"x": 380, "y": 96, "w": 200, "h": 74}
 DUM0 = {"x": 250, "y": 340}
 POOL = {"x": 30, "y": 390, "w": 300, "h": 120}
 # three shops along the top of the plaza, and the dive pool in the bottom-left corner
 BOOTHS = [{"id": "snack", "x": 60, "y": 96, "w": 190, "h": 74, "name": "SNACK BAR", "col": "#f43f5e", "top": ["#f43f5e", "#fff"]}, Object.assign({"id": "guns", "name": "COACH WAVE'S SHOP", "col": "#f97316", "top": ["#f97316", "#fff"]}, BOOTH), {"id": "locker", "x": 710, "y": 96, "w": 190, "h": 74, "name": "LIFEGUARD LOCKER", "col": "#8b5cf6", "top": ["#8b5cf6", "#fff"]}]
+def map_q(q, i):
+    return Object.assign(q, {"x": 100 + i * 172, "y": 96, "w": 120, "h": 96})
 REST = {"x": 560, "y": 400, "w": 190, "h": 90}
-CABS = [{"k": "snake", "n": "SNAKE", "col": "#22c55e"}, {"k": "invaders", "n": "INVADERS", "col": "#22d3ee"}, {"k": "breakout", "n": "BREAKOUT", "col": "#fb923c"}, {"k": "runner", "n": "RUNNER", "col": "#3b82f6"}, {"k": "pong", "n": "PONG", "col": "#f472b6"}].map(lambda q, i: Object.assign(q, {"x": 100 + i * 172, "y": 96, "w": 120, "h": 96}))
-nearDoor = lambda S: S.p.x > REST.x - 20 and S.p.x < REST.x + REST.w + 20 and S.p.y > REST.y - 30 and S.p.y < REST.y + REST.h + 30
-nearCab = lambda S: CABS.find(lambda q: Math.hypot(S.p.x - (q.x + q.w / 2), S.p.y - (q.y + q.h + 20)) < 80) or None
+CABS = [{"k": "snake", "n": "SNAKE", "col": "#22c55e"}, {"k": "invaders", "n": "INVADERS", "col": "#22d3ee"}, {"k": "breakout", "n": "BREAKOUT", "col": "#fb923c"}, {"k": "runner", "n": "RUNNER", "col": "#3b82f6"}, {"k": "pong", "n": "PONG", "col": "#f472b6"}].map(map_q)
+def nearDoor(S):
+    return S.p.x > REST.x - 20 and S.p.x < REST.x + REST.w + 20 and S.p.y > REST.y - 30 and S.p.y < REST.y + REST.h + 30
+def nearCab(S):
+    def find_q(q):
+        return Math.hypot(S.p.x - (q.x + q.w / 2), S.p.y - (q.y + q.h + 20)) < 80
+    return CABS.find(find_q) or None
 SHOPNAME = {"guns": "Coach Wave's Shop", "snack": "Snack Bar", "locker": "Lifeguard Locker"}
 ITEMS = {"lemonade": {"name": "Lemonade", "desc": "Press Z in a fight: heal 60 health.", "price": 30, "col": "#fde047"}, "icepop": {"name": "Ice Pop", "desc": "Press X: 20 seconds of 50% more damage.", "price": 60, "col": "#f43f5e"}, "drink": {"name": "Sports Drink", "desc": "Press C: 20 seconds of 35% more speed.", "price": 50, "col": "#22d3ee"}}
 GEAR = {"hp": {"name": "Life Vest", "desc": "+20 max health for each level.", "costs": [80, 140, 220, 320, 460], "col": "#f97316"}, "fins": {"name": "Swim Fins", "desc": "+7% walking speed for each level.", "costs": [70, 130, 200, 300, 440], "col": "#22d3ee"}, "tankup": {"name": "Big Tank", "desc": "Your water refills 12% faster for each level.", "costs": [90, 150, 230, 330, 480], "col": "#38bdf8"}, "goggles": {"name": "Swim Goggles", "desc": "+8% damage for each level.", "costs": [110, 180, 270, 390, 560], "col": "#60a5fa"}, "cap": {"name": "Swim Cap", "desc": "Take 6% less damage for each level.", "costs": [100, 170, 260, 380, 540], "col": "#a78bfa"}, "sunscreen": {"name": "Sunscreen", "desc": "Stay safe a little longer after a hit.", "costs": [90, 150, 230, 340, 490], "col": "#fbbf24"}, "towel": {"name": "Beach Towel", "desc": "Dry off: slowly heal during fights.", "costs": [120, 200, 300, 430, 600], "col": "#fb7185"}, "bottle": {"name": "Water Bottle", "desc": "Your guns hold 10% more water for each level.", "costs": [100, 170, 260, 380, 540], "col": "#2dd4bf"}, "luck": {"name": "Lucky Coin", "desc": "+12% coins from rivals for each level.", "costs": [100, 170, 260, 380, 540], "col": "#fbbf24"}}
-gearLv = lambda sv, k: sv.gear and sv.gear[k] or 0
+def gearLv(sv, k):
+    return sv.gear and sv.gear[k] or 0
 def newState():
     sv = load()
     if not sv.melee:
@@ -197,7 +213,8 @@ def newState():
     S = {"sv": sv, "scene": "hub", "p": {"x": 160, "y": 300, "hp": 100 + 20 * gearLv(sv, "hp"), "max": 100 + 20 * gearLv(sv, "hp"), "inv": 0, "tank": 0, "cdG": 0, "cdN": 0, "swing": 0, "sa": 0, "face": 1, "step": 0, "regenT": 0, "show": 0}, "md": False, "shop": False, "tab": 0, "ui": [], "en": [], "es": [], "bal": [], "ps": [], "ring": [], "mines": [], "tur": [], "whirls": [], "page": 0, "shopKind": "guns", "buff": {"dmg": 0, "speed": 0}, "diveCd": 0, "dv": None, "pops": [], "wave": 0, "q": [], "qt": 0, "state": "fight", "dummy": {"x": DUM0.x, "y": DUM0.y, "hit": 0}, "ban": 0, "bt": 0, "swingReq": False, "hitSet": None, "runCoins": 0, "hint": ""}
     S.p.tank = gun(sv, sv.gun).tank
     return S
-popText = lambda S, x, y, t, col: S.pops.push({"x": x, "y": y, "t": String(t), "col": col or "#0c2f3f", "life": 0.9})
+def popText(S, x, y, t, col):
+    return S.pops.push({"x": x, "y": y, "t": String(t), "col": col or "#0c2f3f", "life": 0.9})
 def coins(g, n):
     S = g.S
     n = Math.round(n * (1 + 0.12 * gearLv(S.sv, "luck")))
@@ -271,7 +288,9 @@ def startWave(g, n):
         S.q.push("bruiser")
     if n % 5 == 0:
         S.q.push("captain")
-    S.q.sort(lambda: Math.random() - 0.5)
+    def compare():
+        return Math.random() - 0.5
+    S.q.sort(compare)
     S.qt = 0.6
     S.ban = 2.2
     S.bt = "Wave " + n
@@ -321,7 +340,7 @@ def swing(g):
     p.cdN = N.cd
     p.swing = N.dur
     p.sdur = N.dur
-    S.hitSet = new Set()
+    S.hitSet = Set()
     p.sa = Math.atan2((g.mouse.y if g.mouse else p.y) - p.y, (g.mouse.x if g.mouse else p.x) - p.x)
     g.tone(250 + N.lv * 30, 0.12, "sawtooth", 0.04)
 def nearestEnemy(S, x, y):
@@ -329,7 +348,7 @@ def nearestEnemy(S, x, y):
     bd = 1e9
     for e in S.en:
         if not e.dead:
-            const d = Math.hypot(e.x - x, e.y - y)
+            d = Math.hypot(e.x - x, e.y - y)
             if d < bd:
                 bd = d
                 b = e
@@ -344,8 +363,8 @@ def fireSpecial(g, G, a, m):
     switch G.mode:
         case "bubble":
             cfor let i = 0; i < 2; i += 1:
-                const b = a + (0.2 if i else -0.2) + rnd(-0.04, 0.04)
-                S.ps.push({"kind": "bubble", "x": p.x + Math.cos(b) * 22, "y": p.y + Math.sin(b) * 22, "bx": Math.cos(b) * G.spd, "by": Math.sin(b) * G.spd, "a": b, "ph": rnd(0, 6), "dmg": G.dmg, "life": G.range / G.spd, "r": 15, "pierce": 4, "hit": new Map(), "col": G.col})
+                b = a + (0.2 if i else -0.2) + rnd(-0.04, 0.04)
+                S.ps.push({"kind": "bubble", "x": p.x + Math.cos(b) * 22, "y": p.y + Math.sin(b) * 22, "bx": Math.cos(b) * G.spd, "by": Math.sin(b) * G.spd, "a": b, "ph": rnd(0, 6), "dmg": G.dmg, "life": G.range / G.spd, "r": 15, "pierce": 4, "hit": Map(), "col": G.col})
             g.tone(760, 0.12, "sine", 0.04)
             break
         case "whirl":
@@ -353,7 +372,7 @@ def fireSpecial(g, G, a, m):
             g.tone(260, 0.16, "sine", 0.05)
             break
         case "boom":
-            S.ps.push({"kind": "boom", "x": p.x, "y": p.y, "a": a, "D": Math.max(170, d), "t": 0, "dur": 1.1, "dmg": G.dmg, "r": 14, "hit": new Set(), "col": G.col, "rot": 0})
+            S.ps.push({"kind": "boom", "x": p.x, "y": p.y, "a": a, "D": Math.max(170, d), "t": 0, "dur": 1.1, "dmg": G.dmg, "r": 14, "hit": Set(), "col": G.col, "rot": 0})
             g.tone(520, 0.1, "square", 0.03)
             break
         case "jelly":
@@ -377,7 +396,7 @@ def fireSpecial(g, G, a, m):
             g.tone(240, 0.12, "triangle", 0.05)
             break
         case "tidal":
-            S.ps.push({"kind": "tidal", "x": p.x + cs * 26, "y": p.y + sn * 26, "vx": cs * G.spd, "vy": sn * G.spd, "a": a, "dmg": G.dmg, "life": G.range / G.spd, "w": 62, "hit": new Set(), "knock": 420, "col": G.col})
+            S.ps.push({"kind": "tidal", "x": p.x + cs * 26, "y": p.y + sn * 26, "vx": cs * G.spd, "vy": sn * G.spd, "a": a, "dmg": G.dmg, "life": G.range / G.spd, "w": 62, "hit": Set(), "knock": 420, "col": G.col})
             g.shake = 0.1
             g.tone(140, 0.3, "sawtooth", 0.06)
             break
@@ -405,12 +424,12 @@ def shoot(g):
         fireSpecial(g, G, a, m)
         return
     if G.lob:
-        const d = Math.min(G.range, Math.hypot(m.x - p.x, m.y - p.y))
+        d = Math.min(G.range, Math.hypot(m.x - p.x, m.y - p.y))
         S.ps.push({"lob": True, "sx": p.x, "sy": p.y, "x": p.x, "y": p.y, "tx": p.x + Math.cos(a) * d, "ty": p.y + Math.sin(a) * d, "t": 0, "dur": 0.5 + d / 1500, "dmg": G.dmg, "splash": G.splash})
         g.tone(200, 0.15, "triangle", 0.06)
     else:
         cfor let i = 0; i < G.n; i += 1:
-            const b = a + rnd(-1, 1) * G.spread
+            b = a + rnd(-1, 1) * G.spread
             S.ps.push({"x": p.x + Math.cos(a) * 20, "y": p.y + Math.sin(a) * 20, "vx": Math.cos(b) * G.spd, "vy": Math.sin(b) * G.spd, "dmg": G.dmg, "life": G.range / G.spd, "col": G.col})
         g.tone(700 if G.k == "hose" else 480, 0.04, "square", 0.025)
 def explode(g, b):
@@ -448,9 +467,9 @@ def playerShots(g, dt):
                 continue
             if k >= 0.5 and not s.back:
                 s.back = True
-                s.hit = new Set()
-            const f = Math.sin(k * Math.PI)
-            const sw = Math.sin(k * 2 * Math.PI) * s.D * 0.3
+                s.hit = Set()
+            f = Math.sin(k * Math.PI)
+            sw = Math.sin(k * 2 * Math.PI) * s.D * 0.3
             s.x = p.x + Math.cos(s.a) * s.D * f - Math.sin(s.a) * sw
             s.y = p.y + Math.sin(s.a) * s.D * f + Math.cos(s.a) * sw
             s.rot += dt * 18
@@ -460,10 +479,10 @@ def playerShots(g, dt):
             if s.kind == "jelly":
                 const e = nearestEnemy(S, s.x, s.y)
                 if e:
-                    const want = Math.atan2(e.y - s.y, e.x - s.x)
-                    const cur = Math.atan2(s.vy, s.vx)
-                    const da = clamp(Math.atan2(Math.sin(want - cur), Math.cos(want - cur)), -4.5 * dt, 4.5 * dt)
-                    const sp = Math.hypot(s.vx, s.vy)
+                    want = Math.atan2(e.y - s.y, e.x - s.x)
+                    cur = Math.atan2(s.vy, s.vx)
+                    da = clamp(Math.atan2(Math.sin(want - cur), Math.cos(want - cur)), -4.5 * dt, 4.5 * dt)
+                    sp = Math.hypot(s.vx, s.vy)
                     s.vx = Math.cos(cur + da) * sp
                     s.vy = Math.sin(cur + da) * sp
                 s.ph += dt * 10
@@ -475,17 +494,19 @@ def playerShots(g, dt):
                 s.x += s.vx * dt
                 s.y += s.vy * dt
             s.life -= dt
-        let gone = s.kind != "boom" and (s.life <= 0 or s.x < 0 or s.x > W or s.y < 0 or s.y > H)
-        const rad = s.w if s.kind == "tidal" else s.r or 5
-        const many = s.kind == "boom" or s.kind == "tidal" or s.kind == "bubble"
+        gone = s.kind != "boom" and (s.life <= 0 or s.x < 0 or s.x > W or s.y < 0 or s.y > H)
+        rad = s.w if s.kind == "tidal" else s.r or 5
+        many = s.kind == "boom" or s.kind == "tidal" or s.kind == "bubble"
         if s.kind == "tidal":
-            S.es = S.es.filter(lambda q: Math.hypot(q.x - s.x, q.y - s.y) > s.w)
+            def keep_q(q):
+                return Math.hypot(q.x - s.x, q.y - s.y) > s.w
+            S.es = S.es.filter(keep_q)
         if not gone or many:
             for e in S.en:
                 if e.dead or Math.hypot(e.x - s.x, e.y - s.y) >= e.r + rad:
                     continue
                 if s.kind == "bubble":
-                    const last = s.hit.get(e)
+                    last = s.hit.get(e)
                     if last != undefined and g.t - last < 0.45:
                         continue
                     s.hit.set(e, g.t)
@@ -512,7 +533,7 @@ def playerShots(g, dt):
                     gone = True
                     break
         if S.scene == "hub":
-            const dd = Math.hypot(S.dummy.x - s.x, S.dummy.y - s.y)
+            dd = Math.hypot(S.dummy.x - s.x, S.dummy.y - s.y)
             if dd < 26 + (rad if many else 0):
                 if many:
                     if not s.hit.has("d"):
@@ -536,7 +557,9 @@ def updateGadgets(g, dt):
         if m.arm > 0:
             m.arm -= dt
             continue
-        const near = S.en.some(lambda e: not e.dead and Math.hypot(e.x - m.x, e.y - m.y) < 46 + e.r) or S.scene == "hub" and Math.hypot(S.dummy.x - m.x, S.dummy.y - m.y) < 70
+        def any_e(e):
+            return not e.dead and Math.hypot(e.x - m.x, e.y - m.y) < 46 + e.r
+        near = S.en.some(any_e) or S.scene == "hub" and Math.hypot(S.dummy.x - m.x, S.dummy.y - m.y) < 70
         if near or m.t > 30:
             explode(g, {"tx": m.x, "ty": m.y, "splash": m.splash, "dmg": m.dmg})
             S.mines.splice(i, 1)
@@ -558,14 +581,14 @@ def updateGadgets(g, dt):
             dy = w.y - e.y
             d = Math.hypot(dx, dy) or 1
             if d < 170 + e.r:
-                const pull = 150 * (1 - Math.min(0.85, d / 230))
+                pull = 150 * (1 - Math.min(0.85, d / 230))
                 if d > 14:
                     e.x += dx / d * pull * dt
                     e.y += dy / d * pull * dt
                 if tickNow and d < 100 + e.r:
                     hitEnemy(g, e, w.dmg, 0, 0)
         S.en.forEach(each_e_2)
-        def keep_q(q):
+        def keep_q_2(q):
             dx = w.x - q.x
             dy = w.y - q.y
             d = Math.hypot(dx, dy) or 1
@@ -575,7 +598,7 @@ def updateGadgets(g, dt):
                 if d < 20:
                     return False
             return True
-        S.es = S.es.filter(keep_q)
+        S.es = S.es.filter(keep_q_2)
         if tickNow and S.scene == "hub" and Math.hypot(S.dummy.x - w.x, S.dummy.y - w.y) < 100:
             hitDummy(g, w.dmg)
     cfor let i = S.tur.length - 1; i >= 0; i -= 1:
@@ -590,10 +613,14 @@ def updateGadgets(g, dt):
         if q.fire <= 0:
             q.fire = 0.09
             cfor let k = 0; k < 2; k += 1:
-                const b = q.a + k * Math.PI
+                b = q.a + k * Math.PI
                 S.ps.push({"x": q.x + Math.cos(b) * 16, "y": q.y + Math.sin(b) * 16, "vx": Math.cos(b) * 520, "vy": Math.sin(b) * 520, "dmg": q.dmg, "life": 0.5, "col": "#38bdf8"})
-nearBooth = lambda S: BOOTHS.find(lambda b: Math.hypot(S.p.x - (b.x + b.w / 2), S.p.y - (b.y + b.h)) < 120) or None
-poolSpot = lambda S: S.p.x > POOL.x - 10 and S.p.x < POOL.x + POOL.w + 10 and S.p.y > POOL.y - 34 and S.p.y < POOL.y + POOL.h + 10
+def nearBooth(S):
+    def find_b(b):
+        return Math.hypot(S.p.x - (b.x + b.w / 2), S.p.y - (b.y + b.h)) < 120
+    return BOOTHS.find(find_b) or None
+def poolSpot(S):
+    return S.p.x > POOL.x - 10 and S.p.x < POOL.x + POOL.w + 10 and S.p.y > POOL.y - 34 and S.p.y < POOL.y + POOL.h + 10
 def useItem(g, k):
     S = g.S
     p = S.p
@@ -631,7 +658,7 @@ def updateArc(g, dt):
     a.P = {}
     if a.game.over and not a.paid:
         a.paid = True
-        const r = a.game.reward()
+        r = a.game.reward()
         if r > 0:
             S.sv.coins += r
             save(S)
@@ -798,8 +825,8 @@ def updateDive(g, dt):
     if g.keys.ArrowDown or g.keys.s:
         ay += 1
     if not d.stun:
-        const l = Math.hypot(ax, ay) or 1
-        const sp = 190 * (1 + 0.07 * gearLv(S.sv, "fins"))
+        l = Math.hypot(ax, ay) or 1
+        sp = 190 * (1 + 0.07 * gearLv(S.sv, "fins"))
         d.px = clamp(d.px + ax / l * sp * dt, 24, W - 24)
         d.py = clamp(d.py + ay / l * sp * dt, 100, H - 24)
         if ax or ay:
@@ -807,7 +834,7 @@ def updateDive(g, dt):
             if ax:
                 d.face = 1 if ax > 0 else -1
     cfor let i = d.coins.length - 1; i >= 0; i -= 1:
-        const c0 = d.coins[i]
+        c0 = d.coins[i]
         c0.ph += dt * 4
         if Math.hypot(c0.x - d.px, c0.y - d.py) < c0.r + 18:
             d.got += c0.v
@@ -827,7 +854,7 @@ def updateDive(g, dt):
         if not d.stun and j.hit <= 0 and Math.hypot(j.x - d.px, j.y - d.py) < 38:
             j.hit = 1.2
             d.stun = 0.8
-            const lose = Math.min(2, d.got)
+            lose = Math.min(2, d.got)
             d.got -= lose
             popText(S, d.px, d.py - 26, "-" + lose if lose else "zap!", "#f43f5e")
             g.tone(160, 0.25, "sawtooth", 0.06)
@@ -860,8 +887,8 @@ def drawDive(g):
     c.fillRect(0, H - 22, W, 22)
     c.fillStyle = "rgba(255,255,255,.55)"
     cfor let i = 0; i < 30; i += 1:
-        const x = i * 97 % W
-        const y = H - (t * 40 + i * 53) % (H - 70)
+        x = i * 97 % W
+        y = H - (t * 40 + i * 53) % (H - 70)
         c.beginPath()
         c.arc(x, y, 2 + i % 3, 0, 7)
         c.fill()
@@ -954,7 +981,9 @@ def update(g, dt):
         q.life -= dt
         q.y -= 30 * dt
     S.pops.forEach(each_q_3)
-    S.pops = S.pops.filter(lambda q: q.life > 0)
+    def keep_q_3(q):
+        return q.life > 0
+    S.pops = S.pops.filter(keep_q_3)
     S.diveCd = Math.max(0, (S.diveCd or 0) - dt)
     S.buff.dmg = Math.max(0, S.buff.dmg - dt)
     S.buff.speed = Math.max(0, S.buff.speed - dt)
@@ -985,7 +1014,12 @@ def update(g, dt):
         p.step += 0.3
     if m:
         p.face = 1 if m.x >= p.x else -1
-    blocked = lambda x, y: S.scene == "rest" and CABS.some(lambda b: x > b.x - 14 and x < b.x + b.w + 14 and y > b.y - 14 and y < b.y + b.h + 14) or S.scene == "hub" and (x > REST.x and x < REST.x + REST.w and y > REST.y and y < REST.y + REST.h - 20 or False) or S.scene == "hub" and BOOTHS.some(lambda b: x > b.x - 14 and x < b.x + b.w + 14 and y > b.y - 14 and y < b.y + b.h + 14)
+    def blocked(x, y):
+        def any_b(b):
+            return x > b.x - 14 and x < b.x + b.w + 14 and y > b.y - 14 and y < b.y + b.h + 14
+        def any_b_2(b):
+            return x > b.x - 14 and x < b.x + b.w + 14 and y > b.y - 14 and y < b.y + b.h + 14
+        return S.scene == "rest" and CABS.some(any_b) or S.scene == "hub" and (x > REST.x and x < REST.x + REST.w and y > REST.y and y < REST.y + REST.h - 20 or False) or S.scene == "hub" and BOOTHS.some(any_b_2)
     if not blocked(p.x + ax, p.y):
         p.x = clamp(p.x + ax, 18, W - 18)
     if not blocked(p.x, p.y + ay):
@@ -999,8 +1033,8 @@ def update(g, dt):
     # the noodle: slap everything in a wide arc, and swat enemy shots out of the air
     if p.swing > 0:
         if not S.hitSet:
-            S.hitSet = new Set()
-        const N = noodle(S.sv)
+            S.hitSet = Set()
+        N = noodle(S.sv)
         def each_e_3(e):
             if e.dead or S.hitSet.has(e):
                 return
@@ -1034,8 +1068,8 @@ def update(g, dt):
         S.hint = "Press E: play " + q.n if q else ("Press E: back to the plaza" if S.p.y > H - 70 else "Walk up to a cabinet")
         return
     if S.scene == "hub":
-        const nb = nearBooth(S)
-        const inPool = poolSpot(S)
+        nb = nearBooth(S)
+        inPool = poolSpot(S)
         S.hint = "Press E: Resting Room (retro games!)" if nearDoor(S) else ("Press E: " + SHOPNAME[nb.id] if nb else (("The pool is resting (" + Math.ceil(S.diveCd) + "s)" if S.diveCd > 0 else "Press E to dive for coins!") if inPool else ("Walk into the gate to fight" if p.x > 760 else "")))
         if p.x > 912 and Math.abs(p.y - 270) < 60:
             startWave(g, 1)
@@ -1053,7 +1087,9 @@ def update(g, dt):
                 e.chill = Math.max(e.chill or 0, 0.25)
         S.en.forEach(each_e_4)
     (S.pud or []).forEach(each_q_4)
-    S.pud = (S.pud or []).filter(lambda q: q.t > 0)
+    def keep_q_4(q):
+        return q.t > 0
+    S.pud = (S.pud or []).filter(keep_q_4)
     def each_e_5(e):
         if e.dead:
             return
@@ -1130,7 +1166,9 @@ def update(g, dt):
                 hurt(g, 20)
         e.sp = sp0
     S.en.forEach(each_e_5)
-    S.en = S.en.filter(lambda e: not e.dead)
+    def keep_e(e):
+        return not e.dead
+    S.en = S.en.filter(keep_e)
     cfor let i = S.es.length - 1; i >= 0; i -= 1:
         const s = S.es[i]
         s.x += s.vx * dt
@@ -1151,7 +1189,7 @@ def update(g, dt):
             g.burst(b.tx, b.ty, 14, ["#fb923c", "#fff", "#22d3ee"], 260)
             S.bal.splice(i, 1)
     cfor let i = S.ring.length - 1; i >= 0; i -= 1:
-        const r = S.ring[i]
+        r = S.ring[i]
         r.r += 260 * dt
         if not r.hit and Math.abs(Math.hypot(p.x - r.x, p.y - r.y) - r.r) < 14:
             r.hit = True
@@ -1160,7 +1198,7 @@ def update(g, dt):
             S.ring.splice(i, 1)
     if S.state == "fight" and not S.q.length and not S.en.length:
         S.state = "clear"
-        const bonus = 10 * S.wave
+        bonus = 10 * S.wave
         coins(g, bonus)
         p.hp = Math.min(p.max, p.hp + 30)
         S.bt = "Wave cleared! +" + bonus
@@ -1299,7 +1337,7 @@ def modelGun(c, k, t, kick, g):
                 c.beginPath()
                 cfor let u = 0; u <= 1; u += 0.12:
                     const an = a * 3.1416 + u * 3.4
-                    const rr = 1 + u * 8
+                    rr = 1 + u * 8
                     c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr) if u else c.moveTo(Math.cos(an) * rr, Math.sin(an) * rr)
                 c.stroke()
             c.restore()
@@ -1486,10 +1524,10 @@ def drawPlayer(g):
     modelGun(c, S.sv.gun, g.t, p.kick or 0, g)
     c.restore()
     if p.swing > 0:
-        const sd = p.sdur or 0.2
-        const k = 1 - p.swing / sd
-        const half = Math.min(N.arc, 6.2) / 2
-        const ang = a - half + k * half * 2
+        sd = p.sdur or 0.2
+        k = 1 - p.swing / sd
+        half = Math.min(N.arc, 6.2) / 2
+        ang = a - half + k * half * 2
         c.save()
         c.translate(p.x, p.y)
         c.rotate(ang)
@@ -1575,7 +1613,7 @@ def hud(g):
     c.fillStyle = "#0c2f3f"
     c.fillText(G.name.toUpperCase() + " (Lv " + G.lv + ")  ·  " + MELEE[N.k].name.toUpperCase() + " Lv " + N.lv, 110, 90)
     if S.scene == "arena":
-        const it = S.sv.items
+        it = S.sv.items
         c.textAlign = "left"
         c.fillStyle = "#0c2f3f"
         c.font = g.font(700, 13)
@@ -1729,8 +1767,8 @@ def drawHub(g):
         c.lineTo(POOL.x + 286, POOL.y + 20 + k * 14)
     c.stroke()
     cfor let k = 0; k < 5; k += 1:
-        const gx = POOL.x + 40 + k * 52 + Math.sin(t * 1.3 + k) * 4
-        const gy = POOL.y + 60 + k * 37 % 40
+        gx = POOL.x + 40 + k * 52 + Math.sin(t * 1.3 + k) * 4
+        gy = POOL.y + 60 + k * 37 % 40
         c.globalAlpha = 0.15 if S.diveCd > 0 else 0.55 + 0.4 * Math.sin(t * 3 + k)
         c.fillStyle = "#fde047"
         c.beginPath()
@@ -1782,7 +1820,9 @@ def drawHub(g):
     c.textAlign = "center"
     c.fillText("training floaty", d.x, d.y + 50)
     drawGadgets(g)
-    S.ps.forEach(lambda s: drawShot(g, s))
+    def each_s(s):
+        return drawShot(g, s)
+    S.ps.forEach(each_s)
     drawPlayer(g)
     hud(g)
     c.textAlign = "center"
@@ -1829,7 +1869,7 @@ def drawGadgets(g):
         c.strokeStyle = "#0e7490"
         c.lineWidth = 3
         cfor let k = 0; k < 8; k += 1:
-            const a = k * 0.785
+            a = k * 0.785
             c.beginPath()
             c.moveTo(m.x + Math.cos(a) * 12, m.y + Math.sin(a) * 12)
             c.lineTo(m.x + Math.cos(a) * 18, m.y + Math.sin(a) * 18)
@@ -1868,8 +1908,8 @@ def drawGadgets(g):
         cfor let a = 0; a < 3; a += 1:
             c.beginPath()
             cfor let u = 0; u <= 1; u += 0.05:
-                const ang = a * 2.094 + u * 4.2
-                const rr = 12 + u * (r0 - 14)
+                ang = a * 2.094 + u * 4.2
+                rr = 12 + u * (r0 - 14)
                 c.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr) if u else c.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr)
             c.stroke()
         c.strokeStyle = "rgba(255,255,255,.85)"
@@ -1894,7 +1934,7 @@ def drawGadgets(g):
         c.lineWidth = 7
         c.lineCap = "round"
         cfor let k = 0; k < 2; k += 1:
-            const b = q.a + k * Math.PI
+            b = q.a + k * Math.PI
             c.beginPath()
             c.moveTo(q.x, q.y)
             c.lineTo(q.x + Math.cos(b) * 18, q.y + Math.sin(b) * 18)
@@ -1946,8 +1986,8 @@ def drawShot(g, s):
         cfor let a = 0; a < 2; a += 1:
             c.beginPath()
             cfor let u = 0; u <= 1; u += 0.1:
-                const ang = a * 3.1416 + u * 3.6
-                const rr = 2 + u * 10
+                ang = a * 3.1416 + u * 3.6
+                rr = 2 + u * 10
                 c.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr) if u else c.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr)
             c.stroke()
         c.fillStyle = "#e0e7ff"
@@ -1977,7 +2017,7 @@ def drawShot(g, s):
         c.restore()
         return
     if s.kind == "jelly":
-        const w = Math.sin(s.ph) * 2
+        w = Math.sin(s.ph) * 2
         const a = Math.atan2(s.vy, s.vx)
         c.save()
         c.translate(s.x, s.y)
@@ -2093,15 +2133,21 @@ def drawArena(g):
         c.arc(r.x, r.y, r.r - 6, 0, 7)
         c.stroke()
     S.ring.forEach(each_r)
-    S.en.slice().sort(lambda a, b: a.y - b.y).forEach(lambda e: drawEnemy(g, e))
-    def each_s(s):
+    def compare_a(a, b):
+        return a.y - b.y
+    def each_e_6(e):
+        return drawEnemy(g, e)
+    S.en.slice().sort(compare_a).forEach(each_e_6)
+    def each_s_2(s):
         c.fillStyle = "#fb923c"
         c.beginPath()
         c.arc(s.x, s.y, 6, 0, 7)
         c.fill()
-    S.es.forEach(each_s)
+    S.es.forEach(each_s_2)
     drawGadgets(g)
-    S.ps.forEach(lambda s: drawShot(g, s))
+    def each_s_3(s):
+        return drawShot(g, s)
+    S.ps.forEach(each_s_3)
     drawPlayer(g)
     if S.state == "clear":
         def each_3([x, lab], i):
@@ -2299,8 +2345,8 @@ def itemShop(g, S, px, py, pw, btn):
         c.fill()
         itemIcon(c, k, px + 64, y + 33)
         if snack:
-            const I = ITEMS[k]
-            const have = sv.items[k] or 0
+            I = ITEMS[k]
+            have = sv.items[k] or 0
             c.fillStyle = "#0c2f3f"
             c.font = g.font(700, 18)
             c.textAlign = "left"
@@ -2318,8 +2364,8 @@ def itemShop(g, S, px, py, pw, btn):
                 g.tone(820, 0.15, "sine", 0.07)
             btn(px + pw - 200, y + 14, 160, 38, "Buy  " + I.price, btn_fn, have < 5 and sv.coins >= I.price)
         else:
-            const G = GEAR[k]
-            const lv = gearLv(sv, k)
+            G = GEAR[k]
+            lv = gearLv(sv, k)
             c.fillStyle = "#0c2f3f"
             c.font = g.font(700, 18)
             c.textAlign = "left"
@@ -2332,7 +2378,7 @@ def itemShop(g, S, px, py, pw, btn):
                 g.rr(px + 330 + q2 * 24, y + 20, 20, 9, 4)
                 c.fill()
             if lv < 5:
-                const cost = G.costs[lv]
+                cost = G.costs[lv]
                 def btn_fn_2():
                     sv.coins -= cost
                     sv.gear[k] = lv + 1
@@ -2407,9 +2453,9 @@ def drawShop(g):
         itemShop(g, S, px, py, pw, btn)
         return
     def each_n(n, i):
-        def btn_fn_7():
+        def btn_fn_6():
             S.tab = i
-        return btn(px + 30 + i * 170, py + 70, 160, 36, n, btn_fn_7, True, "#0891b2" if S.tab == i else "#94a3b8")
+        return btn(px + 30 + i * 170, py + 70, 160, 36, n, btn_fn_6, True, "#0891b2" if S.tab == i else "#94a3b8")
     ["Melee weapons", "Water guns"].forEach(each_n)
     if S.tab == 0:
         const per = 4
@@ -2448,22 +2494,22 @@ def drawShop(g):
             c.font = "600 12px Inter, system-ui, sans-serif"
             c.fillText("dmg " + dmgTxt + " · reach " + (64 + (Math.max(1, lv) - 1) * 10 if k == "noodle" else M.reach + (Math.max(1, lv) - 1) * 8), px + 130 + w2 + 14, y + 24)
             if not own:
-                def btn_fn_8():
+                def btn_fn_7():
                     sv.coins -= M.price
                     sv.melees[k] = 1
                     sv.melee = k
                     save(S)
                     g.tone(880, 0.2, "sine", 0.07)
-                btn(px + pw - 190, y + 14, 150, 34, "Buy  " + M.price, btn_fn_8, sv.coins >= M.price)
+                btn(px + pw - 190, y + 14, 150, 34, "Buy  " + M.price, btn_fn_7, sv.coins >= M.price)
             else:
-                def btn_fn_9():
+                def btn_fn_8():
                     sv.melee = k
                     save(S)
                     g.tone(520, 0.06, "triangle", 0.05)
-                btn(px + pw - 340, y + 14, 100, 34, "Equipped" if eq else "Equip", btn_fn_9, not eq, "#0891b2")
+                btn(px + pw - 340, y + 14, 100, 34, "Equipped" if eq else "Equip", btn_fn_8, not eq, "#0891b2")
                 if lv < meleeMax(k):
-                    const cost = meleeUp(sv, k)
-                    def btn_fn_10():
+                    cost = meleeUp(sv, k)
+                    def btn_fn_9():
                         sv.coins -= cost
                         if k == "noodle":
                             sv.noodle += 1
@@ -2471,19 +2517,19 @@ def drawShop(g):
                             sv.melees[k] = lv + 1
                         save(S)
                         g.tone(760, 0.2, "sine", 0.07)
-                    btn(px + pw - 230, y + 14, 190, 34, "Upgrade  " + cost, btn_fn_10, sv.coins >= cost)
+                    btn(px + pw - 230, y + 14, 190, 34, "Upgrade  " + cost, btn_fn_9, sv.coins >= cost)
                 else:
                     c.fillStyle = "#f97316"
                     c.font = g.font(700, 14)
                     c.textAlign = "right"
                     c.fillText("Max level", px + pw - 44, y + 36)
         MELEE_ORDER.slice(S.mpage * per, S.mpage * per + per).forEach(each_k_2)
-        def btn_fn_11():
+        def btn_fn_10():
             S.mpage = Math.max(0, S.mpage - 1)
-        btn(px + 30, py + 392, 110, 34, "< Back", btn_fn_11, S.mpage > 0, "#0891b2")
-        def btn_fn_12():
+        btn(px + 30, py + 392, 110, 34, "< Back", btn_fn_10, S.mpage > 0, "#0891b2")
+        def btn_fn_11():
             S.mpage = Math.min(pages - 1, S.mpage + 1)
-        btn(px + pw - 140, py + 392, 110, 34, "More >", btn_fn_12, S.mpage < pages - 1, "#0891b2")
+        btn(px + pw - 140, py + 392, 110, 34, "More >", btn_fn_11, S.mpage < pages - 1, "#0891b2")
         c.textAlign = "center"
         c.fillStyle = "#64748b"
         c.font = "600 13px Inter, system-ui, sans-serif"
@@ -2520,16 +2566,18 @@ def drawShop(g):
             c.font = "500 12.5px Inter, system-ui, sans-serif"
             c.fillText(G.desc, px + 98, y + 40)
             if not own:
-                def btn_fn_13():
+                def btn_fn_12():
                     sv.coins -= GUNS[k].price
                     sv.guns[k] = 1
                     sv.gun = k
                     save(S)
                     g.tone(880, 0.2, "sine", 0.07)
-                btn(px + pw - 190, y + 8, 150, 34, "Buy  " + GUNS[k].price, btn_fn_13, sv.coins >= GUNS[k].price)
+                btn(px + pw - 190, y + 8, 150, 34, "Buy  " + GUNS[k].price, btn_fn_12, sv.coins >= GUNS[k].price)
             else:
-                btn(px + pw - 340, y + 8, 100, 34, "Equipped" if sv.gun == k else "Equip", lambda: selectGun(g, k), sv.gun != k, "#0891b2")
-                const cost = upCost(k, G.lv)
+                def btn_fn_13():
+                    return selectGun(g, k)
+                btn(px + pw - 340, y + 8, 100, 34, "Equipped" if sv.gun == k else "Equip", btn_fn_13, sv.gun != k, "#0891b2")
+                cost = upCost(k, G.lv)
                 if G.lv < 4:
                     def btn_fn_14():
                         sv.coins -= cost
@@ -2553,16 +2601,16 @@ def drawShop(g):
         c.fillStyle = "#64748b"
         c.font = "600 13px Inter, system-ui, sans-serif"
         c.fillText("Page " + (S.page + 1) + " of " + pages + "  ·  " + ORDER.length + " water weapons", px + pw / 2, py + 414)
-def fn_onclose(onClose):
-    def fn_g_6(g):
+def fight_2(onClose):
+    def start_2(g):
         g.S = newState()
         g.score = 0
-    def fn_g_7(g, k, down):
+    def key_2(g, k, down):
         S = g.S
         if not down:
             return
         if S.arc:
-            const m = {"ArrowLeft": "left", "a": "left", "ArrowRight": "right", "d": "right", "ArrowUp": "up", "w": "up", "ArrowDown": "down", "s": "down", " ": "fire"}
+            m = {"ArrowLeft": "left", "a": "left", "ArrowRight": "right", "d": "right", "ArrowUp": "up", "w": "up", "ArrowDown": "down", "s": "down", " ": "fire"}
             if m[k]:
                 S.arc.P[m[k]] = True
             if k == "e":
@@ -2572,7 +2620,7 @@ def fn_onclose(onClose):
             return
         if S.scene == "rest":
             if k == "e":
-                const q = nearCab(S)
+                q = nearCab(S)
                 if q:
                     startArc(g, q.k)
                 elif S.p.y > H - 70:
@@ -2592,7 +2640,7 @@ def fn_onclose(onClose):
             elif S.scene == "dive":
                 S.dv.exit = True
             elif S.scene == "hub":
-                const nb = nearBooth(S)
+                nb = nearBooth(S)
                 if nb:
                     S.shop = True
                     S.shopKind = nb.id
@@ -2610,15 +2658,17 @@ def fn_onclose(onClose):
         elif k == "v":
             cycleMelee(g)
         elif k == "q":
-            const own = ORDER.filter(lambda q: S.sv.guns[q])
+            def keep_q_5(q):
+                return S.sv.guns[q]
+            own = ORDER.filter(keep_q_5)
             selectGun(g, own[(own.indexOf(S.sv.gun) + 1) % own.length])
         elif k >= "0" and k <= "9":
             selectGun(g, ORDER[9 if k == "0" else +k - 1])
-    def fn_g_8(g, p, e):
+    def down_2(g, p, e):
         S = g.S
         if S.shop:
             cfor let i = S.ui.length - 1; i >= 0; i -= 1:
-                const u = S.ui[i]
+                u = S.ui[i]
                 if p.x > u.x and p.x < u.x + u.w and p.y > u.y and p.y < u.y + u.h:
                     if u.fn:
                         u.fn()
@@ -2629,9 +2679,9 @@ def fn_onclose(onClose):
             S.swingReq = True
         else:
             S.md = True
-    def fn_g_9(g):
+    def up_2(g):
         g.S.md = False
-    def fn_g_10(g):
+    def draw_2(g):
         S = g.S
         if not S.sv:
             Object.assign(S, newState())
@@ -2645,7 +2695,7 @@ def fn_onclose(onClose):
                 drawArc(g)
         else:
             drawArena(g)
-        def each_q_8(q):
+        def each_q_7(q):
             c = g.c
             c.globalAlpha = clamp(q.life * 2, 0, 1)
             c.textAlign = "center"
@@ -2656,8 +2706,8 @@ def fn_onclose(onClose):
             c.strokeText(q.t, q.x, q.y)
             c.fillText(q.t, q.x, q.y)
             c.globalAlpha = 1
-        S.pops.forEach(each_q_8)
+        S.pops.forEach(each_q_7)
         if S.shop:
             drawShop(g)
-    return window.GameKit.run({"title": ["Pool", "fight"], "sub": "Gear up in the plaza, then fight wave after wave of water-fight rivals!", "bestKey": "vida_fight_best", "unit": " waves", "onClose": onClose, "help": ["Walk with WASD or the arrows  ·  click to shoot  ·  Space or right click swings your melee weapon (V switches it)", "Visit the shops (E) for guns, snacks and gear  ·  dive for coins in the pool  ·  Q or 1-0 switch guns  ·  the gate on the right leads to the arena"], "start": fn_g_6, "key": fn_g_7, "down": fn_g_8, "up": fn_g_9, "update": update, "draw": fn_g_10})
-window.GameKit.fight = fn_onclose
+    return window.GameKit.run({"title": ["Pool", "fight"], "sub": "Gear up in the plaza, then fight wave after wave of water-fight rivals!", "bestKey": "vida_fight_best", "unit": " waves", "onClose": onClose, "help": ["Walk with WASD or the arrows  ·  click to shoot  ·  Space or right click swings your melee weapon (V switches it)", "Visit the shops (E) for guns, snacks and gear  ·  dive for coins in the pool  ·  Q or 1-0 switch guns  ·  the gate on the right leads to the arena"], "start": start_2, "key": key_2, "down": down_2, "up": up_2, "update": update, "draw": draw_2})
+window.GameKit.fight = fight_2

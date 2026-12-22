@@ -1,11 +1,10 @@
-# radix: js wrap
+# radix: js strict wrap
 # Amber + radii-table.js: a table sits in a text box on the slide! Double-click it to type in the cells,
 # and while you do, the bar above it adds or removes rows and columns.
-use strict
 if not window.RadiiTable:
     return
-def fn():
-    def fn_table(table):
+def amber_insert_table():
+    def on_insert(table):
         global activeElementId, editingElementId
         saveState()
         rows = table.rows.length
@@ -24,20 +23,20 @@ def fn():
                 OfficeShell.toast("Table added! Double-click it to type in the cells!")
         except Exception as e:
             pass
-    RadiiTable.open({"onInsert": fn_table})
-window.amberInsertTable = fn
+    RadiiTable.open({"onInsert": on_insert})
+window.amberInsertTable = amber_insert_table
 # the toolbar shows while a table's text box is being edited
 def start():
     c = document.getElementById("slide-canvas")
     if c:
-        def fn_t(t):
+        def editable_2(t):
             return not not t.closest(".slide-element.editing")
-        def fn_2():
+        def on_change():
             try:
                 renderThumbnails()
             except Exception as e:
                 pass
-        RadiiTable.attach(c, {"editable": fn_t, "onChange": fn_2})
+        RadiiTable.attach(c, {"editable": editable_2, "onChange": on_change})
 if document.readyState == "loading":
     document.addEventListener("DOMContentLoaded", start)
 else:

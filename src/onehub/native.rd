@@ -1,65 +1,75 @@
-# radix: js wrap
+# radix: js strict wrap
 # Onehub's own apps: Files (every document of every Radii app), App Store, Settings, and the mini apps Notes, Calculator, Clock and Sketch.
-use strict
 OH = window.OH
 h = OH.h
 st = OH.state
 N = (OH.native := {})
-mut = lambda t: h("p", {"class": "mut", "text": t})
+def mut(t):
+    return h("p", {"class": "mut", "text": t})
 def sw(on, fn):
-    def fn_e_2(e):
+    def onclick_2(e):
         b = e.currentTarget
         v = not b.classList.contains("on")
         b.classList.toggle("on", v)
         b.setAttribute("aria-checked", String(v))
         fn(v)
-    return h("button", {"class": "toggle" + (" on" if on else ""), "role": "switch", "aria-checked": String(not not on), "onclick": fn_e_2}, h("i"))
-row = lambda label, hint, ctl: h("div", {"class": "srow"}, h("div", {}, h("b", {"text": label}), h("small", {"text": hint}) if hint else None), ctl)
-head = lambda title, *right: h("div", {"class": "nhead"}, h("h2", {"text": title}), h("div", {"class": "sp"}), *right)
+    return h("button", {"class": "toggle" + (" on" if on else ""), "role": "switch", "aria-checked": String(not not on), "onclick": onclick_2}, h("i"))
+def row(label, hint, ctl):
+    return h("div", {"class": "srow"}, h("div", {}, h("b", {"text": label}), h("small", {"text": hint}) if hint else None), ctl)
+def head(title, *right):
+    return h("div", {"class": "nhead"}, h("h2", {"text": title}), h("div", {"class": "sp"}), *right)
 # ---------- Files ----------
-def fn_body(body):
+def files_2(body):
     q = ""
     only = ""
     wrap = h("div", {"class": "files"})
     list = h("div", {"class": "fgrid"})
     chips = h("div", {"class": "chips"})
-    def fn_e_3(e):
+    def oninput_2(e):
         q = e.target.value.toLowerCase()
         draw()
-    search = h("input", {"type": "search", "placeholder": "Search every document", "aria-label": "Search documents", "oninput": fn_e_3})
+    search = h("input", {"type": "search", "placeholder": "Search every document", "aria-label": "Search documents", "oninput": oninput_2})
     def draw():
+        def map_d(d):
+            return d.app
         all = OH.docs()
-        apps = [*new Set(all.map(lambda d: d.app))]
+        apps = [*Set(all.map(map_d))]
         chips.textContent = ""
-        def fn_2():
+        def onclick_3():
             only = ""
             draw()
-        chips.appendChild(h("button", {"class": "" if only else "on", "onclick": fn_2}, "All (" + all.length + ")"))
+        chips.appendChild(h("button", {"class": "" if only else "on", "onclick": onclick_3}, "All (" + all.length + ")"))
         def each_a(a):
             ap = OH.findApp(a)
-            def fn_3():
+            def onclick_4():
                 only = a
                 draw()
-            chips.appendChild(h("button", {"class": "on" if only == a else "", "onclick": fn_3}, (ap.name if ap else a) + " (" + all.filter(lambda d: d.app == a).length + ")"))
+            def keep_d(d):
+                return d.app == a
+            chips.appendChild(h("button", {"class": "on" if only == a else "", "onclick": onclick_4}, (ap.name if ap else a) + " (" + all.filter(keep_d).length + ")"))
         apps.forEach(each_a)
         list.textContent = ""
-        docs = all.filter(lambda d: (not only or d.app == only) and (not q or d.name.toLowerCase().includes(q) or d.app.includes(q)))
+        def keep_d_2(d):
+            return (not only or d.app == only) and (not q or d.name.toLowerCase().includes(q) or d.app.includes(q))
+        docs = all.filter(keep_d_2)
         def each_d(d):
             ap = OH.findApp(d.app)
-            async def fn_e_4(e):
+            def onclick_5():
+                return OH.open(d.app, {"file": d.id}) if ap else None
+            async def onclick_6(e):
                 e.stopPropagation()
                 nm = prompt("New name for this document", d.name)
                 if not nm or nm == d.name:
                     return
                 try:
-                    const reg = JSON.parse(OH.mirror[d.regKey])
+                    reg = JSON.parse(OH.mirror[d.regKey])
                     reg.docs[d.id].name = nm.slice(0, 80)
                     reg.docs[d.id].auto = False
                     await OH.sync.push(d.regKey, JSON.stringify(reg))
                     draw()
                 except Exception as err:
                     alert("Could not rename: " + err.message)
-            list.appendChild(h("div", {"class": "fcard", "onclick": lambda: OH.open(d.app, {"file": d.id}) if ap else None}, OH.iconEl(ap, "md") if ap else h("span", {"class": "sq md letter", "text": d.app.slice(0, 1).toUpperCase()}), h("div", {"class": "tx"}, h("b", {"text": d.name}), h("small", {"text": (ap.name if ap else d.app) + (" · " + OH.ago(d.modified) if d.modified else "") + (" · " + OH.kb(d.size) if d.size else "")})), h("button", {"class": "ghost", "title": "Rename", "onclick": fn_e_4}, "Rename")))
+            list.appendChild(h("div", {"class": "fcard", "onclick": onclick_5}, OH.iconEl(ap, "md") if ap else h("span", {"class": "sq md letter", "text": d.app.slice(0, 1).toUpperCase()}), h("div", {"class": "tx"}, h("b", {"text": d.name}), h("small", {"text": (ap.name if ap else d.app) + (" · " + OH.ago(d.modified) if d.modified else "") + (" · " + OH.kb(d.size) if d.size else "")})), h("button", {"class": "ghost", "title": "Rename", "onclick": onclick_6}, "Rename")))
         docs.forEach(each_d)
         if not docs.length:
             list.appendChild(h("div", {"class": "empty"}, h("b", {"text": "Nothing matches that" if all.length else "No documents yet"}), mut("Try another word." if all.length else ("Onehub could not reach your Radii apps: " + OH.sync.error if OH.sync.status == "error" else "Make something in a Radii app and it shows up here at once. Onehub imports every save by itself."))))
@@ -76,74 +86,88 @@ def fn_body(body):
     off = OH.on("saves", on_fn)
     draw()
     N.files.refresh = draw
-N.files = fn_body
+N.files = files_2
 # ---------- App Store ----------
-def fn_body_2(body):
+def store_2(body):
     tab = "discover"
     q = ""
     wrap = h("div", {"class": "store"})
     content = h("div", {"class": "scont"})
     tabs = [["discover", "Discover"], ["radii", "Radii apps"], ["mini", "Mini apps"], ["web", "Web apps"]]
     bar = h("div", {"class": "chips"})
-    def fn_e_5(e):
+    def oninput_3(e):
         q = e.target.value.toLowerCase()
         draw()
-    search = h("input", {"type": "search", "placeholder": "Search apps", "oninput": fn_e_5})
+    search = h("input", {"type": "search", "placeholder": "Search apps", "oninput": oninput_3})
     def card(a):
         on = OH.isInstalled(a.id)
         core = a.core
-        def fn_4():
+        def onclick_7():
+            return OH.open(a.id)
+        def onclick_8():
             OH.uninstall(a.id)
             draw()
-        def fn_5():
+        def onclick_9():
             OH.install(a.id)
             draw()
             OH.notify({"app": "system", "title": a.name + " installed", "body": "Find it on your home screen", "key": "inst:" + a.id + ":" + Date.now()})
-        return h("div", {"class": "acard"}, OH.iconEl(a, "md"), h("div", {"class": "tx"}, h("b", {"text": a.name}), h("small", {"text": a.desc or ""})), h("span", {"class": "mut sm", "text": "Built in"}) if core else (h("div", {"class": "ab"}, h("button", {"class": "pill", "onclick": lambda: OH.open(a.id)}, "Open"), h("button", {"class": "ghost", "onclick": fn_4}, "Remove")) if on else h("button", {"class": "pill pri", "onclick": fn_5}, "Get")))
-    group = lambda title, apps: h("section", {}, h("h3", {"text": title}), h("div", {"class": "agrid"}, apps.map(card))) if apps.length else None
+        return h("div", {"class": "acard"}, OH.iconEl(a, "md"), h("div", {"class": "tx"}, h("b", {"text": a.name}), h("small", {"text": a.desc or ""})), h("span", {"class": "mut sm", "text": "Built in"}) if core else (h("div", {"class": "ab"}, h("button", {"class": "pill", "onclick": onclick_7}, "Open"), h("button", {"class": "ghost", "onclick": onclick_8}, "Remove")) if on else h("button", {"class": "pill pri", "onclick": onclick_9}, "Get")))
+    def group(title, apps):
+        return h("section", {}, h("h3", {"text": title}), h("div", {"class": "agrid"}, apps.map(card))) if apps.length else None
     def draw():
         bar.textContent = ""
         def each_2([k, l]):
-            def fn_7():
+            def onclick_10():
                 tab = k
                 draw()
-            return bar.appendChild(h("button", {"class": "on" if tab == k else "", "onclick": fn_7}, l))
+            return bar.appendChild(h("button", {"class": "on" if tab == k else "", "onclick": onclick_10}, l))
         tabs.forEach(each_2)
         content.textContent = ""
-        match = lambda a: not q or (a.name + " " + (a.desc or "") + " " + (a.group or "")).toLowerCase().includes(q)
+        def match(a):
+            return not q or (a.name + " " + (a.desc or "") + " " + (a.group or "")).toLowerCase().includes(q)
         radii = window.OH_CATALOG.filter(match)
         mini = window.OH_NATIVE.filter(match)
         if q:
             content.append(group("Results", radii.concat(mini, (st.web or []).filter(match))) or mut("No app matches that."))
             return
         if tab == "discover":
-            const feat = OH.findApp("phosphor")
-            def fn_8():
+            feat = OH.findApp("phosphor")
+            def onclick_11():
                 OH.install("phosphor")
                 OH.open("phosphor")
-            content.append(h("div", {"class": "feature"}, OH.iconEl(feat, "lg"), h("div", {}, h("small", {"text": "FEATURED"}), h("h3", {"text": "Phosphor"}), h("p", {"text": "Chat with your teams. Onehub brings in your account, your themes and your unread messages."})), h("button", {"class": "pill pri", "onclick": fn_8}, "Open" if OH.isInstalled("phosphor") else "Get")))
-            [*new Set(window.OH_CATALOG.map(lambda a: a.group))].forEach(lambda g: content.appendChild(group(g, window.OH_CATALOG.filter(lambda a: a.group == g))))
-            content.appendChild(group("Mini apps", window.OH_NATIVE.filter(lambda a: a.group == "Mini apps")))
+            content.append(h("div", {"class": "feature"}, OH.iconEl(feat, "lg"), h("div", {}, h("small", {"text": "FEATURED"}), h("h3", {"text": "Phosphor"}), h("p", {"text": "Chat with your teams. Onehub brings in your account, your themes and your unread messages."})), h("button", {"class": "pill pri", "onclick": onclick_11}, "Open" if OH.isInstalled("phosphor") else "Get")))
+            def map_a(a):
+                return a.group
+            def each_g(g):
+                def keep_a(a):
+                    return a.group == g
+                return content.appendChild(group(g, window.OH_CATALOG.filter(keep_a)))
+            [*Set(window.OH_CATALOG.map(map_a))].forEach(each_g)
+            def keep_a_2(a):
+                return a.group == "Mini apps"
+            content.appendChild(group("Mini apps", window.OH_NATIVE.filter(keep_a_2)))
         elif tab == "radii":
             content.appendChild(group("Radii Office", window.OH_CATALOG))
         elif tab == "mini":
-            content.appendChild(group("Mini apps made for Onehub", window.OH_NATIVE.filter(lambda a: a.group == "Mini apps")))
+            def keep_a_3(a):
+                return a.group == "Mini apps"
+            content.appendChild(group("Mini apps made for Onehub", window.OH_NATIVE.filter(keep_a_3)))
         else:
-            const nm = h("input", {"type": "text", "placeholder": "Name, like Calendar"})
-            const url = h("input", {"type": "url", "placeholder": "https://example.com"})
-            def fn_9():
+            nm = h("input", {"type": "text", "placeholder": "Name, like Calendar"})
+            url = h("input", {"type": "url", "placeholder": "https://example.com"})
+            def onclick_12():
                 u = url.value.trim()
                 if not regex(r"^https:\/\/", "i").test(u):
                     alert("Use a web address that starts with https://")
                     return
                 if not nm.value.trim():
-                    nm.value = new URL(u).hostname.replace(regex(r"^www\.", ""), "")
-                a = {"id": "web-" + OH.uid(), "name": nm.value.trim().slice(0, 24), "url": u, "kind": "web", "mode": "frame" if regex(r"radii-office\.com", "").test(u) else "tab", "group": "Web apps", "desc": new URL(u).hostname, "hue": [["#7dd3fc", "#0369a1"], ["#fdba74", "#ea580c"], ["#86efac", "#15803d"], ["#c4b5fd", "#6d28d9"]][Math.floor(Math.random() * 4)]}
+                    nm.value = URL(u).hostname.replace(regex(r"^www\.", ""), "")
+                a = {"id": "web-" + OH.uid(), "name": nm.value.trim().slice(0, 24), "url": u, "kind": "web", "mode": "frame" if regex(r"radii-office\.com", "").test(u) else "tab", "group": "Web apps", "desc": URL(u).hostname, "hue": [["#7dd3fc", "#0369a1"], ["#fdba74", "#ea580c"], ["#86efac", "#15803d"], ["#c4b5fd", "#6d28d9"]][Math.floor(Math.random() * 4)]}
                 st.web.push(a)
                 OH.save()
                 OH.emit("state")
                 draw()
-            content.append(h("div", {"class": "addweb"}, h("h3", {"text": "Add a web app"}), mut("Any website can sit on your home screen. Some sites do not allow being shown inside Onehub: those open in a new tab."), h("div", {"class": "frow"}, nm, url, h("button", {"class": "pill pri", "onclick": fn_9}, "Add"))), group("Your web apps", st.web or []))
+            content.append(h("div", {"class": "addweb"}, h("h3", {"text": "Add a web app"}), mut("Any website can sit on your home screen. Some sites do not allow being shown inside Onehub: those open in a new tab."), h("div", {"class": "frow"}, nm, url, h("button", {"class": "pill pri", "onclick": onclick_12}, "Add"))), group("Your web apps", st.web or []))
     wrap.append(head("App Store", search), bar, content)
     body.appendChild(wrap)
     draw()
@@ -151,77 +175,85 @@ def fn_body_2(body):
         if wrap.isConnected:
             draw()
     OH.on("state", on_fn_2)
-N.store = fn_body_2
+N.store = store_2
 # ---------- Settings ----------
-def fn_body_3(body, ctx):
+def settings_2(body, ctx):
     tab = ctx.opt and ctx.opt.tab or "sync"
     nav = h("nav", {"class": "snav"})
     pane = h("div", {"class": "spane"})
     wrap = h("div", {"class": "settings"}, nav, pane)
     block:
-        const oa = pane.append.bind(pane)
-        pane.append = lambda *a: oa(*a.filter(lambda e: e != None and e != False))
+        oa = pane.append.bind(pane)
+        def append_2(*a):
+            def keep_e(e):
+                return e != None and e != False
+            return oa(*a.filter(keep_e))
+        pane.append = append_2
     # (empty slots are skipped)
     tabs = [["sync", "Sync and saves"], ["phosphor", "Phosphor"], ["look", "Appearance"], ["notify", "Notifications"], ["about", "About Onehub"]]
-    def fn_10():
+    def sync_2():
+        def reduce_a(a, k):
+            return a + (OH.mirror[k] or "").length
         S = OH.sync
         docs = OH.docs()
         keys = Object.keys(OH.mirror)
-        size = keys.reduce(lambda a, k: a + (OH.mirror[k] or "").length, 0)
+        size = keys.reduce(reduce_a, 0)
         msg = "Connected to your Radii apps. Every save is imported by itself, and changes go both ways." if S.status == "ok" else ("Not connected: " + S.error if S.status == "error" else "Connecting...")
-        async def fn_e_6(e):
+        async def onclick_13(e):
             e.currentTarget.disabled = True
             await S.importAll()
             show()
-        async def fn_e_7(e):
+        async def onclick_14(e):
             e.currentTarget.disabled = True
             n = await S.restore()
             alert(n + " saves are back in your Radii apps.")
             show()
-        def fn_11():
-            blob = new Blob([JSON.stringify(S.backupData())], {"type": "application/json"})
-            a = h("a", {"href": URL.createObjectURL(blob), "download": "onehub-" + new Date().toISOString().slice(0, 10) + ".onehub"})
+        def onclick_15():
+            blob = Blob([JSON.stringify(S.backupData())], {"type": "application/json"})
+            a = h("a", {"href": URL.createObjectURL(blob), "download": "onehub-" + Date().toISOString().slice(0, 10) + ".onehub"})
             document.body.appendChild(a)
             a.click()
             def later():
                 URL.revokeObjectURL(a.href)
                 a.remove()
             setTimeout(later, 800)
-        async def fn_e_8(e):
+        async def onchange_2(e):
             f = e.target.files[0]
             if not f:
                 return
             try:
-                const n = await S.importBackup(JSON.parse(await f.text()), True)
+                n = await S.importBackup(JSON.parse(await f.text()), True)
                 alert(n + " saves restored.")
                 show()
             except Exception as err:
                 alert(err.message)
-        pane.append(h("h2", {"text": "Sync and saves"}), h("div", {"class": "status-card " + S.status}, h("i"), h("div", {}, h("b", {"text": "In sync" if S.status == "ok" else ("Problem" if S.status == "error" else "Connecting")}), h("small", {"text": msg}))), h("div", {"class": "stats"}, h("div", {}, h("b", {"text": keys.length}), h("small", {"text": "saves kept"})), h("div", {}, h("b", {"text": docs.length}), h("small", {"text": "documents"})), h("div", {}, h("b", {"text": OH.kb(size)}), h("small", {"text": "in Onehub"})), h("div", {}, h("b", {"text": OH.ago(st.lastSync) if st.lastSync else "never"}), h("small", {"text": "last update"}))), row("Import now", "Look at every Radii app again (it also happens every 30 seconds and the moment an app saves).", h("button", {"class": "pill pri", "onclick": fn_e_6}, "Import now")), row("Bring " + S.missing.length + " save" + ("" if S.missing.length == 1 else "s") + " back", "Onehub has saves that your Radii apps in this browser do not. Put them back (for example in a new browser).", h("button", {"class": "pill", "onclick": fn_e_7}, "Bring back")) if S.missing.length else None, row("Download a backup", "One file with every save and your Onehub notes and apps.", h("button", {"class": "pill", "onclick": fn_11}, "Download")), row("Restore from a backup", "Pick a .onehub file. Its saves go into Onehub and back into your Radii apps.", h("label", {"class": "pill"}, "Choose file", h("input", {"type": "file", "accept": ".onehub,application/json", "hidden": True, "onchange": fn_e_8}))))
-    def fn_12():
+        pane.append(h("h2", {"text": "Sync and saves"}), h("div", {"class": "status-card " + S.status}, h("i"), h("div", {}, h("b", {"text": "In sync" if S.status == "ok" else ("Problem" if S.status == "error" else "Connecting")}), h("small", {"text": msg}))), h("div", {"class": "stats"}, h("div", {}, h("b", {"text": keys.length}), h("small", {"text": "saves kept"})), h("div", {}, h("b", {"text": docs.length}), h("small", {"text": "documents"})), h("div", {}, h("b", {"text": OH.kb(size)}), h("small", {"text": "in Onehub"})), h("div", {}, h("b", {"text": OH.ago(st.lastSync) if st.lastSync else "never"}), h("small", {"text": "last update"}))), row("Import now", "Look at every Radii app again (it also happens every 30 seconds and the moment an app saves).", h("button", {"class": "pill pri", "onclick": onclick_13}, "Import now")), row("Bring " + S.missing.length + " save" + ("" if S.missing.length == 1 else "s") + " back", "Onehub has saves that your Radii apps in this browser do not. Put them back (for example in a new browser).", h("button", {"class": "pill", "onclick": onclick_14}, "Bring back")) if S.missing.length else None, row("Download a backup", "One file with every save and your Onehub notes and apps.", h("button", {"class": "pill", "onclick": onclick_15}, "Download")), row("Restore from a backup", "Pick a .onehub file. Its saves go into Onehub and back into your Radii apps.", h("label", {"class": "pill"}, "Choose file", h("input", {"type": "file", "accept": ".onehub,application/json", "hidden": True, "onchange": onchange_2}))))
+    def phosphor_2():
         P = OH.phos
         pane.append(h("h2", {"text": "Phosphor"}))
         if P.status == "in":
             pane.append(h("div", {"class": "status-card ok"}, h("i"), h("div", {}, h("b", {"text": "Signed in as " + (P.me.display or P.me.username)}), h("small", {"text": P.unread + " unread messages" if P.unread else "You are all caught up"}))))
-            const acc = h("div", {"class": "agrid"})
+            acc = h("div", {"class": "agrid"})
             def then_2():
                 acc.textContent = ""
                 def each_a_2(a):
-                    async def fn_14():
+                    async def onclick_16():
                         try:
                             await P.switchTo(a.id)
                             show()
                         except Exception as e:
                             alert(e.message)
-                    return acc.appendChild(h("div", {"class": "acard"}, h("span", {"class": "sq md letter", "style": {"background": "linear-gradient(145deg,#fdba74,#ea580c)"}, "text": (a.display or a.username).slice(0, 1).toUpperCase()}), h("div", {"class": "tx"}, h("b", {"text": a.display or a.username}), h("small", {"text": "@" + a.username})), h("button", {"class": "pill", "onclick": fn_14}, "Switch")))
+                    return acc.appendChild(h("div", {"class": "acard"}, h("span", {"class": "sq md letter", "style": {"background": "linear-gradient(145deg,#fdba74,#ea580c)"}, "text": (a.display or a.username).slice(0, 1).toUpperCase()}), h("div", {"class": "tx"}, h("b", {"text": a.display or a.username}), h("small", {"text": "@" + a.username})), h("button", {"class": "pill", "onclick": onclick_16}, "Switch")))
                 (P.accounts or []).forEach(each_a_2)
                 if not (P.accounts or []).length:
                     acc.appendChild(mut("This is the only account signed in on this device. Add more in Phosphor > Settings > Switch account."))
             P.loadAccounts().then(then_2)
             pane.append(h("h3", {"text": "Accounts"}), acc, h("h3", {"text": "Your Phosphor themes"}))
-            const th = h("div", {"class": "agrid"})
+            th = h("div", {"class": "agrid"})
             def each_t(t):
-                def fn_16():
+                def map_c(c):
+                    return h("i", {"style": {"background": c}})
+                def onclick_17():
                     st.theme.custom = {"--wall1": t.c[0], "--wall2": t.c[1], "--wall3": t.c[3]}
                     st.theme.accent = t.c[3]
                     st.theme.dark = True
@@ -230,43 +262,49 @@ def fn_body_3(body, ctx):
                     OH.saveNow()
                     OH.applyLook()
                     OH.renderHome()
-                return th.appendChild(h("div", {"class": "acard"}, h("span", {"class": "swatch"}, t.c.slice(0, 5).map(lambda c: h("i", {"style": {"background": c}}))), h("div", {"class": "tx"}, h("b", {"text": t.n or "Theme"}), h("small", {"text": "CC0 theme"})), h("button", {"class": "pill", "onclick": fn_16}, "Use in Onehub")))
+                return th.appendChild(h("div", {"class": "acard"}, h("span", {"class": "swatch"}, t.c.slice(0, 5).map(map_c)), h("div", {"class": "tx"}, h("b", {"text": t.n or "Theme"}), h("small", {"text": "CC0 theme"})), h("button", {"class": "pill", "onclick": onclick_17}, "Use in Onehub")))
             (P.themes or []).forEach(each_t)
             if not (P.themes or []).length:
                 th.appendChild(mut("No custom themes yet. Make one in Phosphor > Settings > Appearance."))
-            pane.append(th, row("Open Phosphor", "Chat in a Onehub window", h("button", {"class": "pill pri", "onclick": lambda: OH.open("phosphor")}, "Open")))
+            def onclick_18():
+                return OH.open("phosphor")
+            pane.append(th, row("Open Phosphor", "Chat in a Onehub window", h("button", {"class": "pill pri", "onclick": onclick_18}, "Open")))
         elif P.status == "out":
-            pane.append(h("div", {"class": "status-card"}, h("i"), h("div", {}, h("b", {"text": "Not signed in"}), h("small", {"text": "Sign in to Phosphor and Onehub imports your account, themes and unread messages."}))), h("button", {"class": "pill pri", "onclick": lambda: OH.open("phosphor")}, "Sign in to Phosphor"))
+            def onclick_19():
+                return OH.open("phosphor")
+            pane.append(h("div", {"class": "status-card"}, h("i"), h("div", {}, h("b", {"text": "Not signed in"}), h("small", {"text": "Sign in to Phosphor and Onehub imports your account, themes and unread messages."}))), h("button", {"class": "pill pri", "onclick": onclick_19}, "Sign in to Phosphor"))
         else:
-            pane.append(h("div", {"class": "status-card error"}, h("i"), h("div", {}, h("b", {"text": "Phosphor is not connected yet"}), h("small", {"text": ("Phosphor needs its Onehub update (a one-time deploy) before Onehub can read your account. " if OH.isHub else "Phosphor can only be read from onehub.radii-office.com. ") + ("(" + P.error + ")" if P.error else "")}))), h("button", {"class": "pill", "onclick": lambda: P.poll().then(show)}, "Try again"))
-    def fn_17():
+            def onclick_20():
+                return P.poll().then(show)
+            pane.append(h("div", {"class": "status-card error"}, h("i"), h("div", {}, h("b", {"text": "Phosphor is not connected yet"}), h("small", {"text": ("Phosphor needs its Onehub update (a one-time deploy) before Onehub can read your account. " if OH.isHub else "Phosphor can only be read from onehub.radii-office.com. ") + ("(" + P.error + ")" if P.error else "")}))), h("button", {"class": "pill", "onclick": onclick_20}, "Try again"))
+    def look_2():
         pane.append(h("h2", {"text": "Appearance"}), h("h3", {"text": "Wallpaper"}))
         g = h("div", {"class": "walls"})
         def each_k(k):
-            def fn_19():
+            def onclick_21():
                 st.theme.wall = k
                 st.theme.custom = None
                 OH.saveNow()
                 OH.applyLook()
                 show()
-            return g.appendChild(h("button", {"class": "wp w-" + k + (" on" if st.theme.wall == k and not st.theme.custom else ""), "onclick": fn_19}, h("span", {"text": OH.WALLS[k]})))
+            return g.appendChild(h("button", {"class": "wp w-" + k + (" on" if st.theme.wall == k and not st.theme.custom else ""), "onclick": onclick_21}, h("span", {"text": OH.WALLS[k]})))
         Object.keys(OH.WALLS).forEach(each_k)
         pane.append(g)
         pane.append(h("h3", {"text": "Accent color"}))
         sws = h("div", {"class": "accs"})
         def each_c(c):
-            def fn_21():
+            def onclick_22():
                 st.theme.accent = c
                 OH.saveNow()
                 OH.applyLook()
                 show()
-            return sws.appendChild(h("button", {"class": "on" if st.theme.accent == c else "", "style": {"background": c}, "aria-label": c, "onclick": fn_21}))
+            return sws.appendChild(h("button", {"class": "on" if st.theme.accent == c else "", "style": {"background": c}, "aria-label": c, "onclick": onclick_22}))
         ["#06b6d4", "#f97316", "#2563eb", "#16a34a", "#e11d48", "#7c3aed"].forEach(each_c)
-        def fn_e_9(e):
+        def oninput_4(e):
             st.theme.accent = e.target.value
             OH.save()
             OH.applyLook()
-        sws.appendChild(h("input", {"type": "color", "value": st.theme.accent, "oninput": fn_e_9}))
+        sws.appendChild(h("input", {"type": "color", "value": st.theme.accent, "oninput": oninput_4}))
         def sw_fn_v(v):
             st.theme.dark = v
             OH.save()
@@ -275,103 +313,110 @@ def fn_body_3(body, ctx):
             st.theme.labels = v
             OH.save()
             OH.applyLook()
-        def fn_22():
+        def onclick_23():
             st.installed = None
             OH.saveNow()
             OH.emit("state")
-        pane.append(sws, row("Dark mode", "Darker panels and windows", sw(st.theme.dark, sw_fn_v)), row("App names", "Show the name under each icon", sw(st.theme.labels != False, sw_fn_v_2)), row("Home screen", "Put the apps back in the default order and bring back removed ones", h("button", {"class": "pill", "onclick": fn_22}, "Reset")))
-    def fn_23():
+        pane.append(sws, row("Dark mode", "Darker panels and windows", sw(st.theme.dark, sw_fn_v)), row("App names", "Show the name under each icon", sw(st.theme.labels != False, sw_fn_v_2)), row("Home screen", "Put the apps back in the default order and bring back removed ones", h("button", {"class": "pill", "onclick": onclick_23}, "Reset")))
+    def notify_2():
         def sw_fn_v_3(v):
             st.dnd = v
             OH.save()
         pane.append(h("h2", {"text": "Notifications"}), row("Do not disturb", "Collect notifications without banners", sw(st.dnd, sw_fn_v_3)))
         def each_3([k, t, d]):
-            def sw_fn_v_5(v):
+            def sw_fn_v_4(v):
                 st.notify[k] = v
                 OH.save()
-            return pane.append(row(t, d, sw(st.notify[k] != False, sw_fn_v_5)))
+            return pane.append(row(t, d, sw(st.notify[k] != False, sw_fn_v_4)))
         [["phosphor", "Phosphor", "Unread messages and mentions"], ["calendar", "Hexa", "Events today and starting soon"], ["tasks", "Taskra", "Tasks due and overdue"], ["clock", "Clock", "Timers and alarms"], ["sync", "Sync", "When saves are imported"], ["system", "Onehub", "App installs and news"]].forEach(each_3)
         if "Notification" in window:
-            pane.append(row("Alerts outside Onehub", "On: you get a system alert when Onehub is in the background" if Notification.permission == "granted" else "Let your browser show system alerts", h("span", {"class": "mut sm", "text": "On"}) if Notification.permission == "granted" else h("button", {"class": "pill", "onclick": lambda: Notification.requestPermission().then(show)}, "Turn on")))
-    def fn_24():
+            def onclick_24():
+                return Notification.requestPermission().then(show)
+            pane.append(row("Alerts outside Onehub", "On: you get a system alert when Onehub is in the background" if Notification.permission == "granted" else "Let your browser show system alerts", h("span", {"class": "mut sm", "text": "On"}) if Notification.permission == "granted" else h("button", {"class": "pill", "onclick": onclick_24}, "Turn on")))
+    def about_2():
         pane.append(h("h2", {"text": "About Onehub"}), h("p", {"class": "lead", "text": "Onehub is a tablet on a website: all your Radii Office apps, your documents, your notifications and Phosphor in one place, so you never have to switch Radii sites again."}), h("p", {"class": "mut", "text": "Your saves stay in your browser. Onehub keeps its own copy of them (and you can back them up to a file), and anything you change here changes in your Radii apps too. Onehub is free software released under the Unlicense."}), h("p", {"class": "mut", "text": "Icons are from Vadivam (MIT). Radii Office icons by Radii Office."}))
-    panes = {"sync": fn_10, "phosphor": fn_12, "look": fn_17, "notify": fn_23, "about": fn_24}
+    panes = {"sync": sync_2, "phosphor": phosphor_2, "look": look_2, "notify": notify_2, "about": about_2}
     def show():
         nav.textContent = ""
         def each_4([k, l]):
-            def fn_26():
+            def onclick_25():
                 tab = k
                 show()
-            return nav.appendChild(h("button", {"class": "on" if tab == k else "", "onclick": fn_26}, l))
+            return nav.appendChild(h("button", {"class": "on" if tab == k else "", "onclick": onclick_25}, l))
         tabs.forEach(each_4)
         pane.textContent = ""
         panes[tab]()
     body.appendChild(wrap)
     show()
-    def fn_b(b, opt):
+    def refresh_2(b, opt):
         if opt and opt.tab:
             tab = opt.tab
         show()
-    N.settings.refresh = fn_b
+    N.settings.refresh = refresh_2
     def on_fn_3():
         if wrap.isConnected and tab == "sync":
             show()
     OH.on("sync-status", on_fn_3)
-N.settings = fn_body_3
+N.settings = settings_2
 # ---------- Notes ----------
-def fn_body_4(body):
+def notes_2(body):
     cur = st.notes[0].id if st.notes[0] else None
     list = h("div", {"class": "nlist"})
     ed = h("div", {"class": "ned"})
     wrap = h("div", {"class": "notes"}, list, ed)
     def draw():
         list.textContent = ""
-        def fn_27():
+        def onclick_26():
             const n = {"id": OH.uid(), "title": "", "body": "", "t": Date.now()}
             st.notes.unshift(n)
             cur = n.id
             OH.save()
             draw()
-        list.appendChild(h("button", {"class": "pill pri new", "onclick": fn_27}, "+ New note"))
+        list.appendChild(h("button", {"class": "pill pri new", "onclick": onclick_26}, "+ New note"))
         def each_n(n):
-            def fn_29():
+            def onclick_27():
                 cur = n.id
                 draw()
-            return list.appendChild(h("button", {"class": "nitem2" + (" on" if n.id == cur else ""), "onclick": fn_29}, h("b", {"text": n.title or (n.body.split("\n")[0] or "New note").slice(0, 40)}), h("small", {"text": OH.ago(n.t)})))
+            return list.appendChild(h("button", {"class": "nitem2" + (" on" if n.id == cur else ""), "onclick": onclick_27}, h("b", {"text": n.title or (n.body.split("\n")[0] or "New note").slice(0, 40)}), h("small", {"text": OH.ago(n.t)})))
         st.notes.forEach(each_n)
         ed.textContent = ""
-        n = st.notes.find(lambda x: x.id == cur)
+        def find_x(x):
+            return x.id == cur
+        n = st.notes.find(find_x)
         if not n:
             ed.appendChild(mut("Make your first note."))
             return
-        def fn_e_10(e):
+        def oninput_5(e):
             n.title = e.target.value
             n.t = Date.now()
             OH.save()
-        def fn_e_11(e):
+        def oninput_6(e):
             n.body = e.target.value
             n.t = Date.now()
             OH.save()
-        t = h("input", {"class": "ntitle", "value": n.title, "placeholder": "Title", "oninput": fn_e_10})
-        b = h("textarea", {"class": "nbody", "placeholder": "Write something...", "oninput": fn_e_11})
+        t = h("input", {"class": "ntitle", "value": n.title, "placeholder": "Title", "oninput": oninput_5})
+        b = h("textarea", {"class": "nbody", "placeholder": "Write something...", "oninput": oninput_6})
         b.value = n.body
-        def fn_30():
+        def onclick_28():
             if confirm("Delete this note?"):
-                st.notes = st.notes.filter(lambda x: x != n)
+                def keep_x(x):
+                    return x != n
+                st.notes = st.notes.filter(keep_x)
                 cur = st.notes[0].id if st.notes[0] else None
                 OH.save()
                 draw()
-        ed.append(t, b, h("button", {"class": "ghost", "onclick": fn_30}, "Delete note"))
+        ed.append(t, b, h("button", {"class": "ghost", "onclick": onclick_28}, "Delete note"))
     body.appendChild(wrap)
     draw()
-N.notes = fn_body_4
+N.notes = notes_2
 # ---------- Calculator ----------
-def fn_body_5(body):
+def calc_2(body):
     expr = ""
     shown = "0"
     out = h("div", {"class": "cout"}, h("small"), h("b", {"text": "0"}))
     pad = h("div", {"class": "cpad"})
-    fmt = lambda n: String(Math.round(n * 1e10) / 1e10) if Number.isFinite(n) else "Error"
+    def fmt(n):
+        return String(Math.round(n * 1e10) / 1e10) if Number.isFinite(n) else "Error"
     def upd():
         out.firstChild.textContent = expr.replace(regex(r"\*", "g"), "×").replace(regex(r"\/", "g"), "÷")
         out.lastChild.textContent = shown
@@ -386,7 +431,7 @@ def fn_body_5(body):
             try:
                 if not regex(r"^[0-9+\-*/().% ]+$", "").test(expr):
                     raise 0
-                const v = Function("\"use strict\";return (" + expr.replace(regex(r"%", "g"), "/100") + ")")()
+                v = Function("\"use strict\";return (" + expr.replace(regex(r"%", "g"), "/100") + ")")()
                 shown = fmt(v)
                 expr = String(v) if Number.isFinite(v) else ""
             except Exception as e:
@@ -396,8 +441,12 @@ def fn_body_5(body):
             expr += k
             shown = expr
         upd()
-    [["C", "fn"], ["(", "fn"], [")", "fn"], ["/", "op", "÷"], ["7"], ["8"], ["9"], ["*", "op", "×"], ["4"], ["5"], ["6"], ["-", "op", "−"], ["1"], ["2"], ["3"], ["+", "op"], ["0"], ["."], ["⌫", "fn"], ["=", "eq"]].forEach(lambda [k, c, l]: pad.appendChild(h("button", {"class": "ck " + (c or ""), "onclick": lambda: press(k)}, l or k)))
-    def fn_e_12(e):
+    def each_5([k, c, l]):
+        def onclick_29():
+            return press(k)
+        return pad.appendChild(h("button", {"class": "ck " + (c or ""), "onclick": onclick_29}, l or k))
+    [["C", "fn"], ["(", "fn"], [")", "fn"], ["/", "op", "÷"], ["7"], ["8"], ["9"], ["*", "op", "×"], ["4"], ["5"], ["6"], ["-", "op", "−"], ["1"], ["2"], ["3"], ["+", "op"], ["0"], ["."], ["⌫", "fn"], ["=", "eq"]].forEach(each_5)
+    def onkeydown_2(e):
         k = e.key
         if regex(r"^[0-9+\-*/().%]$", "").test(k):
             press(k)
@@ -408,13 +457,15 @@ def fn_body_5(body):
             press("⌫")
         elif k == "Escape":
             press("C")
-    wrap = h("div", {"class": "calc", "tabindex": "0", "onkeydown": fn_e_12}, out, pad)
+    wrap = h("div", {"class": "calc", "tabindex": "0", "onkeydown": onkeydown_2}, out, pad)
     body.appendChild(wrap)
     upd()
-    setTimeout(lambda: wrap.focus(), 50)
-N.calc = fn_body_5
+    def later_2():
+        return wrap.focus()
+    setTimeout(later_2, 50)
+N.calc = calc_2
 # ---------- Clock ----------
-def fn_body_6(body):
+def clock_2(body):
     tab = "world"
     sw0 = 0
     swRun = False
@@ -424,12 +475,13 @@ def fn_body_6(body):
     wrap = h("div", {"class": "clock"})
     pane = h("div", {"class": "cpane"})
     nav = h("div", {"class": "chips"})
-    pad2 = lambda n: String(n).padStart(2, "0")
+    def pad2(n):
+        return String(n).padStart(2, "0")
     def hms(ms):
         s = Math.floor(ms / 1000)
         return pad2(Math.floor(s / 3600)) + ":" + pad2(Math.floor(s / 60) % 60) + ":" + pad2(s % 60)
     zones = ["Local", "America/New_York", "America/Los_Angeles", "Europe/London", "Europe/Paris", "Asia/Dubai", "Asia/Kolkata", "Asia/Tokyo", "Australia/Sydney"]
-    def fn_31():
+    def world_2():
         g = h("div", {"class": "zones"})
         def each_z(z):
             t = h("b")
@@ -437,16 +489,20 @@ def fn_body_6(body):
             g.appendChild(h("div", {"class": "zone"}, h("div", {}, h("b", {"text": "Here" if z == "Local" else z.split("/")[1].replace("_", " ")}), d), t))
             def u():
                 o = {} if z == "Local" else {"timeZone": z}
-                t.textContent = new Date().toLocaleTimeString([], Object.assign({"hour": "numeric", "minute": "2-digit", "second": "2-digit"}, o))
-                d.textContent = new Date().toLocaleDateString([], Object.assign({"weekday": "short"}, o))
+                t.textContent = Date().toLocaleTimeString([], Object.assign({"hour": "numeric", "minute": "2-digit", "second": "2-digit"}, o))
+                d.textContent = Date().toLocaleDateString([], Object.assign({"weekday": "short"}, o))
             u()
             t.dataset.u = "1"
             t.update = u
         zones.forEach(each_z)
         pane.appendChild(g)
-        iv = setInterval(lambda: pane.querySelectorAll("b[data-u]").forEach(lambda t: t.update()), 1000)
-    def fn_32():
-        def fn_33():
+        def every_2():
+            def each_t_2(t):
+                return t.update()
+            return pane.querySelectorAll("b[data-u]").forEach(each_t_2)
+        iv = setInterval(every_2, 1000)
+    def stopwatch_2():
+        def onclick_30():
             sw0 = 0
             swRun = False
             swAt = 0
@@ -454,24 +510,24 @@ def fn_body_6(body):
             b.textContent = "Start"
         big = h("div", {"class": "big", "text": hms(sw0)})
         b = h("button", {"class": "pill pri"}, "Stop" if swRun else "Start")
-        r = h("button", {"class": "pill", "onclick": fn_33}, "Reset")
-        def fn_34():
+        r = h("button", {"class": "pill", "onclick": onclick_30}, "Reset")
+        def onclick_31():
             swRun = not swRun
             if swRun:
                 swAt = Date.now() - sw0
             b.textContent = "Stop" if swRun else "Start"
-        b.onclick = fn_34
+        b.onclick = onclick_31
         pane.append(big, h("div", {"class": "cbtn"}, b, r))
-        def every_2():
+        def every_3():
             if swRun:
                 sw0 = Date.now() - swAt
                 big.textContent = hms(sw0)
-        iv = setInterval(every_2, 100)
-    def fn_35():
+        iv = setInterval(every_3, 100)
+    def timer_2():
         mins = h("input", {"type": "number", "min": 1, "max": 600, "value": 5})
         big = h("div", {"class": "big", "text": hms(tm.end - Date.now() if tm.run else tm.left or 300000)})
         b = h("button", {"class": "pill pri"}, "Cancel" if tm.run else "Start")
-        def fn_36():
+        def onclick_32():
             if tm.run:
                 tm.run = False
                 b.textContent = "Start"
@@ -480,11 +536,11 @@ def fn_body_6(body):
                 tm.end = Date.now() + tm.left
                 tm.run = True
                 b.textContent = "Cancel"
-        b.onclick = fn_36
+        b.onclick = onclick_32
         pane.append(h("label", {"class": "frow"}, "Minutes", mins), big, h("div", {"class": "cbtn"}, b))
-        def every_3():
+        def every_4():
             if tm.run:
-                const l = tm.end - Date.now()
+                l = tm.end - Date.now()
                 if l <= 0:
                     tm.run = False
                     big.textContent = hms(0)
@@ -492,45 +548,47 @@ def fn_body_6(body):
                     OH.notify({"app": "clock", "title": "Timer done", "body": "Your timer finished", "key": "timer:" + Date.now()})
                 else:
                     big.textContent = hms(l)
-        iv = setInterval(every_3, 250)
-    def fn_37():
+        iv = setInterval(every_4, 250)
+    def alarms_2():
         time = h("input", {"type": "time", "value": "07:30"})
         lab = h("input", {"type": "text", "placeholder": "Label (optional)"})
-        def fn_38():
+        def onclick_33():
             st.alarms.push({"id": OH.uid(), "time": time.value, "label": lab.value.trim(), "on": True})
             OH.save()
             show()
-        pane.append(h("div", {"class": "frow"}, time, lab, h("button", {"class": "pill pri", "onclick": fn_38}, "Add alarm")))
+        pane.append(h("div", {"class": "frow"}, time, lab, h("button", {"class": "pill pri", "onclick": onclick_33}, "Add alarm")))
         def each_a_3(a):
-            def sw_fn_v_7(v):
+            def sw_fn_v_5(v):
                 a.on = v
                 OH.save()
-            def fn_40():
-                st.alarms = st.alarms.filter(lambda x: x != a)
+            def onclick_34():
+                def keep_x_2(x):
+                    return x != a
+                st.alarms = st.alarms.filter(keep_x_2)
                 OH.save()
                 show()
-            return pane.appendChild(h("div", {"class": "srow"}, h("div", {}, h("b", {"text": a.time}), h("small", {"text": a.label or "Alarm"})), h("div", {"class": "ab"}, sw(a.on, sw_fn_v_7), h("button", {"class": "ghost", "onclick": fn_40}, "Delete"))))
+            return pane.appendChild(h("div", {"class": "srow"}, h("div", {}, h("b", {"text": a.time}), h("small", {"text": a.label or "Alarm"})), h("div", {"class": "ab"}, sw(a.on, sw_fn_v_5), h("button", {"class": "ghost", "onclick": onclick_34}, "Delete"))))
         st.alarms.forEach(each_a_3)
         if not st.alarms.length:
             pane.appendChild(mut("No alarms yet. Onehub rings (as a notification) at the time you pick, while it is open."))
-    views = {"world": fn_31, "stopwatch": fn_32, "timer": fn_35, "alarms": fn_37}
+    views = {"world": world_2, "stopwatch": stopwatch_2, "timer": timer_2, "alarms": alarms_2}
     def show():
         clearInterval(iv)
         nav.textContent = ""
-        def each_5([k, l]):
-            def fn_42():
+        def each_6([k, l]):
+            def onclick_35():
                 tab = k
                 show()
-            return nav.appendChild(h("button", {"class": "on" if tab == k else "", "onclick": fn_42}, l))
-        [["world", "World"], ["stopwatch", "Stopwatch"], ["timer", "Timer"], ["alarms", "Alarms"]].forEach(each_5)
+            return nav.appendChild(h("button", {"class": "on" if tab == k else "", "onclick": onclick_35}, l))
+        [["world", "World"], ["stopwatch", "Stopwatch"], ["timer", "Timer"], ["alarms", "Alarms"]].forEach(each_6)
         pane.textContent = ""
         views[tab]()
     wrap.append(head("Clock"), nav, pane)
     body.appendChild(wrap)
     show()
-N.clock = fn_body_6
+N.clock = clock_2
 # ---------- Sketch ----------
-def fn_body_7(body):
+def paint_2(body):
     color = "#0891b2"
     size = 6
     drawing = False
@@ -549,31 +607,33 @@ def fn_body_7(body):
         x.fillStyle = "#fff"
         x.fillRect(0, 0, cv.width, cv.height)
         if keep:
-            const im = new Image()
-            im.onload = lambda: x.drawImage(im, 0, 0)
+            im = Image()
+            def onload_2():
+                return x.drawImage(im, 0, 0)
+            im.onload = onload_2
             im.src = keep
     def each_c_2(c):
-        def fn_44():
+        def onclick_36():
             color = c
-        return tools.appendChild(h("button", {"class": "dotc", "style": {"background": c}, "aria-label": c, "onclick": fn_44}))
+        return tools.appendChild(h("button", {"class": "dotc", "style": {"background": c}, "aria-label": c, "onclick": onclick_36}))
     ["#0f172a", "#0891b2", "#f97316", "#e11d48", "#16a34a", "#7c3aed", "#ffffff"].forEach(each_c_2)
-    def fn_e_13(e):
+    def oninput_7(e):
         size = +e.target.value
-    def fn_45():
+    def onclick_37():
         x = cv.getContext("2d")
         x.fillStyle = "#fff"
         x.fillRect(0, 0, cv.width, cv.height)
-    def fn_46():
+    def onclick_38():
         def to_blob_fn_b(b):
             a = h("a", {"href": URL.createObjectURL(b), "download": "sketch.png"})
             document.body.appendChild(a)
             a.click()
-            def later_2():
+            def later_3():
                 URL.revokeObjectURL(a.href)
                 a.remove()
-            setTimeout(later_2, 800)
+            setTimeout(later_3, 800)
         cv.toBlob(to_blob_fn_b)
-    tools.append(h("input", {"type": "range", "min": 2, "max": 40, "value": size, "aria-label": "Brush size", "oninput": fn_e_13}), h("button", {"class": "pill", "onclick": fn_45}, "Clear"), h("button", {"class": "pill", "onclick": fn_46}, "Save PNG"))
+    tools.append(h("input", {"type": "range", "min": 2, "max": 40, "value": size, "aria-label": "Brush size", "oninput": oninput_7}), h("button", {"class": "pill", "onclick": onclick_37}, "Clear"), h("button", {"class": "pill", "onclick": onclick_38}, "Save PNG"))
     def pt(e):
         r = cv.getBoundingClientRect()
         return [(e.clientX - r.left) * devicePixelRatio, (e.clientY - r.top) * devicePixelRatio]
@@ -596,13 +656,13 @@ def fn_body_7(body):
         x.stroke()
         last = p
     cv.addEventListener("pointermove", on_pointermove)
-    def each_t_2(t):
-        def on_3():
+    def each_t_3(t):
+        def on_2():
             drawing = False
-        return cv.addEventListener(t, on_3)
-    ["pointerup", "pointercancel"].forEach(each_t_2)
+        return cv.addEventListener(t, on_2)
+    ["pointerup", "pointercancel"].forEach(each_t_3)
     wrap.append(tools, cv)
     body.appendChild(wrap)
     setTimeout(fit, 60)
-    new ResizeObserver(fit).observe(cv)
-N.paint = fn_body_7
+    ResizeObserver(fit).observe(cv)
+N.paint = paint_2

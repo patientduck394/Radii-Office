@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # Keydown in Nextweb. The real Keydown engine (Keydown.js, loaded only when a page first needs it, because it is big) turns Keydown text into
 # formatted pages, and this file makes that safe and adds custom styles:
 #
@@ -9,14 +9,13 @@
 # Custom styles are a LIST of { opener, closer, cls }. Text between an opener and a closer gets the class "u-<cls>", which your NWSS styles with
 # ".cls:". They are applied before Keydown reads the text (so they win over built-in tags), never inside code, and longer openers go first.
 # Keydown's own "@style" tags keep working too, because they are just part of Keydown. Uncopyright.
-use strict
 NWKd = (window.NWKd := {})
 state = "idle"
 waiting = []
-def fn_2():
+def available_2():
     return not not (window.Keydown and window.Keydown.render)
-NWKd.available = fn_2
-def fn_cb(cb):
+NWKd.available = available_2
+def ready_2(cb):
     if NWKd.available():
         cb()
         return True
@@ -26,7 +25,7 @@ def fn_cb(cb):
         var s = document.createElement("script")
         s.src = "https://radii-office.com/Keydown.js?v=20261222a"
         s.async = True
-        def fn_3():
+        def onload_2():
             state = "ready" if NWKd.available() else "failed"
             def each_f(f):
                 try:
@@ -35,19 +34,19 @@ def fn_cb(cb):
                     # none
                     pass
             waiting.splice(0).forEach(each_f)
-        s.onload = fn_3
-        def fn_4():
+        s.onload = onload_2
+        def onerror_2():
             state = "failed"
-        s.onerror = fn_4
+        s.onerror = onerror_2
         document.head.appendChild(s)
     return False
-NWKd.ready = fn_cb
-def fn_5():
+NWKd.ready = ready_2
+def failed_2():
     return state == "failed"
-NWKd.failed = fn_5
+NWKd.failed = failed_2
 # ----- custom styles -----
 CLS = regex(r"^[A-Za-z0-9_-]{1,30}$", "")
-def fn_s(s):
+def clean_style(s):
     # one { opener, closer, cls }, checked, or null
     if not s or typeof(s) != "object":
         return None
@@ -57,10 +56,10 @@ def fn_s(s):
     if not open or open.length > 12 or close.length > 12 or regex(r"[\n\r-]", "").test(open + close) or not regex(r"\S", "").test(open) or not CLS.test(cls):
         return None
     return {"opener": open, "closer": close, "cls": cls.toLowerCase()}
-NWKd.cleanStyle = fn_s
-def fn_s_2(s):
+NWKd.cleanStyle = clean_style
+def fn_s(s):
     return s.replace(regex(r"[.*+?^${}()|[\]\\\/-]", "g"), "\\$&")
-rx = fn_s_2
+rx = fn_s
 def applyCustom(text, styles):
     keep = []
     def replace_m(m):
@@ -72,7 +71,7 @@ def applyCustom(text, styles):
     def compare_a(a, b):
         return b.s.opener.length - a.s.opener.length
     def each_x(x):
-        re = new RegExp(rx(x.s.opener) + "([^\\n]+?)" + rx(x.s.closer), "g")
+        re = RegExp(rx(x.s.opener) + "([^\\n]+?)" + rx(x.s.closer), "g")
         def replace_m_2(m, inner):
             return "" + x.i + "" + inner + ""
         t = t.replace(re, replace_m_2)
@@ -169,18 +168,18 @@ def walk(node):
             c.setAttribute("loading", "lazy")
             c.setAttribute("referrerpolicy", "no-referrer")
     Array.prototype.slice.call(node.childNodes).forEach(each_c)
-def fn_html(html):
-    doc = new DOMParser().parseFromString("<body>" + html, "text/html")
+def sanitize_2(html):
+    doc = DOMParser().parseFromString("<body>" + html, "text/html")
     frag = document.createDocumentFragment()
     walk(doc.body)
     while doc.body.firstChild:
         frag.appendChild(document.importNode(doc.body.firstChild, True)) and doc.body.removeChild(doc.body.firstChild)
     return frag
-NWKd.sanitize = fn_html
+NWKd.sanitize = sanitize_2
 # ----- rendering (with a little cache, because pages are drawn again and again) -----
 cache = {}
 cacheN = 0
-def fn_text(text, styles):
+def render_2(text, styles):
     if not NWKd.available():
         return None
     text = String("" if text == None else text)
@@ -220,4 +219,4 @@ def fn_text(text, styles):
             # the page stays as plain Keydown
             pass
     return out
-NWKd.render = fn_text
+NWKd.render = render_2

@@ -1,8 +1,7 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Photo panel (Unlicense / CC0): live photo editing for the selected pictures, shapes, paths and chips (vectors included, they are drawn first and then adjusted).
 # Looks, Auto, histogram, light, color, detail, effects, levels and curves. The settings live in e.photo (see photoengine.js) so nothing is ever lost: set them back to zero and
 # the original is back.
-use strict
 X = window.PallyPro
 P = window.Palette
 PL = window.PL
@@ -64,7 +63,7 @@ def panel(anchor):
                     return P.IMG()[k.img if k and k.img else k]
                 def then_cv(cv):
                     d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data
-                    H = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)]
+                    H = [Uint32Array(256), Uint32Array(256), Uint32Array(256)]
                     var i
                     mx = 1
                     cfor i = 0; i < d.length; i += 4:
@@ -101,10 +100,10 @@ def panel(anchor):
             sec = el("section", "ph-sec" + (" open" if open[title] else ""))
             hd = el("button", "ph-hd", "<span>" + title + "</span><i></i>")
             hd.type = "button"
-            def fn():
+            def onclick_2():
                 open[title] = not open[title]
                 sec.classList.toggle("open", open[title])
-            hd.onclick = fn
+            hd.onclick = onclick_2
             sec.appendChild(hd)
             bd = el("div", "ph-bd")
             sec.appendChild(bd)
@@ -115,26 +114,26 @@ def panel(anchor):
             r = row.querySelector("input")
             o = row.querySelector("output")
             r.value = params[s[0]]
-            def fn_2():
+            def fn():
                 o.textContent = (+r.value).toFixed(2) if s[0] == "ex" or s[0] == "lg" else Math.round(+r.value)
-            show = fn_2
+            show = fn
             show()
-            def fn_3():
+            def oninput_2():
                 show()
                 u = {}
                 u[s[0]] = +r.value
                 set(u)
-            r.oninput = fn_3
-            def fn_4():
+            r.oninput = oninput_2
+            def onchange_2():
                 P.commit()
-            r.onchange = fn_4
-            def fn_5():
+            r.onchange = onchange_2
+            def ondblclick_2():
                 r.value = PL.PHOTO_DEFAULT[s[0]]
                 show()
                 u = {}
                 u[s[0]] = +r.value
                 set(u, True)
-            row.ondblclick = fn_5
+            row.ondblclick = ondblclick_2
             sliders[s[0]] = r
             bd.appendChild(row)
         def curves(bd):
@@ -145,10 +144,10 @@ def panel(anchor):
             tabs = el("div", "ph-tabs", "<button type=\"button\" data-c=\"m\" class=\"on\">RGB</button><button type=\"button\" data-c=\"r\">R</button><button type=\"button\" data-c=\"g\">G</button><button type=\"button\" data-c=\"b\">B</button><button type=\"button\" data-c=\"x\" title=\"Straighten all curves\">Reset</button>")
             bd.appendChild(tabs)
             bd.appendChild(cv)
-            def fn_6():
+            def fn_2():
                 c = params.curves or (params.curves := {})
                 return c[ch] or (c[ch] := [[0, 0], [255, 255]])
-            pts = fn_6
+            pts = fn_2
             dragI = -1
             def draw():
                 c = cv.getContext("2d")
@@ -189,7 +188,7 @@ def panel(anchor):
                 return [clampN((ev.clientX - r.left) / r.width * 255, 0, 255), clampN(255 - (ev.clientY - r.top) / r.height * 255, 0, 255)]
             def clampN(v, a, b):
                 return a if v < a else (b if v > b else v)
-            def fn_ev(ev):
+            def onpointerdown_2(ev):
                 q = pos(ev)
                 l = pts()
                 best = -1
@@ -209,8 +208,8 @@ def panel(anchor):
                 dragI = best
                 cv.setPointerCapture(ev.pointerId)
                 draw()
-            cv.onpointerdown = fn_ev
-            def fn_ev_2(ev):
+            cv.onpointerdown = onpointerdown_2
+            def onpointermove_2(ev):
                 if dragI < 0:
                     return
                 q = pos(ev)
@@ -224,13 +223,13 @@ def panel(anchor):
                 pt[1] = q[1]
                 set({"curves": params.curves})
                 draw()
-            cv.onpointermove = fn_ev_2
-            def fn_7():
+            cv.onpointermove = onpointermove_2
+            def onpointerup_2():
                 if dragI >= 0:
                     dragI = -1
                     P.commit()
-            cv.onpointerup = fn_7
-            def fn_ev_3(ev):
+            cv.onpointerup = onpointerup_2
+            def ondblclick_3(ev):
                 q = pos(ev)
                 l = pts()
                 cfor var i = 1; i < l.length - 1; i += 1:
@@ -239,8 +238,8 @@ def panel(anchor):
                         set({"curves": params.curves}, True)
                         draw()
                         return
-            cv.ondblclick = fn_ev_3
-            def fn_ev_4(ev):
+            cv.ondblclick = ondblclick_3
+            def onclick_3(ev):
                 var b = ev.target.closest("button")
                 if not b:
                     return
@@ -254,7 +253,7 @@ def panel(anchor):
                     x.classList.toggle("on", x == b)
                 tabs.querySelectorAll("button").forEach(each_x)
                 draw()
-            tabs.onclick = fn_ev_4
+            tabs.onclick = onclick_3
             draw()
         def build():
             root.textContent = ""
@@ -267,15 +266,15 @@ def panel(anchor):
             def each_l(l):
                 var b = el("button", "", l[0])
                 b.type = "button"
-                def fn_8():
+                def onclick_4():
                     reload(PL.photoLook(l[0]))
-                b.onclick = fn_8
+                b.onclick = onclick_4
                 looks.appendChild(b)
             PL.PHOTO_LOOKS.forEach(each_l)
             root.appendChild(looks)
             acts = el("div", "ph-acts", "<button type=\"button\" id=\"phauto\" title=\"Set the levels and add a little life\">Auto</button><button type=\"button\" id=\"phcmp\" title=\"Hold to see the original\">Compare</button><button type=\"button\" id=\"phcopy\">Copy</button><button type=\"button\" id=\"phpaste\">Paste</button><button type=\"button\" id=\"phreset\">Reset</button>")
             root.appendChild(acts)
-            def fn_9():
+            def onclick_5():
                 e = list[0]
                 sc = Math.min(1, 420 / Math.max(e.w, e.h, 1))
                 def render_page_fn_k_2(k):
@@ -284,7 +283,7 @@ def panel(anchor):
                     reload(PL.photoAuto(cv))
                     X.toast("Auto done! Adjust it from there.")
                 PL.renderPage({"w": Math.max(1, Math.round(e.w)), "h": Math.max(1, Math.round(e.h)), "bg": {"t": "solid", "c": "rgba(0,0,0,0)"}, "els": [Object.assign({}, e, {"x": 0, "y": 0, "rot": 0, "opacity": 1, "blend": "normal", "hidden": False, "shadow": None, "photo": None})]}, sc, render_page_fn_k_2).then(then_cv_2)
-            acts.querySelector("#phauto").onclick = fn_9
+            acts.querySelector("#phauto").onclick = onclick_5
             def fn_off(off):
                 def each_e_2(e):
                     e.photo = None if off else (JSON.parse(JSON.stringify(params)) if PL.photoActive(params) else None)
@@ -295,25 +294,25 @@ def panel(anchor):
                 P.select(X.sels().map(map_e_2))
             cmp = acts.querySelector("#phcmp")
             hold = fn_off
-            def fn_10():
+            def onpointerdown_3():
                 hold(True)
-            cmp.onpointerdown = fn_10
-            def fn_11():
+            cmp.onpointerdown = onpointerdown_3
+            def onpointerleave_2():
                 hold(False)
-            cmp.onpointerup = cmp.onpointerleave = fn_11
-            def fn_12():
+            cmp.onpointerup = cmp.onpointerleave = onpointerleave_2
+            def onclick_6():
                 copied = JSON.parse(JSON.stringify(params))
                 X.toast("Copied! Pick other layers and press Paste.")
-            acts.querySelector("#phcopy").onclick = fn_12
-            def fn_13():
+            acts.querySelector("#phcopy").onclick = onclick_6
+            def onclick_7():
                 if not copied:
                     X.toast("Copy the settings of a layer first!")
                     return
                 reload(Object.assign(PL.photoNew(), JSON.parse(JSON.stringify(copied))))
-            acts.querySelector("#phpaste").onclick = fn_13
-            def fn_14():
+            acts.querySelector("#phpaste").onclick = onclick_7
+            def onclick_8():
                 reload(PL.photoNew())
-            acts.querySelector("#phreset").onclick = fn_14
+            acts.querySelector("#phreset").onclick = onclick_8
             def each_g(g):
                 def section_fn_bd(bd):
                     def each_s(s):

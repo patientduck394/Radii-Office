@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Radii Collab adapter for Cabinet! The shared thing is the ACTIVE
 # drawer. Every file and folder is its own synced unit (with its parent),
@@ -9,7 +9,6 @@
 # as little colored dots next to the drawer title with the folder they're
 # in on hover!
 # =====================================================================
-use strict
 cab = window.RadiiCabinet and window.RadiiCabinet._collab
 if not window.RadiiCollab or not cab:
     return
@@ -45,7 +44,7 @@ def insertMissing(out, list, exists):
             return
         at = 0
         cfor let k = i - 1; k >= 0; k -= 1:
-            const p = out.indexOf(list[k])
+            p = out.indexOf(list[k])
             if p != -1:
                 at = p + 1
                 break
@@ -183,7 +182,7 @@ def drawCursors(peers):
         layer = document.createElement("div")
         layer.className = "rc-tabdots rc-cab-dots"
         layer.style.cssText = "display:flex;gap:6px;align-items:center;margin-top:8px;min-height:0"
-        const h1 = head.querySelector("h1")
+        h1 = head.querySelector("h1")
         (h1 and h1.parentNode or head).appendChild(layer)
     # Keyed: a dot pops once when someone arrives and shrinks away when they leave!
     def map_p(p):
@@ -194,7 +193,7 @@ def follow(cur):
         cab.goPath(cur.path)
 def fn():
     RC.cursorMoved()
-new MutationObserver(fn).observe(document.getElementById("folder-breadcrumb") or document.body, {"childList": True, "subtree": True})
+MutationObserver(fn).observe(document.getElementById("folder-breadcrumb") or document.body, {"childList": True, "subtree": True})
 # ---------- Comments: on the folder you're in, or the drawer ----------
 def findFolder(id):
     hit = None
@@ -208,7 +207,7 @@ def curTarget():
     return {"id": p[p.length - 1], "t": target(p[p.length - 1])} if p.length else {"id": ROOT, "t": cab.drawer()}
 def commit():
     cab.set(cab.drawer().name, cab.drawer().files, cab.drawer().folders, cab.drawer().comments)
-def fn_2():
+def list_2():
     out = []
     d = cab.drawer()
     def each_c(c):
@@ -216,7 +215,7 @@ def fn_2():
     (d.comments or []).forEach(each_c)
     js(r"""(function walk(list) { list.forEach(function (f) { (f.comments || []).forEach(function (c) { out.push({ id: f.id + '|' + c.id, where: 'Folder · ' + f.name, items: c.items }); }); walk(f.folders || []); }); })(d.folders);""")
     return out
-def fn_text(text, me):
+def add_2(text, me):
     c = curTarget()
     if not c.t:
         RC.toast("Open a folder first, or stay at the top for a drawer comment!")
@@ -225,7 +224,7 @@ def fn_text(text, me):
     c.t.comments.push({"id": "c" + RC.uid(8), "items": [{"by": me.id, "name": me.name, "text": text, "at": Date.now()}]})
     commit()
     return True
-def fn_id(id, text, me):
+def reply_2(id, text, me):
     p = id.split("|")
     t = target(p[0])
     def find_x(x):
@@ -234,7 +233,7 @@ def fn_id(id, text, me):
     if c:
         c.items.push({"by": me.id, "name": me.name, "text": text, "at": Date.now()})
         commit()
-def fn_id_2(id):
+def resolve_2(id):
     p = id.split("|")
     t = target(p[0])
     if t:
@@ -244,22 +243,22 @@ def fn_id_2(id):
         if not t.comments.length:
             del t.comments
         commit()
-def fn_id_3(id):
+def jump_2(id):
     p = id.split("|")[0]
     if p == ROOT:
         cab.goPath([])
     else:
-        const hit = findFolder(p)
+        hit = findFolder(p)
         if hit:
             cab.goPath(hit.trail)
-comments = {"hint": "Comment on the folder you are in (or the drawer)", "list": fn_2, "add": fn_text, "reply": fn_id, "resolve": fn_id_2, "jump": fn_id_3}
-def fn_k(k):
+comments = {"hint": "Comment on the folder you are in (or the drawer)", "list": list_2, "add": add_2, "reply": reply_2, "resolve": resolve_2, "jump": jump_2}
+def mergeable_2(k):
     return k.indexOf("of:") == 0 or k.indexOf("od:") == 0
-RC.init({"app": "cabinet", "appName": "Cabinet", "docName": "drawer", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": fn_k, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
-def fn_3():
+RC.init({"app": "cabinet", "appName": "Cabinet", "docName": "drawer", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": mergeable_2, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
+def on_cabinet_change():
     RC.changed()
     drawSoon()
-window.onCabinetChange = fn_3
+window.onCabinetChange = on_cabinet_change
 tr = document.querySelector("#os-title .os-tr")
 if tr:
     tr.insertBefore(RC.shareButton(), tr.firstChild)

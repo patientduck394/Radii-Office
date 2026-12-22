@@ -59,7 +59,7 @@ def fn_ghrh():
             sfxCtx = sfxCtx or new (window.AudioContext or window.webkitAudioContext)()
             if sfxCtx.state == "suspended":
                 sfxCtx.resume()
-            const t0 = sfxCtx.currentTime + 0.01
+            t0 = sfxCtx.currentTime + 0.01
             def each_n(n):
                 o = sfxCtx.createOscillator()
                 g = sfxCtx.createGain()
@@ -81,22 +81,22 @@ def fn_ghrh():
     # the apps' older single click beep (playAeroClickSound) is replaced by these sounds, so the one Settings switch controls all of it
     def silenceOldBeep():
         try:
-            def fn_2():
+            def play_aero_click_sound():
                 pass
-            window.playAeroClickSound = fn_2
+            window.playAeroClickSound = play_aero_click_sound
         except Exception as e:
             pass
     silenceOldBeep()
     setTimeout(silenceOldBeep, 0)
     setTimeout(silenceOldBeep, 1500)
-    def fn_v(v):
+    def set_2(v):
         try:
             localStorage.setItem(SFX_KEY, "1" if v else "0")
         except Exception as e:
             pass
         if v:
             sfxPlay("on")
-    window.RadiiSfx = {"play": sfxPlay, "enabled": sfxOn, "set": fn_v}
+    window.RadiiSfx = {"play": sfxPlay, "enabled": sfxOn, "set": set_2}
     # every tab, dock button, menu and tool gives a soft tick; openers and closers swoosh; switches chirp
     def on_click(e):
         if not sfxOn():
@@ -204,7 +204,7 @@ def fn_ghrh():
                 m.appendChild(mi.node)
                 return
             if mi.swatches:
-                const g = el("div", "nv-sw" + (" " + mi.cls if mi.cls else ""))
+                g = el("div", "nv-sw" + (" " + mi.cls if mi.cls else ""))
                 if mi.cols:
                     g.style.gridTemplateColumns = "repeat(" + mi.cols + ", 1fr)"
                 def each_sw(sw):
@@ -285,8 +285,8 @@ def fn_ghrh():
                     closePanel()
             b.addEventListener("click", on_click_5)
         if it.menu and it.run:
-            const wrap = el("span", "nv-split nv-sp-" + size)
-            const arrow = el("button", "nv-t nv-arrow", ic("chevDown"))
+            wrap = el("span", "nv-split nv-sp-" + size)
+            arrow = el("button", "nv-t nv-arrow", ic("chevDown"))
             arrow.type = "button"
             arrow.title = (it.title or itemLabel(it)) + " options"
             def on_click_6(e):
@@ -426,7 +426,7 @@ def fn_ghrh():
             (it.items() if typeof(it.items) == "function" else it.items).forEach(each_gi)
         render()
         if it.menu:
-            const more = el("button", "nv-t nv-ic", ic("more"))
+            more = el("button", "nv-t nv-ic", ic("more"))
             more.type = "button"
             more.title = "More"
             def on_click_10(e):
@@ -466,7 +466,7 @@ def fn_ghrh():
         if it.gallery:
             return buildGallery(it, into)
         if it.custom:
-            const c = el("div", "nv-custom")
+            c = el("div", "nv-custom")
             try:
                 it.custom(c)
             except Exception as e:
@@ -489,7 +489,7 @@ def fn_ghrh():
             it = c.it
             try:
                 if it.disabled:
-                    const d = not not it.disabled()
+                    d = not not it.disabled()
                     if c.el.disabled != d:
                         c.el.disabled = d
                 if c.kind == "select":
@@ -499,7 +499,7 @@ def fn_ghrh():
                             def call_fn_o(o):
                                 return o.value == String(v)
                             if not [].some.call(c.el.options, call_fn_o):
-                                const op = el("option")
+                                op = el("option")
                                 op.value = v
                                 op.textContent = v
                                 c.el.appendChild(op)
@@ -507,7 +507,7 @@ def fn_ghrh():
                 elif c.kind == "number":
                     if document.activeElement != c.el and it.get:
                         const v = it.get()
-                        const t = "" if v == None else String(Math.round(Number(v) * 100) / 100)
+                        t = "" if v == None else String(Math.round(Number(v) * 100) / 100)
                         if c.el.value != t:
                             c.el.value = t
                 elif c.kind == "check":
@@ -525,13 +525,13 @@ def fn_ghrh():
                     if it.checked:
                         c.el.classList.toggle("on", not not it.checked())
                     if it.bar:
-                        const col = it.bar()
-                        const bar = c.el.querySelector(".nv-cbar")
+                        col = it.bar()
+                        bar = c.el.querySelector(".nv-cbar")
                         if bar:
                             bar.style.background = col or "transparent"
                     if typeof(it.label) == "function" and (it.big or it.sm):
-                        const sp = c.el.querySelector(".nv-lab")
-                        const want = esc(itemLabel(it)).replace(regex(r"\n", "g"), "<br>")
+                        sp = c.el.querySelector(".nv-lab")
+                        want = esc(itemLabel(it)).replace(regex(r"\n", "g"), "<br>")
                         if sp and sp.innerHTML != want:
                             sp.innerHTML = want
             except Exception as e:
@@ -550,7 +550,7 @@ def fn_ghrh():
         def each_t_2(t):
             b = nodes.dockBtns and nodes.dockBtns[t.id]
             if b and t.contextual:
-                const vis = not not t.visible() if t.visible else True
+                vis = not not t.visible() if t.visible else True
                 if b.hidden == vis:
                     b.hidden = not vis
                     if not vis and panelTab == t.id:
@@ -559,7 +559,7 @@ def fn_ghrh():
         # title, saved chip, status pill, views and zoom
         dn = nodes.docname
         if dn and document.activeElement != dn:
-            const t = OS.title() or "Untitled"
+            t = OS.title() or "Untitled"
             if dn.value != t:
                 dn.value = t
             dn.size = Math.max(6, Math.min(34, t.length + 1))
@@ -676,9 +676,9 @@ def fn_ghrh():
         cfg.tabs.forEach(each_t_3)
         def each_l(l):
             if l.id != "nova":
-                def fn_3():
+                def run_2():
                     OS.setLayout(l.id)
-                out.push({"label": l.label, "icon": "layout", "where": "Layout", "it": {"run": fn_3}, "c": "var(--nv-primary)"})
+                out.push({"label": l.label, "icon": "layout", "where": "Layout", "it": {"run": run_2}, "c": "var(--nv-primary)"})
         layoutChoices().forEach(each_l)
         return out
     def closePalette():
@@ -720,7 +720,7 @@ def fn_ghrh():
             q = inp.value.trim().toLowerCase()
             list = index
             if q:
-                const terms = q.split(regex(r"\s+", ""))
+                terms = q.split(regex(r"\s+", ""))
                 def map_c(c):
                     l = c.label.toLowerCase()
                     def all_t(t):
@@ -749,7 +749,7 @@ def fn_ghrh():
             if h.open:
                 def find_t_2(t):
                     return meta(t).name == h.where
-                const sec = cfg.tabs.find(find_t_2)
+                sec = cfg.tabs.find(find_t_2)
                 if sec:
                     openPanel(sec.id)
                 return
@@ -768,7 +768,7 @@ def fn_ghrh():
                     return
                 idx = (idx + (1 if e.key == "ArrowDown" else -1) + hits.length) % hits.length
                 draw()
-                const k = res.querySelector(".kb")
+                k = res.querySelector(".kb")
                 if k:
                     k.scrollIntoView({"block": "nearest"})
             elif e.key == "Enter":
@@ -905,9 +905,9 @@ def fn_ghrh():
         def on_click_15(e):
             cur = OS.layout()
             def map_l(l):
-                def fn_4():
+                def run_3():
                     OS.setLayout(l.id)
-                return {"label": l.name, "icon": "sparkle" if l.id == "nova" else ("pen" if l.id == "classic" else "layout"), "checked": cur == l.id, "run": fn_4}
+                return {"label": l.name, "icon": "sparkle" if l.id == "nova" else ("pen" if l.id == "classic" else "layout"), "checked": cur == l.id, "run": run_3}
             openPop(lay, [{"header": "Layout"}, *layoutChoices().map(map_l)], {"side": "right"})
             e.stopPropagation()
         lay.addEventListener("click", on_click_15)
@@ -916,10 +916,10 @@ def fn_ghrh():
         theme.classList.add("nv-theme-btn")
         def on_click_16(e):
             def map_t(t):
-                def fn_5():
+                def run_4():
                     setTheme(t[0])
                     theme.querySelector("svg").outerHTML = ic("sun" if document.body.classList.contains("nv-dark") else "moon")
-                return {"label": t[1], "icon": t[2], "checked": themeNow() == t[0], "run": fn_5}
+                return {"label": t[1], "icon": t[2], "checked": themeNow() == t[0], "run": run_4}
             openPop(theme, [{"header": "Theme"}].concat(THEMES.map(map_t)), {"side": "right"})
             e.stopPropagation()
         theme.addEventListener("click", on_click_16)
@@ -994,7 +994,7 @@ def fn_ghrh():
         if paneItem:
             def mk_bar_fn_e_2(e):
                 run(paneItem, e)
-            const pb = mkBar("brush", "Format pane", mk_bar_fn_e_2)
+            pb = mkBar("brush", "Format pane", mk_bar_fn_e_2)
             pb._it = paneItem
             nodes.paneBtn = pb
             right.appendChild(pb)
@@ -1004,7 +1004,7 @@ def fn_ghrh():
         if navView:
             def mk_bar_fn_e_3(e):
                 run(navView, e)
-            const nb = mkBar("panelRight", navView.title or "Navigation", mk_bar_fn_e_3)
+            nb = mkBar("panelRight", navView.title or "Navigation", mk_bar_fn_e_3)
             nodes.navBtn = nb
             right.appendChild(nb)
         bar.appendChild(left)
@@ -1048,8 +1048,8 @@ def fn_ghrh():
             nodes.views.push(b)
         (cfg.views or []).forEach(each_v_2)
         if cfg.zoom:
-            const z = cfg.zoom
-            const zb = st.querySelector(".nv-zoom")
+            z = cfg.zoom
+            zb = st.querySelector(".nv-zoom")
             def fn_t(t, d, title):
                 b = el("button", "nv-t nv-ic nv-zb", ic(d))
                 b.type = "button"
@@ -1060,8 +1060,8 @@ def fn_ghrh():
                     queueSync()
                 b.addEventListener("click", on_click_21)
                 return b
-            const mk = fn_t
-            const lab = el("button", "nv-zlab", "100%")
+            mk = fn_t
+            lab = el("button", "nv-zlab", "100%")
             lab.type = "button"
             lab.title = "Back to 100%"
             def on_click_22():
@@ -1285,11 +1285,11 @@ def fn_ghrh():
         def each_e(e):
             grid.appendChild(e)
         extras.forEach(each_e)
-        def fn_6():
+        def _restore_2():
             def each_s(s):
                 s.parent.insertBefore(s.e, s.next if s.next and s.next.parentNode == s.parent else None)
             spots.slice().reverse().forEach(each_s)
-        m._restore = fn_6
+        m._restore = _restore_2
         m._anchor = anchor
         document.body.appendChild(m)
         r = anchor.getBoundingClientRect()
@@ -1455,12 +1455,12 @@ def fn_ghrh():
         def on_click_26(e):
             cur = OS.layout()
             def map_l_2(l):
-                def fn_7():
+                def run_5():
                     OS.setLayout(l.id)
-                return {"label": l.name, "icon": "sparkle" if l.id == "nova" else ("pen" if l.id == "classic" else "layout"), "checked": cur == l.id, "run": fn_7}
-            def fn_8():
+                return {"label": l.name, "icon": "sparkle" if l.id == "nova" else ("pen" if l.id == "classic" else "layout"), "checked": cur == l.id, "run": run_5}
+            def run_6():
                 OS.openBackstage("settings")
-            openPop(more, [{"header": "Layout"}].concat(layoutChoices().map(map_l_2)).concat([{"sep": True}, {"label": "Settings", "icon": "gear", "run": fn_8}]), {"side": "bottom"})
+            openPop(more, [{"header": "Layout"}].concat(layoutChoices().map(map_l_2)).concat([{"sep": True}, {"label": "Settings", "icon": "gear", "run": run_6}]), {"side": "bottom"})
             e.stopPropagation()
         more.addEventListener("click", on_click_26)
         pill.appendChild(find)
@@ -1475,20 +1475,20 @@ def fn_ghrh():
         document.body.appendChild(pill)
         document.body.appendChild(tw.tray)
         document.body.appendChild(tw.foot)
-        def fn_e(e):
+        def outside_2(e):
             if not twTab and not twHost:
                 return
             if e.target.closest("#tw-tray, #tw-pill, .nv-pop"):
                 return
             twCloseTray()
-        tw.outside = fn_e
-        def fn_e_2(e):
+        tw.outside = outside_2
+        def esc_2(e):
             if e.key == "Escape":
                 if twHost:
                     twCloseHost()
                 elif twTab:
                     twCloseTray()
-        tw.esc = fn_e_2
+        tw.esc = esc_2
         document.addEventListener("mousedown", tw.outside, True)
         document.addEventListener("keydown", tw.esc)
         document.body.classList.add("tw-on")
@@ -1579,7 +1579,8 @@ def fn_ghrh():
     document.addEventListener("input", on_input, True)
     # the "Saved" chip follows the shell's own flash
     origFlash = OS.flashSaved
-    def fn_t_2(t):
+    @function
+    def flash_saved(t):
         try:
             origFlash.apply(this, arguments)
         except Exception as e:
@@ -1589,21 +1590,22 @@ def fn_ghrh():
             nodes.saved.classList.remove("blip")
             void nodes.saved.offsetWidth
             nodes.saved.classList.add("blip")
-    OS.flashSaved = fn_t_2
+    OS.flashSaved = flash_saved
     origSync = OS.sync
-    def fn_9():
+    @function
+    def sync_2():
         try:
             origSync.apply(this, arguments)
         except Exception as e:
             pass
         queueSync()
-    OS.sync = fn_9
+    OS.sync = sync_2
     def on_resize():
         closePop()
     window.addEventListener("resize", on_resize)
-    def fn_10():
+    def is_on():
         return on
-    window.WriteoutNova = {"openPalette": openPalette, "enter": enter, "leave": leave, "open": openPanel, "isOn": fn_10}
+    window.WriteoutNova = {"openPalette": openPalette, "enter": enter, "leave": leave, "open": openPanel, "isOn": is_on}
     # if Nova was already the saved layout when this file loaded
     if document.readyState != "loading":
         def later_4():

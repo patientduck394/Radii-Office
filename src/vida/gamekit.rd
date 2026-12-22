@@ -1,21 +1,22 @@
-# radix: js wrap
+# radix: js strict wrap
 # Vida games, part 1: a tiny kit the break games share. GameKit.run({...}) opens a full-screen overlay with a sharp canvas (a 960 x 540 drawing space scaled to the real screen pixels),
 # captures the keyboard so editor shortcuts do not fire, keeps a title screen and a game-over screen, and runs the loop. A game only says what it starts, updates, draws and does with input.
-use strict
 W = 960
 H = 540
-rnd = lambda a, b: a + Math.random() * (b - a)
-clamp = lambda v, a, b: Math.max(a, Math.min(b, v))
+def rnd(a, b):
+    return a + Math.random() * (b - a)
+def clamp(v, a, b):
+    return Math.max(a, Math.min(b, v))
 audio = None
 muted = False
 def tone(f, d, type, v):
     if muted:
         return
     try:
-        const A = window.AudioContext or window.webkitAudioContext
+        A = window.AudioContext or window.webkitAudioContext
         audio = audio or new A()
-        const o = audio.createOscillator()
-        const g = audio.createGain()
+        o = audio.createOscillator()
+        g = audio.createGain()
         o.type = type or "sine"
         o.frequency.value = f
         g.gain.value = v or 0.07
@@ -26,18 +27,19 @@ def tone(f, d, type, v):
         o.stop(audio.currentTime + d)
     except Exception as e:
         pass
-font = lambda w, s: w + " " + s + "px \"Space Grotesk\", Inter, system-ui, sans-serif"
-def fn_k(k):
+def font(w, s):
+    return w + " " + s + "px \"Space Grotesk\", Inter, system-ui, sans-serif"
+def get_2(k):
     try:
         return +localStorage.getItem(k) or 0
     except Exception as e:
         return 0
-def fn_k_2(k, v):
+def set_2(k, v):
     try:
         localStorage.setItem(k, v)
     except Exception as e:
         pass
-best = {"get": fn_k, "set": fn_k_2}
+best = {"get": get_2, "set": set_2}
 def run(def_):
     g = {"W": W, "H": H, "def": def_, "mode": "title", "t": 0, "keys": {}, "mouse": None, "parts": [], "K": 1, "result": "", "best": best.get(def_.bestKey) if def_.bestKey else 0, "S": {}, "shake": 0, "msg": "", "msgT": 0}
     root = document.createElement("div")
@@ -58,7 +60,7 @@ def run(def_):
     g.rnd = rnd
     g.clamp = clamp
     g.store = best
-    def fn_x(x, y, w, h, r):
+    def rr_2(x, y, w, h, r):
         c.beginPath()
         c.moveTo(x + r, y)
         c.arcTo(x + w, y, x + w, y + h, r)
@@ -66,18 +68,18 @@ def run(def_):
         c.arcTo(x, y + h, x, y, r)
         c.arcTo(x, y, x + w, y, r)
         c.closePath()
-    g.rr = fn_x
-    def fn_x_2(x, y, n, cols, sp):
-        cfor let i = 0; i < n; i += 1:
-            const a = rnd(0, Math.PI * 2)
-            const v = rnd(40, sp or 260)
+    g.rr = rr_2
+    def burst_2(x, y, n, cols, sp):
+        for i in range(n):
+            a = rnd(0, Math.PI * 2)
+            v = rnd(40, sp or 260)
             g.parts.push({"x": x, "y": y, "vx": Math.cos(a) * v, "vy": Math.sin(a) * v * 0.8 - rnd(30, 150), "life": rnd(0.5, 1), "c": cols[i % cols.length], "r": rnd(2.2, 5.5)})
-    g.burst = fn_x_2
-    def fn_t(t, s):
+    g.burst = burst_2
+    def say_2(t, s):
         g.msg = t
         g.msgT = s or 1.2
-    g.say = fn_t
-    def fn_text(text):
+    g.say = say_2
+    def over_2(text):
         g.mode = "over"
         g.result = text
         if def_.bestKey and g.score > g.best:
@@ -86,8 +88,8 @@ def run(def_):
             g.newBest = True
         else:
             g.newBest = False
-    g.over = fn_text
-    def fn():
+    g.over = over_2
+    def start_2():
         g.mode = "play"
         g.parts = []
         g.msgT = 0
@@ -95,8 +97,8 @@ def run(def_):
         g.keys = {}
         g.score = 0
         def_.start(g)
-    g.start = fn
-    def fn_2():
+    g.start = start_2
+    def close_2():
         if not open:
             return
         open = False
@@ -111,7 +113,7 @@ def run(def_):
             VidaBg.paused = False
         if def_.onClose:
             def_.onClose()
-    g.close = fn_2
+    g.close = close_2
     def resize():
         r = cv.getBoundingClientRect()
         dpr = Math.min(3, window.devicePixelRatio or 1)
@@ -154,10 +156,10 @@ def run(def_):
             if def_.key and g.mode == "play":
                 def_.key(g, k, False)
     root.querySelector(".vclose").onclick = g.close
-    def fn_3():
+    def onclick_2():
         muted = not muted
         root.querySelector(".vmute").innerHTML = window.Vida.icon("mute" if muted else "vol")
-    root.querySelector(".vmute").onclick = fn_3
+    root.querySelector(".vmute").onclick = onclick_2
     def on_pointerdown(e):
         if e.target == root:
             g.close()
@@ -177,7 +179,9 @@ def run(def_):
         if def_.down:
             def_.down(g, p, e)
     cv.addEventListener("pointerdown", on_pointerdown_2)
-    cv.addEventListener("contextmenu", lambda e: e.preventDefault())
+    def on_contextmenu(e):
+        return e.preventDefault()
+    cv.addEventListener("contextmenu", on_contextmenu)
     def on_pointerup(e):
         if g.mode == "play" and def_.up:
             def_.up(g, pos(e))
@@ -186,7 +190,7 @@ def run(def_):
     document.addEventListener("keyup", onKey, True)
     window.addEventListener("resize", resize)
     if window.ResizeObserver:
-        ro = new ResizeObserver(resize)
+        ro = ResizeObserver(resize)
         ro.observe(cv)
     resize()
     if window.VidaBg:
@@ -216,7 +220,9 @@ def run(def_):
             c.fillText(def_.sub, W / 2, 232)
         c.font = "500 17px Inter, system-ui, sans-serif"
         c.fillStyle = "#475569"
-        (def_.help or []).forEach(lambda l, i: c.fillText(l, W / 2, 268 + i * 24))
+        def each_l(l, i):
+            return c.fillText(l, W / 2, 268 + i * 24)
+        (def_.help or []).forEach(each_l)
         gr = c.createLinearGradient(btn.x, btn.y, btn.x + btn.w, btn.y)
         gr.addColorStop(0, "#f97316")
         gr.addColorStop(1, "#ea580c")

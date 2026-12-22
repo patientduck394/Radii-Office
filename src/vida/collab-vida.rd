@@ -14,18 +14,20 @@ def fn_rm57():
     if not window.RadiiCollab or not V or not APP:
         return
     RC = window.RadiiCollab
-    $ = lambda id: document.getElementById(id)
+    def $(id):
+        return document.getElementById(id)
     root = document.documentElement.style
     root.setProperty("--rc-a", "#67e8f9")
     root.setProperty("--rc-b", "#22d3ee")
     root.setProperty("--rc-rim", "#a5f3fc")
     root.setProperty("--rc-glow", "rgba(34, 211, 238, 0.45)")
-    clone = lambda o: JSON.parse(JSON.stringify(o))
+    def clone(o):
+        return JSON.parse(JSON.stringify(o))
     MAX_SHARE = 50 * 1024 * 1024
     # a media file bigger than this is not sent live
     # ---------- What is synced ----------
     def usedAssets():
-        s = new Set()
+        s = Set()
         def each_c(c):
             if c.asset:
                 s.add(c.asset)
@@ -33,7 +35,9 @@ def fn_rm57():
         return s
     def snapshot():
         P = V.proj
-        out = {"meta": {"name": P.name, "w": P.w, "h": P.h, "fps": P.fps, "bg": P.bg}, "tracks": P.tracks, "corder": P.clips.map(lambda c: c.id)}
+        def map_c(c):
+            return c.id
+        out = {"meta": {"name": P.name, "w": P.w, "h": P.h, "fps": P.fps, "bg": P.bg}, "tracks": P.tracks, "corder": P.clips.map(map_c)}
         def each_c_2(c):
             out["c:" + c.id] = c
         P.clips.forEach(each_c_2)
@@ -50,7 +54,7 @@ def fn_rm57():
                 return
             at = 0
             cfor let k = i - 1; k >= 0; k -= 1:
-                const p = out.indexOf(list[k])
+                p = out.indexOf(list[k])
                 if p != -1:
                     at = p + 1
                     break
@@ -79,10 +83,13 @@ def fn_rm57():
         P = V.proj
         meta = RC.unit("meta") or {}
         tracks = RC.unit("tracks") or P.tracks
-        exists = lambda id: RC.unit("c:" + id) != None
+        def exists(id):
+            return RC.unit("c:" + id) != None
         order = (RC.unit("corder") or []).filter(exists)
         a = insertMissing(order, lost.corder, exists)
-        b = False if full else insertMissing(order, P.clips.map(lambda c: c.id), exists)
+        def map_c_2(c):
+            return c.id
+        b = False if full else insertMissing(order, P.clips.map(map_c_2), exists)
         if a or b:
             again.push("corder")
         # the clip you are dragging right now keeps YOUR version until you let go
@@ -136,18 +143,20 @@ def fn_rm57():
             wantAssets()
     setInterval(every_2, 6000)
     def readData(blob):
-        def fn_ok_2(ok, no):
-            r = new FileReader()
-            r.onload = lambda: ok(r.result)
+        def fn_ok(ok, no):
+            r = FileReader()
+            def onload_2():
+                return ok(r.result)
+            r.onload = onload_2
             r.onerror = no
             r.readAsDataURL(blob)
-        return new Promise(fn_ok_2)
+        return Promise(fn_ok)
     replied = {}
     def onApp(m, from_):
         if not m or typeof(m) != "object":
             return
         if m.k == "need":
-            const a = V.assets[m.id]
+            a = V.assets[m.id]
             if not a or not a.blob:
                 return
             del replied[m.id]
@@ -170,8 +179,8 @@ def fn_rm57():
             if V.assets[m.id] or typeof(m.data) != "string" or m.data.indexOf("data:") != 0:
                 return
             try:
-                const blob = V.fromData(m.data)
-                const x = {"id": String(m.id), "name": String(m.name or "media").slice(0, 120), "type": m.type if m.type == "video" or m.type == "audio" else "image", "blob": blob, "url": URL.createObjectURL(blob), "w": +m.w or 0, "h": +m.h or 0, "dur": +m.dur or 0}
+                blob = V.fromData(m.data)
+                x = {"id": String(m.id), "name": String(m.name or "media").slice(0, 120), "type": m.type if m.type == "video" or m.type == "audio" else "image", "blob": blob, "url": URL.createObjectURL(blob), "w": +m.w or 0, "h": +m.h or 0, "dur": +m.dur or 0}
                 V.assets[x.id] = x
                 gotFrom[x.id] = True
                 V.store.saveAsset(x)
@@ -198,7 +207,7 @@ def fn_rm57():
             return False
     def restore():
         try:
-            const p = JSON.parse(localStorage.getItem(BACKUP) or "null")
+            p = JSON.parse(localStorage.getItem(BACKUP) or "null")
             if not p or not Array.isArray(p.clips):
                 return
             V.proj = p
@@ -268,7 +277,8 @@ def fn_rm57():
     # whatever still slips through is undone at once, so a viewer's copy always matches the room
     origAutosave = V.autosave
     viewToast = 0
-    def fn():
+    @function
+    def autosave_2():
         if RC.isViewer() and lastRemote and not reverting and JSON.stringify(V.proj) != lastRemote:
             reverting = True
             try:
@@ -287,7 +297,7 @@ def fn_rm57():
             RC.changed()
             RC.cursorMoved()
         return r
-    V.autosave = fn
+    V.autosave = autosave_2
     # ---------- Presence: playheads and picked clips ----------
     def fmt(t):
         t = Math.max(0, t or 0)
@@ -295,7 +305,9 @@ def fn_rm57():
         s = Math.floor(t % 60)
         return m + ":" + String(s).padStart(2, "0")
     def clipName(id):
-        c = V.proj.clips.find(lambda x: x.id == id)
+        def find_x(x):
+            return x.id == id
+        c = V.proj.clips.find(find_x)
         return (String(c.text and c.text.text or "Text").split("\n")[0].slice(0, 24) if c.type == "text" else c.name or c.type) if c else ""
     def cursor():
         return {"sel": selId(), "t": Math.round(APP.T * 20) / 20}
@@ -354,10 +366,10 @@ def fn_rm57():
                 n.style.setProperty("--rcc", pr.color)
         peers.forEach(each_pr_2)
     # the timeline is rebuilt after every change, so the colored outlines are put back
-    def fn_2():
+    def fn():
         if peersNow.length:
             drawSoon()
-    new MutationObserver(fn_2).observe(tracksEl, {"childList": True})
+    MutationObserver(fn).observe(tracksEl, {"childList": True})
     lastCur = ""
     def every_3():
         if not RC.isLive():
@@ -367,7 +379,9 @@ def fn_rm57():
             lastCur = s
             RC.cursorMoved()
     setInterval(every_3, 300)
-    RC.init({"app": "vida", "appName": "Vida", "docName": "video", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": lambda k: k == "corder", "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "follow": follow, "drawCursors": drawCursors, "setViewer": setViewer, "onApp": onApp}})
+    def mergeable_2(k):
+        return k == "corder"
+    RC.init({"app": "vida", "appName": "Vida", "docName": "video", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": mergeable_2, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "follow": follow, "drawCursors": drawCursors, "setViewer": setViewer, "onApp": onApp}})
     # a Share button in the header, right before Break
     top = $("top")
     brk = $("break")

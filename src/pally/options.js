@@ -79,37 +79,37 @@
     $("otc").checked = st.tc;
     $("osnap").checked = st.snap;
   }
-  function fn_e(e) {
+  function onchange_2(e) {
     st.auto = e.target.checked;
     save();
     apply();
   }
-  opts.querySelector("#oauto").onchange = fn_e;
-  function fn_e_2(e) {
+  opts.querySelector("#oauto").onchange = onchange_2;
+  function onchange_3(e) {
     st.tc = e.target.checked;
     save();
     apply();
   }
-  opts.querySelector("#otc").onchange = fn_e_2;
-  function fn_e_3(e) {
+  opts.querySelector("#otc").onchange = onchange_3;
+  function onclick_2(e) {
     e.stopPropagation();
     if (window.PallyPen && PallyPen.snapSettings) {
       PallyPen.snapSettings(e.currentTarget);
     }
   }
-  opts.querySelector("#osnapset").onclick = fn_e_3;
-  function fn_e_4(e) {
+  opts.querySelector("#osnapset").onclick = onclick_2;
+  function onchange_4(e) {
     st.snap = e.target.checked;
     save();
     apply();
   }
-  opts.querySelector("#osnap").onchange = fn_e_4;
-  function fn_e_5(e) {
+  opts.querySelector("#osnap").onchange = onchange_4;
+  function onchange_5(e) {
     st.target = e.target.value;
     save();
   }
-  opts.querySelector("#otarget").onchange = fn_e_5;
-  function fn_e_6(e) {
+  opts.querySelector("#otarget").onchange = onchange_5;
+  function onchange_6(e) {
     st.ws = e.target.value;
     save();
     apply();
@@ -118,23 +118,23 @@
     }
     setTimeout(later, 380);
   }
-  opts.querySelector("#ows").onchange = fn_e_6;
+  opts.querySelector("#ows").onchange = onchange_6;
   function each_b(b) {
-    function fn() {
+    function onclick_3() {
       if (window.PallyInspector) {
         PallyInspector.align(b.dataset.a);
       }
     }
-    b.onclick = fn;
+    b.onclick = onclick_3;
   }
   opts.querySelectorAll("[data-a]").forEach(each_b);
   function each_b_2(b) {
-    function fn_2() {
+    function onclick_4() {
       if (window.PallyTools && PallyTools.distribute) {
         PallyTools.distribute(b.dataset.d);
       }
     }
-    b.onclick = fn_2;
+    b.onclick = onclick_4;
   }
   opts.querySelectorAll("[data-d]").forEach(each_b_2);
   function on_pointerdown(e) {
@@ -202,7 +202,7 @@
     }
     us.innerHTML = Object.keys(UN).map(map_k).join("");
     zi.parentNode.insertBefore(us, zi);
-    function fn_3() {
+    function onchange_7() {
       units = us.value;
       try {
         localStorage.setItem("pally_units", units);
@@ -213,8 +213,8 @@
       }
       paint();
     }
-    us.onchange = fn_3;
-    function fn_4() {
+    us.onchange = onchange_7;
+    function fn() {
       let d, p, k, f;
       d = P.doc();
       p = d.pages[d.cur];
@@ -228,7 +228,7 @@
       f = fn_v;
       zi.textContent = p.wb ? "Whiteboard · endless canvas" : (((((((((f(p.w) + " × ") + f(p.h)) + " ") + units) + " · RGB Color · 8 bit · ") + ((p.sl ? "Slide " : "Page "))) + ((d.cur + 1))) + " of ") + d.pages.length);
     }
-    var paint = fn_4;
+    var paint = fn;
     setInterval(paint, 400);
     paint();
   }

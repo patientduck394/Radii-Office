@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Palette: a design studio in the browser. Pages of text, shapes and pictures that you place, resize, rotate and style, with templates, gradients, layers and downloads.
 # Data model: doc = { name, pages: [{ id, w, h, bg, els: [ {id, type: 'text'|'shape'|'image', x, y, w, h, rot, opacity, ...} ] }], cur }. Pictures live in IMG (id -> data URL) so history stays small.
-use strict
 def fn_id(id):
     return document.getElementById(id)
 PL = window.PL
@@ -119,23 +118,23 @@ def changed(quiet):
 def idb():
     def fn_ok(ok, no):
         r = indexedDB.open("palette", 1)
-        def fn_5():
+        def onupgradeneeded_2():
             r.result.createObjectStore("kv")
-        r.onupgradeneeded = fn_5
-        def fn_6():
+        r.onupgradeneeded = onupgradeneeded_2
+        def onsuccess_2():
             ok(r.result)
-        r.onsuccess = fn_6
-        def fn_7():
+        r.onsuccess = onsuccess_2
+        def onerror_2():
             no(r.error)
-        r.onerror = fn_7
-    return new Promise(fn_ok)
+        r.onerror = onerror_2
+    return Promise(fn_ok)
 curId = PL.uid()
 designs = []
 thumbT2 = 0
 # tells the live sharing part that another design is now open (each design has its own links, and a live room belongs to ONE design)
 def designOpened():
     try:
-        window.dispatchEvent(new CustomEvent("pally-design", {"detail": {"id": curId}}))
+        window.dispatchEvent(CustomEvent("pally-design", {"detail": {"id": curId}}))
     except Exception as e:
         # fine
         pass
@@ -146,18 +145,18 @@ async def kvPut(k, v):
         t.objectStore("kv").put(v, k)
         t.oncomplete = ok
         t.onerror = ok
-    return new Promise(fn_ok_2)
+    return Promise(fn_ok_2)
 async def kvGet(k):
     d = await idb()
     def fn_ok_3(ok):
         q = d.transaction("kv").objectStore("kv").get(k)
-        def fn_8():
+        def onsuccess_3():
             ok(q.result or None)
-        q.onsuccess = fn_8
-        def fn_9():
+        q.onsuccess = onsuccess_3
+        def onerror_3():
             ok(None)
-        q.onerror = fn_9
-    return new Promise(fn_ok_3)
+        q.onerror = onerror_3
+    return Promise(fn_ok_3)
 async def kvDel(k):
     d = await idb()
     def fn_ok_4(ok):
@@ -165,7 +164,7 @@ async def kvDel(k):
         t.objectStore("kv").delete(k)
         t.oncomplete = ok
         t.onerror = ok
-    return new Promise(fn_ok_4)
+    return Promise(fn_ok_4)
 def entry():
     def keep_x(x):
         return x.id == curId
@@ -301,13 +300,13 @@ async def load():
         var d = await idb()
         def fn_ok_5(ok):
             q = d.transaction("kv").objectStore("kv").get("doc")
-            def fn_10():
+            def onsuccess_4():
                 ok(JSON.parse(q.result) if q.result else None)
-            q.onsuccess = fn_10
-            def fn_11():
+            q.onsuccess = onsuccess_4
+            def onerror_4():
                 ok(None)
-            q.onerror = fn_11
-        return await new Promise(fn_ok_5)
+            q.onerror = onerror_4
+        return await Promise(fn_ok_5)
     except Exception as e:
         return None
 # ---------- drawing the page ----------
@@ -899,7 +898,7 @@ def drag(onMove, onEnd):
     document.addEventListener("pointerup", up, True)
     document.addEventListener("pointercancel", up, True)
 # the corner points of an element in page coordinates (path nodes for paths, box corners for everything else)
-def fn_e_4(e):
+def verts_of(e):
     r = (e.rot or 0) * Math.PI / 180
     c = Math.cos(r)
     s = Math.sin(r)
@@ -915,7 +914,7 @@ def fn_e_4(e):
         y = q[1] * fy
         return [cx + x * c - y * s, cy + x * s + y * c]
     return L.map(map_q)
-PL.vertsOf = fn_e_4
+PL.vertsOf = verts_of
 def snapMove(list, dx, dy, start):
     if window.PallyNoSnap:
         return [dx, dy]
@@ -1235,7 +1234,7 @@ def strokeHit(ev):
             continue
         var path
         try:
-            path = new Path2D(PL.shapeD(e))
+            path = Path2D(PL.shapeD(e))
         except Exception as x:
             continue
         hitCtx.lineWidth = (e.sw if e.open or not e.fill else e.sw * 2) + tol * 2
@@ -1334,7 +1333,7 @@ def on_dblclick(ev):
     s = getSelection()
     s.removeAllRanges()
     s.addRange(r)
-    def fn_12():
+    def fn_5():
         if over:
             return
         over = True
@@ -1349,7 +1348,7 @@ def on_dblclick(ev):
         drawSel()
         renderLayers()
     over = False
-    done = fn_12
+    done = fn_5
     # a press anywhere else ends the typing. It cannot wait for the browser to move the focus, because the page keeps the press to itself (preventDefault)
     def fn_p_2(p):
         if n.contains(p.target):
@@ -1401,9 +1400,9 @@ def addEl(e, keepPos):
     renderLayers()
     commit()
     return e
-def fn_13():
+def fn_6():
     return 1000 if pg().wb else Math.min(pg().w, pg().h)
-U = fn_13
+U = fn_6
 def addText(kind):
     u = U()
     o = {"heading": [u * 0.11, True, "Add a heading"], "sub": [u * 0.06, True, "Add a subheading"], "body": [u * 0.035, False, "Add a little bit of body text"]}[kind]
@@ -1445,10 +1444,10 @@ def addImage(src, w0, h0, at):
     addEl(e, not not at)
 def readImage(file, at):
     def fn_ok_6(ok):
-        fr = new FileReader()
-        def fn_14():
-            im = new Image()
-            def fn_15():
+        fr = FileReader()
+        def onload_2():
+            im = Image()
+            def onload_3():
                 max = 1800
                 k = Math.min(1, max / Math.max(im.width, im.height))
                 src = fr.result
@@ -1460,12 +1459,12 @@ def readImage(file, at):
                     src = c.toDataURL("image/png" if regex(r"png|gif|svg", "").test(file.type) else "image/jpeg", 0.88)
                 addImage(src, im.width * k, im.height * k, at)
                 ok()
-            im.onload = fn_15
+            im.onload = onload_3
             im.onerror = ok
             im.src = fr.result
-        fr.onload = fn_14
+        fr.onload = onload_2
         fr.readAsDataURL(file)
-    return new Promise(fn_ok_6)
+    return Promise(fn_ok_6)
 def setProps(props, quiet):
     def each_e_8(e):
         def each_k_4(k):
@@ -1723,11 +1722,11 @@ def popFor(btn, build):
     showMenu(m, r.left, r.bottom + 6)
     return m
 def elementMenu():
-    def fn_16():
+    def run_2():
         order("front")
-    def fn_17():
+    def run_3():
         order("back")
-    return [{"label": "Copy", "icon": "copy", "run": copy}, {"label": "Paste style (Cmd/Ctrl+Shift+V)", "icon": "copy", "run": pasteStyle}, {"label": "Duplicate", "icon": "copy", "run": dup}, "-", {"label": "Bring to front", "icon": "front", "run": fn_16}, {"label": "Send to back", "icon": "back", "run": fn_17}, "-", {"label": "Lock or unlock", "icon": "lock", "run": toggleLock}, {"label": "Delete", "icon": "trash", "run": del_}]
+    return [{"label": "Copy", "icon": "copy", "run": copy}, {"label": "Paste style (Cmd/Ctrl+Shift+V)", "icon": "copy", "run": pasteStyle}, {"label": "Duplicate", "icon": "copy", "run": dup}, "-", {"label": "Bring to front", "icon": "front", "run": run_2}, {"label": "Send to back", "icon": "back", "run": run_3}, "-", {"label": "Lock or unlock", "icon": "lock", "run": toggleLock}, {"label": "Delete", "icon": "trash", "run": del_}]
 def slider(m, label, min, max, step, val, on, fmt):
     r = el("div", "row", "<label>" + label + "</label>")
     i = el("input")
@@ -1816,22 +1815,22 @@ def colorDialog(val, fn, title, anchor):
         y = r.bottom + 8
     m.style.left = x + "px"
     m.style.top = y + "px"
-    def fn_e_5(e):
+    def fn_e_4(e):
         if not m.contains(e.target) and not (anchor and anchor.contains(e.target)):
             closeColorPop()
-    def fn_e_6(e):
+    def fn_e_5(e):
         if e.key == "Escape":
             closeColorPop()
-    out = fn_e_5
-    esc2 = fn_e_6
+    out = fn_e_4
+    esc2 = fn_e_5
     def later_5():
         document.addEventListener("pointerdown", out, True)
         document.addEventListener("keydown", esc2, True)
     setTimeout(later_5, 0)
-    def fn_18():
+    def color_pop_off():
         document.removeEventListener("pointerdown", out, True)
         document.removeEventListener("keydown", esc2, True)
-    colorPopOff = fn_18
+    colorPopOff = color_pop_off
     return m
 # a color swatch that opens the picker popup
 def colorIn(g, val, fn, title):
@@ -1898,7 +1897,7 @@ def fxMenu(m, list):
         return x.type == list[0].type
     e = list[0]
     kind = list[0].type if list.every(all_x) else "mixed"
-    def fn_19():
+    def fn_7():
         m.textContent = ""
         m.appendChild(el("h4", "", "Effects"))
         grid = el("div", "fxgrid")
@@ -1963,10 +1962,10 @@ def fxMenu(m, list):
         def slider_fn_v_3(v, ok):
             setProps({"blur": v}, not ok)
         slider(sub2, "Blur the whole thing", 0, 30, 1, e.blur or 0, slider_fn_v_3)
-    draw = fn_19
+    draw = fn_7
     draw()
 # groups can sit inside groups: an element knows its innermost group (e.g), and the page keeps gp (group -> the group it is inside) and gn (names)
-def fn_p_3(p, e):
+def g_chain(p, e):
     out = []
     g = e and e.g
     gp = p.gp or {}
@@ -1975,21 +1974,21 @@ def fn_p_3(p, e):
         out.push(g)
         g = gp[g]
     return out
-PL.gChain = fn_p_3
-def fn_p_4(p, e, g):
+PL.gChain = g_chain
+def g_has(p, e, g):
     return PL.gChain(p, e).indexOf(g) >= 0
-PL.gHas = fn_p_4
-def fn_p_5(p, g):
+PL.gHas = g_has
+def g_members(p, g):
     def keep_x_5(x):
         return PL.gHas(p, x, g)
     return p.els.filter(keep_x_5)
-PL.gMembers = fn_p_5
-def fn_p_6(p, e):
+PL.gMembers = g_members
+def g_outer(p, e):
     c = PL.gChain(p, e)
     return c[c.length - 1] if c.length else None
-PL.gOuter = fn_p_6
+PL.gOuter = g_outer
 # put the elements into a new group; things that are already in groups go in as whole groups, so the old groups stay inside the new one
-def fn_p_7(p, list):
+def group_els(p, list):
     def map_e_8(e):
         return PL.gOuter(p, e)
     g = PL.uid()
@@ -2006,9 +2005,9 @@ def fn_p_7(p, list):
             p.gp[o] = g
     list.forEach(each_e_14)
     return g
-PL.groupEls = fn_p_7
+PL.groupEls = group_els
 # take the outermost group of the picked things apart (their inner groups survive)
-def fn_p_8(p, list):
+def ungroup_els(p, list):
     p.gp = p.gp or {}
     gone = {}
     def each_e_15(e):
@@ -2037,9 +2036,9 @@ def fn_p_8(p, list):
             del p.gn[o]
     Object.keys(gone).forEach(each_o_4)
     return Object.keys(gone).length
-PL.ungroupEls = fn_p_8
+PL.ungroupEls = ungroup_els
 # keep every group's members next to each other in the stack (the group sits where its first member was)
-def fn_p_9(p):
+def g_normalize(p):
     out = []
     placed = {}
     def each_e_16(e):
@@ -2056,7 +2055,7 @@ def fn_p_9(p):
         p.els.forEach(each_x_2)
     p.els.forEach(each_e_16)
     p.els = out
-PL.gNormalize = fn_p_9
+PL.gNormalize = g_normalize
 def grpIds(id):
     e = E(id)
     p = pg()
@@ -2116,7 +2115,7 @@ def ungroup():
     toast("Ungrouped!")
 # copies get their own groups, with the same nesting and names
 # repair: a group that (through its parents) ends up inside itself would freeze the page, so cut such links (older saves may have them)
-def fn_p_10(p):
+def g_repair(p):
     gp = p.gp
     if not gp:
         return
@@ -2131,7 +2130,7 @@ def fn_p_10(p):
         if n >= 200:
             del gp[k]
     Object.keys(gp).forEach(each_k_9)
-PL.gRepair = fn_p_10
+PL.gRepair = g_repair
 def remapGroups(list):
     def fn_g(g):
         if not map[g]:
@@ -2478,30 +2477,30 @@ def drawBar():
         popFor(btn, pop_for_fn_m_8)
     ibtn(gc, "pos", "Position and size", ibtn_fn_btn_6)
     def ibtn_fn_btn_7(btn):
-        def fn_20():
+        def run_4():
             alignTo("l")
-        def fn_21():
+        def run_5():
             alignTo("c")
-        def fn_22():
+        def run_6():
             alignTo("r")
-        def fn_23():
+        def run_7():
             alignTo("t")
-        def fn_24():
+        def run_8():
             alignTo("m")
-        def fn_25():
+        def run_9():
             alignTo("b")
-        menuFor(btn, [{"label": "Left", "icon": "alignL", "run": fn_20}, {"label": "Center", "icon": "alignC", "run": fn_21}, {"label": "Right", "icon": "alignR", "run": fn_22}, "-", {"label": "Top", "icon": "up", "run": fn_23}, {"label": "Middle", "icon": "pos", "run": fn_24}, {"label": "Bottom", "icon": "down", "run": fn_25}])
+        menuFor(btn, [{"label": "Left", "icon": "alignL", "run": run_4}, {"label": "Center", "icon": "alignC", "run": run_5}, {"label": "Right", "icon": "alignR", "run": run_6}, "-", {"label": "Top", "icon": "up", "run": run_7}, {"label": "Middle", "icon": "pos", "run": run_8}, {"label": "Bottom", "icon": "down", "run": run_9}])
     ibtn(gc, "align", "Align to the page", ibtn_fn_btn_7)
     def ibtn_fn_btn_8(btn):
-        def fn_26():
+        def run_10():
             order("front")
-        def fn_27():
+        def run_11():
             order("up")
-        def fn_28():
+        def run_12():
             order("down")
-        def fn_29():
+        def run_13():
             order("back")
-        menuFor(btn, [{"label": "Bring to front", "icon": "front", "run": fn_26}, {"label": "Bring forward", "icon": "up", "run": fn_27}, {"label": "Send backward", "icon": "down", "run": fn_28}, {"label": "Send to back", "icon": "back", "run": fn_29}])
+        menuFor(btn, [{"label": "Bring to front", "icon": "front", "run": run_10}, {"label": "Bring forward", "icon": "up", "run": run_11}, {"label": "Send backward", "icon": "down", "run": run_12}, {"label": "Send to back", "icon": "back", "run": run_13}])
     ibtn(gc, "layers", "Order", ibtn_fn_btn_8)
     gd = grp()
     def any_x_2(x):
@@ -3021,7 +3020,7 @@ def gradRows(m, c, on, key):
         gnorm(c)
         on(gcopy(c), ok)
     apply = fn_ok_8
-    def fn_30():
+    def fn_8():
         list.textContent = ""
         c = gcopy(E(e0.id)[key]) if e0 and E(e0.id) and typeof(E(e0.id)[key]) == "object" else c
         gnorm(c)
@@ -3115,13 +3114,13 @@ def gradRows(m, c, on, key):
         tools.appendChild(add)
         tools.appendChild(rev)
         tools.appendChild(rst)
-    build = fn_30
+    build = fn_8
     build()
     m.appendChild(tools)
-    def fn_31():
+    def grad_refresh():
         if document.body.contains(m):
             build()
-    gradRefresh = fn_31
+    gradRefresh = grad_refresh
     if c.kind == "radial":
         def slider_fn_v_16(v, ok):
             ee = E(e0.id) or e0
@@ -3401,7 +3400,7 @@ def applySize(w, h, fresh):
 def download(kind):
     base = (doc.name or "design").replace(regex(r"[^\w -]+", "g"), "").trim() or "design"
     if kind == "json":
-        var blob = new Blob([JSON.stringify({"format": "pally", "version": 1, "doc": doc, "IMG": usedImages(), "uploads": [], "fonts": RadiiFonts.used(fontNames())})], {"type": "application/json"})
+        var blob = Blob([JSON.stringify({"format": "pally", "version": 1, "doc": doc, "IMG": usedImages(), "uploads": [], "fonts": RadiiFonts.used(fontNames())})], {"type": "application/json"})
         save2(blob, base + ".pally")
         return
     if kind == "pdf":
@@ -3411,7 +3410,7 @@ def download(kind):
         if not window.PallySVGOut:
             return
         def then_s(s):
-            save2(new Blob([s], {"type": "image/svg+xml"}), base + ("-" + (doc.cur + 1) if doc.pages.length > 1 else "") + ("-transparent" if kind == "svgt" else "") + ".svg")
+            save2(Blob([s], {"type": "image/svg+xml"}), base + ("-" + (doc.cur + 1) if doc.pages.length > 1 else "") + ("-transparent" if kind == "svgt" else "") + ".svg")
         def on_error_2(x):
             toast("That did not work: " + (x.message or x))
         PallySVGOut.make(wbCrop(pg()), {"bg": kind == "svg", "imgSrc": imgSrc}).then(then_s).catch(on_error_2)
@@ -3474,12 +3473,12 @@ async def printPdf():
         w.print()
     setTimeout(later_7, 500)
 def openFile(f):
-    fr = new FileReader()
-    def fn_32():
+    fr = FileReader()
+    def onload_4():
         try:
             var o = JSON.parse(fr.result)
             if not o or o.format != "pally" and o.format != "palette":
-                raise new Error("not a design")
+                raise Error("not a design")
             if o.fonts:
                 RadiiFonts.adopt(o.fonts)
             curId = PL.uid()
@@ -3500,7 +3499,7 @@ def openFile(f):
             toast("Opened " + doc.name + "!")
         except Exception as e:
             toast("That file is not a Palette design.")
-    fr.onload = fn_32
+    fr.onload = onload_4
     fr.readAsText(f)
 # ---------- wiring ----------
 $("undo").addEventListener("click", undo)
@@ -3517,28 +3516,28 @@ def on_change_8(e):
     e.target.value = ""
 $("openfile").addEventListener("change", on_change_8)
 def on_click_34(e):
-    def fn_33():
+    def run_14():
         download("png")
-    def fn_34():
+    def run_15():
         download("png2")
-    def fn_35():
+    def run_16():
         download("pngt")
-    def fn_36():
+    def run_17():
         download("pngt2")
-    def fn_37():
+    def run_18():
         download("jpg")
-    def fn_38():
+    def run_19():
         download("svg")
-    def fn_39():
+    def run_20():
         download("svgt")
-    def fn_40():
+    def run_21():
         if window.PallyProto:
             PallyProto.exportHtml()
-    def fn_41():
+    def run_22():
         download("pdf")
-    def fn_42():
+    def run_23():
         download("json")
-    menuFor(e.currentTarget, [{"sub": "This page"}, {"label": "Picture (PNG)", "icon": "download", "run": fn_33}, {"label": "Large picture (PNG, 2x)", "icon": "download", "run": fn_34}, {"label": "No background (transparent PNG)", "icon": "download", "run": fn_35}, {"label": "No background, large (PNG, 2x)", "icon": "download", "run": fn_36}, {"label": "Photo (JPG)", "icon": "download", "run": fn_37}, {"label": "Vector (SVG)", "icon": "download", "run": fn_38}, {"label": "Vector, no background (SVG)", "icon": "download", "run": fn_39}, "-", {"label": "Interactive website (.html)", "icon": "download", "run": fn_40}, {"label": "All pages as PDF", "icon": "download", "run": fn_41}, {"label": "Design file (.palette)", "icon": "download", "run": fn_42}])
+    menuFor(e.currentTarget, [{"sub": "This page"}, {"label": "Picture (PNG)", "icon": "download", "run": run_14}, {"label": "Large picture (PNG, 2x)", "icon": "download", "run": run_15}, {"label": "No background (transparent PNG)", "icon": "download", "run": run_16}, {"label": "No background, large (PNG, 2x)", "icon": "download", "run": run_17}, {"label": "Photo (JPG)", "icon": "download", "run": run_18}, {"label": "Vector (SVG)", "icon": "download", "run": run_19}, {"label": "Vector, no background (SVG)", "icon": "download", "run": run_20}, "-", {"label": "Interactive website (.html)", "icon": "download", "run": run_21}, {"label": "All pages as PDF", "icon": "download", "run": run_22}, {"label": "Design file (.palette)", "icon": "download", "run": run_23}])
 $("download").addEventListener("click", on_click_34)
 def on_input_3(e):
     doc.name = e.target.value
@@ -3671,9 +3670,9 @@ def renderAll():
     drawSel()
     drawBar()
     drawPages()
-def fn_43():
+def cur_id():
     return curId
-def fn_d_2(d, img):
+def open_doc(d, img):
     curId = PL.uid()
     designOpened()
     doc = d
@@ -3689,11 +3688,11 @@ def fn_d_2(d, img):
     hideHome()
     commitAll()
     fit()
-def fn_z(z):
+def set_zoom(z):
     setZoom(z)
-def fn_44():
+def get_zoom():
     return Z
-def fn_d_3(d, img):
+def set_doc(d, img):
     doc = d
     IMG = img or {}
     uploads = []
@@ -3707,23 +3706,23 @@ def fn_d_3(d, img):
     hideHome()
     renderAll()
     fit()
-def fn_45():
+def redraw_quiet():
     drawPage()
     drawSel()
     renderLayers()
     drawPages()
-def fn_46():
+def doc_2():
     return doc
-def fn_47():
+def img_2():
     return IMG
-def fn_48():
+def sel_2():
     return sel
-def fn_ids(ids):
+def select_2(ids):
     sel = ids
     drawSel()
     drawBar()
     renderLayers()
-window.Palette = {"curId": fn_43, "openDoc": fn_d_2, "setZoom": fn_z, "getZoom": fn_44, "newWhiteboard": newWhiteboard, "newSlides": newSlides, "setDoc": fn_d_3, "redrawQuiet": fn_45, "doc": fn_46, "IMG": fn_47, "sel": fn_48, "select": fn_ids, "addText": addText, "addShape": addShape, "addEl": addEl, "undo": undo, "redo": redo, "commit": commit, "fit": fit, "drawPage": drawPage, "download": download, "setProps": setProps, "render": renderAll, "applySize": applySize}
+window.Palette = {"curId": cur_id, "openDoc": open_doc, "setZoom": set_zoom, "getZoom": get_zoom, "newWhiteboard": newWhiteboard, "newSlides": newSlides, "setDoc": set_doc, "redrawQuiet": redraw_quiet, "doc": doc_2, "IMG": img_2, "sel": sel_2, "select": select_2, "addText": addText, "addShape": addShape, "addEl": addEl, "undo": undo, "redo": redo, "commit": commit, "fit": fit, "drawPage": drawPage, "download": download, "setProps": setProps, "render": renderAll, "applySize": applySize}
 window.Palette.ico = ico
 window.Palette.removeBg = removeBg
 window.Palette.restoreOriginal = restoreOriginal
@@ -3768,8 +3767,8 @@ def pickPhoto():
         if not f:
             return
         url = URL.createObjectURL(f)
-        im = new Image()
-        def fn_49():
+        im = Image()
+        def onload_5():
             k = Math.min(1, 4000 / Math.max(im.width, im.height))
             w = Math.max(50, Math.round(im.width * k))
             h = Math.max(50, Math.round(im.height * k))
@@ -3789,11 +3788,11 @@ def pickPhoto():
                 fit()
                 changed()
             readImage(f).then(then_5)
-        im.onload = fn_49
-        def fn_50():
+        im.onload = onload_5
+        def onerror_5():
             URL.revokeObjectURL(url)
             alert("That file could not be opened as a picture.")
-        im.onerror = fn_50
+        im.onerror = onerror_5
         im.src = url
     inp.addEventListener("change", on_change_10)
     inp.click()
@@ -4135,7 +4134,7 @@ async def on_click_50():
 $("gohome").addEventListener("click", on_click_50)
 window.Pally = window.Palette
 # start: show Home (your designs are listed there), with an empty page waiting behind it
-async def fn_51():
+async def fn_9():
     hydrate()
     drawRail()
     await RadiiFonts.ready()
@@ -4150,4 +4149,4 @@ async def fn_51():
         drawBar()
     RadiiFonts.onChange(on_change_fn)
     showHome()
-fn_51()
+fn_9()

@@ -130,74 +130,74 @@ def tags():
 ` }
   ];""")
     declare PRESETS
-    def fn():
+    def presets_2():
         return PRESETS
-    def fn_2():
-        def fn_3():
+    def script_2():
+        def fn():
             m = regex(r"^#\/p\/([^/?]+)", "").exec(location.hash or "")
             return m[1] if m else None
-        hashId = fn_3
-        def fn_4():
+        hashId = fn
+        def pages_2():
             def keep_x(x):
                 return not x.trashed
             return Object.values(FB.pages()).filter(keep_x)
-        def fn_id(id):
+        def get_page_2(id):
             return FB.get(id) or None
-        def fn_5():
+        def current_page_2():
             id = hashId()
             return FB.get(id) or None if id else None
-        def fn_title(title, o):
+        def create_page_2(title, o):
             o = o or {}
             return FB.createPage({"title": String(title), "body": o.body or "", "parent": o.parent or None, "icon": o.icon or ""})
-        def fn_id_2(id, o):
+        def update_page_2(id, o):
             return FB.updatePage(id, o or {})
-        def fn_id_3(id):
+        def open_page_2(id):
             location.hash = "#/p/" + id
             return None
-        def fn_id_4(id):
+        def duplicate_page_2(id):
             return FB.duplicate(id)
-        def fn_q(q):
+        def search_2(q):
             return FB.search(String(q or " "), 30)
-        def fn_name(name, due):
+        def add_task_2(name, due):
             db = FB.ensureTasks()
             row = {"Name": String(name)}
             if due:
                 row.Due = String(due)
             FB.addRows(db.id, [row])
             return None
-        def fn_dbid(dbId, rows):
+        def add_rows_2(dbId, rows):
             return FB.addRows(dbId, rows or [])
-        return {"pages": fn_4, "get_page": fn_id, "current_page": fn_5, "create_page": fn_title, "update_page": fn_id_2, "open_page": fn_id_3, "duplicate_page": fn_id_4, "search": fn_q, "add_task": fn_name, "add_rows": fn_dbid}
-    def fn_m(m):
+        return {"pages": pages_2, "get_page": get_page_2, "current_page": current_page_2, "create_page": create_page_2, "update_page": update_page_2, "open_page": open_page_2, "duplicate_page": duplicate_page_2, "search": search_2, "add_task": add_task_2, "add_rows": add_rows_2}
+    def toast_2(m):
         if UI and UI.toast:
             UI.toast(m)
-    def fn_6():
+    def examples_2():
         return EX
-    def fn_7():
+    def docs_2():
         return "api.flowbin: pages() (not in the trash), get(id), createPage({title, body, parent}), updatePage(id, patch), open(id), search(text), addRows(databaseId, rows). Events (api.on): \"change\". Commands also appear in Ctrl K."
-    def fn_8():
-        def fn_9():
+    def api_2():
+        def pages_3():
             def keep_p(p):
                 return not p.trashed
             return Object.values(FB.pages()).filter(keep_p)
-        def fn_id_5(id):
+        def get_2(id):
             return FB.get(id)
-        def fn_o(o):
+        def create_page_3(o):
             return FB.createPage(o or {})
-        def fn_id_6(id, patch):
+        def update_page_3(id, patch):
             return FB.updatePage(id, patch or {})
-        def fn_id_7(id):
+        def open_2(id):
             location.hash = "#/p/" + id
-        def fn_q_2(q, n):
+        def search_3(q, n):
             return FB.search(String(q or " "), n or 20)
-        def fn_dbid_2(dbId, rows):
+        def add_rows_3(dbId, rows):
             return FB.addRows(dbId, rows or [])
-        return {"flowbin": {"pages": fn_9, "get": fn_id_5, "createPage": fn_o, "updatePage": fn_id_6, "open": fn_id_7, "search": fn_q_2, "addRows": fn_dbid_2}}
-    R.init("flowbin", {"presets": fn, "script": fn_2, "toast": fn_m, "examples": fn_6, "docs": fn_7, "api": fn_8})
+        return {"flowbin": {"pages": pages_3, "get": get_2, "createPage": create_page_3, "updatePage": update_page_3, "open": open_2, "search": search_3, "addRows": add_rows_3}}
+    R.init("flowbin", {"presets": presets_2, "script": script_2, "toast": toast_2, "examples": examples_2, "docs": docs_2, "api": api_2})
     def subscribe_fn_kind(kind, info):
         R.emit("flowbin", "change", Object.assign({"kind": kind}, ({"id": info.id, "title": info.title} if info.id else info) if info and typeof(info) == "object" else {}))
     FB.subscribe(subscribe_fn_kind)
-    def fn_10():
+    def open_3():
         R.openManager("flowbin")
-    root.FlowbinPlugins = {"open": fn_10}
+    root.FlowbinPlugins = {"open": open_3}
 fn_root_bifg(window)

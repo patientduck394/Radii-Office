@@ -79,13 +79,13 @@ function fn_w61f() {
     [].slice.call(container.children).forEach(each_n_2);
   }
   function needsNormalize(container) {
-    let seen;
+    let seen, id;
     seen = {};
     for (let n = container.firstChild; n; n = n.nextSibling) {
       if ((n.nodeType !== 1) || (!BLOCKY.test(n.tagName))) {
         return true;
       }
-      const id = n.getAttribute("data-rb");
+      id = n.getAttribute("data-rb");
       if ((!id) || seen[id]) {
         return true;
       }
@@ -133,8 +133,9 @@ function fn_w61f() {
     return (node && (node.nodeType === 1)) ? node : null;
   }
   function offsetIn(block, node, off) {
+    let r;
     try {
-      const r = document.createRange();
+      r = document.createRange();
       r.setStart(block, 0);
       r.setEnd(node, off);
       return r.toString().length;
@@ -175,7 +176,7 @@ function fn_w61f() {
     return (id && ed.querySelector(((":scope > [data-rb=\"" + id) + "\"]"))) || (((idx != null) ? ed.children[Math.min(idx, (ed.children.length - 1))] : null));
   }
   function setCaret(c) {
-    let a, f;
+    let a, f, pa, pf, s;
     if (!c) {
       return;
     }
@@ -185,9 +186,9 @@ function fn_w61f() {
       return;
     }
     try {
-      const pa = pointAt(a, c.ao);
-      const pf = pointAt(f, c.fo);
-      const s = window.getSelection();
+      pa = pointAt(a, c.ao);
+      pf = pointAt(f, c.fo);
+      s = window.getSelection();
       s.setBaseAndExtent(pa[0], pa[1], pf[0], pf[1]);
     } catch (__e5) {
       {
@@ -203,7 +204,7 @@ function fn_w61f() {
     out = {pages: kdTabs.map(map_t)};
     act = activeId();
     function each_t(t) {
-      let bl;
+      let div, bl;
       let frag;
       if (t.id === act) {
         normalizeLive();
@@ -211,7 +212,7 @@ function fn_w61f() {
       } else {
         frag = parse(t.html);
         normalize(frag);
-        const div = document.createElement("div");
+        div = document.createElement("div");
         div.appendChild(frag);
         t.html = div.innerHTML;
         frag = div;
@@ -233,13 +234,13 @@ function fn_w61f() {
     let added;
     added = false;
     function each_id(id, i) {
-      let at;
+      let at, p;
       if ((out.indexOf(id) !== (-1)) || (!exists(id))) {
         return;
       }
       at = 0;
       for (let k = i - 1; k >= 0; k -= 1) {
-        const p = out.indexOf(list[k]);
+        p = out.indexOf(list[k]);
         if (p !== (-1)) {
           at = p + 1;
           break;
@@ -275,7 +276,7 @@ function fn_w61f() {
     keep = {};
     prev = null;
     function each_id_2(id) {
-      let html, el;
+      let html, el, fresh;
       html = RC.unit(((("b:" + pid) + ":") + id));
       if (html == null) {
         return;
@@ -283,7 +284,7 @@ function fn_w61f() {
       keep[id] = true;
       el = ed.querySelector(((":scope > [data-rb=\"" + id) + "\"]"));
       if ((!el) || (el.outerHTML !== html)) {
-        const fresh = parse(html).firstElementChild;
+        fresh = parse(html).firstElementChild;
         if (!fresh) {
           return;
         }
@@ -321,7 +322,7 @@ function fn_w61f() {
     return mo.merged;
   }
   function apply(changed, full, lost) {
-    let touched, again, pagesChanged, act0, act;
+    let touched, again, pagesChanged, act0, list, ids, mine, lostPages, next, act;
     touched = {};
     again = [];
     lostNow = lost || {};
@@ -336,20 +337,20 @@ function fn_w61f() {
     Object.keys(changed).concat(Object.keys(lostNow)).forEach(each_k);
     act0 = activeId();
     if (pagesChanged) {
-      const list = RC.unit("pages") || [];
+      list = RC.unit("pages") || [];
       if (list.length) {
         function map_p(p) {
           return p.id;
         }
-        const ids = list.map(map_p);
+        ids = list.map(map_p);
         function keep_t(t) {
           return ((ids.indexOf(t.id) === (-1)) && (t.id !== "rc-loading")) && (RC.unit(("o:" + t.id)) == null);
         }
-        const mine = full ? [] : kdTabs.filter(keep_t);
+        mine = full ? [] : kdTabs.filter(keep_t);
         function keep_p(p) {
           return ids.indexOf(p.id) === (-1);
         }
-        const lostPages = ((lostNow.pages || [])).filter(keep_p);
+        lostPages = ((lostNow.pages || [])).filter(keep_p);
         function map_p_2(p) {
           let t;
           t = tabById(p.id) || {id: p.id, name: p.name, html: ""};
@@ -361,7 +362,7 @@ function fn_w61f() {
           }
           return t;
         }
-        const next = list.concat(lostPages).map(map_p_2).concat(mine);
+        next = list.concat(lostPages).map(map_p_2).concat(mine);
         if (mine.length || lostPages.length) {
           again.push("pages");
         }
@@ -379,13 +380,13 @@ function fn_w61f() {
     }
     act = activeId();
     function each_pid(pid) {
-      let t;
+      let t, fresh, d, mo;
       t = tabById(pid);
       if (!t) {
         return;
       }
       if (pid === act) {
-        const fresh = (act !== act0) || full;
+        fresh = (act !== act0) || full;
         if (fresh) {
           ed.innerHTML = "";
         }
@@ -394,13 +395,13 @@ function fn_w61f() {
         }
         t.html = ed.innerHTML;
       } else {
-        const d = document.createElement("div");
+        d = document.createElement("div");
         d.innerHTML = t.html || "";
         normalize(d);
         function call_fn_n_2(n) {
           return n.getAttribute("data-rb");
         }
-        const mo = mergedOrder(pid, (full ? [] : [].map.call(d.children, call_fn_n_2)));
+        mo = mergedOrder(pid, (full ? [] : [].map.call(d.children, call_fn_n_2)));
         function map_id(id) {
           return RC.unit(((("b:" + pid) + ":") + id)) || "";
         }
@@ -562,7 +563,7 @@ function fn_w61f() {
     box = ed.getBoundingClientRect();
     items = [];
     function each_p(p) {
-      let c, block, r;
+      let c, block, r, pt, rg, br;
       c = p.cur;
       if ((!c) || (c.p !== act)) {
         return;
@@ -573,8 +574,8 @@ function fn_w61f() {
       }
       r = null;
       try {
-        const pt = pointAt(block, (c.o || 0));
-        const rg = document.createRange();
+        pt = pointAt(block, (c.o || 0));
+        rg = document.createRange();
         rg.setStart(pt[0], pt[1]);
         rg.collapse(true);
         r = rg.getClientRects()[0] || null;
@@ -584,7 +585,7 @@ function fn_w61f() {
         }
       }
       if ((!r) || (!r.height)) {
-        const br = block.getBoundingClientRect();
+        br = block.getBoundingClientRect();
         r = {left: br.left, top: br.top, height: Math.min(22, (br.height || 20))};
       }
       if ((r.top < (box.top - 4)) || (r.top > box.bottom)) {
@@ -652,13 +653,14 @@ function fn_w61f() {
     let act;
     act = activeId();
     function each_t_6(t) {
+      let d;
       if (t.id === act) {
         const a = ed.querySelector(((".rc-anchor[data-cid=\"" + id) + "\"]"));
         if (a) {
           fn(a);
         }
       } else if (((t.html || "")).indexOf(id) !== (-1)) {
-        const d = document.createElement("div");
+        d = document.createElement("div");
         d.innerHTML = t.html;
         const a = d.querySelector(((".rc-anchor[data-cid=\"" + id) + "\"]"));
         if (a) {
@@ -671,7 +673,7 @@ function fn_w61f() {
     save();
     kdSaveTabs();
   }
-  function fn_3() {
+  function list_2() {
     function map_x(x) {
       let txt;
       txt = ((x.el.textContent || "")).trim();
@@ -679,7 +681,7 @@ function fn_w61f() {
     }
     return allAnchors().map(map_x);
   }
-  function fn_text(text, me) {
+  function add_2(text, me) {
     let r, span;
     r = lastSel;
     if (((!r) || r.collapsed) || (!ed.contains(r.startContainer))) {
@@ -709,7 +711,7 @@ function fn_w61f() {
     RC.changed();
     return true;
   }
-  function fn_id(id, text, me) {
+  function reply_2(id, text, me) {
     function edit_thread_fn_a(a) {
       let th;
       th = threadOf(a);
@@ -718,7 +720,7 @@ function fn_w61f() {
     }
     editThread(id, edit_thread_fn_a);
   }
-  function fn_id_2(id) {
+  function resolve_2(id) {
     function edit_thread_fn_a_2(a) {
       while (a.firstChild) {
         a.parentNode.insertBefore(a.firstChild, a);
@@ -727,7 +729,7 @@ function fn_w61f() {
     }
     editThread(id, edit_thread_fn_a_2);
   }
-  function fn_id_3(id) {
+  function jump_2(id) {
     let hit, a;
     function find_x(x) {
       return x.el.getAttribute("data-cid") === id;
@@ -749,28 +751,28 @@ function fn_w61f() {
       setTimeout(later, 1300);
     }
   }
-  comments = {hint: "Select text, then comment on it", list: fn_3, add: fn_text, reply: fn_id, resolve: fn_id_2, jump: fn_id_3};
-  function fn_k(k) {
+  comments = {hint: "Select text, then comment on it", list: list_2, add: add_2, reply: reply_2, resolve: resolve_2, jump: jump_2};
+  function mergeable_2(k) {
     return (k === "pages") || (k.indexOf("o:") === 0);
   }
-  RC.init({app: APP.key, appName: APP.name, docName: APP.doc, adapter: {snapshot: snapshot, apply: apply, mergeable: fn_k, begin: begin, end: end, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
+  RC.init({app: APP.key, appName: APP.name, docName: APP.doc, adapter: {snapshot: snapshot, apply: apply, mergeable: mergeable_2, begin: begin, end: end, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
   function on_input() {
     RC.changed();
     RC.cursorMoved();
   }
   ed.addEventListener("input", on_input);
   origSave = window.kdSaveTabs;
-  function fn_4() {
+  function kd_save_tabs() {
     origSave.apply(this, arguments);
     RC.changed();
   }
-  window.kdSaveTabs = fn_4;
-  function fn_5() {
+  window.kdSaveTabs = kd_save_tabs;
+  function fn_3() {
     if (RC.isLive() && (!RC.isApplying())) {
       RC.changed();
     }
   }
-  new MutationObserver(fn_5).observe(ed, {childList: true, subtree: true, characterData: true});
+  new MutationObserver(fn_3).observe(ed, {childList: true, subtree: true, characterData: true});
   function on_click(e) {
     if (e.target.closest && e.target.closest(".rc-anchor")) {
       RC.open("comments");

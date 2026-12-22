@@ -37,13 +37,13 @@
     let added;
     added = false;
     function each_id(id, i) {
-      let at;
+      let at, p;
       if ((out.indexOf(id) !== (-1)) || (!exists(id))) {
         return;
       }
       at = 0;
       for (let k = i - 1; k >= 0; k -= 1) {
-        const p = out.indexOf(list[k]);
+        p = out.indexOf(list[k]);
         if (p !== (-1)) {
           at = p + 1;
           break;
@@ -217,7 +217,7 @@
     requestAnimationFrame(frame);
   }
   function drawCursors(peers) {
-    let head;
+    let head, h1;
     peersNow = peers;
     head = document.querySelector(".drawer-menu-head");
     if (!head) {
@@ -227,7 +227,7 @@
       layer = document.createElement("div");
       layer.className = "rc-tabdots rc-cab-dots";
       layer.style.cssText = "display:flex;gap:6px;align-items:center;margin-top:8px;min-height:0";
-      const h1 = head.querySelector("h1");
+      h1 = head.querySelector("h1");
       (((h1 && h1.parentNode) || head)).appendChild(layer);
     }
     function map_p(p) {
@@ -262,7 +262,7 @@
   function commit() {
     cab.set(cab.drawer().name, cab.drawer().files, cab.drawer().folders, cab.drawer().comments);
   }
-  function fn_2() {
+  function list_2() {
     let out, d;
     out = [];
     d = cab.drawer();
@@ -273,7 +273,7 @@
     (function walk(list) { list.forEach(function (f) { (f.comments || []).forEach(function (c) { out.push({ id: f.id + '|' + c.id, where: 'Folder · ' + f.name, items: c.items }); }); walk(f.folders || []); }); })(d.folders);
     return out;
   }
-  function fn_text(text, me) {
+  function add_2(text, me) {
     let c;
     c = curTarget();
     if (!c.t) {
@@ -285,7 +285,7 @@
     commit();
     return true;
   }
-  function fn_id(id, text, me) {
+  function reply_2(id, text, me) {
     let p, t, c;
     p = id.split("|");
     t = target(p[0]);
@@ -298,7 +298,7 @@
       commit();
     }
   }
-  function fn_id_2(id) {
+  function resolve_2(id) {
     let p, t;
     p = id.split("|");
     t = target(p[0]);
@@ -313,28 +313,28 @@
       commit();
     }
   }
-  function fn_id_3(id) {
-    let p;
+  function jump_2(id) {
+    let p, hit;
     p = id.split("|")[0];
     if (p === ROOT) {
       cab.goPath([]);
     } else {
-      const hit = findFolder(p);
+      hit = findFolder(p);
       if (hit) {
         cab.goPath(hit.trail);
       }
     }
   }
-  comments = {hint: "Comment on the folder you are in (or the drawer)", list: fn_2, add: fn_text, reply: fn_id, resolve: fn_id_2, jump: fn_id_3};
-  function fn_k(k) {
+  comments = {hint: "Comment on the folder you are in (or the drawer)", list: list_2, add: add_2, reply: reply_2, resolve: resolve_2, jump: jump_2};
+  function mergeable_2(k) {
     return (k.indexOf("of:") === 0) || (k.indexOf("od:") === 0);
   }
-  RC.init({app: "cabinet", appName: "Cabinet", docName: "drawer", adapter: {snapshot: snapshot, apply: apply, mergeable: fn_k, begin: begin, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
-  function fn_3() {
+  RC.init({app: "cabinet", appName: "Cabinet", docName: "drawer", adapter: {snapshot: snapshot, apply: apply, mergeable: mergeable_2, begin: begin, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
+  function on_cabinet_change() {
     RC.changed();
     drawSoon();
   }
-  window.onCabinetChange = fn_3;
+  window.onCabinetChange = on_cabinet_change;
   tr = document.querySelector("#os-title .os-tr");
   if (tr) {
     tr.insertBefore(RC.shareButton(), tr.firstChild);

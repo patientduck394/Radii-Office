@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Live (Unlicense / CC0): share a design by link and work on it together. Changes go out element by element (last write wins), pointers and
 # who-is-here arrive live. The "edit" link changes the design, the "view" link only watches. Needs the Pally Cloud Worker (pally.radii-office.com).
-use strict
 P = window.Palette
 if not P:
     return
@@ -66,7 +65,7 @@ def forget(designId):
 liveDesign = ""
 # the design (its id in this browser) that the open room belongs to
 # Embedded in another Radii app (Flowbin shows a live design inside a page): ?embed=1 hides the chrome that leaves the design, ?name= is who is working
-QS = new URLSearchParams(location.search)
+QS = URLSearchParams(location.search)
 EMBED = QS.get("embed") == "1"
 if QS.get("name"):
     myName = String(QS.get("name")).trim().slice(0, 24) or myName
@@ -229,10 +228,10 @@ def connect(id, key):
         except Exception as e:
             pass
     url = WS + "/live/" + id + "?k=" + encodeURIComponent(key) + "&name=" + encodeURIComponent(myName or "Guest")
-    s = new WebSocket(url)
+    s = WebSocket(url)
     ws = s
     opened = False
-    def fn_ev(ev):
+    def onmessage_2(ev):
         var m
         try:
             m = JSON.parse(ev.data)
@@ -281,8 +280,8 @@ def connect(id, key):
         elif m.t == "stopped":
             left()
             toast("The owner turned editing off or removed this design. Your copy stays here!")
-    s.onmessage = fn_ev
-    def fn():
+    s.onmessage = onmessage_2
+    def onclose_2():
         if ws != s:
             return
         clearInterval(poll)
@@ -295,7 +294,7 @@ def connect(id, key):
             if link and ws == s:
                 connect(link.id, link.key)
         setTimeout(later, Math.min(8000, 800 * retry))
-    s.onclose = fn
+    s.onclose = onclose_2
 def drawPeople():
     host = $("pplive")
     if not host:
@@ -306,10 +305,10 @@ def drawPeople():
         a.style.setProperty("--c", p.color)
         a.title = p.name + (" (you, click to change your name)" if p.tab == you else "") + (", watching" if p.role == "view" else "")
         if p.tab == you:
-            def fn_e(e):
+            def onclick_2(e):
                 e.stopPropagation()
                 namePanel(a)
-            a.onclick = fn_e
+            a.onclick = onclick_2
         host.appendChild(a)
     people.forEach(each_p_2)
 def showCursor(m):
@@ -381,7 +380,7 @@ def stopSharing(mode):
     def then_r(r):
         def then_j(j):
             if not r.ok:
-                raise new Error(j.error or "Failed")
+                raise Error(j.error or "Failed")
             return j
         return r.json().then(then_j)
     def then_2():
@@ -412,18 +411,18 @@ def namePanel(anchor):
     if not X:
         return
     def open_fn_p(p):
-        def fn_2():
+        def fn():
             rename(i.value)
             q = document.querySelector(".pro-pop")
             if q:
                 q.classList.add("out")
         i = p.querySelector("#mynm")
-        go = fn_2
+        go = fn
         p.querySelector("#mynb").onclick = go
-        def fn_e_2(e):
+        def onkeydown_2(e):
             if e.key == "Enter":
                 go()
-        i.onkeydown = fn_e_2
+        i.onkeydown = onkeydown_2
         def later_3():
             i.focus()
             i.select()
@@ -441,7 +440,7 @@ def askName():
         except Exception as e:
             pass
         ok()
-    return new Promise(fn_ok)
+    return Promise(fn_ok)
 def base():
     return location.origin + "/app.html" if ON_CLOUD else "https://pally.radii-office.com/app.html"
 def share(anchor):
@@ -450,14 +449,14 @@ def share(anchor):
         edit = base() + "#/d/" + l.id + "." + l.edit
         view = base() + "#/v/" + l.id + "." + l.view
         def open_fn_p_2(p):
-            def fn_3():
+            def onclick_3():
                 rename(p.querySelector("#mynm").value)
-            p.querySelector("#mynb").onclick = fn_3
-            def fn_e_3(e):
+            p.querySelector("#mynb").onclick = onclick_3
+            def onkeydown_3(e):
                 if e.key == "Enter":
                     rename(e.target.value)
-            p.querySelector("#mynm").onkeydown = fn_e_3
-            def fn_4():
+            p.querySelector("#mynm").onkeydown = onkeydown_3
+            def onclick_4():
                 var b = p.querySelector("#stpb")
                 if b.dataset.sure:
                     stopSharing("freeze")
@@ -472,8 +471,8 @@ def share(anchor):
                             del b.dataset.sure
                             b.textContent = "Stop editing"
                     setTimeout(later_4, 4000)
-            p.querySelector("#stpb").onclick = fn_4
-            def fn_5():
+            p.querySelector("#stpb").onclick = onclick_4
+            def onclick_5():
                 var b = p.querySelector("#delb")
                 if b.dataset.sure:
                     stopSharing("delete")
@@ -488,9 +487,9 @@ def share(anchor):
                             del b.dataset.sure
                             b.textContent = "Delete from the cloud"
                     setTimeout(later_5, 5000)
-            p.querySelector("#delb").onclick = fn_5
+            p.querySelector("#delb").onclick = onclick_5
             def each_b(b):
-                def fn_6():
+                def onclick_6():
                     v = p.querySelector("#" + b.dataset.c).value
                     def then_3():
                         toast("Link copied!")
@@ -498,12 +497,12 @@ def share(anchor):
                         p.querySelector("#" + b.dataset.c).select()
                         toast("Press Ctrl C to copy!")
                     (navigator.clipboard.writeText(v) if navigator.clipboard else Promise.reject()).then(then_3, then_4)
-                b.onclick = fn_6
+                b.onclick = onclick_6
             p.querySelectorAll("[data-c]").forEach(each_b)
             def each_i(i):
-                def fn_7():
+                def onfocus_2():
                     i.select()
-                i.onfocus = fn_7
+                i.onfocus = onfocus_2
             p.querySelectorAll("input[type=text]").forEach(each_i)
         X.open(anchor, "<h5>Share live</h5><p class=\"pro-none\" style=\"margin-top:0\">Anyone with a link can open this design. Keep the edit link for people you trust. The view link never expires!</p><label>Can edit<input type=\"text\" readonly value=\"" + edit + "\" id=\"ce\"></label><button class=\"pro-go\" data-c=\"ce\">Copy edit link</button><label>Can watch<input type=\"text\" readonly value=\"" + view + "\" id=\"cv\"></label><div class=\"pro-row\"><button data-c=\"cv\">Copy view link</button></div><label>Your name<input type=\"text\" id=\"mynm\" maxlength=\"24\" value=\"" + esc(myName or "") + "\" placeholder=\"Guest\"></label><div class=\"pro-row\"><button id=\"mynb\">Change name</button><button class=\"pro-danger\" id=\"stpb\" title=\"Turns editing off. The view link keeps working forever.\">Stop editing</button></div><div class=\"pro-row\"><button class=\"pro-danger\" id=\"delb\" title=\"Removes the design from the cloud. Every link stops working.\">Delete from the cloud</button></div>", open_fn_p_2)
     mine = P.curId() if P.curId else ""
@@ -536,7 +535,7 @@ def share(anchor):
         def then_r_2(r):
             def then_j_2(j):
                 if not r.ok:
-                    raise new Error(j.error or "Failed")
+                    raise Error(j.error or "Failed")
                 return j
             return r.json().then(then_j_2)
         def then_j_3(j):
@@ -570,9 +569,9 @@ def shareMany(items, done):
     i = 0
     veil.appendChild(card)
     document.body.appendChild(veil)
-    def fn_8():
+    def fn_2():
         veil.remove()
-    close = fn_8
+    close = fn_2
     def on_pointerdown(e):
         if e.target == veil and i >= items.length:
             close()
@@ -596,12 +595,12 @@ def shareMany(items, done):
             if r.link:
                 var v = el("button", "", "Copy view link")
                 var e = el("button", "", "Copy edit link")
-                def fn_9():
+                def onclick_7():
                     copy(url(r.link, "view"), "View link copied!")
-                v.onclick = fn_9
-                def fn_10():
+                v.onclick = onclick_7
+                def onclick_8():
                     copy(url(r.link, "edit"), "Edit link copied!")
-                e.onclick = fn_10
+                e.onclick = onclick_8
                 row.appendChild(v)
                 row.appendChild(e)
             else:
@@ -614,16 +613,16 @@ def shareMany(items, done):
         allV = el("button", "go", "Copy all view links")
         allE = el("button", "", "Copy all edit links")
         cl = el("button", "", "Close")
-        def fn_11():
+        def onclick_9():
             def map_r(r):
                 return r.name + ": " + url(r.link, "view")
             copy(ok.map(map_r).join("\n"), ok.length + " view links copied!")
-        allV.onclick = fn_11
-        def fn_12():
+        allV.onclick = onclick_9
+        def onclick_10():
             def map_r_2(r):
                 return r.name + ": " + url(r.link, "edit")
             copy(ok.map(map_r_2).join("\n"), ok.length + " edit links copied!")
-        allE.onclick = fn_12
+        allE.onclick = onclick_10
         cl.onclick = close
         bar.appendChild(allV)
         bar.appendChild(allE)
@@ -649,7 +648,7 @@ def shareMany(items, done):
         def then_r_3(r):
             def then_j_4(j):
                 if not r.ok:
-                    raise new Error(j.error or "Failed")
+                    raise Error(j.error or "Failed")
                 return j
             return r.json().then(then_j_4)
         def then_j_5(j):
@@ -705,6 +704,6 @@ def on_pally_design(ev):
         askName().then(then_10)
 window.addEventListener("pally-design", on_pally_design)
 setTimeout(fromHash, 60)
-def fn_13():
+def is_shared():
     return not not (link and link.edit)
-window.PallyLive = {"share": share, "shareMany": shareMany, "stop": stopSharing, "rename": rename, "namePanel": namePanel, "isShared": fn_13}
+window.PallyLive = {"share": share, "shareMany": shareMany, "stop": stopSharing, "rename": rename, "namePanel": namePanel, "isShared": is_shared}

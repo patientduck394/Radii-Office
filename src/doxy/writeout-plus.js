@@ -71,14 +71,14 @@
     return m;
   }
   function getS() {
-    let m, d;
+    let m, d, s;
     m = metaEl(false);
     d = DEFAULTS();
     if (!m) {
       return d;
     }
     try {
-      const s = JSON.parse((m.getAttribute("data-json") || "{}"));
+      s = JSON.parse((m.getAttribute("data-json") || "{}"));
       return Object.assign(d, s, {hdr: Object.assign(d.hdr, (s.hdr || {})), ftr: Object.assign(d.ftr, (s.ftr || {}))});
     } catch (__e4) {
       {
@@ -104,12 +104,13 @@
     return ed.contains(r.commonAncestorContainer) ? r : null;
   }
   function restoreRange(r) {
+    let sel;
     if (!r) {
       return;
     }
     try {
       ed.focus();
-      const sel = window.getSelection();
+      sel = window.getSelection();
       sel.removeAllRanges();
       sel.addRange(r);
     } catch (__e5) {
@@ -177,7 +178,7 @@
   }
   decorating = false;
   function decorate() {
-    let sheets;
+    let sheets, S, list, n, has;
     if (decorating) {
       return;
     }
@@ -187,15 +188,15 @@
     }
     decorating = true;
     try {
-      const S = getS();
-      const list = Array.from(sheets.querySelectorAll(".wo-sheet"));
-      const n = list.length || 1;
+      S = getS();
+      list = Array.from(sheets.querySelectorAll(".wo-sheet"));
+      n = list.length || 1;
       function fn_o(o) {
         return !(!(((o.l || o.c) || o.r)));
       }
-      const has = fn_o;
+      has = fn_o;
       function each_sh(sh, i) {
-        let skip;
+        let skip, w, b, c;
         function each_x(x) {
           x.remove();
         }
@@ -217,15 +218,15 @@
         }
         [["hdr", "wo-hf-h"], ["ftr", "wo-hf-f"]].forEach(each_k);
         if (S.wm) {
-          const w = document.createElement("div");
+          w = document.createElement("div");
           w.className = "wo-wm";
           w.innerHTML = ("<b>" + esc(S.wm)) + "</b>";
           sh.insertBefore(w, sh.firstChild);
         }
         if (S.border) {
-          const b = document.createElement("div");
+          b = document.createElement("div");
           b.className = "wo-pborder";
-          const c = S.borderColor || "#475569";
+          c = S.borderColor || "#475569";
           b.style.border = (S.border === "double") ? ("4px double " + c) : (((S.border === "thick") ? ("3px solid " + c) : ("1.5px solid " + c)));
           if (S.border === "shadow") {
             b.style.boxShadow = "3px 3px 0 " + c;
@@ -295,7 +296,7 @@
       }
     }
     box.addEventListener("click", on_click);
-    function fn_b(b) {
+    function value_2(b) {
       function map_k(k) {
         return b.querySelector(("#hf-h" + k)).value;
       }
@@ -304,7 +305,7 @@
       }
       return {h: ["l", "c", "r"].map(map_k), f: ["l", "c", "r"].map(map_k_2), first: b.querySelector("#hf-first").checked};
     }
-    r = await dialog("Header & Footer", box, [{label: "Cancel", value: null}, {label: "OK", value: fn_b, primary: true}]);
+    r = await dialog("Header & Footer", box, [{label: "Cancel", value: null}, {label: "OK", value: value_2, primary: true}]);
     if (!r) {
       return;
     }
@@ -325,19 +326,19 @@
       setS(s);
       toast((t ? "Watermark set!" : "Watermark removed!"));
     }
-    function fn_2() {
+    function run_2() {
       set("DRAFT");
     }
-    function fn_3() {
+    function run_3() {
       set("CONFIDENTIAL");
     }
-    function fn_4() {
+    function run_4() {
       set("SAMPLE");
     }
-    function fn_5() {
+    function run_5() {
       set("DO NOT COPY");
     }
-    function fn_6() {
+    function run_6() {
       if (OS) {
         function then_t(t) {
           if ((t !== null) && (t !== undefined)) {
@@ -347,10 +348,10 @@
         OS.prompt("Watermark", "Text behind every page", (S.wm || "")).then(then_t);
       }
     }
-    function fn_7() {
+    function run_7() {
       set("");
     }
-    return [{label: "DRAFT", icon: "pen", checked: (S.wm === "DRAFT"), run: fn_2}, {label: "CONFIDENTIAL", icon: "lock", checked: (S.wm === "CONFIDENTIAL"), run: fn_3}, {label: "SAMPLE", icon: "tag", checked: (S.wm === "SAMPLE"), run: fn_4}, {label: "DO NOT COPY", icon: "x", checked: (S.wm === "DO NOT COPY"), run: fn_5}, {label: "Custom text…", icon: "font", run: fn_6}, {sep: true}, {label: "Remove Watermark", icon: "trash", run: fn_7}];
+    return [{label: "DRAFT", icon: "pen", checked: (S.wm === "DRAFT"), run: run_2}, {label: "CONFIDENTIAL", icon: "lock", checked: (S.wm === "CONFIDENTIAL"), run: run_3}, {label: "SAMPLE", icon: "tag", checked: (S.wm === "SAMPLE"), run: run_4}, {label: "DO NOT COPY", icon: "x", checked: (S.wm === "DO NOT COPY"), run: run_5}, {label: "Custom text…", icon: "font", run: run_6}, {sep: true}, {label: "Remove Watermark", icon: "trash", run: run_7}];
   }
   function borderMenu() {
     let S, colors;
@@ -363,23 +364,23 @@
       toast((b ? "Page border set!" : "Page border removed!"));
     }
     colors = [["#475569", "Slate"], ["#0369a1", "Sky"], ["#b45309", "Amber"], ["#15803d", "Green"], ["#be123c", "Rose"]];
-    function fn_8() {
+    function run_8() {
       set("");
     }
-    function fn_9() {
+    function run_9() {
       set("box");
     }
-    function fn_10() {
+    function run_10() {
       set("thick");
     }
-    function fn_11() {
+    function run_11() {
       set("double");
     }
-    function fn_12() {
+    function run_12() {
       set("shadow");
     }
     function map_c(c) {
-      function fn_13() {
+      function run_13() {
         let s;
         s = getS();
         s.borderColor = c[0];
@@ -388,9 +389,9 @@
         }
         setS(s);
       }
-      return {label: c[1], checked: (S.borderColor === c[0]), run: fn_13};
+      return {label: c[1], checked: (S.borderColor === c[0]), run: run_13};
     }
-    return [{label: "None", checked: (!S.border), run: fn_8}, {label: "Box", checked: (S.border === "box"), run: fn_9}, {label: "Thick Box", checked: (S.border === "thick"), run: fn_10}, {label: "Double Line", checked: (S.border === "double"), run: fn_11}, {label: "Shadow Box", checked: (S.border === "shadow"), run: fn_12}, {sep: true}, {header: "Color"}].concat(colors.map(map_c));
+    return [{label: "None", checked: (!S.border), run: run_8}, {label: "Box", checked: (S.border === "box"), run: run_9}, {label: "Thick Box", checked: (S.border === "thick"), run: run_10}, {label: "Double Line", checked: (S.border === "double"), run: run_11}, {label: "Shadow Box", checked: (S.border === "shadow"), run: run_12}, {sep: true}, {header: "Color"}].concat(colors.map(map_c));
   }
   activeCmt = null;
   function ago(ts) {
@@ -421,7 +422,7 @@
       pane.id = "wo-cmts";
       document.body.appendChild(pane);
       function on_click_2(e) {
-        let b, card, s, c;
+        let b, card, s, c, a, t, v;
         b = e.target.closest && e.target.closest("[data-a]");
         card = e.target.closest && e.target.closest(".wo-c");
         if (card && (!b)) {
@@ -444,7 +445,7 @@
         }
         if (b.dataset.a === "resolve") {
           c.resolved = !c.resolved;
-          const a = ed.querySelector(((".wo-cmt[data-cid=\"" + c.id) + "\"]"));
+          a = ed.querySelector(((".wo-cmt[data-cid=\"" + c.id) + "\"]"));
           if (a) {
             a.classList.toggle("wo-cmt-done", c.resolved);
           }
@@ -452,8 +453,8 @@
         } else if (b.dataset.a === "delete") {
           removeComment(c.id);
         } else if (b.dataset.a === "reply") {
-          const t = card.querySelector("textarea");
-          const v = t && t.value.trim();
+          t = card.querySelector("textarea");
+          v = t && t.value.trim();
           if (v) {
             c.replies = ((c.replies || [])).concat([{who: AUTHOR, ts: Date.now(), text: v}]);
             setS(s);
@@ -500,10 +501,10 @@
     renderComments();
   }
   function removeComment(id) {
-    let a, s;
+    let a, p, s;
     a = ed.querySelector(((".wo-cmt[data-cid=\"" + id) + "\"]"));
     if (a) {
-      const p = a.parentNode;
+      p = a.parentNode;
       while (a.firstChild) {
         p.insertBefore(a.firstChild, a);
       }
@@ -529,10 +530,10 @@
     box = document.createElement("div");
     box.className = "wo-pdlg";
     box.innerHTML = ("<label>Comment on “" + esc(String(saved).slice(0, 80))) + "”</label><textarea id=\"wo-cm-text\" rows=\"4\" placeholder=\"Write your comment…\"></textarea>";
-    function fn_b_2(b) {
+    function value_3(b) {
       return b.querySelector("#wo-cm-text").value.trim() || null;
     }
-    text = await dialog("New Comment", box, [{label: "Cancel", value: null}, {label: "Add Comment", value: fn_b_2, primary: true}]);
+    text = await dialog("New Comment", box, [{label: "Cancel", value: null}, {label: "Add Comment", value: value_3, primary: true}]);
     if (!text) {
       return;
     }
@@ -597,10 +598,10 @@
     return wrappers;
   }
   function on_click_3(e) {
-    let a, x;
+    let a, s, x;
     a = e.target.closest && e.target.closest(".wo-cmt");
     if (a) {
-      const s = getS();
+      s = getS();
       s.showComments = true;
       setS(s, true);
       focusComment(a.dataset.cid);
@@ -634,7 +635,7 @@
     return e;
   }
   function markDeleted(range) {
-    let frag, holder, w, texts, startIns, endIns, html, stampT, dels, first;
+    let frag, holder, w, texts, startIns, endIns, html, stampT, dels, first, r;
     frag = range.cloneContents();
     holder = document.createElement("div");
     holder.appendChild(frag);
@@ -674,14 +675,14 @@
     }
     dels.forEach(each_d);
     if (first) {
-      const r = document.createRange();
+      r = document.createRange();
       r.setStartBefore(first);
       r.collapse(true);
       restoreRange(r);
     }
   }
   function typeInsert(text) {
-    let sel, n, off, ins;
+    let sel, n, off, ins, prev, last, r;
     sel = window.getSelection();
     if (!text) {
       return;
@@ -690,15 +691,15 @@
     off = sel.anchorOffset;
     ins = ownIns(n);
     if ((!ins) && n) {
-      let prev = null;
+      prev = null;
       if ((n.nodeType === 3) && (off === 0)) {
         prev = n.previousSibling;
       } else if ((n.nodeType === 1) && (off > 0)) {
         prev = n.childNodes[(off - 1)];
       }
       if (((prev && (prev.nodeType === 1)) && prev.matches) && prev.matches("ins.wo-ins")) {
-        const last = (prev.lastChild && (prev.lastChild.nodeType === 3)) ? prev.lastChild : prev.appendChild(document.createTextNode(""));
-        const r = document.createRange();
+        last = (prev.lastChild && (prev.lastChild.nodeType === 3)) ? prev.lastChild : prev.appendChild(document.createTextNode(""));
+        r = document.createRange();
         r.setStart(last, last.nodeValue.length);
         r.collapse(true);
         restoreRange(r);
@@ -714,7 +715,7 @@
     document.execCommand("insertHTML", false, e.outerHTML);
   }
   function on_beforeinput(e) {
-    let sel, t;
+    let sel, t, text, back, unit, n, off;
     if (!tracking) {
       return;
     }
@@ -724,7 +725,7 @@
     }
     t = e.inputType || "";
     if (/^(insertText|insertReplacementText|insertFromPaste|insertFromDrop)$/.test(t)) {
-      const text = (e.data != null) ? e.data : ((e.dataTransfer ? e.dataTransfer.getData("text/plain") : ""));
+      text = (e.data != null) ? e.data : ((e.dataTransfer ? e.dataTransfer.getData("text/plain") : ""));
       e.preventDefault();
       if (!sel.isCollapsed) {
         markDeleted(sel.getRangeAt(0));
@@ -738,10 +739,10 @@
         markDeleted(sel.getRangeAt(0));
         return;
       }
-      const back = !/Forward/.test(t);
-      const unit = /Word/.test(t) ? "word" : ((/Line|Hard/.test(t) ? "lineboundary" : "character"));
-      const n = sel.anchorNode;
-      const off = sel.anchorOffset;
+      back = !/Forward/.test(t);
+      unit = /Word/.test(t) ? "word" : ((/Line|Hard/.test(t) ? "lineboundary" : "character"));
+      n = sel.anchorNode;
+      off = sel.anchorOffset;
       if ((ownIns(n) && (n.nodeType === 3)) && ((back ? (off > 0) : (off < n.nodeValue.length)))) {
         return;
       }
@@ -818,18 +819,18 @@
     return el;
   }
   function actOnCurrent(accept) {
-    let sel, el;
+    let sel, el, n, base, r;
     sel = window.getSelection();
     el = null;
     if (sel.rangeCount) {
-      const n = sel.getRangeAt(0).commonAncestorContainer;
-      const base = (n.nodeType === 3) ? n.parentElement : n;
+      n = sel.getRangeAt(0).commonAncestorContainer;
+      base = (n.nodeType === 3) ? n.parentElement : n;
       el = (base && base.closest) ? base.closest("ins.wo-ins, del.wo-del") : null;
       if ((((!el) && base) && base.matches) && base.matches("ins.wo-ins, del.wo-del")) {
         el = base;
       }
       if ((!el) && (!sel.isCollapsed)) {
-        const r = sel.getRangeAt(0);
+        r = sel.getRangeAt(0);
         function find_c(c) {
           return r.intersectsNode(c);
         }
@@ -864,19 +865,19 @@
     })();
   ra = null;
   function textMap() {
-    let map, w, text;
-    function fn_n(n) {
+    let map, w, text, t, blockBreak;
+    function accept_node(n) {
       return (n.parentElement && n.parentElement.closest(".wo-docmeta, del.wo-del, script, style, .wo-bib-skip")) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
     }
     map = [];
-    w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT, {acceptNode: fn_n});
+    w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT, {acceptNode: accept_node});
     text = "";
     for (let n = w.nextNode(); n; n = w.nextNode()) {
-      const t = n.nodeValue;
+      t = n.nodeValue;
       if (!t) {
         continue;
       }
-      const blockBreak = map.length && (blockOf(n) !== map[(map.length - 1)].block);
+      blockBreak = map.length && (blockOf(n) !== map[(map.length - 1)].block);
       if (blockBreak) {
         text += "\n";
       }
@@ -894,11 +895,11 @@
     return -1;
   }
   function rangeOf(map, a, b) {
-    let r, sOk;
+    let r, sOk, m;
     r = document.createRange();
     sOk = false;
     for (let i = 0; i < map.length; i += 1) {
-      const m = map[i];
+      m = map[i];
       if ((!sOk) && (a < m.end)) {
         r.setStart(m.node, Math.max(0, (a - m.start)));
         sOk = true;
@@ -911,13 +912,13 @@
     return sOk ? r : null;
   }
   function sentenceSpans(text, from_, to) {
-    let spans, re;
+    let spans, re, t;
     spans = [];
     re = /[^.!?\n]+[.!?]*[)"'”]*|\n+/g;
     let m;
     re.lastIndex = from_;
     while ((m = re.exec(text)) && (m.index < to)) {
-      const t = m[0];
+      t = m[0];
       if (t.trim()) {
         spans.push([m.index, Math.min((m.index + t.length), to)]);
       }
@@ -925,7 +926,7 @@
     return spans;
   }
   function readAloud() {
-    let tm, sel, from_, to, spans;
+    let tm, sel, from_, to, r, a, b, spans;
     if (!("speechSynthesis" in window)) {
       toast("This browser cannot read aloud!");
       return;
@@ -936,9 +937,9 @@
     from_ = 0;
     to = tm.text.length;
     if (sel.rangeCount && ed.contains(sel.anchorNode)) {
-      const r = sel.getRangeAt(0);
-      const a = offsetOf(tm.map, r.startContainer, r.startOffset);
-      const b = offsetOf(tm.map, r.endContainer, r.endOffset);
+      r = sel.getRangeAt(0);
+      a = offsetOf(tm.map, r.startContainer, r.startOffset);
+      b = offsetOf(tm.map, r.endContainer, r.endOffset);
       if (a >= 0) {
         from_ = a;
       }
@@ -957,7 +958,7 @@
     speakNext(0);
   }
   function speakNext(gen) {
-    let sp, text, u;
+    let sp, text, r, u, v;
     if ((!ra) || (gen !== ra.gen)) {
       return;
     }
@@ -969,7 +970,7 @@
     sp = ra.spans[ra.i];
     text = ra.tm.text.slice(sp[0], sp[1]).replace(/\s+/g, " ").trim();
     try {
-      const r = rangeOf(ra.tm.map, sp[0], sp[1]);
+      r = rangeOf(ra.tm.map, sp[0], sp[1]);
       if (((r && window.CSS) && CSS.highlights) && window.Highlight) {
         CSS.highlights.set("wo-read", new Highlight(r));
       }
@@ -984,7 +985,7 @@
       function find_x_2(x) {
         return x.name === ra.voice;
       }
-      const v = speechSynthesis.getVoices().find(find_x_2);
+      v = speechSynthesis.getVoices().find(find_x_2);
       if (v) {
         u.voice = v;
       }
@@ -996,13 +997,13 @@
       }
     }
     u.onend = next;
-    function fn_e(e) {
+    function onerror_2(e) {
       if (e && (e.error === "interrupted")) {
         return;
       }
       next();
     }
-    u.onerror = fn_e;
+    u.onerror = onerror_2;
     speechSynthesis.speak(u);
   }
   function stopRead(quiet) {
@@ -1098,7 +1099,7 @@
       bar.addEventListener("change", on_change);
       document.body.appendChild(bar);
     }
-    function fn_14() {
+    function fn_2() {
       try {
         return speechSynthesis.getVoices();
       } catch (__e10) {
@@ -1108,7 +1109,7 @@
         }
       }
     }
-    voices = fn_14();
+    voices = fn_2();
     function map_v(v) {
       return ((("<option" + (((ra && (ra.voice === v.name)) ? " selected" : ""))) + ">") + esc(v.name)) + "</option>";
     }
@@ -1116,12 +1117,12 @@
   }
   if ("speechSynthesis" in window) {
     try {
-      function fn_15() {
+      function onvoiceschanged_2() {
         if (ra) {
           drawRaBar();
         }
       }
-      speechSynthesis.onvoiceschanged = fn_15;
+      speechSynthesis.onvoiceschanged = onvoiceschanged_2;
     } catch (__e11) {
       {
         const e = __e11;
@@ -1207,40 +1208,40 @@
       toast((((("Space " + side) + " paragraph: ") + px) + "px!"));
     }
     function map_x(x) {
-      function fn_16() {
+      function run_14() {
         set(x[1]);
       }
-      return {label: x[0], checked: (cur === x[1]), run: fn_16};
+      return {label: x[0], checked: (cur === x[1]), run: run_14};
     }
     L = [["1.0", 1], ["1.15", 1.15], ["1.5", 1.5], ["2.0", 2], ["2.5", 2.5], ["3.0", 3]].map(map_x);
-    function fn_17() {
+    function run_15() {
       set(0);
     }
-    function fn_18() {
+    function run_16() {
       sp("before", 12);
     }
-    function fn_19() {
+    function run_17() {
       sp("before", 0);
     }
-    function fn_20() {
+    function run_18() {
       sp("after", 12);
     }
-    function fn_21() {
+    function run_19() {
       sp("after", 0);
     }
-    return L.concat([{sep: true}, {label: "Default spacing", run: fn_17}, {sep: true}, {label: "Add space before paragraph", run: fn_18}, {label: "Remove space before", run: fn_19}, {label: "Add space after paragraph", run: fn_20}, {label: "Remove space after", run: fn_21}]);
+    return L.concat([{sep: true}, {label: "Default spacing", run: run_15}, {sep: true}, {label: "Add space before paragraph", run: run_16}, {label: "Remove space before", run: run_17}, {label: "Add space after paragraph", run: run_18}, {label: "Remove space after", run: run_19}]);
   }
   function dropCapMenu() {
-    function fn_22() {
+    function run_20() {
       dropCap(false);
     }
-    function fn_23() {
+    function run_21() {
       dropCap(true);
     }
-    return [{label: "None", run: fn_22}, {label: "Dropped letter", run: fn_23}];
+    return [{label: "None", run: run_20}, {label: "Dropped letter", run: run_21}];
   }
   function dropCap(on) {
-    let b, had, w, n, t, i, span, after;
+    let b, had, p, w, n, t, i, span, after;
     b = blockOf(((curRange() || {})).startContainer);
     if (!b) {
       toast("Click in a paragraph first!");
@@ -1249,7 +1250,7 @@
     had = b.querySelector(":scope > .wo-dropcap");
     if (!on) {
       if (had) {
-        const p = had.parentNode;
+        p = had.parentNode;
         p.insertBefore(document.createTextNode(had.textContent), had);
         had.remove();
         p.normalize();
@@ -1292,7 +1293,7 @@
     return Array.from(ed.querySelectorAll(".wo-bm")).map(map_b);
   }
   async function bookmarkDialog() {
-    let r, saved, box, list, name, rr;
+    let r, saved, box, list, name, rr, s, ws;
     r = curRange();
     saved = r ? r.cloneRange() : null;
     box = document.createElement("div");
@@ -1303,14 +1304,14 @@
     }
     box.innerHTML = "<label>Bookmark name (letters, numbers and _)</label><input type=\"text\" id=\"wo-bm-name\" spellcheck=\"false\" placeholder=\"chapter_one\">" + ((list.length ? ("<label>Existing bookmarks</label>" + list.map(map_b_2).join("")) : "<p class=\"tok\">No bookmarks yet! Select some text (or just click), name it, and press Add!</p>"));
     function on_click_5(e) {
-      let g, d;
+      let g, d, b;
       g = e.target.closest && e.target.closest("[data-go]");
       d = e.target.closest && e.target.closest("[data-del]");
       if (g) {
         goBookmark(g.dataset.go);
       }
       if (d) {
-        const b = ed.querySelector(((".wo-bm[data-bm=\"" + d.dataset.del) + "\"]"));
+        b = ed.querySelector(((".wo-bm[data-bm=\"" + d.dataset.del) + "\"]"));
         if (b) {
           unwrap(b);
           save();
@@ -1319,10 +1320,10 @@
       }
     }
     box.addEventListener("click", on_click_5);
-    function fn_b_3(b) {
+    function value_4(b) {
       return slug(b.querySelector("#wo-bm-name").value) || null;
     }
-    name = await dialog("Bookmark", box, [{label: "Close", value: null}, {label: "Add", value: fn_b_3, primary: true}]);
+    name = await dialog("Bookmark", box, [{label: "Close", value: null}, {label: "Add", value: value_4, primary: true}]);
     if (!name) {
       return;
     }
@@ -1337,7 +1338,7 @@
       return;
     }
     if (rr.collapsed) {
-      const s = document.createElement("span");
+      s = document.createElement("span");
       s.className = "wo-bm";
       s.setAttribute("data-bm", name);
       s.id = "bm-" + name;
@@ -1350,7 +1351,7 @@
         s.setAttribute("data-bm", name);
         return s;
       }
-      const ws = wrapRange(rr, wrap_range_fn_2);
+      ws = wrapRange(rr, wrap_range_fn_2);
       if (ws[0]) {
         ws[0].id = "bm-" + name;
       }
@@ -1373,7 +1374,7 @@
     setTimeout(later_2, 1300);
   }
   async function crossRefDialog() {
-    let r, saved, heads, marks, box, pick;
+    let r, saved, heads, marks, box, pick, rr;
     r = curRange();
     saved = r ? r.cloneRange() : null;
     function keep_h(h) {
@@ -1394,10 +1395,10 @@
       return ((("<option value=\"h:" + i) + "\">Heading: ") + esc(h.textContent.trim().slice(0, 50))) + "</option>";
     }
     box.innerHTML = ((("<label>Refer to</label><select id=\"wo-xr-t\">" + marks.map(map_b_3).join("")) + heads.map(map_h).join("")) + "</select>") + "<label>Insert</label><select id=\"wo-xr-k\"><option value=\"text\">The text</option><option value=\"page\">The page number</option><option value=\"above\">“above” or “below”</option></select>";
-    function fn_b_4(b) {
+    function value_5(b) {
       return {t: b.querySelector("#wo-xr-t").value, k: b.querySelector("#wo-xr-k").value};
     }
-    pick = await dialog("Cross-reference", box, [{label: "Cancel", value: null}, {label: "Insert", value: fn_b_4, primary: true}]);
+    pick = await dialog("Cross-reference", box, [{label: "Cancel", value: null}, {label: "Insert", value: value_5, primary: true}]);
     if (!pick) {
       return;
     }
@@ -1422,7 +1423,7 @@
     if (pick.k === "page") {
       text = String((window.WriteoutPages ? window.WriteoutPages.pageOf(target) : 1));
     } else if (pick.k === "above") {
-      const rr = curRange();
+      rr = curRange();
       text = ((rr && rr.startContainer) && (rr.startContainer.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_PRECEDING)) ? "above" : "below";
     }
     document.execCommand("insertHTML", false, (((((((("<a class=\"wo-xref\" data-xref=\"" + esc(name)) + "\" data-kind=\"") + pick.k) + "\" href=\"#") + esc(name)) + "\">") + esc(text)) + "</a>&nbsp;"));
@@ -1460,9 +1461,9 @@
     return (n.indexOf(",") >= 0) ? n.split(",")[0].trim() : n.trim().split(/\s+/).pop();
   }
   function firstInit(n) {
-    let p;
+    let f, p;
     if (n.indexOf(",") >= 0) {
-      const f = n.split(",").slice(1).join(",").trim();
+      f = n.split(",").slice(1).join(",").trim();
       function map_x_3(x) {
         return x[0] + ".";
       }
@@ -1521,7 +1522,7 @@
     return (style === "mla") ? "Works Cited" : (((style === "chicago") ? "Bibliography" : "References"));
   }
   function renderCites() {
-    let S, bib;
+    let S, bib, used, list;
     S = getS();
     function each_c(c) {
       let s;
@@ -1539,14 +1540,14 @@
       function map_c_3(c) {
         return c.getAttribute("data-src");
       }
-      const used = Array.from(new Set(Array.from(ed.querySelectorAll(".wo-cite")).map(map_c_3)));
+      used = Array.from(new Set(Array.from(ed.querySelectorAll(".wo-cite")).map(map_c_3)));
       function keep_s(s) {
         return used.indexOf(s.id) >= 0;
       }
       function compare_a(a, b) {
         return lastName(((names(a.author)[0] || a.title) || "")).localeCompare(lastName(((names(b.author)[0] || b.title) || "")));
       }
-      const list = S.sources.filter(keep_s).sort(compare_a);
+      list = S.sources.filter(keep_s).sort(compare_a);
       function map_s_2(s) {
         return ("<li>" + entry(s, S.citeStyle)) + "</li>";
       }
@@ -1571,8 +1572,9 @@
     editing = null;
     draw();
     function on_change_2(e) {
+      let s;
       if (e.target.id === "wo-cs") {
-        const s = getS();
+        s = getS();
         s.citeStyle = e.target.value;
         setS(s);
         renderCites();
@@ -1580,7 +1582,7 @@
     }
     box.addEventListener("change", on_change_2);
     function on_click_6(e) {
-      let b, id;
+      let b, id, x, v, rec, i;
       b = e.target.closest && e.target.closest("[data-a]");
       if (!b) {
         return;
@@ -1600,7 +1602,7 @@
         function find_s(s) {
           return s.id === id;
         }
-        const x = getS().sources.find(find_s);
+        x = getS().sources.find(find_s);
         if (!x) {
           return;
         }
@@ -1618,17 +1620,17 @@
         function fn_i(i) {
           return box.querySelector(("#" + i)).value.trim();
         }
-        const v = fn_i;
+        v = fn_i;
         if ((!v("wo-s-t")) && (!v("wo-s-au"))) {
           toast("Give the source a title or an author!");
           return;
         }
         const s = getS();
-        const rec = {id: (editing || rid()), author: v("wo-s-au"), year: v("wo-s-y"), title: v("wo-s-t"), container: v("wo-s-c"), pages: v("wo-s-p"), url: v("wo-s-u")};
+        rec = {id: (editing || rid()), author: v("wo-s-au"), year: v("wo-s-y"), title: v("wo-s-t"), container: v("wo-s-c"), pages: v("wo-s-p"), url: v("wo-s-u")};
         function find_index_x(x) {
           return x.id === rec.id;
         }
-        const i = s.sources.findIndex(find_index_x);
+        i = s.sources.findIndex(find_index_x);
         if (i >= 0) {
           s.sources[i] = rec;
         } else {
@@ -1651,10 +1653,10 @@
       return [{label: "Add a source first…", icon: "plus", run: sourcesDialog}];
     }
     function map_s_4(s) {
-      function fn_24() {
+      function run_22() {
         insertCite(s.id);
       }
-      return {label: ((inText(s, S.citeStyle) + "  ") + ((s.title || "")).slice(0, 36)), run: fn_24};
+      return {label: ((inText(s, S.citeStyle) + "  ") + ((s.title || "")).slice(0, 36)), run: run_22};
     }
     return S.sources.map(map_s_4).concat([{sep: true}, {label: "Manage Sources…", icon: "gear", run: sourcesDialog}]);
   }
@@ -1717,23 +1719,23 @@
       return;
     }
     sheetsWatch.on = true;
-    function fn_25() {
+    function fn_3() {
       if (!decorating) {
         refresh();
       }
     }
-    new MutationObserver(fn_25).observe(s, {childList: true});
+    new MutationObserver(fn_3).observe(s, {childList: true});
   }
   function on_beforeprint() {
     printStyle(getS());
   }
   window.addEventListener("beforeprint", on_beforeprint);
-  function fn_26() {
+  function fn_4() {
     if (!decorating) {
       refresh();
     }
   }
-  new MutationObserver(fn_26).observe(ed, {childList: true});
+  new MutationObserver(fn_4).observe(ed, {childList: true});
   function on_input() {
     clearTimeout(refresh.t);
     function later_4() {
@@ -1753,29 +1755,29 @@
     renderCites();
   }
   setTimeout(later_5, 800);
-  function fn_27() {
+  function comments_on() {
     return !(!getS().showComments);
   }
-  function fn_28() {
+  function comments_2() {
     return getS().comments;
   }
-  function fn_29() {
+  function tracking_2() {
     return tracking;
   }
-  function fn_30() {
+  function accept_all() {
     acceptAll(true);
   }
-  function fn_31() {
+  function reject_all() {
     acceptAll(false);
   }
-  function fn_32() {
+  function next_change() {
     gotoChange(1);
   }
-  function fn_33() {
+  function prev_change() {
     gotoChange((-1));
   }
-  function fn_34() {
+  function reading_2() {
     return !(!ra);
   }
-  window.WriteoutPlus = {headerFooter: headerFooterDialog, watermarkMenu: watermarkMenu, borderMenu: borderMenu, newComment: newComment, showComments: showComments, commentsOn: fn_27, removeComment: removeComment, comments: fn_28, tracking: fn_29, setTracking: setTracking, acceptAll: fn_30, rejectAll: fn_31, nextChange: fn_32, prevChange: fn_33, changes: changes, showMarkup: showMarkup, readAloud: readAloud, stopRead: stopRead, reading: fn_34, formatPainter: formatPainter, lineSpacingMenu: lineSpacingMenu, dropCapMenu: dropCapMenu, dropCap: dropCap, bookmark: bookmarkDialog, crossRef: crossRefDialog, updateXrefs: updateXrefs, goBookmark: goBookmark, sources: sourcesDialog, citeMenu: citeMenu, insertCite: insertCite, bibliography: insertBibliography, renderCites: renderCites, settings: getS, setSettings: setS, decorate: decorate, inText: inText, entry: entry};
+  window.WriteoutPlus = {headerFooter: headerFooterDialog, watermarkMenu: watermarkMenu, borderMenu: borderMenu, newComment: newComment, showComments: showComments, commentsOn: comments_on, removeComment: removeComment, comments: comments_2, tracking: tracking_2, setTracking: setTracking, acceptAll: accept_all, rejectAll: reject_all, nextChange: next_change, prevChange: prev_change, changes: changes, showMarkup: showMarkup, readAloud: readAloud, stopRead: stopRead, reading: reading_2, formatPainter: formatPainter, lineSpacingMenu: lineSpacingMenu, dropCapMenu: dropCapMenu, dropCap: dropCap, bookmark: bookmarkDialog, crossRef: crossRefDialog, updateXrefs: updateXrefs, goBookmark: goBookmark, sources: sourcesDialog, citeMenu: citeMenu, insertCite: insertCite, bibliography: insertBibliography, renderCites: renderCites, settings: getS, setSettings: setS, decorate: decorate, inText: inText, entry: entry};
 })();

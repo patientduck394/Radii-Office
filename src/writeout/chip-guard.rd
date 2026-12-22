@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Chip guard! One shared rule for EVERY formatting chip in the note (Gel Orbs, Gel Bubbles and all their
 # cousins, Aero and Logo chips, Unique Chips, Custom Chips, Custom CSS chips, tag chips, Annotate highlights,
@@ -12,7 +12,6 @@
 # (Bold, italic, underline and the like are handled by each app's own code.)
 # window.KdChips = { sel: () => selector, host, seed }
 # =====================================================================
-use strict
 MARK = "​"
 canvas = document.getElementById("wysiwyg-canvas")
 if not canvas:
@@ -49,7 +48,8 @@ def host(node):
             return s
         s = s.parentElement.closest(selector()) if s.parentElement and s.parentElement.closest else None
     return None
-text = lambda el: (el.textContent or "").split(MARK).join("")
+def text(el):
+    return (el.textContent or "").split(MARK).join("")
 def save():
     try:
         if typeof(autoSaveCanvasContent) == "function":
@@ -71,7 +71,7 @@ def caretIn(el):
 def keep(el):
     sel = window.getSelection()
     try:
-        const r = document.createRange()
+        r = document.createRange()
         r.selectNodeContents(el)
         sel.removeAllRanges()
         sel.addRange(r)
@@ -110,20 +110,20 @@ def on_selectionchange():
 document.addEventListener("selectionchange", on_selectionchange)
 def on_beforeinput(ev):
     try:
-        const type = ev.inputType or ""
+        type = ev.inputType or ""
         if type.indexOf("delete") != 0 or ev.isComposing or type == "deleteByCut" or type == "deleteByDrag":
             return
-        const sel = window.getSelection()
+        sel = window.getSelection()
         if not sel.rangeCount:
             return
-        const cur = sel.getRangeAt(0)
+        cur = sel.getRangeAt(0)
         if not canvas.contains(cur.commonAncestorContainer):
             return
-        const backward = regex(r"Backward", "").test(type)
+        backward = regex(r"Backward", "").test(type)
         # what would this keypress delete?
-        let target = None
+        target = None
         try:
-            const tr = ev.getTargetRanges() if ev.getTargetRanges else []
+            tr = ev.getTargetRanges() if ev.getTargetRanges else []
             if tr and tr.length == 1:
                 target = document.createRange()
                 target.setStart(tr[0].startContainer, tr[0].startOffset)
@@ -133,13 +133,13 @@ def on_beforeinput(ev):
         if not target:
             target = cur.cloneRange()
         # the chip this deletion lives in (or the one chip it exactly covers)
-        let h = host(target.commonAncestorContainer)
+        h = host(target.commonAncestorContainer)
         if not h and target.startContainer == target.endContainer and target.endOffset - target.startOffset == 1:
-            const n = target.startContainer.childNodes and target.startContainer.childNodes[target.startOffset]
+            n = target.startContainer.childNodes and target.startContainer.childNodes[target.startOffset]
             if n and n.nodeType == 1 and host(n) == n:
                 h = n
         if not h and sel.isCollapsed:
-            const at = host(cur.startContainer)
+            at = host(cur.startContainer)
             if at and text(at) == "":
                 h = at
         if not h:
@@ -147,12 +147,12 @@ def on_beforeinput(ev):
         if text(h) == "":
             # already empty. Backspace removes it, Delete hops over it and deletes what is next
             ev.preventDefault()
-            const r = document.createRange()
+            r = document.createRange()
             r.setStartAfter(h)
             r.collapse(True)
             if backward:
-                const parent = h.parentNode
-                const idx = Array.prototype.indexOf.call(parent.childNodes, h)
+                parent = h.parentNode
+                idx = Array.prototype.indexOf.call(parent.childNodes, h)
                 h.remove()
                 r.setStart(parent, Math.min(idx, parent.childNodes.length))
                 r.collapse(True)
@@ -168,7 +168,7 @@ def on_beforeinput(ev):
             save()
             return
         # this deletion would wipe the chip's whole text, so empty it but keep it
-        const gone = target.toString().split(MARK).join("")
+        gone = target.toString().split(MARK).join("")
         if not gone or gone != text(h):
             return
         ev.preventDefault()
@@ -180,17 +180,17 @@ canvas.addEventListener("beforeinput", on_beforeinput, True)
 # real text arrived in an emptied chip, so the placeholder goes and the caret stays put
 def on_input():
     try:
-        const sel = window.getSelection()
+        sel = window.getSelection()
         if not sel.rangeCount:
             return
-        const h = host(sel.anchorNode)
+        h = host(sel.anchorNode)
         if not h or not h.hasAttribute("data-empty-style") or text(h) == "":
             return
-        const an = sel.anchorNode
-        const ao = sel.anchorOffset
-        let off = ao
-        const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT)
-        const nodes = []
+        an = sel.anchorNode
+        ao = sel.anchorOffset
+        off = ao
+        walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT)
+        nodes = []
         while walker.nextNode():
             nodes.push(walker.currentNode)
         def each_t(t):
@@ -202,7 +202,7 @@ def on_input():
         nodes.forEach(each_t)
         h.removeAttribute("data-empty-style")
         if an and an.nodeType == 3 and an.isConnected:
-            const r = document.createRange()
+            r = document.createRange()
             r.setStart(an, Math.max(0, Math.min(off, an.length)))
             r.collapse(True)
             sel.removeAllRanges()

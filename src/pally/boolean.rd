@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Shape math on real paths: Add, Subtract, Intersect and Exclude cut every outline where it crosses the others, keep the pieces that border the result
 # and join them into new outlines. No picture is made, so the result is still a shape with a fill, a stroke and effects. Written for Pally. Uncopyright.
-use strict
 P = window.Palette
 X = window.PallyPro
 PL = window.PL
@@ -342,7 +341,7 @@ def strokeUnion(lines, r):
     ny = Math.ceil((y2 - y1 + 2 * pad) / step) + 1
     if nx * ny > 2200000:
         return None
-    F = new Float32Array(nx * ny).fill(r * 4)
+    F = Float32Array(nx * ny).fill(r * 4)
     def each_l_3(l):
         cfor var i = 0; i + 1 < l.length; i += 1:
             var a = l[i]
@@ -460,7 +459,7 @@ def rdp(loop, tol):
         seg = []
         cfor var i = a; i <= b; i += 1:
             seg.push(loop[i % n])
-        keep = new Array(seg.length).fill(False)
+        keep = Array(seg.length).fill(False)
         keep[0] = keep[seg.length - 1] = True
         st = [[0, seg.length - 1]]
         while st.length:
@@ -955,7 +954,7 @@ def orientSubs(subs, w, h):
         want = -1 if depth % 2 else 1
         return reversePn(pn) if a and (1 if a > 0 else -1) != want else pn
     return subs.map(map_pn_5)
-def fn_w(w, h, r, e):
+def d_2(w, h, r, e):
     subs = e and e.subs or []
     if e and e.nz:
         def map_pn_6(pn):
@@ -964,7 +963,7 @@ def fn_w(w, h, r, e):
     def map_pn_7(pn):
         return PL.pathD(pn, True, w, h)
     return orientSubs(subs, w, h).map(map_pn_7).join("")
-PL.SHAPES.compound = {"name": "Combined path", "evenodd": True, "d": fn_w}
+PL.SHAPES.compound = {"name": "Combined path", "evenodd": True, "d": d_2}
 # returns the new element or null when a shape cannot be turned into an outline (then the old picture way is used)
 # the exact outline (curves kept) of a closed shape, or null
 def exactLoops(e):
@@ -1048,7 +1047,7 @@ def divide(els):
         write(ne, c.segs)
         return ne
     return cells.map(map_c)
-def fn_e(e):
+def outline_2(e):
     # the stroke of a line or outline becomes a filled shape
     if not (e.sw > 0 and e.stroke) or not window.PallyOffset:
         return None
@@ -1063,7 +1062,7 @@ def fn_e(e):
     del ne.dash
     write(ne, loops)
     return ne
-def fn_op(op, els):
+def apply_2(op, els):
     if not window.PallyOffset:
         return None
     if op == "combine":
@@ -1089,4 +1088,4 @@ def fn_op(op, els):
         del ne.dash
     write(ne, loops)
     return ne
-window.PallyBool = {"combine": combine, "divide": divide, "run": run, "loopsOf": loopsOf, "strokeOnly": strokeOnly, "nodes": nodes, "_stroke": {"lines": strokeLines, "touches": touchesItself, "union": strokeUnion}, "outline": fn_e, "apply": fn_op}
+window.PallyBool = {"combine": combine, "divide": divide, "run": run, "loopsOf": loopsOf, "strokeOnly": strokeOnly, "nodes": nodes, "_stroke": {"lines": strokeLines, "touches": touchesItself, "union": strokeUnion}, "outline": outline_2, "apply": apply_2}

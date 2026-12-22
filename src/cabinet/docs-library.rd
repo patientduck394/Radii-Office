@@ -17,10 +17,10 @@ def fn_khix():
     cfgRef = None if shell else {"key": (location.pathname.split("/").filter(Boolean).slice(-2)[0] or "app").replace(regex(r"\.html?$", ""), "") or "app", "title": None}
     if not shell:
         # (Vadivam icons, like the File menus of the other apps)
-        const svgs = {"file": "<path d=\"M20 12c0-4.2-5.8-10-10-10H8.8c-1.68 0-2.52 0-3.162.327a3 3 0 0 0-1.311 1.311C4 4.28 4 5.12 4 6.8v10.4c0 1.68 0 2.52.327 3.162a3 3 0 0 0 1.311 1.311C6.28 22 7.12 22 8.8 22h6.4c1.68 0 2.52 0 3.162-.327a3 3 0 0 0 1.311-1.311C20 19.72 20 18.88 20 17.2Zm0 0a3 3 0 0 0-3-3c-1.4 0-2.1 0-2.635-.273a2.5 2.5 0 0 1-1.092-1.092C13 7.1 13 6.4 13 5a3 3 0 0 0-3-3\"/>", "newDoc": "<path d=\"M20 12c0-4.2-5.8-10-10-10H8.8c-1.68 0-2.52 0-3.162.327a3 3 0 0 0-1.311 1.311C4 4.28 4 5.12 4 6.8v10.4c0 1.68 0 2.52.327 3.162a3 3 0 0 0 1.311 1.311C6.28 22 7.12 22 8.8 22h6.4c1.68 0 2.52 0 3.162-.327a3 3 0 0 0 1.311-1.311C20 19.72 20 18.88 20 17.2Zm0 0a3 3 0 0 0-3-3c-1.4 0-2.1 0-2.635-.273a2.5 2.5 0 0 1-1.092-1.092C13 7.1 13 6.4 13 5a3 3 0 0 0-3-3M8 15.5h5M10.5 18v-5\"/>", "export": "<path d=\"M3 17.005C3 19.203 4.58 22 7.375 22h9.25C19.422 22 21 19.2 21 17m-9 0V2m6.5 6.094a12.56 12.56 0 0 1-5.276-4.334L12 2l-1.224 1.76A12.56 12.56 0 0 1 5.5 8.094\"/>", "copy": "<path d=\"m12.962 21.81.242-.076a12.98 12.98 0 0 0 8.606-8.777c.19-.46.19-1.043.19-2.207A3.747 3.747 0 0 0 18.255 7h-2.45c-3.08 0-4.619 0-5.795.6A5.5 5.5 0 0 0 7.608 10C7 11.176 7 12.716 7 15.794v2.455A3.75 3.75 0 0 0 10.757 22c1.163 0 1.746 0 2.205-.19a2.5 2.5 0 0 0 1.352-1.353c.19-.459.19-1.043.19-2.207s0-1.747.19-2.207a2.5 2.5 0 0 1 1.353-1.353c.458-.19 1.041-.19 2.205-.19s1.746 0 2.206-.19a2.5 2.5 0 0 0 1.352-1.353M7 17c-2.751 0-4.991-2.239-4.997-5q-.006-2.305.001-4.61C2.015 4.396 4.458 2 7.451 2h4.555a5 5 0 0 1 4.997 5\"/>", "clock": "<path d=\"M12 6.75v6l4 2\"/><path d=\"M2 12a10 10 0 0 1 20 0c0 2.626-1.072 5.214-2.929 7.071A10.1 10.1 0 0 1 12 22a10.1 10.1 0 0 1-7.071-2.929A10.1 10.1 0 0 1 2 12\"/>", "trash": "<path d=\"M4 6h16M8.923 6c0-5.313 6.154-5.313 6.154 0M13.6 10.367a26.8 26.8 0 0 1 0 6.537m-3.2-6.536a26.8 26.8 0 0 0 0 6.536M5.6 8.706s-.252 6.219.445 9.227C6.73 20.89 7.8 22 10.741 22h2.518c2.941 0 4.012-1.11 4.697-4.067.697-3.008.444-9.227.444-9.227\"/>", "pen": "<path d=\"M8.153 20.145a11.14 11.14 0 0 1-5.298-5.298L14.603 3.098a3.747 3.747 0 0 1 5.299 5.3L8.665 19.632c-.505.505-.757.757-1.052.938a3 3 0 0 1-.844.35c-.336.08-.693.08-1.407.08H2.01L2 16.91c0-.774.308-1.516.855-2.063M15 21h7\"/>", "star": "<path d=\"M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z\"/>", "check": "<path d=\"M5 12l5 5 9-10\"/>"}
-        def fn_n(n):
+        svgs = {"file": "<path d=\"M20 12c0-4.2-5.8-10-10-10H8.8c-1.68 0-2.52 0-3.162.327a3 3 0 0 0-1.311 1.311C4 4.28 4 5.12 4 6.8v10.4c0 1.68 0 2.52.327 3.162a3 3 0 0 0 1.311 1.311C6.28 22 7.12 22 8.8 22h6.4c1.68 0 2.52 0 3.162-.327a3 3 0 0 0 1.311-1.311C20 19.72 20 18.88 20 17.2Zm0 0a3 3 0 0 0-3-3c-1.4 0-2.1 0-2.635-.273a2.5 2.5 0 0 1-1.092-1.092C13 7.1 13 6.4 13 5a3 3 0 0 0-3-3\"/>", "newDoc": "<path d=\"M20 12c0-4.2-5.8-10-10-10H8.8c-1.68 0-2.52 0-3.162.327a3 3 0 0 0-1.311 1.311C4 4.28 4 5.12 4 6.8v10.4c0 1.68 0 2.52.327 3.162a3 3 0 0 0 1.311 1.311C6.28 22 7.12 22 8.8 22h6.4c1.68 0 2.52 0 3.162-.327a3 3 0 0 0 1.311-1.311C20 19.72 20 18.88 20 17.2Zm0 0a3 3 0 0 0-3-3c-1.4 0-2.1 0-2.635-.273a2.5 2.5 0 0 1-1.092-1.092C13 7.1 13 6.4 13 5a3 3 0 0 0-3-3M8 15.5h5M10.5 18v-5\"/>", "export": "<path d=\"M3 17.005C3 19.203 4.58 22 7.375 22h9.25C19.422 22 21 19.2 21 17m-9 0V2m6.5 6.094a12.56 12.56 0 0 1-5.276-4.334L12 2l-1.224 1.76A12.56 12.56 0 0 1 5.5 8.094\"/>", "copy": "<path d=\"m12.962 21.81.242-.076a12.98 12.98 0 0 0 8.606-8.777c.19-.46.19-1.043.19-2.207A3.747 3.747 0 0 0 18.255 7h-2.45c-3.08 0-4.619 0-5.795.6A5.5 5.5 0 0 0 7.608 10C7 11.176 7 12.716 7 15.794v2.455A3.75 3.75 0 0 0 10.757 22c1.163 0 1.746 0 2.205-.19a2.5 2.5 0 0 0 1.352-1.353c.19-.459.19-1.043.19-2.207s0-1.747.19-2.207a2.5 2.5 0 0 1 1.353-1.353c.458-.19 1.041-.19 2.205-.19s1.746 0 2.206-.19a2.5 2.5 0 0 0 1.352-1.353M7 17c-2.751 0-4.991-2.239-4.997-5q-.006-2.305.001-4.61C2.015 4.396 4.458 2 7.451 2h4.555a5 5 0 0 1 4.997 5\"/>", "clock": "<path d=\"M12 6.75v6l4 2\"/><path d=\"M2 12a10 10 0 0 1 20 0c0 2.626-1.072 5.214-2.929 7.071A10.1 10.1 0 0 1 12 22a10.1 10.1 0 0 1-7.071-2.929A10.1 10.1 0 0 1 2 12\"/>", "trash": "<path d=\"M4 6h16M8.923 6c0-5.313 6.154-5.313 6.154 0M13.6 10.367a26.8 26.8 0 0 1 0 6.537m-3.2-6.536a26.8 26.8 0 0 0 0 6.536M5.6 8.706s-.252 6.219.445 9.227C6.73 20.89 7.8 22 10.741 22h2.518c2.941 0 4.012-1.11 4.697-4.067.697-3.008.444-9.227.444-9.227\"/>", "pen": "<path d=\"M8.153 20.145a11.14 11.14 0 0 1-5.298-5.298L14.603 3.098a3.747 3.747 0 0 1 5.299 5.3L8.665 19.632c-.505.505-.757.757-1.052.938a3 3 0 0 1-.844.35c-.336.08-.693.08-1.407.08H2.01L2 16.91c0-.774.308-1.516.855-2.063M15 21h7\"/>", "star": "<path d=\"M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z\"/>", "check": "<path d=\"M5 12l5 5 9-10\"/>"}
+        def ico_2(n):
             return "<svg class=\"os-ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"18\" height=\"18\">" + (svgs[n] or svgs.file) + "</svg>"
-        def fn_m(m):
+        def toast_2(m):
             t = document.createElement("div")
             t.textContent = m
             t.style.cssText = "position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1f2937;color:#fff;padding:9px 16px;border-radius:10px;font:600 13px system-ui;z-index:2147483200;box-shadow:0 6px 20px rgba(0,0,0,.3)"
@@ -28,12 +28,12 @@ def fn_khix():
             def later_2():
                 t.remove()
             setTimeout(later_2, 1800)
-        def fn_title(title, text):
+        def confirm_2(title, text):
             return Promise.resolve(window.confirm(text))
-        OS = {"ico": fn_n, "toast": fn_m, "confirm": fn_title}
+        OS = {"ico": ico_2, "toast": toast_2, "confirm": confirm_2}
     def lsGet(k, d):
         try:
-            const v = window.localStorage.getItem(k)
+            v = window.localStorage.getItem(k)
             return d if v is null else JSON.parse(v)
         except Exception as e:
             return d
@@ -56,7 +56,7 @@ def fn_khix():
         lsSet(regKey(), r)
     def appTitle():
         try:
-            const t = String(cfgRef.title() or "").trim() if cfgRef and typeof(cfgRef.title) == "function" else ""
+            t = String(cfgRef.title() or "").trim() if cfgRef and typeof(cfgRef.title) == "function" else ""
             return t.slice(0, 60) if t and t != "Not signed in" else ""
         except Exception as e:
             return ""
@@ -93,10 +93,10 @@ def fn_khix():
     def when(t):
         if not t:
             return "not edited yet"
-        d = new Date(t)
+        d = Date(t)
         days = Math.floor((Date.now() - t) / 86400000)
         time = d.toLocaleTimeString(undefined, {"hour": "numeric", "minute": "2-digit"})
-        return "today " + time if days < 1 and d.getDate() == new Date().getDate() else ("yesterday " + time if days < 2 else d.toLocaleDateString(undefined, {"month": "short", "day": "numeric", "year": "numeric"}))
+        return "today " + time if days < 1 and d.getDate() == Date().getDate() else ("yesterday " + time if days < 2 else d.toLocaleDateString(undefined, {"month": "short", "day": "numeric", "year": "numeric"}))
     # a name is read-only (so a click on the row switches to it) until it is double-clicked
     def renameOnDblClick(input):
         def on_dblclick():
@@ -130,9 +130,9 @@ def fn_khix():
         try:
             if not RF.size(RF.id):
                 return False
-            const r = sync()
-            const cur = r.docs[RF.id] or {}
-            const nid = RF.newId()
+            r = sync()
+            cur = r.docs[RF.id] or {}
+            nid = RF.newId()
             RF.copy(RF.id, nid)
             r.docs[nid] = {"name": nameOf(r, RF.id) + ("" if cur.auto else " (earlier)"), "auto": False, "created": cur.created or Date.now(), "modified": cur.modified or Date.now()}
             save(r)
@@ -374,20 +374,20 @@ def fn_khix():
             return hdbP
         def fn_ok(ok, no):
             try:
-                const rq = indexedDB.open(HDB, 1)
-                def fn_2():
+                rq = indexedDB.open(HDB, 1)
+                def onupgradeneeded_2():
                     s = rq.result.createObjectStore("v", {"keyPath": "id", "autoIncrement": True})
                     s.createIndex("doc", "doc")
-                rq.onupgradeneeded = fn_2
-                def fn_3():
+                rq.onupgradeneeded = onupgradeneeded_2
+                def onsuccess_2():
                     ok(rq.result)
-                rq.onsuccess = fn_3
-                def fn_4():
-                    no(rq.error or new Error("blocked"))
-                rq.onerror = rq.onblocked = fn_4
+                rq.onsuccess = onsuccess_2
+                def onblocked_2():
+                    no(rq.error or Error("blocked"))
+                rq.onerror = rq.onblocked = onblocked_2
             except Exception as e:
                 no(e)
-        hdbP = new Promise(fn_ok)
+        hdbP = Promise(fn_ok)
         def on_error():
             pass
         hdbP.catch(on_error)
@@ -400,16 +400,16 @@ def fn_khix():
                 let out
                 r = fn(st)
                 if r and "onsuccess" in r:
-                    def fn_5():
+                    def onsuccess_3():
                         out = r.result
-                    r.onsuccess = fn_5
-                def fn_6():
+                    r.onsuccess = onsuccess_3
+                def oncomplete_2():
                     ok(out)
-                tx.oncomplete = fn_6
-                def fn_7():
+                tx.oncomplete = oncomplete_2
+                def onabort_2():
                     no(tx.error)
-                tx.onerror = tx.onabort = fn_7
-            return new Promise(fn_ok_2)
+                tx.onerror = tx.onabort = onabort_2
+            return Promise(fn_ok_2)
         return hdb().then(then_db)
     # newest first
     def hList(doc):
@@ -426,7 +426,7 @@ def fn_khix():
         def each_k(k):
             s = k + "\u0001" + data[k]
             n += s.length
-            cfor let i = 0; i < s.length; i += 1:
+            for i in range(s.length):
                 h ^= s.charCodeAt(i)
                 h = Math.imul(h, 16777619) >>> 0
         Object.keys(data).sort().forEach(each_k)
@@ -442,8 +442,8 @@ def fn_khix():
         Object.keys(data).forEach(each_k_2)
         t = best
         try:
-            const j = JSON.parse(best)
-            const parts = []
+            j = JSON.parse(best)
+            parts = []
             js(r"""(function walk(v, d) { if (parts.join(' ').length > 400 || d > 6) return; if (typeof v === 'string') { if (v.length > 1 && v.length < 4000 && (/\s/.test(v) || v.length > 30) && !/^(data:|#[0-9a-f]{3,8}$|https?:)/i.test(v)) parts.push(v); } else if (v && typeof v === 'object') Object.keys(v).slice(0, 40).forEach(function (x) { walk(v[x], d + 1); }); })(j, 0);""")
             t = parts.join(" ")
         except Exception as e:
@@ -451,7 +451,7 @@ def fn_khix():
         t = t.replace(regex(r"<(style|script)[\s\S]*?<\/\1>", "gi"), " ").replace(regex(r"<[^>]*>", "g"), " ").replace(regex(r"&nbsp;", "g"), " ").replace(regex(r"&amp;", "g"), "&").replace(regex(r"&lt;", "g"), "<").replace(regex(r"&gt;", "g"), ">").replace(regex(r"\s+", "g"), " ").trim()
         return t.slice(0, 150)
     def dayOf(t):
-        d = new Date(t)
+        d = Date(t)
         return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate()
     # keeps named versions forever; of the rest the newest 25, then one per day for two weeks, never more than 60 or 40 MB
     def hPrune(doc):
@@ -593,7 +593,7 @@ def fn_khix():
         r = load()
         nid = RF.newId()
         RF.restore(rec.data, nid)
-        r.docs[nid] = {"name": nameOf(sync(), RF.id) + " (from " + new Date(rec.t).toLocaleDateString(undefined, {"month": "short", "day": "numeric"}) + ")", "auto": False, "created": Date.now(), "modified": Date.now()}
+        r.docs[nid] = {"name": nameOf(sync(), RF.id) + " (from " + Date(rec.t).toLocaleDateString(undefined, {"month": "short", "day": "numeric"}) + ")", "auto": False, "created": Date.now(), "modified": Date.now()}
         save(r)
         OS.toast("A copy of that version is in Documents!")
         go(nid)
@@ -611,22 +611,22 @@ def fn_khix():
                     d = dayOf(rec.t)
                     if d != lastDay:
                         lastDay = d
-                        const h = document.createElement("h3")
+                        h = document.createElement("h3")
                         h.className = "rd-hday"
-                        h.textContent = new Date(rec.t).toLocaleDateString(undefined, {"weekday": "long", "month": "short", "day": "numeric"})
+                        h.textContent = Date(rec.t).toLocaleDateString(undefined, {"weekday": "long", "month": "short", "day": "numeric"})
                         list.appendChild(h)
                     row = document.createElement("div")
                     row.className = "rd-row rd-vrow"
                     nxt = all[i + 1]
                     delta = rec.size - nxt.size if nxt else 0
-                    row.innerHTML = "<span class=\"rd-ico\">" + OS.ico("clock") + "</span><div class=\"rd-main\"><b class=\"rd-vt\">" + esc(new Date(rec.t).toLocaleTimeString(undefined, {"hour": "numeric", "minute": "2-digit"})) + (" · " + esc(rec.label) if rec.label else "") + (" <em class=\"rd-badge\">kept</em>" if rec.pin else "") + (" <em class=\"rd-badge\">latest</em>" if i == 0 else "") + "</b>" + "<span class=\"rd-meta\">" + esc(kb(rec.size)) + (" · " + ("+" if delta > 0 else "−") + esc(kb(Math.abs(delta))) if nxt and delta else "") + (" · " + esc(rec.prev) if rec.prev else "") + "</span></div>" + "<div class=\"rd-act\"><button type=\"button\" class=\"rd-vrest\">Restore</button><button type=\"button\" class=\"rd-vcopy\" title=\"Open this version as a separate document\">" + OS.ico("copy") + "</button>" + "<button type=\"button\" class=\"rd-vpin\" title=\"" + ("Let this version be cleaned up later" if rec.pin else "Keep this version for good") + "\">" + OS.ico("star" if rec.pin else "check") + "</button><button type=\"button\" class=\"rd-del\" title=\"Delete this version\">" + OS.ico("trash") + "</button></div>"
+                    row.innerHTML = "<span class=\"rd-ico\">" + OS.ico("clock") + "</span><div class=\"rd-main\"><b class=\"rd-vt\">" + esc(Date(rec.t).toLocaleTimeString(undefined, {"hour": "numeric", "minute": "2-digit"})) + (" · " + esc(rec.label) if rec.label else "") + (" <em class=\"rd-badge\">kept</em>" if rec.pin else "") + (" <em class=\"rd-badge\">latest</em>" if i == 0 else "") + "</b>" + "<span class=\"rd-meta\">" + esc(kb(rec.size)) + (" · " + ("+" if delta > 0 else "−") + esc(kb(Math.abs(delta))) if nxt and delta else "") + (" · " + esc(rec.prev) if rec.prev else "") + "</span></div>" + "<div class=\"rd-act\"><button type=\"button\" class=\"rd-vrest\">Restore</button><button type=\"button\" class=\"rd-vcopy\" title=\"Open this version as a separate document\">" + OS.ico("copy") + "</button>" + "<button type=\"button\" class=\"rd-vpin\" title=\"" + ("Let this version be cleaned up later" if rec.pin else "Keep this version for good") + "\">" + OS.ico("star" if rec.pin else "check") + "</button><button type=\"button\" class=\"rd-del\" title=\"Delete this version\">" + OS.ico("trash") + "</button></div>"
                     def on(sel, fn):
                         row.querySelector(sel).addEventListener("click", fn)
                     def on_fn_6():
                         def then_ok_3(ok):
                             if ok:
                                 restoreVersion(rec)
-                        OS.confirm("Restore this version", "Go back to the version from " + new Date(rec.t).toLocaleString() + "? Your current work is saved as a version first!", "Restore", False).then(then_ok_3)
+                        OS.confirm("Restore this version", "Go back to the version from " + Date(rec.t).toLocaleString() + "? Your current work is saved as a version first!", "Restore", False).then(then_ok_3)
                     on(".rd-vrest", on_fn_6)
                     def on_fn_7():
                         copyVersion(rec)
@@ -727,62 +727,65 @@ def fn_khix():
         window.addEventListener("pagehide", sync)
         startHistory()
     if not shell:
-        def fn_fn(fn):
+        def on_rename(fn):
             renameHook = fn
-        def fn_8():
+        def custom_name():
             d = load().docs[RF.id]
             return d.name if d and not d.auto and d.name else ""
-        def fn_v(v):
+        def set_name(v):
             r = sync()
             d = r.docs[RF.id]
             d.name = String(v or "").trim().slice(0, 60) or d.name
             d.auto = False
             save(r)
-        def fn_el(el):
+        def mount_2(el):
             css()
             render(el)
-        def fn_9():
+        def create_2():
             newDocument(load())
-        def fn_fn_2(fn):
+        def set_title(fn):
             cfgRef.title = fn
             sync()
-        window.RadiiDocs = {"onRename": fn_fn, "customName": fn_8, "setName": fn_v, "sync": sync, "render": render, "mount": fn_el, "openDialog": openDialog, "openHistory": openHistory, "archive": archive, "create": fn_9, "setTitle": fn_fn_2}
+        window.RadiiDocs = {"onRename": on_rename, "customName": custom_name, "setName": set_name, "sync": sync, "render": render, "mount": mount_2, "openDialog": openDialog, "openHistory": openHistory, "archive": archive, "create": create_2, "setTitle": set_title}
         if document.readyState != "loading":
             standalone()
         else:
             document.addEventListener("DOMContentLoaded", standalone)
         return
-    def fn_cfg(cfg):
+    @function
+    def init_2(cfg):
         cfgRef = cfg
         try:
             css()
             def find_p(p):
                 return p.id == "home" and typeof(p.render) == "function"
-            const home = Array.isArray(cfg.backstage) and cfg.backstage.find(find_p)
+            home = Array.isArray(cfg.backstage) and cfg.backstage.find(find_p)
             if home and not home._rd:
-                const hr = home.render
+                hr = home.render
                 home._rd = True
-                def fn_b(b):
+                @function
+                def render_2(b):
                     out = hr.apply(this, arguments)
                     try:
                         enhanceHome(b)
                     except Exception as e:
                         pass
                     return out
-                home.render = fn_b
+                home.render = render_2
             def find_p_2(p):
                 return p.id == "new" and typeof(p.render) == "function"
-            const newPg = Array.isArray(cfg.backstage) and cfg.backstage.find(find_p_2)
+            newPg = Array.isArray(cfg.backstage) and cfg.backstage.find(find_p_2)
             if newPg and not newPg._rd:
-                const nr = newPg.render
+                nr = newPg.render
                 newPg._rd = True
-                def fn_b_2(b):
+                @function
+                def render_3(b):
                     out = nr.apply(this, arguments)
                     try:
-                        def fn_10():
+                        def run_2():
                             newDocument(load())
-                        const cards = OS.bsCards([{"label": "New document", "hint": "Keeps this one in File > Documents, where you can rename or delete any of them!", "icon": "newDoc", "run": fn_10}])
-                        const h1 = b.querySelector("h1")
+                        cards = OS.bsCards([{"label": "New document", "hint": "Keeps this one in File > Documents, where you can rename or delete any of them!", "icon": "newDoc", "run": run_2}])
+                        h1 = b.querySelector("h1")
                         if h1 and h1.nextSibling:
                             b.insertBefore(cards, h1.nextSibling)
                         else:
@@ -790,7 +793,7 @@ def fn_khix():
                     except Exception as e:
                         pass
                     return out
-                newPg.render = fn_b_2
+                newPg.render = render_3
             def any_p(p):
                 return p.id == "docs"
             if cfg.key != "writeout" and Array.isArray(cfg.backstage) and not cfg.backstage.some(any_p):
@@ -829,22 +832,22 @@ def fn_khix():
         except Exception as e:
             pass
         return orig.apply(this, arguments)
-    OS.init = fn_cfg
-    def fn_fn_3(fn):
+    OS.init = init_2
+    def on_rename_2(fn):
         renameHook = fn
-    def fn_11():
+    def custom_name_2():
         d = load().docs[RF.id]
         return d.name if d and not d.auto and d.name else ""
-    def fn_v_2(v):
+    def set_name_2(v):
         r = sync()
         d = r.docs[RF.id]
         d.name = String(v or "").trim().slice(0, 60) or d.name
         d.auto = False
         save(r)
-    def fn_el_2(el):
+    def mount_3(el):
         css()
         render(el)
-    def fn_12():
+    def create_3():
         newDocument(load())
-    window.RadiiDocs = {"onRename": fn_fn_3, "customName": fn_11, "setName": fn_v_2, "sync": sync, "render": render, "mount": fn_el_2, "openDialog": openDialog, "openHistory": openHistory, "archive": archive, "create": fn_12}
+    window.RadiiDocs = {"onRename": on_rename_2, "customName": custom_name_2, "setName": set_name_2, "sync": sync, "render": render, "mount": mount_3, "openDialog": openDialog, "openHistory": openHistory, "archive": archive, "create": create_3}
 fn_khix()

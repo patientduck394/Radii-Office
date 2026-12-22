@@ -1,5 +1,4 @@
-# radix: js wrap
-use strict
+# radix: js strict wrap
 # ========================================================
 # IMBUER NOVA
 # A flat, soft layout for Imbuer: a left dock of the ribbon's tabs, a top bar, a floating format capsule,
@@ -76,7 +75,7 @@ def iconOf(btn):
         return ic(i.getAttribute("data-n"))
     g = btn.querySelector(".glyph")
     if g:
-        const t = g.textContent.trim()
+        t = g.textContent.trim()
         if GLYPH[t]:
             return ic(GLYPH[t])
         return "<b class=\"nvi-glyph\">" + esc(t) + "</b>"
@@ -124,7 +123,7 @@ def combo(c):
     ar = c.querySelector("[data-menu]")
     wrap.appendChild(inp)
     if ar:
-        const a = el("button", "nvi-t nvi-arrow", ic("chevDown"))
+        a = el("button", "nvi-t nvi-arrow", ic("chevDown"))
         a.type = "button"
         a.setAttribute("data-menu", ar.getAttribute("data-menu"))
         wrap.appendChild(a)
@@ -140,10 +139,10 @@ def combo(c):
     def on_keydown(e):
         if e.key == "Enter" and id == "font-name":
             e.preventDefault()
-            const v = inp.value.trim()
+            v = inp.value.trim()
             def find_f(f):
                 return f[0].toLowerCase() == v.toLowerCase()
-            const hit = FONT_LIST.find(find_f)
+            hit = FONT_LIST.find(find_f)
             setFont(hit[1] if hit else ("'" + v.replace(regex(r"'", "g"), "") + "', sans-serif" if v else ""))
             focusGrid()
         elif e.key == "Enter" and id == "font-size":
@@ -191,10 +190,10 @@ def convertNodes(list, into):
             return
         # taken with its split
         if n.classList.contains("split"):
-            const main = n.querySelector("button.rb")
-            const ar = n.querySelector(".split-arrow")
-            const sz = sizeOf(main)
-            const w = el("span", "nvi-split nvi-sp-" + sz)
+            main = n.querySelector("button.rb")
+            ar = n.querySelector(".split-arrow")
+            sz = sizeOf(main)
+            w = el("span", "nvi-split nvi-sp-" + sz)
             w.appendChild(tile(main, sz))
             if ar:
                 w.appendChild(arrow(ar))
@@ -424,7 +423,7 @@ def openPanel(id):
                 if c.classList.contains("rg-label"):
                     return
                 if c.classList.contains("rg-body"):
-                    const d = el("div", "nvi-" + ("cols" if c.classList.contains("col") else "body"))
+                    d = el("div", "nvi-" + ("cols" if c.classList.contains("col") else "body"))
                     convert(c, d)
                     body.appendChild(d)
                 else:
@@ -466,7 +465,7 @@ def shift():
         try:
             afterLayoutShift(0)
         except Exception as e:
-            window.dispatchEvent(new Event("resize"))
+            window.dispatchEvent(Event("resize"))
     setTimeout(later_2, 260)
 # ---------- keeping the controls in step with the sheet ----------
 timer = 0
@@ -518,7 +517,7 @@ def fillBar():
     document.querySelectorAll("#titlebar .tb-right > *").forEach(each_n)
 def putBack():
     while moved.length:
-        const m = moved.pop()
+        m = moved.pop()
         try:
             if m[2] and m[2].parentNode == m[1]:
                 m[1].insertBefore(m[0], m[2])
@@ -546,7 +545,7 @@ def enter():
         def fn():
             if on:
                 fillBar()
-        share = new MutationObserver(fn)
+        share = MutationObserver(fn)
         share.observe(tr, {"childList": True})
     paintTheme()
     setPinned(get(PIN_KEY) == "1")
@@ -583,7 +582,7 @@ def setNova(v):
     syncCards()
 # ---------- the three-way layout switch ----------
 origSetLayout = window.setLayout
-def fn_l(l):
+def set_layout(l):
     if on:
         setNova(False)
         if prefs.layout == l:
@@ -596,39 +595,39 @@ def fn_l(l):
     else:
         put(KEY, "excel")
     origSetLayout(l)
-window.setLayout = fn_l
+window.setLayout = set_layout
 origSync = window.syncLayoutCards
-def fn_2():
+def sync_layout_cards():
     origSync()
     syncCards()
-window.syncLayoutCards = fn_2
+window.syncLayoutCards = sync_layout_cards
 def syncCards():
     def each_b_5(b):
         b.classList.toggle("on", b.dataset.layout == "nova" if on else b.dataset.layout != "nova" and b.classList.contains("on"))
     document.querySelectorAll("[data-layout]").forEach(each_b_5)
-def fn_3():
+def run_2():
     if on:
         toast("Already in Nova!")
         return
     setNova(True)
     toast("Nova layout: flat, soft and floating!")
-registerCommands({"layoutNova": {"label": "Layout: Nova", "icon": "layout", "run": fn_3}})
+registerCommands({"layoutNova": {"label": "Layout: Nova", "icon": "layout", "run": run_2}})
 # the View tab's Layout menu and the Settings page both list Nova
 origMenu = MENUS.layout
 if origMenu:
-    def fn_a(a):
+    def layout_2(a):
         items = origMenu(a)
         if Array.isArray(items):
             def each_it(it):
                 if it and on:
                     it.checked = False
             items.forEach(each_it)
-            def fn_4():
+            def run_3():
                 if not on:
                     setNova(True)
                     toast("Nova layout: flat, soft and floating!")
-            const nv = {"label": "Nova", "icon": "layout", "checked": on, "run": fn_4}
-            let at = -1
+            nv = {"label": "Nova", "icon": "layout", "checked": on, "run": run_3}
+            at = -1
             def each_it_2(it, i):
                 if it and regex(r"Classic", "").test(it.label or ""):
                     at = i
@@ -638,7 +637,7 @@ if origMenu:
             else:
                 items.push(nv)
         return items
-    MENUS.layout = fn_a
+    MENUS.layout = layout_2
 def novaCard():
     b = el("button", "lay-card" + (" on" if on else ""))
     b.setAttribute("data-layout", "nova")
@@ -653,12 +652,12 @@ def novaCard():
     return b
 bs = document.getElementById("bs-body")
 if bs:
-    def fn_5():
+    def fn_2():
         cards = bs.querySelector(".lay-cards")
         if cards and not cards.querySelector("[data-layout=\"nova\"]"):
             cards.appendChild(novaCard())
             syncCards()
-    new MutationObserver(fn_5).observe(bs, {"childList": True})
+    MutationObserver(fn_2).observe(bs, {"childList": True})
 # phones keep the ribbon; a window that grows wide enough can use Nova again
 def on_resize():
     want = wantsNova()
@@ -667,14 +666,14 @@ def on_resize():
     elif not on and want and window.innerWidth >= 720:
         enter()
 window.addEventListener("resize", on_resize)
-def fn_6():
+def on_2():
     return on
-window.ImbuerNova = {"on": fn_6, "set": setNova, "open": openPanel, "close": closePanel}
+window.ImbuerNova = {"on": on_2, "set": setNova, "open": openPanel, "close": closePanel}
 if wantsNova():
     # after Imbuer's own start-up (it builds the grid on load)
-    def fn_7():
+    def fn_3():
         enter()
-    const go = fn_7
+    go = fn_3
     if document.readyState == "complete":
         setTimeout(go, 0)
     else:

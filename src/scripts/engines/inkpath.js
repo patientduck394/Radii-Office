@@ -34,8 +34,14 @@ export function pathBbox(nodes) {
   if (nodes.length === 0) {
     return {x: 0.0, y: 0.0, w: 10.0, h: 10.0};
   }
-  xs = nodes.flatMap((nd) => [nd.x, nd.cx1, nd.cx2]);
-  ys = nodes.flatMap((nd) => [nd.y, nd.cy1, nd.cy2]);
+  function flat_map_nd(nd) {
+    return [nd.x, nd.cx1, nd.cx2];
+  }
+  xs = nodes.flatMap(flat_map_nd);
+  function flat_map_nd_2(nd) {
+    return [nd.y, nd.cy1, nd.cy2];
+  }
+  ys = nodes.flatMap(flat_map_nd_2);
   x0 = Math.min(...xs);
   x1 = Math.max(...xs);
   y0 = Math.min(...ys);
@@ -60,14 +66,14 @@ function numstr(n) {
   return Number.isInteger(n) ? `${n}.0` : String(n);
 }
 export function buildPathData(nodes) {
-  let d;
+  let d, prev, cur;
   if (nodes.length === 0) {
     return "";
   }
   d = `M ${numstr(nodes[0].x)} ${numstr(nodes[0].y)}`;
   for (let i = 1; i < nodes.length; i += 1) {
-    const prev = nodes[(i - 1)];
-    const cur = nodes[i];
+    prev = nodes[(i - 1)];
+    cur = nodes[i];
     d += (` C ${numstr(prev.cx2)} ${numstr(prev.cy2)},` + ` ${numstr(cur.cx1)} ${numstr(cur.cy1)},`) + ` ${numstr(cur.x)} ${numstr(cur.y)}`;
   }
   return d;

@@ -1,20 +1,23 @@
-# radix: js wrap
+# radix: js strict wrap
 # Radii Office documentation app: reads docs/nav.json, loads each page (Keydown text), and draws it with Dark Keydown (kd-dark.js)!
-use strict
-$ = lambda s, r=document: r.querySelector(s)
-esc = lambda s: String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
+def $(s, r=document):
+    return r.querySelector(s)
+def esc(s):
+    def replace_c(c):
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
+    return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
 V = window.DOCS_V or "1"
-def fn_k(k):
+def get_2(k):
     try:
         return localStorage.getItem(k)
     except Exception as e:
         return None
-def fn_k_2(k, v):
+def set_2(k, v):
     try:
         localStorage.setItem(k, v)
     except Exception as e:
         pass
-store = {"get": fn_k, "set": fn_k_2}
+store = {"get": get_2, "set": set_2}
 # ---------- theme ----------
 def setTheme(t):
     document.documentElement.setAttribute("data-theme", t)
@@ -24,8 +27,12 @@ def setTheme(t):
         m.content = "#f1fafc" if t == "light" else "#04282f"
 setTheme("light" if store.get("docs-theme") == "light" else "dark")
 # dark unless you chose light
-$("#theme-btn").addEventListener("click", lambda: setTheme("dark" if document.documentElement.getAttribute("data-theme") == "light" else "light"))
-$("#menu-btn").addEventListener("click", lambda: document.body.classList.toggle("menu"))
+def on_click():
+    return setTheme("dark" if document.documentElement.getAttribute("data-theme") == "light" else "light")
+$("#theme-btn").addEventListener("click", on_click)
+def on_click_2():
+    return document.body.classList.toggle("menu")
+$("#menu-btn").addEventListener("click", on_click_2)
 nav = []
 flat = []
 cur = None
@@ -38,28 +45,35 @@ crumb = $("#crumb")
 async def getJSON(u):
     r = await fetch(u + "?v=" + V)
     if not r.ok:
-        raise new Error(u + " " + r.status)
+        raise Error(u + " " + r.status)
     return r.json()
 async def getText(u):
     r = await fetch(u + "?v=" + V)
     if not r.ok:
-        raise new Error(u + " " + r.status)
+        raise Error(u + " " + r.status)
     return r.text()
 # ---------- sidebar ----------
 def drawSide():
-    side.innerHTML = nav.map(lambda g: "<h4>" + esc(g.group) + "</h4>" + g.pages.map(lambda p: "<a href=\"#/" + p.id + "\" data-id=\"" + p.id + "\">" + esc(p.title) + "</a>").join("")).join("")
+    def map_g(g):
+        def map_p(p):
+            return "<a href=\"#/" + p.id + "\" data-id=\"" + p.id + "\">" + esc(p.title) + "</a>"
+        return "<h4>" + esc(g.group) + "</h4>" + g.pages.map(map_p).join("")
+    side.innerHTML = nav.map(map_g).join("")
 def markSide():
-    side.querySelectorAll("a").forEach(lambda a: a.classList.toggle("on", cur and a.dataset.id == cur.id))
+    def each_a(a):
+        return a.classList.toggle("on", cur and a.dataset.id == cur.id)
+    side.querySelectorAll("a").forEach(each_a)
     on = side.querySelector("a.on")
     if on:
         on.scrollIntoView({"block": "nearest"})
 # ---------- one page ----------
-slug = lambda t: t.toLowerCase().replace(regex(r"<[^>]+>", "g"), "").replace(regex(r"[^a-z0-9]+", "g"), "-").replace(regex(r"^-|-$", "g"), "") or "section"
+def slug(t):
+    return t.toLowerCase().replace(regex(r"<[^>]+>", "g"), "").replace(regex(r"[^a-z0-9]+", "g"), "-").replace(regex(r"^-|-$", "g"), "") or "section"
 def decorate(root):
-    used = new Set()
+    used = Set()
     heads = [*root.querySelectorAll("h1, h2, h3")]
     for h in heads:
-        let id = slug(h.textContent)
+        id = slug(h.textContent)
         let n = 2
         while used.has(id):
             id = slug(h.textContent) + "-" + (n++)
@@ -77,20 +91,22 @@ def decorate(root):
         b.className = "copy"
         b.type = "button"
         b.textContent = "Copy"
-        def on_click():
+        def on_click_3():
             t = (pre.querySelector("code") or pre).textContent
             def then_2():
                 b.textContent = "Copied!"
-                setTimeout(lambda: (b.textContent := "Copy"), 1400)
+                def later():
+                    return (b.textContent := "Copy")
+                setTimeout(later, 1400)
             def then_3():
                 b.textContent = "Press Ctrl+C"
             (navigator.clipboard.writeText(t) if navigator.clipboard else Promise.reject()).then(then_2, then_3)
-        b.addEventListener("click", on_click)
+        b.addEventListener("click", on_click_3)
         pre.append(b)
     root.querySelectorAll("pre").forEach(each_pre)
     def each_t(t):
         if not t.parentElement.classList.contains("tbl-wrap"):
-            const w = document.createElement("div")
+            w = document.createElement("div")
             w.className = "tbl-wrap"
             t.replaceWith(w)
             w.append(t)
@@ -99,19 +115,21 @@ def decorate(root):
     for d in [*root.querySelectorAll(":scope > div")]:
         if not regex(r"^\d+\.\s", "").test(d.textContent) or d.querySelector("br") or d.dataset.ol:
             continue
-        const run = [d]
+        run = [d]
         let n = d.nextElementSibling
         while n and n.localName == "div" and regex(r"^\d+\.\s", "").test(n.textContent) and not n.querySelector("br"):
             run.push(n)
             n = n.nextElementSibling
-        const ol = document.createElement("ol")
+        ol = document.createElement("ol")
         for r in run:
-            const li = document.createElement("li")
+            li = document.createElement("li")
             li.append(*r.childNodes)
             li.firstChild and li.firstChild.nodeType == 3 and (li.firstChild.data := li.firstChild.data.replace(regex(r"^\d+\.\s", ""), ""))
             ol.append(li)
         run[0].replaceWith(ol)
-        run.slice(1).forEach(lambda r: r.remove())
+        def each_r(r):
+            return r.remove()
+        run.slice(1).forEach(each_r)
     # the contrast fixer is for chips and highlights: headings, tables and code take the page's own colors
     def each_e(e):
         if e.hasAttribute("data-kd-fix"):
@@ -119,7 +137,7 @@ def decorate(root):
             e.removeAttribute("data-kd-fix")
     root.querySelectorAll("h1,h2,h3,h4,h5,h6,th,td,table a,table code,table strong,table em,pre,pre *").forEach(each_e)
     # links to other pages and to this site open in the same tab
-    def each_a(a):
+    def each_a_2(a):
         let h = a.getAttribute("href")
         if h.startsWith(SITE):
             h = h.slice(SITE.length) or "/"
@@ -127,8 +145,10 @@ def decorate(root):
         if h[0] == "#" or h[0] == "/" and h[1] != "/":
             a.removeAttribute("target")
             a.setAttribute("rel", "noopener")
-    root.querySelectorAll("a[href]").forEach(each_a)
-    return heads.filter(lambda h: h.localName != "h1")
+    root.querySelectorAll("a[href]").forEach(each_a_2)
+    def keep_h(h):
+        return h.localName != "h1"
+    return heads.filter(keep_h)
 # Keydown Next blocks (callouts, accordions, cards, tabs...) have light backgrounds of their own. On the dark page their text would inherit light text, so wherever a light
 # background meets light text, the text turns dark. Runs after every page draw and whenever the theme changes.
 def rgbOf(str):
@@ -148,41 +168,53 @@ def fixBlocks():
         e.removeAttribute("data-blk")
     doc.querySelectorAll("[data-blk]").forEach(each_e_2)
     for el in doc.querySelectorAll(".kdx-block, .kdx-block *"):
-        const cs = getComputedStyle(el)
-        const bg = rgbOf(cs.backgroundColor)
-        const fg = rgbOf(cs.color)
+        cs = getComputedStyle(el)
+        bg = rgbOf(cs.backgroundColor)
+        fg = rgbOf(cs.color)
         if bg and fg and bg[3] > 0.6 and lum(bg) > 0.6 and lum(fg) > 0.45:
             el.style.setProperty("color", "#1e293b", "important")
             el.setAttribute("data-blk", "")
-new MutationObserver(lambda: requestAnimationFrame(fixBlocks)).observe(document.documentElement, {"attributes": True, "attributeFilter": ["data-theme"]})
+def fn():
+    return requestAnimationFrame(fixBlocks)
+MutationObserver(fn).observe(document.documentElement, {"attributes": True, "attributeFilter": ["data-theme"]})
 def drawToc(heads):
     if not heads.length:
         toc.innerHTML = ""
         return
-    toc.innerHTML = "<h5>On this page</h5>" + heads.map(lambda h: "<a class=\"" + ("l3" if h.localName == "h3" else "l2") + "\" href=\"#/" + cur.id + "/" + h.id + "\" data-h=\"" + h.id + "\">" + esc(h.textContent.replace(regex(r"#$", ""), "")) + "</a>").join("")
+    def map_h(h):
+        return "<a class=\"" + ("l3" if h.localName == "h3" else "l2") + "\" href=\"#/" + cur.id + "/" + h.id + "\" data-h=\"" + h.id + "\">" + esc(h.textContent.replace(regex(r"#$", ""), "")) + "</a>"
+    toc.innerHTML = "<h5>On this page</h5>" + heads.map(map_h).join("")
 def spy():
     links = [*toc.querySelectorAll("a")]
     if not links.length:
         return
     best = None
     for a in links:
-        const h = document.getElementById(a.dataset.h)
+        h = document.getElementById(a.dataset.h)
         if h and h.getBoundingClientRect().top < 120:
             best = a
-    links.forEach(lambda a: a.classList.toggle("on", a == best))
+    def each_a_3(a):
+        return a.classList.toggle("on", a == best)
+    links.forEach(each_a_3)
 addEventListener("scroll", spy, {"passive": True})
 def drawPrevNext():
-    i = flat.findIndex(lambda p: p.id == cur.id)
+    def find_index_p(p):
+        return p.id == cur.id
+    i = flat.findIndex(find_index_p)
     a = flat[i - 1]
     b = flat[i + 1]
     pn.innerHTML = ("<a href=\"#/" + a.id + "\"><small>Previous</small><b>← " + esc(a.title) + "</b></a>" if a else "<span></span>") + ("<a class=\"next\" href=\"#/" + b.id + "\"><small>Next</small><b>" + esc(b.title) + " →</b></a>" if b else "")
 async def show(id, anchor):
-    page = flat.find(lambda p: p.id == id) or flat[0]
+    def find_p(p):
+        return p.id == id
+    page = flat.find(find_p) or flat[0]
     my = (++seq)
     cur = page
     document.body.classList.remove("menu")
     markSide()
-    group = nav.find(lambda g: g.pages.includes(page))
+    def find_g(g):
+        return g.pages.includes(page)
+    group = nav.find(find_g)
     crumb.textContent = group.group if group else ""
     document.title = page.title + " | Radii Office Docs"
     if not doc.dataset.id or doc.dataset.id != page.id:
@@ -196,7 +228,7 @@ async def show(id, anchor):
         elif page.kind == "guide":
             out = await guidePage(page)
         else:
-            const text = await getText("/docs/pages/" + page.id + ".kd")
+            text = await getText("/docs/pages/" + page.id + ".kd")
             out = await KdLite.render(siteLinks(text))
     except Exception as e:
         if my == seq:
@@ -213,7 +245,7 @@ async def show(id, anchor):
     if page.kind == "catalog":
         wireCatalog(out)
     if anchor:
-        const t = document.getElementById(anchor)
+        t = document.getElementById(anchor)
         if t:
             t.scrollIntoView()
         else:
@@ -231,8 +263,8 @@ async def loadSections():
     parts = body.split(regex(r"^## ", "m"))
     kdSections = [{"id": "intro", "title": "Introduction", "text": parts[0]}]
     for p in parts.slice(1):
-        const nl = p.indexOf("\n")
-        const title = p.slice(0, nl).trim()
+        nl = p.indexOf("\n")
+        title = p.slice(0, nl).trim()
         kdSections.push({"id": slug(title), "title": title, "text": p.slice(nl + 1)})
     return kdSections
 # a page made of an intro plus chosen sections of the full Keydown article
@@ -246,10 +278,12 @@ async def sectionsPage(page):
     intro = await optionalText("/docs/pages/" + page.id + ".kd")
     out = await KdLite.render(siteLinks(intro or "# " + page.title))
     for sid in page.sections:
-        const s = secs.find(lambda x: x.id == sid)
+        def find_x(x):
+            return x.id == sid
+        s = secs.find(find_x)
         if not s:
             continue
-        const o = await KdLite.render("## " + s.title + "\n\n" + s.text)
+        o = await KdLite.render("## " + s.title + "\n\n" + s.text)
         out.append(*o.childNodes)
     return out
 # a page made of an intro plus a ready-made HTML guide (built from the app's own help by scripts/build_docs.mjs)
@@ -257,7 +291,7 @@ async def guidePage(page):
     intro = await optionalText("/docs/pages/" + page.id + ".kd")
     out = await KdLite.render(siteLinks(intro or "# " + page.title))
     html = await getText("/docs/generated/" + page.guide)
-    const doc = new DOMParser().parseFromString("<!doctype html><body>" + html, "text/html")
+    const doc = DOMParser().parseFromString("<!doctype html><body>" + html, "text/html")
     KdLite.clean(doc.body)
     box = document.createElement("div")
     box.className = "guide"
@@ -267,13 +301,16 @@ async def guidePage(page):
 # Keydown only makes links from https:, mailto: and # addresses, so links to this site's own pages ("/writeout") are written with a stand-in address first
 # and turned back into same-tab links by decorate()
 SITE = "https://radii-office.invalid"
-siteLinks = lambda t: t.replace(regex(r"\]\((\/[^)\s]*)\)", "g"), "](" + SITE + "$1)")
+def siteLinks(t):
+    return t.replace(regex(r"\]\((\/[^)\s]*)\)", "g"), "](" + SITE + "$1)")
 async def catalog(page):
     secs = await loadSections()
     intro = await getText("/docs/pages/" + page.id + ".kd")
     out = await KdLite.render(intro)
     box = document.createElement("div")
-    box.innerHTML = "<div class=\"cat-top\"><input type=\"search\" id=\"cat-q\" placeholder=\"Filter the " + secs.length + " sections…\" aria-label=\"Filter sections\"></div><div class=\"cat-list\" id=\"cat-list\">" + secs.map(lambda s: "<a href=\"#/" + page.id + "/s-" + s.id + "\" data-s=\"" + s.id + "\">" + esc(s.title) + "</a>").join("") + "</div><div id=\"cat-body\"></div>"
+    def map_s(s):
+        return "<a href=\"#/" + page.id + "/s-" + s.id + "\" data-s=\"" + s.id + "\">" + esc(s.title) + "</a>"
+    box.innerHTML = "<div class=\"cat-top\"><input type=\"search\" id=\"cat-q\" placeholder=\"Filter the " + secs.length + " sections…\" aria-label=\"Filter sections\"></div><div class=\"cat-list\" id=\"cat-list\">" + secs.map(map_s).join("") + "</div><div id=\"cat-body\"></div>"
     out.append(box)
     return out
 async def wireCatalog(out):
@@ -282,11 +319,17 @@ async def wireCatalog(out):
     body = $("#cat-body", out)
     def on_input():
         v = q.value.toLowerCase()
-        list.querySelectorAll("a").forEach(lambda a: (a.style.display := "" if a.textContent.toLowerCase().includes(v) else "none"))
+        def each_a_4(a):
+            return (a.style.display := "" if a.textContent.toLowerCase().includes(v) else "none")
+        list.querySelectorAll("a").forEach(each_a_4)
     q.addEventListener("input", on_input)
     async def open(sid):
-        list.querySelectorAll("a").forEach(lambda a: a.classList.toggle("on", a.dataset.s == sid))
-        s = kdSections.find(lambda x: x.id == sid)
+        def each_a_5(a):
+            return a.classList.toggle("on", a.dataset.s == sid)
+        list.querySelectorAll("a").forEach(each_a_5)
+        def find_x_2(x):
+            return x.id == sid
+        s = kdSections.find(find_x_2)
         if not s:
             body.innerHTML = ""
             return
@@ -303,7 +346,7 @@ async def wireCatalog(out):
     m = regex(r"^#\/[^/]+\/s-(.+)$", "").exec(location.hash)
     if m:
         await open(m[1])
-        const t = $("#cat-body")
+        t = $("#cat-body")
         if t:
             t.scrollIntoView()
 # ---------- routing ----------
@@ -319,7 +362,7 @@ def route():
                     t.scrollIntoView()
             wireCatalog.open(a.slice(2)).then(then_4)
             return
-        const t = a and document.getElementById(a)
+        t = a and document.getElementById(a)
         if t:
             t.scrollIntoView()
         elif not a:
@@ -342,7 +385,8 @@ async def openSearch():
             index = await getJSON("/docs/search.json")
         except Exception as e:
             sr.innerHTML = "<p class=\"sempty\">Search could not load. Try again in a moment!</p>"
-closeSearch = lambda: sm.classList.remove("open")
+def closeSearch():
+    return sm.classList.remove("open")
 def runSearch():
     if not index:
         return
@@ -352,11 +396,11 @@ def runSearch():
         return
     hits = []
     for e in index:
-        const t = e.t.toLowerCase()
-        const h = (e.h or "").toLowerCase()
-        const x = e.x.toLowerCase()
-        let score = 0
-        let ok = True
+        t = e.t.toLowerCase()
+        h = (e.h or "").toLowerCase()
+        x = e.x.toLowerCase()
+        score = 0
+        ok = True
         for w in terms:
             let s = 0
             if t.includes(w):
@@ -371,11 +415,13 @@ def runSearch():
             score += s
         if ok:
             hits.push({"e": e, "score": score})
-    hits.sort(lambda a, b: b.score - a.score)
+    def compare_a(a, b):
+        return b.score - a.score
+    hits.sort(compare_a)
     def mark(s):
         r = esc(s)
         for w in terms:
-            r = r.replace(new RegExp("(" + w.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&") + ")", "gi"), "<mark>$1</mark>")
+            r = r.replace(RegExp("(" + w.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&") + ")", "gi"), "<mark>$1</mark>")
         return r
     js(r"""sr.innerHTML = hits.length ? hits.slice(0, 30).map(({ e }, i) => {
       const at = e.x.toLowerCase().indexOf(terms[0]);
@@ -384,26 +430,28 @@ def runSearch():
     }).join('') : '<p class="sempty">Nothing found for “' + esc(sq.value) + '”. Try a shorter word!</p>';""")
 sq.addEventListener("input", runSearch)
 def on_keydown(e):
+    def find_index_a(a):
+        return a.classList.contains("on")
     items = [*sr.querySelectorAll("a")]
-    i = items.findIndex(lambda a: a.classList.contains("on"))
+    i = items.findIndex(find_index_a)
     if e.key == "ArrowDown" or e.key == "ArrowUp":
         e.preventDefault()
         if not items.length:
             return
         items[i] and items[i].classList.remove("on")
-        const n = (i + (1 if e.key == "ArrowDown" else -1) + items.length) % items.length
+        n = (i + (1 if e.key == "ArrowDown" else -1) + items.length) % items.length
         items[n].classList.add("on")
         items[n].scrollIntoView({"block": "nearest"})
     elif e.key == "Enter":
-        const a = items[i] or items[0]
+        a = items[i] or items[0]
         if a:
             location.hash = a.getAttribute("href")
             closeSearch()
 sq.addEventListener("keydown", on_keydown)
-def on_click_2(e):
+def on_click_4(e):
     if e.target.closest("a"):
         closeSearch()
-sr.addEventListener("click", on_click_2)
+sr.addEventListener("click", on_click_4)
 def on_mousedown(e):
     if e.target == sm:
         closeSearch()
@@ -420,13 +468,15 @@ def on_keydown_2(e):
         openSearch()
 addEventListener("keydown", on_keydown_2)
 # ---------- start ----------
-async def fn():
+async def fn_2():
     try:
         nav = await getJSON("/docs/nav.json")
     except Exception as e:
         doc.innerHTML = "<p class=\"err\">The documentation list could not be loaded. Check your connection and try again!</p>"
         return
-    flat = nav.flatMap(lambda g: g.pages)
+    def flat_map_g(g):
+        return g.pages
+    flat = nav.flatMap(flat_map_g)
     drawSide()
     route()
-fn()
+fn_2()

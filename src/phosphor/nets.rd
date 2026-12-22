@@ -21,14 +21,15 @@ export def createNets(h):
         kind, code, extra = rest.split("/")
         return {"kind": kind, "code": code, "extra": extra}
     # ---------- WebRTC DataChannel mesh ----------
-    p2p = new Map()
+    p2p = Map()
     # code -> { peers: Map(id -> peer), retained: Map(topic -> payload), timer }
-    sigTopic = lambda code: f"{R}/p2p/{code}"
+    def sigTopic(code):
+        return f"{R}/p2p/{code}"
     def room(code):
         r = p2p.get(code)
         if r:
             return r
-        r = {"code": code, "peers": new Map(), "retained": new Map(), "timer": None}
+        r = {"code": code, "peers": Map(), "retained": Map(), "timer": None}
         p2p.set(code, r)
         h.sig.subscribe([sigTopic(code)])
         def ping():
@@ -43,7 +44,9 @@ export def createNets(h):
             return
         signal(code, {"t": "bye"})
         clearInterval(r.timer)
-        r.peers.forEach(lambda p: dropPeer(r, p.id, True))
+        def each_p(p):
+            return dropPeer(r, p.id, True)
+        r.peers.forEach(each_p)
         h.sig.unsubscribe([sigTopic(code)])
         p2p.delete(code)
     def signal(code, obj):
@@ -56,10 +59,10 @@ export def createNets(h):
             pass
     def sweep(r):
         now = Date.now()
-        def each_p(p):
+        def each_p_2(p):
             if now - p.at > P2P_GONE_MS:
                 dropPeer(r, p.id)
-        r.peers.forEach(each_p)
+        r.peers.forEach(each_p_2)
     def dropPeer(r, id, quiet):
         p = r.peers.get(id)
         if not p:
@@ -76,44 +79,54 @@ export def createNets(h):
         if r.peers.has(id):
             return r.peers.get(id)
         pc = new RTCPeerConnection({"iceServers": ICE})
-        peer = {"id": id, "name": name or "Someone", "pc": pc, "dc": None, "open": False, "at": Date.now(), "parts": new Map(), "pending": []}
+        peer = {"id": id, "name": name or "Someone", "pc": pc, "dc": None, "open": False, "at": Date.now(), "parts": Map(), "pending": []}
         r.peers.set(id, peer)
-        def fn_e(e):
+        def onicecandidate_2(e):
             if e.candidate:
                 signal(r.code, {"t": "ice", "to": id, "c": e.candidate.toJSON()})
-        pc.onicecandidate = fn_e
-        pc.ondatachannel = lambda e: wireChannel(r, peer, e.channel)
-        def fn():
+        pc.onicecandidate = onicecandidate_2
+        def ondatachannel_2(e):
+            return wireChannel(r, peer, e.channel)
+        pc.ondatachannel = ondatachannel_2
+        def onconnectionstatechange_2():
             if pc.connectionState == "failed":
                 h.toast("Could not reach " + peer.name + " directly (some networks block WebRTC)!")
                 dropPeer(r, id)
             elif pc.connectionState == "closed":
                 dropPeer(r, id)
-        pc.onconnectionstatechange = fn
+        pc.onconnectionstatechange = onconnectionstatechange_2
         return peer
     def staffFrame(code):
         try:
-            const s = h.staff and h.staff(code)
+            s = h.staff and h.staff(code)
             return {"t": "staff", "s": s} if s else None
         except Exception as e:
             return None
     def wireChannel(r, peer, dc):
         peer.dc = dc
-        def fn_2():
+        def onopen_2():
             peer.open = True
             # Late joiners get the Space's admins + blocked words, my presence and the recent history right away!
             st = staffFrame(r.code)
             if st:
                 sendTo(peer, st)
-            r.retained.forEach(lambda payload, topic: sendTo(peer, {"t": "pub", "topic": topic, "p": payload}))
+            def each_payload(payload, topic):
+                return sendTo(peer, {"t": "pub", "topic": topic, "p": payload})
+            r.retained.forEach(each_payload)
             # (never system notes or private warnings: those belong to this browser alone!)
-            items = (h.history(r.code) or []).filter(lambda m: m and m.kind != "sys" and m.kind != "warn" and not (m.file and m.file.chunked)).slice(-60)
+            def keep_m(m):
+                return m and m.kind != "sys" and m.kind != "warn" and not (m.file and m.file.chunked)
+            items = (h.history(r.code) or []).filter(keep_m).slice(-60)
             if items.length:
                 sendTo(peer, {"t": "sync", "items": items})
             h.onChange()
-        dc.onopen = fn_2
-        dc.onclose = lambda: dropPeer(r, peer.id)
-        dc.onmessage = lambda e: onFrame(r, peer, e.data)
+        dc.onopen = onopen_2
+        def onclose_2():
+            return dropPeer(r, peer.id)
+        dc.onclose = onclose_2
+        def onmessage_2(e):
+            return onFrame(r, peer, e.data)
+        dc.onmessage = onmessage_2
     def sendTo(peer, obj):
         if not peer.dc or peer.dc.readyState != "open":
             return
@@ -122,9 +135,9 @@ export def createNets(h):
             if s.length <= FRAG:
                 peer.dc.send(s)
                 return
-            const id = Math.random().toString(36).slice(2, 10)
-            const n = Math.ceil(s.length / FRAG)
-            cfor let i = 0; i < n; i += 1:
+            id = Math.random().toString(36).slice(2, 10)
+            n = Math.ceil(s.length / FRAG)
+            for i in range(n):
                 peer.dc.send(JSON.stringify({"t": "frag", "id": id, "i": i, "n": n, "d": s.slice(i * FRAG, (i + 1) * FRAG)}))
         except Exception as e:
             # buffer full: the next ping or retry fixes it
@@ -139,7 +152,7 @@ export def createNets(h):
             return
         peer.at = Date.now()
         if m.t == "frag":
-            let f = peer.parts.get(m.id)
+            f = peer.parts.get(m.id)
             if not f:
                 f = {"n": m.n, "got": 0, "d": []}
                 peer.parts.set(m.id, f)
@@ -154,7 +167,7 @@ export def createNets(h):
             return
         if m.t == "pub" and typeof(m.topic) == "string" and typeof(m.p) == "string":
             # Peers may only speak for THIS Space, only post their own presence, and only send their own messages!
-            const t = parse(m.topic)
+            t = parse(m.topic)
             if t.code != r.code:
                 return
             if t.kind == "presence" and t.extra != peer.id:
@@ -201,7 +214,7 @@ export def createNets(h):
         if m.t == "hello" or m.t == "ping":
             if m.t == "hello":
                 signal(code, {"t": "ping", "to": m.from})
-            const stale = known and not known.open and Date.now() - (known.born or 0) > 15000
+            stale = known and not known.open and Date.now() - (known.born or 0) > 15000
             if stale:
                 dropPeer(r, m.from, True)
             if (not known or stale) and me.clientId < m.from:
@@ -224,9 +237,9 @@ export def createNets(h):
                 await peer.pc.setLocalDescription(await peer.pc.createAnswer())
                 signal(code, {"t": "answer", "to": m.from, "sdp": peer.pc.localDescription.sdp})
                 def each_c(c):
-                    def on_error_2():
+                    def on_error():
                         pass
-                    return peer.pc.addIceCandidate(c).catch(on_error_2)
+                    return peer.pc.addIceCandidate(c).catch(on_error)
                 peer.pending.splice(0).forEach(each_c)
             except Exception as e:
                 console.error(e)
@@ -234,30 +247,34 @@ export def createNets(h):
             try:
                 await known.pc.setRemoteDescription({"type": "answer", "sdp": String(m.sdp)})
                 def each_c_2(c):
-                    def on_error_4():
+                    def on_error_2():
                         pass
-                    return known.pc.addIceCandidate(c).catch(on_error_4)
+                    return known.pc.addIceCandidate(c).catch(on_error_2)
                 known.pending.splice(0).forEach(each_c_2)
             except Exception as e:
                 console.error(e)
         elif m.t == "ice" and m.c and known:
             if known.pc.remoteDescription:
-                def on_error_5():
+                def on_error_3():
                     pass
-                known.pc.addIceCandidate(m.c).catch(on_error_5)
+                known.pc.addIceCandidate(m.c).catch(on_error_3)
             else:
                 known.pending.push(m.c)
     def p2pPublish(code, topic, payload, retain):
         r = room(code)
         if retain:
             r.retained.set(topic, payload)
-        r.peers.forEach(lambda p: sendTo(p, {"t": "pub", "topic": topic, "p": payload}))
+        def each_p_3(p):
+            return sendTo(p, {"t": "pub", "topic": topic, "p": payload})
+        r.peers.forEach(each_p_3)
     # Admins or blocked words changed: tell everyone linked right now!
     def pushStaff(code):
         r = p2p.get(code)
         st = staffFrame(code)
         if r and st:
-            r.peers.forEach(lambda p: sendTo(p, st))
+            def each_p_4(p):
+                return sendTo(p, st)
+            r.peers.forEach(each_p_4)
     # ---------- The router the app's mesh object asks ----------
     # Returns null for the topics the relay still carries: handshakes, directory cards and call setup!
     def route(topic):
@@ -266,31 +283,45 @@ export def createNets(h):
             return None
         if t.kind != "msg" and t.kind != "presence":
             return None
-        def fn_3():
+        def publish_2(tp, p, r):
+            return p2pPublish(t.code, tp, p, r)
+        def subscribe_2():
             room(t.code)
-        def fn_4():
+        def unsubscribe_2():
             pass
-        return {"publish": lambda tp, p, r: p2pPublish(t.code, tp, p, r), "subscribe": fn_3, "unsubscribe": fn_4}
+        return {"publish": publish_2, "subscribe": subscribe_2, "unsubscribe": unsubscribe_2}
     # Keep rooms matching the Space list (call after spaces change)!
     def sync(spaces):
-        want = new Set(spaces.map(lambda s: s.code))
+        def map_s(s):
+            return s.code
+        want = Set(spaces.map(map_s))
         def each(_, code):
             if not want.has(code):
                 closeRoom(code)
         p2p.forEach(each)
         if h.me():
-            want.forEach(lambda code: room(code))
+            def each_code(code):
+                return room(code)
+            want.forEach(each_code)
     # The relay came back: say hello again so rooms re-form!
     def rehello():
-        p2p.forEach(lambda _, code: signal(code, {"t": "hello"}))
+        def each_2(_, code):
+            return signal(code, {"t": "hello"})
+        p2p.forEach(each_2)
     def status(code):
         n = NETS.webrtc
         r = p2p.get(code)
-        open = [*r.peers.values()].filter(lambda p: p.open).length if r else 0
+        def keep_p(p):
+            return p.open
+        open = [*r.peers.values()].filter(keep_p).length if r else 0
         return {"net": "webrtc", "label": n.label, "ok": True, "peers": open, "detail": open + " direct " + ("link" if open == 1 else "links") + "!" if open else "Waiting for someone to link with!"}
     def peers(code):
         r = p2p.get(code)
-        return [*r.peers.values()].filter(lambda p: p.open).map(lambda p: p.id) if r else []
-    def fn_5():
+        def keep_p_2(p):
+            return p.open
+        def map_p(p):
+            return p.id
+        return [*r.peers.values()].filter(keep_p_2).map(map_p) if r else []
+    def close_all():
         [*p2p.keys()].forEach(closeRoom)
-    return {"route": route, "onSignal": onSignal, "sync": sync, "rehello": rehello, "status": status, "peers": peers, "pushStaff": pushStaff, "closeAll": fn_5}
+    return {"route": route, "onSignal": onSignal, "sync": sync, "rehello": rehello, "status": status, "peers": peers, "pushStaff": pushStaff, "closeAll": close_all}

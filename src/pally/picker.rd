@@ -1,9 +1,8 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally color picker (Unlicense / CC0): HSVA. A saturation and brightness square, a hue slider, an alpha (transparency) slider, a hex box that takes #RRGGBB or #RRGGBBAA, H S V A number boxes,
 # an eyedropper, the colors used in the design and the default colors.
 # PallyPicker.build(container, color, onChange(color, committed), { doc: [colors], palette: [colors], alpha: true })
 # A color is written "#rrggbb" when it is solid and "#rrggbbaa" when it is see-through (the last two digits are the alpha). PallyPicker.parse() also reads rgb(), rgba() and short hex.
-use strict
 PP = (window.PallyPicker := {})
 def fn_v(v, a, b):
     return Math.max(a, Math.min(b, v))
@@ -75,27 +74,27 @@ def hsvToRgb(h, s, v):
     return [(r + m) * 255, (g + m) * 255, (b + m) * 255]
 PP.parse = parse
 PP.fmt = fmt
-def fn_c(c):
+def to_hsva(c):
     p = parse(c)
     if not p:
         return None
     t = rgbToHsv(p.r, p.g, p.b)
     return [t[0], t[1], t[2], p.a]
-PP.toHsva = fn_c
-def fn_h(h, s, v, a):
+PP.toHsva = to_hsva
+def from_hsva(h, s, v, a):
     r = hsvToRgb(h, s, v)
     return fmt(r[0], r[1], r[2], a)
-PP.fromHsva = fn_h
-def fn_h_2(h):
+PP.fromHsva = from_hsva
+def hex_to_rgb(h):
     p = parse(h)
     return [p.r, p.g, p.b] if p else None
-PP.hexToRgb = fn_h_2
+PP.hexToRgb = hex_to_rgb
 # a swatch background that shows see-through colors over a checkerboard
 PP.CHECK = "repeating-conic-gradient(#c3c7cf 0 25%, #fff 0 50%) 0 0 / 10px 10px"
-def fn_color(color):
+def paint_2(color):
     p = parse(color)
     return "linear-gradient(" + color + "," + color + "), " + PP.CHECK if p and p.a < 0.996 else color or "#000"
-PP.paint = fn_color
+PP.paint = paint_2
 RKEY = "pally_recent_colors"
 def recent():
     try:
@@ -119,7 +118,7 @@ def el(tag, cls, html):
     if html != None:
         e.innerHTML = html
     return e
-def fn_box(box, color, on, opts):
+def build_2(box, color, on, opts):
     opts = opts or {}
     useA = opts.alpha != False
     p0 = parse(color) or {"r": 124, "g": 92, "b": 255, "a": 1}
@@ -321,4 +320,4 @@ def fn_box(box, color, on, opts):
     swatchRow("Recent", recent())
     swatchRow("Default colors", opts.palette)
     paint()
-PP.build = fn_box
+PP.build = build_2

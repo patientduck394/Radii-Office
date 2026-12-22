@@ -7,7 +7,7 @@ function fn_root_evmb(root) {
   h = UI.h;
   ico = UI.ico;
   K = FB.kdUI = {};
-  function fn_ta(ta, cls) {
+  function highlight_2(ta, cls) {
     let wrap, pre, busy, d;
     wrap = h("div", {class: ("kdhlwrap" + ((cls ? (" " + cls) : "")))});
     pre = h("pre", {class: "kdhl", "aria-hidden": "true"});
@@ -20,7 +20,10 @@ function fn_root_evmb(root) {
       function frame() {
         busy = false;
         try {
-          pre.innerHTML = ((FB.kdhl ? FB.kdhl.highlight(ta.value) : String(ta.value).replace(/[&<>]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])))) + "\n";
+          function replace_c(c) {
+            return {"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c];
+          }
+          pre.innerHTML = ((FB.kdhl ? FB.kdhl.highlight(ta.value) : String(ta.value).replace(/[&<>]/g, replace_c))) + "\n";
         } catch (__e1) {
           {
             const e = __e1;
@@ -32,14 +35,14 @@ function fn_root_evmb(root) {
       requestAnimationFrame(frame);
     }
     d = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
-    function fn_2() {
+    function get_2() {
       return d.get.call(ta);
     }
-    function fn_v(v) {
+    function set_2(v) {
       d.set.call(ta, v);
       paint();
     }
-    Object.defineProperty(ta, "value", {get: fn_2, set: fn_v, configurable: true});
+    Object.defineProperty(ta, "value", {get: get_2, set: set_2, configurable: true});
     ta.classList.add("kdhlta");
     ta.addEventListener("input", paint);
     new ResizeObserver(paint).observe(ta);
@@ -48,7 +51,7 @@ function fn_root_evmb(root) {
     wrap.repaint = paint;
     return wrap;
   }
-  K.highlight = fn_ta;
+  K.highlight = highlight_2;
   RAINBOW = {R: 0, RD: 0, O: 1, OR: 1, GL: 2, AM: 2, Y: 3, L: 4, LM: 4, G: 5, TU: 6, T: 7, AQ: 7.5, C: 8, SK: 8.5, B: 9, I: 10, V: 10.5, P: 11, PR: 11, K: 12, PK: 12, M: 13, MG: 13, W: 20, SL: 21, S: 21, F: 22, FG: 22, D: 23, BK: 24};
   BADGE_RAINBOW = ["red", "orange", "yellow", "lime", "green", "teal", "sky", "blue", "indigo", "purple", "pink", "gray"];
   function colorRank(code) {
@@ -61,11 +64,26 @@ function fn_root_evmb(root) {
     if (codes.length < 6) {
       return codes;
     }
-    r = codes.map((c) => colorRank(c));
-    if (r.filter((x) => (x != null)).length < (codes.length * 0.6)) {
+    function map_c(c) {
+      return colorRank(c);
+    }
+    r = codes.map(map_c);
+    function keep_x(x) {
+      return x != null;
+    }
+    if (r.filter(keep_x).length < (codes.length * 0.6)) {
       return codes;
     }
-    return codes.map((c, i) => [c, ((r[i] == null) ? 99 : r[i]), i]).sort((a, b) => ((a[1] - b[1]) || (a[2] - b[2]))).map((x) => x[0]);
+    function map_c_2(c, i) {
+      return [c, ((r[i] == null) ? 99 : r[i]), i];
+    }
+    function compare_a(a, b) {
+      return (a[1] - b[1]) || (a[2] - b[2]);
+    }
+    function map_x(x) {
+      return x[0];
+    }
+    return codes.map(map_c_2).sort(compare_a).map(map_x);
   }
   BADGE_COLORS = ["blue", "sky", "teal", "green", "lime", "yellow", "orange", "red", "pink", "purple", "indigo", "gray"];
   BADGE_STYLES = ["soft", "solid", "outline", "dashed", "pill", "square", "tag", "glow", "gradient", "glass", "dot"];
@@ -73,7 +91,7 @@ function fn_root_evmb(root) {
   CORE = ["Bubble Chips", "Aero Chips", "Gel Orbs", "Gel Highlights", "Gel Boxes", "Jelly Chips", "Gel Flags", "Gel Tabs", "Gel Drops", "Gel Labels", "Gel Tickets", "Gel Speech", "Gel Keycaps", "Gel Dogears", "Gel Underlines", "Gel Strikes", "Corner Brackets", "Gel Selects", "Color Inks", "Double Marker Chips", "Gel Flow", "Squiggle Mark Chips"];
   CORE_NAMES = {"Bubble Chips": "Bubble chip", "Aero Chips": "Aero chip", "Gel Orbs": "Gel orb", "Gel Highlights": "Gel highlight", "Gel Boxes": "Gel box", "Jelly Chips": "Jelly chip", "Gel Flags": "Gel flag", "Gel Tabs": "Gel tab", "Gel Drops": "Gel drop", "Gel Labels": "Gel label", "Gel Tickets": "Gel ticket", "Gel Speech": "Gel speech", "Gel Keycaps": "Gel keycap", "Gel Dogears": "Gel dog-ear", "Gel Underlines": "Gel underline", "Gel Strikes": "Gel strike", "Corner Brackets": "Corner brackets", "Gel Selects": "Gel select", "Color Inks": "Color ink", "Double Marker Chips": "Double marker", "Gel Flow": "Gel flow", "Squiggle Mark Chips": "Squiggle mark"};
   function catalog() {
-    let out, fix, core, order, SIZE;
+    let out, core, order, SIZE;
     if (cats) {
       return cats;
     }
@@ -84,7 +102,15 @@ function fn_root_evmb(root) {
       }
       out.get(cat).push(st);
     }
-    fix = (name, codes) => ((name === "Gel Orbs") ? codes.map((c) => c.replace(/^=([A-Z]+)=text$/, "=$1=text=$1=")) : (((name === "Gel Stones") ? codes.map((c) => c.replace(/^;([A-Z]+);text$/, ";$1;text;$1;")) : codes)));
+    function fix(name, codes) {
+      function map_c_3(c) {
+        return c.replace(/^=([A-Z]+)=text$/, "=$1=text=$1=");
+      }
+      function map_c_4(c) {
+        return c.replace(/^;([A-Z]+);text$/, ";$1;text;$1;");
+      }
+      return (name === "Gel Orbs") ? codes.map(map_c_3) : (((name === "Gel Stones") ? codes.map(map_c_4) : codes));
+    }
     function each([name, cat, codes]) {
       if (cat === "Blocks") {
         return;
@@ -98,24 +124,42 @@ function fn_root_evmb(root) {
     }
     ((root.FBKDCAT || [])).forEach(each);
     core = out.get("Core") || [];
-    core.sort((a, b) => (CORE.findIndex((n) => (((CORE_NAMES[n] || n)) === a.name)) - CORE.findIndex((n) => (((CORE_NAMES[n] || n)) === b.name))));
-    BADGE_STYLES.forEach((s) => add("Badges", {name: (s + " badge"), codes: BADGE_RAINBOW.map((c) => (((("{badge text | " + c) + " | ") + s) + "}")), names: BADGE_RAINBOW}));
+    function compare_a_2(a, b) {
+      function find_index_n(n) {
+        return ((CORE_NAMES[n] || n)) === a.name;
+      }
+      function find_index_n_2(n) {
+        return ((CORE_NAMES[n] || n)) === b.name;
+      }
+      return CORE.findIndex(find_index_n) - CORE.findIndex(find_index_n_2);
+    }
+    core.sort(compare_a_2);
+    function each_s(s) {
+      function map_c_5(c) {
+        return ((("{badge text | " + c) + " | ") + s) + "}";
+      }
+      return add("Badges", {name: (s + " badge"), codes: BADGE_RAINBOW.map(map_c_5), names: BADGE_RAINBOW});
+    }
+    BADGE_STYLES.forEach(each_s);
     order = ["Core", "Annotate pens", "Orbs and bubbles", "Gel and glass", "Gel shapes", "Gel finishes", "Jelly", "Aero chips", "Aero marks", "Tickets, tags and keys", "More chips", "Unique styles", "Text effects", "Applets", "Dev and journal", "Style packs", "Badges"];
     cats = [];
     SIZE = 60;
+    function keep_c(c) {
+      return out.has(c);
+    }
     function each_c(c) {
-      let l;
+      let l, n;
       l = out.get(c);
       if (l.length <= (SIZE + 10)) {
         cats.push({name: c, styles: l});
       } else {
-        const n = Math.ceil((l.length / SIZE));
+        n = Math.ceil((l.length / SIZE));
         for (let i = 0; i < n; i += 1) {
           cats.push({name: ((c + " ") + ((i + 1))), group: c, styles: l.slice((i * SIZE), (((i + 1)) * SIZE))});
         }
       }
     }
-    order.filter((c) => out.has(c)).forEach(each_c);
+    order.filter(keep_c).forEach(each_c);
     return cats;
   }
   K.catalog = catalog;
@@ -131,9 +175,9 @@ function fn_root_evmb(root) {
     el = h("span", {class: "cpc-kd"});
     try {
       UI.kd(el, code.replace(/text/, "A"));
-    } catch (__e2) {
+    } catch (__e3) {
       {
-        const e = __e2;
+        const e = __e3;
         el.textContent = "A";
       }
     }
@@ -148,8 +192,8 @@ function fn_root_evmb(root) {
     b.append(inner);
     return b;
   }
-  function fn_anchor(anchor, ta, focusName) {
-    let s0, e0, selText, list, cur, style, q, body, rail, head, panel, tip;
+  function chip_picker(anchor, ta, focusName) {
+    let s0, e0, selText, list, cur, style, q, body, rail, head, panel, tip, ci;
     UI.closeMenu();
     document.querySelector(".cpp") && document.querySelector(".cpp").remove();
     s0 = ta.selectionStart;
@@ -162,12 +206,15 @@ function fn_root_evmb(root) {
     body = h("div", {class: "cpp-body"});
     rail = h("div", {class: "cpp-rail"});
     head = h("div", {class: "cpp-head"});
-    function fn_e(e) {
+    function oninput_2(e) {
       q = e.target.value.trim().toLowerCase();
       style = null;
       draw();
     }
-    panel = h("div", {class: "cpp in", role: "dialog", "aria-label": "Chips"}, h("div", {class: "cpp-top"}, h("img", {class: "libmark", src: "brand/assets/lib-cyan.svg", width: 34, height: 24, alt: "Lib"}), h("b", {text: "Chips"}), h("input", {class: "inp sm cpp-q", placeholder: "Search styles...", "aria-label": "Search chip styles", oninput: fn_e}), h("button", {class: "ibtn", title: "Close", "aria-label": "Close", onclick: () => close()}, ico("x"))), h("div", {class: "cpp-main"}, rail, h("div", {class: "cpp-right"}, head, body)));
+    function onclick_2() {
+      return close();
+    }
+    panel = h("div", {class: "cpp in", role: "dialog", "aria-label": "Chips"}, h("div", {class: "cpp-top"}, h("img", {class: "libmark", src: "brand/assets/lib-cyan.svg", width: 34, height: 24, alt: "Lib"}), h("b", {text: "Chips"}), h("input", {class: "inp sm cpp-q", placeholder: "Search styles...", "aria-label": "Search chip styles", oninput: oninput_2}), h("button", {class: "ibtn", title: "Close", "aria-label": "Close", onclick: onclick_2}, ico("x"))), h("div", {class: "cpp-main"}, rail, h("div", {class: "cpp-right"}, head, body)));
     function close() {
       panel.remove();
       document.removeEventListener("pointerdown", off, true);
@@ -190,13 +237,13 @@ function fn_root_evmb(root) {
       }
     }
     function put(code) {
-      let text, out;
+      let text, out, at;
       text = selText || "text";
       out = code.replace(/text/, text);
       ta.focus();
       ta.setRangeText(out, s0, e0, "end");
       if (!selText) {
-        const at = s0 + out.indexOf(text);
+        at = s0 + out.indexOf(text);
         ta.setSelectionRange(at, (at + text.length));
       }
       ta.dispatchEvent(new Event("input"));
@@ -205,36 +252,43 @@ function fn_root_evmb(root) {
     function drawRail() {
       rail.textContent = "";
       function each_c_2(c, i) {
-        function fn_4() {
+        function onclick_3() {
           cur = i;
           style = null;
           q = "";
           panel.querySelector(".cpp-q").value = "";
           draw();
         }
-        return rail.append(h("button", {class: ("cpp-cat" + ((((i === cur) && (!q)) ? " on" : ""))), onclick: fn_4}, h("span", {text: c.name}), h("small", {text: String(c.styles.length)})));
+        return rail.append(h("button", {class: ("cpp-cat" + ((((i === cur) && (!q)) ? " on" : ""))), onclick: onclick_3}, h("span", {text: c.name}), h("small", {text: String(c.styles.length)})));
       }
       list.forEach(each_c_2);
     }
     function draw() {
+      let c;
       drawRail();
       body.textContent = "";
       head.textContent = "";
       if (style) {
-        function fn_5() {
+        function onclick_4() {
           style = null;
           draw();
         }
-        head.append(h("button", {class: "btn sm", onclick: fn_5}, ico("arrow-left"), "Back"), h("span", {class: "cpp-title", text: style.name}), h("span", {class: "muted", text: ((style.codes.length > 1) ? (style.codes.length + " colors: click one to add it") : "Click it to add it")}));
+        head.append(h("button", {class: "btn sm", onclick: onclick_4}, ico("arrow-left"), "Back"), h("span", {class: "cpp-title", text: style.name}), h("span", {class: "muted", text: ((style.codes.length > 1) ? (style.codes.length + " colors: click one to add it") : "Click it to add it")}));
         const g = h("div", {class: "cpp-grid big"});
-        style.codes.forEach((c, i) => g.append(circle(c, (style.names ? style.names[i] : ((style.name + " ") + ((i + 1)))), () => put(c), "", i)));
+        function each_c_3(c, i) {
+          function circle_fn() {
+            return put(c);
+          }
+          return g.append(circle(c, (style.names ? style.names[i] : ((style.name + " ") + ((i + 1)))), circle_fn, "", i));
+        }
+        style.codes.forEach(each_c_3);
         body.append(g);
         return;
       }
       let items;
       if (q) {
         items = [];
-        function each_c_3(c) {
+        function each_c_4(c) {
           function each_s_2(s) {
             if ((((((s.name + " ") + c.name) + " ") + s.codes[0])).toLowerCase().includes(q)) {
               items.push(s);
@@ -242,7 +296,7 @@ function fn_root_evmb(root) {
           }
           return c.styles.forEach(each_s_2);
         }
-        list.forEach(each_c_3);
+        list.forEach(each_c_4);
         head.append(h("span", {class: "cpp-title", text: (items.length + " styles match")}));
         items = items.slice(0, 120);
         if (!items.length) {
@@ -250,7 +304,7 @@ function fn_root_evmb(root) {
           return;
         }
       } else {
-        const c = list[cur];
+        c = list[cur];
         items = c.styles;
         head.append(h("span", {class: "cpp-title", text: (c.group || c.name)}), h("span", {class: "muted", text: (c.styles.length + " styles. Hover for the name, click for more colors.")}));
       }
@@ -313,15 +367,27 @@ function fn_root_evmb(root) {
       }
     }
     panel.addEventListener("focusin", on_focusin);
-    panel.addEventListener("focusout", () => tip.classList.remove("on"));
+    function on_focusout() {
+      return tip.classList.remove("on");
+    }
+    panel.addEventListener("focusout", on_focusout);
     document.body.append(panel);
     draw();
     UI.place(panel, anchor, {});
     if (focusName) {
-      const ci = list.findIndex((c) => c.styles.some((s) => (s.name === focusName)));
+      function find_index_c(c) {
+        function any_s(s) {
+          return s.name === focusName;
+        }
+        return c.styles.some(any_s);
+      }
+      ci = list.findIndex(find_index_c);
       if (ci >= 0) {
         cur = ci;
-        style = list[ci].styles.find((s) => (s.name === focusName));
+        function find_s(s) {
+          return s.name === focusName;
+        }
+        style = list[ci].styles.find(find_s);
         draw();
       }
     }
@@ -331,14 +397,20 @@ function fn_root_evmb(root) {
     }
     setTimeout(later, 0);
   }
-  K.chipPicker = fn_anchor;
+  K.chipPicker = chip_picker;
   K.HEADINGS = [["Heading 1", "# "], ["Heading 2", "## "], ["Heading 3", "### "], ["Heading 4", "#### "], ["Heading 5", "##### "], ["Heading 6", "###### "], ["Mega header", "#= "], ["Small dim line", "-# "]];
   K.QUOTES = [["Quote", "> "], ["Warning", "!> "], ["Question", "?> "], ["Aside", ">> "], ["Success", "%> "], ["Star", "*> "], ["Plus", "+> "], ["Dash", "-> "], ["Arrow", "=> "], ["Wave", "~> "], ["Money", "$> "], ["Tag", "#> "], ["Caret", "^> "], ["At", "@> "], ["And", "&> "]];
   K.BULLETS = [["Bullet -", "- "], ["Bullet +", "+ "], ["Bullet .", ". "], ["Bullet ~", "~ "], ["Bullet =", "= "], ["Numbered", "1. "], ["Checklist", "- [ ] "], ["One indent step", "|"]];
   K.TEXTSTYLES = [["Underline", "__", "__"], ["Strike through", "-_", "_-"], ["Wavy underline", "~_", "_~"], ["Spoiler", "*sp(", ")"], ["Highlight (yellow gel)", "#Y#", "##"], ["Color ink (red)", "#R(", ")"], ["Subscript", "{sub}", "{/sub}"], ["Superscript", "{sup}", "{/sup}"], ["Mark", "{mark}", "{/mark}"], ["Keyboard key", "{kbd}", "{/kbd}"], ["Monospace", "{mono}", "{/mono}"], ["Spaced letters", "{spaced}", "{/spaced}"], ["Uppercase", "{upper}", "{/upper}"], ["Lowercase", "{lower}", "{/lower}"], ["Drop cap", "{drop}", "{/drop}"], ["Boxed", "{boxed}", "{/boxed}"], ["Math", "$", "$"]];
-  K.BLOCKS = ((root.FBKDCAT || [])).filter((x) => (x[1] === "Blocks")).reduce((a, x) => a.concat(x[2]), []);
-  function fn_ta_2(ta, hooks) {
-    let tb, dd, chipBtn, tools;
+  function keep_x_2(x) {
+    return x[1] === "Blocks";
+  }
+  function reduce_a(a, x) {
+    return a.concat(x[2]);
+  }
+  K.BLOCKS = ((root.FBKDCAT || [])).filter(keep_x_2).reduce(reduce_a, []);
+  function toolbar_2(ta, hooks) {
+    let chipBtn, tools;
     hooks = hooks || {};
     function wrap(a, b) {
       let s, e, sel;
@@ -366,17 +438,87 @@ function fn_root_evmb(root) {
       ta.dispatchEvent(new Event("input"));
       ta.focus();
     }
-    tb = (icon, title, fn, cls) => h("button", {class: ("ibtn" + ((cls ? (" " + cls) : ""))), title: title, "aria-label": title, onmousedown: (e) => e.preventDefault(), onclick: fn}, ((icon[0] === "=") ? h("b", {class: "tbt", text: icon.slice(1)}) : ico(icon)));
-    dd = (label, icon, title, items) => h("button", {class: "btn sm kdd", title: title, "aria-label": title, onmousedown: (e) => e.preventDefault(), onclick: (e) => UI.menu(e.currentTarget, (((typeof items) === "function") ? items() : items))}, (icon ? ico(icon) : null), (label ? h("span", {text: label}) : null), h("i", {class: "caret"}));
-    chipBtn = h("button", {class: "btn sm chipbtn", title: "Chips: pick a Keydown chip style", "aria-label": "Chips", onmousedown: (e) => e.preventDefault(), onclick: (e) => K.chipPicker(e.currentTarget, ta)}, h("span", {class: "chipdot", text: "A"}), h("span", {text: "Chips"}));
-    function fn_e_2(e) {
+    function tb(icon, title, fn, cls) {
+      function onmousedown_2(e) {
+        return e.preventDefault();
+      }
+      return h("button", {class: ("ibtn" + ((cls ? (" " + cls) : ""))), title: title, "aria-label": title, onmousedown: onmousedown_2, onclick: fn}, ((icon[0] === "=") ? h("b", {class: "tbt", text: icon.slice(1)}) : ico(icon)));
+    }
+    function dd(label, icon, title, items) {
+      function onmousedown_3(e) {
+        return e.preventDefault();
+      }
+      function onclick_5(e) {
+        return UI.menu(e.currentTarget, (((typeof items) === "function") ? items() : items));
+      }
+      return h("button", {class: "btn sm kdd", title: title, "aria-label": title, onmousedown: onmousedown_3, onclick: onclick_5}, (icon ? ico(icon) : null), (label ? h("span", {text: label}) : null), h("i", {class: "caret"}));
+    }
+    function onmousedown_4(e) {
+      return e.preventDefault();
+    }
+    function onclick_6(e) {
+      return K.chipPicker(e.currentTarget, ta);
+    }
+    chipBtn = h("button", {class: "btn sm chipbtn", title: "Chips: pick a Keydown chip style", "aria-label": "Chips", onmousedown: onmousedown_4, onclick: onclick_6}, h("span", {class: "chipdot", text: "A"}), h("span", {text: "Chips"}));
+    function tb_fn() {
+      return wrap("**", "**");
+    }
+    function tb_fn_2() {
+      return wrap("*", "*");
+    }
+    function tb_fn_3() {
+      return wrap("#Y#", "##");
+    }
+    function tb_fn_4() {
+      return wrap("`", "`");
+    }
+    function map_t(t) {
+      function onclick_7() {
+        return wrap(t[1], t[2]);
+      }
+      return {label: t[0], sub: ((t[1] + "text") + t[2]), onclick: onclick_7};
+    }
+    function map_t_2(t) {
+      function onclick_8() {
+        return linePrefix(t[1]);
+      }
+      return {label: t[0], sub: t[1].trim(), onclick: onclick_8};
+    }
+    function map_t_3(t) {
+      function onclick_9() {
+        return linePrefix(t[1]);
+      }
+      return {label: t[0], sub: t[1].trim(), onclick: onclick_9};
+    }
+    function map_t_4(t) {
+      function onclick_10() {
+        return linePrefix(t[1]);
+      }
+      return {label: t[0], sub: t[1].trim(), onclick: onclick_10};
+    }
+    function onmousedown_5(e) {
+      return e.preventDefault();
+    }
+    function onclick_11(e) {
       let btn;
       btn = e.currentTarget;
-      UI.askLib({insert: insert, chips: (n) => K.chipPicker(btn, ta, n)});
+      function chips_2(n) {
+        return K.chipPicker(btn, ta, n);
+      }
+      UI.askLib({insert: insert, chips: chips_2});
     }
-    tools = h("div", {class: "etools kde-tools"}, tb("=B", "Bold  **text**", () => wrap("**", "**")), tb("italic", "Italic  *text*", () => wrap("*", "*")), tb("highlighter", "Highlight  #Y#text##", () => wrap("#Y#", "##")), tb("code", "Code  `text`", () => wrap("`", "`")), dd("", "type", "More text styles", K.TEXTSTYLES.map((t) => ({label: t[0], sub: ((t[1] + "text") + t[2]), onclick: () => wrap(t[1], t[2])}))), h("i", {class: "vsep"}), dd("Heading", "h1", "Headings and the small dim line", K.HEADINGS.map((t) => ({label: t[0], sub: t[1].trim(), onclick: () => linePrefix(t[1])}))), dd("Quote", "quote", "Quote styles", K.QUOTES.map((t) => ({label: t[0], sub: t[1].trim(), onclick: () => linePrefix(t[1])}))), dd("Lists", "list", "Bullet marks, numbers, checklist", K.BULLETS.map((t) => ({label: t[0], sub: t[1].trim(), onclick: () => linePrefix(t[1])}))), h("i", {class: "vsep"}), chipBtn, h("button", {class: "btn sm libbtn", title: "Ask Lib about Keydown", "aria-label": "Ask Lib", onmousedown: (e) => e.preventDefault(), onclick: fn_e_2}, h("img", {class: "libmini", src: "brand/assets/lib-cyan.svg", width: 22, height: 16, alt: ""}), h("span", {text: "Ask Lib"})), h("i", {class: "vsep"}), dd("Blocks", "layout-grid", "Callouts, columns and other blocks", () => ((hooks.blockItems ? hooks.blockItems(insert) : [])).concat([{sep: true}, {header: "::name blocks"}]).concat(K.BLOCKS.map((b) => ({label: b, onclick: () => insert((("\n" + b) + "\n"))})))), (hooks.extra ? hooks.extra(insert, wrap) : null));
+    function dd_fn() {
+      function map_b(b) {
+        function onclick_12() {
+          return insert((("\n" + b) + "\n"));
+        }
+        return {label: b, onclick: onclick_12};
+      }
+      return ((hooks.blockItems ? hooks.blockItems(insert) : [])).concat([{sep: true}, {header: "::name blocks"}]).concat(K.BLOCKS.map(map_b));
+    }
+    tools = h("div", {class: "etools kde-tools"}, tb("=B", "Bold  **text**", tb_fn), tb("italic", "Italic  *text*", tb_fn_2), tb("highlighter", "Highlight  #Y#text##", tb_fn_3), tb("code", "Code  `text`", tb_fn_4), dd("", "type", "More text styles", K.TEXTSTYLES.map(map_t)), h("i", {class: "vsep"}), dd("Heading", "h1", "Headings and the small dim line", K.HEADINGS.map(map_t_2)), dd("Quote", "quote", "Quote styles", K.QUOTES.map(map_t_3)), dd("Lists", "list", "Bullet marks, numbers, checklist", K.BULLETS.map(map_t_4)), h("i", {class: "vsep"}), chipBtn, h("button", {class: "btn sm libbtn", title: "Ask Lib about Keydown", "aria-label": "Ask Lib", onmousedown: onmousedown_5, onclick: onclick_11}, h("img", {class: "libmini", src: "brand/assets/lib-cyan.svg", width: 22, height: 16, alt: ""}), h("span", {text: "Ask Lib"})), h("i", {class: "vsep"}), dd("Blocks", "layout-grid", "Callouts, columns and other blocks", dd_fn), (hooks.extra ? hooks.extra(insert, wrap) : null));
     return {tools: tools, wrap: wrap, insert: insert, linePrefix: linePrefix};
   }
-  K.toolbar = fn_ta_2;
+  K.toolbar = toolbar_2;
 }
 fn_root_evmb((((typeof window) !== "undefined") ? window : globalThis));

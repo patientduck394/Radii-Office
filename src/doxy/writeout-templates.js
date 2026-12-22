@@ -40,8 +40,9 @@
   }
   KEY = "writeout_templates_v1";
   function mine() {
+    let a;
     try {
-      const a = JSON.parse((localStorage.getItem(KEY) || "[]"));
+      a = JSON.parse((localStorage.getItem(KEY) || "[]"));
       function keep_t(t) {
         return t && ((typeof t.text) === "string");
       }
@@ -138,21 +139,21 @@
     }
   }
   async function insertSource(text, opts) {
-    let mode, html, KB, ZW, t, frag, sel, r, blocksIn, last;
+    let mode, ta, at, before, lead, html, KB, ZW, t, frag, sel, r, blocksIn, last, box, oneLine, inList, inner, tt, head, tail, plain, atStart, atEnd, kids, rest, list, w, tn, nr;
     text = String((text || ""));
     if (!text.trim()) {
       return false;
     }
     mode = (window.KdModes && window.KdModes.get) ? window.KdModes.get() : "visual";
     if (mode === "source") {
-      const ta = document.querySelector("textarea.kd-src");
+      ta = document.querySelector("textarea.kd-src");
       if (!ta) {
         return false;
       }
       ta.focus();
-      const at = ta.selectionEnd;
-      const before = ta.value.slice(0, at);
-      const lead = (before && (!/\n$/.test(before))) ? "\n" : "";
+      at = ta.selectionEnd;
+      before = ta.value.slice(0, at);
+      lead = (before && (!/\n$/.test(before))) ? "\n" : "";
       ta.setRangeText(((lead + text) + "\n"), at, at, "end");
       ta.dispatchEvent(new Event("input", {bubbles: true}));
       return true;
@@ -185,22 +186,22 @@
     blocksIn = Array.prototype.filter.call(frag.childNodes, call_fn_n);
     last = null;
     if (r) {
-      let box = (r.startContainer.nodeType === 3) ? r.startContainer.parentElement : r.startContainer;
+      box = (r.startContainer.nodeType === 3) ? r.startContainer.parentElement : r.startContainer;
       while ((box && (box !== ed)) && (!(((box.parentNode === ed) || ((box.getAttribute && (box.getAttribute("contenteditable") === "true")) && /^(DIV|P|H[1-6]|LI|BLOCKQUOTE|PRE)$/.test(box.tagName)))))) {
         box = box.parentNode;
       }
       if (box === ed) {
         box = null;
       }
-      const oneLine = ((((!((opts && opts.block))) && (blocksIn.length === 1)) && (blocksIn[0].nodeType === 1)) && /^(DIV|P)$/.test(blocksIn[0].tagName)) && (!blocksIn[0].querySelector("table,pre,ul,ol,h1,h2,h3,h4,h5,h6,blockquote,hr"));
-      const inList = (box && box.parentNode) && /^(UL|OL)$/.test(box.parentNode.tagName);
+      oneLine = ((((!((opts && opts.block))) && (blocksIn.length === 1)) && (blocksIn[0].nodeType === 1)) && /^(DIV|P)$/.test(blocksIn[0].tagName)) && (!blocksIn[0].querySelector("table,pre,ul,ol,h1,h2,h3,h4,h5,h6,blockquote,hr"));
+      inList = (box && box.parentNode) && /^(UL|OL)$/.test(box.parentNode.tagName);
       if (box && oneLine) {
         if (!r.collapsed) {
           r.deleteContents();
         }
-        const inner = blocksIn[0].innerHTML;
+        inner = blocksIn[0].innerHTML;
         if (!document.execCommand("insertHTML", false, inner)) {
-          const tt = document.createElement("template");
+          tt = document.createElement("template");
           tt.innerHTML = inner;
           r.insertNode(tt.content);
         }
@@ -227,10 +228,10 @@
         if (!r.collapsed) {
           r.deleteContents();
         }
-        const head = document.createRange();
+        head = document.createRange();
         head.selectNodeContents(box);
         head.setEnd(r.startContainer, r.startOffset);
-        const tail = document.createRange();
+        tail = document.createRange();
         tail.selectNodeContents(box);
         tail.setStart(r.startContainer, r.startOffset);
         function fn_range(range) {
@@ -238,11 +239,11 @@
           d = range.cloneContents();
           return (!d.textContent.replace(ZW, "").trim()) && (!d.querySelector("img,table,svg,canvas,video,iframe"));
         }
-        const plain = fn_range;
-        const atStart = plain(head);
-        const atEnd = plain(tail);
+        plain = fn_range;
+        atStart = plain(head);
+        atEnd = plain(tail);
         last = frag.lastChild;
-        const kids = Array.prototype.slice.call(frag.childNodes);
+        kids = Array.prototype.slice.call(frag.childNodes);
         if (atStart && atEnd) {
           box.parentNode.replaceChild(frag, box);
         } else if (atStart) {
@@ -250,7 +251,7 @@
         } else if (atEnd) {
           box.parentNode.insertBefore(frag, box.nextSibling);
         } else {
-          const rest = box.cloneNode(false);
+          rest = box.cloneNode(false);
           rest.removeAttribute("id");
           rest.appendChild(tail.extractContents());
           box.parentNode.insertBefore(rest, box.nextSibling);
@@ -258,7 +259,7 @@
         }
         last = kids[(kids.length - 1)] || null;
       } else if (box && inList) {
-        const list = box.parentNode;
+        list = box.parentNode;
         last = frag.lastChild;
         list.parentNode.insertBefore(frag, list.nextSibling);
       } else {
@@ -289,13 +290,13 @@
     }
     try {
       if (last && last.isConnected) {
-        const w = document.createTreeWalker(last, NodeFilter.SHOW_TEXT);
-        let tn = null;
+        w = document.createTreeWalker(last, NodeFilter.SHOW_TEXT);
+        tn = null;
         let n;
         while (n = w.nextNode()) {
           tn = n;
         }
-        const nr = document.createRange();
+        nr = document.createRange();
         if (tn) {
           nr.setStart(tn, tn.nodeValue.length);
         } else {
@@ -429,7 +430,7 @@
     working = PRE[0][2];
     draw();
     function on_click(e) {
-      let r, a, act, nm;
+      let r, a, act, nm, name, at;
       r = e.target.closest(".wt-row");
       if (r) {
         cur = {kind: r.dataset.k, i: Number(r.dataset.i)};
@@ -454,11 +455,11 @@
           return;
         }
         const list = mine();
-        const name = nm || (((cur.kind === "pre") ? (PRE[cur.i][0] + " (mine)") : "My template"));
+        name = nm || (((cur.kind === "pre") ? (PRE[cur.i][0] + " (mine)") : "My template"));
         function find_index_t(t) {
           return t.name === name;
         }
-        const at = ((cur.kind === "mine") && list[cur.i]) ? cur.i : list.findIndex(find_index_t);
+        at = ((cur.kind === "mine") && list[cur.i]) ? cur.i : list.findIndex(find_index_t);
         if (at >= 0) {
           list[at].name = name;
           list[at].text = working;
@@ -482,10 +483,10 @@
       }
     }
     wrap.addEventListener("click", on_click);
-    function fn_2() {
+    function value_2() {
       return working;
     }
-    v = await dialog("Templates", wrap, [{label: "Close", value: null}, {label: "Insert", primary: true, value: fn_2}], {cls: "wt-dlg"});
+    v = await dialog("Templates", wrap, [{label: "Close", value: null}, {label: "Insert", primary: true, value: value_2}], {cls: "wt-dlg"});
     if (((typeof v) === "string") && v.trim()) {
       if (await insertSource(v)) {
         toast("Template added!");
@@ -495,18 +496,18 @@
   function menu() {
     let items, m;
     remember();
-    function fn_3() {
+    function run_2() {
       saveCurrent();
     }
-    items = [{label: "Browse and edit templates...", icon: "templates", run: manager}, {label: "Save selection as a template...", icon: "plus", run: fn_3}];
+    items = [{label: "Browse and edit templates...", icon: "templates", run: manager}, {label: "Save selection as a template...", icon: "plus", run: run_2}];
     m = mine();
     if (m.length) {
-      function fn_4() {
+      function run_3() {
       }
-      items.push({label: "— My templates —", icon: "info", run: fn_4});
+      items.push({label: "— My templates —", icon: "info", run: run_3});
     }
     function each_t(t) {
-      function fn_5() {
+      function run_4() {
         function then_ok(ok) {
           if (ok) {
             toast("Template added!");
@@ -514,14 +515,14 @@
         }
         insertSource(t.text).then(then_ok);
       }
-      items.push({label: t.name, icon: "notes", run: fn_5});
+      items.push({label: t.name, icon: "notes", run: run_4});
     }
     m.forEach(each_t);
-    function fn_6() {
+    function run_5() {
     }
-    items.push({label: "— Pre-made —", icon: "info", run: fn_6});
+    items.push({label: "— Pre-made —", icon: "info", run: run_5});
     function each_p_3(p) {
-      function fn_7() {
+      function run_6() {
         function then_ok_2(ok) {
           if (ok) {
             toast("Template added!");
@@ -529,7 +530,7 @@
         }
         insertSource(p[2]).then(then_ok_2);
       }
-      items.push({label: p[0], icon: "newDoc", run: fn_7});
+      items.push({label: p[0], icon: "newDoc", run: run_6});
     }
     PRE.forEach(each_p_3);
     return items;
@@ -563,7 +564,7 @@
       return (!rest) || (n.toLowerCase().indexOf(rest) !== (-1));
     }
     function put(name, text, where) {
-      function fn_8() {
+      function run_7() {
         function then_ok_3(ok) {
           if (ok) {
             toast("Template added!");
@@ -571,7 +572,7 @@
         }
         insertSource(text).then(then_ok_3);
       }
-      out.push({label: name, icon: "templates", where: where, it: {run: fn_8}});
+      out.push({label: name, icon: "templates", where: where, it: {run: run_7}});
     }
     function each_t_2(t) {
       if (match(t.name)) {
@@ -589,11 +590,11 @@
     }
     return out;
   }
-  function fn_9() {
+  function premade_2() {
     function map_p_2(p) {
       return {name: p[0], category: p[1], text: p[2]};
     }
     return PRE.map(map_p_2);
   }
-  window.WriteoutTemplates = {searchHits: searchHits, premadeInSearch: premadeInSearch, setPremadeInSearch: setPremadeInSearch, menu: menu, manager: manager, saveCurrent: saveCurrent, insertSource: insertSource, premade: fn_9, mine: mine};
+  window.WriteoutTemplates = {searchHits: searchHits, premadeInSearch: premadeInSearch, setPremadeInSearch: setPremadeInSearch, menu: menu, manager: manager, saveCurrent: saveCurrent, insertSource: insertSource, premade: premade_2, mine: mine};
 })();

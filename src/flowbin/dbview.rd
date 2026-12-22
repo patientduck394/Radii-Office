@@ -8,37 +8,44 @@ def fn_root_7hhv(root):
     ico = UI.ico
     TYPE_ICON = {"relation": "link", "rollup": "hash", "formula": "zap", "title": "type", "text": "align-left", "number": "hash", "select": "circle-dot", "multi": "tags", "status": "circle-dot", "date": "calendar", "checkbox": "check-square", "url": "link", "email": "mail"}
     OPS = {"text": [["contains", "contains"], ["not_contains", "does not contain"], ["is", "is"], ["empty", "is empty"], ["not_empty", "is not empty"]], "number": [["is", "="], ["gt", ">"], ["lt", "<"], ["gte", ">="], ["lte", "<="], ["empty", "is empty"], ["not_empty", "is not empty"]], "select": [["is", "is"], ["is_not", "is not"], ["empty", "is empty"], ["not_empty", "is not empty"]], "date": [["on", "is"], ["before", "is before"], ["after", "is after"], ["empty", "is empty"], ["not_empty", "is not empty"]], "checkbox": [["checked", "is checked"], ["unchecked", "is not checked"]]}
-    opsFor = lambda t: OPS.select if t == "select" or t == "status" or t == "multi" else OPS[t] or OPS.text
-    NOVAL = new Set(["empty", "not_empty", "checked", "unchecked"])
+    def opsFor(t):
+        return OPS.select if t == "select" or t == "status" or t == "multi" else OPS[t] or OPS.text
+    NOVAL = Set(["empty", "not_empty", "checked", "unchecked"])
     def optColor(prop, name):
-        o = (prop.options or []).find(lambda x: x.name == name)
+        def find_x(x):
+            return x.name == name
+        o = (prop.options or []).find(find_x)
         return o.color if o else "gray"
     def chip(prop, name, onx):
-        def fn_e_2(e):
+        def onclick_2(e):
             e.stopPropagation()
             onx()
-        return h("span", {"class": "tagc c-" + optColor(prop, name)}, name, h("button", {"class": "tx", "title": "Remove", "aria-label": "Remove " + name, "onclick": fn_e_2}, "×") if onx else None)
+        return h("span", {"class": "tagc c-" + optColor(prop, name)}, name, h("button", {"class": "tx", "title": "Remove", "aria-label": "Remove " + name, "onclick": onclick_2}, "×") if onx else None)
     # ---------- one editable cell ----------
     def cell(db, prop, row, o):
         o = o or {}
         v = row.cells[prop.id]
         if prop.type == "rollup":
-            const val = FB.cellVal(db, prop, row)
+            val = FB.cellVal(db, prop, row)
             return h("span", {"class": "cfx", "text": val.join(", ") if Array.isArray(val) else String("" if val == None else val)})
         if prop.type == "relation":
-            const rows = FB.linkedRows(db, prop, row)
-            const t = FB.get(prop.db)
-            const b = h("button", {"class": "cpick", "aria-label": prop.name, "onclick": lambda: pickRelation(b, db, prop, row)}, rows.map(lambda r: h("span", {"class": "tagc c-gray", "text": r.cells.title or "Untitled"})) if rows.length else h("span", {"class": "cph", "text": ("" if o.compact else "Link rows") if t else "Pick a database in the column settings"}))
+            rows = FB.linkedRows(db, prop, row)
+            t = FB.get(prop.db)
+            def onclick_3():
+                return pickRelation(b, db, prop, row)
+            def map_r(r):
+                return h("span", {"class": "tagc c-gray", "text": r.cells.title or "Untitled"})
+            const b = h("button", {"class": "cpick", "aria-label": prop.name, "onclick": onclick_3}, rows.map(map_r) if rows.length else h("span", {"class": "cph", "text": ("" if o.compact else "Link rows") if t else "Pick a database in the column settings"}))
             return b
         if prop.type == "formula":
-            const r = FB.formula.evaluate(db, prop, row)
+            r = FB.formula.evaluate(db, prop, row)
             return h("span", {"class": "cfx" + (" err" if r.error else ""), "title": r.error or prop.expr, "text": "Error" if r.error else (("Yes" if r.value else "No") if typeof(r.value) == "boolean" else String("" if r.value == None else r.value))})
         def set(val):
             FB.updateRow(db.id, row.id, {[prop.id]: val})
         def commit(inp):
             const val = inp.value
             if prop.type == "number":
-                const n = None if val == "" else Number(val)
+                n = None if val == "" else Number(val)
                 if n != v:
                     set(n)
             elif val != (v or ""):
@@ -47,7 +54,9 @@ def fn_root_7hhv(root):
             case "title", "text", "url", "email":
                 block:
                     const i = h("input", {"class": "cin" + (" ctitle" if prop.type == "title" else ""), "value": v or "", "placeholder": "Untitled" if prop.type == "title" else "", "aria-label": prop.name, "type": "email" if prop.type == "email" else "text"})
-                    i.addEventListener("change", lambda: commit(i))
+                    def on_change():
+                        return commit(i)
+                    i.addEventListener("change", on_change)
                     def on_keydown(e):
                         if e.key == "Enter":
                             i.blur()
@@ -56,26 +65,38 @@ def fn_root_7hhv(root):
             case "number":
                 block:
                     const i = h("input", {"class": "cin num", "type": "number", "value": "" if v == None else v, "aria-label": prop.name})
-                    i.addEventListener("change", lambda: commit(i))
+                    def on_change_2():
+                        return commit(i)
+                    i.addEventListener("change", on_change_2)
                     return i
             case "date":
                 block:
                     const i = h("input", {"class": "cin", "type": "date", "value": v or "", "aria-label": prop.name})
-                    i.addEventListener("change", lambda: set(i.value))
+                    def on_change_3():
+                        return set(i.value)
+                    i.addEventListener("change", on_change_3)
                     return i
             case "checkbox":
                 block:
                     const i = h("input", {"type": "checkbox", "class": "ccheck", "aria-label": prop.name})
                     i.checked = not not v
-                    i.addEventListener("change", lambda: set(i.checked))
+                    def on_change_4():
+                        return set(i.checked)
+                    i.addEventListener("change", on_change_4)
                     return i
             case "select", "status":
                 block:
-                    const b = h("button", {"class": "cpick", "aria-label": prop.name, "onclick": lambda: pickOne(b, db, prop, v, set)}, chip(prop, v) if v else h("span", {"class": "cph", "text": "" if o.compact else "Empty"}))
+                    def onclick_4():
+                        return pickOne(b, db, prop, v, set)
+                    const b = h("button", {"class": "cpick", "aria-label": prop.name, "onclick": onclick_4}, chip(prop, v) if v else h("span", {"class": "cph", "text": "" if o.compact else "Empty"}))
                     return b
             case "multi":
                 block:
-                    const b = h("button", {"class": "cpick", "aria-label": prop.name, "onclick": lambda: pickMany(b, db, prop, v or [], set)}, (v or []).map(lambda x: chip(prop, x)) if (v or []).length else h("span", {"class": "cph", "text": "" if o.compact else "Empty"}))
+                    def onclick_5():
+                        return pickMany(b, db, prop, v or [], set)
+                    def map_x(x):
+                        return chip(prop, x)
+                    const b = h("button", {"class": "cpick", "aria-label": prop.name, "onclick": onclick_5}, (v or []).map(map_x) if (v or []).length else h("span", {"class": "cph", "text": "" if o.compact else "Empty"}))
                     return b
         return h("span", {"text": String("" if v == None else v)})
     def pickRelation(anchor, db, prop, row):
@@ -83,13 +104,21 @@ def fn_root_7hhv(root):
         if not t or t.type != "database":
             return UI.toast("This relation does not point to a database any more.", {"bad": True})
         cur = row.cells[prop.id] or []
-        items = t.rows.slice(0, 60).map(lambda r: {"label": r.cells.title or "Untitled", "checked": cur.includes(r.id), "onclick": lambda: FB.updateRow(db.id, row.id, {[prop.id]: cur.filter(lambda x: x != r.id) if cur.includes(r.id) else cur.concat(r.id)})})
+        def map_r_2(r):
+            def onclick_6():
+                def keep_x(x):
+                    return x != r.id
+                return FB.updateRow(db.id, row.id, {[prop.id]: cur.filter(keep_x) if cur.includes(r.id) else cur.concat(r.id)})
+            return {"label": r.cells.title or "Untitled", "checked": cur.includes(r.id), "onclick": onclick_6}
+        items = t.rows.slice(0, 60).map(map_r_2)
         UI.menu(anchor, items if items.length else [{"label": "The linked database has no rows yet", "disabled": True}])
     def newOption(db, prop, after):
         def then_name(name):
             if not name or not name.trim():
                 return
-            if not prop.options.some(lambda o: o.name.toLowerCase() == name.trim().toLowerCase()):
+            def any_o(o):
+                return o.name.toLowerCase() == name.trim().toLowerCase()
+            if not prop.options.some(any_o):
                 prop.options.push({"name": name.trim(), "color": FB.COLORS[(prop.options.length + 1) % FB.COLORS.length]})
                 FB.changed("db-edit", db.id)
             after(name.trim())
@@ -97,22 +126,48 @@ def fn_root_7hhv(root):
     def pickOne(anchor, db, prop, cur, set):
         if prop.name == "Assignee" and FB.cloud and FB.cloud.mode == "cloud":
             for p in FB.cloud.members.people:
-                if not prop.options.some(lambda o: o.name == p.username):
+                def any_o_2(o):
+                    return o.name == p.username
+                if not prop.options.some(any_o_2):
                     prop.options.push({"name": p.username, "color": "green"})
             for a in FB.cloud.members.agents:
-                if not prop.options.some(lambda o: o.name == a.slug):
+                def any_o_3(o):
+                    return o.name == a.slug
+                if not prop.options.some(any_o_3):
                     prop.options.push({"name": a.slug, "color": "gray"})
-        UI.menu(anchor, prop.options.map(lambda o: {"label": o.name, "checked": o.name == cur, "onclick": lambda: set(o.name)}).concat([{"sep": True}, {"label": "New option...", "icon": "plus", "onclick": lambda: newOption(db, prop, set)}]).concat([{"label": "Clear", "icon": "x", "onclick": lambda: set("")}] if cur else []))
+        def map_o(o):
+            def onclick_7():
+                return set(o.name)
+            return {"label": o.name, "checked": o.name == cur, "onclick": onclick_7}
+        def onclick_8():
+            return newOption(db, prop, set)
+        def onclick_9():
+            return set("")
+        UI.menu(anchor, prop.options.map(map_o).concat([{"sep": True}, {"label": "New option...", "icon": "plus", "onclick": onclick_8}]).concat([{"label": "Clear", "icon": "x", "onclick": onclick_9}] if cur else []))
     def pickMany(anchor, db, prop, cur, set):
-        UI.menu(anchor, prop.options.map(lambda o: {"label": o.name, "checked": cur.includes(o.name), "onclick": lambda: set(cur.filter(lambda x: x != o.name) if cur.includes(o.name) else cur.concat(o.name))}).concat([{"sep": True}, {"label": "New option...", "icon": "plus", "onclick": lambda: newOption(db, prop, lambda n: set(cur.concat(n)))}]))
+        def map_o_2(o):
+            def onclick_10():
+                def keep_x_2(x):
+                    return x != o.name
+                return set(cur.filter(keep_x_2) if cur.includes(o.name) else cur.concat(o.name))
+            return {"label": o.name, "checked": cur.includes(o.name), "onclick": onclick_10}
+        def onclick_11():
+            def new_option_fn_n(n):
+                return set(cur.concat(n))
+            return newOption(db, prop, new_option_fn_n)
+        UI.menu(anchor, prop.options.map(map_o_2).concat([{"sep": True}, {"label": "New option...", "icon": "plus", "onclick": onclick_11}]))
     # ---------- a row's own page ----------
     def peek(db, rowId):
-        row = db.rows.find(lambda r: r.id == rowId)
+        def find_r(r):
+            return r.id == rowId
+        row = db.rows.find(find_r)
         if not row:
             return
         props = h("div", {"class": "peekprops"})
         title = h("input", {"class": "peektitle", "value": row.cells.title or "", "placeholder": "Untitled", "aria-label": "Title"})
-        title.addEventListener("change", lambda: FB.updateRow(db.id, row.id, {"title": title.value}, True) and FB.changed("db-rows", db.id))
+        def on_change_5():
+            return FB.updateRow(db.id, row.id, {"title": title.value}, True) and FB.changed("db-rows", db.id)
+        title.addEventListener("change", on_change_5)
         for p in db.props:
             if p.type != "title" and not (UI.peekHide and UI.peekHide(db, p)):
                 props.append(h("div", {"class": "peekrow"}, h("label", {}, ico(TYPE_ICON[p.type] or "dot"), p.name), h("div", {"class": "peekval"}, cell(db, p, row))))
@@ -123,17 +178,21 @@ def fn_root_7hhv(root):
             row.updated = Date.now()
             FB.changed("quiet")
         ta.addEventListener("input", on_input)
-        def fn_close(close):
-            async def fn_4():
+        def footer_2(close):
+            async def onclick_12():
                 if await UI.confirm("Delete this row?", "It will be removed from " + db.title + ".", "Delete", True):
                     FB.deleteRows(db.id, [row.id])
                     close()
-            def fn_5():
-                FB.addRows(db.id, [Object.assign({"_body": row.body or ""}, Object.fromEntries(db.props.filter(lambda p: not ["formula", "rollup", "relation"].includes(p.type)).map(lambda p: [p.id, row.cells[p.id]])))])
+            def onclick_13():
+                def keep_p(p):
+                    return not ["formula", "rollup", "relation"].includes(p.type)
+                def map_p(p):
+                    return [p.id, row.cells[p.id]]
+                FB.addRows(db.id, [Object.assign({"_body": row.body or ""}, Object.fromEntries(db.props.filter(keep_p).map(map_p)))])
                 close()
                 UI.toast("Row duplicated.")
-            return [h("button", {"class": "btn danger", "onclick": fn_4}, ico("trash"), "Delete"), h("button", {"class": "btn", "onclick": fn_5}, ico("copy"), "Duplicate"), h("button", {"class": "btn pri", "text": "Done", "onclick": close})]
-        UI.modal(db.title, [title, UI.peekExtras(db, row) if UI.peekExtras else None, props, ta], {"wide": True, "footer": fn_close})
+            return [h("button", {"class": "btn danger", "onclick": onclick_12}, ico("trash"), "Delete"), h("button", {"class": "btn", "onclick": onclick_13}, ico("copy"), "Duplicate"), h("button", {"class": "btn pri", "text": "Done", "onclick": close})]
+        UI.modal(db.title, [title, UI.peekExtras(db, row) if UI.peekExtras else None, props, ta], {"wide": True, "footer": footer_2})
     UI.peekRow = peek
     # ---------- filter + sort editor ----------
     def ruleEditor(db, view, anchor, kind):
@@ -143,68 +202,90 @@ def fn_root_7hhv(root):
             box.textContent = ""
             def each_r(r, i):
                 p = FB.propBy(db, r.prop) or db.props[0]
-                def fn_e_3(e):
+                def onchange_2(e):
                     r.prop = e.target.value
                     if kind == "filters":
                         r.op = opsFor(FB.propBy(db, r.prop).type)[0][0]
                         r.value = ""
                     save()
                     draw()
-                sel = h("select", {"class": "sel", "aria-label": "Property", "onchange": fn_e_3}, db.props.map(lambda x: h("option", {"value": x.name, "selected": x.name == p.name, "text": x.name})))
+                def map_x_2(x):
+                    return h("option", {"value": x.name, "selected": x.name == p.name, "text": x.name})
+                sel = h("select", {"class": "sel", "aria-label": "Property", "onchange": onchange_2}, db.props.map(map_x_2))
                 row = h("div", {"class": "rule"}, sel)
                 if kind == "filters":
-                    def fn_e_4(e):
+                    def onchange_3(e):
                         r.op = e.target.value
                         save()
                         draw()
-                    row.append(h("select", {"class": "sel", "aria-label": "Condition", "onchange": fn_e_4}, opsFor(p.type).map(lambda [k, t]: h("option", {"value": k, "selected": k == r.op, "text": t}))))
+                    def map_2([k, t]):
+                        return h("option", {"value": k, "selected": k == r.op, "text": t})
+                    row.append(h("select", {"class": "sel", "aria-label": "Condition", "onchange": onchange_3}, opsFor(p.type).map(map_2)))
                     if not NOVAL.has(r.op):
                         if p.type == "select" or p.type == "status" or p.type == "multi":
-                            def fn_e_5(e):
+                            def onchange_4(e):
                                 r.value = e.target.value
                                 save()
-                            row.append(h("select", {"class": "sel", "aria-label": "Value", "onchange": fn_e_5}, [h("option", {"value": "", "text": "..."})].concat(p.options.map(lambda o: h("option", {"value": o.name, "selected": o.name == r.value, "text": o.name})))))
+                            def map_o_3(o):
+                                return h("option", {"value": o.name, "selected": o.name == r.value, "text": o.name})
+                            row.append(h("select", {"class": "sel", "aria-label": "Value", "onchange": onchange_4}, [h("option", {"value": "", "text": "..."})].concat(p.options.map(map_o_3))))
                         else:
-                            def fn_e_6(e):
+                            def onchange_5(e):
                                 r.value = e.target.value
                                 save()
-                            row.append(h("input", {"class": "inp sm", "type": "date" if p.type == "date" else "text", "value": "" if r.value == None else r.value, "placeholder": "value", "aria-label": "Value", "onchange": fn_e_6}))
+                            row.append(h("input", {"class": "inp sm", "type": "date" if p.type == "date" else "text", "value": "" if r.value == None else r.value, "placeholder": "value", "aria-label": "Value", "onchange": onchange_5}))
                 else:
-                    def fn_e_7(e):
+                    def onchange_6(e):
                         r.dir = e.target.value
                         save()
-                    row.append(h("select", {"class": "sel", "aria-label": "Direction", "onchange": fn_e_7}, [["asc", "Ascending"], ["desc", "Descending"]].map(lambda [k, t]: h("option", {"value": k, "selected": (r.dir or "asc") == k, "text": t}))))
-                def fn_6():
+                    def map_3([k, t]):
+                        return h("option", {"value": k, "selected": (r.dir or "asc") == k, "text": t})
+                    row.append(h("select", {"class": "sel", "aria-label": "Direction", "onchange": onchange_6}, [["asc", "Ascending"], ["desc", "Descending"]].map(map_3)))
+                def onclick_14():
                     list.splice(i, 1)
                     save()
                     draw()
-                row.append(h("button", {"class": "ibtn", "title": "Remove", "aria-label": "Remove rule", "onclick": fn_6}, ico("x")))
+                row.append(h("button", {"class": "ibtn", "title": "Remove", "aria-label": "Remove rule", "onclick": onclick_14}, ico("x")))
                 box.append(row)
             list.forEach(each_r)
             if not list.length:
                 box.append(h("p", {"class": "muted sm", "text": "No filters yet: show only rows that match." if kind == "filters" else "No sorting yet."}))
-            def fn_7():
+            def onclick_15():
                 list.push({"prop": db.props[0].name, "op": "contains", "value": ""} if kind == "filters" else {"prop": db.props[0].name, "dir": "asc"})
                 save()
                 draw()
-            box.append(h("button", {"class": "btn sm", "onclick": fn_7}, ico("plus"), "Add filter" if kind == "filters" else "Add sort"))
+            box.append(h("button", {"class": "btn sm", "onclick": onclick_15}, ico("plus"), "Add filter" if kind == "filters" else "Add sort"))
         def save():
             FB.changed("db-edit", db.id)
         draw()
         m = h("div", {"class": "menu wide"}, box)
         document.body.append(m)
         UI.place(m, anchor)
-        js(r"""setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!m.contains(e.target) && !(e.target.closest && e.target.closest('.modal, .menu'))) { m.remove(); document.removeEventListener('pointerdown', off, true); } }, true), 0);""")
+        def later():
+            return js("document.addEventListener('pointerdown', function off(e) { if (!m.contains(e.target) && !(e.target.closest && e.target.closest('.modal, .menu'))) { m.remove(); document.removeEventListener('pointerdown', off, true); } }, true)")
+        setTimeout(later, 0)
     # ---------- the four views ----------
-    visibleProps = lambda db, view: db.props.filter(lambda p: p.type != "title" and not (view.hidden or []).includes(p.id))
+    def visibleProps(db, view):
+        def keep_p_2(p):
+            return p.type != "title" and not (view.hidden or []).includes(p.id)
+        return db.props.filter(keep_p_2)
     SUMS = [["", "None"], ["count", "Count all"], ["filled", "Count filled"], ["empty", "Count empty"], ["sum", "Sum"], ["avg", "Average"], ["min", "Min"], ["max", "Max"], ["percent", "Percent filled"], ["done", "Percent checked"]]
     def summaryOf(db, p, rows, kind):
         if not kind:
             return ""
-        vals = rows.map(lambda r: FB.cellVal(db, p, r))
-        filled = vals.filter(lambda v: v != "" and v != None and not (Array.isArray(v) and not v.length) and v != False)
-        nums = vals.map(lambda v: NaN if v == "" or v == None else Number(v)).filter(lambda n: not isNaN(n))
-        f = lambda n: String(Math.round(n * 100) / 100) if isFinite(n) else ""
+        def map_r_3(r):
+            return FB.cellVal(db, p, r)
+        vals = rows.map(map_r_3)
+        def keep_v(v):
+            return v != "" and v != None and not (Array.isArray(v) and not v.length) and v != False
+        filled = vals.filter(keep_v)
+        def map_v(v):
+            return NaN if v == "" or v == None else Number(v)
+        def keep_n(n):
+            return not isNaN(n)
+        nums = vals.map(map_v).filter(keep_n)
+        def f(n):
+            return String(Math.round(n * 100) / 100) if isFinite(n) else ""
         switch kind:
             case "count":
                 return String(rows.length)
@@ -213,9 +294,13 @@ def fn_root_7hhv(root):
             case "empty":
                 return String(rows.length - filled.length)
             case "sum":
-                return f(nums.reduce(lambda s, x: s + x, 0))
+                def reduce_s(s, x):
+                    return s + x
+                return f(nums.reduce(reduce_s, 0))
             case "avg":
-                return f(nums.reduce(lambda s, x: s + x, 0) / nums.length) if nums.length else ""
+                def reduce_s_2(s, x):
+                    return s + x
+                return f(nums.reduce(reduce_s_2, 0) / nums.length) if nums.length else ""
             case "min":
                 return f(Math.min(*nums)) if nums.length else ""
             case "max":
@@ -226,7 +311,9 @@ def fn_root_7hhv(root):
                 return Math.round(vals.filter(Boolean).length / rows.length * 100) + "%" if rows.length else ""
         return ""
     def groupRows(db, view, rows):
-        gp = view.groupBy and db.props.find(lambda p: p.id == view.groupBy)
+        def find_p(p):
+            return p.id == view.groupBy
+        gp = view.groupBy and db.props.find(find_p)
         if not gp:
             return None
         def keyOf(r):
@@ -236,7 +323,7 @@ def fn_root_7hhv(root):
             if gp.type == "checkbox":
                 return "Checked" if v else "Unchecked"
             return "" if v == "" or v == None else String(v)
-        map = new Map()
+        map = Map()
         def each_r_2(r):
             k = keyOf(r)
             if not map.has(k):
@@ -245,20 +332,31 @@ def fn_root_7hhv(root):
         rows.forEach(each_r_2)
         keys = [*map.keys()]
         if gp.options:
-            const order = gp.options.map(lambda o: o.name)
-            keys.sort(lambda x, y: (999 if order.indexOf(x) < 0 else order.indexOf(x)) - (999 if order.indexOf(y) < 0 else order.indexOf(y)))
+            def map_o_4(o):
+                return o.name
+            order = gp.options.map(map_o_4)
+            def compare_x(x, y):
+                return (999 if order.indexOf(x) < 0 else order.indexOf(x)) - (999 if order.indexOf(y) < 0 else order.indexOf(y))
+            keys.sort(compare_x)
         else:
-            keys.sort(lambda x, y: 1 if x == "" else (-1 if y == "" else x.localeCompare(y)))
-        return keys.map(lambda k: {"key": k, "prop": gp, "rows": map.get(k)})
+            def compare_x_2(x, y):
+                return 1 if x == "" else (-1 if y == "" else x.localeCompare(y))
+            keys.sort(compare_x_2)
+        def map_k(k):
+            return {"key": k, "prop": gp, "rows": map.get(k)}
+        return keys.map(map_k)
     def tableView(db, view, rows, embedded, ctx):
         props = visibleProps(db, view)
         sel = ctx.sel
         view.summaries = view.summaries or {}
         view.widths = view.widths or {}
-        allOn = rows.length and rows.every(lambda r: sel.has(r.id))
-        W = lambda id: "width:" + view.widths[id] + "px;min-width:" + view.widths[id] + "px;max-width:" + view.widths[id] + "px" if view.widths[id] else None
+        def all_r(r):
+            return sel.has(r.id)
+        allOn = rows.length and rows.every(all_r)
+        def W(id):
+            return "width:" + view.widths[id] + "px;min-width:" + view.widths[id] + "px;max-width:" + view.widths[id] + "px" if view.widths[id] else None
         def resizer(id, getTh):
-            def fn_e_9(e):
+            def onpointerdown_2(e):
                 e.preventDefault()
                 e.stopPropagation()
                 th = getTh()
@@ -272,11 +370,11 @@ def fn_root_7hhv(root):
                     w = Math.max(70, Math.min(700, Math.round(w0 + ev.clientX - x0)))
                     st = "width:" + w + "px;min-width:" + w + "px;max-width:" + w + "px"
                     th.style.cssText = st
-                    def each_tr_2(tr):
+                    def each_tr(tr):
                         td = tr.children[idx]
                         if td and not td.colSpan:
                             td.style.cssText = st
-                    tbl.querySelectorAll("tbody tr:not(.grp)").forEach(each_tr_2)
+                    tbl.querySelectorAll("tbody tr:not(.grp)").forEach(each_tr)
                 def up():
                     e.target.removeEventListener("pointermove", mv)
                     e.target.removeEventListener("pointerup", up)
@@ -284,81 +382,121 @@ def fn_root_7hhv(root):
                     FB.changed("db-edit", db.id)
                 e.target.addEventListener("pointermove", mv)
                 e.target.addEventListener("pointerup", up)
-            return h("i", {"class": "colrz", "title": "Drag to resize", "onpointerdown": fn_e_9})
+            return h("i", {"class": "colrz", "title": "Drag to resize", "onpointerdown": onpointerdown_2})
         let titleTh
         propThs = {}
-        titleTh = h("th", {"class": "th0", "style": W("title")}, h("span", {"class": "thn"}, ico("type"), db.props[0].name), resizer("title", lambda: titleTh))
-        def fn_e_10(e):
+        def resizer_fn():
+            return titleTh
+        titleTh = h("th", {"class": "th0", "style": W("title")}, h("span", {"class": "thn"}, ico("type"), db.props[0].name), resizer("title", resizer_fn))
+        def onchange_7(e):
             if e.target.checked:
-                rows.forEach(lambda r: sel.add(r.id))
+                def each_r_3(r):
+                    return sel.add(r.id)
+                rows.forEach(each_r_3)
             else:
                 sel.clear()
             ctx.redraw()
-        def map_p(p):
-            th = h("th", {"style": W(p.id)}, h("button", {"class": "thn", "onclick": lambda e: propMenu(e.currentTarget, db, view, p)}, ico(TYPE_ICON[p.type] or "dot"), p.name), resizer(p.id, lambda: th))
+        def map_p_2(p):
+            def onclick_16(e):
+                return propMenu(e.currentTarget, db, view, p)
+            def resizer_fn_2():
+                return th
+            th = h("th", {"style": W(p.id)}, h("button", {"class": "thn", "onclick": onclick_16}, ico(TYPE_ICON[p.type] or "dot"), p.name), resizer(p.id, resizer_fn_2))
             return th
-        head = h("tr", {}, h("th", {"class": "thsel"}, h("input", {"type": "checkbox", "class": "ccheck", "aria-label": "Select all rows", "checked": True if allOn else None, "onchange": fn_e_10})), titleTh, props.map(map_p), h("th", {"class": "thadd"}, h("button", {"class": "ibtn", "title": "Add a property", "aria-label": "Add a property", "onclick": lambda: addPropDialog(db)}, ico("plus"))))
+        def onclick_17():
+            return addPropDialog(db)
+        head = h("tr", {}, h("th", {"class": "thsel"}, h("input", {"type": "checkbox", "class": "ccheck", "aria-label": "Select all rows", "checked": True if allOn else None, "onchange": onchange_7})), titleTh, props.map(map_p_2), h("th", {"class": "thadd"}, h("button", {"class": "ibtn", "title": "Add a property", "aria-label": "Add a property", "onclick": onclick_17}, ico("plus"))))
         def rowEl(r):
-            def fn_e_12(e):
+            def onchange_8(e):
                 if e.target.checked:
                     sel.add(r.id)
                 else:
                     sel.delete(r.id)
                 ctx.redraw()
-            return h("tr", {"data-row": r.id, "class": "sel" if sel.has(r.id) else ""}, h("td", {"class": "tdsel"}, h("input", {"type": "checkbox", "class": "ccheck", "aria-label": "Select row", "checked": True if sel.has(r.id) else None, "onchange": fn_e_12})), h("td", {"class": "td0", "style": W("title")}, h("div", {"class": "tdt"}, cell(db, db.props[0], r), h("button", {"class": "open", "title": "Open", "onclick": lambda: peek(db, r.id)}, ico("maximize-2")))), props.map(lambda p: h("td", {"style": W(p.id)}, cell(db, p, r))), h("td", {"class": "tdx"}, h("button", {"class": "ibtn", "title": "Duplicate row", "aria-label": "Duplicate row", "onclick": lambda: FB.addRows(db.id, [Object.assign({"_body": r.body or ""}, Object.fromEntries(db.props.filter(lambda p: not ["formula", "rollup", "relation"].includes(p.type)).map(lambda p: [p.id, r.cells[p.id]])))])}, ico("copy")), h("button", {"class": "ibtn", "title": "Delete row", "aria-label": "Delete row", "onclick": lambda: FB.deleteRows(db.id, [r.id])}, ico("trash"))))
+            def onclick_18():
+                return peek(db, r.id)
+            def map_p_3(p):
+                return h("td", {"style": W(p.id)}, cell(db, p, r))
+            def onclick_19():
+                def keep_p_3(p):
+                    return not ["formula", "rollup", "relation"].includes(p.type)
+                def map_p_4(p):
+                    return [p.id, r.cells[p.id]]
+                return FB.addRows(db.id, [Object.assign({"_body": r.body or ""}, Object.fromEntries(db.props.filter(keep_p_3).map(map_p_4)))])
+            def onclick_20():
+                return FB.deleteRows(db.id, [r.id])
+            return h("tr", {"data-row": r.id, "class": "sel" if sel.has(r.id) else ""}, h("td", {"class": "tdsel"}, h("input", {"type": "checkbox", "class": "ccheck", "aria-label": "Select row", "checked": True if sel.has(r.id) else None, "onchange": onchange_8})), h("td", {"class": "td0", "style": W("title")}, h("div", {"class": "tdt"}, cell(db, db.props[0], r), h("button", {"class": "open", "title": "Open", "onclick": onclick_18}, ico("maximize-2")))), props.map(map_p_3), h("td", {"class": "tdx"}, h("button", {"class": "ibtn", "title": "Duplicate row", "aria-label": "Duplicate row", "onclick": onclick_19}, ico("copy")), h("button", {"class": "ibtn", "title": "Delete row", "aria-label": "Delete row", "onclick": onclick_20}, ico("trash"))))
         groups = groupRows(db, view, rows)
         body = []
         if groups:
             def each_g(g):
                 open = not ctx.collapsed.has(g.key)
-                def fn_8():
+                def onclick_21():
                     if open:
                         ctx.collapsed.add(g.key)
                     else:
                         ctx.collapsed.delete(g.key)
                     ctx.redraw()
-                body.push(h("tr", {"class": "grp"}, h("td", {"colspan": props.length + 3}, h("button", {"class": "grpb", "onclick": fn_8}, UI.chev(open), h("span", {"class": "muted", "text": "No " + g.prop.name.toLowerCase()}) if g.key == "" else (chip(g.prop, g.key) if g.prop.options else h("b", {"text": g.key})), h("span", {"class": "cnt", "text": g.rows.length})))))
+                body.push(h("tr", {"class": "grp"}, h("td", {"colspan": props.length + 3}, h("button", {"class": "grpb", "onclick": onclick_21}, UI.chev(open), h("span", {"class": "muted", "text": "No " + g.prop.name.toLowerCase()}) if g.key == "" else (chip(g.prop, g.key) if g.prop.options else h("b", {"text": g.key})), h("span", {"class": "cnt", "text": g.rows.length})))))
                 if open:
-                    g.rows.forEach(lambda r: body.push(rowEl(r)))
+                    def each_r_4(r):
+                        return body.push(rowEl(r))
+                    g.rows.forEach(each_r_4)
             groups.forEach(each_g)
         else:
-            rows.forEach(lambda r: body.push(rowEl(r)))
-        hasSum = props.some(lambda p: view.summaries[p.id])
-        sums = h("tr", {"class": "tsum" + ("" if hasSum else " none")}, h("td", {}), h("td", {"class": "td0"}, h("button", {"class": "sumb", "onclick": lambda e: sumMenu(e.currentTarget, db, view, db.props[0])}, summaryOf(db, db.props[0], rows, view.summaries.title) + " " + (SUMS.find(lambda x: x[0] == view.summaries.title) or [0, ""])[1].toLowerCase() if view.summaries.title else "Calculate")), props.map(lambda p: h("td", {}, h("button", {"class": "sumb", "onclick": lambda e: sumMenu(e.currentTarget, db, view, p)}, summaryOf(db, p, rows, view.summaries[p.id]) if view.summaries[p.id] else "Calculate"))), h("td", {}))
-        foot = h("tr", {"class": "tfoot"}, h("td", {"colspan": props.length + 3}, h("button", {"class": "addrow", "onclick": lambda: addRow(db, view)}, ico("plus"), "New"), h("span", {"class": "cnt", "text": rows.length + (" row" if rows.length == 1 else " rows")})))
+            def each_r_5(r):
+                return body.push(rowEl(r))
+            rows.forEach(each_r_5)
+        def any_p(p):
+            return view.summaries[p.id]
+        hasSum = props.some(any_p)
+        def onclick_22(e):
+            return sumMenu(e.currentTarget, db, view, db.props[0])
+        def find_x_2(x):
+            return x[0] == view.summaries.title
+        def map_p_5(p):
+            def onclick_23(e):
+                return sumMenu(e.currentTarget, db, view, p)
+            return h("td", {}, h("button", {"class": "sumb", "onclick": onclick_23}, summaryOf(db, p, rows, view.summaries[p.id]) if view.summaries[p.id] else "Calculate"))
+        sums = h("tr", {"class": "tsum" + ("" if hasSum else " none")}, h("td", {}), h("td", {"class": "td0"}, h("button", {"class": "sumb", "onclick": onclick_22}, summaryOf(db, db.props[0], rows, view.summaries.title) + " " + (SUMS.find(find_x_2) or [0, ""])[1].toLowerCase() if view.summaries.title else "Calculate")), props.map(map_p_5), h("td", {}))
+        def onclick_24():
+            return addRow(db, view)
+        foot = h("tr", {"class": "tfoot"}, h("td", {"colspan": props.length + 3}, h("button", {"class": "addrow", "onclick": onclick_24}, ico("plus"), "New"), h("span", {"class": "cnt", "text": rows.length + (" row" if rows.length == 1 else " rows")})))
         return h("div", {"class": "tablewrap"}, h("table", {"class": "dbt" + (" fixed" if Object.keys(view.widths).length else "")}, h("thead", {}, head), h("tbody", {}, body, sums, foot)))
     def sumMenu(anchor, db, view, p):
-        def map_3([k, n]):
-            def fn_9():
+        def map_4([k, n]):
+            def onclick_25():
                 if k:
                     view.summaries[p.id] = k
                 else:
                     del view.summaries[p.id]
                 FB.changed("db-edit", db.id)
-            return {"label": n, "checked": (view.summaries[p.id] or "") == k, "onclick": fn_9}
-        UI.menu(anchor, SUMS.map(map_3))
+            return {"label": n, "checked": (view.summaries[p.id] or "") == k, "onclick": onclick_25}
+        UI.menu(anchor, SUMS.map(map_4))
     # the bar that appears when rows are ticked
     def bulkBar(db, view, sel, redraw):
         if not sel.size:
             return None
         ids = [*sel]
-        def fn_e_13(e):
-            cand = db.props.filter(lambda p: p.type != "title" and p.type != "formula")
-            def map_p_2(p):
-                async def fn_14():
+        def onclick_26(e):
+            def keep_p_4(p):
+                return p.type != "title" and p.type != "formula"
+            cand = db.props.filter(keep_p_4)
+            def map_p_6(p):
+                async def onclick_27():
                     let val
                     if p.type == "select" or p.type == "status":
-                        def fn_res_2(res):
-                            def map_o_4(o):
-                                def fn_17():
+                        def fn_res(res):
+                            def map_o_5(o):
+                                def onclick_28():
                                     val = o.name
                                     res()
-                                return {"label": o.name, "onclick": fn_17}
-                            def fn_18():
+                                return {"label": o.name, "onclick": onclick_28}
+                            def onclick_29():
                                 val = ""
                                 res()
-                            return UI.menu(e.currentTarget, p.options.map(map_o_4).concat([{"label": "Clear", "onclick": fn_18}]))
-                        await new Promise(fn_res_2)
+                            return UI.menu(e.currentTarget, p.options.map(map_o_5).concat([{"label": "Clear", "onclick": onclick_29}]))
+                        await Promise(fn_res)
                     elif p.type == "checkbox":
                         val = await UI.confirm("Set " + p.name, "Tick or untick this box on " + ids.length + " rows?", "Tick them")
                     elif p.type == "multi":
@@ -371,28 +509,32 @@ def fn_root_7hhv(root):
                             return
                     if val == undefined:
                         return
-                    ids.forEach(lambda id: FB.updateRow(db.id, id, {[p.name]: val}, True))
+                    def each_id(id):
+                        return FB.updateRow(db.id, id, {[p.name]: val}, True)
+                    ids.forEach(each_id)
                     FB.changed("db-rows", db.id)
                     UI.toast("Updated " + ids.length + " rows.")
-                return {"label": "Set " + p.name + "...", "icon": TYPE_ICON[p.type] or "dot", "onclick": fn_14}
-            UI.menu(e.currentTarget, cand.map(map_p_2))
-        setBtn = h("button", {"class": "btn sm", "onclick": fn_e_13}, ico("pencil"), "Set a value")
-        def fn_19():
+                return {"label": "Set " + p.name + "...", "icon": TYPE_ICON[p.type] or "dot", "onclick": onclick_27}
+            UI.menu(e.currentTarget, cand.map(map_p_6))
+        setBtn = h("button", {"class": "btn sm", "onclick": onclick_26}, ico("pencil"), "Set a value")
+        def onclick_30():
             r = FB.ws()
             def map_id(id):
-                row = db.rows.find(lambda x: x.id == id)
+                def find_x_3(x):
+                    return x.id == id
+                row = db.rows.find(find_x_3)
                 return FB.rowToObject(db, row) if row else None
             out = ids.map(map_id).filter(Boolean)
             UI.saveToDisk(db.title.replace(regex(r"[^\w .-]+", "g"), "") + "-selection.json", JSON.stringify(out, None, 2), "application/json")
-        async def fn_20():
+        async def onclick_31():
             if await UI.confirm("Delete " + ids.length + " rows?", "They will be removed from " + db.title + ".", "Delete", True):
                 FB.deleteRows(db.id, ids)
                 sel.clear()
                 redraw()
-        def fn_21():
+        def onclick_32():
             sel.clear()
             redraw()
-        return h("div", {"class": "bulk"}, h("b", {"text": ids.length + " selected"}), setBtn, h("button", {"class": "btn sm", "onclick": fn_19}, ico("download"), "Export"), h("button", {"class": "btn sm danger", "onclick": fn_20}, ico("trash"), "Delete"), h("button", {"class": "btn sm", "onclick": fn_21}, "Clear"))
+        return h("div", {"class": "bulk"}, h("b", {"text": ids.length + " selected"}), setBtn, h("button", {"class": "btn sm", "onclick": onclick_30}, ico("download"), "Export"), h("button", {"class": "btn sm danger", "onclick": onclick_31}, ico("trash"), "Delete"), h("button", {"class": "btn sm", "onclick": onclick_32}, "Clear"))
     def addRow(db, view, preset):
         cells = Object.assign({}, preset or {})
         for f in view.filters or []:
@@ -401,99 +543,137 @@ def fn_root_7hhv(root):
         r = FB.addRows(db.id, [cells])[0]
         return r
     def propMenu(anchor, db, view, p):
-        async def fn_22():
+        async def onclick_33():
             n = await UI.ask("Rename property", "Name", p.name)
             if n and n.trim():
                 p.name = n.trim()
                 FB.changed("db-edit", db.id)
-        def fn_23():
+        def onclick_34():
             view.sorts = [{"prop": p.name, "dir": "asc"}]
             FB.changed("db-edit", db.id)
-        def fn_24():
+        def onclick_35():
             view.sorts = [{"prop": p.name, "dir": "desc"}]
             FB.changed("db-edit", db.id)
-        async def fn_25():
+        def onclick_36():
+            return sumMenu(anchor, db, view, p)
+        async def onclick_37():
             x = await UI.ask("Formula for " + p.name, "For example {Value} * 2", p.expr or "", "Save")
             if x != None:
                 p.expr = x
                 FB.changed("db-edit", db.id)
-        def fn_26():
+        def onclick_38():
             view.hidden = (view.hidden or []).concat(p.id)
             FB.changed("db-edit", db.id)
-        async def fn_27():
+        async def onclick_39():
             if await UI.confirm("Delete \"" + p.name + "\"?", "Its values in every row will be lost.", "Delete", True):
                 FB.removeProp(db.id, p.id)
-        UI.menu(anchor, [{"label": "Rename", "icon": "pencil", "onclick": fn_22}, {"label": "Sort ascending", "icon": "arrow-up", "onclick": fn_23}, {"label": "Sort descending", "icon": "arrow-down", "onclick": fn_24}, {"label": "Calculate", "icon": "hash", "onclick": lambda: sumMenu(anchor, db, view, p)}, {"label": "Edit formula", "icon": "zap", "onclick": fn_25} if p.type == "formula" else {"sep": True}, {"label": "Hide in this view", "icon": "eye-off", "onclick": fn_26}, {"sep": True}, {"label": "Delete property", "icon": "trash", "danger": True, "onclick": fn_27}])
+        UI.menu(anchor, [{"label": "Rename", "icon": "pencil", "onclick": onclick_33}, {"label": "Sort ascending", "icon": "arrow-up", "onclick": onclick_34}, {"label": "Sort descending", "icon": "arrow-down", "onclick": onclick_35}, {"label": "Calculate", "icon": "hash", "onclick": onclick_36}, {"label": "Edit formula", "icon": "zap", "onclick": onclick_37} if p.type == "formula" else {"sep": True}, {"label": "Hide in this view", "icon": "eye-off", "onclick": onclick_38}, {"sep": True}, {"label": "Delete property", "icon": "trash", "danger": True, "onclick": onclick_39}])
     def addPropDialog(db):
         name = h("input", {"class": "inp", "placeholder": "Property name", "aria-label": "Property name"})
-        type = h("select", {"class": "sel", "aria-label": "Type"}, FB.PROP_TYPES.filter(lambda t: t != "title").map(lambda t: h("option", {"value": t, "text": "multi-select" if t == "multi" else t})))
+        def keep_t(t):
+            return t != "title"
+        def map_t(t):
+            return h("option", {"value": t, "text": "multi-select" if t == "multi" else t})
+        type = h("select", {"class": "sel", "aria-label": "Type"}, FB.PROP_TYPES.filter(keep_t).map(map_t))
         opts = h("input", {"class": "inp", "placeholder": "Options, separated by commas", "aria-label": "Options"})
         expr = h("input", {"class": "inp", "placeholder": "Formula, for example {Value} * 2", "aria-label": "Formula"})
         fd = h("div", {"style": "display:none"}, expr, h("p", {"class": "muted sm", "text": "Use {Column name} for other columns. Functions: if, concat, round, sum, daysUntil, upper, lower, len, today and more."}))
-        others = Object.values(FB.pages()).filter(lambda p: p.type == "database" and not p.trashed)
-        relDb = h("select", {"class": "sel", "aria-label": "Linked database"}, others.map(lambda o2: h("option", {"value": o2.id, "text": o2.title})))
+        def keep_p_5(p):
+            return p.type == "database" and not p.trashed
+        others = Object.values(FB.pages()).filter(keep_p_5)
+        def map_o2(o2):
+            return h("option", {"value": o2.id, "text": o2.title})
+        relDb = h("select", {"class": "sel", "aria-label": "Linked database"}, others.map(map_o2))
         rd = h("div", {"style": "display:none"}, h("p", {"class": "muted sm", "text": "Link each row to rows of another database."}), relDb)
-        rels = db.props.filter(lambda p: p.type == "relation")
-        rRel = h("select", {"class": "sel", "aria-label": "Relation column"}, rels.map(lambda p: h("option", {"value": p.id, "text": p.name})))
+        def keep_p_6(p):
+            return p.type == "relation"
+        rels = db.props.filter(keep_p_6)
+        def map_p_7(p):
+            return h("option", {"value": p.id, "text": p.name})
+        rRel = h("select", {"class": "sel", "aria-label": "Relation column"}, rels.map(map_p_7))
         rTarget = h("select", {"class": "sel", "aria-label": "Column to read"})
         def fillT():
-            rel = db.props.find(lambda p: p.id == rRel.value)
+            def find_p_2(p):
+                return p.id == rRel.value
+            rel = db.props.find(find_p_2)
             t = rel and FB.get(rel.db)
             rTarget.textContent = ""
-            (t and t.props or []).forEach(lambda p: rTarget.append(h("option", {"value": p.id, "text": p.name})))
+            def each_p(p):
+                return rTarget.append(h("option", {"value": p.id, "text": p.name}))
+            (t and t.props or []).forEach(each_p)
         rRel.addEventListener("change", fillT)
         fillT()
-        rFn = h("select", {"class": "sel", "aria-label": "Calculation"}, [["count", "Count"], ["sum", "Sum"], ["avg", "Average"], ["min", "Min"], ["max", "Max"], ["list", "List values"], ["percent", "Percent checked"]].map(lambda [k, n]: h("option", {"value": k, "text": n})))
+        def map_5([k, n]):
+            return h("option", {"value": k, "text": n})
+        rFn = h("select", {"class": "sel", "aria-label": "Calculation"}, [["count", "Count"], ["sum", "Sum"], ["avg", "Average"], ["min", "Min"], ["max", "Max"], ["list", "List values"], ["percent", "Percent checked"]].map(map_5))
         ru = h("div", {"style": "display:none"}, [h("p", {"class": "muted sm", "text": "Summarize the linked rows of a relation column."}), rRel, rTarget, rFn] if rels.length else h("p", {"class": "muted sm", "text": "Add a relation column first, then a rollup can summarize its rows."}))
         od = h("div", {"style": "display:none"}, opts)
-        def on_change():
+        def on_change_6():
             od.style.display = "" if ["select", "multi", "status"].includes(type.value) else "none"
             fd.style.display = "" if type.value == "formula" else "none"
             rd.style.display = "" if type.value == "relation" else "none"
             ru.style.display = "" if type.value == "rollup" else "none"
-        type.addEventListener("change", on_change)
-        def fn_close_2(close):
-            def fn_29():
+        type.addEventListener("change", on_change_6)
+        def footer_3(close):
+            def onclick_40():
                 try:
-                    FB.addProp(db.id, {"name": name.value or "Property", "type": type.value, "expr": expr.value, "db": relDb.value, "rel": rRel.value, "target": rTarget.value, "fn": rFn.value, "options": opts.value.split(",").map(lambda s: s.trim()).filter(Boolean)})
+                    def map_s(s):
+                        return s.trim()
+                    FB.addProp(db.id, {"name": name.value or "Property", "type": type.value, "expr": expr.value, "db": relDb.value, "rel": rRel.value, "target": rTarget.value, "fn": rFn.value, "options": opts.value.split(",").map(map_s).filter(Boolean)})
                     close()
                 except Exception as e:
                     UI.toast(e.message, {"bad": True})
-            return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Add", "onclick": fn_29})]
-        UI.modal("New property", h("div", {"class": "form"}, name, type, od, fd, rd, ru), {"footer": fn_close_2})
+            return [h("button", {"class": "btn", "text": "Cancel", "onclick": close}), h("button", {"class": "btn pri", "text": "Add", "onclick": onclick_40})]
+        UI.modal("New property", h("div", {"class": "form"}, name, type, od, fd, rd, ru), {"footer": footer_3})
     def boardView(db, view, rows):
-        gp = FB.propBy(db, view.group) or db.props.find(lambda p: p.type == "status" or p.type == "select")
+        def find_p_3(p):
+            return p.type == "status" or p.type == "select"
+        gp = FB.propBy(db, view.group) or db.props.find(find_p_3)
         if not gp:
             return h("p", {"class": "muted pad", "text": "Boards need a select or status property. Add one to group by."})
-        cols = gp.options.map(lambda o: o.name).concat([""])
-        props = visibleProps(db, view).filter(lambda p: p.id != gp.id).slice(0, 3)
+        def map_o_6(o):
+            return o.name
+        cols = gp.options.map(map_o_6).concat([""])
+        def keep_p_7(p):
+            return p.id != gp.id
+        props = visibleProps(db, view).filter(keep_p_7).slice(0, 3)
         def map_name(name):
-            items = rows.filter(lambda r: (r.cells[gp.id] or "") == name)
+            def keep_r(r):
+                return (r.cells[gp.id] or "") == name
+            items = rows.filter(keep_r)
             if not name and not items.length:
                 return None
-            def map_r(r):
-                def fn_e_14(e):
+            def map_r_4(r):
+                def onclick_41(e):
                     if not e.target.closest("input,button"):
                         peek(db, r.id)
-                def map_p_3(p):
+                def map_p_8(p):
                     v = r.cells[p.id]
                     if v == None or v == "" or Array.isArray(v) and not v.length or v == False:
                         return None
-                    return h("div", {"class": "bprop"}, chip(p, v) if p.type == "select" or p.type == "status" else (v.map(lambda x: chip(p, x)) if p.type == "multi" else (h("span", {"class": "dchip" + (" late" if v < FB.today() else ""), "text": UI.fmtDate(v)}) if p.type == "date" else h("span", {"text": FB.show(db, p, v)}))))
-                card = h("div", {"class": "bcard", "draggable": "true", "data-row": r.id, "onclick": fn_e_14}, h("div", {"class": "bct", "text": FB.rowTitle(db, r)}), props.map(map_p_3))
+                    def map_x_3(x):
+                        return chip(p, x)
+                    return h("div", {"class": "bprop"}, chip(p, v) if p.type == "select" or p.type == "status" else (v.map(map_x_3) if p.type == "multi" else (h("span", {"class": "dchip" + (" late" if v < FB.today() else ""), "text": UI.fmtDate(v)}) if p.type == "date" else h("span", {"text": FB.show(db, p, v)}))))
+                card = h("div", {"class": "bcard", "draggable": "true", "data-row": r.id, "onclick": onclick_41}, h("div", {"class": "bct", "text": FB.rowTitle(db, r)}), props.map(map_p_8))
                 def on_dragstart(e):
                     e.dataTransfer.setData("text/flowbin-row", r.id)
                     e.dataTransfer.effectAllowed = "move"
                     card.classList.add("drag")
                 card.addEventListener("dragstart", on_dragstart)
-                card.addEventListener("dragend", lambda: card.classList.remove("drag"))
+                def on_dragend():
+                    return card.classList.remove("drag")
+                card.addEventListener("dragend", on_dragend)
                 return card
-            col = h("div", {"class": "bcol", "data-col": name}, h("div", {"class": "bhead"}, chip(gp, name) if name else h("span", {"class": "muted", "text": "No " + gp.name.toLowerCase()}), h("span", {"class": "cnt", "text": items.length})), items.map(map_r), h("button", {"class": "addrow", "onclick": lambda: addRow(db, view, {[gp.name]: name})}, ico("plus"), "New"))
+            def onclick_42():
+                return addRow(db, view, {[gp.name]: name})
+            col = h("div", {"class": "bcol", "data-col": name}, h("div", {"class": "bhead"}, chip(gp, name) if name else h("span", {"class": "muted", "text": "No " + gp.name.toLowerCase()}), h("span", {"class": "cnt", "text": items.length})), items.map(map_r_4), h("button", {"class": "addrow", "onclick": onclick_42}, ico("plus"), "New"))
             def on_dragover(e):
                 e.preventDefault()
                 col.classList.add("over")
             col.addEventListener("dragover", on_dragover)
-            col.addEventListener("dragleave", lambda: col.classList.remove("over"))
+            def on_dragleave():
+                return col.classList.remove("over")
+            col.addEventListener("dragleave", on_dragleave)
             def on_drop(e):
                 e.preventDefault()
                 col.classList.remove("over")
@@ -521,21 +701,31 @@ def fn_root_7hhv(root):
             if p.type == "select" or p.type == "status":
                 inner = chip(p, v)
             elif p.type == "multi":
-                inner = v.map(lambda x: chip(p, x))
+                def map_x_4(x):
+                    return chip(p, x)
+                inner = v.map(map_x_4)
             elif p.type == "date":
                 inner = h("span", {"class": "dchip", "text": UI.fmtDate(v)})
             else:
                 inner = h("span", {"text": FB.show(db, p, v)})
             return h("div", {"class": "bprop"}, inner)
-        def map_r_2(r):
+        def map_r_5(r):
             c = cover(r)
-            return h("div", {"class": "gcard", "onclick": lambda: peek(db, r.id)}, h("img", {"class": "gcov", "src": c, "alt": "", "loading": "lazy"}) if c else h("div", {"class": "gcov ph"}, ico("image")), h("div", {"class": "gb"}, h("b", {"text": FB.rowTitle(db, r)}), props.map(lambda p: propLine(r, p))))
-        cards = rows.map(map_r_2)
-        cards.push(h("button", {"class": "gcard gnew", "onclick": lambda: addRow(db, view)}, ico("plus"), "New"))
+            def onclick_43():
+                return peek(db, r.id)
+            def map_p_9(p):
+                return propLine(r, p)
+            return h("div", {"class": "gcard", "onclick": onclick_43}, h("img", {"class": "gcov", "src": c, "alt": "", "loading": "lazy"}) if c else h("div", {"class": "gcov ph"}, ico("image")), h("div", {"class": "gb"}, h("b", {"text": FB.rowTitle(db, r)}), props.map(map_p_9)))
+        cards = rows.map(map_r_5)
+        def onclick_44():
+            return addRow(db, view)
+        cards.push(h("button", {"class": "gcard gnew", "onclick": onclick_44}, ico("plus"), "New"))
         return h("div", {"class": "gallery"}, cards)
     # a timeline: bars across days; drag a bar to move it
     def timelineView(db, view, rows, redraw):
-        sp = FB.propBy(db, view.date) or db.props.find(lambda p: p.type == "date")
+        def find_p_4(p):
+            return p.type == "date"
+        sp = FB.propBy(db, view.date) or db.props.find(find_p_4)
         ep = FB.propBy(db, view.end) if view.end else None
         if not sp:
             return h("p", {"class": "muted pad", "text": "Timelines need a date property. Add one."})
@@ -544,21 +734,26 @@ def fn_root_7hhv(root):
         def dayOf(iso):
             y, m, dd = iso.split("-").map(Number)
             return Math.round(Date.UTC(y, m - 1, dd) / DAY)
-        def map_r_3(r):
+        def map_r_6(r):
             s = r.cells[sp.id]
             e = ep and r.cells[ep.id] or s
             return {"r": r, "s": dayOf(s), "e": Math.max(dayOf(e), dayOf(s))} if s else None
-        items = rows.map(map_r_3).filter(Boolean).sort(lambda a, b: a.s - b.s)
+        def compare_a(a, b):
+            return a.s - b.s
+        items = rows.map(map_r_6).filter(Boolean).sort(compare_a)
         none = rows.length - items.length
         today = dayOf(FB.today())
+        def map_i(i):
+            return i.e + 3
         min = Math.min(today - 3, *([items[0].s - 2] if items.length else [today]))
-        max = Math.max(today + 24, *items.map(lambda i: i.e + 3))
+        max = Math.max(today + 24, *items.map(map_i))
         span = max - min + 1
         ticks = []
-        cfor let i = 0; i < span; i += 1:
-            const dt = new Date((min + i) * DAY)
+        for i in range(span):
+            dt = Date((min + i) * DAY)
             ticks.push(h("div", {"class": "tl-day" + (" today" if min + i == today else "") + (" we" if dt.getUTCDay() == 0 or dt.getUTCDay() == 6 else ""), "style": "left:" + i * PX + "px;width:" + PX + "px"}, h("small", {"text": dt.toLocaleDateString(undefined, {"month": "short", "timeZone": "UTC"}) if dt.getUTCDate() == 1 or i == 0 else ""}), h("span", {"text": dt.getUTCDate()})))
-        iso = lambda day: new Date(day * DAY).toISOString().slice(0, 10)
+        def iso(day):
+            return Date(day * DAY).toISOString().slice(0, 10)
         def map_it(it, i):
             bar = h("div", {"class": "tl-bar", "style": "left:" + (it.s - min) * PX + "px;width:" + Math.max(PX - 4, (it.e - it.s + 1) * PX - 4) + "px", "title": FB.rowTitle(db, it.r)}, h("span", {"text": FB.rowTitle(db, it.r)}))
             def on_pointerdown(ev):
@@ -578,7 +773,7 @@ def fn_root_7hhv(root):
                         peek(db, it.r.id)
                         return
                     if moved:
-                        const set = {[sp.name]: iso(it.s + moved)}
+                        set = {[sp.name]: iso(it.s + moved)}
                         if ep and it.r.cells[ep.id]:
                             set[ep.name] = iso(it.e + moved)
                         FB.updateRow(db.id, it.r.id, set)
@@ -589,26 +784,40 @@ def fn_root_7hhv(root):
             bar.addEventListener("pointerdown", on_pointerdown)
             return h("div", {"class": "tl-row", "style": "width:" + span * PX + "px"}, bar)
         rowsEl = items.map(map_it)
-        dprops = db.props.filter(lambda p: p.type == "date")
+        def keep_p_8(p):
+            return p.type == "date"
+        dprops = db.props.filter(keep_p_8)
         def pick(label, cur, key, allowNone):
-            def fn_e_16(e):
+            def onchange_9(e):
                 if e.target.value:
                     view[key] = e.target.value
                 else:
                     del view[key]
                 FB.changed("db-edit", db.id)
-            return h("select", {"class": "sel sm", "aria-label": label, "onchange": fn_e_16}, ([h("option", {"value": "", "text": label + ": none"})] if allowNone else []).concat(dprops.map(lambda p: h("option", {"value": p.id, "selected": cur and cur.id == p.id, "text": label + ": " + p.name}))))
+            def map_p_10(p):
+                return h("option", {"value": p.id, "selected": cur and cur.id == p.id, "text": label + ": " + p.name})
+            return h("select", {"class": "sel sm", "aria-label": label, "onchange": onchange_9}, ([h("option", {"value": "", "text": label + ": none"})] if allowNone else []).concat(dprops.map(map_p_10)))
         return h("div", {"class": "timeline"}, h("div", {"class": "tl-tools"}, pick("Start", sp, "date", False), pick("End", ep, "end", True), h("span", {"class": "muted sm", "text": none + " rows have no date"}) if none else None), h("div", {"class": "tl-scroll"}, h("div", {"class": "tl-grid", "style": "width:" + span * PX + "px"}, h("div", {"class": "tl-head"}, ticks), h("div", {"class": "tl-today", "style": "left:" + (today - min) * PX + "px;width:" + PX + "px"}), rowsEl)))
     # ---------- chart view ----------
     def chartView(db, view, rows, redraw):
         view.chart = view.chart or {}
         ch = view.chart
-        cats = db.props.filter(lambda p: ["select", "status", "checkbox", "text", "date", "multi", "relation"].includes(p.type))
-        nums = db.props.filter(lambda p: p.type == "number" or p.type == "formula" or p.type == "rollup")
+        def keep_p_9(p):
+            return ["select", "status", "checkbox", "text", "date", "multi", "relation"].includes(p.type)
+        cats = db.props.filter(keep_p_9)
+        def keep_p_10(p):
+            return p.type == "number" or p.type == "formula" or p.type == "rollup"
+        nums = db.props.filter(keep_p_10)
         if not cats.length:
             return h("p", {"class": "muted pad", "text": "Charts need a select, status, date or checkbox column to group by."})
-        by = cats.find(lambda p: p.id == ch.by) or cats.find(lambda p: p.type == "status" or p.type == "select") or cats[0]
-        meas = nums.find(lambda p: p.id == ch.measure)
+        def find_p_5(p):
+            return p.id == ch.by
+        def find_p_6(p):
+            return p.type == "status" or p.type == "select"
+        by = cats.find(find_p_5) or cats.find(find_p_6) or cats[0]
+        def find_p_7(p):
+            return p.id == ch.measure
+        meas = nums.find(find_p_7)
         kind = ch.kind or "bar"
         def keyOf(r):
             v = FB.cellVal(db, by, r)
@@ -619,27 +828,44 @@ def fn_root_7hhv(root):
             if by.type == "checkbox":
                 return "Checked" if v else "Unchecked"
             return "" if v == None else String(v)
-        totals = new Map()
-        def each_r_3(r):
+        totals = Map()
+        def each_r_6(r):
             k = keyOf(r)
             val = Number(FB.cellVal(db, meas, r)) or 0 if meas else 1
-            ((k if k.length else [""]) if Array.isArray(k) else [k]).forEach(lambda x: totals.set(x, (totals.get(x) or 0) + val))
-        rows.forEach(each_r_3)
+            def each_x(x):
+                return totals.set(x, (totals.get(x) or 0) + val)
+            ((k if k.length else [""]) if Array.isArray(k) else [k]).forEach(each_x)
+        rows.forEach(each_r_6)
         data = [*totals.entries()]
         if by.options:
-            const order = by.options.map(lambda o: o.name)
-            data.sort(lambda a, b: (999 if order.indexOf(a[0]) < 0 else order.indexOf(a[0])) - (999 if order.indexOf(b[0]) < 0 else order.indexOf(b[0])))
+            def map_o_7(o):
+                return o.name
+            order = by.options.map(map_o_7)
+            def compare_a_2(a, b):
+                return (999 if order.indexOf(a[0]) < 0 else order.indexOf(a[0])) - (999 if order.indexOf(b[0]) < 0 else order.indexOf(b[0]))
+            data.sort(compare_a_2)
         else:
-            data.sort(lambda a, b: a[0].localeCompare(b[0]) if by.type == "date" else b[1] - a[1])
-        data = data.slice(0, 24).map(lambda [k, v]: ["None" if k == "" else k, Math.round(v * 100) / 100])
+            def compare_a_3(a, b):
+                return a[0].localeCompare(b[0]) if by.type == "date" else b[1] - a[1]
+            data.sort(compare_a_3)
+        def map_6([k, v]):
+            return ["None" if k == "" else k, Math.round(v * 100) / 100]
+        data = data.slice(0, 24).map(map_6)
         def sel(label, cur, opts, key):
-            def fn_e_18(e):
+            def onchange_10(e):
                 ch[key] = e.target.value
                 FB.changed("db-edit", db.id)
-            return h("select", {"class": "sel sm", "aria-label": label, "onchange": fn_e_18}, opts.map(lambda [v, t]: h("option", {"value": v, "selected": v == cur, "text": t})))
+            def map_7([v, t]):
+                return h("option", {"value": v, "selected": v == cur, "text": t})
+            return h("select", {"class": "sel sm", "aria-label": label, "onchange": onchange_10}, opts.map(map_7))
         cv = h("canvas", {"class": "chartc", "role": "img", "aria-label": "Chart of " + db.title + " by " + by.name})
-        wrapEl = h("div", {"class": "chart"}, h("div", {"class": "tl-tools"}, sel("Group by", by.id, cats.map(lambda p: [p.id, "By " + p.name]), "by"), sel("Measure", meas.id if meas else "", [["", "Count of rows"]].concat(nums.map(lambda p: [p.id, "Sum of " + p.name])), "measure"), sel("Kind", kind, [["bar", "Bars"], ["pie", "Pie"], ["line", "Line"]], "kind")), cv)
-        css = lambda n: getComputedStyle(document.documentElement).getPropertyValue(n).trim()
+        def map_p_11(p):
+            return [p.id, "By " + p.name]
+        def map_p_12(p):
+            return [p.id, "Sum of " + p.name]
+        wrapEl = h("div", {"class": "chart"}, h("div", {"class": "tl-tools"}, sel("Group by", by.id, cats.map(map_p_11), "by"), sel("Measure", meas.id if meas else "", [["", "Count of rows"]].concat(nums.map(map_p_12)), "measure"), sel("Kind", kind, [["bar", "Bars"], ["pie", "Pie"], ["line", "Line"]], "kind")), cv)
+        def css(n):
+            return getComputedStyle(document.documentElement).getPropertyValue(n).trim()
         PAL = ["#6fd42f", "#e8e8e8", "#9aa0a6", "#e0b340", "#8be84e", "#5b5b5b", "#c4c4c4", "#3f9a0c"]
         def paint():
             r = wrapEl.getBoundingClientRect()
@@ -657,17 +883,21 @@ def fn_root_7hhv(root):
             muted = css("--muted") or "#888"
             line = css("--line") or "#333"
             g.font = "12px " + getComputedStyle(document.body).fontFamily
-            max = Math.max(1, *data.map(lambda x: x[1]))
-            total = data.reduce(lambda s, x: s + x[1], 0) or 1
+            def map_x_5(x):
+                return x[1]
+            max = Math.max(1, *data.map(map_x_5))
+            def reduce_s_3(s, x):
+                return s + x[1]
+            total = data.reduce(reduce_s_3, 0) or 1
             if not data.length:
                 g.fillStyle = muted
                 g.fillText("No data to show", 20, 30)
                 return
             if kind == "pie":
-                const cx = Hd / 2
-                const cy = Hd / 2
-                const R = Hd / 2 - 24
-                let a0 = -Math.PI / 2
+                cx = Hd / 2
+                cy = Hd / 2
+                R = Hd / 2 - 24
+                a0 = -Math.PI / 2
                 def each_2([k, v], i):
                     a1 = a0 + v / total * Math.PI * 2
                     g.beginPath()
@@ -702,21 +932,25 @@ def fn_root_7hhv(root):
                 g.stroke()
                 g.fillText(String(Math.round(max * i / 4 * 100) / 100), 4, y + 4)
             bw = w / data.length
-            pts = data.map(lambda [k, v], i: [left + bw * i + bw / 2, bottom - (bottom - top) * v / max])
+            def map_8([k, v], i):
+                return [left + bw * i + bw / 2, bottom - (bottom - top) * v / max]
+            pts = data.map(map_8)
             if kind == "line":
                 g.strokeStyle = PAL[0]
                 g.lineWidth = 3
                 g.beginPath()
-                pts.forEach(lambda [x, y], i: g.lineTo(x, y) if i else g.moveTo(x, y))
+                def each_4([x, y], i):
+                    return g.lineTo(x, y) if i else g.moveTo(x, y)
+                pts.forEach(each_4)
                 g.stroke()
-                def each_4([x, y]):
+                def each_5([x, y]):
                     g.fillStyle = PAL[0]
                     g.beginPath()
                     g.arc(x, y, 4, 0, 7)
                     g.fill()
-                pts.forEach(each_4)
+                pts.forEach(each_5)
             else:
-                def each_5([k, v], i):
+                def each_6([k, v], i):
                     bh = (bottom - top) * v / max
                     g.fillStyle = PAL[0]
                     x = left + bw * i + bw * 0.15
@@ -730,52 +964,62 @@ def fn_root_7hhv(root):
                     g.fillStyle = text
                     g.textAlign = "center"
                     g.fillText(String(v), x + ww / 2, bottom - bh - 6)
-                data.forEach(each_5)
+                data.forEach(each_6)
             g.textAlign = "center"
             g.fillStyle = muted
-            def each_6([k], i):
+            def each_7([k], i):
                 t = k.slice(0, 11) + "…" if k.length > 12 else k
                 g.fillText(t, left + bw * i + bw / 2, bottom + 18)
-            data.forEach(each_6)
-        def later():
+            data.forEach(each_7)
+        def later_2():
             if wrapEl.isConnected:
                 paint()
-        setTimeout(later, 0)
+        setTimeout(later_2, 0)
         return wrapEl
     # ---------- calendar file (.ics) ----------
     def exportIcs(db, view):
-        sp = FB.propBy(db, view.date) or db.props.find(lambda p: p.type == "date")
+        def find_p_8(p):
+            return p.type == "date"
+        sp = FB.propBy(db, view.date) or db.props.find(find_p_8)
         if not sp:
             return UI.toast("Add a date column first.", {"bad": True})
         ep = FB.propBy(db, view.end) if view.end else None
-        fmt = lambda iso: iso.replace(regex(r"-", "g"), "")
+        def fmt(iso):
+            return iso.replace(regex(r"-", "g"), "")
         def next(iso):
-            x = new Date(iso + "T12:00:00")
+            x = Date(iso + "T12:00:00")
             x.setDate(x.getDate() + 1)
             return FB.iso(x)
-        esc = lambda s: String(s).replace(regex(r"([,;\\])", "g"), "\\$1").replace(regex(r"\n", "g"), "\\n")
+        def esc(s):
+            return String(s).replace(regex(r"([,;\\])", "g"), "\\$1").replace(regex(r"\n", "g"), "\\n")
         lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Flowbin//EN", "CALSCALE:GREGORIAN"]
         n = 0
         for r in db.rows:
             const s = r.cells[sp.id]
             if not s:
                 continue
-            const e = ep and r.cells[ep.id] or s
-            lines.push("BEGIN:VEVENT", "UID:" + r.id + "@flowbin", "DTSTAMP:" + new Date().toISOString().replace(regex(r"[-:]", "g"), "").slice(0, 15) + "Z", "DTSTART;VALUE=DATE:" + fmt(s), "DTEND;VALUE=DATE:" + fmt(next(s if e < s else e)), "SUMMARY:" + esc(FB.rowTitle(db, r)), "END:VEVENT")
+            e = ep and r.cells[ep.id] or s
+            lines.push("BEGIN:VEVENT", "UID:" + r.id + "@flowbin", "DTSTAMP:" + Date().toISOString().replace(regex(r"[-:]", "g"), "").slice(0, 15) + "Z", "DTSTART;VALUE=DATE:" + fmt(s), "DTEND;VALUE=DATE:" + fmt(next(s if e < s else e)), "SUMMARY:" + esc(FB.rowTitle(db, r)), "END:VEVENT")
             n += 1
         lines.push("END:VCALENDAR")
         UI.saveToDisk(db.title.replace(regex(r"[^\w .-]+", "g"), "") + ".ics", lines.join("\r\n") + "\r\n", "text/calendar")
         UI.toast("Exported " + n + " events.")
     # ---------- publish: a form anyone can fill in and a read-only JSON address (Flowbin Cloud) ----------
-    async def fn_db(db):
+    async def publish_db(db):
         c = FB.cloud
         let cur
         try:
-            cur = (await c.api("/api/w/" + c.wid + "/pubdb")).items.find(lambda x: x.db == db.id)
+            def find_x_4(x):
+                return x.db == db.id
+            cur = (await c.api("/api/w/" + c.wid + "/pubdb")).items.find(find_x_4)
         except Exception as e:
             return UI.toast(e.message, {"bad": True})
-        usable = db.props.filter(lambda p: not ["formula", "rollup", "relation"].includes(p.type))
-        chosen = new Set(cur.fields if cur else usable.map(lambda p: p.id))
+        def keep_p_11(p):
+            return not ["formula", "rollup", "relation"].includes(p.type)
+        usable = db.props.filter(keep_p_11)
+        def map_p_13(p):
+            return p.id
+        chosen = Set(cur.fields if cur else usable.map(map_p_13))
         title = h("input", {"class": "inp", "value": cur.title if cur else db.title, "placeholder": "Form title", "aria-label": "Form title"})
         intro = h("input", {"class": "inp", "value": cur.intro if cur else "", "placeholder": "A short introduction (optional)", "aria-label": "Introduction"})
         thanks = h("input", {"class": "inp", "value": cur.thanks or "" if cur else "", "placeholder": "Message shown after sending (optional)", "aria-label": "Thank you message"})
@@ -793,160 +1037,218 @@ def fn_root_7hhv(root):
             if it.form:
                 out.append(h("p", {"class": "muted sm", "text": "Form link"}), h("div", {"class": "recbox sm", "text": base + "/f/" + it.token}), h("p", {"class": "muted sm", "text": "Embed it in a site"}), h("pre", {"class": "code", "text": "<iframe src=\"" + base + "/f/" + it.token + "\" width=\"100%\" height=\"520\" style=\"border:0\"></iframe>"}))
             if it.form:
-                const names = db.props.filter(lambda p: it.fields.includes(p.id))
-                const first = names[0].name if names[0] else "Name"
-                const clip = "javascript:(function(){var s=getSelection().toString();fetch('" + base + "/api/form/" + it.token + "',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({values:{'" + first.replace(regex(r"'", "g"), "") + "':document.title,URL:location.href,Notes:s}})}).then(function(r){return r.json()}).then(function(d){alert(d.ok?'Saved to Flowbin':(d.error||'Could not save'))})})();"
-                out.append(h("p", {"class": "muted sm", "text": "Send rows from anywhere (a webhook, a script or a service)"}), h("pre", {"class": "code", "text": "curl -X POST " + base + "/api/form/" + it.token + " -H \"content-type: application/json\" -d '{\"values\": {" + names.slice(0, 3).map(lambda p: "\"" + p.name + "\": " + ("1" if p.type == "number" else "\"value\"")).join(", ") + "}}'"}), h("p", {"class": "muted sm", "text": "Web clipper: drag this to your bookmarks bar, then click it on any page to save the title, address and your selection (columns are matched by name: " + first + ", URL and Notes)"}), h("a", {"class": "btn sm", "href": clip, "onclick": lambda e: e.preventDefault(), "draggable": "true"}, ico("link"), "Save to " + db.title))
+                def keep_p_12(p):
+                    return it.fields.includes(p.id)
+                names = db.props.filter(keep_p_12)
+                first = names[0].name if names[0] else "Name"
+                clip = "javascript:(function(){var s=getSelection().toString();fetch('" + base + "/api/form/" + it.token + "',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({values:{'" + first.replace(regex(r"'", "g"), "") + "':document.title,URL:location.href,Notes:s}})}).then(function(r){return r.json()}).then(function(d){alert(d.ok?'Saved to Flowbin':(d.error||'Could not save'))})})();"
+                def map_p_14(p):
+                    return "\"" + p.name + "\": " + ("1" if p.type == "number" else "\"value\"")
+                def onclick_45(e):
+                    return e.preventDefault()
+                out.append(h("p", {"class": "muted sm", "text": "Send rows from anywhere (a webhook, a script or a service)"}), h("pre", {"class": "code", "text": "curl -X POST " + base + "/api/form/" + it.token + " -H \"content-type: application/json\" -d '{\"values\": {" + names.slice(0, 3).map(map_p_14).join(", ") + "}}'"}), h("p", {"class": "muted sm", "text": "Web clipper: drag this to your bookmarks bar, then click it on any page to save the title, address and your selection (columns are matched by name: " + first + ", URL and Notes)"}), h("a", {"class": "btn sm", "href": clip, "onclick": onclick_45, "draggable": "true"}, ico("link"), "Save to " + db.title))
             if it.api:
                 out.append(h("p", {"class": "muted sm", "text": "JSON address (read only, any site can fetch it). Add ?Stage=Done, ?q=text, ?sort=Name&order=desc or ?fields=Name,Stage to narrow it"}), h("div", {"class": "recbox sm", "text": base + "/api/db/" + it.token}), h("pre", {"class": "code", "text": "fetch('" + base + "/api/db/" + it.token + "').then(r => r.json()).then(data => console.log(data.rows))"}))
         draw(cur)
-        def map_p_4(p):
+        def map_p_15(p):
             cb = h("input", {"type": "checkbox"})
             cb.checked = chosen.has(p.id)
-            def on_change_2():
+            def on_change_7():
                 if cb.checked:
                     chosen.add(p.id)
                 else:
                     chosen.delete(p.id)
-            cb.addEventListener("change", on_change_2)
+            cb.addEventListener("change", on_change_7)
             return h("label", {"class": "flab inline"}, cb, h("span", {"text": p.name + " (" + p.type + ")"}))
-        def fn_close_3(close):
-            async def fn_32():
+        def footer_4(close):
+            async def onclick_46():
                 await c.api("/api/w/" + c.wid + "/pubdb", "POST", {"db": db.id, "form": False, "api": False})
                 UI.toast("Stopped publishing.")
                 close()
-            async def fn_33():
+            async def onclick_47():
                 try:
-                    const r = await c.api("/api/w/" + c.wid + "/pubdb", "POST", {"db": db.id, "form": form.checked, "api": api.checked, "fields": [*chosen], "title": title.value, "intro": intro.value, "thanks": thanks.value, "webhook": hook.value})
+                    r = await c.api("/api/w/" + c.wid + "/pubdb", "POST", {"db": db.id, "form": form.checked, "api": api.checked, "fields": [*chosen], "title": title.value, "intro": intro.value, "thanks": thanks.value, "webhook": hook.value})
                     cur = r.item
                     draw(cur)
                     UI.toast("Published.")
                 except Exception as e:
                     UI.toast(e.message, {"bad": True})
-            return [h("button", {"class": "btn danger", "text": "Stop publishing", "onclick": fn_32}) if cur else None, h("span", {"class": "grow"}), h("button", {"class": "btn", "text": "Close", "onclick": close}), h("button", {"class": "btn pri", "text": "Save and publish", "onclick": fn_33})]
-        UI.modal("Publish \"" + db.title + "\"", h("div", {"class": "form"}, h("label", {"class": "flab inline"}, form, h("span", {"text": "Public form: anyone with the link can add a row"})), h("label", {"class": "flab inline"}, api, h("span", {"text": "JSON address: anyone can read the rows"})), title, intro, thanks, hook, h("h4", {"text": "Fields on the form"}), h("div", {"class": "fieldpick"}, usable.map(map_p_4)), out), {"wide": True, "footer": fn_close_3})
-    UI.publishDb = fn_db
+            return [h("button", {"class": "btn danger", "text": "Stop publishing", "onclick": onclick_46}) if cur else None, h("span", {"class": "grow"}), h("button", {"class": "btn", "text": "Close", "onclick": close}), h("button", {"class": "btn pri", "text": "Save and publish", "onclick": onclick_47})]
+        UI.modal("Publish \"" + db.title + "\"", h("div", {"class": "form"}, h("label", {"class": "flab inline"}, form, h("span", {"text": "Public form: anyone with the link can add a row"})), h("label", {"class": "flab inline"}, api, h("span", {"text": "JSON address: anyone can read the rows"})), title, intro, thanks, hook, h("h4", {"text": "Fields on the form"}), h("div", {"class": "fieldpick"}, usable.map(map_p_15)), out), {"wide": True, "footer": footer_4})
+    UI.publishDb = publish_db
     def listView(db, view, rows):
         props = visibleProps(db, view).slice(0, 4)
-        done = db.props.find(lambda p: p.type == "checkbox")
-        st = db.props.find(lambda p: p.type == "status")
-        def map_r_4(r):
-            def map_p_6(p):
+        def find_p_9(p):
+            return p.type == "checkbox"
+        done = db.props.find(find_p_9)
+        def find_p_10(p):
+            return p.type == "status"
+        st = db.props.find(find_p_10)
+        def map_r_7(r):
+            def onclick_48():
+                return FB.updateRow(db.id, r.id, {[st.name]: st.options[0].name if r.cells[st.id] == st.options[st.options.length - 1].name else st.options[st.options.length - 1].name})
+            def onclick_49():
+                return peek(db, r.id)
+            def keep_p_13(p):
+                return p.id != (done and done.id)
+            def map_p_16(p):
                 v = r.cells[p.id]
                 if v == None or v == "" or Array.isArray(v) and not v.length or v == False:
                     return None
-                return chip(p, v) if p.type == "select" or p.type == "status" else (v.map(lambda x: chip(p, x)) if p.type == "multi" else (h("span", {"class": "dchip" + (" late" if v < FB.today() and not (st and v and r.cells[st.id] == "Done") else ""), "text": UI.fmtDate(v)}) if p.type == "date" else h("span", {"class": "lp", "text": FB.show(db, p, v)})))
-            return h("div", {"class": "lrow", "data-row": r.id}, h("span", {}, cell(db, done, r)) if done else (h("button", {"class": "lcheck" + (" on" if r.cells[st.id] == st.options[st.options.length - 1].name else ""), "title": "Mark done", "aria-label": "Toggle done", "onclick": lambda: FB.updateRow(db.id, r.id, {[st.name]: st.options[0].name if r.cells[st.id] == st.options[st.options.length - 1].name else st.options[st.options.length - 1].name})}, ico("check")) if st else None), h("button", {"class": "ltitle", "onclick": lambda: peek(db, r.id), "text": FB.rowTitle(db, r)}), h("span", {"class": "lprops"}, props.filter(lambda p: p.id != (done and done.id)).map(map_p_6)), h("button", {"class": "ibtn", "title": "Delete row", "aria-label": "Delete row", "onclick": lambda: FB.deleteRows(db.id, [r.id])}, ico("trash")))
-        return h("div", {"class": "list"}, rows.map(map_r_4).concat(h("button", {"class": "addrow", "onclick": lambda: addRow(db, view)}, ico("plus"), "New")))
+                def map_x_6(x):
+                    return chip(p, x)
+                return chip(p, v) if p.type == "select" or p.type == "status" else (v.map(map_x_6) if p.type == "multi" else (h("span", {"class": "dchip" + (" late" if v < FB.today() and not (st and v and r.cells[st.id] == "Done") else ""), "text": UI.fmtDate(v)}) if p.type == "date" else h("span", {"class": "lp", "text": FB.show(db, p, v)})))
+            def onclick_50():
+                return FB.deleteRows(db.id, [r.id])
+            return h("div", {"class": "lrow", "data-row": r.id}, h("span", {}, cell(db, done, r)) if done else (h("button", {"class": "lcheck" + (" on" if r.cells[st.id] == st.options[st.options.length - 1].name else ""), "title": "Mark done", "aria-label": "Toggle done", "onclick": onclick_48}, ico("check")) if st else None), h("button", {"class": "ltitle", "onclick": onclick_49, "text": FB.rowTitle(db, r)}), h("span", {"class": "lprops"}, props.filter(keep_p_13).map(map_p_16)), h("button", {"class": "ibtn", "title": "Delete row", "aria-label": "Delete row", "onclick": onclick_50}, ico("trash")))
+        def onclick_51():
+            return addRow(db, view)
+        return h("div", {"class": "list"}, rows.map(map_r_7).concat(h("button", {"class": "addrow", "onclick": onclick_51}, ico("plus"), "New")))
     def calendarView(db, view, rows, redraw):
-        dp = FB.propBy(db, view.date) or db.props.find(lambda p: p.type == "date")
+        def find_p_11(p):
+            return p.type == "date"
+        dp = FB.propBy(db, view.date) or db.props.find(find_p_11)
         if not dp:
             return h("p", {"class": "muted pad", "text": "Calendars need a date property. Add one."})
-        cur = new Date(view._m) if view._m else new Date()
+        cur = Date(view._m) if view._m else Date()
         cur.setDate(1)
         cur.setHours(12)
         y = cur.getFullYear()
         m = cur.getMonth()
-        first = new Date(y, m, 1, 12)
-        start = new Date(first)
+        first = Date(y, m, 1, 12)
+        start = Date(first)
         start.setDate(1 - first.getDay())
         def nav(d):
-            n = new Date(y, m + d, 1, 12)
+            n = Date(y, m + d, 1, 12)
             view._m = n.getTime()
             redraw()
         days = []
-        cfor let i = 0; i < 42; i += 1:
-            const d = new Date(start)
+        for i in range(42):
+            const d = Date(start)
             d.setDate(start.getDate() + i)
             days.push(d)
-        def fn_34():
+        def onclick_52():
+            return nav(-1)
+        def onclick_53():
+            return nav(1)
+        def onclick_54():
             del view._m
             redraw()
         def map_d(d):
+            return h("div", {"class": "calh", "text": d})
+        def map_d_2(d):
             iso = FB.iso(d)
-            items = rows.filter(lambda r: r.cells[dp.id] == iso)
-            def fn_35():
+            def keep_r_2(r):
+                return r.cells[dp.id] == iso
+            items = rows.filter(keep_r_2)
+            def map_r_8(r):
+                def onclick_55():
+                    return peek(db, r.id)
+                return h("button", {"class": "calc", "onclick": onclick_55, "text": FB.rowTitle(db, r)})
+            def onclick_56():
                 addRow(db, view, {[dp.name]: iso})
-            c = h("div", {"class": "cald" + (" out" if d.getMonth() != m else "") + (" today" if iso == FB.today() else "")}, h("span", {"class": "dn", "text": d.getDate()}), items.slice(0, 4).map(lambda r: h("button", {"class": "calc", "onclick": lambda: peek(db, r.id), "text": FB.rowTitle(db, r)})), h("small", {"class": "muted", "text": "+" + (items.length - 4) + " more"}) if items.length > 4 else None, h("button", {"class": "caladd", "title": "Add on " + iso, "aria-label": "Add on " + iso, "onclick": fn_35}, ico("plus")))
-            c.addEventListener("dragover", lambda e: e.preventDefault())
+            c = h("div", {"class": "cald" + (" out" if d.getMonth() != m else "") + (" today" if iso == FB.today() else "")}, h("span", {"class": "dn", "text": d.getDate()}), items.slice(0, 4).map(map_r_8), h("small", {"class": "muted", "text": "+" + (items.length - 4) + " more"}) if items.length > 4 else None, h("button", {"class": "caladd", "title": "Add on " + iso, "aria-label": "Add on " + iso, "onclick": onclick_56}, ico("plus")))
+            def on_dragover_2(e):
+                return e.preventDefault()
+            c.addEventListener("dragover", on_dragover_2)
             return c
-        return h("div", {"class": "cal"}, h("div", {"class": "calnav"}, h("button", {"class": "ibtn", "title": "Previous month", "aria-label": "Previous month", "onclick": lambda: nav(-1)}, ico("arrow-left")), h("b", {"text": first.toLocaleDateString(undefined, {"month": "long", "year": "numeric"})}), h("button", {"class": "ibtn", "title": "Next month", "aria-label": "Next month", "onclick": lambda: nav(1)}, ico("arrow-right")), h("button", {"class": "btn sm", "text": "Today", "onclick": fn_34})), h("div", {"class": "calgrid"}, ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(lambda d: h("div", {"class": "calh", "text": d})), days.map(map_d)))
+        return h("div", {"class": "cal"}, h("div", {"class": "calnav"}, h("button", {"class": "ibtn", "title": "Previous month", "aria-label": "Previous month", "onclick": onclick_52}, ico("arrow-left")), h("b", {"text": first.toLocaleDateString(undefined, {"month": "long", "year": "numeric"})}), h("button", {"class": "ibtn", "title": "Next month", "aria-label": "Next month", "onclick": onclick_53}, ico("arrow-right")), h("button", {"class": "btn sm", "text": "Today", "onclick": onclick_54})), h("div", {"class": "calgrid"}, ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(map_d), days.map(map_d_2)))
     # ---------- CSV in ----------
     def importCsvRows(db):
         inp = h("input", {"type": "file", "accept": ".csv,text/csv", "style": "display:none"})
         document.body.append(inp)
-        async def on_change_3():
+        async def on_change_8():
             try:
-                const t = await inp.files[0].text()
-                const rows = FB.parseCSV(t)
+                t = await inp.files[0].text()
+                rows = FB.parseCSV(t)
                 if rows.length < 2:
-                    raise new Error("That file has no rows.")
-                const head = rows[0]
-                def map_r_5(r):
+                    raise Error("That file has no rows.")
+                head = rows[0]
+                def map_r_9(r):
                     o = {}
                     def each_hd(hd, i):
                         if r[i] != None and r[i] != "":
                             o[hd] = r[i]
                     head.forEach(each_hd)
                     return o
-                const out = rows.slice(1).map(map_r_5)
-                const added = FB.addRows(db.id, out).length
+                out = rows.slice(1).map(map_r_9)
+                added = FB.addRows(db.id, out).length
                 UI.toast("Imported " + added + " rows. Columns are matched by name.")
             except Exception as e:
                 UI.toast(e.message, {"bad": True})
             inp.remove()
-        inp.addEventListener("change", on_change_3)
+        inp.addEventListener("change", on_change_8)
         inp.click()
     # ---------- the whole database block ----------
-    def fn_dbid(dbId, o):
+    def db_view(dbId, o):
         o = o or {}
         wrap = h("div", {"class": "dbblock" + (" embedded" if o.embedded else "")})
         search = ""
         viewId = o.viewId
-        sel = new Set()
-        collapsed = new Set()
+        sel = Set()
+        collapsed = Set()
         def draw():
             db = FB.get(dbId)
             if not db or db.type != "database":
                 wrap.textContent = ""
                 wrap.append(h("p", {"class": "muted pad", "text": "This database is gone."}))
                 return
-            view = db.views.find(lambda v: v.id == viewId) or db.views[0]
+            def find_v(v):
+                return v.id == viewId
+            view = db.views.find(find_v) or db.views[0]
             viewId = view.id
             rows = FB.query(db.id, {"filters": view.filters, "sorts": view.sorts, "search": search})
-            def map_v(v):
-                def fn_37():
+            def map_v_2(v):
+                def onclick_57():
                     viewId = v.id
                     draw()
-                def fn_e_20(e):
+                def oncontextmenu_2(e):
                     e.preventDefault()
                     viewMenu(e.currentTarget, v)
-                return h("button", {"class": "vtab" + (" on" if v.id == view.id else ""), "role": "tab", "aria-selected": "true" if v.id == view.id else "false", "onclick": fn_37, "oncontextmenu": fn_e_20}, ico({"table": "table", "board": "columns-3", "list": "list", "calendar": "calendar", "gallery": "image", "timeline": "clock", "chart": "layout-grid"}[v.type] or "table"), v.name)
-            tabs = h("div", {"class": "vtabs", "role": "tablist"}, db.views.map(map_v), h("button", {"class": "ibtn", "title": "Add a view", "aria-label": "Add a view", "onclick": lambda e: addView(e.currentTarget)}, ico("plus")))
-            def fn_e_21(e):
+                return h("button", {"class": "vtab" + (" on" if v.id == view.id else ""), "role": "tab", "aria-selected": "true" if v.id == view.id else "false", "onclick": onclick_57, "oncontextmenu": oncontextmenu_2}, ico({"table": "table", "board": "columns-3", "list": "list", "calendar": "calendar", "gallery": "image", "timeline": "clock", "chart": "layout-grid"}[v.type] or "table"), v.name)
+            def onclick_58(e):
+                return addView(e.currentTarget)
+            tabs = h("div", {"class": "vtabs", "role": "tablist"}, db.views.map(map_v_2), h("button", {"class": "ibtn", "title": "Add a view", "aria-label": "Add a view", "onclick": onclick_58}, ico("plus")))
+            def onchange_11(e):
                 view.group = e.target.value
                 FB.changed("db-edit", db.id)
-            def fn_e_22(e):
+            def keep_p_14(p):
+                return p.type == "select" or p.type == "status"
+            def map_p_17(p):
+                return h("option", {"value": p.id, "selected": p.id == view.group, "text": "Group: " + p.name})
+            def onchange_12(e):
                 if e.target.value:
                     view.groupBy = e.target.value
                 else:
                     del view.groupBy
                 collapsed.clear()
                 FB.changed("db-edit", db.id)
-            def fn_e_23(e):
+            def keep_p_15(p):
+                return ["select", "status", "checkbox", "text", "number", "date", "relation"].includes(p.type)
+            def map_p_18(p):
+                return h("option", {"value": p.id, "selected": p.id == view.groupBy, "text": "Group: " + p.name})
+            def oninput_2(e):
                 search = e.target.value
                 pos = e.target.selectionStart
                 draw()
                 n = wrap.querySelector(".srch")
                 n.focus()
                 n.setSelectionRange(pos, pos)
-            def fn_38():
+            def onclick_59(e):
+                return ruleEditor(db, view, e.currentTarget, "filters")
+            def onclick_60(e):
+                return ruleEditor(db, view, e.currentTarget, "sorts")
+            def onclick_61(e):
+                return dbMenu(e.currentTarget, db, view)
+            def onclick_62():
                 r = addRow(db, view)
                 if view.type != "table":
                     peek(db, r.id)
-            tools = h("div", {"class": "dbtools"}, tabs, h("span", {"class": "grow"}), h("select", {"class": "sel sm", "aria-label": "Group by", "onchange": fn_e_21}, db.props.filter(lambda p: p.type == "select" or p.type == "status").map(lambda p: h("option", {"value": p.id, "selected": p.id == view.group, "text": "Group: " + p.name}))) if view.type == "board" else None, h("select", {"class": "sel sm", "aria-label": "Group by", "onchange": fn_e_22}, [h("option", {"value": "", "text": "Group: none"})].concat(db.props.filter(lambda p: ["select", "status", "checkbox", "text", "number", "date", "relation"].includes(p.type)).map(lambda p: h("option", {"value": p.id, "selected": p.id == view.groupBy, "text": "Group: " + p.name})))) if view.type == "table" else None, h("input", {"class": "inp sm srch", "placeholder": "Search...", "value": search, "aria-label": "Search rows", "oninput": fn_e_23}), h("button", {"class": "btn sm" + (" on" if (view.filters or []).length else ""), "onclick": lambda e: ruleEditor(db, view, e.currentTarget, "filters")}, ico("filter"), "Filter" + (" (" + view.filters.length + ")" if (view.filters or []).length else "")), h("button", {"class": "btn sm" + (" on" if (view.sorts or []).length else ""), "onclick": lambda e: ruleEditor(db, view, e.currentTarget, "sorts")}, ico("arrow-up-down"), "Sort"), h("button", {"class": "ibtn", "title": "Database options", "aria-label": "Database options", "onclick": lambda e: dbMenu(e.currentTarget, db, view)}, ico("ellipsis")), h("button", {"class": "btn sm pri", "onclick": fn_38}, ico("plus"), "New"))
+            tools = h("div", {"class": "dbtools"}, tabs, h("span", {"class": "grow"}), h("select", {"class": "sel sm", "aria-label": "Group by", "onchange": onchange_11}, db.props.filter(keep_p_14).map(map_p_17)) if view.type == "board" else None, h("select", {"class": "sel sm", "aria-label": "Group by", "onchange": onchange_12}, [h("option", {"value": "", "text": "Group: none"})].concat(db.props.filter(keep_p_15).map(map_p_18))) if view.type == "table" else None, h("input", {"class": "inp sm srch", "placeholder": "Search...", "value": search, "aria-label": "Search rows", "oninput": oninput_2}), h("button", {"class": "btn sm" + (" on" if (view.filters or []).length else ""), "onclick": onclick_59}, ico("filter"), "Filter" + (" (" + view.filters.length + ")" if (view.filters or []).length else "")), h("button", {"class": "btn sm" + (" on" if (view.sorts or []).length else ""), "onclick": onclick_60}, ico("arrow-up-down"), "Sort"), h("button", {"class": "ibtn", "title": "Database options", "aria-label": "Database options", "onclick": onclick_61}, ico("ellipsis")), h("button", {"class": "btn sm pri", "onclick": onclick_62}, ico("plus"), "New"))
             for id in [*sel]:
-                if not db.rows.some(lambda r: r.id == id):
+                def any_r(r):
+                    return r.id == id
+                if not db.rows.some(any_r):
                     sel.delete(id)
             content = boardView(db, view, rows) if view.type == "board" else (listView(db, view, rows) if view.type == "list" else (calendarView(db, view, rows, draw) if view.type == "calendar" else (galleryView(db, view, rows) if view.type == "gallery" else (timelineView(db, view, rows, draw) if view.type == "timeline" else (chartView(db, view, rows, draw) if view.type == "chart" else tableView(db, view, rows, o.embedded, {"sel": sel, "redraw": draw, "collapsed": collapsed}))))))
             keep = wrap.querySelector(".dbbody")
@@ -959,45 +1261,63 @@ def fn_root_7hhv(root):
             nb.scrollLeft = sl[0]
             nb.scrollTop = sl[1]
         def addView(anchor):
-            def map_12([t, n, i]):
-                def fn_40():
+            def map_9([t, n, i]):
+                def onclick_63():
                     db = FB.get(dbId)
                     v = {"id": FB.uid("v"), "name": n, "type": t, "sorts": [], "filters": []}
                     if t == "board":
-                        const g = db.props.find(lambda p: p.type == "status" or p.type == "select")
+                        def find_p_12(p):
+                            return p.type == "status" or p.type == "select"
+                        g = db.props.find(find_p_12)
                         if not g:
                             return UI.toast("Add a select or status property first.", {"bad": True})
                         v.group = g.id
                     if t == "calendar" or t == "timeline":
-                        const d = db.props.find(lambda p: p.type == "date")
+                        def find_p_13(p):
+                            return p.type == "date"
+                        d = db.props.find(find_p_13)
                         if not d:
                             return UI.toast("Add a date property first.", {"bad": True})
                         v.date = d.id
                     db.views.push(v)
                     viewId = v.id
                     FB.changed("db-edit", db.id)
-                return {"label": n, "icon": i, "onclick": fn_40}
-            return UI.menu(anchor, [["table", "Table", "table"], ["board", "Board", "columns-3"], ["list", "List", "list"], ["calendar", "Calendar", "calendar"], ["gallery", "Gallery", "image"], ["timeline", "Timeline", "clock"], ["chart", "Chart", "layout-grid"]].map(map_12))
+                return {"label": n, "icon": i, "onclick": onclick_63}
+            return UI.menu(anchor, [["table", "Table", "table"], ["board", "Board", "columns-3"], ["list", "List", "list"], ["calendar", "Calendar", "calendar"], ["gallery", "Gallery", "image"], ["timeline", "Timeline", "clock"], ["chart", "Chart", "layout-grid"]].map(map_9))
         def viewMenu(anchor, v):
-            async def fn_43():
+            async def onclick_64():
                 n = await UI.ask("Rename view", "Name", v.name)
                 if n and n.trim():
                     v.name = n.trim()
                     FB.changed("db-edit", dbId)
-            def fn_44():
+            def onclick_65():
                 db = FB.get(dbId)
-                db.views = db.views.filter(lambda x: x.id != v.id)
+                def keep_x_3(x):
+                    return x.id != v.id
+                db.views = db.views.filter(keep_x_3)
                 viewId = db.views[0].id
                 FB.changed("db-edit", dbId)
-            return UI.menu(anchor, [{"label": "Rename view", "icon": "pencil", "onclick": fn_43}, {"label": "Delete view", "icon": "trash", "danger": True, "disabled": FB.get(dbId).views.length < 2, "onclick": fn_44}])
+            return UI.menu(anchor, [{"label": "Rename view", "icon": "pencil", "onclick": onclick_64}, {"label": "Delete view", "icon": "trash", "danger": True, "disabled": FB.get(dbId).views.length < 2, "onclick": onclick_65}])
         def dbMenu(anchor, db, view):
-            def fn_47():
+            def onclick_66():
+                return addPropDialog(db)
+            def onclick_67():
+                return importCsvRows(db)
+            def any_p_2(p):
+                return p.type == "date"
+            def onclick_68():
+                return exportIcs(db, view)
+            def onclick_69():
+                return UI.publishDb(db)
+            def onclick_70():
                 view.hidden = []
                 FB.changed("db-edit", db.id)
-            def fn_48():
+            def onclick_71():
+                return UI.saveToDisk(db.title.replace(regex(r"[^\w .-]+", "g"), "") + ".csv", FB.toCSV(db), "text/csv")
+            def onclick_72():
                 FB.writeFile(db.title.replace(regex(r"[^\w .-]+", "g"), "") + ".csv", FB.toCSV(db))
                 UI.toast("Saved in Files.")
-            return UI.menu(anchor, [{"label": "Add property", "icon": "plus", "onclick": lambda: addPropDialog(db)}, {"label": "Import rows from CSV", "icon": "upload", "onclick": lambda: importCsvRows(db)}, {"label": "Export calendar (.ics)", "icon": "calendar", "disabled": not db.props.some(lambda p: p.type == "date"), "onclick": lambda: exportIcs(db, view)}, {"label": "Publish a form or JSON address", "icon": "globe", "onclick": lambda: UI.publishDb(db)} if FB.cloud and FB.cloud.mode == "cloud" and not FB.cloud.readOnly() else {"sep": True}, {"label": "Show hidden properties", "icon": "eye", "disabled": not (view.hidden or []).length, "onclick": fn_47}, {"sep": True}, {"label": "Export as CSV", "icon": "download", "onclick": lambda: UI.saveToDisk(db.title.replace(regex(r"[^\w .-]+", "g"), "") + ".csv", FB.toCSV(db), "text/csv")}, {"label": "Save CSV in Files", "icon": "file", "onclick": fn_48}])
+            return UI.menu(anchor, [{"label": "Add property", "icon": "plus", "onclick": onclick_66}, {"label": "Import rows from CSV", "icon": "upload", "onclick": onclick_67}, {"label": "Export calendar (.ics)", "icon": "calendar", "disabled": not db.props.some(any_p_2), "onclick": onclick_68}, {"label": "Publish a form or JSON address", "icon": "globe", "onclick": onclick_69} if FB.cloud and FB.cloud.mode == "cloud" and not FB.cloud.readOnly() else {"sep": True}, {"label": "Show hidden properties", "icon": "eye", "disabled": not (view.hidden or []).length, "onclick": onclick_70}, {"sep": True}, {"label": "Export as CSV", "icon": "download", "onclick": onclick_71}, {"label": "Save CSV in Files", "icon": "file", "onclick": onclick_72}])
         draw()
         def subscribe_fn_k(k, info):
             if not wrap.isConnected:
@@ -1011,11 +1331,11 @@ def fn_root_7hhv(root):
                 # keep typing
                 pass
             if ["db-rows", "db-edit", "restore", "page-edit", "page-trash"].includes(k) and (info == dbId or k == "restore" or not info):
-                const a = document.activeElement
+                a = document.activeElement
                 if a and wrap.contains(a) and a.matches("input[type=text],input:not([type]),input[type=number],input[type=email]") and k == "db-rows":
                     return
                 draw()
         off = FB.subscribe(subscribe_fn_k)
         return wrap
-    UI.dbView = fn_dbid
+    UI.dbView = db_view
 fn_root_7hhv(window if typeof(window) != "undefined" else globalThis)

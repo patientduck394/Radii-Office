@@ -11,12 +11,12 @@ def fn_root_lrhf(root):
     ico = UI.ico
     E = FB.entities
     C = (FB.cloud := {"mode": "local", "user": None, "status": "local", "spaces": [], "wid": "", "role": "owner", "name": "", "personal": True, "members": {"people": [], "agents": []}, "presence": [], "activity": [], "unread": 0, "tab": Math.random().toString(36).slice(2, 10), "live": False})
-    own = new Map()
+    own = Map()
     # key -> recent JSON this device pushed (its own echoes must never be merged back into the text: that duplicated lines)
     meta = {"seq": 0, "items": {}}
     metaKey = ""
     wsKey = ""
-    base = new Map()
+    base = Map()
     pushT = 0
     pushing = False
     again = False
@@ -27,7 +27,8 @@ def fn_root_lrhf(root):
     pingT = 0
     retry = 0
     seenKey = ""
-    hashOf = lambda json: E.hash("null" if json == None else json)
+    def hashOf(json):
+        return E.hash("null" if json == None else json)
     def saveMeta():
         try:
             localStorage.setItem(metaKey, JSON.stringify(meta))
@@ -40,8 +41,10 @@ def fn_root_lrhf(root):
         except Exception as e:
             meta = {"seq": 0, "items": {}}
         meta.items = meta.items or {}
-    readOnly = lambda: C.role == "viewer" or C.role == "commenter"
-    pushBlocked = lambda: C.role == "viewer"
+    def readOnly():
+        return C.role == "viewer" or C.role == "commenter"
+    def pushBlocked():
+        return C.role == "viewer"
     # a commenter still syncs, but only comments (the server checks too)
     async def api(path, method, body):
         res = await fetch(path, {"method": method or "GET", "credentials": "same-origin", "headers": Object.assign({"x-requested-with": "flowbin"}, {"content-type": "application/json"} if body else {}), "body": JSON.stringify(body) if body else undefined})
@@ -53,13 +56,14 @@ def fn_root_lrhf(root):
             # not json
             pass
         if not res.ok:
-            const e = new Error(data.error or "Error " + res.status)
+            const e = Error(data.error or "Error " + res.status)
             e.status = res.status
             e.data = data
             raise e
         return data
     C.api = api
-    W = lambda p: "/api/w/" + C.wid + p
+    def W(p):
+        return "/api/w/" + C.wid + p
     # ---------- status pill ----------
     LABEL = {"synced": ["Synced", "check"], "saving": ["Saving...", "upload"], "offline": ["Offline: will sync later", "alert-triangle"], "conflict": ["Needs attention", "alert-triangle"], "error": ["Sync problem", "alert-triangle"], "toolarge": ["Too large to sync", "alert-triangle"], "local": ["Local only", "folder"], "viewonly": ["View only", "eye"]}
     def setStatus(s):
@@ -74,34 +78,34 @@ def fn_root_lrhf(root):
         if C.live and C.mode == "cloud":
             el.append(h("i", {"class": "livedot", "title": "Live: changes from other people and agents arrive instantly"}))
         el.title = "This workspace is kept in your Flowbin account and shared live. Click to sync now." if C.mode == "cloud" else "Your workspace is stored in this browser only."
-    def fn():
-        def fn_2():
+    def pill_2():
+        def onclick_2():
             if C.mode == "cloud":
                 C.syncNow(True)
             else:
                 UI.go("#/settings")
-        el = h("button", {"class": "syncpill", "onclick": fn_2})
+        el = h("button", {"class": "syncpill", "onclick": onclick_2})
         paintPill(el)
         return el
-    C.pill = fn
+    C.pill = pill_2
     # ---------- starting ----------
     async def probe():
         try:
-            const r = await fetch("/api/me", {"credentials": "same-origin", "headers": {"accept": "application/json"}})
+            r = await fetch("/api/me", {"credentials": "same-origin", "headers": {"accept": "application/json"}})
             if not (r.headers.get("content-type") or "").includes("json"):
                 return None
-            const d = await r.json()
+            d = await r.json()
             return d if d and d.cloud else None
         except Exception as e:
             return None
-    async def fn_3():
+    async def start_2():
         me = await probe()
         if not me:
             C.mode = "local"
             setStatus("local")
             return
         C.mode = "cloud"
-        qs = new URLSearchParams(location.search)
+        qs = URLSearchParams(location.search)
         joinCode = qs.get("join")
         user = me.user
         if not user:
@@ -111,7 +115,7 @@ def fn_root_lrhf(root):
         wid = qs.get("w") or ""
         if joinCode:
             try:
-                const r = await api("/api/join", "POST", {"code": joinCode})
+                r = await api("/api/join", "POST", {"code": joinCode})
                 wid = r.id
                 UI.toast("You joined the workspace.")
             except Exception as e:
@@ -124,19 +128,23 @@ def fn_root_lrhf(root):
                 C.user = None
                 return C.start()
             C.spaces = []
-        def fn_4():
+        def fn():
             try:
                 return localStorage.getItem("flowbin_last_u" + user.id)
             except Exception as e:
                 return ""
-        last = fn_4()
-        pick = C.spaces.find(lambda x: x.id == wid) or C.spaces.find(lambda x: x.id == last) or C.spaces[0]
+        last = fn()
+        def find_x(x):
+            return x.id == wid
+        def find_x_2(x):
+            return x.id == last
+        pick = C.spaces.find(find_x) or C.spaces.find(find_x_2) or C.spaces[0]
         if not pick:
             UI.toast("Could not find your workspace.", {"bad": True})
             C.mode = "local"
             return
         await openSpace(pick)
-    C.start = fn_3
+    C.start = start_2
     def seenKeyFor(u):
         seenKey = "flowbin_seen_u" + u.id
     async def openSpace(sp):
@@ -153,7 +161,7 @@ def fn_root_lrhf(root):
             pass
         FB.useStorageKey(wsKey)
         loadMeta()
-        base = new Map()
+        base = Map()
         have = not not localStorage.getItem(wsKey)
         res = None
         try:
@@ -169,7 +177,9 @@ def fn_root_lrhf(root):
                 except Exception as e2:
                     # fine
                     pass
-                const other = C.spaces.find(lambda x: x.id != sp.id)
+                def find_x_3(x):
+                    return x.id != sp.id
+                other = C.spaces.find(find_x_3)
                 if other:
                     return openSpace(other)
             setStatus("offline")
@@ -183,7 +193,9 @@ def fn_root_lrhf(root):
             C.name = res.name
             C.members = res.members
             if not wsObj:
-                wsObj = E.implode(res.entities.map(lambda x: {"key": x.key, "kind": x.kind, "data": x.data}))
+                def map_x(x):
+                    return {"key": x.key, "kind": x.kind, "data": x.data}
+                wsObj = E.implode(res.entities.map(map_x))
                 meta = {"seq": 0, "items": {}}
                 for x in res.entities:
                     meta.items[x.key] = {"v": x.version, "h": hashOf(None if x.data == None else E.stable(x.data))}
@@ -194,7 +206,7 @@ def fn_root_lrhf(root):
             meta.seq = res.seq
             if not res.entities.length and res.seq == 0 and not have:
                 # a brand new workspace: it starts with the welcome pages and tasks
-                const anon = localStorage.getItem("flowbin_workspace_v1") if C.personal else None
+                anon = localStorage.getItem("flowbin_workspace_v1") if C.personal else None
                 if anon:
                     try:
                         wsObj = JSON.parse(anon)
@@ -215,11 +227,11 @@ def fn_root_lrhf(root):
     def restoreBases(wsObj):
         local_ = E.explode(wsObj)
         for k, v in local_:
-            const m = meta.items[k]
+            m = meta.items[k]
             if m and hashOf(v.json) == m.h:
                 base.set(k, v.json)
     # called by app.js after the workspace is loaded
-    def fn_5():
+    def ready_2():
         wsReady = True
         if C.mode != "cloud":
             return
@@ -243,19 +255,19 @@ def fn_root_lrhf(root):
             schedule(300)
             pull()
         root.addEventListener("online", on_online)
-    C.ready = fn_5
+    C.ready = ready_2
     # ---------- reconciling: other people's items arrive, merged with what is changed here ----------
     def reconcile(ws, entities, quiet):
         local_ = E.explode(ws)
         changed = []
         touched = False
         for e in entities:
-            const key = e.key
-            const kind = e.kind
-            const theirs = None if e.data == None else E.stable(e.data)
-            const m = meta.items[key]
-            const lj = local_.get(key).json if local_.has(key) else None
-            const mine = hashOf(lj) != m.h and not (lj == None and m.h == hashOf(None)) if m else lj != None
+            key = e.key
+            kind = e.kind
+            theirs = None if e.data == None else E.stable(e.data)
+            m = meta.items[key]
+            lj = local_.get(key).json if local_.has(key) else None
+            mine = hashOf(lj) != m.h and not (lj == None and m.h == hashOf(None)) if m else lj != None
             # changed here since the last time it matched the server
             if m and m.v == e.version and not mine:
                 continue
@@ -270,9 +282,9 @@ def fn_root_lrhf(root):
                     E.applyOne(ws, key, kind, e.data)
                     changed.push({"key": key, "kind": kind, "deleted": e.data == None})
             else:
-                const baseJ = base.get(key)
-                const merged = E.mergeItem(kind, JSON.parse(baseJ) if baseJ else None, JSON.parse(lj) if lj else None, e.data)
-                const mj = None if merged == None else E.stable(merged)
+                baseJ = base.get(key)
+                merged = E.mergeItem(kind, JSON.parse(baseJ) if baseJ else None, JSON.parse(lj) if lj else None, e.data)
+                mj = None if merged == None else E.stable(merged)
                 if mj != lj:
                     E.applyOne(ws, key, kind, merged)
                     changed.push({"key": key, "kind": kind, "deleted": merged == None})
@@ -293,9 +305,9 @@ def fn_root_lrhf(root):
             announce(changed)
         return changed
     def announce(changed):
-        dbs = new Set()
+        dbs = Set()
         for c in changed:
-            const id = c.key.split(":")[1]
+            id = c.key.split(":")[1]
             if c.kind == "p":
                 if c.deleted:
                     FB.emit("page-delete", id)
@@ -330,13 +342,13 @@ def fn_root_lrhf(root):
                 ops.push({"key": key, "kind": key[0], "data": None, "base": m.v, "_h": hashOf(None), "_j": None})
         return ops
     # ---------- pushing and pulling ----------
-    def fn_6():
+    def dirty_2():
         if C.mode != "cloud" or not wsReady or pushBlocked():
             return
         if C.status != "conflict":
             setStatus("saving")
         schedule(600 if FB.actor else 1200)
-    C.dirty = fn_6
+    C.dirty = dirty_2
     def schedule(ms):
         clearTimeout(pushT)
         pushT = setTimeout(push, ms)
@@ -350,22 +362,28 @@ def fn_root_lrhf(root):
         again = False
         FB.flush()
         try:
-            cfor let round = 0; round < 5; round += 1:
-                const ops = pendingOps().filter(lambda o: C.role != "commenter" or regex(r"^c:", "").test(o.key))
+            for round in range(5):
+                def keep_o(o):
+                    return C.role != "commenter" or regex(r"^c:", "").test(o.key)
+                ops = pendingOps().filter(keep_o)
                 if not ops.length:
                     setStatus("synced")
                     break
-                const by = {"kind": "agent", "name": FB.actor.name} if FB.actor else undefined
+                by = {"kind": "agent", "name": FB.actor.name} if FB.actor else undefined
                 for o in ops:
                     if o._j != None:
-                        let s = own.get(o.key)
+                        s = own.get(o.key)
                         if not s:
-                            own.set(o.key, (s := new Set()))
+                            own.set(o.key, (s := Set()))
                         s.add(o._j)
                         if s.size > 12:
                             s.delete(s.values().next().value)
-                const r = await api(W("/push"), "POST", {"ops": ops.map(lambda o: {"key": o.key, "kind": o.kind, "data": o.data, "base": o.base}), "by": by})
-                const sent = new Map(ops.map(lambda o: [o.key, o]))
+                def map_o(o):
+                    return {"key": o.key, "kind": o.kind, "data": o.data, "base": o.base}
+                r = await api(W("/push"), "POST", {"ops": ops.map(map_o), "by": by})
+                def map_o_2(o):
+                    return [o.key, o]
+                sent = Map(ops.map(map_o_2))
                 for a in r.applied:
                     const o = sent.get(a.key)
                     meta.items[a.key] = {"v": a.version, "h": o._h}
@@ -399,31 +417,35 @@ def fn_root_lrhf(root):
             pushing = False
             if again:
                 schedule(300)
-    async def fn_7():
+    async def flush_now():
         if C.mode != "cloud":
             return
         clearTimeout(pushT)
         while pushing:
-            await new Promise(lambda r: setTimeout(r, 60))
+            def fn_r(r):
+                return setTimeout(r, 60)
+            await Promise(fn_r)
         await push()
-    C.flushNow = fn_7
-    async def fn_verbose(verbose):
+    C.flushNow = flush_now
+    async def sync_now(verbose):
         if C.mode != "cloud":
             return
         await C.flushNow()
         await pull()
         if verbose and C.status == "synced":
             UI.toast("Everything is up to date.")
-    C.syncNow = fn_verbose
+    C.syncNow = sync_now
     async def pull(reset):
         if C.mode != "cloud" or not C.user:
             return
         try:
-            const r = await api(W("/pull?since=" + (0 if reset else meta.seq)))
+            r = await api(W("/pull?since=" + (0 if reset else meta.seq)))
             if reset:
                 meta = {"seq": 0, "items": {}}
-                base = new Map()
-                const ws = E.implode(r.entities.map(lambda x: {"key": x.key, "kind": x.kind, "data": x.data}), {"chats": FB.ws().chats})
+                base = Map()
+                def map_x_2(x):
+                    return {"key": x.key, "kind": x.kind, "data": x.data}
+                ws = E.implode(r.entities.map(map_x_2), {"chats": FB.ws().chats})
                 for x in r.entities:
                     meta.items[x.key] = {"v": x.version, "h": hashOf(None if x.data == None else E.stable(x.data))}
                     if x.data != None:
@@ -456,9 +478,9 @@ def fn_root_lrhf(root):
         if C.mode != "cloud" or not C.user or sock and sock.readyState <= 1:
             return
         try:
-            const proto = "wss:" if location.protocol == "https:" else "ws:"
-            sock = new WebSocket(proto + "//" + location.host + W("/live?tab=" + C.tab))
-            def fn_8():
+            proto = "wss:" if location.protocol == "https:" else "ws:"
+            sock = WebSocket(proto + "//" + location.host + W("/live?tab=" + C.tab))
+            def onopen_2():
                 retry = 0
                 C.live = True
                 setStatus(C.status)
@@ -472,16 +494,16 @@ def fn_root_lrhf(root):
                         pass
                 pingT = setInterval(every_3, 25000)
                 pull()
-            sock.onopen = fn_8
-            def fn_ev(ev):
+            sock.onopen = onopen_2
+            def onmessage_2(ev):
                 let m
                 try:
                     m = JSON.parse(ev.data)
                 except Exception as e:
                     return
                 onLive(m)
-            sock.onmessage = fn_ev
-            def fn_9():
+            sock.onmessage = onmessage_2
+            def onclose_2():
                 C.live = False
                 clearInterval(pingT)
                 setStatus(C.status)
@@ -489,14 +511,14 @@ def fn_root_lrhf(root):
                     retry = Math.min(retry + 1, 6)
                     clearTimeout(sockT)
                     sockT = setTimeout(connect, 1000 * Math.pow(2, retry))
-            sock.onclose = fn_9
-            def fn_10():
+            sock.onclose = onclose_2
+            def onerror_2():
                 try:
                     sock.close()
                 except Exception as e:
                     # done
                     pass
-            sock.onerror = fn_10
+            sock.onerror = onerror_2
         except Exception as e:
             # no sockets: polling covers it
             pass
@@ -511,7 +533,9 @@ def fn_root_lrhf(root):
                 return
             if m.activity and m.activity.length:
                 for a in m.activity:
-                    C.activity = [a].concat(C.activity.filter(lambda x: x.id != a.id)).slice(0, 80)
+                    def keep_x(x):
+                        return x.id != a.id
+                    C.activity = [a].concat(C.activity.filter(keep_x)).slice(0, 80)
                     if not (m.by and m.by.id and String(m.by.id) == String(C.user.id) and m.by.kind == "user"):
                         C.unread += 1
                 FB.emit("activity")
@@ -529,33 +553,41 @@ def fn_root_lrhf(root):
         except Exception as e:
             # closing
             pass
-    def fn_id(id):
+    def set_page(id):
         if C.page == id:
             return
         C.page = id or None
         sendPresence()
-    C.setPage = fn_id
-    def fn_on(on):
+    C.setPage = set_page
+    def set_editing(on):
         if C.editing == (not not on):
             return
         C.editing = not not on
         sendPresence()
-    C.setEditing = fn_on
-    def fn_on_2(on):
+    C.setEditing = set_editing
+    def set_agent_busy(on):
         C.agentBusy = not not on
         sendPresence()
-    C.setAgentBusy = fn_on_2
-    C.others = lambda pageId: C.presence.filter(lambda p: String(p.id) != String(C.user and C.user.id) or p.tab != C.tab).filter(lambda p: String(p.id) != String(C.user and C.user.id) and (not pageId or p.page == pageId))
+    C.setAgentBusy = set_agent_busy
+    def others_2(pageId):
+        def keep_p(p):
+            return String(p.id) != String(C.user and C.user.id) or p.tab != C.tab
+        def keep_p_2(p):
+            return String(p.id) != String(C.user and C.user.id) and (not pageId or p.page == pageId)
+        return C.presence.filter(keep_p).filter(keep_p_2)
+    C.others = others_2
     async def loadActivity():
         try:
             C.activity = (await api(W("/activity?limit=60"))).activity
-            const seen = parseInt(localStorage.getItem(seenKey + C.wid) or "0", 10)
-            C.unread = C.activity.filter(lambda a: a.id > seen and not (a.actor_kind == "user" and a.actor_name == C.user.display)).length
+            seen = parseInt(localStorage.getItem(seenKey + C.wid) or "0", 10)
+            def keep_a(a):
+                return a.id > seen and not (a.actor_kind == "user" and a.actor_name == C.user.display)
+            C.unread = C.activity.filter(keep_a).length
             FB.emit("activity")
         except Exception as e:
             # later
             pass
-    def fn_11():
+    def mark_seen():
         top = C.activity[0]
         if top:
             try:
@@ -565,11 +597,13 @@ def fn_root_lrhf(root):
                 pass
         C.unread = 0
         FB.emit("activity")
-    C.markSeen = fn_11
+    C.markSeen = mark_seen
     C.readOnly = readOnly
-    C.canComment = lambda: C.role != "viewer"
+    def can_comment():
+        return C.role != "viewer"
+    C.canComment = can_comment
     # ---------- sign out and account actions ----------
-    async def fn_12():
+    async def sign_out():
         clearTimeout(pushT)
         try:
             await push()
@@ -586,7 +620,7 @@ def fn_root_lrhf(root):
             pass
         wipeDevice()
         location.href = location.pathname
-    C.signOut = fn_12
+    C.signOut = sign_out
     def wipeDevice():
         # a shared computer should not keep someone's workspaces or key
         FB.suppressSave = True
@@ -600,22 +634,26 @@ def fn_root_lrhf(root):
             # fine
             pass
     C.wipe = wipeDevice
-    def fn_id_2(id):
+    def switch_to(id):
         try:
             localStorage.setItem("flowbin_last_u" + C.user.id, id)
         except Exception as e:
             # fine
             pass
         location.href = location.pathname + "?w=" + id + location.hash
-    C.switchTo = fn_id_2
+    C.switchTo = switch_to
     # ---------- the sign-in screen ----------
     def gate(expired, joinCode):
         def fn_resolve(resolve):
-            document.querySelectorAll(".gate").forEach(lambda x: x.remove())
+            def each_x(x):
+                return x.remove()
+            document.querySelectorAll(".gate").forEach(each_x)
             mode = "up" if joinCode else "in"
             invEl = h("p", {"class": "ginv", "style": "display:none"})
             # filled in when the invite has been looked up (the form is never redrawn under the person's hands)
             if joinCode:
+                def then_r(r):
+                    return r.json()
                 def then_d(d):
                     if d.workspace:
                         invEl.textContent = ""
@@ -623,11 +661,13 @@ def fn_root_lrhf(root):
                         invEl.style.display = ""
                 def on_error():
                     pass
-                fetch("/api/invite/" + encodeURIComponent(joinCode)).then(lambda r: r.json()).then(then_d).catch(on_error)
+                fetch("/api/invite/" + encodeURIComponent(joinCode)).then(then_r).then(then_d).catch(on_error)
             root2 = h("div", {"class": "gate", "role": "dialog", "aria-modal": "true", "aria-label": "Sign in to Flowbin"})
             def finish(user):
                 root2.classList.add("out")
-                setTimeout(lambda: root2.remove(), 220)
+                def later_2():
+                    return root2.remove()
+                setTimeout(later_2, 220)
                 document.body.classList.remove("gated")
                 resolve(user)
             def draw():
@@ -641,23 +681,23 @@ def fn_root_lrhf(root):
                     submitBtn.disabled = b
                     submitBtn.textContent = "Please wait..." if b else ("Sign in" if mode == "in" else ("Create account" if mode == "up" else "Reset password"))
                 if mode == "in":
-                    def fn_13():
+                    def onclick_3():
                         mode = "rec"
                         draw()
-                    form.append(user, pw, h("button", {"class": "glink", "type": "button", "text": "Forgot your password?", "onclick": fn_13}))
+                    form.append(user, pw, h("button", {"class": "glink", "type": "button", "text": "Forgot your password?", "onclick": onclick_3}))
                 if mode == "up":
-                    const disp = h("input", {"class": "inp", "name": "display", "placeholder": "Display name (optional)", "aria-label": "Display name", "maxlength": 40})
-                    const pw2 = h("input", {"class": "inp", "type": "password", "autocomplete": "new-password", "placeholder": "Confirm password", "aria-label": "Confirm password", "maxlength": 200})
+                    disp = h("input", {"class": "inp", "name": "display", "placeholder": "Display name (optional)", "aria-label": "Display name", "maxlength": 40})
+                    pw2 = h("input", {"class": "inp", "type": "password", "autocomplete": "new-password", "placeholder": "Confirm password", "aria-label": "Confirm password", "maxlength": 200})
                     form.append(user, disp, pw, pw2, h("p", {"class": "gnote", "text": "Usernames use letters, numbers, dots, dashes and underscores. Passwords need at least 8 characters."}))
                     form._pw2 = pw2
                     form._disp = disp
                 if mode == "rec":
-                    const code = h("input", {"class": "inp", "placeholder": "Recovery code (XXXX-XXXX-XXXX-XXXX)", "aria-label": "Recovery code", "autocomplete": "off", "spellcheck": "false", "maxlength": 24})
+                    code = h("input", {"class": "inp", "placeholder": "Recovery code (XXXX-XXXX-XXXX-XXXX)", "aria-label": "Recovery code", "autocomplete": "off", "spellcheck": "false", "maxlength": 24})
                     pw.placeholder = "New password"
-                    def fn_14():
+                    def onclick_4():
                         mode = "in"
                         draw()
-                    form.append(user, code, pw, h("button", {"class": "glink", "type": "button", "text": "Back to sign in", "onclick": fn_14}))
+                    form.append(user, code, pw, h("button", {"class": "glink", "type": "button", "text": "Back to sign in", "onclick": onclick_4}))
                     form._code = code
                 form.append(err, submitBtn)
                 async def on_submit(e):
@@ -689,48 +729,54 @@ def fn_root_lrhf(root):
                         busy(False)
                 form.addEventListener("submit", on_submit)
                 def map_2([k, t]):
-                    def fn_16():
+                    def onclick_5():
                         mode = k
                         draw()
-                    return h("button", {"class": "gtab" + (" on" if mode == k or k == "in" and mode == "rec" else ""), "role": "tab", "type": "button", "onclick": fn_16, "text": t})
+                    return h("button", {"class": "gtab" + (" on" if mode == k or k == "in" and mode == "rec" else ""), "role": "tab", "type": "button", "onclick": onclick_5, "text": t})
                 tabs = h("div", {"class": "gtabs", "role": "tablist"}, [["in", "Sign in"], ["up", "Create account"]].map(map_2))
                 root2.append(h("div", {"class": "gside"}, h("div", {"class": "gbrand"}, h("img", {"src": "logo-white.svg", "alt": "", "width": 44, "height": 34}), h("b", {"text": "Flowbin"})), h("h1", {"text": "One workspace for documents, data and automation."}), h("p", {"text": "Sign in to open your workspace on any device. Pages, databases, tasks and workflows stay in sync, and the AI agent works inside them."}), h("ul", {}, h("li", {"text": "Your AI key stays on your device"}), h("li", {"text": "Passwords are stored as salted hashes"}), h("li", {"text": "Export a full backup at any time"}))), h("div", {"class": "gmain"}, h("div", {"class": "gcard"}, invEl, h("h2", {"text": "Reset your password" if mode == "rec" else ("Your session ended" if expired else ("Create your account" if mode == "up" else "Welcome back"))}), h("p", {"class": "muted sm", "text": "Enter your username, the recovery code you saved when you created the account, and a new password."}) if mode == "rec" else tabs, form, h("p", {"class": "gfoot"}, "Froggy, the Flowbin mascot, is licensed under CC0. ", h("a", {"href": "brand/", "text": "Brand kit"})))))
-                setTimeout(lambda: user.focus(), 30)
+                def later_3():
+                    return user.focus()
+                setTimeout(later_3, 30)
             def showRecovery(code, user, isReset):
                 root2.textContent = ""
                 saved = False
                 box = h("div", {"class": "recbox", "text": code})
-                def fn_e(e):
+                def onchange_2(e):
                     go.disabled = not e.target.checked
-                cb = h("input", {"type": "checkbox", "id": "recsaved", "onchange": fn_e})
-                go = h("button", {"class": "btn pri gbtn", "disabled": True, "text": "Continue to Flowbin", "onclick": lambda: finish(user)})
-                def fn_17():
+                cb = h("input", {"type": "checkbox", "id": "recsaved", "onchange": onchange_2})
+                def onclick_6():
+                    return finish(user)
+                go = h("button", {"class": "btn pri gbtn", "disabled": True, "text": "Continue to Flowbin", "onclick": onclick_6})
+                def onclick_7():
                     try:
                         navigator.clipboard.writeText(code)
                         UI.toast("Copied.")
                     except Exception as e:
                         # fine
                         pass
-                root2.append(h("div", {"class": "gmain solo"}, h("div", {"class": "gcard"}, h("h2", {"text": "Password changed" if isReset else "Account created"}), h("p", {"class": "muted", "text": "This is your recovery code. It is the only way to reset your password if you forget it, because Flowbin has no email address on file. Keep it somewhere safe. It is shown only once."}), box, h("div", {"class": "row gap wrap"}, h("button", {"class": "btn", "type": "button", "onclick": fn_17}, ico("copy"), "Copy"), h("button", {"class": "btn", "type": "button", "onclick": lambda: UI.download("flowbin-recovery-code.txt", "Flowbin recovery code for " + user.username + "\n\n" + code + "\n\nKeep this file private. Anyone with this code and your username can reset your password.\n")}, ico("download"), "Download")), h("label", {"class": "flab inline gcheck"}, cb, h("span", {"text": "I have saved my recovery code"})), go)))
+                def onclick_8():
+                    return UI.download("flowbin-recovery-code.txt", "Flowbin recovery code for " + user.username + "\n\n" + code + "\n\nKeep this file private. Anyone with this code and your username can reset your password.\n")
+                root2.append(h("div", {"class": "gmain solo"}, h("div", {"class": "gcard"}, h("h2", {"text": "Password changed" if isReset else "Account created"}), h("p", {"class": "muted", "text": "This is your recovery code. It is the only way to reset your password if you forget it, because Flowbin has no email address on file. Keep it somewhere safe. It is shown only once."}), box, h("div", {"class": "row gap wrap"}, h("button", {"class": "btn", "type": "button", "onclick": onclick_7}, ico("copy"), "Copy"), h("button", {"class": "btn", "type": "button", "onclick": onclick_8}, ico("download"), "Download")), h("label", {"class": "flab inline gcheck"}, cb, h("span", {"text": "I have saved my recovery code"})), go)))
             document.body.classList.add("gated")
             document.body.append(root2)
             draw()
-        return new Promise(fn_resolve)
+        return Promise(fn_resolve)
     C.reauth = relogin
-    async def fn_display(display):
+    async def rename_2(display):
         r = await api("/api/account", "PATCH", {"display": display})
         C.user = r.user
         return r.user
-    async def fn_current(current, next):
+    async def password_2(current, next):
         return api("/api/password", "POST", {"current": current, "new": next})
-    async def fn_password(password):
+    async def recovery_2(password):
         return (await api("/api/recovery", "POST", {"password": password})).recovery
-    async def fn_18():
+    async def sessions_2():
         return (await api("/api/sessions")).sessions
-    async def fn_19():
+    async def sign_out_others():
         return api("/api/signout-others", "POST")
-    async def fn_password_2(password):
+    async def remove_2(password):
         await api("/api/account", "DELETE", {"password": password})
         wipeDevice()
-    C.account = {"rename": fn_display, "password": fn_current, "recovery": fn_password, "sessions": fn_18, "signOutOthers": fn_19, "remove": fn_password_2}
+    C.account = {"rename": rename_2, "password": password_2, "recovery": recovery_2, "sessions": sessions_2, "signOutOthers": sign_out_others, "remove": remove_2}
 fn_root_lrhf(window if typeof(window) != "undefined" else globalThis)

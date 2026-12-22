@@ -16,7 +16,7 @@
     }
     return 1;
   }
-  function fn_e(e) {
+  function is_trans(e) {
     let f;
     if (!e) {
       return false;
@@ -36,7 +36,7 @@
     }
     return PL.gradStops ? PL.gradStops(f).some(any_s) : false;
   }
-  PL.isTrans = fn_e;
+  PL.isTrans = is_trans;
   function migrate(e) {
     let ls;
     if ((e.bgblur == null) && (!e.bgtint)) {
@@ -56,7 +56,7 @@
     delete e.bgtint;
     delete e.bgtinta;
   }
-  function fn_e_2(e) {
+  function bg_of(e) {
     let r;
     migrate(e);
     r = {blur: 0, tint: null, blurFx: null, tintFx: null};
@@ -76,8 +76,8 @@
     ((e.fxs || [])).forEach(each_f);
     return r;
   }
-  PL.bgOf = fn_e_2;
-  function fn_e_3(e, patch) {
+  PL.bgOf = bg_of;
+  function bg_set(e, patch) {
     let ls, bl, ti;
     function map_f(f) {
       return Object.assign({}, f);
@@ -116,8 +116,8 @@
     }
     return ls;
   }
-  PL.bgSet = fn_e_3;
-  function fn_e_4(e) {
+  PL.bgSet = bg_set;
+  function bg_on(e) {
     let g;
     if (((!e) || ((e.type !== "shape") && (e.type !== "image"))) || e.open) {
       return false;
@@ -125,11 +125,11 @@
     g = PL.bgOf(e);
     return (g.blur > 0) || ((!(!g.tint)) && (g.tint.o > 0));
   }
-  PL.bgOn = fn_e_4;
-  function fn_e_5(e) {
+  PL.bgOn = bg_on;
+  function bg_active(e) {
     return PL.bgOn(e) && PL.isTrans(e);
   }
-  PL.bgActive = fn_e_5;
+  PL.bgActive = bg_active;
   function tintCss(e) {
     let t, p, a;
     t = PL.bgOf(e).tint;
@@ -151,7 +151,7 @@
     r = Math.min((Array.isArray(e.radius) ? Math.max.apply(null, e.radius) : (e.radius || 0)), (e.w / 2), (e.h / 2));
     return (r > 0) ? (((((((((((((((((((((((((((((((((((((("M" + r) + " 0H") + ((e.w - r))) + "A") + r) + " ") + r) + " 0 0 1 ") + e.w) + " ") + r) + "V") + ((e.h - r))) + "A") + r) + " ") + r) + " 0 0 1 ") + ((e.w - r))) + " ") + e.h) + "H") + r) + "A") + r) + " ") + r) + " 0 0 1 0 ") + ((e.h - r))) + "V") + r) + "A") + r) + " ") + r) + " 0 0 1 ") + r) + " 0Z") : (((("M0 0H" + e.w) + "V") + e.h) + "H0Z");
   }
-  function fn_n(n, e) {
+  function bg_dom(n, e) {
     let inner, g, eo, t;
     if (!PL.bgActive(e)) {
       return;
@@ -172,8 +172,8 @@
     n.appendChild(g);
     n.appendChild(inner);
   }
-  PL.bgDom = fn_n;
-  function fn_ctx(ctx, e) {
+  PL.bgDom = bg_dom;
+  function bg_draw(ctx, e) {
     let cv, T0, sc, blur, snap, eo, t;
     if ((!PL.bgActive(e)) || (!ctx.getTransform)) {
       return;
@@ -214,5 +214,5 @@
     }
     ctx.restore();
   }
-  PL.bgDraw = fn_ctx;
+  PL.bgDraw = bg_draw;
 })();

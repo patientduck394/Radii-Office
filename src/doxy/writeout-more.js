@@ -41,9 +41,10 @@
   function dialog(title, body, buttons, opts) {
     return OS ? OS.dialog(title, body, buttons, opts) : Promise.resolve(null);
   }
-  function fn_k(k, d) {
+  function get_2(k, d) {
+    let v;
     try {
-      const v = localStorage.getItem(k);
+      v = localStorage.getItem(k);
       return (v === null) ? d : JSON.parse(v);
     } catch (__e3) {
       {
@@ -52,7 +53,7 @@
       }
     }
   }
-  function fn_k_2(k, v) {
+  function set_2(k, v) {
     try {
       localStorage.setItem(k, JSON.stringify(v));
     } catch (__e4) {
@@ -61,7 +62,7 @@
       }
     }
   }
-  store = {get: fn_k, set: fn_k_2};
+  store = {get: get_2, set: set_2};
   saved = null;
   function remember() {
     let s;
@@ -83,13 +84,14 @@
     return true;
   }
   function insertHTML(html) {
+    let s, r, t;
     restore();
     if ((!document.queryCommandSupported) || (!document.execCommand("insertHTML", false, html))) {
-      const s = window.getSelection();
+      s = window.getSelection();
       if (s.rangeCount) {
-        const r = s.getRangeAt(0);
+        r = s.getRangeAt(0);
         r.deleteContents();
-        const t = document.createElement("template");
+        t = document.createElement("template");
         t.innerHTML = html;
         r.insertNode(t.content);
       }
@@ -161,19 +163,19 @@
     remember();
     items = [{label: "Save selection as a Quick Part...", icon: "plus", run: saveQuickPart}];
     function each_p(p) {
-      function fn() {
+      function run_2() {
         insertHTML(p.html);
         toast("Quick Part added!");
       }
-      items.push({label: p.name, icon: "notes", run: fn});
+      items.push({label: p.name, icon: "notes", run: run_2});
     }
     parts().forEach(each_p);
     if (parts().length) {
       items.push({label: "Delete a Quick Part...", icon: "trash", run: deleteQuickPart});
     } else {
-      function fn_2() {
+      function run_3() {
       }
-      items.push({label: "Nothing saved yet! Select some text and save it", icon: "info", run: fn_2});
+      items.push({label: "Nothing saved yet! Select some text and save it", icon: "info", run: run_3});
     }
     return items;
   }
@@ -210,10 +212,10 @@
       return ((("<option value=\"" + i) + "\">") + esc(p.name)) + "</option>";
     }
     wrap.innerHTML = ("<label class=\"os-field\"><span>Quick Part</span><select class=\"os-dlg-input\">" + a.map(map_p).join("")) + "</select></label>";
-    function fn_b(b) {
+    function value_2(b) {
       return b.querySelector("select").value;
     }
-    v = await dialog("Delete a Quick Part", wrap, [{label: "Cancel", value: null}, {label: "Delete", danger: true, primary: true, value: fn_b}]);
+    v = await dialog("Delete a Quick Part", wrap, [{label: "Cancel", value: null}, {label: "Delete", danger: true, primary: true, value: value_2}]);
     if (v === null) {
       return;
     }
@@ -223,14 +225,14 @@
   }
   WORDS = "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum".split(" ");
   function lorem(paras) {
-    let i, out;
+    let i, out, sents, n, w;
     i = 0;
     out = [];
     for (let p = 0; p < paras; p += 1) {
-      const sents = [];
+      sents = [];
       for (let s = 0; s < (4 + (p % 3)); s += 1) {
-        const n = 8 + ((((p * 5) + (s * 3))) % 9);
-        const w = [];
+        n = 8 + ((((p * 5) + (s * 3))) % 9);
+        w = [];
         for (let k = 0; k < n; k += 1) {
           w.push(WORDS[(((i++)) % WORDS.length)]);
         }
@@ -244,10 +246,10 @@
   function loremMenu() {
     remember();
     function map_n(n) {
-      function fn_3() {
+      function run_4() {
         insertHTML(lorem(n));
       }
-      return {label: ((n + (((n === 1) ? " paragraph" : " paragraphs"))) + " of Lorem Ipsum"), icon: "lines", run: fn_3};
+      return {label: ((n + (((n === 1) ? " paragraph" : " paragraphs"))) + " of Lorem Ipsum"), icon: "lines", run: run_4};
     }
     return [1, 3, 5].map(map_n);
   }
@@ -268,30 +270,30 @@
     [].forEach.call(ed.querySelectorAll("p.wo-caption"), call_fn_p);
   }
   async function caption(kind) {
-    let r, target, wrap, text, id, html;
+    let r, target, c, wrap, text, id, html, t, top;
     r = remember();
     target = r ? blockOf(r.startContainer) : null;
     if (r && (r.startContainer.nodeType === 1)) {
-      const c = r.startContainer.childNodes[r.startOffset];
+      c = r.startContainer.childNodes[r.startOffset];
       if (c && /^(IMG|TABLE|FIGURE)$/.test(c.tagName)) {
         target = c;
       }
     }
     wrap = document.createElement("div");
     wrap.innerHTML = ((("<label class=\"os-field\"><span>" + kind) + " caption</span><input class=\"os-dlg-input\" spellcheck=\"false\" placeholder=\"What the ") + kind.toLowerCase()) + " shows\"></label>";
-    function fn_b_2(b) {
+    function value_3(b) {
       return b.querySelector("input").value.trim();
     }
-    text = await dialog("Insert Caption", wrap, [{label: "Cancel", value: null}, {label: "Add Caption", primary: true, value: fn_b_2}]);
+    text = await dialog("Insert Caption", wrap, [{label: "Cancel", value: null}, {label: "Add Caption", primary: true, value: value_3}]);
     if (text === null) {
       return;
     }
     id = "wo-cap-" + rid();
     html = ((((((((("<p class=\"wo-caption\" id=\"" + id) + "\" data-kind=\"") + kind) + "\" style=\"") + capStyle) + "\"><b class=\"wo-cap-n\">") + kind) + "</b>") + ((text ? ((": <span class=\"wo-cap-t\">" + esc(text)) + "</span>") : "<span class=\"wo-cap-t\"></span>"))) + "</p>";
     if (target && (target !== ed)) {
-      const t = document.createElement("template");
+      t = document.createElement("template");
       t.innerHTML = html;
-      const top = target.closest("table, figure") || target;
+      top = target.closest("table, figure") || target;
       top.parentNode.insertBefore(t.content, top.nextSibling);
     } else {
       insertHTML(html);
@@ -303,10 +305,10 @@
   function captionMenu() {
     remember();
     function map_k(k) {
-      function fn_4() {
+      function run_5() {
         caption(k);
       }
-      return {label: (k + " caption..."), icon: "tag", run: fn_4};
+      return {label: (k + " caption..."), icon: "tag", run: run_5};
     }
     return KINDS.map(map_k);
   }
@@ -331,13 +333,13 @@
     let items;
     remember();
     function map_k_2(k) {
-      function fn_5() {
+      function run_6() {
         insertHTML((((((("<div class=\"wo-tof\" data-kind=\"" + k) + "\"><p><b>") + k) + "s</b></p>") + tofHTML(k)) + "</div><p><br></p>"));
       }
-      return {label: (("Table of " + k) + "s"), icon: "lines", run: fn_5};
+      return {label: (("Table of " + k) + "s"), icon: "lines", run: run_6};
     }
     items = ["Figure", "Table"].map(map_k_2);
-    function fn_6() {
+    function run_7() {
       renumber();
       function call_fn_d(d) {
         let k;
@@ -348,7 +350,7 @@
       save();
       toast("Updated!");
     }
-    items.push({label: "Update Tables of Figures", icon: "reset", run: fn_6});
+    items.push({label: "Update Tables of Figures", icon: "reset", run: run_7});
     return items;
   }
   function sortLines(desc) {
@@ -368,8 +370,9 @@
       return ((l && (l !== ed)) && ed.contains(l)) ? l : null;
     }
     function edge(c, o, end) {
+      let k;
       if ((c.nodeType === 1) && c.childNodes.length) {
-        const k = c.childNodes[Math.max(0, Math.min((c.childNodes.length - 1), (end ? (o - 1) : o)))];
+        k = c.childNodes[Math.max(0, Math.min((c.childNodes.length - 1), (end ? (o - 1) : o)))];
         return k || c;
       }
       return c;
@@ -406,7 +409,7 @@
   acOn = store.get(AC_KEY, false) === true;
   FIXES = [[/(^|[^-])--$/, "$1—"], [/\.\.\.$/, "…"], [/\(c\)$/i, "©"], [/\(r\)$/i, "®"], [/\(tm\)$/i, "™"], [/(^|\s)->$/, "$1→"], [/(^|\s)<-$/, "$1←"], [/(^|\s)1\/2$/, "$1½"], [/(^|\s)1\/4$/, "$1¼"], [/(^|\s)3\/4$/, "$1¾"], [/(^|[\s(])i$/, "$1I"], [/(^|[\s(])i'(m|ll|ve|d)$/, "$1I'$2"]];
   function on_input(e) {
-    let s, node, off, el, lock, before;
+    let s, node, off, el, lock, before, m, fixed, r;
     if (((!acOn) || (e.inputType !== "insertText")) || (e.data !== " ")) {
       return;
     }
@@ -429,13 +432,13 @@
     }
     before = node.data.slice(0, (off - 1));
     for (let i = 0; i < FIXES.length; i += 1) {
-      const m = FIXES[i][0].exec(before);
+      m = FIXES[i][0].exec(before);
       if (!m) {
         continue;
       }
-      const fixed = before.replace(FIXES[i][0], FIXES[i][1]);
+      fixed = before.replace(FIXES[i][0], FIXES[i][1]);
       node.data = fixed + node.data.slice((off - 1));
-      const r = document.createRange();
+      r = document.createRange();
       r.setStart(node, (fixed.length + 1));
       r.collapse(true);
       s.removeAllRanges();
@@ -464,7 +467,7 @@
     return (hit && ed.contains(hit)) ? hit : null;
   }
   function toggleMark(sel, make) {
-    let KB, s, r, on, el;
+    let KB, s, r, on, tail, frag, last, el, z;
     KB = window.KdBlockEditor;
     if ((KB && KB.virtualRange) && KB.virtualRange()) {
       toast("Select text inside one line for this!");
@@ -480,7 +483,7 @@
     on = inMark(sel, r.startContainer);
     if (on) {
       if (r.collapsed) {
-        const tail = document.createTextNode(ZW);
+        tail = document.createTextNode(ZW);
         ours.add(tail);
         on.parentNode.insertBefore(tail, on.nextSibling);
         const nr = document.createRange();
@@ -489,11 +492,11 @@
         s.removeAllRanges();
         s.addRange(nr);
       } else {
-        const frag = document.createDocumentFragment();
+        frag = document.createDocumentFragment();
         while (on.firstChild) {
           frag.appendChild(on.firstChild);
         }
-        const last = frag.lastChild;
+        last = frag.lastChild;
         on.replaceWith(frag);
         if (last) {
           const rr = document.createRange();
@@ -507,7 +510,7 @@
     }
     el = make();
     if (r.collapsed) {
-      const z = document.createTextNode(ZW);
+      z = document.createTextNode(ZW);
       ours.add(z);
       el.appendChild(z);
       r.insertNode(el);
@@ -519,9 +522,9 @@
     } else {
       try {
         r.surroundContents(el);
-      } catch (__e5) {
+      } catch (__e7) {
         {
-          const e = __e5;
+          const e = __e7;
           el.appendChild(r.extractContents());
           r.insertNode(el);
         }
@@ -576,19 +579,19 @@
     }
     toggleMark(("." + def_.cls), toggle_mark_fn);
   }
-  function fn_7() {
+  function make_2() {
     return document.createElement("u");
   }
-  function fn_8() {
+  function make_3() {
     let e;
     e = document.createElement("u");
     e.className = "kd-wavy";
     return e;
   }
-  function fn_9() {
+  function make_4() {
     return document.createElement("s");
   }
-  DECO = {u: {sel: "u:not(.kd-wavy)", make: fn_7}, w: {sel: "u.kd-wavy", make: fn_8}, s: {sel: "s, strike, del", make: fn_9}};
+  DECO = {u: {sel: "u:not(.kd-wavy)", make: make_2}, w: {sel: "u.kd-wavy", make: make_3}, s: {sel: "s, strike, del", make: make_4}};
   function decorate(kind, color, toggle) {
     let d, sel, here;
     d = DECO[kind];
@@ -639,7 +642,7 @@
     return !(!(((s.rangeCount && ed.contains(s.anchorNode)) && inMark("code", s.anchorNode))));
   }
   async function tooltipDialog() {
-    let KN, sel, existing, cur, STY, wrap, v, s, r, span;
+    let KN, sel, existing, cur, STY, wrap, v, s, f, fresh, r, n, a, b, span;
     KN = window.KeydownNext;
     if ((!KN) || (!KN.tipSpan)) {
       toast("Tooltip Underline needs Keydown Next, and it did not load!");
@@ -700,7 +703,7 @@
     s = window.getSelection();
     if (existing && ed.contains(existing)) {
       if (v === "remove") {
-        const f = document.createDocumentFragment();
+        f = document.createDocumentFragment();
         while (existing.firstChild) {
           f.appendChild(existing.firstChild);
         }
@@ -708,7 +711,7 @@
         save();
         return;
       }
-      const fresh = KN.tipSpan(cur);
+      fresh = KN.tipSpan(cur);
       while (existing.firstChild) {
         fresh.appendChild(existing.firstChild);
       }
@@ -724,10 +727,10 @@
     }
     r = s.getRangeAt(0);
     if (r.collapsed) {
-      const n = r.startContainer;
+      n = r.startContainer;
       if (n.nodeType === 3) {
-        let a = r.startOffset;
-        let b = a;
+        a = r.startOffset;
+        b = a;
         while ((a > 0) && /\S/.test(n.data[(a - 1)])) {
           a -= 1;
         }
@@ -748,9 +751,9 @@
     span = KN.tipSpan(cur);
     try {
       r.surroundContents(span);
-    } catch (__e6) {
+    } catch (__e8) {
       {
-        const e = __e6;
+        const e = __e8;
         span.appendChild(r.extractContents());
         r.insertNode(span);
       }
@@ -823,7 +826,7 @@
     box = (b && b.closest) ? (b.closest("[contenteditable=\"true\"]") || b) : null;
     return (box && (box !== ed)) ? [box] : [];
   }
-  function fn_10() {
+  function fn() {
     let st;
     if (document.getElementById("wo-mm-css")) {
       return;
@@ -833,7 +836,7 @@
     st.textContent = ".os-dlg.mm-dlg{width:min(660px,94vw);max-width:none}";
     document.head.appendChild(st);
   }
-  fn_10();
+  fn();
   function applyMarks(bar, mark) {
     let KN, boxes;
     KN = window.KeydownNext;
@@ -858,7 +861,7 @@
     applyMarks((o || null), null);
   }
   async function marksDialog() {
-    let KN, boxes, st, first, wrap, v;
+    let KN, boxes, st, first, bm, mm, t, wrap, v;
     KN = window.KeydownNext;
     if (((!KN) || (!KN.BAR_COLORS)) || (!KN.setMark)) {
       toast("Margin marks need Keydown Next, and it did not load!");
@@ -868,15 +871,15 @@
     st = {bar: {on: true, color: "red", style: "solid", look: "flat", side: "left", size: "medium"}, mark: {on: false, kind: "star", color: "red", look: "gel", side: "left", size: "medium", pos: "top", text: ""}};
     first = boxes[0];
     if (first) {
-      const bm = first.querySelector(":scope > .kdx-barmark");
-      const mm = first.querySelector(":scope > .kdx-mkmark");
+      bm = first.querySelector(":scope > .kdx-barmark");
+      mm = first.querySelector(":scope > .kdx-mkmark");
       if (bm) {
         st.bar = Object.assign({on: true}, KN.parseBar(String(bm.getAttribute("data-kd-src")).replace(/^\{bar|\}$/g, "")));
       } else if (mm) {
         st.bar.on = false;
       }
       if (mm) {
-        const t = /^\{mark((?:\s+[#\w-]+)*)(?:\|([^{}\n]*))?\}$/.exec(String(mm.getAttribute("data-kd-src")));
+        t = /^\{mark((?:\s+[#\w-]+)*)(?:\|([^{}\n]*))?\}$/.exec(String(mm.getAttribute("data-kd-src")));
         if (t) {
           st.mark = Object.assign({on: true}, KN.parseMark(t[1], t[2]));
         }
@@ -985,8 +988,8 @@
       applyMarks(null, null);
     }
   }
-  function fn_11() {
+  function auto_correct() {
     return acOn;
   }
-  window.WriteoutMore = {marksDialog: marksDialog, applyMarks: applyMarks, setBar: setBar, emphasis: emphasis, emphasisActive: emphasisActive, chip: chip, chipInfo: chipInfo, chipActive: chipActive, code: code, codeActive: codeActive, decorate: decorate, decorateActive: decorateActive, tooltipDialog: tooltipDialog, symbols: symbols, quickPartsMenu: quickPartsMenu, saveQuickPart: saveQuickPart, loremMenu: loremMenu, lorem: lorem, captionMenu: captionMenu, tofMenu: tofMenu, sortLines: sortLines, script: script, autoCorrect: fn_11, setAutoCorrect: setAutoCorrect, remember: remember};
+  window.WriteoutMore = {marksDialog: marksDialog, applyMarks: applyMarks, setBar: setBar, emphasis: emphasis, emphasisActive: emphasisActive, chip: chip, chipInfo: chipInfo, chipActive: chipActive, code: code, codeActive: codeActive, decorate: decorate, decorateActive: decorateActive, tooltipDialog: tooltipDialog, symbols: symbols, quickPartsMenu: quickPartsMenu, saveQuickPart: saveQuickPart, loremMenu: loremMenu, lorem: lorem, captionMenu: captionMenu, tofMenu: tofMenu, sortLines: sortLines, script: script, autoCorrect: auto_correct, setAutoCorrect: setAutoCorrect, remember: remember};
 })();

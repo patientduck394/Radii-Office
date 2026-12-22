@@ -1,8 +1,7 @@
-# radix: js wrap
+# radix: js strict wrap
 # ========================================================
 # WRITEOUT SETTINGS — effects and restore options
 # ========================================================
-use strict
 # Floating background spheres on/off (persists writeout_hide_ambient)!
 AMBIENT_HIDE_KEY = "writeout_hide_ambient"
 def ambientHidden():
@@ -75,6 +74,6 @@ def on_domcontentloaded():
             renderRestoreToggle()
         sBtn.addEventListener("click", on_click)
 document.addEventListener("DOMContentLoaded", on_domcontentloaded)
-def fn():
+def refresh_2():
     pass
-window.WriteoutSettings = {"refresh": fn, "ambientHidden": ambientHidden, "setAmbientHidden": setAmbientHidden, "restoreDocs": restoreDocs, "setRestoreDocs": setRestoreDocs}
+window.WriteoutSettings = {"refresh": refresh_2, "ambientHidden": ambientHidden, "setAmbientHidden": setAmbientHidden, "restoreDocs": restoreDocs, "setRestoreDocs": setRestoreDocs}

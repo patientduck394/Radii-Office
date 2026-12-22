@@ -1,8 +1,7 @@
-# radix: js wrap
+# radix: js strict wrap
 # Writeout right-click menu: a menu in the layout's own colors for the page text. Cut, Copy and Paste, bold, italic and the other marks, links, "Copy as Keydown",
 # and Quick Highlights: small gel circles, one for each of your highlighters (Utensils tab), that paint their Keydown style on the selected words with the tool
 # animation. Hold Shift while you right-click to get the browser's own menu.
-use strict
 ed = document.getElementById("wysiwyg-canvas")
 if not ed:
     return
@@ -64,14 +63,14 @@ def after():
             autoSaveCanvasContent()
     except Exception as e:
         pass
-def fn_2():
+def cut_2():
     restore()
     document.execCommand("cut")
     after()
-def fn_3():
+def copy_2():
     restore()
     document.execCommand("copy")
-def fn_4():
+def paste_2():
     restore()
     if navigator.clipboard and navigator.clipboard.readText:
         def then_t(t):
@@ -83,16 +82,16 @@ def fn_4():
         navigator.clipboard.readText().then(then_t).catch(on_error)
     else:
         toast("Press " + MOD + "V to paste!")
-def fn_5():
+def plain_2():
     DO.paste()
-def fn_6():
+def all_2():
     ed.focus()
     document.execCommand("selectAll")
-def fn_7():
+def clear_2():
     restore()
     document.execCommand("removeFormat")
     after()
-def fn_8():
+def link_2():
     restore()
     r = saved.cloneRange() if saved else None
     if OS and OS.prompt:
@@ -110,7 +109,7 @@ def fn_8():
                 document.execCommand("createLink", False, v)
             after()
         OS.prompt("Link", "Web address", "https://", "Add link").then(then_v)
-def fn_9():
+def kd_2():
     s = window.getSelection()
     if not s.rangeCount or s.isCollapsed:
         return toast("Select some words first!")
@@ -126,7 +125,7 @@ def fn_9():
     def on_error_2():
         toast("The browser did not allow copying here!")
     (navigator.clipboard.writeText(t) if navigator.clipboard and navigator.clipboard.writeText else Promise.reject()).then(then_2).catch(on_error_2)
-def fn_10():
+def utensils_2():
     try:
         if OS and OS.showTab:
             OS.showTab("utensils")
@@ -138,13 +137,13 @@ def fn_10():
         if regex(r"Utensils", "").test(all[i].textContent):
             all[i].click()
             break
-DO = {"cut": fn_2, "copy": fn_3, "paste": fn_4, "plain": fn_5, "all": fn_6, "clear": fn_7, "link": fn_8, "kd": fn_9, "utensils": fn_10}
+DO = {"cut": cut_2, "copy": copy_2, "paste": paste_2, "plain": plain_2, "all": all_2, "clear": clear_2, "link": link_2, "kd": kd_2, "utensils": utensils_2}
 def mark(cmd):
-    def fn_11():
+    def fn_2():
         restore()
         document.execCommand(cmd)
         after()
-    return fn_11
+    return fn_2
 # which circle a highlighter gets, from the class of its Keydown style
 KINDS = [[regex(r"gel-pop-chip", ""), "pop"], [regex(r"gel-drop-chip|gel-dewdrop", ""), "drop"], [regex(r"gel-split-chip", ""), "split"], [regex(r"gel-rim-chip", ""), "rim"], [regex(r"gel-aerobubble", ""), "orb"], [regex(r"gel-aerotoast|gel-enamel", ""), "toast"], [regex(r"gel-amcircle", ""), "circled"], [regex(r"gel-aeromark", ""), "mark"], [regex(r"gel-jwobble|gel-ring-chip", ""), "wobble"], [regex(r"mkt-cp|gel-obsidian|gel-ember|gel-visor", ""), "dark"], [regex(r"gel-aqua", ""), "aqua"], [regex(r"gel-tide", ""), "tide"], [regex(r"gel-well", ""), "well"], [regex(r"gel-glint|gel-pane|gel-chrome", ""), "glint"], [regex(r"gel-backlit", ""), "backlit"], [regex(r"gel-prism", ""), "prism"], [regex(r"gel-aero-chip|gel-gem|gel-syrup|gel-slide|gel-gleam|gel-glassbar|gel-glimmer", ""), "aero"], [regex(r"gel-crescent|gel-cabochon|gel-pearl|gel-sunray", ""), "orb"], [regex(r"gel-visor|gel-neon|gel-lumen", ""), "dark"], [regex(r"gel-peppermint|gel-facet", ""), "aero"], [regex(r"an-hl", ""), "select"], [regex(r"gel-bubble|gel-chip-", ""), "bubble"]]
 def circleKind(h):
@@ -250,19 +249,19 @@ def open(x, y):
     r = m.getBoundingClientRect()
     m.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + "px"
     m.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + "px"
-    def fn_e(e):
+    def _out_2(e):
         if not m.contains(e.target):
             close()
-    m._out = fn_e
-    def fn_e_2(e):
+    m._out = _out_2
+    def _esc_2(e):
         if e.key == "Escape":
             e.stopPropagation()
             close()
-    m._esc = fn_e_2
-    def fn_e_3(e):
+    m._esc = _esc_2
+    def _sc_2(e):
         if not m.contains(e.target):
             close()
-    m._sc = fn_e_3
+    m._sc = _sc_2
     document.addEventListener("mousedown", m._out, True)
     document.addEventListener("keydown", m._esc, True)
     window.addEventListener("scroll", m._sc, True)

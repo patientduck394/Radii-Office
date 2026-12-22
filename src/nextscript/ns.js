@@ -7,7 +7,7 @@ function fn_root_cybw(root) {
   BOUND = {input: 1, textarea: 1, checkbox: 1, slider: 1, select: 1};
   function fn_line(line, msg) {
     let e;
-    e = new Error(msg);
+    e = Error(msg);
     e.line = line;
     throw e;
   }
@@ -188,7 +188,7 @@ function fn_root_cybw(root) {
       var handlers = 0;
       function fn_ind(ind, text, line) {
         function each_t(t, k) {
-          py.push((((k ? "" : new Array((ind + 1)).join("    "))) + t));
+          py.push((((k ? "" : Array((ind + 1)).join("    "))) + t));
           map.push((line + k));
         }
         String(text).split("\n").forEach(each_t);

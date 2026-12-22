@@ -1,8 +1,7 @@
-# radix: js wrap
+# radix: js strict wrap
 # Radii Plugins: plugins that extend Writeout, Flowbin and Pally. One small core shared by the three apps; each app plugs in its own "host" (what a plugin may touch).
 # A plugin is a piece of JavaScript. It runs inside the page, so it can do anything the app can do: only install plugins you trust! Plugins are kept in this
 # browser (localStorage), can be turned on and off, and are removed cleanly (their commands, styles and listeners go away). Uncopyright.
-use strict
 R = (window.RadiiPlugins := window.RadiiPlugins or {})
 apps = {}
 MAX = 200 * 1024
@@ -83,54 +82,54 @@ def toast(app, msg):
 # the object a plugin receives (api): the same for every app, plus what the app's host adds under api.<app>
 def makeApi(a, p):
     scope = p.id
-    def fn_m(m):
+    def toast_2(m):
         toast(a.name, String(m))
-    def fn_c(c):
+    def command_2(c):
         # a command shows in the app's Plugins menu: api.command({ id, label, hint, run })
         if not c or not c.label or typeof(c.run) != "function":
-            raise new Error("A command needs a label and a run function")
+            raise Error("A command needs a label and a run function")
         cid = scope + ":" + (c.id or c.label)
         a.cmds.set(cid, {"id": cid, "plugin": p.name, "label": String(c.label), "hint": String(c.hint) if c.hint else "", "run": c.run, "key": c.key or ""})
         p._cmds.push(cid)
         a.changed()
         return cid
-    def fn_ev(ev, fn):
+    def on_2(ev, fn):
         if typeof(fn) != "function":
             return
         (a.handlers[ev] := a.handlers[ev] or []).push({"plugin": p.id, "fn": fn})
-    def fn_css(css):
+    def style_2(css):
         s = document.createElement("style")
         s.setAttribute("data-plugin", p.id)
         s.textContent = String(css or "")
         document.head.appendChild(s)
         p._els.push(s)
         return s
-    def fn_fn(fn):
+    def on_unload(fn):
         if typeof(fn) == "function":
             p._off.push(fn)
-    def fn_k(k, d):
+    def get_2(k, d):
         try:
             var v = localStorage.getItem("radii_pl_" + a.name + "_" + p.id + "_" + k)
             return d if v == None else JSON.parse(v)
         except Exception as e:
             return d
-    def fn_k_2(k, v):
+    def set_2(k, v):
         try:
             localStorage.setItem("radii_pl_" + a.name + "_" + p.id + "_" + k, JSON.stringify(v))
         except Exception as e:
             # full
             pass
-    def fn_k_3(k):
+    def remove_2(k):
         try:
             localStorage.removeItem("radii_pl_" + a.name + "_" + p.id + "_" + k)
         except Exception as e:
             # none
             pass
-    def fn_open(open, close, css):
+    def keydown_style_2(open, close, css):
         # a Keydown style made from CSS, known in every document of the app:  api.keydownStyle('[[', ']]', 'background:#ff4400; &::before{content:"★ "}')  or just a name: api.keydownStyle('hot', css) makes {hot}text{/hot}
         KN = window.KeydownNext
         if not KN or not KN.defineStyle:
-            raise new Error("Keydown styles need Keydown Next, and this app does not have it")
+            raise Error("Keydown styles need Keydown Next, and this app does not have it")
         if css == undefined:
             css = close
             close = None
@@ -149,16 +148,16 @@ def makeApi(a, p):
                 pass
         p._off.push(push_fn)
         return open
-    def fn_text(text, css):
+    def keydown_css_2(text, css):
         # the inline form that carries its CSS:  [text]{css='...'}
         return "[" + String(text) + "]{css=\"" + String(css).replace(regex(r'"', "g"), "'").replace(regex(r"\n", "g"), " ") + "\"}"
-    def fn_title(title, body, buttons):
+    def dialog_2(title, body, buttons):
         return dialog(title, body, buttons)
-    def fn_q(q, d):
+    def prompt_2(q, d):
         return window.prompt(q, "" if d == None else d)
-    def fn_q_2(q):
+    def confirm_2(q):
         return window.confirm(q)
-    api = {"app": a.name, "id": p.id, "name": p.name, "toast": fn_m, "command": fn_c, "on": fn_ev, "style": fn_css, "onUnload": fn_fn, "storage": {"get": fn_k, "set": fn_k_2, "remove": fn_k_3}, "keydownStyle": fn_open, "keydownCss": fn_text, "dialog": fn_title, "prompt": fn_q, "confirm": fn_q_2}
+    api = {"app": a.name, "id": p.id, "name": p.name, "toast": toast_2, "command": command_2, "on": on_2, "style": style_2, "onUnload": on_unload, "storage": {"get": get_2, "set": set_2, "remove": remove_2}, "keydownStyle": keydown_style_2, "keydownCss": keydown_css_2, "dialog": dialog_2, "prompt": prompt_2, "confirm": confirm_2}
     if a.host and a.host.api:
         var extra = a.host.api(api, p) or {}
         def each_k(k):
@@ -170,15 +169,15 @@ def scriptGlobals(a, p, api):
     g = {}
     g.app = a.name
     g.plugin_name = p.name
-    def fn_m_2(m):
+    def toast_3(m):
         api.toast("" if m == None else String(m))
         return None
-    g.toast = fn_m_2
-    def fn_label(label, fn, o):
+    g.toast = toast_3
+    def command_3(label, fn, o):
         def fn_f(f, opts):
-            def fn_2():
+            def run_2():
                 return f()
-            api.command({"label": String(label), "hint": String(opts.hint) if opts and opts.hint else "", "run": fn_2})
+            api.command({"label": String(label), "hint": String(opts.hint) if opts and opts.hint else "", "run": run_2})
             return f
         reg = fn_f
         if typeof(fn) != "function":
@@ -188,8 +187,8 @@ def scriptGlobals(a, p, api):
         # used as a decorator: @command("Label")
         reg(fn, o)
         return None
-    g.command = fn_label
-    def fn_ev_2(ev, fn):
+    g.command = command_3
+    def on_3(ev, fn):
         def fn_f_3(f):
             def on_fn(d):
                 f(d)
@@ -200,54 +199,54 @@ def scriptGlobals(a, p, api):
             return reg
         reg(fn)
         return None
-    g.on = fn_ev_2
-    def fn_css_2(css):
+    g.on = on_3
+    def style_3(css):
         api.style(css)
         return None
-    g.style = fn_css_2
+    g.style = style_3
     # Keydown styles from CSS:  keydown_style("hot", "background:#ff4400; color:#fff; &::before{content:'★ '}")  then {hot}text{/hot} works in every document.
     # keydown_style("[[", "]]", css) picks your own markers. keydown_css("text", css) gives the text  [text]{css="..."}  that carries its own CSS.
-    def fn_a1(a1, a2, a3):
+    def keydown_style_3(a1, a2, a3):
         return api.keydownStyle(a1, a2) if a3 == undefined else api.keydownStyle(a1, a2, a3)
-    g.keydown_style = fn_a1
-    def fn_open_2(open):
+    g.keydown_style = keydown_style_3
+    def keydown_unstyle_2(open):
         KN = window.KeydownNext
         if KN and KN.removeStyle:
             KN.removeStyle(String(open))
         return None
-    g.keydown_unstyle = fn_open_2
-    def fn_text_2(text, css):
+    g.keydown_unstyle = keydown_unstyle_2
+    def keydown_css_3(text, css):
         return api.keydownCss(text, css)
-    g.keydown_css = fn_text_2
-    def fn_k_4(k, d):
+    g.keydown_css = keydown_css_3
+    def storage_get_2(k, d):
         v = api.storage.get(String(k), None if d == undefined else d)
         return v
-    g.storage_get = fn_k_4
-    def fn_k_5(k, v):
+    g.storage_get = storage_get_2
+    def storage_set_2(k, v):
         api.storage.set(String(k), v)
         return None
-    g.storage_set = fn_k_5
-    def fn_k_6(k):
+    g.storage_set = storage_set_2
+    def storage_remove_2(k):
         api.storage.remove(String(k))
         return None
-    g.storage_remove = fn_k_6
-    def fn_q_3(q, d):
+    g.storage_remove = storage_remove_2
+    def ask_2(q, d):
         v = window.prompt(String(q), "" if d == None else String(d))
         return None if v is null else v
-    g.ask = fn_q_3
-    def fn_q_4(q):
+    g.ask = ask_2
+    def confirm_3(q):
         return window.confirm(String(q))
-    g.confirm = fn_q_4
-    def fn_title_2(title, text):
+    g.confirm = confirm_3
+    def dialog_3(title, text):
         dialog(String(title), "<div style=\"white-space:pre-wrap\">" + esc(String("" if text == None else text)) + "</div>", [{"label": "OK", "primary": True}])
         return None
-    g.dialog = fn_title_2
-    def fn_3():
-        return new Date().toISOString().slice(0, 10)
-    g.today = fn_3
-    def fn_4():
-        return new Date().toISOString().slice(0, 19).replace("T", " ")
-    g.now = fn_4
+    g.dialog = dialog_3
+    def today_2():
+        return Date().toISOString().slice(0, 10)
+    g.today = today_2
+    def now_2():
+        return Date().toISOString().slice(0, 19).replace("T", " ")
+    g.now = now_2
     if a.host and a.host.script:
         var extra = a.host.script(api, p) or {}
         def each_k_2(k):
@@ -266,23 +265,23 @@ def run(a, p):
             var h = readHelping(p.code)
             # every PluginScript plugin says which app it helps, like:  helping Writeout
             if h.problem:
-                raise new Error(h.problem)
+                raise Error(h.problem)
             if h.apps.indexOf(a.name) < 0:
                 p.error = "This plugin helps " + h.names.join(" and ") + ", so it stays off in " + a.name.charAt(0).toUpperCase() + a.name.slice(1) + "."
                 p.running = False
                 p.skipped = True
                 return
             p.skipped = False
-            def fn_s_3(s):
+            def print_2(s):
                 try:
                     console.log("[" + p.name + "] " + s)
                 except Exception as e:
                     # none
                     pass
-            PluginScript.run(h.code, scriptGlobals(a, p, api), {"print": fn_s_3})
+            PluginScript.run(h.code, scriptGlobals(a, p, api), {"print": print_2})
         else:
             p.lang = "JavaScript"
-            new Function("api", "Radii", "\"use strict\";\n" + p.code + "\n//# sourceURL=radii-plugin-" + p.id + ".js")(api, api)
+            Function("api", "Radii", "\"use strict\";\n" + p.code + "\n//# sourceURL=radii-plugin-" + p.id + ".js")(api, api)
         p.running = True
     except Exception as e:
         p.error = String(e) if e and e.ps else e and e.message or String(e)
@@ -314,8 +313,8 @@ def unload(a, p):
     p.running = False
     a.changed()
 # ---------- the public side ----------
-def fn_name(name, host):
-    def fn_5():
+def init_2(name, host):
+    def changed_2():
         def each_f_2(f):
             try:
                 f()
@@ -323,24 +322,24 @@ def fn_name(name, host):
                 # ignore
                 pass
         a.listeners.forEach(each_f_2)
-    a = (apps[name] := {"name": name, "host": host or {}, "list": load(name), "cmds": new Map(), "handlers": {}, "listeners": [], "changed": fn_5})
+    a = (apps[name] := {"name": name, "host": host or {}, "list": load(name), "cmds": Map(), "handlers": {}, "listeners": [], "changed": changed_2})
     def each_p(p):
         if p.enabled != False:
             run(a, p)
     a.list.forEach(each_p)
     return R
-R.init = fn_name
-def fn_app_4(app):
+R.init = init_2
+def list_2(app):
     return apps[app].list if apps[app] else []
-R.list = fn_app_4
-def fn_app_5(app):
+R.list = list_2
+def commands_2(app):
     return Array.from(apps[app].cmds.values()) if apps[app] else []
-R.commands = fn_app_5
-def fn_app_6(app, fn):
+R.commands = commands_2
+def on_change(app, fn):
     if apps[app]:
         apps[app].listeners.push(fn)
-R.onChange = fn_app_6
-def fn_app_7(app, ev, data):
+R.onChange = on_change
+def emit_2(app, ev, data):
     a = apps[app]
     if not a or not a.handlers[ev]:
         return
@@ -350,16 +349,16 @@ def fn_app_7(app, ev, data):
         except Exception as e:
             toast(app, "A plugin failed on " + ev + ": " + (e and e.message or e))
     a.handlers[ev].slice().forEach(each_h)
-R.emit = fn_app_7
-def fn_app_8(app, code, fallbackName):
+R.emit = emit_2
+def install_2(app, code, fallbackName):
     a = apps[app]
     if not a:
-        raise new Error("Plugins are not ready yet")
+        raise Error("Plugins are not ready yet")
     code = String(code or "")
     if code.trim().length < 5:
-        raise new Error("That plugin is empty")
+        raise Error("That plugin is empty")
     if code.length > MAX:
-        raise new Error("That plugin is too big (up to 200 KB)")
+        raise Error("That plugin is too big (up to 200 KB)")
     meta = readMeta(code)
     name = (meta.name or fallbackName or "Plugin").slice(0, 60)
     id = name.toLowerCase().replace(regex(r"[^a-z0-9]+", "g"), "-").replace(regex(r"^-|-$", "g"), "").slice(0, 30) + "-" + hash(name)
@@ -377,8 +376,8 @@ def fn_app_8(app, code, fallbackName):
     run(a, p)
     a.changed()
     return p
-R.install = fn_app_8
-def fn_app_9(app, id, on):
+R.install = install_2
+def set_enabled(app, id, on):
     def keep_x(x):
         return x.id == id
     a = apps[app]
@@ -392,8 +391,8 @@ def fn_app_9(app, id, on):
         unload(a, p)
     save(app)
     a.changed()
-R.setEnabled = fn_app_9
-def fn_app_10(app, id):
+R.setEnabled = set_enabled
+def remove_3(app, id):
     def keep_x_2(x):
         return x.id == id
     a = apps[app]
@@ -406,8 +405,8 @@ def fn_app_10(app, id):
     a.list = a.list.filter(keep_x_3)
     save(app)
     a.changed()
-R.remove = fn_app_10
-def fn_app_11(app, id):
+R.remove = remove_3
+def run_command(app, id):
     c = apps[app] and apps[app].cmds.get(id)
     if not c:
         return
@@ -419,14 +418,14 @@ def fn_app_11(app, id):
             r.catch(on_error)
     except Exception as e:
         toast(app, "The command failed: " + (String(e) if e and e.ps else e and e.message or e))
-R.runCommand = fn_app_11
+R.runCommand = run_command
 # ---------- syntax highlighting (own tokenizer: PluginScript and JavaScript) ----------
 PY_KW = "helping def return if elif else while for in break continue pass and or not is lambda try except finally raise global import from as del"
 JS_KW = "function var let const return if else for while do break continue new this typeof instanceof try catch finally throw switch case default in of class extends async await"
 PY_BI = "print len range str int float bool list dict sum min max abs round sorted reversed enumerate zip map filter any all type isinstance sqrt sin cos tan floor ceil pi random randint choice shuffle clamp ask confirm toast command on dialog storage_get storage_set storage_remove today now style Exception keydown_style keydown_unstyle keydown_css"
-def fn_s_4(s):
-    return new RegExp("^(?:" + s.split(" ").join("|") + ")$")
-wordRe = fn_s_4
+def fn_s_3(s):
+    return RegExp("^(?:" + s.split(" ").join("|") + ")$")
+wordRe = fn_s_3
 RE_PYKW = wordRe(PY_KW)
 RE_JSKW = wordRe(JS_KW)
 RE_PYBI = wordRe(PY_BI)
@@ -553,9 +552,9 @@ def dialog(title, body, buttons, opts):
         done = fn_v
         onKey = fn_e
         head.innerHTML = "<div class=\"rpl-grow\"><h2>" + esc(title) + "</h2></div>"
-        def fn_6():
+        def onclick_2():
             done(undefined)
-        x.onclick = fn_6
+        x.onclick = onclick_2
         head.appendChild(x)
         if typeof(body) == "string":
             bd.innerHTML = body
@@ -563,9 +562,9 @@ def dialog(title, body, buttons, opts):
             bd.appendChild(body)
         def each_b(b):
             n = mk("button", "rpl-btn" + (" pri" if b.primary else ""), esc(b.label))
-            def fn_7():
+            def onclick_3():
                 done(b.label if b.value == undefined else b.value)
-            n.onclick = fn_7
+            n.onclick = onclick_3
             ft.appendChild(n)
         (buttons or []).forEach(each_b)
         win.appendChild(head)
@@ -579,7 +578,7 @@ def dialog(title, body, buttons, opts):
         back.addEventListener("mousedown", on_mousedown)
         document.addEventListener("keydown", onKey, True)
         document.body.appendChild(back)
-    return new Promise(fn_resolve)
+    return Promise(fn_resolve)
 R.dialog = dialog
 # a read-only, highlighted view of some code, with line numbers and a Copy button
 def codeView(title, code, lang):
@@ -601,13 +600,13 @@ def codeView(title, code, lang):
     box.appendChild(pre)
     wrap.appendChild(box)
     copy = mk("button", "rpl-btn", ICON.copy + "Copy code")
-    def fn_8():
+    def onclick_4():
         def then_2():
             copy.innerHTML = ICON.check + "Copied!"
         def then_3():
             copy.textContent = "Press Ctrl+C"
         (navigator.clipboard.writeText(code) if navigator.clipboard else Promise.reject()).then(then_2, then_3)
-    copy.onclick = fn_8
+    copy.onclick = onclick_4
     d = dialog(title, wrap, [])
     wins = document.querySelectorAll(".rpl-win.sm")
     w = wins[wins.length - 1]
@@ -619,7 +618,7 @@ def codeView(title, code, lang):
         ft.appendChild(copy)
         w.appendChild(ft)
     return d
-def fn_app_12(app):
+def open_manager(app):
     a = apps[app]
     if not a:
         return
@@ -633,14 +632,14 @@ def fn_app_12(app):
     head = mk("div", "rpl-head")
     tabs = mk("div", "rpl-tabs")
     body = mk("div", "rpl-body")
-    def fn_9():
+    def fn_2():
         back.remove()
         document.removeEventListener("keydown", onKey, True)
     def fn_e_2(e):
         if e.key == "Escape" and not document.querySelector(".rpl-back ~ .rpl-back"):
             e.stopPropagation()
             done()
-    done = fn_9
+    done = fn_2
     onKey = fn_e_2
     x = mk("button", "rpl-x", ICON.x)
     x.onclick = done
@@ -655,19 +654,19 @@ def fn_app_12(app):
             done()
     back.addEventListener("mousedown", on_mousedown_2)
     document.addEventListener("keydown", onKey, True)
-    def fn_m_3(m):
+    def fn_m(m):
         t = mk("div", "rpl-toast", esc(m))
         win.appendChild(t)
         def later():
             t.remove()
         setTimeout(later, 2200)
-    flash = fn_m_3
-    def fn_name_2(name):
+    flash = fn_m
+    def fn_name(name):
         return confirm("Install \"" + name + "\"?\n\nA plugin can do anything this app can do. Only install plugins you trust!")
-    trust = fn_name_2
-    def fn_10():
+    trust = fn_name
+    def fn_3():
         return mk("div", "rpl-warn", "<span>⚠</span><span>A plugin is code that runs inside " + esc(appName) + ". It can read and change everything you can. <b>Only install plugins you trust!</b></span>")
-    warn = fn_10
+    warn = fn_3
     def pluginCard(p):
         def keep_x_4(x):
             return x.plugin == p.name
@@ -680,21 +679,21 @@ def fn_app_12(app):
         c.appendChild(t)
         sw = mk("label", "rpl-sw", "<input type=\"checkbox\"" + (" checked" if p.enabled != False else "") + "><i></i>")
         sw.title = "Turn on or off"
-        def fn_11():
+        def onchange_2():
             R.setEnabled(app, p.id, sw.firstChild.checked)
             draw()
-        sw.firstChild.onchange = fn_11
+        sw.firstChild.onchange = onchange_2
         vw = mk("button", "rpl-btn ic", ICON.code + "<span>Code</span>")
-        def fn_12():
+        def onclick_5():
             codeView(p.name, p.code, p.lang or langOf(p.code))
-        vw.onclick = fn_12
+        vw.onclick = onclick_5
         rm = mk("button", "rpl-btn dng ic", ICON.trash)
         rm.title = "Remove"
-        def fn_13():
+        def onclick_6():
             if confirm("Remove the plugin " + p.name + "?"):
                 R.remove(app, p.id)
                 draw()
-        rm.onclick = fn_13
+        rm.onclick = onclick_6
         act.appendChild(vw)
         act.appendChild(rm)
         act.appendChild(sw)
@@ -722,18 +721,18 @@ def fn_app_12(app):
         act = mk("div", "rpl-act")
         vw = mk("button", "rpl-btn ic", ICON.code + "<span>Code</span>")
         add = mk("button", "rpl-btn" + ("" if have else " pri"), ICON.check + "Added" if have else ICON.plus + "Add")
-        def fn_14():
+        def onclick_7():
             codeView(e.name, e.code, lang)
-        vw.onclick = fn_14
+        vw.onclick = onclick_7
         add.disabled = have
-        def fn_15():
+        def onclick_8():
             try:
                 R.install(app, e.code, e.name)
                 flash(e.name + " added!")
                 draw()
             except Exception as er:
                 alert(er.message)
-        add.onclick = fn_15
+        add.onclick = onclick_8
         act.appendChild(vw)
         act.appendChild(add)
         c.appendChild(act)
@@ -753,7 +752,7 @@ def fn_app_12(app):
         ta.spellcheck = False
         ta.setAttribute("wrap", "off")
         ta.placeholder = "# ==Plugin==\n# @name My plugin\n# @description What it does\n# @version 1.0\n# @license = Unlicense\n# ==/Plugin==\n\nhelping " + (APP_NAMES[app] or "Writeout") + "\n\n@command(\"Say hi\")\ndef say_hi():\n    toast(\"Hi from my plugin!\")\n"
-        def fn_16():
+        def fn_4():
             v = ta.value
             lang = langOf(v)
             pre.innerHTML = highlight(v, lang) + "\n"
@@ -765,7 +764,7 @@ def fn_app_12(app):
             pre.scrollLeft = ta.scrollLeft
             gut.scrollTop = ta.scrollTop
             lg.textContent = langOf(v) if v.trim() else "PluginScript or JavaScript"
-        sync = fn_16
+        sync = fn_4
         lg = mk("span", "rpl-chip ps", "PluginScript or JavaScript")
         ta.addEventListener("input", sync)
         def on_scroll():
@@ -793,7 +792,7 @@ def fn_app_12(app):
         file.type = "file"
         file.accept = ".js,.ps,.txt,text/javascript,text/plain"
         file.style.display = "none"
-        def fn_17():
+        def onclick_9():
             try:
                 var code = ta.value
                 var nm = readMeta(code).name or "Plugin"
@@ -807,23 +806,23 @@ def fn_app_12(app):
                 draw()
             except Exception as e:
                 alert(e.message)
-        inst.onclick = fn_17
-        def fn_18():
+        inst.onclick = onclick_9
+        def onchange_3():
             f = file.files[0]
             file.value = ""
             if not f:
                 return
-            fr = new FileReader()
-            def fn_19():
+            fr = FileReader()
+            def onload_2():
                 ta.value = String(fr.result)
                 sync()
                 flash("Loaded " + f.name + ". Press Install when you are ready!")
-            fr.onload = fn_19
+            fr.onload = onload_2
             fr.readAsText(f)
-        file.onchange = fn_18
-        def fn_20():
+        file.onchange = onchange_3
+        def onclick_10():
             file.click()
-        pick.onclick = fn_20
+        pick.onclick = onclick_10
         r1.appendChild(inst)
         r1.appendChild(pick)
         r1.appendChild(file)
@@ -833,13 +832,13 @@ def fn_app_12(app):
         url.placeholder = "https://example.com/my-plugin.js (the site has to allow it)"
         r2 = mk("div", "rpl-row")
         fu = mk("button", "rpl-btn", ICON.link + "Load from this address")
-        def fn_21():
+        def onclick_11():
             u = url.value.trim()
             if not regex(r"^https:\/\/", "i").test(u):
                 return alert("Use an https:// address")
             def then_r(r):
                 if not r.ok:
-                    raise new Error("That address answered " + r.status)
+                    raise Error("That address answered " + r.status)
                 return r.text()
             def then_t(t):
                 ta.value = t
@@ -849,7 +848,7 @@ def fn_app_12(app):
             def on_error_2(e):
                 alert("Could not get that plugin: " + e.message)
             fetch(u).then(then_r).then(then_t).catch(on_error_2)
-        fu.onclick = fn_21
+        fu.onclick = onclick_11
         r2.appendChild(url)
         r2.appendChild(fu)
         r2.firstChild.style.flex = "1"
@@ -871,10 +870,10 @@ def fn_app_12(app):
             if (d[0] == "presets" or d[0] == "examples") and not d[2]:
                 return
             b = mk("button", "rpl-tab" + (" on" if tab == d[0] else ""), esc(d[1]) + ("<em>" + d[2] + "</em>" if d[2] != None else ""))
-            def fn_22():
+            def onclick_12():
                 tab = d[0]
                 draw()
-            b.onclick = fn_22
+            b.onclick = onclick_12
             tabs.appendChild(b)
         defs.forEach(each_d)
         body.innerHTML = ""
@@ -884,10 +883,10 @@ def fn_app_12(app):
                 var em = mk("div", "rpl-empty", "<b>No plugins yet</b>Add a ready-made preset, or write your own!")
                 var go = mk("button", "rpl-btn pri", ICON.plus + "Browse presets")
                 go.style.marginTop = "12px"
-                def fn_23():
+                def onclick_13():
                     tab = "presets" if presets.length else "add"
                     draw()
-                go.onclick = fn_23
+                go.onclick = onclick_13
                 em.appendChild(go)
                 body.appendChild(em)
             else:
@@ -913,18 +912,18 @@ def fn_app_12(app):
     R.onChange(app, on_change_fn)
     document.body.appendChild(back)
     draw()
-R.openManager = fn_app_12
+R.openManager = open_manager
 # a simple menu a host can use to show the commands of the plugins
-def fn_app_13(app, anchor):
+def command_menu(app, anchor):
     cmds = R.commands(app)
     ensureCss()
     def map_c(c):
-        def fn_24():
+        def run_3():
             R.runCommand(app, c.id)
-        return {"label": c.label, "hint": c.plugin, "run": fn_24}
+        return {"label": c.label, "hint": c.plugin, "run": run_3}
     items = cmds.map(map_c)
-    def fn_25():
+    def run_4():
         R.openManager(app)
-    items.push({"label": "Manage plugins…", "hint": "", "run": fn_25})
+    items.push({"label": "Manage plugins…", "hint": "", "run": run_4})
     return items
-R.commandMenu = fn_app_13
+R.commandMenu = command_menu

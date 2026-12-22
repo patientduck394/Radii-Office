@@ -1,10 +1,10 @@
-# radix: js wrap
+# radix: js strict wrap
 # Vida, part 3: the editor. Media bin, preview with on-canvas handles, transport, timeline, inspector with keyframes, export and files.
-use strict
 V = window.Vida
 clamp = V.clamp
 esc = V.esc
-$ = lambda id: document.getElementById(id)
+def $(id):
+    return document.getElementById(id)
 def el(t, c, h):
     e = document.createElement(t)
     if c:
@@ -18,14 +18,17 @@ def fmt(t):
     s = Math.floor(t % 60)
     cs = Math.floor(t * 100 % 100)
     return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0") + "." + String(cs).padStart(2, "0")
-r2 = lambda v: Math.round(v * 100) / 100
+def r2(v):
+    return Math.round(v * 100) / 100
 toastT = 0
 def toast(m):
     t = $("toast")
     t.textContent = m
     t.classList.add("on")
     clearTimeout(toastT)
-    toastT = setTimeout(lambda: t.classList.remove("on"), 2400)
+    def later_2():
+        return t.classList.remove("on")
+    toastT = setTimeout(later_2, 2400)
 def each_e(e):
     e.innerHTML = V.icon(e.dataset.i)
 document.querySelectorAll("[data-i]").forEach(each_e)
@@ -45,8 +48,10 @@ handOn = False
 exporting = False
 ltab = "media"
 ROWH = 46
-P = lambda: V.proj
-selClip = lambda: V.clipOf(sel) if sel else None
+def P():
+    return V.proj
+def selClip():
+    return V.clipOf(sel) if sel else None
 cv = $("cv")
 cx = cv.getContext("2d")
 # ---------- redraw plumbing ----------
@@ -59,7 +64,9 @@ def requestRender():
         renderNow()
     rf = requestAnimationFrame(frame_2)
 if window.KDText:
-    KDText.onReady(lambda: requestRender())
+    def on_ready_fn():
+        return requestRender()
+    KDText.onReady(on_ready_fn)
 # a Keydown text picture finished: show it
 if window.RadiiFonts:
     def on_change_fn():
@@ -79,15 +86,17 @@ snapTm = 0
 def commitSoon():
     V.autosave()
     clearTimeout(snapTm)
-    snapTm = setTimeout(lambda: V.snap(), 350)
+    def later_3():
+        return V.snap()
+    snapTm = setTimeout(later_3, 350)
 def commit():
     V.autosave()
     V.snap()
-def fn_2():
+def on_hist():
     $("undo").disabled = V.histI <= 0
     $("redo").disabled = V.histI >= V.hist.length - 1
-V.onHist = fn_2
-def fn_3():
+V.onHist = on_hist
+def on_change():
     if sel and not selClip():
         sel = None
     V.prefetchSound()
@@ -98,9 +107,10 @@ def fn_3():
     renderLeft()
     renderNow()
     V.autosave()
-V.onChange = fn_3
+V.onChange = on_change
 # ---------- the stage ----------
-isFull = lambda: document.fullscreenElement == $("viewport") or document.webkitFullscreenElement == $("viewport") or $("viewport").classList.contains("pfs")
+def isFull():
+    return document.fullscreenElement == $("viewport") or document.webkitFullscreenElement == $("viewport") or $("viewport").classList.contains("pfs")
 def stageScale():
     vp = $("viewport")
     if isFull():
@@ -118,10 +128,10 @@ def sizeStage():
     w.style.height = Math.round(p.h * s) + "px"
     $("vzoom").textContent = "Fit" if vzoom == None else Math.round(s * 100) + "%"
     w.style.transform = "translate(-50%,-50%)" if isFull() else "translate(-50%,-50%) translate(" + Math.round(panX) + "px," + Math.round(panY) + "px)"
-def fn_4():
+def fn_2():
     sizeStage()
     drawOverlay()
-new ResizeObserver(fn_4).observe($("viewport"))
+ResizeObserver(fn_2).observe($("viewport"))
 # ---------- the camera: move around, zoom to the cursor, jump to a spot (this changes what you see, never the video) ----------
 ZMIN = 0.05
 ZMAX = 16
@@ -177,8 +187,12 @@ def viewToSel():
     vp = $("viewport")
     need = Math.min(vp.clientWidth * 0.8 / Math.max(40, b.w * kx(b)), vp.clientHeight * 0.8 / Math.max(40, b.h * ky(b)))
     goTo(b.x, b.y, clamp(need / fit, ZMIN, ZMAX))
-$("vzoomin").onclick = lambda: zoomBy(1.25)
-$("vzoomout").onclick = lambda: zoomBy(1 / 1.25)
+def onclick_2():
+    return zoomBy(1.25)
+$("vzoomin").onclick = onclick_2
+def onclick_3():
+    return zoomBy(1 / 1.25)
+$("vzoomout").onclick = onclick_3
 $("vzoom").onclick = viewFit
 # the hand, zoom to the picked clip and actual size still work with the H, F and 1 keys
 def setHand(on):
@@ -246,25 +260,29 @@ $("viewport").addEventListener("dblclick", on_dblclick)
 def readout(ev):
     r = cv.getBoundingClientRect()
     if ev:
-        const s = r.width / P().w
+        s = r.width / P().w
         $("vpos").textContent = Math.round((ev.clientX - r.left) / s) + ", " + Math.round((ev.clientY - r.top) / s) + " px"
     elif not $("vpos").textContent:
         $("vpos").textContent = "0, 0 px"
 $("viewport").addEventListener("pointermove", readout)
 $("vpos").title = "Where the pointer is on the video, in pixels. Click to jump somewhere!"
-def fn_5():
+def onclick_4():
     v = prompt("Jump to a spot: x, y and optionally a zoom in percent (like 1200, 300, 200)", Math.round(P().w / 2) + ", " + Math.round(P().h / 2))
     if not v:
         return
-    const n = v.split(regex(r"[ ,]+", "")).map(Number).filter(lambda q: Number.isFinite(q))
+    def keep_q(q):
+        return Number.isFinite(q)
+    const n = v.split(regex(r"[ ,]+", "")).map(Number).filter(keep_q)
     if n.length < 2:
         toast("Type two numbers, like 1200, 300!")
         return
     goTo(n[0], n[1], n[2] / 100 / fitScale() * 1 if n[2] else 0)
-$("vpos").onclick = fn_5
+$("vpos").onclick = onclick_4
 # ---------- on-canvas selection: move, scale and rotate with handles ----------
-kx = lambda b: b.sc * (1 if b.sx == None else b.sx)
-ky = lambda b: b.sc * (1 if b.sy == None else b.sy)
+def kx(b):
+    return b.sc * (1 if b.sx == None else b.sx)
+def ky(b):
+    return b.sc * (1 if b.sy == None else b.sy)
 # how much the box is stretched across and down
 def boxOf(c):
     b = c._b
@@ -343,15 +361,17 @@ def hitClip(px, py):
     cfor let ti = 0; ti < p.tracks.length; ti += 1:
         if p.tracks[ti].hidden or p.tracks[ti].locked:
             continue
-        const list = p.clips.filter(lambda c: c.track == ti and c.type != "audio" and T >= c.start and T < c.start + c.dur and c._b)
+        def keep_c(c):
+            return c.track == ti and c.type != "audio" and T >= c.start and T < c.start + c.dur and c._b
+        list = p.clips.filter(keep_c)
         cfor let i = list.length - 1; i >= 0; i -= 1:
             const c = list[i]
-            const b = c._b
-            const a = -b.rot * Math.PI / 180
-            const dx = px - b.x
-            const dy = py - b.y
-            const lx = (dx * Math.cos(a) - dy * Math.sin(a)) / Math.max(1e-3, kx(b))
-            const ly = (dx * Math.sin(a) + dy * Math.cos(a)) / Math.max(1e-3, ky(b))
+            b = c._b
+            a = -b.rot * Math.PI / 180
+            dx = px - b.x
+            dy = py - b.y
+            lx = (dx * Math.cos(a) - dy * Math.sin(a)) / Math.max(1e-3, kx(b))
+            ly = (dx * Math.sin(a) + dy * Math.cos(a)) / Math.max(1e-3, ky(b))
             if Math.abs(lx) <= b.w / 2 and Math.abs(ly) <= b.h / 2:
                 return c
     return None
@@ -397,11 +417,11 @@ def fsShow():
     b.classList.add("show")
     $("viewport").style.cursor = ""
     clearTimeout(fsHide)
-    def later_2():
+    def later_4():
         if playing:
             b.classList.remove("show")
             $("viewport").style.cursor = "none"
-    fsHide = setTimeout(later_2, 2500)
+    fsHide = setTimeout(later_4, 2500)
 def toggleFull():
     vp = $("viewport")
     if vp.classList.contains("pfs"):
@@ -423,7 +443,7 @@ def toggleFull():
         fallback()
         return
     try:
-        const r = rq.call(vp)
+        r = rq.call(vp)
         if r and r.catch:
             r.catch(fallback)
     except Exception as e:
@@ -463,11 +483,11 @@ def fsTick():
 $("vfull").onclick = toggleFull
 $("fsexit").innerHTML = V.icon("fsexit")
 $("fsexit").onclick = toggleFull
-def fn_e(e):
+def onclick_5(e):
     e.stopPropagation()
     pause() if playing else play()
     fsShow()
-$("fsplay").onclick = fn_e
+$("fsplay").onclick = onclick_5
 def on_input():
     seek(parseFloat($("fsseek").value))
     fsShow()
@@ -519,10 +539,10 @@ def on_pointerdown_3(e):
             Y = b.y + lx * Math.sin(a) + ly * Math.cos(a)
             return Math.hypot(px - X, py - Y) < 14 / s
         const b = c._b
-        const a = b.rot * Math.PI / 180
-        const hw = b.w * kx(b) / 2
-        const hh = b.h * ky(b) / 2
-        const near = fn_lx
+        a = b.rot * Math.PI / 180
+        hw = b.w * kx(b) / 2
+        hh = b.h * ky(b) / 2
+        near = fn_lx
         if near(0, -hh - 26 / s):
             $("ov").setPointerCapture(e.pointerId)
             drag = {"kind": "rot", "c": c, "a0": Math.atan2(py - b.y, px - b.x), "r0": V.valueAt(c, "rot", T - c.start)}
@@ -554,9 +574,9 @@ def on_pointermove(e):
     py = (e.clientY - r.top) / s
     c = drag.c
     if drag.kind == "move":
-        let nx = drag.x0 + px - drag.px
-        let ny = drag.y0 + py - drag.py
-        const tol = 8 / s
+        nx = drag.x0 + px - drag.px
+        ny = drag.y0 + py - drag.py
+        tol = 8 / s
         if Math.abs(nx - P().w / 2) < tol:
             nx = P().w / 2
         if Math.abs(ny - P().h / 2) < tol:
@@ -565,15 +585,15 @@ def on_pointermove(e):
         setProp(c, "y", Math.round(ny))
         drag.moved = True
     elif drag.kind == "crop":
-        const F = drag.F
+        F = drag.F
         const a = -F.rot * Math.PI / 180
-        const dx = px - F.x
-        const dy = py - F.y
-        const lx = (dx * Math.cos(a) - dy * Math.sin(a)) / F.kx / F.w + 0.5
-        const ly = (dx * Math.sin(a) + dy * Math.cos(a)) / F.ky / F.h + 0.5
-        const k = c.crop or (c.crop := {"l": 0, "t": 0, "r": 0, "b": 0})
-        const ed = drag.edge
-        const g = 0.05
+        dx = px - F.x
+        dy = py - F.y
+        lx = (dx * Math.cos(a) - dy * Math.sin(a)) / F.kx / F.w + 0.5
+        ly = (dx * Math.sin(a) + dy * Math.cos(a)) / F.ky / F.h + 0.5
+        k = c.crop or (c.crop := {"l": 0, "t": 0, "r": 0, "b": 0})
+        ed = drag.edge
+        g = 0.05
         if ed.includes("w"):
             k.l = clamp(lx, 0, 1 - k.r - g)
         if ed.includes("e"):
@@ -591,16 +611,16 @@ def on_pointermove(e):
     elif drag.kind == "sxy":
         const b = c._b
         const a = b.rot * Math.PI / 180
-        const ux = Math.cos(a) if drag.axis == "x" else -Math.sin(a)
-        const uy = Math.sin(a) if drag.axis == "x" else Math.cos(a)
-        const now = Math.abs((px - b.x) * ux + (py - b.y) * uy)
+        ux = Math.cos(a) if drag.axis == "x" else -Math.sin(a)
+        uy = Math.sin(a) if drag.axis == "x" else Math.cos(a)
+        now = Math.abs((px - b.x) * ux + (py - b.y) * uy)
         setProp(c, "sx" if drag.axis == "x" else "sy", r2(clamp(drag.s0 * now / Math.max(1, drag.d0), 0.02, 40)))
     elif drag.kind == "sc":
         const b = c._b
         setProp(c, "sc", r2(clamp(drag.s0 * Math.hypot(px - b.x, py - b.y) / Math.max(1, drag.d0), 0.02, 40)))
     else:
         const b = c._b
-        let rot = drag.r0 + (Math.atan2(py - b.y, px - b.x) - drag.a0) * 180 / Math.PI
+        rot = drag.r0 + (Math.atan2(py - b.y, px - b.x) - drag.a0) * 180 / Math.PI
         if e.shiftKey:
             rot = Math.round(rot / 15) * 15
         setProp(c, "rot", Math.round(rot))
@@ -645,11 +665,13 @@ def fxSection(c):
             s.appendChild(fxCard(c, f, i))
     list.forEach(each_f)
     add = el("button", "btn", V.icon("fx_glow") + "Add an effect")
-    def fn_6():
+    def onclick_6():
         ltab = "fx"
-        document.querySelectorAll("#ltabs button").forEach(lambda x: x.classList.toggle("on", x.dataset.t == "fx"))
+        def each_x(x):
+            return x.classList.toggle("on", x.dataset.t == "fx")
+        document.querySelectorAll("#ltabs button").forEach(each_x)
         renderLeft()
-    add.onclick = fn_6
+    add.onclick = onclick_6
     s.appendChild(add)
     rbody.appendChild(s)
 def fxCard(c, f, i):
@@ -663,15 +685,15 @@ def fxCard(c, f, i):
     on.type = "checkbox"
     on.checked = f.on != False
     on.title = "Turn this effect on or off"
-    def fn_7():
+    def onchange_2():
         f.on = on.checked
         card.classList.toggle("off", not f.on)
         commit()
         renderNow()
-    on.onchange = fn_7
+    on.onchange = onchange_2
     head.appendChild(on)
     def mv(dir):
-        def fn_9():
+        def fn_3():
             j = i + dir
             if j < 0 or j >= c.fxs.length:
                 return
@@ -679,7 +701,7 @@ def fxCard(c, f, i):
             commit()
             renderInspector()
             renderNow()
-        return fn_9
+        return fn_3
     ub = el("button", "ib", V.icon("down"))
     ub.style.transform = "rotate(180deg)"
     ub.title = "Run earlier"
@@ -689,12 +711,12 @@ def fxCard(c, f, i):
     db.onclick = mv(1)
     xb = el("button", "ib", V.icon("x"))
     xb.title = "Remove this effect"
-    def fn_10():
+    def onclick_7():
         c.fxs.splice(i, 1)
         commit()
         renderInspector()
         renderNow()
-    xb.onclick = fn_10
+    xb.onclick = onclick_7
     head.append(ub, db, xb)
     card.appendChild(head)
     card.appendChild(el("p", "note fxd", d.desc))
@@ -711,30 +733,32 @@ def fxCard(c, f, i):
                 n.value = r2(x)
                 touchC()
             const n = num(r2(f[p.k]), num_fn_x, {"step": p.step})
-            const s2 = sld(f[p.k], p.min, p.max, p.step, sld_fn_x)
+            s2 = sld(f[p.k], p.min, p.max, p.step, sld_fn_x)
             n.classList.add("num")
-            const w = el("div", "ctl")
+            w = el("div", "ctl")
             w.append(s2, n)
             card.appendChild(fr(p.label, w))
         elif p.kind == "color":
             const i2 = el("input")
             i2.type = "color"
             i2.value = f[p.k]
-            def fn_11():
+            def oninput_2():
                 f[p.k] = i2.value
                 touchC()
-            i2.oninput = fn_11
+            i2.oninput = oninput_2
             card.appendChild(fr(p.label, i2))
         elif p.kind == "bool":
             const i2 = el("input")
             i2.type = "checkbox"
             i2.checked = not not f[p.k]
-            def fn_12():
+            def onchange_3():
                 f[p.k] = i2.checked
                 touchC()
-                if d.ps.some(lambda q: q.when):
+                def any_q(q):
+                    return q.when
+                if d.ps.some(any_q):
                     renderInspector()
-            i2.onchange = fn_12
+            i2.onchange = onchange_3
             card.appendChild(fr(p.label, i2))
         elif p.kind == "choice":
             def sel2_fn_v(v):
@@ -744,14 +768,16 @@ def fxCard(c, f, i):
                     elif v != "sec" and f.unit == "sec":
                         f.bpm = Math.max(6, Math.min(600, Math.round(60 / (f.every or 0.5))))
                 if p.k == "unit" and (f.type == "wiggle" or f.type == "flip"):
-                    const lo = 6 if f.type == "flip" else 18
+                    lo = 6 if f.type == "flip" else 18
                     if v == "sec" and f.unit != "sec":
                         f.speed = Math.round((f.bpm or (90 if f.type == "flip" else 107)) / 60 * 100) / 100
                     elif v != "sec" and f.unit == "sec":
                         f.bpm = Math.max(lo, Math.min(480, Math.round((f.speed or (1.5 if f.type == "flip" else 1.79)) * 60)))
                 f[p.k] = v
                 touchC()
-                if d.ps.some(lambda q: q.when):
+                def any_q_2(q):
+                    return q.when
+                if d.ps.some(any_q_2):
                     renderInspector()
             card.appendChild(fr(p.label, sel2(p.options, f[p.k], sel2_fn_v)))
         elif p.kind == "text":
@@ -759,40 +785,48 @@ def fxCard(c, f, i):
             i2.type = "text"
             i2.maxLength = p.max or 60
             i2.value = "" if f[p.k] == None else f[p.k]
-            def fn_13():
+            def oninput_3():
                 f[p.k] = i2.value
                 touchC()
-            i2.oninput = fn_13
+            i2.oninput = oninput_3
             card.appendChild(fr(p.label, i2))
     d.ps.forEach(each_p)
     if d.pts:
         const row = el("div", "fxrow")
-        const tr = el("button", "btn pri", V.icon("fx_cut") + "Click points")
+        tr = el("button", "btn pri", V.icon("fx_cut") + "Click points")
         tr.title = "Click around the shape to place a point at every corner"
-        tr.onclick = lambda: startTrace(c, f, "points")
-        const fr2 = el("button", "btn", "Draw freehand")
+        def onclick_8():
+            return startTrace(c, f, "points")
+        tr.onclick = onclick_8
+        fr2 = el("button", "btn", "Draw freehand")
         fr2.title = "Drag around the shape with the mouse"
-        fr2.onclick = lambda: startTrace(c, f, "free")
-        const cl = el("button", "btn", "Clear")
-        def fn_14():
+        def onclick_9():
+            return startTrace(c, f, "free")
+        fr2.onclick = onclick_9
+        cl = el("button", "btn", "Clear")
+        def onclick_10():
             f.pts = []
             commit()
             renderInspector()
             renderNow()
-        cl.onclick = fn_14
+        cl.onclick = onclick_10
         row.append(tr, fr2)
         if f.pts and f.pts.length >= 3:
-            const ed = el("button", "btn", "Edit points")
+            ed = el("button", "btn", "Edit points")
             ed.title = "Drag, add or delete the points of the outline"
-            ed.onclick = lambda: startEdit(c, f)
+            def onclick_11():
+                return startEdit(c, f)
+            ed.onclick = onclick_11
             row.appendChild(ed)
         row.appendChild(cl)
         card.appendChild(row)
         card.appendChild(el("p", "note fxd", f.pts.length + " points traced. The outline follows the clip if you move or scale it." if f.pts and f.pts.length >= 3 else "Nothing traced yet, so the whole clip shows. Press Click points and click around what you want to keep, one corner at a time. Backspace takes a point back, the orange dot or Enter finishes, Esc cancels. Edit points moves, adds (the small +) or deletes (Alt-click) points later."))
     if d.pick:
         const row = el("div", "fxrow")
-        const pk = el("button", "btn", V.icon("fx_key") + "Pick the color from the picture")
-        pk.onclick = lambda: startPick(c, f)
+        pk = el("button", "btn", V.icon("fx_key") + "Pick the color from the picture")
+        def onclick_12():
+            return startPick(c, f)
+        pk.onclick = onclick_12
         row.appendChild(pk)
         card.appendChild(row)
     return card
@@ -819,13 +853,13 @@ def rdp(pts, eps):
     dy = b[1] - a[1]
     L = Math.hypot(dx, dy) or 1
     cfor let i = 1; i < pts.length - 1; i += 1:
-        const d = Math.abs((pts[i][0] - a[0]) * dy - (pts[i][1] - a[1]) * dx) / L
+        d = Math.abs((pts[i][0] - a[0]) * dy - (pts[i][1] - a[1]) * dx) / L
         if d > dmax:
             dmax = d
             idx = i
     if dmax > eps:
-        const l = rdp(pts.slice(0, idx + 1), eps)
-        const r = rdp(pts.slice(idx), eps)
+        l = rdp(pts.slice(0, idx + 1), eps)
+        r = rdp(pts.slice(idx), eps)
         return l.slice(0, -1).concat(r)
     return [a, b]
 def startTrace(c, f, mode):
@@ -854,17 +888,20 @@ def startEdit(c, f):
     cancelTool()
     tool = {"kind": "edit", "c": c, "f": f, "drag": -1, "changed": False}
     drawOverlay()
-hitR = lambda: 12 / (cv.getBoundingClientRect().width / P().w)
+def hitR():
+    return 12 / (cv.getBoundingClientRect().width / P().w)
 def editHit(p):
+    def map_u(u):
+        return fromLocal(t.c, u)
     t = tool
-    pts = t.f.pts.map(lambda u: fromLocal(t.c, u))
+    pts = t.f.pts.map(map_u)
     r = hitR()
     cfor let i = 0; i < pts.length; i += 1:
         if Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]) <= r:
             return {"pt": i}
     cfor let i = 0; i < pts.length; i += 1:
-        const q = pts[(i + 1) % pts.length]
-        const m = [(pts[i][0] + q[0]) / 2, (pts[i][1] + q[1]) / 2]
+        q = pts[(i + 1) % pts.length]
+        m = [(pts[i][0] + q[0]) / 2, (pts[i][1] + q[1]) / 2]
         if Math.hypot(p[0] - m[0], p[1] - m[1]) <= r:
             return {"mid": i}
     return None
@@ -902,7 +939,11 @@ def finishTrace():
         toast("Draw around the shape first (at least 3 points)")
         return
     pts = t.pts if t.mode == "points" else rdp(t.pts, 2.2 / (1 if stageScale() > 0 else 1))
-    t.f.pts = pts.map(lambda p: toLocal(t.c, p).map(lambda v: Math.round(v * 10000) / 10000))
+    def map_p(p):
+        def map_v(v):
+            return Math.round(v * 10000) / 10000
+        return toLocal(t.c, p).map(map_v)
+    t.f.pts = pts.map(map_p)
     del t.f._tr
     tool = None
     commit()
@@ -929,20 +970,24 @@ def paintTool(ov):
         return svg
     def node(svg, tag, attrs):
         const n = document.createElementNS(NS, tag)
-        Object.keys(attrs).forEach(lambda k: n.setAttribute(k, attrs[k]))
+        def each_k(k):
+            return n.setAttribute(k, attrs[k])
+        Object.keys(attrs).forEach(each_k)
         svg.appendChild(n)
         return n
     if tool.kind == "trace" and (tool.pts.length or tool.cur):
+        def map_p_2(p):
+            return p[0] * s + "," + p[1] * s
         const svg = mkSvg()
-        const P0 = tool.pts
-        const d = P0.map(lambda p: p[0] * s + "," + p[1] * s).join(" ")
+        P0 = tool.pts
+        const d = P0.map(map_p_2).join(" ")
         if tool.mode == "points" and P0.length >= 3:
             node(svg, "polygon", {"points": d, "class": "tr-fill"})
         node(svg, "polyline", {"points": d, "class": "tr-bg"})
         node(svg, "polyline", {"points": d, "class": "tr-fg"})
         if tool.mode == "points" and tool.cur and P0.length:
-            const last = P0[P0.length - 1]
-            const c = tool.cur
+            last = P0[P0.length - 1]
+            c = tool.cur
             node(svg, "line", {"x1": last[0] * s, "y1": last[1] * s, "x2": c[0] * s, "y2": c[1] * s, "class": "tr-rub"})
             if P0.length >= 2:
                 node(svg, "line", {"x1": c[0] * s, "y1": c[1] * s, "x2": P0[0][0] * s, "y2": P0[0][1] * s, "class": "tr-rub faint"})
@@ -955,9 +1000,13 @@ def paintTool(ov):
             node(svg, "circle", {"cx": P0[0][0] * s, "cy": P0[0][1] * s, "r": 7, "class": "tr-dot"})
         ov.appendChild(svg)
     elif tool.kind == "edit":
+        def map_u_2(u):
+            return fromLocal(tool.c, u)
+        def map_p_3(p):
+            return p[0] * s + "," + p[1] * s
         const svg = mkSvg()
-        const pts = tool.f.pts.map(lambda u: fromLocal(tool.c, u))
-        const d = pts.map(lambda p: p[0] * s + "," + p[1] * s).join(" ")
+        pts = tool.f.pts.map(map_u_2)
+        const d = pts.map(map_p_3).join(" ")
         node(svg, "polygon", {"points": d, "class": "tr-fill"})
         node(svg, "polygon", {"points": d, "class": "tr-bg tr-poly"})
         node(svg, "polygon", {"points": d, "class": "tr-fg tr-poly"})
@@ -965,7 +1014,9 @@ def paintTool(ov):
             q = pts[(i + 1) % pts.length]
             node(svg, "circle", {"cx": (p[0] + q[0]) / 2 * s, "cy": (p[1] + q[1]) / 2 * s, "r": 4.5, "class": "tr-mid"})
         pts.forEach(each_p_3)
-        pts.forEach(lambda p, i: node(svg, "circle", {"cx": p[0] * s, "cy": p[1] * s, "r": 9 if i == tool.drag else 7, "class": "tr-pt big"}))
+        def each_p_4(p, i):
+            return node(svg, "circle", {"cx": p[0] * s, "cy": p[1] * s, "r": 9 if i == tool.drag else 7, "class": "tr-pt big"})
+        pts.forEach(each_p_4)
         ov.appendChild(svg)
 def on_pointerdown_4(e):
     if not tool or e.button != 0:
@@ -976,14 +1027,16 @@ def on_pointerdown_4(e):
     if tool.kind == "pick":
         const t = tool
         t.f._skip = True
-        const tmp = document.createElement("canvas")
+        tmp = document.createElement("canvas")
         tmp.width = P().w
         tmp.height = P().h
-        const tc = tmp.getContext("2d", {"willReadFrequently": True})
+        tc = tmp.getContext("2d", {"willReadFrequently": True})
         V.drawFrame(tc, T)
         del t.f._skip
-        const d = tc.getImageData(clamp(Math.round(p[0]), 0, tmp.width - 1), clamp(Math.round(p[1]), 0, tmp.height - 1), 1, 1).data
-        t.f.color = "#" + [d[0], d[1], d[2]].map(lambda v: v.toString(16).padStart(2, "0")).join("")
+        d = tc.getImageData(clamp(Math.round(p[0]), 0, tmp.width - 1), clamp(Math.round(p[1]), 0, tmp.height - 1), 1, 1).data
+        def map_v_2(v):
+            return v.toString(16).padStart(2, "0")
+        t.f.color = "#" + [d[0], d[1], d[2]].map(map_v_2).join("")
         tool = None
         commit()
         renderInspector()
@@ -992,7 +1045,7 @@ def on_pointerdown_4(e):
         toast("Key color picked")
         return
     if tool.kind == "edit":
-        const hit = editHit(p)
+        hit = editHit(p)
         const t = tool
         if not hit:
             return
@@ -1008,7 +1061,9 @@ def on_pointerdown_4(e):
                 return
             t.drag = hit.pt
         else:
-            t.f.pts.splice(hit.mid + 1, 0, toLocal(t.c, p).map(lambda v: Math.round(v * 10000) / 10000))
+            def map_v_3(v):
+                return Math.round(v * 10000) / 10000
+            t.f.pts.splice(hit.mid + 1, 0, toLocal(t.c, p).map(map_v_3))
             t.drag = hit.mid + 1
             t.changed = True
         $("ov").setPointerCapture(e.pointerId)
@@ -1033,7 +1088,9 @@ def on_pointermove_2(e):
     if tool and tool.kind == "edit" and tool.drag >= 0:
         e.stopImmediatePropagation()
         const p = toCanvas(e)
-        tool.f.pts[tool.drag] = toLocal(tool.c, p).map(lambda v: Math.round(v * 10000) / 10000)
+        def map_v_4(v):
+            return Math.round(v * 10000) / 10000
+        tool.f.pts[tool.drag] = toLocal(tool.c, p).map(map_v_4)
         tool.changed = True
         renderNow()
         drawOverlay()
@@ -1081,7 +1138,7 @@ def on_dblclick_2(e):
         finishTrace()
     elif tool.kind == "edit":
         e.stopImmediatePropagation()
-        const hit = editHit(toCanvas(e))
+        hit = editHit(toCanvas(e))
         if hit and hit.pt != None and tool.f.pts.length > 3:
             tool.f.pts.splice(hit.pt, 1)
             tool.changed = True
@@ -1125,7 +1182,9 @@ def select(id):
         V.cropEdit = None
         renderNow()
     sel = id
-    document.querySelectorAll(".clip").forEach(lambda n: n.classList.toggle("sel", n.dataset.id == id))
+    def each_n(n):
+        return n.classList.toggle("sel", n.dataset.id == id)
+    document.querySelectorAll(".clip").forEach(each_n)
     buildKfPick()
     buildTimeline()
     renderInspector()
@@ -1140,7 +1199,9 @@ def paintCamKeys():
     cam = V.cam(False)
     if not cam:
         return
-    document.querySelectorAll(".kfb[data-p]").forEach(lambda b: b.classList.toggle("on", not not V.keyAt(cam, b.dataset.p.split(",")[0], clamp(T, 0, cam.dur))))
+    def each_b(b):
+        return b.classList.toggle("on", not not V.keyAt(cam, b.dataset.p.split(",")[0], clamp(T, 0, cam.dur)))
+    document.querySelectorAll(".kfb[data-p]").forEach(each_b)
 def seek(t, noSync):
     T = clamp(t, 0, Math.max(V.endTime(), 0.001) + 3600)
     if not playing:
@@ -1202,21 +1263,23 @@ def tick(now):
         refreshInspectorValues()
     requestAnimationFrame(tick)
 $("play").onclick = play
-def fn_15():
+def onclick_13():
     pause()
     seek(0)
-$("tostart").onclick = fn_15
-def fn_16():
+$("tostart").onclick = onclick_13
+def onclick_14():
     pause()
     seek(V.endTime())
-$("toend").onclick = fn_16
-def fn_17():
+$("toend").onclick = onclick_14
+def onclick_15():
     loop = not loop
     $("loop").classList.toggle("on", loop)
-$("loop").onclick = fn_17
+$("loop").onclick = onclick_15
 # ---------- adding things ----------
 def trackFree(ti, start, dur, ignoreId):
-    return not P().clips.some(lambda c: c.track == ti and c.id != ignoreId and c.start < start + dur - 0.001 and c.start + c.dur > start + 0.001)
+    def any_c(c):
+        return c.track == ti and c.id != ignoreId and c.start < start + dur - 0.001 and c.start + c.dur > start + 0.001
+    return not P().clips.some(any_c)
 def pickTrack(type, start, dur):
     tr = P().tracks
     const n = tr.length
@@ -1282,29 +1345,35 @@ def addShape(kind, o):
     Object.assign(s, o or {})
     return addClip(V.makeClip("shape", {"shape": s, "dur": 4, "name": kind}))
 # ---------- the left panel ----------
-def each_b(b):
-    def fn_18():
+def each_b_2(b):
+    def onclick_16():
         ltab = b.dataset.t
-        document.querySelectorAll("#ltabs button").forEach(lambda x: x.classList.toggle("on", x == b))
+        def each_x_2(x):
+            return x.classList.toggle("on", x == b)
+        document.querySelectorAll("#ltabs button").forEach(each_x_2)
         renderLeft()
-    b.onclick = fn_18
-document.querySelectorAll("#ltabs button").forEach(each_b)
+    b.onclick = onclick_16
+document.querySelectorAll("#ltabs button").forEach(each_b_2)
 def renderLeft():
     body = $("lbody")
     body.textContent = ""
     if ltab == "media":
-        const d = el("div", "drop", V.icon("upload") + "<b>Add media</b><span>Drop videos, pictures and sound here, or click</span>")
-        d.onclick = lambda: $("file").click()
-        def fn_e_2(e):
+        d = el("div", "drop", V.icon("upload") + "<b>Add media</b><span>Drop videos, pictures and sound here, or click</span>")
+        def onclick_17():
+            return $("file").click()
+        d.onclick = onclick_17
+        def ondragover_2(e):
             e.preventDefault()
             d.classList.add("over")
-        d.ondragover = fn_e_2
-        d.ondragleave = lambda: d.classList.remove("over")
-        def fn_e_3(e):
+        d.ondragover = ondragover_2
+        def ondragleave_2():
+            return d.classList.remove("over")
+        d.ondragleave = ondragleave_2
+        def ondrop_2(e):
             e.preventDefault()
             d.classList.remove("over")
             importFiles(e.dataTransfer.files)
-        d.ondrop = fn_e_3
+        d.ondrop = ondrop_2
         body.appendChild(d)
         const g = el("div", "assets")
         def each_a(a):
@@ -1321,14 +1390,18 @@ def renderLeft():
                 t.appendChild(el("span", "du", fmt(a.dur or 0).slice(0, 5)))
             x = el("button", "x", V.icon("x"))
             x.title = "Remove from the bin"
-            def fn_e_4(e):
+            def onclick_18(e):
                 e.stopPropagation()
                 removeAsset(a.id)
-            x.onclick = fn_e_4
+            x.onclick = onclick_18
             t.appendChild(x)
-            t.onclick = lambda: addAssetClip(a)
+            def onclick_19():
+                return addAssetClip(a)
+            t.onclick = onclick_19
             t.draggable = True
-            t.ondragstart = lambda e: e.dataTransfer.setData("text/vida-asset", a.id)
+            def ondragstart_2(e):
+                return e.dataTransfer.setData("text/vida-asset", a.id)
+            t.ondragstart = ondragstart_2
             g.appendChild(t)
         Object.values(V.assets).forEach(each_a)
         body.appendChild(g)
@@ -1339,23 +1412,29 @@ def renderLeft():
         const g = el("div", "grid2")
         def each_4([n, o]):
             t = el("button", "tile", "<span class=\"pv\">" + V.icon("text") + "</span>" + n)
-            t.onclick = lambda: addText(o)
+            def onclick_20():
+                return addText(o)
+            t.onclick = onclick_20
             g.appendChild(t)
         [["Title", {"text": "Big Title", "size": 140}], ["Subtitle", {"text": "A smaller line", "size": 64, "bold": False}], ["Caption", {"text": "Caption text", "size": 48, "bg": "rgba(0,0,0,.6)", "bold": False}], ["Outlined", {"text": "OUTLINE", "size": 150, "color": "rgba(0,0,0,0)", "stroke": 6, "strokeColor": "#22d3ee", "font": "Display"}]].forEach(each_4)
         body.appendChild(g)
         body.appendChild(el("div", "h", "Shapes"))
-        const s = el("div", "grid2")
+        s = el("div", "grid2")
         def each_5([n, k, i]):
             t = el("button", "tile or", "<span class=\"pv\">" + V.icon(i) + "</span>" + n)
-            t.onclick = lambda: addShape(k)
+            def onclick_21():
+                return addShape(k)
+            t.onclick = onclick_21
             s.appendChild(t)
         [["Rectangle", "rect", "rect"], ["Circle", "circle", "circle"], ["Triangle", "tri", "tri"], ["Star", "star", "star"], ["Heart", "heart", "heart"], ["Arrow", "arrow", "arrow"], ["Line", "line", "line"]].forEach(each_5)
         body.appendChild(s)
         body.appendChild(el("div", "h", "Backgrounds"))
-        const b = el("div", "grid2")
+        b = el("div", "grid2")
         def each_6([n, col]):
             t = el("button", "tile", "<span class=\"pv\" style=\"background:" + col + "\"></span>" + n)
-            t.onclick = lambda: addClip(V.makeClip("solid", {"color": col, "dur": 5, "name": n + " color"}))
+            def onclick_22():
+                return addClip(V.makeClip("solid", {"color": col, "dur": 5, "name": n + " color"}))
+            t.onclick = onclick_22
             b.appendChild(t)
         [["Cyan", "#0e7490"], ["Orange", "#c2410c"], ["Night", "#050a12"], ["White", "#f5fafc"]].forEach(each_6)
         body.appendChild(b)
@@ -1366,13 +1445,17 @@ def renderLeft():
         def each_grp(grp):
             body.appendChild(el("div", "h", grp))
             const g = el("div", "grid2")
-            def each_k(k):
+            def keep_k(k):
+                return V.FX[k].group == grp
+            def each_k_2(k):
                 const d = V.FX[k]
                 t = el("button", "tile" + (" or" if grp == "Break" or grp == "Cut" or grp == "Meme" else ""), "<span class=\"pv\">" + V.icon(d.icon) + "</span>" + d.name)
                 t.title = d.desc
-                t.onclick = lambda: addFx(k)
+                def onclick_23():
+                    return addFx(k)
+                t.onclick = onclick_23
                 g.appendChild(t)
-            V.FX_ORDER.filter(lambda k: V.FX[k].group == grp).forEach(each_k)
+            V.FX_ORDER.filter(keep_k).forEach(each_k_2)
             body.appendChild(g)
         ["Meme", "Break", "Cut", "Look", "Move", "Edge"].forEach(each_grp)
         body.appendChild(el("p", "note", "Select a clip on the timeline, then click an effect to add it. Effects run from the top of the list in the Inspector down, so their order matters. Explosion and Cutout have their own controls there."))
@@ -1386,10 +1469,10 @@ def renderLeft():
         TEMPLATES.forEach(each_7)
         body.appendChild(g)
         body.appendChild(el("div", "h", "Quick motion for the selected clip"))
-        const q = el("div", "grid2")
+        q = el("div", "grid2")
         def each_8([n, f]):
             t = el("button", "tile", "<span class=\"pv\">" + V.icon("key") + "</span>" + n)
-            def fn_19():
+            def onclick_24():
                 c = selClip()
                 if not c:
                     toast("Select a clip first")
@@ -1399,14 +1482,17 @@ def renderLeft():
                 buildTimeline()
                 renderInspector()
                 renderNow()
-            t.onclick = fn_19
+            t.onclick = onclick_24
             q.appendChild(t)
         QUICK.forEach(each_8)
         body.appendChild(q)
         body.appendChild(el("p", "note", "Quick motion writes real keyframes, so you can open the Keyframes list in the inspector and change the times, values and easing."))
 # ---------- motion templates and quick motion ----------
-K = lambda c, prop, list: list.forEach(lambda [t, v, e]: V.setKey(c, prop, t, v, e))
-def fn_20():
+def K(c, prop, list):
+    def each_9([t, v, e]):
+        return V.setKey(c, prop, t, v, e)
+    return list.forEach(each_9)
+def fn_4():
     W = P().w
     H = P().h
     a = addText({"text": "Big Title", "size": 150, "color": "#ffffff"})
@@ -1422,7 +1508,7 @@ def fn_20():
     commit()
     buildTimeline()
     renderNow()
-def fn_21():
+def fn_5():
     W = P().w
     H = P().h
     bar = addShape("rect", {"w": 560, "h": 96, "fill": "#22d3ee", "fill2": "#0e7490", "radius": 12})
@@ -1441,7 +1527,7 @@ def fn_21():
     commit()
     buildTimeline()
     renderNow()
-def fn_22():
+def fn_6():
     H = P().h
     c = addShape("circle", {"w": 300, "h": 300, "fill": "#22d3ee", "fill2": "#0891b2"})
     c.dur = 3
@@ -1455,7 +1541,7 @@ def fn_22():
     commit()
     buildTimeline()
     renderNow()
-def fn_23():
+def fn_7():
     H = P().h
     words = ["MAKE", "IT", "MOVE"]
     def each_w(w, i):
@@ -1470,7 +1556,7 @@ def fn_23():
     commit()
     buildTimeline()
     renderNow()
-def fn_24():
+def fn_8():
     c = addShape("circle", {"w": 180, "h": 180, "fill": "rgba(0,0,0,0)", "stroke": 10, "strokeColor": "#ff8a1f"})
     c.dur = 3
     c.animIn = "none"
@@ -1479,7 +1565,7 @@ def fn_24():
     commit()
     buildTimeline()
     renderNow()
-TEMPLATES = [["Title pop", fn_20], ["Lower third", fn_21], ["Logo reveal", fn_22], ["Kinetic words", fn_23], ["Callout pulse", fn_24]]
+TEMPLATES = [["Title pop", fn_4], ["Lower third", fn_5], ["Logo reveal", fn_6], ["Kinetic words", fn_7], ["Callout pulse", fn_8]]
 def fn_c(c):
     K(c, "sc", [[0, 1, "easeInOut"], [c.dur, 1.18, "easeInOut"]])
 def fn_c_2(c):
@@ -1507,10 +1593,10 @@ def fn_c_8(c):
     c.kf = {}
 QUICK = [["Slow zoom in", fn_c], ["Slow zoom out", fn_c_2], ["Pan across", fn_c_3], ["Pop in", fn_c_4], ["Bounce in", fn_c_5], ["Spin in", fn_c_6], ["Heartbeat", fn_c_7], ["Clear keyframes", fn_c_8]]
 # ---------- media import ----------
-def fn_e_5(e):
+def onchange_4(e):
     importFiles(e.target.files)
     e.target.value = ""
-$("file").onchange = fn_e_5
+$("file").onchange = onchange_4
 async def importFiles(files):
     for f in files:
         try:
@@ -1531,19 +1617,19 @@ def importFile(file):
             renderLeft()
             ok(a)
         if type == "image":
-            const im = new Image()
-            def fn_25():
+            im = Image()
+            def onload_2():
                 a.w = im.naturalWidth
                 a.h = im.naturalHeight
                 done()
-            im.onload = fn_25
+            im.onload = onload_2
             im.onerror = no
             im.src = a.url
         else:
-            const m = document.createElement("video" if type == "video" else "audio")
+            m = document.createElement("video" if type == "video" else "audio")
             m.preload = "metadata"
             m.muted = True
-            def fn_26():
+            def fn_9():
                 a.dur = m.duration or 0 if isFinite(m.duration) else 0
                 a.w = m.videoWidth or 0
                 a.h = m.videoHeight or 0
@@ -1551,9 +1637,9 @@ def importFile(file):
                     thumbOf(a).then(done)
                 else:
                     done()
-            const got = fn_26
+            const got = fn_9
             # some recordings have no length written in them (it reads as endless, which froze the timeline): jumping far past the end makes the browser work it out
-            def fn_27():
+            def onloadedmetadata_2():
                 if isFinite(m.duration):
                     return got()
                 t = 0
@@ -1564,28 +1650,28 @@ def importFile(file):
                     t = 0
                     m.ondurationchange = None
                     got()
-                def later_3():
+                def later_5():
                     t = 0
                     ready()
-                t = setTimeout(later_3, 8000)
+                t = setTimeout(later_5, 8000)
                 m.ondurationchange = ready
                 m.currentTime = 1e101
-            m.onloadedmetadata = fn_27
+            m.onloadedmetadata = onloadedmetadata_2
             m.onerror = no
             m.src = a.url
-    return new Promise(fn_ok)
+    return Promise(fn_ok)
 def thumbOf(a):
     def fn_ok_2(ok):
         v = document.createElement("video")
         v.muted = True
         v.preload = "auto"
         v.src = a.url
-        def fn_28():
+        def onloadeddata_2():
             v.currentTime = Math.min(0.5, (a.dur or 1) / 2)
-        v.onloadeddata = fn_28
-        def fn_29():
+        v.onloadeddata = onloadeddata_2
+        def onseeked_2():
             try:
-                const c = document.createElement("canvas")
+                c = document.createElement("canvas")
                 c.width = 160
                 c.height = Math.round(160 * (a.h or 90) / (a.w or 160))
                 c.getContext("2d").drawImage(v, 0, 0, c.width, c.height)
@@ -1593,15 +1679,25 @@ def thumbOf(a):
             except Exception as e:
                 pass
             ok()
-        v.onseeked = fn_29
-        v.onerror = lambda: ok()
+        v.onseeked = onseeked_2
+        def onerror_2():
+            return ok()
+        v.onerror = onerror_2
         setTimeout(ok, 4000)
-    return new Promise(fn_ok_2)
+    return Promise(fn_ok_2)
 def removeAsset(id):
-    if P().clips.some(lambda c: c.asset == id) and not confirm("This file is used on the timeline. Remove it and its clips?"):
+    def any_c_2(c):
+        return c.asset == id
+    if P().clips.some(any_c_2) and not confirm("This file is used on the timeline. Remove it and its clips?"):
         return
-    P().clips.filter(lambda c: c.asset == id).forEach(lambda c: V.dropMedia(c.id))
-    P().clips = P().clips.filter(lambda c: c.asset != id)
+    def keep_c_2(c):
+        return c.asset == id
+    def each_c_2(c):
+        return V.dropMedia(c.id)
+    P().clips.filter(keep_c_2).forEach(each_c_2)
+    def keep_c_3(c):
+        return c.asset != id
+    P().clips = P().clips.filter(keep_c_3)
     URL.revokeObjectURL(V.assets[id].url)
     del V.assets[id]
     V.store.delAsset(id)
@@ -1609,7 +1705,9 @@ def removeAsset(id):
     renderLeft()
     buildTimeline()
     renderNow()
-window.addEventListener("dragover", lambda e: e.preventDefault())
+def on_dragover(e):
+    return e.preventDefault()
+window.addEventListener("dragover", on_dragover)
 def on_drop(e):
     e.preventDefault()
     if e.dataTransfer and e.dataTransfer.files and e.dataTransfer.files.length and not e.dataTransfer.getData("text/vida-asset"):
@@ -1624,15 +1722,19 @@ def tlLen():
     return Math.max(V.endTime() + 8, 30)
 # ---------- which property's keyframes to look at: all of them, or just one (the rest turn gray and see-through) ----------
 kfFocus = None
-grp = lambda pr: "pos" if pr == "x" or pr == "y" else pr
-kfLabel = lambda g: "Position" if g == "pos" else V.PROPS[g].label
+def grp(pr):
+    return "pos" if pr == "x" or pr == "y" else pr
+def kfLabel(g):
+    return "Position" if g == "pos" else V.PROPS[g].label
 def buildKfPick():
     host = $("kfpick")
     if not host:
         return
     host.textContent = ""
+    def keep_pr(pr):
+        return c.kf[pr].length and V.PROPS[pr]
     c = selClip()
-    props = [*new Set(Object.keys(c.kf or {}).filter(lambda pr: c.kf[pr].length and V.PROPS[pr]).map(grp))] if c else []
+    props = [*Set(Object.keys(c.kf or {}).filter(keep_pr).map(grp))] if c else []
     if kfFocus and not props.includes(kfFocus):
         kfFocus = None
     btn = el("button", "tg kfpick", V.icon("key") + "<span>Keyframes: " + esc(kfLabel(kfFocus) if kfFocus else "All") + "</span><i class=\"ez-car\"></i>")
@@ -1670,24 +1772,28 @@ def buildKfPick():
             e.preventDefault()
             e.stopImmediatePropagation()
             (items[i - 1] or items[items.length - 1]).focus()
-    def fn_30():
+    def onclick_25():
         if pop:
             close()
             return
         pop = el("div", "ez-pop kfpop")
         pop.setAttribute("role", "listbox")
-        def each_9([pr, label, n]):
+        def reduce_n(n, pr):
+            return n + (0 if pr == "y" and c.kf.x else c.kf[pr].length)
+        def map_pr(pr):
+            return [pr, kfLabel(pr), Math.max((c.kf.x or []).length, (c.kf.y or []).length) if pr == "pos" else c.kf[pr].length]
+        def each_10([pr, label, n]):
             it = el("button", "ez-item" + (" on" if pr == kfFocus else ""), "<span>" + esc(label) + "</span><small class=\"kfn\">" + n + (" keyframe" if n == 1 else " keyframes") + "</small>")
             it.type = "button"
             it.setAttribute("role", "option")
-            def fn_31():
+            def onclick_26():
                 kfFocus = pr
                 close()
                 buildKfPick()
                 buildTimeline()
-            it.onclick = fn_31
+            it.onclick = onclick_26
             pop.appendChild(it)
-        [[None, "All properties", Object.keys(c.kf).reduce(lambda n, pr: n + (0 if pr == "y" and c.kf.x else c.kf[pr].length), 0)]].concat(props.map(lambda pr: [pr, kfLabel(pr), Math.max((c.kf.x or []).length, (c.kf.y or []).length) if pr == "pos" else c.kf[pr].length])).forEach(each_9)
+        [[None, "All properties", Object.keys(c.kf).reduce(reduce_n, 0)]].concat(props.map(map_pr)).forEach(each_10)
         document.body.appendChild(pop)
         r = btn.getBoundingClientRect()
         pop.style.width = "250px"
@@ -1699,7 +1805,7 @@ def buildKfPick():
             on.focus({"preventScroll": True})
         document.addEventListener("pointerdown", away, True)
         document.addEventListener("keydown", key, True)
-    btn.onclick = fn_30
+    btn.onclick = onclick_25
     host.appendChild(btn)
 # ---------- the camera layer: a collapsible row above the tracks, with a lane of keyframe diamonds for each thing it can change ----------
 CAMROWS = [["Move", ["cx", "cy"]], ["Zoom", ["cz"]], ["Rotation", ["cr"]], ["Brightness", ["cb"]], ["Contrast", ["cc"]], ["Saturation", ["cs"]], ["Blur", ["cbl"]], ["Hue turn", ["ch"]]]
@@ -1717,24 +1823,24 @@ def buildCameraRows():
     hd.style.height = CAMH + "px"
     tog = el("button", "ib camtog" + (" open" if open else ""), V.icon("play"))
     tog.title = "Fold the camera (hides its layers)" if open else "Open the camera to see its layers"
-    def fn_e_6(e):
+    def onclick_27(e):
         e.stopPropagation()
         c = V.cam(True)
         c.open = not open
         commit()
         buildTimeline()
-    tog.onclick = fn_e_6
+    tog.onclick = onclick_27
     hd.append(tog, el("span", "", "Camera"))
     plus = el("button", "ib camplus", V.icon("plus"))
     plus.title = "Add a camera layer (an effect for the whole picture)"
-    def fn_e_7(e):
+    def onclick_28(e):
         e.stopPropagation()
         camAddMenu(plus)
-    plus.onclick = fn_e_7
+    plus.onclick = onclick_28
     hd.appendChild(plus)
     on = el("button", "ib" + (" on" if cam and cam.on == False else ""), V.icon("eyeoff" if cam and cam.on == False else "eye"))
     on.title = "Turn the camera on" if cam and cam.on == False else "Turn the camera off"
-    def fn_e_8(e):
+    def onclick_29(e):
         e.stopPropagation()
         c = V.cam(True)
         c.on = c.on == False
@@ -1742,25 +1848,25 @@ def buildCameraRows():
         buildTimeline()
         renderNow()
         renderInspector()
-    on.onclick = fn_e_8
+    on.onclick = onclick_29
     hd.appendChild(on)
-    def fn_32():
+    def onclick_30():
         c = V.cam()
         c.open = c.open == False
         commit()
         buildTimeline()
-    hd.onclick = fn_32
+    hd.onclick = onclick_30
     hd.title = "The Camera group holds the camera layer and the effect layers you add. It is always there and cannot be deleted. Click to open or fold it"
     names.appendChild(hd)
     sumRow = el("div", "camlr camhead")
     sumRow.style.height = CAMH + "px"
     lane.appendChild(sumRow)
-    def fn_33():
+    def onclick_31():
         c = V.cam()
         c.open = c.open == False
         commit()
         buildTimeline()
-    sumRow.onclick = fn_33
+    sumRow.onclick = onclick_31
     def addAt(e, props, row):
         r = row.getBoundingClientRect()
         t = Math.max(0, (e.clientX - r.left) / pps)
@@ -1777,7 +1883,7 @@ def buildCameraRows():
         d = el("i", "camk" + (" on" if camKey and camKey.k == k else ""))
         d.style.left = k.t * pps + "px"
         d.title = V.PROPS[pr].label + " at " + r2(k.t) + "s. Drag to move it, Delete removes it"
-        def fn_e_9(e):
+        def onpointerdown_2(e):
             e.stopPropagation()
             e.preventDefault()
             c = V.cam(True)
@@ -1786,17 +1892,25 @@ def buildCameraRows():
                 sel = "camera"
                 renderInspector()
             seek(k.t)
+            def map_q(q):
+                def find_z(z):
+                    return Math.abs(z.t - t0) < 1e-6
+                return [q, V.kfList(c, q).find(find_z)]
+            def keep_z(z):
+                return z[1]
             x0 = e.clientX
             t0 = k.t
-            refs = (props or [pr]).map(lambda q: [q, V.kfList(c, q).find(lambda z: Math.abs(z.t - t0) < 1e-6)]).filter(lambda z: z[1])
+            refs = (props or [pr]).map(map_q).filter(keep_z)
             moved = False
             def mv(ev):
                 moved = True
                 nt = Math.max(0, t0 + (ev.clientX - x0) / pps)
-                def each_10([q, kk]):
+                def each_11([q, kk]):
                     kk.t = nt
-                    V.kfList(c, q).sort(lambda a, b: a.t - b.t)
-                refs.forEach(each_10)
+                    def compare_a(a, b):
+                        return a.t - b.t
+                    V.kfList(c, q).sort(compare_a)
+                refs.forEach(each_11)
                 buildTimeline()
                 renderNow()
             def up():
@@ -1810,51 +1924,53 @@ def buildCameraRows():
             window.addEventListener("pointermove", mv)
             window.addEventListener("pointerup", up)
             buildTimeline()
-        d.onpointerdown = fn_e_9
+        d.onpointerdown = onpointerdown_2
         row.appendChild(d)
     h = CAMH
     # inside the dropdown, like the timeline: first the camera layer itself (a blue bar over the whole video, with its keyframe diamonds), then the effect layers
     if open:
-        const nm = el("div", "tname camlay camcore" + (" sel" if sel == "camera" else "") + (" off" if cam.on == False else ""))
+        nm = el("div", "tname camlay camcore" + (" sel" if sel == "camera" else "") + (" off" if cam.on == False else ""))
         nm.title = "The camera layer: move, zoom, turn and filter the whole picture. Click to edit it in Properties"
         nm.appendChild(el("span", "camli", V.icon("video")))
         nm.appendChild(el("span", "", "Camera"))
-        const eye0 = el("button", "ib", V.icon("eyeoff" if cam.on == False else "eye"))
+        eye0 = el("button", "ib", V.icon("eyeoff" if cam.on == False else "eye"))
         eye0.title = "Turn the camera on" if cam.on == False else "Turn the camera off"
-        def fn_e_10(e):
+        def onclick_32(e):
             e.stopPropagation()
             cam.on = cam.on == False
             commit()
             buildTimeline()
             renderNow()
             renderInspector()
-        eye0.onclick = fn_e_10
+        eye0.onclick = onclick_32
         nm.appendChild(eye0)
-        const lk = el("button", "ib", V.icon("lock"))
+        lk = el("button", "ib", V.icon("lock"))
         lk.title = "The camera cannot be deleted"
-        def fn_e_11(e):
+        def onclick_33(e):
             e.stopPropagation()
             camRefuse()
-        lk.onclick = fn_e_11
+        lk.onclick = onclick_33
         nm.appendChild(lk)
-        nm.onclick = lambda: select("camera")
+        def onclick_34():
+            return select("camera")
+        nm.onclick = onclick_34
         names.appendChild(nm)
-        const row = el("div", "trow camtrow")
-        def fn_e_12(e):
+        row = el("div", "trow camtrow")
+        def onpointerdown_3(e):
             if e.target == row:
                 select("camera")
-        row.onpointerdown = fn_e_12
-        const bar = el("div", "clip camclip core" + (" sel" if sel == "camera" else "") + (" off" if cam.on == False else ""), "<span>Camera</span><i class=\"edge l\"></i><i class=\"edge r\"></i>")
+        row.onpointerdown = onpointerdown_3
+        bar = el("div", "clip camclip core" + (" sel" if sel == "camera" else "") + (" off" if cam.on == False else ""), "<span>Camera</span><i class=\"edge l\"></i><i class=\"edge r\"></i>")
         bar.style.left = "0px"
         bar.style.width = Math.max(30, cam.dur * pps) + "px"
-        const seen = {}
+        seen = {}
         js(r"""CAMROWS.forEach(([, props]) => V.kfList(cam, props[0]).forEach((k) => { const key = Math.round(k.t * 1000); if (!seen[key]) { seen[key] = 1; const d = el('i', 'camk sum'); d.style.left = k.t * pps + 'px'; d.title = 'A camera keyframe at ' + r2(k.t) + 's'; bar.appendChild(d); } }));""")
-        def fn_e_13(e):
+        def onpointerdown_4(e):
             e.stopPropagation()
             r = bar.getBoundingClientRect()
             seek(Math.max(0, Math.min(cam.dur, (e.clientX - r.left) / pps)))
             select("camera")
-        bar.onpointerdown = fn_e_13
+        bar.onpointerdown = onpointerdown_4
         row.appendChild(bar)
         lane.appendChild(row)
         h += ROWH
@@ -1872,7 +1988,7 @@ def buildCameraRows():
             nm.appendChild(el("span", "", esc(d.name)))
             eye = el("button", "ib", V.icon("eyeoff" if f.on == False else "eye"))
             eye.title = "Turn this camera layer on" if f.on == False else "Turn this camera layer off"
-            def fn_e_14(e):
+            def onclick_35(e):
                 e.stopPropagation()
                 f.on = f.on == False
                 commit()
@@ -1880,27 +1996,30 @@ def buildCameraRows():
                 renderNow()
                 if sel == id:
                     renderInspector()
-            eye.onclick = fn_e_14
+            eye.onclick = onclick_35
             nm.appendChild(eye)
             xb = el("button", "ib", V.icon("x"))
             xb.title = "Remove this camera layer"
-            def fn_e_15(e):
+            def onclick_36(e):
                 e.stopPropagation()
                 removeCamLayer(f)
-            xb.onclick = fn_e_15
+            xb.onclick = onclick_36
             nm.appendChild(xb)
-            nm.onclick = lambda: select(id)
+            def onclick_37():
+                return select(id)
+            nm.onclick = onclick_37
             names.appendChild(nm)
             const row = el("div", "trow camtrow")
-            def fn_e_16(e):
+            def onpointerdown_5(e):
                 if e.target == row:
                     select(id)
-            row.onpointerdown = fn_e_16
+            row.onpointerdown = onpointerdown_5
             const bar = el("div", "clip camclip" + (" sel" if isSel else "") + (" off" if f.on == False else ""), "<span>" + esc(d.name) + "</span><i class=\"edge l\" data-edge=\"l\"></i><i class=\"edge r\" data-edge=\"r\"></i>")
-            lenOf = lambda: f.len or Math.max(0.2, cam.dur - (f.start or 0))
+            def lenOf():
+                return f.len or Math.max(0.2, cam.dur - (f.start or 0))
             bar.style.left = (f.start or 0) * pps + "px"
             bar.style.width = Math.max(10, lenOf() * pps) + "px"
-            def fn_e_17(e):
+            def onpointerdown_6(e):
                 if e.button != 0:
                     return
                 e.stopPropagation()
@@ -1919,7 +2038,7 @@ def buildCameraRows():
                     if edge == "r":
                         f.len = Math.max(0.1, l0 + dt)
                     elif edge == "l":
-                        const ns = Math.max(0, Math.min(s0 + l0 - 0.1, s0 + dt))
+                        ns = Math.max(0, Math.min(s0 + l0 - 0.1, s0 + dt))
                         f.len = l0 - (ns - s0)
                         f.start = ns
                     else:
@@ -1940,7 +2059,7 @@ def buildCameraRows():
                 window.addEventListener("pointermove", mv)
                 window.addEventListener("pointerup", up)
                 buildTimeline()
-            bar.onpointerdown = fn_e_17
+            bar.onpointerdown = onpointerdown_6
             row.appendChild(bar)
             lane.appendChild(row)
             h += ROWH
@@ -1948,7 +2067,9 @@ def buildCameraRows():
     return h
 # the little menu behind the + on the Camera row: pick an effect and it becomes a camera layer
 def camAddMenu(anchor):
-    document.querySelectorAll(".camaddmenu").forEach(lambda n: n.remove())
+    def each_n_2(n):
+        return n.remove()
+    document.querySelectorAll(".camaddmenu").forEach(each_n_2)
     m = el("div", "camaddmenu")
     r = anchor.getBoundingClientRect()
     m.style.left = Math.max(6, r.left) + "px"
@@ -1959,12 +2080,12 @@ def camAddMenu(anchor):
         b = el("button", "", V.icon(d.icon) + "<span>" + esc(d.name) + "</span>")
         b.type = "button"
         b.title = d.desc
-        def fn_34():
+        def onclick_38():
             m.remove()
             c = V.cam()
             c.open = True
             addCamLayer(t)
-        b.onclick = fn_34
+        b.onclick = onclick_38
         m.appendChild(b)
     V.camFxTypes().forEach(each_t)
     document.body.appendChild(m)
@@ -1972,7 +2093,9 @@ def camAddMenu(anchor):
         if not m.contains(e.target) and e.target != anchor:
             m.remove()
             document.removeEventListener("pointerdown", away, True)
-    setTimeout(lambda: document.addEventListener("pointerdown", away, True), 0)
+    def later_6():
+        return document.addEventListener("pointerdown", away, True)
+    setTimeout(later_6, 0)
     js(r"""document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { m.remove(); document.removeEventListener('keydown', k, true); } }, true);""")
 def camRefuse():
     toast("The camera cannot be deleted. Every video has one! Turn it off with its eye if you do not want it")
@@ -2013,7 +2136,9 @@ def camLayerInspector(f):
     rbody.appendChild(el("p", "note", "This effect acts on the whole picture, on top of everything the camera sees. Drag its blue bar on the timeline to move it, or drag its edges to change how long it lasts!"))
     back = el("button", "btn", V.icon("video") + "Back to the camera")
     back.type = "button"
-    back.onclick = lambda: select("camera")
+    def onclick_39():
+        return select("camera")
+    back.onclick = onclick_39
     rbody.appendChild(back)
     def num_fn_x_2(x):
         f.start = Math.max(0, x)
@@ -2034,7 +2159,9 @@ def camLayerInspector(f):
     rbody.appendChild(fxCard({"fxs": c.layers}, f, c.layers.indexOf(f)))
     rm = el("button", "btn", V.icon("trash") + "Remove this camera layer")
     rm.type = "button"
-    rm.onclick = lambda: removeCamLayer(f)
+    def onclick_40():
+        return removeCamLayer(f)
+    rm.onclick = onclick_40
     rbody.appendChild(rm)
 def camInspector():
     c = V.cam()
@@ -2043,39 +2170,43 @@ def camInspector():
     on = el("input")
     on.type = "checkbox"
     on.checked = c.on != False
-    def fn_35():
+    def onchange_5():
         c.on = on.checked
         commit()
         buildTimeline()
         renderNow()
-    on.onchange = fn_35
+    on.onchange = onchange_5
     rbody.appendChild(fr("Camera on", on))
     pv = el("input")
     pv.type = "checkbox"
     pv.checked = V.camPreview != False
-    def fn_36():
+    def onchange_6():
         V.camPreview = pv.checked
         renderNow()
-    pv.onchange = fn_36
+    pv.onchange = onchange_6
     rbody.appendChild(fr("Show it here", pv))
     rbody.appendChild(el("p", "note", "Turn \"Show it here\" off to drag things around the picture without the camera moving them. The export always uses the camera!"))
     def g(title, list):
         s = sec(title)
-        list.forEach(lambda [pr, lo, hi]: s.appendChild(propRow(c, pr, lo, hi)))
+        def each_12([pr, lo, hi]):
+            return s.appendChild(propRow(c, pr, lo, hi))
+        list.forEach(each_12)
         rbody.appendChild(s)
     g("Movement", [["cx", -P().w, P().w], ["cy", -P().h, P().h], ["cz", 0.1, 4], ["cr", -180, 180]])
     g("Filter", [["cb", 0, 2], ["cc", 0, 2], ["cs", 0, 3], ["cbl", 0, 30], ["ch", -180, 180]])
     ls = sec("Camera layers")
     ls.appendChild(el("p", "note", "A camera layer is an effect for the whole picture, like Zoom Punch. Pick one to add it at the playhead!"))
     if c.layers.length:
-        const list = el("div", "camlist")
+        list = el("div", "camlist")
         def each_f_3(f):
             d = V.FX[f.type]
             if not d:
                 return
             b = el("button", "btn" + (" off" if f.on == False else ""), V.icon(d.icon) + esc(d.name))
             b.type = "button"
-            b.onclick = lambda: select("cl:" + f.id)
+            def onclick_41():
+                return select("cl:" + f.id)
+            b.onclick = onclick_41
             list.appendChild(b)
         c.layers.forEach(each_f_3)
         ls.appendChild(list)
@@ -2085,7 +2216,9 @@ def camInspector():
         b = el("button", "btn", V.icon(d.icon) + esc(d.name))
         b.type = "button"
         b.title = d.desc
-        b.onclick = lambda: addCamLayer(t)
+        def onclick_42():
+            return addCamLayer(t)
+        b.onclick = onclick_42
         grid.appendChild(b)
     V.camFxTypes().forEach(each_t_2)
     ls.appendChild(grid)
@@ -2103,23 +2236,25 @@ def buildTimeline():
     $("tlinner").style.setProperty("--sec", pps + "px")
     # ruler
     ruler.textContent = ""
+    def find_s(s):
+        return s * pps >= 70
     steps = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120]
-    step = steps.find(lambda s: s * pps >= 70) or 120
+    step = steps.find(find_s) or 120
     minor = step / (5 if step >= 1 else 2)
     per = Math.round(step / minor)
     cfor let i = 0; i * minor <= len; i += 1:
-        const t = i * minor
-        const major = i % per == 0
-        const k = el("div", "tick" + ("" if major else " mn"))
+        t = i * minor
+        major = i % per == 0
+        k = el("div", "tick" + ("" if major else " mn"))
         k.style.left = t * pps + "px"
         if major:
             k.appendChild(el("b", "", fmt(Math.round(t * 100) / 100 + 1e-6).slice(0, 8 if step < 1 else 5)))
         ruler.appendChild(k)
     # names + tracks
-    def each_n(n):
+    def each_n_3(n):
         if n.id != "tlcorner":
             n.remove()
-    Array.from(names.children).forEach(each_n)
+    Array.from(names.children).forEach(each_n_3)
     tracksEl.textContent = ""
     camH = buildCameraRows()
     def each_tr(tr, ti):
@@ -2147,21 +2282,21 @@ def buildTimeline():
             commit()
             buildTimeline()
         mk("lock", "Unlock this track" if tr.locked else "Lock this track", mk_fn_3, tr.locked)
-        def fn_37():
+        def ondblclick_2():
             const n = prompt("Track name", tr.name)
             if n:
                 tr.name = n
                 commit()
                 buildTimeline()
-        nm.firstChild.ondblclick = fn_37
+        nm.firstChild.ondblclick = ondblclick_2
         names.appendChild(nm)
         row = el("div", "trow")
         row.dataset.t = ti
-        def fn_e_18(e):
+        def ondragover_3(e):
             if e.dataTransfer.types.includes("text/vida-asset"):
                 e.preventDefault()
-        row.ondragover = fn_e_18
-        def fn_e_19(e):
+        row.ondragover = ondragover_3
+        def ondrop_3(e):
             id = e.dataTransfer.getData("text/vida-asset")
             if not id:
                 return
@@ -2177,8 +2312,12 @@ def buildTimeline():
             buildTimeline()
             renderInspector()
             renderNow()
-        row.ondrop = fn_e_19
-        p.clips.filter(lambda c: c.track == ti).forEach(lambda c: row.appendChild(clipEl(c)))
+        row.ondrop = ondrop_3
+        def keep_c_4(c):
+            return c.track == ti
+        def each_c_3(c):
+            return row.appendChild(clipEl(c))
+        p.clips.filter(keep_c_4).forEach(each_c_3)
         tracksEl.appendChild(row)
     p.tracks.forEach(each_tr)
     $("tlinner").style.minHeight = 28 + camH + p.tracks.length * ROWH + "px"
@@ -2192,22 +2331,22 @@ def peaksOf(a):
     if a.peaksBusy:
         return None
     a.peaksBusy = True
-    async def fn_38():
+    async def fn_10():
         try:
-            const AC = window.OfflineAudioContext or window.webkitOfflineAudioContext
-            const ab = await new AC(1, 1, 44100).decodeAudioData(await a.blob.arrayBuffer())
-            const ch = ab.getChannelData(0)
-            const per = 50
+            AC = window.OfflineAudioContext or window.webkitOfflineAudioContext
+            ab = await new AC(1, 1, 44100).decodeAudioData(await a.blob.arrayBuffer())
+            ch = ab.getChannelData(0)
+            per = 50
             const n = Math.max(1, Math.ceil(ab.duration * per))
-            const size = Math.max(1, Math.floor(ch.length / n))
-            const step = Math.max(1, size / 48 | 0)
-            const data = new Float32Array(n)
-            let top = 1e-6
+            size = Math.max(1, Math.floor(ch.length / n))
+            step = Math.max(1, size / 48 | 0)
+            data = Float32Array(n)
+            top = 1e-6
             cfor let i = 0; i < n; i += 1:
-                let m = 0
+                m = 0
                 const e = Math.min(ch.length, i * size + size)
                 cfor let j = i * size; j < e; j += step:
-                    const v = Math.abs(ch[j])
+                    v = Math.abs(ch[j])
                     if v > m:
                         m = v
                 data[i] = m
@@ -2221,7 +2360,7 @@ def peaksOf(a):
             a.peaks = {"none": True}
         a.peaksBusy = False
         buildTimeline()
-    fn_38()
+    fn_10()
     return None
 def waveEl(c, a):
     const cv = el("canvas", "wave")
@@ -2241,15 +2380,15 @@ def waveEl(c, a):
     cfor let x = 2; x < w - 1; x += gap:
         let amp
         if pk:
-            const t = V.srcTime(c, x / w * c.dur)
-            const i = Math.floor(t * pk.per)
+            t = V.srcTime(c, x / w * c.dur)
+            i = Math.floor(t * pk.per)
             amp = pk.data[Math.min(pk.data.length - 1, Math.max(0, i))]
         else:
             amp = 0.18 + 0.1 * Math.sin(x * 0.7 + c.start * 5)
         # quiet placeholder bars until the file has been read
-        const bh = Math.max(3, amp * (h - 10)) * dpr
-        const X = x * k
-        const cy = cv.height / 2
+        bh = Math.max(3, amp * (h - 10)) * dpr
+        X = x * k
+        cy = cv.height / 2
         g.beginPath()
         g.moveTo(X, cy - bh / 2)
         g.lineTo(X, cy + bh / 2)
@@ -2266,11 +2405,17 @@ def graphAtPlayhead():
     c = selClip()
     if not c:
         return toast("Select a clip that has keyframes first")
+    def map_pr_2(pr):
+        return {"pr": pr, "s": segAt(c, pr, tl)}
+    def keep_x(x):
+        return x.s
     tl = clamp(T - c.start, 0, c.dur)
-    found = Object.keys(c.kf or {}).map(lambda pr: {"pr": pr, "s": segAt(c, pr, tl)}).filter(lambda x: x.s)
+    found = Object.keys(c.kf or {}).map(map_pr_2).filter(keep_x)
     if not found.length:
         return toast("Move the playhead between two keyframes first (the orange diamonds)")
-    easeDialog(c, found[0].pr, found[0].s.a, found.map(lambda x: {"pr": x.pr, "k": x.s.a}) if found.length > 1 else None)
+    def map_x(x):
+        return {"pr": x.pr, "k": x.s.a}
+    easeDialog(c, found[0].pr, found[0].s.a, found.map(map_x) if found.length > 1 else None)
 $("graphbtn").onclick = graphAtPlayhead
 def clipEl(c):
     d = el("div", "clip " + c.type + (" sel" if c.id == sel else ""))
@@ -2289,25 +2434,27 @@ def clipEl(c):
     d.appendChild(el("i", "edge r"))
     if c.id == sel:
         def each_pr_2(pr, pi):
-            def each_k_2(k):
+            def each_k_3(k):
                 dot = el("i", "kdot" + (" dim" if kfFocus and kfFocus != grp(pr) else ""))
                 dot.style.left = k.t * pps + "px"
                 d.appendChild(dot)
-            c.kf[pr].forEach(each_k_2)
+            c.kf[pr].forEach(each_k_3)
             cfor let i = 0; i < c.kf[pr].length - 1; i += 1:
-                const a0 = c.kf[pr][i]
-                const b0 = c.kf[pr][i + 1]
-                const wpx = (b0.t - a0.t) * pps
+                a0 = c.kf[pr][i]
+                b0 = c.kf[pr][i + 1]
+                wpx = (b0.t - a0.t) * pps
                 if wpx < 30:
                     continue
-                const ln = el("i", "ksegline" + (" has" if a0.ep or a0.e and a0.e != "easeInOut" else "") + (" dim" if kfFocus and kfFocus != grp(pr) else ""))
+                ln = el("i", "ksegline" + (" has" if a0.ep or a0.e and a0.e != "easeInOut" else "") + (" dim" if kfFocus and kfFocus != grp(pr) else ""))
                 ln.title = V.PROPS[pr].label + ": a custom curve is set between these keyframes" if a0.ep or a0.e and a0.e != "easeInOut" else ""
                 ln.style.left = a0.t * pps + "px"
                 ln.style.width = wpx + "px"
                 d.appendChild(ln)
                 # (the little graph buttons that used to sit here are gone: the Graph button and the inspector rows open the curve editor)
         Object.keys(c.kf or {}).forEach(each_pr_2)
-    d.addEventListener("pointerdown", lambda e: clipDown(e, c, d))
+    def on_pointerdown_5(e):
+        return clipDown(e, c, d)
+    d.addEventListener("pointerdown", on_pointerdown_5)
     return d
 # when Snap is on, the playhead also snaps to the start and end of every clip (and to 0); it returns the snapped time and whether it snapped
 def snapPlayhead(t):
@@ -2316,13 +2463,15 @@ def snapPlayhead(t):
     best = t
     bd = 8 / pps
     hit = False
-    def each_x(x):
+    def map_c(c):
+        return [c.start, c.start + c.dur]
+    def each_x_3(x):
         dd = Math.abs(x - t)
         if dd < bd:
             bd = dd
             best = x
             hit = True
-    [0].concat(*P().clips.map(lambda c: [c.start, c.start + c.dur])).forEach(each_x)
+    [0].concat(*P().clips.map(map_c)).forEach(each_x_3)
     return [best, hit]
 def snapTime(t, skipId, edgeToo):
     if not snapOn:
@@ -2331,16 +2480,16 @@ def snapTime(t, skipId, edgeToo):
     best = t
     bd = tol
     cand = [0, T]
-    def each_c_2(c):
+    def each_c_4(c):
         if c.id != skipId:
             cand.push(c.start, c.start + c.dur)
-    P().clips.forEach(each_c_2)
-    def each_x_2(x):
+    P().clips.forEach(each_c_4)
+    def each_x_4(x):
         dd = Math.abs(x - t)
         if dd < bd:
             bd = dd
             best = x
-    cand.forEach(each_x_2)
+    cand.forEach(each_x_4)
     return best
 def clipDown(e, c, d):
     if e.button != 0:
@@ -2362,7 +2511,7 @@ def clipDown(e, c, d):
         dt = (ev.clientX - x0) / pps
         if edge == "l":
             let ns = snapTime(o.start + dt, c.id)
-            let delta = ns - o.start
+            delta = ns - o.start
             delta = clamp(delta, -o.start, o.dur - 0.1)
             if c.type == "video" or c.type == "audio":
                 delta = Math.max(delta, -o.in / c.speed) if c.speed > 0 else delta
@@ -2370,21 +2519,21 @@ def clipDown(e, c, d):
             c.dur = o.dur - delta
             c.in = V.srcTime({"in": o.in, "speed": c.speed, "kf": c.kf}, delta)
         elif edge == "r":
-            let ne = snapTime(o.start + o.dur + dt, c.id)
-            let nd = Math.max(0.1, ne - o.start)
+            ne = snapTime(o.start + o.dur + dt, c.id)
+            nd = Math.max(0.1, ne - o.start)
             if c.type == "video" or c.type == "audio":
-                const rate = (V.srcTime(c, o.dur) - c.in) / o.dur
+                rate = (V.srcTime(c, o.dur) - c.in) / o.dur
                 if rate > 0:
                     nd = Math.min(nd, (maxSrc - o.in) / rate)
             c.dur = nd
         else:
             let ns = Math.max(0, o.start + dt)
-            const s1 = snapTime(ns, c.id)
-            const s2 = snapTime(ns + o.dur, c.id) - o.dur
+            s1 = snapTime(ns, c.id)
+            s2 = snapTime(ns + o.dur, c.id) - o.dur
             ns = s1 if Math.abs(s1 - ns) <= Math.abs(s2 - ns) else s2
             c.start = Math.max(0, ns)
-            const rows = tracksEl.getBoundingClientRect()
-            const ti = clamp(Math.floor((ev.clientY - rows.top) / ROWH), 0, P().tracks.length - 1)
+            rows = tracksEl.getBoundingClientRect()
+            ti = clamp(Math.floor((ev.clientY - rows.top) / ROWH), 0, P().tracks.length - 1)
             if not P().tracks[ti].locked:
                 c.track = ti
         buildTimeline()
@@ -2411,7 +2560,7 @@ def followPlayhead():
 def on_scroll():
     names.scrollTop = scroll.scrollTop
 scroll.addEventListener("scroll", on_scroll)
-def on_pointerdown_5(e):
+def on_pointerdown_6(e):
     pause()
     def set(ev):
         r = $("tlinner").getBoundingClientRect()
@@ -2419,55 +2568,62 @@ def on_pointerdown_5(e):
         $("playhead").classList.toggle("snapped", hit)
         seek(t)
     set(e)
-    mv = lambda ev: set(ev)
+    def mv(ev):
+        return set(ev)
     def up():
         $("playhead").classList.remove("snapped")
         window.removeEventListener("pointermove", mv)
         window.removeEventListener("pointerup", up)
     window.addEventListener("pointermove", mv)
     window.addEventListener("pointerup", up)
-ruler.addEventListener("pointerdown", on_pointerdown_5)
-def on_pointerdown_6(e):
+ruler.addEventListener("pointerdown", on_pointerdown_6)
+def on_pointerdown_7(e):
     if e.target.classList.contains("trow"):
         select(None)
-        const r = $("tlinner").getBoundingClientRect()
+        r = $("tlinner").getBoundingClientRect()
         pause()
         seek(snapPlayhead((e.clientX - r.left) / pps)[0])
-tracksEl.addEventListener("pointerdown", on_pointerdown_6)
-def fn_e_20(e):
+tracksEl.addEventListener("pointerdown", on_pointerdown_7)
+def oninput_4(e):
     pps = +e.target.value
     buildTimeline()
-$("tzoom").oninput = fn_e_20
-def fn_39():
+$("tzoom").oninput = oninput_4
+def onclick_43():
     $("tzoom").value = pps = clamp(pps * 1.3, 10, 400)
     buildTimeline()
-$("tzin").onclick = fn_39
-def fn_40():
+$("tzin").onclick = onclick_43
+def onclick_44():
     $("tzoom").value = pps = clamp(pps / 1.3, 10, 400)
     buildTimeline()
-$("tzout").onclick = fn_40
-def fn_41():
+$("tzout").onclick = onclick_44
+def onclick_45():
     snapOn = not snapOn
     $("snap").classList.toggle("on", snapOn)
-$("snap").onclick = fn_41
+$("snap").onclick = onclick_45
 $("snap").classList.add("on")
-def fn_42():
+def onclick_46():
     autoKey = not autoKey
     $("autokey").classList.toggle("on", autoKey)
     toast("Auto-key is on: changes at the playhead make keyframes" if autoKey else "Auto-key is off")
-$("autokey").onclick = fn_42
-def fn_43():
+$("autokey").onclick = onclick_46
+def onclick_47():
     P().tracks.unshift({"id": V.uid(), "name": "Layer " + (P().tracks.length + 1)})
-    P().clips.forEach(lambda c: (c.track++))
+    def each_c_5(c):
+        return (c.track++)
+    P().clips.forEach(each_c_5)
     commit()
     buildTimeline()
-$("addtrack").onclick = fn_43
+$("addtrack").onclick = onclick_47
 # split, duplicate, delete
 def splitAt():
     pause()
     c = selClip()
     if not c or T <= c.start + 0.03 or T >= c.start + c.dur - 0.03:
-        c = P().clips.filter(lambda x: T > x.start + 0.03 and T < x.start + x.dur - 0.03).sort(lambda a, b: a.track - b.track)[0]
+        def keep_x_2(x):
+            return T > x.start + 0.03 and T < x.start + x.dur - 0.03
+        def compare_a_2(a, b):
+            return a.track - b.track
+        c = P().clips.filter(keep_x_2).sort(compare_a_2)[0]
     if not c:
         toast("Put the playhead inside a clip to split it")
         return
@@ -2509,29 +2665,43 @@ def dupClip():
     renderNow()
 # ---------- copy, cut and paste: the clip is kept in the browser's own storage (with its picture, video or sound), so it can be pasted in this video or in any other one ----------
 def clipDB():
-    def fn_ok_4(ok, no):
+    def fn_ok_3(ok, no):
         r = indexedDB.open("vida-clipboard", 1)
-        r.onupgradeneeded = lambda: r.result.createObjectStore("kv")
-        r.onsuccess = lambda: ok(r.result)
-        r.onerror = lambda: no(r.error)
-    return new Promise(fn_ok_4)
+        def onupgradeneeded_2():
+            return r.result.createObjectStore("kv")
+        r.onupgradeneeded = onupgradeneeded_2
+        def onsuccess_2():
+            return ok(r.result)
+        r.onsuccess = onsuccess_2
+        def onerror_3():
+            return no(r.error)
+        r.onerror = onerror_3
+    return Promise(fn_ok_3)
 def clipPut(v):
-    def then_db_2(db):
-        def fn_ok_8(ok, no):
+    def then_db(db):
+        def fn_ok_4(ok, no):
             t = db.transaction("kv", "readwrite")
             t.objectStore("kv").put(v, "clip")
-            t.oncomplete = lambda: ok()
-            t.onerror = lambda: no(t.error)
-        return new Promise(fn_ok_8)
-    return clipDB().then(then_db_2)
+            def oncomplete_2():
+                return ok()
+            t.oncomplete = oncomplete_2
+            def onerror_4():
+                return no(t.error)
+            t.onerror = onerror_4
+        return Promise(fn_ok_4)
+    return clipDB().then(then_db)
 def clipGet():
-    def then_db_4(db):
-        def fn_ok_12(ok, no):
+    def then_db_2(db):
+        def fn_ok_5(ok, no):
             q = db.transaction("kv", "readonly").objectStore("kv").get("clip")
-            q.onsuccess = lambda: ok(q.result)
-            q.onerror = lambda: no(q.error)
-        return new Promise(fn_ok_12)
-    return clipDB().then(then_db_4)
+            def onsuccess_3():
+                return ok(q.result)
+            q.onsuccess = onsuccess_3
+            def onerror_5():
+                return no(q.error)
+            q.onerror = onerror_5
+        return Promise(fn_ok_5)
+    return clipDB().then(then_db_2)
 async def copyClip(cut):
     c = selClip()
     if not c:
@@ -2565,9 +2735,9 @@ async def pasteClip():
             f.id = V.uid()
         b.fxs.forEach(each_f_4)
     if rec.asset and rec.asset.blob:
-        let have = V.assets[rec.asset.id]
+        have = V.assets[rec.asset.id]
         if not have or have.name != rec.asset.name:
-            const na = {"id": V.uid(), "name": rec.asset.name, "type": rec.asset.type, "blob": rec.asset.blob, "url": URL.createObjectURL(rec.asset.blob), "w": rec.asset.w, "h": rec.asset.h, "dur": rec.asset.dur}
+            na = {"id": V.uid(), "name": rec.asset.name, "type": rec.asset.type, "blob": rec.asset.blob, "url": URL.createObjectURL(rec.asset.blob), "w": rec.asset.w, "h": rec.asset.h, "dur": rec.asset.dur}
             V.assets[na.id] = na
             V.store.saveAsset(na)
             if na.type == "video":
@@ -2604,7 +2774,9 @@ def delClip():
     if not c:
         return
     V.dropMedia(c.id)
-    P().clips = P().clips.filter(lambda x: x.id != c.id)
+    def keep_x_3(x):
+        return x.id != c.id
+    P().clips = P().clips.filter(keep_x_3)
     sel = None
     commit()
     buildTimeline()
@@ -2616,19 +2788,23 @@ $("del").onclick = delClip
 V.ICONS.paste = "<path d=\"M9 4h6v3H9zM7 6H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-1\"/><path d=\"M9 13h6M9 17h4\"/>"
 V.ICONS.cut = "<circle cx=\"6\" cy=\"6\" r=\"2.6\"/><circle cx=\"6\" cy=\"18\" r=\"2.6\"/><path d=\"M8.2 7.6L20 17M8.2 16.4L20 7\"/>"
 block:
-    const cb = $("copy")
-    const cu = $("cut")
-    const pb = $("paste")
+    cb = $("copy")
+    cu = $("cut")
+    pb = $("paste")
     cb.innerHTML = V.icon("copy")
     cu.innerHTML = V.icon("cut")
     pb.innerHTML = V.icon("paste")
-    cb.onclick = lambda: copyClip(False)
-    cu.onclick = lambda: copyClip(True)
+    def onclick_48():
+        return copyClip(False)
+    cb.onclick = onclick_48
+    def onclick_49():
+        return copyClip(True)
+    cu.onclick = onclick_49
     pb.onclick = pasteClip
     refreshPasteBtn()
     addEventListener("focus", refreshPasteBtn)
 # the timeline height
-def on_pointerdown_7(e):
+def on_pointerdown_8(e):
     h0 = $("timeline").getBoundingClientRect().height
     y0 = e.clientY
     def mv(ev):
@@ -2640,7 +2816,7 @@ def on_pointerdown_7(e):
         window.removeEventListener("pointerup", up)
     window.addEventListener("pointermove", mv)
     window.addEventListener("pointerup", up)
-$("vsplit").addEventListener("pointerdown", on_pointerdown_7)
+$("vsplit").addEventListener("pointerdown", on_pointerdown_8)
 # ---------- the inspector ----------
 rbody = $("rbody")
 valueRefs = []
@@ -2673,7 +2849,9 @@ def sld(v, lo, hi, step, f):
     i.max = hi
     i.step = step
     i.value = v
-    i.addEventListener("input", lambda: f(parseFloat(i.value)))
+    def on_input_3():
+        return f(parseFloat(i.value))
+    i.addEventListener("input", on_input_3)
     return i
 def sel2(list, v, f):
     s = el("select")
@@ -2684,7 +2862,9 @@ def sel2(list, v, f):
             op.selected = True
         s.appendChild(op)
     list.forEach(each_o)
-    s.onchange = lambda: f(s.value)
+    def onchange_7():
+        return f(s.value)
+    s.onchange = onchange_7
     return s
 def touchC():
     renderNow()
@@ -2693,12 +2873,15 @@ def touchC():
 def mediaRow(c, prop, o):
     def_ = V.PROPS[prop]
     log = not not def_.log
-    now = lambda: clamp(T - c.start, 0, c.dur)
+    def now():
+        return clamp(T - c.start, 0, c.dur)
     ctl = el("div", "ctl")
     diamond = el("button", "kf", V.icon("key"))
     gbtn = el("button", "eseg", V.icon("curve"))
-    lg = lambda hz: Math.log(hz / V.FILTER_MIN) / Math.log(V.FILTER_MAX / V.FILTER_MIN)
-    hz = lambda t: Math.round(V.FILTER_MIN * Math.pow(V.FILTER_MAX / V.FILTER_MIN, t))
+    def lg(hz):
+        return Math.log(hz / V.FILTER_MIN) / Math.log(V.FILTER_MAX / V.FILTER_MIN)
+    def hz(t):
+        return Math.round(V.FILTER_MIN * Math.pow(V.FILTER_MAX / V.FILTER_MIN, t))
     let n = None
     sl = None
     def show(v):
@@ -2743,13 +2926,13 @@ def mediaRow(c, prop, o):
             sl.value = v
         n = num(0, num_fn_x_4, {"step": def_.step})
     gbtn.title = "Easing graph between these two keyframes"
-    def fn_44():
+    def onclick_50():
         g = segAt(c, prop, now())
         if g:
             easeDialog(c, prop, g.a)
-    gbtn.onclick = fn_44
+    gbtn.onclick = onclick_50
     diamond.title = "Keyframe: " + def_.label + " at the playhead"
-    def fn_45():
+    def onclick_51():
         t = now()
         ex = V.keyAt(c, prop, t)
         if ex:
@@ -2760,7 +2943,7 @@ def mediaRow(c, prop, o):
         touchC()
         buildTimeline()
         refreshKeyList()
-    diamond.onclick = fn_45
+    diamond.onclick = onclick_51
     ctl.append(gbtn, diamond, sl)
     if n:
         n.classList.add("num")
@@ -2792,11 +2975,11 @@ def propRow(c, prop, lo, hi):
     n.classList.add("num")
     gbtn = el("button", "eseg", V.icon("curve"))
     gbtn.title = "Easing graph between these two keyframes"
-    def fn_46():
+    def onclick_52():
         s = segAt(c, prop, clamp(T - c.start, 0, c.dur))
         if s:
             easeDialog(c, prop, s.a)
-    gbtn.onclick = fn_46
+    gbtn.onclick = onclick_52
     def setDiamond():
         sg = segAt(c, prop, clamp(T - c.start, 0, c.dur))
         gbtn.style.display = "" if sg else "none"
@@ -2805,7 +2988,7 @@ def propRow(c, prop, lo, hi):
         diamond.classList.toggle("on", not not V.keyAt(c, prop, t))
     diamond.title = "Keyframe: " + def_.label + " at the playhead"
     setDiamond()
-    def fn_47():
+    def onclick_53():
         t = clamp(T - c.start, 0, c.dur)
         ex = V.keyAt(c, prop, t)
         if ex:
@@ -2813,11 +2996,13 @@ def propRow(c, prop, lo, hi):
         else:
             V.setKey(c, prop, t, V.valueAt(c, prop, t))
         setDiamond()
-        valueRefs.forEach(lambda f: f())
+        def each_f_5(f):
+            return f()
+        valueRefs.forEach(each_f_5)
         touchC()
         buildTimeline()
         refreshKeyList()
-    diamond.onclick = fn_47
+    diamond.onclick = onclick_53
     ctl.append(gbtn, diamond, sl, n)
     def push_fn():
         t = clamp(T - c.start, 0, c.dur)
@@ -2831,19 +3016,20 @@ def propRow(c, prop, lo, hi):
 # ---------- crop: cut away the edges of a picture or video (sliders, ready-made shapes, or drag the edges on the canvas) ----------
 def cropSection(c):
     s = sec("Crop")
-    cr = lambda: c.crop or (c.crop := {"l": 0, "t": 0, "r": 0, "b": 0})
+    def cr():
+        return c.crop or (c.crop := {"l": 0, "t": 0, "r": 0, "b": 0})
     on = V.cropEdit == c.id
     tb = el("button", "btn" + (" on" if on else ""), "Done cropping" if on else "Crop on the picture")
     tb.type = "button"
-    def fn_48():
+    def onclick_54():
         V.cropEdit = None if on else c.id
         renderInspector()
         drawOverlay()
         renderNow()
-    tb.onclick = fn_48
+    tb.onclick = onclick_54
     s.appendChild(fr("Edges", tb))
     rows = {}
-    def each_11([k, label]):
+    def each_13([k, label]):
         w = el("div", "ctl")
         const n = el("input")
         n.type = "text"
@@ -2867,7 +3053,7 @@ def cropSection(c):
         show()
         w.appendChild(n)
         s.appendChild(fr(label, w))
-    [["l", "Left"], ["t", "Top"], ["r", "Right"], ["b", "Bottom"]].forEach(each_11)
+    [["l", "Left"], ["t", "Top"], ["r", "Right"], ["b", "Bottom"]].forEach(each_13)
     def sync():
         def each_k_5(k):
             rows[k].sl.value = c.crop and c.crop[k] or 0
@@ -2877,26 +3063,26 @@ def cropSection(c):
         drawOverlay()
     asp = el("div", "ctl")
     asp.style.cssText = "flex-wrap:wrap;gap:4px"
-    def each_12([label, A]):
+    def each_14([label, A]):
         b = el("button", "btn", label)
         b.type = "button"
         b.title = "Crop to " + label + ", in the middle" if A else "Remove the crop"
-        def fn_49():
+        def onclick_55():
             if not A:
                 c.crop = None
             else:
-                const z = V.sizeOf(c)
-                const F = z.w / z.h
-                const k = cr()
+                z = V.sizeOf(c)
+                F = z.w / z.h
+                k = cr()
                 k.l = k.r = k.t = k.b = 0
                 if A > F:
                     k.t = k.b = (1 - F / A) / 2
                 else:
                     k.l = k.r = (1 - A / F) / 2
             sync()
-        b.onclick = fn_49
+        b.onclick = onclick_55
         asp.appendChild(b)
-    [["Free", None], ["1:1", 1], ["16:9", 16 / 9], ["9:16", 9 / 16], ["4:3", 4 / 3], ["3:4", 3 / 4]].forEach(each_12)
+    [["Free", None], ["1:1", 1], ["16:9", 16 / 9], ["9:16", 9 / 16], ["4:3", 4 / 3], ["3:4", 3 / 4]].forEach(each_14)
     s.appendChild(fr("Shape", asp))
     rbody.appendChild(s)
 def sec(t):
@@ -2910,7 +3096,9 @@ def renderInspector():
         camInspector()
         return
     if sel and sel.startsWith("cl:"):
-        const lf = V.cam().layers.find(lambda q: "cl:" + q.id == sel)
+        def find_q(q):
+            return "cl:" + q.id == sel
+        lf = V.cam().layers.find(find_q)
         if lf:
             camLayerInspector(lf)
             return
@@ -2920,13 +3108,13 @@ def renderInspector():
         return
     c = selClip()
     if not c:
-        const p = P()
+        p = P()
         rbody.appendChild(el("div", "h", "Project"))
         rbody.appendChild(el("p", "note", "Nothing is selected. Click a clip on the timeline or an object in the preview to edit it."))
         rbody.appendChild(fr("Size", el("span", "dim", p.w + " × " + p.h)))
         rbody.appendChild(fr("Frame rate", el("span", "dim", p.fps + " fps")))
         rbody.appendChild(fr("Length", el("span", "dim", fmt(V.endTime()))))
-        const b = el("button", "btn", V.icon("size") + "Canvas settings")
+        b = el("button", "btn", V.icon("size") + "Canvas settings")
         b.onclick = canvasDialog
         rbody.appendChild(b)
         rbody.appendChild(el("div", "h", "Shortcuts"))
@@ -2949,7 +3137,7 @@ def renderInspector():
             rbody.appendChild(propRow(c, "h", 2, 1600))
         rbody.appendChild(propRow(c, "rot", -360, 360))
         rbody.appendChild(propRow(c, "op", 0, 1))
-        const ak = el("p", "note", "The orange diamond makes a keyframe at the playhead. Move the playhead, change a value, and Vida animates between the keyframes.")
+        ak = el("p", "note", "The orange diamond makes a keyframe at the playhead. Move the playhead, change a value, and Vida animates between the keyframes.")
         rbody.appendChild(ak)
     # type-specific
     if c.type == "text":
@@ -2958,13 +3146,13 @@ def renderInspector():
         shapeSection(c)
     elif c.type == "solid":
         const s = sec("Color")
-        const i = el("input")
+        i = el("input")
         i.type = "color"
         i.value = c.color or "#22d3ee"
-        def fn_50():
+        def oninput_5():
             c.color = i.value
             touchC()
-        i.oninput = fn_50
+        i.oninput = oninput_5
         s.appendChild(fr("Fill", i))
         rbody.appendChild(s)
     else:
@@ -2981,7 +3169,7 @@ def renderInspector():
     if c.type == "image" or c.type == "video":
         cropSection(c)
     if c.type != "audio":
-        const an = sec("Animation")
+        an = sec("Animation")
         def sel2_fn_v_2(v):
             c.animIn = v
             touchC()
@@ -3012,24 +3200,24 @@ def renderInspector():
     fd.appendChild(fr("Fade out", sld(c.fadeOut, 0, Math.min(5, c.dur), 0.05, sld_fn_v_4)))
     rbody.appendChild(fd)
     if c.type != "audio":
-        const fx = sec("Color and blur")
+        fx = sec("Color and blur")
         js(r"""V.FXKEYS.forEach(([, k, lo, hi]) => fx.appendChild(mediaRow(c, 'fx_' + k, { lo: lo, hi: hi })));""")
         def sel2_fn_v_5(v):
             c.blend = v
             touchC()
         fx.appendChild(fr("Blend", sel2([["source-over", "Normal"], ["screen", "Screen"], ["multiply", "Multiply"], ["overlay", "Overlay"], ["lighter", "Add"], ["difference", "Difference"], ["hard-light", "Hard light"]], c.blend, sel2_fn_v_5)))
-        const rs = el("button", "btn", "Reset effects")
-        def fn_51():
+        rs = el("button", "btn", "Reset effects")
+        def onclick_56():
             c.fx = V.defaultFx()
             c.blend = "source-over"
-            def each_f_5(f):
+            def each_f_6(f):
                 if c.kf:
                     del c.kf["fx_" + f[1]]
-            V.FXKEYS.forEach(each_f_5)
+            V.FXKEYS.forEach(each_f_6)
             buildTimeline()
             touchC()
             renderInspector()
-        rs.onclick = fn_51
+        rs.onclick = onclick_56
         fx.appendChild(rs)
         rbody.appendChild(fx)
     tm = sec("Timing")
@@ -3053,26 +3241,32 @@ def refreshKeyList():
     c = selClip()
     if not s or not c:
         return
-    Array.from(s.querySelectorAll(".kfrow, .note")).forEach(lambda n: n.remove())
+    def each_n_4(n):
+        return n.remove()
+    Array.from(s.querySelectorAll(".kfrow, .note")).forEach(each_n_4)
     any = False
     def each_pr_4(pr):
-        def each_k_7(k):
+        def each_k_6(k):
             any = True
             r = el("div", "kfrow kfc")
             hd = el("div", "kfh")
             bd = el("div", "kfb")
             hd.appendChild(el("b", "kfn", V.PROPS[pr].label.replace("Position ", "")))
-            def num_fn_x_9(x):
+            def num_fn_x_8(x):
                 tw = V.twinKey(c, pr, k)
                 nt = Math.max(0, x - c.start)
                 k.t = nt
-                c.kf[pr].sort(lambda a, b: a.t - b.t)
+                def compare_a_3(a, b):
+                    return a.t - b.t
+                c.kf[pr].sort(compare_a_3)
                 if tw:
                     tw.t = nt
-                    c.kf[V.TWIN[pr]].sort(lambda a, b: a.t - b.t)
+                    def compare_a_4(a, b):
+                        return a.t - b.t
+                    c.kf[V.TWIN[pr]].sort(compare_a_4)
                 buildTimeline()
                 touchC()
-            tn = num(r2(k.t + c.start), num_fn_x_9, {"step": 0.05})
+            tn = num(r2(k.t + c.start), num_fn_x_8, {"step": 0.05})
             tn.style.height = "26px"
             tn.style.width = "62px"
             tw2 = el("span", "kft")
@@ -3081,25 +3275,27 @@ def refreshKeyList():
             hd.appendChild(tw2)
             x = el("button", "x", V.icon("x"))
             x.title = "Delete this keyframe"
-            def fn_53():
+            def onclick_57():
                 V.delKey(c, pr, k)
                 buildTimeline()
                 touchC()
                 renderInspector()
-            x.onclick = fn_53
+            x.onclick = onclick_57
             hd.appendChild(x)
-            def num_fn_x2_2(x2):
+            def num_fn_x2(x2):
                 k.v = x2
                 touchC()
-            vn = num(r2(k.v), num_fn_x2_2, {"step": V.PROPS[pr].step})
+            vn = num(r2(k.v), num_fn_x2, {"step": V.PROPS[pr].step})
             vn.style.height = "32px"
             vn.title = "Value at this keyframe"
             gb = el("button", "egb")
             gb.title = "Open the easing graph"
             gb.appendChild(miniCurve(k))
-            gb.onclick = lambda: easeDialog(c, pr, k)
+            def onclick_58():
+                return easeDialog(c, pr, k)
+            gb.onclick = onclick_58
             bd.appendChild(vn)
-            def ease_pick_fn_e_2(e):
+            def ease_pick_fn_e(e):
                 k.e = e
                 tw = V.twinKey(c, pr, k)
                 if tw:
@@ -3107,20 +3303,24 @@ def refreshKeyList():
                     tw.ep = JSON.parse(JSON.stringify(k.ep)) if k.ep else None
                 gb.replaceChildren(miniCurve(k))
                 touchC()
-            bd.appendChild(easePick(k.e, ease_pick_fn_e_2))
+            bd.appendChild(easePick(k.e, ease_pick_fn_e))
             bd.appendChild(gb)
             r.appendChild(hd)
             r.appendChild(bd)
             s.appendChild(r)
-        return c.kf[pr].forEach(each_k_7)
+        return c.kf[pr].forEach(each_k_6)
     Object.keys(c.kf or {}).forEach(each_pr_4)
     if not any:
         s.appendChild(el("p", "note", "No keyframes yet. Click an orange diamond next to a value."))
 def refreshInspectorValues(force):
     if not force and document.activeElement and regex(r"INPUT|SELECT|TEXTAREA", "").test(document.activeElement.tagName) and rbody.contains(document.activeElement):
-        valueRefs.forEach(lambda f: f())
+        def each_f_7(f):
+            return f()
+        valueRefs.forEach(each_f_7)
         return
-    valueRefs.forEach(lambda f: f())
+    def each_f_8(f):
+        return f()
+    valueRefs.forEach(each_f_8)
 # ---------- gradient fill for text and shapes (with optional movement) ----------
 def gradBlock(host, o, seedA, seedB):
     wrap = el("div", "gradbox")
@@ -3132,14 +3332,14 @@ def gradBlock(host, o, seedA, seedB):
         tg = el("button", "btn sm gradtg" + (" on" if on else ""), V.icon("gradient") + ("Gradient fill is on" if on else "Gradient fill"))
         tg.type = "button"
         tg.title = "Fill with a gradient instead of one color"
-        def fn_54():
+        def onclick_59():
             if not o.grad:
                 o.grad = V.defaultGrad(seedA(), seedB())
             else:
                 o.grad.on = not o.grad.on
             touchC()
             draw()
-        tg.onclick = fn_54
+        tg.onclick = onclick_59
         wrap.appendChild(tg)
         if not on:
             return
@@ -3149,7 +3349,7 @@ def gradBlock(host, o, seedA, seedB):
         wrap.appendChild(cv)
         const cx = cv.getContext("2d")
         t0 = performance.now()
-        def fn_55():
+        def fn_11():
             if not cv.isConnected:
                 return
             cx.clearRect(0, 0, 240, 34)
@@ -3159,22 +3359,26 @@ def gradBlock(host, o, seedA, seedB):
             cx.fillRect(-120, -17, 240, 34)
             cx.restore()
             requestAnimationFrame(tick)
-        const tick = fn_55
+        const tick = fn_11
         tick()
         pr = el("div", "gradpre")
-        def each_13([n, st]):
+        def each_15([n, st]):
             b = el("button", "")
             b.type = "button"
             b.title = n
             b.setAttribute("aria-label", n)
-            b.style.background = "linear-gradient(90deg," + st.map(lambda q: q[1] + " " + Math.round(q[0] * 100) + "%").join(",") + ")"
-            def fn_56():
-                g.stops = st.map(lambda q: q.slice())
+            def map_q_2(q):
+                return q[1] + " " + Math.round(q[0] * 100) + "%"
+            b.style.background = "linear-gradient(90deg," + st.map(map_q_2).join(",") + ")"
+            def onclick_60():
+                def map_q_3(q):
+                    return q.slice()
+                g.stops = st.map(map_q_3)
                 touchC()
                 draw()
-            b.onclick = fn_56
+            b.onclick = onclick_60
             pr.appendChild(b)
-        V.GRAD_PRESETS.forEach(each_13)
+        V.GRAD_PRESETS.forEach(each_15)
         wrap.appendChild(pr)
         def sel2_fn_v_6(v):
             g.type = v
@@ -3192,10 +3396,10 @@ def gradBlock(host, o, seedA, seedB):
             ci = el("input")
             ci.type = "color"
             ci.value = q[1] if regex(r"^#[0-9a-f]{6}$", "i").test(q[1]) else "#ffffff"
-            def fn_57():
+            def oninput_6():
                 q[1] = ci.value
                 touchC()
-            ci.oninput = fn_57
+            ci.oninput = oninput_6
             def sld_fn_v_6(v):
                 q[0] = v
                 touchC()
@@ -3205,11 +3409,11 @@ def gradBlock(host, o, seedA, seedB):
             rm.type = "button"
             rm.title = "Remove this color"
             rm.disabled = g.stops.length <= 2
-            def fn_58():
+            def onclick_61():
                 g.stops.splice(i, 1)
                 touchC()
                 draw()
-            rm.onclick = fn_58
+            rm.onclick = onclick_61
             row.append(ci, ps, rm)
             stopsEl.appendChild(row)
         g.stops.forEach(each_q)
@@ -3217,7 +3421,7 @@ def gradBlock(host, o, seedA, seedB):
         add = el("button", "btn sm", V.icon("plus") + "Add a color")
         add.type = "button"
         add.disabled = g.stops.length >= 6
-        def fn_59():
+        def onclick_62():
             l = g.stops[g.stops.length - 1]
             g.stops.push([1, l[1]])
             def each_q_2(q, i):
@@ -3225,7 +3429,7 @@ def gradBlock(host, o, seedA, seedB):
             g.stops.forEach(each_q_2)
             touchC()
             draw()
-        add.onclick = fn_59
+        add.onclick = onclick_62
         wrap.appendChild(add)
         def sel2_fn_v_7(v):
             g.anim = v
@@ -3244,41 +3448,45 @@ def textSection(c):
     s = sec("Text")
     ta = el("textarea")
     ta.value = t.text
-    def fn_60():
+    def oninput_7():
         t.text = ta.value
         buildTimeline()
         touchC()
-    ta.oninput = fn_60
+    ta.oninput = oninput_7
     s.appendChild(fr("Words", ta))
     kdb = el("input")
     kdb.type = "checkbox"
     kdb.checked = not not t.kd
-    def fn_61():
+    def onchange_8():
         t.kd = kdb.checked
         touchC()
-    kdb.onchange = fn_61
+    kdb.onchange = onchange_8
     s.appendChild(fr("Keydown", kdb))
     if t.kd:
         s.appendChild(el("p", "note", "Write Keydown in Words: **bold**, #R#highlight#, =B=gel orb=B=, # Big title and more. It is drawn with the real Keydown styles."))
-    def fn_62():
+    def fn_12():
         w = el("div", "ctl")
+        def map_f(f):
+            return [f[0], f[0]]
         def sel2_fn_v_8(v):
             t.font = v
             touchC()
-        w.appendChild(sel2(V.FONTS.map(lambda f: [f[0], f[0]]), t.font, sel2_fn_v_8))
+        w.appendChild(sel2(V.FONTS.map(map_f), t.font, sel2_fn_v_8))
         fb = el("button", "btn sm", "Fonts…")
         fb.type = "button"
         fb.title = "Add your own fonts"
-        fb.onclick = lambda: RadiiFonts.dialog()
+        def onclick_63():
+            return RadiiFonts.dialog()
+        fb.onclick = onclick_63
         w.appendChild(fb)
         return w
-    s.appendChild(fr("Font", fn_62()))
-    def fn_63():
+    s.appendChild(fr("Font", fn_12()))
+    def fn_13():
         w = el("div", "ctl")
-        def num_fn_x_10(x):
+        def num_fn_x_9(x):
             t.size = clamp(x, 6, 600)
             touchC()
-        const n = num(t.size, num_fn_x_10)
+        const n = num(t.size, num_fn_x_9)
         def sld_fn_x_4(x):
             t.size = x
             n.value = x
@@ -3287,43 +3495,47 @@ def textSection(c):
         n.classList.add("num")
         w.appendChild(n)
         return w
-    s.appendChild(fr("Size", fn_63()))
+    s.appendChild(fr("Size", fn_13()))
     col = el("input")
     col.type = "color"
     col.value = t.color if regex(r"^#", "").test(t.color) else "#ffffff"
-    def fn_64():
+    def oninput_8():
         t.color = col.value
         touchC()
-    col.oninput = fn_64
+    col.oninput = oninput_8
     s.appendChild(fr("Color", col))
     if t.kd:
         s.appendChild(el("p", "note", "Gradient fills work on plain text. Turn Keydown off to use one!"))
     else:
-        gradBlock(s, t, lambda: t.color, lambda: "#ff8a1f")
+        def grad_block_fn():
+            return t.color
+        def grad_block_fn_2():
+            return "#ff8a1f"
+        gradBlock(s, t, grad_block_fn, grad_block_fn_2)
     st = el("div", "seg")
-    def each_14([k, l]):
+    def each_16([k, l]):
         b = el("button", "on" if t[k] else "", l)
         b.style.fontWeight = 900 if k == "bold" else 600
         if k == "italic":
             b.style.fontStyle = "italic"
-        def fn_65():
+        def onclick_64():
             t[k] = not t[k]
             b.classList.toggle("on", t[k])
             touchC()
-        b.onclick = fn_65
+        b.onclick = onclick_64
         st.appendChild(b)
-    [["bold", "B"], ["italic", "I"]].forEach(each_14)
+    [["bold", "B"], ["italic", "I"]].forEach(each_16)
     def each_a_2(a):
         b = el("button", "on" if t.align == a else "", a[0].toUpperCase())
         b.title = "Align " + a
-        def fn_66():
+        def onclick_65():
             t.align = a
-            def each_x_3(x):
+            def each_x_5(x):
                 if x.title and x.title.startsWith("Align"):
                     x.classList.toggle("on", x == b)
-            Array.from(st.children).forEach(each_x_3)
+            Array.from(st.children).forEach(each_x_5)
             touchC()
-        b.onclick = fn_66
+        b.onclick = onclick_65
         st.appendChild(b)
     ["left", "center", "right"].forEach(each_a_2)
     s.appendChild(fr("Style", st))
@@ -3338,10 +3550,10 @@ def textSection(c):
     sc = el("input")
     sc.type = "color"
     sc.value = t.strokeColor
-    def fn_67():
+    def oninput_9():
         t.strokeColor = sc.value
         touchC()
-    sc.oninput = fn_67
+    sc.oninput = oninput_9
     s.appendChild(fr("Outline color", sc))
     def sld_fn_v_10(v):
         t.shadow = v
@@ -3355,15 +3567,15 @@ def textSection(c):
     bgc.value = t.bg if regex(r"^#", "").test(t.bg) else "#000000"
     bgw = el("div", "ctl")
     bgw.append(bgOn, bgc)
-    def fn_68():
+    def onchange_9():
         t.bg = bgc.value if bgOn.checked else ""
         touchC()
-    bgOn.onchange = fn_68
-    def fn_69():
+    bgOn.onchange = onchange_9
+    def oninput_10():
         if bgOn.checked:
             t.bg = bgc.value
             touchC()
-    bgc.oninput = fn_69
+    bgc.oninput = oninput_10
     s.appendChild(fr("Box", bgw))
     rbody.appendChild(s)
 def shapeSection(c):
@@ -3376,30 +3588,34 @@ def shapeSection(c):
     f1 = el("input")
     f1.type = "color"
     f1.value = s0.fill if regex(r"^#", "").test(s0.fill) else "#22d3ee"
-    def fn_70():
+    def oninput_11():
         s0.fill = f1.value
         touchC()
-    f1.oninput = fn_70
+    f1.oninput = oninput_11
     f2 = el("input")
     f2.type = "color"
     f2.value = s0.fill2 if regex(r"^#", "").test(s0.fill2) else "#ff8a1f"
     g2 = el("input")
     g2.type = "checkbox"
     g2.checked = not not s0.fill2
-    def fn_71():
+    def oninput_12():
         if g2.checked:
             s0.fill2 = f2.value
             touchC()
-    f2.oninput = fn_71
-    def fn_72():
+    f2.oninput = oninput_12
+    def onchange_10():
         s0.fill2 = f2.value if g2.checked else ""
         touchC()
-    g2.onchange = fn_72
+    g2.onchange = onchange_10
     s.appendChild(fr("Fill", f1))
     gw = el("div", "ctl")
     gw.append(g2, f2)
     s.appendChild(fr("Gradient to", gw))
-    gradBlock(s, s0, lambda: s0.fill, lambda: s0.fill2 or "#ff8a1f")
+    def grad_block_fn_3():
+        return s0.fill
+    def grad_block_fn_4():
+        return s0.fill2 or "#ff8a1f"
+    gradBlock(s, s0, grad_block_fn_3, grad_block_fn_4)
     def sld_fn_v_11(v):
         s0.radius = v
         touchC()
@@ -3411,10 +3627,10 @@ def shapeSection(c):
     sc = el("input")
     sc.type = "color"
     sc.value = s0.strokeColor
-    def fn_73():
+    def oninput_13():
         s0.strokeColor = sc.value
         touchC()
-    sc.oninput = fn_73
+    sc.oninput = oninput_13
     s.appendChild(fr("Outline color", sc))
     rbody.appendChild(s)
 # ---------- easing graphs: see the curve between two keyframes, pick a kind and shape it ----------
@@ -3453,14 +3669,19 @@ def miniCurve(k):
 # orange graph = an In curve, cyan graph = an Out curve, half and half = In and out
 def easeFnByName(n):
     t = V.EASE_TYPES[n]
-    return (lambda u: t.fn(u, t.def)) if t else V.EASE[n] or V.EASE.linear
-easeLabel = lambda n: (V.EASE_NAMES.find(lambda x: x[0] == n) or [n, n])[1]
+    def fn_u(u):
+        return t.fn(u, t.def)
+    return (fn_u) if t else V.EASE[n] or V.EASE.linear
+def easeLabel(n):
+    def find_x(x):
+        return x[0] == n
+    return (V.EASE_NAMES.find(find_x) or [n, n])[1]
 easeKind = {}
-def each_15([g, names, kd]):
-    def each_n_3(n):
+def each_17([g, names, kd]):
+    def each_n_5(n):
         easeKind[n] = kd
-    return names.forEach(each_n_3)
-V.EASE_GROUPS.forEach(each_15)
+    return names.forEach(each_n_5)
+V.EASE_GROUPS.forEach(each_17)
 ezN = 0
 def easeMini(n):
     f = easeFnByName(n)
@@ -3468,8 +3689,8 @@ def easeMini(n):
     id = "ezg" + (++ezN)
     d = ""
     cfor let i = 0; i <= 40; i += 1:
-        const u = i / 40
-        const v = clamp(f(u), -0.35, 1.35)
+        u = i / 40
+        v = clamp(f(u), -0.35, 1.35)
         d += ("L" if i else "M") + (4 + u * 56).toFixed(1) + " " + (29 - (v + 0.35) / 1.7 * 24).toFixed(1)
     stroke = "#f97316" if kd == "in" else ("#22d3ee" if kd == "out" else ("url(#" + id + ")" if kd == "inout" else "#64748b"))
     return "<svg class=\"ezm\" viewBox=\"0 0 64 34\" width=\"64\" height=\"34\" aria-hidden=\"true\">" + ("<defs><linearGradient id=\"" + id + "\" x1=\"0\" x2=\"1\"><stop offset=\".42\" stop-color=\"#f97316\"/><stop offset=\".58\" stop-color=\"#22d3ee\"/></linearGradient></defs>" if kd == "inout" else "") + "<rect x=\"4\" y=\"5\" width=\"56\" height=\"24\" rx=\"3\" class=\"ezf\"/><path d=\"" + d + "\" fill=\"none\" stroke=\"" + stroke + "\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
@@ -3514,21 +3735,21 @@ def easePick(value, onChange):
             return
         pop = el("div", "ez-pop")
         pop.setAttribute("role", "listbox")
-        def each_16([g, names, kd]):
+        def each_18([g, names, kd]):
             pop.appendChild(el("div", "ez-grp " + kd, esc(g)))
-            def each_n_4(n):
+            def each_n_6(n):
                 it = el("button", "ez-item" + (" on" if n == value else ""), "<span>" + esc(easeLabel(n)) + "</span>" + easeMini(n))
                 it.type = "button"
                 it.setAttribute("role", "option")
-                def fn_74():
+                def onclick_66():
                     value = n
                     paint()
                     close()
                     onChange(n)
-                it.onclick = fn_74
+                it.onclick = onclick_66
                 pop.appendChild(it)
-            names.forEach(each_n_4)
-        V.EASE_GROUPS.forEach(each_16)
+            names.forEach(each_n_6)
+        V.EASE_GROUPS.forEach(each_18)
         document.body.appendChild(pop)
         r = btn.getBoundingClientRect()
         h = Math.min(pop.scrollHeight, 360)
@@ -3547,10 +3768,10 @@ def easePick(value, onChange):
             on.focus({"preventScroll": True})
         document.addEventListener("pointerdown", away, True)
         document.addEventListener("keydown", key, True)
-    def fn_e_21(e):
+    def onclick_67(e):
         e.stopPropagation()
         open()
-    btn.onclick = fn_e_21
+    btn.onclick = onclick_67
     return btn
 def easeDialog(c, pr, k, group):
     kl = V.kfList(c, pr)
@@ -3561,7 +3782,9 @@ def easeDialog(c, pr, k, group):
         n2 = l[l.indexOf(g.k) + 1]
         return n2 and Math.abs(g.k.t - k.t) < 1e-6 and Math.abs(n2.t - nb.t) < 1e-6
     same = together and group.every(all_g)
-    title = group.map(lambda g: V.PROPS[g.pr].label).join(" + ") + (": " + r2(k.t + c.start) + "s to " + r2(nb.t + c.start) + "s" if same else "") if together else V.PROPS[pr].label + ": " + r2(k.t + c.start) + "s to " + r2(nb.t + c.start) + "s"
+    def map_g(g):
+        return V.PROPS[g.pr].label
+    title = group.map(map_g).join(" + ") + (": " + r2(k.t + c.start) + "s to " + r2(nb.t + c.start) + "s" if same else "") if together else V.PROPS[pr].label + ": " + r2(k.t + c.start) + "s to " + r2(nb.t + c.start) + "s"
     m = modal("<h2>" + esc(title) + "</h2><p class=\"note\" style=\"margin:0 0 8px\">" + ("These " + group.length + " things change here, so one curve shapes all of them together. Pick a kind below and shape it." if together else "The curve decides how the value moves from " + r2(k.v) + " to " + r2(nb.v) + ". Pick a kind below and shape it.") + "</p><canvas id=\"egc\" width=\"900\" height=\"520\" style=\"width:100%;border-radius:16px;border:1px solid var(--line);background:#fff;touch-action:none;display:block;margin-bottom:10px\"></canvas><div id=\"egf\"></div><div class=\"row\" style=\"flex-wrap:wrap\"><button class=\"btn\" id=\"egcp\" title=\"Copy this curve so you can paste it on other keyframes, other properties or other layers\">Copy this curve</button><button class=\"btn\" id=\"egps\" title=\"Give this stretch the copied curve\">Paste curve here</button><button class=\"btn\" id=\"egpa\" title=\"Give every stretch between keyframes on this layer the copied curve\">Paste on all of this layer</button><button class=\"btn\" id=\"egd\">Done</button></div>")
     m.style.width = "min(640px, 94vw)"
     const cv = m.querySelector("#egc")
@@ -3575,15 +3798,19 @@ def easeDialog(c, pr, k, group):
     B0 = H - 54
     let drag = 0
     range = [0, 1]
-    px = lambda u: L + u * (R - L)
-    py = lambda v: B0 - (v - range[0]) / (range[1] - range[0]) * (B0 - T0)
-    unx = lambda x: (x - L) / (R - L)
-    uny = lambda y: range[0] + (B0 - y) / (B0 - T0) * (range[1] - range[0])
+    def px(u):
+        return L + u * (R - L)
+    def py(v):
+        return B0 - (v - range[0]) / (range[1] - range[0]) * (B0 - T0)
+    def unx(x):
+        return (x - L) / (R - L)
+    def uny(y):
+        return range[0] + (B0 - y) / (B0 - T0) * (range[1] - range[0])
     def buildForm():
         form.innerHTML = ""
         def ease_pick_fn_v(v):
             if v == "bezier" and V.EASE_BEZ[k.e]:
-                const q = V.EASE_BEZ[k.e]
+                q = V.EASE_BEZ[k.e]
                 k.ep = {"x1": q[0], "y1": q[1], "x2": q[2], "y2": q[3]}
             k.e = v
             buildForm()
@@ -3592,9 +3819,9 @@ def easeDialog(c, pr, k, group):
         form.appendChild(fr("Kind", easePick(k.e, ease_pick_fn_v)))
         t = V.EASE_TYPES[k.e]
         if t:
-            const p = V.easeParams(k)
-            def each_17([key, label, lo, hi, st]):
-                def num_fn_x_11(x):
+            p = V.easeParams(k)
+            def each_19([key, label, lo, hi, st]):
+                def num_fn_x_10(x):
                     k.ep = k.ep or {}
                     k.ep[key] = x
                     s.value = x
@@ -3605,27 +3832,27 @@ def easeDialog(c, pr, k, group):
                     n.value = r2(x)
                     touchG()
                 w = el("div", "ctl")
-                const n = num(r2(p[key]), num_fn_x_11, {"step": st})
+                const n = num(r2(p[key]), num_fn_x_10, {"step": st})
                 s = sld(p[key], lo, hi, st, sld_fn_x_5)
                 n.style.width = "58px"
                 w.append(s, n)
                 form.appendChild(fr(label, w))
-            t.ps.forEach(each_17)
+            t.ps.forEach(each_19)
             const rs = el("button", "btn", "Reset this curve")
-            def fn_75():
+            def onclick_68():
                 k.ep = None
                 buildForm()
                 touchG()
-            rs.onclick = fn_75
+            rs.onclick = onclick_68
             form.appendChild(rs)
         elif k.e == "cyclic":
             form.appendChild(el("p", "note", "One cycle is drawn by hand and repeated. Drag the yellow dots (the peak, and where the cycle ends) and the white handles (they bend the rise and the fall)."))
             const rs = el("button", "btn", "Reset this curve")
-            def fn_76():
+            def onclick_69():
                 k.ep = None
                 buildForm()
                 touchG()
-            rs.onclick = fn_76
+            rs.onclick = onclick_69
             form.appendChild(rs)
         else:
             form.appendChild(el("p", "note", "Drag the two orange handles on the graph to bend this curve into your own." if V.EASE_BEZ[k.e] else "Pick Custom curve, Wave, Spring, Steps or Power under Shape it yourself to design the curve."))
@@ -3643,7 +3870,8 @@ def easeDialog(c, pr, k, group):
         except Exception as e:
             pass
     t0 = performance.now()
-    hp = lambda: V.easeParams(k) if k.e == "bezier" else ({"x1": V.EASE_BEZ[k.e][0], "y1": V.EASE_BEZ[k.e][1], "x2": V.EASE_BEZ[k.e][2], "y2": V.EASE_BEZ[k.e][3]} if V.EASE_BEZ[k.e] else None)
+    def hp():
+        return V.easeParams(k) if k.e == "bezier" else ({"x1": V.EASE_BEZ[k.e][0], "y1": V.EASE_BEZ[k.e][1], "x2": V.EASE_BEZ[k.e][2], "y2": V.EASE_BEZ[k.e][3]} if V.EASE_BEZ[k.e] else None)
     # the Cyclic wave's handles, in graph units (time 0 to 1 across, value up): the first cycle is the one that is drawn by hand
     def cyHandles():
         p = V.easeParams(k)
@@ -3655,14 +3883,14 @@ def easeDialog(c, pr, k, group):
         hs = cyHandles()
         best = None
         bd = 40
-        def each_n_5(n):
+        def each_n_7(n):
             if n == "start":
                 return
             d = Math.hypot(px(hs[n][0]) - q.x, py(hs[n][1]) - q.y)
             if d < bd:
                 bd = d
                 best = n
-        Object.keys(hs).forEach(each_n_5)
+        Object.keys(hs).forEach(each_n_7)
         return best
     def cyDrag(name, q):
         p = V.easeParams(k)
@@ -3745,28 +3973,28 @@ def easeDialog(c, pr, k, group):
         g.fillStyle = "#ffffff"
         g.strokeStyle = "#f97316"
         g.lineWidth = 5
-        def each_18([u, v]):
+        def each_20([u, v]):
             g.beginPath()
             g.arc(px(u), py(v), 11, 0, 7)
             g.fill()
             g.stroke()
-        [[0, 0], [1, 1]].forEach(each_18)
+        [[0, 0], [1, 1]].forEach(each_20)
         if k.e == "cyclic":
-            const hs = cyHandles()
+            hs = cyHandles()
             g.strokeStyle = "rgba(100,116,139,.6)"
             g.lineWidth = 2
             g.setLineDash([5, 5])
-            const pp = V.easeParams(k)
+            pp = V.easeParams(k)
             g.strokeRect(px(0), py(Math.max(pp.amp, 0)), px(pp.period) - px(0), Math.abs(py(0) - py(pp.amp)))
             g.setLineDash([])
             g.strokeStyle = "#94a3b8"
             g.lineWidth = 3
-            def each_19([a2, b2]):
+            def each_21([a2, b2]):
                 g.beginPath()
                 g.moveTo(px(a2[0]), py(a2[1]))
                 g.lineTo(px(b2[0]), py(b2[1]))
                 g.stroke()
-            [[hs.start, hs.rh1], [hs.peak, hs.rh2], [hs.peak, hs.fh1], [hs.end, hs.fh2]].forEach(each_19)
+            [[hs.start, hs.rh1], [hs.peak, hs.rh2], [hs.peak, hs.fh1], [hs.end, hs.fh2]].forEach(each_21)
             g.fillStyle = "#10b981"
             g.beginPath()
             g.arc(px(hs.start[0]), py(hs.start[1]), 9, 0, 7)
@@ -3787,19 +4015,19 @@ def easeDialog(c, pr, k, group):
                 g.fill()
             [hs.peak, hs.end].forEach(each_h_2)
         block:
-            const p = hp()
+            p = hp()
             if p:
                 g.strokeStyle = "#fdba74"
                 g.lineWidth = 3
                 g.setLineDash([8, 6])
-                def each_20([a, b, x, y]):
+                def each_22([a, b, x, y]):
                     g.beginPath()
                     g.moveTo(px(a), py(b))
                     g.lineTo(px(x), py(y))
                     g.stroke()
-                [[0, 0, p.x1, p.y1], [1, 1, p.x2, p.y2]].forEach(each_20)
+                [[0, 0, p.x1, p.y1], [1, 1, p.x2, p.y2]].forEach(each_22)
                 g.setLineDash([])
-                def each_21([x, y]):
+                def each_23([x, y]):
                     g.fillStyle = "#f97316"
                     g.beginPath()
                     g.arc(px(x), py(y), 14, 0, 7)
@@ -3808,7 +4036,7 @@ def easeDialog(c, pr, k, group):
                     g.beginPath()
                     g.arc(px(x), py(y), 5, 0, 7)
                     g.fill()
-                [[p.x1, p.y1], [p.x2, p.y2]].forEach(each_21)
+                [[p.x1, p.y1], [p.x2, p.y2]].forEach(each_23)
         const u = (now - t0) / 1800 % 1.35
         uu = Math.min(1, u)
         const v = f(uu)
@@ -3838,7 +4066,7 @@ def easeDialog(c, pr, k, group):
         r = cv.getBoundingClientRect()
         return {"x": (e.clientX - r.left) / r.width * W, "y": (e.clientY - r.top) / r.height * H}
     cyName = ""
-    def on_pointerdown_8(e):
+    def on_pointerdown_9(e):
         if k.e == "cyclic":
             const n = cyHit(pt(e))
             if n:
@@ -3859,7 +4087,7 @@ def easeDialog(c, pr, k, group):
                 touchG()
             drag = 1 if d1 <= d2 else 2
             cv.setPointerCapture(e.pointerId)
-    cv.addEventListener("pointerdown", on_pointerdown_8)
+    cv.addEventListener("pointerdown", on_pointerdown_9)
     def on_pointermove_3(e):
         if cyName:
             cyDrag(cyName, pt(e))
@@ -3891,7 +4119,9 @@ def easeDialog(c, pr, k, group):
     paB = m.querySelector("#egpa")
     def clipKind():
         q = V.curveClip
-        return (V.EASE_NAMES.find(lambda n: n[0] == q.e) or [0, q.e])[1] if q else ""
+        def find_n(n):
+            return n[0] == q.e
+        return (V.EASE_NAMES.find(find_n) or [0, q.e])[1] if q else ""
     def syncBtns():
         psB.disabled = paB.disabled = not V.curveClip
         psB.title = "Give this stretch the copied curve (" + clipKind() + ")" if V.curveClip else "Copy a curve first"
@@ -3899,7 +4129,7 @@ def easeDialog(c, pr, k, group):
     def give(kk):
         kk.e = V.curveClip.e
         kk.ep = JSON.parse(JSON.stringify(V.curveClip.ep)) if V.curveClip.ep else None
-    def fn_77():
+    def onclick_70():
         V.curveClip = {"e": k.e, "ep": JSON.parse(JSON.stringify(k.ep)) if k.ep else None}
         try:
             localStorage.setItem("vida.curveClip", JSON.stringify(V.curveClip))
@@ -3908,8 +4138,8 @@ def easeDialog(c, pr, k, group):
             pass
         syncBtns()
         toast("Curve copied (" + clipKind() + "). Open another stretch, even on another layer, and paste it!")
-    cpB.onclick = fn_77
-    def fn_78():
+    cpB.onclick = onclick_70
+    def onclick_71():
         if not V.curveClip:
             return
         give(k)
@@ -3917,8 +4147,8 @@ def easeDialog(c, pr, k, group):
         buildTimelineSoon()
         touchG()
         toast("Curve pasted!")
-    psB.onclick = fn_78
-    def fn_79():
+    psB.onclick = onclick_71
+    def onclick_72():
         if not V.curveClip:
             return
         let n = 0
@@ -3932,27 +4162,27 @@ def easeDialog(c, pr, k, group):
         buildTimelineSoon()
         touchC()
         toast("Curve pasted on " + n + (" stretch" if n == 1 else " stretches") + " of this layer!")
-    paB.onclick = fn_79
+    paB.onclick = onclick_72
     if not V.curveClip:
         try:
             V.curveClip = JSON.parse(localStorage.getItem("vida.curveClip") or "null")
         except Exception as e:
             V.curveClip = None
     syncBtns()
-    def fn_80():
+    def onclick_73():
         closeModal()
         refreshKeyList()
-    m.querySelector("#egd").onclick = fn_80
+    m.querySelector("#egd").onclick = onclick_73
     buildForm()
 # ---------- canvas settings ----------
 def modal(html):
     m = $("modal")
     m.hidden = False
     m.innerHTML = "<div class=\"card\">" + html + "</div>"
-    def fn_e_22(e):
+    def onclick_74(e):
         if e.target == m:
             closeModal()
-    m.onclick = fn_e_22
+    m.onclick = onclick_74
     return m.firstChild
 def closeModal():
     $("modal").hidden = True
@@ -3962,24 +4192,28 @@ def canvasDialog():
     c = modal("<h2>Canvas</h2><div class=\"presets\" id=\"szs\"></div><div id=\"szf\"></div><div class=\"row\"><button class=\"btn\" id=\"mc\">Close</button></div>")
     szs = c.querySelector("#szs")
     f = c.querySelector("#szf")
-    def each_22([n, w, h, d]):
+    def each_24([n, w, h, d]):
         b = el("button", "on" if p.w == w and p.h == h else "", n)
         b.title = d
-        def fn_81():
+        def onclick_75():
             setCanvas(w, h)
             canvasDialog()
-        b.onclick = fn_81
+        b.onclick = onclick_75
         szs.appendChild(b)
-    V.SIZES.forEach(each_22)
-    def num_fn_x_12(x):
+    V.SIZES.forEach(each_24)
+    def num_fn_x_11(x):
         pass
-    f.appendChild(fr("Width", num(p.w, num_fn_x_12, {"step": 2})))
+    f.appendChild(fr("Width", num(p.w, num_fn_x_11, {"step": 2})))
     def num_fn():
         pass
     f.appendChild(fr("Height", num(p.h, num_fn, {"step": 2})))
     ins = f.querySelectorAll("input")
-    ins[0].onchange = lambda: setCanvas(clamp(Math.round(+ins[0].value) or p.w, 64, 4096), p.h)
-    ins[1].onchange = lambda: setCanvas(p.w, clamp(Math.round(+ins[1].value) or p.h, 64, 4096))
+    def onchange_11():
+        return setCanvas(clamp(Math.round(+ins[0].value) or p.w, 64, 4096), p.h)
+    ins[0].onchange = onchange_11
+    def onchange_12():
+        return setCanvas(p.w, clamp(Math.round(+ins[1].value) or p.h, 64, 4096))
+    ins[1].onchange = onchange_12
     def sel2_fn_v_10(v):
         p.fps = +v
         commit()
@@ -3987,30 +4221,30 @@ def canvasDialog():
     bg = el("input")
     bg.type = "color"
     bg.value = p.bg
-    def fn_82():
+    def oninput_14():
         p.bg = bg.value
         renderNow()
         commitSoon()
-    bg.oninput = fn_82
+    bg.oninput = oninput_14
     f.appendChild(fr("Background", bg))
     # the Vida watermark: the logo and the wordmark in a corner of the video. Off by default.
     block:
-        const wm = (p.watermark := p.watermark or {"on": False, "pos": "br", "show": "both", "size": 7, "opacity": 0.85})
-        const box = el("div", "wmbox")
-        const on = el("input")
+        wm = (p.watermark := p.watermark or {"on": False, "pos": "br", "show": "both", "size": 7, "opacity": 0.85})
+        box = el("div", "wmbox")
+        on = el("input")
         on.type = "checkbox"
         on.checked = not not wm.on
-        const rows = el("div", "wmrows")
-        def fn_83():
+        rows = el("div", "wmrows")
+        def fn_14():
             rows.hidden = not wm.on
             renderNow()
             commitSoon()
-        const upd = fn_83
-        def fn_84():
+        upd = fn_14
+        def onchange_13():
             wm.on = on.checked
             upd()
             f.querySelector(".wmbox").classList.toggle("on", wm.on)
-        on.onchange = fn_84
+        on.onchange = onchange_13
         f.appendChild(el("div", "h", "Watermark"))
         box.classList.toggle("on", not not wm.on)
         box.appendChild(fr("Vida watermark", on))
@@ -4033,30 +4267,30 @@ def canvasDialog():
             renderNow()
             commitSoon()
         rows.appendChild(fr("Opacity", sld(0.85 if wm.opacity == None else wm.opacity, 0.1, 1, 0.05, sld_fn_v_14)))
-        const sh = (wm.shadow := wm.shadow or {"on": True, "color": "#000000", "blur": 18, "dist": 5, "angle": 90, "opacity": 0.35})
-        const shRows = el("div", "wmsh")
-        const shOn = el("input")
+        sh = (wm.shadow := wm.shadow or {"on": True, "color": "#000000", "blur": 18, "dist": 5, "angle": 90, "opacity": 0.35})
+        shRows = el("div", "wmsh")
+        shOn = el("input")
         shOn.type = "checkbox"
         shOn.checked = sh.on != False
-        def fn_85():
+        def fn_15():
             shRows.hidden = sh.on == False
             renderNow()
             commitSoon()
-        const shUpd = fn_85
-        def fn_86():
+        shUpd = fn_15
+        def onchange_14():
             sh.on = shOn.checked
             shUpd()
-        shOn.onchange = fn_86
+        shOn.onchange = onchange_14
         rows.appendChild(el("div", "h", "Shadow"))
         rows.appendChild(fr("Shadow", shOn))
-        const shc = el("input")
+        shc = el("input")
         shc.type = "color"
         shc.value = sh.color or "#000000"
-        def fn_87():
+        def oninput_15():
             sh.color = shc.value
             renderNow()
             commitSoon()
-        shc.oninput = fn_87
+        shc.oninput = oninput_15
         shRows.appendChild(fr("Color", shc))
         def sld_fn_v_15(v):
             sh.blur = v
@@ -4089,7 +4323,7 @@ def setCanvas(w, h):
     sx = w / p.w
     sy = h / p.h
     k = Math.min(sx, sy)
-    def each_c_3(c):
+    def each_c_6(c):
         c.p.x *= sx
         c.p.y *= sy
         def each_pr_5(pr):
@@ -4102,7 +4336,7 @@ def setCanvas(w, h):
                     q.v *= sy
                 c.kf[pr].forEach(each_q_5)
         Object.keys(c.kf or {}).forEach(each_pr_5)
-    p.clips.forEach(each_c_3)
+    p.clips.forEach(each_c_6)
     p.w = w
     p.h = h
     commit()
@@ -4111,7 +4345,7 @@ def setCanvas(w, h):
     renderNow()
 $("settings").onclick = canvasDialog
 # ---------- export ----------
-def fn_88():
+def onclick_76():
     if V.endTime() <= 0:
         toast("Add something to the timeline first")
         return
@@ -4119,33 +4353,41 @@ def fn_88():
     c = modal("<h2>Export video</h2><p class=\"note\">Vida records the preview in real time, so the export takes as long as your video. Keep this tab open and in front.</p><div class=\"presets\" id=\"exq\"></div><div class=\"bar\" hidden id=\"exbar\"><i></i></div><p class=\"note\" id=\"exmsg\"></p><div class=\"row\"><button class=\"btn\" id=\"exc\">Cancel</button><button class=\"btn\" id=\"exf\">Save a still frame (PNG)</button><button class=\"btn\" id=\"exm\" title=\"Record the video, then send it straight to MangoTube\">Export and send to MangoTube</button><button class=\"btn pri\" id=\"exg\">Start export</button></div>")
     bits = 8e6
     q = c.querySelector("#exq")
-    def each_23([n, b], i):
+    def each_25([n, b], i):
         x = el("button", "on" if i == 1 else "", n)
-        def fn_89():
+        def onclick_77():
             bits = b
-            Array.from(q.children).forEach(lambda y: y.classList.toggle("on", y == x))
-        x.onclick = fn_89
+            def each_y(y):
+                return y.classList.toggle("on", y == x)
+            Array.from(q.children).forEach(each_y)
+        x.onclick = onclick_77
         q.appendChild(x)
-    [["Good", 5e6], ["Better", 8e6], ["Best", 14e6]].forEach(each_23)
-    def fn_90():
+    [["Good", 5e6], ["Better", 8e6], ["Best", 14e6]].forEach(each_25)
+    def onclick_78():
         if exporting:
             cancelExport = True
         else:
             closeModal()
-    c.querySelector("#exc").onclick = fn_90
-    def fn_91():
+    c.querySelector("#exc").onclick = onclick_78
+    def onclick_79():
         V.drawFrame(cx, T)
-        cv.toBlob(lambda b: download(b, (P().name or "frame") + ".png"), "image/png")
-    c.querySelector("#exf").onclick = fn_91
-    c.querySelector("#exg").onclick = lambda: runExport(bits, c)
-    c.querySelector("#exm").onclick = lambda: runExport(bits, c, True)
+        def to_blob_fn_b(b):
+            return download(b, (P().name or "frame") + ".png")
+        cv.toBlob(to_blob_fn_b, "image/png")
+    c.querySelector("#exf").onclick = onclick_79
+    def onclick_80():
+        return runExport(bits, c)
+    c.querySelector("#exg").onclick = onclick_80
+    def onclick_81():
+        return runExport(bits, c, True)
+    c.querySelector("#exm").onclick = onclick_81
     if window.VidaMango and VidaMango.lite:
         VidaMango.dressExport(c)
     if window.VidaMango and VidaMango.linked:
-        const m = c.querySelector("#exm")
+        m = c.querySelector("#exm")
         m.classList.add("pri")
         c.querySelector("#exg").classList.remove("pri")
-$("export").onclick = fn_88
+$("export").onclick = onclick_76
 cancelExport = False
 def download(blob, name):
     a = el("a")
@@ -4153,10 +4395,10 @@ def download(blob, name):
     a.download = name.replace(regex(r"[^\w .-]+", "g"), "")
     document.body.appendChild(a)
     a.click()
-    def later_4():
+    def later_7():
         URL.revokeObjectURL(a.href)
         a.remove()
-    setTimeout(later_4, 1500)
+    setTimeout(later_7, 1500)
 async def runExport(bits, card, toMango):
     if not window.MediaRecorder:
         toast("This browser cannot record video. Try Chrome, Edge or Firefox.")
@@ -4177,22 +4419,28 @@ async def runExport(bits, card, toMango):
     end = V.endTime()
     stream = cv.captureStream(P().fps)
     if V.recDest:
-        V.recDest.stream.getAudioTracks().forEach(lambda t: stream.addTrack(t))
+        def each_t_3(t):
+            return stream.addTrack(t)
+        V.recDest.stream.getAudioTracks().forEach(each_t_3)
+    def find_m(m):
+        return MediaRecorder.isTypeSupported(m)
     mimes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
-    mime = mimes.find(lambda m: MediaRecorder.isTypeSupported(m)) or ""
-    rec = new MediaRecorder(stream, {"mimeType": mime, "videoBitsPerSecond": bits})
+    mime = mimes.find(find_m) or ""
+    rec = MediaRecorder(stream, {"mimeType": mime, "videoBitsPerSecond": bits})
     chunks = []
-    def fn_e_23(e):
+    def ondataavailable_2(e):
         if e.data and e.data.size:
             chunks.push(e.data)
-    rec.ondataavailable = fn_e_23
-    def fn_ok_13(ok):
+    rec.ondataavailable = ondataavailable_2
+    def fn_ok_6(ok):
         rec.onstop = ok
-    stopped = new Promise(fn_ok_13)
+    stopped = Promise(fn_ok_6)
     T = 0
     V.syncMedia(0, False)
     V.drawFrame(cx, 0)
-    await new Promise(lambda r: setTimeout(r, 450))
+    def fn_r(r):
+        return setTimeout(r, 450)
+    await Promise(fn_r)
     rec.start(250)
     t0 = performance.now()
     msg.textContent = "Recording..."
@@ -4215,7 +4463,7 @@ async def runExport(bits, card, toMango):
                 rec.resume()
             msg.textContent = "Recording..."
     document.addEventListener("visibilitychange", onVis)
-    def fn_ok_14(ok):
+    def fn_ok_7(ok):
         def step(now):
             if hiddenAt:
                 requestAnimationFrame(step)
@@ -4231,7 +4479,7 @@ async def runExport(bits, card, toMango):
             else:
                 requestAnimationFrame(step)
         requestAnimationFrame(step)
-    await new Promise(fn_ok_14)
+    await Promise(fn_ok_7)
     document.removeEventListener("visibilitychange", onVis)
     if rec.state == "paused":
         rec.resume()
@@ -4247,12 +4495,14 @@ async def runExport(bits, card, toMango):
         closeModal()
         renderNow()
         return
-    blob = new Blob(chunks, {"type": mime.split(";")[0] or "video/webm"})
+    blob = Blob(chunks, {"type": mime.split(";")[0] or "video/webm"})
     ext = "mp4" if regex(r"mp4", "").test(blob.type) else "webm"
     if toMango and window.VidaMango:
-        const end2 = V.endTime()
+        end2 = V.endTime()
         V.drawFrame(cx, Math.min(1, end2 / 4))
-        const thumb = await new Promise(lambda r: cv.toBlob(r, "image/jpeg", 0.82))
+        def fn_r_2(r):
+            return cv.toBlob(r, "image/jpeg", 0.82)
+        thumb = await Promise(fn_r_2)
         closeModal()
         seek(0)
         VidaMango.deliver({"blob": blob, "ext": ext, "name": P().name or "My video", "duration": end2, "w": P().w, "h": P().h, "thumb": thumb})
@@ -4262,22 +4512,24 @@ async def runExport(bits, card, toMango):
     toast("Exported " + ext.toUpperCase() + " (" + Math.round(blob.size / 1048576 * 10) / 10 + " MB)")
     seek(0)
 # ---------- files ----------
-async def fn_92():
+async def onclick_82():
     toast("Packing the project...")
     j = await V.toFile()
-    download(new Blob([j], {"type": "application/json"}), (P().name or "project") + ".vida")
+    download(Blob([j], {"type": "application/json"}), (P().name or "project") + ".vida")
     toast("Saved " + Math.round(j.length / 1048576 * 10) / 10 + " MB")
-$("save").onclick = fn_92
-$("open").onclick = lambda: $("openfile").click()
-def fn_e_24(e):
+$("save").onclick = onclick_82
+def onclick_83():
+    return $("openfile").click()
+$("open").onclick = onclick_83
+def onchange_15(e):
     f = e.target.files[0]
     e.target.value = ""
     if not f:
         return
-    r = new FileReader()
-    def fn_93():
+    r = FileReader()
+    def onload_3():
         try:
-            const o = JSON.parse(r.result)
+            o = JSON.parse(r.result)
             if o.format != "vida":
                 raise 0
             if window.RadiiFonts and o.fonts:
@@ -4286,15 +4538,17 @@ def fn_e_24(e):
             toast("Opened " + f.name)
         except Exception as x:
             toast("That is not a Vida project")
-    r.onload = fn_93
+    r.onload = onload_3
     r.readAsText(f)
-$("openfile").onchange = fn_e_24
+$("openfile").onchange = onchange_15
 def loadProject(proj, assets):
     pause()
     def each_id(id):
         URL.revokeObjectURL(V.assets[id].url)
     Object.keys(V.assets).forEach(each_id)
-    P().clips.forEach(lambda c: V.dropMedia(c.id))
+    def each_c_7(c):
+        return V.dropMedia(c.id)
+    P().clips.forEach(each_c_7)
     V.assets = {}
     V.store.clear()
     def each_a_3(a):
@@ -4317,24 +4571,24 @@ def loadProject(proj, assets):
     V.snap()
     V.onChange("load")
     V.store.saveProj()
-def fn_94():
+def onclick_84():
     pause()
     if window.VidaGames:
         VidaGames.open()
-$("break").onclick = fn_94
+$("break").onclick = onclick_84
 # Tiv (the code editor) can show Vida in a frame or a tab and hand a .vida file over: #tiv-copy=1
 if regex(r"[#&]tiv-copy=1", "").test(location.hash):
-    const ORIGINS = ["https://tiv.radii-office.com"]
-    const tivo = regex(r"[#&]tivo=([^&]*)", "").exec(location.hash)
+    ORIGINS = ["https://tiv.radii-office.com"]
+    tivo = regex(r"[#&]tivo=([^&]*)", "").exec(location.hash)
     if regex(r"^(localhost|127\.0\.0\.1)$", "").test(location.hostname) and tivo:
         ORIGINS.push(decodeURIComponent(tivo[1]))
-    let got = False
+    got = False
     def on_message(e):
         if got or ORIGINS.indexOf(e.origin) < 0 or not e.data or e.data.type != "tiv-file" or typeof(e.data.text) != "string":
             return
         got = True
         try:
-            const o = JSON.parse(e.data.text)
+            o = JSON.parse(e.data.text)
             if o.format != "vida":
                 raise 0
             if window.RadiiFonts and o.fonts:
@@ -4344,9 +4598,9 @@ if regex(r"[#&]tiv-copy=1", "").test(location.hash):
         except Exception as err:
             toast("That is not a Vida project file.")
     addEventListener("message", on_message)
-    const target = window.opener or (window.parent if window.parent != window else None)
-    let n = 0
-    def fn_95():
+    target = window.opener or (window.parent if window.parent != window else None)
+    n = 0
+    def fn_16():
         if not target or got or (++n) > 60:
             return
         def each_o_2(o):
@@ -4357,20 +4611,20 @@ if regex(r"[#&]tiv-copy=1", "").test(location.hash):
                 pass
         ORIGINS.forEach(each_o_2)
         setTimeout(ping, 500)
-    const ping = fn_95
+    ping = fn_16
     ping()
-def fn_e_25(e):
+def oninput_16(e):
     P().name = e.target.value
     commitSoon()
-$("title").oninput = fn_e_25
-def fn_96():
+$("title").oninput = oninput_16
+def onclick_85():
     V.undo()
     $("title").value = P().name
-$("undo").onclick = fn_96
-def fn_97():
+$("undo").onclick = onclick_85
+def onclick_86():
     V.redo()
     $("title").value = P().name
-$("redo").onclick = fn_97
+$("redo").onclick = onclick_86
 # ---------- keyboard ----------
 def on_keydown_5(e):
     if regex(r"^(INPUT|TEXTAREA|SELECT)$", "").test(e.target.tagName) or exporting or not $("modal").hidden:
@@ -4418,9 +4672,11 @@ def on_keydown_5(e):
     elif k == "Delete" or k == "Backspace":
         e.preventDefault()
         if sel == "camera" and camKey:
-            const c = V.cam(False)
+            c = V.cam(False)
             def each_pr_6(pr):
-                kk = V.kfList(c, pr).find(lambda z: Math.abs(z.t - camKey.k.t) < 1e-6)
+                def find_z_2(z):
+                    return Math.abs(z.t - camKey.k.t) < 1e-6
+                kk = V.kfList(c, pr).find(find_z_2)
                 if kk:
                     V.delKey(c, pr, kk, True)
             (camKey.props or [camKey.prop]).forEach(each_pr_6)
@@ -4432,7 +4688,9 @@ def on_keydown_5(e):
         elif sel == "camera":
             camRefuse()
         elif sel and sel.startsWith("cl:"):
-            const lf = V.cam().layers.find(lambda q: "cl:" + q.id == sel)
+            def find_q_2(q):
+                return "cl:" + q.id == sel
+            lf = V.cam().layers.find(find_q_2)
             if lf:
                 removeCamLayer(lf)
         else:
@@ -4464,15 +4722,17 @@ async def init():
     $("redo").disabled = True
     # Mango shows Vida in a hidden frame to turn a Hub video into a file: then nothing here is restored or saved, so your own work is never touched
     if window.parent != window and regex(r"[?&]mango=(render|lite)(&|$)", "").test(location.search):
-        V.store.saveAsset = V.store.saveProj = V.store.clear = lambda: Promise.resolve()
-        def fn_98():
+        def clear_2():
+            return Promise.resolve()
+        V.store.saveAsset = V.store.saveProj = V.store.clear = clear_2
+        def autosave_2():
             pass
-        V.autosave = fn_98
+        V.autosave = autosave_2
         return
     saved = await V.store.load()
     if saved.proj:
         try:
-            const proj = JSON.parse(saved.proj)
+            proj = JSON.parse(saved.proj)
             if proj and proj.clips:
                 def each_a_4(a):
                     x = {"id": a.id, "name": a.name, "type": a.type, "blob": a.blob, "url": URL.createObjectURL(a.blob), "w": a.w, "h": a.h, "dur": a.dur}

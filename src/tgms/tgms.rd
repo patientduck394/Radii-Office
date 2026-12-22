@@ -7,13 +7,19 @@
 # This file has no page code: it makes ids, converts formats, filters, plans deliveries, and reads and writes feeds (TGMS JSON, JSON Feed, RSS, Atom).
 def fn_root_4nyr(root):
     use strict
-    uid = lambda: Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
-    esc = lambda s: String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
+    def uid():
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
+    def esc(s):
+        def replace_c(c):
+            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
+        return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
     KINDS = {"webhook": "Send to a web address", "humidnotes": "Save as a Humidnotes note", "download": "Download as a file", "clipboard": "Copy to the clipboard", "mailto": "Open an email draft", "feed": "Add to my own feed"}
     FORMATS = {"keydown": "Keydown", "markdown": "Markdown", "html": "HTML", "plain": "Plain text", "short": "Short (280 characters)"}
     def message(o):
         o = o or {}
-        return {"id": o.id or uid(), "title": String(o.title or "").trim(), "body": String(o.body or ""), "tags": (o.tags or []).map(lambda t: String(t).trim().toLowerCase()).filter(Boolean), "time": o.time or new Date().toISOString(), "author": o.author or "", "link": o.link or ""}
+        def map_t(t):
+            return String(t).trim().toLowerCase()
+        return {"id": o.id or uid(), "title": String(o.title or "").trim(), "body": String(o.body or ""), "tags": (o.tags or []).map(map_t).filter(Boolean), "time": o.time or Date().toISOString(), "author": o.author or "", "link": o.link or ""}
     def route(o):
         o = o or {}
         return {"id": o.id or uid(), "name": o.name or "New route", "kind": o.kind if KINDS[o.kind] else "clipboard", "url": o.url or "", "format": o.format if FORMATS[o.format] else "plain", "template": o.template or "", "include": (o.include or []).filter(Boolean), "exclude": (o.exclude or []).filter(Boolean), "words": (o.words or []).filter(Boolean), "enabled": o.enabled != False}
@@ -29,7 +35,8 @@ def fn_root_4nyr(root):
         lines = stripKeydown(toMarkdown(t).replace(regex(r"\*\*([^*]+)\*\*", "g"), "\u0001$1\u0002")).split("\n")
         out = ""
         list = False
-        inl = lambda s: esc(s).replace(regex(r"\u0001([^\u0002]*)\u0002", "g"), "<strong>$1</strong>")
+        def inl(s):
+            return esc(s).replace(regex(r"\u0001([^\u0002]*)\u0002", "g"), "<strong>$1</strong>")
         def each_l(l):
             if regex(r"^- ", "").test(l):
                 if not list:
@@ -66,62 +73,91 @@ def fn_root_4nyr(root):
             return short(m)
         else:
             body = stripKeydown(m.body)
-        date = new Date(m.time).toISOString().slice(0, 10)
+        date = Date(m.time).toISOString().slice(0, 10)
         if not r.template:
             return ("<h2>" + esc(m.title) + "</h2>" if m.title else "") + body if f == "html" else (("# " + m.title + "\n\n" if f == "keydown" or f == "markdown" else m.title + "\n\n") if m.title else "") + body + ("\n\n" + m.link if m.link else "")
-        return r.template.replace(regex(r"\{(title|body|link|tags|author|date)\}", "g"), lambda x, k: {"title": m.title, "body": body, "link": m.link, "tags": m.tags.join(", "), "author": m.author, "date": date}[k] or "")
+        def replace_x(x, k):
+            return {"title": m.title, "body": body, "link": m.link, "tags": m.tags.join(", "), "author": m.author, "date": date}[k] or ""
+        return r.template.replace(regex(r"\{(title|body|link|tags|author|date)\}", "g"), replace_x)
     # ---------- filters and planning ----------
     def matches(m, r):
         if not r.enabled:
             return False
-        if r.include.length and not r.include.some(lambda t: m.tags.indexOf(t.toLowerCase()) >= 0):
+        def any_t(t):
+            return m.tags.indexOf(t.toLowerCase()) >= 0
+        if r.include.length and not r.include.some(any_t):
             return False
-        if r.exclude.some(lambda t: m.tags.indexOf(t.toLowerCase()) >= 0):
+        def any_t_2(t):
+            return m.tags.indexOf(t.toLowerCase()) >= 0
+        if r.exclude.some(any_t_2):
             return False
         if r.words.length:
-            const hay = (m.title + " " + stripKeydown(m.body)).toLowerCase()
-            if not r.words.some(lambda w: hay.indexOf(w.toLowerCase()) >= 0):
+            hay = (m.title + " " + stripKeydown(m.body)).toLowerCase()
+            def any_w(w):
+                return hay.indexOf(w.toLowerCase()) >= 0
+            if not r.words.some(any_w):
                 return False
         return True
     # what would be delivered where, with every transformation already applied
     def plan(m, routes):
-        return routes.map(route).filter(lambda r: matches(m, r)).map(lambda r: {"route": r, "text": render(m, r), "message": m})
+        def keep_r(r):
+            return matches(m, r)
+        def map_r(r):
+            return {"route": r, "text": render(m, r), "message": m}
+        return routes.map(route).filter(keep_r).map(map_r)
     # ---------- feeds ----------
     def feed(o):
         o = o or {}
-        return {"tgms": 1, "title": o.title or "My feed", "description": o.description or "", "link": o.link or "", "author": o.author or "", "updated": new Date().toISOString(), "routes": (o.routes or []).map(route), "messages": (o.messages or []).map(message)}
-    toJSON = lambda f: JSON.stringify(f, None, 1)
+        return {"tgms": 1, "title": o.title or "My feed", "description": o.description or "", "link": o.link or "", "author": o.author or "", "updated": Date().toISOString(), "routes": (o.routes or []).map(route), "messages": (o.messages or []).map(message)}
+    def toJSON(f):
+        return JSON.stringify(f, None, 1)
     def toJSONFeed(f):
-        return JSON.stringify({"version": "https://jsonfeed.org/version/1.1", "title": f.title, "description": f.description, "home_page_url": f.link or undefined, "items": f.messages.map(lambda m: {"id": m.id, "title": m.title, "content_html": toHtml(m.body), "content_text": stripKeydown(m.body), "url": m.link or undefined, "date_published": m.time, "tags": m.tags, "authors": [{"name": m.author}] if m.author else undefined})}, None, 1)
+        def map_m(m):
+            return {"id": m.id, "title": m.title, "content_html": toHtml(m.body), "content_text": stripKeydown(m.body), "url": m.link or undefined, "date_published": m.time, "tags": m.tags, "authors": [{"name": m.author}] if m.author else undefined}
+        return JSON.stringify({"version": "https://jsonfeed.org/version/1.1", "title": f.title, "description": f.description, "home_page_url": f.link or undefined, "items": f.messages.map(map_m)}, None, 1)
     def toRSS(f):
-        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\"><channel>\n<title>" + esc(f.title) + "</title>\n<link>" + esc(f.link or "") + "</link>\n<description>" + esc(f.description or f.title) + "</description>\n" + f.messages.slice().reverse().map(lambda m: "<item><title>" + esc(m.title or short(m, 60)) + "</title>" + ("<link>" + esc(m.link) + "</link>" if m.link else "") + "<guid isPermaLink=\"false\">" + esc(m.id) + "</guid><pubDate>" + new Date(m.time).toUTCString() + "</pubDate>" + m.tags.map(lambda t: "<category>" + esc(t) + "</category>").join("") + "<description><![CDATA[" + toHtml(m.body).replace(regex(r"\]\]>", "g"), "]]&gt;") + "]]></description></item>").join("\n") + "\n</channel></rss>\n"
+        def map_m_2(m):
+            def map_t_2(t):
+                return "<category>" + esc(t) + "</category>"
+            return "<item><title>" + esc(m.title or short(m, 60)) + "</title>" + ("<link>" + esc(m.link) + "</link>" if m.link else "") + "<guid isPermaLink=\"false\">" + esc(m.id) + "</guid><pubDate>" + Date(m.time).toUTCString() + "</pubDate>" + m.tags.map(map_t_2).join("") + "<description><![CDATA[" + toHtml(m.body).replace(regex(r"\]\]>", "g"), "]]&gt;") + "]]></description></item>"
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\"><channel>\n<title>" + esc(f.title) + "</title>\n<link>" + esc(f.link or "") + "</link>\n<description>" + esc(f.description or f.title) + "</description>\n" + f.messages.slice().reverse().map(map_m_2).join("\n") + "\n</channel></rss>\n"
     def parseFeed(text, DOMParserCtor):
         t = String(text).trim()
         if t[0] == "{":
-            const j = JSON.parse(t)
+            j = JSON.parse(t)
             if j.tgms:
                 return feed(j)
             if j.version and regex(r"jsonfeed", "").test(j.version):
-                return feed({"title": j.title, "description": j.description, "link": j.home_page_url, "messages": (j.items or []).map(lambda i: {"id": i.id, "title": i.title, "body": i.content_text or String(i.content_html or "").replace(regex(r"<[^>]+>", "g"), ""), "tags": i.tags, "time": i.date_published, "link": i.url, "author": i.authors and i.authors[0] and i.authors[0].name})})
-            raise new Error("That JSON is not a TGMS or JSON Feed file")
+                def map_i(i):
+                    return {"id": i.id, "title": i.title, "body": i.content_text or String(i.content_html or "").replace(regex(r"<[^>]+>", "g"), ""), "tags": i.tags, "time": i.date_published, "link": i.url, "author": i.authors and i.authors[0] and i.authors[0].name}
+                return feed({"title": j.title, "description": j.description, "link": j.home_page_url, "messages": (j.items or []).map(map_i)})
+            raise Error("That JSON is not a TGMS or JSON Feed file")
         P = DOMParserCtor or (DOMParser if typeof(DOMParser) != "undefined" else None)
         if not P:
-            raise new Error("No XML reader here")
+            raise Error("No XML reader here")
         x = new P().parseFromString(t, "text/xml")
         def txt(el, n):
             e = el.getElementsByTagName(n)[0]
             return e.textContent.trim() if e else ""
         items = Array.from(x.getElementsByTagName("item")).concat(Array.from(x.getElementsByTagName("entry")))
         if not items.length and not x.getElementsByTagName("channel").length and not x.getElementsByTagName("feed").length:
-            raise new Error("That does not look like a feed")
-        def map_i(i):
+            raise Error("That does not look like a feed")
+        def map_i_2(i):
             l = i.getElementsByTagName("link")[0]
-            return {"id": txt(i, "guid") or txt(i, "id") or undefined, "title": txt(i, "title"), "body": (txt(i, "description") or txt(i, "summary") or txt(i, "content")).replace(regex(r"<[^>]+>", "g"), " ").replace(regex(r"\s+", "g"), " ").trim(), "time": new Date(txt(i, "pubDate") or txt(i, "updated") or txt(i, "published") or Date.now()).toISOString(), "link": l.getAttribute("href") or l.textContent.trim() if l else "", "tags": Array.from(i.getElementsByTagName("category")).map(lambda c: c.textContent)}
-        return feed({"title": txt(x.documentElement, "title"), "messages": items.map(map_i)})
+            def map_c(c):
+                return c.textContent
+            return {"id": txt(i, "guid") or txt(i, "id") or undefined, "title": txt(i, "title"), "body": (txt(i, "description") or txt(i, "summary") or txt(i, "content")).replace(regex(r"<[^>]+>", "g"), " ").replace(regex(r"\s+", "g"), " ").trim(), "time": Date(txt(i, "pubDate") or txt(i, "updated") or txt(i, "published") or Date.now()).toISOString(), "link": l.getAttribute("href") or l.textContent.trim() if l else "", "tags": Array.from(i.getElementsByTagName("category")).map(map_c)}
+        return feed({"title": txt(x.documentElement, "title"), "messages": items.map(map_i_2)})
     # merge fetched messages into what we already have, newest first, no repeats
     def merge(have, incoming):
-        seen = new Set(have.map(lambda m: m.id))
-        fresh = incoming.filter(lambda m: not seen.has(m.id))
-        return {"all": have.concat(fresh).sort(lambda a, b: new Date(b.time) - new Date(a.time)), "fresh": fresh}
+        def map_m_3(m):
+            return m.id
+        seen = Set(have.map(map_m_3))
+        def keep_m(m):
+            return not seen.has(m.id)
+        fresh = incoming.filter(keep_m)
+        def compare_a(a, b):
+            return Date(b.time) - Date(a.time)
+        return {"all": have.concat(fresh).sort(compare_a), "fresh": fresh}
     root.TGMS = {"KINDS": KINDS, "FORMATS": FORMATS, "message": message, "route": route, "feed": feed, "plan": plan, "render": render, "matches": matches, "stripKeydown": stripKeydown, "toMarkdown": toMarkdown, "toHtml": toHtml, "short": short, "toJSON": toJSON, "toJSONFeed": toJSONFeed, "toRSS": toRSS, "parseFeed": parseFeed, "merge": merge, "uid": uid}
 fn_root_4nyr(window if typeof(window) != "undefined" else globalThis)

@@ -13,8 +13,9 @@
     return String(((s == null) ? "" : s)).replace(/[&<>"']/g, replace_c);
   }
   function lsGet(k, d) {
+    let v;
     try {
-      const v = localStorage.getItem(k);
+      v = localStorage.getItem(k);
       return (v === null) ? d : v;
     } catch (__e1) {
       {
@@ -150,7 +151,7 @@
     return ((typeof it.label) === "function") ? it.label() : (it.label || "");
   }
   function buildButton(it) {
-    let size, b, glyph, lab;
+    let size, b, glyph, lab, wrap, arrow;
     size = it.big ? "big" : ((it.sm ? "sm" : "ic"));
     b = el("button", (("os-rb " + size) + ((it.cls ? (" " + it.cls) : ""))));
     b.type = "button";
@@ -172,8 +173,8 @@
       b.addEventListener("click", on_click_2);
     }
     if (it.menu && it.run) {
-      const wrap = el("div", ("os-split " + size));
-      const arrow = el("button", "os-split-arrow", "▾");
+      wrap = el("div", ("os-split " + size));
+      arrow = el("button", "os-split-arrow", "▾");
       arrow.type = "button";
       arrow.title = ((it.title || itemLabel(it))) + " options";
       function on_click_3(e) {
@@ -396,7 +397,7 @@
     return lab;
   }
   function buildGallery(it) {
-    let g, list;
+    let g, list, more;
     g = el("div", ("os-gallery" + ((it.cls ? (" " + it.cls) : ""))));
     list = el("div", "os-gal-list");
     g.appendChild(list);
@@ -422,7 +423,7 @@
     }
     render();
     if (it.menu) {
-      const more = el("button", "os-gal-more", ico("chevDown"));
+      more = el("button", "os-gal-more", ico("chevDown"));
       more.type = "button";
       more.title = "More";
       function on_click_6(e) {
@@ -436,11 +437,12 @@
     return g;
   }
   function buildItem(it) {
+    let s;
     if (it.sep) {
       return el("span", "os-rsep");
     }
     if (it.stack) {
-      const s = el("div", "os-stack");
+      s = el("div", "os-stack");
       function each_x(x) {
         s.appendChild(buildItem(x));
       }
@@ -485,6 +487,7 @@
   }
   function indexCommands(items, tabLabel) {
     function each_it(it) {
+      let items2;
       if (!it) {
         return;
       }
@@ -501,7 +504,7 @@
         commandIndex.push({label: (it.title || itemLabel(it)), icon: it.icon, where: tabLabel, it: it});
       }
       if (it.gallery && (!it.noIndex)) {
-        const items2 = ((typeof it.items) === "function") ? it.items() : it.items;
+        items2 = ((typeof it.items) === "function") ? it.items() : it.items;
         function each_gi_2(gi) {
           if (gi.run) {
             commandIndex.push({label: (gi.title || gi.label), icon: (it.icon || "sparkle"), where: tabLabel, it: gi});
@@ -625,11 +628,11 @@
       return;
     }
     function each_c(c) {
-      let it;
+      let it, vis, d, op, t, col, bar, sp, want;
       it = c.it;
       try {
         if (c.kind === "tab") {
-          const vis = it.visible ? (!(!it.visible())) : true;
+          vis = it.visible ? (!(!it.visible())) : true;
           if (c.el.hidden === vis) {
             c.el.hidden = !vis;
             if (vis) {
@@ -642,7 +645,7 @@
           return;
         }
         if (it.disabled) {
-          const d = !(!it.disabled());
+          d = !(!it.disabled());
           if (c.el.disabled !== d) {
             c.el.disabled = d;
           }
@@ -655,7 +658,7 @@
                 return o.value === String(v);
               }
               if (![].some.call(c.el.options, call_fn_o)) {
-                const op = document.createElement("option");
+                op = document.createElement("option");
                 op.value = v;
                 op.textContent = v;
                 c.el.appendChild(op);
@@ -666,7 +669,7 @@
         } else if (c.kind === "number") {
           if ((document.activeElement !== c.el) && it.get) {
             const v = it.get();
-            const t = (v == null) ? "" : fmtNum(v, (it.step || 1));
+            t = (v == null) ? "" : fmtNum(v, (it.step || 1));
             if (c.el.value !== t) {
               c.el.value = t;
             }
@@ -695,15 +698,15 @@
             c.el.classList.toggle("on", (!(!it.checked())));
           }
           if (it.bar) {
-            const col = it.bar();
-            const bar = c.el.querySelector(".os-cbar");
+            col = it.bar();
+            bar = c.el.querySelector(".os-cbar");
             if (bar) {
               bar.style.background = col || "transparent";
             }
           }
           if (((typeof it.label) === "function") && ((it.big || it.sm))) {
-            const sp = c.el.querySelector("span");
-            const want = esc(itemLabel(it)).replace(/\n/g, "<br>") + (((it.menu && it.big) ? " <i class=\"os-caret\">▾</i>" : ""));
+            sp = c.el.querySelector("span");
+            want = esc(itemLabel(it)).replace(/\n/g, "<br>") + (((it.menu && it.big) ? " <i class=\"os-caret\">▾</i>" : ""));
             if (sp && (sp.innerHTML !== want)) {
               sp.innerHTML = want;
             }
@@ -759,7 +762,7 @@
     m.setAttribute("role", "menu");
     buttons = [];
     function each_mi(mi) {
-      let b;
+      let grid, b;
       if (!mi) {
         return;
       }
@@ -776,7 +779,7 @@
         return;
       }
       if (mi.swatches) {
-        const grid = el("div", ("os-swatches" + ((mi.cls ? (" " + mi.cls) : ""))));
+        grid = el("div", ("os-swatches" + ((mi.cls ? (" " + mi.cls) : ""))));
         if (mi.cols) {
           grid.style.gridTemplateColumns = ("repeat(" + mi.cols) + ", 1fr)";
         }
@@ -935,12 +938,13 @@
       }
       back.addEventListener("mousedown", on_mousedown_2);
       function onKey(e) {
+        let p;
         if (e.key === "Escape") {
           e.preventDefault();
           e.stopPropagation();
           done(null);
         } else if ((e.key === "Enter") && (!((e.target && (e.target.tagName === "TEXTAREA"))))) {
-          const p = foot.querySelector(".primary");
+          p = foot.querySelector(".primary");
           if (p) {
             e.preventDefault();
             p.click();
@@ -967,10 +971,10 @@
     wrap = el("div");
     wrap.innerHTML = ("<label class=\"os-field\"><span>" + esc(label)) + "</span><input class=\"os-dlg-input\" spellcheck=\"false\"></label>";
     wrap.querySelector("input").value = value || "";
-    function fn_b(b) {
+    function value_2(b) {
       return b.querySelector("input").value;
     }
-    return dialog(title, wrap, [{label: "Cancel", value: null}, {label: (okLabel || "OK"), primary: true, value: fn_b}]);
+    return dialog(title, wrap, [{label: "Cancel", value: null}, {label: (okLabel || "OK"), primary: true, value: value_2}]);
   }
   function confirmBox(title, text, okLabel, danger) {
     return dialog(title, (("<p class=\"os-dlg-text\">" + esc(text)) + "</p>"), [{label: "Cancel", value: false}, {label: (okLabel || "OK"), value: true, primary: true, danger: (!(!danger))}]);
@@ -997,7 +1001,7 @@
     restartAnim(s, "blip");
   }
   function updateStatus() {
-    let l, parts, html, views, z;
+    let l, parts, html, views, z, pct, sl, lab;
     if ((!cfg) || (!cfg.status)) {
       return;
     }
@@ -1034,9 +1038,9 @@
     }
     z = cfg.zoom;
     if (z) {
-      const pct = Math.round((z.get() * 100));
-      const sl = document.getElementById("os-zoom");
-      const lab = document.getElementById("os-zoom-lab");
+      pct = Math.round((z.get() * 100));
+      sl = document.getElementById("os-zoom");
+      lab = document.getElementById("os-zoom-lab");
       if (sl && (document.activeElement !== sl)) {
         sl.value = pct;
       }
@@ -1095,7 +1099,7 @@
     }
     backstagePages().forEach(each_p_2);
     function on_click_11(e) {
-      let b;
+      let b, p;
       b = e.target.closest("[data-bs]");
       if (!b) {
         return;
@@ -1107,7 +1111,7 @@
         function find_x_2(x) {
           return x.id === b.dataset.bs;
         }
-        const p = backstagePages().find(find_x_2);
+        p = backstagePages().find(find_x_2);
         if (p && p.action) {
           closeBackstage();
           p.action();
@@ -1188,7 +1192,7 @@
     return ((saved === "classic") || (saved === "pool")) ? saved : "office";
   }
   function applyLayout(l) {
-    let b;
+    let b, bub;
     b = document.body;
     b.classList.toggle("os-office", (l !== "classic"));
     b.classList.toggle("os-classic", (l === "classic"));
@@ -1207,7 +1211,7 @@
       }
     }
     if ((l === "pool") && (!document.getElementById("os-bubbles"))) {
-      const bub = document.createElement("div");
+      bub = document.createElement("div");
       bub.id = "os-bubbles";
       bub.setAttribute("aria-hidden", "true");
       bub.innerHTML = "<i></i><i></i><i></i><i></i><i></i><i></i>";
@@ -1394,23 +1398,23 @@
       return extra.slice(0, limit);
     }
     function map_p_2(p) {
-      function fn() {
+      function run_2() {
         if (p.action) {
           p.action();
         } else {
           openBackstage(p.id);
         }
       }
-      return {label: p.label, icon: p.icon, where: "File", it: {run: fn}};
+      return {label: p.label, icon: p.icon, where: "File", it: {run: run_2}};
     }
     pages = backstagePages().map(map_p_2);
-    function fn_2() {
+    function run_3() {
       setLayout("classic");
     }
-    function fn_3() {
+    function run_4() {
       setLayout("pool");
     }
-    all = commandIndex.concat(pages, [{label: (("Switch to " + cfg.app) + " Classic layout"), icon: "layout", where: "Settings", it: {run: fn_2}}, {label: "Switch to the Poolside layout", icon: "layout", where: "Settings", it: {run: fn_3}}]);
+    all = commandIndex.concat(pages, [{label: (("Switch to " + cfg.app) + " Classic layout"), icon: "layout", where: "Settings", it: {run: run_3}}, {label: "Switch to the Poolside layout", icon: "layout", where: "Settings", it: {run: run_4}}]);
     function keep_c(c) {
       return (c.label.toLowerCase().indexOf(q) !== (-1)) || (((c.where || "")).toLowerCase() === q);
     }
@@ -1418,7 +1422,7 @@
   }
   palEl = null;
   function openPalette() {
-    let back, inp, list, hits, sel;
+    let st, back, inp, list, hits, sel;
     if ((document.body.classList.contains("os-nova") && window.WriteoutNova) && window.WriteoutNova.openPalette) {
       window.WriteoutNova.openPalette();
       return;
@@ -1428,7 +1432,7 @@
       return;
     }
     if (!document.getElementById("os-pal-css")) {
-      const st = el("style");
+      st = el("style");
       st.id = "os-pal-css";
       st.textContent = (((((".os-pal-back{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:start center;padding:14vh 12px 12px;background:rgba(5,30,55,.38);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}" + ".os-pal{width:min(600px,100%);overflow:hidden;border-radius:16px;background:var(--os-menu,#fff);color:var(--os-text,#1f2937);border:1px solid var(--os-menu-line,rgba(0,0,0,.15));box-shadow:0 24px 70px rgba(0,0,0,.4);font:14px/1.4 system-ui,-apple-system,\"Segoe UI\",sans-serif}") + ".os-pal-in{display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--os-menu-line,rgba(0,0,0,.12))}.os-pal-in svg{width:18px;height:18px;flex:none;opacity:.6}") + ".os-pal input{flex:1;min-width:0;border:0;background:none;color:inherit;padding:15px 0;font-size:17px;outline:none}") + ".os-pal-list{max-height:48vh;overflow:auto;padding:6px}.os-pal-row{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:0;border-radius:10px;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}") + ".os-pal-row svg{width:18px;height:18px;flex:none;opacity:.75}.os-pal-row small{margin-left:auto;opacity:.65;font-size:11px;white-space:nowrap}.os-pal-row.on{background:var(--os-hover,#e6f0fa);box-shadow:inset 0 0 0 2px var(--os-accent,#2b7de9)}") + ".os-pal-hint{padding:8px 16px 10px;font-size:12px;opacity:.65;border-top:1px solid var(--os-menu-line,rgba(0,0,0,.12))}.os-pal-none{padding:14px;text-align:center;opacity:.7}";
       document.head.appendChild(st);
@@ -1587,7 +1591,7 @@
     inp.addEventListener("blur", on_blur);
   }
   function buildChrome() {
-    let top, qat, status, views, bs, t;
+    let top, qat, status, views, z, zb, sl, bs, t;
     top = el("header", null);
     top.id = "os-top";
     top.innerHTML = (((((((((((((((((((((((("<div id=\"os-title\">" + "<div class=\"os-tl\"><img class=\"os-logo\" src=\"") + esc(cfg.icon)) + "\" alt=\"\"><div class=\"os-qat\"></div><span class=\"os-brand\">") + esc(cfg.app)) + "</span></div>") + "<div class=\"os-tc\"><input id=\"os-docname\" spellcheck=\"false\" aria-label=\"Name\"><span id=\"os-saved\" class=\"os-saved\">Saved</span></div>") + "<div class=\"os-tr\"><div class=\"os-search\">") + ico("search")) + "<input id=\"os-search\" placeholder=\"Search for tools and help (⌘K)\" spellcheck=\"false\" autocomplete=\"off\"><div id=\"os-search-res\" class=\"os-menu os-search-res\" hidden></div></div>") + "<button type=\"button\" class=\"os-qbtn\" data-os=\"layout\" title=\"Layout: ") + esc(cfg.officeName)) + ", Poolside or ") + esc(cfg.app)) + " Classic\">") + ico("layout")) + "</button>") + "<button type=\"button\" class=\"os-qbtn\" data-os=\"settings\" title=\"Settings\">") + ico("gear")) + "</button></div>") + "</div>") + "<nav id=\"os-tabs\" role=\"tablist\"><button type=\"button\" class=\"os-tab os-file\">File</button><span id=\"os-ink\"></span>") + "<button type=\"button\" id=\"os-collapse\" title=\"Collapse the ribbon\">") + ico("chevUp")) + "</button></nav>") + "<section id=\"os-ribbon\"></section>";
@@ -1624,10 +1628,10 @@
     }
     ((cfg.views || [])).forEach(each_v);
     if (cfg.zoom) {
-      const z = cfg.zoom;
-      const zb = status.querySelector(".os-zoom-box");
+      z = cfg.zoom;
+      zb = status.querySelector(".os-zoom-box");
       zb.innerHTML = ((("<button type=\"button\" class=\"os-zbtn\" data-z=\"-\" title=\"Zoom Out\">−</button><input type=\"range\" id=\"os-zoom\" min=\"" + ((z.min || 50))) + "\" max=\"") + ((z.max || 200))) + "\" step=\"10\" value=\"100\" aria-label=\"Zoom\"><button type=\"button\" class=\"os-zbtn\" data-z=\"+\" title=\"Zoom In\">+</button><button type=\"button\" id=\"os-zoom-lab\" title=\"Reset zoom to 100%\">100%</button>";
-      const sl = zb.querySelector("#os-zoom");
+      sl = zb.querySelector("#os-zoom");
       function on_input_2() {
         z.set(((+sl.value) / 100));
         updateStatus();
@@ -1703,31 +1707,31 @@
       if (b.dataset.os === "settings") {
         openBackstage("settings");
       } else if (b.dataset.os === "layout") {
-        function fn_4() {
+        function run_5() {
           setLayout("office");
         }
-        function fn_5() {
+        function run_6() {
           setLayout("pool");
         }
-        function fn_6() {
+        function run_7() {
           setLayout("classic");
         }
-        function fn_7() {
+        function run_8() {
           setLayout("nova");
         }
-        function fn_8() {
+        function run_9() {
           setLayout("twilight");
         }
-        function fn_9() {
+        function run_10() {
           setLayout("graphite");
         }
-        function fn_10() {
+        function run_11() {
           setLayout("dawn");
         }
-        function fn_11() {
+        function run_12() {
           openBackstage("settings");
         }
-        openMenu(b, [{label: cfg.officeName, icon: "layout", checked: (currentLayout() === "office"), run: fn_4}, {label: "Poolside", icon: "layout", checked: (currentLayout() === "pool"), run: fn_5}, {label: (cfg.app + " Classic"), icon: "sparkle", checked: (currentLayout() === "classic"), run: fn_6}, (((cfg.nova && window.WriteoutNova) && (!document.body.classList.contains("os-phone"))) ? {label: "Nova", icon: "layout", checked: (currentLayout() === "nova"), run: fn_7} : null), (((cfg.nova && window.WriteoutNova) && (!document.body.classList.contains("os-phone"))) ? {label: "Twilight", icon: "layout", checked: (currentLayout() === "twilight"), run: fn_8} : null), (((cfg.nova && window.WriteoutNova) && (!document.body.classList.contains("os-phone"))) ? {label: "Graphite", icon: "layout", checked: (currentLayout() === "graphite"), run: fn_9} : null), (((cfg.nova && window.WriteoutNova) && (!document.body.classList.contains("os-phone"))) ? {label: "Dawn", icon: "layout", checked: (currentLayout() === "dawn"), run: fn_10} : null), {sep: true}, {label: "Settings…", icon: "gear", run: fn_11}]);
+        openMenu(b, [{label: cfg.officeName, icon: "layout", checked: (currentLayout() === "office"), run: run_5}, {label: "Poolside", icon: "layout", checked: (currentLayout() === "pool"), run: run_6}, {label: (cfg.app + " Classic"), icon: "sparkle", checked: (currentLayout() === "classic"), run: run_7}, (((cfg.nova && window.WriteoutNova) && (!document.body.classList.contains("os-phone"))) ? {label: "Nova", icon: "layout", checked: (currentLayout() === "nova"), run: run_8} : null), (((cfg.nova && window.WriteoutNova) && (!document.body.classList.contains("os-phone"))) ? {label: "Twilight", icon: "layout", checked: (currentLayout() === "twilight"), run: run_9} : null), (((cfg.nova && window.WriteoutNova) && (!document.body.classList.contains("os-phone"))) ? {label: "Graphite", icon: "layout", checked: (currentLayout() === "graphite"), run: run_10} : null), (((cfg.nova && window.WriteoutNova) && (!document.body.classList.contains("os-phone"))) ? {label: "Dawn", icon: "layout", checked: (currentLayout() === "dawn"), run: run_11} : null), {sep: true}, {label: "Settings…", icon: "gear", run: run_12}]);
       }
     }
     document.querySelector("#os-title").addEventListener("click", on_click_21);
@@ -1877,16 +1881,16 @@
     }
     setInterval(every_3, 1500);
   }
-  function fn_12() {
+  function is_pool() {
     return document.body.classList.contains("os-pool");
   }
-  function fn_13() {
+  function is_nova() {
     return document.body.classList.contains("os-nova");
   }
-  function fn_14() {
+  function config_2() {
     return cfg;
   }
-  function fn_15() {
+  function title_2() {
     try {
       return cfg.title();
     } catch (__e19) {
@@ -1896,16 +1900,16 @@
       }
     }
   }
-  function fn_16() {
+  function is_phone() {
     return document.body.classList.contains("os-phone");
   }
-  function fn_17() {
+  function rebuild_2() {
     buildRibbon();
     queueSync();
   }
-  function fn_18() {
+  function prefs_2() {
     return prefs;
   }
-  api = {init: init, ico: ico, icons: ICONS, esc: esc, toast: toast, dialog: dialog, prompt: prompt, confirm: confirmBox, openMenu: openMenu, closeMenu: closeMenu, openBackstage: openBackstage, closeBackstage: closeBackstage, bsCards: bsCards, layoutCards: layoutCards, syncLayoutCards: syncLayoutCards, setLayout: setLayout, layout: currentLayout, isOffice: isOffice, isPool: fn_12, isNova: fn_13, config: fn_14, run: run, title: fn_15, isPhone: fn_16, sync: queueSync, showTab: showTab, flashSaved: flashSaved, restoreSelection: restoreSelection, rebuild: fn_17, optRow: optRow, el: el, prefs: fn_18};
+  api = {init: init, ico: ico, icons: ICONS, esc: esc, toast: toast, dialog: dialog, prompt: prompt, confirm: confirmBox, openMenu: openMenu, closeMenu: closeMenu, openBackstage: openBackstage, closeBackstage: closeBackstage, bsCards: bsCards, layoutCards: layoutCards, syncLayoutCards: syncLayoutCards, setLayout: setLayout, layout: currentLayout, isOffice: isOffice, isPool: is_pool, isNova: is_nova, config: config_2, run: run, title: title_2, isPhone: is_phone, sync: queueSync, showTab: showTab, flashSaved: flashSaved, restoreSelection: restoreSelection, rebuild: rebuild_2, optRow: optRow, el: el, prefs: prefs_2};
   window.OfficeShell = api;
 })();

@@ -6,7 +6,7 @@ FRAG = 48000;
 P2P_PING_MS = 10000;
 P2P_GONE_MS = 32000;
 export function createNets(h) {
-  let R, p2p, sigTopic;
+  let R, p2p;
   R = h.root;
   function parse(topic) {
     let rest, kind, code, extra;
@@ -15,7 +15,9 @@ export function createNets(h) {
     return {kind: kind, code: code, extra: extra};
   }
   p2p = new Map();
-  sigTopic = (code) => `${R}/p2p/${code}`;
+  function sigTopic(code) {
+    return `${R}/p2p/${code}`;
+  }
   function room(code) {
     let r;
     r = p2p.get(code);
@@ -41,7 +43,10 @@ export function createNets(h) {
     }
     signal(code, {t: "bye"});
     clearInterval(r.timer);
-    r.peers.forEach((p) => dropPeer(r, p.id, true));
+    function each_p(p) {
+      return dropPeer(r, p.id, true);
+    }
+    r.peers.forEach(each_p);
     h.sig.unsubscribe([sigTopic(code)]);
     p2p.delete(code);
   }
@@ -62,12 +67,12 @@ export function createNets(h) {
   function sweep(r) {
     let now;
     now = Date.now();
-    function each_p(p) {
+    function each_p_2(p) {
       if ((now - p.at) > P2P_GONE_MS) {
         dropPeer(r, p.id);
       }
     }
-    r.peers.forEach(each_p);
+    r.peers.forEach(each_p_2);
   }
   function dropPeer(r, id, quiet) {
     let p;
@@ -96,14 +101,17 @@ export function createNets(h) {
     pc = new RTCPeerConnection({iceServers: ICE});
     peer = {id: id, name: (name || "Someone"), pc: pc, dc: null, open: false, at: Date.now(), parts: new Map(), pending: []};
     r.peers.set(id, peer);
-    function fn_e(e) {
+    function onicecandidate_2(e) {
       if (e.candidate) {
         signal(r.code, {t: "ice", to: id, c: e.candidate.toJSON()});
       }
     }
-    pc.onicecandidate = fn_e;
-    pc.ondatachannel = (e) => wireChannel(r, peer, e.channel);
-    function fn() {
+    pc.onicecandidate = onicecandidate_2;
+    function ondatachannel_2(e) {
+      return wireChannel(r, peer, e.channel);
+    }
+    pc.ondatachannel = ondatachannel_2;
+    function onconnectionstatechange_2() {
       if (pc.connectionState === "failed") {
         h.toast((("Could not reach " + peer.name) + " directly (some networks block WebRTC)!"));
         dropPeer(r, id);
@@ -111,12 +119,13 @@ export function createNets(h) {
         dropPeer(r, id);
       }
     }
-    pc.onconnectionstatechange = fn;
+    pc.onconnectionstatechange = onconnectionstatechange_2;
     return peer;
   }
   function staffFrame(code) {
+    let s;
     try {
-      const s = h.staff && h.staff(code);
+      s = h.staff && h.staff(code);
       return s ? {t: "staff", s: s} : null;
     } catch (__e3) {
       {
@@ -127,26 +136,38 @@ export function createNets(h) {
   }
   function wireChannel(r, peer, dc) {
     peer.dc = dc;
-    function fn_2() {
+    function onopen_2() {
       let st, items;
       peer.open = true;
       st = staffFrame(r.code);
       if (st) {
         sendTo(peer, st);
       }
-      r.retained.forEach((payload, topic) => sendTo(peer, {t: "pub", topic: topic, p: payload}));
-      items = ((h.history(r.code) || [])).filter((m) => (((m && (m.kind !== "sys")) && (m.kind !== "warn")) && (!((m.file && m.file.chunked))))).slice((-60));
+      function each_payload(payload, topic) {
+        return sendTo(peer, {t: "pub", topic: topic, p: payload});
+      }
+      r.retained.forEach(each_payload);
+      function keep_m(m) {
+        return ((m && (m.kind !== "sys")) && (m.kind !== "warn")) && (!((m.file && m.file.chunked)));
+      }
+      items = ((h.history(r.code) || [])).filter(keep_m).slice((-60));
       if (items.length) {
         sendTo(peer, {t: "sync", items: items});
       }
       h.onChange();
     }
-    dc.onopen = fn_2;
-    dc.onclose = () => dropPeer(r, peer.id);
-    dc.onmessage = (e) => onFrame(r, peer, e.data);
+    dc.onopen = onopen_2;
+    function onclose_2() {
+      return dropPeer(r, peer.id);
+    }
+    dc.onclose = onclose_2;
+    function onmessage_2(e) {
+      return onFrame(r, peer, e.data);
+    }
+    dc.onmessage = onmessage_2;
   }
   function sendTo(peer, obj) {
-    let s;
+    let s, id, n;
     if ((!peer.dc) || (peer.dc.readyState !== "open")) {
       return;
     }
@@ -156,24 +177,25 @@ export function createNets(h) {
         peer.dc.send(s);
         return;
       }
-      const id = Math.random().toString(36).slice(2, 10);
-      const n = Math.ceil((s.length / FRAG));
+      id = Math.random().toString(36).slice(2, 10);
+      n = Math.ceil((s.length / FRAG));
       for (let i = 0; i < n; i += 1) {
         peer.dc.send(JSON.stringify({t: "frag", id: id, i: i, n: n, d: s.slice((i * FRAG), (((i + 1)) * FRAG))}));
       }
-    } catch (__e4) {
+    } catch (__e5) {
       {
-        const e = __e4;
+        const e = __e5;
       }
     }
   }
   function onFrame(r, peer, raw) {
+    let f, t;
     let m;
     try {
       m = JSON.parse(raw);
-    } catch (__e5) {
+    } catch (__e6) {
       {
-        const e = __e5;
+        const e = __e6;
         return;
       }
     }
@@ -182,7 +204,7 @@ export function createNets(h) {
     }
     peer.at = Date.now();
     if (m.t === "frag") {
-      let f = peer.parts.get(m.id);
+      f = peer.parts.get(m.id);
       if (!f) {
         f = {n: m.n, got: 0, d: []};
         peer.parts.set(m.id, f);
@@ -201,7 +223,7 @@ export function createNets(h) {
       return;
     }
     if (((m.t === "pub") && ((typeof m.topic) === "string")) && ((typeof m.p) === "string")) {
-      const t = parse(m.topic);
+      t = parse(m.topic);
       if (t.code !== r.code) {
         return;
       }
@@ -215,9 +237,9 @@ export function createNets(h) {
         let body;
         try {
           body = JSON.parse(m.p);
-        } catch (__e6) {
+        } catch (__e7) {
           {
-            const e = __e6;
+            const e = __e7;
             return;
           }
         }
@@ -233,15 +255,15 @@ export function createNets(h) {
         if (h.onStaff) {
           h.onStaff(r.code, peer.id, m.s);
         }
-      } catch (__e7) {
+      } catch (__e8) {
         {
-          const e = __e7;
+          const e = __e8;
         }
       }
     }
   }
   async function onSignal(code, payload) {
-    let r, me, known;
+    let r, me, known, stale;
     r = p2p.get(code);
     me = h.me();
     if ((!r) || (!me)) {
@@ -250,9 +272,9 @@ export function createNets(h) {
     let m;
     try {
       m = JSON.parse(payload);
-    } catch (__e8) {
+    } catch (__e9) {
       {
-        const e = __e8;
+        const e = __e9;
         return;
       }
     }
@@ -274,7 +296,7 @@ export function createNets(h) {
       if (m.t === "hello") {
         signal(code, {t: "ping", to: m.from});
       }
-      const stale = (known && (!known.open)) && ((Date.now() - ((known.born || 0))) > 15000);
+      stale = (known && (!known.open)) && ((Date.now() - ((known.born || 0))) > 15000);
       if (stale) {
         dropPeer(r, m.from, true);
       }
@@ -285,9 +307,9 @@ export function createNets(h) {
         try {
           await peer.pc.setLocalDescription((await peer.pc.createOffer()));
           signal(code, {t: "offer", to: m.from, sdp: peer.pc.localDescription.sdp});
-        } catch (__e9) {
+        } catch (__e10) {
           {
-            const e = __e9;
+            const e = __e10;
             console.error(e);
           }
         }
@@ -305,14 +327,14 @@ export function createNets(h) {
         await peer.pc.setLocalDescription((await peer.pc.createAnswer()));
         signal(code, {t: "answer", to: m.from, sdp: peer.pc.localDescription.sdp});
         function each_c(c) {
-          function on_error_2() {
+          function on_error() {
           }
-          return peer.pc.addIceCandidate(c).catch(on_error_2);
+          return peer.pc.addIceCandidate(c).catch(on_error);
         }
         peer.pending.splice(0).forEach(each_c);
-      } catch (__e10) {
+      } catch (__e11) {
         {
-          const e = __e10;
+          const e = __e11;
           console.error(e);
         }
       }
@@ -320,22 +342,22 @@ export function createNets(h) {
       try {
         await known.pc.setRemoteDescription({type: "answer", sdp: String(m.sdp)});
         function each_c_2(c) {
-          function on_error_4() {
+          function on_error_2() {
           }
-          return known.pc.addIceCandidate(c).catch(on_error_4);
+          return known.pc.addIceCandidate(c).catch(on_error_2);
         }
         known.pending.splice(0).forEach(each_c_2);
-      } catch (__e11) {
+      } catch (__e12) {
         {
-          const e = __e11;
+          const e = __e12;
           console.error(e);
         }
       }
     } else if (((m.t === "ice") && m.c) && known) {
       if (known.pc.remoteDescription) {
-        function on_error_5() {
+        function on_error_3() {
         }
-        known.pc.addIceCandidate(m.c).catch(on_error_5);
+        known.pc.addIceCandidate(m.c).catch(on_error_3);
       } else {
         known.pending.push(m.c);
       }
@@ -347,14 +369,20 @@ export function createNets(h) {
     if (retain) {
       r.retained.set(topic, payload);
     }
-    r.peers.forEach((p) => sendTo(p, {t: "pub", topic: topic, p: payload}));
+    function each_p_3(p) {
+      return sendTo(p, {t: "pub", topic: topic, p: payload});
+    }
+    r.peers.forEach(each_p_3);
   }
   function pushStaff(code) {
     let r, st;
     r = p2p.get(code);
     st = staffFrame(code);
     if (r && st) {
-      r.peers.forEach((p) => sendTo(p, st));
+      function each_p_4(p) {
+        return sendTo(p, st);
+      }
+      r.peers.forEach(each_p_4);
     }
   }
   function route(topic) {
@@ -366,16 +394,22 @@ export function createNets(h) {
     if ((t.kind !== "msg") && (t.kind !== "presence")) {
       return null;
     }
-    function fn_3() {
+    function publish_2(tp, p, r) {
+      return p2pPublish(t.code, tp, p, r);
+    }
+    function subscribe_2() {
       room(t.code);
     }
-    function fn_4() {
+    function unsubscribe_2() {
     }
-    return {publish: (tp, p, r) => p2pPublish(t.code, tp, p, r), subscribe: fn_3, unsubscribe: fn_4};
+    return {publish: publish_2, subscribe: subscribe_2, unsubscribe: unsubscribe_2};
   }
   function sync(spaces) {
     let want;
-    want = new Set(spaces.map((s) => s.code));
+    function map_s(s) {
+      return s.code;
+    }
+    want = new Set(spaces.map(map_s));
     function each(_, code) {
       if (!want.has(code)) {
         closeRoom(code);
@@ -383,26 +417,41 @@ export function createNets(h) {
     }
     p2p.forEach(each);
     if (h.me()) {
-      want.forEach((code) => room(code));
+      function each_code(code) {
+        return room(code);
+      }
+      want.forEach(each_code);
     }
   }
   function rehello() {
-    p2p.forEach((_, code) => signal(code, {t: "hello"}));
+    function each_2(_, code) {
+      return signal(code, {t: "hello"});
+    }
+    p2p.forEach(each_2);
   }
   function status(code) {
     let n, r, open;
     n = NETS.webrtc;
     r = p2p.get(code);
-    open = r ? [...r.peers.values()].filter((p) => p.open).length : 0;
+    function keep_p(p) {
+      return p.open;
+    }
+    open = r ? [...r.peers.values()].filter(keep_p).length : 0;
     return {net: "webrtc", label: n.label, ok: true, peers: open, detail: (open ? (((open + " direct ") + (((open === 1) ? "link" : "links"))) + "!") : "Waiting for someone to link with!")};
   }
   function peers(code) {
     let r;
     r = p2p.get(code);
-    return r ? [...r.peers.values()].filter((p) => p.open).map((p) => p.id) : [];
+    function keep_p_2(p) {
+      return p.open;
+    }
+    function map_p(p) {
+      return p.id;
+    }
+    return r ? [...r.peers.values()].filter(keep_p_2).map(map_p) : [];
   }
-  function fn_5() {
+  function close_all() {
     [...p2p.keys()].forEach(closeRoom);
   }
-  return {route: route, onSignal: onSignal, sync: sync, rehello: rehello, status: status, peers: peers, pushStaff: pushStaff, closeAll: fn_5};
+  return {route: route, onSignal: onSignal, sync: sync, rehello: rehello, status: status, peers: peers, pushStaff: pushStaff, closeAll: close_all};
 }

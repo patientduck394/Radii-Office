@@ -1,6 +1,5 @@
-# radix: js wrap
+# radix: js strict wrap
 # The NextScript playground. Uncopyright.
-use strict
 def fn_id(id):
     return document.getElementById(id)
 $ = fn_id
@@ -10,7 +9,7 @@ KEY = "nextscript:code"
 def map_u(u):
     def then_r(r):
         if not r.ok:
-            raise new Error(u)
+            raise Error(u)
         return r.text()
     return fetch(u).then(then_r)
 def then_t(t):
@@ -41,7 +40,7 @@ def run():
     build().then(then_b)
 def download(name, text):
     a = document.createElement("a")
-    a.href = URL.createObjectURL(new Blob([text], {"type": "text/plain"}))
+    a.href = URL.createObjectURL(Blob([text], {"type": "text/plain"}))
     a.download = name
     a.click()
     def later():

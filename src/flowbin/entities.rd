@@ -8,33 +8,35 @@ def fn_root_oz79(root):
     E = (FB.entities := {})
     # stable text for comparing and hashing (keys sorted)
     def stable(v):
-        def stringify_fn_k_2(k, x):
-            def reduce_o_4(o, key):
+        def stringify_fn_k(k, x):
+            def reduce_o(o, key):
                 o[key] = x[key]
                 return o
-            return Object.keys(x).sort().reduce(reduce_o_4, {}) if x and typeof(x) == "object" and not Array.isArray(x) else x
-        return JSON.stringify(v, stringify_fn_k_2)
+            return Object.keys(x).sort().reduce(reduce_o, {}) if x and typeof(x) == "object" and not Array.isArray(x) else x
+        return JSON.stringify(v, stringify_fn_k)
     E.stable = stable
-    def fn_s(s):
+    def hash_2(s):
         a = 0xdeadbeef
         b = 0x41c6ce57
-        cfor let i = 0; i < s.length; i += 1:
-            const c = s.charCodeAt(i)
+        for i in range(s.length):
+            c = s.charCodeAt(i)
             a = Math.imul(a ^ c, 2654435761)
             b = Math.imul(b ^ c, 1597334677)
         a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909)
         b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909)
         return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36)
-    E.hash = fn_s
+    E.hash = hash_2
     # ws -> Map(key -> { kind, json })  (json is a stable string)
-    def fn_ws(ws):
-        out = new Map()
+    def explode_2(ws):
+        out = Map()
         for p in Object.values(ws.pages or {}):
             js(r"""const { rows, ...rest } = p;""")
             declare rows, rest
             out.set("p:" + p.id, {"kind": "p", "json": stable(rest)})
             if p.type == "database":
-                (rows or []).forEach(lambda r, i: out.set("r:" + p.id + ":" + r.id, {"kind": "r", "json": stable(Object.assign({}, r, {"db": p.id, "pos": i}))}))
+                def each_r(r, i):
+                    return out.set("r:" + p.id + ":" + r.id, {"kind": "r", "json": stable(Object.assign({}, r, {"db": p.id, "pos": i}))})
+                (rows or []).forEach(each_r)
         for f in Object.values(ws.files or {}):
             out.set("f:" + f.id, {"kind": "f", "json": stable(f)})
         for w in Object.values(ws.workflows or {}):
@@ -45,15 +47,15 @@ def fn_root_oz79(root):
             out.set("c:" + c.id, {"kind": "c", "json": stable(c)})
         out.set("s:settings", {"kind": "s", "json": stable(ws.settings or {})})
         return out
-    E.explode = fn_ws
+    E.explode = explode_2
     # entities -> ws (the other direction); entities: iterable of { key, kind, data }
-    def fn_ents(ents, keep):
+    def implode_2(ents, keep):
         ws = {"v": 1, "pages": {}, "files": {}, "workflows": {}, "comments": {}, "chats": keep and keep.chats or [], "settings": {}, "created": Date.now()}
         rows = []
         for e in ents:
             if e.data == None:
                 continue
-            const d = JSON.parse(e.data) if typeof(e.data) == "string" else e.data
+            d = JSON.parse(e.data) if typeof(e.data) == "string" else e.data
             if e.kind == "p":
                 ws.pages[d.id] = d
                 if d.type == "database":
@@ -69,35 +71,39 @@ def fn_root_oz79(root):
                 ws.comments[d.id] = d
             elif e.kind == "s":
                 ws.settings = d
-        rows.sort(lambda a, b: (a.pos or 0) - (b.pos or 0))
+        def compare_a(a, b):
+            return (a.pos or 0) - (b.pos or 0)
+        rows.sort(compare_a)
         for r in rows:
-            const db = ws.pages[r.db]
+            db = ws.pages[r.db]
             if db:
                 js(r"""const { db: _d, pos: _p, ...row } = r;""")
                 declare _d, _p, row
                 db.rows.push(row)
         return ws
-    E.implode = fn_ents
+    E.implode = implode_2
     # puts ONE entity into a live workspace (null data = remove it)
-    def fn_ws_2(ws, key, kind, data):
+    def apply_one(ws, key, kind, data):
         d = None if data == None else (JSON.parse(data) if typeof(data) == "string" else data)
         id = key.split(":")[1]
         if kind == "p":
             if not d:
                 del ws.pages[id]
                 return
-            const old = ws.pages[id]
+            old = ws.pages[id]
             if d.type == "database":
                 d.rows = old.rows if old and old.rows else []
             ws.pages[id] = d
         elif kind == "r":
             js(r"""const [, dbId, rowId] = key.split(':');""")
             declare dbId, rowId
-            const db = ws.pages[dbId]
+            db = ws.pages[dbId]
             if not db:
                 return
             db.rows = db.rows or []
-            const i = db.rows.findIndex(lambda r: r.id == rowId)
+            def find_index_r(r):
+                return r.id == rowId
+            i = db.rows.findIndex(find_index_r)
             if not d:
                 if i >= 0:
                     db.rows.splice(i, 1)
@@ -127,7 +133,7 @@ def fn_root_oz79(root):
                 del ws.comments[id]
         elif kind == "s":
             ws.settings = d or {}
-    E.applyOne = fn_ws_2
+    E.applyOne = apply_one
     # ---------- merging ----------
     # line based three-way merge: edits to different lines both survive; the same line edited both ways keeps BOTH versions
     def lcs(a, b):
@@ -136,7 +142,9 @@ def fn_root_oz79(root):
         m = b.length
         if n * m > 2.5e6:
             return None
-        dp = Array.from({"length": n + 1}, lambda: new Uint16Array(m + 1))
+        def from_fn():
+            return Uint16Array(m + 1)
+        dp = Array.from({"length": n + 1}, from_fn)
         cfor let i = n - 1; i >= 0; i -= 1:
             cfor let j = m - 1; j >= 0; j -= 1:
                 dp[i][j] = dp[i + 1][j + 1] + 1 if a[i] == b[j] else Math.max(dp[i + 1][j], dp[i][j + 1])
@@ -154,7 +162,7 @@ def fn_root_oz79(root):
                 j += 1
         return pairs
     E.lcs = lcs
-    def fn_base(base, mine, theirs):
+    def merge3_2(base, mine, theirs):
         if mine == theirs:
             return mine
         if base == mine:
@@ -168,11 +176,15 @@ def fn_root_oz79(root):
         pt = lcs(B, T)
         if not pm or not pt:
             return theirs + "\n\n" + mine
-        mapM = new Map(pm.map(lambda [i, j]: [i, j]))
-        mapT = new Map(pt.map(lambda [i, j]: [i, j]))
+        def map_2([i, j]):
+            return [i, j]
+        def map_3([i, j]):
+            return [i, j]
+        mapM = Map(pm.map(map_2))
+        mapT = Map(pt.map(map_3))
         # anchors: base lines that survived unchanged on both sides
         anchors = []
-        cfor let i = 0; i < B.length; i += 1:
+        for i in range(B.length):
             if mapM.has(i) and mapT.has(i):
                 anchors.push([i, mapM.get(i), mapT.get(i)])
         out = []
@@ -201,10 +213,11 @@ def fn_root_oz79(root):
             ti = at + 1
         chunk(bi, B.length, mi, M.length, ti, T.length)
         return out.join("\n")
-    E.merge3 = fn_base
-    same = lambda a, b: stable(a) == stable(b)
+    E.merge3 = merge3_2
+    def same(a, b):
+        return stable(a) == stable(b)
     # merges two versions of one item, given what both started from (base may be null). Returns the merged item (or null when it should be gone).
-    def fn_kind(kind, base, mine, theirs):
+    def merge_item(kind, base, mine, theirs):
         if mine == None and theirs == None:
             return None
         if theirs == None:
@@ -214,12 +227,12 @@ def fn_root_oz79(root):
             return theirs
         # I deleted it but they changed it: keep their version
         out = {}
-        keys = new Set([*Object.keys(mine), *Object.keys(theirs)])
+        keys = Set([*Object.keys(mine), *Object.keys(theirs)])
         b = base or {}
         for k in keys:
-            const m = mine[k]
-            const t = theirs[k]
-            const o = b[k]
+            m = mine[k]
+            t = theirs[k]
+            o = b[k]
             if same(m, t):
                 out[k] = m
                 continue
@@ -236,10 +249,10 @@ def fn_root_oz79(root):
                 continue
             if k == "cells" and m and t:
                 out.cells = {}
-                for c in new Set([*Object.keys(m), *Object.keys(t)]):
-                    const mc = m[c]
-                    const tc = t[c]
-                    const oc = (o or {})[c]
+                for c in Set([*Object.keys(m), *Object.keys(t)]):
+                    mc = m[c]
+                    tc = t[c]
+                    oc = (o or {})[c]
                     out.cells[c] = mc if same(mc, tc) else (tc if base and same(mc, oc) else (mc if base and same(tc, oc) else mc))
                 continue
             if k == "updated":
@@ -248,5 +261,5 @@ def fn_root_oz79(root):
             out[k] = t if m == undefined else m
             # both changed the same thing: the person pushing wins
         return out
-    E.mergeItem = fn_kind
+    E.mergeItem = merge_item
 fn_root_oz79(window if typeof(window) != "undefined" else globalThis)

@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Writeout Templates! Snippets of Keydown (the same text Source mode shows) that you can save and paste back in.
 # Pre-made   Meeting Notes, Weekly Planner, Project Brief, Pros and Cons, Cornell Notes, a Letter, a Recipe... (edit before you paste!)
@@ -6,7 +6,6 @@
 # In Source mode a template is typed in at the cursor; in Visual or View mode it is formatted and put in right at the caret (one line lands inside your words, a longer template splits the line around it).
 # Your templates live in this browser (localStorage "writeout_templates_v1"). Loaded after writeout-more.js!
 # =====================================================================
-use strict
 ed = document.getElementById("wysiwyg-canvas")
 if not ed:
     return
@@ -32,7 +31,7 @@ def dialog(title, body, buttons, opts):
 KEY = "writeout_templates_v1"
 def mine():
     try:
-        const a = JSON.parse(localStorage.getItem(KEY) or "[]")
+        a = JSON.parse(localStorage.getItem(KEY) or "[]")
         def keep_t(t):
             return t and typeof(t.text) == "string"
         return a.filter(keep_t) if Array.isArray(a) else []
@@ -102,15 +101,15 @@ async def insertSource(text, opts):
         return False
     mode = window.KdModes.get() if window.KdModes and window.KdModes.get else "visual"
     if mode == "source":
-        const ta = document.querySelector("textarea.kd-src")
+        ta = document.querySelector("textarea.kd-src")
         if not ta:
             return False
         ta.focus()
-        const at = ta.selectionEnd
-        const before = ta.value.slice(0, at)
-        const lead = "\n" if before and not regex(r"\n$", "").test(before) else ""
+        at = ta.selectionEnd
+        before = ta.value.slice(0, at)
+        lead = "\n" if before and not regex(r"\n$", "").test(before) else ""
         ta.setRangeText(lead + text + "\n", at, at, "end")
-        ta.dispatchEvent(new Event("input", {"bubbles": True}))
+        ta.dispatchEvent(Event("input", {"bubbles": True}))
         return True
     html = ""
     try:
@@ -134,20 +133,20 @@ async def insertSource(text, opts):
     blocksIn = Array.prototype.filter.call(frag.childNodes, call_fn_n)
     last = None
     if r:
-        let box = r.startContainer.parentElement if r.startContainer.nodeType == 3 else r.startContainer
+        box = r.startContainer.parentElement if r.startContainer.nodeType == 3 else r.startContainer
         while box and box != ed and not (box.parentNode == ed or box.getAttribute and box.getAttribute("contenteditable") == "true" and regex(r"^(DIV|P|H[1-6]|LI|BLOCKQUOTE|PRE)$", "").test(box.tagName)):
             box = box.parentNode
         if box == ed:
             box = None
-        const oneLine = not (opts and opts.block) and blocksIn.length == 1 and blocksIn[0].nodeType == 1 and regex(r"^(DIV|P)$", "").test(blocksIn[0].tagName) and not blocksIn[0].querySelector("table,pre,ul,ol,h1,h2,h3,h4,h5,h6,blockquote,hr")
-        const inList = box and box.parentNode and regex(r"^(UL|OL)$", "").test(box.parentNode.tagName)
+        oneLine = not (opts and opts.block) and blocksIn.length == 1 and blocksIn[0].nodeType == 1 and regex(r"^(DIV|P)$", "").test(blocksIn[0].tagName) and not blocksIn[0].querySelector("table,pre,ul,ol,h1,h2,h3,h4,h5,h6,blockquote,hr")
+        inList = box and box.parentNode and regex(r"^(UL|OL)$", "").test(box.parentNode.tagName)
         if box and oneLine:
             # one line of Keydown goes into the words right where the caret is
             if not r.collapsed:
                 r.deleteContents()
-            const inner = blocksIn[0].innerHTML
+            inner = blocksIn[0].innerHTML
             if not document.execCommand("insertHTML", False, inner):
-                const tt = document.createElement("template")
+                tt = document.createElement("template")
                 tt.innerHTML = inner
                 r.insertNode(tt.content)
             try:
@@ -156,7 +155,7 @@ async def insertSource(text, opts):
             except Exception as e:
                 pass
             try:
-                ed.dispatchEvent(new Event("input", {"bubbles": True}))
+                ed.dispatchEvent(Event("input", {"bubbles": True}))
             except Exception as e:
                 pass
             save()
@@ -164,20 +163,20 @@ async def insertSource(text, opts):
         if box and not inList:
             if not r.collapsed:
                 r.deleteContents()
-            const head = document.createRange()
+            head = document.createRange()
             head.selectNodeContents(box)
             head.setEnd(r.startContainer, r.startOffset)
-            const tail = document.createRange()
+            tail = document.createRange()
             tail.selectNodeContents(box)
             tail.setStart(r.startContainer, r.startOffset)
             def fn_range(range):
                 d = range.cloneContents()
                 return not d.textContent.replace(ZW, "").trim() and not d.querySelector("img,table,svg,canvas,video,iframe")
-            const plain = fn_range
-            const atStart = plain(head)
-            const atEnd = plain(tail)
+            plain = fn_range
+            atStart = plain(head)
+            atEnd = plain(tail)
             last = frag.lastChild
-            const kids = Array.prototype.slice.call(frag.childNodes)
+            kids = Array.prototype.slice.call(frag.childNodes)
             if atStart and atEnd:
                 box.parentNode.replaceChild(frag, box)
             elif atStart:
@@ -187,14 +186,14 @@ async def insertSource(text, opts):
             else:
                 # caret at the end: right after them
                 # caret in the middle: the line splits around the template
-                const rest = box.cloneNode(False)
+                rest = box.cloneNode(False)
                 rest.removeAttribute("id")
                 rest.appendChild(tail.extractContents())
                 box.parentNode.insertBefore(rest, box.nextSibling)
                 box.parentNode.insertBefore(frag, rest)
             last = kids[kids.length - 1] or None
         elif box and inList:
-            const list = box.parentNode
+            list = box.parentNode
             last = frag.lastChild
             list.parentNode.insertBefore(frag, list.nextSibling)
             # (a block cannot sit inside a list: it follows the list)
@@ -217,12 +216,12 @@ async def insertSource(text, opts):
     # the caret ends up at the end of what was put in
     try:
         if last and last.isConnected:
-            const w = document.createTreeWalker(last, NodeFilter.SHOW_TEXT)
-            let tn = None
+            w = document.createTreeWalker(last, NodeFilter.SHOW_TEXT)
+            tn = None
             let n
             while (n := w.nextNode()):
                 tn = n
-            const nr = document.createRange()
+            nr = document.createRange()
             if tn:
                 nr.setStart(tn, tn.nodeValue.length)
             else:
@@ -233,7 +232,7 @@ async def insertSource(text, opts):
     except Exception as e:
         pass
     try:
-        ed.dispatchEvent(new Event("input", {"bubbles": True}))
+        ed.dispatchEvent(Event("input", {"bubbles": True}))
     except Exception as e:
         pass
     save()
@@ -305,7 +304,7 @@ async def manager():
             if e.key == "Tab":
                 e.preventDefault()
                 ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end")
-                ta.dispatchEvent(new Event("input"))
+                ta.dispatchEvent(Event("input"))
         ta.addEventListener("keydown", on_keydown)
         setTimeout(paint, 0)
         paint()
@@ -343,10 +342,10 @@ async def manager():
                 toast("Write something first!")
                 return
             const list = mine()
-            const name = nm or (PRE[cur.i][0] + " (mine)" if cur.kind == "pre" else "My template")
+            name = nm or (PRE[cur.i][0] + " (mine)" if cur.kind == "pre" else "My template")
             def find_index_t(t):
                 return t.name == name
-            const at = cur.i if cur.kind == "mine" and list[cur.i] else list.findIndex(find_index_t)
+            at = cur.i if cur.kind == "mine" and list[cur.i] else list.findIndex(find_index_t)
             if at >= 0:
                 list[at].name = name
                 list[at].text = working
@@ -366,40 +365,40 @@ async def manager():
             draw()
             toast("Deleted!")
     wrap.addEventListener("click", on_click)
-    def fn_2():
+    def value_2():
         return working
-    v = await dialog("Templates", wrap, [{"label": "Close", "value": None}, {"label": "Insert", "primary": True, "value": fn_2}], {"cls": "wt-dlg"})
+    v = await dialog("Templates", wrap, [{"label": "Close", "value": None}, {"label": "Insert", "primary": True, "value": value_2}], {"cls": "wt-dlg"})
     if typeof(v) == "string" and v.trim():
         if await insertSource(v):
             toast("Template added!")
 def menu():
     remember()
-    def fn_3():
+    def run_2():
         saveCurrent()
-    items = [{"label": "Browse and edit templates...", "icon": "templates", "run": manager}, {"label": "Save selection as a template...", "icon": "plus", "run": fn_3}]
+    items = [{"label": "Browse and edit templates...", "icon": "templates", "run": manager}, {"label": "Save selection as a template...", "icon": "plus", "run": run_2}]
     m = mine()
     if m.length:
-        def fn_4():
+        def run_3():
             pass
-        items.push({"label": "— My templates —", "icon": "info", "run": fn_4})
+        items.push({"label": "— My templates —", "icon": "info", "run": run_3})
     def each_t(t):
-        def fn_5():
+        def run_4():
             def then_ok(ok):
                 if ok:
                     toast("Template added!")
             insertSource(t.text).then(then_ok)
-        items.push({"label": t.name, "icon": "notes", "run": fn_5})
+        items.push({"label": t.name, "icon": "notes", "run": run_4})
     m.forEach(each_t)
-    def fn_6():
+    def run_5():
         pass
-    items.push({"label": "— Pre-made —", "icon": "info", "run": fn_6})
+    items.push({"label": "— Pre-made —", "icon": "info", "run": run_5})
     def each_p_3(p):
-        def fn_7():
+        def run_6():
             def then_ok_2(ok):
                 if ok:
                     toast("Template added!")
             insertSource(p[2]).then(then_ok_2)
-        items.push({"label": p[0], "icon": "newDoc", "run": fn_7})
+        items.push({"label": p[0], "icon": "newDoc", "run": run_6})
     PRE.forEach(each_p_3)
     return items
 # ---------- search: "temp:name" in the command search (⌘K) ----------
@@ -422,12 +421,12 @@ def searchHits(rest):
     def match(n):
         return not rest or n.toLowerCase().indexOf(rest) != -1
     def put(name, text, where):
-        def fn_8():
+        def run_7():
             def then_ok_3(ok):
                 if ok:
                     toast("Template added!")
             insertSource(text).then(then_ok_3)
-        out.push({"label": name, "icon": "templates", "where": where, "it": {"run": fn_8}})
+        out.push({"label": name, "icon": "templates", "where": where, "it": {"run": run_7}})
     def each_t_2(t):
         if match(t.name):
             put(t.name, t.text, "My template")
@@ -438,8 +437,8 @@ def searchHits(rest):
                 put(p[0], p[2], "Pre-made template")
         PRE.forEach(each_p_4)
     return out
-def fn_9():
+def premade_2():
     def map_p_2(p):
         return {"name": p[0], "category": p[1], "text": p[2]}
     return PRE.map(map_p_2)
-window.WriteoutTemplates = {"searchHits": searchHits, "premadeInSearch": premadeInSearch, "setPremadeInSearch": setPremadeInSearch, "menu": menu, "manager": manager, "saveCurrent": saveCurrent, "insertSource": insertSource, "premade": fn_9, "mine": mine}
+window.WriteoutTemplates = {"searchHits": searchHits, "premadeInSearch": premadeInSearch, "setPremadeInSearch": setPremadeInSearch, "menu": menu, "manager": manager, "saveCurrent": saveCurrent, "insertSource": insertSource, "premade": premade_2, "mine": mine}

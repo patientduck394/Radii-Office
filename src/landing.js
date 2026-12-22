@@ -50,13 +50,13 @@
     sc = document.createElement("script");
     sc.src = "/Keydown.js";
     sc.async = true;
-    function fn() {
+    function onload_2() {
       kd = !(!((window.Keydown && window.Keydown.render)));
       if (kd) {
         show(cur);
       }
     }
-    sc.onload = fn;
+    sc.onload = onload_2;
     document.head.appendChild(sc);
   }
   if ("requestIdleCallback" in window) {

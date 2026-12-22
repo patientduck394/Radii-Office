@@ -8,9 +8,11 @@ def fn_root_gfya(root):
     UI.ICONS = ICONS
     # names the app uses that Vadivam spells differently
     ALIAS = {"back": "arrow-left", "alert-triangle": "triangle-exclamation-point", "arrow-up-down": "arrow-up", "book-open": "book", "calendar-days": "calendar", "eye-off": "eye", "file-plus": "file", "filter": "funnel", "history": "clock", "home": "house", "layout-list": "list", "maximize-2": "expand", "panel-left": "menu", "align-left": "scroll-text", "circle-dot": "circle", "check-square": "circle-check", "columns-3": "kanban", "list-ordered": "list", "h1": "type", "h2": "type", "bold": "type", "music": "image", "chart-bar": "layout-grid", "database": "database"}
-    has = lambda n: not not (ICONS[n] or ICONS[ALIAS[n]])
+    def has(n):
+        return not not (ICONS[n] or ICONS[ALIAS[n]])
     UI.hasIcon = has
-    iconSrc = lambda n: ICONS[n] or ICONS[ALIAS[n]] or "<circle cx=\"12\" cy=\"12\" r=\"2\"/>"
+    def iconSrc(n):
+        return ICONS[n] or ICONS[ALIAS[n]] or "<circle cx=\"12\" cy=\"12\" r=\"2\"/>"
     # h('div', { class, onclick, style }, ...children): children can be strings, nodes, arrays, null
     js(r"""UI.h = function h(tag, attrs) {
         const el = document.createElement(tag);
@@ -26,29 +28,33 @@ def fn_root_gfya(root):
     };""")
     h = UI.h
     # an inline Vadivam icon; unknown names fall back to a dot
-    def fn_name(name, cls):
+    def ico_2(name, cls):
         s = document.createElementNS("http://www.w3.org/2000/svg", "svg")
         s.setAttribute("viewBox", "0 0 24 24")
         s.setAttribute("class", "ic" + (" " + cls if cls else ""))
         s.setAttribute("aria-hidden", "true")
         s.innerHTML = iconSrc(name)
         return s
-    UI.ico = fn_name
+    UI.ico = ico_2
     ico = UI.ico
-    def fn_open(open):
+    def chev_2(open):
         s = document.createElementNS("http://www.w3.org/2000/svg", "svg")
         s.setAttribute("viewBox", "0 0 24 24")
         s.setAttribute("class", "ic chev" + (" open" if open else ""))
         s.innerHTML = "<path d=\"M9 6l6 6-6 6\"/>"
         return s
-    UI.chev = fn_open
-    def fn_p(p, size):
+    UI.chev = chev_2
+    def page_icon(p, size):
         name = p.icon if p.icon and has(p.icon) else ("table" if p.type == "database" else "file")
         e = h("span", {"class": "pico" + (" " + size if size else "")}, p.icon if p.icon and not has(p.icon) else ico(name))
         return e
-    UI.pageIcon = fn_p
-    UI.esc = lambda s: String("" if s == None else s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
-    def fn_t(t):
+    UI.pageIcon = page_icon
+    def esc_2(s):
+        def replace_c(c):
+            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
+        return String("" if s == None else s).replace(regex(r'[&<>"]', "g"), replace_c)
+    UI.esc = esc_2
+    def ago_2(t):
         s = Math.max(1, Math.round((Date.now() - t) / 1000))
         if s < 60:
             return "just now"
@@ -58,12 +64,12 @@ def fn_root_gfya(root):
             return Math.round(s / 3600) + " h ago"
         if s < 604800:
             return Math.round(s / 86400) + " d ago"
-        return new Date(t).toLocaleDateString()
-    UI.ago = fn_t
-    def fn_iso(iso):
+        return Date(t).toLocaleDateString()
+    UI.ago = ago_2
+    def fmt_date(iso):
         if not iso:
             return ""
-        d = new Date(iso + "T12:00:00")
+        d = Date(iso + "T12:00:00")
         t = FB.today()
         if iso == t:
             return "Today"
@@ -71,44 +77,48 @@ def fn_root_gfya(root):
             return "Tomorrow"
         if iso == FB.parseDate("yesterday"):
             return "Yesterday"
-        return d.toLocaleDateString(undefined, {"month": "short", "day": "numeric", "year": undefined if d.getFullYear() == new Date().getFullYear() else "numeric"})
-    UI.fmtDate = fn_iso
+        return d.toLocaleDateString(undefined, {"month": "short", "day": "numeric", "year": undefined if d.getFullYear() == Date().getFullYear() else "numeric"})
+    UI.fmtDate = fmt_date
     # ---------- toasts ----------
-    def fn_text(text, opts):
+    def toast_2(text, opts):
         opts = opts or {}
         box = document.getElementById("toasts")
         if not box:
             box = h("div", {"id": "toasts", "role": "status", "aria-live": "polite"})
             document.body.append(box)
-        def fn():
+        def onclick_2():
             opts.action[1]()
             t.remove()
-        t = h("div", {"class": "toast" + (" bad" if opts.bad else "")}, h("span", {"text": text}), h("button", {"class": "tlink", "text": opts.action[0], "onclick": fn}) if opts.action else None)
+        t = h("div", {"class": "toast" + (" bad" if opts.bad else "")}, h("span", {"text": text}), h("button", {"class": "tlink", "text": opts.action[0], "onclick": onclick_2}) if opts.action else None)
         box.append(t)
-        requestAnimationFrame(lambda: t.classList.add("in"))
+        def frame():
+            return t.classList.add("in")
+        requestAnimationFrame(frame)
         def later():
             t.classList.remove("in")
-            setTimeout(lambda: t.remove(), 300)
+            def later_2():
+                return t.remove()
+            setTimeout(later_2, 300)
         setTimeout(later, opts.ms or 3200)
-    UI.toast = fn_text
-    def fn_text_2(text):
+    UI.toast = toast_2
+    def notify_2(text):
         UI.toast(text)
         try:
             if root.Notification and Notification.permission == "granted" and document.hidden:
-                new Notification("Flowbin", {"body": text})
+                Notification("Flowbin", {"body": text})
         except Exception as e:
             # fine
             pass
-    FB.notify = fn_text_2
+    FB.notify = notify_2
     # ---------- popover menus ----------
     openMenu = None
-    def fn_2():
+    def close_menu():
         if openMenu:
             openMenu.remove()
             openMenu = None
-    UI.closeMenu = fn_2
+    UI.closeMenu = close_menu
     # items: [{ label, icon, onclick, danger, sep, checked, disabled, sub }]
-    def fn_anchor(anchor, items, o):
+    def menu_2(anchor, items, o):
         UI.closeMenu()
         o = o or {}
         def map_it(it):
@@ -116,23 +126,25 @@ def fn_root_gfya(root):
                 return h("div", {"class": "msep"})
             if it.header:
                 return h("div", {"class": "mhead", "text": it.header})
-            def fn_e(e):
+            def onclick_3(e):
                 e.stopPropagation()
                 UI.closeMenu()
                 it.onclick and it.onclick(e)
-            return h("button", {"class": "mitem" + (" danger" if it.danger else "") + (" on" if it.checked else ""), "role": "menuitem", "disabled": it.disabled, "onclick": fn_e}, ico(it.icon) if it.icon else h("i", {"class": "msp"}), h("span", {"text": it.label}), ico("check", "mck") if it.checked else None, h("small", {"text": it.sub}) if it.sub else None)
+            return h("button", {"class": "mitem" + (" danger" if it.danger else "") + (" on" if it.checked else ""), "role": "menuitem", "disabled": it.disabled, "onclick": onclick_3}, ico(it.icon) if it.icon else h("i", {"class": "msp"}), h("span", {"text": it.label}), ico("check", "mck") if it.checked else None, h("small", {"text": it.sub}) if it.sub else None)
         m = h("div", {"class": "menu", "role": "menu"}, items.map(map_it))
         document.body.append(m)
         openMenu = m
         UI.place(m, anchor, o)
-        js(r"""setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!m.contains(e.target)) { UI.closeMenu(); document.removeEventListener('pointerdown', off, true); } else document.addEventListener('pointerdown', off, { capture: true, once: true }); }, true), 0);""")
+        def later_3():
+            return js("document.addEventListener('pointerdown', function off(e) { if (!m.contains(e.target)) { UI.closeMenu(); document.removeEventListener('pointerdown', off, true); } else document.addEventListener('pointerdown', off, { capture: true, once: true }); }, true)")
+        setTimeout(later_3, 0)
         return m
-    UI.menu = fn_anchor
-    def fn_el(el, anchor, o):
+    UI.menu = menu_2
+    def place_2(el, anchor, o):
         o = o or {}
         el.style.position = "fixed"
         el.style.visibility = "hidden"
-        def frame():
+        def frame_2():
             r = anchor.getBoundingClientRect() if anchor.getBoundingClientRect else {"left": anchor.x, "right": anchor.x, "top": anchor.y, "bottom": anchor.y, "width": 0, "height": 0}
             w = el.offsetWidth
             hh = el.offsetHeight
@@ -144,14 +156,16 @@ def fn_root_gfya(root):
             el.style.left = x + "px"
             el.style.top = y + "px"
             el.style.visibility = ""
-        requestAnimationFrame(frame)
-    UI.place = fn_el
+        requestAnimationFrame(frame_2)
+    UI.place = place_2
     # ---------- modals ----------
-    def fn_title(title, body, o):
+    def modal_2(title, body, o):
         o = o or {}
         def close():
             back.classList.remove("in")
-            setTimeout(lambda: back.remove(), 180)
+            def later_4():
+                return back.remove()
+            setTimeout(later_4, 180)
             o.onclose and o.onclose()
             document.removeEventListener("keydown", esc, True)
         def esc(e):
@@ -159,31 +173,43 @@ def fn_root_gfya(root):
                 e.stopPropagation()
                 close()
         box = h("div", {"class": "modal" + (" wide" if o.wide else ""), "role": "dialog", "aria-modal": "true", "aria-label": title}, h("div", {"class": "mhd"}, h("b", {"text": title}), h("button", {"class": "ibtn", "title": "Close", "aria-label": "Close", "onclick": close}, ico("x"))), h("div", {"class": "mbd"}, body), h("div", {"class": "mft"}, o.footer(close)) if o.footer else None)
-        def fn_e_2(e):
+        def onpointerdown_2(e):
             if e.target == back:
                 close()
-        back = h("div", {"class": "backdrop", "onpointerdown": fn_e_2}, box)
+        back = h("div", {"class": "backdrop", "onpointerdown": onpointerdown_2}, box)
         document.body.append(back)
-        requestAnimationFrame(lambda: back.classList.add("in"))
+        def frame_3():
+            return back.classList.add("in")
+        requestAnimationFrame(frame_3)
         document.addEventListener("keydown", esc, True)
         f = box.querySelector("input, textarea, select")
         if f and not o.nofocus:
-            setTimeout(lambda: f.focus(), 40)
+            def later_5():
+                return f.focus()
+            setTimeout(later_5, 40)
         return {"close": close, "box": box}
-    UI.modal = fn_title
-    def fn_title_2(title, text, yes, danger):
-        def fn_res_2(res):
+    UI.modal = modal_2
+    def confirm_2(title, text, yes, danger):
+        def fn_res(res):
             done = False
             def fin(v, close):
                 if not done:
                     done = True
                     res(v)
                 close and close()
-            UI.modal(title, h("p", {"class": "mtext", "text": text}), {"nofocus": True, "onclose": lambda: fin(False), "footer": lambda close: [h("button", {"class": "btn", "text": "Cancel", "onclick": lambda: fin(False, close)}), h("button", {"class": "btn " + ("danger" if danger else "pri"), "text": yes or "OK", "onclick": lambda: fin(True, close)})]})
-        return new Promise(fn_res_2)
-    UI.confirm = fn_title_2
-    def fn_title_3(title, label, value, ok):
-        def fn_res_4(res):
+            def onclose_2():
+                return fin(False)
+            def footer_2(close):
+                def onclick_4():
+                    return fin(False, close)
+                def onclick_5():
+                    return fin(True, close)
+                return [h("button", {"class": "btn", "text": "Cancel", "onclick": onclick_4}), h("button", {"class": "btn " + ("danger" if danger else "pri"), "text": yes or "OK", "onclick": onclick_5})]
+            UI.modal(title, h("p", {"class": "mtext", "text": text}), {"nofocus": True, "onclose": onclose_2, "footer": footer_2})
+        return Promise(fn_res)
+    UI.confirm = confirm_2
+    def ask_2(title, label, value, ok):
+        def fn_res_2(res):
             done = False
             inp = h("input", {"class": "inp", "value": value or "", "placeholder": label, "aria-label": label})
             def fin(v, close):
@@ -191,23 +217,31 @@ def fn_root_gfya(root):
                     done = True
                     res(v)
                 close and close()
-            m = UI.modal(title, inp, {"onclose": lambda: fin(None), "footer": lambda close: [h("button", {"class": "btn", "text": "Cancel", "onclick": lambda: fin(None, close)}), h("button", {"class": "btn pri", "text": ok or "OK", "onclick": lambda: fin(inp.value, close)})]})
-            def on_keydown_2(e):
+            def onclose_3():
+                return fin(None)
+            def footer_3(close):
+                def onclick_6():
+                    return fin(None, close)
+                def onclick_7():
+                    return fin(inp.value, close)
+                return [h("button", {"class": "btn", "text": "Cancel", "onclick": onclick_6}), h("button", {"class": "btn pri", "text": ok or "OK", "onclick": onclick_7})]
+            m = UI.modal(title, inp, {"onclose": onclose_3, "footer": footer_3})
+            def on_keydown(e):
                 if e.key == "Enter":
                     fin(inp.value, m.close)
-            inp.addEventListener("keydown", on_keydown_2)
-        return new Promise(fn_res_4)
-    UI.ask = fn_title_3
+            inp.addEventListener("keydown", on_keydown)
+        return Promise(fn_res_2)
+    UI.ask = ask_2
     # ---------- Keydown ----------
     # draws Keydown text into an element; [[Page title]] becomes a link; unknown ::flowbin-db lines must be split out by the caller
-    def fn_text_3(text):
-        def replace_all_2(all, t):
+    def wikify_2(text):
+        def replace_all(all, t):
             p = FB.findPage(t.trim())
             exact = p and p.title.toLowerCase() == t.trim().toLowerCase()
             return "[" + t.trim() + "](#/p/" + p.id + ")" if exact else all
-        return String(text or "").replace(regex(r"\[\[([^\]\n]+)\]\]", "g"), replace_all_2)
-    UI.wikify = fn_text_3
-    def fn_el_2(el, text):
+        return String(text or "").replace(regex(r"\[\[([^\]\n]+)\]\]", "g"), replace_all)
+    UI.wikify = wikify_2
+    def kd_2(el, text):
         src = UI.wikify(text)
         try:
             if root.Keydown and Keydown.render:
@@ -219,33 +253,33 @@ def fn_root_gfya(root):
                         # plain
                         pass
             else:
-                raise new Error("no engine")
+                raise Error("no engine")
         except Exception as e:
             el.textContent = src
             el.style.whiteSpace = "pre-wrap"
         for a in el.querySelectorAll("a[href^=\"#/\"]"):
             a.removeAttribute("target")
         return el
-    UI.kd = fn_el_2
+    UI.kd = kd_2
     # Dark Keydown: on a dark theme the style sheet inside Keydown.js is swapped for keydown-dark.css (made once by scripts/build_flowbin_dark.mjs)
-    def fn_dark(dark):
+    def kd_theme(dark):
         try:
             if root.Keydown and Keydown.injectStyles:
                 Keydown.injectStyles()
-            const orig = document.getElementById("keydown-js-styles")
+            orig = document.getElementById("keydown-js-styles")
             if not orig:
                 return
-            let link = document.getElementById("fb-kd-dark")
+            link = document.getElementById("fb-kd-dark")
             if dark:
                 if not link:
                     link = document.createElement("link")
                     link.id = "fb-kd-dark"
                     link.rel = "stylesheet"
                     link.href = "keydown-dark.css?v=20261219p"
-                    def fn_3():
+                    def onload_2():
                         if not link.disabled:
                             orig.disabled = True
-                    link.onload = fn_3
+                    link.onload = onload_2
                     orig.after(link)
                 else:
                     link.disabled = False
@@ -257,26 +291,28 @@ def fn_root_gfya(root):
         except Exception as e:
             # the light sheet stays
             pass
-    UI.kdTheme = fn_dark
+    UI.kdTheme = kd_theme
     # the small set of icons a page can wear
-    UI.PAGE_ICONS = ["file", "notebook", "book-open", "star", "rocket", "target", "calendar-days", "list-checks", "users", "lightbulb", "flag", "heart", "home", "folder", "database", "table", "chart-bar", "bot", "sparkles", "zap", "workflow", "code", "image", "music", "globe", "briefcase", "graduation-cap", "shopping-cart", "coffee", "sun", "moon", "lock"].filter(lambda n: has(n))
-    def fn_name_2(name, text, mime):
-        b = new Blob([text], {"type": mime or "text/plain"})
+    def keep_n(n):
+        return has(n)
+    UI.PAGE_ICONS = ["file", "notebook", "book-open", "star", "rocket", "target", "calendar-days", "list-checks", "users", "lightbulb", "flag", "heart", "home", "folder", "database", "table", "chart-bar", "bot", "sparkles", "zap", "workflow", "code", "image", "music", "globe", "briefcase", "graduation-cap", "shopping-cart", "coffee", "sun", "moon", "lock"].filter(keep_n)
+    def download_2(name, text, mime):
+        b = Blob([text], {"type": mime or "text/plain"})
         a = h("a", {"href": URL.createObjectURL(b), "download": name.replace(regex(r"^.*\/", ""), "")})
         document.body.append(a)
         a.click()
-        def later_2():
+        def later_6():
             URL.revokeObjectURL(a.href)
             a.remove()
-        setTimeout(later_2, 500)
-    UI.download = fn_name_2
+        setTimeout(later_6, 500)
+    UI.download = download_2
     # "Save to this computer": the browser's file picker when it has one, a download otherwise
-    async def fn_name_3(name, text, mime):
+    async def save_to_disk(name, text, mime):
         try:
             if root.showSaveFilePicker:
-                const ext = FB.extOf(name)
-                const hd = await showSaveFilePicker({"suggestedName": name.replace(regex(r"^.*\/", ""), ""), "types": [{"description": ext.toUpperCase() + " file", "accept": {[mime or "text/plain"]: ["." + ext]}}] if ext else undefined})
-                const w = await hd.createWritable()
+                ext = FB.extOf(name)
+                hd = await showSaveFilePicker({"suggestedName": name.replace(regex(r"^.*\/", ""), ""), "types": [{"description": ext.toUpperCase() + " file", "accept": {[mime or "text/plain"]: ["." + ext]}}] if ext else undefined})
+                w = await hd.createWritable()
                 await w.write(text)
                 await w.close()
                 UI.toast("Saved " + hd.name + "!")
@@ -286,5 +322,5 @@ def fn_root_gfya(root):
                 return
         UI.download(name, text, mime)
         UI.toast("Downloaded " + name.replace(regex(r"^.*\/", ""), "") + "!")
-    UI.saveToDisk = fn_name_3
+    UI.saveToDisk = save_to_disk
 fn_root_gfya(window if typeof(window) != "undefined" else globalThis)

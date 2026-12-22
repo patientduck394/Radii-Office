@@ -20,16 +20,28 @@ function build(text, size, N) {
   cfg = SIZES[size] || SIZES.small;
   toks = tokenize(text);
   freq = new Map();
-  toks.forEach((t) => freq.set(t, (((freq.get(t) || 0)) + 1)));
-  vocab = ["<s>", "<unk>", ...[...freq.entries()].sort((a, b) => (b[1] - a[1])).slice(0, (cfg.V - 2)).map((x) => x[0])];
-  idx = new Map(vocab.map((w, i) => [w, i]));
+  function each_t(t) {
+    return freq.set(t, (((freq.get(t) || 0)) + 1));
+  }
+  toks.forEach(each_t);
+  function compare_a(a, b) {
+    return b[1] - a[1];
+  }
+  function map_x(x) {
+    return x[0];
+  }
+  function map_w(w, i) {
+    return [w, i];
+  }
+  vocab = ["<s>", "<unk>", ...[...freq.entries()].sort(compare_a).slice(0, (cfg.V - 2)).map(map_x)];
+  idx = new Map(vocab.map(map_w));
   V = vocab.length;
   d = cfg.d;
   h = cfg.h;
   return {cfg: {N: N, d: d, h: h, V: V, size: size}, vocab: vocab, idx: idx, toks: toks, E: rnd((V * d), 0.3), W1: rnd(((N * d) * h), Math.sqrt((1 / ((N * d))))), b1: new Float32Array(h), W2: rnd((h * V), Math.sqrt((1 / h))), b2: new Float32Array(V), loss: []};
 }
 function step(m, ctx, y, lr, buf) {
-  let mx, z, loss;
+  let aj, mx, z, loss;
   const { N, d, h, V } = m.cfg, E = m.E, W1 = m.W1, b1 = m.b1, W2 = m.W2, b2 = m.b2, x = buf.x, a = buf.a, lg = buf.lg, da = buf.da, dx = buf.dx, ND = N * d;
   for (let j = 0; j < N; j += 1) {
     const o = ctx[j] * d;
@@ -48,7 +60,7 @@ function step(m, ctx, y, lr, buf) {
     lg[v] = b2[v];
   }
   for (let j = 0; j < h; j += 1) {
-    const aj = a[j];
+    aj = a[j];
     const o = j * V;
     for (let v = 0; v < V; v += 1) {
       lg[v] += aj * W2[(o + v)];
@@ -104,6 +116,7 @@ function step(m, ctx, y, lr, buf) {
   return loss;
 }
 function forwardProbs(m, ctx) {
+  let s;
   const { N, d, h, V } = m.cfg, x = new Float32Array(N * d), a = new Float32Array(h), lg = new Float32Array(V);
   for (let j = 0; j < N; j += 1) {
     const o = ctx[j] * d;
@@ -112,7 +125,7 @@ function forwardProbs(m, ctx) {
     }
   }
   for (let j = 0; j < h; j += 1) {
-    let s = m.b1[j];
+    s = m.b1[j];
     for (let i = 0; i < (N * d); i += 1) {
       s += x[i] * m.W1[((i * h) + j)];
     }
@@ -165,20 +178,29 @@ function detok(ws) {
   return out.trim();
 }
 function generate(m, prompt, n, temp, topk) {
-  let N, idx, ids, out, recent, sentences;
+  let N, idx, ids, out, recent, sentences, V, cand, top, pr, pick;
+  function map_w_2(w, i) {
+    return [w, i];
+  }
   N = m.cfg.N;
-  idx = new Map(m.vocab.map((w, i) => [w, i]));
+  idx = new Map(m.vocab.map(map_w_2));
   ids = [];
   for (let i = 0; i < N; i += 1) {
     ids.push(0);
   }
-  tokenize(prompt).forEach((t) => ids.push((idx.has(t) ? idx.get(t) : 1)));
-  out = tokenize(prompt).map((t) => t);
+  function each_t_2(t) {
+    return ids.push((idx.has(t) ? idx.get(t) : 1));
+  }
+  tokenize(prompt).forEach(each_t_2);
+  function map_t(t) {
+    return t;
+  }
+  out = tokenize(prompt).map(map_t);
   recent = [];
   sentences = 0;
   for (let s = 0; s < n; s += 1) {
     const lg = forwardProbs(m, ids.slice((-N)));
-    const V = lg.length;
+    V = lg.length;
     for (let v = 0; v < V; v += 1) {
       lg[v] /= Math.max(0.05, temp);
     }
@@ -188,12 +210,15 @@ function generate(m, prompt, n, temp, topk) {
       lg[r] -= 1.2;
     }
     recent.slice((-12)).forEach(each_r);
-    const cand = [];
+    cand = [];
     for (let v = 0; v < V; v += 1) {
       cand.push(v);
     }
-    cand.sort((a, b) => (lg[b] - lg[a]));
-    const top = cand.slice(0, Math.max(2, topk));
+    function compare_a_2(a, b) {
+      return lg[b] - lg[a];
+    }
+    cand.sort(compare_a_2);
+    top = cand.slice(0, Math.max(2, topk));
     let mx = lg[top[0]];
     let z = 0;
     function map_v(v) {
@@ -202,9 +227,9 @@ function generate(m, prompt, n, temp, topk) {
       z += p;
       return p;
     }
-    const pr = top.map(map_v);
+    pr = top.map(map_v);
     let r = Math.random() * z;
-    let pick = top[0];
+    pick = top[0];
     for (let i = 0; i < top.length; i += 1) {
       r -= pr[i];
       if (r <= 0) {
@@ -228,15 +253,15 @@ function generate(m, prompt, n, temp, topk) {
 function sample(m) {
   try {
     return generate(m, "", 22, 0.8, 8);
-  } catch (__e1) {
+  } catch (__e31) {
     {
-      const e = __e1;
+      const e = __e31;
       return "";
     }
   }
 }
 async function train(msg) {
-  let N, m, ids, total, cap, epochs, buf, t0, base;
+  let N, m, ids, total, cap, epochs, buf, t0, base, lr, sum, cnt, ctx;
   stopFlag = false;
   N = 4;
   m = msg.model ? hydrate(msg.model) : build(msg.text, msg.size, N);
@@ -247,7 +272,10 @@ async function train(msg) {
   for (let i = 0; i < N; i += 1) {
     ids.push(0);
   }
-  m.toks.forEach((t) => ids.push((m.idx.has(t) ? m.idx.get(t) : 1)));
+  function each_t_3(t) {
+    return ids.push((m.idx.has(t) ? m.idx.get(t) : 1));
+  }
+  m.toks.forEach(each_t_3);
   total = ids.length - N;
   if (total < 50) {
     postMessage({t: "error", error: "That is too little text to learn from. Add a few paragraphs (at least a few hundred words)!"});
@@ -259,10 +287,10 @@ async function train(msg) {
   t0 = Date.now();
   base = msg.lr || 0.06;
   for (let ep = 0; (ep < epochs) && (!stopFlag); ep += 1) {
-    const lr = (base * ((1 - (ep / ((epochs * 1.15)))))) + 0.006;
-    let sum = 0;
-    let cnt = 0;
-    const ctx = new Int32Array(N);
+    lr = (base * ((1 - (ep / ((epochs * 1.15)))))) + 0.006;
+    sum = 0;
+    cnt = 0;
+    ctx = new Int32Array(N);
     for (let s = 0; (s < cap) && (!stopFlag); s += 1) {
       const i = N + Math.floor((Math.random() * total));
       for (let j = 0; j < N; j += 1) {
@@ -275,7 +303,10 @@ async function train(msg) {
           postMessage({t: "prog", epoch: (ep + 1), epochs: epochs, pct: (((ep + (s / cap))) / epochs), loss: (sum / cnt)});
           t0 = Date.now();
         }
-        await new Promise((r) => setTimeout(r, 0));
+        function fn_r(r) {
+          return setTimeout(r, 0);
+        }
+        await new Promise(fn_r);
       }
     }
     if (cnt) {
@@ -283,7 +314,10 @@ async function train(msg) {
       postMessage({t: "prog", epoch: (ep + 1), epochs: epochs, pct: (((ep + 1)) / epochs), loss: (sum / cnt), sample: sample(m), epochDone: true});
     }
   }
-  postMessage({t: "done", model: pack(m), stopped: stopFlag}, [m.E.buffer, m.W1.buffer, m.b1.buffer, m.W2.buffer, m.b2.buffer].filter((b, i, a) => (a.indexOf(b) === i)));
+  function keep_b(b, i, a) {
+    return a.indexOf(b) === i;
+  }
+  postMessage({t: "done", model: pack(m), stopped: stopFlag}, [m.E.buffer, m.W1.buffer, m.b1.buffer, m.W2.buffer, m.b2.buffer].filter(keep_b));
 }
 function pack(m) {
   return {cfg: m.cfg, vocab: m.vocab, E: m.E, W1: m.W1, b1: m.b1, W2: m.W2, b2: m.b2, loss: m.loss};
@@ -291,7 +325,10 @@ function pack(m) {
 function hydrate(p) {
   let m;
   m = Object.assign({}, p);
-  m.idx = new Map(p.vocab.map((w, i) => [w, i]));
+  function map_w_3(w, i) {
+    return [w, i];
+  }
+  m.idx = new Map(p.vocab.map(map_w_3));
   m.E = new Float32Array(p.E);
   m.W1 = new Float32Array(p.W1);
   m.b1 = new Float32Array(p.b1);
@@ -300,31 +337,34 @@ function hydrate(p) {
   m.loss = ((p.loss || [])).slice();
   return m;
 }
-function fn_ev_xaoo(ev) {
-  let m;
+function onmessage_xaoo(ev) {
+  let m, mm;
   m = ev.data;
   if (m.t === "train") {
-    train(m).catch((e) => postMessage({t: "error", error: String(((e && e.message) || e))}));
+    function on_error(e) {
+      return postMessage({t: "error", error: String(((e && e.message) || e))});
+    }
+    train(m).catch(on_error);
   } else if (m.t === "stop") {
     stopFlag = true;
   } else if (m.t === "gen") {
     try {
       postMessage({t: "gen", id: m.id, text: generate(hydrate(m.model), (m.prompt || ""), (m.n || 40), (m.temp || 0.8), (m.topk || 8))});
-    } catch (__e2) {
+    } catch (__e34) {
       {
-        const e = __e2;
+        const e = __e34;
         postMessage({t: "gen", id: m.id, text: "", error: String(e)});
       }
     }
   } else if (m.t === "ppl") {
     try {
-      const mm = hydrate(m.model);
+      mm = hydrate(m.model);
       postMessage({t: "ppl", ppl: Math.exp((mm.loss[(mm.loss.length - 1)] || 0))});
-    } catch (__e3) {
+    } catch (__e35) {
       {
-        const e = __e3;
+        const e = __e35;
       }
     }
   }
 }
-onmessage = fn_ev_xaoo;
+onmessage = onmessage_xaoo;

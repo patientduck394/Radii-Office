@@ -1,6 +1,5 @@
-# radix: js wrap
+# radix: js strict wrap
 # Humidnotes themes: five colors each (desk, paper, ink, accent, second accent). Every other color is worked out from them here.
-use strict
 T = (window.HNTheme := {})
 T.list = [{"id": "obsidian", "n": "Obsidian Dark", "c": ["#262626", "#1e1e1e", "#dadada", "#8b6cef", "#a58df5"]}, {"id": "obsidianlight", "n": "Obsidian Light", "c": ["#f2f3f5", "#ffffff", "#2e3338", "#7a5ce0", "#8b6cef"]}, {"id": "cyanturtle", "n": "Cyan Turtle", "c": ["#061110", "#0b1c20", "#dceced", "#22eeea", "#22eeea"]}, {"id": "greenturtle", "n": "Green Turtle", "c": ["#0a1409", "#102310", "#e0ecde", "#1aff00", "#1aff00"]}, {"id": "redturtle", "n": "Red Turtle", "c": ["#120b0b", "#281212", "#ece0e0", "#ff2200", "#ff2200"]}, {"id": "electrify", "n": "Electrify", "c": ["#000000", "#111111", "#f3f1d4", "#ffee00", "#ffee00"]}, {"id": "light", "n": "Light", "c": ["#eef0f3", "#ffffff", "#2a2d34", "#b8480a", "#ff9b3d"]}]
 def parts(h):
@@ -27,44 +26,44 @@ def stored(k):
     except Exception as e:
         return None
 # saved choices win: someone who already picked a theme keeps its own color until they pick an accent
-def fn():
+def accent_2():
     a = stored("hn-accent")
     return a or ("theme" if stored("hn-theme") else "purple")
-T.accent = fn
-def fn_a(a):
+T.accent = accent_2
+def accent_color(a):
     if regex(r"^#[0-9a-f]{6}$", "i").test(a):
         return a
     cfor var i = 0; i < T.accents.length; i += 1:
         if T.accents[i][0] == a:
             return T.accents[i][2]
     return None
-T.accentColor = fn_a
-def fn_2():
+T.accentColor = accent_color
+def layout_2():
     return "classic" if stored("hn-layout") == "classic" else "obs"
-T.layout = fn_2
-def fn_l(l):
+T.layout = layout_2
+def set_layout(l):
     try:
         localStorage.setItem("hn-layout", l)
     except Exception as e:
         # ok
         pass
     document.documentElement.setAttribute("data-layout", l)
-T.setLayout = fn_l
-def fn_a_2(a):
+T.setLayout = set_layout
+def set_accent(a):
     try:
         localStorage.setItem("hn-accent", a)
     except Exception as e:
         # ok
         pass
     T.apply(T.current())
-T.setAccent = fn_a_2
-def fn_id(id):
+T.setAccent = set_accent
+def get_2(id):
     cfor var i = 0; i < T.list.length; i += 1:
         if T.list[i].id == id:
             return T.list[i]
     return T.list[0]
-T.get = fn_id
-def fn_3():
+T.get = get_2
+def current_2():
     id = ""
     try:
         id = localStorage.getItem("hn-theme")
@@ -72,8 +71,8 @@ def fn_3():
         # default
         pass
     return T.get(id)
-T.current = fn_3
-def fn_t(t):
+T.current = current_2
+def apply_2(t):
     desk = t.c[0]
     paper = t.c[1]
     ink = t.c[2]
@@ -94,14 +93,14 @@ def fn_t(t):
     m = document.querySelector("meta[name=\"theme-color\"]")
     if m:
         m.setAttribute("content", desk)
-T.apply = fn_t
-def fn_id_2(id):
+T.apply = apply_2
+def set_2(id):
     try:
         localStorage.setItem("hn-theme", id)
     except Exception as e:
         # ok
         pass
     T.apply(T.get(id))
-T.set = fn_id_2
+T.set = set_2
 T.apply(T.current())
 T.setLayout(T.layout())

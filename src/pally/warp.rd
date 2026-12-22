@@ -1,14 +1,13 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Warp (Unlicense): bend text, pictures and shapes with a net of control points. e.warp = { n, p, on }: n points a side, p = n*n pairs of
 # offsets (dx, dy) as fractions of the width and height. The surface between the points is a smooth bicubic (Catmull-Rom) one, and the picture of the element is
 # redrawn over it as small triangles. It runs on the plain picture of the element, before shadows and glows, so everything after it follows the new shape.
-use strict
 PL = (window.PL := window.PL or {})
 def clamp(v, a, b):
     return Math.max(a, Math.min(b, v))
 def cr(t, a, b, c, d):
     return 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t)
-def fn_e(e):
+def warp_on(e):
     w = e and e.warp
     if not w or w.on == False or not w.p or not w.n or w.n < 2:
         return False
@@ -18,9 +17,9 @@ def fn_e(e):
         if Math.abs(w.p[i]) > 1e-4:
             return True
     return False
-PL.warpOn = fn_e
+PL.warpOn = warp_on
 # how far a point at (u, v) (0 to 1 across the element) is moved, as [dx, dy] fractions of the width and height
-def fn_w(w, u, v):
+def warp_field(w, u, v):
     n = w.n
     p = w.p
     u = clamp(u, 0, 1)
@@ -42,9 +41,9 @@ def fn_w(w, u, v):
             col.push(cr(fx, at(i - 1, j + r, k), at(i, j + r, k), at(i + 1, j + r, k), at(i + 2, j + r, k)))
         out[k] = cr(fy, col[0], col[1], col[2], col[3])
     return out
-PL.warpField = fn_w
+PL.warpField = warp_field
 # the room the bent element needs outside its own box (pixels)
-def fn_e_2(e):
+def warp_pad(e):
     if not PL.warpOn(e):
         return 0
     m = 0
@@ -59,7 +58,7 @@ def fn_e_2(e):
             var y = (v + d[1]) * e.h
             m = Math.max(m, -x, x - e.w, -y, y - e.h)
     return Math.ceil(m) + 4
-PL.warpPad = fn_e_2
+PL.warpPad = warp_pad
 def tri(ctx, img, W, H, s0, s1, s2, d0, d1, d2):
     D = (s1[0] - s0[0]) * (s2[1] - s0[1]) - (s2[0] - s0[0]) * (s1[1] - s0[1])
     if Math.abs(D) < 1e-9:
@@ -98,7 +97,7 @@ def tri(ctx, img, W, H, s0, s1, s2, d0, d1, d2):
     ctx.drawImage(img, 0, 0)
     ctx.restore()
 # B: the picture of the element on a canvas with p points of room on every side, drawn at q times its size. Returns the bent picture on a canvas of the same size.
-def fn_b(B, e, q, p):
+def warp_apply(B, e, q, p):
     w = e.warp
     W = B.width
     H = B.height
@@ -145,7 +144,7 @@ def fn_b(B, e, q, p):
             tri(c, B, W, H, S[j][i], S[j][i + 1], S[j + 1][i], D[j][i], D[j][i + 1], D[j + 1][i])
             tri(c, B, W, H, S[j][i + 1], S[j + 1][i + 1], S[j + 1][i], D[j][i + 1], D[j + 1][i + 1], D[j + 1][i])
     return out
-PL.warpApply = fn_b
+PL.warpApply = warp_apply
 # ready-made shapes for the net. a goes from -1 to 1; aspect = width / height
 PL.WARPS = [["arc", "Arc"], ["arcup", "Arc (top edge)"], ["arclow", "Arc (bottom edge)"], ["bulge", "Bulge"], ["squeeze", "Squeeze"], ["wave", "Wave"], ["flag", "Flag"], ["fish", "Fisheye"], ["twist", "Twist"], ["keystone", "Perspective (top to bottom)"], ["keyside", "Perspective (side to side)"], ["skew", "Skew"]]
 def pre(kind, a, u, v, asp):
@@ -186,20 +185,20 @@ def pre(kind, a, u, v, asp):
         case "skew":
             return [(v - 0.5) * a * 0.5, 0]
     return [0, 0]
-def fn_kind(kind, a, n, asp):
+def warp_preset(kind, a, n, asp):
     p = []
     cfor var j = 0; j < n; j += 1:
         cfor var i = 0; i < n; i += 1:
             var d = pre(kind, a, i / (n - 1), j / (n - 1), asp or 1)
             p.push(Math.round(d[0] * 10000) / 10000, Math.round(d[1] * 10000) / 10000)
     return p
-PL.warpPreset = fn_kind
+PL.warpPreset = warp_preset
 # the same surface on a different number of points
-def fn_w_2(w, n):
+def warp_resample(w, n):
     p = []
     cfor var j = 0; j < n; j += 1:
         cfor var i = 0; i < n; i += 1:
             var d = PL.warpField(w, i / (n - 1), j / (n - 1))
             p.push(Math.round(d[0] * 10000) / 10000, Math.round(d[1] * 10000) / 10000)
     return {"n": n, "p": p, "on": w.on != False}
-PL.warpResample = fn_w_2
+PL.warpResample = warp_resample

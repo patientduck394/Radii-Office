@@ -301,15 +301,15 @@ refresh(None)
 on("change", refresh)
 ` }
   ];
-  function fn_3() {
+  function presets_2() {
     return PRESETS;
   }
-  function fn_api(api, p) {
+  function script_2(api, p) {
     let text0, undo, plain, split, bad, sel, inDoc, caret, back, forward, place, put, findNode, doc, cssAll, clean, panes, paneN, paneOf, plug, mkBtn, ui, out;
-    function fn_4() {
+    function fn_3() {
       return text();
     }
-    text0 = fn_4;
+    text0 = fn_3;
     undo = [];
     function push_fn() {
       function each_f(f) {
@@ -337,20 +337,20 @@ on("change", refresh)
     }
     split = fn_args;
     function fn_m(m) {
-      throw new Error(m);
+      throw Error(m);
     }
     bad = fn_m;
-    function fn_5() {
+    function fn_4() {
       return window.getSelection();
     }
-    sel = fn_5;
-    function fn_6() {
+    sel = fn_4;
+    function fn_5() {
       let s, e;
       s = sel();
       e = ed();
       return !(!((((s && s.rangeCount) && e) && e.contains(s.anchorNode))));
     }
-    inDoc = fn_6;
+    inDoc = fn_5;
     function fn_where(where) {
       let e, r, s;
       e = ed();
@@ -436,16 +436,16 @@ on("change", refresh)
       return null;
     }
     findNode = fn_find;
-    function fn_7() {
+    function selection_2() {
       return String((sel() || ""));
     }
-    function fn_8() {
+    function html_2() {
       return ed().innerHTML;
     }
-    function fn_9() {
+    function lines_2() {
       return text().split("\n");
     }
-    function fn_t_2(t) {
+    function set_text_2(t) {
       let e;
       e = ed();
       if ((!e) || (!window.kdDoc)) {
@@ -455,22 +455,22 @@ on("change", refresh)
       e.dispatchEvent(new Event("input", {bubbles: true}));
       return null;
     }
-    function fn_10() {
+    function insert_2() {
       let x;
       x = split(arguments);
       return put(x.a[0], false, x.kw.at, x.kw.back);
     }
-    function fn_11() {
+    function insert_keydown_2() {
       let x;
       x = split(arguments);
       return put(x.a[0], true, x.kw.at, x.kw.back);
     }
-    function fn_12() {
+    function inject_2() {
       let x;
       x = split(arguments);
       return put(x.a[0], (!(!x.kw.keydown)), (x.kw.at || "cursor"), x.kw.back);
     }
-    function fn_13() {
+    function inject_around_2() {
       let x, o, c, chosen, kd;
       x = split(arguments);
       o = String(((x.a[0] == null) ? "" : x.a[0]));
@@ -480,10 +480,10 @@ on("change", refresh)
       put(((o + chosen) + c), kd, "cursor", (chosen ? 0 : c.length));
       return null;
     }
-    function fn_t_3(t) {
+    function replace_selection_2(t) {
       return put(t, false, "cursor", 0);
     }
-    function fn_where_2(where) {
+    function cursor_to_2(where) {
       let w, m;
       w = String(where);
       m = /^(after|before):([\s\S]+)$/.exec(w);
@@ -507,7 +507,7 @@ on("change", refresh)
       caret(w);
       return true;
     }
-    function fn_n_3(n) {
+    function cursor_move_2(n) {
       let e;
       e = ed();
       if (!e) {
@@ -520,7 +520,7 @@ on("change", refresh)
       (n < 0) ? back((-n)) : forward(n);
       return null;
     }
-    function fn_find_2(find) {
+    function select_text_2(find) {
       let f, r, s;
       f = findNode(find, false);
       if (!f) {
@@ -535,7 +535,7 @@ on("change", refresh)
       s.addRange(r);
       return true;
     }
-    function fn_14() {
+    function select_all_2() {
       let e;
       e = ed();
       if (!e) {
@@ -545,12 +545,12 @@ on("change", refresh)
       document.execCommand("selectAll");
       return null;
     }
-    function fn_s(s) {
+    function word_count_2(s) {
       let t;
       t = (s == null) ? text() : String(s);
       return ((t.trim().match(/\S+/g) || [])).length;
     }
-    doc = {text: text0, selection: fn_7, html: fn_8, lines: fn_9, set_text: fn_t_2, insert: fn_10, insert_keydown: fn_11, inject: fn_12, inject_around: fn_13, replace_selection: fn_t_3, cursor_to: fn_where_2, cursor_move: fn_n_3, select_text: fn_find_2, select_all: fn_14, word_count: fn_s};
+    doc = {text: text0, selection: selection_2, html: html_2, lines: lines_2, set_text: set_text_2, insert: insert_2, insert_keydown: insert_keydown_2, inject: inject_2, inject_around: inject_around_2, replace_selection: replace_selection_2, cursor_to: cursor_to_2, cursor_move: cursor_move_2, select_text: select_text_2, select_all: select_all_2, word_count: word_count_2};
     function fn_selector(selector) {
       var l;
       try {
@@ -623,7 +623,7 @@ on("change", refresh)
       return b;
     }
     mkBtn = fn_label;
-    function fn_15() {
+    function add_pane_2() {
       let x, box, id, sec, head, h, body;
       x = split(arguments);
       box = document.querySelector(".side-scroll-box");
@@ -660,17 +660,17 @@ on("change", refresh)
       undo.push(push_fn_2);
       return id;
     }
-    function fn_id_2(id, t) {
+    function pane_set_2(id, t) {
       let q;
       q = paneOf(id);
       (q.body.firstChild && (q.body.firstChild.nodeType === 3)) ? (q.body.firstChild.nodeValue = String(((t == null) ? "" : t))) : q.body.insertBefore(document.createTextNode(String(((t == null) ? "" : t))), q.body.firstChild);
       return null;
     }
-    function fn_id_3(id, t) {
+    function pane_title_2(id, t) {
       paneOf(id).head.textContent = String(t);
       return null;
     }
-    function fn_id_4(id, label, fn) {
+    function pane_button_2(id, label, fn) {
       let q, b;
       q = paneOf(id);
       b = mkBtn(label, fn);
@@ -679,7 +679,7 @@ on("change", refresh)
       q.body.appendChild(b);
       return null;
     }
-    function fn_id_5(id, label, fn) {
+    function pane_item_2(id, label, fn) {
       let q, d;
       q = paneOf(id);
       d = document.createElement("div");
@@ -710,20 +710,20 @@ on("change", refresh)
       q.body.appendChild(d);
       return null;
     }
-    function fn_id_6(id) {
+    function pane_clear_2(id) {
       let q;
       q = paneOf(id);
       q.body.textContent = "";
       return null;
     }
-    function fn_id_7(id) {
+    function remove_pane_2(id) {
       let q;
       q = paneOf(id);
       q.sec.remove();
       delete panes[id];
       return null;
     }
-    function fn_selector_2(selector) {
+    function ui_list_2(selector) {
       function map_n(n) {
         let d;
         d = Object.create(null);
@@ -735,10 +735,10 @@ on("change", refresh)
       }
       return cssAll(selector).slice(0, 50).map(map_n);
     }
-    function fn_selector_3(selector) {
+    function ui_count_2(selector) {
       return cssAll(selector).length;
     }
-    function fn_selector_4(selector, t) {
+    function ui_text_2(selector, t) {
       function each_n_3(n) {
         let old;
         old = n.innerHTML;
@@ -751,7 +751,7 @@ on("change", refresh)
       cssAll(selector).forEach(each_n_3);
       return null;
     }
-    function fn_selector_5(selector) {
+    function ui_hide_2(selector) {
       function each_n_4(n) {
         let old;
         old = n.style.display;
@@ -764,7 +764,7 @@ on("change", refresh)
       cssAll(selector).forEach(each_n_4);
       return null;
     }
-    function fn_selector_6(selector) {
+    function ui_show_2(selector) {
       function each_n_5(n) {
         let old;
         old = n.style.display;
@@ -777,7 +777,7 @@ on("change", refresh)
       cssAll(selector).forEach(each_n_5);
       return null;
     }
-    function fn_selector_7(selector, css) {
+    function ui_style_2(selector, css) {
       function each_n_6(n) {
         let old;
         old = n.getAttribute("style");
@@ -790,7 +790,7 @@ on("change", refresh)
       cssAll(selector).forEach(each_n_6);
       return null;
     }
-    function fn_16() {
+    function ui_class_2() {
       let x, on, name;
       x = split(arguments);
       on = (x.kw.on === undefined) ? true : (!(!x.kw.on));
@@ -810,7 +810,7 @@ on("change", refresh)
       cssAll(x.a[0]).forEach(each_n_7);
       return null;
     }
-    function fn_selector_8(selector, name, value) {
+    function ui_attr_2(selector, name, value) {
       let k;
       k = String(name).toLowerCase();
       if (!/^(title|placeholder|aria-label|aria-hidden|alt|lang|dir|tabindex|class|hidden|data-[\w-]+)$/.test(k)) {
@@ -828,7 +828,7 @@ on("change", refresh)
       cssAll(selector).forEach(each_n_8);
       return null;
     }
-    function fn_17() {
+    function ui_add_2() {
       let x, where, added;
       x = split(arguments);
       where = x.kw.where || "end";
@@ -858,7 +858,7 @@ on("change", refresh)
       undo.push(push_fn_9);
       return null;
     }
-    function fn_18() {
+    function ui_button_2() {
       let x, where, added;
       x = split(arguments);
       where = x.kw.where || "end";
@@ -888,7 +888,7 @@ on("change", refresh)
       undo.push(push_fn_10);
       return added.length;
     }
-    function fn_selector_9(selector, ev, fn) {
+    function ui_on_2(selector, ev, fn) {
       ev = String(ev);
       if (!/^(click|dblclick|input|change|focus|blur|keydown|keyup|mouseenter|mouseleave|contextmenu)$/.test(ev)) {
         bad("ui_on can listen for click, dblclick, input, change, focus, blur, keydown, keyup, mouseenter, mouseleave and contextmenu");
@@ -920,7 +920,7 @@ on("change", refresh)
       cssAll(selector).forEach(each_n_11);
       return null;
     }
-    function fn_selector_10(selector) {
+    function ui_click_2(selector) {
       let n;
       n = cssAll(selector)[0];
       if (n && n.click) {
@@ -928,7 +928,7 @@ on("change", refresh)
       }
       return !(!n);
     }
-    ui = {add_pane: fn_15, pane_set: fn_id_2, pane_title: fn_id_3, pane_button: fn_id_4, pane_item: fn_id_5, pane_clear: fn_id_6, remove_pane: fn_id_7, ui_list: fn_selector_2, ui_count: fn_selector_3, ui_text: fn_selector_4, ui_hide: fn_selector_5, ui_show: fn_selector_6, ui_style: fn_selector_7, ui_class: fn_16, ui_attr: fn_selector_8, ui_add: fn_17, ui_button: fn_18, ui_on: fn_selector_9, ui_click: fn_selector_10};
+    ui = {add_pane: add_pane_2, pane_set: pane_set_2, pane_title: pane_title_2, pane_button: pane_button_2, pane_item: pane_item_2, pane_clear: pane_clear_2, remove_pane: remove_pane_2, ui_list: ui_list_2, ui_count: ui_count_2, ui_text: ui_text_2, ui_hide: ui_hide_2, ui_show: ui_show_2, ui_style: ui_style_2, ui_class: ui_class_2, ui_attr: ui_attr_2, ui_add: ui_add_2, ui_button: ui_button_2, ui_on: ui_on_2, ui_click: ui_click_2};
     out = {};
     function each_k_2(k) {
       out[k] = doc[k];
@@ -940,20 +940,20 @@ on("change", refresh)
     Object.keys(ui).forEach(each_k_3);
     return out;
   }
-  function fn_19() {
+  function examples_2() {
     return EX;
   }
-  function fn_20() {
+  function docs_2() {
     return "PluginScript for Writeout starts with the line  helping Writeout .  Document: text(), selection(), insert(words, back=0), insert_keydown(words, back=0), inject(words, at=\"start\"|\"end\"|\"cursor\"), inject_around(open, close), cursor_to(\"start\"|\"end\"|\"after:words\"|\"before:words\"), cursor_move(n), select_text(words). App: add_pane(title, text), pane_set, pane_button, pane_item, ui_list, ui_text, ui_hide, ui_show, ui_style, ui_add, ui_button, ui_on, ui_click. JavaScript plugins: api.writeout (text, html, selection, insert, replaceAll) and api.on(\"ready\"|\"change\").";
   }
-  function fn_21() {
-    function fn_22() {
+  function api_2() {
+    function html_3() {
       return ed().innerHTML;
     }
-    function fn_23() {
+    function selection_3() {
       return String((window.getSelection ? window.getSelection() : ""));
     }
-    function fn_t_4(t) {
+    function insert_3(t) {
       let e;
       e = ed();
       if (!e) {
@@ -962,7 +962,7 @@ on("change", refresh)
       e.focus();
       document.execCommand("insertText", false, String(t));
     }
-    function fn_t_5(t) {
+    function replace_all(t) {
       let e;
       e = ed();
       if (((!e) || (!window.kdDoc)) || (!kdDoc.textToHtml)) {
@@ -971,9 +971,9 @@ on("change", refresh)
       e.innerHTML = kdDoc.textToHtml(String(t));
       e.dispatchEvent(new Event("input", {bubbles: true}));
     }
-    return {writeout: {text: text, html: fn_22, selection: fn_23, insert: fn_t_4, replaceAll: fn_t_5}};
+    return {writeout: {text: text, html: html_3, selection: selection_3, insert: insert_3, replaceAll: replace_all}};
   }
-  R.init("writeout", {presets: fn_3, script: fn_api, toast: toast, examples: fn_19, docs: fn_20, api: fn_21});
+  R.init("writeout", {presets: presets_2, script: script_2, toast: toast, examples: examples_2, docs: docs_2, api: api_2});
   ct = 0;
   e0 = ed();
   if (e0) {
@@ -990,12 +990,12 @@ on("change", refresh)
     R.emit("writeout", "ready", {});
   }
   setTimeout(later_3, 300);
-  function fn_24() {
+  function open_2() {
     R.openManager("writeout");
   }
-  function fn_25() {
+  function menu_2() {
     return R.commandMenu("writeout");
   }
-  window.WriteoutPlugins = {open: fn_24, menu: fn_25};
+  window.WriteoutPlugins = {open: open_2, menu: menu_2};
 }
 fn_4fs6();

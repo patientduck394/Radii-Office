@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Amber Slide Show engine! Real PowerPoint-style transitions (Fade, Push,
 # Wipe, Split, Reveal, Cover, Zoom, Flip, Cube, Gallery, Vortex, Morph)
@@ -7,7 +7,6 @@
 # Amber Classic). Slides are rendered at their real 720x405 size and
 # scaled to fit, so everything lands exactly where you placed it!
 # =====================================================================
-use strict
 V_W = 720
 V_H = 405
 SPRING = "cubic-bezier(0.2, 0.9, 0.25, 1.08)"
@@ -27,45 +26,45 @@ def offscreen(el, dir):
     return [0, V_H - el.top + 30]
 def wipeFrom(dir):
     return {"left": "inset(0 0 0 100%)", "right": "inset(0 100% 0 0)", "up": "inset(100% 0 0 0)", "down": "inset(0 0 100% 0)"}[dir] or "inset(0 100% 0 0)"
-def fn():
+def frames_2():
     return [{"opacity": 0}, {"opacity": 1}]
-def fn_2():
+def frames_3():
     return [{"opacity": 0}, {"opacity": 1}]
-def fn_el(el, a):
+def frames_4(el, a):
     o = offscreen(el, "down" if a.dir == "up" else ("up" if a.dir == "down" else ("left" if a.dir == "left" else "right")))
     return [{"transform": "translate(" + o[0] + "px," + o[1] + "px)"}, {"transform": "translate(0,0)"}]
-def fn_3():
+def frames_5():
     return [{"opacity": 0, "transform": "translateY(46px)"}, {"opacity": 1, "transform": "translateY(0)"}]
-def fn_4():
+def frames_6():
     return [{"opacity": 0, "transform": "scale(0.2)"}, {"opacity": 1, "transform": "scale(1)"}]
-def fn_el_2(el, a):
+def frames_7(el, a):
     return [{"clipPath": wipeFrom(a.dir)}, {"clipPath": "inset(0 0 0 0)"}]
-def fn_5():
+def frames_8():
     return [{"opacity": 0, "transform": "translateY(-260px)", "offset": 0, "easing": "cubic-bezier(0.5,0,1,1)"}, {"opacity": 1, "transform": "translateY(0)", "offset": 0.5, "easing": "cubic-bezier(0,0,0.5,1)"}, {"transform": "translateY(-46px)", "offset": 0.68, "easing": "cubic-bezier(0.5,0,1,1)"}, {"transform": "translateY(0)", "offset": 0.82, "easing": "cubic-bezier(0,0,0.5,1)"}, {"transform": "translateY(-12px)", "offset": 0.91, "easing": "cubic-bezier(0.5,0,1,1)"}, {"opacity": 1, "transform": "translateY(0)", "offset": 1}]
-def fn_6():
+def frames_9():
     return [{"opacity": 0, "transform": "rotate(-360deg) scale(0.3)"}, {"opacity": 1, "transform": "rotate(0) scale(1)"}]
-def fn_7():
+def frames_10():
     return [{"opacity": 0, "transform": "scale(0.1) rotate(-90deg)"}, {"opacity": 1, "transform": "scale(1) rotate(0)"}]
-def fn_8():
+def frames_11():
     return [{"transform": "scale(1)"}, {"transform": "scale(1.14)", "offset": 0.5}, {"transform": "scale(1)"}]
-def fn_9():
+def frames_12():
     return [{"transform": "rotate(0)"}, {"transform": "rotate(-6deg)"}, {"transform": "rotate(6deg)"}, {"transform": "rotate(-5deg)"}, {"transform": "rotate(4deg)"}, {"transform": "rotate(0)"}]
-def fn_10():
+def frames_13():
     return [{"transform": "rotate(0)"}, {"transform": "rotate(360deg)"}]
-def fn_11():
+def frames_14():
     return [{"opacity": 1}, {"opacity": 0.15}, {"opacity": 1}, {"opacity": 0.15}, {"opacity": 1}]
-def fn_12():
+def frames_15():
     return [{"opacity": 1}, {"opacity": 0}]
-def fn_el_3(el, a):
+def frames_16(el, a):
     o = offscreen(el, a.dir or "right")
     return [{"transform": "translate(0,0)"}, {"transform": "translate(" + o[0] + "px," + o[1] + "px)"}]
-def fn_13():
+def frames_17():
     return [{"opacity": 1, "transform": "scale(1)"}, {"opacity": 0, "transform": "scale(0.2)"}]
-def fn_el_4(el, a):
+def frames_18(el, a):
     return [{"clipPath": "inset(0 0 0 0)"}, {"clipPath": wipeFrom(a.dir)}]
-def fn_14():
+def frames_19():
     return [{"opacity": 1, "transform": "scale(1) rotate(0)"}, {"opacity": 0, "transform": "scale(0.1) rotate(90deg)"}]
-EFFECTS = {"appear": {"label": "Appear", "kind": "entrance", "icon": "✦", "frames": fn, "dur": 0.01}, "fade": {"label": "Fade", "kind": "entrance", "icon": "◐", "frames": fn_2}, "fly": {"label": "Fly In", "kind": "entrance", "icon": "➜", "dirs": True, "ease": SPRING, "frames": fn_el}, "float": {"label": "Float In", "kind": "entrance", "icon": "⇡", "ease": EASE, "frames": fn_3}, "zoom": {"label": "Zoom", "kind": "entrance", "icon": "⊕", "ease": SPRING, "frames": fn_4}, "wipe": {"label": "Wipe", "kind": "entrance", "icon": "▤", "dirs": True, "frames": fn_el_2}, "bounce": {"label": "Bounce", "kind": "entrance", "icon": "⤓", "ease": "linear", "frames": fn_5, "dur": 1.1}, "spin": {"label": "Spin In", "kind": "entrance", "icon": "↻", "ease": SPRING, "frames": fn_6, "dur": 0.9}, "grow": {"label": "Grow & Turn", "kind": "entrance", "icon": "✺", "ease": SPRING, "frames": fn_7}, "pulse": {"label": "Pulse", "kind": "emphasis", "icon": "◎", "ease": "ease-in-out", "frames": fn_8}, "teeter": {"label": "Teeter", "kind": "emphasis", "icon": "⟲", "ease": "ease-in-out", "frames": fn_9, "dur": 0.9}, "emSpin": {"label": "Spin", "kind": "emphasis", "icon": "⟳", "ease": EASE, "frames": fn_10, "dur": 1}, "flash": {"label": "Flash", "kind": "emphasis", "icon": "ϟ", "ease": "linear", "frames": fn_11, "dur": 0.9}, "fadeOut": {"label": "Fade Out", "kind": "exit", "icon": "◑", "frames": fn_12}, "flyOut": {"label": "Fly Out", "kind": "exit", "icon": "⇢", "dirs": True, "ease": "cubic-bezier(0.6,0,0.9,0.5)", "frames": fn_el_3}, "zoomOut": {"label": "Zoom Out", "kind": "exit", "icon": "⊖", "ease": "cubic-bezier(0.6,0,0.9,0.5)", "frames": fn_13}, "wipeOut": {"label": "Wipe Out", "kind": "exit", "icon": "▥", "dirs": True, "frames": fn_el_4}, "shrinkOut": {"label": "Shrink & Turn", "kind": "exit", "icon": "✷", "ease": "cubic-bezier(0.6,0,0.9,0.5)", "frames": fn_14}}
+EFFECTS = {"appear": {"label": "Appear", "kind": "entrance", "icon": "✦", "frames": frames_2, "dur": 0.01}, "fade": {"label": "Fade", "kind": "entrance", "icon": "◐", "frames": frames_3}, "fly": {"label": "Fly In", "kind": "entrance", "icon": "➜", "dirs": True, "ease": SPRING, "frames": frames_4}, "float": {"label": "Float In", "kind": "entrance", "icon": "⇡", "ease": EASE, "frames": frames_5}, "zoom": {"label": "Zoom", "kind": "entrance", "icon": "⊕", "ease": SPRING, "frames": frames_6}, "wipe": {"label": "Wipe", "kind": "entrance", "icon": "▤", "dirs": True, "frames": frames_7}, "bounce": {"label": "Bounce", "kind": "entrance", "icon": "⤓", "ease": "linear", "frames": frames_8, "dur": 1.1}, "spin": {"label": "Spin In", "kind": "entrance", "icon": "↻", "ease": SPRING, "frames": frames_9, "dur": 0.9}, "grow": {"label": "Grow & Turn", "kind": "entrance", "icon": "✺", "ease": SPRING, "frames": frames_10}, "pulse": {"label": "Pulse", "kind": "emphasis", "icon": "◎", "ease": "ease-in-out", "frames": frames_11}, "teeter": {"label": "Teeter", "kind": "emphasis", "icon": "⟲", "ease": "ease-in-out", "frames": frames_12, "dur": 0.9}, "emSpin": {"label": "Spin", "kind": "emphasis", "icon": "⟳", "ease": EASE, "frames": frames_13, "dur": 1}, "flash": {"label": "Flash", "kind": "emphasis", "icon": "ϟ", "ease": "linear", "frames": frames_14, "dur": 0.9}, "fadeOut": {"label": "Fade Out", "kind": "exit", "icon": "◑", "frames": frames_15}, "flyOut": {"label": "Fly Out", "kind": "exit", "icon": "⇢", "dirs": True, "ease": "cubic-bezier(0.6,0,0.9,0.5)", "frames": frames_16}, "zoomOut": {"label": "Zoom Out", "kind": "exit", "icon": "⊖", "ease": "cubic-bezier(0.6,0,0.9,0.5)", "frames": frames_17}, "wipeOut": {"label": "Wipe Out", "kind": "exit", "icon": "▥", "dirs": True, "frames": frames_18}, "shrinkOut": {"label": "Shrink & Turn", "kind": "exit", "icon": "✷", "ease": "cubic-bezier(0.6,0,0.9,0.5)", "frames": frames_19}}
 TRANSITIONS = {"none": {"label": "None"}, "fade": {"label": "Fade"}, "push": {"label": "Push", "dirs": True}, "wipe": {"label": "Wipe", "dirs": True}, "split": {"label": "Split", "dirs": True}, "reveal": {"label": "Reveal", "dirs": True}, "cover": {"label": "Cover", "dirs": True}, "zoom": {"label": "Zoom"}, "flip": {"label": "Flip", "dirs": True}, "cube": {"label": "Cube", "dirs": True}, "gallery": {"label": "Gallery", "dirs": True}, "vortex": {"label": "Vortex"}, "morph": {"label": "Morph"}}
 # ---------- Rendering a slide (same look as the editor!) ----------
 def renderSlide(slide):
@@ -97,13 +96,13 @@ def renderSlide(slide):
         if typeof(applyElFx) == "function":
             applyElFx(div, el)
         if el.type == "shape" and typeof(getSvgShapeMarkup) == "function":
-            const svg = document.createElement("div")
+            svg = document.createElement("div")
             svg.className = "slide-svg-container"
             if el.shapeType == "chip":
                 svg.classList.add("chip-glass")
-                const r = cornerRadiiFor(el)
+                r = cornerRadiiFor(el)
                 svg.style.borderRadius = r.rx + "% / " + r.ry + "%"
-            const st = computeStrokeFor(el)
+            st = computeStrokeFor(el)
             svg.innerHTML = getSvgShapeMarkup(el.shapeType, el.fillColor or "#38bdf8", st.css, st.width, cornerRadiiFor(el), computeInnerFor(el))
             try:
                 applyBgBlur(svg, el)
@@ -128,7 +127,7 @@ def renderSlide(slide):
     # the slide's Annotate drawing, on top of everything (amber-annotate.js)
     try:
         if window.AmberAnnotate:
-            const ink = window.AmberAnnotate.showLayer(slide)
+            ink = window.AmberAnnotate.showLayer(slide)
             if ink:
                 root.insertAdjacentHTML("beforeend", ink)
     except Exception as e:
@@ -259,18 +258,18 @@ def runTransition(stage, from_, to, tr, running):
         A(to.root, [{"transform": "scale(0.35)", "opacity": 0}, {"transform": "scale(1)", "opacity": 1}], {"easing": SPRING})
     elif type == "flip":
         const ax = "rotateY" if d[0] != 0 else "rotateX"
-        const sgn = 1 if d[0] + d[1] < 0 else -1
+        sgn = 1 if d[0] + d[1] < 0 else -1
         A(from_.root, [{"transform": "perspective(1400px) " + ax + "(0)"}, {"transform": "perspective(1400px) " + ax + "(" + 90 * sgn + "deg)"}], {"duration": dur / 2, "easing": "ease-in"})
         A(to.root, [{"transform": "perspective(1400px) " + ax + "(" + -90 * sgn + "deg)"}, {"transform": "perspective(1400px) " + ax + "(0)"}], {"duration": dur / 2, "delay": dur / 2, "easing": "ease-out"})
     elif type == "cube":
-        const horiz = d[0] != 0
+        horiz = d[0] != 0
         const ax = "rotateY" if horiz else "rotateX"
-        const s = 1 if d[0] + d[1] < 0 else -1
+        s = 1 if d[0] + d[1] < 0 else -1
         from_.root.style.transformOrigin = ("0% 50%" if s > 0 else "100% 50%") if horiz else ("50% 0%" if s > 0 else "50% 100%")
         to.root.style.transformOrigin = ("100% 50%" if s > 0 else "0% 50%") if horiz else ("50% 100%" if s > 0 else "50% 0%")
         def fn_k(k):
             return "translateX(" + k * 100 + "%)" if horiz else "translateY(" + k * 100 + "%)"
-        const mv = fn_k
+        mv = fn_k
         A(from_.root, [{"transform": "perspective(1600px) " + mv(0) + " " + ax + "(0)"}, {"transform": "perspective(1600px) " + mv(-s * (1 if horiz else 1)) + " " + ax + "(" + (-90 * s if horiz else 90 * s) + "deg)"}], {"easing": "ease-in-out"})
         A(to.root, [{"transform": "perspective(1600px) " + mv(s) + " " + ax + "(" + (90 * s if horiz else -90 * s) + "deg)"}, {"transform": "perspective(1600px) " + mv(0) + " " + ax + "(0)"}], {"easing": "ease-in-out"})
     elif type == "gallery":
@@ -281,11 +280,11 @@ def runTransition(stage, from_, to, tr, running):
         A(to.root, [{"transform": "rotate(-200deg) scale(0)", "opacity": 0}, {"transform": "rotate(0) scale(1)", "opacity": 1}], {"delay": dur * 0.35, "easing": SPRING})
     elif type == "morph":
         # Morph: matching objects glide from their old spot to the new one!
-        const fromEls = {}
+        fromEls = {}
         def each_e(e):
             fromEls[morphKey(e)] = e
         from_.slide.elements.forEach(each_e)
-        const matched = {}
+        matched = {}
         def each_e_2(e):
             n = to.map[e.id]
             old = fromEls[morphKey(e)]
@@ -293,8 +292,8 @@ def runTransition(stage, from_, to, tr, running):
                 return
             if old:
                 matched[old.id] = True
-                const sx = (old.width or 1) / (e.width or 1)
-                const sy = (old.height or 1) / (e.height or 1)
+                sx = (old.width or 1) / (e.width or 1)
+                sy = (old.height or 1) / (e.height or 1)
                 n.style.transformOrigin = "0 0"
                 A(n, [{"transform": "translate(" + (old.left - e.left) + "px," + (old.top - e.top) + "px) scale(" + sx + "," + sy + ")", "color": old.color or "#fff"}, {"transform": "none", "color": e.color or "#fff"}], {"easing": "cubic-bezier(0.45,0,0.2,1)"})
             else:
@@ -325,12 +324,12 @@ def runTransition(stage, from_, to, tr, running):
     return Promise.all(anims.map(map_a)).then(then_3)
 # ---------- Preferences ----------
 PREF_KEY = "amber_show_prefs"
-def fn_15():
+def fn():
     try:
         return JSON.parse(localStorage.getItem(PREF_KEY) or "{}") or {}
     except Exception as e:
         return {}
-prefs = Object.assign({"loop": False, "fullscreen": True, "hud": True}, fn_15())
+prefs = Object.assign({"loop": False, "fullscreen": True, "hud": True}, fn())
 def savePrefs():
     try:
         localStorage.setItem(PREF_KEY, JSON.stringify(prefs))
@@ -414,7 +413,7 @@ def next():
         finishRunning()
         return
     if show.step < show.steps.length:
-        const st = show.steps[(show.step++)]
+        st = show.steps[(show.step++)]
         playStep(show.cur, st, show.running).then(scheduleAdvance)
         return
     ni = visibleIndex(show.index + 1, 1)
@@ -466,12 +465,12 @@ def onKey(e):
         exit()
     elif k == "Home":
         stop()
-        const f = visibleIndex(0, 1)
+        f = visibleIndex(0, 1)
         if f != -1:
             goTo(f, False)
     elif k == "End":
         stop()
-        const l = visibleIndex(deck().length - 1, -1)
+        l = visibleIndex(deck().length - 1, -1)
         if l != -1:
             goTo(l, True)
     elif k == "b" or k == "B" or k == ".":
@@ -514,7 +513,7 @@ def start(index):
         b = e.target.closest("[data-as]")
         if b:
             e.stopPropagation()
-            const a = b.dataset.as
+            a = b.dataset.as
             if a == "prev":
                 prev()
             elif a == "next":
@@ -636,7 +635,7 @@ def previewSlide(i, opts):
     initialState(r, steps)
     from_ = None
     if opts.transition != False and slide.transition:
-        const pi = i - 1 if i > 0 else -1
+        pi = i - 1 if i > 0 else -1
         from_ = renderSlide(s[pi]) if pi >= 0 else renderSlide({"background": "#000", "elements": []})
         stage.appendChild(from_.root)
     stage.appendChild(r.root)
@@ -654,7 +653,7 @@ def previewSlide(i, opts):
                 def then_9():
                     if preview == p:
                         return playStep(r, st, p.running)
-                return new Promise(fn_res).then(then_9)
+                return Promise(fn_res).then(then_9)
             chain = chain.then(then_8)
         steps.forEach(each_st_3)
         return chain
@@ -676,20 +675,20 @@ def previewElement(elData, a):
         return
     node.animate(fx.frames(elData, a), {"duration": Math.max(10, (0.25 if a.effect == "appear" else a.duration) * 1000), "easing": fx.ease or EASE})
 # Hook Amber's own Present buttons into the new show!
-def fn_16():
+def start_presentation():
     start(activeSlideIndex if typeof(activeSlideIndex) != "undefined" else 0)
-window.startPresentation = fn_16
-def fn_17():
+window.startPresentation = start_presentation
+def exit_presentation():
     exit()
-window.exitPresentation = fn_17
-def fn_18():
+window.exitPresentation = exit_presentation
+def next_slide():
     next()
-window.nextSlide = fn_18
-def fn_19():
+window.nextSlide = next_slide
+def prev_slide():
     prev()
-window.prevSlide = fn_19
-def fn_20():
+window.prevSlide = prev_slide
+def is_showing():
     return not not show
-def fn_21():
+def state_2():
     return {"index": show.index, "step": show.step, "steps": show.steps.length, "ended": show.ended} if show else None
-window.AmberShow = {"start": start, "exit": exit, "next": next, "prev": prev, "preview": previewSlide, "stopPreview": stopPreview, "previewElement": previewElement, "EFFECTS": EFFECTS, "TRANSITIONS": TRANSITIONS, "buildSteps": buildSteps, "entries": entries, "prefs": prefs, "savePrefs": savePrefs, "isShowing": fn_20, "state": fn_21}
+window.AmberShow = {"start": start, "exit": exit, "next": next, "prev": prev, "preview": previewSlide, "stopPreview": stopPreview, "previewElement": previewElement, "EFFECTS": EFFECTS, "TRANSITIONS": TRANSITIONS, "buildSteps": buildSteps, "entries": entries, "prefs": prefs, "savePrefs": savePrefs, "isShowing": is_showing, "state": state_2}

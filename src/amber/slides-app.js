@@ -33,7 +33,7 @@ resizeStartHeight = 0;
 resizeStartLeft = 0;
 resizeStartTop = 0;
 function getSvgShapeMarkup(shapeType, fillHex, strokeCss, strokeW, radius, inner) {
-  let darkTone, lightTone, gradId, sw, innerDef, innerAttr, pathD, viewBox, shapeStroke;
+  let darkTone, lightTone, gradId, sw, c48, polyDefault, r, innerDef, innerAttr, ic, pathD, viewBox, pts, rounded, chipStroke, gx, gy, shapeStroke;
   if (!fillHex) {
     fillHex = "#38bdf8";
   }
@@ -44,18 +44,21 @@ function getSvgShapeMarkup(shapeType, fillHex, strokeCss, strokeW, radius, inner
   let rx;
   let ry;
   if (radius && ((typeof radius) === "object")) {
-    const c48 = (v) => Math.max(0, Math.min(48, v));
+    function fn_v(v) {
+      return Math.max(0, Math.min(48, v));
+    }
+    c48 = fn_v;
     rx = c48(radius.rx);
     ry = c48(radius.ry);
   } else {
-    const polyDefault = ((((shapeType === "triangle") || (shapeType === "star")) || (shapeType === "hexagon")) || (shapeType === "diamond")) ? 0 : 4;
-    const r = ((radius === undefined) || (radius === null)) ? (((shapeType === "rounded") ? 20 : (((shapeType === "chip") ? 48 : polyDefault)))) : Math.max(0, Math.min(48, radius));
+    polyDefault = ((((shapeType === "triangle") || (shapeType === "star")) || (shapeType === "hexagon")) || (shapeType === "diamond")) ? 0 : 4;
+    r = ((radius === undefined) || (radius === null)) ? (((shapeType === "rounded") ? 20 : (((shapeType === "chip") ? 48 : polyDefault)))) : Math.max(0, Math.min(48, radius));
     rx = ry = r;
   }
   innerDef = "";
   innerAttr = "";
   if ((inner && (inner.blur >= 0)) && ((((inner.blur > 0) || (inner.dx !== 0)) || (inner.dy !== 0)))) {
-    const ic = parseColorComponents(inner.color) || {r: 0, g: 0, b: 0, a: 0.45};
+    ic = parseColorComponents(inner.color) || {r: 0, g: 0, b: 0, a: 0.45};
     innerDef = `
                 <filter id="inner-${gradId}" x="-40%" y="-40%" width="180%" height="180%">
                     <feComponentTransfer in="SourceAlpha" result="solidAlpha">
@@ -138,16 +141,16 @@ function getSvgShapeMarkup(shapeType, fillHex, strokeCss, strokeW, radius, inner
     pathD = pathD.replace(/rx="[^"]*"/, `rx="${rx}" ry="${ry}"`);
   }
   if ((((shapeType === "triangle") || (shapeType === "star")) || (shapeType === "hexagon")) || (shapeType === "diamond")) {
-    const pts = (((pathD.match(/points="([^"]*)"/) || []))[1] || "");
-    const rounded = roundedPolyPath(pts, rx, ry);
+    pts = (((pathD.match(/points="([^"]*)"/) || []))[1] || "");
+    rounded = roundedPolyPath(pts, rx, ry);
     if (rounded) {
       pathD = `<path d="${rounded}" />`;
     }
   }
   if (shapeType === "chip") {
-    const chipStroke = strokeCss || "rgba(255,255,255,0.92)";
-    const gx = Math.max(2, Math.round((rx * 0.85)));
-    const gy = Math.max(2, Math.round((ry * 0.85)));
+    chipStroke = strokeCss || "rgba(255,255,255,0.92)";
+    gx = Math.max(2, Math.round((rx * 0.85)));
+    gy = Math.max(2, Math.round((ry * 0.85)));
     return `
         <svg class="slide-svg-shape" viewBox="0 0 100 100" preserveAspectRatio="none">
             <defs>
@@ -211,7 +214,7 @@ function redo() {
   renderActiveSlide();
 }
 function parseColorComponents(color) {
-  let c, m;
+  let c, m, num, pct, s, v, rgb;
   if ((typeof color) !== "string") {
     return null;
   }
@@ -220,7 +223,10 @@ function parseColorComponents(color) {
   if (m) {
     let h = m[1];
     if ((h.length === 3) || (h.length === 4)) {
-      h = h.split("").map((ch) => (ch + ch)).join("");
+      function map_ch(ch) {
+        return ch + ch;
+      }
+      h = h.split("").map(map_ch).join("");
     }
     const r = parseInt(h.slice(0, 2), 16);
     const g = parseInt(h.slice(2, 4), 16);
@@ -230,17 +236,20 @@ function parseColorComponents(color) {
   }
   m = /^rgba?\(\s*([^)]+)\)$/.exec(c);
   if (m) {
-    const parts = m[1].split(",").map((s) => s.trim());
+    function map_s(s) {
+      return s.trim();
+    }
+    const parts = m[1].split(",").map(map_s);
     if ((parts.length < 3) || (parts.length > 4)) {
       return null;
     }
-    function fn_v(v, max) {
+    function fn_v_2(v, max) {
       if (v.endsWith("%")) {
         return Math.round(((parseFloat(v) / 100) * max));
       }
       return Math.round(parseFloat(v));
     }
-    const num = fn_v;
+    num = fn_v_2;
     const r = num(parts[0], 255);
     const g = num(parts[1], 255);
     const b = num(parts[2], 255);
@@ -249,34 +258,46 @@ function parseColorComponents(color) {
       const av = parts[3];
       a = av.endsWith("%") ? (parseFloat(av) / 100) : parseFloat(av);
     }
-    if ([r, g, b, a].some((v) => isNaN(v))) {
+    function any_v(v) {
+      return isNaN(v);
+    }
+    if ([r, g, b, a].some(any_v)) {
       return null;
     }
     return {r: Math.max(0, Math.min(255, r)), g: Math.max(0, Math.min(255, g)), b: Math.max(0, Math.min(255, b)), a: Math.max(0, Math.min(1, (Math.round((a * 100)) / 100)))};
   }
   m = /^hsva?\(\s*([^)]+)\)$/.exec(c);
   if (m) {
-    const parts = m[1].split(",").map((s) => s.trim());
+    function map_s_2(s) {
+      return s.trim();
+    }
+    const parts = m[1].split(",").map(map_s_2);
     if ((parts.length < 3) || (parts.length > 4)) {
       return null;
     }
-    const pct = (v) => (v.endsWith("%") ? parseFloat(v) : parseFloat(v));
+    function fn_v_3(v) {
+      return v.endsWith("%") ? parseFloat(v) : parseFloat(v);
+    }
+    pct = fn_v_3;
     let h = parseFloat(parts[0]);
-    let s = pct(parts[1]);
-    let v = pct(parts[2]);
+    s = pct(parts[1]);
+    v = pct(parts[2]);
     let a = 1;
     if (parts.length === 4) {
       const av = parts[3];
       a = av.endsWith("%") ? (parseFloat(av) / 100) : parseFloat(av);
     }
-    if ([h, s, v, a].some((x) => isNaN(x))) {
+    function any_x(x) {
+      return isNaN(x);
+    }
+    if ([h, s, v, a].some(any_x)) {
       return null;
     }
     h = (((h % 360) + 360)) % 360;
     s = Math.max(0, Math.min(100, s));
     v = Math.max(0, Math.min(100, v));
     a = Math.max(0, Math.min(1, (Math.round((a * 100)) / 100)));
-    const rgb = hsvToRgb(h, s, v);
+    rgb = hsvToRgb(h, s, v);
     return {r: rgb.r, g: rgb.g, b: rgb.b, a: a};
   }
   return null;
@@ -380,15 +401,19 @@ function cornerDefaultFor(shapeType) {
   return 0;
 }
 function cornerRadiiFor(el) {
-  let clamp48, unset, legacy, rx, ry;
+  let w, h, legacy, rx, ry;
   if (!isRoundableShape(el)) {
     return null;
   }
-  clamp48 = (v) => Math.max(0, Math.min(48, v));
-  unset = (v) => ((v === undefined) || (v === null));
+  function clamp48(v) {
+    return Math.max(0, Math.min(48, v));
+  }
+  function unset(v) {
+    return (v === undefined) || (v === null);
+  }
   if ((((el.shapeType === "chip") && unset(el.cornerRadius)) && unset(el.cornerRx)) && unset(el.cornerRy)) {
-    const w = el.width || 170;
-    const h = el.height || 48;
+    w = el.width || 170;
+    h = el.height || 48;
     return (w >= h) ? {rx: clamp48(((48 * h) / w)), ry: 48} : {rx: 48, ry: clamp48(((48 * w) / h))};
   }
   legacy = ((el.cornerRadius === undefined) || (el.cornerRadius === null)) ? cornerDefaultFor(el.shapeType) : clamp48(el.cornerRadius);
@@ -397,15 +422,18 @@ function cornerRadiiFor(el) {
   return {rx: rx, ry: ry};
 }
 function roundedPolyPath(pointsStr, rx, ry) {
-  let nums, n, minLen, d;
+  let nums, n, minLen, j, d, l1, l2, ax, ay, bx, by;
   nums = String((pointsStr || "")).trim().split(/[\s,]+/).map(Number);
-  if ((nums.length < 6) || nums.some((v) => isNaN(v))) {
+  function any_v_2(v) {
+    return isNaN(v);
+  }
+  if ((nums.length < 6) || nums.some(any_v_2)) {
     return null;
   }
   n = nums.length / 2;
   minLen = Infinity;
   for (let i = 0; i < n; i += 1) {
-    const j = ((i + 1)) % n;
+    j = ((i + 1)) % n;
     minLen = Math.min(minLen, Math.hypot((nums[(2 * j)] - nums[(2 * i)]), (nums[((2 * j) + 1)] - nums[((2 * i) + 1)])));
   }
   rx = Math.min(rx, ((minLen / 2) * 0.999));
@@ -423,15 +451,15 @@ function roundedPolyPath(pointsStr, rx, ry) {
     const [x0, y0] = at((i - 1));
     const [x1, y1] = at(i);
     const [x2, y2] = at((i + 1));
-    const l1 = Math.hypot((x1 - x0), (y1 - y0));
-    const l2 = Math.hypot((x2 - x1), (y2 - y1));
+    l1 = Math.hypot((x1 - x0), (y1 - y0));
+    l2 = Math.hypot((x2 - x1), (y2 - y1));
     if ((l1 < 1e-6) || (l2 < 1e-6)) {
       continue;
     }
-    const ax = x1 - ((((x1 - x0)) / l1) * rx);
-    const ay = y1 - ((((y1 - y0)) / l1) * rx);
-    const bx = x1 + ((((x2 - x1)) / l2) * ry);
-    const by = y1 + ((((y2 - y1)) / l2) * ry);
+    ax = x1 - ((((x1 - x0)) / l1) * rx);
+    ay = y1 - ((((y1 - y0)) / l1) * rx);
+    bx = x1 + ((((x2 - x1)) / l2) * ry);
+    by = y1 + ((((y2 - y1)) / l2) * ry);
     d += ((((((d === "") ? "M " : "L ")) + ax.toFixed(2)) + ",") + ay.toFixed(2)) + " ";
     d += ((((((("Q " + x1) + ",") + y1) + " ") + bx.toFixed(2)) + ",") + by.toFixed(2)) + " ";
   }
@@ -500,13 +528,15 @@ function applyBgBlur(svgContainer, el) {
   svgContainer.insertBefore(frost, svgContainer.firstChild);
 }
 function adjustColorBrightness(color, percent) {
-  let p, amt, cl, r, g, b;
+  let p, amt, r, g, b;
   p = parseColorComponents(color);
   if (!p) {
     return color;
   }
   amt = Math.round((2.55 * percent));
-  cl = (v) => Math.max(0, Math.min(255, (v + amt)));
+  function cl(v) {
+    return Math.max(0, Math.min(255, (v + amt)));
+  }
   r = cl(p.r);
   g = cl(p.g);
   b = cl(p.b);
@@ -516,16 +546,17 @@ function adjustColorBrightness(color, percent) {
   return "#" + ((((0x1000000 + (r * 0x10000)) + (g * 0x100)) + b)).toString(16).slice(1);
 }
 function playAeroClickSound(frequency = 600, duration = 0.08) {
+  let ctx, osc, gain;
   try {
-    const ctx = window.audioCtx || new ((window.AudioContext || window.webkitAudioContext))();
+    ctx = window.audioCtx || new ((window.AudioContext || window.webkitAudioContext))();
     if (!window.audioCtx) {
       window.audioCtx = ctx;
     }
     if (ctx.state === "suspended") {
       ctx.resume();
     }
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+    osc = ctx.createOscillator();
+    gain = ctx.createGain();
     osc.type = "sine";
     osc.frequency.value = frequency;
     gain.gain.setValueAtTime(0.04, ctx.currentTime);
@@ -551,6 +582,7 @@ function on_domcontentloaded_80dm() {
     dualBox.checked = layoutOpts.dualHandles;
   }
   function on_keydown(e) {
+    let overlay, el, step, now;
     if (e.key === "F5") {
       e.preventDefault();
       startPresentation();
@@ -574,7 +606,7 @@ function on_domcontentloaded_80dm() {
       e.preventDefault();
       exportKaFile();
     } else if (e.key.indexOf("Arrow") === 0) {
-      const overlay = document.getElementById("presentation-overlay");
+      overlay = document.getElementById("presentation-overlay");
       if (overlay && (overlay.style.display !== "none")) {
         e.preventDefault();
         if ((e.key === "ArrowRight") || (e.key === "ArrowDown")) {
@@ -586,11 +618,14 @@ function on_domcontentloaded_80dm() {
         const t = e.target;
         const typing = t && ((t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)));
         if (!typing) {
-          const el = slides[activeSlideIndex].elements.find((item) => (item.id === activeElementId));
+          function find_item(item) {
+            return item.id === activeElementId;
+          }
+          el = slides[activeSlideIndex].elements.find(find_item);
           if (el) {
             e.preventDefault();
-            const step = e.shiftKey ? 10 : 1;
-            const now = Date.now();
+            step = e.shiftKey ? 10 : 1;
+            now = Date.now();
             if (((!lastNudge) || (lastNudge.id !== el.id)) || ((now - lastNudge.time) > 1000)) {
               saveState();
             }
@@ -721,7 +756,10 @@ function hideContextMenu() {
   if (menu && menu.classList.contains("show")) {
     menu.classList.remove("show");
     menu.classList.add("hiding");
-    setTimeout(() => menu.classList.remove("hiding"), 120);
+    function later() {
+      return menu.classList.remove("hiding");
+    }
+    setTimeout(later, 120);
   }
 }
 function renderThumbnails() {
@@ -734,7 +772,7 @@ function renderThumbnails() {
     let thumb, live, sorted, num;
     thumb = document.createElement("div");
     thumb.className = ("thumbnail-card " + String(((idx === activeSlideIndex) ? "active" : "")));
-    function fn() {
+    function onclick_2() {
       playAeroClickSound(500, 0.06);
       activeSlideIndex = idx;
       activeElementId = null;
@@ -742,13 +780,16 @@ function renderThumbnails() {
       renderThumbnails();
       renderActiveSlide();
     }
-    thumb.onclick = fn;
+    thumb.onclick = onclick_2;
     live = document.createElement("div");
     live.className = "thumbnail-live";
     live.style.background = slide.background;
-    sorted = [...slide.elements].sort((a, b) => (((a.zIndex || 0)) - ((b.zIndex || 0))));
+    function compare_a(a, b) {
+      return ((a.zIndex || 0)) - ((b.zIndex || 0));
+    }
+    sorted = [...slide.elements].sort(compare_a);
     function each_el(el) {
-      let mini, l, t, w, h;
+      let mini, l, t, w, h, mStroke, label, plain;
       mini = document.createElement("div");
       mini.className = "thumbnail-live-el";
       l = Math.max((-25), Math.min(100, ((((el.left || 0)) / V_W) * 100)));
@@ -762,9 +803,9 @@ function renderThumbnails() {
       mini.style.zIndex = el.zIndex || 1;
       if (el.type === "shape") {
         mini.classList.add("is-shape");
-        const mStroke = computeStrokeFor(el);
+        mStroke = computeStrokeFor(el);
         mini.innerHTML = getSvgShapeMarkup(el.shapeType, (el.fillColor || "#38bdf8"), mStroke.css, mStroke.width, cornerRadiiFor(el), computeInnerFor(el));
-        const label = document.createElement("span");
+        label = document.createElement("span");
         label.className = "thumb-mini-text";
         const fs = parseFloat(el.fontSize) || 14;
         label.style.fontSize = Math.max(2, (fs * 0.19)) + "px";
@@ -776,7 +817,7 @@ function renderThumbnails() {
         const fs = parseFloat(el.fontSize) || 18;
         mini.style.fontSize = Math.max(2, (fs * 0.19)) + "px";
         mini.style.color = el.color || "#ffffff";
-        const plain = String((el.content || "")).replace(/<[^>]*>/g, "").slice(0, 42);
+        plain = String((el.content || "")).replace(/<[^>]*>/g, "").slice(0, 42);
         mini.textContent = plain || "Text";
         if (el.textAlign) {
           mini.style.textAlign = el.textAlign;
@@ -826,13 +867,14 @@ function amberSaveNow() {
   }
 }
 function amberRestoreDeck() {
+  let raw, data, clean;
   try {
-    const raw = localStorage.getItem(AMBER_DECK_KEY);
+    raw = localStorage.getItem(AMBER_DECK_KEY);
     if (!raw) {
       return;
     }
-    const data = JSON.parse(raw);
-    const clean = ((Array.isArray(data.slides) ? data.slides : [])).map(sanitizeKaSlide).filter(Boolean);
+    data = JSON.parse(raw);
+    clean = ((Array.isArray(data.slides) ? data.slides : [])).map(sanitizeKaSlide).filter(Boolean);
     if (!clean.length) {
       return;
     }
@@ -875,9 +917,12 @@ function renderActiveSlide() {
     canvas.appendChild(guideY);
   }
   document.getElementById("slide-title-input").value = currentSlide.title || `Slide ${(activeSlideIndex + 1)}`;
-  currentSlide.elements.sort((a, b) => (((a.zIndex || 0)) - ((b.zIndex || 0))));
+  function compare_a_2(a, b) {
+    return ((a.zIndex || 0)) - ((b.zIndex || 0));
+  }
+  currentSlide.elements.sort(compare_a_2);
   function each_el_2(el) {
-    let div, isSelected, isEditing, textSpan;
+    let div, isSelected, isEditing, svgContainer, chipR, eStroke, textSpan, R, wPx, hPx, defs;
     div = document.createElement("div");
     isSelected = el.id === activeElementId;
     isEditing = el.id === editingElementId;
@@ -895,14 +940,14 @@ function renderActiveSlide() {
     div.style.fontSize = el.fontSize || "18px";
     div.style.color = el.color || "#ffffff";
     if (el.type === "shape") {
-      const svgContainer = document.createElement("div");
+      svgContainer = document.createElement("div");
       svgContainer.className = "slide-svg-container";
       if (el.shapeType === "chip") {
         svgContainer.classList.add("chip-glass");
-        const chipR = cornerRadiiFor(el);
+        chipR = cornerRadiiFor(el);
         svgContainer.style.borderRadius = ((chipR.rx + "% / ") + chipR.ry) + "%";
       }
-      const eStroke = computeStrokeFor(el);
+      eStroke = computeStrokeFor(el);
       svgContainer.innerHTML = getSvgShapeMarkup(el.shapeType, (el.fillColor || "#38bdf8"), eStroke.css, eStroke.width, cornerRadiiFor(el), computeInnerFor(el));
       applyBgBlur(svgContainer, el);
       div.appendChild(svgContainer);
@@ -921,16 +966,16 @@ function renderActiveSlide() {
     applyElFx(div, el);
     textSpan.contentEditable = isEditing ? "true" : "false";
     textSpan.innerHTML = el.content;
-    function fn_2() {
+    function oninput_2() {
       el.content = textSpan.innerHTML;
       renderThumbnails();
     }
-    textSpan.oninput = fn_2;
-    function fn_3() {
+    textSpan.oninput = oninput_2;
+    function onfocus_2() {
       activeElementId = el.id;
     }
-    textSpan.onfocus = fn_3;
-    function fn_4() {
+    textSpan.onfocus = onfocus_2;
+    function onblur_2() {
       if (editingElementId === el.id) {
         el.content = textSpan.innerHTML;
         editingElementId = null;
@@ -938,8 +983,8 @@ function renderActiveSlide() {
         renderActiveSlide();
       }
     }
-    textSpan.onblur = fn_4;
-    function fn_e(e) {
+    textSpan.onblur = onblur_2;
+    function onclick_3(e) {
       let wasSelectedBeforeMouseDown;
       e.stopPropagation();
       if (editingElementId === el.id) {
@@ -960,8 +1005,8 @@ function renderActiveSlide() {
         document.querySelectorAll("#slide-canvas .slide-element").forEach(each_d);
       }
     }
-    div.onclick = fn_e;
-    function fn_e_2(e) {
+    div.onclick = onclick_3;
+    function ondblclick_2(e) {
       e.stopPropagation();
       if (editingElementId === el.id) {
         return;
@@ -972,15 +1017,15 @@ function renderActiveSlide() {
       editingElementId = el.id;
       renderActiveSlide();
       function frame() {
-        let target;
+        let target, range, sel;
         target = document.querySelector(`#slide-canvas .slide-element[data-el-id="${el.id}"] .slide-text-content`);
         if (target) {
           target.focus();
           try {
-            const range = document.createRange();
+            range = document.createRange();
             range.selectNodeContents(target);
             range.collapse(false);
-            const sel = window.getSelection();
+            sel = window.getSelection();
             sel.removeAllRanges();
             sel.addRange(range);
           } catch (__e5) {
@@ -992,8 +1037,8 @@ function renderActiveSlide() {
       }
       requestAnimationFrame(frame);
     }
-    div.ondblclick = fn_e_2;
-    function fn_e_3(e) {
+    div.ondblclick = ondblclick_2;
+    function onmousedown_2(e) {
       let rect;
       if (editingElementId === el.id) {
         return;
@@ -1012,13 +1057,13 @@ function renderActiveSlide() {
       dragOffsetX = e.clientX - rect.left;
       dragOffsetY = e.clientY - rect.top;
     }
-    div.onmousedown = fn_e_3;
+    div.onmousedown = onmousedown_2;
     if ((el.id === activeElementId) && (editingElementId !== el.id)) {
       function each_handleType(handleType) {
         let handle;
         handle = document.createElement("div");
         handle.className = `resize-handle resize-${handleType}`;
-        function fn_e_4(e) {
+        function onmousedown_3(e) {
           e.stopPropagation();
           editingElementId = null;
           saveState();
@@ -1031,15 +1076,15 @@ function renderActiveSlide() {
           resizeStartLeft = el.left || 0;
           resizeStartTop = el.top || 0;
         }
-        handle.onmousedown = fn_e_4;
+        handle.onmousedown = onmousedown_3;
         div.appendChild(handle);
       }
       ["nw", "n", "ne", "e", "se", "s", "sw", "w"].forEach(each_handleType);
       if (isRoundableShape(el)) {
-        const R = cornerRadiiFor(el);
-        const wPx = el.width || 120;
-        const hPx = el.height || 80;
-        const defs = [{axis: "y", left: (-6), top: Math.max(4, (((R.ry / 100) * hPx) - 6)), cursor: "ns-resize"}];
+        R = cornerRadiiFor(el);
+        wPx = el.width || 120;
+        hPx = el.height || 80;
+        defs = [{axis: "y", left: (-6), top: Math.max(4, (((R.ry / 100) * hPx) - 6)), cursor: "ns-resize"}];
         if (layoutOpts.dualHandles) {
           defs.push({axis: "x", left: Math.max(4, (((R.rx / 100) * wPx) - 6)), top: (-6), cursor: "ew-resize"});
         }
@@ -1051,13 +1096,13 @@ function renderActiveSlide() {
           cHandle.style.left = def_.left + "px";
           cHandle.style.top = def_.top + "px";
           cHandle.style.cursor = def_.cursor;
-          function fn_e_5(e) {
+          function onmousedown_4(e) {
             e.stopPropagation();
             editingElementId = null;
             saveState();
             cornerResizing = {id: el.id, axis: def_.axis};
           }
-          cHandle.onmousedown = fn_e_5;
+          cHandle.onmousedown = onmousedown_4;
           div.appendChild(cHandle);
         }
         defs.forEach(each_def);
@@ -1079,7 +1124,7 @@ function amberCanvasScale() {
   return (isFinite(s) && (s > 0.05)) ? s : 1;
 }
 function handleResize(e) {
-  let S, dx, dy, MIN;
+  let S, dx, dy, MIN, size, t;
   if (!resizingElement) {
     return;
   }
@@ -1123,8 +1168,8 @@ function handleResize(e) {
     resizingElement.height = newHeight;
   }
   if (e.shiftKey && resizingElement) {
-    const size = Math.max(resizingElement.width, resizingElement.height);
-    const t = resizeHandleType;
+    size = Math.max(resizingElement.width, resizingElement.height);
+    t = resizeHandleType;
     if (((t === "w") || (t === "nw")) || (t === "sw")) {
       resizingElement.left = resizeStartLeft + ((resizeStartWidth - size));
     }
@@ -1147,7 +1192,10 @@ function handleCornerResize(e) {
   if (!cornerResizing) {
     return;
   }
-  el = slides[activeSlideIndex].elements.find((item) => (item.id === cornerResizing.id));
+  function find_item_2(item) {
+    return item.id === cornerResizing.id;
+  }
+  el = slides[activeSlideIndex].elements.find(find_item_2);
   node = document.querySelector(`#slide-canvas .slide-element[data-el-id="${cornerResizing.id}"]`);
   if (((!el) || (!node)) || (!isRoundableShape(el))) {
     return;
@@ -1182,7 +1230,10 @@ function changeActiveShapeColor(colorHex) {
     return;
   }
   saveState();
-  el = slides[activeSlideIndex].elements.find((item) => (item.id === activeElementId));
+  function find_item_3(item) {
+    return item.id === activeElementId;
+  }
+  el = slides[activeSlideIndex].elements.find(find_item_3);
   if (el) {
     el.fillColor = colorHex;
     renderActiveSlide();
@@ -1206,19 +1257,25 @@ function addShape(shapeType) {
   renderActiveSlide();
 }
 function changeLayer(action) {
-  let elements, el;
+  let elements, el, maxZ;
   saveState();
   playAeroClickSound(650, 0.08);
   if (!activeElementId) {
     return;
   }
   elements = slides[activeSlideIndex].elements;
-  el = elements.find((item) => (item.id === activeElementId));
+  function find_item_4(item) {
+    return item.id === activeElementId;
+  }
+  el = elements.find(find_item_4);
   if (!el) {
     return;
   }
   if (action === "front") {
-    const maxZ = Math.max(...elements.map((i) => (i.zIndex || 0)), 0);
+    function map_i(i) {
+      return i.zIndex || 0;
+    }
+    maxZ = Math.max(...elements.map(map_i), 0);
     el.zIndex = maxZ + 1;
   } else if (action === "forward") {
     el.zIndex = ((el.zIndex || 0)) + 1;
@@ -1235,7 +1292,10 @@ function deleteActiveElement() {
   if (!activeElementId) {
     return;
   }
-  slides[activeSlideIndex].elements = slides[activeSlideIndex].elements.filter((i) => (i.id !== activeElementId));
+  function keep_i(i) {
+    return i.id !== activeElementId;
+  }
+  slides[activeSlideIndex].elements = slides[activeSlideIndex].elements.filter(keep_i);
   activeElementId = null;
   editingElementId = null;
   renderThumbnails();
@@ -1475,7 +1535,13 @@ function sanitizeKaInk(raw) {
   if (!Array.isArray(raw)) {
     return {};
   }
-  ink = raw.filter((s) => (((s && ((typeof s.d) === "string")) && (s.d.length < 200000)) && /^[MLQl0-9 .\-]+$/.test(s.d))).slice(0, 2000).map((s) => ({t: String((s.t || "pen")).slice(0, 40), c: String((s.c || "red")).slice(0, 20), w: Math.max(0.5, Math.min(60, (parseFloat(s.w) || 4))), d: s.d}));
+  function keep_s(s) {
+    return ((s && ((typeof s.d) === "string")) && (s.d.length < 200000)) && /^[MLQl0-9 .\-]+$/.test(s.d);
+  }
+  function map_s_3(s) {
+    return {t: String((s.t || "pen")).slice(0, 40), c: String((s.c || "red")).slice(0, 20), w: Math.max(0.5, Math.min(60, (parseFloat(s.w) || 4))), d: s.d};
+  }
+  ink = raw.filter(keep_s).slice(0, 2000).map(map_s_3);
   return ink.length ? {ink: ink} : {};
 }
 function exportKaFile() {
@@ -1491,7 +1557,10 @@ function exportKaFile() {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  function later_2() {
+    return URL.revokeObjectURL(a.href);
+  }
+  setTimeout(later_2, 2000);
 }
 function importKaFile(e) {
   let input, f, reader;
@@ -1502,20 +1571,21 @@ function importKaFile(e) {
     return;
   }
   reader = new FileReader();
-  function fn_5() {
+  function onload_2() {
+    let data, deck, clean, wantIdx;
     try {
-      const data = JSON.parse(reader.result);
-      const deck = Array.isArray(data) ? data : data.slides;
+      data = JSON.parse(reader.result);
+      deck = Array.isArray(data) ? data : data.slides;
       if ((!Array.isArray(deck)) || (!deck.length)) {
-        throw new Error("empty deck");
+        throw Error("empty deck");
       }
-      const clean = deck.map(sanitizeKaSlide).filter(Boolean);
+      clean = deck.map(sanitizeKaSlide).filter(Boolean);
       if (!clean.length) {
-        throw new Error("empty deck");
+        throw Error("empty deck");
       }
       saveState();
       slides = clean;
-      const wantIdx = (data && (!Array.isArray(data))) ? data.activeSlideIndex : 0;
+      wantIdx = (data && (!Array.isArray(data))) ? data.activeSlideIndex : 0;
       activeSlideIndex = Math.max(0, Math.min((clean.length - 1), (wantIdx | 0)));
       activeElementId = null;
       editingElementId = null;
@@ -1530,22 +1600,22 @@ function importKaFile(e) {
       }
     }
   }
-  reader.onload = fn_5;
+  reader.onload = onload_2;
   reader.readAsText(f);
 }
-function fn_80dm() {
+function make_80dm() {
   return JSON.stringify({app: "amber", kind: "slides", version: 1, savedAt: new Date().toISOString(), activeSlideIndex: activeSlideIndex, slides: slides}, null, 2);
 }
-function fn_text_80dm(text) {
+function load_80dm(text) {
   let data, deck, clean, wantIdx;
   data = JSON.parse(text);
   deck = Array.isArray(data) ? data : data.slides;
   if ((!Array.isArray(deck)) || (!deck.length)) {
-    throw new Error("empty deck");
+    throw Error("empty deck");
   }
   clean = deck.map(sanitizeKaSlide).filter(Boolean);
   if (!clean.length) {
-    throw new Error("empty deck");
+    throw Error("empty deck");
   }
   slides = clean;
   wantIdx = (data && (!Array.isArray(data))) ? data.activeSlideIndex : 0;
@@ -1555,7 +1625,7 @@ function fn_text_80dm(text) {
   renderThumbnails();
   renderActiveSlide();
 }
-window.radiiFileFormat = {ext: ".ka", mime: "application/json", make: fn_80dm, load: fn_text_80dm};
+window.radiiFileFormat = {ext: ".ka", mime: "application/json", make: make_80dm, load: load_80dm};
 function addTextBox() {
   let newId;
   saveState();
@@ -1573,7 +1643,10 @@ function changeActiveFontSize(size) {
     return;
   }
   saveState();
-  el = slides[activeSlideIndex].elements.find((item) => (item.id === activeElementId));
+  function find_item_5(item) {
+    return item.id === activeElementId;
+  }
+  el = slides[activeSlideIndex].elements.find(find_item_5);
   if (el) {
     el.fontSize = size;
     renderActiveSlide();
@@ -1585,7 +1658,10 @@ function changeActiveTextColor(color) {
     return;
   }
   saveState();
-  el = slides[activeSlideIndex].elements.find((item) => (item.id === activeElementId));
+  function find_item_6(item) {
+    return item.id === activeElementId;
+  }
+  el = slides[activeSlideIndex].elements.find(find_item_6);
   if (el) {
     el.color = color;
     renderActiveSlide();
@@ -1624,6 +1700,7 @@ function setPickerMode(mode) {
   refreshRgbaUI(false);
 }
 function rgbaTargetDefaults() {
+  let el;
   if (rgbaTarget === "stroke") {
     return "#7dd3fc";
   }
@@ -1631,7 +1708,7 @@ function rgbaTargetDefaults() {
     return "rgba(0, 0, 0, 0.5)";
   }
   if (rgbaTarget === "fill") {
-    const el = rgbaCurrentElement();
+    el = rgbaCurrentElement();
     if (el && (el.shapeType === "chip")) {
       return "#ffffff";
     }
@@ -1643,7 +1720,10 @@ function rgbaCurrentElement() {
   if (!activeElementId) {
     return null;
   }
-  return slides[activeSlideIndex].elements.find((item) => (item.id === activeElementId)) || null;
+  function find_item_7(item) {
+    return item.id === activeElementId;
+  }
+  return slides[activeSlideIndex].elements.find(find_item_7) || null;
 }
 function rgbaShapeElement() {
   let el;
@@ -1709,12 +1789,14 @@ function closeRgbaPicker() {
   }
 }
 function refreshRgbaUI(skipTag) {
-  let s, $;
+  let s, hsv, aPct, at;
   s = rgbaState;
-  $ = (id) => document.getElementById(id);
+  function $(id) {
+    return document.getElementById(id);
+  }
   if (pickerMode === "hsva") {
-    const hsv = lastHsv || rgbToHsv(s.r, s.g, s.b);
-    const aPct = Math.round((s.a * 100));
+    hsv = lastHsv || rgbToHsv(s.r, s.g, s.b);
+    aPct = Math.round((s.a * 100));
     const c0 = $("rgba-c0");
     const c1 = $("rgba-c1");
     const c2 = $("rgba-c2");
@@ -1743,7 +1825,7 @@ function refreshRgbaUI(skipTag) {
       c = hsvToRgb(h2, s2, v2);
       return `rgb(${c.r}, ${c.g}, ${c.b})`;
     }
-    const at = fn_h2;
+    at = fn_h2;
     rS.style.background = "linear-gradient(90deg, hsl(0,100%,50%), hsl(60,100%,50%), hsl(120,100%,50%), hsl(180,100%,50%), hsl(240,100%,50%), hsl(300,100%,50%), hsl(360,100%,50%))";
     gS.style.background = `linear-gradient(90deg, ${at(hsv.h, 0, hsv.v)}, ${at(hsv.h, 100, hsv.v)})`;
     bS.style.background = `linear-gradient(90deg, ${at(hsv.h, hsv.s, 0)}, ${at(hsv.h, hsv.s, 100)})`;
@@ -1823,14 +1905,14 @@ function applyRgbaState() {
   updatePickerDots();
 }
 function onRgbaSliderInput() {
-  let aPct;
+  let aPct, h, sv, vv, rgb;
   aPct = parseInt(document.getElementById("rgba-a").value, 10);
   if (pickerMode === "hsva") {
-    const h = parseInt(document.getElementById("rgba-r").value, 10);
-    const sv = parseInt(document.getElementById("rgba-g").value, 10);
-    const vv = parseInt(document.getElementById("rgba-b").value, 10);
+    h = parseInt(document.getElementById("rgba-r").value, 10);
+    sv = parseInt(document.getElementById("rgba-g").value, 10);
+    vv = parseInt(document.getElementById("rgba-b").value, 10);
     lastHsv = {h: h, s: sv, v: vv};
-    const rgb = hsvToRgb(h, sv, vv);
+    rgb = hsvToRgb(h, sv, vv);
     rgbaState = {r: rgb.r, g: rgb.g, b: rgb.b, a: (Math.round(aPct) / 100)};
   } else {
     rgbaState = {r: parseInt(document.getElementById("rgba-r").value, 10), g: parseInt(document.getElementById("rgba-g").value, 10), b: parseInt(document.getElementById("rgba-b").value, 10), a: (Math.round(aPct) / 100)};
@@ -2235,7 +2317,7 @@ function renderPresentationSlide() {
   stage.style.background = currentSlide.background;
   stage.innerHTML = "";
   function each_el_3(el) {
-    let div;
+    let div, svgContainer, chipR, pStroke;
     div = document.createElement("div");
     div.className = "slide-element";
     div.style.top = el.top + "px";
@@ -2251,14 +2333,14 @@ function renderPresentationSlide() {
     div.style.color = el.color || "#ffffff";
     div.style.border = "none";
     if (el.type === "shape") {
-      const svgContainer = document.createElement("div");
+      svgContainer = document.createElement("div");
       svgContainer.className = "slide-svg-container";
       if (el.shapeType === "chip") {
         svgContainer.classList.add("chip-glass");
-        const chipR = cornerRadiiFor(el);
+        chipR = cornerRadiiFor(el);
         svgContainer.style.borderRadius = ((chipR.rx + "% / ") + chipR.ry) + "%";
       }
-      const pStroke = computeStrokeFor(el);
+      pStroke = computeStrokeFor(el);
       svgContainer.innerHTML = getSvgShapeMarkup(el.shapeType, (el.fillColor || "#38bdf8"), pStroke.css, pStroke.width, cornerRadiiFor(el), computeInnerFor(el));
       applyBgBlur(svgContainer, el);
       div.appendChild(svgContainer);
@@ -2284,10 +2366,19 @@ function prevSlide() {
   }
 }
 window.Amber = window.Amber || {};
-window.Amber.getSlides = () => slides;
-window.Amber.getActiveSlideIndex = () => activeSlideIndex;
-window.Amber.applyBackground = (bg) => changeBackground(bg);
-function fn_slide_80dm(slide) {
+function get_slides_80dm() {
+  return slides;
+}
+window.Amber.getSlides = get_slides_80dm;
+function get_active_slide_index_80dm() {
+  return activeSlideIndex;
+}
+window.Amber.getActiveSlideIndex = get_active_slide_index_80dm;
+function apply_background_80dm(bg) {
+  return changeBackground(bg);
+}
+window.Amber.applyBackground = apply_background_80dm;
+function insert_slide_80dm(slide) {
   let copy;
   saveState();
   copy = JSON.parse(JSON.stringify(slide));
@@ -2303,19 +2394,19 @@ function fn_slide_80dm(slide) {
   renderThumbnails();
   renderActiveSlide();
 }
-window.Amber.insertSlide = fn_slide_80dm;
-function fn_shapetype_80dm(shapeType, def_) {
+window.Amber.insertSlide = insert_slide_80dm;
+function add_shape_type_80dm(shapeType, def_) {
   if ((typeof addShape) === "function") {
     addShape(shapeType);
   }
 }
-window.Amber.addShapeType = fn_shapetype_80dm;
-function fn_80dm_2() {
+window.Amber.addShapeType = add_shape_type_80dm;
+function refresh_80dm() {
   renderThumbnails();
   renderActiveSlide();
 }
-window.Amber.refresh = fn_80dm_2;
-function fn_i_80dm(i) {
+window.Amber.refresh = refresh_80dm;
+function go_to_slide_80dm(i) {
   if ((i < 0) || (i >= slides.length)) {
     return;
   }
@@ -2325,6 +2416,9 @@ function fn_i_80dm(i) {
   renderThumbnails();
   renderActiveSlide();
 }
-window.Amber.goToSlide = fn_i_80dm;
-window.Amber.saveNow = () => amberSaveNow();
+window.Amber.goToSlide = go_to_slide_80dm;
+function save_now_80dm() {
+  return amberSaveNow();
+}
+window.Amber.saveNow = save_now_80dm;
 amberRestoreDeck();

@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Writeout More! A batch of everyday writing tools:
 # Symbols          a picker for arrows, math, Greek, currency, punctuation and shapes (click to insert)
@@ -12,7 +12,6 @@
 # (off until you turn it on in Review, and it never touches code)
 # Loaded after writeout-plus.js!
 # =====================================================================
-use strict
 ed = document.getElementById("wysiwyg-canvas")
 if not ed:
     return
@@ -37,18 +36,18 @@ def save():
         pass
 def dialog(title, body, buttons, opts):
     return OS.dialog(title, body, buttons, opts) if OS else Promise.resolve(None)
-def fn_k(k, d):
+def get_2(k, d):
     try:
-        const v = localStorage.getItem(k)
+        v = localStorage.getItem(k)
         return d if v is null else JSON.parse(v)
     except Exception as e:
         return d
-def fn_k_2(k, v):
+def set_2(k, v):
     try:
         localStorage.setItem(k, JSON.stringify(v))
     except Exception as e:
         pass
-store = {"get": fn_k, "set": fn_k_2}
+store = {"get": get_2, "set": set_2}
 # ---------- the caret, remembered while a dialog has focus ----------
 saved = None
 def remember():
@@ -67,11 +66,11 @@ def restore():
 def insertHTML(html):
     restore()
     if not document.queryCommandSupported or not document.execCommand("insertHTML", False, html):
-        const s = window.getSelection()
+        s = window.getSelection()
         if s.rangeCount:
-            const r = s.getRangeAt(0)
+            r = s.getRangeAt(0)
             r.deleteContents()
-            const t = document.createElement("template")
+            t = document.createElement("template")
             t.innerHTML = html
             r.insertNode(t.content)
     save()
@@ -123,17 +122,17 @@ def quickPartsMenu():
     remember()
     items = [{"label": "Save selection as a Quick Part...", "icon": "plus", "run": saveQuickPart}]
     def each_p(p):
-        def fn():
+        def run_2():
             insertHTML(p.html)
             toast("Quick Part added!")
-        items.push({"label": p.name, "icon": "notes", "run": fn})
+        items.push({"label": p.name, "icon": "notes", "run": run_2})
     parts().forEach(each_p)
     if parts().length:
         items.push({"label": "Delete a Quick Part...", "icon": "trash", "run": deleteQuickPart})
     else:
-        def fn_2():
+        def run_3():
             pass
-        items.push({"label": "Nothing saved yet! Select some text and save it", "icon": "info", "run": fn_2})
+        items.push({"label": "Nothing saved yet! Select some text and save it", "icon": "info", "run": run_3})
     return items
 async def saveQuickPart():
     r = remember()
@@ -160,9 +159,9 @@ async def deleteQuickPart():
     def map_p(p, i):
         return "<option value=\"" + i + "\">" + esc(p.name) + "</option>"
     wrap.innerHTML = "<label class=\"os-field\"><span>Quick Part</span><select class=\"os-dlg-input\">" + a.map(map_p).join("") + "</select></label>"
-    def fn_b(b):
+    def value_2(b):
         return b.querySelector("select").value
-    v = await dialog("Delete a Quick Part", wrap, [{"label": "Cancel", "value": None}, {"label": "Delete", "danger": True, "primary": True, "value": fn_b}])
+    v = await dialog("Delete a Quick Part", wrap, [{"label": "Cancel", "value": None}, {"label": "Delete", "danger": True, "primary": True, "value": value_2}])
     if v is null:
         return
     a.splice(Number(v), 1)
@@ -173,12 +172,12 @@ WORDS = "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod t
 def lorem(paras):
     i = 0
     out = []
-    cfor let p = 0; p < paras; p += 1:
-        const sents = []
+    for p in range(paras):
+        sents = []
         cfor let s = 0; s < 4 + p % 3; s += 1:
-            const n = 8 + (p * 5 + s * 3) % 9
-            const w = []
-            cfor let k = 0; k < n; k += 1:
+            n = 8 + (p * 5 + s * 3) % 9
+            w = []
+            for k in range(n):
                 w.push(WORDS[(i++) % WORDS.length])
             w[0] = w[0].charAt(0).toUpperCase() + w[0].slice(1)
             sents.push(w.join(" ") + ".")
@@ -187,9 +186,9 @@ def lorem(paras):
 def loremMenu():
     remember()
     def map_n(n):
-        def fn_3():
+        def run_4():
             insertHTML(lorem(n))
-        return {"label": n + (" paragraph" if n == 1 else " paragraphs") + " of Lorem Ipsum", "icon": "lines", "run": fn_3}
+        return {"label": n + (" paragraph" if n == 1 else " paragraphs") + " of Lorem Ipsum", "icon": "lines", "run": run_4}
     return [1, 3, 5].map(map_n)
 # ---------- captions and the table of figures ----------
 KINDS = ["Figure", "Table", "Equation", "Chart"]
@@ -207,22 +206,22 @@ async def caption(kind):
     r = remember()
     target = blockOf(r.startContainer) if r else None
     if r and r.startContainer.nodeType == 1:
-        const c = r.startContainer.childNodes[r.startOffset]
+        c = r.startContainer.childNodes[r.startOffset]
         if c and regex(r"^(IMG|TABLE|FIGURE)$", "").test(c.tagName):
             target = c
     wrap = document.createElement("div")
     wrap.innerHTML = "<label class=\"os-field\"><span>" + kind + " caption</span><input class=\"os-dlg-input\" spellcheck=\"false\" placeholder=\"What the " + kind.toLowerCase() + " shows\"></label>"
-    def fn_b_2(b):
+    def value_3(b):
         return b.querySelector("input").value.trim()
-    text = await dialog("Insert Caption", wrap, [{"label": "Cancel", "value": None}, {"label": "Add Caption", "primary": True, "value": fn_b_2}])
+    text = await dialog("Insert Caption", wrap, [{"label": "Cancel", "value": None}, {"label": "Add Caption", "primary": True, "value": value_3}])
     if text is null:
         return
     id = "wo-cap-" + rid()
     html = "<p class=\"wo-caption\" id=\"" + id + "\" data-kind=\"" + kind + "\" style=\"" + capStyle + "\"><b class=\"wo-cap-n\">" + kind + "</b>" + (": <span class=\"wo-cap-t\">" + esc(text) + "</span>" if text else "<span class=\"wo-cap-t\"></span>") + "</p>"
     if target and target != ed:
-        const t = document.createElement("template")
+        t = document.createElement("template")
         t.innerHTML = html
-        const top = target.closest("table, figure") or target
+        top = target.closest("table, figure") or target
         top.parentNode.insertBefore(t.content, top.nextSibling)
     else:
         insertHTML(html)
@@ -232,9 +231,9 @@ async def caption(kind):
 def captionMenu():
     remember()
     def map_k(k):
-        def fn_4():
+        def run_5():
             caption(k)
-        return {"label": k + " caption...", "icon": "tag", "run": fn_4}
+        return {"label": k + " caption...", "icon": "tag", "run": run_5}
     return KINDS.map(map_k)
 def tofHTML(kind):
     def call_fn_p_2(p):
@@ -250,11 +249,11 @@ def tofHTML(kind):
 def tofMenu():
     remember()
     def map_k_2(k):
-        def fn_5():
+        def run_6():
             insertHTML("<div class=\"wo-tof\" data-kind=\"" + k + "\"><p><b>" + k + "s</b></p>" + tofHTML(k) + "</div><p><br></p>")
-        return {"label": "Table of " + k + "s", "icon": "lines", "run": fn_5}
+        return {"label": "Table of " + k + "s", "icon": "lines", "run": run_6}
     items = ["Figure", "Table"].map(map_k_2)
-    def fn_6():
+    def run_7():
         renumber()
         def call_fn_d(d):
             k = d.dataset.kind or "Figure"
@@ -262,7 +261,7 @@ def tofMenu():
         [].forEach.call(ed.querySelectorAll(".wo-tof"), call_fn_d)
         save()
         toast("Updated!")
-    items.push({"label": "Update Tables of Figures", "icon": "reset", "run": fn_6})
+    items.push({"label": "Update Tables of Figures", "icon": "reset", "run": run_7})
     return items
 # ---------- sort lines ----------
 def sortLines(desc):
@@ -279,7 +278,7 @@ def sortLines(desc):
         return l if l and l != ed and ed.contains(l) else None
     def edge(c, o, end):
         if c.nodeType == 1 and c.childNodes.length:
-            const k = c.childNodes[Math.max(0, Math.min(c.childNodes.length - 1, o - 1 if end else o))]
+            k = c.childNodes[Math.max(0, Math.min(c.childNodes.length - 1, o - 1 if end else o))]
             return k or c
         return c
     a = lineOf(edge(r.startContainer, r.startOffset, False))
@@ -327,12 +326,12 @@ def on_input(e):
     # (the canvas itself is read-only glue under the Block Editor)
     before = node.data.slice(0, off - 1)
     cfor let i = 0; i < FIXES.length; i += 1:
-        const m = FIXES[i][0].exec(before)
+        m = FIXES[i][0].exec(before)
         if not m:
             continue
-        const fixed = before.replace(FIXES[i][0], FIXES[i][1])
+        fixed = before.replace(FIXES[i][0], FIXES[i][1])
         node.data = fixed + node.data.slice(off - 1)
-        const r = document.createRange()
+        r = document.createRange()
         r.setStart(node, fixed.length + 1)
         r.collapse(True)
         s.removeAllRanges()
@@ -353,7 +352,7 @@ def script(kind):
 # Inline marks (small caps, dots, dim, code, tooltip underline) work on a selection AND at the caret: with nothing selected, the mark opens
 # empty (holding one zero-width character) and the next words you type go inside it; pressing the button again steps out of it
 ZW = "​"
-ours = new WeakSet()
+ours = WeakSet()
 def inMark(sel, n):
     el = n and (n.parentElement if n.nodeType == 3 else n)
     hit = el.closest(sel) if el and el.closest else None
@@ -373,7 +372,7 @@ def toggleMark(sel, make):
     if on:
         if r.collapsed:
             # step out of it
-            const tail = document.createTextNode(ZW)
+            tail = document.createTextNode(ZW)
             ours.add(tail)
             on.parentNode.insertBefore(tail, on.nextSibling)
             const nr = document.createRange()
@@ -383,10 +382,10 @@ def toggleMark(sel, make):
             s.addRange(nr)
         else:
             # take it off
-            const frag = document.createDocumentFragment()
+            frag = document.createDocumentFragment()
             while on.firstChild:
                 frag.appendChild(on.firstChild)
-            const last = frag.lastChild
+            last = frag.lastChild
             on.replaceWith(frag)
             if last:
                 const rr = document.createRange()
@@ -397,7 +396,7 @@ def toggleMark(sel, make):
         return True
     el = make()
     if r.collapsed:
-        const z = document.createTextNode(ZW)
+        z = document.createTextNode(ZW)
         ours.add(z)
         el.appendChild(z)
         r.insertNode(el)
@@ -452,15 +451,15 @@ def emphasis(kind):
         return span
     toggleMark("." + def_.cls, toggle_mark_fn)
 # ---------- underline, wavy underline and strikethrough, each with its own color ([R]__text__  ~_wavy_~  -_strike_-) ----------
-def fn_7():
+def make_2():
     return document.createElement("u")
-def fn_8():
+def make_3():
     e = document.createElement("u")
     e.className = "kd-wavy"
     return e
-def fn_9():
+def make_4():
     return document.createElement("s")
-DECO = {"u": {"sel": "u:not(.kd-wavy)", "make": fn_7}, "w": {"sel": "u.kd-wavy", "make": fn_8}, "s": {"sel": "s, strike, del", "make": fn_9}}
+DECO = {"u": {"sel": "u:not(.kd-wavy)", "make": make_2}, "w": {"sel": "u.kd-wavy", "make": make_3}, "s": {"sel": "s, strike, del", "make": make_4}}
 # toggle false: color the underline/strike the words are already in (or add one; '' takes the color off). toggle true: switch it on or off. Works at the caret too.
 def decorate(kind, color, toggle):
     d = DECO[kind]
@@ -545,13 +544,13 @@ async def tooltipDialog():
     s = window.getSelection()
     if existing and ed.contains(existing):
         if v == "remove":
-            const f = document.createDocumentFragment()
+            f = document.createDocumentFragment()
             while existing.firstChild:
                 f.appendChild(existing.firstChild)
             existing.replaceWith(f)
             save()
             return
-        const fresh = KN.tipSpan(cur)
+        fresh = KN.tipSpan(cur)
         while existing.firstChild:
             fresh.appendChild(existing.firstChild)
         existing.replaceWith(fresh)
@@ -564,10 +563,10 @@ async def tooltipDialog():
     r = s.getRangeAt(0)
     if r.collapsed:
         # no selection: use the word at the caret
-        const n = r.startContainer
+        n = r.startContainer
         if n.nodeType == 3:
-            let a = r.startOffset
-            let b = a
+            a = r.startOffset
+            b = a
             while a > 0 and regex(r"\S", "").test(n.data[a - 1]):
                 a -= 1
             while b < n.data.length and regex(r"\S", "").test(n.data[b]):
@@ -637,14 +636,14 @@ def barBoxes():
     b = blockOf(r.startContainer) if r else None
     box = b.closest("[contenteditable=\"true\"]") or b if b and b.closest else None
     return [box] if box and box != ed else []
-def fn_10():
+def fn():
     if document.getElementById("wo-mm-css"):
         return
     st = document.createElement("style")
     st.id = "wo-mm-css"
     st.textContent = ".os-dlg.mm-dlg{width:min(660px,94vw);max-width:none}"
     document.head.appendChild(st)
-fn_10()
+fn()
 def applyMarks(bar, mark):
     KN = window.KeydownNext
     if not KN or not KN.setBar:
@@ -672,14 +671,14 @@ async def marksDialog():
     st = {"bar": {"on": True, "color": "red", "style": "solid", "look": "flat", "side": "left", "size": "medium"}, "mark": {"on": False, "kind": "star", "color": "red", "look": "gel", "side": "left", "size": "medium", "pos": "top", "text": ""}}
     first = boxes[0]
     if first:
-        const bm = first.querySelector(":scope > .kdx-barmark")
-        const mm = first.querySelector(":scope > .kdx-mkmark")
+        bm = first.querySelector(":scope > .kdx-barmark")
+        mm = first.querySelector(":scope > .kdx-mkmark")
         if bm:
             st.bar = Object.assign({"on": True}, KN.parseBar(String(bm.getAttribute("data-kd-src")).replace(regex(r"^\{bar|\}$", "g"), "")))
         elif mm:
             st.bar.on = False
         if mm:
-            const t = regex(r"^\{mark((?:\s+[#\w-]+)*)(?:\|([^{}\n]*))?\}$", "").exec(String(mm.getAttribute("data-kd-src")))
+            t = regex(r"^\{mark((?:\s+[#\w-]+)*)(?:\|([^{}\n]*))?\}$", "").exec(String(mm.getAttribute("data-kd-src")))
             if t:
                 st.mark = Object.assign({"on": True}, KN.parseMark(t[1], t[2]))
     wrap = document.createElement("div")
@@ -762,6 +761,6 @@ async def marksDialog():
         applyMarks(st.bar if st.bar.on else None, st.mark if st.mark.on else None)
     elif v == "remove":
         applyMarks(None, None)
-def fn_11():
+def auto_correct():
     return acOn
-window.WriteoutMore = {"marksDialog": marksDialog, "applyMarks": applyMarks, "setBar": setBar, "emphasis": emphasis, "emphasisActive": emphasisActive, "chip": chip, "chipInfo": chipInfo, "chipActive": chipActive, "code": code, "codeActive": codeActive, "decorate": decorate, "decorateActive": decorateActive, "tooltipDialog": tooltipDialog, "symbols": symbols, "quickPartsMenu": quickPartsMenu, "saveQuickPart": saveQuickPart, "loremMenu": loremMenu, "lorem": lorem, "captionMenu": captionMenu, "tofMenu": tofMenu, "sortLines": sortLines, "script": script, "autoCorrect": fn_11, "setAutoCorrect": setAutoCorrect, "remember": remember}
+window.WriteoutMore = {"marksDialog": marksDialog, "applyMarks": applyMarks, "setBar": setBar, "emphasis": emphasis, "emphasisActive": emphasisActive, "chip": chip, "chipInfo": chipInfo, "chipActive": chipActive, "code": code, "codeActive": codeActive, "decorate": decorate, "decorateActive": decorateActive, "tooltipDialog": tooltipDialog, "symbols": symbols, "quickPartsMenu": quickPartsMenu, "saveQuickPart": saveQuickPart, "loremMenu": loremMenu, "lorem": lorem, "captionMenu": captionMenu, "tofMenu": tofMenu, "sortLines": sortLines, "script": script, "autoCorrect": auto_correct, "setAutoCorrect": setAutoCorrect, "remember": remember}

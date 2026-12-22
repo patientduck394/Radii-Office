@@ -1,8 +1,7 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pool Volleyball: a top-down rally game for when you need a break. You swim around the bottom half of a pool seen from above, bump the ball over the net,
 # and your pool buddy on the other side bumps it back. The ball has a height (it grows as it rises and its shadow stays on the water), every bump adds to the rally.
 # Move with the mouse or the arrow keys (or WASD), bump with a click, Space or E. Let the ball splash on your side and you lose a float.
-use strict
 W = 960
 H = 540
 POOL = {"x": 160, "y": 26, "w": 640, "h": 488}
@@ -29,8 +28,10 @@ try:
     S.best = +localStorage.getItem("vida_volley_best") or 0
 except Exception as e:
     pass
-rnd = lambda a, b: a + Math.random() * (b - a)
-clamp = lambda v, a, b: Math.max(a, Math.min(b, v))
+def rnd(a, b):
+    return a + Math.random() * (b - a)
+def clamp(v, a, b):
+    return Math.max(a, Math.min(b, v))
 L = POOL.x + 44
 R = POOL.x + POOL.w - 44
 TOP = POOL.y + 40
@@ -39,10 +40,10 @@ def tone(f, d, type, v):
     if muted:
         return
     try:
-        const A = window.AudioContext or window.webkitAudioContext
+        A = window.AudioContext or window.webkitAudioContext
         audio = audio or new A()
-        const o = audio.createOscillator()
-        const g = audio.createGain()
+        o = audio.createOscillator()
+        g = audio.createGain()
         o.type = type or "sine"
         o.frequency.value = f
         g.gain.value = v or 0.07
@@ -67,9 +68,9 @@ def serve():
     S.rally = 0
     say("Ready? Press Space or click to serve", 600)
 def burst(x, y, n, cols, sp):
-    cfor let i = 0; i < n; i += 1:
-        const a = rnd(0, Math.PI * 2)
-        const v = rnd(40, sp or 280)
+    for i in range(n):
+        a = rnd(0, Math.PI * 2)
+        v = rnd(40, sp or 280)
         S.parts.push({"x": x, "y": y, "vx": Math.cos(a) * v, "vy": Math.sin(a) * v * 0.7 - rnd(40, 160), "life": rnd(0.5, 1), "c": cols[i % cols.length], "r": rnd(2.2, 5.5)})
 def say(t, s):
     S.msg = t
@@ -89,7 +90,7 @@ def bumpBall(who):
     else:
         tx = clamp(S.me.x + rnd(-110, 110), L, R)
         ty = clamp(S.me.y + rnd(-90, 70), NETY + 60, BOT)
-        const miss = Math.min(0.34, 0.03 + S.rally * 0.012)
+        miss = Math.min(0.34, 0.03 + S.rally * 0.012)
         if Math.random() < miss:
             tx = clamp(S.me.x + (-1 if Math.random() < 0.5 else 1) * rnd(190, 280), L, R)
     b.vz = vz
@@ -202,7 +203,7 @@ def step(dt):
             b.vy = -Math.abs(b.vy) * 0.7
         # the net is a rope across the middle: low balls hit it and fall back
         if b.z < NET_H and Math.abs(b.y - NETY) < 14 and b.vy != 0:
-            const side = Math.sign(b.vy)
+            side = Math.sign(b.vy)
             b.y = NETY - side * 15
             b.vy = -b.vy * 0.35
             b.vx *= 0.5
@@ -216,25 +217,25 @@ def step(dt):
                 bumpBall("me")
         if S.mode == "play":
             # the buddy runs to where the ball will come down and bumps it back
-            let lx = b.x
-            let ly = b.y
+            lx = b.x
+            ly = b.y
             if b.y < NETY + 30:
-                const a = -0.5 * GZ
-                const bb = b.vz
-                const cc = b.z - 18
-                const disc = bb * bb - 4 * a * cc
+                a = -0.5 * GZ
+                bb = b.vz
+                cc = b.z - 18
+                disc = bb * bb - 4 * a * cc
                 if disc >= 0:
-                    const tt = (-bb - Math.sqrt(disc)) / (2 * a)
+                    tt = (-bb - Math.sqrt(disc)) / (2 * a)
                     if tt > 0:
                         lx = b.x + b.vx * tt
                         ly = b.y + b.vy * tt
-            const gx = clamp(lx, L, R) if b.y < NETY + 40 else (L + R) / 2
-            const gy = clamp(ly, TOP, NETY - 50) if b.y < NETY + 40 else TOP + 80
-            const sp2 = Math.min(500, 300 + S.rally * 9)
-            const ex = gx - ai.x
-            const ey = gy - ai.y
-            const ed = Math.hypot(ex, ey) or 1
-            const es = Math.min(ed, sp2 * dt)
+            gx = clamp(lx, L, R) if b.y < NETY + 40 else (L + R) / 2
+            gy = clamp(ly, TOP, NETY - 50) if b.y < NETY + 40 else TOP + 80
+            sp2 = Math.min(500, 300 + S.rally * 9)
+            ex = gx - ai.x
+            ey = gy - ai.y
+            ed = Math.hypot(ex, ey) or 1
+            es = Math.min(ed, sp2 * dt)
             ai.x += ex / ed * es
             ai.y += ey / ed * es
             if b.vz < 60 and ai.cool <= 0 and b.y < NETY - 6 and Math.hypot(b.x - ai.x, b.y - ai.y) < 64 and b.z < 140:
@@ -253,18 +254,19 @@ def step(dt):
         if p.life <= 0:
             S.parts.splice(i, 1)
 # ---------- drawing (everything is drawn in a 960 x 540 space that is scaled up to the real pixels, so it stays sharp) ----------
-font = lambda w, s: w + " " + s + "px \"Space Grotesk\", Inter, system-ui, sans-serif"
+def font(w, s):
+    return w + " " + s + "px \"Space Grotesk\", Inter, system-ui, sans-serif"
 def deck():
     c.fillStyle = "#ffffff"
     c.fillRect(0, 0, W, H)
     c.strokeStyle = "rgba(6,182,212,.1)"
     c.lineWidth = 1
-    cfor let x = 0; x < W; x += 40:
+    for x in range(0, W, 40):
         c.beginPath()
         c.moveTo(x + .5, 0)
         c.lineTo(x + .5, H)
         c.stroke()
-    cfor let y = 0; y < H; y += 40:
+    for y in range(0, H, 40):
         c.beginPath()
         c.moveTo(0, y + .5)
         c.lineTo(W, y + .5)
@@ -274,7 +276,7 @@ def deck():
         c.beginPath()
         c.ellipse(x + 10, y + 12, r, r * 0.92, 0, 0, 7)
         c.fill()
-        cfor let i = 0; i < 8; i += 1:
+        for i in range(8):
             c.fillStyle = "#ffffff" if i % 2 else "#f97316"
             c.beginPath()
             c.moveTo(x, y)
@@ -289,7 +291,7 @@ def deck():
     c.fillStyle = "#22d3ee"
     c.fillRect(48, 352, 76, 120)
     c.fillStyle = "#ffffff"
-    cfor let i = 0; i < 6; i += 1:
+    for i in range(6):
         c.fillRect(48, 362 + i * 20, 76, 7)
     c.fillStyle = "rgba(15,23,42,.08)"
     c.fillRect(124, 356, 6, 120)
@@ -317,16 +319,16 @@ def pool():
     c.clip()
     c.strokeStyle = "rgba(255,255,255,.2)"
     c.lineWidth = 2
-    cfor let k = 0; k < 9; k += 1:
+    for k in range(9):
         c.beginPath()
         cfor let i = 0; i <= w; i += 14:
             const yy = y + 30 + k * 56 + Math.sin(S.t * 1.3 + i * 0.03 + k * 1.7) * 7
             c.lineTo(x + i, yy) if i else c.moveTo(x + i, yy)
         c.stroke()
     c.fillStyle = "rgba(255,255,255,.1)"
-    cfor let k = 0; k < 26; k += 1:
-        const px = x + k * 97 % w
-        const py = y + k * 61 % h
+    for k in range(26):
+        px = x + k * 97 % w
+        py = y + k * 61 % h
         c.beginPath()
         c.arc(px + Math.sin(S.t + k) * 8, py + Math.cos(S.t * 0.8 + k) * 8, 14 + k % 4 * 6, 0, 7)
         c.fill()
@@ -392,7 +394,7 @@ def swimmer(p, mine):
     c.beginPath()
     c.ellipse(5, 8, 50, 44, 0, 0, 7)
     c.fill()
-    cfor let i = 0; i < 10; i += 1:
+    for i in range(10):
         c.fillStyle = "#ffffff" if i % 2 else "#f97316"
         c.beginPath()
         c.moveTo(0, 0)
@@ -533,9 +535,9 @@ def draw():
     c.fillStyle = "#334155"
     c.font = font(700, 14)
     c.fillText("BEST " + S.best, W - 80, 118)
-    cfor let i = 0; i < LIVES; i += 1:
-        const x = 90 + i * 30
-        const on = i < S.lives
+    for i in range(LIVES):
+        x = 90 + i * 30
+        on = i < S.lives
         c.fillStyle = "#f97316" if on else "rgba(148,163,184,.4)"
         c.beginPath()
         c.arc(x, 112, 10, 0, 7)
@@ -560,11 +562,11 @@ def draw():
         c.fillRect(0, 0, W, H)
         c.textAlign = "left"
         c.font = font(700, 62)
-        const a = "Pool "
-        const b2 = "Volleyball"
-        const wa = c.measureText(a).width
-        const wb = c.measureText(b2).width
-        const x0 = W / 2 - (wa + wb) / 2
+        a = "Pool "
+        b2 = "Volleyball"
+        wa = c.measureText(a).width
+        wb = c.measureText(b2).width
+        x0 = W / 2 - (wa + wb) / 2
         # measured, so the two words never overlap
         c.fillStyle = "#06b6d4"
         c.fillText(a, x0, 190)
@@ -582,9 +584,9 @@ def draw():
         else:
             c.fillText("Keep the volleyball up with your pool buddy. Every bump adds to the rally!", W / 2, 244)
         c.fillText("Swim with the mouse or the arrow keys  ·  Bump with a click, Space or E  ·  Esc closes", W / 2, 278)
-        const bx = W / 2 - 120
-        const by = 318
-        const g = c.createLinearGradient(bx, by, bx + 240, by)
+        bx = W / 2 - 120
+        by = 318
+        g = c.createLinearGradient(bx, by, bx + 240, by)
         g.addColorStop(0, "#f97316")
         g.addColorStop(1, "#ea580c")
         c.fillStyle = g
@@ -605,7 +607,7 @@ def loop(now):
     else:
         S.t += dt
         cfor let i = S.parts.length - 1; i >= 0; i -= 1:
-            const p = S.parts[i]
+            p = S.parts[i]
             p.life -= dt
             p.vy += 500 * dt
             p.x += p.vx * dt
@@ -665,10 +667,10 @@ def open():
     cv = root.querySelector("#vcv")
     c = cv.getContext("2d")
     root.querySelector(".vclose").onclick = close
-    def fn():
+    def onclick_2():
         muted = not muted
         root.querySelector(".vmute").innerHTML = window.Vida.icon("mute" if muted else "vol")
-    root.querySelector(".vmute").onclick = fn
+    root.querySelector(".vmute").onclick = onclick_2
     def on_pointerdown(e):
         if e.target == root:
             close()
@@ -689,7 +691,7 @@ def open():
     document.addEventListener("keyup", onKey, True)
     window.addEventListener("resize", resize)
     if window.ResizeObserver:
-        ro = new ResizeObserver(resize)
+        ro = ResizeObserver(resize)
         ro.observe(cv)
     resize()
     if window.VidaBg:

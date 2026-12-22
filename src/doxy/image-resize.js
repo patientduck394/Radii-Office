@@ -104,7 +104,7 @@
     place();
   }
   function move(e) {
-    let dx, dy, h, w, hh, ratio, wantsW, wantsH, corner, maxW;
+    let dx, dy, h, w, hh, ratio, wantsW, wantsH, corner, sw, sh, s, maxW;
     if (!drag) {
       return;
     }
@@ -127,9 +127,9 @@
     }
     corner = wantsW && wantsH;
     if (corner && (!e.shiftKey)) {
-      const sw = w / drag.w;
-      const sh = hh / drag.hh;
-      const s = (Math.abs((sw - 1)) > Math.abs((sh - 1))) ? sw : sh;
+      sw = w / drag.w;
+      sh = hh / drag.hh;
+      s = (Math.abs((sw - 1)) > Math.abs((sh - 1))) ? sw : sh;
       w = drag.w * s;
       hh = w / ratio;
     } else if (wantsW && (!wantsH)) {
@@ -189,13 +189,14 @@
   }
   document.addEventListener("mousedown", on_mousedown_2);
   function on_keydown(e) {
+    let h;
     if (!img) {
       return;
     }
     if (e.key === "Escape") {
       select(null);
     } else if (((((e.key === "Delete") || (e.key === "Backspace"))) && (!drag)) && (document.activeElement === document.body)) {
-      const h = holderOf(img);
+      h = holderOf(img);
       select(null);
       h.remove();
       ed.dispatchEvent(new InputEvent("input", {bubbles: true, inputType: "deleteContent"}));

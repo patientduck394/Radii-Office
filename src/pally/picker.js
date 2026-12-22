@@ -88,7 +88,7 @@
   }
   PP.parse = parse;
   PP.fmt = fmt;
-  function fn_c(c) {
+  function to_hsva(c) {
     let p, t;
     p = parse(c);
     if (!p) {
@@ -97,26 +97,26 @@
     t = rgbToHsv(p.r, p.g, p.b);
     return [t[0], t[1], t[2], p.a];
   }
-  PP.toHsva = fn_c;
-  function fn_h(h, s, v, a) {
+  PP.toHsva = to_hsva;
+  function from_hsva(h, s, v, a) {
     let r;
     r = hsvToRgb(h, s, v);
     return fmt(r[0], r[1], r[2], a);
   }
-  PP.fromHsva = fn_h;
-  function fn_h_2(h) {
+  PP.fromHsva = from_hsva;
+  function hex_to_rgb(h) {
     let p;
     p = parse(h);
     return p ? [p.r, p.g, p.b] : null;
   }
-  PP.hexToRgb = fn_h_2;
+  PP.hexToRgb = hex_to_rgb;
   PP.CHECK = "repeating-conic-gradient(#c3c7cf 0 25%, #fff 0 50%) 0 0 / 10px 10px";
-  function fn_color(color) {
+  function paint_2(color) {
     let p;
     p = parse(color);
     return (p && (p.a < 0.996)) ? ((((("linear-gradient(" + color) + ",") + color) + "), ") + PP.CHECK) : (color || "#000");
   }
-  PP.paint = fn_color;
+  PP.paint = paint_2;
   RKEY = "pally_recent_colors";
   function recent() {
     try {
@@ -153,7 +153,7 @@
     }
     return e;
   }
-  function fn_box(box, color, on, opts) {
+  function build_2(box, color, on, opts) {
     let useA, p0, hsv, al, cur, root, sv, svh, hue, hueh, alb, alg, alh, row, prev, hex, nums, nb, rgbNow, paint, fire, dragOn, fromText, swatchRow;
     opts = opts || {};
     useA = opts.alpha !== false;
@@ -410,5 +410,5 @@
     swatchRow("Default colors", opts.palette);
     paint();
   }
-  PP.build = fn_box;
+  PP.build = build_2;
 })();

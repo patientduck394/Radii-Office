@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Writeout's Word layout! A ribbon, a File screen, a Navigation pane and
 # real Pages (Word's Print Layout) on top of Writeout's own editor code.
@@ -6,7 +6,6 @@
 # Settings! Loaded after app.js, settings.js and
 # office-shell.js!
 # =====================================================================
-use strict
 if not window.OfficeShell or typeof(canvas) == "undefined" or not canvas:
     return
 OS = window.OfficeShell
@@ -118,14 +117,14 @@ def applyColor(c):
     save()
 def colorMenu():
     def map_c(c):
-        def fn_3():
+        def run_2():
             applyColor(c)
-        return {"color": c, "title": c, "run": fn_3}
-    def fn_4():
+        return {"color": c, "title": c, "run": run_2}
+    def run_3():
         if typeof(fmtResetColor) == "function":
             fmtResetColor("foreColor")
         save()
-    return [{"header": "Font Color"}, {"swatches": COLORS.map(map_c)}, {"sep": True}, {"label": "Automatic (inherit)", "icon": "reset", "run": fn_4}, {"label": "More Colors…", "icon": "palette", "run": moreColors}]
+    return [{"header": "Font Color"}, {"swatches": COLORS.map(map_c)}, {"sep": True}, {"label": "Automatic (inherit)", "icon": "reset", "run": run_3}, {"label": "More Colors…", "icon": "palette", "run": moreColors}]
 def moreColors():
     inp = document.createElement("input")
     inp.type = "color"
@@ -158,12 +157,12 @@ def decoPick(kind, c):
         MORE().decorate(kind, c or "")
 def decoMenu(kind, title):
     def map_c_2(c):
-        def fn_5():
+        def run_4():
             decoPick(kind, c[1])
-        return {"color": c[1], "title": c[0], "run": fn_5}
-    def fn_6():
+        return {"color": c[1], "title": c[0], "run": run_4}
+    def run_5():
         decoPick(kind, None)
-    def fn_7():
+    def run_6():
         inp = document.createElement("input")
         inp.type = "color"
         inp.value = lastDeco[kind] or "#e11d48"
@@ -180,13 +179,13 @@ def decoMenu(kind, title):
             setTimeout(later_3, 400)
         inp.addEventListener("blur", on_blur_2)
         inp.click()
-    return [{"header": title}, {"swatches": INK.map(map_c_2)}, {"sep": True}, {"label": "Automatic (the text color)", "icon": "reset", "run": fn_6}, {"label": "More Colors…", "icon": "palette", "run": fn_7}]
+    return [{"header": title}, {"swatches": INK.map(map_c_2)}, {"sep": True}, {"label": "Automatic (the text color)", "icon": "reset", "run": run_5}, {"label": "More Colors…", "icon": "palette", "run": run_6}]
 def swatchMenu(title, list, applyFn, swCls):
     def map_s(s):
-        def fn_8():
+        def run_7():
             applyFn(s.cls)
             save()
-        return {"cls": swCls + " " + s.cls, "html": "Aa", "title": s.label, "run": fn_8}
+        return {"cls": swCls + " " + s.cls, "html": "Aa", "title": s.label, "run": run_7}
     return [{"header": title}, {"cols": 5, "cls": "wo-sw-grid", "swatches": list.map(map_s)}]
 # ---------- Gel Chips: the Bubble Chip's cousins. An icon grid of the styles; pick one to see its color variants
 # (live previews), pick a color to apply it just like Gel Orbs and Gel Bubbles do! ----------
@@ -206,7 +205,7 @@ def chipsMenu():
         const h = document.createElement("div")
         h.className = "bb-chipmenu-head"
         if back:
-            const b = document.createElement("button")
+            b = document.createElement("button")
             b.type = "button"
             b.className = "bb-chipmenu-back"
             b.textContent = "‹ Styles"
@@ -290,7 +289,7 @@ def setBlock(kind):
         pass
     blk = topBlock()
     if blk:
-        const cls = {"h1": "header-1", "h2": "header-2", "h3": "header-3", "quote": "blockquote-list"}[kind]
+        cls = {"h1": "header-1", "h2": "header-2", "h3": "header-3", "quote": "blockquote-list"}[kind]
         blk.removeAttribute("class")
         if cls:
             blk.className = cls
@@ -343,7 +342,7 @@ def inlineCode():
     save()
 async def paste():
     try:
-        const t = await navigator.clipboard.readText()
+        t = await navigator.clipboard.readText()
         OS.restoreSelection()
         document.execCommand("insertText", False, t)
         save()
@@ -448,11 +447,11 @@ def badgePicker():
             draw()
     wrap.addEventListener("click", on_click_4)
     draw()
-    def fn_9():
+    def value_2():
         if window.WriteoutTemplates:
             window.WriteoutTemplates.insertSource(source() + " ")
         return True
-    OS.dialog("Insert a Badge", wrap, [{"label": "Cancel", "value": False}, {"label": "Insert", "primary": True, "value": fn_9}])
+    OS.dialog("Insert a Badge", wrap, [{"label": "Cancel", "value": False}, {"label": "Insert", "primary": True, "value": value_2}])
 def insertKind(k):
     if typeof(runInsertKind) == "function":
         runInsertKind(k)
@@ -500,22 +499,22 @@ def findDialog(withReplace):
             start = 0
         cfor let pass_ = 0; pass_ < 2; pass_ += 1:
             cfor let i = start if pass_ == 0 else 0; i < nodes.length; i += 1:
-                const v = nodes[i].nodeValue if mc else nodes[i].nodeValue.toLowerCase()
-                const from_ = lastEnd if pass_ == 0 and nodes[i] == lastNode else 0
-                const at = v.indexOf(q if mc else q.toLowerCase(), from_)
+                v = nodes[i].nodeValue if mc else nodes[i].nodeValue.toLowerCase()
+                from_ = lastEnd if pass_ == 0 and nodes[i] == lastNode else 0
+                at = v.indexOf(q if mc else q.toLowerCase(), from_)
                 if at != -1:
                     lastNode = nodes[i]
                     lastEnd = at + q.length
-                    const r = document.createRange()
+                    r = document.createRange()
                     r.setStart(nodes[i], at)
                     r.setEnd(nodes[i], at + q.length)
-                    const s = window.getSelection()
+                    s = window.getSelection()
                     s.removeAllRanges()
                     s.addRange(r)
-                    const rect = r.getBoundingClientRect()
-                    const sc = document.querySelector(".canvas-scrollbox")
+                    rect = r.getBoundingClientRect()
+                    sc = document.querySelector(".canvas-scrollbox")
                     if sc and rect:
-                        const sr = sc.getBoundingClientRect()
+                        sr = sc.getBoundingClientRect()
                         if rect.top < sr.top + 40 or rect.bottom > sr.bottom - 40:
                             sc.scrollTop += rect.top - sr.top - sr.height / 3
                     msg("Found it! Press Find Next for the next one!")
@@ -530,7 +529,7 @@ def findDialog(withReplace):
             msg("Type something to find first!")
             return
         mc = box.querySelector("#wo-find-case").checked
-        re = new RegExp(q.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&"), "g" if mc else "gi")
+        re = RegExp(q.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&"), "g" if mc else "gi")
         count = 0
         def each_n(n):
             v = n.nodeValue
@@ -690,7 +689,7 @@ def pageDims():
     let h = typeof(kdPageHeight) == "function" and kdPageHeight() or 1056
     if not w:
         # KD Document size: Letter-shaped pages, turned for Landscape!
-        const land = typeof(kdPageOrient) != "undefined" and kdPageOrient == "landscape"
+        land = typeof(kdPageOrient) != "undefined" and kdPageOrient == "landscape"
         w = 1056 if land else 816
         h = 816 if land else 1056
     return {"w": w, "h": h}
@@ -777,20 +776,20 @@ def paginate():
     # forceTop: where the line after a page break must start
     kids = ed.children
     cfor let i = 0; i < kids.length; i += 1:
-        const kid = kids[i]
+        kid = kids[i]
         idx += 1
-        const cs = getComputedStyle(kid)
+        cs = getComputedStyle(kid)
         if cs.position == "absolute" or cs.position == "fixed" or cs.display == "none":
             continue
-        const isList = regex(r"^(UL|OL)$", "").test(kid.tagName) and kid.children.length > 1
-        const r = kid.getBoundingClientRect()
-        const t = (r.top - top0) / ratio
-        const b = (r.bottom - top0) / ratio
+        isList = regex(r"^(UL|OL)$", "").test(kid.tagName) and kid.children.length > 1
+        r = kid.getBoundingClientRect()
+        t = (r.top - top0) / ratio
+        b = (r.bottom - top0) / ratio
         const h = b - t
-        const p = Math.max(0, Math.floor(t / P))
-        const cTop = p * P + m.t
-        const cBottom = p * P + H - m.b
-        let target = None
+        p = Math.max(0, Math.floor(t / P))
+        cTop = p * P + m.t
+        cBottom = p * P + H - m.b
+        target = None
         if forceTop is not null:
             if t < forceTop - 0.5:
                 target = forceTop
@@ -807,11 +806,11 @@ def paginate():
             target = cTop
         # tucked into the top margin!
         if target is not null:
-            const push = target - t
-            const prev = kid.previousElementSibling
-            const mt = parseFloat(cs.marginTop) or 0
-            const pmb = parseFloat(getComputedStyle(prev).marginBottom) or 0 if prev else 0
-            const base = Math.max(mt, pmb) if prev else mt
+            push = target - t
+            prev = kid.previousElementSibling
+            mt = parseFloat(cs.marginTop) or 0
+            pmb = parseFloat(getComputedStyle(prev).marginBottom) or 0 if prev else 0
+            base = Math.max(mt, pmb) if prev else mt
             sheet.insertRule("#wysiwyg-canvas > :nth-child(" + idx + ") { margin-top: " + (base + push).toFixed(1) + "px !important; }", sheet.cssRules.length)
             lastBottom = target + h
         else:
@@ -819,18 +818,18 @@ def paginate():
         # a list is placed item by item: only the item that would cross the page edge moves to the next page (the whole list used to jump, leaving a big gap)
         if isList:
             cfor let j = 0; j < kid.children.length; j += 1:
-                const li = kid.children[j]
-                const lcs = getComputedStyle(li)
+                li = kid.children[j]
+                lcs = getComputedStyle(li)
                 if lcs.display == "none":
                     continue
-                const lr = li.getBoundingClientRect()
-                const lt = (lr.top - top0) / ratio
-                const lb = (lr.bottom - top0) / ratio
-                const lh = lb - lt
-                const lp = Math.max(0, Math.floor(lt / P))
-                const lcTop = lp * P + m.t
-                const lcBottom = lp * P + H - m.b
-                let lTarget = None
+                lr = li.getBoundingClientRect()
+                lt = (lr.top - top0) / ratio
+                lb = (lr.bottom - top0) / ratio
+                lh = lb - lt
+                lp = Math.max(0, Math.floor(lt / P))
+                lcTop = lp * P + m.t
+                lcBottom = lp * P + H - m.b
+                lTarget = None
                 if lt > lcBottom - 0.5:
                     lTarget = (lp + 1) * P + m.t
                 elif lb > lcBottom + 0.5 and lh <= H - m.t - m.b:
@@ -838,9 +837,9 @@ def paginate():
                 elif lp > 0 and lt < lcTop - 0.5:
                     lTarget = lcTop
                 if lTarget is not null:
-                    const lprev = li.previousElementSibling
-                    const lmt = parseFloat(lcs.marginTop) or 0
-                    const lpm = parseFloat(getComputedStyle(lprev).marginBottom) or 0 if lprev else parseFloat(getComputedStyle(kid).marginTop) or 0
+                    lprev = li.previousElementSibling
+                    lmt = parseFloat(lcs.marginTop) or 0
+                    lpm = parseFloat(getComputedStyle(lprev).marginBottom) or 0 if lprev else parseFloat(getComputedStyle(kid).marginTop) or 0
                     sheet.insertRule("#wysiwyg-canvas > :nth-child(" + idx + ") > :nth-child(" + (j + 1) + ") { margin-top: " + (Math.max(lmt, lpm) + (lTarget - lt)).toFixed(1) + "px !important; }", sheet.cssRules.length)
                     lastBottom = lTarget + lh
                 else:
@@ -855,12 +854,12 @@ def paginate():
     zoomer.style.setProperty("--wo-total-h", total + "px")
     if sheets.children.length != pageCount or sheets._pitch != P:
         sheets._pitch = P
-        let html = ""
+        html = ""
         cfor let i = 0; i < pageCount; i += 1:
             html += "<div class=\"wo-sheet\" style=\"top:" + i * P + "px\"><span class=\"wo-pnum\">" + (i + 1) + "</span></div>"
         sheets.innerHTML = html
         if sheets._count and pageCount > sheets._count:
-            const last = sheets.lastElementChild
+            last = sheets.lastElementChild
             if last:
                 last.classList.add("wo-sheet-new")
         sheets._count = pageCount
@@ -884,7 +883,7 @@ def pageLabel(fmt, n):
                     n -= r[1]
             [["m", 1000], ["cm", 900], ["d", 500], ["cd", 400], ["c", 100], ["xc", 90], ["l", 50], ["xl", 40], ["x", 10], ["ix", 9], ["v", 5], ["iv", 4], ["i", 1]].forEach(each_r)
     elif base == "alpha" or base == "greek":
-        const L = "abcdefghijklmnopqrstuvwxyz" if base == "alpha" else "αβγδεζηθικλμνξοπρστυφχψω"
+        L = "abcdefghijklmnopqrstuvwxyz" if base == "alpha" else "αβγδεζηθικλμνξοπρστυφχψω"
         if n < 1:
             s = String(n)
         else:
@@ -898,7 +897,7 @@ def pageLabel(fmt, n):
 PAGE_NUMBER_FORMATS = [["none", "No page numbers (front matter)"], ["roman", "Roman numerals (i, ii, iii)"], ["upper-roman", "Roman numerals (I, II, III)"], ["alpha", "Latin letters (a, b, c)"], ["upper-alpha", "Latin letters (A, B, C)"], ["greek", "Greek letters (α, β, γ)"], ["upper-greek", "Greek letters (Α, Β, Γ)"], ["arabic", "Numbers (1, 2, 3), starting again at 1"]]
 def pageNumberMenu():
     def map_f(f):
-        def fn_10():
+        def run_8():
             insertKind("pagenums:" + f[0])
             if f[0] != "none" and not prefs.numbers:
                 prefs.numbers = True
@@ -906,7 +905,7 @@ def pageNumberMenu():
                 applyView()
             paginateSoon()
             OS.toast("Page numbers from this page: " + f[1] + "!")
-        return {"label": f[1], "run": fn_10}
+        return {"label": f[1], "run": run_8}
     return PAGE_NUMBER_FORMATS.map(map_f)
 def applyPageNumbers():
     if not sheets:
@@ -943,9 +942,9 @@ def pageList():
     if pagesOn():
         here = currentPage()
     else:
-        const s = window.getSelection()
+        s = window.getSelection()
         if s and s.rangeCount and ed.contains(s.anchorNode):
-            let top = s.anchorNode
+            top = s.anchorNode
             while top and top.parentNode != ed:
                 top = top.parentNode
             cfor let k = top and top.previousElementSibling; k; k = k.previousElementSibling:
@@ -958,9 +957,9 @@ def pageList():
     list._key = key
     list.innerHTML = ""
     cfor let i = 1; i <= n; i += 1:
-        const row = document.createElement("div")
+        row = document.createElement("div")
         row.className = "tab-row"
-        const b = document.createElement("button")
+        b = document.createElement("button")
         b.type = "button"
         b.className = "outline-item" + (" active" if i == here else "")
         b.textContent = "Page " + i
@@ -999,7 +998,7 @@ def currentPage():
         return 1
     r = s.getRangeAt(0).getBoundingClientRect()
     if not r or not r.height and not r.top:
-        const n = selNode()
+        n = selNode()
         if n:
             r = n.getBoundingClientRect()
     box = ed.getBoundingClientRect()
@@ -1007,14 +1006,14 @@ def currentPage():
     y = (r.top - box.top) / ratio
     return Math.min(pageCount, Math.max(1, Math.floor(y / (pageDims().h + GAP)) + 1))
 # Which page an element is on (Pages view), for the Table of Contents!
-def fn_el(el):
+def page_of(el):
     if not pagesOn() or not el or not el.getBoundingClientRect:
         return 1
     r = el.getBoundingClientRect()
     box = ed.getBoundingClientRect()
     ratio = box.height / (ed.offsetHeight or 1) or 1
     return Math.min(pageCount, Math.max(1, Math.floor((r.top - box.top) / ratio / (pageDims().h + GAP)) + 1))
-window.WriteoutPages = {"pageOf": fn_el}
+window.WriteoutPages = {"pageOf": page_of}
 def PLUS():
     return window.WriteoutPlus or {}
 def MORE():
@@ -1026,11 +1025,11 @@ def setPagesView(on):
     savePrefs()
     applyView()
 # Doxy's site view needs the continuous layout (no paper sheets), it turns it on and later puts the old choice back
-def fn_on(on):
+def set_pages(on):
     setPagesView(on)
-def fn_11():
+def is_pages():
     return not not prefs.pages
-window.DoxyView = {"setPages": fn_on, "isPages": fn_11, "paginate": paginateSoon}
+window.DoxyView = {"setPages": set_pages, "isPages": is_pages, "paginate": paginateSoon}
 def setMargins(k):
     prefs.margins = k
     savePrefs()
@@ -1045,38 +1044,38 @@ def setFocus(on):
 # ---------- Menus for Layout ----------
 def sizeMenu():
     def map_s_2(s):
-        def fn_12():
+        def run_9():
             kdSetPageSize(s.id)
             applyView()
-        return {"label": s.name, "hint": Math.round(s.w / 96 * 100) / 100 + "\" × " + Math.round(s.h / 96 * 100) / 100 + "\"" if s.w else "Letter-shaped pages", "icon": "size", "checked": kdPageSizeId == s.id, "run": fn_12}
+        return {"label": s.name, "hint": Math.round(s.w / 96 * 100) / 100 + "\" × " + Math.round(s.h / 96 * 100) / 100 + "\"" if s.w else "Letter-shaped pages", "icon": "size", "checked": kdPageSizeId == s.id, "run": run_9}
     return (KD_PAGE_SIZES if typeof(KD_PAGE_SIZES) != "undefined" else []).map(map_s_2)
 # Dark Document: the page turns dark (off / on / on with a slight tint of the current theme), with Dark Keydown for the chips and styles
 def darkDocMenu():
-    def fn_13():
+    def run_10():
         kdApplyDarkDoc("off")
-    def fn_14():
+    def run_11():
         kdApplyDarkDoc("on")
-    def fn_15():
+    def run_12():
         kdApplyDarkDoc("tint")
-    return [{"label": "Off", "checked": kdDarkDoc == "off", "run": fn_13}, {"label": "On", "checked": kdDarkDoc == "on", "run": fn_14}, {"label": "On, tinted to the theme", "checked": kdDarkDoc == "tint", "run": fn_15}]
+    return [{"label": "Off", "checked": kdDarkDoc == "off", "run": run_10}, {"label": "On", "checked": kdDarkDoc == "on", "run": run_11}, {"label": "On, tinted to the theme", "checked": kdDarkDoc == "tint", "run": run_12}]
 def orientMenu():
     def map_o(o):
-        def fn_16():
+        def run_13():
             kdSetOrient(o)
             applyView()
-        return {"label": o[0].toUpperCase() + o.slice(1), "icon": "orientation", "checked": kdPageOrient == o, "run": fn_16}
+        return {"label": o[0].toUpperCase() + o.slice(1), "icon": "orientation", "checked": kdPageOrient == o, "run": run_13}
     return ["portrait", "landscape"].map(map_o)
 def marginsMenu():
     def map_k_2(k):
-        def fn_17():
+        def run_14():
             setMargins(k)
-        return {"label": MARGINS[k].label, "hint": MARGINS[k].hint, "icon": "margins", "checked": prefs.margins == k, "run": fn_17}
+        return {"label": MARGINS[k].label, "hint": MARGINS[k].hint, "icon": "margins", "checked": prefs.margins == k, "run": run_14}
     return Object.keys(MARGINS).map(map_k_2)
 def zoomMenu():
     def map_z(z):
-        def fn_18():
+        def run_15():
             setZoom(z / 100)
-        return {"label": z + "%", "checked": Math.round(prefs.zoom * 100) == z, "run": fn_18}
+        return {"label": z + "%", "checked": Math.round(prefs.zoom * 100) == z, "run": run_15}
     return [50, 75, 90, 100, 125, 150, 200].map(map_z).concat([{"sep": True}, {"label": "Page Width", "icon": "web", "run": fitWidth}])
 # ---------- Panes ----------
 def togglePane(group):
@@ -1095,7 +1094,7 @@ def togglePane(group):
     applyView()
 # ---------- File screen ----------
 def greet():
-    const h = new Date().getHours()
+    const h = Date().getHours()
     return "Good morning" if h < 12 else ("Good afternoon" if h < 18 else "Good evening")
 def statsLine():
     s = stats()
@@ -1122,49 +1121,49 @@ DL = [["kd", ".KD document", "Every page, style and setting!", "save"], ["docx",
 def download(fmt):
     if typeof(runDownloadFormat) == "function":
         runDownloadFormat(fmt)
-def fn_b(b):
+def render_2(b):
     b.innerHTML = "<h1>" + greet() + "!</h1>"
     b.appendChild(OS.bsCards([{"label": "Blank document", "hint": "Start fresh!", "preview": "<div class=\"os-card-prev wo-prev-blank\"></div>", "run": newDocument}, {"label": "New page", "hint": "Add a page to this document: the text after it starts on a fresh sheet!", "icon": "newDoc", "run": newPage}, {"label": "Open a .kd file", "hint": "Import a Writeout document!", "icon": "folder", "run": openFile}]))
     # every saved document lives right here on Home (rename, copy, delete, switch), like Bitbook!
     if window.RadiiDocs and RadiiDocs.mount:
         b.insertAdjacentHTML("beforeend", "<h2>Your documents</h2>")
-        const box = document.createElement("div")
+        box = document.createElement("div")
         box.className = "rd-embed"
         b.appendChild(box)
         RadiiDocs.mount(box)
     else:
         b.insertAdjacentHTML("beforeend", "<h2>This document</h2><div class=\"wo-bs-doc\"><img src=\"favicon-96.png\" alt=\"\"><div><b>" + OS.esc((kdActiveTab() or {}).name or "Main") + "</b><span>" + OS.esc(statsLine()) + "</span></div></div>")
-def fn_b_2(b):
+def render_3(b):
     b.innerHTML = "<h1>New</h1>"
     b.appendChild(OS.bsCards([{"label": "Blank document", "hint": "Clears every page!", "preview": "<div class=\"os-card-prev wo-prev-blank\"></div>", "run": newDocument}, {"label": "New page", "hint": "A fresh page after this one, keeping the rest!", "icon": "newDoc", "run": newPage}]))
-def fn_b_3(b):
+def render_4(b):
     b.innerHTML = "<h1>Open</h1>"
     b.appendChild(OS.bsCards([{"label": "Browse…", "hint": "Open a .kd Writeout document!", "icon": "folder", "run": openFile}]))
     b.insertAdjacentHTML("beforeend", "<p class=\"os-note\">Your work also saves automatically in this browser!</p>")
-def fn_b_4(b):
+def render_5(b):
     b.innerHTML = "<h1>Save a Copy</h1>"
     def map_d(d):
-        def fn_19():
+        def run_16():
             download(d[0])
-        return {"label": d[1], "hint": d[2], "icon": d[3], "run": fn_19}
+        return {"label": d[1], "hint": d[2], "icon": d[3], "run": run_16}
     b.appendChild(OS.bsCards(DL.slice(0, 2).map(map_d)))
-def fn_b_5(b):
+def render_6(b):
     b.innerHTML = "<h1>Export</h1>"
     def map_d_2(d):
-        def fn_20():
+        def run_17():
             download(d[0])
-        return {"label": d[1], "hint": d[2], "icon": d[3], "run": fn_20}
+        return {"label": d[1], "hint": d[2], "icon": d[3], "run": run_17}
     b.appendChild(OS.bsCards(DL.map(map_d_2)))
-def fn_21():
+def action_2():
     if typeof(printWriteoutPage) == "function":
         printWriteoutPage()
-def fn_b_6(b):
+def render_7(b):
     s = stats()
     b.innerHTML = "<h1>Info</h1><table class=\"wo-wc big\"><tr><td>Pages</td><td><b>" + pageCount + "</b></td></tr><tr><td>Words</td><td><b>" + s.words.toLocaleString() + "</b></td></tr><tr><td>Characters</td><td><b>" + s.chars.toLocaleString() + "</b></td></tr><tr><td>Paragraphs</td><td><b>" + s.paras + "</b></td></tr><tr><td>Protected</td><td><b>" + ("Yes!" if kdDocPasswordHash else "No") + "</b></td></tr></table>"
-    def fn_22():
+    def run_18():
         togglePane("doc")
-    b.appendChild(OS.bsCards([{"label": "Protect Document", "hint": "Set a password for this document!", "icon": "lock", "run": fn_22}]))
-backstage = [{"id": "home", "label": "Home", "icon": "home", "render": fn_b}, {"id": "new", "label": "New", "icon": "newDoc", "render": fn_b_2}, {"id": "open", "label": "Open", "icon": "folder", "render": fn_b_3}, {"id": "save", "label": "Save a Copy", "icon": "save", "render": fn_b_4}, {"id": "export", "label": "Export", "icon": "export", "render": fn_b_5}, {"id": "print", "label": "Print", "icon": "print", "action": fn_21}, {"id": "info", "label": "Info", "icon": "info", "render": fn_b_6}]
+    b.appendChild(OS.bsCards([{"label": "Protect Document", "hint": "Set a password for this document!", "icon": "lock", "run": run_18}]))
+backstage = [{"id": "home", "label": "Home", "icon": "home", "render": render_2}, {"id": "new", "label": "New", "icon": "newDoc", "render": render_3}, {"id": "open", "label": "Open", "icon": "folder", "render": render_4}, {"id": "save", "label": "Save a Copy", "icon": "save", "render": render_5}, {"id": "export", "label": "Export", "icon": "export", "render": render_6}, {"id": "print", "label": "Print", "icon": "print", "action": action_2}, {"id": "info", "label": "Info", "icon": "info", "render": render_7}]
 def openFile():
     g = document.getElementById("file-loader-gate")
     if g:
@@ -1258,536 +1257,536 @@ hl = FMT_HIGHLIGHT_STYLES if typeof(FMT_HIGHLIGHT_STYLES) != "undefined" else []
 chips = FMT_CHIP_STYLES if typeof(FMT_CHIP_STYLES) != "undefined" else []
 aqua = FMT_AQUA_STYLES if typeof(FMT_AQUA_STYLES) != "undefined" else []
 lastHl = hl[0].cls if hl[0] else ""
-def fn_23():
+def run_19():
     setBlock("p")
-def fn_24():
+def active_2():
     return blockKind() == "p"
-def fn_25():
+def run_20():
     setBlock("h1")
-def fn_26():
+def active_3():
     return blockKind() == "h1"
-def fn_27():
+def run_21():
     setBlock("h2")
-def fn_28():
+def active_4():
     return blockKind() == "h2"
-def fn_29():
+def run_22():
     setBlock("h3")
-def fn_30():
+def active_5():
     return blockKind() == "h3"
-def fn_31():
+def run_23():
     setBlock("quote")
-def fn_32():
+def active_6():
     return blockKind() == "quote"
-def fn_33():
+def run_24():
     setBlock("code")
-def fn_34():
+def active_7():
     return blockKind() == "code"
-styleGallery = [{"label": "Normal", "preview": "<i class=\"wo-gp wo-gp-p\">AaBb</i>", "run": fn_23, "active": fn_24}, {"label": "Heading 1", "preview": "<i class=\"wo-gp wo-gp-h1\">AaBb</i>", "run": fn_25, "active": fn_26}, {"label": "Heading 2", "preview": "<i class=\"wo-gp wo-gp-h2\">AaBb</i>", "run": fn_27, "active": fn_28}, {"label": "Heading 3", "preview": "<i class=\"wo-gp wo-gp-h3\">AaBb</i>", "run": fn_29, "active": fn_30}, {"label": "Quote", "preview": "<i class=\"wo-gp wo-gp-q\">AaBb</i>", "run": fn_31, "active": fn_32}, {"label": "Code", "preview": "<i class=\"wo-gp wo-gp-c\">AaBb</i>", "run": fn_33, "active": fn_34}]
-def fn_35():
+styleGallery = [{"label": "Normal", "preview": "<i class=\"wo-gp wo-gp-p\">AaBb</i>", "run": run_19, "active": active_2}, {"label": "Heading 1", "preview": "<i class=\"wo-gp wo-gp-h1\">AaBb</i>", "run": run_20, "active": active_3}, {"label": "Heading 2", "preview": "<i class=\"wo-gp wo-gp-h2\">AaBb</i>", "run": run_21, "active": active_4}, {"label": "Heading 3", "preview": "<i class=\"wo-gp wo-gp-h3\">AaBb</i>", "run": run_22, "active": active_5}, {"label": "Quote", "preview": "<i class=\"wo-gp wo-gp-q\">AaBb</i>", "run": run_23, "active": active_6}, {"label": "Code", "preview": "<i class=\"wo-gp wo-gp-c\">AaBb</i>", "run": run_24, "active": active_7}]
+def run_25():
     try:
         document.execCommand("cut")
     except Exception as e:
         pass
     save()
-def fn_36():
+def run_26():
     try:
         document.execCommand("copy")
     except Exception as e:
         pass
-def fn_37():
+def run_27():
     if typeof(fmtExitFormattingNow) == "function":
         fmtExitFormattingNow()
     save()
-def fn_38():
+def run_28():
     bumpSize(1)
-def fn_39():
+def run_29():
     bumpSize(-1)
-def fn_v(v):
+def set_2(v):
     if typeof(fmtApplyWeight) == "function":
         fmtApplyWeight(v)
     save()
-def fn_40():
+def run_30():
     fmt("bold")
-def fn_41():
+def checked_2():
     return inTag("b, strong")
-def fn_42():
+def run_31():
     fmt("italic")
-def fn_43():
+def checked_3():
     return inTag("i, em")
-def fn_44():
+def run_32():
     decoRun("u")
-def fn_45():
+def menu_2():
     return decoMenu("u", "Underline Ink")
-def fn_46():
+def bar_2():
     return lastDeco.u
-def fn_47():
+def checked_4():
     return inTag("u:not(.kd-wavy)")
-def fn_48():
+def run_33():
     decoRun("w")
-def fn_49():
+def menu_3():
     return decoMenu("w", "Wavy Underline Ink")
-def fn_50():
+def bar_3():
     return lastDeco.w
-def fn_51():
+def checked_5():
     return inTag("u.kd-wavy")
-def fn_52():
+def run_34():
     decoRun("s")
-def fn_53():
+def menu_4():
     return decoMenu("s", "Strikethrough Ink")
-def fn_54():
+def bar_4():
     return lastDeco.s
-def fn_55():
+def checked_6():
     return inTag("s, strike, del")
-def fn_56():
+def run_35():
     if MORE().code:
         MORE().code()
     else:
         inlineCode()
-def fn_57():
+def checked_7():
     return inTag("code")
-def fn_58():
+def run_36():
     if MORE().emphasis:
         MORE().emphasis("sc")
-def fn_59():
+def checked_8():
     return MORE().emphasisActive("sc") if MORE().emphasisActive else False
-def fn_60():
+def run_37():
     if MORE().script:
         MORE().script("superscript")
-def fn_61():
+def checked_9():
     return inTag("sup")
-def fn_62():
+def run_38():
     if MORE().script:
         MORE().script("subscript")
-def fn_63():
+def checked_10():
     return inTag("sub")
-def fn_64():
+def run_39():
     if MORE().emphasis:
         MORE().emphasis("dots")
-def fn_65():
+def checked_11():
     return MORE().emphasisActive("dots") if MORE().emphasisActive else False
-def fn_66():
+def run_40():
     if MORE().emphasis:
         MORE().emphasis("dim")
-def fn_67():
+def checked_12():
     return MORE().emphasisActive("dim") if MORE().emphasisActive else False
-def fn_68():
+def run_41():
     if MORE().chip:
         MORE().chip()
-def fn_69():
+def menu_5():
     COLS = [["Red", "red"], ["Orange", "orange"], ["Gold", "gold"], ["Yellow", "yellow"], ["Lime", "lime"], ["Green", "green"], ["Turquoise", "turquoise"], ["Teal", "teal"], ["Cyan", "cyan"], ["Blue", "blue"], ["Purple", "purple"], ["Pink", "pink"], ["Slate", "slate"], ["Black", "black"]]
     HEX = {"red": "#ef4444", "orange": "#f97316", "gold": "#ea9f08", "yellow": "#ead708", "lime": "#84cc16", "green": "#10b981", "turquoise": "#30e5cd", "teal": "#06b6d4", "cyan": "#30d3e5", "blue": "#3b82f6", "purple": "#a855f7", "pink": "#ec4899", "slate": "#b4b4b4", "black": "#111111"}
     LOOKS = [["pill", "Pill"], ["soft", "Soft"], ["outline", "Outline"], ["dot", "Status dot"], ["tag", "Price tag"], ["ticket", "Ticket"], ["arrow", "Arrow"], ["ribbon", "Ribbon"], ["stamp", "Stamp"], ["sticker", "Sticker"], ["marker", "Highlighter"], ["neon", "Neon sign"], ["led", "LED display"], ["chamfer", "Cut corners"]]
     cur = MORE().chipInfo() if MORE().chipInfo else {"color": "blue", "look": "pill"}
     def map_c_4(c):
-        def fn_70():
+        def run_42():
             if MORE().chip:
                 MORE().chip({"color": c[1]})
-        return {"color": HEX[c[1]], "title": c[0], "run": fn_70}
+        return {"color": HEX[c[1]], "title": c[0], "run": run_42}
     def map_l(l):
-        def fn_71():
+        def run_43():
             if MORE().chip:
                 MORE().chip({"look": l[0]})
-        return {"label": l[1], "checked": cur.look == l[0], "run": fn_71}
+        return {"label": l[1], "checked": cur.look == l[0], "run": run_43}
     return [{"header": "Chip color"}, {"swatches": COLS.map(map_c_4)}, {"sep": True}, {"header": "Chip look"}].concat(LOOKS.map(map_l))
-def fn_72():
+def checked_13():
     return MORE().chipActive() if MORE().chipActive else False
-def fn_73():
+def menu_6():
     def map_e(e):
-        def fn_74():
+        def run_44():
             if MORE().emphasis:
                 MORE().emphasis(e[0])
-        return {"label": e[1], "checked": MORE().emphasisActive(e[0]) if MORE().emphasisActive else False, "run": fn_74}
+        return {"label": e[1], "checked": MORE().emphasisActive(e[0]) if MORE().emphasisActive else False, "run": run_44}
     return [["caps", "ALL CAPS"], ["wide", "Wide spacing"], ["glow", "Glow"], ["shadow", "Drop shadow"], ["outline", "Outline"], ["rainbow", "Rainbow"], ["redact", "Redacted (point to reveal)"], ["blink", "Blink"], ["flip", "Mirror"]].map(map_e)
-def fn_75():
+def checked_14():
     return inTag("[class*=\"kdx-t-caps\"], .kdx-t-wide, .kdx-t-glow, .kdx-t-shadow, .kdx-t-outline, .kdx-t-rainbow, .kdx-t-redact, .kdx-t-blink, .kdx-t-flip")
-def fn_76():
+def run_45():
     if MORE().tooltipDialog:
         MORE().tooltipDialog()
-def fn_77():
+def checked_15():
     return inTag(".kdx-tipu")
-def fn_78():
+def bar_5():
     return lastColor
-def fn_79():
+def run_46():
     applyColor(lastColor)
-def fn_80():
+def menu_7():
     return swatchMenu("Gel Orbs", chips, fmtApplyChip, "cp-swatch")
-def fn_81():
+def menu_8():
     return swatchMenu("Gel Bubbles", aqua, fmtApplyAqua, "aq-swatch")
-def fn_82():
+def run_47():
     list(False)
-def fn_83():
+def checked_16():
     return inTag("ul")
-def fn_84():
+def run_48():
     list(True)
-def fn_85():
+def checked_17():
     return inTag("ol")
-def fn_86():
+def run_49():
     if typeof(fmtIndentBlocks) == "function":
         fmtIndentBlocks(-1)
-def fn_87():
+def run_50():
     if typeof(fmtIndentBlocks) == "function":
         fmtIndentBlocks(1)
-def fn_88():
+def run_51():
     align("left")
-def fn_89():
+def checked_18():
     return currentAlign() == "left"
-def fn_90():
+def run_52():
     align("center")
-def fn_91():
+def checked_19():
     return currentAlign() == "center"
-def fn_92():
+def run_53():
     align("right")
-def fn_93():
+def checked_20():
     return currentAlign() == "right"
-def fn_94():
+def run_54():
     align("justify")
-def fn_95():
+def checked_21():
     return currentAlign() == "justify"
-def fn_96():
+def run_55():
     setBlock("quote")
-def fn_97():
+def checked_22():
     return blockKind() == "quote"
-def fn_b_7(b):
+def menu_9(b):
     return kdDoc.styleMenu(OS, b, None) if window.kdDoc else None
-def fn_98():
+def run_56():
     if window.kdDoc and kdDoc.recall:
         kdDoc.recall()
-def fn_99():
+def run_57():
     findDialog(False)
-def fn_100():
+def run_58():
     findDialog(True)
-def fn_101():
+def run_59():
     if MORE().marksDialog:
         MORE().marksDialog()
-def fn_102():
+def run_60():
     if MORE().sortLines:
         MORE().sortLines(False)
-def fn_103():
+def run_61():
     if MORE().sortLines:
         MORE().sortLines(True)
-def fn_104():
+def menu_10():
     def map_d_3(d):
-        def fn_105():
+        def run_62():
             insertKind("divider:" + d[0])
             paginateSoon()
-        return {"label": d[1], "icon": "divider", "run": fn_105}
+        return {"label": d[1], "icon": "divider", "run": run_62}
     return KD_DIVIDER_STYLES.map(map_d_3)
-def fn_106():
+def menu_11():
     def map_d_4(d):
-        def fn_107():
+        def run_63():
             insertKind("blank:" + d[0])
             paginateSoon()
-        return {"label": d[1], "icon": "table", "run": fn_107}
+        return {"label": d[1], "icon": "table", "run": run_63}
     return [["box", "Box"], ["dashed", "Dashed box"], ["lines", "Ruled lines"], ["grid", "Grid"], ["dots", "Dot grid"]].map(map_d_4)
-def fn_108():
+def run_64():
     insertKind("table")
-def fn_109():
+def run_65():
     insertKind("image")
-def fn_110():
+def run_66():
     window.openOnlinePictures()
-def fn_111():
+def run_67():
     if window.insertInkpathDrawing:
         window.insertInkpathDrawing()
-def fn_112():
+def run_68():
     if window.insertZoneriderScene:
         window.insertZoneriderScene()
-def fn_113():
-    def fn_114():
+def menu_12():
+    def run_69():
         if window.DocOverlay:
             window.DocOverlay.pickFile()
-    def fn_115():
+    def run_70():
         if window.DocOverlay:
             window.DocOverlay.pickOpenDB()
-    return [{"label": "Picture from your computer...", "icon": "image", "run": fn_114}, {"label": "OpenDB image...", "icon": "search", "run": fn_115}]
-def fn_116():
+    return [{"label": "Picture from your computer...", "icon": "image", "run": run_69}, {"label": "OpenDB image...", "icon": "search", "run": run_70}]
+def run_71():
     insertKind("file")
-def fn_117():
+def run_72():
     if PLUS().bookmark:
         PLUS().bookmark()
-def fn_118():
+def run_73():
     if PLUS().headerFooter:
         PLUS().headerFooter()
-def fn_119():
+def menu_13():
     return PLUS().dropCapMenu() if PLUS().dropCapMenu else []
-def fn_120():
+def run_74():
     if MORE().symbols:
         MORE().symbols()
-def fn_121():
+def menu_14():
     return MORE().quickPartsMenu() if MORE().quickPartsMenu else []
-def fn_122():
+def menu_15():
     return MORE().loremMenu() if MORE().loremMenu else []
-def fn_123():
+def menu_16():
     return MORE().captionMenu() if MORE().captionMenu else []
-def fn_124():
+def menu_17():
     return MORE().tofMenu() if MORE().tofMenu else []
-def fn_125():
+def menu_18():
     B = [["Progress bar", "::progress 70% Launch readiness"], ["Countdown", "::countdown 2027-01-01 New year"], ["Star rating", "::rating 4/5 Great food"], ["Steps", "::steps Setup\n* [x] Install it\n* Set it up\n* Try it out\n::end"], ["Stat tiles", "::stats This month\n| Visitors | 12,040 | +12% |\n| Sales | $4.2k | -3% |\n::end"], ["Foldout", "::fold Click to open\nThe hidden words go here.\n::end"], ["Timeline", "::timeline Our story\n* 2019 - Started\n* 2022 - First hire\n::end"], None, ["Chart", "::chart bar Sales\n| Q1 | 12 |\n| Q2 | 18 |\n| Q3 | 9 |\n::end"], ["Poll", "::poll Favorite color?\n* Blue\n* Green\n* Orange\n::end"], ["Quiz question", "::quiz 2 + 2 = ?\n* 3\n* [x] 4\n* 5\n::end"], ["Timer", "::timer 5:00 Break"], ["Map", "::map 38.72, -9.14 13 Lisbon"], None, ["Contents (TOC)", "::toc 3 Contents"], ["Cover page", "::cover My Report | A subtitle | Your name | 2026"], ["Note box", "::note Good to know\nThe words go here.\n::end"], ["Warning box", "::warning Careful\nThe words go here.\n::end"], ["Columns", "::columns 2\nLeft side.\n|||\nRight side.\n::end"], ["Tabs", "::tabs\n@tab First\nOne.\n@tab Second\nTwo.\n::end"], ["FAQ", "::faq\nQ: A question?\nA: The answer.\n::end"], ["Cards", "::cards 3 Features\n- Fast - It is quick.\n- Small - It is light.\n- Free - It costs nothing.\n::end"], ["Pull quote", "::pullquote Someone wise\nA line worth remembering.\n::end"], ["Numbered figure", "::figure A caption\n![A picture](https://example.com/pic.png)\n::end"], ["Theorem", "::theorem Name\nThe statement.\n::end"], ["Abstract", "::abstract\nA short summary of the work.\n::end"], ["Checklist", "::checklist Packing\n- [ ] Passport\n- [x] Tickets\n::end"], ["Pros and cons", "::proscons Should we?\n+ It is cheap\n- It is slow\n::end"], ["Agenda", "::agenda Meeting\n- 09:00 Welcome (10 min)\n- 09:10 Updates (20 min)\n::end"], ["Glossary", "::glossary Terms\nKeydown: text that formats itself\n::end"], ["References", "::bibliography References\n- Smith, J. (2020). A Book.\n::end"], ["Footnotes list", "::footnotes Notes"], ["Signature lines", "::signatures Alice | Bob"], ["Contact card", "::contact Ada Lovelace\nada@example.com\n+1 555 0100\n::end"], ["Stamp", "::stamp DRAFT red"], ["Word count", "::wordcount"], ["Today's date", "::date"]]
     def map_b(b):
         if not b:
             return {"sep": True}
-        def fn_126():
+        def run_75():
             if window.WriteoutTemplates:
                 window.WriteoutTemplates.insertSource(b[1], {"block": True})
-        return {"label": b[0], "icon": "cube", "run": fn_126}
+        return {"label": b[0], "icon": "cube", "run": run_75}
     return B.map(map_b)
-def fn_127():
+def run_76():
     badgePicker()
-def fn_128():
+def run_77():
     if window.WriteoutTemplates:
         window.WriteoutTemplates.manager()
-def fn_129():
+def menu_19():
     return window.WriteoutTemplates.menu() if window.WriteoutTemplates else []
-def fn_130():
+def run_78():
     if window.kdMathInsert:
         window.kdMathInsert(True)
-def fn_131():
-    def fn_132():
+def menu_20():
+    def run_79():
         window.kdMathInsert(True)
-    def fn_133():
+    def run_80():
         window.kdMathInsert(False)
-    return [{"label": "Equation (centered)", "icon": "sigma", "run": fn_132}, {"label": "Inline math", "icon": "sigma", "run": fn_133}]
-def fn_134():
+    return [{"label": "Equation (centered)", "icon": "sigma", "run": run_79}, {"label": "Inline math", "icon": "sigma", "run": run_80}]
+def run_81():
     if window.KdEmoji:
         window.KdEmoji.insert()
-def fn_135():
+def run_82():
     insertKind("date")
-def fn_136():
+def run_83():
     insertKind("timestamp")
-def fn_137():
+def run_84():
     setBlock("code")
-def fn_138():
+def run_85():
     list(False)
-def fn_139():
+def run_86():
     list(True)
-def fn_140():
+def run_87():
     setPagesView(not prefs.pages)
-def fn_141():
+def checked_23():
     return prefs.pages
-def fn_142():
+def run_88():
     setPreview(not previewing)
-def fn_143():
+def checked_24():
     return previewing
-def fn_144():
+def get_2():
     return prefs.numbers
-def fn_v_2(v):
+def set_3(v):
     prefs.numbers = v
     savePrefs()
     applyView()
-def fn_145():
+def checked_25():
     return kdDarkDoc != "off"
-def fn_146():
+def menu_21():
     return PLUS().watermarkMenu() if PLUS().watermarkMenu else []
-def fn_147():
+def menu_22():
     return PLUS().borderMenu() if PLUS().borderMenu else []
-def fn_148():
+def menu_23():
     return PLUS().lineSpacingMenu() if PLUS().lineSpacingMenu else []
-def fn_149():
+def run_89():
     if typeof(fmtIndentBlocks) == "function":
         fmtIndentBlocks(1)
-def fn_150():
+def run_90():
     if typeof(fmtIndentBlocks) == "function":
         fmtIndentBlocks(-1)
-def fn_151():
+def run_91():
     kdApplyPlainHeaders(not kdPlainHeaders)
-def fn_152():
+def checked_26():
     return not not kdPlainHeaders
-def fn_153():
+def run_92():
     if PRO().insertTOC:
         PRO().insertTOC()
-def fn_154():
+def run_93():
     if PRO().updateTOCs:
         PRO().updateTOCs()
-def fn_155():
+def run_94():
     if PRO().insertFootnote:
         PRO().insertFootnote()
-def fn_156():
+def run_95():
     if PLUS().crossRef:
         PLUS().crossRef()
-def fn_157():
+def run_96():
     if PLUS().updateXrefs:
-        const n = PLUS().updateXrefs()
+        n = PLUS().updateXrefs()
         OS.toast(n + " updated!" if n else "All up to date!")
-def fn_158():
+def menu_24():
     return PLUS().citeMenu() if PLUS().citeMenu else []
-def fn_159():
+def run_97():
     if PLUS().sources:
         PLUS().sources()
-def fn_160():
+def run_98():
     if PLUS().bibliography:
         PLUS().bibliography()
-def fn_161():
+def run_99():
     if PRO().mailMerge:
         PRO().mailMerge()
-def fn_162():
+def menu_25():
     return PRO().fieldMenu() if PRO().fieldMenu else []
-def fn_163():
+def run_100():
     findDialog(True)
-def fn_164():
+def get_3():
     return MORE().autoCorrect() if MORE().autoCorrect else False
-def fn_v_3(v):
+def set_4(v):
     if MORE().setAutoCorrect:
         MORE().setAutoCorrect(v)
-def fn_165():
+def run_101():
     if PLUS().newComment:
         PLUS().newComment()
-def fn_166():
+def get_4():
     return PLUS().commentsOn() if PLUS().commentsOn else False
-def fn_v_4(v):
+def set_5(v):
     if PLUS().showComments:
         PLUS().showComments(v)
-def fn_167():
+def run_102():
     if PLUS().setTracking:
         PLUS().setTracking(not PLUS().tracking())
-def fn_168():
+def checked_27():
     return PLUS().tracking() if PLUS().tracking else False
-def fn_169():
+def run_103():
     if PLUS().acceptAll:
         PLUS().acceptAll()
-def fn_170():
+def run_104():
     if PLUS().rejectAll:
         PLUS().rejectAll()
-def fn_171():
+def run_105():
     if PLUS().nextChange:
         PLUS().nextChange()
-def fn_172():
-    def fn_173():
+def menu_26():
+    def run_106():
         PLUS().showMarkup("all")
-    def fn_174():
+    def run_107():
         PLUS().showMarkup("simple")
-    def fn_175():
+    def run_108():
         PLUS().showMarkup("none")
-    return [{"label": "All Markup", "run": fn_173}, {"label": "Simple (hide deletions)", "run": fn_174}, {"label": "No Markup", "run": fn_175}]
-def fn_176():
+    return [{"label": "All Markup", "run": run_106}, {"label": "Simple (hide deletions)", "run": run_107}, {"label": "No Markup", "run": run_108}]
+def run_109():
     if PLUS().reading and PLUS().reading():
         PLUS().stopRead()
     elif PLUS().readAloud:
         PLUS().readAloud()
-def fn_177():
+def run_110():
     if window.WriteoutAnnotator:
         window.WriteoutAnnotator.toggle()
-def fn_178():
+def checked_28():
     return not not (window.WriteoutAnnotator and window.WriteoutAnnotator.isOn())
-def fn_179():
+def run_111():
     if window.AnnotateInk:
         window.AnnotateInk.start()
     else:
         OS.toast("The Annotate inks did not load!")
-def fn_180():
+def run_112():
     if window.WriteoutAnnotator:
         window.WriteoutAnnotator.list()
-def fn_181():
+def run_113():
     if PRO().readability:
         PRO().readability()
-def fn_182():
+def run_114():
     if PRO().setGoal:
         PRO().setGoal()
-def fn_183():
+def get_5():
     return PRO().longOn() if PRO().longOn else False
-def fn_v_5(v):
+def set_6(v):
     if PRO().setLong:
         PRO().setLong(v)
-def fn_184():
+def run_115():
     if PRO().saveVersion:
         PRO().saveVersion()
-def fn_185():
+def run_116():
     if PRO().history:
         PRO().history()
-def fn_186():
+def run_117():
     togglePane("doc")
-def fn_187():
+def run_118():
     if window.KdModes:
         KdModes.set("visual")
-def fn_188():
+def checked_29():
     return not window.KdModes or KdModes.get() == "visual"
-def fn_189():
+def run_119():
     if window.KdModes:
         KdModes.set("source")
-def fn_190():
+def checked_30():
     return not not window.KdModes and KdModes.get() == "source"
-def fn_191():
+def menu_27():
     def map_t(t):
-        def fn_192():
+        def run_120():
             KdModes.setCodeTheme(t[0])
-        return {"label": t[1], "icon": "codeTheme", "checked": KdModes.codeTheme() == t[0], "run": fn_192}
-    def fn_193():
+        return {"label": t[1], "icon": "codeTheme", "checked": KdModes.codeTheme() == t[0], "run": run_120}
+    def run_121():
         KdModes.setChipColors(not KdModes.chipColors())
-    return KdModes.themes.map(map_t).concat([{"sep": True}, {"label": "Color chips by their own color", "icon": "palette", "checked": KdModes.chipColors(), "run": fn_193}]) if window.KdModes and KdModes.themes else []
-def fn_194():
+    return KdModes.themes.map(map_t).concat([{"sep": True}, {"label": "Color chips by their own color", "icon": "palette", "checked": KdModes.chipColors(), "run": run_121}]) if window.KdModes and KdModes.themes else []
+def run_122():
     setPagesView(True)
-def fn_195():
+def checked_31():
     return prefs.pages
-def fn_196():
+def run_123():
     setPagesView(False)
-def fn_197():
+def checked_32():
     return not prefs.pages
-def fn_198():
+def run_124():
     setFocus(True)
-def fn_199():
+def get_6():
     return prefs.nav
-def fn_v_6(v):
+def set_7(v):
     prefs.nav = v
     savePrefs()
     applyView()
-def fn_200():
+def get_7():
     return not window.WriteoutSettings.ambientHidden() if window.WriteoutSettings else True
-def fn_v_7(v):
+def set_8(v):
     if window.WriteoutSettings:
         window.WriteoutSettings.setAmbientHidden(not v)
-def fn_201():
+def run_125():
     setZoom(1)
-def fn_202():
-    def fn_203():
+def menu_28():
+    def run_126():
         OS.setLayout("office")
-    def fn_204():
+    def run_127():
         OS.setLayout("classic")
-    return [{"label": "Word", "checked": True, "icon": "layout", "run": fn_203}, {"label": "Writeout Classic", "icon": "sparkle", "run": fn_204}]
-def fn_205():
+    return [{"label": "Word", "checked": True, "icon": "layout", "run": run_126}, {"label": "Writeout Classic", "icon": "sparkle", "run": run_127}]
+def run_128():
     if window.WriteoutUtensils:
         window.WriteoutUtensils.toggle()
-def fn_206():
+def checked_33():
     return not not (window.WriteoutUtensils and window.WriteoutUtensils.on())
-def fn_207():
+def run_129():
     if window.WriteoutUtensils:
         window.WriteoutUtensils.make()
-def fn_c(c):
+def custom_2(c):
     if window.WriteoutUtensils:
         window.WriteoutUtensils.buildPicker(c)
-def fn_c_2(c):
+def custom_3(c):
     if window.WriteoutUtensils:
         window.WriteoutUtensils.buildMotion(c)
-def fn_208():
+def run_130():
     if window.DoxySite:
         DoxySite.openSettings()
-def fn_209():
+def run_131():
     if window.DoxySite:
         DoxySite.openNavigation()
-def fn_210():
+def run_132():
     if window.DoxySite and DoxySite.toggleView:
         DoxySite.toggleView()
-def fn_211():
+def checked_34():
     return not not (window.DoxySite and DoxySite.viewOn and DoxySite.viewOn())
-def fn_212():
+def run_133():
     if window.DoxySite and DoxySite.togglePageSource:
         DoxySite.togglePageSource()
-def fn_213():
+def run_134():
     if window.DoxySite:
         DoxySite.preview()
-def fn_214():
+def run_135():
     if window.DoxySite:
         DoxySite.exportZip()
-def fn_215():
+def run_136():
     if window.DoxySite:
         DoxySite.exportSingle()
-def fn_216():
+def run_137():
     if window.DoxySite:
         DoxySite.howTo()
-def fn_217():
+def run_138():
     if typeof(openHelpDeck) == "function":
         openHelpDeck()
-def fn_218():
+def run_139():
     if typeof(openKeydownGuide) == "function":
         openKeydownGuide()
-tabs = [{"id": "home", "label": "Home", "groups": [{"label": "Clipboard", "items": [{"big": True, "icon": "paste", "label": "Paste", "kbd": "⌘V", "run": paste}, {"stack": [{"sm": True, "icon": "cut", "label": "Cut", "kbd": "⌘X", "run": fn_35}, {"sm": True, "icon": "copy", "label": "Copy", "kbd": "⌘C", "run": fn_36}, {"sm": True, "icon": "clearFormat", "label": "Exit Formatting", "title": "Hop out of the current style (⌘⇧E)", "run": fn_37}]}]}, {"label": "Font", "items": [{"rows": [[{"select": True, "title": "Font", "width": 132, "fontPreview": True, "options": FONTS, "get": currentFont, "set": setFont}, {"number": True, "title": "Font Size (px)", "width": 50, "min": 6, "max": 200, "get": currentSize, "set": setSize}, {"icon": "growFont", "title": "Increase Font Size", "run": fn_38}, {"icon": "shrinkFont", "title": "Decrease Font Size", "run": fn_39}, {"select": True, "title": "Font Weight", "width": 92, "options": [["300", "Light"], ["400", "Normal"], ["500", "Medium"], ["600", "Semi Bold"], ["700", "Bold"], ["800", "Extra Bold"], ["900", "Black"]], "get": currentWeight, "set": fn_v}], [{"glyph": "B", "glyphCls": "b", "title": "Bold", "kbd": "⌘B", "run": fn_40, "checked": fn_41}, {"glyph": "I", "glyphCls": "it", "title": "Italic", "kbd": "⌘I", "run": fn_42, "checked": fn_43}, {"glyph": "U", "glyphCls": "u", "title": "Underline (the arrow picks a color: Keydown [R]__text__)", "kbd": "⌘U", "run": fn_44, "menu": fn_45, "bar": fn_46, "checked": fn_47}, {"glyph": "U", "glyphCls": "uw", "title": "Wavy Underline (the arrow picks a color: Keydown ~_text_~ or [R]~_text_~)", "run": fn_48, "menu": fn_49, "bar": fn_50, "checked": fn_51}, {"glyph": "ab", "glyphCls": "s", "title": "Strikethrough (the arrow picks a color: Keydown -_text_- or [R]-_text_-)", "run": fn_52, "menu": fn_53, "bar": fn_54, "checked": fn_55}, {"icon": "code", "title": "Inline Code (works at the caret too)", "run": fn_56, "checked": fn_57}, {"icon": "smallCaps", "title": "Small Caps (Keydown {sc}text{/sc})", "run": fn_58, "checked": fn_59}, {"icon": "superscript", "title": "Superscript", "run": fn_60, "checked": fn_61}, {"icon": "subscript", "title": "Subscript", "run": fn_62, "checked": fn_63}, {"icon": "emphasisDots", "title": "Emphasis Dots (Keydown {dots}text{/dots})", "run": fn_64, "checked": fn_65}, {"icon": "dim", "title": "Dim: half strength, like a terminal (Keydown {dim}text{/dim})", "run": fn_66, "checked": fn_67}, {"icon": "capsule", "title": "Chips: put words in a pill, tag, ticket, arrow, stamp, sticker and more (Keydown {chip red tag}words{/chip})", "run": fn_68, "menu": fn_69, "checked": fn_72}, {"icon": "sparkle", "title": "Text Effects: caps, wide, glow, shadow, outline, rainbow, redact, blink, flip (Keydown {rainbow}text{/rainbow})", "menu": fn_73, "checked": fn_75}, {"icon": "tooltipUnderline", "title": "Tooltip Underline: a colored underline that shows a note when you point at the words (Keydown {tip red dashed|note}words{/tip})", "run": fn_76, "checked": fn_77}, {"sep": True}, {"icon": "fontColor", "title": "Font Color", "bar": fn_78, "run": fn_79, "menu": colorMenu}, {"icon": "orb", "title": "Gel Orbs", "menu": fn_80}, {"icon": "bubble", "title": "Gel Bubbles", "menu": fn_81}, {"icon": "chips", "title": "Gel Chips: the Bubble Chip cousins (pills, flags, tabs, drops, splits, lenses, speech bubbles, logo and Aero chips)", "menu": chipsMenu}]]}]}, {"label": "Paragraph", "items": [{"rows": [[{"icon": "bullets", "title": "Bullets", "run": fn_82, "checked": fn_83}, {"icon": "numbers", "title": "Numbering", "run": fn_84, "checked": fn_85}, {"sep": True}, {"icon": "outdent", "title": "Decrease Indent", "run": fn_86}, {"icon": "indent", "title": "Increase Indent", "run": fn_87}], [{"icon": "aLeft", "title": "Align Left", "run": fn_88, "checked": fn_89}, {"icon": "aCenter", "title": "Center", "run": fn_90, "checked": fn_91}, {"icon": "aRight", "title": "Align Right", "run": fn_92, "checked": fn_93}, {"icon": "aJustify", "title": "Justify", "run": fn_94, "checked": fn_95}, {"sep": True}, {"icon": "quote", "title": "Quote", "run": fn_96, "checked": fn_97}]]}]}, {"label": "Styles", "items": [{"gallery": True, "items": styleGallery, "noIndex": False}, {"big": True, "icon": "sparkle", "label": "Keydown\nStyles", "title": "Every Keydown style, by category: pick one to style the selection!", "menu": fn_b_7}, {"big": True, "icon": "search", "label": "Recall\nKeydown", "title": "Search every Keydown style and its syntax: type #R#, a style name, anything! (Ctrl+J, or Ctrl+Alt+J; Ask Lib is a button inside)", "run": fn_98}]}, {"label": "Editing", "items": [{"stack": [{"sm": True, "icon": "search", "label": "Find", "kbd": "⌘F", "run": fn_99}, {"sm": True, "icon": "reset", "label": "Replace", "run": fn_100}]}]}, {"label": "More", "items": [{"big": True, "icon": "marginMarks", "label": "Margin\nMarks", "title": "Bars, badges and labels in the page margin: change bars in flat, gel, aero, neon, candy or double looks, stars, flags, notes...", "run": fn_101}, {"stack": [{"sm": True, "icon": "arrowUp", "label": "Sort A to Z", "title": "Sort the selected paragraphs or list items!", "run": fn_102}, {"sm": True, "icon": "arrowDown", "label": "Sort Z to A", "title": "Sort the selected paragraphs or list items backwards!", "run": fn_103}]}]}]}, {"id": "insert", "label": "Insert", "groups": [{"label": "Pages", "items": [{"big": True, "icon": "newDoc", "label": "New\nPage", "title": "Add a page to this document (Ctrl/Cmd+Enter): the text after it starts on a fresh sheet!", "run": newPage}, {"stack": [{"sm": True, "icon": "divider", "label": "Divider", "title": "Insert a divider line: pick a style!", "menu": fn_104}, {"sm": True, "cls": "os-dim", "icon": "table", "label": "Blank Space", "title": "Leave empty room to write in, for practice sheets: pick a style!", "menu": fn_106}]}]}, {"label": "Illustrations", "items": [{"big": True, "icon": "table", "label": "Table", "title": "Insert a table, or bring one in from Imbuer!", "run": fn_108}, {"big": True, "icon": "image", "label": "Picture", "run": fn_109}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "search", "label": "OpenDB Images", "title": "Pick a free CC0 picture from OpenDB!", "run": fn_110}, {"sm": True, "cls": "os-dim", "icon": "pen", "label": "Inkpath", "title": "Add an Inkpath drawing (.kv file)!", "run": fn_111}]}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "cube", "label": "3D Scene", "title": "Build a 3D scene in Zonerider and put it here! (Double-click it later to keep editing)", "run": fn_112}, {"sm": True, "cls": "os-dim", "icon": "bringFront", "label": "Image on Top", "title": "Add image on top of document (from your computer or OpenDB)", "menu": fn_113}, {"sm": True, "cls": "os-dim", "icon": "attach", "label": "File", "run": fn_116}]}]}, {"label": "Links", "items": [{"big": True, "icon": "link", "label": "Link", "run": insertLink}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "pages", "label": "Bookmark", "title": "Name a place in the document!", "run": fn_117}]}]}, {"label": "Header & Footer", "items": [{"big": True, "icon": "pages", "label": "Header &\nFooter", "title": "Text and page numbers at the top and bottom of every page!", "run": fn_118}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "font", "label": "Drop Cap", "title": "A big first letter!", "menu": fn_119}]}]}, {"label": "Symbols", "items": [{"big": True, "icon": "symbol", "label": "Symbols", "title": "Arrows, math, Greek, currency and more!", "run": fn_120}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "notes", "label": "Quick Parts", "title": "Save a piece of text and drop it back in whenever you like!", "menu": fn_121}, {"sm": True, "cls": "os-dim", "icon": "lines", "label": "Lorem Ipsum", "title": "Filler paragraphs!", "menu": fn_122}]}]}, {"label": "Captions", "items": [{"big": True, "icon": "tag", "label": "Insert\nCaption", "title": "Figure 1, Table 2... numbered for you!", "menu": fn_123}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "lines", "label": "Table of Figures", "title": "A clickable list of every caption!", "menu": fn_124}]}]}, {"label": "Blocks", "items": [{"big": True, "icon": "cube", "label": "Cards &\nBlocks", "title": "Progress bars, countdowns, ratings, steps, stat tiles, foldouts, timelines, charts, polls, quizzes and more, all written as Keydown text!", "menu": fn_125}]}, {"label": "Badges", "items": [{"big": True, "icon": "tag", "label": "Badge", "title": "A little chip with an icon: pick its words (or none), color, style, corners and icon!", "run": fn_127}]}, {"label": "Templates", "items": [{"big": True, "icon": "templates", "label": "Templates", "title": "Snippets of Keydown you can save and paste: meeting notes, planners, letters and your own!", "run": fn_128, "menu": fn_129}]}, {"label": "Math & Emoji", "items": [{"big": True, "icon": "sigma", "label": "Equation", "title": "Insert LaTeX math! (Or type $x^2$ then Space, or $$...$$ then Space)", "run": fn_130, "menu": fn_131}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "sparkle", "label": "Custom Emoji", "title": "Draw your own emoji or symbol on a square canvas and put it in your text!", "run": fn_134}]}]}, {"label": "Text", "items": [{"stack": [{"sm": True, "cls": "os-dim", "icon": "calendar", "label": "Date", "run": fn_135}, {"sm": True, "cls": "os-dim", "icon": "clock", "label": "Timestamp", "run": fn_136}, {"sm": True, "cls": "os-dim", "icon": "code", "label": "Code Block", "run": fn_137}]}]}, {"label": "Lists", "items": [{"big": True, "icon": "bullets", "label": "Bulleted\nList", "run": fn_138}, {"big": True, "icon": "numbers", "label": "Numbered\nList", "run": fn_139}]}]}, {"id": "layout", "label": "Layout", "groups": [{"label": "Page Setup", "items": [{"big": True, "icon": "margins", "label": "Margins", "menu": marginsMenu}, {"big": True, "icon": "orientation", "label": "Orientation", "menu": orientMenu}, {"big": True, "icon": "size", "label": "Size", "menu": sizeMenu}]}, {"label": "Pages", "items": [{"big": True, "icon": "pages", "label": "Pages\nView", "title": "Show the document as separate pages, like Word's Print Layout!", "run": fn_140, "checked": fn_141}, {"big": True, "icon": "print", "label": "Print\nPreview", "title": "See the pages at the real size they will print: Letter paper, 100%, with every page margin!", "run": fn_142, "checked": fn_143}, {"big": True, "icon": "web", "label": "Color\nPreview", "title": "See the pages in black and white, or as people with color blindness see them!", "menu": colorPreviewMenu}, {"big": True, "icon": "pages", "label": "Page Number\nFormat", "title": "Front matter with no numbers, Roman numerals, letters or Greek letters: the numbers change from the page where you place it!", "menu": pageNumberMenu}, {"stack": [{"check": True, "label": "Page Numbers", "get": fn_144, "set": fn_v_2}]}]}, {"label": "Page Background", "items": [{"big": True, "icon": "palette", "label": "Dark\nDocument", "title": "Turn the page dark (and use Dark Keydown for chips and styles). Choose a slight tint to match the current theme!", "menu": darkDocMenu, "checked": fn_145}, {"big": True, "icon": "background", "label": "Watermark", "menu": fn_146}, {"big": True, "icon": "margins", "label": "Page\nBorder", "menu": fn_147}]}, {"label": "Paragraph", "items": [{"big": True, "icon": "indent", "label": "Line\nSpacing", "menu": fn_148}, {"stack": [{"sm": True, "icon": "indent", "label": "Indent", "run": fn_149}, {"sm": True, "icon": "outdent", "label": "Outdent", "run": fn_150}]}]}, {"label": "Headers", "items": [{"big": True, "icon": "lines", "label": "Plain\nHeaders", "title": "Headers show only a size and a weight: no colors, lines or decoration! Saved in .kd files as {{plainheaders=true}}.", "run": fn_151, "checked": fn_152}]}]}, {"id": "references", "label": "References", "groups": [{"label": "Table of Contents", "items": [{"big": True, "icon": "bullets", "label": "Table of\nContents", "title": "Insert a clickable table of contents built from your headings (with page numbers in Pages view)!", "run": fn_153}, {"stack": [{"sm": True, "icon": "reset", "label": "Update Table", "run": fn_154}]}]}, {"label": "Footnotes", "items": [{"big": True, "icon": "numbers", "label": "Insert\nFootnote", "title": "Add a numbered note at the caret; the note text goes at the end of the document!", "run": fn_155}]}, {"label": "Cross-references", "items": [{"big": True, "icon": "link", "label": "Cross-\nreference", "title": "Link to a heading or bookmark, by its text or page number!", "run": fn_156}, {"stack": [{"sm": True, "icon": "reset", "label": "Update Refs", "run": fn_157}]}]}, {"label": "Citations", "items": [{"big": True, "icon": "notes", "label": "Insert\nCitation", "menu": fn_158}, {"big": True, "icon": "folder", "label": "Sources", "run": fn_159}, {"big": True, "icon": "bullets", "label": "Bibliography", "title": "APA, MLA or Chicago, built from the sources you cited!", "run": fn_160}]}, {"label": "Mail Merge", "items": [{"big": True, "icon": "folder", "label": "Mail\nMerge", "title": "One letter, many copies: fill «fields» from a Mainkey database (.kb), CSV or JSON!", "run": fn_161}, {"big": True, "icon": "attach", "label": "Merge\nField", "menu": fn_162}]}]}, {"id": "review", "label": "Review", "groups": [{"label": "Proofing", "items": [{"big": True, "icon": "numbers", "label": "Word\nCount", "run": wordCount}, {"big": True, "icon": "search", "label": "Find &\nReplace", "run": fn_163}, {"stack": [{"check": True, "label": "AutoCorrect", "get": fn_164, "set": fn_v_3}]}]}, {"label": "Comments", "items": [{"big": True, "icon": "annotate", "label": "New\nComment", "title": "Pin a note to the selected text!", "run": fn_165}, {"stack": [{"check": True, "label": "Show Comments", "get": fn_166, "set": fn_v_4}]}]}, {"label": "Tracking", "items": [{"big": True, "icon": "pen", "label": "Track\nChanges", "title": "Mark every insertion and deletion so you can accept or reject it!", "run": fn_167, "checked": fn_168}, {"stack": [{"sm": True, "icon": "check", "label": "Accept All", "run": fn_169}, {"sm": True, "icon": "x", "label": "Reject All", "run": fn_170}, {"sm": True, "icon": "search", "label": "Next Change", "run": fn_171}]}, {"big": True, "icon": "web", "label": "Markup", "menu": fn_172}]}, {"label": "Speech", "items": [{"big": True, "icon": "play", "label": "Read\nAloud", "title": "Hear your document, sentence by sentence!", "run": fn_176}]}, {"label": "Keydown", "items": [{"big": True, "icon": "code", "label": "Un-\nformat", "title": "Show every Keydown tag as plain text, so formatting mistakes are easy to spot!", "run": unformatDoc}, {"big": True, "icon": "check", "label": "Re-\nformat", "title": "Format the whole page again and check it for tags that could not be formatted!", "run": reformatDoc}]}, {"label": "Annotator", "items": [{"big": True, "icon": "annotate", "label": "Annotator", "title": "A pen tray: pick a pen and a color, then select text to mark it! Notes and a list of every mark too!", "run": fn_177, "checked": fn_178}, {"big": True, "icon": "brush", "label": "Ink\nDrawing", "title": "Draw right on the page with the Annotate inks (Gel, Felt Pen, Highlighter, Neon, Crayon and the Theme Packs) in 13 colors!", "run": fn_179}, {"stack": [{"sm": True, "icon": "bullets", "label": "All Marks", "run": fn_180}]}]}, {"label": "Writing", "items": [{"big": True, "icon": "sparkle", "label": "Readability", "title": "Reading ease, school grade, reading time and your longest sentences!", "run": fn_181}, {"big": True, "icon": "focus", "label": "Word\nGoal", "title": "Set a word goal and watch the progress bar at the bottom!", "run": fn_182}, {"stack": [{"check": True, "label": "Mark Long Sentences", "get": fn_183, "set": fn_v_5}]}]}, {"label": "History", "items": [{"big": True, "icon": "save", "label": "Save\nVersion", "title": "Keep a named copy of this page that you can go back to!", "run": fn_184}, {"big": True, "icon": "clock", "label": "Version\nHistory", "title": "See, preview and restore saved versions!", "run": fn_185}]}, {"label": "Protect", "items": [{"big": True, "icon": "lock", "label": "Protect\nDocument", "title": "Set a password for this document", "run": fn_186}]}]}, {"id": "view", "label": "View", "groups": [{"label": "Editing", "items": [{"big": True, "icon": "pen", "label": "Visual", "title": "Edit the formatted page!", "run": fn_187, "checked": fn_188}, {"big": True, "icon": "code", "label": "Source", "title": "Edit the page as Keydown text! Going back formats all of it!", "run": fn_189, "checked": fn_190}, {"big": True, "icon": "codeTheme", "label": "Code\nTheme", "title": "Colors for Source mode and the Templates window: Monokai, Poolside or Poolside Light! Also: color chips and badges by their own color (off: one color for all)!", "menu": fn_191}]}, {"label": "Views", "items": [{"big": True, "icon": "pages", "label": "Pages", "title": "Print Layout: separate pages!", "run": fn_194, "checked": fn_195}, {"big": True, "icon": "web", "label": "Continuous", "title": "One long page, like Word's Web Layout!", "run": fn_196, "checked": fn_197}, {"big": True, "icon": "focus", "label": "Focus", "title": "Hide everything but the page (Esc to exit)!", "run": fn_198}]}, {"label": "Show", "items": [{"stack": [{"check": True, "label": "Navigation Pane", "get": fn_199, "set": fn_v_6}, {"check": True, "label": "Floating Spheres", "get": fn_200, "set": fn_v_7}]}]}, {"label": "Zoom", "items": [{"big": True, "icon": "zoom", "label": "Zoom", "menu": zoomMenu}, {"big": True, "glyph": "100", "label": "100%", "run": fn_201}, {"big": True, "icon": "web", "label": "Page\nWidth", "run": fitWidth}]}, {"label": "Appearance", "items": [{"big": True, "icon": "layout", "label": "Layout", "title": "Word or Writeout Classic", "menu": fn_202}]}]}, {"id": "utensils", "label": "Utensils", "groups": [{"label": "Highlight", "items": [{"big": True, "icon": "annotate", "label": "Start\nHighlighting", "title": "Turn highlighting on: select words and your highlighter paints its Keydown style on them! Esc stops.", "run": fn_205, "checked": fn_206}, {"big": True, "icon": "plus", "label": "New\nHighlighter", "title": "Make a highlighter: pick a tool and a Keydown style like #C#text# or #:C:text:", "run": fn_207}]}, {"label": "My highlighters", "items": [{"custom": fn_c}]}, {"label": "Motion", "items": [{"custom": fn_c_2}]}]}, {"id": "site", "label": "Site", "groups": [{"label": "Site", "items": [{"big": True, "icon": "layout", "label": "Site\nSettings", "title": "Name, logo, accent color and theme of your documentation site!", "run": fn_208}, {"big": True, "icon": "pages", "label": "Navigation", "title": "Group pages into sidebar sections and hide pages!", "run": fn_209}]}, {"label": "Pages", "items": [{"big": True, "icon": "pages", "label": "New\nPage", "title": "Add a page to the site: a page break starts the next page!", "run": newPage}]}, {"label": "Site view", "items": [{"big": True, "icon": "web", "label": "Site\nView", "title": "Edit the page inside your site: sidebar, search and table of contents around it!", "run": fn_210, "checked": fn_211}, {"big": True, "icon": "code", "label": "Page\nSource", "title": "The Keydown text of just this page!", "run": fn_212}]}, {"label": "Preview", "items": [{"big": True, "icon": "web", "label": "Preview\nSite", "title": "See your site with its sidebar, search and dark mode!", "run": fn_213}]}, {"label": "Publish", "items": [{"big": True, "icon": "download", "label": "Export\nSite (ZIP)", "title": "A ZIP of plain HTML files you can host anywhere!", "run": fn_214}, {"big": True, "icon": "web", "label": "One HTML\nFile", "title": "The whole site in a single HTML file!", "run": fn_215}, {"big": True, "icon": "help", "label": "How to\nPublish", "run": fn_216}]}]}, {"id": "help", "label": "Help", "groups": [{"label": "Help", "items": [{"big": True, "icon": "help", "label": "Help\nDeck", "run": fn_217}, {"big": True, "icon": "notebook", "label": "Keydown\nGuide", "title": "The Keydown article from OpenDB, with search", "run": fn_218}, {"big": True, "icon": "keyboard", "label": "Shortcuts", "run": shortcuts}]}]}]
+tabs = [{"id": "home", "label": "Home", "groups": [{"label": "Clipboard", "items": [{"big": True, "icon": "paste", "label": "Paste", "kbd": "⌘V", "run": paste}, {"stack": [{"sm": True, "icon": "cut", "label": "Cut", "kbd": "⌘X", "run": run_25}, {"sm": True, "icon": "copy", "label": "Copy", "kbd": "⌘C", "run": run_26}, {"sm": True, "icon": "clearFormat", "label": "Exit Formatting", "title": "Hop out of the current style (⌘⇧E)", "run": run_27}]}]}, {"label": "Font", "items": [{"rows": [[{"select": True, "title": "Font", "width": 132, "fontPreview": True, "options": FONTS, "get": currentFont, "set": setFont}, {"number": True, "title": "Font Size (px)", "width": 50, "min": 6, "max": 200, "get": currentSize, "set": setSize}, {"icon": "growFont", "title": "Increase Font Size", "run": run_28}, {"icon": "shrinkFont", "title": "Decrease Font Size", "run": run_29}, {"select": True, "title": "Font Weight", "width": 92, "options": [["300", "Light"], ["400", "Normal"], ["500", "Medium"], ["600", "Semi Bold"], ["700", "Bold"], ["800", "Extra Bold"], ["900", "Black"]], "get": currentWeight, "set": set_2}], [{"glyph": "B", "glyphCls": "b", "title": "Bold", "kbd": "⌘B", "run": run_30, "checked": checked_2}, {"glyph": "I", "glyphCls": "it", "title": "Italic", "kbd": "⌘I", "run": run_31, "checked": checked_3}, {"glyph": "U", "glyphCls": "u", "title": "Underline (the arrow picks a color: Keydown [R]__text__)", "kbd": "⌘U", "run": run_32, "menu": menu_2, "bar": bar_2, "checked": checked_4}, {"glyph": "U", "glyphCls": "uw", "title": "Wavy Underline (the arrow picks a color: Keydown ~_text_~ or [R]~_text_~)", "run": run_33, "menu": menu_3, "bar": bar_3, "checked": checked_5}, {"glyph": "ab", "glyphCls": "s", "title": "Strikethrough (the arrow picks a color: Keydown -_text_- or [R]-_text_-)", "run": run_34, "menu": menu_4, "bar": bar_4, "checked": checked_6}, {"icon": "code", "title": "Inline Code (works at the caret too)", "run": run_35, "checked": checked_7}, {"icon": "smallCaps", "title": "Small Caps (Keydown {sc}text{/sc})", "run": run_36, "checked": checked_8}, {"icon": "superscript", "title": "Superscript", "run": run_37, "checked": checked_9}, {"icon": "subscript", "title": "Subscript", "run": run_38, "checked": checked_10}, {"icon": "emphasisDots", "title": "Emphasis Dots (Keydown {dots}text{/dots})", "run": run_39, "checked": checked_11}, {"icon": "dim", "title": "Dim: half strength, like a terminal (Keydown {dim}text{/dim})", "run": run_40, "checked": checked_12}, {"icon": "capsule", "title": "Chips: put words in a pill, tag, ticket, arrow, stamp, sticker and more (Keydown {chip red tag}words{/chip})", "run": run_41, "menu": menu_5, "checked": checked_13}, {"icon": "sparkle", "title": "Text Effects: caps, wide, glow, shadow, outline, rainbow, redact, blink, flip (Keydown {rainbow}text{/rainbow})", "menu": menu_6, "checked": checked_14}, {"icon": "tooltipUnderline", "title": "Tooltip Underline: a colored underline that shows a note when you point at the words (Keydown {tip red dashed|note}words{/tip})", "run": run_45, "checked": checked_15}, {"sep": True}, {"icon": "fontColor", "title": "Font Color", "bar": bar_5, "run": run_46, "menu": colorMenu}, {"icon": "orb", "title": "Gel Orbs", "menu": menu_7}, {"icon": "bubble", "title": "Gel Bubbles", "menu": menu_8}, {"icon": "chips", "title": "Gel Chips: the Bubble Chip cousins (pills, flags, tabs, drops, splits, lenses, speech bubbles, logo and Aero chips)", "menu": chipsMenu}]]}]}, {"label": "Paragraph", "items": [{"rows": [[{"icon": "bullets", "title": "Bullets", "run": run_47, "checked": checked_16}, {"icon": "numbers", "title": "Numbering", "run": run_48, "checked": checked_17}, {"sep": True}, {"icon": "outdent", "title": "Decrease Indent", "run": run_49}, {"icon": "indent", "title": "Increase Indent", "run": run_50}], [{"icon": "aLeft", "title": "Align Left", "run": run_51, "checked": checked_18}, {"icon": "aCenter", "title": "Center", "run": run_52, "checked": checked_19}, {"icon": "aRight", "title": "Align Right", "run": run_53, "checked": checked_20}, {"icon": "aJustify", "title": "Justify", "run": run_54, "checked": checked_21}, {"sep": True}, {"icon": "quote", "title": "Quote", "run": run_55, "checked": checked_22}]]}]}, {"label": "Styles", "items": [{"gallery": True, "items": styleGallery, "noIndex": False}, {"big": True, "icon": "sparkle", "label": "Keydown\nStyles", "title": "Every Keydown style, by category: pick one to style the selection!", "menu": menu_9}, {"big": True, "icon": "search", "label": "Recall\nKeydown", "title": "Search every Keydown style and its syntax: type #R#, a style name, anything! (Ctrl+J, or Ctrl+Alt+J; Ask Lib is a button inside)", "run": run_56}]}, {"label": "Editing", "items": [{"stack": [{"sm": True, "icon": "search", "label": "Find", "kbd": "⌘F", "run": run_57}, {"sm": True, "icon": "reset", "label": "Replace", "run": run_58}]}]}, {"label": "More", "items": [{"big": True, "icon": "marginMarks", "label": "Margin\nMarks", "title": "Bars, badges and labels in the page margin: change bars in flat, gel, aero, neon, candy or double looks, stars, flags, notes...", "run": run_59}, {"stack": [{"sm": True, "icon": "arrowUp", "label": "Sort A to Z", "title": "Sort the selected paragraphs or list items!", "run": run_60}, {"sm": True, "icon": "arrowDown", "label": "Sort Z to A", "title": "Sort the selected paragraphs or list items backwards!", "run": run_61}]}]}]}, {"id": "insert", "label": "Insert", "groups": [{"label": "Pages", "items": [{"big": True, "icon": "newDoc", "label": "New\nPage", "title": "Add a page to this document (Ctrl/Cmd+Enter): the text after it starts on a fresh sheet!", "run": newPage}, {"stack": [{"sm": True, "icon": "divider", "label": "Divider", "title": "Insert a divider line: pick a style!", "menu": menu_10}, {"sm": True, "cls": "os-dim", "icon": "table", "label": "Blank Space", "title": "Leave empty room to write in, for practice sheets: pick a style!", "menu": menu_11}]}]}, {"label": "Illustrations", "items": [{"big": True, "icon": "table", "label": "Table", "title": "Insert a table, or bring one in from Imbuer!", "run": run_64}, {"big": True, "icon": "image", "label": "Picture", "run": run_65}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "search", "label": "OpenDB Images", "title": "Pick a free CC0 picture from OpenDB!", "run": run_66}, {"sm": True, "cls": "os-dim", "icon": "pen", "label": "Inkpath", "title": "Add an Inkpath drawing (.kv file)!", "run": run_67}]}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "cube", "label": "3D Scene", "title": "Build a 3D scene in Zonerider and put it here! (Double-click it later to keep editing)", "run": run_68}, {"sm": True, "cls": "os-dim", "icon": "bringFront", "label": "Image on Top", "title": "Add image on top of document (from your computer or OpenDB)", "menu": menu_12}, {"sm": True, "cls": "os-dim", "icon": "attach", "label": "File", "run": run_71}]}]}, {"label": "Links", "items": [{"big": True, "icon": "link", "label": "Link", "run": insertLink}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "pages", "label": "Bookmark", "title": "Name a place in the document!", "run": run_72}]}]}, {"label": "Header & Footer", "items": [{"big": True, "icon": "pages", "label": "Header &\nFooter", "title": "Text and page numbers at the top and bottom of every page!", "run": run_73}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "font", "label": "Drop Cap", "title": "A big first letter!", "menu": menu_13}]}]}, {"label": "Symbols", "items": [{"big": True, "icon": "symbol", "label": "Symbols", "title": "Arrows, math, Greek, currency and more!", "run": run_74}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "notes", "label": "Quick Parts", "title": "Save a piece of text and drop it back in whenever you like!", "menu": menu_14}, {"sm": True, "cls": "os-dim", "icon": "lines", "label": "Lorem Ipsum", "title": "Filler paragraphs!", "menu": menu_15}]}]}, {"label": "Captions", "items": [{"big": True, "icon": "tag", "label": "Insert\nCaption", "title": "Figure 1, Table 2... numbered for you!", "menu": menu_16}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "lines", "label": "Table of Figures", "title": "A clickable list of every caption!", "menu": menu_17}]}]}, {"label": "Blocks", "items": [{"big": True, "icon": "cube", "label": "Cards &\nBlocks", "title": "Progress bars, countdowns, ratings, steps, stat tiles, foldouts, timelines, charts, polls, quizzes and more, all written as Keydown text!", "menu": menu_18}]}, {"label": "Badges", "items": [{"big": True, "icon": "tag", "label": "Badge", "title": "A little chip with an icon: pick its words (or none), color, style, corners and icon!", "run": run_76}]}, {"label": "Templates", "items": [{"big": True, "icon": "templates", "label": "Templates", "title": "Snippets of Keydown you can save and paste: meeting notes, planners, letters and your own!", "run": run_77, "menu": menu_19}]}, {"label": "Math & Emoji", "items": [{"big": True, "icon": "sigma", "label": "Equation", "title": "Insert LaTeX math! (Or type $x^2$ then Space, or $$...$$ then Space)", "run": run_78, "menu": menu_20}, {"stack": [{"sm": True, "cls": "os-dim", "icon": "sparkle", "label": "Custom Emoji", "title": "Draw your own emoji or symbol on a square canvas and put it in your text!", "run": run_81}]}]}, {"label": "Text", "items": [{"stack": [{"sm": True, "cls": "os-dim", "icon": "calendar", "label": "Date", "run": run_82}, {"sm": True, "cls": "os-dim", "icon": "clock", "label": "Timestamp", "run": run_83}, {"sm": True, "cls": "os-dim", "icon": "code", "label": "Code Block", "run": run_84}]}]}, {"label": "Lists", "items": [{"big": True, "icon": "bullets", "label": "Bulleted\nList", "run": run_85}, {"big": True, "icon": "numbers", "label": "Numbered\nList", "run": run_86}]}]}, {"id": "layout", "label": "Layout", "groups": [{"label": "Page Setup", "items": [{"big": True, "icon": "margins", "label": "Margins", "menu": marginsMenu}, {"big": True, "icon": "orientation", "label": "Orientation", "menu": orientMenu}, {"big": True, "icon": "size", "label": "Size", "menu": sizeMenu}]}, {"label": "Pages", "items": [{"big": True, "icon": "pages", "label": "Pages\nView", "title": "Show the document as separate pages, like Word's Print Layout!", "run": run_87, "checked": checked_23}, {"big": True, "icon": "print", "label": "Print\nPreview", "title": "See the pages at the real size they will print: Letter paper, 100%, with every page margin!", "run": run_88, "checked": checked_24}, {"big": True, "icon": "web", "label": "Color\nPreview", "title": "See the pages in black and white, or as people with color blindness see them!", "menu": colorPreviewMenu}, {"big": True, "icon": "pages", "label": "Page Number\nFormat", "title": "Front matter with no numbers, Roman numerals, letters or Greek letters: the numbers change from the page where you place it!", "menu": pageNumberMenu}, {"stack": [{"check": True, "label": "Page Numbers", "get": get_2, "set": set_3}]}]}, {"label": "Page Background", "items": [{"big": True, "icon": "palette", "label": "Dark\nDocument", "title": "Turn the page dark (and use Dark Keydown for chips and styles). Choose a slight tint to match the current theme!", "menu": darkDocMenu, "checked": checked_25}, {"big": True, "icon": "background", "label": "Watermark", "menu": menu_21}, {"big": True, "icon": "margins", "label": "Page\nBorder", "menu": menu_22}]}, {"label": "Paragraph", "items": [{"big": True, "icon": "indent", "label": "Line\nSpacing", "menu": menu_23}, {"stack": [{"sm": True, "icon": "indent", "label": "Indent", "run": run_89}, {"sm": True, "icon": "outdent", "label": "Outdent", "run": run_90}]}]}, {"label": "Headers", "items": [{"big": True, "icon": "lines", "label": "Plain\nHeaders", "title": "Headers show only a size and a weight: no colors, lines or decoration! Saved in .kd files as {{plainheaders=true}}.", "run": run_91, "checked": checked_26}]}]}, {"id": "references", "label": "References", "groups": [{"label": "Table of Contents", "items": [{"big": True, "icon": "bullets", "label": "Table of\nContents", "title": "Insert a clickable table of contents built from your headings (with page numbers in Pages view)!", "run": run_92}, {"stack": [{"sm": True, "icon": "reset", "label": "Update Table", "run": run_93}]}]}, {"label": "Footnotes", "items": [{"big": True, "icon": "numbers", "label": "Insert\nFootnote", "title": "Add a numbered note at the caret; the note text goes at the end of the document!", "run": run_94}]}, {"label": "Cross-references", "items": [{"big": True, "icon": "link", "label": "Cross-\nreference", "title": "Link to a heading or bookmark, by its text or page number!", "run": run_95}, {"stack": [{"sm": True, "icon": "reset", "label": "Update Refs", "run": run_96}]}]}, {"label": "Citations", "items": [{"big": True, "icon": "notes", "label": "Insert\nCitation", "menu": menu_24}, {"big": True, "icon": "folder", "label": "Sources", "run": run_97}, {"big": True, "icon": "bullets", "label": "Bibliography", "title": "APA, MLA or Chicago, built from the sources you cited!", "run": run_98}]}, {"label": "Mail Merge", "items": [{"big": True, "icon": "folder", "label": "Mail\nMerge", "title": "One letter, many copies: fill «fields» from a Mainkey database (.kb), CSV or JSON!", "run": run_99}, {"big": True, "icon": "attach", "label": "Merge\nField", "menu": menu_25}]}]}, {"id": "review", "label": "Review", "groups": [{"label": "Proofing", "items": [{"big": True, "icon": "numbers", "label": "Word\nCount", "run": wordCount}, {"big": True, "icon": "search", "label": "Find &\nReplace", "run": run_100}, {"stack": [{"check": True, "label": "AutoCorrect", "get": get_3, "set": set_4}]}]}, {"label": "Comments", "items": [{"big": True, "icon": "annotate", "label": "New\nComment", "title": "Pin a note to the selected text!", "run": run_101}, {"stack": [{"check": True, "label": "Show Comments", "get": get_4, "set": set_5}]}]}, {"label": "Tracking", "items": [{"big": True, "icon": "pen", "label": "Track\nChanges", "title": "Mark every insertion and deletion so you can accept or reject it!", "run": run_102, "checked": checked_27}, {"stack": [{"sm": True, "icon": "check", "label": "Accept All", "run": run_103}, {"sm": True, "icon": "x", "label": "Reject All", "run": run_104}, {"sm": True, "icon": "search", "label": "Next Change", "run": run_105}]}, {"big": True, "icon": "web", "label": "Markup", "menu": menu_26}]}, {"label": "Speech", "items": [{"big": True, "icon": "play", "label": "Read\nAloud", "title": "Hear your document, sentence by sentence!", "run": run_109}]}, {"label": "Keydown", "items": [{"big": True, "icon": "code", "label": "Un-\nformat", "title": "Show every Keydown tag as plain text, so formatting mistakes are easy to spot!", "run": unformatDoc}, {"big": True, "icon": "check", "label": "Re-\nformat", "title": "Format the whole page again and check it for tags that could not be formatted!", "run": reformatDoc}]}, {"label": "Annotator", "items": [{"big": True, "icon": "annotate", "label": "Annotator", "title": "A pen tray: pick a pen and a color, then select text to mark it! Notes and a list of every mark too!", "run": run_110, "checked": checked_28}, {"big": True, "icon": "brush", "label": "Ink\nDrawing", "title": "Draw right on the page with the Annotate inks (Gel, Felt Pen, Highlighter, Neon, Crayon and the Theme Packs) in 13 colors!", "run": run_111}, {"stack": [{"sm": True, "icon": "bullets", "label": "All Marks", "run": run_112}]}]}, {"label": "Writing", "items": [{"big": True, "icon": "sparkle", "label": "Readability", "title": "Reading ease, school grade, reading time and your longest sentences!", "run": run_113}, {"big": True, "icon": "focus", "label": "Word\nGoal", "title": "Set a word goal and watch the progress bar at the bottom!", "run": run_114}, {"stack": [{"check": True, "label": "Mark Long Sentences", "get": get_5, "set": set_6}]}]}, {"label": "History", "items": [{"big": True, "icon": "save", "label": "Save\nVersion", "title": "Keep a named copy of this page that you can go back to!", "run": run_115}, {"big": True, "icon": "clock", "label": "Version\nHistory", "title": "See, preview and restore saved versions!", "run": run_116}]}, {"label": "Protect", "items": [{"big": True, "icon": "lock", "label": "Protect\nDocument", "title": "Set a password for this document", "run": run_117}]}]}, {"id": "view", "label": "View", "groups": [{"label": "Editing", "items": [{"big": True, "icon": "pen", "label": "Visual", "title": "Edit the formatted page!", "run": run_118, "checked": checked_29}, {"big": True, "icon": "code", "label": "Source", "title": "Edit the page as Keydown text! Going back formats all of it!", "run": run_119, "checked": checked_30}, {"big": True, "icon": "codeTheme", "label": "Code\nTheme", "title": "Colors for Source mode and the Templates window: Monokai, Poolside or Poolside Light! Also: color chips and badges by their own color (off: one color for all)!", "menu": menu_27}]}, {"label": "Views", "items": [{"big": True, "icon": "pages", "label": "Pages", "title": "Print Layout: separate pages!", "run": run_122, "checked": checked_31}, {"big": True, "icon": "web", "label": "Continuous", "title": "One long page, like Word's Web Layout!", "run": run_123, "checked": checked_32}, {"big": True, "icon": "focus", "label": "Focus", "title": "Hide everything but the page (Esc to exit)!", "run": run_124}]}, {"label": "Show", "items": [{"stack": [{"check": True, "label": "Navigation Pane", "get": get_6, "set": set_7}, {"check": True, "label": "Floating Spheres", "get": get_7, "set": set_8}]}]}, {"label": "Zoom", "items": [{"big": True, "icon": "zoom", "label": "Zoom", "menu": zoomMenu}, {"big": True, "glyph": "100", "label": "100%", "run": run_125}, {"big": True, "icon": "web", "label": "Page\nWidth", "run": fitWidth}]}, {"label": "Appearance", "items": [{"big": True, "icon": "layout", "label": "Layout", "title": "Word or Writeout Classic", "menu": menu_28}]}]}, {"id": "utensils", "label": "Utensils", "groups": [{"label": "Highlight", "items": [{"big": True, "icon": "annotate", "label": "Start\nHighlighting", "title": "Turn highlighting on: select words and your highlighter paints its Keydown style on them! Esc stops.", "run": run_128, "checked": checked_33}, {"big": True, "icon": "plus", "label": "New\nHighlighter", "title": "Make a highlighter: pick a tool and a Keydown style like #C#text# or #:C:text:", "run": run_129}]}, {"label": "My highlighters", "items": [{"custom": custom_2}]}, {"label": "Motion", "items": [{"custom": custom_3}]}]}, {"id": "site", "label": "Site", "groups": [{"label": "Site", "items": [{"big": True, "icon": "layout", "label": "Site\nSettings", "title": "Name, logo, accent color and theme of your documentation site!", "run": run_130}, {"big": True, "icon": "pages", "label": "Navigation", "title": "Group pages into sidebar sections and hide pages!", "run": run_131}]}, {"label": "Pages", "items": [{"big": True, "icon": "pages", "label": "New\nPage", "title": "Add a page to the site: a page break starts the next page!", "run": newPage}]}, {"label": "Site view", "items": [{"big": True, "icon": "web", "label": "Site\nView", "title": "Edit the page inside your site: sidebar, search and table of contents around it!", "run": run_132, "checked": checked_34}, {"big": True, "icon": "code", "label": "Page\nSource", "title": "The Keydown text of just this page!", "run": run_133}]}, {"label": "Preview", "items": [{"big": True, "icon": "web", "label": "Preview\nSite", "title": "See your site with its sidebar, search and dark mode!", "run": run_134}]}, {"label": "Publish", "items": [{"big": True, "icon": "download", "label": "Export\nSite (ZIP)", "title": "A ZIP of plain HTML files you can host anywhere!", "run": run_135}, {"big": True, "icon": "web", "label": "One HTML\nFile", "title": "The whole site in a single HTML file!", "run": run_136}, {"big": True, "icon": "help", "label": "How to\nPublish", "run": run_137}]}]}, {"id": "help", "label": "Help", "groups": [{"label": "Help", "items": [{"big": True, "icon": "help", "label": "Help\nDeck", "run": run_138}, {"big": True, "icon": "notebook", "label": "Keydown\nGuide", "title": "The Keydown article from OpenDB, with search", "run": run_139}, {"big": True, "icon": "keyboard", "label": "Shortcuts", "run": shortcuts}]}]}]
 def shortcuts():
     rows = [["⌘B / ⌘I / ⌘U", "Bold, italic, underline"], ["⌘⇧E", "Exit formatting"], ["⌘K", "Search the ribbon"], ["⌘F", "Find"], ["⌘Z / ⌘⇧Z", "Undo / redo"], ["Esc", "Leave Focus mode, close menus"], ["\\ + Space", "Break out of a style to the right"], ["Double-click a ribbon tab", "Collapse or expand the ribbon"]]
     def map_r(r):
@@ -1813,16 +1812,16 @@ def on_click_7(e):
     OS.sync()
 document.addEventListener("click", on_click_7, True)
 # ---------- Boot ----------
-def fn_219():
+def editor_2():
     return ed
-def fn_220():
+def title_2():
     # the document's title is the name it has in File > Home (rename it there or here), else the open tab's name
     n = RadiiDocs.customName() if window.RadiiDocs and RadiiDocs.customName else ""
     if n:
         return n
     t = kdActiveTab()
     return t.name if t else "Main"
-def fn_name(name):
+def rename_2(name):
     if window.RadiiDocs and RadiiDocs.setName:
         RadiiDocs.setName(name)
         return
@@ -1831,10 +1830,10 @@ def fn_name(name):
         t.name = name.substring(0, 60)
         kdSaveTabs()
         kdRenderTabs()
-def fn_221():
+def run_140():
     download("kd")
     OS.flashSaved("Saved!")
-def fn_222():
+def run_141():
     try:
         if window.kdBlockUndo:
             window.kdBlockUndo()
@@ -1843,7 +1842,7 @@ def fn_222():
     except Exception as e:
         pass
     paginateSoon()
-def fn_223():
+def run_142():
     try:
         if window.kdBlockRedo:
             window.kdBlockRedo()
@@ -1852,69 +1851,69 @@ def fn_223():
     except Exception as e:
         pass
     paginateSoon()
-def fn_224():
+def status_2():
     s = stats()
     goal = PRO().goalStatus() if PRO().goalStatus else ""
     return ["Page <b>" + currentPage() + "</b> of <b>" + pageCount + "</b>"].concat([goal] if goal else []).concat(["<b>" + s.words.toLocaleString() + "</b> word" + ("" if s.words == 1 else "s"), "<b>" + s.chars.toLocaleString() + "</b> characters", OS.esc((kdActiveTab() or {}).name or "")])
-def fn_225():
+def run_143():
     prefs.nav = not prefs.nav
     savePrefs()
     applyView()
-def fn_226():
+def active_8():
     return prefs.nav
-def fn_227():
+def run_144():
     setFocus(True)
-def fn_228():
+def active_9():
     return prefs.focus
-def fn_229():
+def run_145():
     setPagesView(True)
-def fn_230():
+def active_10():
     return prefs.pages
-def fn_231():
+def run_146():
     setPagesView(False)
-def fn_232():
+def active_11():
     return not prefs.pages
-def fn_233():
+def get_8():
     return prefs.zoom
-def fn_q(q):
+def search_extra(q):
     if regex(r"^temp:", "").test(q):
         return window.WriteoutTemplates.searchHits(q.slice(5)) if window.WriteoutTemplates else []
     out = []
     try:
         def each_t_2(t):
             if t.name.toLowerCase().indexOf(q) != -1:
-                def fn_234():
+                def run_147():
                     kdActivateTab(t.id)
-                out.push({"label": "Go to page \"" + t.name + "\"", "icon": "page", "where": "Pages", "it": {"run": fn_234}})
+                out.push({"label": "Go to page \"" + t.name + "\"", "icon": "page", "where": "Pages", "it": {"run": run_147}})
         kdTabs.forEach(each_t_2)
     except Exception as e:
         pass
     return out
-def fn_235():
+def on_layout():
     applyView()
-OS.init({"app": "Writeout", "officeName": "Word", "kind": "word", "key": "writeout", "icon": "favicon-96.png", "officeHint": "A ribbon, a Navigation pane, real Pages and a status bar, like Microsoft Word!", "classicHint": "The original Writeout: glass sidebars, gel buttons and floating spheres!", "theme": {"accent": "#0284c7", "accent-d": "#0369a1", "accent-l": "#e0f2fe", "title": "#0284c7", "gel1": "#38bdf8", "gel2": "#0284c7", "gel-border": "#7dd3fc", "gel-glow": "rgba(2, 132, 199, 0.35)", "glow": "rgba(125, 211, 252, 0.9)", "thumb-bg": "#0f172a"}, "editor": fn_219, "keepSelection": True, "nova": True, "title": fn_220, "rename": fn_name, "qat": [{"icon": "save", "title": "Save a copy (.kd)", "run": fn_221}, {"icon": "undo", "title": "Undo (⌘Z)", "run": fn_222}, {"icon": "redo", "title": "Redo (⌘⇧Z)", "run": fn_223}], "tabs": tabs, "backstage": backstage, "settings": settingsExtra, "status": fn_224, "views": [{"icon": "navPane", "title": "Navigation Pane", "run": fn_225, "active": fn_226}, {"icon": "focus", "title": "Focus", "run": fn_227, "active": fn_228}, {"icon": "pages", "title": "Pages (Print Layout)", "run": fn_229, "active": fn_230}, {"icon": "web", "title": "Continuous (Web Layout)", "run": fn_231, "active": fn_232}], "zoom": {"get": fn_233, "set": setZoom, "min": 50, "max": 200}, "searchExtra": fn_q, "onLayout": fn_235})
+OS.init({"app": "Writeout", "officeName": "Word", "kind": "word", "key": "writeout", "icon": "favicon-96.png", "officeHint": "A ribbon, a Navigation pane, real Pages and a status bar, like Microsoft Word!", "classicHint": "The original Writeout: glass sidebars, gel buttons and floating spheres!", "theme": {"accent": "#0284c7", "accent-d": "#0369a1", "accent-l": "#e0f2fe", "title": "#0284c7", "gel1": "#38bdf8", "gel2": "#0284c7", "gel-border": "#7dd3fc", "gel-glow": "rgba(2, 132, 199, 0.35)", "glow": "rgba(125, 211, 252, 0.9)", "thumb-bg": "#0f172a"}, "editor": editor_2, "keepSelection": True, "nova": True, "title": title_2, "rename": rename_2, "qat": [{"icon": "save", "title": "Save a copy (.kd)", "run": run_140}, {"icon": "undo", "title": "Undo (⌘Z)", "run": run_141}, {"icon": "redo", "title": "Redo (⌘⇧Z)", "run": run_142}], "tabs": tabs, "backstage": backstage, "settings": settingsExtra, "status": status_2, "views": [{"icon": "navPane", "title": "Navigation Pane", "run": run_143, "active": active_8}, {"icon": "focus", "title": "Focus", "run": run_144, "active": active_9}, {"icon": "pages", "title": "Pages (Print Layout)", "run": run_145, "active": active_10}, {"icon": "web", "title": "Continuous (Web Layout)", "run": run_146, "active": active_11}], "zoom": {"get": get_8, "set": setZoom, "min": 50, "max": 200}, "searchExtra": search_extra, "onLayout": on_layout})
 phoneDrawer()
 # Classic Settings gets the layout cards too!
 classicBody = document.querySelector("#settings-modal-overlay .dialog-body-scroll")
 if classicBody:
-    const h = document.createElement("h4")
+    h = document.createElement("h4")
     h.textContent = "Layout — Word or Writeout Classic"
-    const cards = OS.layoutCards()
+    cards = OS.layoutCards()
     cards.classList.add("wo-classic-cards")
     classicBody.insertBefore(cards, classicBody.firstChild)
     classicBody.insertBefore(h, cards)
-    const sBtn = document.getElementById("settings-trigger-btn")
+    sBtn = document.getElementById("settings-trigger-btn")
     if sBtn:
         sBtn.addEventListener("click", OS.syncLayoutCards)
 # Keep pages, status and ribbon state fresh!
 ed.addEventListener("input", paginateSoon)
-new MutationObserver(paginateSoon).observe(ed, {"childList": True, "subtree": True, "characterData": True})
-def fn_236():
+MutationObserver(paginateSoon).observe(ed, {"childList": True, "subtree": True, "characterData": True})
+def fn_3():
     def later_5():
         captureSheetBg()
         paginateSoon()
     setTimeout(later_5, 30)
-new MutationObserver(fn_236).observe(ed, {"attributes": True, "attributeFilter": ["class"]})
+MutationObserver(fn_3).observe(ed, {"attributes": True, "attributeFilter": ["class"]})
 ed.addEventListener("load", paginateSoon, True)
 window.addEventListener("resize", paginateSoon)
 if document.fonts and document.fonts.ready:
@@ -1972,7 +1971,7 @@ def printTilesOn():
         if not root:
             return
         def attr(name):
-            a = new RegExp("\\b" + name + "=['\"]([^'\"]*)['\"]").exec(root[1])
+            a = RegExp("\\b" + name + "=['\"]([^'\"]*)['\"]").exec(root[1])
             return a[1] if a else ""
         tw = parseFloat(attr("width"))
         th = parseFloat(attr("height"))
@@ -2006,8 +2005,8 @@ def printTilesOn():
         uses = ""
         cfor let i = 0; i < nx; i += 1:
             cfor let j = 0; j < ny; j += 1:
-                const ux = (x0 % tw - (tw if x0 % tw > 0 else 0) if repX else x0) + i * tw
-                const uy = (y0 % th - (th if y0 % th > 0 else 0) if repY else y0) + j * th
+                ux = (x0 % tw - (tw if x0 % tw > 0 else 0) if repX else x0) + i * tw
+                uy = (y0 % th - (th if y0 % th > 0 else 0) if repY else y0) + j * th
                 uses += "<use href=\"#" + id + "\" x=\"" + ux + "\" y=\"" + uy + "\"/>"
         holder = document.createElement("span")
         holder.className = "kd-print-svg"
@@ -2037,7 +2036,7 @@ def printPageSize(on):
     m = MARGINS[prefs.margins] or MARGINS.normal
     st.textContent = "@media print { @page { size: " + d.w + "px " + d.h + "px; margin: 0; } }" if on else ""
 # Firefox: the chips and divider lines are drawn ahead of time as high-resolution pictures (print-raster.js), a moment after the page changes
-def fn_237():
+def fn_4():
     if not window.KdPrintRaster or not KdPrintRaster.active:
         return
     t = 0
@@ -2049,9 +2048,9 @@ def fn_237():
             except Exception as e:
                 pass
         t = setTimeout(later_6, 1200)
-    new MutationObserver(go).observe(ed, {"childList": True, "subtree": True, "characterData": True, "attributes": True, "attributeFilter": ["class", "style"]})
+    MutationObserver(go).observe(ed, {"childList": True, "subtree": True, "characterData": True, "attributes": True, "attributeFilter": ["class", "style"]})
     setTimeout(go, 1500)
-fn_237()
+fn_4()
 # Page numbers on paper! The sheets (and the numbers written on them) are hidden when printing, so each page's number is
 # written into the printed flow instead: a layer of labels, one per page, each sitting (page number x page height) down from the top
 # (the pages are laid edge to edge with the margins repeated on each, so page i ends exactly i page heights down). It lives next to
@@ -2140,9 +2139,9 @@ def setColorPreview(v):
     OS.toast("Color preview: " + l[1] + "!" if colorPreview else "Normal colors again!")
 def colorPreviewMenu():
     def map_c_5(c):
-        def fn_238():
+        def run_148():
             setColorPreview(c[0])
-        return {"label": c[1], "checked": colorPreview == c[0], "run": fn_238}
+        return {"label": c[1], "checked": colorPreview == c[0], "run": run_148}
     return COLOR_PREVIEWS.map(map_c_5)
 # Print Preview: the pages exactly as they will print (real paper size, 100%, no gaps)
 def setPreview(on):
@@ -2151,6 +2150,6 @@ def setPreview(on):
     applyView()
     OS.toast("Print Preview: the pages at their real printed size!" if previewing else "Print Preview off!")
 applyView()
-def fn_239():
+def page_count():
     return pageCount
-window.WriteoutWord = {"setPreview": setPreview, "paginate": paginate, "applyView": applyView, "prefs": prefs, "pageCount": fn_239}
+window.WriteoutWord = {"setPreview": setPreview, "paginate": paginate, "applyView": applyView, "prefs": prefs, "pageCount": page_count}

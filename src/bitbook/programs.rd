@@ -1,27 +1,26 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Bitbook's Programs skill! Skills > Programs drops a BitLang program
 # chip into the note: ✎ edits the code, and clicking the chip plays it over
 # the whole document (canvas, rich-text lines, buttons and BeepBox songs)!
 # =====================================================================
-use strict
 BL = window.BitLang
 if not BL:
     return
 def ed():
     return document.getElementById("wysiwyg-canvas")
 # skill(skill="beepbox", get=link, content=inherit): the song comes from the link itself!
-def fn_name(name, sk):
+def skill_2(name, sk):
     if typeof(bbSongCandidates) != "function" or typeof(bbPackSong) != "function":
-        return Promise.reject(new Error("BeepBox songs are not available here"))
+        return Promise.reject(Error("BeepBox songs are not available here"))
     cands = bbSongCandidates(sk.get)
     if not cands.length:
-        return Promise.reject(new Error("No song data in that link (copy the full link with the # part)"))
+        return Promise.reject(Error("No song data in that link (copy the full link with the # part)"))
     def then_packed(packed):
         chip = bbBuildChip(packed, sk.label or "BeepBox Song", bbChipStyle if typeof(bbChipStyle) == "string" else "cartridge")
         return chip.outerHTML
     return bbPackSong(cands[0]).then(then_packed)
-BL.host = {"skill": fn_name}
+BL.host = {"skill": skill_2}
 def insertProgram():
     try:
         if typeof(closeSkillsMenu) == "function":
@@ -43,12 +42,12 @@ def insertProgram():
     else:
         canvasEl.appendChild(w)
     if not w.nextElementSibling:
-        const d = document.createElement("div")
+        d = document.createElement("div")
         d.setAttribute("contenteditable", "true")
         d.innerHTML = "<br>"
         w.after(d)
     BL.hydrate(w)
-    canvasEl.dispatchEvent(new Event("input", {"bubbles": True}))
+    canvasEl.dispatchEvent(Event("input", {"bubbles": True}))
     try:
         w.scrollIntoView({"block": "center", "behavior": "smooth"})
     except Exception as e:
@@ -78,12 +77,12 @@ def wake():
     queued = setTimeout(later, 60)
 c0 = ed()
 if c0:
-    new MutationObserver(wake).observe(c0, {"childList": True, "subtree": True})
+    MutationObserver(wake).observe(c0, {"childList": True, "subtree": True})
 wake()
 # The Help Deck gets a guide button too!
 deck = document.getElementById("help-deck-dialog")
 if deck:
-    const b = document.createElement("button")
+    b = document.createElement("button")
     b.type = "button"
     b.className = "style-bar-btn"
     b.style.cssText = "padding:6px 16px;margin-right:8px;cursor:pointer"
@@ -95,7 +94,7 @@ if deck:
             pass
         BL.openDocs()
     b.addEventListener("click", on_click)
-    const got = deck.querySelector("button[onclick*=\"close()\"]:last-of-type")
+    got = deck.querySelector("button[onclick*=\"close()\"]:last-of-type")
     if got and got.parentNode:
         got.parentNode.insertBefore(b, got)
     else:

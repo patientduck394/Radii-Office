@@ -12,12 +12,12 @@
 # =====================================================================
 import "three" as THREE
 # the live uniforms of each material / screen pass (kept out of userData, so saving never touches them)
-export const LIVE = new WeakMap()
+export const LIVE = WeakMap()
 # shared by every shader: the clock and the screen size (Zonerider updates them every frame)
 export const gdTime = {"value": 0}
 export const gdRes = {"value": new THREE.Vector2(1, 1)}
 def fn_2():
-    t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1)
+    t = new THREE.DataTexture(Uint8Array([255, 255, 255, 255]), 1, 1)
     t.needsUpdate = True
     return t
 WHITE = fn_2()
@@ -30,11 +30,11 @@ export def parseGd(src):
     i = 0
     while i < s.length:
         # one top-level piece: a statement (up to ;) or a function (up to its matching })
-        let j = i
-        let depth = 0
-        let piece = ""
+        j = i
+        depth = 0
+        piece = ""
         cfor ; j < s.length; j += 1:
-            const ch = s[j]
+            ch = s[j]
             if ch == "{":
                 depth += 1
             elif ch == "}":
@@ -54,7 +54,9 @@ export def parseGd(src):
             out.type = m[1]
             continue
         if (m := regex(r"^render_mode\s+([\s\S]+);$", "").exec(piece)):
-            out.modes = m[1].split(",").map(lambda x: x.trim()).filter(Boolean)
+            def map_x(x):
+                return x.trim()
+            out.modes = m[1].split(",").map(map_x).filter(Boolean)
             continue
         if regex(r"^group_uniforms\b", "").test(piece) or regex(r"^#", "").test(piece):
             continue
@@ -62,8 +64,8 @@ export def parseGd(src):
             out.uniforms.push(uniformInfo(m[1], m[2], m[3] or "", m[4]))
             continue
         if (m := regex(r"^(\w+)\s+(\w+)\s*\(([^)]*)\)\s*\{([\s\S]*)\}$", "").exec(piece)):
-            const name = m[2]
-            const body = m[4]
+            name = m[2]
+            body = m[4]
             if m[1] == "void" and (name == "vertex" or name == "fragment" or name == "light") and not m[3].trim():
                 out[name] = body
                 continue
@@ -72,9 +74,9 @@ export def parseGd(src):
         out.globals.push(piece)
         # varyings, constants, structs...
     if not out.type:
-        raise new Error("A .gdshader starts with \"shader_type spatial;\" (an object) or \"shader_type canvas_item;\" (the screen)!")
+        raise Error("A .gdshader starts with \"shader_type spatial;\" (an object) or \"shader_type canvas_item;\" (the screen)!")
     if out.type != "spatial" and out.type != "canvas_item":
-        raise new Error("Zonerider runs spatial and canvas_item shaders (not " + out.type + " yet)!")
+        raise Error("Zonerider runs spatial and canvas_item shaders (not " + out.type + " yet)!")
     return out
 # the numbers in a value, with type names (vec4, ivec2...) taken out first so their digits never count
 def nums(t):
@@ -103,12 +105,13 @@ def uniformInfo(type, name, hints, def_):
         u.def = None
     return u
 # ---------- uniform values: what the panel edits (plain JSON) -> what the GPU gets ----------
-lin = lambda v: new THREE.Color(v[0], v[1], v[2]).convertSRGBToLinear()
+def lin(v):
+    return new THREE.Color(v[0], v[1], v[2]).convertSRGBToLinear()
 export def uniformValue(u, saved):
     v = saved if saved != undefined else u.def
     if u.type == "sampler2D":
         if typeof(v) == "string" and v.startsWith("data:"):
-            const t = new THREE.TextureLoader().load(v)
+            t = new THREE.TextureLoader().load(v)
             t.colorSpace = THREE.SRGBColorSpace if u.color else THREE.NoColorSpace
             t.wrapS = t.wrapT = THREE.RepeatWrapping
             return t
@@ -117,30 +120,37 @@ export def uniformValue(u, saved):
         return not not v
     if Array.isArray(v):
         if u.color:
-            const c = lin(v)
+            c = lin(v)
             return new THREE.Vector4(c.r, c.g, c.b, v[3]) if v.length == 4 else new THREE.Vector3(c.r, c.g, c.b)
         return new THREE.Vector2(v[0], v[1]) if v.length == 2 else (new THREE.Vector3(v[0], v[1], v[2]) if v.length == 3 else new THREE.Vector4(v[0], v[1], v[2], v[3]))
     return v if typeof(v) == "number" else 0
 # ---------- the GLSL pieces ----------
 COMMON = ["#ifndef PI", "#define PI 3.141592653589793", "#endif", "#ifndef TAU", "#define TAU 6.283185307179586", "#endif", "#ifndef E", "#define E 2.718281828459045", "#endif", "#define TIME zrTime", "#define VIEW_MATRIX viewMatrix", "#define INV_VIEW_MATRIX inverse(viewMatrix)", "#define CAMERA_POSITION_WORLD cameraPosition", "uniform float zrTime;", "uniform vec2 zrRes;"].join("\n")
 def decls(p, skip):
-    return p.uniforms.filter(lambda u: not (skip and skip(u))).map(lambda u: "uniform " + u.type + " " + u.g + ";").join("\n")
+    def keep_u(u):
+        return not (skip and skip(u))
+    def map_u(u):
+        return "uniform " + u.type + " " + u.g + ";"
+    return p.uniforms.filter(keep_u).map(map_u).join("\n")
 # Godot names can clash with names three.js already uses (roughness, color, rand...): every uniform becomes gdu_<name>
 # and every helper function gdf_<name> in the translated code (a screen texture simply becomes the picture, tDiffuse)
 def prepare(p):
     q = Object.assign({}, p)
     ren = []
-    def map_u(u):
+    def map_u_2(u):
         g = "tDiffuse" if u.screen else "gdu_" + u.name
         ren.push([u.name, g, False])
         return Object.assign({}, u, {"g": g})
-    q.uniforms = p.uniforms.map(map_u)
+    q.uniforms = p.uniforms.map(map_u_2)
     def each_f(f):
         m = regex(r"^\w+\s+(\w+)\s*\(", "").exec(f)
         if m:
             ren.push([m[1], "gdf_" + m[1], True])
     p.funcs.forEach(each_f)
-    fix = lambda t: ren.reduce(lambda acc, [from_, to, fn]: acc.replace(new RegExp("(?<![.\\w])" + from_ + ("(?=\\s*\\()" if fn else "\\b"), "g"), to), t)
+    def fix(t):
+        def reduce_acc(acc, [from_, to, fn]):
+            return acc.replace(RegExp("(?<![.\\w])" + from_ + ("(?=\\s*\\()" if fn else "\\b"), "g"), to)
+        return ren.reduce(reduce_acc, t)
     q.vertex = fix(p.vertex)
     q.fragment = fix(p.fragment)
     q.funcs = p.funcs.map(fix)
@@ -162,7 +172,7 @@ export def applySpatial(mat, src, values):
     top = [COMMON, decls(p), "varying vec2 zrUv;", "varying vec3 zrViewPos;", "varying vec3 zrViewNormal;", p.globals.join("\n"), p.funcs.join("\n")].join("\n")
     vertexBlock = ["vec3 transformed = vec3(position);", "vec3 zr_n = normal;", "{", "#define MODEL_MATRIX modelMatrix", "#define PROJECTION_MATRIX projectionMatrix", "  vec3 VERTEX = transformed; vec3 NORMAL = normal; vec2 UV = uv; vec4 COLOR = vec4(1.0);", p.vertex, "  transformed = VERTEX; zr_n = NORMAL;", "#undef MODEL_MATRIX", "#undef PROJECTION_MATRIX", "}"].join("\n")
     fragOpen = ["{", "  vec3 ALBEDO = diffuseColor.rgb; float ALPHA = diffuseColor.a; vec3 EMISSION = vec3(0.0);", "  float SPECULAR = 0.5; float RIM = 0.0; float RIM_TINT = 0.5; float CLEARCOAT = 0.0; float AO = 1.0;", "  vec2 UV = zrUv; vec3 VERTEX = zrViewPos; vec3 VIEW = normalize(-zrViewPos); vec4 FRAGCOORD = gl_FragCoord;", "  vec2 SCREEN_UV = gl_FragCoord.xy / zrRes; bool FRONT_FACING = gl_FrontFacing;"].join("\n")
-    def fn_sh(sh):
+    def on_before_compile(sh):
         Object.assign(sh.uniforms, uniforms)
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + top).replace("#include <begin_vertex>", vertexBlock).replace("#include <project_vertex>", "#include <project_vertex>\nzrUv = uv; zrViewPos = mvPosition.xyz; zrViewNormal = normalize(normalMatrix * zr_n);")
         if unshaded:
@@ -170,9 +180,13 @@ export def applySpatial(mat, src, values):
         else:
             sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + top).replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + fragOpen + "\n  float ROUGHNESS = roughnessFactor; float METALLIC = metalnessFactor; vec3 NORMAL = normal;\n" + p.fragment + "\n  diffuseColor = vec4(ALBEDO, ALPHA); roughnessFactor = clamp(ROUGHNESS, 0.04, 1.0); metalnessFactor = clamp(METALLIC, 0.0, 1.0);" + "\n  normal = normalize(NORMAL); totalEmissiveRadiance += EMISSION;\n}")
         LIVE.set(mat, uniforms)
-    mat.onBeforeCompile = fn_sh
-    key = hash(JSON.stringify([p.modes, p.uniforms.map(lambda u: u.type + u.name), p.globals, p.funcs, p.vertex, p.fragment]))
-    mat.customProgramCacheKey = lambda: "gd" + key
+    mat.onBeforeCompile = on_before_compile
+    def map_u_3(u):
+        return u.type + u.name
+    key = hash(JSON.stringify([p.modes, p.uniforms.map(map_u_3), p.globals, p.funcs, p.vertex, p.fragment]))
+    def custom_program_cache_key():
+        return "gd" + key
+    mat.customProgramCacheKey = custom_program_cache_key
     LIVE.set(mat, uniforms)
     mat.needsUpdate = True
     return uniforms
@@ -185,15 +199,19 @@ export def screenMaterial(src, values):
             uniforms[u.g] = {"value": uniformValue(u, values and values[u.name])}
     p.uniforms.forEach(each_u_2)
     screenNames = ""
-    frag = ["uniform sampler2D tDiffuse;", COMMON, "varying vec2 vUv;", "#define SCREEN_UV vUv", "#define SCREEN_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE tDiffuse", "#define SCREEN_TEXTURE tDiffuse", screenNames, decls(p, lambda u: u.screen), p.globals.join("\n"), p.funcs.join("\n"), "void main() {", "  vec2 UV = vUv; vec4 FRAGCOORD = gl_FragCoord; vec4 COLOR = texture(tDiffuse, vUv);", "  {", p.fragment, "  }", "  gl_FragColor = COLOR;", "}"].join("\n")
+    def decls_fn_u(u):
+        return u.screen
+    frag = ["uniform sampler2D tDiffuse;", COMMON, "varying vec2 vUv;", "#define SCREEN_UV vUv", "#define SCREEN_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE_PIXEL_SIZE (1.0 / zrRes)", "#define TEXTURE tDiffuse", "#define SCREEN_TEXTURE tDiffuse", screenNames, decls(p, decls_fn_u), p.globals.join("\n"), p.funcs.join("\n"), "void main() {", "  vec2 UV = vUv; vec4 FRAGCOORD = gl_FragCoord; vec4 COLOR = texture(tDiffuse, vUv);", "  {", p.fragment, "  }", "  gl_FragColor = COLOR;", "}"].join("\n")
     m = new THREE.ShaderMaterial({"uniforms": uniforms, "name": "gdshader-screen", "vertexShader": "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", "fragmentShader": frag, "depthTest": False, "depthWrite": False})
     LIVE.set(m, uniforms)
     return m
 # a uniform's GPU name (for live updates from the panel)
-export const gpuName = lambda u: "tDiffuse" if u.screen else "gdu_" + u.name
+def fn_u(u):
+    return "tDiffuse" if u.screen else "gdu_" + u.name
+export const gpuName = fn_u
 def hash(s):
     h = 2166136261
-    cfor let i = 0; i < s.length; i += 1:
+    for i in range(s.length):
         h ^= s.charCodeAt(i)
         h = Math.imul(h, 16777619)
     return (h >>> 0).toString(36)

@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Keydown to Chip: draws a Keydown style (a chip, orb, badge, label...) with the real Keydown engine, reads what the browser decided about it
 # (backgrounds, gradients, borders, shadows, the shine pieces, the text) and rebuilds it as separate Pally pieces inside one Chip element. Unlicense.
-use strict
 PL = window.PL
 if not PL:
     return
@@ -362,8 +361,8 @@ def rasterLayer(layer, size, pos, rep, w, h):
     style = "width:" + w + "px;height:" + h + "px;background-image:" + layer + ";background-size:" + size + ";background-position:" + pos + ";background-repeat:" + rep + ";"
     svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + Math.ceil(w * 2) + "\" height=\"" + Math.ceil(h * 2) + "\" viewBox=\"0 0 " + w + " " + h + "\"><foreignObject width=\"100%\" height=\"100%\"><div xmlns=\"http://www.w3.org/1999/xhtml\" style=\"" + esc(style) + "\"></div></foreignObject></svg>"
     def fn_ok(ok):
-        im = new Image()
-        def fn():
+        im = Image()
+        def onload_2():
             try:
                 var c = document.createElement("canvas")
                 c.width = Math.ceil(w * 2)
@@ -372,12 +371,12 @@ def rasterLayer(layer, size, pos, rep, w, h):
                 ok(c.toDataURL("image/png"))
             except Exception as e:
                 ok(None)
-        im.onload = fn
-        def fn_2():
+        im.onload = onload_2
+        def onerror_2():
             ok(None)
-        im.onerror = fn_2
+        im.onerror = onerror_2
         im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)
-    return new Promise(fn_ok)
+    return Promise(fn_ok)
 def polyPiece(pts, color):
     x1 = 1e9
     y1 = 1e9
@@ -680,7 +679,7 @@ def pickRoot(box):
         el = el.firstElementChild
     return box.firstElementChild or box
 # some catalog codes are only the opening marker (=+Y+=text); the engine needs the closing marker too, so try the likely endings
-def fn_code(code, text):
+def kd_candidates(code, text):
     t = text or "Aa"
     i = code.indexOf("text")
     out = [code.replace(regex(r"text", "g"), t)]
@@ -695,8 +694,8 @@ def fn_code(code, text):
     def keep_x(x, n):
         return out.indexOf(x) == n
     return out.filter(keep_x)
-PL.kdCandidates = fn_code
-def fn_code_2(code, text, into):
+PL.kdCandidates = kd_candidates
+def kd_render(code, text, into):
     c = PL.kdCandidates(code, text)
     html = ""
     cfor var i = 0; i < c.length; i += 1:
@@ -708,7 +707,7 @@ def fn_code_2(code, text, into):
     if into:
         into.innerHTML = window.Keydown.render(c[0])
     return {"html": into.innerHTML if into else window.Keydown.render(c[0]), "src": c[0]}
-PL.kdRender = fn_code_2
+PL.kdRender = kd_render
 # the engine only brings the core styles; many families (Double Rule, Double Marker...) live in keydown.css, so load that sheet before drawing
 cssP = None
 def kdSheet():
@@ -720,15 +719,15 @@ def kdSheet():
         l = document.createElement("link")
         l.rel = "stylesheet"
         l.href = base + "/keydown.css?v=20261222a"
-        def fn_3():
+        def onload_3():
             ok()
-        l.onload = fn_3
-        def fn_4():
+        l.onload = onload_3
+        def onerror_3():
             ok()
-        l.onerror = fn_4
+        l.onerror = onerror_3
         document.head.appendChild(l)
         setTimeout(ok, 4000)
-    cssP = new Promise(fn_ok_2)
+    cssP = Promise(fn_ok_2)
     return cssP
 # The chip as the real CSS draws it: every element of the style is copied with the browser's own computed styles (and its ::before / ::after as real elements),
 # text is made see-through (the chip's own text sits on top), and the result is turned into a picture. Nothing about the CSS is rewritten.
@@ -786,12 +785,12 @@ def exactSvg(root, rr):
     wrap = document.createElementNS("http://www.w3.org/1999/xhtml", "div")
     wrap.setAttribute("style", "position:relative;width:" + w + "px;height:" + h + "px;transform:scale(" + EXACT_S + ");transform-origin:0 0;")
     wrap.appendChild(c)
-    xml = new XMLSerializer().serializeToString(wrap)
+    xml = XMLSerializer().serializeToString(wrap)
     return {"w": w, "h": h, "m": m, "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + w * EXACT_S + "\" height=\"" + h * EXACT_S + "\" viewBox=\"0 0 " + w * EXACT_S + " " + h * EXACT_S + "\"><foreignObject x=\"0\" y=\"0\" width=\"" + w * EXACT_S + "\" height=\"" + h * EXACT_S + "\">" + xml + "</foreignObject></svg>"}
 def rasterSvg(o):
     def fn_ok_3(ok):
-        im = new Image()
-        def fn_5():
+        im = Image()
+        def onload_4():
             try:
                 var cv = document.createElement("canvas")
                 cv.width = o.w * EXACT_S
@@ -800,19 +799,19 @@ def rasterSvg(o):
                 ok(cv.toDataURL("image/png"))
             except Exception as e:
                 ok(None)
-        im.onload = fn_5
-        def fn_6():
+        im.onload = onload_4
+        def onerror_4():
             ok(None)
-        im.onerror = fn_6
+        im.onerror = onerror_4
         im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(o.svg)
-    return new Promise(fn_ok_3)
+    return Promise(fn_ok_3)
 PL.kdSheet = kdSheet
 PL._kdExact = {"exactSvg": exactSvg, "cloneExact": cloneExact}
-def fn_code_3(code, text, opts):
+def kd_chip(code, text, opts):
     opts = opts or {}
     KT = window.KDText
     if not KT:
-        return Promise.reject(new Error("Keydown is not here"))
+        return Promise.reject(Error("Keydown is not here"))
     def then_2():
         stage = document.createElement("div")
         stage.className = "kd-stage"
@@ -891,7 +890,7 @@ def fn_code_3(code, text, opts):
             return Promise.all(pend.map(map_p_3)).then(then_3).then(then_src_2)
             def finish():
                 if not parts.length:
-                    raise new Error("That style has nothing to build a chip from")
+                    raise Error("That style has nothing to build a chip from")
                 shiftX = 0
                 shiftY = 0
                 mnx = 0
@@ -922,4 +921,4 @@ def fn_code_3(code, text, opts):
         finally:
             stage.remove()
     return KT.ready().then(kdSheet).then(then_2)
-PL.kdChip = fn_code_3
+PL.kdChip = kd_chip

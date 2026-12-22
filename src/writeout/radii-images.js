@@ -33,10 +33,10 @@
     pageUrl = (BASE + "index.html#/e/") + encodeURIComponent(e.id);
     author = (e.authors && e.authors.length) ? e.authors.join(", ") : "OpenDB contributors";
     res = {id: e.id, thumb: url, url: url, width: (e.width || 800), height: (e.height || 600), alt: (e.summary || e.title), title: e.title, author: author, license: "CC0", licenseUrl: CC0_URL, pageUrl: pageUrl, kind: "cc0", needsCredit: false, tags: (e.tags || []), credit: (("\"" + e.title) + "\" from OpenDB (CC0)"), creditHtml: (((((("&ldquo;<a href=\"" + esc(pageUrl)) + "\" target=\"_blank\" rel=\"noopener noreferrer\">") + esc(e.title)) + "</a>&rdquo; from OpenDB (<a href=\"") + CC0_URL) + "\" target=\"_blank\" rel=\"noopener noreferrer\">CC0</a>)"), hay: norm([e.title, e.summary, ((e.tags || [])).join(" "), e.body].join(" "))};
-    function fn() {
+    function data_url() {
       function then_r(r) {
         if (!r.ok) {
-          throw new Error(("HTTP " + r.status));
+          throw Error(("HTTP " + r.status));
         }
         return r.blob();
       }
@@ -44,10 +44,10 @@
         function fn_ok(ok, no) {
           let fr;
           fr = new FileReader();
-          function fn_2() {
+          function onload_2() {
             ok(String(fr.result));
           }
-          fr.onload = fn_2;
+          fr.onload = onload_2;
           fr.onerror = no;
           fr.readAsDataURL(b);
         }
@@ -58,7 +58,7 @@
       }
       return fetch(res.url).then(then_r).then(then_b).catch(on_error);
     }
-    res.dataUrl = fn;
+    res.dataUrl = data_url;
     return res;
   }
   function isPicture(e) {
@@ -70,7 +70,7 @@
     }
     function then_r_2(r) {
       if (!r.ok) {
-        throw new Error(("HTTP " + r.status));
+        throw Error(("HTTP " + r.status));
       }
       return r.json();
     }
@@ -163,14 +163,14 @@
     state = {el: el, opts: opts, q: (opts.query || ""), tag: "", items: [], sel: null, credit: false, busy: true, err: "", inserting: false};
     q = el.querySelector(".ri-q");
     q.value = state.q;
-    function fn_e(e) {
+    function key_2(e) {
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
         close();
       }
     }
-    state.key = fn_e;
+    state.key = key_2;
     document.addEventListener("keydown", state.key, true);
     function on_mousedown(e) {
       if (e.target === el) {
@@ -240,10 +240,10 @@
         cb = state.opts.onPick;
         close();
         if (cb) {
-          function fn_3() {
+          function data_url_2() {
             return Promise.resolve(data);
           }
-          cb(Object.assign({}, r, {dataUrl: fn_3, loaded: data, withCredit: withCredit}));
+          cb(Object.assign({}, r, {dataUrl: data_url_2, loaded: data, withCredit: withCredit}));
         }
       }
       if (state.opts.hotlink) {

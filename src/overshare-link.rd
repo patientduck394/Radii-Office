@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Overshare link! Open a file shared through Overshare (overshare.radii-office.com) in its own app, and it updates live:
 # when anyone changes the file, you see it here, and when you change it, they see it there!
@@ -7,7 +7,6 @@
 # so every app that can save and open its own file format (.kd, .tk, .zr ...) works the same way!
 # One identical copy at the site root, loaded by each app after radii-collab.js!
 # =====================================================================
-use strict
 PHOSPHOR = "https://binlet.radii-office.com" if regex(r"[#&]via=binlet", "").test(location.hash) else "https://phosphor.radii-office.com"
 om = regex(r"[#&]o=([^&]*)", "").exec(location.hash)
 local_ = regex(r"^(localhost|127\.0\.0\.1)$", "").test(location.hostname)
@@ -89,7 +88,7 @@ def makeHandle():
                 return {}
             def then_d(d):
                 if not r.ok:
-                    var e = new Error(d.error or "Overshare cannot be reached")
+                    var e = Error(d.error or "Overshare cannot be reached")
                     e.status = r.status
                     raise e
                 return d
@@ -120,13 +119,16 @@ def makeHandle():
             state.status = "This file is no longer shared" if e.status == 404 else "Offline, trying again..."
             draw()
         return post({"rev": rev, "hb": hb}).then(then_d_2).catch(on_error_2)
-    def fn():
+    @function
+    def first_2():
+        @function
         def fn_r(r):
             def on_error_3():
                 return {}
+            @function
             def fn_d(d):
                 if not r.ok:
-                    raise new Error(d.error or "That shared file was not found, or its link is turned off")
+                    raise Error(d.error or "That shared file was not found, or its link is turned off")
                 fileName = d.file.name
                 this.name = fileName
                 text = norm(d.content)
@@ -143,23 +145,23 @@ def makeHandle():
                 return d.file
             return r.json().catch(on_error_3).then((fn_d).bind(this))
         return fetch(API + "/api/files/" + slug, {"headers": {"x-overshare-key": key}}).then((fn_r).bind(this))
-    def fn_2():
+    def get_file():
         def then_2():
             if bump == "go":
                 counter += 1
                 bump = ""
             elif bump == "wait1":
                 bump = "go"
-            def fn_3():
+            def text_2():
                 return Promise.resolve(text)
-            return {"lastModified": counter, "size": text.length, "name": fileName, "text": fn_3}
+            return {"lastModified": counter, "size": text.length, "name": fileName, "text": text_2}
         return refresh().then(then_2)
-    def fn_4():
+    def create_writable():
         buf = ""
-        def fn_t(t):
+        def write_2(t):
             buf = norm(t if typeof(t) == "string" else t and t.data or t)
             return Promise.resolve()
-        def fn_5():
+        def close_2():
             if state.role == "view":
                 return Promise.resolve()
             def then_d_3(d):
@@ -178,8 +180,8 @@ def makeHandle():
                 state.status = "Live"
                 draw()
             return post({"rev": rev, "text": buf, "hb": Date.now() - hbAt > 10000}).then(then_d_3)
-        return Promise.resolve({"write": fn_t, "close": fn_5})
-    return {"name": fileName, "first": fn, "getFile": fn_2, "createWritable": fn_4}
+        return Promise.resolve({"write": write_2, "close": close_2})
+    return {"name": fileName, "first": first_2, "getFile": get_file, "createWritable": create_writable}
 def start():
     C = window.RadiiCollab
     if not C or not C.ready or not C.ready() or not C.disk or not C.disk.useRemote or not window.radiiFileFormat:

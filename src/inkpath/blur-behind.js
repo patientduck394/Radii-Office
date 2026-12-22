@@ -49,7 +49,10 @@ function fn_root_4pd2(root) {
       return noChange;
     }
     nodes = Array.from(layer.childNodes).slice(start);
-    el = nodes.find((n) => (n.classList && n.classList.contains("shape-element")));
+    function find_n(n) {
+      return n.classList && n.classList.contains("shape-element");
+    }
+    el = nodes.find(find_n);
     if (!el) {
       return noChange;
     }
@@ -110,12 +113,18 @@ function fn_root_4pd2(root) {
     g.setAttribute("data-blur-behind", idx);
     inner = document.createElementNS(NS, "g");
     inner.setAttribute("filter", (("url(#bbf-" + idx) + ")"));
-    before.forEach((n) => inner.appendChild(copyOf(n)));
+    function each_n(n) {
+      return inner.appendChild(copyOf(n));
+    }
+    before.forEach(each_n);
     g.appendChild(inner);
     keep = document.createElementNS(NS, "g");
     keep.setAttribute("mask", (("url(#bbm-" + idx) + ")"));
     keep.setAttribute("data-bb-keep", idx);
-    before.forEach((n) => keep.appendChild(n));
+    function each_n_2(n) {
+      return keep.appendChild(n);
+    }
+    before.forEach(each_n_2);
     layer.insertBefore(keep, (layer.childNodes[1] || null));
     layer.insertBefore(g, nodes[0]);
     return Array.prototype.indexOf.call(layer.childNodes, g);

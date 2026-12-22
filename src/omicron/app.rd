@@ -8,8 +8,8 @@ def initAudio():
 def playAeroClickSound(frequency=600, duration=0.08):
     try:
         initAudio()
-        const oscillator = audioCtx.createOscillator()
-        const gainNode = audioCtx.createGain()
+        oscillator = audioCtx.createOscillator()
+        gainNode = audioCtx.createGain()
         oscillator.type = "sine"
         oscillator.frequency.value = frequency
         gainNode.gain.setValueAtTime(0.04, audioCtx.currentTime)
@@ -30,7 +30,10 @@ BLOCK_STYLE_KEYS = ["width", "height", "minHeight", "maxWidth", "minWidth", "max
 # One card's size + alignment, as CSS (block alignment = auto margins)!
 def blockStyleCss(item):
     st = item and item.style or {}
-    kebab = lambda k: k.replace(regex(r"[A-Z]", "g"), lambda m: "-" + m.toLowerCase())
+    def kebab(k):
+        def replace_m(m):
+            return "-" + m.toLowerCase()
+        return k.replace(regex(r"[A-Z]", "g"), replace_m)
     css = ""
     def each_k(k):
         if st[k] != undefined and st[k] != "":
@@ -84,7 +87,9 @@ def updateAccent(color):
     renderDocument()
 # Card titles + text save too (title|text)!
 def updateCard(id, part, html):
-    item = elementsList.find(lambda el: el.id == id)
+    def find_el(el):
+        return el.id == id
+    item = elementsList.find(find_el)
     if not item:
         return
     parts = String(item.content).split("|")
@@ -107,7 +112,9 @@ def toggleMenu(menuId, event):
     if menu:
         menu.classList.toggle("active")
 def on_click_jcon():
-    document.querySelectorAll(".variation-menu").forEach(lambda m: m.classList.remove("active"))
+    def each_m_2(m):
+        return m.classList.remove("active")
+    document.querySelectorAll(".variation-menu").forEach(each_m_2)
 document.addEventListener("click", on_click_jcon)
 def spawnElement(type, variant):
     playAeroClickSound(750, 0.1)
@@ -139,10 +146,14 @@ def newBlockId():
     return Date.now() * 1000 + Math.floor(Math.random() * 1000)
 def deleteElement(id):
     playAeroClickSound(350, 0.12)
-    elementsList = elementsList.filter(lambda el: el.id != id)
+    def keep_el(el):
+        return el.id != id
+    elementsList = elementsList.filter(keep_el)
     renderDocument()
 def updateContent(id, newText):
-    item = elementsList.find(lambda el: el.id == id)
+    def find_el_2(el):
+        return el.id == id
+    item = elementsList.find(find_el_2)
     if item:
         item.content = newText
     saveDoc()
@@ -156,18 +167,24 @@ def refreshCodePreview(wrapper, html):
         f.srcdoc = previewDoc(html)
 codeTimers = {}
 def updateCodeBlock(id, ta):
-    item = elementsList.find(lambda el: el.id == id)
+    def find_el_3(el):
+        return el.id == id
+    item = elementsList.find(find_el_3)
     if not item:
         return
     item.content = ta.value
     saveDoc()
     clearTimeout(codeTimers[id])
-    codeTimers[id] = setTimeout(lambda: refreshCodePreview(ta.closest(".wysiwyg-block"), ta.value), 350)
+    def later_2():
+        return refreshCodePreview(ta.closest(".wysiwyg-block"), ta.value)
+    codeTimers[id] = setTimeout(later_2, 350)
 # --- Render Document Canvas ---
 def renderDocument():
     page = document.getElementById("wysiwyg-page")
     page.innerHTML = ""
-    elementsList.forEach(lambda item: page.appendChild(buildBlock(item)))
+    def each_item(item):
+        return page.appendChild(buildBlock(item))
+    elementsList.forEach(each_item)
     applyPageLayout()
     if window.BitLang:
         BitLang.hydrate(page)
@@ -204,12 +221,12 @@ def buildBlock(item):
         # Raw HTML for experienced users: edit the code, watch the live preview (scripts run in a sandbox)!
         innerHTML = f"<div class=\"om-code-card\"><div class=\"om-code-head\"><b>&lt;/&gt; HTML Block</b><span>Your own HTML (scripts run in the preview and the export)</span></div><textarea class=\"om-code-area\" spellcheck=\"false\" oninput=\"updateCodeBlock({item.id}, this)\"></textarea><iframe class=\"om-code-prev\" sandbox=\"allow-scripts\" title=\"Preview\"></iframe></div>"
     elif item.type == "card":
-        const parts = item.content.split("|")
+        parts = item.content.split("|")
         const cls = "card-glass" if item.variant == "glass" else "card-border"
         innerHTML = ("\n        <div class=\"" + String(cls) + "\" style=\"--om-a:" + String(accentColor) + "\">\n          <h3 contenteditable=\"true\" style=\"margin-bottom:6px; font-weight:800;\" oninput=\"updateCard(" + String(item.id) + ", 0, this.innerHTML)\">" + String(parts[0]) + "</h3>\n          <p contenteditable=\"true\" style=\"color:#64748b;\" oninput=\"updateCard(" + String(item.id) + ", 1, this.innerHTML)\">" + String(parts[1] or "") + "</p>\n        </div>\n      ")
     wrapper.innerHTML = f"\n      {innerHTML}\n      <div class=\"block-controls\">\n        <button class=\"ctrl-btn\" onclick=\"deleteElement({item.id})\">✕ Remove</button>\n      </div>\n    "
     if item.type == "html":
-        const ta = wrapper.querySelector(".om-code-area")
+        ta = wrapper.querySelector(".om-code-area")
         ta.value = item.content
         refreshCodePreview(wrapper, item.content)
     return wrapper
@@ -233,40 +250,40 @@ def on_domcontentloaded_jcon():
             textContent = container.textContent or ""
         # 0. Math: type $x^2$ and press Space (double-click an equation later to edit it)!
         if e.key == " " and container.nodeType == Node.TEXT_NODE and window.RadiiCollab and window.RadiiCollab.kdRender:
-            const mm = regex(r"(^|[^\w$])\$(?=\S)([^$\n]*?\S)\$$", "").exec(textContent)
+            mm = regex(r"(^|[^\w$])\$(?=\S)([^$\n]*?\S)\$$", "").exec(textContent)
             if mm:
                 e.preventDefault()
-                const tmp = document.createElement("div")
+                tmp = document.createElement("div")
                 tmp.innerHTML = window.RadiiCollab.kdRender("$" + mm[2] + "$")
-                const mathEl = tmp.firstElementChild
+                mathEl = tmp.firstElementChild
                 if mathEl:
-                    const cut = document.createRange()
+                    cut = document.createRange()
                     cut.setStart(container, mm.index + mm[1].length)
                     cut.setEnd(container, range.startOffset)
                     cut.deleteContents()
                     cut.insertNode(mathEl)
-                    const after = document.createTextNode(" ")
+                    after = document.createTextNode(" ")
                     mathEl.after(after)
-                    const caret = document.createRange()
+                    caret = document.createRange()
                     caret.setStart(after, 1)
                     caret.collapse(True)
                     selection.removeAllRanges()
                     selection.addRange(caret)
-                    const mhost = mathEl.parentElement and mathEl.parentElement.closest("[contenteditable=\"true\"]")
+                    mhost = mathEl.parentElement and mathEl.parentElement.closest("[contenteditable=\"true\"]")
                     if mhost:
-                        mhost.dispatchEvent(new Event("input", {"bubbles": True}))
+                        mhost.dispatchEvent(Event("input", {"bubbles": True}))
                     return
         # 1. Block-Level Double-Colon (::) Macros
         if e.key == " ":
-            const trimmed = textContent.trim()
-            const blockMacros = ["::pagebreak", "::glass", "::aqua", "::console", "::divider", "::bubble", "::alert", "::media", "::code", "::emerald", "::amber", "::crimson", "::amethyst", "::gsky", "::foldout", "::horizon", "::entry"]
-            const divMacro = regex(r"^::divider\{([^}]*)\}$", "").exec(trimmed)
+            trimmed = textContent.trim()
+            blockMacros = ["::pagebreak", "::glass", "::aqua", "::console", "::divider", "::bubble", "::alert", "::media", "::code", "::emerald", "::amber", "::crimson", "::amethyst", "::gsky", "::foldout", "::horizon", "::entry"]
+            divMacro = regex(r"^::divider\{([^}]*)\}$", "").exec(trimmed)
             if blockMacros.includes(trimmed) or divMacro:
                 e.preventDefault()
                 playAeroClickSound(750, 0.15)
                 if container.nodeType == Node.TEXT_NODE:
                     container.nodeValue = container.nodeValue.replace(trimmed, "")
-                const newEl = document.createElement("div")
+                newEl = document.createElement("div")
                 if trimmed == "::glass":
                     newEl.className = "aero-glass-block"
                     newEl.innerHTML = "Aero Glass Module"
@@ -283,20 +300,20 @@ def on_domcontentloaded_jcon():
                     newEl.innerHTML = "<span>Page break</span>"
                 elif divMacro:
                     # ::divider{wavy|Title}: poolside, dual, notched, wavy, dotted, dashed, zigzag, glow, ruler, stitched, bubbles, scallop or aqua
-                    const dp = divMacro[1].split("|")
-                    let dst = (dp[0] or "").trim().toLowerCase()
-                    const dlabel = (dp[1] or "").trim()
+                    dp = divMacro[1].split("|")
+                    dst = (dp[0] or "").trim().toLowerCase()
+                    dlabel = (dp[1] or "").trim()
                     if ["aqua", "poolside", "dual", "notched", "wavy", "dotted", "dashed", "zigzag", "glow", "ruler", "stitched", "bubbles", "scallop", "neon", "arrows", "fade", "swallow", "triple", "stepped", "crest", "ticket", "gel", "glass", "rim"].indexOf(dst) == -1:
                         dst = "aqua"
-                    const dnamed = ["aqua", "poolside", "dual", "notched", "wavy", "dotted", "dashed", "zigzag", "glow", "ruler", "stitched", "bubbles", "scallop", "neon", "arrows", "fade", "swallow", "triple", "stepped", "crest", "ticket", "gel", "glass", "rim"].indexOf((dp[0] or "").trim().toLowerCase()) != -1
-                    const dcol = (dp[2] or "").trim().toLowerCase()
-                    const dcc = " kd-div-c-" + dcol if dnamed and ["red", "orange", "gold", "yellow", "lime", "green", "turquoise", "teal", "cyan", "blue", "purple", "pink", "slate", "white", "fog", "black"].indexOf(dcol) != -1 else ""
+                    dnamed = ["aqua", "poolside", "dual", "notched", "wavy", "dotted", "dashed", "zigzag", "glow", "ruler", "stitched", "bubbles", "scallop", "neon", "arrows", "fade", "swallow", "triple", "stepped", "crest", "ticket", "gel", "glass", "rim"].indexOf((dp[0] or "").trim().toLowerCase()) != -1
+                    dcol = (dp[2] or "").trim().toLowerCase()
+                    dcc = " kd-div-c-" + dcol if dnamed and ["red", "orange", "gold", "yellow", "lime", "green", "turquoise", "teal", "cyan", "blue", "purple", "pink", "slate", "white", "fog", "black"].indexOf(dcol) != -1 else ""
                     if dst == "aqua" and not dlabel and not dcc:
                         newEl.className = "aero-liquid-divider"
                     else:
                         newEl.className = "kd-div kd-div-" + dst + dcc + (" kd-div-labeled" if dlabel else "")
                         newEl.setAttribute("contenteditable", "false")
-                        const ln = "<i class=\"kd-div-line\"></i>"
+                        ln = "<i class=\"kd-div-line\"></i>"
                         newEl.innerHTML = ln + "<span class=\"kd-div-label\"></span>" + ln if dlabel else ln
                         if dlabel:
                             newEl.querySelector(".kd-div-label").textContent = dlabel
@@ -321,9 +338,9 @@ def on_domcontentloaded_jcon():
                 range.collapse(False)
                 selection.removeAllRanges()
                 selection.addRange(range)
-                const host = newEl.parentElement and newEl.parentElement.closest("[contenteditable=\"true\"]")
+                host = newEl.parentElement and newEl.parentElement.closest("[contenteditable=\"true\"]")
                 if host:
-                    host.dispatchEvent(new Event("input", {"bubbles": True}))
+                    host.dispatchEvent(Event("input", {"bubbles": True}))
                 return
         # Inline macros need a caret inside a text node (a caret sitting on an element has no offsets to cut)!
         if container.nodeType != Node.TEXT_NODE:
@@ -331,24 +348,24 @@ def on_domcontentloaded_jcon():
         # 2. Comprehensive Inline Macro & Tag Registry
         inlineDefinitions = [{"open": "=Y=", "close": "=Y=", "className": "gel-orb gel-y"}, {"open": "=R=", "close": "=R=", "className": "gel-orb gel-r"}, {"open": "=G=", "close": "=G=", "className": "gel-orb gel-g"}, {"open": "=C=", "close": "=C=", "className": "gel-orb gel-c"}, {"open": "=B=", "close": "=B=", "className": "gel-orb gel-b"}, {"open": "=V=", "close": "=V=", "className": "gel-orb gel-v"}, {"open": "=P=", "close": "=P=", "className": "gel-orb gel-p"}, {"open": "=O=", "close": "=O=", "className": "gel-orb gel-o"}, {"open": "=MG=", "close": "=MG=", "className": "gel-orb gel-mg"}, {"open": "=LM=", "close": "=LM=", "className": "gel-orb gel-lm"}, {"open": "=AQ=", "close": "=AQ=", "className": "gel-orb gel-aq"}, {"open": "=SL=", "close": "=SL=", "className": "gel-orb gel-sl"}, {"open": ";RU;", "close": ";RU;", "className": "gel-stone gel-st-ru"}, {"open": ";CN;", "close": ";CN;", "className": "gel-stone gel-st-cn"}, {"open": ";AM;", "close": ";AM;", "className": "gel-stone gel-st-am"}, {"open": ";CT;", "close": ";CT;", "className": "gel-stone gel-st-ct"}, {"open": ";PD;", "close": ";PD;", "className": "gel-stone gel-st-pd"}, {"open": ";EM;", "close": ";EM;", "className": "gel-stone gel-st-em"}, {"open": ";JD;", "close": ";JD;", "className": "gel-stone gel-st-jd"}, {"open": ";TQ;", "close": ";TQ;", "className": "gel-stone gel-st-tq"}, {"open": ";TZ;", "close": ";TZ;", "className": "gel-stone gel-st-tz"}, {"open": ";SP;", "close": ";SP;", "className": "gel-stone gel-st-sp"}, {"open": ";LP;", "close": ";LP;", "className": "gel-stone gel-st-lp"}, {"open": ";AT;", "close": ";AT;", "className": "gel-stone gel-st-at"}, {"open": ";RQ;", "close": ";RQ;", "className": "gel-stone gel-st-rq"}, {"open": ";OX;", "close": ";OX;", "className": "gel-stone gel-st-ox"}, {"open": "=+Y+=", "close": "=+Y+=", "className": "gel-beacon-chip gel-beacon-y"}, {"open": "=+R+=", "close": "=+R+=", "className": "gel-beacon-chip gel-beacon-r"}, {"open": "=+G+=", "close": "=+G+=", "className": "gel-beacon-chip gel-beacon-g"}, {"open": "=+C+=", "close": "=+C+=", "className": "gel-beacon-chip gel-beacon-c"}, {"open": "=+B+=", "close": "=+B+=", "className": "gel-beacon-chip gel-beacon-b"}, {"open": "=+V+=", "close": "=+V+=", "className": "gel-beacon-chip gel-beacon-v"}, {"open": "=+P+=", "close": "=+P+=", "className": "gel-beacon-chip gel-beacon-p"}, {"open": "=+O+=", "close": "=+O+=", "className": "gel-beacon-chip gel-beacon-o"}, {"open": "=+MG+=", "close": "=+MG+=", "className": "gel-beacon-chip gel-beacon-mg"}, {"open": "=+LM+=", "close": "=+LM+=", "className": "gel-beacon-chip gel-beacon-lm"}, {"open": "=+AQ+=", "close": "=+AQ+=", "className": "gel-beacon-chip gel-beacon-aq"}, {"open": "=+SL+=", "close": "=+SL+=", "className": "gel-beacon-chip gel-beacon-sl"}, {"open": "!!R!", "close": "!!", "className": "gel-ticket-chip gel-ticket-red"}, {"open": "!!O!", "close": "!!", "className": "gel-ticket-chip gel-ticket-orange"}, {"open": "!!GL!", "close": "!!", "className": "gel-ticket-chip gel-ticket-gold"}, {"open": "!!Y!", "close": "!!", "className": "gel-ticket-chip gel-ticket-yellow"}, {"open": "!!L!", "close": "!!", "className": "gel-ticket-chip gel-ticket-lime"}, {"open": "!!G!", "close": "!!", "className": "gel-ticket-chip gel-ticket-green"}, {"open": "!!TU!", "close": "!!", "className": "gel-ticket-chip gel-ticket-turquoise"}, {"open": "!!T!", "close": "!!", "className": "gel-ticket-chip gel-ticket-teal"}, {"open": "!!C!", "close": "!!", "className": "gel-ticket-chip gel-ticket-cyan"}, {"open": "!!B!", "close": "!!", "className": "gel-ticket-chip gel-ticket-blue"}, {"open": "!!PR!", "close": "!!", "className": "gel-ticket-chip gel-ticket-purple"}, {"open": "!!PK!", "close": "!!", "className": "gel-ticket-chip gel-ticket-pink"}, {"open": "!!W!", "close": "!!", "className": "gel-ticket-chip gel-ticket-white"}, {"open": "!!FG!", "close": "!!", "className": "gel-ticket-chip gel-ticket-fog"}, {"open": "!!SL!", "close": "!!", "className": "gel-ticket-chip gel-ticket-slate"}, {"open": "!!BK!", "close": "!!", "className": "gel-ticket-chip gel-ticket-black"}, {"open": "??R?", "close": "??", "className": "gel-arrow-chip gel-arrow-red"}, {"open": "??O?", "close": "??", "className": "gel-arrow-chip gel-arrow-orange"}, {"open": "??GL?", "close": "??", "className": "gel-arrow-chip gel-arrow-gold"}, {"open": "??Y?", "close": "??", "className": "gel-arrow-chip gel-arrow-yellow"}, {"open": "??L?", "close": "??", "className": "gel-arrow-chip gel-arrow-lime"}, {"open": "??G?", "close": "??", "className": "gel-arrow-chip gel-arrow-green"}, {"open": "??TU?", "close": "??", "className": "gel-arrow-chip gel-arrow-turquoise"}, {"open": "??T?", "close": "??", "className": "gel-arrow-chip gel-arrow-teal"}, {"open": "??C?", "close": "??", "className": "gel-arrow-chip gel-arrow-cyan"}, {"open": "??B?", "close": "??", "className": "gel-arrow-chip gel-arrow-blue"}, {"open": "??PR?", "close": "??", "className": "gel-arrow-chip gel-arrow-purple"}, {"open": "??PK?", "close": "??", "className": "gel-arrow-chip gel-arrow-pink"}, {"open": "??W?", "close": "??", "className": "gel-arrow-chip gel-arrow-white"}, {"open": "??FG?", "close": "??", "className": "gel-arrow-chip gel-arrow-fog"}, {"open": "??SL?", "close": "??", "className": "gel-arrow-chip gel-arrow-slate"}, {"open": "??BK?", "close": "??", "className": "gel-arrow-chip gel-arrow-black"}, {"open": ",,R,", "close": ",,", "className": "gel-dogear-chip gel-dogear-red"}, {"open": ",,O,", "close": ",,", "className": "gel-dogear-chip gel-dogear-orange"}, {"open": ",,GL,", "close": ",,", "className": "gel-dogear-chip gel-dogear-gold"}, {"open": ",,Y,", "close": ",,", "className": "gel-dogear-chip gel-dogear-yellow"}, {"open": ",,L,", "close": ",,", "className": "gel-dogear-chip gel-dogear-lime"}, {"open": ",,G,", "close": ",,", "className": "gel-dogear-chip gel-dogear-green"}, {"open": ",,TU,", "close": ",,", "className": "gel-dogear-chip gel-dogear-turquoise"}, {"open": ",,T,", "close": ",,", "className": "gel-dogear-chip gel-dogear-teal"}, {"open": ",,C,", "close": ",,", "className": "gel-dogear-chip gel-dogear-cyan"}, {"open": ",,B,", "close": ",,", "className": "gel-dogear-chip gel-dogear-blue"}, {"open": ",,PR,", "close": ",,", "className": "gel-dogear-chip gel-dogear-purple"}, {"open": ",,PK,", "close": ",,", "className": "gel-dogear-chip gel-dogear-pink"}, {"open": ",,W,", "close": ",,", "className": "gel-dogear-chip gel-dogear-white"}, {"open": ",,FG,", "close": ",,", "className": "gel-dogear-chip gel-dogear-fog"}, {"open": ",,SL,", "close": ",,", "className": "gel-dogear-chip gel-dogear-slate"}, {"open": ",,BK,", "close": ",,", "className": "gel-dogear-chip gel-dogear-black"}, {"open": "__R_", "close": "__", "className": "gel-keycap-chip gel-keycap-red"}, {"open": "__O_", "close": "__", "className": "gel-keycap-chip gel-keycap-orange"}, {"open": "__GL_", "close": "__", "className": "gel-keycap-chip gel-keycap-gold"}, {"open": "__Y_", "close": "__", "className": "gel-keycap-chip gel-keycap-yellow"}, {"open": "__L_", "close": "__", "className": "gel-keycap-chip gel-keycap-lime"}, {"open": "__G_", "close": "__", "className": "gel-keycap-chip gel-keycap-green"}, {"open": "__TU_", "close": "__", "className": "gel-keycap-chip gel-keycap-turquoise"}, {"open": "__T_", "close": "__", "className": "gel-keycap-chip gel-keycap-teal"}, {"open": "__C_", "close": "__", "className": "gel-keycap-chip gel-keycap-cyan"}, {"open": "__B_", "close": "__", "className": "gel-keycap-chip gel-keycap-blue"}, {"open": "__PR_", "close": "__", "className": "gel-keycap-chip gel-keycap-purple"}, {"open": "__PK_", "close": "__", "className": "gel-keycap-chip gel-keycap-pink"}, {"open": "__W_", "close": "__", "className": "gel-keycap-chip gel-keycap-white"}, {"open": "__FG_", "close": "__", "className": "gel-keycap-chip gel-keycap-fog"}, {"open": "__SL_", "close": "__", "className": "gel-keycap-chip gel-keycap-slate"}, {"open": "__BK_", "close": "__", "className": "gel-keycap-chip gel-keycap-black"}, {"open": "&&", "close": "&&", "className": "spark-text"}, {"open": "&", "close": "&", "className": "sparklet-text", "hug": True}, {"open": "~G~", "close": "~G~", "className": "gel-green-flash"}, {"open": "~U~", "close": "~U~", "className": "liquid-underline"}, {"open": "~B~", "close": "~B~", "className": "glossy-border-badge"}, {"open": "~S~", "close": "~S~", "className": "cyber-glow-spark"}, {"open": "~L~", "close": "~L~", "className": "liquid-text-glow"}, {"open": "~M~", "close": "~M~", "className": "reflected-text-block", "isMirror": True}, {"open": "~E~", "close": "~E~", "className": "embossed-glass-text"}, {"open": "~W~", "close": "~W~", "className": "kinetic-wave-text", "isWave": True}, {"open": "`", "close": "`", "tagName": "code"}, {"open": "**", "close": "**", "tagName": "strong"}, {"open": "*", "close": "*", "tagName": "em", "isItalic": True}, {"open": "!#A#", "close": "#", "className": "aero-tag-chip tag-chip-a"}, {"open": "!#G#", "close": "#", "className": "aero-tag-chip tag-chip-g"}, {"open": "!#O#", "close": "#", "className": "aero-tag-chip tag-chip-o"}, {"open": "!#R#", "close": "#", "className": "aero-tag-chip tag-chip-r"}, {"open": "!#PR#", "close": "#", "className": "aero-tag-chip tag-chip-pr"}, {"open": "!#PK#", "close": "#", "className": "aero-tag-chip tag-chip-pk"}, {"open": "!#Y#", "close": "#", "className": "aero-tag-chip tag-chip-y"}, {"open": "!#SL#", "close": "#", "className": "aero-tag-chip tag-chip-sl"}, {"open": "#C#", "close": "#", "className": "gel-bubble-chip gel-chip-cyan"}, {"open": "#O#", "close": "#", "className": "gel-bubble-chip gel-chip-orange"}, {"open": "#G#", "close": "#", "className": "gel-bubble-chip gel-chip-green"}, {"open": "#R#", "close": "#", "className": "gel-bubble-chip gel-chip-red"}, {"open": "#PR#", "close": "#", "className": "gel-bubble-chip gel-chip-purple"}, {"open": "#PK#", "close": "#", "className": "gel-bubble-chip gel-chip-pink"}, {"open": "#Y#", "close": "#", "className": "gel-bubble-chip gel-chip-yellow"}, {"open": "#B#", "close": "#", "className": "gel-bubble-chip gel-chip-blue"}, {"open": "#L#", "close": "#", "className": "gel-bubble-chip gel-chip-lime"}, {"open": "#T#", "close": "#", "className": "gel-bubble-chip gel-chip-teal"}, {"open": "#GL#", "close": "#", "className": "gel-bubble-chip gel-chip-gold"}, {"open": "#SL#", "close": "#", "className": "gel-bubble-chip gel-chip-slate"}, {"open": "#W#", "close": "#", "className": "gel-bubble-chip gel-chip-white"}, {"open": "#BK#", "close": "#", "className": "gel-bubble-chip gel-chip-black"}, {"open": "#FG#", "close": "#", "className": "gel-bubble-chip gel-chip-fog"}, {"open": "#TU#", "close": "#", "className": "gel-bubble-chip gel-chip-turquoise"}, {"open": "~WD~", "close": "~WD~", "className": "gel-chip-waterdrop"}, {"open": "~SF~", "close": "~SF~", "className": "gel-chip-solarflare"}, {"open": "~AW~", "close": "~AW~", "className": "gel-chip-aurorawave"}, {"open": "~FN~", "close": "~FN~", "className": "applet-foldout-tab"}, {"open": "~TS~", "close": "~TS~", "className": "applet-aqua-switch", "isToggle": True}, {"open": "~SM~", "close": "~SM~", "className": "applet-glass-stamp"}, {"open": "~TB~", "close": "~TB~", "className": "applet-state-button state-green", "isStateToggle": True}, {"open": "~VD~", "close": "~VD~", "className": "applet-volume-dial", "isVolumeDial": True}, {"open": "~BC~", "close": "~BC~", "className": "applet-battery-cell", "isBatteryCell": True}, {"open": "~CD~", "close": "~CD~", "className": "applet-calendar-desk"}, {"open": "~SR~", "close": "~SR~", "className": "applet-star-rating"}, {"open": "~CC~", "close": "~CC~", "className": "applet-counter-badge"}, {"open": "~LK~", "close": "~LK~", "className": "applet-security-latch", "isSecurityLatch": True}, {"open": "~PR~", "close": "~PR~", "className": "applet-playback-ribbon"}, {"open": "~CR~", "close": "~CR~", "className": "applet-cpu-gauge"}, {"open": "~SI~", "close": "~SI~", "className": "applet-stepper-mesh"}, {"open": "~MP~", "close": "~MP~", "className": "effect-mercury-pearl"}, {"open": "~PG~", "close": "~PG~", "className": "effect-prism-refract"}, {"open": "~CB~", "close": "~CB~", "className": "effect-screen-cavity"}, {"open": "~OA~", "close": "~OA~", "className": "effect-abyssal-plate"}, {"open": "~MM~", "close": "~MM~", "className": "effect-metallic-mesh"}, {"open": "~FE~", "close": "~FE~", "className": "effect-fluid-expand"}, {"open": "~MR~", "close": "~MR~", "className": "effect-metric-cavity"}, {"open": "~PO~", "close": "~PO~", "className": "effect-pearl-orb"}, {"open": "~LF~", "close": "~LF~", "className": "effect-lens-flare"}, {"open": "~DS~", "close": "~DS~", "className": "effect-drop-shadow-window"}, {"open": "~GL~", "close": "~GL~", "className": "effect-glow-tube"}, {"open": "~HB~", "close": "~HB~", "className": "effect-hardware-bevel"}, {"open": "~IS~", "close": "~IS~", "className": "effect-screen-segment"}, {"open": "~GC~", "close": "~GC~", "className": "effect-gel-capsule"}, {"open": "~KO~", "close": "~KO~", "className": "effect-fluid-orbit"}, {"open": "~XG~", "close": "~XG~", "className": "effect-xray-glass"}, {"open": "~ORB~", "close": "~ORB~", "className": "applet-hydro-orb orb-blue"}, {"open": "~WL~", "close": "~WL~", "className": "effect-waveform-line"}, {"open": "~PM~", "close": "~PM~", "className": "effect-plasma-gel"}, {"open": "~SLS~", "close": "~SLS~", "className": "applet-lock-slider"}, {"open": "~VM~", "close": "~VM~", "className": "applet-gadget-clock"}, {"open": "~WB~", "close": "~WB~", "className": "effect-water-bubble"}, {"open": "~GLO~", "close": "~GLO~", "className": "effect-glow-tracer"}, {"open": "~MT~", "close": "~MT~", "className": "applet-metal-trigger"}, {"open": "~IC~", "close": "~IC~", "className": "applet-inset-check"}, {"open": "~ST~", "close": "~ST~", "className": "effect-shimmer-title"}, {"open": "~WD-Y~", "close": "~", "className": "droplet-amber"}, {"open": "~WD-R~", "close": "~", "className": "droplet-crimson"}, {"open": "~WD-PK~", "close": "~", "className": "droplet-fuchsia"}, {"open": "~WD-PR~", "close": "~", "className": "droplet-amethyst"}, {"open": "~WD-O~", "close": "~", "className": "droplet-tangerine"}, {"open": "~WD-SL~", "close": "~", "className": "droplet-slate"}, {"open": "~FUNC~", "close": "~FUNC~", "className": "dev-chip-function"}, {"open": "~VAR~", "close": "~VAR~", "className": "dev-chip-variable"}, {"open": "~HEX~", "close": "~HEX~", "className": "dev-chip-hex"}, {"open": "~STR~", "close": "~STR~", "className": "dev-chip-string"}, {"open": "~RS~", "close": "~RS~", "className": "av-chip-radar-sweep"}, {"open": "~HD~", "close": "~HD~", "className": "av-chip-heading"}, {"open": "~AL~", "close": "~AL~", "className": "av-chip-altimeter"}, {"open": "~SG~", "close": "~SG~", "className": "av-chip-signal"}, {"open": "~PP-C~", "close": "~", "className": "megachip-plasma plasma-cyan"}, {"open": "~PP-O~", "close": "~", "className": "megachip-plasma plasma-orange"}, {"open": "~PP-R~", "close": "~", "className": "megachip-plasma plasma-crimson"}, {"open": "~PP-L~", "close": "~", "className": "megachip-plasma plasma-lime"}, {"open": "~GB-B~", "close": "~", "className": "megachip-glass-bracket bracket-blue"}, {"open": "~GB-PR~", "close": "~", "className": "megachip-glass-bracket bracket-amethyst"}, {"open": "~GB-PK~", "close": "~", "className": "megachip-glass-bracket bracket-fuchsia"}, {"open": "~GB-Y~", "close": "~", "className": "megachip-glass-bracket bracket-amber"}, {"open": "~CN-SL~", "close": "~", "className": "megachip-circuit-node circuit-slate"}, {"open": "~CN-T~", "close": "~", "className": "megachip-circuit-node circuit-teal"}, {"open": "~CN-GL~", "close": "~", "className": "megachip-circuit-node circuit-gold"}, {"open": "~CN-R~", "close": "~", "className": "megachip-circuit-node circuit-ruby"}, {"open": "~DR~", "close": "~DR~", "className": "jr-chip-date-plate"}, {"open": "~MD~", "close": "~MD~", "className": "jr-chip-mood"}, {"open": "~VO~", "close": "~VO~", "className": "jr-chip-voice-tag"}, {"open": "~WX~", "close": "~WX~", "className": "jr-chip-weather"}, {"open": "~WS~", "close": "~WS~", "className": "jr-chip-wax-stamp"}, {"open": "~B-B~", "close": "~", "className": "aero-glass-badge-chip badge-frame-sky"}, {"open": "~B-G~", "close": "~", "className": "aero-glass-badge-chip badge-frame-emerald"}, {"open": "~B-O~", "close": "~", "className": "aero-glass-badge-chip badge-frame-orange"}, {"open": "~B-R~", "close": "~", "className": "aero-glass-badge-chip badge-frame-crimson"}, {"open": "~B-PR~", "close": "~", "className": "aero-glass-badge-chip badge-frame-amethyst"}, {"open": "~B-PK~", "close": "~", "className": "aero-glass-badge-chip badge-frame-rose"}, {"open": "~B-Y~", "close": "~", "className": "aero-glass-badge-chip badge-frame-gold"}, {"open": "~TL~", "close": "~TL~", "className": "effect-tinted-lens"}, {"open": "~NO~", "close": "~NO~", "className": "applet-neon-node node-cyan"}, {"open": "~SL~", "close": "~SL~", "className": "effect-audio-stream-loop"}, {"open": "~BG~", "close": "~BG~", "className": "effect-biogel-capsule"}, {"open": "~LS~", "close": "~LS~", "className": "applet-latch-toggle"}, {"open": "~TIM~", "close": "~TIM~", "className": "applet-gadget-system-clock"}, {"open": "~FT~", "close": "~FT~", "className": "jr-folder-tab"}, {"open": "~PT~", "close": "~PT~", "className": "jr-progress-capsule"}, {"open": "~MC~", "close": "~MC~", "className": "jr-digital-counter"}, {"open": "~RD~", "close": "~RD~", "className": "jr-dot-matrix"}, {"open": "~LL~", "close": "~ST~", "className": "jr-latch-lock"}, {"open": "~WR~", "close": "~WR~", "className": "effect-neon-ribbon"}, {"open": "~DH-B~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-sky", "isMultiDuplex": True}, {"open": "~DH-G~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-emerald", "isMultiDuplex": True}, {"open": "~DH-O~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-orange", "isMultiDuplex": True}, {"open": "~DH-PR~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-amethyst", "isMultiDuplex": True}, {"open": "~SH-B~", "close": "~", "className": "gel-chip-swayed swayed-sky"}, {"open": "~SH-G~", "close": "~", "className": "gel-chip-swayed swayed-emerald"}, {"open": "~SH-O~", "close": "~", "className": "gel-chip-swayed swayed-orange"}, {"open": "~SH-PR~", "close": "~", "className": "gel-chip-swayed swayed-amethyst"}, {"open": "~PH-B~", "close": "~", "className": "gel-chip-pill-variant pill-sky"}, {"open": "~PH-G~", "close": "~", "className": "gel-chip-pill-variant pill-emerald"}, {"open": "~PH-O~", "close": "~", "className": "gel-chip-pill-variant pill-orange"}, {"open": "~PH-PR~", "close": "~", "className": "gel-chip-pill-variant pill-amethyst"}, {"open": "~PC-Y~", "close": "~", "className": "gel-chip-pastel pastel-yellow"}, {"open": "~PC-B~", "close": "~", "className": "gel-chip-pastel pastel-blue"}, {"open": "~PC-G~", "close": "~", "className": "gel-chip-pastel pastel-green"}, {"open": "~PC-PK~", "close": "~", "className": "gel-chip-pastel pastel-pink"}, {"open": "~PC-PR~", "close": "~", "className": "gel-chip-pastel pastel-purple"}, {"open": "~PC-O~", "close": "~", "className": "gel-chip-pastel pastel-orange"}, {"open": "~DR-O~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-tangerine"}, {"open": "~DR-Y~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-citrus"}, {"open": "~DR-G~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-emerald"}, {"open": "~DR-B~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-sapphire"}, {"open": "~DR-PR~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-amethyst"}, {"open": "~DR-PK~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-fuchsia"}, {"open": "~DR-R~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-crimson"}, {"open": "~DR-SL~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-slate"}].concat(window.OMICRON_EXTRA_DEFS or [], window.OMICRON_NEW_DEFS or [])
         for def_ in inlineDefinitions:
-            let openIdx = textContent.indexOf(def_.open)
+            openIdx = textContent.indexOf(def_.open)
             # a lone & (&sparklet&) must hug its words, not sit inside a word (AT&T) or be part of &&: find the first pair that does
-            let hugEnd = -1
+            hugEnd = -1
             if def_.hug:
-                const hm = regex(r"(^|[^\w&])&(?=[^\s&])([^\s&](?:[^&\n]*[^\s&])?)&(?![\w&])", "").exec(textContent)
+                hm = regex(r"(^|[^\w&])&(?=[^\s&])([^\s&](?:[^&\n]*[^\s&])?)&(?![\w&])", "").exec(textContent)
                 if not hm:
                     continue
                 openIdx = hm.index + hm[1].length
                 hugEnd = openIdx + 1 + hm[2].length
             if openIdx == -1:
                 continue
-            let closeIdx = hugEnd if hugEnd != -1 else textContent.indexOf(def_.close, openIdx + def_.open.length)
+            closeIdx = hugEnd if hugEnd != -1 else textContent.indexOf(def_.close, openIdx + def_.open.length)
             if closeIdx == -1:
                 continue
             e.preventDefault()
             playAeroClickSound(850, 0.12)
             const targetText = textContent.substring(openIdx + def_.open.length, closeIdx).trim()
-            const targetRange = document.createRange()
+            targetRange = document.createRange()
             targetRange.setStart(container, openIdx)
             targetRange.setEnd(container, closeIdx + def_.close.length)
             targetRange.deleteContents()
@@ -357,11 +374,11 @@ def on_domcontentloaded_jcon():
                 newNode = document.createElement("div")
                 newNode.className = def_.className
                 newNode.setAttribute("contenteditable", "false")
-                const leftInput = document.createElement("div")
+                leftInput = document.createElement("div")
                 leftInput.className = "input-left"
                 leftInput.setAttribute("contenteditable", "true")
                 leftInput.innerText = targetText or "Left"
-                const rightInput = document.createElement("div")
+                rightInput = document.createElement("div")
                 rightInput.className = "input-right"
                 rightInput.setAttribute("contenteditable", "true")
                 rightInput.innerText = "Right"
@@ -375,7 +392,7 @@ def on_domcontentloaded_jcon():
                     newNode.innerText = targetText
                 elif def_.isWave:
                     cfor let i = 0; i < targetText.length; i += 1:
-                        const charSpan = document.createElement("span")
+                        charSpan = document.createElement("span")
                         charSpan.className = "kinetic-wave-char"
                         charSpan.innerText = targetText[i]
                         charSpan.style.animationDelay = i * 0.1 + "s"
@@ -441,14 +458,14 @@ def on_domcontentloaded_jcon():
                         newNode.querySelector("span:not(.latch-icon-frame)").innerText = f"{targetText}: LOCKED"
                 newNode.addEventListener("click", on_click_5)
             targetRange.insertNode(newNode)
-            const afterRange = document.createRange()
+            afterRange = document.createRange()
             afterRange.setStartAfter(newNode)
             afterRange.collapse(True)
             selection.removeAllRanges()
             selection.addRange(afterRange)
-            const host2 = newNode.parentElement and newNode.parentElement.closest("[contenteditable=\"true\"]")
+            host2 = newNode.parentElement and newNode.parentElement.closest("[contenteditable=\"true\"]")
             if host2:
-                host2.dispatchEvent(new Event("input", {"bubbles": True}))
+                host2.dispatchEvent(Event("input", {"bubbles": True}))
             break
     pageContainer.addEventListener("keydown", on_keydown)
 document.addEventListener("DOMContentLoaded", on_domcontentloaded_jcon)
@@ -458,10 +475,10 @@ def clearPage():
     renderDocument()
 def exportBodyHTML():
     bodyHTML = ""
-    def each_item(item):
+    def each_item_2(item):
         inner = ""
         if item.type == "heading":
-            const tag = "h2" if item.variant == "h2" else ("p" if item.variant == "subtitle" else "h1")
+            tag = "h2" if item.variant == "h2" else ("p" if item.variant == "subtitle" else "h1")
             const cls = "wysiwyg-h2" if item.variant == "h2" else ("wysiwyg-subtitle" if item.variant == "subtitle" else "wysiwyg-h1")
             inner = ("<" + String(tag) + " class=\"" + String(cls) + "\"" + String(f" style=\"color:{accentColor}\"" if item.variant == "h1" else "") + ">" + String(item.content) + "</" + String(tag) + ">")
         elif item.type == "paragraph":
@@ -478,33 +495,38 @@ def exportBodyHTML():
         elif item.type == "html":
             inner = item.content
         elif item.type == "card":
-            const parts = String(item.content).split("|")
+            parts = String(item.content).split("|")
             const cls = "card-glass" if item.variant == "glass" else "card-border"
             inner = ("<div class=\"" + String(cls) + "\" style=\"--om-a:" + String(accentColor) + "\">\n    <h3>" + String(parts[0]) + "</h3>\n    <p>" + String(parts[1] or "") + "</p>\n  </div>")
         bs = blockStyleCss(item)
         bodyHTML += ("  <div class=\"omicron-block\"" + String(f" style=\"{bs}\"" if bs else "") + ">" + String(inner) + "</div>\n")
-    elementsList.forEach(each_item)
+    elementsList.forEach(each_item_2)
     return bodyHTML
 # Pages holding BitLang programs carry the tiny runtime so they play when exported!
 blSrc = ""
 bbSrc = ""
+def then_r_jcon(r):
+    return r.text()
 def then_t_jcon(t):
     blSrc = t
 def on_error_jcon():
     pass
-fetch("bitlang.js?v=20261219p").then(lambda r: r.text()).then(then_t_jcon).catch(on_error_jcon)
+fetch("bitlang.js?v=20261219p").then(then_r_jcon).then(then_t_jcon).catch(on_error_jcon)
+def then_r_jcon_2(r):
+    return r.text()
 def then_t_jcon_2(t):
     bbSrc = t
 def on_error_jcon_2():
     pass
-fetch("bb-lite.js?v=20261219p").then(lambda r: r.text()).then(then_t_jcon_2).catch(on_error_jcon_2)
+fetch("bb-lite.js?v=20261219p").then(then_r_jcon_2).then(then_t_jcon_2).catch(on_error_jcon_2)
 def blExportScript():
     body = exportBodyHTML()
     hasProg = regex(r"bl-prog", "").test(body)
     hasSong = regex(r"bb-chip", "").test(body)
     if not hasProg and not hasSong:
         return ""
-    safe = lambda t: t.replace(regex(r"<\/script", "gi"), "<\\/script")
+    def safe(t):
+        return t.replace(regex(r"<\/script", "gi"), "<\\/script")
     out = "\n<script>\n"
     if hasProg and blSrc:
         out += safe(blSrc) + "\n"
@@ -530,7 +552,9 @@ def copyCodeToClipboard():
     navigator.clipboard.writeText(textarea.value)
     btn = document.getElementById("copy-btn")
     btn.innerText = "✅ COPIED!"
-    setTimeout(lambda: (btn.innerText := "📋 COPY TO CLIPBOARD"), 2000)
+    def later_3():
+        return (btn.innerText := "📋 COPY TO CLIPBOARD")
+    setTimeout(later_3, 2000)
 # Initial Load
 if window.__omicronWidth:
     updateCanvasWidth(window.__omicronWidth)

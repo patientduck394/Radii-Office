@@ -71,7 +71,7 @@ def fn_w61f():
         cfor let n = container.firstChild; n; n = n.nextSibling:
             if n.nodeType != 1 or not BLOCKY.test(n.tagName):
                 return True
-            const id = n.getAttribute("data-rb")
+            id = n.getAttribute("data-rb")
             if not id or seen[id]:
                 return True
             seen[id] = True
@@ -106,7 +106,7 @@ def fn_w61f():
         return node if node and node.nodeType == 1 else None
     def offsetIn(block, node, off):
         try:
-            const r = document.createRange()
+            r = document.createRange()
             r.setStart(block, 0)
             r.setEnd(node, off)
             return r.toString().length
@@ -140,9 +140,9 @@ def fn_w61f():
         if not a or not f:
             return
         try:
-            const pa = pointAt(a, c.ao)
-            const pf = pointAt(f, c.fo)
-            const s = window.getSelection()
+            pa = pointAt(a, c.ao)
+            pf = pointAt(f, c.fo)
+            s = window.getSelection()
             s.setBaseAndExtent(pa[0], pa[1], pf[0], pf[1])
         except Exception as e:
             pass
@@ -160,7 +160,7 @@ def fn_w61f():
             else:
                 frag = parse(t.html)
                 normalize(frag)
-                const div = document.createElement("div")
+                div = document.createElement("div")
                 div.appendChild(frag)
                 t.html = div.innerHTML
                 frag = div
@@ -184,7 +184,7 @@ def fn_w61f():
                 return
             at = 0
             cfor let k = i - 1; k >= 0; k -= 1:
-                const p = out.indexOf(list[k])
+                p = out.indexOf(list[k])
                 if p != -1:
                     at = p + 1
                     break
@@ -217,7 +217,7 @@ def fn_w61f():
             keep[id] = True
             el = ed.querySelector(":scope > [data-rb=\"" + id + "\"]")
             if not el or el.outerHTML != html:
-                const fresh = parse(html).firstElementChild
+                fresh = parse(html).firstElementChild
                 if not fresh:
                     return
                 fresh.setAttribute("data-rb", id)
@@ -255,19 +255,19 @@ def fn_w61f():
         Object.keys(changed).concat(Object.keys(lostNow)).forEach(each_k)
         act0 = activeId()
         if pagesChanged:
-            const list = RC.unit("pages") or []
+            list = RC.unit("pages") or []
             if list.length:
                 def map_p(p):
                     return p.id
-                const ids = list.map(map_p)
+                ids = list.map(map_p)
                 # Pages only we have (just added, not sent yet) stay too!
                 def keep_t(t):
                     return ids.indexOf(t.id) == -1 and t.id != "rc-loading" and RC.unit("o:" + t.id) == None
-                const mine = [] if full else kdTabs.filter(keep_t)
+                mine = [] if full else kdTabs.filter(keep_t)
                 # Pages someone added at the same instant (a list that lost the race) stay too!
                 def keep_p(p):
                     return ids.indexOf(p.id) == -1
-                const lostPages = (lostNow.pages or []).filter(keep_p)
+                lostPages = (lostNow.pages or []).filter(keep_p)
                 def map_p_2(p):
                     t = tabById(p.id) or {"id": p.id, "name": p.name, "html": ""}
                     if ids.indexOf(p.id) != -1:
@@ -275,7 +275,7 @@ def fn_w61f():
                     if full or lostPages.indexOf(p) != -1:
                         touched[p.id] = True
                     return t
-                const next = list.concat(lostPages).map(map_p_2).concat(mine)
+                next = list.concat(lostPages).map(map_p_2).concat(mine)
                 if mine.length or lostPages.length:
                     again.push("pages")
                 kdTabs.length = 0
@@ -292,19 +292,19 @@ def fn_w61f():
             if not t:
                 return
             if pid == act:
-                const fresh = act != act0 or full
+                fresh = act != act0 or full
                 if fresh:
                     ed.innerHTML = ""
                 if patchActive(pid, fresh):
                     again.push("o:" + pid)
                 t.html = ed.innerHTML
             else:
-                const d = document.createElement("div")
+                d = document.createElement("div")
                 d.innerHTML = t.html or ""
                 normalize(d)
                 def call_fn_n_2(n):
                     return n.getAttribute("data-rb")
-                const mo = mergedOrder(pid, [] if full else [].map.call(d.children, call_fn_n_2))
+                mo = mergedOrder(pid, [] if full else [].map.call(d.children, call_fn_n_2))
                 def map_id(id):
                     return RC.unit("b:" + pid + ":" + id) or ""
                 t.html = mo.order.map(map_id).join("")
@@ -429,15 +429,15 @@ def fn_w61f():
                 return
             r = None
             try:
-                const pt = pointAt(block, c.o or 0)
-                const rg = document.createRange()
+                pt = pointAt(block, c.o or 0)
+                rg = document.createRange()
                 rg.setStart(pt[0], pt[1])
                 rg.collapse(True)
                 r = rg.getClientRects()[0] or None
             except Exception as e:
                 pass
             if not r or not r.height:
-                const br = block.getBoundingClientRect()
+                br = block.getBoundingClientRect()
                 r = {"left": br.left, "top": br.top, "height": Math.min(22, br.height or 20)}
             if r.top < box.top - 4 or r.top > box.bottom:
                 return
@@ -488,7 +488,7 @@ def fn_w61f():
                 if a:
                     fn(a)
             elif (t.html or "").indexOf(id) != -1:
-                const d = document.createElement("div")
+                d = document.createElement("div")
                 d.innerHTML = t.html
                 const a = d.querySelector(".rc-anchor[data-cid=\"" + id + "\"]")
                 if a:
@@ -497,12 +497,12 @@ def fn_w61f():
         kdTabs.forEach(each_t_6)
         save()
         kdSaveTabs()
-    def fn_3():
+    def list_2():
         def map_x(x):
             txt = (x.el.textContent or "").trim()
             return {"id": x.el.getAttribute("data-cid"), "where": "“" + (txt.slice(0, 40) + "…" if txt.length > 40 else txt) + "” · " + x.tab.name, "items": threadOf(x.el)}
         return allAnchors().map(map_x)
-    def fn_text(text, me):
+    def add_2(text, me):
         r = lastSel
         if not r or r.collapsed or not ed.contains(r.startContainer):
             RC.toast("Select some text in the " + APP.doc + " first, then write your comment!")
@@ -524,19 +524,19 @@ def fn_w61f():
         save()
         RC.changed()
         return True
-    def fn_id(id, text, me):
+    def reply_2(id, text, me):
         def edit_thread_fn_a(a):
             th = threadOf(a)
             th.push({"by": me.id, "name": me.name, "text": text, "at": Date.now()})
             a.setAttribute("data-thread", JSON.stringify(th))
         editThread(id, edit_thread_fn_a)
-    def fn_id_2(id):
+    def resolve_2(id):
         def edit_thread_fn_a_2(a):
             while a.firstChild:
                 a.parentNode.insertBefore(a.firstChild, a)
             a.remove()
         editThread(id, edit_thread_fn_a_2)
-    def fn_id_3(id):
+    def jump_2(id):
         def find_x(x):
             return x.el.getAttribute("data-cid") == id
         hit = allAnchors().find(find_x)
@@ -551,25 +551,26 @@ def fn_w61f():
             def later():
                 a.classList.remove("rc-flash")
             setTimeout(later, 1300)
-    comments = {"hint": "Select text, then comment on it", "list": fn_3, "add": fn_text, "reply": fn_id, "resolve": fn_id_2, "jump": fn_id_3}
+    comments = {"hint": "Select text, then comment on it", "list": list_2, "add": add_2, "reply": reply_2, "resolve": resolve_2, "jump": jump_2}
     # ---------- Wire it up ----------
-    def fn_k(k):
+    def mergeable_2(k):
         return k == "pages" or k.indexOf("o:") == 0
-    RC.init({"app": APP.key, "appName": APP.name, "docName": APP.doc, "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": fn_k, "begin": begin, "end": end, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
+    RC.init({"app": APP.key, "appName": APP.name, "docName": APP.doc, "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": mergeable_2, "begin": begin, "end": end, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
     def on_input():
         RC.changed()
         RC.cursorMoved()
     ed.addEventListener("input", on_input)
     # Page adds, renames, deletes and switches all pass through kdSaveTabs!
     origSave = window.kdSaveTabs
-    def fn_4():
+    @function
+    def kd_save_tabs():
         origSave.apply(this, arguments)
         RC.changed()
-    window.kdSaveTabs = fn_4
-    def fn_5():
+    window.kdSaveTabs = kd_save_tabs
+    def fn_3():
         if RC.isLive() and not RC.isApplying():
             RC.changed()
-    new MutationObserver(fn_5).observe(ed, {"childList": True, "subtree": True, "characterData": True})
+    MutationObserver(fn_3).observe(ed, {"childList": True, "subtree": True, "characterData": True})
     def on_click(e):
         if e.target.closest and e.target.closest(".rc-anchor"):
             RC.open("comments")

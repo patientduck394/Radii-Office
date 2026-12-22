@@ -1,6 +1,5 @@
-# radix: js wrap
+# radix: js strict wrap
 # Palette: shapes, fills and the canvas renderer. The page on screen (DOM) and the picture you download (canvas) are drawn from the same data and the same shape paths.
-use strict
 PL = (window.PL := window.PL or {})
 # ---------- shapes: each makes an SVG path string in pixels for a box of w x h ----------
 def fn_d(d):
@@ -79,54 +78,54 @@ def squircleD(w, h, r):
     corner = fn_k_2
     return "M" + f(SQ * c[0]) + " 0" + "H" + f(w - SQ * c[1]) + corner(1) + "V" + f(h - SQ * c[2]) + corner(2) + "H" + f(SQ * c[3]) + corner(3) + "V" + f(SQ * c[0]) + corner(0) + "Z"
 PL.squircleD = squircleD
-def fn_w(w, h, r):
+def d_2(w, h, r):
     return rr(w, h, r)
-def fn_w_2(w, h, r):
+def d_3(w, h, r):
     return squircleD(w, h, Math.min(w, h) * 0.22 if r == None else r)
-def fn_w_3(w, h, r):
+def d_4(w, h, r):
     return rr(w, h, Math.min(w, h) * 0.22 if r == None else r)
-def fn_w_4(w, h):
+def d_5(w, h):
     return "M0 " + h / 2 + "A" + w / 2 + " " + h / 2 + " 0 1 1 " + w + " " + h / 2 + "A" + w / 2 + " " + h / 2 + " 0 1 1 0 " + h / 2 + "Z"
-def fn_w_5(w, h):
+def d_6(w, h):
     return poly([[w / 2, 0], [w, h], [0, h]])
-def fn_w_6(w, h):
+def d_7(w, h):
     return poly([[w / 2, 0], [w, h / 2], [w / 2, h], [0, h / 2]])
-def fn_w_7(w, h):
+def d_8(w, h):
     return ngon(5, w, h)
-def fn_w_8(w, h):
+def d_9(w, h):
     return ngon(6, w, h, 30)
-def fn_w_9(w, h):
+def d_10(w, h):
     return star(5, w, h, 0.42)
-def fn_w_10(w, h):
+def d_11(w, h):
     return star(12, w, h, 0.78)
-def fn_w_11(w, h):
+def d_12(w, h):
     return poly([[0, h * 0.33], [w * 0.6, h * 0.33], [w * 0.6, 0], [w, h / 2], [w * 0.6, h], [w * 0.6, h * 0.67], [0, h * 0.67]])
-def fn_w_12(w, h):
+def d_13(w, h):
     return sc("M50 92C20 70 4 52 4 33C4 17 16 8 29 8C39 8 46 13 50 21C54 13 61 8 71 8C84 8 96 17 96 33C96 52 80 70 50 92Z", w, h)
-def fn_w_13(w, h):
+def d_14(w, h):
     a = w * 0.34
     b = h * 0.34
     return poly([[a, 0], [w - a, 0], [w - a, b], [w, b], [w, h - b], [w - a, h - b], [w - a, h], [a, h], [a, h - b], [0, h - b], [0, b], [a, b]])
-def fn_w_14(w, h):
+def d_15(w, h):
     r = Math.min(w, h) * 0.2
     b = h * 0.82
     return "M" + r + " 0H" + (w - r) + "A" + r + " " + r + " 0 0 1 " + w + " " + r + "V" + (b - r) + "A" + r + " " + r + " 0 0 1 " + (w - r) + " " + b + "H" + w * 0.34 + "L" + w * 0.16 + " " + h + "L" + w * 0.2 + " " + b + "H" + r + "A" + r + " " + r + " 0 0 1 0 " + (b - r) + "V" + r + "A" + r + " " + r + " 0 0 1 " + r + " 0Z"
-def fn_w_15(w, h):
+def d_16(w, h):
     t = Math.min(w, h) * 0.22
     return SHAPES.circle.d(w, h) + "M" + t + " " + h / 2 + "A" + (w / 2 - t) + " " + (h / 2 - t) + " 0 1 0 " + (w - t) + " " + h / 2 + "A" + (w / 2 - t) + " " + (h / 2 - t) + " 0 1 0 " + t + " " + h / 2 + "Z"
-def fn_w_16(w, h):
+def d_17(w, h):
     return sc("M50 4C70 2 94 16 96 42C98 66 80 96 52 96C26 96 4 78 4 52C4 26 28 6 50 4Z", w, h)
-def fn_w_17(w, h):
+def d_18(w, h):
     return sc("M26 82C10 82 4 70 6 60C8 50 16 44 24 44C24 28 38 18 52 22C60 14 76 16 80 30C92 30 98 42 96 54C94 70 84 82 72 82Z", w, h)
-def fn_w_18(w, h):
+def d_19(w, h):
     return sc("M50 4C50 4 90 44 90 66C90 86 72 96 50 96C28 96 10 86 10 66C10 44 50 4 50 4Z", w, h)
-def fn_w_19(w, h):
+def d_20(w, h):
     return "M0 0H" + w + "V" + h + "H0Z"
-SHAPES = {"rect": {"name": "Square", "d": fn_w}, "squircle": {"name": "Squircle", "d": fn_w_2}, "round": {"name": "Rounded", "d": fn_w_3}, "circle": {"name": "Circle", "d": fn_w_4}, "tri": {"name": "Triangle", "d": fn_w_5}, "diamond": {"name": "Diamond", "d": fn_w_6}, "pent": {"name": "Pentagon", "d": fn_w_7}, "hex": {"name": "Hexagon", "d": fn_w_8}, "star": {"name": "Star", "d": fn_w_9}, "burst": {"name": "Burst", "d": fn_w_10}, "arrow": {"name": "Arrow", "d": fn_w_11}, "heart": {"name": "Heart", "d": fn_w_12}, "cross": {"name": "Plus", "d": fn_w_13}, "bubble": {"name": "Speech", "d": fn_w_14}, "ring": {"name": "Ring", "evenodd": True, "d": fn_w_15}, "blob": {"name": "Blob", "d": fn_w_16}, "cloud": {"name": "Cloud", "d": fn_w_17}, "drop": {"name": "Drop", "d": fn_w_18}, "line": {"name": "Line", "d": fn_w_19}}
+SHAPES = {"rect": {"name": "Square", "d": d_2}, "squircle": {"name": "Squircle", "d": d_3}, "round": {"name": "Rounded", "d": d_4}, "circle": {"name": "Circle", "d": d_5}, "tri": {"name": "Triangle", "d": d_6}, "diamond": {"name": "Diamond", "d": d_7}, "pent": {"name": "Pentagon", "d": d_8}, "hex": {"name": "Hexagon", "d": d_9}, "star": {"name": "Star", "d": d_10}, "burst": {"name": "Burst", "d": d_11}, "arrow": {"name": "Arrow", "d": d_12}, "heart": {"name": "Heart", "d": d_13}, "cross": {"name": "Plus", "d": d_14}, "bubble": {"name": "Speech", "d": d_15}, "ring": {"name": "Ring", "evenodd": True, "d": d_16}, "blob": {"name": "Blob", "d": d_17}, "cloud": {"name": "Cloud", "d": d_18}, "drop": {"name": "Drop", "d": d_19}, "line": {"name": "Line", "d": d_20}}
 PL.SHAPES = SHAPES
 # a Pen path: nodes [x, y, hx, hy] as fractions of the box (hx, hy = the outgoing handle, the incoming one mirrors it)
 # resting points: nodes (and their handles) marked in the Node editor keep their size and their distance from the nearest edge when the shape is resized, so round corners and notches do not stretch. rest = { w, h, i: [node numbers] } where w and h are the box size the fractions were written at.
-def fn_pn(pn, w, h, rest):
+def pn_pix(pn, w, h, rest):
     set = {}
     if rest and rest.i:
         def each_k(k):
@@ -144,8 +143,8 @@ def fn_pn(pn, w, h, rest):
         iy = n[5] if n.length > 4 else n[3]
         return [x, y, n[2] * rw, n[3] * rh, ix * rw, iy * rh]
     return pn.map(map_n)
-PL.pnPix = fn_pn
-def fn_pn_2(pn, closed, w, h, rest):
+PL.pnPix = pn_pix
+def path_d(pn, closed, w, h, rest):
     if not pn or not pn.length:
         return ""
     def fn_n_2(n):
@@ -163,31 +162,31 @@ def fn_pn_2(pn, closed, w, h, rest):
         else:
             d += "C" + f(a[0] + a[2]) + " " + f(a[1] + a[3]) + " " + f(b[0] - b[4]) + " " + f(b[1] - b[5]) + " " + f(b[0]) + " " + f(b[1])
     return d + ("Z" if closed else "")
-PL.pathD = fn_pn_2
+PL.pathD = path_d
 # a combined path (what shape math and Text to Path make): several outlines in one shape, holes included. Defined here so every renderer draws it, not only the editor.
 # Combine (a combined path with nz): the outline is drawn centered over the fill, so the outlines of the pieces stay visible where they overlap
-def fn_e(e):
+def stroke_over(e):
     return e.shape == "compound" and not not e.nz and not not e.fill and e.sw > 0 and not not e.stroke and not e.open
-PL.strokeOver = fn_e
-def fn_e_2(e):
+PL.strokeOver = stroke_over
+def even_odd(e):
     s = SHAPES[e.shape] or {}
     return not not s.evenodd and not (e.shape == "compound" and e.nz)
-PL.evenOdd = fn_e_2
-def fn_w_20(w, h, r, e):
+PL.evenOdd = even_odd
+def d_21(w, h, r, e):
     def map_pn(pn):
         return PL.pathD(pn, True, w, h)
     return (e and e.subs or []).map(map_pn).join("")
-SHAPES.compound = {"name": "Combined path", "evenodd": True, "d": fn_w_20}
-def fn_w_21(w, h, r, e):
+SHAPES.compound = {"name": "Combined path", "evenodd": True, "d": d_21}
+def d_22(w, h, r, e):
     return PL.pathD(e and e.pn, e and not e.open, w, h, e and e.rest)
-SHAPES.path = {"name": "Path", "d": fn_w_21}
-def fn_e_3(e):
+SHAPES.path = {"name": "Path", "d": d_22}
+def shape_d(e):
     s = SHAPES[e.shape] or SHAPES.rect
     return s.d(Math.max(1, e.w), Math.max(1, e.h), e.radius, e)
-PL.shapeD = fn_e_3
+PL.shapeD = shape_d
 # ---------- gradients ----------
 # A gradient is { a, c1, c2 } and may also carry stops [[offset 0..1, color], ...] and a line p0/p1 ([x, y] as fractions of the box, they can sit outside it).
-def fn_g(g):
+def grad_stops(g):
     def map_x(x):
         return [+x[0], x[1]]
     s = g.stops.map(map_x) if g and g.stops and g.stops.length > 1 else [[0, g.c1], [1, g.c2]]
@@ -195,8 +194,8 @@ def fn_g(g):
         return p[0] - q[0]
     s.sort(compare_p)
     return s
-PL.gradStops = fn_g
-def fn_a(a, w, h, g):
+PL.gradStops = grad_stops
+def grad_line(a, w, h, g):
     if g and g.p0 and g.p1:
         return [g.p0[0] * w, g.p0[1] * h, g.p1[0] * w, g.p1[1] * h]
     r = rad(a or 0)
@@ -204,9 +203,9 @@ def fn_a(a, w, h, g):
     dx = Math.sin(r) * len / 2
     dy = -Math.cos(r) * len / 2
     return [w / 2 - dx, h / 2 - dy, w / 2 + dx, h / 2 + dy]
-PL.gradLine = fn_a
+PL.gradLine = grad_line
 # A radial gradient has g.kind = 'radial', a center p0 and a point p1 on its edge (fractions of the box), and g.rr, the height of the ellipse as a share of its width (1 = a circle).
-def fn_g_2(g, w, h):
+def radial_geo(g, w, h):
     cx = w / 2
     cy = h / 2
     px = cx + Math.max(w, h) / 2
@@ -217,13 +216,13 @@ def fn_g_2(g, w, h):
         px = g.p1[0] * w
         py = g.p1[1] * h
     return {"cx": cx, "cy": cy, "R": Math.hypot(px - cx, py - cy) or 1, "ang": Math.atan2(py - cy, px - cx), "rr": g.rr if g.rr > 0 else 1}
-PL.radialGeo = fn_g_2
+PL.radialGeo = radial_geo
 # A pattern fill repeats a small tile. { kind: 'pattern', tw, th, ox, oy, rot, tile } where tile is a color, a gradient, or a list of those (top first), all measured inside the tile.
-def fn_g_3(g):
+def tile_list(g):
     t = g.tile
     return [] if t == None else (t if Array.isArray(t) else [t])
-PL.tileList = fn_g_3
-def fn_g_4(g, w, h):
+PL.tileList = tile_list
+def css_grad(g, w, h):
     if g.kind == "pattern":
         def map_t(t):
             css = "linear-gradient(" + t + "," + t + ")" if typeof(t) == "string" else PL.cssGrad(t, g.tw, g.th)
@@ -262,8 +261,8 @@ def fn_g_4(g, w, h):
         pos = ((px - w / 2) * ux + (py - h / 2) * uy + L / 2) / L * 100
         return s[1] + " " + +pos.toFixed(2) + "%"
     return "linear-gradient(" + +ang.toFixed(2) + "deg," + st.map(map_s_3).join(",") + ")"
-PL.cssGrad = fn_g_4
-def fn_id(id, g, w, h):
+PL.cssGrad = css_grad
+def svg_grad_def(id, g, w, h):
     if g.kind == "pattern":
         var inner = ""
         var body = ""
@@ -288,37 +287,37 @@ def fn_id(id, g, w, h):
         return "<defs><radialGradient id=\"" + id + "\" gradientUnits=\"userSpaceOnUse\" cx=\"" + G.cx + "\" cy=\"" + G.cy + "\" r=\"" + G.R + "\" gradientTransform=\"translate(" + G.cx + " " + G.cy + ") rotate(" + deg + ") scale(1 " + G.rr + ") translate(" + -G.cx + " " + -G.cy + ")\">" + stops + "</radialGradient></defs>"
     l = PL.gradLine(g.a, w, h, g)
     return "<defs><linearGradient id=\"" + id + "\" gradientUnits=\"userSpaceOnUse\" x1=\"" + l[0] + "\" y1=\"" + l[1] + "\" x2=\"" + l[2] + "\" y2=\"" + l[3] + "\">" + stops + "</linearGradient></defs>"
-PL.svgGradDef = fn_id
+PL.svgGradDef = svg_grad_def
 # ---------- the canvas renderer ----------
 CACHE = (PL.imgCache := PL.imgCache or {})
-def fn_id_2(id, src):
+def load_img(id, src):
     if CACHE[id] and CACHE[id].src == src:
         return CACHE[id].p
     def fn_ok(ok):
-        def fn():
+        def onload_2():
             ok(im)
-        im.onload = fn
-        def fn_2():
+        im.onload = onload_2
+        def onerror_2():
             ok(None)
-        im.onerror = fn_2
-    im = new Image()
-    p = new Promise(fn_ok)
+        im.onerror = onerror_2
+    im = Image()
+    p = Promise(fn_ok)
     im.src = src
     CACHE[id] = {"src": src, "p": p, "im": im}
     return p
-PL.loadImg = fn_id_2
+PL.loadImg = load_img
 TILEIMG = {}
 def tileImage(src):
     c = TILEIMG[src]
     if c:
         return c.im if c.done else None
-    im = new Image()
+    im = Image()
     c = TILEIMG[src] = {"im": im, "done": False}
-    def fn_3():
+    def onload_3():
         c.done = True
         if PL.onTileLoad:
             PL.onTileLoad()
-    im.onload = fn_3
+    im.onload = onload_3
     im.src = src
     return None
 def patternFill(ctx, f, w, h):
@@ -342,7 +341,7 @@ def patternFill(ctx, f, w, h):
     PL.tileList(f).slice().reverse().forEach(each_tl)
     pat = ctx.createPattern(off, "repeat")
     if pat and pat.setTransform and window.DOMMatrix:
-        pat.setTransform(new DOMMatrix().rotate(f.rot or 0).translate(f.ox or 0, f.oy or 0).scale(1 / sc))
+        pat.setTransform(DOMMatrix().rotate(f.rot or 0).translate(f.ox or 0, f.oy or 0).scale(1 / sc))
     return pat or "transparent"
 def fillStyle(ctx, f, w, h):
     if f and typeof(f) == "object":
@@ -378,7 +377,7 @@ def fillStyle(ctx, f, w, h):
             oc.fillRect(-(w + h) * 3, -(w + h) * 3, (w + h) * 6, (w + h) * 6)
             var pat = ctx.createPattern(off, "no-repeat")
             if pat and pat.setTransform and window.DOMMatrix:
-                pat.setTransform(new DOMMatrix().scale(1 / sc))
+                pat.setTransform(DOMMatrix().scale(1 / sc))
             return pat or "#000"
         var l = PL.gradLine(f.a, w, h, f)
         if not l.every(isFinite):
@@ -389,10 +388,10 @@ def fillStyle(ctx, f, w, h):
         PL.gradStops(f).forEach(each_s_3)
         return g
     return f or "#000"
-def fn_e_4(e):
+def dash_arr(e):
     w = Math.max(1, e.sw or 1) * 2
     return [0.01, w * 1.9] if e.dash == "dotted" else [w * 3, w * 2]
-PL.dashArr = fn_e_4
+PL.dashArr = dash_arr
 def wrap(ctx, text, maxW):
     out = []
     def each_para(para):
@@ -409,15 +408,15 @@ def wrap(ctx, text, maxW):
         out.push(line)
     String(text).split("\n").forEach(each_para)
     return out
-def fn_e_5(e):
+def font_css(e):
     return ("italic " if e.italic else "") + ("700 " if e.bold else "400 ") + e.size + "px " + PL.fontStack(e.font)
-PL.fontCss = fn_e_5
-def fn_f(f):
+PL.fontCss = font_css
+def font_stack(f):
     def keep_x(x):
         return x[0] == f
     F = PL.FONTS.filter(keep_x)[0]
     return F[1] if F else f
-PL.fontStack = fn_f
+PL.fontStack = font_stack
 def drawEl(ctx, e, imgs):
     if PL.bgDraw and PL.bgOn and PL.bgOn(e):
         PL.bgDraw(ctx, e)
@@ -448,7 +447,7 @@ def drawEl(ctx, e, imgs):
         ctx.shadowOffsetX = e.shadow.x
         ctx.shadowOffsetY = e.shadow.y
     if e.type == "shape":
-        var p = new Path2D(PL.shapeD(e))
+        var p = Path2D(PL.shapeD(e))
         var s = SHAPES[e.shape] or SHAPES.rect
         if PL.fxPre:
             def fx_pre_fn():
@@ -480,7 +479,7 @@ def drawEl(ctx, e, imgs):
             ctx.restore()
         elif e.sw > 0 and e.stroke and not PL.strokeOver(e):
             var S = Math.ceil(e.sw * 2) + 4
-            var clipP = new Path2D()
+            var clipP = Path2D()
             clipP.rect(-S, -S, e.w + 2 * S, e.h + 2 * S)
             clipP.addPath(p)
             ctx.save()
@@ -554,9 +553,9 @@ def drawEl(ctx, e, imgs):
     elif e.type == "image":
         var im = imgs and imgs[e.id]
         if im:
-            def fn_4():
+            def fn():
                 ctx.save()
-                ctx.clip(new Path2D(rr(e.w, e.h, e.radius or 0)))
+                ctx.clip(Path2D(rr(e.w, e.h, e.radius or 0)))
                 if e.filter and "filter" in ctx:
                     ctx.filter = PL.filterCss(e.filter)
                 k = Math.max(e.w / im.width, e.h / im.height)
@@ -567,7 +566,7 @@ def drawEl(ctx, e, imgs):
                 dh *= z
                 ctx.drawImage(im, (e.w - dw) / 2 + (e.ox or 0), (e.h - dh) / 2 + (e.oy or 0), dw, dh)
                 ctx.restore()
-            var paintImg = fn_4
+            var paintImg = fn
             if PL.fxPre:
                 PL.fxPre(ctx, e, paintImg)
             paintImg()
@@ -605,19 +604,19 @@ def drawEl(ctx, e, imgs):
         lines.forEach(each_ln)
     ctx.restore()
 PL.drawEl = drawEl
-def fn_f_2(f):
+def filter_css(f):
     return "brightness(" + (100 if f.br == None else f.br) + "%) contrast(" + (100 if f.co == None else f.co) + "%) saturate(" + (100 if f.sa == None else f.sa) + "%) grayscale(" + (f.gs or 0) + "%) blur(" + (f.bl or 0) + "px) sepia(" + (f.se or 0) + "%)" + (" hue-rotate(" + f.hu + "deg)" if f.hu else "") + (" invert(" + f.iv + "%)" if f.iv else "")
-PL.filterCss = fn_f_2
-def fn_ctx(ctx, pg):
+PL.filterCss = filter_css
+def paint_bg(ctx, pg):
     b = pg.bg or {"t": "solid", "c": "#fff"}
     ctx.fillStyle = fillStyle(ctx, b, pg.w, pg.h) if b.t == "grad" else b.c
     ctx.fillRect(0, 0, pg.w, pg.h)
-PL.paintBg = fn_ctx
+PL.paintBg = paint_bg
 # a whole page as a canvas (scale 1 = the page's own pixels); images are loaded first
 # safeText: a text element with safe:true keeps its words inside their box. Settings on the element: lines (most lines to show, the rest is cut with ...), fit (shrink the text until it fits the box, down to minsize),
 # valign (top, middle or bottom: where the text sits in the box; text that is too tall spills the other way, so "bottom" lets it go up), grow (down, up or both: the box gets taller instead of spilling) and push (things that
 # would be covered are moved out of the way). Shrinking comes first, then cutting at the line limit, then growing. It works on a copy of the page, so the design itself is never changed.
-def fn_pg(pg):
+def safe_layout(pg):
     def any_e(e):
         return e and e.type == "text" and e.safe and not e.kd
     if not pg or not pg.els or not pg.els.some(any_e):
@@ -708,8 +707,8 @@ def fn_pg(pg):
         e.h = need
     order.forEach(each_i)
     return Object.assign({}, pg, {"els": els})
-PL.safeLayout = fn_pg
-async def fn_pg_2(pg, scale, imgSrc):
+PL.safeLayout = safe_layout
+async def render_page(pg, scale, imgSrc):
     pg = PL.safeLayout(pg)
     cv = document.createElement("canvas")
     cv.width = Math.max(1, Math.round(pg.w * scale))
@@ -757,7 +756,7 @@ async def fn_pg_2(pg, scale, imgSrc):
                 drawEl(ctx, e, imgs)
         pg.els.forEach(each_e_2)
     return cv
-PL.renderPage = fn_pg_2
+PL.renderPage = render_page
 PL.FONTS = [["Inter", "\"Inter\",\"Helvetica Neue\",Helvetica,Arial,system-ui,sans-serif"], ["Georgia", "Georgia,\"Times New Roman\",serif"], ["Palatino", "\"Palatino Linotype\",Palatino,\"Book Antiqua\",serif"], ["Impact", "Impact,\"Arial Narrow Bold\",sans-serif"], ["Trebuchet", "\"Trebuchet MS\",Verdana,sans-serif"], ["Verdana", "Verdana,Geneva,sans-serif"], ["Futura", "Futura,\"Century Gothic\",\"Trebuchet MS\",sans-serif"], ["Didot", "Didot,\"Bodoni MT\",\"Times New Roman\",serif"], ["Optima", "Optima,Candara,\"Segoe UI\",sans-serif"], ["Baskerville", "Baskerville,\"Baskerville Old Face\",Georgia,serif"], ["Courier", "\"Courier New\",Courier,monospace"], ["Rounded", "ui-rounded,\"SF Pro Rounded\",\"Arial Rounded MT Bold\",Nunito,system-ui,sans-serif"], ["Handwriting", "\"Bradley Hand\",\"Segoe Print\",\"Comic Sans MS\",cursive"], ["Marker", "\"Marker Felt\",\"Chalkboard SE\",\"Comic Sans MS\",cursive"], ["Kubasta", "Kubasta,\"Trebuchet MS\",sans-serif"], ["Monogram", "Monogram,\"Courier New\",monospace"], ["Dyslexic", "OpenDyslexic,\"Comic Sans MS\",sans-serif"], ["Iosevka", "\"Iosevka Term\",ui-monospace,Menlo,monospace"]]
 if window.RadiiFonts:
     RadiiFonts.attach(PL.FONTS)

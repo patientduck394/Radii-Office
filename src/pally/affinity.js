@@ -42,7 +42,7 @@
     function open_fn_p(p) {
       let r;
       function each_b(b) {
-        function fn_2() {
+        function onclick_2() {
           function each_e(e) {
             e.blend = b.dataset.b;
           }
@@ -54,11 +54,11 @@
           redraw();
           P.commit();
         }
-        b.onclick = fn_2;
+        b.onclick = onclick_2;
       }
       p.querySelectorAll("[data-b]").forEach(each_b);
       r = p.querySelector("#afo");
-      function fn_3() {
+      function oninput_2() {
         p.querySelector("#afov").textContent = r.value + "%";
         function each_e_2(e) {
           e.opacity = r.value / 100;
@@ -66,11 +66,11 @@
         X.sels().forEach(each_e_2);
         redraw();
       }
-      r.oninput = fn_3;
-      function fn_4() {
+      r.oninput = oninput_2;
+      function onchange_2() {
         P.commit();
       }
-      r.onchange = fn_4;
+      r.onchange = onchange_2;
     }
     X.open(a, (((((("<h5>Blend mode</h5><div class=\"pro-list af-bl\">" + BLENDS.map(map_b).join("")) + "</div><label>Opacity <input type=\"range\" min=\"0\" max=\"100\" value=\"") + Math.round((op * 100))) + "\" id=\"afo\"><b id=\"afov\">") + Math.round((op * 100))) + "%</b></label>"), open_fn_p);
   }
@@ -103,19 +103,19 @@
         redraw();
       }
       function each_r(r) {
-        function fn_5() {
+        function oninput_3() {
           f[r.dataset.k] = +r.value;
           apply(f);
         }
-        r.oninput = fn_5;
-        function fn_6() {
+        r.oninput = oninput_3;
+        function onchange_3() {
           P.commit();
         }
-        r.onchange = fn_6;
+        r.onchange = onchange_3;
       }
       p.querySelectorAll("input[data-k]").forEach(each_r);
       function each_b_2(b) {
-        function fn_7() {
+        function onclick_3() {
           f = Object.assign({}, LOOKS[(+b.dataset.l)][1]);
           function each_k(k) {
             p.querySelector((("[data-k=" + k[0]) + "]")).value = (f[k[0]] != null) ? f[k[0]] : k[4];
@@ -124,10 +124,10 @@
           apply(f);
           P.commit();
         }
-        b.onclick = fn_7;
+        b.onclick = onclick_3;
       }
       p.querySelectorAll("[data-l]").forEach(each_b_2);
-      function fn_8() {
+      function onclick_4() {
         f = {};
         function each_k_2(k) {
           p.querySelector((("[data-k=" + k[0]) + "]")).value = k[4];
@@ -140,7 +140,7 @@
         redraw();
         P.commit();
       }
-      p.querySelector("#afr").onclick = fn_8;
+      p.querySelector("#afr").onclick = onclick_4;
     }
     X.open(a, (((("<h5>Adjustments <small>live</small></h5><div class=\"af-looks\">" + LOOKS.map(map_k).join("")) + "</div>") + ADJ.map(map_k_2).join("")) + "<button class=\"pro-go\" id=\"afr\">Reset</button>"), open_fn_p_2);
   }
@@ -303,11 +303,11 @@
   function mk_fn_a_3(a) {
     function open_fn_p_3(p) {
       function each_b_3(b) {
-        function fn_9() {
+        function onclick_5() {
           X.closePop();
           boolOp(b.dataset.o);
         }
-        b.onclick = fn_9;
+        b.onclick = onclick_5;
       }
       p.querySelectorAll("[data-o]").forEach(each_b_3);
     }
@@ -353,7 +353,7 @@
       return ((((("<button data-v=\"" + n) + "\"") + (((st.grid === n) ? " class=\"on\"" : ""))) + ">") + ((n ? n : "Off"))) + "</button>";
     }
     function open_fn_p_4(p) {
-      function fn_e(e) {
+      function onclick_6(e) {
         let b;
         b = e.target.closest("button");
         if (!b) {
@@ -366,25 +366,25 @@
         p.querySelectorAll("[data-k=g] button").forEach(each_x_2);
         paintGuides();
       }
-      p.querySelector("[data-k=g]").onclick = fn_e;
-      function fn_e_2(e) {
+      p.querySelector("[data-k=g]").onclick = onclick_6;
+      function onchange_4(e) {
         st.guides = e.target.checked;
         paintGuides();
       }
-      p.querySelector("#afg").onchange = fn_e_2;
-      function fn_e_3(e) {
+      p.querySelector("#afg").onchange = onchange_4;
+      function onchange_5(e) {
         st.margin = e.target.checked;
         paintGuides();
       }
-      p.querySelector("#afm").onchange = fn_e_3;
+      p.querySelector("#afm").onchange = onchange_5;
     }
     X.open(a, (((((("<h5>Grid and guides</h5><div class=\"pro-seg\" data-k=\"g\">" + [0, 8, 16, 32, 64].map(map_n).join("")) + "</div><label>Center and thirds <input type=\"checkbox\" id=\"afg\"") + ((st.guides ? " checked" : ""))) + "></label><label>Safe margin <input type=\"checkbox\" id=\"afm\"") + ((st.margin ? " checked" : ""))) + "></label>"), open_fn_p_4);
   }
   mk("grid", "Grid", mk_fn_a_4);
-  function fn_10() {
+  function grid_size() {
     return st.grid;
   }
-  X.gridSize = fn_10;
+  X.gridSize = grid_size;
   drawPageOrig = P.drawPage;
   function every_2() {
     if ((ov && $("page")) && (!$("page").contains(ov))) {

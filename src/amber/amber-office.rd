@@ -114,19 +114,19 @@ def fn_uhkq():
     BG_DEFAULT = "linear-gradient(180deg, #fbbf24 0%, #d97706 100%)"
     def textEl(content, top, left, width, height, size, extra):
         return Object.assign({"id": uid("el"), "type": "text", "content": content, "top": top, "left": left, "width": width, "height": height, "zIndex": 1, "fontSize": size, "color": "#ffffff"}, extra or {})
-    def fn_4():
+    def make_2():
         return [textEl("CLICK TO ADD TITLE", 130, 110, 500, 64, "40px", {"textAlign": "center"}), textEl("Click to add subtitle", 210, 160, 400, 36, "20px", {"zIndex": 2, "textAlign": "center"})]
-    def fn_5():
+    def make_3():
         return [textEl("Slide Title", 30, 40, 640, 54, "32px"), textEl("• First point<br>• Second point<br>• Third point", 110, 50, 600, 230, "22px", {"zIndex": 2, "textAlign": "left"})]
-    def fn_6():
+    def make_4():
         return [textEl("Section Title", 150, 60, 600, 64, "44px", {"textAlign": "left"}), textEl("A short description", 226, 64, 560, 34, "18px", {"zIndex": 2, "textAlign": "left"})]
-    def fn_7():
+    def make_5():
         return [textEl("Slide Title", 30, 40, 640, 54, "32px"), textEl("• Left point<br>• Left point", 110, 40, 300, 220, "20px", {"zIndex": 2, "textAlign": "left"}), textEl("• Right point<br>• Right point", 110, 380, 300, 220, "20px", {"zIndex": 3, "textAlign": "left"})]
-    def fn_8():
+    def make_6():
         return [textEl("Slide Title", 30, 40, 640, 54, "32px")]
-    def fn_9():
+    def make_7():
         return []
-    LAYOUTS = {"title": {"label": "Title Slide", "make": fn_4}, "content": {"label": "Title and Content", "make": fn_5}, "section": {"label": "Section Header", "make": fn_6}, "two": {"label": "Two Content", "make": fn_7}, "titleOnly": {"label": "Title Only", "make": fn_8}, "blank": {"label": "Blank", "make": fn_9}}
+    LAYOUTS = {"title": {"label": "Title Slide", "make": make_2}, "content": {"label": "Title and Content", "make": make_3}, "section": {"label": "Section Header", "make": make_4}, "two": {"label": "Two Content", "make": make_5}, "titleOnly": {"label": "Title Only", "make": make_6}, "blank": {"label": "Blank", "make": make_7}}
     def newSlide(kind):
         global activeSlideIndex, activeElementId, editingElementId
         saveState()
@@ -212,11 +212,11 @@ def fn_uhkq():
         changeActiveFontSize(n + "px")
         OS.sync()
     def wrapWhole(el, tag):
-        re = new RegExp("^<" + tag + ">([\\s\\S]*)</" + tag + ">$", "i")
+        re = RegExp("^<" + tag + ">([\\s\\S]*)</" + tag + ">$", "i")
         c = String(el.content or "")
         el.content = c.replace(re, "$1") if re.test(c) else "<" + tag + ">" + c + "</" + tag + ">"
     def textStyle(cmd, tag):
-        def fn_10():
+        def fn_4():
             span = editingSpan()
             if span:
                 OS.restoreSelection()
@@ -224,7 +224,7 @@ def fn_uhkq():
                     document.execCommand(cmd)
                 except Exception as e:
                     pass
-                const el = activeEl()
+                el = activeEl()
                 if el:
                     el.content = span.innerHTML
                     renderThumbnails()
@@ -234,7 +234,7 @@ def fn_uhkq():
                 wrapWhole(el, tag)
                 refresh()
             needEl(need_el_fn_el_2)()
-        return fn_10
+        return fn_4
     def hasTag(tag):
         span = editingSpan()
         if span:
@@ -243,7 +243,7 @@ def fn_uhkq():
             except Exception as e:
                 return False
         el = activeEl()
-        return not not (el and new RegExp("^<" + tag + ">", "i").test(String(el.content or "")))
+        return not not (el and RegExp("^<" + tag + ">", "i").test(String(el.content or "")))
     def clearText():
         def need_el_fn_el_3(el):
             saveState()
@@ -273,13 +273,13 @@ def fn_uhkq():
         inp.click()
     def textColorMenu():
         def map_c(c):
-            def fn_11():
+            def run_2():
                 lastText = c
                 def need_el_fn():
                     changeActiveTextColor(c)
                 needEl(need_el_fn)()
-            return {"color": c, "title": c, "run": fn_11}
-        def fn_12():
+            return {"color": c, "title": c, "run": run_2}
+        def run_3():
             el = activeEl()
             if not el:
                 OS.toast("Select an object first!")
@@ -288,14 +288,14 @@ def fn_uhkq():
                 lastText = c
                 changeActiveTextColor(c)
             pickCustom(el.color, pick_custom_fn_c)
-        return [{"header": "Font Color"}, {"swatches": COLORS.map(map_c), "cols": 10}, {"sep": True}, {"label": "More Colors…", "icon": "palette", "run": fn_12}]
+        return [{"header": "Font Color"}, {"swatches": COLORS.map(map_c), "cols": 10}, {"sep": True}, {"label": "More Colors…", "icon": "palette", "run": run_3}]
     def fillMenu():
         def map_c_2(c):
-            def fn_13():
+            def run_4():
                 lastFill = c
                 applyFill(c)
-            return {"color": c, "title": c, "run": fn_13}
-        def fn_14():
+            return {"color": c, "title": c, "run": run_4}
+        def run_5():
             el = activeEl()
             if not el:
                 OS.toast("Select a shape first!")
@@ -304,7 +304,7 @@ def fn_uhkq():
                 lastFill = c
                 applyFill(c)
             pickCustom(el.fillColor, pick_custom_fn_c_2)
-        return [{"header": "Shape Fill"}, {"swatches": COLORS.map(map_c_2), "cols": 10}, {"sep": True}, {"label": "More Colors…", "icon": "palette", "run": fn_14}]
+        return [{"header": "Shape Fill"}, {"swatches": COLORS.map(map_c_2), "cols": 10}, {"sep": True}, {"label": "More Colors…", "icon": "palette", "run": run_5}]
     def applyFill(c):
         el = activeEl()
         if not el or el.type != "shape":
@@ -319,10 +319,10 @@ def fn_uhkq():
         return "<svg class=\"os-ico\" viewBox=\"0 0 24 24\" fill=\"color-mix(in srgb, var(--os-accent) 22%, transparent)\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\">" + p + "</svg>"
     def shapesMenu():
         def map_s(s):
-            def fn_15():
+            def run_6():
                 addShape(s[0])
                 OS.sync()
-            return {"html": shapeIcon(s[0]), "title": s[1], "run": fn_15}
+            return {"html": shapeIcon(s[0]), "title": s[1], "run": run_6}
         return [{"header": "Shapes"}, {"cols": 7, "cls": "am-shape-grid", "swatches": SHAPES.map(map_s)}]
     def arrangeMenu():
         def need_el_fn_2():
@@ -355,12 +355,12 @@ def fn_uhkq():
     themeSig = ""
     def themeGalleryItems():
         def map_t(t):
-            def fn_16():
+            def run_7():
                 changeBackground(t[1])
                 OS.sync()
-            def fn_17():
+            def active_2():
                 return slide().background == t[1]
-            return {"label": t[0], "title": t[0], "preview": "<i class=\"am-theme-prev\" style=\"background:" + t[1] + "\"><b>Aa</b></i>", "run": fn_16, "active": fn_17}
+            return {"label": t[0], "title": t[0], "preview": "<i class=\"am-theme-prev\" style=\"background:" + t[1] + "\"><b>Aa</b></i>", "run": run_7, "active": active_2}
         return THEMES.map(map_t)
     def applyBgToAll():
         saveState()
@@ -384,9 +384,9 @@ def fn_uhkq():
         box.addEventListener("input", upd)
         box.addEventListener("change", upd)
         setTimeout(upd, 0)
-        def fn_18():
+        def value_2():
             return {"all": True, "css": css()}
-        def fn_19():
+        def value_3():
             return {"css": css()}
         def then_v(v):
             if not v:
@@ -394,7 +394,7 @@ def fn_uhkq():
             changeBackground(v.css)
             if v.all:
                 applyBgToAll()
-        OS.dialog("Format Background", box, [{"label": "Cancel", "value": None}, {"label": "Apply to All", "value": fn_18}, {"label": "Apply", "primary": True, "value": fn_19}]).then(then_v)
+        OS.dialog("Format Background", box, [{"label": "Cancel", "value": None}, {"label": "Apply to All", "value": value_2}, {"label": "Apply", "primary": True, "value": value_3}]).then(then_v)
     # ---------- Transitions ----------
     def curTr():
         return slide().transition or None
@@ -403,7 +403,7 @@ def fn_uhkq():
         if type == "none":
             slide().transition = None
         else:
-            const old = slide().transition or {}
+            old = slide().transition or {}
             slide().transition = {"type": type, "dir": old.dir or "left" if TR[type].dirs else "left", "duration": old.duration or (1.2 if type == "morph" else 0.8), "advanceAfter": old.advanceAfter if old.advanceAfter != None else None}
         refresh()
         if type != "none":
@@ -414,12 +414,12 @@ def fn_uhkq():
             return [{"header": "This transition has no direction options!"}]
         names = {"left": "Vertical Out", "up": "Horizontal Out"} if t.type == "split" else {"left": "From Right", "right": "From Left", "up": "From Bottom", "down": "From Top"}
         def map_d(d):
-            def fn_20():
+            def run_8():
                 saveState()
                 t.dir = d
                 refresh()
                 SHOW.preview(activeSlideIndex, {"animations": False})
-            return {"label": names[d], "icon": {"left": "chevLeft", "right": "chevRight", "up": "arrowUp", "down": "arrowDown"}[d], "checked": t.dir == d, "run": fn_20}
+            return {"label": names[d], "icon": {"left": "chevLeft", "right": "chevRight", "up": "arrowUp", "down": "arrowDown"}[d], "checked": t.dir == d, "run": run_8}
         return Object.keys(names).map(map_d)
     def applyTrToAll():
         saveState()
@@ -433,12 +433,12 @@ def fn_uhkq():
     def trPreview(type):
         return "<i class=\"am-trp am-trp-" + type + "\"><i class=\"a\"></i><i class=\"b\"></i></i>"
     def map_k(k):
-        def fn_21():
+        def run_9():
             setTransition(k)
-        def fn_22():
+        def active_3():
             t = curTr()
             return not t if k == "none" else not not (t and t.type == k)
-        return {"label": TR[k].label, "title": TR[k].label + (": matching objects glide between slides!" if k == "morph" else ""), "preview": trPreview(k), "run": fn_21, "active": fn_22}
+        return {"label": TR[k].label, "title": TR[k].label + (": matching objects glide between slides!" if k == "morph" else ""), "preview": trPreview(k), "run": run_9, "active": active_3}
     trGallery = Object.keys(TR).map(map_k)
     # ---------- Animations (an object can have several, in a row!) ----------
     # Which of the selected object's animations the ribbon edits: {el, idx}!
@@ -534,9 +534,9 @@ def fn_uhkq():
             def keep_k(k):
                 return FX[k].kind == kind
             def map_k_2(k):
-                def fn_23():
+                def run_10():
                     addAnim(k)
-                return {"html": "<b style=\"color:" + KIND_COLOR[kind] + "\">★</b><span>" + OS.esc(FX[k].label) + "</span>", "title": "Add " + FX[k].label, "run": fn_23}
+                return {"html": "<b style=\"color:" + KIND_COLOR[kind] + "\">★</b><span>" + OS.esc(FX[k].label) + "</span>", "title": "Add " + FX[k].label, "run": run_10}
             out.push({"cols": 6, "cls": "am-add-grid", "swatches": Object.keys(FX).filter(keep_k).map(map_k_2)})
         ["entrance", "emphasis", "exit"].forEach(each_kind)
         return out
@@ -548,12 +548,12 @@ def fn_uhkq():
         kind = FX[a.effect].kind
         names = {"left": "To Left", "right": "To Right", "up": "To Top", "down": "To Bottom"} if kind == "exit" else {"left": "From Left", "right": "From Right", "up": "From Bottom", "down": "From Top"}
         def map_d_2(d):
-            def fn_24():
+            def run_11():
                 saveState()
                 a.dir = d
                 refresh()
                 SHOW.previewElement(el, a)
-            return {"label": names[d], "icon": {"left": "chevLeft", "right": "chevRight", "up": "arrowUp", "down": "arrowDown"}[d], "checked": a.dir == d, "run": fn_24}
+            return {"label": names[d], "icon": {"left": "chevLeft", "right": "chevRight", "up": "arrowUp", "down": "arrowDown"}[d], "checked": a.dir == d, "run": run_11}
         return Object.keys(names).map(map_d_2)
     # Move Earlier / Later: shift the picked animation through the slide's play order!
     def moveAnim(d):
@@ -579,19 +579,19 @@ def fn_uhkq():
     def animPreview(k):
         f = FX[k]
         return "<i class=\"am-anp\" style=\"--k:" + KIND_COLOR[f.kind] + "\"><b class=\"am-anp-" + k + "\">★</b></i>"
-    def fn_25():
+    def run_12():
         setAnim("none")
-    def fn_26():
+    def active_4():
         e = activeEl()
         return not not e and not hasAnims(e)
     def map_k_3(k):
-        def fn_27():
+        def run_13():
             setAnim(k)
-        def fn_28():
+        def active_5():
             a = curAnim()
             return not not (a and a.effect == k)
-        return {"label": FX[k].label, "title": FX[k].label + " (" + FX[k].kind + ")", "cls": "am-k-" + FX[k].kind, "preview": animPreview(k), "run": fn_27, "active": fn_28}
-    animGallery = [{"label": "None", "title": "Remove the selected animation", "preview": "<i class=\"am-anp\" style=\"--k:#94a3b8\"><b>∅</b></i>", "run": fn_25, "active": fn_26}].concat(Object.keys(FX).map(map_k_3))
+        return {"label": FX[k].label, "title": FX[k].label + " (" + FX[k].kind + ")", "cls": "am-k-" + FX[k].kind, "preview": animPreview(k), "run": run_13, "active": active_5}
+    animGallery = [{"label": "None", "title": "Remove the selected animation", "preview": "<i class=\"am-anp\" style=\"--k:#94a3b8\"><b>∅</b></i>", "run": run_12, "active": active_4}].concat(Object.keys(FX).map(map_k_3))
     def animProp(key, val):
         a = curAnim()
         if not a:
@@ -655,7 +655,7 @@ def fn_uhkq():
                 return
             card.classList.toggle("am-hidden-slide", not not s.hidden)
             if s.transition or s.elements.some(hasAnims):
-                const st = document.createElement("span")
+                st = document.createElement("span")
                 st.className = "am-thumb-star"
                 st.title = (TR[s.transition.type].label + " transition" if s.transition else "") + ((" + " if s.transition else "") + "animations" if s.elements.some(hasAnims) else "")
                 st.textContent = "★"
@@ -704,15 +704,15 @@ def fn_uhkq():
                 idx = [].indexOf.call(card.parentNode.children, card)
                 if idx != activeSlideIndex:
                     card.click()
-                def fn_29():
+                def run_14():
                     newSlide("content")
-                def fn_30():
+                def run_15():
                     moveSlide(activeSlideIndex, activeSlideIndex - 1)
-                def fn_31():
+                def run_16():
                     moveSlide(activeSlideIndex, activeSlideIndex + 1)
-                def fn_32():
+                def run_17():
                     SHOW.start(activeSlideIndex)
-                OS.openMenu(None, [{"label": "New Slide", "icon": "newSlide", "run": fn_29}, {"label": "Duplicate Slide", "icon": "duplicate", "run": duplicateSlide}, {"label": "Unhide Slide" if slides[idx] and slides[idx].hidden else "Hide Slide", "icon": "eye", "run": toggleHidden}, {"sep": True}, {"label": "Move Up", "icon": "arrowUp", "run": fn_30}, {"label": "Move Down", "icon": "arrowDown", "run": fn_31}, {"sep": True}, {"label": "Present From Here", "icon": "play", "run": fn_32}, {"label": "Delete Slide", "icon": "trash", "run": deleteSlide}], {"x": e.clientX, "y": e.clientY})
+                OS.openMenu(None, [{"label": "New Slide", "icon": "newSlide", "run": run_14}, {"label": "Duplicate Slide", "icon": "duplicate", "run": duplicateSlide}, {"label": "Unhide Slide" if slides[idx] and slides[idx].hidden else "Hide Slide", "icon": "eye", "run": toggleHidden}, {"sep": True}, {"label": "Move Up", "icon": "arrowUp", "run": run_15}, {"label": "Move Down", "icon": "arrowDown", "run": run_16}, {"sep": True}, {"label": "Present From Here", "icon": "play", "run": run_17}, {"label": "Delete Slide", "icon": "trash", "run": deleteSlide}], {"x": e.clientX, "y": e.clientY})
             card.addEventListener("contextmenu", on_contextmenu)
         cards.forEach(each_card)
     def syncNotes():
@@ -725,7 +725,7 @@ def fn_uhkq():
             return
         items = animated()
         steps = SHOW.buildSteps(slide())
-        stepOf = new Map()
+        stepOf = Map()
         n = 0
         def each_st_2(st):
             label = 0 if st.auto else (++n)
@@ -764,7 +764,7 @@ def fn_uhkq():
             holder = card.querySelector(".am-sort-thumb")
             mini = document.getElementById("thumbnail-strip").children[i]
             if mini:
-                const live = mini.querySelector(".thumbnail-live")
+                live = mini.querySelector(".thumbnail-live")
                 if live:
                     holder.appendChild(live.cloneNode(True))
             card.draggable = True
@@ -825,7 +825,8 @@ def fn_uhkq():
     # Wrap Amber's renderers so every redraw keeps the extras fresh!
     origRenderActive = window.renderActiveSlide
     origRenderThumbs = window.renderThumbnails
-    def fn_33():
+    @function
+    def render_active_slide():
         origRenderActive.apply(this, arguments)
         if not office():
             return
@@ -834,13 +835,14 @@ def fn_uhkq():
         renderAnimPane()
         syncNotes()
         OS.sync()
-    window.renderActiveSlide = fn_33
-    def fn_34():
+    window.renderActiveSlide = render_active_slide
+    @function
+    def render_thumbnails():
         origRenderThumbs.apply(this, arguments)
         decorateThumbs()
         if office():
             renderSorter()
-    window.renderThumbnails = fn_34
+    window.renderThumbnails = render_thumbnails
     # ---------- Extra DOM: notes, animation pane, sorter ----------
     def buildExtras():
         main = document.querySelector(".workspace-viewport-wrapper")
@@ -903,7 +905,7 @@ def fn_uhkq():
         pane.addEventListener("change", on_change_2)
     # ---------- File screen ----------
     def greet():
-        h = new Date().getHours()
+        h = Date().getHours()
         return "Good morning" if h < 12 else ("Good afternoon" if h < 18 else "Good evening")
     async def newDeck():
         if slides.length > 1 or slides[0].elements.length > 2:
@@ -926,31 +928,31 @@ def fn_uhkq():
         def map_e(e):
             return "<i style=\"left:" + e.left / 7.2 + "%;top:" + e.top / 4.05 + "%;width:" + e.width / 7.2 + "%;height:" + e.height / 4.05 + "%\"></i>"
         return "<div class=\"os-card-prev am-lay-prev\" style=\"background:" + BG_DEFAULT + "\">" + L.make().map(map_e).join("") + "</div>"
-    def fn_b(b):
+    def render_2(b):
         b.innerHTML = "<h1>" + greet() + "!</h1>"
         b.appendChild(OS.bsCards([{"label": "Blank Presentation", "hint": "Start a fresh deck!", "preview": "<div class=\"os-card-prev\" style=\"background:" + BG_DEFAULT + "\"></div>", "run": newDeck}, {"label": "Open a .ka file", "hint": "Import an Amber deck!", "icon": "folder", "run": openKa}]))
         def reduce_n(n, s):
             return n + SHOW.entries(s).length
         b.insertAdjacentHTML("beforeend", "<h2>This presentation</h2><div class=\"am-bs-doc\"><img src=\"favicon-96.png\" alt=\"\"><div><b>" + OS.esc(slides[0].title or "Presentation") + "</b><span>" + slides.length + " slide" + ("" if slides.length == 1 else "s") + " · " + slides.reduce(reduce_n, 0) + " animations · saves automatically in this browser!</span></div></div>")
-    def fn_b_2(b):
+    def render_3(b):
         b.innerHTML = "<h1>New</h1>"
         def map_k_4(k):
-            def fn_35():
+            def run_18():
                 newSlide(k)
-            return {"label": "Add: " + LAYOUTS[k].label, "hint": "A new slide after this one!", "preview": layoutCardPrev(k), "run": fn_35}
+            return {"label": "Add: " + LAYOUTS[k].label, "hint": "A new slide after this one!", "preview": layoutCardPrev(k), "run": run_18}
         b.appendChild(OS.bsCards([{"label": "Blank Presentation", "hint": "Replaces this deck (undo with ⌘Z)!", "preview": "<div class=\"os-card-prev\" style=\"background:" + BG_DEFAULT + "\"></div>", "run": newDeck}].concat(Object.keys(LAYOUTS).map(map_k_4))))
-    def fn_b_3(b):
+    def render_4(b):
         b.innerHTML = "<h1>Open</h1>"
         b.appendChild(OS.bsCards([{"label": "Browse…", "hint": "Open an Amber .ka deck!", "icon": "folder", "run": openKa}]))
         b.insertAdjacentHTML("beforeend", "<p class=\"os-note\">Your deck also saves automatically in this browser!</p>")
-    def fn_36():
+    def action_2():
         exportKaFile()
         OS.flashSaved("Saved!")
-    def fn_37():
+    def action_3():
         SHOW.start(0)
-    def fn_b_4(b):
+    def render_5(b):
         b.innerHTML = "<h1>About Amber</h1><div class=\"am-bs-doc\"><img src=\"favicon-96.png\" alt=\"\"><div><b>Amber</b><span>Radii Office's slides app: glossy vector shapes, " + (Object.keys(TR).length - 1) + " transitions (including Morph), " + Object.keys(FX).length + " animation effects and a full-screen slide show!</span></div></div>"
-    backstage = [{"id": "home", "label": "Home", "icon": "home", "render": fn_b}, {"id": "new", "label": "New", "icon": "newDoc", "render": fn_b_2}, {"id": "open", "label": "Open", "icon": "folder", "render": fn_b_3}, {"id": "save", "label": "Save a Copy", "icon": "save", "action": fn_36}, {"id": "present", "label": "Present", "icon": "play", "action": fn_37}, {"id": "about", "label": "About", "icon": "info", "render": fn_b_4}]
+    backstage = [{"id": "home", "label": "Home", "icon": "home", "render": render_2}, {"id": "new", "label": "New", "icon": "newDoc", "render": render_3}, {"id": "open", "label": "Open", "icon": "folder", "render": render_4}, {"id": "save", "label": "Save a Copy", "icon": "save", "action": action_2}, {"id": "present", "label": "Present", "icon": "play", "action": action_3}, {"id": "about", "label": "About", "icon": "info", "render": render_5}]
     def settingsExtra(b):
         b.insertAdjacentHTML("beforeend", "<h2>Slide Show</h2>")
         o = document.createElement("div")
@@ -1004,83 +1006,83 @@ def fn_uhkq():
                 b.checked = not not snapRules[k]
         Object.keys(m).forEach(each_k)
     def snapCheck(key, label):
-        def fn_38():
+        def get_2():
             return snapRules[key]
-        def fn_v(v):
+        def set_2(v):
             toggleSnapRule(key, v)
             syncSnapBoxes()
-        return {"check": True, "label": label, "get": fn_38, "set": fn_v}
+        return {"check": True, "label": label, "get": get_2, "set": set_2}
     def helpDeck():
         rows = [["F5 / Present", "Start the slide show"], ["→ Space Enter", "Next animation or slide"], ["← Backspace", "Previous slide"], ["B / W", "Black or white screen"], ["Esc", "End the show"], ["Double-click", "Edit text in a box"], ["Arrow keys", "Nudge the selected object (Shift = 10px)"], ["⌘Z / ⌘⇧Z", "Undo / redo"], ["⌘S", "Save a .ka copy"], ["Drag thumbnails", "Reorder slides"]]
         def map_r(r):
             return "<tr><td><b>" + OS.esc(r[0]) + "</b></td><td>" + OS.esc(r[1]) + "</td></tr>"
         OS.dialog("Help Deck", "<p class=\"os-dlg-text\">Select an object, then use <b>Animations</b> to make it fly, fade or bounce! Use <b>Transitions</b> to animate between slides, and <b>Duplicate Slide + Morph</b> to make objects glide!</p><table class=\"am-keys\">" + rows.map(map_r).join("") + "</table>")
     # ---------- Ribbon ----------
-    def fn_39():
+    def disabled_2():
         return not clip
-    def fn_40():
+    def run_19():
         copyEl(True)
-    def fn_41():
+    def run_20():
         copyEl(False)
-    def fn_42():
+    def run_21():
         if PLUS().formatPainter:
             PLUS().formatPainter()
-    def fn_43():
+    def checked_2():
         return PLUS().painting() if PLUS().painting else False
-    def fn_44():
+    def run_22():
         newSlide("content")
-    def fn_45():
+    def menu_2():
         def map_k_5(k):
-            def fn_46():
+            def run_23():
                 newSlide(k)
-            return {"label": LAYOUTS[k].label, "icon": "slide", "run": fn_46}
+            return {"label": LAYOUTS[k].label, "icon": "slide", "run": run_23}
         return Object.keys(LAYOUTS).map(map_k_5).concat([{"sep": True}, {"label": "Duplicate Slide", "icon": "duplicate", "run": duplicateSlide}])
-    def fn_47():
+    def checked_3():
         return not not slide().hidden
-    def fn_48():
+    def get_3():
         e = activeEl()
         return e.fontFamily or "" if e else ""
-    def fn_v_2(v):
+    def set_3(v):
         setProp("fontFamily", v)()
     def map_s_2(s):
         return [s + "px", String(s)]
-    def fn_49():
+    def get_4():
         e = activeEl()
         return e.fontSize or "18px" if e else "18px"
-    def fn_v_3(v):
+    def set_4(v):
         if not activeEl():
             OS.toast("Select a text box first!")
             return
         changeActiveFontSize(v)
-    def fn_50():
+    def run_24():
         bumpSize(1)
-    def fn_51():
+    def run_25():
         bumpSize(-1)
-    def fn_52():
+    def checked_4():
         return hasTag("b")
-    def fn_53():
+    def checked_5():
         return hasTag("i")
-    def fn_54():
+    def checked_6():
         return hasTag("u")
-    def fn_55():
+    def checked_7():
         return hasTag("s")
-    def fn_56():
+    def bar_2():
         e = activeEl()
         return e.color if e else lastText
-    def fn_57():
+    def run_26():
         def need_el_fn_6():
             changeActiveTextColor(lastText)
         needEl(need_el_fn_6)()
-    def fn_58():
+    def checked_8():
         e = activeEl()
         return not not e and e.textAlign == "left"
-    def fn_59():
+    def checked_9():
         e = activeEl()
         return not not e and e.textAlign == "center"
-    def fn_60():
+    def checked_10():
         e = activeEl()
         return not not e and e.textAlign == "right"
-    def fn_61():
+    def checked_11():
         e = activeEl()
         return not not e and e.textAlign == "justify"
     def need_el_fn_el_6(el):
@@ -1093,143 +1095,143 @@ def fn_uhkq():
             return l.replace(regex(r"^\s*•\s?", ""), "") if has else "• " + l
         el.content = lines.map(map_l).join("<br>")
         refresh()
-    def fn_62():
+    def menu_3():
         return PLUS().lineSpacingMenu() if PLUS().lineSpacingMenu else []
-    def fn_63():
+    def bar_3():
         e = activeEl()
         return e.fillColor if e and e.type == "shape" else lastFill
-    def fn_64():
+    def run_27():
         applyFill(lastFill)
-    def fn_65():
+    def run_28():
         addTextBox()
         OS.sync()
     def need_el_fn_7():
         deleteActiveElement()
         OS.sync()
-    def fn_66():
+    def menu_4():
         return MORE().rotateMenu() if MORE().rotateMenu else []
-    def fn_67():
+    def menu_5():
         return MORE().transparencyMenu() if MORE().transparencyMenu else []
-    def fn_68():
+    def menu_6():
         return MORE().shadowMenu() if MORE().shadowMenu else []
-    def fn_69():
+    def menu_7():
         return MORE().alignMenu() if MORE().alignMenu else []
-    def fn_70():
+    def run_29():
         if MORE().sizeDialog:
             MORE().sizeDialog()
-    def fn_71():
+    def run_30():
         if MORE().findDialog:
             MORE().findDialog()
-    def fn_72():
+    def run_31():
         newSlide("content")
-    def fn_73():
+    def menu_8():
         def map_k_6(k):
-            def fn_74():
+            def run_32():
                 newSlide(k)
-            return {"label": LAYOUTS[k].label, "icon": "slide", "run": fn_74}
+            return {"label": LAYOUTS[k].label, "icon": "slide", "run": run_32}
         return Object.keys(LAYOUTS).map(map_k_6)
-    def fn_75():
+    def run_33():
         if window.amberInsertTable:
             window.amberInsertTable()
-    def fn_76():
+    def run_34():
         if PLUS().chartDialog:
             PLUS().chartDialog()
-    def fn_77():
+    def run_35():
         if PLUS().editChart:
             PLUS().editChart()
-    def fn_78():
+    def run_36():
         if MORE().iconDialog:
             MORE().iconDialog()
-    def fn_79():
+    def run_37():
         if MORE().diagramDialog:
             MORE().diagramDialog()
-    def fn_80():
+    def run_38():
         if MORE().editIcon:
             MORE().editIcon()
-    def fn_81():
+    def run_39():
         if MORE().agendaSlide:
             MORE().agendaSlide()
-    def fn_82():
+    def run_40():
         if MORE().statsDialog:
             MORE().statsDialog()
-    def fn_83():
+    def run_41():
         if PLUS().footerDialog:
             PLUS().footerDialog()
-    def fn_84():
+    def run_42():
         window.openOnlinePictures()
-    def fn_85():
+    def run_43():
         addShape("chip")
         OS.sync()
-    def fn_86():
+    def run_44():
         addTextBox()
         OS.sync()
-    def fn_87():
-        insertText(new Date().toLocaleDateString(undefined, {"year": "numeric", "month": "long", "day": "numeric"}))
-    def fn_88():
+    def run_45():
+        insertText(Date().toLocaleDateString(undefined, {"year": "numeric", "month": "long", "day": "numeric"}))
+    def run_46():
         insertText(String(activeSlideIndex + 1), {"left": 640, "top": 360, "width": 60, "height": 32, "textAlign": "right"})
-    def fn_89():
+    def run_47():
         insertText("BIG TITLE", {"fontSize": "48px", "width": 420, "height": 64, "left": 150, "top": 150, "textAlign": "center"})
-    def fn_90():
+    def run_48():
         if window.AmberAnnotate:
             window.AmberAnnotate.start()
-    def fn_91():
+    def checked_12():
         return window.AmberAnnotate.isOn() if window.AmberAnnotate else False
-    def fn_92():
+    def run_49():
         if window.AmberAnnotate:
             window.AmberAnnotate.clearSlide()
-    def fn_93():
+    def run_50():
         if window.AmberAnnotate:
             window.AmberAnnotate.clearAll()
-    def fn_94():
+    def run_51():
         if KDA():
             KDA().reformat("slide")
-    def fn_95():
+    def run_52():
         if KDA():
             KDA().reformat("all")
-    def fn_96():
+    def run_53():
         if KDA():
             KDA().reformat("box")
-    def fn_97():
+    def run_54():
         if KDA():
             KDA().onBlur(not KDA().onBlur())
             OS.sync()
-    def fn_98():
+    def checked_13():
         return KDA().onBlur() if KDA() else False
-    def fn_99():
+    def run_55():
         if KDA():
             KDA().unformat("slide")
-    def fn_100():
+    def run_56():
         if KDA():
             KDA().unformat("all")
-    def fn_101():
+    def run_57():
         if KDA():
             KDA().unformat("box")
-    def fn_102():
+    def run_58():
         if KDA():
             KDA().textBox()
-    def fn_b_5(b):
+    def menu_9(b):
         return KDA().stylesMenu(b) if KDA() else []
-    def fn_103():
+    def run_59():
         if KDA():
             KDA().guide()
-    def fn_104():
+    def refresh_2():
         sig = marketThemes().length + ""
         if sig != themeSig:
             themeSig = sig
             return True
         return False
-    def fn_105():
+    def run_60():
         if not curTr():
             OS.toast("Pick a transition first!")
             return
         SHOW.preview(activeSlideIndex, {"animations": False})
-    def fn_106():
+    def disabled_3():
         t = curTr()
         return not t or not TR[t.type].dirs
-    def fn_107():
+    def get_5():
         t = curTr()
         return t.duration if t else 0.8
-    def fn_v_4(v):
+    def set_5(v):
         t = curTr()
         if not t:
             OS.toast("Pick a transition first!")
@@ -1237,10 +1239,10 @@ def fn_uhkq():
         saveState()
         t.duration = v
         refresh()
-    def fn_108():
+    def get_6():
         t = curTr()
         return not not (t and t.advanceAfter != None)
-    def fn_v_5(v):
+    def set_6(v):
         t = curTr()
         if not t:
             OS.toast("Pick a transition first (Fade works great)!")
@@ -1249,172 +1251,172 @@ def fn_uhkq():
         saveState()
         t.advanceAfter = 5 if v else None
         refresh()
-    def fn_109():
+    def get_7():
         t = curTr()
         return t.advanceAfter if t and t.advanceAfter != None else 5
-    def fn_v_6(v):
+    def set_7(v):
         t = curTr()
         if not t:
             return
         saveState()
         t.advanceAfter = v
         refresh()
-    def fn_110():
+    def run_61():
         if not animated().length:
             OS.toast("Animate an object first!")
             return
         SHOW.preview(activeSlideIndex, {"transition": False})
-    def fn_111():
+    def disabled_4():
         a = curAnim()
         return not a or not FX[a.effect].dirs
-    def fn_112():
+    def run_62():
         prefs.animPane = not prefs.animPane
         savePrefs()
         applyView()
-    def fn_113():
+    def checked_14():
         return prefs.animPane
-    def fn_114():
+    def get_8():
         a = curAnim()
         return a.start if a else "click"
-    def fn_v_7(v):
+    def set_8(v):
         animProp("start", v)
-    def fn_115():
+    def run_63():
         moveAnim(-1)
-    def fn_116():
+    def get_9():
         a = curAnim()
         return a.duration if a else None
-    def fn_v_8(v):
+    def set_9(v):
         animProp("duration", v)
-    def fn_117():
+    def run_64():
         moveAnim(1)
-    def fn_118():
+    def get_10():
         a = curAnim()
         return a.delay if a else None
-    def fn_v_9(v):
+    def set_10(v):
         animProp("delay", v)
-    def fn_119():
+    def run_65():
         setAnim("none")
-    def fn_120():
+    def run_66():
         SHOW.start(0)
-    def fn_121():
+    def run_67():
         SHOW.start(activeSlideIndex)
-    def fn_122():
+    def run_68():
         if PLUS().presenterView:
             PLUS().presenterView()
-    def fn_123():
+    def checked_15():
         return not not slide().hidden
-    def fn_124():
+    def get_11():
         return SHOW.prefs.loop
-    def fn_v_10(v):
+    def set_11(v):
         SHOW.prefs.loop = v
         SHOW.savePrefs()
-    def fn_125():
+    def get_12():
         return SHOW.prefs.fullscreen
-    def fn_v_11(v):
+    def set_12(v):
         SHOW.prefs.fullscreen = v
         SHOW.savePrefs()
-    def fn_126():
+    def run_69():
         setSorter(False)
-    def fn_127():
+    def checked_16():
         return not prefs.sorter
-    def fn_128():
+    def run_70():
         setSorter(True)
-    def fn_129():
+    def checked_17():
         return prefs.sorter
-    def fn_130():
+    def run_71():
         prefs.notes = not prefs.notes
         savePrefs()
         applyView()
-    def fn_131():
+    def checked_18():
         return prefs.notes
-    def fn_132():
+    def menu_10():
         def map_z(z):
-            def fn_133():
+            def run_72():
                 prefs.zoom = z / 100
                 savePrefs()
                 fitCanvas()
                 OS.sync()
-            return {"label": z + "%", "checked": Math.round(prefs.zoom * 100) == z, "run": fn_133}
+            return {"label": z + "%", "checked": Math.round(prefs.zoom * 100) == z, "run": run_72}
         return [50, 75, 100, 125, 150].map(map_z)
-    def fn_134():
+    def run_73():
         prefs.zoom = 1
         savePrefs()
         fitCanvas()
         OS.sync()
-    def fn_135():
-        def fn_136():
+    def menu_11():
+        def run_74():
             OS.setLayout("office")
-        def fn_137():
+        def run_75():
             OS.setLayout("classic")
-        return [{"label": "PowerPoint", "icon": "layout", "checked": True, "run": fn_136}, {"label": "Amber Classic", "icon": "sparkle", "run": fn_137}]
-    tabs = [{"id": "home", "label": "Home", "groups": [{"label": "Clipboard", "items": [{"big": True, "icon": "paste", "label": "Paste", "title": "Paste the copied object", "run": pasteEl, "disabled": fn_39}, {"stack": [{"sm": True, "icon": "cut", "label": "Cut", "run": fn_40}, {"sm": True, "icon": "copy", "label": "Copy", "run": fn_41}, {"sm": True, "icon": "duplicate", "label": "Duplicate", "run": duplicateEl}, {"sm": True, "icon": "brush", "label": "Format Painter", "title": "Copy how the selected object looks, then click another to paint it!", "run": fn_42, "checked": fn_43}]}]}, {"label": "Slides", "items": [{"big": True, "icon": "newSlide", "label": "New\nSlide", "run": fn_44, "menu": fn_45}, {"stack": [{"sm": True, "icon": "duplicate", "label": "Duplicate", "run": duplicateSlide}, {"sm": True, "icon": "trash", "label": "Delete", "run": deleteSlide}, {"sm": True, "icon": "eye", "label": "Hide Slide", "run": toggleHidden, "checked": fn_47}]}]}, {"label": "Font", "items": [{"rows": [[{"select": True, "title": "Font", "width": 128, "options": FONTS, "get": fn_48, "set": fn_v_2, "sel": False}, {"select": True, "title": "Font Size", "width": 62, "options": SIZES.map(map_s_2), "get": fn_49, "set": fn_v_3, "sel": False}, {"icon": "growFont", "title": "Increase Font Size", "run": fn_50}, {"icon": "shrinkFont", "title": "Decrease Font Size", "run": fn_51}], [{"glyph": "B", "glyphCls": "b", "title": "Bold", "run": textStyle("bold", "b"), "checked": fn_52}, {"glyph": "I", "glyphCls": "it", "title": "Italic", "run": textStyle("italic", "i"), "checked": fn_53}, {"glyph": "U", "glyphCls": "u", "title": "Underline", "run": textStyle("underline", "u"), "checked": fn_54}, {"glyph": "ab", "glyphCls": "s", "title": "Strikethrough", "run": textStyle("strikeThrough", "s"), "checked": fn_55}, {"icon": "clearFormat", "title": "Clear Formatting", "run": clearText}, {"sep": True}, {"icon": "fontColor", "title": "Font Color", "bar": fn_56, "run": fn_57, "menu": textColorMenu}]]}]}, {"label": "Paragraph", "items": [{"rows": [[{"icon": "aLeft", "title": "Align Left", "run": setProp("textAlign", "left"), "checked": fn_58}, {"icon": "aCenter", "title": "Center", "run": setProp("textAlign", "center"), "checked": fn_59}, {"icon": "aRight", "title": "Align Right", "run": setProp("textAlign", "right"), "checked": fn_60}, {"icon": "aJustify", "title": "Justify", "run": setProp("textAlign", "justify"), "checked": fn_61}], [{"icon": "bullets", "title": "Bullets (adds • to each line)", "run": needEl(need_el_fn_el_6)}]]}]}, {"label": "Spacing", "items": [{"big": True, "icon": "aJustify", "label": "Line\nSpacing", "menu": fn_62}]}, {"label": "Drawing", "items": [{"big": True, "icon": "shapes", "label": "Shapes", "menu": shapesMenu}, {"big": True, "icon": "bringFront", "label": "Arrange", "menu": arrangeMenu}, {"stack": [{"sm": True, "icon": "palette", "label": "Shape Fill", "bar": fn_63, "run": fn_64, "menu": fillMenu}, {"sm": True, "icon": "textbox", "label": "Text Box", "run": fn_65}, {"sm": True, "icon": "trash", "label": "Delete Object", "run": needEl(need_el_fn_7)}]}]}, {"label": "Object Effects", "items": [{"big": True, "icon": "redo", "label": "Rotate\n& Flip", "title": "Turn the selected object by any angle, or flip it!", "menu": fn_66}, {"stack": [{"sm": True, "icon": "eye", "label": "Transparency", "title": "Fade the selected object!", "menu": fn_67}, {"sm": True, "icon": "shapes", "label": "Shadow", "title": "Soft, hard, lifted and glowing shadows!", "menu": fn_68}, {"sm": True, "icon": "aCenter", "label": "Align to Slide", "title": "Left, center, right, top, middle, bottom!", "menu": fn_69}]}, {"stack": [{"sm": True, "icon": "size", "label": "Size & Position", "title": "Type the exact place, size and angle!", "run": fn_70}, {"sm": True, "icon": "search", "label": "Find & Replace", "title": "Find words on every slide, and swap them! (Ctrl/Cmd+F)", "run": fn_71}]}]}]}, {"id": "insert", "label": "Insert", "groups": [{"label": "Slides", "items": [{"big": True, "icon": "newSlide", "label": "New\nSlide", "run": fn_72, "menu": fn_73}]}, {"label": "Tables", "items": [{"big": True, "icon": "table", "label": "Table", "title": "Insert a table, or bring one in from Imbuer!", "run": fn_75}]}, {"label": "Charts", "items": [{"big": True, "icon": "table", "label": "Chart", "title": "Column, bar, line, area, pie or donut chart from a little table of numbers!", "run": fn_76}, {"stack": [{"sm": True, "icon": "pen", "label": "Edit Chart", "title": "Or just double-click the chart!", "run": fn_77}]}]}, {"label": "Icons & Diagrams", "items": [{"big": True, "icon": "star", "label": "Icons", "title": "Hundreds of icons from Vadivam, any color and size!", "run": fn_78}, {"big": True, "icon": "shapes", "label": "Diagram", "title": "Process, list, cycle, pyramid, timeline or hub from a list of words!", "run": fn_79}, {"stack": [{"sm": True, "icon": "pen", "label": "Edit Icon", "title": "Or just double-click the icon!", "run": fn_80}, {"sm": True, "icon": "numbers", "label": "Agenda Slide", "title": "A contents slide made from your slide titles!", "run": fn_81}, {"sm": True, "icon": "lines", "label": "Deck Stats", "title": "Slides, words and how long it takes to present!", "run": fn_82}]}]}, {"label": "Header & Footer", "items": [{"big": True, "icon": "numbers", "label": "Footer &\nNumbers", "title": "Footer text, slide numbers and the date on every slide!", "run": fn_83}]}, {"label": "Illustrations", "items": [{"big": True, "icon": "search", "label": "OpenDB\nImages", "title": "Pick a free CC0 picture from OpenDB!", "run": fn_84}, {"big": True, "icon": "shapes", "label": "Shapes", "menu": shapesMenu}, {"big": True, "icon": "bubble", "label": "Aero\nChip", "run": fn_85}]}, {"label": "Text", "items": [{"big": True, "icon": "textbox", "label": "Text\nBox", "run": fn_86}, {"stack": [{"sm": True, "icon": "calendar", "label": "Date & Time", "run": fn_87}, {"sm": True, "icon": "numbers", "label": "Slide Number", "run": fn_88}, {"sm": True, "icon": "star", "label": "Big Title", "run": fn_89}]}]}, {"label": "Annotate", "items": [{"big": True, "icon": "annotate", "label": "Annotate\n(Draw)", "title": "Draw right on the slide with Gel Ink, Felt Pen, Highlighter, Neon, Crayon and the Theme Packs!", "run": fn_90, "checked": fn_91}, {"stack": [{"sm": True, "icon": "x", "label": "Clear Slide Drawing", "run": fn_92}, {"sm": True, "icon": "trash", "label": "Clear All Drawings", "run": fn_93}]}]}]}, {"id": "keydown", "label": "Keydown", "groups": [{"label": "Format", "items": [{"big": True, "icon": "sparkle", "label": "Re-format\nSlide", "title": "Format every Keydown tag on this slide, and check them!", "run": fn_94}, {"stack": [{"sm": True, "icon": "pages", "label": "Re-format All Slides", "run": fn_95}, {"sm": True, "icon": "textbox", "label": "Re-format Text Box", "run": fn_96}, {"sm": True, "icon": "check", "label": "Format When I Click Away", "title": "Keydown in a text box formats when you press Enter, and (with this on) when you click away from it!", "run": fn_97, "checked": fn_98}]}]}, {"label": "Un-format", "items": [{"big": True, "icon": "code", "label": "Un-format\nSlide", "title": "Show every Keydown tag on this slide as plain text, so mistakes are easy to fix!", "run": fn_99}, {"stack": [{"sm": True, "icon": "pages", "label": "Un-format All Slides", "run": fn_100}, {"sm": True, "icon": "textbox", "label": "Un-format Text Box", "run": fn_101}]}]}, {"label": "Write", "items": [{"big": True, "icon": "textbox", "label": "Keydown\nText Box", "title": "Write Keydown and see it live, then put it on the slide (or edit the selected box as Keydown)!", "run": fn_102}, {"big": True, "icon": "palette", "label": "Keydown\nStyles", "title": "Every Keydown style, by category: select words in a text box, then pick one!", "menu": fn_b_5}]}, {"label": "Help", "items": [{"big": True, "icon": "help", "label": "Keydown\nGuide", "title": "Every Keydown tag, with a preview!", "run": fn_103}]}]}, {"id": "design", "label": "Design", "groups": [{"label": "Themes", "items": [{"gallery": True, "cls": "am-theme-gal", "items": themeGalleryItems, "refresh": fn_104}]}, {"label": "Customize", "items": [{"big": True, "icon": "background", "label": "Format\nBackground", "run": formatBackground}, {"big": True, "icon": "duplicate", "label": "Apply to\nAll Slides", "run": applyBgToAll}]}]}, {"id": "transitions", "label": "Transitions", "groups": [{"label": "Preview", "items": [{"big": True, "icon": "play", "label": "Preview", "title": "Play this slide's transition", "run": fn_105}]}, {"label": "Transition to This Slide", "items": [{"gallery": True, "cls": "am-tr-gal", "items": trGallery}, {"big": True, "icon": "transition", "label": "Effect\nOptions", "menu": trDirMenu, "disabled": fn_106}]}, {"label": "Timing", "items": [{"rows": [[{"number": True, "label": "Duration", "unit": "s", "width": 56, "min": 0.1, "max": 10, "step": 0.1, "get": fn_107, "set": fn_v_4, "sel": False}], [{"check": True, "label": "After", "get": fn_108, "set": fn_v_5}, {"number": True, "unit": "s", "width": 52, "min": 0, "max": 600, "step": 0.5, "title": "Advance to the next slide after this many seconds", "get": fn_109, "set": fn_v_6, "sel": False}], [{"sm": True, "icon": "duplicate", "label": "Apply To All", "run": applyTrToAll}]]}]}]}, {"id": "animations", "label": "Animations", "groups": [{"label": "Preview", "items": [{"big": True, "icon": "play", "label": "Preview", "title": "Play this slide's animations", "run": fn_110}]}, {"label": "Animation", "items": [{"gallery": True, "cls": "am-an-gal", "items": animGallery}, {"big": True, "icon": "transition", "label": "Effect\nOptions", "menu": animDirMenu, "disabled": fn_111}]}, {"label": "Advanced Animation", "items": [{"big": True, "icon": "plus", "label": "Add\nAnimation", "title": "Give the selected object ANOTHER animation (Float In, then Teeter, then Fade Out...)!", "menu": addAnimMenu, "menuCls": "am-add-menu"}, {"big": True, "icon": "animPane", "label": "Animation\nPane", "run": fn_112, "checked": fn_113}]}, {"label": "Timing", "items": [{"rows": [[{"select": True, "title": "Start", "width": 128, "options": [["click", "On Click"], ["with", "With Previous"], ["after", "After Previous"]], "get": fn_114, "set": fn_v_7, "sel": False, "disabled": noAnim}, {"sm": True, "icon": "arrowUp", "label": "Earlier", "run": fn_115}], [{"number": True, "label": "Duration", "unit": "s", "width": 52, "min": 0.05, "max": 20, "step": 0.05, "get": fn_116, "set": fn_v_8, "sel": False, "disabled": noAnim}, {"sm": True, "icon": "arrowDown", "label": "Later", "run": fn_117}], [{"number": True, "label": "Delay", "unit": "s", "width": 52, "min": 0, "max": 60, "step": 0.25, "get": fn_118, "set": fn_v_9, "sel": False, "disabled": noAnim}, {"sm": True, "icon": "x", "label": "Remove", "run": fn_119}]]}]}]}, {"id": "show", "label": "Slide Show", "groups": [{"label": "Start Slide Show", "items": [{"big": True, "icon": "play", "label": "From\nBeginning", "kbd": "F5", "run": fn_120}, {"big": True, "icon": "playFrom", "label": "From Current\nSlide", "run": fn_121}, {"big": True, "icon": "notes", "label": "Presenter\nView", "title": "A second window with your notes, the next slide and a timer! During the show use L laser, D pen, H highlighter, E erase!", "run": fn_122}]}, {"label": "Set Up", "items": [{"big": True, "icon": "eye", "label": "Hide\nSlide", "run": toggleHidden, "checked": fn_123}, {"stack": [{"check": True, "label": "Loop Continuously", "get": fn_124, "set": fn_v_10}, {"check": True, "label": "Full Screen", "get": fn_125, "set": fn_v_11}]}]}]}, {"id": "view", "label": "View", "groups": [{"label": "Presentation Views", "items": [{"big": True, "icon": "slide", "label": "Normal", "run": fn_126, "checked": fn_127}, {"big": True, "icon": "sorter", "label": "Slide\nSorter", "run": fn_128, "checked": fn_129}, {"big": True, "icon": "notes", "label": "Notes", "run": fn_130, "checked": fn_131}]}, {"label": "Show", "items": [{"stack": [snapCheck("hCenter", "Center Guides ↔"), snapCheck("vCenter", "Center Guides ↕"), snapCheck("objects", "Smart Guides")]}, {"stack": [snapCheck("grid", "Snap to Grid")]}]}, {"label": "Zoom", "items": [{"big": True, "icon": "zoom", "label": "Zoom", "menu": fn_132}, {"big": True, "icon": "fullscreen", "label": "Fit to\nWindow", "run": fn_134}]}, {"label": "Layout", "items": [{"big": True, "icon": "layout", "label": "Layout", "menu": fn_135}]}]}, {"id": "help", "label": "Help", "groups": [{"label": "Help", "items": [{"big": True, "icon": "help", "label": "Help\nDeck", "run": helpDeck}]}]}]
+        return [{"label": "PowerPoint", "icon": "layout", "checked": True, "run": run_74}, {"label": "Amber Classic", "icon": "sparkle", "run": run_75}]
+    tabs = [{"id": "home", "label": "Home", "groups": [{"label": "Clipboard", "items": [{"big": True, "icon": "paste", "label": "Paste", "title": "Paste the copied object", "run": pasteEl, "disabled": disabled_2}, {"stack": [{"sm": True, "icon": "cut", "label": "Cut", "run": run_19}, {"sm": True, "icon": "copy", "label": "Copy", "run": run_20}, {"sm": True, "icon": "duplicate", "label": "Duplicate", "run": duplicateEl}, {"sm": True, "icon": "brush", "label": "Format Painter", "title": "Copy how the selected object looks, then click another to paint it!", "run": run_21, "checked": checked_2}]}]}, {"label": "Slides", "items": [{"big": True, "icon": "newSlide", "label": "New\nSlide", "run": run_22, "menu": menu_2}, {"stack": [{"sm": True, "icon": "duplicate", "label": "Duplicate", "run": duplicateSlide}, {"sm": True, "icon": "trash", "label": "Delete", "run": deleteSlide}, {"sm": True, "icon": "eye", "label": "Hide Slide", "run": toggleHidden, "checked": checked_3}]}]}, {"label": "Font", "items": [{"rows": [[{"select": True, "title": "Font", "width": 128, "options": FONTS, "get": get_3, "set": set_3, "sel": False}, {"select": True, "title": "Font Size", "width": 62, "options": SIZES.map(map_s_2), "get": get_4, "set": set_4, "sel": False}, {"icon": "growFont", "title": "Increase Font Size", "run": run_24}, {"icon": "shrinkFont", "title": "Decrease Font Size", "run": run_25}], [{"glyph": "B", "glyphCls": "b", "title": "Bold", "run": textStyle("bold", "b"), "checked": checked_4}, {"glyph": "I", "glyphCls": "it", "title": "Italic", "run": textStyle("italic", "i"), "checked": checked_5}, {"glyph": "U", "glyphCls": "u", "title": "Underline", "run": textStyle("underline", "u"), "checked": checked_6}, {"glyph": "ab", "glyphCls": "s", "title": "Strikethrough", "run": textStyle("strikeThrough", "s"), "checked": checked_7}, {"icon": "clearFormat", "title": "Clear Formatting", "run": clearText}, {"sep": True}, {"icon": "fontColor", "title": "Font Color", "bar": bar_2, "run": run_26, "menu": textColorMenu}]]}]}, {"label": "Paragraph", "items": [{"rows": [[{"icon": "aLeft", "title": "Align Left", "run": setProp("textAlign", "left"), "checked": checked_8}, {"icon": "aCenter", "title": "Center", "run": setProp("textAlign", "center"), "checked": checked_9}, {"icon": "aRight", "title": "Align Right", "run": setProp("textAlign", "right"), "checked": checked_10}, {"icon": "aJustify", "title": "Justify", "run": setProp("textAlign", "justify"), "checked": checked_11}], [{"icon": "bullets", "title": "Bullets (adds • to each line)", "run": needEl(need_el_fn_el_6)}]]}]}, {"label": "Spacing", "items": [{"big": True, "icon": "aJustify", "label": "Line\nSpacing", "menu": menu_3}]}, {"label": "Drawing", "items": [{"big": True, "icon": "shapes", "label": "Shapes", "menu": shapesMenu}, {"big": True, "icon": "bringFront", "label": "Arrange", "menu": arrangeMenu}, {"stack": [{"sm": True, "icon": "palette", "label": "Shape Fill", "bar": bar_3, "run": run_27, "menu": fillMenu}, {"sm": True, "icon": "textbox", "label": "Text Box", "run": run_28}, {"sm": True, "icon": "trash", "label": "Delete Object", "run": needEl(need_el_fn_7)}]}]}, {"label": "Object Effects", "items": [{"big": True, "icon": "redo", "label": "Rotate\n& Flip", "title": "Turn the selected object by any angle, or flip it!", "menu": menu_4}, {"stack": [{"sm": True, "icon": "eye", "label": "Transparency", "title": "Fade the selected object!", "menu": menu_5}, {"sm": True, "icon": "shapes", "label": "Shadow", "title": "Soft, hard, lifted and glowing shadows!", "menu": menu_6}, {"sm": True, "icon": "aCenter", "label": "Align to Slide", "title": "Left, center, right, top, middle, bottom!", "menu": menu_7}]}, {"stack": [{"sm": True, "icon": "size", "label": "Size & Position", "title": "Type the exact place, size and angle!", "run": run_29}, {"sm": True, "icon": "search", "label": "Find & Replace", "title": "Find words on every slide, and swap them! (Ctrl/Cmd+F)", "run": run_30}]}]}]}, {"id": "insert", "label": "Insert", "groups": [{"label": "Slides", "items": [{"big": True, "icon": "newSlide", "label": "New\nSlide", "run": run_31, "menu": menu_8}]}, {"label": "Tables", "items": [{"big": True, "icon": "table", "label": "Table", "title": "Insert a table, or bring one in from Imbuer!", "run": run_33}]}, {"label": "Charts", "items": [{"big": True, "icon": "table", "label": "Chart", "title": "Column, bar, line, area, pie or donut chart from a little table of numbers!", "run": run_34}, {"stack": [{"sm": True, "icon": "pen", "label": "Edit Chart", "title": "Or just double-click the chart!", "run": run_35}]}]}, {"label": "Icons & Diagrams", "items": [{"big": True, "icon": "star", "label": "Icons", "title": "Hundreds of icons from Vadivam, any color and size!", "run": run_36}, {"big": True, "icon": "shapes", "label": "Diagram", "title": "Process, list, cycle, pyramid, timeline or hub from a list of words!", "run": run_37}, {"stack": [{"sm": True, "icon": "pen", "label": "Edit Icon", "title": "Or just double-click the icon!", "run": run_38}, {"sm": True, "icon": "numbers", "label": "Agenda Slide", "title": "A contents slide made from your slide titles!", "run": run_39}, {"sm": True, "icon": "lines", "label": "Deck Stats", "title": "Slides, words and how long it takes to present!", "run": run_40}]}]}, {"label": "Header & Footer", "items": [{"big": True, "icon": "numbers", "label": "Footer &\nNumbers", "title": "Footer text, slide numbers and the date on every slide!", "run": run_41}]}, {"label": "Illustrations", "items": [{"big": True, "icon": "search", "label": "OpenDB\nImages", "title": "Pick a free CC0 picture from OpenDB!", "run": run_42}, {"big": True, "icon": "shapes", "label": "Shapes", "menu": shapesMenu}, {"big": True, "icon": "bubble", "label": "Aero\nChip", "run": run_43}]}, {"label": "Text", "items": [{"big": True, "icon": "textbox", "label": "Text\nBox", "run": run_44}, {"stack": [{"sm": True, "icon": "calendar", "label": "Date & Time", "run": run_45}, {"sm": True, "icon": "numbers", "label": "Slide Number", "run": run_46}, {"sm": True, "icon": "star", "label": "Big Title", "run": run_47}]}]}, {"label": "Annotate", "items": [{"big": True, "icon": "annotate", "label": "Annotate\n(Draw)", "title": "Draw right on the slide with Gel Ink, Felt Pen, Highlighter, Neon, Crayon and the Theme Packs!", "run": run_48, "checked": checked_12}, {"stack": [{"sm": True, "icon": "x", "label": "Clear Slide Drawing", "run": run_49}, {"sm": True, "icon": "trash", "label": "Clear All Drawings", "run": run_50}]}]}]}, {"id": "keydown", "label": "Keydown", "groups": [{"label": "Format", "items": [{"big": True, "icon": "sparkle", "label": "Re-format\nSlide", "title": "Format every Keydown tag on this slide, and check them!", "run": run_51}, {"stack": [{"sm": True, "icon": "pages", "label": "Re-format All Slides", "run": run_52}, {"sm": True, "icon": "textbox", "label": "Re-format Text Box", "run": run_53}, {"sm": True, "icon": "check", "label": "Format When I Click Away", "title": "Keydown in a text box formats when you press Enter, and (with this on) when you click away from it!", "run": run_54, "checked": checked_13}]}]}, {"label": "Un-format", "items": [{"big": True, "icon": "code", "label": "Un-format\nSlide", "title": "Show every Keydown tag on this slide as plain text, so mistakes are easy to fix!", "run": run_55}, {"stack": [{"sm": True, "icon": "pages", "label": "Un-format All Slides", "run": run_56}, {"sm": True, "icon": "textbox", "label": "Un-format Text Box", "run": run_57}]}]}, {"label": "Write", "items": [{"big": True, "icon": "textbox", "label": "Keydown\nText Box", "title": "Write Keydown and see it live, then put it on the slide (or edit the selected box as Keydown)!", "run": run_58}, {"big": True, "icon": "palette", "label": "Keydown\nStyles", "title": "Every Keydown style, by category: select words in a text box, then pick one!", "menu": menu_9}]}, {"label": "Help", "items": [{"big": True, "icon": "help", "label": "Keydown\nGuide", "title": "Every Keydown tag, with a preview!", "run": run_59}]}]}, {"id": "design", "label": "Design", "groups": [{"label": "Themes", "items": [{"gallery": True, "cls": "am-theme-gal", "items": themeGalleryItems, "refresh": refresh_2}]}, {"label": "Customize", "items": [{"big": True, "icon": "background", "label": "Format\nBackground", "run": formatBackground}, {"big": True, "icon": "duplicate", "label": "Apply to\nAll Slides", "run": applyBgToAll}]}]}, {"id": "transitions", "label": "Transitions", "groups": [{"label": "Preview", "items": [{"big": True, "icon": "play", "label": "Preview", "title": "Play this slide's transition", "run": run_60}]}, {"label": "Transition to This Slide", "items": [{"gallery": True, "cls": "am-tr-gal", "items": trGallery}, {"big": True, "icon": "transition", "label": "Effect\nOptions", "menu": trDirMenu, "disabled": disabled_3}]}, {"label": "Timing", "items": [{"rows": [[{"number": True, "label": "Duration", "unit": "s", "width": 56, "min": 0.1, "max": 10, "step": 0.1, "get": get_5, "set": set_5, "sel": False}], [{"check": True, "label": "After", "get": get_6, "set": set_6}, {"number": True, "unit": "s", "width": 52, "min": 0, "max": 600, "step": 0.5, "title": "Advance to the next slide after this many seconds", "get": get_7, "set": set_7, "sel": False}], [{"sm": True, "icon": "duplicate", "label": "Apply To All", "run": applyTrToAll}]]}]}]}, {"id": "animations", "label": "Animations", "groups": [{"label": "Preview", "items": [{"big": True, "icon": "play", "label": "Preview", "title": "Play this slide's animations", "run": run_61}]}, {"label": "Animation", "items": [{"gallery": True, "cls": "am-an-gal", "items": animGallery}, {"big": True, "icon": "transition", "label": "Effect\nOptions", "menu": animDirMenu, "disabled": disabled_4}]}, {"label": "Advanced Animation", "items": [{"big": True, "icon": "plus", "label": "Add\nAnimation", "title": "Give the selected object ANOTHER animation (Float In, then Teeter, then Fade Out...)!", "menu": addAnimMenu, "menuCls": "am-add-menu"}, {"big": True, "icon": "animPane", "label": "Animation\nPane", "run": run_62, "checked": checked_14}]}, {"label": "Timing", "items": [{"rows": [[{"select": True, "title": "Start", "width": 128, "options": [["click", "On Click"], ["with", "With Previous"], ["after", "After Previous"]], "get": get_8, "set": set_8, "sel": False, "disabled": noAnim}, {"sm": True, "icon": "arrowUp", "label": "Earlier", "run": run_63}], [{"number": True, "label": "Duration", "unit": "s", "width": 52, "min": 0.05, "max": 20, "step": 0.05, "get": get_9, "set": set_9, "sel": False, "disabled": noAnim}, {"sm": True, "icon": "arrowDown", "label": "Later", "run": run_64}], [{"number": True, "label": "Delay", "unit": "s", "width": 52, "min": 0, "max": 60, "step": 0.25, "get": get_10, "set": set_10, "sel": False, "disabled": noAnim}, {"sm": True, "icon": "x", "label": "Remove", "run": run_65}]]}]}]}, {"id": "show", "label": "Slide Show", "groups": [{"label": "Start Slide Show", "items": [{"big": True, "icon": "play", "label": "From\nBeginning", "kbd": "F5", "run": run_66}, {"big": True, "icon": "playFrom", "label": "From Current\nSlide", "run": run_67}, {"big": True, "icon": "notes", "label": "Presenter\nView", "title": "A second window with your notes, the next slide and a timer! During the show use L laser, D pen, H highlighter, E erase!", "run": run_68}]}, {"label": "Set Up", "items": [{"big": True, "icon": "eye", "label": "Hide\nSlide", "run": toggleHidden, "checked": checked_15}, {"stack": [{"check": True, "label": "Loop Continuously", "get": get_11, "set": set_11}, {"check": True, "label": "Full Screen", "get": get_12, "set": set_12}]}]}]}, {"id": "view", "label": "View", "groups": [{"label": "Presentation Views", "items": [{"big": True, "icon": "slide", "label": "Normal", "run": run_69, "checked": checked_16}, {"big": True, "icon": "sorter", "label": "Slide\nSorter", "run": run_70, "checked": checked_17}, {"big": True, "icon": "notes", "label": "Notes", "run": run_71, "checked": checked_18}]}, {"label": "Show", "items": [{"stack": [snapCheck("hCenter", "Center Guides ↔"), snapCheck("vCenter", "Center Guides ↕"), snapCheck("objects", "Smart Guides")]}, {"stack": [snapCheck("grid", "Snap to Grid")]}]}, {"label": "Zoom", "items": [{"big": True, "icon": "zoom", "label": "Zoom", "menu": menu_10}, {"big": True, "icon": "fullscreen", "label": "Fit to\nWindow", "run": run_73}]}, {"label": "Layout", "items": [{"big": True, "icon": "layout", "label": "Layout", "menu": menu_11}]}]}, {"id": "help", "label": "Help", "groups": [{"label": "Help", "items": [{"big": True, "icon": "help", "label": "Help\nDeck", "run": helpDeck}]}]}]
     # ---------- Boot ----------
     buildExtras()
-    def fn_138():
+    def editor_2():
         return editingSpan()
-    def fn_139():
+    def title_2():
         return slides[0].title or "Presentation" if slides[0] else "Presentation"
-    def fn_name(name):
+    def rename_2(name):
         saveState()
         slides[0].title = name
         inp = document.getElementById("slide-title-input")
         if inp and activeSlideIndex == 0:
             inp.value = name
         renderThumbnails()
-    def fn_140():
+    def run_76():
         exportKaFile()
         OS.flashSaved("Saved!")
-    def fn_141():
+    def run_77():
         undo()
         OS.sync()
-    def fn_142():
+    def run_78():
         redo()
         OS.sync()
-    def fn_143():
+    def run_79():
         SHOW.start(0)
-    def fn_144():
+    def status_2():
         s = slide()
         n = SHOW.entries(s).length
         return ["Slide <b>" + (activeSlideIndex + 1) + "</b> of <b>" + slides.length + "</b>", "★ " + OS.esc(TR[s.transition.type].label) if s.transition else "No transition", "<b>" + n + "</b> animation" + ("" if n == 1 else "s"), "Hidden slide" if s.hidden else ""].filter(Boolean)
-    def fn_145():
+    def run_80():
         prefs.notes = not prefs.notes
         savePrefs()
         applyView()
-    def fn_146():
+    def active_6():
         return prefs.notes
-    def fn_147():
+    def run_81():
         setSorter(False)
-    def fn_148():
+    def active_7():
         return not prefs.sorter
-    def fn_149():
+    def run_82():
         setSorter(True)
-    def fn_150():
+    def active_8():
         return prefs.sorter
-    def fn_151():
+    def run_83():
         SHOW.start(activeSlideIndex)
-    def fn_152():
+    def get_13():
         return prefs.zoom
-    def fn_z(z):
+    def set_13(z):
         prefs.zoom = Math.max(0.5, Math.min(1.5, z))
         savePrefs()
         fitCanvas()
-    def fn_q(q):
+    def search_extra(q):
         out = []
         def each_s_4(s, i):
             def map_e_2(e):
                 return plain(e.content)
             t = (s.title or "") + " " + s.elements.map(map_e_2).join(" ")
             if t.toLowerCase().indexOf(q) != -1:
-                def fn_153():
+                def run_84():
                     window.Amber.goToSlide(i)
-                out.push({"label": "Go to slide " + (i + 1) + ": " + (s.title or ""), "icon": "slide", "where": "Slides", "it": {"run": fn_153}})
+                out.push({"label": "Go to slide " + (i + 1) + ": " + (s.title or ""), "icon": "slide", "where": "Slides", "it": {"run": run_84}})
         slides.forEach(each_s_4)
         return out.slice(0, 5)
-    def fn_154():
+    def on_layout():
         applyView()
         renderThumbnails()
         renderActiveSlide()
-    OS.init({"app": "Amber", "officeName": "PowerPoint", "kind": "ppt", "key": "amber", "icon": "favicon-96.png", "officeHint": "A ribbon with Transitions and Animations, a Notes pane and a Slide Sorter, like PowerPoint!", "classicHint": "The original Amber: a glass sidebar, gel tool buttons and a golden toolbar!", "nova": True, "theme": {"accent": "#d97706", "accent-d": "#b45309", "accent-l": "#fef3c7", "title": "#d97706", "gel1": "#fbbf24", "gel2": "#d97706", "gel-border": "#fde68a", "gel-glow": "rgba(217, 119, 6, 0.35)", "glow": "rgba(253, 230, 138, 0.9)", "thumb-bg": "#0f172a"}, "editor": fn_138, "keepSelection": True, "title": fn_139, "rename": fn_name, "qat": [{"icon": "save", "title": "Save a copy (.ka, ⌘S)", "run": fn_140}, {"icon": "undo", "title": "Undo (⌘Z)", "run": fn_141}, {"icon": "redo", "title": "Redo (⌘⇧Z)", "run": fn_142}, {"icon": "play", "title": "Start From Beginning (F5)", "run": fn_143}], "tabs": tabs, "backstage": backstage, "settings": settingsExtra, "status": fn_144, "views": [{"icon": "notes", "title": "Notes", "run": fn_145, "active": fn_146}, {"icon": "slide", "title": "Normal", "run": fn_147, "active": fn_148}, {"icon": "sorter", "title": "Slide Sorter", "run": fn_149, "active": fn_150}, {"icon": "play", "title": "Slide Show (from current slide)", "run": fn_151}], "zoom": {"get": fn_152, "set": fn_z, "min": 50, "max": 150}, "searchExtra": fn_q, "onLayout": fn_154})
+    OS.init({"app": "Amber", "officeName": "PowerPoint", "kind": "ppt", "key": "amber", "icon": "favicon-96.png", "officeHint": "A ribbon with Transitions and Animations, a Notes pane and a Slide Sorter, like PowerPoint!", "classicHint": "The original Amber: a glass sidebar, gel tool buttons and a golden toolbar!", "nova": True, "theme": {"accent": "#d97706", "accent-d": "#b45309", "accent-l": "#fef3c7", "title": "#d97706", "gel1": "#fbbf24", "gel2": "#d97706", "gel-border": "#fde68a", "gel-glow": "rgba(217, 119, 6, 0.35)", "glow": "rgba(253, 230, 138, 0.9)", "thumb-bg": "#0f172a"}, "editor": editor_2, "keepSelection": True, "title": title_2, "rename": rename_2, "qat": [{"icon": "save", "title": "Save a copy (.ka, ⌘S)", "run": run_76}, {"icon": "undo", "title": "Undo (⌘Z)", "run": run_77}, {"icon": "redo", "title": "Redo (⌘⇧Z)", "run": run_78}, {"icon": "play", "title": "Start From Beginning (F5)", "run": run_79}], "tabs": tabs, "backstage": backstage, "settings": settingsExtra, "status": status_2, "views": [{"icon": "notes", "title": "Notes", "run": run_80, "active": active_6}, {"icon": "slide", "title": "Normal", "run": run_81, "active": active_7}, {"icon": "sorter", "title": "Slide Sorter", "run": run_82, "active": active_8}, {"icon": "play", "title": "Slide Show (from current slide)", "run": run_83}], "zoom": {"get": get_13, "set": set_13, "min": 50, "max": 150}, "searchExtra": search_extra, "onLayout": on_layout})
     # Amber Classic's dead Help Deck + Settings buttons now work, with layout cards!
     foot = document.querySelectorAll("#sidebar .sidebar-action-btn")
     if foot[0]:
@@ -1451,11 +1453,11 @@ def fn_uhkq():
     document.getElementById("os-tabs").addEventListener("click", on_click_6)
     window.addEventListener("resize", fitCanvas)
     if window.ResizeObserver:
-        new ResizeObserver(fitCanvas).observe(document.querySelector(".canvas-stage"))
-    def fn_155():
+        ResizeObserver(fitCanvas).observe(document.querySelector(".canvas-stage"))
+    def on_saved():
         if office():
             OS.flashSaved("Saved")
-    window.Amber.onSaved = fn_155
+    window.Amber.onSaved = on_saved
     def on_keydown(e):
         if not office() or SHOW.isShowing():
             return

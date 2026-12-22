@@ -57,13 +57,13 @@ function fn_690d() {
     let added;
     added = false;
     function each_id(id, i) {
-      let at;
+      let at, p;
       if ((out.indexOf(id) !== (-1)) || (!exists(id))) {
         return;
       }
       at = 0;
       for (let k = i - 1; k >= 0; k -= 1) {
-        const p = out.indexOf(list[k]);
+        p = out.indexOf(list[k]);
         if (p !== (-1)) {
           at = p + 1;
           break;
@@ -118,7 +118,7 @@ function fn_690d() {
     }
   }
   function apply(changed, full, lost) {
-    let again, activeId, editing, caret, ai;
+    let again, activeId, editing, caret, exists, order, a, b, next, ai;
     lost = lost || {};
     again = [];
     activeId = slides[activeSlideIndex] ? slides[activeSlideIndex].id : null;
@@ -134,18 +134,18 @@ function fn_690d() {
       function fn_id(id) {
         return RC.unit(("sl:" + id)) != null;
       }
-      const exists = fn_id;
-      const order = ((RC.unit("order") || [])).filter(exists);
-      const a = insertMissing(order, lost.order, exists);
+      exists = fn_id;
+      order = ((RC.unit("order") || [])).filter(exists);
+      a = insertMissing(order, lost.order, exists);
       function map_s_2(s) {
         return s.id;
       }
-      const b = full ? false : insertMissing(order, slides.map(map_s_2), exists);
+      b = full ? false : insertMissing(order, slides.map(map_s_2), exists);
       if (order.length) {
         function map_id(id) {
           return slideById(id) || {id: id, title: "", background: "#000", elements: []};
         }
-        const next = order.map(map_id);
+        next = order.map(map_id);
         slides.length = 0;
         function each_s_3(s) {
           slides.push(s);
@@ -293,7 +293,7 @@ function fn_690d() {
   peersNow = [];
   glowLayer = null;
   function drawCursors(peers) {
-    let canvasEl;
+    let canvasEl, act, items;
     peersNow = peers;
     canvasEl = document.getElementById("slide-canvas");
     if (canvasEl) {
@@ -305,8 +305,8 @@ function fn_690d() {
       if (glowLayer.parentNode !== canvasEl) {
         canvasEl.appendChild(glowLayer);
       }
-      const act = slides[activeSlideIndex] ? slides[activeSlideIndex].id : null;
-      const items = [];
+      act = slides[activeSlideIndex] ? slides[activeSlideIndex].id : null;
+      items = [];
       function each_p(p) {
         let c, el;
         c = p.cur;
@@ -367,7 +367,7 @@ function fn_690d() {
   function slideNow() {
     return slides[activeSlideIndex];
   }
-  function fn() {
+  function list_2() {
     let out;
     out = [];
     function each_s_5(s, i) {
@@ -379,7 +379,7 @@ function fn_690d() {
     slides.forEach(each_s_5);
     return out;
   }
-  function fn_text(text, me) {
+  function add_2(text, me) {
     let s;
     s = slideNow();
     if (!s) {
@@ -390,7 +390,7 @@ function fn_690d() {
     renderThumbnails();
     return true;
   }
-  function fn_id_2(id, text, me) {
+  function reply_2(id, text, me) {
     let p, s, c;
     p = id.split("|");
     s = slideById(p[0]);
@@ -403,7 +403,7 @@ function fn_690d() {
       renderThumbnails();
     }
   }
-  function fn_id_3(id) {
+  function resolve_2(id) {
     let p, s;
     p = id.split("|");
     s = slideById(p[0]);
@@ -415,7 +415,7 @@ function fn_690d() {
       renderThumbnails();
     }
   }
-  function fn_id_4(id) {
+  function jump_2(id) {
     let i;
     function find_index_s_4(s) {
       return s.id === id.split("|")[0];
@@ -425,40 +425,40 @@ function fn_690d() {
       window.Amber.goToSlide(i);
     }
   }
-  comments = {hint: "Comment on this slide", list: fn, add: fn_text, reply: fn_id_2, resolve: fn_id_3, jump: fn_id_4};
-  function fn_k(k) {
+  comments = {hint: "Comment on this slide", list: list_2, add: add_2, reply: reply_2, resolve: resolve_2, jump: jump_2};
+  function mergeable_2(k) {
     return k === "order";
   }
-  RC.init({app: "amber", appName: "Amber", docName: "presentation", adapter: {snapshot: snapshot, apply: apply, mergeable: fn_k, begin: begin, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
+  RC.init({app: "amber", appName: "Amber", docName: "presentation", adapter: {snapshot: snapshot, apply: apply, mergeable: mergeable_2, begin: begin, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
   origQueue = window.amberQueueSave;
-  function fn_2() {
+  function amber_queue_save() {
     origQueue.apply(this, arguments);
     RC.changed();
   }
-  window.amberQueueSave = fn_2;
+  window.amberQueueSave = amber_queue_save;
   origSaveNow = window.amberSaveNow;
-  function fn_3() {
+  function amber_save_now() {
     origSaveNow.apply(this, arguments);
     RC.changed();
   }
-  window.amberSaveNow = fn_3;
+  window.amberSaveNow = amber_save_now;
   origRender = window.renderActiveSlide;
-  function fn_4() {
+  function render_active_slide() {
     let r;
     r = origRender.apply(this, arguments);
     RC.cursorMoved();
     drawCursors(peersNow);
     return r;
   }
-  window.renderActiveSlide = fn_4;
+  window.renderActiveSlide = render_active_slide;
   origThumbs = window.renderThumbnails;
-  function fn_5() {
+  function render_thumbnails() {
     let r;
     r = origThumbs.apply(this, arguments);
     drawCursors(peersNow);
     return r;
   }
-  window.renderThumbnails = fn_5;
+  window.renderThumbnails = render_thumbnails;
   function on_mousemove() {
     if (((typeof draggedElement) !== "undefined") && ((draggedElement || resizingElement))) {
       RC.changed();

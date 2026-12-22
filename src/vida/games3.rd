@@ -1,10 +1,11 @@
-# radix: js wrap
+# radix: js strict wrap
 # Vida games, part 8: Duck Pop (whack the ducks, spare the urchins) and Slide Runner (race down a water slide, dodge and grab rings).
-use strict
 W = 960
 H = 540
-rnd = lambda a, b: a + Math.random() * (b - a)
-clamp = lambda v, a, b: Math.max(a, Math.min(b, v))
+def rnd(a, b):
+    return a + Math.random() * (b - a)
+def clamp(v, a, b):
+    return Math.max(a, Math.min(b, v))
 TAU = Math.PI * 2
 def clock(g, s, x, y):
     c = g.c
@@ -18,15 +19,15 @@ def clock(g, s, x, y):
 def bgDots(g, y1, y2, tint):
     c = g.c
     c.fillStyle = tint or "rgba(6,182,212,.13)"
-    cfor let x = 20; x < W; x += 34:
-        cfor let y = y1; y < y2; y += 34:
+    for x in range(20, W, 34):
+        for y in range(y1, y2, 34):
             c.beginPath()
             c.arc(x, y, 2, 0, 7)
             c.fill()
 # ================= Duck Pop =================
 HOLES = []
-cfor let r = 0; r < 3; r += 1:
-    cfor let q = 0; q < 3; q += 1:
+for r in range(3):
+    for q in range(3):
         HOLES.push({"x": 300 + q * 180, "y": 200 + r * 120, "up": 0, "kind": "", "life": 0, "wait": rnd(0.2, 1.5), "hit": 0})
 KEYS9 = ["q", "w", "e", "a", "s", "d", "z", "x", "c"]
 def whack(g, i):
@@ -45,31 +46,33 @@ def whack(g, i):
         g.tone(150, 0.3, "sawtooth", 0.06)
         g.burst(h.x, h.y, 14, ["#475569", "#94a3b8"], 240)
     else:
-        const pts = 5 if h.kind == "gold" else 1
+        pts = 5 if h.kind == "gold" else 1
         g.score += pts
         S.combo += 1
         g.tone(900 if h.kind == "gold" else 620 + Math.min(8, S.combo) * 30, 0.1, "triangle", 0.06)
         g.burst(h.x, h.y - 20, 18 if h.kind == "gold" else 8, ["#f97316", "#fff"] if h.kind == "gold" else ["#22d3ee", "#fff"], 240)
-def fn_onclose(onClose):
-    def fn_g_6(g):
-        g.S = {"time": 45, "combo": 0, "el": 0, "holes": HOLES.map(lambda h: Object.assign({}, h, {"up": 0, "kind": "", "life": 0, "wait": rnd(0.2, 1.5), "hit": 0}))}
-    def fn_g_7(g, k, down):
+def duck_2(onClose):
+    def start_2(g):
+        def map_h(h):
+            return Object.assign({}, h, {"up": 0, "kind": "", "life": 0, "wait": rnd(0.2, 1.5), "hit": 0})
+        g.S = {"time": 45, "combo": 0, "el": 0, "holes": HOLES.map(map_h)}
+    def key_2(g, k, down):
         i = KEYS9.indexOf(k)
         if down and i >= 0:
             whack(g, i)
-    def fn_g_8(g, p):
+    def down_2(g, p):
         S = g.S
         best = -1
         bd = 70
-        def each_h_4(h, i):
+        def each_h(h, i):
             d = Math.hypot(p.x - h.x, p.y - (h.y - 26 * h.up))
             if d < bd:
                 bd = d
                 best = i
-        S.holes.forEach(each_h_4)
+        S.holes.forEach(each_h)
         if best >= 0:
             whack(g, best)
-    def fn_g_9(g, dt):
+    def update_2(g, dt):
         S = g.S
         S.time -= dt
         S.el += dt
@@ -77,12 +80,14 @@ def fn_onclose(onClose):
             g.over("Time is up! " + g.score + " points")
             return
         speed = 1 + S.el / 40
-        def each_h_5(h):
+        def each_h_2(h):
             h.hit = Math.max(0, h.hit - dt)
             if not h.kind:
                 h.wait -= dt
                 h.up = Math.max(0, h.up - dt * 6)
-                if h.wait <= 0 and S.holes.filter(lambda q: q.kind).length < 2 + Math.floor(S.el / 15):
+                def keep_q(q):
+                    return q.kind
+                if h.wait <= 0 and S.holes.filter(keep_q).length < 2 + Math.floor(S.el / 15):
                     const r = Math.random()
                     h.kind = "urchin" if r < 0.14 else ("gold" if r < 0.28 else "duck")
                     h.life = Math.max(0.6, rnd(1.1, 1.8) / speed)
@@ -104,13 +109,15 @@ def fn_onclose(onClose):
                 h.up = 0
                 h.popped = False
                 h.wait = rnd(0.25, 1.1) / speed
-        S.holes.forEach(each_h_5)
-    def fn_g_10(g):
+        S.holes.forEach(each_h_2)
+    def draw_2(g):
         c = g.c
         S = g.S
         t = g.t
         if not S.holes:
-            S.holes = HOLES.map(lambda h: Object.assign({}, h, {"up": 0, "kind": "", "life": 0, "hit": 0}))
+            def map_h_2(h):
+                return Object.assign({}, h, {"up": 0, "kind": "", "life": 0, "hit": 0})
+            S.holes = HOLES.map(map_h_2)
             S.time = 45
             S.combo = 0
         sky = c.createLinearGradient(0, 0, 0, H)
@@ -127,13 +134,13 @@ def fn_onclose(onClose):
         c.fill()
         c.strokeStyle = "rgba(255,255,255,.25)"
         c.lineWidth = 2
-        cfor let k = 0; k < 6; k += 1:
+        for k in range(6):
             c.beginPath()
             cfor let x = 170; x <= 790; x += 14:
                 const y = 160 + k * 62 + Math.sin(t * 1.5 + x * 0.04 + k) * 5
                 c.lineTo(x, y) if x > 170 else c.moveTo(x, y)
             c.stroke()
-        def each_h_6(h, i):
+        def each_h_3(h, i):
             c.fillStyle = "rgba(8,80,110,.28)"
             c.beginPath()
             c.ellipse(h.x, h.y + 18, 62, 22, 0, 0, 7)
@@ -153,8 +160,8 @@ def fn_onclose(onClose):
                     c.strokeStyle = "#475569"
                     c.lineWidth = 4
                     c.lineCap = "round"
-                    cfor let k = 0; k < 14; k += 1:
-                        const a = k / 14 * TAU
+                    for k in range(14):
+                        a = k / 14 * TAU
                         c.beginPath()
                         c.moveTo(Math.cos(a) * 26, Math.sin(a) * 26)
                         c.lineTo(Math.cos(a) * 38, Math.sin(a) * 38)
@@ -165,7 +172,7 @@ def fn_onclose(onClose):
                     c.arc(8, -3, 4, 0, 7)
                     c.fill()
                 else:
-                    const col = "#f97316" if h.kind == "gold" else "#fcd34d"
+                    col = "#f97316" if h.kind == "gold" else "#fcd34d"
                     c.fillStyle = col
                     c.beginPath()
                     c.ellipse(0, 12, 34, 26, 0, 0, 7)
@@ -203,7 +210,7 @@ def fn_onclose(onClose):
             c.font = g.font(700, 13)
             c.textAlign = "center"
             c.fillText(KEYS9[i].toUpperCase(), h.x, h.y + 56)
-        S.holes.forEach(each_h_6)
+        S.holes.forEach(each_h_3)
         clock(g, S.time or 0, 110, 36)
         c.textAlign = "right"
         c.fillStyle = "#0891b2"
@@ -216,17 +223,19 @@ def fn_onclose(onClose):
             c.fillStyle = "#f97316"
             c.font = g.font(700, 16)
             c.fillText("Combo x" + S.combo, W - 28, 94)
-    return window.GameKit.run({"title": ["Duck", "Pop"], "sub": "Pop the ducks as they bob up, and leave the urchins alone!", "bestKey": "vida_duck_best", "unit": " points", "onClose": onClose, "help": ["Click a duck (or press Q W E / A S D / Z X C, like the keys on the keyboard)", "Yellow duck +1  ·  golden duck +5  ·  spiky urchin takes away 4 seconds"], "start": fn_g_6, "key": fn_g_7, "down": fn_g_8, "update": fn_g_9, "draw": fn_g_10})
-window.GameKit.duck = fn_onclose
+    return window.GameKit.run({"title": ["Duck", "Pop"], "sub": "Pop the ducks as they bob up, and leave the urchins alone!", "bestKey": "vida_duck_best", "unit": " points", "onClose": onClose, "help": ["Click a duck (or press Q W E / A S D / Z X C, like the keys on the keyboard)", "Yellow duck +1  ·  golden duck +5  ·  spiky urchin takes away 4 seconds"], "start": start_2, "key": key_2, "down": down_2, "update": update_2, "draw": draw_2})
+window.GameKit.duck = duck_2
 # ================= Slide Runner =================
 SY = 430
 LANE = 150
-sway = lambda y, d: 56 * Math.sin(d * 0.0026 + y * 0.0055)
-laneX = lambda i, y, d: W / 2 + (i - 1) * LANE + sway(y, d)
-def fn_onclose_2(onClose):
-    def fn_g_16(g):
+def sway(y, d):
+    return 56 * Math.sin(d * 0.0026 + y * 0.0055)
+def laneX(i, y, d):
+    return W / 2 + (i - 1) * LANE + sway(y, d)
+def slide_2(onClose):
+    def start_3(g):
         g.S = {"lane": 1, "tx": 1, "x": 1, "d": 0, "v": 330, "items": [], "nextY": -60, "lives": 3, "inv": 0, "rings": 0}
-    def fn_g_17(g, k, down):
+    def key_3(g, k, down):
         S = g.S
         if not down:
             return
@@ -234,26 +243,26 @@ def fn_onclose_2(onClose):
             S.lane = Math.max(0, S.lane - 1)
         elif k == "ArrowRight" or k == "d":
             S.lane = Math.min(2, S.lane + 1)
-    def fn_g_18(g, p):
+    def down_3(g, p):
         S = g.S
         S.lane = clamp(S.lane + (-1 if p.x < W / 2 else 1), 0, 2)
-    def fn_g_19(g, dt):
+    def update_3(g, dt):
         S = g.S
         S.v = Math.min(760, 330 + S.d * 0.016)
         S.d += S.v * dt
         S.inv = Math.max(0, S.inv - dt)
         g.score = Math.floor(S.d / 20) + S.rings * 25
         S.x += (S.lane - S.x) * Math.min(1, dt * 14)
-        def each_o_3(o):
+        def each_o(o):
             o.y += S.v * dt
-        S.items.forEach(each_o_3)
+        S.items.forEach(each_o)
         S.nextY += S.v * dt
         while S.nextY > 0:
             S.nextY -= rnd(230, 330) - Math.min(90, S.d * 0.004)
-            const free = Math.floor(Math.random() * 3)
-            const n = 2 if Math.random() < 0.35 + Math.min(0.3, S.d * 0.00005) else 1
-            const used = [free]
-            cfor let k = 0; k < n; k += 1:
+            free = Math.floor(Math.random() * 3)
+            n = 2 if Math.random() < 0.35 + Math.min(0.3, S.d * 0.00005) else 1
+            used = [free]
+            for k in range(n):
                 let ln
                 do:
                     ln = Math.floor(Math.random() * 3)
@@ -284,7 +293,7 @@ def fn_onclose_2(onClose):
                     if S.lives <= 0:
                         g.over("Wipeout! You scored " + g.score + " points")
                         return
-    def fn_g_20(g):
+    def draw_3(g):
         c = g.c
         S = g.S
         t = g.t
@@ -299,6 +308,7 @@ def fn_onclose_2(onClose):
         c.fillStyle = "#f4fcfe"
         c.fillRect(0, 0, W, H)
         d = S.d
+        # the slide: a wide tube that sways; two bright rails and a stream of water
         cfor let y = 0; y <= H; y += 6:
             const cx = W / 2 + sway(y, d)
             const half = LANE * 1.55
@@ -309,7 +319,7 @@ def fn_onclose_2(onClose):
             const half = LANE * 1.55
             c.fillStyle = "rgba(255,255,255,.12)"
             c.fillRect(cx - 18 - (y * 3 + d * 0.5) % 90 * 0, y, 36, 7)
-            const seg = Math.floor((y + d * 0.9) / 60) % 2
+            seg = Math.floor((y + d * 0.9) / 60) % 2
             c.fillStyle = "#f97316" if seg else "#ffffff"
             c.fillRect(cx - half - 16, y, 16, 7)
             c.fillRect(cx + half, y, 16, 7)
@@ -324,7 +334,9 @@ def fn_onclose_2(onClose):
                 c.lineTo(x, y) if y else c.moveTo(x, y)
             c.stroke()
         c.setLineDash([])
-        def each_o_4(o):
+        def compare_a(a, b):
+            return a.y - b.y
+        def each_o_2(o):
             const x = laneX(o.lane, o.y, d)
             const y = o.y
             if o.type == "ring":
@@ -343,7 +355,7 @@ def fn_onclose_2(onClose):
                 c.beginPath()
                 c.ellipse(x + 4, y + 8, 40, 30, 0, 0, 7)
                 c.fill()
-                cfor let k = 0; k < 8; k += 1:
+                for k in range(8):
                     c.fillStyle = "#fff" if k % 2 else "#f97316"
                     c.beginPath()
                     c.moveTo(x, y)
@@ -354,7 +366,8 @@ def fn_onclose_2(onClose):
                 c.beginPath()
                 c.arc(x, y, 17, 0, 7)
                 c.fill()
-        S.items.slice().sort(lambda a, b: a.y - b.y).forEach(each_o_4)
+        S.items.slice().sort(compare_a).forEach(each_o_2)
+        # you, lying on a mat
         px = W / 2 + (S.x - 1) * LANE + sway(SY, d)
         if S.inv <= 0 or Math.floor(t * 14) % 2:
             c.save()
@@ -389,14 +402,14 @@ def fn_onclose_2(onClose):
         c.fillStyle = "#0891b2"
         c.font = g.font(700, 14)
         c.fillText("DROPS", W - 24, 36)
-        cfor let i = 0; i < 3; i += 1:
+        for i in range(3):
             const x = W - 36 - i * 30
-            const on = i < S.lives
+            on = i < S.lives
             c.fillStyle = "#22d3ee" if on else "rgba(148,163,184,.45)"
             c.beginPath()
             c.moveTo(x, 44)
             c.bezierCurveTo(x + 12, 58, x + 10, 70, x, 70)
             c.bezierCurveTo(x - 10, 70, x - 12, 58, x, 44)
             c.fill()
-    return window.GameKit.run({"title": ["Slide", "Runner"], "sub": "Whoosh down the water slide, dodge the floaties and grab the rings!", "bestKey": "vida_slide_best", "unit": " points", "onClose": onClose, "help": ["Change lane with Left and Right (or A and D), or click the left or right side", "Orange rings are worth points  ·  hit a floatie and you lose a drop  ·  the slide gets faster"], "start": fn_g_16, "key": fn_g_17, "down": fn_g_18, "update": fn_g_19, "draw": fn_g_20})
-window.GameKit.slide = fn_onclose_2
+    return window.GameKit.run({"title": ["Slide", "Runner"], "sub": "Whoosh down the water slide, dodge the floaties and grab the rings!", "bestKey": "vida_slide_best", "unit": " points", "onClose": onClose, "help": ["Change lane with Left and Right (or A and D), or click the left or right side", "Orange rings are worth points  ·  hit a floatie and you lose a drop  ·  the slide gets faster"], "start": start_3, "key": key_3, "down": down_3, "update": update_3, "draw": draw_3})
+window.GameKit.slide = slide_2

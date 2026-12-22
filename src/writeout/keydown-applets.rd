@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Keydown Applets! The little working chips of Keydown (~VD~volume~VD~ is a dial you click, ~BC~power~BC~ a battery
 # that drains, ~SR~rate~SR~ stars that light up, clocks, switches, progress bars...).
@@ -10,7 +10,6 @@
 #
 # window.KdApplets.hydrate(root)   makes every applet inside root (or root itself) work
 # =====================================================================
-use strict
 # the first class of each applet chip says what it is
 KIND = {"applet-foldout-tab": "foldout", "applet-aqua-switch": "toggle", "applet-state-button": "state", "applet-volume-dial": "volume", "applet-battery-cell": "battery", "applet-calendar-desk": "calendar", "applet-star-rating": "stars", "applet-counter-badge": "counter", "applet-security-latch": "latch", "applet-playback-ribbon": "playback", "applet-cpu-gauge": "cpu", "applet-stepper-mesh": "stepper", "applet-hydro-orb": "hydro", "applet-lock-slider": "lockslider", "applet-gadget-clock": "gadclock", "applet-metal-trigger": "metal", "applet-inset-check": "inset", "dev-chip-hex": "hex", "av-chip-signal": "signal", "megachip-circuit-node": "circuit", "jr-chip-voice-tag": "voice", "jr-chip-wax-stamp": "wax", "applet-neon-node": "neon", "applet-latch-toggle": "latchtoggle", "applet-gadget-system-clock": "sysclock", "jr-progress-capsule": "prog", "jr-dot-matrix": "dots", "jr-latch-lock": "latchlock"}
 def map_c(c):
@@ -27,7 +26,7 @@ def blip(f, d):
             window.playAeroClickSound(f, d)
     except Exception as e:
         pass
-timers = new Set()
+timers = Set()
 # what is inside each kind of applet (the label is the words you wrote)
 def inner(kind, label, st):
     L = esc(label)
@@ -40,27 +39,27 @@ def inner(kind, label, st):
             return "<span>" + L + ": " + (st.kdLevel or "0") + "%</span><div class=\"dial-knob\"" + (" style=\"transform:rotate(" + parseInt(st.kdLevel, 10) / 100 * 270 + "deg)\"" if st.kdLevel else "") + "></div>"
         case "battery":
             block:
-                const cap = parseInt(st.kdCap or "3", 10)
-                let cells = ""
-                cfor let i = 0; i < 3; i += 1:
+                cap = parseInt(st.kdCap or "3", 10)
+                cells = ""
+                for i in range(3):
                     cells += "<div class=\"juice-block" + ("" if i < cap else " drain") + "\"></div>"
                 return "<span>" + L + "</span><div class=\"battery-juice-grid\">" + cells + "</div>"
         case "calendar":
             block:
-                const now = new Date()
+                now = Date()
                 return "<div class=\"cal-deck-top\">" + MONTHS[now.getMonth()] + "</div><div class=\"cal-deck-body\">" + now.getDate() + "</div>"
         case "stars":
             block:
                 const r = parseInt(st.kdRating or "0", 10)
                 let out = "<span style=\"margin-right:6px;\">" + L + "</span>"
-                cfor let i = 0; i < 3; i += 1:
+                for i in range(3):
                     out += "<span class=\"rating-star-node" + (" star-glow" if i < r else "") + "\">★</span>"
                 return out
         case "counter":
             return "<span>" + L + "</span><div class=\"badge-count-orb\">" + (st.kdCount or "0") + "</div>"
         case "latch":
             block:
-                const locked = st.kdLocked != "0"
+                locked = st.kdLocked != "0"
                 return "<span class=\"latch-icon-frame\">" + ("🔒" if locked else "🔓") + "</span> <span>" + L + ": " + ("LOCKED" if locked else "OPEN") + "</span>"
         case "playback":
             return "<span>" + L + "</span><div class=\"playback-track-bar\"><div class=\"playback-fill-fluid\" style=\"width:" + (st.kdPct or "0") + "%\"></div></div>"
@@ -98,7 +97,7 @@ def inner(kind, label, st):
             block:
                 const r = parseInt(st.kdRating or "0", 10)
                 let out = "<span style=\"margin-right:6px;\">" + L + "</span>"
-                cfor let i = 0; i < 3; i += 1:
+                for i in range(3):
                     out += "<div class=\"matrix-bead" + (" bead-glow" if i < r else "") + "\"></div>"
                 return out
         case "latchlock":
@@ -119,7 +118,7 @@ def make(el):
         return
     # chips the old typing path built have their own click code: a fresh copy of the chip starts clean, so it never counts twice
     if el.children.length:
-        const fresh = el.cloneNode(False)
+        fresh = el.cloneNode(False)
         fresh.textContent = el.textContent
         el.replaceWith(fresh)
         el = fresh
@@ -162,9 +161,9 @@ def click(el):
             break
         case "volume":
             block:
-                const lv = (parseInt(st.kdLevel or "0", 10) + 25) % 125
+                lv = (parseInt(st.kdLevel or "0", 10) + 25) % 125
                 st.kdLevel = String(lv)
-                const knob = el.querySelector(".dial-knob")
+                knob = el.querySelector(".dial-knob")
                 if knob:
                     knob.style.transform = "rotate(" + lv / 100 * 270 + "deg)"
                 const sp = el.querySelector("span")
@@ -174,7 +173,7 @@ def click(el):
                 break
         case "battery":
             block:
-                let cap = parseInt(st.kdCap or "3", 10)
+                cap = parseInt(st.kdCap or "3", 10)
                 cap = 3 if cap == 0 else cap - 1
                 st.kdCap = String(cap)
                 blip(300 + cap * 100, 0.1)
@@ -199,13 +198,13 @@ def click(el):
                 const n = parseInt(st.kdCount or "0", 10) + 1
                 st.kdCount = String(n)
                 blip(800, 0.05)
-                const orb = el.querySelector(".badge-count-orb")
+                orb = el.querySelector(".badge-count-orb")
                 if orb:
                     orb.textContent = String(n)
                 break
         case "latch":
             block:
-                const locked = st.kdLocked != "0"
+                locked = st.kdLocked != "0"
                 st.kdLocked = "0" if locked else "1"
                 blip(900 if locked else 350, 0.15 if locked else 0.12)
                 el.classList.toggle("latch-unlocked", locked)
@@ -233,14 +232,14 @@ def click(el):
                         else:
                             clearInterval(id)
                             timers.delete(id)
-                    const id = setInterval(every_2, 100)
+                    id = setInterval(every_2, 100)
                     st.kdTimer = String(id)
                     timers.add(id)
                 break
         case "cpu":
             block:
-                const angles = [-90, -45, 0, 45, 90]
-                const step = (parseInt(st.kdStep or "0", 10) + 1) % angles.length
+                angles = [-90, -45, 0, 45, 90]
+                step = (parseInt(st.kdStep or "0", 10) + 1) % angles.length
                 st.kdStep = String(step)
                 blip(500 + step * 80, 0.06)
                 const n = el.querySelector(".gauge-needle-vector")
@@ -249,7 +248,7 @@ def click(el):
                 break
         case "stepper":
             block:
-                const v = parseInt(st.kdVal or "1", 10) + 1
+                v = parseInt(st.kdVal or "1", 10) + 1
                 st.kdVal = String(v)
                 blip(750, 0.04)
                 const sp = el.querySelector("span")
@@ -270,7 +269,7 @@ def click(el):
                 break
         case "lockslider":
             block:
-                const open = st.kdOpen == "1"
+                open = st.kdOpen == "1"
                 st.kdOpen = "0" if open else "1"
                 blip(400 if open else 850, 0.08 if open else 0.1)
                 el.classList.toggle("unlocked-state", not open)
@@ -296,7 +295,7 @@ def click(el):
             break
         case "signal":
             block:
-                const on = st.kdOn != "0"
+                on = st.kdOn != "0"
                 st.kdOn = "0" if on else "1"
                 blip(300 if on else 800, 0.12 if on else 0.05)
                 el.classList.toggle("sig-disconnect", on)
@@ -329,18 +328,18 @@ def click(el):
                 break
         case "latchtoggle":
             block:
-                const active = st.kdActive == "1"
+                active = st.kdActive == "1"
                 st.kdActive = "0" if active else "1"
                 blip(400 if active else 800, 0.08)
                 el.classList.toggle("latch-active-state", not active)
                 break
         case "prog":
             block:
-                let f = parseInt(st.kdFill or "35", 10)
+                f = parseInt(st.kdFill or "35", 10)
                 f = 15 if f >= 95 else f + 20
                 st.kdFill = String(f)
                 blip(550 + f, 0.05)
-                const fill = el.querySelector(".capsule-fluid-fill")
+                fill = el.querySelector(".capsule-fluid-fill")
                 if fill:
                     fill.style.width = f + "%"
                 break
@@ -355,7 +354,7 @@ def click(el):
                 break
         case "latchlock":
             block:
-                const secure = st.kdSecure == "1"
+                secure = st.kdSecure == "1"
                 st.kdSecure = "0" if secure else "1"
                 blip(350 if secure else 850, 0.1)
                 el.classList.toggle("latch-secure", not secure)
@@ -369,7 +368,7 @@ def on_click(e):
 document.addEventListener("click", on_click)
 # the clocks tell the time (their hands turn once a minute)
 def every_3():
-    a = new Date().getSeconds() * 6
+    a = Date().getSeconds() * 6
     def each_h(h):
         h.style.transform = "rotate(" + a + "deg)"
     document.querySelectorAll(".clock-hand-vector, .gadget-clock-hand").forEach(each_h)
@@ -384,7 +383,7 @@ def watch():
                     hydrate(n)
             r.addedNodes.forEach(each_n)
         list.forEach(each_r)
-    new MutationObserver(fn_list).observe(document.body, {"childList": True, "subtree": True})
+    MutationObserver(fn_list).observe(document.body, {"childList": True, "subtree": True})
 if document.body:
     watch()
 else:

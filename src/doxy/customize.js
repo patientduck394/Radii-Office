@@ -323,22 +323,22 @@
       o.textContent = (cfg[key] === DEF[key]) ? "auto" : fmt(cfg[key]);
     }
     show = fn;
-    function fn_2() {
+    function oninput_2() {
       cfg[key] = Number(i.value);
       show();
       css();
       save();
     }
-    i.oninput = fn_2;
+    i.oninput = oninput_2;
     o.title = "Click to reset";
-    function fn_3() {
+    function onclick_2() {
       cfg[key] = DEF[key];
       i.value = (DEF[key] < min) ? (((def_ != null) ? def_ : min)) : DEF[key];
       show();
       css();
       save();
     }
-    o.onclick = fn_3;
+    o.onclick = onclick_2;
     show();
     w.append(i, o);
     return w;
@@ -357,12 +357,12 @@
       s.appendChild(o);
     }
     Object.keys(map).forEach(each_v);
-    function fn_4() {
+    function onchange_2() {
       cfg[key] = s.value;
       css();
       save();
     }
-    s.onchange = fn_4;
+    s.onchange = onchange_2;
     return s;
   }
   function colour(key) {
@@ -374,20 +374,20 @@
     i.value = c(cfg[key]) || "#888888";
     b.type = "button";
     b.title = "Back to automatic";
-    function fn_5() {
+    function oninput_3() {
       cfg[key] = i.value;
       w.classList.add("set");
       css();
       save();
     }
-    i.oninput = fn_5;
-    function fn_6() {
+    i.oninput = oninput_3;
+    function onclick_3() {
       cfg[key] = "";
       w.classList.remove("set");
       css();
       save();
     }
-    b.onclick = fn_6;
+    b.onclick = onclick_3;
     if (c(cfg[key])) {
       w.classList.add("set");
     }
@@ -400,12 +400,12 @@
     i = el("input");
     i.type = "checkbox";
     i.checked = !(!cfg[key]);
-    function fn_7() {
+    function onchange_3() {
       cfg[key] = i.checked;
       css();
       save();
     }
-    i.onchange = fn_7;
+    i.onchange = onchange_3;
     l.append(i, el("span"));
     return l;
   }
@@ -416,7 +416,7 @@
       let b;
       b = el("button", ((cfg[key] === v) ? "on" : ""), opts[v]);
       b.type = "button";
-      function fn_8() {
+      function onclick_4() {
         cfg[key] = v;
         function call_fn_x(x) {
           x.classList.remove("on");
@@ -426,14 +426,14 @@
         css();
         save();
       }
-      b.onclick = fn_8;
+      b.onclick = onclick_4;
       w.appendChild(b);
     }
     Object.keys(opts).forEach(each_v_2);
     return w;
   }
   fontsHeading = FONTS;
-  function fn_p(p) {
+  function text_2(p) {
     function range_fn_v(v) {
       return (14 + v) + " px";
     }
@@ -457,7 +457,7 @@
     }
     p.append(row("Font", select("font", FONTS)), row("Text size", range("size", (-4), 14, 1, range_fn_v)), row("Line height", range("lh", 10, 30, 1, range_fn_v_2, 16)), row("Letter spacing", range("ls", (-5), 20, 1, range_fn_v_3, 0)), row("Space after paragraphs", range("para", 0, 30, 1, range_fn_v_4, 6)), row("First line indent", range("indent", 0, 40, 1, range_fn_v_5)), row("Justify text", toggle("justify")), row("Hyphenate words", toggle("hyphens")), row("Reading width", range("width", 30, 120, 1, range_fn_v_6, 70), "Only for the plain (no pages) view"), row("Spell check underlines", toggle("spell")), el("div", "wc-h", "Headings"), row("Heading font", select("hfont", fontsHeading)), row("Heading weight", range("hweight", 300, 900, 100, range_fn_v_7, 700)), row("Heading color", colour("hcolor")));
   }
-  function fn_p_2(p) {
+  function page_2(p) {
     function range_fn_v_8(v) {
       return v + " px";
     }
@@ -466,10 +466,10 @@
     }
     p.append(row("Paper color", colour("paper")), row("Page shadow", seg("shadow", {none: "None", soft: "Soft", default: "Normal", strong: "Deep"})), row("Page corners", range("pradius", 0, 28, 1, range_fn_v_8, 0)), row("Page outline", toggle("pborder")), row("Padding (plain view)", range("pagepad", 0, 120, 4, range_fn_v_9)), row("Page slide-in animation", toggle("pagein")), el("div", "wc-h", "Desk behind the page"), row("Desk color", colour("desk")), row("Pattern", select("pattern", PATTERNS)), row("Gradient", select("grad", GRADS)));
   }
-  function fn_p_3(p) {
+  function color_2(p) {
     p.append(row("Text color", colour("ink")), row("Bold text color", colour("bold")), row("Link color", colour("link")), row("Highlighter color", colour("mark")), row("Cursor color", colour("caret")), row("Selection color", colour("sel")), el("div", "wc-h", "Interface"), row("Accent color", colour("accent")));
   }
-  function fn_p_4(p) {
+  function ui_2(p) {
     function range_fn_v_10(v) {
       return v + "%";
     }
@@ -493,38 +493,38 @@
     }
     p.append(row("Interface size", range("uiscale", 75, 140, 5, range_fn_v_10)), row("Corner roundness", range("uiradius", 0, 36, 1, range_fn_v_11, 14)), el("div", "wc-h", "Frosted glass and see-through panels"), row("Frosted glass", toggle("frost"), "A soft inner glow in the color of each panel outline, a blur behind the panels and a gentle glow on the desk"), row("Toolbar solidity", range("uiopacity", 30, 100, 5, range_fn_v_12), "100% is solid, lower lets the page show through"), row("Side pane solidity", range("trSide", 20, 100, 5, range_fn_v_13)), row("Status chips solidity", range("trFoot", 20, 100, 5, range_fn_v_14)), row("Menus and windows solidity", range("trMenu", 40, 100, 5, range_fn_v_15)), row("Blur behind panels", range("uiblur", 0, 40, 1, range_fn_v_16, 14)), el("div", "wc-h", "Interface"), row("Interface font", select("uifont", FONTS)), row("Toolbar spacing", seg("density", {compact: "Tight", default: "Normal", roomy: "Roomy"})), row("Group names in the toolbar", toggle("labels")), row("Status chips", toggle("chips")), row("Side pane", toggle("sidebar")), row("Scrollbars", toggle("scroll")), row("Animations", toggle("motion")));
   }
-  function fn_p_5(p) {
+  function focus_2(p) {
     let z, t;
     z = el("button", "wc-big", "Start Zen mode");
     z.type = "button";
-    function fn_9() {
+    function onclick_5() {
       setZen(true);
     }
-    z.onclick = fn_9;
+    z.onclick = onclick_5;
     p.append(el("p", "wc-note", "Zen mode hides the toolbar, side pane and chips so only your writing is left. Press Esc to bring them back. Shortcut: Ctrl+Shift+Z."), z);
     t = el("button", "wc-big alt", "Typewriter column");
     t.type = "button";
     t.title = "Narrow centered column, big serif text, no side pane";
-    function fn_10() {
+    function onclick_6() {
       apply(PRESETS.typewriter);
       render();
     }
-    t.onclick = fn_10;
+    t.onclick = onclick_6;
     p.append(t, el("p", "wc-note", "The Typewriter column is a ready-made preset. More on the Presets tab!"));
   }
-  function fn_p_6(p) {
+  function presets_2(p) {
     let g, ex, imp, rs;
     g = el("div", "wc-presets");
     function each_n(n) {
       let b;
       b = el("button", "wc-preset", (((("<b>" + PRESETS[n].name) + "</b><span>") + PRESETS[n].about) + "</span>"));
       b.type = "button";
-      function fn_11() {
+      function onclick_7() {
         apply(PRESETS[n]);
         render();
         hint((PRESETS[n].name + " applied"));
       }
-      b.onclick = fn_11;
+      b.onclick = onclick_7;
       g.appendChild(b);
     }
     Object.keys(PRESETS).forEach(each_n);
@@ -534,7 +534,7 @@
     ex.value = JSON.stringify(diff());
     imp = el("button", "wc-big alt", "Import");
     imp.type = "button";
-    function fn_12() {
+    function onclick_8() {
       try {
         var o = clean(JSON.parse((ex.value || "{}")));
         cfg = Object.assign({}, DEF, o);
@@ -549,20 +549,20 @@
         }
       }
     }
-    imp.onclick = fn_12;
+    imp.onclick = onclick_8;
     rs = el("button", "wc-big dng", "Reset everything");
     rs.type = "button";
-    function fn_13() {
+    function onclick_9() {
       cfg = Object.assign({}, DEF);
       css();
       save();
       render();
       hint("Back to the defaults");
     }
-    rs.onclick = fn_13;
+    rs.onclick = onclick_9;
     p.append(ex, imp, rs);
   }
-  BUILD = {text: fn_p, page: fn_p_2, color: fn_p_3, ui: fn_p_4, focus: fn_p_5, presets: fn_p_6};
+  BUILD = {text: text_2, page: page_2, color: color_2, ui: ui_2, focus: focus_2, presets: presets_2};
   PRESETS = {manuscript: {name: "Manuscript", about: "Serif, indented, justified", v: {font: "Georgia, \"Times New Roman\", serif", size: 2, lh: 18, indent: 15, justify: true, hyphens: true, para: 0, paper: "#fbf7ee", ink: "#2a2118"}}, midnight: {name: "Midnight focus", about: "Dark page, blue accent", v: {paper: "#161a26", ink: "#d9deef", desk: "#0d1018", hcolor: "#9db4ff", link: "#8aa4ff", caret: "#8aa4ff", sel: "#3a4b8f", accent: "#8aa4ff", shadow: "strong"}}, typewriter: {name: "Typewriter", about: "Mono, narrow column, calm", v: {font: "\"Courier New\", Courier, monospace", size: 3, lh: 19, width: 62, pattern: "none", sidebar: false, chips: false, paper: "#f4efe3", ink: "#2b2b2b", caret: "#c0392b", shadow: "none"}}, softpaper: {name: "Soft paper", about: "Warm and gentle", v: {paper: "#fffaf0", ink: "#3d352b", desk: "#efe6d4", pattern: "dots", pradius: 10, shadow: "soft", accent: "#b9824a", hcolor: "#8a5a2c"}}, contrast: {name: "High contrast", about: "Big, black on white", v: {size: 5, lh: 18, ink: "#000000", paper: "#ffffff", desk: "#d8d8d8", link: "#0033cc", hweight: 900, shadow: "none", pborder: true, uiscale: 115}}, bigcalm: {name: "Big and calm", about: "Large text, no clutter", v: {size: 6, lh: 20, para: 10, width: 60, chips: false, sidebar: false, labels: false, motion: false}}, sunset: {name: "Sunset desk", about: "Gradient desk, rounded", v: {grad: "sunset", pradius: 14, shadow: "strong", uiradius: 24, uiopacity: 70, uiblur: 24, accent: "#ff8a5c"}}, frosted: {name: "Frosted glass", about: "See-through panels with a glowing edge", v: {frost: true, uiopacity: 60, trSide: 55, trFoot: 55, trMenu: 75, uiblur: 18, uiradius: 22, grad: "aurora"}}, graph: {name: "Graph paper", about: "Squared desk, tidy UI", v: {pattern: "paper", desk: "#f3f7fb", paper: "#ffffff", shadow: "soft", accent: "#3a86c8", uiradius: 8, density: "compact"}}};
   function apply(p) {
     cfg = Object.assign({}, DEF, clean(p.v));
@@ -603,11 +603,11 @@
       b = el("button", "wc-tab", t[1]);
       b.type = "button";
       b.dataset.t = t[0];
-      function fn_14() {
+      function onclick_10() {
         tabNow = t[0];
         render();
       }
-      b.onclick = fn_14;
+      b.onclick = onclick_10;
       tabs.appendChild(b);
     }
     TABS.forEach(each_t);
@@ -640,10 +640,10 @@
     btn.type = "button";
     btn.title = "Customize Writeout (Ctrl+Shift+,)";
     btn.setAttribute("aria-label", "Customize Writeout");
-    function fn_15() {
+    function onclick_11() {
       panel ? closePanel() : openPanel();
     }
-    btn.onclick = fn_15;
+    btn.onclick = onclick_11;
     document.body.appendChild(btn);
   }
   function on_keydown(e) {
@@ -672,7 +672,7 @@
     css();
     setTimeout(css, 1500);
     last = document.body.className;
-    function fn_16() {
+    function fn_2() {
       if (document.body.className !== last) {
         last = document.body.className;
         if (((cfg.frost || (cfg.trSide < 100)) || (cfg.trFoot < 100)) || (cfg.trMenu < 100)) {
@@ -680,15 +680,15 @@
         }
       }
     }
-    new MutationObserver(fn_16).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+    new MutationObserver(fn_2).observe(document.body, {attributes: true, attributeFilter: ["class"]});
   }
   if (document.body) {
     boot();
   } else {
     document.addEventListener("DOMContentLoaded", boot);
   }
-  function fn_17() {
+  function get_2() {
     return Object.assign({}, cfg);
   }
-  window.WriteoutCustom = {open: openPanel, close: closePanel, zen: setZen, get: fn_17};
+  window.WriteoutCustom = {open: openPanel, close: closePanel, zen: setZen, get: get_2};
 })();

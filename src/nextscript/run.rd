@@ -1,6 +1,6 @@
 # radix: js
 # NextScript's runtime: it goes inside every finished website. It runs the translated program, draws the page from it, and draws again after anything happens. Uncopyright.
-def fn_program_lu6q(program):
+def nsrun_lu6q(program):
     use strict
     root = document.getElementById("ns")
     S = {}
@@ -106,17 +106,17 @@ def fn_program_lu6q(program):
                 draw()
             window.NWKd.ready(ready_fn)
     B.__load = load
-    def fn_name_3(name, fn):
+    def __route_2(name, fn):
         routes[name] = fn
-    B.__route = fn_name_3
-    def fn_fn_2(fn):
+    B.__route = __route_2
+    def __start_2(fn):
         starts.push(fn)
-    B.__start = fn_fn_2
-    def fn_ms(ms, fn):
+    B.__start = __start_2
+    def __every_2(ms, fn):
         timers.push([Math.max(50, ms), fn])
-    B.__every = fn_ms
+    B.__every = __every_2
     B.go = go
-    def fn_kind(kind, cls, args, kw):
+    def __open_2(kind, cls, args, kw):
         tag = {"header": "header", "footer": "footer", "nav": "nav", "list": "ul"}[kind] or "div"
         n = el(tag, cls, kind)
         if kind == "header":
@@ -130,12 +130,12 @@ def fn_program_lu6q(program):
             n.appendChild(h)
         add(n)
         stack.push(n)
-    B.__open = fn_kind
-    def fn_3():
+    B.__open = __open_2
+    def __close_2():
         if stack.length > 1:
             stack.pop()
-    B.__close = fn_3
-    def fn_kind_2(kind, cls, args, kw, handler, bind):
+    B.__close = __close_2
+    def __el_2(kind, cls, args, kw, handler, bind):
         first = str(args[0])
         var n
         id = "ns" + (++counter)
@@ -224,7 +224,7 @@ def fn_program_lu6q(program):
         if kw.id:
             n.id = String(kw.id)
         add(n)
-    B.__el = fn_kind_2
+    B.__el = __el_2
     def draw():
         a = document.activeElement
         focus = a and a.dataset and a.dataset.ns
@@ -242,9 +242,9 @@ def fn_program_lu6q(program):
         root.textContent = ""
         stack = [root]
         try:
-            def fn_4():
+            def fn_3():
                 pass
-            (routes[current] or routes.home or (fn_4))()
+            (routes[current] or routes.home or (fn_3))()
         except Exception as e:
             showError(e)
         drawing = False
@@ -260,7 +260,7 @@ def fn_program_lu6q(program):
                     # none
                     pass
         window.scrollTo(0, y)
-    make = new Function("S", "B", "with(S){with(B){ return (async function () {" + program.js + "\n})(); }}")
+    make = Function("S", "B", "with(S){with(B){ return (async function () {" + program.js + "\n})(); }}")
     def then_3():
         h = ""
         try:
@@ -283,4 +283,4 @@ def fn_program_lu6q(program):
             current = h
             draw()
     window.addEventListener("hashchange", on_hashchange)
-window.NSRUN = fn_program_lu6q
+window.NSRUN = nsrun_lu6q

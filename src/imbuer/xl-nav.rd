@@ -5,37 +5,43 @@ def fn_mq31():
     use strict
     X = (window.ImbuerXL := window.ImbuerXL or {})
     esc = escapeHtml
-    def fn_k(k):
+    def get_2(k):
         try:
             return localStorage.getItem("imbuer-xl-" + k)
         except Exception as e:
             return None
-    def fn_k_2(k, v):
+    def set_2(k, v):
         try:
             localStorage.setItem("imbuer-xl-" + k, v)
         except Exception as e:
             pass
-    store = {"get": fn_k, "set": fn_k_2}
+    store = {"get": get_2, "set": set_2}
     # ---------- tabs: closed sheets hide ----------
     dst = window.drawSheetTabs
     if typeof(dst) == "function":
-        def fn_2():
+        @function
+        def draw_sheet_tabs():
             o = dst.apply(this, arguments)
             def each_b(b):
                 s = book.sheets[+b.dataset.i]
                 b.style.display = "none" if s and s.closed else ""
             document.querySelectorAll("#sheet-tabs .stab").forEach(each_b)
             return o
-        window.drawSheetTabs = fn_2
-    openOnes = lambda: book.sheets.map(lambda s, i: i).filter(lambda i: not book.sheets[i].closed)
-    def fn_i(i, closed):
+        window.drawSheetTabs = draw_sheet_tabs
+    def openOnes():
+        def map_s(s, i):
+            return i
+        def keep_i(i):
+            return not book.sheets[i].closed
+        return book.sheets.map(map_s).filter(keep_i)
+    def set_closed(i, closed):
         s = book.sheets[i]
         if not s:
             return
         if closed:
             s.closed = True
             if i == book.active:
-                const o = openOnes()[0]
+                o = openOnes()[0]
                 if o != undefined:
                     switchSheet(o)
         else:
@@ -43,13 +49,15 @@ def fn_mq31():
         persistSheets()
         drawSheetTabs()
         if not openOnes().length:
-            setTimeout(lambda: X.browser(), 50)
-    X.setClosed = fn_i
+            def later():
+                return X.browser()
+            setTimeout(later, 50)
+    X.setClosed = set_closed
     # ---------- the browser ----------
-    async def fn_3():
+    async def browser_2():
         def draw(el, q):
             q = (q or "").toLowerCase()
-            groups = new Map()
+            groups = Map()
             def each_s(s, i):
                 if q and not s.name.toLowerCase().includes(q) and not (s.group or "").toLowerCase().includes(q):
                     return
@@ -59,6 +67,8 @@ def fn_mq31():
                 groups.get(g).push(i)
             book.sheets.forEach(each_s)
             h = ""
+            def compare_a(a, b):
+                return a.localeCompare(b)
             def each_g(g):
                 depth = g.split("/").length - 1 if g else 0
                 h += ("<div class=\"sb-g\" style=\"padding-left:" + String(depth * 14) + "px\">" + String("📁 " + esc(g) if g else "No group") + "</div>")
@@ -67,18 +77,20 @@ def fn_mq31():
                     used = Object.keys(s.data).length
                     h += ("<div class=\"sb-r" + String(" closed" if s.closed else "") + "\" style=\"margin-left:" + String(depth * 14 + 10) + "px\"><button data-go=\"" + String(i) + "\">" + String(esc(s.name)) + "</button><small>" + String(used) + " cells</small><input class=\"sb-grp\" data-grp=\"" + String(i) + "\" value=\"" + String(esc(s.group or "")) + "\" placeholder=\"group\"><button data-tog=\"" + String(i) + "\">" + String("Open" if s.closed else "Close") + "</button></div>")
                 groups.get(g).forEach(each_i)
-            [*groups.keys()].sort(lambda a, b: a.localeCompare(b)).forEach(each_g)
+            [*groups.keys()].sort(compare_a).forEach(each_g)
             el.querySelector(".sb-list").innerHTML = h or "<p class=\"dlg-hint\">No sheets match!</p>"
-        def fn_el(el, done):
+        def on_open(el, done):
             draw(el, "")
-            el.querySelector(".sb-q").addEventListener("input", lambda e: draw(el, e.target.value))
+            def on_input(e):
+                return draw(el, e.target.value)
+            el.querySelector(".sb-q").addEventListener("input", on_input)
             def on_click(e):
                 t = e.target
                 if t.dataset.tog != None:
                     X.setClosed(+t.dataset.tog, not book.sheets[+t.dataset.tog].closed)
                     draw(el, el.querySelector(".sb-q").value)
                 elif t.dataset.go != None:
-                    const i = +t.dataset.go
+                    i = +t.dataset.go
                     del book.sheets[i].closed
                     drawSheetTabs()
                     switchSheet(i)
@@ -95,12 +107,12 @@ def fn_mq31():
             el.addEventListener("change", on_change)
         def then_r(r):
             if r.value == "new":
-                const s = addSheet()
+                s = addSheet()
                 if s:
                     X.side()
-        await openDialog({"title": "Sheet Browser", "width": 560, "body": "<input class=\"dlg-input sb-q\" placeholder=\"Search sheets and groups…\" style=\"width:100%;margin-bottom:8px\"><div class=\"sb-list\"></div><p class=\"dlg-hint\">Type a group name to file a sheet (use <b>Sales / 2026</b> for a sub-group). Closed sheets are put away: their tabs hide but nothing is lost.</p>", "buttons": [{"label": "New sheet", "value": "new"}, {"label": "Done", "value": "ok", "primary": True}], "onOpen": fn_el}).then(then_r)
+        await openDialog({"title": "Sheet Browser", "width": 560, "body": "<input class=\"dlg-input sb-q\" placeholder=\"Search sheets and groups…\" style=\"width:100%;margin-bottom:8px\"><div class=\"sb-list\"></div><p class=\"dlg-hint\">Type a group name to file a sheet (use <b>Sales / 2026</b> for a sub-group). Closed sheets are put away: their tabs hide but nothing is lost.</p>", "buttons": [{"label": "New sheet", "value": "new"}, {"label": "Done", "value": "ok", "primary": True}], "onOpen": on_open}).then(then_r)
         X.side()
-    X.browser = fn_3
+    X.browser = browser_2
     # ---------- sidebar: collapsible sections, sheets, tools and functions ----------
     SEC = []
     def ensureSections(nav):
@@ -123,7 +135,7 @@ def fn_mq31():
                 store.set(key, "1" if on else "0")
             l.addEventListener("click", on_click_2)
         nav.querySelectorAll(".side-label").forEach(each_l)
-    def fn_4():
+    def side_2():
         nav = document.getElementById("classic-side")
         if not nav:
             return
@@ -140,32 +152,38 @@ def fn_mq31():
                 k = e.target.closest(".xl-fold")
                 g = e.target.closest("[data-go]")
                 if x:
-                    const f = {"dr": X.drDialog, "form": X.form, "sql": X.queryWindow, "lists": X.listsDialog, "react": X.reactDialog, "browser": X.browser}[x.dataset.x]
+                    f = {"dr": X.drDialog, "form": X.form, "sql": X.queryWindow, "lists": X.listsDialog, "react": X.reactDialog, "browser": X.browser}[x.dataset.x]
                     f and f()
                     return
                 if g:
-                    const i = +g.dataset.go
+                    i = +g.dataset.go
                     del book.sheets[i].closed
                     drawSheetTabs()
                     switchSheet(i)
                     X.side()
                     return
                 if k and k.dataset.k:
-                    const st = box.querySelector(f"[data-s=\"{k.dataset.k}\"]")
-                    const on = st.style.display != "none"
+                    st = box.querySelector(f"[data-s=\"{k.dataset.k}\"]")
+                    on = st.style.display != "none"
                     st.style.display = "none" if on else ""
                     k.classList.toggle("shut", on)
                     store.set("sec-" + k.dataset.k, "1" if on else "0")
             box.addEventListener("click", on_click_3)
-            const fq = box.querySelector(".xl-fq")
-            const fl = box.querySelector(".xl-fl")
-            def fn_5():
+            fq = box.querySelector(".xl-fq")
+            fl = box.querySelector(".xl-fl")
+            def fn_2():
                 q = fq.value.toLowerCase()
-                fl.innerHTML = FormulaEngine.functionList().filter(lambda f: not q or f.name.toLowerCase().includes(q)).slice(0, 40).map(lambda f: ("<button class=\"xl-fn\" data-fn=\"" + String(f.name) + "\" title=\"" + String(esc((f.sig or "") + " " + (f.desc or ""))) + "\">" + String(f.name) + "</button>")).join("")
-            const fn = fn_5
+                def keep_f(f):
+                    return not q or f.name.toLowerCase().includes(q)
+                def map_f(f):
+                    return ("<button class=\"xl-fn\" data-fn=\"" + String(f.name) + "\" title=\"" + String(esc((f.sig or "") + " " + (f.desc or ""))) + "\">" + String(f.name) + "</button>")
+                fl.innerHTML = FormulaEngine.functionList().filter(keep_f).slice(0, 40).map(map_f).join("")
+            fn = fn_2
             fq.addEventListener("input", fn)
             fn()
-            fl.addEventListener("mousedown", lambda e: e.preventDefault())
+            def on_mousedown(e):
+                return e.preventDefault()
+            fl.addEventListener("mousedown", on_mousedown)
             def on_click_4(e):
                 b = e.target.closest("[data-fn]")
                 if b:
@@ -179,7 +197,11 @@ def fn_mq31():
         list = box.querySelector(".xl-sheets")
         h = ""
         last = None
-        idx = book.sheets.map(lambda s, i: i).sort(lambda a, b: (book.sheets[a].group or "").localeCompare(book.sheets[b].group or "") or a - b)
+        def map_s_2(s, i):
+            return i
+        def compare_a_2(a, b):
+            return (book.sheets[a].group or "").localeCompare(book.sheets[b].group or "") or a - b
+        idx = book.sheets.map(map_s_2).sort(compare_a_2)
         def each_i_2(i):
             s = book.sheets[i]
             if s.closed:
@@ -191,18 +213,19 @@ def fn_mq31():
             h += ("<button class=\"pad-btn" + String(" xl-on" if i == book.active else "") + "\" data-go=\"" + String(i) + "\">" + String(esc(s.name)) + "</button>")
         idx.forEach(each_i_2)
         list.innerHTML = h
-    X.side = fn_4
+    X.side = side_2
     sw = window.switchSheet
     if typeof(sw) == "function":
-        def fn_6():
+        @function
+        def switch_sheet():
             o = sw.apply(this, arguments)
             try:
                 X.side()
             except Exception as e:
                 pass
             return o
-        window.switchSheet = fn_6
-    def later():
+        window.switchSheet = switch_sheet
+    def later_2():
         try:
             X.side()
             drawSheetTabs()
@@ -210,7 +233,7 @@ def fn_mq31():
                 X.browser()
         except Exception as e:
             pass
-    setTimeout(later, 700)
+    setTimeout(later_2, 700)
 fn_mq31()
 # a Browse button next to the sheet tabs, so the browser works in every layout
 def fn_mq31_2():
@@ -223,7 +246,9 @@ def fn_mq31_2():
         b.type = "button"
         b.title = "Sheet browser: groups, open and close sheets"
         b.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>"
-        b.addEventListener("click", lambda: window.ImbuerXL.browser())
+        def on_click_5():
+            return window.ImbuerXL.browser()
+        b.addEventListener("click", on_click_5)
         tabs.parentNode.insertBefore(b, tabs)
     if document.readyState == "loading":
         document.addEventListener("DOMContentLoaded", add)

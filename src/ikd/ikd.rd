@@ -42,25 +42,25 @@ def fn_root_oyel(root):
                 cells.push({"type": "text", "src": buf.join("\n")})
             buf = []
         cfor let i = 0; i < L.length; i += 1:
-            const line = L[i]
+            line = L[i]
             if not cells.length and not buf.length and regex(r"^\{import\s+[^}]*\}\s*$", "").test(line):
                 imports.push(line.trim())
                 continue
-            const m = FENCE.exec(line)
+            m = FENCE.exec(line)
             if m and m[1]:
                 flush()
-                let j = i + 1
-                const body = []
+                j = i + 1
+                body = []
                 while j < L.length and not regex(r"^```\s*$", "").test(L[j]):
                     body.push(L[(j++)])
-                const cell = {"type": "code", "lang": m[1].toLowerCase(), "flags": flagsOf(m[2]), "src": body.join("\n"), "out": []}
-                let k = j + 1
+                cell = {"type": "code", "lang": m[1].toLowerCase(), "flags": flagsOf(m[2]), "src": body.join("\n"), "out": []}
+                k = j + 1
                 while k < L.length and not L[k].trim():
                     k += 1
                 if k < L.length and regex(r"^::result\s*$", "").test(L[k]):
                     k += 1
                     while k < L.length and not regex(r"^::end\s*$", "").test(L[k]):
-                        const o = regex(r"^(log|err|val|html|table)\| ?(.*)$", "").exec(L[k])
+                        o = regex(r"^(log|err|val|html|table)\| ?(.*)$", "").exec(L[k])
                         if o:
                             cell.out.push({"k": o[1], "t": o[2]})
                         k += 1
@@ -77,17 +77,21 @@ def fn_root_oyel(root):
             if c.type == "text":
                 parts.push(c.src.replace(regex(r"\s+$", ""), ""))
                 return
-            fl = Object.keys(c.flags or {}).filter(lambda k: c.flags[k])
+            def keep_k(k):
+                return c.flags[k]
+            fl = Object.keys(c.flags or {}).filter(keep_k)
             s = "```" + (c.lang or "js") + (" {" + fl.join(" ") + "}" if fl.length else "") + "\n" + c.src.replace(regex(r"\n$", ""), "") + "\n```"
             if c.out and c.out.length:
-                s += "\n::result\n" + c.out.map(lambda o: o.k + "| " + String(o.t).replace(regex(r"\n", "g"), " ")).join("\n") + "\n::end"
+                def map_o(o):
+                    return o.k + "| " + String(o.t).replace(regex(r"\n", "g"), " ")
+                s += "\n::result\n" + c.out.map(map_o).join("\n") + "\n::end"
             parts.push(s)
         nb.cells.forEach(each_c)
         return parts.join("\n\n") + "\n"
     def title(nb):
         for c in nb.cells:
             if c.type == "text":
-                const m = regex(r"^#{1,6}\s+(.+)$", "m").exec(c.src)
+                m = regex(r"^#{1,6}\s+(.+)$", "m").exec(c.src)
                 if m:
                     return m[1].replace(regex(r"[#*`]", "g"), "").trim()
         return "Untitled notebook"
@@ -95,20 +99,24 @@ def fn_root_oyel(root):
     # at the start of a line turn into plain assignments to the worker's global scope; the last line, when it is an expression, is returned as the cell's value.
     def rewrite(code):
         src = code.replace(regex(r"\r", "g"), "")
-        src = src.replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+(\{[^}\n]*\})\s*=\s*(.*?);?\s*$", "gm"), ";($1 = $2)").replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+(\[[^\]\n]*\])\s*=", "gm"), ";$1 =").replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+", "gm"), "").replace(regex(r"^(?:export\s+)?(async\s+)?function(\s*\*?)\s+([A-Za-z_$][\w$]*)\s*\(", "gm"), lambda m, a, s, n: n + " = " + (a or "") + "function" + s + " " + n + "(").replace(regex(r"^(?:export\s+)?class\s+([A-Za-z_$][\w$]*)", "gm"), lambda m, n: n + " = class " + n)
+        def replace_m(m, a, s, n):
+            return n + " = " + (a or "") + "function" + s + " " + n + "("
+        def replace_m_2(m, n):
+            return n + " = class " + n
+        src = src.replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+(\{[^}\n]*\})\s*=\s*(.*?);?\s*$", "gm"), ";($1 = $2)").replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+(\[[^\]\n]*\])\s*=", "gm"), ";$1 =").replace(regex(r"^(?:export\s+)?(?:const|let|var)\s+", "gm"), "").replace(regex(r"^(?:export\s+)?(async\s+)?function(\s*\*?)\s+([A-Za-z_$][\w$]*)\s*\(", "gm"), replace_m).replace(regex(r"^(?:export\s+)?class\s+([A-Za-z_$][\w$]*)", "gm"), replace_m_2)
         lines = src.split("\n")
         li = lines.length - 1
         while li >= 0 and not lines[li].trim():
             li -= 1
         if li >= 0:
-            const last = lines[li].trim().replace(regex(r";$", ""), "")
+            last = lines[li].trim().replace(regex(r";$", ""), "")
             if regex("^[A-Za-z_$(\\[\\d\"'`!+-]", "").test(last) and not regex(r"^(if|for|while|do|switch|try|return|throw|break|continue|import|await\s+\w+\s*;?$|\}|else|case|default)\b", "").test(last) and not regex(r"[{,]$", "").test(last) and not regex(r"^[\w$.]+\s*(=|\+=|-=|\*=|\/=)[^=]", "").test(last) and not regex(r"^[\w$.]+\s*(\+\+|--)$", "").test(last):
-                const body = lines.slice(0, li).join("\n")
-                const cand = body + "\nreturn (" + last + "\n);"
+                body = lines.slice(0, li).join("\n")
+                cand = body + "\nreturn (" + last + "\n);"
                 try:
                     async def get_prototype_of_fn():
                         pass
-                    const AF = Object.getPrototypeOf(get_prototype_of_fn).constructor
+                    AF = Object.getPrototypeOf(get_prototype_of_fn).constructor
                     new AF("console", "display", cand)
                     return cand
                 except Exception as e:
@@ -121,16 +129,15 @@ def fn_root_oyel(root):
             this.n = 0
             this.start()
         def start():
-            this.w = new Worker(URL.createObjectURL(new Blob([WORKER], {"type": "text/javascript"})))
-            this.pending = new Map()
-            @arrow
-            def fn_e(e):
+            this.w = Worker(URL.createObjectURL(Blob([WORKER], {"type": "text/javascript"})))
+            this.pending = Map()
+            def onmessage_2(e):
                 p = this.pending.get(e.data.id)
                 if p:
                     clearTimeout(p.t)
                     this.pending.delete(e.data.id)
                     p.ok(e.data)
-            this.w.onmessage = fn_e
+            this.w.onmessage = onmessage_2
         def restart():
             try:
                 this.w.terminate()
@@ -144,9 +151,7 @@ def fn_root_oyel(root):
             this.start()
         def run(code, ms):
             id = (++this.n)
-            @arrow
             def fn_ok(ok):
-                @arrow
                 def later():
                     this.pending.delete(id)
                     this.restart()
@@ -154,7 +159,7 @@ def fn_root_oyel(root):
                 t = setTimeout(later, ms or 10000)
                 this.pending.set(id, {"ok": ok, "t": t})
                 this.w.postMessage({"id": id, "code": rewrite(code)})
-            return new Promise(fn_ok)
+            return Promise(fn_ok)
         def close():
             try:
                 this.w.terminate()

@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Amber Plus! What PowerPoint, Keynote and LibreOffice Impress have that Amber didn't:
 # Charts           column, bar, line, area, pie and donut charts from a little table of numbers (double-click to edit)
@@ -9,7 +9,6 @@
 # Footer           footer text, slide numbers and the date on every slide at once
 # Charts are ordinary text boxes that hold an SVG picture, so they save, export, animate and show like everything else!
 # =====================================================================
-use strict
 if not window.OfficeShell or typeof(slides) == "undefined" or not window.AmberShow:
     return
 OS = window.OfficeShell
@@ -109,13 +108,13 @@ def chartSvg(spec):
             return Math.max(0, v)
         def reduce_a(a, b):
             return a + b
-        const vals = data[0].values.map(map_v)
-        const tot = vals.reduce(reduce_a, 0) or 1
-        const cx = W / 2
-        const cy = (top + bottom) / 2 + 2
-        const R = Math.min(bottom - top, W - 40) / 2 - 2
-        const r0 = R * 0.56 if type == "donut" else 0
-        let a0 = -Math.PI / 2
+        vals = data[0].values.map(map_v)
+        tot = vals.reduce(reduce_a, 0) or 1
+        cx = W / 2
+        cy = (top + bottom) / 2 + 2
+        R = Math.min(bottom - top, W - 40) / 2 - 2
+        r0 = R * 0.56 if type == "donut" else 0
+        a0 = -Math.PI / 2
         def each_v(v, i):
             fr = v / tot
             if fr <= 0:
@@ -131,15 +130,15 @@ def chartSvg(spec):
                 d = "M" + p(R, a0) + "A" + R + " " + R + " 0 " + big + " 1 " + p(R, a1) + ("L" + p(r0, a1) + "A" + r0 + " " + r0 + " 0 " + big + " 0 " + p(r0, a0) if r0 else "L" + cx + " " + cy) + "Z"
             o += "<path d=\"" + d + "\" fill=\"" + cols[i % cols.length] + "\" fill-rule=\"evenodd\" stroke=\"#fff\" stroke-width=\"2\"/>"
             if fr > 0.06:
-                const m = (a0 + a1) / 2
-                const rr = (R + r0) / 2 if r0 else R * 0.64
+                m = (a0 + a1) / 2
+                rr = (R + r0) / 2 if r0 else R * 0.64
                 o += "<text x=\"" + (cx + rr * Math.cos(m)).toFixed(1) + "\" y=\"" + (cy + rr * Math.sin(m) + 4).toFixed(1) + "\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#fff\" style=\"paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px\">" + Math.round(fr * 100) + "%</text>"
             a0 = a1
         vals.forEach(each_v)
     else:
-        const horiz = type == "bar"
-        let mx = 0
-        let mn = 0
+        horiz = type == "bar"
+        mx = 0
+        mn = 0
         def each_s(s):
             def each_v_2(v):
                 mx = Math.max(mx, v)
@@ -148,29 +147,29 @@ def chartSvg(spec):
         data.forEach(each_s)
         if mx == mn:
             mx = mn + 1
-        const step = niceStep(mx - mn)
+        step = niceStep(mx - mn)
         mx = Math.ceil(mx / step) * step
         mn = Math.floor(mn / step) * step
-        const L = 64 if horiz else 46
-        const Rr = W - 18
-        const T = top
-        const B = bottom - (4 if horiz else 20)
-        const px0 = L
-        const px1 = Rr
-        const py0 = T
-        const py1 = B
+        L = 64 if horiz else 46
+        Rr = W - 18
+        T = top
+        B = bottom - (4 if horiz else 20)
+        px0 = L
+        px1 = Rr
+        py0 = T
+        py1 = B
         def fn_v(v):
             return px0 + (v - mn) / (mx - mn) * (px1 - px0) if horiz else py1 - (v - mn) / (mx - mn) * (py1 - py0)
-        const val = fn_v
+        val = fn_v
         cfor let t = mn; t <= mx + step / 1000; t += step:
-            const pos = val(t)
+            pos = val(t)
             if horiz:
                 o += "<line x1=\"" + pos + "\" y1=\"" + py0 + "\" x2=\"" + pos + "\" y2=\"" + py1 + "\" stroke=\"#e2e8f0\"/><text x=\"" + pos + "\" y=\"" + (py1 + 14) + "\" text-anchor=\"middle\" font-size=\"10\" fill=\"#64748b\">" + fmt(t) + "</text>"
             else:
                 o += "<line x1=\"" + px0 + "\" y1=\"" + pos + "\" x2=\"" + px1 + "\" y2=\"" + pos + "\" stroke=\"#e2e8f0\"/><text x=\"" + (px0 - 6) + "\" y=\"" + (pos + 3.5) + "\" text-anchor=\"end\" font-size=\"10\" fill=\"#64748b\">" + fmt(t) + "</text>"
-        const n = labels.length
-        const band = (py1 - py0 if horiz else px1 - px0) / n
-        const zero = val(0)
+        n = labels.length
+        band = (py1 - py0 if horiz else px1 - px0) / n
+        zero = val(0)
         def each_l(l, i):
             c = (py0 if horiz else px0) + band * (i + 0.5)
             if horiz:
@@ -179,8 +178,8 @@ def chartSvg(spec):
                 o += "<text x=\"" + c + "\" y=\"" + (py1 + 14) + "\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">" + esc(clip(l, 12 if band > 60 else 6)) + "</text>"
         labels.forEach(each_l)
         if type == "column" or type == "bar":
-            const k = data.length
-            const bw = Math.min(40, band * 0.78 / k)
+            k = data.length
+            bw = Math.min(40, band * 0.78 / k)
             def each_s_2(s, si):
                 def each_v_3(v, i):
                     c = (py0 if horiz else px0) + band * (i + 0.5) - bw * k / 2 + bw * si
@@ -214,9 +213,9 @@ def chartSvg(spec):
             return 26 + Math.min(it[0].length, 14) * 6
         def reduce_a_2(a, b):
             return a + b
-        const widths = legendItems.map(map_it)
-        const tw = widths.reduce(reduce_a_2, 0)
-        let x = Math.max(8, (W - tw) / 2)
+        widths = legendItems.map(map_it)
+        tw = widths.reduce(reduce_a_2, 0)
+        x = Math.max(8, (W - tw) / 2)
         def each_it(it, i):
             o += "<rect x=\"" + x + "\" y=\"" + (H - 25) + "\" width=\"11\" height=\"11\" rx=\"3\" fill=\"" + it[1] + "\"/><text x=\"" + (x + 16) + "\" y=\"" + (H - 15.5) + "\" font-size=\"11\" fill=\"#334155\">" + esc(clip(it[0], 14)) + "</text>"
             x += widths[i]
@@ -261,9 +260,9 @@ async def chartDialog(existing):
     box.addEventListener("input", upd)
     box.addEventListener("change", upd)
     upd()
-    def fn_2():
+    def value_2():
         return read() or undefined
-    spec = await OS.dialog("Edit Chart" if existing else "Insert Chart", box, [{"label": "Cancel", "value": None}, {"label": "Update" if existing else "Insert", "value": fn_2, "primary": True}])
+    spec = await OS.dialog("Edit Chart" if existing else "Insert Chart", box, [{"label": "Cancel", "value": None}, {"label": "Update" if existing else "Insert", "value": value_2, "primary": True}])
     if not spec:
         return
     saveState()
@@ -271,7 +270,7 @@ async def chartDialog(existing):
         existing.content = chartSvg(spec)
         toast("Chart updated!")
     else:
-        const id = uid("el")
+        id = uid("el")
         slide().elements.push({"id": id, "type": "text", "content": chartSvg(spec), "top": 70, "left": 120, "width": 480, "height": 270, "zIndex": slide().elements.length + 1, "fontSize": "16px", "color": "#1e293b", "textAlign": "left"})
         activeElementId = id
         editingElementId = None
@@ -369,12 +368,12 @@ def lineSpacingMenu():
         redraw()
         toast("Line spacing " + v + "!" if v else "Line spacing reset!")
     def map_x(x):
-        def fn_3():
+        def run_2():
             set(x[1])
-        return {"label": x[0], "checked": cur == x[1], "run": fn_3}
-    def fn_4():
+        return {"label": x[0], "checked": cur == x[1], "run": run_2}
+    def run_3():
         set(0)
-    return [["1.0", 1], ["1.15", 1.15], ["1.5", 1.5], ["2.0", 2], ["2.5", 2.5], ["3.0", 3]].map(map_x).concat([{"sep": True}, {"label": "Default spacing", "run": fn_4}])
+    return [["1.0", 1], ["1.15", 1.15], ["1.5", 1.5], ["2.0", 2], ["2.5", 2.5], ["3.0", 3]].map(map_x).concat([{"sep": True}, {"label": "Default spacing", "run": run_3}])
 # ==================================================================
 # FOOTER, SLIDE NUMBERS AND DATE ON EVERY SLIDE
 # ==================================================================
@@ -439,10 +438,10 @@ async def footerDialog():
     f = footerState()
     box = document.createElement("div")
     box.className = "am-pdlg"
-    box.innerHTML = "<label>Footer text</label><input type=\"text\" id=\"ft-text\" value=\"" + esc(f.text) + "\" placeholder=\"Company name, talk title…\">" + "<label class=\"chk\" style=\"margin-top:10px\"><input type=\"checkbox\" id=\"ft-num\"" + (" checked" if f.num else "") + "> Slide number</label>" + "<label class=\"chk\"><input type=\"checkbox\" id=\"ft-date\"" + (" checked" if f.date else "") + "> Date <input type=\"text\" id=\"ft-dt\" value=\"" + esc(new Date().toLocaleDateString(undefined, {"year": "numeric", "month": "long", "day": "numeric"})) + "\" style=\"flex:1\"></label>" + "<label class=\"chk\"><input type=\"checkbox\" id=\"ft-skip\"" + (" checked" if f.skipFirst else "") + "> Don't show on the title slide</label>" + "<div class=\"note\">Footers are small text boxes you can still move or delete! Run this again after you reorder slides to refresh the numbers!</div>"
-    def fn_b(b):
+    box.innerHTML = "<label>Footer text</label><input type=\"text\" id=\"ft-text\" value=\"" + esc(f.text) + "\" placeholder=\"Company name, talk title…\">" + "<label class=\"chk\" style=\"margin-top:10px\"><input type=\"checkbox\" id=\"ft-num\"" + (" checked" if f.num else "") + "> Slide number</label>" + "<label class=\"chk\"><input type=\"checkbox\" id=\"ft-date\"" + (" checked" if f.date else "") + "> Date <input type=\"text\" id=\"ft-dt\" value=\"" + esc(Date().toLocaleDateString(undefined, {"year": "numeric", "month": "long", "day": "numeric"})) + "\" style=\"flex:1\"></label>" + "<label class=\"chk\"><input type=\"checkbox\" id=\"ft-skip\"" + (" checked" if f.skipFirst else "") + "> Don't show on the title slide</label>" + "<div class=\"note\">Footers are small text boxes you can still move or delete! Run this again after you reorder slides to refresh the numbers!</div>"
+    def value_3(b):
         return {"text": b.querySelector("#ft-text").value.trim(), "num": b.querySelector("#ft-num").checked, "date": b.querySelector("#ft-date").checked, "dateText": b.querySelector("#ft-dt").value.trim(), "skipFirst": b.querySelector("#ft-skip").checked}
-    r = await OS.dialog("Header & Footer", box, [{"label": "Cancel", "value": None}, {"label": "Remove Footers", "value": {"clear": True}, "danger": True}, {"label": "Apply to All", "primary": True, "value": fn_b}])
+    r = await OS.dialog("Header & Footer", box, [{"label": "Cancel", "value": None}, {"label": "Remove Footers", "value": {"clear": True}, "danger": True}, {"label": "Apply to All", "primary": True, "value": value_3}])
     if not r:
         return
     applyFooter(r)
@@ -545,7 +544,7 @@ def installShowTools(el):
                 fn()
             b.addEventListener("click", on_click_2)
             hud.insertBefore(b, hud.querySelector(".as-exit"))
-        const mk = fn_label
+        mk = fn_label
         def mk_fn():
             setTool("laser")
         mk("🔴", "Laser pointer (L)", "laser", mk_fn, "as-tl")
@@ -560,7 +559,7 @@ def installShowTools(el):
     # fresh slide, fresh ink
     count = el.querySelector(".as-count")
     if count:
-        new MutationObserver(clearInk).observe(count, {"childList": True, "characterData": True, "subtree": True})
+        MutationObserver(clearInk).observe(count, {"childList": True, "characterData": True, "subtree": True})
     window.addEventListener("resize", size)
 def fn_muts(muts):
     def each_m(m):
@@ -573,7 +572,7 @@ def fn_muts(muts):
                 tools = None
         m.removedNodes.forEach(each_n_2)
     muts.forEach(each_m)
-new MutationObserver(fn_muts).observe(document.body, {"childList": True})
+MutationObserver(fn_muts).observe(document.body, {"childList": True})
 def on_keydown_2(e):
     if not tools or e.metaKey or e.ctrlKey or e.altKey:
         return
@@ -630,18 +629,18 @@ def presenterView():
         return w.document.getElementById(id)
     t0 = Date.now()
     lastKey = ""
-    def fn_5():
+    def onclick_2():
         t0 = Date.now()
-    g("rs").onclick = fn_5
-    def fn_6():
+    g("rs").onclick = onclick_2
+    def onclick_3():
         SHOW.prev()
-    g("pr").onclick = fn_6
-    def fn_7():
+    g("pr").onclick = onclick_3
+    def onclick_4():
         SHOW.next()
-    g("nx").onclick = fn_7
-    def fn_8():
+    g("nx").onclick = onclick_4
+    def onclick_5():
         SHOW.exit()
-    g("en").onclick = fn_8
+    g("en").onclick = onclick_5
     def on_keydown_3(e):
         if e.key == "ArrowRight" or e.key == " ":
             e.preventDefault()
@@ -667,7 +666,7 @@ def presenterView():
         def p2(n):
             return String(n).padStart(2, "0")
         g("tm").textContent = (p2(Math.floor(sec / 3600)) + ":" if sec >= 3600 else "") + p2(Math.floor(sec / 60) % 60) + ":" + p2(sec % 60)
-        g("ck").textContent = new Date().toLocaleTimeString([], {"hour": "2-digit", "minute": "2-digit"})
+        g("ck").textContent = Date().toLocaleTimeString([], {"hour": "2-digit", "minute": "2-digit"})
         i = st.index if st else activeSlideIndex
         s = sl[i]
         key = i + "|" + (st.step if st else 0) + "|" + (s.notes if s else "")
@@ -694,10 +693,10 @@ def presenterView():
     tick()
     if not SHOW.isShowing():
         SHOW.start(activeSlideIndex)
-def fn_9():
+def chart_dialog():
     return chartDialog(None)
-def fn_10():
+def painting_2():
     return not not painter
-def fn_11():
+def tool_2():
     return tools.tool if tools else None
-window.AmberPlus = {"chartDialog": fn_9, "editChart": editChart, "chartSvg": chartSvg, "parseTable": parseTable, "chartSpecOf": chartSpecOf, "formatPainter": formatPainter, "painting": fn_10, "lineSpacingMenu": lineSpacingMenu, "footerDialog": footerDialog, "applyFooter": applyFooter, "presenterView": presenterView, "setTool": setTool, "tool": fn_11}
+window.AmberPlus = {"chartDialog": chart_dialog, "editChart": editChart, "chartSvg": chartSvg, "parseTable": parseTable, "chartSpecOf": chartSpecOf, "formatPainter": formatPainter, "painting": painting_2, "lineSpacingMenu": lineSpacingMenu, "footerDialog": footerDialog, "applyFooter": applyFooter, "presenterView": presenterView, "setTool": setTool, "tool": tool_2}

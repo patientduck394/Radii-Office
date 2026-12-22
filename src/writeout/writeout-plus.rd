@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Writeout Plus! What Word, Pages and LibreOffice Writer have that Writeout didn't:
 # Headers & Footers   left / center / right text with page numbers (Page {page} of {pages}), shown on every page and printed
@@ -14,7 +14,6 @@
 # Settings, comments and sources live inside the document itself (one hidden .wo-docmeta element), so saving,
 # exporting and sharing keep them! Loaded after writeout-pro.js.
 # =====================================================================
-use strict
 ed = document.getElementById("wysiwyg-canvas")
 if not ed:
     return
@@ -65,7 +64,7 @@ def getS():
     if not m:
         return d
     try:
-        const s = JSON.parse(m.getAttribute("data-json") or "{}")
+        s = JSON.parse(m.getAttribute("data-json") or "{}")
         return Object.assign(d, s, {"hdr": Object.assign(d.hdr, s.hdr or {}), "ftr": Object.assign(d.ftr, s.ftr or {})})
     except Exception as e:
         return d
@@ -86,7 +85,7 @@ def restoreRange(r):
         return
     try:
         ed.focus()
-        const sel = window.getSelection()
+        sel = window.getSelection()
         sel.removeAllRanges()
         sel.addRange(r)
     except Exception as e:
@@ -135,7 +134,7 @@ def docTitle():
     v = t and (t.value or t.textContent)
     return v and v.trim() or document.title.replace(regex(r"\s*[-–|].*$", ""), "") or "Document"
 def fill(text, page, pages):
-    return String(text or "").replace(regex(r"\{page\}", "gi"), page).replace(regex(r"\{pages\}", "gi"), pages).replace(regex(r"\{title\}", "gi"), docTitle()).replace(regex(r"\{date\}", "gi"), new Date().toLocaleDateString())
+    return String(text or "").replace(regex(r"\{page\}", "gi"), page).replace(regex(r"\{pages\}", "gi"), pages).replace(regex(r"\{title\}", "gi"), docTitle()).replace(regex(r"\{date\}", "gi"), Date().toLocaleDateString())
 decorating = False
 def decorate():
     if decorating:
@@ -145,12 +144,12 @@ def decorate():
         return
     decorating = True
     try:
-        const S = getS()
-        const list = Array.from(sheets.querySelectorAll(".wo-sheet"))
-        const n = list.length or 1
+        S = getS()
+        list = Array.from(sheets.querySelectorAll(".wo-sheet"))
+        n = list.length or 1
         def fn_o(o):
             return not not (o.l or o.c or o.r)
-        const has = fn_o
+        has = fn_o
         def each_sh(sh, i):
             def each_x(x):
                 x.remove()
@@ -168,14 +167,14 @@ def decorate():
                 sh.appendChild(d)
             [["hdr", "wo-hf-h"], ["ftr", "wo-hf-f"]].forEach(each_k)
             if S.wm:
-                const w = document.createElement("div")
+                w = document.createElement("div")
                 w.className = "wo-wm"
                 w.innerHTML = "<b>" + esc(S.wm) + "</b>"
                 sh.insertBefore(w, sh.firstChild)
             if S.border:
-                const b = document.createElement("div")
+                b = document.createElement("div")
                 b.className = "wo-pborder"
-                const c = S.borderColor or "#475569"
+                c = S.borderColor or "#475569"
                 b.style.border = "4px double " + c if S.border == "double" else ("3px solid " + c if S.border == "thick" else "1.5px solid " + c)
                 if S.border == "shadow":
                     b.style.boxShadow = "3px 3px 0 " + c
@@ -224,13 +223,13 @@ async def headerFooterDialog():
                 i.value = ""
             box.querySelectorAll("input[type=text]").forEach(each_i)
     box.addEventListener("click", on_click)
-    def fn_b(b):
+    def value_2(b):
         def map_k(k):
             return b.querySelector("#hf-h" + k).value
         def map_k_2(k):
             return b.querySelector("#hf-f" + k).value
         return {"h": ["l", "c", "r"].map(map_k), "f": ["l", "c", "r"].map(map_k_2), "first": b.querySelector("#hf-first").checked}
-    r = await dialog("Header & Footer", box, [{"label": "Cancel", "value": None}, {"label": "OK", "value": fn_b, "primary": True}])
+    r = await dialog("Header & Footer", box, [{"label": "Cancel", "value": None}, {"label": "OK", "value": value_2, "primary": True}])
     if not r:
         return
     s = getS()
@@ -246,23 +245,23 @@ def watermarkMenu():
         s.wm = t
         setS(s)
         toast("Watermark set!" if t else "Watermark removed!")
-    def fn_2():
+    def run_2():
         set("DRAFT")
-    def fn_3():
+    def run_3():
         set("CONFIDENTIAL")
-    def fn_4():
+    def run_4():
         set("SAMPLE")
-    def fn_5():
+    def run_5():
         set("DO NOT COPY")
-    def fn_6():
+    def run_6():
         if OS:
             def then_t(t):
                 if t is not null and t != undefined:
                     set(String(t).trim().slice(0, 30))
             OS.prompt("Watermark", "Text behind every page", S.wm or "").then(then_t)
-    def fn_7():
+    def run_7():
         set("")
-    return [{"label": "DRAFT", "icon": "pen", "checked": S.wm == "DRAFT", "run": fn_2}, {"label": "CONFIDENTIAL", "icon": "lock", "checked": S.wm == "CONFIDENTIAL", "run": fn_3}, {"label": "SAMPLE", "icon": "tag", "checked": S.wm == "SAMPLE", "run": fn_4}, {"label": "DO NOT COPY", "icon": "x", "checked": S.wm == "DO NOT COPY", "run": fn_5}, {"label": "Custom text…", "icon": "font", "run": fn_6}, {"sep": True}, {"label": "Remove Watermark", "icon": "trash", "run": fn_7}]
+    return [{"label": "DRAFT", "icon": "pen", "checked": S.wm == "DRAFT", "run": run_2}, {"label": "CONFIDENTIAL", "icon": "lock", "checked": S.wm == "CONFIDENTIAL", "run": run_3}, {"label": "SAMPLE", "icon": "tag", "checked": S.wm == "SAMPLE", "run": run_4}, {"label": "DO NOT COPY", "icon": "x", "checked": S.wm == "DO NOT COPY", "run": run_5}, {"label": "Custom text…", "icon": "font", "run": run_6}, {"sep": True}, {"label": "Remove Watermark", "icon": "trash", "run": run_7}]
 def borderMenu():
     S = getS()
     def set(b):
@@ -271,25 +270,25 @@ def borderMenu():
         setS(s)
         toast("Page border set!" if b else "Page border removed!")
     colors = [["#475569", "Slate"], ["#0369a1", "Sky"], ["#b45309", "Amber"], ["#15803d", "Green"], ["#be123c", "Rose"]]
-    def fn_8():
+    def run_8():
         set("")
-    def fn_9():
+    def run_9():
         set("box")
-    def fn_10():
+    def run_10():
         set("thick")
-    def fn_11():
+    def run_11():
         set("double")
-    def fn_12():
+    def run_12():
         set("shadow")
     def map_c(c):
-        def fn_13():
+        def run_13():
             s = getS()
             s.borderColor = c[0]
             if not s.border:
                 s.border = "box"
             setS(s)
-        return {"label": c[1], "checked": S.borderColor == c[0], "run": fn_13}
-    return [{"label": "None", "checked": not S.border, "run": fn_8}, {"label": "Box", "checked": S.border == "box", "run": fn_9}, {"label": "Thick Box", "checked": S.border == "thick", "run": fn_10}, {"label": "Double Line", "checked": S.border == "double", "run": fn_11}, {"label": "Shadow Box", "checked": S.border == "shadow", "run": fn_12}, {"sep": True}, {"header": "Color"}].concat(colors.map(map_c))
+        return {"label": c[1], "checked": S.borderColor == c[0], "run": run_13}
+    return [{"label": "None", "checked": not S.border, "run": run_8}, {"label": "Box", "checked": S.border == "box", "run": run_9}, {"label": "Thick Box", "checked": S.border == "thick", "run": run_10}, {"label": "Double Line", "checked": S.border == "double", "run": run_11}, {"label": "Shadow Box", "checked": S.border == "shadow", "run": run_12}, {"sep": True}, {"header": "Color"}].concat(colors.map(map_c))
 # ==================================================================
 # COMMENTS
 # ==================================================================
@@ -302,7 +301,7 @@ def ago(ts):
         return Math.round(s / 60) + " min ago"
     if s < 86400:
         return Math.round(s / 3600) + " h ago"
-    return new Date(ts).toLocaleDateString()
+    return Date(ts).toLocaleDateString()
 def anchorText(id):
     a = ed.querySelector(".wo-cmt[data-cid=\"" + id + "\"]")
     return a.textContent if a else ""
@@ -331,15 +330,15 @@ def renderComments():
                 return
             if b.dataset.a == "resolve":
                 c.resolved = not c.resolved
-                const a = ed.querySelector(".wo-cmt[data-cid=\"" + c.id + "\"]")
+                a = ed.querySelector(".wo-cmt[data-cid=\"" + c.id + "\"]")
                 if a:
                     a.classList.toggle("wo-cmt-done", c.resolved)
                 setS(s)
             elif b.dataset.a == "delete":
                 removeComment(c.id)
             elif b.dataset.a == "reply":
-                const t = card.querySelector("textarea")
-                const v = t and t.value.trim()
+                t = card.querySelector("textarea")
+                v = t and t.value.trim()
                 if v:
                     c.replies = (c.replies or []).concat([{"who": AUTHOR, "ts": Date.now(), "text": v}])
                     setS(s)
@@ -373,7 +372,7 @@ def focusComment(id):
 def removeComment(id):
     a = ed.querySelector(".wo-cmt[data-cid=\"" + id + "\"]")
     if a:
-        const p = a.parentNode
+        p = a.parentNode
         while a.firstChild:
             p.insertBefore(a.firstChild, a)
         a.remove()
@@ -393,9 +392,9 @@ async def newComment():
     box = document.createElement("div")
     box.className = "wo-pdlg"
     box.innerHTML = "<label>Comment on “" + esc(String(saved).slice(0, 80)) + "”</label><textarea id=\"wo-cm-text\" rows=\"4\" placeholder=\"Write your comment…\"></textarea>"
-    def fn_b_2(b):
+    def value_3(b):
         return b.querySelector("#wo-cm-text").value.trim() or None
-    text = await dialog("New Comment", box, [{"label": "Cancel", "value": None}, {"label": "Add Comment", "value": fn_b_2, "primary": True}])
+    text = await dialog("New Comment", box, [{"label": "Cancel", "value": None}, {"label": "Add Comment", "value": value_3, "primary": True}])
     if not text:
         return
     restoreRange(saved)
@@ -449,7 +448,7 @@ def wrapRange(range, make):
 def on_click_3(e):
     a = e.target.closest and e.target.closest(".wo-cmt")
     if a:
-        const s = getS()
+        s = getS()
         s.showComments = True
         setS(s, True)
         focusComment(a.dataset.cid)
@@ -511,7 +510,7 @@ def markDeleted(range):
             first = d
     dels.forEach(each_d)
     if first:
-        const r = document.createRange()
+        r = document.createRange()
         r.setStartBefore(first)
         r.collapse(True)
         restoreRange(r)
@@ -524,14 +523,14 @@ def typeInsert(text):
     ins = ownIns(n)
     if not ins and n:
         # right after a change I made: type inside it
-        let prev = None
+        prev = None
         if n.nodeType == 3 and off == 0:
             prev = n.previousSibling
         elif n.nodeType == 1 and off > 0:
             prev = n.childNodes[off - 1]
         if prev and prev.nodeType == 1 and prev.matches and prev.matches("ins.wo-ins"):
-            const last = prev.lastChild if prev.lastChild and prev.lastChild.nodeType == 3 else prev.appendChild(document.createTextNode(""))
-            const r = document.createRange()
+            last = prev.lastChild if prev.lastChild and prev.lastChild.nodeType == 3 else prev.appendChild(document.createTextNode(""))
+            r = document.createRange()
             r.setStart(last, last.nodeValue.length)
             r.collapse(True)
             restoreRange(r)
@@ -550,7 +549,7 @@ def on_beforeinput(e):
         return
     t = e.inputType or ""
     if regex(r"^(insertText|insertReplacementText|insertFromPaste|insertFromDrop)$", "").test(t):
-        const text = e.data if e.data != None else (e.dataTransfer.getData("text/plain") if e.dataTransfer else "")
+        text = e.data if e.data != None else (e.dataTransfer.getData("text/plain") if e.dataTransfer else "")
         e.preventDefault()
         if not sel.isCollapsed:
             markDeleted(sel.getRangeAt(0))
@@ -561,10 +560,10 @@ def on_beforeinput(e):
             e.preventDefault()
             markDeleted(sel.getRangeAt(0))
             return
-        const back = not regex(r"Forward", "").test(t)
-        const unit = "word" if regex(r"Word", "").test(t) else ("lineboundary" if regex(r"Line|Hard", "").test(t) else "character")
-        const n = sel.anchorNode
-        const off = sel.anchorOffset
+        back = not regex(r"Forward", "").test(t)
+        unit = "word" if regex(r"Word", "").test(t) else ("lineboundary" if regex(r"Line|Hard", "").test(t) else "character")
+        n = sel.anchorNode
+        off = sel.anchorOffset
         if ownIns(n) and n.nodeType == 3 and (off > 0 if back else off < n.nodeValue.length):
             return
         # your own typing just goes away
@@ -625,13 +624,13 @@ def actOnCurrent(accept):
     sel = window.getSelection()
     el = None
     if sel.rangeCount:
-        const n = sel.getRangeAt(0).commonAncestorContainer
-        const base = n.parentElement if n.nodeType == 3 else n
+        n = sel.getRangeAt(0).commonAncestorContainer
+        base = n.parentElement if n.nodeType == 3 else n
         el = base.closest("ins.wo-ins, del.wo-del") if base and base.closest else None
         if not el and base and base.matches and base.matches("ins.wo-ins, del.wo-del"):
             el = base
         if not el and not sel.isCollapsed:
-            const r = sel.getRangeAt(0)
+            r = sel.getRangeAt(0)
             def find_c(c):
                 return r.intersectsNode(c)
             el = changes().find(find_c) or None
@@ -662,16 +661,16 @@ js(r"""(function buildTcBar() {
 # ==================================================================
 ra = None
 def textMap():
-    def fn_n(n):
+    def accept_node(n):
         return NodeFilter.FILTER_REJECT if n.parentElement and n.parentElement.closest(".wo-docmeta, del.wo-del, script, style, .wo-bib-skip") else NodeFilter.FILTER_ACCEPT
     map = []
-    w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT, {"acceptNode": fn_n})
+    w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT, {"acceptNode": accept_node})
     text = ""
     cfor let n = w.nextNode(); n; n = w.nextNode():
-        const t = n.nodeValue
+        t = n.nodeValue
         if not t:
             continue
-        const blockBreak = map.length and blockOf(n) != map[map.length - 1].block
+        blockBreak = map.length and blockOf(n) != map[map.length - 1].block
         if blockBreak:
             text += "\n"
         map.push({"node": n, "start": text.length, "end": text.length + t.length, "block": blockOf(n)})
@@ -686,7 +685,7 @@ def rangeOf(map, a, b):
     r = document.createRange()
     sOk = False
     cfor let i = 0; i < map.length; i += 1:
-        const m = map[i]
+        m = map[i]
         if not sOk and a < m.end:
             r.setStart(m.node, Math.max(0, a - m.start))
             sOk = True
@@ -700,7 +699,7 @@ def sentenceSpans(text, from_, to):
     let m
     re.lastIndex = from_
     while (m := re.exec(text)) and m.index < to:
-        const t = m[0]
+        t = m[0]
         if t.trim():
             spans.push([m.index, Math.min(m.index + t.length, to)])
     return spans
@@ -714,9 +713,9 @@ def readAloud():
     from_ = 0
     to = tm.text.length
     if sel.rangeCount and ed.contains(sel.anchorNode):
-        const r = sel.getRangeAt(0)
-        const a = offsetOf(tm.map, r.startContainer, r.startOffset)
-        const b = offsetOf(tm.map, r.endContainer, r.endOffset)
+        r = sel.getRangeAt(0)
+        a = offsetOf(tm.map, r.startContainer, r.startOffset)
+        b = offsetOf(tm.map, r.endContainer, r.endOffset)
         if a >= 0:
             from_ = a
         if not r.collapsed and b > a and b >= 0:
@@ -739,7 +738,7 @@ def speakNext(gen):
     sp = ra.spans[ra.i]
     text = ra.tm.text.slice(sp[0], sp[1]).replace(regex(r"\s+", "g"), " ").trim()
     try:
-        const r = rangeOf(ra.tm.map, sp[0], sp[1])
+        r = rangeOf(ra.tm.map, sp[0], sp[1])
         if r and window.CSS and CSS.highlights and window.Highlight:
             CSS.highlights.set("wo-read", new Highlight(r))
     except Exception as e:
@@ -749,7 +748,7 @@ def speakNext(gen):
     if ra.voice:
         def find_x_2(x):
             return x.name == ra.voice
-        const v = speechSynthesis.getVoices().find(find_x_2)
+        v = speechSynthesis.getVoices().find(find_x_2)
         if v:
             u.voice = v
     def next():
@@ -757,11 +756,11 @@ def speakNext(gen):
             ra.i += 1
             speakNext(gen)
     u.onend = next
-    def fn_e(e):
+    def onerror_2(e):
         if e and e.error == "interrupted":
             return
         next()
-    u.onerror = fn_e
+    u.onerror = onerror_2
     speechSynthesis.speak(u)
 def stopRead(quiet):
     if ra:
@@ -829,21 +828,21 @@ def drawRaBar():
             speakNext(ra.gen)
         bar.addEventListener("change", on_change)
         document.body.appendChild(bar)
-    def fn_14():
+    def fn_2():
         try:
             return speechSynthesis.getVoices()
         except Exception as e:
             return []
-    voices = fn_14()
+    voices = fn_2()
     def map_v(v):
         return "<option" + (" selected" if ra and ra.voice == v.name else "") + ">" + esc(v.name) + "</option>"
     bar.innerHTML = "<b>Reading aloud</b><button type=\"button\" data-a=\"back\">⏮</button><button type=\"button\" data-a=\"pause\">" + ("▶ Resume" if ra and ra.paused else "⏸ Pause") + "</button><button type=\"button\" data-a=\"skip\">⏭</button><button type=\"button\" data-a=\"stop\">⏹ Stop</button>" + "<label>Speed <input id=\"wo-ra-rate\" type=\"range\" min=\"0.6\" max=\"2\" step=\"0.1\" value=\"" + (ra.rate if ra else 1) + "\"></label>" + ("<select id=\"wo-ra-voice\"><option value=\"\">Default voice</option>" + voices.map(map_v).join("") + "</select>" if voices.length else "")
 if "speechSynthesis" in window:
     try:
-        def fn_15():
+        def onvoiceschanged_2():
             if ra:
                 drawRaBar()
-        speechSynthesis.onvoiceschanged = fn_15
+        speechSynthesis.onvoiceschanged = onvoiceschanged_2
     except Exception as e:
         pass
 # ==================================================================
@@ -913,27 +912,27 @@ def lineSpacingMenu():
         save()
         toast("Space " + side + " paragraph: " + px + "px!")
     def map_x(x):
-        def fn_16():
+        def run_14():
             set(x[1])
-        return {"label": x[0], "checked": cur == x[1], "run": fn_16}
+        return {"label": x[0], "checked": cur == x[1], "run": run_14}
     L = [["1.0", 1], ["1.15", 1.15], ["1.5", 1.5], ["2.0", 2], ["2.5", 2.5], ["3.0", 3]].map(map_x)
-    def fn_17():
+    def run_15():
         set(0)
-    def fn_18():
+    def run_16():
         sp("before", 12)
-    def fn_19():
+    def run_17():
         sp("before", 0)
-    def fn_20():
+    def run_18():
         sp("after", 12)
-    def fn_21():
+    def run_19():
         sp("after", 0)
-    return L.concat([{"sep": True}, {"label": "Default spacing", "run": fn_17}, {"sep": True}, {"label": "Add space before paragraph", "run": fn_18}, {"label": "Remove space before", "run": fn_19}, {"label": "Add space after paragraph", "run": fn_20}, {"label": "Remove space after", "run": fn_21}])
+    return L.concat([{"sep": True}, {"label": "Default spacing", "run": run_15}, {"sep": True}, {"label": "Add space before paragraph", "run": run_16}, {"label": "Remove space before", "run": run_17}, {"label": "Add space after paragraph", "run": run_18}, {"label": "Remove space after", "run": run_19}])
 def dropCapMenu():
-    def fn_22():
+    def run_20():
         dropCap(False)
-    def fn_23():
+    def run_21():
         dropCap(True)
-    return [{"label": "None", "run": fn_22}, {"label": "Dropped letter", "run": fn_23}]
+    return [{"label": "None", "run": run_20}, {"label": "Dropped letter", "run": run_21}]
 def dropCap(on):
     b = blockOf((curRange() or {}).startContainer)
     if not b:
@@ -942,7 +941,7 @@ def dropCap(on):
     had = b.querySelector(":scope > .wo-dropcap")
     if not on:
         if had:
-            const p = had.parentNode
+            p = had.parentNode
             p.insertBefore(document.createTextNode(had.textContent), had)
             had.remove()
             p.normalize()
@@ -993,15 +992,15 @@ async def bookmarkDialog():
         if g:
             goBookmark(g.dataset.go)
         if d:
-            const b = ed.querySelector(".wo-bm[data-bm=\"" + d.dataset.del + "\"]")
+            b = ed.querySelector(".wo-bm[data-bm=\"" + d.dataset.del + "\"]")
             if b:
                 unwrap(b)
                 save()
                 d.closest(".src").remove()
     box.addEventListener("click", on_click_5)
-    def fn_b_3(b):
+    def value_4(b):
         return slug(b.querySelector("#wo-bm-name").value) or None
-    name = await dialog("Bookmark", box, [{"label": "Close", "value": None}, {"label": "Add", "value": fn_b_3, "primary": True}])
+    name = await dialog("Bookmark", box, [{"label": "Close", "value": None}, {"label": "Add", "value": value_4, "primary": True}])
     if not name:
         return
     if ed.querySelector(".wo-bm[data-bm=\"" + name + "\"]"):
@@ -1013,7 +1012,7 @@ async def bookmarkDialog():
         toast("Click in the text first!")
         return
     if rr.collapsed:
-        const s = document.createElement("span")
+        s = document.createElement("span")
         s.className = "wo-bm"
         s.setAttribute("data-bm", name)
         s.id = "bm-" + name
@@ -1025,7 +1024,7 @@ async def bookmarkDialog():
             s.className = "wo-bm"
             s.setAttribute("data-bm", name)
             return s
-        const ws = wrapRange(rr, wrap_range_fn_2)
+        ws = wrapRange(rr, wrap_range_fn_2)
         if ws[0]:
             ws[0].id = "bm-" + name
     save()
@@ -1057,9 +1056,9 @@ async def crossRefDialog():
     def map_h(h, i):
         return "<option value=\"h:" + i + "\">Heading: " + esc(h.textContent.trim().slice(0, 50)) + "</option>"
     box.innerHTML = "<label>Refer to</label><select id=\"wo-xr-t\">" + marks.map(map_b_3).join("") + heads.map(map_h).join("") + "</select>" + "<label>Insert</label><select id=\"wo-xr-k\"><option value=\"text\">The text</option><option value=\"page\">The page number</option><option value=\"above\">“above” or “below”</option></select>"
-    def fn_b_4(b):
+    def value_5(b):
         return {"t": b.querySelector("#wo-xr-t").value, "k": b.querySelector("#wo-xr-k").value}
-    pick = await dialog("Cross-reference", box, [{"label": "Cancel", "value": None}, {"label": "Insert", "value": fn_b_4, "primary": True}])
+    pick = await dialog("Cross-reference", box, [{"label": "Cancel", "value": None}, {"label": "Insert", "value": value_5, "primary": True}])
     if not pick:
         return
     restoreRange(saved)
@@ -1081,7 +1080,7 @@ async def crossRefDialog():
     if pick.k == "page":
         text = String(window.WriteoutPages.pageOf(target) if window.WriteoutPages else 1)
     elif pick.k == "above":
-        const rr = curRange()
+        rr = curRange()
         text = "above" if rr and rr.startContainer and rr.startContainer.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_PRECEDING else "below"
     document.execCommand("insertHTML", False, "<a class=\"wo-xref\" data-xref=\"" + esc(name) + "\" data-kind=\"" + pick.k + "\" href=\"#" + esc(name) + "\">" + esc(text) + "</a>&nbsp;")
     save()
@@ -1112,7 +1111,7 @@ def lastName(n):
     return n.split(",")[0].trim() if n.indexOf(",") >= 0 else n.trim().split(regex(r"\s+", "")).pop()
 def firstInit(n):
     if n.indexOf(",") >= 0:
-        const f = n.split(",").slice(1).join(",").trim()
+        f = n.split(",").slice(1).join(",").trim()
         def map_x_3(x):
             return x[0] + "."
         return f.split(regex(r"\s+", "")).map(map_x_3).join(" ") if f else ""
@@ -1167,12 +1166,12 @@ def renderCites():
     if bib:
         def map_c_3(c):
             return c.getAttribute("data-src")
-        const used = Array.from(new Set(Array.from(ed.querySelectorAll(".wo-cite")).map(map_c_3)))
+        used = Array.from(Set(Array.from(ed.querySelectorAll(".wo-cite")).map(map_c_3)))
         def keep_s(s):
             return used.indexOf(s.id) >= 0
         def compare_a(a, b):
             return lastName(names(a.author)[0] or a.title or "").localeCompare(lastName(names(b.author)[0] or b.title or ""))
-        const list = S.sources.filter(keep_s).sort(compare_a)
+        list = S.sources.filter(keep_s).sort(compare_a)
         def map_s_2(s):
             return "<li>" + entry(s, S.citeStyle) + "</li>"
         bib.innerHTML = "<div class=\"wo-bib-head\">" + biblioTitle(S.citeStyle) + "</div>" + ("<ol>" + list.map(map_s_2).join("") + "</ol>" if list.length else "<p style=\"color:#64748b;font-style:italic\">Cite a source in the text and it shows up here!</p>")
@@ -1191,7 +1190,7 @@ async def sourcesDialog():
     draw()
     def on_change_2(e):
         if e.target.id == "wo-cs":
-            const s = getS()
+            s = getS()
             s.citeStyle = e.target.value
             setS(s)
             renderCites()
@@ -1212,7 +1211,7 @@ async def sourcesDialog():
         if b.dataset.a == "edit":
             def find_s(s):
                 return s.id == id
-            const x = getS().sources.find(find_s)
+            x = getS().sources.find(find_s)
             if not x:
                 return
             editing = id
@@ -1227,15 +1226,15 @@ async def sourcesDialog():
         if b.dataset.a == "save":
             def fn_i(i):
                 return box.querySelector("#" + i).value.trim()
-            const v = fn_i
+            v = fn_i
             if not v("wo-s-t") and not v("wo-s-au"):
                 toast("Give the source a title or an author!")
                 return
             const s = getS()
-            const rec = {"id": editing or rid(), "author": v("wo-s-au"), "year": v("wo-s-y"), "title": v("wo-s-t"), "container": v("wo-s-c"), "pages": v("wo-s-p"), "url": v("wo-s-u")}
+            rec = {"id": editing or rid(), "author": v("wo-s-au"), "year": v("wo-s-y"), "title": v("wo-s-t"), "container": v("wo-s-c"), "pages": v("wo-s-p"), "url": v("wo-s-u")}
             def find_index_x(x):
                 return x.id == rec.id
-            const i = s.sources.findIndex(find_index_x)
+            i = s.sources.findIndex(find_index_x)
             if i >= 0:
                 s.sources[i] = rec
             else:
@@ -1252,9 +1251,9 @@ def citeMenu():
     if not S.sources.length:
         return [{"label": "Add a source first…", "icon": "plus", "run": sourcesDialog}]
     def map_s_4(s):
-        def fn_24():
+        def run_22():
             insertCite(s.id)
-        return {"label": inText(s, S.citeStyle) + "  " + (s.title or "").slice(0, 36), "run": fn_24}
+        return {"label": inText(s, S.citeStyle) + "  " + (s.title or "").slice(0, 36), "run": run_22}
     return S.sources.map(map_s_4).concat([{"sep": True}, {"label": "Manage Sources…", "icon": "gear", "run": sourcesDialog}])
 def insertCite(id):
     def find_x_4(x):
@@ -1301,18 +1300,18 @@ def sheetsWatch():
     if not s or sheetsWatch.on:
         return
     sheetsWatch.on = True
-    def fn_25():
+    def fn_3():
         if not decorating:
             refresh()
-    new MutationObserver(fn_25).observe(s, {"childList": True})
+    MutationObserver(fn_3).observe(s, {"childList": True})
 def on_beforeprint():
     printStyle(getS())
 window.addEventListener("beforeprint", on_beforeprint)
 # after a tab switch or a reload the canvas has new content: draw this document's pieces again
-def fn_26():
+def fn_4():
     if not decorating:
         refresh()
-new MutationObserver(fn_26).observe(ed, {"childList": True})
+MutationObserver(fn_4).observe(ed, {"childList": True})
 def on_input():
     clearTimeout(refresh.t)
     def later_4():
@@ -1328,20 +1327,20 @@ def later_5():
     renderComments()
     renderCites()
 setTimeout(later_5, 800)
-def fn_27():
+def comments_on():
     return not not getS().showComments
-def fn_28():
+def comments_2():
     return getS().comments
-def fn_29():
+def tracking_2():
     return tracking
-def fn_30():
+def accept_all():
     acceptAll(True)
-def fn_31():
+def reject_all():
     acceptAll(False)
-def fn_32():
+def next_change():
     gotoChange(1)
-def fn_33():
+def prev_change():
     gotoChange(-1)
-def fn_34():
+def reading_2():
     return not not ra
-window.WriteoutPlus = {"headerFooter": headerFooterDialog, "watermarkMenu": watermarkMenu, "borderMenu": borderMenu, "newComment": newComment, "showComments": showComments, "commentsOn": fn_27, "removeComment": removeComment, "comments": fn_28, "tracking": fn_29, "setTracking": setTracking, "acceptAll": fn_30, "rejectAll": fn_31, "nextChange": fn_32, "prevChange": fn_33, "changes": changes, "showMarkup": showMarkup, "readAloud": readAloud, "stopRead": stopRead, "reading": fn_34, "formatPainter": formatPainter, "lineSpacingMenu": lineSpacingMenu, "dropCapMenu": dropCapMenu, "dropCap": dropCap, "bookmark": bookmarkDialog, "crossRef": crossRefDialog, "updateXrefs": updateXrefs, "goBookmark": goBookmark, "sources": sourcesDialog, "citeMenu": citeMenu, "insertCite": insertCite, "bibliography": insertBibliography, "renderCites": renderCites, "settings": getS, "setSettings": setS, "decorate": decorate, "inText": inText, "entry": entry}
+window.WriteoutPlus = {"headerFooter": headerFooterDialog, "watermarkMenu": watermarkMenu, "borderMenu": borderMenu, "newComment": newComment, "showComments": showComments, "commentsOn": comments_on, "removeComment": removeComment, "comments": comments_2, "tracking": tracking_2, "setTracking": setTracking, "acceptAll": accept_all, "rejectAll": reject_all, "nextChange": next_change, "prevChange": prev_change, "changes": changes, "showMarkup": showMarkup, "readAloud": readAloud, "stopRead": stopRead, "reading": reading_2, "formatPainter": formatPainter, "lineSpacingMenu": lineSpacingMenu, "dropCapMenu": dropCapMenu, "dropCap": dropCap, "bookmark": bookmarkDialog, "crossRef": crossRefDialog, "updateXrefs": updateXrefs, "goBookmark": goBookmark, "sources": sourcesDialog, "citeMenu": citeMenu, "insertCite": insertCite, "bibliography": insertBibliography, "renderCites": renderCites, "settings": getS, "setSettings": setS, "decorate": decorate, "inText": inText, "entry": entry}

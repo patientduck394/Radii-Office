@@ -1,5 +1,4 @@
-# radix: js
-use strict
+# radix: js strict
 # ========================================================
 # PHOSPHOR NOVA
 # A second layout for Phosphor, drawn from scratch (its own DOM and CSS, no shared components):
@@ -31,6 +30,7 @@ def fn_nylo():
         if d[0] == "g":
             return "<svg class=\"phn-ic phn-g" + (" " + cls if cls else "") + "\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\">" + d[1] + "</svg>"
         return "<svg class=\"phn-ic" + (" " + cls if cls else "") + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + d[1] + "</svg>"
+    @function
     def call(fn):
         a = Array.prototype.slice.call(arguments, 1)
         try:
@@ -63,59 +63,59 @@ def fn_nylo():
         inp.focus()
         s = a + open.length
         inp.setSelectionRange(s, s + inner.length)
-        inp.dispatchEvent(new Event("input", {"bubbles": True}))
+        inp.dispatchEvent(Event("input", {"bubbles": True}))
     # ---------- the commands (also what the search palette lists) ----------
     def commands():
         out = []
         def each_s(s):
-            def fn_2():
+            def run_2():
                 s.go()
-            out.push({"label": s.name, "where": "Space " + s.code, "icon": "hash", "run": fn_2})
+            out.push({"label": s.name, "where": "Space " + s.code, "icon": "hash", "run": run_2})
         spaceRows().forEach(each_s)
-        def fn_3():
+        def run_3():
             call("openSpaceModal")
-        out.push({"label": "New Space", "where": "Spaces", "icon": "plus", "run": fn_3})
-        def fn_4():
+        out.push({"label": "New Space", "where": "Spaces", "icon": "plus", "run": run_3})
+        def run_4():
             call("openJoinModal")
-        out.push({"label": "Join a Space", "where": "Spaces", "icon": "link", "run": fn_4})
-        def fn_5():
+        out.push({"label": "Join a Space", "where": "Spaces", "icon": "link", "run": run_4})
+        def run_5():
             clickId("file-input")
-        out.push({"label": "Share a file", "where": "Share", "icon": "attach", "run": fn_5})
-        def fn_6():
+        out.push({"label": "Share a file", "where": "Share", "icon": "attach", "run": run_5})
+        def run_6():
             clickId("folder-input")
-        out.push({"label": "Share a folder as ZIP", "where": "Share", "icon": "folder", "run": fn_6})
-        def fn_7():
+        out.push({"label": "Share a folder as ZIP", "where": "Share", "icon": "folder", "run": run_6})
+        def run_7():
             clickId("invite-code")
-        out.push({"label": "Copy invite link", "where": "Space", "icon": "copy", "run": fn_7})
-        def fn_8():
+        out.push({"label": "Copy invite link", "where": "Space", "icon": "copy", "run": run_7})
+        def run_8():
             call("toggleTheme")
-        out.push({"label": "Light or dark", "where": "Settings", "icon": "moon" if document.body.classList.contains("light-theme") else "sun", "run": fn_8})
-        def fn_9():
+        out.push({"label": "Light or dark", "where": "Settings", "icon": "moon" if document.body.classList.contains("light-theme") else "sun", "run": run_8})
+        def run_9():
             call("toggleSound")
-        out.push({"label": "Sound on or off", "where": "Settings", "icon": "music", "run": fn_9})
-        def fn_10():
+        out.push({"label": "Sound on or off", "where": "Settings", "icon": "music", "run": run_9})
+        def run_10():
             call("toggleMentionBadges")
-        out.push({"label": "Mention badges on or off", "where": "Settings", "icon": "tag", "run": fn_10})
-        def fn_11():
+        out.push({"label": "Mention badges on or off", "where": "Settings", "icon": "tag", "run": run_10})
+        def run_11():
             call("openFilterModal")
-        out.push({"label": "Mention filter", "where": "Settings", "icon": "user", "run": fn_11})
-        def fn_12():
+        out.push({"label": "Mention filter", "where": "Settings", "icon": "user", "run": run_11})
+        def run_12():
             call("switchName")
-        out.push({"label": "Switch name", "where": "Settings", "icon": "pencil", "run": fn_12})
-        def fn_13():
+        out.push({"label": "Switch name", "where": "Settings", "icon": "pencil", "run": run_12})
+        def run_13():
             try:
                 window.RadiiDocs.openDialog()
             except Exception as e:
                 pass
-        out.push({"label": "Saved profiles", "where": "Settings", "icon": "doc", "run": fn_13})
-        def fn_14():
+        out.push({"label": "Saved profiles", "where": "Settings", "icon": "doc", "run": run_13})
+        def run_14():
             setLayout("classic")
-        out.push({"label": "Classic layout", "where": "Layout", "icon": "layout", "run": fn_14})
+        out.push({"label": "Classic layout", "where": "Layout", "icon": "layout", "run": run_14})
         def each_g(g):
             def each_it(it):
-                def fn_15():
+                def run_15():
                     insertKd(it[1], it[2])
-                out.push({"label": it[0] + "  " + it[1] + "text" + it[2], "where": "Keydown " + g.g, "icon": it[3] or "sparkle", "run": fn_15})
+                out.push({"label": it[0] + "  " + it[1] + "text" + it[2], "where": "Keydown " + g.g, "icon": it[3] or "sparkle", "run": run_15})
             g.items.forEach(each_it)
         SNIPS.forEach(each_g)
         return out
@@ -136,12 +136,12 @@ def fn_nylo():
                 return n.textContent
             name = Array.prototype.filter.call(sp.childNodes, call_fn_n).map(map_n).join("").replace(regex(r"^#\s*", ""), "").trim() if sp else b.textContent.trim()
             bd = b.querySelector(".mention-badge")
-            def fn_16():
+            def go_2():
                 b.click()
-            def fn_17():
+            def leave_2():
                 if x:
                     x.click()
-            rows.push({"name": name or code, "code": code, "active": b.classList.contains("active"), "banned": b.classList.contains("banned"), "badge": bd.textContent if bd else "", "go": fn_16, "leave": fn_17})
+            rows.push({"name": name or code, "code": code, "active": b.classList.contains("active"), "banned": b.classList.contains("banned"), "badge": bd.textContent if bd else "", "go": go_2, "leave": leave_2})
         document.querySelectorAll("#space-list .space-row").forEach(each_r)
         return rows
     def initials(n):
@@ -149,7 +149,7 @@ def fn_nylo():
         return ((w[0] or "?")[0] + (w[1][0] if w[1] else (w[0] or "")[1] or "")).toUpperCase()
     def hue(s):
         h = 0
-        cfor let i = 0; i < s.length; i += 1:
+        for i in range(s.length):
             h = (h * 31 + s.charCodeAt(i)) % 360
         return h
     # ---------- build ----------
@@ -382,22 +382,22 @@ def fn_nylo():
             f.innerHTML = "<div class=\"phn-fh\">" + ic("gear") + "<b>More</b><small>Settings and layout</small></div>"
             const card = el("section", "phn-card")
             const grid = el("div", "phn-grid phn-grid1")
-            def fn_18():
+            def fn_2():
                 call("toggleTheme")
-            def fn_19():
+            def fn_3():
                 call("toggleSound")
-            def fn_20():
+            def fn_4():
                 call("toggleMentionBadges")
-            def fn_21():
+            def fn_5():
                 call("openFilterModal")
-            def fn_22():
+            def fn_6():
                 call("switchName")
-            def fn_23():
+            def fn_7():
                 try:
                     window.RadiiDocs.openDialog()
                 except Exception as e:
                     pass
-            def fn_24():
+            def fn_8():
                 setLayout("classic")
             def each_r_3(r):
                 t = el("button", "phn-t phn-row", ic(r[0]) + "<span><b>" + r[1] + "</b><small>" + r[2] + "</small></span>")
@@ -408,7 +408,7 @@ def fn_nylo():
                     setTimeout(sync, 80)
                 t.addEventListener("click", on_click_17)
                 grid.appendChild(t)
-            [["moon", "Light or dark", "Switch the look", fn_18], ["music", "Sounds", "Mute or unmute the UI sounds", fn_19], ["tag", "Mention badges", "Red counts on Spaces", fn_20], ["user", "Mention filter", "Hide people from @ suggestions", fn_21], ["pencil", "Switch name", "Pick a different display name", fn_22], ["doc", "Saved profiles", "Open, copy, rename, delete", fn_23], ["layout", "Classic layout", "Go back to the original Phosphor", fn_24]].forEach(each_r_3)
+            [["moon", "Light or dark", "Switch the look", fn_2], ["music", "Sounds", "Mute or unmute the UI sounds", fn_3], ["tag", "Mention badges", "Red counts on Spaces", fn_4], ["user", "Mention filter", "Hide people from @ suggestions", fn_5], ["pencil", "Switch name", "Pick a different display name", fn_6], ["doc", "Saved profiles", "Open, copy, rename, delete", fn_7], ["layout", "Classic layout", "Go back to the original Phosphor", fn_8]].forEach(each_r_3)
             card.appendChild(grid)
             f.appendChild(card)
         def on_click_18(e):
@@ -543,13 +543,13 @@ def fn_nylo():
                 b.addEventListener("contextmenu", on_contextmenu)
                 refs.spaces.appendChild(b)
             rows.forEach(each_r_4)
-            const add = el("button", "phn-sp phn-sp-add", ic("plus"))
+            add = el("button", "phn-sp phn-sp-add", ic("plus"))
             add.type = "button"
             add.title = "New Space"
             def on_click_21():
                 call("openSpaceModal")
             add.addEventListener("click", on_click_21)
-            const join = el("button", "phn-sp phn-sp-add", ic("link"))
+            join = el("button", "phn-sp phn-sp-add", ic("link"))
             join.type = "button"
             join.title = "Join a Space with a code"
             def on_click_22():
@@ -597,7 +597,7 @@ def fn_nylo():
         def watch(id, opts):
             n = $(id)
             if n:
-                new MutationObserver(queue).observe(n, opts)
+                MutationObserver(queue).observe(n, opts)
         watch("space-list", {"childList": True, "subtree": True, "attributes": True, "characterData": True})
         watch("chat-name", {"childList": True, "characterData": True, "subtree": True})
         watch("chat-meta", {"childList": True, "characterData": True, "subtree": True})
@@ -607,7 +607,7 @@ def fn_nylo():
         watch("me-name", {"childList": True, "characterData": True, "subtree": True})
         watch("chat-view", {"attributes": True, "attributeFilter": ["style"]})
         watch("net-chip", {"attributes": True, "childList": True, "characterData": True, "subtree": True})
-        new MutationObserver(queue).observe(document.body, {"attributes": True, "attributeFilter": ["class"]})
+        MutationObserver(queue).observe(document.body, {"attributes": True, "attributeFilter": ["class"]})
         def on_click_23():
             if flyEl:
                 closeFly()

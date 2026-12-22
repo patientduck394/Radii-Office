@@ -1,40 +1,45 @@
-# radix: js wrap
+# radix: js strict wrap
 # Onehub + Phosphor: shows your Phosphor account, its themes and its unread messages inside Onehub (Phosphor lets onehub.radii-office.com ask for them with your sign-in cookie).
-use strict
 OH = window.OH
 P = (OH.phos := {"status": "unknown", "me": None, "accounts": [], "servers": [], "themes": [], "theme": "", "unread": 0, "mentions": 0, "error": ""})
 async def api(path, opt):
     r = await fetch(OH.PHOSPHOR + path, Object.assign({"credentials": "include"}, opt or {}))
-    j = await r.json().catch(lambda: {})
+    def on_error():
+        return {}
+    j = await r.json().catch(on_error)
     if not r.ok:
-        const e = new Error(j.error or "Phosphor said " + r.status)
+        e = Error(j.error or "Phosphor said " + r.status)
         e.status = r.status
         raise e
     return j
 P.api = api
-async def fn():
+async def poll_2():
     try:
-        const b = await api("/api/bootstrap")
+        b = await api("/api/bootstrap")
         P.me = b.me
-        P.servers = (b.servers or []).map(lambda s: {"id": s.id, "name": s.name})
+        def map_s(s):
+            return {"id": s.id, "name": s.name}
+        P.servers = (b.servers or []).map(map_s)
         P.settings = b.settings or {}
-        let un = 0
-        let me = 0
+        un = 0
+        me = 0
         forin k in b.reads or {}:
-            const r = b.reads[k]
+            r = b.reads[k]
             un += r.unread or 0
             me += r.mentions or 0
-        const muted = new Set((b.muted or []).map(String))
+        muted = Set((b.muted or []).map(String))
         void muted
-        const grew = un > P.unread or me > P.mentions
-        const prevU = P.unread
-        const prevM = P.mentions
+        grew = un > P.unread or me > P.mentions
+        prevU = P.unread
+        prevM = P.mentions
         P.unread = un
         P.mentions = me
         P.status = "in"
         try:
-            const l = JSON.parse(P.settings.themes or "[]")
-            P.themes = l.filter(lambda t: t and Array.isArray(t.c) and t.c.length >= 4) if Array.isArray(l) else []
+            l = JSON.parse(P.settings.themes or "[]")
+            def keep_t(t):
+                return t and Array.isArray(t.c) and t.c.length >= 4
+            P.themes = l.filter(keep_t) if Array.isArray(l) else []
         except Exception as e:
             P.themes = []
         P.theme = P.settings.theme or ""
@@ -51,22 +56,22 @@ async def fn():
         OH.badges.phosphor = 0
         OH.emit("phosphor")
         OH.emit("badges")
-P.poll = fn
-async def fn_2():
+P.poll = poll_2
+async def load_accounts():
     try:
-        const a = await api("/api/accounts")
+        a = await api("/api/accounts")
         P.accounts = a.accounts or []
         P.current = a.current
     except Exception as e:
         P.accounts = []
     OH.emit("phosphor")
-P.loadAccounts = fn_2
-async def fn_id(id):
+P.loadAccounts = load_accounts
+async def switch_to(id):
     await api("/api/accounts/switch", {"method": "POST", "headers": {"content-type": "application/json"}, "body": JSON.stringify({"id": id})})
     await P.poll()
     await P.loadAccounts()
-P.switchTo = fn_id
-def fn_3():
+P.switchTo = switch_to
+def start_2():
     P.poll()
     def every():
         if not document.hidden:
@@ -77,17 +82,17 @@ def fn_3():
     let t
     def open():
         try:
-            ws = new WebSocket("wss://phosphor.radii-office.com/ws")
-            def fn_4():
+            ws = WebSocket("wss://phosphor.radii-office.com/ws")
+            def onmessage_2():
                 clearTimeout(t)
                 t = setTimeout(P.poll, 600)
-            ws.onmessage = fn_4
-            def fn_5():
+            ws.onmessage = onmessage_2
+            def onclose_2():
                 def later():
                     if P.status == "in" and OH.isHub:
                         open()
                 setTimeout(later, 8000)
-            ws.onclose = fn_5
+            ws.onclose = onclose_2
         except Exception as e:
             # no sockets
             pass
@@ -95,4 +100,4 @@ def fn_3():
         if P.status == "in" and not ws and OH.isHub:
             open()
     OH.on("phosphor", on_fn)
-P.start = fn_3
+P.start = start_2

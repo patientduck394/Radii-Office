@@ -16,13 +16,13 @@
     return ((((((("rgba(" + ((n >> 16))) + ",") + (((n >> 8) & 255))) + ",") + ((n & 255))) + ",") + a) + ")";
   }
   rgba = fn_hex;
-  function fn_k(k) {
+  function fx_make(k) {
     let p;
     p = P[k];
     return ((!p) || (k === "none")) ? null : Object.assign({k: k}, p.d);
   }
-  PL.fxMake = fn_k;
-  function fn_e(e) {
+  PL.fxMake = fx_make;
+  function fx_filters(e) {
     let f, fx;
     f = [];
     fx = e.fx;
@@ -49,8 +49,8 @@
     }
     return f;
   }
-  PL.fxFilters = fn_e;
-  function fn_e_2(e) {
+  PL.fxFilters = fx_filters;
+  function fx_text_css(e) {
     let fx;
     fx = e.fx;
     if ((!fx) || (e.type !== "text")) {
@@ -79,7 +79,7 @@
     }
     return "";
   }
-  PL.fxTextCss = fn_e_2;
+  PL.fxTextCss = fx_text_css;
   function fn_ctx(ctx, c, w, draw) {
     let far, dirs;
     far = 20000;
@@ -97,7 +97,7 @@
     dirs.forEach(each_o_2);
   }
   sil = fn_ctx;
-  function fn_ctx_2(ctx, e, draw) {
+  function fx_pre(ctx, e, draw) {
     let fx;
     fx = e.fx;
     if ((!fx) || (e.type === "text")) {
@@ -126,14 +126,14 @@
     }
     return false;
   }
-  PL.fxPre = fn_ctx_2;
-  function fn_ctx_3(ctx, e) {
+  PL.fxPre = fx_pre;
+  function fx_blur(ctx, e) {
     if ((e.blur > 0) && ("filter" in ctx)) {
       ctx.filter = ("blur(" + e.blur) + "px)";
     }
   }
-  PL.fxBlur = fn_ctx_3;
-  function fn_ctx_4(ctx, e) {
+  PL.fxBlur = fx_blur;
+  function fx_box(ctx, e) {
     let fx, r;
     fx = e.fx;
     if (((!fx) || (fx.k !== "bg")) || (e.type !== "text")) {
@@ -151,8 +151,8 @@
     ctx.fill();
     ctx.restore();
   }
-  PL.fxBox = fn_ctx_4;
-  function fn_ctx_5(ctx, e, ln, x, y) {
+  PL.fxBox = fx_box;
+  function fx_line(ctx, e, ln, x, y) {
     let fx, fill, stroke, copy;
     fx = e.fx;
     fill = ctx.fillStyle;
@@ -228,12 +228,12 @@
     }
     ctx.fillText(ln, x, y);
   }
-  PL.fxLine = fn_ctx_5;
-  function fn_k_2(k) {
+  PL.fxLine = fx_line;
+  function fx_preview_css(k) {
     let fx, e;
     fx = PL.fxMake(k);
     e = {type: "text", size: 26, fx: fx};
     return fx ? PL.fxTextCss(e) : "";
   }
-  PL.fxPreviewCss = fn_k_2;
+  PL.fxPreviewCss = fx_preview_css;
 })();

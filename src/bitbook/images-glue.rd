@@ -15,12 +15,12 @@ def fn_6btu():
             return
         saved = None
         try:
-            const s = window.getSelection()
+            s = window.getSelection()
             if s.rangeCount and ed.contains(s.anchorNode):
                 saved = s.getRangeAt(0).cloneRange()
         except Exception as e:
             pass
-        def fn_r(r):
+        def on_pick(r):
             ed.focus()
             try:
                 if saved:
@@ -33,30 +33,31 @@ def fn_6btu():
                 return
             fmtInsertImageDataURL(r.loaded, r.alt)
             if r.withCredit and typeof(fmtInsertNodeAtCaret) == "function":
-                const c = document.createElement("span")
+                c = document.createElement("span")
                 c.className = "img-credit"
                 c.setAttribute("contenteditable", "false")
                 c.setAttribute("style", "display:block;font-size:11px;line-height:1.4;color:#64748b;margin:2px 0 8px;font-weight:500;font-style:normal")
                 c.innerHTML = r.creditHtml
                 fmtInsertNodeAtCaret(c)
-            ed.dispatchEvent(new Event("input", {"bubbles": True}))
+            ed.dispatchEvent(Event("input", {"bubbles": True}))
             try:
                 if window.OfficeShell:
                     window.OfficeShell.toast("Picture added" + (" with its source line!" if r.withCredit else "!"))
             except Exception as e:
                 pass
-        window.RadiiImages.open(Object.assign({"title": "OpenDB Images", "onPick": fn_r}, THEME))
+        window.RadiiImages.open(Object.assign({"title": "OpenDB Images", "onPick": on_pick}, THEME))
     window.openOnlinePictures = open
     # Classic Insert menu: "OpenDB Image..." right under "Image..."!
     img = document.querySelector("#insert-menu-popup [data-insert=\"image\"]")
     if img:
-        const b = img.cloneNode(True)
+        b = img.cloneNode(True)
         b.setAttribute("data-insert", "onlineimage")
         b.lastChild.nodeType == 3 and (b.lastChild.nodeValue := "OpenDB Image...")
         img.after(b)
     orig = window.runInsertKind
     if typeof(orig) == "function":
-        def fn_kind(kind):
+        @function
+        def run_insert_kind(kind):
             if kind == "onlineimage":
                 try:
                     if typeof(closeInsertMenu) == "function":
@@ -66,5 +67,5 @@ def fn_6btu():
                 open()
                 return
             return orig.apply(this, arguments)
-        window.runInsertKind = fn_kind
+        window.runInsertKind = run_insert_kind
 fn_6btu()

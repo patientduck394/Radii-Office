@@ -21,7 +21,9 @@ def fn_7i3c():
     createDrag = None
     def el(tag, attrs):
         e = document.createElementNS(NS, tag)
-        Object.keys(attrs or {}).forEach(lambda k: e.setAttribute(k, attrs[k]))
+        def each_k(k):
+            return e.setAttribute(k, attrs[k])
+        Object.keys(attrs or {}).forEach(each_k)
         return e
     def ensureLayer():
         if layer and layer.isConnected:
@@ -44,7 +46,9 @@ def fn_7i3c():
         t.textContent = msg
         t.classList.add("show")
         clearTimeout(t._h)
-        t._h = setTimeout(lambda: t.classList.remove("show"), 2600)
+        def later():
+            return t.classList.remove("show")
+        t._h = setTimeout(later, 2600)
     # ---------- the shape being edited, and the box its gradient is measured in ----------
     def current():
         if selectedIndices.length != 1:
@@ -85,14 +89,17 @@ def fn_7i3c():
         return linearGradientVector(o.fillAngle, o.fillScale)
     def radialOf(o):
         r = o.fillRadial or {}
-        n = lambda v, d: parseFloat(v) if isFinite(parseFloat(v)) else d
+        def n(v, d):
+            return parseFloat(v) if isFinite(parseFloat(v)) else d
         return {"cx": n(r.cx, 0.5), "cy": n(r.cy, 0.5), "rx": Math.max(0.001, n(r.rx, 0.5)), "ry": Math.max(0.001, n(r.ry, 0.5))}
     def setLine(o, L):
-        r = lambda v: Math.round(v * 10000) / 10000
+        def r(v):
+            return Math.round(v * 10000) / 10000
         o.fillLine = {"x1": r(L.x1), "y1": r(L.y1), "x2": r(L.x2), "y2": r(L.y2)}
         o.fillAngle = Math.round((Math.atan2(L.y2 - L.y1, L.x2 - L.x1) * 180 / Math.PI % 360 + 360) % 360)
     def setRadial(o, R):
-        r = lambda v: Math.round(v * 10000) / 10000
+        def r(v):
+            return Math.round(v * 10000) / 10000
         o.fillRadial = {"cx": r(R.cx), "cy": r(R.cy), "rx": r(Math.max(0.001, R.rx)), "ry": r(Math.max(0.001, R.ry))}
     # a shape without a gradient yet gets one made from its colors
     def makeGradient(o, type):
@@ -120,13 +127,17 @@ def fn_7i3c():
         R1 = 6 / z
         sw = 1.6 / z
         def mk(kind, p, shape, fill, extra):
-            h = el("rect", {"x": p.x - R1, "y": p.y - R1, "width": R1 * 2, "height": R1 * 2, "rx": 1.5 / z}) if shape == "sq" else (el("polygon", {"points": [[p.x, p.y - R1 * 1.25], [p.x + R1 * 1.25, p.y], [p.x, p.y + R1 * 1.25], [p.x - R1 * 1.25, p.y]].map(lambda q: q.join(",")).join(" ")}) if shape == "dia" else el("circle", {"cx": p.x, "cy": p.y, "r": R1}))
+            def map_q(q):
+                return q.join(",")
+            h = el("rect", {"x": p.x - R1, "y": p.y - R1, "width": R1 * 2, "height": R1 * 2, "rx": 1.5 / z}) if shape == "sq" else (el("polygon", {"points": [[p.x, p.y - R1 * 1.25], [p.x + R1 * 1.25, p.y], [p.x, p.y + R1 * 1.25], [p.x - R1 * 1.25, p.y]].map(map_q).join(" ")}) if shape == "dia" else el("circle", {"cx": p.x, "cy": p.y, "r": R1}))
             h.setAttribute("fill", fill)
             h.setAttribute("stroke", "#ff2d95" if extra and extra.sel else "#1d1d2b")
             h.setAttribute("stroke-width", sw * 1.8 if extra and extra.sel else sw)
             h.style.cursor = "grab"
             h.setAttribute("class", "gr-handle")
-            h.addEventListener("mousedown", lambda e: down(e, kind, extra))
+            def on_mousedown(e):
+                return down(e, kind, extra)
+            h.addEventListener("mousedown", on_mousedown)
             layer.appendChild(h)
             return h
         def stopColor(s):
@@ -136,50 +147,74 @@ def fn_7i3c():
         def pickStop(i):
             fillStopSel[c.idx] = i
         if o.fillType == "linear":
-            const L = lineOf(o)
-            const p1 = toWorld(f, L.x1, L.y1)
-            const p2 = toWorld(f, L.x2, L.y2)
+            L = lineOf(o)
+            p1 = toWorld(f, L.x1, L.y1)
+            p2 = toWorld(f, L.x2, L.y2)
             layer.appendChild(el("line", {"x1": p1.x, "y1": p1.y, "x2": p2.x, "y2": p2.y, "stroke": "#ffffff", "stroke-width": 3.4 / z, "pointer-events": "none", "opacity": 0.9}))
             layer.appendChild(el("line", {"x1": p1.x, "y1": p1.y, "x2": p2.x, "y2": p2.y, "stroke": "#1d1d2b", "stroke-width": 1.2 / z, "pointer-events": "none"}))
             const hit = el("line", {"x1": p1.x, "y1": p1.y, "x2": p2.x, "y2": p2.y, "stroke": "rgba(0,0,0,0)", "stroke-width": 12 / z})
             hit.style.cursor = "move"
-            hit.addEventListener("mousedown", lambda e: down(e, "line", {}))
+            def on_mousedown_2(e):
+                return down(e, "line", {})
+            hit.addEventListener("mousedown", on_mousedown_2)
             layer.appendChild(hit)
-            const lo = stops.reduce(lambda a, s, i: i if s.o < stops[a].o else a, 0)
-            const hi = stops.reduce(lambda a, s, i: i if s.o > stops[a].o else a, 0)
+            def reduce_a(a, s, i):
+                return i if s.o < stops[a].o else a
+            def reduce_a_2(a, s, i):
+                return i if s.o > stops[a].o else a
+            const lo = stops.reduce(reduce_a, 0)
+            const hi = stops.reduce(reduce_a_2, 0)
             def each_s(s, i):
                 if i == lo or i == hi:
                     return
-                mk("stop", {"x": p1.x + (p2.x - p1.x) * s.o, "y": p1.y + (p2.y - p1.y) * s.o}, "dia", stopColor(s), {"stop": s, "sel": i == sel, "pick": lambda: pickStop(i)})
+                def pick_2():
+                    return pickStop(i)
+                mk("stop", {"x": p1.x + (p2.x - p1.x) * s.o, "y": p1.y + (p2.y - p1.y) * s.o}, "dia", stopColor(s), {"stop": s, "sel": i == sel, "pick": pick_2})
             stops.forEach(each_s)
-            mk("end1", p1, "sq", stopColor(stops[lo]), {"stop": stops[lo], "sel": lo == sel, "pick": lambda: pickStop(lo)})
-            mk("end2", p2, "circ", stopColor(stops[hi]), {"stop": stops[hi], "sel": hi == sel, "pick": lambda: pickStop(hi)})
+            def pick_3():
+                return pickStop(lo)
+            mk("end1", p1, "sq", stopColor(stops[lo]), {"stop": stops[lo], "sel": lo == sel, "pick": pick_3})
+            def pick_4():
+                return pickStop(hi)
+            mk("end2", p2, "circ", stopColor(stops[hi]), {"stop": stops[hi], "sel": hi == sel, "pick": pick_4})
         else:
-            const R = radialOf(o)
-            const cW = toWorld(f, R.cx, R.cy)
-            const xW = toWorld(f, R.cx + R.rx, R.cy)
-            const yW = toWorld(f, R.cx, R.cy - R.ry)
-            const ring = el("ellipse", {"cx": 0, "cy": 0, "rx": R.rx * f.box.w, "ry": R.ry * f.box.h, "fill": "none", "stroke": "#1d1d2b", "stroke-width": 1.2 / z, "stroke-dasharray": 5 / z + " " + 4 / z, "pointer-events": "none"})
-            const lx = f.box.x + R.cx * f.box.w
-            const ly = f.box.y + R.cy * f.box.h
+            R = radialOf(o)
+            cW = toWorld(f, R.cx, R.cy)
+            xW = toWorld(f, R.cx + R.rx, R.cy)
+            yW = toWorld(f, R.cx, R.cy - R.ry)
+            ring = el("ellipse", {"cx": 0, "cy": 0, "rx": R.rx * f.box.w, "ry": R.ry * f.box.h, "fill": "none", "stroke": "#1d1d2b", "stroke-width": 1.2 / z, "stroke-dasharray": 5 / z + " " + 4 / z, "pointer-events": "none"})
+            lx = f.box.x + R.cx * f.box.w
+            ly = f.box.y + R.cy * f.box.h
             ring.setAttribute("transform", "translate(" + lx + " " + ly + ")" + (" rotate(" + f.rot + " " + (f.pivot.x - lx) + " " + (f.pivot.y - ly) + ")" if f.rot else ""))
             layer.appendChild(ring)
             layer.appendChild(el("line", {"x1": cW.x, "y1": cW.y, "x2": xW.x, "y2": xW.y, "stroke": "#ffffff", "stroke-width": 3.4 / z, "pointer-events": "none", "opacity": 0.9}))
             layer.appendChild(el("line", {"x1": cW.x, "y1": cW.y, "x2": xW.x, "y2": xW.y, "stroke": "#1d1d2b", "stroke-width": 1.2 / z, "pointer-events": "none"}))
             const hit = el("line", {"x1": cW.x, "y1": cW.y, "x2": xW.x, "y2": xW.y, "stroke": "rgba(0,0,0,0)", "stroke-width": 12 / z})
             hit.style.cursor = "copy"
-            hit.addEventListener("mousedown", lambda e: down(e, "rline", {}))
+            def on_mousedown_3(e):
+                return down(e, "rline", {})
+            hit.addEventListener("mousedown", on_mousedown_3)
             layer.appendChild(hit)
-            const lo = stops.reduce(lambda a, s, i: i if s.o < stops[a].o else a, 0)
-            const hi = stops.reduce(lambda a, s, i: i if s.o > stops[a].o else a, 0)
+            def reduce_a_3(a, s, i):
+                return i if s.o < stops[a].o else a
+            def reduce_a_4(a, s, i):
+                return i if s.o > stops[a].o else a
+            const lo = stops.reduce(reduce_a_3, 0)
+            const hi = stops.reduce(reduce_a_4, 0)
             def each_s_2(s, i):
                 if i == lo or i == hi:
                     return
-                mk("stop", {"x": cW.x + (xW.x - cW.x) * s.o, "y": cW.y + (xW.y - cW.y) * s.o}, "dia", stopColor(s), {"stop": s, "sel": i == sel, "pick": lambda: pickStop(i)})
+                def pick_5():
+                    return pickStop(i)
+                mk("stop", {"x": cW.x + (xW.x - cW.x) * s.o, "y": cW.y + (xW.y - cW.y) * s.o}, "dia", stopColor(s), {"stop": s, "sel": i == sel, "pick": pick_5})
             stops.forEach(each_s_2)
             mk("ry", yW, "circ", "#ffffff", {})
-            mk("rx", xW, "sq", stopColor(stops[hi]), {"stop": stops[hi], "sel": hi == sel, "pick": lambda: pickStop(hi)})
-            mk("center", cW, "circ", stopColor(stops[lo]), {"stop": stops[lo], "sel": lo == sel, "pick": lambda: pickStop(lo)})
+            def pick_6():
+                return pickStop(hi)
+            mk("rx", xW, "sq", stopColor(stops[hi]), {"stop": stops[hi], "sel": hi == sel, "pick": pick_6})
+            def pick_7():
+                return pickStop(lo)
+            mk("center", cW, "circ", stopColor(stops[lo]), {"stop": stops[lo], "sel": lo == sel, "pick": pick_7})
     # ---------- dragging ----------
     def snap15(dx, dy):
         L = Math.hypot(dx, dy)
@@ -196,8 +231,8 @@ def fn_7i3c():
         e.stopPropagation()
         e.preventDefault()
         if kind == "line" or kind == "rline":
-            const now = Date.now()
-            const dbl = lastLine and now - lastLine.t < 420 and Math.hypot(e.clientX - lastLine.x, e.clientY - lastLine.y) < 6
+            now = Date.now()
+            dbl = lastLine and now - lastLine.t < 420 and Math.hypot(e.clientX - lastLine.x, e.clientY - lastLine.y) < 6
             lastLine = {"t": now, "x": e.clientX, "y": e.clientY}
             if dbl:
                 lastLine = None
@@ -232,11 +267,11 @@ def fn_7i3c():
         H = f.box.h
         if kind == "end1" or kind == "end2":
             const L = drag.line0
-            const fixed = {"x": L.x2, "y": L.y2} if kind == "end1" else {"x": L.x1, "y": L.y1}
-            let p = mf
+            fixed = {"x": L.x2, "y": L.y2} if kind == "end1" else {"x": L.x1, "y": L.y1}
+            p = mf
             if e.shiftKey:
                 # the angle snaps in 15 degree steps (measured on the page, not in the shape's box)
-                const fw = toWorld(f, fixed.x, fixed.y)
+                fw = toWorld(f, fixed.x, fixed.y)
                 const s = snap15(m.x - fw.x, m.y - fw.y)
                 p = toFrac(f, {"x": fw.x + s.x, "y": fw.y + s.y})
             setLine(o, {"x1": p.x, "y1": p.y, "x2": L.x2, "y2": L.y2} if kind == "end1" else {"x1": L.x1, "y1": L.y1, "x2": p.x, "y2": p.y})
@@ -261,10 +296,10 @@ def fn_7i3c():
                 const R = radialOf(o)
                 p1 = toWorld(f, R.cx, R.cy)
                 p2 = toWorld(f, R.cx + R.rx, R.cy)
-            const vx = p2.x - p1.x
-            const vy = p2.y - p1.y
-            const len2 = vx * vx + vy * vy or 1
-            let t = ((m.x - p1.x) * vx + (m.y - p1.y) * vy) / len2
+            vx = p2.x - p1.x
+            vy = p2.y - p1.y
+            len2 = vx * vx + vy * vy or 1
+            t = ((m.x - p1.x) * vx + (m.y - p1.y) * vy) / len2
             t = Math.max(0, Math.min(1, t))
             if e.shiftKey:
                 t = Math.round(t * 10) / 10
@@ -286,8 +321,8 @@ def fn_7i3c():
             setRadial(o, {"cx": R.cx + dx, "cy": R.cy + dy, "rx": R.rx, "ry": R.ry})
         elif kind == "rx" or kind == "ry":
             const R = drag.rad0
-            let rx = R.rx
-            let ry = R.ry
+            rx = R.rx
+            ry = R.ry
             if kind == "rx":
                 rx = Math.max(0.001, Math.abs(mf.x - R.cx))
                 if e.shiftKey:
@@ -316,11 +351,11 @@ def fn_7i3c():
         let p1
         let p2
         if c.o.fillType == "linear":
-            const L = lineOf(c.o)
+            L = lineOf(c.o)
             p1 = toWorld(f, L.x1, L.y1)
             p2 = toWorld(f, L.x2, L.y2)
         else:
-            const R = radialOf(c.o)
+            R = radialOf(c.o)
             p1 = toWorld(f, R.cx, R.cy)
             p2 = toWorld(f, R.cx + R.rx, R.cy)
         m = getMousePos(e)
@@ -342,7 +377,7 @@ def fn_7i3c():
             pass
         render()
     # ---------- the canvas: pick a shape, or draw a new gradient by dragging on it ----------
-    def on_mousedown(e):
+    def on_mousedown_4(e):
         global selectedIndices
         if not active() or e.button != 0 or not svg.contains(e.target):
             return
@@ -362,7 +397,7 @@ def fn_7i3c():
                 except Exception as err:
                     # ignore
                     pass
-            const c = current()
+            c = current()
             if c:
                 createDrag = {"c": c, "f": frameOf(c), "start": getMousePos(e), "made": False}
                 window.addEventListener("mousemove", moveCreate, True)
@@ -375,7 +410,7 @@ def fn_7i3c():
             except Exception as err:
                 # ignore
                 pass
-    window.addEventListener("mousedown", on_mousedown, True)
+    window.addEventListener("mousedown", on_mousedown_4, True)
     def moveCreate(e):
         if not createDrag:
             return
@@ -395,12 +430,12 @@ def fn_7i3c():
                 d.radial = True
         end = m
         if e.shiftKey:
-            const s = snap15(m.x - d.start.x, m.y - d.start.y)
+            s = snap15(m.x - d.start.x, m.y - d.start.y)
             end = {"x": d.start.x + s.x, "y": d.start.y + s.y}
         a = toFrac(d.f, d.start)
         b = toFrac(d.f, end)
         if d.radial:
-            const r = Math.hypot((b.x - a.x) * d.f.box.w, (b.y - a.y) * d.f.box.h)
+            r = Math.hypot((b.x - a.x) * d.f.box.w, (b.y - a.y) * d.f.box.h)
             setRadial(d.c.o, {"cx": a.x, "cy": a.y, "rx": r / d.f.box.w, "ry": r / d.f.box.w * d.f.box.w / d.f.box.h if e.shiftKey else r / d.f.box.h})
         else:
             setLine(d.c.o, {"x1": a.x, "y1": a.y, "x2": b.x, "y2": b.y})
@@ -431,12 +466,12 @@ def fn_7i3c():
             setTool("select")
             return
         if e.key == "Delete" or e.key == "Backspace":
-            const c = current()
+            c = current()
             if not c or c.o.fillType != "linear" and c.o.fillType != "radial":
                 return
             e.stopImmediatePropagation()
             e.preventDefault()
-            const stops = getFillStops(c.o)
+            stops = getFillStops(c.o)
             if stops.length <= 2:
                 try:
                     toast("A gradient needs at least two colors!")
@@ -459,6 +494,7 @@ def fn_7i3c():
         setTool("gradient")
     # choosing the tool (button or key G) tells what to do next
     def hook_late_fn_orig(orig):
+        @function
         def fn_tool(tool):
             r = orig.apply(this, arguments)
             if tool == "gradient" and not current():
@@ -475,6 +511,7 @@ def fn_7i3c():
             return
         window[name] = make(orig)
     def hook_fn_orig(orig):
+        @function
         def fn():
             r = orig.apply(this, arguments)
             try:
@@ -485,11 +522,13 @@ def fn_7i3c():
         return fn
     hook("render", hook_fn_orig)
     def hook_fn_orig_2(orig):
+        @function
         def fn_2():
             r = orig.apply(this, arguments)
             try:
                 setLayerTransform()
             except Exception as err:
+                # ignore
                 pass
             return r
         return fn_2

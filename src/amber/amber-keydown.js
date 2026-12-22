@@ -65,7 +65,7 @@ function fn_mghj() {
   }
   shelf = null;
   function work(html, fn) {
-    let box;
+    let box, r;
     if (!shelf) {
       shelf = document.createElement("div");
       shelf.setAttribute("aria-hidden", "true");
@@ -77,7 +77,7 @@ function fn_mghj() {
     box.innerHTML = html;
     shelf.appendChild(box);
     try {
-      const r = fn(box);
+      r = fn(box);
       return {html: box.innerHTML, r: r};
     } finally {
       box.remove();
@@ -225,7 +225,7 @@ function fn_mghj() {
   }
   document.addEventListener("keydown", on_keydown, true);
   function newLineAfter(span) {
-    let sel, n, br, r;
+    let sel, n, t, r0, br, r;
     sel = window.getSelection();
     if (!sel.rangeCount) {
       return;
@@ -238,9 +238,9 @@ function fn_mghj() {
       n = n.parentNode;
     }
     if ((n && (n.nodeType === 1)) && /^(H[1-6]|DIV|P|UL|OL|BLOCKQUOTE|PRE|TABLE|FIGURE)$/.test(n.tagName)) {
-      const t = document.createTextNode("​");
+      t = document.createTextNode("​");
       span.insertBefore(t, n.nextSibling);
-      const r0 = document.createRange();
+      r0 = document.createRange();
       r0.setStart(t, 1);
       r0.collapse(true);
       sel.removeAllRanges();
@@ -263,6 +263,7 @@ function fn_mghj() {
     sel.addRange(r);
   }
   function formatAway(span) {
+    let r;
     if ((((!span) || (span.contentEditable !== "true")) || (!KD())) || (!prefs.onBlur)) {
       return;
     }
@@ -270,7 +271,7 @@ function fn_mghj() {
       return;
     }
     try {
-      const r = KD().reformat(span);
+      r = KD().reformat(span);
       if (r && r.formatted) {
         span.dispatchEvent(new Event("input", {bubbles: true}));
       }
@@ -349,10 +350,10 @@ function fn_mghj() {
       ta.focus();
     }
     setTimeout(later, 30);
-    function fn_3() {
+    function value_2() {
       return ta.value;
     }
-    src = await OS().dialog((editing ? "Edit as Keydown" : "Keydown Text Box"), box, [{label: "Cancel", value: null}, {label: (editing ? "Update" : "Insert"), primary: true, value: fn_3}]);
+    src = await OS().dialog((editing ? "Edit as Keydown" : "Keydown Text Box"), box, [{label: "Cancel", value: null}, {label: (editing ? "Update" : "Insert"), primary: true, value: value_2}]);
     if ((src == null) || (!String(src).trim())) {
       return;
     }
@@ -372,17 +373,17 @@ function fn_mghj() {
     toast("Keydown text box added!");
   }
   function stylesMenu(anchor) {
-    let kd, os, saved;
+    let kd, os, saved, s;
     kd = KD();
     os = OS();
     if (((!kd) || (!kd.styleCategories)) || (!os)) {
-      function fn_4() {
+      function run_2() {
       }
-      return [{label: "Keydown could not load!", icon: "info", run: fn_4}];
+      return [{label: "Keydown could not load!", icon: "info", run: run_2}];
     }
     saved = null;
     try {
-      const s = window.getSelection();
+      s = window.getSelection();
       if ((s.rangeCount && editingSpan()) && editingSpan().contains(s.anchorNode)) {
         saved = s.getRangeAt(0).cloneRange();
       }
@@ -393,10 +394,10 @@ function fn_mghj() {
     }
     function cats() {
       function map_c(c) {
-        function fn_5() {
+        function run_3() {
           showCat(c);
         }
-        return {label: c.name, hint: (c.styles.length + " styles"), icon: "sparkle", run: fn_5};
+        return {label: c.name, hint: (c.styles.length + " styles"), icon: "sparkle", run: run_3};
       }
       return kd.styleCategories().map(map_c);
     }
@@ -430,13 +431,13 @@ function fn_mghj() {
         items.push({node: b});
       }
       cat.styles.forEach(each_st);
-      function fn_6() {
+      function run_4() {
         function later_2() {
           os.openMenu(anchor, cats(), {cls: "kd-style-menu"});
         }
         setTimeout(later_2, 0);
       }
-      items.push({sep: true}, {label: "← All categories", icon: "chevLeft", run: fn_6});
+      items.push({sep: true}, {label: "← All categories", icon: "chevLeft", run: run_4});
       function later_3() {
         os.openMenu(anchor, items, {cls: "kd-style-menu"});
       }
@@ -473,33 +474,33 @@ function fn_mghj() {
     }
     rootEl.querySelectorAll(".slide-text-content").forEach(each_span);
   }
-  function fn_7() {
+  function fn_3() {
     let orig;
     orig = window.renderActiveSlide;
     if ((typeof orig) === "function") {
-      function fn_8() {
+      function render_active_slide() {
         let r;
         r = orig.apply(this, arguments);
         next(document.getElementById("slide-canvas"));
         return r;
       }
-      window.renderActiveSlide = fn_8;
+      window.renderActiveSlide = render_active_slide;
     }
   }
-  fn_7();
-  function fn_v(v) {
+  fn_3();
+  function on_blur(v) {
     if (v === undefined) {
       return prefs.onBlur;
     }
     prefs.onBlur = !(!v);
     savePrefs();
   }
-  function fn_html(html) {
+  function format_2(html) {
     function work_fn_b(b) {
       return KD().reformat(b);
     }
     return work(html, work_fn_b).html;
   }
-  window.AmberKeydown = {reformat: reformat, unformat: unformat, textBox: textBoxDialog, stylesMenu: stylesMenu, guide: guide, onBlur: fn_v, format: fn_html, next: next};
+  window.AmberKeydown = {reformat: reformat, unformat: unformat, textBox: textBoxDialog, stylesMenu: stylesMenu, guide: guide, onBlur: on_blur, format: format_2, next: next};
 }
 fn_mghj();

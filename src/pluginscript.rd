@@ -7,13 +7,15 @@
 def fn_root_xnri(root):
     use strict
     PS = (root.PluginScript := root.PluginScript or {})
+    @function
     def PSError(msg, line):
         this.message = msg
         this.line = line or 0
         this.ps = True
-    def fn_2():
+    @function
+    def to_string():
         return ("Line " + this.line + ": " if this.line else "") + this.message
-    PSError.prototype.toString = fn_2
+    PSError.prototype.toString = to_string
     # ================= the tokenizer =================
     KEYWORDS = {"def": 1, "return": 1, "if": 1, "elif": 1, "else": 1, "while": 1, "for": 1, "in": 1, "break": 1, "continue": 1, "pass": 1, "and": 1, "or": 1, "not": 1, "is": 1, "lambda": 1, "try": 1, "except": 1, "finally": 1, "raise": 1, "global": 1, "import": 1, "from": 1, "as": 1, "del": 1}
     OPS3 = ["**=", "//=", "..."]
@@ -170,12 +172,12 @@ def fn_root_xnri(root):
     def parse(src):
         toks = tokenize(src)
         p = 0
-        def fn_3():
+        def fn_2():
             return toks[p]
-        def fn_4():
+        def fn_3():
             return toks[(p++)]
-        peek = fn_3
-        next = fn_4
+        peek = fn_2
+        next = fn_3
         def fn_v(v):
             t = toks[p]
             return t.t == "OP" and t.v == v
@@ -209,12 +211,12 @@ def fn_root_xnri(root):
                 return True
             return False
         acceptKw = fn_v_6
-        def fn_5():
+        def fn_4():
             if peek().t == "NEWLINE":
                 p += 1
             elif peek().t != "EOF" and peek().t != "DEDENT":
                 err("Something unexpected is at the end of this line")
-        nl = fn_5
+        nl = fn_4
         def block():
             eatOp(":")
             if peek().t == "NEWLINE":
@@ -712,7 +714,7 @@ def fn_root_xnri(root):
         return out
     # None is a name in Python: treat it like a keyword-free literal
     origTokenize = tokenize
-    def fn_s(s):
+    def tokenize_2(s):
         def map_t(t):
             if t.t == "NAME" and t.v == "None":
                 return {"t": "KW", "v": "None", "line": t.line}
@@ -720,15 +722,15 @@ def fn_root_xnri(root):
                 return {"t": "KW", "v": t.v, "line": t.line}
             return t
         return origTokenize(s).map(map_t)
-    tokenize = fn_s
+    tokenize = tokenize_2
     # ================= the interpreter =================
     BLOCKED = {"constructor": 1, "__proto__": 1, "prototype": 1, "__defineGetter__": 1, "__defineSetter__": 1, "__lookupGetter__": 1, "__lookupSetter__": 1, "hasOwnProperty": 1, "toString": 1, "valueOf": 1, "isPrototypeOf": 1, "propertyIsEnumerable": 1, "toLocaleString": 1}
     def fn_o(o):
         return o is not null and typeof(o) == "object" and not Array.isArray(o) and Object.getPrototypeOf(o) is null
     isDict = fn_o
-    def fn_6():
+    def fn_5():
         return Object.create(None)
-    newDict = fn_6
+    newDict = fn_5
     def fn_v_7(v):
         return "NoneType" if v is null or v == undefined else ("bool" if typeof(v) == "boolean" else (("int" if Number.isInteger(v) else "float") if typeof(v) == "number" else ("str" if typeof(v) == "string" else ("list" if Array.isArray(v) else ("function" if typeof(v) == "function" else ("dict" if isDict(v) else "object"))))))
     typeName = fn_v_7
@@ -827,26 +829,28 @@ def fn_root_xnri(root):
                     return c
             return a.length - b.length
         raise new PSError("I cannot compare " + typeName(a) + " with " + typeName(b), line)
+    @function
     def Scope(parent):
         this.vars = Object.create(None)
         this.parent = parent or None
         this.globals = None
-    def fn_n(n):
+    @function
+    def lookup_2(n):
         cfor var s = this; s; s = s.parent:
             if n in s.vars:
                 return s
         return None
-    Scope.prototype.lookup = fn_n
+    Scope.prototype.lookup = lookup_2
     def run(src, globals, opts):
         opts = opts or {}
-        def fn_7():
+        def fn_6():
             pass
         ast = parse(src)
         steps = 0
         MAX = opts.maxSteps or 4000000
         depth = 0
         MAXD = 150
-        out = opts.print or (fn_7)
+        out = opts.print or (fn_6)
         root0 = new Scope(None)
         B = builtins()
         var name
@@ -872,18 +876,19 @@ def fn_root_xnri(root):
                     return Object.keys(v)
                 raise new PSError(typeName(v) + " is not something you can loop over", line)
             iter = fn_v_9
-            def fn_8():
+            @function
+            def print_2():
                 out(Array.prototype.map.call(arguments, str).join(" "))
                 return None
-            b.print = fn_8
-            def fn_v_10(v):
+            b.print = print_2
+            def len_2(v):
                 if typeof(v) == "string" or Array.isArray(v):
                     return v.length
                 if v and typeof(v) == "object":
                     return Object.keys(v).length
                 raise new PSError("len() needs a string, list or dict")
-            b.len = fn_v_10
-            def fn_a(a, bb, c):
+            b.len = len_2
+            def range_2(a, bb, c):
                 s = 0
                 var e
                 st = 1
@@ -906,12 +911,12 @@ def fn_root_xnri(root):
                     cfor var j = s; j > e; j += st:
                         r.push(j)
                 return r
-            b.range = fn_a
-            def fn_v_11(v):
+            b.range = range_2
+            def str_2(v):
                 return "" if v == undefined else str(v)
-            b.str = fn_v_11
+            b.str = str_2
             b.repr = repr
-            def fn_v_12(v, base):
+            def int_2(v, base):
                 if typeof(v) == "string":
                     var n = parseInt(v.trim(), base or 10)
                     if isNaN(n):
@@ -924,8 +929,8 @@ def fn_root_xnri(root):
                 if typeof(v) != "number":
                     raise new PSError("int() needs a number or a string")
                 return Math.ceil(v) if v < 0 else Math.floor(v)
-            b.int = fn_v_12
-            def fn_v_13(v):
+            b.int = int_2
+            def float_2(v):
                 if typeof(v) == "string":
                     var n = parseFloat(v.trim())
                     if isNaN(n):
@@ -934,15 +939,15 @@ def fn_root_xnri(root):
                 if v == undefined:
                     return 0
                 return +v
-            b.float = fn_v_13
-            def fn_v_14(v):
+            b.float = float_2
+            def bool_2(v):
                 return truthy(v)
-            b.bool = fn_v_14
-            def fn_v_15(v):
+            b.bool = bool_2
+            def list_2(v):
                 return [] if v == undefined else iter(v).slice()
-            b.list = fn_v_15
+            b.list = list_2
             b.tuple = b.list
-            def fn_v_16(v):
+            def dict_2(v):
                 d = newDict()
                 if v:
                     if Array.isArray(v):
@@ -954,16 +959,17 @@ def fn_root_xnri(root):
                             d[k] = v[k]
                         Object.keys(v).forEach(each_k)
                 return d
-            b.dict = fn_v_16
-            def fn_v_17(v, s):
+            b.dict = dict_2
+            def sum_2(v, s):
                 t = 0 if s == undefined else s
                 def each_x(x):
                     t += x
                 iter(v).forEach(each_x)
                 return t
-            b.sum = fn_v_17
+            b.sum = sum_2
             def fn_name(name, sign):
-                def fn_9():
+                @function
+                def fn_7():
                     a = arguments
                     list = iter(a[0]) if a.length == 1 else Array.prototype.slice.call(a)
                     kw = None
@@ -980,30 +986,31 @@ def fn_root_xnri(root):
                             best = list[i]
                             bk = k
                     return best
-                return fn_9
+                return fn_7
             pick = fn_name
             b.min = pick("min", -1)
             b.max = pick("max", 1)
             b.abs = Math.abs
-            def fn_v_18(v, nd):
+            def round_2(v, nd):
                 if not nd:
                     return Math.round(v)
                 f = Math.pow(10, nd)
                 return Math.round(v * f) / f
-            b.round = fn_v_18
-            def fn_v_19(v, kw):
+            b.round = round_2
+            def sorted_2(v, kw):
                 l = iter(v).slice()
                 return sortList(l, kw)
-            b.sorted = fn_v_19
-            def fn_v_20(v):
+            b.sorted = sorted_2
+            def reversed_2(v):
                 return iter(v).slice().reverse()
-            b.reversed = fn_v_20
-            def fn_v_21(v, s):
+            b.reversed = reversed_2
+            def enumerate_2(v, s):
                 def map_x(x, i):
                     return [i + (s or 0), x]
                 return iter(v).map(map_x)
-            b.enumerate = fn_v_21
-            def fn_10():
+            b.enumerate = enumerate_2
+            @function
+            def zip_2():
                 def call_fn_x(x):
                     return iter(x)
                 def map_l(l):
@@ -1016,45 +1023,45 @@ def fn_root_xnri(root):
                         return l[i]
                     r.push(ls.map(map_l_2))
                 return r
-            b.zip = fn_10
-            def fn_f(f, v):
+            b.zip = zip_2
+            def map_2(f, v):
                 def map_x_2(x):
                     return f(x)
                 return iter(v).map(map_x_2)
-            b.map = fn_f
-            def fn_f_2(f, v):
+            b.map = map_2
+            def filter_2(f, v):
                 def keep_x(x):
                     return truthy(f(x)) if f else truthy(x)
                 return iter(v).filter(keep_x)
-            b.filter = fn_f_2
-            def fn_v_22(v):
+            b.filter = filter_2
+            def any_2(v):
                 return iter(v).some(truthy)
-            b.any = fn_v_22
-            def fn_v_23(v):
+            b.any = any_2
+            def all_2(v):
                 return iter(v).every(truthy)
-            b.all = fn_v_23
+            b.all = all_2
             b.type = typeName
-            def fn_n_2(n):
+            def chr_2(n):
                 return String.fromCharCode(n)
-            b.chr = fn_n_2
-            def fn_s_2(s):
+            b.chr = chr_2
+            def ord_2(s):
                 return String(s).charCodeAt(0)
-            b.ord = fn_s_2
-            def fn_v_24(v, t):
+            b.ord = ord_2
+            def isinstance_2(v, t):
                 tn = typeName(v)
                 def map_x_3(x):
                     return x and x.psName
                 names = (t if Array.isArray(t) else [t]).map(map_x_3)
                 return names.indexOf(tn) >= 0 or tn == "int" and names.indexOf("float") >= 0
-            b.isinstance = fn_v_24
+            b.isinstance = isinstance_2
             def each_n(n):
                 b[n].psName = n
             ["str", "int", "float", "bool", "list", "dict"].forEach(each_n)
-            def fn_m_2(m):
+            def exception(m):
                 e = newDict()
                 e.message = "" if m == undefined else str(m)
                 return e
-            b.Exception = fn_m_2
+            b.Exception = exception
             b.sqrt = Math.sqrt
             b.sin = Math.sin
             b.cos = Math.cos
@@ -1065,35 +1072,35 @@ def fn_root_xnri(root):
             b.pow = Math.pow
             b.log = Math.log
             b.exp = Math.exp
-            def fn_d(d):
+            def radians_2(d):
                 return d * Math.PI / 180
-            b.radians = fn_d
-            def fn_r(r):
+            b.radians = radians_2
+            def degrees_2(r):
                 return r * 180 / Math.PI
-            b.degrees = fn_r
+            b.degrees = degrees_2
             b.pi = Math.PI
             b.e = Math.E
             b.random = Math.random
-            def fn_a_2(a, c):
+            def randint_2(a, c):
                 return a + Math.floor(Math.random() * (c - a + 1))
-            b.randint = fn_a_2
-            def fn_a_3(a, c):
+            b.randint = randint_2
+            def uniform_2(a, c):
                 return a + Math.random() * (c - a)
-            b.uniform = fn_a_3
-            def fn_l(l):
+            b.uniform = uniform_2
+            def choice_2(l):
                 return l[Math.floor(Math.random() * l.length)]
-            b.choice = fn_l
-            def fn_l_2(l):
+            b.choice = choice_2
+            def shuffle_2(l):
                 cfor var i = l.length - 1; i > 0; i -= 1:
                     var j = Math.floor(Math.random() * (i + 1))
                     var t = l[i]
                     l[i] = l[j]
                     l[j] = t
                 return l
-            b.shuffle = fn_l_2
-            def fn_v_25(v, lo, hi):
+            b.shuffle = shuffle_2
+            def clamp_2(v, lo, hi):
                 return Math.max(lo, Math.min(hi, v))
-            b.clamp = fn_v_25
+            b.clamp = clamp_2
             return b
         def sortList(l, kw):
             key = kw.key if kw and kw.key else None
@@ -1108,17 +1115,17 @@ def fn_root_xnri(root):
             cfor var i = 0; i < l.length; i += 1:
                 l[i] = dec[i].v
             return l
-        def fn_s_3(s):
+        def upper_2(s):
             return s.toUpperCase()
-        def fn_s_4(s):
+        def lower_2(s):
             return s.toLowerCase()
-        def fn_s_5(s, c):
-            return s.replace(new RegExp("^[" + esc(c) + "]+|[" + esc(c) + "]+$", "g"), "") if c else s.trim()
-        def fn_s_6(s):
+        def strip_2(s, c):
+            return s.replace(RegExp("^[" + esc(c) + "]+|[" + esc(c) + "]+$", "g"), "") if c else s.trim()
+        def lstrip_2(s):
             return s.replace(regex(r"^\s+", ""), "")
-        def fn_s_7(s):
+        def rstrip_2(s):
             return s.replace(regex(r"\s+$", ""), "")
-        def fn_s_8(s, sep, mx):
+        def split_2(s, sep, mx):
             if sep == undefined or sep is null:
                 def keep_x_2(x):
                     return x != ""
@@ -1127,74 +1134,75 @@ def fn_root_xnri(root):
             if mx >= 0 and parts.length > mx + 1:
                 parts = parts.slice(0, mx).concat([parts.slice(mx).join(sep)])
             return parts
-        def fn_s_9(s, l):
+        def join_2(s, l):
             def map_x_4(x):
                 if typeof(x) != "string":
                     raise new PSError("join() needs strings (use str() first)")
                 return x
             return l.map(map_x_4).join(s)
-        def fn_s_10(s, a, b):
+        def replace_2(s, a, b):
             return s.split(a).join(b)
-        def fn_s_11(s, p):
+        def startswith_2(s, p):
             def any_x(x):
                 return s.startsWith(x)
             return p.some(any_x) if Array.isArray(p) else s.startsWith(p)
-        def fn_s_12(s, p):
+        def endswith_2(s, p):
             def any_x_2(x):
                 return s.endsWith(x)
             return p.some(any_x_2) if Array.isArray(p) else s.endsWith(p)
-        def fn_s_13(s, x, st):
+        def find_2(s, x, st):
             return s.indexOf(x, st or 0)
-        def fn_s_14(s, x):
+        def index_2(s, x):
             i = s.indexOf(x)
             if i < 0:
                 raise new PSError("That text was not found")
             return i
-        def fn_s_15(s, x):
+        def count_2(s, x):
             return s.length + 1 if x == "" else s.split(x).length - 1
-        def fn_s_16(s):
+        def title_2(s):
             def replace_w(w):
                 return w[0].toUpperCase() + w.slice(1).toLowerCase()
             return s.replace(regex(r"\w\S*", "g"), replace_w)
-        def fn_s_17(s):
+        def capitalize_2(s):
             return s[0].toUpperCase() + s.slice(1).toLowerCase() if s else s
-        def fn_s_18(s):
+        def swapcase_2(s):
             def map_c(c):
                 return c.toLowerCase() if c == c.toUpperCase() else c.toUpperCase()
             return Array.from(s).map(map_c).join("")
-        def fn_s_19(s):
+        def isdigit_2(s):
             return regex(r"^\d+$", "").test(s)
-        def fn_s_20(s):
+        def isalpha_2(s):
             return regex(r"^[A-Za-zÀ-￿]+$", "").test(s)
-        def fn_s_21(s):
+        def isalnum_2(s):
             return regex(r"^[A-Za-z0-9À-￿]+$", "").test(s)
-        def fn_s_22(s):
+        def isspace_2(s):
             return regex(r"^\s+$", "").test(s)
-        def fn_s_23(s):
+        def isupper_2(s):
             return s != s.toLowerCase() and s == s.toUpperCase()
-        def fn_s_24(s):
+        def islower_2(s):
             return s != s.toUpperCase() and s == s.toLowerCase()
-        def fn_s_25(s):
+        def splitlines_2(s):
             return s.split(regex(r"\r?\n", ""))
-        def fn_s_26(s, n):
+        def zfill_2(s, n):
             while s.length < n:
                 s = "0" + s
             return s
-        def fn_s_27(s, n, c):
+        def ljust_2(s, n, c):
             while s.length < n:
                 s += c or " "
             return s
-        def fn_s_28(s, n, c):
+        def rjust_2(s, n, c):
             while s.length < n:
                 s = (c or " ") + s
             return s
-        def fn_s_29(s, n, c):
+        def center_2(s, n, c):
             l = True
             while s.length < n:
                 s = s + (c or " ") if l else (c or " ") + s
                 l = not l
             return s
-        def fn_s_30(s):
+        @function
+        def format_2(s):
             a = Array.prototype.slice.call(arguments, 1)
             kw = a.pop() if a.length and a[a.length - 1] and typeof(a[a.length - 1]) == "object" and not Array.isArray(a[a.length - 1]) else {}
             i = 0
@@ -1202,71 +1210,71 @@ def fn_root_xnri(root):
                 v = a[(i++)] if k == "" else (a[+k] if regex(r"^\d+$", "").test(k) else kw[k])
                 return str(v)
             return s.replace(regex(r"\{([^{}]*)\}", "g"), replace_m)
-        def fn_s_31(s, p):
+        def removeprefix_2(s, p):
             return s.slice(p.length) if s.startsWith(p) else s
-        def fn_s_32(s, p):
+        def removesuffix_2(s, p):
             return s.slice(0, -p.length) if p and s.endsWith(p) else s
-        STR = {"upper": fn_s_3, "lower": fn_s_4, "strip": fn_s_5, "lstrip": fn_s_6, "rstrip": fn_s_7, "split": fn_s_8, "join": fn_s_9, "replace": fn_s_10, "startswith": fn_s_11, "endswith": fn_s_12, "find": fn_s_13, "index": fn_s_14, "count": fn_s_15, "title": fn_s_16, "capitalize": fn_s_17, "swapcase": fn_s_18, "isdigit": fn_s_19, "isalpha": fn_s_20, "isalnum": fn_s_21, "isspace": fn_s_22, "isupper": fn_s_23, "islower": fn_s_24, "splitlines": fn_s_25, "zfill": fn_s_26, "ljust": fn_s_27, "rjust": fn_s_28, "center": fn_s_29, "format": fn_s_30, "removeprefix": fn_s_31, "removesuffix": fn_s_32}
-        def fn_l_3(l, v):
+        STR = {"upper": upper_2, "lower": lower_2, "strip": strip_2, "lstrip": lstrip_2, "rstrip": rstrip_2, "split": split_2, "join": join_2, "replace": replace_2, "startswith": startswith_2, "endswith": endswith_2, "find": find_2, "index": index_2, "count": count_2, "title": title_2, "capitalize": capitalize_2, "swapcase": swapcase_2, "isdigit": isdigit_2, "isalpha": isalpha_2, "isalnum": isalnum_2, "isspace": isspace_2, "isupper": isupper_2, "islower": islower_2, "splitlines": splitlines_2, "zfill": zfill_2, "ljust": ljust_2, "rjust": rjust_2, "center": center_2, "format": format_2, "removeprefix": removeprefix_2, "removesuffix": removesuffix_2}
+        def append_2(l, v):
             l.push(v)
             return None
-        def fn_l_4(l, v):
+        def extend_2(l, v):
             def each_x_2(x):
                 l.push(x)
             v.forEach(each_x_2)
             return None
-        def fn_l_5(l, i, v):
+        def insert_2(l, i, v):
             l.splice(i, 0, v)
             return None
-        def fn_l_6(l, i):
+        def pop_2(l, i):
             if not l.length:
                 raise new PSError("pop from an empty list")
             return l.pop() if i == undefined else l.splice(l.length + i if i < 0 else i, 1)[0]
-        def fn_l_7(l, v):
+        def remove_2(l, v):
             cfor var i = 0; i < l.length; i += 1:
                 if eq(l[i], v):
                     l.splice(i, 1)
                     return None
             raise new PSError("That value is not in the list")
-        def fn_l_8(l, v):
+        def index_3(l, v):
             cfor var i = 0; i < l.length; i += 1:
                 if eq(l[i], v):
                     return i
             raise new PSError("That value is not in the list")
-        def fn_l_9(l, v):
+        def count_3(l, v):
             def keep_x_3(x):
                 return eq(x, v)
             return l.filter(keep_x_3).length
-        def fn_l_10(l, kw):
+        def sort_2(l, kw):
             sortList(l, kw)
             return None
-        def fn_l_11(l):
+        def reverse_2(l):
             l.reverse()
             return None
-        def fn_l_12(l):
+        def copy_2(l):
             return l.slice()
-        def fn_l_13(l):
+        def clear_2(l):
             l.length = 0
             return None
-        LIST = {"append": fn_l_3, "extend": fn_l_4, "insert": fn_l_5, "pop": fn_l_6, "remove": fn_l_7, "index": fn_l_8, "count": fn_l_9, "sort": fn_l_10, "reverse": fn_l_11, "copy": fn_l_12, "clear": fn_l_13}
-        def fn_d_2(d, k, dflt):
+        LIST = {"append": append_2, "extend": extend_2, "insert": insert_2, "pop": pop_2, "remove": remove_2, "index": index_3, "count": count_3, "sort": sort_2, "reverse": reverse_2, "copy": copy_2, "clear": clear_2}
+        def get_2(d, k, dflt):
             return d[k] if k in d else (None if dflt == undefined else dflt)
-        def fn_d_3(d):
+        def keys_2(d):
             return Object.keys(d)
-        def fn_d_4(d):
+        def values_2(d):
             def map_k_2(k):
                 return d[k]
             return Object.keys(d).map(map_k_2)
-        def fn_d_5(d):
+        def items_2(d):
             def map_k_3(k):
                 return [k, d[k]]
             return Object.keys(d).map(map_k_3)
-        def fn_d_6(d, o):
+        def update_2(d, o):
             def each_k_2(k):
                 d[k] = o[k]
             Object.keys(o).forEach(each_k_2)
             return None
-        def fn_d_7(d, k, dflt):
+        def pop_3(d, k, dflt):
             if k in d:
                 var v = d[k]
                 del d[k]
@@ -1274,22 +1282,22 @@ def fn_root_xnri(root):
             if dflt != undefined:
                 return dflt
             raise new PSError("Key " + repr(k) + " is not in the dict")
-        def fn_d_8(d, k, v):
+        def setdefault_2(d, k, v):
             if not k in d:
                 d[k] = None if v == undefined else v
             return d[k]
-        def fn_d_9(d):
+        def copy_3(d):
             n = newDict()
             def each_k_3(k):
                 n[k] = d[k]
             Object.keys(d).forEach(each_k_3)
             return n
-        def fn_d_10(d):
+        def clear_3(d):
             def each_k_4(k):
                 del d[k]
             Object.keys(d).forEach(each_k_4)
             return None
-        DICT = {"get": fn_d_2, "keys": fn_d_3, "values": fn_d_4, "items": fn_d_5, "update": fn_d_6, "pop": fn_d_7, "setdefault": fn_d_8, "copy": fn_d_9, "clear": fn_d_10}
+        DICT = {"get": get_2, "keys": keys_2, "values": values_2, "items": items_2, "update": update_2, "pop": pop_3, "setdefault": setdefault_2, "copy": copy_3, "clear": clear_3}
         def esc(s):
             return String(s).replace(regex(r"[\\\]\[^-]", "g"), "\\$&")
         # a method call on a built-in value: the value goes first
@@ -1298,17 +1306,20 @@ def fn_root_xnri(root):
         own = fn_t_2
         def method(o, n, line):
             if typeof(o) == "string" and own(STR, n):
-                def fn_11():
+                @function
+                def fn_8():
                     return STR[n].apply(None, [o].concat(Array.prototype.slice.call(arguments)))
-                return fn_11
+                return fn_8
             if Array.isArray(o) and own(LIST, n):
-                def fn_12():
+                @function
+                def fn_9():
                     return LIST[n].apply(None, [o].concat(Array.prototype.slice.call(arguments)))
-                return fn_12
+                return fn_9
             if isDict(o) and own(DICT, n):
-                def fn_13():
+                @function
+                def fn_10():
                     return DICT[n].apply(None, [o].concat(Array.prototype.slice.call(arguments)))
-                return fn_13
+                return fn_10
             return undefined
         def getAttr(o, n, line):
             if o is null or o == undefined:
@@ -1496,7 +1507,8 @@ def fn_root_xnri(root):
                 s = s.parent
             return s
         def makeFn(node, scope, name):
-            def fn_14():
+            @function
+            def fn_11():
                 if depth == 0:
                     steps = 0
                 # a command run later gets a fresh allowance of steps
@@ -1506,7 +1518,7 @@ def fn_root_xnri(root):
                     kw = fn.__kw
                     fn.__kw = None
                 return callPS(node, scope, args, kw, name)
-            fn = fn_14
+            fn = fn_11
             fn.psName = name
             fn.psNode = node
             fn.psScope = scope
@@ -1571,7 +1583,7 @@ def fn_root_xnri(root):
                     if not e.line:
                         e.line = line
                     raise e
-                if e instanceof RangeError:
+                if isinstance(e, RangeError):
                     raise new PSError("That went too deep", line)
                 raise new PSError(String(e.message), line) if e and e.message != undefined else e
             return None if res == undefined else res
@@ -1857,11 +1869,11 @@ def fn_root_xnri(root):
                                     raise e
                                 var h0 = n.hs[0]
                                 if h0.name:
-                                    def fn_15():
+                                    def fn_12():
                                         d = newDict()
                                         d.message = e.message
                                         return d
-                                    scope.vars[h0.name] = fn_15()
+                                    scope.vars[h0.name] = fn_12()
                                 res = execBlock(h0.b, scope)
                             if finished and n.els and not res:
                                 res = execBlock(n.els, scope)
@@ -1877,23 +1889,23 @@ def fn_root_xnri(root):
         top = execBlock(ast, root0)
         # a running script can be given more code later (exec) or asked for the value of an expression (evalExpr); pieces of code are only read once
         cache = Object.create(None)
-        def fn_fn(fn, args):
+        def call_2(fn, args):
             return callValue(fn, args or [], None, 0)
-        def fn_n_3(n):
+        def declare_2(n):
             AG[n] = True
-        def fn_code(code):
+        def exec_2(code):
             a = cache["x" + code] or (cache["x" + code] := parse(code))
             steps = 0
             depth = 0
             return execBlock(a, root0)
-        def fn_code_2(code):
+        def eval_expr(code):
             a = cache["e" + code] or (cache["e" + code] := parse("__r__ = (" + code + ")"))
             steps = 0
             depth = 0
             execBlock(a, root0)
             v = root0.vars.__r__
             return None if v == undefined else v
-        return {"scope": root0, "call": fn_fn, "declare": fn_n_3, "exec": fn_code, "evalExpr": fn_code_2}
+        return {"scope": root0, "call": call_2, "declare": declare_2, "exec": exec_2, "evalExpr": eval_expr}
     PS.PSError = PSError
     PS.isDict = isDict
     PS.newDict = newDict
@@ -1901,7 +1913,7 @@ def fn_root_xnri(root):
     PS.run = run
     PS.repr = repr
     # does this source look like PluginScript (and not JavaScript)?
-    def fn_code_3(code):
+    def looks_like(code):
         code = String(code or "")
         if regex(r"^\s*#\s*(language|lang)\s*[:=]\s*pluginscript", "im").test(code):
             return True
@@ -1910,5 +1922,5 @@ def fn_root_xnri(root):
         if regex(r"\bapi\.", "").test(code) or regex(r"\bfunction\s*\(|=>|;\s*$", "m").test(code) and not regex(r"^\s*#", "m").test(code):
             return False
         return regex(r"^\s*#", "m").test(code) or regex(r"^\s*(helping |def |@command|command\(|on\(|for \w+ in |if .*:\s*$)", "m").test(code)
-    PS.looksLike = fn_code_3
+    PS.looksLike = looks_like
 fn_root_xnri(window if typeof(window) != "undefined" else globalThis)

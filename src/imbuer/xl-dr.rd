@@ -8,9 +8,10 @@ def fn_cm40():
     use strict
     X = (window.ImbuerXL := window.ImbuerXL or {})
     FE = window.FormulaEngine
-    L = lambda i: FE.indexToCol(i)
+    def L(i):
+        return FE.indexToCol(i)
     # ---------- the range ----------
-    def fn_s(s):
+    def dr_2(s):
         s = s or sh()
         if not s.dr:
             return None
@@ -28,19 +29,23 @@ def fn_cm40():
         for k in Object.keys(s.data):
             if s.data[k] == "":
                 continue
-            const p = rcOf(k)
+            p = rcOf(k)
             if p.c >= c0 and p.c <= c1 and p.r > last and (not s.dr.f or p.r < s.dr.f):
                 last = p.r
         return {"h": h, "f": s.dr.f or 0, "c0": c0, "c1": c1, "last": last, "first": h + 1}
-    X.dr = fn_s
-    colRef = lambda d, c: L(c) + d.first + ":" + L(c) + d.last
+    X.dr = dr_2
+    def colRef(d, c):
+        return L(c) + d.first + ":" + L(c) + d.last
     def drTranslate(f, s, sheets):
         if typeof(f) != "string" or f[0] != "=" or not regex(r"header|footer|last|\bdr\b", "i").test(f):
             return f
         def map_part(part, i):
             if i % 2:
                 return part
-            find = lambda nm: book.sheets.find(lambda x: x.name.toLowerCase() == nm.toLowerCase())
+            def find(nm):
+                def find_x(x):
+                    return x.name.toLowerCase() == nm.toLowerCase()
+                return book.sheets.find(find_x)
             def colOf(t, key):
                 # dr.3, dr.C or a column alias
                 const d = X.dr(t)
@@ -68,12 +73,15 @@ def fn_cm40():
                 return "#REF!" if c == None else pre + colRef(d, c)
             part = part.replace(regex(r"(?:\b([A-Za-z_][A-Za-z0-9_]*)\.)?\bdr(?:\.([A-Za-z0-9_]+))?(?![\w(])", "g"), replace_m)
             if s.dr:
-                const d = X.dr(s)
-                part = part.replace(regex(r"\b(header|footer|last)\b(?!\s*\()", "gi"), lambda m, w: String(d.h if w.toLowerCase() == "header" else (d.f or "#REF!" if w.toLowerCase() == "footer" else d.last)))
+                d = X.dr(s)
+                def replace_m_2(m, w):
+                    return String(d.h if w.toLowerCase() == "header" else (d.f or "#REF!" if w.toLowerCase() == "footer" else d.last))
+                part = part.replace(regex(r"\b(header|footer|last)\b(?!\s*\()", "gi"), replace_m_2)
             return part
         return f.split(regex(r'("(?:[^"]|"")*")', "")).map(map_part).join("")
     orig = FE.evaluateWorkbook
-    def fn_sheets(sheets):
+    @function
+    def evaluate_workbook(sheets):
         def map_s(s, si):
             real = book.sheets[si]
             if not real:
@@ -81,9 +89,9 @@ def fn_cm40():
             data = s.data
             ch = False
             for id in Object.keys(s.data):
-                const v = s.data[id]
+                v = s.data[id]
                 if typeof(v) == "string" and v[0] == "=" and regex(r"header|footer|last|\bdr\b", "i").test(v):
-                    const t = drTranslate(v, real)
+                    t = drTranslate(v, real)
                     if t != v:
                         if not ch:
                             data = Object.assign({}, s.data)
@@ -92,9 +100,9 @@ def fn_cm40():
             return Object.assign({}, s, {"data": data}) if ch else s
         fixed = sheets.map(map_s)
         return orig.call(this, fixed)
-    FE.evaluateWorkbook = fn_sheets
+    FE.evaluateWorkbook = evaluate_workbook
     # ---------- setting it up ----------
-    async def fn():
+    async def dr_dialog():
         s = sh()
         cur = s.dr or {"h": sel.act.r, "f": 0, "cols": {}, "table": True}
         d = X.dr(s) if s.dr else None
@@ -102,7 +110,9 @@ def fn_cm40():
         rows = ""
         cfor let c = 0; c <= ncols; c += 1:
             const k = (cur.cols or {})[c] or {}
-            rows += ("<tr><td>" + String(L(c)) + "</td><td><input class=\"dlg-input\" data-a=\"" + String(c) + "\" value=\"" + String(escapeHtml(k.name or "")) + "\" placeholder=\"name\"></td><td><select data-t=\"" + String(c) + "\">" + String(["", "text", "number", "date", "yes/no"].map(lambda t: ("<option value=\"" + String(t) + "\"" + String(" selected" if t == (k.type or "") else "") + ">" + String(t or "any") + "</option>")).join("")) + "</select></td></tr>")
+            def map_t(t):
+                return ("<option value=\"" + String(t) + "\"" + String(" selected" if t == (k.type or "") else "") + ">" + String(t or "any") + "</option>")
+            rows += ("<tr><td>" + String(L(c)) + "</td><td><input class=\"dlg-input\" data-a=\"" + String(c) + "\" value=\"" + String(escapeHtml(k.name or "")) + "\" placeholder=\"name\"></td><td><select data-t=\"" + String(c) + "\">" + String(["", "text", "number", "date", "yes/no"].map(map_t).join("")) + "</select></td></tr>")
         r = await openDialog({"title": "Data Range", "width": 460, "body": ("<label class=\"dlg-field\"><span>Header row</span><input class=\"dlg-input\" id=\"dr-h\" value=\"" + String(cur.h) + "\"></label><label class=\"dlg-field\"><span>Footer row (optional, 0 for none)</span><input class=\"dlg-input\" id=\"dr-f\" value=\"" + String(cur.f or 0) + "\"></label><label class=\"dlg-field\"><span><input type=\"checkbox\" id=\"dr-t\"" + String(" checked" if cur.table != False else "") + "> Table look for the header</span></label><p class=\"dlg-hint\">Give columns a name so you can write <b>dr.price</b> or <b>sheet.dr.price</b>. In formulas, <b>header</b>, <b>footer</b> and <b>last</b> are row numbers.</p><table class=\"dr-cols\">" + String(rows) + "</table><label class=\"dlg-field\"><span><input type=\"checkbox\" id=\"dr-off\"> Remove the data range from this sheet</span></label>"), "buttons": [{"label": "Save", "value": "ok", "primary": True}, {"label": "Cancel", "value": None}]})
         if r.value != "ok":
             return
@@ -120,17 +130,17 @@ def fn_cm40():
             el.querySelectorAll("[data-a]").forEach(each_i)
             s.dr = {"h": Math.max(1, +el.querySelector("#dr-h").value | 0), "f": Math.max(0, +el.querySelector("#dr-f").value | 0), "cols": cols, "table": el.querySelector("#dr-t").checked}
             if s.dr.table:
-                const dd = X.dr(s)
+                dd = X.dr(s)
                 cfor let c = dd.c0; c <= dd.c1; c += 1:
-                    const id = L(c) + s.dr.h
+                    id = L(c) + s.dr.h
                     s.styles[id] = Object.assign({}, s.styles[id], {"bold": True, "bg": "#e0f2fe"})
         change(change_fn, {"rebuild": True})
         toast("Data range saved!" if s.dr else "Data range removed!")
         X.paint()
-    X.drDialog = fn
+    X.drDialog = dr_dialog
     # ---------- header arrows ----------
     layer = None
-    def fn_2():
+    def paint_2():
         if layer:
             layer.remove()
         layer = None
@@ -153,19 +163,29 @@ def fn_cm40():
             b.textContent = "▾"
             b.title = "Column menu"
             b.style.cssText = f"left:{rc.x + rc.w - 18}px;top:{rc.y + 2}px"
-            b.addEventListener("mousedown", lambda e: e.stopPropagation())
+            def on_mousedown(e):
+                return e.stopPropagation()
+            b.addEventListener("mousedown", on_mousedown)
             def on_click(e):
                 e.stopPropagation()
                 X.headMenu(c, b)
             b.addEventListener("click", on_click)
             layer.appendChild(b)
         host.appendChild(layer)
-    X.paint = fn_2
-    def fn_c(c, anchor):
+    X.paint = paint_2
+    def head_menu(c, anchor):
         s = sh()
         d = X.dr(s)
         k = (s.dr.cols or {})[c] or {}
-        async def fn_3():
+        def run_2():
+            return X.sortView(c, 1)
+        def run_3():
+            return X.sortView(c, -1)
+        def run_4():
+            return X.filterCol(c)
+        def run_5():
+            return X.showAll()
+        async def run_6():
             v = await promptDialog("Column name", "Name for column " + L(c), k.name or "")
             if v is null:
                 return
@@ -173,7 +193,7 @@ def fn_cm40():
                 s.dr.cols = s.dr.cols or {}
                 s.dr.cols[c] = Object.assign({}, s.dr.cols[c], {"name": v.trim().replace(regex(r"\s+", "g"), "_")})
             change(change_fn_2)
-        async def fn_4():
+        async def run_7():
             v = await promptDialog("Data type", "text, number, date or yes/no (empty for any)", k.type or "")
             if v is null:
                 return
@@ -181,9 +201,11 @@ def fn_cm40():
                 s.dr.cols = s.dr.cols or {}
                 s.dr.cols[c] = Object.assign({}, s.dr.cols[c], {"type": v.trim().toLowerCase()})
             change(change_fn_3)
-        items = [{"header": (k.name or L(c)) + (" · " + k.type if k.type else "")}, {"label": "Sort A to Z (view)", "icon": "sortAsc", "run": lambda: X.sortView(c, 1)}, {"label": "Sort Z to A (view)", "icon": "sortDesc", "run": lambda: X.sortView(c, -1)}, {"label": "Filter…", "icon": "funnel", "run": lambda: X.filterCol(c)}, {"label": "Show all rows", "icon": "eye", "run": lambda: X.showAll()}, {"sep": True}, {"label": "Rename column (alias)…", "icon": "pencil", "run": fn_3}, {"label": "Data type…", "icon": "table", "run": fn_4}, {"label": "Form view…", "icon": "table", "run": lambda: X.form()}]
+        def run_8():
+            return X.form()
+        items = [{"header": (k.name or L(c)) + (" · " + k.type if k.type else "")}, {"label": "Sort A to Z (view)", "icon": "sortAsc", "run": run_2}, {"label": "Sort Z to A (view)", "icon": "sortDesc", "run": run_3}, {"label": "Filter…", "icon": "funnel", "run": run_4}, {"label": "Show all rows", "icon": "eye", "run": run_5}, {"sep": True}, {"label": "Rename column (alias)…", "icon": "pencil", "run": run_6}, {"label": "Data type…", "icon": "table", "run": run_7}, {"label": "Form view…", "icon": "table", "run": run_8}]
         openMenu(anchor, items, {})
-    X.headMenu = fn_c
+    X.headMenu = head_menu
     def rowsOf(s, d):
         a = []
         cfor let r = d.first; r <= d.last; r += 1:
@@ -197,7 +219,7 @@ def fn_cm40():
         return String(a).localeCompare(String(b), undefined, {"numeric": True})
     # sorting is a view first: the old order is kept so you can go back, or press "Make permanent"
     pending = None
-    def fn_c_2(c, dir):
+    def sort_view(c, dir):
         s = sh()
         d = X.dr(s)
         rs = rowsOf(s, d)
@@ -206,23 +228,27 @@ def fn_cm40():
         def map_r(r):
             o = {}
             cfor let cc = d.c0; cc <= d.c1; cc += 1:
-                const id = L(cc) + r
+                id = L(cc) + r
                 o[cc] = {"v": s.data[id], "st": s.styles[id]}
             return o
         snap = rs.map(map_r)
         if not pending or pending.sheet != s.id:
             pending = {"sheet": s.id, "before": snap, "d": d}
+        def map_2(_, i):
+            return i
         def map_r_2(r):
             v = s.data[L(c) + r]
             return "" if v == undefined else (calc.values[book.active][L(c) + r] if calc and calc.values[book.active] and calc.values[book.active][L(c) + r] != undefined else v)
-        idx = rs.map(lambda _, i: i)
+        idx = rs.map(map_2)
         vals = rs.map(map_r_2)
-        idx.sort(lambda a, b: dir * cmpVals(vals[a], vals[b]) or a - b)
+        def compare_a(a, b):
+            return dir * cmpVals(vals[a], vals[b]) or a - b
+        idx.sort(compare_a)
         def change_fn_4():
             def each_r(r, i):
                 cfor let cc = d.c0; cc <= d.c1; cc += 1:
-                    const id = L(cc) + r
-                    const src = snap[idx[i]][cc]
+                    id = L(cc) + r
+                    src = snap[idx[i]][cc]
                     if src.v == undefined:
                         del s.data[id]
                     else:
@@ -234,7 +260,7 @@ def fn_cm40():
             rs.forEach(each_r)
         change(change_fn_4, {"rebuild": True})
         showBar()
-    X.sortView = fn_c_2
+    X.sortView = sort_view
     def showBar():
         bar = document.getElementById("dr-bar")
         if bar:
@@ -249,13 +275,13 @@ def fn_cm40():
             if not a:
                 return
             if a == "undo":
-                const s = sh()
-                const p = pending
+                s = sh()
+                p = pending
                 def change_fn_5():
                     cfor let i = 0; i < p.before.length; i += 1:
                         cfor let cc = p.d.c0; cc <= p.d.c1; cc += 1:
-                            const id = L(cc) + (p.d.first + i)
-                            const src = p.before[i][cc]
+                            id = L(cc) + (p.d.first + i)
+                            src = p.before[i][cc]
                             if src.v == undefined:
                                 del s.data[id]
                             else:
@@ -271,7 +297,7 @@ def fn_cm40():
                 toast("The new order is permanent!")
         bar.addEventListener("click", on_click_2)
         document.body.appendChild(bar)
-    async def fn_c_3(c):
+    async def filter_col(c):
         s = sh()
         d = X.dr(s)
         v = await promptDialog("Filter", "Show only rows where " + L(c) + " contains…", "")
@@ -280,24 +306,24 @@ def fn_cm40():
         q = v.toLowerCase()
         def change_fn_6():
             for r in rowsOf(s, d):
-                const t = String("" if s.data[L(c) + r] == undefined else s.data[L(c) + r]).toLowerCase()
+                t = String("" if s.data[L(c) + r] == undefined else s.data[L(c) + r]).toLowerCase()
                 if q and not t.includes(q):
                     s.hiddenRows[r] = 1
                 else:
                     del s.hiddenRows[r]
         change(change_fn_6, {"rebuild": True})
         toast("Filtered! Use \"Show all rows\" to bring everything back!" if q else "All rows are showing!")
-    X.filterCol = fn_c_3
-    def fn_5():
+    X.filterCol = filter_col
+    def show_all():
         s = sh()
         d = X.dr(s)
         def change_fn_7():
             for r in rowsOf(s, d):
                 del s.hiddenRows[r]
         change(change_fn_7, {"rebuild": True})
-    X.showAll = fn_5
+    X.showAll = show_all
     # ---------- form view: one row at a time ----------
-    async def fn_6():
+    async def form_2():
         s = sh()
         d = X.dr(s)
         if not d:
@@ -308,23 +334,23 @@ def fn_cm40():
             dd = X.dr(s)
             h = ""
             cfor let c = dd.c0; c <= dd.c1; c += 1:
-                const k = (s.dr.cols or {})[c] or {}
-                const id = L(c) + r
-                const raw = "" if s.data[id] == undefined else s.data[id]
+                k = (s.dr.cols or {})[c] or {}
+                id = L(c) + r
+                raw = "" if s.data[id] == undefined else s.data[id]
                 h += ("<label class=\"dlg-field\"><span>" + String(escapeHtml(String(s.data[L(c) + dd.h] or k.name or L(c)))) + String(" (" + k.type + ")" if k.type else "") + "</span><input class=\"dlg-input\" data-c=\"" + String(c) + "\" value=\"" + String(escapeHtml(String(raw))) + "\"></label>")
             el.querySelector(".fv-body").innerHTML = h
             el.querySelector(".fv-n").textContent = "Row " + (r - dd.first + 1) + " of " + (dd.last - dd.first + 1)
         def save(el):
-            def change_fn_9():
-                def each_i_3(i):
+            def change_fn_8():
+                def each_i_2(i):
                     id = L(+i.dataset.c) + r
                     if i.value == "":
                         del s.data[id]
                     else:
                         s.data[id] = i.value
-                el.querySelectorAll("[data-c]").forEach(each_i_3)
-            return change(change_fn_9)
-        def fn_el(el):
+                el.querySelectorAll("[data-c]").forEach(each_i_2)
+            return change(change_fn_8)
+        def on_open(el):
             draw(el)
             def on_click_3(e):
                 n = e.target.dataset and e.target.dataset.n
@@ -338,23 +364,24 @@ def fn_cm40():
                     r = Math.min(Math.max(r + +n, dd.first), dd.last)
                 draw(el)
             el.addEventListener("click", on_click_3)
-        def fn_el_2(el):
+        def validate_2(el):
             save(el)
-        await openDialog({"title": "Form view", "width": 440, "body": "<div class=\"fv-nav\"><button class=\"dlg-btn\" data-n=\"-1\">◀</button> <b class=\"fv-n\"></b> <button class=\"dlg-btn\" data-n=\"1\">▶</button> <button class=\"dlg-btn\" data-n=\"new\">+ New row</button></div><div class=\"fv-body\"></div>", "buttons": [{"label": "Done", "value": "ok", "primary": True}], "onOpen": fn_el, "validate": fn_el_2})
+        await openDialog({"title": "Form view", "width": 440, "body": "<div class=\"fv-nav\"><button class=\"dlg-btn\" data-n=\"-1\">◀</button> <b class=\"fv-n\"></b> <button class=\"dlg-btn\" data-n=\"1\">▶</button> <button class=\"dlg-btn\" data-n=\"new\">+ New row</button></div><div class=\"fv-body\"></div>", "buttons": [{"label": "Done", "value": "ok", "primary": True}], "onOpen": on_open, "validate": validate_2})
         if typeof(recalc) == "function":
             recalc()
             renderAll(True)
-    X.form = fn_6
+    X.form = form_2
     rA = window.renderAll
     if typeof(rA) == "function":
-        def fn_7():
+        @function
+        def render_all():
             o = rA.apply(this, arguments)
             try:
                 X.paint()
             except Exception as e:
                 pass
             return o
-        window.renderAll = fn_7
+        window.renderAll = render_all
     def later():
         try:
             X.paint()

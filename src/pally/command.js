@@ -384,15 +384,15 @@
     }
     l.innerHTML = shown.length ? shown.map(map_c_2).join("") : "<div class=\"cmdk-none\">Nothing matches that</div>";
     function each_r(r) {
-      function fn_56() {
+      function onmouseenter_2() {
         sel = +r.dataset.i;
         mark();
       }
-      r.onmouseenter = fn_56;
-      function fn_57() {
+      r.onmouseenter = onmouseenter_2;
+      function onclick_2() {
         run((+r.dataset.i));
       }
-      r.onclick = fn_57;
+      r.onclick = onclick_2;
     }
     l.querySelectorAll(".cmdk-i").forEach(each_r);
   }

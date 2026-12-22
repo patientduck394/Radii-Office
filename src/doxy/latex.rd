@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # LaTeX math for Writeout, Bitbook and OpenDB! (Same file in each.)
 # - No LaTeX needed: Insert > Equation opens a friendly box with buttons
@@ -12,7 +12,6 @@
 # they save, export and reopen like any other part of the document!
 # Drawn by KaTeX.
 # =====================================================================
-use strict
 style = document.createElement("style")
 style.textContent = ".kd-math{display:inline-block;padding:0 3px;border-radius:6px;cursor:pointer;vertical-align:middle;user-select:none}" + ".kd-math:hover{background:rgba(56,189,248,.15);outline:1px dashed #38bdf8}" + ".kd-math-display{display:block;text-align:center;margin:10px 0;padding:6px 4px;overflow-x:auto}" + ".kd-math-src{color:#7c3aed;font-family:ui-monospace,Menlo,monospace}" + ".kdm-back{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(8,30,52,.45);backdrop-filter:blur(4px)}" + ".kdm-card{width:min(640px,100%);max-height:92vh;display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:18px;background:linear-gradient(180deg,#f7fbff,#e6f2fc);border:1px solid #fff;box-shadow:0 24px 60px rgba(0,0,0,.35);font:14px \"Segoe UI\",system-ui,sans-serif;color:#10243a;overflow:auto}" + ".kdm-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.kdm-head b{font-size:17px}" + ".kdm-hint{font-size:12.5px;color:#3c5670;margin:0}" + ".kdm-seg{display:inline-flex;padding:3px;border-radius:999px;background:#dcecf9;gap:2px}" + ".kdm-seg button,.kdm-tabs button{font:700 12.5px \"Segoe UI\",system-ui,sans-serif;border:0;background:none;padding:5px 12px;border-radius:999px;cursor:pointer;color:#3c5670}" + ".kdm-seg button.on,.kdm-tabs button.on{color:#fff;background:linear-gradient(180deg,#8fd0ff,#1e8fe0 55%,#0b66b5)}" + ".kdm-tabs{display:flex;flex-wrap:wrap;gap:4px}" + ".kdm-pad{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;max-height:232px;overflow-y:auto;padding:2px 4px 2px 0;align-content:start}" + ".kdm-pad button{min-height:42px;border-radius:10px;border:1px solid #b9d5ec;background:linear-gradient(180deg,#fff,#eaf4fc);cursor:pointer;font-size:15px;color:#10243a;box-shadow:inset 0 1px 0 #fff}" + ".kdm-pad button:hover{border-color:#1e8fe0;background:#fff}" + ".kdm-tex{width:100%;box-sizing:border-box;min-height:58px;resize:vertical;font:14px ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:10px;border:1px solid #9cc9ec;background:#fff;color:#10243a}" + ".kdm-prev{min-height:64px;display:grid;place-items:center;padding:10px;border-radius:12px;background:#fff;border:1px dashed #9cc9ec;overflow-x:auto;font-size:18px}" + ".kdm-prev .kdm-empty{color:#7a93aa;font-size:13px}" + ".kdm-foot{display:flex;justify-content:flex-end;gap:8px}" + ".kdm-foot button{font:700 13.5px \"Segoe UI\",system-ui,sans-serif;padding:8px 18px;border-radius:999px;cursor:pointer;border:1px solid #b9d5ec;background:linear-gradient(180deg,#fff,#e8f3fc);color:#10243a}" + ".kdm-foot .go{color:#fff;border-color:#0b5a99;background:linear-gradient(180deg,#8fd0ff,#1e8fe0 50%,#0b66b5)}"
 document.head.appendChild(style)
@@ -47,7 +46,7 @@ def changed():
     except Exception as e:
         pass
     try:
-        document.dispatchEvent(new CustomEvent("kd-math-changed"))
+        document.dispatchEvent(CustomEvent("kd-math-changed"))
     except Exception as e:
         pass
 def sound(f, d):
@@ -66,7 +65,7 @@ def alphabet(ranges):
     out = []
     def each_r(r):
         cfor let c = r[0]; c <= r[1]; c += 1:
-            const ch = String.fromCodePoint(c)
+            ch = String.fromCodePoint(c)
             if not regex(r"\p{L}|\p{N}", "u").test(ch):
                 continue
             out.push(["\\text{" + ch + "}", "\\text{" + ch + "}", "U+" + c.toString(16).toUpperCase().padStart(4, "0")])
@@ -209,7 +208,7 @@ def insert(display):
     if not host:
         return
     where = saved.cloneRange() if saved and host.contains(saved.startContainer) else None
-    def fn_tex(tex, disp):
+    def on_done(tex, disp):
         el = makeMath(tex, disp)
         r = where
         if not r:
@@ -228,19 +227,19 @@ def insert(display):
         sel.addRange(cr)
         sound(820, 0.1)
         changed()
-    openBox({"display": display, "onDone": fn_tex})
+    openBox({"display": display, "onDone": on_done})
 # An edited equation tells whoever is listening (a Svelte component, a Plume piece, an editor): "kd-math-edited" bubbles up
 # with { tex, display, el }, and editors outside Writeout's own page also get an "input" so they save the new text!
 def announce(target, tex, display):
     try:
-        target.dispatchEvent(new CustomEvent("kd-math-edited", {"bubbles": True, "detail": {"tex": tex, "display": not not display, "el": target}}))
+        target.dispatchEvent(CustomEvent("kd-math-edited", {"bubbles": True, "detail": {"tex": tex, "display": not not display, "el": target}}))
     except Exception as e:
         pass
     own = document.getElementById("wysiwyg-canvas")
     if own and own.contains(target):
         return
     try:
-        target.dispatchEvent(new Event("input", {"bubbles": True}))
+        target.dispatchEvent(Event("input", {"bubbles": True}))
     except Exception as e:
         pass
 # Where each equation sits in a piece of Keydown text, in the order they are drawn (code spans and fences are skipped)!
@@ -274,10 +273,10 @@ def on_dblclick(e):
     if not el:
         return
     e.preventDefault()
-    def fn_tex_2(tex, disp):
+    def on_done_2(tex, disp):
         target = el
         if (el.getAttribute("data-display") == "1") != disp:
-            const fresh = makeMath(tex, disp)
+            fresh = makeMath(tex, disp)
             el.replaceWith(fresh)
             target = fresh
         else:
@@ -285,7 +284,7 @@ def on_dblclick(e):
             paint(el)
         changed()
         announce(target, tex, disp)
-    openBox({"tex": el.getAttribute("data-tex") or "", "display": el.getAttribute("data-display") == "1", "onDone": fn_tex_2})
+    openBox({"tex": el.getAttribute("data-tex") or "", "display": el.getAttribute("data-display") == "1", "onDone": on_done_2})
 document.addEventListener("dblclick", on_dblclick)
 # Equations saved before KaTeX loaded (or pasted in) get drawn once it is ready!
 def refreshAll(root):

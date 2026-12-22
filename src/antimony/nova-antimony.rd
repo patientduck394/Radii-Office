@@ -1,5 +1,4 @@
-# radix: js
-use strict
+# radix: js strict
 # ========================================================
 # ANTIMONY NOVA: the Nova layout for Antimony
 # Antimony has no ribbon, so this layer is built for a Spaces app:
@@ -55,61 +54,62 @@ def fn_b2rg():
         return "<svg class=\"an-ic" + (" " + cls if cls else "") + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + d[1] + "</svg>"
     # ---------- what the app can do (every item calls the app's own function) ----------
     def call(fn):
+        @function
         def fn_2():
             try:
-                const f = window[fn]
+                f = window[fn]
                 if typeof(f) == "function":
                     return f.apply(None, [].slice.call(arguments))
             except Exception as e:
                 console.error(e)
         return fn_2
-    def fn_3():
+    def post_2():
         f = window.openPostModal
         if f:
             f()
-    def fn_4():
+    def space_2():
         f = window.openSpaceModal
         if f:
             f()
-    def fn_5():
+    def join_2():
         f = window.openJoinModal
         if f:
             f()
-    def fn_6():
+    def filter_2():
         f = window.openFilterModal
         if f:
             f()
-    def fn_7():
+    def badges_2():
         f = window.toggleMentionBadges
         if f:
             f()
-    def fn_8():
+    def docs_2():
         try:
             window.RadiiDocs and window.RadiiDocs.openDialog()
         except Exception as e:
             pass
-    def fn_9():
+    def name_2():
         f = window.switchName
         if f:
             f()
-    def fn_10():
+    def theme_2():
         f = window.toggleTheme
         if f:
             f()
         sync()
-    def fn_11():
+    def sound_2():
         f = window.toggleSound
         if f:
             f()
         sync()
-    def fn_12():
+    def invite_2():
         b = $("invite-code")
         if b:
             b.click()
         toast("Invite link copied!")
-    def fn_13():
+    def classic_2():
         setLayout("classic")
-    A = {"post": fn_3, "space": fn_4, "join": fn_5, "filter": fn_6, "badges": fn_7, "docs": fn_8, "name": fn_9, "theme": fn_10, "sound": fn_11, "invite": fn_12, "classic": fn_13}
+    A = {"post": post_2, "space": space_2, "join": join_2, "filter": filter_2, "badges": badges_2, "docs": docs_2, "name": name_2, "theme": theme_2, "sound": sound_2, "invite": invite_2, "classic": classic_2}
     def inSpace():
         c = $("chat-view")
         return not not c and c.style.display != "none"
@@ -129,7 +129,7 @@ def fn_b2rg():
         inp.value = v.slice(0, s) + a + mid + b + v.slice(e)
         from_ = s + a.length
         inp.setSelectionRange(from_, from_ + mid.length)
-        inp.dispatchEvent(new Event("input", {"bubbles": True}))
+        inp.dispatchEvent(Event("input", {"bubbles": True}))
     # ---------- a little toast ----------
     def toast(msg):
         t = el("div", "an-toast", esc(msg))
@@ -269,13 +269,13 @@ def fn_b2rg():
             code = small.textContent if small else ""
             name = sp.firstChild and sp.firstChild.textContent.replace(regex(r"^#\s*", ""), "") if sp else b.textContent
             badge = b.querySelector(".mention-badge")
-            def fn_14():
+            def open_2():
                 b.click()
-            def fn_15():
+            def leave_2():
                 x = row.querySelector(".leave-btn")
                 if x:
                     x.click()
-            out.push({"name": name or "Space", "code": code, "active": b.classList.contains("active"), "banned": b.classList.contains("banned"), "badge": badge.textContent if badge else "", "open": fn_14, "leave": fn_15})
+            out.push({"name": name or "Space", "code": code, "active": b.classList.contains("active"), "banned": b.classList.contains("banned"), "badge": badge.textContent if badge else "", "open": open_2, "leave": leave_2})
         document.querySelectorAll("#space-list .space-row").forEach(each_row)
         return out
     def fillPanel():
@@ -296,8 +296,8 @@ def fn_b2rg():
         body = el("div", "an-panel-b")
         panel.appendChild(body)
         if panelId == "spaces":
-            const rows = spaceRows()
-            const wrap = el("div", "an-card")
+            rows = spaceRows()
+            wrap = el("div", "an-card")
             wrap.appendChild(section("Your Spaces"))
             if not rows.length:
                 wrap.appendChild(el("p", "an-empty", "No Spaces yet! Create one or join with a code!"))
@@ -319,9 +319,9 @@ def fn_b2rg():
                 wrap.appendChild(line)
             rows.forEach(each_r)
             body.appendChild(wrap)
-            const acts = el("div", "an-card")
+            acts = el("div", "an-card")
             acts.appendChild(section("Add"))
-            const g = el("div", "an-grid")
+            g = el("div", "an-grid")
             def tile_fn():
                 A.space()
                 closeIfLoose()
@@ -361,7 +361,7 @@ def fn_b2rg():
             const c1 = el("div", "an-card")
             c1.appendChild(section("Mentions"))
             const g1 = el("div", "an-grid")
-            const bd = $("mention-toggle")
+            bd = $("mention-toggle")
             def tile_fn_6():
                 A.badges()
                 setTimeout(fillPanel, 80)
@@ -417,9 +417,9 @@ def fn_b2rg():
         if inSpace():
             out.push({"l": "Copy invite link", "i": "link", "w": "This Space", "run": A.invite})
         def each_k_3(k):
-            def fn_16():
+            def run_2():
                 wrapInput(k.a, k.b)
-            out.push({"l": k.t + " " + k.a + "text" + k.b, "i": k.ic, "w": "Keydown", "run": fn_16})
+            out.push({"l": k.t + " " + k.a + "text" + k.b, "i": k.ic, "w": "Keydown", "run": run_2})
         KD.forEach(each_k_3)
         def each_r_2(r):
             out.push({"l": "Open # " + r.name, "i": "hash", "w": "Space " + r.code, "run": r.open})
@@ -562,14 +562,14 @@ def fn_b2rg():
         build()
         document.body.classList.add("an-nova")
         sync()
-        def fn_17():
+        def fn_3():
             clearTimeout(enter._t)
             def later_4():
                 sync()
                 if panelId == "spaces":
                     fillPanel()
             enter._t = setTimeout(later_4, 60)
-        mo = new MutationObserver(fn_17)
+        mo = MutationObserver(fn_3)
         def each_id(id):
             n = $(id)
             if n:
@@ -621,13 +621,13 @@ def fn_b2rg():
         classicSwitch()
         if saved() is null or saved() == "nova":
             enter()
-    def fn_18():
+    def enter_2():
         setLayout("nova")
-    def fn_19():
+    def leave_3():
         setLayout("classic")
-    def fn_20():
+    def is_on():
         return on
-    window.AntimonyNova = {"enter": fn_18, "leave": fn_19, "isOn": fn_20, "openPalette": openPalette}
+    window.AntimonyNova = {"enter": enter_2, "leave": leave_3, "isOn": is_on, "openPalette": openPalette}
     if document.readyState == "loading":
         document.addEventListener("DOMContentLoaded", init)
     else:

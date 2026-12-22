@@ -59,19 +59,19 @@ function fn_root_xtlh(root) {
     function fn_resolve(resolve, reject) {
       let s;
       if (!hasDOM) {
-        return reject(new Error("Mainkey: YAML .kb files need js-yaml (set globalThis.jsyaml) outside the browser!"));
+        return reject(Error("Mainkey: YAML .kb files need js-yaml (set globalThis.jsyaml) outside the browser!"));
       }
       s = document.createElement("script");
       s.src = YAML_CDN;
-      function fn_2() {
-        root.jsyaml ? resolve(root.jsyaml) : reject(new Error("Mainkey: js-yaml loaded but jsyaml is missing!"));
+      function onload_2() {
+        root.jsyaml ? resolve(root.jsyaml) : reject(Error("Mainkey: js-yaml loaded but jsyaml is missing!"));
       }
-      s.onload = fn_2;
-      function fn_3() {
+      s.onload = onload_2;
+      function onerror_2() {
         yamlPromise = null;
-        reject(new Error("Mainkey: could not load js-yaml to read this YAML .kb file! Add js-yaml to the page, or export the file as JSON!"));
+        reject(Error("Mainkey: could not load js-yaml to read this YAML .kb file! Add js-yaml to the page, or export the file as JSON!"));
       }
-      s.onerror = fn_3;
+      s.onerror = onerror_2;
       document.head.appendChild(s);
     }
     yamlPromise = new Promise(fn_resolve);
@@ -81,7 +81,7 @@ function fn_root_xtlh(root) {
     let t;
     t = String(text).replace(/^\uFEFF/, "").trim();
     if (!t) {
-      return Promise.reject(new Error("Mainkey: the .kb file is empty!"));
+      return Promise.reject(Error("Mainkey: the .kb file is empty!"));
     }
     if (t.charAt(0) === "{") {
       try {
@@ -100,10 +100,10 @@ function fn_root_xtlh(root) {
   function normalize(doc) {
     let seen, fields, ids, records;
     if ((!doc) || ((typeof doc) !== "object")) {
-      throw new Error("Mainkey: this is not a Mainkey database!");
+      throw Error("Mainkey: this is not a Mainkey database!");
     }
     if ((!Array.isArray(doc.fields)) || (!Array.isArray(doc.records))) {
-      throw new Error("Mainkey: a .kb file needs \"fields\" and \"records\" lists!");
+      throw Error("Mainkey: a .kb file needs \"fields\" and \"records\" lists!");
     }
     seen = {};
     fields = [];
@@ -121,7 +121,7 @@ function fn_root_xtlh(root) {
     }
     doc.fields.forEach(each_f);
     if (fields.length === 0) {
-      throw new Error("Mainkey: the database has no fields!");
+      throw Error("Mainkey: the database has no fields!");
     }
     ids = {};
     records = [];
@@ -156,12 +156,12 @@ function fn_root_xtlh(root) {
     }
     src = String((source || ""));
     if (!src) {
-      return Promise.reject(new Error("Mainkey: no database source given!"));
+      return Promise.reject(Error("Mainkey: no database source given!"));
     }
     if (src.charAt(0) === "#") {
       var el = hasDOM ? document.querySelector(src) : null;
       if (!el) {
-        return Promise.reject(new Error((("Mainkey: no element matches " + src) + "!")));
+        return Promise.reject(Error((("Mainkey: no element matches " + src) + "!")));
       }
       var inline = el.textContent || "";
       function then_doc(doc) {
@@ -170,18 +170,18 @@ function fn_root_xtlh(root) {
       return parseKB(inline).then(then_doc);
     }
     if ((typeof fetch) !== "function") {
-      return Promise.reject(new Error("Mainkey: fetch() is not available here!"));
+      return Promise.reject(Error("Mainkey: fetch() is not available here!"));
     }
     function then_res(res) {
       if (!res.ok) {
-        throw new Error((((("Mainkey: could not load " + src) + " (HTTP ") + res.status) + ")!"));
+        throw Error((((("Mainkey: could not load " + src) + " (HTTP ") + res.status) + ")!"));
       }
       return res.text();
     }
     function then_2() {
       let local_;
       local_ = (hasDOM && root.location) && (root.location.protocol === "file:");
-      throw new Error(((("Mainkey: could not load " + src) + "!") + ((local_ ? " Pages opened straight from your disk cannot fetch files, so serve the folder from a website (or use the one-file HTML export)!" : ""))));
+      throw Error(((("Mainkey: could not load " + src) + "!") + ((local_ ? " Pages opened straight from your disk cannot fetch files, so serve the folder from a website (or use the one-file HTML export)!" : ""))));
     }
     function then_text(text) {
       function then_doc_2(doc) {
@@ -650,7 +650,7 @@ function fn_root_xtlh(root) {
     this._unsub = db.subscribe(subscribe_fn);
     this.render();
   }
-  function fn_4() {
+  function _build_2() {
     let o, el, self;
     o = this.opts;
     el = this.el;
@@ -662,23 +662,23 @@ function fn_root_xtlh(root) {
       el.style.setProperty("--mk-height", (/^\d+$/.test(String(o.height)) ? (o.height + "px") : o.height));
     }
     el.innerHTML = ((((((((((((((o.title ? (("<h2 class=\"mk-title\">" + escapeHtml(o.title)) + "</h2>") : "")) + "<div class=\"mk-bar\">") + ((o.search ? "<input class=\"mk-search\" type=\"search\" placeholder=\"Search records!\" aria-label=\"Search records\">" : ""))) + "<span class=\"mk-count\" aria-live=\"polite\"></span>") + "<span class=\"mk-seg\" role=\"group\" aria-label=\"View\">") + "<button type=\"button\" class=\"mk-btn\" data-act=\"view\" data-view=\"table\">Table</button>") + "<button type=\"button\" class=\"mk-btn\" data-act=\"view\" data-view=\"cards\">Cards</button>") + "</span>") + ((o.editable ? "<button type=\"button\" class=\"mk-btn mk-primary\" data-act=\"add\">+ Add</button>" : ""))) + (((o.downloads || o.editable) ? (((("<span class=\"mk-menu-wrap\"><button type=\"button\" class=\"mk-btn\" data-act=\"menu\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"More\">⋯</button>" + "<div class=\"mk-menu\" hidden>") + ((o.downloads ? "<button type=\"button\" data-act=\"dl-kb\">Download .kb</button><button type=\"button\" data-act=\"dl-csv\">Download .csv</button>" : ""))) + ((o.editable ? "<button type=\"button\" data-act=\"revert\">Undo all my changes</button>" : ""))) + "</div></span>") : ""))) + "</div>") + "<div class=\"mk-body\"></div>") + "<div class=\"mk-stats\"></div>") + "<div class=\"mk-modal\" hidden></div>";
-    function fn_sel(sel) {
+    function __2(sel) {
       return el.querySelector(sel);
     }
-    this.$ = fn_sel;
+    this.$ = __2;
     self = this;
-    function fn_e(e) {
+    function _on_click(e) {
       self._click(e);
     }
-    this._onClick = fn_e;
-    function fn_e_2(e) {
+    this._onClick = _on_click;
+    function _on_input(e) {
       if (e.target.classList.contains("mk-search")) {
         self.search = e.target.value;
         self.render();
       }
     }
-    this._onInput = fn_e_2;
-    function fn_e_3(e) {
+    this._onInput = _on_input;
+    function _on_key(e) {
       if (e.key === "Escape") {
         self._closeMenu();
         if (self.editing !== null) {
@@ -686,25 +686,25 @@ function fn_root_xtlh(root) {
         }
       }
     }
-    this._onKey = fn_e_3;
-    function fn_e_4(e) {
+    this._onKey = _on_key;
+    function _on_doc_click(e) {
       if (!el.contains(e.target)) {
         self._closeMenu();
       }
     }
-    this._onDocClick = fn_e_4;
-    function fn_e_5(e) {
+    this._onDocClick = _on_doc_click;
+    function _on_submit(e) {
       e.preventDefault();
       self._saveForm();
     }
-    this._onSubmit = fn_e_5;
+    this._onSubmit = _on_submit;
     el.addEventListener("click", this._onClick);
     el.addEventListener("input", this._onInput);
     el.addEventListener("keydown", this._onKey);
     el.addEventListener("submit", this._onSubmit);
     document.addEventListener("click", this._onDocClick);
   }
-  function fn_5() {
+  function render_2() {
     let db, rows, fields, self, body;
     db = this.db;
     rows = db.query({search: this.search, sort: this.sort, dir: this.dir});
@@ -727,7 +727,7 @@ function fn_root_xtlh(root) {
       this._closeForm();
     }
   }
-  function fn_rec(rec, f) {
+  function _cell_2(rec, f) {
     let v;
     v = rec[f.id];
     if (isBlank(v)) {
@@ -741,7 +741,7 @@ function fn_root_xtlh(root) {
     }
     return escapeHtml(v);
   }
-  function fn_id(id) {
+  function _actions_2(id) {
     let i;
     if (!this.opts.editable) {
       return "";
@@ -749,7 +749,7 @@ function fn_root_xtlh(root) {
     i = escapeHtml(id);
     return ((((((((("<span class=\"mk-acts\">" + "<button type=\"button\" class=\"mk-icon\" data-act=\"edit\" data-id=\"") + i) + "\" title=\"Edit\" aria-label=\"Edit\">✏️</button>") + "<button type=\"button\" class=\"mk-icon\" data-act=\"dup\" data-id=\"") + i) + "\" title=\"Duplicate\" aria-label=\"Duplicate\">📋</button>") + "<button type=\"button\" class=\"mk-icon\" data-act=\"del\" data-id=\"") + i) + "\" title=\"Delete\" aria-label=\"Delete\">🗑️</button>") + "</span>";
   }
-  function fn_rows(rows, fields) {
+  function _table_2(rows, fields) {
     let self, head, body;
     self = this;
     function map_f(f) {
@@ -768,7 +768,7 @@ function fn_root_xtlh(root) {
     body = rows.map(map_r).join("");
     return ((("<table class=\"mk-table\"><thead><tr>" + head) + "</tr></thead><tbody>") + body) + "</tbody></table>";
   }
-  function fn_rows_2(rows, fields) {
+  function _cards_2(rows, fields) {
     let self, titleField;
     self = this;
     function keep_f(f) {
@@ -794,7 +794,7 @@ function fn_root_xtlh(root) {
     }
     return ("<div class=\"mk-cards\">" + rows.map(map_r_2).join("")) + "</div>";
   }
-  function fn_rows_3(rows, fields) {
+  function _stats_2(rows, fields) {
     let bar, db, parts, tag;
     bar = this.$(".mk-stats");
     db = this.db;
@@ -831,7 +831,7 @@ function fn_root_xtlh(root) {
     }
     bar.textContent = parts.join("  •  ");
   }
-  function fn_e_6(e) {
+  function _click_2(e) {
     let t, act, id, db;
     t = e.target.closest("[data-act]");
     if ((!t) || (!this.el.contains(t))) {
@@ -904,13 +904,13 @@ function fn_root_xtlh(root) {
         break;
     }
   }
-  function fn_btn(btn) {
+  function _toggle_menu(btn) {
     let m;
     m = this.$(".mk-menu");
     m.hidden = !m.hidden;
     btn.setAttribute("aria-expanded", String((!m.hidden)));
   }
-  function fn_6() {
+  function _close_menu() {
     let m;
     m = this.$(".mk-menu");
     if (m && (!m.hidden)) {
@@ -918,7 +918,7 @@ function fn_root_xtlh(root) {
       this.$("[data-act=\"menu\"]").setAttribute("aria-expanded", "false");
     }
   }
-  function fn_html(html) {
+  function _modal_2(html) {
     let m, first;
     m = this.$(".mk-modal");
     m.innerHTML = ("<div class=\"mk-dialog\" role=\"dialog\" aria-modal=\"true\">" + html) + "</div>";
@@ -929,7 +929,7 @@ function fn_root_xtlh(root) {
       first.focus();
     }
   }
-  function fn_id_2(id) {
+  function _open_form(id) {
     let rec, inputs;
     rec = (id === "") ? null : this.db.get(id);
     if ((id !== "") && (!rec)) {
@@ -947,7 +947,7 @@ function fn_root_xtlh(root) {
     inputs = this.db.fields.map(map_f_4).join("");
     this._modal((((((((((("<form><h3>" + ((rec ? "Edit record" : "Add record"))) + "</h3>") + "<div style=\"display:flex;flex-direction:column;gap:8px;margin:10px 0\">") + inputs) + "</div>") + "<div class=\"mk-dialog-acts\">") + ((rec ? "<button type=\"button\" class=\"mk-btn mk-danger\" data-act=\"ask-del\">Delete</button>" : ""))) + "<button type=\"button\" class=\"mk-btn\" data-act=\"cancel\">Cancel</button>") + "<button type=\"submit\" class=\"mk-btn mk-primary\">Save</button>") + "</div></form>"));
   }
-  function fn_7() {
+  function _save_form() {
     let form, data, id;
     form = this.$(".mk-modal form");
     if (!form) {
@@ -970,7 +970,7 @@ function fn_root_xtlh(root) {
       this.db.update(id, data);
     }
   }
-  function fn_id_3(id) {
+  function _open_confirm(id) {
     let rec, fields, name;
     rec = this.db.get(id);
     if (!rec) {
@@ -981,11 +981,11 @@ function fn_root_xtlh(root) {
     name = (!isBlank(rec.title)) ? rec.title : rec[fields[0].id];
     this._modal(((((((("<h3>Delete this record?</h3>" + "<div class=\"mk-confirm\">") + ((isBlank(name) ? "This record" : (("“" + escapeHtml(name)) + "”")))) + " will be removed!</div>") + "<div class=\"mk-dialog-acts\">") + "<button type=\"button\" class=\"mk-btn\" data-act=\"cancel\">Keep it</button>") + "<button type=\"button\" class=\"mk-btn mk-primary\" data-act=\"confirm-del\">Delete</button>") + "</div>"));
   }
-  function fn_8() {
+  function _open_revert() {
     this.editing = "__revert__";
     this._modal(((((("<h3>Undo all your changes?</h3>" + "<div class=\"mk-confirm\">This brings back the original published database!</div>") + "<div class=\"mk-dialog-acts\">") + "<button type=\"button\" class=\"mk-btn\" data-act=\"cancel\">Keep my changes</button>") + "<button type=\"button\" class=\"mk-btn mk-primary\" data-act=\"confirm-revert\">Undo changes</button>") + "</div>"));
   }
-  function fn_9() {
+  function _close_form() {
     let m;
     m = this.$(".mk-modal");
     m.hidden = true;
@@ -995,7 +995,7 @@ function fn_root_xtlh(root) {
       this._lastFocus.focus();
     }
   }
-  function fn_10() {
+  function destroy_2() {
     this._unsub();
     this.el.removeEventListener("click", this._onClick);
     this.el.removeEventListener("input", this._onInput);
@@ -1006,7 +1006,7 @@ function fn_root_xtlh(root) {
     this.el.innerHTML = "";
     delete this.el.mainkey;
   }
-  Widget.prototype = {_build: fn_4, render: fn_5, _cell: fn_rec, _actions: fn_id, _table: fn_rows, _cards: fn_rows_2, _stats: fn_rows_3, _click: fn_e_6, _toggleMenu: fn_btn, _closeMenu: fn_6, _modal: fn_html, _openForm: fn_id_2, _saveForm: fn_7, _openConfirm: fn_id_3, _openRevert: fn_8, _closeForm: fn_9, destroy: fn_10};
+  Widget.prototype = {_build: _build_2, render: render_2, _cell: _cell_2, _actions: _actions_2, _table: _table_2, _cards: _cards_2, _stats: _stats_2, _click: _click_2, _toggleMenu: _toggle_menu, _closeMenu: _close_menu, _modal: _modal_2, _openForm: _open_form, _saveForm: _save_form, _openConfirm: _open_confirm, _openRevert: _open_revert, _closeForm: _close_form, destroy: destroy_2};
   function cssEscape(s) {
     return ((root.CSS && root.CSS.escape) ? root.CSS.escape(s) : String(s).replace(/["\\]/g, "\\$&"));
   }
@@ -1019,11 +1019,11 @@ function fn_root_xtlh(root) {
   function mount(target, source, opts) {
     let el, o, src, dbp, pending;
     if (!hasDOM) {
-      return Promise.reject(new Error("Mainkey: mount() needs a browser!"));
+      return Promise.reject(Error("Mainkey: mount() needs a browser!"));
     }
     el = ((typeof target) === "string") ? document.querySelector(target) : target;
     if (!el) {
-      return Promise.reject(new Error((("Mainkey: no element matches " + target) + "!")));
+      return Promise.reject(Error((("Mainkey: no element matches " + target) + "!")));
     }
     if (el.mainkey && el.mainkey.widget) {
       return Promise.resolve(el.mainkey.widget);
@@ -1088,10 +1088,10 @@ function fn_root_xtlh(root) {
     return o;
   }
   function mLen(n) {
-    let o;
+    let o, b;
     o = [];
     do {
-      let b = n % 128;
+      b = n % 128;
       n = Math.floor((n / 128));
       if (n > 0) {
         b |= 128;
@@ -1127,12 +1127,12 @@ function fn_root_xtlh(root) {
     this.pid = 1;
     this.connected = false;
   }
-  function fn_11() {
+  function connect_2() {
     let self;
     self = this;
     this.ws = new WebSocket(this.url, "mqtt");
     this.ws.binaryType = "arraybuffer";
-    function fn_12() {
+    function onopen_2() {
       let flags, parts;
       flags = 0x02;
       if (self.will) {
@@ -1145,19 +1145,19 @@ function fn_root_xtlh(root) {
       }
       self.ws.send(pkt(0x10, cat(parts)));
     }
-    this.ws.onopen = fn_12;
-    function fn_e_7(e) {
-      let chunk, j, o;
+    this.ws.onopen = onopen_2;
+    function onmessage_2(e) {
+      let chunk, j, o, mult, len, i, b;
       chunk = new Uint8Array(e.data);
       j = new Uint8Array((self.buf.length + chunk.length));
       j.set(self.buf, 0);
       j.set(chunk, self.buf.length);
       o = 0;
       while ((o + 2) <= j.length) {
-        let mult = 1;
-        let len = 0;
-        let i = 1;
-        let b = 0;
+        mult = 1;
+        len = 0;
+        i = 1;
+        b = 0;
         do {
           if ((o + i) >= j.length) {
             len = -1;
@@ -1176,30 +1176,30 @@ function fn_root_xtlh(root) {
       }
       self.buf = j.slice(o);
     }
-    this.ws.onmessage = fn_e_7;
-    function fn_13() {
+    this.ws.onmessage = onmessage_2;
+    function onclose_2() {
       self.connected = false;
       clearInterval(self.ping);
       if (self.onclose) {
         self.onclose();
       }
     }
-    this.ws.onclose = fn_13;
-    function fn_14() {
+    this.ws.onclose = onclose_2;
+    function onerror_3() {
       if (self.onerror) {
         self.onerror();
       }
     }
-    this.ws.onerror = fn_14;
+    this.ws.onerror = onerror_3;
   }
-  MkMqtt.prototype.connect = fn_11;
-  function fn_head(head, body) {
-    let type;
+  MkMqtt.prototype.connect = connect_2;
+  function handle_2(head, body) {
+    let type, self, qos, tl, topic, payload;
     type = head >> 4;
     if (type === 2) {
       if (body[1] === 0) {
         this.connected = true;
-        const self = this;
+        self = this;
         function every_2() {
           try {
             self.ws.send(new Uint8Array([0xc0, 0]));
@@ -1217,17 +1217,17 @@ function fn_root_xtlh(root) {
         this.onerror();
       }
     } else if (type === 3) {
-      const qos = (head >> 1) & 3;
-      const tl = (body[0] << 8) | body[1];
-      const topic = mkDec.decode(body.slice(2, (2 + tl)));
-      const payload = mkDec.decode(body.slice(((2 + tl) + ((qos ? 2 : 0)))));
+      qos = (head >> 1) & 3;
+      tl = (body[0] << 8) | body[1];
+      topic = mkDec.decode(body.slice(2, (2 + tl)));
+      payload = mkDec.decode(body.slice(((2 + tl) + ((qos ? 2 : 0)))));
       if (this.onmessage) {
         this.onmessage(topic, payload, (!(!(head & 1))));
       }
     }
   }
-  MkMqtt.prototype.handle = fn_head;
-  function fn_topics(topics) {
+  MkMqtt.prototype.handle = handle_2;
+  function subscribe_2(topics) {
     let id, parts;
     id = (((this.pid++)) % 60000) + 1;
     parts = [new Uint8Array([(id >> 8), (id & 255)])];
@@ -1238,8 +1238,8 @@ function fn_root_xtlh(root) {
     topics.forEach(each_t);
     this.ws.send(pkt(0x82, cat(parts)));
   }
-  MkMqtt.prototype.subscribe = fn_topics;
-  function fn_topics_2(topics) {
+  MkMqtt.prototype.subscribe = subscribe_2;
+  function unsubscribe_2(topics) {
     let id, parts;
     id = (((this.pid++)) % 60000) + 1;
     parts = [new Uint8Array([(id >> 8), (id & 255)])];
@@ -1249,12 +1249,12 @@ function fn_root_xtlh(root) {
     topics.forEach(each_t_2);
     this.ws.send(pkt(0xa2, cat(parts)));
   }
-  MkMqtt.prototype.unsubscribe = fn_topics_2;
-  function fn_topic(topic, payload, retain) {
+  MkMqtt.prototype.unsubscribe = unsubscribe_2;
+  function publish_2(topic, payload, retain) {
     this.ws.send(pkt((0x30 | ((retain ? 1 : 0))), cat([mStr(topic), mkEnc.encode(payload)])));
   }
-  MkMqtt.prototype.publish = fn_topic;
-  function fn_15() {
+  MkMqtt.prototype.publish = publish_2;
+  function close_2() {
     clearInterval(this.ping);
     try {
       this.ws.send(new Uint8Array([0xe0, 0]));
@@ -1271,7 +1271,7 @@ function fn_root_xtlh(root) {
       }
     }
   }
-  MkMqtt.prototype.close = fn_15;
+  MkMqtt.prototype.close = close_2;
   function MkRelay() {
     this.links = [];
     this.subs = {};
@@ -1280,7 +1280,7 @@ function fn_root_xtlh(root) {
     this.seen = {};
     this.seenN = 0;
   }
-  function fn_16() {
+  function start_2() {
     let self;
     if (this.want) {
       return;
@@ -1296,7 +1296,7 @@ function fn_root_xtlh(root) {
     }
     this.links.forEach(each_L);
   }
-  function fn_l(L) {
+  function _open_2(L) {
     let self, giveUp;
     self = this;
     clearTimeout(L.timer);
@@ -1327,7 +1327,7 @@ function fn_root_xtlh(root) {
       }
     }
     giveUp = setTimeout(later_2, 9000);
-    function fn_17() {
+    function onopen_3() {
       let t;
       clearTimeout(giveUp);
       L.live = true;
@@ -1343,8 +1343,8 @@ function fn_root_xtlh(root) {
       }
       self.handlers.forEach(each_h);
     }
-    mq.onopen = fn_17;
-    function fn_topic_2(topic, payload, retained) {
+    mq.onopen = onopen_3;
+    function onmessage_3(topic, payload, retained) {
       let k;
       k = (topic + "|") + payload.slice(0, 48);
       if (self.seen[k]) {
@@ -1362,8 +1362,8 @@ function fn_root_xtlh(root) {
       }
       self.handlers.forEach(each_h_2);
     }
-    mq.onmessage = fn_topic_2;
-    function fn_18() {
+    mq.onmessage = onmessage_3;
+    function onclose_3() {
       clearTimeout(giveUp);
       L.live = false;
       if (L.mq === mq) {
@@ -1371,12 +1371,12 @@ function fn_root_xtlh(root) {
         self._retry(L);
       }
     }
-    mq.onclose = fn_18;
-    function fn_19() {
+    mq.onclose = onclose_3;
+    function onerror_4() {
     }
-    mq.onerror = fn_19;
+    mq.onerror = onerror_4;
   }
-  function fn_l_2(L) {
+  function _retry_2(L) {
     let self;
     if (!this.want) {
       return;
@@ -1388,7 +1388,7 @@ function fn_root_xtlh(root) {
     }
     L.timer = setTimeout(later_3, Math.min(30000, (1500 * L.tries)));
   }
-  function fn_20() {
+  function stop_2() {
     this.want = false;
     function each_L_2(L) {
       clearTimeout(L.timer);
@@ -1407,13 +1407,13 @@ function fn_root_xtlh(root) {
     }
     this.links.forEach(each_L_2);
   }
-  function fn_21() {
+  function live_2() {
     function keep_L(L) {
       return (L.live && L.mq) && L.mq.connected;
     }
     return this.links.filter(keep_L);
   }
-  function fn_topics_3(topics) {
+  function sub_2(topics) {
     let self;
     self = this;
     function each_t_3(t) {
@@ -1431,7 +1431,7 @@ function fn_root_xtlh(root) {
     }
     this.live().forEach(each_L_3);
   }
-  function fn_topic_3(topic, payload, retain) {
+  function pub_2(topic, payload, retain) {
     let ok;
     ok = false;
     function each_L_4(L) {
@@ -1447,7 +1447,7 @@ function fn_root_xtlh(root) {
     this.live().forEach(each_L_4);
     return ok;
   }
-  MkRelay.prototype = {start: fn_16, _open: fn_l, _retry: fn_l_2, stop: fn_20, live: fn_21, sub: fn_topics_3, pub: fn_topic_3};
+  MkRelay.prototype = {start: start_2, _open: _open_2, _retry: _retry_2, stop: stop_2, live: live_2, sub: sub_2, pub: pub_2};
   function b64uEnc(bytes) {
     let s;
     s = "";
@@ -1480,7 +1480,7 @@ function fn_root_xtlh(root) {
     let m;
     m = /^([A-Za-z0-9_-]{6,40})\.([A-Za-z0-9_-]{20,44})$/.exec(String((spec || "")).trim());
     if (!m) {
-      throw new Error("Mainkey: that host room is not valid (it looks like abc123.XXXXXXXXXXXXXXXXXXXXXX)!");
+      throw Error("Mainkey: that host room is not valid (it looks like abc123.XXXXXXXXXXXXXXXXXXXXXX)!");
     }
     return {id: m[1], rawKey: b64uDec(m[2])};
   }
@@ -1492,7 +1492,7 @@ function fn_root_xtlh(root) {
   function Sealer(room) {
     this.keyP = crypto.subtle.importKey("raw", room.rawKey, "AES-GCM", false, ["encrypt", "decrypt"]);
   }
-  function fn_obj(obj) {
+  function seal_2(obj) {
     let data, zp, keyP;
     data = mkEnc.encode(JSON.stringify(obj));
     zp = (data.length > 600) ? mkGz(data) : Promise.resolve(null);
@@ -1515,8 +1515,8 @@ function fn_root_xtlh(root) {
     }
     return zp.then(then_z);
   }
-  Sealer.prototype.seal = fn_obj;
-  function fn_str(str) {
+  Sealer.prototype.seal = seal_2;
+  function open_2(str) {
     let p;
     p = String(str).split(".");
     if (p.length !== 3) {
@@ -1538,7 +1538,7 @@ function fn_root_xtlh(root) {
     }
     return this.keyP.then(then_key_2).then(then_buf).catch(on_error_3);
   }
-  Sealer.prototype.open = fn_str;
+  Sealer.prototype.open = open_2;
   function topics(room) {
     let b;
     b = ("rmk1/" + room.id) + "/";
@@ -1587,7 +1587,7 @@ function fn_root_xtlh(root) {
     if ((doc.records.length > 20000) && (op.type === "insert")) {
       return "The database is full (20000 records)!";
     }
-    function fn_id_4(id) {
+    function fn_id(id) {
       for (var i = 0; i < doc.records.length; i += 1) {
         if (String(doc.records[i].id) === String(id)) {
           return i;
@@ -1595,7 +1595,7 @@ function fn_root_xtlh(root) {
       }
       return -1;
     }
-    find = fn_id_4;
+    find = fn_id;
     switch (op.type) {
       case "insert":
         {
@@ -1776,7 +1776,7 @@ function fn_root_xtlh(root) {
     let spec, room, T, sealer, relay, ls, baseKey, saved, version, done, base, visitors, timer, beat, stopped, lastSent, ready, settleTimer, best, info, status, snapshot, remember, broadcast, mergeIn, settle, h, sendBeat;
     options = options || {};
     if (((!hasDOM) || ((typeof crypto) === "undefined")) || (!crypto.subtle)) {
-      throw new Error("Mainkey: hosting needs a modern browser (on https or localhost)!");
+      throw Error("Mainkey: hosting needs a modern browser (on https or localhost)!");
     }
     spec = options.room || makeRoom();
     room = parseRoom(spec);
@@ -1786,16 +1786,16 @@ function fn_root_xtlh(root) {
     var getDoc;
     var setDoc;
     if (source instanceof Database) {
-      function fn_22() {
+      function get_doc() {
         return source.toJSON();
       }
-      getDoc = fn_22;
-      function fn_doc_2(doc) {
+      getDoc = get_doc;
+      function set_doc(doc) {
         source._fields = doc.fields;
         source._records = doc.records;
         source._commit({type: "replace", fromVisitor: true});
       }
-      setDoc = fn_doc_2;
+      setDoc = set_doc;
     } else {
       getDoc = source.getDoc;
       setDoc = source.setDoc;
@@ -1821,7 +1821,7 @@ function fn_root_xtlh(root) {
     ready = false;
     settleTimer = null;
     best = null;
-    function fn_23() {
+    function fn_2() {
       let now;
       now = Date.now();
       function each_k_4(k) {
@@ -1832,8 +1832,8 @@ function fn_root_xtlh(root) {
       Object.keys(visitors).forEach(each_k_4);
       return {room: spec, relays: relay.live().length, visitors: Object.keys(visitors).length, readOnly: (!(!h.readOnly)), version: version};
     }
-    info = fn_23;
-    function fn_24() {
+    info = fn_2;
+    function fn_3() {
       if ((typeof options.onStatus) === "function") {
         try {
           options.onStatus(info());
@@ -1844,14 +1844,14 @@ function fn_root_xtlh(root) {
         }
       }
     }
-    status = fn_24;
-    function fn_25() {
+    status = fn_3;
+    function fn_4() {
       let d;
       d = getDoc();
       return {app: (d.app || "Radii Base"), version: (d.version || "1.0"), fields: d.fields, records: d.records};
     }
-    snapshot = fn_25;
-    function fn_doc_3(doc) {
+    snapshot = fn_4;
+    function fn_doc_2(doc) {
       base = clone(doc);
       if (ls) {
         try {
@@ -1863,8 +1863,8 @@ function fn_root_xtlh(root) {
         }
       }
     }
-    remember = fn_doc_3;
-    function fn_26() {
+    remember = fn_doc_2;
+    function fn_5() {
       let doc, body;
       if (stopped || (!ready)) {
         return;
@@ -1887,7 +1887,7 @@ function fn_root_xtlh(root) {
       }
       sealer.seal(body).then(then_sealed);
     }
-    broadcast = fn_26;
+    broadcast = fn_5;
     function fn_m(m) {
       let merged;
       merged = merge3(base, snapshot(), normalize(m.doc));
@@ -1908,7 +1908,7 @@ function fn_root_xtlh(root) {
       }
     }
     mergeIn = fn_m;
-    function fn_27() {
+    function fn_6() {
       if (ready || stopped) {
         return;
       }
@@ -1926,36 +1926,36 @@ function fn_root_xtlh(root) {
       broadcast();
       status();
     }
-    settle = fn_27;
-    function fn_28() {
+    settle = fn_6;
+    function changed_2() {
       version += 1;
       clearTimeout(timer);
       timer = setTimeout(broadcast, 120);
     }
-    function fn_ro(ro) {
+    function set_read_only(ro) {
       h.readOnly = !(!ro);
       h.changed();
       status();
     }
-    function fn_29() {
+    function stop_3() {
       stopped = true;
       clearInterval(beat);
       clearTimeout(settleTimer);
       relay.stop();
       status();
     }
-    function fn_src(src) {
+    function link_2(src) {
       return ((("<div data-mainkey=\"" + escapeHtml((src || "database.kb"))) + "\" data-mainkey-host=\"") + spec) + "\"></div>";
     }
-    h = {room: spec, readOnly: (!(!options.readOnly)), changed: fn_28, setReadOnly: fn_ro, info: info, stop: fn_29, link: fn_src};
-    function fn_30() {
+    h = {room: spec, readOnly: (!(!options.readOnly)), changed: changed_2, setReadOnly: set_read_only, info: info, stop: stop_3, link: link_2};
+    function fn_7() {
       function then_x(x) {
         relay.pub(T.beat, x, false);
       }
       sealer.seal({t: "beat", by: "host", v: version, ro: (!(!h.readOnly)), at: Date.now()}).then(then_x);
     }
-    sendBeat = fn_30;
-    function fn_31() {
+    sendBeat = fn_7;
+    function open_3() {
       if (!ready) {
         if (!settleTimer) {
           settleTimer = setTimeout(settle, 3000);
@@ -1966,7 +1966,7 @@ function fn_root_xtlh(root) {
       sendBeat();
       status();
     }
-    function fn_topic_4(topic, payload) {
+    function msg_2(topic, payload) {
       if (topic === T.state) {
         function then_m(m) {
           if (((((!m) || stopped) || (m.t !== "state")) || (!m.doc)) || (!(m.v > version))) {
@@ -2051,7 +2051,7 @@ function fn_root_xtlh(root) {
       }
       sealer.open(payload).then(then_m_2);
     }
-    relay.handlers.push({open: fn_31, msg: fn_topic_4});
+    relay.handlers.push({open: open_3, msg: msg_2});
     relay.sub([T.op, T.state]);
     relay.start();
     function every_3() {
@@ -2109,7 +2109,7 @@ function fn_root_xtlh(root) {
       db._emit({type: "remote", state: st}, false);
     }
     setState = fn_st;
-    function fn_32() {
+    function fn_8() {
       if (!ls) {
         return;
       }
@@ -2121,7 +2121,7 @@ function fn_root_xtlh(root) {
         }
       }
     }
-    saveCache = fn_32;
+    saveCache = fn_8;
     function fn_quiet(quiet) {
       let work;
       work = {fields: clone(auth.doc.fields), records: clone(auth.doc.records)};
@@ -2138,7 +2138,7 @@ function fn_root_xtlh(root) {
       }
     }
     show = fn_quiet;
-    function fn_33() {
+    function fn_9() {
       function keep_p_2(p) {
         return !auth.done.set[p.k];
       }
@@ -2146,11 +2146,11 @@ function fn_root_xtlh(root) {
       saveCache();
       show();
     }
-    settled = fn_33;
-    function fn_34() {
+    settled = fn_9;
+    function fn_10() {
       return {app: "Radii Base", version: "1.0", fields: auth.doc.fields, records: auth.doc.records};
     }
-    docOut = fn_34;
+    docOut = fn_10;
     function fn_retain(retain) {
       function then_x_3(x) {
         if (x.length <= 900000) {
@@ -2232,7 +2232,7 @@ function fn_root_xtlh(root) {
       if (db.remote.readOnly) {
         db.remote.error = "This database is read-only!";
         db._emit({type: "remote", state: db.remote.state, error: db.remote.error}, false);
-        throw new Error("Mainkey: this hosted database is read-only!");
+        throw Error("Mainkey: this hosted database is read-only!");
       }
       p = {k: ((me + ":") + ((++rid))), from: me, rid: rid, op: op, at: 0};
       pending.push(p);
@@ -2243,7 +2243,7 @@ function fn_root_xtlh(root) {
     function fn_name(name, toOp) {
       let orig;
       orig = db[name];
-      function fn_35() {
+      function fn_11() {
         let args, res, op;
         args = arguments;
         if (db.remote.readOnly) {
@@ -2256,7 +2256,7 @@ function fn_root_xtlh(root) {
         }
         return res;
       }
-      db[name] = fn_35;
+      db[name] = fn_11;
     }
     wrap = fn_name;
     function wrap_fn_res(res) {
@@ -2283,30 +2283,30 @@ function fn_root_xtlh(root) {
       return res ? {type: "removeField", id: id} : null;
     }
     wrap("removeField", wrap_fn_res_5);
-    function fn_36() {
+    function fn_12() {
       function then_x_6(x) {
         relay.pub(T.op, x, false);
       }
       sealer.seal({t: "hello", from: me}).then(then_x_6);
     }
-    hello = fn_36;
-    function fn_37() {
+    hello = fn_12;
+    function fn_13() {
       lastVbeat = Date.now();
       function then_x_7(x) {
         relay.pub(T.beat, x, false);
       }
       sealer.seal({t: "vbeat", from: me}).then(then_x_7);
     }
-    vbeat = fn_37;
-    function fn_38() {
+    vbeat = fn_13;
+    function revert_2() {
       pending = [];
       db.remote.error = "";
       saveCache();
       show();
       hello();
     }
-    db.revert = fn_38;
-    function fn_39() {
+    db.revert = revert_2;
+    function fn_14() {
       let now, hostHere, connected, settledIn, was;
       now = Date.now();
       function each_k_6(k) {
@@ -2344,15 +2344,15 @@ function fn_root_xtlh(root) {
         pending.forEach(each_p_5);
       }
     }
-    tick = fn_39;
-    function fn_40() {
+    tick = fn_14;
+    function open_4() {
       if (!openedAt) {
         openedAt = Date.now();
       }
       hello();
       vbeat();
     }
-    function fn_topic_5(topic, payload, retained) {
+    function msg_3(topic, payload, retained) {
       if ((((topic !== T.state) && (topic !== T.beat)) && (topic !== T.ack)) && (topic !== T.op)) {
         return;
       }
@@ -2421,7 +2421,7 @@ function fn_root_xtlh(root) {
       }
       sealer.open(payload).then(then_m_3);
     }
-    relay.handlers.push({open: fn_40, msg: fn_topic_5});
+    relay.handlers.push({open: open_4, msg: msg_3});
     if (cache && cache.doc) {
       show(true);
     }
@@ -2430,13 +2430,13 @@ function fn_root_xtlh(root) {
     setInterval(tick, 2000);
     return db;
   }
-  function fn_41() {
+  function make_room() {
     return makeRoom();
   }
-  function fn_text(text) {
+  function parse_2(text) {
     return parseKB(text).then(normalize);
   }
-  Mainkey = {version: VERSION, host: host, makeRoom: fn_41, load: load, mount: mount, scan: scan, parse: fn_text, Database: Database};
+  Mainkey = {version: VERSION, host: host, makeRoom: make_room, load: load, mount: mount, scan: scan, parse: parse_2, Database: Database};
   root.Mainkey = Mainkey;
   if (((typeof module) !== "undefined") && module.exports) {
     module.exports = Mainkey;

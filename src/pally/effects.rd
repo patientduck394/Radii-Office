@@ -1,20 +1,19 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Effects (Unlicense / CC0): a real effect stack for shapes, paths and pictures, drawn with the canvas so the screen and the exported file match.
 # e.fxs is a list of { k, on, ... }: drop, inner, oglow, iglow, outline, overlay, bevel, blur. Each is drawn from the element's own alpha shape.
-use strict
 PL = (window.PL := window.PL or {})
 PL.FXKINDS = {"drop": {"name": "Drop shadow", "d": {"x": 0, "y": 10, "b": 24, "s": 0, "c": "#000000", "o": 0.35}}, "inner": {"name": "Inner shadow", "d": {"x": 0, "y": 6, "b": 12, "c": "#000000", "o": 0.4}}, "oglow": {"name": "Outer glow", "d": {"b": 24, "i": 1, "c": "#ff8a1f", "o": 0.8}}, "iglow": {"name": "Inner glow", "d": {"b": 16, "c": "#ffffff", "o": 0.7}}, "outline": {"name": "Outline", "d": {"w": 6, "c": "#ffffff", "o": 1}}, "overlay": {"name": "Color overlay", "d": {"c": "#ff8a1f", "o": 0.5}}, "bevel": {"name": "Bevel", "d": {"d": 6, "b": 6, "hi": "#ffffff", "sh": "#000000", "o": 0.55}}, "blur": {"name": "Layer blur", "d": {"r": 6}}, "lshadow": {"name": "Long shadow", "d": {"a": 45, "l": 60, "c": "#000000", "o": 0.3}}, "extrude": {"name": "3D extrude", "d": {"a": 50, "l": 18, "c": "#1e293b", "o": 1}}, "istroke": {"name": "Inside stroke", "d": {"w": 5, "c": "#ffffff", "o": 1}}, "glitch": {"name": "RGB glitch", "d": {"d": 7, "c": "#00e5ff", "c2": "#ff2bd6", "o": 0.85}}, "motion": {"name": "Motion blur", "d": {"a": 0, "l": 36, "o": 1}}, "reflect": {"name": "Reflection", "d": {"g": 6, "h": 55, "o": 0.4}}, "shine": {"name": "Gloss shine", "d": {"a": 120, "w": 34, "p": 40, "o": 0.55, "c": "#ffffff"}}, "pattern": {"name": "Pattern", "d": {"t": 1, "s": 12, "a": 45, "c": "#000000", "o": 0.2}}, "grain": {"name": "Film grain", "d": {"amt": 0.3, "s": 1, "c": "#000000"}}, "pixel": {"name": "Pixelate", "d": {"s": 8}}, "filter": {"name": "Color adjust", "d": {"br": 100, "ct": 100, "sa": 100, "hue": 0, "gray": 0}}, "duotone": {"name": "Duotone", "d": {"c": "#1e1b4b", "c2": "#fbbf24", "o": 1}}, "bgblur": {"name": "Background blur", "d": {"r": 12}}, "bgtint": {"name": "Background tint", "d": {"c": "#ffffff", "o": 0.35}}}
 PL.FXLIST = ["drop", "inner", "oglow", "iglow", "outline", "overlay", "bevel", "blur", "lshadow", "extrude", "istroke", "glitch", "motion", "reflect", "shine", "pattern", "grain", "pixel", "filter", "duotone", "bgblur", "bgtint"]
-def fn_k(k):
+def fx_new(k):
     return Object.assign({"k": k, "on": True}, JSON.parse(JSON.stringify(PL.FXKINDS[k].d)))
-PL.fxNew = fn_k
-def fn_e(e):
+PL.fxNew = fx_new
+def has_fxs(e):
     def any_f(f):
         return f.on != False and f.k != "bgblur" and f.k != "bgtint"
     return not not (e and (PL.warpOn and PL.warpOn(e) or e.fxs and e.fxs.some(any_f) or e.photo and PL.photoActive and PL.photoActive(e.photo)))
-PL.hasFxs = fn_e
+PL.hasFxs = has_fxs
 # text used to have its own one-pick effects (e.fx); they are turned into stack effects (e.fxs) the first time the text is drawn
-def fn_e_2(e):
+def fx_migrate(e):
     if not e or e.type != "text" or not e.fx:
         return
     f = e.fx
@@ -32,12 +31,12 @@ def fn_e_2(e):
         add = {"k": "lshadow", "on": True, "a": 45, "l": (f.d or 8) * 2, "c": f.c or "#ff8a1f", "o": 0.4}
     if add:
         e.fxs = (e.fxs or []).concat([add])
-PL.fxMigrate = fn_e_2
+PL.fxMigrate = fx_migrate
 def active(e):
     def keep_f(f):
         return f.on != False and PL.FXKINDS[f.k]
     return (e.fxs or []).filter(keep_f)
-def fn_e_3(e):
+def fx_pad(e):
     p = 4
     def each_f(f):
         v = 0
@@ -62,7 +61,7 @@ def fn_e_3(e):
     if PL.warpPad:
         p = Math.max(p, PL.warpPad(e) + 6)
     return Math.ceil(p)
-PL.fxPad = fn_e_3
+PL.fxPad = fx_pad
 def mk(W, H):
     c = document.createElement("canvas")
     c.width = W
@@ -211,7 +210,7 @@ def patternTile(f, q):
         x.fillRect(0, 0, T, S)
     return c
 # draws the element with its effects at the current origin (the element's own top-left); drawEl is the plain renderer
-def fn_ctx(ctx, e, imgs, drawEl):
+def fx_stack_draw(ctx, e, imgs, drawEl):
     t = ctx.getTransform()
     q = Math.max(1, Math.min(4, Math.hypot(t.a, t.b)))
     p = PL.fxPad(e)
@@ -364,7 +363,7 @@ def fn_ctx(ctx, e, imgs, drawEl):
         elif f.k == "pattern":
             var pt = rc.createPattern(patternTile(f, q), "repeat")
             if pt and pt.setTransform and window.DOMMatrix:
-                pt.setTransform(new DOMMatrix().rotate(f.a))
+                pt.setTransform(DOMMatrix().rotate(f.a))
             rc.globalAlpha = f.o
             rc.globalCompositeOperation = "source-atop"
             rc.fillStyle = pt or f.c
@@ -386,7 +385,7 @@ def fn_ctx(ctx, e, imgs, drawEl):
             tx.putImageData(id, 0, 0)
             var gp = rc.createPattern(tile, "repeat")
             if gp and gp.setTransform and window.DOMMatrix:
-                gp.setTransform(new DOMMatrix().scale(Math.max(0.5, f.s * q)))
+                gp.setTransform(DOMMatrix().scale(Math.max(0.5, f.s * q)))
             rc.globalAlpha = f.amt
             rc.globalCompositeOperation = "source-atop"
             rc.fillStyle = gp or "#888"
@@ -399,9 +398,9 @@ def fn_ctx(ctx, e, imgs, drawEl):
         ctx.filter = "blur(" + blur * q + "px)"
     ctx.drawImage(R, -p, -p, W / q, H / q)
     ctx.restore()
-PL.fxStackDraw = fn_ctx
+PL.fxStackDraw = fx_stack_draw
 # for the page on screen: a canvas that shows the element with its effects (the element node positions it)
-def fn_e_4(e, imgs):
+def fx_canvas(e, imgs):
     p = PL.fxPad(e)
     q = 2
     c = document.createElement("canvas")
@@ -413,4 +412,4 @@ def fn_e_4(e, imgs):
     ctx.translate(p, p)
     PL.drawEl(ctx, Object.assign({}, e, {"x": 0, "y": 0, "rot": 0, "flipX": False, "flipY": False, "opacity": 1, "blend": "normal"}), imgs)
     return c
-PL.fxCanvas = fn_e_4
+PL.fxCanvas = fx_canvas

@@ -4,7 +4,7 @@ function fn_root_nnut(root) {
   let OPS, isO, isW, grp, tk, LOGIC, curAsync, AUG;
   function Err(msg, line) {
     let e;
-    e = new Error(msg);
+    e = Error(msg);
     e.line = line;
     return e;
   }
@@ -1217,7 +1217,7 @@ function fn_root_nnut(root) {
   }
   function verify(js_) {
     try {
-      new Function("S", "B", (("with(S){with(B){ (async function(){" + js_) + "\n}) }}"));
+      Function("S", "B", (("with(S){with(B){ (async function(){" + js_) + "\n}) }}"));
       return "";
     } catch (__e2) {
       {

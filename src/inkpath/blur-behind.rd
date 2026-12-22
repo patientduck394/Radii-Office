@@ -45,7 +45,9 @@ def fn_root_4pd2(root):
         if not amount or FLAT.test(obj.type):
             return noChange
         nodes = Array.from(layer.childNodes).slice(start)
-        el = nodes.find(lambda n: n.classList and n.classList.contains("shape-element"))
+        def find_n(n):
+            return n.classList and n.classList.contains("shape-element")
+        el = nodes.find(find_n)
         if not el:
             return noChange
         # everything drawn before this shape (the first child is the canvas border)
@@ -107,13 +109,17 @@ def fn_root_4pd2(root):
         g.setAttribute("data-blur-behind", idx)
         inner = document.createElementNS(NS, "g")
         inner.setAttribute("filter", "url(#bbf-" + idx + ")")
-        before.forEach(lambda n: inner.appendChild(copyOf(n)))
+        def each_n(n):
+            return inner.appendChild(copyOf(n))
+        before.forEach(each_n)
         g.appendChild(inner)
         # the originals move into one group wearing the mask (they keep working: moving nodes keeps their handlers)
         keep = document.createElementNS(NS, "g")
         keep.setAttribute("mask", "url(#bbm-" + idx + ")")
         keep.setAttribute("data-bb-keep", idx)
-        before.forEach(lambda n: keep.appendChild(n))
+        def each_n_2(n):
+            return keep.appendChild(n)
+        before.forEach(each_n_2)
         layer.insertBefore(keep, layer.childNodes[1] or None)
         layer.insertBefore(g, nodes[0])
         return Array.prototype.indexOf.call(layer.childNodes, g)

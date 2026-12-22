@@ -1,11 +1,10 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Image resize handles (Writeout + Bitbook)! Click a picture and it gets
 # eight big, easy-to-grab handles: four corners (they keep the picture's
 # shape, hold Shift to stretch freely) and four edges (stretch just that
 # direction)! Identical copy in both apps (loaded after app.js)!
 # =====================================================================
-use strict
 ed = document.getElementById("wysiwyg-canvas")
 if not ed:
     return
@@ -108,9 +107,9 @@ def move(e):
     corner = wantsW and wantsH
     if corner and not e.shiftKey:
         # Keep the picture's shape: follow whichever direction moved more!
-        const sw = w / drag.w
-        const sh = hh / drag.hh
-        const s = sw if Math.abs(sw - 1) > Math.abs(sh - 1) else sh
+        sw = w / drag.w
+        sh = hh / drag.hh
+        s = sw if Math.abs(sw - 1) > Math.abs(sh - 1) else sh
         w = drag.w * s
         hh = w / ratio
     elif wantsW and not wantsH:
@@ -161,13 +160,13 @@ def on_keydown(e):
     if e.key == "Escape":
         select(None)
     elif (e.key == "Delete" or e.key == "Backspace") and not drag and document.activeElement == document.body:
-        const h = holderOf(img)
+        h = holderOf(img)
         select(None)
         h.remove()
         ed.dispatchEvent(new InputEvent("input", {"bubbles": True, "inputType": "deleteContent"}))
 document.addEventListener("keydown", on_keydown)
 document.addEventListener("scroll", soon, True)
 window.addEventListener("resize", soon)
-new MutationObserver(soon).observe(ed, {"childList": True, "subtree": True, "attributes": True, "attributeFilter": ["style", "class"]})
+MutationObserver(soon).observe(ed, {"childList": True, "subtree": True, "attributes": True, "attributeFilter": ["style", "class"]})
 ed.addEventListener("load", soon, True)
 window.KdImageResize = {"select": select}

@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Notebook tools for Writeout's Ink Drawing, in the spirit of GoodNotes:
 # Lasso        draw a loop around strokes, then move them, resize them (drag the corner dot), copy, recolor or delete them
@@ -10,16 +10,19 @@
 # Colors       any color from a color picker, next to the 16 ready-made ones
 # It plugs into annotate-ink.js (window.AnnotateInk.api) and shows its own strip above the Annotate bar.
 # =====================================================================
-use strict
 NS = "http://www.w3.org/2000/svg"
-AI = lambda: window.AnnotateInk
-A = lambda: AI() and AI().api or None
+def AI():
+    return window.AnnotateInk
+def A():
+    return AI() and AI().api or None
 TOOLS = [["pen", "Pen", "<path d=\"M3 13l1-3 7-7 2 2-7 7z\"/>"], ["lasso", "Lasso", "<path d=\"M8 3c3.5 0 6 1.3 6 3.2S11.500 9.500 8 9.500 2 8.100 2 6.200 4.500 3 8 3z\" stroke-dasharray=\"2 1.600\"/><path d=\"M6 9.500c-.6 1.200-.2 2.500 1.200 3.300\"/>"], ["line", "Line", "<path d=\"M3 13L13 3\"/>"], ["arrow", "Arrow", "<path d=\"M3 13L13 3M7 3h6v6\"/>"], ["rect", "Box", "<rect x=\"3\" y=\"4\" width=\"10\" height=\"8\" rx=\"1\"/>"], ["ellipse", "Circle", "<ellipse cx=\"8\" cy=\"8\" rx=\"5.500\" ry=\"4.500\"/>"], ["laser", "Laser", "<circle cx=\"8\" cy=\"8\" r=\"2.200\" fill=\"currentColor\"/><path d=\"M8 1.500v2M8 12.500v2M1.500 8h2M12.500 8h2\"/>"]]
-ico = lambda inner: "<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.500\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + inner + "</svg>"
+def ico(inner):
+    return "<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.500\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + inner + "</svg>"
 # ---------- paper ----------
 PAPERS = [["blank", "Blank"], ["lined", "Lined"], ["grid", "Grid"], ["dots", "Dots"], ["music", "Music"]]
 SHEETS = [["white", "White", "#ffffff", "rgba(37,99,235,.22)", "#1f2430"], ["cream", "Cream", "#fff7e0", "rgba(146,98,20,.22)", "#2b2418"], ["legal", "Legal pad", "#fff9b8", "rgba(37,99,235,.28)", "#27250f"], ["blue", "Light blue", "#e8f2ff", "rgba(37,99,235,.24)", "#172033"], ["green", "Light green", "#e9f6e9", "rgba(22,101,52,.24)", "#14261a"], ["dark", "Dark", "#1d2230", "rgba(255,255,255,.16)", "#e8ecf5"]]
-svgUri = lambda w, h, body: "url(\"data:image/svg+xml," + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + w + "\" height=\"" + h + "\">" + body + "</svg>") + "\")"
+def svgUri(w, h, body):
+    return "url(\"data:image/svg+xml," + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + w + "\" height=\"" + h + "\">" + body + "</svg>") + "\")"
 PBG = {}
 def paperCss():
     let css = ""
@@ -55,14 +58,15 @@ try:
 except Exception as e:
     pass
 # ---------- paths ----------
-r1 = lambda n: Math.round(n * 10) / 10
+def r1(n):
+    return Math.round(n * 10) / 10
 # change every point of an Annotate path (M, L and Q parts; the tiny relative "l" of a dot stays as it is)
 def xf(d, fn):
     def replace_m(m, c, body):
         n = body.trim().split(regex(r"\s+", "")).map(Number)
         out = []
         cfor let i = 0; i + 1 < n.length; i += 2:
-            const q = fn(n[i], n[i + 1])
+            q = fn(n[i], n[i + 1])
             out.push(r1(q[0]), r1(q[1]))
         return c + out.join(" ")
     return String(d).replace(regex(r"([MLQ])([^MLQl]*)", "g"), replace_m)
@@ -78,12 +82,13 @@ def ptsOf(d):
 def inPoly(p, poly):
     c = False
     cfor let i = 0, j = poly.length - 1; i < poly.length; j = (i++):
-        const a = poly[i]
-        const b = poly[j]
+        a = poly[i]
+        b = poly[j]
         if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]:
             c = not c
     return c
-dist = lambda a, b: Math.hypot(a[0] - b[0], a[1] - b[1])
+def dist(a, b):
+    return Math.hypot(a[0] - b[0], a[1] - b[1])
 def bbox(list, idx):
     x0 = 1e9
     y0 = 1e9
@@ -109,23 +114,26 @@ def shapePath(kind, a, b, shift):
     if shift:
         if kind == "line" or kind == "arrow":
             const ang = Math.round(Math.atan2(y1 - y0, x1 - x0) / (Math.PI / 4)) * (Math.PI / 4)
-            const L = dist(a, b)
+            L = dist(a, b)
             x1 = x0 + Math.cos(ang) * L
             y1 = y0 + Math.sin(ang) * L
         else:
-            const m = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))
+            m = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))
             x1 = x0 + Math.sign(x1 - x0 or 1) * m
             y1 = y0 + Math.sign(y1 - y0 or 1) * m
-    R = lambda n: r1(n)
+    def R(n):
+        return r1(n)
     if kind == "line":
         return "M" + R(x0) + " " + R(y0) + "L" + R(x1) + " " + R(y1)
     if kind == "arrow":
         const ang = Math.atan2(y1 - y0, x1 - x0)
-        const w = A().get().w or 6
-        const hl = Math.min(dist([x0, y0], [x1, y1]) * 0.6, 12 + w * 1.6)
-        const h = lambda s: [x1 - hl * Math.cos(ang + s), y1 - hl * Math.sin(ang + s)]
-        const h1 = h(0.5)
-        const h2 = h(-0.5)
+        w = A().get().w or 6
+        hl = Math.min(dist([x0, y0], [x1, y1]) * 0.6, 12 + w * 1.6)
+        def fn_s(s):
+            return [x1 - hl * Math.cos(ang + s), y1 - hl * Math.sin(ang + s)]
+        h = fn_s
+        h1 = h(0.5)
+        h2 = h(-0.5)
         return "M" + R(x0) + " " + R(y0) + "L" + R(x1) + " " + R(y1) + "M" + R(h1[0]) + " " + R(h1[1]) + "L" + R(x1) + " " + R(y1) + "L" + R(h2[0]) + " " + R(h2[1])
     if kind == "rect":
         return "M" + R(x0) + " " + R(y0) + "L" + R(x1) + " " + R(y0) + "L" + R(x1) + " " + R(y1) + "L" + R(x0) + " " + R(y1) + "L" + R(x0) + " " + R(y0)
@@ -136,7 +144,7 @@ def shapePath(kind, a, b, shift):
     ry = Math.abs(y1 - y0) / 2
     d = ""
     cfor let i = 0; i <= 56; i += 1:
-        const t = i / 56 * Math.PI * 2
+        t = i / 56 * Math.PI * 2
         d += ("L" if i else "M") + R(cx + Math.cos(t) * rx) + " " + R(cy + Math.sin(t) * ry)
     return d
 # hold still at the end of a stroke: a nearly straight stroke becomes a line, a closed one a circle or a box
@@ -144,7 +152,7 @@ def snap(pts):
     if not snapOn or tool != "pen" or not pts or pts.length < 6:
         return None
     len = 0
-    cfor let i = 1; i < pts.length; i += 1:
+    for i in range(1, pts.length):
         len += dist(pts[i - 1], pts[i])
     if len < 30:
         return None
@@ -152,15 +160,15 @@ def snap(pts):
     b = pts[pts.length - 1]
     chord = dist(a, b)
     if chord > len * 0.6:
-        let dev = 0
+        dev = 0
         def each_p_2(p):
             dev = Math.max(dev, Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / (chord or 1))
         pts.forEach(each_p_2)
         if dev <= chord * 0.07 + 2:
             let e = b
-            const ang = Math.atan2(b[1] - a[1], b[0] - a[0])
-            const q = Math.PI / 2
-            const near = Math.round(ang / q) * q
+            ang = Math.atan2(b[1] - a[1], b[0] - a[0])
+            q = Math.PI / 2
+            near = Math.round(ang / q) * q
             if Math.abs(ang - near) < 0.06:
                 e = [a[0] + Math.cos(near) * chord, a[1] + Math.sin(near) * chord]
             return "M" + r1(a[0]) + " " + r1(a[1]) + "L" + r1(e[0]) + " " + r1(e[1])
@@ -200,7 +208,8 @@ def snap(pts):
 def layerNow():
     a = A()
     return a.layerOf(False) if a else None
-strokes = lambda layer: AI().strokesOf(layer)
+def strokes(layer):
+    return AI().strokesOf(layer)
 def commit(layer, before, after):
     a = A()
     a.pushU(before)
@@ -218,9 +227,11 @@ def drawOvl(poly):
     g.setAttribute("pointer-events", "none")
     h = ""
     if poly and poly.length > 1:
-        h += "<path d=\"M" + poly.map(lambda p: r1(p[0]) + " " + r1(p[1])).join("L") + "Z\" fill=\"rgba(124,58,237,.10)\" stroke=\"#7c3aed\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>"
+        def map_p(p):
+            return r1(p[0]) + " " + r1(p[1])
+        h += "<path d=\"M" + poly.map(map_p).join("L") + "Z\" fill=\"rgba(124,58,237,.10)\" stroke=\"#7c3aed\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>"
     if sel.length:
-        const bb = bbox(strokes(layer), sel)
+        bb = bbox(strokes(layer), sel)
         if bb:
             h += "<rect x=\"" + bb.x0 + "\" y=\"" + bb.y0 + "\" width=\"" + (bb.x1 - bb.x0) + "\" height=\"" + (bb.y1 - bb.y0) + "\" fill=\"rgba(124,58,237,.06)\" stroke=\"#7c3aed\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/><circle cx=\"" + bb.x1 + "\" cy=\"" + bb.y1 + "\" r=\"7\" fill=\"#fff\" stroke=\"#7c3aed\" stroke-width=\"2.5\"/>"
     g.innerHTML = h
@@ -229,7 +240,7 @@ def clearSel():
     sel = []
     l = layerNow()
     if l:
-        const g = l.querySelector(".gn-ovl")
+        g = l.querySelector(".gn-ovl")
         if g:
             g.remove()
     buildStrip()
@@ -237,8 +248,10 @@ def selTransform(fn):
     layer = layerNow()
     if not layer or not sel.length:
         return
+    def map_s(s):
+        return Object.assign({}, s)
     before = strokes(layer)
-    list = before.map(lambda s: Object.assign({}, s))
+    list = before.map(map_s)
     def each_i_2(i):
         if list[i]:
             list[i] = fn(list[i])
@@ -265,14 +278,18 @@ def down(e, layer):
         laserAdd(e)
         return True
     if tool == "lasso":
-        const list = strokes(layer)
+        list = strokes(layer)
         if sel.length:
-            const bb = bbox(list, sel)
+            bb = bbox(list, sel)
             if bb and Math.hypot(p[0] - bb.x1, p[1] - bb.y1) < 16:
-                drag = {"kind": "scale", "start": p, "bb": bb, "base": list.map(lambda s: Object.assign({}, s))}
+                def map_s_2(s):
+                    return Object.assign({}, s)
+                drag = {"kind": "scale", "start": p, "bb": bb, "base": list.map(map_s_2)}
                 return True
             if bb and p[0] >= bb.x0 and p[0] <= bb.x1 and p[1] >= bb.y0 and p[1] <= bb.y1:
-                drag = {"kind": "move", "start": p, "base": list.map(lambda s: Object.assign({}, s))}
+                def map_s_3(s):
+                    return Object.assign({}, s)
+                drag = {"kind": "move", "start": p, "base": list.map(map_s_3)}
                 return True
             clearSel()
         drag = {"kind": "lasso", "pts": [p]}
@@ -296,7 +313,7 @@ def move(e):
         return
     p = a.local(layer, e)
     if drag.kind == "lasso":
-        const l = drag.pts[drag.pts.length - 1]
+        l = drag.pts[drag.pts.length - 1]
         if dist(l, p) > 3:
             drag.pts.push(p)
             drawOvl(drag.pts)
@@ -305,21 +322,27 @@ def move(e):
         drag.st.d = shapePath(drag.shape, drag.start, p, e.shiftKey)
         drag.g.innerHTML = AI().strokeSvg(drag.st)
         return
-    gs = sel.map(lambda i: layer.querySelector("g.ank-stroke[data-i=\"" + i + "\"]"))
+    def map_i(i):
+        return layer.querySelector("g.ank-stroke[data-i=\"" + i + "\"]")
+    gs = sel.map(map_i)
     if drag.kind == "move":
         drag.dx = p[0] - drag.start[0]
         drag.dy = p[1] - drag.start[1]
-        gs.forEach(lambda g: g and g.setAttribute("transform", "translate(" + drag.dx + " " + drag.dy + ")"))
+        def each_g(g):
+            return g and g.setAttribute("transform", "translate(" + drag.dx + " " + drag.dy + ")")
+        gs.forEach(each_g)
         const ov = layer.querySelector(".gn-ovl")
         if ov:
             ov.setAttribute("transform", "translate(" + drag.dx + " " + drag.dy + ")")
     elif drag.kind == "scale":
-        const bb = drag.bb
-        const w0 = Math.max(10, bb.x1 - bb.x0)
-        const h0 = Math.max(10, bb.y1 - bb.y0)
-        let k = Math.max(0.15, Math.min(8, Math.max((p[0] - bb.x0) / w0, (p[1] - bb.y0) / h0)))
+        bb = drag.bb
+        w0 = Math.max(10, bb.x1 - bb.x0)
+        h0 = Math.max(10, bb.y1 - bb.y0)
+        k = Math.max(0.15, Math.min(8, Math.max((p[0] - bb.x0) / w0, (p[1] - bb.y0) / h0)))
         drag.k = k
-        gs.forEach(lambda g: g and g.setAttribute("transform", "translate(" + bb.x0 + " " + bb.y0 + ") scale(" + k + ") translate(" + -bb.x0 + " " + -bb.y0 + ")"))
+        def each_g_2(g):
+            return g and g.setAttribute("transform", "translate(" + bb.x0 + " " + bb.y0 + ") scale(" + k + ") translate(" + -bb.x0 + " " + -bb.y0 + ")")
+        gs.forEach(each_g_2)
         const ov = layer.querySelector(".gn-ovl")
         if ov:
             ov.setAttribute("transform", "translate(" + bb.x0 + " " + bb.y0 + ") scale(" + k + ") translate(" + -bb.x0 + " " + -bb.y0 + ")")
@@ -335,7 +358,7 @@ def up(e):
     if d.kind == "laser":
         return
     if d.kind == "lasso":
-        const poly = d.pts
+        poly = d.pts
         const list = strokes(layer)
         sel = []
         if poly.length > 3:
@@ -343,7 +366,9 @@ def up(e):
                 pp = ptsOf(s.d)
                 if not pp.length:
                     return
-                inside = pp.filter(lambda q: inPoly(q, poly)).length
+                def keep_q(q):
+                    return inPoly(q, poly)
+                inside = pp.filter(keep_q).length
                 if inside / pp.length >= 0.6:
                     sel.push(i)
             list.forEach(each_s)
@@ -352,7 +377,7 @@ def up(e):
         return
     if d.kind == "shape":
         d.g.remove()
-        const end = a.local(layer, e)
+        end = a.local(layer, e)
         if dist(d.start, end) < 4:
             return
         d.st.d = shapePath(d.shape, d.start, end, e.shiftKey)
@@ -362,27 +387,41 @@ def up(e):
         commit(layer, before, list)
         return
     if d.kind == "move" and (d.dx or d.dy):
-        const dx = d.dx
-        const dy = d.dy
-        const before = d.base.map(lambda s: Object.assign({}, s))
-        const list = d.base.map(lambda s: Object.assign({}, s))
+        def map_s_4(s):
+            return Object.assign({}, s)
+        def map_s_5(s):
+            return Object.assign({}, s)
+        dx = d.dx
+        dy = d.dy
+        const before = d.base.map(map_s_4)
+        const list = d.base.map(map_s_5)
         def each_i_3(i):
-            list[i].d = xf(list[i].d, lambda x, y: [x + dx, y + dy])
+            def xf_fn_x(x, y):
+                return [x + dx, y + dy]
+            list[i].d = xf(list[i].d, xf_fn_x)
         sel.forEach(each_i_3)
         commit(layer, before, list)
     elif d.kind == "scale" and d.k and Math.abs(d.k - 1) > 0.01:
-        const k = d.k
-        const ox = d.bb.x0
-        const oy = d.bb.y0
-        const before = d.base.map(lambda s: Object.assign({}, s))
-        const list = d.base.map(lambda s: Object.assign({}, s))
+        def map_s_6(s):
+            return Object.assign({}, s)
+        def map_s_7(s):
+            return Object.assign({}, s)
+        k = d.k
+        ox = d.bb.x0
+        oy = d.bb.y0
+        const before = d.base.map(map_s_6)
+        const list = d.base.map(map_s_7)
         def each_i_4(i):
-            list[i].d = xf(list[i].d, lambda x, y: [ox + (x - ox) * k, oy + (y - oy) * k])
+            def xf_fn_x_2(x, y):
+                return [ox + (x - ox) * k, oy + (y - oy) * k]
+            list[i].d = xf(list[i].d, xf_fn_x_2)
             list[i].w = Math.max(0.5, Math.min(60, r1(list[i].w * Math.sqrt(k))))
         sel.forEach(each_i_4)
         commit(layer, before, list)
     else:
-        layer.querySelectorAll("g.ank-stroke").forEach(lambda g: g.removeAttribute("transform"))
+        def each_g_3(g):
+            return g.removeAttribute("transform")
+        layer.querySelectorAll("g.ank-stroke").forEach(each_g_3)
     drawOvl()
 document.addEventListener("pointermove", move, True)
 document.addEventListener("pointerup", up, True)
@@ -392,8 +431,10 @@ def del_():
     layer = layerNow()
     if not layer or not sel.length:
         return
+    def keep_s(s, i):
+        return sel.indexOf(i) < 0
     before = strokes(layer)
-    list = before.filter(lambda s, i: sel.indexOf(i) < 0)
+    list = before.filter(keep_s)
     sel = []
     commit(layer, before, list)
     drawOvl()
@@ -407,7 +448,9 @@ def dup():
     n = []
     def each_i_5(i):
         s = Object.assign({}, before[i])
-        s.d = xf(s.d, lambda x, y: [x + 24, y + 24])
+        def xf_fn_x_3(x, y):
+            return [x + 24, y + 24]
+        s.d = xf(s.d, xf_fn_x_3)
         n.push(list.length)
         list.push(s)
     sel.forEach(each_i_5)
@@ -416,7 +459,9 @@ def dup():
     drawOvl()
 def recolor():
     c = A().get().color
-    selTransform(lambda s: Object.assign({}, s, {"c": c}))
+    def sel_transform_fn_s(s):
+        return Object.assign({}, s, {"c": c})
+    selTransform(sel_transform_fn_s)
 def key(e):
     if not active or not sel.length or e.target and e.target.closest and e.target.closest(".gn-bar"):
         return False
@@ -454,11 +499,13 @@ def laserDraw(now):
     c = laserCv.getContext("2d")
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
     c.clearRect(0, 0, W, H)
-    laserPts = laserPts.filter(lambda p: now - p.t < 900)
+    def keep_p(p):
+        return now - p.t < 900
+    laserPts = laserPts.filter(keep_p)
     c.lineCap = "round"
     c.lineJoin = "round"
     cfor let i = 1; i < laserPts.length; i += 1:
-        const age = 1 - (now - laserPts[i].t) / 900
+        age = 1 - (now - laserPts[i].t) / 900
         c.strokeStyle = "rgba(255,40,40," + (0.85 * Math.max(0, age)).toFixed(3) + ")"
         c.shadowColor = "#ff2d2d"
         c.shadowBlur = 14
@@ -468,7 +515,7 @@ def laserDraw(now):
         c.lineTo(laserPts[i].x, laserPts[i].y)
         c.stroke()
     if laserPts.length:
-        const l = laserPts[laserPts.length - 1]
+        l = laserPts[laserPts.length - 1]
         if now - l.t < 900:
             c.shadowBlur = 18
             c.fillStyle = "rgba(255,60,60," + Math.max(0, 1 - (now - l.t) / 900).toFixed(3) + ")"
@@ -477,7 +524,8 @@ def laserDraw(now):
             c.fill()
         laserRaf = requestAnimationFrame(laserDraw)
 # ---------- paper ----------
-canvas = lambda: document.getElementById("wysiwyg-canvas")
+def canvas():
+    return document.getElementById("wysiwyg-canvas")
 def currentPaper():
     l = (canvas() or document).querySelector("svg.an-ink-layer")
     return l and l.getAttribute("data-paper") or ""
@@ -511,7 +559,9 @@ def syncPaper():
         else:
             c.removeAttribute("data-paper")
         if not active:
-            c.querySelectorAll(".gn-ovl").forEach(lambda g: g.remove())
+            def each_g_4(g):
+                return g.remove()
+            c.querySelectorAll(".gn-ovl").forEach(each_g_4)
     syncT = setTimeout(later, 60)
 # ---------- the strip ----------
 def css():
@@ -528,9 +578,9 @@ def pickTool(t):
         a.setErase(False)
     if t != "lasso":
         sel = []
-        const l = layerNow()
+        l = layerNow()
         if l:
-            const g = l.querySelector(".gn-ovl")
+            g = l.querySelector(".gn-ovl")
             if g:
                 g.remove()
     document.body.className = document.body.className.replace(regex(r"\bgn-tool-\w+", "g"), "").trim()
@@ -588,13 +638,19 @@ def buildStrip():
                 return buildStrip()
             if b.dataset.pp or b.dataset.sheet:
                 const cur = (currentPaper() or "blank:white").split(":")
-                const v = (b.dataset.pp or cur[0]) + ":" + (b.dataset.sheet or cur[1])
+                v = (b.dataset.pp or cur[0]) + ":" + (b.dataset.sheet or cur[1])
                 return setPaper(v)
         strip.addEventListener("click", on_click)
     cur = (currentPaper() or "blank:white").split(":")
     a = A()
     strip.hidden = False
-    strip.innerHTML = "<span class=\"gn-group\" style=\"display:flex;gap:2px\">" + TOOLS.map(lambda t: "<button type=\"button\" class=\"gn-b" + (" on" if tool == t[0] else "") + "\" data-tool=\"" + t[0] + "\" title=\"" + ("Pen: draw freely" if t[0] == "pen" else ("Lasso: loop strokes to move, resize, copy, recolor or delete them" if t[0] == "lasso" else ("Laser pointer: a fading red trail that is not saved" if t[0] == "laser" else t[1] + ": drag to draw it (hold Shift to keep it straight or square)"))) + "\">" + ico(t[2]) + t[1] + "</button>").join("") + "</span>" + ("<span class=\"gn-sep\"></span><span style=\"display:flex;gap:2px\"><button type=\"button\" class=\"gn-b\" data-act=\"dup\" title=\"Copy the selected strokes (Ctrl+D)\">Duplicate</button><button type=\"button\" class=\"gn-b\" data-act=\"recolor\" title=\"Paint the selected strokes in the pen color\">Recolor</button><button type=\"button\" class=\"gn-b dng\" data-act=\"del\" title=\"Delete the selected strokes (Delete)\">Delete</button></span>" if sel.length else "") + "<span class=\"gn-sep\"></span><span style=\"display:flex;gap:2px;align-items:center\">" + "<input type=\"color\" class=\"gn-color\" value=\"" + (a.get().color if regex(r"^#[0-9a-f]{6}$", "i").test(a and a.get().color) else "#7c3aed") + "\" title=\"Any color\">" + "<button type=\"button\" class=\"gn-b" + (" on" if snapOn else "") + "\" data-act=\"snap\" title=\"Hold still at the end of a stroke to turn it into a clean line, circle or box\">Snap</button>" + "<button type=\"button\" class=\"gn-b" + (" on" if penOnly else "") + "\" data-act=\"penonly\" title=\"Ignore finger touches so a resting palm does not draw\">Pen only</button>" + "<button type=\"button\" class=\"gn-b" + (" on" if paperOpen else "") + "\" data-act=\"paper\" title=\"Page paper: lined, grid, dots, music, and paper colors\">Paper &#9662;</button></span>" + ("<div class=\"gn-paper\"><h5>Paper</h5><div class=\"gn-row\">" + PAPERS.map(lambda p: "<button type=\"button\" class=\"gn-pp" + (" on" if cur[0] == p[0] else "") + "\" data-pp=\"" + p[0] + "\" style=\"background-image:" + ("none" if p[0] == "blank" else paperThumb(p[0])) + "\">" + p[1] + "</button>").join("") + "</div><h5>Paper color</h5><div class=\"gn-row\">" + SHEETS.map(lambda s: "<button type=\"button\" class=\"gn-sw" + (" on" if cur[1] == s[0] else "") + "\" data-sheet=\"" + s[0] + "\" title=\"" + s[1] + "\" style=\"background:" + s[2] + "\"></button>").join("") + "</div></div>" if paperOpen else "")
+    def map_t(t):
+        return "<button type=\"button\" class=\"gn-b" + (" on" if tool == t[0] else "") + "\" data-tool=\"" + t[0] + "\" title=\"" + ("Pen: draw freely" if t[0] == "pen" else ("Lasso: loop strokes to move, resize, copy, recolor or delete them" if t[0] == "lasso" else ("Laser pointer: a fading red trail that is not saved" if t[0] == "laser" else t[1] + ": drag to draw it (hold Shift to keep it straight or square)"))) + "\">" + ico(t[2]) + t[1] + "</button>"
+    def map_p_2(p):
+        return "<button type=\"button\" class=\"gn-pp" + (" on" if cur[0] == p[0] else "") + "\" data-pp=\"" + p[0] + "\" style=\"background-image:" + ("none" if p[0] == "blank" else paperThumb(p[0])) + "\">" + p[1] + "</button>"
+    def map_s_8(s):
+        return "<button type=\"button\" class=\"gn-sw" + (" on" if cur[1] == s[0] else "") + "\" data-sheet=\"" + s[0] + "\" title=\"" + s[1] + "\" style=\"background:" + s[2] + "\"></button>"
+    strip.innerHTML = "<span class=\"gn-group\" style=\"display:flex;gap:2px\">" + TOOLS.map(map_t).join("") + "</span>" + ("<span class=\"gn-sep\"></span><span style=\"display:flex;gap:2px\"><button type=\"button\" class=\"gn-b\" data-act=\"dup\" title=\"Copy the selected strokes (Ctrl+D)\">Duplicate</button><button type=\"button\" class=\"gn-b\" data-act=\"recolor\" title=\"Paint the selected strokes in the pen color\">Recolor</button><button type=\"button\" class=\"gn-b dng\" data-act=\"del\" title=\"Delete the selected strokes (Delete)\">Delete</button></span>" if sel.length else "") + "<span class=\"gn-sep\"></span><span style=\"display:flex;gap:2px;align-items:center\">" + "<input type=\"color\" class=\"gn-color\" value=\"" + (a.get().color if regex(r"^#[0-9a-f]{6}$", "i").test(a and a.get().color) else "#7c3aed") + "\" title=\"Any color\">" + "<button type=\"button\" class=\"gn-b" + (" on" if snapOn else "") + "\" data-act=\"snap\" title=\"Hold still at the end of a stroke to turn it into a clean line, circle or box\">Snap</button>" + "<button type=\"button\" class=\"gn-b" + (" on" if penOnly else "") + "\" data-act=\"penonly\" title=\"Ignore finger touches so a resting palm does not draw\">Pen only</button>" + "<button type=\"button\" class=\"gn-b" + (" on" if paperOpen else "") + "\" data-act=\"paper\" title=\"Page paper: lined, grid, dots, music, and paper colors\">Paper &#9662;</button></span>" + ("<div class=\"gn-paper\"><h5>Paper</h5><div class=\"gn-row\">" + PAPERS.map(map_p_2).join("") + "</div><h5>Paper color</h5><div class=\"gn-row\">" + SHEETS.map(map_s_8).join("") + "</div></div>" if paperOpen else "")
     place()
 def paperThumb(pid):
     line = "rgba(37,99,235,.35)"
@@ -605,7 +661,7 @@ def paperThumb(pid):
     if pid == "dots":
         return svgUri(12, 12, "<circle cx=\"6\" cy=\"6\" r=\"1\" fill=\"rgba(37,99,235,.6)\"/>")
     b = ""
-    cfor let i = 0; i < 5; i += 1:
+    for i in range(5):
         b += "<rect y=\"" + (3 + i * 3) + "\" width=\"40\" height=\"1\" fill=\"" + line + "\"/>"
     return svgUri(40, 24, b)
 # sit right above the Annotate bar, wherever that is
@@ -633,7 +689,7 @@ def started():
             def fn_2():
                 if active:
                     place()
-            new MutationObserver(fn_2).observe(bar, {"childList": True})
+            MutationObserver(fn_2).observe(bar, {"childList": True})
             # choosing an ink or the eraser means "back to the pen"
             def on_click_2(e):
                 b = e.target.closest("button")
@@ -648,7 +704,7 @@ def stopped():
     paperOpen = False
     l = layerNow()
     if l:
-        const g = l.querySelector(".gn-ovl")
+        g = l.querySelector(".gn-ovl")
         if g:
             g.remove()
     if strip:
@@ -663,7 +719,7 @@ def changed():
     sel = []
     l = layerNow()
     if l:
-        const g = l.querySelector(".gn-ovl")
+        g = l.querySelector(".gn-ovl")
         if g:
             g.remove()
     buildStrip()
@@ -676,7 +732,7 @@ def wire():
     css()
     c = canvas()
     if c:
-        new MutationObserver(syncPaper).observe(c, {"childList": True, "subtree": True})
+        MutationObserver(syncPaper).observe(c, {"childList": True, "subtree": True})
         syncPaper()
 if document.readyState == "loading":
     document.addEventListener("DOMContentLoaded", wire)

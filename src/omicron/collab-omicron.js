@@ -44,13 +44,13 @@
     let added;
     added = false;
     function each_id(id, i) {
-      let at;
+      let at, p;
       if ((out.indexOf(id) !== (-1)) || (!exists(id))) {
         return;
       }
       at = 0;
       for (let k = i - 1; k >= 0; k -= 1) {
-        const p = out.indexOf(list[k]);
+        p = out.indexOf(list[k]);
         if (p !== (-1)) {
           at = p + 1;
           break;
@@ -110,18 +110,18 @@
     active = document.activeElement;
     prev = null;
     function each_item(item) {
-      let el, want;
+      let el, fresh, olds, news, i, off, want;
       el = have[item.id];
       delete have[item.id];
       if (el && ((all || dirty[item.id]))) {
-        const fresh = buildBlock(item);
+        fresh = buildBlock(item);
         if (el.contains(active) && active.isContentEditable) {
-          const olds = el.querySelectorAll("[contenteditable=\"true\"]");
-          const news = fresh.querySelectorAll("[contenteditable=\"true\"]");
-          const i = [].indexOf.call(olds, active);
+          olds = el.querySelectorAll("[contenteditable=\"true\"]");
+          news = fresh.querySelectorAll("[contenteditable=\"true\"]");
+          i = [].indexOf.call(olds, active);
           if (((((olds.length === news.length) && (i !== (-1))) && el.firstElementChild) && fresh.firstElementChild) && (el.firstElementChild.className === fresh.firstElementChild.className)) {
             if (active.innerHTML !== news[i].innerHTML) {
-              const off = caretOffset(active);
+              off = caretOffset(active);
               active.innerHTML = news[i].innerHTML;
               if (off != null) {
                 setCaret(active, off);
@@ -167,7 +167,7 @@
     Object.keys(have).forEach(each_k);
   }
   function apply(changed, full, lost) {
-    let again, order, a, b, byId, dirty, next, all, meta;
+    let again, order, a, b, byId, dirty, next, all, meta, i;
     lost = lost || {};
     again = [];
     function exists(id) {
@@ -205,7 +205,7 @@
       if (meta.accent && (meta.accent !== accentColor)) {
         accentColor = meta.accent;
         all = true;
-        const i = document.getElementById("accent-color");
+        i = document.getElementById("accent-color");
         if (i) {
           i.value = meta.accent;
         }
@@ -399,7 +399,7 @@
     reconcile(d, false);
     saveDoc();
   }
-  function fn() {
+  function list_2() {
     let out;
     out = [];
     function each_item_2(item, i) {
@@ -411,7 +411,7 @@
     elementsList.forEach(each_item_2);
     return out;
   }
-  function fn_text(text, me) {
+  function add_2(text, me) {
     let b, item;
     b = myBlock();
     item = b && find(b.dataset.id);
@@ -424,7 +424,7 @@
     redraw(item);
     return true;
   }
-  function fn_id(id, text, me) {
+  function reply_2(id, text, me) {
     let p, item, c;
     p = id.split("|");
     item = find(p[0]);
@@ -437,7 +437,7 @@
       redraw(item);
     }
   }
-  function fn_id_2(id) {
+  function resolve_2(id) {
     let p, item;
     p = id.split("|");
     item = find(p[0]);
@@ -452,7 +452,7 @@
       redraw(item);
     }
   }
-  function fn_id_3(id) {
+  function jump_2(id) {
     let b;
     b = page.querySelector(((".wysiwyg-block[data-id=\"" + id.split("|")[0]) + "\"]"));
     if (b) {
@@ -464,7 +464,7 @@
       setTimeout(later, 1300);
     }
   }
-  comments = {hint: "Comment on the card you are on", list: fn, add: fn_text, reply: fn_id, resolve: fn_id_2, jump: fn_id_3};
+  comments = {hint: "Comment on the card you are on", list: list_2, add: add_2, reply: reply_2, resolve: resolve_2, jump: jump_2};
   function badge(el, item) {
     let bd, n;
     bd = el.querySelector(":scope > .om-com-badge");
@@ -493,23 +493,23 @@
     bd.textContent = "💬 " + n;
   }
   origBuild = window.buildBlock;
-  function fn_item(item) {
+  function build_block(item) {
     let el;
     el = origBuild(item);
     badge(el, item);
     return el;
   }
-  window.buildBlock = fn_item;
-  function fn_k(k) {
+  window.buildBlock = build_block;
+  function mergeable_2(k) {
     return k === "order";
   }
-  RC.init({app: "omicron", appName: "Omicron", docName: "page", adapter: {snapshot: snapshot, apply: apply, mergeable: fn_k, begin: begin, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
-  function fn_2() {
+  RC.init({app: "omicron", appName: "Omicron", docName: "page", adapter: {snapshot: snapshot, apply: apply, mergeable: mergeable_2, begin: begin, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
+  function on_omicron_change() {
     RC.changed();
     RC.cursorMoved();
     drawSoon();
   }
-  window.onOmicronChange = fn_2;
+  window.onOmicronChange = on_omicron_change;
   function on_input() {
     typing = Date.now();
   }

@@ -1,16 +1,21 @@
-# radix: js wrap
+# radix: js strict wrap
 # iKD Notebook: text cells in Keydown and JavaScript cells that run in a shared session.
-use strict
-$ = lambda s, r=document: r.querySelector(s)
+def $(s, r=document):
+    return r.querySelector(s)
 K = window.iKD
 KEY = "ikd-notebook"
-esc = lambda s: String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
+def esc(s):
+    def replace_c(c):
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
+    return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
 def toast(m):
     t = document.createElement("div")
     t.className = "toast"
     t.textContent = m
     document.body.append(t)
-    setTimeout(lambda: t.remove(), 2200)
+    def later():
+        return t.remove()
+    setTimeout(later, 2200)
 WELCOME = "{import ikd}\n\n# Welcome to iKD notebooks\n\nAn **iKD** notebook is one plain-text file that mixes Keydown writing with code you can run. Click this text to edit it, and press **Shift+Enter** in a code cell to run it.\n\n```js {run}\nconst prices = { apple: 1.2, pear: 0.8, plum: 2.5 }\nObject.entries(prices).map(([name, price]) => ({ name, price, withTax: +(price * 1.2).toFixed(2) }))\n```\n\nVariables stay alive from one cell to the next, so this cell can use `prices`:\n\n```js {run}\nconst total = Object.values(prices).reduce((a, b) => a + b, 0)\nconsole.log(\"Total:\", total)\ntotal * 2\n```\n\n%milk.G(Tip) Use `display(html, \"html\")` to show your own markup.\n"
 let nb
 session = new K.Session()
@@ -19,7 +24,7 @@ saveT = 0
 ids = 0
 def load():
     try:
-        const t = localStorage.getItem(KEY)
+        t = localStorage.getItem(KEY)
         if t:
             return JSON.parse(t)
     except Exception as e:
@@ -31,21 +36,29 @@ nb = K.parse(st.text)
 $("#name").value = st.name or K.title(nb)
 def save():
     clearTimeout(saveT)
-    def later():
+    def later_2():
         try:
             localStorage.setItem(KEY, JSON.stringify({"name": $("#name").value, "text": K.serialize(nb)}))
         except Exception as e:
             toast("Could not save: the browser is full")
-    saveT = setTimeout(later, 400)
+    saveT = setTimeout(later_2, 400)
 def grow(ta):
     ta.style.height = "auto"
     ta.style.height = ta.scrollHeight + "px"
 def outHtml(o):
     if o.k == "table":
         try:
-            const rows = JSON.parse(o.t)
-            const cols = [*new Set(rows.flatMap(lambda r: Object.keys(r)))]
-            return "<table><tr>" + cols.map(lambda c: "<th>" + esc(c) + "</th>").join("") + "</tr>" + rows.map(lambda r: "<tr>" + cols.map(lambda c: "<td>" + esc("" if r[c] == undefined else (JSON.stringify(r[c]) if typeof(r[c]) == "object" else r[c])) + "</td>").join("") + "</tr>").join("") + "</table>"
+            def flat_map_r(r):
+                return Object.keys(r)
+            rows = JSON.parse(o.t)
+            cols = [*Set(rows.flatMap(flat_map_r))]
+            def map_c(c):
+                return "<th>" + esc(c) + "</th>"
+            def map_r(r):
+                def map_c_2(c):
+                    return "<td>" + esc("" if r[c] == undefined else (JSON.stringify(r[c]) if typeof(r[c]) == "object" else r[c])) + "</td>"
+                return "<tr>" + cols.map(map_c_2).join("") + "</tr>"
+            return "<table><tr>" + cols.map(map_c).join("") + "</tr>" + rows.map(map_r).join("") + "</table>"
         except Exception as e:
             return "<div>" + esc(o.t) + "</div>"
     if o.k == "html":
@@ -61,17 +74,19 @@ def draw():
         ctl = "<button data-a=\"up\" title=\"Move up\">Up</button><button data-a=\"down\" title=\"Move down\">Down</button><button data-a=\"del\" title=\"Delete cell\">Delete</button>"
         if c.type == "text":
             el.innerHTML = "<div class=\"ch\"><span>Text</span><span class=\"grow\"></span>" + ctl + "</div><div class=\"view\" tabindex=\"0\"></div>"
-            const v = $(".view", el)
+            v = $(".view", el)
             def fn():
                 if not c.src.trim():
                     v.className = "view empty"
                     v.textContent = "Click to write Keydown..."
                     return
                 v.className = "view"
+                def then_o(o):
+                    return v.replaceChildren(o)
                 def on_error():
                     v.textContent = c.src
-                window.HNKeydown.render(c.src).then(lambda o: v.replaceChildren(o)).catch(on_error)
-            const paint = fn
+                window.HNKeydown.render(c.src).then(then_o).catch(on_error)
+            paint = fn
             paint()
             def fn_2():
                 if $("textarea", el):
@@ -100,10 +115,12 @@ def draw():
                             nv.className = "view empty"
                             nv.textContent = "Click to write Keydown..."
                         else:
-                            window.HNKeydown.render(c.src).then(lambda o: nv.replaceChildren(o))
+                            def then_o_2(o):
+                                return nv.replaceChildren(o)
+                            window.HNKeydown.render(c.src).then(then_o_2)
                     fn_3()
                 ta.addEventListener("blur", on_blur)
-            const edit = fn_2
+            edit = fn_2
             v.addEventListener("click", edit)
             def on_keydown(e):
                 if e.key == "Enter":
@@ -112,10 +129,12 @@ def draw():
         else:
             el.innerHTML = "<div class=\"ch\"><span>" + esc(c.lang) + " " + ("(code hidden)" if c.flags.hide else "") + "</span><span class=\"grow\"></span>" + ("<button class=\"run\" data-a=\"run\">Run</button>" if c.lang == "js" else "") + "<select data-a=\"lang\" aria-label=\"Language\"><option>js</option><option>py</option><option>sql</option><option>sh</option><option>html</option></select>" + ctl + "</div>" + ("" if c.flags.hide else "<textarea class=\"code\" spellcheck=\"false\" rows=\"1\"></textarea>") + "<div class=\"out\"" + ("" if c.out.length else " hidden") + ">" + c.out.map(outHtml).join("") + "</div>"
             $("select", el).value = c.lang
-            const ta = $("textarea", el)
+            ta = $("textarea", el)
             if ta:
                 ta.value = c.src
-                setTimeout(lambda: grow(ta), 0)
+                def later_3():
+                    return grow(ta)
+                setTimeout(later_3, 0)
                 def on_input_2():
                     c.src = ta.value
                     grow(ta)
@@ -127,9 +146,9 @@ def draw():
                         def then_2():
                             if nb.cells[i + 1]:
                                 sel = i + 1
-                                const nx = box.querySelectorAll(".cell")[i + 1]
+                                nx = box.querySelectorAll(".cell")[i + 1]
                                 if nx:
-                                    const t = nx.querySelector("textarea,.view")
+                                    t = nx.querySelector("textarea,.view")
                                     t and t.focus()
                         runCell(i).then(then_2)
                     elif e.key == "Tab":
@@ -160,7 +179,7 @@ async def runCell(i):
     save()
 async def runAll():
     cfor let i = 0; i < nb.cells.length; i += 1:
-        const c = nb.cells[i]
+        c = nb.cells[i]
         if c.type == "code" and c.lang == "js" and not c.flags.manual:
             await runCell(i)
     toast("Ran all cells")
@@ -192,48 +211,48 @@ def on_change(e):
         save()
         draw()
 $("#nb").addEventListener("change", on_change)
-def fn_4():
+def onclick_2():
     nb.cells.push({"type": "text", "src": ""})
     sel = nb.cells.length - 1
     draw()
     save()
     v = $("#nb").lastChild.querySelector(".view")
     v and v.click()
-$("#addtext").onclick = fn_4
-def fn_5():
+$("#addtext").onclick = onclick_2
+def onclick_3():
     nb.cells.push({"type": "code", "lang": "js", "flags": {"run": True}, "src": "", "out": []})
     sel = nb.cells.length - 1
     draw()
     save()
     t = $("#nb").lastChild.querySelector("textarea")
     t and t.focus()
-$("#addcode").onclick = fn_5
+$("#addcode").onclick = onclick_3
 $("#runall").onclick = runAll
-def fn_6():
+def onclick_4():
     session.restart()
     toast("Session restarted: variables are gone")
-$("#restart").onclick = fn_6
-def fn_7():
+$("#restart").onclick = onclick_4
+def onclick_5():
     a = document.createElement("a")
-    a.href = URL.createObjectURL(new Blob([K.serialize(nb)], {"type": "text/plain"}))
+    a.href = URL.createObjectURL(Blob([K.serialize(nb)], {"type": "text/plain"}))
     a.download = ($("#name").value.trim().replace(regex(r"[^\w\- ]+", "g"), "").replace(regex(r"\s+", "g"), "-") or "notebook") + ".ikd"
     document.body.append(a)
     a.click()
-    def later_2():
+    def later_4():
         URL.revokeObjectURL(a.href)
         a.remove()
-    setTimeout(later_2, 400)
-$("#export").onclick = fn_7
-def fn_8():
+    setTimeout(later_4, 400)
+$("#export").onclick = onclick_5
+def onclick_6():
     i = document.createElement("input")
     i.type = "file"
     i.accept = ".ikd,.kd,.txt,.md"
-    def fn_9():
+    def onchange_2():
         f = i.files[0]
         if not f:
             return
-        r = new FileReader()
-        def fn_10():
+        r = FileReader()
+        def onload_2():
             nb = K.parse(String(r.result))
             $("#name").value = K.title(nb)
             session.restart()
@@ -241,12 +260,12 @@ def fn_8():
             draw()
             save()
             toast("Imported " + f.name)
-        r.onload = fn_10
+        r.onload = onload_2
         r.readAsText(f)
-    i.onchange = fn_9
+    i.onchange = onchange_2
     i.click()
-$("#import").onclick = fn_8
-def fn_11():
+$("#import").onclick = onclick_6
+def onclick_7():
     if not confirm("Start a new notebook? The current one stays saved only if you exported it."):
         return
     nb = {"imports": ["{import ikd}"], "cells": [{"type": "text", "src": "# New notebook"}]}
@@ -254,10 +273,12 @@ def fn_11():
     session.restart()
     draw()
     save()
-$("#newnb").onclick = fn_11
+$("#newnb").onclick = onclick_7
 $("#name").addEventListener("input", save)
 def on_click_2(e):
-    document.querySelectorAll(".pop").forEach(lambda p: p.remove())
+    def each_p(p):
+        return p.remove()
+    document.querySelectorAll(".pop").forEach(each_p)
     p = document.createElement("div")
     p.className = "pop"
     r = e.currentTarget.getBoundingClientRect()
@@ -265,14 +286,20 @@ def on_click_2(e):
     def each_x(x):
         b = document.createElement("button")
         b.textContent = x.n
-        def fn_12():
+        def onclick_8():
             window.AppTheme.set(x.id)
             p.remove()
-        b.onclick = fn_12
+        b.onclick = onclick_8
         p.append(b)
     window.AppTheme.list.forEach(each_x)
     document.body.append(p)
-    setTimeout(lambda: document.addEventListener("click", lambda: p.remove(), {"once": True}), 0)
+    def later_5():
+        def on_click_3():
+            return p.remove()
+        return document.addEventListener("click", on_click_3, {"once": True})
+    setTimeout(later_5, 0)
 $("#themebtn").addEventListener("click", on_click_2)
 draw()
-window.IkdApp = {"nb": lambda: nb, "draw": draw, "runAll": runAll}
+def nb_2():
+    return nb
+window.IkdApp = {"nb": nb_2, "draw": draw, "runAll": runAll}

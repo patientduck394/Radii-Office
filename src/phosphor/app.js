@@ -38,8 +38,9 @@ function esc(s) {
   return String((s ?? "")).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 function storeGet(key, fallback) {
+  let raw;
   try {
-    const raw = localStorage.getItem(key);
+    raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
   } catch (__e1) {
     {
@@ -130,8 +131,9 @@ function saveMentionBadges() {
   storeSet("phosphor_mentions", mentionBadges);
 }
 function loadMentionPref() {
+  let raw;
   try {
-    const raw = localStorage.getItem("phosphor_mention_badges");
+    raw = localStorage.getItem("phosphor_mention_badges");
     mentionBadgesEnabled = raw !== "0";
   } catch (__e6) {
     {
@@ -150,8 +152,9 @@ function loadMentionPref() {
 BELL_SVG = "<svg class=\"btn-icon\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\"><path d=\"M0 0h24v24H0z\" fill=\"none\" /><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M15.34 17.726H8.659m6.683 0c0 5.699-6.683 5.699-6.683 0m6.683 0c1.801 0 8.053.263 4.674-3.15C15.32 10.986 21 2 11.999 2s-3.318 8.986-8.013 12.576c-3.38 3.412 2.869 3.15 4.672 3.15\" /></svg>";
 ONLINE_SVG = "<svg class=\"btn-icon\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\"><path d=\"M0 0h24v24H0z\" fill=\"none\" /><g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M2 9.483c5.603-5.31 14.397-5.31 20 0\" /><path d=\"M19 12.9c-3.866-3.867-10.134-3.867-14 0m11 3.257a5.657 5.657 0 0 0-8 0m4 3.093v-.5\" /></g></svg>";
 function updateMentionToggle() {
+  let btn;
   try {
-    const btn = document.getElementById("mention-toggle");
+    btn = document.getElementById("mention-toggle");
     if (btn) {
       btn.innerHTML = ((BELL_SVG + "<span>Mentions: ") + ((mentionBadgesEnabled ? "On!" : "Off!"))) + "</span>";
       btn.classList.toggle("off", (!mentionBadgesEnabled));
@@ -207,7 +210,10 @@ knownUsers = [];
 function loadKnownUsers() {
   let saved;
   saved = storeGet("phosphor_known_users", []);
-  knownUsers = Array.isArray(saved) ? saved.filter((u) => (u && u.name)) : [];
+  function keep_u(u) {
+    return u && u.name;
+  }
+  knownUsers = Array.isArray(saved) ? saved.filter(keep_u) : [];
 }
 function saveKnownUsers() {
   storeSet("phosphor_known_users", knownUsers.slice((-200)));
@@ -222,7 +228,10 @@ function rememberUser(name, id) {
     return;
   }
   key = clean.toLowerCase();
-  existing = knownUsers.find((u) => (String(u.name).toLowerCase() === key));
+  function find_u(u) {
+    return String(u.name).toLowerCase() === key;
+  }
+  existing = knownUsers.find(find_u);
   if (existing) {
     existing.name = clean;
     if (id) {
@@ -238,7 +247,7 @@ function rememberUser(name, id) {
   saveKnownUsers();
 }
 function getKnownUsers(opts) {
-  let includeHidden, byLower, list;
+  let includeHidden, byLower, list, hidden;
   includeHidden = !(!((opts && opts.includeHidden)));
   byLower = new Map();
   function add(name, id, online) {
@@ -301,9 +310,15 @@ function getKnownUsers(opts) {
   list = [...byLower.values()];
   if (!includeHidden) {
     try {
-      const hidden = new Set(hiddenUsers.map((u) => u.key));
+      function map_u(u) {
+        return u.key;
+      }
+      hidden = new Set(hiddenUsers.map(map_u));
       if (hidden.size) {
-        list = list.filter((u) => (!hidden.has(u.name.toLowerCase())));
+        function keep_u_2(u) {
+          return !hidden.has(u.name.toLowerCase());
+        }
+        list = list.filter(keep_u_2);
       }
     } catch (__e15) {
       {
@@ -311,16 +326,19 @@ function getKnownUsers(opts) {
       }
     }
   }
-  return list.sort((a, b) => ((b.online - a.online) || a.name.localeCompare(b.name)));
+  function compare_a(a, b) {
+    return (b.online - a.online) || a.name.localeCompare(b.name);
+  }
+  return list.sort(compare_a);
 }
 function extractMentionNames(text) {
-  let out, seen, re;
+  let out, seen, re, key;
   out = [];
   seen = new Set();
   re = /@([A-Za-z0-9_.\-]{2,24})/g;
   let m;
   while (m = re.exec(String((text ?? "")))) {
-    const key = m[1].toLowerCase();
+    key = m[1].toLowerCase();
     if (!seen.has(key)) {
       seen.add(key);
       out.push(m[1]);
@@ -331,19 +349,26 @@ function extractMentionNames(text) {
 function resolveMention(name) {
   let key, known;
   key = String((name || "")).toLowerCase();
-  known = getKnownUsers().find((u) => (u.name.toLowerCase() === key));
+  function find_u_2(u) {
+    return u.name.toLowerCase() === key;
+  }
+  known = getKnownUsers().find(find_u_2);
   if (known) {
     return known;
   }
   return {name: String(name).slice(0, 24), id: null};
 }
 function findUnstagedMentionMatch(text) {
+  let known;
   for (let name of extractMentionNames(text)) {
     const key = name.toLowerCase();
     if (stagedMentions.has(key)) {
       continue;
     }
-    const known = getKnownUsers().find((u) => (u.name.toLowerCase() === key));
+    function find_u_3(u) {
+      return u.name.toLowerCase() === key;
+    }
+    known = getKnownUsers().find(find_u_3);
     if (known) {
       return known;
     }
@@ -408,8 +433,9 @@ function resetMentionComposer() {
   }
 }
 function isMentionMenuOpen() {
+  let menu;
   try {
-    const menu = document.getElementById("mention-menu");
+    menu = document.getElementById("mention-menu");
     return (!(!menu)) && (menu.style.display !== "none");
   } catch (__e18) {
     {
@@ -456,21 +482,21 @@ function openMentionMenu(cands, query) {
     hide.className = "mention-hide";
     hide.innerText = "✖";
     hide.title = ("Hide @" + u.name) + " from suggestions!";
-    function fn_e(e) {
+    function onmousedown_2(e) {
       e.preventDefault();
       e.stopPropagation();
       hideUser(u.name);
     }
-    hide.onmousedown = fn_e;
+    hide.onmousedown = onmousedown_2;
     b.appendChild(av);
     b.appendChild(label);
     b.appendChild(dot);
     b.appendChild(hide);
-    function fn_e_2(e) {
+    function onmousedown_3(e) {
       e.preventDefault();
       pickMention(i);
     }
-    b.onmousedown = fn_e_2;
+    b.onmousedown = onmousedown_3;
     menu.appendChild(b);
   }
   cands.forEach(each_u);
@@ -482,7 +508,10 @@ function highlightMentionMenu() {
   if (!menu) {
     return;
   }
-  [...menu.children].forEach((el, i) => el.classList.toggle("active", (i === mentionMenuIndex)));
+  function each_el(el, i) {
+    return el.classList.toggle("active", (i === mentionMenuIndex));
+  }
+  [...menu.children].forEach(each_el);
 }
 function getMentionQuery() {
   let input, caret, before, m;
@@ -507,7 +536,10 @@ function refreshMentionMenu() {
   }
   users = getKnownUsers();
   ql = q.query.toLowerCase();
-  cands = users.filter((u) => u.name.toLowerCase().startsWith(ql)).slice(0, 8);
+  function keep_u_3(u) {
+    return u.name.toLowerCase().startsWith(ql);
+  }
+  cands = users.filter(keep_u_3).slice(0, 8);
   if (!cands.length) {
     closeMentionMenu();
     return;
@@ -515,7 +547,7 @@ function refreshMentionMenu() {
   openMentionMenu(cands, q.query);
 }
 function pickMention(i) {
-  let input, u, q, caret, after;
+  let input, u, q, caret, after, pos;
   input = document.getElementById("send-input");
   u = mentionCandidates[(i ?? mentionMenuIndex)];
   q = getMentionQuery();
@@ -529,7 +561,7 @@ function pickMention(i) {
   stageMention(u.name, u.id);
   closeMentionMenu();
   try {
-    const pos = (q.start + u.name.length) + 2;
+    pos = (q.start + u.name.length) + 2;
     input.focus();
     input.setSelectionRange(pos, pos);
   } catch (__e19) {
@@ -550,7 +582,10 @@ function wireMentionSystem() {
   input.dataset.mentionWired = "1";
   input.addEventListener("input", refreshMentionMenu);
   input.addEventListener("click", refreshMentionMenu);
-  input.addEventListener("blur", () => setTimeout(closeMentionMenu, 150));
+  function on_blur() {
+    return setTimeout(closeMentionMenu, 150);
+  }
+  input.addEventListener("blur", on_blur);
   function on_keydown(e) {
     if (!isMentionMenuOpen()) {
       return;
@@ -583,8 +618,9 @@ function wireMentionSystem() {
   document.addEventListener("click", on_click);
 }
 function highlightMentionsInHtml(html, msg) {
+  let names, escRe, parts, isMe;
   try {
-    const names = [];
+    names = [];
     if (msg && Array.isArray(msg.mentions)) {
       for (let m of msg.mentions) {
         if (m && m.name) {
@@ -593,22 +629,28 @@ function highlightMentionsInHtml(html, msg) {
       }
     }
     for (let n of extractMentionNames((msg && msg.body))) {
-      if (!names.some((x) => (x.toLowerCase() === n.toLowerCase()))) {
+      function any_x(x) {
+        return x.toLowerCase() === n.toLowerCase();
+      }
+      if (!names.some(any_x)) {
         names.push(n);
       }
     }
     if (!names.length) {
       return html;
     }
-    const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const parts = String(html).split(/(<[^>]*>)/g);
+    function fn_t(t) {
+      return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+    escRe = fn_t;
+    parts = String(html).split(/(<[^>]*>)/g);
     for (let i = 0; i < parts.length; i += 1) {
       if (parts[i].startsWith("<")) {
         continue;
       }
       for (let name of names) {
-        const isMe = me && (name.toLowerCase() === me.name.toLowerCase());
-        parts[i] = parts[i].replace(new RegExp((("@" + escRe(name)) + "\\b"), "g"), ((((("<span class=\"mention-chip" + String((isMe ? " mention-me" : ""))) + "\">@") + String(esc(name))) + "</span>")));
+        isMe = me && (name.toLowerCase() === me.name.toLowerCase());
+        parts[i] = parts[i].replace(RegExp((("@" + escRe(name)) + "\\b"), "g"), ((((("<span class=\"mention-chip" + String((isMe ? " mention-me" : ""))) + "\">@") + String(esc(name))) + "</span>")));
       }
     }
     return parts.join("");
@@ -642,7 +684,10 @@ function isMentioned(msg) {
       const e = __e21;
     }
   }
-  return extractMentionNames(msg.body).some((n) => (n.toLowerCase() === me.name.toLowerCase()));
+  function any_n(n) {
+    return n.toLowerCase() === me.name.toLowerCase();
+  }
+  return extractMentionNames(msg.body).some(any_n);
 }
 function buildMentionsForSend(text) {
   let out, seen;
@@ -698,7 +743,10 @@ function clearBan(code) {
 }
 function isSpaceOwner(code) {
   let s;
-  s = spaces.find((x) => (x.code === code));
+  function find_x(x) {
+    return x.code === code;
+  }
+  s = spaces.find(find_x);
   if ((!s) || (!me)) {
     return false;
   }
@@ -709,7 +757,10 @@ function isSpaceOwner(code) {
 }
 function isSenderOwner(code, senderId) {
   let s;
-  s = spaces.find((x) => (x.code === code));
+  function find_x_2(x) {
+    return x.code === code;
+  }
+  s = spaces.find(find_x_2);
   if (((!s) || (!senderId)) || (!s.owner)) {
     return false;
   }
@@ -718,11 +769,17 @@ function isSenderOwner(code, senderId) {
 pendingStaff = {};
 function staffOf(code) {
   let s;
-  s = spaces.find((x) => (x.code === code)) || {};
+  function find_x_3(x) {
+    return x.code === code;
+  }
+  s = spaces.find(find_x_3) || {};
   return {admins: (Array.isArray(s.admins) ? s.admins : []), adminsAt: (Number(s.adminsAt) || 0), words: (Array.isArray(s.blockwords) ? s.blockwords : []), wordsAt: (Number(s.wordsAt) || 0)};
 }
 function isAdminId(code, id) {
-  return (!(!id)) && staffOf(code).admins.some((a) => (a.id === id));
+  function any_a(a) {
+    return a.id === id;
+  }
+  return (!(!id)) && staffOf(code).admins.some(any_a);
 }
 function isStaffId(code, id) {
   return isSenderOwner(code, id) || isAdminId(code, id);
@@ -731,11 +788,20 @@ function canModerate(code) {
   return (!(!code)) && ((isSpaceOwner(code) || ((!(!me)) && isAdminId(code, me.clientId))));
 }
 function cleanAdmins(list) {
-  return ((Array.isArray(list) ? list : [])).filter((a) => ((a && ((typeof a.id) === "string")) && a.id)).slice(0, 50).map((a) => ({id: a.id.slice(0, 64), name: String((a.name || "?")).slice(0, 24)}));
+  function keep_a(a) {
+    return (a && ((typeof a.id) === "string")) && a.id;
+  }
+  function map_a(a) {
+    return {id: a.id.slice(0, 64), name: String((a.name || "?")).slice(0, 24)};
+  }
+  return ((Array.isArray(list) ? list : [])).filter(keep_a).slice(0, 50).map(map_a);
 }
 function cleanWords(list) {
   let seen;
   seen = new Set();
+  function map_w(w) {
+    return String((w || "")).trim().slice(0, 40);
+  }
   function keep_w(w) {
     let k;
     k = w.toLowerCase();
@@ -745,11 +811,14 @@ function cleanWords(list) {
     seen.add(k);
     return true;
   }
-  return ((Array.isArray(list) ? list : [])).map((w) => String((w || "")).trim().slice(0, 40)).filter(keep_w).slice(0, 200);
+  return ((Array.isArray(list) ? list : [])).map(map_w).filter(keep_w).slice(0, 200);
 }
 function setStaff(code, patch) {
   let s;
-  s = spaces.find((x) => (x.code === code));
+  function find_x_4(x) {
+    return x.code === code;
+  }
+  s = spaces.find(find_x_4);
   if (!s) {
     return;
   }
@@ -780,13 +849,22 @@ function setStaff(code, patch) {
   }
 }
 function onStaffFrame(code, from_, st) {
-  let s, cur, changed;
-  if (!spaces.some((x) => (x.code === code))) {
+  let s, list, cur, changed;
+  function any_x_2(x) {
+    return x.code === code;
+  }
+  if (!spaces.some(any_x_2)) {
     return;
   }
-  s = spaces.find((x) => (x.code === code));
+  function find_x_5(x) {
+    return x.code === code;
+  }
+  s = spaces.find(find_x_5);
   if (!s.owner) {
-    const list = (pendingStaff[code] = pendingStaff[code] || []).filter((p) => (p.from !== from_));
+    function keep_p(p) {
+      return p.from !== from_;
+    }
+    list = (pendingStaff[code] = pendingStaff[code] || []).filter(keep_p);
     list.push({from: from_, st: st});
     pendingStaff[code] = list.slice((-10));
     return;
@@ -824,16 +902,19 @@ function replayPendingStaff(code) {
     return;
   }
   delete pendingStaff[code];
-  list.forEach((p) => onStaffFrame(code, p.from, p.st));
+  function each_p(p) {
+    return onStaffFrame(code, p.from, p.st);
+  }
+  list.forEach(each_p);
 }
 function blockedWordIn(code, text) {
-  let t;
+  let t, re;
   t = String((text || ""));
   if (!t) {
     return null;
   }
   for (let w of staffOf(code).words) {
-    const re = new RegExp((("(^|[^\\p{L}\\p{N}])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) + "(?=$|[^\\p{L}\\p{N}])"), "iu");
+    re = RegExp((("(^|[^\\p{L}\\p{N}])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) + "(?=$|[^\\p{L}\\p{N}])"), "iu");
     if (re.test(t)) {
       return w;
     }
@@ -849,7 +930,7 @@ function blockedMessage(code, m) {
   return !(!blockedWordIn(code, (((String((m.body || "")) + " ") + String((m.subject || ""))) + fileName)));
 }
 function splitTarget(rest) {
-  let r, users, best, tok;
+  let r, users, best, after, tok;
   r = String((rest || "")).trim().replace(/^@/, "");
   if (!r) {
     return null;
@@ -858,7 +939,7 @@ function splitTarget(rest) {
   best = null;
   for (let u of users) {
     if ((r.length >= u.name.length) && (r.slice(0, u.name.length).toLowerCase() === u.name.toLowerCase())) {
-      const after = r.slice(u.name.length);
+      after = r.slice(u.name.length);
       if (((after === "") || /^[\s"']/.test(after))) {
         if ((!best) || (u.name.length > best.name.length)) {
           best = {name: u.name, rest: after.trim()};
@@ -878,7 +959,10 @@ function resolveTarget(name) {
   if (!key) {
     return null;
   }
-  hit = getKnownUsers({includeHidden: true}).find((u) => (u.name.toLowerCase() === key));
+  function find_u_4(u) {
+    return u.name.toLowerCase() === key;
+  }
+  hit = getKnownUsers({includeHidden: true}).find(find_u_4);
   if (hit) {
     return {id: (hit.id || null), name: hit.name};
   }
@@ -929,12 +1013,13 @@ function buildSysNotice(text) {
   return div;
 }
 function showLocalNotice(text) {
+  let box, nearBottom;
   try {
-    const box = document.getElementById("messages");
+    box = document.getElementById("messages");
     if (!box) {
       return;
     }
-    const nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120;
+    nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120;
     box.appendChild(buildSysNotice(text));
     if (nearBottom) {
       box.scrollTop = box.scrollHeight;
@@ -946,14 +1031,14 @@ function showLocalNotice(text) {
   }
 }
 function addSysNotice(code, text, id) {
-  let entry;
+  let entry, box, nearBottom, div, hist;
   entry = {id: (id || genMsgId()), from: "", name: "", body: "", at: Date.now(), kind: "sys", text: String((text || "")).slice(0, 500)};
   try {
     if (code === activeCode) {
-      const box = document.getElementById("messages");
+      box = document.getElementById("messages");
       if (box) {
-        const nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120;
-        const div = buildSysNotice(entry.text);
+        nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120;
+        div = buildSysNotice(entry.text);
         try {
           div.dataset.mid = String(entry.id);
         } catch (__e27) {
@@ -980,7 +1065,7 @@ function addSysNotice(code, text, id) {
     }
   }
   try {
-    const hist = loadHist(code);
+    hist = loadHist(code);
     hist.push(entry);
     saveHist(code, hist);
   } catch (__e30) {
@@ -990,7 +1075,7 @@ function addSysNotice(code, text, id) {
   }
 }
 function onModMessage(code, m) {
-  let mod, action, byOwner, space, sname, ownerName, target, tname, isMe, reason, notice;
+  let mod, action, byOwner, space, sname, ownerName, target, tname, word, words, admins, isMeT, isMe, reason, entry, hist, ids, removed, notice;
   mod = (m.mod && ((typeof m.mod) === "object")) ? m.mod : null;
   if (!mod) {
     return;
@@ -1006,7 +1091,10 @@ function onModMessage(code, m) {
   if ((!byOwner) && (((action === "admin") || (action === "demote")))) {
     return;
   }
-  space = spaces.find((s) => (s.code === code));
+  function find_s(s) {
+    return s.code === code;
+  }
+  space = spaces.find(find_s);
   sname = (space && space.name) || code;
   ownerName = byOwner ? ((space && space.ownerName) || m.name) : String((m.name || "An admin")).slice(0, 24);
   target = mod.target || {};
@@ -1015,11 +1103,14 @@ function onModMessage(code, m) {
     return;
   }
   if ((action === "blockword") || (action === "unblockword")) {
-    const word = String((mod.text || "")).trim().slice(0, 40);
+    word = String((mod.text || "")).trim().slice(0, 40);
     if (!word) {
       return;
     }
-    const words = staffOf(code).words.filter((w) => (w.toLowerCase() !== word.toLowerCase()));
+    function keep_w_2(w) {
+      return w.toLowerCase() !== word.toLowerCase();
+    }
+    words = staffOf(code).words.filter(keep_w_2);
     if (action === "blockword") {
       words.push(word);
     }
@@ -1031,12 +1122,15 @@ function onModMessage(code, m) {
     if (!target.id) {
       return;
     }
-    const admins = staffOf(code).admins.filter((a) => (a.id !== target.id));
+    function keep_a_2(a) {
+      return a.id !== target.id;
+    }
+    admins = staffOf(code).admins.filter(keep_a_2);
     if (action === "admin") {
       admins.push({id: target.id, name: tname});
     }
     setStaff(code, {admins: admins, at: m.at});
-    const isMeT = me && (target.id === me.clientId);
+    isMeT = me && (target.id === me.clientId);
     addSysNotice(code, ((action === "admin") ? ((isMeT ? (ownerName + " made you an admin! You can now /kick, /ban, /warn, /delete and /blockword!") : (((ownerName + " made @") + tname) + " an admin!"))) : ((isMeT ? (ownerName + " removed your admin powers!") : (((ownerName + " demoted @") + tname) + "!")))), m.id);
     if (code === activeCode) {
       try {
@@ -1055,12 +1149,12 @@ function onModMessage(code, m) {
     if (!isMe) {
       return;
     }
-    const entry = {id: m.id, from: m.from, name: m.name, body: String((mod.text || "")).slice(0, 2000), at: (m.at || Date.now()), kind: "warn", warnFrom: ownerName};
+    entry = {id: m.id, from: m.from, name: m.name, body: String((mod.text || "")).slice(0, 2000), at: (m.at || Date.now()), kind: "warn", warnFrom: ownerName};
     if (code === activeCode) {
       showMessage(entry, true);
     }
     try {
-      const hist = loadHist(code);
+      hist = loadHist(code);
       hist.push(entry);
       saveHist(code, hist);
     } catch (__e32) {
@@ -1072,11 +1166,11 @@ function onModMessage(code, m) {
     return;
   }
   if (action === "delete") {
-    const ids = (target && Array.isArray(target.ids)) ? target.ids.map(String).slice(0, 200) : [];
+    ids = (target && Array.isArray(target.ids)) ? target.ids.map(String).slice(0, 200) : [];
     if (!ids.length) {
       return;
     }
-    const removed = deleteLocalMessages(code, ids);
+    removed = deleteLocalMessages(code, ids);
     if (removed) {
       addSysNotice(code, (((ownerName + " deleted ") + removed) + " message(s)!"), m.id);
     }
@@ -1134,7 +1228,10 @@ function checkModTarget(target, splitName) {
     uiSound("error");
     return false;
   }
-  space = spaces.find((s) => (s.code === activeCode));
+  function find_s_2(s) {
+    return s.code === activeCode;
+  }
+  space = spaces.find(find_s_2);
   if (((space && space.owner) && target.id) && (target.id === space.owner)) {
     showLocalNotice("That is the Space owner — untouchable!");
     uiSound("error");
@@ -1165,7 +1262,10 @@ function doAdminCmd(cmd, rest) {
   let st, split, target, already, msg, admins;
   st = staffOf(activeCode);
   if (!rest) {
-    showLocalNotice((st.admins.length ? (("Admins: " + st.admins.map((a) => ("@" + a.name)).join(", ")) + "!") : "No admins yet! The owner can add one with /admin @name!"));
+    function map_a_2(a) {
+      return "@" + a.name;
+    }
+    showLocalNotice((st.admins.length ? (("Admins: " + st.admins.map(map_a_2).join(", ")) + "!") : "No admins yet! The owner can add one with /admin @name!"));
     return true;
   }
   if (!isSpaceOwner(activeCode)) {
@@ -1201,7 +1301,10 @@ function doAdminCmd(cmd, rest) {
   if (!msg) {
     return true;
   }
-  admins = st.admins.filter((a) => (a.id !== target.id));
+  function keep_a_3(a) {
+    return a.id !== target.id;
+  }
+  admins = st.admins.filter(keep_a_3);
   if (cmd === "admin") {
     admins.push({id: target.id, name: target.name});
   }
@@ -1227,7 +1330,10 @@ function doBlockwordCmd(cmd, rest) {
     return true;
   }
   word = word.slice(0, 40);
-  has = st.words.some((w) => (w.toLowerCase() === word.toLowerCase()));
+  function any_w(w) {
+    return w.toLowerCase() === word.toLowerCase();
+  }
+  has = st.words.some(any_w);
   if ((cmd === "blockword") && has) {
     showLocalNotice((("“" + word) + "” is already blocked!"));
     return true;
@@ -1240,7 +1346,10 @@ function doBlockwordCmd(cmd, rest) {
   if (!msg) {
     return true;
   }
-  words = st.words.filter((w) => (w.toLowerCase() !== word.toLowerCase()));
+  function keep_w_3(w) {
+    return w.toLowerCase() !== word.toLowerCase();
+  }
+  words = st.words.filter(keep_w_3);
   if (cmd === "blockword") {
     words.push(word);
   }
@@ -1335,32 +1444,38 @@ function doUnbanCmd(rest) {
   return true;
 }
 function parseDeleteSpec(rest, total) {
-  let s, parts, set;
+  let s, parts, set, m, a, b, lo, hi, top;
   s = String((rest || "")).trim();
   if (!s) {
     return {nums: [], error: "Give message numbers! Try /delete 1-3&5!"};
   }
-  parts = s.split("&").map((x) => x.trim()).filter((x) => x.length);
+  function map_x(x) {
+    return x.trim();
+  }
+  function keep_x(x) {
+    return x.length;
+  }
+  parts = s.split("&").map(map_x).filter(keep_x);
   if (!parts.length) {
     return {nums: [], error: "Give message numbers! Try /delete 1-3&5!"};
   }
   set = new Set();
   for (let part of parts) {
-    const m = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(part);
+    m = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(part);
     if (!m) {
       return {nums: [], error: (("Bad bit \"" + part.slice(0, 20)) + "\"! Use numbers and ranges like 1-3&5!")};
     }
-    const a = parseInt(m[1], 10);
-    const b = (m[2] === undefined) ? a : parseInt(m[2], 10);
+    a = parseInt(m[1], 10);
+    b = (m[2] === undefined) ? a : parseInt(m[2], 10);
     if ((!(a >= 1)) || (!(b >= 1))) {
       return {nums: [], error: (("Numbers start at 1! Bad bit \"" + part.slice(0, 20)) + "\"!")};
     }
-    const lo = Math.min(a, b);
-    const hi = Math.max(a, b);
+    lo = Math.min(a, b);
+    hi = Math.max(a, b);
     if (lo > total) {
       return {nums: [], error: (((("Only " + total) + " message(s) here! #") + lo) + " is out of range!")};
     }
-    const top = Math.min(hi, total);
+    top = Math.min(hi, total);
     for (let n = lo; n <= top; n += 1) {
       set.add(n);
     }
@@ -1368,11 +1483,20 @@ function parseDeleteSpec(rest, total) {
   if (!set.size) {
     return {nums: [], error: "Nothing to delete!"};
   }
-  return {nums: [...set].sort((x, y) => (x - y)), error: null};
+  function compare_x(x, y) {
+    return x - y;
+  }
+  return {nums: [...set].sort(compare_x), error: null};
 }
 function compactRanges(nums) {
-  let sorted, out, start, prev;
-  sorted = [...new Set(nums)].map(Number).filter((n) => (n >= 1)).sort((x, y) => (x - y));
+  let sorted, out, start, prev, cur;
+  function keep_n(n) {
+    return n >= 1;
+  }
+  function compare_x_2(x, y) {
+    return x - y;
+  }
+  sorted = [...new Set(nums)].map(Number).filter(keep_n).sort(compare_x_2);
   if (!sorted.length) {
     return "";
   }
@@ -1380,7 +1504,7 @@ function compactRanges(nums) {
   start = sorted[0];
   prev = sorted[0];
   for (let i = 1; i <= sorted.length; i += 1) {
-    const cur = sorted[i];
+    cur = sorted[i];
     if (cur === (prev + 1)) {
       prev = cur;
       continue;
@@ -1408,14 +1532,14 @@ function sendDelete(code, ids, nums) {
   return msg;
 }
 function deleteLocalMessages(code, ids) {
-  let wanted, removed;
+  let wanted, removed, hist, kept, t;
   wanted = new Set(((ids || [])).map(String));
   if (!wanted.size) {
     return 0;
   }
   removed = 0;
   try {
-    const hist = loadHist(code);
+    hist = loadHist(code);
     function keep_m(m) {
       const id = (m && m.id) ? String(m.id) : "";
       if (id && wanted.has(id)) {
@@ -1424,12 +1548,12 @@ function deleteLocalMessages(code, ids) {
       }
       return true;
     }
-    const kept = hist.filter(keep_m);
+    kept = hist.filter(keep_m);
     if (removed) {
       saveHist(code, kept);
       try {
         for (let id of wanted) {
-          const t = fileTransfers.get(id);
+          t = fileTransfers.get(id);
           if (t) {
             try {
               clearInterval(t.sendTimer);
@@ -1481,7 +1605,7 @@ function deleteLocalMessages(code, ids) {
   return removed;
 }
 function doDeleteCmd(rest) {
-  let hist, parsed, ids, msg, removed;
+  let hist, parsed, ids, m, msg, removed;
   if (!canModerate(activeCode)) {
     showLocalNotice("Only the Space owner and admins can use /delete!");
     uiSound("error");
@@ -1501,7 +1625,7 @@ function doDeleteCmd(rest) {
   }
   ids = [];
   for (let n of parsed.nums) {
-    const m = hist[(n - 1)];
+    m = hist[(n - 1)];
     if (m && m.id) {
       ids.push(String(m.id));
     }
@@ -1570,7 +1694,13 @@ hiddenUsers = [];
 function loadHiddenUsers() {
   let saved;
   saved = storeGet("phosphor_hidden_users", []);
-  hiddenUsers = Array.isArray(saved) ? saved.filter((u) => (u && u.key)).map((u) => ({name: String((u.name || u.key)).slice(0, 24), key: String(u.key).toLowerCase().slice(0, 24)})) : [];
+  function keep_u_4(u) {
+    return u && u.key;
+  }
+  function map_u_2(u) {
+    return {name: String((u.name || u.key)).slice(0, 24), key: String(u.key).toLowerCase().slice(0, 24)};
+  }
+  hiddenUsers = Array.isArray(saved) ? saved.filter(keep_u_4).map(map_u_2) : [];
 }
 function saveHiddenUsers() {
   storeSet("phosphor_hidden_users", hiddenUsers.slice((-200)));
@@ -1582,7 +1712,10 @@ function hideUser(name) {
     return false;
   }
   key = clean.toLowerCase();
-  if (!hiddenUsers.some((u) => (u.key === key))) {
+  function any_u(u) {
+    return u.key === key;
+  }
+  if (!hiddenUsers.some(any_u)) {
     hiddenUsers.push({name: clean, key: key});
     if (hiddenUsers.length > 200) {
       hiddenUsers = hiddenUsers.slice((-200));
@@ -1607,7 +1740,10 @@ function unhideUser(name) {
   if (!key) {
     return false;
   }
-  hiddenUsers = hiddenUsers.filter((u) => (u.key !== key));
+  function keep_u_5(u) {
+    return u.key !== key;
+  }
+  hiddenUsers = hiddenUsers.filter(keep_u_5);
   saveHiddenUsers();
   updateFilterButton();
   renderHiddenList();
@@ -1652,8 +1788,9 @@ function clearKnownUsers() {
   return false;
 }
 function updateFilterButton() {
+  let btn;
   try {
-    const btn = document.getElementById("filter-open-btn");
+    btn = document.getElementById("filter-open-btn");
     if (btn) {
       btn.innerText = hiddenUsers.length ? (("Mention filter (" + hiddenUsers.length) + ")!") : "Mention filter!";
     }
@@ -1664,42 +1801,49 @@ function updateFilterButton() {
   }
 }
 function renderHiddenList() {
+  let count, indexed, all, list, empty, row, label, btn;
   try {
-    const count = document.getElementById("hidden-count");
+    count = document.getElementById("hidden-count");
     if (count) {
       count.innerText = String(hiddenUsers.length);
     }
-    const indexed = document.getElementById("indexed-count");
+    indexed = document.getElementById("indexed-count");
     if (indexed) {
       indexed.innerText = String(knownUsers.length);
     }
-    const all = document.getElementById("unhide-all-btn");
+    all = document.getElementById("unhide-all-btn");
     if (all) {
       all.style.display = hiddenUsers.length ? "inline-block" : "none";
     }
-    const list = document.getElementById("hidden-list");
+    list = document.getElementById("hidden-list");
     if (!list) {
       return;
     }
     list.innerHTML = "";
     if (!hiddenUsers.length) {
-      const empty = document.createElement("div");
+      empty = document.createElement("div");
       empty.className = "modal-note";
       empty.innerText = "Nobody hidden! Everyone shows up in @ suggestions!";
       list.appendChild(empty);
       return;
     }
-    for (let u of hiddenUsers.slice().sort((a, b) => a.name.localeCompare(b.name))) {
-      const row = document.createElement("div");
+    function compare_a_2(a, b) {
+      return a.name.localeCompare(b.name);
+    }
+    for (let u of hiddenUsers.slice().sort(compare_a_2)) {
+      row = document.createElement("div");
       row.className = "hidden-row";
-      const label = document.createElement("span");
+      label = document.createElement("span");
       label.innerText = "@" + u.name;
-      const btn = document.createElement("button");
+      btn = document.createElement("button");
       btn.type = "button";
       btn.className = "mini-btn";
       btn.innerText = "Unhide";
       btn.title = ("Suggest @" + u.name) + " again!";
-      btn.onclick = () => unhideUser(u.key);
+      function onclick_2() {
+        return unhideUser(u.key);
+      }
+      btn.onclick = onclick_2;
       row.appendChild(label);
       row.appendChild(btn);
       list.appendChild(row);
@@ -1718,14 +1862,18 @@ function openFilterModal() {
   return false;
 }
 function initFilter() {
+  let all;
   loadHiddenUsers();
   updateFilterButton();
   renderHiddenList();
   try {
-    const all = document.getElementById("unhide-all-btn");
+    all = document.getElementById("unhide-all-btn");
     if (all && (!all.dataset.wired)) {
       all.dataset.wired = "1";
-      all.onclick = () => unhideAllUsers();
+      function onclick_3() {
+        return unhideAllUsers();
+      }
+      all.onclick = onclick_3;
     }
   } catch (__e49) {
     {
@@ -1742,11 +1890,11 @@ function loadIdentity() {
   return false;
 }
 function enterName(e) {
-  let name;
+  let name, err;
   e.preventDefault();
   name = document.getElementById("auth-name").value.trim().slice(0, 24);
   if (name.length < 2) {
-    const err = document.getElementById("auth-error");
+    err = document.getElementById("auth-error");
     err.innerText = "Pick a name (2+ chars)!";
     err.style.display = "block";
     return false;
@@ -1810,7 +1958,7 @@ function renderSpaces() {
   list = document.getElementById("space-list");
   list.innerHTML = "";
   function each_s_2(s) {
-    let row, b, net, badgeCount, x;
+    let row, b, net, badgeCount, badge, x;
     row = document.createElement("div");
     row.className = "space-row";
     b = document.createElement("button");
@@ -1822,22 +1970,25 @@ function renderSpaces() {
     }
     badgeCount = mentionBadgesEnabled ? (parseInt(mentionBadges[s.code], 10) || 0) : 0;
     if (badgeCount > 0) {
-      const badge = document.createElement("span");
+      badge = document.createElement("span");
       badge.className = "mention-badge";
       badge.innerText = (badgeCount > 99) ? "99+" : String(badgeCount);
       badge.title = ((badgeCount + " mention") + (((badgeCount === 1) ? "" : "s"))) + "!";
       b.appendChild(badge);
     }
-    b.onclick = () => openSpace(s.code);
+    function onclick_4() {
+      return openSpace(s.code);
+    }
+    b.onclick = onclick_4;
     x = document.createElement("button");
     x.className = "leave-btn";
     x.innerText = "✖";
     x.title = ("Leave " + s.name) + "!";
-    function fn_e_3(e) {
+    function onclick_5(e) {
       e.stopPropagation();
       askLeaveSpace(s.code);
     }
-    x.onclick = fn_e_3;
+    x.onclick = onclick_5;
     row.appendChild(b);
     row.appendChild(x);
     list.appendChild(row);
@@ -1846,7 +1997,10 @@ function renderSpaces() {
 }
 function askLeaveSpace(code) {
   let s;
-  s = spaces.find((x) => (x.code === code));
+  function find_x_6(x) {
+    return x.code === code;
+  }
+  s = spaces.find(find_x_6);
   if (s && confirm(`Leave ${s.name}? Its local history goes too!`)) {
     leaveSpace(code);
   }
@@ -1862,7 +2016,10 @@ function leaveSpace(code) {
       }
     }
   }
-  spaces = spaces.filter((s) => (s.code !== code));
+  function keep_s(s) {
+    return s.code !== code;
+  }
+  spaces = spaces.filter(keep_s);
   saveSpaces();
   try {
     localStorage.removeItem(histKey(code));
@@ -1926,8 +2083,9 @@ function createSpace() {
   openSpace(code);
 }
 function inviteUrl(code) {
+  let u;
   try {
-    const u = new URL("invite.html", location.href);
+    u = new URL("invite.html", location.href);
     u.searchParams.set("code", code);
     return u.toString();
   } catch (__e55) {
@@ -1938,9 +2096,10 @@ function inviteUrl(code) {
   }
 }
 function getInviteCodeFromUrl() {
+  let q, c, h;
   try {
-    const q = new URLSearchParams(location.search);
-    const c = String((((q.get("code") || q.get("invite")) || q.get("space")) || "")).trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    q = new URLSearchParams(location.search);
+    c = String((((q.get("code") || q.get("invite")) || q.get("space")) || "")).trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (c.length >= 4) {
       return c;
     }
@@ -1950,7 +2109,7 @@ function getInviteCodeFromUrl() {
     }
   }
   try {
-    const h = String((location.hash || "")).replace(/^#/, "").replace(/^code=/i, "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    h = String((location.hash || "")).replace(/^#/, "").replace(/^code=/i, "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (h.length >= 4) {
       return h;
     }
@@ -1962,8 +2121,9 @@ function getInviteCodeFromUrl() {
   return "";
 }
 function clearInviteCodeFromUrl() {
+  let u;
   try {
-    const u = new URL(location.href);
+    u = new URL(location.href);
     u.searchParams.delete("code");
     u.searchParams.delete("invite");
     u.searchParams.delete("space");
@@ -2003,12 +2163,18 @@ function editSpaceNet() {
   phToast(((st.label + ": ") + st.detail));
 }
 function mergeSyncedHistory(code, items) {
-  let hist, have, added;
-  if (!spaces.some((s) => (s.code === code))) {
+  let hist, have, added, clean, f;
+  function any_s(s) {
+    return s.code === code;
+  }
+  if (!spaces.some(any_s)) {
     return;
   }
   hist = loadHist(code);
-  have = new Set(hist.map((m) => m.id));
+  function map_m(m) {
+    return m.id;
+  }
+  have = new Set(hist.map(map_m));
   added = 0;
   for (let it of items) {
     if (((((!it) || ((typeof it.id) !== "string")) || have.has(it.id)) || ((typeof it.body) !== "string")) || ((typeof it.from) !== "string")) {
@@ -2017,12 +2183,12 @@ function mergeSyncedHistory(code, items) {
     if ((((!it.body) || (!it.from)) || (it.kind === "sys")) || (it.kind === "warn")) {
       continue;
     }
-    const clean = {id: it.id.slice(0, 64), from: it.from.slice(0, 64), name: String((it.name || "?")).slice(0, 24), body: it.body.slice(0, 2000), at: (Number(it.at) || Date.now()), mentions: (Array.isArray(it.mentions) ? it.mentions.slice(0, 20) : [])};
+    clean = {id: it.id.slice(0, 64), from: it.from.slice(0, 64), name: String((it.name || "?")).slice(0, 24), body: it.body.slice(0, 2000), at: (Number(it.at) || Date.now()), mentions: (Array.isArray(it.mentions) ? it.mentions.slice(0, 20) : [])};
     if (blockedMessage(code, Object.assign({file: it.file}, clean))) {
       continue;
     }
     if (((it.kind === "file") && it.file) && ((typeof it.file) === "object")) {
-      const f = it.file;
+      f = it.file;
       clean.kind = "file";
       clean.file = {name: String((f.name || "file")).slice(0, 120), size: f.size, type: String((f.type || "")).slice(0, 80)};
       if ((((typeof f.data) === "string") && f.data.startsWith("data:")) && (f.data.length <= MAX_FILE_DATA_CHARS)) {
@@ -2038,7 +2204,10 @@ function mergeSyncedHistory(code, items) {
   if (!added) {
     return;
   }
-  hist.sort((a, b) => (((a.at || 0)) - ((b.at || 0))));
+  function compare_a_3(a, b) {
+    return ((a.at || 0)) - ((b.at || 0));
+  }
+  hist.sort(compare_a_3);
   saveHist(code, hist);
   if (code === activeCode) {
     renderHistory();
@@ -2057,7 +2226,10 @@ function joinSpaceByCode(rawCode) {
     uiSound("error");
     return false;
   }
-  if (!spaces.some((s) => (s.code === code))) {
+  function any_s_2(s) {
+    return s.code === code;
+  }
+  if (!spaces.some(any_s_2)) {
     spaces.push({code: code, name: code, description: "Resolving…", mine: false, net: "webrtc"});
     saveSpaces();
   }
@@ -2110,11 +2282,15 @@ function topicPresence(code, id) {
   return `${ROOT}/presence/${code}/${id}`;
 }
 function spaceMsgTopics() {
-  return spaces.map((s) => topicMsg(s.code));
+  function map_s(s) {
+    return topicMsg(s.code);
+  }
+  return spaces.map(map_s);
 }
 function subscribeAllSpaceMsgs() {
+  let topics;
   try {
-    const topics = spaceMsgTopics();
+    topics = spaceMsgTopics();
     if (topics.length) {
       mesh.subscribe(topics);
     }
@@ -2125,7 +2301,7 @@ function subscribeAllSpaceMsgs() {
   }
 }
 function openSpace(code) {
-  let space, invite;
+  let space, invite, c;
   if (isBanned(code)) {
     alert("You are banned from this Space!");
     uiSound("error");
@@ -2139,7 +2315,10 @@ function openSpace(code) {
   clearMentionBadge(code);
   resetMentionComposer();
   renderSpaces();
-  space = spaces.find((s) => (s.code === code)) || {code: code, name: code, description: ""};
+  function find_s_3(s) {
+    return s.code === code;
+  }
+  space = spaces.find(find_s_3) || {code: code, name: code, description: ""};
   document.getElementById("empty-chat").style.display = "none";
   document.getElementById("chat-view").style.display = "flex";
   document.getElementById("chat-name").innerText = "# " + space.name;
@@ -2147,7 +2326,7 @@ function openSpace(code) {
   invite = document.getElementById("invite-code");
   invite.innerText = "Invite: " + code;
   invite.title = "Copy invite link! Share it, friends click Join on the invite page!";
-  function fn() {
+  function onclick_6() {
     let link;
     link = inviteUrl(code);
     try {
@@ -2167,12 +2346,12 @@ function openSpace(code) {
     }
     setTimeout(later_2, 1200);
   }
-  invite.onclick = fn;
+  invite.onclick = onclick_6;
   renderHistory();
   subscribeAllSpaceMsgs();
   mesh.subscribe([topicDir(code), (((ROOT + "/presence/") + code) + "/+")]);
   {
-    const c = calls.state();
+    c = calls.state();
     if (c && (c.code !== code)) {
       calls.leave(true);
       phToast("You left the call in the other Space!");
@@ -2211,18 +2390,33 @@ function leaveView(clearActive = true) {
 }
 function isUnresolved(code) {
   let s;
-  s = spaces.find((x) => (x.code === code));
+  function find_x_7(x) {
+    return x.code === code;
+  }
+  s = spaces.find(find_x_7);
   return !(!(((s && (!s.mine)) && (s.name === s.code))));
 }
 function updateMeta() {
-  let online, space, names, metaEl, bar;
-  online = [...members.values()].filter((m) => m.online).length;
-  space = spaces.find((s) => (s.code === activeCode));
-  names = [...members.values()].filter((m) => m.online).map((m) => m.name).slice(0, 12).join(", ");
+  let online, space, names, metaEl, live, total, bar;
+  function keep_m_2(m) {
+    return m.online;
+  }
+  online = [...members.values()].filter(keep_m_2).length;
+  function find_s_4(s) {
+    return s.code === activeCode;
+  }
+  space = spaces.find(find_s_4);
+  function keep_m_3(m) {
+    return m.online;
+  }
+  function map_m_2(m) {
+    return m.name;
+  }
+  names = [...members.values()].filter(keep_m_3).map(map_m_2).slice(0, 12).join(", ");
   metaEl = document.getElementById("chat-meta");
   if ((space && (space.name === space.code)) && (!space.mine)) {
-    const live = relaysConnected().length;
-    const total = relays.length || BROKERS.length;
+    live = relaysConnected().length;
+    total = relays.length || BROKERS.length;
     if (!mesh.connected) {
       metaEl.innerText = ("Still resolving… No relays yet! Wi-Fi may block chat ports! Click to retry! · " + online) + " online!";
     } else {
@@ -2230,7 +2424,10 @@ function updateMeta() {
     }
     metaEl.style.cursor = "pointer";
     metaEl.title = "Retry resolving this Space!";
-    metaEl.onclick = () => retryResolving();
+    function onclick_7() {
+      return retryResolving();
+    }
+    metaEl.onclick = onclick_7;
   } else {
     metaEl.innerText = (((space && space.description) || "No description!")) + ` · ${online} online!`;
     metaEl.style.cursor = "";
@@ -2276,17 +2473,29 @@ function updateMembersPanel() {
     panel.className = "member-panel";
     chat.appendChild(panel);
   }
-  inCall = new Set((activeCode ? calls.inCallHere(activeCode).map((p) => p.id) : []));
+  function map_p(p) {
+    return p.id;
+  }
+  inCall = new Set((activeCode ? calls.inCallHere(activeCode).map(map_p) : []));
   c = calls.state();
   if ((c && (c.code === activeCode)) && me) {
     inCall.add(me.clientId);
   }
   const list = [...members.entries()].filter(([, m]) => m.online).map(([id, m]) => ({ id, name: m.name }));
-  if (me && (!list.some((x) => (x.id === me.clientId)))) {
+  function any_x_3(x) {
+    return x.id === me.clientId;
+  }
+  if (me && (!list.some(any_x_3))) {
     list.unshift({id: me.clientId, name: me.name});
   }
-  list.sort((a, b) => ((inCall.has(b.id) - inCall.has(a.id)) || String(a.name).localeCompare(String(b.name))));
-  html = (("<div class=\"mp-head\">Online — " + list.length) + "</div>") + list.map((x) => ((((((((((((("<div class=\"mp-row" + String((inCall.has(x.id) ? " calling" : ""))) + "\"><span class=\"av\" style=\"--h:") + String(avatarHue(x.id))) + "\">") + String(esc(((String((x.name || "?")).trim().charAt(0) || "?")).toUpperCase()))) + "</span><span class=\"mp-name\">") + String(esc(x.name))) + String(((me && (x.id === me.clientId)) ? " (you)" : ""))) + "</span>") + String((isSenderOwner(activeCode, x.id) ? "<span class=\"mp-role\" title=\"Space owner\">👑</span>" : ((isAdminId(activeCode, x.id) ? "<span class=\"mp-role\" title=\"Admin\">🛡</span>" : ""))))) + String((inCall.has(x.id) ? "<span class=\"mp-call\" title=\"In the call\">🔊</span>" : ""))) + "</div>"))).join("");
+  function compare_a_4(a, b) {
+    return (inCall.has(b.id) - inCall.has(a.id)) || String(a.name).localeCompare(String(b.name));
+  }
+  list.sort(compare_a_4);
+  function map_x_2(x) {
+    return (((((((((((("<div class=\"mp-row" + String((inCall.has(x.id) ? " calling" : ""))) + "\"><span class=\"av\" style=\"--h:") + String(avatarHue(x.id))) + "\">") + String(esc(((String((x.name || "?")).trim().charAt(0) || "?")).toUpperCase()))) + "</span><span class=\"mp-name\">") + String(esc(x.name))) + String(((me && (x.id === me.clientId)) ? " (you)" : ""))) + "</span>") + String((isSenderOwner(activeCode, x.id) ? "<span class=\"mp-role\" title=\"Space owner\">👑</span>" : ((isAdminId(activeCode, x.id) ? "<span class=\"mp-role\" title=\"Admin\">🛡</span>" : ""))))) + String((inCall.has(x.id) ? "<span class=\"mp-call\" title=\"In the call\">🔊</span>" : ""))) + "</div>");
+  }
+  html = (("<div class=\"mp-head\">Online — " + list.length) + "</div>") + list.map(map_x_2).join("");
   if (panel._html !== html) {
     panel._html = html;
     panel.innerHTML = html;
@@ -2304,7 +2513,10 @@ function phToast(msg) {
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(phToast.timer);
-  phToast.timer = setTimeout(() => t.classList.remove("show"), 3200);
+  function later_3() {
+    return t.classList.remove("show");
+  }
+  phToast.timer = setTimeout(later_3, 3200);
 }
 function histKey(code) {
   return "phosphor_hist_" + code;
@@ -2329,7 +2541,10 @@ function saveHist(code, list) {
   if (trySaveHist(code, trimmed)) {
     return;
   }
-  trySaveHist(code, trimmed.filter((m) => (!((m && (m.kind === "file"))))).slice((-30)));
+  function keep_m_4(m) {
+    return !((m && (m.kind === "file")));
+  }
+  trySaveHist(code, trimmed.filter(keep_m_4).slice((-30)));
 }
 function trySaveHist(code, list) {
   try {
@@ -2343,10 +2558,10 @@ function trySaveHist(code, list) {
   }
 }
 function trimFilePayloads(trimmed) {
-  let kept;
+  let kept, m;
   kept = 0;
   for (let i = trimmed.length - 1; i >= 0; i -= 1) {
-    const m = trimmed[i];
+    m = trimmed[i];
     if (((m && (m.kind === "file")) && m.file) && m.file.data) {
       kept += 1;
       if (kept > KEPT_FILE_PAYLOADS) {
@@ -2366,13 +2581,13 @@ function fmtSize(n) {
   return ((n / 1048576)).toFixed(1) + " MB";
 }
 function renderFileCard(m) {
-  let f, card, hasData, info, nm, sz;
+  let f, card, hasData, thumb, info, nm, sz, a, exp;
   f = effectiveFile(m);
   card = document.createElement("div");
   card.className = "file-card";
   hasData = !(!((((f.data && (!f.expired)) && ((typeof f.data) === "string")) && f.data.startsWith("data:"))));
   if (hasData && /^data:image\//.test(f.data)) {
-    const thumb = document.createElement("img");
+    thumb = document.createElement("img");
     thumb.className = "file-thumb";
     thumb.src = f.data;
     thumb.alt = String((f.name || "image"));
@@ -2390,7 +2605,7 @@ function renderFileCard(m) {
   info.appendChild(sz);
   card.appendChild(info);
   if (hasData) {
-    const a = document.createElement("a");
+    a = document.createElement("a");
     a.className = "file-dl";
     a.href = f.data;
     a.download = String((f.name || "download"));
@@ -2398,7 +2613,7 @@ function renderFileCard(m) {
     a.title = ("Download " + String((f.name || "file"))) + "!";
     card.appendChild(a);
   } else {
-    const exp = document.createElement("div");
+    exp = document.createElement("div");
     exp.className = "file-expired";
     exp.textContent = "No longer stored here — ask the sender to resend!";
     card.appendChild(exp);
@@ -2429,7 +2644,7 @@ function shareFile(el) {
   }
   code = activeCode;
   reader = new FileReader();
-  function fn_2() {
+  function onload_2() {
     let dataUrl;
     dataUrl = String((reader.result || ""));
     if (!dataUrl.startsWith("data:")) {
@@ -2444,12 +2659,12 @@ function shareFile(el) {
     }
     deliverFile({name: String(f.name).slice(0, 120), type: String((f.type || "")).slice(0, 80), size: f.size, dataUrl: dataUrl}, code);
   }
-  reader.onload = fn_2;
-  function fn_3() {
+  reader.onload = onload_2;
+  function onerror_2() {
     alert("Could not read that file!");
     uiSound("error");
   }
-  reader.onerror = fn_3;
+  reader.onerror = onerror_2;
   try {
     reader.readAsDataURL(f);
   } catch (__e67) {
@@ -2491,6 +2706,12 @@ function shareFolder(el) {
   }
   code = activeCode;
   uiSound("open");
+  function map_f(f) {
+    function then_buf(buf) {
+      return {f: f, buf: buf};
+    }
+    return f.arrayBuffer().then(then_buf);
+  }
   function then_items(items) {
     let entries, root;
     if ((!me) || (activeCode !== code)) {
@@ -2527,12 +2748,13 @@ function shareFolder(el) {
     alert("Could not read that folder!");
     uiSound("error");
   }
-  Promise.all(files.map((f) => f.arrayBuffer().then((buf) => ({f: f, buf: buf})))).then(then_items).catch(on_error_2);
+  Promise.all(files.map(map_f)).then(then_items).catch(on_error_2);
   return false;
 }
 function singleFileLimit() {
+  let p;
   try {
-    const p = preferredRelay();
+    p = preferredRelay();
     if (!p) {
       return 512 * 1024;
     }
@@ -2548,13 +2770,14 @@ function singleFileLimit() {
   }
 }
 function deliverFile(p, code) {
+  let msg, hist;
   if (((!me) || (!mesh.connected)) || (activeCode !== code)) {
     alert("Join a Space and wait for Live first!");
     uiSound("error");
     return false;
   }
   if ((p.size <= singleFileLimit()) && (p.dataUrl.length <= MAX_FILE_DATA_CHARS)) {
-    const msg = {v: 1, id: genMsgId(), from: me.clientId, name: me.name, body: (((("📎 " + p.name) + " (") + fmtSize(p.size)) + ")"), kind: "file", file: {name: p.name, size: p.size, type: p.type, data: p.dataUrl}, at: Date.now()};
+    msg = {v: 1, id: genMsgId(), from: me.clientId, name: me.name, body: (((("📎 " + p.name) + " (") + fmtSize(p.size)) + ")"), kind: "file", file: {name: p.name, size: p.size, type: p.type, data: p.dataUrl}, at: Date.now()};
     seenIds.add(msg.id);
     try {
       mesh.publish(topicMsg(code), JSON.stringify(msg), false);
@@ -2570,7 +2793,7 @@ function deliverFile(p, code) {
       showMessage(msg, true);
     }
     uiSound("send");
-    const hist = loadHist(code);
+    hist = loadHist(code);
     hist.push({id: msg.id, from: msg.from, name: msg.name, body: msg.body, at: msg.at, kind: "file", file: msg.file});
     saveHist(code, hist);
     return true;
@@ -2584,6 +2807,7 @@ sentChunkCache = new Map();
 fileBlobs = new Map();
 fileBlobBytes = 0;
 function stashFileBlob(msgId, dataUrl) {
+  let oldest;
   try {
     if (fileBlobs.has(msgId)) {
       fileBlobBytes -= ((fileBlobs.get(msgId) || "")).length;
@@ -2592,7 +2816,7 @@ function stashFileBlob(msgId, dataUrl) {
     fileBlobs.set(msgId, dataUrl);
     fileBlobBytes += dataUrl.length;
     while ((fileBlobBytes > MAX_BLOB_BYTES) && (fileBlobs.size > 1)) {
-      const oldest = fileBlobs.keys().next().value;
+      oldest = fileBlobs.keys().next().value;
       if (oldest === msgId) {
         break;
       }
@@ -2668,11 +2892,15 @@ function pumpSendQueue(t) {
     return;
   }
   function every_2() {
+    let n, i;
     try {
       if (!mesh.connected) {
         return;
       }
-      if (!spaces.some((s) => (s.code === t.code))) {
+      function any_s_3(s) {
+        return s.code === t.code;
+      }
+      if (!spaces.some(any_s_3)) {
         clearInterval(t.sendTimer);
         t.sendTimer = null;
         t.failed = true;
@@ -2680,9 +2908,9 @@ function pumpSendQueue(t) {
         uiSound("error");
         return;
       }
-      let n = 0;
+      n = 0;
       while ((n < CHUNK_PER_TICK) && (t.sent < t.total)) {
-        const i = t.sent;
+        i = t.sent;
         mesh.publish(topicMsg(t.code), JSON.stringify({v: 1, id: ((t.transferId + ":") + i), from: me.clientId, name: me.name, kind: "file-chunk", chunk: {t: t.transferId, i: i, d: t.chunks[i]}}), false);
         t.sent += 1;
         n += 1;
@@ -2697,10 +2925,10 @@ function pumpSendQueue(t) {
         if (sentChunkCache.size > 5) {
           sentChunkCache.delete(sentChunkCache.keys().next().value);
         }
-        function later_3() {
+        function later_4() {
           sentChunkCache.delete(t.transferId);
         }
-        setTimeout(later_3, SEND_CACHE_MS);
+        setTimeout(later_4, SEND_CACHE_MS);
         t.chunks = null;
         refreshFileSlot(t.msgId);
         uiSound("success");
@@ -2731,7 +2959,7 @@ function registerIncomingTransfer(code, m) {
     m.file = {name: f.name, size: f.size, type: f.type, expired: true};
     return;
   }
-  t = {msgId: m.id, code: code, transferId: tid, name: String((f.name || "file")).slice(0, 120), size: size, type: String((f.type || "")).slice(0, 80), total: total, chunks: null, sent: 0, received: new Array(total).fill(null), count: 0, isSender: false, fromId: m.from, done: false, failed: false, retries: 0, lastActivity: Date.now(), sendTimer: null, retryTimer: null, msg: m};
+  t = {msgId: m.id, code: code, transferId: tid, name: String((f.name || "file")).slice(0, 120), size: size, type: String((f.type || "")).slice(0, 80), total: total, chunks: null, sent: 0, received: Array(total).fill(null), count: 0, isSender: false, fromId: m.from, done: false, failed: false, retries: 0, lastActivity: Date.now(), sendTimer: null, retryTimer: null, msg: m};
   fileTransfers.set(m.id, t);
   transferByTid.set(tid, t);
   pruneTransferMaps();
@@ -2758,7 +2986,7 @@ function registerIncomingTransfer(code, m) {
   }
 }
 function onFileChunk(code, m) {
-  let c, tid, idx, t;
+  let c, tid, idx, t, o;
   c = (m.chunk && ((typeof m.chunk) === "object")) ? m.chunk : null;
   if ((!c) || ((typeof c.d) !== "string")) {
     return;
@@ -2773,7 +3001,7 @@ function onFileChunk(code, m) {
   }
   t = transferByTid.get(tid);
   if (!t) {
-    let o = orphanChunks.get(tid);
+    o = orphanChunks.get(tid);
     if (!o) {
       if (orphanChunks.size > 20) {
         orphanChunks.delete(orphanChunks.keys().next().value);
@@ -2810,7 +3038,10 @@ function onFileRetry(code, m) {
   if (((!cache) || (!mesh.connected)) || (!me)) {
     return;
   }
-  missing = ((Array.isArray(r.missing) ? r.missing : [])).filter((i) => ((Number.isInteger(i) && (i >= 0)) && (i < cache.chunks.length))).slice(0, 500);
+  function keep_i(i) {
+    return (Number.isInteger(i) && (i >= 0)) && (i < cache.chunks.length);
+  }
+  missing = ((Array.isArray(r.missing) ? r.missing : [])).filter(keep_i).slice(0, 500);
   for (let i of missing) {
     try {
       mesh.publish(topicMsg(code), JSON.stringify({v: 1, id: ((r.t + ":") + i), from: me.clientId, name: me.name, kind: "file-chunk", chunk: {t: r.t, i: i, d: cache.chunks[i]}}), false);
@@ -2830,7 +3061,10 @@ function scheduleRetryCheck(t) {
       const e = __e76;
     }
   }
-  t.retryTimer = setTimeout(() => checkTransfer(t), RETRY_WAIT_MS);
+  function later_5() {
+    return checkTransfer(t);
+  }
+  t.retryTimer = setTimeout(later_5, RETRY_WAIT_MS);
 }
 function checkTransfer(t) {
   let missing;
@@ -2895,11 +3129,11 @@ function completeTransfer(t) {
   uiSound("success");
 }
 function effectiveFile(m) {
-  let base;
+  let base, d;
   base = (m && m.file) || {};
   try {
     if ((m && m.id) && fileBlobs.has(m.id)) {
-      const d = fileBlobs.get(m.id);
+      d = fileBlobs.get(m.id);
       fileBlobs.delete(m.id);
       fileBlobs.set(m.id, d);
       return {name: base.name, size: base.size, type: base.type, data: d};
@@ -2948,20 +3182,21 @@ function buildFileProgress(t) {
   return card;
 }
 function refreshFileSlot(msgId) {
+  let t, box, slot, nearBottom;
   try {
-    const t = fileTransfers.get(msgId);
+    t = fileTransfers.get(msgId);
     if ((!t) || (!t.msg)) {
       return;
     }
-    const box = document.getElementById("messages");
+    box = document.getElementById("messages");
     if (!box) {
       return;
     }
-    const slot = box.querySelector((("[data-fslot=\"" + msgId) + "\"]"));
+    slot = box.querySelector((("[data-fslot=\"" + msgId) + "\"]"));
     if (!slot) {
       return;
     }
-    const nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120;
+    nearBottom = ((box.scrollHeight - box.scrollTop) - box.clientHeight) < 120;
     slot.replaceChildren(buildFileContent(t.msg));
     if (nearBottom) {
       box.scrollTop = box.scrollHeight;
@@ -2972,11 +3207,11 @@ function refreshFileSlot(msgId) {
     }
   }
 }
-function fn_4() {
-  let tab;
+function fn() {
+  let tab, c;
   tab = new Uint32Array(256);
   for (let n = 0; n < 256; n += 1) {
-    let c = n;
+    c = n;
     for (let k = 0; k < 8; k += 1) {
       c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
     }
@@ -2984,7 +3219,7 @@ function fn_4() {
   }
   return tab;
 }
-_zipCrcTable = fn_4();
+_zipCrcTable = fn();
 function zipCrc32(bytes) {
   let c;
   c = 0xFFFFFFFF;
@@ -2994,7 +3229,10 @@ function zipCrc32(bytes) {
   return ((c ^ 0xFFFFFFFF)) >>> 0;
 }
 function cleanZipPath(p) {
-  return String((p || "")).split("/").filter((seg) => ((seg && (seg !== ".")) && (seg !== ".."))).join("/").slice(0, 500);
+  function keep_seg(seg) {
+    return (seg && (seg !== ".")) && (seg !== "..");
+  }
+  return String((p || "")).split("/").filter(keep_seg).join("/").slice(0, 500);
 }
 function b64encodeBytes(bytes) {
   let s, STEP;
@@ -3006,7 +3244,7 @@ function b64encodeBytes(bytes) {
   return btoa(s);
 }
 function buildStoredZip(entries) {
-  let enc, locals, centrals, offset, centralParts, cdSize, end, all, total, out, o;
+  let enc, locals, centrals, offset, nameB, data, crc, d, time, date, lh, lhSize, centralParts, cdSize, end, all, total, out, o;
   enc = new TextEncoder();
   function w16(v) {
     let b;
@@ -3024,14 +3262,17 @@ function buildStoredZip(entries) {
   centrals = [];
   offset = 0;
   for (let e of entries) {
-    const nameB = enc.encode(e.path);
-    const data = e.data;
-    const crc = zipCrc32(data);
-    const d = new Date((e.time || Date.now()));
-    const time = ((((d.getHours() << 11) | (d.getMinutes() << 5)) | (d.getSeconds() >> 1))) & 0xFFFF;
-    const date = (((((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5)) | d.getDate())) & 0xFFFF;
-    const lh = [w32(0x04034b50), w16(20), w16(0x0800), w16(0), w16(time), w16(date), w32(crc), w32(data.length), w32(data.length), w16(nameB.length), w16(0), nameB, data];
-    const lhSize = lh.reduce((n, p) => (n + p.length), 0);
+    nameB = enc.encode(e.path);
+    data = e.data;
+    crc = zipCrc32(data);
+    d = new Date((e.time || Date.now()));
+    time = ((((d.getHours() << 11) | (d.getMinutes() << 5)) | (d.getSeconds() >> 1))) & 0xFFFF;
+    date = (((((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5)) | d.getDate())) & 0xFFFF;
+    lh = [w32(0x04034b50), w16(20), w16(0x0800), w16(0), w16(time), w16(date), w32(crc), w32(data.length), w32(data.length), w16(nameB.length), w16(0), nameB, data];
+    function reduce_n(n, p) {
+      return n + p.length;
+    }
+    lhSize = lh.reduce(reduce_n, 0);
     locals.push(...lh);
     centrals.push([w32(0x02014b50), w16(20), w16(20), w16(0x0800), w16(0), w16(time), w16(date), w32(crc), w32(data.length), w32(data.length), w16(nameB.length), w16(0), w16(0), w16(0), w16(0), w32(0), w32(offset), nameB]);
     offset += lhSize;
@@ -3040,10 +3281,16 @@ function buildStoredZip(entries) {
   for (let parts of centrals) {
     centralParts.push(...parts);
   }
-  cdSize = centralParts.reduce((n, p) => (n + p.length), 0);
+  function reduce_n_2(n, p) {
+    return n + p.length;
+  }
+  cdSize = centralParts.reduce(reduce_n_2, 0);
   end = [w32(0x06054b50), w16(0), w16(0), w16(centrals.length), w16(centrals.length), w32(cdSize), w32(offset), w16(0)];
   all = [...locals, ...centralParts, ...end];
-  total = all.reduce((n, p) => (n + p.length), 0);
+  function reduce_n_3(n, p) {
+    return n + p.length;
+  }
+  total = all.reduce(reduce_n_3, 0);
   out = new Uint8Array(total);
   o = 0;
   for (let p of all) {
@@ -3070,19 +3317,20 @@ function renderHistory() {
   }
 }
 function renumberMessages() {
+  let box, n, badge;
   try {
-    const box = document.getElementById("messages");
+    box = document.getElementById("messages");
     if (!box) {
       return;
     }
-    let n = 0;
+    n = 0;
     for (let el of box.children) {
       try {
         if ((!el.dataset) || (!el.dataset.mid)) {
           continue;
         }
         n += 1;
-        let badge = null;
+        badge = null;
         try {
           badge = el.querySelector(":scope > .msg-num");
         } catch (__e83) {
@@ -3142,7 +3390,7 @@ function avatarHue(s) {
   return x;
 }
 function renderMessage(m) {
-  let div;
+  let div, head, bodyEl, slot;
   div = document.createElement("div");
   try {
     if (m && m.id) {
@@ -3160,10 +3408,10 @@ function renderMessage(m) {
   }
   if (m.kind === "warn") {
     div.className = "msg warn";
-    const head = document.createElement("div");
+    head = document.createElement("div");
     head.className = "warn-head";
     head.textContent = ("⚠️ Warning from " + ((m.warnFrom || m.name))) + " — only you can see this!";
-    const bodyEl = document.createElement("div");
+    bodyEl = document.createElement("div");
     bodyEl.className = "warn-body";
     bodyEl.innerHTML = highlightMentionsInHtml(kdBody(m.body), m);
     div.appendChild(head);
@@ -3177,7 +3425,7 @@ function renderMessage(m) {
   div.innerHTML = (((((("<span class=\"av\" style=\"--h:" + String(avatarHue((m.from || m.name)))) + "\">") + String(esc(((String((m.name || "?")).trim().charAt(0) || "?")).toUpperCase()))) + "</span>")) + `<span class="who">${esc(m.name)}</span>`) + `<span class="when">${fmtTime(m.at)}</span>`;
   if ((m.kind === "file") && m.file) {
     div.appendChild(document.createElement("br"));
-    const slot = document.createElement("div");
+    slot = document.createElement("div");
     slot.className = "file-slot";
     try {
       slot.dataset.fslot = m.id || "";
@@ -3210,7 +3458,7 @@ function showMessage(m, forceScroll) {
   }
 }
 function onChatMessage(code, payload) {
-  let m, mentioned, viewing, bannedHere, hist;
+  let m, f, mentioned, viewing, bannedHere, hist;
   m = null;
   try {
     m = JSON.parse(payload);
@@ -3253,7 +3501,7 @@ function onChatMessage(code, payload) {
     m.mentions = [];
   }
   if (m.kind === "file") {
-    const f = (m.file && ((typeof m.file) === "object")) ? m.file : null;
+    f = (m.file && ((typeof m.file) === "object")) ? m.file : null;
     if (!f) {
       return;
     }
@@ -3299,7 +3547,10 @@ function onDirMessage(code, payload) {
   if ((!d) || (!d.name)) {
     return;
   }
-  s = spaces.find((x) => (x.code === code));
+  function find_x_8(x) {
+    return x.code === code;
+  }
+  s = spaces.find(find_x_8);
   if (s && (!s.mine)) {
     s.name = String(d.name).slice(0, 40);
     s.description = String((d.description || "")).slice(0, 200);
@@ -3330,7 +3581,10 @@ function onPresenceMessage(clientId, payload) {
   if (!p) {
     return;
   }
-  peerRelays = Array.isArray(p.relays) ? p.relays.map((r) => String(r).slice(0, 40)).slice(0, 6) : [];
+  function map_r(r) {
+    return String(r).slice(0, 40);
+  }
+  peerRelays = Array.isArray(p.relays) ? p.relays.map(map_r).slice(0, 6) : [];
   if (me && (clientId === me.clientId)) {
     if (p.online === false) {
       members.delete(clientId);
@@ -3369,8 +3623,9 @@ function sweepPresence() {
   }
 }
 function myRelayHosts() {
+  let p;
   try {
-    const p = preferredRelay();
+    p = preferredRelay();
     return p ? [String(p.host).slice(0, 40)] : [];
   } catch (__e93) {
     {
@@ -3402,8 +3657,9 @@ function saveOutbox(o) {
   storeSet("phosphor_outbox", o);
 }
 function outboxCount(code) {
+  let o;
   try {
-    const o = loadOutbox();
+    o = loadOutbox();
     return (o && Array.isArray(o[code])) ? o[code].length : 0;
   } catch (__e95) {
     {
@@ -3425,7 +3681,7 @@ function queueMessage(code, body, mentions) {
   saveOutbox(o);
 }
 function flushOutbox() {
-  let o, codes, sent;
+  let o, codes, sent, list, entry, msg, hist;
   if (!me) {
     return false;
   }
@@ -3436,12 +3692,15 @@ function flushOutbox() {
   }
   sent = 0;
   for (let code of codes) {
-    const list = o[code];
+    list = o[code];
     if ((!Array.isArray(list)) || (!list.length)) {
       delete o[code];
       continue;
     }
-    if (isBanned(code) || (!spaces.some((s) => (s.code === code)))) {
+    function any_s_4(s) {
+      return s.code === code;
+    }
+    if (isBanned(code) || (!spaces.some(any_s_4))) {
       delete o[code];
       continue;
     }
@@ -3449,8 +3708,8 @@ function flushOutbox() {
       continue;
     }
     while (list.length) {
-      const entry = list[0];
-      const msg = {v: 1, id: genMsgId(), from: me.clientId, name: me.name, body: String(entry.body).slice(0, 2000), mentions: (Array.isArray(entry.mentions) ? entry.mentions.slice(0, 20) : []), at: Date.now()};
+      entry = list[0];
+      msg = {v: 1, id: genMsgId(), from: me.clientId, name: me.name, body: String(entry.body).slice(0, 2000), mentions: (Array.isArray(entry.mentions) ? entry.mentions.slice(0, 20) : []), at: Date.now()};
       try {
         mesh.publish(topicMsg(code), JSON.stringify(msg), false);
       } catch (__e96) {
@@ -3466,7 +3725,7 @@ function flushOutbox() {
       }
       uiSound("send");
       try {
-        const hist = loadHist(code);
+        hist = loadHist(code);
         hist.push({id: msg.id, from: msg.from, name: msg.name, body: msg.body, at: msg.at, mentions: msg.mentions});
         saveHist(code, hist);
       } catch (__e97) {
@@ -3493,14 +3752,20 @@ function setConn(on, label) {
     dot.classList.toggle("on", (!(!on)));
     dot.style.cursor = "pointer";
     dot.title = "Connection! Click to retry!";
-    dot.onclick = () => reconnectNow();
+    function onclick_8() {
+      return reconnectNow();
+    }
+    dot.onclick = onclick_8;
   }
   lab = document.getElementById("conn-label");
   if (lab) {
     lab.innerText = label || ((on ? "Live!" : "Connecting…"));
     lab.style.cursor = "pointer";
     lab.title = "Click to reconnect!";
-    lab.onclick = () => reconnectNow();
+    function onclick_9() {
+      return reconnectNow();
+    }
+    lab.onclick = onclick_9;
   }
 }
 function relayHost(url) {
@@ -3514,11 +3779,18 @@ function relayHost(url) {
   }
 }
 function relaysConnected() {
-  return relays.filter((r) => (r.mqtt && r.mqtt.connected));
+  function keep_r(r) {
+    return r.mqtt && r.mqtt.connected;
+  }
+  return relays.filter(keep_r);
 }
 function preferredRelay() {
+  let e;
   for (let url of BROKERS) {
-    const e = relays.find((r) => (r.url === url));
+    function find_r(r) {
+      return r.url === url;
+    }
+    e = relays.find(find_r);
     if ((e && e.mqtt) && e.mqtt.connected) {
       return e;
     }
@@ -3526,10 +3798,10 @@ function preferredRelay() {
   return null;
 }
 function splitRoutes(topics, op) {
-  let rest;
+  let rest, own;
   rest = [];
   for (let t of (Array.isArray(topics) ? topics : [topics])) {
-    const own = nets.route(t);
+    own = nets.route(t);
     if (own) {
       own[op]([t]);
     } else {
@@ -3617,6 +3889,7 @@ function meshRoute(topic, payload, fromEntry) {
 bridgedIds = new Set();
 bridgedDirAt = {};
 function bridgePacket(topic, payload, fromEntry, retain) {
+  let m, isDir, code, now, out;
   try {
     if (CENTRALIZED) {
       return;
@@ -3624,7 +3897,7 @@ function bridgePacket(topic, payload, fromEntry, retain) {
     if (relaysConnected().length < 2) {
       return;
     }
-    let m = null;
+    m = null;
     try {
       m = JSON.parse(payload);
     } catch (__e100) {
@@ -3642,10 +3915,10 @@ function bridgePacket(topic, payload, fromEntry, retain) {
     if (m.file && m.file.chunked) {
       return;
     }
-    const isDir = topic.startsWith((ROOT + "/dir/"));
+    isDir = topic.startsWith((ROOT + "/dir/"));
     if (isDir) {
-      const code = topic.slice(((ROOT + "/dir/")).length);
-      const now = Date.now();
+      code = topic.slice(((ROOT + "/dir/")).length);
+      now = Date.now();
       if (bridgedDirAt[code] && ((now - bridgedDirAt[code]) < 5000)) {
         return;
       }
@@ -3666,7 +3939,7 @@ function bridgePacket(topic, payload, fromEntry, retain) {
       }
     }
     m.b = 1;
-    const out = JSON.stringify(m);
+    out = JSON.stringify(m);
     for (let r of relaysConnected()) {
       if (fromEntry && (r === fromEntry)) {
         continue;
@@ -3687,18 +3960,18 @@ function bridgePacket(topic, payload, fromEntry, retain) {
 }
 lastPreferredUrl = null;
 function refreshConn() {
-  let p, live, cur;
+  let p, live, lab, dot, cur, was, old;
   p = preferredRelay();
   live = relaysConnected();
   if (p) {
     const central = p.url === BROKERS[0];
     setConn(true, (("Live! via " + p.host) + ((central ? " (central)!" : " (backup)!"))));
     try {
-      const lab = document.getElementById("conn-label");
+      lab = document.getElementById("conn-label");
       if (lab) {
         lab.title = (("Relay: " + p.host) + ((central ? " (central meeting point)!" : " (backup — central unreachable)!"))) + " Click to reconnect!";
       }
-      const dot = document.getElementById("conn-dot");
+      dot = document.getElementById("conn-dot");
       if (dot) {
         dot.title = ("Connected via " + p.host) + "! Click to reconnect!";
       }
@@ -3714,11 +3987,14 @@ function refreshConn() {
   }
   cur = p ? p.url : null;
   if (cur !== lastPreferredUrl) {
-    const was = lastPreferredUrl;
+    was = lastPreferredUrl;
     lastPreferredUrl = cur;
     if (was && cur) {
       try {
-        const old = relays.find((r) => (r.url === was));
+        function find_r_2(r) {
+          return r.url === was;
+        }
+        old = relays.find(find_r_2);
         if ((old && old.mqtt) && old.mqtt.connected) {
           old.mqtt.unsubscribe([...wantedSubs]);
         }
@@ -3797,7 +4073,7 @@ function publishAllMyDirs() {
 }
 gossipAt = 0;
 function gossipKnownDirs() {
-  let now;
+  let now, payload;
   if ((!me) || (!mesh.connected)) {
     return;
   }
@@ -3811,7 +4087,7 @@ function gossipKnownDirs() {
       continue;
     }
     try {
-      const payload = Object.assign({name: s.name, description: (s.description || ""), at: Date.now()}, dirNet(s.code));
+      payload = Object.assign({name: s.name, description: (s.description || ""), at: Date.now()}, dirNet(s.code));
       if (s.owner) {
         payload.owner = String(s.owner).slice(0, 32);
         payload.ownerName = String((s.ownerName || "")).slice(0, 24);
@@ -3830,11 +4106,15 @@ function gossipKnownDirs() {
   }
 }
 function nudgeUnresolvedDir() {
+  let s;
   try {
     if ((!me) || (!activeCode)) {
       return;
     }
-    const s = spaces.find((x) => (x.code === activeCode));
+    function find_x_9(x) {
+      return x.code === activeCode;
+    }
+    s = spaces.find(find_x_9);
     if ((!s) || (s.name !== s.code)) {
       return;
     }
@@ -3860,7 +4140,8 @@ function watchResolving(code) {
       const e = __e113;
     }
   }
-  function later_4() {
+  function later_6() {
+    let live, total;
     try {
       if ((activeCode !== code) || (!isUnresolved(code))) {
         return;
@@ -3868,8 +4149,8 @@ function watchResolving(code) {
       if (!mesh.connected) {
         showLocalNotice("Still resolving… No relays connected! This Wi-Fi may block chat ports (only 443 gets through)! Waiting + retrying automatically — click the status above to retry now!");
       } else {
-        const live = relaysConnected().length;
-        const total = relays.length || BROKERS.length;
+        live = relaysConnected().length;
+        total = relays.length || BROKERS.length;
         showLocalNotice((((("Still resolving… Connected (" + live) + "/") + total) + " relays) but no host card yet! Wrong code, or owner offline on a different relay! Retrying automatically — click the status above to retry now!"));
         mesh.subscribe(topicDir(code));
       }
@@ -3880,7 +4161,7 @@ function watchResolving(code) {
       }
     }
   }
-  resolveTimer = setTimeout(later_4, 8000);
+  resolveTimer = setTimeout(later_6, 8000);
 }
 function retryResolving() {
   try {
@@ -3921,15 +4202,16 @@ function scheduleRelayRetry(entry) {
   entry.failCount = ((entry.failCount || 0)) + 1;
   wait = relayBackoffMs(entry);
   entry.nextRetryAt = Date.now() + wait;
-  function later_5() {
+  function later_7() {
     if (me) {
       dialRelay(entry);
     }
   }
-  entry.retryTimer = setTimeout(later_5, wait);
+  entry.retryTimer = setTimeout(later_7, wait);
   refreshConn();
 }
 function reconnectNow() {
+  let redialed, live;
   try {
     uiSound("click");
     if (!me) {
@@ -3939,9 +4221,9 @@ function reconnectNow() {
       showLocalNotice("You look offline! Check Wi-Fi, then click to retry!");
       return false;
     }
-    let redialed = 0;
+    redialed = 0;
     for (let entry of relays) {
-      const live = entry.mqtt && entry.mqtt.connected;
+      live = entry.mqtt && entry.mqtt.connected;
       if (!live) {
         try {
           clearTimeout(entry.retryTimer);
@@ -4021,13 +4303,14 @@ function wireNetListeners() {
     }
     window.addEventListener("offline", on_offline);
     function on_visibilitychange() {
+      let dead;
       try {
         if ((document.visibilityState !== "visible") || (!me)) {
           return;
         }
         heartbeat();
         nudgeUnresolvedDir();
-        let dead = 0;
+        dead = 0;
         for (let entry of relays) {
           if (!((entry.mqtt && entry.mqtt.connected))) {
             dead += 1;
@@ -4093,7 +4376,7 @@ function dialRelay(entry) {
   }
   entry.mqtt = m;
   done = false;
-  function later_6() {
+  function later_8() {
     if (done) {
       return;
     }
@@ -4111,9 +4394,9 @@ function dialRelay(entry) {
     scheduleRelayRetry(entry);
     refreshConn();
   }
-  failTimer = setTimeout(later_6, 7000);
-  function fn_5() {
-    let first;
+  failTimer = setTimeout(later_8, 7000);
+  function onopen_2() {
+    let first, subs;
     if ((done || (entry.mqtt !== m)) || (!me)) {
       return;
     }
@@ -4132,8 +4415,11 @@ function dialRelay(entry) {
         }
       }
     }
-    m.onmessage = (t, p) => meshRoute(t, p, entry);
-    function fn_6() {
+    function onmessage_2(t, p) {
+      return meshRoute(t, p, entry);
+    }
+    m.onmessage = onmessage_2;
+    function onclose_2() {
       if (entry.mqtt !== m) {
         return;
       }
@@ -4141,12 +4427,12 @@ function dialRelay(entry) {
       refreshConn();
       scheduleRelayRetry(entry);
     }
-    m.onclose = fn_6;
-    function fn_7() {
+    m.onclose = onclose_2;
+    function onerror_3() {
     }
-    m.onerror = fn_7;
+    m.onerror = onerror_3;
     try {
-      const subs = [...wantedSubs];
+      subs = [...wantedSubs];
       if (subs.length) {
         m.subscribe(subs);
       }
@@ -4185,8 +4471,8 @@ function dialRelay(entry) {
       }
     }
   }
-  m.onopen = fn_5;
-  function fn_8() {
+  m.onopen = onopen_2;
+  function onclose_3() {
     if (done || (entry.mqtt !== m)) {
       return;
     }
@@ -4196,8 +4482,8 @@ function dialRelay(entry) {
     refreshConn();
     scheduleRelayRetry(entry);
   }
-  m.onclose = fn_8;
-  function fn_9() {
+  m.onclose = onclose_3;
+  function onerror_4() {
     if ((done || (entry.mqtt !== m)) || m.connected) {
       return;
     }
@@ -4220,7 +4506,7 @@ function dialRelay(entry) {
     scheduleRelayRetry(entry);
     refreshConn();
   }
-  m.onerror = fn_9;
+  m.onerror = onerror_4;
   try {
     m.connect();
   } catch (__e138) {
@@ -4250,17 +4536,20 @@ function connect() {
   } else {
     setConn(false, "Connecting…");
   }
-  relays = BROKERS.map((url) => ({url: url, host: relayHost(url), mqtt: null, retryTimer: null, failCount: 0, nextRetryAt: 0}));
+  function map_url(url) {
+    return {url: url, host: relayHost(url), mqtt: null, retryTimer: null, failCount: 0, nextRetryAt: 0};
+  }
+  relays = BROKERS.map(map_url);
   function each_entry(entry, i) {
     if (i === 0) {
       dialRelay(entry);
     } else {
-      function later_7() {
+      function later_9() {
         if ((me && relays.includes(entry)) && (!((entry.mqtt && entry.mqtt.connected)))) {
           dialRelay(entry);
         }
       }
-      setTimeout(later_7, (i * 400));
+      setTimeout(later_9, (i * 400));
     }
   }
   relays.forEach(each_entry);
@@ -4376,14 +4665,14 @@ function sendMessage(e) {
   return false;
 }
 function isKeydownDetected(text) {
-  let s;
+  let s, html;
   s = String((text ?? ""));
   if (!s.trim()) {
     return false;
   }
   try {
     if ((typeof kdRender) === "function") {
-      const html = kdRender(s);
+      html = kdRender(s);
       if (/<(span|code|strong|em|div)[\s>]/i.test(html)) {
         return true;
       }
@@ -4418,10 +4707,19 @@ function wireKdTypingIcon() {
     return;
   }
   input.dataset.kdWired = "1";
-  input.addEventListener("keydown", () => requestAnimationFrame(updateKdTypingIcon));
+  function on_keydown_2() {
+    return requestAnimationFrame(updateKdTypingIcon);
+  }
+  input.addEventListener("keydown", on_keydown_2);
   input.addEventListener("input", updateKdTypingIcon);
-  input.addEventListener("paste", () => requestAnimationFrame(updateKdTypingIcon));
-  input.addEventListener("cut", () => requestAnimationFrame(updateKdTypingIcon));
+  function on_paste() {
+    return requestAnimationFrame(updateKdTypingIcon);
+  }
+  input.addEventListener("paste", on_paste);
+  function on_cut() {
+    return requestAnimationFrame(updateKdTypingIcon);
+  }
+  input.addEventListener("cut", on_cut);
   updateKdTypingIcon();
 }
 function enterApp() {
@@ -4444,12 +4742,45 @@ function enterApp() {
   }
   if (!enterApp.callsMounted) {
     enterApp.callsMounted = true;
-    renderCalls = mountCallUI(calls, {me: () => me, activeCode: () => activeCode, esc: esc});
+    function me_2() {
+      return me;
+    }
+    function active_code() {
+      return activeCode;
+    }
+    renderCalls = mountCallUI(calls, {me: me_2, activeCode: active_code, esc: esc});
   }
 }
 function renderCalls() {
 }
-function fn_10() {
+function publish_2(t, p) {
+  return mesh.publish(t, p, false);
+}
+function subscribe_2(t) {
+  return mesh.subscribe(t);
+}
+function unsubscribe_2(t) {
+  return mesh.unsubscribe(t);
+}
+function me_3() {
+  return me;
+}
+function active_code_2() {
+  return activeCode;
+}
+function space_name(c) {
+  function find_s_5(s) {
+    return s.code === c;
+  }
+  return ((spaces.find(find_s_5) || {name: c})).name;
+}
+function toast_2(m) {
+  return phToast(m);
+}
+function sound_2(n) {
+  return uiSound(n);
+}
+function on_change() {
   try {
     renderCalls();
     updateMembersPanel();
@@ -4459,19 +4790,52 @@ function fn_10() {
     }
   }
 }
-calls = createCalls({root: ROOT, publish: (t, p) => mesh.publish(t, p, false), subscribe: (t) => mesh.subscribe(t), unsubscribe: (t) => mesh.unsubscribe(t), me: () => me, activeCode: () => activeCode, spaceName: (c) => ((spaces.find((s) => (s.code === c)) || {name: c})).name, toast: (m) => phToast(m), sound: (n) => uiSound(n), onChange: fn_10});
+calls = createCalls({root: ROOT, publish: publish_2, subscribe: subscribe_2, unsubscribe: unsubscribe_2, me: me_3, activeCode: active_code_2, spaceName: space_name, toast: toast_2, sound: sound_2, onChange: on_change});
 netChangeQueued = false;
-function fn_c(c) {
+function me_4() {
+  return me;
+}
+function space_of(c) {
+  function find_s_6(s) {
+    return s.code === c;
+  }
+  return spaces.find(find_s_6);
+}
+function staff_2(c) {
   let st;
   st = staffOf(c);
   return {admins: st.admins, adminsAt: st.adminsAt, words: st.words, wordsAt: st.wordsAt};
 }
-function fn_11() {
+function on_staff(c, from_, st) {
+  return onStaffFrame(c, from_, st);
+}
+function deliver_2(t, p) {
+  return meshRoute(t, p, null);
+}
+function publish_3(t, p) {
+  return mesh.publish(t, p, false);
+}
+function subscribe_3(t) {
+  return mesh.subscribe(t);
+}
+function unsubscribe_3(t) {
+  return mesh.unsubscribe(t);
+}
+function history_2(c) {
+  return loadHist(c);
+}
+function on_sync(c, items) {
+  return mergeSyncedHistory(c, items);
+}
+function toast_3(m) {
+  return phToast(m);
+}
+function on_change_2() {
   if (netChangeQueued) {
     return;
   }
   netChangeQueued = true;
-  function later_8() {
+  function later_10() {
     netChangeQueued = false;
     try {
       updateNetChip();
@@ -4482,9 +4846,9 @@ function fn_11() {
       }
     }
   }
-  setTimeout(later_8, 120);
+  setTimeout(later_10, 120);
 }
-nets = createNets({root: ROOT, label: "phosphor", me: () => me, spaceOf: (c) => spaces.find((s) => (s.code === c)), staff: fn_c, onStaff: (c, from_, st) => onStaffFrame(c, from_, st), deliver: (t, p) => meshRoute(t, p, null), sig: {publish: (t, p) => mesh.publish(t, p, false), subscribe: (t) => mesh.subscribe(t), unsubscribe: (t) => mesh.unsubscribe(t)}, history: (c) => loadHist(c), onSync: (c, items) => mergeSyncedHistory(c, items), toast: (m) => phToast(m), onChange: fn_11});
+nets = createNets({root: ROOT, label: "phosphor", me: me_4, spaceOf: space_of, staff: staff_2, onStaff: on_staff, deliver: deliver_2, sig: {publish: publish_3, subscribe: subscribe_3, unsubscribe: unsubscribe_3}, history: history_2, onSync: on_sync, toast: toast_3, onChange: on_change_2});
 Object.assign(window, {enterName: enterName, switchName: switchName, openSpaceModal: openSpaceModal, openJoinModal: openJoinModal, closeModals: closeModals, createSpace: createSpace, joinSpace: joinSpace, joinSpaceByCode: joinSpaceByCode, editSpaceNet: editSpaceNet, inviteUrl: inviteUrl, getInviteCodeFromUrl: getInviteCodeFromUrl, retryResolving: retryResolving, reconnectNow: reconnectNow, sendMessage: sendMessage, shareFile: shareFile, shareFolder: shareFolder, askLeaveSpace: askLeaveSpace, leaveSpace: leaveSpace, toggleTheme: toggleTheme, toggleMentionBadges: toggleMentionBadges, pickMention: pickMention, unstageMention: unstageMention, openFilterModal: openFilterModal, clearKnownUsers: clearKnownUsers});
 initTheme();
 initMentions();

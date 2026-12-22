@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Bitbook's Annotate skill: draw right on the note, over the letters!
 # Five inks in 16 colors (the 13 Annotate colors plus White, Fog and Black):
@@ -11,7 +11,6 @@
 # The drawing lives in the note itself (an <svg class="an-ink-layer" contenteditable="false">, holding every stroke in data-ink),
 # so it saves, reloads and travels in .kd files (as @@ink="...") with the rest of the note.
 # =====================================================================
-use strict
 # [name, color, deep edge, light] — the Gel Underline's own colors (annotate-hl.css)
 COLORS = [["red", "#ef4444", "#dc2626", "#f9b4b4"], ["orange", "#f97316", "#ea580c", "#fdc7a2"], ["gold", "#ea9f08", "#ca8a04", "#f7d99c"], ["yellow", "#ead708", "#caa604", "#f7ef9c"], ["lime", "#84cc16", "#65a30d", "#ceeba2"], ["green", "#10b981", "#059669", "#9fe3cd"], ["turquoise", "#30e5cd", "#26b1a5", "#acf5eb"], ["teal", "#06b6d4", "#0891b2", "#9be2ee"], ["cyan", "#30d3e5", "#26a3b1", "#acedf5"], ["blue", "#3b82f6", "#2563eb", "#b1cdfb"], ["purple", "#a855f7", "#9333ea", "#dcbbfc"], ["pink", "#ec4899", "#db2777", "#f7b6d6"], ["slate", "#b4b4b4", "#6f6f6f", "#e1e1e1"]]
 COLOR = {}
@@ -21,14 +20,18 @@ COLORS.forEach(each_c)
 # any color: '#rrggbb' works as a color name too (the edge is darker, the light tint is lighter), so apps can offer a custom color picker
 HEX6 = regex(r"^#[0-9a-f]{6}$", "i")
 def mixHex(h, t, k):
+    def map_x(x):
+        return Math.round(x + (t - x) * k)
     v = parseInt(h.slice(1), 16)
-    r = [v >> 16, v >> 8 & 255, v & 255].map(lambda x: Math.round(x + (t - x) * k))
-    return "#" + r.map(lambda x: x.toString(16).padStart(2, "0")).join("")
+    r = [v >> 16, v >> 8 & 255, v & 255].map(map_x)
+    def map_x_2(x):
+        return x.toString(16).padStart(2, "0")
+    return "#" + r.map(map_x_2).join("")
 def colorName(c):
     if COLOR[c]:
         return c
     if typeof(c) == "string" and HEX6.test(c):
-        const h = c.toLowerCase()
+        h = c.toLowerCase()
         if not COLOR[h]:
             COLOR[h] = [h, h, mixHex(h, 0, 0.18), mixHex(h, 255, 0.55)]
         return h
@@ -40,34 +43,42 @@ SIZES = [["s", "Small", 0.6], ["m", "Medium", 1], ["l", "Large", 1.7]]
 PACKS = [["aero", "Frutiger Aero", [["aero-tube", "Glass Tube"], ["aero-bubbles", "Bubble Trail"], ["aero-aurora", "Glossy Orb"], ["aero-sky", "Aero Chip"]]], ["pool", "Poolside", [["pool-water", "Water"], ["pool-tile", "Swirl Lolly"], ["pool-rope", "Refraction"], ["pool-ripple", "Reflection Shine"]]], ["aero2", "Frutiger Aero 2", [["aero2-pearl", "Glossy Pearl"], ["aero2-vista", "Vista Glow"], ["aero2-brackets", "Gel Brackets"], ["aero2-rings", "Ring Wallpaper"]]], ["pool2", "Poolside 2", [["pool2-mist", "Mist Glow"], ["pool2-chevron", "Lane Chevrons"], ["pool2-outline", "Outline Pill"], ["pool2-deck", "Diagonal Deck"]]], ["aero3", "Frutiger Aero 3", [["aero3-jelly", "Jelly Tube"], ["aero3-silver", "Silver Chrome Pill"], ["aero3-ribbons", "Twisted Ribbons"], ["aero3-streak", "Light Streak"]]], ["pool3", "Poolside 3", [["pool3-glitter", "Glitter Water"], ["pool3-dapple", "Sun Dapples"], ["pool3-checker", "Checker Border"], ["pool3-ombre", "Pool Ombre"]]], ["aero4", "Frutiger Aero 4", [["aero4-peek", "Peek Panel"], ["aero4-trio", "Bubble Trio"], ["aero4-glow", "Glow Tube"], ["aero4-aurora", "Aurora Bar"]]], ["pool4", "Poolside 4", [["pool4-wavelet", "Wavelet Edge"], ["pool4-current", "Current Lines"], ["pool4-gloss", "Wet Gloss"], ["pool4-tape", "Caution Tape"]]], ["cosmic", "Cosmic", [["cosmic-galaxy", "Galaxy"], ["cosmic-comet", "Comet"], ["cosmic-stars", "Stars"], ["cosmic-nebula", "Nebula"]]], ["metal", "Metallic", [["metal-foil", "Foil"], ["metal-chain", "Chain"], ["metal-wire", "Wire"], ["metal-rivet", "Rivets"]]]]
 STYLE_NAME = {}
 def each_pk(pk):
-    def each_st_2(st):
+    def each_st(st):
         STYLE_NAME[st[0]] = [pk[1], st[1], pk[0]]
-    return pk[2].forEach(each_st_2)
+    return pk[2].forEach(each_st)
 PACKS.forEach(each_pk)
 BASE = {"gel": 9, "pen": 2.6, "marker": 18, "neon": 3.2, "crayon": 6, "aero-tube": 11, "aero-bubbles": 9, "aero-aurora": 14, "aero-sky": 12, "pool-water": 12, "pool-tile": 10, "pool-rope": 9, "pool-ripple": 10, "vapor-glow": 4, "vapor-grid": 12, "vapor-chrome": 9, "vapor-sunset": 10, "candy-stripe": 9, "candy-sprinkles": 12, "candy-gummy": 12, "candy-ribbon": 9, "cosmic-galaxy": 10, "cosmic-comet": 4, "cosmic-stars": 10, "cosmic-nebula": 10, "metal-foil": 8, "metal-chain": 8, "metal-wire": 5, "metal-rivet": 10, "aero2-pearl": 12, "aero2-vista": 12, "aero2-brackets": 12, "aero2-rings": 12, "pool2-mist": 12, "pool2-chevron": 12, "pool2-outline": 12, "pool2-deck": 12, "aero3-jelly": 12, "aero3-silver": 12, "aero3-ribbons": 12, "aero3-streak": 8, "pool3-glitter": 12, "pool3-dapple": 12, "pool3-checker": 12, "pool3-ombre": 12, "aero4-peek": 12, "aero4-trio": 10, "aero4-glow": 8, "aero4-aurora": 12, "pool4-wavelet": 12, "pool4-current": 12, "pool4-gloss": 12, "pool4-tape": 12, "aero": 11, "pool": 12, "vapor": 4, "mint": 9, "galaxy": 10, "rainbow": 8, "lava": 8, "gold": 8}
 NS = "http://www.w3.org/2000/svg"
-esc = lambda s: String(s).replace(regex("[&<>\"']", "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c])
+def esc(s):
+    def replace_c(c):
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]
+    return String(s).replace(regex("[&<>\"']", "g"), replace_c)
 # ---------- drawing a stroke ----------
 # a smooth path through the points (quadratic curves between their midpoints)
 def pathOf(pts):
     if not pts.length:
         return ""
-    r = lambda n: Math.round(n * 10) / 10
+    def r(n):
+        return Math.round(n * 10) / 10
     if pts.length == 1:
         return "M" + r(pts[0][0]) + " " + r(pts[0][1]) + "l0.1 0"
     d = "M" + r(pts[0][0]) + " " + r(pts[0][1])
     cfor let i = 1; i < pts.length - 1; i += 1:
-        const mx = (pts[i][0] + pts[i + 1][0]) / 2
-        const my = (pts[i][1] + pts[i + 1][1]) / 2
+        mx = (pts[i][0] + pts[i + 1][0]) / 2
+        my = (pts[i][1] + pts[i + 1][1]) / 2
         d += "Q" + r(pts[i][0]) + " " + r(pts[i][1]) + " " + r(mx) + " " + r(my)
     last = pts[pts.length - 1]
     return d + "L" + r(last[0]) + " " + r(last[1])
-n = lambda v: Math.max(0.1, v).toFixed(1)
+def n(v):
+    return Math.max(0.1, v).toFixed(1)
 # a row of round dots along the path (a dash of length 0 with round caps is a dot)
-dots = lambda d, color, size, gap, offset, extra: line(d, color, size, " stroke-dasharray=\"0 " + n(gap) + "\"" + (" stroke-dashoffset=\"" + n(offset) + "\"" if offset else "") + (extra or ""))
+def dots(d, color, size, gap, offset, extra):
+    return line(d, color, size, " stroke-dasharray=\"0 " + n(gap) + "\"" + (" stroke-dashoffset=\"" + n(offset) + "\"" if offset else "") + (extra or ""))
 # a color run for one pack style in one color (defined right in the stroke, so every color gets its own)
-gid = lambda k, c: "url(#ank-" + k + "-" + c[0] + ")"
-lg = lambda k, c, stops, span: "<defs>" + grad(k + "-" + c[0], stops, span).replace("id=\"ank-t-", "id=\"ank-") + "</defs>"
+def gid(k, c):
+    return "url(#ank-" + k + "-" + c[0] + ")"
+def lg(k, c, stops, span):
+    return "<defs>" + grad(k + "-" + c[0], stops, span).replace("id=\"ank-t-", "id=\"ank-") + "</defs>"
 # A stroke's length along its path (good enough to place things a set distance from its ends)
 def pathLen(d):
     len = 0
@@ -76,7 +87,7 @@ def pathLen(d):
     re = regex(r"([MLQl])([^MLQl]*)", "g")
     let m
     while (m := re.exec(String(d))):
-        const v = (m[2].match(regex(r"-?\d*\.?\d+", "g")) or []).map(Number)
+        v = (m[2].match(regex(r"-?\d*\.?\d+", "g")) or []).map(Number)
         if m[1] == "M":
             x = v[0]
             y = v[1]
@@ -90,13 +101,13 @@ def pathLen(d):
             y += v[1]
         elif m[1] == "Q":
             # a curve: measured along 8 short pieces of it
-            let px = x
-            let py = y
+            px = x
+            py = y
             cfor let k = 1; k <= 8; k += 1:
-                const t = k / 8
-                const u = 1 - t
-                const qx = u * u * x + 2 * u * t * v[0] + t * t * v[2]
-                const qy = u * u * y + 2 * u * t * v[1] + t * t * v[3]
+                t = k / 8
+                u = 1 - t
+                qx = u * u * x + 2 * u * t * v[0] + t * t * v[2]
+                qy = u * u * y + 2 * u * t * v[1] + t * t * v[3]
                 len += Math.hypot(qx - px, qy - py)
                 px = qx
                 py = qy
@@ -121,37 +132,39 @@ def bands(d, w, from_, to, c1, c2, n):
     out = ""
     bottom = w / 2
     cfor let k = 0; k <= n; k += 1:
-        const f = k / n if n else 0
-        const at = from_ + (to - from_) * f
-        const top = -w / 2 + w * at
-        const h = bottom - top
+        f = k / n if n else 0
+        at = from_ + (to - from_) * f
+        top = -w / 2 + w * at
+        h = bottom - top
         if h <= 0.05:
             break
-        const shift = (top + bottom) / 2
+        shift = (top + bottom) / 2
         out += line(d, blend(c1, c2, f), h, " stroke-linecap=\"round\" transform=\"translate(0 " + shift.toFixed(2) + ")\"")
     return out
 def blend(a, b, f):
-    def map_i_2(i):
+    def map_i(i):
         x = parseInt(a.slice(i, i + 2), 16)
         y = parseInt(b.slice(i, i + 2), 16)
         return Math.round(x + (y - x) * f).toString(16).padStart(2, "0")
-    return "#" + [1, 3, 5].map(map_i_2).join("")
+    return "#" + [1, 3, 5].map(map_i).join("")
 # a shade of a color: k of the way from it to black
 def dark(hex, k):
-    def map_i_4(i):
+    def map_i_2(i):
         v = parseInt(hex.slice(i, i + 2), 16)
         return Math.round(v * (1 - k)).toString(16).padStart(2, "0")
-    return "#" + [1, 3, 5].map(map_i_4).join("")
+    return "#" + [1, 3, 5].map(map_i_2).join("")
 maskN = 0
 # a tint of a color: k of the way from it to white
 def mix(hex, k):
-    def map_i_6(i):
+    def map_i_3(i):
         v = parseInt(hex.slice(i, i + 2), 16)
         return Math.round(v + (255 - v) * k).toString(16).padStart(2, "0")
-    return "#" + [1, 3, 5].map(map_i_6).join("")
-up = lambda w, k: " transform=\"translate(0 " + (-w * k).toFixed(2) + ")\""
+    return "#" + [1, 3, 5].map(map_i_3).join("")
+def up(w, k):
+    return " transform=\"translate(0 " + (-w * k).toFixed(2) + ")\""
 # (round ends unless a style asks for its own: a repeated attribute would be ignored, keeping the first)
-line = lambda d, color, width, extra: "<path d=\"" + d + "\" fill=\"none\" stroke=\"" + color + "\" stroke-width=\"" + width + "\"" + ("" if regex(r"stroke-linecap=", "").test(extra or "") else " stroke-linecap=\"round\"") + " stroke-linejoin=\"round\"" + (extra or "") + "/>"
+def line(d, color, width, extra):
+    return "<path d=\"" + d + "\" fill=\"none\" stroke=\"" + color + "\" stroke-width=\"" + width + "\"" + ("" if regex(r"stroke-linecap=", "").test(extra or "") else " stroke-linecap=\"round\"") + " stroke-linejoin=\"round\"" + (extra or "") + "/>"
 # the inside of one stroke's <g>, by ink
 def strokeSvg(s):
     c = COLOR[colorName(s.c)]
@@ -182,10 +195,10 @@ def strokeSvg(s):
             block:
                 # Aero Chip: the Aero Chip (++R+text++) as a pen: its border gradient (dark at the top, lighter at the bottom),
                 # its fill (the color down to 59%, blending into a light tint by 87%), the shine along the top, and the shadow
-                const e1 = dark(c[1], 0.5)
-                const e2 = dark(c[1], 0.2)
-                const light = mix(c[1], 0.45)
-                const fw = w * 0.78
+                e1 = dark(c[1], 0.5)
+                e2 = dark(c[1], 0.2)
+                light = mix(c[1], 0.45)
+                fw = w * 0.78
                 return line(d, "rgba(150,150,150,0.55)", w, " transform=\"translate(0 " + (w * 0.16).toFixed(2) + ")\"") + bands(d, w, 0, 1, e1, e2, 10) + bands(d, fw, 0, 1, c[1], c[1], 1) + bands(d, fw, 0.59, 0.87, c[1], light, 9) + trim(d, "#ffffff", w * 0.3, w * 0.55, up(w, 0.17) + " opacity=\"0.8\"")
         case "pool-water":
             return lg("pool", c, [c[1], c[3], c[1]]) + line(d, "#ffffff", w * 1.08, " opacity=\"0.9\"") + line(d, c[2], w) + line(d, gid("pool", c), w * 0.8) + line(d, "#ffffff", w * 0.12, " stroke-dasharray=\"" + n(w * 0.9) + " " + n(w * 0.7) + "\"" + up(w, 0.15) + " opacity=\"0.75\"") + line(d, "#ffffff", w * 0.08, " stroke-dasharray=\"" + n(w * 0.5) + " " + n(w * 1.1) + "\" stroke-dashoffset=\"" + n(w * 0.6) + "\" transform=\"translate(0 " + (w * 0.18).toFixed(2) + ")\" opacity=\"0.6\"")
@@ -194,8 +207,8 @@ def strokeSvg(s):
             block:
                 # Swirl Lolly: pale diagonal stripes in tints of the color, with white between, inside a full-color outline
                 const id = "ank-lolly-" + c[0]
-                const t1 = mix(c[1], 0.45)
-                const t2 = mix(c[1], 0.22)
+                t1 = mix(c[1], 0.45)
+                t2 = mix(c[1], 0.22)
                 return "<defs><pattern id=\"" + id + "\" patternUnits=\"userSpaceOnUse\" width=\"12\" height=\"12\" patternTransform=\"rotate(-60)\">" + "<rect width=\"12\" height=\"12\" fill=\"#ffffff\"/><rect width=\"4\" height=\"12\" fill=\"" + t1 + "\"/><rect x=\"6\" width=\"4\" height=\"12\" fill=\"" + t2 + "\"/></pattern></defs>" + line(d, c[1], w * 1.14) + line(d, "url(#" + id + ")", w * 0.86)
         case "pool-rope":
             block:
@@ -353,12 +366,18 @@ def strokeSvg(s):
     return ""
 def grad(id, stops, span):
     const n = stops.length - 1
-    return "<linearGradient id=\"ank-t-" + id + "\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"0\" x2=\"" + (span or 140) + "\" y2=\"" + Math.round((span or 140) * 0.35) + "\" spreadMethod=\"reflect\">" + stops.map(lambda c, i: "<stop offset=\"" + (i / n).toFixed(3) + "\" stop-color=\"" + c + "\"/>").join("") + "</linearGradient>"
+    def map_c(c, i):
+        return "<stop offset=\"" + (i / n).toFixed(3) + "\" stop-color=\"" + c + "\"/>"
+    return "<linearGradient id=\"ank-t-" + id + "\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"0\" x2=\"" + (span or 140) + "\" y2=\"" + Math.round((span or 140) * 0.35) + "\" spreadMethod=\"reflect\">" + stops.map(map_c).join("") + "</linearGradient>"
 # (the filters cover a fixed, roomy area: measured from a nearly straight stroke's own box, a glow would be clipped flat)
 DEFS = "<defs><filter id=\"ank-glow\" filterUnits=\"userSpaceOnUse\" x=\"-4000\" y=\"-4000\" width=\"12000\" height=\"40000\"><feGaussianBlur stdDeviation=\"5\"/></filter>" + "<filter id=\"ank-glow-in\" filterUnits=\"userSpaceOnUse\" x=\"-4000\" y=\"-4000\" width=\"12000\" height=\"40000\"><feGaussianBlur stdDeviation=\"2\"/></filter>" + "<filter id=\"ank-wax\" filterUnits=\"userSpaceOnUse\" x=\"-4000\" y=\"-4000\" width=\"12000\" height=\"40000\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.9\" numOctaves=\"2\" seed=\"7\" result=\"n\"/>" + "<feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale=\"2.4\"/></filter>" + grad("aero", ["#38bdf8", "#7dd3fc", "#4ade80", "#a7f3d0"]) + grad("pool", ["#22d3ee", "#67e8f9", "#06b6d4", "#a5f3fc"]) + grad("vapor", ["#ff4fd8", "#a855f7", "#22d3ee"]) + grad("galaxy", ["#4c1d95", "#7c3aed", "#1e3a8a", "#db2777"]) + grad("rainbow", ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7"], 240) + grad("lava", ["#f97316", "#facc15", "#ef4444"]) + grad("gold", ["#fde68a", "#b45309", "#fef3c7", "#d97706"], 90) + "</defs>"
 # a stroke from a saved note or a file is checked before it is drawn: a known ink and color, a sane width, a path of plain numbers
 def clean(list):
-    return (list if Array.isArray(list) else []).filter(lambda s: s and typeof(s.d) == "string" and regex(r"^[MLQl0-9 .\-]+$", "").test(s.d) and s.d.length < 200000).map(lambda s: {"t": s.t if BASE[s.t] else "pen", "c": colorName(s.c), "w": Math.max(0.5, Math.min(60, parseFloat(s.w) or 4)), "d": s.d})
+    def keep_s(s):
+        return s and typeof(s.d) == "string" and regex(r"^[MLQl0-9 .\-]+$", "").test(s.d) and s.d.length < 200000
+    def map_s(s):
+        return {"t": s.t if BASE[s.t] else "pen", "c": colorName(s.c), "w": Math.max(0.5, Math.min(60, parseFloat(s.w) or 4)), "d": s.d}
+    return (list if Array.isArray(list) else []).filter(keep_s).map(map_s)
 def strokesOf(layer):
     try:
         return clean(JSON.parse(layer.getAttribute("data-ink") or "[]"))
@@ -366,17 +385,22 @@ def strokesOf(layer):
         return []
 def paint(layer, strokes):
     layer.setAttribute("data-ink", JSON.stringify(strokes))
-    layer.innerHTML = DEFS + strokes.map(lambda s, i: "<g class=\"ank-stroke\" data-i=\"" + i + "\">" + strokeSvg(s) + "</g>").join("")
+    def map_s_2(s, i):
+        return "<g class=\"ank-stroke\" data-i=\"" + i + "\">" + strokeSvg(s) + "</g>"
+    layer.innerHTML = DEFS + strokes.map(map_s_2).join("")
 # the layer's markup for a list of strokes (keydown-doc.js uses this to open @@ink from .kd files)
 def layerHtml(strokes):
     list = clean(strokes)
-    return "<svg class=\"an-ink-layer\" xmlns=\"" + NS + "\" contenteditable=\"false\" aria-hidden=\"true\" data-ink=\"" + esc(JSON.stringify(list)) + "\">" + DEFS + list.map(lambda s, i: "<g class=\"ank-stroke\" data-i=\"" + i + "\">" + strokeSvg(s) + "</g>").join("") + "</svg>"
+    def map_s_3(s, i):
+        return "<g class=\"ank-stroke\" data-i=\"" + i + "\">" + strokeSvg(s) + "</g>"
+    return "<svg class=\"an-ink-layer\" xmlns=\"" + NS + "\" contenteditable=\"false\" aria-hidden=\"true\" data-ink=\"" + esc(JSON.stringify(list)) + "\">" + DEFS + list.map(map_s_3).join("") + "</svg>"
 # ---------- the layer in the note ----------
 # the page being drawn on: Bitbook's note, or any element handed to start() (Keydown.js editors, KeydownBox...)
 target = None
 onStop = None
 toLocal = None
-ed = lambda: target or document.getElementById("wysiwyg-canvas")
+def ed():
+    return target or document.getElementById("wysiwyg-canvas")
 def fit(layer):
     c = ed()
     if not c or not layer:
@@ -388,11 +412,13 @@ def layerOf(make):
     c = ed()
     if not c:
         return None
-    layer = Array.from(c.querySelectorAll("svg.an-ink-layer")).find(lambda l: not l.closest(".bl-view")) or None
+    def find_l(l):
+        return not l.closest(".bl-view")
+    layer = Array.from(c.querySelectorAll("svg.an-ink-layer")).find(find_l) or None
     if not layer and not make:
         return None
     if not layer:
-        const t = document.createElement("template")
+        t = document.createElement("template")
         t.innerHTML = layerHtml([])
         layer = t.content.firstChild
     if not c.contains(layer):
@@ -408,7 +434,9 @@ def tidy():
         if not c:
             return
         # (a drawing on a playing BitLang program's page belongs to the program: it stays where the program put it)
-        all = Array.from(c.querySelectorAll("svg.an-ink-layer")).filter(lambda l: not l.closest(".bl-view"))
+        def keep_l(l):
+            return not l.closest(".bl-view")
+        all = Array.from(c.querySelectorAll("svg.an-ink-layer")).filter(keep_l)
         def each_l(l, i):
             if i > 0:
                 paint(all[0], strokesOf(all[0]).concat(strokesOf(l)))
@@ -422,7 +450,7 @@ def tidy():
         holder0 = layer.parentNode
         wrapped = holder0 and holder0 != c and holder0.parentNode == c and holder0.children.length == 1
         if layer.parentNode != c and not wrapped:
-            const holder = layer.parentNode
+            holder = layer.parentNode
             c.appendChild(layer)
             if holder != c and holder and not holder.textContent.trim() and not holder.querySelector("img, svg, input"):
                 holder.remove()
@@ -432,7 +460,7 @@ def saved():
     c = ed()
     if not c:
         return
-    c.dispatchEvent(new Event("input", {"bubbles": True}))
+    c.dispatchEvent(Event("input", {"bubbles": True}))
     try:
         if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
@@ -511,8 +539,20 @@ def buildBar():
 def render():
     document.body.classList.toggle("ank-erase", erasing)
     style = STYLE_NAME[ink]
-    const cur = PACKS.find(lambda pk: pk[0] == pack) or PACKS[0]
-    bar.innerHTML = "<span class=\"ank-title\">Annotate</span>" + "<span class=\"ank-group\" aria-label=\"Ink\">" + INKS.map(lambda k: "<button type=\"button\" class=\"ank-btn" + (" on" if k[0] == ink and not erasing else "") + "\" data-ink=\"" + k[0] + "\" title=\"" + k[1] + "\">" + preview(k[0]) + k[1] + "</button>").join("") + "<button type=\"button\" class=\"ank-btn ank-themes-btn" + (" on" if style and not erasing else "") + "\" data-act=\"themes\" aria-expanded=\"" + themesOpen + "\" title=\"Theme Packs: sets of ink styles, in any color\">" + (preview(ink) + style[1] if style else "🎨 Theme Packs") + " ▾</button></span>" + ("<div class=\"ank-themes\" role=\"menu\" aria-label=\"Theme Packs\">" + "<div class=\"ank-packs\">" + PACKS.map(lambda pk: "<button type=\"button\" class=\"ank-pack" + (" on" if pk[0] == cur[0] else "") + "\" data-pack=\"" + pk[0] + "\">" + pk[1] + "</button>").join("") + "</div>" + "<div class=\"ank-styles\">" + cur[2].map(lambda st: "<button type=\"button\" role=\"menuitem\" class=\"ank-theme" + (" on" if st[0] == ink else "") + "\" data-ink=\"" + st[0] + "\"><svg viewBox=\"0 0 34 16\" aria-hidden=\"true\">" + DEFS + strokeSvg({"t": st[0], "c": color, "w": BASE[st[0]] * 0.75, "d": "M3 11Q10 3 17 8T31 6"}) + "</svg>" + st[1] + "</button>").join("") + "</div>" + "<div class=\"ank-pack-note\">Every style draws in the color you pick below!</div></div>" if themesOpen else "") + "<span class=\"ank-sep\"></span><span class=\"ank-group\" aria-label=\"Color\">" + COLORS.map(lambda c: "<button type=\"button\" class=\"ank-sw" + (" on" if c[0] == color else "") + "\" data-color=\"" + c[0] + "\" title=\"" + c[0].charAt(0).toUpperCase() + c[0].slice(1) + "\" style=\"background:linear-gradient(180deg," + c[3] + "," + c[1] + ")\"></button>").join("") + "</span>" + "<span class=\"ank-sep\"></span><span class=\"ank-group\" aria-label=\"Size\">" + SIZES.map(lambda z: "<button type=\"button\" class=\"ank-btn" + (" on" if z[0] == size else "") + "\" data-size=\"" + z[0] + "\" title=\"" + z[1] + "\">" + z[0].toUpperCase() + "</button>").join("") + "</span>" + "<span class=\"ank-sep\"></span><span class=\"ank-group\">" + "<button type=\"button\" class=\"ank-btn" + (" on" if erasing else "") + "\" data-act=\"erase\" title=\"Eraser: drag over a stroke to remove it\">Eraser</button>" + "<button type=\"button\" class=\"ank-btn\" data-act=\"undo\" title=\"Undo the last change\">Undo</button>" + "<button type=\"button\" class=\"ank-btn\" data-act=\"clear\" title=\"Remove every drawing from this note\">Clear</button>" + "<button type=\"button\" class=\"ank-btn ank-done\" data-act=\"done\" title=\"Back to typing (Esc)\">Done</button></span>"
+    def find_pk(pk):
+        return pk[0] == pack
+    const cur = PACKS.find(find_pk) or PACKS[0]
+    def map_k(k):
+        return "<button type=\"button\" class=\"ank-btn" + (" on" if k[0] == ink and not erasing else "") + "\" data-ink=\"" + k[0] + "\" title=\"" + k[1] + "\">" + preview(k[0]) + k[1] + "</button>"
+    def map_pk(pk):
+        return "<button type=\"button\" class=\"ank-pack" + (" on" if pk[0] == cur[0] else "") + "\" data-pack=\"" + pk[0] + "\">" + pk[1] + "</button>"
+    def map_st(st):
+        return "<button type=\"button\" role=\"menuitem\" class=\"ank-theme" + (" on" if st[0] == ink else "") + "\" data-ink=\"" + st[0] + "\"><svg viewBox=\"0 0 34 16\" aria-hidden=\"true\">" + DEFS + strokeSvg({"t": st[0], "c": color, "w": BASE[st[0]] * 0.75, "d": "M3 11Q10 3 17 8T31 6"}) + "</svg>" + st[1] + "</button>"
+    def map_c_2(c):
+        return "<button type=\"button\" class=\"ank-sw" + (" on" if c[0] == color else "") + "\" data-color=\"" + c[0] + "\" title=\"" + c[0].charAt(0).toUpperCase() + c[0].slice(1) + "\" style=\"background:linear-gradient(180deg," + c[3] + "," + c[1] + ")\"></button>"
+    def map_z(z):
+        return "<button type=\"button\" class=\"ank-btn" + (" on" if z[0] == size else "") + "\" data-size=\"" + z[0] + "\" title=\"" + z[1] + "\">" + z[0].toUpperCase() + "</button>"
+    bar.innerHTML = "<span class=\"ank-title\">Annotate</span>" + "<span class=\"ank-group\" aria-label=\"Ink\">" + INKS.map(map_k).join("") + "<button type=\"button\" class=\"ank-btn ank-themes-btn" + (" on" if style and not erasing else "") + "\" data-act=\"themes\" aria-expanded=\"" + themesOpen + "\" title=\"Theme Packs: sets of ink styles, in any color\">" + (preview(ink) + style[1] if style else "🎨 Theme Packs") + " ▾</button></span>" + ("<div class=\"ank-themes\" role=\"menu\" aria-label=\"Theme Packs\">" + "<div class=\"ank-packs\">" + PACKS.map(map_pk).join("") + "</div>" + "<div class=\"ank-styles\">" + cur[2].map(map_st).join("") + "</div>" + "<div class=\"ank-pack-note\">Every style draws in the color you pick below!</div></div>" if themesOpen else "") + "<span class=\"ank-sep\"></span><span class=\"ank-group\" aria-label=\"Color\">" + COLORS.map(map_c_2).join("") + "</span>" + "<span class=\"ank-sep\"></span><span class=\"ank-group\" aria-label=\"Size\">" + SIZES.map(map_z).join("") + "</span>" + "<span class=\"ank-sep\"></span><span class=\"ank-group\">" + "<button type=\"button\" class=\"ank-btn" + (" on" if erasing else "") + "\" data-act=\"erase\" title=\"Eraser: drag over a stroke to remove it\">Eraser</button>" + "<button type=\"button\" class=\"ank-btn\" data-act=\"undo\" title=\"Undo the last change\">Undo</button>" + "<button type=\"button\" class=\"ank-btn\" data-act=\"clear\" title=\"Remove every drawing from this note\">Clear</button>" + "<button type=\"button\" class=\"ank-btn ank-done\" data-act=\"done\" title=\"Back to typing (Esc)\">Done</button></span>"
 # start(): draw on Bitbook's note; start(element, { onStop }) draws on that element instead (onStop runs when you press Done)
 def start(el, opts):
     if on:
@@ -570,7 +610,7 @@ cur = None
 def local_(layer, e):
     if toLocal:
         try:
-            const p = toLocal(e)
+            p = toLocal(e)
             if p:
                 return p
         except Exception as err:
@@ -581,7 +621,11 @@ def local_(layer, e):
     return [(e.clientX - r.left) / sx, (e.clientY - r.top) / sy]
 def eraseAt(layer, e):
     hits = document.elementsFromPoint(e.clientX, e.clientY)
-    g = hits.map(lambda h: h.closest and h.closest("g.ank-stroke")).find(lambda x: x and layer.contains(x))
+    def map_h(h):
+        return h.closest and h.closest("g.ank-stroke")
+    def find_x(x):
+        return x and layer.contains(x)
+    g = hits.map(map_h).find(find_x)
     if not g:
         return
     list = strokesOf(layer)
@@ -601,7 +645,9 @@ def on_pointerdown(e):
         eraseAt(layer, e)
         return
     p = local_(layer, e)
-    cur = {"layer": layer, "pts": [p], "last": p, "s": {"t": ink, "c": color, "w": Math.round(BASE[ink] * SIZES.find(lambda z: z[0] == size)[2] * 10) / 10, "d": ""}}
+    def find_z(z):
+        return z[0] == size
+    cur = {"layer": layer, "pts": [p], "last": p, "s": {"t": ink, "c": color, "w": Math.round(BASE[ink] * SIZES.find(find_z)[2] * 10) / 10, "d": ""}}
     cur.g = document.createElementNS(NS, "g")
     cur.g.setAttribute("class", "ank-stroke ank-live")
     layer.appendChild(cur.g)
@@ -633,11 +679,11 @@ def end(e):
     if not cur:
         return
     if not cur.erase:
-        const raw = local_(cur.layer, e)
+        raw = local_(cur.layer, e)
         if cur.pts.length > 1:
             cur.pts.push(raw)
         cur.s.d = pathOf(cur.pts)
-        const list = strokesOf(cur.layer)
+        list = strokesOf(cur.layer)
         undo.push(list.slice())
         list.push(cur.s)
         paint(cur.layer, list)
@@ -695,7 +741,7 @@ def injectCss():
 injectCss()
 def wire():
     def each_item(item):
-        def on_click_3():
+        def on_click_2():
             try:
                 if typeof(closeSkillsMenu) == "function":
                     closeSkillsMenu()
@@ -705,7 +751,7 @@ def wire():
             if m:
                 m.style.display = "none"
             start()
-        return item.addEventListener("click", on_click_3)
+        return item.addEventListener("click", on_click_2)
     document.querySelectorAll("#skills-menu-popup [data-skill=\"markup\"]").forEach(each_item)
     c = ed()
     if c:
@@ -714,8 +760,10 @@ def wire():
                 if r.type == "childList" and not (r.target.closest and r.target.closest("svg.an-ink-layer")):
                     tidy()
                     return
-        new MutationObserver(fn_recs).observe(c, {"childList": True, "subtree": True})
-        window.addEventListener("resize", lambda: fit(layerOf(False)))
+        MutationObserver(fn_recs).observe(c, {"childList": True, "subtree": True})
+        def on_resize():
+            return fit(layerOf(False))
+        window.addEventListener("resize", on_resize)
         def on_input():
             l = layerOf(False)
             if l:
@@ -723,7 +771,11 @@ def wire():
         c.addEventListener("input", on_input)
         tidy()
 # (Peeker draws with the same inks: strokeSvg draws one stroke, pathOf smooths points into a path, DEFS holds the filters)
-window.AnnotateInk = {"start": start, "stop": stop, "isOn": lambda: on, "layerHtml": layerHtml, "strokesOf": strokesOf, "strokeSvg": lambda st: strokeSvg(clean([st])[0] or st), "pathOf": pathOf, "DEFS": DEFS, "colorName": colorName, "COLORS": COLORS, "INKS": INKS, "PACKS": PACKS, "BASE": BASE}
+def is_on():
+    return on
+def stroke_svg(st):
+    return strokeSvg(clean([st])[0] or st)
+window.AnnotateInk = {"start": start, "stop": stop, "isOn": is_on, "layerHtml": layerHtml, "strokesOf": strokesOf, "strokeSvg": stroke_svg, "pathOf": pathOf, "DEFS": DEFS, "colorName": colorName, "COLORS": COLORS, "INKS": INKS, "PACKS": PACKS, "BASE": BASE}
 if document.readyState == "loading":
     document.addEventListener("DOMContentLoaded", wire)
 else:

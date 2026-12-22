@@ -39,13 +39,13 @@
       }
     }
   }
-  function fn() {
+  function accent_2() {
     let a;
     a = stored("hn-accent");
     return a || ((stored("hn-theme") ? "theme" : "purple"));
   }
-  T.accent = fn;
-  function fn_a(a) {
+  T.accent = accent_2;
+  function accent_color(a) {
     if (/^#[0-9a-f]{6}$/i.test(a)) {
       return a;
     }
@@ -56,12 +56,12 @@
     }
     return null;
   }
-  T.accentColor = fn_a;
-  function fn_2() {
+  T.accentColor = accent_color;
+  function layout_2() {
     return (stored("hn-layout") === "classic") ? "classic" : "obs";
   }
-  T.layout = fn_2;
-  function fn_l(l) {
+  T.layout = layout_2;
+  function set_layout(l) {
     try {
       localStorage.setItem("hn-layout", l);
     } catch (__e2) {
@@ -71,8 +71,8 @@
     }
     document.documentElement.setAttribute("data-layout", l);
   }
-  T.setLayout = fn_l;
-  function fn_a_2(a) {
+  T.setLayout = set_layout;
+  function set_accent(a) {
     try {
       localStorage.setItem("hn-accent", a);
     } catch (__e3) {
@@ -82,8 +82,8 @@
     }
     T.apply(T.current());
   }
-  T.setAccent = fn_a_2;
-  function fn_id(id) {
+  T.setAccent = set_accent;
+  function get_2(id) {
     for (var i = 0; i < T.list.length; i += 1) {
       if (T.list[i].id === id) {
         return T.list[i];
@@ -91,8 +91,8 @@
     }
     return T.list[0];
   }
-  T.get = fn_id;
-  function fn_3() {
+  T.get = get_2;
+  function current_2() {
     let id;
     id = "";
     try {
@@ -104,8 +104,8 @@
     }
     return T.get(id);
   }
-  T.current = fn_3;
-  function fn_t(t) {
+  T.current = current_2;
+  function apply_2(t) {
     let desk, paper, ink, hi, hi2, night, root, ac, v, m;
     desk = t.c[0];
     paper = t.c[1];
@@ -131,8 +131,8 @@
       m.setAttribute("content", desk);
     }
   }
-  T.apply = fn_t;
-  function fn_id_2(id) {
+  T.apply = apply_2;
+  function set_2(id) {
     try {
       localStorage.setItem("hn-theme", id);
     } catch (__e5) {
@@ -142,7 +142,7 @@
     }
     T.apply(T.get(id));
   }
-  T.set = fn_id_2;
+  T.set = set_2;
   T.apply(T.current());
   T.setLayout(T.layout());
 })();

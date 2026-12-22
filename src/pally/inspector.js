@@ -593,22 +593,22 @@
     lastSig = sig();
   }
   function each_b_3(b) {
-    function fn_2() {
+    function onclick_2() {
       swTab = b.dataset.st;
       renderSw();
     }
-    b.onclick = fn_2;
+    b.onclick = onclick_2;
   }
   swBox.querySelectorAll("[data-st]").forEach(each_b_3);
   function each_b_4(b) {
-    function fn_3() {
+    function onclick_3() {
       lyTab = b.dataset.lt;
       renderLy();
     }
-    b.onclick = fn_3;
+    b.onclick = onclick_3;
   }
   lyBox.querySelectorAll("[data-lt]").forEach(each_b_4);
-  function fn_4() {
+  function onclick_4() {
     collapsed = !collapsed;
     props.classList.toggle("collapsed", collapsed);
     try {
@@ -619,8 +619,8 @@
       }
     }
   }
-  props.querySelector("[data-pc]").onclick = fn_4;
-  function fn_5() {
+  props.querySelector("[data-pc]").onclick = onclick_4;
+  function fn_2() {
     let h, pos;
     h = props.querySelector(".pph");
     pos = null;
@@ -660,7 +660,7 @@
       clamp();
     }
     window.addEventListener("resize", on_resize);
-    function fn_ev(ev) {
+    function onpointerdown_2(ev) {
       let r, ox, oy;
       if (ev.target.closest("button")) {
         return;
@@ -670,12 +670,12 @@
       oy = ev.clientY - r.top;
       h.setPointerCapture(ev.pointerId);
       props.classList.add("drag");
-      function fn_e(e) {
+      function onpointermove_2(e) {
         props.style.left = Math.max(6, Math.min(((innerWidth - r.width) - 6), (e.clientX - ox))) + "px";
         props.style.top = Math.max(6, Math.min((innerHeight - 50), (e.clientY - oy))) + "px";
       }
-      h.onpointermove = fn_e;
-      function fn_6() {
+      h.onpointermove = onpointermove_2;
+      function onpointerup_2() {
         h.onpointermove = null;
         props.classList.remove("drag");
         pos = {x: parseInt(props.style.left, 10), y: parseInt(props.style.top, 10)};
@@ -687,10 +687,10 @@
           }
         }
       }
-      h.onpointerup = fn_6;
+      h.onpointerup = onpointerup_2;
     }
-    h.onpointerdown = fn_ev;
-    function fn_7() {
+    h.onpointerdown = onpointerdown_2;
+    function ondblclick_2() {
       pos = null;
       try {
         localStorage.removeItem("pally_props_pos2");
@@ -701,41 +701,41 @@
       }
       home();
     }
-    h.ondblclick = fn_7;
+    h.ondblclick = ondblclick_2;
   }
-  fn_5();
+  fn_2();
   function wireSw() {
     let zr, add, rg, pk, he;
     function each_b_5(b) {
-      function fn_8() {
+      function onclick_5() {
         setColor(b.dataset.sw);
       }
-      b.onclick = fn_8;
+      b.onclick = onclick_5;
     }
     swBox.querySelectorAll("[data-sw]").forEach(each_b_5);
     function each_b_6(b) {
-      function fn_9() {
+      function onclick_6() {
         let c, p;
         c = X.comps()[b.dataset.lib];
         p = pg();
         X.place(b.dataset.lib, {x: Math.round(((p.w / 2) - (c.w / 2))), y: Math.round(((p.h / 2) - (c.h / 2)))});
       }
-      b.onclick = fn_9;
+      b.onclick = onclick_6;
     }
     swBox.querySelectorAll("[data-lib]").forEach(each_b_6);
     zr = $("navzr");
     if (zr) {
       var zz = $("zoom");
-      function fn_10() {
+      function oninput_2() {
         if (zz) {
           zz.value = zr.value;
           zz.dispatchEvent(new Event("input", {bubbles: true}));
         }
         $("navzp").textContent = zr.value + "%";
       }
-      zr.oninput = fn_10;
+      zr.oninput = oninput_2;
       function each_b_7(b) {
-        function fn_11() {
+        function onclick_7() {
           let bt;
           bt = $(((b.dataset.nz === "in") ? "zin" : "zout"));
           if (bt) {
@@ -749,14 +749,14 @@
           }
           setTimeout(later, 60);
         }
-        b.onclick = fn_11;
+        b.onclick = onclick_7;
       }
       swBox.querySelectorAll("[data-nz]").forEach(each_b_7);
       drawNav();
     }
     add = swBox.querySelector("[data-swadd]");
     if (add) {
-      function fn_12() {
+      function onclick_8() {
         let c, d;
         c = curColor();
         d = P.doc();
@@ -767,11 +767,11 @@
         P.commit();
         renderSw();
       }
-      add.onclick = fn_12;
+      add.onclick = onclick_8;
     }
     rg = swBox.querySelectorAll("[data-hsl]");
     function each_r(r) {
-      function fn_13() {
+      function oninput_3() {
         let v, c;
         v = [];
         function each_x(x) {
@@ -794,19 +794,19 @@
         }
         setColor(c);
       }
-      r.oninput = fn_13;
+      r.oninput = oninput_3;
     }
     rg.forEach(each_r);
     pk = swBox.querySelector("[data-pick]");
     if (pk) {
-      function fn_14() {
+      function oninput_4() {
         setColor(pk.value);
       }
-      pk.oninput = fn_14;
+      pk.oninput = oninput_4;
     }
     he = swBox.querySelector("[data-hexin]");
     if (he) {
-      function fn_15() {
+      function onchange_2() {
         let v;
         v = he.value.replace("#", "");
         if (/^[0-9a-f]{6}$/i.test(v)) {
@@ -814,7 +814,7 @@
           renderSw();
         }
       }
-      he.onchange = fn_15;
+      he.onchange = onchange_2;
     }
   }
   function adjMenu(anchor) {
@@ -826,11 +826,11 @@
     }
     function open_fn_pp(pp) {
       function each_b_8(b) {
-        function fn_16() {
+        function onclick_9() {
           addAdjust(b.dataset.adj);
           X.closePop();
         }
-        b.onclick = fn_16;
+        b.onclick = onclick_9;
       }
       pp.querySelectorAll("[data-adj]").forEach(each_b_8);
     }
@@ -878,14 +878,14 @@
     let ks, list, drag, zone, clearOver;
     ks = lyBox.querySelector("#lykind");
     if (ks) {
-      function fn_17() {
+      function onchange_3() {
         kindF = ks.value;
         renderLy();
       }
-      ks.onchange = fn_17;
+      ks.onchange = onchange_3;
     }
     function each_b_9(b) {
-      function fn_18() {
+      function onclick_10() {
         let a;
         a = b.dataset.la;
         if (a === "adj") {
@@ -913,11 +913,11 @@
           document.dispatchEvent(new KeyboardEvent("keydown", {key: "Delete", bubbles: true}));
         }
       }
-      b.onclick = fn_18;
+      b.onclick = onclick_10;
     }
     lyBox.querySelectorAll("[data-la]").forEach(each_b_9);
     function each_b_10(b) {
-      function fn_19() {
+      function onclick_11() {
         let l, to;
         function all_e(e) {
           return e.locked;
@@ -932,11 +932,11 @@
         P.commit();
         render();
       }
-      b.onclick = fn_19;
+      b.onclick = onclick_11;
     }
     lyBox.querySelectorAll("[data-lockall]").forEach(each_b_10);
     function each_b_11(b) {
-      function fn_20() {
+      function onclick_12() {
         let l, to;
         function all_e_2(e) {
           return e.lockPos;
@@ -950,11 +950,11 @@
         P.commit();
         render();
       }
-      b.onclick = fn_20;
+      b.onclick = onclick_12;
     }
     lyBox.querySelectorAll("[data-lockpos]").forEach(each_b_11);
     function each_r_2(r) {
-      function fn_ev_2(ev) {
+      function onclick_13(ev) {
         let g, p, l, ids, cur;
         g = r.dataset.g;
         p = pg();
@@ -988,7 +988,7 @@
         }
         P.select((((ev.shiftKey || ev.ctrlKey) || ev.metaKey) ? cur.concat(ids.filter(keep_i)) : ids));
       }
-      r.onclick = fn_ev_2;
+      r.onclick = onclick_13;
     }
     lyBox.querySelectorAll(".fold").forEach(each_r_2);
     wireRename(lyBox);
@@ -1004,15 +1004,15 @@
       return (y < 0.25) ? "t" : (((y > 0.75) ? "b" : "in"));
     }
     zone = fn_r;
-    function fn_21() {
+    function fn_3() {
       function each_x_4(x) {
         x.classList.remove("over-t", "over-b", "over-in");
       }
       list.querySelectorAll(".lyr").forEach(each_x_4);
     }
-    clearOver = fn_21;
+    clearOver = fn_3;
     function each_r_3(r) {
-      function fn_ev_3(ev) {
+      function ondragstart_2(ev) {
         drag = r.dataset.g ? {g: r.dataset.g} : {id: r.dataset.id};
         r.classList.add("dragging");
         ev.dataTransfer.effectAllowed = "move";
@@ -1024,14 +1024,14 @@
           }
         }
       }
-      r.ondragstart = fn_ev_3;
-      function fn_22() {
+      r.ondragstart = ondragstart_2;
+      function ondragend_2() {
         r.classList.remove("dragging");
         clearOver();
         drag = null;
       }
-      r.ondragend = fn_22;
-      function fn_ev_4(ev) {
+      r.ondragend = ondragend_2;
+      function ondragover_2(ev) {
         let z;
         ev.preventDefault();
         z = zone(r, ev);
@@ -1039,12 +1039,12 @@
         r.classList.toggle("over-b", (z === "b"));
         r.classList.toggle("over-in", (z === "in"));
       }
-      r.ondragover = fn_ev_4;
-      function fn_23() {
+      r.ondragover = ondragover_2;
+      function ondragleave_2() {
         r.classList.remove("over-t", "over-b", "over-in");
       }
-      r.ondragleave = fn_23;
-      function fn_ev_5(ev) {
+      r.ondragleave = ondragleave_2;
+      function ondrop_2(ev) {
         let z, d;
         ev.preventDefault();
         z = zone(r, ev);
@@ -1056,7 +1056,7 @@
         drag = null;
         layerDrop(d, (r.dataset.g ? {g: r.dataset.g} : {id: r.dataset.id}), z);
       }
-      r.ondrop = fn_ev_5;
+      r.ondrop = ondrop_2;
     }
     list.querySelectorAll(".lyr").forEach(each_r_3);
   }
@@ -1174,7 +1174,7 @@
   }
   function wireRename(box) {
     function each_nm(nm) {
-      function fn_ev_6(ev) {
+      function ondblclick_3(ev) {
         let r, g, p, cur, inp, done, finish;
         ev.stopPropagation();
         ev.preventDefault();
@@ -1225,7 +1225,7 @@
           renderLy();
         }
         finish = fn_ok;
-        function fn_k(k) {
+        function onkeydown_2(k) {
           k.stopPropagation();
           if (k.key === "Enter") {
             finish(true);
@@ -1233,25 +1233,25 @@
             finish(false);
           }
         }
-        inp.onkeydown = fn_k;
-        function fn_24() {
+        inp.onkeydown = onkeydown_2;
+        function onblur_2() {
           finish(true);
         }
-        inp.onblur = fn_24;
-        function fn_k_2(k) {
+        inp.onblur = onblur_2;
+        function onclick_14(k) {
           k.stopPropagation();
         }
-        inp.onclick = fn_k_2;
-        function fn_k_3(k) {
+        inp.onclick = onclick_14;
+        function ondblclick_4(k) {
           k.stopPropagation();
         }
-        inp.ondblclick = fn_k_3;
-        function fn_k_4(k) {
+        inp.ondblclick = ondblclick_4;
+        function onmousedown_2(k) {
           k.stopPropagation();
         }
-        inp.onmousedown = fn_k_4;
+        inp.onmousedown = onmousedown_2;
       }
-      nm.ondblclick = fn_ev_6;
+      nm.ondblclick = ondblclick_3;
     }
     box.querySelectorAll(".lyr:not(.pgrow) .nm").forEach(each_nm);
   }
@@ -1303,12 +1303,12 @@
   }
   function wire(box) {
     let ae, av, aa, ap, asv, nf, st2, so, rmb, rsb, stkSet, stA, stO, wpe, wpc, ofx, rs, bg, bt, pa;
-    function fn_25() {
+    function fn_4() {
       return sels()[0];
     }
-    ae = fn_25;
+    ae = fn_4;
     function each_r_4(r) {
-      function fn_26() {
+      function oninput_5() {
         let o, n;
         o = {};
         o[r.dataset.adr] = +r.value;
@@ -1318,15 +1318,15 @@
           n.value = r.value;
         }
       }
-      r.oninput = fn_26;
-      function fn_27() {
+      r.oninput = oninput_5;
+      function onchange_4() {
         P.commit();
       }
-      r.onchange = fn_27;
+      r.onchange = onchange_4;
     }
     box.querySelectorAll("[data-adr]").forEach(each_r_4);
     function each_n(n) {
-      function fn_28() {
+      function onchange_5() {
         let o, r;
         o = {};
         o[n.dataset.adn] = +n.value;
@@ -1336,29 +1336,29 @@
           r.value = n.value;
         }
       }
-      n.onchange = fn_28;
+      n.onchange = onchange_5;
     }
     box.querySelectorAll("[data-adn]").forEach(each_n);
     function each_c(c) {
-      function fn_29() {
+      function onchange_6() {
         let o;
         o = {};
         o[c.dataset.adc] = c.checked;
         apply2(o);
       }
-      c.onchange = fn_29;
+      c.onchange = onchange_6;
     }
     box.querySelectorAll("[data-adc]").forEach(each_c);
     av = box.querySelector("[data-adv]");
     if (av) {
-      function fn_30() {
+      function onchange_7() {
         apply2({hidden: (!av.checked)});
       }
-      av.onchange = fn_30;
+      av.onchange = onchange_7;
     }
     aa = box.querySelector("[data-adapp]");
     if (aa) {
-      function fn_ev_7(ev) {
+      function onclick_15(ev) {
         let b, o;
         b = ev.target.closest("button");
         if (!b) {
@@ -1379,10 +1379,10 @@
         apply2(o);
         render();
       }
-      aa.onclick = fn_ev_7;
+      aa.onclick = onclick_15;
     }
     function each_c_2(c) {
-      function fn_31() {
+      function onchange_8() {
         let pk, i;
         var e = ae();
         pk = ((e.pick || [])).slice();
@@ -1395,12 +1395,12 @@
         }
         apply2({pick: pk});
       }
-      c.onchange = fn_31;
+      c.onchange = onchange_8;
     }
     box.querySelectorAll("[data-adpk]").forEach(each_c_2);
     ap = box.querySelector("[data-adp]");
     if (ap) {
-      function fn_32() {
+      function onchange_9() {
         let p;
         p = PRESETS_HS[(+ap.value)][1];
         if (p) {
@@ -1408,20 +1408,20 @@
           render();
         }
       }
-      ap.onchange = fn_32;
+      ap.onchange = onchange_9;
     }
     asv = box.querySelector("[data-adsave]");
     if (asv) {
-      function fn_33() {
+      function onclick_16() {
         var e = ae();
         PRESETS_HS.push([("Preset " + PRESETS_HS.length), {hue: e.hue, sat: e.sat, light: e.light}]);
         (X && X.toast) && X.toast("Preset saved!");
         render();
       }
-      asv.onclick = fn_33;
+      asv.onclick = onclick_16;
     }
     function each_i(i) {
-      function fn_34() {
+      function onchange_10() {
         let k, v, o;
         k = i.dataset.k;
         v = (i.tagName === "SELECT") ? i.value : (+i.value);
@@ -1444,7 +1444,7 @@
         }
         apply(o);
       }
-      i.onchange = fn_34;
+      i.onchange = onchange_10;
     }
     box.querySelectorAll("input[type=number][data-k], select[data-k]").forEach(each_i);
     function each_i_2(i) {
@@ -1477,21 +1477,21 @@
       }
       kind = i.dataset.bg;
       set = fn_quiet;
-      function fn_35() {
+      function oninput_6() {
         set(true);
       }
-      i.oninput = fn_35;
-      function fn_36() {
+      i.oninput = oninput_6;
+      function onchange_11() {
         set(false);
         if (kind === "tintt") {
           render();
         }
       }
-      i.onchange = fn_36;
+      i.onchange = onchange_11;
     }
     box.querySelectorAll("[data-bg]").forEach(each_i_2);
     function each_c_3(c) {
-      function fn_37() {
+      function oninput_7() {
         let o, full, t;
         o = {};
         full = window.PallyColor ? PallyColor.val(c) : c.value;
@@ -1502,11 +1502,11 @@
           t.value = ftxt(full);
         }
       }
-      c.oninput = fn_37;
+      c.oninput = oninput_7;
     }
     box.querySelectorAll("[data-c]").forEach(each_c_3);
     function each_t(t) {
-      function fn_38() {
+      function onchange_12() {
         let v, o;
         v = t.value.trim().replace("#", "");
         o = {};
@@ -1520,44 +1520,44 @@
         apply(o);
         render();
       }
-      t.onchange = fn_38;
+      t.onchange = onchange_12;
     }
     box.querySelectorAll("[data-ct]").forEach(each_t);
     nf = box.querySelector("[data-nofill]");
     if (nf) {
-      function fn_39() {
+      function onclick_17() {
         apply({fill: null});
         render();
       }
-      nf.onclick = fn_39;
+      nf.onclick = onclick_17;
     }
     function each_g(g) {
-      function fn_40() {
+      function onclick_18() {
         if (window.PallyGradPop) {
           PallyGradPop(g);
         }
       }
-      g.onclick = fn_40;
+      g.onclick = onclick_18;
     }
     box.querySelectorAll("[data-gp]").forEach(each_g);
     st2 = box.querySelector("[data-solid-t]");
     if (st2) {
-      function fn_41() {
+      function onclick_19() {
         apply({color: "#ffffff"});
         render();
       }
-      st2.onclick = fn_41;
+      st2.onclick = onclick_19;
     }
     so = box.querySelector("[data-solid]");
     if (so) {
-      function fn_42() {
+      function onclick_20() {
         apply({fill: "#ff8a1f"});
         render();
       }
-      so.onclick = fn_42;
+      so.onclick = onclick_20;
     }
     function each_b_12(b) {
-      function fn_43() {
+      function onclick_21() {
         let o;
         o = {};
         var e = sels()[0];
@@ -1565,19 +1565,19 @@
         apply(o);
         render();
       }
-      b.onclick = fn_43;
+      b.onclick = onclick_21;
     }
     box.querySelectorAll("[data-tg]").forEach(each_b_12);
     function each_b_13(b) {
-      function fn_44() {
+      function onclick_22() {
         apply({align: b.dataset.ta});
         render();
       }
-      b.onclick = fn_44;
+      b.onclick = onclick_22;
     }
     box.querySelectorAll("[data-ta]").forEach(each_b_13);
     function each_b_14(b) {
-      function fn_45() {
+      function onclick_23() {
         let o;
         var e = sels()[0];
         o = {};
@@ -1588,42 +1588,42 @@
         }
         apply(o);
       }
-      b.onclick = fn_45;
+      b.onclick = onclick_23;
     }
     box.querySelectorAll("[data-fl]").forEach(each_b_14);
     var sh = box.querySelector("[data-sh]");
     if (sh) {
-      function fn_46() {
+      function onclick_24() {
         var e = sels()[0];
         apply({shadow: (e.shadow ? null : {x: 0, y: 10, b: 28, c: "rgba(0,0,0,.35)"})});
         render();
       }
-      sh.onclick = fn_46;
+      sh.onclick = onclick_24;
     }
     function each_b_15(b) {
-      function fn_47() {
+      function onclick_25() {
         alignSel(b.dataset.al);
       }
-      b.onclick = fn_47;
+      b.onclick = onclick_25;
     }
     box.querySelectorAll("[data-al]").forEach(each_b_15);
     rmb = box.querySelector("[data-rmbg]");
     if (rmb) {
-      function fn_48() {
+      function onclick_26() {
         if (window.Palette && window.Palette.removeBg) {
           window.Palette.removeBg();
         }
       }
-      rmb.onclick = fn_48;
+      rmb.onclick = onclick_26;
     }
     rsb = box.querySelector("[data-restorebg]");
     if (rsb) {
-      function fn_49() {
+      function onclick_27() {
         if (window.Palette && window.Palette.restoreOriginal) {
           window.Palette.restoreOriginal();
         }
       }
-      rsb.onclick = fn_49;
+      rsb.onclick = onclick_27;
     }
     function fn_fn(fn) {
       let l;
@@ -1652,7 +1652,7 @@
     stkSet = fn_fn;
     stA = box.querySelector("[data-stk-add]");
     if (stA) {
-      function fn_50() {
+      function onclick_28() {
         function stk_set_fn_fx(fx, at) {
           if (at < 0) {
             var n = PL.fxNew("outline");
@@ -1663,11 +1663,11 @@
         }
         stkSet(stk_set_fn_fx);
       }
-      stA.onclick = fn_50;
+      stA.onclick = onclick_28;
     }
     stO = box.querySelector("[data-stk-off]");
     if (stO) {
-      function fn_51() {
+      function onclick_29() {
         function stk_set_fn_fx_2(fx, at) {
           if (at >= 0) {
             fx.splice(at, 1);
@@ -1675,10 +1675,10 @@
         }
         stkSet(stk_set_fn_fx_2);
       }
-      stO.onclick = fn_51;
+      stO.onclick = onclick_29;
     }
     function each_inp(inp) {
-      function fn_52() {
+      function onchange_13() {
         let key, v;
         key = inp.dataset.stk;
         v = (key === "w") ? Math.max(0, Math.min(80, ((+inp.value) || 0))) : inp.value;
@@ -1690,21 +1690,21 @@
         }
         stkSet(stk_set_fn_fx_3);
       }
-      inp.onchange = fn_52;
+      inp.onchange = onchange_13;
     }
     box.querySelectorAll("[data-stk]").forEach(each_inp);
     wpe = box.querySelector("[data-warp-edit]");
     if (wpe) {
-      function fn_53() {
+      function onclick_30() {
         if (window.PallyWarp) {
           PallyWarp.start(sels()[0]);
         }
       }
-      wpe.onclick = fn_53;
+      wpe.onclick = onclick_30;
     }
     wpc = box.querySelector("[data-warp-clear]");
     if (wpc) {
-      function fn_54() {
+      function onclick_31() {
         let l;
         l = sels();
         function each_o_2(o) {
@@ -1718,46 +1718,46 @@
         }
         P.select(l.map(map_o_2));
       }
-      wpc.onclick = fn_54;
+      wpc.onclick = onclick_31;
     }
     ofx = box.querySelector("[data-openfx]");
     if (ofx) {
-      function fn_55() {
+      function onclick_32() {
         let b;
         b = document.querySelector("#rail button[title=Effects]");
         if (b) {
           b.click();
         }
       }
-      ofx.onclick = fn_55;
+      ofx.onclick = onclick_32;
     }
     rs = $("irs");
     if (rs) {
-      function fn_56() {
+      function onclick_33() {
         $("resize").click();
       }
-      rs.onclick = fn_56;
+      rs.onclick = onclick_33;
     }
     bg = $("ibg");
     if (bg) {
-      function fn_57() {
+      function oninput_8() {
         let full;
         full = window.PallyColor ? PallyColor.val(bg) : bg.value;
         pg().bg = {t: "solid", c: full};
         P.drawPage();
         $("ibgt").value = ftxt(full);
       }
-      bg.oninput = fn_57;
+      bg.oninput = oninput_8;
     }
     if (bg) {
-      function fn_58() {
+      function onchange_14() {
         P.commit();
       }
-      bg.onchange = fn_58;
+      bg.onchange = onchange_14;
     }
     bt = $("ibgt");
     if (bt) {
-      function fn_59() {
+      function onchange_15() {
         let v;
         v = bt.value.replace("#", "");
         if (/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(v)) {
@@ -1767,10 +1767,10 @@
           render();
         }
       }
-      bt.onchange = fn_59;
+      bt.onchange = onchange_15;
     }
     function each_r_5(r) {
-      function fn_60() {
+      function onclick_34() {
         let b;
         b = $("pages").querySelectorAll(".pg")[(+r.dataset.pg)];
         if (b) {
@@ -1778,12 +1778,12 @@
         }
         setTimeout(render, 80);
       }
-      r.onclick = fn_60;
+      r.onclick = onclick_34;
     }
     box.querySelectorAll("[data-pg]").forEach(each_r_5);
     pa = $("ipadd");
     if (pa) {
-      function fn_61() {
+      function onclick_35() {
         let b;
         b = $("pages").querySelector(".addpg");
         if (b) {
@@ -1791,10 +1791,10 @@
         }
         setTimeout(render, 120);
       }
-      pa.onclick = fn_61;
+      pa.onclick = onclick_35;
     }
     function each_r_6(r) {
-      function fn_ev_8(ev) {
+      function onclick_36(ev) {
         let id, cur, anc0;
         id = r.dataset.id;
         if (ev.target.closest("[data-hid],[data-lk],.lyrename")) {
@@ -1829,8 +1829,8 @@
         lyAnchor = id;
         P.select([id]);
       }
-      r.onclick = fn_ev_8;
-      function fn_ev_9(ev) {
+      r.onclick = onclick_36;
+      function onclick_37(ev) {
         ev.stopPropagation();
         function keep_x_9(x) {
           return x.id === r.dataset.id;
@@ -1841,8 +1841,8 @@
         P.commit();
         render();
       }
-      r.querySelector("[data-hid]").onclick = fn_ev_9;
-      function fn_ev_10(ev) {
+      r.querySelector("[data-hid]").onclick = onclick_37;
+      function onclick_38(ev) {
         ev.stopPropagation();
         function keep_x_10(x) {
           return x.id === r.dataset.id;
@@ -1853,14 +1853,14 @@
         P.commit();
         render();
       }
-      r.querySelector("[data-lk]").onclick = fn_ev_10;
+      r.querySelector("[data-lk]").onclick = onclick_38;
     }
     box.querySelectorAll(".lyr:not(.pgrow):not(.fold)").forEach(each_r_6);
     function each_i_3(i) {
-      function fn_62() {
+      function onclick_39() {
         navigator.clipboard && navigator.clipboard.writeText(i.title);
       }
-      i.onclick = fn_62;
+      i.onclick = onclick_39;
     }
     box.querySelectorAll(".isw i").forEach(each_i_3);
     if (window.PallyProto) {
@@ -1924,11 +1924,11 @@
     b = el("button", "", V(icon));
     b.type = "button";
     b.title = title;
-    function fn_e_2(e) {
+    function onclick_40(e) {
       e.stopPropagation();
       fn(b);
     }
-    b.onclick = fn_e_2;
+    b.onclick = onclick_40;
     strip.appendChild(b);
     return b;
   }
@@ -1995,38 +1995,38 @@
       return ((("<option" + (((e.font === f) ? " selected" : ""))) + ">") + f) + "</option>";
     }
     function open_fn_p(p) {
-      function fn_ev_11(ev) {
+      function onchange_16(ev) {
         setT({font: ev.target.value});
       }
-      p.querySelector("#chf").onchange = fn_ev_11;
-      function fn_ev_12(ev) {
+      p.querySelector("#chf").onchange = onchange_16;
+      function onchange_17(ev) {
         setT({size: Math.max(4, ((+ev.target.value) || 16))});
       }
-      p.querySelector("#chs").onchange = fn_ev_12;
+      p.querySelector("#chs").onchange = onchange_17;
       function each_k_3(k) {
-        function fn_ev_13(ev) {
+        function onclick_41(ev) {
           let on;
           on = !texts()[0][k[1]];
-          function fn_63() {
+          function fn_5() {
             let o;
             o = {};
             o[k[1]] = on;
             return o;
           }
-          setT(fn_63());
+          setT(fn_5());
           ev.currentTarget.classList.toggle("on", on);
         }
-        p.querySelector(("#" + k[0])).onclick = fn_ev_13;
+        p.querySelector(("#" + k[0])).onclick = onclick_41;
       }
       [["chb", "bold"], ["chi", "italic"], ["chu", "upper"]].forEach(each_k_3);
-      function fn_ev_14(ev) {
+      function oninput_9(ev) {
         setT({color: ev.target.value}, true);
       }
-      p.querySelector("#chc").oninput = fn_ev_14;
-      function fn_64() {
+      p.querySelector("#chc").oninput = oninput_9;
+      function onchange_18() {
         P.commit();
       }
-      p.querySelector("#chc").onchange = fn_64;
+      p.querySelector("#chc").onchange = onchange_18;
     }
     X.open(b, (((((((((((("<h5>Character</h5><label>Font<select id=\"chf\">" + fonts.map(map_f_3).join("")) + "</select></label><label>Size<input type=\"number\" id=\"chs\" value=\"") + Math.round(e.size)) + "\"></label><div class=\"pro-row\"><button id=\"chb\" class=\"") + ((e.bold ? "on" : ""))) + "\"><b>B</b></button><button id=\"chi\" class=\"") + ((e.italic ? "on" : ""))) + "\"><i>I</i></button><button id=\"chu\" class=\"") + ((e.upper ? "on" : ""))) + "\">AA</button></div><label>Color<input type=\"color\" id=\"chc\" value=\"") + hex(e.color)) + "\"></label>"), open_fn_p);
   }
@@ -2043,7 +2043,7 @@
       return (((((("<button data-v=\"" + a) + "\"") + (((((e.align || "left")) === a) ? " class=\"on\"" : ""))) + ">") + a[0].toUpperCase()) + a.slice(1)) + "</button>";
     }
     function open_fn_p_2(p) {
-      function fn_ev_15(ev) {
+      function onclick_42(ev) {
         let bt;
         bt = ev.target.closest("button");
         if (!bt) {
@@ -2055,11 +2055,11 @@
         p.querySelectorAll("#pal button").forEach(each_x_6);
         setT({align: bt.dataset.v});
       }
-      p.querySelector("#pal").onclick = fn_ev_15;
-      function fn_ev_16(ev) {
+      p.querySelector("#pal").onclick = onclick_42;
+      function onchange_19(ev) {
         setT({lh: Math.max(0.6, ((+ev.target.value) || 1.2))});
       }
-      p.querySelector("#pal2").onchange = fn_ev_16;
+      p.querySelector("#pal2").onchange = onchange_19;
     }
     X.open(b, (((("<h5>Paragraph</h5><div class=\"pro-seg\" id=\"pal\">" + ["left", "center", "right"].map(map_a_4).join("")) + "</div><label>Line height<input type=\"number\" id=\"pal2\" step=\"0.1\" min=\"0.6\" max=\"3\" value=\"") + ((e.lh || 1.2))) + "\"></label>"), open_fn_p_2);
   }

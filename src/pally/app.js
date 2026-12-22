@@ -152,18 +152,18 @@
     function fn_ok(ok, no) {
       let r;
       r = indexedDB.open("palette", 1);
-      function fn_5() {
+      function onupgradeneeded_2() {
         r.result.createObjectStore("kv");
       }
-      r.onupgradeneeded = fn_5;
-      function fn_6() {
+      r.onupgradeneeded = onupgradeneeded_2;
+      function onsuccess_2() {
         ok(r.result);
       }
-      r.onsuccess = fn_6;
-      function fn_7() {
+      r.onsuccess = onsuccess_2;
+      function onerror_2() {
         no(r.error);
       }
-      r.onerror = fn_7;
+      r.onerror = onerror_2;
     }
     return new Promise(fn_ok);
   }
@@ -197,14 +197,14 @@
     function fn_ok_3(ok) {
       let q;
       q = d.transaction("kv").objectStore("kv").get(k);
-      function fn_8() {
+      function onsuccess_3() {
         ok((q.result || null));
       }
-      q.onsuccess = fn_8;
-      function fn_9() {
+      q.onsuccess = onsuccess_3;
+      function onerror_3() {
         ok(null);
       }
-      q.onerror = fn_9;
+      q.onerror = onerror_3;
     }
     return new Promise(fn_ok_3);
   }
@@ -394,14 +394,14 @@
       function fn_ok_5(ok) {
         let q;
         q = d.transaction("kv").objectStore("kv").get("doc");
-        function fn_10() {
+        function onsuccess_4() {
           ok((q.result ? JSON.parse(q.result) : null));
         }
-        q.onsuccess = fn_10;
-        function fn_11() {
+        q.onsuccess = onsuccess_4;
+        function onerror_4() {
           ok(null);
         }
-        q.onerror = fn_11;
+        q.onerror = onerror_4;
       }
       return await new Promise(fn_ok_5);
     } catch (__e4) {
@@ -1143,7 +1143,7 @@
     document.addEventListener("pointerup", up, true);
     document.addEventListener("pointercancel", up, true);
   }
-  function fn_e_4(e) {
+  function verts_of(e) {
     let r, c, s, fx, fy, cx, cy, L;
     r = (((e.rot || 0)) * Math.PI) / 180;
     c = Math.cos(r);
@@ -1164,7 +1164,7 @@
     }
     return L.map(map_q);
   }
-  PL.vertsOf = fn_e_4;
+  PL.vertsOf = verts_of;
   function snapMove(list, dx, dy, start) {
     let pgx, thrP, mineV, theirV, bestP, p, thr, b, xs, ys, lines, mine, mineY, bx, by, others, gb;
     if (window.PallyNoSnap) {
@@ -1713,7 +1713,7 @@
     s = getSelection();
     s.removeAllRanges();
     s.addRange(r);
-    function fn_12() {
+    function fn_5() {
       if (over) {
         return;
       }
@@ -1730,7 +1730,7 @@
       renderLayers();
     }
     over = false;
-    done = fn_12;
+    done = fn_5;
     function fn_p_2(p) {
       if (n.contains(p.target)) {
         return;
@@ -1795,10 +1795,10 @@
     commit();
     return e;
   }
-  function fn_13() {
+  function fn_6() {
     return pg().wb ? 1000 : Math.min(pg().w, pg().h);
   }
-  U = fn_13;
+  U = fn_6;
   function addText(kind) {
     let u, o, e;
     u = U();
@@ -1854,10 +1854,10 @@
     function fn_ok_6(ok) {
       let fr;
       fr = new FileReader();
-      function fn_14() {
+      function onload_2() {
         let im;
         im = new Image();
-        function fn_15() {
+        function onload_3() {
           let max, k, src;
           max = 1800;
           k = Math.min(1, (max / Math.max(im.width, im.height)));
@@ -1872,11 +1872,11 @@
           addImage(src, (im.width * k), (im.height * k), at);
           ok();
         }
-        im.onload = fn_15;
+        im.onload = onload_3;
         im.onerror = ok;
         im.src = fr.result;
       }
-      fr.onload = fn_14;
+      fr.onload = onload_2;
       fr.readAsDataURL(file);
     }
     return new Promise(fn_ok_6);
@@ -2216,13 +2216,13 @@
     return m;
   }
   function elementMenu() {
-    function fn_16() {
+    function run_2() {
       order("front");
     }
-    function fn_17() {
+    function run_3() {
       order("back");
     }
-    return [{label: "Copy", icon: "copy", run: copy}, {label: "Paste style (Cmd/Ctrl+Shift+V)", icon: "copy", run: pasteStyle}, {label: "Duplicate", icon: "copy", run: dup}, "-", {label: "Bring to front", icon: "front", run: fn_16}, {label: "Send to back", icon: "back", run: fn_17}, "-", {label: "Lock or unlock", icon: "lock", run: toggleLock}, {label: "Delete", icon: "trash", run: del_}];
+    return [{label: "Copy", icon: "copy", run: copy}, {label: "Paste style (Cmd/Ctrl+Shift+V)", icon: "copy", run: pasteStyle}, {label: "Duplicate", icon: "copy", run: dup}, "-", {label: "Bring to front", icon: "front", run: run_2}, {label: "Send to back", icon: "back", run: run_3}, "-", {label: "Lock or unlock", icon: "lock", run: toggleLock}, {label: "Delete", icon: "trash", run: del_}];
   }
   function slider(m, label, min, max, step, val, on, fmt) {
     let r, i, o;
@@ -2336,28 +2336,28 @@
     }
     m.style.left = x + "px";
     m.style.top = y + "px";
-    function fn_e_5(e) {
+    function fn_e_4(e) {
       if ((!m.contains(e.target)) && (!((anchor && anchor.contains(e.target))))) {
         closeColorPop();
       }
     }
-    function fn_e_6(e) {
+    function fn_e_5(e) {
       if (e.key === "Escape") {
         closeColorPop();
       }
     }
-    out = fn_e_5;
-    esc2 = fn_e_6;
+    out = fn_e_4;
+    esc2 = fn_e_5;
     function later_5() {
       document.addEventListener("pointerdown", out, true);
       document.addEventListener("keydown", esc2, true);
     }
     setTimeout(later_5, 0);
-    function fn_18() {
+    function color_pop_off() {
       document.removeEventListener("pointerdown", out, true);
       document.removeEventListener("keydown", esc2, true);
     }
-    colorPopOff = fn_18;
+    colorPopOff = color_pop_off;
     return m;
   }
   function colorIn(g, val, fn, title) {
@@ -2441,7 +2441,7 @@
     }
     e = list[0];
     kind = list.every(all_x) ? list[0].type : "mixed";
-    function fn_19() {
+    function fn_7() {
       let grid, cur, fx, sub2;
       m.textContent = "";
       m.appendChild(el("h4", "", "Effects"));
@@ -2528,10 +2528,10 @@
       }
       slider(sub2, "Blur the whole thing", 0, 30, 1, (e.blur || 0), slider_fn_v_3);
     }
-    draw = fn_19;
+    draw = fn_7;
     draw();
   }
-  function fn_p_3(p, e) {
+  function g_chain(p, e) {
     let out, g, gp, n;
     out = [];
     g = e && e.g;
@@ -2543,25 +2543,25 @@
     }
     return out;
   }
-  PL.gChain = fn_p_3;
-  function fn_p_4(p, e, g) {
+  PL.gChain = g_chain;
+  function g_has(p, e, g) {
     return PL.gChain(p, e).indexOf(g) >= 0;
   }
-  PL.gHas = fn_p_4;
-  function fn_p_5(p, g) {
+  PL.gHas = g_has;
+  function g_members(p, g) {
     function keep_x_5(x) {
       return PL.gHas(p, x, g);
     }
     return p.els.filter(keep_x_5);
   }
-  PL.gMembers = fn_p_5;
-  function fn_p_6(p, e) {
+  PL.gMembers = g_members;
+  function g_outer(p, e) {
     let c;
     c = PL.gChain(p, e);
     return c.length ? c[(c.length - 1)] : null;
   }
-  PL.gOuter = fn_p_6;
-  function fn_p_7(p, list) {
+  PL.gOuter = g_outer;
+  function group_els(p, list) {
     let g, done, outers;
     function map_e_8(e) {
       return PL.gOuter(p, e);
@@ -2583,8 +2583,8 @@
     list.forEach(each_e_14);
     return g;
   }
-  PL.groupEls = fn_p_7;
-  function fn_p_8(p, list) {
+  PL.groupEls = group_els;
+  function ungroup_els(p, list) {
     let gone;
     p.gp = p.gp || {};
     gone = {};
@@ -2627,8 +2627,8 @@
     Object.keys(gone).forEach(each_o_4);
     return Object.keys(gone).length;
   }
-  PL.ungroupEls = fn_p_8;
-  function fn_p_9(p) {
+  PL.ungroupEls = ungroup_els;
+  function g_normalize(p) {
     let out, placed;
     out = [];
     placed = {};
@@ -2653,7 +2653,7 @@
     p.els.forEach(each_e_16);
     p.els = out;
   }
-  PL.gNormalize = fn_p_9;
+  PL.gNormalize = g_normalize;
   function grpIds(id) {
     let e, p, o;
     e = E(id);
@@ -2727,7 +2727,7 @@
     commit();
     toast("Ungrouped!");
   }
-  function fn_p_10(p) {
+  function g_repair(p) {
     let gp;
     gp = p.gp;
     if (!gp) {
@@ -2750,7 +2750,7 @@
     }
     Object.keys(gp).forEach(each_k_9);
   }
-  PL.gRepair = fn_p_10;
+  PL.gRepair = g_repair;
   function remapGroups(list) {
     let p, map, mk;
     function fn_g(g) {
@@ -3204,41 +3204,41 @@
     }
     ibtn(gc, "pos", "Position and size", ibtn_fn_btn_6);
     function ibtn_fn_btn_7(btn) {
-      function fn_20() {
+      function run_4() {
         alignTo("l");
       }
-      function fn_21() {
+      function run_5() {
         alignTo("c");
       }
-      function fn_22() {
+      function run_6() {
         alignTo("r");
       }
-      function fn_23() {
+      function run_7() {
         alignTo("t");
       }
-      function fn_24() {
+      function run_8() {
         alignTo("m");
       }
-      function fn_25() {
+      function run_9() {
         alignTo("b");
       }
-      menuFor(btn, [{label: "Left", icon: "alignL", run: fn_20}, {label: "Center", icon: "alignC", run: fn_21}, {label: "Right", icon: "alignR", run: fn_22}, "-", {label: "Top", icon: "up", run: fn_23}, {label: "Middle", icon: "pos", run: fn_24}, {label: "Bottom", icon: "down", run: fn_25}]);
+      menuFor(btn, [{label: "Left", icon: "alignL", run: run_4}, {label: "Center", icon: "alignC", run: run_5}, {label: "Right", icon: "alignR", run: run_6}, "-", {label: "Top", icon: "up", run: run_7}, {label: "Middle", icon: "pos", run: run_8}, {label: "Bottom", icon: "down", run: run_9}]);
     }
     ibtn(gc, "align", "Align to the page", ibtn_fn_btn_7);
     function ibtn_fn_btn_8(btn) {
-      function fn_26() {
+      function run_10() {
         order("front");
       }
-      function fn_27() {
+      function run_11() {
         order("up");
       }
-      function fn_28() {
+      function run_12() {
         order("down");
       }
-      function fn_29() {
+      function run_13() {
         order("back");
       }
-      menuFor(btn, [{label: "Bring to front", icon: "front", run: fn_26}, {label: "Bring forward", icon: "up", run: fn_27}, {label: "Send backward", icon: "down", run: fn_28}, {label: "Send to back", icon: "back", run: fn_29}]);
+      menuFor(btn, [{label: "Bring to front", icon: "front", run: run_10}, {label: "Bring forward", icon: "up", run: run_11}, {label: "Send backward", icon: "down", run: run_12}, {label: "Send to back", icon: "back", run: run_13}]);
     }
     ibtn(gc, "layers", "Order", ibtn_fn_btn_8);
     gd = grp();
@@ -3903,7 +3903,7 @@
       on(gcopy(c), ok);
     }
     apply = fn_ok_8;
-    function fn_30() {
+    function fn_8() {
       let add, rev, rst;
       list.textContent = "";
       c = ((e0 && E(e0.id)) && ((typeof E(e0.id)[key]) === "object")) ? gcopy(E(e0.id)[key]) : c;
@@ -4017,15 +4017,15 @@
       tools.appendChild(rev);
       tools.appendChild(rst);
     }
-    build = fn_30;
+    build = fn_8;
     build();
     m.appendChild(tools);
-    function fn_31() {
+    function grad_refresh() {
       if (document.body.contains(m)) {
         build();
       }
     }
-    gradRefresh = fn_31;
+    gradRefresh = grad_refresh;
     if (c.kind === "radial") {
       function slider_fn_v_16(v, ok) {
         let ee;
@@ -4465,11 +4465,11 @@
   function openFile(f) {
     let fr;
     fr = new FileReader();
-    function fn_32() {
+    function onload_4() {
       try {
         var o = JSON.parse(fr.result);
         if ((!o) || ((o.format !== "pally") && (o.format !== "palette"))) {
-          throw new Error("not a design");
+          throw Error("not a design");
         }
         if (o.fonts) {
           RadiiFonts.adopt(o.fonts);
@@ -4498,7 +4498,7 @@
         }
       }
     }
-    fr.onload = fn_32;
+    fr.onload = onload_4;
     fr.readAsText(f);
   }
   $("undo").addEventListener("click", undo);
@@ -4519,39 +4519,39 @@
   }
   $("openfile").addEventListener("change", on_change_8);
   function on_click_34(e) {
-    function fn_33() {
+    function run_14() {
       download("png");
     }
-    function fn_34() {
+    function run_15() {
       download("png2");
     }
-    function fn_35() {
+    function run_16() {
       download("pngt");
     }
-    function fn_36() {
+    function run_17() {
       download("pngt2");
     }
-    function fn_37() {
+    function run_18() {
       download("jpg");
     }
-    function fn_38() {
+    function run_19() {
       download("svg");
     }
-    function fn_39() {
+    function run_20() {
       download("svgt");
     }
-    function fn_40() {
+    function run_21() {
       if (window.PallyProto) {
         PallyProto.exportHtml();
       }
     }
-    function fn_41() {
+    function run_22() {
       download("pdf");
     }
-    function fn_42() {
+    function run_23() {
       download("json");
     }
-    menuFor(e.currentTarget, [{sub: "This page"}, {label: "Picture (PNG)", icon: "download", run: fn_33}, {label: "Large picture (PNG, 2x)", icon: "download", run: fn_34}, {label: "No background (transparent PNG)", icon: "download", run: fn_35}, {label: "No background, large (PNG, 2x)", icon: "download", run: fn_36}, {label: "Photo (JPG)", icon: "download", run: fn_37}, {label: "Vector (SVG)", icon: "download", run: fn_38}, {label: "Vector, no background (SVG)", icon: "download", run: fn_39}, "-", {label: "Interactive website (.html)", icon: "download", run: fn_40}, {label: "All pages as PDF", icon: "download", run: fn_41}, {label: "Design file (.palette)", icon: "download", run: fn_42}]);
+    menuFor(e.currentTarget, [{sub: "This page"}, {label: "Picture (PNG)", icon: "download", run: run_14}, {label: "Large picture (PNG, 2x)", icon: "download", run: run_15}, {label: "No background (transparent PNG)", icon: "download", run: run_16}, {label: "No background, large (PNG, 2x)", icon: "download", run: run_17}, {label: "Photo (JPG)", icon: "download", run: run_18}, {label: "Vector (SVG)", icon: "download", run: run_19}, {label: "Vector, no background (SVG)", icon: "download", run: run_20}, "-", {label: "Interactive website (.html)", icon: "download", run: run_21}, {label: "All pages as PDF", icon: "download", run: run_22}, {label: "Design file (.palette)", icon: "download", run: run_23}]);
   }
   $("download").addEventListener("click", on_click_34);
   function on_input_3(e) {
@@ -4717,10 +4717,10 @@
     drawBar();
     drawPages();
   }
-  function fn_43() {
+  function cur_id() {
     return curId;
   }
-  function fn_d_2(d, img) {
+  function open_doc(d, img) {
     curId = PL.uid();
     designOpened();
     doc = d;
@@ -4738,13 +4738,13 @@
     commitAll();
     fit();
   }
-  function fn_z(z) {
+  function set_zoom(z) {
     setZoom(z);
   }
-  function fn_44() {
+  function get_zoom() {
     return Z;
   }
-  function fn_d_3(d, img) {
+  function set_doc(d, img) {
     doc = d;
     IMG = img || {};
     uploads = [];
@@ -4760,28 +4760,28 @@
     renderAll();
     fit();
   }
-  function fn_45() {
+  function redraw_quiet() {
     drawPage();
     drawSel();
     renderLayers();
     drawPages();
   }
-  function fn_46() {
+  function doc_2() {
     return doc;
   }
-  function fn_47() {
+  function img_2() {
     return IMG;
   }
-  function fn_48() {
+  function sel_2() {
     return sel;
   }
-  function fn_ids(ids) {
+  function select_2(ids) {
     sel = ids;
     drawSel();
     drawBar();
     renderLayers();
   }
-  window.Palette = {curId: fn_43, openDoc: fn_d_2, setZoom: fn_z, getZoom: fn_44, newWhiteboard: newWhiteboard, newSlides: newSlides, setDoc: fn_d_3, redrawQuiet: fn_45, doc: fn_46, IMG: fn_47, sel: fn_48, select: fn_ids, addText: addText, addShape: addShape, addEl: addEl, undo: undo, redo: redo, commit: commit, fit: fit, drawPage: drawPage, download: download, setProps: setProps, render: renderAll, applySize: applySize};
+  window.Palette = {curId: cur_id, openDoc: open_doc, setZoom: set_zoom, getZoom: get_zoom, newWhiteboard: newWhiteboard, newSlides: newSlides, setDoc: set_doc, redrawQuiet: redraw_quiet, doc: doc_2, IMG: img_2, sel: sel_2, select: select_2, addText: addText, addShape: addShape, addEl: addEl, undo: undo, redo: redo, commit: commit, fit: fit, drawPage: drawPage, download: download, setProps: setProps, render: renderAll, applySize: applySize};
   window.Palette.ico = ico;
   window.Palette.removeBg = removeBg;
   window.Palette.restoreOriginal = restoreOriginal;
@@ -4835,7 +4835,7 @@
       }
       url = URL.createObjectURL(f);
       im = new Image();
-      function fn_49() {
+      function onload_5() {
         let k, w, h;
         k = Math.min(1, (4000 / Math.max(im.width, im.height)));
         w = Math.max(50, Math.round((im.width * k)));
@@ -4860,12 +4860,12 @@
         }
         readImage(f).then(then_5);
       }
-      im.onload = fn_49;
-      function fn_50() {
+      im.onload = onload_5;
+      function onerror_5() {
         URL.revokeObjectURL(url);
         alert("That file could not be opened as a picture.");
       }
-      im.onerror = fn_50;
+      im.onerror = onerror_5;
       im.src = url;
     }
     inp.addEventListener("change", on_change_10);
@@ -5286,7 +5286,7 @@
   }
   $("gohome").addEventListener("click", on_click_50);
   window.Pally = window.Palette;
-  async function fn_51() {
+  async function fn_9() {
     hydrate();
     drawRail();
     await RadiiFonts.ready();
@@ -5303,5 +5303,5 @@
     RadiiFonts.onChange(on_change_fn);
     showHome();
   }
-  fn_51();
+  fn_9();
 })();

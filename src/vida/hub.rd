@@ -5,35 +5,53 @@ def fn_ln92():
     use strict
     V = window.Vida
     A = window.VidaApp
-    $ = lambda id: document.getElementById(id)
-    esc = lambda s: String("" if s == None else s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
+    def $(id):
+        return document.getElementById(id)
+    def esc(s):
+        def replace_c(c):
+            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
+        return String("" if s == None else s).replace(regex(r'[&<>"]', "g"), replace_c)
     def DB():
-        def fn_ok_2(ok, no):
+        def fn_ok(ok, no):
             r = indexedDB.open("vida-hub", 1)
-            def fn_2():
+            def onupgradeneeded_2():
                 r.result.createObjectStore("videos", {"keyPath": "id"})
                 m = r.result.createObjectStore("media", {"keyPath": "key"})
                 m.createIndex("vid", "vid")
-            r.onupgradeneeded = fn_2
-            r.onsuccess = lambda: ok(r.result)
-            r.onerror = lambda: no(r.error)
-        return new Promise(fn_ok_2)
+            r.onupgradeneeded = onupgradeneeded_2
+            def onsuccess_2():
+                return ok(r.result)
+            r.onsuccess = onsuccess_2
+            def onerror_2():
+                return no(r.error)
+            r.onerror = onerror_2
+        return Promise(fn_ok)
     def run(db, stores, mode, f):
-        def fn_ok_4(ok, no):
+        def fn_ok_2(ok, no):
             t = db.transaction(stores, mode)
             let out
-            def then_v_2(v):
+            def then_v(v):
                 out = v
-            Promise.resolve(f(t)).then(then_v_2).catch(no)
-            t.oncomplete = lambda: ok(out)
-            t.onerror = lambda: no(t.error)
-            t.onabort = lambda: no(t.error)
-        return new Promise(fn_ok_4)
+            Promise.resolve(f(t)).then(then_v).catch(no)
+            def oncomplete_2():
+                return ok(out)
+            t.oncomplete = oncomplete_2
+            def onerror_3():
+                return no(t.error)
+            t.onerror = onerror_3
+            def onabort_2():
+                return no(t.error)
+            t.onabort = onabort_2
+        return Promise(fn_ok_2)
     def req(r):
-        def fn_ok_6(ok, no):
-            r.onsuccess = lambda: ok(r.result)
-            r.onerror = lambda: no(r.error)
-        return new Promise(fn_ok_6)
+        def fn_ok_3(ok, no):
+            def onsuccess_3():
+                return ok(r.result)
+            r.onsuccess = onsuccess_3
+            def onerror_4():
+                return no(r.error)
+            r.onerror = onerror_4
+        return Promise(fn_ok_3)
     H = {"id": None, "dirty": False}
     try:
         H.id = None if window.parent != window and regex(r"[?&]mango=(render|lite)(&|$)", "").test(location.search) else localStorage.getItem("vida-hub-id") or None
@@ -49,8 +67,10 @@ def fn_ln92():
         except Exception as e:
             # private mode
             pass
-    uid = lambda: "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
-    fmtSize = lambda b: Math.max(1, Math.round(b / 1024)) + " KB" if b < 1024 * 1024 else ((b / 1048576).toFixed(1 if b < 1e7 else 0) + " MB" if b < 1024 * 1024 * 1024 else (b / 1073741824).toFixed(1) + " GB")
+    def uid():
+        return "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
+    def fmtSize(b):
+        return Math.max(1, Math.round(b / 1024)) + " KB" if b < 1024 * 1024 else ((b / 1048576).toFixed(1 if b < 1e7 else 0) + " MB" if b < 1024 * 1024 * 1024 else (b / 1073741824).toFixed(1) + " GB")
     def fmtDur(s):
         s = Math.round(s or 0)
         return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")
@@ -59,14 +79,14 @@ def fn_ln92():
         return "just now" if s < 60 else (Math.round(s / 60) + " min ago" if s < 3600 else (Math.round(s / 3600) + " h ago" if s < 86400 else Math.round(s / 86400) + " d ago"))
     def thumb():
         try:
-            const cv = $("cv")
+            cv = $("cv")
             if not cv or not cv.width:
                 return ""
-            const k = 320 / cv.width
-            const c = document.createElement("canvas")
+            k = 320 / cv.width
+            c = document.createElement("canvas")
             c.width = 320
             c.height = Math.max(1, Math.round(cv.height * k))
-            const g = c.getContext("2d")
+            g = c.getContext("2d")
             g.fillStyle = V.proj.bg or "#05080d"
             g.fillRect(0, 0, c.width, c.height)
             g.drawImage(cv, 0, 0, c.width, c.height)
@@ -74,36 +94,56 @@ def fn_ln92():
         except Exception as e:
             return ""
     def usedAssets():
-        used = new Set(V.proj.clips.map(lambda c: c.asset).filter(Boolean))
-        return [*used].map(lambda id: V.assets[id]).filter(Boolean)
+        def map_c(c):
+            return c.asset
+        used = Set(V.proj.clips.map(map_c).filter(Boolean))
+        def map_id(id):
+            return V.assets[id]
+        return [*used].map(map_id).filter(Boolean)
     # ---------- the library ----------
-    async def fn_3():
+    async def list_2():
         db = await DB()
-        return (await run(db, "videos", "readonly", lambda t: req(t.objectStore("videos").getAll()))).sort(lambda a, b: b.saved - a.saved)
-    H.list = fn_3
-    async def fn_id(id):
+        def run_fn_t(t):
+            return req(t.objectStore("videos").getAll())
+        def compare_a(a, b):
+            return b.saved - a.saved
+        return (await run(db, "videos", "readonly", run_fn_t)).sort(compare_a)
+    H.list = list_2
+    async def get_2(id):
         db = await DB()
-        return run(db, "videos", "readonly", lambda t: req(t.objectStore("videos").get(id)))
-    H.get = fn_id
-    async def fn_asnew(asNew):
+        def run_fn_t_2(t):
+            return req(t.objectStore("videos").get(id))
+        return run(db, "videos", "readonly", run_fn_t_2)
+    H.get = get_2
+    async def save_2(asNew):
         id = uid() if asNew or not H.id else H.id
         assets = usedAssets()
         db = await DB()
-        keys = await run(db, "media", "readonly", lambda t: req(t.objectStore("media").index("vid").getAllKeys(IDBKeyRange.only(id))))
-        have = new Set(keys.map(lambda k: String(k).slice(id.length + 1)))
-        size = assets.reduce(lambda n, a: n + (a.blob.size if a.blob else 0), 0)
+        def run_fn_t_3(t):
+            return req(t.objectStore("media").index("vid").getAllKeys(IDBKeyRange.only(id)))
+        def map_k(k):
+            return String(k).slice(id.length + 1)
+        keys = await run(db, "media", "readonly", run_fn_t_3)
+        have = Set(keys.map(map_k))
+        def reduce_n(n, a):
+            return n + (a.blob.size if a.blob else 0)
+        size = assets.reduce(reduce_n, 0)
         proj = JSON.parse(JSON.stringify(V.proj))
         meta = {"id": id, "name": V.proj.name or "Untitled video", "saved": Date.now(), "w": V.proj.w, "h": V.proj.h, "dur": V.endTime(), "clips": V.proj.clips.length, "thumb": thumb(), "proj": JSON.stringify(proj), "size": size}
-        async def run_fn_t(t):
+        async def run_fn_t_4(t):
             vs = t.objectStore("videos")
             ms = t.objectStore("media")
             vs.put(meta)
             for a in assets:
                 if not have.has(a.id):
                     ms.put({"key": id + ":" + a.id, "vid": id, "asset": a.id, "name": a.name, "type": a.type, "w": a.w, "h": a.h, "dur": a.dur, "blob": a.blob})
-            for gone in [*have].filter(lambda x: not assets.some(lambda a: a.id == x)):
+            def keep_x(x):
+                def any_a(a):
+                    return a.id == x
+                return not assets.some(any_a)
+            for gone in [*have].filter(keep_x):
                 ms.delete(id + ":" + gone)
-        await run(db, ["videos", "media"], "readwrite", run_fn_t)
+        await run(db, ["videos", "media"], "readwrite", run_fn_t_4)
         H.id = id
         H.dirty = False
         remember()
@@ -114,40 +154,48 @@ def fn_ln92():
             # not available
             pass
         return meta
-    H.save = fn_asnew
-    async def fn_id_2(id):
+    H.save = save_2
+    async def open_2(id):
         db = await DB()
         meta = await H.get(id)
         if not meta:
             A.toast("That video was not found.")
             return False
-        rows = await run(db, "media", "readonly", lambda t: req(t.objectStore("media").index("vid").getAll(IDBKeyRange.only(id))))
+        def run_fn_t_5(t):
+            return req(t.objectStore("media").index("vid").getAll(IDBKeyRange.only(id)))
+        rows = await run(db, "media", "readonly", run_fn_t_5)
         await H.keepCurrent()
-        A.loadProject(JSON.parse(meta.proj), rows.map(lambda r: {"id": r.asset, "name": r.name, "type": r.type, "w": r.w, "h": r.h, "dur": r.dur, "blob": r.blob}))
+        def map_r(r):
+            return {"id": r.asset, "name": r.name, "type": r.type, "w": r.w, "h": r.h, "dur": r.dur, "blob": r.blob}
+        A.loadProject(JSON.parse(meta.proj), rows.map(map_r))
         H.id = id
         H.dirty = False
         if not H.quiet:
             remember()
         return True
-    H.open = fn_id_2
+    H.open = open_2
     # before another video replaces this one, the one on screen is saved: nothing gets lost by opening something else
-    async def fn_4():
+    async def keep_current():
         if V.proj.clips.length and (not H.id or H.dirty):
-            const m = await H.save(False)
+            m = await H.save(False)
             A.toast("Saved \"" + m.name + "\" to your hub first")
-    H.keepCurrent = fn_4
-    async def fn_id_3(id):
+    H.keepCurrent = keep_current
+    async def remove_2(id):
         db = await DB()
-        rows = await run(db, "media", "readonly", lambda t: req(t.objectStore("media").index("vid").getAllKeys(IDBKeyRange.only(id))))
-        def run_fn_t_2(t):
+        def run_fn_t_6(t):
+            return req(t.objectStore("media").index("vid").getAllKeys(IDBKeyRange.only(id)))
+        rows = await run(db, "media", "readonly", run_fn_t_6)
+        def run_fn_t_7(t):
             t.objectStore("videos").delete(id)
-            rows.forEach(lambda k: t.objectStore("media").delete(k))
-        await run(db, ["videos", "media"], "readwrite", run_fn_t_2)
+            def each_k(k):
+                return t.objectStore("media").delete(k)
+            rows.forEach(each_k)
+        await run(db, ["videos", "media"], "readwrite", run_fn_t_7)
         if H.id == id:
             H.id = None
             remember()
-    H.remove = fn_id_3
-    async def fn_id_4(id, name):
+    H.remove = remove_2
+    async def rename_2(id, name):
         m = await H.get(id)
         if not m:
             return
@@ -156,27 +204,34 @@ def fn_ln92():
         m.name = name
         m.proj = JSON.stringify(p)
         db = await DB()
-        await run(db, "videos", "readwrite", lambda t: t.objectStore("videos").put(m))
+        def run_fn_t_8(t):
+            return t.objectStore("videos").put(m)
+        await run(db, "videos", "readwrite", run_fn_t_8)
         if H.id == id:
             V.proj.name = name
             $("title").value = name
-    H.rename = fn_id_4
-    async def fn_id_5(id):
+    H.rename = rename_2
+    async def copy_2(id):
+        def run_fn_t_9(t):
+            return req(t.objectStore("media").index("vid").getAll(IDBKeyRange.only(id)))
         db = await DB()
         m = await H.get(id)
-        rows = await run(db, "media", "readonly", lambda t: req(t.objectStore("media").index("vid").getAll(IDBKeyRange.only(id))))
+        rows = await run(db, "media", "readonly", run_fn_t_9)
         nid = uid()
         p = JSON.parse(m.proj)
         p.name = (m.name or "Untitled video") + " copy"
-        def run_fn_t_3(t):
+        def run_fn_t_10(t):
             t.objectStore("videos").put({**m, "id": nid, "name": p.name, "proj": JSON.stringify(p), "saved": Date.now()})
-            rows.forEach(lambda r: t.objectStore("media").put({**r, "key": nid + ":" + r.asset, "vid": nid}))
-        await run(db, ["videos", "media"], "readwrite", run_fn_t_3)
-    H.copy = fn_id_5
+            def each_r(r):
+                return t.objectStore("media").put({**r, "key": nid + ":" + r.asset, "vid": nid})
+            rows.forEach(each_r)
+        await run(db, ["videos", "media"], "readwrite", run_fn_t_10)
+    H.copy = copy_2
     # keep the saved copy fresh while you work on a video that lives in the hub
     baseAuto = V.autosave
     hubT = 0
-    def fn_5():
+    @function
+    def autosave_2():
         baseAuto.apply(this, arguments)
         if not H.id:
             return
@@ -188,12 +243,14 @@ def fn_ln92():
                     b = $("hub")
                     if b:
                         b.classList.add("hub-saved")
-                        setTimeout(lambda: b.classList.remove("hub-saved"), 900)
+                        def later_2():
+                            return b.classList.remove("hub-saved")
+                        setTimeout(later_2, 900)
                 def on_error():
                     pass
                 H.save(False).then(then_2).catch(on_error)
         hubT = setTimeout(later, 4000)
-    V.autosave = fn_5
+    V.autosave = autosave_2
     # ---------- the window: a small storage manager (a fullness gauge on the left, your videos as a list on the right) ----------
     PENCIL = "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/></svg>"
     async def show():
@@ -212,11 +269,14 @@ def fn_ln92():
             e.innerHTML = V.icon(e.dataset.i)
         back.querySelectorAll("[data-i]").forEach(each_e)
         list = back.querySelector("#hublist")
-        toastMsg = lambda t: A.toast(t)
+        def toastMsg(t):
+            return A.toast(t)
         def close():
             document.removeEventListener("keydown", onKey, True)
             back.classList.add("closing")
-            setTimeout(lambda: back.remove(), 160)
+            def later_3():
+                return back.remove()
+            setTimeout(later_3, 160)
         def onKey(e):
             if e.key == "Escape":
                 e.stopImmediatePropagation()
@@ -246,11 +306,17 @@ def fn_ln92():
         async def draw():
             all = await H.list()
             back.querySelector("#hubcount").textContent = all.length + (" saved video" if all.length == 1 else " saved videos") if all.length else "Nothing saved yet"
-            vids = all.filter(lambda m: not q or (m.name or "").toLowerCase().includes(q)).sort(lambda a, b: a.saved - b.saved if sort == "old" else (String(a.name).localeCompare(String(b.name)) if sort == "az" else b.saved - a.saved))
+            def keep_m(m):
+                return not q or (m.name or "").toLowerCase().includes(q)
+            def compare_a_2(a, b):
+                return a.saved - b.saved if sort == "old" else (String(a.name).localeCompare(String(b.name)) if sort == "az" else b.saved - a.saved)
+            vids = all.filter(keep_m).sort(compare_a_2)
             if not vids.length:
                 list.innerHTML = "<div class=\"hubw-empty\"><span>" + V.icon("hub") + "</span><b>" + ("Nothing matches that" if all.length else "No saved videos yet") + "</b><p>" + ("Try a different word." if all.length else "Press \"Save this video\" to keep the one you are working on, then come back to it any time.") + "</p></div>"
                 return
-            list.innerHTML = vids.map(lambda m: "<div class=\"hubw-row" + (" now" if m.id == H.id else "") + "\" data-id=\"" + m.id + "\"><button class=\"hubw-th\" data-a=\"open\" title=\"Open this video\">" + ("<img alt=\"\" src=\"" + m.thumb + "\">" if m.thumb else "<span>" + esc((m.name or "V").slice(0, 1).toUpperCase()) + "</span>") + "</button><div class=\"hubw-name\"><b data-name>" + esc(m.name) + "</b><span>" + m.w + " × " + m.h + ("<i class=\"hubw-badge\">Open now</i>" if m.id == H.id else "") + "</span></div><span class=\"hubw-len\">" + fmtDur(m.dur) + "</span><span class=\"hubw-ago\">" + ago(m.saved) + "</span><div class=\"hubw-act\">" + ("" if m.id == H.id and not H.dirty else "<button class=\"btn sm\" data-a=\"open\">Open</button>") + "<button class=\"ib\" data-a=\"rename\" title=\"Rename\">" + PENCIL + "</button><button class=\"ib\" data-a=\"copy\" title=\"Make a copy\">" + V.icon("copy") + "</button><button class=\"ib dng" + (" armed" if armed == m.id else "") + "\" data-a=\"del\" title=\"Delete\">" + ("<em>Delete?</em>" if armed == m.id else V.icon("trash")) + "</button></div></div>").join("")
+            def map_m(m):
+                return "<div class=\"hubw-row" + (" now" if m.id == H.id else "") + "\" data-id=\"" + m.id + "\"><button class=\"hubw-th\" data-a=\"open\" title=\"Open this video\">" + ("<img alt=\"\" src=\"" + m.thumb + "\">" if m.thumb else "<span>" + esc((m.name or "V").slice(0, 1).toUpperCase()) + "</span>") + "</button><div class=\"hubw-name\"><b data-name>" + esc(m.name) + "</b><span>" + m.w + " × " + m.h + ("<i class=\"hubw-badge\">Open now</i>" if m.id == H.id else "") + "</span></div><span class=\"hubw-len\">" + fmtDur(m.dur) + "</span><span class=\"hubw-ago\">" + ago(m.saved) + "</span><div class=\"hubw-act\">" + ("" if m.id == H.id and not H.dirty else "<button class=\"btn sm\" data-a=\"open\">Open</button>") + "<button class=\"ib\" data-a=\"rename\" title=\"Rename\">" + PENCIL + "</button><button class=\"ib\" data-a=\"copy\" title=\"Make a copy\">" + V.icon("copy") + "</button><button class=\"ib dng" + (" armed" if armed == m.id else "") + "\" data-a=\"del\" title=\"Delete\">" + ("<em>Delete?</em>" if armed == m.id else V.icon("trash")) + "</button></div></div>"
+            list.innerHTML = vids.map(map_m).join("")
         def rename(row, id):
             nameEl = row.querySelector("[data-name]")
             cur = nameEl.textContent
@@ -277,7 +343,9 @@ def fn_ln92():
                     e.stopPropagation()
                     fin(False)
             inp.addEventListener("keydown", on_keydown)
-            inp.addEventListener("blur", lambda: fin(True))
+            def on_blur():
+                return fin(True)
+            inp.addEventListener("blur", on_blur)
         async def on_click(e):
             b = e.target.closest("button")
             if not b:
@@ -290,11 +358,13 @@ def fn_ln92():
                     close()
                 elif b.parentElement and b.parentElement.id == "hubsort":
                     sort = b.dataset.s
-                    back.querySelectorAll("#hubsort button").forEach(lambda x: x.classList.toggle("on", x == b))
+                    def each_x(x):
+                        return x.classList.toggle("on", x == b)
+                    back.querySelectorAll("#hubsort button").forEach(each_x)
                     draw()
                 elif b.id == "hsave":
                     b.disabled = True
-                    const m = await H.save(False)
+                    m = await H.save(False)
                     toastMsg("Saved \"" + m.name + "\"")
                     b.disabled = False
                     await draw()
@@ -328,10 +398,10 @@ def fn_ln92():
                     else:
                         armed = id
                         clearTimeout(armT)
-                        def later_2():
+                        def later_4():
                             armed = None
                             draw()
-                        armT = setTimeout(later_2, 3000)
+                        armT = setTimeout(later_4, 3000)
                         draw()
             except Exception as x:
                 toastMsg("That did not work: " + (x and x.message or x))
@@ -346,8 +416,8 @@ def fn_ln92():
     window.VidaHub = H
     btn = $("hub")
     if btn:
-        def fn_6():
+        def onclick_2():
             A.pause()
             show()
-        btn.onclick = fn_6
+        btn.onclick = onclick_2
 fn_ln92()

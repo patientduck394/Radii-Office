@@ -1,8 +1,7 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Shape Kit (Unlicense / CC0): a big box of ready-made shapes in categories. It is the "Shape Kit" button in the first group of the left toolbar;
 # click a shape to put it on the page (hold Shift to keep the box open and add several). Every shape here is drawn from scratch as a path
 # and is added to PL.SHAPES, so it resizes, takes fills, strokes, effects and gradients, and turns into an editable path with the Node editor.
-use strict
 PL = (window.PL := window.PL or {})
 SH = PL.SHAPES
 if not SH:
@@ -52,12 +51,12 @@ def stretch(d, w, h, z):
         if z == "fit":
             var ox = (w - 100 * s) / 2
             var oy = (h - 100 * s) / 2
-            def fn_v_4(v):
+            def mx_2(v):
                 return ox + v * s
-            mx = fn_v_4
-            def fn_v_5(v):
+            mx = mx_2
+            def my_2(v):
                 return oy + v * s
-            my = fn_v_5
+            my = my_2
         else:
             mx = axisMap(z[0] or [], w, s)
             my = axisMap(z[1] or [], h, s)
@@ -353,6 +352,6 @@ def open(anchor):
         document.addEventListener("keydown", onKey, True)
         inp.focus()
     setTimeout(later_2, 0)
-def fn_a(a):
+def toggle_2(a):
     close() if box else open(a)
-window.PallyShapeKit = {"open": open, "close": close, "toggle": fn_a}
+window.PallyShapeKit = {"open": open, "close": close, "toggle": toggle_2}

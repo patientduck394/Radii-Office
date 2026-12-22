@@ -35,7 +35,7 @@ function numOrNull(v) {
   return isNaN(n) ? null : n;
 }
 export function getRangeValues(data, startRef, endRef) {
-  let s, e, vals;
+  let s, e, vals, raw, n;
   s = parseCellRef(startRef);
   e = parseCellRef(endRef);
   if ((!s) || (!e)) {
@@ -44,11 +44,11 @@ export function getRangeValues(data, startRef, endRef) {
   vals = [];
   for (let r = Math.min(s.row, e.row); r <= Math.max(s.row, e.row); r += 1) {
     for (let c = Math.min(s.col, e.col); c <= Math.max(s.col, e.col); c += 1) {
-      const raw = (data[cellId(c, r)] === undefined) ? "0" : data[cellId(c, r)];
+      raw = (data[cellId(c, r)] === undefined) ? "0" : data[cellId(c, r)];
       if (String(raw).startsWith("=")) {
         continue;
       }
-      const n = numOrNull(raw);
+      n = numOrNull(raw);
       if (n !== null) {
         vals.push(n);
       }
@@ -78,19 +78,19 @@ class ArithParser {
     return (this.pos === this.text.length) ? n : null;
   }
   parseExpr() {
-    let l;
+    let l, c, r;
     l = this.parseTerm();
     if (!l) {
       return null;
     }
     for (; ; ) {
       this.skipWs();
-      const c = this.text[this.pos];
+      c = this.text[this.pos];
       if ((c !== "+") && (c !== "-")) {
         return l;
       }
       this.pos += 1;
-      const r = this.parseTerm();
+      r = this.parseTerm();
       if (!r) {
         return null;
       }
@@ -98,19 +98,19 @@ class ArithParser {
     }
   }
   parseTerm() {
-    let l;
+    let l, c, r;
     l = this.parseFactor();
     if (!l) {
       return null;
     }
     for (; ; ) {
       this.skipWs();
-      const c = this.text[this.pos];
+      c = this.text[this.pos];
       if ((c !== "*") && (c !== "/")) {
         return l;
       }
       this.pos += 1;
-      const r = this.parseFactor();
+      r = this.parseFactor();
       if (!r) {
         return null;
       }
@@ -118,7 +118,7 @@ class ArithParser {
     }
   }
   parseFactor() {
-    let c, num, word;
+    let c, n, v, num, word, name, j, start, end, ref;
     this.skipWs();
     if (this.pos >= this.text.length) {
       return null;
@@ -126,7 +126,7 @@ class ArithParser {
     c = this.text[this.pos];
     if (c === "(") {
       this.pos += 1;
-      const n = this.parseExpr();
+      n = this.parseExpr();
       if (!n) {
         return null;
       }
@@ -139,7 +139,7 @@ class ArithParser {
     }
     if (c === "-") {
       this.pos += 1;
-      const v = this.parseFactor();
+      v = this.parseFactor();
       return v ? {kind: "neg", v: v} : null;
     }
     num = /^[0-9]+(\.[0-9]+)?/.exec(this.text.slice(this.pos));
@@ -149,8 +149,8 @@ class ArithParser {
     }
     word = /^[A-Za-z]+/.exec(this.text.slice(this.pos));
     if (word) {
-      const name = word[0].toUpperCase();
-      let j = this.pos + word[0].length;
+      name = word[0].toUpperCase();
+      j = this.pos + word[0].length;
       while ((j < this.text.length) && /\s/.test(this.text[j])) {
         j += 1;
       }
@@ -159,7 +159,7 @@ class ArithParser {
           return null;
         }
         this.pos = j + 1;
-        const start = this.parseRef();
+        start = this.parseRef();
         if (!start) {
           return null;
         }
@@ -168,7 +168,7 @@ class ArithParser {
           return null;
         }
         this.pos += 1;
-        const end = this.parseRef();
+        end = this.parseRef();
         if (!end) {
           return null;
         }
@@ -180,7 +180,7 @@ class ArithParser {
         this.refs.push(...rangeCells(start, end));
         return {kind: "call", fn: name, start: start, end: end};
       }
-      const ref = /^([A-Za-z]+\d+)/.exec(this.text.slice(this.pos));
+      ref = /^([A-Za-z]+\d+)/.exec(this.text.slice(this.pos));
       if (ref && parseCellRef(ref[1])) {
         this.pos += ref[1].length;
         this.refs.push(ref[1].toUpperCase());
@@ -242,6 +242,7 @@ function refValue(cell, data) {
   return isNaN(n) ? 0 : n;
 }
 function evalNode(node, data) {
+  let vals;
   switch (node.kind) {
     case "num":
       return node.value;
@@ -259,9 +260,12 @@ function evalNode(node, data) {
       return evalNode(node.l, data) / evalNode(node.r, data);
     case "call":
       {
-        const vals = getRangeValues(data, node.start, node.end);
+        vals = getRangeValues(data, node.start, node.end);
         if (node.fn === "SUM") {
-          return vals.reduce((a, b) => (a + b), 0);
+          function reduce_a(a, b) {
+            return a + b;
+          }
+          return vals.reduce(reduce_a, 0);
         }
         if (node.fn === "COUNT") {
           return vals.length;
@@ -272,7 +276,10 @@ function evalNode(node, data) {
         if (node.fn === "MAX") {
           return (vals.length === 0) ? 0 : Math.max(...vals);
         }
-        return (vals.length === 0) ? 0 : (vals.reduce((a, b) => (a + b), 0) / vals.length);
+        function reduce_a_2(a, b) {
+          return a + b;
+        }
+        return (vals.length === 0) ? 0 : (vals.reduce(reduce_a_2, 0) / vals.length);
       }
   }
 }
@@ -299,7 +306,7 @@ export function formulaDeps(formula) {
   return parsed ? parsed.refs : [];
 }
 export function evaluateSheet(data) {
-  let result, pending, maxIters;
+  let result, pending, maxIters, progressed, view;
   result = {};
   pending = {};
   for (let k of Object.keys((data || {}))) {
@@ -314,12 +321,15 @@ export function evaluateSheet(data) {
     if (Object.keys(pending).length === 0) {
       break;
     }
-    let progressed = false;
+    progressed = false;
     for (let k of Object.keys(pending)) {
-      if (formulaDeps(pending[k]).some((d) => (pending[d] !== undefined))) {
+      function any_d(d) {
+        return pending[d] !== undefined;
+      }
+      if (formulaDeps(pending[k]).some(any_d)) {
         continue;
       }
-      const view = {};
+      view = {};
       for (let rk of Object.keys(result)) {
         view[rk] = String(result[rk]);
       }
@@ -341,6 +351,9 @@ export function columnStats(values) {
   if ((!values) || (values.length === 0)) {
     return {count: 0, sum: 0, mean: 0, min: 0, max: 0};
   }
-  sum = values.reduce((a, b) => (a + b), 0);
+  function reduce_a_3(a, b) {
+    return a + b;
+  }
+  sum = values.reduce(reduce_a_3, 0);
   return {count: values.length, sum: sum, mean: (sum / values.length), min: Math.min(...values), max: Math.max(...values)};
 }

@@ -7,11 +7,11 @@
   cache = new Map();
   pending = new Map();
   subs = [];
-  function fn_fn(fn) {
+  function on_ready(fn) {
     subs.push(fn);
   }
-  KT.onReady = fn_fn;
-  function fn_2() {
+  KT.onReady = on_ready;
+  function ready_2() {
     if (window.Keydown && window.Keydown.render) {
       return Promise.resolve();
     }
@@ -20,7 +20,7 @@
         let s;
         s = document.createElement("script");
         s.src = KT.ENGINE;
-        function fn_3() {
+        function onload_2() {
           try {
             if (window.Keydown.injectStyles) {
               window.Keydown.injectStyles();
@@ -32,20 +32,20 @@
           }
           ok();
         }
-        s.onload = fn_3;
-        function fn_4() {
+        s.onload = onload_2;
+        function onerror_2() {
           loading = null;
-          no(new Error("Keydown could not be loaded"));
+          no(Error("Keydown could not be loaded"));
         }
-        s.onerror = fn_4;
+        s.onerror = onerror_2;
         document.head.appendChild(s);
       }
       loading = new Promise(fn_ok);
     }
     return loading;
   }
-  KT.ready = fn_2;
-  function fn_text(text) {
+  KT.ready = ready_2;
+  function html_2(text) {
     try {
       return window.Keydown.render(String(((text == null) ? "" : text)));
     } catch (__e2) {
@@ -58,7 +58,7 @@
       }
     }
   }
-  KT.html = fn_text;
+  KT.html = html_2;
   function styleOf(o) {
     let col;
     col = (((typeof o.color) === "object") && o.color) ? o.color.c1 : o.color;
@@ -69,11 +69,11 @@
     s = document.getElementById("keydown-js-styles");
     return s ? s.textContent : "";
   }
-  function fn_text_2(text, o) {
+  function key_2(text, o) {
     return JSON.stringify([text, (o.w || 0), o.size, (((typeof o.color) === "object") ? (o.color && o.color.c1) : o.color), o.font, (!(!o.bold)), (!(!o.italic)), o.align, (o.lh || 1.2)]);
   }
-  KT.key = fn_text_2;
-  function fn_text_3(text, o) {
+  KT.key = key_2;
+  function raster_2(text, o) {
     let key, p;
     key = KT.key(text, o);
     if (cache.has(key)) {
@@ -97,7 +97,7 @@
       function fn_ok_2(ok, no) {
         let img;
         img = new Image();
-        function fn_5() {
+        function onload_3() {
           let c, r;
           c = document.createElement("canvas");
           c.width = Math.ceil((w * sc));
@@ -110,11 +110,11 @@
           }
           ok(r);
         }
-        img.onload = fn_5;
-        function fn_6() {
-          no(new Error("Keydown text could not be drawn"));
+        img.onload = onload_3;
+        function onerror_3() {
+          no(Error("Keydown text could not be drawn"));
         }
-        img.onerror = fn_6;
+        img.onerror = onerror_3;
         img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
       }
       return new Promise(fn_ok_2);
@@ -126,8 +126,8 @@
     pending.set(key, p);
     return p;
   }
-  KT.raster = fn_text_3;
-  function fn_text_4(text, o) {
+  KT.raster = raster_2;
+  function cached_2(text, o) {
     let key, r;
     key = KT.key(text, o);
     r = cache.get(key);
@@ -156,5 +156,5 @@
     }
     return null;
   }
-  KT.cached = fn_text_4;
+  KT.cached = cached_2;
 })();

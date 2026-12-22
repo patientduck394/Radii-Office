@@ -5,41 +5,51 @@
   OH = window.OH;
   P = OH.phos = {status: "unknown", me: null, accounts: [], servers: [], themes: [], theme: "", unread: 0, mentions: 0, error: ""};
   async function api(path, opt) {
-    let r, j;
+    let r, j, e;
     r = await fetch((OH.PHOSPHOR + path), Object.assign({credentials: "include"}, (opt || {})));
-    j = await r.json().catch(() => ({}));
+    function on_error() {
+      return {};
+    }
+    j = await r.json().catch(on_error);
     if (!r.ok) {
-      const e = new Error((j.error || ("Phosphor said " + r.status)));
+      e = Error((j.error || ("Phosphor said " + r.status)));
       e.status = r.status;
       throw e;
     }
     return j;
   }
   P.api = api;
-  async function fn() {
+  async function poll_2() {
+    let b, un, me, r, muted, grew, prevU, prevM, l;
     try {
-      const b = await api("/api/bootstrap");
+      b = await api("/api/bootstrap");
       P.me = b.me;
-      P.servers = ((b.servers || [])).map((s) => ({id: s.id, name: s.name}));
+      function map_s(s) {
+        return {id: s.id, name: s.name};
+      }
+      P.servers = ((b.servers || [])).map(map_s);
       P.settings = b.settings || {};
-      let un = 0;
-      let me = 0;
+      un = 0;
+      me = 0;
       for (let k in b.reads || {}) {
-        const r = b.reads[k];
+        r = b.reads[k];
         un += r.unread || 0;
         me += r.mentions || 0;
       }
-      const muted = new Set(((b.muted || [])).map(String));
+      muted = new Set(((b.muted || [])).map(String));
       void muted;
-      const grew = (un > P.unread) || (me > P.mentions);
-      const prevU = P.unread;
-      const prevM = P.mentions;
+      grew = (un > P.unread) || (me > P.mentions);
+      prevU = P.unread;
+      prevM = P.mentions;
       P.unread = un;
       P.mentions = me;
       P.status = "in";
       try {
-        const l = JSON.parse((P.settings.themes || "[]"));
-        P.themes = Array.isArray(l) ? l.filter((t) => ((t && Array.isArray(t.c)) && (t.c.length >= 4))) : [];
+        l = JSON.parse((P.settings.themes || "[]"));
+        function keep_t(t) {
+          return (t && Array.isArray(t.c)) && (t.c.length >= 4);
+        }
+        P.themes = Array.isArray(l) ? l.filter(keep_t) : [];
       } catch (__e1) {
         {
           const e = __e1;
@@ -66,10 +76,11 @@
       }
     }
   }
-  P.poll = fn;
-  async function fn_2() {
+  P.poll = poll_2;
+  async function load_accounts() {
+    let a;
     try {
-      const a = await api("/api/accounts");
+      a = await api("/api/accounts");
       P.accounts = a.accounts || [];
       P.current = a.current;
     } catch (__e3) {
@@ -80,14 +91,14 @@
     }
     OH.emit("phosphor");
   }
-  P.loadAccounts = fn_2;
-  async function fn_id(id) {
+  P.loadAccounts = load_accounts;
+  async function switch_to(id) {
     await api("/api/accounts/switch", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: id})});
     await P.poll();
     await P.loadAccounts();
   }
-  P.switchTo = fn_id;
-  function fn_3() {
+  P.switchTo = switch_to;
+  function start_2() {
     P.poll();
     function every() {
       if (!document.hidden) {
@@ -100,12 +111,12 @@
     function open() {
       try {
         ws = new WebSocket("wss://phosphor.radii-office.com/ws");
-        function fn_4() {
+        function onmessage_2() {
           clearTimeout(t);
           t = setTimeout(P.poll, 600);
         }
-        ws.onmessage = fn_4;
-        function fn_5() {
+        ws.onmessage = onmessage_2;
+        function onclose_2() {
           function later() {
             if ((P.status === "in") && OH.isHub) {
               open();
@@ -113,7 +124,7 @@
           }
           setTimeout(later, 8000);
         }
-        ws.onclose = fn_5;
+        ws.onclose = onclose_2;
       } catch (__e4) {
         {
           const e = __e4;
@@ -127,5 +138,5 @@
     }
     OH.on("phosphor", on_fn);
   }
-  P.start = fn_3;
+  P.start = start_2;
 })();

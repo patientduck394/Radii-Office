@@ -18,7 +18,7 @@
   mouse = {x: (-1000), y: (-1000)};
   waves = [];
   last = 0;
-  function fn_m(m) {
+  function mode_2(m) {
     if (m === "orange") {
       target.r = 249;
       target.g = 115;
@@ -31,10 +31,10 @@
       driftT = 1;
     }
   }
-  function fn_x(x, y) {
+  function pulse_2(x, y) {
     waves.push({x: ((x == null) ? (W / 2) : x), y: ((y == null) ? (H / 2) : y), r: 10, a: 1});
   }
-  API = window.VidaBg = {paused: false, mode: fn_m, pulse: fn_x};
+  API = window.VidaBg = {paused: false, mode: mode_2, pulse: pulse_2};
   function size() {
     W = innerWidth;
     H = innerHeight;
@@ -52,7 +52,7 @@
   }
   addEventListener("mousemove", on_mousemove);
   function frame(now) {
-    let sp, cols, rows, sy, sx, R, G, B;
+    let sp, cols, rows, sy, sx, R, G, B, x, y, push, dx, dy, d, band, imp, mx, my, md, er, ea, f, pulse;
     requestAnimationFrame(frame);
     if ((API.paused || document.hidden) || ((now - last) < 33)) {
       return;
@@ -80,36 +80,36 @@
     R = Math.round(col.r);
     G = Math.round(col.g);
     B = Math.round(col.b);
-    for (let i = -1; i < cols; i += 1) {
-      for (let j = -1; j < rows; j += 1) {
-        let x = ((i * sp) + sx) + (Math.sin(((t + (j * 0.35)) + (i * 0.15))) * 4.5);
-        let y = ((j * sp) + sy) + (Math.cos(((t + (i * 0.35)) + (j * 0.15))) * 4.5);
-        let push = 0;
+    for (let i = (-1); i < cols; i += 1) {
+      for (let j = (-1); j < rows; j += 1) {
+        x = ((i * sp) + sx) + (Math.sin(((t + (j * 0.35)) + (i * 0.15))) * 4.5);
+        y = ((j * sp) + sy) + (Math.cos(((t + (i * 0.35)) + (j * 0.15))) * 4.5);
+        push = 0;
         for (let w of waves) {
-          const dx = x - w.x;
-          const dy = y - w.y;
-          const d = Math.hypot(dx, dy);
-          const band = Math.abs((d - w.r));
+          dx = x - w.x;
+          dy = y - w.y;
+          d = Math.hypot(dx, dy);
+          band = Math.abs((d - w.r));
           if ((band < 60) && (d > 1)) {
-            const imp = (((1 - (band / 60))) * w.a) * 12;
+            imp = (((1 - (band / 60))) * w.a) * 12;
             x += (dx / d) * imp;
             y += (dy / d) * imp;
             push = Math.max(push, (((1 - (band / 60))) * w.a));
           }
         }
-        const mx = x - mouse.x;
-        const my = y - mouse.y;
-        const md = Math.hypot(mx, my);
-        let er = push * 3.2;
-        let ea = push * 0.45;
+        mx = x - mouse.x;
+        my = y - mouse.y;
+        md = Math.hypot(mx, my);
+        er = push * 3.2;
+        ea = push * 0.45;
         if (md < 130) {
-          const f = 1 - (md / 130);
+          f = 1 - (md / 130);
           x += ((mx / ((md || 1))) * f) * 10;
           y += ((my / ((md || 1))) * f) * 10;
           er += f * 2.5;
           ea += f * 0.35;
         }
-        const pulse = ((Math.sin((((t * 1.4) + (i * 0.5)) + (j * 0.5))) + 1)) * 0.5;
+        pulse = ((Math.sin((((t * 1.4) + (i * 0.5)) + (j * 0.5))) + 1)) * 0.5;
         c.beginPath();
         c.arc(x, y, ((1.5 + (pulse * 1.0)) + er), 0, 6.2832);
         c.fillStyle = ((((((("rgba(" + R) + ",") + G) + ",") + B) + ",") + Math.min(0.9, ((0.13 + (pulse * 0.14)) + ea))) + ")";

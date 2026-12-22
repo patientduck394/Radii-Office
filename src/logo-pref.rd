@@ -1,8 +1,7 @@
-# radix: js wrap
+# radix: js strict wrap
 # Radii Office logo choice (Unlicense / CC0): the new bubbly logo, or the classic one.
 # The choice is remembered for the whole browser: a cookie on .radii-office.com (so every Radii Office site and subdomain sees it) plus localStorage as a backup.
 # It swaps the wordmark in the page header, the little R in the docs, and the browser tab icon, and adds a small "Logo" switch at the bottom of the page.
-use strict
 KEY = "radii_logo"
 SWAP = [[regex(r"\/logo-radii\.png", ""), "/logo-radii.svg"], [regex(r"\/logo-office\.png", ""), "/logo-office.svg"], [regex(r"\/logo-letter\.png", ""), "/logo-radii-letter.svg"], [regex(r"\/favicon\.png", ""), "/favicon-classic.png"]]
 shared = regex(r"(^|\.)radii-office\.com$", "").test(location.hostname)
@@ -77,10 +76,10 @@ def ui():
     else:
         box.classList.add("floating")
         document.body.appendChild(box)
-def fn_v(v):
+def set_2(v):
     save("classic" if v == "classic" else "new")
     apply()
-RadiiLogo = (window.RadiiLogo := {"get": get, "set": fn_v})
+RadiiLogo = (window.RadiiLogo := {"get": get, "set": set_2})
 def fn():
     if queued:
         return
@@ -91,7 +90,7 @@ def fn():
         apply()
     setTimeout(later, 60)
 queued = False
-mo = new MutationObserver(fn)
+mo = MutationObserver(fn)
 def start():
     ui()
     apply()

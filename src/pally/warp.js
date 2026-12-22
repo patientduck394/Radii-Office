@@ -9,7 +9,7 @@
   function cr(t, a, b, c, d) {
     return 0.5 * (((((2 * b) + ((((-a) + c)) * t)) + (((((((2 * a) - (5 * b)) + (4 * c)) - d)) * t) * t)) + ((((((((-a) + (3 * b)) - (3 * c)) + d)) * t) * t) * t)));
   }
-  function fn_e(e) {
+  function warp_on(e) {
     let w;
     w = e && e.warp;
     if (((((!w) || (w.on === false)) || (!w.p)) || (!w.n)) || (w.n < 2)) {
@@ -25,8 +25,8 @@
     }
     return false;
   }
-  PL.warpOn = fn_e;
-  function fn_w(w, u, v) {
+  PL.warpOn = warp_on;
+  function warp_field(w, u, v) {
     let n, p, gx, gy, i, j, fx, fy, out;
     n = w.n;
     p = w.p;
@@ -53,8 +53,8 @@
     }
     return out;
   }
-  PL.warpField = fn_w;
-  function fn_e_2(e) {
+  PL.warpField = warp_field;
+  function warp_pad(e) {
     let m, S, w;
     if (!PL.warpOn(e)) {
       return 0;
@@ -74,7 +74,7 @@
     }
     return Math.ceil(m) + 4;
   }
-  PL.warpPad = fn_e_2;
+  PL.warpPad = warp_pad;
   function tri(ctx, img, W, H, s0, s1, s2, d0, d1, d2) {
     let D, a, c, b, d, e, f, cx, cy, o0, o1, o2, x0, y0, x1, y1;
     D = (((s1[0] - s0[0])) * ((s2[1] - s0[1]))) - (((s2[0] - s0[0])) * ((s1[1] - s0[1])));
@@ -117,7 +117,7 @@
     ctx.drawImage(img, 0, 0);
     ctx.restore();
   }
-  function fn_b(B, e, q, p) {
+  function warp_apply(B, e, q, p) {
     let w, W, H, out, c, ex, ey, ew, eh, pu, pv, N, us, vs, S, D;
     w = e.warp;
     W = B.width;
@@ -173,7 +173,7 @@
     }
     return out;
   }
-  PL.warpApply = fn_b;
+  PL.warpApply = warp_apply;
   PL.WARPS = [["arc", "Arc"], ["arcup", "Arc (top edge)"], ["arclow", "Arc (bottom edge)"], ["bulge", "Bulge"], ["squeeze", "Squeeze"], ["wave", "Wave"], ["flag", "Flag"], ["fish", "Fisheye"], ["twist", "Twist"], ["keystone", "Perspective (top to bottom)"], ["keyside", "Perspective (side to side)"], ["skew", "Skew"]];
   function pre(kind, a, u, v, asp) {
     let s, r2;
@@ -218,7 +218,7 @@
     }
     return [0, 0];
   }
-  function fn_kind(kind, a, n, asp) {
+  function warp_preset(kind, a, n, asp) {
     let p;
     p = [];
     for (var j = 0; j < n; j += 1) {
@@ -229,8 +229,8 @@
     }
     return p;
   }
-  PL.warpPreset = fn_kind;
-  function fn_w_2(w, n) {
+  PL.warpPreset = warp_preset;
+  function warp_resample(w, n) {
     let p;
     p = [];
     for (var j = 0; j < n; j += 1) {
@@ -241,5 +241,5 @@
     }
     return {n: n, p: p, on: (w.on !== false)};
   }
-  PL.warpResample = fn_w_2;
+  PL.warpResample = warp_resample;
 })();

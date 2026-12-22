@@ -28,7 +28,7 @@
     }
     return ("rgb(" + x.map(map_v_2).join(",")) + ")";
   }
-  function fn_id(id) {
+  function get_2(id) {
     for (var i = 0; i < T.list.length; i += 1) {
       if (T.list[i].id === id) {
         return T.list[i];
@@ -36,8 +36,8 @@
     }
     return T.list[0];
   }
-  T.get = fn_id;
-  function fn() {
+  T.get = get_2;
+  function current_2() {
     let id;
     id = "";
     try {
@@ -49,8 +49,8 @@
     }
     return T.get(id);
   }
-  T.current = fn;
-  function fn_t(t) {
+  T.current = current_2;
+  function apply_2(t) {
     let desk, paper, ink, hi, night, root, v, m;
     desk = t.c[0];
     paper = t.c[1];
@@ -70,8 +70,8 @@
       m.setAttribute("content", desk);
     }
   }
-  T.apply = fn_t;
-  function fn_id_2(id) {
+  T.apply = apply_2;
+  function set_2(id) {
     try {
       localStorage.setItem("ikd-theme", id);
     } catch (__e2) {
@@ -81,6 +81,6 @@
     }
     T.apply(T.get(id));
   }
-  T.set = fn_id_2;
+  T.set = set_2;
   T.apply(T.current());
 })();

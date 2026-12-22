@@ -105,7 +105,7 @@
         }
         function then_d(d) {
           if (!r.ok) {
-            var e = new Error((d.error || "Overshare cannot be reached"));
+            var e = Error((d.error || "Overshare cannot be reached"));
             e.status = r.status;
             throw e;
           }
@@ -149,14 +149,14 @@
       }
       return post({rev: rev, hb: hb}).then(then_d_2).catch(on_error_2);
     }
-    function fn() {
+    function first_2() {
       function fn_r(r) {
         function on_error_3() {
           return {};
         }
         function fn_d(d) {
           if (!r.ok) {
-            throw new Error((d.error || "That shared file was not found, or its link is turned off"));
+            throw Error((d.error || "That shared file was not found, or its link is turned off"));
           }
           fileName = d.file.name;
           this.name = fileName;
@@ -177,7 +177,7 @@
       }
       return fetch(((API + "/api/files/") + slug), {headers: {"x-overshare-key": key}}).then((fn_r).bind(this));
     }
-    function fn_2() {
+    function get_file() {
       function then_2() {
         if (bump === "go") {
           counter += 1;
@@ -185,21 +185,21 @@
         } else if (bump === "wait1") {
           bump = "go";
         }
-        function fn_3() {
+        function text_2() {
           return Promise.resolve(text);
         }
-        return {lastModified: counter, size: text.length, name: fileName, text: fn_3};
+        return {lastModified: counter, size: text.length, name: fileName, text: text_2};
       }
       return refresh().then(then_2);
     }
-    function fn_4() {
+    function create_writable() {
       let buf;
       buf = "";
-      function fn_t(t) {
+      function write_2(t) {
         buf = norm((((typeof t) === "string") ? t : ((t && t.data) || t)));
         return Promise.resolve();
       }
-      function fn_5() {
+      function close_2() {
         if (state.role === "view") {
           return Promise.resolve();
         }
@@ -222,9 +222,9 @@
         }
         return post({rev: rev, text: buf, hb: ((Date.now() - hbAt) > 10000)}).then(then_d_3);
       }
-      return Promise.resolve({write: fn_t, close: fn_5});
+      return Promise.resolve({write: write_2, close: close_2});
     }
-    return {name: fileName, first: fn, getFile: fn_2, createWritable: fn_4};
+    return {name: fileName, first: first_2, getFile: get_file, createWritable: create_writable};
   }
   function start() {
     let C, hd;

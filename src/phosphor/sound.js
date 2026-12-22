@@ -104,53 +104,53 @@
   }
   SOUND_ON_SVG = "<svg class=\"btn-icon\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\"><path d=\"M0 0h24v24H0z\" fill=\"none\" /><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M18.778 19.778c4.295-4.296 4.295-11.26 0-15.556m-2.333 12.222c2.42-2.42 2.42-6.468 0-8.888M13.111 22V2C9.222 2 9.384 5.773 6.333 7.006C4.713 7.66 2 7.666 2 7.666v8.667s2.715-.08 4.333.578C9.4 18.157 9.223 22 13.111 22\" /></svg>";
   SOUND_OFF_SVG = "<svg class=\"btn-icon\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\"><path d=\"M0 0h24v24H0z\" fill=\"none\" /><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M13.111 22V2C9.222 2 9.384 5.773 6.333 7.006C4.713 7.66 2 7.666 2 7.666v8.667s2.715-.08 4.333.578C9.4 18.157 9.223 22 13.111 22M17 9.5l2.5 2.5m0 0l2.5 2.5M19.5 12L22 9.5M19.5 12L17 14.5\" /></svg>";
-  function fn_2() {
+  function click_2() {
     blip(700, 0.05, "triangle", 0.12, 0);
   }
-  function fn_3() {
+  function open_2() {
     sweep(500, 750, 0.09, "sine", 0.14, 0);
   }
-  function fn_4() {
+  function close_2() {
     sweep(650, 420, 0.09, "sine", 0.12, 0);
   }
-  function fn_5() {
+  function send_2() {
     blip(520, 0.07, "sine", 0.16, 0);
     blip(780, 0.09, "sine", 0.16, 0.07);
   }
-  function fn_6() {
+  function receive_2() {
     blip(880, 0.07, "triangle", 0.12, 0);
     blip(660, 0.09, "triangle", 0.12, 0.07);
   }
-  function fn_7() {
+  function join_2() {
     blip(523, 0.08, "sine", 0.14, 0);
     blip(659, 0.08, "sine", 0.14, 0.08);
     blip(784, 0.1, "sine", 0.14, 0.16);
   }
-  function fn_8() {
+  function leave_2() {
     sweep(420, 240, 0.14, "sine", 0.12, 0);
   }
-  function fn_9() {
+  function success_2() {
     blip(660, 0.08, "sine", 0.15, 0);
     blip(880, 0.12, "sine", 0.15, 0.08);
   }
-  function fn_10() {
+  function error_2() {
     blip(200, 0.18, "sawtooth", 0.1, 0);
   }
-  function fn_11() {
+  function toggle_2() {
     sweep(500, 800, 0.08, "triangle", 0.12, 0);
   }
-  function fn_12() {
+  function theme_2() {
     sweep(600, 950, 0.12, "sine", 0.13, 0);
   }
-  function fn_13() {
+  function mention_2() {
     blip(988, 0.09, "sine", 0.16, 0);
     blip(1319, 0.12, "sine", 0.16, 0.09);
   }
-  function fn_14() {
+  function connect_2() {
     blip(740, 0.08, "sine", 0.13, 0);
     blip(988, 0.1, "sine", 0.13, 0.08);
   }
-  PRESETS = {click: fn_2, open: fn_3, close: fn_4, send: fn_5, receive: fn_6, join: fn_7, leave: fn_8, success: fn_9, error: fn_10, toggle: fn_11, theme: fn_12, mention: fn_13, connect: fn_14};
+  PRESETS = {click: click_2, open: open_2, close: close_2, send: send_2, receive: receive_2, join: join_2, leave: leave_2, success: success_2, error: error_2, toggle: toggle_2, theme: theme_2, mention: mention_2, connect: connect_2};
   function playUiSound(name) {
     try {
       var fn = PRESETS[String((name || "click"))];
@@ -215,8 +215,8 @@
   window.playAeroClickSound = playAeroClickSound;
   window.playUiSound = playUiSound;
   window.toggleSound = toggleSound;
-  function fn_15() {
+  function is_muted() {
     return muted;
   }
-  window.isMuted = fn_15;
+  window.isMuted = is_muted;
 })();

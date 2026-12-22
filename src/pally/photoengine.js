@@ -5,11 +5,11 @@
   PL = window.PL = window.PL || {};
   PL.PHOTO_DEFAULT = {ex: 0, br: 0, co: 0, hi: 0, sh: 0, wh: 0, bl: 0, lb: 0, lw: 255, lg: 1, temp: 0, tint: 0, vib: 0, sat: 0, hue: 0, fade: 0, clar: 0, shp: 0, nr: 0, vig: 0, vigs: 50, grain: 0, curves: null};
   D = PL.PHOTO_DEFAULT;
-  function fn() {
+  function photo_new() {
     return JSON.parse(JSON.stringify(D));
   }
-  PL.photoNew = fn;
-  function fn_p(p) {
+  PL.photoNew = photo_new;
+  function photo_active(p) {
     if (!p) {
       return false;
     }
@@ -29,7 +29,7 @@
     }
     return false;
   }
-  PL.photoActive = fn_p;
+  PL.photoActive = photo_active;
   function isIdentity(pts) {
     function all_q(q) {
       return Math.abs((q[0] - q[1])) < 0.5;
@@ -40,7 +40,7 @@
     return (v < a) ? a : (((v > b) ? b : v));
   }
   clamp = fn_v;
-  function fn_pts(pts) {
+  function curve_lut(pts) {
     let L, P, n, dx, dy, m, t, seg;
     L = new Float32Array(256);
     var i;
@@ -106,7 +106,7 @@
     }
     return L;
   }
-  PL.curveLut = fn_pts;
+  PL.curveLut = curve_lut;
   function toneLuts(p) {
     let master, cr, cg, cb, R, G, B, lb, lw, gam, ex, brt, co, cf, hi, sh, wh, bk, fade;
     master = PL.curveLut((p.curves && p.curves.m));
@@ -188,16 +188,16 @@
   function seeded(seed) {
     let t;
     t = seed >>> 0;
-    function fn_2() {
+    function fn() {
       let r;
       t += 0x6D2B79F5;
       r = Math.imul((t ^ (t >>> 15)), (1 | t));
       r ^= r + Math.imul((r ^ (r >>> 7)), (61 | r));
       return ((((r ^ (r >>> 14))) >>> 0)) / 4294967296;
     }
-    return fn_2;
+    return fn;
   }
-  function fn_src(src, p, q) {
+  function photo_process(src, p, q) {
     let w, h, out, ox, sx, img, d, n, L, LR, LG, LB, tmp, tint, sat, vib, hueA, rK, bK, gK, rt, bt, cosA, sinA, hm, colorful, clar, shp, nr, vig, grain;
     if (!PL.photoActive(p)) {
       return src;
@@ -361,9 +361,9 @@
     ox.putImageData(img, 0, 0);
     return out;
   }
-  PL.photoProcess = fn_src;
+  PL.photoProcess = photo_process;
   PL.PHOTO_LOOKS = [["Original", {}], ["Vivid", {co: 14, vib: 38, sat: 10, clar: 14}], ["Matte", {fade: 55, co: (-6), sat: (-8), sh: 18}], ["Warm film", {temp: 26, tint: 6, fade: 24, co: 8, grain: 26, vig: 18}], ["Cool cinema", {temp: (-24), co: 18, sh: 12, hi: (-16), vib: 14, vig: 26}], ["B&W punch", {sat: (-100), co: 38, clar: 26, vig: 20}], ["Soft dream", {br: 10, co: (-14), fade: 30, clar: (-18), vib: 18, hi: (-12)}], ["HDR", {hi: (-52), sh: 58, clar: 45, vib: 28, co: 8}], ["Vintage", {temp: 20, sat: (-22), fade: 42, grain: 36, vig: 34, co: (-4)}], ["Dramatic", {co: 34, hi: (-30), sh: (-12), bl: (-26), clar: 34, vig: 40, sat: (-10)}]];
-  function fn_name(name) {
+  function photo_look(name) {
     let f;
     function keep_l(l) {
       return l[0] === name;
@@ -371,8 +371,8 @@
     f = PL.PHOTO_LOOKS.filter(keep_l)[0];
     return Object.assign(PL.photoNew(), (f ? f[1] : {}));
   }
-  PL.photoLook = fn_name;
-  function fn_canvas(canvas) {
+  PL.photoLook = photo_look;
+  function photo_auto(canvas) {
     let w, h, d, hist, cnt, p, lo, hi, acc, mean, mid;
     w = canvas.width;
     h = canvas.height;
@@ -431,5 +431,5 @@
     }
     return p;
   }
-  PL.photoAuto = fn_canvas;
+  PL.photoAuto = photo_auto;
 })();

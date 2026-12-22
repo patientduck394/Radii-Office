@@ -27,7 +27,9 @@ def workspaceData():
 def applyWorkspace(d):
     if not d or not Array.isArray(d.expressions) or not d.expressions.length:
         return False
-    expressions = d.expressions.map(lambda e, i: {"id": e.id if typeof(e.id) == "number" else Date.now() + i, "fn": String(e.fn or ""), "latex": String(e.latex if e.latex != undefined else e.fn or ""), "color": e.color or plotColors[i % plotColors.length], "fillEnabled": not not e.fillEnabled, "fillOpacity": +e.fillOpacity or 0.3, "strokeWidth": +e.strokeWidth or 2, "strokeOpacity": 1 if e.strokeOpacity == undefined else +e.strokeOpacity, "lineStyle": e.lineStyle if ["solid", "dashed", "dotted"].includes(e.lineStyle) else "solid", "slider": {"min": e.slider.min, "max": e.slider.max} if e.slider and typeof(e.slider.min) == "number" else undefined})
+    def map_e(e, i):
+        return {"id": e.id if typeof(e.id) == "number" else Date.now() + i, "fn": String(e.fn or ""), "latex": String(e.latex if e.latex != undefined else e.fn or ""), "color": e.color or plotColors[i % plotColors.length], "fillEnabled": not not e.fillEnabled, "fillOpacity": +e.fillOpacity or 0.3, "strokeWidth": +e.strokeWidth or 2, "strokeOpacity": 1 if e.strokeOpacity == undefined else +e.strokeOpacity, "lineStyle": e.lineStyle if ["solid", "dashed", "dotted"].includes(e.lineStyle) else "solid", "slider": {"min": e.slider.min, "max": e.slider.max} if e.slider and typeof(e.slider.min) == "number" else undefined}
+    expressions = d.expressions.map(map_e)
     gridOn = d.grid != False
     latexEl = document.getElementById("latex-input")
     if latexEl and typeof(d.latex) == "string":
@@ -60,8 +62,12 @@ def switchMode(modeId):
     persist()
     if window.OfficeShell:
         OfficeShell.sync()
-    document.querySelectorAll(".view-panel").forEach(lambda panel: panel.classList.remove("active"))
-    document.querySelectorAll(".nav-btn").forEach(lambda btn: btn.classList.remove("active"))
+    def each_panel(panel):
+        return panel.classList.remove("active")
+    document.querySelectorAll(".view-panel").forEach(each_panel)
+    def each_btn(btn):
+        return btn.classList.remove("active")
+    document.querySelectorAll(".nav-btn").forEach(each_btn)
     selectedPanel = document.getElementById(f"panel-{modeId}")
     if selectedPanel:
         selectedPanel.classList.add("active")
@@ -74,7 +80,9 @@ def switchMode(modeId):
     elif modeId == "latex":
         renderLaTeX()
 def updateExpression(id, value, latex):
-    target = expressions.find(lambda e: e.id == id)
+    def find_e(e):
+        return e.id == id
+    target = expressions.find(find_e)
     if target:
         target.fn = value
         if latex != undefined:
@@ -93,7 +101,9 @@ def addExpressionRow():
 def removeExpressionRow(id):
     if expressions.length <= 1:
         return
-    expressions = expressions.filter(lambda e: e.id != id)
+    def keep_e(e):
+        return e.id != id
+    expressions = expressions.filter(keep_e)
     renderExpressionRows()
     renderGraph()
 # ==========================================
@@ -112,7 +122,7 @@ def splitTopLevel(str):
     depth = 0
     start = 0
     cfor let i = 0; i < str.length; i += 1:
-        const c = str[i]
+        c = str[i]
         if "([{".includes(c):
             depth += 1
         elif ")]}".includes(c):
@@ -121,35 +131,37 @@ def splitTopLevel(str):
             parts.push(str.slice(start, i))
             start = i + 1
     parts.push(str.slice(start))
-    return parts.map(lambda p: p.trim())
+    def map_p(p):
+        return p.trim()
+    return parts.map(map_p)
 def evalNumber(expr, scope):
     if not expr.trim():
-        raise new Error("empty")
+        raise Error("empty")
     value = functionPlot.$eval.builtIn({"fn": normalizeMathNames(expr)}, "fn", {**scope})
     if typeof(value) != "number" or not isFinite(value):
-        raise new Error("not a number")
+        raise Error("not a number")
     return value
 # "[1,2,3]", "[(1,1),(2,1)]" or "{0,1,2}" -> { kind, items, points }
 def evalCollection(rhs, scope):
     isSet = rhs[0] == "{"
     close = "}" if isSet else "]"
     if rhs[rhs.length - 1] != close:
-        raise new Error("Close the set with }" if isSet else "Close the list with ]")
+        raise Error("Close the set with }" if isSet else "Close the list with ]")
     inner = rhs.slice(1, -1).trim()
     def map_part(part):
         point = part.match(regex(r"^\((.*)\)$", ""))
         if point:
-            const xy = splitTopLevel(point[1])
+            xy = splitTopLevel(point[1])
             if xy.length == 2:
                 return [evalNumber(xy[0], scope), evalNumber(xy[1], scope)]
         return evalNumber(part, scope)
     items = (splitTopLevel(inner) if inner else []).map(map_part)
     pointCount = items.filter(Array.isArray).length
     if pointCount and pointCount != items.length:
-        raise new Error("Use all numbers or all points, not both")
+        raise Error("Use all numbers or all points, not both")
     if isSet:
         # Sets keep each element once
-        const seen = new Set()
+        seen = Set()
         def keep_item(item):
             key = JSON.stringify(item)
             if seen.has(key):
@@ -158,7 +170,8 @@ def evalCollection(rhs, scope):
             return True
         items = items.filter(keep_item)
     return {"kind": "set" if isSet else "list", "items": items, "points": pointCount > 0}
-undefinedSymbol = lambda err: ((err and err.message or "").match(regex(r'symbol "([^"]+)" is undefined', "")) or [])[1]
+def undefinedSymbol(err):
+    return ((err and err.message or "").match(regex(r'symbol "([^"]+)" is undefined', "")) or [])[1]
 def explainDefinitionError(err, name, defs, pendingErrors):
     sym = undefinedSymbol(err)
     if not sym:
@@ -167,7 +180,9 @@ def explainDefinitionError(err, name, defs, pendingErrors):
         return f"{name} can't be defined using itself"
     if sym == "x" or sym == "y":
         return f"{name} must be a number, so it can't use {sym}"
-    other = defs.find(lambda d: d.name == sym)
+    def find_d(d):
+        return d.name == sym
+    other = defs.find(find_d)
     if not other:
         return f"{sym} is not defined"
     if regex(r"^[\[{]", "").test(other.rhs):
@@ -188,20 +203,25 @@ def evaluateDefinitions():
         if not def_.rhs:
             return
         # still typing
-        if defs.some(lambda d: d.name == def_.name):
+        def any_d(d):
+            return d.name == def_.name
+        if defs.some(any_d):
             rowInfo[e.id] = {"kind": "error", "msg": f"{def_.name} is already defined above"}
             return
         defs.push({"expr": e, **def_})
     expressions.forEach(each_e)
-    isCollection = lambda d: regex(r"^[\[{]", "").test(d.rhs)
-    pending = defs.filter(lambda d: not isCollection(d))
+    def isCollection(d):
+        return regex(r"^[\[{]", "").test(d.rhs)
+    def keep_d(d):
+        return not isCollection(d)
+    pending = defs.filter(keep_d)
     errors = {}
     progressed = True
     while pending.length and progressed:
         progressed = False
-        def keep_d(d):
+        def keep_d_2(d):
             try:
-                const value = evalNumber(d.rhs, numberVars)
+                value = evalNumber(d.rhs, numberVars)
                 numberVars[d.name] = value
                 rowInfo[d.expr.id] = {"kind": "number", "name": d.name, "value": value, "literal": PLAIN_NUMBER_RE.test(d.rhs)}
                 progressed = True
@@ -209,7 +229,7 @@ def evaluateDefinitions():
             except Exception as err:
                 errors[d.name] = err
                 return True
-        pending = pending.filter(keep_d)
+        pending = pending.filter(keep_d_2)
     def each_d(d):
         rowInfo[d.expr.id] = {"kind": "error", "msg": explainDefinitionError(errors[d.name], d.name, defs, errors)}
     pending.forEach(each_d)
@@ -220,8 +240,10 @@ def evaluateDefinitions():
         except Exception as err:
             rowInfo[d.expr.id] = {"kind": "error", "msg": explainDefinitionError(err, d.name, defs, errors)}
     defs.filter(isCollection).forEach(each_d_2)
-formatNumber = lambda v: String(parseFloat(v.toPrecision(6)))
-formatItem = lambda item: ("(" + String(item.map(formatNumber).join(", ")) + ")") if Array.isArray(item) else formatNumber(item)
+def formatNumber(v):
+    return String(parseFloat(v.toPrecision(6)))
+def formatItem(item):
+    return ("(" + String(item.map(formatNumber).join(", ")) + ")") if Array.isArray(item) else formatNumber(item)
 # Slider range grows to fit the value (e.g. a = 37 -> -100..100)
 def sliderRangeFor(expr, value):
     range = expr.slider or (expr.slider := {"min": -10, "max": 10})
@@ -242,11 +264,13 @@ def updateRowExtras():
         kind = "none" if not info else (("slider" if info.literal else "value") if info.kind == "number" else info.kind)
         el.hidden = kind == "none"
         if kind == "slider" or kind == "value":
-            const range = sliderRangeFor(expr, info.value)
+            range = sliderRangeFor(expr, info.value)
             if el.dataset.kind != kind:
                 el.innerHTML = f"\n                    <div class=\"expr-slider-row\">\n                        <span class=\"expr-slider-bound\" data-bound=\"min\"></span>\n                        <input type=\"range\" class=\"expr-slider\" aria-label=\"{info.name} slider\">\n                        <span class=\"expr-slider-bound\" data-bound=\"max\"></span>\n                    </div>\n                    <div class=\"expr-computed\"></div>"
                 const slider = el.querySelector(".expr-slider")
-                slider.addEventListener("input", lambda: onRowSliderInput(expr.id, slider.value))
+                def on_input():
+                    return onRowSliderInput(expr.id, slider.value)
+                slider.addEventListener("input", on_input)
             const slider = el.querySelector(".expr-slider")
             slider.min = range.min
             slider.max = range.max
@@ -261,11 +285,11 @@ def updateRowExtras():
         elif kind == "collection":
             js(r"""const { coll } = info;""")
             declare coll
-            const count = coll.items.length
-            const what = ("Set · " + String(count) + " element" + String("" if count == 1 else "s")) if coll.kind == "set" else ("List · " + String(count) + " " + String("point" if coll.points else "number") + String("" if count == 1 else "s"))
-            const open = "{" if coll.kind == "set" else "["
-            const close = "}" if coll.kind == "set" else "]"
-            let preview = coll.items.slice(0, 8).map(formatItem).join(", ")
+            count = coll.items.length
+            what = ("Set · " + String(count) + " element" + String("" if count == 1 else "s")) if coll.kind == "set" else ("List · " + String(count) + " " + String("point" if coll.points else "number") + String("" if count == 1 else "s"))
+            open = "{" if coll.kind == "set" else "["
+            close = "}" if coll.kind == "set" else "]"
+            preview = coll.items.slice(0, 8).map(formatItem).join(", ")
             if count > 8:
                 preview += ", …"
             el.innerHTML = f"<span class=\"expr-chip expr-chip-{coll.kind}\"></span><span class=\"expr-chip-preview\"></span>"
@@ -278,10 +302,12 @@ def updateRowExtras():
             el.innerHTML = "<span class=\"expr-error\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l10 18H2z\"/><path d=\"M12 10v5M12 18v.01\"/></svg><span></span></span>"
             el.firstChild.lastChild.textContent = info.msg
             if info.addVar:
-                const btn = document.createElement("button")
+                btn = document.createElement("button")
                 btn.className = "expr-add-slider-btn"
                 btn.textContent = f"+ slider for {info.addVar}"
-                btn.addEventListener("click", lambda: addSliderRow(info.addVar))
+                def on_click():
+                    return addSliderRow(info.addVar)
+                btn.addEventListener("click", on_click)
                 el.appendChild(btn)
         else:
             el.innerHTML = ""
@@ -289,7 +315,9 @@ def updateRowExtras():
     expressions.forEach(each_expr)
 # Dragging a row's slider rewrites that row, e.g. "a=1" -> "a=2.4"
 def onRowSliderInput(id, rawValue):
-    expr = expressions.find(lambda e: e.id == id)
+    def find_e_2(e):
+        return e.id == id
+    expr = expressions.find(find_e_2)
     info = rowInfo[id]
     if not expr or not info or info.kind != "number":
         return
@@ -315,7 +343,9 @@ def addSliderRow(name):
 def openStylePopover(event, id):
     event.stopPropagation()
     activeExprIdForStyle = id
-    targetExpr = expressions.find(lambda e: e.id == id)
+    def find_e_3(e):
+        return e.id == id
+    targetExpr = expressions.find(find_e_3)
     if not targetExpr:
         return
     popover = document.getElementById("expr-style-popover")
@@ -333,7 +363,9 @@ def openStylePopover(event, id):
 def updateActiveExprColor(color):
     if not activeExprIdForStyle:
         return
-    expr = expressions.find(lambda e: e.id == activeExprIdForStyle)
+    def find_e_4(e):
+        return e.id == activeExprIdForStyle
+    expr = expressions.find(find_e_4)
     if expr:
         expr.color = color
         renderExpressionRows()
@@ -346,40 +378,50 @@ def applyPresetColor(color):
 def toggleActiveExprFill(enabled):
     if not activeExprIdForStyle:
         return
-    expr = expressions.find(lambda e: e.id == activeExprIdForStyle)
+    def find_e_5(e):
+        return e.id == activeExprIdForStyle
+    expr = expressions.find(find_e_5)
     if expr:
         expr.fillEnabled = enabled
         renderGraph()
 def updateActiveExprFillOpacity(opacity):
     if not activeExprIdForStyle:
         return
-    expr = expressions.find(lambda e: e.id == activeExprIdForStyle)
+    def find_e_6(e):
+        return e.id == activeExprIdForStyle
+    expr = expressions.find(find_e_6)
     if expr:
         expr.fillOpacity = parseFloat(opacity)
         if expr.fillOpacity > 0 and not expr.fillEnabled:
             expr.fillEnabled = True
-            const fillCheckbox = document.getElementById("popover-fill-enable")
+            fillCheckbox = document.getElementById("popover-fill-enable")
             if fillCheckbox:
                 fillCheckbox.checked = True
         renderGraph()
 def updateActiveExprStrokeWidth(width):
     if not activeExprIdForStyle:
         return
-    expr = expressions.find(lambda e: e.id == activeExprIdForStyle)
+    def find_e_7(e):
+        return e.id == activeExprIdForStyle
+    expr = expressions.find(find_e_7)
     if expr:
         expr.strokeWidth = parseInt(width)
         renderGraph()
 def updateActiveExprStrokeOpacity(opacity):
     if not activeExprIdForStyle:
         return
-    expr = expressions.find(lambda e: e.id == activeExprIdForStyle)
+    def find_e_8(e):
+        return e.id == activeExprIdForStyle
+    expr = expressions.find(find_e_8)
     if expr:
         expr.strokeOpacity = parseFloat(opacity)
         renderGraph()
 def updateActiveExprLineStyle(style):
     if not activeExprIdForStyle:
         return
-    expr = expressions.find(lambda e: e.id == activeExprIdForStyle)
+    def find_e_9(e):
+        return e.id == activeExprIdForStyle
+    expr = expressions.find(find_e_9)
     if expr:
         expr.lineStyle = style
         renderGraph()
@@ -439,10 +481,10 @@ def checkPlottableFn(fn, input="x"):
         def any_v(v):
             out = functionPlot.$eval.builtIn({"fn": fn}, "fn", {[input]: v})
             return typeof(out) == "number" and isFinite(out)
-        const ok = [-2.3, -0.7, 0.5, 1.7, 3.1].some(any_v)
+        ok = [-2.3, -0.7, 0.5, 1.7, 3.1].some(any_v)
         return ok or None
     except Exception as err:
-        const sym = undefinedSymbol(err)
+        sym = undefinedSymbol(err)
         if not sym:
             return None
         if sym == "x" and input == "y":
@@ -459,15 +501,17 @@ def polygonPoints(inner):
     if regex(r"^[a-zA-Z]$", "").test(name):
         const coll = listStore[name]
         if not coll:
-            raise new Error(f"{name} is not defined")
+            raise Error(f"{name} is not defined")
         if not coll.points:
-            raise new Error(f"polygon needs points, like {name} = [(0,0),(1,0),(1,1)]")
-        return coll.items.map(lambda p: [*p])
+            raise Error(f"polygon needs points, like {name} = [(0,0),(1,0),(1,1)]")
+        def map_p_2(p):
+            return [*p]
+        return coll.items.map(map_p_2)
     # polygon((0,0),(1,0),(1,1)) or polygon([(0,0),...])
     body = name if regex(r"^[\[{].*[\]}]$", "").test(name) else f"[{name}]"
     const coll = evalCollection(body, numberVars)
     if not coll.points:
-        raise new Error("polygon needs points, like polygon((0,0),(1,0),(1,1))")
+        raise Error("polygon needs points, like polygon((0,0),(1,0),(1,1))")
     return coll.items
 def renderGraph():
     plotterEl = document.getElementById("plotter")
@@ -484,8 +528,8 @@ def renderGraph():
         src = e.fn.trim()
         flipped = False
         if src.includes("="):
-            const body = functionBody(src)
-            const flippedBody = None if body else flippedFunctionBody(src)
+            body = functionBody(src)
+            flippedBody = None if body else flippedFunctionBody(src)
             if not body and not flippedBody:
                 rowInfo[e.id] = {"kind": "error", "msg": "Try y = …, f(x) = … or x = … to graph this"}
                 return
@@ -494,15 +538,15 @@ def renderGraph():
         polygon = src.match(regex(r"^polygon\s*\((.*)\)$", "i"))
         if polygon:
             try:
-                const points = polygonPoints(polygon[1])
+                points = polygonPoints(polygon[1])
                 if points.length < 2:
-                    raise new Error("polygon needs at least 2 points")
+                    raise Error("polygon needs at least 2 points")
                 rowInfo[e.id] = {"kind": "polygon", "n": points.length}
                 points.push([*points[0]])
                 funcData.push({"points": points, "fnType": "points", "graphType": "polyline", "color": e.color})
                 plottedExprs.push(e)
             except Exception as err:
-                const sym = undefinedSymbol(err)
+                sym = undefinedSymbol(err)
                 rowInfo[e.id] = {"kind": "error", "msg": f"{sym} is not defined" if sym else err.message}
         elif flipped and not regex(r"[\[{]", "").test(src):
             # x = f(y): drawn as the curve (f(t), t), sampled over the visible y range
@@ -593,7 +637,7 @@ def calcKey(e):
         return
 def solveCalc():
     try:
-        const sanitized = calcExpr.replace(regex(r"[^0-9+\-*/().]", "g"), "")
+        sanitized = calcExpr.replace(regex(r"[^0-9+\-*/().]", "g"), "")
         calcExpr = String(Function(f"'use strict'; return ({sanitized})")())
     except Exception as e:
         calcExpr = "Error"
@@ -609,12 +653,12 @@ def on_domcontentloaded_kvi0():
     renderGraph()
     latexInput = document.getElementById("latex-input")
     if latexInput:
-        def on_input():
+        def on_input_2():
             renderLaTeX()
             persist()
             if window.OfficeShell:
                 OfficeShell.sync()
-        latexInput.addEventListener("input", on_input)
+        latexInput.addEventListener("input", on_input_2)
     if window.__deltaMode and window.__deltaMode != "home":
         switchMode(window.__deltaMode)
     resizeT = 0
@@ -641,7 +685,9 @@ def on_domcontentloaded_kvi0():
                 return
             ev.preventDefault()
             id = +row.dataset.id
-            moveExpression(id, expressions.findIndex(lambda e: e.id == id) + (-1 if ev.key == "ArrowUp" else 1))
+            def find_index_e(e):
+                return e.id == id
+            moveExpression(id, expressions.findIndex(find_index_e) + (-1 if ev.key == "ArrowUp" else 1))
             def later_3():
                 if mathFields[id]:
                     mathFields[id].focus()
@@ -666,18 +712,20 @@ def renderExpressionRows():
         row.dataset.id = expr.id
         row.innerHTML = ("\n            <span class=\"expr-grip\" title=\"Drag to reorder (the top function is drawn on top!)\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01\"/></svg></span>\n            <span class=\"expr-color-badge\" style=\"background: " + String(expr.color) + "\" onclick=\"openStylePopover(event, " + String(expr.id) + ")\"></span>\n            <span id=\"mq-input-" + String(expr.id) + "\" class=\"mq-math-field\" style=\"flex: 1; border: none; padding: 4px;\"></span>\n            " + String(f"<button class=\"expr-remove-btn\" title=\"Remove\" onclick=\"removeExpressionRow({expr.id})\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>" if expressions.length > 1 else "") + "\n            <div id=\"expr-extra-" + String(expr.id) + "\" class=\"expr-extra\" hidden></div>\n        ")
         listEl.appendChild(row)
-        row.querySelector(".expr-grip").addEventListener("pointerdown", lambda ev: startRowDrag(ev, row))
+        def on_pointerdown(ev):
+            return startRowDrag(ev, row)
+        row.querySelector(".expr-grip").addEventListener("pointerdown", on_pointerdown)
         mathFieldEl = document.getElementById(f"mq-input-{expr.id}")
         mathField = MQ.MathField(mathFieldEl, {"autoCommands": "pi sqrt", "autoOperatorNames": MQ_FN_NAMES})
         mathField.latex(expr.latex if expr.latex != undefined else expr.fn)
         mathFields[expr.id] = mathField
         # Attach the edit handler after filling the field so loading it doesn't count as an edit
-        def fn_mf(mf):
+        def edit_2(mf):
             if suppressMathEdit:
                 return
             rawLatex = mf.latex()
             updateExpression(expr.id, convertLatexToMath(rawLatex), rawLatex)
-        mathField.config({"handlers": {"edit": fn_mf}})
+        mathField.config({"handlers": {"edit": edit_2}})
     expressions.forEach(each_expr_3)
 # LaTeX command -> function name the plotter knows
 LATEX_FN_MAP = {"sin": "sin", "cos": "cos", "tan": "tan", "arcsin": "asin", "arccos": "acos", "arctan": "atan", "sinh": "sinh", "cosh": "cosh", "tanh": "tanh", "ln": "log", "log": "log10", "exp": "exp", "abs": "abs", "floor": "floor", "ceil": "ceil", "sign": "sign", "min": "min", "max": "max"}
@@ -695,11 +743,11 @@ def convertLatexToMath(latex):
         skipSpaces()
         if src[i] == "{":
             i += 1
-            const out = parse("}")
+            out = parse("}")
             i += 1
             return out
         if src[i] == "\\":
-            const m = regex(r"^\\([a-zA-Z]+|.)", "").exec(src.slice(i))
+            m = regex(r"^\\([a-zA-Z]+|.)", "").exec(src.slice(i))
             i += m[0].length
             return command(m[1])
         return src[(i++)] or ""
@@ -726,21 +774,21 @@ def convertLatexToMath(latex):
         return out
     def command(name):
         if name == "frac" or name == "dfrac" or name == "tfrac":
-            const num = readGroup()
-            const den = readGroup()
+            num = readGroup()
+            den = readGroup()
             return f"(({num})/({den}))"
         if name == "sqrt":
-            let index = None
+            index = None
             if src[i] == "[":
                 i += 1
                 index = parse("]")
                 i += 1
-            const radicand = readGroup()
+            radicand = readGroup()
             return f"nthRoot({radicand},{index})" if index else f"sqrt({radicand})"
         if name == "left":
             if src[i] == "|":
                 i += 1
-                const out = parse("|")
+                out = parse("|")
                 i += 1
                 return f"abs({out})"
             if src.startsWith("\\{", i):
@@ -755,13 +803,13 @@ def convertLatexToMath(latex):
             return ""
         if LATEX_FN_MAP[name] or LATEX_RECIP_MAP[name]:
             # "\sin^2 x" means (sin(x))^2
-            let power = None
+            power = None
             skipSpaces()
             if src[i] == "^":
                 i += 1
                 power = readGroup()
-            const arg = readFnArg()
-            const call = f"(1/{LATEX_RECIP_MAP[name]}({arg}))" if LATEX_RECIP_MAP[name] else f"{LATEX_FN_MAP[name]}({arg})"
+            arg = readFnArg()
+            call = f"(1/{LATEX_RECIP_MAP[name]}({arg}))" if LATEX_RECIP_MAP[name] else f"{LATEX_FN_MAP[name]}({arg})"
             return " " + (f"({call})^({power})" if power else call) + " "
         if name == "cdot" or name == "times" or name == "ast":
             return "*"
@@ -780,9 +828,9 @@ def convertLatexToMath(latex):
     def parse(end):
         out = ""
         while i < src.length and src[i] != end:
-            const c = src[i]
+            c = src[i]
             if c == "\\":
-                const m = regex(r"^\\([a-zA-Z]+|.)", "").exec(src.slice(i))
+                m = regex(r"^\\([a-zA-Z]+|.)", "").exec(src.slice(i))
                 i += m[0].length
                 out += command(m[1])
             elif c == "^":
@@ -829,7 +877,7 @@ def substituteVariables(fnStr):
         return ""
     substituted = fnStr.replace(regex(r"\$", "g"), "").trim()
     def each_2([name, value]):
-        regex_ = new RegExp(f"\\b{name}\\b", "g")
+        regex_ = RegExp(f"\\b{name}\\b", "g")
         substituted = substituted.replace(regex_, f"({value})")
     Object.entries(numberVars).forEach(each_2)
     substituted = preprocessFractionalExponents(substituted)
@@ -857,8 +905,12 @@ def toggleGrid():
     gridOn = not gridOn
     renderGraph()
 def nextFreeLetter():
-    used = new Set(expressions.map(lambda e: (definitionOf(e.fn) or {}).name).filter(Boolean))
-    return "abcdefghijklmnopqrstuvw".split("").find(lambda c: not used.has(c)) or "a"
+    def map_e_2(e):
+        return (definitionOf(e.fn) or {}).name
+    used = Set(expressions.map(map_e_2).filter(Boolean))
+    def find_c(c):
+        return not used.has(c)
+    return "abcdefghijklmnopqrstuvw".split("").find(find_c) or "a"
 # Draw the graph as a picture: SVG text with the colors written into every shape
 def graphSvgText():
     svg = document.querySelector("#plotter svg")
@@ -887,7 +939,7 @@ def graphSvgText():
     bg.setAttribute("height", h)
     bg.setAttribute("fill", "#ffffff")
     clone.insertBefore(bg, clone.firstChild)
-    return {"text": new XMLSerializer().serializeToString(clone), "w": w, "h": h}
+    return {"text": XMLSerializer().serializeToString(clone), "w": w, "h": h}
 def saveBlob(blob, name):
     a = document.createElement("a")
     a.href = URL.createObjectURL(blob)
@@ -895,16 +947,18 @@ def saveBlob(blob, name):
     document.body.appendChild(a)
     a.click()
     a.remove()
-    setTimeout(lambda: URL.revokeObjectURL(a.href), 4000)
+    def later_4():
+        return URL.revokeObjectURL(a.href)
+    setTimeout(later_4, 4000)
 def exportGraph(kind):
     g = graphSvgText()
     if not g:
         return False
     if kind == "svg":
-        saveBlob(new Blob([g.text], {"type": "image/svg+xml"}), "delta-graph.svg")
+        saveBlob(Blob([g.text], {"type": "image/svg+xml"}), "delta-graph.svg")
         return True
-    img = new Image()
-    def fn_2():
+    img = Image()
+    def onload_2():
         c = document.createElement("canvas")
         c.width = g.w * 2
         c.height = g.h * 2
@@ -912,16 +966,18 @@ def exportGraph(kind):
         ctx.fillStyle = "#fff"
         ctx.fillRect(0, 0, c.width, c.height)
         ctx.drawImage(img, 0, 0, c.width, c.height)
-        c.toBlob(lambda bl: bl and saveBlob(bl, "delta-graph.png"), "image/png")
-    img.onload = fn_2
+        def to_blob_fn_bl(bl):
+            return bl and saveBlob(bl, "delta-graph.png")
+        c.toBlob(to_blob_fn_bl, "image/png")
+    img.onload = onload_2
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(g.text)
     return True
 # Files: a .delta file is the whole workspace as JSON
 def exportWorkspace():
-    saveBlob(new Blob([JSON.stringify(workspaceData(), None, 2)], {"type": "application/json"}), "workspace.delta")
+    saveBlob(Blob([JSON.stringify(workspaceData(), None, 2)], {"type": "application/json"}), "workspace.delta")
 def importWorkspaceText(text):
     try:
-        const d = JSON.parse(text)
+        d = JSON.parse(text)
         if not applyWorkspace(d):
             return False
         renderExpressionRows()
@@ -968,12 +1024,26 @@ def setLatex(text):
 def latexText():
     t = document.getElementById("latex-input")
     return t.value if t else ""
-window.Delta = {"mode": lambda: currentMode, "switchMode": switchMode, "addExpressionRow": addExpressionRow, "addSliderRow": addSliderRow, "nextFreeLetter": nextFreeLetter, "removeExpressionRow": removeExpressionRow, "expressions": lambda: expressions, "renderGraph": renderGraph, "zoomGraph": zoomGraph, "resetView": resetView, "toggleGrid": toggleGrid, "grid": lambda: gridOn, "exportGraph": exportGraph, "exportWorkspace": exportWorkspace, "importWorkspaceText": importWorkspaceText, "newWorkspace": newWorkspace, "insertLatex": insertLatex, "setLatex": setLatex, "latexText": latexText, "clearCalc": clearCalc, "backCalc": backCalc, "appendCalc": appendCalc, "solveCalc": solveCalc, "calc": lambda: calcExpr, "moveExpression": moveExpression, "focusedId": lambda: focusedExprId, "workspaceData": workspaceData, "instance": lambda: instance}
+def mode_kvi0():
+    return currentMode
+def expressions_kvi0():
+    return expressions
+def grid_kvi0():
+    return gridOn
+def calc_kvi0():
+    return calcExpr
+def focused_id_kvi0():
+    return focusedExprId
+def instance_kvi0():
+    return instance
+window.Delta = {"mode": mode_kvi0, "switchMode": switchMode, "addExpressionRow": addExpressionRow, "addSliderRow": addSliderRow, "nextFreeLetter": nextFreeLetter, "removeExpressionRow": removeExpressionRow, "expressions": expressions_kvi0, "renderGraph": renderGraph, "zoomGraph": zoomGraph, "resetView": resetView, "toggleGrid": toggleGrid, "grid": grid_kvi0, "exportGraph": exportGraph, "exportWorkspace": exportWorkspace, "importWorkspaceText": importWorkspaceText, "newWorkspace": newWorkspace, "insertLatex": insertLatex, "setLatex": setLatex, "latexText": latexText, "clearCalc": clearCalc, "backCalc": backCalc, "appendCalc": appendCalc, "solveCalc": solveCalc, "calc": calc_kvi0, "moveExpression": moveExpression, "focusedId": focused_id_kvi0, "workspaceData": workspaceData, "instance": instance_kvi0}
 # ==========================================
 # REORDERING (the function at the top of the list is drawn on top of the others!)
 # ==========================================
 def moveExpression(id, to):
-    from_ = expressions.findIndex(lambda e: e.id == id)
+    def find_index_e_2(e):
+        return e.id == id
+    from_ = expressions.findIndex(find_index_e_2)
     if from_ < 0:
         return False
     to = Math.max(0, Math.min(expressions.length - 1, to))
@@ -993,10 +1063,12 @@ def startRowDrag(ev, row):
     row.classList.add("dragging")
     list.classList.add("dragging-list")
     def move(e):
-        others = Array.from(list.children).filter(lambda r: r != row)
+        def keep_r(r):
+            return r != row
+        others = Array.from(list.children).filter(keep_r)
         before = None
         for r in others:
-            const b = r.getBoundingClientRect()
+            b = r.getBoundingClientRect()
             if e.clientY < b.top + b.height / 2:
                 before = r
                 break
@@ -1014,9 +1086,15 @@ def startRowDrag(ev, row):
         document.removeEventListener("pointercancel", end)
         row.classList.remove("dragging")
         list.classList.remove("dragging-list")
-        byId = new Map(expressions.map(lambda e: [e.id, e]))
-        next = Array.from(list.children).map(lambda r: byId.get(+r.dataset.id)).filter(Boolean)
-        if next.length == expressions.length and next.some(lambda e, i: e != expressions[i]):
+        def map_e_3(e):
+            return [e.id, e]
+        byId = Map(expressions.map(map_e_3))
+        def map_r(r):
+            return byId.get(+r.dataset.id)
+        next = Array.from(list.children).map(map_r).filter(Boolean)
+        def any_e(e, i):
+            return e != expressions[i]
+        if next.length == expressions.length and next.some(any_e):
             expressions = next
             renderExpressionRows()
             renderGraph()

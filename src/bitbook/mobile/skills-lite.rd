@@ -9,18 +9,18 @@
 var tcSavedRange = None
 var tcTimer = None
 def tcEncode(text):
-    bytes = new TextEncoder().encode(text)
+    bytes = TextEncoder().encode(text)
     bin = ""
     cfor let i = 0; i < bytes.length; i += 0x8000:
         bin += String.fromCharCode.apply(None, bytes.subarray(i, i + 0x8000))
     return btoa(bin)
 def tcDecode(b64):
     try:
-        const bin = atob(b64 or "")
-        const bytes = new Uint8Array(bin.length)
+        bin = atob(b64 or "")
+        bytes = Uint8Array(bin.length)
         cfor let i = 0; i < bin.length; i += 1:
             bytes[i] = bin.charCodeAt(i)
-        return new TextDecoder().decode(bytes)
+        return TextDecoder().decode(bytes)
     except Exception as e:
         return ""
 def tcLeftLabel(ms):
@@ -37,12 +37,12 @@ def tcLeftLabel(ms):
     return mm + "m"
 def tcFormatDate(ms):
     try:
-        return new Date(ms).toLocaleString(undefined, {"year": "numeric", "month": "short", "day": "numeric", "hour": "numeric", "minute": "2-digit"})
+        return Date(ms).toLocaleString(undefined, {"year": "numeric", "month": "short", "day": "numeric", "hour": "numeric", "minute": "2-digit"})
     except Exception as e:
-        return new Date(ms).toString()
+        return Date(ms).toString()
 # datetime-local wants local "YYYY-MM-DDTHH:MM"!
 def tcLocalInputValue(ms):
-    d = new Date(ms)
+    d = Date(ms)
     def p(n):
         return String(n).padStart(2, "0")
     return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes())
@@ -56,7 +56,7 @@ def tcRefreshChip(chip, now):
     if not ready and chip.classList.contains("tc-ready"):
         chip.classList.remove("tc-ready")
     if count:
-        const want = "Opened!" if chip.classList.contains("tc-opened") else ("Tap to open!" if ready else tcLeftLabel(open - now))
+        want = "Opened!" if chip.classList.contains("tc-opened") else ("Tap to open!" if ready else tcLeftLabel(open - now))
         if count.textContent != want:
             count.textContent = want
     t = ("Opened on " if ready else "Sealed until ") + tcFormatDate(open) + "!"
@@ -109,7 +109,7 @@ def tcToggleChip(chip):
         shown.remove()
         chip.classList.remove("tc-opened")
     else:
-        const m = document.createElement("span")
+        m = document.createElement("span")
         m.className = "tc-chip-msg"
         m.textContent = tcDecode(chip.getAttribute("data-tc-msg"))
         chip.appendChild(m)
@@ -174,7 +174,7 @@ def pmRefreshChip(chip, now):
         count.textContent = txt
     ring = chip.querySelector(".pm-chip-ring")
     if ring:
-        const left = (end - now) / (mins * 60000) if state == "run" else (0 if state == "done" else 1)
+        left = (end - now) / (mins * 60000) if state == "run" else (0 if state == "done" else 1)
         ring.style.setProperty("--pm-left", String(Math.max(0, Math.min(1, left))))
     if chip.getAttribute("data-pm-state") != state:
         # Just hit zero while open: chime!
@@ -226,7 +226,7 @@ def pmBuildChip(label, mins):
 def pmToggle(chip):
     state = chip.getAttribute("data-pm-state")
     if state == "idle":
-        const mins = parseFloat(chip.getAttribute("data-pm-min")) or 25
+        mins = parseFloat(chip.getAttribute("data-pm-min")) or 25
         chip.setAttribute("data-pm-end", String(Date.now() + mins * 60000))
         try:
             if typeof(playAeroClickSound) == "function":
@@ -249,8 +249,8 @@ var dcCount = 1
 var dcSides = 20
 def dcRandInt(n):
     try:
-        const a = new Uint32Array(1)
-        const lim = Math.floor(0x100000000 / n) * n
+        a = Uint32Array(1)
+        lim = Math.floor(0x100000000 / n) * n
         do:
             crypto.getRandomValues(a)
         while a[0] >= lim
@@ -315,8 +315,10 @@ def dcRollChip(chip):
 # ==========================================
 def fn_y1l3():
     use strict
-    $ = lambda id: document.getElementById(id)
-    cv = lambda: $("wysiwyg-canvas")
+    def $(id):
+        return document.getElementById(id)
+    def cv():
+        return $("wysiwyg-canvas")
     def click(f, v):
         try:
             if typeof(playAeroClickSound) == "function":
@@ -333,8 +335,8 @@ def fn_y1l3():
     lastRange = None
     def on_selectionchange():
         try:
-            const sel = window.getSelection()
-            const c = cv()
+            sel = window.getSelection()
+            c = cv()
             if sel.rangeCount and c and c.contains(sel.anchorNode):
                 lastRange = sel.getRangeAt(0).cloneRange()
         except Exception as e:
@@ -355,10 +357,10 @@ def fn_y1l3():
         sp = document.createTextNode(" ")
         chip.parentNode.insertBefore(sp, chip.nextSibling)
         try:
-            const caret = document.createRange()
+            caret = document.createRange()
             caret.setStart(sp, 1)
             caret.collapse(True)
-            const sel = window.getSelection()
+            sel = window.getSelection()
             sel.removeAllRanges()
             sel.addRange(caret)
             lastRange = caret.cloneRange()
@@ -383,7 +385,8 @@ def fn_y1l3():
                 document.activeElement and document.activeElement.blur()
             except Exception as e:
                 pass
-    hide = lambda: show(None)
+    def hide():
+        return show(None)
     # ---- one small form for every chip that asks something ----
     onOk = None
     check = None
@@ -405,21 +408,27 @@ def fn_y1l3():
                 except Exception as e:
                     pass
             setTimeout(later_4, 60)
-    esc = lambda s: String(s).replace(regex(r'[&<>"]', "g"), lambda ch: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[ch])
-    field = lambda id, label, value, type: "<label>" + esc(label) + ("<textarea id=\"" + id + "\">" + esc(value or "") + "</textarea>" if type == "area" else "<input id=\"" + id + "\" type=\"" + (type or "text") + "\" value=\"" + esc(value or "") + "\" autocomplete=\"off\">") + "</label>"
+    def esc(s):
+        def replace_ch(ch):
+            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[ch]
+        return String(s).replace(regex(r'[&<>"]', "g"), replace_ch)
+    def field(id, label, value, type):
+        return "<label>" + esc(label) + ("<textarea id=\"" + id + "\">" + esc(value or "") + "</textarea>" if type == "area" else "<input id=\"" + id + "\" type=\"" + (type or "text") + "\" value=\"" + esc(value or "") + "\" autocomplete=\"off\">") + "</label>"
     def textForm(title, label, value, make):
         def form_fn_body(body):
             inp = body.querySelector("#sl-f1")
-            def fn_2():
+            def check_2():
                 $("sl-form-ok").disabled = not inp.value.trim()
-            check = fn_2
+            check = check_2
             inp.addEventListener("input", check)
             def on_keydown(e):
                 if e.key == "Enter":
                     e.preventDefault()
                     $("sl-form-ok").click()
             inp.addEventListener("keydown", on_keydown)
-            onOk = lambda: make(inp.value.trim())
+            def on_ok():
+                return make(inp.value.trim())
+            onOk = on_ok
         form(title, "Insert", field("sl-f1", label, value), form_fn_body)
     # ---- Tags (the same markup as the desktop Tags menu) ----
     ICON = {"important": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\"><path d=\"M0 0h24v24H0z\" fill=\"none\" /><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M7.629 8.662a1.22 1.22 0 0 0 1.136-.826a30.3 30.3 0 0 1 2.286-5.295c.409-.73 1.499-.712 1.898 0a30 30 0 0 1 2.285 5.295c.164.476.634.818 1.137.826a32 32 0 0 1 4.741.473c.861.15 1.184 1.132.572 1.73a35 35 0 0 1-3.789 3.216a1.14 1.14 0 0 0-.42 1.28a30.3 30.3 0 0 1 1.267 5.48c.111.839-.788 1.431-1.567 1.031a31.7 31.7 0 0 1-4.422-2.749a1.3 1.3 0 0 0-1.507 0a32 32 0 0 1-4.422 2.749c-.78.4-1.678-.192-1.566-1.032c.25-1.862.674-3.696 1.266-5.478a1.14 1.14 0 0 0-.42-1.281a34.5 34.5 0 0 1-3.789-3.216c-.61-.598-.287-1.58.573-1.73a33 33 0 0 1 4.74-.473\" /></svg>", "idea": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\"><path d=\"M9 18h6M10 21h4\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"2\" /><path d=\"M12 3a6 6 0 0 0-3.5 10.9c.8.6 1.5 1.6 1.5 2.6h4c0-1 .7-2 1.5-2.6A6 6 0 0 0 12 3\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" /></svg>"}
@@ -430,22 +439,22 @@ def fn_y1l3():
         if text != undefined:
             s.textContent = text
         return s
-    def fn_3():
-        def text_form_fn_v_2(v):
+    def important_2():
+        def text_form_fn_v(v):
             s = span("tag-important-chip")
             s.insertAdjacentHTML("afterbegin", ICON.important)
             s.appendChild(document.createTextNode(v))
             return s
-        return textForm("Important", "Important:", "", text_form_fn_v_2)
-    def fn_4():
-        def text_form_fn_v_4(v):
+        return textForm("Important", "Important:", "", text_form_fn_v)
+    def idea_2():
+        def text_form_fn_v_2(v):
             s = span("tag-idea-chip")
             s.insertAdjacentHTML("afterbegin", ICON.idea)
             s.appendChild(document.createTextNode(v))
             return s
-        return textForm("Idea", "Idea:", "", text_form_fn_v_4)
-    def fn_5():
-        def text_form_fn_v_6(v):
+        return textForm("Idea", "Idea:", "", text_form_fn_v_2)
+    def checkbox_2():
+        def text_form_fn_v_3(v):
             box = span("tag-check-chip")
             box.setAttribute("contenteditable", "false")
             tick = document.createElement("input")
@@ -455,95 +464,120 @@ def fn_y1l3():
             box.appendChild(span("tag-check-label", v))
             box.lastChild.removeAttribute("spellcheck")
             return box
-        return textForm("Checkbox", "Checkbox label:", "Task", text_form_fn_v_6)
-    def fn_6():
-        def text_form_fn_v_8(v):
-            opts = v.split(",").map(lambda s: s.trim()).filter(Boolean).slice(0, 20)
+        return textForm("Checkbox", "Checkbox label:", "Task", text_form_fn_v_3)
+    def user_2():
+        def text_form_fn_v_4(v):
+            return span("tag-user-chip", "@" + v)
+        return textForm("User tag", "Tag user:", "", text_form_fn_v_4)
+    def dropdown_2():
+        def text_form_fn_v_5(v):
+            def map_s(s):
+                return s.trim()
+            opts = v.split(",").map(map_s).filter(Boolean).slice(0, 20)
             if not opts.length:
                 return None
             wrap = span("tag-drop-chip")
             wrap.setAttribute("contenteditable", "false")
             sel = document.createElement("select")
             sel.className = "tag-drop-select"
-            def each_o_2(o):
+            def each_o(o):
                 op = document.createElement("option")
                 op.value = o
                 op.textContent = o
                 sel.appendChild(op)
-            opts.forEach(each_o_2)
+            opts.forEach(each_o)
             wrap.appendChild(sel)
             return wrap
-        return textForm("Dropdown chip", "Options (comma-separated):", "To do, Doing, Done", text_form_fn_v_8)
-    def fn_7():
+        return textForm("Dropdown chip", "Options (comma-separated):", "To do, Doing, Done", text_form_fn_v_5)
+    def date_2():
         hide()
-        insertChip(span("tag-date-chip", new Date().toLocaleDateString()))
-    def fn_8():
-        def text_form_fn_v_10(v):
+        insertChip(span("tag-date-chip", Date().toLocaleDateString()))
+    def hashtag_2():
+        def text_form_fn_v_6(v):
             t = v.replace(regex(r"^#+", ""), "")
             return span("tag-hash-chip", "#" + t) if t else None
-        return textForm("Hashtag", "Hashtag:", "", text_form_fn_v_10)
-    TAGS = {"important": fn_3, "idea": fn_4, "checkbox": fn_5, "user": lambda: textForm("User tag", "Tag user:", "", lambda v: span("tag-user-chip", "@" + v)), "dropdown": fn_6, "date": fn_7, "hashtag": fn_8, "contact": lambda: textForm("Contact", "Contact info (name, phone, email...):", "", lambda v: span("tag-contact-chip", v))}
+        return textForm("Hashtag", "Hashtag:", "", text_form_fn_v_6)
+    def contact_2():
+        def text_form_fn_v_7(v):
+            return span("tag-contact-chip", v)
+        return textForm("Contact", "Contact info (name, phone, email...):", "", text_form_fn_v_7)
+    TAGS = {"important": important_2, "idea": idea_2, "checkbox": checkbox_2, "user": user_2, "dropdown": dropdown_2, "date": date_2, "hashtag": hashtag_2, "contact": contact_2}
     # ---- Skills ----
-    pills = lambda attr, vals, cur, fmt: "<div class=\"sl-pills\">" + vals.map(lambda v: "<button type=\"button\" class=\"sl-pill" + (" active" if v == cur else "") + "\" " + attr + "=\"" + v + "\">" + (fmt(v) if fmt else v) + "</button>").join("") + "</div>"
+    def pills(attr, vals, cur, fmt):
+        def map_v(v):
+            return "<button type=\"button\" class=\"sl-pill" + (" active" if v == cur else "") + "\" " + attr + "=\"" + v + "\">" + (fmt(v) if fmt else v) + "</button>"
+        return "<div class=\"sl-pills\">" + vals.map(map_v).join("") + "</div>"
     def pickPills(body, attr, set):
         def each_b(b):
-            def on_click_2():
-                body.querySelectorAll("[" + attr + "]").forEach(lambda x: x.classList.toggle("active", x == b))
+            def on_click():
+                def each_x(x):
+                    return x.classList.toggle("active", x == b)
+                body.querySelectorAll("[" + attr + "]").forEach(each_x)
                 set(parseFloat(b.getAttribute(attr)))
-            return b.addEventListener("click", on_click_2)
+            return b.addEventListener("click", on_click)
         body.querySelectorAll("[" + attr + "]").forEach(each_b)
-    def fn_9():
-        def form_fn_body_3(body):
+    def dice_2():
+        def pills_fn_v(v):
+            return "d" + v
+        def form_fn_body_2(body):
             def prev():
                 body.querySelector("#sl-dc-prev").textContent = "Rolls " + dcCount + "d" + dcSides + "! Tap the chip to roll again!"
-            def pick_pills_fn_v_3(v):
+            def pick_pills_fn_v(v):
                 dcCount = v
                 prev()
-            pickPills(body, "data-n", pick_pills_fn_v_3)
-            def pick_pills_fn_v_4(v):
+            pickPills(body, "data-n", pick_pills_fn_v)
+            def pick_pills_fn_v_2(v):
                 dcSides = v
                 prev()
-            pickPills(body, "data-s", pick_pills_fn_v_4)
+            pickPills(body, "data-s", pick_pills_fn_v_2)
             prev()
-            onOk = lambda: dcBuildChip(dcCount, dcSides)
-        return form("Dice Roller", "Insert", "<label>How many dice" + pills("data-n", [1, 2, 3, 4, 5, 6], dcCount) + "</label><label>Sides" + pills("data-s", [4, 6, 8, 10, 12, 20, 100], dcSides, lambda v: "d" + v) + "</label><div class=\"sl-status\" id=\"sl-dc-prev\"></div>", form_fn_body_3)
-    def fn_11():
-        def form_fn_body_5(body):
+            def on_ok_2():
+                return dcBuildChip(dcCount, dcSides)
+            onOk = on_ok_2
+        return form("Dice Roller", "Insert", "<label>How many dice" + pills("data-n", [1, 2, 3, 4, 5, 6], dcCount) + "</label><label>Sides" + pills("data-s", [4, 6, 8, 10, 12, 20, 100], dcSides, pills_fn_v) + "</label><div class=\"sl-status\" id=\"sl-dc-prev\"></div>", form_fn_body_2)
+    def timer_2():
+        def form_fn_body_3(body):
             min = body.querySelector("#sl-pm-min")
-            def pick_pills_fn_v_6(v):
+            def pick_pills_fn_v_3(v):
                 min.value = String(v)
                 check()
-            pickPills(body, "data-m", pick_pills_fn_v_6)
-            def fn_12():
+            pickPills(body, "data-m", pick_pills_fn_v_3)
+            def check_3():
                 v = parseFloat(min.value)
                 $("sl-form-ok").disabled = not (isFinite(v) and v > 0)
-            check = fn_12
-            def on_input_2():
-                body.querySelectorAll("[data-m]").forEach(lambda x: x.classList.toggle("active", parseFloat(x.getAttribute("data-m")) == parseFloat(min.value)))
+            check = check_3
+            def on_input():
+                def each_x_2(x):
+                    return x.classList.toggle("active", parseFloat(x.getAttribute("data-m")) == parseFloat(min.value))
+                body.querySelectorAll("[data-m]").forEach(each_x_2)
                 check()
-            min.addEventListener("input", on_input_2)
-            onOk = lambda: pmBuildChip(body.querySelector("#sl-pm-label").value.trim() or "Focus", Math.max(1, Math.min(180, parseFloat(min.value) or 25)))
-        return form("Focus Timer", "Insert", field("sl-pm-label", "Label", "Focus") + "<label>Minutes" + pills("data-m", [5, 10, 15, 25, 45, 60], 25) + "</label>" + field("sl-pm-min", "Or type minutes (1 to 180)", "25", "number"), form_fn_body_5)
-    def fn_14():
-        def form_fn_body_7(body):
+            min.addEventListener("input", on_input)
+            def on_ok_3():
+                return pmBuildChip(body.querySelector("#sl-pm-label").value.trim() or "Focus", Math.max(1, Math.min(180, parseFloat(min.value) or 25)))
+            onOk = on_ok_3
+        return form("Focus Timer", "Insert", field("sl-pm-label", "Label", "Focus") + "<label>Minutes" + pills("data-m", [5, 10, 15, 25, 45, 60], 25) + "</label>" + field("sl-pm-min", "Or type minutes (1 to 180)", "25", "number"), form_fn_body_3)
+    def flashcard_2():
+        def form_fn_body_4(body):
             f = body.querySelector("#sl-fl-front")
             b = body.querySelector("#sl-fl-back")
-            def fn_15():
+            def check_4():
                 $("sl-form-ok").disabled = not f.value.trim() or not b.value.trim()
-            check = fn_15
+            check = check_4
             f.addEventListener("input", check)
             b.addEventListener("input", check)
-            onOk = lambda: flBuildChip(f.value.trim(), b.value.trim())
-        return form("Flashcard", "Insert", field("sl-fl-front", "Front (question)", "", "area") + field("sl-fl-back", "Back (answer)", "", "area"), form_fn_body_7)
-    def fn_17():
-        def form_fn_body_9(body):
+            def on_ok_4():
+                return flBuildChip(f.value.trim(), b.value.trim())
+            onOk = on_ok_4
+        return form("Flashcard", "Insert", field("sl-fl-front", "Front (question)", "", "area") + field("sl-fl-back", "Back (answer)", "", "area"), form_fn_body_4)
+    def capsule_2():
+        def form_fn_body_5(body):
             msg = body.querySelector("#sl-tc-msg")
             when = body.querySelector("#sl-tc-when")
             st = body.querySelector("#sl-tc-status")
             when.min = tcLocalInputValue(Date.now() + 60000)
-            def each_b_3(b):
-                def on_click_6():
-                    d = new Date()
+            def each_b_2(b):
+                def on_click_2():
+                    d = Date()
                     a = b.getAttribute("data-add")
                     if a == "day":
                         d.setDate(d.getDate() + 1)
@@ -554,12 +588,14 @@ def fn_y1l3():
                     else:
                         d.setFullYear(d.getFullYear() + 1)
                     when.value = tcLocalInputValue(d.getTime())
-                    body.querySelectorAll("[data-add]").forEach(lambda x: x.classList.toggle("active", x == b))
+                    def each_x_3(x):
+                        return x.classList.toggle("active", x == b)
+                    body.querySelectorAll("[data-add]").forEach(each_x_3)
                     check()
-                return b.addEventListener("click", on_click_6)
-            body.querySelectorAll("[data-add]").forEach(each_b_3)
-            def fn_18():
-                t = new Date(when.value).getTime() if when.value else NaN
+                return b.addEventListener("click", on_click_2)
+            body.querySelectorAll("[data-add]").forEach(each_b_2)
+            def check_5():
+                t = Date(when.value).getTime() if when.value else NaN
                 ok = False
                 bad = False
                 let text
@@ -577,13 +613,15 @@ def fn_y1l3():
                 st.textContent = text
                 st.classList.toggle("bad", bad)
                 $("sl-form-ok").disabled = not ok
-            check = fn_18
+            check = check_5
             msg.addEventListener("input", check)
             when.addEventListener("input", check)
             when.addEventListener("change", check)
-            onOk = lambda: tcBuildChip(body.querySelector("#sl-tc-label").value.trim() or "Time Capsule", msg.value.trim(), new Date(when.value).getTime())
-        return form("Time Capsule", "Seal it", field("sl-tc-label", "Label", "Time Capsule") + field("sl-tc-msg", "A message for the future", "", "area") + field("sl-tc-when", "Opens on", tcLocalInputValue(Date.now() + 7 * 86400000), "datetime-local") + "<div class=\"sl-pills\"><button type=\"button\" class=\"sl-pill\" data-add=\"day\">+1 day</button><button type=\"button\" class=\"sl-pill active\" data-add=\"week\">+1 week</button><button type=\"button\" class=\"sl-pill\" data-add=\"month\">+1 month</button><button type=\"button\" class=\"sl-pill\" data-add=\"year\">+1 year</button></div><div class=\"sl-status\" id=\"sl-tc-status\"></div>", form_fn_body_9)
-    SKILLS = {"dice": fn_9, "timer": fn_11, "flashcard": fn_14, "capsule": fn_17}
+            def on_ok_5():
+                return tcBuildChip(body.querySelector("#sl-tc-label").value.trim() or "Time Capsule", msg.value.trim(), Date(when.value).getTime())
+            onOk = on_ok_5
+        return form("Time Capsule", "Seal it", field("sl-tc-label", "Label", "Time Capsule") + field("sl-tc-msg", "A message for the future", "", "area") + field("sl-tc-when", "Opens on", tcLocalInputValue(Date.now() + 7 * 86400000), "datetime-local") + "<div class=\"sl-pills\"><button type=\"button\" class=\"sl-pill\" data-add=\"day\">+1 day</button><button type=\"button\" class=\"sl-pill active\" data-add=\"week\">+1 week</button><button type=\"button\" class=\"sl-pill\" data-add=\"month\">+1 month</button><button type=\"button\" class=\"sl-pill\" data-add=\"year\">+1 year</button></div><div class=\"sl-status\" id=\"sl-tc-status\"></div>", form_fn_body_5)
+    SKILLS = {"dice": dice_2, "timer": timer_2, "flashcard": flashcard_2, "capsule": capsule_2}
     def toNewStyle():
         try:
             localStorage.setItem("radii-mobile-style-bitbook", "new")
@@ -595,41 +633,48 @@ def fn_y1l3():
             return
         tagsBtn = $("sl-tags-btn")
         skillsBtn = $("sl-skills-btn")
-        [tagsBtn, skillsBtn].forEach(lambda b: b and b.addEventListener("mousedown", lambda e: e.preventDefault()))
+        def each_b_3(b):
+            def on_mousedown(e):
+                return e.preventDefault()
+            return b and b.addEventListener("mousedown", on_mousedown)
+        [tagsBtn, skillsBtn].forEach(each_b_3)
         if tagsBtn:
-            def on_click_7():
+            def on_click_3():
                 click(700)
                 show("sl-tags-sheet" if $("sl-tags-sheet").hidden else None)
-            tagsBtn.addEventListener("click", on_click_7)
+            tagsBtn.addEventListener("click", on_click_3)
         if skillsBtn:
-            def on_click_8():
+            def on_click_4():
                 click(700)
                 show("sl-skills-sheet" if $("sl-skills-sheet").hidden else None)
-            skillsBtn.addEventListener("click", on_click_8)
+            skillsBtn.addEventListener("click", on_click_4)
         $("sl-shield").addEventListener("click", hide)
-        document.querySelectorAll(".sl-sheet .sl-x").forEach(lambda x: x.addEventListener("click", hide))
+        def each_x_4(x):
+            return x.addEventListener("click", hide)
+        document.querySelectorAll(".sl-sheet .sl-x").forEach(each_x_4)
         $("sl-form-cancel").addEventListener("click", hide)
         def on_keydown_2(e):
             if e.key == "Escape" and not $("sl-shield").hidden:
                 hide()
         document.addEventListener("keydown", on_keydown_2)
         def each_b_4(b):
-            def on_click_10():
+            def on_click_5():
                 f = TAGS[b.getAttribute("data-tag")]
                 if f:
                     f()
-            return b.addEventListener("click", on_click_10)
+            return b.addEventListener("click", on_click_5)
         document.querySelectorAll("#sl-tags-sheet [data-tag]").forEach(each_b_4)
         def each_b_5(b):
-            def on_click_12():
+            def on_click_6():
                 f = SKILLS[b.getAttribute("data-skill")]
                 if f:
                     f()
                 else:
                     toNewStyle()
-            return b.addEventListener("click", on_click_12)
+            return b.addEventListener("click", on_click_6)
         document.querySelectorAll("#sl-skills-sheet [data-skill]").forEach(each_b_5)
-        def on_click_13():
+        @function
+        def on_click_7():
             if this.disabled or not onOk:
                 return
             chip = onOk()
@@ -637,7 +682,7 @@ def fn_y1l3():
                 return
             hide()
             insertChip(chip)
-        $("sl-form-ok").addEventListener("click", on_click_13)
+        $("sl-form-ok").addEventListener("click", on_click_7)
         # Tapping a chip in the note: flip, start/reset, roll, open, tick!
         c = cv()
         if not c:
@@ -645,15 +690,15 @@ def fn_y1l3():
         ACT = [[".fl-chip", flFlip], [".pm-chip", pmToggle], [".dc-chip", dcRollChip], [".tc-chip", tcToggleChip]]
         def chipAt(t):
             for sel, fn in ACT:
-                const el = t.closest(sel) if t and t.closest else None
+                el = t.closest(sel) if t and t.closest else None
                 if el and c.contains(el):
                     return [el, fn]
             return None
-        def on_mousedown(e):
+        def on_mousedown_2(e):
             if chipAt(e.target):
                 e.preventDefault()
-        c.addEventListener("mousedown", on_mousedown)
-        def on_click_14(e):
+        c.addEventListener("mousedown", on_mousedown_2)
+        def on_click_8(e):
             hit = chipAt(e.target)
             if hit:
                 e.preventDefault()
@@ -667,18 +712,18 @@ def fn_y1l3():
                 else:
                     box.removeAttribute("checked")
                 save()
-        c.addEventListener("click", on_click_14)
+        c.addEventListener("click", on_click_8)
         # a dropdown chip keeps its pick when the note is saved
         def on_change(e):
             s = e.target
             if not s or not s.classList or not s.classList.contains("tag-drop-select"):
                 return
-            def each_o_3(o):
+            def each_o_2(o):
                 if o.selected:
                     o.setAttribute("selected", "")
                 else:
                     o.removeAttribute("selected")
-            Array.from(s.options).forEach(each_o_3)
+            Array.from(s.options).forEach(each_o_2)
             save()
         c.addEventListener("change", on_change)
         # running timers keep counting (their end time is saved on the chip), capsules count down too
@@ -692,7 +737,7 @@ def fn_y1l3():
                         pmSweep()
                         tcSweep()
                         return
-            new MutationObserver(fn_recs).observe(c, {"childList": True, "subtree": True})
+            MutationObserver(fn_recs).observe(c, {"childList": True, "subtree": True})
         except Exception as e:
             pass
     if document.readyState == "loading":

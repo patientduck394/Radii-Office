@@ -11,10 +11,10 @@ def fn_root_x2hl(root):
         return "<span class=\"" + cls + "\">" + escH(t) + "</span>"
     # chip and tag marks: ++R+ ++ ;;R; !!#R# #R# ##  ~X~ =R= ^^R^ %R% &&  *sp(  @family-1@  and friends
     MARKS = "\\{badge\\b[^{}\\n]*\\}|\\{(?:bar|mark|tip)(?:\\s+[#\\w-]+)*(?:\\|[^{}\\n]*)?\\}|\\{/?(?:sc|dots|dim|tip)\\}|\\+\\+[A-Z]{1,2}(?:==|~~|\\^\\^|!!|%%|\\?\\?|##|\\.\\.|--|,,|\\|\\||<<|>>|\\(\\(|\\)\\)|\"\"|\\x27\\x27|\\]\\]|\\}\\}|::|//|;;|\\*\\*|__|&&|@@|[=~^!%?*#\\-/:.,;<>|_+$)}@(&\"\\x27{\\[0-9]\\]|[=~^!%?*#\\-/:.,;&+$@_0-9]\\)|[=~^!%?*#\\-/:.,;&+$@_0-9][}:]|[=~^!%?*#\\-/:.,;&+$@_0-9]\\(|[+~!%?*:^=/\\-@;#&.,_$|<>()\\[\\]{}\"\\x271234567890])|;;[A-Z]{1,2}[;:~]|(?:~~|==|//|\\(\\()[A-Z]{1,2}[~=./(^]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,.\"\\x270-9]\\]?[A-Z]{1,2}[#!]?|[!?]{2}[A-Z]{1,2}[!?]|#\\/[A-Z]{1,2}[\\/=~+^%!?#.\\-*@&$|<>_()\\[\\]{}\"1-4]|#[A-Z]{1,2}#(?:[_~=.][a-z]*)?|~[A-Z][A-Z0-9-]*~|=[A-Z]{1,2}=|\\^\\^[A-Z]{1,2}\\^|%[A-Z]{1,2}%|%\\d{1,2}%[A-Z]{1,2}%|&&|@[a-z0-9]+(?:-[1-5])?@|##|#_|#~|#=|#\\]|#-|#\\[\\[|#\\[|#>|\\+\\+|;;|\\^\\^|!!|\\?\\?|\\*>|\\+>"
-    INLINE = new RegExp("(`[^`\\n]+`(?:\\{[A-Za-z0-9|-]+\\})?)|(\\$\\$[^$\\n]+\\$\\$|\\$[^$\\n]+\\$)|(\\[\\[[^\\]\\n]+\\]\\]|\\[[^\\]\\n]+\\]\\([^)\\n]+\\))|(\\*\\*[^*\\n]+\\*\\*)|(\\{\\{[^{}\\n]*\\}\\}|\\[\\^[^\\]\\n]+\\]|\\{align=[a-z]+\\})|(#[A-Z]{1,2}(?:\\.[a-z]+)?\\(|\\*sp\\(|#[%^+:;][A-Z]{1,2}[%^+:;]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,.\"\\x270-9]\\]?[A-Z]{1,2}#)|(" + MARKS + ")|(\\*[^*\\s][^*\\n]*\\*)|(⟪…[^⟫\\n]*⟫)|(\\[(?:__|##)\\d+(?:\\|[^\\]\\n]*)?\\])", "g")
+    INLINE = RegExp("(`[^`\\n]+`(?:\\{[A-Za-z0-9|-]+\\})?)|(\\$\\$[^$\\n]+\\$\\$|\\$[^$\\n]+\\$)|(\\[\\[[^\\]\\n]+\\]\\]|\\[[^\\]\\n]+\\]\\([^)\\n]+\\))|(\\*\\*[^*\\n]+\\*\\*)|(\\{\\{[^{}\\n]*\\}\\}|\\[\\^[^\\]\\n]+\\]|\\{align=[a-z]+\\})|(#[A-Z]{1,2}(?:\\.[a-z]+)?\\(|\\*sp\\(|#[%^+:;][A-Z]{1,2}[%^+:;]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,.\"\\x270-9]\\]?[A-Z]{1,2}#)|(" + MARKS + ")|(\\*[^*\\s][^*\\n]*\\*)|(⟪…[^⟫\\n]*⟫)|(\\[(?:__|##)\\d+(?:\\|[^\\]\\n]*)?\\])", "g")
     # every chip family that is written as an opener, the words and a closer (the many #<mark>C<mark>text<mark> families, ,,R,text,, __R_text__ %%R%text%% ((R(text)) =+R+=text=+R+= %1%name%text%## {tag}text{/tag} [R]__text__):
     # one rule finds them all by their shape, so a new family is colored without anyone touching this list
-    SHAPE = new RegExp(["#(?<m>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<m>(?:(?!\\k<m>)[^\\n])+\\k<m>", "(?<![\\w:/])(?<p>==|~~|\\/\\/|;;|!!|\\?\\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\k<p>)[^\\n])+\\k<p>", "\\(\\([A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\)\\))[^\\n])+\\)\\)", "=\\+[A-Z]{1,2}\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=", "%\\d{1,2}%[A-Za-z]+%[^%\\n]+%##", "\\{(?<t>[a-z][\\w-]*)\\}(?:(?!\\{\\/\\k<t>\\})[^\\n])*\\{\\/\\k<t>\\}", "(?<![\\w;]);(?<st>[A-Z]{2});(?:(?!;\\k<st>;)[^\\n])+;\\k<st>;", "\\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\\](?:__|~_|-_)[^\\n]+?(?:__|_~|_-)"].join("|"), "g")
+    SHAPE = RegExp(["#(?<m>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<m>(?:(?!\\k<m>)[^\\n])+\\k<m>", "(?<![\\w:/])(?<p>==|~~|\\/\\/|;;|!!|\\?\\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\k<p>)[^\\n])+\\k<p>", "\\(\\([A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\)\\))[^\\n])+\\)\\)", "=\\+[A-Z]{1,2}\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=", "%\\d{1,2}%[A-Za-z]+%[^%\\n]+%##", "\\{(?<t>[a-z][\\w-]*)\\}(?:(?!\\{\\/\\k<t>\\})[^\\n])*\\{\\/\\k<t>\\}", "(?<![\\w;]);(?<st>[A-Z]{2});(?:(?!;\\k<st>;)[^\\n])+;\\k<st>;", "\\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\\](?:__|~_|-_)[^\\n]+?(?:__|_~|_-)"].join("|"), "g")
     SHAPE_OPEN = regex(r"^(?:#(?<m>[^\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\k<m>|(?<p>==|~~|\/\/|;;|!!|\?\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\s]|(?<pp>\(\()[A-Z]{1,2}[^A-Za-z0-9\s]|(?<eq>=\+[A-Z]{1,2}\+=)|(?<pc>%\d{1,2}%[A-Za-z]+%)|(?<tag>\{[a-z][\w-]*\})|(?<stn>;[A-Z]{2};)|(?<ul>\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\](?:__|~_|-_)))", "")
     def shapeParts(c):
         # { op, cl } of a chip written in one of the shapes above (null when it is not one of them)
@@ -34,7 +34,7 @@ def fn_root_x2hl(root):
         out = ""
         last = 0
         let m
-        re = new RegExp(SHAPE.source, "g")
+        re = RegExp(SHAPE.source, "g")
         while (m := re.exec(t)):
             if m.index > last:
                 out += hlInline0(t.slice(last, m.index))
@@ -48,22 +48,22 @@ def fn_root_x2hl(root):
         out = ""
         last = 0
         let m
-        re = new RegExp(INLINE.source, "g")
+        re = RegExp(INLINE.source, "g")
         # (its own copy: the insides are colored by calling this again)
         while (m := re.exec(t)):
             if m.index > last:
                 out += escH(t.slice(last, m.index))
-            let end = m.index + m[0].length
+            end = m.index + m[0].length
             if m[4]:
                 out += "<span class=\"m-b\"><span class=\"m-x\">**</span>" + hlInline(m[0].slice(2, -2)) + "<span class=\"m-x\">**</span></span>"
             elif m[8]:
                 out += "<span class=\"m-i\"><span class=\"m-x\">*</span>" + hlInline(m[0].slice(1, -1)) + "<span class=\"m-x\">*</span></span>"
             elif m[6]:
                 # a name( ... ): the closing ) is the one that matches, counting any ( ) inside
-                let depth = 1
-                let i = end
-                const paren = m[0].charAt(m[0].length - 1) == "("
-                const closer = ")" if paren else m[0].charAt(m[0].length - 1)
+                depth = 1
+                i = end
+                paren = m[0].charAt(m[0].length - 1) == "("
+                closer = ")" if paren else m[0].charAt(m[0].length - 1)
                 # (#:G:text: and its cousins end with the same mark that opened them)
                 if paren:
                     while i < t.length and depth > 0:
@@ -75,9 +75,9 @@ def fn_root_x2hl(root):
                 else:
                     depth = 1
                     while i < t.length:
-                        const ch = t.charAt(i)
+                        ch = t.charAt(i)
                         if ch == "$":
-                            const z = t.indexOf("$", i + 1)
+                            z = t.indexOf("$", i + 1)
                             if z > 0:
                                 i = z + 1
                                 continue
@@ -89,7 +89,7 @@ def fn_root_x2hl(root):
                         i += 1
                 if depth == 0 and regex(r"^#[A-Z]{1,2}\($", "").test(m[0]):
                     # #R(words): Color Ink. The words are bold and in the ink's color (the color follows the chip-colors setting), the #R( and ) are dimmed like the ** of bold
-                    const hex = CHIP_HEX[m[0].charAt(1)] or ""
+                    hex = CHIP_HEX[m[0].charAt(1)] or ""
                     out += "<span class=\"m-ink\"" + (" style=\"--chipc:" + hex + "\"" if hex else "") + "><span class=\"m-x\">" + escH(m[0]) + "</span>" + hlInline(t.slice(end, i - 1)) + "<span class=\"m-x\">" + escH(closer) + "</span></span>"
                     end = i
                     re.lastIndex = i

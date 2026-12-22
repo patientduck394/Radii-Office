@@ -105,74 +105,74 @@
     return (((((((((((((("M" + f((SQ * c[0]))) + " 0") + "H") + f((w - (SQ * c[1])))) + corner(1)) + "V") + f((h - (SQ * c[2])))) + corner(2)) + "H") + f((SQ * c[3]))) + corner(3)) + "V") + f((SQ * c[0]))) + corner(0)) + "Z";
   }
   PL.squircleD = squircleD;
-  function fn_w(w, h, r) {
+  function d_2(w, h, r) {
     return rr(w, h, r);
   }
-  function fn_w_2(w, h, r) {
+  function d_3(w, h, r) {
     return squircleD(w, h, ((r == null) ? (Math.min(w, h) * 0.22) : r));
   }
-  function fn_w_3(w, h, r) {
+  function d_4(w, h, r) {
     return rr(w, h, ((r == null) ? (Math.min(w, h) * 0.22) : r));
   }
-  function fn_w_4(w, h) {
+  function d_5(w, h) {
     return ((((((((((((((("M0 " + (h / 2)) + "A") + (w / 2)) + " ") + (h / 2)) + " 0 1 1 ") + w) + " ") + (h / 2)) + "A") + (w / 2)) + " ") + (h / 2)) + " 0 1 1 0 ") + (h / 2)) + "Z";
   }
-  function fn_w_5(w, h) {
+  function d_6(w, h) {
     return poly([[(w / 2), 0], [w, h], [0, h]]);
   }
-  function fn_w_6(w, h) {
+  function d_7(w, h) {
     return poly([[(w / 2), 0], [w, (h / 2)], [(w / 2), h], [0, (h / 2)]]);
   }
-  function fn_w_7(w, h) {
+  function d_8(w, h) {
     return ngon(5, w, h);
   }
-  function fn_w_8(w, h) {
+  function d_9(w, h) {
     return ngon(6, w, h, 30);
   }
-  function fn_w_9(w, h) {
+  function d_10(w, h) {
     return star(5, w, h, 0.42);
   }
-  function fn_w_10(w, h) {
+  function d_11(w, h) {
     return star(12, w, h, 0.78);
   }
-  function fn_w_11(w, h) {
+  function d_12(w, h) {
     return poly([[0, (h * 0.33)], [(w * 0.6), (h * 0.33)], [(w * 0.6), 0], [w, (h / 2)], [(w * 0.6), h], [(w * 0.6), (h * 0.67)], [0, (h * 0.67)]]);
   }
-  function fn_w_12(w, h) {
+  function d_13(w, h) {
     return sc("M50 92C20 70 4 52 4 33C4 17 16 8 29 8C39 8 46 13 50 21C54 13 61 8 71 8C84 8 96 17 96 33C96 52 80 70 50 92Z", w, h);
   }
-  function fn_w_13(w, h) {
+  function d_14(w, h) {
     let a, b;
     a = w * 0.34;
     b = h * 0.34;
     return poly([[a, 0], [(w - a), 0], [(w - a), b], [w, b], [w, (h - b)], [(w - a), (h - b)], [(w - a), h], [a, h], [a, (h - b)], [0, (h - b)], [0, b], [a, b]]);
   }
-  function fn_w_14(w, h) {
+  function d_15(w, h) {
     let r, b;
     r = Math.min(w, h) * 0.2;
     b = h * 0.82;
     return ((((((((((((((((((((((((((((((((((((((((((((((("M" + r) + " 0H") + ((w - r))) + "A") + r) + " ") + r) + " 0 0 1 ") + w) + " ") + r) + "V") + ((b - r))) + "A") + r) + " ") + r) + " 0 0 1 ") + ((w - r))) + " ") + b) + "H") + (w * 0.34)) + "L") + (w * 0.16)) + " ") + h) + "L") + (w * 0.2)) + " ") + b) + "H") + r) + "A") + r) + " ") + r) + " 0 0 1 0 ") + ((b - r))) + "V") + r) + "A") + r) + " ") + r) + " 0 0 1 ") + r) + " 0Z";
   }
-  function fn_w_15(w, h) {
+  function d_16(w, h) {
     let t;
     t = Math.min(w, h) * 0.22;
     return ((((((((((((((((((((SHAPES.circle.d(w, h) + "M") + t) + " ") + (h / 2)) + "A") + (((w / 2) - t))) + " ") + (((h / 2) - t))) + " 0 1 0 ") + ((w - t))) + " ") + (h / 2)) + "A") + (((w / 2) - t))) + " ") + (((h / 2) - t))) + " 0 1 0 ") + t) + " ") + (h / 2)) + "Z";
   }
-  function fn_w_16(w, h) {
+  function d_17(w, h) {
     return sc("M50 4C70 2 94 16 96 42C98 66 80 96 52 96C26 96 4 78 4 52C4 26 28 6 50 4Z", w, h);
   }
-  function fn_w_17(w, h) {
+  function d_18(w, h) {
     return sc("M26 82C10 82 4 70 6 60C8 50 16 44 24 44C24 28 38 18 52 22C60 14 76 16 80 30C92 30 98 42 96 54C94 70 84 82 72 82Z", w, h);
   }
-  function fn_w_18(w, h) {
+  function d_19(w, h) {
     return sc("M50 4C50 4 90 44 90 66C90 86 72 96 50 96C28 96 10 86 10 66C10 44 50 4 50 4Z", w, h);
   }
-  function fn_w_19(w, h) {
+  function d_20(w, h) {
     return ((("M0 0H" + w) + "V") + h) + "H0Z";
   }
-  SHAPES = {rect: {name: "Square", d: fn_w}, squircle: {name: "Squircle", d: fn_w_2}, round: {name: "Rounded", d: fn_w_3}, circle: {name: "Circle", d: fn_w_4}, tri: {name: "Triangle", d: fn_w_5}, diamond: {name: "Diamond", d: fn_w_6}, pent: {name: "Pentagon", d: fn_w_7}, hex: {name: "Hexagon", d: fn_w_8}, star: {name: "Star", d: fn_w_9}, burst: {name: "Burst", d: fn_w_10}, arrow: {name: "Arrow", d: fn_w_11}, heart: {name: "Heart", d: fn_w_12}, cross: {name: "Plus", d: fn_w_13}, bubble: {name: "Speech", d: fn_w_14}, ring: {name: "Ring", evenodd: true, d: fn_w_15}, blob: {name: "Blob", d: fn_w_16}, cloud: {name: "Cloud", d: fn_w_17}, drop: {name: "Drop", d: fn_w_18}, line: {name: "Line", d: fn_w_19}};
+  SHAPES = {rect: {name: "Square", d: d_2}, squircle: {name: "Squircle", d: d_3}, round: {name: "Rounded", d: d_4}, circle: {name: "Circle", d: d_5}, tri: {name: "Triangle", d: d_6}, diamond: {name: "Diamond", d: d_7}, pent: {name: "Pentagon", d: d_8}, hex: {name: "Hexagon", d: d_9}, star: {name: "Star", d: d_10}, burst: {name: "Burst", d: d_11}, arrow: {name: "Arrow", d: d_12}, heart: {name: "Heart", d: d_13}, cross: {name: "Plus", d: d_14}, bubble: {name: "Speech", d: d_15}, ring: {name: "Ring", evenodd: true, d: d_16}, blob: {name: "Blob", d: d_17}, cloud: {name: "Cloud", d: d_18}, drop: {name: "Drop", d: d_19}, line: {name: "Line", d: d_20}};
   PL.SHAPES = SHAPES;
-  function fn_pn(pn, w, h, rest) {
+  function pn_pix(pn, w, h, rest) {
     let set;
     set = {};
     if (rest && rest.i) {
@@ -197,8 +197,8 @@
     }
     return pn.map(map_n);
   }
-  PL.pnPix = fn_pn;
-  function fn_pn_2(pn, closed, w, h, rest) {
+  PL.pnPix = pn_pix;
+  function path_d(pn, closed, w, h, rest) {
     let f, q, d, n;
     if ((!pn) || (!pn.length)) {
       return "";
@@ -221,35 +221,35 @@
     }
     return d + ((closed ? "Z" : ""));
   }
-  PL.pathD = fn_pn_2;
-  function fn_e(e) {
+  PL.pathD = path_d;
+  function stroke_over(e) {
     return (((((e.shape === "compound") && (!(!e.nz))) && (!(!e.fill))) && (e.sw > 0)) && (!(!e.stroke))) && (!e.open);
   }
-  PL.strokeOver = fn_e;
-  function fn_e_2(e) {
+  PL.strokeOver = stroke_over;
+  function even_odd(e) {
     let s;
     s = SHAPES[e.shape] || {};
     return (!(!s.evenodd)) && (!(((e.shape === "compound") && e.nz)));
   }
-  PL.evenOdd = fn_e_2;
-  function fn_w_20(w, h, r, e) {
+  PL.evenOdd = even_odd;
+  function d_21(w, h, r, e) {
     function map_pn(pn) {
       return PL.pathD(pn, true, w, h);
     }
     return (((e && e.subs) || [])).map(map_pn).join("");
   }
-  SHAPES.compound = {name: "Combined path", evenodd: true, d: fn_w_20};
-  function fn_w_21(w, h, r, e) {
+  SHAPES.compound = {name: "Combined path", evenodd: true, d: d_21};
+  function d_22(w, h, r, e) {
     return PL.pathD((e && e.pn), (e && (!e.open)), w, h, (e && e.rest));
   }
-  SHAPES.path = {name: "Path", d: fn_w_21};
-  function fn_e_3(e) {
+  SHAPES.path = {name: "Path", d: d_22};
+  function shape_d(e) {
     let s;
     s = SHAPES[e.shape] || SHAPES.rect;
     return s.d(Math.max(1, e.w), Math.max(1, e.h), e.radius, e);
   }
-  PL.shapeD = fn_e_3;
-  function fn_g(g) {
+  PL.shapeD = shape_d;
+  function grad_stops(g) {
     let s;
     function map_x(x) {
       return [(+x[0]), x[1]];
@@ -261,8 +261,8 @@
     s.sort(compare_p);
     return s;
   }
-  PL.gradStops = fn_g;
-  function fn_a(a, w, h, g) {
+  PL.gradStops = grad_stops;
+  function grad_line(a, w, h, g) {
     let r, len, dx, dy;
     if ((g && g.p0) && g.p1) {
       return [(g.p0[0] * w), (g.p0[1] * h), (g.p1[0] * w), (g.p1[1] * h)];
@@ -273,8 +273,8 @@
     dy = ((-Math.cos(r)) * len) / 2;
     return [((w / 2) - dx), ((h / 2) - dy), ((w / 2) + dx), ((h / 2) + dy)];
   }
-  PL.gradLine = fn_a;
-  function fn_g_2(g, w, h) {
+  PL.gradLine = grad_line;
+  function radial_geo(g, w, h) {
     let cx, cy, px, py;
     cx = w / 2;
     cy = h / 2;
@@ -288,14 +288,14 @@
     }
     return {cx: cx, cy: cy, R: (Math.hypot((px - cx), (py - cy)) || 1), ang: Math.atan2((py - cy), (px - cx)), rr: ((g.rr > 0) ? g.rr : 1)};
   }
-  PL.radialGeo = fn_g_2;
-  function fn_g_3(g) {
+  PL.radialGeo = radial_geo;
+  function tile_list(g) {
     let t;
     t = g.tile;
     return (t == null) ? [] : ((Array.isArray(t) ? t : [t]));
   }
-  PL.tileList = fn_g_3;
-  function fn_g_4(g, w, h) {
+  PL.tileList = tile_list;
+  function css_grad(g, w, h) {
     let st, l, dx, dy, len, ux, uy, ang, r, L;
     if (g.kind === "pattern") {
       function map_t(t) {
@@ -345,8 +345,8 @@
     }
     return ((("linear-gradient(" + (+ang.toFixed(2))) + "deg,") + st.map(map_s_3).join(",")) + ")";
   }
-  PL.cssGrad = fn_g_4;
-  function fn_id(id, g, w, h) {
+  PL.cssGrad = css_grad;
+  function svg_grad_def(id, g, w, h) {
     let stops, l;
     if (g.kind === "pattern") {
       var inner = "";
@@ -379,22 +379,22 @@
     l = PL.gradLine(g.a, w, h, g);
     return ((((((((((("<defs><linearGradient id=\"" + id) + "\" gradientUnits=\"userSpaceOnUse\" x1=\"") + l[0]) + "\" y1=\"") + l[1]) + "\" x2=\"") + l[2]) + "\" y2=\"") + l[3]) + "\">") + stops) + "</linearGradient></defs>";
   }
-  PL.svgGradDef = fn_id;
+  PL.svgGradDef = svg_grad_def;
   CACHE = PL.imgCache = PL.imgCache || {};
-  function fn_id_2(id, src) {
+  function load_img(id, src) {
     let im, p;
     if (CACHE[id] && (CACHE[id].src === src)) {
       return CACHE[id].p;
     }
     function fn_ok(ok) {
-      function fn() {
+      function onload_2() {
         ok(im);
       }
-      im.onload = fn;
-      function fn_2() {
+      im.onload = onload_2;
+      function onerror_2() {
         ok(null);
       }
-      im.onerror = fn_2;
+      im.onerror = onerror_2;
     }
     im = new Image();
     p = new Promise(fn_ok);
@@ -402,7 +402,7 @@
     CACHE[id] = {src: src, p: p, im: im};
     return p;
   }
-  PL.loadImg = fn_id_2;
+  PL.loadImg = load_img;
   TILEIMG = {};
   function tileImage(src) {
     let c, im;
@@ -412,13 +412,13 @@
     }
     im = new Image();
     c = TILEIMG[src] = {im: im, done: false};
-    function fn_3() {
+    function onload_3() {
       c.done = true;
       if (PL.onTileLoad) {
         PL.onTileLoad();
       }
     }
-    im.onload = fn_3;
+    im.onload = onload_3;
     im.src = src;
     return null;
   }
@@ -506,12 +506,12 @@
     }
     return f || "#000";
   }
-  function fn_e_4(e) {
+  function dash_arr(e) {
     let w;
     w = Math.max(1, (e.sw || 1)) * 2;
     return (e.dash === "dotted") ? [0.01, (w * 1.9)] : [(w * 3), (w * 2)];
   }
-  PL.dashArr = fn_e_4;
+  PL.dashArr = dash_arr;
   function wrap(ctx, text, maxW) {
     let out;
     out = [];
@@ -535,11 +535,11 @@
     String(text).split("\n").forEach(each_para);
     return out;
   }
-  function fn_e_5(e) {
+  function font_css(e) {
     return (((((e.italic ? "italic " : "")) + ((e.bold ? "700 " : "400 "))) + e.size) + "px ") + PL.fontStack(e.font);
   }
-  PL.fontCss = fn_e_5;
-  function fn_f(f) {
+  PL.fontCss = font_css;
+  function font_stack(f) {
     let F;
     function keep_x(x) {
       return x[0] === f;
@@ -547,7 +547,7 @@
     F = PL.FONTS.filter(keep_x)[0];
     return F ? F[1] : f;
   }
-  PL.fontStack = fn_f;
+  PL.fontStack = font_stack;
   function drawEl(ctx, e, imgs) {
     if ((PL.bgDraw && PL.bgOn) && PL.bgOn(e)) {
       PL.bgDraw(ctx, e);
@@ -705,7 +705,7 @@
     } else if (e.type === "image") {
       var im = imgs && imgs[e.id];
       if (im) {
-        function fn_4() {
+        function fn() {
           let k, dw, dh, z;
           ctx.save();
           ctx.clip(new Path2D(rr(e.w, e.h, (e.radius || 0))));
@@ -721,7 +721,7 @@
           ctx.drawImage(im, ((((e.w - dw)) / 2) + ((e.ox || 0))), ((((e.h - dh)) / 2) + ((e.oy || 0))), dw, dh);
           ctx.restore();
         }
-        var paintImg = fn_4;
+        var paintImg = fn;
         if (PL.fxPre) {
           PL.fxPre(ctx, e, paintImg);
         }
@@ -766,18 +766,18 @@
     ctx.restore();
   }
   PL.drawEl = drawEl;
-  function fn_f_2(f) {
+  function filter_css(f) {
     return ((((((((((((("brightness(" + (((f.br == null) ? 100 : f.br))) + "%) contrast(") + (((f.co == null) ? 100 : f.co))) + "%) saturate(") + (((f.sa == null) ? 100 : f.sa))) + "%) grayscale(") + ((f.gs || 0))) + "%) blur(") + ((f.bl || 0))) + "px) sepia(") + ((f.se || 0))) + "%)") + ((f.hu ? ((" hue-rotate(" + f.hu) + "deg)") : ""))) + ((f.iv ? ((" invert(" + f.iv) + "%)") : ""));
   }
-  PL.filterCss = fn_f_2;
-  function fn_ctx(ctx, pg) {
+  PL.filterCss = filter_css;
+  function paint_bg(ctx, pg) {
     let b;
     b = pg.bg || {t: "solid", c: "#fff"};
     ctx.fillStyle = (b.t === "grad") ? fillStyle(ctx, b, pg.w, pg.h) : b.c;
     ctx.fillRect(0, 0, pg.w, pg.h);
   }
-  PL.paintBg = fn_ctx;
-  function fn_pg(pg) {
+  PL.paintBg = paint_bg;
+  function safe_layout(pg) {
     let cv, ctx, els, copied, order;
     function any_e(e) {
       return ((e && (e.type === "text")) && e.safe) && (!e.kd);
@@ -895,8 +895,8 @@
     order.forEach(each_i);
     return Object.assign({}, pg, {els: els});
   }
-  PL.safeLayout = fn_pg;
-  async function fn_pg_2(pg, scale, imgSrc) {
+  PL.safeLayout = safe_layout;
+  async function render_page(pg, scale, imgSrc) {
     let cv, ctx, imgs, iso;
     pg = PL.safeLayout(pg);
     cv = document.createElement("canvas");
@@ -964,7 +964,7 @@
     }
     return cv;
   }
-  PL.renderPage = fn_pg_2;
+  PL.renderPage = render_page;
   PL.FONTS = [["Inter", "\"Inter\",\"Helvetica Neue\",Helvetica,Arial,system-ui,sans-serif"], ["Georgia", "Georgia,\"Times New Roman\",serif"], ["Palatino", "\"Palatino Linotype\",Palatino,\"Book Antiqua\",serif"], ["Impact", "Impact,\"Arial Narrow Bold\",sans-serif"], ["Trebuchet", "\"Trebuchet MS\",Verdana,sans-serif"], ["Verdana", "Verdana,Geneva,sans-serif"], ["Futura", "Futura,\"Century Gothic\",\"Trebuchet MS\",sans-serif"], ["Didot", "Didot,\"Bodoni MT\",\"Times New Roman\",serif"], ["Optima", "Optima,Candara,\"Segoe UI\",sans-serif"], ["Baskerville", "Baskerville,\"Baskerville Old Face\",Georgia,serif"], ["Courier", "\"Courier New\",Courier,monospace"], ["Rounded", "ui-rounded,\"SF Pro Rounded\",\"Arial Rounded MT Bold\",Nunito,system-ui,sans-serif"], ["Handwriting", "\"Bradley Hand\",\"Segoe Print\",\"Comic Sans MS\",cursive"], ["Marker", "\"Marker Felt\",\"Chalkboard SE\",\"Comic Sans MS\",cursive"], ["Kubasta", "Kubasta,\"Trebuchet MS\",sans-serif"], ["Monogram", "Monogram,\"Courier New\",monospace"], ["Dyslexic", "OpenDyslexic,\"Comic Sans MS\",sans-serif"], ["Iosevka", "\"Iosevka Term\",ui-monospace,Menlo,monospace"]];
   if (window.RadiiFonts) {
     RadiiFonts.attach(PL.FONTS);

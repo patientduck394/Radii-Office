@@ -62,7 +62,7 @@ def fn_zsfn():
                 return
             at = 0
             cfor let k = i - 1; k >= 0; k -= 1:
-                const p = out.indexOf(list[k])
+                p = out.indexOf(list[k])
                 if p != -1:
                     at = p + 1
                     break
@@ -85,12 +85,12 @@ def fn_zsfn():
         if full or "sheets" in changed or "sheets" in lost:
             def fn_id(id):
                 return RC.unit("s:" + id) != None
-            const exists = fn_id
-            const order = (RC.unit("sheets") or []).filter(exists)
-            const a = insertMissing(order, lost.sheets, exists)
+            exists = fn_id
+            order = (RC.unit("sheets") or []).filter(exists)
+            a = insertMissing(order, lost.sheets, exists)
             def map_s_2(s):
                 return s.id
-            const b = False if full else insertMissing(order, book.sheets.map(map_s_2), exists)
+            b = False if full else insertMissing(order, book.sheets.map(map_s_2), exists)
             if order.length:
                 def map_id(id):
                     return sheetById(id) or blankSheet(id)
@@ -100,8 +100,8 @@ def fn_zsfn():
                 again.push("sheets")
         def each_k_3(k):
             if k.indexOf("s:") == 0:
-                const s = sheetById(k.slice(2))
-                const m = changed[k]
+                s = sheetById(k.slice(2))
+                m = changed[k]
                 if not s or not m:
                     return
                 def each_f(f):
@@ -243,8 +243,8 @@ def fn_zsfn():
             if not c or c.s != act:
                 return
             try:
-                const a = cellRect(c.r0, c.c0)
-                const b = cellRect(c.r1, c.c1)
+                a = cellRect(c.r0, c.c0)
+                b = cellRect(c.r1, c.c1)
                 items.push({"key": p.id, "cls": "rc-box", "style": "left:" + a.x + "px;top:" + a.y + "px;width:" + (b.x + b.w - a.x) + "px;height:" + (b.y + b.h - a.y) + "px;border-color:" + p.color + ";background:" + p.color + "14", "html": "<span class=\"rc-flag\" style=\"background:" + p.color + "\">" + RC.esc(p.name) + "</span>"})
             except Exception as e:
                 pass
@@ -296,7 +296,7 @@ def fn_zsfn():
             del s.notes[cell]
         renderAll(False)
         persistSheets()
-    def fn_2():
+    def list_2():
         out = []
         def each_s_3(s):
             def each_cell(cell):
@@ -305,24 +305,24 @@ def fn_zsfn():
             Object.keys(s.notes or {}).forEach(each_cell)
         book.sheets.forEach(each_s_3)
         return out
-    def fn_text(text, me):
+    def add_2(text, me):
         s = sh()
         cell = idOf(sel.act.r, sel.act.c)
         def note_change_fn_old(old):
             return (old + "\n" if old else "") + me.name + ": " + text.replace(regex(r"\n", "g"), " ")
         noteChange(s.id, cell, note_change_fn_old)
         return True
-    def fn_id_2(id, text, me):
+    def reply_2(id, text, me):
         p = id.split("|")
         def note_change_fn_old_2(old):
             return (old + "\n" if old else "") + me.name + ": " + text.replace(regex(r"\n", "g"), " ")
         noteChange(p[0], p[1], note_change_fn_old_2)
-    def fn_id_3(id):
+    def resolve_2(id):
         p = id.split("|")
         def note_change_fn():
             return ""
         noteChange(p[0], p[1], note_change_fn)
-    def fn_id_4(id):
+    def jump_2(id):
         p = id.split("|")
         def find_index_s_3(s):
             return s.id == p[0]
@@ -331,37 +331,40 @@ def fn_zsfn():
             switchSheet(i)
         rc = rcOf(p[1])
         selectCell(rc.r, rc.c)
-    comments = {"hint": "Comment on the selected cell", "list": fn_2, "add": fn_text, "reply": fn_id_2, "resolve": fn_id_3, "jump": fn_id_4}
+    comments = {"hint": "Comment on the selected cell", "list": list_2, "add": add_2, "reply": reply_2, "resolve": resolve_2, "jump": jump_2}
     # ---------- Wire it up ----------
-    def fn_m(m):
+    def toast_2(m):
         try:
             toast(m)
         except Exception as e:
             pass
-    def fn_k(k):
+    def mergeable_2(k):
         return k == "sheets"
-    RC.init({"app": "imbuer", "appName": "Imbuer", "docName": "workbook", "toast": fn_m, "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": fn_k, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
+    RC.init({"app": "imbuer", "appName": "Imbuer", "docName": "workbook", "toast": toast_2, "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": mergeable_2, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
     # Every edit ends in persistSheets(): that's our "something changed" signal!
     origPersist = window.persistSheets
-    def fn_3():
+    @function
+    def persist_sheets():
         origPersist.apply(this, arguments)
         RC.changed()
         RC.cursorMoved()
-    window.persistSheets = fn_3
+    window.persistSheets = persist_sheets
     # Selections move without saving, so drawSel tells presence too!
     origDrawSel = window.drawSel
-    def fn_4():
+    @function
+    def draw_sel():
         r = origDrawSel.apply(this, arguments)
         RC.cursorMoved()
         drawSoon()
         return r
-    window.drawSel = fn_4
+    window.drawSel = draw_sel
     origInit = window.initGrid
-    def fn_5():
+    @function
+    def init_grid():
         r = origInit.apply(this, arguments)
         drawSoon()
         return r
-    window.initGrid = fn_5
+    window.initGrid = init_grid
     # Share buttons: the Excel title bar + the Imbuer Classic sidebar!
     tr = document.querySelector("#titlebar .tb-right")
     if tr:

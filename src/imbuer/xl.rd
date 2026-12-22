@@ -17,7 +17,7 @@ def fn_np5v():
             toast("Type a number from 1 to 1000!")
             return 0
         return n
-    async def fn_where(where):
+    async def insert_rows(where):
         R = rng()
         s = sh()
         n = await askCount("Insert rows " + where, "How many rows?")
@@ -33,8 +33,8 @@ def fn_np5v():
                 sh().limR = Math.min(sh().rows, at - 1 + n)
         change(change_fn, {"rebuild": True})
         toast("Inserted " + n + " row" + ("s" if n > 1 else "") + (" at the end!" if where == "end" else " " + where + "!"))
-    X.insertRows = fn_where
-    async def fn_where_2(where):
+    X.insertRows = insert_rows
+    async def insert_cols(where):
         R = rng()
         s = sh()
         n = await askCount("Add columns" if where == "end" else "Insert columns " + where, "How many columns?")
@@ -50,7 +50,7 @@ def fn_np5v():
                 sh().limC = Math.min(sh().cols, at + n)
         change(change_fn_2, {"rebuild": True})
         toast(("Added " if where == "end" else "Inserted ") + n + " column" + ("s" if n > 1 else "") + "!")
-    X.insertCols = fn_where_2
+    X.insertCols = insert_cols
     # right-click the + at the end of the columns or rows
     def on_contextmenu(e):
         t = e.target.closest and e.target.closest(".addc, .addr")
@@ -59,10 +59,12 @@ def fn_np5v():
         e.preventDefault()
         e.stopPropagation()
         col = t.classList.contains("addc")
-        openMenu(None, [{"label": "Add Several Columns…" if col else "Add Several Rows…", "icon": "insertRow", "run": lambda: X.insertCols("end") if col else X.insertRows("end")}], {"point": {"x": e.clientX, "y": e.clientY}})
+        def run_2():
+            return X.insertCols("end") if col else X.insertRows("end")
+        openMenu(None, [{"label": "Add Several Columns…" if col else "Add Several Rows…", "icon": "insertRow", "run": run_2}], {"point": {"x": e.clientX, "y": e.clientY}})
     document.addEventListener("contextmenu", on_contextmenu, True)
     # ---------- #8: pull the selection to a cell you type ----------
-    async def fn():
+    async def pull_to():
         S = rng()
         s = sh()
         v = await promptDialog("Pull to…", "Pull the selection to which cell? (like B20)", "", "Formulas move with it, just like dragging the corner dot. Pull down, up, left or right.")
@@ -91,7 +93,7 @@ def fn_np5v():
             T.c0 = Math.max(0, t.c)
         applyFill(S, T)
         toast("Pulled to " + getColumnName(T.c1) + T.r1 + "!")
-    X.pullTo = fn
+    X.pullTo = pull_to
     def on_contextmenu_2(e):
         if not (e.target.closest and e.target.closest("#fill-handle")):
             return
@@ -104,7 +106,9 @@ def fn_np5v():
     fix = (X.fix := {"on": False, "mode": "both"})
     def refAt(inp, pos):
         refs = FormulaEngine.refsIn(inp.value)
-        return refs.find(lambda x: pos >= x.s and pos <= x.e and x.ref.kind == "cell")
+        def find_x(x):
+            return pos >= x.s and pos <= x.e and x.ref.kind == "cell"
+        return refs.find(find_x)
     def restyle(inp, hit, on):
         bang = hit.text.lastIndexOf("!")
         pre = hit.text.slice(0, bang + 1) if bang >= 0 else ""
@@ -141,8 +145,8 @@ def fn_np5v():
         fix.mode = "col" if fix.mode == "both" else ("row" if fix.mode == "col" else "both")
         paintFix()
         if fix.on and isEditing():
-            const inp = activeInput()
-            const hit = refAt(inp, inp.selectionStart)
+            inp = activeInput()
+            hit = refAt(inp, inp.selectionStart)
             if hit:
                 restyle(inp, hit, True)
             inp.focus()
@@ -151,7 +155,11 @@ def fn_np5v():
         m = document.getElementById("fx-fixmode")
         if not b or not m:
             return
-        [b, m].forEach(lambda x: x.addEventListener("mousedown", lambda e: e.preventDefault()))
+        def each_x(x):
+            def on_mousedown(e):
+                return e.preventDefault()
+            return x.addEventListener("mousedown", on_mousedown)
+        [b, m].forEach(each_x)
         # keep the caret where it is in the formula
         b.addEventListener("click", toggleFix)
         m.addEventListener("click", cycleMode)
@@ -159,17 +167,18 @@ def fn_np5v():
         # references you point at with the mouse come in fixed when the lock is on
         orig = window.insertPointRef
         if typeof(orig) == "function":
-            def fn_r(R, si):
+            @function
+            def insert_point_ref(R, si):
                 global pointRef
                 orig.apply(this, arguments)
                 if fix.on and pointRef:
-                    const inp = activeInput()
-                    const hit = refAt(inp, pointRef.e - 1)
+                    inp = activeInput()
+                    hit = refAt(inp, pointRef.e - 1)
                     if hit and hit.s >= pointRef.s:
-                        const end = restyle(inp, hit, True)
+                        end = restyle(inp, hit, True)
                         if end != None:
                             pointRef = {"s": pointRef.s, "e": end, "R": R, "si": si}
-            window.insertPointRef = fn_r
+            window.insertPointRef = insert_point_ref
     if document.readyState == "loading":
         document.addEventListener("DOMContentLoaded", init)
     else:
@@ -186,7 +195,8 @@ def fn_np5v_2():
     if not FE or FE.__xl:
         return
     FE.__xl = True
-    colName = lambda i: FE.indexToCol(i)
+    def colName(i):
+        return FE.indexToCol(i)
     def translate(f, row, col, names):
         if typeof(f) != "string" or f[0] != "=" or not regex(r"[@_.]", "").test(f):
             return f
@@ -206,17 +216,26 @@ def fn_np5v_2():
                     return m
                 return c + Math.round(v) if Number.isFinite(v) and v >= 1 else "#REF!"
             part = part.replace(regex(r"(\$?[A-Za-z]{1,3})@\(\s*([^()]*?)\s*\)", "g"), replace_m)
-            part = part.replace(regex(r"(\$?[A-Za-z]{1,3})@(row)\b", "gi"), lambda m, c: c + row)
+            def replace_m_2(m, c):
+                return c + row
+            part = part.replace(regex(r"(\$?[A-Za-z]{1,3})@(row)\b", "gi"), replace_m_2)
             # C@row
-            part = part.replace(regex(r"\bcolumn_([A-Za-z]{1,3})\b", "gi"), lambda m, c: c.toUpperCase() + ":" + c.toUpperCase())
-            part = part.replace(regex(r"\brow_(\d+)\b", "gi"), lambda m, n: n + ":" + n)
-            part = part.replace(regex(r"\b([A-Za-z_][A-Za-z0-9_]*)\.(\$?[A-Za-z]{1,3}\$?\d+)\b", "g"), lambda m, sn, ref: names.get(sn.toLowerCase()) + "!" + ref if names.has(sn.toLowerCase()) else m)
+            def replace_m_3(m, c):
+                return c.toUpperCase() + ":" + c.toUpperCase()
+            part = part.replace(regex(r"\bcolumn_([A-Za-z]{1,3})\b", "gi"), replace_m_3)
+            def replace_m_4(m, n):
+                return n + ":" + n
+            part = part.replace(regex(r"\brow_(\d+)\b", "gi"), replace_m_4)
+            def replace_m_5(m, sn, ref):
+                return names.get(sn.toLowerCase()) + "!" + ref if names.has(sn.toLowerCase()) else m
+            part = part.replace(regex(r"\b([A-Za-z_][A-Za-z0-9_]*)\.(\$?[A-Za-z]{1,3}\$?\d+)\b", "g"), replace_m_5)
             # sheet_name.A1
             return part
         return f.split(regex(r'("(?:[^"]|"")*")', "")).map(map_part).join("")
     orig = FE.evaluateWorkbook
-    def fn_sheets(sheets):
-        names = new Map()
+    @function
+    def evaluate_workbook(sheets):
+        names = Map()
         def each_s(s):
             if regex(r"^[A-Za-z_][A-Za-z0-9_]*$", "").test(s.name):
                 names.set(s.name.toLowerCase(), s.name)
@@ -225,12 +244,12 @@ def fn_np5v_2():
             data = s.data
             changed = False
             for id in Object.keys(s.data):
-                const v = s.data[id]
+                v = s.data[id]
                 if typeof(v) == "string" and v[0] == "=" and regex(r"[@_.]", "").test(v):
-                    const p = FE.parseCellRef(id)
+                    p = FE.parseCellRef(id)
                     if not p:
                         continue
-                    const t = translate(v, p.row, p.col, names)
+                    t = translate(v, p.row, p.col, names)
                     if t != v:
                         if not changed:
                             data = Object.assign({}, s.data)
@@ -239,6 +258,6 @@ def fn_np5v_2():
             return Object.assign({}, s, {"data": data}) if changed else s
         fixed = sheets.map(map_s)
         return orig.call(this, fixed)
-    FE.evaluateWorkbook = fn_sheets
+    FE.evaluateWorkbook = evaluate_workbook
     FE.translateRefs = translate
 fn_np5v_2()

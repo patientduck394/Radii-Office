@@ -54,7 +54,7 @@ def fn_690d():
                 return
             at = 0
             cfor let k = i - 1; k >= 0; k -= 1:
-                const p = out.indexOf(list[k])
+                p = out.indexOf(list[k])
                 if p != -1:
                     at = p + 1
                     break
@@ -106,16 +106,16 @@ def fn_690d():
         if full or "order" in changed or "order" in lost:
             def fn_id(id):
                 return RC.unit("sl:" + id) != None
-            const exists = fn_id
-            const order = (RC.unit("order") or []).filter(exists)
-            const a = insertMissing(order, lost.order, exists)
+            exists = fn_id
+            order = (RC.unit("order") or []).filter(exists)
+            a = insertMissing(order, lost.order, exists)
             def map_s_2(s):
                 return s.id
-            const b = False if full else insertMissing(order, slides.map(map_s_2), exists)
+            b = False if full else insertMissing(order, slides.map(map_s_2), exists)
             if order.length:
                 def map_id(id):
                     return slideById(id) or {"id": id, "title": "", "background": "#000", "elements": []}
-                const next = order.map(map_id)
+                next = order.map(map_id)
                 slides.length = 0
                 def each_s_3(s):
                     slides.push(s)
@@ -231,8 +231,8 @@ def fn_690d():
                 glowLayer.style.zIndex = "9999"
             if glowLayer.parentNode != canvasEl:
                 canvasEl.appendChild(glowLayer)
-            const act = slides[activeSlideIndex].id if slides[activeSlideIndex] else None
-            const items = []
+            act = slides[activeSlideIndex].id if slides[activeSlideIndex] else None
+            items = []
             def each_p(p):
                 c = p.cur
                 if not c or c.s != act or not c.e:
@@ -274,7 +274,7 @@ def fn_690d():
     # ---------- Comments: threads on slides ----------
     def slideNow():
         return slides[activeSlideIndex]
-    def fn():
+    def list_2():
         out = []
         def each_s_5(s, i):
             def each_c(c):
@@ -282,7 +282,7 @@ def fn_690d():
             (s.comments or []).forEach(each_c)
         slides.forEach(each_s_5)
         return out
-    def fn_text(text, me):
+    def add_2(text, me):
         s = slideNow()
         if not s:
             return False
@@ -290,7 +290,7 @@ def fn_690d():
         s.comments.push({"id": "c" + RC.uid(8), "items": [{"by": me.id, "name": me.name, "text": text, "at": Date.now()}]})
         renderThumbnails()
         return True
-    def fn_id_2(id, text, me):
+    def reply_2(id, text, me):
         p = id.split("|")
         s = slideById(p[0])
         def find_x(x):
@@ -299,7 +299,7 @@ def fn_690d():
         if c:
             c.items.push({"by": me.id, "name": me.name, "text": text, "at": Date.now()})
             renderThumbnails()
-    def fn_id_3(id):
+    def resolve_2(id):
         p = id.split("|")
         s = slideById(p[0])
         if s:
@@ -307,42 +307,46 @@ def fn_690d():
                 return x.id != p[1]
             s.comments = (s.comments or []).filter(keep_x)
             renderThumbnails()
-    def fn_id_4(id):
+    def jump_2(id):
         def find_index_s_4(s):
             return s.id == id.split("|")[0]
         i = slides.findIndex(find_index_s_4)
         if i >= 0:
             window.Amber.goToSlide(i)
-    comments = {"hint": "Comment on this slide", "list": fn, "add": fn_text, "reply": fn_id_2, "resolve": fn_id_3, "jump": fn_id_4}
+    comments = {"hint": "Comment on this slide", "list": list_2, "add": add_2, "reply": reply_2, "resolve": resolve_2, "jump": jump_2}
     # ---------- Wire it up ----------
-    def fn_k(k):
+    def mergeable_2(k):
         return k == "order"
-    RC.init({"app": "amber", "appName": "Amber", "docName": "presentation", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": fn_k, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
+    RC.init({"app": "amber", "appName": "Amber", "docName": "presentation", "adapter": {"snapshot": snapshot, "apply": apply, "mergeable": mergeable_2, "begin": begin, "backup": backup, "hasBackup": hasBackup, "restore": restore, "cursor": cursor, "where": where, "drawCursors": drawCursors, "follow": follow, "comments": comments}})
     # Every change ends in an autosave: that's our "something changed" signal!
     origQueue = window.amberQueueSave
-    def fn_2():
+    @function
+    def amber_queue_save():
         origQueue.apply(this, arguments)
         RC.changed()
-    window.amberQueueSave = fn_2
+    window.amberQueueSave = amber_queue_save
     origSaveNow = window.amberSaveNow
-    def fn_3():
+    @function
+    def amber_save_now():
         origSaveNow.apply(this, arguments)
         RC.changed()
-    window.amberSaveNow = fn_3
+    window.amberSaveNow = amber_save_now
     # Redraws wipe the canvas: put the remote selection glows back each time!
     origRender = window.renderActiveSlide
-    def fn_4():
+    @function
+    def render_active_slide():
         r = origRender.apply(this, arguments)
         RC.cursorMoved()
         drawCursors(peersNow)
         return r
-    window.renderActiveSlide = fn_4
+    window.renderActiveSlide = render_active_slide
     origThumbs = window.renderThumbnails
-    def fn_5():
+    @function
+    def render_thumbnails():
         r = origThumbs.apply(this, arguments)
         drawCursors(peersNow)
         return r
-    window.renderThumbnails = fn_5
+    window.renderThumbnails = render_thumbnails
     # Dragging + typing show up live for everyone!
     def on_mousemove():
         if typeof(draggedElement) != "undefined" and (draggedElement or resizingElement):

@@ -264,19 +264,19 @@ def lorem():
     commit()
 ` }
   ];
-  function fn_m(m) {
+  function toast_2(m) {
     X.toast(m);
   }
-  function fn() {
+  function examples_2() {
     return EX;
   }
-  function fn_2() {
+  function docs_2() {
     return "api.pally: doc(), page(), selection(), select(ids), addShape(shape, props), addText(text, props), update(el, props), remove(els), commit(). Events (api.on): \"select\" and \"change\".";
   }
-  function fn_3() {
+  function presets_2() {
     return PRESETS;
   }
-  function fn_api(api) {
+  function script_2(api) {
     let cc, rgbOf, hex;
     cc = null;
     function fn_c(c) {
@@ -302,33 +302,33 @@ def lorem():
       return "#" + r.map(map_n).join("");
     }
     hex = fn_r;
-    function fn_4() {
+    function page_size_2() {
       let p;
       p = pg();
       return [p.w, p.h];
     }
-    function fn_l(l) {
+    function select_2(l) {
       function map_x(x) {
         return (x && x.id) ? x.id : x;
       }
       P.select(((l || [])).map(map_x));
       return null;
     }
-    function fn_kind(kind, o) {
+    function add_shape_2(kind, o) {
       let e;
       o = o || {};
       e = PL.T.shape(String(kind), (o.x || 0), (o.y || 0), (o.w || 200), (o.h || ((o.w || 200))), ((o.fill === undefined) ? "#ff8a1f" : o.fill), o);
       pg().els.push(e);
       return e;
     }
-    function fn_text(text, o) {
+    function add_text_2(text, o) {
       let e;
       o = o || {};
       e = PL.T.text(String(text), (o.x || 0), (o.y || 0), (o.w || 600), (o.size || 48), o);
       pg().els.push(e);
       return e;
     }
-    function fn_l_2(l) {
+    function remove_2(l) {
       let ids, p;
       function map_x_2(x) {
         return (x && x.id) ? x.id : x;
@@ -341,45 +341,45 @@ def lorem():
       p.els = p.els.filter(keep_e_2);
       return null;
     }
-    function fn_5() {
+    function commit_2() {
       P.drawPage();
       P.commit();
       return null;
     }
-    function fn_h(h, s, l) {
+    function hsl_2(h, s, l) {
       return ((((("hsl(" + (Math.round(h) % 360)) + " ") + Math.round(s)) + "% ") + Math.round(l)) + "%)";
     }
-    function fn_a(a, b, t) {
+    function mix_2(a, b, t) {
       let x, y;
       x = rgbOf(a);
       y = rgbOf(b);
       return hex([(x[0] + (((y[0] - x[0])) * t)), (x[1] + (((y[1] - x[1])) * t)), (x[2] + (((y[2] - x[2])) * t))]);
     }
-    function fn_c_2(c, t) {
+    function darker_2(c, t) {
       function map_v(v) {
         return v * ((1 - (((t == null) ? 0.2 : t))));
       }
       return hex(rgbOf(c).map(map_v));
     }
-    function fn_c_3(c, t) {
+    function lighter_2(c, t) {
       function map_v_2(v) {
         return v + (((255 - v)) * (((t == null) ? 0.2 : t)));
       }
       return hex(rgbOf(c).map(map_v_2));
     }
-    return {selection: sel, page: pg, page_size: fn_4, select: fn_l, add_shape: fn_kind, add_text: fn_text, remove: fn_l_2, commit: fn_5, hsl: fn_h, mix: fn_a, darker: fn_c_2, lighter: fn_c_3};
+    return {selection: sel, page: pg, page_size: page_size_2, select: select_2, add_shape: add_shape_2, add_text: add_text_2, remove: remove_2, commit: commit_2, hsl: hsl_2, mix: mix_2, darker: darker_2, lighter: lighter_2};
   }
-  function fn_api_2(api) {
-    function fn_6() {
+  function api_2(api) {
+    function doc_2() {
       return P.doc();
     }
-    function fn_ids(ids) {
+    function select_3(ids) {
       function map_x_3(x) {
         return (x && x.id) ? x.id : x;
       }
       P.select(((ids || [])).map(map_x_3));
     }
-    function fn_shape(shape, o) {
+    function add_shape_3(shape, o) {
       let e;
       o = o || {};
       e = PL.T.shape(shape, (o.x || 0), (o.y || 0), (o.w || 200), (o.h || 200), ((o.fill === undefined) ? "#ff8a1f" : o.fill), o);
@@ -387,7 +387,7 @@ def lorem():
       P.drawPage();
       return e;
     }
-    function fn_text_2(text, o) {
+    function add_text_3(text, o) {
       let e;
       o = o || {};
       e = PL.T.text(text, (o.x || 0), (o.y || 0), (o.w || 400), (o.size || 48), o);
@@ -395,11 +395,11 @@ def lorem():
       P.drawPage();
       return e;
     }
-    function fn_e(e, props) {
+    function update_2(e, props) {
       Object.assign(e, (props || {}));
       P.drawPage();
     }
-    function fn_els(els) {
+    function remove_3(els) {
       let ids, p;
       function map_x_4(x) {
         return x.id || x;
@@ -412,16 +412,16 @@ def lorem():
       p.els = p.els.filter(keep_e_3);
       P.drawPage();
     }
-    function fn_7() {
+    function commit_3() {
       P.drawPage();
       P.commit();
     }
-    return {pally: {doc: fn_6, page: pg, selection: sel, select: fn_ids, addShape: fn_shape, addText: fn_text_2, update: fn_e, remove: fn_els, commit: fn_7}};
+    return {pally: {doc: doc_2, page: pg, selection: sel, select: select_3, addShape: add_shape_3, addText: add_text_3, update: update_2, remove: remove_3, commit: commit_3}};
   }
-  R.init("pally", {toast: fn_m, examples: fn, docs: fn_2, presets: fn_3, script: fn_api, api: fn_api_2});
+  R.init("pally", {toast: toast_2, examples: examples_2, docs: docs_2, presets: presets_2, script: script_2, api: api_2});
   oc = P.commit;
   os = P.select;
-  function fn_8() {
+  function commit_4() {
     let r;
     r = oc.apply(this, arguments);
     try {
@@ -433,8 +433,8 @@ def lorem():
     }
     return r;
   }
-  P.commit = fn_8;
-  function fn_9() {
+  P.commit = commit_4;
+  function select_4() {
     let r;
     r = os.apply(this, arguments);
     try {
@@ -446,7 +446,7 @@ def lorem():
     }
     return r;
   }
-  P.select = fn_9;
+  P.select = select_4;
   function menu(a) {
     let cmds;
     cmds = R.commands("pally");
@@ -455,25 +455,25 @@ def lorem():
     }
     function open_fn_p(p) {
       function each_b(b) {
-        function fn_10() {
+        function onclick_2() {
           X.closePop && X.closePop();
           R.runCommand("pally", cmds[(+b.dataset.i)].id);
         }
-        b.onclick = fn_10;
+        b.onclick = onclick_2;
       }
       p.querySelectorAll("#plc [data-i]").forEach(each_b);
-      function fn_11() {
+      function onclick_3() {
         X.closePop && X.closePop();
         R.openManager("pally");
       }
-      p.querySelector("#plm").onclick = fn_11;
+      p.querySelector("#plm").onclick = onclick_3;
     }
     X.open(a, (("<h5>Plugins</h5>" + ((cmds.length ? (("<div class=\"pro-col\" id=\"plc\">" + cmds.map(map_c).join("")) + "</div>") : "<p class=\"pro-none\" style=\"margin-top:0\">No plugin commands yet!</p>"))) + "<div class=\"pro-row\"><button class=\"pro-go\" id=\"plm\">Manage plugins…</button></div>"), open_fn_p);
   }
   X.btn("auto", "Plugins", menu);
-  function fn_12() {
+  function open_2() {
     R.openManager("pally");
   }
-  window.PallyPlugins = {open: fn_12};
+  window.PallyPlugins = {open: open_2};
 }
 fn_9xpl();

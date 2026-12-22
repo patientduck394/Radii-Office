@@ -13,13 +13,17 @@ async def fn_07u1():
     OH.sync.connect()
     OH.phos.start()
     OH.watchStart()
-    p = new URLSearchParams(location.search)
+    p = URLSearchParams(location.search)
     if p.get("app"):
-        setTimeout(lambda: OH.open(p.get("app"), {"file": p.get("file")}), 300)
+        def later():
+            return OH.open(p.get("app"), {"file": p.get("file")})
+        setTimeout(later, 300)
     if not OH.state.welcomed:
         OH.state.welcomed = True
         OH.save()
-        setTimeout(lambda: OH.notify({"app": "system", "title": "Welcome to Onehub", "body": "All your Radii apps, documents and notifications are here.", "key": "welcome"}), 1200)
+        def later_2():
+            return OH.notify({"app": "system", "title": "Welcome to Onehub", "body": "All your Radii apps, documents and notifications are here.", "key": "welcome"})
+        setTimeout(later_2, 1200)
     if "serviceWorker" in navigator and OH.isHub:
         try:
             navigator.serviceWorker.register("sw.js")

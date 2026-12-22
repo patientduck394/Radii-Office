@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally effects (Unlicense / CC0): outline, shadow, glow, neon, echo, splice, glitch, hollow, lift, background and blur.
 # The page on screen (CSS) and the picture you download (canvas) are drawn from the same data: e.fx = { k, c, c2, w, b, d, r }.
-use strict
 PL = (window.PL := window.PL or {})
 P = {"none": {"name": "None", "all": True}, "shadow": {"name": "Shadow", "all": True, "d": {"c": "#000000", "w": 0.45, "b": 14, "d": 8}}, "lift": {"name": "Lift", "all": True, "d": {"c": "#000000", "w": 0.3, "b": 18, "d": 10}}, "outline": {"name": "Outline", "all": True, "d": {"c": "#14161f", "w": 4}}, "glow": {"name": "Glow", "all": True, "d": {"c": "#ffd23f", "b": 24}}, "neon": {"name": "Neon", "all": True, "d": {"c": "#ff2bd6", "b": 22}}, "hollow": {"name": "Hollow", "text": True, "d": {"c": "#14161f", "w": 3}}, "splice": {"name": "Splice", "text": True, "d": {"c": "#14161f", "c2": "#ff7f11", "w": 3, "d": 8}}, "echo": {"name": "Echo", "text": True, "d": {"c": "#ff8a1f", "d": 8}}, "glitch": {"name": "Glitch", "text": True, "d": {"c": "#00e5ff", "c2": "#ff2bd6", "d": 5}}, "bg": {"name": "Background", "text": True, "d": {"c": "#ffe066", "r": 14}}}
 PL.FX = P
@@ -13,12 +12,12 @@ def fn_hex(hex, a):
     n = parseInt(m[1], 16)
     return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"
 rgba = fn_hex
-def fn_k(k):
+def fx_make(k):
     p = P[k]
     return None if not p or k == "none" else Object.assign({"k": k}, p.d)
-PL.fxMake = fn_k
+PL.fxMake = fx_make
 # ----- the page on screen -----
-def fn_e(e):
+def fx_filters(e):
     # for shapes and pictures (and a blur for everything)
     f = []
     fx = e.fx
@@ -40,8 +39,8 @@ def fn_e(e):
     if e.blur > 0:
         f.push("blur(" + e.blur + "px)")
     return f
-PL.fxFilters = fn_e
-def fn_e_2(e):
+PL.fxFilters = fx_filters
+def fx_text_css(e):
     fx = e.fx
     if not fx or e.type != "text":
         return ""
@@ -65,7 +64,7 @@ def fn_e_2(e):
         case "bg":
             return "background:" + fx.c + ";border-radius:" + fx.r + "px;padding:" + Math.round(e.size * 0.12) + "px " + Math.round(e.size * 0.3) + "px;box-sizing:border-box;"
     return ""
-PL.fxTextCss = fn_e_2
+PL.fxTextCss = fx_text_css
 # ----- the picture you download -----
 def fn_ctx(ctx, c, w, draw):
     # a flat colored copy of the drawing in 8 directions (works for shapes and pictures)
@@ -83,7 +82,7 @@ def fn_ctx(ctx, c, w, draw):
     dirs.forEach(each_o_2)
 sil = fn_ctx
 # before a shape or picture is drawn: glow, shadow and outline (draw = a function that paints it once)
-def fn_ctx_2(ctx, e, draw):
+def fx_pre(ctx, e, draw):
     fx = e.fx
     if not fx or e.type == "text":
         return False
@@ -106,12 +105,12 @@ def fn_ctx_2(ctx, e, draw):
         ctx.shadowOffsetX = fx.d * 0.2
         ctx.shadowOffsetY = fx.d
     return False
-PL.fxPre = fn_ctx_2
-def fn_ctx_3(ctx, e):
+PL.fxPre = fx_pre
+def fx_blur(ctx, e):
     if e.blur > 0 and "filter" in ctx:
         ctx.filter = "blur(" + e.blur + "px)"
-PL.fxBlur = fn_ctx_3
-def fn_ctx_4(ctx, e):
+PL.fxBlur = fx_blur
+def fx_box(ctx, e):
     fx = e.fx
     if not fx or fx.k != "bg" or e.type != "text":
         return
@@ -125,9 +124,9 @@ def fn_ctx_4(ctx, e):
         ctx.rect(0, 0, e.w, e.h)
     ctx.fill()
     ctx.restore()
-PL.fxBox = fn_ctx_4
+PL.fxBox = fx_box
 # one line of text, with its effect
-def fn_ctx_5(ctx, e, ln, x, y):
+def fx_line(ctx, e, ln, x, y):
     fx = e.fx
     fill = ctx.fillStyle
     ctx.lineJoin = "round"
@@ -194,10 +193,10 @@ def fn_ctx_5(ctx, e, ln, x, y):
             ctx.fillText(ln, x, y)
             return
     ctx.fillText(ln, x, y)
-PL.fxLine = fn_ctx_5
+PL.fxLine = fx_line
 # the little picture of an effect on its button
-def fn_k_2(k):
+def fx_preview_css(k):
     fx = PL.fxMake(k)
     e = {"type": "text", "size": 26, "fx": fx}
     return PL.fxTextCss(e) if fx else ""
-PL.fxPreviewCss = fn_k_2
+PL.fxPreviewCss = fx_preview_css

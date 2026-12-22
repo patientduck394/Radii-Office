@@ -34,15 +34,15 @@ export def getRangeValues(data, startRef, endRef):
     cfor let r = Math.min(s.row, e.row); r <= Math.max(s.row, e.row); r += 1:
         cfor let c = Math.min(s.col, e.col); c <= Math.max(s.col, e.col); c += 1:
             # Missing cells count as 0!
-            const raw = "0" if data[cellId(c, r)] == undefined else data[cellId(c, r)]
+            raw = "0" if data[cellId(c, r)] == undefined else data[cellId(c, r)]
             if String(raw).startsWith("="):
                 continue
             # unresolved formula: skip!
-            const n = numOrNull(raw)
+            n = numOrNull(raw)
             if n is not null:
                 vals.push(n)
     return vals
-FNAMES = new Set(["SUM", "AVG", "MIN", "MAX", "COUNT"])
+FNAMES = Set(["SUM", "AVG", "MIN", "MAX", "COUNT"])
 class ArithParser:
     def constructor(text):
         this.text = text
@@ -63,11 +63,11 @@ class ArithParser:
             return None
         cfor ; ; :
             this.skipWs()
-            const c = this.text[this.pos]
+            c = this.text[this.pos]
             if c != "+" and c != "-":
                 return l
             this.pos += 1
-            const r = this.parseTerm()
+            r = this.parseTerm()
             if not r:
                 return None
             l = {"kind": "add", "l": l, "r": r} if c == "+" else {"kind": "sub", "l": l, "r": r}
@@ -77,11 +77,11 @@ class ArithParser:
             return None
         cfor ; ; :
             this.skipWs()
-            const c = this.text[this.pos]
+            c = this.text[this.pos]
             if c != "*" and c != "/":
                 return l
             this.pos += 1
-            const r = this.parseFactor()
+            r = this.parseFactor()
             if not r:
                 return None
             l = {"kind": "mul", "l": l, "r": r} if c == "*" else {"kind": "div", "l": l, "r": r}
@@ -92,7 +92,7 @@ class ArithParser:
         c = this.text[this.pos]
         if c == "(":
             this.pos += 1
-            const n = this.parseExpr()
+            n = this.parseExpr()
             if not n:
                 return None
             this.skipWs()
@@ -102,7 +102,7 @@ class ArithParser:
             return n
         if c == "-":
             this.pos += 1
-            const v = this.parseFactor()
+            v = this.parseFactor()
             return {"kind": "neg", "v": v} if v else None
         num = regex(r"^[0-9]+(\.[0-9]+)?", "").exec(this.text.slice(this.pos))
         if num:
@@ -110,22 +110,22 @@ class ArithParser:
             return {"kind": "num", "value": parseFloat(num[0])}
         word = regex(r"^[A-Za-z]+", "").exec(this.text.slice(this.pos))
         if word:
-            const name = word[0].toUpperCase()
-            let j = this.pos + word[0].length
+            name = word[0].toUpperCase()
+            j = this.pos + word[0].length
             while j < this.text.length and regex(r"\s", "").test(this.text[j]):
                 j += 1
             if this.text[j] == "(":
                 if not FNAMES.has(name):
                     return None
                 this.pos = j + 1
-                const start = this.parseRef()
+                start = this.parseRef()
                 if not start:
                     return None
                 this.skipWs()
                 if this.text[this.pos] != ":":
                     return None
                 this.pos += 1
-                const end = this.parseRef()
+                end = this.parseRef()
                 if not end:
                     return None
                 this.skipWs()
@@ -134,7 +134,7 @@ class ArithParser:
                 this.pos += 1
                 this.refs.push(*rangeCells(start, end))
                 return {"kind": "call", "fn": name, "start": start, "end": end}
-            const ref = regex(r"^([A-Za-z]+\d+)", "").exec(this.text.slice(this.pos))
+            ref = regex(r"^([A-Za-z]+\d+)", "").exec(this.text.slice(this.pos))
             if ref and parseCellRef(ref[1]):
                 this.pos += ref[1].length
                 this.refs.push(ref[1].toUpperCase())
@@ -159,7 +159,7 @@ def rangeCells(startRef, endRef):
             out.push(cellId(c, r))
     return out
 def parseArithmetic(inner):
-    parser = new ArithParser(inner.toUpperCase())
+    parser = ArithParser(inner.toUpperCase())
     node = parser.parse()
     if not node:
         return None
@@ -195,16 +195,20 @@ def evalNode(node, data):
             return evalNode(node.l, data) / evalNode(node.r, data)
         case "call":
             block:
-                const vals = getRangeValues(data, node.start, node.end)
+                vals = getRangeValues(data, node.start, node.end)
                 if node.fn == "SUM":
-                    return vals.reduce(lambda a, b: a + b, 0)
+                    def reduce_a(a, b):
+                        return a + b
+                    return vals.reduce(reduce_a, 0)
                 if node.fn == "COUNT":
                     return vals.length
                 if node.fn == "MIN":
                     return 0 if vals.length == 0 else Math.min(*vals)
                 if node.fn == "MAX":
                     return 0 if vals.length == 0 else Math.max(*vals)
-                return 0 if vals.length == 0 else vals.reduce(lambda a, b: a + b, 0) / vals.length
+                def reduce_a_2(a, b):
+                    return a + b
+                return 0 if vals.length == 0 else vals.reduce(reduce_a_2, 0) / vals.length
 export def computeFormula(formula, data):
     s = String(formula)
     if not s.startsWith("="):
@@ -229,14 +233,16 @@ export def evaluateSheet(data):
         else:
             result[k] = data[k]
     maxIters = Object.keys(pending).length + 1
-    cfor let i = 0; i < maxIters; i += 1:
+    for i in range(maxIters):
         if Object.keys(pending).length == 0:
             break
-        let progressed = False
+        progressed = False
         for k in Object.keys(pending):
-            if formulaDeps(pending[k]).some(lambda d: pending[d] != undefined):
+            def any_d(d):
+                return pending[d] != undefined
+            if formulaDeps(pending[k]).some(any_d):
                 continue
-            const view = {}
+            view = {}
             for rk in Object.keys(result):
                 view[rk] = String(result[rk])
             result[k] = computeFormula(pending[k], view)
@@ -250,5 +256,7 @@ export def evaluateSheet(data):
 export def columnStats(values):
     if not values or values.length == 0:
         return {"count": 0, "sum": 0, "mean": 0, "min": 0, "max": 0}
-    sum = values.reduce(lambda a, b: a + b, 0)
+    def reduce_a_3(a, b):
+        return a + b
+    sum = values.reduce(reduce_a_3, 0)
     return {"count": values.length, "sum": sum, "mean": sum / values.length, "min": Math.min(*values), "max": Math.max(*values)}

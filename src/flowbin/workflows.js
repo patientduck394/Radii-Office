@@ -10,6 +10,7 @@ function fn_root_lg6c(root) {
   DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
   busy = 0;
   function cleanTrigger(t) {
+    let d;
     t = Object.assign({}, (t || {}));
     if (!TRIGGERS.includes(t.type)) {
       t.type = "manual";
@@ -25,9 +26,9 @@ function fn_root_lg6c(root) {
       }
     }
     if ((t.type === "row_added") || (t.type === "row_changed")) {
-      const d = FB.findDb(t.db);
+      d = FB.findDb(t.db);
       if (!d) {
-        throw new Error("The trigger needs a database (db) that exists");
+        throw Error("The trigger needs a database (db) that exists");
       }
       t.db = d.id;
     }
@@ -35,18 +36,18 @@ function fn_root_lg6c(root) {
   }
   function cleanSteps(steps) {
     if ((!Array.isArray(steps)) || (!steps.length)) {
-      throw new Error("A workflow needs at least one step");
+      throw Error("A workflow needs at least one step");
     }
     function map_s(s, i) {
       if ((!s) || (!STEP_TYPES.includes(s.type))) {
-        throw new Error(((((("Step " + ((i + 1))) + " has an unknown type \"") + ((s && s.type))) + "\". Use: ") + STEP_TYPES.join(", ")));
+        throw Error(((((("Step " + ((i + 1))) + " has an unknown type \"") + ((s && s.type))) + "\". Use: ") + STEP_TYPES.join(", ")));
       }
       return Object.assign({}, s);
     }
     return steps.map(map_s);
   }
   function nextRun(w, from_) {
-    let t, f, d, h, m, ok;
+    let t, f, d, h, m;
     t = w.trigger;
     if (t.type !== "schedule") {
       return null;
@@ -58,7 +59,9 @@ function fn_root_lg6c(root) {
     }
     [h, m] = t.time.split(":").map(Number);
     d.setHours(h, m, 0, 0);
-    ok = (x) => ((((x.getTime() > f) && (((t.every !== "weekday") || ((x.getDay() > 0) && (x.getDay() < 6))))) && (((t.every !== "week") || (DAYS[x.getDay()] === t.day)))) && (((t.every !== "month") || (x.getDate() === t.date))));
+    function ok(x) {
+      return (((x.getTime() > f) && (((t.every !== "weekday") || ((x.getDay() > 0) && (x.getDay() < 6))))) && (((t.every !== "week") || (DAYS[x.getDay()] === t.day)))) && (((t.every !== "month") || (x.getDate() === t.date)));
+    }
     for (let n = 0; (n < 400) && (!ok(d)); n += 1) {
       d.setDate((d.getDate() + 1));
       d.setHours(h, m, 0, 0);
@@ -69,14 +72,23 @@ function fn_root_lg6c(root) {
     let all, q;
     all = FB.workflows();
     q = String((ref || "")).toLowerCase();
-    return ((all.find((w) => (w.id === ref)) || all.find((w) => (w.name.toLowerCase() === q))) || all.find((w) => w.name.toLowerCase().includes(q))) || null;
+    function find_w(w) {
+      return w.id === ref;
+    }
+    function find_w_2(w) {
+      return w.name.toLowerCase() === q;
+    }
+    function find_w_3(w) {
+      return w.name.toLowerCase().includes(q);
+    }
+    return ((all.find(find_w) || all.find(find_w_2)) || all.find(find_w_3)) || null;
   }
   function fill(v, ctx) {
     if ((typeof v) !== "string") {
       return v;
     }
     function replace_all(all, k) {
-      let d;
+      let d, x;
       d = new Date();
       if (k === "date") {
         return FB.today();
@@ -91,7 +103,7 @@ function fn_root_lg6c(root) {
         return (ctx.prev == null) ? "" : String(ctx.prev);
       }
       if (k.startsWith("trigger.")) {
-        const x = ctx.trigger && ctx.trigger[k.slice(8)];
+        x = ctx.trigger && ctx.trigger[k.slice(8)];
         return (x == null) ? "" : ((Array.isArray(x) ? x.join(", ") : String(x)));
       }
       return all;
@@ -99,11 +111,15 @@ function fn_root_lg6c(root) {
     return v.replace(/\{\{\s*([^}]+?)\s*\}\}/g, replace_all);
   }
   function fillObj(o, ctx) {
+    let r;
     if (Array.isArray(o)) {
-      return o.map((x) => fillObj(x, ctx));
+      function map_x(x) {
+        return fillObj(x, ctx);
+      }
+      return o.map(map_x);
     }
     if (o && ((typeof o) === "object")) {
-      const r = {};
+      r = {};
       for (let [k, v] of Object.entries(o)) {
         r[k] = fillObj(v, ctx);
       }
@@ -112,13 +128,13 @@ function fn_root_lg6c(root) {
     return fill(o, ctx);
   }
   async function runStep(s, ctx, depth) {
-    let T, x;
+    let T, x, url, ctl, to, method, headers, res, txt, l, ln, rn;
     T = FB.tools;
     x = fillObj(s, ctx);
     async function call(name, input) {
       const r = await T.run(name, input);
       if (r.error) {
-        throw new Error(r.error);
+        throw Error(r.error);
       }
       return r;
     }
@@ -161,14 +177,17 @@ function fn_root_lg6c(root) {
         }
       case "http":
         {
-          const url = String((x.url || ""));
+          url = String((x.url || ""));
           if (!/^https:\/\//i.test(url)) {
-            throw new Error("The web request needs an https:// address");
+            throw Error("The web request needs an https:// address");
           }
-          const ctl = new AbortController();
-          const to = setTimeout(() => ctl.abort(), 15000);
-          const method = String((x.method || "GET")).toUpperCase();
-          const headers = {};
+          ctl = new AbortController();
+          function later() {
+            return ctl.abort();
+          }
+          to = setTimeout(later, 15000);
+          method = String((x.method || "GET")).toUpperCase();
+          headers = {};
           function each_l(l) {
             let i;
             i = l.indexOf(":");
@@ -178,16 +197,16 @@ function fn_root_lg6c(root) {
           }
           String((x.headers || "")).split("\n").forEach(each_l);
           try {
-            const res = await fetch(url, {method: method, headers: headers, body: (((method === "GET") || (method === "HEAD")) ? undefined : String((x.body || ""))), signal: ctl.signal});
-            const txt = await res.text();
+            res = await fetch(url, {method: method, headers: headers, body: (((method === "GET") || (method === "HEAD")) ? undefined : String((x.body || ""))), signal: ctl.signal});
+            txt = await res.text();
             if (!res.ok) {
-              throw new Error(("The address answered " + res.status));
+              throw Error(("The address answered " + res.status));
             }
             return txt.slice(0, 4000);
           } catch (__e1) {
             {
               const e = __e1;
-              throw new Error(((e.name === "AbortError") ? "The web request took too long" : ("The web request failed: " + e.message)));
+              throw Error(((e.name === "AbortError") ? "The web request took too long" : ("The web request failed: " + e.message)));
             }
           } finally {
             clearTimeout(to);
@@ -195,10 +214,10 @@ function fn_root_lg6c(root) {
         }
       case "condition":
         {
-          const l = String(((x.left == null) ? "" : x.left));
+          l = String(((x.left == null) ? "" : x.left));
           const r = String(((x.right == null) ? "" : x.right));
-          const ln = parseFloat(l);
-          const rn = parseFloat(r);
+          ln = parseFloat(l);
+          rn = parseFloat(r);
           let ok;
           switch (x.op) {
             case "equals":
@@ -230,14 +249,17 @@ function fn_root_lg6c(root) {
       case "wait":
         {
           const s = Math.max(0, Math.min(20, (parseFloat(x.seconds) || 1)));
-          await new Promise((res) => setTimeout(res, (s * 1000)));
+          function fn_res(res) {
+            return setTimeout(res, (s * 1000));
+          }
+          await new Promise(fn_res);
           return ("Waited " + s) + " s";
         }
     }
-    throw new Error(("Unknown step " + s.type));
+    throw Error(("Unknown step " + s.type));
   }
   async function run(w, o) {
-    let depth, log, ok, ctx;
+    let depth, log, ok, ctx, s, r;
     o = o || {};
     depth = o.depth || 0;
     log = [];
@@ -246,9 +268,9 @@ function fn_root_lg6c(root) {
     busy += 1;
     try {
       for (let i = 0; i < w.steps.length; i += 1) {
-        const s = w.steps[i];
+        s = w.steps[i];
         try {
-          const r = await runStep(s, ctx, depth);
+          r = await runStep(s, ctx, depth);
           ctx.prev = r;
           log.push({step: (i + 1), type: s.type, ok: true, text: String(((r == null) ? "" : r)).slice(0, 300)});
         } catch (__e2) {
@@ -295,6 +317,7 @@ function fn_root_lg6c(root) {
     }
   }
   function onEvent(kind, info) {
+    let d, old, added, edited, p;
     if (kind === "restore") {
       initKnown();
       return;
@@ -306,26 +329,38 @@ function fn_root_lg6c(root) {
       return;
     }
     if (kind === "db-rows") {
-      const d = FB.get(info);
+      d = FB.get(info);
       if ((!d) || (d.type !== "database")) {
         return;
       }
-      const old = known[d.id] || {};
-      const added = d.rows.filter((r) => (!(r.id in old)));
-      const edited = d.rows.filter((r) => ((r.id in old) && (old[r.id] !== r.updated)));
+      old = known[d.id] || {};
+      function keep_r(r) {
+        return !(r.id in old);
+      }
+      added = d.rows.filter(keep_r);
+      function keep_r_2(r) {
+        return (r.id in old) && (old[r.id] !== r.updated);
+      }
+      edited = d.rows.filter(keep_r_2);
       known[d.id] = dbSnap(d);
       for (let w of FB.workflows()) {
         if ((w.enabled !== false) && (w.trigger.db === d.id)) {
           if (w.trigger.type === "row_added") {
-            added.forEach((r) => run(w, {by: "trigger", trigger: Object.assign({title: FB.rowTitle(d, r)}, FB.rowToObject(d, r))}));
+            function each_r_2(r) {
+              return run(w, {by: "trigger", trigger: Object.assign({title: FB.rowTitle(d, r)}, FB.rowToObject(d, r))});
+            }
+            added.forEach(each_r_2);
           }
           if (w.trigger.type === "row_changed") {
-            edited.forEach((r) => run(w, {by: "trigger", trigger: Object.assign({title: FB.rowTitle(d, r)}, FB.rowToObject(d, r))}));
+            function each_r_3(r) {
+              return run(w, {by: "trigger", trigger: Object.assign({title: FB.rowTitle(d, r)}, FB.rowToObject(d, r))});
+            }
+            edited.forEach(each_r_3);
           }
         }
       }
     } else if (kind === "page-new") {
-      const p = FB.get(info);
+      p = FB.get(info);
       if ((!p) || (p.by === "workflow")) {
         return;
       }
@@ -364,6 +399,7 @@ function fn_root_lg6c(root) {
     setInterval(tick, 30000);
   }
   function triggerText(t) {
+    let d;
     if (t.type === "manual") {
       return "Run by hand";
     }
@@ -371,7 +407,7 @@ function fn_root_lg6c(root) {
       return "When a page is created";
     }
     if ((t.type === "row_added") || (t.type === "row_changed")) {
-      const d = FB.get(t.db);
+      d = FB.get(t.db);
       return (((t.type === "row_added") ? "When a row is added to " : "When a row changes in ")) + ((d ? d.title : "a database"));
     }
     if (t.every === "hour") {

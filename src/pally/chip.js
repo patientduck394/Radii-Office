@@ -7,7 +7,7 @@
     return JSON.parse(JSON.stringify(o));
   }
   SCALE_FX = {drop: ["x", "y", "b", "s"], inner: ["x", "y", "b"], oglow: ["b"], iglow: ["b"], outline: ["w"], bevel: ["d", "b"], blur: ["r"], lshadow: ["l"], extrude: ["l"], istroke: ["w"], glitch: ["d"], motion: ["l"], reflect: ["g"], pattern: ["s"], pixel: ["s"]};
-  function fn_e(e, apart) {
+  function chip_parts(e, apart) {
     let W0, H0, sx, sy, ks, out, ex, sc0, dw, dh;
     W0 = e.W0 || e.w;
     H0 = e.H0 || e.h;
@@ -100,15 +100,15 @@
     ((e.parts || [])).forEach(each_p);
     return out;
   }
-  PL.chipParts = fn_e;
-  function fn_ctx(ctx, e, imgs, drawEl) {
+  PL.chipParts = chip_parts;
+  function chip_draw(ctx, e, imgs, drawEl) {
     function each_p_2(p) {
       drawEl(ctx, p, imgs);
     }
     PL.chipParts(e).forEach(each_p_2);
   }
-  PL.chipDraw = fn_ctx;
-  function fn_n(n, e, paint) {
+  PL.chipDraw = chip_draw;
+  function chip_dom(n, e, paint) {
     n.textContent = "";
     function each_p_3(p) {
       let c;
@@ -120,8 +120,8 @@
     }
     PL.chipParts(e).forEach(each_p_3);
   }
-  PL.chipDom = fn_n;
-  function fn_e_2(e) {
+  PL.chipDom = chip_dom;
+  function chip_expand(e) {
     let rad, c, s, cx, cy, fx, fy, g;
     rad = (((e.rot || 0)) * Math.PI) / 180;
     c = Math.cos(rad);
@@ -156,11 +156,11 @@
     }
     return PL.chipParts(e, true).map(map_p);
   }
-  PL.chipExpand = fn_e_2;
-  function fn_o(o) {
+  PL.chipExpand = chip_expand;
+  function chip_new(o) {
     let e;
     e = Object.assign({id: PL.uid(), type: "chip", x: 0, y: 0, w: o.W0, h: o.H0, rot: 0, opacity: 1, name: "Chip"}, o);
     return e;
   }
-  PL.chipNew = fn_o;
+  PL.chipNew = chip_new;
 })();

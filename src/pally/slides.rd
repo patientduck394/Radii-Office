@@ -1,6 +1,5 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Slides: a slide strip, slide layouts, backgrounds for one or all slides, and a full screen Present mode. Unlicense.
-use strict
 P = window.Palette
 X = window.PallyPro
 PL = window.PL
@@ -69,18 +68,18 @@ def bgPanel(a):
         return "<button type=\"button\" data-i=\"g" + i + "\" style=\"background:" + gradCss(g) + "\"></button>"
     def open_fn_pop(pop):
         def each_b(b):
-            def fn():
+            def onclick_2():
                 scopeAll = b.dataset.s == "all"
                 def each_x(x):
                     x.classList.toggle("on", x == b)
                 pop.querySelectorAll(".slscope button").forEach(each_x)
-            b.onclick = fn
+            b.onclick = onclick_2
         pop.querySelectorAll(".slscope button").forEach(each_b)
         def each_b_2(b):
-            def fn_2():
+            def onclick_3():
                 k = b.dataset.i
                 applyBg({"t": "solid", "c": SOLID[+k.slice(1)]} if k[0] == "s" else GRAD[+k.slice(1)], scopeAll)
-            b.onclick = fn_2
+            b.onclick = onclick_3
         pop.querySelectorAll(".slsw button").forEach(each_b_2)
         c = pop.querySelector("#slc")
         def on_input():
@@ -123,9 +122,9 @@ def addPanel(a):
         return "<button type=\"button\" data-l=\"" + l[0] + "\"><i></i>" + l[1] + "</button>"
     def open_fn_pop_2(pop):
         def each_b_3(b):
-            def fn_3():
+            def onclick_4():
                 addSlide(b.dataset.l)
-            b.onclick = fn_3
+            b.onclick = onclick_4
         pop.querySelectorAll("[data-l]").forEach(each_b_3)
     X.open(a, "<h5>Add a slide</h5><div class=\"pro-list\">" + LAY.map(map_l).join("") + "</div>", open_fn_pop_2)
 # ---------- present ----------
@@ -230,15 +229,15 @@ def stop():
         pass
     ov.remove()
     ov = None
-def fn_4():
+def onclick_5():
     start()
-$("slpres").onclick = fn_4
-def fn_e(e):
+$("slpres").onclick = onclick_5
+def onclick_6(e):
     bgPanel(e.currentTarget)
-$("slbg").onclick = fn_e
-def fn_e_2(e):
+$("slbg").onclick = onclick_6
+def onclick_7(e):
     addPanel(e.currentTarget)
-$("sladd").onclick = fn_e_2
+$("sladd").onclick = onclick_7
 def every():
     d = P.doc()
     p = d.pages[d.cur]
@@ -251,8 +250,8 @@ def on_keydown(e):
         e.preventDefault()
         start()
 document.addEventListener("keydown", on_keydown)
-def fn_5():
+def background_2():
     bgPanel($("slbg"))
-def fn_6():
+def add_2():
     addPanel($("sladd"))
-window.PallySlides = {"present": start, "addSlide": addSlide, "background": fn_5, "add": fn_6}
+window.PallySlides = {"present": start, "addSlide": addSlide, "background": background_2, "add": add_2}

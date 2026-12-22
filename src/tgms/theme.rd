@@ -1,6 +1,5 @@
-# radix: js wrap
+# radix: js strict wrap
 # TGMS themes: five colors each (desk, paper, ink, accent, second accent). Every other color is worked out from them here.
-use strict
 T = (window.AppTheme := {})
 T.list = [{"id": "cyanturtle", "n": "Cyan Turtle", "c": ["#061110", "#0b1c20", "#dceced", "#22eeea", "#22eeea"]}, {"id": "greenturtle", "n": "Green Turtle", "c": ["#0a1409", "#102310", "#e0ecde", "#1aff00", "#1aff00"]}, {"id": "redturtle", "n": "Red Turtle", "c": ["#120b0b", "#281212", "#ece0e0", "#ff2200", "#ff2200"]}, {"id": "electrify", "n": "Electrify", "c": ["#000000", "#111111", "#f3f1d4", "#ffee00", "#ffee00"]}, {"id": "light", "n": "Light", "c": ["#eef0f3", "#ffffff", "#2a2d34", "#b8480a", "#ff9b3d"]}]
 def parts(h):
@@ -19,13 +18,13 @@ def blend(a, b, k):
     def map_v_2(v, i):
         return Math.round(v * (1 - k) + y[i] * k)
     return "rgb(" + x.map(map_v_2).join(",") + ")"
-def fn_id(id):
+def get_2(id):
     cfor var i = 0; i < T.list.length; i += 1:
         if T.list[i].id == id:
             return T.list[i]
     return T.list[0]
-T.get = fn_id
-def fn():
+T.get = get_2
+def current_2():
     id = ""
     try:
         id = localStorage.getItem("tgms-theme")
@@ -33,8 +32,8 @@ def fn():
         # default
         pass
     return T.get(id)
-T.current = fn
-def fn_t(t):
+T.current = current_2
+def apply_2(t):
     desk = t.c[0]
     paper = t.c[1]
     ink = t.c[2]
@@ -50,13 +49,13 @@ def fn_t(t):
     m = document.querySelector("meta[name=\"theme-color\"]")
     if m:
         m.setAttribute("content", desk)
-T.apply = fn_t
-def fn_id_2(id):
+T.apply = apply_2
+def set_2(id):
     try:
         localStorage.setItem("tgms-theme", id)
     except Exception as e:
         # ok
         pass
     T.apply(T.get(id))
-T.set = fn_id_2
+T.set = set_2
 T.apply(T.current())

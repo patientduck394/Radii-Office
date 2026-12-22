@@ -9,7 +9,7 @@ def fn_root_cybw(root):
     LEAVES = {"title": 1, "heading": 1, "text": 1, "button": 1, "link": 1, "image": 1, "input": 1, "textarea": 1, "checkbox": 1, "slider": 1, "select": 1, "keydown": 1, "divider": 1, "spacer": 1, "badge": 1, "progress": 1, "quote": 1, "code": 1, "item": 1}
     BOUND = {"input": 1, "textarea": 1, "checkbox": 1, "slider": 1, "select": 1}
     def fn_line(line, msg):
-        e = new Error(msg)
+        e = Error(msg)
         e.line = line
         raise e
     fail = fn_line
@@ -147,7 +147,7 @@ def fn_root_cybw(root):
             var handlers = 0
             def fn_ind(ind, text, line):
                 def each_t(t, k):
-                    py.push(("" if k else new Array(ind + 1).join("    ")) + t)
+                    py.push(("" if k else Array(ind + 1).join("    ")) + t)
                     map.push(line + k)
                 String(text).split("\n").forEach(each_t)
             var put = fn_ind

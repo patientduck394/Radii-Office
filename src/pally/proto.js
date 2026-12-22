@@ -87,16 +87,16 @@
       }
       return fn_x;
     }
-    function fn_t(t) {
+    function linear_2(t) {
       return t;
     }
-    function fn_t_2(t) {
+    function back_2(t) {
       let s;
       s = 1.70158;
       t -= 1;
       return ((t * t) * (((((s + 1)) * t) + s))) + 1;
     }
-    function fn_t_3(t) {
+    function bounce_2(t) {
       let n, d;
       n = 7.5625;
       d = 2.75;
@@ -114,13 +114,13 @@
       t -= 2.625 / d;
       return ((n * t) * t) + 0.984375;
     }
-    function fn_t_4(t) {
+    function elastic_2(t) {
       return ((t === 0) || (t === 1)) ? t : ((Math.pow(2, ((-10) * t)) * Math.sin(((((t * 10) - 0.75)) * (((2 * Math.PI) / 3))))) + 1);
     }
-    function fn_t_5(t) {
+    function spring_2(t) {
       return (t >= 1) ? 1 : (1 - (Math.exp(((-6.5) * t)) * Math.cos((11 * t))));
     }
-    EASE = {linear: fn_t, ease: bez(0.25, 0.1, 0.25, 1), "ease-in": bez(0.42, 0, 1, 1), "ease-out": bez(0, 0, 0.58, 1), "ease-in-out": bez(0.42, 0, 0.58, 1), back: fn_t_2, bounce: fn_t_3, elastic: fn_t_4, spring: fn_t_5};
+    EASE = {linear: linear_2, ease: bez(0.25, 0.1, 0.25, 1), "ease-in": bez(0.42, 0, 1, 1), "ease-out": bez(0, 0, 0.58, 1), "ease-in-out": bez(0.42, 0, 0.58, 1), back: back_2, bounce: bounce_2, elastic: elastic_2, spring: spring_2};
     function fn_v(v) {
       return (v < 0) ? 0 : (((v > 1) ? 1 : v));
     }
@@ -250,7 +250,7 @@
         }
       }
       ((p.ix || [])).forEach(each_x_2);
-      function fn() {
+      function onclick_2() {
         function each_x_3(x) {
           if (x.on === "click") {
             fire(x, null);
@@ -258,7 +258,7 @@
         }
         ((p.ix || [])).forEach(each_x_3);
       }
-      stage.onclick = fn;
+      stage.onclick = onclick_2;
     }
     function fire(x, extra) {
       let g, to, back, from_;
@@ -332,26 +332,26 @@
       dur = Math.max(0, ((x.dur >= 0) ? (+x.dur) : 300));
       ease = EASE[x.ease] || EASE["ease-out"];
       wait = Math.max(0, ((+x.delay) || 0));
-      function fn_2() {
+      function fn() {
         show(b);
         done();
       }
-      finish = fn_2;
+      finish = fn;
       if ((anim === "instant") || (dur === 0)) {
         setTimeout(finish, wait);
         return;
       }
-      function fn_3() {
+      function fn_2() {
         let keys, La, Lb, W, H, dir, kind, v, f2;
         keys = {};
         stage.innerHTML = "";
         stage.onclick = null;
-        function fn_4() {
+        function fn_3() {
           cur = b;
           fit();
           cur = a;
         }
-        pages[b] && fn_4();
+        pages[b] && fn_3();
         if (anim === "smart") {
           var bgA = bgDiv(A);
           var bgB = bgDiv(B);
@@ -402,7 +402,7 @@
             stage.appendChild(d);
           }
           A.els.forEach(each_ea);
-          function fn_t_6(t) {
+          function fn_t(t) {
             bgB.style.opacity = clamp(t);
             function each_it(it) {
               let s, e;
@@ -421,7 +421,7 @@
             }
             items.forEach(each_it);
           }
-          var frame = fn_t_6;
+          var frame = fn_t;
           frame(0);
           runTween(dur, ease, frame, finish);
           return;
@@ -449,7 +449,7 @@
         if (kind === "slide") {
           v = [(-v[0]), (-v[1])];
         }
-        function fn_t_7(t) {
+        function fn_t_2(t) {
           let sx, sy;
           if (kind === "dissolve") {
             Lb.style.opacity = clamp(t);
@@ -464,14 +464,14 @@
             Lb.style.transform = ((("translate(" + ((-sx) * ((1 - t)))) + "px,") + ((-sy) * ((1 - t)))) + "px)";
           }
         }
-        f2 = fn_t_7;
+        f2 = fn_t_2;
         if (kind === "dissolve") {
           Lb.style.opacity = 0;
         }
         f2(0);
         runTween(dur, ease, f2, finish);
       }
-      var begin = fn_3;
+      var begin = fn_2;
       if (wait) {
         setTimeout(begin, wait);
       } else {
@@ -548,25 +548,25 @@
       function each_u(u) {
         let im;
         im = new Image();
-        function fn_5() {
+        function onerror_2() {
           if (((--left)) <= 0) {
             begin();
           }
         }
-        im.onload = im.onerror = fn_5;
+        im.onload = im.onerror = onerror_2;
         im.src = u;
       }
       D.imgs.forEach(each_u);
     }
     setTimeout(begin, 4000);
-    function fn_id_2(id) {
+    function go_2(id) {
       if (id in byId) {
         clearTimers();
         busy = false;
         show(byId[id]);
       }
     }
-    function fn_6() {
+    function destroy_2() {
       dead = true;
       clearTimers();
       cancelAnimationFrame(raf);
@@ -575,7 +575,7 @@
       st.remove();
       view.remove();
     }
-    return {go: fn_id_2, destroy: fn_6};
+    return {go: go_2, destroy: destroy_2};
   }
   function clean(ix) {
     function keep_x(x) {
@@ -611,7 +611,7 @@
   }
   async function buildData(onStep) {
     let d, IMG, imgs, seen, made, imgSrc, put, out;
-    function fn_id_3(id) {
+    function fn_id_2(id) {
       return IMG[id];
     }
     d = P.doc();
@@ -619,7 +619,7 @@
     imgs = [];
     seen = {};
     made = {};
-    imgSrc = fn_id_3;
+    imgSrc = fn_id_2;
     function fn_url(url) {
       if (seen[url] == null) {
         seen[url] = imgs.length;
@@ -863,12 +863,12 @@
       return;
     }
     isPageBox = !(!box.querySelector("#ipadd"));
-    function fn_7() {
+    function fn_4() {
       return isPageBox ? target(true) : target(false);
     }
-    pick = fn_7;
+    pick = fn_4;
     if (add) {
-      function fn_8() {
+      function onclick_3() {
         let t;
         t = pick();
         if (!t) {
@@ -878,10 +878,10 @@
         P.commit();
         rerender();
       }
-      add.onclick = fn_8;
+      add.onclick = onclick_3;
     }
     function each_b(b) {
-      function fn_9() {
+      function onclick_4() {
         let c, t;
         c = b.closest("[data-pxi]");
         t = pick();
@@ -898,11 +898,11 @@
         P.commit();
         rerender();
       }
-      b.onclick = fn_9;
+      b.onclick = onclick_4;
     }
     box.querySelectorAll("[data-px-del]").forEach(each_b);
     function each_i(i) {
-      function fn_10() {
+      function onchange_2() {
         let c, t, x, f, v;
         c = i.closest("[data-pxi]");
         t = pick();
@@ -928,22 +928,22 @@
           rerender();
         }
       }
-      i.onchange = fn_10;
+      i.onchange = onchange_2;
     }
     box.querySelectorAll("[data-px]").forEach(each_i);
     pl = box.querySelector("[data-px-play]");
     if (pl) {
-      function fn_11() {
+      function onclick_5() {
         play();
       }
-      pl.onclick = fn_11;
+      pl.onclick = onclick_5;
     }
     wb = box.querySelector("[data-px-web]");
     if (wb) {
-      function fn_12() {
+      function onclick_6() {
         exportHtml();
       }
-      wb.onclick = fn_12;
+      wb.onclick = onclick_6;
     }
   }
   b = $("protoplay");

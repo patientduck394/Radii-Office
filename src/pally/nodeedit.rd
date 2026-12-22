@@ -1,8 +1,7 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Node editor: edit the nodes and curve handles of any shape. Drag nodes and handles, click a line to add a node, double-click a node to
 # switch between corner and smooth, Delete removes nodes, Alt breaks a handle. Rectangles, circles, stars and the other built in shapes turn into
 # editable paths the first time you edit them. Unlicense.
-use strict
 P = window.Palette
 X = window.PallyPro
 PL = window.PL
@@ -802,7 +801,7 @@ def start(target):
     bar.className = "nebar"
     bar.innerHTML = "<b>Node editor</b><em></em><i></i><button type=\"button\" data-a=\"cor\">Corner</button><button type=\"button\" data-a=\"smo\">Smooth</button><button type=\"button\" data-a=\"rest\" title=\"Resting point: the area around it will not stretch when you resize the shape\">Resting point</button><button type=\"button\" data-a=\"del\">Delete node</button><button type=\"button\" data-a=\"close\"><span>Close path</span></button><button type=\"button\" data-a=\"done\" class=\"pri\">Done</button>"
     $("work").appendChild(bar)
-    def fn_ev(ev):
+    def onclick_2(ev):
         b = ev.target.closest("button")
         if not b or b.disabled:
             return
@@ -822,7 +821,7 @@ def start(target):
                 PallyTools.set("select")
             else:
                 stop()
-    bar.onclick = fn_ev
+    bar.onclick = onclick_2
     if cand and toPath(cand):
         P.commit()
         select(cand)
@@ -941,6 +940,6 @@ def on_dblclick(e):
     else:
         start(o)
 document.addEventListener("dblclick", on_dblclick)
-def fn_3():
+def is_on():
     return active
-window.PallyNode = {"_arc": arcToCubics, "start": start, "stop": stop, "isOn": fn_3, "toPath": toPath}
+window.PallyNode = {"_arc": arcToCubics, "start": start, "stop": stop, "isOn": is_on, "toPath": toPath}

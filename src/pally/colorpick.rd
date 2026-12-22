@@ -1,8 +1,7 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Color Picker (Unlicense / CC0): a small popup (not the browser's window) with a color square, a hue slider, an alpha (transparency) slider, a hex box (#RRGGBB or #RRGGBBAA), H S V A boxes, swatches and an eyedropper.
 # Inputs that carry data-alpha also keep their transparency: it is stored in input.dataset.a (0 to 1), and PallyColor.val(input) gives the whole color ("#rrggbb" or "#rrggbbaa").
 # Every <input type="color"> in Pally is upgraded to a swatch button that opens it, and it still fires the input's own "input" and "change" events.
-use strict
 def el(t, c, h):
     var e = document.createElement(t)
     if c:
@@ -118,7 +117,7 @@ def open(anchor, start, live, done, useA):
         nb[f[0]] = i
         lab.appendChild(i)
         nums.appendChild(lab)
-        def fn_3():
+        def oninput_2():
             n = parseFloat(i.value)
             if isNaN(n):
                 return
@@ -132,10 +131,10 @@ def open(anchor, start, live, done, useA):
             else:
                 al = n / 100
             paint(True, True)
-        i.oninput = fn_3
-        def fn_4():
+        i.oninput = oninput_2
+        def onchange_2():
             commit()
-        i.onchange = fn_4
+        i.onchange = onchange_2
     [["h", "H", 360], ["s", "S", 100], ["v", "V", 100], ["a", "A", 100]].forEach(each_f)
     if not useA:
         nums.style.gridTemplateColumns = "repeat(3, 1fr)"
@@ -168,7 +167,7 @@ def open(anchor, start, live, done, useA):
         if fire and live:
             live(f)
     def drag(node, fn):
-        def fn_e(e):
+        def onpointerdown_2(e):
             e.preventDefault()
             node.setPointerCapture(e.pointerId)
             def fn_m(m):
@@ -178,11 +177,11 @@ def open(anchor, start, live, done, useA):
             mv = fn_m
             mv(e)
             node.onpointermove = mv
-            def fn_5():
+            def onpointerup_2():
                 node.onpointermove = None
                 commit()
-            node.onpointerup = fn_5
-        node.onpointerdown = fn_e
+            node.onpointerup = onpointerup_2
+        node.onpointerdown = onpointerdown_2
     def drag_fn_x(x, y):
         s = x
         v = 1 - y
@@ -216,31 +215,31 @@ def open(anchor, start, live, done, useA):
         if useA:
             al = q.a
         paint(True)
-    def fn_6():
+    def oninput_3():
         t = hx.value.trim().replace("#", "")
         if regex(r"^([0-9a-f]{6}|[0-9a-f]{8})$", "i").test(t) and (useA or t.length == 6):
             setCol("#" + t)
-    hx.oninput = fn_6
-    def fn_7():
+    hx.oninput = oninput_3
+    def onchange_3():
         t = hx.value.trim().replace("#", "")
         if regex(r"^([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$", "i").test(t) and (useA or t.length != 8):
             setCol("#" + t)
         commit()
         hx.value = full().toUpperCase()
-    hx.onchange = fn_7
+    hx.onchange = onchange_3
     doc = window.Palette and Palette.doc and Palette.doc().colorStyles or []
     def each_c(c):
         b = el("button", "cpswb")
         b.type = "button"
         b.style.background = P.paint(c) if P else c
         b.title = c
-        def fn_8():
+        def onclick_2():
             setCol(c)
             commit()
-        b.onclick = fn_8
+        b.onclick = onclick_2
         sw.appendChild(b)
     DEF.concat(doc, recent).slice(0, 32).forEach(each_c)
-    def fn_9():
+    def onclick_3():
         if not window.EyeDropper:
             hx.value = "No eyedropper here"
             return
@@ -256,7 +255,7 @@ def open(anchor, start, live, done, useA):
         def on_error():
             pass
         new EyeDropper().open().then(then_r).catch(on_error)
-    pop.querySelector(".cpeye").onclick = fn_9
+    pop.querySelector(".cpeye").onclick = onclick_3
     paint(False)
     r = anchor.getBoundingClientRect()
     pw = 252
@@ -273,10 +272,10 @@ def open(anchor, start, live, done, useA):
         y = Math.max(10, Math.min(innerHeight - ph - 10, r.top - 20))
     pop.style.left = x + "px"
     pop.style.top = y + "px"
-    def fn_e_2(e):
+    def off_2(e):
         if pop and not pop.contains(e.target) and not (e.target.closest and e.target.closest(".cpb")):
             close()
-    off = fn_e_2
+    off = off_2
     def later_2():
         document.addEventListener("pointerdown", off, True)
     setTimeout(later_2, 0)
@@ -303,7 +302,7 @@ def upgrade(inp):
     inp.classList.add("cpnative")
     paintBtn(b, inp)
     b._in = inp
-    def fn_e_3(e):
+    def onclick_4(e):
         e.preventDefault()
         e.stopPropagation()
         useA = inp.dataset.alpha != undefined
@@ -312,14 +311,14 @@ def upgrade(inp):
             if useA:
                 inp.dataset.a = String(Math.round(parseInt(c.slice(7, 9), 16) / 255 * 100) / 100) if c.length > 7 else "1"
             paintBtn(b, inp)
-            inp.dispatchEvent(new Event("input", {"bubbles": True}))
+            inp.dispatchEvent(Event("input", {"bubbles": True}))
             t = b.parentNode.querySelector("i")
             if t and regex(r"^#?[0-9a-f]{6}$", "i").test(t.textContent.trim()):
                 t.textContent = c.slice(0, 7).toUpperCase()
         def open_fn():
-            inp.dispatchEvent(new Event("change", {"bubbles": True}))
+            inp.dispatchEvent(Event("change", {"bubbles": True}))
         open(b, val(inp), open_fn_c, open_fn, useA)
-    b.onclick = fn_e_3
+    b.onclick = onclick_4
 def scan(root):
     (root or document).querySelectorAll("input[type=color]:not([data-cp])").forEach(upgrade)
 def fn_ms(ms):
@@ -333,7 +332,7 @@ def fn_ms(ms):
                 scan(n)
         m.addedNodes.forEach(each_n)
     ms.forEach(each_m)
-new MutationObserver(fn_ms).observe(document.body, {"childList": True, "subtree": True})
+MutationObserver(fn_ms).observe(document.body, {"childList": True, "subtree": True})
 def every_2():
     def each_b(b):
         if b._in and b._in.isConnected:

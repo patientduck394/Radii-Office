@@ -1,12 +1,12 @@
-# radix: js wrap
+# radix: js strict wrap
 # Radii Trigger! Type rules like  #!trigger-[sync]-Mainkey->Inkpath!#  and glowing pods react.
 # Events come from two places: documents changing in this browser (other Radii tabs write to the same storage),
 # and a watched folder of .radii files (the files each app keeps up to date from Share > Keep a file on this computer).
 # In the desktop app the folder is read through its own file commands, so it works between separate app windows too!
-use strict
 TI = window.__TAURI_INTERNALS__
 hasDir = not not window.showDirectoryPicker
-$ = lambda id: document.getElementById(id)
+def $(id):
+    return document.getElementById(id)
 COLORS = {"red": "#ef4444", "orange": "#ff8a1b", "amber": "#f5a30b", "yellow": "#eab308", "lime": "#84cc16", "green": "#22c55e", "teal": "#14b8a6", "cyan": "#22d3ee", "blue": "#2f7cf6", "indigo": "#6366f1", "purple": "#a855f7", "pink": "#ec4899", "gray": "#94a3b8"}
 APPS = ["Writeout", "Bitbook", "Amber", "Omicron", "Formly", "Cabinet", "Hexa", "Taskra", "Imbuer", "Inkpath", "Zonerider", "Mainkey", "Peeker", "Phosphor", "Antimony", "Waterflow", "Yuzu"]
 APP_PATH = {"Writeout": "/writeout/", "Bitbook": "/bitbook/", "Amber": "/amber/", "Omicron": "/omicron/", "Formly": "/formly/", "Cabinet": "/cabinet/", "Hexa": "/hexa/", "Taskra": "/taskra/", "Imbuer": "/imbuer/", "Inkpath": "/inkpath/", "Zonerider": "/zonerider/", "Mainkey": "/mainkey/", "Peeker": "/peeker/", "Phosphor": "/phosphor/", "Antimony": "/antimony/", "Waterflow": "/waterflow/", "Yuzu": "/yuzu/"}
@@ -22,9 +22,9 @@ running = True
 folder = None
 folderName = ""
 needPerm = False
-seen = new Map()
+seen = Map()
 timers = []
-opened = new Set()
+opened = Set()
 pollT = None
 # ---------- rules ----------
 def parse(text):
@@ -42,13 +42,18 @@ def parse(text):
         if not em and not regex(r"^(change|save|sync|start)$", "").test(ev):
             out.push({"line": i + 1, "bad": "Unknown event " + ev, "raw": t})
             return
-        acts = m[3].split(",").map(lambda a: a.trim()).filter(Boolean)
+        def map_a(a):
+            return a.trim()
+        acts = m[3].split(",").map(map_a).filter(Boolean)
         out.push({"line": i + 1, "raw": t, "event": "every" if em else ev, "every": Number(em[1]) * (60 if em[2] == "m" else 1) if em else 0, "src": m[2], "acts": acts, "id": "r" + i})
     String(text).split("\n").forEach(each_line)
     return out
-norm = lambda s: String(s or "").toLowerCase().replace(regex(r"[^a-z0-9]", "g"), "")
+def norm(s):
+    return String(s or "").toLowerCase().replace(regex(r"[^a-z0-9]", "g"), "")
 def podColor(r):
-    a = (r.acts or []).find(lambda x: regex(r"^pod:", "i").test(x))
+    def find_x(x):
+        return regex(r"^pod:", "i").test(x)
+    a = (r.acts or []).find(find_x)
     n = a and a.slice(4).trim().toLowerCase()
     return COLORS[n] or (a.slice(4) if a and regex(r"^#[0-9a-f]{6}$", "i").test(a.slice(4)) else "") or COLORS.cyan
 def draw():
@@ -68,7 +73,9 @@ def draw():
             d.children[2].textContent = r.acts.join(", ")
         pods.appendChild(d)
     rules.forEach(each_r)
-    $("tg-count").textContent = rules.filter(lambda r: not r.bad).length + " rules"
+    def keep_r(r):
+        return not r.bad
+    $("tg-count").textContent = rules.filter(keep_r).length + " rules"
 def flash(r):
     d = document.querySelector(".tg-pod[data-id=\"" + r.id + "\"]")
     if not d:
@@ -85,7 +92,7 @@ def log(msg, err):
     if err:
         li.className = "err"
     t = document.createElement("i")
-    t.textContent = new Date().toLocaleTimeString([], {"hour": "numeric", "minute": "2-digit", "second": "2-digit"})
+    t.textContent = Date().toLocaleTimeString([], {"hour": "numeric", "minute": "2-digit", "second": "2-digit"})
     li.appendChild(t)
     li.appendChild(document.createTextNode(msg))
     ol.insertBefore(li, ol.firstChild)
@@ -106,13 +113,15 @@ async def act(r, a, info):
                 if Notification.permission == "default":
                     await Notification.requestPermission()
                 if Notification.permission == "granted":
-                    new Notification("Radii Trigger", {"body": label})
+                    Notification("Radii Trigger", {"body": label})
         except Exception as e:
             pass
         return
     if lower.indexOf("pod:") == 0:
         return
-    appName = APPS.find(lambda x: norm(x) == norm(arg if lower.indexOf("open:") == 0 else a))
+    def find_x_2(x):
+        return norm(x) == norm(arg if lower.indexOf("open:") == 0 else a)
+    appName = APPS.find(find_x_2)
     if appName:
         log("Opening " + appName + " (from " + label + ")")
         if opened.has(appName) and lower.indexOf("open:") != 0:
@@ -125,7 +134,7 @@ async def act(r, a, info):
         return
     if lower.indexOf("webhook:") == 0:
         try:
-            await fetch(arg, {"method": "POST", "mode": "no-cors", "headers": {"Content-Type": "text/plain"}, "body": JSON.stringify({"app": info.app, "event": info.event, "time": new Date().toISOString()})})
+            await fetch(arg, {"method": "POST", "mode": "no-cors", "headers": {"Content-Type": "text/plain"}, "body": JSON.stringify({"app": info.app, "event": info.event, "time": Date().toISOString()})})
             log("Sent to " + arg)
         except Exception as e:
             log("Could not reach " + arg, True)
@@ -163,7 +172,9 @@ def on_storage(e):
     if not e.key:
         return
     k = e.key.replace(regex(r"@.*$", ""), "")
-    hit = KEYAPP.find(lambda p: p[0].test(k))
+    def find_p(p):
+        return p[0].test(k)
+    hit = KEYAPP.find(find_p)
     if not hit or regex(r"collab_backup|_ts$|_path$", "").test(k):
         return
     app = hit[1]
@@ -174,35 +185,54 @@ def on_storage(e):
 window.addEventListener("storage", on_storage)
 # ---------- event source 2: a watched folder ----------
 def idb():
-    def fn_res_2(res, rej):
+    def fn_res(res, rej):
         r = indexedDB.open("radii-disk", 1)
-        r.onupgradeneeded = lambda: r.result.createObjectStore("h")
-        r.onsuccess = lambda: res(r.result)
-        r.onerror = lambda: rej(r.error)
-    return new Promise(fn_res_2)
+        def onupgradeneeded_2():
+            return r.result.createObjectStore("h")
+        r.onupgradeneeded = onupgradeneeded_2
+        def onsuccess_2():
+            return res(r.result)
+        r.onsuccess = onsuccess_2
+        def onerror_2():
+            return rej(r.error)
+        r.onerror = onerror_2
+    return Promise(fn_res)
 def idbGet(k):
-    def then_d_2(d):
-        def fn_res_6(res):
+    def then_d(d):
+        def fn_res_2(res):
             q = d.transaction("h").objectStore("h").get(k)
-            q.onsuccess = lambda: res(q.result or None)
-            q.onerror = lambda: res(None)
-        return new Promise(fn_res_6)
-    return idb().then(then_d_2).catch(lambda: None)
+            def onsuccess_3():
+                return res(q.result or None)
+            q.onsuccess = onsuccess_3
+            def onerror_3():
+                return res(None)
+            q.onerror = onerror_3
+        return Promise(fn_res_2)
+    def on_error():
+        return None
+    return idb().then(then_d).catch(on_error)
 def idbSet(k, v):
-    def then_d_4(d):
-        def fn_res_10(res):
+    def then_d_2(d):
+        def fn_res_3(res):
             t = d.transaction("h", "readwrite")
             t.objectStore("h").put(v, k)
-            t.oncomplete = lambda: res()
-            t.onerror = lambda: res()
-        return new Promise(fn_res_10)
+            def oncomplete_2():
+                return res()
+            t.oncomplete = oncomplete_2
+            def onerror_4():
+                return res()
+            t.onerror = onerror_4
+        return Promise(fn_res_3)
     def on_error_2():
         pass
-    return idb().then(then_d_4).catch(on_error_2)
-inv = lambda c, a: TI.invoke(c, a or {})
+    return idb().then(then_d_2).catch(on_error_2)
+def inv(c, a):
+    return TI.invoke(c, a or {})
 async def listFolder():
     if TI:
-        return (await inv("radii_list", {"path": folder})).filter(lambda f: regex(r"\.radii$", "i").test(f.name))
+        def keep_f(f):
+            return regex(r"\.radii$", "i").test(f.name)
+        return (await inv("radii_list", {"path": folder})).filter(keep_f)
     out = []
     js(r"""for await (const [name, h] of folder.entries()) if (h.kind === 'file' && /\.radii$/i.test(name)) out.push({ name: name, mtime: (await h.getFile()).lastModified, h: h });""")
     return out
@@ -212,7 +242,7 @@ async def readIn(f):
     return await (await f.h.getFile()).text()
 async def writeIn(name, text):
     if not folder:
-        raise new Error("Choose a folder to watch first")
+        raise Error("Choose a folder to watch first")
     if TI:
         await inv("radii_write", {"path": folder + "/" + name, "text": text})
         return
@@ -231,20 +261,22 @@ async def scan(first):
     for f in files:
         if regex(r"^copy-", "i").test(f.name):
             continue
-        const old = seen.get(f.name)
+        old = seen.get(f.name)
         seen.set(f.name, f.mtime)
         if first or old == undefined or old == f.mtime:
             continue
-        let text = ""
+        text = ""
         let app = f.name.replace(regex(r"\.radii$", "i"), "")
         try:
             text = await readIn(f)
-            const o = JSON.parse(text)
+            o = JSON.parse(text)
             if o and o.app:
                 app = o.app
         except Exception as e:
             continue
-        app = APPS.find(lambda x: norm(x) == norm(app)) or app
+        def find_x_3(x):
+            return norm(x) == norm(app)
+        app = APPS.find(find_x_3) or app
         emit("sync", app, {"file": f.name, "text": text})
 def setFolderLabel():
     $("tg-folder").textContent = ("Reconnect " + folderName if needPerm else "Watching " + folderName) if folder else "Watch a folder…"
@@ -261,7 +293,7 @@ async def chooseFolder():
         return
     try:
         if TI:
-            const p = await inv("radii_pick_dir")
+            p = await inv("radii_pick_dir")
             if not p:
                 return
             folder = p
@@ -275,7 +307,7 @@ async def chooseFolder():
             log("This browser cannot watch a folder. Chrome, Edge and the desktop app can!", True)
             return
         needPerm = False
-        seen = new Map()
+        seen = Map()
         setFolderLabel()
         await scan(True)
         log("Watching " + folderName + ": every .radii file in it now triggers rules when it changes")
@@ -285,13 +317,13 @@ async def chooseFolder():
 async def restoreFolder():
     try:
         if TI:
-            const p = LS("trigger_folder_path")
+            p = LS("trigger_folder_path")
             if not p:
                 return
             folder = p
             folderName = p.split(regex(r"[\\/]", "")).pop() or p
         else:
-            const h = await idbGet("trigger_folder")
+            h = await idbGet("trigger_folder")
             if not h:
                 return
             folder = h
@@ -314,14 +346,18 @@ def arm():
             if not running:
                 return
             flash(r)
-            r.acts.forEach(lambda a: act(r, a, {"event": "every " + r.every + "s", "app": r.src}))
+            def each_a_2(a):
+                return act(r, a, {"event": "every " + r.every + "s", "app": r.src})
+            r.acts.forEach(each_a_2)
         timers.push(setInterval(every_2, Math.max(1, r.every) * 1000))
     rules.forEach(each_r_3)
 def fireStart():
     def each_r_4(r):
         if not r.bad and r.event == "start":
             flash(r)
-            r.acts.forEach(lambda a: act(r, a, {"event": "start", "app": r.src}))
+            def each_a_3(a):
+                return act(r, a, {"event": "start", "app": r.src})
+            r.acts.forEach(each_a_3)
     rules.forEach(each_r_4)
 def load():
     rules = parse($("tg-rules").value)
@@ -352,7 +388,7 @@ def init():
     pollT = setInterval(every_3, 1200)
     setTimeout(fireStart, 300)
     log("Radii Trigger is ready! Edit a document in another Radii tab, or watch a folder of .radii files!")
-    def fn():
+    def rules_2():
         return rules
-    window.RadiiTrigger = {"parse": parse, "emit": emit, "rules": fn}
+    window.RadiiTrigger = {"parse": parse, "emit": emit, "rules": rules_2}
 init()

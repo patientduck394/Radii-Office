@@ -7,12 +7,15 @@
   UNIT = /\d(?:px|em|rem|vw|vh|ch|pt)\b/;
   COLOR_AT = /^\s*(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|black)/;
   function parseColor(c) {
-    let m;
+    let m, h;
     m = /^#([0-9a-fA-F]{3,8})$/.exec(c);
     if (m) {
-      let h = m[1];
+      h = m[1];
       if ((h.length === 3) || (h.length === 4)) {
-        h = h.replace(/./g, (x) => (x + x));
+        function replace_x(x) {
+          return x + x;
+        }
+        h = h.replace(/./g, replace_x);
       }
       return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
     }
@@ -40,14 +43,14 @@
     return parts;
   }
   function colorEnd(t) {
-    let m, i;
+    let m, i, d;
     m = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+)/.exec(t);
     if (!m) {
       return 0;
     }
     i = m[0].length;
     if (t[i] === "(") {
-      let d = 0;
+      d = 0;
       while (i < t.length) {
         d += ((t[i] === "(")) - ((t[i] === ")"));
         i += 1;
@@ -70,33 +73,42 @@
     return CLEAR.some(any_rx);
   }
   function whiten(css) {
-    let GRAD, out, last;
+    let GRAD, out, last, a, i, d, open, body, rb, sel, parts, solid, next;
     GRAD = /(?:repeating-)?(?:linear|radial|conic)-gradient\(/g;
     out = "";
     last = 0;
     let m;
     while (m = GRAD.exec(css)) {
-      const a = m.index;
-      let i = GRAD.lastIndex;
-      let d = 1;
+      a = m.index;
+      i = GRAD.lastIndex;
+      d = 1;
       while ((i < css.length) && d) {
         d += ((css[i] === "(")) - ((css[i] === ")"));
         i += 1;
       }
-      const open = GRAD.lastIndex;
-      const body = css.slice(open, (i - 1));
+      open = GRAD.lastIndex;
+      body = css.slice(open, (i - 1));
       GRAD.lastIndex = i;
       if (css.slice(Math.max(css.lastIndexOf(";", a), css.lastIndexOf("{", a)), a).includes("mask")) {
         continue;
       }
-      const rb = css.lastIndexOf("{", a);
-      const sel = css.slice((css.lastIndexOf("}", rb) + 1), rb);
+      rb = css.lastIndexOf("{", a);
+      sel = css.slice((css.lastIndexOf("}", rb) + 1), rb);
       if (/gel-aero|\.us-/.test(sel)) {
         continue;
       }
-      const parts = splitTop(body);
-      const solid = parts.slice(1).filter((x) => (COLOR_AT.test(x) && (!isClear(x)))).map((x) => parseColor(x.trim().slice(0, colorEnd(x.trim())))).filter(Boolean);
-      if (solid.length && solid.every((c) => (((c[0] >= 240) && (c[1] >= 240)) && (c[2] >= 240)))) {
+      parts = splitTop(body);
+      function keep_x(x) {
+        return COLOR_AT.test(x) && (!isClear(x));
+      }
+      function map_x(x) {
+        return parseColor(x.trim().slice(0, colorEnd(x.trim())));
+      }
+      solid = parts.slice(1).filter(keep_x).map(map_x).filter(Boolean);
+      function all_c(c) {
+        return ((c[0] >= 240) && (c[1] >= 240)) && (c[2] >= 240);
+      }
+      if (solid.length && solid.every(all_c)) {
         continue;
       }
       let changed = false;
@@ -115,7 +127,7 @@
         }
         return r;
       }
-      const next = parts.map(map_part);
+      next = parts.map(map_part);
       if (!changed) {
         continue;
       }
@@ -126,21 +138,27 @@
   }
   whitened = new WeakSet();
   function whitenSheet(el) {
-    let t;
+    let t, w;
     if (((!el) || (el.localName !== "style")) || whitened.has(el)) {
       return;
     }
     whitened.add(el);
     t = el.textContent;
     if ((t && (t.indexOf("gradient") >= 0)) && (t.length > 2000)) {
-      const w = whiten(t);
+      w = whiten(t);
       if (w !== t) {
         el.textContent = w;
       }
     }
   }
   try {
-    new MutationObserver((list) => list.forEach((r) => r.addedNodes.forEach(whitenSheet))).observe(document.head, {childList: true});
+    function fn_list(list) {
+      function each_r(r) {
+        return r.addedNodes.forEach(whitenSheet);
+      }
+      return list.forEach(each_r);
+    }
+    new MutationObserver(fn_list).observe(document.head, {childList: true});
     document.head.querySelectorAll("style").forEach(whitenSheet);
   } catch (__e1) {
     {
@@ -159,12 +177,15 @@
       window.__KeydownNoAuto = true;
       s = document.createElement("script");
       s.src = window.KD_ENGINE_URL || ("/Keydown.js?v=" + ((window.DOCS_KD_V || "1")));
-      s.onload = () => (window.Keydown ? ok(window.Keydown) : no(new Error("Keydown did not start!")));
-      function fn() {
-        loading = null;
-        no(new Error("Could not load Keydown. Check your connection and try again!"));
+      function onload_2() {
+        return window.Keydown ? ok(window.Keydown) : no(Error("Keydown did not start!"));
       }
-      s.onerror = fn;
+      s.onload = onload_2;
+      function onerror_2() {
+        loading = null;
+        no(Error("Could not load Keydown. Check your connection and try again!"));
+      }
+      s.onerror = onerror_2;
       document.head.append(s);
     }
     loading = new Promise(fn_ok);
@@ -178,14 +199,15 @@
     return (!/^[a-z][a-z0-9+.-]*:/i.test(t)) || /^(https?:|mailto:|data:image\/(png|jpe?g|gif|webp);base64,)/i.test(t);
   }
   function clean(node) {
+    let tag, n;
     for (let el of [...node.children]) {
-      const tag = el.localName.toLowerCase();
+      tag = el.localName.toLowerCase();
       if (BAD.has(tag) || ((tag === "input") && (el.getAttribute("type") !== "checkbox"))) {
         el.remove();
         continue;
       }
       for (let a of [...el.attributes]) {
-        const n = a.name.toLowerCase();
+        n = a.name.toLowerCase();
         if (((n.startsWith("on") || (n === "srcdoc")) || (n === "formaction")) || (n === "contenteditable")) {
           el.removeAttribute(a.name);
         } else if (URL_ATTRS.has(n) && (!okUrl(a.value))) {
@@ -207,8 +229,8 @@
     }
   }
   NUM = "([\\d.]+)";
-  RGB = new RegExp((((((((("rgba?\\(\\s*" + NUM) + "[ ,]+") + NUM) + "[ ,]+") + NUM) + "(?:[ ,/]+") + NUM) + "(%?))?\\s*\\)"), "g");
-  SRGB = new RegExp((((((((("color\\(srgb\\s+" + NUM) + "\\s+") + NUM) + "\\s+") + NUM) + "(?:\\s*/\\s*") + NUM) + "(%?))?\\)"), "g");
+  RGB = RegExp((((((((("rgba?\\(\\s*" + NUM) + "[ ,]+") + NUM) + "[ ,]+") + NUM) + "(?:[ ,/]+") + NUM) + "(%?))?\\s*\\)"), "g");
+  SRGB = RegExp((((((((("color\\(srgb\\s+" + NUM) + "\\s+") + NUM) + "\\s+") + NUM) + "(?:\\s*/\\s*") + NUM) + "(%?))?\\)"), "g");
   function colorsIn(str) {
     let out;
     out = [];
@@ -233,16 +255,16 @@
     return [((top[0] * a) + (under[0] * ((1 - a)))), ((top[1] * a) + (under[1] * ((1 - a)))), ((top[2] * a) + (under[2] * ((1 - a)))), 1];
   }
   function layerOf(cs) {
-    let bc, layers, mainLayers, gs, layer;
+    let bc, layers, mainLayers, gs, layer, w, avg;
     bc = colorsIn(cs.backgroundColor)[0];
     function gradients(str) {
-      let found, re;
+      let found, re, d, i;
       found = [];
       re = /(?:repeating-)?(linear|radial|conic)-gradient\(/g;
       let m;
       while (m = re.exec(str)) {
-        let d = 1;
-        let i = re.lastIndex;
+        d = 1;
+        i = re.lastIndex;
         while ((i < str.length) && d) {
           d += ((str[i] === "(")) - ((str[i] === ")"));
           i += 1;
@@ -253,13 +275,37 @@
       return found;
     }
     layers = (cs.backgroundImage && (cs.backgroundImage !== "none")) ? gradients(cs.backgroundImage) : [];
-    mainLayers = layers.some((g) => (g[0] === "linear")) ? layers.filter((g) => (g[0] === "linear")) : layers;
-    gs = colorsIn(mainLayers.map((g) => g[1]).join(",")).filter((c) => (c[3] > 0.02));
+    function keep_g(g) {
+      return g[0] === "linear";
+    }
+    function any_g(g) {
+      return g[0] === "linear";
+    }
+    mainLayers = layers.some(any_g) ? layers.filter(keep_g) : layers;
+    function map_g(g) {
+      return g[1];
+    }
+    function keep_c(c) {
+      return c[3] > 0.02;
+    }
+    gs = colorsIn(mainLayers.map(map_g).join(",")).filter(keep_c);
     layer = (bc && (bc[3] > 0)) ? bc : null;
     if (gs.length) {
-      const w = gs.reduce((t, c) => (t + c[3]), 0);
-      const avg = [0, 1, 2].map((i) => (gs.reduce((t, c) => (t + (c[i] * c[3])), 0) / w));
-      avg.push((gs.some((c) => (c[3] >= 0.95)) ? 1 : Math.min(1, (w / gs.length))));
+      function reduce_t(t, c) {
+        return t + c[3];
+      }
+      w = gs.reduce(reduce_t, 0);
+      function map_i(i) {
+        function reduce_t_2(t, c) {
+          return t + (c[i] * c[3]);
+        }
+        return gs.reduce(reduce_t_2, 0) / w;
+      }
+      avg = [0, 1, 2].map(map_i);
+      function any_c(c) {
+        return c[3] >= 0.95;
+      }
+      avg.push((gs.some(any_c) ? 1 : Math.min(1, (w / gs.length))));
       layer = layer ? over(avg, over(layer, [255, 255, 255, 1])) : avg;
     }
     return layer;
@@ -273,7 +319,7 @@
   DARK = [15, 23, 42, 1];
   LIGHT = [248, 250, 252, 1];
   function adapt(root) {
-    let page, base;
+    let page, base, hasText, fg, pen, bg, cs, size, large, best;
     function each_e(e) {
       e.style.removeProperty("color");
       e.removeAttribute("data-kd-fix");
@@ -282,14 +328,14 @@
     page = colorsIn(getComputedStyle(document.body).backgroundColor)[0] || [255, 255, 255, 1];
     base = page[3] ? [page[0], page[1], page[2], 1] : [255, 255, 255, 1];
     function backdrop(el) {
-      let chain, c;
+      let chain, c, l;
       chain = [];
       for (let n = el; (n && (n !== root.parentNode)) && (n !== document.body); n = n.parentElement) {
         chain.unshift(n);
       }
       c = base;
       for (let n of chain) {
-        const l = layerOf(getComputedStyle(n));
+        l = layerOf(getComputedStyle(n));
         if (l) {
           c = over(l, c);
         }
@@ -300,7 +346,7 @@
       if (el.closest(".kdx-block, .kdx-chip, .kdx-t-rainbow, .kdx-t-outline, .kdx-t-redact")) {
         continue;
       }
-      let hasText = false;
+      hasText = false;
       for (let n of el.childNodes) {
         if ((n.nodeType === 3) && n.data.trim()) {
           hasText = true;
@@ -310,25 +356,25 @@
       if (!hasText) {
         continue;
       }
-      const fg = colorsIn(getComputedStyle(el).color)[0];
+      fg = colorsIn(getComputedStyle(el).color)[0];
       if (!fg) {
         continue;
       }
-      const pen = el.closest("mark.an-hl");
-      const bg = (pen && /\ban-s-(ul|st|zz|br|gu|db)\b/.test(pen.className)) ? backdrop(pen.parentElement) : (((pen && /\ban-s-(cb|bk|tr|bo|pk|fl|gm|hp)\b/.test(pen.className)) ? [255, 255, 255, 1] : backdrop(el)));
-      const cs = getComputedStyle(el);
-      const size = parseFloat(cs.fontSize) || 16;
-      const large = (size >= 24) || ((size >= 18.66) && (parseInt(cs.fontWeight, 10) >= 700));
+      pen = el.closest("mark.an-hl");
+      bg = (pen && /\ban-s-(ul|st|zz|br|gu|db)\b/.test(pen.className)) ? backdrop(pen.parentElement) : (((pen && /\ban-s-(cb|bk|tr|bo|pk|fl|gm|hp)\b/.test(pen.className)) ? [255, 255, 255, 1] : backdrop(el)));
+      cs = getComputedStyle(el);
+      size = parseFloat(cs.fontSize) || 16;
+      large = (size >= 24) || ((size >= 18.66) && (parseInt(cs.fontWeight, 10) >= 700));
       if (contrast(fg, bg) >= ((large ? 3 : 4.5))) {
         continue;
       }
-      const best = (contrast(DARK, bg) >= contrast(LIGHT, bg)) ? DARK : LIGHT;
+      best = (contrast(DARK, bg) >= contrast(LIGHT, bg)) ? DARK : LIGHT;
       el.style.setProperty("color", (((((("rgb(" + best[0]) + ",") + best[1]) + ",") + best[2]) + ")"), "important");
       el.setAttribute("data-kd-fix", "");
     }
   }
   function rescan() {
-    function each_e_3(e) {
+    function each_e_2(e) {
       try {
         adapt(e);
       } catch (__e2) {
@@ -337,24 +383,33 @@
         }
       }
     }
-    return document.querySelectorAll(".kd-out, .kdvisual").forEach(each_e_3);
+    return document.querySelectorAll(".kd-out, .kdvisual").forEach(each_e_2);
   }
   try {
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(rescan, 60));
+    function on_change() {
+      return setTimeout(rescan, 60);
+    }
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", on_change);
   } catch (__e3) {
     {
       const e = __e3;
     }
   }
-  window.addEventListener("kd-recolor", () => setTimeout(rescan, 60));
+  function on_kd_recolor() {
+    return setTimeout(rescan, 60);
+  }
+  window.addEventListener("kd-recolor", on_kd_recolor);
   function watch(el) {
     let t;
     t = 0;
-    function fn_2() {
+    function fn() {
       clearTimeout(t);
-      t = setTimeout(() => adapt(el), 250);
+      function later() {
+        return adapt(el);
+      }
+      t = setTimeout(later, 250);
     }
-    new MutationObserver(fn_2).observe(el, {childList: true, subtree: true, characterData: true});
+    new MutationObserver(fn).observe(el, {childList: true, subtree: true, characterData: true});
   }
   async function render(text) {
     let K, doc, out, stage;

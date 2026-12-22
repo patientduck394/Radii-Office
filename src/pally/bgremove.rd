@@ -1,10 +1,9 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally: Remove background (Unlicense). No AI model, no upload: it works from the colors of the picture itself, in this browser.
 # 1. It reads the colors along the picture's edge (or the spots you click) as "the background".
 # 2. Every pixel close enough to those colors, joined to the outside, becomes see-through (or everywhere, if you choose that).
 # 3. Trim and Soften clean the edge, and the Erase and Restore brushes fix whatever is left.
 # It works best on plain or smoothly shaded backgrounds.
-use strict
 PB = {}
 if typeof(window) != "undefined":
     window.PallyBG = PB
@@ -16,7 +15,7 @@ def dist(r1, g1, b1, r2, g2, b2):
     db = b1 - b2
     return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db)
 # the main colors along the edge, found by a small k-means
-def fn_d(d, w, h):
+def edge_colors(d, w, h):
     pts = []
     t = 2
     step = Math.max(1, Math.round(Math.max(w, h) / 220))
@@ -77,15 +76,15 @@ def fn_d(d, w, h):
     def map_c5(c5):
         return [c5[0], c5[1], c5[2]]
     return cs.filter(keep_c4).map(map_c5)
-PB.edgeColors = fn_d
+PB.edgeColors = edge_colors
 # opts: { colors, tol (0-100), mode ('outside' | 'all'), trim (px), soft (px) }; manual: Uint8Array (1 erased, 2 restored) or null. Returns the alpha channel.
-def fn_d_2(d, w, h, o, manual):
+def alpha_2(d, w, h, o, manual):
     n = w * h
     thr = o.tol * 4.4
     cs = o.colors
     var i
-    near = new Uint8Array(n)
-    M = new Uint8Array(n)
+    near = Uint8Array(n)
+    M = Uint8Array(n)
     cfor i = 0; i < n; i += 1:
         var p = i * 4
         var m = 1e9
@@ -100,7 +99,7 @@ def fn_d_2(d, w, h, o, manual):
     if o.mode == "all":
         M.set(near)
     else:
-        var stack = new Int32Array(n)
+        var stack = Int32Array(n)
         var sp = 0
         def fn_k(k):
             if near[k] and not M[k]:
@@ -124,12 +123,12 @@ def fn_d_2(d, w, h, o, manual):
                 push(k2 - w)
             if k2 < n - w:
                 push(k2 + w)
-    A = new Float32Array(n)
+    A = Float32Array(n)
     cfor i = 0; i < n; i += 1:
         A[i] = 0 if M[i] else 255
     # trim: shave the edge of what is kept, which removes the light halo around cut-out objects
     cfor var t = 0; t < o.trim | 0; t += 1:
-        var B = new Float32Array(A)
+        var B = Float32Array(A)
         cfor var yy = 1; yy < h - 1; yy += 1:
             cfor var xx = 1; xx < w - 1; xx += 1:
                 var q = yy * w + xx
@@ -141,14 +140,14 @@ def fn_d_2(d, w, h, o, manual):
     if r > 0:
         A = blur(A, w, h, r)
         A = blur(A, w, h, r)
-    out = new Uint8ClampedArray(n)
+    out = Uint8ClampedArray(n)
     cfor i = 0; i < n; i += 1:
         out[i] = 0 if manual and manual[i] == 1 else (255 if manual and manual[i] == 2 else A[i])
     return out
-PB.alpha = fn_d_2
+PB.alpha = alpha_2
 def blur(A, w, h, r):
-    T = new Float32Array(A.length)
-    O = new Float32Array(A.length)
+    T = Float32Array(A.length)
+    O = Float32Array(A.length)
     var x
     var y
     var s
@@ -171,8 +170,8 @@ def blur(A, w, h, r):
     return O
 # o (optional): { key: [r,g,b] (the background color), spill: 0-100, w, h }. Spill cleanup: along the cut edge, a green (or blue, or red) screen leaves a tinted rim on the subject,
 # so on those edge pixels the key color's channel is pulled down to the next strongest channel
-def fn_srcdata(srcData, A, o):
-    out = new Uint8ClampedArray(srcData)
+def apply_2(srcData, A, o):
+    out = Uint8ClampedArray(srcData)
     n = A.length
     var i
     cfor i = 0; i < n; i += 1:
@@ -188,7 +187,7 @@ def fn_srcdata(srcData, A, o):
         if sorted[0] - sorted[1] >= 30:
             # only a clearly green, blue or red screen leaves spill; a gray or white background does not
             var rad = Math.max(4, Math.round(Math.max(w, h) / 150))
-            var band = new Uint8Array(n)
+            var band = Uint8Array(n)
             var x
             var y
             var dx
@@ -223,30 +222,30 @@ def fn_srcdata(srcData, A, o):
                 if out[p + ch] > lim:
                     out[p + ch] = Math.round(out[p + ch] - (out[p + ch] - lim) * t)
     return out
-PB.apply = fn_srcdata
+PB.apply = apply_2
 # the manual layer at another size (for the full-size result)
-def fn_m(m, w0, h0, w1, h1):
+def scale_manual(m, w0, h0, w1, h1):
     if not m:
         return None
-    o = new Uint8Array(w1 * h1)
+    o = Uint8Array(w1 * h1)
     cfor var y = 0; y < h1; y += 1:
         var sy = Math.min(h0 - 1, Math.floor(y * h0 / h1))
         cfor var x = 0; x < w1; x += 1:
             o[y * w1 + x] = m[sy * w0 + Math.min(w0 - 1, Math.floor(x * w0 / w1))]
     return o
-PB.scaleManual = fn_m
+PB.scaleManual = scale_manual
 # ---------- the window ----------
 BACKS = [["Checker", ""], ["White", "#ffffff"], ["Black", "#0b0f14"], ["Orange", "#f97316"], ["Cyan", "#22d3ee"]]
-def fn_src(src, done):
+def open_2(src, done):
     if typeof(document) == "undefined":
         return
-    im = new Image()
-    def fn():
+    im = Image()
+    def onload_2():
         build(im)
-    im.onload = fn
-    def fn_2():
+    im.onload = onload_2
+    def onerror_2():
         alert("That picture could not be opened.")
-    im.onerror = fn_2
+    im.onerror = onerror_2
     im.src = src
     def build(img):
         FW = img.naturalWidth
@@ -262,7 +261,7 @@ def fn_src(src, done):
         orig = ox.getImageData(0, 0, w, h)
         od = orig.data
         st = {"colors": PB.edgeColors(od, w, h), "picked": False, "tol": 18, "trim": 1, "soft": 1, "spill": 80, "mode": "outside", "tool": "pick", "brush": 36, "back": 0, "compare": False}
-        manual = new Uint8Array(w * h)
+        manual = Uint8Array(w * h)
         undo = []
         autoA = None
         back = el("div", "dlg-back")
@@ -288,14 +287,14 @@ def fn_src(src, done):
             autoA = PB.alpha(od, w, h, opts(), None)
             paint()
         def paint():
-            a = new Uint8ClampedArray(w * h)
+            a = Uint8ClampedArray(w * h)
             cfor var i = 0; i < a.length; i += 1:
                 a[i] = 0 if manual[i] == 1 else (255 if manual[i] == 2 else autoA[i])
             cx.clearRect(0, 0, w, h)
             if st.compare:
                 cx.drawImage(oc, 0, 0)
                 return
-            rx.putImageData(new ImageData(PB.apply(od, a, {"key": st.colors[0], "spill": st.spill, "w": w, "h": h}), w, h), 0, 0)
+            rx.putImageData(ImageData(PB.apply(od, a, {"key": st.colors[0], "spill": st.spill, "w": w, "h": h}), w, h), 0, 0)
             cx.drawImage(res, 0, 0)
         raf = 0
         def later(f):
@@ -451,7 +450,7 @@ def fn_src(src, done):
                 return
             down = True
             last = None
-            undo.push(new Uint8Array(manual))
+            undo.push(Uint8Array(manual))
             if undo.length > 12:
                 undo.shift()
             cv.setPointerCapture(e.pointerId)
@@ -467,10 +466,10 @@ def fn_src(src, done):
                 last = None
             cv.addEventListener(n, on_3)
         ["pointerup", "pointercancel"].forEach(each_n_2)
-        def fn_3():
+        def fn():
             document.removeEventListener("keydown", onKey, True)
             back.remove()
-        close = fn_3
+        close = fn
         def onKey(e):
             if e.key == "Escape":
                 e.stopPropagation()
@@ -494,7 +493,7 @@ def fn_src(src, done):
                 fd = fx.getImageData(0, 0, FW, FH)
                 s = FW / w
                 A = PB.alpha(fd.data, FW, FH, {"colors": st.colors, "tol": st.tol, "mode": st.mode, "trim": Math.round(st.trim * s), "soft": Math.round(st.soft * s)}, PB.scaleManual(manual, w, h, FW, FH))
-                fx.putImageData(new ImageData(PB.apply(fd.data, A, {"key": st.colors[0], "spill": st.spill, "w": FW, "h": FH}), FW, FH), 0, 0)
+                fx.putImageData(ImageData(PB.apply(fd.data, A, {"key": st.colors[0], "spill": st.spill, "w": FW, "h": FH}), FW, FH), 0, 0)
                 close()
                 done(fc.toDataURL("image/png"))
             setTimeout(later_2, 30)
@@ -506,6 +505,6 @@ def fn_src(src, done):
         if c:
             e.className = c
         return e
-PB.open = fn_src
+PB.open = open_2
 if typeof(module) != "undefined":
     module.exports = PB

@@ -380,7 +380,7 @@
     }
   }
   document.addEventListener("DOMContentLoaded", on_domcontentloaded);
-  function fn() {
+  function refresh_2() {
   }
-  window.WriteoutSettings = {refresh: fn, aeroUiMode: aeroUiMode, setAeroUi: setAeroUi, ambientHidden: ambientHidden, setAmbientHidden: setAmbientHidden, restoreDocs: restoreDocs, setRestoreDocs: setRestoreDocs, saveNoteInfo: saveNoteInfo, setSaveNoteInfo: setSaveNoteInfo, loadNoteInfo: loadNoteInfo, setLoadNoteInfo: setLoadNoteInfo, clearNoteInfo: clearNoteInfo, setClearNoteInfo: setClearNoteInfo};
+  window.WriteoutSettings = {refresh: refresh_2, aeroUiMode: aeroUiMode, setAeroUi: setAeroUi, ambientHidden: ambientHidden, setAmbientHidden: setAmbientHidden, restoreDocs: restoreDocs, setRestoreDocs: setRestoreDocs, saveNoteInfo: saveNoteInfo, setSaveNoteInfo: setSaveNoteInfo, loadNoteInfo: loadNoteInfo, setLoadNoteInfo: setLoadNoteInfo, clearNoteInfo: clearNoteInfo, setClearNoteInfo: setClearNoteInfo};
 })();

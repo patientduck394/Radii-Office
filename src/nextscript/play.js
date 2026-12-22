@@ -12,7 +12,7 @@
   function map_u(u) {
     function then_r(r) {
       if (!r.ok) {
-        throw new Error(u);
+        throw Error(u);
       }
       return r.text();
     }

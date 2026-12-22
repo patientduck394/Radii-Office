@@ -14,7 +14,7 @@
     db = b1 - b2;
     return Math.sqrt(((((((2 + (rm / 256))) * dr) * dr) + ((4 * dg) * dg)) + ((((2 + (((255 - rm)) / 256))) * db) * db)));
   }
-  function fn_d(d, w, h) {
+  function edge_colors(d, w, h) {
     let pts, t, step, cs, far, best, tot;
     pts = [];
     t = 2;
@@ -98,8 +98,8 @@
     }
     return cs.filter(keep_c4).map(map_c5);
   }
-  PB.edgeColors = fn_d;
-  function fn_d_2(d, w, h, o, manual) {
+  PB.edgeColors = edge_colors;
+  function alpha_2(d, w, h, o, manual) {
     let n, thr, cs, near, M, A, r, out;
     n = w * h;
     thr = o.tol * 4.4;
@@ -186,7 +186,7 @@
     }
     return out;
   }
-  PB.alpha = fn_d_2;
+  PB.alpha = alpha_2;
   function blur(A, w, h, r) {
     let T, O, cnt;
     T = new Float32Array(A.length);
@@ -218,7 +218,7 @@
     }
     return O;
   }
-  function fn_srcdata(srcData, A, o) {
+  function apply_2(srcData, A, o) {
     let out, n;
     out = new Uint8ClampedArray(srcData);
     n = A.length;
@@ -288,8 +288,8 @@
     }
     return out;
   }
-  PB.apply = fn_srcdata;
-  function fn_m(m, w0, h0, w1, h1) {
+  PB.apply = apply_2;
+  function scale_manual(m, w0, h0, w1, h1) {
     let o;
     if (!m) {
       return null;
@@ -303,22 +303,22 @@
     }
     return o;
   }
-  PB.scaleManual = fn_m;
+  PB.scaleManual = scale_manual;
   BACKS = [["Checker", ""], ["White", "#ffffff"], ["Black", "#0b0f14"], ["Orange", "#f97316"], ["Cyan", "#22d3ee"]];
-  function fn_src(src, done) {
+  function open_2(src, done) {
     let im;
     if ((typeof document) === "undefined") {
       return;
     }
     im = new Image();
-    function fn() {
+    function onload_2() {
       build(im);
     }
-    im.onload = fn;
-    function fn_2() {
+    im.onload = onload_2;
+    function onerror_2() {
       alert("That picture could not be opened.");
     }
-    im.onerror = fn_2;
+    im.onerror = onerror_2;
     im.src = src;
     function build(img) {
       let FW, FH, k, w, h, oc, ox, orig, od, st, manual, undo, autoA, back, dlg, q, cv, cx, view, res, rx, raf, cmp, down, last, close;
@@ -596,11 +596,11 @@
         cv.addEventListener(n, on_3);
       }
       ["pointerup", "pointercancel"].forEach(each_n_2);
-      function fn_3() {
+      function fn() {
         document.removeEventListener("keydown", onKey, true);
         back.remove();
       }
-      close = fn_3;
+      close = fn;
       function onKey(e) {
         if (e.key === "Escape") {
           e.stopPropagation();
@@ -649,7 +649,7 @@
       return e;
     }
   }
-  PB.open = fn_src;
+  PB.open = open_2;
   if ((typeof module) !== "undefined") {
     module.exports = PB;
   }

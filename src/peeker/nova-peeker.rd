@@ -1,11 +1,10 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Nova for Peeker: a slim tool dock, a top bar with a jump-to-anything palette, a floating tool capsule (Peeker's own
 # toolbar, restyled), flyout panels and a status pill. It is its own interface, and it only presses Peeker's own buttons,
 # so every tool works exactly the same as in Classic. Layout is saved as peeker_layout ('nova' or 'classic').
 # Icons: Vadivam first, then Gravity UI Icons, then Lucide (see nova-icons.js and ATTRIBUTIONS.md).
 # =====================================================================
-use strict
 ICONS = window.NovaIcons or {}
 LKEY = "peeker_layout"
 DKEY = "peeker_nova_dark"
@@ -60,31 +59,31 @@ def press(kind, key):
 def commands():
     out = []
     def each_t(t):
-        def fn_2():
+        def run_2():
             press("tool", t[0])
-        out.push({"label": t[1] + " tool", "icon": t[2], "where": "Tools", "run": fn_2})
+        out.push({"label": t[1] + " tool", "icon": t[2], "where": "Tools", "run": run_2})
     TOOLS.forEach(each_t)
     def each_f(f):
-        def fn_3():
+        def run_3():
             press("id", f[0])
-        out.push({"label": f[1], "icon": f[2], "where": "File", "run": fn_3})
+        out.push({"label": f[1], "icon": f[2], "where": "File", "run": run_3})
     FILE.forEach(each_f)
     def each_p(p):
-        def fn_4():
+        def run_4():
             press("page", p[0])
-        out.push({"label": p[1], "icon": p[2], "where": "Pages", "run": fn_4})
+        out.push({"label": p[1], "icon": p[2], "where": "Pages", "run": run_4})
     PAGES.forEach(each_p)
     def each_c(c):
-        def fn_5():
+        def run_5():
             press("id", c[0])
-        out.push({"label": c[1], "icon": c[2], "where": "Peeker", "run": fn_5})
+        out.push({"label": c[1], "icon": c[2], "where": "Peeker", "run": run_5})
     [["forms-btn", "Fill forms", "list"], ["find-btn", "Find text", "search"], ["undo-btn", "Undo", "undo"], ["redo-btn", "Redo", "redo"], ["del-mark-btn", "Delete the selected mark", "trash"], ["zoom-in", "Zoom in", "plus"], ["zoom-out", "Zoom out", "minus"], ["zoom-fit", "Fit the page width", "zoom"]].forEach(each_c)
-    def fn_6():
+    def run_6():
         setLayout("classic")
-    out.push({"label": "Switch to Peeker Classic", "icon": "layout", "where": "Layout", "run": fn_6})
-    def fn_7():
+    out.push({"label": "Switch to Peeker Classic", "icon": "layout", "where": "Layout", "run": run_6})
+    def run_7():
         toggleDark()
-    out.push({"label": "Light or dark Nova", "icon": "moon", "where": "Layout", "run": fn_7})
+    out.push({"label": "Light or dark Nova", "icon": "moon", "where": "Layout", "run": run_7})
     return out
 # ---------- state ----------
 on = False
@@ -234,7 +233,7 @@ def openPal():
             paint()
             e.preventDefault()
         elif e.key == "Enter":
-            const c = shown[idx]
+            c = shown[idx]
             if c:
                 closePal()
                 c.run()
@@ -338,13 +337,13 @@ def build():
         o = $("doc-name")
         if o and not o.disabled:
             o.value = name.value
-            o.dispatchEvent(new Event("input", {"bubbles": True}))
+            o.dispatchEvent(Event("input", {"bubbles": True}))
     name.addEventListener("input", on_input_2)
     def on_change():
         o = $("doc-name")
         if o and not o.disabled:
             o.value = name.value
-            o.dispatchEvent(new Event("change", {"bubbles": True}))
+            o.dispatchEvent(Event("change", {"bubbles": True}))
     name.addEventListener("change", on_change)
     chip = el("span", "pn-saved")
     chip.innerHTML = ic("check") + "<span>Ready</span>"
@@ -416,7 +415,7 @@ def sync():
     if nodes.zf and z:
         nodes.zf.textContent = z.textContent
     if nodes.info and info:
-        const t = info.textContent.replace(regex(r"!$", ""), "")
+        t = info.textContent.replace(regex(r"!$", ""), "")
         nodes.info.textContent = "" if o and o.disabled else t
     if nodes.chip:
         nodes.chip.querySelector("span").textContent = "Ready" if o and o.disabled else "Open"
@@ -452,9 +451,9 @@ def enter():
     build()
     paintTheme()
     sync()
-    def fn_8():
+    def fn_2():
         sync()
-    mo = new MutationObserver(fn_8)
+    mo = MutationObserver(fn_2)
     def each_id(id):
         n = $(id)
         if n:
@@ -515,9 +514,9 @@ def on_resize():
     if on != wanted():
         apply()
 window.addEventListener("resize", on_resize)
-def fn_9():
+def on_2():
     return on
-window.PeekerNova = {"on": fn_9, "set": setLayout, "openPalette": openPal}
+window.PeekerNova = {"on": on_2, "set": setLayout, "openPalette": openPal}
 if document.readyState == "loading":
     document.addEventListener("DOMContentLoaded", apply)
 else:

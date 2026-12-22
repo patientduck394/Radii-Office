@@ -131,11 +131,11 @@
         sec = el("section", ("ph-sec" + ((open[title] ? " open" : ""))));
         hd = el("button", "ph-hd", (("<span>" + title) + "</span><i></i>"));
         hd.type = "button";
-        function fn() {
+        function onclick_2() {
           open[title] = !open[title];
           sec.classList.toggle("open", open[title]);
         }
-        hd.onclick = fn;
+        hd.onclick = onclick_2;
         sec.appendChild(hd);
         bd = el("div", "ph-bd");
         sec.appendChild(bd);
@@ -148,24 +148,24 @@
         r = row.querySelector("input");
         o = row.querySelector("output");
         r.value = params[s[0]];
-        function fn_2() {
+        function fn() {
           o.textContent = ((s[0] === "ex") || (s[0] === "lg")) ? ((+r.value)).toFixed(2) : Math.round((+r.value));
         }
-        show = fn_2;
+        show = fn;
         show();
-        function fn_3() {
+        function oninput_2() {
           let u;
           show();
           u = {};
           u[s[0]] = +r.value;
           set(u);
         }
-        r.oninput = fn_3;
-        function fn_4() {
+        r.oninput = oninput_2;
+        function onchange_2() {
           P.commit();
         }
-        r.onchange = fn_4;
-        function fn_5() {
+        r.onchange = onchange_2;
+        function ondblclick_2() {
           let u;
           r.value = PL.PHOTO_DEFAULT[s[0]];
           show();
@@ -173,7 +173,7 @@
           u[s[0]] = +r.value;
           set(u, true);
         }
-        row.ondblclick = fn_5;
+        row.ondblclick = ondblclick_2;
         sliders[s[0]] = r;
         bd.appendChild(row);
       }
@@ -186,12 +186,12 @@
         tabs = el("div", "ph-tabs", "<button type=\"button\" data-c=\"m\" class=\"on\">RGB</button><button type=\"button\" data-c=\"r\">R</button><button type=\"button\" data-c=\"g\">G</button><button type=\"button\" data-c=\"b\">B</button><button type=\"button\" data-c=\"x\" title=\"Straighten all curves\">Reset</button>");
         bd.appendChild(tabs);
         bd.appendChild(cv);
-        function fn_6() {
+        function fn_2() {
           let c;
           c = params.curves || (params.curves = {});
           return c[ch] || (c[ch] = [[0, 0], [255, 255]]);
         }
-        pts = fn_6;
+        pts = fn_2;
         dragI = -1;
         function draw() {
           let c, W, L, col;
@@ -240,7 +240,7 @@
         function clampN(v, a, b) {
           return (v < a) ? a : (((v > b) ? b : v));
         }
-        function fn_ev(ev) {
+        function onpointerdown_2(ev) {
           let q, l, best;
           q = pos(ev);
           l = pts();
@@ -267,8 +267,8 @@
           cv.setPointerCapture(ev.pointerId);
           draw();
         }
-        cv.onpointerdown = fn_ev;
-        function fn_ev_2(ev) {
+        cv.onpointerdown = onpointerdown_2;
+        function onpointermove_2(ev) {
           let q, l, pt, end;
           if (dragI < 0) {
             return;
@@ -286,15 +286,15 @@
           set({curves: params.curves});
           draw();
         }
-        cv.onpointermove = fn_ev_2;
-        function fn_7() {
+        cv.onpointermove = onpointermove_2;
+        function onpointerup_2() {
           if (dragI >= 0) {
             dragI = -1;
             P.commit();
           }
         }
-        cv.onpointerup = fn_7;
-        function fn_ev_3(ev) {
+        cv.onpointerup = onpointerup_2;
+        function ondblclick_3(ev) {
           let q, l;
           q = pos(ev);
           l = pts();
@@ -307,8 +307,8 @@
             }
           }
         }
-        cv.ondblclick = fn_ev_3;
-        function fn_ev_4(ev) {
+        cv.ondblclick = ondblclick_3;
+        function onclick_3(ev) {
           var b = ev.target.closest("button");
           if (!b) {
             return;
@@ -326,7 +326,7 @@
           tabs.querySelectorAll("button").forEach(each_x);
           draw();
         }
-        tabs.onclick = fn_ev_4;
+        tabs.onclick = onclick_3;
         draw();
       }
       function build() {
@@ -341,17 +341,17 @@
         function each_l(l) {
           var b = el("button", "", l[0]);
           b.type = "button";
-          function fn_8() {
+          function onclick_4() {
             reload(PL.photoLook(l[0]));
           }
-          b.onclick = fn_8;
+          b.onclick = onclick_4;
           looks.appendChild(b);
         }
         PL.PHOTO_LOOKS.forEach(each_l);
         root.appendChild(looks);
         acts = el("div", "ph-acts", "<button type=\"button\" id=\"phauto\" title=\"Set the levels and add a little life\">Auto</button><button type=\"button\" id=\"phcmp\" title=\"Hold to see the original\">Compare</button><button type=\"button\" id=\"phcopy\">Copy</button><button type=\"button\" id=\"phpaste\">Paste</button><button type=\"button\" id=\"phreset\">Reset</button>");
         root.appendChild(acts);
-        function fn_9() {
+        function onclick_5() {
           let e, sc;
           e = list[0];
           sc = Math.min(1, (420 / Math.max(e.w, e.h, 1)));
@@ -364,7 +364,7 @@
           }
           PL.renderPage({w: Math.max(1, Math.round(e.w)), h: Math.max(1, Math.round(e.h)), bg: {t: "solid", c: "rgba(0,0,0,0)"}, els: [Object.assign({}, e, {x: 0, y: 0, rot: 0, opacity: 1, blend: "normal", hidden: false, shadow: null, photo: null})]}, sc, render_page_fn_k_2).then(then_cv_2);
         }
-        acts.querySelector("#phauto").onclick = fn_9;
+        acts.querySelector("#phauto").onclick = onclick_5;
         function fn_off(off) {
           function each_e_2(e) {
             e.photo = off ? null : ((PL.photoActive(params) ? JSON.parse(JSON.stringify(params)) : null));
@@ -378,31 +378,31 @@
         }
         cmp = acts.querySelector("#phcmp");
         hold = fn_off;
-        function fn_10() {
+        function onpointerdown_3() {
           hold(true);
         }
-        cmp.onpointerdown = fn_10;
-        function fn_11() {
+        cmp.onpointerdown = onpointerdown_3;
+        function onpointerleave_2() {
           hold(false);
         }
-        cmp.onpointerup = cmp.onpointerleave = fn_11;
-        function fn_12() {
+        cmp.onpointerup = cmp.onpointerleave = onpointerleave_2;
+        function onclick_6() {
           copied = JSON.parse(JSON.stringify(params));
           X.toast("Copied! Pick other layers and press Paste.");
         }
-        acts.querySelector("#phcopy").onclick = fn_12;
-        function fn_13() {
+        acts.querySelector("#phcopy").onclick = onclick_6;
+        function onclick_7() {
           if (!copied) {
             X.toast("Copy the settings of a layer first!");
             return;
           }
           reload(Object.assign(PL.photoNew(), JSON.parse(JSON.stringify(copied))));
         }
-        acts.querySelector("#phpaste").onclick = fn_13;
-        function fn_14() {
+        acts.querySelector("#phpaste").onclick = onclick_7;
+        function onclick_8() {
           reload(PL.photoNew());
         }
-        acts.querySelector("#phreset").onclick = fn_14;
+        acts.querySelector("#phreset").onclick = onclick_8;
         function each_g(g) {
           function section_fn_bd(bd) {
             function each_s(s) {

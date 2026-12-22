@@ -1,14 +1,13 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Chip: one element that holds several pieces (a base, shine, border, text...). It resizes like a single thing, and Disassemble turns it into a group of
 # normal shapes and text you can move and change one by one. The pieces are stored for the chip's design size (W0 x H0) and scaled to the box. Unlicense.
-use strict
 PL = (window.PL := window.PL or {})
 def clone(o):
     return JSON.parse(JSON.stringify(o))
 SCALE_FX = {"drop": ["x", "y", "b", "s"], "inner": ["x", "y", "b"], "oglow": ["b"], "iglow": ["b"], "outline": ["w"], "bevel": ["d", "b"], "blur": ["r"], "lshadow": ["l"], "extrude": ["l"], "istroke": ["w"], "glitch": ["d"], "motion": ["l"], "reflect": ["g"], "pattern": ["s"], "pixel": ["s"]}
 # the pieces, scaled to the chip's box. Positions are relative to the chip's top-left corner (no ids: they are not elements).
 # assembled, a chip made from a real style shows the style's own look (a picture drawn by the real CSS) with its text on top; taken apart, the pieces are used
-def fn_e(e, apart):
+def chip_parts(e, apart):
     W0 = e.W0 or e.w
     H0 = e.H0 or e.h
     sx = e.w / W0
@@ -83,15 +82,15 @@ def fn_e(e, apart):
         out.push(q)
     (e.parts or []).forEach(each_p)
     return out
-PL.chipParts = fn_e
+PL.chipParts = chip_parts
 # canvas: the chip is drawn in its own frame (drawEl has already moved to the chip's top-left corner)
-def fn_ctx(ctx, e, imgs, drawEl):
+def chip_draw(ctx, e, imgs, drawEl):
     def each_p_2(p):
         drawEl(ctx, p, imgs)
     PL.chipParts(e).forEach(each_p_2)
-PL.chipDraw = fn_ctx
+PL.chipDraw = chip_draw
 # page on screen: the pieces go inside the chip's box
-def fn_n(n, e, paint):
+def chip_dom(n, e, paint):
     n.textContent = ""
     def each_p_3(p):
         c = paint(document.createElement("div"), p)
@@ -100,9 +99,9 @@ def fn_n(n, e, paint):
         c.style.pointerEvents = "none"
         n.appendChild(c)
     PL.chipParts(e).forEach(each_p_3)
-PL.chipDom = fn_n
+PL.chipDom = chip_dom
 # the pieces as normal elements on the page (what Disassemble makes)
-def fn_e_2(e):
+def chip_expand(e):
     rad = (e.rot or 0) * Math.PI / 180
     c = Math.cos(rad)
     s = Math.sin(rad)
@@ -131,8 +130,8 @@ def fn_e_2(e):
         q.name = p.name or (p.text if p.type == "text" else "Piece")
         return q
     return PL.chipParts(e, True).map(map_p)
-PL.chipExpand = fn_e_2
-def fn_o(o):
+PL.chipExpand = chip_expand
+def chip_new(o):
     e = Object.assign({"id": PL.uid(), "type": "chip", "x": 0, "y": 0, "w": o.W0, "h": o.H0, "rot": 0, "opacity": 1, "name": "Chip"}, o)
     return e
-PL.chipNew = fn_o
+PL.chipNew = chip_new

@@ -70,13 +70,13 @@ function fn_zsfn() {
     let added;
     added = false;
     function each_id_3(id, i) {
-      let at;
+      let at, p;
       if ((out.indexOf(id) !== (-1)) || (!exists(id))) {
         return;
       }
       at = 0;
       for (let k = i - 1; k >= 0; k -= 1) {
-        const p = out.indexOf(list[k]);
+        p = out.indexOf(list[k]);
         if (p !== (-1)) {
           at = p + 1;
           break;
@@ -89,7 +89,7 @@ function fn_zsfn() {
     return added;
   }
   function apply(changed, full, lost) {
-    let again, activeId, structural, idx;
+    let again, activeId, structural, exists, order, a, b, idx;
     lost = lost || {};
     again = [];
     activeId = ((book.sheets[book.active] || {})).id;
@@ -107,13 +107,13 @@ function fn_zsfn() {
       function fn_id(id) {
         return RC.unit(("s:" + id)) != null;
       }
-      const exists = fn_id;
-      const order = ((RC.unit("sheets") || [])).filter(exists);
-      const a = insertMissing(order, lost.sheets, exists);
+      exists = fn_id;
+      order = ((RC.unit("sheets") || [])).filter(exists);
+      a = insertMissing(order, lost.sheets, exists);
       function map_s_2(s) {
         return s.id;
       }
-      const b = full ? false : insertMissing(order, book.sheets.map(map_s_2), exists);
+      b = full ? false : insertMissing(order, book.sheets.map(map_s_2), exists);
       if (order.length) {
         function map_id(id) {
           return sheetById(id) || blankSheet(id);
@@ -126,9 +126,10 @@ function fn_zsfn() {
       }
     }
     function each_k_3(k) {
+      let s, m;
       if (k.indexOf("s:") === 0) {
-        const s = sheetById(k.slice(2));
-        const m = changed[k];
+        s = sheetById(k.slice(2));
+        m = changed[k];
         if ((!s) || (!m)) {
           return;
         }
@@ -322,14 +323,14 @@ function fn_zsfn() {
     act = ((book.sheets[book.active] || {})).id;
     items = [];
     function each_p(p) {
-      let c;
+      let c, a, b;
       c = p.cur;
       if ((!c) || (c.s !== act)) {
         return;
       }
       try {
-        const a = cellRect(c.r0, c.c0);
-        const b = cellRect(c.r1, c.c1);
+        a = cellRect(c.r0, c.c0);
+        b = cellRect(c.r1, c.c1);
         items.push({key: p.id, cls: "rc-box", style: (((((((((((("left:" + a.x) + "px;top:") + a.y) + "px;width:") + (((b.x + b.w) - a.x))) + "px;height:") + (((b.y + b.h) - a.y))) + "px;border-color:") + p.color) + ";background:") + p.color) + "14"), html: (((("<span class=\"rc-flag\" style=\"background:" + p.color) + "\">") + RC.esc(p.name)) + "</span>")});
       } catch (__e8) {
         {
@@ -402,7 +403,7 @@ function fn_zsfn() {
     renderAll(false);
     persistSheets();
   }
-  function fn_2() {
+  function list_2() {
     let out;
     out = [];
     function each_s_3(s) {
@@ -416,7 +417,7 @@ function fn_zsfn() {
     book.sheets.forEach(each_s_3);
     return out;
   }
-  function fn_text(text, me) {
+  function add_2(text, me) {
     let s, cell;
     s = sh();
     cell = idOf(sel.act.r, sel.act.c);
@@ -426,7 +427,7 @@ function fn_zsfn() {
     noteChange(s.id, cell, note_change_fn_old);
     return true;
   }
-  function fn_id_2(id, text, me) {
+  function reply_2(id, text, me) {
     let p;
     p = id.split("|");
     function note_change_fn_old_2(old) {
@@ -434,7 +435,7 @@ function fn_zsfn() {
     }
     noteChange(p[0], p[1], note_change_fn_old_2);
   }
-  function fn_id_3(id) {
+  function resolve_2(id) {
     let p;
     p = id.split("|");
     function note_change_fn() {
@@ -442,7 +443,7 @@ function fn_zsfn() {
     }
     noteChange(p[0], p[1], note_change_fn);
   }
-  function fn_id_4(id) {
+  function jump_2(id) {
     let p, i, rc;
     p = id.split("|");
     function find_index_s_3(s) {
@@ -455,8 +456,8 @@ function fn_zsfn() {
     rc = rcOf(p[1]);
     selectCell(rc.r, rc.c);
   }
-  comments = {hint: "Comment on the selected cell", list: fn_2, add: fn_text, reply: fn_id_2, resolve: fn_id_3, jump: fn_id_4};
-  function fn_m(m) {
+  comments = {hint: "Comment on the selected cell", list: list_2, add: add_2, reply: reply_2, resolve: resolve_2, jump: jump_2};
+  function toast_2(m) {
     try {
       toast(m);
     } catch (__e9) {
@@ -465,34 +466,34 @@ function fn_zsfn() {
       }
     }
   }
-  function fn_k(k) {
+  function mergeable_2(k) {
     return k === "sheets";
   }
-  RC.init({app: "imbuer", appName: "Imbuer", docName: "workbook", toast: fn_m, adapter: {snapshot: snapshot, apply: apply, mergeable: fn_k, begin: begin, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
+  RC.init({app: "imbuer", appName: "Imbuer", docName: "workbook", toast: toast_2, adapter: {snapshot: snapshot, apply: apply, mergeable: mergeable_2, begin: begin, backup: backup, hasBackup: hasBackup, restore: restore, cursor: cursor, where: where, drawCursors: drawCursors, follow: follow, comments: comments}});
   origPersist = window.persistSheets;
-  function fn_3() {
+  function persist_sheets() {
     origPersist.apply(this, arguments);
     RC.changed();
     RC.cursorMoved();
   }
-  window.persistSheets = fn_3;
+  window.persistSheets = persist_sheets;
   origDrawSel = window.drawSel;
-  function fn_4() {
+  function draw_sel() {
     let r;
     r = origDrawSel.apply(this, arguments);
     RC.cursorMoved();
     drawSoon();
     return r;
   }
-  window.drawSel = fn_4;
+  window.drawSel = draw_sel;
   origInit = window.initGrid;
-  function fn_5() {
+  function init_grid() {
     let r;
     r = origInit.apply(this, arguments);
     drawSoon();
     return r;
   }
-  window.initGrid = fn_5;
+  window.initGrid = init_grid;
   tr = document.querySelector("#titlebar .tb-right");
   if (tr) {
     tr.insertBefore(RC.shareButton(), tr.firstChild);

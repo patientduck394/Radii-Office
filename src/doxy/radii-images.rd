@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Radii Images: OpenDB Images! Browse and search the pictures in OpenDB,
 # Radii Office's own free database, and insert one!
@@ -11,9 +11,8 @@
 # licenseUrl, pageUrl, needsCredit (always false), withCredit,
 # credit (plain text), creditHtml (with links) }
 # =====================================================================
-use strict
 # OpenDB sits next to the apps: /opendb/ beside /writeout/, /amber/ and the rest
-BASE = new URL("../opendb/", document.currentScript and document.currentScript.src or location.href).href
+BASE = URL("../opendb/", document.currentScript and document.currentScript.src or location.href).href
 INDEX = BASE + "data/index.json"
 CC0_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
 state = None
@@ -34,29 +33,29 @@ def ensureCss():
     document.head.appendChild(s)
 # One OpenDB picture entry -> what the apps get when it is picked
 def toResult(e):
-    url = new URL("data/" + e.file, BASE).href
+    url = URL("data/" + e.file, BASE).href
     pageUrl = BASE + "index.html#/e/" + encodeURIComponent(e.id)
     author = e.authors.join(", ") if e.authors and e.authors.length else "OpenDB contributors"
     res = {"id": e.id, "thumb": url, "url": url, "width": e.width or 800, "height": e.height or 600, "alt": e.summary or e.title, "title": e.title, "author": author, "license": "CC0", "licenseUrl": CC0_URL, "pageUrl": pageUrl, "kind": "cc0", "needsCredit": False, "tags": e.tags or [], "credit": "\"" + e.title + "\" from OpenDB (CC0)", "creditHtml": "&ldquo;<a href=\"" + esc(pageUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + esc(e.title) + "</a>&rdquo; from OpenDB (<a href=\"" + CC0_URL + "\" target=\"_blank\" rel=\"noopener noreferrer\">CC0</a>)", "hay": norm([e.title, e.summary, (e.tags or []).join(" "), e.body].join(" "))}
     # Embeds the picture so it still shows offline and in exports!
-    def fn():
+    def data_url():
         def then_r(r):
             if not r.ok:
-                raise new Error("HTTP " + r.status)
+                raise Error("HTTP " + r.status)
             return r.blob()
         def then_b(b):
             def fn_ok(ok, no):
-                fr = new FileReader()
-                def fn_2():
+                fr = FileReader()
+                def onload_2():
                     ok(String(fr.result))
-                fr.onload = fn_2
+                fr.onload = onload_2
                 fr.onerror = no
                 fr.readAsDataURL(b)
-            return new Promise(fn_ok)
+            return Promise(fn_ok)
         def on_error():
             return res.url
         return fetch(res.url).then(then_r).then(then_b).catch(on_error)
-    res.dataUrl = fn
+    res.dataUrl = data_url
     return res
 def isPicture(e):
     return e and e.type == "media" and e.file and (regex(r"^image\/", "").test(e.mime or "") or regex(r"\.(png|jpe?g|gif|webp|svg)$", "i").test(e.file))
@@ -65,7 +64,7 @@ def load():
         return Promise.resolve(cache)
     def then_r_2(r):
         if not r.ok:
-            raise new Error("HTTP " + r.status)
+            raise Error("HTTP " + r.status)
         return r.json()
     def then_j(j):
         def compare_a(a, b):
@@ -138,12 +137,12 @@ def open(opts):
     state = {"el": el, "opts": opts, "q": opts.query or "", "tag": "", "items": [], "sel": None, "credit": False, "busy": True, "err": "", "inserting": False}
     q = el.querySelector(".ri-q")
     q.value = state.q
-    def fn_e(e):
+    def key_2(e):
         if e.key == "Escape":
             e.preventDefault()
             e.stopPropagation()
             close()
-    state.key = fn_e
+    state.key = key_2
     document.addEventListener("keydown", state.key, True)
     def on_mousedown(e):
         if e.target == el:
@@ -196,9 +195,9 @@ def open(opts):
             cb = state.opts.onPick
             close()
             if cb:
-                def fn_3():
+                def data_url_2():
                     return Promise.resolve(data)
-                cb(Object.assign({}, r, {"dataUrl": fn_3, "loaded": data, "withCredit": withCredit}))
+                cb(Object.assign({}, r, {"dataUrl": data_url_2, "loaded": data, "withCredit": withCredit}))
         if state.opts.hotlink:
             done(r.url)
         else:

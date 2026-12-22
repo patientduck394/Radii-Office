@@ -3,8 +3,8 @@
 # Enough protocol to CONNECT (with a Will!), SUBSCRIBE, PUBLISH, and PING!
 # Works in browsers (WebSocket) and imports cleanly in Node for tests!
 def encodeString(str):
-    bytes = new TextEncoder().encode(str)
-    out = new Uint8Array(2 + bytes.length)
+    bytes = TextEncoder().encode(str)
+    out = Uint8Array(2 + bytes.length)
     out[0] = bytes.length >> 8
     out[1] = bytes.length & 0xff
     out.set(bytes, 2)
@@ -12,18 +12,18 @@ def encodeString(str):
 def encodeRemaining(len):
     out = []
     do:
-        let b = len % 128
+        b = len % 128
         len = Math.floor(len / 128)
         if len > 0:
             b |= 0x80
         out.push(b)
     while len > 0
-    return new Uint8Array(out)
+    return Uint8Array(out)
 def concat(parts):
     n = 0
     for p in parts:
         n += p.length
-    out = new Uint8Array(n)
+    out = Uint8Array(n)
     o = 0
     for p in parts:
         out.set(p, o)
@@ -35,33 +35,33 @@ export def buildConnect(opts):
     # clean session!
     if opts.will:
         flags |= 0x04 | (0x20 if opts.will.retain else 0)
-    keep = new Uint8Array([(opts.keepalive or 60) >> 8, (opts.keepalive or 60) & 0xff])
-    parts = [new Uint8Array(header.concat([flags])), keep, encodeString(opts.clientId)]
+    keep = Uint8Array([(opts.keepalive or 60) >> 8, (opts.keepalive or 60) & 0xff])
+    parts = [Uint8Array(header.concat([flags])), keep, encodeString(opts.clientId)]
     if opts.will:
         parts.push(encodeString(opts.will.topic))
         parts.push(encodeString(opts.will.message))
     body = concat(parts)
-    return concat([new Uint8Array([0x10]), encodeRemaining(body.length), body])
+    return concat([Uint8Array([0x10]), encodeRemaining(body.length), body])
 export def buildSubscribe(packetId, topics):
-    parts = [new Uint8Array([packetId >> 8 & 0xff, packetId & 0xff])]
+    parts = [Uint8Array([packetId >> 8 & 0xff, packetId & 0xff])]
     for t in topics:
         parts.push(encodeString(t))
-        parts.push(new Uint8Array([0]))
+        parts.push(Uint8Array([0]))
     body = concat(parts)
-    return concat([new Uint8Array([0x82]), encodeRemaining(body.length), body])
+    return concat([Uint8Array([0x82]), encodeRemaining(body.length), body])
 export def buildPublish(topic, payloadStr, retain):
     topicBytes = encodeString(topic)
-    payload = new TextEncoder().encode(payloadStr)
+    payload = TextEncoder().encode(payloadStr)
     body = concat([topicBytes, payload])
-    return concat([new Uint8Array([0x30 | (0x01 if retain else 0)]), encodeRemaining(body.length), body])
+    return concat([Uint8Array([0x30 | (0x01 if retain else 0)]), encodeRemaining(body.length), body])
 export def buildPing():
-    return new Uint8Array([0xc0, 0x00])
+    return Uint8Array([0xc0, 0x00])
 export def buildUnsubscribe(packetId, topics):
-    parts = [new Uint8Array([packetId >> 8 & 0xff, packetId & 0xff])]
+    parts = [Uint8Array([packetId >> 8 & 0xff, packetId & 0xff])]
     for t in topics:
         parts.push(encodeString(t))
     body = concat(parts)
-    return concat([new Uint8Array([0xa2]), encodeRemaining(body.length), body])
+    return concat([Uint8Array([0xa2]), encodeRemaining(body.length), body])
 # Parses ONE packet stream chunk into complete packets! Returns {packets, rest}!
 export def parsePackets(buf):
     packets = []
@@ -69,11 +69,11 @@ export def parsePackets(buf):
     while o < buf.length:
         if o + 2 > buf.length:
             break
-        const header = buf[o]
-        let mult = 1
-        let len = 0
-        let i = 1
-        let b = 0
+        header = buf[o]
+        mult = 1
+        len = 0
+        i = 1
+        b = 0
         do:
             if o + i >= buf.length:
                 return {"packets": packets, "rest": buf.slice(o)}
@@ -97,18 +97,18 @@ export def parsePublish(packet):
     tlen = body[0] << 8 | body[1]
     if body.length < 2 + tlen:
         return None
-    topic = new TextDecoder().decode(body.slice(2, 2 + tlen))
+    topic = TextDecoder().decode(body.slice(2, 2 + tlen))
     o = 2 + tlen
     if qos > 0:
         o += 2
-    payload = new TextDecoder().decode(body.slice(o))
+    payload = TextDecoder().decode(body.slice(o))
     return {"topic": topic, "payload": payload, "qos": qos}
 export class MiniMqtt:
     def constructor(url, opts):
         this.url = url
         this.opts = opts or {}
         this.ws = None
-        this.buf = new Uint8Array(0)
+        this.buf = Uint8Array(0)
         this.packetId = 1
         this.connected = False
         this.pingTimer = None
@@ -119,18 +119,16 @@ export class MiniMqtt:
     def connect():
         WS = WebSocket if typeof(WebSocket) != "undefined" else None
         if not WS:
-            raise new Error("No WebSocket here!")
+            raise Error("No WebSocket here!")
         # Brokers REQUIRE the mqtt subprotocol or they drop the handshake!
         this.ws = new WS(this.url, "mqtt")
         this.ws.binaryType = "arraybuffer"
-        @arrow
-        def fn():
+        def onopen_2():
             this.ws.send(buildConnect({"clientId": this.opts.clientId or "mini_" + Math.random().toString(36).slice(2, 14), "keepalive": this.opts.keepalive or 60, "will": this.opts.will}))
-        this.ws.onopen = fn
-        @arrow
-        def fn_e(e):
-            chunk = new Uint8Array(e.data)
-            joined = new Uint8Array(this.buf.length + chunk.length)
+        this.ws.onopen = onopen_2
+        def onmessage_2(e):
+            chunk = Uint8Array(e.data)
+            joined = Uint8Array(this.buf.length + chunk.length)
             joined.set(this.buf, 0)
             joined.set(chunk, this.buf.length)
             js(r"""const { packets, rest } = parsePackets(joined);""")
@@ -138,28 +136,25 @@ export class MiniMqtt:
             this.buf = rest
             for p in packets:
                 this.handle(p)
-        this.ws.onmessage = fn_e
-        @arrow
-        def fn_e_2(e):
+        this.ws.onmessage = onmessage_2
+        def onclose_2(e):
             this.connected = False
             clearInterval(this.pingTimer)
             if this.onclose:
                 this.onclose(e)
-        this.ws.onclose = fn_e_2
-        @arrow
-        def fn_e_3(e):
+        this.ws.onclose = onclose_2
+        def onerror_2(e):
             if this.onerror:
                 this.onerror(e)
-        this.ws.onerror = fn_e_3
+        this.ws.onerror = onerror_2
     def handle(p):
         type = p.header >> 4
         if type == 2:
             # CONNACK!
-            const ok = p.body.length >= 2 and p.body[1] == 0
+            ok = p.body.length >= 2 and p.body[1] == 0
             if ok:
                 this.connected = True
                 clearInterval(this.pingTimer)
-                @arrow
                 def every():
                     try:
                         this.ws.send(buildPing())
@@ -169,10 +164,10 @@ export class MiniMqtt:
                 if this.onopen:
                     this.onopen()
             elif this.onerror:
-                this.onerror(new Error("Connect refused!"))
+                this.onerror(Error("Connect refused!"))
         elif type == 3:
             # PUBLISH!
-            const msg = parsePublish(p)
+            msg = parsePublish(p)
             if msg and this.onmessage:
                 this.onmessage(msg.topic, msg.payload)
     def subscribe(topics):
@@ -186,7 +181,7 @@ export class MiniMqtt:
     def close():
         clearInterval(this.pingTimer)
         try:
-            this.ws.send(new Uint8Array([0xe0, 0x00]))
+            this.ws.send(Uint8Array([0xe0, 0x00]))
         except Exception as e:
             pass
         try:

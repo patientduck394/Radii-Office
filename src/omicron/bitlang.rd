@@ -12,6 +12,7 @@
 def fn_8wyl():
     use strict
     # ================= Errors =================
+    @function
     def BitError(msg, line):
         this.message = msg
         this.line = line or 0
@@ -34,10 +35,10 @@ def fn_8wyl():
         cont = False
         # a line that ends with & carries on into the next line
         cfor let ln = 0; ln < lines.length; ln += 1:
-            let line = lines[ln]
-            const lineNo = lineAt(off, ln)
-            let i = 0
-            const joining = cont
+            line = lines[ln]
+            lineNo = lineAt(off, ln)
+            i = 0
+            joining = cont
             cont = False
             if joining and regex(r"^\s*(#.*)?$", "").test(line):
                 cont = True
@@ -46,7 +47,7 @@ def fn_8wyl():
                 # blank or comment-only lines are ignored
                 if regex(r"^\s*(#.*)?$", "").test(line):
                     continue
-                let ind = 0
+                ind = 0
                 while i < line.length and (line[i] == " " or line[i] == "\t"):
                     ind += 4 if line[i] == "\t" else 1
                     i += 1
@@ -60,7 +61,7 @@ def fn_8wyl():
                     if ind != stack[stack.length - 1]:
                         fail(lineNo, "The indentation does not line up with an earlier line!")
             while i < line.length:
-                const c = line[i]
+                c = line[i]
                 if c == " " or c == "\t":
                     i += 1
                     continue
@@ -79,7 +80,7 @@ def fn_8wyl():
                     continue
                 if regex(r"[A-Za-z_]", "").test(c):
                     const m = regex(r"^[A-Za-z_][A-Za-z0-9_]*", "").exec(line.slice(i))
-                    const w = m[0]
+                    w = m[0]
                     tokens.push({"t": "KW", "v": w, "line": lineNo} if KEYWORDS[w] else {"t": "NAME", "v": w, "line": lineNo})
                     i += w.length
                     continue
@@ -89,11 +90,11 @@ def fn_8wyl():
                     i += 2
                     continue
                 if c == "\"" or c == "'":
-                    let j = i + 1
-                    let out = ""
+                    j = i + 1
+                    out = ""
                     while j < line.length and line[j] != c:
                         if line[j] == "\\" and j + 1 < line.length:
-                            const n = line[j + 1]
+                            n = line[j + 1]
                             out += "\n" if n == "n" else ("\t" if n == "t" else n)
                             j += 2
                         else:
@@ -103,7 +104,7 @@ def fn_8wyl():
                     tokens.push({"t": "STR", "v": out, "line": lineNo})
                     i = j + 1
                     continue
-                const two = line.slice(i, i + 2)
+                two = line.slice(i, i + 2)
                 if two == "~>" or two == "<|" or two == "|>" or two == "**" or two == "==" or two == "!=" or two == "<=" or two == ">=" or two == "+=" or two == "-=" or two == "*=" or two == "/=":
                     tokens.push({"t": "OP", "v": two, "line": lineNo})
                     i += 2
@@ -118,7 +119,7 @@ def fn_8wyl():
                     continue
                 fail(lineNo, "I do not know what \"" + c + "\" means here!")
             if depth == 0:
-                const last = tokens[tokens.length - 1]
+                last = tokens[tokens.length - 1]
                 if last and last.t == "OP" and last.v == "&" and last.line == lineNo:
                     cont = True
                 else:
@@ -136,12 +137,12 @@ def fn_8wyl():
         # walks from i (just after an opener) to its matching ")" skipping strings, comments and bare links; returns the index
         depth = 0
         cfor ; i < src.length; i += 1:
-            const c = src[i]
+            c = src[i]
             if c == "\"" and src[i + 1] == ">" and regex(r"\]\s*$", "").test(src.slice(Math.max(0, i - 40), i)):
                 i += 1
                 continue
             if c == "\"" or c == "'":
-                const q = c
+                q = c
                 i += 1
                 while i < src.length and src[i] != q and src[i] != "\n":
                     if src[i] == "\\":
@@ -153,7 +154,7 @@ def fn_8wyl():
                     i += 1
                 continue
             if c == "h" and regex(r"^https?:\/\/", "").test(src.slice(i, i + 8)) and not regex(r"\w", "").test(src[i - 1] or " "):
-                const m = regex(r"^https?:\/\/[^\s,)\]}]*", "").exec(src.slice(i))
+                m = regex(r"^https?:\/\/[^\s,)\]}]*", "").exec(src.slice(i))
                 i += m[0].length - 1
                 continue
             if c == "(" or c == "[" or c == "{":
@@ -168,12 +169,12 @@ def fn_8wyl():
         start = 0
         depth = 0
         cfor let i = 0; i < inner.length; i += 1:
-            const c = inner[i]
+            c = inner[i]
             if c == "\"" and inner[i + 1] == ">" and regex(r"\]\s*$", "").test(inner.slice(Math.max(0, i - 40), i)):
                 i += 1
                 continue
             if c == "\"" or c == "'":
-                const q = c
+                q = c
                 i += 1
                 while i < inner.length and inner[i] != q and inner[i] != "\n":
                     if inner[i] == "\\":
@@ -185,7 +186,7 @@ def fn_8wyl():
                     i += 1
                 continue
             if c == "h" and regex(r"^https?:\/\/", "").test(inner.slice(i, i + 8)) and not regex(r"\w", "").test(inner[i - 1] or " "):
-                const m = regex(r"^https?:\/\/[^\s,)\]}]*", "").exec(inner.slice(i))
+                m = regex(r"^https?:\/\/[^\s,)\]}]*", "").exec(inner.slice(i))
                 i += m[0].length - 1
                 continue
             if c == "(" or c == "[" or c == "{":
@@ -200,7 +201,7 @@ def fn_8wyl():
     def inStringOrComment(text):
         q = ""
         cfor let i = 0; i < text.length; i += 1:
-            const c = text[i]
+            c = text[i]
             if q:
                 if c == "\\":
                     i += 1
@@ -223,16 +224,16 @@ def fn_8wyl():
         while (m := re.exec(src)):
             const open = m.index + m[0].length - 1
             # make sure the match is not inside a string or a comment on its line
-            const lineStart = src.lastIndexOf("\n", m.index) + 1
-            const before = src.slice(lineStart, m.index + m[1].length)
+            lineStart = src.lastIndexOf("\n", m.index) + 1
+            before = src.slice(lineStart, m.index + m[1].length)
             if inStringOrComment(before):
                 continue
             # inside a quote or after a # on its line: leave it alone
-            const close = scanTo(src, open + 1)
+            close = scanTo(src, open + 1)
             if close == -1:
                 continue
             # lex/parse will report the unclosed bracket
-            const inner = src.slice(open + 1, close)
+            inner = src.slice(open + 1, close)
             def fn_upto(upto):
                 return (src.slice(0, upto).match(regex(r"\n", "g")) or []).length
             const nlCount = fn_upto
@@ -250,11 +251,11 @@ def fn_8wyl():
                 text.split("\n").forEach(each_2)
                 pieces.push(text)
             splitStatements(inner).forEach(each_pc)
-            const idx = ctx.lams.length
+            idx = ctx.lams.length
             ctx.lams.push([])
             ctx.lams[idx] = parse(pieces.join("\n"), ctx, lineMap)
-            const nlIn = (inner.match(regex(r"\n", "g")) or []).length
-            out += src.slice(last, m.index + m[1].length) + "lam(" + idx + new Array(nlIn + 1).join("\n") + ")"
+            nlIn = (inner.match(regex(r"\n", "g")) or []).length
+            out += src.slice(last, m.index + m[1].length) + "lam(" + idx + Array(nlIn + 1).join("\n") + ")"
             last = close + 1
             re.lastIndex = close + 1
         return out + src.slice(last)
@@ -325,12 +326,12 @@ def fn_8wyl():
                     const v = expr()
                     expectOp("]")
                     return {"k": k, "v": v}
-                const pairIn = fn_2
-                const from_ = pairIn()
+                pairIn = fn_2
+                from_ = pairIn()
                 if not isOp("\">"):
                     fail(peek().line, "matc needs the mouse operator \"> between the old pair and the new one!")
                 p += 1
-                const to = pairIn()
+                to = pairIn()
                 expectNL()
                 return {"k": "matc", "name": name, "from": from_, "to": to, "line": line}
             if t.t == "NAME" and t.v == "mat" and toks[p + 1].t == "NAME" and toks[p + 2].t == "OP" and toks[p + 2].v == ":":
@@ -340,14 +341,14 @@ def fn_8wyl():
                 p += 1
                 # the ":"
                 expectOp("(")
-                const pairs = []
+                pairs = []
                 while not isOp(")"):
                     if peek().t == "EOF":
                         fail(line, "This matcher is missing its closing )!")
                     if isOp(","):
                         p += 1
                         continue
-                    const key = expr()
+                    key = expr()
                     if not isOp("~>"):
                         fail(peek().line, "A matcher line reads: \"what to find\" ~> what it becomes!")
                     p += 1
@@ -358,10 +359,10 @@ def fn_8wyl():
             if t.t == "NAME" and t.v == "use" and toks[p + 1].t == "NAME" and (toks[p + 2].t == "NL" or toks[p + 2].t == "EOF" or toks[p + 2].t == "DEDENT" or toks[p + 2].t == "NAME" or toks[p + 2].t == "OP" and toks[p + 2].v == ","):
                 # use python / use sqlite / use lua   (python can name extra packages: use python numpy, pandas)
                 p += 1
-                const lib = next().v
+                lib = next().v
                 if ["python", "sqlite", "lua"].indexOf(lib) < 0:
                     fail(line, "I do not know the library \"" + lib + "\" (try: use python, use sqlite or use lua)!")
-                const pkgs = []
+                pkgs = []
                 while peek().t == "NAME" or isOp(","):
                     if isOp(","):
                         p += 1
@@ -372,7 +373,7 @@ def fn_8wyl():
             if t.t == "KW":
                 if t.v == "var":
                     p += 1
-                    let temp = False
+                    temp = False
                     if isKw("temp"):
                         p += 1
                         temp = True
@@ -389,12 +390,12 @@ def fn_8wyl():
                     if n.t != "NAME":
                         fail(n.line, "A function needs a name after fn!")
                     expectOp("(")
-                    const params = []
+                    params = []
                     while not isOp(")"):
-                        const pn = next()
+                        pn = next()
                         if pn.t != "NAME":
                             fail(pn.line, "A parameter needs a name!")
-                        let def_ = None
+                        def_ = None
                         if isOp("="):
                             p += 1
                             def_ = expr()
@@ -407,8 +408,8 @@ def fn_8wyl():
                     return {"k": "fn", "name": n.v, "params": params, "body": block(), "line": line}
                 if t.v == "if":
                     p += 1
-                    const arms = []
-                    let els = None
+                    arms = []
+                    els = None
                     arms.push({"c": expr(), "body": block()})
                     while isKw("elif"):
                         p += 1
@@ -419,7 +420,7 @@ def fn_8wyl():
                     return {"k": "if", "arms": arms, "els": els, "line": line}
                 if t.v == "while":
                     p += 1
-                    const c = expr()
+                    c = expr()
                     return {"k": "while", "c": c, "body": block(), "line": line}
                 if t.v == "for":
                     p += 1
@@ -429,7 +430,7 @@ def fn_8wyl():
                     if not isKw("in"):
                         fail(peek().line, "A for loop reads: for item in something:")
                     p += 1
-                    const it = expr()
+                    it = expr()
                     return {"k": "for", "name": n.v, "it": it, "body": block(), "line": line}
                 if t.v == "return":
                     p += 1
@@ -449,7 +450,7 @@ def fn_8wyl():
                 p += 1
                 if e.k != "name" and e.k != "index" and e.k != "member":
                     fail(nx.line, "You can only put a value into a variable, a list slot or a map key!")
-                const v = expr()
+                v = expr()
                 expectNL()
                 return {"k": "assign", "target": e, "op": nx.v, "e": v, "line": line}
             expectNL()
@@ -459,24 +460,24 @@ def fn_8wyl():
         def orExpr():
             l = andExpr()
             while isKw("or"):
-                const line = next().line
+                line = next().line
                 l = {"k": "bin", "op": "or", "l": l, "r": andExpr(), "line": line}
             return l
         def andExpr():
             l = notExpr()
             while isKw("and"):
-                const line = next().line
+                line = next().line
                 l = {"k": "bin", "op": "and", "l": l, "r": notExpr(), "line": line}
             return l
         def notExpr():
             if isKw("not"):
-                const line = next().line
+                line = next().line
                 return {"k": "not", "e": notExpr(), "line": line}
             return cmp()
         def cmp():
             l = add()
             cfor ; ; :
-                const t = peek()
+                t = peek()
                 if t.t == "OP" and (t.v == "==" or t.v == "!=" or t.v == "<" or t.v == ">" or t.v == "<=" or t.v == ">="):
                     p += 1
                     l = {"k": "bin", "op": t.v, "l": l, "r": add(), "line": t.line}
@@ -489,7 +490,7 @@ def fn_8wyl():
         def add():
             l = mul()
             cfor ; ; :
-                const t = peek()
+                t = peek()
                 if t.t == "OP" and (t.v == "+" or t.v == "-" or t.v == "&"):
                     p += 1
                     l = {"k": "bin", "op": t.v, "l": l, "r": mul(), "line": t.line}
@@ -499,7 +500,7 @@ def fn_8wyl():
         def mul():
             l = unary()
             cfor ; ; :
-                const t = peek()
+                t = peek()
                 if t.t == "OP" and (t.v == "*" or t.v == "/" or t.v == "%"):
                     p += 1
                     l = {"k": "bin", "op": t.v, "l": l, "r": unary(), "line": t.line}
@@ -508,13 +509,13 @@ def fn_8wyl():
             return l
         def unary():
             if isOp("-"):
-                const line = next().line
+                line = next().line
                 return {"k": "neg", "e": unary(), "line": line}
             return pow()
         def pow():
             l = postfix()
             if isOp("**"):
-                const line = next().line
+                line = next().line
                 return {"k": "bin", "op": "**", "l": l, "r": unary(), "line": line}
             return l
         def postfix():
@@ -522,9 +523,9 @@ def fn_8wyl():
             cfor ; ; :
                 if isOp("("):
                     const line = next().line
-                    const args = []
+                    args = []
                     while not isOp(")"):
-                        let name = None
+                        name = None
                         if peek().t == "NAME" and toks[p + 1].t == "OP" and toks[p + 1].v == "=":
                             name = next().v
                             p += 1
@@ -537,12 +538,12 @@ def fn_8wyl():
                     e = {"k": "call", "f": e, "args": args, "line": line}
                 elif isOp("["):
                     const line = next().line
-                    const i = expr()
+                    i = expr()
                     expectOp("]")
                     e = {"k": "index", "e": e, "i": i, "line": line}
                 elif isOp("."):
                     const line = next().line
-                    const n = next()
+                    n = next()
                     if n.t != "NAME" and n.t != "KW":
                         fail(n.line, "A dot needs a name after it!")
                     e = {"k": "member", "e": e, "name": n.v, "line": line}
@@ -567,7 +568,7 @@ def fn_8wyl():
                 if t.v == "temp":
                     return {"k": "name", "name": "temp", "line": t.line}
             if t.t == "OP" and t.v == "(":
-                const e = expr()
+                e = expr()
                 expectOp(")")
                 return e
             if t.t == "OP" and t.v == "<|":
@@ -582,11 +583,11 @@ def fn_8wyl():
                 return {"k": "vec", "items": items, "line": t.line}
             if t.t == "OP" and t.v == "[":
                 # [1 2; 3 4] is a matrix (a ; between rows, spaces between numbers); [1, 2] is a list
-                let depth = 0
-                let semi = False
-                let comma = False
+                depth = 0
+                semi = False
+                comma = False
                 cfor let q = p; q < toks.length; q += 1:
-                    const tk = toks[q]
+                    tk = toks[q]
                     if tk.t == "OP":
                         if tk.v == "(" or tk.v == "[" or tk.v == "{" or tk.v == "<|":
                             depth += 1
@@ -605,10 +606,10 @@ def fn_8wyl():
                 def fn_3():
                     x = peek()
                     return x.t == "NUM" or x.t == "NAME" or x.t == "STR" or x.t == "KW" and (x.v == "true" or x.v == "false" or x.v == "null") or x.t == "OP" and (x.v == "(" or x.v == "[" or x.v == "-" or x.v == "<|")
-                const startsElement = fn_3
-                let matrix = semi
+                startsElement = fn_3
+                matrix = semi
                 if not semi and not comma and not isOp("]"):
-                    const save = p
+                    save = p
                     try:
                         unary()
                         if not isOp("]") and startsElement():
@@ -617,7 +618,7 @@ def fn_8wyl():
                         matrix = False
                     p = save
                 if matrix:
-                    const rows = [[]]
+                    rows = [[]]
                     while not isOp("]"):
                         if isOp(";"):
                             p += 1
@@ -645,7 +646,7 @@ def fn_8wyl():
             if t.t == "OP" and t.v == "{":
                 const items = []
                 while not isOp("}"):
-                    const kt = next()
+                    kt = next()
                     if kt.t != "NAME" and kt.t != "STR":
                         fail(kt.line, "A map key must be a name or text!")
                     expectOp(":")
@@ -666,27 +667,32 @@ def fn_8wyl():
             body.push(statement())
         return body
     # ================= Interpreter =================
-    def fn_4():
+    def to_string():
         return "inherit"
-    INHERIT = {"__inherit": True, "toString": fn_4}
+    INHERIT = {"__inherit": True, "toString": to_string}
+    @function
     def Signal(kind, v):
         this.kind = kind
         this.v = v
+    @function
     def BitFn(def_, closure):
         this.def = def_
         this.closure = closure
     # vectors <| 1, 2, 3 |> and matrices [1 2; 3 4] (numbers only)
+    @function
     def BitMatcher(name, pairs, scope):
         this.name = name
         this.pairs = pairs
         this.scope = scope
+    @function
     def BitVec(a):
         this.a = a
+    @function
     def BitMat(r):
         this.r = r
     def anyValues(list, line, what):
         def each_x(x):
-            if x instanceof BitFn or typeof(x) == "function":
+            if isinstance(x, BitFn) or typeof(x) == "function":
                 fail(line, what + " cannot hold a function!")
         list.forEach(each_x)
         return list
@@ -715,14 +721,14 @@ def fn_8wyl():
     def revive(v):
         if Array.isArray(v):
             return v.map(revive)
-        if v and typeof(v) == "object" and not v instanceof BitFn and not v instanceof BitVec and not v instanceof BitMat:
+        if v and typeof(v) == "object" and not isinstance(v, BitFn) and not isinstance(v, BitVec) and not isinstance(v, BitMat):
             if Array.isArray(v.$vec):
                 return new BitVec(v.$vec.slice())
             if Array.isArray(v.$mat):
                 def map_r(r):
                     return r.slice()
                 return new BitMat(v.$mat.map(map_r))
-            const o = {}
+            o = {}
             def each_k(k):
                 o[k] = revive(v[k])
             Object.keys(v).forEach(each_k)
@@ -738,9 +744,9 @@ def fn_8wyl():
             fail(line, "These matrices do not fit: " + dimStr(A) + " times " + dimStr(B) + " (the columns of the first must match the rows of the second)!")
         out = []
         cfor let i = 0; i < n; i += 1:
-            const row = []
+            row = []
             cfor let j = 0; j < m; j += 1:
-                let t = 0
+                t = 0
                 cfor let x = 0; x < k; x += 1:
                     t += A.r[i][x] * B.r[x][j]
                 row.push(t)
@@ -749,7 +755,7 @@ def fn_8wyl():
     def transpose(M):
         out = []
         cfor let j = 0; j < M.r[0].length; j += 1:
-            const row = []
+            row = []
             cfor let i = 0; i < M.r.length; i += 1:
                 row.push(M.r[i][j])
             out.push(row)
@@ -757,7 +763,7 @@ def fn_8wyl():
     def identity(n):
         out = []
         cfor let i = 0; i < n; i += 1:
-            const row = []
+            row = []
             cfor let j = 0; j < n; j += 1:
                 row.push(1 if i == j else 0)
             out.push(row)
@@ -771,20 +777,20 @@ def fn_8wyl():
         a = M.r.map(map_r_2)
         d = 1
         cfor let c = 0; c < n; c += 1:
-            let piv = c
+            piv = c
             cfor let i = c + 1; i < n; i += 1:
                 if Math.abs(a[i][c]) > Math.abs(a[piv][c]):
                     piv = i
             if Math.abs(a[piv][c]) < 1e-12:
                 return 0
             if piv != c:
-                const t = a[piv]
+                t = a[piv]
                 a[piv] = a[c]
                 a[c] = t
                 d = -d
             d *= a[c][c]
             cfor let i = c + 1; i < n; i += 1:
-                const f = a[i][c] / a[c][c]
+                f = a[i][c] / a[c][c]
                 cfor let j = c; j < n; j += 1:
                     a[i][j] -= f * a[c][j]
         return d
@@ -796,21 +802,21 @@ def fn_8wyl():
         n = M.r.length
         a = M.r.map(map_r_3)
         cfor let c = 0; c < n; c += 1:
-            let piv = c
+            piv = c
             cfor let i = c + 1; i < n; i += 1:
                 if Math.abs(a[i][c]) > Math.abs(a[piv][c]):
                     piv = i
             if Math.abs(a[piv][c]) < 1e-12:
                 fail(line, "This matrix has no inverse (its determinant is 0)!")
-            const t = a[piv]
+            t = a[piv]
             a[piv] = a[c]
             a[c] = t
-            const d = a[c][c]
+            d = a[c][c]
             cfor let j = 0; j < 2 * n; j += 1:
                 a[c][j] /= d
             cfor let i = 0; i < n; i += 1:
                 if i != c:
-                    const f = a[i][c]
+                    f = a[i][c]
                     cfor let j = 0; j < 2 * n; j += 1:
                         a[i][j] -= f * a[c][j]
         def map_r_4(r):
@@ -818,9 +824,9 @@ def fn_8wyl():
         return new BitMat(a.map(map_r_4))
     def vecMathOp(op, l, r, line):
         def isV(x):
-            return x instanceof BitVec
+            return isinstance(x, BitVec)
         def isM(x):
-            return x instanceof BitMat
+            return isinstance(x, BitMat)
         def isN(x):
             return typeof(x) == "number" or typeof(x) == "string"
         def each(a, b, f):
@@ -873,15 +879,15 @@ def fn_8wyl():
             const out = matMul(new BitMat([l.a]), r, line)
             return new BitVec(out.r[0])
         if isN(r) and (isV(l) or isM(l)):
-            def fn_x(x):
+            def __2(x):
                 return arith("+", x, r, line)
-            def fn_x_2(x):
+            def __3(x):
                 return arith("-", x, r, line)
-            def fn_x_3(x):
+            def __4(x):
                 return arith("*", x, r, line)
-            def fn_x_4(x):
+            def __5(x):
                 return arith("/", x, r, line)
-            const f = {"+": fn_x, "-": fn_x_2, "*": fn_x_3, "/": fn_x_4}[op]
+            const f = {"+": __2, "-": __3, "*": __4, "/": __5}[op]
             if f:
                 def map_row_4(row):
                     return row.map(f)
@@ -896,27 +902,29 @@ def fn_8wyl():
                     out = matMul(out, l, line)
                 return out
         if isN(l) and (isV(r) or isM(r)):
-            def fn_x_5(x):
+            def __6(x):
                 return arith("+", l, x, line)
-            def fn_x_6(x):
+            def __7(x):
                 return arith("-", l, x, line)
-            def fn_x_7(x):
+            def __8(x):
                 return arith("*", l, x, line)
-            const f = {"+": fn_x_5, "-": fn_x_6, "*": fn_x_7}[op]
+            const f = {"+": __6, "-": __7, "*": __8}[op]
             if f:
                 def map_row_5(row):
                     return row.map(f)
                 return new BitVec(r.a.map(f)) if isV(r) else new BitMat(r.r.map(map_row_5))
         fail(line, "I cannot do " + op + " with these (" + ("a vector" if isV(l) else ("a matrix" if isM(l) else "a " + typeof(l))) + " and " + ("a vector" if isV(r) else ("a matrix" if isM(r) else "a " + typeof(r))) + ")!")
+    @function
     def Scope(parent):
         this.vars = Object.create(None)
         this.parent = parent or None
-    def fn_n(n):
+    @function
+    def find_2(n):
         cfor let s = this; s; s = s.parent:
             if n in s.vars:
                 return s
         return None
-    Scope.prototype.find = fn_n
+    Scope.prototype.find = find_2
     def truthy(v):
         return not (v == False or v is null or v == undefined or v == 0 or v == "" or Array.isArray(v) and not v.length)
     def show(v):
@@ -932,15 +940,15 @@ def fn_8wyl():
             def map_x_3(x):
                 return JSON.stringify(x) if typeof(x) == "string" else show(x)
             return "[" + v.map(map_x_3).join(", ") + "]"
-        if v instanceof BitFn:
+        if isinstance(v, BitFn):
             return "<fn " + v.def.name + ">"
-        if v instanceof BitMatcher:
+        if isinstance(v, BitMatcher):
             return "<matcher " + v.name + ">"
-        if v instanceof BitVec:
+        if isinstance(v, BitVec):
             def map_x_4(x):
                 return JSON.stringify(x) if typeof(x) == "string" else show(x)
             return "<| " + v.a.map(map_x_4).join(", ") + " |>"
-        if v instanceof BitMat:
+        if isinstance(v, BitMat):
             def map_r_5(r):
                 return r.map(show).join(" ")
             return "[" + v.r.map(map_r_5).join("; ") + "]"
@@ -951,16 +959,18 @@ def fn_8wyl():
                 return k + ": " + (JSON.stringify(v[k]) if typeof(v[k]) == "string" else show(v[k]))
             return "{" + Object.keys(v).map(map_k).join(", ") + "}"
         return String(v)
+    @function
     def Runtime(code, host):
         this.host = host or {}
         this.ast = parse(code)
         this.lams = this.ast.lams or []
         this.libs = []
+        @function
         def each_st(st):
             if st.k == "use":
                 def find_x(x):
                     return x.lib == st.lib
-                let l = this.libs.find(find_x)
+                l = this.libs.find(find_x)
                 if not l:
                     l = {"lib": st.lib, "pkgs": [], "line": st.line}
                     this.libs.push(l)
@@ -981,17 +991,19 @@ def fn_8wyl():
         this.waits = regex(r"\bwait\s*\(", "").test(code or "")
         this.timers = []
         installBuiltins(this)
-    def fn_line(line):
+    @function
+    def tick_2(line):
         if (++this.steps) > this.budget:
             fail(line, "This program took too long without a break (an endless loop?)! I stopped it.")
-    Runtime.prototype.tick = fn_line
-    def fn_scope(scope, name, line):
+    Runtime.prototype.tick = tick_2
+    def lookup_2(scope, name, line):
         s = scope.find(name)
         if s:
             return s.vars[name]
         fail(line, "I do not know a \"" + name + "\" (check the spelling, or create it with var)!")
-    Runtime.prototype.lookup = fn_scope
-    def fn_e(e, scope):
+    Runtime.prototype.lookup = lookup_2
+    @function
+    def eval_e(e, scope):
         this.tick(e.line)
         switch e.k:
             case "lit":
@@ -999,20 +1011,24 @@ def fn_8wyl():
             case "name":
                 return this.lookup(scope, e.name, e.line)
             case "list":
+                @function
                 def map_x_5(x):
                     return this.evalE(x, scope)
                 return e.items.map(map_x_5, this)
             case "vec":
+                @function
                 def map_x_6(x):
                     return this.evalE(x, scope)
                 return new BitVec(anyValues(e.items.map(map_x_6, this), e.line, "A vector"))
             case "mat":
                 block:
+                    @function
                     def map_r_6(r):
+                        @function
                         def map_x_7(x):
                             return this.evalE(x, scope)
                         return numOnly(r.map(map_x_7, this), e.line, "A matrix")
-                    const rows = e.rows.map(map_r_6, this)
+                    rows = e.rows.map(map_r_6, this)
                     if not rows.length or not rows[0].length:
                         fail(e.line, "A matrix needs at least one number!")
                     def each_r(r):
@@ -1023,18 +1039,19 @@ def fn_8wyl():
             case "map":
                 block:
                     const o = {}
+                    @function
                     def each_kv(kv):
                         o[kv[0]] = this.evalE(kv[1], scope)
                     e.items.forEach(each_kv, this)
                     return o
             case "neg":
                 block:
-                    const v = this.evalE(e.e, scope)
-                    if v instanceof BitVec:
+                    v = this.evalE(e.e, scope)
+                    if isinstance(v, BitVec):
                         def map_x_8(x):
                             return -x
                         return new BitVec(numVec(v, e.line, "Negating a vector").a.map(map_x_8))
-                    if v instanceof BitMat:
+                    if isinstance(v, BitMat):
                         def map_r_7(r):
                             def map_x_9(x):
                                 return -x
@@ -1050,15 +1067,15 @@ def fn_8wyl():
             case "index":
                 block:
                     const o = this.evalE(e.e, scope)
-                    const i = this.evalE(e.i, scope)
-                    if o instanceof BitVec or o instanceof BitMat:
+                    i = this.evalE(e.i, scope)
+                    if isinstance(o, BitVec) or isinstance(o, BitMat):
                         if typeof(i) != "number":
                             fail(e.line, "A position must be a number!")
-                        const n = o.a.length if o instanceof BitVec else o.r.length
+                        n = o.a.length if isinstance(o, BitVec) else o.r.length
                         const k = n + i if i < 0 else i
                         if k < 0 or k >= n:
                             return None
-                        return o.a[k] if o instanceof BitVec else new BitVec(o.r[k])
+                        return o.a[k] if isinstance(o, BitVec) else new BitVec(o.r[k])
                         # a matrix row is a live vector: m[1][0] = 5 works
                     if Array.isArray(o) or typeof(o) == "string":
                         if typeof(i) != "number":
@@ -1071,14 +1088,14 @@ def fn_8wyl():
             case "member":
                 block:
                     const o = this.evalE(e.e, scope)
-                    if o instanceof BitVec:
-                        const ix = {"x": 0, "y": 1, "z": 2, "w": 3}[e.name]
+                    if isinstance(o, BitVec):
+                        ix = {"x": 0, "y": 1, "z": 2, "w": 3}[e.name]
                         if ix != undefined:
                             return o.a[ix] if ix < o.a.length else None
                         if e.name == "length" or e.name == "len":
                             return o.a.length
                         fail(e.line, "A vector has .x .y .z .w and .length!")
-                    if o instanceof BitMat:
+                    if isinstance(o, BitMat):
                         if e.name == "rows":
                             return o.r.length
                         if e.name == "cols":
@@ -1095,8 +1112,9 @@ def fn_8wyl():
             case "call":
                 return this.callE(e, scope)
         fail(e.line, "Unknown expression!")
-    Runtime.prototype.evalE = fn_e
-    def fn_e_2(e, scope):
+    Runtime.prototype.evalE = eval_e
+    @function
+    def binary_2(e, scope):
         op = e.op
         if op == "and":
             const l = this.evalE(e.l, scope)
@@ -1113,7 +1131,7 @@ def fn_8wyl():
             r = this.evalE(e.r, scope)
         finally:
             this.depth -= 1
-        if op != "&" and (l instanceof BitVec or l instanceof BitMat or r instanceof BitVec or r instanceof BitMat):
+        if op != "&" and (isinstance(l, BitVec) or isinstance(l, BitMat) or isinstance(r, BitVec) or isinstance(r, BitMat)):
             return vecMathOp(op, l, r, e.line)
         switch op:
             case "&":
@@ -1168,13 +1186,13 @@ def fn_8wyl():
                 if r and typeof(r) == "object":
                     return Object.prototype.hasOwnProperty.call(r, l)
                 fail(e.line, "You can only use in with lists, text and maps!")
-    Runtime.prototype.binary = fn_e_2
+    Runtime.prototype.binary = binary_2
     def show0(v):
         return v if typeof(v) == "string" else show(v)
     def same(a, b):
-        if a instanceof BitVec and b instanceof BitVec:
+        if isinstance(a, BitVec) and isinstance(b, BitVec):
             return same(a.a, b.a)
-        if a instanceof BitMat and b instanceof BitMat:
+        if isinstance(a, BitMat) and isinstance(b, BitMat):
             return same(a.r, b.r)
         if Array.isArray(a) and Array.isArray(b):
             def all_x(x, i):
@@ -1185,7 +1203,8 @@ def fn_8wyl():
         if typeof(a) == "number" and typeof(b) == "number" or typeof(a) == "string" and typeof(b) == "string":
             return -1 if a < b else (1 if a > b else 0)
         fail(e.line, "I can only compare two numbers or two pieces of text!")
-    def fn_e_3(e, scope):
+    @function
+    def call_e(e, scope):
         if e.f.k == "name" and e.f.name == "remvar" and e.args.length == 1 and e.args[0].e.k == "name" and not this.fns.remvar:
             # remvar(x): x is the variable's NAME (not its value), and it has to be a "var temp"
             const nm = e.args[0].e.name
@@ -1206,6 +1225,7 @@ def fn_8wyl():
         this.depth = (this.depth or 0) + 1
         # (a call inside another call's arguments is "nested")
         try:
+            @function
             def each_a(a):
                 v = this.evalE(a.e, scope)
                 if a.name:
@@ -1221,16 +1241,16 @@ def fn_8wyl():
             def any_x_2(x):
                 return x.name == "variable"
             if not e.args.some(any_x_2):
-                const posIdx = 1 if e.f.name == "textbox" else 0
+                posIdx = 1 if e.f.name == "textbox" else 0
                 def keep_x(x):
                     return not x.name
-                const posEx = e.args.filter(keep_x)[posIdx]
-                if posEx and posEx.e.k == "name" and scope.find(posEx.e.name) and not scope.find(posEx.e.name).vars[posEx.e.name] instanceof BitFn and typeof(scope.find(posEx.e.name).vars[posEx.e.name]) != "function":
+                posEx = e.args.filter(keep_x)[posIdx]
+                if posEx and posEx.e.k == "name" and scope.find(posEx.e.name) and not isinstance(scope.find(posEx.e.name).vars[posEx.e.name], BitFn) and typeof(scope.find(posEx.e.name).vars[posEx.e.name]) != "function":
                     args.splice(posIdx, 1)
                     kw.variable = {"bindName": posEx.e.name, "bindScope": scope.find(posEx.e.name)}
             def find_x_2(x):
                 return x.name == "variable"
-            const ve = e.args.find(find_x_2)
+            ve = e.args.find(find_x_2)
             if ve:
                 const nm = ve.e.name if ve.e.k == "name" else (kw.variable if typeof(kw.variable) == "string" else None)
                 const sc = scope.find(nm) if nm else None
@@ -1238,35 +1258,38 @@ def fn_8wyl():
                     fail(e.line, e.f.name + ": the variable \"" + ("?" if nm is null else nm) + "\" does not exist yet (create it with var first)!")
                 kw.variable = {"bindName": nm, "bindScope": sc}
         return this.callFn(f, args, kw, e.line, e.f.name)
-    Runtime.prototype.callE = fn_e_3
-    def fn_f(f, args, kw, line, label):
+    Runtime.prototype.callE = call_e
+    @function
+    def call_fn(f, args, kw, line, label):
         if typeof(f) == "function":
             try:
                 return f.call(this, args, kw, line)
             except Exception as err:
-                if err instanceof BitError:
+                if isinstance(err, BitError):
                     raise err
                 raise new BitError(String(err and err.message or err), line)
-        if f instanceof BitFn:
-            const sc = this.bindArgs(f, args, kw, line, label)
-            const keepDepth = this.depth
+        if isinstance(f, BitFn):
+            sc = this.bindArgs(f, args, kw, line, label)
+            keepDepth = this.depth
             this.depth = 0
             # (inside a function body, renderRT shows things again)
             try:
                 this.execBlock(f.def.body, sc)
             except Exception as s:
-                if s instanceof Signal and s.kind == "return":
+                if isinstance(s, Signal) and s.kind == "return":
                     return s.v
                 raise s
             finally:
                 this.depth = keepDepth
             return None
         fail(line, "That is not something you can call!")
-    Runtime.prototype.callFn = fn_f
-    def fn_f_2(f, args, kw, line, label):
+    Runtime.prototype.callFn = call_fn
+    @function
+    def bind_args(f, args, kw, line, label):
         block:
-            const sc = new Scope(f.closure)
-            const defs = f.def.params
+            sc = new Scope(f.closure)
+            defs = f.def.params
+            @function
             def each_pr(pr, i):
                 if i < args.length:
                     sc.vars[pr.name] = args[i]
@@ -1280,12 +1303,14 @@ def fn_8wyl():
             if args.length > defs.length:
                 fail(line, (label or f.def.name) + " only takes " + defs.length + " value" + ("" if defs.length == 1 else "s") + "!")
             return sc
-    Runtime.prototype.bindArgs = fn_f_2
-    def fn_body(body, scope):
+    Runtime.prototype.bindArgs = bind_args
+    @function
+    def exec_block(body, scope):
         cfor let i = 0; i < body.length; i += 1:
             this.exec(body[i], scope)
-    Runtime.prototype.execBlock = fn_body
-    def fn_s(s, scope):
+    Runtime.prototype.execBlock = exec_block
+    @function
+    def exec_2(s, scope):
         this.tick(s.line)
         switch s.k:
             case "var":
@@ -1297,7 +1322,7 @@ def fn_8wyl():
                     if not s.temp and scope == this.globals:
                         this.savedNames[s.name] = True
                     if s.temp:
-                        const hs = scope
+                        hs = scope
                         (hs.temps := hs.temps or {})[s.name] = True
                     return
             case "matcher":
@@ -1305,12 +1330,13 @@ def fn_8wyl():
                 return
             case "matc":
                 block:
-                    const sc = scope.find(s.name)
-                    const m = sc.vars[s.name] if sc else None
-                    if not m instanceof BitMatcher:
+                    sc = scope.find(s.name)
+                    m = sc.vars[s.name] if sc else None
+                    if not isinstance(m, BitMatcher):
                         fail(s.line, "\"" + s.name + "\" is not a matcher (make one with: mat " + s.name + ": ( \"find\" ~> \"becomes\" ))!")
-                    const oldK = this.evalE(s.from.k, scope)
-                    const oldV = this.evalE(s.from.v, scope)
+                    oldK = this.evalE(s.from.k, scope)
+                    oldV = this.evalE(s.from.v, scope)
+                    @function
                     def find_index_pr(pr):
                         return same(this.evalE(pr.k, m.scope), oldK) and same(this.evalE(pr.v, m.scope), oldV)
                     const i = m.pairs.findIndex(find_index_pr, this)
@@ -1346,23 +1372,23 @@ def fn_8wyl():
                         try:
                             this.execBlock(s.body, scope)
                         except Exception as g:
-                            if g instanceof Signal and g.kind == "break":
+                            if isinstance(g, Signal) and g.kind == "break":
                                 break
-                            if g instanceof Signal and g.kind == "continue":
+                            if isinstance(g, Signal) and g.kind == "continue":
                                 continue
                             raise g
                     return
             case "for":
                 block:
-                    const list = this.loopList(s, scope)
+                    list = this.loopList(s, scope)
                     cfor let i = 0; i < list.length; i += 1:
                         scope.vars[s.name] = list[i]
                         try:
                             this.execBlock(s.body, scope)
                         except Exception as g:
-                            if g instanceof Signal and g.kind == "break":
+                            if isinstance(g, Signal) and g.kind == "break":
                                 break
-                            if g instanceof Signal and g.kind == "continue":
+                            if isinstance(g, Signal) and g.kind == "continue":
                                 continue
                             raise g
                     return
@@ -1375,50 +1401,52 @@ def fn_8wyl():
             case "pass":
                 return
         fail(s.line, "Unknown statement!")
-    Runtime.prototype.exec = fn_s
+    Runtime.prototype.exec = exec_2
     # a quick command (annotate_bubble(...), beepbox(...), btn(...)) on its own line shows itself right away!
-    def fn_s_2(s, v):
+    @function
+    def shown_2(s, v):
         if typeof(v) == "string" and this.host.renderRT and (s.e.k == "call" and v.indexOf("⁣") != -1 or s.e.k == "bin" and s.e.op == "&"):
             this.host.renderRT(v, None, this, s.line)
-    Runtime.prototype.shown = fn_s_2
-    def fn_s_3(s, scope):
+    Runtime.prototype.shown = shown_2
+    @function
+    def loop_list(s, scope):
         it = this.evalE(s.it, scope)
         def map_r_8(r):
             return new BitVec(r.slice())
-        list = it.a.slice() if it instanceof BitVec else (it.r.map(map_r_8) if it instanceof BitMat else (it.slice() if Array.isArray(it) else (it.split("") if typeof(it) == "string" else (Object.keys(it) if it and typeof(it) == "object" else None))))
+        list = it.a.slice() if isinstance(it, BitVec) else (it.r.map(map_r_8) if isinstance(it, BitMat) else (it.slice() if Array.isArray(it) else (it.split("") if typeof(it) == "string" else (Object.keys(it) if it and typeof(it) == "object" else None))))
         if not list:
             fail(s.line, "You can only loop over a list, text or a map!")
         return list
-    Runtime.prototype.loopList = fn_s_3
+    Runtime.prototype.loopList = loop_list
     # wait(seconds): a program that waits runs through these generators, which hand back the seconds at each wait()
     # (lines, ifs, loops and calls of your own functions on a line of their own can pause; everything else is exec)
-    @generator
-    def fn_body_2(body, scope):
+    @function
+    def exec_block_g(body, scope):
         cfor let i = 0; i < body.length; i += 1:
             yield from this.execG(body[i], scope)
-    Runtime.prototype.execBlockG = fn_body_2
-    @generator
-    def fn_s_4(s, scope):
+    Runtime.prototype.execBlockG = exec_block_g
+    @function
+    def exec_g(s, scope):
         def loop(g):
-            if g instanceof Signal and g.kind == "break":
+            if isinstance(g, Signal) and g.kind == "break":
                 return "break"
-            if g instanceof Signal and g.kind == "continue":
+            if isinstance(g, Signal) and g.kind == "continue":
                 return "continue"
             raise g
         switch s.k:
             case "expr":
                 block:
-                    const e = s.e
-                    const f = scope.find(e.f.name).vars[e.f.name] if e.k == "call" and e.f.k == "name" and scope.find(e.f.name) else None
+                    e = s.e
+                    f = scope.find(e.f.name).vars[e.f.name] if e.k == "call" and e.f.k == "name" and scope.find(e.f.name) else None
                     if f == this.waitFn:
                         this.tick(s.line)
                         const a = this.argsOf(e, scope)
-                        const sec = a.args[0] if a.args.length else a.kw.seconds
+                        sec = a.args[0] if a.args.length else a.kw.seconds
                         if typeof(sec) != "number" or not sec >= 0:
                             fail(s.line, "wait needs a number of seconds (like wait(2) or wait(0.5))!")
                         yield Math.min(sec, 86400)
                         return
-                    if f instanceof BitFn:
+                    if isinstance(f, BitFn):
                         this.tick(s.line)
                         const a = this.argsOf(e, scope)
                         this.shown(s, yield from this.callFnG(f, a.args, a.kw, e.line, e.f.name))
@@ -1447,7 +1475,7 @@ def fn_8wyl():
             case "for":
                 block:
                     this.tick(s.line)
-                    const list = this.loopList(s, scope)
+                    list = this.loopList(s, scope)
                     cfor let i = 0; i < list.length; i += 1:
                         scope.vars[s.name] = list[i]
                         try:
@@ -1457,12 +1485,14 @@ def fn_8wyl():
                                 break
                     return
         this.exec(s, scope)
-    Runtime.prototype.execG = fn_s_4
-    def fn_e_4(e, scope):
+    Runtime.prototype.execG = exec_g
+    @function
+    def args_of(e, scope):
         args = []
         kw = {}
         this.depth = (this.depth or 0) + 1
         try:
+            @function
             def each_a_2(a):
                 v = this.evalE(a.e, scope)
                 if a.name:
@@ -1473,10 +1503,10 @@ def fn_8wyl():
         finally:
             this.depth -= 1
         return {"args": args, "kw": kw}
-    Runtime.prototype.argsOf = fn_e_4
-    @generator
-    def fn_f_3(f, args, kw, line, label):
-        if not f instanceof BitFn:
+    Runtime.prototype.argsOf = args_of
+    @function
+    def call_fn_g(f, args, kw, line, label):
+        if not isinstance(f, BitFn):
             return this.callFn(f, args, kw, line, label)
         sc = this.bindArgs(f, args, kw, line, label)
         keepDepth = this.depth
@@ -1484,15 +1514,16 @@ def fn_8wyl():
         try:
             yield from this.execBlockG(f.def.body, sc)
         except Exception as g:
-            if g instanceof Signal and g.kind == "return":
+            if isinstance(g, Signal) and g.kind == "return":
                 return g.v
             raise g
         finally:
             this.depth = keepDepth
         return None
-    Runtime.prototype.callFnG = fn_f_3
+    Runtime.prototype.callFnG = call_fn_g
     # Runs a generator to its end: each wait() is a timer (wrap runs each stretch, catching errors like the player's run)
-    def fn_gen(gen, done, wrap):
+    @function
+    def drive_2(gen, done, wrap):
         rt = this
         def step():
             if rt.halted:
@@ -1502,9 +1533,9 @@ def fn_8wyl():
             # (every stretch between waits gets the whole step budget: a loop with a wait never runs out)
             def fn_fn(fn):
                 fn()
-            def fn_5():
+            def fn_4():
                 r = gen.next()
-            (wrap or (fn_fn))(fn_5)
+            (wrap or (fn_fn))(fn_4)
             if not r or rt.halted:
                 return
             if r.done:
@@ -1517,30 +1548,34 @@ def fn_8wyl():
             t = setTimeout(later_2, r.value * 1000)
             rt.timers.push(t)
         step()
-    Runtime.prototype.drive = fn_gen
-    def fn_6():
+    Runtime.prototype.drive = drive_2
+    @function
+    def halt_2():
         this.halted = True
         this.timers.forEach(clearTimeout)
         this.timers = []
-    Runtime.prototype.halt = fn_6
+    Runtime.prototype.halt = halt_2
     # Calls one of the program's functions: right away, or step by step when the program waits
-    def fn_f_4(f, args, label, wrap):
-        if not f instanceof BitFn:
+    @function
+    def go_2(f, args, label, wrap):
+        if not isinstance(f, BitFn):
             return
         if not this.waits:
-            const rt = this
+            rt = this
             def fn_fn_2(fn):
                 fn()
-            def fn_7():
+            def fn_5():
                 rt.steps = 0
                 rt.callFn(f, args or [], {}, 0, label)
-            (wrap or (fn_fn_2))(fn_7)
+            (wrap or (fn_fn_2))(fn_5)
             return
         this.drive(this.callFnG(f, args or [], {}, 0, label), None, wrap)
-    Runtime.prototype.go = fn_f_4
-    def fn_s_5(s, scope):
+    Runtime.prototype.go = go_2
+    @function
+    def assign_2(s, scope):
         t = s.target
         v = this.evalE(s.e, scope)
+        @function
         def fn_cur(cur):
             if s.op == "=":
                 return v
@@ -1548,32 +1583,32 @@ def fn_8wyl():
             return this.binary(fake, scope)
         combine = (fn_cur).bind(this)
         if t.k == "name":
-            const sc = scope.find(t.name)
+            sc = scope.find(t.name)
             if not sc:
                 fail(s.line, "Create \"" + t.name + "\" with var before changing it!")
             sc.vars[t.name] = combine(sc.vars[t.name])
             return
         o = this.evalE(t.e if t.k == "index" else t.e, scope)
         key = this.evalE(t.i, scope) if t.k == "index" else t.name
-        if o instanceof BitVec:
+        if isinstance(o, BitVec):
             if typeof(key) != "number":
                 fail(s.line, "A vector position must be a number!")
             const k = o.a.length + key if key < 0 else key
             if k < 0 or k >= o.a.length:
                 fail(s.line, "That vector position does not exist!")
             const nv = combine(o.a[k])
-            if nv instanceof BitFn or typeof(nv) == "function":
+            if isinstance(nv, BitFn) or typeof(nv) == "function":
                 fail(s.line, "A vector cannot hold a function!")
             o.a[k] = nv
             return
-        if o instanceof BitMat:
+        if isinstance(o, BitMat):
             if typeof(key) != "number":
                 fail(s.line, "A matrix row must be a number!")
             const k = o.r.length + key if key < 0 else key
             if k < 0 or k >= o.r.length:
                 fail(s.line, "That matrix row does not exist!")
             const nv = combine(new BitVec(o.r[k]))
-            const row = nv.a if nv instanceof BitVec else (nv if Array.isArray(nv) else None)
+            row = nv.a if isinstance(nv, BitVec) else (nv if Array.isArray(nv) else None)
             if not row or row.length != o.r[0].length:
                 fail(s.line, "A row needs " + o.r[0].length + " numbers!")
             o.r[k] = numOnly(row.slice(), s.line, "A matrix")
@@ -1589,36 +1624,41 @@ def fn_8wyl():
             o[key] = combine(o[key] if Object.prototype.hasOwnProperty.call(o, key) else None)
         else:
             fail(s.line, "You can only set slots in lists and maps!")
-    Runtime.prototype.assign = fn_s_5
+    Runtime.prototype.assign = assign_2
     # Runs the program's top level (defining functions + vars); returns the event functions!
-    def fn_8():
+    @function
+    def start_2():
         this.savedNames = {}
         this.execBlock(this.ast, this.globals)
-    Runtime.prototype.start = fn_8
-    def fn_name(name):
-        return this.fns[name] instanceof BitFn
-    Runtime.prototype.has = fn_name
-    def fn_name_2(name, args):
+    Runtime.prototype.start = start_2
+    @function
+    def has_2(name):
+        return isinstance(this.fns[name], BitFn)
+    Runtime.prototype.has = has_2
+    @function
+    def call_2(name, args):
         if not this.has(name):
             return None
         this.steps = 0
         return this.callFn(this.fns[name], args or [], {}, 0, name)
-    Runtime.prototype.call = fn_name_2
-    def fn_9():
+    Runtime.prototype.call = call_2
+    @function
+    def save_vars():
         out = {}
+        @function
         def each_n_2(n):
             v = this.globals.vars[n]
-            if v instanceof BitVec:
+            if isinstance(v, BitVec):
                 out[n] = {"$vec": v.a}
                 return
-            if v instanceof BitMat:
+            if isinstance(v, BitMat):
                 out[n] = {"$mat": v.r}
                 return
-            if v is null or typeof(v) == "number" or typeof(v) == "string" or typeof(v) == "boolean" or Array.isArray(v) or v and typeof(v) == "object" and not v instanceof BitFn:
+            if v is null or typeof(v) == "number" or typeof(v) == "string" or typeof(v) == "boolean" or Array.isArray(v) or v and typeof(v) == "object" and not isinstance(v, BitFn):
                 out[n] = v
         Object.keys(this.savedNames or {}).forEach(each_n_2, this)
         return out
-    Runtime.prototype.saveVars = fn_9
+    Runtime.prototype.saveVars = save_vars
     # ================= Built-ins =================
     def installBuiltins(rt):
         g = rt.globals.vars
@@ -1672,9 +1712,9 @@ def fn_8wyl():
         def_("num", def_fn_a_10)
         def def_fn_a_11(a, k, line):
             v = a[0]
-            if v instanceof BitVec:
+            if isinstance(v, BitVec):
                 return v.a.length
-            if v instanceof BitMat:
+            if isinstance(v, BitMat):
                 return v.r.length
             if Array.isArray(v) or typeof(v) == "string":
                 return v.length
@@ -1774,7 +1814,7 @@ def fn_8wyl():
             h = a[1] if a.length > 1 else k.onhover
             if c == undefined or h == undefined:
                 fail(line, "hover needs the contents and then what to show on hover, like hover(\"Hello\", \"Goodbye\")!")
-            if typeof(c) == "function" or c instanceof BitFn or typeof(h) == "function" or h instanceof BitFn:
+            if typeof(c) == "function" or isinstance(c, BitFn) or typeof(h) == "function" or isinstance(h, BitFn):
                 fail(line, "hover wraps text or an element: put the btn(...) or the text inside it!")
             return hvWrap(show0(c), show0(h), k.transition)
         def_("hover", def_fn_a_23)
@@ -1895,7 +1935,7 @@ def fn_8wyl():
         # ---- btn(function, contents): a clickable button for renderRT ----
         def def_fn_a_30(a, k, line):
             f = a[0] if a.length else k.fn
-            if not (typeof(f) == "function" or f instanceof BitFn):
+            if not (typeof(f) == "function" or isinstance(f, BitFn)):
                 fail(line, "btn needs a function first (what happens on click), then the contents!")
             c = show0(a[1] if a.length > 1 else (k.content if k.content != undefined else "Button"))
             hv = show0(k.onhover) if k.onhover != undefined else None
@@ -1921,7 +1961,7 @@ def fn_8wyl():
             c = a[0] if a.length else (k.content if k.content != undefined else None)
             if c is null or c == undefined:
                 fail(line, fname + " needs the content first (text with Keydown, or a btn, textbox...), like " + example + "!")
-            if typeof(c) == "function" or c instanceof BitFn:
+            if typeof(c) == "function" or isinstance(c, BitFn):
                 fail(line, fname + " wraps text or an element: put the btn(...) or the text inside it!")
             return show0(c)
         def each_name(name):
@@ -1970,7 +2010,7 @@ def fn_8wyl():
                 s = TINTS[s]
             m = regex(r"^#([0-9a-f]{3}|[0-9a-f]{6})$", "").exec(s)
             if m:
-                const h = m[1].replace(regex(r".", "g"), "$&$&") if m[1].length == 3 else m[1]
+                h = m[1].replace(regex(r".", "g"), "$&$&") if m[1].length == 3 else m[1]
                 return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]
             m = regex(r"^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$", "").exec(s)
             if m:
@@ -2048,9 +2088,9 @@ def fn_8wyl():
                 fail(line, "That is nested too deeply to save!")
             if v is null or typeof(v) == "number" or typeof(v) == "string" or typeof(v) == "boolean":
                 return v
-            if v instanceof BitVec:
+            if isinstance(v, BitVec):
                 return {"$vec": v.a.slice()}
-            if v instanceof BitMat:
+            if isinstance(v, BitMat):
                 def map_r_9(r):
                     return r.slice()
                 return {"$mat": v.r.map(map_r_9)}
@@ -2058,8 +2098,8 @@ def fn_8wyl():
                 def map_x_10(x):
                     return plain(x, line, (d or 0) + 1)
                 return v.map(map_x_10)
-            if v and typeof(v) == "object" and not v instanceof BitFn:
-                const o = {}
+            if v and typeof(v) == "object" and not isinstance(v, BitFn):
+                o = {}
                 def each_kk(kk):
                     o[kk] = plain(v[kk], line, (d or 0) + 1)
                 Object.keys(v).forEach(each_kk)
@@ -2077,7 +2117,7 @@ def fn_8wyl():
             try:
                 localStorage.setItem(lsKey(a[0], k, line), json)
             except Exception as e:
-                if e instanceof BitError:
+                if isinstance(e, BitError):
                     raise e
                 fail(line, "Could not save (the browser storage is full or blocked)!")
             return a[1] if a.length > 1 else None
@@ -2085,10 +2125,10 @@ def fn_8wyl():
         def def_fn_a_41(a, k, line):
             dflt = a[1] if a.length > 1 else (k.default if k.default != undefined else None)
             try:
-                const t = localStorage.getItem(lsKey(a[0], k, line))
+                t = localStorage.getItem(lsKey(a[0], k, line))
                 return dflt if t is null else revive(JSON.parse(t))
             except Exception as e:
-                if e instanceof BitError:
+                if isinstance(e, BitError):
                     raise e
                 return dflt
         def_("ls_get", def_fn_a_41)
@@ -2096,7 +2136,7 @@ def fn_8wyl():
             try:
                 localStorage.removeItem(lsKey(a[0], k, line))
             except Exception as e:
-                if e instanceof BitError:
+                if isinstance(e, BitError):
                     raise e
             return None
         def_("ls_remove", def_fn_a_42)
@@ -2105,7 +2145,7 @@ def fn_8wyl():
             out = []
             try:
                 cfor let i = 0; i < localStorage.length; i += 1:
-                    const n = localStorage.key(i)
+                    n = localStorage.key(i)
                     if n.indexOf(pre) == 0:
                         out.push(n.slice(pre.length))
             except Exception as e:
@@ -2115,7 +2155,7 @@ def fn_8wyl():
         def def_fn_a_44(a, k):
             pre = "bitlang_ls:shared:" if k.shared else host.lsPrefix or "bitlang_ls:x:"
             try:
-                const del_ = []
+                del_ = []
                 cfor let i = 0; i < localStorage.length; i += 1:
                     const n = localStorage.key(i)
                     if n.indexOf(pre) == 0:
@@ -2148,7 +2188,7 @@ def fn_8wyl():
         def_("export_file", def_fn_a_47)
         def def_fn_a_48(a, k, line):
             cb = a[0] if a.length else k.fn
-            if not (typeof(cb) == "function" or cb instanceof BitFn):
+            if not (typeof(cb) == "function" or isinstance(cb, BitFn)):
                 fail(line, "import_file needs a function first: it receives the file name and its text, like fn got(name, text)!")
             if host.importFile:
                 host.importFile(cb, String(k.accept if k.accept != undefined else (a[1] if a[1] != undefined else ".txt,.csv,.json,.md,.log,text/*")))
@@ -2164,7 +2204,7 @@ def fn_8wyl():
             if extra and fl.indexOf(extra) == -1:
                 fl += extra
             try:
-                return new RegExp(ps, fl)
+                return RegExp(ps, fl)
             except Exception as e:
                 fail(line, "That pattern is not valid: " + String(e.message or e).replace(regex(r"^Invalid regular expression: ", ""), "") + "!")
         def rtext(t, line):
@@ -2209,13 +2249,13 @@ def fn_8wyl():
         def_("regex_split", def_fn_a_53)
         # ---- vectors and matrices:  <| 1, 2, 3 |>   and   [1 2; 3 4]  ----
         def asVec(v, line, who):
-            if v instanceof BitVec:
+            if isinstance(v, BitVec):
                 return numVec(v, line, who)
             if Array.isArray(v):
                 return numVec(new BitVec(v.slice()), line, who)
             fail(line, who + " needs a vector (like <| 1, 2 |>)!")
         def asMat(v, line, who):
-            if v instanceof BitMat:
+            if isinstance(v, BitMat):
                 return v
             fail(line, who + " needs a matrix (like [1 2; 3 4])!")
         def def_fn_a_54(a, k, line):
@@ -2224,7 +2264,7 @@ def fn_8wyl():
         def def_fn_a_55(a, k, line):
             rows = a[0] if a.length == 1 and Array.isArray(a[0]) else a
             def map_r_10(r):
-                return numOnly((r.a if r instanceof BitVec else (r if Array.isArray(r) else [r])).slice(), line, "A matrix")
+                return numOnly((r.a if isinstance(r, BitVec) else (r if Array.isArray(r) else [r])).slice(), line, "A matrix")
             out = rows.map(map_r_10)
             if not out.length or not out[0].length:
                 fail(line, "A matrix needs at least one number!")
@@ -2272,7 +2312,7 @@ def fn_8wyl():
         def_("det", def_fn_a_60)
         def def_fn_a_61(a, k, line):
             m = a[0]
-            if m instanceof BitVec:
+            if isinstance(m, BitVec):
                 def map_x_11(x):
                     return [x]
                 return new BitMat(numVec(m, line, "transpose").a.map(map_x_11))
@@ -2293,9 +2333,9 @@ def fn_8wyl():
             if r < 1 or r > 256 or r != Math.floor(r) or c is not null and (c < 1 or c > 256 or c != Math.floor(c)):
                 fail(line, "zeros needs sizes from 1 to 256!")
             if c is null:
-                return new BitVec(new Array(r).fill(0))
+                return new BitVec(Array(r).fill(0))
             def from_fn():
-                return new Array(c).fill(0)
+                return Array(c).fill(0)
             return new BitMat(Array.from({"length": r}, from_fn))
         def_("zeros", def_fn_a_64)
         def def_fn_a_65(a, k, line):
@@ -2313,9 +2353,9 @@ def fn_8wyl():
         def_("cols", def_fn_a_67)
         def def_fn_a_68(a, k, line):
             v = a[0]
-            if v instanceof BitVec:
+            if isinstance(v, BitVec):
                 return v.a.slice()
-            if v instanceof BitMat:
+            if isinstance(v, BitMat):
                 def map_r_11(r):
                     return r.slice()
                 return v.r.map(map_r_11)
@@ -2334,9 +2374,9 @@ def fn_8wyl():
                 return Number(v)
             if typeof(v) == "number" or typeof(v) == "string" or typeof(v) == "boolean":
                 return v
-            if v instanceof Set:
+            if isinstance(v, Set):
                 return Array.from(v).map(fromJs)
-            if v instanceof Map:
+            if isinstance(v, Map):
                 const o = {}
                 def each_x_4(x, kk):
                     o[String(kk)] = fromJs(x)
@@ -2352,18 +2392,18 @@ def fn_8wyl():
                 return o
             return String(v)
         def toJs(v):
-            if v instanceof BitVec:
+            if isinstance(v, BitVec):
                 return v.a.slice()
-            if v instanceof BitMat:
+            if isinstance(v, BitMat):
                 def map_r_12(r):
                     return r.slice()
                 return v.r.map(map_r_12)
             if Array.isArray(v):
                 return v.map(toJs)
-            if v instanceof BitFn or typeof(v) == "function":
+            if isinstance(v, BitFn) or typeof(v) == "function":
                 return None
             if v and typeof(v) == "object":
-                const o = {}
+                o = {}
                 def each_kk_3(kk):
                     o[kk] = toJs(v[kk])
                 Object.keys(v).forEach(each_kk_3)
@@ -2388,31 +2428,31 @@ def fn_8wyl():
             if code.length > 100000:
                 fail(line, "That Python code is too long!")
             try:
-                const vars = kwVars(k, ["code"])
+                vars = kwVars(k, ["code"])
                 def each_n_8(n):
                     v = vars[n]
                     lib.ns.set(n, py.toPy(v) if v is not null and typeof(v) == "object" else v)
                 Object.keys(vars).forEach(each_n_8)
-                def fn_t(t):
+                def batched_2(t):
                     if host.print:
                         host.print(t)
-                py.setStdout({"batched": fn_t})
-                def fn_t_2(t):
+                py.setStdout({"batched": batched_2})
+                def batched_3(t):
                     if host.print:
                         host.print(t)
-                py.setStderr({"batched": fn_t_2})
-                const r = py.runPython(code, {"globals": lib.ns})
+                py.setStderr({"batched": batched_3})
+                r = py.runPython(code, {"globals": lib.ns})
                 py.runPython("import sys\nsys.stdout.flush()\nsys.stderr.flush()")
                 if r and typeof(r) == "object" and typeof(r.toJs) == "function":
-                    const js_ = r.toJs({"dict_converter": Object.fromEntries, "create_pyproxies": False})
+                    js_ = r.toJs({"dict_converter": Object.fromEntries, "create_pyproxies": False})
                     if r.destroy:
                         r.destroy()
                     return fromJs(js_)
                 return fromJs(r)
             except Exception as e:
-                if e instanceof BitError:
+                if isinstance(e, BitError):
                     raise e
-                const lines = String(e and e.message or e).trim().split("\n")
+                lines = String(e and e.message or e).trim().split("\n")
                 fail(line, "Python: " + (lines[lines.length - 1] or "something went wrong") + "!")
         def_("python", def_fn_a_69)
         # sql(query, params): runs SQLite; SELECT gives a list of maps, anything else gives how many rows changed
@@ -2422,17 +2462,17 @@ def fn_8wyl():
             params = a[1] if a.length > 1 else (k.params if k.params != undefined else None)
             try:
                 if params is not null and params != undefined:
-                    const st = lib.db.prepare(q)
+                    st = lib.db.prepare(q)
                     st.bind(toJs(params if Array.isArray(params) else [params]))
-                    const rows = []
+                    rows = []
                     while st.step():
                         rows.push(fromJs(st.getAsObject()))
                     st.free()
                     return rows if rows.length or regex(r"^\s*select", "i").test(q) else lib.db.getRowsModified()
-                const res = lib.db.exec(q)
+                res = lib.db.exec(q)
                 if not res.length:
                     return lib.db.getRowsModified()
-                const last = res[res.length - 1]
+                last = res[res.length - 1]
                 def map_vals(vals):
                     o = {}
                     def each_c(c, i):
@@ -2441,7 +2481,7 @@ def fn_8wyl():
                     return o
                 return last.values.map(map_vals)
             except Exception as e:
-                if e instanceof BitError:
+                if isinstance(e, BitError):
                     raise e
                 fail(line, "SQLite: " + String(e and e.message or e).replace(regex(r"^Error: ", ""), "") + "!")
         def_("sql", def_fn_a_70)
@@ -2471,8 +2511,8 @@ def fn_8wyl():
             if not t:
                 return False
             try:
-                const bin = atob(t)
-                const bytes = new Uint8Array(bin.length)
+                bin = atob(t)
+                bytes = Uint8Array(bin.length)
                 cfor let i = 0; i < bin.length; i += 1:
                     bytes[i] = bin.charCodeAt(i)
                 lib.db.close()
@@ -2494,10 +2534,10 @@ def fn_8wyl():
                 fail(line, "lua() needs Lua code as text in quotes, like lua(\"print('Hello!')\"); it got " + show(raw) + " instead!")
             if raw.length > 100000:
                 fail(line, "That Lua code is too long!")
-            def fn_t_3(t):
+            def out_2(t):
                 if host.print:
                     host.print(t)
-            lib.out = fn_t_3
+            lib.out = out_2
             def pushLua(v, d):
                 if v is null or v == undefined or d > 20:
                     lua.lua_pushnil(Ls)
@@ -2534,12 +2574,12 @@ def fn_8wyl():
                 if t == lua.LUA_TTABLE:
                     if d > 20:
                         return None
-                    const abs = lua.lua_absindex(Ls, idx)
-                    const keys = []
-                    const vals = []
+                    abs = lua.lua_absindex(Ls, idx)
+                    keys = []
+                    vals = []
                     lua.lua_pushnil(Ls)
                     while lua.lua_next(Ls, abs) != 0:
-                        const kt = lua.lua_type(Ls, -2)
+                        kt = lua.lua_type(Ls, -2)
                         keys.push(lua.lua_tonumber(Ls, -2) if kt == lua.LUA_TNUMBER else (lua.lua_tojsstring(Ls, -2) if kt == lua.LUA_TSTRING else None))
                         vals.push(readLua(-1, d + 1))
                         lua.lua_pop(Ls, 1)
@@ -2549,14 +2589,14 @@ def fn_8wyl():
                     # 1, 2, 3 ... with nothing else is a list; anything else is a map
                     def all_kk(kk):
                         return typeof(kk) == "number" and kk >= 1 and kk == Math.floor(kk) and kk <= keys.length
-                    const isList = keys.every(all_kk)
+                    isList = keys.every(all_kk)
                     if isList:
-                        const arr = new Array(keys.length)
+                        arr = Array(keys.length)
                         def each_kk_5(kk, i):
                             arr[kk - 1] = vals[i]
                         keys.forEach(each_kk_5)
                         return arr
-                    const o = {}
+                    o = {}
                     def each_kk_6(kk, i):
                         if kk is not null:
                             o[String(kk)] = vals[i]
@@ -2567,14 +2607,14 @@ def fn_8wyl():
                 return String(m or "something went wrong").replace(regex(r"^lua:(\d+):\s*", ""), "line $1: ")
             top = lua.lua_gettop(Ls)
             try:
-                const vars = kwVars(k, ["code"])
+                vars = kwVars(k, ["code"])
                 def each_n_9(n):
                     pushLua(vars[n], 0)
                     lua.lua_setglobal(Ls, S(n))
                 Object.keys(vars).forEach(each_n_9)
                 # like python(), a lone expression gives its value back: try "return <code>" first
-                let buf = S("return " + raw)
-                let st = la.luaL_loadbufferx(Ls, buf, buf.length, S("=lua"), None)
+                buf = S("return " + raw)
+                st = la.luaL_loadbufferx(Ls, buf, buf.length, S("=lua"), None)
                 if st != lua.LUA_OK:
                     lua.lua_settop(Ls, top)
                     buf = S(raw)
@@ -2583,7 +2623,7 @@ def fn_8wyl():
                     const msg = lua.lua_tojsstring(Ls, -1)
                     lua.lua_settop(Ls, top)
                     fail(line, "Lua: " + clean(msg) + "!")
-                let ticks = 0
+                ticks = 0
                 def lua_sethook_fn_L2(L2):
                     if (++ticks) > 3000:
                         la.luaL_error(L2, S("this Lua code took too long (an endless loop?), so it was stopped"))
@@ -2594,7 +2634,7 @@ def fn_8wyl():
                     const msg = lua.lua_tojsstring(Ls, -1)
                     lua.lua_settop(Ls, top)
                     fail(line, "Lua: " + clean(msg) + "!")
-                const v = readLua(top + 1, 0) if lua.lua_gettop(Ls) > top else None
+                v = readLua(top + 1, 0) if lua.lua_gettop(Ls) > top else None
                 lua.lua_settop(Ls, top)
                 return v
             except Exception as e:
@@ -2602,13 +2642,13 @@ def fn_8wyl():
                     lua.lua_settop(Ls, top)
                 except Exception as er:
                     pass
-                if e instanceof BitError:
+                if isinstance(e, BitError):
                     raise e
                 fail(line, "Lua: " + String(e and e.message or e) + "!")
         def_("lua", def_fn_a_73)
         # ---- matchers: mat Name: ( "find" ~> "becomes" ... ) ----
         def pairsOf(m, line, who):
-            if not m instanceof BitMatcher:
+            if not isinstance(m, BitMatcher):
                 fail(line, who + " needs a matcher (made with: mat Name: ( \"find\" ~> \"becomes\" ))!")
             # keys and values are read now, so they always use the variables' current values
             def map_pr(pr):
@@ -2625,12 +2665,12 @@ def fn_8wyl():
                     return typeof(pr.k) == "string" and pr.k.length
                 def compare_x(x, y):
                     return y.k.length - x.k.length
-                const keys = pairs.filter(keep_pr).sort(compare_x)
+                keys = pairs.filter(keep_pr).sort(compare_x)
                 if not keys.length:
                     return {"hit": False, "v": input}
-                let out = ""
+                out = ""
                 let i = 0
-                let hit = False
+                hit = False
                 while i < input.length:
                     def find_x_3(x):
                         return input.startsWith(x.k, i)
@@ -2651,7 +2691,7 @@ def fn_8wyl():
                 def map_x_12(x):
                     return matchOne(x, pairs).v
                 return input.map(map_x_12)
-            if input instanceof BitVec:
+            if isinstance(input, BitVec):
                 def map_x_13(x):
                     return matchOne(x, pairs).v
                 return new BitVec(input.a.map(map_x_13))
@@ -2697,7 +2737,7 @@ def fn_8wyl():
         while (m := HL_RE.exec(code)):
             out += esc(code.slice(last, m.index))
             last = m.index + m[0].length
-            let c = ""
+            c = ""
             if m[1]:
                 c = "c"
             elif m[3]:
@@ -2707,7 +2747,7 @@ def fn_8wyl():
             elif m[5]:
                 c = "n"
             else:
-                const w = m[6]
+                w = m[6]
                 if KEYWORDS[w] or (w == "mat" or w == "matc") and regex(r"^\s*(mat\s+\w+\s*:|matc\s+\w+\s*\[)", "").test(code.slice(Math.max(0, code.lastIndexOf("\n", m.index) + 1))) or w == "use" and regex(r"^\s*use\s+(python|sqlite|lua)\b", "").test(code.slice(Math.max(0, code.lastIndexOf("\n", m.index) + 1))):
                     c = "k"
                 elif prevKw == "fn":
@@ -2740,7 +2780,7 @@ def fn_8wyl():
         def bad(msg, ln):
             raise new BitError(msg, BB_LINE + (ln or line))
         while i < src.length:
-            const c = src[i]
+            c = src[i]
             if c == "\\" and (src[i + 1] == "<" or src[i + 1] == "{" or src[i + 1] == "}" or src[i + 1] == "\\"):
                 if not text:
                     textLine = line
@@ -2749,27 +2789,27 @@ def fn_8wyl():
                 continue
             if src.startsWith("<!--", i):
                 const e = src.indexOf("-->", i + 4)
-                const end = src.length if e < 0 else e + 3
+                end = src.length if e < 0 else e + 3
                 line += (src.slice(i, end).match(regex(r"\n", "g")) or []).length
                 i = end
                 continue
             if c == "<" and regex(r"[A-Za-z\/]", "").test(src[i + 1] or ""):
                 flush()
-                const startLine = line
+                startLine = line
                 if src[i + 1] == "/":
-                    const m = regex(r"^<\/([A-Za-z][\w-]*)\s*>", "").exec(src.slice(i))
+                    m = regex(r"^<\/([A-Za-z][\w-]*)\s*>", "").exec(src.slice(i))
                     if not m:
                         bad("A closing tag should look like </line>!")
-                    const top = stack[stack.length - 1]
+                    top = stack[stack.length - 1]
                     if stack.length < 2 or top.name != m[1].toLowerCase():
                         bad("</" + m[1] + "> closes " + ("nothing" if stack.length < 2 else "the wrong tag (the open one is <" + top.name + ">)") + "!")
                     stack.pop()
                     i += m[0].length
                     continue
-                const nm = regex(r"^<([A-Za-z][\w-]*)", "").exec(src.slice(i))
-                const el = {"t": "el", "name": nm[1].toLowerCase(), "attrs": {}, "kids": [], "line": startLine}
+                nm = regex(r"^<([A-Za-z][\w-]*)", "").exec(src.slice(i))
+                el = {"t": "el", "name": nm[1].toLowerCase(), "attrs": {}, "kids": [], "line": startLine}
                 i += nm[0].length
-                let closed = False
+                closed = False
                 cfor ; ; :
                     while i < src.length and regex(r"\s", "").test(src[i]):
                         if src[i] == "\n":
@@ -2784,14 +2824,14 @@ def fn_8wyl():
                     if src[i] == ">":
                         i += 1
                         break
-                    const an = regex(r"^[A-Za-z_][\w:-]*", "").exec(src.slice(i))
+                    an = regex(r"^[A-Za-z_][\w:-]*", "").exec(src.slice(i))
                     if not an:
                         bad("I do not understand this part of the <" + el.name + "> tag!", line)
                     i += an[0].length
-                    let val = True
+                    val = True
                     if src[i] == "=":
                         i += 1
-                        const q = src[i]
+                        q = src[i]
                         if q == "\"" or q == "'":
                             const e = src.indexOf(q, i + 1)
                             if e < 0:
@@ -2800,8 +2840,8 @@ def fn_8wyl():
                             line += (val.s.match(regex(r"\n", "g")) or []).length
                             i = e + 1
                         elif q == "{":
-                            let d = 0
-                            let j = i
+                            d = 0
+                            j = i
                             cfor ; j < src.length; j += 1:
                                 if src[j] == "{":
                                     d += 1
@@ -2810,7 +2850,7 @@ def fn_8wyl():
                             val = {"x": src.slice(i + 1, j)}
                             i = j + 1
                         else:
-                            const bw = regex(r"^[^\s>]+", "").exec(src.slice(i))
+                            bw = regex(r"^[^\s>]+", "").exec(src.slice(i))
                             val = {"s": bw[0].replace(regex(r"\/$", ""), "") if bw else ""}
                             i += bw[0].length - (1 if regex(r"\/$", "").test(bw[0]) else 0) if bw else 0
                     el.attrs[an[0].toLowerCase()] = val
@@ -2841,8 +2881,8 @@ def fn_8wyl():
                 i += 2
                 continue
             if t[i] == "{":
-                let d = 0
-                let j = i
+                d = 0
+                j = i
                 cfor ; j < t.length; j += 1:
                     if t[j] == "{":
                         d += 1
@@ -2854,11 +2894,11 @@ def fn_8wyl():
                 if buf:
                     parts.push(bbStr(buf))
                     buf = ""
-                const ex = t.slice(i + 1, j)
+                ex = t.slice(i + 1, j)
                 # a # outside quotes would start a BitLang comment and swallow the rest: that's almost always text missing its quotes
-                let q = ""
+                q = ""
                 cfor let x = 0; x < ex.length; x += 1:
-                    const ch = ex[x]
+                    ch = ex[x]
                     if q:
                         if ch == "\\":
                             x += 1
@@ -2894,7 +2934,7 @@ def fn_8wyl():
         parts = []
         def each_k_2(k, idx):
             if k.t == "text":
-                let v = k.v.replace(regex(r"\s*\n\s*", "g"), " ")
+                v = k.v.replace(regex(r"\s*\n\s*", "g"), " ")
                 if idx == 0:
                     v = v.replace(regex(r"^\s+", ""), "")
                 if idx == kids.length - 1:
@@ -2919,19 +2959,19 @@ def fn_8wyl():
             case "effect", "fx":
                 block:
                     # <effect saturation="0" blur="2">...</effect>: the same effects as effect_saturation and friends, around everything inside
-                    let ex = content()
-                    const tr = bbAttr(el, "transition", "num")
-                    const trs = ", transition=" + tr if tr is not null else ""
+                    ex = content()
+                    tr = bbAttr(el, "transition", "num")
+                    trs = ", transition=" + tr if tr is not null else ""
                     def each_n_10(n):
                         const v = bbAttr(el, n, "num")
                         if v is not null:
                             ex = "effect_" + n + "(" + ex + ", " + v + trs + ")"
                     ["saturation", "brightness", "contrast", "grayscale", "sepia", "invert", "hue", "blur", "opacity", "size"].forEach(each_n_10)
-                    const tn = bbAttr(el, "tint", "text")
+                    tn = bbAttr(el, "tint", "text")
                     if tn is not null:
-                        const ta = bbAttr(el, "tintamount", "num")
+                        ta = bbAttr(el, "tintamount", "num")
                         ex = "effect_tint(" + ex + ", " + tn + (", " + ta if ta is not null else "") + trs + ")"
-                    const f = bbAttr(el, "filter", "text")
+                    f = bbAttr(el, "filter", "text")
                     if f is not null:
                         ex = "effect(" + ex + ", " + f + trs + ")"
                     return ex
@@ -2943,18 +2983,18 @@ def fn_8wyl():
                     return "renderPT(" + content() + (", onhover=" + oh if oh is not null else "") + ")"
             case "btn", "button":
                 block:
-                    const d = bbAttr(el, "do", "code") or bbAttr(el, "onclick", "code")
+                    d = bbAttr(el, "do", "code") or bbAttr(el, "onclick", "code")
                     if not d:
                         bad("<btn> needs do=\"the function to run\", like <btn do=\"start\">Start</btn>!")
                     const oh = bbAttr(el, "onhover", "text")
-                    const bt = bbAttr(el, "transition", "num")
+                    bt = bbAttr(el, "transition", "num")
                     return "btn(" + d + ", " + content() + (", onhover=" + oh if oh is not null else "") + (", transition=" + bt if oh is not null and bt is not null else "") + ")"
             case "textbox", "counter":
                 block:
-                    const v = bbAttr(el, "var", "code")
+                    v = bbAttr(el, "var", "code")
                     if v is not null and not regex(r"^[A-Za-z_]\w*$", "").test(v):
                         bad("<" + el.name + " var=\"...\"> needs the name of a variable!")
-                    const args = [content()]
+                    args = [content()]
                     if v:
                         args.push("variable=" + v)
                     def each_n_11(n):
@@ -2962,27 +3002,27 @@ def fn_8wyl():
                         if x is not null:
                             args.push(n + "=" + x)
                     ["min", "max"].forEach(each_n_11)
-                    const val = bbAttr(el, "value", "text")
+                    val = bbAttr(el, "value", "text")
                     if val is not null:
                         args.push("value=" + val)
                     return el.name + "(" + args.join(", ") + ")"
             case "annotate", "mark":
                 block:
-                    const ty = bbAttr(el, "type", "text") or "\"highlight\""
-                    const co = bbAttr(el, "color", "num")
+                    ty = bbAttr(el, "type", "text") or "\"highlight\""
+                    co = bbAttr(el, "color", "num")
                     return "skill(skill=\"annotate\", type=" + ty + (", color=" + co if co is not null else "") + ", content=" + content() + ")"
             case "beepbox", "song":
                 block:
-                    const src = el.attrs.src or el.attrs.href or el.attrs.get
+                    src = el.attrs.src or el.attrs.href or el.attrs.get
                     if not src:
                         bad("<beepbox> needs src=\"the song link\"!")
-                    const link = "(" + src.x + ")" if src.x != undefined else bbStr(src.s)
-                    const lb = bbAttr(el, "label", "text")
+                    link = "(" + src.x + ")" if src.x != undefined else bbStr(src.s)
+                    lb = bbAttr(el, "label", "text")
                     return "beepbox(" + link + (", label=" + lb if lb is not null else "") + ")"
             default:
                 block:
                     # anything else is plain HTML (like <b> or <i>), passed through as it is
-                    let open = "<" + el.name
+                    open = "<" + el.name
                     def each_n_12(n):
                         a = el.attrs[n]
                         open += " " + n if a == True else " " + n + "=\"" + String(a.s if a.s != undefined else "").replace(regex(r'"', "g"), "&quot;") + "\""
@@ -3006,12 +3046,12 @@ def fn_8wyl():
                 k.v.split("\n").forEach(each_ln)
                 return
             if k.name == "line" or k.name == "row":
-                const n = bbAttr(k, "n", "code") or bbAttr(k, "line", "code")
-                const kh = bbAttr(k, "onhover", "text")
+                n = bbAttr(k, "n", "code") or bbAttr(k, "line", "code")
+                kh = bbAttr(k, "onhover", "text")
                 emit("renderRT(" + bbContent(k.kids) + (", line=" + n if n else "") + (", onhover=" + kh if kh is not null else "") + ")", k.line)
                 return
             if k.name == "pt":
-                const ph = bbAttr(k, "onhover", "text")
+                ph = bbAttr(k, "onhover", "text")
                 emit("renderPT(" + bbContent(k.kids) + (", onhover=" + ph if ph is not null else "") + ")", k.line)
                 return
             emit("renderRT(" + bbElement(k) + ")", k.line)
@@ -3031,13 +3071,13 @@ def fn_8wyl():
                 out += "<span class=\"bl-t-c\">" + esc(src.slice(i, end)) + "</span>"
                 i = end
                 continue
-            const tag = regex(r"^<(\/?)([A-Za-z][\w-]*)", "").exec(src.slice(i, i + 64))
+            tag = regex(r"^<(\/?)([A-Za-z][\w-]*)", "").exec(src.slice(i, i + 64))
             if tag:
                 plain("<" + tag[1])
                 out += "<span class=\"bl-t-tag\">" + esc(tag[2]) + "</span>"
                 i += tag[0].length
                 while i < src.length and src[i] != ">":
-                    const c = src[i]
+                    c = src[i]
                     if c == "\"" or c == "'":
                         const e = src.indexOf(c, i + 1)
                         const end = src.length if e < 0 else e + 1
@@ -3055,7 +3095,7 @@ def fn_8wyl():
                         expr(src.slice(i + 1, j))
                         i = j + 1
                         continue
-                    const an = regex(r"^[A-Za-z_][\w:-]*", "").exec(src.slice(i))
+                    an = regex(r"^[A-Za-z_][\w:-]*", "").exec(src.slice(i))
                     if an:
                         out += "<span class=\"bl-t-b\">" + esc(an[0]) + "</span>"
                         i += an[0].length
@@ -3082,9 +3122,10 @@ def fn_8wyl():
             i += 1
         return out
     # The markup of a program block (static, so notes + exports keep it and Omicron can run it too)!
+    @function
     def blockHTML(code, id, title):
         return "<span class=\"bl-prog\" contenteditable=\"false\" data-bl-id=\"" + esc(id or newId()) + "\" data-bl-title=\"" + esc(title or "Program") + "\" title=\"Click to play the program\"><span class=\"bl-chip-icon\" aria-hidden=\"true\"></span><span class=\"bl-chip-text\">" + esc(title or "Program") + "</span><button type=\"button\" class=\"bl-chip-edit\" title=\"Edit the code\" aria-label=\"Edit program\">✎</button><textarea class=\"bl-code\" hidden spellcheck=\"false\">\n" + esc(SAMPLE if code == None else code) + "</textarea><textarea class=\"bl-bbml\" hidden spellcheck=\"false\">\n" + esc(arguments[3] or "") + "</textarea></span>"
-    live = new WeakMap()
+    live = WeakMap()
     # prog element -> running state
     def stateKey(prog):
         return "bitlang_vars:" + (prog.getAttribute("data-bl-id") or "x")
@@ -3102,8 +3143,8 @@ def fn_8wyl():
     def beepNow(freq, ms):
         try:
             audio = audio or new (window.AudioContext or window.webkitAudioContext)()
-            const o = audio.createOscillator()
-            const g = audio.createGain()
+            o = audio.createOscillator()
+            g = audio.createGain()
             o.type = "square"
             o.frequency.value = Math.max(40, Math.min(4000, Number(freq) or 440))
             g.gain.value = 0.04
@@ -3118,14 +3159,14 @@ def fn_8wyl():
         # ;;pk{ Poolside Keydown } parts are set aside first (PK's < > would be read as HTML tags) and drawn at the end!
         pkParts = []
         if typeof(html) == "string" and html.indexOf(";;pk{") >= 0 and window.PK and window.PK.toKD and window.kdDoc and window.kdDoc.textToHtml:
-            let out = ""
-            let at = 0
+            out = ""
+            at = 0
             let i
             while (i := html.indexOf(";;pk{", at)) >= 0:
-                let depth = 0
-                let end = -1
+                depth = 0
+                end = -1
                 cfor let k = i + 4; k < html.length; k += 1:
-                    const c = html[k]
+                    c = html[k]
                     if c == "\\":
                         k += 1
                         continue
@@ -3142,7 +3183,7 @@ def fn_8wyl():
                 pkParts.push(html.slice(i + 5, end).replace(regex(r"^\s*\n", ""), "").replace(regex(r"\n\s*$", ""), "").trim())
                 at = end + 1
             html = out + html.slice(at)
-        d = new DOMParser().parseFromString("<body>" + html + "</body>", "text/html")
+        d = DOMParser().parseFromString("<body>" + html + "</body>", "text/html")
         def each_n_13(n):
             n.remove()
         d.querySelectorAll("script, iframe, object, embed, link, meta, style").forEach(each_n_13)
@@ -3152,14 +3193,14 @@ def fn_8wyl():
                     n.removeAttribute(a.name)
             [].slice.call(n.attributes).forEach(each_a_3)
         d.querySelectorAll("*").forEach(each_n_14)
-        def fn_t_4(t):
+        def fn_t(t):
             return t.replace(regex(r"=[A-Za-z]=(.+?)=[A-Za-z]=", "g"), "<mark>$1</mark>").replace(regex(r"\*\*(.+?)\*\*", "g"), "<b>$1</b>")
-        kdOld = window.RadiiCollab and window.RadiiCollab.kdRender or (fn_t_4)
+        kdOld = window.RadiiCollab and window.RadiiCollab.kdRender or (fn_t)
         # (plain pages get a small stand-in)
         # Where the editor's full Keydown is loaded (Bitbook), it goes first: the newest styles (Gel Speech, the Annotate
         # endings, \ escapes, math, links...) all work; then the chat renderer adds the older styles to the plain text left over!
         full = window.kdDoc and window.kdDoc.inlineHtml
-        def fn_t_5(t):
+        def fn_t_2(t):
             box = d.createElement("span")
             box.innerHTML = full(t)
             w2 = d.createTreeWalker(box, NodeFilter.SHOW_TEXT)
@@ -3176,15 +3217,15 @@ def fn_8wyl():
                 n.replaceWith.apply(n, [].slice.call(sp.childNodes))
             left.forEach(each_n_15)
             return box.innerHTML
-        kd = kdOld if not full else (fn_t_5)
+        kd = kdOld if not full else (fn_t_2)
         if kd:
-            const w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT)
-            const hits = []
+            w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT)
+            hits = []
             let t
             while (t := w.nextNode()):
                 hits.push(t)
             # ``` fences: text between them is never formatted, even when the closing ``` comes in a later piece of text
-            let fenced = False
+            fenced = False
             def fn_text(text):
                 def map_part(part, i, all):
                     if i > 0:
@@ -3192,7 +3233,7 @@ def fn_8wyl():
                     ticks = "```" if i > 0 else ""
                     return esc(ticks + part) if fenced else (esc(ticks) if fenced == False and i > 0 else "") + kd(part)
                 return text.split("```").map(map_part).join("")
-            const fmt = fn_text
+            fmt = fn_text
             def each_n_16(n):
                 if n.parentNode and n.parentNode.closest and n.parentNode.closest(".bl-pt"):
                     return
@@ -3209,8 +3250,8 @@ def fn_8wyl():
                 if src == undefined:
                     return ""
                 try:
-                    let h = window.kdDoc.textToHtml(window.PK.toKD(src), {"notes": {}})
-                    const box = document.createElement("div")
+                    h = window.kdDoc.textToHtml(window.PK.toKD(src), {"notes": {}})
+                    box = document.createElement("div")
                     box.innerHTML = h
                     # one plain line stays inline, so ;;pk{<tip Hi>} can sit in the middle of a sentence
                     if box.children.length == 1 and regex(r"^(DIV|P)$", "").test(box.firstElementChild.tagName) and not box.firstElementChild.className:
@@ -3229,7 +3270,7 @@ def fn_8wyl():
         if not luaP:
             def then_2():
                 if not window.fengari:
-                    raise new Error("Lua did not load")
+                    raise Error("Lua did not load")
                 return window.fengari
             def on_error(e):
                 luaP = None
@@ -3268,18 +3309,18 @@ def fn_8wyl():
             sc = document.createElement("script")
             sc.src = src
             sc.onload = res
-            def fn_10():
+            def onerror_2():
                 sc.remove()
-                rej(new Error("Could not load " + src + " (are you online?)"))
-            sc.onerror = fn_10
+                rej(Error("Could not load " + src + " (are you online?)"))
+            sc.onerror = onerror_2
             document.head.appendChild(sc)
-        return new Promise(fn_res)
+        return Promise(fn_res)
     def loadSQL():
         if not sqlP:
             def then_3():
-                def fn_f_5(f):
+                def locate_file(f):
                     return SQLJS + f
-                return window.initSqlJs({"locateFile": fn_f_5})
+                return window.initSqlJs({"locateFile": locate_file})
             def on_error_2(e):
                 sqlP = None
                 raise e
@@ -3326,7 +3367,7 @@ def fn_8wyl():
                 if e.key == "Escape":
                     done(None)
             back.addEventListener("keydown", on_keydown)
-        return new Promise(fn_resolve)
+        return Promise(fn_resolve)
     # Python can reach beyond the program, so the person is asked first (remembered for this exact program)
     def askTrust(kind, code):
         key = "bitlang_trust:" + kind + ":" + hashOf(code)
@@ -3373,7 +3414,7 @@ def fn_8wyl():
                 if l.lib == "python":
                     def then_ok(ok):
                         if not ok:
-                            raise new Error("Python was not allowed, so the program did not start")
+                            raise Error("Python was not allowed, so the program did not start")
                         note("Loading Python… (about 10 MB the first time)")
                         def then_py_3(py):
                             out.python = {"py": py, "ns": py.globals.get("dict")()}
@@ -3426,13 +3467,13 @@ def fn_8wyl():
             except Exception as e:
                 pass
         # Anything that saves the page by reading its HTML gets the REAL content (never the program's view), so a reload can never save the view into the note
-        liveViews = BitLang.__views or (BitLang.__views := new WeakSet())
+        liveViews = BitLang.__views or (BitLang.__views := WeakSet())
         liveViews.add(over)
         over.__prog = prog
         patched = False
         if cont != document.body:
             try:
-                def fn_11():
+                def get_2():
                     d = document.createElement("div")
                     def call_fn_n(n):
                         if n != over:
@@ -3442,10 +3483,10 @@ def fn_8wyl():
                         x.classList.remove("bl-playing")
                     [].forEach.call(d.querySelectorAll(".bl-playing"), call_fn_x)
                     return d.innerHTML
-                def fn_v(v):
+                def set_2(v):
                     stop(prog, True, "the page replaced its own content")
                     cont.innerHTML = v
-                Object.defineProperty(cont, "innerHTML", {"configurable": True, "get": fn_11, "set": fn_v})
+                Object.defineProperty(cont, "innerHTML", {"configurable": True, "get": get_2, "set": set_2})
                 patched = True
             except Exception as e:
                 pass
@@ -3455,9 +3496,9 @@ def fn_8wyl():
         window.addEventListener("beforeunload", onHide)
         noSave = None
         if typeof(window.autoSaveCanvasContent) == "function":
-            def fn_12():
+            def no_save():
                 pass
-            noSave = fn_12
+            noSave = no_save
             window.savedAutoSave = window.autoSaveCanvasContent
             window.autoSaveCanvasContent = noSave
         # (the playing view is never saved into the note)
@@ -3470,10 +3511,10 @@ def fn_8wyl():
             return "the page area was removed" if not cont.isConnected else ("the program view was removed from the page" if not over.isConnected else "the program view was moved out of the page area")
         mo = None
         try:
-            def fn_13():
+            def fn_6():
                 if live.get(prog) == st and gone():
                     stop(prog, True, goneWhy())
-            mo = new MutationObserver(fn_13)
+            mo = MutationObserver(fn_6)
             mo.observe(cont, {"childList": True})
         except Exception as e:
             pass
@@ -3503,12 +3544,12 @@ def fn_8wyl():
         lines = {}
         def lineEl(n):
             if not lines[n]:
-                const d = document.createElement("div")
+                d = document.createElement("div")
                 d.className = "bl-line"
                 d.setAttribute("data-line", n)
                 def call_fn_c(c):
                     return parseFloat(c.getAttribute("data-line")) > parseFloat(n)
-                const after = [].find.call(out.children, call_fn_c)
+                after = [].find.call(out.children, call_fn_c)
                 out.insertBefore(d, after or None)
                 lines[n] = d
             return lines[n]
@@ -3517,7 +3558,7 @@ def fn_8wyl():
         autoMap = {}
         def resolveLine(ln, srcLine):
             if ln is not null and ln != undefined:
-                const n = parseFloat(ln)
+                n = parseFloat(ln)
                 if not isNaN(n) and n >= autoNext:
                     autoNext = Math.floor(n) + 1
                 return String(ln)
@@ -3532,10 +3573,10 @@ def fn_8wyl():
             l.className = "bl-line bl-error"
             swap()
             # (an error has to be seen)
-            l.textContent = ((("BBML line " + (err.line - BB_LINE) if err.line > BB_LINE else "Line " + err.line) + ": " if err.line else "") if err instanceof BitError else "Oops: ") + (err and err.message or err)
+            l.textContent = ((("BBML line " + (err.line - BB_LINE) if err.line > BB_LINE else "Line " + err.line) + ": " if err.line else "") if isinstance(err, BitError) else "Oops: ") + (err and err.message or err)
             halt()
-        def fn_name_3(name, text):
-            blob = new Blob([text], {"type": "text/plain;charset=utf-8"})
+        def export_file_2(name, text):
+            blob = Blob([text], {"type": "text/plain;charset=utf-8"})
             url = URL.createObjectURL(blob)
             a = document.createElement("a")
             a.href = url
@@ -3547,7 +3588,7 @@ def fn_8wyl():
                 a.remove()
                 URL.revokeObjectURL(url)
             setTimeout(later_4, 1000)
-        def fn_cb(cb, accept):
+        def import_file_2(cb, accept):
             inp = document.createElement("input")
             inp.type = "file"
             inp.accept = accept
@@ -3560,20 +3601,20 @@ def fn_8wyl():
                 if f.size > 1000000:
                     showError(new BitError("That file is too big to import (1 MB at most)!", 0))
                     return
-                fr = new FileReader()
-                def fn_14():
+                fr = FileReader()
+                def onload_2():
                     if live.get(prog) != st:
                         return
-                    st.rt.go(cb, [f.name, String(fr.result)].slice(0, cb.def.params.length if cb instanceof BitFn else 2), "import", run)
-                fr.onload = fn_14
-                def fn_15():
+                    st.rt.go(cb, [f.name, String(fr.result)].slice(0, cb.def.params.length if isinstance(cb, BitFn) else 2), "import", run)
+                fr.onload = onload_2
+                def onerror_3():
                     showError(new BitError("I could not read that file!", 0))
-                fr.onerror = fn_15
+                fr.onerror = onerror_3
                 fr.readAsText(f)
             inp.addEventListener("change", on_change)
             document.body.appendChild(inp)
             inp.click()
-        def fn_16():
+        def clear_ink():
             # inkc(): every drawing goes; a line that only held a drawing goes too (ink() can draw it again later)
             def each_n_18(n):
                 el = lines[n]
@@ -3587,16 +3628,16 @@ def fn_8wyl():
                     el.remove()
                     del lines[n]
             Object.keys(lines).forEach(each_n_18)
-        def fn_s_6(s):
+        def print_2(s):
             d = lineEl(String((autoNext++)))
             d.className = "bl-line bl-print"
             d.textContent = s
-        def fn_html(html, ln, rt, srcLine):
+        def render_rt(html, ln, rt, srcLine):
             ln = resolveLine(ln, srcLine)
             el = lineEl(ln)
             def expandAll():
                 cfor let n = 0; n < 8; n += 1:
-                    const before = html
+                    before = html
                     # annotate skills turn into highlight marks right away (their text can hold buttons, boxes or songs too)!
                     def replace_m_2(m, i):
                         sk = rt.skills[+i]
@@ -3624,7 +3665,7 @@ def fn_8wyl():
                         return
                     let shown
                     if en.sc:
-                        const cur = en.sc.vars[en.name]
+                        cur = en.sc.vars[en.name]
                         if cur == en.last and typeof(en.raw) == "string":
                             shown = en.raw
                         else:
@@ -3643,7 +3684,7 @@ def fn_8wyl():
                         wrap.classList.toggle("bl-empty", inp.value == "")
                 [].forEach.call(el.querySelectorAll("input[data-bl-in]"), call_fn_inp)
                 if focusIdx is not null:
-                    const again = el.querySelector("input[data-bl-in=\"" + focusIdx + "\"]")
+                    again = el.querySelector("input[data-bl-in=\"" + focusIdx + "\"]")
                     if again:
                         again.focus()
                         try:
@@ -3684,7 +3725,7 @@ def fn_8wyl():
                     el.innerHTML = richText(html)
                 Promise.resolve(hook(sk.skill, sk) if hook else "<span class=\"bl-skill-miss\">♪ <a href=\"" + esc(sk.get) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + esc(sk.label or "Open the song") + "</a></span>").then(then_h).catch(on_error_4)
             tokens.forEach(each_tk_2)
-        host = {"keys": st.keys, "mouse": st.mouse, "t0": st.t0, "vars": loadVars(prog), "lsPrefix": "bitlang_ls:" + (prog.getAttribute("data-bl-id") or "x") + ":", "exportFile": fn_name_3, "importFile": fn_cb, "clearInk": fn_16, "print": fn_s_6, "beep": beepNow, "renderRT": fn_html}
+        host = {"keys": st.keys, "mouse": st.mouse, "t0": st.t0, "vars": loadVars(prog), "lsPrefix": "bitlang_ls:" + (prog.getAttribute("data-bl-id") or "x") + ":", "exportFile": export_file_2, "importFile": import_file_2, "clearInk": clear_ink, "print": print_2, "beep": beepNow, "renderRT": render_rt}
         def run(fn):
             if st.dead:
                 return
@@ -3751,9 +3792,9 @@ def fn_8wyl():
             raw = inp.value.replace(regex(r"\u2063", "g"), "")
             let val
             if en.kind == "number":
-                let t = raw.replace(regex(r"[^0-9.\-]", "g"), "")
+                t = raw.replace(regex(r"[^0-9.\-]", "g"), "")
                 t = ("-" if t.charAt(0) == "-" else "") + t.replace(regex(r"-", "g"), "")
-                const dot = t.indexOf(".")
+                dot = t.indexOf(".")
                 if dot != -1:
                     t = t.slice(0, dot + 1) + t.slice(dot + 1).replace(regex(r"\.", "g"), "")
                 raw = t
@@ -3812,7 +3853,7 @@ def fn_8wyl():
             bbEl = prog.querySelector(".bl-bbml")
             if bbEl and bbEl.value.trim():
                 # BBML: the page's starting lines, set up before onstart runs
-                const comp = compileBBML(bbEl.value)
+                comp = compileBBML(bbEl.value)
                 rt.execBlock(parse(comp.code, {"lams": rt.lams}, comp.map), rt.globals)
             if rt.has("onclick"):
                 fail(0, "onclick is gone: programs only change the document now (use btn to make something clickable)!")
@@ -3849,7 +3890,7 @@ def fn_8wyl():
             swap()
             # (the program is staying: now it takes the page over)
             if st.rt.has("onframe"):
-                let last = performance.now()
+                last = performance.now()
                 def fn_now(now):
                     if live.get(prog) != st or st.dead:
                         return
@@ -3858,14 +3899,14 @@ def fn_8wyl():
                     st.rt.go(st.rt.fns.onframe, [dt], "onframe", run)
                     if live.get(prog) == st and not st.dead:
                         st.raf = requestAnimationFrame(frame)
-                const frame = fn_now
+                frame = fn_now
                 st.raf = requestAnimationFrame(frame)
         if rt.libs.length:
-            def fn_t_6(t):
+            def fn_t_3(t):
                 l = lineEl("lib")
                 l.className = "bl-line bl-print"
                 l.textContent = t
-            const note = fn_t_6
+            note = fn_t_3
             def then_got(got):
                 if live.get(prog) != st:
                     return
@@ -3883,11 +3924,11 @@ def fn_8wyl():
     # When a program is stopped by the page (not by you) soon after it starts, say so and why: the reason also goes to the console
     def earlyNote(why, ms):
         try:
-            console.warn("[BitLang] The program was stopped after " + Math.round(ms) + " ms because " + why + "!", new Error().stack)
+            console.warn("[BitLang] The program was stopped after " + Math.round(ms) + " ms because " + why + "!", Error().stack)
         except Exception as e:
             pass
         try:
-            const n = document.createElement("div")
+            n = document.createElement("div")
             n.className = "bl-whynote"
             n.setAttribute("role", "status")
             n.style.cssText = "position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#1c1c28;color:#fff;border:1px solid #f87171;border-radius:12px;padding:8px 14px;font:13px system-ui,sans-serif;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.4)"
@@ -3960,7 +4001,7 @@ def fn_8wyl():
             indentEnd = lineStart + regex(r"^ *", "").exec(v.slice(lineStart))[0].length
             # end of this line's leading spaces
             def changed():
-                ta.dispatchEvent(new Event("input", {"bubbles": True}))
+                ta.dispatchEvent(Event("input", {"bubbles": True}))
             def prevStop(pos):
                 const col = pos - lineStart
                 return pos - (col % 4 or 4)
@@ -3970,7 +4011,7 @@ def fn_8wyl():
             if e.key == "Tab" and e.shiftKey:
                 # Shift+Tab: one tab less on this line
                 e.preventDefault()
-                const cut = Math.min(4, indentEnd - lineStart) and ((indentEnd - lineStart) % 4 or 4)
+                cut = Math.min(4, indentEnd - lineStart) and ((indentEnd - lineStart) % 4 or 4)
                 if cut:
                     ta.setRangeText("", lineStart, lineStart + cut, "preserve")
                     ta.setSelectionRange(Math.max(lineStart, a - cut), Math.max(lineStart, z - cut))
@@ -3990,14 +4031,14 @@ def fn_8wyl():
                 changed()
             elif (e.key == "ArrowLeft" or e.key == "ArrowRight") and not e.altKey and not e.metaKey and not e.ctrlKey:
                 # the moving end of the selection (the caret) jumps a whole tab inside the indentation
-                const back = ta.selectionDirection == "backward"
-                const caret = (a if back else z) if e.shiftKey else (a if e.key == "ArrowLeft" else z)
+                back = ta.selectionDirection == "backward"
+                caret = (a if back else z) if e.shiftKey else (a if e.key == "ArrowLeft" else z)
                 if not e.shiftKey and a != z:
                     return
                 # (a plain arrow with a selection just collapses it, as usual)
-                const cs = v.lastIndexOf("\n", caret - 1) + 1
-                const ce = cs + regex(r"^ *", "").exec(v.slice(cs))[0].length
-                let to = None
+                cs = v.lastIndexOf("\n", caret - 1) + 1
+                ce = cs + regex(r"^ *", "").exec(v.slice(cs))[0].length
+                to = None
                 if e.key == "ArrowLeft" and caret > cs and caret <= ce:
                     const col = caret - cs
                     to = caret - (col % 4 or 4)
@@ -4010,16 +4051,16 @@ def fn_8wyl():
                 if not e.shiftKey:
                     ta.setSelectionRange(to, to)
                 else:
-                    const anchor = z if back else a
+                    anchor = z if back else a
                     ta.setSelectionRange(Math.min(anchor, to), Math.max(anchor, to), "backward" if to < anchor else "forward")
             elif e.key == "Enter":
-                const s = ta.selectionStart
-                const before = ta.value.slice(0, s)
-                const ln = before.slice(before.lastIndexOf("\n") + 1)
-                const ind = regex(r"^\s*", "").exec(ln)[0] + ("    " if regex(r":\s*$", "").test(ln) else "")
+                s = ta.selectionStart
+                before = ta.value.slice(0, s)
+                ln = before.slice(before.lastIndexOf("\n") + 1)
+                ind = regex(r"^\s*", "").exec(ln)[0] + ("    " if regex(r":\s*$", "").test(ln) else "")
                 e.preventDefault()
                 ta.setRangeText("\n" + ind, s, ta.selectionEnd, "end")
-                ta.dispatchEvent(new Event("input", {"bubbles": True}))
+                ta.dispatchEvent(Event("input", {"bubbles": True}))
                 # (so the colored copy behind the box updates right away)
         ta.addEventListener("keydown", on_keydown_2)
         def each_ev(ev):
@@ -4036,7 +4077,8 @@ def fn_8wyl():
         cont = prog.closest("#wysiwyg-canvas, #wysiwyg-page, .page-paper, [data-bl-host]") or document.body
         # (the program's page is the note inside its margins, so the blank page is exactly that size, and a stroke lands where you drew it)
         cs = getComputedStyle(cont)
-        pad = lambda k: parseFloat(cs[k]) or 0
+        def pad(k):
+            return parseFloat(cs[k]) or 0
         w = Math.max(240, (cont.clientWidth or 800) - pad("paddingLeft") - pad("paddingRight"))
         h = Math.max(240, (cont.clientHeight or 600) - pad("paddingTop") - pad("paddingBottom"))
         back = document.createElement("div")
@@ -4044,7 +4086,7 @@ def fn_8wyl():
         back.innerHTML = "<div class=\"bl-draw-head\"><b>✏️ Draw</b><span>A blank page the size of your note’s page! Draw with the inks below, then press <b>Done</b> to put the drawing into your code!</span></div>" + "<div class=\"bl-draw-page\" style=\"width:" + w + "px;height:" + h + "px\"></div>"
         document.body.appendChild(back)
         page = back.querySelector(".bl-draw-page")
-        def fn_17():
+        def on_stop():
             layer = page.querySelector("svg.an-ink-layer")
             list = window.AnnotateInk.strokesOf(layer) if layer else []
             back.remove()
@@ -4052,7 +4094,7 @@ def fn_8wyl():
                 def map_k_2(k):
                     return k.t + ":" + k.c + ":" + k.w + ":" + k.d
                 done("@@ink=\"strokes='" + list.map(map_k_2).join("|") + "'\"")
-        window.AnnotateInk.start(page, {"onStop": fn_17})
+        window.AnnotateInk.start(page, {"onStop": on_stop})
     # The ✎ editor: name + code!
     def openEditor(prog):
         stop(prog, True)
@@ -4063,7 +4105,7 @@ def fn_8wyl():
         document.body.appendChild(back)
         # (✏️ Draw needs Annotate's inks: pages without them get no Draw button)
         if not window.AnnotateInk:
-            const db = back.querySelector(".bl-draw")
+            db = back.querySelector(".bl-draw")
             if db:
                 db.remove()
         name = back.querySelector(".bl-edit-name")
@@ -4076,7 +4118,7 @@ def fn_8wyl():
         mode = "bitlang"
         hlEl = back.querySelector(".bl-hl")
         # the code theme (Monokai, Poolside, Poolside Light): the same choice Writeout's Source mode uses
-        def fn_18():
+        def fn_7():
             sel = back.querySelector(".bl-theme-sel")
             if not sel:
                 return
@@ -4086,7 +4128,7 @@ def fn_8wyl():
             def on_change_3():
                 setCodeTheme(sel.value)
             sel.addEventListener("change", on_change_3)
-        fn_18()
+        fn_7()
         def paint():
             hlEl.innerHTML = (highlightBBML(code.value) if mode == "bbml" else highlight(code.value)) + "\n"
             hlEl.scrollTop = code.scrollTop
@@ -4152,7 +4194,7 @@ def fn_8wyl():
             if ta:
                 ta.textContent = "\n" + bufs.bitlang
                 ta.value = bufs.bitlang
-                ta.dispatchEvent(new Event("input", {"bubbles": True}))
+                ta.dispatchEvent(Event("input", {"bubbles": True}))
         def on_mousedown(e):
             if e.target == back:
                 close()
@@ -4172,12 +4214,14 @@ def fn_8wyl():
                     at = code.selectionStart
                     before = code.value.slice(0, at)
                     cur = before.slice(before.lastIndexOf("\n") + 1)
-                    prev = before.split("\n").reverse().find(lambda ln: ln.trim()) or ""
+                    def find_ln(ln):
+                        return ln.trim()
+                    prev = before.split("\n").reverse().find(find_ln) or ""
                     ind = regex(r"^\s*", "").exec(cur if cur.trim() else prev)[0] + ("    " if not cur.trim() and regex(r":\s*$", "").test(prev) else "")
                     text = ("\n" if cur.trim() else "") + ind + line + "\n"
                     code.focus()
                     code.setRangeText(text, at, code.selectionEnd, "end")
-                    code.dispatchEvent(new Event("input", {"bubbles": True}))
+                    code.dispatchEvent(Event("input", {"bubbles": True}))
                 openDraw(prog, open_draw_fn_line)
             elif act == "cancel":
                 close()
@@ -4195,7 +4239,7 @@ def fn_8wyl():
             code.scrollTop = 0
             paint()
         setTimeout(later_7, 0)
-    wired = new WeakSet()
+    wired = WeakSet()
     def hydrate(root):
         scope = root or document
         # a program view that is saved inside a note but not running (left by an older version, or a crash) is just clutter: remove it
@@ -4270,14 +4314,14 @@ def fn_8wyl():
         docsEl.addEventListener("mousedown", on_mousedown_3)
         docsEl.querySelector(".bl-docs-x").addEventListener("click", close)
     BL_CSS = "\n.bl-hv, .bl-ubtn.bl-hv { display: inline-grid; align-items: center; vertical-align: baseline; } .bl-hv { justify-items: start; } .bl-ubtn.bl-hv { justify-items: center; } .bl-hv > .bl-hv-a, .bl-hv > .bl-hv-b { grid-area: 1 / 1; transition: opacity var(--bl-hvt, 0.2s) ease; } .bl-hv > .bl-hv-b { opacity: 0; pointer-events: none; } .bl-hv:hover > .bl-hv-a { opacity: 0; pointer-events: none; } .bl-hv:hover > .bl-hv-b { opacity: 1; pointer-events: auto; } .bl-hv:not(:hover) > .bl-hv-b .bl-fx { filter: none !important; --bl-sz: 1 !important; } .bl-fx-size { display: inline-block; transform: scale(var(--bl-sz, 1)); transform-origin: center; }\n.bl-prog { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; margin: 2px 3px; padding: 3px 5px 3px 4px; border-radius: 7px; border: 1px solid #3b4a63; border-bottom-color: #0b1220; background: linear-gradient(180deg, #243247 0%, #111b2c 55%, #0b1220 100%); color: #e2e8f0; font: 700 13px/1.3 'JetBrains Mono', monospace; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(56,189,248,0.1), 0 2px 6px rgba(2,6,23,0.4); cursor: pointer; user-select: none; white-space: nowrap; transition: filter 0.15s, box-shadow 0.15s; }\n.bl-prog:hover { filter: brightness(1.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 0 0 1px rgba(74,222,128,0.35), 0 2px 10px rgba(74,222,128,0.25); }\n.bl-prog.bl-playing { border-color: #f87171; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 0 0 2px rgba(248,113,113,0.35), 0 2px 10px rgba(248,113,113,0.4); }\n.bl-chip-icon { width: 20px; height: 20px; border-radius: 5px; display: inline-grid; place-items: center; background: linear-gradient(180deg, #86efac 0%, #16a34a 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 2px rgba(0,0,0,0.4); }\n.bl-chip-icon::before { content: \"▶\"; color: #052e16; font-size: 9px; margin-left: 1px; }\n.bl-prog.bl-playing .bl-chip-icon { background: linear-gradient(180deg, #fca5a5 0%, #dc2626 100%); }\n.bl-prog.bl-playing .bl-chip-icon::before { content: \"■\"; color: #450a0a; margin-left: 0; }\n.bl-chip-text { padding: 0 1px; }\n.bl-chip-text::before { content: \"</> \"; color: #38bdf8; font-weight: 800; }\n.bl-chip-text::after { content: \"▍\"; color: #4ade80; margin-left: 2px; animation: bl-blink 1.1s steps(1) infinite; }\n@keyframes bl-blink { 50% { opacity: 0; } }\n.bl-chip-edit { width: 21px; height: 21px; padding: 0; border-radius: 5px; border: 1px solid #475569; background: linear-gradient(180deg, #334155, #1e293b); color: #cbd5e1; font-size: 12px; line-height: 1; cursor: pointer; }\n.bl-chip-edit:hover { color: #fff; border-color: #38bdf8; }\n.bl-prog .bl-code { display: none; }\n.bl-view { position: relative; display: block; width: 100%; flex: 1 1 100%; box-sizing: border-box; min-height: 120px; }\n.bl-over-stop { position: absolute; top: 4px; right: 4px; z-index: 3; font: 800 12px 'JetBrains Mono', monospace; color: #fff; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.8); background: linear-gradient(180deg, #fca5a5 0%, #dc2626 100%); text-shadow: 0 1px 2px rgba(0,0,0,0.35); box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 2px 8px rgba(0,0,0,0.35); cursor: pointer; }\n.bl-over-stop:hover { filter: brightness(1.1); }\n.bl-out { font-size: 15px; line-height: 1.6; }\n.bl-line { margin: 4px 0; }\n.bl-print { font-family: 'JetBrains Mono', monospace; opacity: 0.85; }\n.bl-error { color: #b91c1c; font-weight: 700; background: #fee2e2; border-radius: 6px; padding: 4px 8px; }\n.bl-skill-wait { opacity: 0.6; }\n.bl-btn { font: 800 13px 'JetBrains Mono', monospace; color: #fff; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.75); background: linear-gradient(180deg, #86efac 0%, #16a34a 100%); text-shadow: 0 1px 2px rgba(0,0,0,0.3); box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 2px 6px rgba(0,0,0,0.25); cursor: pointer; transition: transform 0.12s, filter 0.15s; }\n.bl-ubtn { all: unset; display: inline; cursor: pointer; -webkit-tap-highlight-color: transparent; }\n.bl-ubtn:focus-visible { outline: 2px solid #0284c7; outline-offset: 2px; border-radius: 4px; }\n.bl-ubtn:hover { filter: brightness(1.08); }\n.bl-ubtn:active { filter: brightness(0.92); }\n.bl-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }\n.bl-btn:active { transform: translateY(1px); }\n.bl-cancel { background: linear-gradient(180deg, #fca5a5 0%, #dc2626 100%); }\n.bl-docs { background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%); color: #075985; text-shadow: none; }\n.bl-sp { flex: 1; }\n.bl-edit-back { position: fixed; inset: 0; z-index: 2147483000; background: rgba(15,23,42,0.6); display: grid; place-items: center; padding: 16px; backdrop-filter: blur(3px); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }\n.bl-edit-dlg { width: min(760px, 100%); max-height: 94vh; display: flex; flex-direction: column; background: #fff; color: #1e293b; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,0.4); }\n.bl-edit-body { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }\n.bl-edit-lbl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 800; color: #075985; }\n.bl-edit-name { font: 14px system-ui, sans-serif; padding: 7px 10px; border: 1px solid #94a3b8; border-radius: 8px; }\n.bl-edit-foot { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-top: 1px solid #e2e8f0; background: #f1f5f9; }\n.bl-docs { background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%); color: #075985; text-shadow: none; padding: 5px 10px; }\n.bl-docs-back { position: fixed; inset: 0; z-index: 2147483000; background: rgba(15, 23, 42, 0.6); display: grid; place-items: center; padding: 16px; backdrop-filter: blur(3px); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }\n.bl-docs-dlg { width: min(860px, 100%); max-height: 92vh; display: flex; flex-direction: column; background: #fff; color: #1e293b; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,0.4); }\n.bl-docs-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; color: #fff; font-weight: 800; background: linear-gradient(180deg, #38bdf8, #0369a1); }\n.bl-docs-x { border: 0; background: rgba(255,255,255,0.22); color: #fff; width: 28px; height: 28px; border-radius: 6px; font-size: 15px; cursor: pointer; }\n.bl-docs-body { padding: 6px 22px 22px; overflow: auto; line-height: 1.55; font-size: 14px; }\n.bl-docs-body h1 { margin: 14px 0 6px; font-size: 26px; color: #0369a1; }\n.bl-docs-body h2 { margin: 22px 0 6px; font-size: 17px; color: #075985; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }\n.bl-docs-body pre { background: var(--kc-bg); color: var(--kc-fg); padding: 12px 14px; border-radius: 10px; overflow: auto; font: 12.5px/1.55 'JetBrains Mono', monospace; }\n.bl-docs-body code { font-family: 'JetBrains Mono', monospace; background: #e0f2fe; color: #075985; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }\n.bl-docs-body pre code { background: transparent; color: inherit; padding: 0; }\n.bl-docs-body table { border-collapse: collapse; width: 100%; margin: 8px 0; }\n.bl-docs-body td { border-bottom: 1px solid #e2e8f0; padding: 6px 8px; vertical-align: top; }\n.bl-docs-body td:first-child { white-space: nowrap; }\n\n.bl-edit-wrap { position: relative; display: block; background: var(--kc-bg); border: 1px solid var(--kc-line); border-radius: 10px; overflow: hidden; }\n.bl-hl, .bl-edit-code { margin: 0; border: 0; padding: 12px 14px; font: 12.5px/1.6 'JetBrains Mono', monospace; tab-size: 4; white-space: pre; letter-spacing: 0; box-sizing: border-box; width: 100%; height: 340px; }\n.bl-hl { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--kc-fg); }\n.bl-edit-code { position: relative; display: block; background: transparent !important; color: transparent !important; caret-color: var(--kc-caret); resize: none; outline: none; overflow: auto; min-height: 0; border: 0 !important; border-radius: 0 !important; }\n.bl-edit-code::selection { background: var(--kc-sel); color: transparent; }\n.bl-t-k { color: var(--kc-k); font-weight: 700; }\n.bl-t-s { color: var(--kc-s); }\n.bl-t-n { color: var(--kc-n); }\n.bl-t-c { color: var(--kc-c); font-style: italic; }\n.bl-t-b { color: var(--kc-t); }\n.bl-t-f { color: var(--kc-b); font-weight: 700; }\n.bl-t-e { color: var(--kc-h); font-weight: 700; }\n.bl-view { user-select: text; }\n.bl-tb { position: relative; display: inline-block; vertical-align: middle; min-width: 12em; margin: 2px 4px; }\n.bl-in { font: inherit; color: inherit; width: 100%; box-sizing: border-box; padding: 5px 10px; border: 1.5px solid rgba(100,116,139,0.55); border-radius: 8px; background: rgba(255,255,255,0.65); box-shadow: inset 0 1px 3px rgba(0,0,0,0.12); outline: none; position: relative; z-index: 1; }\n.bl-in:focus { border-color: #0284c7; box-shadow: inset 0 1px 3px rgba(0,0,0,0.12), 0 0 0 3px rgba(2,132,199,0.25); }\n.bl-ph { position: absolute; left: 11px; right: 8px; top: 50%; transform: translateY(-50%); z-index: 2; pointer-events: none; opacity: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n.bl-tb.bl-empty .bl-ph { opacity: 0.45; }\n.bl-tb.bl-empty .bl-in:focus + .bl-ph, .bl-tb.bl-empty:focus-within .bl-ph { opacity: 0.3; }\n.bl-ct { min-width: 0; width: 6.5em; }\n.bl-ct .bl-in { padding: 2px 6px; font-size: 0.9em; text-align: right; border-radius: 6px; }\n.bl-ct .bl-ph { left: 7px; right: 7px; text-align: right; font-size: 0.9em; }\n.bl-pt { white-space: pre-wrap; }\n.bl-prog .bl-bbml { display: none; }\n.bl-t-tag { color: var(--kc-p); font-weight: 700; }\n.bl-seg { display: inline-flex; align-self: flex-start; margin: 2px 0 2px; vertical-align: middle; border: 1px solid #0369a1; border-radius: 999px; overflow: hidden; box-shadow: inset 0 1px 1px rgba(255,255,255,0.7); }\n.bl-seg-b { font: 800 11px 'JetBrains Mono', monospace; padding: 3px 12px; border: 0; background: linear-gradient(180deg, #ffffff, #e0f2fe); color: #075985; cursor: pointer; }\n.bl-seg-b + .bl-seg-b { border-left: 1px solid #0369a1; }\n.bl-seg-b.on { background: linear-gradient(180deg, #38bdf8, #0369a1); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.3); }\n.bl-seg-note { font-size: 12px; font-weight: 500; color: #334155; }\n.bl-seg-note[hidden] { display: none; }\n.bl-draw { background: linear-gradient(180deg, #d8b4fe 0%, #9333ea 100%); }\n.bl-draw-back { position: fixed; inset: 0; z-index: 2147483200; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 16px 120px; background: rgba(15,23,42,0.72); backdrop-filter: blur(3px); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }\n.bl-draw-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; justify-content: center; color: #fff; font-size: 13px; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }\n.bl-draw-head b { font-size: 16px; }\n.bl-draw-page { flex: none; background: #fff; border-radius: 6px; box-shadow: 0 20px 60px rgba(0,0,0,0.45); }\n\n:root { --kc-bg: #06323d; --kc-line: #0f6a7d; --kc-fg: #d6f4fa; --kc-caret: #ffa94d; --kc-sel: #0f7a90; --kc-h: #2ee6ff; --kc-k: #ff9b3d; --kc-s: #a8f1ff; --kc-n: #5aa9ff; --kc-c: #4f93a3; --kc-t: #6fe7ff; --kc-p: #7cc0ff; --kc-b: #ffb066; }\nbody[data-kd-code=\"poolside-light\"] { --kc-bg: #f2fcff; --kc-line: #36cdee; --kc-fg: #0b2a44; --kc-caret: #f97316; --kc-sel: #b9ecf7; --kc-h: #0a93b2; --kc-k: #c85f00; --kc-s: #0e7490; --kc-n: #1b6fe0; --kc-c: #6b8fa0; --kc-t: #0a93b2; --kc-p: #1b6fe0; --kc-b: #c85f00; }\nbody[data-kd-code=\"monokai\"] { --kc-bg: #272822; --kc-line: #3e3d32; --kc-fg: #f8f8f2; --kc-caret: #f8f8f0; --kc-sel: #49483e; --kc-h: #a6e22e; --kc-k: #f92672; --kc-s: #e6db74; --kc-n: #ae81ff; --kc-c: #75715e; --kc-t: #66d9ef; --kc-p: #fd971f; --kc-b: #fd971f; }\n.bl-theme { display: inline-flex; align-items: center; gap: 6px; font: 700 12px system-ui, sans-serif; color: #475569; } .bl-theme select { font: inherit; padding: 2px 8px; border: 1px solid #94a3b8; border-radius: 999px; background: #fff; color: #1e293b; }"
-    def fn_19():
+    def fn_8():
         if document.getElementById("bitlang-style"):
             return
         st = document.createElement("style")
         st.id = "bitlang-style"
         st.textContent = BL_CSS
         document.head.appendChild(st)
-    fn_19()
+    fn_8()
     # Code themes, shared with Writeout's Source mode (one choice, stored under the same key): Monokai, Poolside (default) and Poolside Light
     def codeTheme():
         t = "poolside"

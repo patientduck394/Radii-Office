@@ -569,7 +569,7 @@
       for (var i = a; i <= b; i += 1) {
         seg.push(loop[(i % n)]);
       }
-      keep = new Array(seg.length).fill(false);
+      keep = Array(seg.length).fill(false);
       keep[0] = keep[(seg.length - 1)] = true;
       st = [[0, (seg.length - 1)]];
       while (st.length) {
@@ -1214,7 +1214,7 @@
     }
     return subs.map(map_pn_5);
   }
-  function fn_w(w, h, r, e) {
+  function d_2(w, h, r, e) {
     let subs;
     subs = (e && e.subs) || [];
     if (e && e.nz) {
@@ -1228,7 +1228,7 @@
     }
     return orientSubs(subs, w, h).map(map_pn_7).join("");
   }
-  PL.SHAPES.compound = {name: "Combined path", evenodd: true, d: fn_w};
+  PL.SHAPES.compound = {name: "Combined path", evenodd: true, d: d_2};
   function exactLoops(e) {
     let c, one;
     c = clone(e);
@@ -1341,7 +1341,7 @@
     }
     return cells.map(map_c);
   }
-  function fn_e(e) {
+  function outline_2(e) {
     let loops, ne;
     if ((!(((e.sw > 0) && e.stroke))) || (!window.PallyOffset)) {
       return null;
@@ -1359,7 +1359,7 @@
     write(ne, loops);
     return ne;
   }
-  function fn_op(op, els) {
+  function apply_2(op, els) {
     let ops, loops, ne;
     if (!window.PallyOffset) {
       return null;
@@ -1395,5 +1395,5 @@
     write(ne, loops);
     return ne;
   }
-  window.PallyBool = {combine: combine, divide: divide, run: run, loopsOf: loopsOf, strokeOnly: strokeOnly, nodes: nodes, _stroke: {lines: strokeLines, touches: touchesItself, union: strokeUnion}, outline: fn_e, apply: fn_op};
+  window.PallyBool = {combine: combine, divide: divide, run: run, loopsOf: loopsOf, strokeOnly: strokeOnly, nodes: nodes, _stroke: {lines: strokeLines, touches: touchesItself, union: strokeUnion}, outline: outline_2, apply: apply_2};
 })();

@@ -1,6 +1,5 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally themes: color themes you can make yourself, five layouts, and panels you can drag anywhere. Unlicense.
-use strict
 root = document.documentElement
 STOPS = [0x14, 0x18, 0x1c, 0x1f, 0x22, 0x26, 0x2b, 0x30, 0x36, 0x3c, 0x45, 0x55, 0x7d, 0x8a, 0xa8, 0xc4, 0xd4]
 DEFAULT = {"id": "ocean", "name": "Ocean", "mode": "dark", "bg": "#0b1b24", "acc": "#22d3ee", "rk": 1, "font": "inter"}
@@ -193,9 +192,9 @@ def pillSync():
         pill.className = "resetpill"
         pill.textContent = "Put panels back"
         pill.title = "Move every panel back to its place (Ctrl+Shift+0)"
-        def fn():
+        def onclick_2():
             resetPanels()
-        pill.onclick = fn
+        pill.onclick = onclick_2
         document.body.appendChild(pill)
     if pill:
         pill.hidden = not any
@@ -281,13 +280,13 @@ def gripFor(id):
             if p.h:
                 el.style.maxHeight = Math.max(160, innerHeight - p.y - 8) + "px"
         mv = fn_e
-        def fn_2():
+        def fn():
             el.classList.remove("dragging")
             g.removeEventListener("pointermove", mv)
             g.removeEventListener("pointerup", up)
             g.removeEventListener("pointercancel", up)
             lsSet("pally_ui_pos", free)
-        up = fn_2
+        up = fn
         g.addEventListener("pointermove", mv)
         g.addEventListener("pointerup", up)
         g.addEventListener("pointercancel", up)
@@ -310,9 +309,9 @@ def resetPanels():
     free = {}
     lsSet("pally_ui_pos", free)
     setCols()
-def fn_3():
+def __pally_free_reset():
     resetPanels()
-window.__pallyFreeReset = fn_3
+window.__pallyFreeReset = __pally_free_reset
 window.addEventListener("resize", clampFree)
 def on_keydown(e):
     if (e.ctrlKey or e.metaKey) and e.shiftKey and (e.key == "0" or e.key == ")" or e.code == "Digit0"):
@@ -358,12 +357,12 @@ def render():
     nb.textContent = "+ New theme"
     gm.appendChild(nb)
     def each_x_2(x):
-        def fn_4():
+        def onclick_3():
             applyLayout(x.dataset.l)
             render()
-        x.onclick = fn_4
+        x.onclick = onclick_3
     b.querySelectorAll("[data-l]").forEach(each_x_2)
-    def fn_ev(ev):
+    def onclick_4(ev):
         c = ev.target.closest(".thc")
         if not c or c.id == "thnew":
             return
@@ -387,22 +386,22 @@ def render():
         render()
         if custom.indexOf(t) >= 0:
             openEditor(t)
-    gp.onclick = gm.onclick = fn_ev
-    def fn_5():
+    gp.onclick = gm.onclick = onclick_4
+    def onclick_5():
         openEditor(None)
-    nb.onclick = fn_5
-    def fn_6():
+    nb.onclick = onclick_5
+    def onclick_6():
         if root.hasAttribute("data-arrange"):
             root.removeAttribute("data-arrange")
         else:
             root.setAttribute("data-arrange", "")
         render()
-    b.querySelector("#tharr").onclick = fn_6
-    def fn_7():
+    b.querySelector("#tharr").onclick = onclick_6
+    def onclick_7():
         resetPanels()
-    b.querySelector("#thres").onclick = fn_7
-    def fn_8():
-        blob = new Blob([JSON.stringify({"pallyThemes": custom if custom.length else [st.theme]}, None, 1)], {"type": "application/json"})
+    b.querySelector("#thres").onclick = onclick_7
+    def onclick_8():
+        blob = Blob([JSON.stringify({"pallyThemes": custom if custom.length else [st.theme]}, None, 1)], {"type": "application/json"})
         a = document.createElement("a")
         a.href = URL.createObjectURL(blob)
         a.download = "pally-themes.json"
@@ -410,14 +409,14 @@ def render():
         def later():
             URL.revokeObjectURL(a.href)
         setTimeout(later, 2000)
-    b.querySelector("#thexp").onclick = fn_8
-    def fn_9():
+    b.querySelector("#thexp").onclick = onclick_8
+    def onclick_9():
         f = document.createElement("input")
         f.type = "file"
         f.accept = ".json,application/json"
-        def fn_10():
-            r = new FileReader()
-            def fn_11():
+        def onchange_2():
+            r = FileReader()
+            def onload_2():
                 try:
                     var j = JSON.parse(r.result)
                     var list = j.pallyThemes or ([j] if j.bg else [])
@@ -432,11 +431,11 @@ def render():
                     render()
                 except Exception as e:
                     pass
-            r.onload = fn_11
+            r.onload = onload_2
             r.readAsText(f.files[0])
-        f.onchange = fn_10
+        f.onchange = onchange_2
         f.click()
-    b.querySelector("#thimp").onclick = fn_9
+    b.querySelector("#thimp").onclick = onclick_9
     if editing:
         openEditor(editing, True)
 def openEditor(t, keepDraft):
@@ -449,17 +448,17 @@ def openEditor(t, keepDraft):
     box.hidden = False
     box.innerHTML = "<label class=\"row\">Name<input type=\"text\" id=\"en\" maxlength=\"24\" value=\"" + esc(d.name) + "\"></label>" + "<label class=\"row\">Mode<span class=\"seg\" id=\"em\"><button type=\"button\" data-m=\"dark\"" + (" class=\"on\"" if d.mode == "dark" else "") + ">Dark</button><button type=\"button\" data-m=\"light\"" + (" class=\"on\"" if d.mode == "light" else "") + ">Light</button></span></label>" + "<label class=\"row\">Background<input class=\"swc\" type=\"color\" id=\"eb\" value=\"" + d.bg + "\"></label><label class=\"row\">Accent<input class=\"swc\" type=\"color\" id=\"ea\" value=\"" + d.acc + "\"></label>" + "<label class=\"row\">Roundness<input type=\"range\" id=\"er\" min=\"0\" max=\"1.8\" step=\".1\" value=\"" + (1 if d.rk == None else d.rk) + "\"></label>" + "<label class=\"row\">Font<select id=\"ef\"><option value=\"inter\">Inter</option><option value=\"system\">System</option><option value=\"rounded\">Rounded</option><option value=\"serif\">Serif</option><option value=\"mono\">Mono</option></select></label>" + "<div class=\"thbtns\"><button class=\"tb pri\" id=\"es\" type=\"button\">Save theme</button><button class=\"tb\" id=\"ec\" type=\"button\">Cancel</button></div>"
     box.querySelector("#ef").value = d.font or "inter"
-    def fn_12():
+    def fn_2():
         d.name = box.querySelector("#en").value.trim() or "My theme"
         d.bg = box.querySelector("#eb").value
         d.acc = box.querySelector("#ea").value
         d.rk = parseFloat(box.querySelector("#er").value)
         d.font = box.querySelector("#ef").value
         applyTheme(d, True)
-    go = fn_12
+    go = fn_2
     box.addEventListener("input", go)
     box.addEventListener("change", go)
-    def fn_ev_2(ev):
+    def onclick_10(ev):
         b = ev.target.closest("button")
         if not b:
             return
@@ -470,9 +469,9 @@ def openEditor(t, keepDraft):
             x.classList.toggle("on", x == b)
         box.querySelectorAll("#em button").forEach(each_x_3)
         applyTheme(d, True)
-        box.querySelector("#eb").dispatchEvent(new Event("input", {"bubbles": True}))
-    box.querySelector("#em").onclick = fn_ev_2
-    def fn_13():
+        box.querySelector("#eb").dispatchEvent(Event("input", {"bubbles": True}))
+    box.querySelector("#em").onclick = onclick_10
+    def onclick_11():
         go()
         def map_x(x):
             return x.id
@@ -485,12 +484,12 @@ def openEditor(t, keepDraft):
         editing = None
         applyTheme(d)
         render()
-    box.querySelector("#es").onclick = fn_13
-    def fn_14():
+    box.querySelector("#es").onclick = onclick_11
+    def onclick_12():
         editing = None
         applyTheme(backup or DEFAULT)
         render()
-    box.querySelector("#ec").onclick = fn_14
+    box.querySelector("#ec").onclick = onclick_12
     box.scrollIntoView({"block": "nearest", "behavior": "smooth"})
 def open():
     if not win:
@@ -512,10 +511,10 @@ def open():
                 win.style.top = clamp(r.top + e.clientY - sy, 0, innerHeight - 40) + "px"
                 win.style.right = "auto"
             mv = fn_e_2
-            def fn_15():
+            def fn_3():
                 hd.removeEventListener("pointermove", mv)
                 hd.removeEventListener("pointerup", up)
-            up = fn_15
+            up = fn_3
             hd.addEventListener("pointermove", mv)
             hd.addEventListener("pointerup", up)
         hd.addEventListener("pointerdown", on_pointerdown_2)
@@ -543,21 +542,21 @@ def mount():
         b.innerHTML = "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.6 0-1.5-1.3-1.7-1.3-3 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1.1\"/><circle cx=\"10.5\" cy=\"7\" r=\"1.1\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.1\"/></svg>Themes"
         var rs = $("resize")
         top.insertBefore(b, rs or None)
-        def fn_16():
+        def onclick_13():
             close() if win and not win.hidden else open()
-        b.onclick = fn_16
+        b.onclick = onclick_13
 tries = 0
 js(r"""(function tick() { mount(); if (++tries < 12) setTimeout(tick, 500); })();""")
 document.addEventListener("DOMContentLoaded", mount)
-def fn_id(id):
+def apply_2(id):
     def keep_x_3(x):
         return x.id == id
     t = PRESETS.concat(custom).filter(keep_x_3)[0]
     if t:
         applyTheme(t)
-def fn_on(on):
+def arrange_2(on):
     if on:
         root.setAttribute("data-arrange", "")
     else:
         root.removeAttribute("data-arrange")
-window.PallyThemes = {"open": open, "close": close, "layouts": LAYOUTS, "presets": PRESETS, "apply": fn_id, "layout": applyLayout, "arrange": fn_on, "reset": resetPanels}
+window.PallyThemes = {"open": open, "close": close, "layouts": LAYOUTS, "presets": PRESETS, "apply": apply_2, "layout": applyLayout, "arrange": arrange_2, "reset": resetPanels}

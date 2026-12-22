@@ -53,17 +53,17 @@
   }
   function bindRanges(p, fn, commit) {
     function each_r(r) {
-      function fn_2() {
+      function oninput_2() {
         r.nextSibling.textContent = r.value + ((r.dataset.u || ""));
         fn(r.dataset.r, (+r.value));
       }
-      r.oninput = fn_2;
-      function fn_3() {
+      r.oninput = oninput_2;
+      function onchange_2() {
         if (commit) {
           commit();
         }
       }
-      r.onchange = fn_3;
+      r.onchange = onchange_2;
     }
     p.querySelectorAll("input[data-r]").forEach(each_r);
   }
@@ -135,10 +135,10 @@
       return (((((((((((((("<label>" + label) + "<input type=\"range\" data-r=\"") + key) + "\" min=\"") + min) + "\" max=\"") + max) + "\" step=\"") + ((step || 1))) + "\" value=\"") + (((f[key] == null) ? 0 : f[key]))) + "\"><b>") + (((f[key] == null) ? 0 : f[key]))) + ((unit || ""))) + "</b></label>";
     }
     Rg = fn_key_2;
-    function fn_4() {
+    function fn_2() {
       return Rg("o", "Opacity", 0, 1, 0.01);
     }
-    O = fn_4;
+    O = fn_2;
     if (f.k === "drop") {
       return ((((Rg("x", "X", (-80), 80) + Rg("y", "Y", (-80), 80)) + Rg("b", "Blur", 0, 100)) + Rg("s", "Spread", 0, 40)) + C("c", "Color")) + O();
     }
@@ -359,7 +359,7 @@
       }
       win.querySelectorAll("[data-close]").forEach(each_b);
       function each_b_2(b) {
-        function fn_ev(ev) {
+        function onclick_2(ev) {
           let cb, k, p;
           cb = ev.target.closest("[data-cb]");
           k = b.dataset.k;
@@ -385,7 +385,7 @@
           p.classList.add("swap");
           paneOnly();
         }
-        b.onclick = fn_ev;
+        b.onclick = onclick_2;
       }
       win.querySelectorAll(".lsi").forEach(each_b_2);
       wirePane();
@@ -407,7 +407,7 @@
       function each_r_2(r) {
         let n;
         n = r.parentNode.querySelector("[data-n]");
-        function fn_5() {
+        function oninput_3() {
           let o;
           ensure();
           o = {};
@@ -417,15 +417,15 @@
             n.value = r.value;
           }
         }
-        r.oninput = fn_5;
-        function fn_6() {
+        r.oninput = oninput_3;
+        function onchange_3() {
           P.commit();
         }
-        r.onchange = fn_6;
+        r.onchange = onchange_3;
       }
       p.querySelectorAll("input[data-r]").forEach(each_r_2);
       function each_n(n) {
-        function fn_7() {
+        function onchange_4() {
           let o, r;
           ensure();
           o = {};
@@ -436,11 +436,11 @@
             r.value = n.value;
           }
         }
-        n.onchange = fn_7;
+        n.onchange = onchange_4;
       }
       p.querySelectorAll("input[data-n]").forEach(each_n);
       function each_c(c) {
-        function fn_8() {
+        function oninput_4() {
           let o, lb;
           ensure();
           o = {};
@@ -451,11 +451,11 @@
             lb.textContent = ((window.PallyColor ? PallyColor.val(c) : c.value)).toUpperCase();
           }
         }
-        c.oninput = fn_8;
-        function fn_9() {
+        c.oninput = oninput_4;
+        function onchange_5() {
           P.commit();
         }
-        c.onchange = fn_9;
+        c.onchange = onchange_5;
       }
       p.querySelectorAll("input[data-c]").forEach(each_c);
       function polar(a, d) {
@@ -468,7 +468,7 @@
       dr = p.querySelector("[data-dist]");
       dn = p.querySelector("[data-distn]");
       if (dial) {
-        function fn_10() {
+        function fn_3() {
           return +dr.value;
         }
         function fn_a(a) {
@@ -478,9 +478,9 @@
           ensure();
           polar(a, getD());
         }
-        var getD = fn_10;
+        var getD = fn_3;
         var setA = fn_a;
-        function fn_ev_2(ev) {
+        function onpointerdown_2(ev) {
           let mv;
           dial.setPointerCapture(ev.pointerId);
           function fn_e(e) {
@@ -491,35 +491,35 @@
           mv = fn_e;
           mv(ev);
           dial.onpointermove = mv;
-          function fn_11() {
+          function onpointerup_2() {
             dial.onpointermove = null;
             P.commit();
           }
-          dial.onpointerup = fn_11;
+          dial.onpointerup = onpointerup_2;
         }
-        dial.onpointerdown = fn_ev_2;
-        function fn_12() {
+        dial.onpointerdown = onpointerdown_2;
+        function onchange_6() {
           setA(((+an.value) || 0));
           P.commit();
         }
-        an.onchange = fn_12;
-        function fn_13() {
+        an.onchange = onchange_6;
+        function oninput_5() {
           dn.value = dr.value;
           ensure();
           polar((+an.value), (+dr.value));
         }
-        dr.oninput = fn_13;
-        function fn_14() {
+        dr.oninput = oninput_5;
+        function onchange_7() {
           P.commit();
         }
-        dr.onchange = fn_14;
-        function fn_15() {
+        dr.onchange = onchange_7;
+        function onchange_8() {
           dr.value = dn.value;
           ensure();
           polar((+an.value), (+dn.value));
           P.commit();
         }
-        dn.onchange = fn_15;
+        dn.onchange = onchange_8;
       }
     }
     function on_pointerdown(e) {
@@ -565,7 +565,7 @@
     function open_fn_p(p) {
       let base;
       function each_b_3(b) {
-        function fn_16() {
+        function onclick_3() {
           let t;
           t = b.dataset.t;
           l = sels();
@@ -582,7 +582,7 @@
           redraw();
           P.commit();
         }
-        b.onclick = fn_16;
+        b.onclick = onclick_3;
       }
       p.querySelectorAll("[data-t]").forEach(each_b_3);
       base = null;
@@ -610,15 +610,15 @@
         P.commit();
       }
       bindRanges(p, bind_ranges_fn_k, bind_ranges_fn);
-      function fn_ev_3(ev) {
+      function onchange_9(ev) {
         apply({rot: ((+ev.target.value) || 0)});
       }
-      p.querySelector("#trot").onchange = fn_ev_3;
-      function fn_17() {
+      p.querySelector("#trot").onchange = onchange_9;
+      function onclick_4() {
         apply({rot: 0, flipX: false, flipY: false});
         X.closePop();
       }
-      p.querySelector("#treset").onclick = fn_17;
+      p.querySelector("#treset").onclick = onclick_4;
     }
     X.open(a, (((("<h5>Transform</h5><div class=\"pro-row\"><button data-t=\"r-90\">Rotate -90</button><button data-t=\"r90\">Rotate 90</button><button data-t=\"r180\">Rotate 180</button></div><div class=\"pro-row\"><button data-t=\"fx\">Flip left to right</button><button data-t=\"fy\">Flip top to bottom</button></div>" + range("Scale", "sc", 100, 10, 300, 1, "%")) + "<label>Rotation<input type=\"number\" id=\"trot\" value=\"") + Math.round((l[0].rot || 0))) + "\"></label><button class=\"pro-go\" id=\"treset\">Reset rotation and flips</button>"), open_fn_p);
   }
@@ -718,27 +718,27 @@
     }
     function open_fn_p_2(p) {
       function each_b_5(b) {
-        function fn_18() {
+        function onclick_5() {
           moveZ(b.dataset.z);
         }
-        b.onclick = fn_18;
+        b.onclick = onclick_5;
       }
       p.querySelectorAll("[data-z]").forEach(each_b_5);
       function each_b_6(b) {
-        function fn_19() {
+        function onclick_6() {
           pageAlign(b.dataset.a);
         }
-        b.onclick = fn_19;
+        b.onclick = onclick_6;
       }
       p.querySelectorAll("[data-a]").forEach(each_b_6);
       function each_b_7(b) {
-        function fn_20() {
+        function onclick_7() {
           distribute(b.dataset.d);
         }
-        b.onclick = fn_20;
+        b.onclick = onclick_7;
       }
       p.querySelectorAll("[data-d]").forEach(each_b_7);
-      function fn_21() {
+      function onclick_8() {
         let l, g;
         l = sels();
         if (l.length < 2) {
@@ -754,8 +754,8 @@
         P.commit();
         X.closePop();
       }
-      p.querySelector("[data-g=\"1\"]").onclick = fn_21;
-      function fn_22() {
+      p.querySelector("[data-g=\"1\"]").onclick = onclick_8;
+      function onclick_9() {
         function each_e_6(e) {
           delete e.g;
         }
@@ -764,8 +764,8 @@
         P.commit();
         X.closePop();
       }
-      p.querySelector("[data-g=\"0\"]").onclick = fn_22;
-      function fn_23() {
+      p.querySelector("[data-g=\"0\"]").onclick = onclick_9;
+      function onclick_10() {
         let l, to;
         function all_e(e) {
           return e.locked;
@@ -780,7 +780,7 @@
         P.commit();
         X.closePop();
       }
-      p.querySelector("[data-k=\"1\"]").onclick = fn_23;
+      p.querySelector("[data-k=\"1\"]").onclick = onclick_10;
     }
     X.open(a, "<h5>Arrange</h5><div class=\"pro-row\"><button data-z=\"front\">To front</button><button data-z=\"up\">Forward</button></div><div class=\"pro-row\"><button data-z=\"down\">Backward</button><button data-z=\"back\">To back</button></div><h5 style=\"margin-top:12px\">Align to the page</h5><div class=\"pro-row\"><button data-a=\"l\">Left</button><button data-a=\"c\">Center</button><button data-a=\"r\">Right</button></div><div class=\"pro-row\"><button data-a=\"t\">Top</button><button data-a=\"m\">Middle</button><button data-a=\"b\">Bottom</button></div><h5 style=\"margin-top:12px\">Space evenly</h5><div class=\"pro-row\"><button data-d=\"x\">Across</button><button data-d=\"y\">Down</button></div><div class=\"pro-row\"><button data-g=\"1\">Group</button><button data-g=\"0\">Ungroup</button><button data-k=\"1\">Lock</button></div>", open_fn_p_2);
   }
@@ -873,7 +873,7 @@
     function open_fn_p_3(p) {
       let o;
       o = {mode: "row", count: 5, gap: 20, cols: 3, radius: 240, turn: true};
-      function fn_ev_4(ev) {
+      function onclick_11(ev) {
         let b;
         b = ev.target.closest("button");
         if (!b) {
@@ -885,26 +885,26 @@
         p.querySelectorAll("[data-k=m] button").forEach(each_x_3);
         o.mode = b.dataset.v;
       }
-      p.querySelector("[data-k=m]").onclick = fn_ev_4;
+      p.querySelector("[data-k=m]").onclick = onclick_11;
       function bind_ranges_fn_k_2(k, v) {
         o[k] = v;
       }
       bindRanges(p, bind_ranges_fn_k_2);
-      function fn_ev_5(ev) {
+      function onchange_10(ev) {
         o.turn = ev.target.checked;
       }
-      p.querySelector("#rturn").onchange = fn_ev_5;
-      function fn_24() {
+      p.querySelector("#rturn").onchange = onchange_10;
+      function onclick_12() {
         repeat(o);
         X.closePop();
       }
-      p.querySelector("#rgo").onclick = fn_24;
+      p.querySelector("#rgo").onclick = onclick_12;
       function each_b_8(b) {
-        function fn_25() {
+        function onclick_13() {
           mirror(b.dataset.mi);
           X.closePop();
         }
-        b.onclick = fn_25;
+        b.onclick = onclick_13;
       }
       p.querySelectorAll("[data-mi]").forEach(each_b_8);
     }
@@ -923,7 +923,7 @@
     }
     function open_fn_p_4(p) {
       function each_b_9(b) {
-        function fn_26() {
+        function onclick_14() {
           function each_e_10(e) {
             let m;
             m = Math.min(e.w, e.h);
@@ -933,7 +933,7 @@
           redraw();
           P.commit();
         }
-        b.onclick = fn_26;
+        b.onclick = onclick_14;
       }
       p.querySelectorAll("[data-m]").forEach(each_b_9);
       function bind_ranges_fn_k_3(k, v) {
@@ -947,7 +947,7 @@
         P.commit();
       }
       bindRanges(p, bind_ranges_fn_k_3, bind_ranges_fn_2);
-      function fn_27() {
+      function onclick_15() {
         function each_e_12(e) {
           let m;
           m = Math.min(e.w, e.h);
@@ -959,7 +959,7 @@
         redraw();
         P.commit();
       }
-      p.querySelector("[data-sq]").onclick = fn_27;
+      p.querySelector("[data-sq]").onclick = onclick_15;
     }
     X.open(a, (("<h5>Mask</h5><div class=\"af-bool\"><button data-m=\"circle\">Circle</button><button data-m=\"pill\">Pill</button><button data-m=\"round\">Rounded</button><button data-m=\"square\">Square</button></div>" + range("Corners", "rad", Math.round((l[0].radius || 0)), 0, 300)) + "<div class=\"pro-row\"><button data-sq=\"1\">Make it square</button></div>"), open_fn_p_4);
   }
@@ -996,7 +996,7 @@
     ind.style.height = on.offsetHeight + "px";
     ind.style.transform = ((("translate(" + ((on.offsetLeft - 8))) + "px,") + on.offsetTop) + "px)";
   }
-  function fn_rail(rail) {
+  function pally_rail(rail) {
     let by;
     rail.appendChild(el("i", "rail-ind"));
     setTimeout(moveRailInd, 30);
@@ -1056,7 +1056,7 @@
     }
     ORDER.forEach(each_g);
   }
-  window.PallyRail = fn_rail;
+  window.PallyRail = pally_rail;
   window.PallyTools = {set: set, mark: mark, distribute: distribute, pageAlign: pageAlign};
   function later_3() {
     if (P.render) {

@@ -64,24 +64,24 @@ def fn_root_xtlh(root):
             return yamlPromise
         def fn_resolve(resolve, reject):
             if not hasDOM:
-                return reject(new Error("Mainkey: YAML .kb files need js-yaml (set globalThis.jsyaml) outside the browser!"))
+                return reject(Error("Mainkey: YAML .kb files need js-yaml (set globalThis.jsyaml) outside the browser!"))
             s = document.createElement("script")
             s.src = YAML_CDN
-            def fn_2():
-                resolve(root.jsyaml) if root.jsyaml else reject(new Error("Mainkey: js-yaml loaded but jsyaml is missing!"))
-            s.onload = fn_2
-            def fn_3():
+            def onload_2():
+                resolve(root.jsyaml) if root.jsyaml else reject(Error("Mainkey: js-yaml loaded but jsyaml is missing!"))
+            s.onload = onload_2
+            def onerror_2():
                 yamlPromise = None
-                reject(new Error("Mainkey: could not load js-yaml to read this YAML .kb file! Add js-yaml to the page, or export the file as JSON!"))
-            s.onerror = fn_3
+                reject(Error("Mainkey: could not load js-yaml to read this YAML .kb file! Add js-yaml to the page, or export the file as JSON!"))
+            s.onerror = onerror_2
             document.head.appendChild(s)
-        yamlPromise = new Promise(fn_resolve)
+        yamlPromise = Promise(fn_resolve)
         return yamlPromise
     # ---------- parsing & normalizing ----------
     def parseKB(text):
         t = String(text).replace(regex(r"^\uFEFF", ""), "").trim()
         if not t:
-            return Promise.reject(new Error("Mainkey: the .kb file is empty!"))
+            return Promise.reject(Error("Mainkey: the .kb file is empty!"))
         if t.charAt(0) == "{":
             try:
                 return Promise.resolve(JSON.parse(t))
@@ -93,9 +93,9 @@ def fn_root_xtlh(root):
         return loadYaml().then(then_y)
     def normalize(doc):
         if not doc or typeof(doc) != "object":
-            raise new Error("Mainkey: this is not a Mainkey database!")
+            raise Error("Mainkey: this is not a Mainkey database!")
         if not Array.isArray(doc.fields) or not Array.isArray(doc.records):
-            raise new Error("Mainkey: a .kb file needs \"fields\" and \"records\" lists!")
+            raise Error("Mainkey: a .kb file needs \"fields\" and \"records\" lists!")
         seen = {}
         fields = []
         def each_f(f):
@@ -108,7 +108,7 @@ def fn_root_xtlh(root):
             fields.push({"id": id, "name": String(id if isBlank(f.name) else f.name), "type": f.type if FIELD_TYPES.indexOf(f.type) >= 0 else "text"})
         doc.fields.forEach(each_f)
         if fields.length == 0:
-            raise new Error("Mainkey: the database has no fields!")
+            raise Error("Mainkey: the database has no fields!")
         ids = {}
         records = []
         def each_r(r):
@@ -132,25 +132,25 @@ def fn_root_xtlh(root):
             return Promise.resolve({"doc": source, "text": JSON.stringify(source)})
         src = String(source or "")
         if not src:
-            return Promise.reject(new Error("Mainkey: no database source given!"))
+            return Promise.reject(Error("Mainkey: no database source given!"))
         if src.charAt(0) == "#":
             # Inline data: <script type="application/json" id="my-db">…</script>
             var el = document.querySelector(src) if hasDOM else None
             if not el:
-                return Promise.reject(new Error("Mainkey: no element matches " + src + "!"))
+                return Promise.reject(Error("Mainkey: no element matches " + src + "!"))
             var inline = el.textContent or ""
             def then_doc(doc):
                 return {"doc": doc, "text": inline}
             return parseKB(inline).then(then_doc)
         if typeof(fetch) != "function":
-            return Promise.reject(new Error("Mainkey: fetch() is not available here!"))
+            return Promise.reject(Error("Mainkey: fetch() is not available here!"))
         def then_res(res):
             if not res.ok:
-                raise new Error("Mainkey: could not load " + src + " (HTTP " + res.status + ")!")
+                raise Error("Mainkey: could not load " + src + " (HTTP " + res.status + ")!")
             return res.text()
         def then_2():
             local_ = hasDOM and root.location and root.location.protocol == "file:"
-            raise new Error("Mainkey: could not load " + src + "!" + (" Pages opened straight from your disk cannot fetch files, so serve the folder from a website (or use the one-file HTML export)!" if local_ else ""))
+            raise Error("Mainkey: could not load " + src + "!" + (" Pages opened straight from your disk cannot fetch files, so serve the folder from a website (or use the one-file HTML export)!" if local_ else ""))
         def then_text(text):
             def then_doc_2(doc):
                 return {"doc": doc, "text": text}
@@ -165,13 +165,14 @@ def fn_root_xtlh(root):
         src = String(source)
         if src.charAt(0) != "#" and hasDOM:
             try:
-                src = new URL(src, document.baseURI).href
+                src = URL(src, document.baseURI).href
             except Exception as e:
                 pass
         elif hasDOM and root.location:
             src = root.location.pathname + src
         return STORE_PREFIX + src
     # ---------- the Database ----------
+    @function
     def Database(state, meta):
         this._fields = state.fields
         this._records = state.records
@@ -577,6 +578,7 @@ def fn_root_xtlh(root):
         if v == undefined or v is null:
             return dflt
         return not regex(r"^(false|0|no|off)$", "i").test(String(v).trim())
+    @function
     def Widget(el, db, opts):
         this.el = el
         this.db = db
@@ -593,7 +595,8 @@ def fn_root_xtlh(root):
             self.render()
         this._unsub = db.subscribe(subscribe_fn)
         this.render()
-    def fn_4():
+    @function
+    def _build_2():
         o = this.opts
         el = this.el
         el.classList.add("mk-live")
@@ -602,38 +605,39 @@ def fn_root_xtlh(root):
         if o.height:
             el.style.setProperty("--mk-height", o.height + "px" if regex(r"^\d+$", "").test(String(o.height)) else o.height)
         el.innerHTML = ("<h2 class=\"mk-title\">" + escapeHtml(o.title) + "</h2>" if o.title else "") + "<div class=\"mk-bar\">" + ("<input class=\"mk-search\" type=\"search\" placeholder=\"Search records!\" aria-label=\"Search records\">" if o.search else "") + "<span class=\"mk-count\" aria-live=\"polite\"></span>" + "<span class=\"mk-seg\" role=\"group\" aria-label=\"View\">" + "<button type=\"button\" class=\"mk-btn\" data-act=\"view\" data-view=\"table\">Table</button>" + "<button type=\"button\" class=\"mk-btn\" data-act=\"view\" data-view=\"cards\">Cards</button>" + "</span>" + ("<button type=\"button\" class=\"mk-btn mk-primary\" data-act=\"add\">+ Add</button>" if o.editable else "") + ("<span class=\"mk-menu-wrap\"><button type=\"button\" class=\"mk-btn\" data-act=\"menu\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"More\">⋯</button>" + "<div class=\"mk-menu\" hidden>" + ("<button type=\"button\" data-act=\"dl-kb\">Download .kb</button><button type=\"button\" data-act=\"dl-csv\">Download .csv</button>" if o.downloads else "") + ("<button type=\"button\" data-act=\"revert\">Undo all my changes</button>" if o.editable else "") + "</div></span>" if o.downloads or o.editable else "") + "</div>" + "<div class=\"mk-body\"></div>" + "<div class=\"mk-stats\"></div>" + "<div class=\"mk-modal\" hidden></div>"
-        def fn_sel(sel):
+        def __2(sel):
             return el.querySelector(sel)
-        this.$ = fn_sel
+        this.$ = __2
         self = this
-        def fn_e(e):
+        def _on_click(e):
             self._click(e)
-        this._onClick = fn_e
-        def fn_e_2(e):
+        this._onClick = _on_click
+        def _on_input(e):
             if e.target.classList.contains("mk-search"):
                 self.search = e.target.value
                 self.render()
-        this._onInput = fn_e_2
-        def fn_e_3(e):
+        this._onInput = _on_input
+        def _on_key(e):
             if e.key == "Escape":
                 self._closeMenu()
                 if self.editing is not null:
                     self._closeForm()
-        this._onKey = fn_e_3
-        def fn_e_4(e):
+        this._onKey = _on_key
+        def _on_doc_click(e):
             if not el.contains(e.target):
                 self._closeMenu()
-        this._onDocClick = fn_e_4
-        def fn_e_5(e):
+        this._onDocClick = _on_doc_click
+        def _on_submit(e):
             e.preventDefault()
             self._saveForm()
-        this._onSubmit = fn_e_5
+        this._onSubmit = _on_submit
         el.addEventListener("click", this._onClick)
         el.addEventListener("input", this._onInput)
         el.addEventListener("keydown", this._onKey)
         el.addEventListener("submit", this._onSubmit)
         document.addEventListener("click", this._onDocClick)
-    def fn_5():
+    @function
+    def render_2():
         db = this.db
         rows = db.query({"search": this.search, "sort": this.sort, "dir": this.dir})
         fields = db.fields
@@ -651,7 +655,7 @@ def fn_root_xtlh(root):
         this._stats(rows, fields)
         if this.editing is not null and this.editing != "" and this.editing != "__revert__" and not db.get(this.editing):
             this._closeForm()
-    def fn_rec(rec, f):
+    def _cell_2(rec, f):
         v = rec[f.id]
         if isBlank(v):
             return ""
@@ -660,12 +664,14 @@ def fn_root_xtlh(root):
         if typeof(v) == "object":
             return escapeHtml(JSON.stringify(v))
         return escapeHtml(v)
-    def fn_id(id):
+    @function
+    def _actions_2(id):
         if not this.opts.editable:
             return ""
         i = escapeHtml(id)
         return "<span class=\"mk-acts\">" + "<button type=\"button\" class=\"mk-icon\" data-act=\"edit\" data-id=\"" + i + "\" title=\"Edit\" aria-label=\"Edit\">✏️</button>" + "<button type=\"button\" class=\"mk-icon\" data-act=\"dup\" data-id=\"" + i + "\" title=\"Duplicate\" aria-label=\"Duplicate\">📋</button>" + "<button type=\"button\" class=\"mk-icon\" data-act=\"del\" data-id=\"" + i + "\" title=\"Delete\" aria-label=\"Delete\">🗑️</button>" + "</span>"
-    def fn_rows(rows, fields):
+    @function
+    def _table_2(rows, fields):
         self = this
         def map_f(f):
             arrow = (" ▲" if self.dir == "asc" else " ▼") if self.sort == f.id else ""
@@ -678,7 +684,8 @@ def fn_root_xtlh(root):
             return "<tr>" + fields.map(map_f_2).join("") + ("<td class=\"mk-acts\">" + self._actions(r.id) + "</td>" if self.opts.editable else "") + "</tr>"
         body = rows.map(map_r).join("")
         return "<table class=\"mk-table\"><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>"
-    def fn_rows_2(rows, fields):
+    @function
+    def _cards_2(rows, fields):
         self = this
         def keep_f(f):
             return f.id == "title"
@@ -695,7 +702,8 @@ def fn_root_xtlh(root):
                 return "<div class=\"mk-card-row\"><strong>" + escapeHtml(f.name) + ":</strong> " + self._cell(r, f) + "</div>"
             return "<div class=\"mk-card\">" + "<div class=\"mk-card-title\">" + (self._cell(r, titleField) or "Untitled") + "</div>" + rest.map(map_f_3).join("") + self._actions(r.id) + "</div>"
         return "<div class=\"mk-cards\">" + rows.map(map_r_2).join("") + "</div>"
-    def fn_rows_3(rows, fields):
+    @function
+    def _stats_2(rows, fields):
         bar = this.$(".mk-stats")
         db = this.db
         if rows.length == 0:
@@ -721,7 +729,8 @@ def fn_root_xtlh(root):
             if top != undefined:
                 parts.push("top " + tag.name.toLowerCase() + ": " + top + " (" + c[top] + ")")
         bar.textContent = parts.join("  •  ")
-    def fn_e_6(e):
+    @function
+    def _click_2(e):
         t = e.target.closest("[data-act]")
         if not t or not this.el.contains(t):
             return
@@ -786,16 +795,19 @@ def fn_root_xtlh(root):
             case "ask-del":
                 this._openConfirm(this.editing)
                 break
-    def fn_btn(btn):
+    @function
+    def _toggle_menu(btn):
         m = this.$(".mk-menu")
         m.hidden = not m.hidden
         btn.setAttribute("aria-expanded", String(not m.hidden))
-    def fn_6():
+    @function
+    def _close_menu():
         m = this.$(".mk-menu")
         if m and not m.hidden:
             m.hidden = True
             this.$("[data-act=\"menu\"]").setAttribute("aria-expanded", "false")
-    def fn_html(html):
+    @function
+    def _modal_2(html):
         m = this.$(".mk-modal")
         m.innerHTML = "<div class=\"mk-dialog\" role=\"dialog\" aria-modal=\"true\">" + html + "</div>"
         m.hidden = False
@@ -803,7 +815,8 @@ def fn_root_xtlh(root):
         first = m.querySelector("input, button.mk-primary, button")
         if first:
             first.focus()
-    def fn_id_2(id):
+    @function
+    def _open_form(id):
         rec = None if id == "" else this.db.get(id)
         if id != "" and not rec:
             return
@@ -815,7 +828,8 @@ def fn_root_xtlh(root):
             return "<label class=\"mk-label\">" + escapeHtml(f.name) + "<input class=\"mk-input\" name=\"f" + i + "\" type=\"" + ("number" if f.type == "number" else "text") + "\"" + (" step=\"any\"" if f.type == "number" else "") + " value=\"" + escapeHtml(v) + "\"></label>"
         inputs = this.db.fields.map(map_f_4).join("")
         this._modal("<form><h3>" + ("Edit record" if rec else "Add record") + "</h3>" + "<div style=\"display:flex;flex-direction:column;gap:8px;margin:10px 0\">" + inputs + "</div>" + "<div class=\"mk-dialog-acts\">" + ("<button type=\"button\" class=\"mk-btn mk-danger\" data-act=\"ask-del\">Delete</button>" if rec else "") + "<button type=\"button\" class=\"mk-btn\" data-act=\"cancel\">Cancel</button>" + "<button type=\"submit\" class=\"mk-btn mk-primary\">Save</button>" + "</div></form>")
-    def fn_7():
+    @function
+    def _save_form():
         form = this.$(".mk-modal form")
         if not form:
             return
@@ -831,7 +845,8 @@ def fn_root_xtlh(root):
             this.db.insert(data)
         else:
             this.db.update(id, data)
-    def fn_id_3(id):
+    @function
+    def _open_confirm(id):
         rec = this.db.get(id)
         if not rec:
             return
@@ -839,17 +854,20 @@ def fn_root_xtlh(root):
         fields = this.db.fields
         name = rec.title if not isBlank(rec.title) else rec[fields[0].id]
         this._modal("<h3>Delete this record?</h3>" + "<div class=\"mk-confirm\">" + ("This record" if isBlank(name) else "“" + escapeHtml(name) + "”") + " will be removed!</div>" + "<div class=\"mk-dialog-acts\">" + "<button type=\"button\" class=\"mk-btn\" data-act=\"cancel\">Keep it</button>" + "<button type=\"button\" class=\"mk-btn mk-primary\" data-act=\"confirm-del\">Delete</button>" + "</div>")
-    def fn_8():
+    @function
+    def _open_revert():
         this.editing = "__revert__"
         this._modal("<h3>Undo all your changes?</h3>" + "<div class=\"mk-confirm\">This brings back the original published database!</div>" + "<div class=\"mk-dialog-acts\">" + "<button type=\"button\" class=\"mk-btn\" data-act=\"cancel\">Keep my changes</button>" + "<button type=\"button\" class=\"mk-btn mk-primary\" data-act=\"confirm-revert\">Undo changes</button>" + "</div>")
-    def fn_9():
+    @function
+    def _close_form():
         m = this.$(".mk-modal")
         m.hidden = True
         m.innerHTML = ""
         this.editing = None
         if this._lastFocus and this._lastFocus.focus and document.contains(this._lastFocus):
             this._lastFocus.focus()
-    def fn_10():
+    @function
+    def destroy_2():
         this._unsub()
         this.el.removeEventListener("click", this._onClick)
         this.el.removeEventListener("input", this._onInput)
@@ -859,7 +877,7 @@ def fn_root_xtlh(root):
         this.el.classList.remove("mk-live")
         this.el.innerHTML = ""
         del this.el.mainkey
-    Widget.prototype = {"_build": fn_4, "render": fn_5, "_cell": fn_rec, "_actions": fn_id, "_table": fn_rows, "_cards": fn_rows_2, "_stats": fn_rows_3, "_click": fn_e_6, "_toggleMenu": fn_btn, "_closeMenu": fn_6, "_modal": fn_html, "_openForm": fn_id_2, "_saveForm": fn_7, "_openConfirm": fn_id_3, "_openRevert": fn_8, "_closeForm": fn_9, "destroy": fn_10}
+    Widget.prototype = {"_build": _build_2, "render": render_2, "_cell": _cell_2, "_actions": _actions_2, "_table": _table_2, "_cards": _cards_2, "_stats": _stats_2, "_click": _click_2, "_toggleMenu": _toggle_menu, "_closeMenu": _close_menu, "_modal": _modal_2, "_openForm": _open_form, "_saveForm": _save_form, "_openConfirm": _open_confirm, "_openRevert": _open_revert, "_closeForm": _close_form, "destroy": destroy_2}
     def cssEscape(s):
         return root.CSS.escape(s) if root.CSS and root.CSS.escape else String(s).replace(regex(r'["\\]', "g"), "\\$&")
     def widgetOptions(el, opts):
@@ -869,16 +887,16 @@ def fn_root_xtlh(root):
     # mount(target, source | db, options) → Promise<Widget>!
     def mount(target, source, opts):
         if not hasDOM:
-            return Promise.reject(new Error("Mainkey: mount() needs a browser!"))
+            return Promise.reject(Error("Mainkey: mount() needs a browser!"))
         el = document.querySelector(target) if typeof(target) == "string" else target
         if not el:
-            return Promise.reject(new Error("Mainkey: no element matches " + target + "!"))
+            return Promise.reject(Error("Mainkey: no element matches " + target + "!"))
         if el.mainkey and el.mainkey.widget:
             return Promise.resolve(el.mainkey.widget)
         injectCSS()
         o = widgetOptions(el, opts)
         src = source if source != undefined and source is not null else el.getAttribute("data-mainkey")
-        dbp = Promise.resolve(src) if src instanceof Database else load(src, {"key": o.key, "persist": o.persist, "onChange": o.onChange, "host": o.host or undefined})
+        dbp = Promise.resolve(src) if isinstance(src, Database) else load(src, {"key": o.key, "persist": o.persist, "onChange": o.onChange, "host": o.host or undefined})
         pending = {"widget": None}
         el.mainkey = pending
         el.classList.add("mk-live")
@@ -922,11 +940,11 @@ def fn_root_xtlh(root):
     # the host tab comes back it merges in everything that changed while it was away.
     MK_BROKERS = ["wss://mqtt.eclipseprojects.io:443/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"]
     # ---------- Tiny MQTT 3.1.1 over WebSocket (a port of Phosphor's mqtt.js!) ----------
-    mkEnc = new TextEncoder() if typeof(TextEncoder) != "undefined" else None
-    mkDec = new TextDecoder() if typeof(TextDecoder) != "undefined" else None
+    mkEnc = TextEncoder() if typeof(TextEncoder) != "undefined" else None
+    mkDec = TextDecoder() if typeof(TextDecoder) != "undefined" else None
     def mStr(s):
         b = mkEnc.encode(s)
-        o = new Uint8Array(2 + b.length)
+        o = Uint8Array(2 + b.length)
         o[0] = b.length >> 8
         o[1] = b.length & 255
         o.set(b, 2)
@@ -934,19 +952,19 @@ def fn_root_xtlh(root):
     def mLen(n):
         o = []
         do:
-            let b = n % 128
+            b = n % 128
             n = Math.floor(n / 128)
             if n > 0:
                 b |= 128
             o.push(b)
         while n > 0
-        return new Uint8Array(o)
+        return Uint8Array(o)
     def cat(parts):
         n = 0
         def each_p(p):
             n += p.length
         parts.forEach(each_p)
-        o = new Uint8Array(n)
+        o = Uint8Array(n)
         i = 0
         def each_p_2(p):
             o.set(p, i)
@@ -954,39 +972,41 @@ def fn_root_xtlh(root):
         parts.forEach(each_p_2)
         return o
     def pkt(head, body):
-        return cat([new Uint8Array([head]), mLen(body.length), body])
+        return cat([Uint8Array([head]), mLen(body.length), body])
+    @function
     def MkMqtt(url, clientId, will):
         this.url = url
         this.clientId = clientId
         this.will = will
-        this.buf = new Uint8Array(0)
+        this.buf = Uint8Array(0)
         this.pid = 1
         this.connected = False
-    def fn_11():
+    @function
+    def connect_2():
         self = this
-        this.ws = new WebSocket(this.url, "mqtt")
+        this.ws = WebSocket(this.url, "mqtt")
         this.ws.binaryType = "arraybuffer"
-        def fn_12():
+        def onopen_2():
             flags = 0x02
             if self.will:
                 flags |= 0x04 | (0x20 if self.will.retain else 0)
-            parts = [new Uint8Array([0, 4, 77, 81, 84, 84, 4, flags, 0, 60]), mStr(self.clientId)]
+            parts = [Uint8Array([0, 4, 77, 81, 84, 84, 4, flags, 0, 60]), mStr(self.clientId)]
             if self.will:
                 parts.push(mStr(self.will.topic))
                 parts.push(mStr(self.will.message))
             self.ws.send(pkt(0x10, cat(parts)))
-        this.ws.onopen = fn_12
-        def fn_e_7(e):
-            chunk = new Uint8Array(e.data)
-            j = new Uint8Array(self.buf.length + chunk.length)
+        this.ws.onopen = onopen_2
+        def onmessage_2(e):
+            chunk = Uint8Array(e.data)
+            j = Uint8Array(self.buf.length + chunk.length)
             j.set(self.buf, 0)
             j.set(chunk, self.buf.length)
             o = 0
             while o + 2 <= j.length:
-                let mult = 1
-                let len = 0
-                let i = 1
-                let b = 0
+                mult = 1
+                len = 0
+                i = 1
+                b = 0
                 do:
                     if o + i >= j.length:
                         len = -1
@@ -1001,27 +1021,28 @@ def fn_root_xtlh(root):
                 self.handle(j[o], j.slice(o + i, o + i + len))
                 o += i + len
             self.buf = j.slice(o)
-        this.ws.onmessage = fn_e_7
-        def fn_13():
+        this.ws.onmessage = onmessage_2
+        def onclose_2():
             self.connected = False
             clearInterval(self.ping)
             if self.onclose:
                 self.onclose()
-        this.ws.onclose = fn_13
-        def fn_14():
+        this.ws.onclose = onclose_2
+        def onerror_3():
             if self.onerror:
                 self.onerror()
-        this.ws.onerror = fn_14
-    MkMqtt.prototype.connect = fn_11
-    def fn_head(head, body):
+        this.ws.onerror = onerror_3
+    MkMqtt.prototype.connect = connect_2
+    @function
+    def handle_2(head, body):
         type = head >> 4
         if type == 2:
             if body[1] == 0:
                 this.connected = True
-                const self = this
+                self = this
                 def every_2():
                     try:
-                        self.ws.send(new Uint8Array([0xc0, 0]))
+                        self.ws.send(Uint8Array([0xc0, 0]))
                     except Exception as e:
                         pass
                 this.ping = setInterval(every_2, 25000)
@@ -1030,46 +1051,51 @@ def fn_root_xtlh(root):
             elif this.onerror:
                 this.onerror()
         elif type == 3:
-            const qos = head >> 1 & 3
-            const tl = body[0] << 8 | body[1]
-            const topic = mkDec.decode(body.slice(2, 2 + tl))
-            const payload = mkDec.decode(body.slice(2 + tl + (2 if qos else 0)))
+            qos = head >> 1 & 3
+            tl = body[0] << 8 | body[1]
+            topic = mkDec.decode(body.slice(2, 2 + tl))
+            payload = mkDec.decode(body.slice(2 + tl + (2 if qos else 0)))
             if this.onmessage:
                 this.onmessage(topic, payload, not not head & 1)
             # (the last flag: a copy the relay kept)
-    MkMqtt.prototype.handle = fn_head
-    def fn_topics(topics):
+    MkMqtt.prototype.handle = handle_2
+    @function
+    def subscribe_2(topics):
         id = (this.pid++) % 60000 + 1
-        parts = [new Uint8Array([id >> 8, id & 255])]
+        parts = [Uint8Array([id >> 8, id & 255])]
         def each_t(t):
             parts.push(mStr(t))
-            parts.push(new Uint8Array([0]))
+            parts.push(Uint8Array([0]))
         topics.forEach(each_t)
         this.ws.send(pkt(0x82, cat(parts)))
-    MkMqtt.prototype.subscribe = fn_topics
-    def fn_topics_2(topics):
+    MkMqtt.prototype.subscribe = subscribe_2
+    @function
+    def unsubscribe_2(topics):
         id = (this.pid++) % 60000 + 1
-        parts = [new Uint8Array([id >> 8, id & 255])]
+        parts = [Uint8Array([id >> 8, id & 255])]
         def each_t_2(t):
             parts.push(mStr(t))
         topics.forEach(each_t_2)
         this.ws.send(pkt(0xa2, cat(parts)))
-    MkMqtt.prototype.unsubscribe = fn_topics_2
-    def fn_topic(topic, payload, retain):
+    MkMqtt.prototype.unsubscribe = unsubscribe_2
+    @function
+    def publish_2(topic, payload, retain):
         this.ws.send(pkt(0x30 | (1 if retain else 0), cat([mStr(topic), mkEnc.encode(payload)])))
-    MkMqtt.prototype.publish = fn_topic
-    def fn_15():
+    MkMqtt.prototype.publish = publish_2
+    @function
+    def close_2():
         clearInterval(this.ping)
         try:
-            this.ws.send(new Uint8Array([0xe0, 0]))
+            this.ws.send(Uint8Array([0xe0, 0]))
         except Exception as e:
             pass
         try:
             this.ws.close()
         except Exception as e:
             pass
-    MkMqtt.prototype.close = fn_15
+    MkMqtt.prototype.close = close_2
     # A link to every relay at once: messages go out on all live ones, and each copy is only used once!
+    @function
     def MkRelay():
         this.links = []
         this.subs = {}
@@ -1077,7 +1103,8 @@ def fn_root_xtlh(root):
         this.want = False
         this.seen = {}
         this.seenN = 0
-    def fn_16():
+    @function
+    def start_2():
         if this.want:
             return
         this.want = True
@@ -1088,7 +1115,8 @@ def fn_root_xtlh(root):
         def each_L(L):
             self._open(L)
         this.links.forEach(each_L)
-    def fn_l(L):
+    @function
+    def _open_2(L):
         self = this
         clearTimeout(L.timer)
         if not this.want:
@@ -1108,7 +1136,7 @@ def fn_root_xtlh(root):
                 except Exception as e:
                     pass
         giveUp = setTimeout(later_2, 9000)
-        def fn_17():
+        def onopen_3():
             clearTimeout(giveUp)
             L.live = True
             L.tries = 0
@@ -1119,8 +1147,8 @@ def fn_root_xtlh(root):
                 if h.open:
                     h.open()
             self.handlers.forEach(each_h)
-        mq.onopen = fn_17
-        def fn_topic_2(topic, payload, retained):
+        mq.onopen = onopen_3
+        def onmessage_3(topic, payload, retained):
             k = topic + "|" + payload.slice(0, 48)
             if self.seen[k]:
                 return
@@ -1132,18 +1160,19 @@ def fn_root_xtlh(root):
                 if h.msg:
                     h.msg(topic, payload, retained)
             self.handlers.forEach(each_h_2)
-        mq.onmessage = fn_topic_2
-        def fn_18():
+        mq.onmessage = onmessage_3
+        def onclose_3():
             clearTimeout(giveUp)
             L.live = False
             if L.mq == mq:
                 L.mq = None
                 self._retry(L)
-        mq.onclose = fn_18
-        def fn_19():
+        mq.onclose = onclose_3
+        def onerror_4():
             pass
-        mq.onerror = fn_19
-    def fn_l_2(L):
+        mq.onerror = onerror_4
+    @function
+    def _retry_2(L):
         if not this.want:
             return
         L.tries += 1
@@ -1151,7 +1180,8 @@ def fn_root_xtlh(root):
         def later_3():
             self._open(L)
         L.timer = setTimeout(later_3, Math.min(30000, 1500 * L.tries))
-    def fn_20():
+    @function
+    def stop_2():
         this.want = False
         def each_L_2(L):
             clearTimeout(L.timer)
@@ -1164,11 +1194,13 @@ def fn_root_xtlh(root):
                 except Exception as e:
                     pass
         this.links.forEach(each_L_2)
-    def fn_21():
+    @function
+    def live_2():
         def keep_L(L):
             return L.live and L.mq and L.mq.connected
         return this.links.filter(keep_L)
-    def fn_topics_3(topics):
+    @function
+    def sub_2(topics):
         self = this
         def each_t_3(t):
             self.subs[t] = 1
@@ -1179,7 +1211,8 @@ def fn_root_xtlh(root):
             except Exception as e:
                 pass
         this.live().forEach(each_L_3)
-    def fn_topic_3(topic, payload, retain):
+    @function
+    def pub_2(topic, payload, retain):
         ok = False
         def each_L_4(L):
             try:
@@ -1189,7 +1222,7 @@ def fn_root_xtlh(root):
                 pass
         this.live().forEach(each_L_4)
         return ok
-    MkRelay.prototype = {"start": fn_16, "_open": fn_l, "_retry": fn_l_2, "stop": fn_20, "live": fn_21, "sub": fn_topics_3, "pub": fn_topic_3}
+    MkRelay.prototype = {"start": start_2, "_open": _open_2, "_retry": _retry_2, "stop": stop_2, "live": live_2, "sub": sub_2, "pub": pub_2}
     def b64uEnc(bytes):
         s = ""
         cfor var i = 0; i < bytes.length; i += 0x8000:
@@ -1197,29 +1230,31 @@ def fn_root_xtlh(root):
         return btoa(s).replace(regex(r"\+", "g"), "-").replace(regex(r"\/", "g"), "_").replace(regex(r"=+$", ""), "")
     def b64uDec(str):
         s = atob(String(str).replace(regex(r"-", "g"), "+").replace(regex(r"_", "g"), "/"))
-        o = new Uint8Array(s.length)
+        o = Uint8Array(s.length)
         cfor var i = 0; i < s.length; i += 1:
             o[i] = s.charCodeAt(i)
         return o
     def mkGz(bytes, inflate):
         if typeof(CompressionStream) == "undefined":
             return Promise.resolve(None)
-        stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip") if inflate else new CompressionStream("gzip"))
+        stream = Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip") if inflate else new CompressionStream("gzip"))
         def then_b(b):
-            return new Uint8Array(b)
-        return new Response(stream).arrayBuffer().then(then_b)
+            return Uint8Array(b)
+        return Response(stream).arrayBuffer().then(then_b)
     # A room is "id.key": the id names the relay topic, the key (never sent anywhere) locks every message!
     def parseRoom(spec):
         m = regex(r"^([A-Za-z0-9_-]{6,40})\.([A-Za-z0-9_-]{20,44})$", "").exec(String(spec or "").trim())
         if not m:
-            raise new Error("Mainkey: that host room is not valid (it looks like abc123.XXXXXXXXXXXXXXXXXXXXXX)!")
+            raise Error("Mainkey: that host room is not valid (it looks like abc123.XXXXXXXXXXXXXXXXXXXXXX)!")
         return {"id": m[1], "rawKey": b64uDec(m[2])}
     def makeRoom():
-        id = b64uEnc(crypto.getRandomValues(new Uint8Array(9)))
-        return id + "." + b64uEnc(crypto.getRandomValues(new Uint8Array(16)))
+        id = b64uEnc(crypto.getRandomValues(Uint8Array(9)))
+        return id + "." + b64uEnc(crypto.getRandomValues(Uint8Array(16)))
+    @function
     def Sealer(room):
         this.keyP = crypto.subtle.importKey("raw", room.rawKey, "AES-GCM", False, ["encrypt", "decrypt"])
-    def fn_obj(obj):
+    @function
+    def seal_2(obj):
         data = mkEnc.encode(JSON.stringify(obj))
         zp = mkGz(data) if data.length > 600 else Promise.resolve(None)
         keyP = this.keyP
@@ -1228,29 +1263,30 @@ def fn_root_xtlh(root):
             if z and z.length < data.length:
                 data = z
                 flag = 1
-            iv = crypto.getRandomValues(new Uint8Array(12))
+            iv = crypto.getRandomValues(Uint8Array(12))
             def then_key(key):
                 return crypto.subtle.encrypt({"name": "AES-GCM", "iv": iv}, key, data)
             def then_ct(ct):
-                return flag + "." + b64uEnc(iv) + "." + b64uEnc(new Uint8Array(ct))
+                return flag + "." + b64uEnc(iv) + "." + b64uEnc(Uint8Array(ct))
             return keyP.then(then_key).then(then_ct)
         return zp.then(then_z)
-    Sealer.prototype.seal = fn_obj
-    def fn_str(str):
+    Sealer.prototype.seal = seal_2
+    @function
+    def open_2(str):
         p = String(str).split(".")
         if p.length != 3:
             return Promise.resolve(None)
         def then_key_2(key):
             return crypto.subtle.decrypt({"name": "AES-GCM", "iv": b64uDec(p[1])}, key, b64uDec(p[2]))
         def then_buf(buf):
-            data = new Uint8Array(buf)
+            data = Uint8Array(buf)
             def then_d(d):
                 return JSON.parse(mkDec.decode(d))
             return (mkGz(data, True) if p[0] == "1" else Promise.resolve(data)).then(then_d)
         def on_error_3():
             return None
         return this.keyP.then(then_key_2).then(then_buf).catch(on_error_3)
-    Sealer.prototype.open = fn_str
+    Sealer.prototype.open = open_2
     def topics(room):
         b = "rmk1/" + room.id + "/"
         return {"state": b + "state", "op": b + "op", "beat": b + "beat", "ack": b + "ack"}
@@ -1284,12 +1320,12 @@ def fn_root_xtlh(root):
             return "That change was empty!"
         if doc.records.length > 20000 and op.type == "insert":
             return "The database is full (20000 records)!"
-        def fn_id_4(id):
+        def fn_id(id):
             cfor var i = 0; i < doc.records.length; i += 1:
                 if String(doc.records[i].id) == String(id):
                     return i
             return -1
-        find = fn_id_4
+        find = fn_id
         switch op.type:
             case "insert":
                 block:
@@ -1428,7 +1464,7 @@ def fn_root_xtlh(root):
     def host(source, options):
         options = options or {}
         if not hasDOM or typeof(crypto) == "undefined" or not crypto.subtle:
-            raise new Error("Mainkey: hosting needs a modern browser (on https or localhost)!")
+            raise Error("Mainkey: hosting needs a modern browser (on https or localhost)!")
         spec = options.room or makeRoom()
         room = parseRoom(spec)
         T = topics(room)
@@ -1436,15 +1472,15 @@ def fn_root_xtlh(root):
         relay = new MkRelay()
         var getDoc
         var setDoc
-        if source instanceof Database:
-            def fn_22():
+        if isinstance(source, Database):
+            def get_doc():
                 return source.toJSON()
-            getDoc = fn_22
-            def fn_doc_2(doc):
+            getDoc = get_doc
+            def set_doc(doc):
                 source._fields = doc.fields
                 source._records = doc.records
                 source._commit({"type": "replace", "fromVisitor": True})
-            setDoc = fn_doc_2
+            setDoc = set_doc
         else:
             getDoc = source.getDoc
             setDoc = source.setDoc
@@ -1467,34 +1503,34 @@ def fn_root_xtlh(root):
         ready = False
         settleTimer = None
         best = None
-        def fn_23():
+        def fn_2():
             now = Date.now()
             def each_k_4(k):
                 if now - visitors[k] > 70000:
                     del visitors[k]
             Object.keys(visitors).forEach(each_k_4)
             return {"room": spec, "relays": relay.live().length, "visitors": Object.keys(visitors).length, "readOnly": not not h.readOnly, "version": version}
-        info = fn_23
-        def fn_24():
+        info = fn_2
+        def fn_3():
             if typeof(options.onStatus) == "function":
                 try:
                     options.onStatus(info())
                 except Exception as e:
                     pass
-        status = fn_24
-        def fn_25():
+        status = fn_3
+        def fn_4():
             d = getDoc()
             return {"app": d.app or "Radii Base", "version": d.version or "1.0", "fields": d.fields, "records": d.records}
-        snapshot = fn_25
-        def fn_doc_3(doc):
+        snapshot = fn_4
+        def fn_doc_2(doc):
             base = clone(doc)
             if ls:
                 try:
                     ls.setItem(baseKey, JSON.stringify({"v": version, "doc": base, "done": done.list}))
                 except Exception as e:
                     pass
-        remember = fn_doc_3
-        def fn_26():
+        remember = fn_doc_2
+        def fn_5():
             if stopped or not ready:
                 return
             doc = clone(snapshot())
@@ -1511,7 +1547,7 @@ def fn_root_xtlh(root):
                 # (kept by the relays, so the data is there even while this tab is closed)
                 remember(doc)
             sealer.seal(body).then(then_sealed)
-        broadcast = fn_26
+        broadcast = fn_5
         # take in a copy that visitors changed while this tab was away
         def fn_m(m):
             merged = merge3(base, snapshot(), normalize(m.doc))
@@ -1527,7 +1563,7 @@ def fn_root_xtlh(root):
                     pass
         mergeIn = fn_m
         # Before sending anything, look at the copy the relays kept: visitors may have changed it while this tab was closed!
-        def fn_27():
+        def fn_6():
             if ready or stopped:
                 return
             ready = True
@@ -1539,31 +1575,31 @@ def fn_root_xtlh(root):
             version += 1
             broadcast()
             status()
-        settle = fn_27
-        def fn_28():
+        settle = fn_6
+        def changed_2():
             # tell the host its data changed (call this after your own edits)!
             version += 1
             clearTimeout(timer)
             timer = setTimeout(broadcast, 120)
-        def fn_ro(ro):
+        def set_read_only(ro):
             h.readOnly = not not ro
             h.changed()
             status()
-        def fn_29():
+        def stop_3():
             stopped = True
             clearInterval(beat)
             clearTimeout(settleTimer)
             relay.stop()
             status()
-        def fn_src(src):
+        def link_2(src):
             return "<div data-mainkey=\"" + escapeHtml(src or "database.kb") + "\" data-mainkey-host=\"" + spec + "\"></div>"
-        h = {"room": spec, "readOnly": not not options.readOnly, "changed": fn_28, "setReadOnly": fn_ro, "info": info, "stop": fn_29, "link": fn_src}
-        def fn_30():
+        h = {"room": spec, "readOnly": not not options.readOnly, "changed": changed_2, "setReadOnly": set_read_only, "info": info, "stop": stop_3, "link": link_2}
+        def fn_7():
             def then_x(x):
                 relay.pub(T.beat, x, False)
             sealer.seal({"t": "beat", "by": "host", "v": version, "ro": not not h.readOnly, "at": Date.now()}).then(then_x)
-        sendBeat = fn_30
-        def fn_31():
+        sendBeat = fn_7
+        def open_3():
             if not ready:
                 if not settleTimer:
                     settleTimer = setTimeout(settle, 3000)
@@ -1571,7 +1607,7 @@ def fn_root_xtlh(root):
                 broadcast()
             sendBeat()
             status()
-        def fn_topic_4(topic, payload):
+        def msg_2(topic, payload):
             if topic == T.state:
                 def then_m(m):
                     if not m or stopped or m.t != "state" or not m.doc or not m.v > version:
@@ -1632,7 +1668,7 @@ def fn_root_xtlh(root):
                 sealer.seal({"t": "ack", "to": m.from, "rid": m.rid, "ok": not err, "err": err, "v": version, "nv": 1}).then(then_x_2)
                 status()
             sealer.open(payload).then(then_m_2)
-        relay.handlers.push({"open": fn_31, "msg": fn_topic_4})
+        relay.handlers.push({"open": open_3, "msg": msg_2})
         relay.sub([T.op, T.state])
         relay.start()
         def every_3():
@@ -1681,14 +1717,14 @@ def fn_root_xtlh(root):
             db.remote.state = st
             db._emit({"type": "remote", "state": st}, False)
         setState = fn_st
-        def fn_32():
+        def fn_8():
             if not ls:
                 return
             try:
                 ls.setItem(cacheKey, JSON.stringify({"v": auth.v, "ro": auth.ro, "done": auth.done.list, "doc": auth.doc, "pending": pending}))
             except Exception as e:
                 pass
-        saveCache = fn_32
+        saveCache = fn_8
         def fn_quiet(quiet):
             work = {"fields": clone(auth.doc.fields), "records": clone(auth.doc.records)}
             def each_p_3(p):
@@ -1702,16 +1738,16 @@ def fn_root_xtlh(root):
                 db._emit({"type": "sync", "fromHost": True}, False)
         show = fn_quiet
         # a change counts as made once it shows up in the shared copy
-        def fn_33():
+        def fn_9():
             def keep_p_2(p):
                 return not auth.done.set[p.k]
             pending = pending.filter(keep_p_2)
             saveCache()
             show()
-        settled = fn_33
-        def fn_34():
+        settled = fn_9
+        def fn_10():
             return {"app": "Radii Base", "version": "1.0", "fields": auth.doc.fields, "records": auth.doc.records}
-        docOut = fn_34
+        docOut = fn_10
         def fn_retain(retain):
             def then_x_3(x):
                 if x.length <= 900000:
@@ -1773,7 +1809,7 @@ def fn_root_xtlh(root):
             if db.remote.readOnly:
                 db.remote.error = "This database is read-only!"
                 db._emit({"type": "remote", "state": db.remote.state, "error": db.remote.error}, False)
-                raise new Error("Mainkey: this hosted database is read-only!")
+                raise Error("Mainkey: this hosted database is read-only!")
             p = {"k": me + ":" + (++rid), "from": me, "rid": rid, "op": op, "at": 0}
             pending.push(p)
             saveCache()
@@ -1782,7 +1818,8 @@ def fn_root_xtlh(root):
         # every change is tried here first (so it shows at once), then sent; the shared copy replaces it
         def fn_name(name, toOp):
             orig = db[name]
-            def fn_35():
+            @function
+            def fn_11():
                 args = arguments
                 if db.remote.readOnly:
                     send(None)
@@ -1792,7 +1829,7 @@ def fn_root_xtlh(root):
                 if op:
                     send(op)
                 return res
-            db[name] = fn_35
+            db[name] = fn_11
         wrap = fn_name
         def wrap_fn_res(res):
             return {"type": "insert", "record": res}
@@ -1812,25 +1849,25 @@ def fn_root_xtlh(root):
         def wrap_fn_res_5(res, id):
             return {"type": "removeField", "id": id} if res else None
         wrap("removeField", wrap_fn_res_5)
-        def fn_36():
+        def fn_12():
             def then_x_6(x):
                 relay.pub(T.op, x, False)
             sealer.seal({"t": "hello", "from": me}).then(then_x_6)
-        hello = fn_36
-        def fn_37():
+        hello = fn_12
+        def fn_13():
             lastVbeat = Date.now()
             def then_x_7(x):
                 relay.pub(T.beat, x, False)
             sealer.seal({"t": "vbeat", "from": me}).then(then_x_7)
-        vbeat = fn_37
-        def fn_38():
+        vbeat = fn_13
+        def revert_2():
             pending = []
             db.remote.error = ""
             saveCache()
             show()
             hello()
-        db.revert = fn_38
-        def fn_39():
+        db.revert = revert_2
+        def fn_14():
             now = Date.now()
             def each_k_6(k):
                 if now - peers[k] > 15000:
@@ -1859,13 +1896,13 @@ def fn_root_xtlh(root):
                     if now - (p.at or 0) > 4000:
                         sendOp(p)
                 pending.forEach(each_p_5)
-        tick = fn_39
-        def fn_40():
+        tick = fn_14
+        def open_4():
             if not openedAt:
                 openedAt = Date.now()
             hello()
             vbeat()
-        def fn_topic_5(topic, payload, retained):
+        def msg_3(topic, payload, retained):
             if topic != T.state and topic != T.beat and topic != T.ack and topic != T.op:
                 return
             def then_m_3(m):
@@ -1913,7 +1950,7 @@ def fn_root_xtlh(root):
                     except Exception as e:
                         pass
             sealer.open(payload).then(then_m_3)
-        relay.handlers.push({"open": fn_40, "msg": fn_topic_5})
+        relay.handlers.push({"open": open_4, "msg": msg_3})
         if cache and cache.doc:
             show(True)
         # (the last shared copy shows at once, even with no internet)
@@ -1921,11 +1958,11 @@ def fn_root_xtlh(root):
         relay.start()
         setInterval(tick, 2000)
         return db
-    def fn_41():
+    def make_room():
         return makeRoom()
-    def fn_text(text):
+    def parse_2(text):
         return parseKB(text).then(normalize)
-    Mainkey = {"version": VERSION, "host": host, "makeRoom": fn_41, "load": load, "mount": mount, "scan": scan, "parse": fn_text, "Database": Database}
+    Mainkey = {"version": VERSION, "host": host, "makeRoom": make_room, "load": load, "mount": mount, "scan": scan, "parse": parse_2, "Database": Database}
     root.Mainkey = Mainkey
     if typeof(module) != "undefined" and module.exports:
         module.exports = Mainkey

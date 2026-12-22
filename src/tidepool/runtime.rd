@@ -9,7 +9,8 @@ def fn_global_m1ox(global_):
     H = 360
     RES = 2
     STOP = {"stop": True}
-    clamp = lambda v, a, b: Math.min(b, Math.max(a, v))
+    def clamp(v, a, b):
+        return Math.min(b, Math.max(a, v))
     NUMLIKE = regex(r"^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$", "i")
     def num(v):
         if typeof(v) == "number":
@@ -23,14 +24,16 @@ def fn_global_m1ox(global_):
             return 0
         n = Number(s)
         return 0 if n != n else n
-    str = lambda v: v if typeof(v) == "string" else ("" if v == None else ((String(v) if Number.isInteger(v) else String(Math.round(v * 1e9) / 1e9)) if typeof(v) == "number" else String(v)))
+    def str(v):
+        return v if typeof(v) == "string" else ("" if v == None else ((String(v) if Number.isInteger(v) else String(Math.round(v * 1e9) / 1e9)) if typeof(v) == "number" else String(v)))
     def bool(v):
         if typeof(v) == "boolean":
             return v
         if typeof(v) == "string":
             return not (v == "" or v == "0" or v.toLowerCase() == "false")
         return not not v
-    isNumLike = lambda v: typeof(v) == "number" if typeof(v) == "number" or typeof(v) == "boolean" else typeof(v) == "string" and NUMLIKE.test(v)
+    def isNumLike(v):
+        return typeof(v) == "number" if typeof(v) == "number" or typeof(v) == "boolean" else typeof(v) == "string" and NUMLIKE.test(v)
     def cmp(a, b):
         if isNumLike(a) and isNumLike(b) or typeof(a) == "number" and typeof(b) == "number":
             const x = num(a)
@@ -111,7 +114,7 @@ def fn_global_m1ox(global_):
             this.audio = None
             this.volume = 100
             this.tempo = 60
-            this.voices = new Set()
+            this.voices = Set()
             this.cloneCount = 0
             this.maxClones = 300
             def fn():
@@ -149,7 +152,9 @@ def fn_global_m1ox(global_):
             this.turbo = not not proj.settings.turbo
             this.fps = proj.settings.fps or 30
             this.clearPen()
-            await Promise.all(this.targets.map(lambda t: this.preload(t)))
+            def map_t(t):
+                return this.preload(t)
+            await Promise.all(this.targets.map(map_t))
             this.render()
         def _initTarget(t):
             t.costumes = t.costumes or []
@@ -186,15 +191,19 @@ def fn_global_m1ox(global_):
                 jobs.push(this.costumeImage(c))
             for s in t.sounds:
                 jobs.push(this.soundBuffer(s))
-            await Promise.all(jobs.map(lambda p: p.catch(lambda: None)))
+            def map_p(p):
+                def on_error():
+                    return None
+                return p.catch(on_error)
+            await Promise.all(jobs.map(map_p))
         def costumeImage(c):
             if c._img and c._img.complete:
                 return Promise.resolve(c._img)
             if c._p:
                 return c._p
             def fn_res(res, rej):
-                im = new Image()
-                def fn_3():
+                im = Image()
+                def onload_2():
                     c._img = im
                     if not c.w:
                         c.w = (im.naturalWidth or 64) / (c.res or 1)
@@ -203,13 +212,13 @@ def fn_global_m1ox(global_):
                         c.cx = c.w / 2
                         c.cy = c.h / 2
                     res(im)
-                im.onload = fn_3
-                def fn_4():
+                im.onload = onload_2
+                def onerror_2():
                     c._p = None
-                    rej(new Error("costume"))
-                im.onerror = fn_4
+                    rej(Error("costume"))
+                im.onerror = onerror_2
                 im.src = c.src
-            c._p = new Promise(fn_res)
+            c._p = Promise(fn_res)
             return c._p
         def soundBuffer(s):
             if s._buf:
@@ -218,11 +227,17 @@ def fn_global_m1ox(global_):
                 return s._p
             ac = this.ac()
             if not ac:
-                return Promise.reject(new Error("no audio"))
+                return Promise.reject(Error("no audio"))
+            def then_r(r):
+                return r.arrayBuffer()
+            def then_ab(ab):
+                def fn_res_2(res, rej):
+                    return ac.decodeAudioData(ab, res, rej)
+                return Promise(fn_res_2)
             def then_b(b):
                 s._buf = b
                 return b
-            s._p = fetch(s.src).then(lambda r: r.arrayBuffer()).then(lambda ab: new Promise(lambda res, rej: ac.decodeAudioData(ab, res, rej))).then(then_b)
+            s._p = fetch(s.src).then(then_r).then(then_ab).then(then_b)
             return s._p
         def ac():
             if not this.audio:
@@ -233,26 +248,29 @@ def fn_global_m1ox(global_):
                 except Exception as e:
                     return None
             if this.audio.state == "suspended":
-                def on_error():
+                def on_error_2():
                     pass
-                this.audio.resume().catch(on_error)
+                this.audio.resume().catch(on_error_2)
             return this.audio
         def stage():
             return this.targets[0]
         def byName(n):
             n = String(n)
-            return this.targets.find(lambda t: not t.isStage and not t._clone and t.name == n) or None
+            def find_t(t):
+                return not t.isStage and not t._clone and t.name == n
+            return this.targets.find(find_t) or None
         def costume(t):
             return t.costumes[(Math.floor(t.cur) % t.costumes.length + t.costumes.length) % t.costumes.length] or None
         def save():
-            return JSON.stringify(this.proj, lambda k, v: undefined if k[0] == "_" else v)
+            def stringify_fn_k(k, v):
+                return undefined if k[0] == "_" else v
+            return JSON.stringify(this.proj, stringify_fn_k)
         # ---------- threads ----------
         def start():
             if this.running:
                 return
             this.running = True
             this._last = performance.now()
-            @arrow
             def loop(now):
                 if not this.running:
                     return
@@ -271,7 +289,9 @@ def fn_global_m1ox(global_):
             cancelAnimationFrame(this._raf)
         def spawn(t, block, hat):
             if hat:
-                const old = this.threads.find(lambda x: not x.dead and x.hat == hat and x.t == t)
+                def find_x(x):
+                    return not x.dead and x.hat == hat and x.t == t
+                old = this.threads.find(find_x)
                 if old:
                     old.gen = this._gen(old, block)
                     old.restarted = True
@@ -280,7 +300,6 @@ def fn_global_m1ox(global_):
             th.gen = this._gen(th, block)
             this.threads.push(th)
             return th
-        @generator
         def _gen(th, block):
             try:
                 yield from this.chain(block, th)
@@ -289,15 +308,16 @@ def fn_global_m1ox(global_):
                     th.dead = True
                     this.onError(e, th)
             th.dead = True
-        @generator
         def chain(b, th):
             cfor ; b; b = b.next:
                 if th.dead:
                     return
-                const o = this.ops[b.op]
+                o = this.ops[b.op]
                 if not o:
                     continue
-                const r = o.run.call(this, th, lambda n: this.arg(b, n, th), b)
+                def call_fn_n(n):
+                    return this.arg(b, n, th)
+                r = o.run.call(this, th, call_fn_n, b)
                 if r and typeof(r.next) == "function":
                     yield from r
         def arg(b, n, th):
@@ -309,7 +329,9 @@ def fn_global_m1ox(global_):
             o = this.ops[b.op]
             if not o:
                 return 0
-            r = o.run.call(this, th, lambda n: this.arg(b, n, th), b)
+            def call_fn_n_2(n):
+                return this.arg(b, n, th)
+            r = o.run.call(this, th, call_fn_n_2, b)
             if r and typeof(r.next) == "function":
                 th.warp += 1
                 let x
@@ -321,7 +343,6 @@ def fn_global_m1ox(global_):
                 return x.value
             return r
         # end of a loop pass: let the screen update, unless the script runs without screen refresh
-        @generator
         def tickYield(th):
             if th.warp > 0:
                 if performance.now() - th.t0 < 400:
@@ -329,7 +350,6 @@ def fn_global_m1ox(global_):
             elif this.turbo and not this._redraw and performance.now() - th.t0 < 12:
                 return
             yield
-        @generator
         def wait(th, ms):
             end = performance.now() + ms
             do:
@@ -339,13 +359,15 @@ def fn_global_m1ox(global_):
             out = []
             for t in this.targets.slice():
                 for s in t.scripts:
-                    const h = s.b
+                    h = s.b
                     if h and h.op == op and (not test or test(h, t)):
                         out.push(this.spawn(t, h.next, h))
             return out
         def broadcast(msg):
             msg = str(msg).toLowerCase()
-            return this.startHats("when_broadcast", lambda h: str(h.args.msg).toLowerCase() == msg)
+            def start_hats_fn_h(h):
+                return str(h.args.msg).toLowerCase() == msg
+            return this.startHats("when_broadcast", start_hats_fn_h)
         def green():
             this.ac()
             this.stopThreads()
@@ -393,13 +415,15 @@ def fn_global_m1ox(global_):
                         continue
                     th.waiting = None
                     try:
-                        const r = th.gen.next()
+                        r = th.gen.next()
                         if r.done:
                             th.dead = True
                     except Exception as e:
                         th.dead = True
                         this.onError(e, th)
-                this.threads = this.threads.filter(lambda x: not x.dead)
+                def keep_x(x):
+                    return not x.dead
+                this.threads = this.threads.filter(keep_x)
             while budget and this.threads.length and not this._redraw and performance.now() - t0 < budget
             this.edgeHats()
             this.render()
@@ -408,14 +432,14 @@ def fn_global_m1ox(global_):
             # "when [timer] > n" hats fire when the value crosses n
             for t in this.targets.slice():
                 for s in t.scripts:
-                    const h = s.b
+                    h = s.b
                     if not h or h.op != "when_gt":
                         continue
-                    const key = t.id + ":" + (h.id or s.x + "," + s.y)
-                    const v = num(this.reporter({"op": "timer_val", "args": {}}, {"t": t}))
-                    const lim = num(h.args.n)
-                    const now = v if h.args.what == "timer" else 0
-                    const was = this.hatState[key]
+                    key = t.id + ":" + (h.id or s.x + "," + s.y)
+                    v = num(this.reporter({"op": "timer_val", "args": {}}, {"t": t}))
+                    lim = num(h.args.n)
+                    now = v if h.args.what == "timer" else 0
+                    was = this.hatState[key]
                     this.hatState[key] = now > lim
                     if now > lim and not was:
                         this.spawn(t, h.next, h)
@@ -424,7 +448,9 @@ def fn_global_m1ox(global_):
             if this.cloneCount >= this.maxClones or not t or t.isStage:
                 return None
             src = t._orig if t._clone else t
-            c = JSON.parse(JSON.stringify(t, lambda k, v: undefined if k[0] == "_" else v))
+            def stringify_fn_k_2(k, v):
+                return undefined if k[0] == "_" else v
+            c = JSON.parse(JSON.stringify(t, stringify_fn_k_2))
             c.id = "c" + (++this._tid)
             c._clone = True
             c._orig = src
@@ -438,12 +464,16 @@ def fn_global_m1ox(global_):
             at = this.targets.indexOf(t)
             this.targets.splice(at + 1, 0, c)
             this.cloneCount += 1
-            this.startHats("when_clone", lambda h, tt: tt == c)
+            def start_hats_fn_h_2(h, tt):
+                return tt == c
+            this.startHats("when_clone", start_hats_fn_h_2)
             return c
         def deleteClone(t):
             if not t._clone:
                 return
-            this.targets = this.targets.filter(lambda x: x != t)
+            def keep_x_2(x):
+                return x != t
+            this.targets = this.targets.filter(keep_x_2)
             if this.proj:
                 this.proj.targets = this.targets
             this.cloneCount -= 1
@@ -526,8 +556,12 @@ def fn_global_m1ox(global_):
                 ry = dx * Math.sin(a) + dy * Math.cos(a)
                 return [x + rx, y - ry]
             pts = [[0, 0], [c.w, 0], [c.w, c.h], [0, c.h]].map(map_2)
-            xs = pts.map(lambda p: p[0])
-            ys = pts.map(lambda p: p[1])
+            def map_p_2(p):
+                return p[0]
+            def map_p_3(p):
+                return p[1]
+            xs = pts.map(map_p_2)
+            ys = pts.map(map_p_3)
             return {"l": Math.min(*xs), "r": Math.max(*xs), "b": Math.min(*ys), "t": Math.max(*ys)}
         def bounce(t):
             b = this.bounds(t)
@@ -634,7 +668,11 @@ def fn_global_m1ox(global_):
             if st:
                 this.drawTarget(c, st)
             c.drawImage(this.penCv, 0, 0, W, H)
-            list = this.targets.filter(lambda t: not t.isStage and t.visible).sort(lambda a, b: a.layer - b.layer)
+            def keep_t_2(t):
+                return not t.isStage and t.visible
+            def compare_a(a, b):
+                return a.layer - b.layer
+            list = this.targets.filter(keep_t_2).sort(compare_a)
             for t in list:
                 this.drawTarget(c, t)
             for t in list:
@@ -651,14 +689,16 @@ def fn_global_m1ox(global_):
             lines = []
             line = ""
             for w in words:
-                const test = line + " " + w if line else w
+                test = line + " " + w if line else w
                 if c.measureText(test).width > 150 and line:
                     lines.push(line)
                     line = w
                 else:
                     line = test
             lines.push(line)
-            bw = Math.max(*lines.map(lambda l: c.measureText(l).width)) + 20
+            def map_l(l):
+                return c.measureText(l).width
+            bw = Math.max(*lines.map(map_l)) + 20
             bh = lines.length * 16 + 14
             x = W / 2 + b.r - 4
             y = H / 2 - b.t - bh - 4
@@ -686,7 +726,7 @@ def fn_global_m1ox(global_):
                 c.stroke()
             else:
                 c.beginPath()
-                const tx = x + bw - 14 if left else x + 14
+                tx = x + bw - 14 if left else x + 14
                 c.moveTo(tx - 6, y + bh - 1)
                 c.lineTo(tx + (8 if left else -8), y + bh + 10)
                 c.lineTo(tx + 6, y + bh - 1)
@@ -696,7 +736,9 @@ def fn_global_m1ox(global_):
                 c.fillRect(tx - 5, y + bh - 3, 11, 4)
             c.fillStyle = "#1e293b"
             c.textBaseline = "top"
-            lines.forEach(lambda l, i: c.fillText(l, x + 10, y + 7 + i * 16))
+            def each_l(l, i):
+                return c.fillText(l, x + 10, y + 7 + i * 16)
+            lines.forEach(each_l)
             c.restore()
         # ---------- collisions ----------
         def mask(t, ctx, ox, oy):
@@ -724,7 +766,6 @@ def fn_global_m1ox(global_):
             h = Math.max(1, Math.min(H, Math.ceil(tp) - y0))
             ca = this.scratch
             cb = this.scratch2
-            @arrow
             def draw(ctx, t):
                 ctx.setTransform(1, 0, 0, 1, 0, 0)
                 ctx.clearRect(0, 0, W, H)
@@ -734,7 +775,7 @@ def fn_global_m1ox(global_):
             draw(cb, b)
             da = ca.getImageData(0, 0, w, h).data
             db = cb.getImageData(0, 0, w, h).data
-            cfor let i = 3; i < da.length; i += 4:
+            for i in range(3, da.length, 4):
                 if da[i] > 8 and db[i] > 8:
                     return True
             return False
@@ -777,7 +818,11 @@ def fn_global_m1ox(global_):
             if st:
                 this.drawTarget(bg, st)
             bg.drawImage(this.penCv, 0, 0, W, H)
-            for o in this.targets.filter(lambda q: not q.isStage and q.visible and q != t).sort(lambda p, q: p.layer - q.layer):
+            def keep_q(q):
+                return not q.isStage and q.visible and q != t
+            def compare_p(p, q):
+                return p.layer - q.layer
+            for o in this.targets.filter(keep_q).sort(compare_p):
                 this.drawPlain(bg, o)
             bg.restore()
             me.setTransform(1, 0, 0, 1, 0, 0)
@@ -793,12 +838,16 @@ def fn_global_m1ox(global_):
             R = n >> 16 & 248
             G = n >> 8 & 248
             B = n & 248
-            cfor let i = 0; i < dm.length; i += 4:
+            for i in range(0, dm.length, 4):
                 if dm[i + 3] > 8 and db[i] & 248 == R and db[i + 1] & 248 == G and db[i + 2] & 248 == B:
                     return True
             return False
         def topAt(x, y):
-            list = this.targets.filter(lambda t: not t.isStage and t.visible).sort(lambda a, b: b.layer - a.layer)
+            def keep_t_3(t):
+                return not t.isStage and t.visible
+            def compare_a_2(a, b):
+                return b.layer - a.layer
+            list = this.targets.filter(keep_t_3).sort(compare_a_2)
             for t in list:
                 if this.touchingPoint(t, x, y):
                     return t
@@ -809,7 +858,6 @@ def fn_global_m1ox(global_):
             def pos(e):
                 r = cv.getBoundingClientRect()
                 return [(e.clientX - r.left) / r.width * W - W / 2, H / 2 - (e.clientY - r.top) / r.height * H]
-            @arrow
             def on_pointermove(e):
                 p = pos(e)
                 this.mouse.x = clamp(Math.round(p[0]), -W / 2, W / 2)
@@ -822,11 +870,9 @@ def fn_global_m1ox(global_):
                     if not this.running:
                         this.render()
             cv.addEventListener("pointermove", on_pointermove)
-            @arrow
             def on_pointerleave():
                 this.mouse.inside = False
             cv.addEventListener("pointerleave", on_pointerleave)
-            @arrow
             def on_pointerdown(e):
                 this.ac()
                 p = pos(e)
@@ -838,15 +884,20 @@ def fn_global_m1ox(global_):
                 t = this.topAt(p[0], p[1])
                 if t and t.drag and not t.isStage:
                     this.dragging = {"t": t, "dx": t.x - p[0], "dy": t.y - p[1]}
-                    const mx = Math.max(*this.targets.map(lambda q: q.layer or 0))
+                    def map_q(q):
+                        return q.layer or 0
+                    mx = Math.max(*this.targets.map(map_q))
                     t.layer = mx + 1
-                this.startHats("when_clicked", lambda h, tt: tt == t)
-                this.startHats("when_stage_clicked", lambda h, tt: tt.isStage and t.isStage)
+                def start_hats_fn_h_3(h, tt):
+                    return tt == t
+                this.startHats("when_clicked", start_hats_fn_h_3)
+                def start_hats_fn_h_4(h, tt):
+                    return tt.isStage and t.isStage
+                this.startHats("when_stage_clicked", start_hats_fn_h_4)
                 if this.running:
                     # hats start next frame
                     pass
             cv.addEventListener("pointerdown", on_pointerdown)
-            @arrow
             def up():
                 this.mouse.down = False
                 this.dragging = None
@@ -867,7 +918,9 @@ def fn_global_m1ox(global_):
             k = this.keyName(e)
             if not this.keys[k]:
                 this.keys[k] = True
-                this.startHats("when_key", lambda h: h.args.key == "any" or h.args.key == k)
+                def start_hats_fn_h_5(h):
+                    return h.args.key == "any" or h.args.key == k
+                this.startHats("when_key", start_hats_fn_h_5)
         def keyUp(e):
             del this.keys[this.keyName(e)]
         def keyPressed(k):
@@ -879,8 +932,7 @@ def fn_global_m1ox(global_):
             return (Date.now() - this.timerStart) / 1000
         # ---------- ask ----------
         def askAndWait(th, question):
-            @arrow
-            def fn_res_2(res):
+            def fn_res_3(res):
                 t = th.t
                 if not this.onAsk:
                     this.answer = ""
@@ -888,14 +940,13 @@ def fn_global_m1ox(global_):
                     return
                 t._say = {"text": question, "think": False}
                 # shown on the stage by the host too
-                @arrow
-                def fn_a(a):
+                def done_2(a):
                     this.answer = a
                     t._say = None
                     this.onAsk(None)
                     res()
-                this.onAsk({"q": str(question), "t": t, "done": fn_a})
-            return new Promise(fn_res_2)
+                this.onAsk({"q": str(question), "t": t, "done": done_2})
+            return Promise(fn_res_3)
         # ---------- sound ----------
         def playBuffer(buf, t, vol, rate):
             ac = this.ac()
@@ -911,7 +962,9 @@ def fn_global_m1ox(global_):
             g.connect(ac.destination)
             src.start()
             this.voices.add(src)
-            src.onended = lambda: this.voices.delete(src)
+            def onended_2():
+                return this.voices.delete(src)
+            src.onended = onended_2
             return src
         def tone(freq, secs, t, type):
             ac = this.ac()
@@ -932,7 +985,9 @@ def fn_global_m1ox(global_):
             o.start(now)
             o.stop(now + secs + 0.02)
             this.voices.add(o)
-            o.onended = lambda: this.voices.delete(o)
+            def onended_3():
+                return this.voices.delete(o)
+            o.onended = onended_3
         def stopSounds():
             for v in [*this.voices]:
                 try:

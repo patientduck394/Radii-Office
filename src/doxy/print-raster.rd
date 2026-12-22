@@ -11,18 +11,18 @@
 def fn_root_e7yd(root):
     use strict
     if not regex(r"Firefox\/", "").test(navigator.userAgent):
-        def fn():
+        def prepare_2():
             return Promise.resolve()
-        def fn_2():
+        def on_2():
             pass
-        def fn_3():
+        def off_2():
             pass
-        root.KdPrintRaster = {"prepare": fn, "on": fn_2, "off": fn_3, "active": False}
+        root.KdPrintRaster = {"prepare": prepare_2, "on": on_2, "off": off_2, "active": False}
         return
     SCALE = 4
     PAD = 20
     SEL = "[class*=\"-chip\"], .kd-div-line, .aero-liquid-divider"
-    cache = new WeakMap()
+    cache = WeakMap()
     # element -> { sig, url, w, h }
     placed = []
     working = None
@@ -92,24 +92,24 @@ def fn_root_e7yd(root):
         wrap.setAttribute("xmlns", "http://www.w3.org/1999/xhtml")
         wrap.style.cssText = "position:relative;width:" + W + "px;height:" + H + "px"
         wrap.appendChild(lay.html)
-        svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + W * SCALE + "\" height=\"" + H * SCALE + "\" viewBox=\"0 0 " + W + " " + H + "\"><foreignObject x=\"0\" y=\"0\" width=\"" + W + "\" height=\"" + H + "\">" + new XMLSerializer().serializeToString(wrap) + "</foreignObject></svg>"
+        svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + W * SCALE + "\" height=\"" + H * SCALE + "\" viewBox=\"0 0 " + W + " " + H + "\"><foreignObject x=\"0\" y=\"0\" width=\"" + W + "\" height=\"" + H + "\">" + XMLSerializer().serializeToString(wrap) + "</foreignObject></svg>"
         def fn_resolve(resolve):
-            img = new Image()
-            def fn_4():
+            img = Image()
+            def onload_2():
                 try:
-                    const c = document.createElement("canvas")
+                    c = document.createElement("canvas")
                     c.width = Math.round(W * SCALE)
                     c.height = Math.round(H * SCALE)
                     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height)
                     resolve({"url": c.toDataURL("image/png"), "w": W, "h": H})
                 except Exception as e:
                     resolve(None)
-            img.onload = fn_4
-            def fn_5():
+            img.onload = onload_2
+            def onerror_2():
                 resolve(None)
-            img.onerror = fn_5
+            img.onerror = onerror_2
             img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)
-        return new Promise(fn_resolve)
+        return Promise(fn_resolve)
     # draws the pictures for everything that needs one and does not have a fresh one yet (one at a time, so the page stays smooth)
     def prepare(scope):
         top = scope if scope and scope.querySelectorAll else document
@@ -133,7 +133,7 @@ def fn_root_e7yd(root):
                             cache.delete(el)
                             return
                         # the picture is made into a ready <img> now (loaded and decoded), because printing starts the moment beforeprint ends
-                        img = new Image()
+                        img = Image()
                         img.className = "kd-rast-img"
                         img.alt = ""
                         img.setAttribute("aria-hidden", "true")
@@ -142,7 +142,7 @@ def fn_root_e7yd(root):
                             cache.set(el, {"sig": sig, "img": img, "w": r.w, "h": r.h})
                             def fn_go(go):
                                 setTimeout(go, 0)
-                            return new Promise(fn_go)
+                            return Promise(fn_go)
                         return (img.decode() if img.decode else Promise.resolve()).then(done, done)
                     return drawLayer(el).then(then_r)
                 chain = chain.then(then_2)
@@ -186,8 +186,8 @@ def fn_root_e7yd(root):
                 r.el.removeAttribute("style")
         placed.forEach(each_r)
         placed = []
-    def fn_6():
+    def count_2():
         return placed.length
-    root.KdPrintRaster = {"prepare": prepare, "on": on, "off": off, "active": True, "count": fn_6}
+    root.KdPrintRaster = {"prepare": prepare, "on": on, "off": off, "active": True, "count": count_2}
     window.addEventListener("afterprint", off)
 fn_root_e7yd(window)

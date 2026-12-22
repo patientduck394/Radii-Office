@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Humidnotes' own Keydown viewer: loads the Keydown engine, turns note text into safe page content, and puts a white layer behind see-through chip fades
 # (Dark Keydown), so every chip reads well on every theme.
-use strict
 engine = None
 CLEAR = [regex(r"\btransparent\b", "g"), regex(r"rgba?\(\s*\d+[ ,]+\d+[ ,]+\d+\s*[ ,/]\s*0(?:\.0+)?%?\s*\)", "g"), regex(r"#[0-9a-fA-F]{6}00(?![0-9a-fA-F])", "g"), regex(r"#[0-9a-fA-F]{3}0(?![0-9a-fA-F])", "g")]
 def split(body):
@@ -89,7 +88,7 @@ def whiten(css):
         out += css.slice(last, start) + next.join(",") + ")"
         last = i
     return out + css.slice(last)
-seen = new WeakSet()
+seen = WeakSet()
 def fixSheet(el):
     if not el or el.localName != "style" or seen.has(el):
         return
@@ -104,7 +103,7 @@ try:
         def each_r(r):
             r.addedNodes.forEach(fixSheet)
         l.forEach(each_r)
-    new MutationObserver(fn_l).observe(document.head, {"childList": True})
+    MutationObserver(fn_l).observe(document.head, {"childList": True})
     document.head.querySelectorAll("style").forEach(fixSheet)
 except Exception as e:
     # none
@@ -118,15 +117,15 @@ def load():
         window.__KeydownNoAuto = True
         s = document.createElement("script")
         s.src = window.HN_ENGINE or "/Keydown.js?v=20261222a"
-        def fn():
-            ok(window.Keydown) if window.Keydown else no(new Error("no engine"))
-        s.onload = fn
-        def fn_2():
+        def onload_2():
+            ok(window.Keydown) if window.Keydown else no(Error("no engine"))
+        s.onload = onload_2
+        def onerror_2():
             engine = None
-            no(new Error("offline"))
-        s.onerror = fn_2
+            no(Error("offline"))
+        s.onerror = onerror_2
         document.head.appendChild(s)
-    engine = new Promise(fn_ok)
+    engine = Promise(fn_ok)
     return engine
 BAD = {"script": 1, "iframe": 1, "frame": 1, "object": 1, "embed": 1, "link": 1, "meta": 1, "style": 1, "base": 1, "form": 1, "template": 1, "noscript": 1, "audio": 1, "video": 1, "foreignobject": 1, "portal": 1, "applet": 1}
 def safeUrl(v):
@@ -243,11 +242,11 @@ def fix(root):
         best = dark if ratio(dark, bg) >= ratio(lite, bg) else lite
         el.style.setProperty("color", "rgb(" + best[0] + "," + best[1] + "," + best[2] + ")", "important")
     Array.prototype.slice.call(root.querySelectorAll("*")).forEach(each_el_3)
-def fn_3():
+def engine_2():
     return load()
-def fn_text(text):
+def render_2(text):
     def then_K(K):
-        doc = new DOMParser().parseFromString("<!doctype html><body>" + K.render(String(text)), "text/html")
+        doc = DOMParser().parseFromString("<!doctype html><body>" + K.render(String(text)), "text/html")
         scrub(doc.body)
         box = document.createElement("div")
         box.className = "kd-out"
@@ -264,4 +263,4 @@ def fn_text(text):
                 pass
         return box
     return load().then(then_K)
-window.HNKeydown = {"fix": fix, "engine": fn_3, "render": fn_text}
+window.HNKeydown = {"fix": fix, "engine": engine_2, "render": render_2}

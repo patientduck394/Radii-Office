@@ -1,8 +1,7 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Offset path: Inset (shrink) and Outset (grow) any shape by a distance. The geometry is written for Pally (no outside library): the outline is cut
 # into short straight pieces, every piece is moved sideways, corners are joined with arcs or points, the curve that crosses itself is cut at every crossing
 # and only the pieces that really are the right distance from the original are kept. The result is a normal path you can keep editing with the Node editor. Unlicense.
-use strict
 P = window.Palette
 X = window.PallyPro
 PL = window.PL
@@ -292,7 +291,7 @@ def simplify(p, tol):
     n = p.length
     if n < 8:
         return p
-    keep = new Array(n).fill(False)
+    keep = Array(n).fill(False)
     keep[0] = True
     keep[n - 1] = True
     var st = [[0, n - 1]]
@@ -448,7 +447,7 @@ def panel(a):
             except Exception as e:
                 pass
         save = fn
-        def fn_ev(ev):
+        def onclick_2(ev):
             b = ev.target.closest("button")
             if not b:
                 return
@@ -457,15 +456,15 @@ def panel(a):
                 x.classList.toggle("on", x == b)
             p.querySelectorAll("#ofj button").forEach(each_x)
             save()
-        p.querySelector("#ofj").onclick = fn_ev
-        def fn_2():
+        p.querySelector("#ofj").onclick = onclick_2
+        def onclick_3():
             save()
             apply(st.d, st.join, st.keep)
-        p.querySelector("#ofo").onclick = fn_2
-        def fn_3():
+        p.querySelector("#ofo").onclick = onclick_3
+        def onclick_4():
             save()
             apply(-st.d, st.join, st.keep)
-        p.querySelector("#ofi").onclick = fn_3
+        p.querySelector("#ofi").onclick = onclick_4
     X.open(a, "<h5>Inset and outset</h5><p class=\"pro-none\" style=\"margin-top:0\">Moves the outline of the selected shape inward or outward!</p><label>Distance (px)<input type=\"number\" id=\"ofd\" min=\"0.5\" step=\"1\" value=\"" + st.d + "\"></label>" + "<div class=\"pro-seg\" id=\"ofj\">" + [["round", "Round"], ["miter", "Sharp"], ["square", "Cut"]].map(map_j).join("") + "</div>" + "<label>Keep the original<input type=\"checkbox\" id=\"ofk\"" + (" checked" if st.keep else "") + "></label><div class=\"pro-row\"><button class=\"pro-go\" id=\"ofo\">Outset (grow)</button><button class=\"pro-go\" id=\"ofi\">Inset (shrink)</button></div>", open_fn_p)
 X.btn("auto", "Offset path", panel)
 window.PallyOffset = {"apply": apply, "panel": panel, "_paths": offsetPaths, "_points": offsetPoints, "_flatten": flatten, "_nodes": pageNodes}

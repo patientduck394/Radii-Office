@@ -1,9 +1,8 @@
-# radix: js wrap
+# radix: js strict wrap
 # Inkpath: turn text into real, editable paths!
 # The browser draws the text exactly like you see it (any font, weight, italic, spacing), then we trace the
 # outline of every letter and fit smooth curves to it. Letters with holes (like O and A) become an Exclude of
 # their pieces, the same way imported SVG paths do.
-use strict
 # ---------- 1. draw the text big on a canvas ----------
 def rasterize(obj):
     fs = obj.fontSize or 28
@@ -39,7 +38,7 @@ def rasterize(obj):
         g.fillText(text, ox, oy)
     elif ls:
         # no letter-spacing support: draw one letter at a time
-        let x = ox - baseW * k / 2 if anchor == "center" else (ox - baseW * k if anchor == "right" else ox)
+        x = ox - baseW * k / 2 if anchor == "center" else (ox - baseW * k if anchor == "right" else ox)
         g.textAlign = "left"
         for ch in text:
             g.fillText(ch, x, oy)
@@ -54,15 +53,17 @@ def rasterize(obj):
     if obj.strike:
         g.fillRect(x0, oy - fs * 0.3 * k, lineW, Math.max(1, fs * 0.06 * k))
     data = g.getImageData(0, 0, W, H).data
-    a = new Float32Array(W * H)
+    a = Float32Array(W * H)
     cfor let i = 0, j = 3; i < a.length; i += 1, j += 4:
         a[i] = data[j] / 255
     return {"a": a, "W": W, "H": H, "k": k, "ox": ox, "oy": oy}
 # ---------- 2. trace the outlines (marching squares with smooth edges) ----------
 def traceLoops(a, W, H):
-    val = lambda x, y: 0 if x < 0 or y < 0 or x >= W or y >= H else a[y * W + x]
+    def val(x, y):
+        return 0 if x < 0 or y < 0 or x >= W or y >= H else a[y * W + x]
     # edges: T = top of the cell, R = right, B = bottom, L = left; a key names a grid edge
-    key = lambda t, x, y: t + x + "," + y
+    def key(t, x, y):
+        return t + x + "," + y
     def pointOf(k):
         t = k[0]
         const [x, y] = k.slice(1).split(",").map(Number)
@@ -75,16 +76,17 @@ def traceLoops(a, W, H):
         const v1 = val(x, y + 1)
         const f = (0.5 - v0) / (v1 - v0 or 1e-6)
         return [x, y + Math.max(0, Math.min(1, f))]
-    next = new Map()
+    next = Map()
     # start edge key -> end edge key
-    cross = lambda ax, ay, bx, by, cx, cy: (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
-    cfor let y = -1; y < H; y += 1:
-        cfor let x = -1; x < W; x += 1:
-            const tl = val(x, y) >= 0.5
-            const tr = val(x + 1, y) >= 0.5
-            const br = val(x + 1, y + 1) >= 0.5
-            const bl = val(x, y + 1) >= 0.5
-            const n = (1 if tl else 0) + (1 if tr else 0) + (1 if br else 0) + (1 if bl else 0)
+    def cross(ax, ay, bx, by, cx, cy):
+        return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+    for y in range(-1, H):
+        for x in range(-1, W):
+            tl = val(x, y) >= 0.5
+            tr = val(x + 1, y) >= 0.5
+            br = val(x + 1, y + 1) >= 0.5
+            bl = val(x, y + 1) >= 0.5
+            n = (1 if tl else 0) + (1 if tr else 0) + (1 if br else 0) + (1 if bl else 0)
             if n == 0 or n == 4:
                 continue
             const E = {"T": [key("h", x, y), x + 0.5, y], "R": [key("v", x + 1, y), x + 1, y + 0.5], "B": [key("h", x, y + 1), x + 0.5, y + 1], "L": [key("v", x, y), x, y + 0.5]}
@@ -110,43 +112,54 @@ def traceLoops(a, W, H):
                 ["tl", "tr", "br", "bl"].forEach(each_c)
                 continue
             # one or three corners differ: cut off the odd corner
-            const odd = ["tl", "tr", "br", "bl"].find(lambda c: C[c][2]) if n == 1 else ["tl", "tr", "br", "bl"].find(lambda c: not C[c][2])
+            def find_c(c):
+                return C[c][2]
+            def find_c_2(c):
+                return not C[c][2]
+            odd = ["tl", "tr", "br", "bl"].find(find_c) if n == 1 else ["tl", "tr", "br", "bl"].find(find_c_2)
             const around = {"tl": ["T", "L"], "tr": ["T", "R"], "br": ["R", "B"], "bl": ["B", "L"]}[odd]
             if n == 1 or n == 3:
                 add(around[0], around[1], C[odd][0], C[odd][1], C[odd][2])
                 continue
             # two corners differ: a straight cut
-            const cut = ["L", "R"] if tl and tr else (["L", "R"] if bl and br else (["T", "B"] if tl and bl else ["T", "B"]))
-            const ref = C.tl if tl and tr else (C.bl if bl and br else (C.tl if tl and bl else C.tr))
+            cut = ["L", "R"] if tl and tr else (["L", "R"] if bl and br else (["T", "B"] if tl and bl else ["T", "B"]))
+            ref = C.tl if tl and tr else (C.bl if bl and br else (C.tl if tl and bl else C.tr))
             add(cut[0], cut[1], ref[0], ref[1], ref[2])
     loops = []
-    seen = new Set()
+    seen = Set()
     for start in next.keys():
         if seen.has(start):
             continue
-        const pts = []
+        pts = []
         let k = start
-        let guard = 0
+        guard = 0
         while k and not seen.has(k) and (guard++) < 4000000:
             seen.add(k)
             pts.push(pointOf(k))
             k = next.get(k)
         if pts.length > 8:
-            loops.push(pts.map(lambda p: {"x": p[0], "y": p[1]}))
+            def map_p(p):
+                return {"x": p[0], "y": p[1]}
+            loops.push(pts.map(map_p))
     return loops
 # ---------- 3. simplify and fit smooth curves (Schneider's algorithm) ----------
-sub = lambda a, b: {"x": a.x - b.x, "y": a.y - b.y}
-add = lambda a, b: {"x": a.x + b.x, "y": a.y + b.y}
-mul = lambda a, s: {"x": a.x * s, "y": a.y * s}
-dot = lambda a, b: a.x * b.x + a.y * b.y
-len = lambda a: Math.hypot(a.x, a.y)
+def sub(a, b):
+    return {"x": a.x - b.x, "y": a.y - b.y}
+def add(a, b):
+    return {"x": a.x + b.x, "y": a.y + b.y}
+def mul(a, s):
+    return {"x": a.x * s, "y": a.y * s}
+def dot(a, b):
+    return a.x * b.x + a.y * b.y
+def len(a):
+    return Math.hypot(a.x, a.y)
 def unit(a):
     l = len(a) or 1
     return {"x": a.x / l, "y": a.y / l}
 def rdp(pts, eps, closed):
     if pts.length < 4:
         return pts
-    keep = new Uint8Array(pts.length)
+    keep = Uint8Array(pts.length)
     def run(i, j):
         max = 0
         at = -1
@@ -170,9 +183,9 @@ def rdp(pts, eps, closed):
             run(at, j)
     if closed:
         # split at the two farthest-apart points so both halves are open runs
-        let far = 0
-        let fd = -1
-        cfor let m = 1; m < pts.length; m += 1:
+        far = 0
+        fd = -1
+        for m in range(1, pts.length):
             const d = (pts[m].x - pts[0].x) ** 2 + (pts[m].y - pts[0].y) ** 2
             if d > fd:
                 fd = d
@@ -180,14 +193,18 @@ def rdp(pts, eps, closed):
         keep[0] = 1
         keep[far] = 1
         run(0, far)
-        const tail = pts.slice(far).concat([pts[0]])
-        const kept2 = rdpOpen(tail, eps)
-        const first = pts.filter(lambda _, m: keep[m])
+        tail = pts.slice(far).concat([pts[0]])
+        kept2 = rdpOpen(tail, eps)
+        def keep_2(_, m):
+            return keep[m]
+        first = pts.filter(keep_2)
         return first.concat(kept2.slice(1, -1))
     keep[0] = 1
     keep[pts.length - 1] = 1
     run(0, pts.length - 1)
-    return pts.filter(lambda _, m: keep[m])
+    def keep_3(_, m):
+        return keep[m]
+    return pts.filter(keep_3)
 def rdpOpen(pts, eps):
     return rdp(pts, eps, False)
 def bezAt(b, t):
@@ -201,10 +218,12 @@ def bezDeriv(b, t, n):
     return {"x": 6 * u * (b[2].x - 2 * b[1].x + b[0].x) + 6 * t * (b[3].x - 2 * b[2].x + b[1].x), "y": 6 * u * (b[2].y - 2 * b[1].y + b[0].y) + 6 * t * (b[3].y - 2 * b[2].y + b[1].y)}
 def chordParams(pts):
     u = [0]
-    cfor let i = 1; i < pts.length; i += 1:
+    for i in range(1, pts.length):
         u.push(u[i - 1] + len(sub(pts[i], pts[i - 1])))
     total = u[u.length - 1] or 1
-    return u.map(lambda v: v / total)
+    def map_v(v):
+        return v / total
+    return u.map(map_v)
 def generateBezier(pts, u, t1, t2):
     p0 = pts[0]
     p3 = pts[pts.length - 1]
@@ -213,19 +232,19 @@ def generateBezier(pts, u, t1, t2):
     c11 = 0
     x0 = 0
     x1 = 0
-    cfor let i = 0; i < pts.length; i += 1:
-        const t = u[i]
-        const s = 1 - t
-        const b0 = s * s * s
-        const b1 = 3 * t * s * s
-        const b2 = 3 * t * t * s
-        const b3 = t * t * t
-        const a1 = mul(t1, b1)
-        const a2 = mul(t2, b2)
+    for i in range(pts.length):
+        t = u[i]
+        s = 1 - t
+        b0 = s * s * s
+        b1 = 3 * t * s * s
+        b2 = 3 * t * t * s
+        b3 = t * t * t
+        a1 = mul(t1, b1)
+        a2 = mul(t2, b2)
         c00 += dot(a1, a1)
         c01 += dot(a1, a2)
         c11 += dot(a2, a2)
-        const tmp = sub(pts[i], add(mul(p0, b0 + b1), mul(p3, b2 + b3)))
+        tmp = sub(pts[i], add(mul(p0, b0 + b1), mul(p3, b2 + b3)))
         x0 += dot(a1, tmp)
         x1 += dot(a2, tmp)
     det = c00 * c11 - c01 * c01
@@ -252,15 +271,15 @@ def maxError(b, pts, u):
     max = 0
     at = Math.floor(pts.length / 2)
     cfor let i = 1; i < pts.length - 1; i += 1:
-        const d = sub(bezAt(b, u[i]), pts[i])
-        const e = dot(d, d)
+        d = sub(bezAt(b, u[i]), pts[i])
+        e = dot(d, d)
         if e > max:
             max = e
             at = i
     return {"max": max, "at": at}
 def fitCubic(pts, t1, t2, err, out):
     if pts.length == 2:
-        const d = len(sub(pts[1], pts[0])) / 3
+        d = len(sub(pts[1], pts[0])) / 3
         out.push([pts[0], add(pts[0], mul(t1, d)), add(pts[1], mul(t2, d)), pts[1]])
         return
     u = chordParams(pts)
@@ -271,7 +290,7 @@ def fitCubic(pts, t1, t2, err, out):
         out.push(b)
         return
     if max < err * 16:
-        cfor let it = 0; it < 6; it += 1:
+        for it in range(6):
             u = reparam(b, pts, u)
             b = generateBezier(pts, u, t1, t2)
             js(r"""({ max, at } = maxError(b, pts, u));""")
@@ -299,19 +318,23 @@ def fitLoop(loop, eps, err):
         return None
     n = pts.length
     # corners: the outline turns sharply
-    corner = new Array(n).fill(False)
+    corner = Array(n).fill(False)
     CORNER = Math.cos(50 * Math.PI / 180)
-    cfor let i = 0; i < n; i += 1:
-        const p = pts[(i + n - 1) % n]
+    for i in range(n):
+        p = pts[(i + n - 1) % n]
         const c = pts[i]
-        const q = pts[(i + 1) % n]
-        const v1 = sub(c, p)
-        const v2 = sub(q, c)
+        q = pts[(i + 1) % n]
+        v1 = sub(c, p)
+        v2 = sub(q, c)
         if len(v1) < 1e-6 or len(v2) < 1e-6:
             continue
         if dot(unit(v1), unit(v2)) < CORNER:
             corner[i] = True
-    cornerIdx = corner.map(lambda c, i: i if c else -1).filter(lambda i: i >= 0)
+    def map_c(c, i):
+        return i if c else -1
+    def keep_i(i):
+        return i >= 0
+    cornerIdx = corner.map(map_c).filter(keep_i)
     segs = []
     def closedPts(from_, to):
         # points from index "from" around to index "to" (inclusive), wrapping
@@ -326,12 +349,12 @@ def fitLoop(loop, eps, err):
     if not cornerIdx.length:
         # smooth loop: one run starting and ending at point 0
         const run = closedPts(0, 0)
-        const tStart = unit(sub(pts[1], pts[n - 1]))
-        const out = fitRun(run, err, tStart, mul(tStart, -1))
+        tStart = unit(sub(pts[1], pts[n - 1]))
+        out = fitRun(run, err, tStart, mul(tStart, -1))
         return out
-    cfor let c = 0; c < cornerIdx.length; c += 1:
-        const a = cornerIdx[c]
-        const b = cornerIdx[(c + 1) % cornerIdx.length]
+    for c in range(cornerIdx.length):
+        a = cornerIdx[c]
+        b = cornerIdx[(c + 1) % cornerIdx.length]
         const run = closedPts(a, b)
         if run.length < 2:
             continue
@@ -354,16 +377,16 @@ def nodesFromSegs(segs):
     return nodes
 def area(pts):
     s = 0
-    cfor let i = 0; i < pts.length; i += 1:
-        const p = pts[i]
-        const q = pts[(i + 1) % pts.length]
+    for i in range(pts.length):
+        p = pts[i]
+        q = pts[(i + 1) % pts.length]
         s += p.x * q.y - q.x * p.y
     return s / 2
 def inside(pt, poly):
     c = False
     cfor let i = 0, j = poly.length - 1; i < poly.length; j = (i++):
-        const a = poly[i]
-        const b = poly[j]
+        a = poly[i]
+        b = poly[j]
         if (a.y > pt.y) != (b.y > pt.y) and pt.x < (b.x - a.x) * (pt.y - a.y) / (b.y - a.y) + a.x:
             c = not c
     return c
@@ -387,16 +410,26 @@ def textToPieces(obj):
     if not shapes.length:
         return []
     # outer outlines and holes have opposite directions
-    biggest = shapes.reduce(lambda m, s: s if Math.abs(s.area) > Math.abs(m.area) else m, shapes[0])
+    def reduce_m(m, s):
+        return s if Math.abs(s.area) > Math.abs(m.area) else m
+    biggest = shapes.reduce(reduce_m, shapes[0])
     outerSign = Math.sign(biggest.area) or 1
-    outers = shapes.filter(lambda s: Math.sign(s.area) == outerSign).sort(lambda a, b: Math.abs(a.area) - Math.abs(b.area))
-    holes = shapes.filter(lambda s: Math.sign(s.area) != outerSign)
+    def keep_s(s):
+        return Math.sign(s.area) == outerSign
+    def compare_a(a, b):
+        return Math.abs(a.area) - Math.abs(b.area)
+    outers = shapes.filter(keep_s).sort(compare_a)
+    def keep_s_2(s):
+        return Math.sign(s.area) != outerSign
+    holes = shapes.filter(keep_s_2)
     def each_o(o):
         o.holes = []
     outers.forEach(each_o)
     def each_h(h):
         probe = h.raw[0]
-        owner = outers.find(lambda o: Math.abs(o.area) > Math.abs(h.area) and inside(probe, o.raw))
+        def find_o(o):
+            return Math.abs(o.area) > Math.abs(h.area) and inside(probe, o.raw)
+        owner = outers.find(find_o)
         if owner:
             owner.holes.push(h)
     holes.forEach(each_h)
@@ -409,26 +442,36 @@ def textToPieces(obj):
         x = (obj.x or 0) + (p.x - R.ox) / R.k
         y = (obj.y or 0) + (p.y - R.oy) / R.k
         if rad:
-            const dx = x - cen.x
-            const dy = y - cen.y
+            dx = x - cen.x
+            dy = y - cen.y
             x = cen.x + dx * cs - dy * sn
             y = cen.y + dx * sn + dy * cs
         return {"x": x, "y": y}
     keep = JSON.parse(JSON.stringify(obj))
-    js(r"""['text', 'fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 'underline', 'strike', 'letterSpacing', 'textAlign', 'x', 'y', 'rotation'].forEach((k) => delete keep[k]);""")
+    def each_k(k):
+        return js("delete keep[k]")
+    ["text", "fontSize", "fontFamily", "fontWeight", "fontStyle", "underline", "strike", "letterSpacing", "textAlign", "x", "y", "rotation"].forEach(each_k)
     def pathOf(s):
-        segs = s.segs.map(lambda b: b.map(place))
+        def map_b(b):
+            return b.map(place)
+        segs = s.segs.map(map_b)
         return Object.assign({}, JSON.parse(JSON.stringify(keep)), {"type": "path", "pathMode": "bezier", "nodes": nodesFromSegs(segs), "rotation": 0})
     result = []
     # left to right, like reading
-    outers.sort(lambda a, b: Math.min(*a.raw.map(lambda p: p.x)) - Math.min(*b.raw.map(lambda p: p.x)))
+    def compare_a_2(a, b):
+        def map_p_2(p):
+            return p.x
+        def map_p_3(p):
+            return p.x
+        return Math.min(*a.raw.map(map_p_2)) - Math.min(*b.raw.map(map_p_3))
+    outers.sort(compare_a_2)
     def each_o_2(o):
         parts = [pathOf(o)].concat(o.holes.map(pathOf))
         if parts.length == 1:
             result.push(parts[0])
             return
         acc = {"type": "boolean", "op": "exclude", "children": [parts[0], parts[1]], "opacity": 1 if keep.opacity == undefined else keep.opacity, "rotation": 0, "blur": keep.blur or 0}
-        cfor let k = 2; k < parts.length; k += 1:
+        for k in range(2, parts.length):
             acc = {"type": "boolean", "op": "exclude", "children": [acc, parts[k]], "opacity": 1, "rotation": 0, "blur": 0}
         # the pieces inside keep their own look; the wrapper carries opacity and blur only once
         def each_p(p):

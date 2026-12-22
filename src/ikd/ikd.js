@@ -13,7 +13,7 @@ function fn_root_oyel(root) {
     return f;
   }
   function parse(text) {
-    let L, cells, buf, imports, i;
+    let L, cells, buf, imports, line, m, j, body, cell, k, o, i;
     L = String((text || "")).replace(/\r/g, "").split("\n");
     cells = [];
     buf = [];
@@ -31,28 +31,28 @@ function fn_root_oyel(root) {
       buf = [];
     }
     for (let i = 0; i < L.length; i += 1) {
-      const line = L[i];
+      line = L[i];
       if ((((!cells.length) && (!buf.length)) && /^\{import\s+[^}]*\}\s*$/.test(line))) {
         imports.push(line.trim());
         continue;
       }
-      const m = FENCE.exec(line);
+      m = FENCE.exec(line);
       if (m && m[1]) {
         flush();
-        let j = i + 1;
-        const body = [];
+        j = i + 1;
+        body = [];
         while (((j < L.length) && (!/^```\s*$/.test(L[j])))) {
           body.push(L[((j++))]);
         }
-        const cell = {type: "code", lang: m[1].toLowerCase(), flags: flagsOf(m[2]), src: body.join("\n"), out: []};
-        let k = j + 1;
+        cell = {type: "code", lang: m[1].toLowerCase(), flags: flagsOf(m[2]), src: body.join("\n"), out: []};
+        k = j + 1;
         while ((k < L.length) && (!L[k].trim())) {
           k += 1;
         }
         if ((k < L.length) && /^::result\s*$/.test(L[k])) {
           k += 1;
           while ((k < L.length) && (!/^::end\s*$/.test(L[k]))) {
-            const o = /^(log|err|val|html|table)\| ?(.*)$/.exec(L[k]);
+            o = /^(log|err|val|html|table)\| ?(.*)$/.exec(L[k]);
             if (o) {
               cell.out.push({k: o[1], t: o[2]});
             }
@@ -78,10 +78,16 @@ function fn_root_oyel(root) {
         parts.push(c.src.replace(/\s+$/, ""));
         return;
       }
-      fl = Object.keys((c.flags || {})).filter((k) => c.flags[k]);
+      function keep_k(k) {
+        return c.flags[k];
+      }
+      fl = Object.keys((c.flags || {})).filter(keep_k);
       s = (((("```" + ((c.lang || "js"))) + ((fl.length ? ((" {" + fl.join(" ")) + "}") : ""))) + "\n") + c.src.replace(/\n$/, "")) + "\n```";
       if (c.out && c.out.length) {
-        s += ("\n::result\n" + c.out.map((o) => ((o.k + "| ") + String(o.t).replace(/\n/g, " "))).join("\n")) + "\n::end";
+        function map_o(o) {
+          return (o.k + "| ") + String(o.t).replace(/\n/g, " ");
+        }
+        s += ("\n::result\n" + c.out.map(map_o).join("\n")) + "\n::end";
       }
       parts.push(s);
     }
@@ -89,9 +95,10 @@ function fn_root_oyel(root) {
     return parts.join("\n\n") + "\n";
   }
   function title(nb) {
+    let m;
     for (let c of nb.cells) {
       if (c.type === "text") {
-        const m = /^#{1,6}\s+(.+)$/m.exec(c.src);
+        m = /^#{1,6}\s+(.+)$/m.exec(c.src);
         if (m) {
           return m[1].replace(/[#*`]/g, "").trim();
         }
@@ -100,23 +107,29 @@ function fn_root_oyel(root) {
     return "Untitled notebook";
   }
   function rewrite(code) {
-    let src, lines, li;
+    let src, lines, li, last, body, cand, AF;
     src = code.replace(/\r/g, "");
-    src = src.replace(/^(?:export\s+)?(?:const|let|var)\s+(\{[^}\n]*\})\s*=\s*(.*?);?\s*$/gm, ";($1 = $2)").replace(/^(?:export\s+)?(?:const|let|var)\s+(\[[^\]\n]*\])\s*=/gm, ";$1 =").replace(/^(?:export\s+)?(?:const|let|var)\s+/gm, "").replace(/^(?:export\s+)?(async\s+)?function(\s*\*?)\s+([A-Za-z_$][\w$]*)\s*\(/gm, (m, a, s, n) => (((((((n + " = ") + ((a || ""))) + "function") + s) + " ") + n) + "(")).replace(/^(?:export\s+)?class\s+([A-Za-z_$][\w$]*)/gm, (m, n) => ((n + " = class ") + n));
+    function replace_m(m, a, s, n) {
+      return ((((((n + " = ") + ((a || ""))) + "function") + s) + " ") + n) + "(";
+    }
+    function replace_m_2(m, n) {
+      return (n + " = class ") + n;
+    }
+    src = src.replace(/^(?:export\s+)?(?:const|let|var)\s+(\{[^}\n]*\})\s*=\s*(.*?);?\s*$/gm, ";($1 = $2)").replace(/^(?:export\s+)?(?:const|let|var)\s+(\[[^\]\n]*\])\s*=/gm, ";$1 =").replace(/^(?:export\s+)?(?:const|let|var)\s+/gm, "").replace(/^(?:export\s+)?(async\s+)?function(\s*\*?)\s+([A-Za-z_$][\w$]*)\s*\(/gm, replace_m).replace(/^(?:export\s+)?class\s+([A-Za-z_$][\w$]*)/gm, replace_m_2);
     lines = src.split("\n");
     li = lines.length - 1;
     while ((li >= 0) && (!lines[li].trim())) {
       li -= 1;
     }
     if (li >= 0) {
-      const last = lines[li].trim().replace(/;$/, "");
+      last = lines[li].trim().replace(/;$/, "");
       if (((((/^[A-Za-z_$(\[\d"'`!+-]/.test(last) && (!/^(if|for|while|do|switch|try|return|throw|break|continue|import|await\s+\w+\s*;?$|\}|else|case|default)\b/.test(last))) && (!/[{,]$/.test(last))) && (!/^[\w$.]+\s*(=|\+=|-=|\*=|\/=)[^=]/.test(last))) && (!/^[\w$.]+\s*(\+\+|--)$/.test(last)))) {
-        const body = lines.slice(0, li).join("\n");
-        const cand = ((body + "\nreturn (") + last) + "\n);";
+        body = lines.slice(0, li).join("\n");
+        cand = ((body + "\nreturn (") + last) + "\n);";
         try {
           async function get_prototype_of_fn() {
           }
-          const AF = Object.getPrototypeOf(get_prototype_of_fn).constructor;
+          AF = Object.getPrototypeOf(get_prototype_of_fn).constructor;
           new AF("console", "display", cand);
           return cand;
         } catch (__e1) {
@@ -137,7 +150,7 @@ function fn_root_oyel(root) {
     start() {
       this.w = new Worker(URL.createObjectURL(new Blob([WORKER], {type: "text/javascript"})));
       this.pending = new Map();
-      const fn_e = (e) => {
+      const onmessage_2 = (e) => {
         let p;
         p = this.pending.get(e.data.id);
         if (p) {
@@ -146,7 +159,7 @@ function fn_root_oyel(root) {
           p.ok(e.data);
         }
       };
-      this.w.onmessage = fn_e;
+      this.w.onmessage = onmessage_2;
     }
     restart() {
       try {

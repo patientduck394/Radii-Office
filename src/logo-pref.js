@@ -108,11 +108,11 @@
       document.body.appendChild(box);
     }
   }
-  function fn_v(v) {
+  function set_2(v) {
     save(((v === "classic") ? "classic" : "new"));
     apply();
   }
-  RadiiLogo = window.RadiiLogo = {get: get, set: fn_v};
+  RadiiLogo = window.RadiiLogo = {get: get, set: set_2};
   function fn() {
     if (queued) {
       return;

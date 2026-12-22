@@ -1,16 +1,20 @@
-# radix: js wrap
+# radix: js strict wrap
 # Waterflow! A clear, glassy notebook. Notes live in this browser (IndexedDB), are written in Keydown,
 # and are edited live with Keydown.js (keydown-engine.js), the same engine as Writeout and Bitbook.
-use strict
 KD = window.Keydown
-$ = lambda id: document.getElementById(id)
+def $(id):
+    return document.getElementById(id)
 body = document.body
 if not KD:
     document.body.insertAdjacentHTML("afterbegin", "<p style=\"padding:30px\">Waterflow could not load its Keydown engine. Reload the page!</p>")
     return
 # ---------- small helpers ----------
-uid = lambda: Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
-esc = lambda t: String("" if t == None else t).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
+def uid():
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
+def esc(t):
+    def replace_c(c):
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
+    return String("" if t == None else t).replace(regex(r'[&<>"]', "g"), replace_c)
 def LS(k, v):
     try:
         return localStorage.getItem(k) if v == undefined else (localStorage.removeItem(k) if v is null else localStorage.setItem(k, v))
@@ -30,8 +34,8 @@ def toast(msg):
         t.hidden = True
     toastT = setTimeout(later, 2600)
 def when(ts):
-    d = new Date(ts)
-    n = new Date()
+    d = Date(ts)
+    n = Date()
     same = d.toDateString() == n.toDateString()
     if same:
         return d.toLocaleTimeString([], {"hour": "numeric", "minute": "2-digit"})
@@ -39,22 +43,32 @@ def when(ts):
     if days < 7 and days >= 0:
         return d.toLocaleDateString([], {"weekday": "short"})
     return d.toLocaleDateString([], {"month": "short", "day": "numeric", "year": undefined if d.getFullYear() == n.getFullYear() else "numeric"})
-ymd = lambda d: d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")
+def ymd(d):
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")
 # ---------- Poolside Keydown (PK): a note is written in PK or in Classic Keydown ('kd') ----------
 PKX = window.PK
-isPK = lambda n: not not n and n.lang == "pk" and not not PKX
-BL = lambda: window.BitLang
-playing = lambda: not not document.querySelector("#wf-stage .bl-view")
+def isPK(n):
+    return not not n and n.lang == "pk" and not not PKX
+def BL():
+    return window.BitLang
+def playing():
+    return not not document.querySelector("#wf-stage .bl-view")
 # a BitLang program has taken over the note: nothing of it is saved
-WM = lambda: window.WaterflowMore
-wikiOut = lambda t: WM().wikiOut(t) if WM() and WM().wikiOut else t
+def WM():
+    return window.WaterflowMore
+def wikiOut(t):
+    return WM().wikiOut(t) if WM() and WM().wikiOut else t
 # [[Note title]] becomes a link the engine draws
-wikiIn = lambda t: WM().wikiIn(t) if WM() and WM().wikiIn else t
-kdOf = lambda n: wikiOut(PKX.toKD(n.text or "") if isPK(n) else n.text or "")
+def wikiIn(t):
+    return WM().wikiIn(t) if WM() and WM().wikiIn else t
+def kdOf(n):
+    return wikiOut(PKX.toKD(n.text or "") if isPK(n) else n.text or "")
 # the Keydown the engine draws
-keep = lambda n, kd: PKX.toPK(wikiIn(kd)) if isPK(n) else wikiIn(kd)
+def keep(n, kd):
+    return PKX.toPK(wikiIn(kd)) if isPK(n) else wikiIn(kd)
 # what a note stores, from drawn Keydown
-newLang = lambda: "kd" if S.kd == "classic" or not PKX else "pk"
+def newLang():
+    return "kd" if S.kd == "classic" or not PKX else "pk"
 # ---------- settings ----------
 DEF = {"theme": "day", "kd": "poolside", "width": 780, "bubbles": True, "sound": False, "spell": True, "outline": True, "mode": "visual"}
 S = Object.assign({}, DEF)
@@ -82,8 +96,8 @@ def blip():
         return
     try:
         actx = actx or new (window.AudioContext or window.webkitAudioContext)()
-        const o = actx.createOscillator()
-        const g = actx.createGain()
+        o = actx.createOscillator()
+        g = actx.createGain()
         o.type = "sine"
         o.frequency.setValueAtTime(880, actx.currentTime)
         o.frequency.exponentialRampToValueAtTime(520, actx.currentTime + 0.09)
@@ -103,20 +117,22 @@ document.addEventListener("click", on_click)
 def fn_2():
     db = None
     def open():
-        def fn_res_2(res):
+        def fn_res(res):
             try:
-                const r = indexedDB.open("waterflow2", 1)
-                def fn_5():
+                r = indexedDB.open("waterflow2", 1)
+                def onupgradeneeded_2():
                     r.result.createObjectStore("notes", {"keyPath": "id"})
-                r.onupgradeneeded = fn_5
-                def fn_6():
+                r.onupgradeneeded = onupgradeneeded_2
+                def onsuccess_2():
                     db = r.result
                     res(True)
-                r.onsuccess = fn_6
-                r.onerror = lambda: res(False)
+                r.onsuccess = onsuccess_2
+                def onerror_2():
+                    return res(False)
+                r.onerror = onerror_2
             except Exception as e:
                 res(False)
-        return new Promise(fn_res_2)
+        return Promise(fn_res)
     def lsAll():
         try:
             return JSON.parse(LS("waterflow2_notes_ls") or "[]")
@@ -126,49 +142,65 @@ def fn_2():
     usingLS = False
     mem = None
     def init():
-        def then_ok_2(ok):
+        def then_ok(ok):
             usingLS = not ok
-        return ready or (ready := open().then(then_ok_2))
-    async def fn_7():
+        return ready or (ready := open().then(then_ok))
+    async def all_2():
         await init()
         if usingLS:
             mem = lsAll()
             return mem.slice()
-        def fn_res_3(res):
+        def fn_res_2(res):
             q = db.transaction("notes").objectStore("notes").getAll()
-            q.onsuccess = lambda: res(q.result or [])
-            q.onerror = lambda: res([])
-        return new Promise(fn_res_3)
-    async def fn_n(n):
+            def onsuccess_3():
+                return res(q.result or [])
+            q.onsuccess = onsuccess_3
+            def onerror_3():
+                return res([])
+            q.onerror = onerror_3
+        return Promise(fn_res_2)
+    async def put_2(n):
         await init()
         if usingLS:
             mem = mem or lsAll()
-            const i = mem.findIndex(lambda x: x.id == n.id)
+            def find_index_x(x):
+                return x.id == n.id
+            i = mem.findIndex(find_index_x)
             if i < 0:
                 mem.push(n)
             else:
                 mem[i] = n
             LS("waterflow2_notes_ls", JSON.stringify(mem))
             return
-        def fn_res_4(res):
+        def fn_res_3(res):
             t = db.transaction("notes", "readwrite")
             t.objectStore("notes").put(n)
-            t.oncomplete = lambda: res()
-            t.onerror = lambda: res()
-        return new Promise(fn_res_4)
-    async def fn_id(id):
+            def oncomplete_2():
+                return res()
+            t.oncomplete = oncomplete_2
+            def onerror_4():
+                return res()
+            t.onerror = onerror_4
+        return Promise(fn_res_3)
+    async def del_2(id):
         await init()
         if usingLS:
-            mem = (mem or lsAll()).filter(lambda x: x.id != id)
+            def keep_x(x):
+                return x.id != id
+            mem = (mem or lsAll()).filter(keep_x)
             LS("waterflow2_notes_ls", JSON.stringify(mem))
             return
-        def fn_res_5(res):
+        def fn_res_4(res):
             t = db.transaction("notes", "readwrite")
             t.objectStore("notes").delete(id)
-            t.oncomplete = lambda: res()
-            t.onerror = lambda: res()
-        return new Promise(fn_res_5)
-    return {"all": fn_7, "put": fn_n, "del": fn_id}
+            def oncomplete_3():
+                return res()
+            t.oncomplete = oncomplete_3
+            def onerror_5():
+                return res()
+            t.onerror = onerror_5
+        return Promise(fn_res_4)
+    return {"all": all_2, "put": put_2, "del": del_2}
 store = fn_2()
 # ---------- state ----------
 notes = []
@@ -182,7 +214,8 @@ try:
     nbs = JSON.parse(LS("waterflow2_nbs") or "[]")
 except Exception as e:
     nbs = []
-saveNbs = lambda: LS("waterflow2_nbs", JSON.stringify(nbs))
+def saveNbs():
+    return LS("waterflow2_nbs", JSON.stringify(nbs))
 def loadScratch():
     t = ""
     try:
@@ -193,7 +226,7 @@ def loadScratch():
 def blank(extra):
     return Object.assign({"id": uid(), "lang": newLang(), "title": "", "text": "", "nb": "", "tags": [], "pinned": False, "color": "", "created": Date.now(), "updated": Date.now(), "trashed": 0}, extra or {})
 # ---------- saving ----------
-dirty = new Set()
+dirty = Set()
 saveT = 0
 def touch(n):
     n.updated = Date.now()
@@ -213,7 +246,9 @@ async def flush():
     ids = Array.from(dirty)
     dirty.clear()
     for id in ids:
-        const n = notes.find(lambda x: x.id == id)
+        def find_x(x):
+            return x.id == id
+        n = notes.find(find_x)
         if n:
             await store.put(n)
     setSaved()
@@ -223,45 +258,47 @@ def setSaved():
     $("wf-saved").classList.remove("busy")
 def on_pagehide():
     if dirty.size:
-        const ids = Array.from(dirty)
+        ids = Array.from(dirty)
         dirty.clear()
         def each_id(id):
-            n = notes.find(lambda x: x.id == id)
+            def find_x_2(x):
+                return x.id == id
+            n = notes.find(find_x_2)
             if n:
                 store.put(n)
         ids.forEach(each_id)
 window.addEventListener("pagehide", on_pagehide)
 # ---------- the Keydown highlighter (Monokai), the same one the Source mode of Writeout and Bitbook uses ----------
 def escH(t):
-    def replace_c(c):
+    def replace_c_2(c):
         return {"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]
-    return String(t).replace(regex(r"[&<>]", "g"), replace_c)
+    return String(t).replace(regex(r"[&<>]", "g"), replace_c_2)
 def sp(cls, t):
     return "<span class=\"" + cls + "\">" + escH(t) + "</span>"
 # chip and tag marks: ++R+ ++ ;;R; !!#R# #R# ##  ~X~ =R= ^^R^ %R% &&  *sp(  @family-1@  and friends
 MARKS = "\\{(?:bar|mark|tip)(?:\\s+[#\\w-]+)*(?:\\|[^{}\\n]*)?\\}|\\{/?(?:sc|dots|dim|tip)\\}|\\+\\+[A-Z]{1,2}(?:==|~~|\\^\\^|!!|%%|\\?\\?|##|\\.\\.|--|,,|\\|\\||<<|>>|\\(\\(|\\)\\)|\"\"|\\x27\\x27|\\]\\]|\\}\\}|::|//|;;|\\*\\*|__|&&|@@|[=~^!%?*#\\-/:.,;<>|_+$)}@(&\"\\x27{\\[0-9]\\]|[=~^!%?*#\\-/:.,;&+$@_0-9]\\)|[=~^!%?*#\\-/:.,;&+$@_0-9][}:]|[=~^!%?*#\\-/:.,;&+$@_0-9]\\(|[+~!%?*:^=/\\-@;#&.,_$|<>()\\[\\]{}\"\\x271234567890])|;;[A-Z]{1,2}[;:~]|(?:~~|==|//|\\(\\()[A-Z]{1,2}[~=./(^]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,.\"\\x270-9]\\]?[A-Z]{1,2}[#!]?|[!?]{2}[A-Z]{1,2}[!?]|#\\/[A-Z]{1,2}[\\/=~+^%!?#.\\-*@&$|<>_()\\[\\]{}\"1-4]|#[A-Z]{1,2}#(?:[_~=.][a-z]*)?|~[A-Z][A-Z0-9-]*~|=[A-Z]{1,2}=|\\^\\^[A-Z]{1,2}\\^|%[A-Z]{1,2}%|%\\d{1,2}%[A-Z]{1,2}%|&&|@[a-z0-9]+(?:-[1-5])?@|##|#_|#~|#=|#\\]|#-|#\\[\\[|#\\[|#>|\\+\\+|;;|\\^\\^|!!|\\?\\?|\\*>|\\+>"
-INLINE = new RegExp("(`[^`\\n]+`(?:\\{[A-Za-z0-9|-]+\\})?)|(\\$\\$[^$\\n]+\\$\\$|\\$[^$\\n]+\\$)|(\\[\\[[^\\]\\n]+\\]\\]|\\[[^\\]\\n]+\\]\\([^)\\n]+\\))|(\\*\\*[^*\\n]+\\*\\*)|(\\{\\{[^{}\\n]*\\}\\}|\\[\\^[^\\]\\n]+\\]|\\{align=[a-z]+\\})|(#[A-Z]{1,2}(?:\\.[a-z]+)?\\(|\\*sp\\(|#[%^+:;][A-Z]{1,2}[%^+:;]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,.\"\\x270-9]\\]?[A-Z]{1,2}#)|(" + MARKS + ")|(\\*[^*\\s][^*\\n]*\\*)|(⟪…[^⟫\\n]*⟫)|(\\[(?:__|##)\\d+(?:\\|[^\\]\\n]*)?\\])", "g")
+INLINE = RegExp("(`[^`\\n]+`(?:\\{[A-Za-z0-9|-]+\\})?)|(\\$\\$[^$\\n]+\\$\\$|\\$[^$\\n]+\\$)|(\\[\\[[^\\]\\n]+\\]\\]|\\[[^\\]\\n]+\\]\\([^)\\n]+\\))|(\\*\\*[^*\\n]+\\*\\*)|(\\{\\{[^{}\\n]*\\}\\}|\\[\\^[^\\]\\n]+\\]|\\{align=[a-z]+\\})|(#[A-Z]{1,2}(?:\\.[a-z]+)?\\(|\\*sp\\(|#[%^+:;][A-Z]{1,2}[%^+:;]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,.\"\\x270-9]\\]?[A-Z]{1,2}#)|(" + MARKS + ")|(\\*[^*\\s][^*\\n]*\\*)|(⟪…[^⟫\\n]*⟫)|(\\[(?:__|##)\\d+(?:\\|[^\\]\\n]*)?\\])", "g")
 # (bold, italic and the (...) forms hold more Keydown inside them, so their insides are colored too)
 def hlInline(t):
     out = ""
     last = 0
     let m
-    re = new RegExp(INLINE.source, "g")
+    re = RegExp(INLINE.source, "g")
     # (its own copy: the insides are colored by calling this again)
     while (m := re.exec(t)):
         if m.index > last:
             out += escH(t.slice(last, m.index))
-        let end = m.index + m[0].length
+        end = m.index + m[0].length
         if m[4]:
             out += "<span class=\"m-b\">**" + hlInline(m[0].slice(2, -2)) + "**</span>"
         elif m[8]:
             out += "<span class=\"m-i\">*" + hlInline(m[0].slice(1, -1)) + "*</span>"
         elif m[6]:
             # a name( ... ): the closing ) is the one that matches, counting any ( ) inside
-            let depth = 1
-            let i = end
-            const paren = m[0].charAt(m[0].length - 1) == "("
-            const closer = ")" if paren else m[0].charAt(m[0].length - 1)
+            depth = 1
+            i = end
+            paren = m[0].charAt(m[0].length - 1) == "("
+            closer = ")" if paren else m[0].charAt(m[0].length - 1)
             # (#:G:text: and its cousins end with the same mark that opened them)
             if paren:
                 while i < t.length and depth > 0:
@@ -273,9 +310,9 @@ def hlInline(t):
             else:
                 depth = 1
                 while i < t.length:
-                    const ch = t.charAt(i)
+                    ch = t.charAt(i)
                     if ch == "$":
-                        const z = t.indexOf("$", i + 1)
+                        z = t.indexOf("$", i + 1)
                         if z > 0:
                             i = z + 1
                             continue
@@ -352,7 +389,7 @@ def hlLines(text):
 def highlight(text):
     return hlLines(text).join("\n")
 # ---------- Poolside Keydown in the Source box ----------
-PK_IN = new RegExp("<(" + window.PK.NAMES.join("|") + ("|(?:" + Array.from(window.PK.PSL_SET).join("|") + ")-[1-5]" if window.PK.PSL_SET and window.PK.PSL_SET.size else "") + ")\\s([^<>\\n]+)>", "g") if window.PK else regex(r"$^", "g")
+PK_IN = RegExp("<(" + window.PK.NAMES.join("|") + ("|(?:" + Array.from(window.PK.PSL_SET).join("|") + ")-[1-5]" if window.PK.PSL_SET and window.PK.PSL_SET.size else "") + ")\\s([^<>\\n]+)>", "g") if window.PK else regex(r"$^", "g")
 # Poolside chips are set aside as markers, the rest is colored as Keydown, then the chips are colored and put back
 def withHold(t, color):
     hold = []
@@ -365,7 +402,10 @@ def withHold(t, color):
             return "" + (hold.length - 1) + ""
         s = s.replace(PK_IN, replace_all)
     while s != prev
-    fill = lambda str: str.replace(regex(r"\uE100(\d+)\uE101", "g"), lambda m, i: sp("m-p", "<" + hold[i][0] + " ") + fill(hlInline(hold[i][1])) + sp("m-p", ">"))
+    def fill(str):
+        def replace_m(m, i):
+            return sp("m-p", "<" + hold[i][0] + " ") + fill(hlInline(hold[i][1])) + sp("m-p", ">")
+        return str.replace(regex(r"\uE100(\d+)\uE101", "g"), replace_m)
     return fill(color(s))
 def highlightPK(text):
     fence = False
@@ -386,7 +426,9 @@ def highlightPK(text):
             return escH(m[1]) + sp("m-k", m[2]) + escH(m[3]) + sp("m-p", m[4])
         if (m := regex(r"^(\s*)(\(_)(\s+)(.*?)(\s+)(_\))\s*$", "").exec(l)):
             return escH(m[1]) + sp("m-k", m[2]) + escH(m[3]) + sp("m-p", m[4]) + escH(m[5]) + sp("m-k", m[6])
-        return withHold(l, lambda x: hlLines(x)[0])
+        def with_hold_fn_x(x):
+            return hlLines(x)[0]
+        return withHold(l, with_hold_fn_x)
     return String(text).split("\n").map(map_l).join("\n")
 # typing in Visual: a line written with Poolside marks becomes Keydown the moment Enter or Space is pressed, so the editor formats it
 def pkLive(onlyIfChanged):
@@ -401,17 +443,19 @@ def pkLive(onlyIfChanged):
         b = b.parentNode
     if not b or b.nodeType != 1 or regex(r"^(H[1-6]|UL|OL|TABLE|PRE|BLOCKQUOTE)$", "").test(b.tagName):
         return False
-    if b.children.length and Array.from(b.children).some(lambda c: c.tagName != "BR"):
+    def any_c(c):
+        return c.tagName != "BR"
+    if b.children.length and Array.from(b.children).some(any_c):
         # a line that already holds a chip or a bold word: only the plain text just typed after it is translated
-        const n = sel.anchorNode
+        n = sel.anchorNode
         if not n or n.nodeType != 3 or n.parentNode != b or sel.anchorOffset != n.nodeValue.length:
             return False
-        const t = n.nodeValue.replace(regex(r"\u00a0", "g"), " ")
-        const k = PKX.toKD("x" + t).slice(1)
+        t = n.nodeValue.replace(regex(r"\u00a0", "g"), " ")
+        k = PKX.toKD("x" + t).slice(1)
         if k == t:
             return False
         n.nodeValue = k.replace(regex(r" $", ""), " ")
-        const r2 = document.createRange()
+        r2 = document.createRange()
         r2.setStart(n, n.nodeValue.length)
         r2.collapse(True)
         sel.removeAllRanges()
@@ -430,19 +474,28 @@ def pkLive(onlyIfChanged):
     sel.addRange(r)
     return True
 # ---------- text helpers ----------
-plain = lambda t: String(t or "").replace(regex(r"^\s*(\/{1,4}|<[<>:!?%*+\-=~$#^@&]|\([+.~=*]?\)|\/~)\s", "gm"), " ").replace(regex(r"<[a-z]+\s", "g"), " ").replace(regex(r"^::[a-z]+.*$", "gm"), " ").replace(regex(r"```[^\n]*", "g"), " ").replace(regex(r"[#*~=`>|_^%&+;!@$\[\]{}\\]", "g"), " ").replace(regex(r"\s+", "g"), " ").trim()
-titleOf = lambda n: (n.title or "").trim() or plain(n.text).slice(0, 48) or "Untitled note"
+def plain(t):
+    return String(t or "").replace(regex(r"^\s*(\/{1,4}|<[<>:!?%*+\-=~$#^@&]|\([+.~=*]?\)|\/~)\s", "gm"), " ").replace(regex(r"<[a-z]+\s", "g"), " ").replace(regex(r"^::[a-z]+.*$", "gm"), " ").replace(regex(r"```[^\n]*", "g"), " ").replace(regex(r"[#*~=`>|_^%&+;!@$\[\]{}\\]", "g"), " ").replace(regex(r"\s+", "g"), " ").trim()
+def titleOf(n):
+    return (n.title or "").trim() or plain(n.text).slice(0, 48) or "Untitled note"
 def words(t):
     p = plain(t)
     return p.split(" ").length if p else 0
 def preview(n):
-    lines = String(n.text or "").replace(regex(r"@@program[^\n]*```[\s\S]*?```", "g"), "").split("\n").filter(lambda l: l.trim() and not regex(r"^\s*(#{1,6}|\/{1,4})\s", "").test(l))
+    def keep_l(l):
+        return l.trim() and not regex(r"^\s*(#{1,6}|\/{1,4})\s", "").test(l)
+    lines = String(n.text or "").replace(regex(r"@@program[^\n]*```[\s\S]*?```", "g"), "").split("\n").filter(keep_l)
     return plain(lines.join(" ")).slice(0, 170)
 def nbName(id):
-    b = nbs.find(lambda x: x.id == id)
+    def find_x_3(x):
+        return x.id == id
+    b = nbs.find(find_x_3)
     return b.name if b else ""
 # ---------- the rail ----------
-live = lambda: notes.filter(lambda n: not n.trashed)
+def live():
+    def keep_n(n):
+        return not n.trashed
+    return notes.filter(keep_n)
 def inStream(n):
     if stream.kind == "trash":
         return not not n.trashed
@@ -459,29 +512,44 @@ def inStream(n):
     if stream.kind == "binder":
         return not not (WM() and WM().inBinder and WM().inBinder(n, stream.id))
     if stream.kind == "today":
-        return ymd(new Date(n.created)) == ymd(new Date()) or ymd(new Date(n.updated)) == ymd(new Date())
+        return ymd(Date(n.created)) == ymd(Date()) or ymd(Date(n.updated)) == ymd(Date())
     return True
 def streamRow(kind, label, icon, count, extra):
     on = stream.kind == kind and (not extra or stream.id == extra.id)
     return "<button type=\"button\" class=\"wf-st" + (" on" if on else "") + "\" data-kind=\"" + kind + "\"" + (" data-id=\"" + esc(extra.id) + "\"" if extra else "") + ">" + ("<i class=\"wf-dot\" style=\"background:" + extra.color + "\"></i>" if extra and extra.color else icon) + "<span>" + esc(label) + "</span><em>" + ("" if count == None else count) + "</em>" + ("<i class=\"wf-st-more\" role=\"button\" tabindex=\"0\" data-id=\"" + esc(extra.id) + "\" title=\"Notebook options: rename, color or delete\">" + ICON.more + "</i>" if kind == "nb" else "") + "</button>"
 def renderRail():
     l = live()
-    $("wf-streams").innerHTML = streamRow("all", "All notes", ICON.all, l.length) + streamRow("pinned", "Pinned", ICON.star, l.filter(lambda n: n.pinned).length) + streamRow("today", "Today", ICON.day, l.filter(lambda n: inStreamToday(n)).length) + streamRow("scratch", "Scratch", ICON.scratch, "") + streamRow("trash", "Trash", ICON.trash, notes.filter(lambda n: n.trashed).length or "")
-    $("wf-nbs").innerHTML = nbs.map(lambda b: streamRow("nb", b.name, ICON.book, l.filter(lambda n: n.nb == b.id).length, {"id": b.id, "color": b.color})).join("") or "<p class=\"wf-none\" style=\"padding:4px 8px;text-align:left;font-size:12px\">Notebooks group your notes. Press + to make one!</p>"
+    def keep_n_2(n):
+        return n.pinned
+    def keep_n_3(n):
+        return inStreamToday(n)
+    def keep_n_4(n):
+        return n.trashed
+    $("wf-streams").innerHTML = streamRow("all", "All notes", ICON.all, l.length) + streamRow("pinned", "Pinned", ICON.star, l.filter(keep_n_2).length) + streamRow("today", "Today", ICON.day, l.filter(keep_n_3).length) + streamRow("scratch", "Scratch", ICON.scratch, "") + streamRow("trash", "Trash", ICON.trash, notes.filter(keep_n_4).length or "")
+    def map_b(b):
+        def keep_n_5(n):
+            return n.nb == b.id
+        return streamRow("nb", b.name, ICON.book, l.filter(keep_n_5).length, {"id": b.id, "color": b.color})
+    $("wf-nbs").innerHTML = nbs.map(map_b).join("") or "<p class=\"wf-none\" style=\"padding:4px 8px;text-align:left;font-size:12px\">Notebooks group your notes. Press + to make one!</p>"
     tc = {}
     def each_n(n):
-        def each_t_2(t):
+        def each_t(t):
             tc[t] = (tc[t] or 0) + 1
-        return (n.tags or []).forEach(each_t_2)
+        return (n.tags or []).forEach(each_t)
     l.forEach(each_n)
-    tags = Object.keys(tc).sort(lambda a, b: tc[b] - tc[a] or a.localeCompare(b)).slice(0, 30)
-    $("wf-tagcloud").innerHTML = tags.map(lambda t: "<button type=\"button\" class=\"wf-tag" + (" on" if stream.kind == "tag" and stream.name == t else "") + "\" data-tag=\"" + esc(t) + "\">#" + esc(t) + "</button>").join("") or "<span class=\"wf-none\" style=\"padding:0 6px;font-size:12px\">Tags you add show up here!</span>"
+    def compare_a(a, b):
+        return tc[b] - tc[a] or a.localeCompare(b)
+    tags = Object.keys(tc).sort(compare_a).slice(0, 30)
+    def map_t(t):
+        return "<button type=\"button\" class=\"wf-tag" + (" on" if stream.kind == "tag" and stream.name == t else "") + "\" data-tag=\"" + esc(t) + "\">#" + esc(t) + "</button>"
+    $("wf-tagcloud").innerHTML = tags.map(map_t).join("") or "<span class=\"wf-none\" style=\"padding:0 6px;font-size:12px\">Tags you add show up here!</span>"
     try:
         if WM() and WM().rail:
             WM().rail()
     except Exception as e:
         pass
-inStreamToday = lambda n: ymd(new Date(n.updated)) == ymd(new Date())
+def inStreamToday(n):
+    return ymd(Date(n.updated)) == ymd(Date())
 def on_click_2(e):
     mo = e.target.closest(".wf-st-more")
     if mo:
@@ -529,15 +597,27 @@ def renderList():
     q = $("wf-q").value.trim().toLowerCase()
     arr = [scratch] if stream.kind == "scratch" else notes.filter(inStream)
     if q:
-        arr = arr.filter(lambda n: (n.title + " " + n.text + " " + (n.tags or []).join(" ")).toLowerCase().includes(q))
+        def keep_n_6(n):
+            return (n.title + " " + n.text + " " + (n.tags or []).join(" ")).toLowerCase().includes(q)
+        arr = arr.filter(keep_n_6)
     by = $("wf-sort").value
-    arr.sort(lambda a, b: b.pinned - a.pinned or (titleOf(a).localeCompare(titleOf(b)) if by == "title" else (b.created - a.created if by == "created" else (words(b.text) - words(a.text) if by == "words" else (String(a.color or "~").localeCompare(String(b.color or "~")) if by == "color" else (a.updated - b.updated if by == "old" else b.updated - a.updated))))))
+    def compare_a_2(a, b):
+        return b.pinned - a.pinned or (titleOf(a).localeCompare(titleOf(b)) if by == "title" else (b.created - a.created if by == "created" else (words(b.text) - words(a.text) if by == "words" else (String(a.color or "~").localeCompare(String(b.color or "~")) if by == "color" else (a.updated - b.updated if by == "old" else b.updated - a.updated)))))
+    arr.sort(compare_a_2)
     $("wf-listcount").textContent = arr.length + (" note" if arr.length == 1 else " notes")
-    $("wf-cards").innerHTML = arr.map(lambda n: "<button type=\"button\" class=\"wf-cardn" + (" on" if cur and cur.id == n.id else "") + "\" data-id=\"" + esc(n.id) + "\" role=\"listitem\" style=\"--c:" + (n.color or n.nb and (nbs.find(lambda b: b.id == n.nb) or {}).color or "transparent") + "\"><b><span>" + esc(titleOf(n)) + "</span>" + (ICON.pin if n.pinned else "") + "</b><p>" + esc(preview(n) or "Empty note") + "</p><small>" + esc(when(n.updated)) + ("<i>" + esc(nbName(n.nb)) + "</i>" if n.nb else "") + (n.tags or []).slice(0, 2).map(lambda t: "<i>#" + esc(t) + "</i>").join("") + "</small></button>").join("") or "<div class=\"wf-none\">" + ("Nothing matches that search!" if q else ("The trash is empty!" if stream.kind == "trash" else "No notes here yet. Press New note!")) + "</div>"
+    def map_n(n):
+        def find_b(b):
+            return b.id == n.nb
+        def map_t_2(t):
+            return "<i>#" + esc(t) + "</i>"
+        return "<button type=\"button\" class=\"wf-cardn" + (" on" if cur and cur.id == n.id else "") + "\" data-id=\"" + esc(n.id) + "\" role=\"listitem\" style=\"--c:" + (n.color or n.nb and (nbs.find(find_b) or {}).color or "transparent") + "\"><b><span>" + esc(titleOf(n)) + "</span>" + (ICON.pin if n.pinned else "") + "</b><p>" + esc(preview(n) or "Empty note") + "</p><small>" + esc(when(n.updated)) + ("<i>" + esc(nbName(n.nb)) + "</i>" if n.nb else "") + (n.tags or []).slice(0, 2).map(map_t_2).join("") + "</small></button>"
+    $("wf-cards").innerHTML = arr.map(map_n).join("") or "<div class=\"wf-none\">" + ("Nothing matches that search!" if q else ("The trash is empty!" if stream.kind == "trash" else "No notes here yet. Press New note!")) + "</div>"
 def on_click_3(e):
     c = e.target.closest(".wf-cardn")
     if c:
-        const n = scratch if c.dataset.id == "scratch" else notes.find(lambda x: x.id == c.dataset.id)
+        def find_x_4(x):
+            return x.id == c.dataset.id
+        n = scratch if c.dataset.id == "scratch" else notes.find(find_x_4)
         if n:
             openNote(n)
 $("wf-cards").addEventListener("click", on_click_3)
@@ -557,7 +637,9 @@ def showMode(m):
     mode = m
     S.mode = m
     LS("waterflow2_settings", JSON.stringify(S))
-    document.querySelectorAll(".wf-modes button").forEach(lambda b: b.setAttribute("aria-selected", "true" if b.dataset.mode == m else "false"))
+    def each_b(b):
+        return b.setAttribute("aria-selected", "true" if b.dataset.mode == m else "false")
+    document.querySelectorAll(".wf-modes button").forEach(each_b)
     $("wf-visual").hidden = m != "visual"
     $("wf-view").hidden = m != "view"
     $("wf-srcwrap").hidden = m != "source"
@@ -568,7 +650,7 @@ def loadMode():
     if mode == "visual":
         ed.setText(kdOf(cur))
     elif mode == "view":
-        const v = $("wf-view")
+        v = $("wf-view")
         v.innerHTML = KD.render(kdOf(cur))
         try:
             KD.upgrade(v)
@@ -598,7 +680,11 @@ def switchMode(m):
     showMode(m)
     loadMode()
     afterTextChange(False)
-document.querySelectorAll(".wf-modes button").forEach(lambda b: b.addEventListener("click", lambda: switchMode(b.dataset.mode)))
+def each_b_2(b):
+    def on_click_5():
+        return switchMode(b.dataset.mode)
+    return b.addEventListener("click", on_click_5)
+document.querySelectorAll(".wf-modes button").forEach(each_b_2)
 def paintSource():
     t = $("wf-source").value
     $("wf-hl").innerHTML = (highlightPK(t) if isPK(cur) else highlight(t)) + "\n"
@@ -614,10 +700,10 @@ $("wf-source").addEventListener("scroll", on_scroll)
 def on_keydown_2(e):
     if e.key == "Tab":
         e.preventDefault()
-        const t = e.target
-        const a = t.selectionStart
+        t = e.target
+        a = t.selectionStart
         t.setRangeText("    ", a, t.selectionEnd, "end")
-        t.dispatchEvent(new Event("input"))
+        t.dispatchEvent(Event("input"))
 $("wf-source").addEventListener("keydown", on_keydown_2)
 def afterTextChange(save):
     if not cur:
@@ -643,18 +729,20 @@ def outline():
         if m:
             hs.push([m[1].length, plain(m[2]) or m[2], hs.length])
     String(cur.text or "").split("\n").forEach(each_l)
-    $("wf-outline").innerHTML = hs.map(lambda h: "<button type=\"button\" class=\"l" + h[0] + "\" data-i=\"" + h[2] + "\">" + esc(h[1]) + "</button>").join("") if hs.length else "<p>Headings (start a line with #) show up here!</p>"
-def on_click_5(e):
+    def map_h(h):
+        return "<button type=\"button\" class=\"l" + h[0] + "\" data-i=\"" + h[2] + "\">" + esc(h[1]) + "</button>"
+    $("wf-outline").innerHTML = hs.map(map_h).join("") if hs.length else "<p>Headings (start a line with #) show up here!</p>"
+def on_click_6(e):
     b = e.target.closest("button")
     if not b:
         return
     i = Number(b.dataset.i)
     if mode == "source":
-        const ta = $("wf-source")
-        let pos = 0
-        let k = -1
-        const lines = ta.value.split("\n")
-        cfor let j = 0; j < lines.length; j += 1:
+        ta = $("wf-source")
+        pos = 0
+        k = -1
+        lines = ta.value.split("\n")
+        for j in range(lines.length):
             if (regex(r"^\/{1,4}\s+", "") if isPK(cur) else regex(r"^#{1,6}\s+", "")).test(lines[j]):
                 k += 1
                 if k == i:
@@ -662,27 +750,33 @@ def on_click_5(e):
             pos += lines[j].length + 1
         ta.focus()
         ta.setSelectionRange(pos, pos)
-        const ratio = pos / Math.max(1, ta.value.length)
+        ratio = pos / Math.max(1, ta.value.length)
         ta.scrollTop = Math.max(0, ratio * ta.scrollHeight - 80)
         $("wf-hl").scrollTop = ta.scrollTop
     else:
-        const root = $("wf-view") if mode == "view" else $("wf-visual")
-        const h = Array.from(root.querySelectorAll("h1,h2,h3,h4"))[i]
+        root = $("wf-view") if mode == "view" else $("wf-visual")
+        h = Array.from(root.querySelectorAll("h1,h2,h3,h4"))[i]
         if h:
             h.scrollIntoView({"behavior": "smooth", "block": "start"})
-$("wf-outline").addEventListener("click", on_click_5)
+$("wf-outline").addEventListener("click", on_click_6)
 def info():
     if not cur:
         return
-    $("wf-info").innerHTML = "<dt>Created</dt><dd>" + esc(new Date(cur.created).toLocaleString([], {"dateStyle": "medium", "timeStyle": "short"})) + "</dd><dt>Edited</dt><dd>" + esc(new Date(cur.updated).toLocaleString([], {"dateStyle": "medium", "timeStyle": "short"})) + "</dd><dt>Words</dt><dd>" + words(cur.text).toLocaleString() + "</dd><dt>Characters</dt><dd>" + String(cur.text or "").length.toLocaleString() + "</dd>" + ("<dt>Notebook</dt><dd>" + esc(nbName(cur.nb)) + "</dd>" if cur.nb else "")
+    $("wf-info").innerHTML = "<dt>Created</dt><dd>" + esc(Date(cur.created).toLocaleString([], {"dateStyle": "medium", "timeStyle": "short"})) + "</dd><dt>Edited</dt><dd>" + esc(Date(cur.updated).toLocaleString([], {"dateStyle": "medium", "timeStyle": "short"})) + "</dd><dt>Words</dt><dd>" + words(cur.text).toLocaleString() + "</dd><dt>Characters</dt><dd>" + String(cur.text or "").length.toLocaleString() + "</dd>" + ("<dt>Notebook</dt><dd>" + esc(nbName(cur.nb)) + "</dd>" if cur.nb else "")
     $("wf-when").textContent = "Edited " + when(cur.updated)
 def renderMeta():
     $("wf-title").value = cur.title or ""
     $("wf-title").readOnly = not not cur.scratch
     $("wf-pin").classList.toggle("on", not not cur.pinned)
-    $("wf-nbselect").innerHTML = "<option value=\"\">No notebook</option>" + nbs.map(lambda b: "<option value=\"" + esc(b.id) + "\"" + (" selected" if cur.nb == b.id else "") + ">" + esc(b.name) + "</option>").join("")
-    $("wf-chips").innerHTML = (cur.tags or []).map(lambda t: "<span class=\"wf-chip\">#" + esc(t) + "<button type=\"button\" data-rm=\"" + esc(t) + "\" aria-label=\"Remove tag " + esc(t) + "\">×</button></span>").join("")
-    $("wf-colors").innerHTML = COLORS.map(lambda c: "<button type=\"button\" data-c=\"" + c + "\" class=\"" + ("on" if (cur.color or "") == c else "") + "\" style=\"background:" + (c or "linear-gradient(135deg,#fff 45%,#e5484d 46%,#e5484d 54%,#fff 55%)") + "\" aria-label=\"Color " + (c or "none") + "\"></button>").join("")
+    def map_b_2(b):
+        return "<option value=\"" + esc(b.id) + "\"" + (" selected" if cur.nb == b.id else "") + ">" + esc(b.name) + "</option>"
+    $("wf-nbselect").innerHTML = "<option value=\"\">No notebook</option>" + nbs.map(map_b_2).join("")
+    def map_t_3(t):
+        return "<span class=\"wf-chip\">#" + esc(t) + "<button type=\"button\" data-rm=\"" + esc(t) + "\" aria-label=\"Remove tag " + esc(t) + "\">×</button></span>"
+    $("wf-chips").innerHTML = (cur.tags or []).map(map_t_3).join("")
+    def map_c_2(c):
+        return "<button type=\"button\" data-c=\"" + c + "\" class=\"" + ("on" if (cur.color or "") == c else "") + "\" style=\"background:" + (c or "linear-gradient(135deg,#fff 45%,#e5484d 46%,#e5484d 54%,#fff 55%)") + "\" aria-label=\"Color " + (c or "none") + "\"></button>"
+    $("wf-colors").innerHTML = COLORS.map(map_c_2).join("")
     $("wf-nbselect").disabled = not not cur.scratch
     $("wf-taginput").disabled = not not cur.scratch
 def openNote(n):
@@ -707,7 +801,9 @@ def openNote(n):
         pass
     renderList()
     if not n.text and not n.title and not n.scratch:
-        setTimeout(lambda: $("wf-title").focus(), 50)
+        def later_2():
+            return $("wf-title").focus()
+        setTimeout(later_2, 50)
     try:
         if WM() and WM().opened:
             WM().opened(n)
@@ -725,13 +821,13 @@ def closeNote():
         pass
     legacyOffer()
     renderList()
-def on_click_6():
+def on_click_7():
     readMode()
     if cur:
         touch(cur)
     closeNote()
     renderAll()
-$("wf-back").addEventListener("click", on_click_6)
+$("wf-back").addEventListener("click", on_click_7)
 def on_input_2():
     cur.title = $("wf-title").value
     touch(cur)
@@ -746,21 +842,21 @@ def on_keydown_3(e):
         elif mode == "visual":
             $("wf-visual").focus()
 $("wf-title").addEventListener("keydown", on_keydown_3)
-def on_click_7():
+def on_click_8():
     if cur.scratch:
         return
     cur.pinned = not cur.pinned
     touch(cur)
     $("wf-pin").classList.toggle("on", cur.pinned)
     renderAll()
-$("wf-pin").addEventListener("click", on_click_7)
+$("wf-pin").addEventListener("click", on_click_8)
 def on_change():
     cur.nb = $("wf-nbselect").value
     touch(cur)
     info()
     renderAll()
 $("wf-nbselect").addEventListener("change", on_change)
-def on_click_8(e):
+def on_click_9(e):
     b = e.target.closest("button")
     if not b:
         return
@@ -768,17 +864,19 @@ def on_click_8(e):
     touch(cur)
     renderMeta()
     renderList()
-$("wf-colors").addEventListener("click", on_click_8)
-def on_click_9(e):
+$("wf-colors").addEventListener("click", on_click_9)
+def on_click_10(e):
     b = e.target.closest("[data-rm]")
     if not b:
         return
-    cur.tags = cur.tags.filter(lambda t: t != b.dataset.rm)
+    def keep_t(t):
+        return t != b.dataset.rm
+    cur.tags = cur.tags.filter(keep_t)
     touch(cur)
     renderMeta()
     renderRail()
     renderList()
-$("wf-chips").addEventListener("click", on_click_9)
+$("wf-chips").addEventListener("click", on_click_10)
 def on_keydown_4(e):
     if e.key != "Enter" and e.key != ",":
         return
@@ -806,15 +904,19 @@ def newNote(extra, open):
         openNote(n)
     return n
 def today():
-    key = ymd(new Date())
-    n = notes.find(lambda x: not x.trashed and x.title == key)
+    key = ymd(Date())
+    def find_x_5(x):
+        return not x.trashed and x.title == key
+    n = notes.find(find_x_5)
     if not n:
-        let jb = nbs.find(lambda b: b.name == "Journal")
+        def find_b_2(b):
+            return b.name == "Journal"
+        jb = nbs.find(find_b_2)
         if not jb:
             jb = {"id": uid(), "name": "Journal", "color": COLORS[6]}
             nbs.push(jb)
             saveNbs()
-        n = blank({"title": key, "nb": jb.id, "tags": ["journal"], "text": ("/ " if newLang() == "pk" else "# ") + new Date().toLocaleDateString([], {"weekday": "long", "month": "long", "day": "numeric"}) + "\n"})
+        n = blank({"title": key, "nb": jb.id, "tags": ["journal"], "text": ("/ " if newLang() == "pk" else "# ") + Date().toLocaleDateString([], {"weekday": "long", "month": "long", "day": "numeric"}) + "\n"})
         notes.push(n)
         touch(n)
     stream = {"kind": "today"}
@@ -822,10 +924,16 @@ def today():
     openNote(n)
 # a notebook's name, color and removal
 def notebookDialog(id):
-    nb = nbs.find(lambda b: b.id == id)
+    def find_b_3(b):
+        return b.id == id
+    nb = nbs.find(find_b_3)
     if not nb:
         return
-    count = notes.filter(lambda n: n.nb == id and not n.trashed).length
+    def keep_n_7(n):
+        return n.nb == id and not n.trashed
+    count = notes.filter(keep_n_7).length
+    def map_c_3(c):
+        return "<button type=\"button\" data-c=\"" + c + "\" class=\"" + ("on" if (nb.color or "") == c else "") + "\" style=\"background:" + (c or "linear-gradient(135deg,#fff 45%,#ff8a1b 46%,#ff8a1b 54%,#fff 55%)") + "\" aria-label=\"Color " + (c or "none") + "\"></button>"
     def dialog_fn_b(b):
         name = b.querySelector("#nb-name")
         def save():
@@ -842,17 +950,21 @@ def notebookDialog(id):
                 save()
                 closeDialog()
         name.addEventListener("keydown", on_keydown_5)
-        def on_click_10(e):
+        def on_click_11(e):
             c = e.target.closest("button")
             if not c:
                 return
             nb.color = c.dataset.c
             saveNbs()
-            b.querySelectorAll("#nb-colors button").forEach(lambda x: x.classList.toggle("on", x == c))
+            def each_x(x):
+                return x.classList.toggle("on", x == c)
+            b.querySelectorAll("#nb-colors button").forEach(each_x)
             renderAll()
-        b.querySelector("#nb-colors").addEventListener("click", on_click_10)
-        b.querySelector("#nb-kw").addEventListener("click", lambda: exportNotebook(id))
-        def on_click_11():
+        b.querySelector("#nb-colors").addEventListener("click", on_click_11)
+        def on_click_12():
+            return exportNotebook(id)
+        b.querySelector("#nb-kw").addEventListener("click", on_click_12)
+        def on_click_13():
             if not confirm("Delete the notebook \"" + nb.name + "\"?" + (" Its notes will stay in All notes." if count else "")):
                 return
             def each_n_2(n):
@@ -860,7 +972,9 @@ def notebookDialog(id):
                     n.nb = ""
                     touch(n)
             notes.forEach(each_n_2)
-            nbs = nbs.filter(lambda x: x.id != id)
+            def keep_x_2(x):
+                return x.id != id
+            nbs = nbs.filter(keep_x_2)
             saveNbs()
             if stream.kind == "nb" and stream.id == id:
                 stream = {"kind": "all"}
@@ -869,9 +983,11 @@ def notebookDialog(id):
                 renderMeta()
             renderAll()
             toast("Notebook deleted!")
-        b.querySelector("#nb-del").addEventListener("click", on_click_11)
-        setTimeout(lambda: name.focus(), 30)
-    dialog("Notebook", "<div class=\"wf-row\"><span>Name</span><input type=\"text\" id=\"nb-name\" maxlength=\"40\" value=\"" + esc(nb.name) + "\"></div>" + "<div class=\"wf-row\"><span>Color<small>The color on its notes in the list</small></span><span class=\"wf-colors wf-nbcolors\" id=\"nb-colors\">" + COLORS.map(lambda c: "<button type=\"button\" data-c=\"" + c + "\" class=\"" + ("on" if (nb.color or "") == c else "") + "\" style=\"background:" + (c or "linear-gradient(135deg,#fff 45%,#ff8a1b 46%,#ff8a1b 54%,#fff 55%)") + "\" aria-label=\"Color " + (c or "none") + "\"></button>").join("") + "</span></div>" + "<div class=\"wf-row\"><span>Save this notebook<small>A .kw file with its " + count + (" note" if count == 1 else " notes") + ", which Waterflow can open again</small></span><button type=\"button\" class=\"wf-btn\" id=\"nb-kw\">Export .kw</button></div>" + "<div class=\"wf-row\"><span>Delete this notebook<small>" + ("Its " + count + (" note stays" if count == 1 else " notes stay") + " in All notes, just without a notebook." if count else "It has no notes in it.") + "</small></span><button type=\"button\" class=\"wf-btn danger\" id=\"nb-del\">Delete notebook</button></div>", dialog_fn_b)
+        b.querySelector("#nb-del").addEventListener("click", on_click_13)
+        def later_3():
+            return name.focus()
+        setTimeout(later_3, 30)
+    dialog("Notebook", "<div class=\"wf-row\"><span>Name</span><input type=\"text\" id=\"nb-name\" maxlength=\"40\" value=\"" + esc(nb.name) + "\"></div>" + "<div class=\"wf-row\"><span>Color<small>The color on its notes in the list</small></span><span class=\"wf-colors wf-nbcolors\" id=\"nb-colors\">" + COLORS.map(map_c_3).join("") + "</span></div>" + "<div class=\"wf-row\"><span>Save this notebook<small>A .kw file with its " + count + (" note" if count == 1 else " notes") + ", which Waterflow can open again</small></span><button type=\"button\" class=\"wf-btn\" id=\"nb-kw\">Export .kw</button></div>" + "<div class=\"wf-row\"><span>Delete this notebook<small>" + ("Its " + count + (" note stays" if count == 1 else " notes stay") + " in All notes, just without a notebook." if count else "It has no notes in it.") + "</small></span><button type=\"button\" class=\"wf-btn danger\" id=\"nb-del\">Delete notebook</button></div>", dialog_fn_b)
 def addNotebook():
     name = (prompt("Name the new notebook") or "").trim()
     if not name:
@@ -894,43 +1010,85 @@ def restore(n):
     renderAll()
     toast("Restored!")
 async def wipe(n):
-    notes = notes.filter(lambda x: x != n)
+    def keep_x_3(x):
+        return x != n
+    notes = notes.filter(keep_x_3)
     await store.del(n.id)
     if cur == n:
         closeNote()
     renderAll()
     meter()
-$("wf-new").addEventListener("click", lambda: newNote())
-$("wf-empty-new").addEventListener("click", lambda: newNote())
+def on_click_14():
+    return newNote()
+$("wf-new").addEventListener("click", on_click_14)
+def on_click_15():
+    return newNote()
+$("wf-empty-new").addEventListener("click", on_click_15)
 $("wf-addnb").addEventListener("click", addNotebook)
-def on_click_12():
+def on_click_16():
     body.dataset.rail = "" if body.dataset.rail == "open" else "open"
-$("wf-railopen").addEventListener("click", on_click_12)
-def on_click_13(e):
+$("wf-railopen").addEventListener("click", on_click_16)
+def on_click_17(e):
     if body.dataset.rail == "open" and not e.target.closest("#wf-rail") and not e.target.closest("#wf-railopen"):
         body.dataset.rail = ""
-document.addEventListener("click", on_click_13)
+document.addEventListener("click", on_click_17)
 # ---------- inserting (the toolbar) ----------
-TOOLS_KD = [["B", "Bold", "wf-b", lambda s: "**" + (s or "bold") + "**"], ["I", "Italic", "wf-i", lambda s: "*" + (s or "italic") + "*"], ["Code", "Inline code", "", lambda s: "`" + (s or "code") + "`"], ["Highlight", "Highlight with a color chip", "", lambda s: "#Y#" + (s or "highlight") + "#"], ["Blank", "A blank to fill in", "", lambda: "[__8|answer]"], ["Divider", "A divider line", "", None, "::divider{aqua|Section|blue}"], ["Heading", "A heading", "", None, "# Heading"], ["List", "A bulleted list", "", None, "- First\n- Second\n- Third"], ["Quote", "A quote", "", None, "> A thought worth keeping"], ["Code block", "A styled code block", "", None, "```js{terminal|Code}\nconsole.log(\"flow!\");\n```"], ["Table", "A table", "", None, "| Name | Note |\n| --- | --- |\n| One | First |"], ["Math", "An equation", "", None, "$$e^{i\\pi} + 1 = 0$$"], ["Practice box", "Room to write", "", None, "::blank{box|3|Write here}"]]
+def fn_s(s):
+    return "**" + (s or "bold") + "**"
+def fn_s_2(s):
+    return "*" + (s or "italic") + "*"
+def fn_s_3(s):
+    return "`" + (s or "code") + "`"
+def fn_s_4(s):
+    return "#Y#" + (s or "highlight") + "#"
+def fn_3():
+    return "[__8|answer]"
+TOOLS_KD = [["B", "Bold", "wf-b", fn_s], ["I", "Italic", "wf-i", fn_s_2], ["Code", "Inline code", "", fn_s_3], ["Highlight", "Highlight with a color chip", "", fn_s_4], ["Blank", "A blank to fill in", "", fn_3], ["Divider", "A divider line", "", None, "::divider{aqua|Section|blue}"], ["Heading", "A heading", "", None, "# Heading"], ["List", "A bulleted list", "", None, "- First\n- Second\n- Third"], ["Quote", "A quote", "", None, "> A thought worth keeping"], ["Code block", "A styled code block", "", None, "```js{terminal|Code}\nconsole.log(\"flow!\");\n```"], ["Table", "A table", "", None, "| Name | Note |\n| --- | --- |\n| One | First |"], ["Math", "An equation", "", None, "$$e^{i\\pi} + 1 = 0$$"], ["Practice box", "Room to write", "", None, "::blank{box|3|Write here}"]]
 # the same tools in Poolside Keydown's own marks (in Visual they are turned into Keydown as they go in)
-TOOLS_PK = [["B", "Bold", "wf-b", lambda s: "<b " + (s or "bold") + ">"], ["I", "Italic", "wf-i", lambda s: "<i " + (s or "italic") + ">"], ["Ring", "An orange ring chip", "", lambda s: "<ring " + (s or "ring") + ">"], ["Buoy", "An orange bubble chip", "", lambda s: "<buoy " + (s or "buoy") + ">"], ["Foam", "A cyan bubble chip", "", lambda s: "<foam " + (s or "foam") + ">"], ["Deep", "A blue bubble chip", "", lambda s: "<deep " + (s or "deep") + ">"], ["Tile", "A blue toast chip", "", lambda s: "<tile " + (s or "tile") + ">"], ["Drop", "A water drop", "", lambda s: "<drop " + (s or "drop") + ">"], ["Halo", "A halo mark", "", lambda s: "<halo " + (s or "halo") + ">"], ["Blank", "A blank to fill in", "", lambda: "<blank 8|answer>"], ["Divider", "A divider line", "", None, "/~ rope | Section | blue"], ["Heading", "A heading", "", None, "/ Heading"], ["List", "A ring list", "", None, "() First\n() Second\n() Third"], ["Quote", "A quiet quote", "", None, "<< A thought worth keeping"], ["Callout", "A callout", "", None, "<! Heads up"], ["Code block", "A styled code block", "", None, "```js{terminal|Code}\nconsole.log(\"flow!\");\n```"], ["Table", "A table", "", None, "[= Name | Note =]\n[ One | First ]\n[ Two | Second ]"], ["Cover", "A pool cover over a secret", "", lambda s: "<cover " + (s or "secret") + ">"], ["Link", "A link", "", lambda s: "<link https://example.com " + (s or "link") + ">"], ["Math", "An equation", "", None, "$$e^{i\\pi} + 1 = 0$$"], ["Practice box", "Room to write", "", None, "(_ box|3|Write here _)"]]
+def fn_s_5(s):
+    return "<b " + (s or "bold") + ">"
+def fn_s_6(s):
+    return "<i " + (s or "italic") + ">"
+def fn_s_7(s):
+    return "<ring " + (s or "ring") + ">"
+def fn_s_8(s):
+    return "<buoy " + (s or "buoy") + ">"
+def fn_s_9(s):
+    return "<foam " + (s or "foam") + ">"
+def fn_s_10(s):
+    return "<deep " + (s or "deep") + ">"
+def fn_s_11(s):
+    return "<tile " + (s or "tile") + ">"
+def fn_s_12(s):
+    return "<drop " + (s or "drop") + ">"
+def fn_s_13(s):
+    return "<halo " + (s or "halo") + ">"
+def fn_4():
+    return "<blank 8|answer>"
+def fn_s_14(s):
+    return "<cover " + (s or "secret") + ">"
+def fn_s_15(s):
+    return "<link https://example.com " + (s or "link") + ">"
+TOOLS_PK = [["B", "Bold", "wf-b", fn_s_5], ["I", "Italic", "wf-i", fn_s_6], ["Ring", "An orange ring chip", "", fn_s_7], ["Buoy", "An orange bubble chip", "", fn_s_8], ["Foam", "A cyan bubble chip", "", fn_s_9], ["Deep", "A blue bubble chip", "", fn_s_10], ["Tile", "A blue toast chip", "", fn_s_11], ["Drop", "A water drop", "", fn_s_12], ["Halo", "A halo mark", "", fn_s_13], ["Blank", "A blank to fill in", "", fn_4], ["Divider", "A divider line", "", None, "/~ rope | Section | blue"], ["Heading", "A heading", "", None, "/ Heading"], ["List", "A ring list", "", None, "() First\n() Second\n() Third"], ["Quote", "A quiet quote", "", None, "<< A thought worth keeping"], ["Callout", "A callout", "", None, "<! Heads up"], ["Code block", "A styled code block", "", None, "```js{terminal|Code}\nconsole.log(\"flow!\");\n```"], ["Table", "A table", "", None, "[= Name | Note =]\n[ One | First ]\n[ Two | Second ]"], ["Cover", "A pool cover over a secret", "", fn_s_14], ["Link", "A link", "", fn_s_15], ["Math", "An equation", "", None, "$$e^{i\\pi} + 1 = 0$$"], ["Practice box", "Room to write", "", None, "(_ box|3|Write here _)"]]
 TOOLS = TOOLS_PK
 def buildTools():
     TOOLS = TOOLS_PK if isPK(cur) else TOOLS_KD
-    $("wf-tools").innerHTML = TOOLS.map(lambda t, i: "<button type=\"button\" class=\"" + t[2] + "\" data-t=\"" + i + "\" title=\"" + esc(t[1]) + "\">" + esc(t[0]) + "</button>").join("") + ("<button type=\"button\" data-t=\"chips\" title=\"Every Poolside chip\">Chips</button><button type=\"button\" data-t=\"notes\" title=\"Quotes, callouts and notes\">Notes</button><button type=\"button\" data-t=\"dividers\" title=\"All the lane dividers\">Dividers</button><button type=\"button\" data-t=\"codes\" title=\"Code block styles\">Code</button>" if isPK(cur) else "") + "<button type=\"button\" data-t=\"psl\" title=\"Poolside Style Lookup: search 4,500 Poolside styles\">Styles</button><button type=\"button\" data-t=\"skills\" title=\"Dice, timers, flashcards and more\">Skills</button>"
+    def map_t_4(t, i):
+        return "<button type=\"button\" class=\"" + t[2] + "\" data-t=\"" + i + "\" title=\"" + esc(t[1]) + "\">" + esc(t[0]) + "</button>"
+    $("wf-tools").innerHTML = TOOLS.map(map_t_4).join("") + ("<button type=\"button\" data-t=\"chips\" title=\"Every Poolside chip\">Chips</button><button type=\"button\" data-t=\"notes\" title=\"Quotes, callouts and notes\">Notes</button><button type=\"button\" data-t=\"dividers\" title=\"All the lane dividers\">Dividers</button><button type=\"button\" data-t=\"codes\" title=\"Code block styles\">Code</button>" if isPK(cur) else "") + "<button type=\"button\" data-t=\"psl\" title=\"Poolside Style Lookup: search 4,500 Poolside styles\">Styles</button><button type=\"button\" data-t=\"skills\" title=\"Dice, timers, flashcards and more\">Skills</button>"
 def insertText(snippet, wrapFn):
     if not cur:
         return
     if mode == "source":
-        const ta = $("wf-source")
-        const a = ta.selectionStart
-        const b = ta.selectionEnd
+        ta = $("wf-source")
+        a = ta.selectionStart
+        b = ta.selectionEnd
         const sel = ta.value.slice(a, b)
         const text = wrapFn(sel) if wrapFn else snippet
-        const pre = "\n" if not wrapFn and a > 0 and ta.value[a - 1] != "\n" else ""
+        pre = "\n" if not wrapFn and a > 0 and ta.value[a - 1] != "\n" else ""
         ta.focus()
         ta.setRangeText(pre + text, a, b, "end")
-        ta.dispatchEvent(new Event("input"))
+        ta.dispatchEvent(Event("input"))
         return
     # Visual: a word-sized mark is typed at the caret and formatted at once; whole blocks are added at the end of the note
     if wrapFn:
@@ -959,7 +1117,7 @@ def on_mousedown(e):
     if e.target.closest("button"):
         e.preventDefault()
 $("wf-tools").addEventListener("mousedown", on_mousedown)
-def on_click_14(e):
+def on_click_18(e):
     b = e.target.closest("button")
     if not b:
         return
@@ -988,33 +1146,55 @@ def on_click_14(e):
         insertText(None, t[3])
     else:
         insertText(t[4])
-$("wf-tools").addEventListener("click", on_click_14)
+$("wf-tools").addEventListener("click", on_click_18)
 # Poolside Style Lookup: any of the 8,550 Poolside styles, put on the selected words (or a sample word)
 def pslOpen():
     if not window.PSL:
         toast("Poolside Style Lookup did not load!")
         return
-    def fn_st(st):
+    def insert_2(st):
         pk = cur and isPK(cur)
-        insertText(None, lambda sel: "<" + st.id + " " + (sel or "Text") + ">" if pk else "@" + st.id + "@" + (sel or "Text") + "@")
-    window.PSL.open({"verb": "put it on your words", "insert": fn_st})
+        def insert_text_fn_sel(sel):
+            return "<" + st.id + " " + (sel or "Text") + ">" if pk else "@" + st.id + "@" + (sel or "Text") + "@"
+        insertText(None, insert_text_fn_sel)
+    window.PSL.open({"verb": "put it on your words", "insert": insert_2})
 # every Poolside chip, to put on the selected words (or on a sample word)
 def chipsMenu(btn):
-    names = PKX.NAMES.filter(lambda n: n != "blank" and n != "box" and n != "b" and n != "i")
-    menu(btn, names.map(lambda n: [n, lambda: insertText(None, lambda sel: "<" + n + " " + (sel or n) + ">")]))
+    def keep_n_8(n):
+        return n != "blank" and n != "box" and n != "b" and n != "i"
+    names = PKX.NAMES.filter(keep_n_8)
+    def map_n_2(n):
+        def fn_5():
+            def insert_text_fn_sel_2(sel):
+                return "<" + n + " " + (sel or n) + ">"
+            return insertText(None, insert_text_fn_sel_2)
+        return [n, fn_5]
+    menu(btn, names.map(map_n_2))
 def notesMenu(btn):
-    menu(btn, PKX.NOTES.map(lambda n: [n[0] + "   " + n[1], lambda: insertText(n[1] + " A thought worth keeping")]))
+    def map_n_3(n):
+        def fn_6():
+            return insertText(n[1] + " A thought worth keeping")
+        return [n[0] + "   " + n[1], fn_6]
+    menu(btn, PKX.NOTES.map(map_n_3))
 def dividersMenu(btn):
-    menu(btn, Object.keys(PKX.DIVIDERS).map(lambda d: [d, lambda: insertText("/~ " + d + " | Section | blue")]))
+    def map_d(d):
+        def fn_7():
+            return insertText("/~ " + d + " | Section | blue")
+        return [d, fn_7]
+    menu(btn, Object.keys(PKX.DIVIDERS).map(map_d))
 def codesMenu(btn):
-    menu(btn, Object.keys(PKX.FENCES).map(lambda f: [f, lambda: insertText("```js{" + f + "|Code}\nconsole.log(\"flow!\");\n```")]))
+    def map_f(f):
+        def fn_8():
+            return insertText("```js{" + f + "|Code}\nconsole.log(\"flow!\");\n```")
+        return [f, fn_8]
+    menu(btn, Object.keys(PKX.FENCES).map(map_f))
 def skillsMenu(btn):
     if mode != "visual":
         toast("Skills live in Visual mode: switch to Visual to add one!")
         return
     list = KD.skills or []
     def map_s(s):
-        def fn_8():
+        def fn_9():
             try:
                 ed.insertSkill(s.name)
                 cur.text = keep(cur, ed.getText())
@@ -1022,23 +1202,25 @@ def skillsMenu(btn):
                 afterTextChange(False)
             except Exception as e:
                 toast("That skill did not open!")
-        return [s.label or s.name, fn_8]
+        return [s.label or s.name, fn_9]
     menu(btn, list.map(map_s))
 # ---------- menus and dialogs ----------
 def menu(anchor, items):
     m = $("wf-menu")
-    m.innerHTML = items.map(lambda it, i: "<hr>" if it == "-" else "<button type=\"button\" data-i=\"" + i + "\" class=\"" + (it[2] or "") + "\">" + esc(it[0]) + "</button>").join("")
+    def map_it(it, i):
+        return "<hr>" if it == "-" else "<button type=\"button\" data-i=\"" + i + "\" class=\"" + (it[2] or "") + "\">" + esc(it[0]) + "</button>"
+    m.innerHTML = items.map(map_it).join("")
     m.hidden = False
     r = anchor.getBoundingClientRect()
     m.style.left = Math.max(8, Math.min(innerWidth - 210, r.right - 190)) + "px"
     m.style.top = Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 6) + "px"
-    def fn_e(e):
+    def onclick_2(e):
         b = e.target.closest("button")
         if not b:
             return
         m.hidden = True
         items[Number(b.dataset.i)][1]()
-    m.onclick = fn_e
+    m.onclick = onclick_2
 def on_mousedown_2(e):
     m = $("wf-menu")
     if not m.hidden and not m.contains(e.target):
@@ -1057,38 +1239,44 @@ def on_mousedown_3(e):
     if e.target == $("wf-dialog"):
         closeDialog()
 $("wf-dialog").addEventListener("mousedown", on_mousedown_3)
-def on_click_15(e):
+def on_click_19(e):
     if not cur:
         return
     items = []
     if cur.trashed:
-        def fn_9():
+        def fn_10():
             restore(cur)
             closeNote()
-        def fn_10():
+        def fn_11():
             if confirm("Delete this note forever?"):
                 wipe(cur)
-        items.push(["Restore", fn_9], ["Delete forever", fn_10, "danger"])
+        items.push(["Restore", fn_10], ["Delete forever", fn_11, "danger"])
     else:
-        def fn_11():
+        def fn_12():
+            return exportNote(cur)
+        def fn_13():
+            return exportNote(cur, True)
+        def fn_14():
             readMode()
             try:
                 navigator.clipboard.writeText(cur.text)
                 toast("Copied the Keydown text!")
             except Exception as x:
                 toast("Could not copy here!")
-        items.push(["Duplicate", duplicate], ["Switch to Classic Keydown" if isPK(cur) else "Switch to Poolside Keydown", convertLang] if PKX else "-", ["Export as .kdp" if isPK(cur) else "Export as .kd", lambda: exportNote(cur)], ["Export as .kd (plain Keydown)", lambda: exportNote(cur, True)] if isPK(cur) else "-", ["Copy as Keydown", fn_11], ["Print or save as PDF", printNote])
+        items.push(["Duplicate", duplicate], ["Switch to Classic Keydown" if isPK(cur) else "Switch to Poolside Keydown", convertLang] if PKX else "-", ["Export as .kdp" if isPK(cur) else "Export as .kd", fn_12], ["Export as .kd (plain Keydown)", fn_13] if isPK(cur) else "-", ["Copy as Keydown", fn_14], ["Print or save as PDF", printNote])
         if not cur.scratch:
-            items.push("-", ["Move to trash", lambda: trash(cur), "danger"])
+            def fn_15():
+                return trash(cur)
+            items.push("-", ["Move to trash", fn_15, "danger"])
         else:
-            def fn_12():
+            def fn_16():
                 cur.text = ""
                 loadMode()
                 touch(cur)
                 afterTextChange(False)
-            items.push("-", ["Clear the scratch note", fn_12, "danger"])
+            items.push("-", ["Clear the scratch note", fn_16, "danger"])
     menu($("wf-more"), items)
-$("wf-more").addEventListener("click", on_click_15)
+$("wf-more").addEventListener("click", on_click_19)
 def convertLang():
     if not cur or not PKX:
         return
@@ -1128,25 +1316,30 @@ def printNote():
         v.hidden = was != "view"
         window.removeEventListener("afterprint", done)
     window.addEventListener("afterprint", done)
-    setTimeout(lambda: window.print(), 80)
+    def later_4():
+        return window.print()
+    setTimeout(later_4, 80)
 # ---------- files: .kd, backups, and the old Waterflow ----------
 def download(name, text, type):
     a = document.createElement("a")
-    a.href = URL.createObjectURL(new Blob([text], {"type": type or "text/plain"}))
+    a.href = URL.createObjectURL(Blob([text], {"type": type or "text/plain"}))
     a.download = name
     document.body.appendChild(a)
     a.click()
     a.remove()
-    setTimeout(lambda: URL.revokeObjectURL(a.href), 4000)
-fileName = lambda n: (titleOf(n).replace(regex(r"[^\w\- ]+", "g"), "").trim() or "note").slice(0, 60)
+    def later_5():
+        return URL.revokeObjectURL(a.href)
+    setTimeout(later_5, 4000)
+def fileName(n):
+    return (titleOf(n).replace(regex(r"[^\w\- ]+", "g"), "").trim() or "note").slice(0, 60)
 def kdFile(n):
-    head = ["---", "format: \"keydown-text\"", "app: \"Waterflow\"", "title: " + JSON.stringify(titleOf(n)), "created: " + new Date(n.created).toISOString()]
+    head = ["---", "format: \"keydown-text\"", "app: \"Waterflow\"", "title: " + JSON.stringify(titleOf(n)), "created: " + Date(n.created).toISOString()]
     if (n.tags or []).length:
         head.push("tags: [" + n.tags.join(", ") + "]")
     return head.concat(["---", "", kdOf(n), ""]).join("\n")
 # Poolside Keydown notes are saved as .kdp: the same header, then the note exactly as it is written in Poolside Keydown
 def kdpFile(n):
-    head = ["---", "format: \"poolside-keydown-text\"", "app: \"Waterflow\"", "title: " + JSON.stringify(titleOf(n)), "created: " + new Date(n.created).toISOString()]
+    head = ["---", "format: \"poolside-keydown-text\"", "app: \"Waterflow\"", "title: " + JSON.stringify(titleOf(n)), "created: " + Date(n.created).toISOString()]
     if (n.tags or []).length:
         head.push("tags: [" + n.tags.join(", ") + "]")
     return head.concat(["---", "", String(n.text or "").replace(regex(r"\s+$", ""), ""), ""]).join("\n")
@@ -1160,26 +1353,36 @@ def exportNote(n, plain):
         toast("Exported " + fileName(n) + ".kd!")
 # a whole notebook is a .kw file: its name and color, and every note in it (each keeps its own language)
 def exportNotebook(id):
-    nb = nbs.find(lambda b: b.id == id)
+    def find_b_4(b):
+        return b.id == id
+    nb = nbs.find(find_b_4)
     if not nb:
         return
     readMode()
-    list = notes.filter(lambda n: n.nb == id and not n.trashed and not n.scratch)
-    out = {"format": "waterflow-notebook", "version": 1, "app": "Waterflow", "exported": new Date().toISOString(), "notebook": {"name": nb.name, "color": nb.color or ""}, "notes": list.map(lambda n: {"title": n.title or "", "text": n.text or "", "lang": "pk" if n.lang == "pk" else "kd", "tags": n.tags or [], "pinned": not not n.pinned, "color": n.color or "", "created": n.created, "updated": n.updated})}
+    def keep_n_9(n):
+        return n.nb == id and not n.trashed and not n.scratch
+    list = notes.filter(keep_n_9)
+    def map_n_4(n):
+        return {"title": n.title or "", "text": n.text or "", "lang": "pk" if n.lang == "pk" else "kd", "tags": n.tags or [], "pinned": not not n.pinned, "color": n.color or "", "created": n.created, "updated": n.updated}
+    out = {"format": "waterflow-notebook", "version": 1, "app": "Waterflow", "exported": Date().toISOString(), "notebook": {"name": nb.name, "color": nb.color or ""}, "notes": list.map(map_n_4)}
     name = (nb.name.replace(regex(r"[^\w\- ]+", "g"), "").trim() or "notebook").slice(0, 60)
     download(name + ".kw", JSON.stringify(out, None, 1), "application/json")
     toast("Exported " + name + ".kw with " + list.length + (" note!" if list.length == 1 else " notes!"))
 def importNotebook(o):
     src = o.notebook or {}
     name = String(src.name or "Notebook").slice(0, 40)
-    nb = nbs.find(lambda b: b.name == name)
+    def find_b_5(b):
+        return b.name == name
+    nb = nbs.find(find_b_5)
     if not nb:
         nb = {"id": uid(), "name": name, "color": src.color or ""}
         nbs.push(nb)
         saveNbs()
     made = 0
     def each_n_3(n):
-        dup = notes.find(lambda x: x.nb == nb.id and not x.trashed and x.title == (n.title or "") and x.created == n.created and x.text == (n.text or ""))
+        def find_x_6(x):
+            return x.nb == nb.id and not x.trashed and x.title == (n.title or "") and x.created == n.created and x.text == (n.text or "")
+        dup = notes.find(find_x_6)
         if dup:
             return
         nn = blank({"lang": "pk" if n.lang == "pk" else "kd", "title": n.title or "", "text": n.text or "", "nb": nb.id, "tags": n.tags if Array.isArray(n.tags) else [], "pinned": not not n.pinned, "color": n.color or "", "created": n.created or Date.now()})
@@ -1205,10 +1408,12 @@ def fromKd(text, name):
             title = JSON.parse(meta.title)
     except Exception as e:
         title = meta.title or title
-    tags = meta.tags.replace(regex(r"[\[\]]", "g"), "").split(",").map(lambda t: t.trim()).filter(Boolean) if meta.tags else []
+    def map_t_5(t):
+        return t.trim()
+    tags = meta.tags.replace(regex(r"[\[\]]", "g"), "").split(",").map(map_t_5).filter(Boolean) if meta.tags else []
     # an old export keeps the page as HTML after the header: it becomes Keydown text
     if regex(r"^\s*<(div|h[1-6]|p|span|ul|ol|table)\b", "i").test(bodyText):
-        const d = document.createElement("div")
+        d = document.createElement("div")
         d.innerHTML = bodyText
         try:
             bodyText = KD.toText(d)
@@ -1223,14 +1428,16 @@ async def importFiles(files):
     made = 0
     lastNb = None
     for f in files:
-        const text = await f.text()
+        text = await f.text()
         if regex(r"\.kw$", "i").test(f.name):
             try:
                 const o = JSON.parse(text)
                 if not o or o.format != "waterflow-notebook" or not Array.isArray(o.notes):
                     raise 0
                 made += importNotebook(o)
-                lastNb = nbs.find(lambda b: b.name == String((o.notebook or {}).name or "Notebook").slice(0, 40)) or lastNb
+                def find_b_6(b):
+                    return b.name == String((o.notebook or {}).name or "Notebook").slice(0, 40)
+                lastNb = nbs.find(find_b_6) or lastNb
             except Exception as e:
                 toast(f.name + " is not a Waterflow notebook!")
         elif regex(r"\.kdp$", "i").test(f.name):
@@ -1243,19 +1450,23 @@ async def importFiles(files):
                 const o = JSON.parse(text)
                 if not o or not Array.isArray(o.notes):
                     raise 0
-                def each_b(b):
-                    if not nbs.find(lambda x: x.id == b.id):
+                def each_b_3(b):
+                    def find_x_7(x):
+                        return x.id == b.id
+                    if not nbs.find(find_x_7):
                         nbs.push(b)
-                (o.notebooks or []).forEach(each_b)
+                (o.notebooks or []).forEach(each_b_3)
                 saveNbs()
                 def each_n_4(n):
-                    ex = notes.find(lambda x: x.id == n.id)
+                    def find_x_8(x):
+                        return x.id == n.id
+                    ex = notes.find(find_x_8)
                     if ex:
                         if (n.updated or 0) > ex.updated:
                             Object.assign(ex, n)
                             touch(ex)
                     else:
-                        const nn = Object.assign(blank(), n)
+                        nn = Object.assign(blank(), n)
                         notes.push(nn)
                         touch(nn)
                         made += 1
@@ -1287,23 +1498,33 @@ def on_drop(e):
         importFiles(Array.from(e.dataTransfer.files))
 window.addEventListener("drop", on_drop)
 def dataDialog():
+    def keep_n_10(n):
+        return n.trashed
     def dialog_fn_b_2(b):
-        def fn_13():
+        def onclick_3():
             readMode()
-            download("waterflow-backup-" + ymd(new Date()) + ".waterflow", JSON.stringify({"app": "Waterflow", "version": 2, "exported": new Date().toISOString(), "notebooks": nbs, "notes": notes}, None, 1), "application/json")
+            download("waterflow-backup-" + ymd(Date()) + ".waterflow", JSON.stringify({"app": "Waterflow", "version": 2, "exported": Date().toISOString(), "notebooks": nbs, "notes": notes}, None, 1), "application/json")
             toast("Backup saved!")
-        b.querySelector("#d-all").onclick = fn_13
-        b.querySelector("#d-one").onclick = lambda: cur and exportNote(cur)
+        b.querySelector("#d-all").onclick = onclick_3
+        def onclick_4():
+            return cur and exportNote(cur)
+        b.querySelector("#d-one").onclick = onclick_4
         dk = b.querySelector("#d-onekd")
         if dk:
-            dk.onclick = lambda: cur and exportNote(cur, True)
-        def fn_14():
+            def onclick_5():
+                return cur and exportNote(cur, True)
+            dk.onclick = onclick_5
+        def onclick_6():
             if stream.kind == "nb":
                 exportNotebook(stream.id)
-        b.querySelector("#d-nb").onclick = fn_14
-        b.querySelector("#d-imp").onclick = lambda: $("wf-file").click()
-        async def fn_15():
-            t = notes.filter(lambda n: n.trashed)
+        b.querySelector("#d-nb").onclick = onclick_6
+        def onclick_7():
+            return $("wf-file").click()
+        b.querySelector("#d-imp").onclick = onclick_7
+        async def onclick_8():
+            def keep_n_11(n):
+                return n.trashed
+            t = notes.filter(keep_n_11)
             if not t.length:
                 return
             if not confirm("Delete " + t.length + " notes forever?"):
@@ -1312,12 +1533,12 @@ def dataDialog():
                 await wipe(n)
             closeDialog()
             toast("Trash emptied!")
-        b.querySelector("#d-trash").onclick = fn_15
-        def fn_16():
+        b.querySelector("#d-trash").onclick = onclick_8
+        def onclick_9():
             closeDialog()
             importLegacy(True)
-        b.querySelector("#d-leg").onclick = fn_16
-    dialog("Your notes, your files", "<h4>Export</h4>" + "<div class=\"wf-row\"><span>All notes<small>One backup file with every note and notebook</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-all\">Export backup</button></div>" + "<div class=\"wf-row\"><span>This note<small>" + ("A .kdp file (Poolside Keydown), or plain Keydown as .kd" if cur and isPK(cur) else "A .kd file other Radii apps can open") + "</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-one\"" + ("" if cur else " disabled") + ">Export " + (".kdp" if cur and isPK(cur) else ".kd") + "</button>" + ("<button type=\"button\" class=\"wf-btn\" id=\"d-onekd\">Export .kd</button>" if cur and isPK(cur) else "") + "</div>" + "<div class=\"wf-row\"><span>A notebook<small>" + ("A .kw file with every note in the open notebook" if stream.kind == "nb" else "Open a notebook first, then export it as a .kw file") + "</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-nb\"" + ("" if stream.kind == "nb" else " disabled") + ">Export .kw</button></div>" + "<h4>Import</h4><div class=\"wf-row\"><span>.kd, .kdp, .kw, .txt, .md or a Waterflow backup<small>You can also drop files anywhere in the window</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-imp\">Choose files</button></div>" + "<h4>Clean up</h4><div class=\"wf-row\"><span>Trash<small>" + notes.filter(lambda n: n.trashed).length + " notes waiting (they are removed for good after 30 days)</small></span><button type=\"button\" class=\"wf-btn danger\" id=\"d-trash\">Empty the trash</button></div>" + "<h4>The old Waterflow</h4><div class=\"wf-row\"><span>Waterflow Legacy<small>Still available in The Archives</small></span><a class=\"wf-btn\" href=\"/waterflow-legacy/\">Open Legacy</a><button type=\"button\" class=\"wf-btn\" id=\"d-leg\">Bring its notes in</button></div>", dialog_fn_b_2)
+        b.querySelector("#d-leg").onclick = onclick_9
+    dialog("Your notes, your files", "<h4>Export</h4>" + "<div class=\"wf-row\"><span>All notes<small>One backup file with every note and notebook</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-all\">Export backup</button></div>" + "<div class=\"wf-row\"><span>This note<small>" + ("A .kdp file (Poolside Keydown), or plain Keydown as .kd" if cur and isPK(cur) else "A .kd file other Radii apps can open") + "</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-one\"" + ("" if cur else " disabled") + ">Export " + (".kdp" if cur and isPK(cur) else ".kd") + "</button>" + ("<button type=\"button\" class=\"wf-btn\" id=\"d-onekd\">Export .kd</button>" if cur and isPK(cur) else "") + "</div>" + "<div class=\"wf-row\"><span>A notebook<small>" + ("A .kw file with every note in the open notebook" if stream.kind == "nb" else "Open a notebook first, then export it as a .kw file") + "</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-nb\"" + ("" if stream.kind == "nb" else " disabled") + ">Export .kw</button></div>" + "<h4>Import</h4><div class=\"wf-row\"><span>.kd, .kdp, .kw, .txt, .md or a Waterflow backup<small>You can also drop files anywhere in the window</small></span><button type=\"button\" class=\"wf-btn\" id=\"d-imp\">Choose files</button></div>" + "<h4>Clean up</h4><div class=\"wf-row\"><span>Trash<small>" + notes.filter(keep_n_10).length + " notes waiting (they are removed for good after 30 days)</small></span><button type=\"button\" class=\"wf-btn danger\" id=\"d-trash\">Empty the trash</button></div>" + "<h4>The old Waterflow</h4><div class=\"wf-row\"><span>Waterflow Legacy<small>Still available in The Archives</small></span><a class=\"wf-btn\" href=\"/waterflow-legacy/\">Open Legacy</a><button type=\"button\" class=\"wf-btn\" id=\"d-leg\">Bring its notes in</button></div>", dialog_fn_b_2)
 $("wf-open-data").addEventListener("click", dataDialog)
 def legacySlots():
     out = []
@@ -1335,13 +1556,17 @@ def legacyOffer():
         return
     box.hidden = False
     box.innerHTML = "<b>Found notes from Waterflow Legacy!</b><br>Bring " + ("your pad" if s.length == 1 else "your " + s.length + " pads") + " into this Waterflow. The old app keeps its copy!<br><button type=\"button\" class=\"wf-gel\" id=\"wf-legacy-go\">Bring them in</button>"
-    box.querySelector("#wf-legacy-go").onclick = lambda: importLegacy(False)
+    def onclick_10():
+        return importLegacy(False)
+    box.querySelector("#wf-legacy-go").onclick = onclick_10
 def importLegacy(manual):
     s = legacySlots()
     if not s.length:
         toast("There are no Waterflow Legacy notes in this browser!")
         return
-    nb = nbs.find(lambda b: b.name == "From Legacy")
+    def find_b_7(b):
+        return b.name == "From Legacy"
+    nb = nbs.find(find_b_7)
     if not nb:
         nb = {"id": uid(), "name": "From Legacy", "color": COLORS[2]}
         nbs.push(nb)
@@ -1365,19 +1590,20 @@ def importLegacy(manual):
     toast("Brought in " + s.length + (" pad!" if s.length == 1 else " pads!"))
 # ---------- settings and the guide ----------
 def settingsDialog():
-    sw = lambda id, on: "<input type=\"checkbox\" class=\"wf-switch\" id=\"" + id + "\"" + (" checked" if on else "") + ">"
+    def sw(id, on):
+        return "<input type=\"checkbox\" class=\"wf-switch\" id=\"" + id + "\"" + (" checked" if on else "") + ">"
     def dialog_fn_b_3(b):
         b.querySelector("#s-theme").value = S.theme
         b.querySelector("#s-kd").value = "classic" if S.kd == "classic" else "poolside"
         b.querySelector("#s-width").value = String(S.width)
         def bind(id, key, fn):
             el = b.querySelector(id)
-            def fn_17():
+            def onchange_2():
                 S[key] = el.checked if el.type == "checkbox" else (Number(el.value) if key == "width" else el.value)
                 applySettings()
                 if fn:
                     fn()
-            el.onchange = fn_17
+            el.onchange = onchange_2
         bind("#s-theme", "theme")
         bind("#s-kd", "kd")
         bind("#s-width", "width")
@@ -1387,29 +1613,37 @@ def settingsDialog():
         bind("#s-out", "outline")
     dialog("Settings", "<div class=\"wf-row\"><span>Look<small>Day water, night water or warm sand</small></span><select id=\"s-theme\"><option value=\"day\">Aero day</option><option value=\"night\">Lagoon night</option><option value=\"sand\">Warm sand</option></select></div>" + "<div class=\"wf-row\"><span>Keydown for new notes<small>Poolside Keydown has its own marks (/ Title, &lt;ring text&gt;, () lists) and styles. Classic Keydown is the one Writeout uses. You can switch any note from its ... menu</small></span><select id=\"s-kd\"><option value=\"poolside\">Poolside Keydown</option><option value=\"classic\">Classic Keydown</option></select></div>" + "<div class=\"wf-row\"><span>Page width<small>How wide the note paper is</small></span><select id=\"s-width\"><option value=\"640\">Narrow</option><option value=\"780\">Comfortable</option><option value=\"960\">Wide</option></select></div>" + "<div class=\"wf-row\"><span>Drifting bubbles</span>" + sw("s-bub", S.bubbles) + "</div>" + "<div class=\"wf-row\"><span>Water-drop sounds<small>A soft blip on the gel buttons</small></span>" + sw("s-snd", S.sound) + "</div>" + "<div class=\"wf-row\"><span>Spell checking</span>" + sw("s-spl", S.spell) + "</div>" + "<div class=\"wf-row\"><span>Outline panel</span>" + sw("s-out", S.outline) + "</div>" + "<h4>Shortcuts</h4><div class=\"wf-row\"><span><kbd>Ctrl</kbd> <kbd>K</kbd> quick switcher<br><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>N</kbd> new note<br><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>F</kbd> focus mode<br><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>M</kbd> switch View, Visual and Source</span></div>", dialog_fn_b_3)
 $("wf-open-settings").addEventListener("click", settingsDialog)
-def on_click_16():
+def on_click_20():
     pk = PKX and (isPK(cur) if cur else S.kd != "classic")
+    def guide_fn_t(t):
+        return KD.render(t)
     def dialog_fn_b_4(b):
         try:
             KD.upgrade(b)
         except Exception as e:
             pass
-    dialog("Poolside Keydown" if pk else "Every Keydown tag", (PKX.guide(lambda t: KD.render(t)) + "<h4>Everything else is Keydown</h4>" if pk else "") + "<div class=\"keydown-doc\" style=\"padding:4px 0\">" + KD.guide() + "</div>", dialog_fn_b_4)
-$("wf-open-guide").addEventListener("click", on_click_16)
+    dialog("Poolside Keydown" if pk else "Every Keydown tag", (PKX.guide(guide_fn_t) + "<h4>Everything else is Keydown</h4>" if pk else "") + "<div class=\"keydown-doc\" style=\"padding:4px 0\">" + KD.guide() + "</div>", dialog_fn_b_4)
+$("wf-open-guide").addEventListener("click", on_click_20)
 # ---------- the quick switcher ----------
 palSel = 0
 palItems = []
 def commands():
+    def fn_17():
+        return newNote()
     def fn_18():
         o = ["day", "night", "sand"]
         S.theme = o[(o.indexOf(S.theme) + 1) % 3]
         applySettings()
     def fn_19():
+        return $("wf-open-guide").click()
+    def fn_20():
         try:
             BL().openDocs()
         except Exception as e:
             toast("The BitLang guide did not open!")
-    return [["New note", "Ctrl+Alt+N", lambda: newNote()], ["Open today's note", "", today], ["New notebook", "", addNotebook], ["Switch mode: View, Visual, Source", "Ctrl+Alt+M", cycleMode], ["Focus mode", "Ctrl+Alt+F", toggleFocus], ["Theme: next look", "", fn_18], ["Settings", "", settingsDialog], ["Import, export and backups", "", dataDialog], ["Keydown guide", "", lambda: $("wf-open-guide").click()], ["BitLang guide (programs)", "", fn_19], ["Print or save as PDF", "", lambda: cur and printNote()], ["Switch this note between Poolside and Classic Keydown", "", convertLang]].concat([["Delete this note", "forever" if cur.trashed else "to the trash", deleteCurrent], ["Recolor this note", "", recolorCurrent]] if cur else []).concat(WM().commands() if WM() and WM().commands else [])
+    def fn_21():
+        return cur and printNote()
+    return [["New note", "Ctrl+Alt+N", fn_17], ["Open today's note", "", today], ["New notebook", "", addNotebook], ["Switch mode: View, Visual, Source", "Ctrl+Alt+M", cycleMode], ["Focus mode", "Ctrl+Alt+F", toggleFocus], ["Theme: next look", "", fn_18], ["Settings", "", settingsDialog], ["Import, export and backups", "", dataDialog], ["Keydown guide", "", fn_19], ["BitLang guide (programs)", "", fn_20], ["Print or save as PDF", "", fn_21], ["Switch this note between Poolside and Classic Keydown", "", convertLang]].concat([["Delete this note", "forever" if cur.trashed else "to the trash", deleteCurrent], ["Recolor this note", "", recolorCurrent]] if cur else []).concat(WM().commands() if WM() and WM().commands else [])
 def deleteCurrent():
     if not cur:
         return
@@ -1421,8 +1655,10 @@ def deleteCurrent():
 def recolorCurrent():
     if not cur:
         return
+    def map_c_4(c):
+        return "<button type=\"button\" data-c=\"" + c + "\" class=\"" + ("on" if (cur.color or "") == c else "") + "\" title=\"" + ("Use this color" if c else "No color") + "\" style=\"background:" + (c or "linear-gradient(135deg,#fff 46%,#e5484d 47% 53%,#fff 54%)") + "\"></button>"
     def dialog_fn_b_5(b):
-        def on_click_17(e):
+        def on_click_21(e):
             x = e.target.closest("button")
             if not x or not cur:
                 return
@@ -1432,27 +1668,39 @@ def recolorCurrent():
             renderList()
             closeDialog()
             toast("Recolored!" if cur.color else "Color removed!")
-        b.querySelector("#rc-colors").addEventListener("click", on_click_17)
-    dialog("Recolor this note", "<div class=\"wf-colors\" id=\"rc-colors\">" + COLORS.map(lambda c: "<button type=\"button\" data-c=\"" + c + "\" class=\"" + ("on" if (cur.color or "") == c else "") + "\" title=\"" + ("Use this color" if c else "No color") + "\" style=\"background:" + (c or "linear-gradient(135deg,#fff 46%,#e5484d 47% 53%,#fff 54%)") + "\"></button>").join("") + "</div>", dialog_fn_b_5)
+        b.querySelector("#rc-colors").addEventListener("click", on_click_21)
+    dialog("Recolor this note", "<div class=\"wf-colors\" id=\"rc-colors\">" + COLORS.map(map_c_4).join("") + "</div>", dialog_fn_b_5)
 def palRender():
     q = $("wf-palq").value.trim().toLowerCase()
-    cmds = commands().filter(lambda c: not q or c[0].toLowerCase().includes(q)).map(lambda c: {"label": c[0], "hint": c[1], "run": c[2], "cmd": True})
-    def map_n(n):
-        def fn_20():
+    def keep_c(c):
+        return not q or c[0].toLowerCase().includes(q)
+    def map_c_5(c):
+        return {"label": c[0], "hint": c[1], "run": c[2], "cmd": True}
+    cmds = commands().filter(keep_c).map(map_c_5)
+    def keep_n_12(n):
+        return not n.trashed and (titleOf(n) + " " + (n.tags or []).join(" ") + " " + n.text).toLowerCase().includes(q)
+    def compare_a_3(a, b):
+        return b.updated - a.updated
+    def map_n_5(n):
+        def run_2():
             stream = {"kind": "all"}
             renderAll()
             openNote(n)
-        return {"label": titleOf(n), "hint": nbName(n.nb) or when(n.updated), "run": fn_20}
-    ns = (notes.filter(lambda n: not n.trashed and (titleOf(n) + " " + (n.tags or []).join(" ") + " " + n.text).toLowerCase().includes(q)) if q else live().slice().sort(lambda a, b: b.updated - a.updated).slice(0, 8)).slice(0, 30).map(map_n)
+        return {"label": titleOf(n), "hint": nbName(n.nb) or when(n.updated), "run": run_2}
+    ns = (notes.filter(keep_n_12) if q else live().slice().sort(compare_a_3).slice(0, 8)).slice(0, 30).map(map_n_5)
     palItems = ns.concat(cmds if q else cmds.slice(0, 4))
     palSel = Math.min(palSel, Math.max(0, palItems.length - 1))
-    $("wf-pallist").innerHTML = palItems.map(lambda it, i: "<button type=\"button\" class=\"wf-palrow" + (" on" if i == palSel else "") + "\" data-i=\"" + i + "\" role=\"option\">" + (ICON.plus if it.cmd else ICON.all) + "<span>" + esc(it.label) + "</span><small>" + esc(it.hint or "") + "</small></button>").join("") or "<div class=\"wf-none\">Nothing found!</div>"
+    def map_it_2(it, i):
+        return "<button type=\"button\" class=\"wf-palrow" + (" on" if i == palSel else "") + "\" data-i=\"" + i + "\" role=\"option\">" + (ICON.plus if it.cmd else ICON.all) + "<span>" + esc(it.label) + "</span><small>" + esc(it.hint or "") + "</small></button>"
+    $("wf-pallist").innerHTML = palItems.map(map_it_2).join("") or "<div class=\"wf-none\">Nothing found!</div>"
 def palOpen():
     $("wf-palette").hidden = False
     $("wf-palq").value = ""
     palSel = 0
     palRender()
-    setTimeout(lambda: $("wf-palq").focus(), 20)
+    def later_6():
+        return $("wf-palq").focus()
+    setTimeout(later_6, 20)
 def palClose():
     $("wf-palette").hidden = True
 def palGo(i):
@@ -1483,11 +1731,11 @@ def on_keydown_6(e):
     if on:
         on.scrollIntoView({"block": "nearest"})
 $("wf-palq").addEventListener("keydown", on_keydown_6)
-def on_click_18(e):
+def on_click_22(e):
     b = e.target.closest("button")
     if b:
         palGo(Number(b.dataset.i))
-$("wf-pallist").addEventListener("click", on_click_18)
+$("wf-pallist").addEventListener("click", on_click_22)
 def on_mousedown_4(e):
     if e.target == $("wf-palette"):
         palClose()
@@ -1531,7 +1779,9 @@ def on_keydown_7(e):
 document.addEventListener("keydown", on_keydown_7)
 # ---------- storage meter ----------
 async def meter():
-    used = notes.reduce(lambda a, n: a + (n.text or "").length + (n.title or "").length + 200, 0)
+    def reduce_a(a, n):
+        return a + (n.text or "").length + (n.title or "").length + 200
+    used = notes.reduce(reduce_a, 0)
     quota = 0
     try:
         if navigator.storage and navigator.storage.estimate:
@@ -1539,7 +1789,8 @@ async def meter():
             quota = e.quota or 0
     except Exception as e:
         pass
-    fmt = lambda b: (b / 1048576).toFixed(1) + " MB" if b > 1048576 else Math.max(1, Math.round(b / 1024)) + " KB"
+    def fmt(b):
+        return (b / 1048576).toFixed(1) + " MB" if b > 1048576 else Math.max(1, Math.round(b / 1024)) + " KB"
     $("wf-meter-n").textContent = fmt(used)
     $("wf-meter-fill").style.width = Math.max(3, Math.min(100, used / quota * 100 if quota else used / 52428800 * 100)) + "%"
 # ---------- start ----------
@@ -1548,11 +1799,11 @@ async def boot():
     loadScratch()
     buildTools()
     mode = S.mode if ["view", "visual", "source"].includes(S.mode) else "visual"
-    def fn_t(t):
+    def on_change_3(t):
         if cur and mode == "visual" and not playing():
             cur.text = keep(cur, t)
             afterTextChange(True)
-    ed = KD.editor($("wf-visual"), {"value": "", "delay": 300, "spellcheck": S.spell, "onChange": fn_t})
+    ed = KD.editor($("wf-visual"), {"value": "", "delay": 300, "spellcheck": S.spell, "onChange": on_change_3})
     def on_input_4():
         if cur and mode == "visual" and not playing():
             cur.text = keep(cur, ed.getText())
@@ -1565,14 +1816,14 @@ async def boot():
         q = 0
         def wake():
             clearTimeout(q)
-            def later_2():
+            def later_7():
                 try:
                     if BL() and not playing():
                         BL().hydrate(el)
                 except Exception as e:
                     pass
-            q = setTimeout(later_2, 60)
-        new MutationObserver(wake).observe(el, {"childList": True, "subtree": True})
+            q = setTimeout(later_7, 60)
+        MutationObserver(wake).observe(el, {"childList": True, "subtree": True})
         wake()
     ["wf-visual", "wf-view"].forEach(each_id_2)
     def on_keydown_8(e):
@@ -1590,10 +1841,14 @@ async def boot():
     $("wf-visual").addEventListener("keyup", on_keyup)
     notes = await store.all()
     # the trash empties itself after 30 days
-    old = notes.filter(lambda n: n.trashed and Date.now() - n.trashed > 30 * 864e5)
+    def keep_n_13(n):
+        return n.trashed and Date.now() - n.trashed > 30 * 864e5
+    old = notes.filter(keep_n_13)
     for n in old:
         await store.del(n.id)
-    notes = notes.filter(lambda n: not old.includes(n))
+    def keep_n_14(n):
+        return not old.includes(n)
+    notes = notes.filter(keep_n_14)
     # notes and notebooks colored before Waterflow went Poolside move to the nearest pool color
     moved = False
     def each_n_5(n):
@@ -1602,11 +1857,11 @@ async def boot():
             dirty.add(n.id)
             moved = True
     notes.forEach(each_n_5)
-    def each_b_2(b):
+    def each_b_4(b):
         if OLD_COLOR[b.color]:
             b.color = OLD_COLOR[b.color]
             moved = True
-    nbs.forEach(each_b_2)
+    nbs.forEach(each_b_4)
     if moved:
         saveNbs()
         flush()
@@ -1615,12 +1870,14 @@ async def boot():
     meter()
     legacyOffer()
     m = regex(r"#n=([\w-]+)", "").exec(location.hash)
-    first = m and notes.find(lambda n: n.id == m[1])
+    def find_n(n):
+        return n.id == m[1]
+    first = m and notes.find(find_n)
     if first:
         openNote(first)
     elif not notes.length:
-        const pkOn = newLang() == "pk"
-        const hello = blank({"title": "Welcome to Waterflow", "tags": ["welcome"], "pinned": True, "color": COLORS[3], "text": "/ Welcome to Waterflow!\nThis note is written in <b Poolside Keydown>: Waterflow's own marks, symbols and styles. Type a mark, press Space or Enter, and it turns into formatting!\n\n// Try these\n() A heading starts with a slash: / Title, // Section\n() A quiet quote: << a thought\n() A callout: <! heads up\n() A <ring ring chip>, a <foam foam chip>, a <tile tile chip> and a <drop water drop>\n() A blank to fill in: <blank 8|answer>\n\n/~ rope | Lanes | blue\n\n// Find your way\n(+) Press Ctrl+K to find anything, or Ctrl+Alt+N for a new note\n(+) Switch between View, Visual and Source at the top\n(+) Open the Guide (bottom left) for every Poolside mark\n<< Prefer plain Keydown? Switch any note from its ... menu!\n" if pkOn else "# Welcome to Waterflow!\nThis is a note, and it is written in **Keydown**: type a tag, press Space or Enter, and it turns into formatting right away!\n\n## Try these\n- Type `#G#a green highlight#` and press Space\n- Write `**bold**` or `*italic*`, then press Enter\n- Add a divider: `::divider{aqua|Section|blue}`\n- A blank to fill in: [__8|answer]\n\n## Find your way\n- Press Ctrl+K to find anything, or Ctrl+Alt+N for a new note\n- Switch between View, Visual and Source at the top\n- Make notebooks on the left, and add #tags to any note!\n"})
+        pkOn = newLang() == "pk"
+        hello = blank({"title": "Welcome to Waterflow", "tags": ["welcome"], "pinned": True, "color": COLORS[3], "text": "/ Welcome to Waterflow!\nThis note is written in <b Poolside Keydown>: Waterflow's own marks, symbols and styles. Type a mark, press Space or Enter, and it turns into formatting!\n\n// Try these\n() A heading starts with a slash: / Title, // Section\n() A quiet quote: << a thought\n() A callout: <! heads up\n() A <ring ring chip>, a <foam foam chip>, a <tile tile chip> and a <drop water drop>\n() A blank to fill in: <blank 8|answer>\n\n/~ rope | Lanes | blue\n\n// Find your way\n(+) Press Ctrl+K to find anything, or Ctrl+Alt+N for a new note\n(+) Switch between View, Visual and Source at the top\n(+) Open the Guide (bottom left) for every Poolside mark\n<< Prefer plain Keydown? Switch any note from its ... menu!\n" if pkOn else "# Welcome to Waterflow!\nThis is a note, and it is written in **Keydown**: type a tag, press Space or Enter, and it turns into formatting right away!\n\n## Try these\n- Type `#G#a green highlight#` and press Space\n- Write `**bold**` or `*italic*`, then press Enter\n- Add a divider: `::divider{aqua|Section|blue}`\n- A blank to fill in: [__8|answer]\n\n## Find your way\n- Press Ctrl+K to find anything, or Ctrl+Alt+N for a new note\n- Switch between View, Visual and Source at the top\n- Make notebooks on the left, and add #tags to any note!\n"})
         notes.push(hello)
         await store.put(hello)
         renderAll()
@@ -1628,12 +1885,36 @@ async def boot():
         body.dataset.view = "list"
 def on_hashchange():
     m = regex(r"#n=([\w-]+)", "").exec(location.hash)
-    n = m and notes.find(lambda x: x.id == m[1])
+    def find_x_9(x):
+        return x.id == m[1]
+    n = m and notes.find(find_x_9)
     if n and n != cur:
         openNote(n)
 window.addEventListener("hashchange", on_hashchange)
-def fn_s(s):
+def stream_2():
+    return stream
+def notes_2():
+    return notes
+def open_2(id):
+    def find_n_2(n):
+        return n.id == id
+    return openNote(notes.find(find_n_2))
+def cur_2():
+    return cur
+def nbs_2():
+    return nbs
+def mode_2():
+    return mode
+def pk_2():
+    return PKX
+def open_note(n):
+    return openNote(n)
+def set_stream(s):
     stream = s
     renderAll()
-window.Waterflow = {"stream": lambda: stream, "notes": lambda: notes, "open": lambda id: openNote(notes.find(lambda n: n.id == id)), "newNote": newNote, "highlight": highlight, "cur": lambda: cur, "nbs": lambda: nbs, "saveNbs": saveNbs, "touch": touch, "flush": flush, "renderAll": renderAll, "renderList": renderList, "renderRail": renderRail, "toast": toast, "dialog": dialog, "closeDialog": closeDialog, "menu": menu, "readMode": readMode, "loadMode": loadMode, "mode": lambda: mode, "insertText": insertText, "blank": blank, "titleOf": titleOf, "plain": plain, "words": words, "isPK": isPK, "kdOf": kdOf, "PK": lambda: PKX, "uid": uid, "ymd": ymd, "esc": esc, "when": when, "openNote": lambda n: openNote(n), "setStream": fn_s, "settings": lambda: S, "applySettings": applySettings, "afterTextChange": afterTextChange, "COLORS": COLORS, "newLang": newLang, "store": lambda: store}
+def settings_2():
+    return S
+def store_2():
+    return store
+window.Waterflow = {"stream": stream_2, "notes": notes_2, "open": open_2, "newNote": newNote, "highlight": highlight, "cur": cur_2, "nbs": nbs_2, "saveNbs": saveNbs, "touch": touch, "flush": flush, "renderAll": renderAll, "renderList": renderList, "renderRail": renderRail, "toast": toast, "dialog": dialog, "closeDialog": closeDialog, "menu": menu, "readMode": readMode, "loadMode": loadMode, "mode": mode_2, "insertText": insertText, "blank": blank, "titleOf": titleOf, "plain": plain, "words": words, "isPK": isPK, "kdOf": kdOf, "PK": pk_2, "uid": uid, "ymd": ymd, "esc": esc, "when": when, "openNote": open_note, "setStream": set_stream, "settings": settings_2, "applySettings": applySettings, "afterTextChange": afterTextChange, "COLORS": COLORS, "newLang": newLang, "store": store_2}
 boot()

@@ -21,13 +21,14 @@
   VIEW_MODE_KEY = "cabinet_view_mode_v1";
   cabinetViewMode = "cards";
   function applyCabinetViewMode() {
+    let grid, listBtn, cardsBtn;
     try {
-      const grid = document.getElementById("file-grid");
+      grid = document.getElementById("file-grid");
       if (grid) {
         grid.classList.toggle("list-view", (cabinetViewMode === "list"));
       }
-      const listBtn = document.getElementById("view-list-btn");
-      const cardsBtn = document.getElementById("view-cards-btn");
+      listBtn = document.getElementById("view-list-btn");
+      cardsBtn = document.getElementById("view-cards-btn");
       if (listBtn) {
         listBtn.classList.toggle("active", (cabinetViewMode === "list"));
       }
@@ -52,8 +53,9 @@
     applyCabinetViewMode();
   }
   function loadCabinetViewMode() {
+    let raw;
     try {
-      const raw = localStorage.getItem(VIEW_MODE_KEY);
+      raw = localStorage.getItem(VIEW_MODE_KEY);
       cabinetViewMode = (raw === "list") ? "list" : "cards";
     } catch (__e3) {
       {
@@ -74,15 +76,16 @@
   function openCabinetDB() {
     try {
       if ((typeof indexedDB) === "undefined") {
-        return Promise.reject(new Error("no-indexeddb"));
+        return Promise.reject(Error("no-indexeddb"));
       }
       if (window._cabinetDBPromise) {
         return window._cabinetDBPromise;
       }
       function fn_resolve(resolve, reject) {
+        let req;
         try {
-          const req = indexedDB.open(IDB_DB, 1);
-          function fn() {
+          req = indexedDB.open(IDB_DB, 1);
+          function onupgradeneeded_2() {
             try {
               req.result.createObjectStore(IDB_STORE);
             } catch (__e4) {
@@ -91,19 +94,19 @@
               }
             }
           }
-          req.onupgradeneeded = fn;
-          function fn_2() {
+          req.onupgradeneeded = onupgradeneeded_2;
+          function onsuccess_2() {
             resolve(req.result);
           }
-          req.onsuccess = fn_2;
-          function fn_3() {
-            reject((req.error || new Error("idb-open-failed")));
+          req.onsuccess = onsuccess_2;
+          function onerror_2() {
+            reject((req.error || Error("idb-open-failed")));
           }
-          req.onerror = fn_3;
-          function fn_4() {
-            reject(new Error("idb-blocked"));
+          req.onerror = onerror_2;
+          function onblocked_2() {
+            reject(Error("idb-blocked"));
           }
-          req.onblocked = fn_4;
+          req.onblocked = onblocked_2;
         } catch (__e5) {
           {
             const e = __e5;
@@ -123,18 +126,19 @@
   function idbSetState(state) {
     function then_db(db) {
       function fn_resolve_2(resolve, reject) {
+        let tx, store, req;
         try {
-          const tx = db.transaction(IDB_STORE, "readwrite");
-          const store = tx.objectStore(IDB_STORE);
-          const req = store.put(state, IDB_KEY);
-          function fn_5() {
+          tx = db.transaction(IDB_STORE, "readwrite");
+          store = tx.objectStore(IDB_STORE);
+          req = store.put(state, IDB_KEY);
+          function onsuccess_3() {
             resolve(true);
           }
-          req.onsuccess = fn_5;
-          function fn_6() {
-            reject((req.error || new Error("idb-put-failed")));
+          req.onsuccess = onsuccess_3;
+          function onerror_3() {
+            reject((req.error || Error("idb-put-failed")));
           }
-          req.onerror = fn_6;
+          req.onerror = onerror_3;
         } catch (__e7) {
           {
             const e = __e7;
@@ -149,18 +153,19 @@
   function idbGetState() {
     function then_db_2(db) {
       function fn_resolve_3(resolve, reject) {
+        let tx, store, req;
         try {
-          const tx = db.transaction(IDB_STORE, "readonly");
-          const store = tx.objectStore(IDB_STORE);
-          const req = store.get(IDB_KEY);
-          function fn_7() {
+          tx = db.transaction(IDB_STORE, "readonly");
+          store = tx.objectStore(IDB_STORE);
+          req = store.get(IDB_KEY);
+          function onsuccess_4() {
             resolve((req.result || null));
           }
-          req.onsuccess = fn_7;
-          function fn_8() {
-            reject((req.error || new Error("idb-get-failed")));
+          req.onsuccess = onsuccess_4;
+          function onerror_4() {
+            reject((req.error || Error("idb-get-failed")));
           }
-          req.onerror = fn_8;
+          req.onerror = onerror_4;
         } catch (__e8) {
           {
             const e = __e8;
@@ -242,8 +247,9 @@
     }
   }
   function updateStorageFoot() {
+    let foot;
     try {
-      const foot = document.getElementById("drawer-foot-count");
+      foot = document.getElementById("drawer-foot-count");
       if (!foot) {
         return;
       }
@@ -296,13 +302,14 @@
     idbGetState().then(then_record).catch(on_error_2);
   }
   function D() {
+    let fresh;
     for (let d of drawers) {
       if (d.id === activeDrawerId) {
         return d;
       }
     }
     if (!drawers.length) {
-      const fresh = {id: uid(), name: "My Drawer", files: [], folders: []};
+      fresh = {id: uid(), name: "My Drawer", files: [], folders: []};
       drawers.push(fresh);
       activeDrawerId = fresh.id;
     } else {
@@ -313,19 +320,20 @@
   ICON_CLOSED = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 16 16\"><path d=\"M0 0h16v16H0z\" fill=\"none\" /><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"m6.44 4.06l.439.44H12.5A1.5 1.5 0 0 1 14 6v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11V4.5A1.5 1.5 0 0 1 3.5 3h1.257a1.5 1.5 0 0 1 1.061.44zM.5 4.5a3 3 0 0 1 3-3h1.257a3 3 0 0 1 2.122.879L7.5 3h5a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3zm4.25 2a.75.75 0 0 0 0 1.5h6.5a.75.75 0 0 0 0-1.5z\" clip-rule=\"evenodd\" /></svg>";
   ICON_OPEN = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 16 16\"><path d=\"M0 0h16v16H0z\" fill=\"none\" /><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"m6.379 4.5l-.44-.44l-.621-.62A1.5 1.5 0 0 0 4.258 3H3a1.5 1.5 0 0 0-1.5 1.5v5.25l1.376-2.293A3 3 0 0 1 5.45 6h7.05A1.5 1.5 0 0 0 11 4.5zM14 6.026V6a3 3 0 0 0-3-3H7l-.621-.621A3 3 0 0 0 4.257 1.5H3a3 3 0 0 0-3 3V11a3 3 0 0 0 3 3h8.301a3 3 0 0 0 2.573-1.457l1.791-2.985A2.35 2.35 0 0 0 14 6.026M10 12.5h1.301a1.5 1.5 0 0 0 1.287-.728l1.791-2.986l1.286.772l-1.286-.772a.85.85 0 0 0-.728-1.286H5.449a1.5 1.5 0 0 0-1.287.728l-1.791 2.986a.85.85 0 0 0 .728 1.286z\" clip-rule=\"evenodd\" /></svg>";
   function ensureCabinetAudioCtx() {
+    let Ctx, ctx, p;
     try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
+      Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) {
         return null;
       }
-      let ctx = window._cabinetAudioCtx;
+      ctx = window._cabinetAudioCtx;
       if ((!ctx) || (ctx.state === "closed")) {
         ctx = new Ctx();
         window._cabinetAudioCtx = ctx;
       }
       if (ctx.state === "suspended") {
         try {
-          const p = ctx.resume();
+          p = ctx.resume();
           if (p && ((typeof p.catch) === "function")) {
             function on_error_3() {
             }
@@ -346,33 +354,35 @@
     }
   }
   function playCabinetSound(frequency, duration) {
+    let Ctx, ctx, freq, dur, playTone, p;
     try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
+      Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) {
         return;
       }
-      let ctx = window._cabinetAudioCtx;
+      ctx = window._cabinetAudioCtx;
       if ((!ctx) || (ctx.state === "closed")) {
         ctx = new Ctx();
         window._cabinetAudioCtx = ctx;
       }
-      const freq = frequency || 600;
-      const dur = duration || 0.08;
-      function fn_9() {
+      freq = frequency || 600;
+      dur = duration || 0.08;
+      function fn() {
+        let t, oscillator, gainNode;
         try {
           if (ctx.state === "suspended") {
             return;
           }
-          const t = ctx.currentTime;
-          const oscillator = ctx.createOscillator();
-          const gainNode = ctx.createGain();
+          t = ctx.currentTime;
+          oscillator = ctx.createOscillator();
+          gainNode = ctx.createGain();
           oscillator.type = "sine";
           oscillator.frequency.value = freq;
           gainNode.gain.setValueAtTime(0.14, t);
           gainNode.gain.exponentialRampToValueAtTime(0.001, (t + dur));
           oscillator.connect(gainNode);
           gainNode.connect(ctx.destination);
-          function fn_10() {
+          function onended_2() {
             try {
               oscillator.disconnect();
             } catch (__e16) {
@@ -388,7 +398,7 @@
               }
             }
           }
-          oscillator.onended = fn_10;
+          oscillator.onended = onended_2;
           oscillator.start(t);
           oscillator.stop((t + dur));
         } catch (__e18) {
@@ -397,10 +407,10 @@
           }
         }
       }
-      const playTone = fn_9;
+      playTone = fn;
       if (ctx.state === "suspended") {
         try {
-          const p = ctx.resume();
+          p = ctx.resume();
           if (p && ((typeof p.then) === "function")) {
             p.then(playTone, playTone);
           } else {
@@ -697,7 +707,7 @@
     return ((Array.isArray(folders) ? folders : [])).filter(keep_f_2).map(map_f_3);
   }
   function saveDrawer() {
-    let payload, ok;
+    let payload, ok, lite;
     payload = {drawers: drawers, activeId: activeDrawerId, savedAt: Date.now()};
     ok = true;
     try {
@@ -710,7 +720,7 @@
         ok = false;
         lastPersistOverflow = true;
         try {
-          let lite = null;
+          lite = null;
           try {
             lite = {drawers: stripLargeDataUrls(drawers, (100 * 1024)), activeId: activeDrawerId, savedAt: payload.savedAt, lite: true};
             localStorage.setItem(DRAWERS_KEY, JSON.stringify(lite));
@@ -756,8 +766,9 @@
     return ok;
   }
   function loadDrawer() {
+    let raw, legacy;
     try {
-      const raw = localStorage.getItem(DRAWERS_KEY);
+      raw = localStorage.getItem(DRAWERS_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if ((parsed && Array.isArray(parsed.drawers)) && parsed.drawers.length) {
@@ -778,7 +789,7 @@
           return true;
         }
       }
-      const legacy = localStorage.getItem(DRAWER_KEY);
+      legacy = localStorage.getItem(DRAWER_KEY);
       if (legacy) {
         const parsed = JSON.parse(legacy);
         if (parsed && Array.isArray(parsed.files)) {
@@ -834,7 +845,7 @@
     return ("[" + arr.map(map_t).join(", ")) + "]";
   }
   function yamlFlowItems(s) {
-    let inner, out, cur, inQ, res;
+    let inner, out, cur, inQ, ch, res;
     s = String(((s == null) ? "" : s)).trim();
     if ((s === "") || (s === "[]")) {
       return [];
@@ -850,7 +861,7 @@
     cur = "";
     inQ = false;
     for (let i = 0; i < inner.length; i += 1) {
-      const ch = inner[i];
+      ch = inner[i];
       if ((ch === "\"") && (((i === 0) || (inner[(i - 1)] !== "\\")))) {
         inQ = !inQ;
         cur += ch;
@@ -1018,32 +1029,32 @@
     return (key === "tags") ? val : yamlUnquote(val);
   }
   function kcParseBlock(lines, pos, baseIndent) {
-    let obj;
+    let obj, raw, ind, m, key, val, p2;
     obj = {};
     while (pos < lines.length) {
-      const raw = lines[pos];
+      raw = lines[pos];
       if ((raw.trim() === "") || raw.trim().startsWith("#")) {
         pos += 1;
         continue;
       }
-      const ind = kcYamlIndent(raw);
+      ind = kcYamlIndent(raw);
       if (ind !== baseIndent) {
         break;
       }
-      const m = raw.trim().match(/^([A-Za-z0-9_]+):\s*(.*)$/);
+      m = raw.trim().match(/^([A-Za-z0-9_]+):\s*(.*)$/);
       if (!m) {
         pos += 1;
         continue;
       }
-      const key = m[1];
-      const val = m[2].trim();
+      key = m[1];
+      val = m[2].trim();
       pos += 1;
       if (val === "|-") {
         const r = kcParseLiteral(lines, pos, ind);
         obj[key] = r.text;
         pos = r.pos;
       } else if (val === "") {
-        let p2 = pos;
+        p2 = pos;
         while ((p2 < lines.length) && (lines[p2].trim() === "")) {
           p2 += 1;
         }
@@ -1061,17 +1072,17 @@
     return {obj: obj, pos: pos};
   }
   function kcParseLiteral(lines, pos, keyIndent) {
-    let buf, strip;
+    let buf, strip, l2, i2;
     buf = [];
     strip = null;
     while (pos < lines.length) {
-      const l2 = lines[pos];
+      l2 = lines[pos];
       if (l2.trim() === "") {
         buf.push("");
         pos += 1;
         continue;
       }
-      const i2 = kcYamlIndent(l2);
+      i2 = kcYamlIndent(l2);
       if (i2 <= keyIndent) {
         break;
       }
@@ -1087,60 +1098,60 @@
     return {text: buf.join("\n"), pos: pos};
   }
   function kcParseList(lines, pos, listIndent) {
-    let items;
+    let items, raw, ind, t, rest, item, m, r2, i2, m2, k2, v2, r, p3, rr;
     items = [];
     while (pos < lines.length) {
-      const raw = lines[pos];
+      raw = lines[pos];
       if ((raw.trim() === "") || raw.trim().startsWith("#")) {
         pos += 1;
         continue;
       }
-      const ind = kcYamlIndent(raw);
+      ind = kcYamlIndent(raw);
       if (ind !== listIndent) {
         break;
       }
-      const t = raw.trim();
+      t = raw.trim();
       if ((t !== "-") && (!t.startsWith("- "))) {
         break;
       }
-      const rest = (t === "-") ? "" : t.slice(2);
+      rest = (t === "-") ? "" : t.slice(2);
       pos += 1;
-      const item = {};
+      item = {};
       if (rest !== "") {
-        const m = rest.match(/^([A-Za-z0-9_]+):\s*(.*)$/);
+        m = rest.match(/^([A-Za-z0-9_]+):\s*(.*)$/);
         if (m) {
           item[m[1]] = kcScalar(m[1], m[2].trim());
         }
       }
       while (pos < lines.length) {
-        const r2 = lines[pos];
+        r2 = lines[pos];
         if ((r2.trim() === "") || r2.trim().startsWith("#")) {
           pos += 1;
           continue;
         }
-        const i2 = kcYamlIndent(r2);
+        i2 = kcYamlIndent(r2);
         if (i2 <= listIndent) {
           break;
         }
-        const m2 = r2.trim().match(/^([A-Za-z0-9_]+):\s*(.*)$/);
+        m2 = r2.trim().match(/^([A-Za-z0-9_]+):\s*(.*)$/);
         if (!m2) {
           pos += 1;
           continue;
         }
-        const k2 = m2[1];
-        const v2 = m2[2].trim();
+        k2 = m2[1];
+        v2 = m2[2].trim();
         pos += 1;
         if (v2 === "|-") {
-          const r = kcParseLiteral(lines, pos, i2);
+          r = kcParseLiteral(lines, pos, i2);
           item[k2] = r.text;
           pos = r.pos;
         } else if (v2 === "") {
-          let p3 = pos;
+          p3 = pos;
           while ((p3 < lines.length) && (lines[p3].trim() === "")) {
             p3 += 1;
           }
           if ((p3 < lines.length) && /^\s*-\s/.test(lines[p3])) {
-            const rr = kcParseList(lines, p3, kcYamlIndent(lines[p3]));
+            rr = kcParseList(lines, p3, kcYamlIndent(lines[p3]));
             item[k2] = rr.items;
             pos = rr.pos;
           } else {
@@ -1164,8 +1175,9 @@
     return [];
   }
   function kcConvertTags(v) {
+    let out;
     if (Array.isArray(v)) {
-      const out = [];
+      out = [];
       for (let i = 0; i < v.length; i += 1) {
         if (((typeof v[i]) === "string") && (v[i] !== "")) {
           out.push(v[i]);
@@ -1179,20 +1191,20 @@
     return [];
   }
   function kcConvertLinks(list) {
-    let out, arr;
+    let out, arr, l, hasFile, hasFolder, entry;
     out = [];
     arr = kcAsList(list);
     for (let i = 0; i < arr.length; i += 1) {
-      const l = arr[i];
+      l = arr[i];
       if (!l) {
         continue;
       }
-      const hasFile = ((typeof l.fileId) === "string") && l.fileId;
-      const hasFolder = ((typeof l.folderId) === "string") && l.folderId;
+      hasFile = ((typeof l.fileId) === "string") && l.fileId;
+      hasFolder = ((typeof l.folderId) === "string") && l.folderId;
       if ((!hasFile) && (!hasFolder)) {
         continue;
       }
-      const entry = {id: ((((typeof l.id) === "string") && l.id) ? l.id : uid()), addedAt: (Number(l.addedAt) || Date.now())};
+      entry = {id: ((((typeof l.id) === "string") && l.id) ? l.id : uid()), addedAt: (Number(l.addedAt) || Date.now())};
       if (hasFile) {
         entry.fileId = l.fileId;
       }
@@ -1204,11 +1216,11 @@
     return out;
   }
   function kcConvertFiles(list) {
-    let out, arr;
+    let out, arr, f;
     out = [];
     arr = kcAsList(list);
     for (let i = 0; i < arr.length; i += 1) {
-      const f = arr[i];
+      f = arr[i];
       if (((!f) || ((typeof f.name) !== "string")) || ((typeof f.data) !== "string")) {
         return null;
       }
@@ -1217,11 +1229,11 @@
     return out;
   }
   function kcConvertEntries(list) {
-    let out, arr;
+    let out, arr, e;
     out = [];
     arr = kcAsList(list);
     for (let i = 0; i < arr.length; i += 1) {
-      const e = arr[i];
+      e = arr[i];
       if ((!e) || ((typeof e.text) !== "string")) {
         continue;
       }
@@ -1230,11 +1242,11 @@
     return out;
   }
   function kcConvertMergeNotes(list) {
-    let out, arr;
+    let out, arr, n;
     out = [];
     arr = kcAsList(list);
     for (let i = 0; i < arr.length; i += 1) {
-      const n = arr[i];
+      n = arr[i];
       if ((!n) || ((typeof n.note) !== "string")) {
         continue;
       }
@@ -1243,7 +1255,7 @@
     return out;
   }
   function kcConvertFolders(list) {
-    let out, arr;
+    let out, arr, kind;
     out = [];
     arr = kcAsList(list);
     for (let i = 0; i < arr.length; i += 1) {
@@ -1251,18 +1263,18 @@
       if ((!f) || ((typeof f.name) !== "string")) {
         continue;
       }
-      const kind = normFolderKind(f.kind);
-      function fn_11() {
+      kind = normFolderKind(f.kind);
+      function fn_2() {
         let c;
         c = kcConvertFiles(f.files);
         return (c === null) ? [] : c;
       }
-      out.push({id: ((((typeof f.id) === "string") && f.id) ? f.id : uid()), name: (String(f.name).substring(0, 60) || "Folder"), kind: kind, note: (((typeof f.note) === "string") ? f.note.substring(0, 280) : ""), powered: ((kind === "node") ? ((((f.powered === false) || (f.powered === "false")) ? false : true)) : undefined), code: ((kind === "branch") ? cleanBranchCode(f.code) : undefined), color: ((kind === "branch") ? cleanBranchColor(f.color) : undefined), links: (kindHoldsLinks(kind) ? kcConvertLinks(f.links) : []), entries: ((kind === "log") ? kcConvertEntries(f.entries) : []), notes: ((kind === "merge") ? kcConvertMergeNotes(f.notes) : []), tags: kcConvertTags(f.tags), files: fn_11(), folders: kcConvertFolders(f.folders)});
+      out.push({id: ((((typeof f.id) === "string") && f.id) ? f.id : uid()), name: (String(f.name).substring(0, 60) || "Folder"), kind: kind, note: (((typeof f.note) === "string") ? f.note.substring(0, 280) : ""), powered: ((kind === "node") ? ((((f.powered === false) || (f.powered === "false")) ? false : true)) : undefined), code: ((kind === "branch") ? cleanBranchCode(f.code) : undefined), color: ((kind === "branch") ? cleanBranchColor(f.color) : undefined), links: (kindHoldsLinks(kind) ? kcConvertLinks(f.links) : []), entries: ((kind === "log") ? kcConvertEntries(f.entries) : []), notes: ((kind === "merge") ? kcConvertMergeNotes(f.notes) : []), tags: kcConvertTags(f.tags), files: fn_2(), folders: kcConvertFolders(f.folders)});
     }
     return out;
   }
   function kcParseYamlDrawer(str) {
-    let lines, pos, front, body, files;
+    let lines, pos, front, line, m, body, files;
     lines = String(str).replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
     pos = 0;
     while ((pos < lines.length) && (lines[pos].trim() === "")) {
@@ -1274,9 +1286,9 @@
     pos += 1;
     front = {};
     while ((pos < lines.length) && (lines[pos].trim() !== "---")) {
-      const line = lines[pos];
+      line = lines[pos];
       if ((line.trim() !== "") && (!line.trim().startsWith("#"))) {
-        const m = line.match(/^([A-Za-z0-9_]+):\s*(.*)$/);
+        m = line.match(/^([A-Za-z0-9_]+):\s*(.*)$/);
         if (m) {
           front[m[1]] = yamlUnquote(m[2]);
         }
@@ -1342,9 +1354,10 @@
     return {name: (String((parsed.name || "Shared Drawer")).substring(0, 60) || "Shared Drawer"), files: files, folders: parseFolders((parsed.folders || []))};
   }
   function downloadBlob(blob, filename) {
+    let url, a;
     try {
-      const url = ((window.URL || {})).createObjectURL ? window.URL.createObjectURL(blob) : null;
-      const a = document.createElement("a");
+      url = ((window.URL || {})).createObjectURL ? window.URL.createObjectURL(blob) : null;
+      a = document.createElement("a");
       a.href = url || "data:application/octet-stream;base64,";
       a.download = filename;
       document.body.appendChild(a);
@@ -1381,16 +1394,17 @@
   }
   function readFileAsDataURL(file) {
     function fn_resolve_4(resolve, reject) {
+      let reader;
       try {
-        const reader = new FileReader();
-        function fn_12() {
+        reader = new FileReader();
+        function onload_2() {
           resolve(String((reader.result || "")));
         }
-        reader.onload = fn_12;
-        function fn_13() {
-          reject(new Error("unreadable"));
+        reader.onload = onload_2;
+        function onerror_5() {
+          reject(Error("unreadable"));
         }
-        reader.onerror = fn_13;
+        reader.onerror = onerror_5;
         reader.readAsDataURL(file);
       } catch (__e33) {
         {
@@ -1433,13 +1447,14 @@
     return Promise.all(files.map(map_file)).then(then_entries);
   }
   function findFileRecursive(folder, id) {
+    let found;
     for (let f of (folder.files || [])) {
       if (f.id === id) {
         return f;
       }
     }
     for (let sub of (folder.folders || [])) {
-      const found = findFileRecursive(sub, id);
+      found = findFileRecursive(sub, id);
       if (found) {
         return found;
       }
@@ -1447,13 +1462,14 @@
     return null;
   }
   function findParentOfFile(folder, id) {
+    let found;
     for (let f of (folder.files || [])) {
       if (f.id === id) {
         return folder;
       }
     }
     for (let sub of (folder.folders || [])) {
-      const found = findParentOfFile(sub, id);
+      found = findParentOfFile(sub, id);
       if (found) {
         return found;
       }
@@ -1461,11 +1477,12 @@
     return null;
   }
   function findFolderById(folder, id) {
+    let found;
     for (let sub of (folder.folders || [])) {
       if (sub.id === id) {
         return sub;
       }
-      const found = findFolderById(sub, id);
+      found = findFolderById(sub, id);
       if (found) {
         return found;
       }
@@ -1589,14 +1606,14 @@
     return true;
   }
   function findFolder(path) {
-    let current;
+    let current, folder;
     current = D();
     current.folders = current.folders || [];
     for (let folderId of (path || [])) {
       function find_f(f) {
         return f.id === folderId;
       }
-      const folder = ((current.folders || [])).find(find_f);
+      folder = ((current.folders || [])).find(find_f);
       if (!folder) {
         return null;
       }
@@ -1736,7 +1753,7 @@
     return false;
   }
   function cabinetReorderFile(sourceId, targetId) {
-    let parent, entry, sIdx, tIdx;
+    let parent, entry, sIdx, elsewhere, eIdx, tIdx;
     if (((!sourceId) || (!targetId)) || (sourceId === targetId)) {
       return false;
     }
@@ -1750,14 +1767,14 @@
     if (sIdx !== (-1)) {
       entry = parent.files.splice(sIdx, 1)[0];
     } else {
-      const elsewhere = findParentOfFile(D(), sourceId);
+      elsewhere = findParentOfFile(D(), sourceId);
       if (!elsewhere) {
         return false;
       }
       function find_index_f_4(f) {
         return f.id === sourceId;
       }
-      const eIdx = ((elsewhere.files || [])).findIndex(find_index_f_4);
+      eIdx = ((elsewhere.files || [])).findIndex(find_index_f_4);
       if (eIdx === (-1)) {
         return false;
       }
@@ -1779,7 +1796,7 @@
   touchReorderId = null;
   touchReorderTarget = null;
   function armPickInside(connectorId) {
-    let target;
+    let target, grid, hint, hintText;
     target = findFolderById(D(), connectorId);
     if ((!target) || (target.kind !== "connector")) {
       return false;
@@ -1788,12 +1805,12 @@
     cabinetPickLinkId = null;
     cabinetPickMergeId = null;
     try {
-      const grid = document.getElementById("file-grid");
+      grid = document.getElementById("file-grid");
       if (grid) {
         grid.classList.add("picking-inside");
       }
-      const hint = document.getElementById("pick-hint");
-      const hintText = document.getElementById("pick-hint-text");
+      hint = document.getElementById("pick-hint");
+      hintText = document.getElementById("pick-hint-text");
       if (hintText) {
         hintText.textContent = ("Click a file or folder to move it inside \"" + target.name) + "\" — Esc to cancel!";
       }
@@ -1809,7 +1826,7 @@
     return true;
   }
   function armPickLink(connectorId) {
-    let target;
+    let target, grid, hint, hintText;
     target = findFolderById(D(), connectorId);
     if ((!target) || (!folderHoldsLinks(target))) {
       return false;
@@ -1819,12 +1836,12 @@
     cabinetPickMergeId = null;
     cabinetPickMergeId = null;
     try {
-      const grid = document.getElementById("file-grid");
+      grid = document.getElementById("file-grid");
       if (grid) {
         grid.classList.add("picking-inside");
       }
-      const hint = document.getElementById("pick-hint");
-      const hintText = document.getElementById("pick-hint-text");
+      hint = document.getElementById("pick-hint");
+      hintText = document.getElementById("pick-hint-text");
       if (hintText) {
         hintText.textContent = ("Click a file or folder to link it to \"" + target.name) + "\" — Esc to cancel!";
       }
@@ -1840,7 +1857,7 @@
     return true;
   }
   function armPickMerge(mergeId) {
-    let target;
+    let target, grid, hint, hintText;
     target = findFolderById(D(), mergeId);
     if ((!target) || (target.kind !== "merge")) {
       return false;
@@ -1849,12 +1866,12 @@
     cabinetPickInsideId = null;
     cabinetPickLinkId = null;
     try {
-      const grid = document.getElementById("file-grid");
+      grid = document.getElementById("file-grid");
       if (grid) {
         grid.classList.add("picking-inside");
       }
-      const hint = document.getElementById("pick-hint");
-      const hintText = document.getElementById("pick-hint-text");
+      hint = document.getElementById("pick-hint");
+      hintText = document.getElementById("pick-hint-text");
       if (hintText) {
         hintText.textContent = ("Click a Branch or Node to merge it into \"" + target.name) + "\" — Esc to cancel!";
       }
@@ -1870,7 +1887,7 @@
     return true;
   }
   function cabinetMergeInto(mergeId, sourceId) {
-    let merge, source, host, mergePath;
+    let merge, source, host, mergePath, tagFilterEl;
     if (((!mergeId) || (!sourceId)) || (mergeId === sourceId)) {
       return false;
     }
@@ -1925,7 +1942,7 @@
     if (mergePath) {
       currentTagFilter = "";
       try {
-        const tagFilterEl = document.getElementById("tag-filter");
+        tagFilterEl = document.getElementById("tag-filter");
         if (tagFilterEl) {
           tagFilterEl.value = "";
         }
@@ -1980,6 +1997,7 @@
     return found;
   }
   function disarmPickInside() {
+    let grid, hint;
     if (((!cabinetPickInsideId) && (!cabinetPickLinkId)) && (!cabinetPickMergeId)) {
       return;
     }
@@ -1987,11 +2005,11 @@
     cabinetPickLinkId = null;
     cabinetPickMergeId = null;
     try {
-      const grid = document.getElementById("file-grid");
+      grid = document.getElementById("file-grid");
       if (grid) {
         grid.classList.remove("picking-inside");
       }
-      const hint = document.getElementById("pick-hint");
+      hint = document.getElementById("pick-hint");
       if (hint) {
         hint.classList.remove("open");
       }
@@ -2006,6 +2024,7 @@
     }
   }
   function findPathToFile(folder, fileId, base) {
+    let found;
     base = base || [];
     for (let f of (folder.files || [])) {
       if (f.id === fileId) {
@@ -2013,7 +2032,7 @@
       }
     }
     for (let sub of (folder.folders || [])) {
-      const found = findPathToFile(sub, fileId, base.concat(sub.id));
+      found = findPathToFile(sub, fileId, base.concat(sub.id));
       if (found) {
         return found;
       }
@@ -2021,12 +2040,13 @@
     return null;
   }
   function findPathToFolder(folder, folderId, base) {
+    let found;
     base = base || [];
     for (let sub of (folder.folders || [])) {
       if (sub.id === folderId) {
         return base.concat(sub.id);
       }
-      const found = findPathToFolder(sub, folderId, base.concat(sub.id));
+      found = findPathToFolder(sub, folderId, base.concat(sub.id));
       if (found) {
         return found;
       }
@@ -2066,8 +2086,9 @@
       return readFileAsDataURL(file).then(then_dataUrl_2);
     }
     function then_entries_2(entries) {
+      let host;
       if (target.kind === "linker") {
-        const host = findParentFolderOf(D(), folderId) || D();
+        host = findParentFolderOf(D(), folderId) || D();
         host.files = ((host.files || [])).concat(entries);
         target.links = target.links || [];
         function each_en_2(en) {
@@ -2218,13 +2239,14 @@
     return true;
   }
   function branchPanelHex(panel) {
+    let r, g, b, hex, swatch, label;
     try {
-      const r = panel.querySelector("[data-branch-r]");
-      const g = panel.querySelector("[data-branch-g]");
-      const b = panel.querySelector("[data-branch-b]");
-      const hex = rgbToHex((r ? r.value : 0), (g ? g.value : 0), (b ? b.value : 0));
-      const swatch = panel.querySelector("[data-branch-swatch]");
-      const label = panel.querySelector("[data-branch-hex]");
+      r = panel.querySelector("[data-branch-r]");
+      g = panel.querySelector("[data-branch-g]");
+      b = panel.querySelector("[data-branch-b]");
+      hex = rgbToHex((r ? r.value : 0), (g ? g.value : 0), (b ? b.value : 0));
+      swatch = panel.querySelector("[data-branch-swatch]");
+      label = panel.querySelector("[data-branch-hex]");
       if (swatch) {
         swatch.style.background = hex;
       }
@@ -2240,11 +2262,12 @@
     }
   }
   function findParentFolderOf(folder, id) {
+    let found;
     for (let sub of (folder.folders || [])) {
       if (sub.id === id) {
         return folder;
       }
-      const found = findParentFolderOf(sub, id);
+      found = findParentFolderOf(sub, id);
       if (found) {
         return found;
       }
@@ -2503,11 +2526,12 @@
     }
   }
   function dataUrlToBytes(dataUrl) {
+    let parts, base64, bin, bytes;
     try {
-      const parts = String((dataUrl || "")).split(",");
-      const base64 = parts[1] || "";
-      const bin = atob(base64);
-      const bytes = new Uint8Array(bin.length);
+      parts = String((dataUrl || "")).split(",");
+      base64 = parts[1] || "";
+      bin = atob(base64);
+      bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i += 1) {
         bytes[i] = bin.charCodeAt(i);
       }
@@ -2521,11 +2545,11 @@
   }
   ZIP_CRC_TABLE = null;
   function zipCrc32(bytes) {
-    let crc;
+    let c, crc;
     if (!ZIP_CRC_TABLE) {
       ZIP_CRC_TABLE = new Uint32Array(256);
       for (let n = 0; n < 256; n += 1) {
-        let c = n;
+        c = n;
         for (let k = 0; k < 8; k += 1) {
           c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
         }
@@ -2546,7 +2570,7 @@
     return {time: time, date: day};
   }
   function zipEncodeName(name) {
-    let bytes;
+    let bytes, code;
     try {
       if ((typeof TextEncoder) !== "undefined") {
         return new TextEncoder().encode(name);
@@ -2558,7 +2582,7 @@
     }
     bytes = [];
     for (let i = 0; i < name.length; i += 1) {
-      let code = name.charCodeAt(i);
+      code = name.charCodeAt(i);
       if (code < 128) {
         bytes.push(code);
       } else if (code < 2048) {
@@ -2573,7 +2597,7 @@
     return (String((name || "untitled")).replace(/[\\/:*?"<>|]/g, "_").replace(/^\.+/, "_").substring(0, 100) || "untitled");
   }
   function collectFolderZipEntries(folder, basePath, seen) {
-    let entries, seenKey, folders, files;
+    let entries, seenKey, folders, files, text;
     entries = [];
     seen = seen || {};
     seenKey = "__folder__" + String(((folder && folder.id) || ""));
@@ -2582,15 +2606,15 @@
     }
     seen[seenKey] = true;
     function pushFile(name, bytes) {
-      let filePath, n;
+      let filePath, n, seg, dot;
       if (!bytes) {
         return;
       }
       filePath = basePath + zipSanitizeSegment(name);
       n = 1;
       while (seen[filePath]) {
-        const seg = zipSanitizeSegment(name);
-        const dot = seg.lastIndexOf(".");
+        seg = zipSanitizeSegment(name);
+        dot = seg.lastIndexOf(".");
         filePath = (dot > 0) ? (((((basePath + seg.substring(0, dot)) + " (") + ((n++))) + ")") + seg.substring(dot)) : ((((basePath + seg) + " (") + ((n++))) + ")");
       }
       seen[filePath] = true;
@@ -2632,19 +2656,19 @@
         }
         return ((stamp ? (("[" + stamp) + "] ") : "")) + String((en.text || ""));
       }
-      const text = ((folder.entries || [])).map(map_en).join("\n") + "\n";
+      text = ((folder.entries || [])).map(map_en).join("\n") + "\n";
       pushFile("_log.txt", zipEncodeName(text));
     }
     if (folderHoldsLinks(folder)) {
       function each_l_2(l) {
-        let target, bytes, filePath;
+        let linked, uniqueDir, target, bytes, filePath, seg, dot;
         if (l.folderId) {
-          const linked = findFolderById(D(), l.folderId);
+          linked = findFolderById(D(), l.folderId);
           if (!linked) {
             return;
           }
           const linkDir = ((basePath + "_links/") + zipSanitizeSegment(linked.name)) + "/";
-          let uniqueDir = linkDir;
+          uniqueDir = linkDir;
           let n = 1;
           while (seen[uniqueDir]) {
             uniqueDir = ((((basePath + "_links/") + zipSanitizeSegment(linked.name)) + " (") + ((n++))) + ")/";
@@ -2673,8 +2697,8 @@
         filePath = linkDir + zipSanitizeSegment(target.name);
         let n = 1;
         while (seen[filePath]) {
-          const seg = zipSanitizeSegment(target.name);
-          const dot = seg.lastIndexOf(".");
+          seg = zipSanitizeSegment(target.name);
+          dot = seg.lastIndexOf(".");
           filePath = (dot > 0) ? (((((linkDir + seg.substring(0, dot)) + " (") + ((n++))) + ")") + seg.substring(dot)) : ((((linkDir + seg) + " (") + ((n++))) + ")");
         }
         seen[filePath] = true;
@@ -2806,7 +2830,7 @@
     return new Blob([buf], {type: "application/zip"});
   }
   function cabinetDownloadFolder(folderId) {
-    let target, base, entries;
+    let target, base, entries, blob;
     target = findFolderById(D(), folderId);
     if (!target) {
       return false;
@@ -2817,7 +2841,7 @@
       entries.push({path: base, dir: true, bytes: null});
     }
     try {
-      const blob = zipBuild(entries);
+      blob = zipBuild(entries);
       playCabinetSound(700, 0.12);
       return downloadBlob(blob, (slugName(target.name) + ".zip"));
     } catch (__e45) {
@@ -2831,9 +2855,10 @@
     return downloadBlob(new Blob([cabinetSerializeDrawer()], {type: "text/yaml;charset=utf-8"}), (slugName(D().name) + ".kc"));
   }
   function cabinetExportZip() {
+    let entries, blob;
     try {
-      const entries = collectFolderZipEntries(D(), "", {});
-      const blob = zipBuild(entries);
+      entries = collectFolderZipEntries(D(), "", {});
+      blob = zipBuild(entries);
       return downloadBlob(blob, (slugName(D().name) + ".zip"));
     } catch (__e46) {
       {
@@ -2849,7 +2874,7 @@
     function fn_resolve_5(resolve) {
       let reader;
       reader = new FileReader();
-      function fn_14() {
+      function onload_3() {
         let parsed;
         parsed = cabinetParseDrawer(reader.result);
         if (!parsed) {
@@ -2862,11 +2887,11 @@
         renderDrawer();
         resolve(true);
       }
-      reader.onload = fn_14;
-      function fn_15() {
+      reader.onload = onload_3;
+      function onerror_6() {
         resolve(false);
       }
-      reader.onerror = fn_15;
+      reader.onerror = onerror_6;
       try {
         reader.readAsText(file);
       } catch (__e47) {
@@ -2878,14 +2903,14 @@
     }
     return new Promise(fn_resolve_5);
   }
-  function fn_16() {
+  function make_2() {
     return cabinetSerializeDrawer();
   }
-  function fn_text(text) {
+  function load_2(text) {
     let parsed, d;
     parsed = cabinetParseDrawer(text);
     if (!parsed) {
-      throw new Error("That is not a Cabinet drawer");
+      throw Error("That is not a Cabinet drawer");
     }
     d = D();
     d.name = parsed.name;
@@ -2894,7 +2919,7 @@
     saveDrawer();
     renderDrawer();
   }
-  window.radiiFileFormat = {ext: ".kc", mime: "text/yaml", make: fn_16, load: fn_text};
+  window.radiiFileFormat = {ext: ".kc", mime: "text/yaml", make: make_2, load: load_2};
   function cabinetNewDrawer() {
     let d;
     d = {id: uid(), name: ("Drawer " + ((drawers.length + 1))), files: [], folders: []};
@@ -3017,7 +3042,7 @@
     return (((((((((((((((((((((((((((("<div class=\"" + previewClass) + "\" data-preview=\"") + escHtml(f.id)) + "\">") + previewContent) + "</div>") + "<div class=\"file-tags\">") + tagDisplay) + "<button type=\"button\" class=\"add-tag-btn\" data-add-tag=\"") + escHtml(f.id)) + "\">+ Tag</button></div>") + "<div class=\"file-meta\"><div class=\"file-name\" data-rename-file=\"") + escHtml(f.id)) + "\" title=\"") + escHtml(f.name)) + " (double-click to rename!)\">") + escHtml(f.name)) + "</div>") + "<div class=\"file-sub\">") + escHtml(fileExt(f.name))) + " · ") + escHtml(fmtSize(f.size))) + "</div></div>") + "<div class=\"file-actions\"><button type=\"button\" data-download=\"") + escHtml(f.id)) + "\">Download</button>") + "<button type=\"button\" class=\"danger\" data-remove=\"") + escHtml(f.id)) + "\">Delete</button></div>";
   }
   function renderDrawer() {
-    let grid, empty, title, sub, total, foot, nameInput, tagFilter, breadcrumb, currentFolder, allTags, filesToShow, foldersToShow, totalItems, shownFiles, shownFolders;
+    let grid, empty, title, sub, total, foot, nameInput, tagFilter, breadcrumb, currentFolder, allTags, currentValue, root, filesToShow, foldersToShow, totalItems, shownFiles, shownFolders;
     grid = document.getElementById("file-grid");
     empty = document.getElementById("drawer-empty");
     title = document.getElementById("drawer-title");
@@ -3047,8 +3072,9 @@
         }
         ((f.tags || [])).forEach(each_t_3);
         function each_l_3(l) {
+          let target, linked;
           if (l.fileId) {
-            const target = findFileRecursive(D(), l.fileId);
+            target = findFileRecursive(D(), l.fileId);
             if (target) {
               function each_t_4(t) {
                 tags.add(t);
@@ -3056,7 +3082,7 @@
               ((target.tags || [])).forEach(each_t_4);
             }
           } else if (l.folderId) {
-            const linked = findFolderById(D(), l.folderId);
+            linked = findFolderById(D(), l.folderId);
             if (linked) {
               function each_t_5(t) {
                 tags.add(t);
@@ -3076,7 +3102,7 @@
     }
     allTags = collectTags(D());
     if (tagFilter) {
-      const currentValue = tagFilter.value;
+      currentValue = tagFilter.value;
       tagFilter.innerHTML = "<option value=\"\">All Files</option>";
       function each_tag(tag) {
         let opt;
@@ -3091,20 +3117,20 @@
     }
     if (breadcrumb) {
       breadcrumb.innerHTML = "";
-      const root = document.createElement("span");
+      root = document.createElement("span");
       root.className = "breadcrumb-item";
       root.textContent = D().name;
       root.setAttribute("data-path", "");
       breadcrumb.appendChild(root);
       function each_folderId(folderId, index) {
-        let folder;
+        let folder, sep, item;
         folder = findFolder(currentFolderPath.slice(0, (index + 1)));
         if (folder) {
-          const sep = document.createElement("span");
+          sep = document.createElement("span");
           sep.className = "breadcrumb-sep";
           sep.textContent = " / ";
           breadcrumb.appendChild(sep);
-          const item = document.createElement("span");
+          item = document.createElement("span");
           item.className = "breadcrumb-item";
           item.textContent = folder.name;
           item.setAttribute("data-path", JSON.stringify(currentFolderPath.slice(0, (index + 1))));
@@ -3132,12 +3158,13 @@
             return true;
           }
           function any_l_5(l) {
+            let target, linked;
             if (l.fileId) {
-              const target = findFileRecursive(D(), l.fileId);
+              target = findFileRecursive(D(), l.fileId);
               return target && ((target.tags || [])).includes(currentTagFilter);
             }
             if (l.folderId) {
-              const linked = findFolderById(D(), l.folderId);
+              linked = findFolderById(D(), l.folderId);
               return linked && ((linked.tags || [])).includes(currentTagFilter);
             }
             return false;
@@ -3242,7 +3269,7 @@
   ICON_BRANCH = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 16 16\"><path d=\"M0 0h16v16H0z\" fill=\"none\" /><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M3.504 5.897a2.751 2.751 0 1 1 1.503-.002A1.5 1.5 0 0 0 6.5 7.25h3a1.5 1.5 0 0 0 1.493-1.355a2.751 2.751 0 1 1 1.503.002A3 3 0 0 1 9.5 8.75h-.75v1.354a2.751 2.751 0 1 1-1.5 0V8.75H6.5a3 3 0 0 1-2.996-2.853M3 3.25a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0m3.75 9.5a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0m3.75-9.5a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0\" clip-rule=\"evenodd\" /></svg>";
   ICON_MERGE = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" viewBox=\"0 0 16 16\"><path d=\"M0 0h16v16H0z\" fill=\"none\" /><circle cx=\"4.5\" cy=\"4\" r=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" /><circle cx=\"4.5\" cy=\"12\" r=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" /><circle cx=\"11.5\" cy=\"8\" r=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" /><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.6\" d=\"M6.3 4.8C8.5 5.5 8.5 6.5 9.6 7M6.3 11.2c2.2-.7 2.2-1.7 3.3-2.2\" /></svg>";
   function folderCardHTML(f) {
-    let isNode, isConnector, isLinker, isLog, isBranch, isMerge, tags, branchCodes, mergeNames, inMerge, tagChips, tagDisplay, linkedByFolders, linkedFolderChips, folderTagDisplay, fileCount, icon, previewClass, badge, note, powerLabel, detailOpen, detailArrow, nodeExtra, connectorExtra, logExtra, branchExtra, mergeExtra, previewStyle;
+    let isNode, isConnector, isLinker, isLog, isBranch, isMerge, tags, branchCodes, mergeNames, inMerge, tagChips, tagDisplay, linkedByFolders, linkedFolderChips, folderTagDisplay, fileCount, icon, previewClass, badge, note, powerLabel, detailOpen, detailArrow, nodeExtra, connectorExtra, links, linkRows, moveBtn, logExtra, entries, entryRows, branchExtra, rgb, cr, cg, cb, mergeExtra, notes, noteRows, previewStyle, bottom;
     isNode = f.kind === "node";
     isConnector = f.kind === "connector";
     isLinker = f.kind === "linker";
@@ -3277,11 +3304,11 @@
     nodeExtra = isNode ? (((((((((((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle node-toggle\" data-detail-toggle=\"" + escHtml(f.id)) + "\">Node actions ") + detailArrow) + "</button></div>") + "<div class=\"folder-detail") + ((detailOpen ? " open" : ""))) + "\"><div class=\"node-btn-grid\">") + "<button type=\"button\" data-node-note=\"") + escHtml(f.id)) + "\">Note</button>") + "<button type=\"button\" data-node-duplicate=\"") + escHtml(f.id)) + "\">Clone</button>") + "<button type=\"button\" data-node-export=\"") + escHtml(f.id)) + "\">Export</button>") + "<button type=\"button\" data-node-power=\"") + escHtml(f.id)) + "\">") + powerLabel) + "</button>") + "</div></div>") : "";
     connectorExtra = "";
     if (isConnector || isLinker) {
-      const links = f.links || [];
+      links = f.links || [];
       function map_l_4(l) {
-        let target, insideBtn;
+        let linked, target, insideBtn;
         if (l.folderId) {
-          const linked = findFolderById(D(), l.folderId);
+          linked = findFolderById(D(), l.folderId);
           if (!linked) {
             return (((("<div class=\"link-row link-broken\"><div class=\"link-top\"><span class=\"link-name\" title=\"Linked folder is missing!\">Missing folder</span></div>" + "<div class=\"link-btns\"><button type=\"button\" class=\"link-btn\" data-link-unlink=\"") + escHtml(f.id)) + ":") + escHtml(l.id)) + "\">Unlink</button></div></div>";
           }
@@ -3294,13 +3321,13 @@
         insideBtn = isLinker ? "" : (((("<button type=\"button\" class=\"link-btn\" data-link-inside=\"" + escHtml(f.id)) + ":") + escHtml(l.id)) + "\" title=\"Move the real file inside!\">Move</button>");
         return ((((((((((((((((((("<div class=\"link-row\"><div class=\"link-top\"><span class=\"link-name\" data-link-open=\"" + escHtml(f.id)) + ":") + escHtml(l.id)) + "\" title=\"") + escHtml(target.name)) + " (click to open!)\">") + escHtml(target.name)) + "</span>") + "<span class=\"link-sub\">") + escHtml(fileExt(target.name))) + " · ") + escHtml(fmtSize(target.size))) + "</span></div>") + "<div class=\"link-btns\">") + insideBtn) + "<button type=\"button\" class=\"link-btn\" data-link-unlink=\"") + escHtml(f.id)) + ":") + escHtml(l.id)) + "\">Unlink</button></div></div>";
       }
-      const linkRows = links.map(map_l_4).join("");
-      const moveBtn = isLinker ? "" : (("<button type=\"button\" data-connector-pick=\"" + escHtml(f.id)) + "\" title=\"Pick an existing file to move inside!\">Move</button>");
+      linkRows = links.map(map_l_4).join("");
+      moveBtn = isLinker ? "" : (("<button type=\"button\" data-connector-pick=\"" + escHtml(f.id)) + "\" title=\"Pick an existing file to move inside!\">Move</button>");
       connectorExtra = ((((((((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle " + ((isLinker ? "linker-toggle" : "connector-toggle"))) + "\" data-detail-toggle=\"") + escHtml(f.id)) + "\" title=\"Linked files live here!\">Links (") + links.length) + ") ") + detailArrow) + "</button></div>") + "<div class=\"folder-detail") + ((detailOpen ? " open" : ""))) + "\"><div class=\"connector-link-list\">") + ((linkRows || "<div class=\"connector-empty\">No links yet! Use “Link” below to connect one!</div>"))) + "</div>") + "<div class=\"connector-detail-btns\"><button type=\"button\" data-connector-add=\"") + escHtml(f.id)) + "\" title=\"Upload files!\">Add…</button>") + moveBtn) + "<button type=\"button\" data-connector-link=\"") + escHtml(f.id)) + "\" title=\"Pick an existing file to link without moving!\">Link</button></div></div>";
     }
     logExtra = "";
     if (isLog) {
-      const entries = f.entries || [];
+      entries = f.entries || [];
       function map_en_2(en) {
         let stamp;
         stamp = "";
@@ -3314,29 +3341,29 @@
         }
         return ((((((((((("<div class=\"log-row\"><div class=\"log-top\"><span class=\"log-text\" title=\"" + escHtml(en.text)) + "\">") + renderKeydownNote(en.text)) + "</span>") + "<button type=\"button\" class=\"log-del\" data-log-del=\"") + escHtml(f.id)) + ":") + escHtml(en.id)) + "\" title=\"Delete entry!\">×</button></div>") + "<div class=\"log-stamp\">") + escHtml(stamp)) + "</div></div>";
       }
-      const entryRows = entries.map(map_en_2).join("");
+      entryRows = entries.map(map_en_2).join("");
       logExtra = ((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle log-toggle\" data-detail-toggle=\"" + escHtml(f.id)) + "\" title=\"Timestamped log entries live here!\">Log (") + entries.length) + ") ") + detailArrow) + "</button></div>") + "<div class=\"folder-detail") + ((detailOpen ? " open" : ""))) + "\"><div class=\"log-list\">") + ((entryRows || "<div class=\"log-empty\">No entries yet! Log one below!</div>"))) + "</div>") + "<div class=\"log-add-row\"><button type=\"button\" data-log-add=\"") + escHtml(f.id)) + "\" title=\"Append a timestamped entry!\">Log entry…</button></div></div>";
     }
     branchExtra = "";
     if (isBranch) {
-      const rgb = hexToRgb(f.color);
-      const cr = rgb ? rgb.r : 59;
-      const cg = rgb ? rgb.g : 255;
-      const cb = rgb ? rgb.b : 65;
+      rgb = hexToRgb(f.color);
+      cr = rgb ? rgb.r : 59;
+      cg = rgb ? rgb.g : 255;
+      cb = rgb ? rgb.b : 65;
       branchExtra = ((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle branch-toggle\" data-detail-toggle=\"" + escHtml(f.id)) + "\" title=\"Branch superpowers live here!\">Branch ") + escHtml((f.code || "????"))) + " ") + detailArrow) + "</button></div>") + "<div class=\"folder-detail") + ((detailOpen ? " open" : ""))) + "\"><div class=\"node-btn-grid\">") + "<button type=\"button\" data-branch-clone=\"") + escHtml(f.id)) + "\" title=\"Clone this Branch (stamps your code as a tag)!\">Clone</button>") + "<button type=\"button\" data-branch-export=\"") + escHtml(f.id)) + "\" title=\"Export this Branch as .kc!\">Export</button>") + "</div><div class=\"branch-color-row\"><button type=\"button\" data-branch-color=\"") + escHtml(f.id)) + "\" title=\"Pick a custom preview color!\">Color…</button></div>") + "<div class=\"branch-color-menu\" data-branch-panel=\"") + escHtml(f.id)) + "\" hidden>") + "<div class=\"branch-color-row\"><span>R</span><input type=\"range\" min=\"0\" max=\"255\" value=\"") + cr) + "\" data-branch-r=\"") + escHtml(f.id)) + "\"><b data-branch-rv=\"") + escHtml(f.id)) + "\">") + cr) + "</b></div>") + "<div class=\"branch-color-row\"><span>G</span><input type=\"range\" min=\"0\" max=\"255\" value=\"") + cg) + "\" data-branch-g=\"") + escHtml(f.id)) + "\"><b data-branch-gv=\"") + escHtml(f.id)) + "\">") + cg) + "</b></div>") + "<div class=\"branch-color-row\"><span>B</span><input type=\"range\" min=\"0\" max=\"255\" value=\"") + cb) + "\" data-branch-b=\"") + escHtml(f.id)) + "\"><b data-branch-bv=\"") + escHtml(f.id)) + "\">") + cb) + "</b></div>") + "<div class=\"branch-color-row\"><span class=\"branch-swatch\" data-branch-swatch=\"") + escHtml(f.id)) + "\"></span><span class=\"branch-hex\" data-branch-hex=\"") + escHtml(f.id)) + "\">") + escHtml(rgbToHex(cr, cg, cb))) + "</span></div>") + "<div class=\"branch-color-row\"><button type=\"button\" data-branch-save=\"") + escHtml(f.id)) + "\">Save</button>") + "<button type=\"button\" data-branch-reset=\"") + escHtml(f.id)) + "\" title=\"Back to default green!\">Reset</button></div>") + "</div></div>";
     }
     mergeExtra = "";
     if (isMerge) {
-      const notes = f.notes || [];
+      notes = f.notes || [];
       function map_n_3(n) {
         return (((((("<div class=\"merge-note-row\"><div class=\"merge-note-from\">from " + escHtml((n.from || "unknown"))) + "</div>") + "<div class=\"merge-note-text\" title=\"") + escHtml(n.note)) + "\">") + renderKeydownNote(n.note)) + "</div></div>";
       }
-      const noteRows = notes.map(map_n_3).join("");
+      noteRows = notes.map(map_n_3).join("");
       mergeExtra = ((((((((((((("<div class=\"file-actions detail-toggle-row\"><button type=\"button\" class=\"detail-toggle merge-toggle\" data-detail-toggle=\"" + escHtml(f.id)) + "\" title=\"Absorbed notes live here!\">Merge (") + notes.length) + ") ") + detailArrow) + "</button></div>") + "<div class=\"folder-detail") + ((detailOpen ? " open" : ""))) + "\"><div class=\"merge-note-list\">") + ((noteRows || "<div class=\"merge-empty\">Nothing absorbed yet! Absorb a Branch or Node below!</div>"))) + "</div>") + "<div class=\"merge-absorb-row\"><button type=\"button\" data-merge-pick=\"") + escHtml(f.id)) + "\" title=\"Pick a Branch or Node to absorb!\">Absorb…</button></div></div>";
     }
     previewStyle = "";
     if (isBranch && f.color) {
-      const bottom = shadeHex(f.color, 0.72);
+      bottom = shadeHex(f.color, 0.72);
       if (bottom) {
         previewStyle = (((" style=\"background: linear-gradient(180deg, " + escHtml(f.color)) + " 0%, ") + escHtml(bottom)) + " 100%);\"";
       }
@@ -3678,11 +3705,11 @@
     }
     if (grid) {
       function on_click_13(e) {
-        let dl, dlFolder, rm, rmFolder, detailToggle, connPick, logAdd, branchClone, branchExport, branchColorBtn, branchSave, branchReset, logDel, connLink, mergePick, nodeNote, nodeDup, nodeExp, nodePow, tagClose, addTagBtn, addFolderTagBtn, connAdd, linkOpen, linkOpenFolder, linkInside, linkUnlink, folderPreview, pv;
+        let onBtn, pickCard, pickFolder, armedId, cand, dl, dlFolder, rm, rmFolder, detailToggle, connPick, logAdd, branchClone, branchExport, branchColorBtn, menu, branchSave, hex, branchReset, logDel, connLink, mergePick, nodeNote, cur, nodeDup, nodeExp, nodePow, tagClose, chip, tagName, folderCard, fileCard, gridItem, innerFile, innerFolder, addTagBtn, trimmed, f, addFolderTagBtn, connAdd, targetId, picker, linkOpen, fileId, linkOpenFolder, card, host, link, path, tagFilterEl, linkInside, linkUnlink, folderPreview, pv;
         if ((cabinetPickInsideId || cabinetPickLinkId) || cabinetPickMergeId) {
-          const onBtn = e.target.closest ? e.target.closest("button, a, input, select, .tag-chip, .link-row") : null;
+          onBtn = e.target.closest ? e.target.closest("button, a, input, select, .tag-chip, .link-row") : null;
           if (!onBtn) {
-            const pickCard = e.target.closest ? e.target.closest("[data-file-card]") : null;
+            pickCard = e.target.closest ? e.target.closest("[data-file-card]") : null;
             if (pickCard && (!cabinetPickMergeId)) {
               e.preventDefault();
               e.stopPropagation();
@@ -3700,8 +3727,8 @@
               }
               return;
             }
-            const pickFolder = e.target.closest ? e.target.closest("[data-folder-card]") : null;
-            const armedId = (cabinetPickInsideId || cabinetPickLinkId) || cabinetPickMergeId;
+            pickFolder = e.target.closest ? e.target.closest("[data-folder-card]") : null;
+            armedId = (cabinetPickInsideId || cabinetPickLinkId) || cabinetPickMergeId;
             if (pickFolder && (pickFolder.getAttribute("data-folder-card") !== armedId)) {
               e.preventDefault();
               e.stopPropagation();
@@ -3712,7 +3739,7 @@
                 playCabinetSound(650, 0.12);
                 cabinetLinkFolder(tid, fid);
               } else if (cabinetPickMergeId) {
-                const cand = findFolderById(D(), fid);
+                cand = findFolderById(D(), fid);
                 if (cand && (((cand.kind === "branch") || (cand.kind === "node")))) {
                   const tid = cabinetPickMergeId;
                   disarmPickInside();
@@ -3806,7 +3833,7 @@
           e.stopPropagation();
           playCabinetSound(500, 0.08);
           const panel = branchColorBtn.closest ? branchColorBtn.closest(".folder-detail") : null;
-          const menu = panel ? panel.querySelector("[data-branch-panel]") : null;
+          menu = panel ? panel.querySelector("[data-branch-panel]") : null;
           if (menu) {
             if (menu.hasAttribute("hidden")) {
               menu.removeAttribute("hidden");
@@ -3821,7 +3848,7 @@
           e.stopPropagation();
           const id = branchSave.getAttribute("data-branch-save");
           const panel = branchSave.closest ? branchSave.closest("[data-branch-panel]") : null;
-          const hex = panel ? branchPanelHex(panel) : "";
+          hex = panel ? branchPanelHex(panel) : "";
           playCabinetSound(650, 0.1);
           cabinetSetBranchColor(id, hex);
           return;
@@ -3860,7 +3887,7 @@
           e.stopPropagation();
           playCabinetSound(500, 0.1);
           const target = findFolderById(D(), nodeNote.getAttribute("data-node-note"));
-          const cur = (target && target.note) ? target.note : "";
+          cur = (target && target.note) ? target.note : "";
           const val = prompt("Node note (Keydown: **bold** *italic* `code` ~G~gel~G~ #C#chip#):", cur);
           if (val !== null) {
             cabinetSetFolderNote(nodeNote.getAttribute("data-node-note"), val.trim());
@@ -3891,20 +3918,20 @@
         if (tagClose) {
           e.stopPropagation();
           playCabinetSound(350, 0.08);
-          const chip = tagClose.closest ? tagClose.closest(".tag-chip") : tagClose.parentNode;
-          const tagName = (chip && chip.getAttribute) ? chip.getAttribute("data-tag") : null;
+          chip = tagClose.closest ? tagClose.closest(".tag-chip") : tagClose.parentNode;
+          tagName = (chip && chip.getAttribute) ? chip.getAttribute("data-tag") : null;
           if (tagName) {
-            const folderCard = tagClose.closest ? tagClose.closest("[data-folder-card]") : null;
-            const fileCard = tagClose.closest ? tagClose.closest("[data-file-card]") : null;
+            folderCard = tagClose.closest ? tagClose.closest("[data-folder-card]") : null;
+            fileCard = tagClose.closest ? tagClose.closest("[data-file-card]") : null;
             if (folderCard) {
               cabinetRemoveFolderTag(folderCard.getAttribute("data-folder-card"), tagName);
             } else if (fileCard) {
               cabinetRemoveTag(fileCard.getAttribute("data-file-card"), tagName);
             } else {
-              const gridItem = chip.closest ? (chip.closest(".file-card") || chip.closest(".folder-card")) : null;
+              gridItem = chip.closest ? (chip.closest(".file-card") || chip.closest(".folder-card")) : null;
               if (gridItem) {
-                const innerFile = gridItem.querySelector ? gridItem.querySelector("[data-preview]") : null;
-                const innerFolder = gridItem.querySelector ? gridItem.querySelector("[data-folder]") : null;
+                innerFile = gridItem.querySelector ? gridItem.querySelector("[data-preview]") : null;
+                innerFolder = gridItem.querySelector ? gridItem.querySelector("[data-folder]") : null;
                 if (innerFolder) {
                   cabinetRemoveFolderTag(innerFolder.getAttribute("data-folder"), tagName);
                 } else if (innerFile) {
@@ -3921,9 +3948,9 @@
           playCabinetSound(500, 0.1);
           const newTag = prompt("Enter a new tag:");
           if (newTag && newTag.trim()) {
-            const trimmed = newTag.trim().substring(0, 30);
+            trimmed = newTag.trim().substring(0, 30);
             const id = addTagBtn.getAttribute("data-add-tag");
-            const f = findFileRecursive(D(), id);
+            f = findFileRecursive(D(), id);
             if (f) {
               f.tags = f.tags || [];
               if (!f.tags.includes(trimmed)) {
@@ -3949,16 +3976,16 @@
         if (connAdd) {
           e.stopPropagation();
           playCabinetSound(500, 0.1);
-          const targetId = connAdd.getAttribute("data-connector-add");
-          const picker = document.createElement("input");
+          targetId = connAdd.getAttribute("data-connector-add");
+          picker = document.createElement("input");
           picker.type = "file";
           picker.multiple = true;
-          function fn_17() {
+          function onchange_2() {
             function on_error_6() {
             }
             cabinetAddFilesToFolder(targetId, picker.files).catch(on_error_6);
           }
-          picker.onchange = fn_17;
+          picker.onchange = onchange_2;
           try {
             picker.click();
           } catch (__e54) {
@@ -3972,7 +3999,7 @@
         if (linkOpen) {
           e.stopPropagation();
           const parts = ((linkOpen.getAttribute("data-link-open") || "")).split(":");
-          const fileId = parts.slice(1).join(":");
+          fileId = parts.slice(1).join(":");
           const target = findFileRecursive(D(), fileId);
           if (!target) {
             return;
@@ -3991,22 +4018,22 @@
           e.stopPropagation();
           const parts = ((linkOpenFolder.getAttribute("data-link-open-folder") || "")).split(":");
           const linkId = parts.slice(1).join(":");
-          const card = linkOpenFolder.closest ? linkOpenFolder.closest("[data-folder-card]") : null;
-          const host = card ? findFolderById(D(), card.getAttribute("data-folder-card")) : null;
+          card = linkOpenFolder.closest ? linkOpenFolder.closest("[data-folder-card]") : null;
+          host = card ? findFolderById(D(), card.getAttribute("data-folder-card")) : null;
           function find_x(x) {
             return x.id === linkId;
           }
-          const link = host ? ((host.links || [])).find(find_x) : null;
+          link = host ? ((host.links || [])).find(find_x) : null;
           if ((!link) || (!link.folderId)) {
             return;
           }
-          const path = findPathToFolder(D(), link.folderId, []);
+          path = findPathToFolder(D(), link.folderId, []);
           if (!path) {
             return;
           }
           playCabinetSound(600, 0.08);
           currentTagFilter = "";
-          const tagFilterEl = document.getElementById("tag-filter");
+          tagFilterEl = document.getElementById("tag-filter");
           if (tagFilterEl) {
             tagFilterEl.value = "";
           }
@@ -4049,6 +4076,7 @@
       }
       grid.addEventListener("click", on_click_13);
       function on_mousedown_2(e) {
+        let card;
         if (e.target.closest && e.target.closest("button")) {
           e.preventDefault();
         }
@@ -4061,7 +4089,7 @@
               cabinetReorderMode = false;
             }
           }
-          const card = e.target.closest ? (e.target.closest("[data-file-card]") || e.target.closest("[data-folder-card]")) : null;
+          card = e.target.closest ? (e.target.closest("[data-file-card]") || e.target.closest("[data-folder-card]")) : null;
           cabinetDragButton = (card && ((typeof e.button) === "number")) ? e.button : 0;
           if (card && (e.button === 1)) {
             e.preventDefault();
@@ -4087,16 +4115,17 @@
       }
       grid.addEventListener("contextmenu", on_contextmenu);
       function on_input_2(e) {
+        let slider, panel, valEl;
         try {
-          const slider = e.target.closest ? e.target.closest("[data-branch-r], [data-branch-g], [data-branch-b]") : null;
+          slider = e.target.closest ? e.target.closest("[data-branch-r], [data-branch-g], [data-branch-b]") : null;
           if (!slider) {
             return;
           }
-          const panel = slider.closest ? slider.closest("[data-branch-panel]") : null;
+          panel = slider.closest ? slider.closest("[data-branch-panel]") : null;
           if (!panel) {
             return;
           }
-          const valEl = slider.hasAttribute("data-branch-r") ? panel.querySelector("[data-branch-rv]") : ((slider.hasAttribute("data-branch-g") ? panel.querySelector("[data-branch-gv]") : panel.querySelector("[data-branch-bv]")));
+          valEl = slider.hasAttribute("data-branch-r") ? panel.querySelector("[data-branch-rv]") : ((slider.hasAttribute("data-branch-g") ? panel.querySelector("[data-branch-gv]") : panel.querySelector("[data-branch-bv]")));
           if (valEl) {
             valEl.textContent = slider.value;
           }
@@ -4109,9 +4138,10 @@
       }
       grid.addEventListener("input", on_input_2);
       function on_touchstart(e) {
+        let card;
         try {
           if (e.touches && (e.touches.length >= 2)) {
-            const card = e.target.closest ? e.target.closest("[data-file-card]") : null;
+            card = e.target.closest ? e.target.closest("[data-file-card]") : null;
             if (card && (!touchReorderId)) {
               touchReorderId = card.getAttribute("data-file-card");
               touchReorderArmed = true;
@@ -4127,7 +4157,7 @@
       }
       grid.addEventListener("touchstart", on_touchstart, {passive: false});
       function on_touchmove(e) {
-        let el, card;
+        let el, t, card;
         if (!touchReorderId) {
           return;
         }
@@ -4140,7 +4170,7 @@
         }
         el = null;
         try {
-          const t = e.touches && e.touches[0];
+          t = e.touches && e.touches[0];
           if (t && ((typeof document.elementFromPoint) === "function")) {
             el = document.elementFromPoint(t.clientX, t.clientY);
           }
@@ -4188,13 +4218,13 @@
       }
       grid.addEventListener("touchend", on_touchend);
       function on_dblclick(e) {
-        let nameEl, folderNameEl;
+        let nameEl, f, folderNameEl, target;
         nameEl = e.target.closest ? e.target.closest("[data-rename-file]") : null;
         if (nameEl) {
           e.preventDefault();
           e.stopPropagation();
           const id = nameEl.getAttribute("data-rename-file");
-          const f = findFileRecursive(D(), id);
+          f = findFileRecursive(D(), id);
           if (!f) {
             return;
           }
@@ -4210,7 +4240,7 @@
           e.preventDefault();
           e.stopPropagation();
           const id = folderNameEl.getAttribute("data-rename-folder");
-          const target = findFolderById(D(), id);
+          target = findFolderById(D(), id);
           if (!target) {
             return;
           }
@@ -4240,9 +4270,10 @@
         document.querySelectorAll(".file-card.drop-merge, .file-card.drop-reorder").forEach(each_el_3);
       }
       function hoverTargetEl(e) {
+        let el;
         try {
           if ((((typeof document.elementFromPoint) === "function") && (e.clientX !== undefined)) && (e.clientY !== undefined)) {
-            const el = document.elementFromPoint(e.clientX, e.clientY);
+            el = document.elementFromPoint(e.clientX, e.clientY);
             if (el && el.closest) {
               const t = el.closest("[data-folder-card], [data-file-card]");
               if (t) {
@@ -4264,10 +4295,10 @@
         return null;
       }
       function dragTypes(e) {
-        let out;
+        let out, types;
         out = {file: (!(!cabinetDragFileId)), folder: (!(!cabinetDragFolderId)), os: false, reorder: cabinetReorderMode};
         try {
-          const types = e.dataTransfer ? e.dataTransfer.types : [];
+          types = e.dataTransfer ? e.dataTransfer.types : [];
           for (let i = 0; i < types.length; i += 1) {
             if (types[i] === "text/cabinet-file-id") {
               out.file = true;
@@ -4328,7 +4359,7 @@
       }
       grid.addEventListener("dragstart", on_dragstart);
       function on_dragover(e) {
-        let hovered, dt, mergeCard, folderCard;
+        let hovered, dt, mergeCard, folderCard, hasFileId, hasFolderId, hasOsFiles, fid, kind, t, draggedId, dragged, linking;
         hovered = hoverTargetEl(e);
         dt = dragTypes(e);
         mergeCard = (hovered && hovered.closest) ? hovered.closest("[data-file-card]") : null;
@@ -4347,14 +4378,14 @@
         }
         folderCard = (hovered && hovered.closest) ? hovered.closest("[data-folder-card]") : null;
         if (folderCard) {
-          const hasFileId = dt.file;
-          const hasFolderId = dt.folder;
-          const hasOsFiles = dt.os;
+          hasFileId = dt.file;
+          hasFolderId = dt.folder;
+          hasOsFiles = dt.os;
           if (((hasFileId || hasFolderId) || hasOsFiles) || ((e.dataTransfer && e.dataTransfer.types) && (e.dataTransfer.types.length === 0))) {
-            const fid = folderCard.getAttribute("data-folder-card");
-            let kind = "";
+            fid = folderCard.getAttribute("data-folder-card");
+            kind = "";
             try {
-              const t = findFolderById(D(), fid);
+              t = findFolderById(D(), fid);
               kind = t && t.kind;
             } catch (__e67) {
               {
@@ -4362,8 +4393,8 @@
               }
             }
             if (hasFolderId && (!hasFileId)) {
-              const draggedId = cabinetDragFolderId;
-              let dragged = null;
+              draggedId = cabinetDragFolderId;
+              dragged = null;
               try {
                 dragged = draggedId ? findFolderById(D(), draggedId) : null;
               } catch (__e68) {
@@ -4376,7 +4407,7 @@
               }
             }
             e.preventDefault();
-            const linking = (((kind === "linker") && hasFileId) && (!hasOsFiles)) && (!hasFolderId);
+            linking = (((kind === "linker") && hasFileId) && (!hasOsFiles)) && (!hasFolderId);
             try {
               e.dataTransfer.dropEffect = linking ? "link" : ((((hasOsFiles && (!hasFileId)) && (!hasFolderId)) ? "copy" : "move"));
             } catch (__e69) {
@@ -4419,10 +4450,12 @@
       }
       grid.addEventListener("dragleave", on_dragleave);
       function on_drop(e) {
+        let hit, reorderMode, folderCard, osFiles, fileId, dragFolderId, folderId, target, dragged, mergeHit, targetFileId, sourceFileId, targetEntry, suggested, name;
         function elAtPoint() {
+          let el;
           try {
             if ((((typeof document.elementFromPoint) === "function") && (e.clientX !== undefined)) && (e.clientY !== undefined)) {
-              const el = document.elementFromPoint(e.clientX, e.clientY);
+              el = document.elementFromPoint(e.clientX, e.clientY);
               if (el) {
                 return el;
               }
@@ -4435,8 +4468,9 @@
           return null;
         }
         function dropTargetEl() {
+          let pointed;
           try {
-            const pointed = elAtPoint();
+            pointed = elAtPoint();
             if (pointed && pointed.closest) {
               const t = pointed.closest("[data-folder-card], [data-file-card]");
               if (t) {
@@ -4486,15 +4520,15 @@
           return ((e.dataTransfer && e.dataTransfer.files) && e.dataTransfer.files.length) ? e.dataTransfer.files : null;
         }
         try {
-          const hit = dropTargetEl();
-          const reorderMode = cabinetReorderMode;
-          const folderCard = (hit && hit.closest) ? hit.closest("[data-folder-card]") : null;
+          hit = dropTargetEl();
+          reorderMode = cabinetReorderMode;
+          folderCard = (hit && hit.closest) ? hit.closest("[data-folder-card]") : null;
           if (folderCard) {
-            const osFiles = dropOsFiles();
-            const fileId = dropFileId();
-            const dragFolderId = dropFolderId();
-            const folderId = folderCard.getAttribute("data-folder-card");
-            const target = findFolderById(D(), folderId);
+            osFiles = dropOsFiles();
+            fileId = dropFileId();
+            dragFolderId = dropFolderId();
+            folderId = folderCard.getAttribute("data-folder-card");
+            target = findFolderById(D(), folderId);
             if (((!fileId) && (!dragFolderId)) && osFiles) {
               e.preventDefault();
               e.stopPropagation();
@@ -4526,7 +4560,7 @@
                 return;
               }
               if (target && (target.kind === "merge")) {
-                const dragged = findFolderById(D(), dragFolderId);
+                dragged = findFolderById(D(), dragFolderId);
                 if (dragged && (((dragged.kind === "branch") || (dragged.kind === "node")))) {
                   if (cabinetMergeInto(folderId, dragFolderId)) {
                     playCabinetSound(650, 0.12);
@@ -4540,10 +4574,10 @@
               return;
             }
           }
-          const mergeHit = (hit && hit.closest) ? hit.closest("[data-file-card]") : null;
+          mergeHit = (hit && hit.closest) ? hit.closest("[data-file-card]") : null;
           if (mergeHit) {
-            const targetFileId = mergeHit.getAttribute("data-file-card");
-            const sourceFileId = dropFileId();
+            targetFileId = mergeHit.getAttribute("data-file-card");
+            sourceFileId = dropFileId();
             if ((sourceFileId && targetFileId) && (sourceFileId !== targetFileId)) {
               e.preventDefault();
               e.stopPropagation();
@@ -4554,9 +4588,9 @@
                 return;
               }
               playCabinetSound(550, 0.1);
-              const targetEntry = findFileRecursive(D(), targetFileId);
-              const suggested = targetEntry ? (targetEntry.name.replace(/\.[a-z0-9]{1,8}$/i, "") + " Folder") : "New Folder";
-              const name = prompt("Folder name for these 2 files:", suggested);
+              targetEntry = findFileRecursive(D(), targetFileId);
+              suggested = targetEntry ? (targetEntry.name.replace(/\.[a-z0-9]{1,8}$/i, "") + " Folder") : "New Folder";
+              name = prompt("Folder name for these 2 files:", suggested);
               if (name !== null) {
                 if (cabinetGroupFilesIntoFolder(sourceFileId, targetFileId, name)) {
                   playCabinetSound(650, 0.12);
@@ -4678,11 +4712,11 @@
     breadcrumb = byId("folder-breadcrumb");
     if (breadcrumb) {
       function on_click_18(e) {
-        let item;
+        let item, pathStr;
         item = e.target.closest ? e.target.closest(".breadcrumb-item") : null;
         if (item) {
           playCabinetSound(600, 0.08);
-          const pathStr = item.getAttribute("data-path");
+          pathStr = item.getAttribute("data-path");
           if (pathStr === "") {
             currentFolderPath = [];
           } else {
@@ -4693,13 +4727,13 @@
       }
       breadcrumb.addEventListener("click", on_click_18);
       function on_dragover_2(e) {
-        let item;
+        let item, hasFileId, hasFolderId, types;
         item = e.target.closest ? e.target.closest(".breadcrumb-item") : null;
         if (item) {
-          let hasFileId = !(!cabinetDragFileId);
-          let hasFolderId = !(!cabinetDragFolderId);
+          hasFileId = !(!cabinetDragFileId);
+          hasFolderId = !(!cabinetDragFolderId);
           try {
-            const types = e.dataTransfer ? e.dataTransfer.types : [];
+            types = e.dataTransfer ? e.dataTransfer.types : [];
             for (let i = 0; i < types.length; i += 1) {
               if (types[i] === "text/cabinet-file-id") {
                 hasFileId = true;
@@ -4731,10 +4765,10 @@
       }
       breadcrumb.addEventListener("dragleave", on_dragleave_2);
       function on_drop_4(e) {
-        let item;
+        let item, fileId, folderDragId, pathStr, targetPath;
         item = e.target.closest ? e.target.closest(".breadcrumb-item") : null;
         if (item) {
-          let fileId = cabinetDragFileId;
+          fileId = cabinetDragFileId;
           if (!fileId) {
             try {
               fileId = e.dataTransfer.getData("text/cabinet-file-id");
@@ -4744,7 +4778,7 @@
               }
             }
           }
-          let folderDragId = cabinetDragFolderId;
+          folderDragId = cabinetDragFolderId;
           if (!folderDragId) {
             try {
               folderDragId = e.dataTransfer.getData("text/cabinet-folder-id");
@@ -4754,8 +4788,8 @@
               }
             }
           }
-          const pathStr = item.getAttribute("data-path");
-          let targetPath = [];
+          pathStr = item.getAttribute("data-path");
+          targetPath = [];
           if (pathStr && (pathStr !== "")) {
             try {
               targetPath = JSON.parse(pathStr);
@@ -4794,23 +4828,23 @@
     }
   }
   document.addEventListener("DOMContentLoaded", initCabinet);
-  function fn_18() {
+  function drawer_2() {
     return D();
   }
-  function fn_19() {
+  function id_2() {
     return activeDrawerId;
   }
-  function fn_20() {
+  function path_2() {
     return currentFolderPath.slice();
   }
-  function fn_p(p) {
+  function go_path(p) {
     currentFolderPath = p.slice();
     if (currentFolderPath.length && (!getCurrentFolder())) {
       currentFolderPath = [];
     }
     renderDrawer();
   }
-  function fn_name(name, files, folders, comments) {
+  function set_2(name, files, folders, comments) {
     let d;
     d = D();
     d.name = name;
@@ -4827,7 +4861,7 @@
     renderDrawer();
     saveDrawer();
   }
-  function fn_name_2(name) {
+  function fresh_2(name) {
     let d;
     d = {id: uid(), name: (name || "Shared Drawer"), files: [], folders: []};
     drawers.push(d);
@@ -4839,7 +4873,7 @@
     renderDrawer();
     return d.id;
   }
-  function fn_id(id) {
+  function switch_to(id) {
     function any_x(x) {
       return x.id === id;
     }
@@ -4854,45 +4888,45 @@
     renderDrawer();
     return true;
   }
-  function fn_id_2(id) {
+  function has_2(id) {
     function any_x_2(x) {
       return x.id === id;
     }
     return drawers.some(any_x_2);
   }
-  function fn_id_3(id) {
+  function remove_2(id) {
     function keep_x(x) {
       return x.id !== id;
     }
     drawers = drawers.filter(keep_x);
   }
-  function fn_21() {
+  function files_2() {
     let cur;
     cur = getCurrentFolder() || D();
     return ((cur.files || [])).slice();
   }
-  function fn_22() {
+  function name_2() {
     return D().name;
   }
-  function fn_23() {
+  function drawers_2() {
     function map_d_4(d) {
       return {id: d.id, name: d.name, files: d.files.slice()};
     }
     return drawers.map(map_d_4);
   }
-  function fn_24() {
+  function active_id() {
     return activeDrawerId;
   }
-  function fn_name_3(name) {
+  function create_branch(name) {
     return cabinetCreateFolder((name || "New Branch"), "branch");
   }
-  function fn_25() {
+  function view_mode() {
     return cabinetViewMode;
   }
-  function fn_26() {
+  function storage_info() {
     return {overflow: lastPersistOverflow, localBytes: stateDataBytes(drawers), localSavedAt: localSavedAt};
   }
-  function fn_27() {
+  function flush_storage() {
     try {
       if (idbSaveTimer) {
         clearTimeout(idbSaveTimer);
@@ -4906,5 +4940,5 @@
       }
     }
   }
-  window.RadiiCabinet = {_collab: {drawer: fn_18, id: fn_19, path: fn_20, goPath: fn_p, set: fn_name, fresh: fn_name_2, switchTo: fn_id, has: fn_id_2, remove: fn_id_3}, init: initCabinet, render: renderDrawer, files: fn_21, name: fn_22, addFiles: cabinetAddFiles, removeFile: cabinetRemoveFile, renameFile: cabinetRenameFile, renameFolder: cabinetRenameFolder, rename: cabinetRename, fresh: cabinetFreshDrawer, newDrawer: cabinetNewDrawer, switchDrawer: cabinetSwitchDrawer, deleteDrawer: cabinetDeleteDrawer, drawers: fn_23, activeId: fn_24, serialize: cabinetSerializeDrawer, parse: cabinetParseDrawer, exportDrawer: cabinetExportDrawer, exportZip: cabinetExportZip, importDrawer: cabinetImportDrawer, downloadFile: cabinetDownloadFile, downloadFolder: cabinetDownloadFolder, lightbox: openLightbox, sound: playCabinetSound, fmtSize: fmtSize, createFolder: cabinetCreateFolder, createBranch: fn_name_3, branchClone: cabinetBranchClone, setBranchColor: cabinetSetBranchColor, renameFolder: cabinetRenameFolder, createNode: cabinetCreateNode, createConnector: cabinetCreateConnector, linkFileToConnector: cabinetLinkFileToConnector, linkFolder: cabinetLinkFolder, mergeInto: cabinetMergeInto, armPickMerge: armPickMerge, unlinkFile: cabinetUnlinkFile, bringLinkInside: cabinetBringLinkInside, jumpToFile: cabinetJumpToFile, addFilesToFolder: cabinetAddFilesToFolder, removeFolder: cabinetRemoveFolder, duplicateFolder: cabinetDuplicateFolder, setFolderNote: cabinetSetFolderNote, toggleFolderPower: cabinetToggleFolderPower, exportFolder: cabinetExportFolder, addFolderTag: cabinetAddFolderTag, removeFolderTag: cabinetRemoveFolderTag, moveFileToFolder: cabinetMoveFileToFolder, moveFileToPath: cabinetMoveFileToPath, reorderFile: cabinetReorderFile, armPickInside: armPickInside, armPickLink: armPickLink, disarmPickInside: disarmPickInside, viewMode: fn_25, setViewMode: setCabinetViewMode, moveFolderToFolder: cabinetMoveFolderToFolder, moveFolderToPath: cabinetMoveFolderToPath, groupFilesIntoFolder: cabinetGroupFilesIntoFolder, navigateFolder: cabinetNavigateFolder, currentFolder: getCurrentFolder, storageInfo: fn_26, flushStorage: fn_27};
+  window.RadiiCabinet = {_collab: {drawer: drawer_2, id: id_2, path: path_2, goPath: go_path, set: set_2, fresh: fresh_2, switchTo: switch_to, has: has_2, remove: remove_2}, init: initCabinet, render: renderDrawer, files: files_2, name: name_2, addFiles: cabinetAddFiles, removeFile: cabinetRemoveFile, renameFile: cabinetRenameFile, renameFolder: cabinetRenameFolder, rename: cabinetRename, fresh: cabinetFreshDrawer, newDrawer: cabinetNewDrawer, switchDrawer: cabinetSwitchDrawer, deleteDrawer: cabinetDeleteDrawer, drawers: drawers_2, activeId: active_id, serialize: cabinetSerializeDrawer, parse: cabinetParseDrawer, exportDrawer: cabinetExportDrawer, exportZip: cabinetExportZip, importDrawer: cabinetImportDrawer, downloadFile: cabinetDownloadFile, downloadFolder: cabinetDownloadFolder, lightbox: openLightbox, sound: playCabinetSound, fmtSize: fmtSize, createFolder: cabinetCreateFolder, createBranch: create_branch, branchClone: cabinetBranchClone, setBranchColor: cabinetSetBranchColor, renameFolder: cabinetRenameFolder, createNode: cabinetCreateNode, createConnector: cabinetCreateConnector, linkFileToConnector: cabinetLinkFileToConnector, linkFolder: cabinetLinkFolder, mergeInto: cabinetMergeInto, armPickMerge: armPickMerge, unlinkFile: cabinetUnlinkFile, bringLinkInside: cabinetBringLinkInside, jumpToFile: cabinetJumpToFile, addFilesToFolder: cabinetAddFilesToFolder, removeFolder: cabinetRemoveFolder, duplicateFolder: cabinetDuplicateFolder, setFolderNote: cabinetSetFolderNote, toggleFolderPower: cabinetToggleFolderPower, exportFolder: cabinetExportFolder, addFolderTag: cabinetAddFolderTag, removeFolderTag: cabinetRemoveFolderTag, moveFileToFolder: cabinetMoveFileToFolder, moveFileToPath: cabinetMoveFileToPath, reorderFile: cabinetReorderFile, armPickInside: armPickInside, armPickLink: armPickLink, disarmPickInside: disarmPickInside, viewMode: view_mode, setViewMode: setCabinetViewMode, moveFolderToFolder: cabinetMoveFolderToFolder, moveFolderToPath: cabinetMoveFolderToPath, groupFilesIntoFolder: cabinetGroupFilesIntoFolder, navigateFolder: cabinetNavigateFolder, currentFolder: getCurrentFolder, storageInfo: storage_info, flushStorage: flush_storage};
 })();

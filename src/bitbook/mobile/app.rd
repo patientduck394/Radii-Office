@@ -60,7 +60,7 @@ def autoSaveCanvasContent():
     if currentActivePadId == "3":
         temporaryTableScratchContent = canvas.innerHTML
     else:
-        const saveKeyId = f"bitbook_save_slot_{currentActivePadId}"
+        saveKeyId = f"bitbook_save_slot_{currentActivePadId}"
         localStorage.setItem(saveKeyId, canvas.innerHTML)
 # Intercept characters and input modifications to process notes
 if canvas:
@@ -69,7 +69,7 @@ if canvas:
 # (unless restoring is turned off, the same setting as the desktop Bitbook)!
 def on_domcontentloaded_gse7():
     try:
-        const saved = localStorage.getItem("bitbook_save_slot_1")
+        saved = localStorage.getItem("bitbook_save_slot_1")
         if canvas and saved and localStorage.getItem("bitbook_restore_notes") != "0":
             canvas.innerHTML = saved
     except Exception as e:
@@ -81,11 +81,11 @@ document.addEventListener("DOMContentLoaded", on_domcontentloaded_gse7)
 # ==========================================
 def playAeroClickSound(frequency=600, duration=0.08):
     try:
-        const ctx = window.audioCtx or new (window.AudioContext or window.webkitAudioContext)()
+        ctx = window.audioCtx or new (window.AudioContext or window.webkitAudioContext)()
         if not window.audioCtx:
             window.audioCtx = ctx
-        const oscillator = ctx.createOscillator()
-        const gainNode = ctx.createGain()
+        oscillator = ctx.createOscillator()
+        gainNode = ctx.createGain()
         oscillator.type = "sine"
         oscillator.frequency.value = frequency
         gainNode.gain.setValueAtTime(0.04, ctx.currentTime)
@@ -127,9 +127,9 @@ document.querySelectorAll(".pad-toggle-btn, #btn-one-time-table").forEach(each_b
 def initializeAmbientDroplets():
     dropletCount = 6
     cfor let i = 0; i < dropletCount; i += 1:
-        const drop = document.createElement("div")
+        drop = document.createElement("div")
         drop.className = "ambient-droplet"
-        const size = Math.random() * 80 + 40
+        size = Math.random() * 80 + 40
         drop.style.width = size + "px"
         drop.style.height = size + "px"
         drop.style.top = Math.random() * 80 + "vh"
@@ -147,8 +147,8 @@ if canvas:
         # --- TAB: Tab indents the line and Shift+Tab outdents it (inside code, Tab types a tab)! ---
         if e.key == "Tab" and not e.ctrlKey and not e.metaKey and not e.altKey and e.target and e.target.tagName != "INPUT" and e.target.tagName != "TEXTAREA":
             e.preventDefault()
-            const tabAt = window.getSelection().anchorNode
-            const tabEl = tabAt and (tabAt.parentElement if tabAt.nodeType == 3 else tabAt)
+            tabAt = window.getSelection().anchorNode
+            tabEl = tabAt and (tabAt.parentElement if tabAt.nodeType == 3 else tabAt)
             if not e.shiftKey and tabEl and tabEl.closest and tabEl.closest("pre"):
                 document.execCommand("insertText", False, "\t")
                 return
@@ -161,13 +161,13 @@ if canvas:
         range = selection.getRangeAt(0)
         # --- FOOTNOTES: "[^1]: text" + Enter becomes the definition block! ---
         if e.key == "Enter" and not e.ctrlKey and not e.metaKey:
-            const ae = document.activeElement
-            const aNodeX = selection.anchorNode
-            const inField = ae and regex(r"^(INPUT|TEXTAREA|SELECT)$", "").test(ae.tagName) or aNodeX and aNodeX.nodeType == 1 and regex(r"^(INPUT|TEXTAREA|SELECT|BUTTON)$", "").test(aNodeX.tagName)
+            ae = document.activeElement
+            aNodeX = selection.anchorNode
+            inField = ae and regex(r"^(INPUT|TEXTAREA|SELECT)$", "").test(ae.tagName) or aNodeX and aNodeX.nodeType == 1 and regex(r"^(INPUT|TEXTAREA|SELECT|BUTTON)$", "").test(aNodeX.tagName)
             if not inField and not (window.kdDoc and kdDoc.inFence and selection.anchorNode and kdDoc.inFence(selection.anchorNode, canvas)) and kdTryFootnoteEnter(e, selection, range):
                 return
             # --- ENTER AT THE END OF A LINE: every Keydown tag on the line turns into its formatting, right where it is! ---
-            const kdLineDone = kdDoc.formatLine(canvas) if not inField and window.kdDoc else False
+            kdLineDone = kdDoc.formatLine(canvas) if not inField and window.kdDoc else False
             if kdLineDone:
                 e.preventDefault()
                 # ('line' means a whole block was made and a fresh line already waits below it)
@@ -184,17 +184,17 @@ if canvas:
                 return
         # --- ESCAPE MECHANIC: Break out cleanly to the right when typing \\ ---
         if e.key == " " or e.key == "Enter":
-            const container = range.startContainer
-            const formattingWrapper = container.parentElement.closest("span, code, strong, em") if container.nodeType == Node.TEXT_NODE else container.closest("span, code, strong, em")
+            container = range.startContainer
+            formattingWrapper = container.parentElement.closest("span, code, strong, em") if container.nodeType == Node.TEXT_NODE else container.closest("span, code, strong, em")
             if formattingWrapper and formattingWrapper != canvas:
-                const textContent = formattingWrapper.innerText or formattingWrapper.textContent
+                textContent = formattingWrapper.innerText or formattingWrapper.textContent
                 if textContent.endsWith("\\\\"):
                     e.preventDefault()
                     playAeroClickSound(550, 0.08)
                     # 1. Strip the trailing \\ from the wrapper
                     formattingWrapper.innerText = textContent.slice(0, -2)
                     # 2. Create a clean text node with a space outside to the right
-                    const outerTextNode = document.createTextNode(" ")
+                    outerTextNode = document.createTextNode(" ")
                     formattingWrapper.parentNode.insertBefore(outerTextNode, formattingWrapper.nextSibling)
                     # 3. Force focus and move the cursor directly into the new node
                     const newRange = document.createRange()
@@ -220,7 +220,7 @@ if canvas:
             if regex(r"^(#{1,6}|#=|\*)$", "").test(currentLineText) and not (textNode.parentNode and textNode.parentNode.closest and textNode.parentNode.closest("h1,h2,h3,h4,h5,h6,li,pre,code,blockquote")):
                 e.preventDefault()
                 playAeroClickSound(750, 0.12)
-                const lvl = currentLineText.length
+                lvl = currentLineText.length
                 let blockEl
                 let holder
                 if currentLineText == "*":
@@ -229,15 +229,15 @@ if canvas:
                     holder = document.createElement("li")
                     blockEl.appendChild(holder)
                 else:
-                    const mega = currentLineText == "#="
+                    mega = currentLineText == "#="
                     blockEl = document.createElement("h1" if mega else "h" + lvl)
                     blockEl.className = "mega-header" if mega else "header-" + lvl
                     holder = blockEl
-                const hzw = document.createTextNode("​")
+                hzw = document.createTextNode("​")
                 holder.appendChild(hzw)
                 range.insertNode(blockEl)
                 textNode.nodeValue = ""
-                const hnr = document.createRange()
+                hnr = document.createRange()
                 hnr.setStart(hzw, 1)
                 hnr.collapse(True)
                 selection.removeAllRanges()
@@ -255,12 +255,12 @@ if canvas:
             if window.kdDoc and regex(r"^::[a-z]+\{[^}]*\}$", "").test(currentLineText) and kdDoc.blockFromLine(currentLineText):
                 e.preventDefault()
                 playAeroClickSound(750, 0.12)
-                const blockTpl = document.createElement("template")
+                blockTpl = document.createElement("template")
                 blockTpl.innerHTML = kdDoc.blockFromLine(currentLineText)
                 const blockEl = blockTpl.content.firstElementChild
                 range.insertNode(blockEl)
                 textNode.nodeValue = ""
-                const afterBlock = document.createTextNode("​ ")
+                afterBlock = document.createTextNode("​ ")
                 blockEl.parentNode.insertBefore(afterBlock, blockEl.nextSibling)
                 range.setStart(afterBlock, 1)
                 range.collapse(True)
@@ -277,7 +277,7 @@ if canvas:
             if currentLineText == "::glass":
                 e.preventDefault()
                 playAeroClickSound(750, 0.15)
-                const glassBlock = document.createElement("div")
+                glassBlock = document.createElement("div")
                 glassBlock.className = "aero-glass-block"
                 glassBlock.innerHTML = "Glass Header"
                 range.insertNode(glassBlock)
@@ -292,7 +292,7 @@ if canvas:
             if currentLineText == "::bubble":
                 e.preventDefault()
                 playAeroClickSound(850, 0.08)
-                const bubbleSpan = document.createElement("span")
+                bubbleSpan = document.createElement("span")
                 bubbleSpan.className = "aqua-bubble-text"
                 bubbleSpan.innerText = "Liquid Stream"
                 range.insertNode(bubbleSpan)
@@ -307,7 +307,7 @@ if canvas:
             if currentLineText == "::alert":
                 e.preventDefault()
                 playAeroClickSound(300, 0.2)
-                const alertPlate = document.createElement("div")
+                alertPlate = document.createElement("div")
                 alertPlate.className = "tactile-alert-plate"
                 alertPlate.innerHTML = "<div class=\"alert-icon-orb\">!</div> ⚠️ CRITICAL WARNING SYSTEM INITIALIZED"
                 range.insertNode(alertPlate)
@@ -322,7 +322,7 @@ if canvas:
             if currentLineText == "::media":
                 e.preventDefault()
                 playAeroClickSound(900, 0.05)
-                const playerDeck = document.createElement("div")
+                playerDeck = document.createElement("div")
                 playerDeck.className = "media-track-wrap"
                 playerDeck.contentEditable = "true"
                 playerDeck.innerHTML = "<span class=\"media-track-text\">NOW PLAYING: Track_Audio_Stream.wav</span><div class=\"media-control-orb\"></div>"
@@ -340,17 +340,17 @@ if canvas:
                 e.preventDefault()
                 playAeroClickSound(850, 0.15)
                 # 1. Build the background container (Non-editable structure wrapper)
-                const aquaBox = document.createElement("div")
+                aquaBox = document.createElement("div")
                 aquaBox.className = "aqua-aero-box"
                 aquaBox.setAttribute("contenteditable", "false")
                 # 2. Build the explicit foreground text area layer (EDIT-SAFE NODE)
-                const innerContent = document.createElement("div")
+                innerContent = document.createElement("div")
                 innerContent.className = "aqua-box-content"
                 innerContent.setAttribute("contenteditable", "true")
                 # UNLOCKS EDITING CODES
                 innerContent.innerHTML = "🌊 Start typing your aqua summary notes here..."
                 # 3. Spawning the interactive upward-floating bubble clusters
-                const bubbleCount = 5
+                bubbleCount = 5
                 cfor let i = 0; i < bubbleCount; i += 1:
                     const orb = document.createElement("div")
                     orb.className = "aero-box-orb"
@@ -376,7 +376,7 @@ if canvas:
             if currentLineText == "::code":
                 e.preventDefault()
                 playAeroClickSound(750, 0.12)
-                const codeBlockWrapper = document.createElement("div")
+                codeBlockWrapper = document.createElement("div")
                 codeBlockWrapper.className = "writedown-code-block"
                 codeBlockWrapper.setAttribute("contenteditable", "false")
                 const header = document.createElement("div")
@@ -499,7 +499,7 @@ if canvas:
                 e.preventDefault()
                 playAeroClickSound(750, 0.12)
                 # 1. Build the main parent box (Container Chassis)
-                const foldoutBox = document.createElement("div")
+                foldoutBox = document.createElement("div")
                 foldoutBox.className = "aero-foldout-panel"
                 foldoutBox.setAttribute("contenteditable", "false")
                 # Secures parent layout frameworks
@@ -507,10 +507,10 @@ if canvas:
                 const header = document.createElement("div")
                 header.className = "foldout-panel-header"
                 # Tactile caret toggle button arrow orb matching your wireframe example
-                const arrowOrb = document.createElement("div")
+                arrowOrb = document.createElement("div")
                 arrowOrb.className = "foldout-arrow-orb"
                 arrowOrb.innerText = "▲"
-                const titleInput = document.createElement("div")
+                titleInput = document.createElement("div")
                 titleInput.className = "foldout-panel-title-input"
                 titleInput.setAttribute("contenteditable", "true")
                 # Unlocks editing on the title line text string
@@ -545,7 +545,7 @@ if canvas:
             if currentLineText == "::divider":
                 e.preventDefault()
                 playAeroClickSound(400, 0.05)
-                const divider = document.createElement("div")
+                divider = document.createElement("div")
                 divider.className = "aero-liquid-divider"
                 divider.setAttribute("contenteditable", "false")
                 range.insertNode(divider)
@@ -561,7 +561,7 @@ if canvas:
             if currentLineText == "::console":
                 e.preventDefault()
                 playAeroClickSound(300, 0.2)
-                const consoleBlock = document.createElement("div")
+                consoleBlock = document.createElement("div")
                 consoleBlock.className = "writedown-console-block"
                 consoleBlock.setAttribute("contenteditable", "false")
                 const header = document.createElement("div")
@@ -586,7 +586,7 @@ if canvas:
             if currentLineText == "::diff":
                 e.preventDefault()
                 playAeroClickSound(500, 0.1)
-                const diffBlock = document.createElement("div")
+                diffBlock = document.createElement("div")
                 diffBlock.className = "writedown-diff-block"
                 diffBlock.setAttribute("contenteditable", "false")
                 const contentArea = document.createElement("div")
@@ -607,13 +607,13 @@ if canvas:
             if currentLineText == "::horizon":
                 e.preventDefault()
                 playAeroClickSound(600, 0.1)
-                const horizonBlock = document.createElement("div")
+                horizonBlock = document.createElement("div")
                 horizonBlock.className = "writedown-horizon-block"
                 horizonBlock.setAttribute("contenteditable", "false")
-                const pitchLine = document.createElement("div")
+                pitchLine = document.createElement("div")
                 pitchLine.className = "horizon-pitch-line"
                 let angles = [-15, 0, 15, 30, 0]
-                let currentStep = 0
+                currentStep = 0
                 def on_click_4():
                     currentStep = (currentStep + 1) % angles.length
                     playAeroClickSound(550, 0.06)
@@ -633,7 +633,7 @@ if canvas:
             if currentLineText == "::waypoint":
                 e.preventDefault()
                 playAeroClickSound(750, 0.12)
-                const waypointBlock = document.createElement("div")
+                waypointBlock = document.createElement("div")
                 waypointBlock.className = "writedown-waypoint-block"
                 waypointBlock.setAttribute("contenteditable", "false")
                 const header = document.createElement("div")
@@ -658,7 +658,7 @@ if canvas:
             if currentLineText == "::entry":
                 e.preventDefault()
                 playAeroClickSound(450, 0.12)
-                const entryWrapper = document.createElement("div")
+                entryWrapper = document.createElement("div")
                 entryWrapper.className = "writedown-journal-entry"
                 entryWrapper.setAttribute("contenteditable", "false")
                 const contentArea = document.createElement("div")
@@ -686,34 +686,34 @@ if canvas:
                 e.preventDefault()
                 playAeroClickSound(750, 0.12)
                 # 1. Build the main parent box wrapper (Layout Chassis)
-                const consoleWrapper = document.createElement("div")
+                consoleWrapper = document.createElement("div")
                 consoleWrapper.className = "aero-draw-console"
                 consoleWrapper.setAttribute("contenteditable", "false")
                 # Secures parent frame border limits
                 # 2. Build the top tool dashboard deck strip
-                const dashboard = document.createElement("div")
+                dashboard = document.createElement("div")
                 dashboard.className = "draw-console-dashboard"
-                const leftCluster = document.createElement("div")
+                leftCluster = document.createElement("div")
                 leftCluster.className = "draw-tool-cluster"
                 leftCluster.innerHTML = "<label>Color:</label>"
-                const colorPicker = document.createElement("input")
+                colorPicker = document.createElement("input")
                 colorPicker.type = "color"
                 colorPicker.className = "draw-picker-orb"
                 colorPicker.value = "#0369a1"
                 # Set signature sky blue theme color out of the box
                 leftCluster.appendChild(colorPicker)
                 leftCluster.innerHTML += "<label style=\"margin-left:8px;\">Size:</label>\n                                         <input type=\"range\" class=\"draw-slider-fluid brush-size-slider\" min=\"1\" max=\"20\" value=\"4\">"
-                const rightCluster = document.createElement("div")
+                rightCluster = document.createElement("div")
                 rightCluster.className = "draw-tool-cluster"
                 rightCluster.innerHTML = "<label>Opacity:</label>\n                                          <input type=\"range\" class=\"draw-slider-fluid brush-opacity-slider\" min=\"1\" max=\"100\" value=\"100\">"
-                const clearBtn = document.createElement("button")
+                clearBtn = document.createElement("button")
                 clearBtn.className = "draw-clear-orb"
                 clearBtn.innerText = "CLEAR"
                 rightCluster.appendChild(clearBtn)
                 dashboard.appendChild(leftCluster)
                 dashboard.appendChild(rightCluster)
                 # 3. Build the hardware canvas node element with fixed resolution bounds
-                const paintCanvas = document.createElement("canvas")
+                paintCanvas = document.createElement("canvas")
                 paintCanvas.className = "draw-surface-canvas"
                 paintCanvas.width = 540
                 # Direct coordinate resolution assignments stop stretching artifacts
@@ -724,12 +724,12 @@ if canvas:
                 textNode.nodeValue = currentLineText.replace("::draw", "")
                 range.insertNode(consoleWrapper)
                 # 4. Initialize Core HTML5 2D Graphics Context Operations
-                const ctx = paintCanvas.getContext("2d")
+                ctx = paintCanvas.getContext("2d")
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
-                let isDrawing = False
-                let lastX = 0
-                let lastY = 0
+                isDrawing = False
+                lastX = 0
+                lastY = 0
                 # Hardware calculation matrix to synchronize your exact mouse cursor tip positions
                 def getMouseCoordinates(evt):
                     rect = paintCanvas.getBoundingClientRect()
@@ -789,18 +789,22 @@ if canvas:
         # ``` fences: nothing on a fenced line (or between fences, even many lines apart) is ever formatted!
         if regex(r"```", "").test(rawNodeTextValue) or window.kdDoc and kdDoc.inFence and kdDoc.inFence(textNode, canvas):
             return
-        definitions = [*[["R", "red"], ["O", "orange"], ["GL", "gold"], ["Y", "yellow"], ["L", "lime"], ["G", "green"], ["TU", "turquoise"], ["T", "teal"], ["C", "cyan"], ["B", "blue"], ["PR", "purple"], ["PK", "pink"], ["SL", "slate"]].flatMap(lambda [k, c]: [{"open": "#" + k + "#", "close": "##", "tagName": "mark", "className": "an-hl an-hl-" + c}, {"open": "#" + k + "#", "close": "#_", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-ul"}, {"open": "#" + k + "#", "close": "#~", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-st"}, {"open": "#" + k + "#", "close": "#=", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-bx"}, {"open": "#" + k + "#", "close": "#]", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-cb"}, {"open": "#" + k + "#", "close": "#[", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-br"}, {"open": "#" + k + "#", "close": "#>", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-gu"}, {"open": "#" + k + "#", "close": "#[[", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-db"}, {"open": "#" + k + "#", "close": "#-", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-sl"}, {"open": "#" + k + "(", "close": ")", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-ink"}, *[["marker", " an-s-mk"], ["glow", " an-s-gl"], ["lasso", " an-s-ls"], ["halo", " an-s-ha"], ["spotlight", " an-s-gf"], ["accent", " an-s-ga"], ["bubble", " an-s-gb"], ["dusk", " an-s-dk"], ["prism", " an-s-pr"], ["complement", " an-s-cm"], ["ticket", " an-s-tk"], ["neon", " an-s-nn"], ["stamp", " an-s-sm"], ["washi", " an-s-tp"], ["checker", " an-s-ck"], ["halftone", " an-s-ht"], ["aurora", " an-s-au"], ["mild", " an-s-ml"], ["wrap", " an-s-gw"], ["belt", " an-s-bt"], ["bucket", " an-s-bk"], ["torpedo", " an-s-tr"], ["bottle", " an-s-bo"], ["packet", " an-s-pk"], ["capsule", " an-s-cs"], ["frost", " an-s-fr"], ["pixel", " an-s-px"], ["flag", " an-s-fl"], ["gem", " an-s-gm"], ["half", " an-s-hf"], ["sweep", " an-s-sw"], ["pop", " an-s-po"], ["tick", " an-s-tc"], ["hatch", " an-s-hc"], ["grid", " an-s-gr"], ["dashbox", " an-s-dx"], ["stitch", " an-s-sh"], ["squiggle", " an-s-sq"], ["double", " an-s-dl"], ["spot", " an-s-sp"], ["leaf", " an-s-lf"], ["underbar", " an-s-ub"], ["overbar", " an-s-ob"], ["zigzag", " an-s-zz"], ["dotted", " an-s-dt"], ["sunken", " an-s-sk"], ["glass", " an-s-gs"], ["pinstripe", " an-s-pn"], ["band", " an-s-bn"], ["misprint", " an-s-mp"], ["ring", " an-s-rg"], ["dashline", " an-s-dn"], ["weave", " an-s-wv"], ["todo", " an-s-td"], ["question", " an-s-qn"], ["idea", " an-s-id"], ["warning", " an-s-wn"], ["source", " an-s-sn"], ["done", " an-s-dd"], ["important", " an-s-ip"], ["note", " an-s-nt"], ["grain", " an-s-gn"], ["linen", " an-s-ln"], ["crosshatch", " an-s-xh"], ["fade", " an-s-fd"], ["speckle", " an-s-sx"], ["corrugated", " an-s-cg"], ["terrazzo", " an-s-tz"], ["pastel", " an-s-pt"], ["electric", " an-s-el"], ["hipen", " an-s-hp"], ["vintage", " an-s-vt"], ["midnight", " an-s-mn"], ["circle", " an-s-ci"], ["scribble", " an-s-sb"], ["doubleunder", " an-s-du"], ["bracketspan", " an-s-bs"], ["pill", " an-s-pl"], ["slant", " an-s-sv"], ["chisel", " an-s-ch"], ["fatmarker", " an-s-fm"], ["drybrush", " an-s-dr"], ["crayon", " an-s-cr"], ["watercolor", " an-s-wc"], ["pencil", " an-s-pc"], ["chalk", " an-s-cl"], ["felt", " an-s-ft"], ["lacquer", " an-s-lq"], ["papercut", " an-s-pp"]].map(lambda [name, cls]: {"open": "#" + k + "." + name + "(", "close": ")", "tagName": "mark", "className": "an-hl an-hl-" + c + cls})]), {"open": "=Y=", "close": "=Y=", "className": "gel-orb gel-y"}, {"open": "=R=", "close": "=R=", "className": "gel-orb gel-r"}, {"open": "=G=", "close": "=G=", "className": "gel-orb gel-g"}, {"open": "=C=", "close": "=C=", "className": "gel-orb gel-c"}, {"open": "=B=", "close": "=B=", "className": "gel-orb gel-b"}, {"open": "=V=", "close": "=V=", "className": "gel-orb gel-v"}, {"open": "=P=", "close": "=P=", "className": "gel-orb gel-p"}, {"open": "=O=", "close": "=O=", "className": "gel-orb gel-o"}, {"open": "=MG=", "close": "=MG=", "className": "gel-orb gel-mg"}, {"open": "=LM=", "close": "=LM=", "className": "gel-orb gel-lm"}, {"open": "=AQ=", "close": "=AQ=", "className": "gel-orb gel-aq"}, {"open": "=SL=", "close": "=SL=", "className": "gel-orb gel-sl"}, {"open": ";RU;", "close": ";RU;", "className": "gel-stone gel-st-ru"}, {"open": ";CN;", "close": ";CN;", "className": "gel-stone gel-st-cn"}, {"open": ";AM;", "close": ";AM;", "className": "gel-stone gel-st-am"}, {"open": ";CT;", "close": ";CT;", "className": "gel-stone gel-st-ct"}, {"open": ";PD;", "close": ";PD;", "className": "gel-stone gel-st-pd"}, {"open": ";EM;", "close": ";EM;", "className": "gel-stone gel-st-em"}, {"open": ";JD;", "close": ";JD;", "className": "gel-stone gel-st-jd"}, {"open": ";TQ;", "close": ";TQ;", "className": "gel-stone gel-st-tq"}, {"open": ";TZ;", "close": ";TZ;", "className": "gel-stone gel-st-tz"}, {"open": ";SP;", "close": ";SP;", "className": "gel-stone gel-st-sp"}, {"open": ";LP;", "close": ";LP;", "className": "gel-stone gel-st-lp"}, {"open": ";AT;", "close": ";AT;", "className": "gel-stone gel-st-at"}, {"open": ";RQ;", "close": ";RQ;", "className": "gel-stone gel-st-rq"}, {"open": ";OX;", "close": ";OX;", "className": "gel-stone gel-st-ox"}, {"open": "&&", "close": "&&", "className": "spark-text"}, {"open": "~G~", "close": "~G~", "className": "gel-green-flash"}, {"open": "~U~", "close": "~U~", "className": "liquid-underline"}, {"open": "~B~", "close": "~B~", "className": "glossy-border-badge"}, {"open": "~S~", "close": "~S~", "className": "cyber-glow-spark"}, {"open": "~L~", "close": "~L~", "className": "liquid-text-glow"}, {"open": "~M~", "close": "~M~", "className": "reflected-text-block", "isMirror": True}, {"open": "~E~", "close": "~E~", "className": "embossed-glass-text"}, {"open": "~W~", "close": "~W~", "className": "kinetic-wave-text", "isWave": True}, {"open": "`", "close": "`", "tagName": "code"}, {"open": "**", "close": "**", "tagName": "strong"}, {"open": "*", "close": "*", "tagName": "em", "isItalic": True}, {"open": "!#R#", "close": "#", "className": "aero-tag-chip tag-chip-r"}, {"open": "!#O#", "close": "#", "className": "aero-tag-chip tag-chip-o"}, {"open": "!#GL#", "close": "#", "className": "aero-tag-chip tag-chip-gl"}, {"open": "!#Y#", "close": "#", "className": "aero-tag-chip tag-chip-y"}, {"open": "!#L#", "close": "#", "className": "aero-tag-chip tag-chip-l"}, {"open": "!#G#", "close": "#", "className": "aero-tag-chip tag-chip-g"}, {"open": "!#TU#", "close": "#", "className": "aero-tag-chip tag-chip-tu"}, {"open": "!#T#", "close": "#", "className": "aero-tag-chip tag-chip-t"}, {"open": "!#C#", "close": "#", "className": "aero-tag-chip tag-chip-c"}, {"open": "!#B#", "close": "#", "className": "aero-tag-chip tag-chip-b"}, {"open": "!#PR#", "close": "#", "className": "aero-tag-chip tag-chip-pr"}, {"open": "!#PK#", "close": "#", "className": "aero-tag-chip tag-chip-pk"}, {"open": "!#W#", "close": "#", "className": "aero-tag-chip tag-chip-w"}, {"open": "!#FG#", "close": "#", "className": "aero-tag-chip tag-chip-fg"}, {"open": "!#SL#", "close": "#", "className": "aero-tag-chip tag-chip-sl"}, {"open": "!#BK#", "close": "#", "className": "aero-tag-chip tag-chip-bk"}, {"open": "!#A#", "close": "#", "className": "aero-tag-chip tag-chip-a"}, {"open": "#C#", "close": "#", "className": "gel-bubble-chip gel-chip-cyan"}, {"open": "#O#", "close": "#", "className": "gel-bubble-chip gel-chip-orange"}, {"open": "#G#", "close": "#", "className": "gel-bubble-chip gel-chip-green"}, {"open": "#R#", "close": "#", "className": "gel-bubble-chip gel-chip-red"}, {"open": "#PR#", "close": "#", "className": "gel-bubble-chip gel-chip-purple"}, {"open": "#PK#", "close": "#", "className": "gel-bubble-chip gel-chip-pink"}, {"open": "#Y#", "close": "#", "className": "gel-bubble-chip gel-chip-yellow"}, {"open": "#B#", "close": "#", "className": "gel-bubble-chip gel-chip-blue"}, {"open": "#L#", "close": "#", "className": "gel-bubble-chip gel-chip-lime"}, {"open": "#T#", "close": "#", "className": "gel-bubble-chip gel-chip-teal"}, {"open": "#GL#", "close": "#", "className": "gel-bubble-chip gel-chip-gold"}, {"open": "#SL#", "close": "#", "className": "gel-bubble-chip gel-chip-slate"}, {"open": "#W#", "close": "#", "className": "gel-bubble-chip gel-chip-white"}, {"open": "#BK#", "close": "#", "className": "gel-bubble-chip gel-chip-black"}, {"open": "#FG#", "close": "#", "className": "gel-bubble-chip gel-chip-fog"}, {"open": "#TU#", "close": "#", "className": "gel-bubble-chip gel-chip-turquoise"}, {"open": "#^R^", "close": "^", "className": "gel-tab-chip gel-tab-red"}, {"open": "#^O^", "close": "^", "className": "gel-tab-chip gel-tab-orange"}, {"open": "#^GL^", "close": "^", "className": "gel-tab-chip gel-tab-gold"}, {"open": "#^Y^", "close": "^", "className": "gel-tab-chip gel-tab-yellow"}, {"open": "#^L^", "close": "^", "className": "gel-tab-chip gel-tab-lime"}, {"open": "#^G^", "close": "^", "className": "gel-tab-chip gel-tab-green"}, {"open": "#^TU^", "close": "^", "className": "gel-tab-chip gel-tab-turquoise"}, {"open": "#^T^", "close": "^", "className": "gel-tab-chip gel-tab-teal"}, {"open": "#^C^", "close": "^", "className": "gel-tab-chip gel-tab-cyan"}, {"open": "#^B^", "close": "^", "className": "gel-tab-chip gel-tab-blue"}, {"open": "#^PR^", "close": "^", "className": "gel-tab-chip gel-tab-purple"}, {"open": "#^PK^", "close": "^", "className": "gel-tab-chip gel-tab-pink"}, {"open": "#^W^", "close": "^", "className": "gel-tab-chip gel-tab-white"}, {"open": "#^FG^", "close": "^", "className": "gel-tab-chip gel-tab-fog"}, {"open": "#^SL^", "close": "^", "className": "gel-tab-chip gel-tab-slate"}, {"open": "#^BK^", "close": "^", "className": "gel-tab-chip gel-tab-black"}, {"open": "#+R+", "close": "+", "className": "gel-drop-chip gel-drop-red"}, {"open": "#+O+", "close": "+", "className": "gel-drop-chip gel-drop-orange"}, {"open": "#+GL+", "close": "+", "className": "gel-drop-chip gel-drop-gold"}, {"open": "#+Y+", "close": "+", "className": "gel-drop-chip gel-drop-yellow"}, {"open": "#+L+", "close": "+", "className": "gel-drop-chip gel-drop-lime"}, {"open": "#+G+", "close": "+", "className": "gel-drop-chip gel-drop-green"}, {"open": "#+TU+", "close": "+", "className": "gel-drop-chip gel-drop-turquoise"}, {"open": "#+T+", "close": "+", "className": "gel-drop-chip gel-drop-teal"}, {"open": "#+C+", "close": "+", "className": "gel-drop-chip gel-drop-cyan"}, {"open": "#+B+", "close": "+", "className": "gel-drop-chip gel-drop-blue"}, {"open": "#+PR+", "close": "+", "className": "gel-drop-chip gel-drop-purple"}, {"open": "#+PK+", "close": "+", "className": "gel-drop-chip gel-drop-pink"}, {"open": "#+W+", "close": "+", "className": "gel-drop-chip gel-drop-white"}, {"open": "#+FG+", "close": "+", "className": "gel-drop-chip gel-drop-fog"}, {"open": "#+SL+", "close": "+", "className": "gel-drop-chip gel-drop-slate"}, {"open": "#+BK+", "close": "+", "className": "gel-drop-chip gel-drop-black"}, {"open": "#:R:", "close": ":", "className": "gel-split-chip gel-split-red"}, {"open": "#:O:", "close": ":", "className": "gel-split-chip gel-split-orange"}, {"open": "#:GL:", "close": ":", "className": "gel-split-chip gel-split-gold"}, {"open": "#:Y:", "close": ":", "className": "gel-split-chip gel-split-yellow"}, {"open": "#:L:", "close": ":", "className": "gel-split-chip gel-split-lime"}, {"open": "#:G:", "close": ":", "className": "gel-split-chip gel-split-green"}, {"open": "#:TU:", "close": ":", "className": "gel-split-chip gel-split-turquoise"}, {"open": "#:T:", "close": ":", "className": "gel-split-chip gel-split-teal"}, {"open": "#:C:", "close": ":", "className": "gel-split-chip gel-split-cyan"}, {"open": "#:B:", "close": ":", "className": "gel-split-chip gel-split-blue"}, {"open": "#:PR:", "close": ":", "className": "gel-split-chip gel-split-purple"}, {"open": "#:PK:", "close": ":", "className": "gel-split-chip gel-split-pink"}, {"open": "#:W:", "close": ":", "className": "gel-split-chip gel-split-white"}, {"open": "#:FG:", "close": ":", "className": "gel-split-chip gel-split-fog"}, {"open": "#:SL:", "close": ":", "className": "gel-split-chip gel-split-slate"}, {"open": "#:BK:", "close": ":", "className": "gel-split-chip gel-split-black"}, {"open": "#;R;", "close": ";", "className": "gel-lens-chip gel-lens-red"}, {"open": "#;O;", "close": ";", "className": "gel-lens-chip gel-lens-orange"}, {"open": "#;GL;", "close": ";", "className": "gel-lens-chip gel-lens-gold"}, {"open": "#;Y;", "close": ";", "className": "gel-lens-chip gel-lens-yellow"}, {"open": "#;L;", "close": ";", "className": "gel-lens-chip gel-lens-lime"}, {"open": "#;G;", "close": ";", "className": "gel-lens-chip gel-lens-green"}, {"open": "#;TU;", "close": ";", "className": "gel-lens-chip gel-lens-turquoise"}, {"open": "#;T;", "close": ";", "className": "gel-lens-chip gel-lens-teal"}, {"open": "#;C;", "close": ";", "className": "gel-lens-chip gel-lens-cyan"}, {"open": "#;B;", "close": ";", "className": "gel-lens-chip gel-lens-blue"}, {"open": "#;PR;", "close": ";", "className": "gel-lens-chip gel-lens-purple"}, {"open": "#;PK;", "close": ";", "className": "gel-lens-chip gel-lens-pink"}, {"open": "#;W;", "close": ";", "className": "gel-lens-chip gel-lens-white"}, {"open": "#;FG;", "close": ";", "className": "gel-lens-chip gel-lens-fog"}, {"open": "#;SL;", "close": ";", "className": "gel-lens-chip gel-lens-slate"}, {"open": "#;BK;", "close": ";", "className": "gel-lens-chip gel-lens-black"}, {"open": "%10%R%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-red"}, {"open": "%10%O%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-orange"}, {"open": "%10%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-gold"}, {"open": "%10%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-yellow"}, {"open": "%10%L%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-lime"}, {"open": "%10%G%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-green"}, {"open": "%10%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-turquoise"}, {"open": "%10%T%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-teal"}, {"open": "%10%C%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-cyan"}, {"open": "%10%B%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-blue"}, {"open": "%10%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-purple"}, {"open": "%10%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-pink"}, {"open": "%10%W%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-white"}, {"open": "%10%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-fog"}, {"open": "%10%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-slate"}, {"open": "%10%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-black"}, {"open": "%9%R%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-red"}, {"open": "%9%O%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-orange"}, {"open": "%9%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-gold"}, {"open": "%9%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-yellow"}, {"open": "%9%L%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-lime"}, {"open": "%9%G%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-green"}, {"open": "%9%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-turquoise"}, {"open": "%9%T%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-teal"}, {"open": "%9%C%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-cyan"}, {"open": "%9%B%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-blue"}, {"open": "%9%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-purple"}, {"open": "%9%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-pink"}, {"open": "%9%W%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-white"}, {"open": "%9%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-fog"}, {"open": "%9%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-slate"}, {"open": "%9%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-black"}, {"open": "%8%R%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-red"}, {"open": "%8%O%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-orange"}, {"open": "%8%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-gold"}, {"open": "%8%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-yellow"}, {"open": "%8%L%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-lime"}, {"open": "%8%G%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-green"}, {"open": "%8%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-turquoise"}, {"open": "%8%T%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-teal"}, {"open": "%8%C%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-cyan"}, {"open": "%8%B%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-blue"}, {"open": "%8%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-purple"}, {"open": "%8%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-pink"}, {"open": "%8%W%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-white"}, {"open": "%8%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-fog"}, {"open": "%8%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-slate"}, {"open": "%8%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-black"}, {"open": "%7%R%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-red"}, {"open": "%7%O%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-orange"}, {"open": "%7%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-gold"}, {"open": "%7%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-yellow"}, {"open": "%7%L%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-lime"}, {"open": "%7%G%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-green"}, {"open": "%7%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-turquoise"}, {"open": "%7%T%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-teal"}, {"open": "%7%C%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-cyan"}, {"open": "%7%B%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-blue"}, {"open": "%7%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-purple"}, {"open": "%7%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-pink"}, {"open": "%7%W%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-white"}, {"open": "%7%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-fog"}, {"open": "%7%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-slate"}, {"open": "%7%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-black"}, {"open": "%6%R%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-red"}, {"open": "%6%O%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-orange"}, {"open": "%6%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-gold"}, {"open": "%6%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-yellow"}, {"open": "%6%L%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-lime"}, {"open": "%6%G%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-green"}, {"open": "%6%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-turquoise"}, {"open": "%6%T%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-teal"}, {"open": "%6%C%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-cyan"}, {"open": "%6%B%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-blue"}, {"open": "%6%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-purple"}, {"open": "%6%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-pink"}, {"open": "%6%W%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-white"}, {"open": "%6%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-fog"}, {"open": "%6%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-slate"}, {"open": "%6%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-black"}, {"open": "%5%R%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-red"}, {"open": "%5%O%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-orange"}, {"open": "%5%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-gold"}, {"open": "%5%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-yellow"}, {"open": "%5%L%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-lime"}, {"open": "%5%G%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-green"}, {"open": "%5%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-turquoise"}, {"open": "%5%T%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-teal"}, {"open": "%5%C%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-cyan"}, {"open": "%5%B%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-blue"}, {"open": "%5%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-purple"}, {"open": "%5%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-pink"}, {"open": "%5%W%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-white"}, {"open": "%5%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-fog"}, {"open": "%5%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-slate"}, {"open": "%5%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-black"}, {"open": "%4%R%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-red"}, {"open": "%4%O%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-orange"}, {"open": "%4%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-gold"}, {"open": "%4%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-yellow"}, {"open": "%4%L%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-lime"}, {"open": "%4%G%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-green"}, {"open": "%4%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-turquoise"}, {"open": "%4%T%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-teal"}, {"open": "%4%C%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-cyan"}, {"open": "%4%B%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-blue"}, {"open": "%4%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-purple"}, {"open": "%4%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-pink"}, {"open": "%4%W%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-white"}, {"open": "%4%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-fog"}, {"open": "%4%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-slate"}, {"open": "%4%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-black"}, {"open": "%3%R%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-red"}, {"open": "%3%O%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-orange"}, {"open": "%3%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-gold"}, {"open": "%3%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-yellow"}, {"open": "%3%L%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-lime"}, {"open": "%3%G%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-green"}, {"open": "%3%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-turquoise"}, {"open": "%3%T%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-teal"}, {"open": "%3%C%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-cyan"}, {"open": "%3%B%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-blue"}, {"open": "%3%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-purple"}, {"open": "%3%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-pink"}, {"open": "%3%W%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-white"}, {"open": "%3%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-fog"}, {"open": "%3%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-slate"}, {"open": "%3%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-black"}, {"open": "%2%R%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-red"}, {"open": "%2%O%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-orange"}, {"open": "%2%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-gold"}, {"open": "%2%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-yellow"}, {"open": "%2%L%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-lime"}, {"open": "%2%G%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-green"}, {"open": "%2%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-turquoise"}, {"open": "%2%T%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-teal"}, {"open": "%2%C%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-cyan"}, {"open": "%2%B%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-blue"}, {"open": "%2%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-purple"}, {"open": "%2%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-pink"}, {"open": "%2%W%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-white"}, {"open": "%2%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-fog"}, {"open": "%2%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-slate"}, {"open": "%2%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-black"}, {"open": "%1%R%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-red"}, {"open": "%1%O%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-orange"}, {"open": "%1%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-gold"}, {"open": "%1%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-yellow"}, {"open": "%1%L%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-lime"}, {"open": "%1%G%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-green"}, {"open": "%1%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-turquoise"}, {"open": "%1%T%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-teal"}, {"open": "%1%C%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-cyan"}, {"open": "%1%B%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-blue"}, {"open": "%1%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-purple"}, {"open": "%1%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-pink"}, {"open": "%1%W%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-white"}, {"open": "%1%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-fog"}, {"open": "%1%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-slate"}, {"open": "%1%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-black"}, {"open": "%20%R%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-red"}, {"open": "%20%O%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-orange"}, {"open": "%20%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-gold"}, {"open": "%20%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-yellow"}, {"open": "%20%L%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-lime"}, {"open": "%20%G%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-green"}, {"open": "%20%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-turquoise"}, {"open": "%20%T%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-teal"}, {"open": "%20%C%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-cyan"}, {"open": "%20%B%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-blue"}, {"open": "%20%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-purple"}, {"open": "%20%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-pink"}, {"open": "%20%W%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-white"}, {"open": "%20%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-fog"}, {"open": "%20%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-slate"}, {"open": "%20%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-black"}, {"open": "%19%R%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-red"}, {"open": "%19%O%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-orange"}, {"open": "%19%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-gold"}, {"open": "%19%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-yellow"}, {"open": "%19%L%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-lime"}, {"open": "%19%G%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-green"}, {"open": "%19%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-turquoise"}, {"open": "%19%T%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-teal"}, {"open": "%19%C%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-cyan"}, {"open": "%19%B%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-blue"}, {"open": "%19%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-purple"}, {"open": "%19%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-pink"}, {"open": "%19%W%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-white"}, {"open": "%19%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-fog"}, {"open": "%19%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-slate"}, {"open": "%19%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-black"}, {"open": "%18%R%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-red"}, {"open": "%18%O%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-orange"}, {"open": "%18%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-gold"}, {"open": "%18%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-yellow"}, {"open": "%18%L%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-lime"}, {"open": "%18%G%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-green"}, {"open": "%18%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-turquoise"}, {"open": "%18%T%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-teal"}, {"open": "%18%C%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-cyan"}, {"open": "%18%B%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-blue"}, {"open": "%18%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-purple"}, {"open": "%18%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-pink"}, {"open": "%18%W%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-white"}, {"open": "%18%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-fog"}, {"open": "%18%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-slate"}, {"open": "%18%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-black"}, {"open": "%17%R%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-red"}, {"open": "%17%O%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-orange"}, {"open": "%17%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-gold"}, {"open": "%17%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-yellow"}, {"open": "%17%L%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-lime"}, {"open": "%17%G%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-green"}, {"open": "%17%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-turquoise"}, {"open": "%17%T%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-teal"}, {"open": "%17%C%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-cyan"}, {"open": "%17%B%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-blue"}, {"open": "%17%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-purple"}, {"open": "%17%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-pink"}, {"open": "%17%W%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-white"}, {"open": "%17%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-fog"}, {"open": "%17%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-slate"}, {"open": "%17%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-black"}, {"open": "%16%R%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-red"}, {"open": "%16%O%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-orange"}, {"open": "%16%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-gold"}, {"open": "%16%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-yellow"}, {"open": "%16%L%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-lime"}, {"open": "%16%G%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-green"}, {"open": "%16%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-turquoise"}, {"open": "%16%T%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-teal"}, {"open": "%16%C%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-cyan"}, {"open": "%16%B%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-blue"}, {"open": "%16%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-purple"}, {"open": "%16%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-pink"}, {"open": "%16%W%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-white"}, {"open": "%16%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-fog"}, {"open": "%16%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-slate"}, {"open": "%16%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-black"}, {"open": "%15%R%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-red"}, {"open": "%15%O%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-orange"}, {"open": "%15%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-gold"}, {"open": "%15%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-yellow"}, {"open": "%15%L%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-lime"}, {"open": "%15%G%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-green"}, {"open": "%15%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-turquoise"}, {"open": "%15%T%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-teal"}, {"open": "%15%C%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-cyan"}, {"open": "%15%B%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-blue"}, {"open": "%15%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-purple"}, {"open": "%15%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-pink"}, {"open": "%15%W%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-white"}, {"open": "%15%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-fog"}, {"open": "%15%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-slate"}, {"open": "%15%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-black"}, {"open": "%14%R%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-red"}, {"open": "%14%O%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-orange"}, {"open": "%14%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-gold"}, {"open": "%14%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-yellow"}, {"open": "%14%L%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-lime"}, {"open": "%14%G%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-green"}, {"open": "%14%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-turquoise"}, {"open": "%14%T%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-teal"}, {"open": "%14%C%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-cyan"}, {"open": "%14%B%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-blue"}, {"open": "%14%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-purple"}, {"open": "%14%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-pink"}, {"open": "%14%W%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-white"}, {"open": "%14%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-fog"}, {"open": "%14%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-slate"}, {"open": "%14%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-black"}, {"open": "%13%R%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-red"}, {"open": "%13%O%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-orange"}, {"open": "%13%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-gold"}, {"open": "%13%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-yellow"}, {"open": "%13%L%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-lime"}, {"open": "%13%G%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-green"}, {"open": "%13%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-turquoise"}, {"open": "%13%T%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-teal"}, {"open": "%13%C%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-cyan"}, {"open": "%13%B%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-blue"}, {"open": "%13%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-purple"}, {"open": "%13%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-pink"}, {"open": "%13%W%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-white"}, {"open": "%13%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-fog"}, {"open": "%13%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-slate"}, {"open": "%13%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-black"}, {"open": "%12%R%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-red"}, {"open": "%12%O%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-orange"}, {"open": "%12%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-gold"}, {"open": "%12%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-yellow"}, {"open": "%12%L%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-lime"}, {"open": "%12%G%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-green"}, {"open": "%12%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-turquoise"}, {"open": "%12%T%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-teal"}, {"open": "%12%C%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-cyan"}, {"open": "%12%B%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-blue"}, {"open": "%12%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-purple"}, {"open": "%12%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-pink"}, {"open": "%12%W%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-white"}, {"open": "%12%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-fog"}, {"open": "%12%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-slate"}, {"open": "%12%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-black"}, {"open": "%11%R%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-red"}, {"open": "%11%O%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-orange"}, {"open": "%11%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-gold"}, {"open": "%11%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-yellow"}, {"open": "%11%L%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-lime"}, {"open": "%11%G%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-green"}, {"open": "%11%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-turquoise"}, {"open": "%11%T%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-teal"}, {"open": "%11%C%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-cyan"}, {"open": "%11%B%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-blue"}, {"open": "%11%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-purple"}, {"open": "%11%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-pink"}, {"open": "%11%W%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-white"}, {"open": "%11%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-fog"}, {"open": "%11%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-slate"}, {"open": "%11%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-black"}, {"open": "++R+", "close": "++", "className": "gel-aero-chip gel-aero-red"}, {"open": "++O+", "close": "++", "className": "gel-aero-chip gel-aero-orange"}, {"open": "++GL+", "close": "++", "className": "gel-aero-chip gel-aero-gold"}, {"open": "++Y+", "close": "++", "className": "gel-aero-chip gel-aero-yellow"}, {"open": "++L+", "close": "++", "className": "gel-aero-chip gel-aero-lime"}, {"open": "++G+", "close": "++", "className": "gel-aero-chip gel-aero-green"}, {"open": "++TU+", "close": "++", "className": "gel-aero-chip gel-aero-turquoise"}, {"open": "++T+", "close": "++", "className": "gel-aero-chip gel-aero-teal"}, {"open": "++C+", "close": "++", "className": "gel-aero-chip gel-aero-cyan"}, {"open": "++B+", "close": "++", "className": "gel-aero-chip gel-aero-blue"}, {"open": "++PR+", "close": "++", "className": "gel-aero-chip gel-aero-purple"}, {"open": "++PK+", "close": "++", "className": "gel-aero-chip gel-aero-pink"}, {"open": "++SL+", "close": "++", "className": "gel-aero-chip gel-aero-slate"}, {"open": "++W+", "close": "++", "className": "gel-aero-chip gel-aero-white"}, {"open": "++FG+", "close": "++", "className": "gel-aero-chip gel-aero-fog"}, {"open": "++BK+", "close": "++", "className": "gel-aero-chip gel-aero-black"}, {"open": "++R:", "close": "++", "className": "gel-aeroring-chip gel-aero-red"}, {"open": "++O:", "close": "++", "className": "gel-aeroring-chip gel-aero-orange"}, {"open": "++GL:", "close": "++", "className": "gel-aeroring-chip gel-aero-gold"}, {"open": "++Y:", "close": "++", "className": "gel-aeroring-chip gel-aero-yellow"}, {"open": "++L:", "close": "++", "className": "gel-aeroring-chip gel-aero-lime"}, {"open": "++G:", "close": "++", "className": "gel-aeroring-chip gel-aero-green"}, {"open": "++TU:", "close": "++", "className": "gel-aeroring-chip gel-aero-turquoise"}, {"open": "++T:", "close": "++", "className": "gel-aeroring-chip gel-aero-teal"}, {"open": "++C:", "close": "++", "className": "gel-aeroring-chip gel-aero-cyan"}, {"open": "++B:", "close": "++", "className": "gel-aeroring-chip gel-aero-blue"}, {"open": "++PR:", "close": "++", "className": "gel-aeroring-chip gel-aero-purple"}, {"open": "++PK:", "close": "++", "className": "gel-aeroring-chip gel-aero-pink"}, {"open": "++SL:", "close": "++", "className": "gel-aeroring-chip gel-aero-slate"}, {"open": "++W:", "close": "++", "className": "gel-aeroring-chip gel-aero-white"}, {"open": "++FG:", "close": "++", "className": "gel-aeroring-chip gel-aero-fog"}, {"open": "++BK:", "close": "++", "className": "gel-aeroring-chip gel-aero-black"}, {"open": "++R!", "close": "++", "className": "gel-aerobubble-chip gel-aero-red"}, {"open": "++O!", "close": "++", "className": "gel-aerobubble-chip gel-aero-orange"}, {"open": "++GL!", "close": "++", "className": "gel-aerobubble-chip gel-aero-gold"}, {"open": "++Y!", "close": "++", "className": "gel-aerobubble-chip gel-aero-yellow"}, {"open": "++L!", "close": "++", "className": "gel-aerobubble-chip gel-aero-lime"}, {"open": "++G!", "close": "++", "className": "gel-aerobubble-chip gel-aero-green"}, {"open": "++TU!", "close": "++", "className": "gel-aerobubble-chip gel-aero-turquoise"}, {"open": "++T!", "close": "++", "className": "gel-aerobubble-chip gel-aero-teal"}, {"open": "++C!", "close": "++", "className": "gel-aerobubble-chip gel-aero-cyan"}, {"open": "++B!", "close": "++", "className": "gel-aerobubble-chip gel-aero-blue"}, {"open": "++PR!", "close": "++", "className": "gel-aerobubble-chip gel-aero-purple"}, {"open": "++PK!", "close": "++", "className": "gel-aerobubble-chip gel-aero-pink"}, {"open": "++SL!", "close": "++", "className": "gel-aerobubble-chip gel-aero-slate"}, {"open": "++W!", "close": "++", "className": "gel-aerobubble-chip gel-aero-white"}, {"open": "++FG!", "close": "++", "className": "gel-aerobubble-chip gel-aero-fog"}, {"open": "++BK!", "close": "++", "className": "gel-aerobubble-chip gel-aero-black"}, {"open": "++R=", "close": "++", "className": "gel-aeroglass-chip gel-aero-red"}, {"open": "++O=", "close": "++", "className": "gel-aeroglass-chip gel-aero-orange"}, {"open": "++GL=", "close": "++", "className": "gel-aeroglass-chip gel-aero-gold"}, {"open": "++Y=", "close": "++", "className": "gel-aeroglass-chip gel-aero-yellow"}, {"open": "++L=", "close": "++", "className": "gel-aeroglass-chip gel-aero-lime"}, {"open": "++G=", "close": "++", "className": "gel-aeroglass-chip gel-aero-green"}, {"open": "++TU=", "close": "++", "className": "gel-aeroglass-chip gel-aero-turquoise"}, {"open": "++T=", "close": "++", "className": "gel-aeroglass-chip gel-aero-teal"}, {"open": "++C=", "close": "++", "className": "gel-aeroglass-chip gel-aero-cyan"}, {"open": "++B=", "close": "++", "className": "gel-aeroglass-chip gel-aero-blue"}, {"open": "++PR=", "close": "++", "className": "gel-aeroglass-chip gel-aero-purple"}, {"open": "++PK=", "close": "++", "className": "gel-aeroglass-chip gel-aero-pink"}, {"open": "++SL=", "close": "++", "className": "gel-aeroglass-chip gel-aero-slate"}, {"open": "++W=", "close": "++", "className": "gel-aeroglass-chip gel-aero-white"}, {"open": "++FG=", "close": "++", "className": "gel-aeroglass-chip gel-aero-fog"}, {"open": "++BK=", "close": "++", "className": "gel-aeroglass-chip gel-aero-black"}, {"open": "++R*", "close": "++", "className": "gel-aeroorb-chip gel-aero-red"}, {"open": "++O*", "close": "++", "className": "gel-aeroorb-chip gel-aero-orange"}, {"open": "++GL*", "close": "++", "className": "gel-aeroorb-chip gel-aero-gold"}, {"open": "++Y*", "close": "++", "className": "gel-aeroorb-chip gel-aero-yellow"}, {"open": "++L*", "close": "++", "className": "gel-aeroorb-chip gel-aero-lime"}, {"open": "++G*", "close": "++", "className": "gel-aeroorb-chip gel-aero-green"}, {"open": "++TU*", "close": "++", "className": "gel-aeroorb-chip gel-aero-turquoise"}, {"open": "++T*", "close": "++", "className": "gel-aeroorb-chip gel-aero-teal"}, {"open": "++C*", "close": "++", "className": "gel-aeroorb-chip gel-aero-cyan"}, {"open": "++B*", "close": "++", "className": "gel-aeroorb-chip gel-aero-blue"}, {"open": "++PR*", "close": "++", "className": "gel-aeroorb-chip gel-aero-purple"}, {"open": "++PK*", "close": "++", "className": "gel-aeroorb-chip gel-aero-pink"}, {"open": "++SL*", "close": "++", "className": "gel-aeroorb-chip gel-aero-slate"}, {"open": "++W*", "close": "++", "className": "gel-aeroorb-chip gel-aero-white"}, {"open": "++FG*", "close": "++", "className": "gel-aeroorb-chip gel-aero-fog"}, {"open": "++BK*", "close": "++", "className": "gel-aeroorb-chip gel-aero-black"}, {"open": "++R^", "close": "++", "className": "gel-aeroglow-chip gel-aero-red"}, {"open": "++O^", "close": "++", "className": "gel-aeroglow-chip gel-aero-orange"}, {"open": "++GL^", "close": "++", "className": "gel-aeroglow-chip gel-aero-gold"}, {"open": "++Y^", "close": "++", "className": "gel-aeroglow-chip gel-aero-yellow"}, {"open": "++L^", "close": "++", "className": "gel-aeroglow-chip gel-aero-lime"}, {"open": "++G^", "close": "++", "className": "gel-aeroglow-chip gel-aero-green"}, {"open": "++TU^", "close": "++", "className": "gel-aeroglow-chip gel-aero-turquoise"}, {"open": "++T^", "close": "++", "className": "gel-aeroglow-chip gel-aero-teal"}, {"open": "++C^", "close": "++", "className": "gel-aeroglow-chip gel-aero-cyan"}, {"open": "++B^", "close": "++", "className": "gel-aeroglow-chip gel-aero-blue"}, {"open": "++PR^", "close": "++", "className": "gel-aeroglow-chip gel-aero-purple"}, {"open": "++PK^", "close": "++", "className": "gel-aeroglow-chip gel-aero-pink"}, {"open": "++SL^", "close": "++", "className": "gel-aeroglow-chip gel-aero-slate"}, {"open": "++W^", "close": "++", "className": "gel-aeroglow-chip gel-aero-white"}, {"open": "++FG^", "close": "++", "className": "gel-aeroglow-chip gel-aero-fog"}, {"open": "++BK^", "close": "++", "className": "gel-aeroglow-chip gel-aero-black"}, {"open": ";;R;", "close": ";;", "className": "gel-logo-chip gel-logo-red"}, {"open": ";;O;", "close": ";;", "className": "gel-logo-chip gel-logo-orange"}, {"open": ";;GL;", "close": ";;", "className": "gel-logo-chip gel-logo-gold"}, {"open": ";;Y;", "close": ";;", "className": "gel-logo-chip gel-logo-yellow"}, {"open": ";;L;", "close": ";;", "className": "gel-logo-chip gel-logo-lime"}, {"open": ";;G;", "close": ";;", "className": "gel-logo-chip gel-logo-green"}, {"open": ";;TU;", "close": ";;", "className": "gel-logo-chip gel-logo-turquoise"}, {"open": ";;T;", "close": ";;", "className": "gel-logo-chip gel-logo-teal"}, {"open": ";;C;", "close": ";;", "className": "gel-logo-chip gel-logo-cyan"}, {"open": ";;B;", "close": ";;", "className": "gel-logo-chip gel-logo-blue"}, {"open": ";;PR;", "close": ";;", "className": "gel-logo-chip gel-logo-purple"}, {"open": ";;PK;", "close": ";;", "className": "gel-logo-chip gel-logo-pink"}, {"open": ";;SL;", "close": ";;", "className": "gel-logo-chip gel-logo-slate"}, {"open": ";;W;", "close": ";;", "className": "gel-logo-chip gel-logo-white"}, {"open": ";;FG;", "close": ";;", "className": "gel-logo-chip gel-logo-fog"}, {"open": ";;BK;", "close": ";;", "className": "gel-logo-chip gel-logo-black"}, {"open": ";;R:", "close": ";;", "className": "gel-logoglass-chip gel-logo-red"}, {"open": ";;O:", "close": ";;", "className": "gel-logoglass-chip gel-logo-orange"}, {"open": ";;GL:", "close": ";;", "className": "gel-logoglass-chip gel-logo-gold"}, {"open": ";;Y:", "close": ";;", "className": "gel-logoglass-chip gel-logo-yellow"}, {"open": ";;L:", "close": ";;", "className": "gel-logoglass-chip gel-logo-lime"}, {"open": ";;G:", "close": ";;", "className": "gel-logoglass-chip gel-logo-green"}, {"open": ";;TU:", "close": ";;", "className": "gel-logoglass-chip gel-logo-turquoise"}, {"open": ";;T:", "close": ";;", "className": "gel-logoglass-chip gel-logo-teal"}, {"open": ";;C:", "close": ";;", "className": "gel-logoglass-chip gel-logo-cyan"}, {"open": ";;B:", "close": ";;", "className": "gel-logoglass-chip gel-logo-blue"}, {"open": ";;PR:", "close": ";;", "className": "gel-logoglass-chip gel-logo-purple"}, {"open": ";;PK:", "close": ";;", "className": "gel-logoglass-chip gel-logo-pink"}, {"open": ";;SL:", "close": ";;", "className": "gel-logoglass-chip gel-logo-slate"}, {"open": ";;W:", "close": ";;", "className": "gel-logoglass-chip gel-logo-white"}, {"open": ";;FG:", "close": ";;", "className": "gel-logoglass-chip gel-logo-fog"}, {"open": ";;BK:", "close": ";;", "className": "gel-logoglass-chip gel-logo-black"}, {"open": ";;R~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-red"}, {"open": ";;O~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-orange"}, {"open": ";;GL~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-gold"}, {"open": ";;Y~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-yellow"}, {"open": ";;L~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-lime"}, {"open": ";;G~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-green"}, {"open": ";;TU~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-turquoise"}, {"open": ";;T~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-teal"}, {"open": ";;C~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-cyan"}, {"open": ";;B~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-blue"}, {"open": ";;PR~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-purple"}, {"open": ";;PK~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-pink"}, {"open": ";;SL~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-slate"}, {"open": ";;W~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-white"}, {"open": ";;FG~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-fog"}, {"open": ";;BK~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-black"}, {"open": "^^R^", "close": "^^", "className": "gel-speech-chip gel-speech-red"}, {"open": "^^O^", "close": "^^", "className": "gel-speech-chip gel-speech-orange"}, {"open": "^^GL^", "close": "^^", "className": "gel-speech-chip gel-speech-gold"}, {"open": "^^Y^", "close": "^^", "className": "gel-speech-chip gel-speech-yellow"}, {"open": "^^L^", "close": "^^", "className": "gel-speech-chip gel-speech-lime"}, {"open": "^^G^", "close": "^^", "className": "gel-speech-chip gel-speech-green"}, {"open": "^^TU^", "close": "^^", "className": "gel-speech-chip gel-speech-turquoise"}, {"open": "^^T^", "close": "^^", "className": "gel-speech-chip gel-speech-teal"}, {"open": "^^C^", "close": "^^", "className": "gel-speech-chip gel-speech-cyan"}, {"open": "^^B^", "close": "^^", "className": "gel-speech-chip gel-speech-blue"}, {"open": "^^PR^", "close": "^^", "className": "gel-speech-chip gel-speech-purple"}, {"open": "^^PK^", "close": "^^", "className": "gel-speech-chip gel-speech-pink"}, {"open": "^^W^", "close": "^^", "className": "gel-speech-chip gel-speech-white"}, {"open": "^^FG^", "close": "^^", "className": "gel-speech-chip gel-speech-fog"}, {"open": "^^SL^", "close": "^^", "className": "gel-speech-chip gel-speech-slate"}, {"open": "^^BK^", "close": "^^", "className": "gel-speech-chip gel-speech-black"}, {"open": "=+Y+=", "close": "=+Y+=", "className": "gel-beacon-chip gel-beacon-y"}, {"open": "=+R+=", "close": "=+R+=", "className": "gel-beacon-chip gel-beacon-r"}, {"open": "=+G+=", "close": "=+G+=", "className": "gel-beacon-chip gel-beacon-g"}, {"open": "=+C+=", "close": "=+C+=", "className": "gel-beacon-chip gel-beacon-c"}, {"open": "=+B+=", "close": "=+B+=", "className": "gel-beacon-chip gel-beacon-b"}, {"open": "=+V+=", "close": "=+V+=", "className": "gel-beacon-chip gel-beacon-v"}, {"open": "=+P+=", "close": "=+P+=", "className": "gel-beacon-chip gel-beacon-p"}, {"open": "=+O+=", "close": "=+O+=", "className": "gel-beacon-chip gel-beacon-o"}, {"open": "=+MG+=", "close": "=+MG+=", "className": "gel-beacon-chip gel-beacon-mg"}, {"open": "=+LM+=", "close": "=+LM+=", "className": "gel-beacon-chip gel-beacon-lm"}, {"open": "=+AQ+=", "close": "=+AQ+=", "className": "gel-beacon-chip gel-beacon-aq"}, {"open": "=+SL+=", "close": "=+SL+=", "className": "gel-beacon-chip gel-beacon-sl"}, {"open": "!!R!", "close": "!!", "className": "gel-ticket-chip gel-ticket-red"}, {"open": "!!O!", "close": "!!", "className": "gel-ticket-chip gel-ticket-orange"}, {"open": "!!GL!", "close": "!!", "className": "gel-ticket-chip gel-ticket-gold"}, {"open": "!!Y!", "close": "!!", "className": "gel-ticket-chip gel-ticket-yellow"}, {"open": "!!L!", "close": "!!", "className": "gel-ticket-chip gel-ticket-lime"}, {"open": "!!G!", "close": "!!", "className": "gel-ticket-chip gel-ticket-green"}, {"open": "!!TU!", "close": "!!", "className": "gel-ticket-chip gel-ticket-turquoise"}, {"open": "!!T!", "close": "!!", "className": "gel-ticket-chip gel-ticket-teal"}, {"open": "!!C!", "close": "!!", "className": "gel-ticket-chip gel-ticket-cyan"}, {"open": "!!B!", "close": "!!", "className": "gel-ticket-chip gel-ticket-blue"}, {"open": "!!PR!", "close": "!!", "className": "gel-ticket-chip gel-ticket-purple"}, {"open": "!!PK!", "close": "!!", "className": "gel-ticket-chip gel-ticket-pink"}, {"open": "!!W!", "close": "!!", "className": "gel-ticket-chip gel-ticket-white"}, {"open": "!!FG!", "close": "!!", "className": "gel-ticket-chip gel-ticket-fog"}, {"open": "!!SL!", "close": "!!", "className": "gel-ticket-chip gel-ticket-slate"}, {"open": "!!BK!", "close": "!!", "className": "gel-ticket-chip gel-ticket-black"}, {"open": "??R?", "close": "??", "className": "gel-arrow-chip gel-arrow-red"}, {"open": "??O?", "close": "??", "className": "gel-arrow-chip gel-arrow-orange"}, {"open": "??GL?", "close": "??", "className": "gel-arrow-chip gel-arrow-gold"}, {"open": "??Y?", "close": "??", "className": "gel-arrow-chip gel-arrow-yellow"}, {"open": "??L?", "close": "??", "className": "gel-arrow-chip gel-arrow-lime"}, {"open": "??G?", "close": "??", "className": "gel-arrow-chip gel-arrow-green"}, {"open": "??TU?", "close": "??", "className": "gel-arrow-chip gel-arrow-turquoise"}, {"open": "??T?", "close": "??", "className": "gel-arrow-chip gel-arrow-teal"}, {"open": "??C?", "close": "??", "className": "gel-arrow-chip gel-arrow-cyan"}, {"open": "??B?", "close": "??", "className": "gel-arrow-chip gel-arrow-blue"}, {"open": "??PR?", "close": "??", "className": "gel-arrow-chip gel-arrow-purple"}, {"open": "??PK?", "close": "??", "className": "gel-arrow-chip gel-arrow-pink"}, {"open": "??W?", "close": "??", "className": "gel-arrow-chip gel-arrow-white"}, {"open": "??FG?", "close": "??", "className": "gel-arrow-chip gel-arrow-fog"}, {"open": "??SL?", "close": "??", "className": "gel-arrow-chip gel-arrow-slate"}, {"open": "??BK?", "close": "??", "className": "gel-arrow-chip gel-arrow-black"}, {"open": ",,R,", "close": ",,", "className": "gel-dogear-chip gel-dogear-red"}, {"open": ",,O,", "close": ",,", "className": "gel-dogear-chip gel-dogear-orange"}, {"open": ",,GL,", "close": ",,", "className": "gel-dogear-chip gel-dogear-gold"}, {"open": ",,Y,", "close": ",,", "className": "gel-dogear-chip gel-dogear-yellow"}, {"open": ",,L,", "close": ",,", "className": "gel-dogear-chip gel-dogear-lime"}, {"open": ",,G,", "close": ",,", "className": "gel-dogear-chip gel-dogear-green"}, {"open": ",,TU,", "close": ",,", "className": "gel-dogear-chip gel-dogear-turquoise"}, {"open": ",,T,", "close": ",,", "className": "gel-dogear-chip gel-dogear-teal"}, {"open": ",,C,", "close": ",,", "className": "gel-dogear-chip gel-dogear-cyan"}, {"open": ",,B,", "close": ",,", "className": "gel-dogear-chip gel-dogear-blue"}, {"open": ",,PR,", "close": ",,", "className": "gel-dogear-chip gel-dogear-purple"}, {"open": ",,PK,", "close": ",,", "className": "gel-dogear-chip gel-dogear-pink"}, {"open": ",,W,", "close": ",,", "className": "gel-dogear-chip gel-dogear-white"}, {"open": ",,FG,", "close": ",,", "className": "gel-dogear-chip gel-dogear-fog"}, {"open": ",,SL,", "close": ",,", "className": "gel-dogear-chip gel-dogear-slate"}, {"open": ",,BK,", "close": ",,", "className": "gel-dogear-chip gel-dogear-black"}, {"open": "__R_", "close": "__", "className": "gel-keycap-chip gel-keycap-red"}, {"open": "__O_", "close": "__", "className": "gel-keycap-chip gel-keycap-orange"}, {"open": "__GL_", "close": "__", "className": "gel-keycap-chip gel-keycap-gold"}, {"open": "__Y_", "close": "__", "className": "gel-keycap-chip gel-keycap-yellow"}, {"open": "__L_", "close": "__", "className": "gel-keycap-chip gel-keycap-lime"}, {"open": "__G_", "close": "__", "className": "gel-keycap-chip gel-keycap-green"}, {"open": "__TU_", "close": "__", "className": "gel-keycap-chip gel-keycap-turquoise"}, {"open": "__T_", "close": "__", "className": "gel-keycap-chip gel-keycap-teal"}, {"open": "__C_", "close": "__", "className": "gel-keycap-chip gel-keycap-cyan"}, {"open": "__B_", "close": "__", "className": "gel-keycap-chip gel-keycap-blue"}, {"open": "__PR_", "close": "__", "className": "gel-keycap-chip gel-keycap-purple"}, {"open": "__PK_", "close": "__", "className": "gel-keycap-chip gel-keycap-pink"}, {"open": "__W_", "close": "__", "className": "gel-keycap-chip gel-keycap-white"}, {"open": "__FG_", "close": "__", "className": "gel-keycap-chip gel-keycap-fog"}, {"open": "__SL_", "close": "__", "className": "gel-keycap-chip gel-keycap-slate"}, {"open": "__BK_", "close": "__", "className": "gel-keycap-chip gel-keycap-black"}, {"open": "#%R%", "close": "%", "className": "gel-flag-chip gel-flag-red"}, {"open": "#%O%", "close": "%", "className": "gel-flag-chip gel-flag-orange"}, {"open": "#%GL%", "close": "%", "className": "gel-flag-chip gel-flag-gold"}, {"open": "#%Y%", "close": "%", "className": "gel-flag-chip gel-flag-yellow"}, {"open": "#%L%", "close": "%", "className": "gel-flag-chip gel-flag-lime"}, {"open": "#%G%", "close": "%", "className": "gel-flag-chip gel-flag-green"}, {"open": "#%TU%", "close": "%", "className": "gel-flag-chip gel-flag-turquoise"}, {"open": "#%T%", "close": "%", "className": "gel-flag-chip gel-flag-teal"}, {"open": "#%C%", "close": "%", "className": "gel-flag-chip gel-flag-cyan"}, {"open": "#%B%", "close": "%", "className": "gel-flag-chip gel-flag-blue"}, {"open": "#%PR%", "close": "%", "className": "gel-flag-chip gel-flag-purple"}, {"open": "#%PK%", "close": "%", "className": "gel-flag-chip gel-flag-pink"}, {"open": "#%W%", "close": "%", "className": "gel-flag-chip gel-flag-white"}, {"open": "#%FG%", "close": "%", "className": "gel-flag-chip gel-flag-fog"}, {"open": "#%SL%", "close": "%", "className": "gel-flag-chip gel-flag-slate"}, {"open": "#%BK%", "close": "%", "className": "gel-flag-chip gel-flag-black"}, {"open": "%C%", "close": "%", "className": "gel-pill-chip gel-pill-cyan"}, {"open": "%O%", "close": "%", "className": "gel-pill-chip gel-pill-orange"}, {"open": "%G%", "close": "%", "className": "gel-pill-chip gel-pill-green"}, {"open": "%R%", "close": "%", "className": "gel-pill-chip gel-pill-red"}, {"open": "%PR%", "close": "%", "className": "gel-pill-chip gel-pill-purple"}, {"open": "%PK%", "close": "%", "className": "gel-pill-chip gel-pill-pink"}, {"open": "%Y%", "close": "%", "className": "gel-pill-chip gel-pill-yellow"}, {"open": "%B%", "close": "%", "className": "gel-pill-chip gel-pill-blue"}, {"open": "%L%", "close": "%", "className": "gel-pill-chip gel-pill-lime"}, {"open": "%T%", "close": "%", "className": "gel-pill-chip gel-pill-teal"}, {"open": "%GL%", "close": "%", "className": "gel-pill-chip gel-pill-gold"}, {"open": "%SL%", "close": "%", "className": "gel-pill-chip gel-pill-slate"}, {"open": "%W%", "close": "%", "className": "gel-pill-chip gel-pill-white"}, {"open": "%BK%", "close": "%", "className": "gel-pill-chip gel-pill-black"}, {"open": "%FG%", "close": "%", "className": "gel-pill-chip gel-pill-fog"}, {"open": "%TU%", "close": "%", "className": "gel-pill-chip gel-pill-turquoise"}, {"open": "~WD~", "close": "~WD~", "className": "gel-chip-waterdrop"}, {"open": "~SF~", "close": "~SF~", "className": "gel-chip-solarflare"}, {"open": "~AW~", "close": "~AW~", "className": "gel-chip-aurorawave"}, {"open": "~FN~", "close": "~FN~", "className": "applet-foldout-tab", "isFoldout": True}, {"open": "~TS~", "close": "~TS~", "className": "applet-aqua-switch", "isToggle": True}, {"open": "~SM~", "close": "~SM~", "className": "applet-glass-stamp"}, {"open": "~TB~", "close": "~TB~", "className": "applet-state-button state-green", "isStateToggle": True}, {"open": "~VD~", "close": "~VD~", "className": "applet-volume-dial", "isVolumeDial": True}, {"open": "~BC~", "close": "~BC~", "className": "applet-battery-cell", "isBatteryCell": True}, {"open": "~CD~", "close": "~CD~", "className": "applet-calendar-desk", "isCalendarDesk": True}, {"open": "~SR~", "close": "~SR~", "className": "applet-star-rating", "isStarRating": True}, {"open": "~CC~", "close": "~CC~", "className": "applet-counter-badge", "isCounterBadge": True}, {"open": "~LK~", "close": "~LK~", "className": "applet-security-latch", "isSecurityLatch": True}, {"open": "~PR~", "close": "~PR~", "className": "applet-playback-ribbon", "isPlaybackRibbon": True}, {"open": "~CR~", "close": "~CR~", "className": "applet-cpu-gauge", "isCpuGauge": True}, {"open": "~SI~", "close": "~SI~", "className": "applet-stepper-mesh", "isStepperMesh": True}, {"open": "~MP~", "close": "~MP~", "className": "effect-mercury-pearl"}, {"open": "~PG~", "close": "~PG~", "className": "effect-prism-refract"}, {"open": "~CB~", "close": "~CB~", "className": "effect-screen-cavity"}, {"open": "~SR~", "close": "~SR~", "className": "effect-sunlight-ray"}, {"open": "~OA~", "close": "~OA~", "className": "effect-abyssal-plate"}, {"open": "~MM~", "close": "~MM~", "className": "effect-metallic-mesh"}, {"open": "~FE~", "close": "~FE~", "className": "effect-fluid-expand"}, {"open": "~MR~", "close": "~MR~", "className": "effect-metric-cavity"}, {"open": "~PO~", "close": "~PO~", "className": "effect-pearl-orb"}, {"open": "~LF~", "close": "~LF~", "className": "effect-lens-flare"}, {"open": "~DS~", "close": "~DS~", "className": "effect-drop-shadow-window"}, {"open": "~GL~", "close": "~GL~", "className": "effect-glow-tube"}, {"open": "~HB~", "close": "~HB~", "className": "effect-hardware-bevel"}, {"open": "~IS~", "close": "~IS~", "className": "effect-screen-segment"}, {"open": "~GC~", "close": "~GC~", "className": "effect-gel-capsule"}, {"open": "~KO~", "close": "~KO~", "className": "effect-fluid-orbit"}, {"open": "~XG~", "close": "~XG~", "className": "effect-xray-glass"}, {"open": "~ORB~", "close": "~ORB~", "className": "applet-hydro-orb orb-blue", "isHydroOrb": True}, {"open": "~WL~", "close": "~WL~", "className": "effect-waveform-line"}, {"open": "~PM~", "close": "~PM~", "className": "effect-plasma-gel"}, {"open": "~SLS~", "close": "~SLS~", "className": "applet-lock-slider", "isLockSlider": True}, {"open": "~VM~", "close": "~VM~", "className": "applet-gadget-clock", "isGadclock": True}, {"open": "~WB~", "close": "~WB~", "className": "effect-water-bubble"}, {"open": "~GLO~", "close": "~GLO~", "className": "effect-glow-tracer"}, {"open": "~MT~", "close": "~MT~", "className": "applet-metal-trigger", "isMetalTrigger": True}, {"open": "~IC~", "close": "~IC~", "className": "applet-inset-check", "isInsetCheck": True}, {"open": "~ST~", "close": "~ST~", "className": "effect-shimmer-title"}, {"open": "~WD-Y~", "close": "~", "className": "droplet-amber"}, {"open": "~WD-R~", "close": "~", "className": "droplet-crimson"}, {"open": "~WD-PK~", "close": "~", "className": "droplet-fuchsia"}, {"open": "~WD-PR~", "close": "~", "className": "droplet-amethyst"}, {"open": "~WD-O~", "close": "~", "className": "droplet-tangerine"}, {"open": "~WD-SL~", "close": "~", "className": "droplet-slate"}, {"open": "~FUNC~", "close": "~FUNC~", "className": "dev-chip-function"}, {"open": "~VAR~", "close": "~VAR~", "className": "dev-chip-variable"}, {"open": "~HEX~", "close": "~HEX~", "className": "dev-chip-hex", "isHexSwatch": True}, {"open": "~STR~", "close": "~STR~", "className": "dev-chip-string"}, {"open": "~RS~", "close": "~RS~", "className": "av-chip-radar-sweep"}, {"open": "~HD~", "close": "~HD~", "className": "av-chip-heading"}, {"open": "~AL~", "close": "~AL~", "className": "av-chip-altimeter"}, {"open": "~SG~", "close": "~SG~", "className": "av-chip-signal", "isSignalNode": True}, {"open": "~PP-C~", "close": "~", "className": "megachip-plasma plasma-cyan"}, {"open": "~PP-O~", "close": "~", "className": "megachip-plasma plasma-orange"}, {"open": "~PP-R~", "close": "~", "className": "megachip-plasma plasma-crimson"}, {"open": "~PP-L~", "close": "~", "className": "megachip-plasma plasma-lime"}, {"open": "~GB-B~", "close": "~", "className": "megachip-glass-bracket bracket-blue"}, {"open": "~GB-PR~", "close": "~", "className": "megachip-glass-bracket bracket-amethyst"}, {"open": "~GB-PK~", "close": "~", "className": "megachip-glass-bracket bracket-fuchsia"}, {"open": "~GB-Y~", "close": "~", "className": "megachip-glass-bracket bracket-amber"}, {"open": "~CN-SL~", "close": "~", "className": "megachip-circuit-node circuit-slate", "isCircuitNode": True}, {"open": "~CN-T~", "close": "~", "className": "megachip-circuit-node circuit-teal", "isCircuitNode": True}, {"open": "~CN-GL~", "close": "~", "className": "megachip-circuit-node circuit-gold", "isCircuitNode": True}, {"open": "~CN-R~", "close": "~", "className": "megachip-circuit-node circuit-ruby", "isCircuitNode": True}, {"open": "~DR~", "close": "~DR~", "className": "jr-chip-date-plate"}, {"open": "~MD~", "close": "~MD~", "className": "jr-chip-mood"}, {"open": "~VO~", "close": "~VO~", "className": "jr-chip-voice-tag", "isVoiceTag": True}, {"open": "~WX~", "close": "~WX~", "className": "jr-chip-weather"}, {"open": "~WS~", "close": "~WS~", "className": "jr-chip-wax-stamp", "isWaxStamp": True}, {"open": "~B-B~", "close": "~", "className": "aero-glass-badge-chip badge-frame-sky"}, {"open": "~B-G~", "close": "~", "className": "aero-glass-badge-chip badge-frame-emerald"}, {"open": "~B-O~", "close": "~", "className": "aero-glass-badge-chip badge-frame-orange"}, {"open": "~B-R~", "close": "~", "className": "aero-glass-badge-chip badge-frame-crimson"}, {"open": "~B-PR~", "close": "~", "className": "aero-glass-badge-chip badge-frame-amethyst"}, {"open": "~B-Y~", "close": "~", "className": "aero-glass-badge-chip badge-frame-gold"}, {"open": "~TL~", "close": "~TL~", "className": "effect-tinted-lens"}, {"open": "~NO~", "close": "~NO~", "className": "applet-neon-node node-cyan", "isNeonNode": True}, {"open": "~SL~", "close": "~SL~", "className": "effect-audio-stream-loop"}, {"open": "~BG~", "close": "~BG~", "className": "effect-biogel-capsule"}, {"open": "~LS~", "close": "~LS~", "className": "applet-latch-toggle", "isLatchToggle": True}, {"open": "~TIM~", "close": "~TIM~", "className": "applet-gadget-system-clock", "isSystemGadclock": True}, {"open": "~FT~", "close": "~FT~", "className": "jr-folder-tab"}, {"open": "~PT~", "close": "~PT~", "className": "jr-progress-capsule", "isProgCapsule": True}, {"open": "~MC~", "close": "~MC~", "className": "jr-digital-counter"}, {"open": "~RD~", "close": "~RD~", "className": "jr-dot-matrix", "isDotMatrix": True}, {"open": "~LL~", "close": "~ST~", "className": "jr-latch-lock", "isLatchLock": True}, {"open": "~WR~", "close": "~WR~", "className": "effect-neon-ribbon"}, {"open": "~DH-B~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-sky", "isMultiDuplex": True}, {"open": "~DH-G~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-emerald", "isMultiDuplex": True}, {"open": "~DH-O~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-orange", "isMultiDuplex": True}, {"open": "~DH-PR~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-amethyst", "isMultiDuplex": True}, {"open": "~SH-B~", "close": "~", "className": "gel-chip-swayed swayed-sky"}, {"open": "~SH-G~", "close": "~", "className": "gel-chip-swayed swayed-emerald"}, {"open": "~SH-O~", "close": "~", "className": "gel-chip-swayed swayed-orange"}, {"open": "~SH-PR~", "close": "~", "className": "gel-chip-swayed swayed-amethyst"}, {"open": "~PH-B~", "close": "~", "className": "gel-chip-pill-variant pill-sky"}, {"open": "~PH-G~", "close": "~", "className": "gel-chip-pill-variant pill-emerald"}, {"open": "~PH-O~", "close": "~", "className": "gel-chip-pill-variant pill-orange"}, {"open": "~PH-PR~", "close": "~", "className": "gel-chip-pill-variant pill-amethyst"}, {"open": "~PC-Y~", "close": "~", "className": "gel-chip-pastel pastel-yellow"}, {"open": "~PC-B~", "close": "~", "className": "gel-chip-pastel pastel-blue"}, {"open": "~PC-G~", "close": "~", "className": "gel-chip-pastel pastel-green"}, {"open": "~PC-PK~", "close": "~", "className": "gel-chip-pastel pastel-pink"}, {"open": "~PC-PR~", "close": "~", "className": "gel-chip-pastel pastel-purple"}, {"open": "~PC-O~", "close": "~", "className": "gel-chip-pastel pastel-orange"}, {"open": "~DR-O~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-tangerine"}, {"open": "~DR-Y~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-citrus"}, {"open": "~DR-G~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-emerald"}, {"open": "~DR-B~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-sapphire"}, {"open": "~DR-PR~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-amethyst"}, {"open": "~DR-PK~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-fuchsia"}, {"open": "~DR-R~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-crimson"}, {"open": "~DR-SL~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-slate"}, {"open": "~H1~", "close": "~H1~", "className": "header-1"}, {"open": "~H2~", "close": "~H2~", "className": "header-2"}, {"open": "~H3~", "close": "~H3~", "className": "header-3"}, {"open": "~BQ~", "close": "~BQ~", "className": "blockquote-list"}, {"open": "~BUL~", "close": "~BUL~", "className": "bulleted-list"}, {"open": "~MH~", "close": "~MH~", "className": "mega-header"}]
+        def flat_map([k, c]):
+            def map_2([name, cls]):
+                return {"open": "#" + k + "." + name + "(", "close": ")", "tagName": "mark", "className": "an-hl an-hl-" + c + cls}
+            return [{"open": "#" + k + "#", "close": "##", "tagName": "mark", "className": "an-hl an-hl-" + c}, {"open": "#" + k + "#", "close": "#_", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-ul"}, {"open": "#" + k + "#", "close": "#~", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-st"}, {"open": "#" + k + "#", "close": "#=", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-bx"}, {"open": "#" + k + "#", "close": "#]", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-cb"}, {"open": "#" + k + "#", "close": "#[", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-br"}, {"open": "#" + k + "#", "close": "#>", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-gu"}, {"open": "#" + k + "#", "close": "#[[", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-db"}, {"open": "#" + k + "#", "close": "#-", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-sl"}, {"open": "#" + k + "(", "close": ")", "tagName": "mark", "className": "an-hl an-hl-" + c + " an-s-ink"}, *[["marker", " an-s-mk"], ["glow", " an-s-gl"], ["lasso", " an-s-ls"], ["halo", " an-s-ha"], ["spotlight", " an-s-gf"], ["accent", " an-s-ga"], ["bubble", " an-s-gb"], ["dusk", " an-s-dk"], ["prism", " an-s-pr"], ["complement", " an-s-cm"], ["ticket", " an-s-tk"], ["neon", " an-s-nn"], ["stamp", " an-s-sm"], ["washi", " an-s-tp"], ["checker", " an-s-ck"], ["halftone", " an-s-ht"], ["aurora", " an-s-au"], ["mild", " an-s-ml"], ["wrap", " an-s-gw"], ["belt", " an-s-bt"], ["bucket", " an-s-bk"], ["torpedo", " an-s-tr"], ["bottle", " an-s-bo"], ["packet", " an-s-pk"], ["capsule", " an-s-cs"], ["frost", " an-s-fr"], ["pixel", " an-s-px"], ["flag", " an-s-fl"], ["gem", " an-s-gm"], ["half", " an-s-hf"], ["sweep", " an-s-sw"], ["pop", " an-s-po"], ["tick", " an-s-tc"], ["hatch", " an-s-hc"], ["grid", " an-s-gr"], ["dashbox", " an-s-dx"], ["stitch", " an-s-sh"], ["squiggle", " an-s-sq"], ["double", " an-s-dl"], ["spot", " an-s-sp"], ["leaf", " an-s-lf"], ["underbar", " an-s-ub"], ["overbar", " an-s-ob"], ["zigzag", " an-s-zz"], ["dotted", " an-s-dt"], ["sunken", " an-s-sk"], ["glass", " an-s-gs"], ["pinstripe", " an-s-pn"], ["band", " an-s-bn"], ["misprint", " an-s-mp"], ["ring", " an-s-rg"], ["dashline", " an-s-dn"], ["weave", " an-s-wv"], ["todo", " an-s-td"], ["question", " an-s-qn"], ["idea", " an-s-id"], ["warning", " an-s-wn"], ["source", " an-s-sn"], ["done", " an-s-dd"], ["important", " an-s-ip"], ["note", " an-s-nt"], ["grain", " an-s-gn"], ["linen", " an-s-ln"], ["crosshatch", " an-s-xh"], ["fade", " an-s-fd"], ["speckle", " an-s-sx"], ["corrugated", " an-s-cg"], ["terrazzo", " an-s-tz"], ["pastel", " an-s-pt"], ["electric", " an-s-el"], ["hipen", " an-s-hp"], ["vintage", " an-s-vt"], ["midnight", " an-s-mn"], ["circle", " an-s-ci"], ["scribble", " an-s-sb"], ["doubleunder", " an-s-du"], ["bracketspan", " an-s-bs"], ["pill", " an-s-pl"], ["slant", " an-s-sv"], ["chisel", " an-s-ch"], ["fatmarker", " an-s-fm"], ["drybrush", " an-s-dr"], ["crayon", " an-s-cr"], ["watercolor", " an-s-wc"], ["pencil", " an-s-pc"], ["chalk", " an-s-cl"], ["felt", " an-s-ft"], ["lacquer", " an-s-lq"], ["papercut", " an-s-pp"]].map(map_2)]
+        definitions = [*[["R", "red"], ["O", "orange"], ["GL", "gold"], ["Y", "yellow"], ["L", "lime"], ["G", "green"], ["TU", "turquoise"], ["T", "teal"], ["C", "cyan"], ["B", "blue"], ["PR", "purple"], ["PK", "pink"], ["SL", "slate"]].flatMap(flat_map), {"open": "=Y=", "close": "=Y=", "className": "gel-orb gel-y"}, {"open": "=R=", "close": "=R=", "className": "gel-orb gel-r"}, {"open": "=G=", "close": "=G=", "className": "gel-orb gel-g"}, {"open": "=C=", "close": "=C=", "className": "gel-orb gel-c"}, {"open": "=B=", "close": "=B=", "className": "gel-orb gel-b"}, {"open": "=V=", "close": "=V=", "className": "gel-orb gel-v"}, {"open": "=P=", "close": "=P=", "className": "gel-orb gel-p"}, {"open": "=O=", "close": "=O=", "className": "gel-orb gel-o"}, {"open": "=MG=", "close": "=MG=", "className": "gel-orb gel-mg"}, {"open": "=LM=", "close": "=LM=", "className": "gel-orb gel-lm"}, {"open": "=AQ=", "close": "=AQ=", "className": "gel-orb gel-aq"}, {"open": "=SL=", "close": "=SL=", "className": "gel-orb gel-sl"}, {"open": ";RU;", "close": ";RU;", "className": "gel-stone gel-st-ru"}, {"open": ";CN;", "close": ";CN;", "className": "gel-stone gel-st-cn"}, {"open": ";AM;", "close": ";AM;", "className": "gel-stone gel-st-am"}, {"open": ";CT;", "close": ";CT;", "className": "gel-stone gel-st-ct"}, {"open": ";PD;", "close": ";PD;", "className": "gel-stone gel-st-pd"}, {"open": ";EM;", "close": ";EM;", "className": "gel-stone gel-st-em"}, {"open": ";JD;", "close": ";JD;", "className": "gel-stone gel-st-jd"}, {"open": ";TQ;", "close": ";TQ;", "className": "gel-stone gel-st-tq"}, {"open": ";TZ;", "close": ";TZ;", "className": "gel-stone gel-st-tz"}, {"open": ";SP;", "close": ";SP;", "className": "gel-stone gel-st-sp"}, {"open": ";LP;", "close": ";LP;", "className": "gel-stone gel-st-lp"}, {"open": ";AT;", "close": ";AT;", "className": "gel-stone gel-st-at"}, {"open": ";RQ;", "close": ";RQ;", "className": "gel-stone gel-st-rq"}, {"open": ";OX;", "close": ";OX;", "className": "gel-stone gel-st-ox"}, {"open": "&&", "close": "&&", "className": "spark-text"}, {"open": "~G~", "close": "~G~", "className": "gel-green-flash"}, {"open": "~U~", "close": "~U~", "className": "liquid-underline"}, {"open": "~B~", "close": "~B~", "className": "glossy-border-badge"}, {"open": "~S~", "close": "~S~", "className": "cyber-glow-spark"}, {"open": "~L~", "close": "~L~", "className": "liquid-text-glow"}, {"open": "~M~", "close": "~M~", "className": "reflected-text-block", "isMirror": True}, {"open": "~E~", "close": "~E~", "className": "embossed-glass-text"}, {"open": "~W~", "close": "~W~", "className": "kinetic-wave-text", "isWave": True}, {"open": "`", "close": "`", "tagName": "code"}, {"open": "**", "close": "**", "tagName": "strong"}, {"open": "*", "close": "*", "tagName": "em", "isItalic": True}, {"open": "!#R#", "close": "#", "className": "aero-tag-chip tag-chip-r"}, {"open": "!#O#", "close": "#", "className": "aero-tag-chip tag-chip-o"}, {"open": "!#GL#", "close": "#", "className": "aero-tag-chip tag-chip-gl"}, {"open": "!#Y#", "close": "#", "className": "aero-tag-chip tag-chip-y"}, {"open": "!#L#", "close": "#", "className": "aero-tag-chip tag-chip-l"}, {"open": "!#G#", "close": "#", "className": "aero-tag-chip tag-chip-g"}, {"open": "!#TU#", "close": "#", "className": "aero-tag-chip tag-chip-tu"}, {"open": "!#T#", "close": "#", "className": "aero-tag-chip tag-chip-t"}, {"open": "!#C#", "close": "#", "className": "aero-tag-chip tag-chip-c"}, {"open": "!#B#", "close": "#", "className": "aero-tag-chip tag-chip-b"}, {"open": "!#PR#", "close": "#", "className": "aero-tag-chip tag-chip-pr"}, {"open": "!#PK#", "close": "#", "className": "aero-tag-chip tag-chip-pk"}, {"open": "!#W#", "close": "#", "className": "aero-tag-chip tag-chip-w"}, {"open": "!#FG#", "close": "#", "className": "aero-tag-chip tag-chip-fg"}, {"open": "!#SL#", "close": "#", "className": "aero-tag-chip tag-chip-sl"}, {"open": "!#BK#", "close": "#", "className": "aero-tag-chip tag-chip-bk"}, {"open": "!#A#", "close": "#", "className": "aero-tag-chip tag-chip-a"}, {"open": "#C#", "close": "#", "className": "gel-bubble-chip gel-chip-cyan"}, {"open": "#O#", "close": "#", "className": "gel-bubble-chip gel-chip-orange"}, {"open": "#G#", "close": "#", "className": "gel-bubble-chip gel-chip-green"}, {"open": "#R#", "close": "#", "className": "gel-bubble-chip gel-chip-red"}, {"open": "#PR#", "close": "#", "className": "gel-bubble-chip gel-chip-purple"}, {"open": "#PK#", "close": "#", "className": "gel-bubble-chip gel-chip-pink"}, {"open": "#Y#", "close": "#", "className": "gel-bubble-chip gel-chip-yellow"}, {"open": "#B#", "close": "#", "className": "gel-bubble-chip gel-chip-blue"}, {"open": "#L#", "close": "#", "className": "gel-bubble-chip gel-chip-lime"}, {"open": "#T#", "close": "#", "className": "gel-bubble-chip gel-chip-teal"}, {"open": "#GL#", "close": "#", "className": "gel-bubble-chip gel-chip-gold"}, {"open": "#SL#", "close": "#", "className": "gel-bubble-chip gel-chip-slate"}, {"open": "#W#", "close": "#", "className": "gel-bubble-chip gel-chip-white"}, {"open": "#BK#", "close": "#", "className": "gel-bubble-chip gel-chip-black"}, {"open": "#FG#", "close": "#", "className": "gel-bubble-chip gel-chip-fog"}, {"open": "#TU#", "close": "#", "className": "gel-bubble-chip gel-chip-turquoise"}, {"open": "#^R^", "close": "^", "className": "gel-tab-chip gel-tab-red"}, {"open": "#^O^", "close": "^", "className": "gel-tab-chip gel-tab-orange"}, {"open": "#^GL^", "close": "^", "className": "gel-tab-chip gel-tab-gold"}, {"open": "#^Y^", "close": "^", "className": "gel-tab-chip gel-tab-yellow"}, {"open": "#^L^", "close": "^", "className": "gel-tab-chip gel-tab-lime"}, {"open": "#^G^", "close": "^", "className": "gel-tab-chip gel-tab-green"}, {"open": "#^TU^", "close": "^", "className": "gel-tab-chip gel-tab-turquoise"}, {"open": "#^T^", "close": "^", "className": "gel-tab-chip gel-tab-teal"}, {"open": "#^C^", "close": "^", "className": "gel-tab-chip gel-tab-cyan"}, {"open": "#^B^", "close": "^", "className": "gel-tab-chip gel-tab-blue"}, {"open": "#^PR^", "close": "^", "className": "gel-tab-chip gel-tab-purple"}, {"open": "#^PK^", "close": "^", "className": "gel-tab-chip gel-tab-pink"}, {"open": "#^W^", "close": "^", "className": "gel-tab-chip gel-tab-white"}, {"open": "#^FG^", "close": "^", "className": "gel-tab-chip gel-tab-fog"}, {"open": "#^SL^", "close": "^", "className": "gel-tab-chip gel-tab-slate"}, {"open": "#^BK^", "close": "^", "className": "gel-tab-chip gel-tab-black"}, {"open": "#+R+", "close": "+", "className": "gel-drop-chip gel-drop-red"}, {"open": "#+O+", "close": "+", "className": "gel-drop-chip gel-drop-orange"}, {"open": "#+GL+", "close": "+", "className": "gel-drop-chip gel-drop-gold"}, {"open": "#+Y+", "close": "+", "className": "gel-drop-chip gel-drop-yellow"}, {"open": "#+L+", "close": "+", "className": "gel-drop-chip gel-drop-lime"}, {"open": "#+G+", "close": "+", "className": "gel-drop-chip gel-drop-green"}, {"open": "#+TU+", "close": "+", "className": "gel-drop-chip gel-drop-turquoise"}, {"open": "#+T+", "close": "+", "className": "gel-drop-chip gel-drop-teal"}, {"open": "#+C+", "close": "+", "className": "gel-drop-chip gel-drop-cyan"}, {"open": "#+B+", "close": "+", "className": "gel-drop-chip gel-drop-blue"}, {"open": "#+PR+", "close": "+", "className": "gel-drop-chip gel-drop-purple"}, {"open": "#+PK+", "close": "+", "className": "gel-drop-chip gel-drop-pink"}, {"open": "#+W+", "close": "+", "className": "gel-drop-chip gel-drop-white"}, {"open": "#+FG+", "close": "+", "className": "gel-drop-chip gel-drop-fog"}, {"open": "#+SL+", "close": "+", "className": "gel-drop-chip gel-drop-slate"}, {"open": "#+BK+", "close": "+", "className": "gel-drop-chip gel-drop-black"}, {"open": "#:R:", "close": ":", "className": "gel-split-chip gel-split-red"}, {"open": "#:O:", "close": ":", "className": "gel-split-chip gel-split-orange"}, {"open": "#:GL:", "close": ":", "className": "gel-split-chip gel-split-gold"}, {"open": "#:Y:", "close": ":", "className": "gel-split-chip gel-split-yellow"}, {"open": "#:L:", "close": ":", "className": "gel-split-chip gel-split-lime"}, {"open": "#:G:", "close": ":", "className": "gel-split-chip gel-split-green"}, {"open": "#:TU:", "close": ":", "className": "gel-split-chip gel-split-turquoise"}, {"open": "#:T:", "close": ":", "className": "gel-split-chip gel-split-teal"}, {"open": "#:C:", "close": ":", "className": "gel-split-chip gel-split-cyan"}, {"open": "#:B:", "close": ":", "className": "gel-split-chip gel-split-blue"}, {"open": "#:PR:", "close": ":", "className": "gel-split-chip gel-split-purple"}, {"open": "#:PK:", "close": ":", "className": "gel-split-chip gel-split-pink"}, {"open": "#:W:", "close": ":", "className": "gel-split-chip gel-split-white"}, {"open": "#:FG:", "close": ":", "className": "gel-split-chip gel-split-fog"}, {"open": "#:SL:", "close": ":", "className": "gel-split-chip gel-split-slate"}, {"open": "#:BK:", "close": ":", "className": "gel-split-chip gel-split-black"}, {"open": "#;R;", "close": ";", "className": "gel-lens-chip gel-lens-red"}, {"open": "#;O;", "close": ";", "className": "gel-lens-chip gel-lens-orange"}, {"open": "#;GL;", "close": ";", "className": "gel-lens-chip gel-lens-gold"}, {"open": "#;Y;", "close": ";", "className": "gel-lens-chip gel-lens-yellow"}, {"open": "#;L;", "close": ";", "className": "gel-lens-chip gel-lens-lime"}, {"open": "#;G;", "close": ";", "className": "gel-lens-chip gel-lens-green"}, {"open": "#;TU;", "close": ";", "className": "gel-lens-chip gel-lens-turquoise"}, {"open": "#;T;", "close": ";", "className": "gel-lens-chip gel-lens-teal"}, {"open": "#;C;", "close": ";", "className": "gel-lens-chip gel-lens-cyan"}, {"open": "#;B;", "close": ";", "className": "gel-lens-chip gel-lens-blue"}, {"open": "#;PR;", "close": ";", "className": "gel-lens-chip gel-lens-purple"}, {"open": "#;PK;", "close": ";", "className": "gel-lens-chip gel-lens-pink"}, {"open": "#;W;", "close": ";", "className": "gel-lens-chip gel-lens-white"}, {"open": "#;FG;", "close": ";", "className": "gel-lens-chip gel-lens-fog"}, {"open": "#;SL;", "close": ";", "className": "gel-lens-chip gel-lens-slate"}, {"open": "#;BK;", "close": ";", "className": "gel-lens-chip gel-lens-black"}, {"open": "%10%R%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-red"}, {"open": "%10%O%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-orange"}, {"open": "%10%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-gold"}, {"open": "%10%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-yellow"}, {"open": "%10%L%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-lime"}, {"open": "%10%G%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-green"}, {"open": "%10%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-turquoise"}, {"open": "%10%T%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-teal"}, {"open": "%10%C%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-cyan"}, {"open": "%10%B%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-blue"}, {"open": "%10%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-purple"}, {"open": "%10%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-pink"}, {"open": "%10%W%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-white"}, {"open": "%10%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-fog"}, {"open": "%10%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-slate"}, {"open": "%10%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-10 gel-sx-black"}, {"open": "%9%R%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-red"}, {"open": "%9%O%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-orange"}, {"open": "%9%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-gold"}, {"open": "%9%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-yellow"}, {"open": "%9%L%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-lime"}, {"open": "%9%G%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-green"}, {"open": "%9%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-turquoise"}, {"open": "%9%T%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-teal"}, {"open": "%9%C%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-cyan"}, {"open": "%9%B%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-blue"}, {"open": "%9%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-purple"}, {"open": "%9%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-pink"}, {"open": "%9%W%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-white"}, {"open": "%9%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-fog"}, {"open": "%9%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-slate"}, {"open": "%9%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-9 gel-sx-black"}, {"open": "%8%R%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-red"}, {"open": "%8%O%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-orange"}, {"open": "%8%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-gold"}, {"open": "%8%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-yellow"}, {"open": "%8%L%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-lime"}, {"open": "%8%G%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-green"}, {"open": "%8%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-turquoise"}, {"open": "%8%T%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-teal"}, {"open": "%8%C%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-cyan"}, {"open": "%8%B%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-blue"}, {"open": "%8%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-purple"}, {"open": "%8%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-pink"}, {"open": "%8%W%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-white"}, {"open": "%8%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-fog"}, {"open": "%8%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-slate"}, {"open": "%8%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-8 gel-sx-black"}, {"open": "%7%R%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-red"}, {"open": "%7%O%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-orange"}, {"open": "%7%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-gold"}, {"open": "%7%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-yellow"}, {"open": "%7%L%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-lime"}, {"open": "%7%G%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-green"}, {"open": "%7%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-turquoise"}, {"open": "%7%T%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-teal"}, {"open": "%7%C%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-cyan"}, {"open": "%7%B%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-blue"}, {"open": "%7%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-purple"}, {"open": "%7%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-pink"}, {"open": "%7%W%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-white"}, {"open": "%7%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-fog"}, {"open": "%7%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-slate"}, {"open": "%7%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-7 gel-sx-black"}, {"open": "%6%R%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-red"}, {"open": "%6%O%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-orange"}, {"open": "%6%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-gold"}, {"open": "%6%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-yellow"}, {"open": "%6%L%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-lime"}, {"open": "%6%G%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-green"}, {"open": "%6%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-turquoise"}, {"open": "%6%T%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-teal"}, {"open": "%6%C%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-cyan"}, {"open": "%6%B%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-blue"}, {"open": "%6%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-purple"}, {"open": "%6%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-pink"}, {"open": "%6%W%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-white"}, {"open": "%6%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-fog"}, {"open": "%6%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-slate"}, {"open": "%6%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-6 gel-sx-black"}, {"open": "%5%R%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-red"}, {"open": "%5%O%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-orange"}, {"open": "%5%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-gold"}, {"open": "%5%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-yellow"}, {"open": "%5%L%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-lime"}, {"open": "%5%G%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-green"}, {"open": "%5%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-turquoise"}, {"open": "%5%T%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-teal"}, {"open": "%5%C%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-cyan"}, {"open": "%5%B%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-blue"}, {"open": "%5%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-purple"}, {"open": "%5%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-pink"}, {"open": "%5%W%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-white"}, {"open": "%5%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-fog"}, {"open": "%5%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-slate"}, {"open": "%5%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-5 gel-sx-black"}, {"open": "%4%R%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-red"}, {"open": "%4%O%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-orange"}, {"open": "%4%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-gold"}, {"open": "%4%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-yellow"}, {"open": "%4%L%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-lime"}, {"open": "%4%G%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-green"}, {"open": "%4%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-turquoise"}, {"open": "%4%T%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-teal"}, {"open": "%4%C%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-cyan"}, {"open": "%4%B%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-blue"}, {"open": "%4%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-purple"}, {"open": "%4%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-pink"}, {"open": "%4%W%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-white"}, {"open": "%4%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-fog"}, {"open": "%4%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-slate"}, {"open": "%4%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-4 gel-sx-black"}, {"open": "%3%R%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-red"}, {"open": "%3%O%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-orange"}, {"open": "%3%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-gold"}, {"open": "%3%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-yellow"}, {"open": "%3%L%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-lime"}, {"open": "%3%G%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-green"}, {"open": "%3%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-turquoise"}, {"open": "%3%T%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-teal"}, {"open": "%3%C%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-cyan"}, {"open": "%3%B%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-blue"}, {"open": "%3%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-purple"}, {"open": "%3%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-pink"}, {"open": "%3%W%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-white"}, {"open": "%3%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-fog"}, {"open": "%3%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-slate"}, {"open": "%3%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-3 gel-sx-black"}, {"open": "%2%R%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-red"}, {"open": "%2%O%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-orange"}, {"open": "%2%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-gold"}, {"open": "%2%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-yellow"}, {"open": "%2%L%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-lime"}, {"open": "%2%G%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-green"}, {"open": "%2%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-turquoise"}, {"open": "%2%T%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-teal"}, {"open": "%2%C%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-cyan"}, {"open": "%2%B%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-blue"}, {"open": "%2%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-purple"}, {"open": "%2%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-pink"}, {"open": "%2%W%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-white"}, {"open": "%2%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-fog"}, {"open": "%2%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-slate"}, {"open": "%2%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-2 gel-sx-black"}, {"open": "%1%R%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-red"}, {"open": "%1%O%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-orange"}, {"open": "%1%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-gold"}, {"open": "%1%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-yellow"}, {"open": "%1%L%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-lime"}, {"open": "%1%G%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-green"}, {"open": "%1%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-turquoise"}, {"open": "%1%T%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-teal"}, {"open": "%1%C%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-cyan"}, {"open": "%1%B%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-blue"}, {"open": "%1%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-purple"}, {"open": "%1%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-pink"}, {"open": "%1%W%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-white"}, {"open": "%1%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-fog"}, {"open": "%1%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-slate"}, {"open": "%1%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-1 gel-sx-black"}, {"open": "%20%R%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-red"}, {"open": "%20%O%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-orange"}, {"open": "%20%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-gold"}, {"open": "%20%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-yellow"}, {"open": "%20%L%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-lime"}, {"open": "%20%G%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-green"}, {"open": "%20%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-turquoise"}, {"open": "%20%T%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-teal"}, {"open": "%20%C%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-cyan"}, {"open": "%20%B%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-blue"}, {"open": "%20%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-purple"}, {"open": "%20%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-pink"}, {"open": "%20%W%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-white"}, {"open": "%20%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-fog"}, {"open": "%20%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-slate"}, {"open": "%20%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-20 gel-sx-black"}, {"open": "%19%R%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-red"}, {"open": "%19%O%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-orange"}, {"open": "%19%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-gold"}, {"open": "%19%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-yellow"}, {"open": "%19%L%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-lime"}, {"open": "%19%G%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-green"}, {"open": "%19%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-turquoise"}, {"open": "%19%T%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-teal"}, {"open": "%19%C%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-cyan"}, {"open": "%19%B%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-blue"}, {"open": "%19%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-purple"}, {"open": "%19%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-pink"}, {"open": "%19%W%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-white"}, {"open": "%19%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-fog"}, {"open": "%19%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-slate"}, {"open": "%19%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-19 gel-sx-black"}, {"open": "%18%R%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-red"}, {"open": "%18%O%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-orange"}, {"open": "%18%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-gold"}, {"open": "%18%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-yellow"}, {"open": "%18%L%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-lime"}, {"open": "%18%G%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-green"}, {"open": "%18%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-turquoise"}, {"open": "%18%T%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-teal"}, {"open": "%18%C%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-cyan"}, {"open": "%18%B%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-blue"}, {"open": "%18%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-purple"}, {"open": "%18%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-pink"}, {"open": "%18%W%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-white"}, {"open": "%18%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-fog"}, {"open": "%18%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-slate"}, {"open": "%18%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-18 gel-sx-black"}, {"open": "%17%R%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-red"}, {"open": "%17%O%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-orange"}, {"open": "%17%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-gold"}, {"open": "%17%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-yellow"}, {"open": "%17%L%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-lime"}, {"open": "%17%G%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-green"}, {"open": "%17%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-turquoise"}, {"open": "%17%T%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-teal"}, {"open": "%17%C%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-cyan"}, {"open": "%17%B%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-blue"}, {"open": "%17%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-purple"}, {"open": "%17%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-pink"}, {"open": "%17%W%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-white"}, {"open": "%17%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-fog"}, {"open": "%17%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-slate"}, {"open": "%17%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-17 gel-sx-black"}, {"open": "%16%R%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-red"}, {"open": "%16%O%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-orange"}, {"open": "%16%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-gold"}, {"open": "%16%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-yellow"}, {"open": "%16%L%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-lime"}, {"open": "%16%G%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-green"}, {"open": "%16%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-turquoise"}, {"open": "%16%T%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-teal"}, {"open": "%16%C%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-cyan"}, {"open": "%16%B%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-blue"}, {"open": "%16%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-purple"}, {"open": "%16%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-pink"}, {"open": "%16%W%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-white"}, {"open": "%16%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-fog"}, {"open": "%16%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-slate"}, {"open": "%16%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-16 gel-sx-black"}, {"open": "%15%R%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-red"}, {"open": "%15%O%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-orange"}, {"open": "%15%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-gold"}, {"open": "%15%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-yellow"}, {"open": "%15%L%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-lime"}, {"open": "%15%G%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-green"}, {"open": "%15%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-turquoise"}, {"open": "%15%T%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-teal"}, {"open": "%15%C%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-cyan"}, {"open": "%15%B%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-blue"}, {"open": "%15%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-purple"}, {"open": "%15%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-pink"}, {"open": "%15%W%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-white"}, {"open": "%15%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-fog"}, {"open": "%15%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-slate"}, {"open": "%15%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-15 gel-sx-black"}, {"open": "%14%R%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-red"}, {"open": "%14%O%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-orange"}, {"open": "%14%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-gold"}, {"open": "%14%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-yellow"}, {"open": "%14%L%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-lime"}, {"open": "%14%G%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-green"}, {"open": "%14%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-turquoise"}, {"open": "%14%T%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-teal"}, {"open": "%14%C%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-cyan"}, {"open": "%14%B%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-blue"}, {"open": "%14%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-purple"}, {"open": "%14%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-pink"}, {"open": "%14%W%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-white"}, {"open": "%14%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-fog"}, {"open": "%14%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-slate"}, {"open": "%14%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-14 gel-sx-black"}, {"open": "%13%R%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-red"}, {"open": "%13%O%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-orange"}, {"open": "%13%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-gold"}, {"open": "%13%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-yellow"}, {"open": "%13%L%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-lime"}, {"open": "%13%G%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-green"}, {"open": "%13%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-turquoise"}, {"open": "%13%T%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-teal"}, {"open": "%13%C%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-cyan"}, {"open": "%13%B%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-blue"}, {"open": "%13%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-purple"}, {"open": "%13%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-pink"}, {"open": "%13%W%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-white"}, {"open": "%13%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-fog"}, {"open": "%13%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-slate"}, {"open": "%13%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-13 gel-sx-black"}, {"open": "%12%R%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-red"}, {"open": "%12%O%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-orange"}, {"open": "%12%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-gold"}, {"open": "%12%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-yellow"}, {"open": "%12%L%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-lime"}, {"open": "%12%G%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-green"}, {"open": "%12%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-turquoise"}, {"open": "%12%T%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-teal"}, {"open": "%12%C%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-cyan"}, {"open": "%12%B%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-blue"}, {"open": "%12%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-purple"}, {"open": "%12%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-pink"}, {"open": "%12%W%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-white"}, {"open": "%12%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-fog"}, {"open": "%12%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-slate"}, {"open": "%12%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-12 gel-sx-black"}, {"open": "%11%R%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-red"}, {"open": "%11%O%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-orange"}, {"open": "%11%GL%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-gold"}, {"open": "%11%Y%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-yellow"}, {"open": "%11%L%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-lime"}, {"open": "%11%G%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-green"}, {"open": "%11%TU%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-turquoise"}, {"open": "%11%T%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-teal"}, {"open": "%11%C%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-cyan"}, {"open": "%11%B%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-blue"}, {"open": "%11%PR%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-purple"}, {"open": "%11%PK%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-pink"}, {"open": "%11%W%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-white"}, {"open": "%11%FG%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-fog"}, {"open": "%11%SL%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-slate"}, {"open": "%11%BK%", "close": "%##", "className": "gel-sx-chip gel-sx-11 gel-sx-black"}, {"open": "++R+", "close": "++", "className": "gel-aero-chip gel-aero-red"}, {"open": "++O+", "close": "++", "className": "gel-aero-chip gel-aero-orange"}, {"open": "++GL+", "close": "++", "className": "gel-aero-chip gel-aero-gold"}, {"open": "++Y+", "close": "++", "className": "gel-aero-chip gel-aero-yellow"}, {"open": "++L+", "close": "++", "className": "gel-aero-chip gel-aero-lime"}, {"open": "++G+", "close": "++", "className": "gel-aero-chip gel-aero-green"}, {"open": "++TU+", "close": "++", "className": "gel-aero-chip gel-aero-turquoise"}, {"open": "++T+", "close": "++", "className": "gel-aero-chip gel-aero-teal"}, {"open": "++C+", "close": "++", "className": "gel-aero-chip gel-aero-cyan"}, {"open": "++B+", "close": "++", "className": "gel-aero-chip gel-aero-blue"}, {"open": "++PR+", "close": "++", "className": "gel-aero-chip gel-aero-purple"}, {"open": "++PK+", "close": "++", "className": "gel-aero-chip gel-aero-pink"}, {"open": "++SL+", "close": "++", "className": "gel-aero-chip gel-aero-slate"}, {"open": "++W+", "close": "++", "className": "gel-aero-chip gel-aero-white"}, {"open": "++FG+", "close": "++", "className": "gel-aero-chip gel-aero-fog"}, {"open": "++BK+", "close": "++", "className": "gel-aero-chip gel-aero-black"}, {"open": "++R:", "close": "++", "className": "gel-aeroring-chip gel-aero-red"}, {"open": "++O:", "close": "++", "className": "gel-aeroring-chip gel-aero-orange"}, {"open": "++GL:", "close": "++", "className": "gel-aeroring-chip gel-aero-gold"}, {"open": "++Y:", "close": "++", "className": "gel-aeroring-chip gel-aero-yellow"}, {"open": "++L:", "close": "++", "className": "gel-aeroring-chip gel-aero-lime"}, {"open": "++G:", "close": "++", "className": "gel-aeroring-chip gel-aero-green"}, {"open": "++TU:", "close": "++", "className": "gel-aeroring-chip gel-aero-turquoise"}, {"open": "++T:", "close": "++", "className": "gel-aeroring-chip gel-aero-teal"}, {"open": "++C:", "close": "++", "className": "gel-aeroring-chip gel-aero-cyan"}, {"open": "++B:", "close": "++", "className": "gel-aeroring-chip gel-aero-blue"}, {"open": "++PR:", "close": "++", "className": "gel-aeroring-chip gel-aero-purple"}, {"open": "++PK:", "close": "++", "className": "gel-aeroring-chip gel-aero-pink"}, {"open": "++SL:", "close": "++", "className": "gel-aeroring-chip gel-aero-slate"}, {"open": "++W:", "close": "++", "className": "gel-aeroring-chip gel-aero-white"}, {"open": "++FG:", "close": "++", "className": "gel-aeroring-chip gel-aero-fog"}, {"open": "++BK:", "close": "++", "className": "gel-aeroring-chip gel-aero-black"}, {"open": "++R!", "close": "++", "className": "gel-aerobubble-chip gel-aero-red"}, {"open": "++O!", "close": "++", "className": "gel-aerobubble-chip gel-aero-orange"}, {"open": "++GL!", "close": "++", "className": "gel-aerobubble-chip gel-aero-gold"}, {"open": "++Y!", "close": "++", "className": "gel-aerobubble-chip gel-aero-yellow"}, {"open": "++L!", "close": "++", "className": "gel-aerobubble-chip gel-aero-lime"}, {"open": "++G!", "close": "++", "className": "gel-aerobubble-chip gel-aero-green"}, {"open": "++TU!", "close": "++", "className": "gel-aerobubble-chip gel-aero-turquoise"}, {"open": "++T!", "close": "++", "className": "gel-aerobubble-chip gel-aero-teal"}, {"open": "++C!", "close": "++", "className": "gel-aerobubble-chip gel-aero-cyan"}, {"open": "++B!", "close": "++", "className": "gel-aerobubble-chip gel-aero-blue"}, {"open": "++PR!", "close": "++", "className": "gel-aerobubble-chip gel-aero-purple"}, {"open": "++PK!", "close": "++", "className": "gel-aerobubble-chip gel-aero-pink"}, {"open": "++SL!", "close": "++", "className": "gel-aerobubble-chip gel-aero-slate"}, {"open": "++W!", "close": "++", "className": "gel-aerobubble-chip gel-aero-white"}, {"open": "++FG!", "close": "++", "className": "gel-aerobubble-chip gel-aero-fog"}, {"open": "++BK!", "close": "++", "className": "gel-aerobubble-chip gel-aero-black"}, {"open": "++R=", "close": "++", "className": "gel-aeroglass-chip gel-aero-red"}, {"open": "++O=", "close": "++", "className": "gel-aeroglass-chip gel-aero-orange"}, {"open": "++GL=", "close": "++", "className": "gel-aeroglass-chip gel-aero-gold"}, {"open": "++Y=", "close": "++", "className": "gel-aeroglass-chip gel-aero-yellow"}, {"open": "++L=", "close": "++", "className": "gel-aeroglass-chip gel-aero-lime"}, {"open": "++G=", "close": "++", "className": "gel-aeroglass-chip gel-aero-green"}, {"open": "++TU=", "close": "++", "className": "gel-aeroglass-chip gel-aero-turquoise"}, {"open": "++T=", "close": "++", "className": "gel-aeroglass-chip gel-aero-teal"}, {"open": "++C=", "close": "++", "className": "gel-aeroglass-chip gel-aero-cyan"}, {"open": "++B=", "close": "++", "className": "gel-aeroglass-chip gel-aero-blue"}, {"open": "++PR=", "close": "++", "className": "gel-aeroglass-chip gel-aero-purple"}, {"open": "++PK=", "close": "++", "className": "gel-aeroglass-chip gel-aero-pink"}, {"open": "++SL=", "close": "++", "className": "gel-aeroglass-chip gel-aero-slate"}, {"open": "++W=", "close": "++", "className": "gel-aeroglass-chip gel-aero-white"}, {"open": "++FG=", "close": "++", "className": "gel-aeroglass-chip gel-aero-fog"}, {"open": "++BK=", "close": "++", "className": "gel-aeroglass-chip gel-aero-black"}, {"open": "++R*", "close": "++", "className": "gel-aeroorb-chip gel-aero-red"}, {"open": "++O*", "close": "++", "className": "gel-aeroorb-chip gel-aero-orange"}, {"open": "++GL*", "close": "++", "className": "gel-aeroorb-chip gel-aero-gold"}, {"open": "++Y*", "close": "++", "className": "gel-aeroorb-chip gel-aero-yellow"}, {"open": "++L*", "close": "++", "className": "gel-aeroorb-chip gel-aero-lime"}, {"open": "++G*", "close": "++", "className": "gel-aeroorb-chip gel-aero-green"}, {"open": "++TU*", "close": "++", "className": "gel-aeroorb-chip gel-aero-turquoise"}, {"open": "++T*", "close": "++", "className": "gel-aeroorb-chip gel-aero-teal"}, {"open": "++C*", "close": "++", "className": "gel-aeroorb-chip gel-aero-cyan"}, {"open": "++B*", "close": "++", "className": "gel-aeroorb-chip gel-aero-blue"}, {"open": "++PR*", "close": "++", "className": "gel-aeroorb-chip gel-aero-purple"}, {"open": "++PK*", "close": "++", "className": "gel-aeroorb-chip gel-aero-pink"}, {"open": "++SL*", "close": "++", "className": "gel-aeroorb-chip gel-aero-slate"}, {"open": "++W*", "close": "++", "className": "gel-aeroorb-chip gel-aero-white"}, {"open": "++FG*", "close": "++", "className": "gel-aeroorb-chip gel-aero-fog"}, {"open": "++BK*", "close": "++", "className": "gel-aeroorb-chip gel-aero-black"}, {"open": "++R^", "close": "++", "className": "gel-aeroglow-chip gel-aero-red"}, {"open": "++O^", "close": "++", "className": "gel-aeroglow-chip gel-aero-orange"}, {"open": "++GL^", "close": "++", "className": "gel-aeroglow-chip gel-aero-gold"}, {"open": "++Y^", "close": "++", "className": "gel-aeroglow-chip gel-aero-yellow"}, {"open": "++L^", "close": "++", "className": "gel-aeroglow-chip gel-aero-lime"}, {"open": "++G^", "close": "++", "className": "gel-aeroglow-chip gel-aero-green"}, {"open": "++TU^", "close": "++", "className": "gel-aeroglow-chip gel-aero-turquoise"}, {"open": "++T^", "close": "++", "className": "gel-aeroglow-chip gel-aero-teal"}, {"open": "++C^", "close": "++", "className": "gel-aeroglow-chip gel-aero-cyan"}, {"open": "++B^", "close": "++", "className": "gel-aeroglow-chip gel-aero-blue"}, {"open": "++PR^", "close": "++", "className": "gel-aeroglow-chip gel-aero-purple"}, {"open": "++PK^", "close": "++", "className": "gel-aeroglow-chip gel-aero-pink"}, {"open": "++SL^", "close": "++", "className": "gel-aeroglow-chip gel-aero-slate"}, {"open": "++W^", "close": "++", "className": "gel-aeroglow-chip gel-aero-white"}, {"open": "++FG^", "close": "++", "className": "gel-aeroglow-chip gel-aero-fog"}, {"open": "++BK^", "close": "++", "className": "gel-aeroglow-chip gel-aero-black"}, {"open": ";;R;", "close": ";;", "className": "gel-logo-chip gel-logo-red"}, {"open": ";;O;", "close": ";;", "className": "gel-logo-chip gel-logo-orange"}, {"open": ";;GL;", "close": ";;", "className": "gel-logo-chip gel-logo-gold"}, {"open": ";;Y;", "close": ";;", "className": "gel-logo-chip gel-logo-yellow"}, {"open": ";;L;", "close": ";;", "className": "gel-logo-chip gel-logo-lime"}, {"open": ";;G;", "close": ";;", "className": "gel-logo-chip gel-logo-green"}, {"open": ";;TU;", "close": ";;", "className": "gel-logo-chip gel-logo-turquoise"}, {"open": ";;T;", "close": ";;", "className": "gel-logo-chip gel-logo-teal"}, {"open": ";;C;", "close": ";;", "className": "gel-logo-chip gel-logo-cyan"}, {"open": ";;B;", "close": ";;", "className": "gel-logo-chip gel-logo-blue"}, {"open": ";;PR;", "close": ";;", "className": "gel-logo-chip gel-logo-purple"}, {"open": ";;PK;", "close": ";;", "className": "gel-logo-chip gel-logo-pink"}, {"open": ";;SL;", "close": ";;", "className": "gel-logo-chip gel-logo-slate"}, {"open": ";;W;", "close": ";;", "className": "gel-logo-chip gel-logo-white"}, {"open": ";;FG;", "close": ";;", "className": "gel-logo-chip gel-logo-fog"}, {"open": ";;BK;", "close": ";;", "className": "gel-logo-chip gel-logo-black"}, {"open": ";;R:", "close": ";;", "className": "gel-logoglass-chip gel-logo-red"}, {"open": ";;O:", "close": ";;", "className": "gel-logoglass-chip gel-logo-orange"}, {"open": ";;GL:", "close": ";;", "className": "gel-logoglass-chip gel-logo-gold"}, {"open": ";;Y:", "close": ";;", "className": "gel-logoglass-chip gel-logo-yellow"}, {"open": ";;L:", "close": ";;", "className": "gel-logoglass-chip gel-logo-lime"}, {"open": ";;G:", "close": ";;", "className": "gel-logoglass-chip gel-logo-green"}, {"open": ";;TU:", "close": ";;", "className": "gel-logoglass-chip gel-logo-turquoise"}, {"open": ";;T:", "close": ";;", "className": "gel-logoglass-chip gel-logo-teal"}, {"open": ";;C:", "close": ";;", "className": "gel-logoglass-chip gel-logo-cyan"}, {"open": ";;B:", "close": ";;", "className": "gel-logoglass-chip gel-logo-blue"}, {"open": ";;PR:", "close": ";;", "className": "gel-logoglass-chip gel-logo-purple"}, {"open": ";;PK:", "close": ";;", "className": "gel-logoglass-chip gel-logo-pink"}, {"open": ";;SL:", "close": ";;", "className": "gel-logoglass-chip gel-logo-slate"}, {"open": ";;W:", "close": ";;", "className": "gel-logoglass-chip gel-logo-white"}, {"open": ";;FG:", "close": ";;", "className": "gel-logoglass-chip gel-logo-fog"}, {"open": ";;BK:", "close": ";;", "className": "gel-logoglass-chip gel-logo-black"}, {"open": ";;R~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-red"}, {"open": ";;O~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-orange"}, {"open": ";;GL~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-gold"}, {"open": ";;Y~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-yellow"}, {"open": ";;L~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-lime"}, {"open": ";;G~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-green"}, {"open": ";;TU~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-turquoise"}, {"open": ";;T~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-teal"}, {"open": ";;C~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-cyan"}, {"open": ";;B~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-blue"}, {"open": ";;PR~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-purple"}, {"open": ";;PK~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-pink"}, {"open": ";;SL~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-slate"}, {"open": ";;W~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-white"}, {"open": ";;FG~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-fog"}, {"open": ";;BK~", "close": ";;", "className": "gel-logoribbon-chip gel-logo-black"}, {"open": "^^R^", "close": "^^", "className": "gel-speech-chip gel-speech-red"}, {"open": "^^O^", "close": "^^", "className": "gel-speech-chip gel-speech-orange"}, {"open": "^^GL^", "close": "^^", "className": "gel-speech-chip gel-speech-gold"}, {"open": "^^Y^", "close": "^^", "className": "gel-speech-chip gel-speech-yellow"}, {"open": "^^L^", "close": "^^", "className": "gel-speech-chip gel-speech-lime"}, {"open": "^^G^", "close": "^^", "className": "gel-speech-chip gel-speech-green"}, {"open": "^^TU^", "close": "^^", "className": "gel-speech-chip gel-speech-turquoise"}, {"open": "^^T^", "close": "^^", "className": "gel-speech-chip gel-speech-teal"}, {"open": "^^C^", "close": "^^", "className": "gel-speech-chip gel-speech-cyan"}, {"open": "^^B^", "close": "^^", "className": "gel-speech-chip gel-speech-blue"}, {"open": "^^PR^", "close": "^^", "className": "gel-speech-chip gel-speech-purple"}, {"open": "^^PK^", "close": "^^", "className": "gel-speech-chip gel-speech-pink"}, {"open": "^^W^", "close": "^^", "className": "gel-speech-chip gel-speech-white"}, {"open": "^^FG^", "close": "^^", "className": "gel-speech-chip gel-speech-fog"}, {"open": "^^SL^", "close": "^^", "className": "gel-speech-chip gel-speech-slate"}, {"open": "^^BK^", "close": "^^", "className": "gel-speech-chip gel-speech-black"}, {"open": "=+Y+=", "close": "=+Y+=", "className": "gel-beacon-chip gel-beacon-y"}, {"open": "=+R+=", "close": "=+R+=", "className": "gel-beacon-chip gel-beacon-r"}, {"open": "=+G+=", "close": "=+G+=", "className": "gel-beacon-chip gel-beacon-g"}, {"open": "=+C+=", "close": "=+C+=", "className": "gel-beacon-chip gel-beacon-c"}, {"open": "=+B+=", "close": "=+B+=", "className": "gel-beacon-chip gel-beacon-b"}, {"open": "=+V+=", "close": "=+V+=", "className": "gel-beacon-chip gel-beacon-v"}, {"open": "=+P+=", "close": "=+P+=", "className": "gel-beacon-chip gel-beacon-p"}, {"open": "=+O+=", "close": "=+O+=", "className": "gel-beacon-chip gel-beacon-o"}, {"open": "=+MG+=", "close": "=+MG+=", "className": "gel-beacon-chip gel-beacon-mg"}, {"open": "=+LM+=", "close": "=+LM+=", "className": "gel-beacon-chip gel-beacon-lm"}, {"open": "=+AQ+=", "close": "=+AQ+=", "className": "gel-beacon-chip gel-beacon-aq"}, {"open": "=+SL+=", "close": "=+SL+=", "className": "gel-beacon-chip gel-beacon-sl"}, {"open": "!!R!", "close": "!!", "className": "gel-ticket-chip gel-ticket-red"}, {"open": "!!O!", "close": "!!", "className": "gel-ticket-chip gel-ticket-orange"}, {"open": "!!GL!", "close": "!!", "className": "gel-ticket-chip gel-ticket-gold"}, {"open": "!!Y!", "close": "!!", "className": "gel-ticket-chip gel-ticket-yellow"}, {"open": "!!L!", "close": "!!", "className": "gel-ticket-chip gel-ticket-lime"}, {"open": "!!G!", "close": "!!", "className": "gel-ticket-chip gel-ticket-green"}, {"open": "!!TU!", "close": "!!", "className": "gel-ticket-chip gel-ticket-turquoise"}, {"open": "!!T!", "close": "!!", "className": "gel-ticket-chip gel-ticket-teal"}, {"open": "!!C!", "close": "!!", "className": "gel-ticket-chip gel-ticket-cyan"}, {"open": "!!B!", "close": "!!", "className": "gel-ticket-chip gel-ticket-blue"}, {"open": "!!PR!", "close": "!!", "className": "gel-ticket-chip gel-ticket-purple"}, {"open": "!!PK!", "close": "!!", "className": "gel-ticket-chip gel-ticket-pink"}, {"open": "!!W!", "close": "!!", "className": "gel-ticket-chip gel-ticket-white"}, {"open": "!!FG!", "close": "!!", "className": "gel-ticket-chip gel-ticket-fog"}, {"open": "!!SL!", "close": "!!", "className": "gel-ticket-chip gel-ticket-slate"}, {"open": "!!BK!", "close": "!!", "className": "gel-ticket-chip gel-ticket-black"}, {"open": "??R?", "close": "??", "className": "gel-arrow-chip gel-arrow-red"}, {"open": "??O?", "close": "??", "className": "gel-arrow-chip gel-arrow-orange"}, {"open": "??GL?", "close": "??", "className": "gel-arrow-chip gel-arrow-gold"}, {"open": "??Y?", "close": "??", "className": "gel-arrow-chip gel-arrow-yellow"}, {"open": "??L?", "close": "??", "className": "gel-arrow-chip gel-arrow-lime"}, {"open": "??G?", "close": "??", "className": "gel-arrow-chip gel-arrow-green"}, {"open": "??TU?", "close": "??", "className": "gel-arrow-chip gel-arrow-turquoise"}, {"open": "??T?", "close": "??", "className": "gel-arrow-chip gel-arrow-teal"}, {"open": "??C?", "close": "??", "className": "gel-arrow-chip gel-arrow-cyan"}, {"open": "??B?", "close": "??", "className": "gel-arrow-chip gel-arrow-blue"}, {"open": "??PR?", "close": "??", "className": "gel-arrow-chip gel-arrow-purple"}, {"open": "??PK?", "close": "??", "className": "gel-arrow-chip gel-arrow-pink"}, {"open": "??W?", "close": "??", "className": "gel-arrow-chip gel-arrow-white"}, {"open": "??FG?", "close": "??", "className": "gel-arrow-chip gel-arrow-fog"}, {"open": "??SL?", "close": "??", "className": "gel-arrow-chip gel-arrow-slate"}, {"open": "??BK?", "close": "??", "className": "gel-arrow-chip gel-arrow-black"}, {"open": ",,R,", "close": ",,", "className": "gel-dogear-chip gel-dogear-red"}, {"open": ",,O,", "close": ",,", "className": "gel-dogear-chip gel-dogear-orange"}, {"open": ",,GL,", "close": ",,", "className": "gel-dogear-chip gel-dogear-gold"}, {"open": ",,Y,", "close": ",,", "className": "gel-dogear-chip gel-dogear-yellow"}, {"open": ",,L,", "close": ",,", "className": "gel-dogear-chip gel-dogear-lime"}, {"open": ",,G,", "close": ",,", "className": "gel-dogear-chip gel-dogear-green"}, {"open": ",,TU,", "close": ",,", "className": "gel-dogear-chip gel-dogear-turquoise"}, {"open": ",,T,", "close": ",,", "className": "gel-dogear-chip gel-dogear-teal"}, {"open": ",,C,", "close": ",,", "className": "gel-dogear-chip gel-dogear-cyan"}, {"open": ",,B,", "close": ",,", "className": "gel-dogear-chip gel-dogear-blue"}, {"open": ",,PR,", "close": ",,", "className": "gel-dogear-chip gel-dogear-purple"}, {"open": ",,PK,", "close": ",,", "className": "gel-dogear-chip gel-dogear-pink"}, {"open": ",,W,", "close": ",,", "className": "gel-dogear-chip gel-dogear-white"}, {"open": ",,FG,", "close": ",,", "className": "gel-dogear-chip gel-dogear-fog"}, {"open": ",,SL,", "close": ",,", "className": "gel-dogear-chip gel-dogear-slate"}, {"open": ",,BK,", "close": ",,", "className": "gel-dogear-chip gel-dogear-black"}, {"open": "__R_", "close": "__", "className": "gel-keycap-chip gel-keycap-red"}, {"open": "__O_", "close": "__", "className": "gel-keycap-chip gel-keycap-orange"}, {"open": "__GL_", "close": "__", "className": "gel-keycap-chip gel-keycap-gold"}, {"open": "__Y_", "close": "__", "className": "gel-keycap-chip gel-keycap-yellow"}, {"open": "__L_", "close": "__", "className": "gel-keycap-chip gel-keycap-lime"}, {"open": "__G_", "close": "__", "className": "gel-keycap-chip gel-keycap-green"}, {"open": "__TU_", "close": "__", "className": "gel-keycap-chip gel-keycap-turquoise"}, {"open": "__T_", "close": "__", "className": "gel-keycap-chip gel-keycap-teal"}, {"open": "__C_", "close": "__", "className": "gel-keycap-chip gel-keycap-cyan"}, {"open": "__B_", "close": "__", "className": "gel-keycap-chip gel-keycap-blue"}, {"open": "__PR_", "close": "__", "className": "gel-keycap-chip gel-keycap-purple"}, {"open": "__PK_", "close": "__", "className": "gel-keycap-chip gel-keycap-pink"}, {"open": "__W_", "close": "__", "className": "gel-keycap-chip gel-keycap-white"}, {"open": "__FG_", "close": "__", "className": "gel-keycap-chip gel-keycap-fog"}, {"open": "__SL_", "close": "__", "className": "gel-keycap-chip gel-keycap-slate"}, {"open": "__BK_", "close": "__", "className": "gel-keycap-chip gel-keycap-black"}, {"open": "#%R%", "close": "%", "className": "gel-flag-chip gel-flag-red"}, {"open": "#%O%", "close": "%", "className": "gel-flag-chip gel-flag-orange"}, {"open": "#%GL%", "close": "%", "className": "gel-flag-chip gel-flag-gold"}, {"open": "#%Y%", "close": "%", "className": "gel-flag-chip gel-flag-yellow"}, {"open": "#%L%", "close": "%", "className": "gel-flag-chip gel-flag-lime"}, {"open": "#%G%", "close": "%", "className": "gel-flag-chip gel-flag-green"}, {"open": "#%TU%", "close": "%", "className": "gel-flag-chip gel-flag-turquoise"}, {"open": "#%T%", "close": "%", "className": "gel-flag-chip gel-flag-teal"}, {"open": "#%C%", "close": "%", "className": "gel-flag-chip gel-flag-cyan"}, {"open": "#%B%", "close": "%", "className": "gel-flag-chip gel-flag-blue"}, {"open": "#%PR%", "close": "%", "className": "gel-flag-chip gel-flag-purple"}, {"open": "#%PK%", "close": "%", "className": "gel-flag-chip gel-flag-pink"}, {"open": "#%W%", "close": "%", "className": "gel-flag-chip gel-flag-white"}, {"open": "#%FG%", "close": "%", "className": "gel-flag-chip gel-flag-fog"}, {"open": "#%SL%", "close": "%", "className": "gel-flag-chip gel-flag-slate"}, {"open": "#%BK%", "close": "%", "className": "gel-flag-chip gel-flag-black"}, {"open": "%C%", "close": "%", "className": "gel-pill-chip gel-pill-cyan"}, {"open": "%O%", "close": "%", "className": "gel-pill-chip gel-pill-orange"}, {"open": "%G%", "close": "%", "className": "gel-pill-chip gel-pill-green"}, {"open": "%R%", "close": "%", "className": "gel-pill-chip gel-pill-red"}, {"open": "%PR%", "close": "%", "className": "gel-pill-chip gel-pill-purple"}, {"open": "%PK%", "close": "%", "className": "gel-pill-chip gel-pill-pink"}, {"open": "%Y%", "close": "%", "className": "gel-pill-chip gel-pill-yellow"}, {"open": "%B%", "close": "%", "className": "gel-pill-chip gel-pill-blue"}, {"open": "%L%", "close": "%", "className": "gel-pill-chip gel-pill-lime"}, {"open": "%T%", "close": "%", "className": "gel-pill-chip gel-pill-teal"}, {"open": "%GL%", "close": "%", "className": "gel-pill-chip gel-pill-gold"}, {"open": "%SL%", "close": "%", "className": "gel-pill-chip gel-pill-slate"}, {"open": "%W%", "close": "%", "className": "gel-pill-chip gel-pill-white"}, {"open": "%BK%", "close": "%", "className": "gel-pill-chip gel-pill-black"}, {"open": "%FG%", "close": "%", "className": "gel-pill-chip gel-pill-fog"}, {"open": "%TU%", "close": "%", "className": "gel-pill-chip gel-pill-turquoise"}, {"open": "~WD~", "close": "~WD~", "className": "gel-chip-waterdrop"}, {"open": "~SF~", "close": "~SF~", "className": "gel-chip-solarflare"}, {"open": "~AW~", "close": "~AW~", "className": "gel-chip-aurorawave"}, {"open": "~FN~", "close": "~FN~", "className": "applet-foldout-tab", "isFoldout": True}, {"open": "~TS~", "close": "~TS~", "className": "applet-aqua-switch", "isToggle": True}, {"open": "~SM~", "close": "~SM~", "className": "applet-glass-stamp"}, {"open": "~TB~", "close": "~TB~", "className": "applet-state-button state-green", "isStateToggle": True}, {"open": "~VD~", "close": "~VD~", "className": "applet-volume-dial", "isVolumeDial": True}, {"open": "~BC~", "close": "~BC~", "className": "applet-battery-cell", "isBatteryCell": True}, {"open": "~CD~", "close": "~CD~", "className": "applet-calendar-desk", "isCalendarDesk": True}, {"open": "~SR~", "close": "~SR~", "className": "applet-star-rating", "isStarRating": True}, {"open": "~CC~", "close": "~CC~", "className": "applet-counter-badge", "isCounterBadge": True}, {"open": "~LK~", "close": "~LK~", "className": "applet-security-latch", "isSecurityLatch": True}, {"open": "~PR~", "close": "~PR~", "className": "applet-playback-ribbon", "isPlaybackRibbon": True}, {"open": "~CR~", "close": "~CR~", "className": "applet-cpu-gauge", "isCpuGauge": True}, {"open": "~SI~", "close": "~SI~", "className": "applet-stepper-mesh", "isStepperMesh": True}, {"open": "~MP~", "close": "~MP~", "className": "effect-mercury-pearl"}, {"open": "~PG~", "close": "~PG~", "className": "effect-prism-refract"}, {"open": "~CB~", "close": "~CB~", "className": "effect-screen-cavity"}, {"open": "~SR~", "close": "~SR~", "className": "effect-sunlight-ray"}, {"open": "~OA~", "close": "~OA~", "className": "effect-abyssal-plate"}, {"open": "~MM~", "close": "~MM~", "className": "effect-metallic-mesh"}, {"open": "~FE~", "close": "~FE~", "className": "effect-fluid-expand"}, {"open": "~MR~", "close": "~MR~", "className": "effect-metric-cavity"}, {"open": "~PO~", "close": "~PO~", "className": "effect-pearl-orb"}, {"open": "~LF~", "close": "~LF~", "className": "effect-lens-flare"}, {"open": "~DS~", "close": "~DS~", "className": "effect-drop-shadow-window"}, {"open": "~GL~", "close": "~GL~", "className": "effect-glow-tube"}, {"open": "~HB~", "close": "~HB~", "className": "effect-hardware-bevel"}, {"open": "~IS~", "close": "~IS~", "className": "effect-screen-segment"}, {"open": "~GC~", "close": "~GC~", "className": "effect-gel-capsule"}, {"open": "~KO~", "close": "~KO~", "className": "effect-fluid-orbit"}, {"open": "~XG~", "close": "~XG~", "className": "effect-xray-glass"}, {"open": "~ORB~", "close": "~ORB~", "className": "applet-hydro-orb orb-blue", "isHydroOrb": True}, {"open": "~WL~", "close": "~WL~", "className": "effect-waveform-line"}, {"open": "~PM~", "close": "~PM~", "className": "effect-plasma-gel"}, {"open": "~SLS~", "close": "~SLS~", "className": "applet-lock-slider", "isLockSlider": True}, {"open": "~VM~", "close": "~VM~", "className": "applet-gadget-clock", "isGadclock": True}, {"open": "~WB~", "close": "~WB~", "className": "effect-water-bubble"}, {"open": "~GLO~", "close": "~GLO~", "className": "effect-glow-tracer"}, {"open": "~MT~", "close": "~MT~", "className": "applet-metal-trigger", "isMetalTrigger": True}, {"open": "~IC~", "close": "~IC~", "className": "applet-inset-check", "isInsetCheck": True}, {"open": "~ST~", "close": "~ST~", "className": "effect-shimmer-title"}, {"open": "~WD-Y~", "close": "~", "className": "droplet-amber"}, {"open": "~WD-R~", "close": "~", "className": "droplet-crimson"}, {"open": "~WD-PK~", "close": "~", "className": "droplet-fuchsia"}, {"open": "~WD-PR~", "close": "~", "className": "droplet-amethyst"}, {"open": "~WD-O~", "close": "~", "className": "droplet-tangerine"}, {"open": "~WD-SL~", "close": "~", "className": "droplet-slate"}, {"open": "~FUNC~", "close": "~FUNC~", "className": "dev-chip-function"}, {"open": "~VAR~", "close": "~VAR~", "className": "dev-chip-variable"}, {"open": "~HEX~", "close": "~HEX~", "className": "dev-chip-hex", "isHexSwatch": True}, {"open": "~STR~", "close": "~STR~", "className": "dev-chip-string"}, {"open": "~RS~", "close": "~RS~", "className": "av-chip-radar-sweep"}, {"open": "~HD~", "close": "~HD~", "className": "av-chip-heading"}, {"open": "~AL~", "close": "~AL~", "className": "av-chip-altimeter"}, {"open": "~SG~", "close": "~SG~", "className": "av-chip-signal", "isSignalNode": True}, {"open": "~PP-C~", "close": "~", "className": "megachip-plasma plasma-cyan"}, {"open": "~PP-O~", "close": "~", "className": "megachip-plasma plasma-orange"}, {"open": "~PP-R~", "close": "~", "className": "megachip-plasma plasma-crimson"}, {"open": "~PP-L~", "close": "~", "className": "megachip-plasma plasma-lime"}, {"open": "~GB-B~", "close": "~", "className": "megachip-glass-bracket bracket-blue"}, {"open": "~GB-PR~", "close": "~", "className": "megachip-glass-bracket bracket-amethyst"}, {"open": "~GB-PK~", "close": "~", "className": "megachip-glass-bracket bracket-fuchsia"}, {"open": "~GB-Y~", "close": "~", "className": "megachip-glass-bracket bracket-amber"}, {"open": "~CN-SL~", "close": "~", "className": "megachip-circuit-node circuit-slate", "isCircuitNode": True}, {"open": "~CN-T~", "close": "~", "className": "megachip-circuit-node circuit-teal", "isCircuitNode": True}, {"open": "~CN-GL~", "close": "~", "className": "megachip-circuit-node circuit-gold", "isCircuitNode": True}, {"open": "~CN-R~", "close": "~", "className": "megachip-circuit-node circuit-ruby", "isCircuitNode": True}, {"open": "~DR~", "close": "~DR~", "className": "jr-chip-date-plate"}, {"open": "~MD~", "close": "~MD~", "className": "jr-chip-mood"}, {"open": "~VO~", "close": "~VO~", "className": "jr-chip-voice-tag", "isVoiceTag": True}, {"open": "~WX~", "close": "~WX~", "className": "jr-chip-weather"}, {"open": "~WS~", "close": "~WS~", "className": "jr-chip-wax-stamp", "isWaxStamp": True}, {"open": "~B-B~", "close": "~", "className": "aero-glass-badge-chip badge-frame-sky"}, {"open": "~B-G~", "close": "~", "className": "aero-glass-badge-chip badge-frame-emerald"}, {"open": "~B-O~", "close": "~", "className": "aero-glass-badge-chip badge-frame-orange"}, {"open": "~B-R~", "close": "~", "className": "aero-glass-badge-chip badge-frame-crimson"}, {"open": "~B-PR~", "close": "~", "className": "aero-glass-badge-chip badge-frame-amethyst"}, {"open": "~B-Y~", "close": "~", "className": "aero-glass-badge-chip badge-frame-gold"}, {"open": "~TL~", "close": "~TL~", "className": "effect-tinted-lens"}, {"open": "~NO~", "close": "~NO~", "className": "applet-neon-node node-cyan", "isNeonNode": True}, {"open": "~SL~", "close": "~SL~", "className": "effect-audio-stream-loop"}, {"open": "~BG~", "close": "~BG~", "className": "effect-biogel-capsule"}, {"open": "~LS~", "close": "~LS~", "className": "applet-latch-toggle", "isLatchToggle": True}, {"open": "~TIM~", "close": "~TIM~", "className": "applet-gadget-system-clock", "isSystemGadclock": True}, {"open": "~FT~", "close": "~FT~", "className": "jr-folder-tab"}, {"open": "~PT~", "close": "~PT~", "className": "jr-progress-capsule", "isProgCapsule": True}, {"open": "~MC~", "close": "~MC~", "className": "jr-digital-counter"}, {"open": "~RD~", "close": "~RD~", "className": "jr-dot-matrix", "isDotMatrix": True}, {"open": "~LL~", "close": "~ST~", "className": "jr-latch-lock", "isLatchLock": True}, {"open": "~WR~", "close": "~WR~", "className": "effect-neon-ribbon"}, {"open": "~DH-B~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-sky", "isMultiDuplex": True}, {"open": "~DH-G~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-emerald", "isMultiDuplex": True}, {"open": "~DH-O~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-orange", "isMultiDuplex": True}, {"open": "~DH-PR~", "close": "~", "className": "aero-duplex-input-chassis duplex-chassis-amethyst", "isMultiDuplex": True}, {"open": "~SH-B~", "close": "~", "className": "gel-chip-swayed swayed-sky"}, {"open": "~SH-G~", "close": "~", "className": "gel-chip-swayed swayed-emerald"}, {"open": "~SH-O~", "close": "~", "className": "gel-chip-swayed swayed-orange"}, {"open": "~SH-PR~", "close": "~", "className": "gel-chip-swayed swayed-amethyst"}, {"open": "~PH-B~", "close": "~", "className": "gel-chip-pill-variant pill-sky"}, {"open": "~PH-G~", "close": "~", "className": "gel-chip-pill-variant pill-emerald"}, {"open": "~PH-O~", "close": "~", "className": "gel-chip-pill-variant pill-orange"}, {"open": "~PH-PR~", "close": "~", "className": "gel-chip-pill-variant pill-amethyst"}, {"open": "~PC-Y~", "close": "~", "className": "gel-chip-pastel pastel-yellow"}, {"open": "~PC-B~", "close": "~", "className": "gel-chip-pastel pastel-blue"}, {"open": "~PC-G~", "close": "~", "className": "gel-chip-pastel pastel-green"}, {"open": "~PC-PK~", "close": "~", "className": "gel-chip-pastel pastel-pink"}, {"open": "~PC-PR~", "close": "~", "className": "gel-chip-pastel pastel-purple"}, {"open": "~PC-O~", "close": "~", "className": "gel-chip-pastel pastel-orange"}, {"open": "~DR-O~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-tangerine"}, {"open": "~DR-Y~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-citrus"}, {"open": "~DR-G~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-emerald"}, {"open": "~DR-B~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-sapphire"}, {"open": "~DR-PR~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-amethyst"}, {"open": "~DR-PK~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-fuchsia"}, {"open": "~DR-R~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-crimson"}, {"open": "~DR-SL~", "close": "~", "className": "gel-chip-droplet-ribbon droplet-ribbon-slate"}, {"open": "~H1~", "close": "~H1~", "className": "header-1"}, {"open": "~H2~", "close": "~H2~", "className": "header-2"}, {"open": "~H3~", "close": "~H3~", "className": "header-3"}, {"open": "~BQ~", "close": "~BQ~", "className": "blockquote-list"}, {"open": "~BUL~", "close": "~BUL~", "className": "bulleted-list"}, {"open": "~MH~", "close": "~MH~", "className": "mega-header"}]
         # inside an unfinished ::block{...} the tags wait: the whole block (tags and all) is made at its closing }
         if regex(r"^\s*::[a-z]+\{[^}]*$", "").test(currentLineText):
             return
         for def_ in definitions:
-            let openIdx = currentLineText.indexOf(def_.open)
+            openIdx = currentLineText.indexOf(def_.open)
             if openIdx == -1:
                 continue
             # a #R#chip# waits while you type the second #, the _ or the ~ of a gel highlight (#R#text## #_ #~)!
             if def_.close == "#" and (e.key == "#" or e.key == "_" or e.key == "~"):
                 continue
-            let closeIdx = currentLineText.indexOf(def_.close, openIdx + def_.open.length)
+            closeIdx = currentLineText.indexOf(def_.close, openIdx + def_.open.length)
             if closeIdx == -1:
                 continue
             # a gel highlight ends at ITS nearest ## / #_ / #~ / #= / #] / #- (no # inside), never at a later highlight's ending!
@@ -812,9 +816,9 @@ if canvas:
             # Match established across your text nodes. Intercept standard input dump
             e.preventDefault()
             # --- CLEAN, WORKING CHARACTER COMPILER SPLIT MATRIX ---
-            let beforeText = currentLineText.substring(0, openIdx)
+            beforeText = currentLineText.substring(0, openIdx)
             let targetText = currentLineText.substring(openIdx + def_.open.length, closeIdx).trim()
-            let afterText = currentLineText.substring(closeIdx + def_.close.length)
+            afterText = currentLineText.substring(closeIdx + def_.close.length)
             # 1. Shrink the primary text node up to your starting token boundary marker
             textNode.nodeValue = beforeText
             # (Setting the text collapses the caret to offset 0, which put the chip BEFORE the text in front of it!)
@@ -837,9 +841,9 @@ if canvas:
             # (a non-breaking space: a plain one at the end of the line collapses, and the caret slips back inside the chip!)
             # (the words after the caret stay where they were: they used to vanish when you formatted mid-line!)
             # (the key you pressed still counts: Space adds a space, a letter is typed, Enter starts a new paragraph just below)
-            const typedText = " " if e.key == " " else (e.key if e.key and e.key.length == 1 else "")
-            const trailingText = afterText + typedText + rawNodeTextValue.substring(currentCaretOffset)
-            const trailingNode = document.createTextNode(trailingText)
+            typedText = " " if e.key == " " else (e.key if e.key and e.key.length == 1 else "")
+            trailingText = afterText + typedText + rawNodeTextValue.substring(currentCaretOffset)
+            trailingNode = document.createTextNode(trailingText)
             newNode.parentNode.insertBefore(trailingNode, newNode.nextSibling)
             const newRange = document.createRange()
             newRange.setStart(trailingNode, afterText.length + typedText.length)
@@ -902,8 +906,8 @@ if canvas:
                     blocks.forEach(each_block)
                 newNode.addEventListener("click", on_click_10)
             if def_.isCalendarDesk:
-                const now = new Date()
-                const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+                const now = Date()
+                months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
                 newNode.innerHTML = f"<div class=\"cal-deck-top\">{months[now.getMonth()]}</div><div class=\"cal-deck-body\">{now.getDate()}</div>"
                 def on_click_11():
                     playAeroClickSound(700, 0.05)
@@ -1020,7 +1024,7 @@ if canvas:
             if def_.isGadclock:
                 newNode.innerHTML = "<div class=\"clock-hand-vector\"></div>"
                 def every_3():
-                    const now = new Date()
+                    const now = Date()
                     secondsAngle = now.getSeconds() * 6
                     # 360 degrees / 60 seconds
                     hand = newNode.querySelector(".clock-hand-vector")
@@ -1128,7 +1132,7 @@ if canvas:
             if def_.isSystemGadclock:
                 newNode.innerHTML = "<div class=\"gadget-clock-hand\"></div>"
                 def every_4():
-                    const now = new Date()
+                    const now = Date()
                     angleValue = now.getSeconds() * 6
                     # 360 deg / 60 seconds
                     pointer = newNode.querySelector(".gadget-clock-hand")
@@ -1286,11 +1290,11 @@ toggleIconGlyph = document.getElementById("toggle-icon")
 # Sound feedback system engine helper
 def playAeroClickSound(frequency=600, duration=0.08):
     try:
-        const context = window.audioCtx or new (window.AudioContext or window.webkitAudioContext)()
+        context = window.audioCtx or new (window.AudioContext or window.webkitAudioContext)()
         if not window.audioCtx:
             window.audioCtx = context
-        const oscillator = context.createOscillator()
-        const gainNode = context.createGain()
+        oscillator = context.createOscillator()
+        gainNode = context.createGain()
         oscillator.type = "sine"
         oscillator.frequency.value = frequency
         gainNode.gain.setValueAtTime(0.04, context.currentTime)
@@ -1314,7 +1318,7 @@ def exportKeydownFile():
     setTimeout(later_3, 500)
     playAeroClickSound(750, 0.12)
     canvasInnerContentHTML = canvasViewport.innerHTML
-    currentTimestampString = new Date().toISOString()
+    currentTimestampString = Date().toISOString()
     # Compile un-bloated, human-scannable YAML parameters
     yamlConfigBlock = "---\n"
     yamlConfigBlock += "app: \"Writedown WYSIWYG Suite\"\n"
@@ -1337,7 +1341,7 @@ def exportKeydownFile():
     # The file is the note as Keydown text (readable anywhere, formatted again when it opens)!
     completePayloadContent = yamlConfigBlock + canvasInnerContentHTML
     if window.kdDoc and kdDoc.toFileText:
-        const meta = {}
+        meta = {}
         def each_ln(ln):
             m = ln.match(regex(r"^([A-Za-z][\w.-]*):\s*(.*)$", ""))
             if not m or m[1] == "format":
@@ -1350,7 +1354,7 @@ def exportKeydownFile():
             meta[m[1]] = v
         yamlConfigBlock.split("\n").forEach(each_ln)
         completePayloadContent = kdDoc.toFileText(meta, [{"name": "Main", "html": canvasInnerContentHTML}])
-    dataBlobPayload = new Blob([completePayloadContent], {"type": "text/plain;charset=utf-8"})
+    dataBlobPayload = Blob([completePayloadContent], {"type": "text/plain;charset=utf-8"})
     blobUrl = URL.createObjectURL(dataBlobPayload)
     phantomAnchorLink = document.createElement("a")
     phantomAnchorLink.href = blobUrl
@@ -1368,8 +1372,8 @@ def importKeydownFile(inputEvent):
     fileTarget = inputEvent.target.files[0]
     if not fileTarget:
         return
-    fileReaderInstance = new FileReader()
-    def fn_readevent(readEvent):
+    fileReaderInstance = FileReader()
+    def onload_2(readEvent):
         fullFileStringContent = readEvent.target.result
         # Files saved as Keydown text: a file with several tabs shows each tab under its name!
         if window.kdDoc and kdDoc.fromFileText and regex(r'^\uFEFF?---\r?\n(?:[^\n]*\n)*?format:\s*"keydown-text"', "").test(fullFileStringContent):
@@ -1394,10 +1398,10 @@ def importKeydownFile(inputEvent):
             kdDoc.toEditorHtml(fullFileStringContent).then(then_html)
             return
         if fullFileStringContent.startsWith("---"):
-            const closingGateIndexValue = fullFileStringContent.indexOf("---", 3)
+            closingGateIndexValue = fullFileStringContent.indexOf("---", 3)
             if closingGateIndexValue != -1:
-                const pureContentTextOffset = closingGateIndexValue + 3
-                const frontGate = fullFileStringContent.substring(3, closingGateIndexValue)
+                pureContentTextOffset = closingGateIndexValue + 3
+                frontGate = fullFileStringContent.substring(3, closingGateIndexValue)
                 # Hydrate the editable layout arena with the stripped code layers directly
                 canvasViewport.innerHTML = fullFileStringContent.substring(pureContentTextOffset).trim()
                 try:
@@ -1408,8 +1412,8 @@ def importKeydownFile(inputEvent):
                         pass
                     if not loadInfo:
                         return
-                    const infoM = frontGate.match(regex(r'^note_info:\s*"(.*)"\s*$', "m"))
-                    let noteInfo = ""
+                    infoM = frontGate.match(regex(r'^note_info:\s*"(.*)"\s*$', "m"))
+                    noteInfo = ""
                     if infoM:
                         try:
                             noteInfo = JSON.parse("\"" + infoM[1] + "\"")
@@ -1419,14 +1423,14 @@ def importKeydownFile(inputEvent):
                         localStorage.setItem("bitbook_note_info", noteInfo)
                     except Exception as e:
                         pass
-                    const nib = document.getElementById("note-info-text")
+                    nib = document.getElementById("note-info-text")
                     if nib:
                         nib.value = noteInfo
                 except Exception as e:
                     pass
                 return
         canvasViewport.innerHTML = fullFileStringContent
-    fileReaderInstance.onload = fn_readevent
+    fileReaderInstance.onload = onload_2
     fileReaderInstance.readAsText(fileTarget)
 # Collapsible sidebar drawer movement triggers
 if toggleZoneContainer:
@@ -1443,14 +1447,14 @@ def importMarkdownFile(inputEvent):
     fileTarget = inputEvent.target.files[0]
     if not fileTarget:
         return
-    fileReader = new FileReader()
-    def fn_readevent_2(readEvent):
+    fileReader = FileReader()
+    def onload_3(readEvent):
         rawMarkdownText = readEvent.target.result
         # Split the markdown raw data string cleanly line-by-line
         mdLines = rawMarkdownText.split("\n")
         parsedHTMLOutput = ""
         cfor let i = 0; i < mdLines.length; i += 1:
-            let line = mdLines[i].trim()
+            line = mdLines[i].trim()
             if line == "":
                 continue
             # --- Block Element Level Parsing Logic ---
@@ -1468,7 +1472,7 @@ def importMarkdownFile(inputEvent):
                 parsedHTMLOutput += f"<div>{parseMarkdownInlineTokens(line)}</div>"
         # Hydrate your JetBrains Mono canvas cleanly with the converted HTML blocks
         canvasViewport.innerHTML = parsedHTMLOutput
-    fileReader.onload = fn_readevent_2
+    fileReader.onload = onload_3
     fileReader.readAsText(fileTarget)
 # Helper utility to parse inline markdown typography styles dynamically
 def parseMarkdownInlineTokens(textStr):
@@ -1535,7 +1539,9 @@ def on_domcontentloaded_gse7_4():
             selToolbar.style.display = "flex"
         elif isEmptyLine:
             selToolbar.style.display = "none"
-            document.querySelectorAll(".aero-dropdown").forEach(lambda d: d.classList.remove("active"))
+            def each_d(d):
+                return d.classList.remove("active")
+            document.querySelectorAll(".aero-dropdown").forEach(each_d)
             # Calculate precise offset relative to your workspace wrapper container
             let topPos
             let leftPos
@@ -1553,7 +1559,9 @@ def on_domcontentloaded_gse7_4():
             # 3. Actively typing inside text -> Hide both completely
             selToolbar.style.display = "none"
             blockToolbar.style.display = "none"
-            document.querySelectorAll(".aero-dropdown").forEach(lambda d: d.classList.remove("active"))
+            def each_d_2(d):
+                return d.classList.remove("active")
+            document.querySelectorAll(".aero-dropdown").forEach(each_d_2)
     canvas.addEventListener("mouseup", updateToolbars)
     canvas.addEventListener("keyup", updateToolbars)
     # Update these existing canvas listeners to also trigger your style sync:
@@ -1570,22 +1578,26 @@ def on_domcontentloaded_gse7_4():
         if not selToolbar.contains(e.target) and not blockToolbar.contains(e.target) and not canvas.contains(e.target):
             selToolbar.style.display = "none"
             blockToolbar.style.display = "none"
-            document.querySelectorAll(".aero-dropdown").forEach(lambda d: d.classList.remove("active"))
+            def each_d_3(d):
+                return d.classList.remove("active")
+            document.querySelectorAll(".aero-dropdown").forEach(each_d_3)
     document.addEventListener("mousedown", on_mousedown_2)
     # Dropdown toggles for selection toolbar
     def each_toggle(toggle):
+        @function
         def on_click_37(e):
             e.stopPropagation()
             parentDropdown = this.parentElement
-            def each_d(d):
+            def each_d_4(d):
                 if d != parentDropdown:
                     d.classList.remove("active")
-            selToolbar.querySelectorAll(".aero-dropdown").forEach(each_d)
+            selToolbar.querySelectorAll(".aero-dropdown").forEach(each_d_4)
             parentDropdown.classList.toggle("active")
         toggle.addEventListener("click", on_click_37)
     selToolbar.querySelectorAll(".dropdown-toggle").forEach(each_toggle)
     # Handle selection dropdown item clicks across all grid trays
     def each_item(item):
+        @function
         def on_click_38():
             playAeroClickSound(750, 0.1)
             className = this.getAttribute("data-class")
@@ -1599,13 +1611,16 @@ def on_domcontentloaded_gse7_4():
             wrapper.innerText = selectedText if selectedText.length > 0 else "Highlight"
             range.deleteContents()
             range.insertNode(wrapper)
-            selToolbar.querySelectorAll(".aero-dropdown").forEach(lambda d: d.classList.remove("active"))
+            def each_d_5(d):
+                return d.classList.remove("active")
+            selToolbar.querySelectorAll(".aero-dropdown").forEach(each_d_5)
             selToolbar.style.display = "none"
             autoSaveCanvasContent()
         item.addEventListener("click", on_click_38)
     selToolbar.querySelectorAll(".color-swatch-item, .chip-swatch-item, .effect-swatch-item").forEach(each_item)
     # Handle block toolbar format inserts on new lines (Blank elements ready for instant typing)
     def each_btn_2(btn):
+        @function
         def on_click_39():
             playAeroClickSound(700, 0.08)
             tag = this.getAttribute("data-tag")
@@ -1629,15 +1644,15 @@ def on_domcontentloaded_gse7_4():
             elif tag == "~BUL~":
                 newElement = document.createElement("ul")
                 newElement.className = "bulleted-list"
-                const li = document.createElement("li")
+                li = document.createElement("li")
                 # Insert a zero-width space node to anchor the bullet precisely without placeholder text
                 li.appendChild(document.createTextNode("​"))
                 newElement.appendChild(li)
             if newElement:
                 range.insertNode(newElement)
                 # Snap cursor instantly inside the clean new element
-                const targetNode = newElement.querySelector("li") if tag == "~BUL~" else newElement
-                const newRange = document.createRange()
+                targetNode = newElement.querySelector("li") if tag == "~BUL~" else newElement
+                newRange = document.createRange()
                 newRange.selectNodeContents(targetNode)
                 newRange.collapse(True)
                 selection.removeAllRanges()
@@ -1737,10 +1752,10 @@ def each_button_gse7(button):
                 pass
         elif styleType == "code":
             # Apply inline code wrapping
-            const selection = window.getSelection()
+            selection = window.getSelection()
             if selection.rangeCount:
-                const range = selection.getRangeAt(0)
-                const codeSpan = document.createElement("code")
+                range = selection.getRangeAt(0)
+                codeSpan = document.createElement("code")
                 codeSpan.style.cssText = "background: rgba(0,0,0,0.06); padding: 2px 4px; border-radius: 4px; font-family: monospace;"
                 codeSpan.appendChild(range.extractContents())
                 range.insertNode(codeSpan)
@@ -1799,12 +1814,12 @@ wrapper = document.querySelector(".workspace-viewport-wrapper")
 def on_mouseup_gse7():
     selection = window.getSelection()
     if not selection.isCollapsed and canvas.contains(selection.anchorNode):
-        const range = selection.getRangeAt(0)
-        const rangeRect = range.getBoundingClientRect()
-        const wrapperRect = wrapper.getBoundingClientRect()
+        range = selection.getRangeAt(0)
+        rangeRect = range.getBoundingClientRect()
+        wrapperRect = wrapper.getBoundingClientRect()
         # Calculate position relative to the workspace wrapper
-        const top = rangeRect.top - wrapperRect.top - selectionToolbar.offsetHeight - 10
-        const left = rangeRect.left - wrapperRect.left + rangeRect.width / 2 - selectionToolbar.offsetWidth / 2
+        top = rangeRect.top - wrapperRect.top - selectionToolbar.offsetHeight - 10
+        left = rangeRect.left - wrapperRect.left + rangeRect.width / 2 - selectionToolbar.offsetWidth / 2
         selectionToolbar.style.top = f"{Math.max(10, top)}px"
         selectionToolbar.style.left = f"{Math.max(10, left)}px"
         selectionToolbar.style.display = "flex"
@@ -1826,12 +1841,12 @@ def on_click_gse7_2(e):
         else:
             document.execCommand(styleAction, False, None)
     elif classAction:
-        const selection = window.getSelection()
+        selection = window.getSelection()
         if not selection.isCollapsed:
-            const span = document.createElement("span")
+            span = document.createElement("span")
             span.className = classAction
             span.textContent = selection.toString()
-            const range = selection.getRangeAt(0)
+            range = selection.getRangeAt(0)
             range.deleteContents()
             range.insertNode(span)
 selectionToolbar.addEventListener("click", on_click_gse7_2)
@@ -1895,7 +1910,7 @@ def syncToolbarWithSelection():
     # 1. Sync Font Family Dropdown Safely
     fontSelectEl = document.getElementById("font-family-select")
     if fontSelectEl and computed.fontFamily:
-        const fontFamily = computed.fontFamily.replace(regex("['\"]+", "g"), "").toLowerCase()
+        fontFamily = computed.fontFamily.replace(regex("['\"]+", "g"), "").toLowerCase()
         for option in fontSelectEl.options:
             if fontFamily.includes(option.value.toLowerCase()):
                 fontSelectEl.value = option.value
@@ -1903,7 +1918,7 @@ def syncToolbarWithSelection():
     # 2. Sync Block Format Dropdown Safely
     blockSelectEl = document.getElementById("block-format-select")
     if blockSelectEl and node.tagName:
-        const tagName = node.tagName.toLowerCase()
+        tagName = node.tagName.toLowerCase()
         if ["h1", "h2", "h3", "p", "blockquote", "pre"].includes(tagName):
             blockSelectEl.value = tagName
         else:
@@ -1911,13 +1926,13 @@ def syncToolbarWithSelection():
     # 3. Sync Text Color Picker Safely
     textColorPickerEl = document.getElementById("text-color-picker")
     if textColorPickerEl and computed.color:
-        const hexColor = rgbToHex(computed.color)
+        hexColor = rgbToHex(computed.color)
         if hexColor:
             textColorPickerEl.value = hexColor
     # 4. Sync Highlighter Color Picker Safely
     highlighterPickerEl = document.getElementById("highlighter-picker")
     if highlighterPickerEl and computed.backgroundColor:
-        const hexBg = rgbToHex(computed.backgroundColor)
+        hexBg = rgbToHex(computed.backgroundColor)
         if hexBg:
             highlighterPickerEl.value = hexBg
 # ==========================================
@@ -1961,7 +1976,7 @@ def syncTopBarWithSelection():
     # Sync Font Name Dropdown
     const fontSelect = topFormatBar.querySelector("[data-edit-action=\"fontName\"]")
     if fontSelect and computed.fontFamily:
-        const fontFamily = computed.fontFamily.replace(regex("['\"]+", "g"), "").toLowerCase()
+        fontFamily = computed.fontFamily.replace(regex("['\"]+", "g"), "").toLowerCase()
         for option in fontSelect.options:
             if fontFamily.includes(option.value.toLowerCase()):
                 fontSelect.value = option.value
@@ -2109,13 +2124,13 @@ def fmtApplyHighlight(cls):
         return False
     range = sel.getRangeAt(0)
     try:
-        const span = document.createElement("span")
+        span = document.createElement("span")
         span.className = cls
         span.setAttribute("spellcheck", "false")
         if range.collapsed:
             span.appendChild(document.createTextNode(""))
             range.insertNode(span)
-            const caret = document.createRange()
+            caret = document.createRange()
             caret.setStart(span.firstChild, 0)
             caret.collapse(True)
             sel.removeAllRanges()
@@ -2123,7 +2138,7 @@ def fmtApplyHighlight(cls):
         else:
             span.appendChild(range.extractContents())
             range.insertNode(span)
-            const reselected = document.createRange()
+            reselected = document.createRange()
             reselected.selectNodeContents(span)
             sel.removeAllRanges()
             sel.addRange(reselected)
@@ -2153,13 +2168,13 @@ def fmtApplyChip(cls):
         return False
     range = sel.getRangeAt(0)
     try:
-        const span = document.createElement("span")
+        span = document.createElement("span")
         span.className = cls
         span.setAttribute("spellcheck", "false")
         if range.collapsed:
             span.appendChild(document.createTextNode(""))
             range.insertNode(span)
-            const caret = document.createRange()
+            caret = document.createRange()
             caret.setStart(span.firstChild, 0)
             caret.collapse(True)
             sel.removeAllRanges()
@@ -2167,7 +2182,7 @@ def fmtApplyChip(cls):
         else:
             span.appendChild(range.extractContents())
             range.insertNode(span)
-            const reselected = document.createRange()
+            reselected = document.createRange()
             reselected.selectNodeContents(span)
             sel.removeAllRanges()
             sel.addRange(reselected)
@@ -2245,7 +2260,7 @@ def fmtWireChips():
         document.addEventListener("click", on_click_50)
         def on_keydown_2(ev):
             if ev.key == "Escape":
-                const pop = document.getElementById("cp-popup")
+                pop = document.getElementById("cp-popup")
                 if pop:
                     pop.hidden = True
         document.addEventListener("keydown", on_keydown_2)
@@ -2262,13 +2277,13 @@ def fmtApplyAqua(cls):
         return False
     range = sel.getRangeAt(0)
     try:
-        const span = document.createElement("span")
+        span = document.createElement("span")
         span.className = cls
         span.setAttribute("spellcheck", "false")
         if range.collapsed:
             span.appendChild(document.createTextNode(""))
             range.insertNode(span)
-            const caret = document.createRange()
+            caret = document.createRange()
             caret.setStart(span.firstChild, 0)
             caret.collapse(True)
             sel.removeAllRanges()
@@ -2276,7 +2291,7 @@ def fmtApplyAqua(cls):
         else:
             span.appendChild(range.extractContents())
             range.insertNode(span)
-            const reselected = document.createRange()
+            reselected = document.createRange()
             reselected.selectNodeContents(span)
             sel.removeAllRanges()
             sel.addRange(reselected)
@@ -2354,7 +2369,7 @@ def fmtWireAqua():
         document.addEventListener("click", on_click_54)
         def on_keydown_3(ev):
             if ev.key == "Escape":
-                const pop = document.getElementById("aq-popup")
+                pop = document.getElementById("aq-popup")
                 if pop:
                     pop.hidden = True
         document.addEventListener("keydown", on_keydown_3)
@@ -2419,7 +2434,7 @@ def fmtWireHighlighter():
         document.addEventListener("click", on_click_58)
         def on_keydown_4(ev):
             if ev.key == "Escape":
-                const pop = document.getElementById("hl-popup")
+                pop = document.getElementById("hl-popup")
                 if pop:
                     pop.hidden = True
         document.addEventListener("keydown", on_keydown_4)
@@ -2449,8 +2464,8 @@ def fmtExitRemoveSelectedStyles():
             el = el.parentElement
     [selection.anchorNode, selection.focusNode].forEach(each_n)
     try:
-        const host = range.commonAncestorContainer
-        const scope = host if host and host.nodeType == 1 else host and host.parentElement
+        host = range.commonAncestorContainer
+        scope = host if host and host.nodeType == 1 else host and host.parentElement
         if scope and scope.querySelectorAll:
             def each_el(el):
                 inside = False
@@ -2526,7 +2541,7 @@ def fmtExitFormattingNow():
     # At the very start? Hop back out front. Otherwise hop forward!
     atStart = False
     try:
-        const probe = document.createRange()
+        probe = document.createRange()
         probe.selectNodeContents(styled)
         probe.setEnd(selection.anchorNode, selection.anchorOffset)
         atStart = probe.toString().length == 0
@@ -2604,12 +2619,12 @@ def fmtApplyBasicStyle(tag):
             if not n:
                 return None
             return n.parentElement if n.nodeType == Node.TEXT_NODE else n
-        const nodeEl = fn_n
+        nodeEl = fn_n
         # --- Collapsed: inside the style? Free the NEXT letter, keep the word! ---
         if range.collapsed:
-            const here = nodeEl(sel.anchorNode)
-            const wrap = here.closest("b,strong,i,em,u,s,strike,del") if here and here.closest and here != canvas else None
-            let mine = wrap
+            here = nodeEl(sel.anchorNode)
+            wrap = here.closest("b,strong,i,em,u,s,strike,del") if here and here.closest and here != canvas else None
+            mine = wrap
             while mine and not fmtBasicTagMatches(mine, tag):
                 mine = mine.parentElement.closest("b,strong,i,em,u,s,strike,del") if mine.parentElement and mine.parentElement.closest else None
             if mine and mine != canvas and canvas.contains(mine):
@@ -2622,17 +2637,17 @@ def fmtApplyBasicStyle(tag):
                         syncTopBarWithSelection()
                     return True
                 # Real word: split-and-exit! Style stays, caret parks outside!
-                let atStart = False
-                let atEnd = False
+                atStart = False
+                atEnd = False
                 try:
-                    const p1 = document.createRange()
+                    p1 = document.createRange()
                     p1.selectNodeContents(mine)
                     p1.setEnd(sel.anchorNode, sel.anchorOffset)
                     atStart = p1.toString().length == 0
                 except Exception as e:
                     atStart = False
                 try:
-                    const p2 = document.createRange()
+                    p2 = document.createRange()
                     p2.setStart(sel.anchorNode, sel.anchorOffset)
                     p2.setEnd(mine, mine.childNodes.length)
                     atEnd = p2.toString().length == 0
@@ -2652,15 +2667,15 @@ def fmtApplyBasicStyle(tag):
                         sel.removeAllRanges()
                         sel.addRange(caret)
                     else:
-                        const after = document.createRange()
+                        after = document.createRange()
                         after.setStart(sel.anchorNode, sel.anchorOffset)
                         after.setEnd(mine, mine.childNodes.length)
-                        const frag = after.extractContents()
-                        const clone = mine.cloneNode(False)
+                        frag = after.extractContents()
+                        clone = mine.cloneNode(False)
                         clone.appendChild(frag)
                         mine.parentNode.insertBefore(clone, mine.nextSibling)
-                        const parent = mine.parentNode
-                        const idx = Array.prototype.indexOf.call(parent.childNodes, clone)
+                        parent = mine.parentNode
+                        idx = Array.prototype.indexOf.call(parent.childNodes, clone)
                         const caret = document.createRange()
                         caret.setStart(parent, idx)
                         caret.collapse(True)
@@ -2694,28 +2709,28 @@ def fmtApplyBasicStyle(tag):
         def fn_2():
             a = nodeEl(sel.anchorNode)
             return a.closest("b,strong,i,em,u,s,strike,del") if a and a.closest else None
-        const aWrapRaw = fn_2()
+        aWrapRaw = fn_2()
         def fn_3():
             f = nodeEl(sel.focusNode)
             return f.closest("b,strong,i,em,u,s,strike,del") if f and f.closest else None
-        const fWrapRaw = fn_3()
+        fWrapRaw = fn_3()
         def fn_w(w):
             m = w
             while m and not fmtBasicTagMatches(m, tag):
                 m = m.parentElement.closest("b,strong,i,em,u,s,strike,del") if m.parentElement and m.parentElement.closest else None
             return m if m and m != canvas and canvas.contains(m) else None
-        const matchUp = fn_w
-        const aMine = matchUp(aWrapRaw)
-        const fMine = matchUp(fWrapRaw)
+        matchUp = fn_w
+        aMine = matchUp(aWrapRaw)
+        fMine = matchUp(fWrapRaw)
         if aMine or fMine:
-            const saved = range.cloneRange()
+            saved = range.cloneRange()
             if aMine:
                 fmtUnwrapInline(aMine)
             if fMine and fMine != aMine and fMine.isConnected:
                 fmtUnwrapInline(fMine)
             try:
-                const host = range.commonAncestorContainer
-                const scope = host if host and host.nodeType == 1 else host and host.parentElement
+                host = range.commonAncestorContainer
+                scope = host if host and host.nodeType == 1 else host and host.parentElement
                 if scope and scope.querySelectorAll:
                     def each_x(x):
                         if not x.isConnected or not canvas.contains(x):
@@ -2748,7 +2763,7 @@ def fmtApplyBasicStyle(tag):
         const el = document.createElement(tag)
         el.appendChild(range.extractContents())
         range.insertNode(el)
-        const reselected = document.createRange()
+        reselected = document.createRange()
         reselected.selectNodeContents(el)
         sel.removeAllRanges()
         sel.addRange(reselected)
@@ -2773,7 +2788,7 @@ def fmtWireExitAndBasic():
         btn.addEventListener("mousedown", on_mousedown_12)
         def on_click_59():
             if not pair[1]:
-                const pop = document.getElementById("hl-popup")
+                pop = document.getElementById("hl-popup")
                 if pop:
                     pop.hidden = True
                 fmtExitFormattingNow()
@@ -2833,7 +2848,7 @@ def fmtResetColor(prop):
                 pass
             touched = True
         if el.style:
-            let v = ""
+            v = ""
             try:
                 v = el.style.getPropertyValue(cssProp) or ""
             except Exception as e:
@@ -2861,7 +2876,7 @@ def fmtUpdateResetButtons():
     sel = window.getSelection()
     anchorEl = None
     if sel.rangeCount:
-        const a = sel.anchorNode
+        a = sel.anchorNode
         if a and canvas.contains(a):
             anchorEl = a.parentElement if a.nodeType == Node.TEXT_NODE else a
     def hasExplicit(prop, isText):
@@ -2915,9 +2930,9 @@ def fmtAlignBlocks(align):
             pass
     Array.from(canvas.children).forEach(each_kid)
     if not blocks.length:
-        const node = sel.anchorNode
-        const el = node.parentElement if node.nodeType == Node.TEXT_NODE else node
-        const block = fmtAlignScope(el) if el and el.closest else None
+        node = sel.anchorNode
+        el = node.parentElement if node.nodeType == Node.TEXT_NODE else node
+        block = fmtAlignScope(el) if el and el.closest else None
         if block and canvas.contains(block):
             blocks.push(block)
     def each_b(b):
@@ -2957,7 +2972,7 @@ def fmtIndentBlocks(dir):
         canvas.insertBefore(div, start)
         n = start
         while n and not isBlock(n):
-            const next = n.nextSibling
+            next = n.nextSibling
             div.appendChild(n)
             if n.nodeName == "BR":
                 break
@@ -2972,7 +2987,7 @@ def fmtIndentBlocks(dir):
                     return range.intersectsNode(li)
                 except Exception as e:
                     return False
-            const items = Array.from(b.children).filter(keep_li)
+            items = Array.from(b.children).filter(keep_li)
             def each_li(li):
                 if blocks.indexOf(li) < 0:
                     blocks.push(li)
@@ -2993,8 +3008,8 @@ def fmtIndentBlocks(dir):
             add(wrapRun(kid))
     Array.from(canvas.childNodes).forEach(each_kid_2)
     if not blocks.length:
-        const el = saved.a.parentElement if saved.a and saved.a.nodeType == 3 else saved.a
-        const b = el.closest("li, div, p, h1, h2, h3, h4, blockquote") if el and el.closest else None
+        el = saved.a.parentElement if saved.a and saved.a.nodeType == 3 else saved.a
+        b = el.closest("li, div, p, h1, h2, h3, h4, blockquote") if el and el.closest else None
         if b and b != canvas and canvas.contains(b):
             blocks.push(b)
     def level(b):
@@ -3004,8 +3019,8 @@ def fmtIndentBlocks(dir):
         was = level(b)
         if dir < 0 and was == 0:
             # an old-style indent (a typed tab at the start): take one away
-            const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT)
-            let t = walker.nextNode()
+            walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT)
+            t = walker.nextNode()
             while t and t.nodeValue == "":
                 t = walker.nextNode()
             if t and t.nodeValue.charAt(0) == "\t":
@@ -3037,7 +3052,7 @@ def fmtAlignScope(el):
     while node and typeof(canvas) != "undefined" and canvas and canvas.contains(node):
         if node == canvas:
             return canvas
-        let disp = ""
+        disp = ""
         try:
             disp = String((window.getComputedStyle(node) or {}).display or "").toLowerCase()
         except Exception as e:
@@ -3054,15 +3069,15 @@ def fmtSyncAlignButtons():
     # NOTE: the blinking cursor lives at the FOCUS end (anchor == focus collapsed)!
     align = None
     try:
-        const sel = window.getSelection()
+        sel = window.getSelection()
         if sel.rangeCount:
-            let node = sel.focusNode or sel.anchorNode
+            node = sel.focusNode or sel.anchorNode
             if node and typeof(canvas) != "undefined" and canvas and canvas.contains(node):
                 align = "left"
-                const el = node.parentElement if node.nodeType == Node.TEXT_NODE else node
-                const scope = fmtAlignScope(el) or canvas if el and el.closest else canvas
-                const computed = window.getComputedStyle(scope)
-                const t = (computed and computed.textAlign or scope.style.textAlign or "").toLowerCase()
+                el = node.parentElement if node.nodeType == Node.TEXT_NODE else node
+                scope = fmtAlignScope(el) or canvas if el and el.closest else canvas
+                computed = window.getComputedStyle(scope)
+                t = (computed and computed.textAlign or scope.style.textAlign or "").toLowerCase()
                 if t == "center" or t == "-webkit-center":
                     align = "center"
                 elif t == "right" or t == "end" or t == "-webkit-right":
@@ -3089,12 +3104,12 @@ def fmtWrapInline(prop, value):
         return False
     range = sel.getRangeAt(0)
     try:
-        const span = document.createElement("span")
+        span = document.createElement("span")
         span.style.setProperty(prop, value)
         if range.collapsed:
             span.appendChild(document.createTextNode(""))
             range.insertNode(span)
-            const caret = document.createRange()
+            caret = document.createRange()
             caret.setStart(span.firstChild, 0)
             caret.collapse(True)
             sel.removeAllRanges()
@@ -3102,7 +3117,7 @@ def fmtWrapInline(prop, value):
         else:
             span.appendChild(range.extractContents())
             range.insertNode(span)
-            const reselected = document.createRange()
+            reselected = document.createRange()
             reselected.selectNodeContents(span)
             sel.removeAllRanges()
             sel.addRange(reselected)
@@ -3120,7 +3135,7 @@ def fmtApplyWeight(value):
     elif v == "bold":
         v = "700"
     if FMT_WEIGHT_STEPS.indexOf(v) == -1:
-        const n = parseInt(v, 10)
+        n = parseInt(v, 10)
         v = "400" if isNaN(n) else String(Math.min(900, Math.max(100, Math.round(n / 100) * 100)))
     playAeroClickSound(600, 0.08)
     return fmtWrapInline("font-weight", v)
@@ -3136,10 +3151,10 @@ var FMT_DEFAULT_STYLES = [{"label": "Orb Yellow", "cls": "gel-orb gel-y"}, {"lab
 def fmtExtensionVariants():
     out = []
     try:
-        const M = window.KeydownPacks
+        M = window.KeydownPacks
         if not M or not M.catalog or typeof(M.installed) != "function":
             return out
-        const installed = M.installed()
+        installed = M.installed()
         def each_ext(ext):
             if ext.category != "styles":
                 return
@@ -3177,7 +3192,7 @@ def fmtApplyPickerClass(cls):
                 span.setAttribute("spellcheck", "false")
                 span.appendChild(document.createTextNode(""))
                 range.insertNode(span)
-                const caret = document.createRange()
+                caret = document.createRange()
                 caret.setStart(span.firstChild, 0)
                 caret.collapse(True)
                 sel.removeAllRanges()
@@ -3190,7 +3205,7 @@ def fmtApplyPickerClass(cls):
                 return True
             except Exception as e:
                 return False
-        const M = window.KeydownPacks
+        M = window.KeydownPacks
         if M and typeof(M.apply) == "function":
             M.apply(cls)
             return True
@@ -3217,7 +3232,7 @@ var FMT_PICKER_VIEW_KEY = "bitbook_picker_view"
 var fmtPickerTab = "default"
 var fmtPickerView = "list"
 try:
-    const pv = localStorage.getItem(FMT_PICKER_VIEW_KEY)
+    pv = localStorage.getItem(FMT_PICKER_VIEW_KEY)
     if pv == "mini" or pv == "list":
         fmtPickerView = pv
 except Exception as e:
@@ -3251,7 +3266,7 @@ def fmtRenderStylePicker():
         list.classList.remove("mini")
     list.innerHTML = ""
     if not items.length:
-        const p = document.createElement("p")
+        p = document.createElement("p")
         p.className = "style-picker-empty"
         p.textContent = "No extension styles installed yet." if isExt else "No default styles found."
         list.appendChild(p)
@@ -3280,7 +3295,7 @@ def fmtRenderStylePicker():
             const sw = document.createElement("span")
             sw.className = "picker-preview " + item.cls
             sw.textContent = "Ab"
-            const nm = document.createElement("span")
+            nm = document.createElement("span")
             nm.className = "picker-name"
             nm.textContent = item.label + (" (Get)" if item.extId and not item.installed else "")
             btn.appendChild(sw)
@@ -3337,7 +3352,7 @@ def fmtWireStylePicker():
             cls = btn.getAttribute("data-picker-class")
             extId = btn.getAttribute("data-picker-ext")
             try:
-                const M = window.KeydownPacks
+                M = window.KeydownPacks
                 if extId and M and typeof(M.installed) == "function" and typeof(M.install) == "function":
                     if M.installed().indexOf(extId) == -1:
                         M.install(extId)
@@ -3390,7 +3405,7 @@ var kdPageOrient = "portrait"
 var KD_DOC_PASSWORD_KEY = "bitbook_note_password"
 var kdDocPasswordHash = ""
 try:
-    const ph = localStorage.getItem(KD_DOC_PASSWORD_KEY)
+    ph = localStorage.getItem(KD_DOC_PASSWORD_KEY)
     if ph:
         kdDocPasswordHash = ph
 except Exception as e:
@@ -3401,7 +3416,7 @@ def kdHashPassword(pw):
     h1 = 0xdeadbeef
     h2 = 0x41c6ce57
     cfor let i = 0; i < s.length; i += 1:
-        const ch = s.charCodeAt(i)
+        ch = s.charCodeAt(i)
         h1 = Math.imul(h1 ^ ch, 2654435761)
         h2 = Math.imul(h2 ^ ch, 1597334677)
     h1 = Math.imul(h1 ^ h1 >>> 16, 2246822507) ^ Math.imul(h2 ^ h2 >>> 13, 3266489909)
@@ -3418,12 +3433,12 @@ def kdSetDocPassword(value):
         pass
     kdRenderDocSettings()
 try:
-    const sid = localStorage.getItem(KD_PAGE_SIZE_KEY)
+    sid = localStorage.getItem(KD_PAGE_SIZE_KEY)
     def any_s(s):
         return s.id == sid
     if sid and KD_PAGE_SIZES.some(any_s):
         kdPageSizeId = sid
-    const so = localStorage.getItem(KD_PAGE_ORIENT_KEY)
+    so = localStorage.getItem(KD_PAGE_ORIENT_KEY)
     if so == "landscape" or so == "portrait":
         kdPageOrient = so
 except Exception as e:
@@ -3448,7 +3463,7 @@ def kdPageHeight():
 def kdApplyPageSize():
     try:
         if typeof(canvasViewport) != "undefined" and canvasViewport:
-            const w = kdPageWidth()
+            w = kdPageWidth()
             if w:
                 canvasViewport.style.maxWidth = w + "px"
             else:
@@ -3499,7 +3514,7 @@ def kdRenderDocSettings():
 var FMT_GROUPS = ["main", "style", "doc"]
 def fmtStoredGroup():
     try:
-        const g = localStorage.getItem(FMT_GROUP_KEY)
+        g = localStorage.getItem(FMT_GROUP_KEY)
         if FMT_GROUPS.indexOf(g) != -1:
             return g
     except Exception as e:
@@ -3579,7 +3594,7 @@ var FMT_INLINE_TAGS = "b, strong, i, em, u, strike, s, font"
 def fmtScopeRange():
     sel = window.getSelection()
     if sel.rangeCount:
-        const r = sel.getRangeAt(0)
+        r = sel.getRangeAt(0)
         if not sel.isCollapsed and canvas.contains(r.commonAncestorContainer):
             return {"range": r, "whole": False}
     full = document.createRange()
@@ -3599,7 +3614,7 @@ def fmtUnwrap(el):
     parent = el.parentNode
     moved = []
     while el.firstChild:
-        const kid = el.firstChild
+        kid = el.firstChild
         parent.insertBefore(kid, el)
         moved.push(kid)
     parent.removeChild(el)
@@ -3629,18 +3644,18 @@ def fmtEachTouching(scopeEl, range, collect, fn, strict):
     root = None
     snap = None
     try:
-        const node = cac
-        const el = node.parentElement if node.nodeType == Node.TEXT_NODE else node
+        node = cac
+        el = node.parentElement if node.nodeType == Node.TEXT_NODE else node
         if el and el.closest:
-            const block = el.closest("div, p, li, h1, h2, h3, blockquote")
+            block = el.closest("div, p, li, h1, h2, h3, blockquote")
             if block and canvas.contains(block):
                 root = block
         if not root:
             root = canvas
-        const preS = range.cloneRange()
+        preS = range.cloneRange()
         preS.selectNodeContents(root)
         preS.setEnd(range.startContainer, range.startOffset)
-        const preE = range.cloneRange()
+        preE = range.cloneRange()
         preE.selectNodeContents(root)
         preE.setEnd(range.endContainer, range.endOffset)
         snap = {"s": preS.toString().length, "e": preE.toString().length}
@@ -3667,10 +3682,10 @@ def fmtEachTouching(scopeEl, range, collect, fn, strict):
             return False
         if snap and root:
             try:
-                const r = document.createRange()
+                r = document.createRange()
                 r.selectNodeContents(root)
                 r.setEnd(el, 0)
-                const s = r.toString().length
+                s = r.toString().length
                 const e = s + (el.textContent or "").length
                 return s < snap.e and e > snap.s
             except Exception as err:
@@ -3739,17 +3754,17 @@ def fmtUnwrapTagsInScope(tagList):
     return fmtEachTouching(scopeEl, scope.range, fmt_each_touching_fn_3, fmt_each_touching_fn_el_3, False)
 var FMT_STYLE_TAGS = ["B", "STRONG", "I", "EM", "U", "STRIKE", "S", "A", "CODE"]
 var FMT_STYLE_SPAN_SEL = FMT_HIGHLIGHT_SEL + ", " + FMT_EFFECT_SEL + ", span[class*=\"orange-hl-\"], span[class*=\"green-hl-\"], span[class*=\"blue-hl-\"], span[class*=\"pool-hl-\"], span[class*=\"mkt-cp-\"], span[class*=\"bcp-\"], span[class*=\"pill-hl-\"], span[class*=\"hl-\"], span[class*=\"cp-\"], span[class*=\"aq-\"]"
-def fn_v_gse7(v):
+def test_gse7(v):
     return v == "bold" or v == "bolder" or parseInt(v, 10) >= 600
-def fn_v_gse7_2(v):
+def test_gse7_2(v):
     return v == "italic" or v == "oblique"
-def fn_v_gse7_3(v):
+def test_gse7_3(v):
     return not not (v or "").trim()
-def fn_v_gse7_4(v):
+def test_gse7_4(v):
     return (v or "").indexOf("underline") != -1
-def fn_v_gse7_5(v):
+def test_gse7_5(v):
     return (v or "").indexOf("line-through") != -1
-var FMT_INLINE_PROPS = [{"prop": "fontWeight", "cssProp": "font-weight", "css": "bold", "label": "Bold", "test": fn_v_gse7}, {"prop": "fontStyle", "cssProp": "font-style", "css": "italic", "label": "Italic", "test": fn_v_gse7_2}, {"prop": "fontSize", "cssProp": "font-size", "css": "18px", "label": "Size", "test": fn_v_gse7_3}, {"prop": "textDecoration", "cssProp": "text-decoration", "css": "underline", "label": "Underline", "test": fn_v_gse7_4}, {"prop": "textDecoration", "cssProp": "text-decoration", "css": "line-through", "label": "Strikethrough", "test": fn_v_gse7_5}]
+var FMT_INLINE_PROPS = [{"prop": "fontWeight", "cssProp": "font-weight", "css": "bold", "label": "Bold", "test": test_gse7}, {"prop": "fontStyle", "cssProp": "font-style", "css": "italic", "label": "Italic", "test": test_gse7_2}, {"prop": "fontSize", "cssProp": "font-size", "css": "18px", "label": "Size", "test": test_gse7_3}, {"prop": "textDecoration", "cssProp": "text-decoration", "css": "underline", "label": "Underline", "test": test_gse7_4}, {"prop": "textDecoration", "cssProp": "text-decoration", "css": "line-through", "label": "Strikethrough", "test": test_gse7_5}]
 def fmtCheckInline(el, consider):
     if not el or not el.style:
         return
@@ -3784,10 +3799,10 @@ def fmtTagLabel(tag):
 def fmtPackSuffix():
     sels = []
     try:
-        const M = window.KeydownPacks
+        M = window.KeydownPacks
         if not M or not M.catalog or typeof(M.installed) != "function":
             return ""
-        const installed = M.installed()
+        installed = M.installed()
         def each_ext_2(ext):
             if installed.indexOf(ext.id) == -1:
                 return
@@ -3857,16 +3872,16 @@ def fmtRescueSelection(fn):
     sel = window.getSelection()
     saved = None
     if sel.rangeCount:
-        const r = sel.getRangeAt(0)
-        let node = r.commonAncestorContainer
-        const el = node.parentElement if node.nodeType == Node.TEXT_NODE else node
-        const block = el.closest("div, p, li, h1, h2, h3, blockquote") or canvas if el and el.closest else canvas
+        r = sel.getRangeAt(0)
+        node = r.commonAncestorContainer
+        el = node.parentElement if node.nodeType == Node.TEXT_NODE else node
+        block = el.closest("div, p, li, h1, h2, h3, blockquote") or canvas if el and el.closest else canvas
         if canvas.contains(block):
             try:
-                const preS = r.cloneRange()
+                preS = r.cloneRange()
                 preS.selectNodeContents(block)
                 preS.setEnd(r.startContainer, r.startOffset)
-                const preE = r.cloneRange()
+                preE = r.cloneRange()
                 preE.selectNodeContents(block)
                 preE.setEnd(r.endContainer, r.endOffset)
                 saved = {"block": block, "s": preS.toString().length, "e": preE.toString().length}
@@ -3879,15 +3894,15 @@ def fmtRescueSelection(fn):
         return out
     if saved and canvas.contains(saved.block):
         try:
-            const walker = document.createTreeWalker(saved.block, NodeFilter.SHOW_TEXT)
-            const nodes = []
+            walker = document.createTreeWalker(saved.block, NodeFilter.SHOW_TEXT)
+            nodes = []
             let n
             while (n := walker.nextNode()):
                 nodes.push(n)
             if nodes.length:
                 def reduce_a(a, t):
                     return a + t.nodeValue.length
-                const total = nodes.reduce(reduce_a, 0)
+                total = nodes.reduce(reduce_a, 0)
                 def fn_abs(abs):
                     abs = Math.max(0, Math.min(abs, total))
                     acc = 0
@@ -3897,10 +3912,10 @@ def fmtRescueSelection(fn):
                         acc += t.nodeValue.length
                     last = nodes[nodes.length - 1]
                     return {"node": last, "off": last.nodeValue.length}
-                const point = fn_abs
-                const a = point(saved.s)
-                const b = point(saved.e)
-                const nr = document.createRange()
+                point = fn_abs
+                a = point(saved.s)
+                b = point(saved.e)
+                nr = document.createRange()
                 nr.setStart(a.node, a.off)
                 nr.setEnd(b.node, b.off)
                 sel.removeAllRanges()
@@ -3915,12 +3930,12 @@ def fmtRemoveStyle(style):
     if style.kind == "tag":
         return fmtUnwrapTagsInScope(style.tag)
     if style.kind == "inline":
-        const range = sel.getRangeAt(0)
+        range = sel.getRangeAt(0)
         if not canvas.contains(range.commonAncestorContainer):
             return 0
-        const scope = {"range": range}
-        const scopeEl = fmtScopeEl(scope)
-        const cands = []
+        scope = {"range": range}
+        scopeEl = fmtScopeEl(scope)
+        cands = []
         if scopeEl.querySelectorAll:
             def each_el_8(el):
                 cands.push(el)
@@ -4118,8 +4133,8 @@ if typeof(canvas) != "undefined" and canvas:
     fmtWireSidebar()
     # Throttled: selectionchange storms coalesce instead of rebuilding
     # the inspector on every single tick!
-    let fmtRefreshArmed = True
-    let fmtRefreshQueued = False
+    fmtRefreshArmed = True
+    fmtRefreshQueued = False
     def fn_4():
         if not fmtRefreshArmed:
             fmtRefreshQueued = True
@@ -4137,7 +4152,7 @@ if typeof(canvas) != "undefined" and canvas:
                 fmtRefreshQueued = False
                 fmtRefresh()
         setTimeout(later_5, 120)
-    const fmtRefresh = fn_4
+    fmtRefresh = fn_4
     canvas.addEventListener("keyup", fmtRefresh)
     canvas.addEventListener("mouseup", fmtRefresh)
     document.addEventListener("selectionchange", fmtRefresh)
@@ -4176,22 +4191,22 @@ def kdInsertFootnoteRef(label, textNode, caretOffset, range, selection):
         return False
     slug = kdFootnoteSlug(label)
     try:
-        const tail = String(label or "")
-        const r = document.createRange()
+        tail = String(label or "")
+        r = document.createRange()
         r.setStart(textNode, caretOffset - (tail.length + 3))
         r.setEnd(textNode, caretOffset)
         r.deleteContents()
-        const a = document.createElement("a")
-        const existing = canvas.querySelectorAll("a.kd-footnote-ref[href=\"#fn-" + slug + "\"]").length
+        a = document.createElement("a")
+        existing = canvas.querySelectorAll("a.kd-footnote-ref[href=\"#fn-" + slug + "\"]").length
         a.id = "fnref-" + slug + "-" + (existing + 1)
         a.className = "kd-footnote-ref"
         a.setAttribute("href", "#fn-" + slug)
         a.setAttribute("spellcheck", "false")
         a.textContent = label
         r.insertNode(a)
-        const sp = document.createTextNode(" ")
+        sp = document.createTextNode(" ")
         a.parentNode.insertBefore(sp, a.nextSibling)
-        const caret = document.createRange()
+        caret = document.createRange()
         caret.setStart(sp, 1)
         caret.collapse(True)
         selection.removeAllRanges()
@@ -4207,25 +4222,25 @@ def kdInsertFootnoteDef(slug, label, bodyText, textNode, range, selection):
     if typeof(canvas) == "undefined" or not canvas:
         return False
     try:
-        const block = textNode.parentElement
+        block = textNode.parentElement
         if not block or not canvas.contains(block) or textNode.previousSibling:
             return False
         block.textContent = ""
-        const def_ = document.createElement("div")
+        def_ = document.createElement("div")
         def_.className = "kd-footnote-def"
         def_.id = "fn-" + slug
-        const tag = document.createElement("span")
+        tag = document.createElement("span")
         tag.className = "kd-footnote-tag"
         tag.textContent = label
         def_.appendChild(tag)
         def_.appendChild(document.createTextNode(" "))
-        const span = document.createElement("span")
+        span = document.createElement("span")
         span.className = "kd-footnote-text"
         span.textContent = bodyText
         def_.appendChild(span)
         def_.appendChild(document.createTextNode(" "))
         block.appendChild(def_)
-        const caret = document.createRange()
+        caret = document.createRange()
         caret.setStart(def_.lastChild, 1)
         caret.collapse(True)
         selection.removeAllRanges()
@@ -4243,12 +4258,12 @@ def kdTryFootnoteSpace(e, currentLineText, textNode, range, selection):
     if not selection.isCollapsed:
         return False
     try:
-        const anchorEl = textNode.parentElement if textNode.nodeType == Node.TEXT_NODE else textNode
+        anchorEl = textNode.parentElement if textNode.nodeType == Node.TEXT_NODE else textNode
         if anchorEl and anchorEl.closest and anchorEl.closest("a.kd-footnote-ref"):
             return False
         # Reference only here: tail "[^label]" anywhere in the line!
         # (Definitions wait for Enter via kdTryFootnoteEnter!)
-        const rm = regex(r"\[\^([^\]\s][^\]]*)\]$", "").exec(currentLineText)
+        rm = regex(r"\[\^([^\]\s][^\]]*)\]$", "").exec(currentLineText)
         if rm:
             e.preventDefault()
             return kdInsertFootnoteRef(rm[1], textNode, range.startOffset, range, selection)
@@ -4261,13 +4276,13 @@ def kdTryFootnoteEnter(e, selection, range):
     if not selection.isCollapsed:
         return False
     try:
-        const textNode = range.startContainer
+        textNode = range.startContainer
         if not textNode or textNode.nodeType != Node.TEXT_NODE:
             return False
         # Whole line "[^label]: text" with caret at the very end!
         if range.startOffset != textNode.nodeValue.length:
             return False
-        const dm = regex(r"^\[\^([^\]\s][^\]]*)\]:\s(\S[\s\S]*)$", "").exec(textNode.nodeValue)
+        dm = regex(r"^\[\^([^\]\s][^\]]*)\]:\s(\S[\s\S]*)$", "").exec(textNode.nodeValue)
         if not dm:
             return False
         e.preventDefault()
@@ -4299,10 +4314,10 @@ def kdWireFootnotes():
         except Exception as err:
             pass
         try:
-            const r = document.createRange()
+            r = document.createRange()
             r.selectNodeContents(target)
             r.collapse(True)
-            const sel = window.getSelection()
+            sel = window.getSelection()
             sel.removeAllRanges()
             sel.addRange(r)
         except Exception as err:

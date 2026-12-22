@@ -113,13 +113,13 @@
   function makeApi(a, p) {
     let scope, api;
     scope = p.id;
-    function fn_m(m) {
+    function toast_2(m) {
       toast(a.name, String(m));
     }
-    function fn_c(c) {
+    function command_2(c) {
       let cid;
       if (((!c) || (!c.label)) || ((typeof c.run) !== "function")) {
-        throw new Error("A command needs a label and a run function");
+        throw Error("A command needs a label and a run function");
       }
       cid = (scope + ":") + ((c.id || c.label));
       a.cmds.set(cid, {id: cid, plugin: p.name, label: String(c.label), hint: (c.hint ? String(c.hint) : ""), run: c.run, key: (c.key || "")});
@@ -127,13 +127,13 @@
       a.changed();
       return cid;
     }
-    function fn_ev(ev, fn) {
+    function on_2(ev, fn) {
       if ((typeof fn) !== "function") {
         return;
       }
       (a.handlers[ev] = a.handlers[ev] || []).push({plugin: p.id, fn: fn});
     }
-    function fn_css(css) {
+    function style_2(css) {
       let s;
       s = document.createElement("style");
       s.setAttribute("data-plugin", p.id);
@@ -142,12 +142,12 @@
       p._els.push(s);
       return s;
     }
-    function fn_fn(fn) {
+    function on_unload(fn) {
       if ((typeof fn) === "function") {
         p._off.push(fn);
       }
     }
-    function fn_k(k, d) {
+    function get_2(k, d) {
       try {
         var v = localStorage.getItem(((((("radii_pl_" + a.name) + "_") + p.id) + "_") + k));
         return (v == null) ? d : JSON.parse(v);
@@ -158,7 +158,7 @@
         }
       }
     }
-    function fn_k_2(k, v) {
+    function set_2(k, v) {
       try {
         localStorage.setItem(((((("radii_pl_" + a.name) + "_") + p.id) + "_") + k), JSON.stringify(v));
       } catch (__e5) {
@@ -167,7 +167,7 @@
         }
       }
     }
-    function fn_k_3(k) {
+    function remove_2(k) {
       try {
         localStorage.removeItem(((((("radii_pl_" + a.name) + "_") + p.id) + "_") + k));
       } catch (__e6) {
@@ -176,16 +176,16 @@
         }
       }
     }
-    function fn_title(title, body, buttons) {
+    function dialog_2(title, body, buttons) {
       return dialog(title, body, buttons);
     }
-    function fn_q(q, d) {
+    function prompt_2(q, d) {
       return window.prompt(q, ((d == null) ? "" : d));
     }
-    function fn_q_2(q) {
+    function confirm_2(q) {
       return window.confirm(q);
     }
-    api = {app: a.name, id: p.id, name: p.name, toast: fn_m, command: fn_c, on: fn_ev, style: fn_css, onUnload: fn_fn, storage: {get: fn_k, set: fn_k_2, remove: fn_k_3}, dialog: fn_title, prompt: fn_q, confirm: fn_q_2};
+    api = {app: a.name, id: p.id, name: p.name, toast: toast_2, command: command_2, on: on_2, style: style_2, onUnload: on_unload, storage: {get: get_2, set: set_2, remove: remove_2}, dialog: dialog_2, prompt: prompt_2, confirm: confirm_2};
     if (a.host && a.host.api) {
       var extra = a.host.api(api, p) || {};
       function each_k(k) {
@@ -200,18 +200,18 @@
     g = {};
     g.app = a.name;
     g.plugin_name = p.name;
-    function fn_m_2(m) {
+    function toast_3(m) {
       api.toast(((m == null) ? "" : String(m)));
       return null;
     }
-    g.toast = fn_m_2;
-    function fn_label(label, fn, o) {
+    g.toast = toast_3;
+    function command_3(label, fn, o) {
       let reg;
       function fn_f(f, opts) {
-        function fn_2() {
+        function run_2() {
           return f();
         }
-        api.command({label: String(label), hint: ((opts && opts.hint) ? String(opts.hint) : ""), run: fn_2});
+        api.command({label: String(label), hint: ((opts && opts.hint) ? String(opts.hint) : ""), run: run_2});
         return f;
       }
       reg = fn_f;
@@ -224,8 +224,8 @@
       reg(fn, o);
       return null;
     }
-    g.command = fn_label;
-    function fn_ev_2(ev, fn) {
+    g.command = command_3;
+    function on_3(ev, fn) {
       let reg;
       function fn_f_3(f) {
         function on_fn(d) {
@@ -241,51 +241,51 @@
       reg(fn);
       return null;
     }
-    g.on = fn_ev_2;
-    function fn_css_2(css) {
+    g.on = on_3;
+    function style_3(css) {
       api.style(css);
       return null;
     }
-    g.style = fn_css_2;
-    function fn_k_4(k, d) {
+    g.style = style_3;
+    function storage_get_2(k, d) {
       let v;
       v = api.storage.get(String(k), ((d === undefined) ? null : d));
       return v;
     }
-    g.storage_get = fn_k_4;
-    function fn_k_5(k, v) {
+    g.storage_get = storage_get_2;
+    function storage_set_2(k, v) {
       api.storage.set(String(k), v);
       return null;
     }
-    g.storage_set = fn_k_5;
-    function fn_k_6(k) {
+    g.storage_set = storage_set_2;
+    function storage_remove_2(k) {
       api.storage.remove(String(k));
       return null;
     }
-    g.storage_remove = fn_k_6;
-    function fn_q_3(q, d) {
+    g.storage_remove = storage_remove_2;
+    function ask_2(q, d) {
       let v;
       v = window.prompt(String(q), ((d == null) ? "" : String(d)));
       return (v === null) ? null : v;
     }
-    g.ask = fn_q_3;
-    function fn_q_4(q) {
+    g.ask = ask_2;
+    function confirm_3(q) {
       return window.confirm(String(q));
     }
-    g.confirm = fn_q_4;
-    function fn_title_2(title, text) {
+    g.confirm = confirm_3;
+    function dialog_3(title, text) {
       dialog(String(title), (("<div style=\"white-space:pre-wrap\">" + esc(String(((text == null) ? "" : text)))) + "</div>"), [{label: "OK", primary: true}]);
       return null;
     }
-    g.dialog = fn_title_2;
-    function fn_3() {
+    g.dialog = dialog_3;
+    function today_2() {
       return new Date().toISOString().slice(0, 10);
     }
-    g.today = fn_3;
-    function fn_4() {
+    g.today = today_2;
+    function now_2() {
       return new Date().toISOString().slice(0, 19).replace("T", " ");
     }
-    g.now = fn_4;
+    g.now = now_2;
     if (a.host && a.host.script) {
       var extra = a.host.script(api, p) || {};
       function each_k_2(k) {
@@ -306,7 +306,7 @@
         p.lang = "PluginScript";
         var h = readHelping(p.code);
         if (h.problem) {
-          throw new Error(h.problem);
+          throw Error(h.problem);
         }
         if (h.apps.indexOf(a.name) < 0) {
           p.error = (((("This plugin helps " + h.names.join(" and ")) + ", so it stays off in ") + a.name.charAt(0).toUpperCase()) + a.name.slice(1)) + ".";
@@ -315,7 +315,7 @@
           return;
         }
         p.skipped = false;
-        function fn_s_3(s) {
+        function print_2(s) {
           try {
             console.log(((("[" + p.name) + "] ") + s));
           } catch (__e7) {
@@ -324,10 +324,10 @@
             }
           }
         }
-        PluginScript.run(h.code, scriptGlobals(a, p, api), {print: fn_s_3});
+        PluginScript.run(h.code, scriptGlobals(a, p, api), {print: print_2});
       } else {
         p.lang = "JavaScript";
-        new Function("api", "Radii", (((("\"use strict\";\n" + p.code) + "\n//# sourceURL=radii-plugin-") + p.id) + ".js"))(api, api);
+        Function("api", "Radii", (((("\"use strict\";\n" + p.code) + "\n//# sourceURL=radii-plugin-") + p.id) + ".js"))(api, api);
       }
       p.running = true;
     } catch (__e8) {
@@ -372,9 +372,9 @@
     p.running = false;
     a.changed();
   }
-  function fn_name(name, host) {
+  function init_2(name, host) {
     let a;
-    function fn_5() {
+    function changed_2() {
       function each_f_2(f) {
         try {
           f();
@@ -386,7 +386,7 @@
       }
       a.listeners.forEach(each_f_2);
     }
-    a = apps[name] = {name: name, host: (host || {}), list: load(name), cmds: new Map(), handlers: {}, listeners: [], changed: fn_5};
+    a = apps[name] = {name: name, host: (host || {}), list: load(name), cmds: new Map(), handlers: {}, listeners: [], changed: changed_2};
     function each_p(p) {
       if (p.enabled !== false) {
         run(a, p);
@@ -395,22 +395,22 @@
     a.list.forEach(each_p);
     return R;
   }
-  R.init = fn_name;
-  function fn_app_4(app) {
+  R.init = init_2;
+  function list_2(app) {
     return apps[app] ? apps[app].list : [];
   }
-  R.list = fn_app_4;
-  function fn_app_5(app) {
+  R.list = list_2;
+  function commands_2(app) {
     return apps[app] ? Array.from(apps[app].cmds.values()) : [];
   }
-  R.commands = fn_app_5;
-  function fn_app_6(app, fn) {
+  R.commands = commands_2;
+  function on_change(app, fn) {
     if (apps[app]) {
       apps[app].listeners.push(fn);
     }
   }
-  R.onChange = fn_app_6;
-  function fn_app_7(app, ev, data) {
+  R.onChange = on_change;
+  function emit_2(app, ev, data) {
     let a;
     a = apps[app];
     if ((!a) || (!a.handlers[ev])) {
@@ -428,19 +428,19 @@
     }
     a.handlers[ev].slice().forEach(each_h);
   }
-  R.emit = fn_app_7;
-  function fn_app_8(app, code, fallbackName) {
+  R.emit = emit_2;
+  function install_2(app, code, fallbackName) {
     let a, meta, name, id, old, p;
     a = apps[app];
     if (!a) {
-      throw new Error("Plugins are not ready yet");
+      throw Error("Plugins are not ready yet");
     }
     code = String((code || ""));
     if (code.trim().length < 5) {
-      throw new Error("That plugin is empty");
+      throw Error("That plugin is empty");
     }
     if (code.length > MAX) {
-      throw new Error("That plugin is too big (up to 200 KB)");
+      throw Error("That plugin is too big (up to 200 KB)");
     }
     meta = readMeta(code);
     name = (((meta.name || fallbackName) || "Plugin")).slice(0, 60);
@@ -463,8 +463,8 @@
     a.changed();
     return p;
   }
-  R.install = fn_app_8;
-  function fn_app_9(app, id, on) {
+  R.install = install_2;
+  function set_enabled(app, id, on) {
     let a, p;
     function keep_x(x) {
       return x.id === id;
@@ -483,8 +483,8 @@
     save(app);
     a.changed();
   }
-  R.setEnabled = fn_app_9;
-  function fn_app_10(app, id) {
+  R.setEnabled = set_enabled;
+  function remove_3(app, id) {
     let a, p;
     function keep_x_2(x) {
       return x.id === id;
@@ -502,8 +502,8 @@
     save(app);
     a.changed();
   }
-  R.remove = fn_app_10;
-  function fn_app_11(app, id) {
+  R.remove = remove_3;
+  function run_command(app, id) {
     let c;
     c = apps[app] && apps[app].cmds.get(id);
     if (!c) {
@@ -524,14 +524,14 @@
       }
     }
   }
-  R.runCommand = fn_app_11;
+  R.runCommand = run_command;
   PY_KW = "helping def return if elif else while for in break continue pass and or not is lambda try except finally raise global import from as del";
   JS_KW = "function var let const return if else for while do break continue new this typeof instanceof try catch finally throw switch case default in of class extends async await";
   PY_BI = "print len range str int float bool list dict sum min max abs round sorted reversed enumerate zip map filter any all type isinstance sqrt sin cos tan floor ceil pi random randint choice shuffle clamp ask confirm toast command on dialog storage_get storage_set storage_remove today now style Exception";
-  function fn_s_4(s) {
-    return new RegExp((("^(?:" + s.split(" ").join("|")) + ")$"));
+  function fn_s_3(s) {
+    return RegExp((("^(?:" + s.split(" ").join("|")) + ")$"));
   }
-  wordRe = fn_s_4;
+  wordRe = fn_s_3;
   RE_PYKW = wordRe(PY_KW);
   RE_JSKW = wordRe(JS_KW);
   RE_PYBI = wordRe(PY_BI);
@@ -693,10 +693,10 @@
       done = fn_v;
       onKey = fn_e;
       head.innerHTML = ("<div class=\"rpl-grow\"><h2>" + esc(title)) + "</h2></div>";
-      function fn_6() {
+      function onclick_2() {
         done(undefined);
       }
-      x.onclick = fn_6;
+      x.onclick = onclick_2;
       head.appendChild(x);
       if ((typeof body) === "string") {
         bd.innerHTML = body;
@@ -706,10 +706,10 @@
       function each_b(b) {
         let n;
         n = mk("button", ("rpl-btn" + ((b.primary ? " pri" : ""))), esc(b.label));
-        function fn_7() {
+        function onclick_3() {
           done(((b.value === undefined) ? b.label : b.value));
         }
-        n.onclick = fn_7;
+        n.onclick = onclick_3;
         ft.appendChild(n);
       }
       ((buttons || [])).forEach(each_b);
@@ -752,7 +752,7 @@
     box.appendChild(pre);
     wrap.appendChild(box);
     copy = mk("button", "rpl-btn", (ICON.copy + "Copy code"));
-    function fn_8() {
+    function onclick_4() {
       function then_2() {
         copy.innerHTML = ICON.check + "Copied!";
       }
@@ -761,7 +761,7 @@
       }
       ((navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject())).then(then_2, then_3);
     }
-    copy.onclick = fn_8;
+    copy.onclick = onclick_4;
     d = dialog(title, wrap, []);
     wins = document.querySelectorAll(".rpl-win.sm");
     w = wins[(wins.length - 1)];
@@ -775,7 +775,7 @@
     }
     return d;
   }
-  function fn_app_12(app) {
+  function open_manager(app) {
     let a, tab, presets, examples, appName, back, win, head, tabs, body, done, onKey, x, flash, trust, warn;
     a = apps[app];
     if (!a) {
@@ -791,7 +791,7 @@
     head = mk("div", "rpl-head");
     tabs = mk("div", "rpl-tabs");
     body = mk("div", "rpl-body");
-    function fn_9() {
+    function fn_2() {
       back.remove();
       document.removeEventListener("keydown", onKey, true);
     }
@@ -801,7 +801,7 @@
         done();
       }
     }
-    done = fn_9;
+    done = fn_2;
     onKey = fn_e_2;
     x = mk("button", "rpl-x", ICON.x);
     x.onclick = done;
@@ -818,7 +818,7 @@
     }
     back.addEventListener("mousedown", on_mousedown_2);
     document.addEventListener("keydown", onKey, true);
-    function fn_m_3(m) {
+    function fn_m(m) {
       let t;
       t = mk("div", "rpl-toast", esc(m));
       win.appendChild(t);
@@ -827,15 +827,15 @@
       }
       setTimeout(later, 2200);
     }
-    flash = fn_m_3;
-    function fn_name_2(name) {
+    flash = fn_m;
+    function fn_name(name) {
       return confirm((("Install \"" + name) + "\"?\n\nA plugin can do anything this app can do. Only install plugins you trust!"));
     }
-    trust = fn_name_2;
-    function fn_10() {
+    trust = fn_name;
+    function fn_3() {
       return mk("div", "rpl-warn", (("<span>⚠</span><span>A plugin is code that runs inside " + esc(appName)) + ". It can read and change everything you can. <b>Only install plugins you trust!</b></span>"));
     }
-    warn = fn_10;
+    warn = fn_3;
     function pluginCard(p) {
       let c, t, act, cmds, sw, vw, rm;
       function keep_x_4(x) {
@@ -850,25 +850,25 @@
       c.appendChild(t);
       sw = mk("label", "rpl-sw", (("<input type=\"checkbox\"" + (((p.enabled !== false) ? " checked" : ""))) + "><i></i>"));
       sw.title = "Turn on or off";
-      function fn_11() {
+      function onchange_2() {
         R.setEnabled(app, p.id, sw.firstChild.checked);
         draw();
       }
-      sw.firstChild.onchange = fn_11;
+      sw.firstChild.onchange = onchange_2;
       vw = mk("button", "rpl-btn ic", (ICON.code + "<span>Code</span>"));
-      function fn_12() {
+      function onclick_5() {
         codeView(p.name, p.code, (p.lang || langOf(p.code)));
       }
-      vw.onclick = fn_12;
+      vw.onclick = onclick_5;
       rm = mk("button", "rpl-btn dng ic", ICON.trash);
       rm.title = "Remove";
-      function fn_13() {
+      function onclick_6() {
         if (confirm((("Remove the plugin " + p.name) + "?"))) {
           R.remove(app, p.id);
           draw();
         }
       }
-      rm.onclick = fn_13;
+      rm.onclick = onclick_6;
       act.appendChild(vw);
       act.appendChild(rm);
       act.appendChild(sw);
@@ -902,12 +902,12 @@
       act = mk("div", "rpl-act");
       vw = mk("button", "rpl-btn ic", (ICON.code + "<span>Code</span>"));
       add = mk("button", ("rpl-btn" + ((have ? "" : " pri"))), (have ? (ICON.check + "Added") : (ICON.plus + "Add")));
-      function fn_14() {
+      function onclick_7() {
         codeView(e.name, e.code, lang);
       }
-      vw.onclick = fn_14;
+      vw.onclick = onclick_7;
       add.disabled = have;
-      function fn_15() {
+      function onclick_8() {
         try {
           R.install(app, e.code, e.name);
           flash((e.name + " added!"));
@@ -919,7 +919,7 @@
           }
         }
       }
-      add.onclick = fn_15;
+      add.onclick = onclick_8;
       act.appendChild(vw);
       act.appendChild(add);
       c.appendChild(act);
@@ -943,7 +943,7 @@
       ta.spellcheck = false;
       ta.setAttribute("wrap", "off");
       ta.placeholder = ("# ==Plugin==\n# @name My plugin\n# @description What it does\n# @version 1.0\n# @license = Unlicense\n# ==/Plugin==\n\nhelping " + ((APP_NAMES[app] || "Writeout"))) + "\n\n@command(\"Say hi\")\ndef say_hi():\n    toast(\"Hi from my plugin!\")\n";
-      function fn_16() {
+      function fn_4() {
         let v, lang, n;
         v = ta.value;
         lang = langOf(v);
@@ -958,7 +958,7 @@
         gut.scrollTop = ta.scrollTop;
         lg.textContent = v.trim() ? langOf(v) : "PluginScript or JavaScript";
       }
-      sync = fn_16;
+      sync = fn_4;
       lg = mk("span", "rpl-chip ps", "PluginScript or JavaScript");
       ta.addEventListener("input", sync);
       function on_scroll() {
@@ -989,7 +989,7 @@
       file.type = "file";
       file.accept = ".js,.ps,.txt,text/javascript,text/plain";
       file.style.display = "none";
-      function fn_17() {
+      function onclick_9() {
         try {
           var code = ta.value;
           var nm = readMeta(code).name || "Plugin";
@@ -1009,8 +1009,8 @@
           }
         }
       }
-      inst.onclick = fn_17;
-      function fn_18() {
+      inst.onclick = onclick_9;
+      function onchange_3() {
         let f, fr;
         f = file.files[0];
         file.value = "";
@@ -1018,19 +1018,19 @@
           return;
         }
         fr = new FileReader();
-        function fn_19() {
+        function onload_2() {
           ta.value = String(fr.result);
           sync();
           flash((("Loaded " + f.name) + ". Press Install when you are ready!"));
         }
-        fr.onload = fn_19;
+        fr.onload = onload_2;
         fr.readAsText(f);
       }
-      file.onchange = fn_18;
-      function fn_20() {
+      file.onchange = onchange_3;
+      function onclick_10() {
         file.click();
       }
-      pick.onclick = fn_20;
+      pick.onclick = onclick_10;
       r1.appendChild(inst);
       r1.appendChild(pick);
       r1.appendChild(file);
@@ -1040,7 +1040,7 @@
       url.placeholder = "https://example.com/my-plugin.js (the site has to allow it)";
       r2 = mk("div", "rpl-row");
       fu = mk("button", "rpl-btn", (ICON.link + "Load from this address"));
-      function fn_21() {
+      function onclick_11() {
         let u;
         u = url.value.trim();
         if (!/^https:\/\//i.test(u)) {
@@ -1048,7 +1048,7 @@
         }
         function then_r(r) {
           if (!r.ok) {
-            throw new Error(("That address answered " + r.status));
+            throw Error(("That address answered " + r.status));
           }
           return r.text();
         }
@@ -1063,7 +1063,7 @@
         }
         fetch(u).then(then_r).then(then_t).catch(on_error_2);
       }
-      fu.onclick = fn_21;
+      fu.onclick = onclick_11;
       r2.appendChild(url);
       r2.appendChild(fu);
       r2.firstChild.style.flex = "1";
@@ -1089,11 +1089,11 @@
           return;
         }
         b = mk("button", ("rpl-tab" + (((tab === d[0]) ? " on" : ""))), (esc(d[1]) + (((d[2] != null) ? (("<em>" + d[2]) + "</em>") : ""))));
-        function fn_22() {
+        function onclick_12() {
           tab = d[0];
           draw();
         }
-        b.onclick = fn_22;
+        b.onclick = onclick_12;
         tabs.appendChild(b);
       }
       defs.forEach(each_d);
@@ -1104,11 +1104,11 @@
           var em = mk("div", "rpl-empty", "<b>No plugins yet</b>Add a ready-made preset, or write your own!");
           var go = mk("button", "rpl-btn pri", (ICON.plus + "Browse presets"));
           go.style.marginTop = "12px";
-          function fn_23() {
+          function onclick_13() {
             tab = presets.length ? "presets" : "add";
             draw();
           }
-          go.onclick = fn_23;
+          go.onclick = onclick_13;
           em.appendChild(go);
           body.appendChild(em);
         } else {
@@ -1142,23 +1142,23 @@
     document.body.appendChild(back);
     draw();
   }
-  R.openManager = fn_app_12;
-  function fn_app_13(app, anchor) {
+  R.openManager = open_manager;
+  function command_menu(app, anchor) {
     let cmds, items;
     cmds = R.commands(app);
     ensureCss();
     function map_c(c) {
-      function fn_24() {
+      function run_3() {
         R.runCommand(app, c.id);
       }
-      return {label: c.label, hint: c.plugin, run: fn_24};
+      return {label: c.label, hint: c.plugin, run: run_3};
     }
     items = cmds.map(map_c);
-    function fn_25() {
+    function run_4() {
       R.openManager(app);
     }
-    items.push({label: "Manage plugins…", hint: "", run: fn_25});
+    items.push({label: "Manage plugins…", hint: "", run: run_4});
     return items;
   }
-  R.commandMenu = fn_app_13;
+  R.commandMenu = command_menu;
 })();

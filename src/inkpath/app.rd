@@ -274,9 +274,9 @@ async def pickFxFromCanvas(evt):
         evt.preventDefault()
     if window.EyeDropper:
         try:
-            const eye = new window.EyeDropper()
-            const res = await eye.open()
-            const hex8 = toHex8String(res.sRGBHex if res and res.sRGBHex else "", "#ffffffff")
+            eye = new window.EyeDropper()
+            res = await eye.open()
+            hex8 = toHex8String(res.sRGBHex if res and res.sRGBHex else "", "#ffffffff")
             if hex8:
                 fxCurrent().color = hex8
                 playUISound("snap")
@@ -290,7 +290,9 @@ async def pickFxFromCanvas(evt):
             pass
     colorPickMode = {"prefix": "fx", "prop": "__fx__"}
     playUISound("click")
-    document.querySelectorAll(".popup-pick-btn").forEach(lambda b: b.classList.remove("armed"))
+    def each_b(b):
+        return b.classList.remove("armed")
+    document.querySelectorAll(".popup-pick-btn").forEach(each_b)
     const popup = document.getElementById("fx-popup")
     btn = popup.querySelector(".popup-pick-btn") if popup else None
     if btn:
@@ -306,7 +308,7 @@ def paintFxSliders():
     if dyEl:
         dyEl.style.background = "linear-gradient(to right, #38bdf8, #0f020c 50%, #FF60C5)"
     if bEl:
-        const c = stopStyle(cur.color, "#000000cc")
+        c = stopStyle(cur.color, "#000000cc")
         bEl.style.background = f"linear-gradient(to right, rgba(255,255,255,0.05), {c.color})"
     sw = document.getElementById("fx-swatch")
     if sw:
@@ -411,11 +413,11 @@ def playUISound(type):
     try:
         if audioCtx.state == "suspended":
             audioCtx.resume()
-        const osc = audioCtx.createOscillator()
-        const gain = audioCtx.createGain()
+        osc = audioCtx.createOscillator()
+        gain = audioCtx.createGain()
         osc.connect(gain)
         gain.connect(audioCtx.destination)
-        const now = audioCtx.currentTime
+        now = audioCtx.currentTime
         if type == "click":
             osc.type = "sine"
             osc.frequency.setValueAtTime(800, now)
@@ -445,7 +447,9 @@ def playUISound(type):
 def setTool(tool):
     currentTool = tool
     playUISound("click")
-    document.querySelectorAll(".tools-grid .pad-toggle-btn").forEach(lambda btn: btn.classList.remove("active"))
+    def each_btn(btn):
+        return btn.classList.remove("active")
+    document.querySelectorAll(".tools-grid .pad-toggle-btn").forEach(each_btn)
     activeBtn = document.getElementById(f"btn-{tool}")
     if activeBtn:
         activeBtn.classList.add("active")
@@ -487,9 +491,13 @@ def on_domcontentloaded_yi9x():
         if menu and menu.classList.contains("show"):
             menu.classList.remove("show")
             menu.classList.add("hiding")
-            setTimeout(lambda: menu.classList.remove("hiding"), 120)
+            def later():
+                return menu.classList.remove("hiding")
+            setTimeout(later, 120)
     document.addEventListener("click", on_click)
     def on_click_2(e):
+        def map_el(el):
+            return el.id
         def each_id(id):
             popup = document.getElementById(id)
             if not popup or popup.style.display == "none" or popup.style.display == "":
@@ -501,7 +509,7 @@ def on_domcontentloaded_yi9x():
             if swatch and swatch.contains(e.target):
                 return
             popup.style.display = "none"
-        Array.from(document.querySelectorAll(".color-popup")).map(lambda el: el.id).forEach(each_id)
+        Array.from(document.querySelectorAll(".color-popup")).map(map_el).forEach(each_id)
     document.addEventListener("click", on_click_2)
     aeroTooltip = document.getElementById("aero-tooltip")
     def placeAeroTooltip(x, y):
@@ -584,7 +592,7 @@ def on_domcontentloaded_yi9x():
         def each_2([popId, btnId]):
             pop = document.getElementById(popId)
             if pop and pop.style.display != "none" and pop.style.display != "":
-                const btn = document.getElementById(btnId)
+                btn = document.getElementById(btnId)
                 if not pop.contains(e.target) and not (btn and btn.contains(e.target)):
                     pop.style.display = "none"
         [["ops-popup", "ops-btn"], ["edit-popup", "edit-btn"]].forEach(each_2)
@@ -628,9 +636,11 @@ def on_domcontentloaded_yi9x():
         nudge = {"arrowup": [0, -1], "arrowdown": [0, 1], "arrowleft": [-1, 0], "arrowright": [1, 0]}[kd]
         if nudge and not isTextEdit and selectedIndices.length > 0:
             e.preventDefault()
-            const amt = 10 if e.shiftKey else 1
+            amt = 10 if e.shiftKey else 1
             pushHistory(False)
-            selectedIndices.forEach(lambda idx: moveObject(objects[idx], nudge[0] * amt, nudge[1] * amt))
+            def each_idx_3(idx):
+                return moveObject(objects[idx], nudge[0] * amt, nudge[1] * amt)
+            selectedIndices.forEach(each_idx_3)
             render()
             return
         if isTextEdit:
@@ -661,7 +671,19 @@ def on_domcontentloaded_yi9x():
         if not e.shiftKey:
             return
         k = (e.key or "").toLowerCase()
-        opsMap = {"i": lambda: doBooleanOp("intersect"), "x": lambda: doBooleanOp("exclude"), "c": lambda: doMask(), "m": lambda: doClip(), "g": lambda: releaseOp(), "p": lambda: convertToPathMenu()}
+        def i_2():
+            return doBooleanOp("intersect")
+        def x_2():
+            return doBooleanOp("exclude")
+        def c_2():
+            return doMask()
+        def m_2():
+            return doClip()
+        def g_2():
+            return releaseOp()
+        def p_2():
+            return convertToPathMenu()
+        opsMap = {"i": i_2, "x": x_2, "c": c_2, "m": m_2, "g": g_2, "p": p_2}
         if opsMap[k]:
             e.preventDefault()
             opsMap[k]()
@@ -673,13 +695,13 @@ def on_wheel_yi9x(evt):
         # Pinch-to-zoom (trackpads report it with ctrlKey) or Alt+wheel:
         # cursor-anchored zoom.
         const rect = svg.getBoundingClientRect()
-        const mouseX = evt.clientX - rect.left
-        const mouseY = evt.clientY - rect.top
-        const worldX = (mouseX - panOffset.x) / zoomLevel
-        const worldY = (mouseY - panOffset.y) / zoomLevel
-        let zoomFactor = Math.exp(-evt.deltaY * 0.00405)
+        mouseX = evt.clientX - rect.left
+        mouseY = evt.clientY - rect.top
+        worldX = (mouseX - panOffset.x) / zoomLevel
+        worldY = (mouseY - panOffset.y) / zoomLevel
+        zoomFactor = Math.exp(-evt.deltaY * 0.00405)
         zoomFactor = Math.max(0.65, Math.min(1.5, zoomFactor))
-        const newZoom = Math.max(0.2, Math.min(5, zoomLevel * zoomFactor))
+        newZoom = Math.max(0.2, Math.min(5, zoomLevel * zoomFactor))
         panOffset.x = mouseX - worldX * newZoom
         panOffset.y = mouseY - worldY * newZoom
         zoomLevel = newZoom
@@ -704,7 +726,8 @@ svg.addEventListener("wheel", on_wheel_yi9x, {"passive": False})
 def fn_yi9x():
     lastTap = None
     startTarget = None
-    fire = lambda type, t, target: target.dispatchEvent(new MouseEvent(type, {"bubbles": True, "cancelable": True, "view": window, "clientX": t.clientX, "clientY": t.clientY, "button": 0}))
+    def fire(type, t, target):
+        return target.dispatchEvent(MouseEvent(type, {"bubbles": True, "cancelable": True, "view": window, "clientX": t.clientX, "clientY": t.clientY, "button": 0}))
     # (the rest of a touch goes to the element it started on, even after render() replaces that element,
     # so the move/end listeners sit on that element itself)
     def onMove(e):
@@ -727,7 +750,7 @@ def fn_yi9x():
         fire("mouseup", t, svg)
         now = Date.now()
         if lastTap and now - lastTap.t < 350 and Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 20:
-            const hit = document.elementFromPoint(t.clientX, t.clientY)
+            hit = document.elementFromPoint(t.clientX, t.clientY)
             if hit and svg.contains(hit):
                 fire("dblclick", t, hit)
             lastTap = None
@@ -772,7 +795,7 @@ def handleCanvasMouseDown(evt):
         return
     if currentTool == "eyedropper":
         if selectedIndices.length > 0:
-            const obj = objects[selectedIndices[0]]
+            obj = objects[selectedIndices[0]]
             activePrimaryColor = obj.fill if obj.fill and obj.fill.startsWith("#") else "#A305FF"
             playUISound("snap")
             setTool("select")
@@ -796,26 +819,26 @@ def handleCanvasMouseDown(evt):
                 selectedIndices = []
             render()
     elif currentTool == "bezier":
-        const selNodes = selectedPathNodes()
-        const target = selNodes if selNodes and selNodes.length > 0 else activePathNodes
-        const first = target[0] if target.length >= 3 else None
+        selNodes = selectedPathNodes()
+        target = selNodes if selNodes and selNodes.length > 0 else activePathNodes
+        first = target[0] if target.length >= 3 else None
         if first and Math.hypot(pt.x - first.x, pt.y - first.y) < 10 / zoomLevel:
             # Clicked the start point: finish CLOSED.
             finishPathClosed(target)
         else:
-            const base = target[target.length - 1] if target.length > 0 else None
-            let ptx = pt.x
-            let pty = pt.y
+            base = target[target.length - 1] if target.length > 0 else None
+            ptx = pt.x
+            pty = pt.y
             if bezierMode == "paraxial" and base:
                 if Math.abs(ptx - base.x) > Math.abs(pty - base.y):
                     pty = base.y
                 else:
                     ptx = base.x
             elif base and angleSnapOn(evt):
-                const sn = snapAngle15(ptx, pty, base.x, base.y)
+                sn = snapAngle15(ptx, pty, base.x, base.y)
                 ptx = sn[0]
                 pty = sn[1]
-            const node = {"x": ptx, "y": pty, "cx1": ptx, "cy1": pty, "cx2": ptx, "cy2": pty}
+            node = {"x": ptx, "y": pty, "cx1": ptx, "cy1": pty, "cx2": ptx, "cy2": pty}
             if selNodes:
                 selNodes.push(node)
                 bezierActive = {"nodes": selNodes, "index": selNodes.length - 1}
@@ -827,7 +850,7 @@ def handleCanvasMouseDown(evt):
             playUISound("snap")
             render()
     elif currentTool == "text":
-        const newText = Object.assign({"type": "text", "text": "Inkpath", "fontSize": 28, "fontFamily": "JetBrains Mono", "fontWeight": "bold", "textAlign": "start", "x": pt.x, "y": pt.y, "fill": activePrimaryColor, "fillType": "color", "stroke": "#ffffff", "strokeWidth": 1, "opacity": 1, "blur": 0, "rotation": 0}, loadTextDefaults())
+        newText = Object.assign({"type": "text", "text": "Inkpath", "fontSize": 28, "fontFamily": "JetBrains Mono", "fontWeight": "bold", "textAlign": "start", "x": pt.x, "y": pt.y, "fill": activePrimaryColor, "fillType": "color", "stroke": "#ffffff", "strokeWidth": 1, "opacity": 1, "blur": 0, "rotation": 0}, loadTextDefaults())
         pushHistory(True)
         objects.push(newText)
         selectedIndices = [objects.length - 1]
@@ -851,7 +874,7 @@ def handleCanvasMouseMove(evt):
         renderPreviewPencil()
         return
     if dragTarget:
-        let nodes = selectedPathNodes()
+        nodes = selectedPathNodes()
         if not nodes:
             nodes = activePathNodes if currentTool == "bezier" else (objects[selectedIndices[0]].nodes if selectedIndices.length > 0 else None)
         if nodes:
@@ -859,7 +882,7 @@ def handleCanvasMouseMove(evt):
                 pushHistory(True)
                 gestureDirty = True
             if dragTarget.kind == "node":
-                const node = nodes[dragTarget.index]
+                node = nodes[dragTarget.index]
                 const dx = pt.x - node.x
                 const dy = pt.y - node.y
                 node.x = pt.x
@@ -887,7 +910,9 @@ def handleCanvasMouseMove(evt):
         if not gestureDirty:
             pushHistory(True)
             gestureDirty = True
-        selectedIndices.forEach(lambda idx: moveObject(objects[idx], dx, dy))
+        def each_idx_4(idx):
+            return moveObject(objects[idx], dx, dy)
+        selectedIndices.forEach(each_idx_4)
         currentDragPos = pt
         render()
         return
@@ -898,7 +923,7 @@ def handleCanvasMouseMove(evt):
         const dx = pt.x - bezierDownPos.x
         const dy = pt.y - bezierDownPos.y
         if Math.hypot(dx, dy) > 4:
-            const n = bezierActive.nodes[bezierActive.index]
+            n = bezierActive.nodes[bezierActive.index]
             if n:
                 n.cx1 = n.x - dx
                 n.cy1 = n.y - dy
@@ -949,9 +974,9 @@ def handleCanvasMouseUp(evt):
         render()
         return
     if isDrawingShape:
-        const endPt = getMousePos(evt)
+        endPt = getMousePos(evt)
         if currentTool == "line" and angleSnapOn(evt):
-            const sn = snapAngle15(endPt.x, endPt.y, startPoint.x, startPoint.y)
+            sn = snapAngle15(endPt.x, endPt.y, startPoint.x, startPoint.y)
             endPt.x = sn[0]
             endPt.y = sn[1]
         createShapeFromDrag(startPoint, endPt)
@@ -974,15 +999,19 @@ def rotPt(p, deg, c):
     return {"x": c.x + dx * cs - dy * sn, "y": c.y + dx * sn + dy * cs}
 # The frame the handles sit on: one shape uses its own (rotated) box; several shapes share one upright box
 def transformFrame():
-    list = selectedIndices.map(lambda i: objects[i]).filter(Boolean)
+    def map_i(i):
+        return objects[i]
+    list = selectedIndices.map(map_i).filter(Boolean)
     if list.length == 1:
-        const o = list[0]
+        o = list[0]
         return {"box": shapeBBox(o), "rot": parseFloat(o.rotation) or 0, "pivot": getCenter(o)}
     return {"box": unionBBox(list.map(shapeBBox)), "rot": 0, "pivot": None}
 def frameToWorld(fr, x, y):
     return rotPt({"x": x, "y": y}, fr.rot, fr.pivot) if fr.pivot else {"x": x, "y": y}
 def drawTransformHandles():
-    key = selectedIndices.slice().sort(lambda a, b: a - b).join(",")
+    def compare_a(a, b):
+        return a - b
+    key = selectedIndices.slice().sort(compare_a).join(",")
     if key != transformKey:
         transformKey = key
         transformMode = "scale"
@@ -991,7 +1020,8 @@ def drawTransformHandles():
     b = fr.box
     z = zoomLevel or 1
     NS = "http://www.w3.org/2000/svg"
-    at = lambda hx, hy: frameToWorld(fr, b.x + b.w * (hx + 1) / 2, b.y + b.h * (hy + 1) / 2)
+    def at(hx, hy):
+        return frameToWorld(fr, b.x + b.w * (hx + 1) / 2, b.y + b.h * (hy + 1) / 2)
     outline = document.createElementNS(NS, "polygon")
     def map_2([hx, hy]):
         p = at(hx, hy)
@@ -1011,7 +1041,7 @@ def drawTransformHandles():
             el.setAttribute("r", 7 / z)
             el.setAttribute("class", "xf-rotate")
         else:
-            const r = 5.5 / z
+            r = 5.5 / z
             el = document.createElementNS(NS, "rect")
             el.setAttribute("x", p.x - r)
             el.setAttribute("y", p.y - r)
@@ -1020,22 +1050,24 @@ def drawTransformHandles():
             el.setAttribute("rx", 1.5 / z)
             el.setAttribute("class", "scale-handle")
             # the resize cursor that matches the handle's direction (turned with the shape)
-            const ang = ((Math.atan2(hy * (b.h or 1), hx * (b.w or 1)) * 180 / Math.PI + fr.rot) % 180 + 180) % 180
+            ang = ((Math.atan2(hy * (b.h or 1), hx * (b.w or 1)) * 180 / Math.PI + fr.rot) % 180 + 180) % 180
             el.style.cursor = "ew-resize" if ang < 22.5 or ang >= 157.5 else ("nwse-resize" if ang < 67.5 else ("ns-resize" if ang < 112.5 else "nesw-resize"))
         el.style.strokeWidth = 2 / z + "px"
-        def fn_e(e):
+        def onmousedown_2(e):
             if e.button == 2:
                 return
             e.stopPropagation()
             startTransformDrag(transformMode, hx, hy, getMousePos(e))
-        el.onmousedown = fn_e
+        el.onmousedown = onmousedown_2
         uiLayer.appendChild(el)
     spots.forEach(each_3)
 def startTransformDrag(kind, hx, hy, pt):
     fr = transformFrame()
     gestureDirty = False
     tapToggle = None
-    snaps = selectedIndices.map(lambda i: JSON.parse(JSON.stringify(objects[i])))
+    def map_i_2(i):
+        return JSON.parse(JSON.stringify(objects[i]))
+    snaps = selectedIndices.map(map_i_2)
     # rotating turns everything about the middle of what is selected (as seen on screen)
     mid = frameToWorld(fr, fr.box.x + fr.box.w / 2, fr.box.y + fr.box.h / 2)
     xfDrag = {"kind": kind, "hx": hx, "hy": hy, "fr": fr, "snaps": snaps, "mid": mid, "a0": Math.atan2(pt.y - mid.y, pt.x - mid.x)}
@@ -1044,11 +1076,13 @@ def startTransformDrag(kind, hx, hy, pt):
 def scaleXYAbout(obj, sx, sy, ax, ay):
     if not obj:
         return obj
-    px = lambda x: ax + (x - ax) * sx
-    py = lambda y: ay + (y - ay) * sy
+    def px(x):
+        return ax + (x - ax) * sx
+    def py(y):
+        return ay + (y - ay) * sy
     even = Math.abs(sx - sy) < 1e-6
     if (obj.type == "polygon" or obj.type == "star") and not even:
-        const nodes = shapeToNodes(obj)
+        nodes = shapeToNodes(obj)
         if nodes:
             obj = Object.assign(obj, {"type": "path", "pathMode": "bezier", "nodes": nodes})
     if obj.type == "circle" and not even:
@@ -1057,8 +1091,8 @@ def scaleXYAbout(obj, sx, sy, ax, ay):
         obj.ry = obj.r
         del obj.r
     if isRectLike(obj):
-        const x2 = px(obj.x + obj.width)
-        const y2 = py(obj.y + obj.height)
+        x2 = px(obj.x + obj.width)
+        y2 = py(obj.y + obj.height)
         obj.x = px(obj.x)
         obj.y = py(obj.y)
         obj.width = Math.max(1, x2 - obj.x)
@@ -1098,7 +1132,9 @@ def scaleXYAbout(obj, sx, sy, ax, ay):
         if obj.mask:
             obj.mask = scaleXYAbout(obj.mask, sx, sy, ax, ay)
         if Array.isArray(obj.children):
-            obj.children = obj.children.map(lambda c: scaleXYAbout(c, sx, sy, ax, ay))
+            def map_c(c):
+                return scaleXYAbout(c, sx, sy, ax, ay)
+            obj.children = obj.children.map(map_c)
     return obj
 # Moves a shape so the point that was at 'was' (on screen) is back there, whatever its rotation centre did
 def keepPinned(obj, local_, was):
@@ -1112,9 +1148,12 @@ def updateTransformDrag(pt, evt):
     if not gestureDirty:
         pushHistory(True)
         gestureDirty = True
-    fresh = lambda: d.snaps.map(lambda o: JSON.parse(JSON.stringify(o)))
+    def fresh():
+        def map_o(o):
+            return JSON.parse(JSON.stringify(o))
+        return d.snaps.map(map_o)
     if d.kind == "rotate":
-        let delta = (Math.atan2(pt.y - d.mid.y, pt.x - d.mid.x) - d.a0) * 180 / Math.PI
+        delta = (Math.atan2(pt.y - d.mid.y, pt.x - d.mid.x) - d.a0) * 180 / Math.PI
         if evt and evt.shiftKey:
             delta = Math.round(delta / 15) * 15
         const list = fresh()
@@ -1126,9 +1165,9 @@ def updateTransformDrag(pt, evt):
             o.rotation = Math.round((r0 + delta) % 360 * 100) / 100
             keepPinned(o, local_, was)
         list.forEach(each_o)
-        def each_idx_3(idx, k):
+        def each_idx_5(idx, k):
             objects[idx] = list[k]
-        selectedIndices.forEach(each_idx_3)
+        selectedIndices.forEach(each_idx_5)
         render()
         return
     # resize: the opposite side (or corner) stays put and the dragged one follows the pointer
@@ -1140,20 +1179,20 @@ def updateTransformDrag(pt, evt):
     sy = Math.max(min, d.hy * (p.y - ay) / (b.h or 1)) if d.hy else 1
     # Shift on a corner keeps the proportions
     if evt and evt.shiftKey and d.hx and d.hy:
-        const k = Math.max(sx, sy)
+        k = Math.max(sx, sy)
         sx = k
         sy = k
     anchorWas = frameToWorld(fr, ax, ay)
-    def map_o(o, k):
+    def map_o_2(o, k):
         n = scaleXYAbout(o, sx, sy, ax, ay)
         if fr.pivot:
             keepPinned(n, {"x": ax, "y": ay}, anchorWas)
         # (one rotated shape: the anchor stays on screen)
         return n
-    const list = fresh().map(map_o)
-    def each_idx_4(idx, k):
+    const list = fresh().map(map_o_2)
+    def each_idx_6(idx, k):
         objects[idx] = list[k]
-    selectedIndices.forEach(each_idx_4)
+    selectedIndices.forEach(each_idx_6)
     render()
 def renderMultiSelectBox():
     previewLayer.innerHTML = ""
@@ -1242,14 +1281,18 @@ def moveObject(obj, dx, dy):
             n.cy2 += dy
         obj.nodes.forEach(each_n_2)
     elif obj.type == "boolean" and Array.isArray(obj.children):
-        obj.children.forEach(lambda c: moveObject(c, dx, dy))
+        def each_c(c):
+            return moveObject(c, dx, dy)
+        obj.children.forEach(each_c)
     elif obj.type == "clip" or obj.type == "mask":
         if obj.clip:
             moveObject(obj.clip, dx, dy)
         if obj.mask:
             moveObject(obj.mask, dx, dy)
         if Array.isArray(obj.children):
-            obj.children.forEach(lambda c: moveObject(c, dx, dy))
+            def each_c_2(c):
+                return moveObject(c, dx, dy)
+            obj.children.forEach(each_c_2)
 def scaleObject(obj, s):
     if not obj or not isFinite(s) or s <= 0:
         return
@@ -1274,8 +1317,10 @@ def scaleObject(obj, s):
 def scaleObjectAbout(obj, s, cx, cy):
     if not obj or not isFinite(s) or s <= 0:
         return
-    px = lambda x: cx + (x - cx) * s
-    py = lambda y: cy + (y - cy) * s
+    def px(x):
+        return cx + (x - cx) * s
+    def py(y):
+        return cy + (y - cy) * s
     if isRectLike(obj) or obj.type == "text":
         obj.x = px(obj.x)
         obj.y = py(obj.y)
@@ -1307,55 +1352,68 @@ def scaleObjectAbout(obj, s, cx, cy):
             n.cy2 = py(n.cy2)
         obj.nodes.forEach(each_n_3)
     elif obj.type == "boolean" and Array.isArray(obj.children):
-        obj.children.forEach(lambda c: scaleObjectAbout(c, s, cx, cy))
+        def each_c_3(c):
+            return scaleObjectAbout(c, s, cx, cy)
+        obj.children.forEach(each_c_3)
     elif obj.type == "clip" or obj.type == "mask":
         if obj.clip:
             scaleObjectAbout(obj.clip, s, cx, cy)
         if obj.mask:
             scaleObjectAbout(obj.mask, s, cx, cy)
         if Array.isArray(obj.children):
-            obj.children.forEach(lambda c: scaleObjectAbout(c, s, cx, cy))
+            def each_c_4(c):
+                return scaleObjectAbout(c, s, cx, cy)
+            obj.children.forEach(each_c_4)
 def shapeToNodes(obj):
     if not obj or obj.type == "path":
         return None
-    P = lambda x, y: {"x": x, "y": y, "cx1": x, "cy1": y, "cx2": x, "cy2": y}
+    def P(x, y):
+        return {"x": x, "y": y, "cx1": x, "cy1": y, "cx2": x, "cy2": y}
     if obj.type == "rect":
-        const x = obj.x or 0
-        const y = obj.y or 0
-        const w = obj.width or 0
-        const h = obj.height or 0
+        x = obj.x or 0
+        y = obj.y or 0
+        w = obj.width or 0
+        h = obj.height or 0
         const rx = clampNum(obj.rx or 0, 0, Math.min(w, h) / 2)
         if not rx > 0:
             return [{"x": x, "y": y, "cx1": x, "cy1": y, "cx2": x, "cy2": y}, {"x": x + w, "y": y, "cx1": x + w, "cy1": y, "cx2": x + w, "cy2": y}, {"x": x + w, "y": y + h, "cx1": x + w, "cy1": y + h, "cx2": x + w, "cy2": y + h}, {"x": x, "y": y + h, "cx1": x, "cy1": y + h, "cx2": x, "cy2": y + h}]
         # Rounded rectangle: 8 arc/edge nodes plus an explicit closing node so
         # every corner curve (including the wrap segment) is drawn, not chorded.
-        const d = 0.5522847498 * rx
-        const x0 = x
-        const x1 = x + rx
-        const x2 = x + w - rx
-        const x3 = x + w
-        const y0 = y
-        const y1 = y + rx
-        const y2 = y + h - rx
-        const y3 = y + h
-        const S = lambda px, py, ax, ay, bx, by: {"x": px, "y": py, "cx1": ax, "cy1": ay, "cx2": bx, "cy2": by}
+        d = 0.5522847498 * rx
+        x0 = x
+        x1 = x + rx
+        x2 = x + w - rx
+        x3 = x + w
+        y0 = y
+        y1 = y + rx
+        y2 = y + h - rx
+        y3 = y + h
+        def fn_px(px, py, ax, ay, bx, by):
+            return {"x": px, "y": py, "cx1": ax, "cy1": ay, "cx2": bx, "cy2": by}
+        S = fn_px
         return [S(x2, y0, x2, y0, x2 + d, y0), S(x3, y1, x3, y1 - d, x3, y1), S(x3, y2, x3, y2, x3, y2 + d), S(x2, y3, x2 + d, y3, x2, y3), S(x1, y3, x1, y3, x1 - d, y3), S(x0, y2, x0, y2 + d, x0, y2), S(x0, y1, x0, y1, x0, y1 - d), S(x1, y0, x1 - d, y0, x1, y0), S(x2, y0, x2, y0, x2, y0)]
     if obj.type == "circle" or obj.type == "ellipse":
-        const cx = obj.cx or 0
-        const cy = obj.cy or 0
+        cx = obj.cx or 0
+        cy = obj.cy or 0
         const rx = obj.r or 0 if obj.type == "circle" else obj.rx or 0
-        const ry = obj.r or 0 if obj.type == "circle" else obj.ry or 0
-        const k = 0.5522847498
-        const kx = k * rx
-        const ky = k * ry
+        ry = obj.r or 0 if obj.type == "circle" else obj.ry or 0
+        k = 0.5522847498
+        kx = k * rx
+        ky = k * ry
         # Explicit closing node: otherwise the wrap arc is dropped (stroke)
         # or chorded (fill), leaving a visible sliver out of the loop.
         return [{"x": cx + rx, "y": cy, "cx1": cx + rx, "cy1": cy - ky, "cx2": cx + rx, "cy2": cy + ky}, {"x": cx, "y": cy + ry, "cx1": cx + kx, "cy1": cy + ry, "cx2": cx - kx, "cy2": cy + ry}, {"x": cx - rx, "y": cy, "cx1": cx - rx, "cy1": cy + ky, "cx2": cx - rx, "cy2": cy - ky}, {"x": cx, "y": cy - ry, "cx1": cx - kx, "cy1": cy - ry, "cx2": cx + kx, "cy2": cy - ry}, {"x": cx + rx, "y": cy, "cx1": cx + rx, "cy1": cy - ky, "cx2": cx + rx, "cy2": cy + ky}]
     if obj.type == "polygon" or obj.type == "star":
-        let pts = polyPoints(obj) if obj.type == "polygon" else buildStarPoints(obj.cx or 0, obj.cy or 0, obj.points or 5, obj.r or 0, (obj.r or 0) / 2).split(" ").map(lambda p: p.split(",").map(Number))
+        def map_p(p):
+            return p.split(",").map(Number)
+        pts = polyPoints(obj) if obj.type == "polygon" else buildStarPoints(obj.cx or 0, obj.cy or 0, obj.points or 5, obj.r or 0, (obj.r or 0) / 2).split(" ").map(map_p)
         if (obj.variant or "poly") == "squircle" and pts.length > 32:
-            pts = pts.filter(lambda _, i: i % 2 == 0)
-        return pts.map(lambda [x, y]: P(x, y))
+            def keep_2(_, i):
+                return i % 2 == 0
+            pts = pts.filter(keep_2)
+        def map_3([x, y]):
+            return P(x, y)
+        return pts.map(map_3)
     if obj.type == "line":
         return [P(obj.x1 or 0, obj.y1 or 0), P(obj.x2 or 0, obj.y2 or 0)]
     return None
@@ -1370,17 +1428,19 @@ def selectedPathNodes():
 def convertSelectedToPath():
     if selectedIndices.length == 0:
         return
-    if not selectedIndices.some(lambda idx: shapeToNodes(objects[idx])):
+    def any_idx(idx):
+        return shapeToNodes(objects[idx])
+    if not selectedIndices.some(any_idx):
         return
     pushHistory(True)
     converted = False
-    def each_idx_5(idx):
+    def each_idx_7(idx):
         obj = objects[idx]
         nodes = shapeToNodes(obj)
         if nodes:
             objects[idx] = {**obj, "type": "path", "nodes": nodes}
             converted = True
-    selectedIndices.forEach(each_idx_5)
+    selectedIndices.forEach(each_idx_7)
     if converted:
         playUISound("snap")
 # Close a path loop by appending an exact copy of its first node (tangents
@@ -1435,11 +1495,11 @@ def renderPreviewShape():
     w = Math.abs(p2.x - p1.x)
     h = Math.abs(p2.y - p1.y)
     if currentTool == "bezier":
-        const draft = activePathNodes if activePathNodes.length > 0 else selectedPathNodes()
+        draft = activePathNodes if activePathNodes.length > 0 else selectedPathNodes()
         if draft and draft.length > 0:
-            let gx = p2.x
-            let gy = p2.y
-            const b0 = draft[draft.length - 1]
+            gx = p2.x
+            gy = p2.y
+            b0 = draft[draft.length - 1]
             if previewAngleSnap and bezierMode != "paraxial":
                 const sn = snapAngle15(gx, gy, b0.x, b0.y)
                 gx = sn[0]
@@ -1457,20 +1517,22 @@ def renderPreviewShape():
             # so they preview straight — smooth preview only after handles exist!
             let previewNodes
             if bezierMode == "straight" or bezierMode == "paraxial":
-                const straightDraft = draft.map(lambda n, i: {**n, "cx2": n.x, "cy2": n.y} if i == draft.length - 1 else n)
+                def map_n(n, i):
+                    return {**n, "cx2": n.x, "cy2": n.y} if i == draft.length - 1 else n
+                straightDraft = draft.map(map_n)
                 previewNodes = [*straightDraft, {"x": gx, "y": gy, "cx1": gx, "cy1": gy, "cx2": gx, "cy2": gy}]
             elif bezierMode == "spiro":
                 previewNodes = catmullRom2bezier([*draft, {"x": gx, "y": gy, "cx1": gx, "cy1": gy, "cx2": gx, "cy2": gy}])
             elif bezierMode == "bspline":
                 previewNodes = bsplineToBezier([*draft, {"x": gx, "y": gy, "cx1": gx, "cy1": gy, "cx2": gx, "cy2": gy}])
             else:
-                const last = draft[draft.length - 1]
-                const hasOutHandle = Math.hypot((last.cx2 ?? last.x) - last.x, (last.cy2 ?? last.y) - last.y) > 0.75
+                last = draft[draft.length - 1]
+                hasOutHandle = Math.hypot((last.cx2 ?? last.x) - last.x, (last.cy2 ?? last.y) - last.y) > 0.75
                 if hasOutHandle:
                     previewNodes = [*draft, {"x": gx, "y": gy, "cx1": gx - 30, "cy1": gy, "cx2": gx + 30, "cy2": gy}]
                 else:
                     previewNodes = [*draft, {"x": gx, "y": gy, "cx1": gx, "cy1": gy, "cx2": gx, "cy2": gy}]
-            const pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path")
+            pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path")
             pathEl.setAttribute("d", buildPathData(previewNodes))
             pathEl.setAttribute("fill", "none")
             pathEl.setAttribute("stroke", activePrimaryColor)
@@ -1497,8 +1559,8 @@ def renderPreviewShape():
         el.setAttribute("rx", Math.max(w / 2, 4))
         el.setAttribute("ry", Math.max(h / 2, 4))
     elif currentTool == "line":
-        let lx2 = p2.x
-        let ly2 = p2.y
+        lx2 = p2.x
+        ly2 = p2.y
         if previewAngleSnap:
             const sn = snapAngle15(lx2, ly2, p1.x, p1.y)
             lx2 = sn[0]
@@ -1535,7 +1597,7 @@ def buildFxFilterInto(defsEl, id, blurVal, fx):
         fe(f, "feGaussianBlur", {"in": "SourceGraphic", "stdDeviation": clampNum(blurVal, 0, 20), "result": "fxs"})
         cur = "fxs"
     if inner:
-        let curAlpha = "SourceAlpha"
+        curAlpha = "SourceAlpha"
         if cur != "SourceGraphic":
             fe(f, "feColorMatrix", {"in": cur, "result": "fxsa"}).setAttribute("values", "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0")
             curAlpha = "fxsa"
@@ -1546,7 +1608,7 @@ def buildFxFilterInto(defsEl, id, blurVal, fx):
         fe(f, "feFlood", {"flood-color": sc.color, "flood-opacity": sc.opacity, "result": "fxic"})
         fe(f, "feComposite", {"in": "fxic", "in2": "fxio", "operator": "in", "result": "fxish"})
         fe(f, "feComposite", {"in": "fxish", "in2": curAlpha, "operator": "in", "result": "fxs2"})
-        const mg = fe(f, "feMerge", {"result": "fxm"})
+        mg = fe(f, "feMerge", {"result": "fxm"})
         fe(mg, "feMergeNode", {"in": cur})
         fe(mg, "feMergeNode", {"in": "fxs2"})
         cur = "fxm"
@@ -1563,12 +1625,14 @@ def linearGradientVector(angleDeg, scale):
     k = parseFloat(scale) if parseFloat(scale) > 0 else 1
     dx = Math.cos(a) * k
     dy = Math.sin(a) * k
-    r = lambda n: Math.round(n * 1000) / 1000
+    def r(n):
+        return Math.round(n * 1000) / 1000
     return {"x1": r(0.5 - dx / 2), "y1": r(0.5 - dy / 2), "x2": r(0.5 + dx / 2), "y2": r(0.5 + dy / 2)}
 # A radial gradient with its own centre and size (fractions of the shape's box: cx, cy, rx, ry), so it can be an
 # oval or sit off-centre, like CSS's radial-gradient(130% 95% at 50% 120%, ...)
 def applyRadialShape(gradEl, r):
-    n = lambda v, d: parseFloat(v) if isFinite(parseFloat(v)) else d
+    def n(v, d):
+        return parseFloat(v) if isFinite(parseFloat(v)) else d
     gradEl.setAttribute("cx", 0)
     gradEl.setAttribute("cy", 0)
     gradEl.setAttribute("r", 1)
@@ -1577,7 +1641,9 @@ def applyRadialShape(gradEl, r):
 def applyFillGradient(gradEl, obj):
     L = obj.fillLine
     if L and [L.x1, L.y1, L.x2, L.y2].every(isFinite):
-        const r = lambda n: Math.round(n * 10000) / 10000
+        def fn_n(n):
+            return Math.round(n * 10000) / 10000
+        r = fn_n
         gradEl.setAttribute("x1", r(L.x1))
         gradEl.setAttribute("y1", r(L.y1))
         gradEl.setAttribute("x2", r(L.x2))
@@ -1596,8 +1662,8 @@ def applyGradientAngle(gradEl, angleDeg, scale):
 def leafPaintFor(obj, idp, mode):
     fillAttr = obj.fill or activePrimaryColor
     if obj.fillType == "linear" or obj.fillType == "radial":
-        const gradId = f"grad-{idp}"
-        const grad = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient" if obj.fillType == "linear" else "radialGradient")
+        gradId = f"grad-{idp}"
+        grad = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient" if obj.fillType == "linear" else "radialGradient")
         grad.setAttribute("id", gradId)
         if obj.fillType == "linear":
             applyFillGradient(grad, obj)
@@ -1616,8 +1682,8 @@ def leafPaintFor(obj, idp, mode):
     strokeAttr = obj.stroke or "#ffffffff"
     strokeType = obj.strokeType or "color"
     if strokeType == "linear" or strokeType == "radial":
-        const sgradId = f"sgrad-{idp}"
-        const sgrad = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient" if strokeType == "linear" else "radialGradient")
+        sgradId = f"sgrad-{idp}"
+        sgrad = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient" if strokeType == "linear" else "radialGradient")
         sgrad.setAttribute("id", sgradId)
         if strokeType == "linear":
             applyGradientAngle(sgrad, obj.strokeAngle)
@@ -1658,13 +1724,15 @@ def leafPaintFor(obj, idp, mode):
         el.setAttribute("x2", obj.x2)
         el.setAttribute("y2", obj.y2)
     elif obj.type == "polygon":
-        const pts = polyPoints(obj)
+        pts = polyPoints(obj)
         if (obj.variant or "poly") == "squircle" or (obj.roundness or 0) > 0:
             el = document.createElementNS("http://www.w3.org/2000/svg", "path")
             el.setAttribute("d", polyPathFromPoints(pts) if (obj.variant or "poly") == "squircle" else roundedPolyPath(pts, clampNum(obj.roundness or 0, 0, 1)))
         else:
             el = document.createElementNS("http://www.w3.org/2000/svg", "polygon")
-            el.setAttribute("points", pts.map(lambda p: f"{p[0]},{p[1]}").join(" "))
+            def map_p_2(p):
+                return f"{p[0]},{p[1]}"
+            el.setAttribute("points", pts.map(map_p_2).join(" "))
     elif obj.type == "star":
         el = document.createElementNS("http://www.w3.org/2000/svg", "polygon")
         el.setAttribute("points", buildStarPoints(obj.cx, obj.cy, obj.points or 5, obj.r, obj.r / 2))
@@ -1700,7 +1768,7 @@ def leafPaintFor(obj, idp, mode):
         window.inkpathExtras.apply(el, obj, String(idp))
     return {"el": el, "filterAttr": filterAttr}
 def selectHandlerFor(topIdx):
-    def fn_e_2(e):
+    def fn_e(e):
         if e.button == 2:
             return
         if currentTool == "select" or currentTool == "node" or currentTool == "eyedropper" or currentTool == "eraser":
@@ -1710,7 +1778,9 @@ def selectHandlerFor(topIdx):
                 selectedIndices = [topIdx]
             elif e.shiftKey:
                 if selectedIndices.includes(topIdx):
-                    selectedIndices = selectedIndices.filter(lambda i: i != topIdx)
+                    def keep_i(i):
+                        return i != topIdx
+                    selectedIndices = selectedIndices.filter(keep_i)
                 else:
                     selectedIndices.push(topIdx)
             if currentTool == "node":
@@ -1722,7 +1792,7 @@ def selectHandlerFor(topIdx):
             isMovingShape = currentTool == "select"
             currentDragPos = getMousePos(e)
             render()
-    return fn_e_2
+    return fn_e
 def renderChildInto(child, idp, parent, topIdx):
     if not child:
         return
@@ -1771,7 +1841,7 @@ def renderContainerInto(obj, idp, parent, topIdx):
     g.dataset.idx = topIdx
     g.setAttribute("opacity", obj.opacity if obj.opacity != undefined else 1)
     if obj.rotation:
-        const c = getCenter(obj)
+        c = getCenter(obj)
         g.setAttribute("transform", f"rotate({obj.rotation} {c.x} {c.y})")
     bf = buildFxFilterInto(defs, f"fxc-{idp}", obj.blur, obj.effects)
     if bf:
@@ -1794,19 +1864,21 @@ def renderContainerInto(obj, idp, parent, topIdx):
                 built.el.dataset.idx = topIdx
                 built.el.onmousedown = selectHandlerFor(topIdx)
                 g.appendChild(built.el)
-            const paintKid = fn_c
-            def each_c(c, i):
+            paintKid = fn_c
+            def each_c_5(c, i):
                 if c and (c.type == "boolean" or c.type == "clip" or c.type == "mask"):
                     renderChildInto(c, f"{idp}uf{i}", g, topIdx)
                 else:
                     paintKid(c, f"{idp}uf{i}", "fill")
-            kids.forEach(each_c)
-            def each_c_2(c, i):
+            kids.forEach(each_c_5)
+            def each_c_6(c, i):
                 if not c or c.type == "boolean" or c.type == "clip" or c.type == "mask":
                     return
                 if (c.strokeType or "color") == "none" or not (c.strokeWidth ?? 2) > 0:
                     return
-                others = kids.filter(lambda o, j: j != i and o)
+                def keep_o(o, j):
+                    return j != i and o
+                others = kids.filter(keep_o)
                 if others.length == 0:
                     paintKid(c, f"{idp}us{i}", "stroke")
                     return
@@ -1832,7 +1904,7 @@ def renderContainerInto(obj, idp, parent, topIdx):
                     built.el.onmousedown = selectHandlerFor(topIdx)
                     ga.appendChild(built.el)
                 g.appendChild(ga)
-            kids.forEach(each_c_2)
+            kids.forEach(each_c_6)
         elif obj.op == "subtract" and kids.length >= 2:
             const bb = unionBBox(kids.map(shapeBBox))
             const region = expandedRegion(bb)
@@ -1845,7 +1917,7 @@ def renderContainerInto(obj, idp, parent, topIdx):
             mask.setAttribute("width", region.w)
             mask.setAttribute("height", region.h)
             mask.appendChild(coverRect(region, "#ffffff"))
-            const cut = silhouetteWithTransform(kids[1])
+            cut = silhouetteWithTransform(kids[1])
             mask.appendChild(silhouettePathEl(cut.d, "#000000", cut.transform))
             defs.appendChild(mask)
             const ga = document.createElementNS(svgNS, "g")
@@ -1885,7 +1957,9 @@ def renderContainerInto(obj, idp, parent, topIdx):
                 g.appendChild(ga)
             [["a", kids[0], kids[1]], ["b", kids[1], kids[0]]].forEach(each_4)
         else:
-            kids.forEach(lambda c, i: renderChildInto(c, f"{idp}u{i}", g, topIdx))
+            def each_c_7(c, i):
+                return renderChildInto(c, f"{idp}u{i}", g, topIdx)
+            kids.forEach(each_c_7)
     elif obj.type == "clip":
         const kids = obj.children if Array.isArray(obj.children) else []
         const cId = f"bclip-{idp}"
@@ -1896,7 +1970,9 @@ def renderContainerInto(obj, idp, parent, topIdx):
         defs.appendChild(clip)
         const ga = document.createElementNS(svgNS, "g")
         ga.setAttribute("clip-path", f"url(#{cId})")
-        kids.forEach(lambda c, i: renderChildInto(c, f"{idp}c{i}", ga, topIdx))
+        def each_c_8(c, i):
+            return renderChildInto(c, f"{idp}c{i}", ga, topIdx)
+        kids.forEach(each_c_8)
         g.appendChild(ga)
     elif obj.type == "mask":
         const kids = obj.children if Array.isArray(obj.children) else []
@@ -1916,7 +1992,9 @@ def renderContainerInto(obj, idp, parent, topIdx):
         defs.appendChild(mask)
         const ga = document.createElementNS(svgNS, "g")
         ga.setAttribute("mask", f"url(#{mId})")
-        kids.forEach(lambda c, i: renderChildInto(c, f"{idp}m{i}", ga, topIdx))
+        def each_c_9(c, i):
+            return renderChildInto(c, f"{idp}m{i}", ga, topIdx)
+        kids.forEach(each_c_9)
         g.appendChild(ga)
     if selectedIndices.includes(topIdx):
         g.classList.add("shape-selected")
@@ -1942,7 +2020,7 @@ def render():
         # Blur Behind (frosted glass) and animation wrap what the object just drew (inkpath/blur-behind.js, animation.js)
         # (Blur Behind moves the shapes drawn before this one into a masked group, so it says where this shape's nodes start now)
         if window.inkpathBB:
-            const at = window.inkpathBB.after(obj, idx, start, drawLayer)
+            at = window.inkpathBB.after(obj, idx, start, drawLayer)
             if typeof(at) == "number":
                 start = at
         if window.inkpathAnim:
@@ -1951,8 +2029,8 @@ def render():
     if selectedIndices.length > 0 and currentTool == "select":
         drawTransformHandles()
     if (currentTool == "node" or currentTool == "bezier") and (selectedIndices.length > 0 or activePathNodes.length > 0):
-        const nodes = selectedPathNodes() or (activePathNodes if currentTool == "bezier" else objects[selectedIndices[0]].nodes)
-        const showControls = activeCurveMode() == "bezier"
+        nodes = selectedPathNodes() or (activePathNodes if currentTool == "bezier" else objects[selectedIndices[0]].nodes)
+        showControls = activeCurveMode() == "bezier"
         if nodes:
             def each_node(node, i):
                 if showControls:
@@ -1972,12 +2050,12 @@ def render():
                     if currentTool == "bezier":
                         nodePress = {"nodes": nodes, "index": i, "x": e.clientX, "y": e.clientY}
                 circle = createCircle(node.x, node.y, 7, "node-handle", create_circle_fn_e_3)
-                def fn():
+                def ondblclick_2():
                     if nodes.length > 2:
                         nodes.splice(i, 1)
                         playUISound("delete")
                         render()
-                circle.ondblclick = fn
+                circle.ondblclick = ondblclick_2
             nodes.forEach(each_node)
     applyTransform()
     syncInspector()
@@ -1992,8 +2070,8 @@ def renderOne(obj, idx):
     let el
     fillAttr = obj.fill or activePrimaryColor
     if obj.fillType == "linear" or obj.fillType == "radial":
-        const gradId = f"grad-{idx}"
-        const grad = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient" if obj.fillType == "linear" else "radialGradient")
+        gradId = f"grad-{idx}"
+        grad = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient" if obj.fillType == "linear" else "radialGradient")
         grad.setAttribute("id", gradId)
         if obj.fillType == "linear":
             applyFillGradient(grad, obj)
@@ -2010,8 +2088,8 @@ def renderOne(obj, idx):
     strokeAttr = obj.stroke or "#ffffffff"
     strokeType = obj.strokeType or "color"
     if strokeType == "linear" or strokeType == "radial":
-        const sgradId = f"sgrad-{idx}"
-        const sgrad = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient" if strokeType == "linear" else "radialGradient")
+        sgradId = f"sgrad-{idx}"
+        sgrad = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient" if strokeType == "linear" else "radialGradient")
         sgrad.setAttribute("id", sgradId)
         if strokeType == "linear":
             applyGradientAngle(sgrad, obj.strokeAngle)
@@ -2049,13 +2127,15 @@ def renderOne(obj, idx):
         el.setAttribute("x2", obj.x2)
         el.setAttribute("y2", obj.y2)
     elif obj.type == "polygon":
-        const pts = polyPoints(obj)
+        pts = polyPoints(obj)
         if (obj.variant or "poly") == "squircle" or (obj.roundness or 0) > 0:
             el = document.createElementNS("http://www.w3.org/2000/svg", "path")
             el.setAttribute("d", polyPathFromPoints(pts) if (obj.variant or "poly") == "squircle" else roundedPolyPath(pts, clampNum(obj.roundness or 0, 0, 1)))
         else:
             el = document.createElementNS("http://www.w3.org/2000/svg", "polygon")
-            el.setAttribute("points", pts.map(lambda p: f"{p[0]},{p[1]}").join(" "))
+            def map_p_3(p):
+                return f"{p[0]},{p[1]}"
+            el.setAttribute("points", pts.map(map_p_3).join(" "))
     elif obj.type == "star":
         el = document.createElementNS("http://www.w3.org/2000/svg", "polygon")
         el.setAttribute("points", buildStarPoints(obj.cx, obj.cy, obj.points or 5, obj.r, obj.r / 2))
@@ -2073,13 +2153,13 @@ def renderOne(obj, idx):
         el.setAttribute("y", obj.y)
         applyTextAttrs(el, obj)
         el.textContent = obj.text or "Inkpath"
-        def fn_e_3(e):
+        def ondblclick_3(e):
             e.stopPropagation()
             userInput = prompt("Edit Text Content:", obj.text)
             if userInput is not null:
                 obj.text = userInput
                 render()
-        el.ondblclick = fn_e_3
+        el.ondblclick = ondblclick_3
     elif obj.type == "path":
         el = document.createElementNS("http://www.w3.org/2000/svg", "path")
         el.setAttribute("d", buildPathData(displayNodesFor(obj)))
@@ -2098,7 +2178,7 @@ def renderOne(obj, idx):
             window.inkpathExtras.apply(el, obj, String(idx))
         if selectedIndices.includes(idx):
             el.classList.add("shape-selected")
-        def fn_e_4(e):
+        def onmousedown_3(e):
             if e.button == 2:
                 return
             if currentTool == "select" or currentTool == "node" or currentTool == "eyedropper" or currentTool == "eraser":
@@ -2108,7 +2188,9 @@ def renderOne(obj, idx):
                     selectedIndices = [idx]
                 elif e.shiftKey:
                     if selectedIndices.includes(idx):
-                        selectedIndices = selectedIndices.filter(lambda i: i != idx)
+                        def keep_i_2(i):
+                            return i != idx
+                        selectedIndices = selectedIndices.filter(keep_i_2)
                     else:
                         selectedIndices.push(idx)
                 if currentTool == "node":
@@ -2120,7 +2202,7 @@ def renderOne(obj, idx):
                 isMovingShape = currentTool == "select"
                 currentDragPos = getMousePos(e)
                 render()
-        el.onmousedown = fn_e_4
+        el.onmousedown = onmousedown_3
         drawLayer.appendChild(el)
 def getCenter(obj):
     if not obj:
@@ -2134,7 +2216,7 @@ def getCenter(obj):
     if obj.type == "path" and obj.nodes.length > 0:
         return {"x": obj.nodes[0].x, "y": obj.nodes[0].y}
     if obj.type == "boolean" or obj.type == "clip" or obj.type == "mask":
-        const bb = shapeBBox(obj)
+        bb = shapeBBox(obj)
         return {"x": bb.x + bb.w / 2, "y": bb.y + bb.h / 2}
     return {"x": 0, "y": 0}
 # Bounding box + silhouette helpers (power boolean ops, clip/mask, node conversion)
@@ -2147,26 +2229,26 @@ def shapeBBox(obj):
         const r = obj.r or 0
         return {"x": (obj.cx or 0) - r, "y": (obj.cy or 0) - r, "w": r * 2, "h": r * 2}
     if obj.type == "ellipse":
-        const rx = obj.rx or 0
-        const ry = obj.ry or 0
+        rx = obj.rx or 0
+        ry = obj.ry or 0
         return {"x": (obj.cx or 0) - rx, "y": (obj.cy or 0) - ry, "w": rx * 2, "h": ry * 2}
     if obj.type == "line":
-        const pad = Math.max((obj.strokeWidth or 2) / 2, 1)
+        pad = Math.max((obj.strokeWidth or 2) / 2, 1)
         return {"x": Math.min(obj.x1 or 0, obj.x2 or 0) - pad, "y": Math.min(obj.y1 or 0, obj.y2 or 0) - pad, "w": Math.abs((obj.x2 or 0) - (obj.x1 or 0)) + pad * 2, "h": Math.abs((obj.y2 or 0) - (obj.y1 or 0)) + pad * 2}
     if obj.type == "polygon" or obj.type == "star":
         const r = obj.r or 0
         return {"x": (obj.cx or 0) - r, "y": (obj.cy or 0) - r, "w": r * 2, "h": r * 2}
     if obj.type == "text":
-        const fs = obj.fontSize or 28
-        const t = String(obj.text or "Inkpath")
-        const tw = Math.max(measureText(obj), 10)
-        const ax = tw / 2 if obj.textAlign == "middle" else (tw if obj.textAlign == "end" else 0)
+        fs = obj.fontSize or 28
+        t = String(obj.text or "Inkpath")
+        tw = Math.max(measureText(obj), 10)
+        ax = tw / 2 if obj.textAlign == "middle" else (tw if obj.textAlign == "end" else 0)
         return {"x": (obj.x or 0) - ax, "y": (obj.y or 0) - fs, "w": tw, "h": fs * 1.2}
     if obj.type == "path" and Array.isArray(obj.nodes) and obj.nodes.length > 0:
-        let x1 = Infinity
-        let y1 = Infinity
-        let x2 = -Infinity
-        let y2 = -Infinity
+        x1 = Infinity
+        y1 = Infinity
+        x2 = -Infinity
+        y2 = -Infinity
         def each_n_4(n):
             def each_x(x):
                 if isFinite(x):
@@ -2185,22 +2267,34 @@ def shapeBBox(obj):
     if obj.type == "boolean" and Array.isArray(obj.children):
         return unionBBox(obj.children.map(shapeBBox))
     if obj.type == "clip" or obj.type == "mask":
-        const boxes = []
+        boxes = []
         if obj.clip:
             boxes.push(shapeBBox(obj.clip))
         if obj.mask:
             boxes.push(shapeBBox(obj.mask))
-        (obj.children or []).forEach(lambda c: boxes.push(shapeBBox(c)))
+        def each_c_10(c):
+            return boxes.push(shapeBBox(c))
+        (obj.children or []).forEach(each_c_10)
         return unionBBox(boxes)
     return {"x": 0, "y": 0, "w": 10, "h": 10}
 def unionBBox(boxes):
-    valid = boxes.filter(lambda b: b and isFinite(b.x) and isFinite(b.y))
+    def keep_b(b):
+        return b and isFinite(b.x) and isFinite(b.y)
+    valid = boxes.filter(keep_b)
     if valid.length == 0:
         return {"x": 0, "y": 0, "w": 10, "h": 10}
-    x1 = Math.min(*valid.map(lambda b: b.x))
-    y1 = Math.min(*valid.map(lambda b: b.y))
-    x2 = Math.max(*valid.map(lambda b: b.x + (b.w or 0)))
-    y2 = Math.max(*valid.map(lambda b: b.y + (b.h or 0)))
+    def map_b(b):
+        return b.x
+    def map_b_2(b):
+        return b.y
+    x1 = Math.min(*valid.map(map_b))
+    y1 = Math.min(*valid.map(map_b_2))
+    def map_b_3(b):
+        return b.x + (b.w or 0)
+    def map_b_4(b):
+        return b.y + (b.h or 0)
+    x2 = Math.max(*valid.map(map_b_3))
+    y2 = Math.max(*valid.map(map_b_4))
     return {"x": x1, "y": y1, "w": Math.max(x2 - x1, 1), "h": Math.max(y2 - y1, 1)}
 def rectPathData(x, y, w, h, rx):
     x = x or 0
@@ -2225,13 +2319,17 @@ def silhouettePathData(obj):
     if obj.type == "rect":
         return rectPathData(obj.x, obj.y, obj.width, obj.height, obj.rx)
     if obj.type == "circle":
-        const r = Math.max(obj.r or 0, 0.1)
+        r = Math.max(obj.r or 0, 0.1)
         return ellipsePathData(obj.cx or 0, obj.cy or 0, r, r)
     if obj.type == "ellipse":
         return ellipsePathData(obj.cx or 0, obj.cy or 0, Math.max(obj.rx or 0, 0.1), Math.max(obj.ry or 0, 0.1))
     if obj.type == "polygon" or obj.type == "star":
-        const pts = polyPoints({**obj, "r": Math.max(obj.r or 0, 0.1)}) if obj.type == "polygon" else buildStarPoints(obj.cx or 0, obj.cy or 0, obj.points or 5, Math.max(obj.r or 0, 0.1), Math.max(obj.r or 0, 0.1) / 2).split(" ").map(lambda p: p.split(",").map(Number))
-        return "M " + pts.map(lambda p: f"{p[0]} {p[1]}").join(" L ") + " Z"
+        def map_p_4(p):
+            return p.split(",").map(Number)
+        pts = polyPoints({**obj, "r": Math.max(obj.r or 0, 0.1)}) if obj.type == "polygon" else buildStarPoints(obj.cx or 0, obj.cy or 0, obj.points or 5, Math.max(obj.r or 0, 0.1), Math.max(obj.r or 0, 0.1) / 2).split(" ").map(map_p_4)
+        def map_p_5(p):
+            return f"{p[0]} {p[1]}"
+        return "M " + pts.map(map_p_5).join(" L ") + " Z"
     bb = shapeBBox(obj)
     return rectPathData(bb.x, bb.y, bb.w, bb.h, 0)
 def polyPoints(obj):
@@ -2246,7 +2344,7 @@ def polyPoints(obj):
     rot = Math.PI / 2 * 3
     step = Math.PI / spikes
     pts = []
-    cfor let i = 0; i < spikes; i += 1:
+    for i in range(spikes):
         pts.push([cx + Math.cos(rot) * r, cy + Math.sin(rot) * r])
         rot += step
         pts.push([cx + Math.cos(rot) * inner, cy + Math.sin(rot) * inner])
@@ -2258,27 +2356,32 @@ def squirclePoints(cx, cy, r, n, count):
     e = 2 / n
     pts = []
     cfor let i = 0; i < count; i += 1:
-        const t = i / count * Math.PI * 2
-        const c = Math.cos(t)
-        const s = Math.sin(t)
+        t = i / count * Math.PI * 2
+        c = Math.cos(t)
+        s = Math.sin(t)
         pts.push([cx + r * Math.sign(c) * Math.pow(Math.abs(c), e), cy + r * Math.sign(s) * Math.pow(Math.abs(s), e)])
     return pts
 def polyPathFromPoints(pts):
     if not pts or pts.length == 0:
         return ""
-    return "M " + pts.map(lambda p: f"{p[0]} {p[1]}").join(" L ") + " Z"
+    def map_p_6(p):
+        return f"{p[0]} {p[1]}"
+    return "M " + pts.map(map_p_6).join(" L ") + " Z"
 def roundedPolyPath(pts, roundness):
     n = pts.length
     if n < 3:
         return polyPathFromPoints(pts)
-    dist = lambda a, b: Math.hypot(a[0] - b[0], a[1] - b[1])
-    lerp = lambda a, b, t: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
-    f = lambda v: Math.round(v * 100) / 100
+    def dist(a, b):
+        return Math.hypot(a[0] - b[0], a[1] - b[1])
+    def lerp(a, b, t):
+        return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+    def f(v):
+        return Math.round(v * 100) / 100
     d = ""
     cfor let i = 0; i < n; i += 1:
-        const p = pts[i]
-        const prev = pts[(i - 1 + n) % n]
-        const next = pts[(i + 1) % n]
+        p = pts[i]
+        prev = pts[(i - 1 + n) % n]
+        next = pts[(i + 1) % n]
         const t = roundness * Math.min(dist(p, prev), dist(p, next)) / 2
         const a = lerp(p, prev, t / dist(p, prev) if dist(p, prev) > 0 else 0)
         const b = lerp(p, next, t / dist(p, next) if dist(p, next) > 0 else 0)
@@ -2289,7 +2392,7 @@ def buildStarPoints(cx, cy, spikes, outerRadius, innerRadius):
     rot = Math.PI / 2 * 3
     step = Math.PI / spikes
     pts = []
-    cfor let i = 0; i < spikes; i += 1:
+    for i in range(spikes):
         pts.push(f"{cx + Math.cos(rot) * outerRadius},{cy + Math.sin(rot) * outerRadius}")
         rot += step
         pts.push(f"{cx + Math.cos(rot) * innerRadius},{cy + Math.sin(rot) * innerRadius}")
@@ -2309,7 +2412,7 @@ def activeCurveMode():
     if currentTool == "bezier":
         return bezierMode
     if selectedIndices.length > 0:
-        const o = objects[selectedIndices[0]]
+        o = objects[selectedIndices[0]]
         if o and o.type == "path":
             return o.pathMode or "bezier"
     return "bezier"
@@ -2374,12 +2477,13 @@ def catmullRom2bezier(pts):
     if n == 1:
         const p = pts[0]
         return [{"x": p.x, "y": p.y, "cx1": p.x, "cy1": p.y, "cx2": p.x, "cy2": p.y}]
-    P = lambda i: pts[Math.max(0, Math.min(n - 1, i))]
+    def P(i):
+        return pts[Math.max(0, Math.min(n - 1, i))]
     out = []
     cfor let i = 0; i < n; i += 1:
         const p = P(i)
-        const pm = P(i - 1)
-        const pp = P(i + 1)
+        pm = P(i - 1)
+        pp = P(i + 1)
         out.push({"x": p.x, "y": p.y, "cx1": p.x - (pp.x - pm.x) / 6, "cy1": p.y - (pp.y - pm.y) / 6, "cx2": p.x + (pp.x - pm.x) / 6, "cy2": p.y + (pp.y - pm.y) / 6})
     out[0].cx1 = pts[0].x
     out[0].cy1 = pts[0].y
@@ -2391,19 +2495,21 @@ def bsplineToBezier(pts):
     if n == 0:
         return []
     if n <= 2:
-        return pts.map(lambda p: {"x": p.x, "y": p.y, "cx1": p.x, "cy1": p.y, "cx2": p.x, "cy2": p.y})
+        def map_p_7(p):
+            return {"x": p.x, "y": p.y, "cx1": p.x, "cy1": p.y, "cx2": p.x, "cy2": p.y}
+        return pts.map(map_p_7)
     ext = [pts[0], *pts, pts[n - 1]]
     spans = []
     cfor let j = 0; j < ext.length - 3; j += 1:
-        const A = ext[j]
-        const B = ext[j + 1]
-        const C = ext[j + 2]
-        const D = ext[j + 3]
+        A = ext[j]
+        B = ext[j + 1]
+        C = ext[j + 2]
+        D = ext[j + 3]
         spans.push({"b1": {"x": (4 * B.x + 2 * C.x) / 6, "y": (4 * B.y + 2 * C.y) / 6}, "b2": {"x": (2 * B.x + 4 * C.x) / 6, "y": (2 * B.y + 4 * C.y) / 6}, "b3": {"x": (B.x + 4 * C.x + D.x) / 6, "y": (B.y + 4 * C.y + D.y) / 6}})
     out = [{"x": pts[0].x, "y": pts[0].y, "cx1": pts[0].x, "cy1": pts[0].y, "cx2": spans[0].b1.x, "cy2": spans[0].b1.y}]
-    cfor let j = 0; j < spans.length; j += 1:
-        const s = spans[j]
-        const next = spans[j + 1]
+    for j in range(spans.length):
+        s = spans[j]
+        next = spans[j + 1]
         out.push({"x": s.b3.x, "y": s.b3.y, "cx1": s.b2.x, "cy1": s.b2.y, "cx2": next.b1.x if next else s.b3.x, "cy2": next.b1.y if next else s.b3.y})
     out[out.length - 1].x = pts[n - 1].x
     out[out.length - 1].y = pts[n - 1].y
@@ -2437,9 +2543,11 @@ def createLine(x1, y1, x2, y2, className):
 # MIXED Property Collision Resolution
 # ---------- Font settings for text ----------
 FONT_GROUPS = [["Bundled with Radii Office", ["JetBrains Mono", "Roboto", "Space Grotesk", "Comic Neue", "Fairfax HD", "Iosevka", "Unifont", "OpenDyslexic"]], ["On most computers", ["Arial", "Helvetica", "Verdana", "Trebuchet MS", "Tahoma", "Georgia", "Times New Roman", "Palatino", "Garamond", "Courier New", "Impact", "Brush Script MT"]], ["Generic", ["sans-serif", "serif", "monospace", "cursive", "system-ui"]]]
-FONT_NAMES = FONT_GROUPS.reduce(lambda a, g: a.concat(g[1]), [])
-MONO_FONTS = new Set(["JetBrains Mono", "Fairfax HD", "Iosevka", "Unifont", "Courier New", "monospace"])
-SERIF_FONTS = new Set(["Georgia", "Times New Roman", "Palatino", "Garamond", "serif"])
+def reduce_a_yi9x(a, g):
+    return a.concat(g[1])
+FONT_NAMES = FONT_GROUPS.reduce(reduce_a_yi9x, [])
+MONO_FONTS = Set(["JetBrains Mono", "Fairfax HD", "Iosevka", "Unifont", "Courier New", "monospace"])
+SERIF_FONTS = Set(["Georgia", "Times New Roman", "Palatino", "Garamond", "serif"])
 WEIGHTS = [["100", "Thin"], ["200", "Extra light"], ["300", "Light"], ["normal", "Regular"], ["500", "Medium"], ["600", "Semi-bold"], ["bold", "Bold"], ["800", "Extra bold"], ["900", "Black"]]
 def primaryFamily(name):
     return String(name or "JetBrains Mono").split(",")[0].replace(regex("['\"]", "g"), "").trim() or "JetBrains Mono"
@@ -2489,7 +2597,7 @@ def rememberTextDefault(prop, value):
     if ["fontFamily", "fontWeight", "fontStyle", "textAlign", "letterSpacing", "underline", "strike"].indexOf(prop) == -1:
         return
     try:
-        const d = loadTextDefaults()
+        d = loadTextDefaults()
         if value == undefined or value == False or value == "":
             del d[prop]
         else:
@@ -2498,7 +2606,9 @@ def rememberTextDefault(prop, value):
     except Exception as e:
         pass
 def textTargets():
-    return selectedIndices.filter(lambda i: objects[i] and objects[i].type == "text")
+    def keep_i_3(i):
+        return objects[i] and objects[i].type == "text"
+    return selectedIndices.filter(keep_i_3)
 def setTextProp(prop, value):
     targets = textTargets()
     if not targets.length:
@@ -2530,7 +2640,9 @@ def toggleTextFlag(kind):
     if not targets.length:
         return
     key = "fontStyle" if kind == "italic" else kind
-    on = targets.every(lambda i: objects[i].fontStyle == "italic" if kind == "italic" else not not objects[i][kind])
+    def all_i(i):
+        return objects[i].fontStyle == "italic" if kind == "italic" else not not objects[i][kind]
+    on = targets.every(all_i)
     setTextProp(key, ("normal" if on else "italic") if kind == "italic" else not on)
 def buildFontControls():
     sel = document.getElementById("insp-font-family")
@@ -2547,7 +2659,7 @@ def buildFontControls():
             g[1].forEach(each_n_5)
             sel.appendChild(og)
         FONT_GROUPS.forEach(each_g)
-        const oc = document.createElement("option")
+        oc = document.createElement("option")
         oc.value = "__custom"
         oc.textContent = "Other (type a name)..."
         sel.appendChild(oc)
@@ -2574,9 +2686,9 @@ def syncFontControls():
             if custom:
                 custom.hidden = True
         else:
-            const name = primaryFamily(fam)
-            const known = FONT_NAMES.indexOf(name) != -1 and String(fam or "").indexOf(",") == -1
-            const knownLoose = FONT_NAMES.indexOf(name) != -1 and (not fam or String(fam).split(",").length <= 2)
+            name = primaryFamily(fam)
+            known = FONT_NAMES.indexOf(name) != -1 and String(fam or "").indexOf(",") == -1
+            knownLoose = FONT_NAMES.indexOf(name) != -1 and (not fam or String(fam).split(",").length <= 2)
             if known or knownLoose:
                 sel.value = name
                 if custom:
@@ -2592,7 +2704,7 @@ def syncFontControls():
         if wt == "MIXED":
             w.selectedIndex = -1
         else:
-            const v = "normal" if wt == undefined or wt == "" or wt == "normal" or wt == "400" else ("bold" if wt == "700" else String(wt))
+            v = "normal" if wt == undefined or wt == "" or wt == "normal" or wt == "400" else ("bold" if wt == "700" else String(wt))
             w.value = v
             if w.value != v:
                 w.selectedIndex = -1
@@ -2601,11 +2713,19 @@ def syncFontControls():
         b = document.getElementById(id)
         if b:
             b.classList.toggle("on", not not on)
-    flag("fs-italic", targets.length and targets.every(lambda i: objects[i].fontStyle == "italic"))
-    flag("fs-underline", targets.length and targets.every(lambda i: objects[i].underline))
-    flag("fs-strike", targets.length and targets.every(lambda i: objects[i].strike))
+    def all_i_2(i):
+        return objects[i].fontStyle == "italic"
+    flag("fs-italic", targets.length and targets.every(all_i_2))
+    def all_i_3(i):
+        return objects[i].underline
+    flag("fs-underline", targets.length and targets.every(all_i_3))
+    def all_i_4(i):
+        return objects[i].strike
+    flag("fs-strike", targets.length and targets.every(all_i_4))
     al = getMixedProperty("textAlign")
-    ["start", "middle", "end"].forEach(lambda a: flag("fa-" + a, al == a or a == "start" and (al == undefined or al == "")))
+    def each_a(a):
+        return flag("fa-" + a, al == a or a == "start" and (al == undefined or al == ""))
+    ["start", "middle", "end"].forEach(each_a)
     ls = document.getElementById("insp-letter-spacing")
     lsv = getMixedProperty("letterSpacing")
     if ls and document.activeElement != ls:
@@ -2613,7 +2733,7 @@ def syncFontControls():
         ls.placeholder = "MIXED" if lsv == "MIXED" else ""
     pv = document.getElementById("font-preview")
     if pv and targets.length:
-        const o = objects[targets[0]]
+        o = objects[targets[0]]
         pv.style.fontFamily = fontStack(o.fontFamily)
         pv.style.fontWeight = o.fontWeight or "normal"
         pv.style.fontStyle = "italic" if o.fontStyle == "italic" else "normal"
@@ -2624,7 +2744,9 @@ def getMixedProperty(propName):
     if selectedIndices.length == 0:
         return ""
     firstVal = objects[selectedIndices[0]][propName]
-    isMixed = selectedIndices.some(lambda idx: objects[idx][propName] != firstVal)
+    def any_idx_2(idx):
+        return objects[idx][propName] != firstVal
+    isMixed = selectedIndices.some(any_idx_2)
     return "MIXED" if isMixed else firstVal
 # Stroke HSVA color helpers
 def clampNum(v, lo, hi):
@@ -2677,7 +2799,9 @@ def rgbToHsv(r, g, b):
         h += 360
     return {"h": h, "s": 0 if mx == 0 else d / mx, "v": mx}
 def rgbToHex(r, g, b):
-    return "#" + [r, g, b].map(lambda v: clampNum(Math.round(v), 0, 255).toString(16).padStart(2, "0")).join("")
+    def map_v(v):
+        return clampNum(Math.round(v), 0, 255).toString(16).padStart(2, "0")
+    return "#" + [r, g, b].map(map_v).join("")
 def rgbaToHex8(r, g, b, a=1):
     aa = clampNum(Math.round(clampNum(a, 0, 1) * 255), 0, 255).toString(16).padStart(2, "0")
     return rgbToHex(r, g, b) + aa
@@ -2715,7 +2839,9 @@ def parseColorToRgba(str):
     if (m := str.match(regex(r"^#([0-9a-fA-F]{8})$", ""))):
         return {"r": parseInt(m[1].slice(0, 2), 16), "g": parseInt(m[1].slice(2, 4), 16), "b": parseInt(m[1].slice(4, 6), 16), "a": parseInt(m[1].slice(6, 8), 16) / 255}
     if (m := str.match(regex(r"^rgba?\(\s*([^)]+)\)$", "i"))):
-        const parts = m[1].split(",").map(lambda s: s.trim())
+        def map_s_5(s):
+            return s.trim()
+        parts = m[1].split(",").map(map_s_5)
         if parts.length >= 3:
             return {"r": parseFloat(parts[0]) or 0, "g": parseFloat(parts[1]) or 0, "b": parseFloat(parts[2]) or 0, "a": parseFloat(parts[3]) ?? 1 if parts.length >= 4 else 1}
     return {"r": 255, "g": 255, "b": 255, "a": 1}
@@ -2727,7 +2853,7 @@ def normalizeStops(stops, fallback1, fallback2):
     if not Array.isArray(stops) or stops.length < 2:
         return [{"o": 0, "c": d1}, {"o": 1, "c": d2}]
     cfor let i = stops.length - 1; i >= 0; i -= 1:
-        const s = stops[i]
+        s = stops[i]
         if not s or not isFinite(s.o) or typeof(s.c) != "string":
             stops.splice(i, 1)
             continue
@@ -2735,7 +2861,9 @@ def normalizeStops(stops, fallback1, fallback2):
         s.c = toHex8String(s.c, d1) or d1
     if stops.length < 2:
         return [{"o": 0, "c": d1}, {"o": 1, "c": d2}]
-    stops.sort(lambda a, b: a.o - b.o)
+    def compare_a_2(a, b):
+        return a.o - b.o
+    stops.sort(compare_a_2)
     return stops
 def getFillStops(obj):
     stops = normalizeStops(obj.fillStops, obj.fill or activePrimaryColor, obj.fill2 or activeSecondaryColor)
@@ -2780,26 +2908,30 @@ def selectedStrokeStopIdx(objIdx):
         return 0
     return clampNum(Math.round(si), 0, stops.length - 1)
 def stopsKey(stops):
-    return stops.map(lambda s: f"{Math.round(s.o * 1000)}:{s.c}").join("|")
+    def map_s_6(s):
+        return f"{Math.round(s.o * 1000)}:{s.c}"
+    return stops.map(map_s_6).join("|")
 def sampleGradientAt(stops, t):
-    sorted = [*stops].sort(lambda a, b: a.o - b.o)
+    def compare_a_3(a, b):
+        return a.o - b.o
+    sorted = [*stops].sort(compare_a_3)
     t = clampNum(t, 0, 1)
     if t <= sorted[0].o:
         return sorted[0].c
     if t >= sorted[sorted.length - 1].o:
         return sorted[sorted.length - 1].c
-    cfor let i = 1; i < sorted.length; i += 1:
+    for i in range(1, sorted.length):
         if t <= sorted[i].o:
-            const a0 = sorted[i - 1]
-            const a1 = sorted[i]
-            const span = a1.o - a0.o or 1
-            const k = (t - a0.o) / span
-            const c0 = parseColorToRgba(a0.c)
-            const c1 = parseColorToRgba(a1.c)
+            a0 = sorted[i - 1]
+            a1 = sorted[i]
+            span = a1.o - a0.o or 1
+            k = (t - a0.o) / span
+            c0 = parseColorToRgba(a0.c)
+            c1 = parseColorToRgba(a1.c)
             return rgbaToHex8(c0.r + (c1.r - c0.r) * k, c0.g + (c1.g - c0.g) * k, c0.b + (c1.b - c0.b) * k, (c0.a ?? 1) + ((c1.a ?? 1) - (c0.a ?? 1)) * k)
     return sorted[sorted.length - 1].c
 def applyColorToProp(prop, hex8):
-    def each_idx_6(idx):
+    def each_idx_8(idx):
         o = paintTarget(objects[idx])
         if not o:
             return
@@ -2823,7 +2955,7 @@ def applyColorToProp(prop, hex8):
             window.inkpathExtras.deep(o, prop, hex8)
         else:
             o[prop] = hex8
-    selectedIndices.forEach(each_idx_6)
+    selectedIndices.forEach(each_idx_8)
     if prop == "fill":
         activePrimaryColor = hex8
     if prop == "fill2":
@@ -2833,7 +2965,9 @@ def paintStopTrack(trackEl, stops, kind, selIdx):
         return
     # NOTE: the inspector track always previews left-to-right (never rotated
     # to the gradient angle) so stops stay visually connected while editing.
-    trackEl.style.background = ("linear-gradient(to right, " + String(stops.map(lambda s: f"{s.c} {Math.round(s.o * 100)}%").join(", ")) + ")")
+    def map_s_7(s):
+        return f"{s.c} {Math.round(s.o * 100)}%"
+    trackEl.style.background = ("linear-gradient(to right, " + String(stops.map(map_s_7).join(", ")) + ")")
     trackEl.innerHTML = ""
     def each_s(s, i):
         m = document.createElement("button")
@@ -2844,12 +2978,16 @@ def paintStopTrack(trackEl, stops, kind, selIdx):
         m.setAttribute("aria-label", f"Gradient stop {i + 1}")
         # NOTE: indices are resolved live from the DOM (not closures), so
         # events arriving after a re-render can never select the wrong stop.
-        m.addEventListener("pointerdown", lambda e: startStopDrag(kind, liveMarkerIndex(e), e))
+        def on_pointerdown_2(e):
+            return startStopDrag(kind, liveMarkerIndex(e), e)
+        m.addEventListener("pointerdown", on_pointerdown_2)
         def on_click_5(e):
             e.stopPropagation()
             selectStop(kind, liveMarkerIndex(e))
         m.addEventListener("click", on_click_5)
-        m.addEventListener("focus", lambda: selectStopLight(kind, liveMarkerIndex({"currentTarget": m, "target": m})))
+        def on_focus():
+            return selectStopLight(kind, liveMarkerIndex({"currentTarget": m, "target": m}))
+        m.addEventListener("focus", on_focus)
         def on_dblclick(e):
             e.stopPropagation()
             deleteStop(kind, liveMarkerIndex(e))
@@ -2919,7 +3057,9 @@ def selectStopLight(kind, i):
         strokeStopSel[objIdx] = clampNum(i, 0, getStrokeStops(obj).length - 1)
     track = document.getElementById("fill-stop-track" if kind == "fill" else "stroke-stop-track")
     if track:
-        Array.from(track.children).forEach(lambda m, mi: m.classList.toggle("selected", mi == i))
+        def each_m_2(m, mi):
+            return m.classList.toggle("selected", mi == i)
+        Array.from(track.children).forEach(each_m_2)
     loadStopIntoSliders(kind)
 def addStopAt(kind, t):
     if selectedIndices.length == 0:
@@ -2934,15 +3074,23 @@ def addStopAt(kind, t):
         const stops = getFillStops(obj)
         const c = sampleGradientAt(stops, t)
         stops.push({"o": t, "c": c})
-        stops.sort(lambda a, b: a.o - b.o)
-        fillStopSel[objIdx] = stops.findIndex(lambda s: s.o == t and s.c == c)
+        def compare_a_4(a, b):
+            return a.o - b.o
+        stops.sort(compare_a_4)
+        def find_index_s(s):
+            return s.o == t and s.c == c
+        fillStopSel[objIdx] = stops.findIndex(find_index_s)
         mirrorFillStops(obj)
     else:
         const stops = getStrokeStops(obj)
         const c = sampleGradientAt(stops, t)
         stops.push({"o": t, "c": c})
-        stops.sort(lambda a, b: a.o - b.o)
-        strokeStopSel[objIdx] = stops.findIndex(lambda s: s.o == t and s.c == c)
+        def compare_a_5(a, b):
+            return a.o - b.o
+        stops.sort(compare_a_5)
+        def find_index_s_2(s):
+            return s.o == t and s.c == c
+        strokeStopSel[objIdx] = stops.findIndex(find_index_s_2)
         mirrorStrokeStops(obj)
     playUISound("snap")
     render()
@@ -3048,7 +3196,9 @@ def startStopDrag(kind, stopIdx, evt):
     loadStopIntoSliders(kind)
     track = document.getElementById("fill-stop-track") if kind == "fill" else document.getElementById("stroke-stop-track")
     if track:
-        Array.from(track.children).forEach(lambda m, mi: m.classList.toggle("selected", mi == stopIdx))
+        def each_m_3(m, mi):
+            return m.classList.toggle("selected", mi == stopIdx)
+        Array.from(track.children).forEach(each_m_3)
     marker = evt.currentTarget
     stopDrag = {"kind": kind, "objIdx": objIdx, "stopIdx": stopIdx}
     try:
@@ -3072,7 +3222,11 @@ def startStopDrag(kind, stopIdx, evt):
         stop.o = t
         marker.style.left = t * 100 + "%"
         marker.setAttribute("data-tooltip", f"Stop {stopDrag.stopIdx + 1} ({Math.round(t * 100)}%)")
-        track.style.background = ("linear-gradient(to right, " + String([*stops].sort(lambda a, b: a.o - b.o).map(lambda s: f"{s.c} {Math.round(s.o * 100)}%").join(", ")) + ")")
+        def compare_a_6(a, b):
+            return a.o - b.o
+        def map_s_8(s):
+            return f"{s.c} {Math.round(s.o * 100)}%"
+        track.style.background = ("linear-gradient(to right, " + String([*stops].sort(compare_a_6).map(map_s_8).join(", ")) + ")")
         gid = f"grad-{stopDrag.objIdx}" if kind == "fill" else f"sgrad-{stopDrag.objIdx}"
         gradEl = defs.querySelector(f"#{gid}")
         if gradEl and gradEl.children[stopDrag.stopIdx]:
@@ -3087,9 +3241,11 @@ def startStopDrag(kind, stopIdx, evt):
         o = paintTarget(objects[stopDrag.objIdx])
         keep = (getFillStops(o)[stopDrag.stopIdx] if kind == "fill" else getStrokeStops(o)[stopDrag.stopIdx]) if o else None
         if o:
-            const stops = getFillStops(o) if kind == "fill" else getStrokeStops(o)
-            stops.sort(lambda a, b: a.o - b.o)
-            const ni = stops.indexOf(keep) if keep else stopDrag.stopIdx
+            stops = getFillStops(o) if kind == "fill" else getStrokeStops(o)
+            def compare_a_7(a, b):
+                return a.o - b.o
+            stops.sort(compare_a_7)
+            ni = stops.indexOf(keep) if keep else stopDrag.stopIdx
             if kind == "fill":
                 fillStopSel[stopDrag.objIdx] = Math.max(0, ni)
                 mirrorFillStops(o)
@@ -3156,7 +3312,9 @@ def updateColorSliderGradients(prefix, h, sPct, vPct):
 # Custom property tracks: angle previews the live gradient direction,
 # opacity fades over transparency, roundness gets a true shape preview.
 def stopsCssList(stops):
-    return stops.map(lambda s: f"{s.c} {Math.round(clampNum(s.o, 0, 1) * 100)}%").join(", ")
+    def map_s_9(s):
+        return f"{s.c} {Math.round(clampNum(s.o, 0, 1) * 100)}%"
+    return stops.map(map_s_9).join(", ")
 def paintAngleSliders():
     if selectedIndices.length == 0:
         return
@@ -3164,12 +3322,12 @@ def paintAngleSliders():
     if not o:
         return
     if o.fillType == "linear":
-        const fEl = document.getElementById("insp-fill-angle")
+        fEl = document.getElementById("insp-fill-angle")
         if fEl:
             const css = ((90 + (parseFloat(o.fillAngle) or 0)) % 360 + 360) % 360
             fEl.style.background = f"linear-gradient({css}deg, {stopsCssList(getFillStops(o))})"
     if (o.strokeType or "color") == "linear":
-        const sEl = document.getElementById("insp-stroke-angle")
+        sEl = document.getElementById("insp-stroke-angle")
         if sEl:
             const css = ((90 + (parseFloat(o.strokeAngle) or 0)) % 360 + 360) % 360
             sEl.style.background = f"linear-gradient({css}deg, {stopsCssList(getStrokeStops(o))})"
@@ -3181,8 +3339,8 @@ def paintOpacitySlider():
     g = 255
     b = 255
     if selectedIndices.length > 0:
-        const o = objects[selectedIndices[0]]
-        const c = parseColorToRgba(o.fill if o and typeof(o.fill) == "string" else "#ffffff")
+        o = objects[selectedIndices[0]]
+        c = parseColorToRgba(o.fill if o and typeof(o.fill) == "string" else "#ffffff")
         r = c.r
         g = c.g
         b = c.b
@@ -3282,9 +3440,9 @@ async def pickFromCanvas(prefix, prop, evt):
         return
     if window.EyeDropper:
         try:
-            const eye = new window.EyeDropper()
-            const res = await eye.open()
-            const hex8 = toHex8String(res.sRGBHex if res and res.sRGBHex else "", "#ffffffff")
+            eye = new window.EyeDropper()
+            res = await eye.open()
+            hex8 = toHex8String(res.sRGBHex if res and res.sRGBHex else "", "#ffffffff")
             if hex8:
                 pushHistory(True)
                 applyColorToProp(prop, hex8)
@@ -3299,7 +3457,9 @@ async def pickFromCanvas(prefix, prop, evt):
             pass
     colorPickMode = {"prefix": prefix, "prop": prop}
     playUISound("click")
-    document.querySelectorAll(".popup-pick-btn").forEach(lambda b: b.classList.remove("armed"))
+    def each_b_2(b):
+        return b.classList.remove("armed")
+    document.querySelectorAll(".popup-pick-btn").forEach(each_b_2)
     const popup = document.getElementById(f"{prefix}-popup")
     btn = popup.querySelector(".popup-pick-btn") if popup else None
     if btn:
@@ -3309,7 +3469,9 @@ def sampleColorFromCanvas(evt):
     mode = colorPickMode
     colorPickMode = None
     svg.style.cursor = ""
-    document.querySelectorAll(".popup-pick-btn").forEach(lambda b: b.classList.remove("armed"))
+    def each_b_3(b):
+        return b.classList.remove("armed")
+    document.querySelectorAll(".popup-pick-btn").forEach(each_b_3)
     if not mode or selectedIndices.length == 0:
         render()
         return
@@ -3324,11 +3486,11 @@ def sampleColorFromCanvas(evt):
         fxCurrent().color = hex8
         playUISound("snap")
         syncFxEditor()
-        def later():
+        def later_2():
             popup = document.getElementById("fx-popup")
             if popup:
                 popup.style.display = "flex"
-        setTimeout(later, 0)
+        setTimeout(later_2, 0)
         return
     fallback = "#a305ffff" if mode.prop == "fill" else "#38bdf8ff"
     const src = objects[srcIdx][mode.prop] or objects[srcIdx].fill or fallback
@@ -3337,11 +3499,11 @@ def sampleColorFromCanvas(evt):
     applyColorToProp(mode.prop, hex8)
     playUISound("snap")
     render()
-    def later_2():
+    def later_3():
         popup = document.getElementById(f"{mode.prefix}-popup")
         if popup:
             popup.style.display = "flex"
-    setTimeout(later_2, 0)
+    setTimeout(later_3, 0)
 def updateFillFromHSVA():
     colorStr = updateColorFromHSVA("fill", "fill")
     if colorStr is null:
@@ -3432,7 +3594,7 @@ def setFillType(type):
         return
     pushHistory(True)
     playUISound("click")
-    def each_idx_7(idx):
+    def each_idx_9(idx):
         t = paintTarget(objects[idx])
         if not t:
             return
@@ -3443,7 +3605,7 @@ def setFillType(type):
                 fillStopSel[idx] = 0
         if type == "linear" and not isFinite(t.fillAngle):
             t.fillAngle = 0
-    selectedIndices.forEach(each_idx_7)
+    selectedIndices.forEach(each_idx_9)
     render()
 def setStrokeType(type):
     if selectedIndices.length == 0:
@@ -3452,7 +3614,7 @@ def setStrokeType(type):
         return
     pushHistory(True)
     playUISound("click")
-    def each_idx_8(idx):
+    def each_idx_10(idx):
         t = paintTarget(objects[idx])
         if not t:
             return
@@ -3463,13 +3625,13 @@ def setStrokeType(type):
                 strokeStopSel[idx] = 0
         if type == "linear" and not isFinite(t.strokeAngle):
             t.strokeAngle = 0
-    selectedIndices.forEach(each_idx_8)
+    selectedIndices.forEach(each_idx_10)
     render()
 def rotateGradientAngle(kind):
     if selectedIndices.length == 0:
         return
     pushHistory(True)
-    def each_idx_9(idx):
+    def each_idx_11(idx):
         o = paintTarget(objects[idx])
         if not o:
             return
@@ -3480,7 +3642,7 @@ def rotateGradientAngle(kind):
             del o.fillLine
         else:
             o.strokeAngle = next
-    selectedIndices.forEach(each_idx_9)
+    selectedIndices.forEach(each_idx_11)
     playUISound("snap")
     render()
 def updateGradientAngle(kind):
@@ -3494,7 +3656,7 @@ def updateGradientAngle(kind):
     if label:
         label.innerText = ang
     pushHistory(False)
-    def each_idx_10(idx):
+    def each_idx_12(idx):
         o = paintTarget(objects[idx])
         if not o:
             return
@@ -3503,7 +3665,7 @@ def updateGradientAngle(kind):
             del o.fillLine
         else:
             o.strokeAngle = ang
-    selectedIndices.forEach(each_idx_10)
+    selectedIndices.forEach(each_idx_12)
     render()
 def switchStyleTab(tab):
     styleTab = "stroke" if tab == "stroke" else "fill"
@@ -3542,24 +3704,24 @@ def syncInspector():
         syncToolbarSettings()
         if not hasSel:
             return
-        const clipContent = paintTarget(objects[selectedIndices[0]]) if selectedIndices.length > 0 and objects[selectedIndices[0]] and objects[selectedIndices[0]].type == "clip" else None
-        const fillVal = clipContent.fill if clipContent else getMixedProperty("fill")
-        const fill2Val = clipContent.fill2 if clipContent else getMixedProperty("fill2")
-        const strokeVal = clipContent.stroke if clipContent else getMixedProperty("stroke")
-        const stroke2Val = clipContent.stroke2 if clipContent else getMixedProperty("stroke2")
-        const fillTypeVal = clipContent.fillType or "color" if clipContent else getMixedProperty("fillType")
-        const strokeTypeVal = clipContent.strokeType or "color" if clipContent else getMixedProperty("strokeType")
-        const strokeWidthVal = clipContent.strokeWidth if clipContent else getMixedProperty("strokeWidth")
-        const isFillGrad = fillTypeVal == "linear" or fillTypeVal == "radial"
-        const isStrokeGrad = strokeTypeVal == "linear" or strokeTypeVal == "radial"
-        const segFill = document.getElementById("seg-fill")
-        const segStroke = document.getElementById("seg-stroke")
+        clipContent = paintTarget(objects[selectedIndices[0]]) if selectedIndices.length > 0 and objects[selectedIndices[0]] and objects[selectedIndices[0]].type == "clip" else None
+        fillVal = clipContent.fill if clipContent else getMixedProperty("fill")
+        fill2Val = clipContent.fill2 if clipContent else getMixedProperty("fill2")
+        strokeVal = clipContent.stroke if clipContent else getMixedProperty("stroke")
+        stroke2Val = clipContent.stroke2 if clipContent else getMixedProperty("stroke2")
+        fillTypeVal = clipContent.fillType or "color" if clipContent else getMixedProperty("fillType")
+        strokeTypeVal = clipContent.strokeType or "color" if clipContent else getMixedProperty("strokeType")
+        strokeWidthVal = clipContent.strokeWidth if clipContent else getMixedProperty("strokeWidth")
+        isFillGrad = fillTypeVal == "linear" or fillTypeVal == "radial"
+        isStrokeGrad = strokeTypeVal == "linear" or strokeTypeVal == "radial"
+        segFill = document.getElementById("seg-fill")
+        segStroke = document.getElementById("seg-stroke")
         if segFill:
             segFill.classList.toggle("active", styleTab != "stroke")
         if segStroke:
             segStroke.classList.toggle("active", styleTab == "stroke")
-        const subFill = document.getElementById("subpanel-fill")
-        const subStroke = document.getElementById("subpanel-stroke")
+        subFill = document.getElementById("subpanel-fill")
+        subStroke = document.getElementById("subpanel-stroke")
         if subFill:
             subFill.style.display = "none" if styleTab == "stroke" else "flex"
         if subStroke:
@@ -3574,34 +3736,34 @@ def syncInspector():
             if btn:
                 btn.classList.toggle("active", strokeTypeVal != "MIXED" and (strokeTypeVal or "color") == t)
         ["color", "linear", "radial", "none"].forEach(each_t_2)
-        const grpFill1 = document.getElementById("grp-fill-color")
-        const grpFill2 = document.getElementById("grp-fill-color2")
+        grpFill1 = document.getElementById("grp-fill-color")
+        grpFill2 = document.getElementById("grp-fill-color2")
         if grpFill1:
             grpFill1.style.display = "none" if fillTypeVal == "none" else "flex"
         if grpFill2:
             grpFill2.style.display = "none"
-        const grpStroke1 = document.getElementById("grp-stroke-color")
-        const grpStroke2 = document.getElementById("grp-stroke-color2")
-        const grpStrokeW = document.getElementById("grp-stroke-width")
-        const strokeTypeEff = "color" if strokeTypeVal == "MIXED" else strokeTypeVal or "color"
+        grpStroke1 = document.getElementById("grp-stroke-color")
+        grpStroke2 = document.getElementById("grp-stroke-color2")
+        grpStrokeW = document.getElementById("grp-stroke-width")
+        strokeTypeEff = "color" if strokeTypeVal == "MIXED" else strokeTypeVal or "color"
         if grpStroke1:
             grpStroke1.style.display = "none" if strokeTypeEff == "none" else "flex"
         if grpStroke2:
             grpStroke2.style.display = "none"
         if grpStrokeW:
             grpStrokeW.style.display = "none" if strokeTypeEff == "none" else "flex"
-        const fillLabel = document.getElementById("fill-color-label")
-        const strokeLabel = document.getElementById("stroke-color-label")
-        let fillDisplayVal = fillVal
-        let strokeDisplayVal = strokeVal
+        fillLabel = document.getElementById("fill-color-label")
+        strokeLabel = document.getElementById("stroke-color-label")
+        fillDisplayVal = fillVal
+        strokeDisplayVal = strokeVal
         if selectedIndices.length > 0:
-            const pObj = paintTarget(objects[selectedIndices[0]])
+            pObj = paintTarget(objects[selectedIndices[0]])
             if isFillGrad and pObj:
                 const pStops = getFillStops(pObj)
                 def all_idx(idx):
                     t = paintTarget(objects[idx])
                     return t and stopsKey(getFillStops(t)) == stopsKey(pStops)
-                const sameFill = selectedIndices.every(all_idx)
+                sameFill = selectedIndices.every(all_idx)
                 const si = selectedFillStopIdx(selectedIndices[0])
                 fillDisplayVal = pStops[clampNum(si, 0, pStops.length - 1)].c if sameFill else "MIXED"
                 if fillLabel:
@@ -3613,7 +3775,7 @@ def syncInspector():
                 def all_idx_2(idx):
                     t = paintTarget(objects[idx])
                     return t and stopsKey(getStrokeStops(t)) == stopsKey(pStops)
-                const sameStroke = selectedIndices.every(all_idx_2)
+                sameStroke = selectedIndices.every(all_idx_2)
                 const si = selectedStrokeStopIdx(selectedIndices[0])
                 strokeDisplayVal = pStops[clampNum(si, 0, pStops.length - 1)].c if sameStroke else "MIXED"
                 if strokeLabel:
@@ -3624,29 +3786,29 @@ def syncInspector():
         syncFill2Popup(fill2Val)
         syncStrokePopup(strokeDisplayVal)
         syncStroke2Popup(stroke2Val)
-        const fillAngleVal = clipContent.fillAngle if clipContent else getMixedProperty("fillAngle")
-        const strokeAngleVal = clipContent.strokeAngle if clipContent else getMixedProperty("strokeAngle")
-        const grpFillAngle = document.getElementById("grp-fill-angle")
-        const grpStrokeAngle = document.getElementById("grp-stroke-angle")
+        fillAngleVal = clipContent.fillAngle if clipContent else getMixedProperty("fillAngle")
+        strokeAngleVal = clipContent.strokeAngle if clipContent else getMixedProperty("strokeAngle")
+        grpFillAngle = document.getElementById("grp-fill-angle")
+        grpStrokeAngle = document.getElementById("grp-stroke-angle")
         if grpFillAngle:
             grpFillAngle.style.display = "flex" if fillTypeVal == "linear" else "none"
         if grpStrokeAngle:
             grpStrokeAngle.style.display = "flex" if strokeTypeVal == "linear" else "none"
-        const fillAngleInput = document.getElementById("insp-fill-angle")
+        fillAngleInput = document.getElementById("insp-fill-angle")
         if fillAngleInput and document.activeElement != fillAngleInput and fillAngleVal != "MIXED" and fillAngleVal != undefined:
             fillAngleInput.value = fillAngleVal
-        const strokeAngleInput = document.getElementById("insp-stroke-angle")
+        strokeAngleInput = document.getElementById("insp-stroke-angle")
         if strokeAngleInput and document.activeElement != strokeAngleInput and strokeAngleVal != "MIXED" and strokeAngleVal != undefined:
             strokeAngleInput.value = strokeAngleVal
-        const valFillAngle = document.getElementById("val-fill-angle")
+        valFillAngle = document.getElementById("val-fill-angle")
         if valFillAngle and fillAngleVal != "MIXED" and fillAngleVal != undefined:
             valFillAngle.innerText = Math.round(fillAngleVal)
-        const valStrokeAngle = document.getElementById("val-stroke-angle")
+        valStrokeAngle = document.getElementById("val-stroke-angle")
         if valStrokeAngle and strokeAngleVal != "MIXED" and strokeAngleVal != undefined:
             valStrokeAngle.innerText = Math.round(strokeAngleVal)
         paintAngleSliders()
         renderStopTracks()
-        const strokeWidthInput = document.getElementById("insp-stroke-width")
+        strokeWidthInput = document.getElementById("insp-stroke-width")
         if document.activeElement != strokeWidthInput:
             if strokeWidthVal == "MIXED" or strokeWidthVal == undefined or strokeWidthVal == "":
                 strokeWidthInput.value = ""
@@ -3654,8 +3816,8 @@ def syncInspector():
             else:
                 strokeWidthInput.value = strokeWidthVal
                 strokeWidthInput.placeholder = ""
-        const cornerVal = clipContent.rx if clipContent else getMixedProperty("rx")
-        const cornerInput = document.getElementById("insp-corner-radius")
+        cornerVal = clipContent.rx if clipContent else getMixedProperty("rx")
+        cornerInput = document.getElementById("insp-corner-radius")
         if cornerInput and document.activeElement != cornerInput:
             if cornerVal == "MIXED" or cornerVal == undefined or cornerVal == "":
                 cornerInput.value = ""
@@ -3663,17 +3825,17 @@ def syncInspector():
             else:
                 cornerInput.value = cornerVal
                 cornerInput.placeholder = ""
-        const opacityVal = getMixedProperty("opacity")
-        const blurVal = getMixedProperty("blur")
-        const rotationVal = getMixedProperty("rotation")
-        const opacityInput = document.getElementById("insp-opacity")
-        const blurInput = document.getElementById("insp-blur")
-        const rotationInput = document.getElementById("insp-rotation")
-        const bbVal = getMixedProperty("blurBehind")
-        const bbInput = document.getElementById("insp-blur-behind")
+        opacityVal = getMixedProperty("opacity")
+        blurVal = getMixedProperty("blur")
+        rotationVal = getMixedProperty("rotation")
+        opacityInput = document.getElementById("insp-opacity")
+        blurInput = document.getElementById("insp-blur")
+        rotationInput = document.getElementById("insp-rotation")
+        bbVal = getMixedProperty("blurBehind")
+        bbInput = document.getElementById("insp-blur-behind")
         if bbInput and document.activeElement != bbInput:
             bbInput.value = 0 if bbVal == "MIXED" or bbVal == undefined else bbVal
-        const bbLabel = document.getElementById("val-blur-behind")
+        bbLabel = document.getElementById("val-blur-behind")
         if bbLabel:
             bbLabel.innerText = 0 if bbVal == "MIXED" or bbVal == undefined else bbVal
         if opacityInput and document.activeElement != opacityInput and opacityVal != "MIXED" and opacityVal != undefined:
@@ -3682,9 +3844,9 @@ def syncInspector():
             blurInput.value = blurVal
         if rotationInput and document.activeElement != rotationInput and rotationVal != "MIXED" and rotationVal != undefined:
             rotationInput.value = rotationVal
-        const valOpacity = document.getElementById("val-opacity")
-        const valBlur = document.getElementById("val-blur")
-        const valRotation = document.getElementById("val-rotation")
+        valOpacity = document.getElementById("val-opacity")
+        valBlur = document.getElementById("val-blur")
+        valRotation = document.getElementById("val-rotation")
         if valOpacity and opacityVal != "MIXED" and opacityVal != undefined:
             valOpacity.innerText = Math.round(opacityVal * 100)
         if valBlur and blurVal != "MIXED" and blurVal != undefined:
@@ -3692,10 +3854,12 @@ def syncInspector():
         if valRotation and rotationVal != "MIXED" and rotationVal != undefined:
             valRotation.innerText = rotationVal
         paintOpacitySlider()
-        const isTextSelection = selectedIndices.every(lambda idx: objects[idx] and objects[idx].type == "text")
-        const lblText = document.getElementById("lbl-text-section")
-        const grpText = document.getElementById("grp-text-content")
-        const grpFont = document.getElementById("grp-font-size")
+        def all_idx_3(idx):
+            return objects[idx] and objects[idx].type == "text"
+        isTextSelection = selectedIndices.every(all_idx_3)
+        lblText = document.getElementById("lbl-text-section")
+        grpText = document.getElementById("grp-text-content")
+        grpFont = document.getElementById("grp-font-size")
         if lblText:
             lblText.style.display = "" if isTextSelection else "none"
         if grpText:
@@ -3710,10 +3874,10 @@ def syncInspector():
         if isTextSelection:
             syncFontControls()
         if isTextSelection:
-            const textVal = getMixedProperty("text")
-            const fontSizeVal = getMixedProperty("fontSize")
-            const textInput = document.getElementById("insp-text-val")
-            const fontInput = document.getElementById("insp-font-size")
+            textVal = getMixedProperty("text")
+            fontSizeVal = getMixedProperty("fontSize")
+            textInput = document.getElementById("insp-text-val")
+            fontInput = document.getElementById("insp-font-size")
             if document.activeElement != textInput:
                 textInput.value = "" if textVal == "MIXED" else textVal ?? ""
                 textInput.placeholder = "MIXED" if textVal == "MIXED" else ""
@@ -3774,7 +3938,7 @@ def updateSelectedObject():
     fontIsMixedPlaceholder = fontInput and fontInput.placeholder == "MIXED" and fontInput.value == ""
     strokeWidthIsMixedPlaceholder = strokeWidthInput and strokeWidthInput.placeholder == "MIXED" and strokeWidthInput.value == ""
     cornerIsMixedPlaceholder = cornerInput and cornerInput.placeholder == "MIXED" and cornerInput.value == ""
-    def each_idx_11(idx):
+    def each_idx_13(idx):
         obj = objects[idx]
         paint = paintTarget(obj)
         if not paint:
@@ -3797,16 +3961,16 @@ def updateSelectedObject():
         if not isNaN(newRotation):
             obj.rotation = Math.max(0, Math.min(360, newRotation))
         if obj.type == "text":
-            const editingText = activeId == "insp-text-val" or not textIsMixedPlaceholder
-            const editingFont = activeId == "insp-font-size" or not fontIsMixedPlaceholder
+            editingText = activeId == "insp-text-val" or not textIsMixedPlaceholder
+            editingFont = activeId == "insp-font-size" or not fontIsMixedPlaceholder
             if editingText:
                 obj.text = newText
             if editingFont and not isNaN(newFontSize):
                 obj.fontSize = Math.max(8, Math.min(200, newFontSize))
-    selectedIndices.forEach(each_idx_11)
+    selectedIndices.forEach(each_idx_13)
     render()
     if activeId:
-        const refocus = document.getElementById(activeId)
+        refocus = document.getElementById(activeId)
         if refocus and document.activeElement != refocus and (activeId == "insp-text-val" or activeId == "insp-font-size" or activeId == "insp-stroke-width"):
             refocus.focus()
             if refocus.setSelectionRange and refocus.value:
@@ -3818,18 +3982,24 @@ def deleteSelectedObject():
     if selectedIndices.length > 0:
         pushHistory(True)
         playUISound("delete")
-        objects = objects.filter(lambda _, idx: not selectedIndices.includes(idx))
+        def keep_3(_, idx):
+            return not selectedIndices.includes(idx)
+        objects = objects.filter(keep_3)
         selectedIndices = []
         render()
 # ---- Boolean operations / clip / mask ----
 def sortedSelected():
-    return [*selectedIndices].sort(lambda a, b: a - b)
+    def compare_a_8(a, b):
+        return a - b
+    return [*selectedIndices].sort(compare_a_8)
 def replaceSelectedWith(newObj):
     idxs = sortedSelected()
     if idxs.length == 0:
         return -1
     pushHistory(True)
-    copies = idxs.map(lambda i: JSON.parse(JSON.stringify(objects[i])))
+    def map_i_3(i):
+        return JSON.parse(JSON.stringify(objects[i]))
+    copies = idxs.map(map_i_3)
     cfor let k = idxs.length - 1; k >= 0; k -= 1:
         objects.splice(idxs[k], 1)
     at = Math.min(idxs[0], objects.length)
@@ -3843,9 +4013,11 @@ def doBooleanOp(op):
         playUISound("delete")
         closeOpsPopup()
         return
-    copies = sortedSelected().map(lambda i: JSON.parse(JSON.stringify(objects[i])))
+    def map_i_4(i):
+        return JSON.parse(JSON.stringify(objects[i]))
+    copies = sortedSelected().map(map_i_4)
     acc = {"type": "boolean", "op": op, "children": [copies[0], copies[1]], "opacity": 1, "rotation": 0, "blur": 0}
-    cfor let k = 2; k < copies.length; k += 1:
+    for k in range(2, copies.length):
         acc = {"type": "boolean", "op": op, "children": [acc, copies[k]], "opacity": 1, "rotation": 0, "blur": 0}
     replaceSelectedWith(acc)
     playUISound("snap")
@@ -3856,7 +4028,9 @@ def doClip():
         playUISound("delete")
         closeOpsPopup()
         return
-    copies = sortedSelected().map(lambda i: JSON.parse(JSON.stringify(objects[i])))
+    def map_i_5(i):
+        return JSON.parse(JSON.stringify(objects[i]))
+    copies = sortedSelected().map(map_i_5)
     clipShape = copies[copies.length - 1]
     replaceSelectedWith({"type": "clip", "clip": clipShape, "children": copies.slice(0, -1), "opacity": 1, "rotation": 0, "blur": 0})
     playUISound("snap")
@@ -3867,7 +4041,9 @@ def doMask():
         playUISound("delete")
         closeOpsPopup()
         return
-    copies = sortedSelected().map(lambda i: JSON.parse(JSON.stringify(objects[i])))
+    def map_i_6(i):
+        return JSON.parse(JSON.stringify(objects[i]))
+    copies = sortedSelected().map(map_i_6)
     maskShape = copies[copies.length - 1]
     replaceSelectedWith({"type": "mask", "mask": maskShape, "children": copies.slice(0, -1), "opacity": 1, "rotation": 0, "blur": 0})
     playUISound("snap")
@@ -3897,8 +4073,12 @@ def releaseOp():
         return
     pushHistory(True)
     objects.splice(at, 1)
-    parts.forEach(lambda p, k: objects.splice(at + k, 0, p))
-    selectedIndices = parts.map(lambda _, k: at + k)
+    def each_p_2(p, k):
+        return objects.splice(at + k, 0, p)
+    parts.forEach(each_p_2)
+    def map_4(_, k):
+        return at + k
+    selectedIndices = parts.map(map_4)
     playUISound("snap")
     closeOpsPopup()
     render()
@@ -3908,14 +4088,16 @@ def convertToPathMenu():
         closeOpsPopup()
         closeEditPopup()
         return
-    hasText = selectedIndices.some(lambda i: objects[i] and objects[i].type == "text")
+    def any_i(i):
+        return objects[i] and objects[i].type == "text"
+    hasText = selectedIndices.some(any_i)
     before = JSON.stringify(objects)
     convertSelectedToPath()
     closeOpsPopup()
     closeEditPopup()
     if hasText and window.convertTextsToPaths:
         # text is traced from the real letters, which takes a moment (the fonts have to be ready first)
-        const shapesChanged = JSON.stringify(objects) != before
+        shapesChanged = JSON.stringify(objects) != before
         def then_changed(changed):
             if changed or shapesChanged:
                 playUISound("snap")
@@ -3974,7 +4156,9 @@ def moveLayerByIndex(idx, dir):
     pushHistory(True)
     item = objects.splice(idx, 1)[0]
     objects.splice(to, 0, item)
-    selectedIndices = selectedIndices.map(lambda i: to if i == idx else (i - 1 if idx < i and i <= to else (i + 1 if to <= i and i < idx else i)))
+    def map_i_7(i):
+        return to if i == idx else (i - 1 if idx < i and i <= to else (i + 1 if to <= i and i < idx else i))
+    selectedIndices = selectedIndices.map(map_i_7)
     playUISound("snap")
     render()
 def moveLayer(dir):
@@ -3987,23 +4171,35 @@ def deleteObjectByIndex(idx):
     pushHistory(True)
     playUISound("delete")
     objects.splice(idx, 1)
-    selectedIndices = selectedIndices.filter(lambda i: i != idx).map(lambda i: i - 1 if i > idx else i)
+    def keep_i_4(i):
+        return i != idx
+    def map_i_8(i):
+        return i - 1 if i > idx else i
+    selectedIndices = selectedIndices.filter(keep_i_4).map(map_i_8)
     render()
 def duplicateSelected():
     if selectedIndices.length == 0:
         return
     pushHistory(True)
-    idxs = [*selectedIndices].sort(lambda a, b: a - b)
-    copies = idxs.map(lambda i: JSON.parse(JSON.stringify(objects[i])))
-    copies.forEach(lambda c: objects.push(c))
-    selectedIndices = copies.map(lambda _, k: objects.length - copies.length + k)
+    def compare_a_9(a, b):
+        return a - b
+    idxs = [*selectedIndices].sort(compare_a_9)
+    def map_i_9(i):
+        return JSON.parse(JSON.stringify(objects[i]))
+    copies = idxs.map(map_i_9)
+    def each_c_11(c):
+        return objects.push(c)
+    copies.forEach(each_c_11)
+    def map_5(_, k):
+        return objects.length - copies.length + k
+    selectedIndices = copies.map(map_5)
     playUISound("snap")
     render()
 def layerNameFor(o, i):
     if not o:
         return f"Layer {i + 1}"
     if o.type == "text":
-        const t = String(o.text or "Inkpath")
+        t = String(o.text or "Inkpath")
         return ("\"" + String(t.slice(0, 14) + "…" if t.length > 14 else t) + "\"")
     if o.name:
         return o.name
@@ -4033,56 +4229,58 @@ def renderLayerList():
         return
     list.innerHTML = ""
     if objects.length == 0:
-        const d = document.createElement("div")
+        d = document.createElement("div")
         d.className = "layer-empty"
         d.textContent = "No layers yet. Draw something!"
         list.appendChild(d)
         return
     cfor let i = objects.length - 1; i >= 0; i -= 1:
-        const o = objects[i]
-        const row = document.createElement("div")
+        o = objects[i]
+        row = document.createElement("div")
         row.className = "layer-row" + (" selected" if selectedIndices.includes(i) else "")
-        const sw = document.createElement("span")
+        sw = document.createElement("span")
         sw.className = "layer-swatch"
         sw.style.background = layerSwatchFor(o)
-        const nm = document.createElement("span")
+        nm = document.createElement("span")
         nm.className = "layer-name"
         nm.textContent = layerNameFor(o, i)
-        const up = document.createElement("button")
+        up = document.createElement("button")
         up.className = "layer-mini"
         up.textContent = "↑"
         up.title = "Move up"
-        def fn_e_5(e):
+        def onclick_2(e):
             e.stopPropagation()
             moveLayerByIndex(i, "up")
-        up.onclick = fn_e_5
-        const down = document.createElement("button")
+        up.onclick = onclick_2
+        down = document.createElement("button")
         down.className = "layer-mini"
         down.textContent = "↓"
         down.title = "Move down"
-        def fn_e_6(e):
+        def onclick_3(e):
             e.stopPropagation()
             moveLayerByIndex(i, "down")
-        down.onclick = fn_e_6
-        const del_ = document.createElement("button")
+        down.onclick = onclick_3
+        del_ = document.createElement("button")
         del_.className = "layer-mini"
         del_.textContent = "✕"
         del_.title = "Delete"
-        def fn_e_7(e):
+        def onclick_4(e):
             e.stopPropagation()
             deleteObjectByIndex(i)
-        del_.onclick = fn_e_7
-        def fn_e_8(e):
+        del_.onclick = onclick_4
+        def onclick_5(e):
             if e.shiftKey:
                 if selectedIndices.includes(i):
-                    selectedIndices = selectedIndices.filter(lambda x: x != i)
+                    def keep_x(x):
+                        return x != i
+                    selectedIndices = selectedIndices.filter(keep_x)
                 else:
                     selectedIndices.push(i)
             else:
                 selectedIndices = [i]
             playUISound("click")
             render()
-        row.onclick = fn_e_8
+        row.onclick = onclick_5
         row.appendChild(sw)
         row.appendChild(nm)
         row.appendChild(up)
@@ -4099,13 +4297,13 @@ def exportKV():
         kvDoc.pro = window.inkpathPro.meta()
     # guides, grid, artboards and canvas size
     kvStr = jsyaml.dump(kvDoc)
-    downloadFile(new Blob([kvStr], {"type": "text/yaml"}), "drawing.kv")
+    downloadFile(Blob([kvStr], {"type": "text/yaml"}), "drawing.kv")
 def importKV(evt):
     file = evt.target.files[0]
     if not file:
         return
-    reader = new FileReader()
-    def fn_e_9(e):
+    reader = FileReader()
+    def onload_2(e):
         doc = jsyaml.load(e.target.result)
         if doc and doc.shapes:
             pushHistory(True)
@@ -4117,25 +4315,25 @@ def importKV(evt):
                 window.inkpathPro.loadMeta(doc.pro)
             playUISound("snap")
             render()
-    reader.onload = fn_e_9
+    reader.onload = onload_2
     reader.readAsText(file)
 # The file "Keep a file on this computer" writes and reads: a .kv drawing, the same as Export .KV
-def fn_yi9x_2():
+def make_yi9x():
     kvDoc = {"inkpath_version": "2.5", "shapes": objects}
     animSettings = window.inkpathAnim and window.inkpathAnim.settings()
     if animSettings:
         kvDoc.animation = animSettings
     return jsyaml.dump(kvDoc)
-def fn_text_yi9x(text):
+def load_yi9x(text):
     doc = jsyaml.load(text)
     if not doc or not doc.shapes:
-        raise new Error("That is not an Inkpath drawing")
+        raise Error("That is not an Inkpath drawing")
     objects = doc.shapes
     selectedIndices = []
     if window.inkpathAnim:
         window.inkpathAnim.load(doc.animation)
     render()
-window.radiiFileFormat = {"ext": ".kv", "mime": "text/yaml", "make": fn_yi9x_2, "load": fn_text_yi9x}
+window.radiiFileFormat = {"ext": ".kv", "mime": "text/yaml", "make": make_yi9x, "load": load_yi9x}
 # The drawing as a clean, standalone SVG: the editor's own bits (click handlers, the dashed canvas border, the pan and zoom
 # transform, the selection and preview layers) are left out, and it has its namespace and a viewBox, so it opens in any
 # browser or editor (the plain outerHTML of the editor's <svg> had none of that, so the exported file was not valid SVG).
@@ -4146,7 +4344,9 @@ def cleanedExportSvg():
         if e:
             e.remove()
     ["#ui-layer", "#preview-layer"].forEach(each_sel)
-    ["id", "style", "class", "onmousedown", "onmousemove", "onmouseup", "onwheel", "oncontextmenu", "ondblclick"].forEach(lambda a: c.removeAttribute(a))
+    def each_a_2(a):
+        return c.removeAttribute(a)
+    ["id", "style", "class", "onmousedown", "onmousemove", "onmouseup", "onwheel", "oncontextmenu", "ondblclick"].forEach(each_a_2)
     c.setAttribute("xmlns", "http://www.w3.org/2000/svg")
     c.setAttribute("viewBox", "0 0 " + CANVAS_BOUNDS.width + " " + CANVAS_BOUNDS.height)
     c.setAttribute("width", CANVAS_BOUNDS.width)
@@ -4155,13 +4355,15 @@ def cleanedExportSvg():
     if layer:
         layer.removeAttribute("transform")
         layer.removeAttribute("id")
-        const first = layer.firstElementChild
+        first = layer.firstElementChild
         if first and first.getAttribute("stroke-dasharray"):
             first.remove()
     def each_e(e):
-        ["data-idx", "data-blur-behind", "data-bb-keep", "class"].forEach(lambda a: e.removeAttribute(a))
+        def each_a_3(a):
+            return e.removeAttribute(a)
+        ["data-idx", "data-blur-behind", "data-bb-keep", "class"].forEach(each_a_3)
     c.querySelectorAll("[data-idx], [data-blur-behind], [data-bb-keep], [class]").forEach(each_e)
-    return new XMLSerializer().serializeToString(c)
+    return XMLSerializer().serializeToString(c)
 def exportSVG():
     playUISound("click")
     # (an animated drawing is exported WITH its animation: the SVG plays by itself)
@@ -4170,20 +4372,22 @@ def exportSVG():
     text = cleanedExportSvg()
     if window.inkpathAnim:
         window.inkpathAnim.endExport()
-    downloadFile(new Blob([text], {"type": "image/svg+xml"}), "export.svg")
+    downloadFile(Blob([text], {"type": "image/svg+xml"}), "export.svg")
 def exportPNG():
     playUISound("click")
     svgData = cleanedExportSvg()
-    img = new Image()
+    img = Image()
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgData)
-    def fn_2():
+    def onload_3():
         canvas = document.createElement("canvas")
         canvas.width = CANVAS_BOUNDS.width
         canvas.height = CANVAS_BOUNDS.height
         ctx = canvas.getContext("2d")
         ctx.drawImage(img, 0, 0)
-        canvas.toBlob(lambda blob: downloadFile(blob, "export.png"))
-    img.onload = fn_2
+        def to_blob_fn_blob(blob):
+            return downloadFile(blob, "export.png")
+        canvas.toBlob(to_blob_fn_blob)
+    img.onload = onload_3
 def downloadFile(blob, filename):
     a = document.createElement("a")
     a.href = URL.createObjectURL(blob)

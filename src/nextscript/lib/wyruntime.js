@@ -5,7 +5,7 @@ function fn_root_lgi9(root) {
     let H, ticks, fxStack, fxDecl, etas, eTimer, hk, hless, EASES, gammas, gTimer;
     H = {};
     ticks = 0;
-    function fn_names(names) {
+    function __g_2(names) {
       function each_n(n) {
         if ((!Object.prototype.hasOwnProperty.call(S, n)) && (!(n in H))) {
           S[n] = undefined;
@@ -13,19 +13,19 @@ function fn_root_lgi9(root) {
       }
       names.forEach(each_n);
     }
-    H.__g = fn_names;
-    function fn_2() {
+    H.__g = __g_2;
+    function __tick_2() {
       if (((++ticks)) > 3000000) {
         ticks = 0;
-        throw new Error("This loop ran too long, so it was stopped");
+        throw Error("This loop ran too long, so it was stopped");
       }
     }
-    H.__tick = fn_2;
-    function fn_3() {
+    H.__tick = __tick_2;
+    function __reset_ticks() {
       ticks = 0;
     }
-    H.__resetTicks = fn_3;
-    function fn_a(a, b) {
+    H.__resetTicks = __reset_ticks;
+    function __in_2(a, b) {
       if (Array.isArray(b) || ((typeof b) === "string")) {
         return b.indexOf(a) >= 0;
       }
@@ -40,8 +40,8 @@ function fn_root_lgi9(root) {
       }
       return false;
     }
-    H.__in = fn_a;
-    function fn_x(x) {
+    H.__in = __in_2;
+    function __iter_2(x) {
       if (Array.isArray(x)) {
         return x;
       }
@@ -63,26 +63,26 @@ function fn_root_lgi9(root) {
       if ((x === null) || (x === undefined)) {
         return [];
       }
-      throw new TypeError(("Cannot loop over " + String(x)));
+      throw TypeError(("Cannot loop over " + String(x)));
     }
-    H.__iter = fn_x;
-    function fn_c(C) {
-      function fn_t(t, th, args) {
+    H.__iter = __iter_2;
+    function __cls_2(C) {
+      function apply_2(t, th, args) {
         return new t(...args);
       }
-      return new Proxy(C, {apply: fn_t});
+      return new Proxy(C, {apply: apply_2});
     }
-    H.__cls = fn_c;
+    H.__cls = __cls_2;
     fxStack = [];
     fxDecl = {};
-    function fn_name(name, params) {
+    function __effect_2(name, params) {
       fxDecl[name] = params;
     }
-    H.__effect = fn_name;
-    function fn_thunk(thunk, handlers) {
+    H.__effect = __effect_2;
+    function __handle_2(thunk, handlers) {
       let frame, finish;
       frame = {h: handlers, active: true, waiting: null};
-      function fn_4() {
+      function fn_2() {
         let i;
         frame.active = false;
         i = fxStack.indexOf(frame);
@@ -90,7 +90,7 @@ function fn_root_lgi9(root) {
           fxStack.splice(i, 1);
         }
       }
-      finish = fn_4;
+      finish = fn_2;
       frame.finish = finish;
       function fn_resolve(resolve, reject) {
         frame.waiting = {res: resolve, rej: reject};
@@ -132,12 +132,12 @@ function fn_root_lgi9(root) {
       }
       return new Promise(fn_resolve);
     }
-    H.__handle = fn_thunk;
-    function fn_name_2(name, args) {
+    H.__handle = __handle_2;
+    function __perform_2(name, args) {
       let decl, frame;
       decl = fxDecl[name];
       if (decl && (decl.length !== args.length)) {
-        return Promise.reject(new TypeError(((((("The effect " + name) + " takes ") + decl.length) + " value(s) but got ") + args.length)));
+        return Promise.reject(TypeError(((((("The effect " + name) + " takes ") + decl.length) + " value(s) but got ") + args.length)));
       }
       frame = null;
       for (var i = fxStack.length - 1; i >= 0; i -= 1) {
@@ -148,16 +148,16 @@ function fn_root_lgi9(root) {
         }
       }
       if (!frame) {
-        return Promise.reject(new Error((((("Nobody handles the effect " + name) + ". Wrap the code in \"handle ...:\" with an \"on ") + name) + "(...)\" clause")));
+        return Promise.reject(Error((((("Nobody handles the effect " + name) + ". Wrap the code in \"handle ...:\" with an \"on ") + name) + "(...)\" clause")));
       }
       function fn_resumebody(resumeBody, failBody) {
         let prev, used, restP, arm, resume;
         prev = frame.waiting;
         used = false;
         restP = null;
-        function fn_5() {
+        function fn_3() {
           if (used) {
-            throw new Error("resume can only be used once");
+            throw Error("resume can only be used once");
           }
           used = true;
           function fn_res(res, rej) {
@@ -165,7 +165,7 @@ function fn_root_lgi9(root) {
           }
           restP = new Promise(fn_res);
         }
-        arm = fn_5;
+        arm = fn_3;
         function fn_v(v) {
           arm();
           if (frame.active) {
@@ -177,7 +177,7 @@ function fn_root_lgi9(root) {
         function fn_err(err) {
           arm();
           if (frame.active) {
-            failBody(((err instanceof Error) ? err : new Error(String(err))));
+            failBody(((err instanceof Error) ? err : Error(String(err))));
           }
           return restP;
         }
@@ -207,7 +207,7 @@ function fn_root_lgi9(root) {
       }
       return new Promise(fn_resumebody);
     }
-    H.__perform = fn_name_2;
+    H.__perform = __perform_2;
     etas = [];
     eTimer = 0;
     function human(ms) {
@@ -295,7 +295,7 @@ function fn_root_lgi9(root) {
         H.__gammaHook();
       }
     }
-    function fn_6() {
+    function __tick_3() {
       let me;
       me = this;
       function each_f(f) {
@@ -328,20 +328,20 @@ function fn_root_lgi9(root) {
         this.dones.slice().forEach(each_f_2);
       }
     }
-    Eta.prototype.__tick = fn_6;
-    function fn_when(when) {
+    Eta.prototype.__tick = __tick_3;
+    function until_2(when) {
       let t;
       t = ((typeof when) === "number") ? (((when > 1e12) ? when : (when * 1000))) : new Date(when).getTime();
       return new Eta(Math.max(0, (t - Date.now())));
     }
-    Eta.until = fn_when;
-    function fn_total(total) {
+    Eta.until = until_2;
+    function track_2(total) {
       return new Eta(total, "track");
     }
-    Eta.track = fn_total;
-    function fn_done(done) {
+    Eta.track = track_2;
+    function report_2(done) {
       if (this.mode !== "track") {
-        throw new Error("report() is for Eta.track(total)");
+        throw Error("report() is for Eta.track(total)");
       }
       this.n = Math.max(0, Math.min(this.total, (Number(done) || 0)));
       this.samples.push([Date.now(), this.n]);
@@ -354,20 +354,20 @@ function fn_root_lgi9(root) {
       }
       return this;
     }
-    Eta.prototype.report = fn_done;
-    function fn_by(by) {
+    Eta.prototype.report = report_2;
+    function advance_2(by) {
       return this.report((this.n + (((by === undefined) ? 1 : by))));
     }
-    Eta.prototype.advance = fn_by;
-    function fn_7() {
+    Eta.prototype.advance = advance_2;
+    function pause_2() {
       if (!this.paused) {
         this.left = this.remaining;
         this.paused = true;
       }
       return this;
     }
-    Eta.prototype.pause = fn_7;
-    function fn_8() {
+    Eta.prototype.pause = pause_2;
+    function resume_2() {
       if (this.paused) {
         this.paused = false;
         this.end = Date.now() + (((this.mode === "count") ? this.left : 0));
@@ -376,8 +376,8 @@ function fn_root_lgi9(root) {
       }
       return this;
     }
-    Eta.prototype.resume = fn_8;
-    function fn_ms(ms) {
+    Eta.prototype.resume = resume_2;
+    function add_2(ms) {
       if (this.mode === "count") {
         if (this.paused) {
           this.left = Math.max(0, (this.left + ms));
@@ -390,8 +390,8 @@ function fn_root_lgi9(root) {
       }
       return this;
     }
-    Eta.prototype.add = fn_ms;
-    function fn_ms_2(ms) {
+    Eta.prototype.add = add_2;
+    function reset_2(ms) {
       let now;
       now = Date.now();
       this.t0 = now;
@@ -407,20 +407,20 @@ function fn_root_lgi9(root) {
       __etaStart(this);
       return this;
     }
-    Eta.prototype.reset = fn_ms_2;
-    function fn_9() {
+    Eta.prototype.reset = reset_2;
+    function stop_2() {
       this.fired = true;
       return this;
     }
-    Eta.prototype.stop = fn_9;
-    function fn_fn(fn) {
+    Eta.prototype.stop = stop_2;
+    function on_tick_2(fn) {
       if (((typeof fn) === "function") && (this.tickers.length < 10)) {
         this.tickers.push(fn);
       }
       return this;
     }
-    Eta.prototype.on_tick = fn_fn;
-    function fn_fn_2(fn) {
+    Eta.prototype.on_tick = on_tick_2;
+    function on_done_2(fn) {
       if ((typeof fn) !== "function") {
         return this;
       }
@@ -440,8 +440,8 @@ function fn_root_lgi9(root) {
       }
       return this;
     }
-    Eta.prototype.on_done = fn_fn_2;
-    function fn_10() {
+    Eta.prototype.on_done = on_done_2;
+    function get_2() {
       let r;
       if (this.mode === "count") {
         return this.paused ? this.left : Math.max(0, (this.end - Date.now()));
@@ -452,8 +452,8 @@ function fn_root_lgi9(root) {
       r = this.rate;
       return (r > 0) ? ((((this.total - this.n)) / r) * 1000) : null;
     }
-    Object.defineProperty(Eta.prototype, "remaining", {get: fn_10});
-    function fn_11() {
+    Object.defineProperty(Eta.prototype, "remaining", {get: get_2});
+    function get_3() {
       let a, b;
       a = this.samples[0];
       b = this.samples[(this.samples.length - 1)];
@@ -462,46 +462,46 @@ function fn_root_lgi9(root) {
       }
       return ((b[1] - a[1])) / ((((b[0] - a[0])) / 1000));
     }
-    Object.defineProperty(Eta.prototype, "rate", {get: fn_11});
-    function fn_12() {
+    Object.defineProperty(Eta.prototype, "rate", {get: get_3});
+    function get_4() {
       return (this.mode === "count") ? Math.max(0, (this.total - this.remaining)) : (Date.now() - this.t0);
     }
-    Object.defineProperty(Eta.prototype, "elapsed", {get: fn_12});
-    function fn_13() {
+    Object.defineProperty(Eta.prototype, "elapsed", {get: get_4});
+    function get_5() {
       if (this.mode === "count") {
         return (this.total > 0) ? Math.min(1, Math.max(0, (1 - (this.remaining / this.total)))) : 1;
       }
       return Math.min(1, (this.n / this.total));
     }
-    Object.defineProperty(Eta.prototype, "pct", {get: fn_13});
-    function fn_14() {
+    Object.defineProperty(Eta.prototype, "pct", {get: get_5});
+    function get_6() {
       return (this.mode === "count") ? (this.remaining <= 0) : (this.n >= this.total);
     }
-    Object.defineProperty(Eta.prototype, "done", {get: fn_14});
-    function fn_15() {
+    Object.defineProperty(Eta.prototype, "done", {get: get_6});
+    function get_7() {
       return this.done ? "done" : human(this.remaining);
     }
-    Object.defineProperty(Eta.prototype, "text", {get: fn_15});
-    function fn_16() {
+    Object.defineProperty(Eta.prototype, "text", {get: get_7});
+    function get_8() {
       let r;
       r = this.remaining;
       return (r === null) ? null : Math.ceil((r / 1000));
     }
-    Object.defineProperty(Eta.prototype, "seconds", {get: fn_16});
-    function fn_17() {
+    Object.defineProperty(Eta.prototype, "seconds", {get: get_8});
+    function value_of() {
       let r;
       r = this.remaining;
       return (r === null) ? NaN : r;
     }
-    Eta.prototype.valueOf = fn_17;
-    function fn_18() {
+    Eta.prototype.valueOf = value_of;
+    function to_string() {
       return this.text;
     }
-    Eta.prototype.toString = fn_18;
-    function fn_19() {
+    Eta.prototype.toString = to_string;
+    function to_json() {
       return {text: this.text, remaining: this.remaining, seconds: this.seconds, elapsed: this.elapsed, pct: this.pct, done: this.done, paused: this.paused, rate: this.rate};
     }
-    Eta.prototype.toJSON = fn_19;
+    Eta.prototype.toJSON = to_json;
     H.Eta = Eta;
     H.human_time = human;
     function Heap(key, max) {
@@ -523,7 +523,7 @@ function fn_root_lgi9(root) {
       return h.max ? (p > q) : (p < q);
     }
     hless = fn_h_2;
-    function fn_x_2(x) {
+    function push_2(x) {
       let a, i;
       a = this.a;
       i = a.length;
@@ -540,8 +540,8 @@ function fn_root_lgi9(root) {
       }
       return this.a.length;
     }
-    Heap.prototype.push = fn_x_2;
-    function fn_xs(xs) {
+    Heap.prototype.push = push_2;
+    function push_all_2(xs) {
       let me;
       me = this;
       function each_x(x) {
@@ -550,8 +550,8 @@ function fn_root_lgi9(root) {
       H.__iter(xs).forEach(each_x);
       return this;
     }
-    Heap.prototype.push_all = fn_xs;
-    function fn_20() {
+    Heap.prototype.push_all = push_all_2;
+    function pop_2() {
       let a, top, last;
       a = this.a;
       if (!a.length) {
@@ -584,21 +584,21 @@ function fn_root_lgi9(root) {
       }
       return top;
     }
-    Heap.prototype.pop = fn_20;
-    function fn_21() {
+    Heap.prototype.pop = pop_2;
+    function peek_2() {
       return this.a.length ? this.a[0] : null;
     }
-    Heap.prototype.peek = fn_21;
-    function fn_22() {
+    Heap.prototype.peek = peek_2;
+    function clear_2() {
       this.a = [];
       return this;
     }
-    Heap.prototype.clear = fn_22;
-    function fn_x_3(x) {
+    Heap.prototype.clear = clear_2;
+    function includes_2(x) {
       return this.a.indexOf(x) >= 0;
     }
-    Heap.prototype.includes = fn_x_3;
-    function fn_23() {
+    Heap.prototype.includes = includes_2;
+    function to_list_2() {
       let c;
       c = new Heap(this.key, this.max);
       c.a = this.a.slice();
@@ -608,41 +608,41 @@ function fn_root_lgi9(root) {
       }
       return out;
     }
-    Heap.prototype.to_list = fn_23;
-    function fn_24() {
+    Heap.prototype.to_list = to_list_2;
+    function to_json_2() {
       return this.to_list();
     }
-    Heap.prototype.toJSON = fn_24;
-    function fn_25() {
+    Heap.prototype.toJSON = to_json_2;
+    function fn_4() {
       return this.to_list()[Symbol.iterator]();
     }
-    Heap.prototype[Symbol.iterator] = fn_25;
-    function fn_26() {
+    Heap.prototype[Symbol.iterator] = fn_4;
+    function get_9() {
       return this.a.length;
     }
-    Object.defineProperty(Heap.prototype, "size", {get: fn_26});
-    function fn_27() {
+    Object.defineProperty(Heap.prototype, "size", {get: get_9});
+    function get_10() {
       return this.a.length === 0;
     }
-    Object.defineProperty(Heap.prototype, "empty", {get: fn_27});
-    function fn_xs_2(xs, key, max) {
+    Object.defineProperty(Heap.prototype, "empty", {get: get_10});
+    function from_2(xs, key, max) {
       return new Heap(key, max).push_all(xs);
     }
-    Heap.from = fn_xs_2;
+    Heap.from = from_2;
     H.Heap = Heap;
-    function fn_key(key) {
+    function min_heap(key) {
       return new Heap(key, false);
     }
-    H.MinHeap = fn_key;
-    function fn_key_2(key) {
+    H.MinHeap = min_heap;
+    function max_heap(key) {
       return new Heap(key, true);
     }
-    H.MaxHeap = fn_key_2;
+    H.MaxHeap = max_heap;
     function Deque(items, max_size) {
       if (!(this instanceof Deque)) {
         return new Deque(items, max_size);
       }
-      this.buf = new Array(8);
+      this.buf = Array(8);
       this.head = 0;
       this.n = 0;
       this.cap = (((typeof max_size) === "number") && (max_size > 0)) ? Math.floor(max_size) : 0;
@@ -654,17 +654,17 @@ function fn_root_lgi9(root) {
         H.__iter(items).forEach(each_x_2);
       }
     }
-    function fn_28() {
+    function __grow_2() {
       let nb;
-      nb = new Array((this.buf.length * 2));
+      nb = Array((this.buf.length * 2));
       for (var i = 0; i < this.n; i += 1) {
         nb[i] = this.buf[(((this.head + i)) % this.buf.length)];
       }
       this.buf = nb;
       this.head = 0;
     }
-    Deque.prototype.__grow = fn_28;
-    function fn_x_4(x) {
+    Deque.prototype.__grow = __grow_2;
+    function push_back_2(x) {
       if (this.cap && (this.n >= this.cap)) {
         this.pop_front();
       }
@@ -675,8 +675,8 @@ function fn_root_lgi9(root) {
       this.n += 1;
       return this.n;
     }
-    Deque.prototype.push_back = fn_x_4;
-    function fn_x_5(x) {
+    Deque.prototype.push_back = push_back_2;
+    function push_front_2(x) {
       if (this.cap && (this.n >= this.cap)) {
         this.pop_back();
       }
@@ -688,8 +688,8 @@ function fn_root_lgi9(root) {
       this.n += 1;
       return this.n;
     }
-    Deque.prototype.push_front = fn_x_5;
-    function fn_29() {
+    Deque.prototype.push_front = push_front_2;
+    function pop_front_2() {
       let x;
       if (!this.n) {
         return null;
@@ -700,8 +700,8 @@ function fn_root_lgi9(root) {
       this.n -= 1;
       return x;
     }
-    Deque.prototype.pop_front = fn_29;
-    function fn_30() {
+    Deque.prototype.pop_front = pop_front_2;
+    function pop_back_2() {
       let i, x;
       if (!this.n) {
         return null;
@@ -712,23 +712,23 @@ function fn_root_lgi9(root) {
       this.n -= 1;
       return x;
     }
-    Deque.prototype.pop_back = fn_30;
-    function fn_31() {
+    Deque.prototype.pop_back = pop_back_2;
+    function peek_front_2() {
       return this.n ? this.buf[this.head] : null;
     }
-    Deque.prototype.peek_front = fn_31;
-    function fn_32() {
+    Deque.prototype.peek_front = peek_front_2;
+    function peek_back_2() {
       return this.n ? this.buf[((((this.head + this.n) - 1)) % this.buf.length)] : null;
     }
-    Deque.prototype.peek_back = fn_32;
-    function fn_i(i) {
+    Deque.prototype.peek_back = peek_back_2;
+    function get_11(i) {
       if (i < 0) {
         i += this.n;
       }
       return ((i >= 0) && (i < this.n)) ? this.buf[(((this.head + i)) % this.buf.length)] : null;
     }
-    Deque.prototype.get = fn_i;
-    function fn_k(k) {
+    Deque.prototype.get = get_11;
+    function rotate_2(k) {
       k = Math.trunc((k || 1));
       for (var i = 0; i < (Math.abs(k) % Math.max(1, this.n)); i += 1) {
         if (k > 0) {
@@ -739,70 +739,70 @@ function fn_root_lgi9(root) {
       }
       return this;
     }
-    Deque.prototype.rotate = fn_k;
-    function fn_33() {
-      this.buf = new Array(8);
+    Deque.prototype.rotate = rotate_2;
+    function clear_3() {
+      this.buf = Array(8);
       this.head = 0;
       this.n = 0;
       return this;
     }
-    Deque.prototype.clear = fn_33;
-    function fn_x_6(x) {
+    Deque.prototype.clear = clear_3;
+    function includes_3(x) {
       return this.to_list().indexOf(x) >= 0;
     }
-    Deque.prototype.includes = fn_x_6;
-    function fn_34() {
+    Deque.prototype.includes = includes_3;
+    function to_list_3() {
       var out = [];
       for (var i = 0; i < this.n; i += 1) {
         out.push(this.buf[(((this.head + i)) % this.buf.length)]);
       }
       return out;
     }
-    Deque.prototype.to_list = fn_34;
-    function fn_35() {
+    Deque.prototype.to_list = to_list_3;
+    function to_json_3() {
       return this.to_list();
     }
-    Deque.prototype.toJSON = fn_35;
-    function fn_36() {
+    Deque.prototype.toJSON = to_json_3;
+    function fn_5() {
       return this.to_list()[Symbol.iterator]();
     }
-    Deque.prototype[Symbol.iterator] = fn_36;
+    Deque.prototype[Symbol.iterator] = fn_5;
     Deque.prototype.append = Deque.prototype.push_back;
     Deque.prototype.appendleft = Deque.prototype.push_front;
     Deque.prototype.popleft = Deque.prototype.pop_front;
     Deque.prototype.pop = Deque.prototype.pop_back;
     Deque.prototype.peek = Deque.prototype.peek_front;
-    function fn_37() {
+    function get_12() {
       return this.n;
     }
-    Object.defineProperty(Deque.prototype, "size", {get: fn_37});
-    function fn_38() {
+    Object.defineProperty(Deque.prototype, "size", {get: get_12});
+    function get_13() {
       return this.n === 0;
     }
-    Object.defineProperty(Deque.prototype, "empty", {get: fn_38});
+    Object.defineProperty(Deque.prototype, "empty", {get: get_13});
     H.Deque = Deque;
-    function fn_t_2(t) {
+    function linear_2(t) {
       return t;
     }
-    function fn_t_3(t) {
+    function in_2(t) {
       return (t * t) * t;
     }
-    function fn_t_4(t) {
+    function out_2(t) {
       return 1 - Math.pow((1 - t), 3);
     }
-    function fn_t_5(t) {
+    function in_out(t) {
       return (t < 0.5) ? (((4 * t) * t) * t) : (1 - (Math.pow((((-2) * t) + 2), 3) / 2));
     }
-    function fn_t_6(t) {
+    function bounce_2(t) {
       let c1, c3;
       c1 = 1.70158;
       c3 = c1 + 1;
       return (1 + (c3 * Math.pow((t - 1), 3))) + (c1 * Math.pow((t - 1), 2));
     }
-    function fn_t_7(t) {
+    function spring_2(t) {
       return ((t === 0) || (t === 1)) ? t : ((Math.pow(2, ((-10) * t)) * Math.sin((((((t * 10) - 0.75)) * ((2 * Math.PI))) / 3))) + 1);
     }
-    EASES = {linear: fn_t_2, in: fn_t_3, out: fn_t_4, "in-out": fn_t_5, bounce: fn_t_6, spring: fn_t_7};
+    EASES = {linear: linear_2, in: in_2, out: out_2, "in-out": in_out, bounce: bounce_2, spring: spring_2};
     gammas = [];
     gTimer = 0;
     function gTick() {
@@ -849,7 +849,7 @@ function fn_root_lgi9(root) {
       this.__put((((typeof value) === "number") ? value : 0));
       this.hist = [this.v];
     }
-    function fn_x_7(x) {
+    function __put_2(x) {
       x = Math.min(this.max, Math.max(this.min, (Number(x) || 0)));
       if (x !== this.v) {
         this.v = x;
@@ -859,8 +859,8 @@ function fn_root_lgi9(root) {
         }
       }
     }
-    Gamma.prototype.__put = fn_x_7;
-    function fn_done_2(done) {
+    Gamma.prototype.__put = __put_2;
+    function __fire_2(done) {
       let me;
       me = this;
       function each_f_3(f) {
@@ -877,8 +877,8 @@ function fn_root_lgi9(root) {
       }
       this.subs.slice().forEach(each_f_3);
     }
-    Gamma.prototype.__fire = fn_done_2;
-    function fn_x_8(x) {
+    Gamma.prototype.__fire = __fire_2;
+    function set_2(x) {
       this.anim = null;
       this.tgt = null;
       this.__put(x);
@@ -888,12 +888,12 @@ function fn_root_lgi9(root) {
       }
       return this;
     }
-    Gamma.prototype.set = fn_x_8;
-    function fn_d(d) {
+    Gamma.prototype.set = set_2;
+    function add_3(d) {
       return this.set((this.v + d));
     }
-    Gamma.prototype.add = fn_d;
-    function fn_target(target, ms, ease) {
+    Gamma.prototype.add = add_3;
+    function to_2(target, ms, ease) {
       target = Math.min(this.max, Math.max(this.min, (Number(target) || 0)));
       ms = Math.min(60000, Math.max(0, ((Number(ms) === Number(ms)) ? Number(ms) : 400)));
       if (!ms) {
@@ -909,63 +909,63 @@ function fn_root_lgi9(root) {
       }
       return this;
     }
-    Gamma.prototype.to = fn_target;
-    function fn_39() {
+    Gamma.prototype.to = to_2;
+    function stop_3() {
       this.anim = null;
       this.tgt = null;
       return this;
     }
-    Gamma.prototype.stop = fn_39;
-    function fn_fn_3(fn) {
+    Gamma.prototype.stop = stop_3;
+    function on_2(fn) {
       if (((typeof fn) === "function") && (this.subs.length < 20)) {
         this.subs.push(fn);
       }
       return this;
     }
-    Gamma.prototype.on = fn_fn_3;
-    function fn_n_2(n) {
+    Gamma.prototype.on = on_2;
+    function history_2(n) {
       return this.hist.slice((-((n || 10))));
     }
-    Gamma.prototype.history = fn_n_2;
-    function fn_40() {
+    Gamma.prototype.history = history_2;
+    function value_of_2() {
       return this.v;
     }
-    Gamma.prototype.valueOf = fn_40;
-    function fn_41() {
+    Gamma.prototype.valueOf = value_of_2;
+    function to_string_2() {
       return String(this.v);
     }
-    Gamma.prototype.toString = fn_41;
-    function fn_42() {
+    Gamma.prototype.toString = to_string_2;
+    function to_json_4() {
       return this.v;
     }
-    Gamma.prototype.toJSON = fn_42;
-    function fn_43() {
+    Gamma.prototype.toJSON = to_json_4;
+    function get_14() {
       return this.v;
     }
-    function fn_x_9(x) {
+    function set_3(x) {
       this.set(x);
     }
-    Object.defineProperty(Gamma.prototype, "value", {get: fn_43, set: fn_x_9});
-    function fn_44() {
+    Object.defineProperty(Gamma.prototype, "value", {get: get_14, set: set_3});
+    function get_15() {
       return (this.tgt === null) ? this.v : this.tgt;
     }
-    Object.defineProperty(Gamma.prototype, "target", {get: fn_44});
-    function fn_45() {
+    Object.defineProperty(Gamma.prototype, "target", {get: get_15});
+    function get_16() {
       return !this.anim;
     }
-    Object.defineProperty(Gamma.prototype, "done", {get: fn_45});
-    function fn_46() {
+    Object.defineProperty(Gamma.prototype, "done", {get: get_16});
+    function get_17() {
       let span;
       span = this.max - this.min;
       return (isFinite(span) && (span > 0)) ? (((this.v - this.min)) / span) : 0;
     }
-    Object.defineProperty(Gamma.prototype, "pct", {get: fn_46});
-    function fn_47() {
+    Object.defineProperty(Gamma.prototype, "pct", {get: get_17});
+    function get_18() {
       return this.anim ? ((((this.anim.to - this.anim.from)) / this.anim.ms) * 1000) : 0;
     }
-    Object.defineProperty(Gamma.prototype, "velocity", {get: fn_47});
+    Object.defineProperty(Gamma.prototype, "velocity", {get: get_18});
     H.Gamma = Gamma;
-    function fn_x_10(x) {
+    function len_2(x) {
       if (x == null) {
         return 0;
       }
@@ -980,8 +980,8 @@ function fn_root_lgi9(root) {
       }
       return Object.keys(x).length;
     }
-    H.len = fn_x_10;
-    function fn_a_2(a, b, s) {
+    H.len = len_2;
+    function range_2(a, b, s) {
       let r;
       if (b === undefined) {
         b = a;
@@ -1000,8 +1000,8 @@ function fn_root_lgi9(root) {
       }
       return r;
     }
-    H.range = fn_a_2;
-    function fn_x_11(x) {
+    H.range = range_2;
+    function str_2(x) {
       if ((x === null) || (x === undefined)) {
         return "None";
       }
@@ -1023,58 +1023,58 @@ function fn_root_lgi9(root) {
       }
       return String(x);
     }
-    H.str = fn_x_11;
-    function fn_x_12(x) {
+    H.str = str_2;
+    function int_2(x) {
       let n;
       n = ((typeof x) === "string") ? parseFloat(x) : Number(x);
       return isFinite(n) ? Math.trunc(n) : 0;
     }
-    H.int = fn_x_12;
-    function fn_x_13(x) {
+    H.int = int_2;
+    function float_2(x) {
       let n;
       n = Number(x);
       return isFinite(n) ? n : 0;
     }
-    H.float = fn_x_13;
+    H.float = float_2;
     H.abs = Math.abs;
-    function fn_x_14(x, d) {
+    function round_2(x, d) {
       let f;
       f = Math.pow(10, (d || 0));
       return Math.round((x * f)) / f;
     }
-    H.round = fn_x_14;
-    function fn_48() {
+    H.round = round_2;
+    function min_2() {
       let a;
       a = ((arguments.length === 1) && Array.isArray(arguments[0])) ? arguments[0] : Array.prototype.slice.call(arguments);
       return Math.min.apply(null, a);
     }
-    H.min = fn_48;
-    function fn_49() {
+    H.min = min_2;
+    function max_2() {
       let a;
       a = ((arguments.length === 1) && Array.isArray(arguments[0])) ? arguments[0] : Array.prototype.slice.call(arguments);
       return Math.max.apply(null, a);
     }
-    H.max = fn_49;
-    function fn_a_3(a) {
+    H.max = max_2;
+    function sum_2(a) {
       function reduce_x(x, y) {
         return x + y;
       }
       return ((a || [])).reduce(reduce_x, 0);
     }
-    H.sum = fn_a_3;
-    function fn_o(o) {
+    H.sum = sum_2;
+    function keys_2(o) {
       return Object.keys((o || {}));
     }
-    H.keys = fn_o;
-    function fn_o_2(o) {
+    H.keys = keys_2;
+    function values_2(o) {
       return Object.values((o || {}));
     }
-    H.values = fn_o_2;
-    function fn_o_3(o) {
+    H.values = values_2;
+    function items_2(o) {
       return Object.entries((o || {}));
     }
-    H.items = fn_o_3;
-    function fn_a_4(a, key) {
+    H.items = items_2;
+    function sorted_2(a, key) {
       let c;
       c = Array.from((a || []));
       function compare_x(x, y) {
@@ -1088,19 +1088,19 @@ function fn_root_lgi9(root) {
       }
       return key ? c.sort(compare_x) : c.sort(compare_x_2);
     }
-    H.sorted = fn_a_4;
-    function fn_a_5(a) {
+    H.sorted = sorted_2;
+    function reversed_2(a) {
       return Array.from((a || [])).reverse();
     }
-    H.reversed = fn_a_5;
-    function fn_a_6(a) {
+    H.reversed = reversed_2;
+    function enumerate_2(a) {
       function map_x(x, i) {
         return [i, x];
       }
       return H.__iter(a).map(map_x);
     }
-    H.enumerate = fn_a_6;
-    function fn_50() {
+    H.enumerate = enumerate_2;
+    function print_2() {
       let s;
       function call_fn_x(x) {
         return ((typeof x) === "string") ? x : H.str(x);
@@ -1110,32 +1110,32 @@ function fn_root_lgi9(root) {
         out("log", s);
       }
     }
-    H.print = fn_50;
+    H.print = print_2;
     H.log = H.print;
-    function fn_51() {
+    function now_2() {
       return new Date().toISOString().slice(0, 19).replace("T", " ");
     }
-    H.now = fn_51;
-    function fn_52() {
+    H.now = now_2;
+    function today_2() {
       return new Date().toISOString().slice(0, 10);
     }
-    H.today = fn_52;
-    function fn_53() {
+    H.today = today_2;
+    function timestamp_2() {
       return Math.floor((Date.now() / 1000));
     }
-    H.timestamp = fn_53;
+    H.timestamp = timestamp_2;
     H.random = Math.random;
-    function fn_a_7(a, b) {
+    function randint_2(a, b) {
       a = Math.ceil(a);
       b = Math.floor(b);
       return a + Math.floor((Math.random() * (((b - a) + 1))));
     }
-    H.randint = fn_a_7;
-    function fn_l(l) {
+    H.randint = randint_2;
+    function choice_2(l) {
       return l[Math.floor((Math.random() * l.length))];
     }
-    H.choice = fn_l;
-    function fn_l_2(l) {
+    H.choice = choice_2;
+    function shuffle_2(l) {
       let c;
       c = l.slice();
       for (var i = c.length - 1; i > 0; i -= 1) {
@@ -1146,14 +1146,14 @@ function fn_root_lgi9(root) {
       }
       return c;
     }
-    H.shuffle = fn_l_2;
-    function fn_ms_3(ms) {
+    H.shuffle = shuffle_2;
+    function sleep_2(ms) {
       function fn_r(r) {
         setTimeout(r, Math.min(Math.max(0, (Number(ms) || 0)), 60000));
       }
       return new Promise(fn_r);
     }
-    H.sleep = fn_ms_3;
+    H.sleep = sleep_2;
     H.Math = Math;
     H.JSON = JSON;
     H.Date = Date;

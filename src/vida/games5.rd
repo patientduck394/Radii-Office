@@ -1,18 +1,19 @@
-# radix: js wrap
+# radix: js strict wrap
 # Vida games, part 10: four games built around ideas of their own.
 # Echo Swimmers (a time loop: your earlier runs come back as echoes that help you), Tween Tuner (copy a hidden motion by tuning an easing curve, the same curves Vida animates with),
 # Duck Ripples (herd ducklings with expanding waves) and Noodle Swing (swing on a pool noodle from hook to hook).
-use strict
 W = 960
 H = 540
-rnd = lambda a, b: a + Math.random() * (b - a)
-clamp = lambda v, a, b: Math.max(a, Math.min(b, v))
+def rnd(a, b):
+    return a + Math.random() * (b - a)
+def clamp(v, a, b):
+    return Math.max(a, Math.min(b, v))
 TAU = Math.PI * 2
 def dots(g):
     c = g.c
     c.fillStyle = "rgba(6,182,212,.13)"
-    cfor let x = 20; x < W; x += 34:
-        cfor let y = 14; y < H; y += 34:
+    for x in range(20, W, 34):
+        for y in range(14, H, 34):
             c.beginPath()
             c.arc(x, y, 2, 0, 7)
             c.fill()
@@ -63,9 +64,9 @@ def echoLevel(n):
     G = Math.min(3, 1 + Math.floor((n - 1) / 2))
     gates = []
     plates = []
-    cfor let i = 0; i < G; i += 1:
+    for i in range(G):
         gates.push(W * (i + 1) / (G + 1))
-        const x0 = gates[i - 1] if i else 0
+        x0 = gates[i - 1] if i else 0
         plates.push({"x": (x0 + gates[i]) / 2 + rnd(-40, 40), "y": rnd(ETOP + 40, EBOT - 40)})
     return {"G": G, "gates": gates, "plates": plates, "exit": {"x": W - 70, "y": rnd(ETOP + 60, EBOT - 60)}, "maxRuns": G + 2}
 def echoRun(g):
@@ -82,7 +83,8 @@ def echoNew(g, n):
     S.run = 1
     S.acc = 0
     echoRun(g)
-ghostPos = lambda gh, f: gh[Math.min(f, gh.length - 1)] or [60, 300]
+def ghostPos(gh, f):
+    return gh[Math.min(f, gh.length - 1)] or [60, 300]
 def plateOn(S, i):
     pl = S.L.plates[i]
     if Math.hypot(S.p.x - pl.x, S.p.y - pl.y) < 28:
@@ -117,16 +119,18 @@ def echoStep(g):
     if g.keys.ArrowDown or g.keys.s:
         ay += 1
     if not ax and not ay and S.md and g.mouse:
-        const dx = g.mouse.x - S.p.x
-        const dy = g.mouse.y - S.p.y
-        const d = Math.hypot(dx, dy)
+        dx = g.mouse.x - S.p.x
+        dy = g.mouse.y - S.p.y
+        d = Math.hypot(dx, dy)
         if d > 10:
             ax = dx / d
             ay = dy / d
     l = Math.hypot(ax, ay) or 1
     ax = ax / l * ESP * ESTEP
     ay = ay / l * ESP * ESTEP
-    open = L.gates.map(lambda _, i: plateOn(S, i))
+    def map_2(_, i):
+        return plateOn(S, i)
+    open = L.gates.map(map_2)
     nx = clamp(S.p.x + ax, ER, W - ER)
     ny = clamp(S.p.y + ay, ETOP + ER, EBOT - ER)
     def each_gx(gx, i):
@@ -148,25 +152,25 @@ def echoStep(g):
         return
     if S.runT >= ELIM:
         echoEnd(g, "Time is up, run saved")
-def fn_onclose(onClose):
-    def fn_g_7(g):
+def echo_2(onClose):
+    def start_2(g):
         g.S = {"md": False}
         g.score = 0
         echoNew(g, 1)
-    def fn_g_8(g, k, down):
+    def key_2(g, k, down):
         if down and (k == " " or k == "Enter"):
             echoEnd(g)
-    def fn_g_9(g):
+    def down_2(g):
         g.S.md = True
-    def fn_g_10(g):
+    def up_2(g):
         g.S.md = False
-    def fn_g_11(g, dt):
+    def update_2(g, dt):
         S = g.S
         S.acc += dt
         while S.acc >= ESTEP and g.mode == "play":
             S.acc -= ESTEP
             echoStep(g)
-    def fn_g_12(g):
+    def draw_2(g):
         c = g.c
         S = g.S
         t = g.t
@@ -190,13 +194,13 @@ def fn_onclose(onClose):
         c.fillRect(0, ETOP, W, EBOT - ETOP)
         c.strokeStyle = "rgba(255,255,255,.22)"
         c.lineWidth = 2
-        cfor let k = 0; k < 5; k += 1:
+        for k in range(5):
             c.beginPath()
             cfor let x = 0; x <= W; x += 14:
                 const y = ETOP + 40 + k * 80 + Math.sin(t * 1.4 + x * 0.04 + k) * 5
                 c.lineTo(x, y) if x else c.moveTo(x, y)
             c.stroke()
-        def each_pl_2(pl, i):
+        def each_pl(pl, i):
             on = S.open and S.open[i]
             c.fillStyle = "rgba(8,80,110,.25)"
             c.beginPath()
@@ -213,8 +217,8 @@ def fn_onclose(onClose):
             c.font = g.font(700, 20)
             c.textAlign = "center"
             c.fillText(String(i + 1), pl.x, pl.y + 7)
-        L.plates.forEach(each_pl_2)
-        def each_gx_3(gx, i):
+        L.plates.forEach(each_pl)
+        def each_gx_2(gx, i):
             on = S.open and S.open[i]
             if on:
                 c.fillStyle = "rgba(255,255,255,.28)"
@@ -228,15 +232,15 @@ def fn_onclose(onClose):
                 c.stroke()
                 c.setLineDash([])
             else:
-                cfor let y = ETOP; y < EBOT; y += 24:
+                for y in range(ETOP, EBOT, 24):
                     c.fillStyle = "#fff" if y / 24 % 2 else "#f97316"
                     c.fillRect(gx - 7, y, 14, Math.min(24, EBOT - y))
             c.fillStyle = "#0c2f3f"
             c.font = g.font(700, 14)
             c.textAlign = "center"
             c.fillText("GATE " + (i + 1), gx, ETOP - 10)
-        L.gates.forEach(each_gx_3)
-        cfor let k = 0; k < 8; k += 1:
+        L.gates.forEach(each_gx_2)
+        for k in range(8):
             c.fillStyle = "#fff" if k % 2 else "#f97316"
             c.beginPath()
             c.moveTo(L.exit.x, L.exit.y)
@@ -247,14 +251,14 @@ def fn_onclose(onClose):
         c.beginPath()
         c.arc(L.exit.x, L.exit.y, 14, 0, 7)
         c.fill()
-        def each_gh_2(gh, i):
+        def each_gh(gh, i):
             const q = ghostPos(gh, S.f)
             swimmer(c, q[0], q[1], ["#7dd3fc", "#fdba74", "#a7f3d0"][i % 3], 0.55)
             c.fillStyle = "#0c2f3f"
             c.font = g.font(700, 11)
             c.textAlign = "center"
             c.fillText("echo " + (i + 1), q[0], q[1] - 22)
-        S.ghosts.forEach(each_gh_2)
+        S.ghosts.forEach(each_gh)
         swimmer(c, S.p.x, S.p.y, "#0891b2")
         c.fillStyle = "#f97316"
         c.beginPath()
@@ -277,12 +281,14 @@ def fn_onclose(onClose):
         c.fillStyle = "#64748b"
         c.font = "600 14px Inter, system-ui, sans-serif"
         c.fillText("Space ends this run and turns it into an echo that repeats it", W / 2, 526)
-    return window.GameKit.run({"title": ["Echo", "Swimmers"], "sub": "Your last runs come back as echoes. Team up with yourself!", "bestKey": "vida_echo_best", "unit": " levels", "onClose": onClose, "help": ["Swim with the arrow keys or WASD  ·  stand on a plate to open its gate  ·  reach the ring", "Press Space to end a run: it replays as an echo, so an echo can hold a plate while you swim through"], "start": fn_g_7, "key": fn_g_8, "down": fn_g_9, "up": fn_g_10, "update": fn_g_11, "draw": fn_g_12})
-window.GameKit.echo = fn_onclose
+    return window.GameKit.run({"title": ["Echo", "Swimmers"], "sub": "Your last runs come back as echoes. Team up with yourself!", "bestKey": "vida_echo_best", "unit": " levels", "onClose": onClose, "help": ["Swim with the arrow keys or WASD  ·  stand on a plate to open its gate  ·  reach the ring", "Press Space to end a run: it replays as an echo, so an echo can hold a plate while you swim through"], "start": start_2, "key": key_2, "down": down_2, "up": up_2, "update": update_2, "draw": draw_2})
+window.GameKit.echo = echo_2
 # ================= Tween Tuner: copy a hidden motion =================
 TUNES = [{"kind": "power", "sl": [["p", "Strength", 1, 6, 0.25], ["mode", "Mode (0 in, 1 out, 2 both)", 0, 2, 1]]}, {"kind": "spring", "sl": [["damp", "Damping", 0.1, 1, 0.05], ["freq", "Bounces", 1, 8, 0.5]]}, {"kind": "wave", "sl": [["amp", "Wave height", -0.6, 0.6, 0.05], ["cyc", "Waves", 1, 5, 1]]}, {"kind": "wave", "sl": [["amp", "Wave height", -0.6, 0.6, 0.05], ["cyc", "Waves", 1, 5, 1], ["round", "Roundness", 0, 1, 0.1]]}, {"kind": "wave", "sl": [["amp", "Wave height", -0.6, 0.6, 0.05], ["cyc", "Waves", 1, 5, 1], ["round", "Roundness", 0, 1, 0.1], ["skew", "Skew", -1, 1, 0.1]]}]
-q = lambda v, st, lo: Math.round((v - lo) / st) * st + lo
-r2 = lambda v: Math.round(v * 100) / 100
+def q(v, st, lo):
+    return Math.round((v - lo) / st) * st + lo
+def r2(v):
+    return Math.round(v * 100) / 100
 def tuneParams(kind, vals):
     p = Object.assign({}, window.Vida.EASE_TYPES[kind].def)
     def each_k(k):
@@ -295,7 +301,9 @@ def tuneParams(kind, vals):
 def tuneFn(kind, vals):
     T = window.Vida.EASE_TYPES[kind]
     p = tuneParams(kind, vals)
-    return lambda u: T.fn(u, p)
+    def fn_u(u):
+        return T.fn(u, p)
+    return fn_u
 def tuneRound(g, n):
     S = g.S
     d = TUNES[n]
@@ -311,7 +319,8 @@ def tuneRound(g, n):
     S.drag = -1
 SLX0 = 560
 SLX1 = 890
-SLY = lambda i: 150 + i * 76
+def SLY(i):
+    return 150 + i * 76
 def tuneScore(S):
     a = tuneFn(S.d.kind, S.tgt)
     b = tuneFn(S.d.kind, S.mine)
@@ -336,18 +345,18 @@ def drawCurve(c, g, f, x, y, w, h, col, width, dash):
     c.setLineDash(dash or [])
     c.beginPath()
     cfor let i = 0; i <= 100; i += 1:
-        const v = f(i / 100)
-        const px = x + w * i / 100
-        const py = y + h - clamp(v, -0.8, 1.8) * h * 0.55 - h * 0.22
+        v = f(i / 100)
+        px = x + w * i / 100
+        py = y + h - clamp(v, -0.8, 1.8) * h * 0.55 - h * 0.22
         c.lineTo(px, py) if i else c.moveTo(px, py)
     c.stroke()
     c.setLineDash([])
-def fn_onclose_2(onClose):
-    def fn_g_20(g):
+def tune_2(onClose):
+    def start_3(g):
         g.S = {}
         g.score = 0
         tuneRound(g, 0)
-    def fn_g_21(g, k, down):
+    def key_3(g, k, down):
         S = g.S
         if not down:
             return
@@ -356,7 +365,7 @@ def fn_onclose_2(onClose):
         elif k == "h" and S.phase == "play":
             S.peek = 2
             S.hint = True
-    def fn_g_22(g, p):
+    def down_3(g, p):
         S = g.S
         if S.phase != "play":
             return
@@ -368,13 +377,13 @@ def fn_onclose_2(onClose):
                     return
         if p.x > 560 and p.y > 420 and p.y < 500:
             tuneLock(g)
-    def fn_g_23(g, p):
+    def move_2(g, p):
         S = g.S
         if S.drag >= 0:
             tuneDrag(S, S.drag, p.x)
-    def fn_g_24(g):
+    def up_3(g):
         g.S.drag = -1
-    def fn_g_25(g, dt):
+    def update_3(g, dt):
         S = g.S
         S.peek = Math.max(0, S.peek - dt)
         if S.phase == "rev":
@@ -384,7 +393,7 @@ def fn_onclose_2(onClose):
                     g.over("You scored " + g.score + " of 500 points")
                     return
                 tuneRound(g, S.n + 1)
-    def fn_g_26(g):
+    def draw_3(g):
         c = g.c
         S = g.S
         t = g.t
@@ -406,7 +415,8 @@ def fn_onclose_2(onClose):
         u = clamp((cyc - 0.5) / 2, 0, 1)
         TX0 = 90
         TX1 = 470
-        def each_3([lab, y, col, v]):
+        # the two tracks
+        def each([lab, y, col, v]):
             c.fillStyle = "rgba(15,23,42,.07)"
             g.rr(TX0 - 30, y - 20, TX1 - TX0 + 60, 40, 20)
             c.fill()
@@ -423,17 +433,18 @@ def fn_onclose_2(onClose):
             c.beginPath()
             c.ellipse(x - 5, y - 6, 6, 3.5, -0.5, 0, 7)
             c.fill()
-        [["TARGET", 180, "#f97316", ft(u)], ["YOURS", 270, "#0891b2", fm(u)]].forEach(each_3)
+        [["TARGET", 180, "#f97316", ft(u)], ["YOURS", 270, "#0891b2", fm(u)]].forEach(each)
         c.strokeStyle = "rgba(100,116,139,.35)"
         c.lineWidth = 2
         c.setLineDash([5, 6])
-        def each_x_2(x):
+        def each_x(x):
             c.beginPath()
             c.moveTo(x, 150)
             c.lineTo(x, 300)
             c.stroke()
-        [TX0, TX1].forEach(each_x_2)
+        [TX0, TX1].forEach(each_x)
         c.setLineDash([])
+        # the graph of your curve (and the answer when peeking or revealing)
         c.fillStyle = "#fff"
         g.rr(60, 330, 420, 180, 18)
         c.fill()
@@ -455,7 +466,8 @@ def fn_onclose_2(onClose):
         c.font = "600 12px Inter, system-ui, sans-serif"
         c.textAlign = "left"
         c.fillText("your curve", 76, 346)
-        def each_4([k, lab, lo, hi, st], i):
+        # sliders
+        def each_2([k, lab, lo, hi, st], i):
             y = SLY(i)
             v = S.mine[k]
             f = (v - lo) / (hi - lo)
@@ -479,7 +491,7 @@ def fn_onclose_2(onClose):
             c.arc(SLX0 + (SLX1 - SLX0) * f, y, 12, 0, 7)
             c.fill()
             c.stroke()
-        S.d.sl.forEach(each_4)
+        S.d.sl.forEach(each_2)
         if S.phase == "play":
             c.fillStyle = "#f97316"
             g.rr(SLX0 + 40, 432, 250, 52, 26)
@@ -495,8 +507,8 @@ def fn_onclose_2(onClose):
             c.fillText(S.res + " points", SLX0 + 165, 458)
         stat(g, "ROUND", S.n + 1 + " / " + TUNES.length, 110, 36)
         stat(g, "POINTS", g.score or 0, W - 24, 36, True)
-    return window.GameKit.run({"title": ["Tween", "Tuner"], "sub": "Make your ball move exactly like the orange one!", "bestKey": "vida_tune_best", "unit": " points", "onClose": onClose, "help": ["Drag the sliders until your ball (blue) copies the orange ball, then press Space to lock in", "These are the same curves Vida uses to animate  ·  press H to peek at the answer (-20 points)"], "start": fn_g_20, "key": fn_g_21, "down": fn_g_22, "move": fn_g_23, "up": fn_g_24, "update": fn_g_25, "draw": fn_g_26})
-window.GameKit.tune = fn_onclose_2
+    return window.GameKit.run({"title": ["Tween", "Tuner"], "sub": "Make your ball move exactly like the orange one!", "bestKey": "vida_tune_best", "unit": " points", "onClose": onClose, "help": ["Drag the sliders until your ball (blue) copies the orange ball, then press Space to lock in", "These are the same curves Vida uses to animate  ·  press H to peek at the answer (-20 points)"], "start": start_3, "key": key_3, "down": down_3, "move": move_2, "up": up_3, "update": update_3, "draw": draw_3})
+window.GameKit.tune = tune_2
 def tuneDrag(S, i, x):
     js(r"""const [k, , lo, hi, st] = S.d.sl[i], f = clamp((x - SLX0) / (SLX1 - SLX0), 0, 1);""")
     declare k, lo, hi, st, f
@@ -511,49 +523,51 @@ def ripLevel(n):
     rocks = []
     cfor let i = 0; i < Math.min(3, Math.floor(n / 2)); i += 1:
         rocks.push({"x": rnd(340, 600), "y": rnd(120, 440), "r": rnd(28, 44)})
-    cfor let i = 0; i < nd; i += 1:
+    for i in range(nd):
         let x
         let y
-        let tries = 0
+        tries = 0
+        def any_k(k):
+            return Math.hypot(k.x - x, k.y - y) < k.r + 30
         do:
             x = rnd(60, 520)
             y = rnd(70, 470)
             tries += 1
-        while tries < 30 and rocks.some(lambda k: Math.hypot(k.x - x, k.y - y) < k.r + 30)
+        while tries < 30 and rocks.some(any_k)
         ducks.push({"x": x, "y": y, "vx": 0, "vy": 0})
     return {"ducks": ducks, "rocks": rocks, "clicks": nd * 3 + 3, "rip": [], "done": 0}
-def fn_onclose_3(onClose):
-    def fn_g_31(g):
+def ripple_2(onClose):
+    def start_4(g):
         g.S = {"n": 1, "L": ripLevel(1), "win": 0}
         g.score = 0
-    def fn_g_32(g, p):
+    def down_4(g, p):
         S = g.S
         L = S.L
         if S.win > 0 or L.clicks <= 0:
             return
         L.clicks -= 1
-        L.rip.push({"x": p.x, "y": p.y, "r": 8, "hit": new Set()})
+        L.rip.push({"x": p.x, "y": p.y, "r": 8, "hit": Set()})
         g.tone(260, 0.2, "sine", 0.06)
-    def fn_g_33(g, dt):
+    def update_4(g, dt):
         S = g.S
         L = S.L
         cfor let i = L.rip.length - 1; i >= 0; i -= 1:
             const r = L.rip[i]
             r.r += RSPEED * dt
-            def each_d_4(d, j):
+            def each_d(d, j):
                 dist = Math.hypot(d.x - r.x, d.y - r.y)
                 if not r.hit.has(j) and Math.abs(dist - r.r) < 16:
                     r.hit.add(j)
-                    const k = 250 * Math.pow(Math.max(0, 1 - r.r / RMAX), 0.7) * (0.1 if Math.hypot(d.x - RGOAL.x, d.y - RGOAL.y) < RGOAL.r - 4 else 1)
-                    const nx = (d.x - r.x) / (dist or 1)
-                    const ny = (d.y - r.y) / (dist or 1)
+                    k = 250 * Math.pow(Math.max(0, 1 - r.r / RMAX), 0.7) * (0.1 if Math.hypot(d.x - RGOAL.x, d.y - RGOAL.y) < RGOAL.r - 4 else 1)
+                    nx = (d.x - r.x) / (dist or 1)
+                    ny = (d.y - r.y) / (dist or 1)
                     d.vx += nx * k
                     d.vy += ny * k
-            L.ducks.forEach(each_d_4)
+            L.ducks.forEach(each_d)
             if r.r > RMAX:
                 L.rip.splice(i, 1)
         inside = 0
-        def each_d_5(d):
+        def each_d_2(d):
             d.x += d.vx * dt
             d.y += d.vy * dt
             calm = Math.hypot(d.x - RGOAL.x, d.y - RGOAL.y) < RGOAL.r
@@ -572,24 +586,24 @@ def fn_onclose_3(onClose):
             if d.y > H - 22:
                 d.y = H - 22
                 d.vy = -Math.abs(d.vy) * 0.6
-            def each_k_4(k):
+            def each_k_2(k):
                 dx = d.x - k.x
                 dy = d.y - k.y
                 dd = Math.hypot(dx, dy)
                 m = k.r + 16
                 if dd < m:
-                    const nx = dx / (dd or 1)
-                    const ny = dy / (dd or 1)
+                    nx = dx / (dd or 1)
+                    ny = dy / (dd or 1)
                     d.x = k.x + nx * m
                     d.y = k.y + ny * m
-                    const vn = d.vx * nx + d.vy * ny
+                    vn = d.vx * nx + d.vy * ny
                     if vn < 0:
                         d.vx -= 1.6 * vn * nx
                         d.vy -= 1.6 * vn * ny
-            L.rocks.forEach(each_k_4)
+            L.rocks.forEach(each_k_2)
             if Math.hypot(d.x - RGOAL.x, d.y - RGOAL.y) < RGOAL.r - 10:
                 inside += 1
-        L.ducks.forEach(each_d_5)
+        L.ducks.forEach(each_d_2)
         L.done = inside
         if S.win > 0:
             S.win -= dt
@@ -597,15 +611,17 @@ def fn_onclose_3(onClose):
                 S.n += 1
                 S.L = ripLevel(S.n)
             return
+        def all_d(d):
+            return Math.hypot(d.vx, d.vy) < 8
         if inside == L.ducks.length:
             g.score = S.n
             S.win = 1.4
             g.say("Everyone is safe!", 1.3)
             g.tone(880, 0.3, "sine", 0.08)
             g.burst(RGOAL.x, RGOAL.y, 30, ["#22d3ee", "#f97316", "#fff"], 340)
-        elif L.clicks <= 0 and L.rip.length == 0 and L.ducks.every(lambda d: Math.hypot(d.vx, d.vy) < 8):
+        elif L.clicks <= 0 and L.rip.length == 0 and L.ducks.every(all_d):
             g.over("Out of ripples on level " + S.n + ". Levels cleared: " + g.score)
-    def fn_g_34(g):
+    def draw_4(g):
         c = g.c
         S = g.S
         t = g.t
@@ -625,13 +641,13 @@ def fn_onclose_3(onClose):
         c.fill()
         c.strokeStyle = "rgba(255,255,255,.2)"
         c.lineWidth = 2
-        cfor let k = 0; k < 7; k += 1:
+        for k in range(7):
             c.beginPath()
             cfor let x = 0; x <= W; x += 14:
-                const y = 100 + k * 65 + Math.sin(t * 1.3 + x * 0.04 + k) * 5
+                y = 100 + k * 65 + Math.sin(t * 1.3 + x * 0.04 + k) * 5
                 c.lineTo(x, y) if x else c.moveTo(x, y)
             c.stroke()
-        cfor let k = 0; k < 16; k += 1:
+        for k in range(16):
             c.strokeStyle = "#fff" if k % 2 else "#f97316"
             c.lineWidth = 12
             c.beginPath()
@@ -645,7 +661,7 @@ def fn_onclose_3(onClose):
         c.font = g.font(700, 14)
         c.textAlign = "center"
         c.fillText("CALM WATER", RGOAL.x, RGOAL.y + 5)
-        def each_k_5(k):
+        def each_k_3(k):
             c.fillStyle = "rgba(8,80,110,.25)"
             c.beginPath()
             c.arc(k.x + 4, k.y + 6, k.r, 0, 7)
@@ -658,8 +674,8 @@ def fn_onclose_3(onClose):
             c.beginPath()
             c.arc(k.x - k.r * 0.25, k.y - k.r * 0.25, k.r * 0.4, 0, 7)
             c.fill()
-        L.rocks.forEach(each_k_5)
-        def each_r_2(r):
+        L.rocks.forEach(each_k_3)
+        def each_r(r):
             a = clamp(1 - r.r / RMAX, 0, 1)
             c.strokeStyle = "rgba(255,255,255," + (0.25 + a * 0.6) + ")"
             c.lineWidth = 6 * a + 2
@@ -671,8 +687,8 @@ def fn_onclose_3(onClose):
             c.beginPath()
             c.arc(r.x, r.y, r.r - 8, 0, 7)
             c.stroke()
-        L.rip.forEach(each_r_2)
-        def each_d_6(d):
+        L.rip.forEach(each_r)
+        def each_d_3(d):
             c.fillStyle = "rgba(8,80,110,.22)"
             c.beginPath()
             c.ellipse(d.x + 3, d.y + 7, 17, 13, 0, 0, 7)
@@ -695,7 +711,7 @@ def fn_onclose_3(onClose):
             c.beginPath()
             c.arc(d.x + 4, d.y - 11, 2, 0, 7)
             c.fill()
-        L.ducks.forEach(each_d_6)
+        L.ducks.forEach(each_d_3)
         stat(g, "LEVEL", S.n, 110, 36)
         c.textAlign = "center"
         c.fillStyle = "#0c2f3f"
@@ -708,15 +724,15 @@ def fn_onclose_3(onClose):
         c.fillStyle = "#0c2f3f"
         c.font = g.font(700, 30)
         c.fillText(String(L.clicks), W - 24, 68)
-    return window.GameKit.run({"title": ["Duck", "Ripples"], "sub": "Make waves to herd every duckling into the safe ring!", "bestKey": "vida_ripple_best", "unit": " levels", "onClose": onClose, "help": ["Click on the water to send out a ripple  ·  the wave pushes ducklings away from where you clicked", "Click on the far side of a duckling to nudge it toward the ring  ·  the ring is calm water, ducklings stop there"], "start": fn_g_31, "down": fn_g_32, "update": fn_g_33, "draw": fn_g_34})
-window.GameKit.ripple = fn_onclose_3
+    return window.GameKit.run({"title": ["Duck", "Ripples"], "sub": "Make waves to herd every duckling into the safe ring!", "bestKey": "vida_ripple_best", "unit": " levels", "onClose": onClose, "help": ["Click on the water to send out a ripple  ·  the wave pushes ducklings away from where you clicked", "Click on the far side of a duckling to nudge it toward the ring  ·  the ring is calm water, ducklings stop there"], "start": start_4, "down": down_4, "update": update_4, "draw": draw_4})
+window.GameKit.ripple = ripple_2
 # ================= Noodle Swing: swing from hook to hook =================
 WATER = 480
 GRAV = 900
 def hooks(S):
     while S.hk[S.hk.length - 1].x < S.p.x + 1300:
-        const l = S.hk[S.hk.length - 1]
-        const gap = clamp(150 + S.hk.length * 4, 150, 270) + rnd(0, 50)
+        l = S.hk[S.hk.length - 1]
+        gap = clamp(150 + S.hk.length * 4, 150, 270) + rnd(0, 50)
         S.hk.push({"x": l.x + gap, "y": rnd(70, 190)})
     while S.hk.length > 3 and S.hk[1].x < S.p.x - 600:
         S.hk.shift()
@@ -739,40 +755,40 @@ def attach(g):
         return
     S.rope = {"h": h, "L": Math.hypot(h.x - S.p.x, h.y - S.p.y)}
     g.tone(520, 0.08, "triangle", 0.05)
-def fn_onclose_4(onClose):
-    def fn_g_41(g):
+def swing_2(onClose):
+    def start_5(g):
         g.S = {"hk": [{"x": 260, "y": 120}, {"x": 440, "y": 150}], "p": {"x": 160, "y": 320, "vx": 130, "vy": 0}, "rope": None, "cam": 0, "best": 0}
         hooks(g.S)
         attach(g)
-    def fn_g_42(g, k, down):
+    def key_4(g, k, down):
         if k == " ":
             if down:
                 attach(g)
             else:
                 g.S.rope = None
-    def fn_g_43(g):
+    def down_5(g):
         attach(g)
-    def fn_g_44(g):
+    def up_4(g):
         g.S.rope = None
-    def fn_g_45(g, dt):
+    def update_5(g, dt):
         S = g.S
         p = S.p
-        cfor let sub = 0; sub < 3; sub += 1:
-            const h = dt / 3
+        for sub in range(3):
+            h = dt / 3
             p.vy += GRAV * h
             p.x += p.vx * h
             p.y += p.vy * h
             if S.rope:
-                const a = S.rope.h
-                const dx = p.x - a.x
-                const dy = p.y - a.y
-                const d = Math.hypot(dx, dy)
+                a = S.rope.h
+                dx = p.x - a.x
+                dy = p.y - a.y
+                d = Math.hypot(dx, dy)
                 if d > S.rope.L:
-                    const nx = dx / d
-                    const ny = dy / d
+                    nx = dx / d
+                    ny = dy / d
                     p.x = a.x + nx * S.rope.L
                     p.y = a.y + ny * S.rope.L
-                    const vn = p.vx * nx + p.vy * ny
+                    vn = p.vx * nx + p.vy * ny
                     if vn > 0:
                         p.vx -= vn * nx
                         p.vy -= vn * ny
@@ -791,7 +807,7 @@ def fn_onclose_4(onClose):
         g.score = Math.max(0, Math.floor((S.best - 160) / 40))
         S.cam += (p.x - 300 - S.cam) * Math.min(1, dt * 6)
         hooks(S)
-    def fn_g_46(g):
+    def draw_5(g):
         c = g.c
         S = g.S
         t = g.t
@@ -807,8 +823,8 @@ def fn_onclose_4(onClose):
         c.fillStyle = sky
         c.fillRect(0, 0, W, H)
         c.fillStyle = "rgba(6,182,212,.13)"
-        cfor let x = -(cam * 0.5 % 34); x < W; x += 34:
-            cfor let y = 14; y < WATER; y += 34:
+        for x in range(-(cam * 0.5 % 34), W, 34):
+            for y in range(14, WATER, 34):
                 c.beginPath()
                 c.arc(x, y, 2, 0, 7)
                 c.fill()
@@ -819,14 +835,14 @@ def fn_onclose_4(onClose):
         c.fillRect(0, WATER, W, H - WATER)
         c.strokeStyle = "rgba(255,255,255,.4)"
         c.lineWidth = 2
-        cfor let k = 0; k < 2; k += 1:
+        for k in range(2):
             c.beginPath()
             cfor let x = 0; x <= W; x += 12:
                 const y = WATER + 14 + k * 20 + Math.sin(t * 2 + (x + cam) * 0.04 + k) * 4
                 c.lineTo(x, y) if x else c.moveTo(x, y)
             c.stroke()
         tgt = nearest(S) if not S.rope else None
-        def each_h_3(h):
+        def each_h_2(h):
             const x = h.x - cam
             if x < -40 or x > W + 40:
                 return
@@ -845,11 +861,11 @@ def fn_onclose_4(onClose):
             c.fill()
             c.fillStyle = "#0891b2"
             c.fillRect(x - 3, 0, 6, h.y - 14)
-        S.hk.forEach(each_h_3)
+        S.hk.forEach(each_h_2)
         px = p.x - cam
         from_ = S.rope.h if S.rope else tgt
         if from_:
-            const hx = from_.x - cam
+            hx = from_.x - cam
             c.setLineDash([] if S.rope else [6, 8])
             c.strokeStyle = "#06b6d4" if S.rope else "rgba(249,115,22,.6)"
             c.lineWidth = 9 if S.rope else 3
@@ -878,5 +894,5 @@ def fn_onclose_4(onClose):
         c.fillStyle = "#64748b"
         c.font = "600 14px Inter, system-ui, sans-serif"
         c.fillText("Let go to fly!" if S.rope else "Hold to grab the hook", W - 24, 36)
-    return window.GameKit.run({"title": ["Noodle", "Swing"], "sub": "Swing on your pool noodle from hook to hook, and never touch the water!", "bestKey": "vida_swing_best", "unit": " metres", "onClose": onClose, "help": ["Hold the mouse button (or Space) to grab the nearest hook  ·  let go to fly", "Let go at the bottom of the swing to fly far  ·  the hooks get farther apart the longer you swim"], "start": fn_g_41, "key": fn_g_42, "down": fn_g_43, "up": fn_g_44, "update": fn_g_45, "draw": fn_g_46})
-window.GameKit.swing = fn_onclose_4
+    return window.GameKit.run({"title": ["Noodle", "Swing"], "sub": "Swing on your pool noodle from hook to hook, and never touch the water!", "bestKey": "vida_swing_best", "unit": " metres", "onClose": onClose, "help": ["Hold the mouse button (or Space) to grab the nearest hook  ·  let go to fly", "Let go at the bottom of the swing to fly far  ·  the hooks get farther apart the longer you swim"], "start": start_5, "key": key_4, "down": down_5, "up": up_4, "update": update_5, "draw": draw_5})
+window.GameKit.swing = swing_2

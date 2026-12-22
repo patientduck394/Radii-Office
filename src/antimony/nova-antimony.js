@@ -64,8 +64,9 @@ function fn_b2rg() {
   }
   function call(fn) {
     function fn_2() {
+      let f;
       try {
-        const f = window[fn];
+        f = window[fn];
         if ((typeof f) === "function") {
           return f.apply(null, [].slice.call(arguments));
         }
@@ -78,42 +79,42 @@ function fn_b2rg() {
     }
     return fn_2;
   }
-  function fn_3() {
+  function post_2() {
     let f;
     f = window.openPostModal;
     if (f) {
       f();
     }
   }
-  function fn_4() {
+  function space_2() {
     let f;
     f = window.openSpaceModal;
     if (f) {
       f();
     }
   }
-  function fn_5() {
+  function join_2() {
     let f;
     f = window.openJoinModal;
     if (f) {
       f();
     }
   }
-  function fn_6() {
+  function filter_2() {
     let f;
     f = window.openFilterModal;
     if (f) {
       f();
     }
   }
-  function fn_7() {
+  function badges_2() {
     let f;
     f = window.toggleMentionBadges;
     if (f) {
       f();
     }
   }
-  function fn_8() {
+  function docs_2() {
     try {
       window.RadiiDocs && window.RadiiDocs.openDialog();
     } catch (__e4) {
@@ -122,14 +123,14 @@ function fn_b2rg() {
       }
     }
   }
-  function fn_9() {
+  function name_2() {
     let f;
     f = window.switchName;
     if (f) {
       f();
     }
   }
-  function fn_10() {
+  function theme_2() {
     let f;
     f = window.toggleTheme;
     if (f) {
@@ -137,7 +138,7 @@ function fn_b2rg() {
     }
     sync();
   }
-  function fn_11() {
+  function sound_2() {
     let f;
     f = window.toggleSound;
     if (f) {
@@ -145,7 +146,7 @@ function fn_b2rg() {
     }
     sync();
   }
-  function fn_12() {
+  function invite_2() {
     let b;
     b = $("invite-code");
     if (b) {
@@ -153,10 +154,10 @@ function fn_b2rg() {
     }
     toast("Invite link copied!");
   }
-  function fn_13() {
+  function classic_2() {
     setLayout("classic");
   }
-  A = {post: fn_3, space: fn_4, join: fn_5, filter: fn_6, badges: fn_7, docs: fn_8, name: fn_9, theme: fn_10, sound: fn_11, invite: fn_12, classic: fn_13};
+  A = {post: post_2, space: space_2, join: join_2, filter: filter_2, badges: badges_2, docs: docs_2, name: name_2, theme: theme_2, sound: sound_2, invite: invite_2, classic: classic_2};
   function inSpace() {
     let c;
     c = $("chat-view");
@@ -339,23 +340,23 @@ function fn_b2rg() {
       code = small ? small.textContent : "";
       name = sp ? (sp.firstChild && sp.firstChild.textContent.replace(/^#\s*/, "")) : b.textContent;
       badge = b.querySelector(".mention-badge");
-      function fn_14() {
+      function open_2() {
         b.click();
       }
-      function fn_15() {
+      function leave_2() {
         let x;
         x = row.querySelector(".leave-btn");
         if (x) {
           x.click();
         }
       }
-      out.push({name: (name || "Space"), code: code, active: b.classList.contains("active"), banned: b.classList.contains("banned"), badge: (badge ? badge.textContent : ""), open: fn_14, leave: fn_15});
+      out.push({name: (name || "Space"), code: code, active: b.classList.contains("active"), banned: b.classList.contains("banned"), badge: (badge ? badge.textContent : ""), open: open_2, leave: leave_2});
     }
     document.querySelectorAll("#space-list .space-row").forEach(each_row);
     return out;
   }
   function fillPanel() {
-    let titles, t, head, pin, cl, body;
+    let titles, t, head, pin, cl, body, rows, wrap, acts, g, bd;
     if (!panelId) {
       return;
     }
@@ -375,8 +376,8 @@ function fn_b2rg() {
     body = el("div", "an-panel-b");
     panel.appendChild(body);
     if (panelId === "spaces") {
-      const rows = spaceRows();
-      const wrap = el("div", "an-card");
+      rows = spaceRows();
+      wrap = el("div", "an-card");
       wrap.appendChild(section("Your Spaces"));
       if (!rows.length) {
         wrap.appendChild(el("p", "an-empty", "No Spaces yet! Create one or join with a code!"));
@@ -404,9 +405,9 @@ function fn_b2rg() {
       }
       rows.forEach(each_r);
       body.appendChild(wrap);
-      const acts = el("div", "an-card");
+      acts = el("div", "an-card");
       acts.appendChild(section("Add"));
-      const g = el("div", "an-grid");
+      g = el("div", "an-grid");
       function tile_fn() {
         A.space();
         closeIfLoose();
@@ -453,7 +454,7 @@ function fn_b2rg() {
       const c1 = el("div", "an-card");
       c1.appendChild(section("Mentions"));
       const g1 = el("div", "an-grid");
-      const bd = $("mention-toggle");
+      bd = $("mention-toggle");
       function tile_fn_6() {
         A.badges();
         setTimeout(fillPanel, 80);
@@ -526,10 +527,10 @@ function fn_b2rg() {
       out.push({l: "Copy invite link", i: "link", w: "This Space", run: A.invite});
     }
     function each_k_3(k) {
-      function fn_16() {
+      function run_2() {
         wrapInput(k.a, k.b);
       }
-      out.push({l: ((((k.t + " ") + k.a) + "text") + k.b), i: k.ic, w: "Keydown", run: fn_16});
+      out.push({l: ((((k.t + " ") + k.a) + "text") + k.b), i: k.ic, w: "Keydown", run: run_2});
     }
     KD.forEach(each_k_3);
     function each_r_2(r) {
@@ -711,7 +712,7 @@ function fn_b2rg() {
     build();
     document.body.classList.add("an-nova");
     sync();
-    function fn_17() {
+    function fn_3() {
       clearTimeout(enter._t);
       function later_4() {
         sync();
@@ -721,7 +722,7 @@ function fn_b2rg() {
       }
       enter._t = setTimeout(later_4, 60);
     }
-    mo = new MutationObserver(fn_17);
+    mo = new MutationObserver(fn_3);
     function each_id(id) {
       let n;
       n = $(id);
@@ -790,16 +791,16 @@ function fn_b2rg() {
       enter();
     }
   }
-  function fn_18() {
+  function enter_2() {
     setLayout("nova");
   }
-  function fn_19() {
+  function leave_3() {
     setLayout("classic");
   }
-  function fn_20() {
+  function is_on() {
     return on;
   }
-  window.AntimonyNova = {enter: fn_18, leave: fn_19, isOn: fn_20, openPalette: openPalette};
+  window.AntimonyNova = {enter: enter_2, leave: leave_3, isOn: is_on, openPalette: openPalette};
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
   } else {

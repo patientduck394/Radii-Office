@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Writeout's Annotator! Like a pen tray on your desk: pick a pen and a
 # color, then just select text and it is marked the moment you let go.
@@ -6,7 +6,6 @@
 # Underline, Strike, Ink Wash, Sticky Tab, Glow Pen, Lasso and Color Ink),
 # notes you can pin to any mark, and a list of every mark in the document.
 # =====================================================================
-use strict
 ed = document.getElementById("wysiwyg-canvas")
 if not ed:
     return
@@ -92,9 +91,9 @@ def banned(n):
 def textNodesIn(range):
     out = []
     root = range.commonAncestorContainer if range.commonAncestorContainer.nodeType == 1 else range.commonAncestorContainer.parentNode
-    def fn_n(n):
+    def accept_node(n):
         return NodeFilter.FILTER_ACCEPT if range.intersectsNode(n) and n.nodeValue.trim() and not banned(n) else NodeFilter.FILTER_REJECT
-    w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {"acceptNode": fn_n})
+    w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {"acceptNode": accept_node})
     let n
     while (n := w.nextNode()):
         out.push(n)
@@ -163,7 +162,7 @@ def on_mouseup(e):
         if applyToSelection():
             return
         if eraser:
-            const m = e.target.closest and e.target.closest(MARKS)
+            m = e.target.closest and e.target.closest(MARKS)
             if m and ed.contains(m):
                 unwrap(m)
                 save()
@@ -203,7 +202,7 @@ def note():
     box.querySelector("#wa-note").value = m.getAttribute("data-note") or ""
     if not OS:
         return
-    def fn_b(b):
+    def value_2(b):
         return b.querySelector("#wa-note").value
     def then_v(v):
         if v is null or v == undefined:
@@ -217,7 +216,7 @@ def note():
             m.removeAttribute("title")
         save()
         toast("Note pinned! Hover the mark to read it!" if t else "Note removed!")
-    OS.dialog("Note", box, [{"label": "Cancel", "value": None}, {"label": "Save", "primary": True, "value": fn_b}]).then(then_v)
+    OS.dialog("Note", box, [{"label": "Cancel", "value": None}, {"label": "Save", "primary": True, "value": value_2}]).then(then_v)
 def list():
     marks = [].slice.call(ed.querySelectorAll(MARKS))
     if not OS:
@@ -259,13 +258,13 @@ def list():
         def map_g_2(g):
             return "• " + g.text + ("  (" + g.note + ")" if g.note else "")
         return groups.map(map_g_2).join("\n")
-    def fn_3():
+    def value_3():
         try:
             navigator.clipboard.writeText(summary())
             toast("Copied every mark as a list!")
         except Exception as e:
             toast("Could not copy!")
-    def fn_b_2(b):
+    def value_4(b):
         def call_fn_x(x):
             return regex(r"Clear all marks|Sure", "").test(x.textContent)
         btn = [].find.call(document.querySelectorAll(".os-dlg-btn"), call_fn_x)
@@ -276,7 +275,7 @@ def list():
         save()
         toast("Every mark is gone!")
         b.innerHTML = "<p class=\"os-dlg-text\">No marks left!</p>"
-    OS.dialog("Marks (" + groups.length + ")", box, [{"label": "Copy as a list", "keep": True, "value": fn_3}, {"label": "Clear all marks", "keep": True, "value": fn_b_2}, {"label": "Close", "value": None, "primary": True}])
+    OS.dialog("Marks (" + groups.length + ")", box, [{"label": "Copy as a list", "keep": True, "value": value_3}, {"label": "Clear all marks", "keep": True, "value": value_4}, {"label": "Close", "value": None, "primary": True}])
 # ---------- Turning it on and off ----------
 def toggle(force):
     on = not on if force == undefined else not not force
@@ -347,10 +346,10 @@ def on_input():
     if ed.querySelector("mark.wa-hl[class*=\"wa-c-\"]"):
         migrate()
 ed.addEventListener("input", on_input)
-def fn_4():
+def toggle_2():
     toggle()
-def fn_5():
+def is_on():
     return on
 def map_p_2(p):
     return p[0]
-window.WriteoutAnnotator = {"toggle": fn_4, "isOn": fn_5, "list": list, "pens": PENS.map(map_p_2)}
+window.WriteoutAnnotator = {"toggle": toggle_2, "isOn": is_on, "list": list, "pens": PENS.map(map_p_2)}

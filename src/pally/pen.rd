@@ -1,9 +1,8 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Pen (Unlicense / CC0): draw your own shapes with points and curves, with snapping.
 # Click for a corner point, click and drag for a smooth curve, click the first point to close the shape, Enter or double-click to leave it open.
 # Snaps (hold Alt to switch them off for a moment): other things' corners, edges and centers, the page edges and center, the grid, your own points,
 # and Shift keeps the line at 0, 45 or 90 degrees. Esc cancels, Backspace takes the last point back.
-use strict
 P = window.Palette
 X = window.PallyPro
 PLg = window.PL
@@ -624,23 +623,23 @@ setTimeout(tools, 400)
 def snapPanel(a):
     def open_fn_p(p):
         def each_c(c):
-            def fn():
+            def onchange_2():
                 opt[c.dataset.o] = c.checked
                 try:
                     localStorage.setItem("pally_pen_snap", JSON.stringify(opt))
                 except Exception as e:
                     pass
-            c.onchange = fn
+            c.onchange = onchange_2
         p.querySelectorAll("[data-o]").forEach(each_c)
     X.open(a, "<h5>Snap settings</h5><div class=\"snp\"><div class=\"snrow\"><div class=\"snpv\"><svg viewBox=\"0 0 72 48\" width=\"72\" height=\"48\"><rect x=\"8\" y=\"12\" width=\"26\" height=\"24\" rx=\"3\" fill=\"#6b7280\" opacity=\".55\"/><line x1=\"34\" y1=\"3\" x2=\"34\" y2=\"45\" stroke=\"#ff2d78\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\"/><circle cx=\"34\" cy=\"12\" r=\"3.4\" fill=\"#fff\"/><rect x=\"44\" y=\"20\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#6b7280\" opacity=\".35\"/></svg></div><div class=\"snt\"><b>Edge lines</b><small>Pink dashed lines that line up with page edges, centers and your own points. Turn off to draw without them!</small></div><label class=\"sw\"><input type=\"checkbox\" data-o=\"lines\"" + (" checked" if opt.lines != False else "") + "><i></i></label></div><div class=\"snrow\"><div class=\"snpv\"><svg viewBox=\"0 0 72 48\" width=\"72\" height=\"48\"><rect x=\"10\" y=\"10\" width=\"30\" height=\"26\" rx=\"3\" fill=\"#6b7280\" opacity=\".55\"/><circle cx=\"40\" cy=\"10\" r=\"5.5\" fill=\"none\" stroke=\"#ff2d78\" stroke-width=\"1.8\"/><circle cx=\"40\" cy=\"10\" r=\"2\" fill=\"#fff\"/><circle cx=\"55\" cy=\"30\" r=\"2.6\" fill=\"#fff\" opacity=\".6\"/></svg></div><div class=\"snt\"><b>Corners and centers</b><small>Snap to the corners and middles of other things!</small></div><label class=\"sw\"><input type=\"checkbox\" data-o=\"objects\"" + (" checked" if opt.objects else "") + "><i></i></label></div><div class=\"snrow\"><div class=\"snpv\"><svg viewBox=\"0 0 72 48\" width=\"72\" height=\"48\"><g fill=\"#9ca3af\" opacity=\".7\"><circle cx=\"12\" cy=\"8\" r=\"1.5\"/><circle cx=\"12\" cy=\"22\" r=\"1.5\"/><circle cx=\"12\" cy=\"36\" r=\"1.5\"/><circle cx=\"26\" cy=\"8\" r=\"1.5\"/><circle cx=\"26\" cy=\"22\" r=\"1.5\"/><circle cx=\"26\" cy=\"36\" r=\"1.5\"/><circle cx=\"40\" cy=\"8\" r=\"1.5\"/><circle cx=\"40\" cy=\"22\" r=\"1.5\"/><circle cx=\"40\" cy=\"36\" r=\"1.5\"/><circle cx=\"54\" cy=\"8\" r=\"1.5\"/><circle cx=\"54\" cy=\"22\" r=\"1.5\"/><circle cx=\"54\" cy=\"36\" r=\"1.5\"/><circle cx=\"68\" cy=\"8\" r=\"1.5\"/><circle cx=\"68\" cy=\"22\" r=\"1.5\"/><circle cx=\"68\" cy=\"36\" r=\"1.5\"/></g><circle cx=\"40\" cy=\"22\" r=\"4.4\" fill=\"none\" stroke=\"#ff2d78\" stroke-width=\"1.8\"/></svg></div><div class=\"snt\"><b>Grid</b><small>Snap to the grid (turn it on in Grid)!</small></div><label class=\"sw\"><input type=\"checkbox\" data-o=\"grid\"" + (" checked" if opt.grid else "") + "><i></i></label></div><div class=\"snrow\"><div class=\"snpv\"><svg viewBox=\"0 0 72 48\" width=\"72\" height=\"48\"><line x1=\"14\" y1=\"38\" x2=\"58\" y2=\"38\" stroke=\"#6b7280\" stroke-width=\"1.4\" stroke-dasharray=\"3 3\"/><line x1=\"14\" y1=\"38\" x2=\"52\" y2=\"10\" stroke=\"#ff8a1f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"14\" cy=\"38\" r=\"3.4\" fill=\"#ff8a1f\"/></svg></div><div class=\"snt\"><b>Angles (Shift)</b><small>Lines click into exactly 0, 45 or 90 degrees when you are within 3 degrees, and Shift forces it!</small></div><label class=\"sw\"><input type=\"checkbox\" data-o=\"angle\"" + (" checked" if opt.angle else "") + "><i></i></label></div><div class=\"snrow\"><div class=\"snpv\"><svg viewBox=\"0 0 72 48\" width=\"72\" height=\"48\"><line x1=\"36\" y1=\"3\" x2=\"36\" y2=\"45\" stroke=\"#0891b2\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\"/><path d=\"M12 40L36 8L60 40\" fill=\"none\" stroke=\"#ff8a1f\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"40\" r=\"3\" fill=\"#ff8a1f\"/><circle cx=\"36\" cy=\"8\" r=\"3\" fill=\"#fff\"/></svg></div><div class=\"snt\"><b>Symmetric (cyan)</b><small>A point that mirrors one of yours, so triangles come out perfectly isosceles!</small></div><label class=\"sw\"><input type=\"checkbox\" data-o=\"symmetry\"" + (" checked" if opt.symmetry != False else "") + "><i></i></label></div><div class=\"snrow\"><div class=\"snpv\"><svg viewBox=\"0 0 72 48\" width=\"72\" height=\"48\"><path d=\"M10 40L24 10H62\" fill=\"none\" stroke=\"#ff8a1f\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><line x1=\"10\" y1=\"40\" x2=\"24\" y2=\"10\" stroke=\"#22c55e\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-dasharray=\"0.1 5\"/><line x1=\"48\" y1=\"40\" x2=\"62\" y2=\"10\" stroke=\"#22c55e\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-dasharray=\"0.1 5\"/><path d=\"M13 24l5 2M14 27l5 2M51 24l5 2M52 27l5 2\" stroke=\"#22c55e\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg></div><div class=\"snt\"><b>Parallel sides (green)</b><small>A side that matches the direction of one you already drew, shown as a green dotted line with two tick marks!</small></div><label class=\"sw\"><input type=\"checkbox\" data-o=\"parallel\"" + (" checked" if opt.parallel != False else "") + "><i></i></label></div><div class=\"snrow\"><div class=\"snpv\"><svg viewBox=\"0 0 72 48\" width=\"72\" height=\"48\"><path d=\"M16 40V12H48\" fill=\"none\" stroke=\"#ff8a1f\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><line x1=\"16\" y1=\"40\" x2=\"16\" y2=\"12\" stroke=\"#a855f7\" stroke-width=\"2.6\" stroke-dasharray=\"7 4\" stroke-linecap=\"round\"/><line x1=\"16\" y1=\"12\" x2=\"48\" y2=\"12\" stroke=\"#a855f7\" stroke-width=\"2.6\" stroke-dasharray=\"7 4\" stroke-linecap=\"round\"/></svg></div><div class=\"snt\"><b>Same length (purple)</b><small>A side as long as a straight side you already drew, with both sides outlined in purple dashes!</small></div><label class=\"sw\"><input type=\"checkbox\" data-o=\"equal\"" + (" checked" if opt.equal != False else "") + "><i></i></label></div></div><p class=\"pro-none\">Hold Alt while drawing to snap to nothing for a moment. Your own points always snap, and the first point closes the shape!</p>", open_fn_p)
 sb = X.btn("auto", "Snaps", snapPanel)
-def fn_2():
+def is_on():
     return active
-def fn_pos(pos, e):
+def snap_at(pos, e):
     keep = nodes
     nodes = []
     r = snap(pos, e, None)
     nodes = keep
     info = snapInfo
     return {"x": r.x, "y": r.y, "info": info}
-window.PallyPen = {"snapSettings": snapPanel, "start": on, "stop": off, "snap": opt, "isOn": fn_2, "snapAt": fn_pos}
+window.PallyPen = {"snapSettings": snapPanel, "start": on, "stop": off, "snap": opt, "isOn": is_on, "snapAt": snap_at}

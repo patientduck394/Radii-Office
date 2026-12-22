@@ -1,6 +1,5 @@
-# radix: js wrap
+# radix: js strict wrap
 # Vida games, part 5: the menu behind the Break button. Pick a game; leaving a game (Esc or the X) brings you back here.
-use strict
 root = None
 HK = "123456789abcdefghijkl"
 def best(k):
@@ -8,7 +7,39 @@ def best(k):
         return +localStorage.getItem(k) or 0
     except Exception as e:
         return 0
-GAMES = [{"name": "Pool Volleyball", "desc": "Swim around a pool seen from above and keep the rally going with your pool buddy.", "icon": "ball", "key": "vida_volley_best", "unit": " points", "go": lambda: window.VidaVolley.open()}, {"name": "Poolshake Bar", "desc": "Pick the right ingredients, blend a Poolshake and serve it to the customer who ordered it.", "icon": "cup", "key": "vida_shake_best", "unit": " coins", "go": lambda: window.GameKit.shake(back)}, {"name": "Poolside Dodgeball", "desc": "Dodge the throws, grab the loose balls and knock out the other team.", "icon": "dodge", "key": "vida_dodge_best", "unit": " knockouts", "go": lambda: window.GameKit.dodge(back)}, {"name": "Don't Get Splashed", "desc": "Cross a new playground every level, dodge the water and go down the slide to win.", "icon": "drop", "key": "vida_splash_best", "unit": " levels", "go": lambda: window.GameKit.splash(back)}, {"name": "Lap Splash", "desc": "Tap left and right to swim, change lanes to dodge floaties, and beat your rivals to the wall.", "icon": "swim", "key": "vida_swim_best", "unit": " points", "go": lambda: window.GameKit.swim(back)}, {"name": "Floatie Hopper", "desc": "Hop across the pool from floatie to floatie before you fall in the water.", "icon": "hop", "key": "vida_hop_best", "unit": " crossings", "go": lambda: window.GameKit.hop(back)}, {"name": "Cannonball Contest", "desc": "Lock the angle and the power, jump off the board and splash into the target ring.", "icon": "cannon", "key": "vida_cannon_best", "unit": " points", "go": lambda: window.GameKit.cannon(back)}, {"name": "Balloon Catch", "desc": "Catch falling water balloons in your bucket and dodge the rocks.", "icon": "bucket", "key": "vida_balloon_best", "unit": " points", "go": lambda: window.GameKit.balloon(back)}, {"name": "Duck Pop", "desc": "Pop the ducks as they bob up out of the water, and leave the spiky urchins alone.", "icon": "duck", "key": "vida_duck_best", "unit": " points", "go": lambda: window.GameKit.duck(back)}, {"name": "Slide Runner", "desc": "Race down a winding water slide, dodge the floaties and grab the rings.", "icon": "slide", "key": "vida_slide_best", "unit": " points", "go": lambda: window.GameKit.slide(back)}, {"name": "Splash Beats", "desc": "A rhythm game: hit each drop on the line in time with the beat.", "icon": "beat", "key": "vida_beats_best", "unit": " points", "go": lambda: window.GameKit.beats(back)}, {"name": "Echo Swimmers", "desc": "A time loop: every run you finish comes back as an echo that can hold a plate while you swim through the gate.", "icon": "echo", "key": "vida_echo_best", "unit": " levels", "go": lambda: window.GameKit.echo(back)}, {"name": "Tween Tuner", "desc": "Copy a hidden motion by tuning an easing curve. The same curves Vida animates with.", "icon": "tune", "key": "vida_tune_best", "unit": " points", "go": lambda: window.GameKit.tune(back)}, {"name": "Duck Ripples", "desc": "Send out waves to herd the ducklings into the safe ring. Waves push, so aim from the other side.", "icon": "ripple", "key": "vida_ripple_best", "unit": " levels", "go": lambda: window.GameKit.ripple(back)}, {"name": "Noodle Swing", "desc": "Swing on a pool noodle from hook to hook. Let go at the right moment to fly far.", "icon": "swing", "key": "vida_swing_best", "unit": " metres", "go": lambda: window.GameKit.swing(back)}, {"name": "Poolfight", "desc": "Gear up in the plaza shop with a pool noodle and 12 unique water weapons (bubbles, jellyfish, mines, turrets and more), then fight wave after wave. Your gear is saved.", "icon": "fight", "key": "vida_fight_best", "unit": " waves", "go": lambda: window.GameKit.fight(back)}]
+def go_2():
+    return window.VidaVolley.open()
+def go_3():
+    return window.GameKit.shake(back)
+def go_4():
+    return window.GameKit.dodge(back)
+def go_5():
+    return window.GameKit.splash(back)
+def go_6():
+    return window.GameKit.swim(back)
+def go_7():
+    return window.GameKit.hop(back)
+def go_8():
+    return window.GameKit.cannon(back)
+def go_9():
+    return window.GameKit.balloon(back)
+def go_10():
+    return window.GameKit.duck(back)
+def go_11():
+    return window.GameKit.slide(back)
+def go_12():
+    return window.GameKit.beats(back)
+def go_13():
+    return window.GameKit.echo(back)
+def go_14():
+    return window.GameKit.tune(back)
+def go_15():
+    return window.GameKit.ripple(back)
+def go_16():
+    return window.GameKit.swing(back)
+def go_17():
+    return window.GameKit.fight(back)
+GAMES = [{"name": "Pool Volleyball", "desc": "Swim around a pool seen from above and keep the rally going with your pool buddy.", "icon": "ball", "key": "vida_volley_best", "unit": " points", "go": go_2}, {"name": "Poolshake Bar", "desc": "Pick the right ingredients, blend a Poolshake and serve it to the customer who ordered it.", "icon": "cup", "key": "vida_shake_best", "unit": " coins", "go": go_3}, {"name": "Poolside Dodgeball", "desc": "Dodge the throws, grab the loose balls and knock out the other team.", "icon": "dodge", "key": "vida_dodge_best", "unit": " knockouts", "go": go_4}, {"name": "Don't Get Splashed", "desc": "Cross a new playground every level, dodge the water and go down the slide to win.", "icon": "drop", "key": "vida_splash_best", "unit": " levels", "go": go_5}, {"name": "Lap Splash", "desc": "Tap left and right to swim, change lanes to dodge floaties, and beat your rivals to the wall.", "icon": "swim", "key": "vida_swim_best", "unit": " points", "go": go_6}, {"name": "Floatie Hopper", "desc": "Hop across the pool from floatie to floatie before you fall in the water.", "icon": "hop", "key": "vida_hop_best", "unit": " crossings", "go": go_7}, {"name": "Cannonball Contest", "desc": "Lock the angle and the power, jump off the board and splash into the target ring.", "icon": "cannon", "key": "vida_cannon_best", "unit": " points", "go": go_8}, {"name": "Balloon Catch", "desc": "Catch falling water balloons in your bucket and dodge the rocks.", "icon": "bucket", "key": "vida_balloon_best", "unit": " points", "go": go_9}, {"name": "Duck Pop", "desc": "Pop the ducks as they bob up out of the water, and leave the spiky urchins alone.", "icon": "duck", "key": "vida_duck_best", "unit": " points", "go": go_10}, {"name": "Slide Runner", "desc": "Race down a winding water slide, dodge the floaties and grab the rings.", "icon": "slide", "key": "vida_slide_best", "unit": " points", "go": go_11}, {"name": "Splash Beats", "desc": "A rhythm game: hit each drop on the line in time with the beat.", "icon": "beat", "key": "vida_beats_best", "unit": " points", "go": go_12}, {"name": "Echo Swimmers", "desc": "A time loop: every run you finish comes back as an echo that can hold a plate while you swim through the gate.", "icon": "echo", "key": "vida_echo_best", "unit": " levels", "go": go_13}, {"name": "Tween Tuner", "desc": "Copy a hidden motion by tuning an easing curve. The same curves Vida animates with.", "icon": "tune", "key": "vida_tune_best", "unit": " points", "go": go_14}, {"name": "Duck Ripples", "desc": "Send out waves to herd the ducklings into the safe ring. Waves push, so aim from the other side.", "icon": "ripple", "key": "vida_ripple_best", "unit": " levels", "go": go_15}, {"name": "Noodle Swing", "desc": "Swing on a pool noodle from hook to hook. Let go at the right moment to fly far.", "icon": "swing", "key": "vida_swing_best", "unit": " metres", "go": go_16}, {"name": "Poolfight", "desc": "Gear up in the plaza shop with a pool noodle and 12 unique water weapons (bubbles, jellyfish, mines, turrets and more), then fight wave after wave. Your gear is saved.", "icon": "fight", "key": "vida_fight_best", "unit": " waves", "go": go_17}]
 def onKey(e):
     if not root:
         return
@@ -37,10 +68,14 @@ def open():
         c = document.createElement("button")
         c.className = "gcard"
         c.innerHTML = "<span class=\"gpv\">" + window.Vida.icon(g.icon) + "</span><b>" + g.name + "</b><span class=\"gd\">" + g.desc + "</span><span class=\"gb\">" + ("Best: " + b + g.unit if b else "Not played yet") + "</span><kbd>" + HK[i].toUpperCase() + "</kbd>"
-        c.onclick = lambda: launch(i)
+        def onclick_2():
+            return launch(i)
+        c.onclick = onclick_2
         grid.appendChild(c)
     GAMES.forEach(each_g)
-    root.querySelector(".hubx").onclick = lambda: close()
+    def onclick_3():
+        return close()
+    root.querySelector(".hubx").onclick = onclick_3
     def on_pointerdown(e):
         if e.target == root:
             close()

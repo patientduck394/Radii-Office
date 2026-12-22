@@ -1009,7 +1009,7 @@
     bar.className = "nebar";
     bar.innerHTML = "<b>Node editor</b><em></em><i></i><button type=\"button\" data-a=\"cor\">Corner</button><button type=\"button\" data-a=\"smo\">Smooth</button><button type=\"button\" data-a=\"rest\" title=\"Resting point: the area around it will not stretch when you resize the shape\">Resting point</button><button type=\"button\" data-a=\"del\">Delete node</button><button type=\"button\" data-a=\"close\"><span>Close path</span></button><button type=\"button\" data-a=\"done\" class=\"pri\">Done</button>";
     $("work").appendChild(bar);
-    function fn_ev(ev) {
+    function onclick_2(ev) {
       let b, a;
       b = ev.target.closest("button");
       if ((!b) || b.disabled) {
@@ -1034,7 +1034,7 @@
         }
       }
     }
-    bar.onclick = fn_ev;
+    bar.onclick = onclick_2;
     if (cand && toPath(cand)) {
       P.commit();
       select(cand);
@@ -1188,8 +1188,8 @@
     }
   }
   document.addEventListener("dblclick", on_dblclick);
-  function fn_3() {
+  function is_on() {
     return active;
   }
-  window.PallyNode = {_arc: arcToCubics, start: start, stop: stop, isOn: fn_3, toPath: toPath};
+  window.PallyNode = {_arc: arcToCubics, start: start, stop: stop, isOn: is_on, toPath: toPath};
 })();

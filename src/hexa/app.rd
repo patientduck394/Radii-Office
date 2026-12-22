@@ -1,30 +1,33 @@
-# radix: js wrap
+# radix: js strict wrap
 # Hexa! A month calendar with an agenda, plus Kanban boards whose due cards show up on the
 # calendar. Plain JavaScript, no build step!
 # Everything lives in one state object as plain data, and becomes JSON only at the edges
 # (localStorage, .kh / .ics files and live collaboration)!
-use strict
 STORAGE_KEY = "hexa-calendar-v1"
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 # Gel Bubble Remix Pack: thirty rainbow shades, one per id, stable forever!
 SHADES = ["red", "coral", "orange", "amber", "gold", "yellow", "cream", "lime", "olive", "green", "emerald", "mint", "teal", "turquoise", "cyan", "sky", "blue", "navy", "indigo", "violet", "purple", "lavender", "fuchsia", "pink", "rose", "brown", "white", "fog", "slate", "black"]
-isShade = lambda s: SHADES.includes(s)
+def isShade(s):
+    return SHADES.includes(s)
 state = {"events": [], "boards": [], "activeBoard": None, "view": "calendar", "year": 2026, "month": 0, "selected": None, "editingEvent": None, "editingCard": None, "pendingColor": "", "pendingCardColor": "", "colorTarget": "event", "popupBuilt": False}
 # The ribbon and live collaboration hook in here instead of wrapping functions!
 renderHooks = []
 boardsHooks = []
 persistHooks = []
 viewHooks = []
-$ = lambda id: document.getElementById(id)
-isObj = lambda x: x is not null and typeof(x) == "object" and not Array.isArray(x)
-str = lambda x: "" if x == undefined or x is null else String(x)
+def $(id):
+    return document.getElementById(id)
+def isObj(x):
+    return x is not null and typeof(x) == "object" and not Array.isArray(x)
+def str(x):
+    return "" if x == undefined or x is null else String(x)
 def clickSound(frequency=600, duration=0.08):
     try:
-        const C = window.AudioContext or window.webkitAudioContext
-        const ctx = window.hexaAudioCtx or (window.hexaAudioCtx := new C())
-        const osc = ctx.createOscillator()
-        const gain = ctx.createGain()
-        const now = ctx.currentTime
+        C = window.AudioContext or window.webkitAudioContext
+        ctx = window.hexaAudioCtx or (window.hexaAudioCtx := new C())
+        osc = ctx.createOscillator()
+        gain = ctx.createGain()
+        now = ctx.currentTime
         if ctx.state == "suspended":
             ctx.resume()
         osc.type = "sine"
@@ -39,55 +42,70 @@ def clickSound(frequency=600, duration=0.08):
         # no sound, no problem
         pass
 # ---------- Dates ----------
-pad2 = lambda n: String(n).padStart(2, "0")
-dateStr = lambda y, m, d: y + "-" + pad2(m + 1) + "-" + pad2(d)
-jsDateStr = lambda d: dateStr(d.getFullYear(), d.getMonth(), d.getDate())
-todayStr = lambda: jsDateStr(new Date())
+def pad2(n):
+    return String(n).padStart(2, "0")
+def dateStr(y, m, d):
+    return y + "-" + pad2(m + 1) + "-" + pad2(d)
+def jsDateStr(d):
+    return dateStr(d.getFullYear(), d.getMonth(), d.getDate())
+def todayStr():
+    return jsDateStr(Date())
 def parseDate(s):
     m = regex(r"^(\d{4})-(\d{2})-(\d{2})$", "").exec(str(s))
     return {"y": parseInt(m[1], 10), "m": parseInt(m[2], 10) - 1, "d": parseInt(m[3], 10)} if m else None
-daysInMonth = lambda y, m: new Date(y, m + 1, 0).getDate()
+def daysInMonth(y, m):
+    return Date(y, m + 1, 0).getDate()
 # Sunday-start month grid: 6 rows x 7 days, dimmed outer days included!
 def monthGrid(y, m):
-    firstDow = new Date(y, m, 1).getDay()
+    firstDow = Date(y, m, 1).getDay()
     prevDays = daysInMonth(y, m - 1)
     cells = []
     cfor let i = firstDow - 1; i >= 0; i -= 1:
-        cells.push({"date": jsDateStr(new Date(y, m - 1, prevDays - i)), "inMonth": False})
+        cells.push({"date": jsDateStr(Date(y, m - 1, prevDays - i)), "inMonth": False})
     cfor let d = 1; d <= daysInMonth(y, m); d += 1:
         cells.push({"date": dateStr(y, m, d), "inMonth": True})
     total = Math.max(42, 7 * Math.ceil(cells.length / 7))
     cfor let n = 1, extra = total - cells.length; n <= extra; n += 1:
-        cells.push({"date": jsDateStr(new Date(y, m + 1, n)), "inMonth": False})
+        cells.push({"date": jsDateStr(Date(y, m + 1, n)), "inMonth": False})
     weeks = []
     cfor let i = 0; i + 7 <= cells.length; i += 7:
         weeks.push(cells.slice(i, i + 7))
     return weeks
-makeId = lambda: "hx_" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)
-esc = lambda s: str(s).replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;").replace(regex(r'"', "g"), "&quot;").replace(regex(r"'", "g"), "&#39;")
+def makeId():
+    return "hx_" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)
+def esc(s):
+    return str(s).replace(regex(r"&", "g"), "&amp;").replace(regex(r"<", "g"), "&lt;").replace(regex(r">", "g"), "&gt;").replace(regex(r'"', "g"), "&quot;").replace(regex(r"'", "g"), "&#39;")
 # The same stable shade for an id, so colors never change!
 def bubbleClass(id):
     h = 0
     for ch in str(id):
         h = (h * 31 + ch.charCodeAt(0)) % 4294967296
     return "mkt-bubble-" + SHADES[h % SHADES.length]
-eventBubble = lambda ev: "mkt-bubble-" + ev.color if isShade(ev.color) else bubbleClass(ev.id)
+def eventBubble(ev):
+    return "mkt-bubble-" + ev.color if isShade(ev.color) else bubbleClass(ev.id)
 cardBubble = eventBubble
 # ---------- Reading the state ----------
-events = lambda: state.events
-boards = lambda: state.boards
-cmp = lambda a, b: -1 if a < b else (1 if a > b else 0)
+def events():
+    return state.events
+def boards():
+    return state.boards
+def cmp(a, b):
+    return -1 if a < b else (1 if a > b else 0)
 def eventsOn(date):
-    return events().filter(lambda e: e.date == date).sort(lambda a, b: cmp(a.time or "99", b.time or "99"))
+    def keep_e(e):
+        return e.date == date
+    def compare_a(a, b):
+        return cmp(a.time or "99", b.time or "99")
+    return events().filter(keep_e).sort(compare_a)
 def cardsDueOn(date):
     out = []
     def each_b(b):
-        def each_col_2(col):
-            def each_card_4(card):
+        def each_col(col):
+            def each_card(card):
                 if card.due == date:
                     out.push({"board": b, "col": col, "card": card})
-            return col.cards.forEach(each_card_4)
-        return b.columns.forEach(each_col_2)
+            return col.cards.forEach(each_card)
+        return b.columns.forEach(each_col)
     boards().forEach(each_b)
     return out
 def findCard(boardId, cardId):
@@ -99,46 +117,68 @@ def findCard(boardId, cardId):
                 if card.id == cardId:
                     return {"board": b, "col": col, "card": card}
     return None
-overdue = lambda d: cmp(d, todayStr()) < 0
+def overdue(d):
+    return cmp(d, todayStr()) < 0
 def validCard(c):
     if not isObj(c) or typeof(c.title) != "string":
         return False
     due = "" if c.due == undefined or c.due is null or c.due == False else c.due
     return typeof(due) == "string" and (due == "" or not not parseDate(due))
 def validBoard(b):
-    return isObj(b) and typeof(b.name) == "string" and typeof(b.id) == "string" and Array.isArray(b.columns) and b.columns.length > 0 and b.columns.every(lambda col: isObj(col) and typeof(col.name) == "string" and Array.isArray(col.cards) and col.cards.every(lambda k: validCard(k) and typeof(k.id) == "string"))
-fixColor = lambda x: x if isShade(x.color) else Object.assign({}, x, {"color": ""})
-cleanEvents = lambda list: list.filter(lambda e: isObj(e) and typeof(e.title) == "string" and parseDate(e.date)).map(fixColor)
-cleanBoards = lambda list: list.filter(validBoard).map(lambda b: Object.assign({}, b, {"columns": b.columns.map(lambda c: Object.assign({}, c, {"cards": c.cards.map(fixColor)}))}))
-freshBoard = lambda name: {"id": makeId(), "name": name, "columns": [{"id": makeId(), "name": "To Do", "cards": []}, {"id": makeId(), "name": "Doing", "cards": []}, {"id": makeId(), "name": "Done", "cards": []}]}
+    def all_col(col):
+        def all_k(k):
+            return validCard(k) and typeof(k.id) == "string"
+        return isObj(col) and typeof(col.name) == "string" and Array.isArray(col.cards) and col.cards.every(all_k)
+    return isObj(b) and typeof(b.name) == "string" and typeof(b.id) == "string" and Array.isArray(b.columns) and b.columns.length > 0 and b.columns.every(all_col)
+def fixColor(x):
+    return x if isShade(x.color) else Object.assign({}, x, {"color": ""})
+def cleanEvents(list):
+    def keep_e_2(e):
+        return isObj(e) and typeof(e.title) == "string" and parseDate(e.date)
+    return list.filter(keep_e_2).map(fixColor)
+def cleanBoards(list):
+    def map_b(b):
+        def map_c(c):
+            return Object.assign({}, c, {"cards": c.cards.map(fixColor)})
+        return Object.assign({}, b, {"columns": b.columns.map(map_c)})
+    return list.filter(validBoard).map(map_b)
+def freshBoard(name):
+    return {"id": makeId(), "name": name, "columns": [{"id": makeId(), "name": "To Do", "cards": []}, {"id": makeId(), "name": "Doing", "cards": []}, {"id": makeId(), "name": "Done", "cards": []}]}
 def ensureBoards():
     bs = cleanBoards(state.boards or [])
     if bs.length:
         state.boards = bs
     else:
-        const b = freshBoard("Tasks")
+        b = freshBoard("Tasks")
         state.boards = [b]
         state.activeBoard = b.id
-    if not state.boards.some(lambda b: b.id == state.activeBoard):
+    def any_b(b):
+        return b.id == state.activeBoard
+    if not state.boards.some(any_b):
         state.activeBoard = state.boards[0].id
 def activeBoard():
     ensureBoards()
-    return state.boards.find(lambda b: b.id == state.activeBoard) or state.boards[0]
+    def find_b(b):
+        return b.id == state.activeBoard
+    return state.boards.find(find_b) or state.boards[0]
 # ---------- Saving ----------
-saveJson = lambda: {"events": events(), "boards": boards(), "activeBoardId": state.activeBoard}
+def saveJson():
+    return {"events": events(), "boards": boards(), "activeBoardId": state.activeBoard}
 def persist():
     try:
         localStorage.setItem(STORAGE_KEY, JSON.stringify(saveJson()))
     except Exception as e:
         # storage full or blocked
         pass
-    persistHooks.forEach(lambda f: f())
+    def each_f(f):
+        return f()
+    persistHooks.forEach(each_f)
 def restore():
     try:
-        const raw = localStorage.getItem(STORAGE_KEY)
+        raw = localStorage.getItem(STORAGE_KEY)
         if not raw:
             return
-        const doc = JSON.parse(raw)
+        doc = JSON.parse(raw)
         if Array.isArray(doc.events):
             state.events = cleanEvents(doc.events)
         if Array.isArray(doc.boards):
@@ -173,7 +213,9 @@ def render():
     declare year, month, selected
     $("month-title-text").innerText = MONTHS[month] + " " + year
     $("event-count").innerText = events().length + " Events"
-    $("hexa-grid").innerHTML = monthGrid(year, month).map(lambda week: week.map(dayCell).join("")).join("")
+    def map_week(week):
+        return week.map(dayCell).join("")
+    $("hexa-grid").innerHTML = monthGrid(year, month).map(map_week).join("")
     evs = eventsOn(selected)
     due = cardsDueOn(selected)
     $("agenda-date").innerText = "Agenda — " + selected
@@ -184,7 +226,9 @@ def render():
                 + '<button onclick="askDeleteEvent(\'' + ev.id + '\')" title="Delete!">🗑️</button></div>').join('')
             + due.map(({ board, col, card }) => '<div class="agenda-item"><span>📌 ' + esc(card.title) + ' <small>(' + esc(board.name) + ' / ' + esc(col.name) + ')</small></span>'
                 + '<button onclick="editCard(\'' + board.id + '\', \'' + col.id + '\', \'' + card.id + '\')" title="Edit!">✏️</button></div>').join('');""")
-    renderHooks.forEach(lambda f: f())
+    def each_f_2(f):
+        return f()
+    renderHooks.forEach(each_f_2)
 # ---------- Events ----------
 def addEvent(ev):
     rec = Object.assign({"id": makeId(), "title": "", "date": todayStr(), "time": "", "desc": ""}, ev)
@@ -195,16 +239,22 @@ def addEvent(ev):
     render()
     return rec
 def updateEvent(id, patch):
-    cur = events().find(lambda e: e.id == id)
+    def find_e(e):
+        return e.id == id
+    cur = events().find(find_e)
     next = Object.assign({}, cur, patch) if cur else None
     if not next or not parseDate(next.date):
         return None
-    state.events = events().map(lambda e: next if e.id == id else e)
+    def map_e(e):
+        return next if e.id == id else e
+    state.events = events().map(map_e)
     persist()
     render()
     return True
 def deleteEvent(id):
-    state.events = events().filter(lambda e: e.id != id)
+    def keep_e_3(e):
+        return e.id != id
+    state.events = events().filter(keep_e_3)
     persist()
     render()
 def clearCalendar():
@@ -231,13 +281,16 @@ def wireColorPopup():
         sw.className = "event-chip mkt-bubble-" + shade
         sw.textContent = shade[0].toUpperCase()
         sw.title = shade
-        sw.onclick = lambda: pickEventColor(shade)
+        def onclick_2():
+            return pickEventColor(shade)
+        sw.onclick = onclick_2
         popup.appendChild(sw)
     SHADES.forEach(each_shade)
     # BOTH pickers share this one popup: a click on EITHER button keeps it open!
     def on_click(e):
         pop = $("event-color-popup")
-        inside = lambda id: $(id) and $(id).contains(e.target)
+        def inside(id):
+            return $(id) and $(id).contains(e.target)
         if pop and pop.style.display != "none" and not pop.contains(e.target) and not inside("event-color-btn") and not inside("card-color-btn"):
             pop.style.display = "none"
     document.addEventListener("click", on_click)
@@ -247,7 +300,7 @@ def toggleColorPopup(which):
     wireColorPopup()
     popup = $("event-color-popup")
     if popup:
-        const d = popup.style.display
+        d = popup.style.display
         popup.style.display = "flex" if d == "none" or d == "" else "none"
 def pickEventColor(shade):
     clickSound(600, 0.06)
@@ -259,12 +312,15 @@ def pickEventColor(shade):
     paintColorButton()
     $("event-color-popup").style.display = "none"
 # ---------- .ics ----------
-escapeIcs = lambda s: str(s).split("\\").join("\\\\").split(";").join("\\;").split(",").join("\\,").split("\n").join("\\n")
-unescapeIcs = lambda s: str(s).split("\\n").join("\n").split("\\,").join(",").split("\\;").join(";").split("\\\\").join("\\")
-icsStamp = lambda d: d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + "T" + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + "Z"
+def escapeIcs(s):
+    return str(s).split("\\").join("\\\\").split(";").join("\\;").split(",").join("\\,").split("\n").join("\\n")
+def unescapeIcs(s):
+    return str(s).split("\\n").join("\n").split("\\,").join(",").split("\\;").join(";").split("\\\\").join("\\")
+def icsStamp(d):
+    return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + "T" + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + "Z"
 def eventToIcs(ev):
     flat = ev.date.split("-").join("")
-    lines = ["BEGIN:VEVENT", "UID:" + ev.id + "@hexa", "DTSTAMP:" + icsStamp(new Date()), "DTSTART:" + flat + "T" + ev.time.split(":").join("") + "00" if regex(r"^\d{2}:\d{2}$", "").test(str(ev.time)) else "DTSTART;VALUE=DATE:" + flat, "SUMMARY:" + escapeIcs(ev.title)]
+    lines = ["BEGIN:VEVENT", "UID:" + ev.id + "@hexa", "DTSTAMP:" + icsStamp(Date()), "DTSTART:" + flat + "T" + ev.time.split(":").join("") + "00" if regex(r"^\d{2}:\d{2}$", "").test(str(ev.time)) else "DTSTART;VALUE=DATE:" + flat, "SUMMARY:" + escapeIcs(ev.title)]
     if ev.desc:
         lines.push("DESCRIPTION:" + escapeIcs(ev.desc))
     if isShade(ev.color):
@@ -276,9 +332,13 @@ def icsContent(list):
 # Basic VEVENT import: UID/SUMMARY/DESCRIPTION/DTSTART (DATE or floating DATETIME)!
 def parseIcs(text):
     unfolded = str(text).replace(regex(r"\r\n[ \t]", "g"), "").replace(regex(r"\n[ \t]", "g"), "")
-    seen = new Set(events().map(lambda e: e.id))
+    def map_e_2(e):
+        return e.id
+    seen = Set(events().map(map_e_2))
     out = []
     cur = None
+    def map_l(l):
+        return l.trim()
     def each_line(line):
         let m
         if line == "BEGIN:VEVENT":
@@ -305,7 +365,7 @@ def parseIcs(text):
                 cur.date = m[1].substring(0, 4) + "-" + m[1].substring(4, 6) + "-" + m[1].substring(6, 8)
                 if m[2]:
                     cur.time = m[2].substring(0, 2) + ":" + m[2].substring(2, 4)
-    unfolded.split(regex(r"\r?\n", "")).map(lambda l: l.trim()).forEach(each_line)
+    unfolded.split(regex(r"\r?\n", "")).map(map_l).forEach(each_line)
     return out
 # ---------- Moving around the calendar ----------
 def shiftMonth(dir):
@@ -322,7 +382,7 @@ def shiftMonth(dir):
     render()
 def goToday():
     clickSound(650, 0.08)
-    const t = new Date()
+    const t = Date()
     state.year = t.getFullYear()
     state.month = t.getMonth()
     state.selected = todayStr()
@@ -337,7 +397,7 @@ def pickDay(date):
     render()
 # ---------- The event window ----------
 def openEventModal(ev):
-    ev = ev if isObj(ev) and not ev instanceof Event else None
+    ev = ev if isObj(ev) and not isinstance(ev, Event) else None
     state.editingEvent = ev.id if ev else None
     state.pendingColor = ev.color if ev and isShade(ev.color) else ""
     state.colorTarget = "event"
@@ -367,7 +427,9 @@ def saveEvent():
     closeEventModal()
     render()
 def editEvent(id):
-    rec = events().find(lambda e: e.id == id)
+    def find_e_2(e):
+        return e.id == id
+    rec = events().find(find_e_2)
     if rec:
         openEventModal(rec)
 def askDeleteEvent(id):
@@ -390,17 +452,23 @@ def setViewMode(mode):
         renderBoards()
     else:
         render()
-    viewHooks.forEach(lambda f: f())
+    def each_f_3(f):
+        return f()
+    viewHooks.forEach(each_f_3)
 def redraw():
     if state.view == "boards":
         renderBoards()
     else:
         render()
 def updateBoard(boardId, f):
-    state.boards = boards().map(lambda b: f(b) if b.id == boardId else b)
+    def map_b_2(b):
+        return f(b) if b.id == boardId else b
+    state.boards = boards().map(map_b_2)
 # f gets each column and returns it changed
 def updateCards(boardId, f):
-    updateBoard(boardId, lambda b: Object.assign({}, b, {"columns": b.columns.map(f)}))
+    def update_board_fn_b(b):
+        return Object.assign({}, b, {"columns": b.columns.map(f)})
+    updateBoard(boardId, update_board_fn_b)
 def addBoard(name):
     clean = str(name).trim()
     if not clean:
@@ -415,7 +483,9 @@ def addBoard(name):
 def deleteBoard(id):
     if boards().length <= 1:
         return None
-    bs = boards().filter(lambda b: b.id != id)
+    def keep_b(b):
+        return b.id != id
+    bs = boards().filter(keep_b)
     state.boards = bs
     if state.activeBoard == id:
         state.activeBoard = bs[0].id if bs[0] else None
@@ -424,26 +494,40 @@ def deleteBoard(id):
     return True
 def switchBoard(id):
     clickSound(550, 0.06)
-    if boards().some(lambda b: b.id == id):
+    def any_b_2(b):
+        return b.id == id
+    if boards().some(any_b_2):
         state.activeBoard = id
     renderBoards()
 def addColumn(boardId, name):
     clean = str(name).trim()
-    if not clean or not boards().some(lambda b: b.id == boardId):
+    def any_b_3(b):
+        return b.id == boardId
+    if not clean or not boards().some(any_b_3):
         return None
     clickSound(650, 0.08)
     col = {"id": makeId(), "name": clean.substring(0, 40), "cards": []}
-    updateBoard(boardId, lambda b: Object.assign({}, b, {"columns": b.columns.concat([col])}))
+    def update_board_fn_b_2(b):
+        return Object.assign({}, b, {"columns": b.columns.concat([col])})
+    updateBoard(boardId, update_board_fn_b_2)
     persist()
     renderBoards()
     return col
 def deleteColumn(boardId, colId):
-    b = boards().find(lambda x: x.id == boardId)
-    if not b or b.columns.length <= 1 or not b.columns.some(lambda c: c.id == colId):
+    def find_x(x):
+        return x.id == boardId
+    b = boards().find(find_x)
+    def any_c(c):
+        return c.id == colId
+    if not b or b.columns.length <= 1 or not b.columns.some(any_c):
         return None
     def update_board_fn_bd(bd):
-        gone = bd.columns.find(lambda c: c.id == colId)
-        cols = bd.columns.filter(lambda c: c.id != colId)
+        def find_c(c):
+            return c.id == colId
+        gone = bd.columns.find(find_c)
+        def keep_c(c):
+            return c.id != colId
+        cols = bd.columns.filter(keep_c)
         # its cards move to the first column
         cols[0] = Object.assign({}, cols[0], {"cards": cols[0].cards.concat(gone.cards)})
         return Object.assign({}, bd, {"columns": cols})
@@ -454,24 +538,31 @@ def deleteColumn(boardId, colId):
 def addCard(boardId, colId, fields):
     title = str(fields.title).trim()
     due = fields.due or ""
-    b = boards().find(lambda x: x.id == boardId)
-    if not b or not b.columns.some(lambda c: c.id == colId) or not title or not (due == "" or parseDate(due)):
+    def find_x_2(x):
+        return x.id == boardId
+    b = boards().find(find_x_2)
+    def any_c_2(c):
+        return c.id == colId
+    if not b or not b.columns.some(any_c_2) or not title or not (due == "" or parseDate(due)):
         return None
     card = {"id": makeId(), "title": title.substring(0, 120), "due": due, "desc": str(fields.desc).substring(0, 2000), "color": fields.color if isShade(fields.color) else ""}
-    updateCards(boardId, lambda c: Object.assign({}, c, {"cards": c.cards.concat([card])}) if c.id == colId else c)
+    def update_cards_fn_c(c):
+        return Object.assign({}, c, {"cards": c.cards.concat([card])}) if c.id == colId else c
+    updateCards(boardId, update_cards_fn_c)
     persist()
     redraw()
     return card
 def updateCard(boardId, cardId, fields):
     if not findCard(boardId, cardId):
         return None
-    has = lambda v: v != undefined and v is not null
+    def has(v):
+        return v != undefined and v is not null
     title = String(fields.title).trim() if has(fields.title) else None
     due = fields.due
     if title == "" or not (not has(due) or due == "" or parseDate(due)):
         return None
     def update_cards_fn_col(col):
-        def map_k_2(k):
+        def map_k(k):
             if k.id != cardId:
                 return k
             n = Object.assign({}, k)
@@ -484,7 +575,7 @@ def updateCard(boardId, cardId, fields):
             if has(fields.color):
                 n.color = fields.color if isShade(fields.color) else ""
             return n
-        return Object.assign({}, col, {"cards": col.cards.map(map_k_2)})
+        return Object.assign({}, col, {"cards": col.cards.map(map_k)})
     updateCards(boardId, update_cards_fn_col)
     persist()
     redraw()
@@ -492,22 +583,30 @@ def updateCard(boardId, cardId, fields):
 def deleteCard(boardId, cardId):
     if not findCard(boardId, cardId):
         return None
-    updateCards(boardId, lambda col: Object.assign({}, col, {"cards": col.cards.filter(lambda k: k.id != cardId)}))
+    def update_cards_fn_col_2(col):
+        def keep_k(k):
+            return k.id != cardId
+        return Object.assign({}, col, {"cards": col.cards.filter(keep_k)})
+    updateCards(boardId, update_cards_fn_col_2)
     persist()
     redraw()
     return True
 def moveCard(boardId, cardId, toColId):
     found = findCard(boardId, cardId)
-    if not found or not found.board.columns.some(lambda c: c.id == toColId):
+    def any_c_3(c):
+        return c.id == toColId
+    if not found or not found.board.columns.some(any_c_3):
         return None
     if found.col.id != toColId:
-        def update_cards_fn_c(c):
+        def update_cards_fn_c_2(c):
             if c.id == found.col.id:
-                return Object.assign({}, c, {"cards": c.cards.filter(lambda k: k.id != cardId)})
+                def keep_k_2(k):
+                    return k.id != cardId
+                return Object.assign({}, c, {"cards": c.cards.filter(keep_k_2)})
             if c.id == toColId:
                 return Object.assign({}, c, {"cards": c.cards.concat([found.card])})
             return c
-        updateCards(boardId, update_cards_fn_c)
+        updateCards(boardId, update_cards_fn_c_2)
         persist()
         if state.view == "boards":
             renderBoards()
@@ -523,51 +622,65 @@ def renderBoards():
     ensureBoards()
     board = activeBoard()
     wrap = $("board-columns")
-    $("board-select").innerHTML = boards().map(lambda b: "<option value=\"" + b.id + "\"" + (" selected" if b.id == board.id else "") + ">" + esc(b.name) + "</option>").join("")
-    $("board-count").innerText = board.columns.reduce(lambda n, c: n + c.cards.length, 0) + " Cards"
+    def map_b_3(b):
+        return "<option value=\"" + b.id + "\"" + (" selected" if b.id == board.id else "") + ">" + esc(b.name) + "</option>"
+    $("board-select").innerHTML = boards().map(map_b_3).join("")
+    def reduce_n(n, c):
+        return n + c.cards.length
+    $("board-count").innerText = board.columns.reduce(reduce_n, 0) + " Cards"
     wrap.innerHTML = ""
-    def each_col_3(col):
+    def each_col_2(col):
         colDiv = el("div", "board-column")
         head = el("div", "column-head", col.name + " (" + col.cards.length + ")")
         delCol = el("button", None, "✕")
         add = el("button", "kanban-add", "＋ Add card")
-        colDiv.ondragover = lambda e: e.preventDefault()
-        def fn_e(e):
+        def ondragover_2(e):
+            return e.preventDefault()
+        colDiv.ondragover = ondragover_2
+        def ondrop_2(e):
             e.preventDefault()
             try:
-                const payload = JSON.parse(e.dataTransfer.getData("text/plain"))
+                payload = JSON.parse(e.dataTransfer.getData("text/plain"))
                 if payload and payload.cardId:
                     clickSound(600, 0.06)
                     moveCard(board.id, payload.cardId, col.id)
             except Exception as err:
                 # not a card
                 pass
-        colDiv.ondrop = fn_e
+        colDiv.ondrop = ondrop_2
         delCol.title = "Delete column!"
-        def fn():
+        def onclick_3():
             clickSound(400, 0.08)
             deleteColumn(board.id, col.id)
-        delCol.onclick = fn
+        delCol.onclick = onclick_3
         head.appendChild(delCol)
         colDiv.appendChild(head)
-        def each_card_5(card):
+        def each_card_2(card):
             late = not not card.due and overdue(card.due)
             c = el("div", "kanban-card" + (" overdue" if late else ""))
             title = el("div", None, card.title)
             c.draggable = True
-            c.ondragstart = lambda e: e.dataTransfer.setData("text/plain", JSON.stringify({"boardId": board.id, "cardId": card.id}))
+            def ondragstart_2(e):
+                return e.dataTransfer.setData("text/plain", JSON.stringify({"boardId": board.id, "cardId": card.id}))
+            c.ondragstart = ondragstart_2
             title.style.fontWeight = "800"
             c.appendChild(title)
             if card.due:
                 c.appendChild(el("div", "kanban-due" + (" late" if late else ""), "📅 " + card.due))
-            c.onclick = lambda: openCardModal(board.id, col.id, card)
+            def onclick_4():
+                return openCardModal(board.id, col.id, card)
+            c.onclick = onclick_4
             colDiv.appendChild(c)
-        col.cards.forEach(each_card_5)
-        add.onclick = lambda: openCardModal(board.id, col.id, None)
+        col.cards.forEach(each_card_2)
+        def onclick_5():
+            return openCardModal(board.id, col.id, None)
+        add.onclick = onclick_5
         colDiv.appendChild(add)
         wrap.appendChild(colDiv)
-    board.columns.forEach(each_col_3)
-    boardsHooks.forEach(lambda f: f())
+    board.columns.forEach(each_col_2)
+    def each_f_4(f):
+        return f()
+    boardsHooks.forEach(each_f_4)
 def askAddBoard():
     n = prompt("Board name:")
     if n and n.trim():
@@ -632,11 +745,13 @@ def download(blob, filename):
     a.click()
 def exportICS():
     clickSound(750, 0.12)
-    download(new Blob([icsContent(events())], {"type": "text/calendar"}), "hexa-calendar.ics")
+    download(Blob([icsContent(events())], {"type": "text/calendar"}), "hexa-calendar.ics")
 # Hexa snapshot format (.KH): EVERYTHING in one file, boards included!
-kh = lambda: {"app": "Hexa", "version": "1.0", "exportedAt": new Date().toISOString(), "events": events(), "boards": boards(), "activeBoardId": state.activeBoard}
+def kh():
+    return {"app": "Hexa", "version": "1.0", "exportedAt": Date().toISOString(), "events": events(), "boards": boards(), "activeBoardId": state.activeBoard}
 def applyKh(doc):
-    has = lambda v: v != undefined and v is not null
+    def has(v):
+        return v != undefined and v is not null
     if not isObj(doc) or not (doc.app == undefined or doc.app is null or doc.app == "Hexa") or not (not has(doc.events) or Array.isArray(doc.events)) or not (not has(doc.boards) or Array.isArray(doc.boards)):
         return None
     if has(doc.events):
@@ -649,23 +764,27 @@ def applyKh(doc):
     return has(doc.events) or has(doc.boards)
 def exportKH():
     clickSound(750, 0.12)
-    download(new Blob([JSON.stringify(kh(), None, 2)], {"type": "application/json"}), "hexa-calendar.kh")
+    download(Blob([JSON.stringify(kh(), None, 2)], {"type": "application/json"}), "hexa-calendar.kh")
 # The file "Keep a file on this computer" writes and reads: a .kh calendar, the same as Export
-def fn_text(text):
+def make_2():
+    return JSON.stringify(kh(), None, 2)
+def load_2(text):
     if not applyKh(JSON.parse(text)):
-        raise new Error("Invalid .kh file")
+        raise Error("Invalid .kh file")
     persist()
     render()
     if state.view == "boards":
         renderBoards()
-window.radiiFileFormat = {"ext": ".kh", "mime": "application/json", "make": lambda: JSON.stringify(kh(), None, 2), "load": fn_text}
+window.radiiFileFormat = {"ext": ".kh", "mime": "application/json", "make": make_2, "load": load_2}
 def readFile(evt, onText):
     clickSound(850, 0.15)
     file = evt.target.files[0]
     if not file:
         return
-    reader = new FileReader()
-    reader.onload = lambda e: onText(e.target.result)
+    reader = FileReader()
+    def onload_2(e):
+        return onText(e.target.result)
+    reader.onload = onload_2
     reader.readAsText(file)
 def importKH(evt):
     def read_file_fn_text(text):
@@ -684,7 +803,7 @@ def importKH(evt):
 def importICS(evt):
     def read_file_fn_text_2(text):
         try:
-            const incoming = parseIcs(text)
+            incoming = parseIcs(text)
             state.events = events().concat(incoming)
             persist()
             render()
@@ -696,7 +815,7 @@ def importICS(evt):
 window.Hexa = {"state": state, "renderHooks": renderHooks, "boardsHooks": boardsHooks, "persistHooks": persistHooks, "viewHooks": viewHooks, "STORAGE_KEY": STORAGE_KEY, "MONTHS": MONTHS, "$": $, "events": events, "boards": boards, "activeBoard": activeBoard, "ensureBoards": ensureBoards, "parseDate": parseDate, "saveJson": saveJson, "persist": persist, "render": render, "renderBoards": renderBoards, "addBoard": addBoard, "deleteBoard": deleteBoard, "switchBoard": switchBoard, "addColumn": addColumn, "clearCalendar": clearCalendar, "setViewMode": setViewMode, "shiftMonth": shiftMonth, "goToday": goToday, "openEventModal": openEventModal, "editEvent": editEvent, "openCardModal": openCardModal, "exportICS": exportICS, "exportKH": exportKH}
 # ---------- The page's onclick handlers call these by name! ----------
 Object.assign(window, {"shiftMonth": shiftMonth, "goToday": goToday, "pickDay": pickDay, "openEventModal": openEventModal, "closeEventModal": closeEventModal, "saveEvent": saveEvent, "editEvent": editEvent, "askDeleteEvent": askDeleteEvent, "askClearCalendar": askClearCalendar, "exportICS": exportICS, "importICS": importICS, "exportKH": exportKH, "importKH": importKH, "setViewMode": setViewMode, "switchBoard": switchBoard, "askAddBoard": askAddBoard, "askDeleteBoard": askDeleteBoard, "askAddColumn": askAddColumn, "askDeleteColumn": askDeleteColumn, "openCardModal": openCardModal, "closeCardModal": closeCardModal, "saveCard": saveCard, "editCard": editCard, "askDeleteCard": askDeleteCard, "toggleColorPopup": toggleColorPopup})
-t = new Date()
+t = Date()
 state.year = t.getFullYear()
 state.month = t.getMonth()
 state.selected = todayStr()

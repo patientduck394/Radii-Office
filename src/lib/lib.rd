@@ -17,22 +17,26 @@ def fn_root_o5if(root):
         Array.prototype.slice.call(arguments, 2).forEach(add); return el;
     };""")
     P = {"back": "<path d=\"M15 5l-7 7 7 7\"/>", "book": "<path d=\"M18 18c0 2.4.352 4-1.598 4H5.75c-.413 0-.75-.373-.75-.833V5.556C5 3 5.7 2 8.2 2h9.2c1.236 0 1.6.486 1.6 1.778V16.3c0 1.106-.282 1.584-1 1.7H7.25C5.925 18 5 19.25 5 20.5\"/>", "star": "<path d=\"M8.765 7.836a1.22 1.22 0 0 1-1.136.826c-1.59.042-3.175.2-4.741.473-.86.15-1.184 1.132-.573 1.73a34.5 34.5 0 0 0 3.79 3.216c.407.299.575.811.42 1.28a30 30 0 0 0-1.267 5.48c-.112.839.786 1.431 1.566 1.031a32 32 0 0 0 4.422-2.749c.438-.32 1.07-.32 1.507 0a31.7 31.7 0 0 0 4.422 2.749c.78.4 1.678-.192 1.567-1.032a30.3 30.3 0 0 0-1.267-5.478 1.14 1.14 0 0 1 .42-1.281 35 35 0 0 0 3.79-3.216c.61-.598.288-1.58-.573-1.73a32 32 0 0 0-4.741-.473 1.25 1.25 0 0 1-1.137-.826A30 30 0 0 0 12.95 2.54c-.4-.712-1.49-.73-1.898 0a30.3 30.3 0 0 0-2.286 5.295\"/>", "trash": "<path d=\"M4 6h16M8.923 6c0-5.313 6.154-5.313 6.154 0M13.6 10.367a26.8 26.8 0 0 1 0 6.537m-3.2-6.536a26.8 26.8 0 0 0 0 6.536M5.6 8.706s-.252 6.219.445 9.227C6.73 20.89 7.8 22 10.741 22h2.518c2.941 0 4.012-1.11 4.697-4.067.697-3.008.444-9.227.444-9.227\"/>", "send": "<path d=\"M22 2L11 13\"/><path d=\"M22 2l-7 20-4-9-9-4z\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h8\"/>", "sparkles": "<path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/>", "lightbulb": "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z\"/>", "x": "<path d=\"M6 6l12 12M18 6L6 18\"/>", "check": "<path d=\"M5 12l5 5 9-11\"/>"}
-    def fn_name(name, cls):
+    def ico_2(name, cls):
         s = document.createElementNS("http://www.w3.org/2000/svg", "svg")
         s.setAttribute("viewBox", "0 0 24 24")
         s.setAttribute("class", "ic" + (" " + cls if cls else ""))
         s.innerHTML = P[name] or "<circle cx=\"12\" cy=\"12\" r=\"2\"/>"
         return s
-    UI.ico = fn_name
+    UI.ico = ico_2
     tt = 0
-    def fn_text(text):
-        document.querySelectorAll(".libuptoast").forEach(lambda x: x.remove())
+    def toast_2(text):
+        def each_x(x):
+            return x.remove()
+        document.querySelectorAll(".libuptoast").forEach(each_x)
         t = UI.h("div", {"class": "libuptoast", "text": text})
         document.body.append(t)
         clearTimeout(tt)
-        tt = setTimeout(lambda: t.remove(), 2200)
-    UI.toast = fn_text
-    def fn_el(el, text):
+        def later_2():
+            return t.remove()
+        tt = setTimeout(later_2, 2200)
+    UI.toast = toast_2
+    def kd_2(el, text):
         try:
             el.innerHTML = root.Keydown.render(String(text or ""))
             if root.KeydownNext and root.KeydownNext.apply:
@@ -45,12 +49,14 @@ def fn_root_o5if(root):
             el.textContent = text
             el.style.whiteSpace = "pre-wrap"
         return el
-    UI.kd = fn_el
-    def fn_title(title, body):
+    UI.kd = kd_2
+    def modal_2(title, body):
         box = UI.h("div", {"class": "libquick in", "style": "position:fixed;right:20px;bottom:20px;"}, body)
         document.body.append(box)
-        return {"close": lambda: box.remove(), "box": box}
-    UI.modal = fn_title
+        def close_2():
+            return box.remove()
+        return {"close": close_2, "box": box}
+    UI.modal = modal_2
     # Keydown draws Lib's answers: load it once when Lib is first opened (it is cached by the browser)
     # the panel is dark, so it gets Dark Keydown too (lib-dark.css, every rule scoped to .libquick, loaded once)
     def ensureDark():
@@ -61,16 +67,18 @@ def fn_root_o5if(root):
         l.rel = "stylesheet"
         l.href = (root.__LIBBASE or "https://radii-office.com/lib/") + "lib-dark.css?v=20261219p"
         document.head.appendChild(l)
-    def fn_go(go):
+    def lib_ensure_keydown(go):
         ensureDark()
         if root.Keydown and root.Keydown.render:
             return go()
         s = document.createElement("script")
         s.src = ("/" if regex(r"^(www\.)?radii-office\.com$|^radii-office\.pages\.dev$", "").test(location.hostname) else "https://radii-office.com/") + "Keydown.js"
         s.onload = go
-        s.onerror = lambda: UI.toast("Lib could not load Keydown!")
+        def onerror_2():
+            return UI.toast("Lib could not load Keydown!")
+        s.onerror = onerror_2
         document.head.append(s)
-    UI.libEnsureKeydown = fn_go
+    UI.libEnsureKeydown = lib_ensure_keydown
     st = document.createElement("style")
     st.id = "lib-standalone-css"
     st.textContent = "\n.libquick, .libchat { --panel: #10181c; --line: #25343b; --text: #e4f0f4; --muted: #8aa1ab; --accent: #22d3ee; --hover: rgba(255,255,255,.06); font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text); box-sizing: border-box; text-align: left; }\n.libquick *, .libquick *::before, .libquick *::after { box-sizing: border-box; }\n.libquick .ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }\n.libquick .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text); border-radius: 999px; padding: 8px 15px; font: inherit; font-weight: 600; cursor: pointer; } .libquick .btn:hover { background: rgba(255,255,255,.1); } .libquick .btn.sm { padding: 4px 11px; font-size: 13px; }\n.libquick .inp { width: 100%; padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: #0b1215; color: var(--text); font: inherit; } .libquick .inp:focus { outline: 2px solid rgba(34,211,238,.55); border-color: #22d3ee; }\n.libquick .ibtn { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; } .libquick .ibtn:hover { background: rgba(255,255,255,.1); }\n.libquick .grow { flex: 1; } .libquick .muted { color: var(--muted); } .libquick .gbar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; } .libquick .gbar i { display: block; height: 100%; width: 0; border-radius: 999px; background: #22d3ee; transition: width .15s; }\n.libquick p { margin: 0 0 8px; } .libquick ul { padding-left: 20px; margin: 0 0 8px; } .libquick h1, .libquick h2, .libquick h3 { margin: 8px 0; }\n@keyframes cpcPop { from { opacity: 0; transform: scale(.2) rotate(-40deg); } to { opacity: 1; transform: none; } }\ndiv.libquick { z-index: 2147483640; }\n.libuptoast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 2147483001; background: #04222a; color: #e6fbff; border: 1px solid #22d3ee; border-radius: 999px; padding: 8px 16px; font: 600 13px system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.45); }\n\n/* Ask Lib */\n.libbtn { border-color: #22d3ee; } .libmini, .libnav { display: block; height: auto; } .nav .libnav { width: 20px; margin: 0 2px; }\n.libchat { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 10px; height: min(560px, 70vh); } .libscreen .libchat { height: calc(100vh - 220px); min-height: 420px; max-width: 820px; }\n.liblog { overflow: auto; display: grid; gap: 14px; align-content: start; padding: 4px 4px 12px; } .libb { display: flex; gap: 10px; align-items: flex-start; max-width: 100%; } .libb.me { justify-content: flex-end; }\n.libav { flex: none; margin-top: 2px; display: grid; place-items: center; width: 50px; height: 40px; border-radius: 50%; background: #04222a; border: 1px solid #22d3ee; } .libav img { width: 31px; height: auto; display: block; }\n.libmsg { padding: 11px 15px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); max-width: min(620px, 100%); line-height: 1.55; } .libb.me .libmsg { background: color-mix(in srgb, #22d3ee 16%, transparent); border-color: color-mix(in srgb, #22d3ee 45%, transparent); border-bottom-right-radius: 6px; } .libb.lib .libmsg { border-top-left-radius: 6px; }\n.libb.lib { animation: libIn .3s cubic-bezier(.2, .9, .3, 1.2); } @keyframes libIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }\n.libcol { display: grid; gap: 8px; min-width: 0; } .libmsg p { margin: 0 0 8px; } .libmsg > :last-child { margin-bottom: 0; } .libmsg code { background: color-mix(in srgb, #22d3ee 14%, transparent); border-radius: 6px; padding: 1px 6px; } .libmsg pre { overflow: auto; } .libact { display: flex; gap: 6px; flex-wrap: wrap; }\n.libdots { display: flex; gap: 5px; padding: 14px 16px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); } .libdots i { width: 8px; height: 8px; border-radius: 50%; background: #22d3ee; animation: libDot 1s infinite ease-in-out; } .libdots i:nth-child(2) { animation-delay: .15s; } .libdots i:nth-child(3) { animation-delay: .3s; } @keyframes libDot { 0%, 80%, 100% { transform: scale(.5); opacity: .4; } 40% { transform: scale(1); opacity: 1; } }\n.libsug { display: flex; flex-wrap: wrap; gap: 6px; } .libchip { border: 1px solid color-mix(in srgb, #22d3ee 55%, transparent); background: color-mix(in srgb, #22d3ee 8%, transparent); color: var(--text); border-radius: 999px; padding: 6px 13px; font-size: 13px; } .libchip:hover { background: color-mix(in srgb, #22d3ee 20%, transparent); }\n.libin { display: flex; gap: 8px; } .libin .inp { flex: 1; } .libstudy { display: grid; gap: 8px; padding: 12px 16px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); min-width: 260px; } .libstudy .gbar i { background: #22d3ee; }\n.libmodal .mbd { padding-top: 6px; }\n@media (prefers-reduced-motion: reduce) { .libb.lib, .libdots i { animation: none; } }\n/* Lib in cyan: the chat tint and accent, the Ctrl J panel and the /guide browser */\n.libchat.cy .libgo { background: #22d3ee; border-color: #22d3ee; color: #04222a; } .libchat.cy .libgo:hover { filter: brightness(1.08); } .libchat.cy .inp:focus { outline-color: color-mix(in srgb, #22d3ee 60%, transparent); border-color: #22d3ee; }\n.libchat.cy .liblog { background: rgba(34, 211, 238, .05); border-radius: 18px; }\n.libquick { position: fixed; right: 20px; bottom: 20px; width: min(460px, calc(100vw - 24px)); height: min(640px, calc(100vh - 40px)); z-index: 130; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 12px 14px 14px; border-radius: 28px; border: 1px solid rgba(34, 211, 238, .55); background: color-mix(in srgb, #22d3ee 7%, var(--panel)); box-shadow: 0 22px 60px rgba(0, 0, 0, .55); opacity: 0; transform: translateY(16px) scale(.97); transition: opacity .16s, transform .22s cubic-bezier(.2, .9, .3, 1.2); } .libquick.in { opacity: 1; transform: none; }\n.libqh { display: flex; align-items: center; gap: 8px; padding: 0 2px 8px; border-bottom: 1px solid rgba(34, 211, 238, .28); } .libqh b { color: #22d3ee; } .libqh small { color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 0 7px; } .libquick .libchat { height: 100%; min-height: 0; }\n.libguide { margin-top: 10px; display: grid; gap: 10px; } .libg-tabs { display: flex; flex-wrap: wrap; gap: 5px; } .libg-tab { border: 1px solid color-mix(in srgb, #22d3ee 40%, transparent); background: none; color: var(--text); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; display: inline-flex; gap: 6px; } .libg-tab small { color: var(--muted); } .libg-tab:hover { background: color-mix(in srgb, #22d3ee 12%, transparent); } .libg-tab.on { background: #22d3ee; border-color: #22d3ee; color: #04222a; } .libg-tab.on small { color: #04222a; opacity: .7; }\n.libg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 10px 6px; max-height: 300px; overflow: auto; padding: 4px 2px; } .libg-item { display: grid; justify-items: center; gap: 5px; background: none; border: 1px solid transparent; border-radius: 14px; padding: 8px 4px; color: var(--text); animation: cpcPop .35s cubic-bezier(.34, 1.7, .5, 1) both; animation-delay: calc(var(--i, 0) * 12ms); } .libg-item:hover { border-color: color-mix(in srgb, #22d3ee 55%, transparent); background: color-mix(in srgb, #22d3ee 9%, transparent); } .libg-s { min-height: 26px; display: grid; place-items: center; pointer-events: none; } .libg-s > div { margin: 0; } .libg-item small { font-size: 11px; color: var(--muted); max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.libg-more { display: flex; justify-content: center; }\n@media (prefers-reduced-motion: reduce) { .libquick, .libg-item { transition: none; animation: none; } }\n\n/* Lib's study bar: stripes that slide, like Vida's loading bar */\n.libstudy .gbar { height: 12px; background: rgba(34, 211, 238, .14); } .libstudy .gbar i { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .34) 0 8px, rgba(255, 255, 255, 0) 8px 16px), linear-gradient(180deg, #67e8f9, #22d3ee 60%, #0891b2); background-size: 22.6px 22.6px, 100% 100%; animation: libStripes .7s linear infinite; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); transition: width .18s ease-out; }\n@keyframes libStripes { to { background-position: 22.6px 0, 0 0; } }\n@media (prefers-reduced-motion: reduce) { .libstudy .gbar i { animation: none; } }\n\n/* Ask Lib in the sidebar is cyan (active, and on hover when you are somewhere else), and its page is all about Lib */\n:root:not([data-theme=\"light\"]) .nav.lib.on, :root:not([data-theme=\"light\"]) .nav.lib:not(.on):hover, :root:not([data-theme=\"light\"]) .nav.lib.on:hover { background: rgba(34, 211, 238, .14); color: #22d3ee; } :root:not([data-theme=\"light\"]) .nav.lib:hover { color: #22d3ee; } :root:not([data-theme=\"light\"]) .nav.lib.on .ic, :root:not([data-theme=\"light\"]) .nav.lib:hover .ic { color: #22d3ee; } .nav.lib.on::before, .nav.lib.on::after { background: #22d3ee !important; border-color: #22d3ee !important; } .nav.lib span { transition: color .15s; }\n:root[data-theme=\"light\"] .nav.lib.on, :root[data-theme=\"light\"] .nav.lib:hover { background: rgba(8, 145, 178, .12); color: #0e7490; }\n.libscreen { display: grid; place-items: center; height: 100%; max-width: none !important; padding: 24px; box-sizing: border-box; }\n.libcard { width: min(880px, 100%); height: min(880px, calc(100vh - 48px)); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 16px 20px 18px; border-radius: 32px; border: 1px solid rgba(34, 211, 238, .5); background: color-mix(in srgb, #22d3ee 7%, var(--panel)); box-shadow: 0 24px 70px rgba(0, 0, 0, .4); } .libcard .libchat { height: 100% !important; min-height: 0; max-width: none; }\n.libhero { gap: 14px; padding-bottom: 10px; } .libhero b { display: block; color: #22d3ee; font-size: 22px; line-height: 1.1; } .libhero small { color: var(--muted); border: 0; padding: 0; font-size: 14px; } .libav.big { width: 64px; height: 52px; } .libav.big img { width: 40px; }\n@media (max-width: 700px) { .libscreen { padding: 10px; } .libcard { border-radius: 22px; padding: 12px; } }\n\n/* Lib writes documents: the draft shows in a card inside the chat */\n.libdoc { border: 1px solid color-mix(in srgb, #22d3ee 45%, transparent); border-radius: 18px; background: color-mix(in srgb, #22d3ee 4%, var(--panel)); padding: 0 0 10px; max-width: min(660px, 100%); overflow: hidden; }\n.libdoc-h { display: flex; align-items: baseline; gap: 10px; padding: 10px 16px; border-bottom: 1px solid color-mix(in srgb, #22d3ee 30%, transparent); } .libdoc-h b { color: #22d3ee; } .libdoc-h small { color: var(--muted); }\n.libdoc-b { max-height: 380px; overflow: auto; padding: 4px 18px 8px; font-size: 14px; } .libdoc-b h1 { font-size: 1.35em; margin: .6em 0 .3em; } .libdoc-b h2 { font-size: 1.1em; margin: .9em 0 .3em; } .libdoc-b table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: .95em; } .libdoc-b th, .libdoc-b td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }\n.libdoc-act { padding: 8px 14px 0; } .libtype { border: 1px solid color-mix(in srgb, #22d3ee 55%, transparent); background: var(--panel); color: var(--text); border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 13px; }\n.libdoc-b > * { margin-top: 0 !important; } .libdoc-b h1, .libdoc-b h2, .libdoc-b h3 { margin: 12px 0 2px !important; padding: 0 !important; line-height: 1.25; } .libdoc-b p, .libdoc-b ul, .libdoc-b ol, .libdoc-b table { margin: 0 0 6px !important; } .libdoc-b li { margin: 1px 0; }\n\n/* teamwork: teams, reviews, reactions */\n.tw-team { display: flex; align-items: center; gap: 10px; margin-top: 12px; } .tw-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }\n.tw-members { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 4px 22px; }\n.tw-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; border: 1px solid var(--line, #3a3a3a); font-size: 13px; }\n.tw-chip.st-approved { border-color: #4ade80; } .tw-chip.st-changes { border-color: #f87171; } .tw-chip .ico, .tw-chip svg { width: 14px; height: 14px; }\n.tw-x { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 2px; opacity: .6; display: inline-flex; } .tw-x:hover { opacity: 1; }\n.tw-reacts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }\n.tw-react { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line, #3a3a3a); background: none; color: inherit; cursor: pointer; font-size: 12px; }\n.tw-react svg { width: 14px; height: 14px; } .tw-react.empty { opacity: .45; } .tw-react.empty:hover { opacity: 1; } .tw-react.on { border-color: #4ade80; background: rgba(74, 222, 128, .15); } .tw-react:disabled { cursor: default; }\n.tw-review { border: 1px solid var(--line, #3a3a3a); border-left: 4px solid #facc15; border-radius: 16px; padding: 12px 16px; margin-bottom: 14px; } .tw-review.st-approved { border-left-color: #4ade80; } .tw-review.st-changes { border-left-color: #f87171; }\n.tw-rh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .tw-note { margin: 8px 0 0; opacity: .85; } .tw-who { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; } .tw-warn { margin: 4px 0 10px; color: #facc15; font-size: 13px; }\n.tw-pick { max-height: 240px; overflow: auto; display: flex; flex-direction: column; gap: 2px; margin: 10px 0; } .tw-opt { display: flex; align-items: center; gap: 8px; padding: 6px 4px; cursor: pointer; border-radius: 8px; } .tw-opt:hover { background: rgba(127, 127, 127, .12); }\n.tw-rrow { text-decoration: none; color: inherit; }\n\n/* a live Pally design inside a page */\n.dz { display: flex; flex-direction: column; gap: 10px; } .dzbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .dzbar svg { width: 18px; height: 18px; }\n.dzf { width: 100%; height: calc(100vh - 250px); min-height: 520px; border: 1px solid var(--line, #3a3a3a); border-radius: 16px; background: #1d1d22; }\n\n/* Lib skills: wide code never pushes the bubble past the panel */\n.libchat .libcol, .libquick .libcol { min-width: 0; max-width: 100%; } .libchat .libmsg pre, .libquick .libmsg pre { overflow-x: auto; max-width: 100%; } .libchat .libmsg, .libquick .libmsg { min-width: 0; max-width: 100%; overflow-wrap: anywhere; } .libstyleprev span { transition: transform .2s; } .libstyleprev span:hover { transform: scale(1.06); }\n\n/* My Cheatsheet */\n.libsheetbtn { padding: 8px 11px; flex: none; }\n.libg-cell { position: relative; display: grid; min-width: 0; } .libg-star { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(34,211,238,.16); color: inherit; cursor: pointer; opacity: 0; transition: opacity .12s; } .libg-cell:hover .libg-star, .libg-star:focus-visible { opacity: 1; } .libg-star .ic { width: 13px; height: 13px; }\n@media (hover: none) { .libg-star { opacity: .8; } }\n/* My Cheatsheet is its own menu, laid over the chat: soft, roomy and it moves smoothly */\n.libchat { position: relative; }\n.libsheet-menu { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; border-radius: 16px; background: var(--panel, #10181c); animation: libsIn .38s cubic-bezier(.22, 1, .36, 1) both; transition: opacity .2s ease, transform .2s ease; }\n.libsheet-menu.out { opacity: 0; transform: translateY(14px) scale(.985); pointer-events: none; }\n@keyframes libsIn { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }\n@keyframes libsRow { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }\n.libsheet-menu .libsheet { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; min-width: 0; padding: 6px 4px 4px; }\n.libsheet [hidden] { display: none !important; }\n.libsheet .libs-head { display: flex; align-items: center; gap: 10px; min-width: 0; } .libsheet .libs-head b { flex: 1; min-width: 0; font-size: 16px; } .libsheet .libs-note { opacity: .55; font-size: 12px; white-space: nowrap; padding-right: 4px; }\n.libsheet input.libs-find, .libsheet input.libs-own, .libsheet input.libs-name, .libsheet input.libs-memo { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; height: auto !important; min-height: 0 !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; outline: none; color: inherit; font-family: inherit; }\n.libsheet input.libs-find, .libsheet input.libs-own { padding: 10px 16px !important; border-radius: 999px !important; background: rgba(255,255,255,.06) !important; font-size: 14px; transition: background .2s ease; }\n.libsheet input.libs-find:focus, .libsheet input.libs-own:focus { background: rgba(34,211,238,.13) !important; }\n.libsheet input.libs-name, .libsheet input.libs-memo { padding: 2px 8px !important; border-radius: 9px !important; background: transparent !important; transition: background .2s ease; }\n.libsheet input.libs-name { flex: 1 1 90px; width: 0; font-size: 15px; font-weight: 700; } .libsheet input.libs-memo { font-size: 12.5px; opacity: .8; }\n.libsheet input.libs-name:hover, .libsheet input.libs-memo:hover { background: rgba(255,255,255,.05) !important; }\n.libsheet input.libs-name:focus, .libsheet input.libs-memo:focus { background: rgba(34,211,238,.12) !important; opacity: 1; }\n.libs-scroll { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; scroll-behavior: smooth; margin: 0 -2px; padding: 0 2px; }\n.libs-list { display: flex; flex-direction: column; gap: 8px; }\n.libs-row { display: flex; flex-direction: column; align-items: stretch; gap: 4px; flex: none; padding: 12px 10px 10px; border-radius: 18px; background: rgba(255,255,255,.04); animation: libsRow .42s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 45ms); transition: background .25s ease, opacity .19s ease, transform .19s ease; }\n.libs-row:hover, .libs-row:focus-within { background: rgba(255,255,255,.07); }\n.libs-row.out { opacity: 0; transform: translateX(36px); }\n.libs-top { display: flex; align-items: center; gap: 4px; min-width: 0; }\n.libs-pv { flex: none; max-width: 45%; overflow: hidden; padding: 2px 2px 2px 4px; white-space: nowrap; } .libs-pv p { margin: 0 !important; }\n.libs-btns { display: flex; flex: none; gap: 2px; margin-left: auto; }\n.libsheet button.libs-tool { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; color: #67e8f9; cursor: pointer; transition: background .2s ease, transform .2s cubic-bezier(.22, 1, .36, 1), color .2s ease; }\n.libsheet button.libs-tool:hover { background: rgba(34,211,238,.16); } .libsheet button.libs-tool:active { transform: scale(.86); } .libsheet button.libs-tool.del:hover { background: rgba(248,113,113,.16); color: #fca5a5; }\n.libsheet button.libs-tool.go { width: 40px; height: 40px; background: #22d3ee; color: #04222a; } .libsheet button.libs-tool.go:hover { transform: rotate(90deg); }\n.libsheet button.libs-code { align-self: flex-start; max-width: 100%; margin: 0 0 0 4px; padding: 2px 9px; border: 0; border-radius: 8px; background: rgba(0,0,0,.28); box-shadow: none; color: #a5f3fc; font: 12px/1.6 ui-monospace, Menlo, monospace; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; transition: background .2s ease; }\n.libsheet button.libs-code:hover { background: rgba(34,211,238,.18); }\n.libs-empty { padding: 34px 18px; text-align: center; opacity: .65; animation: libsRow .42s ease both; }\n.libs-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding-top: 4px; }\n.libsheet button.libs-link { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 7px 12px; border: 0; border-radius: 999px; background: transparent; box-shadow: none; color: inherit; opacity: .7; font: inherit; font-size: 13px; cursor: pointer; transition: opacity .2s ease, background .2s ease; }\n.libsheet button.libs-link:hover { opacity: 1; background: rgba(255,255,255,.07); }\n.libs-add { display: flex; align-items: center; gap: 8px; } .libsheet .libs-add input { flex: 1; }\n@media (prefers-reduced-motion: reduce) { .libsheet-menu, .libs-row, .libs-empty { animation: none; transition: none; } .libsheet button.libs-tool.go:hover { transform: none; } }\n"
@@ -88,22 +96,26 @@ def fn_root_o5if_2(root):
     LW = {}
     M = None
     loading = None
-    LW.ready = lambda: not not M
-    LW.model = lambda: M
-    def fn_m(m):
+    def ready_2():
+        return not not M
+    LW.ready = ready_2
+    def model_2():
+        return M
+    LW.model = model_2
+    def set_model(m):
         M = m
         return LW
-    LW.setModel = fn_m
-    def fn_url(url):
-        def then_r_2(r):
+    LW.setModel = set_model
+    def load_2(url):
+        def then_r(r):
             if not r.ok:
-                raise new Error("model " + r.status)
+                raise Error("model " + r.status)
             return r.json()
-        def then_m_2(m):
+        def then_m(m):
             M = m
             return LW
-        return loading or (loading := fetch(url).then(then_r_2).then(then_m_2))
-    LW.load = fn_url
+        return loading or (loading := fetch(url).then(then_r).then(then_m))
+    LW.load = load_2
     # ---------- small helpers ----------
     def hash(s):
         h = 2166136261
@@ -121,33 +133,38 @@ def fn_root_o5if_2(root):
             js(r"""s >>>= 0;""")
             return s / 4294967296
         return fn_2
-    toks = lambda t: String(t or "").toLowerCase().replace(regex(r"[^a-z0-9' ]+", "g"), " ").split(regex(r"\s+", "")).filter(Boolean)
+    def toks(t):
+        return String(t or "").toLowerCase().replace(regex(r"[^a-z0-9' ]+", "g"), " ").split(regex(r"\s+", "")).filter(Boolean)
     def cap(s):
         s = String(s or "").trim()
         return s[0].toUpperCase() + s.slice(1) if s else s
-    SMALL = new Set(["a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "the", "to", "vs", "with", "from"])
+    SMALL = Set(["a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "the", "to", "vs", "with", "from"])
     def titleCase(s):
-        def map_w_2(w, i):
+        def map_w(w, i):
             if regex(r"[A-Z]", "").test(w.slice(1)) or regex(r"^[A-Z0-9]{2,}$", "").test(w) or regex(r"\d", "").test(w):
                 return w
             l = w.toLowerCase()
             return l if i > 0 and SMALL.has(l) else l[0].toUpperCase() + l.slice(1)
-        return String(s or "").split(regex(r"\s+", "")).filter(Boolean).map(map_w_2).join(" ")
-    an = lambda w: ("an " if regex(r"^[aeiou]", "i").test(w) else "a ") + w
-    chip = lambda t: "#Y#" + String(t).replace(regex(r"#", "g"), "") + "#"
+        return String(s or "").split(regex(r"\s+", "")).filter(Boolean).map(map_w).join(" ")
+    def an(w):
+        return ("an " if regex(r"^[aeiou]", "i").test(w) else "a ") + w
+    def chip(t):
+        return "#Y#" + String(t).replace(regex(r"#", "g"), "") + "#"
     # ---------- 1. what kind of document? ----------
-    def fn_text_2(text):
+    def classify_2(text):
         if not M:
             return []
         nb = M.nb
         t = toks(text)
-        feats = new Set()
+        feats = Set()
         def each_w(w, i):
             feats.add(w)
             if i:
                 feats.add(t[i - 1] + "_" + w)
         t.forEach(each_w)
-        sc = nb.classes.map(lambda _, c: nb.prior[c])
+        def map_2(_, c):
+            return nb.prior[c]
+        sc = nb.classes.map(map_2)
         def each_f(f):
             row = nb.w[f]
             if row:
@@ -165,11 +182,19 @@ def fn_root_o5if_2(root):
                     sc[c] += 4
             (M.kw[id] or []).forEach(each_k)
         nb.classes.forEach(each_id)
+        def map_s(s):
+            return Math.exp(s - mx)
+        def reduce_a(a, b):
+            return a + b
         mx = Math.max(*sc)
-        ex = sc.map(lambda s: Math.exp(s - mx))
-        tot = ex.reduce(lambda a, b: a + b, 0)
-        return nb.classes.map(lambda id, c: {"id": id, "p": ex[c] / tot}).sort(lambda a, b: b.p - a.p)
-    LW.classify = fn_text_2
+        ex = sc.map(map_s)
+        tot = ex.reduce(reduce_a, 0)
+        def map_id(id, c):
+            return {"id": id, "p": ex[c] / tot}
+        def compare_a(a, b):
+            return b.p - a.p
+        return nb.classes.map(map_id).sort(compare_a)
+    LW.classify = classify_2
     # ---------- 2. what is it about? ----------
     STOP_START = regex(r"^(please|kindly|can you|could you|would you|will you|help me|i need|i want|i would like|i'd like|i'm looking for|let's|lets|write|draft|create|make|prepare|put together|generate|compose|build|start|produce|give me|show me|come up with|compare|outline|summari[sz]e|brief)\b[ ,]*", "i")
     DET = regex(r"^(a|an|the|my|our|your|some|this|that|these|those|new|simple|short|quick|brief|detailed|long|formal|friendly|casual|professional|good|great)\s+", "i")
@@ -182,14 +207,22 @@ def fn_root_o5if_2(root):
         return s
     AUD = regex(r"\b(?:for|to|aimed at|aimed for|directed at)\s+((?:the|our|my|a|an)?\s*(?:[a-z-]+\s+){0,2}(?:team|council|parents|students|teachers|customers|users|board|committee|managers|developers|clients|readers|staff|public|members|investors|volunteers|neighbors|neighbours|employees|children|kids|beginners|everyone|residents|donors|partners|stakeholders|audience|class|school|company|department))\b", "i")
     LISTLEAD = regex(r"\b(?:including|covering|that covers|which covers|with sections? (?:on|for)|with points? (?:on|about)|about the following|the points?|points?:|should (?:mention|cover|include)|mention(?:ing)?|include|includes|featuring|with|on)\s*:?\s+(.+)$", "i")
-    def fn_raw(raw, o):
+    def parse_2(raw, o):
         o = o or {}
         text = String(raw or "").trim()
         out = {"raw": text, "points": []}
-        lines = text.split(regex(r"\n+", "")).map(lambda l: l.trim()).filter(Boolean)
+        def map_l(l):
+            return l.trim()
+        lines = text.split(regex(r"\n+", "")).map(map_l).filter(Boolean)
         # a pasted list: lines that start with a dash, star, number or tick
-        bullets = lines.filter(lambda l: regex(r"^([-*+]|\d+[.)]|\[ ?\])\s+", "").test(l)).map(lambda l: l.replace(regex(r"^([-*+]|\d+[.)]|\[ ?[xX ]?\])\s+", ""), "").trim())
-        first = lines.find(lambda l: not regex(r"^([-*+]|\d+[.)])\s+", "").test(l)) or text
+        def keep_l(l):
+            return regex(r"^([-*+]|\d+[.)]|\[ ?\])\s+", "").test(l)
+        def map_l_2(l):
+            return l.replace(regex(r"^([-*+]|\d+[.)]|\[ ?[xX ]?\])\s+", ""), "").trim()
+        bullets = lines.filter(keep_l).map(map_l_2)
+        def find_l(l):
+            return not regex(r"^([-*+]|\d+[.)])\s+", "").test(l)
+        first = lines.find(find_l) or text
         head = first
         if bullets.length >= 2:
             out.points = bullets
@@ -201,12 +234,18 @@ def fn_root_o5if_2(root):
         out.n = Math.min(12, +num[1]) if num else 0
         aud = AUD.exec(head)
         if aud:
-            out.audience = aud[1].replace(regex(r"^(the|our|my|a|an)\s+", "i"), lambda m: m if regex(r"^(our|my)", "i").test(m) else "the ").trim()
+            def replace_m(m):
+                return m if regex(r"^(our|my)", "i").test(m) else "the "
+            out.audience = aud[1].replace(regex(r"^(the|our|my|a|an)\s+", "i"), replace_m).trim()
         # points after "including a, b and c"
         if not out.points.length:
-            const lm = LISTLEAD.exec(head)
+            lm = LISTLEAD.exec(head)
             if lm:
-                const items = lm[1].replace(regex(r"[.!?]+$", ""), "").split(regex(r"\s*(?:;|,|\band\b|\bplus\b|\bthen\b)\s*", "i")).map(lambda x: x.trim()).filter(lambda x: x and x.length > 1 and x.length < 90)
+                def map_x(x):
+                    return x.trim()
+                def keep_x(x):
+                    return x and x.length > 1 and x.length < 90
+                items = lm[1].replace(regex(r"[.!?]+$", ""), "").split(regex(r"\s*(?:;|,|\band\b|\bplus\b|\bthen\b)\s*", "i")).map(map_x).filter(keep_x)
                 if items.length >= 2:
                     out.points = items
                     head = head.slice(0, lm.index).trim()
@@ -218,16 +257,18 @@ def fn_root_o5if_2(root):
         if a:
             topic = a[1]
         if not topic:
-            let s = stripLead(head)
+            s = stripLead(head)
             def each_w_2(w):
-                s = s.replace(new RegExp("^" + w + "\\b[ ,]*", "i"), "")
+                s = s.replace(RegExp("^" + w + "\\b[ ,]*", "i"), "")
             dw.forEach(each_w_2)
             topic = s
         howto = regex(r"\bhow to (?!guide|tutorial|walkthrough)(.+)$", "i").exec(head)
         out.goal = howto[1].replace(regex(r"[.!?]+$", ""), "").trim() if howto else ""
         topic = topic.replace(regex(r"\s*\b(?:for|with|in|of|using|including)?\s*\d{1,2}\s+(?:steps?|points?|phases?|tasks?|items?|questions?|sections?|ideas?|reasons?|tips?|days?|rules?)\b", "ig"), "").trim()
         topic = topic.replace(regex(r"\s*[,;]?\s*\b(?:formal|formally|friendly|casual|informal|professional|short|brief|long|detailed|concise|polite|please)\s*$", "i"), "").replace(regex(r"[.!?]+$", ""), "").replace(regex(r"\b(?:in|with|using)\s+(?:a|an)?\s*(?:short|brief|formal|friendly|casual|detailed|long)\s+(?:tone|style|way|format)\b.*$", "i"), "").replace(regex(r"\s*[,;]\s*(?:please|thanks|thank you).*$", "i"), "").trim()
-        topic = topic.replace(regex(r"\b(?:and )?(?:make it|keep it|in a|that is|which is)\s+(?:short|brief|formal|friendly|casual|detailed|long|simple|professional)\b.*$", "i"), "").replace(regex(r"^(?:a|an|the)\s+(?=(?:new\s+)?\b)", "i"), lambda m: m).trim()
+        def replace_m_2(m):
+            return m
+        topic = topic.replace(regex(r"\b(?:and )?(?:make it|keep it|in a|that is|which is)\s+(?:short|brief|formal|friendly|casual|detailed|long|simple|professional)\b.*$", "i"), "").replace(regex(r"^(?:a|an|the)\s+(?=(?:new\s+)?\b)", "i"), replace_m_2).trim()
         topic = topic.replace(regex(r"^(?:me|us)\s+(?:a|an|the|my|our|some)?\s*", "i"), "").replace(regex(r"^(?:a|an|the|my|our|some)\s+", "i"), "")
         if regex(r"^(me|us|it|them|this|that)$", "i").test(topic) or topic.length < 2:
             topic = ""
@@ -236,11 +277,11 @@ def fn_root_o5if_2(root):
         sp = regex(r"^(.+?)\s+(?:and|vs\.?|versus|or)\s+(.+)$", "i").exec(out.topic or "")
         out.opts = [titleCase(sp[1]), titleCase(sp[2])] if sp else None
         return out
-    LW.parse = fn_raw
+    LW.parse = parse_2
     # ---------- 3. write it ----------
     LEN = {"short": 1, "medium": 2, "long": 3}
     GERUND = {"making": "make", "setting": "set", "building": "build", "creating": "create", "using": "use", "writing": "write", "installing": "install", "starting": "start", "getting": "get", "taking": "take", "giving": "give", "adding": "add", "managing": "manage", "planning": "plan", "launching": "launch", "running": "run", "learning": "learn", "writing": "write", "choosing": "choose", "improving": "improve", "changing": "change", "saving": "save", "sharing": "share", "moving": "move", "opening": "open", "editing": "edit", "connecting": "connect", "preparing": "prepare", "reading": "read", "cooking": "cook", "baking": "bake", "training": "train", "teaching": "teach", "organizing": "organize", "organising": "organise", "designing": "design", "testing": "test", "publishing": "publish", "exporting": "export", "importing": "import", "backing": "back", "logging": "log", "signing": "sign", "cleaning": "clean", "fixing": "fix", "finding": "find", "hosting": "host", "deploying": "deploy", "configuring": "configure", "customizing": "customize"}
-    BASEV = new Set(["make", "set", "build", "create", "use", "write", "install", "start", "get", "add", "manage", "plan", "launch", "run", "learn", "choose", "improve", "change", "save", "share", "move", "open", "edit", "connect", "prepare", "cook", "bake", "train", "teach", "organize", "design", "test", "publish", "export", "import", "sign", "clean", "fix", "find", "host", "deploy", "configure", "customize", "back", "log", "take", "give", "read", "join", "apply", "order", "reset", "update", "upgrade", "print", "draw", "paint", "record", "send"])
+    BASEV = Set(["make", "set", "build", "create", "use", "write", "install", "start", "get", "add", "manage", "plan", "launch", "run", "learn", "choose", "improve", "change", "save", "share", "move", "open", "edit", "connect", "prepare", "cook", "bake", "train", "teach", "organize", "design", "test", "publish", "export", "import", "sign", "clean", "fix", "find", "host", "deploy", "configure", "customize", "back", "log", "take", "give", "read", "join", "apply", "order", "reset", "update", "upgrade", "print", "draw", "paint", "record", "send"])
     def toBase(raw):
         w = String(raw or "").trim().split(regex(r"\s+", ""))
         if not w[0]:
@@ -252,24 +293,34 @@ def fn_root_o5if_2(root):
         if BASEV.has(f):
             return w.join(" ")
         if regex(r"ing$", "").test(f) and f.length > 5:
-            let b = f.slice(0, -3)
+            b = f.slice(0, -3)
             if regex(r"([^aeiou])\1$", "").test(b):
                 b = b.slice(0, -1)
             w[0] = b
             return w.join(" ")
         return "use " + w.join(" ")
     LW.toBase = toBase
-    goalOf = lambda p: toBase(p.goal) if p.goal else ((toBase(p.topicRaw) if p.type == "howto" else "deliver " + p.topicRaw) if p.topicRaw else "reach [[the goal]]")
+    def goalOf(p):
+        return toBase(p.goal) if p.goal else ((toBase(p.topicRaw) if p.type == "howto" else "deliver " + p.topicRaw) if p.topicRaw else "reach [[the goal]]")
     def fill(s, p):
         topicSent = p.topicRaw or "[[your topic]]"
         Topic = titleCase(p.topic) if p.topic else "[[Your topic]]"
         aud = p.audience or "[[your readers]]"
-        sub = lambda t, inside: t.replace(regex(r"\{topic\}", "g"), p.topicRaw or "your topic" if inside else topicSent).replace(regex(r"\{Topic\}", "g"), (titleCase(p.topic) if p.topic else "Your topic") if inside else Topic).replace(regex(r"\{audience\}", "g"), p.audience or "your readers" if inside else aud).replace(regex(r"\{goal\}", "g"), goalOf(p).replace(regex(r"\[\[|\]\]", "g"), "") if inside else goalOf(p)).replace(regex(r"\{n\}", "g"), String(p.n or "")).replace(regex(r"\{A\}", "g"), p.opts and p.opts[0] or "Option A").replace(regex(r"\{B\}", "g"), p.opts and p.opts[1] or "Option B")
-        return String(s).split(regex(r"(\[\[[^\]]*\]\])", "")).map(lambda part: sub(part, True) if part.slice(0, 2) == "[[" else sub(part, False)).join("")
+        def sub(t, inside):
+            return t.replace(regex(r"\{topic\}", "g"), p.topicRaw or "your topic" if inside else topicSent).replace(regex(r"\{Topic\}", "g"), (titleCase(p.topic) if p.topic else "Your topic") if inside else Topic).replace(regex(r"\{audience\}", "g"), p.audience or "your readers" if inside else aud).replace(regex(r"\{goal\}", "g"), goalOf(p).replace(regex(r"\[\[|\]\]", "g"), "") if inside else goalOf(p)).replace(regex(r"\{n\}", "g"), String(p.n or "")).replace(regex(r"\{A\}", "g"), p.opts and p.opts[0] or "Option A").replace(regex(r"\{B\}", "g"), p.opts and p.opts[1] or "Option B")
+        def map_part(part):
+            return sub(part, True) if part.slice(0, 2) == "[[" else sub(part, False)
+        return String(s).split(regex(r"(\[\[[^\]]*\]\])", "")).map(map_part).join("")
     # [[x]] = a yellow placeholder, {{G:x}} = a colored Gel Bubble chip (#G#x#), {{+B:x}} = an Aero chip (++B+x++). Colored chips only ever carry meaning.
-    COL = new Set(["R", "O", "GL", "Y", "L", "G", "TU", "T", "C", "B", "PR", "PK", "W", "FG", "SL", "BK"])
-    chips = lambda s: String(s).replace(regex(r"\[\[([^\]]+)\]\]", "g"), lambda _, t: chip(t)).replace(regex(r"\{\{(\+?)([A-Z]{1,2}):([^}]+)\}\}", "g"), lambda all, aero, c, t: ("++" + c + "+" + t.replace(regex(r"\+", "g"), "") + "++" if aero else "#" + c + "#" + t.replace(regex(r"#", "g"), "") + "#") if COL.has(c) else t)
-    clean = lambda s: cap(String(s or "").replace(regex(r"^[\s,.;:]+|[\s,.;]+$", "g"), ""))
+    COL = Set(["R", "O", "GL", "Y", "L", "G", "TU", "T", "C", "B", "PR", "PK", "W", "FG", "SL", "BK"])
+    def chips(s):
+        def replace_2(_, t):
+            return chip(t)
+        def replace_all(all, aero, c, t):
+            return ("++" + c + "+" + t.replace(regex(r"\+", "g"), "") + "++" if aero else "#" + c + "#" + t.replace(regex(r"#", "g"), "") + "#") if COL.has(c) else t
+        return String(s).replace(regex(r"\[\[([^\]]+)\]\]", "g"), replace_2).replace(regex(r"\{\{(\+?)([A-Z]{1,2}):([^}]+)\}\}", "g"), replace_all)
+    def clean(s):
+        return cap(String(s or "").replace(regex(r"^[\s,.;:]+|[\s,.;]+$", "g"), ""))
     def listItems(sec, p, main):
         pts = p.points.map(clean) if sec.use and p.points.length else None
         if pts:
@@ -279,59 +330,113 @@ def fn_root_o5if_2(root):
             return items
         let items = sec.v.slice()
         if sec.use and p.n and sec == main and items.length != p.n:
-            const base = "Step" if sec.k == "ol" else ("Task" if sec.k == "check" else "Point")
-            items = Array.from({"length": p.n}, lambda _, i: items[i] if items[i] else "[[" + base + " " + (i + 1) + "]]")
+            base = "Step" if sec.k == "ol" else ("Task" if sec.k == "check" else "Point")
+            def from_fn(_, i):
+                return items[i] if items[i] else "[[" + base + " " + (i + 1) + "]]"
+            items = Array.from({"length": p.n}, from_fn)
         return items
     def table(sec, p):
         head = sec.head
         rows = sec.rows
-        hasHead = head.some(lambda h: h)
-        cells = lambda r: "| " + r.map(lambda c: chips(fill(c, p)) or " ").join(" | ") + " |"
-        out = [cells(head if hasHead else head.map(lambda: "")), "| " + head.map(lambda: "---").join(" | ") + " |{flat}"]
+        def any_h(h):
+            return h
+        hasHead = head.some(any_h)
+        def cells(r):
+            def map_c(c):
+                return chips(fill(c, p)) or " "
+            return "| " + r.map(map_c).join(" | ") + " |"
+        def map_3():
+            return ""
+        def map_4():
+            return "---"
+        out = [cells(head if hasHead else head.map(map_3)), "| " + head.map(map_4).join(" | ") + " |{flat}"]
         if not hasHead:
-            out[0] = "| " + head.map(lambda: " ").join(" | ") + " |"
-        rows.forEach(lambda r: out.push(cells(r)))
+            def map_5():
+                return " "
+            out[0] = "| " + head.map(map_5).join(" | ") + " |"
+        def each_r(r):
+            return out.push(cells(r))
+        rows.forEach(each_r)
         return out
     def letterOf(p, o):
         low = p.raw.toLowerCase()
         key = "letter"
         for k in Object.keys(M.letters):
-            if k != "letter" and M.letters[k].words.some(lambda w: low.indexOf(w) >= 0):
+            def any_w(w):
+                return low.indexOf(w) >= 0
+            if k != "letter" and M.letters[k].words.some(any_w):
                 key = k
                 break
         if o.letter and M.letters[o.letter]:
             key = o.letter
         L = LETTERS[key]
         s = {"formal": p.tone == "formal" or p.tone == "neutral" and key != "email" and key != "thanks", "points": p.points.map(clean), "topic": p.topicRaw or "[[your topic]]"}
-        body = L.body(s).map(lambda l: chips(l))
+        def map_l_3(l):
+            return chips(l)
+        body = L.body(s).map(map_l_3)
         head = "Cover letter" if key == "cover" else ("Email draft" if key == "email" else L.name)
         return {"key": key, "name": L.name, "md": ["# " + head + (": " + titleCase(p.topic).slice(0, 60) if p.topic else ""), "", "-# A draft from Lib. Fill in the yellow chips before you send it.", ""].concat(body).join("\n")}
-    LETTERS = {"cover": {"name": "Cover letter", "body": lambda s: ["Dear [[hiring manager's name]],", "", "I am writing to apply for the position of [[job title]] at [[company]]." if s.formal else "I would like to apply for the [[job title]] role at [[company]].", "", "Why I am a good fit:", "", *(s.points.map(lambda x: "- " + x) if s.points.length else ["- [[A skill the job needs, with one example of using it]]", "- [[A result you are proud of, with the facts]]", "- [[Why you want this role at this company]]"]), "", "I would welcome the chance to discuss how I can contribute. Thank you for your time and consideration." if s.formal else "I would love to talk about how I can help. Thank you for reading.", "", "Yours sincerely," if s.formal else "Best wishes,", "[[Your name]]"]}, "email": {"name": "Email", "body": lambda s: ["**Subject:** [[A clear subject]]", "", "Dear [[name]]," if s.formal else "Hi [[name]],", "", "I am writing about " + s.topic + ". [[The one thing you need or want them to know]].", "", *(s.points.map(lambda x: "- " + x) if s.points.length else ["- [[Detail 1]]", "- [[Detail 2]]"]), "", "Could you [[the action you want]] by [[date]]?", "", "Kind regards," if s.formal else "Thanks,", "[[Your name]]"]}, "thanks": {"name": "Thank-you letter", "body": lambda s: ["Dear [[name]]," if s.formal else "Hi [[name]],", "", "Thank you for " + s.topic + ". [[Say what they did and what it meant to you]].", "", "Because of it, [[the result, or what you were able to do]].", "", "With sincere thanks," if s.formal else "Thanks again,", "[[Your name]]"]}, "complaint": {"name": "Letter of complaint", "body": lambda s: ["Dear [[name or team]],", "", "I am writing to complain about " + s.topic + ". [[When it happened and what you bought or booked]].", "", "**What went wrong**", "", *(s.points.map(lambda x: "- " + x) if s.points.length else ["- [[The problem, with dates]]", "- [[What you already tried]]"]), "", "**What I would like you to do:** [[the fix you want, by what date]].", "", "I have attached [[receipts, photos or reference numbers]]. I look forward to your reply.", "", "Yours sincerely,", "[[Your name]]"]}, "letter": {"name": "Letter", "body": lambda s: ["Dear [[name]]," if s.formal else "Hi [[name]],", "", "I am writing to you about " + s.topic + ". [[Say why you are writing in one sentence]].", "", *(s.points.map(lambda x: "- " + x) if s.points.length else ["[[The main details, in short paragraphs]]"]), "", "Please [[what you would like them to do]]. Thank you for your time.", "", "Yours sincerely," if s.formal else "Best wishes,", "[[Your name]]"]}}
+    def body_2(s):
+        def map_x_2(x):
+            return "- " + x
+        return ["Dear [[hiring manager's name]],", "", "I am writing to apply for the position of [[job title]] at [[company]]." if s.formal else "I would like to apply for the [[job title]] role at [[company]].", "", "Why I am a good fit:", "", *(s.points.map(map_x_2) if s.points.length else ["- [[A skill the job needs, with one example of using it]]", "- [[A result you are proud of, with the facts]]", "- [[Why you want this role at this company]]"]), "", "I would welcome the chance to discuss how I can contribute. Thank you for your time and consideration." if s.formal else "I would love to talk about how I can help. Thank you for reading.", "", "Yours sincerely," if s.formal else "Best wishes,", "[[Your name]]"]
+    def body_3(s):
+        def map_x_3(x):
+            return "- " + x
+        return ["**Subject:** [[A clear subject]]", "", "Dear [[name]]," if s.formal else "Hi [[name]],", "", "I am writing about " + s.topic + ". [[The one thing you need or want them to know]].", "", *(s.points.map(map_x_3) if s.points.length else ["- [[Detail 1]]", "- [[Detail 2]]"]), "", "Could you [[the action you want]] by [[date]]?", "", "Kind regards," if s.formal else "Thanks,", "[[Your name]]"]
+    def body_4(s):
+        return ["Dear [[name]]," if s.formal else "Hi [[name]],", "", "Thank you for " + s.topic + ". [[Say what they did and what it meant to you]].", "", "Because of it, [[the result, or what you were able to do]].", "", "With sincere thanks," if s.formal else "Thanks again,", "[[Your name]]"]
+    def body_5(s):
+        def map_x_4(x):
+            return "- " + x
+        return ["Dear [[name or team]],", "", "I am writing to complain about " + s.topic + ". [[When it happened and what you bought or booked]].", "", "**What went wrong**", "", *(s.points.map(map_x_4) if s.points.length else ["- [[The problem, with dates]]", "- [[What you already tried]]"]), "", "**What I would like you to do:** [[the fix you want, by what date]].", "", "I have attached [[receipts, photos or reference numbers]]. I look forward to your reply.", "", "Yours sincerely,", "[[Your name]]"]
+    def body_6(s):
+        def map_x_5(x):
+            return "- " + x
+        return ["Dear [[name]]," if s.formal else "Hi [[name]],", "", "I am writing to you about " + s.topic + ". [[Say why you are writing in one sentence]].", "", *(s.points.map(map_x_5) if s.points.length else ["[[The main details, in short paragraphs]]"]), "", "Please [[what you would like them to do]]. Thank you for your time.", "", "Yours sincerely," if s.formal else "Best wishes,", "[[Your name]]"]
+    LETTERS = {"cover": {"name": "Cover letter", "body": body_2}, "email": {"name": "Email", "body": body_3}, "thanks": {"name": "Thank-you letter", "body": body_4}, "complaint": {"name": "Letter of complaint", "body": body_5}, "letter": {"name": "Letter", "body": body_6}}
     # facts from the Radii Office docs (only when the topic is something those docs really cover)
-    sw = new Set("a an the of to in on for and or with is are how what do does i my our your it this that about make write create plan guide document page doc use using using get set up me please".split(" "))
-    stem = lambda w: w.replace(regex(r"(ing|ed|es|s)$", ""), "")
-    def fn_p(p, typeId):
+    sw = Set("a an the of to in on for and or with is are how what do does i my our your it this that about make write create plan guide document page doc use using using get set up me please".split(" "))
+    def stem(w):
+        return w.replace(regex(r"(ing|ed|es|s)$", ""), "")
+    def facts_2(p, typeId):
         if not M or not M.idx or not p.topic:
             return []
-        q = toks(p.topic + " " + (p.points or []).join(" ")).filter(lambda w: not sw.has(w) and w.length > 2)
+        def keep_w(w):
+            return not sw.has(w) and w.length > 2
+        q = toks(p.topic + " " + (p.points or []).join(" ")).filter(keep_w)
         if not q.length:
             return []
-        nameHit = q.filter(lambda w: M.idx.names.indexOf(w) >= 0)
+        def keep_w_2(w):
+            return M.idx.names.indexOf(w) >= 0
+        nameHit = q.filter(keep_w_2)
         if not nameHit.length:
             return []
         # only for topics the docs are really about
-        terms = [*new Set(q.map(stem))]
+        terms = [*Set(q.map(stem))]
         nameSt = nameHit.map(stem)
-        def map_c(c):
-            bag = new Set(toks(c.x + " " + c.h).map(stem))
-            hit = terms.filter(lambda t: bag.has(t))
-            hasName = nameSt.some(lambda n: bag.has(n))
-            others = hit.filter(lambda t: nameSt.indexOf(t) < 0)
-            hb = new Set(toks(c.h).map(stem))
-            hH = others.filter(lambda t: hb.has(t)).length
+        def map_c_2(c):
+            bag = Set(toks(c.x + " " + c.h).map(stem))
+            def keep_t(t):
+                return bag.has(t)
+            hit = terms.filter(keep_t)
+            def any_n(n):
+                return bag.has(n)
+            hasName = nameSt.some(any_n)
+            def keep_t_2(t):
+                return nameSt.indexOf(t) < 0
+            others = hit.filter(keep_t_2)
+            hb = Set(toks(c.h).map(stem))
+            def keep_t_3(t):
+                return hb.has(t)
+            hH = others.filter(keep_t_3).length
             return {"c": c, "s": (others.length * 2 + 1 if hasName else others.length) + hH * 3, "n": others.length, "hasName": hasName, "hH": hH}
-        scored = M.idx.chunks.map(map_c).filter(lambda x: x.n >= 2 and (x.hasName or x.n >= 3) or x.hH >= 1).sort(lambda a, b: b.s - a.s)
-        seen = new Set()
+        def keep_x_2(x):
+            return x.n >= 2 and (x.hasName or x.n >= 3) or x.hH >= 1
+        def compare_a_2(a, b):
+            return b.s - a.s
+        scored = M.idx.chunks.map(map_c_2).filter(keep_x_2).sort(compare_a_2)
+        seen = Set()
         out = []
         for x in scored:
             if seen.has(x.c.x):
@@ -341,36 +446,43 @@ def fn_root_o5if_2(root):
             if out.length >= 3:
                 break
         return out
-    LW.facts = fn_p
-    def fn_request(request, o):
+    LW.facts = facts_2
+    def write_2(request, o):
         if not M:
-            raise new Error("Lib has not loaded the writing model yet")
+            raise Error("Lib has not loaded the writing model yet")
         o = o or {}
         p = LW.parse(request, o)
         cls = LW.classify(request)
         typeId = o.type or (cls[0].id if cls[0] and cls[0].p > 0.34 else None)
         if not typeId:
-            return {"ask": True, "guesses": cls.slice(0, 4).map(lambda c: c.id), "parsed": p}
+            def map_c_3(c):
+                return c.id
+            return {"ask": True, "guesses": cls.slice(0, 4).map(map_c_3), "parsed": p}
         if o.length:
             p.length = o.length
         if o.tone:
             p.tone = o.tone
-        bp = M.types.find(lambda t: t.id == typeId) or M.types.find(lambda t: t.id == "notes")
+        def find_t(t):
+            return t.id == typeId
+        def find_t_2(t):
+            return t.id == "notes"
+        bp = M.types.find(find_t) or M.types.find(find_t_2)
         rnd = rng(hash(request.toLowerCase()) + (o.seed or 0) * 977)
         p.type = typeId
         wmax = LEN[p.length] or 2
         md = []
         callouts = 0
         # the user's own points: sentences go into the lists, short topics (budget, timeline...) become sections when this kind of document is made of sections
-        sentence = lambda x: x.split(regex(r"\s+", "")).length >= 5 or regex(r"[.!?]$", "").test(x)
+        def sentence(x):
+            return x.split(regex(r"\s+", "")).length >= 5 or regex(r"[.!?]$", "").test(x)
         secPts = []
         if bp.pa == "sections":
-            def keep_x(x):
+            def keep_x_3(x):
                 if not sentence(x):
                     secPts.push(x)
                     return False
                 return True
-            const keep = p.points.filter(keep_x)
+            keep = p.points.filter(keep_x_3)
             p.points = keep
         cmax = 2 if wmax >= 3 else 1
         nsec = {"n": 0}
@@ -380,37 +492,45 @@ def fn_root_o5if_2(root):
             letter = letterOf(p, o)
             md = letter.md.split("\n")
         else:
-            let tpl = bp.title
-            const suf = regex(r":\s*([A-Za-z ()]+)$", "").exec(tpl)
+            tpl = bp.title
+            suf = regex(r":\s*([A-Za-z ()]+)$", "").exec(tpl)
             if suf and p.topic and p.topic.toLowerCase().indexOf(suf[1].toLowerCase().split(" ")[0]) >= 0:
                 tpl = tpl.replace(regex(r":[^:]*$", ""), "")
-            const title = fill(tpl, p)
+            title = fill(tpl, p)
             md.push("# " + chips(title))
             if bp.sub:
                 md.push("-# " + chips(fill(bp.sub, p)))
             md.push("%bingo.B(" + bp.name.replace(regex(r"[()]", "g"), "") + ") %sea.O(Draft)", "")
-            const used = new Set()
-            const mainSec = bp.sections.filter(lambda s: s.use and s.w <= wmax).sort(lambda a, b: a.v.length - b.v.length).pop()
+            used = Set()
+            def keep_s(s):
+                return s.use and s.w <= wmax
+            def compare_a_3(a, b):
+                return a.v.length - b.v.length
+            mainSec = bp.sections.filter(keep_s).sort(compare_a_3).pop()
             def fn_h(h):
-                def find_index_x_2(x):
+                def find_index_x(x):
                     a = toks(x).map(stem)
                     b = toks(h or "").map(stem)
-                    return a.length and a.every(lambda t: b.indexOf(t) >= 0) or b.length and b.every(lambda t: a.indexOf(t) >= 0)
-                return secPts.findIndex(find_index_x_2)
-            const wantedHead = fn_h
-            const extra = secPts.slice()
-            let extraDone = False
+                    def all_t(t):
+                        return b.indexOf(t) >= 0
+                    def all_t_2(t):
+                        return a.indexOf(t) >= 0
+                    return a.length and a.every(all_t) or b.length and b.every(all_t_2)
+                return secPts.findIndex(find_index_x)
+            wantedHead = fn_h
+            extra = secPts.slice()
+            extraDone = False
             def fn_3():
                 if extraDone:
                     return
                 extraDone = True
-                def each_x(x):
+                def each_x_2(x):
                     if not x:
                         return
                     md.push("## " + clean(x), "", chips(fill("[[Write about " + x.toLowerCase() + " here]]", p)), "")
-                extra.forEach(each_x)
-            const addExtraClean = fn_3
-            const faqPts = p.points.map(clean) if bp.faq and p.points.length else None
+                extra.forEach(each_x_2)
+            addExtraClean = fn_3
+            faqPts = p.points.map(clean) if bp.faq and p.points.length else None
             if faqPts:
                 md.push(chips(fill(bp.sections[0].v[0], p)), "")
                 def each_q(q):
@@ -419,7 +539,7 @@ def fn_root_o5if_2(root):
             def each_s(s):
                 forced = s.h and wantedHead(fill(s.h, p)) >= 0
                 if forced:
-                    const k = wantedHead(fill(s.h, p))
+                    k = wantedHead(fill(s.h, p))
                     extra[k] = None
                 if s.w > wmax and not forced:
                     return
@@ -438,7 +558,7 @@ def fn_root_o5if_2(root):
                     md.push("## " + chips(fill(s.h, p)), "")
                 nsec.n += 1
                 if s.k == "p":
-                    let t = fill(s.v[Math.floor(rnd() * s.v.length)], p)
+                    t = fill(s.v[Math.floor(rnd() * s.v.length)], p)
                     if s.use and p.points[ptsUsed]:
                         t = t.replace(regex(r"\[\[[^\]]+\]\]", ""), clean(p.points[ptsUsed]))
                         ptsUsed += 1
@@ -446,14 +566,20 @@ def fn_root_o5if_2(root):
                         ptsUsed += 1
                     md.push(chips(t), "")
                 elif s.k == "ul" or s.k == "ol" or s.k == "check":
-                    const items = listItems(s, p, mainSec)
-                    items.forEach(lambda it, i: md.push(("- " if s.k == "ul" else (i + 1 + ". " if s.k == "ol" else "- [ ] ")) + chips(fill(it, p))))
+                    items = listItems(s, p, mainSec)
+                    def each_it(it, i):
+                        return md.push(("- " if s.k == "ul" else (i + 1 + ". " if s.k == "ol" else "- [ ] ")) + chips(fill(it, p)))
+                    items.forEach(each_it)
                     md.push("")
                 elif s.k == "raw":
-                    s.lines.forEach(lambda l: md.push(chips(fill(l, p))))
+                    def each_l(l):
+                        return md.push(chips(fill(l, p)))
+                    s.lines.forEach(each_l)
                     md.push("")
                 elif s.k == "table":
-                    const ts = Object.assign({}, s, {"rows": Array.from({"length": Math.min(p.n, 10)}, lambda _, i: ["{{+C:Day " + (i + 1) + "}}", "[[Plan]]", "[[Plan]]", "[[Plan]]"])}) if bp.id == "trip" and s.h == "Day by day" and p.n else s
+                    def from_fn_2(_, i):
+                        return ["{{+C:Day " + (i + 1) + "}}", "[[Plan]]", "[[Plan]]", "[[Plan]]"]
+                    ts = Object.assign({}, s, {"rows": Array.from({"length": Math.min(p.n, 10)}, from_fn_2)}) if bp.id == "trip" and s.h == "Day by day" and p.n else s
                     md.push(*table(ts, p), "")
                 if bp.faq and s.h and s.h != "{topic}":
                     # faq answers are the paragraphs above
@@ -461,29 +587,41 @@ def fn_root_o5if_2(root):
             ([] if faqPts else bp.sections).forEach(each_s)
             addExtraClean()
             # the user's own points were not used by any section: give them a place so nothing they wrote is lost
-            if p.points.length and not faqPts and not bp.sections.some(lambda s: s.use) and bp.pa != "sections":
-                md.push("## Points to cover", "", *p.points.map(lambda x: "- " + clean(x)), "")
+            def any_s(s):
+                return s.use
+            if p.points.length and not faqPts and not bp.sections.some(any_s) and bp.pa != "sections":
+                def map_x_6(x):
+                    return "- " + clean(x)
+                md.push("## Points to cover", "", *p.points.map(map_x_6), "")
             # long documents get a table of contents, like the real Radii docs do
-            if wmax >= 3 and md.filter(lambda l: regex(r"^## ", "").test(l)).length >= 5:
-                const at = md.findIndex(lambda l: regex(r"^## ", "").test(l))
+            def keep_l_2(l):
+                return regex(r"^## ", "").test(l)
+            if wmax >= 3 and md.filter(keep_l_2).length >= 5:
+                def find_index_l(l):
+                    return regex(r"^## ", "").test(l)
+                at = md.findIndex(find_index_l)
                 if at > 0:
                     md.splice(at, 0, "::toc", "")
             # real facts from the Radii docs, when the topic is one of ours
-            const facts = LW.facts(p, typeId) if ["howto", "readme", "faq", "notes", "study", "blog", "spec"].indexOf(typeId) >= 0 else []
+            facts = LW.facts(p, typeId) if ["howto", "readme", "faq", "notes", "study", "blog", "spec"].indexOf(typeId) >= 0 else []
             if facts.length:
-                md.push("## From the Radii Office docs", "", *facts.map(lambda f: "- " + f.x + " *(" + f.h + ")*"), "")
+                def map_f(f):
+                    return "- " + f.x + " *(" + f.h + ")*"
+                md.push("## From the Radii Office docs", "", *facts.map(map_f), "")
         text = md.join("\n").replace(regex(r"\n{3,}", "g"), "\n\n").trim() + "\n"
         lint = LW.lint(text)
         if lint.fixed:
             text = lint.text
         ph = (text.match(regex(r"#Y#[^#\n]+#", "g")) or []).length
         words = text.replace(regex(r"#Y#([^#\n]+)#", "g"), "$1").replace(regex(r"[#*|`\-:>]", "g"), " ").split(regex(r"\s+", "")).filter(Boolean).length
-        return {"type": bp.id, "typeName": letter.name if letter else bp.name, "md": text, "placeholders": ph, "words": words, "length": p.length, "tone": p.tone, "parsed": p, "topic": p.topic, "guess": cls[0].p if cls[0] else 0, "others": cls.slice(0, 3).map(lambda c: c.id), "lint": lint, "facts": not not md.join("").match(regex(r"From the Radii Office docs", ""))}
-    LW.write = fn_request
+        def map_c_4(c):
+            return c.id
+        return {"type": bp.id, "typeName": letter.name if letter else bp.name, "md": text, "placeholders": ph, "words": words, "length": p.length, "tone": p.tone, "parsed": p, "topic": p.topic, "guess": cls[0].p if cls[0] else 0, "others": cls.slice(0, 3).map(map_c_4), "lint": lint, "facts": not not md.join("").match(regex(r"From the Radii Office docs", ""))}
+    LW.write = write_2
     # ---------- 4. check the Keydown ----------
     # Rules: balanced placeholder chips, no chips except yellow placeholders, tables with the same cell count in every row, no empty or duplicate headings,
     # no more callouts than the budget, no leftover {slots} or [[brackets]]. Fixes what it can and says what it fixed.
-    def fn_md(md):
+    def lint_2(md):
         problems = []
         text = String(md)
         fixed = False
@@ -494,29 +632,31 @@ def fn_root_o5if_2(root):
         sem = (text.match(regex(r"#(?!Y#)[A-Z]{1,2}#[^#\n]+#", "g")) or []).length + (text.match(regex(r"\+\+[A-Z]{1,2}\+[^+\n]+\+\+", "g")) or []).length + (text.match(regex(r"%[a-z]+\.[A-Z]{1,2}\([^)\n]+\)", "g")) or []).length
         if sem > 14:
             problems.push("Too many colored chips: " + sem)
-        def each_l(l, k, all):
+        def each_l_2(l, k, all):
             if regex(r"^\|[ -:|]+\|(?!\{flat\})$", "").test(l) and regex(r"^\| ?-{3}", "").test(l.replace(regex(r"^\|\s*", ""), "| ")):
                 problems.push("A table is not flat")
-        text.split("\n").forEach(each_l)
+        text.split("\n").forEach(each_l_2)
         heads = {}
-        def each_l_2(l):
+        def each_l_3(l):
             m = regex(r"^(#{2,6})\s+(.*)$", "").exec(l)
             if m:
-                const k = m[2].trim().toLowerCase()
+                k = m[2].trim().toLowerCase()
                 if not k:
                     problems.push("Empty heading")
                 if heads[k]:
                     problems.push("Duplicate heading: " + m[2])
                 heads[k] = 1
-        lines.forEach(each_l_2)
+        lines.forEach(each_l_3)
         i = 0
         while i < lines.length:
             if regex(r"^\|", "").test(lines[i]):
-                const rows = []
+                rows = []
                 while i < lines.length and regex(r"^\|", "").test(lines[i]):
                     rows.push(lines[(i++)])
-                const cnt = rows.map(lambda r: r.split(regex(r"(?<!\\)\|", "")).length - 2)
-                if new Set(cnt).size > 1:
+                def map_r(r):
+                    return r.split(regex(r"(?<!\\)\|", "")).length - 2
+                cnt = rows.map(map_r)
+                if Set(cnt).size > 1:
                     problems.push("Table rows differ in width")
             else:
                 i += 1
@@ -525,7 +665,9 @@ def fn_root_o5if_2(root):
             problems.push("Too many callouts: " + calls)
         plain = text.replace(regex(r"\n", "g"), " ")
         # a document must not end up as only placeholders
-        words = plain.replace(regex(r"#Y#[^#]+#", "g"), "").split(regex(r"\s+", "")).filter(lambda w: regex(r"[a-z]", "i").test(w)).length
+        def keep_w_3(w):
+            return regex(r"[a-z]", "i").test(w)
+        words = plain.replace(regex(r"#Y#[^#]+#", "g"), "").split(regex(r"\s+", "")).filter(keep_w_3).length
         if words < 12:
             problems.push("Almost nothing but placeholders")
         ends = text.match(regex(r"^::(?:note|tip|info|warning|danger|success|important)\b", "gm")) or []
@@ -533,76 +675,94 @@ def fn_root_o5if_2(root):
         if ends.length != endCt:
             problems.push("A callout is not closed")
         return {"ok": not problems.length, "problems": problems, "fixed": fixed, "text": text}
-    LW.lint = fn_md
+    LW.lint = lint_2
     # ---------- 5. the fact shelf ----------
     # Lib only answers a general question when it matches a checked fact on his small shelf (libfacts.json). Otherwise he says he does not know.
     F = None
     floading = None
-    FSTOP = new Set("a an the of to in on for and or with is are was were be been it its this that these those you your we our they them from as at by can will would should do does did not no yes if then than so but also into out up down over about how what when where which who whom why more most some any each other such only just very too one two three i me my tell please there their his her".split(" "))
-    ftoks = lambda t: toks(t).filter(lambda w: not FSTOP.has(w) and w.length > 1).map(stem)
-    def fn_url_2(url):
-        def then_r_4(r):
+    FSTOP = Set("a an the of to in on for and or with is are was were be been it its this that these those you your we our they them from as at by can will would should do does did not no yes if then than so but also into out up down over about how what when where which who whom why more most some any each other such only just very too one two three i me my tell please there their his her".split(" "))
+    def ftoks(t):
+        def keep_w_4(w):
+            return not FSTOP.has(w) and w.length > 1
+        return toks(t).filter(keep_w_4).map(stem)
+    def load_facts(url):
+        def then_r_2(r):
             if not r.ok:
-                raise new Error("facts " + r.status)
+                raise Error("facts " + r.status)
             return r.json()
-        def then_j_2(j):
+        def then_j(j):
             F = j
             return LW
-        return floading or (floading := fetch(url).then(then_r_4).then(then_j_2))
-    LW.loadFacts = fn_url_2
-    LW.factsReady = lambda: not not F
-    def fn_q0(q0, skip):
+        return floading or (floading := fetch(url).then(then_r_2).then(then_j))
+    LW.loadFacts = load_facts
+    def facts_ready():
+        return not not F
+    LW.factsReady = facts_ready
+    def fact_2(q0, skip):
         if not F:
             return None
         q = LW.fixTypos(q0) if LW.fixTypos else q0
-        Q = [*new Set(ftoks(q))]
+        Q = [*Set(ftoks(q))]
         if not Q.length:
             return None
-        w = lambda t: F.idf[t] or 0.6
-        QW = Q.reduce(lambda a, t: a + w(t), 0)
+        def reduce_a_2(a, t):
+            return a + w(t)
+        def w(t):
+            return F.idf[t] or 0.6
+        QW = Q.reduce(reduce_a_2, 0)
         best = None
-        def each_it(it, i):
-            def each_P_2(P):
+        def each_it_2(it, i):
+            def each_P(P):
                 if not P.length or skip and skip.indexOf(i) >= 0:
                     return
-                S = new Set(P)
+                S = Set(P)
                 m = 0
                 mc = 0
-                def each_t_2(t):
+                def each_t(t):
                     if S.has(t):
                         m += w(t)
                         mc += 1
-                Q.forEach(each_t_2)
+                Q.forEach(each_t)
                 if not mc:
                     return
-                PW = P.reduce(lambda a, t: a + w(t), 0)
+                def reduce_a_3(a, t):
+                    return a + w(t)
+                PW = P.reduce(reduce_a_3, 0)
                 sc = m / Math.sqrt(QW * PW)
                 if not best or sc > best.score:
                     best = {"score": sc, "i": i, "mc": mc, "need": P.length}
-            return it.p.forEach(each_P_2)
-        F.items.forEach(each_it)
+            return it.p.forEach(each_P)
+        F.items.forEach(each_it_2)
         if not best or best.score < 0.55 or best.mc < 2 and best.need > 1:
             return None
         return {"a": F.items[best.i].a, "score": best.score, "i": best.i}
-    LW.fact = fn_q0
-    def fn_i(i):
+    LW.fact = fact_2
+    def fact_question(i):
         if not F or not F.items[i]:
             return ""
         w = F.items[i].q
         return w or ""
-    LW.factQuestion = fn_i
-    LW.randomFact = lambda seed: F.items[(seed >>> 0) % F.items.length].a if F else None
+    LW.factQuestion = fact_question
+    def random_fact(seed):
+        return F.items[(seed >>> 0) % F.items.length].a if F else None
+    LW.randomFact = random_fact
     # a general-knowledge question (not about Keydown, Radii Office or writing a document)?
     KDISH = regex(r"\b(chip|chips|style|styles|syntax|keydown|heading|headings|table|tables|list|lists|bold|italic|link|links|image|code|callout|badge|color|colour|tag|tags|mark|marks|highlight|highlighter|underline|flowbin|writeout|doxy|phosphor|pally|vida|app|apps|radii|gel|aero|jelly|bubble|orb|rim|wobble|toast|divider|checklist|footnote|quote|block|blocks|document|doc|page|template|markdown|font|emoji|icon|shortcut|ctrl|lib|imbuer|amber|inkpath|peeker|omicron|suave|plume|bitlang|opendb)\b", "i")
-    LW.kdish = lambda q: KDISH.test(" " + String(q).toLowerCase() + " ")
-    def fn_q(q):
+    def kdish_2(q):
+        return KDISH.test(" " + String(q).toLowerCase() + " ")
+    LW.kdish = kdish_2
+    def general_question(q):
         t = " " + String(q).toLowerCase().replace(regex(r"[^a-z0-9?' ]+", "g"), " ") + " "
         if KDISH.test(t):
             return False
         return regex(r"^\s*(why|how come|who|when|where|which|whose)\b", "").test(t) or regex(r"\bhow (many|much|old|long|big|far|tall|fast|deep|high|hot|cold|small|large)\b", "").test(t) or regex(r"^\s*(what|who) (is|are|was|were|does|do|did)\b", "").test(t) or regex(r"\?\s*$", "").test(t) or regex(r"^\s*(tell me|give me) (a |an |some )?(fun |random |bear )?(fact|facts|trivia)\b", "").test(t) or regex(r"^\s*(is|are|do|does|did|can|could|will|was|were) (a |an |the )?\w+", "").test(t) and regex(r"\?", "").test(q)
-    LW.generalQuestion = fn_q
-    LW.types = lambda: M.types.map(lambda t: {"id": t.id, "name": t.name, "icon": t.icon}) if M else []
-    def fn_q_2(q):
+    LW.generalQuestion = general_question
+    def types_2():
+        def map_t(t):
+            return {"id": t.id, "name": t.name, "icon": t.icon}
+        return M.types.map(map_t) if M else []
+    LW.types = types_2
+    def looks_like_write(q):
         if not M:
             return False
         low = " " + toks(q).join(" ") + " "
@@ -610,8 +770,10 @@ def fn_root_o5if_2(root):
             return True
         if not regex(r"^\s*(please |kindly |can you |could you |would you |help me |i need |i want |i would like |i'd like |let's |lets )?(write|draft|create|make|prepare|put together|generate|compose|build|produce|give me|plan|outline|summari[sz]e|compare)\b", "i").test(q) and not regex(r"^\s*(a|an|my|the)\s+(readme|changelog|cover letter|press release|faq)\b", "i").test(q):
             return False
-        return M.docwords.some(lambda w: low.indexOf(" " + w + " ") >= 0)
-    LW.looksLikeWrite = fn_q_2
+        def any_w_2(w):
+            return low.indexOf(" " + w + " ") >= 0
+        return M.docwords.some(any_w_2)
+    LW.looksLikeWrite = looks_like_write
     # ---------- 6. small helpers that make Lib smarter: arithmetic, unit conversion, dates, typo-tolerant facts, summaries ----------
     # calculator: a tiny safe parser (no eval)
     def evalMath(src):
@@ -664,15 +826,15 @@ def fn_root_o5if_2(root):
         def mul():
             let v = pow()
             while s[i] == "*" or s[i] == "/" or s[i] == "%" and regex(r"^[\d(]", "").test(s[i + 1] or ""):
-                const o = s[(i++)]
-                const r = pow()
+                o = s[(i++)]
+                r = pow()
                 v = v * r if o == "*" else (v / r if o == "/" else v % r)
             return v
         def add():
             let v = mul()
             while s[i] == "+" or s[i] == "-":
-                const o = s[(i++)]
-                const r = mul()
+                o = s[(i++)]
+                r = mul()
                 v = v + r if o == "+" else v - r
             return v
         v = add()
@@ -684,7 +846,7 @@ def fn_root_o5if_2(root):
             return v.toLocaleString("en-US")
         r = +v.toPrecision(10)
         return r.toExponential(6) if Math.abs(r) >= 1e15 or Math.abs(r) < 1e-6 and r != 0 else r.toLocaleString("en-US", {"maximumFractionDigits": 8})
-    def fn_q_3(q):
+    def calc_2(q):
         t = " " + String(q).toLowerCase().replace(regex(r"[?=!]+", "g"), " ").replace(regex(r",(?=\d{3}\b)", "g"), "") + " "
         t = t.replace(regex(r"\b(what is|what's|whats|calculate|compute|solve|how much is|how many is|work out|evaluate|equals?|tell me)\b", "g"), " ").replace(regex(r"\bplus\b", "g"), "+").replace(regex(r"\bminus\b", "g"), "-").replace(regex(r"\b(times|multiplied by)\b", "g"), "*").replace(regex(r"\b(divided by|over)\b", "g"), "/").replace(regex(r"\bto the power of\b", "g"), "^").replace(regex(r"\bsquared\b", "g"), "^2").replace(regex(r"\bcubed\b", "g"), "^3").replace(regex(r"\bsquare root of\s*(\d+(?:\.\d+)?)", "g"), "sqrt($1)").replace(regex(r"\bsqrt\s*(\d+(?:\.\d+)?)", "g"), "sqrt($1)").replace(regex(r"(\d)\s*x\s*(\d)", "g"), "$1*$2").replace(regex(r"\bmod\b", "g"), "%").replace(regex(r"(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)", "g"), "($1/100*$2)").replace(regex(r"\bpercent\b", "g"), "%").replace(regex(r"(\d)\s*×\s*(\d)", "g"), "$1*$2").replace(regex(r"×", "g"), "*").replace(regex(r"÷", "g"), "/").replace(regex(r"\s+", "g"), " ").trim()
         if not regex(r"^[\d+\-*/^().%\sa-z]+$", "").test(t) or t.length > 70 or not regex(r"\d", "").test(t):
@@ -695,18 +857,18 @@ def fn_root_o5if_2(root):
         if not regex(r"[+\-*/^%]|sqrt|cbrt|abs|round|floor|ceil", "").test(t):
             return None
         try:
-            const v = evalMath(t)
+            v = evalMath(t)
             return {"expr": t.replace(regex(r"\*", "g"), " × ").replace(regex(r"\/", "g"), " ÷ ").replace(regex(r"\s+", "g"), " "), "value": v, "text": fmtNum(v)}
         except Exception as x:
             return None
-    LW.calc = fn_q_3
+    LW.calc = calc_2
     UNITS = {"length": {"m": 1, "meter": 1, "meters": 1, "metre": 1, "metres": 1, "km": 1000, "kilometer": 1000, "kilometers": 1000, "kilometre": 1000, "kilometres": 1000, "cm": 0.01, "centimeter": 0.01, "centimeters": 0.01, "mm": 0.001, "millimeter": 0.001, "millimeters": 0.001, "mi": 1609.344, "mile": 1609.344, "miles": 1609.344, "ft": 0.3048, "foot": 0.3048, "feet": 0.3048, "in": 0.0254, "inch": 0.0254, "inches": 0.0254, "yd": 0.9144, "yard": 0.9144, "yards": 0.9144}, "mass": {"kg": 1, "kilogram": 1, "kilograms": 1, "kilo": 1, "kilos": 1, "g": 0.001, "gram": 0.001, "grams": 0.001, "lb": 0.45359237, "lbs": 0.45359237, "pound": 0.45359237, "pounds": 0.45359237, "oz": 0.028349523, "ounce": 0.028349523, "ounces": 0.028349523, "tonne": 1000, "tonnes": 1000, "stone": 6.35029318}, "volume": {"l": 1, "liter": 1, "liters": 1, "litre": 1, "litres": 1, "ml": 0.001, "milliliter": 0.001, "milliliters": 0.001, "gal": 3.785411784, "gallon": 3.785411784, "gallons": 3.785411784, "qt": 0.946352946, "quart": 0.946352946, "quarts": 0.946352946, "cup": 0.2365882365, "cups": 0.2365882365, "tbsp": 0.0147867648, "tsp": 0.0049289216}, "speed": {"km/h": 1, "kph": 1, "kmh": 1, "mph": 1.609344, "m/s": 3.6, "knot": 1.852, "knots": 1.852}, "data": {"b": 1, "byte": 1, "bytes": 1, "kb": 1000, "mb": 1e6, "gb": 1e9, "tb": 1e12}}
     UNAME = {"m": "meters", "km": "kilometers", "cm": "centimeters", "mm": "millimeters", "mi": "miles", "ft": "feet", "in": "inches", "yd": "yards", "kg": "kilograms", "g": "grams", "lb": "pounds", "oz": "ounces", "l": "liters", "ml": "milliliters", "gal": "gallons", "qt": "quarts", "cup": "cups", "km/h": "km/h", "mph": "mph", "m/s": "m/s"}
     def canon(u):
         u = u.toLowerCase().replace(regex(r"\.$", ""), "")
         alias = {"meter": "m", "meters": "m", "metre": "m", "metres": "m", "kilometer": "km", "kilometers": "km", "kilometre": "km", "kilometres": "km", "centimeter": "cm", "centimeters": "cm", "millimeter": "mm", "millimeters": "mm", "mile": "mi", "miles": "mi", "foot": "ft", "feet": "ft", "inch": "in", "inches": "in", "yard": "yd", "yards": "yd", "kilogram": "kg", "kilograms": "kg", "kilo": "kg", "kilos": "kg", "gram": "g", "grams": "g", "lbs": "lb", "pound": "lb", "pounds": "lb", "ounce": "oz", "ounces": "oz", "liter": "l", "liters": "l", "litre": "l", "litres": "l", "milliliter": "ml", "milliliters": "ml", "gallon": "gal", "gallons": "gal", "quart": "qt", "quarts": "qt", "cups": "cup", "kph": "km/h", "kmh": "km/h", "knots": "knot", "celsius": "c", "centigrade": "c", "fahrenheit": "f", "kelvin": "k", "°c": "c", "°f": "f", "degrees": "", "degree": ""}
         return alias[u] if alias[u] != None else u
-    def fn_q_4(q):
+    def convert_2(q):
         t = String(q).toLowerCase().replace(regex(r"[?!]+", "g"), " ").replace(regex(r",", "g"), "").replace(regex(r"\s+", "g"), " ").trim().replace(regex(r"\b(in|to|into)\s+(a|an|one)\s+", ""), "$1 1 ")
         m = regex(r"(?:convert\s+|how many\s+([a-z/°]+)\s+(?:are |is )?(?:in|there in)\s+)?(-?\d+(?:\.\d+)?)\s*(?:degrees?\s*)?([a-z°/]+)\s*(?:to|in|into|as|equals?)\s*(?:degrees?\s*)?([a-z°/]+)", "").exec(t) or regex(r"how many\s+([a-z°/]+)\s+(?:are |is )?(?:in|there in)\s+(-?\d+(?:\.\d+)?)?\s*([a-z°/]+)", "").exec(t)
         if not m:
@@ -728,23 +890,27 @@ def fn_root_o5if_2(root):
             return None
         temp = {"c": 1, "f": 1, "k": 1}
         if temp[a] and temp[b]:
-            const c = n if a == "c" else ((n - 32) * 5 / 9 if a == "f" else n - 273.15)
-            const out = c if b == "c" else (c * 9 / 5 + 32 if b == "f" else c + 273.15)
+            c = n if a == "c" else ((n - 32) * 5 / 9 if a == "f" else n - 273.15)
+            out = c if b == "c" else (c * 9 / 5 + 32 if b == "f" else c + 273.15)
             return {"text": fmtNum(+out.toFixed(2)) + " °" + b.toUpperCase(), "line": fmtNum(n) + " °" + a.toUpperCase() + " is " + fmtNum(+out.toFixed(2)) + " °" + b.toUpperCase()}
         for k in Object.keys(UNITS):
-            const U = UNITS[k]
-            const ka = Object.keys(U).find(lambda x: canon(x) == a)
-            const kb = Object.keys(U).find(lambda x: canon(x) == b)
+            U = UNITS[k]
+            def find_x(x):
+                return canon(x) == a
+            def find_x_2(x):
+                return canon(x) == b
+            ka = Object.keys(U).find(find_x)
+            kb = Object.keys(U).find(find_x_2)
             if ka != None and kb != None:
-                const v = n * U[ka] / U[kb]
-                const label = UNAME[canon(b)] or b
+                v = n * U[ka] / U[kb]
+                label = UNAME[canon(b)] or b
                 return {"text": fmtNum(+v.toPrecision(8)) + " " + label, "line": fmtNum(n) + " " + (UNAME[canon(a)] or a) + " is " + fmtNum(+v.toPrecision(8)) + " " + label}
         return None
-    LW.convert = fn_q_4
+    LW.convert = convert_2
     HOLI = {"christmas": [11, 25], "new year": [0, 1], "new year's": [0, 1], "halloween": [9, 31], "valentine": [1, 14], "valentine's day": [1, 14], "independence day": [6, 4], "april fools": [3, 1], "earth day": [3, 22]}
-    def fn_q_5(q):
+    def date_q(q):
         t = String(q).toLowerCase().replace(regex(r"[?!.]+", "g"), " ").replace(regex(r"\s+", "g"), " ").trim()
-        now = new Date()
+        now = Date()
         loc = typeof(navigator) != "undefined" and navigator.language or "en-US"
         if regex(r"^(what('?s| is) )?(today'?s date|the date( today)?|the date now|what day is it( today)?|what is today|what day is today|todays date)$", "").test(t) or regex(r"^what date is it", "").test(t):
             return {"text": now.toLocaleDateString(loc, {"weekday": "long", "year": "numeric", "month": "long", "day": "numeric"})}
@@ -752,32 +918,36 @@ def fn_root_o5if_2(root):
             return {"text": now.toLocaleTimeString(loc, {"hour": "numeric", "minute": "2-digit"})}
         um = regex(r"(?:how many days|how long|days)\s*(?:are there |is it |left )?(?:until|till|to|before)\s+(.+)$", "").exec(t)
         if um:
-            const what = um[1].replace(regex(r"^the\s+", ""), "").trim()
-            let d = None
-            let name = what
-            const iso = regex(r"^(\d{4})-(\d{2})-(\d{2})$", "").exec(what)
+            what = um[1].replace(regex(r"^the\s+", ""), "").trim()
+            d = None
+            name = what
+            iso = regex(r"^(\d{4})-(\d{2})-(\d{2})$", "").exec(what)
             if iso:
-                d = new Date(+iso[1], +iso[2] - 1, +iso[3])
+                d = Date(+iso[1], +iso[2] - 1, +iso[3])
             else:
-                const k = Object.keys(HOLI).find(lambda x: what == x or what.startsWith(x))
+                def find_x_3(x):
+                    return what == x or what.startsWith(x)
+                k = Object.keys(HOLI).find(find_x_3)
                 if k:
-                    d = new Date(now.getFullYear(), HOLI[k][0], HOLI[k][1])
-                    if d < new Date(now.getFullYear(), now.getMonth(), now.getDate()):
-                        d = new Date(now.getFullYear() + 1, HOLI[k][0], HOLI[k][1])
+                    d = Date(now.getFullYear(), HOLI[k][0], HOLI[k][1])
+                    if d < Date(now.getFullYear(), now.getMonth(), now.getDate()):
+                        d = Date(now.getFullYear() + 1, HOLI[k][0], HOLI[k][1])
                     name = k
             if d:
-                const days = Math.round((d - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000)
+                days = Math.round((d - Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000)
                 return {"text": "That is today" if days == 0 else (days + (" day" if days == 1 else " days") + " to go" if days > 0 else Math.abs(days) + " days ago"), "name": name}
         return None
-    LW.dateQ = fn_q_5
+    LW.dateQ = date_q
     # facts with typo tolerance: words the shelf does not know are matched to a known word one or two letters away
     def lev(a, b, max):
         if Math.abs(a.length - b.length) > max:
             return max + 1
-        prev = Array.from({"length": b.length + 1}, lambda _, i: i)
+        def from_fn_3(_, i):
+            return i
+        prev = Array.from({"length": b.length + 1}, from_fn_3)
         cfor let i = 1; i <= a.length; i += 1:
-            let cur = [i]
-            let best = i
+            cur = [i]
+            best = i
             cfor let j = 1; j <= b.length; j += 1:
                 cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (0 if a[i - 1] == b[j - 1] else 1))
                 best = Math.min(best, cur[j])
@@ -786,7 +956,7 @@ def fn_root_o5if_2(root):
             cfor let j = 0; j <= b.length; j += 1:
                 prev[j] = cur[j]
         return prev[b.length]
-    def fn_q_6(q):
+    def fix_typos(q):
         if not F:
             return q
         known = F.idf
@@ -802,7 +972,7 @@ def fn_root_o5if_2(root):
             for v in vocab:
                 if Math.abs(v.length - lw.length) > max + 1:
                     continue
-                const d = lev(stem(lw), v, max)
+                d = lev(stem(lw), v, max)
                 if d < bd:
                     bd = d
                     best = v
@@ -810,68 +980,80 @@ def fn_root_o5if_2(root):
                         break
             return best if best and bd <= max else w
         return String(q).replace(regex(r"[A-Za-z']{5,}", "g"), replace_w)
-    LW.fixTypos = fn_q_6
-    def fn_q_7(q, skip):
+    LW.fixTypos = fix_typos
+    def fact_near(q, skip):
         if not F:
             return []
-        Q = [*new Set(ftoks(q))]
+        Q = [*Set(ftoks(q))]
         if not Q.length:
             return []
-        w = lambda t: F.idf[t] or 0.6
-        QW = Q.reduce(lambda a, t: a + w(t), 0)
+        def reduce_a_4(a, t):
+            return a + w(t)
+        def w(t):
+            return F.idf[t] or 0.6
+        QW = Q.reduce(reduce_a_4, 0)
         out = []
-        def each_it_2(it, i):
+        def each_it_3(it, i):
             if skip and skip.indexOf(i) >= 0:
                 return
             best = 0
-            def each_P_3(P):
-                S = new Set(P)
+            def each_P_2(P):
+                S = Set(P)
                 m = 0
-                def each_t_3(t):
+                def each_t_2(t):
                     if S.has(t):
                         m += w(t)
-                Q.forEach(each_t_3)
-                PW = P.reduce(lambda a, t: a + w(t), 0)
+                Q.forEach(each_t_2)
+                def reduce_a_5(a, t):
+                    return a + w(t)
+                PW = P.reduce(reduce_a_5, 0)
                 sc = m / Math.sqrt(QW * PW)
                 if sc > best:
                     best = sc
-            it.p.forEach(each_P_3)
+            it.p.forEach(each_P_2)
             if best > 0.25:
                 out.push({"i": i, "score": best, "a": it.a})
-        F.items.forEach(each_it_2)
-        return out.sort(lambda a, b: b.score - a.score).slice(0, 4)
-    LW.factNear = fn_q_7
+        F.items.forEach(each_it_3)
+        def compare_a_4(a, b):
+            return b.score - a.score
+        return out.sort(compare_a_4).slice(0, 4)
+    LW.factNear = fact_near
     # ---------- 7. summaries (extractive: only your own sentences, nothing made up) ----------
-    SUM_STOP = new Set("a an the of to in on for and or with is are was were be been it its this that these those you your we our they them from as at by can will would should do does did not no if then than so but also into out up down over about how what when where which who more most some any each other such only just very too have has had i my me he she his her their there here".split(" "))
+    SUM_STOP = Set("a an the of to in on for and or with is are was were be been it its this that these those you your we our they them from as at by can will would should do does did not no if then than so but also into out up down over about how what when where which who more most some any each other such only just very too have has had i my me he she his her their there here".split(" "))
     def plainText(md):
-        return String(md or "").replace(regex(r"```[\s\S]*?```", "g"), " ").replace(regex(r"^::[a-z]+.*$", "gm"), " ").replace(regex(r"^::end$", "gm"), " ").replace(regex(r"^\|[ -:|{}a-z]*\|\{?[a-z]*\}?$", "gm"), " ").replace(regex(r"^\|(.+)\|$", "gm"), lambda m, r: r.split("|").join(". ")).replace(regex(r"#[A-Z]{1,2}#([^#\n]*)#[#_~=\]\[>-]?", "g"), "$1").replace(regex(r"\+\+[A-Z]{1,2}[^A-Za-z0-9\s]{1,3}([^+\n]*)\+\+", "g"), "$1").replace(regex(r"!!?[#:;=\[\]\-_0-9]*[A-Z]{1,2}#([^#\n]*)#", "g"), "$1").replace(regex(r"\[([^\]]+)\]\([^)]*\)", "g"), "$1").replace(regex(r"\*\*([^*]+)\*\*", "g"), "$1").replace(regex(r"__([^_]+)__", "g"), "$1").replace(regex(r"\*([^*\n]+)\*", "g"), "$1").replace(regex(r"`([^`]+)`", "g"), "$1").replace(regex(r"^[-*+] \[[ xX]\] ", "gm"), "").replace(regex(r"^[-*+] ", "gm"), "").replace(regex(r"^\d+\. ", "gm"), "").replace(regex(r"^>+ ?", "gm"), "").replace(regex(r"^-# ", "gm"), "").replace(regex(r"\{[a-z]+\}", "g"), "").replace(regex(r"::[a-z]+\{[^}]*\}", "g"), " ")
+        def replace_m_3(m, r):
+            return r.split("|").join(". ")
+        return String(md or "").replace(regex(r"```[\s\S]*?```", "g"), " ").replace(regex(r"^::[a-z]+.*$", "gm"), " ").replace(regex(r"^::end$", "gm"), " ").replace(regex(r"^\|[ -:|{}a-z]*\|\{?[a-z]*\}?$", "gm"), " ").replace(regex(r"^\|(.+)\|$", "gm"), replace_m_3).replace(regex(r"#[A-Z]{1,2}#([^#\n]*)#[#_~=\]\[>-]?", "g"), "$1").replace(regex(r"\+\+[A-Z]{1,2}[^A-Za-z0-9\s]{1,3}([^+\n]*)\+\+", "g"), "$1").replace(regex(r"!!?[#:;=\[\]\-_0-9]*[A-Z]{1,2}#([^#\n]*)#", "g"), "$1").replace(regex(r"\[([^\]]+)\]\([^)]*\)", "g"), "$1").replace(regex(r"\*\*([^*]+)\*\*", "g"), "$1").replace(regex(r"__([^_]+)__", "g"), "$1").replace(regex(r"\*([^*\n]+)\*", "g"), "$1").replace(regex(r"`([^`]+)`", "g"), "$1").replace(regex(r"^[-*+] \[[ xX]\] ", "gm"), "").replace(regex(r"^[-*+] ", "gm"), "").replace(regex(r"^\d+\. ", "gm"), "").replace(regex(r"^>+ ?", "gm"), "").replace(regex(r"^-# ", "gm"), "").replace(regex(r"\{[a-z]+\}", "g"), "").replace(regex(r"::[a-z]+\{[^}]*\}", "g"), " ")
     # ---------- 8. questions about a document: the best matching sentences of the document itself ----------
-    def fn_md_2(md, q):
+    def ask_doc(md, q):
         src = String(md or "")
         body = plainText(src.replace(regex(r"^#{1,6}\s+(.*)$", "gm"), "$1."))
         sents = []
         def each_para(para):
-            def each_x_2(x):
+            def each_x_3(x):
                 x = x.replace(regex(r"\s+", "g"), " ").replace(regex(r"^[-*+]\s+", ""), "").trim()
                 if x.split(" ").length >= 3 and regex(r"[a-z]{3}", "i").test(x):
                     sents.push(x)
-            para.trim().split(regex("(?<=[.!?])\\s+(?=[A-Z\"'(\\[])", "")).forEach(each_x_2)
+            para.trim().split(regex("(?<=[.!?])\\s+(?=[A-Z\"'(\\[])", "")).forEach(each_x_3)
         body.split(regex(r"\n+", "")).forEach(each_para)
         if sents.length < 2:
             return None
-        qt = toks(String(q or "")).filter(lambda w: not SUM_STOP.has(w) and w.length > 2 and not regex(r"^(say|says|said|doc|document|page|tell|mention|mentions|about|written|text|note|notes)$", "").test(w)).map(stem)
+        def keep_w_5(w):
+            return not SUM_STOP.has(w) and w.length > 2 and not regex(r"^(say|says|said|doc|document|page|tell|mention|mentions|about|written|text|note|notes)$", "").test(w)
+        qt = toks(String(q or "")).filter(keep_w_5).map(stem)
         if not qt.length:
             return None
         df = {}
-        def map_x(x):
-            set = new Set(toks(x).map(stem))
+        def map_x_7(x):
+            set = Set(toks(x).map(stem))
             def each_w_3(w):
                 df[w] = (df[w] or 0) + 1
             set.forEach(each_w_3)
             return set
-        st = sents.map(map_x)
-        idf = lambda w: Math.log(1 + sents.length / (1 + (df[w] or 0)))
-        def map_x_2(x, i):
+        st = sents.map(map_x_7)
+        def idf(w):
+            return Math.log(1 + sents.length / (1 + (df[w] or 0)))
+        def map_x_8(x, i):
             sc = 0
             hit = 0
             def each_w_4(w):
@@ -880,22 +1062,32 @@ def fn_root_o5if_2(root):
                     hit += 1
             qt.forEach(each_w_4)
             return {"x": x, "i": i, "sc": sc / Math.sqrt(Math.max(4, st[i].size)) * (0.6 + 0.4 * hit / qt.length), "hit": hit}
-        scored = sents.map(map_x_2).filter(lambda r: r.hit > 0).sort(lambda a, b: b.sc - a.sc)
+        def keep_r(r):
+            return r.hit > 0
+        def compare_a_5(a, b):
+            return b.sc - a.sc
+        scored = sents.map(map_x_8).filter(keep_r).sort(compare_a_5)
         if not scored.length or scored[0].hit < Math.min(2, qt.length) and scored[0].sc < 0.35:
             return None
-        return scored.slice(0, 2).filter(lambda r, k: k == 0 or r.sc > scored[0].sc * 0.6).sort(lambda a, b: a.i - b.i).map(lambda r: r.x)
-    LW.askDoc = fn_md_2
-    def fn_md_3(md, o):
+        def keep_r_2(r, k):
+            return k == 0 or r.sc > scored[0].sc * 0.6
+        def compare_a_6(a, b):
+            return a.i - b.i
+        def map_r_2(r):
+            return r.x
+        return scored.slice(0, 2).filter(keep_r_2).sort(compare_a_6).map(map_r_2)
+    LW.askDoc = ask_doc
+    def summarize_2(md, o):
         o = o or {}
         src = String(md or "")
         heads = []
-        def each_l_3(l):
+        def each_l_4(l):
             m = regex(r"^(#{1,6})\s+(.+)$", "").exec(l)
             if m:
-                const t = plainText(m[2]).replace(regex(r"\s*#+\s*$", ""), "").trim()
+                t = plainText(m[2]).replace(regex(r"\s*#+\s*$", ""), "").trim()
                 if t and m[1].length <= 3:
                     heads.push(t)
-        src.split("\n").forEach(each_l_3)
+        src.split("\n").forEach(each_l_4)
         body = plainText(src.replace(regex(r"^#{1,6}\s+.*$", "gm"), " "))
         words = body.split(regex(r"\s+", "")).filter(Boolean).length
         sents = []
@@ -911,54 +1103,74 @@ def fn_root_o5if_2(root):
         if sents.length < 2:
             return {"empty": True, "stats": stats}
         tf = {}
-        def each_x_3(x):
-            def each_w_6(w):
+        def each_x_4(x):
+            def each_w_5(w):
                 if not SUM_STOP.has(w) and w.length > 2:
                     const k = stem(w)
                     tf[k] = (tf[k] or 0) + 1
-            return toks(x.s).forEach(each_w_6)
-        sents.forEach(each_x_3)
-        titleWords = new Set(toks(heads[0] or "").map(stem))
+            return toks(x.s).forEach(each_w_5)
+        sents.forEach(each_x_4)
+        titleWords = Set(toks(heads[0] or "").map(stem))
         maxTf = Math.max(*Object.values(tf), 1)
-        def each_x_4(x, idx):
-            ws = toks(x.s).filter(lambda w: not SUM_STOP.has(w) and w.length > 2).map(stem)
-            sc = ws.reduce(lambda a, w: a + (tf[w] or 0) / maxTf, 0) / Math.sqrt(ws.length or 1)
+        def each_x_5(x, idx):
+            def keep_w_6(w):
+                return not SUM_STOP.has(w) and w.length > 2
+            ws = toks(x.s).filter(keep_w_6).map(stem)
+            def reduce_a_6(a, w):
+                return a + (tf[w] or 0) / maxTf
+            sc = ws.reduce(reduce_a_6, 0) / Math.sqrt(ws.length or 1)
             if idx < 3:
                 sc *= 1.25 - idx * 0.07
             if x.si == 0:
                 sc *= 1.12
-            def each_w_7(w):
+            def each_w_6(w):
                 if titleWords.has(w):
                     sc *= 1.06
-            ws.forEach(each_w_7)
+            ws.forEach(each_w_6)
             if regex(r"\d", "").test(x.s):
                 sc *= 1.04
             if x.n > 40:
                 sc *= 0.85
             x.sc = sc
             x.idx = idx
-        sents.forEach(each_x_4)
+        sents.forEach(each_x_5)
         k = 3 if o.length == "short" else (8 if o.length == "long" else 5)
         chosen = []
-        def each_x_5(x):
+        def compare_a_7(a, b):
+            return b.sc - a.sc
+        def each_x_6(x):
             if chosen.length >= k:
                 return
-            a = new Set(toks(x.s).filter(lambda w: not SUM_STOP.has(w)).map(stem))
+            def keep_w_7(w):
+                return not SUM_STOP.has(w)
+            a = Set(toks(x.s).filter(keep_w_7).map(stem))
             def any_c(c):
-                b = toks(c.s).filter(lambda w: not SUM_STOP.has(w)).map(stem)
-                inter = b.filter(lambda w: a.has(w)).length
+                def keep_w_8(w):
+                    return not SUM_STOP.has(w)
+                b = toks(c.s).filter(keep_w_8).map(stem)
+                def keep_w_9(w):
+                    return a.has(w)
+                inter = b.filter(keep_w_9).length
                 return inter / Math.max(1, Math.min(a.size, b.length)) > 0.6
             dup = chosen.some(any_c)
             if not dup:
                 chosen.push(x)
-        sents.slice().sort(lambda a, b: b.sc - a.sc).forEach(each_x_5)
-        chosen.sort(lambda a, b: a.idx - b.idx)
-        def map_2([w]):
-            raw = body.match(new RegExp("\\b" + w + "[a-z]*\\b", "i"))
+        sents.slice().sort(compare_a_7).forEach(each_x_6)
+        def compare_a_8(a, b):
+            return a.idx - b.idx
+        chosen.sort(compare_a_8)
+        def keep_2([w]):
+            return w.length > 3
+        def compare_a_9(a, b):
+            return b[1] - a[1]
+        def map_6([w]):
+            raw = body.match(RegExp("\\b" + w + "[a-z]*\\b", "i"))
             return raw[0].toLowerCase() if raw else w
-        terms = Object.entries(tf).filter(lambda [w]: w.length > 3).sort(lambda a, b: b[1] - a[1]).slice(0, 6).map(map_2)
-        return {"sentences": chosen.map(lambda c: c.s), "terms": [*new Set(terms)], "heads": heads, "stats": stats, "title": heads[0] or ""}
-    LW.summarize = fn_md_3
+        terms = Object.entries(tf).filter(keep_2).sort(compare_a_9).slice(0, 6).map(map_6)
+        def map_c_5(c):
+            return c.s
+        return {"sentences": chosen.map(map_c_5), "terms": [*Set(terms)], "heads": heads, "stats": stats, "title": heads[0] or ""}
+    LW.summarize = summarize_2
     root.LibWrite = LW
     if typeof(module) != "undefined" and module.exports:
         module.exports = LW
@@ -976,48 +1188,63 @@ def fn_root_o5if_3(root):
         except Exception as e:
             return None
     LS = fn_4()
-    def fn_k(k, d):
+    def get_2(k, d):
         try:
-            const v = LS and LS.getItem("lib-" + k)
+            v = LS and LS.getItem("lib-" + k)
             return d if v == None else JSON.parse(v)
         except Exception as e:
             return d
-    def fn_k_2(k, v):
+    def set_2(k, v):
         try:
             LS and LS.setItem("lib-" + k, JSON.stringify(v))
         except Exception as e:
             # no storage
             pass
-    mem = {"get": fn_k, "set": fn_k_2}
+    mem = {"get": get_2, "set": set_2}
     def hash(s):
         h = 7
         cfor let i = 0; i < s.length; i += 1:
             h = h * 31 + s.charCodeAt(i) >>> 0
         return h
-    pick = lambda a, seed: a[Math.abs(seed | 0) % a.length]
-    rnd = lambda n: Math.floor(Math.random() * n)
-    words = lambda t: t.toLowerCase().replace(regex(r"[^a-z0-9#' ]+", "g"), " ").split(regex(r"\s+", "")).filter(Boolean)
+    def pick(a, seed):
+        return a[Math.abs(seed | 0) % a.length]
+    def rnd(n):
+        return Math.floor(Math.random() * n)
+    def words(t):
+        return t.toLowerCase().replace(regex(r"[^a-z0-9#' ]+", "g"), " ").split(regex(r"\s+", "")).filter(Boolean)
     # =========================================================== colors
     NAMES = {"red": "#ef4444", "crimson": "#dc143c", "scarlet": "#ff2400", "orange": "#f97316", "amber": "#f59e0b", "gold": "#e6b422", "golden": "#e6b422", "yellow": "#facc15", "lemon": "#f5e642", "lime": "#84cc16", "green": "#22c55e", "emerald": "#10b981", "mint": "#5eead4", "teal": "#14b8a6", "turquoise": "#2dd4bf", "cyan": "#06b6d4", "aqua": "#22d3ee", "sky": "#38bdf8", "blue": "#3b82f6", "navy": "#1e3a8a", "indigo": "#6366f1", "violet": "#8b5cf6", "purple": "#a855f7", "lavender": "#c4b5fd", "magenta": "#d946ef", "pink": "#ec4899", "rose": "#f43f5e", "coral": "#fb7185", "peach": "#fdba74", "brown": "#92400e", "chocolate": "#7b3f00", "gray": "#6b7280", "grey": "#6b7280", "slate": "#64748b", "silver": "#c0c7d1", "black": "#111827", "white": "#f8fafc", "cream": "#fff7e0"}
     def hex2(h):
         h = h.replace("#", "")
         if h.length == 3:
-            h = h.replace(regex(r".", "g"), lambda c: c + c)
-        return [0, 2, 4].map(lambda i: parseInt(h.substr(i, 2), 16))
-    toHex = lambda a: "#" + a.map(lambda v: Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("")
+            def replace_c(c):
+                return c + c
+            h = h.replace(regex(r".", "g"), replace_c)
+        def map_i(i):
+            return parseInt(h.substr(i, 2), 16)
+        return [0, 2, 4].map(map_i)
+    def toHex(a):
+        def map_v(v):
+            return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")
+        return "#" + a.map(map_v).join("")
     def mix(a, b, k):
         x = hex2(a)
         y = hex2(b)
-        return toHex(x.map(lambda v, i: v * (1 - k) + y[i] * k))
-    light = lambda c, k: mix(c, "#ffffff", k)
-    dark = lambda c, k: mix(c, "#000000", k)
+        def map_v_2(v, i):
+            return v * (1 - k) + y[i] * k
+        return toHex(x.map(map_v_2))
+    def light(c, k):
+        return mix(c, "#ffffff", k)
+    def dark(c, k):
+        return mix(c, "#000000", k)
     def lum(c):
-        def map_v(v):
+        def map_v_3(v):
             v /= 255
             return v / 12.9 if v < 0.04 else Math.pow((v + 0.055) / 1.055, 2.4)
-        f = hex2(c).map(map_v)
+        f = hex2(c).map(map_v_3)
         return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]
-    ink = lambda bg: dark(bg, 0.78) if lum(bg) > 0.42 else "#ffffff"
+    def ink(bg):
+        return dark(bg, 0.78) if lum(bg) > 0.42 else "#ffffff"
     def rgba(c, a):
         x = hex2(c)
         return "rgba(" + x[0] + "," + x[1] + "," + x[2] + "," + a + ")"
@@ -1028,7 +1255,7 @@ def fn_root_o5if_3(root):
         low = t.toLowerCase()
         p = Object.assign({"hasColor": False, "c1": "#3b82f6", "c2": None, "finish": "gel", "shape": "pill", "border": None, "bw": None, "shadow": "normal", "size": "m", "bold": True, "caps": False, "italic": False, "mono": False, "name": ""}, base or {})
         found = []
-        re = new RegExp("\\b(" + Object.keys(NAMES).join("|") + ")\\b|(#[0-9a-f]{6}|#[0-9a-f]{3})\\b", "gi")
+        re = RegExp("\\b(" + Object.keys(NAMES).join("|") + ")\\b|(#[0-9a-f]{6}|#[0-9a-f]{3})\\b", "gi")
         let m
         while (m := re.exec(low)):
             found.push(m[2] if m[2] else NAMES[m[1]])
@@ -1105,11 +1332,15 @@ def fn_root_o5if_3(root):
                 p.border = "none"
         return p
     def buildStyle(p):
+        def find_s(s):
+            return s[0] == p.shape
         c = p.c1
         c2 = p.c2 or light(c, 0.35)
-        D = lambda k: dark(c, k)
-        L = lambda k: light(c, k)
-        radius = (SHAPES.find(lambda s: s[0] == p.shape) or SHAPES[0])[2]
+        def D(k):
+            return dark(c, k)
+        def L(k):
+            return light(c, k)
+        radius = (SHAPES.find(find_s) or SHAPES[0])[2]
         pad = {"s": "1px 8px", "m": "2px 11px", "l": "4px 16px"}[p.size]
         fs = {"s": ".82em", "m": ".95em", "l": "1.2em"}[p.size]
         d = []
@@ -1193,7 +1424,9 @@ def fn_root_o5if_3(root):
         if p.border == "none":
             border = "none"
         if p.shadow == "none":
-            shadow = shadow.split(regex(r",(?![^(]*\))", "")).filter(lambda x: regex(r"inset", "").test(x)).join(",")
+            def keep_x_4(x):
+                return regex(r"inset", "").test(x)
+            shadow = shadow.split(regex(r",(?![^(]*\))", "")).filter(keep_x_4).join(",")
         elif p.shadow == "big":
             shadow = (shadow + ", " if shadow else "") + "0 10px 22px rgba(0,0,0,.32)"
         elif p.shadow == "soft":
@@ -1204,7 +1437,9 @@ def fn_root_o5if_3(root):
         d.push("border-radius: " + radius, "padding: " + pad, "font-size: " + fs, "font-weight: " + (800 if p.bold else 500))
         if shadow:
             d.push("box-shadow: " + shadow)
-        extra.forEach(lambda x: d.push(x))
+        def each_x_7(x):
+            return d.push(x)
+        extra.forEach(each_x_7)
         if p.caps:
             d.push("text-transform: uppercase", "letter-spacing: .06em")
         if p.italic:
@@ -1214,7 +1449,9 @@ def fn_root_o5if_3(root):
         d.push("margin: 0 2px", "white-space: nowrap")
         return d
     def slugName(p):
-        colorName = Object.keys(NAMES).find(lambda k: NAMES[k] == p.c1) or "custom" if p.hasColor else ""
+        def find_k(k):
+            return NAMES[k] == p.c1
+        colorName = Object.keys(NAMES).find(find_k) or "custom" if p.hasColor else ""
         return p.name or (("glossy" if p.finish == "gel" else p.finish) + ("-" + colorName if colorName else "") + "-" + p.shape).replace(regex(r"[^a-z0-9-]", "g"), "")
     STYLE_RE = regex(r"^\s*(\/style\b|(?:please |can you |could you |help me |i want |i need |let's |lets )?(?:create|make|design|build|invent|generate|craft|come up with|give me|new)\b.{0,40}\b(?:keydown\s+)?(?:style|chip|badge|highlight(?:er)?|label|pill|tag style)\b)", "i")
     STYLE_TWEAK = regex(r"\b(bigger|larger|smaller|rounder|squarer|darker|lighter|brighter|more glow|glowier|glossier|flatter|add (a )?border|remove (the )?border|make it|change it|now (in|with|make)|another color|different color)\b", "i")
@@ -1227,8 +1464,10 @@ def fn_root_o5if_3(root):
         if not tweak and not regex(r"\S", "").test(body.replace(regex(r"\b(create|make|design|build|a|an|the|me|keydown|style|chip|badge)\b", "gi"), "")) and not opts.force:
             return {"ask": True}
         if opts.recolor or regex(r"\b(another|different) colou?r\b", "i").test(text):
-            const ks = Object.keys(NAMES)
-            const i = ks.findIndex(lambda k: NAMES[k] == p.c1)
+            def find_index_k(k):
+                return NAMES[k] == p.c1
+            ks = Object.keys(NAMES)
+            i = ks.findIndex(find_index_k)
             p.c1 = NAMES[ks[(i + 5 + rnd(5)) % ks.length]]
             p.hasColor = True
         lastStyle = p
@@ -1240,7 +1479,8 @@ def fn_root_o5if_3(root):
     # =========================================================== 2. the code helper
     # each pattern: id, words that must appear (any group scores), title, lines per language, notes
     CODE = []
-    add = lambda id, kw, title, note, js_, py, html: CODE.push({"id": id, "kw": kw, "title": title, "note": note, "js": js_, "py": py, "html": html})
+    def add(id, kw, title, note, js_, py, html):
+        return CODE.push({"id": id, "kw": kw, "title": title, "note": note, "js": js_, "py": py, "html": html})
     add("debounce", ["debounce", "delay input", "wait until stops typing"], "Debounce a function", "It waits until calls stop for `ms` milliseconds, then runs once. Great for search boxes!", "function debounce(fn, ms = 300) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n}\n\nconst onType = debounce((text) => console.log(\"search:\", text), 400);")
     add("throttle", ["throttle", "rate limit", "at most once"], "Throttle a function", "It runs at most once every `ms` milliseconds, useful for scroll and resize events!", "function throttle(fn, ms = 200) {\n  let last = 0;\n  return (...args) => {\n    const now = Date.now();\n    if (now - last >= ms) { last = now; fn(...args); }\n  };\n}")
     add("fetchjson", ["fetch", "json", "api", "request", "http", "get data"], "Fetch JSON with error handling", "It checks `response.ok`, so a 404 does not slip through as data!", "async function getJson(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error(\"Request failed: \" + res.status);\n  return res.json();\n}\n\ngetJson(\"https://example.com/data.json\")\n  .then((data) => console.log(data))\n  .catch((err) => console.error(err));", "import json\nfrom urllib.request import urlopen\n\ndef get_json(url):\n    with urlopen(url) as res:\n        return json.load(res)\n\nprint(get_json(\"https://example.com/data.json\"))")
@@ -1322,17 +1562,19 @@ def fn_root_o5if_3(root):
             return None
         lang = langOf(text, None if again else None) or ("js" if c.js else ("py" if c.py else "html"))
         if not c[lang]:
-            const alt = "js" if c.js else ("py" if c.py else "html")
+            alt = "js" if c.js else ("py" if c.py else "html")
             lang = alt
         src = c[lang]
         nm = regex(r"\b(?:called|named|name it)\s+([a-zA-Z_]\w*)", "").exec(text)
         fn = regex(r"function\s+([A-Za-z_]\w*)|def\s+([A-Za-z_]\w*)|const\s+([A-Za-z_]\w*)\s*=", "").exec(src)
         if nm and fn:
-            const old = fn[1] or fn[2] or fn[3]
-            src = src.split(new RegExp("\\b" + old + "\\b", "g")).join(nm[1])
+            old = fn[1] or fn[2] or fn[3]
+            src = src.split(RegExp("\\b" + old + "\\b", "g")).join(nm[1])
         other = (regex(r"(?:^|[\s(])(c\+\+|c#|java|rust|golang|php|ruby|swift|kotlin|typescript|perl|lua)(?=$|[\s?!.,)])", "i").exec(text) or [])[1] or ""
         lastCode = {"c": c, "lang": lang}
-        langs = ["js", "py", "html"].filter(lambda l: c[l] and l != lang)
+        def keep_l_3(l):
+            return c[l] and l != lang
+        langs = ["js", "py", "html"].filter(keep_l_3)
         return {"id": c.id, "title": c.title, "note": c.note, "lang": lang, "src": src, "langs": langs, "other": other}
     # =========================================================== 3. chat with memory
     JOKES = ["Why do programmers prefer dark mode? Because light attracts bugs!", "There are 10 kinds of people: those who understand binary and those who do not!", "A SQL query walks into a bar, sees two tables and asks: \"Can I join you?\"", "Why did the developer go broke? He used up all his cache!", "I would tell you a UDP joke, but you might not get it!", "How many programmers does it take to change a light bulb? None, that is a hardware problem!", "Why was the JavaScript developer sad? He did not know how to null his feelings!", "What is a bear's favorite editor? Vim, because it has such a deep growl curve!", "I asked my notes app for a joke. It said: \"Untitled\"!", "Why do Keydown chips never get lonely? They always come in a bubble!", "A programmer's partner says: \"Go to the store and get a loaf of bread. If they have eggs, get a dozen.\" He came home with 12 loaves!", "Why did the array break up with the loop? It felt like they were going in circles!", "Debugging: being the detective in a crime movie where you are also the murderer!", "Why did the function stay calm? It always returned!", "What did the CSS say to the HTML? \"Looking good today!\""]
@@ -1350,7 +1592,9 @@ def fn_root_o5if_3(root):
         if lastChat and AGAIN[lastChat] and regex(r"^\s*(another|again|one more|more|next|haha|lol)\b[\s!?.]*$", "i").test(t):
             t = AGAIN[lastChat]
         if (m := CHAT_RE.name.exec(t)) and not regex(r"\b(is|are)\b.*\?", "").test(t):
-            const n = m[1].trim().replace(regex(r"\b(and|but|i|so)\b.*$", "i"), "").trim().replace(regex(r"\b\w", "g"), lambda c: c.toUpperCase())
+            def replace_c_2(c):
+                return c.toUpperCase()
+            const n = m[1].trim().replace(regex(r"\b(and|but|i|so)\b.*$", "i"), "").trim().replace(regex(r"\b\w", "g"), replace_c_2)
             if n:
                 mem.set("name", n)
                 return {"md": "Nice to meet you, ++C}" + n + "++! I will remember your name on this device. You can ask me \"what is my name?\" any time!", "actions": [{"kind": "ask", "label": "What can you do?", "icon": "help", "text": "What can you do?"}]}
@@ -1371,7 +1615,9 @@ def fn_root_o5if_3(root):
             const notes = mem.get("notes", [])
             if not n and not notes.length:
                 return {"md": "I do not know anything about you yet! Tell me your name (\"my name is ...\") or say \"remember that ...\" and I will keep it on this device!", "actions": []}
-            return {"md": "Here is what I remember" + (" about ++C}" + n + "++" if n else "") + ":\n\n" + (notes.map(lambda x: "- " + x).join("\n") if notes.length else "- nothing else yet") + "\n\n-# Only stored on this device. Say \"forget everything\" to clear it!", "actions": [{"kind": "ask", "label": "Forget everything", "icon": "trash", "text": "Forget everything"}]}
+            def map_x_9(x):
+                return "- " + x
+            return {"md": "Here is what I remember" + (" about ++C}" + n + "++" if n else "") + ":\n\n" + (notes.map(map_x_9).join("\n") if notes.length else "- nothing else yet") + "\n\n-# Only stored on this device. Say \"forget everything\" to clear it!", "actions": [{"kind": "ask", "label": "Forget everything", "icon": "trash", "text": "Forget everything"}]}
         if riddle and CHAT_RE.giveup.test(t):
             const a = riddle[1]
             riddle = None
@@ -1397,27 +1643,31 @@ def fn_root_o5if_3(root):
             return {"md": "I rolled a d" + n + "... ++Y##" + (1 + rnd(n)) + "++!", "actions": [{"kind": "ask", "label": "Roll again", "icon": "sparkle", "text": "Roll a die"}]}
         if (m := CHAT_RE.random.exec(t)):
             const a = +m[2] if m[2] else 1
-            const b = +m[3] if m[3] else 100
-            const lo = Math.min(a, b)
-            const hi = Math.max(a, b)
+            b = +m[3] if m[3] else 100
+            lo = Math.min(a, b)
+            hi = Math.max(a, b)
             return {"md": "Your random number is ++Y##" + (lo + rnd(hi - lo + 1)) + "++ (from " + lo + " to " + hi + ")!", "actions": []}
         if (m := CHAT_RE.choose.exec(t)):
-            const opts = m[1].split(regex(r"\s*(?:,|\bor\b)\s*", "i")).map(lambda x: x.replace(regex(r"[?!.]+$", ""), "").trim()).filter(Boolean)
+            def map_x_10(x):
+                return x.replace(regex(r"[?!.]+$", ""), "").trim()
+            opts = m[1].split(regex(r"\s*(?:,|\bor\b)\s*", "i")).map(map_x_10).filter(Boolean)
             if opts.length > 1:
                 return {"md": "I pick ++Y##" + opts[rnd(opts.length)] + "++! Trust the bear!", "actions": [{"kind": "ask", "label": "Pick again", "icon": "sparkle", "text": t}]}
         if CHAT_RE.quote.test(t):
             lastChat = "quote"
             return {"md": "#C#" + QUOTES[rnd(QUOTES.length)] + "#", "actions": [{"kind": "ask", "label": "Another one", "icon": "sparkle", "text": "Inspire me"}]}
         if (m := CHAT_RE.feel.exec(t)):
-            const f = m[1].toLowerCase()
-            const who = mem.get("name", "")
-            const nm = ", " + who if who else ""
-            const R = {"bored": ["Bored" + nm + "? Let us fix that! I can tell you a joke, give you a riddle, or you can invent a brand new Keydown style with me!", ["Tell me a joke", "Give me a riddle", "Create a neon pink pill style"]], "sad": ["I am sorry you feel sad" + nm + ". I am only a small bear program, but I am here! Maybe a tiny win helps: write one sentence in a note, or hear something kind?", ["Inspire me", "Tell me a joke"]], "tired": ["Tired" + nm + "? Rest is productive too! If you must write, I can draft a document for you so you only have to edit it!", ["Write a to-do list", "Inspire me"]], "stressed": ["Take one slow breath" + nm + ". Then let us shrink the problem: write down the three things on your mind and I will help you order them!", ["Write a checklist", "Inspire me"]], "anxious": ["That sounds hard" + nm + ". One thing at a time: want me to turn what is on your mind into a small checklist?", ["Write a checklist"]], "happy": ["That is wonderful" + nm + "! Let us use the good mood: shall we make something fun, like a new style?", ["Create a rainbow pill style", "Tell me a joke"]], "excited": ["Ooh, I love that energy" + nm + "! What are we making?", ["Create a glossy gold style", "Write a project plan"]], "lonely": ["You are not alone" + nm + ", I am right here! I am a small program, but I enjoy the company. Want to chat, or play a riddle?", ["Give me a riddle", "Tell me a joke"]], "angry": ["That sounds frustrating" + nm + ". Let it out, then try this: write what annoyed you in a note, and delete it afterwards!", ["Inspire me"]], "sleepy": ["Sleepy" + nm + "? A short walk and a glass of water work wonders!", ["Inspire me"]], "nervous": ["Nerves mean it matters" + nm + "! Do you want help preparing? I can write a checklist or a plan!", ["Write a checklist"]], "proud": ["You should be proud" + nm + "! Tell me what you did!", []], "overwhelmed": ["Overwhelmed" + nm + "? Let us make the pile smaller: I can turn it into a checklist or a plan with small steps!", ["Write a checklist", "Write a plan"]]}
-            const r = R[f]
-            return {"md": r[0], "actions": r[1].map(lambda x: {"kind": "ask", "label": x, "icon": "sparkle", "text": x})}
+            f = m[1].toLowerCase()
+            who = mem.get("name", "")
+            nm = ", " + who if who else ""
+            R = {"bored": ["Bored" + nm + "? Let us fix that! I can tell you a joke, give you a riddle, or you can invent a brand new Keydown style with me!", ["Tell me a joke", "Give me a riddle", "Create a neon pink pill style"]], "sad": ["I am sorry you feel sad" + nm + ". I am only a small bear program, but I am here! Maybe a tiny win helps: write one sentence in a note, or hear something kind?", ["Inspire me", "Tell me a joke"]], "tired": ["Tired" + nm + "? Rest is productive too! If you must write, I can draft a document for you so you only have to edit it!", ["Write a to-do list", "Inspire me"]], "stressed": ["Take one slow breath" + nm + ". Then let us shrink the problem: write down the three things on your mind and I will help you order them!", ["Write a checklist", "Inspire me"]], "anxious": ["That sounds hard" + nm + ". One thing at a time: want me to turn what is on your mind into a small checklist?", ["Write a checklist"]], "happy": ["That is wonderful" + nm + "! Let us use the good mood: shall we make something fun, like a new style?", ["Create a rainbow pill style", "Tell me a joke"]], "excited": ["Ooh, I love that energy" + nm + "! What are we making?", ["Create a glossy gold style", "Write a project plan"]], "lonely": ["You are not alone" + nm + ", I am right here! I am a small program, but I enjoy the company. Want to chat, or play a riddle?", ["Give me a riddle", "Tell me a joke"]], "angry": ["That sounds frustrating" + nm + ". Let it out, then try this: write what annoyed you in a note, and delete it afterwards!", ["Inspire me"]], "sleepy": ["Sleepy" + nm + "? A short walk and a glass of water work wonders!", ["Inspire me"]], "nervous": ["Nerves mean it matters" + nm + "! Do you want help preparing? I can write a checklist or a plan!", ["Write a checklist"]], "proud": ["You should be proud" + nm + "! Tell me what you did!", []], "overwhelmed": ["Overwhelmed" + nm + "? Let us make the pile smaller: I can turn it into a checklist or a plan with small steps!", ["Write a checklist", "Write a plan"]]}
+            r = R[f]
+            def map_x_11(x):
+                return {"kind": "ask", "label": x, "icon": "sparkle", "text": x}
+            return {"md": r[0], "actions": r[1].map(map_x_11)}
         if (m := CHAT_RE.fav.exec(t)):
-            const w = m[1].toLowerCase().replace("colour", "color")
-            const L = {"color": "My favorite color is ++C}cyan++, obviously! It is the color of my fur-trimmed scarf!", "food": "Salmon and honey, in that order! What is yours?", "language": "I like JavaScript, because it runs right in the chat, and Python, because it reads like a friendly note!", "animal": "Bears, naturally! Second place goes to otters!", "style": "The Gel Bubble chip `#C#text#`! It is where I started, and it looks great on every page!", "chip": "Gel Bubble! #C#Bubble# is a classic!", "number": "Seven! It always feels lucky!", "season": "Autumn! Cozy notes, warm drinks and falling leaves!"}
+            w = m[1].toLowerCase().replace("colour", "color")
+            L = {"color": "My favorite color is ++C}cyan++, obviously! It is the color of my fur-trimmed scarf!", "food": "Salmon and honey, in that order! What is yours?", "language": "I like JavaScript, because it runs right in the chat, and Python, because it reads like a friendly note!", "animal": "Bears, naturally! Second place goes to otters!", "style": "The Gel Bubble chip `#C#text#`! It is where I started, and it looks great on every page!", "chip": "Gel Bubble! #C#Bubble# is a classic!", "number": "Seven! It always feels lucky!", "season": "Autumn! Cozy notes, warm drinks and falling leaves!"}
             return {"md": L[w] or "I do not have a favorite there yet!", "actions": []}
         if CHAT_RE.can.test(t):
             return {"md": "Here is what I can do:\n\n- ++C}Write documents++: plans, notes, letters, guides and 40+ more kinds\n- ++C}Make Keydown styles++: describe one (\"a glossy red pill\") and I build a real `@style` for you with a live preview\n- ++C}Write code++: JavaScript, Python, HTML and CSS from a shelf of patterns I know well, some you can run right here\n- ++C}Answer questions++ about Keydown and the Radii Office apps, plus a checked shelf of facts\n- ++C}Summarize++ your page or a pasted text\n- ++C}Chat++: jokes, riddles, dice, quotes, and I remember your name if you tell me\n\n-# I am a small program, not a giant neural network: when I do not know something I say so instead of guessing!", "actions": [{"kind": "ask", "label": "Make me a style", "icon": "sparkle", "text": "Create a glossy red pill style"}, {"kind": "ask", "label": "Write some code", "icon": "file", "text": "Write a debounce function"}, {"kind": "ask", "label": "Tell me a joke", "icon": "sparkle", "text": "Tell me a joke"}]}
@@ -1451,8 +1701,17 @@ def fn_root_o5if_3(root):
         if lastChat and regex(r"^\s*(another|again|one more|more|next|haha|lol)\b[\s!?.]*$", "i").test(t):
             return "chat"
         return None
-    codeTitles = lambda: CODE.map(lambda c: c.title)
-    root.LibSkills = {"shelf": CODE, "addPattern": lambda o: CODE.push(o), "codeTitles": codeTitles, "intent": intent, "style": style, "code": code, "chat": chat, "parseStyle": parseStyle, "buildStyle": buildStyle, "codeCount": lambda: CODE.length, "remember": lambda: {"name": mem.get("name", ""), "notes": mem.get("notes", [])}}
+    def codeTitles():
+        def map_c_6(c):
+            return c.title
+        return CODE.map(map_c_6)
+    def add_pattern(o):
+        return CODE.push(o)
+    def code_count():
+        return CODE.length
+    def remember_2():
+        return {"name": mem.get("name", ""), "notes": mem.get("notes", [])}
+    root.LibSkills = {"shelf": CODE, "addPattern": add_pattern, "codeTitles": codeTitles, "intent": intent, "style": style, "code": code, "chat": chat, "parseStyle": parseStyle, "buildStyle": buildStyle, "codeCount": code_count, "remember": remember_2}
 fn_root_o5if_3(window if typeof(window) != "undefined" else globalThis)
 # My Cheatsheet (Uncopyright /c): your favorite Keydown styles, kept in one notebook for every Radii app.
 # The notebook lives in the storage of radii-office.com. Apps on their own address (Phosphor, Flowbin Cloud...) reach it
@@ -1463,10 +1722,11 @@ def fn_root_o5if_4(root):
     HOME = "https://radii-office.com"
     MAX = 500
     APPS = regex(r"^https:\/\/(www\.|phosphor\.|flowbin\.|onehub\.|tiv\.|pally\.)?radii-office\.com$", "")
-    cut = lambda s, n: String("" if s == None else s).slice(0, n)
+    def cut(s, n):
+        return String("" if s == None else s).slice(0, n)
     def read():
         try:
-            const v = JSON.parse(localStorage.getItem(KEY) or "[]")
+            v = JSON.parse(localStorage.getItem(KEY) or "[]")
             return v if Array.isArray(v) else []
         except Exception as e:
             return []
@@ -1478,27 +1738,31 @@ def fn_root_o5if_4(root):
         list = read()
         o = op or {}
         if o.do == "add":
-            const code = cut(o.item and o.item.code, 2000).trim()
+            code = cut(o.item and o.item.code, 2000).trim()
             if not code:
                 return list
-            if not list.some(lambda x: x.code == code):
+            def any_x(x):
+                return x.code == code
+            if not list.some(any_x):
                 list.unshift({"id": Date.now().toString(36) + Math.random().toString(36).slice(2, 6), "code": code, "name": cut(o.item.name, 80), "note": cut(o.item.note, 300), "added": Date.now()})
                 list = write(list.slice(0, MAX))
         elif o.do == "remove":
-            list = write(list.filter(lambda x: x.id != o.id and x.code != o.id))
+            def keep_x_5(x):
+                return x.id != o.id and x.code != o.id
+            list = write(list.filter(keep_x_5))
         elif o.do == "update":
-            def each_x_6(x):
+            def each_x_8(x):
                 if x.id == o.id:
                     if o.name != None:
                         x.name = cut(o.name, 80)
                     if o.note != None:
                         x.note = cut(o.note, 300)
-            list.forEach(each_x_6)
+            list.forEach(each_x_8)
             write(list)
         return list
     # ---------- the hidden page's side ----------
     if root.__LIBSHEET_HOME:
-        let parent = ""
+        parent = ""
         def on_message(e):
             d = e.data
             if not APPS.test(e.origin) or e.source != root.parent or not d or d.libsheet != 1:
@@ -1521,18 +1785,19 @@ def fn_root_o5if_4(root):
         return
     # ---------- the app's side ----------
     remote = location.origin != HOME and APPS.test(location.origin)
-    subs = new Set()
+    subs = Set()
     def tell(l):
-        def each_f_3(f):
+        def each_f_2(f):
             try:
                 f(l)
             except Exception as e:
+                # a closed view
                 pass
-        return subs.forEach(each_f_3)
+        return subs.forEach(each_f_2)
     frame = None
     ready = None
     seq = 0
-    waiting = new Map()
+    waiting = Map()
     def connect():
         if ready:
             return ready
@@ -1543,11 +1808,11 @@ def fn_root_o5if_4(root):
             frame.setAttribute("aria-hidden", "true")
             frame.tabIndex = -1
             frame.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden"
-            def later_2():
+            def later_3():
                 frame.remove()
                 ready = None
-                no(new Error("I could not reach your notebook just now. Check your connection and try again!"))
-            timer = setTimeout(later_2, 8000)
+                no(Error("I could not reach your notebook just now. Check your connection and try again!"))
+            timer = setTimeout(later_3, 8000)
             def on_message_2(e):
                 d = e.data
                 if e.origin != HOME or e.source != frame.contentWindow or not d or d.libsheet != 1:
@@ -1558,15 +1823,15 @@ def fn_root_o5if_4(root):
                 elif d.changed:
                     tell(d.changed)
                 elif waiting.has(d.id):
-                    const w = waiting.get(d.id)
+                    w = waiting.get(d.id)
                     waiting.delete(d.id)
                     if d.error:
-                        w.no(new Error(d.error))
+                        w.no(Error(d.error))
                     else:
                         w.ok(d.list)
             addEventListener("message", on_message_2)
             document.body.appendChild(frame)
-        ready = new Promise(fn_ok)
+        ready = Promise(fn_ok)
         return ready
     async def run(op):
         if not remote:
@@ -1579,11 +1844,11 @@ def fn_root_o5if_4(root):
         def fn_ok_2(ok, no):
             waiting.set(id, {"ok": ok, "no": no})
             frame.contentWindow.postMessage({"libsheet": 1, "id": id, "op": op}, HOME)
-            def later_3():
+            def later_4():
                 if waiting.delete(id):
-                    no(new Error("Your notebook did not answer. Try again!"))
-            setTimeout(later_3, 8000)
-        const l = await new Promise(fn_ok_2)
+                    no(Error("Your notebook did not answer. Try again!"))
+            setTimeout(later_4, 8000)
+        const l = await Promise(fn_ok_2)
         if op and op.do:
             tell(l)
         return l
@@ -1592,10 +1857,20 @@ def fn_root_o5if_4(root):
             if e.key == KEY:
                 tell(read())
         addEventListener("storage", on_storage_2)
-    def fn_f(f):
+    def list_2():
+        return run(None)
+    def add_2(item):
+        return run({"do": "add", "item": item})
+    def remove_2(id):
+        return run({"do": "remove", "id": id})
+    def update_2(id, patch):
+        return run(Object.assign({"do": "update", "id": id}, patch))
+    def watch_2(f):
         subs.add(f)
-        return lambda: subs.delete(f)
-    root.LibSheet = {"list": lambda: run(None), "add": lambda item: run({"do": "add", "item": item}), "remove": lambda id: run({"do": "remove", "id": id}), "update": lambda id, patch: run(Object.assign({"do": "update", "id": id}, patch)), "watch": fn_f}
+        def fn_5():
+            return subs.delete(f)
+        return fn_5
+    root.LibSheet = {"list": list_2, "add": add_2, "remove": remove_2, "update": update_2, "watch": watch_2}
 fn_root_o5if_4(window if typeof(window) != "undefined" else globalThis)
 # Flowbin Keydown chip catalog (Unlicense / CC0): [style name, category, one code per color variation]. Made by scripts/build_flowbin_kdcatalog.mjs from Keydown.guide().
 window.FBKDCAT = [["Gel Highlights", "Annotate pens", ["#R#text##", "#O#text##", "#GL#text##", "#Y#text##", "#L#text##", "#G#text##", "#TU#text##", "#T#text##", "#C#text##", "#B#text##", "#PR#text##", "#PK#text##", "#SL#text##"]], ["Gel Underlines", "Annotate pens", ["#R#text#_", "#O#text#_", "#GL#text#_", "#Y#text#_", "#L#text#_", "#G#text#_", "#TU#text#_", "#T#text#_", "#C#text#_", "#B#text#_", "#PR#text#_", "#PK#text#_", "#SL#text#_"]], ["Gel Strikes", "Annotate pens", ["#R#text#~", "#O#text#~", "#GL#text#~", "#Y#text#~", "#L#text#~", "#G#text#~", "#TU#text#~", "#T#text#~", "#C#text#~", "#B#text#~", "#PR#text#~", "#PK#text#~", "#SL#text#~"]], ["Gel Boxes", "Annotate pens", ["#R#text#=", "#O#text#=", "#GL#text#=", "#Y#text#=", "#L#text#=", "#G#text#=", "#TU#text#=", "#T#text#=", "#C#text#=", "#B#text#=", "#PR#text#=", "#PK#text#=", "#SL#text#="]], ["Corner Brackets", "Annotate pens", ["#R#text#]", "#O#text#]", "#GL#text#]", "#Y#text#]", "#L#text#]", "#G#text#]", "#TU#text#]", "#T#text#]", "#C#text#]", "#B#text#]", "#PR#text#]", "#PK#text#]", "#SL#text#]"]], ["Gel Selects", "Annotate pens", ["#R#text#-", "#O#text#-", "#GL#text#-", "#Y#text#-", "#L#text#-", "#G#text#-", "#TU#text#-", "#T#text#-", "#C#text#-", "#B#text#-", "#PR#text#-", "#PK#text#-", "#SL#text#-"]], ["Color Inks", "Annotate pens", ["#R(text)", "#O(text)", "#GL(text)", "#Y(text)", "#L(text)", "#G(text)", "#TU(text)", "#T(text)", "#C(text)", "#B(text)", "#PR(text)", "#PK(text)", "#SL(text)"]], ["Gel Orbs", "Orbs and bubbles", ["=Y=text", "=R=text", "=G=text", "=C=text", "=B=text", "=V=text", "=P=text", "=O=text", "=MG=text", "=LM=text", "=AQ=text", "=SL=text"]], ["Gel Stones", "Orbs and bubbles", [";RU;text", ";CN;text", ";AM;text", ";CT;text", ";PD;text", ";EM;text", ";JD;text", ";TQ;text", ";TZ;text", ";SP;text", ";LP;text", ";AT;text", ";RQ;text", ";OX;text"]], ["Bubble Chips", "Orbs and bubbles", ["#C#text#", "#O#text#", "#G#text#", "#R#text#", "#PR#text#", "#PK#text#", "#Y#text#", "#B#text#", "#L#text#", "#T#text#", "#GL#text#", "#SL#text#", "#W#text#", "#BK#text#", "#FG#text#", "#TU#text#"]], ["neontube", "Unique styles", ["@neontube-1@text@", "@neontube-2@text@", "@neontube-3@text@", "@neontube-4@text@", "@neontube-5@text@", "@neontube-6@text@", "@neontube-7@text@", "@neontube-8@text@", "@neontube-9@text@", "@neontube-10@text@", "@neontube-11@text@", "@neontube-12@text@"]], ["lava", "Unique styles", ["@lava-1@text@", "@lava-2@text@", "@lava-3@text@", "@lava-4@text@", "@lava-5@text@", "@lava-6@text@", "@lava-7@text@", "@lava-8@text@", "@lava-9@text@", "@lava-10@text@", "@lava-11@text@", "@lava-12@text@"]], ["faaqua", "Unique styles", ["@faaqua-1@text@", "@faaqua-2@text@", "@faaqua-3@text@", "@faaqua-4@text@", "@faaqua-5@text@", "@faaqua-6@text@", "@faaqua-7@text@", "@faaqua-8@text@", "@faaqua-9@text@", "@faaqua-10@text@", "@faaqua-11@text@", "@faaqua-12@text@"]], ["fabubble", "Unique styles", ["@fabubble-1@text@", "@fabubble-2@text@", "@fabubble-3@text@", "@fabubble-4@text@", "@fabubble-5@text@", "@fabubble-6@text@", "@fabubble-7@text@", "@fabubble-8@text@", "@fabubble-9@text@", "@fabubble-10@text@", "@fabubble-11@text@", "@fabubble-12@text@"]], ["fbcapsule", "Unique styles", ["@fbcapsule-1@text@", "@fbcapsule-2@text@", "@fbcapsule-3@text@", "@fbcapsule-4@text@", "@fbcapsule-5@text@", "@fbcapsule-6@text@", "@fbcapsule-7@text@", "@fbcapsule-8@text@", "@fbcapsule-9@text@", "@fbcapsule-10@text@", "@fbcapsule-11@text@", "@fbcapsule-12@text@"]], ["fbwand", "Unique styles", ["@fbwand-1@text@", "@fbwand-2@text@", "@fbwand-3@text@", "@fbwand-4@text@", "@fbwand-5@text@", "@fbwand-6@text@", "@fbwand-7@text@", "@fbwand-8@text@", "@fbwand-9@text@", "@fbwand-10@text@", "@fbwand-11@text@", "@fbwand-12@text@"]], ["fckeycap", "Unique styles", ["@fckeycap-1@text@", "@fckeycap-2@text@", "@fckeycap-3@text@", "@fckeycap-4@text@", "@fckeycap-5@text@", "@fckeycap-6@text@", "@fckeycap-7@text@", "@fckeycap-8@text@", "@fckeycap-9@text@", "@fckeycap-10@text@", "@fckeycap-11@text@", "@fckeycap-12@text@"]], ["fctwinbubble", "Unique styles", ["@fctwinbubble-1@text@", "@fctwinbubble-2@text@", "@fctwinbubble-3@text@", "@fctwinbubble-4@text@", "@fctwinbubble-5@text@", "@fctwinbubble-6@text@", "@fctwinbubble-7@text@", "@fctwinbubble-8@text@", "@fctwinbubble-9@text@", "@fctwinbubble-10@text@", "@fctwinbubble-11@text@", "@fctwinbubble-12@text@"]], ["plripple", "Unique styles", ["@plripple-1@text@", "@plripple-2@text@", "@plripple-3@text@", "@plripple-4@text@", "@plripple-5@text@", "@plripple-6@text@", "@plripple-7@text@", "@plripple-8@text@", "@plripple-9@text@", "@plripple-10@text@", "@plripple-11@text@", "@plripple-12@text@"]], ["plcaustic", "Unique styles", ["@plcaustic-1@text@", "@plcaustic-2@text@", "@plcaustic-3@text@", "@plcaustic-4@text@", "@plcaustic-5@text@", "@plcaustic-6@text@", "@plcaustic-7@text@", "@plcaustic-8@text@", "@plcaustic-9@text@", "@plcaustic-10@text@", "@plcaustic-11@text@", "@plcaustic-12@text@"]], ["pwcrest", "Unique styles", ["@pwcrest-1@text@", "@pwcrest-2@text@", "@pwcrest-3@text@", "@pwcrest-4@text@", "@pwcrest-5@text@", "@pwcrest-6@text@", "@pwcrest-7@text@", "@pwcrest-8@text@", "@pwcrest-9@text@", "@pwcrest-10@text@", "@pwcrest-11@text@", "@pwcrest-12@text@"]], ["pwrefract", "Unique styles", ["@pwrefract-1@text@", "@pwrefract-2@text@", "@pwrefract-3@text@", "@pwrefract-4@text@", "@pwrefract-5@text@", "@pwrefract-6@text@", "@pwrefract-7@text@", "@pwrefract-8@text@", "@pwrefract-9@text@", "@pwrefract-10@text@", "@pwrefract-11@text@", "@pwrefract-12@text@"]], ["ptglitter", "Unique styles", ["@ptglitter-1@text@", "@ptglitter-2@text@", "@ptglitter-3@text@", "@ptglitter-4@text@", "@ptglitter-5@text@", "@ptglitter-6@text@", "@ptglitter-7@text@", "@ptglitter-8@text@", "@ptglitter-9@text@", "@ptglitter-10@text@", "@ptglitter-11@text@", "@ptglitter-12@text@"]], ["ptdapple", "Unique styles", ["@ptdapple-1@text@", "@ptdapple-2@text@", "@ptdapple-3@text@", "@ptdapple-4@text@", "@ptdapple-5@text@", "@ptdapple-6@text@", "@ptdapple-7@text@", "@ptdapple-8@text@", "@ptdapple-9@text@", "@ptdapple-10@text@", "@ptdapple-11@text@", "@ptdapple-12@text@"]], ["Gel Flags", "Gel shapes", ["#%R%text%", "#%O%text%", "#%GL%text%", "#%Y%text%", "#%L%text%", "#%G%text%", "#%TU%text%", "#%T%text%", "#%C%text%", "#%B%text%", "#%PR%text%", "#%PK%text%", "#%W%text%", "#%FG%text%", "#%SL%text%", "#%BK%text%"]], ["Gel Tabs", "Gel shapes", ["#^R^text^", "#^O^text^", "#^GL^text^", "#^Y^text^", "#^L^text^", "#^G^text^", "#^TU^text^", "#^T^text^", "#^C^text^", "#^B^text^", "#^PR^text^", "#^PK^text^", "#^W^text^", "#^FG^text^", "#^SL^text^", "#^BK^text^"]], ["Gel Drops", "Gel shapes", ["#+R+text+", "#+O+text+", "#+GL+text+", "#+Y+text+", "#+L+text+", "#+G+text+", "#+TU+text+", "#+T+text+", "#+C+text+", "#+B+text+", "#+PR+text+", "#+PK+text+", "#+W+text+", "#+FG+text+", "#+SL+text+", "#+BK+text+"]], ["Gel Splits", "Gel shapes", ["#:R:text:", "#:O:text:", "#:GL:text:", "#:Y:text:", "#:L:text:", "#:G:text:", "#:TU:text:", "#:T:text:", "#:C:text:", "#:B:text:", "#:PR:text:", "#:PK:text:", "#:W:text:", "#:FG:text:", "#:SL:text:", "#:BK:text:"]], ["Gel Lenses", "Gel shapes", ["#;R;text;", "#;O;text;", "#;GL;text;", "#;Y;text;", "#;L;text;", "#;G;text;", "#;TU;text;", "#;T;text;", "#;C;text;", "#;B;text;", "#;PR;text;", "#;PK;text;", "#;W;text;", "#;FG;text;", "#;SL;text;", "#;BK;text;"]], ["Jelly Chips", "Jelly", ["#/R/text/", "#/O/text/", "#/GL/text/", "#/Y/text/", "#/L/text/", "#/G/text/", "#/TU/text/", "#/T/text/", "#/C/text/", "#/B/text/", "#/PR/text/", "#/PK/text/", "#/W/text/", "#/FG/text/", "#/SL/text/", "#/BK/text/"]], ["Jelly Bean Chips", "Jelly", ["#/R=text=", "#/O=text=", "#/GL=text=", "#/Y=text=", "#/L=text=", "#/G=text=", "#/TU=text=", "#/T=text=", "#/C=text=", "#/B=text=", "#/PR=text=", "#/PK=text=", "#/W=text=", "#/FG=text=", "#/SL=text=", "#/BK=text="]], ["Gummy Chips", "Jelly", ["#/R~text~", "#/O~text~", "#/GL~text~", "#/Y~text~", "#/L~text~", "#/G~text~", "#/TU~text~", "#/T~text~", "#/C~text~", "#/B~text~", "#/PR~text~", "#/PK~text~", "#/W~text~", "#/FG~text~", "#/SL~text~", "#/BK~text~"]], ["Layered Jelly Chips", "Jelly", ["#/R+text+", "#/O+text+", "#/GL+text+", "#/Y+text+", "#/L+text+", "#/G+text+", "#/TU+text+", "#/T+text+", "#/C+text+", "#/B+text+", "#/PR+text+", "#/PK+text+", "#/W+text+", "#/FG+text+", "#/SL+text+", "#/BK+text+"]], ["Jelly Cube Chips", "Jelly", ["#/R^text^", "#/O^text^", "#/GL^text^", "#/Y^text^", "#/L^text^", "#/G^text^", "#/TU^text^", "#/T^text^", "#/C^text^", "#/B^text^", "#/PR^text^", "#/PK^text^", "#/W^text^", "#/FG^text^", "#/SL^text^", "#/BK^text^"]], ["Fruit Jelly Chips", "Jelly", ["#/R%text%", "#/O%text%", "#/GL%text%", "#/Y%text%", "#/L%text%", "#/G%text%", "#/TU%text%", "#/T%text%", "#/C%text%", "#/B%text%", "#/PR%text%", "#/PK%text%", "#/W%text%", "#/FG%text%", "#/SL%text%", "#/BK%text%"]], ["Jelly Drop Chips", "Jelly", ["#/R!text!", "#/O!text!", "#/GL!text!", "#/Y!text!", "#/L!text!", "#/G!text!", "#/TU!text!", "#/T!text!", "#/C!text!", "#/B!text!", "#/PR!text!", "#/PK!text!", "#/W!text!", "#/FG!text!", "#/SL!text!", "#/BK!text!"]], ["Swirl Jelly Chips", "Jelly", ["#/R?text?", "#/O?text?", "#/GL?text?", "#/Y?text?", "#/L?text?", "#/G?text?", "#/TU?text?", "#/T?text?", "#/C?text?", "#/B?text?", "#/PR?text?", "#/PK?text?", "#/W?text?", "#/FG?text?", "#/SL?text?", "#/BK?text?"]], ["Jelly Tart Chips", "Jelly", ["#/R#text#", "#/O#text#", "#/GL#text#", "#/Y#text#", "#/L#text#", "#/G#text#", "#/TU#text#", "#/T#text#", "#/C#text#", "#/B#text#", "#/PR#text#", "#/PK#text#", "#/W#text#", "#/FG#text#", "#/SL#text#", "#/BK#text#"]], ["Wobble Ring Chips", "Jelly", ["#/R-text-", "#/O-text-", "#/GL-text-", "#/Y-text-", "#/L-text-", "#/G-text-", "#/TU-text-", "#/T-text-", "#/C-text-", "#/B-text-", "#/PR-text-", "#/PK-text-", "#/W-text-", "#/FG-text-", "#/SL-text-", "#/BK-text-"]], ["Glitter Jelly Chips", "Jelly", ["#/R.text.", "#/O.text.", "#/GL.text.", "#/Y.text.", "#/L.text.", "#/G.text.", "#/TU.text.", "#/T.text.", "#/C.text.", "#/B.text.", "#/PR.text.", "#/PK.text.", "#/W.text.", "#/FG.text.", "#/SL.text.", "#/BK.text."]], ["Star Jelly Chips", "Jelly", ["#/R*text*", "#/O*text*", "#/GL*text*", "#/Y*text*", "#/L*text*", "#/G*text*", "#/TU*text*", "#/T*text*", "#/C*text*", "#/B*text*", "#/PR*text*", "#/PK*text*", "#/W*text*", "#/FG*text*", "#/SL*text*", "#/BK*text*"]], ["Jelly Egg Chips", "Jelly", ["#/R@text@", "#/O@text@", "#/GL@text@", "#/Y@text@", "#/L@text@", "#/G@text@", "#/TU@text@", "#/T@text@", "#/C@text@", "#/B@text@", "#/PR@text@", "#/PK@text@", "#/W@text@", "#/FG@text@", "#/SL@text@", "#/BK@text@"]], ["Jelly Worm Chips", "Jelly", ["#/R&text&", "#/O&text&", "#/GL&text&", "#/Y&text&", "#/L&text&", "#/G&text&", "#/TU&text&", "#/T&text&", "#/C&text&", "#/B&text&", "#/PR&text&", "#/PK&text&", "#/W&text&", "#/FG&text&", "#/SL&text&", "#/BK&text&"]], ["Citrus Jelly Chips", "Jelly", ["#/R$text$", "#/O$text$", "#/GL$text$", "#/Y$text$", "#/L$text$", "#/G$text$", "#/TU$text$", "#/T$text$", "#/C$text$", "#/B$text$", "#/PR$text$", "#/PK$text$", "#/W$text$", "#/FG$text$", "#/SL$text$", "#/BK$text$"]], ["Stripe Jelly Chips", "Jelly", ["#/R|text|", "#/O|text|", "#/GL|text|", "#/Y|text|", "#/L|text|", "#/G|text|", "#/TU|text|", "#/T|text|", "#/C|text|", "#/B|text|", "#/PR|text|", "#/PK|text|", "#/W|text|", "#/FG|text|", "#/SL|text|", "#/BK|text|"]], ["Heart Jelly Chips", "Jelly", ["#/R<text<", "#/O<text<", "#/GL<text<", "#/Y<text<", "#/L<text<", "#/G<text<", "#/TU<text<", "#/T<text<", "#/C<text<", "#/B<text<", "#/PR<text<", "#/PK<text<", "#/W<text<", "#/FG<text<", "#/SL<text<", "#/BK<text<"]], ["Jelly Capsule Chips", "Jelly", ["#/R>text>", "#/O>text>", "#/GL>text>", "#/Y>text>", "#/L>text>", "#/G>text>", "#/TU>text>", "#/T>text>", "#/C>text>", "#/B>text>", "#/PR>text>", "#/PK>text>", "#/W>text>", "#/FG>text>", "#/SL>text>", "#/BK>text>"]], ["Boba Jelly Chips", "Jelly", ["#/R_text_", "#/O_text_", "#/GL_text_", "#/Y_text_", "#/L_text_", "#/G_text_", "#/TU_text_", "#/T_text_", "#/C_text_", "#/B_text_", "#/PR_text_", "#/PK_text_", "#/W_text_", "#/FG_text_", "#/SL_text_", "#/BK_text_"]], ["Molded Jelly Chips", "Jelly", ["#/R[text[", "#/O[text[", "#/GL[text[", "#/Y[text[", "#/L[text[", "#/G[text[", "#/TU[text[", "#/T[text[", "#/C[text[", "#/B[text[", "#/PR[text[", "#/PK[text[", "#/W[text[", "#/FG[text[", "#/SL[text[", "#/BK[text["]], ["Jelly Splat Chips", "Jelly", ["#/R]text]", "#/O]text]", "#/GL]text]", "#/Y]text]", "#/L]text]", "#/G]text]", "#/TU]text]", "#/T]text]", "#/C]text]", "#/B]text]", "#/PR]text]", "#/PK]text]", "#/W]text]", "#/FG]text]", "#/SL]text]", "#/BK]text]"]], ["Frosted Jelly Chips", "Jelly", ["#/R{text{", "#/O{text{", "#/GL{text{", "#/Y{text{", "#/L{text{", "#/G{text{", "#/TU{text{", "#/T{text{", "#/C{text{", "#/B{text{", "#/PR{text{", "#/PK{text{", "#/W{text{", "#/FG{text{", "#/SL{text{", "#/BK{text{"]], ["Ice Jelly Chips", "Jelly", ["#/R}text}", "#/O}text}", "#/GL}text}", "#/Y}text}", "#/L}text}", "#/G}text}", "#/TU}text}", "#/T}text}", "#/C}text}", "#/B}text}", "#/PR}text}", "#/PK}text}", "#/W}text}", "#/FG}text}", "#/SL}text}", "#/BK}text}"]], ["Glow Jelly Chips", "Jelly", ["#/R(text(", "#/O(text(", "#/GL(text(", "#/Y(text(", "#/L(text(", "#/G(text(", "#/TU(text(", "#/T(text(", "#/C(text(", "#/B(text(", "#/PR(text(", "#/PK(text(", "#/W(text(", "#/FG(text(", "#/SL(text(", "#/BK(text("]], ["Marbled Jelly Chips", "Jelly", ["#/R)text)", "#/O)text)", "#/GL)text)", "#/Y)text)", "#/L)text)", "#/G)text)", "#/TU)text)", "#/T)text)", "#/C)text)", "#/B)text)", "#/PR)text)", "#/PK)text)", "#/W)text)", "#/FG)text)", "#/SL)text)", "#/BK)text)"]], ["Dusk Jelly Chips", "Jelly", ["#/R\"text\"", "#/O\"text\"", "#/GL\"text\"", "#/Y\"text\"", "#/L\"text\"", "#/G\"text\"", "#/TU\"text\"", "#/T\"text\"", "#/C\"text\"", "#/B\"text\"", "#/PR\"text\"", "#/PK\"text\"", "#/W\"text\"", "#/FG\"text\"", "#/SL\"text\"", "#/BK\"text\""]], ["Double Wobble Chips", "Jelly", ["#/R1text1", "#/O1text1", "#/GL1text1", "#/Y1text1", "#/L1text1", "#/G1text1", "#/TU1text1", "#/T1text1", "#/C1text1", "#/B1text1", "#/PR1text1", "#/PK1text1", "#/W1text1", "#/FG1text1", "#/SL1text1", "#/BK1text1"]], ["Dashed Wobble Chips", "Jelly", ["#/R2text2", "#/O2text2", "#/GL2text2", "#/Y2text2", "#/L2text2", "#/G2text2", "#/TU2text2", "#/T2text2", "#/C2text2", "#/B2text2", "#/PR2text2", "#/PK2text2", "#/W2text2", "#/FG2text2", "#/SL2text2", "#/BK2text2"]], ["Drippy Wobble Chips", "Jelly", ["#/R3text3", "#/O3text3", "#/GL3text3", "#/Y3text3", "#/L3text3", "#/G3text3", "#/TU3text3", "#/T3text3", "#/C3text3", "#/B3text3", "#/PR3text3", "#/PK3text3", "#/W3text3", "#/FG3text3", "#/SL3text3", "#/BK3text3"]], ["Beaded Wobble Chips", "Jelly", ["#/R4text4", "#/O4text4", "#/GL4text4", "#/Y4text4", "#/L4text4", "#/G4text4", "#/TU4text4", "#/T4text4", "#/C4text4", "#/B4text4", "#/PR4text4", "#/PK4text4", "#/W4text4", "#/FG4text4", "#/SL4text4", "#/BK4text4"]], ["Gel Labels", "Gel shapes", ["#&R&text&", "#&O&text&", "#&GL&text&", "#&Y&text&", "#&L&text&", "#&G&text&", "#&TU&text&", "#&T&text&", "#&C&text&", "#&B&text&", "#&PR&text&", "#&PK&text&", "#&W&text&", "#&FG&text&", "#&SL&text&", "#&BK&text&"]], ["Gel Aqua", "Gel shapes", ["#@R@text@", "#@O@text@", "#@GL@text@", "#@Y@text@", "#@L@text@", "#@G@text@", "#@TU@text@", "#@T@text@", "#@C@text@", "#@B@text@", "#@PR@text@", "#@PK@text@", "#@W@text@", "#@FG@text@", "#@SL@text@", "#@BK@text@"]], ["Aero Prism Capsule", "More chips", ["%prism.1(text)", "%prism.2(text)", "%prism.3(text)", "%prism.4(text)", "%prism.5(text)", "%prism.6(text)", "%prism.7(text)", "%prism.8(text)", "%prism.9(text)", "%prism.10(text)", "%prism.11(text)", "%prism.12(text)", "%prism.13(text)", "%prism.14(text)", "%prism.15(text)", "%prism.16(text)", "%prism.17(text)", "%prism.18(text)", "%prism.19(text)", "%prism.20(text)"]], ["Aero Jelly Bubble", "Jelly", ["%jelly.R(text)", "%jelly.CR(text)", "%jelly.CO(text)", "%jelly.O(text)", "%jelly.AM(text)", "%jelly.Y(text)", "%jelly.V(text)", "%jelly.LM(text)", "%jelly.M(text)", "%jelly.EM(text)", "%jelly.T(text)", "%jelly.AQ(text)", "%jelly.S(text)", "%jelly.B(text)", "%jelly.IN(text)", "%jelly.PU(text)", "%jelly.MG(text)", "%jelly.P(text)", "%jelly.SL(text)", "%jelly.IC(text)"]], ["Gel Sweep", "Gel finishes", ["#];R];text];", "#];O];text];", "#];GL];text];", "#];Y];text];", "#];L];text];", "#];G];text];", "#];TU];text];", "#];T];text];", "#];C];text];", "#];B];text];", "#];PR];text];", "#];PK];text];", "#];W];text];", "#];FG];text];", "#];SL];text];", "#];BK];text];"]], ["Gel Stripey", "Gel finishes", ["#,;R,;text,;", "#,;O,;text,;", "#,;GL,;text,;", "#,;Y,;text,;", "#,;L,;text,;", "#,;G,;text,;", "#,;TU,;text,;", "#,;T,;text,;", "#,;C,;text,;", "#,;B,;text,;", "#,;PR,;text,;", "#,;PK,;text,;", "#,;W,;text,;", "#,;FG,;text,;", "#,;SL,;text,;", "#,;BK,;text,;"]], ["Gel Dotty", "Gel finishes", ["#_;R_;text_;", "#_;O_;text_;", "#_;GL_;text_;", "#_;Y_;text_;", "#_;L_;text_;", "#_;G_;text_;", "#_;TU_;text_;", "#_;T_;text_;", "#_;C_;text_;", "#_;B_;text_;", "#_;PR_;text_;", "#_;PK_;text_;", "#_;W_;text_;", "#_;FG_;text_;", "#_;SL_;text_;", "#_;BK_;text_;"]], ["Gel Cushion", "Gel finishes", ["#>;R>;text>;", "#>;O>;text>;", "#>;GL>;text>;", "#>;Y>;text>;", "#>;L>;text>;", "#>;G>;text>;", "#>;TU>;text>;", "#>;T>;text>;", "#>;C>;text>;", "#>;B>;text>;", "#>;PR>;text>;", "#>;PK>;text>;", "#>;W>;text>;", "#>;FG>;text>;", "#>;SL>;text>;", "#>;BK>;text>;"]], ["Gel Aurora", "Gel finishes", ["#-;R-;text-;", "#-;O-;text-;", "#-;GL-;text-;", "#-;Y-;text-;", "#-;L-;text-;", "#-;G-;text-;", "#-;TU-;text-;", "#-;T-;text-;", "#-;C-;text-;", "#-;B-;text-;", "#-;PR-;text-;", "#-;PK-;text-;", "#-;W-;text-;", "#-;FG-;text-;", "#-;SL-;text-;", "#-;BK-;text-;"]], ["Gel Sorbet", "Gel finishes", ["#?;R?;text?;", "#?;O?;text?;", "#?;GL?;text?;", "#?;Y?;text?;", "#?;L?;text?;", "#?;G?;text?;", "#?;TU?;text?;", "#?;T?;text?;", "#?;C?;text?;", "#?;B?;text?;", "#?;PR?;text?;", "#?;PK?;text?;", "#?;W?;text?;", "#?;FG?;text?;", "#?;SL?;text?;", "#?;BK?;text?;"]], ["Gel Marble", "Gel finishes", ["#.;R.;text.;", "#.;O.;text.;", "#.;GL.;text.;", "#.;Y.;text.;", "#.;L.;text.;", "#.;G.;text.;", "#.;TU.;text.;", "#.;T.;text.;", "#.;C.;text.;", "#.;B.;text.;", "#.;PR.;text.;", "#.;PK.;text.;", "#.;W.;text.;", "#.;FG.;text.;", "#.;SL.;text.;", "#.;BK.;text.;"]], ["Gel Pop", "Gel finishes", ["#(;R(;text(;", "#(;O(;text(;", "#(;GL(;text(;", "#(;Y(;text(;", "#(;L(;text(;", "#(;G(;text(;", "#(;TU(;text(;", "#(;T(;text(;", "#(;C(;text(;", "#(;B(;text(;", "#(;PR(;text(;", "#(;PK(;text(;", "#(;W(;text(;", "#(;FG(;text(;", "#(;SL(;text(;", "#(;BK(;text(;"]], ["Gel Keyline", "Jelly", ["#/;R/;text/;", "#/;O/;text/;", "#/;GL/;text/;", "#/;Y/;text/;", "#/;L/;text/;", "#/;G/;text/;", "#/;TU/;text/;", "#/;T/;text/;", "#/;C/;text/;", "#/;B/;text/;", "#/;PR/;text/;", "#/;PK/;text/;", "#/;W/;text/;", "#/;FG/;text/;", "#/;SL/;text/;", "#/;BK/;text/;"]], ["Gel Leaf", "Gel finishes", ["#<;R<;text<;", "#<;O<;text<;", "#<;GL<;text<;", "#<;Y<;text<;", "#<;L<;text<;", "#<;G<;text<;", "#<;TU<;text<;", "#<;T<;text<;", "#<;C<;text<;", "#<;B<;text<;", "#<;PR<;text<;", "#<;PK<;text<;", "#<;W<;text<;", "#<;FG<;text<;", "#<;SL<;text<;", "#<;BK<;text<;"]], ["Gel Sachet", "Gel finishes", ["#@;R@;text@;", "#@;O@;text@;", "#@;GL@;text@;", "#@;Y@;text@;", "#@;L@;text@;", "#@;G@;text@;", "#@;TU@;text@;", "#@;T@;text@;", "#@;C@;text@;", "#@;B@;text@;", "#@;PR@;text@;", "#@;PK@;text@;", "#@;W@;text@;", "#@;FG@;text@;", "#@;SL@;text@;", "#@;BK@;text@;"]], ["Gel Satin", "Gel finishes", ["#:,R:,text:,", "#:,O:,text:,", "#:,GL:,text:,", "#:,Y:,text:,", "#:,L:,text:,", "#:,G:,text:,", "#:,TU:,text:,", "#:,T:,text:,", "#:,C:,text:,", "#:,B:,text:,", "#:,PR:,text:,", "#:,PK:,text:,", "#:,W:,text:,", "#:,FG:,text:,", "#:,SL:,text:,", "#:,BK:,text:,", "#!R!text!", "#!O!text!", "#!GL!text!", "#!Y!text!", "#!L!text!", "#!G!text!", "#!TU!text!", "#!T!text!", "#!C!text!", "#!B!text!", "#!PR!text!", "#!PK!text!", "#!W!text!", "#!FG!text!", "#!SL!text!", "#!BK!text!"]], ["Gel Mist", "Gel finishes", ["#;,R;,text;,", "#;,O;,text;,", "#;,GL;,text;,", "#;,Y;,text;,", "#;,L;,text;,", "#;,G;,text;,", "#;,TU;,text;,", "#;,T;,text;,", "#;,C;,text;,", "#;,B;,text;,", "#;,PR;,text;,", "#;,PK;,text;,", "#;,W;,text;,", "#;,FG;,text;,", "#;,SL;,text;,", "#;,BK;,text;,"]], ["Gel Lens", "Gel finishes", ["#?,R?,text?,", "#?,O?,text?,", "#?,GL?,text?,", "#?,Y?,text?,", "#?,L?,text?,", "#?,G?,text?,", "#?,TU?,text?,", "#?,T?,text?,", "#?,C?,text?,", "#?,B?,text?,", "#?,PR?,text?,", "#?,PK?,text?,", "#?,W?,text?,", "#?,FG?,text?,", "#?,SL?,text?,", "#?,BK?,text?,"]], ["Gel Glass", "Gel finishes", ["#|,R|,text|,", "#|,O|,text|,", "#|,GL|,text|,", "#|,Y|,text|,", "#|,L|,text|,", "#|,G|,text|,", "#|,TU|,text|,", "#|,T|,text|,", "#|,C|,text|,", "#|,B|,text|,", "#|,PR|,text|,", "#|,PK|,text|,", "#|,W|,text|,", "#|,FG|,text|,", "#|,SL|,text|,", "#|,BK|,text|,"]], ["Gel Pearl", "Gel finishes", ["#(,R(,text(,", "#(,O(,text(,", "#(,GL(,text(,", "#(,Y(,text(,", "#(,L(,text(,", "#(,G(,text(,", "#(,TU(,text(,", "#(,T(,text(,", "#(,C(,text(,", "#(,B(,text(,", "#(,PR(,text(,", "#(,PK(,text(,", "#(,W(,text(,", "#(,FG(,text(,", "#(,SL(,text(,", "#(,BK(,text(,"]], ["Gel Pool", "Jelly", ["#/,R/,text/,", "#/,O/,text/,", "#/,GL/,text/,", "#/,Y/,text/,", "#/,L/,text/,", "#/,G/,text/,", "#/,TU/,text/,", "#/,T/,text/,", "#/,C/,text/,", "#/,B/,text/,", "#/,PR/,text/,", "#/,PK/,text/,", "#/,W/,text/,", "#/,FG/,text/,", "#/,SL/,text/,", "#/,BK/,text/,"]], ["Gel Wave", "Gel finishes", ["#_,R_,text_,", "#_,O_,text_,", "#_,GL_,text_,", "#_,Y_,text_,", "#_,L_,text_,", "#_,G_,text_,", "#_,TU_,text_,", "#_,T_,text_,", "#_,C_,text_,", "#_,B_,text_,", "#_,PR_,text_,", "#_,PK_,text_,", "#_,W_,text_,", "#_,FG_,text_,", "#_,SL_,text_,", "#_,BK_,text_,"]], ["Gel Frost", "Gel finishes", ["#<,R<,text<,", "#<,O<,text<,", "#<,GL<,text<,", "#<,Y<,text<,", "#<,L<,text<,", "#<,G<,text<,", "#<,TU<,text<,", "#<,T<,text<,", "#<,C<,text<,", "#<,B<,text<,", "#<,PR<,text<,", "#<,PK<,text<,", "#<,W<,text<,", "#<,FG<,text<,", "#<,SL<,text<,", "#<,BK<,text<,"]], ["Gel Halo", "Gel finishes", ["#>,R>,text>,", "#>,O>,text>,", "#>,GL>,text>,", "#>,Y>,text>,", "#>,L>,text>,", "#>,G>,text>,", "#>,TU>,text>,", "#>,T>,text>,", "#>,C>,text>,", "#>,B>,text>,", "#>,PR>,text>,", "#>,PK>,text>,", "#>,W>,text>,", "#>,FG>,text>,", "#>,SL>,text>,", "#>,BK>,text>,"]], ["Gel Cell", "Gel finishes", ["#-,R-,text-,", "#-,O-,text-,", "#-,GL-,text-,", "#-,Y-,text-,", "#-,L-,text-,", "#-,G-,text-,", "#-,TU-,text-,", "#-,T-,text-,", "#-,C-,text-,", "#-,B-,text-,", "#-,PR-,text-,", "#-,PK-,text-,", "#-,W-,text-,", "#-,FG-,text-,", "#-,SL-,text-,", "#-,BK-,text-,"]], ["Gel Flow", "Gel finishes", ["#.,R.,text.,", "#.,O.,text.,", "#.,GL.,text.,", "#.,Y.,text.,", "#.,L.,text.,", "#.,G.,text.,", "#.,TU.,text.,", "#.,T.,text.,", "#.,C.,text.,", "#.,B.,text.,", "#.,PR.,text.,", "#.,PK.,text.,", "#.,W.,text.,", "#.,FG.,text.,", "#.,SL.,text.,", "#.,BK.,text.,"]], ["Gel Dewdrop", "Gel finishes", ["#=,R=,text=,", "#=,O=,text=,", "#=,GL=,text=,", "#=,Y=,text=,", "#=,L=,text=,", "#=,G=,text=,", "#=,TU=,text=,", "#=,T=,text=,", "#=,C=,text=,", "#=,B=,text=,", "#=,PR=,text=,", "#=,PK=,text=,", "#=,W=,text=,", "#=,FG=,text=,", "#=,SL=,text=,", "#=,BK=,text=,"]], ["Gel Air", "Gel finishes", ["#~,R~,text~,", "#~,O~,text~,", "#~,GL~,text~,", "#~,Y~,text~,", "#~,L~,text~,", "#~,G~,text~,", "#~,TU~,text~,", "#~,T~,text~,", "#~,C~,text~,", "#~,B~,text~,", "#~,PR~,text~,", "#~,PK~,text~,", "#~,W~,text~,", "#~,FG~,text~,", "#~,SL~,text~,", "#~,BK~,text~,"]], ["Pearl", "Gel finishes", ["#%,R%,text%,", "#%,O%,text%,", "#%,GL%,text%,", "#%,Y%,text%,", "#%,L%,text%,", "#%,G%,text%,", "#%,TU%,text%,", "#%,T%,text%,", "#%,C%,text%,", "#%,B%,text%,", "#%,PR%,text%,", "#%,PK%,text%,", "#%,W%,text%,", "#%,FG%,text%,", "#%,SL%,text%,", "#%,BK%,text%,"]], ["Peppermint", "Gel finishes", ["#&,R&,text&,", "#&,O&,text&,", "#&,GL&,text&,", "#&,Y&,text&,", "#&,L&,text&,", "#&,G&,text&,", "#&,TU&,text&,", "#&,T&,text&,", "#&,C&,text&,", "#&,B&,text&,", "#&,PR&,text&,", "#&,PK&,text&,", "#&,W&,text&,", "#&,FG&,text&,", "#&,SL&,text&,", "#&,BK&,text&,"]], ["Neon", "Gel finishes", ["#^,R^,text^,", "#^,O^,text^,", "#^,GL^,text^,", "#^,Y^,text^,", "#^,L^,text^,", "#^,G^,text^,", "#^,TU^,text^,", "#^,T^,text^,", "#^,C^,text^,", "#^,B^,text^,", "#^,PR^,text^,", "#^,PK^,text^,", "#^,W^,text^,", "#^,FG^,text^,", "#^,SL^,text^,", "#^,BK^,text^,"]], ["Facet", "Gel finishes", ["#+,R+,text+,", "#+,O+,text+,", "#+,GL+,text+,", "#+,Y+,text+,", "#+,L+,text+,", "#+,G+,text+,", "#+,TU+,text+,", "#+,T+,text+,", "#+,C+,text+,", "#+,B+,text+,", "#+,PR+,text+,", "#+,PK+,text+,", "#+,W+,text+,", "#+,FG+,text+,", "#+,SL+,text+,", "#+,BK+,text+,"]], ["Lumen", "Gel finishes", ["#!,R!,text!,", "#!,O!,text!,", "#!,GL!,text!,", "#!,Y!,text!,", "#!,L!,text!,", "#!,G!,text!,", "#!,TU!,text!,", "#!,T!,text!,", "#!,C!,text!,", "#!,B!,text!,", "#!,PR!,text!,", "#!,PK!,text!,", "#!,W!,text!,", "#!,FG!,text!,", "#!,SL!,text!,", "#!,BK!,text!,"]], ["Sunray", "Gel finishes", ["#*,R*,text*,", "#*,O*,text*,", "#*,GL*,text*,", "#*,Y*,text*,", "#*,L*,text*,", "#*,G*,text*,", "#*,TU*,text*,", "#*,T*,text*,", "#*,C*,text*,", "#*,B*,text*,", "#*,PR*,text*,", "#*,PK*,text*,", "#*,W*,text*,", "#*,FG*,text*,", "#*,SL*,text*,", "#*,BK*,text*,"]], ["Gleam", "Gel finishes", ["#^;R^;text^;", "#^;O^;text^;", "#^;GL^;text^;", "#^;Y^;text^;", "#^;L^;text^;", "#^;G^;text^;", "#^;TU^;text^;", "#^;T^;text^;", "#^;C^;text^;", "#^;B^;text^;", "#^;PR^;text^;", "#^;PK^;text^;", "#^;W^;text^;", "#^;FG^;text^;", "#^;SL^;text^;", "#^;BK^;text^;"]], ["Crescent", "Gel finishes", ["#&;R&;text&;", "#&;O&;text&;", "#&;GL&;text&;", "#&;Y&;text&;", "#&;L&;text&;", "#&;G&;text&;", "#&;TU&;text&;", "#&;T&;text&;", "#&;C&;text&;", "#&;B&;text&;", "#&;PR&;text&;", "#&;PK&;text&;", "#&;W&;text&;", "#&;FG&;text&;", "#&;SL&;text&;", "#&;BK&;text&;"]], ["Cabochon", "Gel finishes", ["#%;R%;text%;", "#%;O%;text%;", "#%;GL%;text%;", "#%;Y%;text%;", "#%;L%;text%;", "#%;G%;text%;", "#%;TU%;text%;", "#%;T%;text%;", "#%;C%;text%;", "#%;B%;text%;", "#%;PR%;text%;", "#%;PK%;text%;", "#%;W%;text%;", "#%;FG%;text%;", "#%;SL%;text%;", "#%;BK%;text%;"]], ["Glassbar", "Gel finishes", ["#+;R+;text+;", "#+;O+;text+;", "#+;GL+;text+;", "#+;Y+;text+;", "#+;L+;text+;", "#+;G+;text+;", "#+;TU+;text+;", "#+;T+;text+;", "#+;C+;text+;", "#+;B+;text+;", "#+;PR+;text+;", "#+;PK+;text+;", "#+;W+;text+;", "#+;FG+;text+;", "#+;SL+;text+;", "#+;BK+;text+;"]], ["Glimmer", "Gel finishes", ["#!;R!;text!;", "#!;O!;text!;", "#!;GL!;text!;", "#!;Y!;text!;", "#!;L!;text!;", "#!;G!;text!;", "#!;TU!;text!;", "#!;T!;text!;", "#!;C!;text!;", "#!;B!;text!;", "#!;PR!;text!;", "#!;PK!;text!;", "#!;W!;text!;", "#!;FG!;text!;", "#!;SL!;text!;", "#!;BK!;text!;"]], ["Visor", "Gel finishes", ["#:;R:;text:;", "#:;O:;text:;", "#:;GL:;text:;", "#:;Y:;text:;", "#:;L:;text:;", "#:;G:;text:;", "#:;TU:;text:;", "#:;T:;text:;", "#:;C:;text:;", "#:;B:;text:;", "#:;PR:;text:;", "#:;PK:;text:;", "#:;W:;text:;", "#:;FG:;text:;", "#:;SL:;text:;", "#:;BK:;text:;"]], ["Dewdrop", "Gel and glass", ["#||R||text||", "#||O||text||", "#||GL||text||", "#||Y||text||", "#||L||text||", "#||G||text||", "#||TU||text||", "#||T||text||", "#||C||text||", "#||B||text||", "#||PR||text||", "#||PK||text||", "#||W||text||", "#||FG||text||", "#||SL||text||", "#||BK||text||"]], ["Chrome", "Gel and glass", ["#==R==text==", "#==O==text==", "#==GL==text==", "#==Y==text==", "#==L==text==", "#==G==text==", "#==TU==text==", "#==T==text==", "#==C==text==", "#==B==text==", "#==PR==text==", "#==PK==text==", "#==W==text==", "#==FG==text==", "#==SL==text==", "#==BK==text=="]], ["Gem", "Gel and glass", ["#<<R<<text<<", "#<<O<<text<<", "#<<GL<<text<<", "#<<Y<<text<<", "#<<L<<text<<", "#<<G<<text<<", "#<<TU<<text<<", "#<<T<<text<<", "#<<C<<text<<", "#<<B<<text<<", "#<<PR<<text<<", "#<<PK<<text<<", "#<<W<<text<<", "#<<FG<<text<<", "#<<SL<<text<<", "#<<BK<<text<<"]], ["Ember", "Gel and glass", ["#>>R>>text>>", "#>>O>>text>>", "#>>GL>>text>>", "#>>Y>>text>>", "#>>L>>text>>", "#>>G>>text>>", "#>>TU>>text>>", "#>>T>>text>>", "#>>C>>text>>", "#>>B>>text>>", "#>>PR>>text>>", "#>>PK>>text>>", "#>>W>>text>>", "#>>FG>>text>>", "#>>SL>>text>>", "#>>BK>>text>>"]], ["Syrup", "Gel and glass", ["#~~R~~text~~", "#~~O~~text~~", "#~~GL~~text~~", "#~~Y~~text~~", "#~~L~~text~~", "#~~G~~text~~", "#~~TU~~text~~", "#~~T~~text~~", "#~~C~~text~~", "#~~B~~text~~", "#~~PR~~text~~", "#~~PK~~text~~", "#~~W~~text~~", "#~~FG~~text~~", "#~~SL~~text~~", "#~~BK~~text~~"]], ["Enamel", "Gel and glass", ["#!!R!!text!!", "#!!O!!text!!", "#!!GL!!text!!", "#!!Y!!text!!", "#!!L!!text!!", "#!!G!!text!!", "#!!TU!!text!!", "#!!T!!text!!", "#!!C!!text!!", "#!!B!!text!!", "#!!PR!!text!!", "#!!PK!!text!!", "#!!W!!text!!", "#!!FG!!text!!", "#!!SL!!text!!", "#!!BK!!text!!"]], ["Soda", "Gel and glass", ["#::R::text::", "#::O::text::", "#::GL::text::", "#::Y::text::", "#::L::text::", "#::G::text::", "#::TU::text::", "#::T::text::", "#::C::text::", "#::B::text::", "#::PR::text::", "#::PK::text::", "#::W::text::", "#::FG::text::", "#::SL::text::", "#::BK::text::"]], ["Ripple", "Gel and glass", ["#^^R^^text^^", "#^^O^^text^^", "#^^GL^^text^^", "#^^Y^^text^^", "#^^L^^text^^", "#^^G^^text^^", "#^^TU^^text^^", "#^^T^^text^^", "#^^C^^text^^", "#^^B^^text^^", "#^^PR^^text^^", "#^^PK^^text^^", "#^^W^^text^^", "#^^FG^^text^^", "#^^SL^^text^^", "#^^BK^^text^^"]], ["Peel", "Gel and glass", ["#&&R&&text&&", "#&&O&&text&&", "#&&GL&&text&&", "#&&Y&&text&&", "#&&L&&text&&", "#&&G&&text&&", "#&&TU&&text&&", "#&&T&&text&&", "#&&C&&text&&", "#&&B&&text&&", "#&&PR&&text&&", "#&&PK&&text&&", "#&&W&&text&&", "#&&FG&&text&&", "#&&SL&&text&&", "#&&BK&&text&&"]], ["Opal", "Gel and glass", ["#++R++text++", "#++O++text++", "#++GL++text++", "#++Y++text++", "#++L++text++", "#++G++text++", "#++TU++text++", "#++T++text++", "#++C++text++", "#++B++text++", "#++PR++text++", "#++PK++text++", "#++W++text++", "#++FG++text++", "#++SL++text++", "#++BK++text++"]], ["Quilt", "Gel and glass", ["#((R((text((", "#((O((text((", "#((GL((text((", "#((Y((text((", "#((L((text((", "#((G((text((", "#((TU((text((", "#((T((text((", "#((C((text((", "#((B((text((", "#((PR((text((", "#((PK((text((", "#((W((text((", "#((FG((text((", "#((SL((text((", "#((BK((text(("]], ["Polka", "Gel and glass", ["#))R))text))", "#))O))text))", "#))GL))text))", "#))Y))text))", "#))L))text))", "#))G))text))", "#))TU))text))", "#))T))text))", "#))C))text))", "#))B))text))", "#))PR))text))", "#))PK))text))", "#))W))text))", "#))FG))text))", "#))SL))text))", "#))BK))text))"]], ["Silk", "Gel and glass", ["#%%R%%text%%", "#%%O%%text%%", "#%%GL%%text%%", "#%%Y%%text%%", "#%%L%%text%%", "#%%G%%text%%", "#%%TU%%text%%", "#%%T%%text%%", "#%%C%%text%%", "#%%B%%text%%", "#%%PR%%text%%", "#%%PK%%text%%", "#%%W%%text%%", "#%%FG%%text%%", "#%%SL%%text%%", "#%%BK%%text%%"]], ["Vignette", "Gel finishes", ["#|;R|;text|;", "#|;O|;text|;", "#|;GL|;text|;", "#|;Y|;text|;", "#|;L|;text|;", "#|;G|;text|;", "#|;TU|;text|;", "#|;T|;text|;", "#|;C|;text|;", "#|;B|;text|;", "#|;PR|;text|;", "#|;PK|;text|;", "#|;W|;text|;", "#|;FG|;text|;", "#|;SL|;text|;", "#|;BK|;text|;"]], ["Pane", "Gel finishes", ["#=;R=;text=;", "#=;O=;text=;", "#=;GL=;text=;", "#=;Y=;text=;", "#=;L=;text=;", "#=;G=;text=;", "#=;TU=;text=;", "#=;T=;text=;", "#=;C=;text=;", "#=;B=;text=;", "#=;PR=;text=;", "#=;PK=;text=;", "#=;W=;text=;", "#=;FG=;text=;", "#=;SL=;text=;", "#=;BK=;text=;"]], ["Flare", "Gel and glass", ["#}}R}}text}}", "#}}O}}text}}", "#}}GL}}text}}", "#}}Y}}text}}", "#}}L}}text}}", "#}}G}}text}}", "#}}TU}}text}}", "#}}T}}text}}", "#}}C}}text}}", "#}}B}}text}}", "#}}PR}}text}}", "#}}PK}}text}}", "#}}W}}text}}", "#}}FG}}text}}", "#}}SL}}text}}", "#}}BK}}text}}"]], ["Cap", "Gel finishes", ["#~;R~;text~;", "#~;O~;text~;", "#~;GL~;text~;", "#~;Y~;text~;", "#~;L~;text~;", "#~;G~;text~;", "#~;TU~;text~;", "#~;T~;text~;", "#~;C~;text~;", "#~;B~;text~;", "#~;PR~;text~;", "#~;PK~;text~;", "#~;W~;text~;", "#~;FG~;text~;", "#~;SL~;text~;", "#~;BK~;text~;"]], ["Rain", "Gel finishes", ["#,,R,,text,,", "#,,O,,text,,", "#,,GL,,text,,", "#,,Y,,text,,", "#,,L,,text,,", "#,,G,,text,,", "#,,TU,,text,,", "#,,T,,text,,", "#,,C,,text,,", "#,,B,,text,,", "#,,PR,,text,,", "#,,PK,,text,,", "#,,W,,text,,", "#,,FG,,text,,", "#,,SL,,text,,", "#,,BK,,text,,"]], ["Slide", "Gel and glass", ["#--R--text--", "#--O--text--", "#--GL--text--", "#--Y--text--", "#--L--text--", "#--G--text--", "#--TU--text--", "#--T--text--", "#--C--text--", "#--B--text--", "#--PR--text--", "#--PK--text--", "#--W--text--", "#--FG--text--", "#--SL--text--", "#--BK--text--"]], ["Bokeh", "Gel and glass", ["#]]R]]text]]", "#]]O]]text]]", "#]]GL]]text]]", "#]]Y]]text]]", "#]]L]]text]]", "#]]G]]text]]", "#]]TU]]text]]", "#]]T]]text]]", "#]]C]]text]]", "#]]B]]text]]", "#]]PR]]text]]", "#]]PK]]text]]", "#]]W]]text]]", "#]]FG]]text]]", "#]]SL]]text]]", "#]]BK]]text]]"]], ["Glint", "Gel and glass", ["#|R|text|", "#|O|text|", "#|GL|text|", "#|Y|text|", "#|L|text|", "#|G|text|", "#|TU|text|", "#|T|text|", "#|C|text|", "#|B|text|", "#|PR|text|", "#|PK|text|", "#|W|text|", "#|FG|text|", "#|SL|text|", "#|BK|text|"]], ["Backlit", "Gel and glass", ["#=R=text=", "#=O=text=", "#=GL=text=", "#=Y=text=", "#=L=text=", "#=G=text=", "#=TU=text=", "#=T=text=", "#=C=text=", "#=B=text=", "#=PR=text=", "#=PK=text=", "#=W=text=", "#=FG=text=", "#=SL=text=", "#=BK=text="]], ["Ring", "Gel and glass", ["#<R<text<", "#<O<text<", "#<GL<text<", "#<Y<text<", "#<L<text<", "#<G<text<", "#<TU<text<", "#<T<text<", "#<C<text<", "#<B<text<", "#<PR<text<", "#<PK<text<", "#<W<text<", "#<FG<text<", "#<SL<text<", "#<BK<text<"]], ["Obsidian", "Gel and glass", ["#_R_text_", "#_O_text_", "#_GL_text_", "#_Y_text_", "#_L_text_", "#_G_text_", "#_TU_text_", "#_T_text_", "#_C_text_", "#_B_text_", "#_PR_text_", "#_PK_text_", "#_W_text_", "#_FG_text_", "#_SL_text_", "#_BK_text_"]], ["Prism", "Gel and glass", ["#$R$text$", "#$O$text$", "#$GL$text$", "#$Y$text$", "#$L$text$", "#$G$text$", "#$TU$text$", "#$T$text$", "#$C$text$", "#$B$text$", "#$PR$text$", "#$PK$text$", "#$W$text$", "#$FG$text$", "#$SL$text$", "#$BK$text$"]], ["Tide", "Gel and glass", ["#!R!text!", "#!O!text!", "#!GL!text!", "#!Y!text!", "#!L!text!", "#!G!text!", "#!TU!text!", "#!T!text!", "#!C!text!", "#!B!text!", "#!PR!text!", "#!PK!text!", "#!W!text!", "#!FG!text!", "#!SL!text!", "#!BK!text!"]], ["Well", "Gel and glass", ["#~R~text~", "#~O~text~", "#~GL~text~", "#~Y~text~", "#~L~text~", "#~G~text~", "#~TU~text~", "#~T~text~", "#~C~text~", "#~B~text~", "#~PR~text~", "#~PK~text~", "#~W~text~", "#~FG~text~", "#~SL~text~", "#~BK~text~"]], ["Satin", "Gel finishes", ["#:,R:,text:,", "#:,O:,text:,", "#:,GL:,text:,", "#:,Y:,text:,", "#:,L:,text:,", "#:,G:,text:,", "#:,TU:,text:,", "#:,T:,text:,", "#:,C:,text:,", "#:,B:,text:,", "#:,PR:,text:,", "#:,PK:,text:,", "#:,W:,text:,", "#:,FG:,text:,", "#:,SL:,text:,", "#:,BK:,text:,", "#!R!text!", "#!O!text!", "#!GL!text!", "#!Y!text!", "#!L!text!", "#!G!text!", "#!TU!text!", "#!T!text!", "#!C!text!", "#!B!text!", "#!PR!text!", "#!PK!text!", "#!W!text!", "#!FG!text!", "#!SL!text!", "#!BK!text!"]], ["Gel Satin", "Gel and glass", ["#?R?text?", "#?O?text?", "#?GL?text?", "#?Y?text?", "#?L?text?", "#?G?text?", "#?TU?text?", "#?T?text?", "#?C?text?", "#?B?text?", "#?PR?text?", "#?PK?text?", "#?W?text?", "#?FG?text?", "#?SL?text?", "#?BK?text?"]], ["Gel Series", "Tickets, tags and keys", ["%1%B%text%##", "%2%B%text%##", "%3%B%text%##", "%4%B%text%##", "%5%B%text%##", "%6%B%text%##", "%7%B%text%##", "%8%B%text%##", "%9%B%text%##", "%10%B%text%##", "%11%B%text%##", "%12%B%text%##", "%13%B%text%##", "%14%B%text%##", "%15%B%text%##", "%16%B%text%##", "%17%B%text%##", "%18%B%text%##", "%19%B%text%##", "%20%B%text%##"]], ["Gel Speech", "Tickets, tags and keys", ["^^R^text^^", "^^O^text^^", "^^GL^text^^", "^^Y^text^^", "^^L^text^^", "^^G^text^^", "^^TU^text^^", "^^T^text^^", "^^C^text^^", "^^B^text^^", "^^PR^text^^", "^^PK^text^^", "^^W^text^^", "^^FG^text^^", "^^SL^text^^", "^^BK^text^^"]], ["Gel Beacons", "Tickets, tags and keys", ["=+Y+=text", "=+R+=text", "=+G+=text", "=+C+=text", "=+B+=text", "=+V+=text", "=+P+=text", "=+O+=text", "=+MG+=text", "=+LM+=text", "=+AQ+=text", "=+SL+=text"]], ["Gel Tickets", "Tickets, tags and keys", ["!!R!text!!", "!!O!text!!", "!!GL!text!!", "!!Y!text!!", "!!L!text!!", "!!G!text!!", "!!TU!text!!", "!!T!text!!", "!!C!text!!", "!!B!text!!", "!!PR!text!!", "!!PK!text!!", "!!W!text!!", "!!FG!text!!", "!!SL!text!!", "!!BK!text!!"]], ["Gel Arrows", "Tickets, tags and keys", ["??R?text??", "??O?text??", "??GL?text??", "??Y?text??", "??L?text??", "??G?text??", "??TU?text??", "??T?text??", "??C?text??", "??B?text??", "??PR?text??", "??PK?text??", "??W?text??", "??FG?text??", "??SL?text??", "??BK?text??"]], ["Gel Dogears", "Tickets, tags and keys", [",,R,text,,", ",,O,text,,", ",,GL,text,,", ",,Y,text,,", ",,L,text,,", ",,G,text,,", ",,TU,text,,", ",,T,text,,", ",,C,text,,", ",,B,text,,", ",,PR,text,,", ",,PK,text,,", ",,W,text,,", ",,FG,text,,", ",,SL,text,,", ",,BK,text,,"]], ["Gel Keycaps", "Tickets, tags and keys", ["__R_text__", "__O_text__", "__GL_text__", "__Y_text__", "__L_text__", "__G_text__", "__TU_text__", "__T_text__", "__C_text__", "__B_text__", "__PR_text__", "__PK_text__", "__W_text__", "__FG_text__", "__SL_text__", "__BK_text__"]], ["Aero Chips", "Aero chips", ["++R+text++", "++O+text++", "++GL+text++", "++Y+text++", "++L+text++", "++G+text++", "++TU+text++", "++T+text++", "++C+text++", "++B+text++", "++PR+text++", "++PK+text++", "++SL+text++", "++W+text++", "++FG+text++", "++BK+text++"]], ["Aero Glass Chips", "Aero chips", ["++R=text++", "++O=text++", "++GL=text++", "++Y=text++", "++L=text++", "++G=text++", "++TU=text++", "++T=text++", "++C=text++", "++B=text++", "++PR=text++", "++PK=text++", "++SL=text++", "++W=text++", "++FG=text++", "++BK=text++"]], ["Aero Orb Chips", "Aero chips", ["++R*text++", "++O*text++", "++GL*text++", "++Y*text++", "++L*text++", "++G*text++", "++TU*text++", "++T*text++", "++C*text++", "++B*text++", "++PR*text++", "++PK*text++", "++SL*text++", "++W*text++", "++FG*text++", "++BK*text++"]], ["Aero Glow Chips", "Aero chips", ["++R^text++", "++O^text++", "++GL^text++", "++Y^text++", "++L^text++", "++G^text++", "++TU^text++", "++T^text++", "++C^text++", "++B^text++", "++PR^text++", "++PK^text++", "++SL^text++", "++W^text++", "++FG^text++", "++BK^text++"]], ["Aero Ring Chips", "Aero chips", ["++R:text++", "++O:text++", "++GL:text++", "++Y:text++", "++L:text++", "++G:text++", "++TU:text++", "++T:text++", "++C:text++", "++B:text++", "++PR:text++", "++PK:text++", "++SL:text++", "++W:text++", "++FG:text++", "++BK:text++"]], ["Aero Bubble Chips", "Aero chips", ["++R!text++", "++O!text++", "++GL!text++", "++Y!text++", "++L!text++", "++G!text++", "++TU!text++", "++T!text++", "++C!text++", "++B!text++", "++PR!text++", "++PK!text++", "++SL!text++", "++W!text++", "++FG!text++", "++BK!text++"]], ["Aero Toast Chips", "Aero chips", ["++R~text++", "++O~text++", "++GL~text++", "++Y~text++", "++L~text++", "++G~text++", "++TU~text++", "++T~text++", "++C~text++", "++B~text++", "++PR~text++", "++PK~text++", "++SL~text++", "++W~text++", "++FG~text++", "++BK~text++"]], ["Aero Notice Chips", "Aero chips", ["++R%text++", "++O%text++", "++GL%text++", "++Y%text++", "++L%text++", "++G%text++", "++TU%text++", "++T%text++", "++C%text++", "++B%text++", "++PR%text++", "++PK%text++", "++SL%text++", "++W%text++", "++FG%text++", "++BK%text++"]], ["Aero Mark Chips", "Aero marks", ["++R?text++", "++O?text++", "++GL?text++", "++Y?text++", "++L?text++", "++G?text++", "++TU?text++", "++T?text++", "++C?text++", "++B?text++", "++PR?text++", "++PK?text++", "++SL?text++", "++W?text++", "++FG?text++", "++BK?text++"]], ["Check Mark Chips", "Aero marks", ["++R$text++", "++O$text++", "++GL$text++", "++Y$text++", "++L$text++", "++G$text++", "++TU$text++", "++T$text++", "++C$text++", "++B$text++", "++PR$text++", "++PK$text++", "++W$text++", "++FG$text++", "++SL$text++", "++BK$text++"]], ["Pushpin Mark Chips", "Aero marks", ["++R'text++", "++O'text++", "++GL'text++", "++Y'text++", "++L'text++", "++G'text++", "++TU'text++", "++T'text++", "++C'text++", "++B'text++", "++PR'text++", "++PK'text++", "++W'text++", "++FG'text++", "++SL'text++", "++BK'text++"]], ["Ruler Mark Chips", "Aero marks", ["++R|text++", "++O|text++", "++GL|text++", "++Y|text++", "++L|text++", "++G|text++", "++TU|text++", "++T|text++", "++C|text++", "++B|text++", "++PR|text++", "++PK|text++", "++W|text++", "++FG|text++", "++SL|text++", "++BK|text++"]], ["Price Tag Mark Chips", "Aero marks", ["++R<text++", "++O<text++", "++GL<text++", "++Y<text++", "++L<text++", "++G<text++", "++TU<text++", "++T<text++", "++C<text++", "++B<text++", "++PR<text++", "++PK<text++", "++W<text++", "++FG<text++", "++SL<text++", "++BK<text++"]], ["Arrow Mark Chips", "Aero marks", ["++R>text++", "++O>text++", "++GL>text++", "++Y>text++", "++L>text++", "++G>text++", "++TU>text++", "++T>text++", "++C>text++", "++B>text++", "++PR>text++", "++PK>text++", "++W>text++", "++FG>text++", "++SL>text++", "++BK>text++"]], ["Bookmark Mark Chips", "Aero marks", ["++R(text++", "++O(text++", "++GL(text++", "++Y(text++", "++L(text++", "++G(text++", "++TU(text++", "++T(text++", "++C(text++", "++B(text++", "++PR(text++", "++PK(text++", "++W(text++", "++FG(text++", "++SL(text++", "++BK(text++"]], ["Dog-ear Mark Chips", "Aero marks", ["++R)text++", "++O)text++", "++GL)text++", "++Y)text++", "++L)text++", "++G)text++", "++TU)text++", "++T)text++", "++C)text++", "++B)text++", "++PR)text++", "++PK)text++", "++W)text++", "++FG)text++", "++SL)text++", "++BK)text++"]], ["Bracket Mark Chips", "Aero marks", ["++R[text++", "++O[text++", "++GL[text++", "++Y[text++", "++L[text++", "++G[text++", "++TU[text++", "++T[text++", "++C[text++", "++B[text++", "++PR[text++", "++PK[text++", "++W[text++", "++FG[text++", "++SL[text++", "++BK[text++"]], ["Crop Mark Chips", "Aero marks", ["++R]text++", "++O]text++", "++GL]text++", "++Y]text++", "++L]text++", "++G]text++", "++TU]text++", "++T]text++", "++C]text++", "++B]text++", "++PR]text++", "++PK]text++", "++W]text++", "++FG]text++", "++SL]text++", "++BK]text++"]], ["Stamp Mark Chips", "Aero marks", ["++R{text++", "++O{text++", "++GL{text++", "++Y{text++", "++L{text++", "++G{text++", "++TU{text++", "++T{text++", "++C{text++", "++B{text++", "++PR{text++", "++PK{text++", "++W{text++", "++FG{text++", "++SL{text++", "++BK{text++"]], ["Squiggle Mark Chips", "Aero marks", ["++R}text++", "++O}text++", "++GL}text++", "++Y}text++", "++L}text++", "++G}text++", "++TU}text++", "++T}text++", "++C}text++", "++B}text++", "++PR}text++", "++PK}text++", "++W}text++", "++FG}text++", "++SL}text++", "++BK}text++"]], ["Quote Mark Chips", "Aero marks", ["++R\"text++", "++O\"text++", "++GL\"text++", "++Y\"text++", "++L\"text++", "++G\"text++", "++TU\"text++", "++T\"text++", "++C\"text++", "++B\"text++", "++PR\"text++", "++PK\"text++", "++W\"text++", "++FG\"text++", "++SL\"text++", "++BK\"text++"]], ["Star Mark Chips", "Aero marks", ["++R1text++", "++O1text++", "++GL1text++", "++Y1text++", "++L1text++", "++G1text++", "++TU1text++", "++T1text++", "++C1text++", "++B1text++", "++PR1text++", "++PK1text++", "++W1text++", "++FG1text++", "++SL1text++", "++BK1text++"]], ["Circled Mark Chips", "Aero marks", ["++R2text++", "++O2text++", "++GL2text++", "++Y2text++", "++L2text++", "++G2text++", "++TU2text++", "++T2text++", "++C2text++", "++B2text++", "++PR2text++", "++PK2text++", "++W2text++", "++FG2text++", "++SL2text++", "++BK2text++"]], ["Ticket Punch Mark Chips", "Aero marks", ["++R3text++", "++O3text++", "++GL3text++", "++Y3text++", "++L3text++", "++G3text++", "++TU3text++", "++T3text++", "++C3text++", "++B3text++", "++PR3text++", "++PK3text++", "++W3text++", "++FG3text++", "++SL3text++", "++BK3text++"]], ["Marker Band Chips", "Aero marks", ["++R4text++", "++O4text++", "++GL4text++", "++Y4text++", "++L4text++", "++G4text++", "++TU4text++", "++T4text++", "++C4text++", "++B4text++", "++PR4text++", "++PK4text++", "++W4text++", "++FG4text++", "++SL4text++", "++BK4text++"]], ["Double Rule Chips", "Aero chips", ["++R5text++", "++O5text++", "++GL5text++", "++Y5text++", "++L5text++", "++G5text++", "++TU5text++", "++T5text++", "++C5text++", "++B5text++", "++PR5text++", "++PK5text++", "++W5text++", "++FG5text++", "++SL5text++", "++BK5text++"]], ["Brush Wash Chips", "Aero chips", ["++R6text++", "++O6text++", "++GL6text++", "++Y6text++", "++L6text++", "++G6text++", "++TU6text++", "++T6text++", "++C6text++", "++B6text++", "++PR6text++", "++PK6text++", "++W6text++", "++FG6text++", "++SL6text++", "++BK6text++"]], ["Neon Marker Chips", "Aero marks", ["++R7text++", "++O7text++", "++GL7text++", "++Y7text++", "++L7text++", "++G7text++", "++TU7text++", "++T7text++", "++C7text++", "++B7text++", "++PR7text++", "++PK7text++", "++W7text++", "++FG7text++", "++SL7text++", "++BK7text++"]], ["Pencil Shade Chips", "Aero chips", ["++R8text++", "++O8text++", "++GL8text++", "++Y8text++", "++L8text++", "++G8text++", "++TU8text++", "++T8text++", "++C8text++", "++B8text++", "++PR8text++", "++PK8text++", "++W8text++", "++FG8text++", "++SL8text++", "++BK8text++"]], ["Torn Strip Chips", "Aero chips", ["++R9text++", "++O9text++", "++GL9text++", "++Y9text++", "++L9text++", "++G9text++", "++TU9text++", "++T9text++", "++C9text++", "++B9text++", "++PR9text++", "++PK9text++", "++W9text++", "++FG9text++", "++SL9text++", "++BK9text++"]], ["Spotlight Chips", "Aero chips", ["++R0text++", "++O0text++", "++GL0text++", "++Y0text++", "++L0text++", "++G0text++", "++TU0text++", "++T0text++", "++C0text++", "++B0text++", "++PR0text++", "++PK0text++", "++W0text++", "++FG0text++", "++SL0text++", "++BK0text++"]], ["Selection Bar Chips", "Aero chips", ["++R==text++", "++O==text++", "++GL==text++", "++Y==text++", "++L==text++", "++G==text++", "++TU==text++", "++T==text++", "++C==text++", "++B==text++", "++PR==text++", "++PK==text++", "++W==text++", "++FG==text++", "++SL==text++", "++BK==text++"]], ["Strike Marker Chips", "Aero marks", ["++R~~text++", "++O~~text++", "++GL~~text++", "++Y~~text++", "++L~~text++", "++G~~text++", "++TU~~text++", "++T~~text++", "++C~~text++", "++B~~text++", "++PR~~text++", "++PK~~text++", "++W~~text++", "++FG~~text++", "++SL~~text++", "++BK~~text++"]], ["Halftone Dots Chips", "Aero chips", ["++R^^text++", "++O^^text++", "++GL^^text++", "++Y^^text++", "++L^^text++", "++G^^text++", "++TU^^text++", "++T^^text++", "++C^^text++", "++B^^text++", "++PR^^text++", "++PK^^text++", "++W^^text++", "++FG^^text++", "++SL^^text++", "++BK^^text++"]], ["Fade Swipe Chips", "Aero chips", ["++R!!text++", "++O!!text++", "++GL!!text++", "++Y!!text++", "++L!!text++", "++G!!text++", "++TU!!text++", "++T!!text++", "++C!!text++", "++B!!text++", "++PR!!text++", "++PK!!text++", "++W!!text++", "++FG!!text++", "++SL!!text++", "++BK!!text++"]], ["Chalk Smudge Chips", "Aero chips", ["++R%%text++", "++O%%text++", "++GL%%text++", "++Y%%text++", "++L%%text++", "++G%%text++", "++TU%%text++", "++T%%text++", "++C%%text++", "++B%%text++", "++PR%%text++", "++PK%%text++", "++W%%text++", "++FG%%text++", "++SL%%text++", "++BK%%text++"]], ["Scribble Fill Chips", "Aero chips", ["++R??text++", "++O??text++", "++GL??text++", "++Y??text++", "++L??text++", "++G??text++", "++TU??text++", "++T??text++", "++C??text++", "++B??text++", "++PR??text++", "++PK??text++", "++W??text++", "++FG??text++", "++SL??text++", "++BK??text++"]], ["Double Marker Chips", "Aero marks", ["++R##text++", "++O##text++", "++GL##text++", "++Y##text++", "++L##text++", "++G##text++", "++TU##text++", "++T##text++", "++C##text++", "++B##text++", "++PR##text++", "++PK##text++", "++W##text++", "++FG##text++", "++SL##text++", "++BK##text++"]], ["Ink Bleed Chips", "Aero chips", ["++R..text++", "++O..text++", "++GL..text++", "++Y..text++", "++L..text++", "++G..text++", "++TU..text++", "++T..text++", "++C..text++", "++B..text++", "++PR..text++", "++PK..text++", "++W..text++", "++FG..text++", "++SL..text++", "++BK..text++"]], ["Dot Pill Chips", "Aero chips", ["++R--text++", "++O--text++", "++GL--text++", "++Y--text++", "++L--text++", "++G--text++", "++TU--text++", "++T--text++", "++C--text++", "++B--text++", "++PR--text++", "++PK--text++", "++W--text++", "++FG--text++", "++SL--text++", "++BK--text++"]], ["Corner Frame Chips", "Aero chips", ["++R,,text++", "++O,,text++", "++GL,,text++", "++Y,,text++", "++L,,text++", "++G,,text++", "++TU,,text++", "++T,,text++", "++C,,text++", "++B,,text++", "++PR,,text++", "++PK,,text++", "++W,,text++", "++FG,,text++", "++SL,,text++", "++BK,,text++"]], ["Wave Glow Chips", "Aero chips", ["++R||text++", "++O||text++", "++GL||text++", "++Y||text++", "++L||text++", "++G||text++", "++TU||text++", "++T||text++", "++C||text++", "++B||text++", "++PR||text++", "++PK||text++", "++W||text++", "++FG||text++", "++SL||text++", "++BK||text++"]], ["Ribbon Banner Chips", "Aero chips", ["++R<<text++", "++O<<text++", "++GL<<text++", "++Y<<text++", "++L<<text++", "++G<<text++", "++TU<<text++", "++T<<text++", "++C<<text++", "++B<<text++", "++PR<<text++", "++PK<<text++", "++W<<text++", "++FG<<text++", "++SL<<text++", "++BK<<text++"]], ["Hand Box Chips", "Aero chips", ["++R>>text++", "++O>>text++", "++GL>>text++", "++Y>>text++", "++L>>text++", "++G>>text++", "++TU>>text++", "++T>>text++", "++C>>text++", "++B>>text++", "++PR>>text++", "++PK>>text++", "++W>>text++", "++FG>>text++", "++SL>>text++", "++BK>>text++"]], ["Dotted Pen Chips", "Aero chips", ["++R((text++", "++O((text++", "++GL((text++", "++Y((text++", "++L((text++", "++G((text++", "++TU((text++", "++T((text++", "++C((text++", "++B((text++", "++PR((text++", "++PK((text++", "++W((text++", "++FG((text++", "++SL((text++", "++BK((text++"]], ["Sunrise Wash Chips", "Aero chips", ["++R))text++", "++O))text++", "++GL))text++", "++Y))text++", "++L))text++", "++G))text++", "++TU))text++", "++T))text++", "++C))text++", "++B))text++", "++PR))text++", "++PK))text++", "++W))text++", "++FG))text++", "++SL))text++", "++BK))text++"]], ["Magnifier Chips", "Aero chips", ["++R\"\"text++", "++O\"\"text++", "++GL\"\"text++", "++Y\"\"text++", "++L\"\"text++", "++G\"\"text++", "++TU\"\"text++", "++T\"\"text++", "++C\"\"text++", "++B\"\"text++", "++PR\"\"text++", "++PK\"\"text++", "++W\"\"text++", "++FG\"\"text++", "++SL\"\"text++", "++BK\"\"text++"]], ["Crayon Chips", "Aero chips", ["++R''text++", "++O''text++", "++GL''text++", "++Y''text++", "++L''text++", "++G''text++", "++TU''text++", "++T''text++", "++C''text++", "++B''text++", "++PR''text++", "++PK''text++", "++W''text++", "++FG''text++", "++SL''text++", "++BK''text++"]], ["Felt Dashes Chips", "Aero chips", ["++R]]text++", "++O]]text++", "++GL]]text++", "++Y]]text++", "++L]]text++", "++G]]text++", "++TU]]text++", "++T]]text++", "++C]]text++", "++B]]text++", "++PR]]text++", "++PK]]text++", "++W]]text++", "++FG]]text++", "++SL]]text++", "++BK]]text++"]], ["Blueprint Grid Chips", "Aero chips", ["++R}}text++", "++O}}text++", "++GL}}text++", "++Y}}text++", "++L}}text++", "++G}}text++", "++TU}}text++", "++T}}text++", "++C}}text++", "++B}}text++", "++PR}}text++", "++PK}}text++", "++W}}text++", "++FG}}text++", "++SL}}text++", "++BK}}text++"]], ["Paint Roller Chips", "Aero chips", ["++R::text++", "++O::text++", "++GL::text++", "++Y::text++", "++L::text++", "++G::text++", "++TU::text++", "++T::text++", "++C::text++", "++B::text++", "++PR::text++", "++PK::text++", "++W::text++", "++FG::text++", "++SL::text++", "++BK::text++"]], ["Pixel Blocks Chips", "Aero chips", ["++R//text++", "++O//text++", "++GL//text++", "++Y//text++", "++L//text++", "++G//text++", "++TU//text++", "++T//text++", "++C//text++", "++B//text++", "++PR//text++", "++PK//text++", "++W//text++", "++FG//text++", "++SL//text++", "++BK//text++"]], ["Sticky Tint Chips", "Aero chips", ["++R;;text++", "++O;;text++", "++GL;;text++", "++Y;;text++", "++L;;text++", "++G;;text++", "++TU;;text++", "++T;;text++", "++C;;text++", "++B;;text++", "++PR;;text++", "++PK;;text++", "++W;;text++", "++FG;;text++", "++SL;;text++", "++BK;;text++"]], ["Spray Glow Chips", "Aero chips", ["++R**text++", "++O**text++", "++GL**text++", "++Y**text++", "++L**text++", "++G**text++", "++TU**text++", "++T**text++", "++C**text++", "++B**text++", "++PR**text++", "++PK**text++", "++W**text++", "++FG**text++", "++SL**text++", "++BK**text++"]], ["Ink Blot Chips", "Aero chips", ["++R__text++", "++O__text++", "++GL__text++", "++Y__text++", "++L__text++", "++G__text++", "++TU__text++", "++T__text++", "++C__text++", "++B__text++", "++PR__text++", "++PK__text++", "++W__text++", "++FG__text++", "++SL__text++", "++BK__text++"]], ["Foil Bar Chips", "Aero chips", ["++R&&text++", "++O&&text++", "++GL&&text++", "++Y&&text++", "++L&&text++", "++G&&text++", "++TU&&text++", "++T&&text++", "++C&&text++", "++B&&text++", "++PR&&text++", "++PK&&text++", "++W&&text++", "++FG&&text++", "++SL&&text++", "++BK&&text++"]], ["Neon Tube Underline Chips", "Aero chips", ["++R@@text++", "++O@@text++", "++GL@@text++", "++Y@@text++", "++L@@text++", "++G@@text++", "++TU@@text++", "++T@@text++", "++C@@text++", "++B@@text++", "++PR@@text++", "++PK@@text++", "++W@@text++", "++FG@@text++", "++SL@@text++", "++BK@@text++"]], ["Watercolor Chips", "Aero chips", ["++R=]text++", "++O=]text++", "++GL=]text++", "++Y=]text++", "++L=]text++", "++G=]text++", "++TU=]text++", "++T=]text++", "++C=]text++", "++B=]text++", "++PR=]text++", "++PK=]text++", "++W=]text++", "++FG=]text++", "++SL=]text++", "++BK=]text++"]], ["Pointer Marker Chips", "Aero marks", ["++R~]text++", "++O~]text++", "++GL~]text++", "++Y~]text++", "++L~]text++", "++G~]text++", "++TU~]text++", "++T~]text++", "++C~]text++", "++B~]text++", "++PR~]text++", "++PK~]text++", "++W~]text++", "++FG~]text++", "++SL~]text++", "++BK~]text++"]], ["Fluorescent Tape Chips", "Aero chips", ["++R^]text++", "++O^]text++", "++GL^]text++", "++Y^]text++", "++L^]text++", "++G^]text++", "++TU^]text++", "++T^]text++", "++C^]text++", "++B^]text++", "++PR^]text++", "++PK^]text++", "++W^]text++", "++FG^]text++", "++SL^]text++", "++BK^]text++"]], ["Lasso Loop Chips", "Aero chips", ["++R!]text++", "++O!]text++", "++GL!]text++", "++Y!]text++", "++L!]text++", "++G!]text++", "++TU!]text++", "++T!]text++", "++C!]text++", "++B!]text++", "++PR!]text++", "++PK!]text++", "++W!]text++", "++FG!]text++", "++SL!]text++", "++BK!]text++"]], ["Glitter Chips", "Aero chips", ["++R%]text++", "++O%]text++", "++GL%]text++", "++Y%]text++", "++L%]text++", "++G%]text++", "++TU%]text++", "++T%]text++", "++C%]text++", "++B%]text++", "++PR%]text++", "++PK%]text++", "++W%]text++", "++FG%]text++", "++SL%]text++", "++BK%]text++"]], ["Stained Glass Chips", "Aero chips", ["++R?]text++", "++O?]text++", "++GL?]text++", "++Y?]text++", "++L?]text++", "++G?]text++", "++TU?]text++", "++T?]text++", "++C?]text++", "++B?]text++", "++PR?]text++", "++PK?]text++", "++W?]text++", "++FG?]text++", "++SL?]text++", "++BK?]text++"]], ["Frosted Label Chips", "Aero chips", ["++R*]text++", "++O*]text++", "++GL*]text++", "++Y*]text++", "++L*]text++", "++G*]text++", "++TU*]text++", "++T*]text++", "++C*]text++", "++B*]text++", "++PR*]text++", "++PK*]text++", "++W*]text++", "++FG*]text++", "++SL*]text++", "++BK*]text++"]], ["Ruled Line Chips", "Aero chips", ["++R#]text++", "++O#]text++", "++GL#]text++", "++Y#]text++", "++L#]text++", "++G#]text++", "++TU#]text++", "++T#]text++", "++C#]text++", "++B#]text++", "++PR#]text++", "++PK#]text++", "++W#]text++", "++FG#]text++", "++SL#]text++", "++BK#]text++"]], ["Ink Splatter Chips", "Aero chips", ["++R-]text++", "++O-]text++", "++GL-]text++", "++Y-]text++", "++L-]text++", "++G-]text++", "++TU-]text++", "++T-]text++", "++C-]text++", "++B-]text++", "++PR-]text++", "++PK-]text++", "++W-]text++", "++FG-]text++", "++SL-]text++", "++BK-]text++"]], ["Rubber Stamp Chips", "Aero marks", ["++R/]text++", "++O/]text++", "++GL/]text++", "++Y/]text++", "++L/]text++", "++G/]text++", "++TU/]text++", "++T/]text++", "++C/]text++", "++B/]text++", "++PR/]text++", "++PK/]text++", "++W/]text++", "++FG/]text++", "++SL/]text++", "++BK/]text++"]], ["Gradient Marker Chips", "Aero marks", ["++R:]text++", "++O:]text++", "++GL:]text++", "++Y:]text++", "++L:]text++", "++G:]text++", "++TU:]text++", "++T:]text++", "++C:]text++", "++B:]text++", "++PR:]text++", "++PK:]text++", "++W:]text++", "++FG:]text++", "++SL:]text++", "++BK:]text++"]], ["Paper Cut-out Chips", "Aero chips", ["++R.]text++", "++O.]text++", "++GL.]text++", "++Y.]text++", "++L.]text++", "++G.]text++", "++TU.]text++", "++T.]text++", "++C.]text++", "++B.]text++", "++PR.]text++", "++PK.]text++", "++W.]text++", "++FG.]text++", "++SL.]text++", "++BK.]text++"]], ["Letterpress Chips", "Aero chips", ["++R,]text++", "++O,]text++", "++GL,]text++", "++Y,]text++", "++L,]text++", "++G,]text++", "++TU,]text++", "++T,]text++", "++C,]text++", "++B,]text++", "++PR,]text++", "++PK,]text++", "++W,]text++", "++FG,]text++", "++SL,]text++", "++BK,]text++"]], ["Scanner Beam Chips", "Aero chips", ["++R;]text++", "++O;]text++", "++GL;]text++", "++Y;]text++", "++L;]text++", "++G;]text++", "++TU;]text++", "++T;]text++", "++C;]text++", "++B;]text++", "++PR;]text++", "++PK;]text++", "++W;]text++", "++FG;]text++", "++SL;]text++", "++BK;]text++"]], ["Bubble Highlight Chips", "Aero chips", ["++R<]text++", "++O<]text++", "++GL<]text++", "++Y<]text++", "++L<]text++", "++G<]text++", "++TU<]text++", "++T<]text++", "++C<]text++", "++B<]text++", "++PR<]text++", "++PK<]text++", "++W<]text++", "++FG<]text++", "++SL<]text++", "++BK<]text++"]], ["Two-Tone Split Chips", "Aero chips", ["++R>]text++", "++O>]text++", "++GL>]text++", "++Y>]text++", "++L>]text++", "++G>]text++", "++TU>]text++", "++T>]text++", "++C>]text++", "++B>]text++", "++PR>]text++", "++PK>]text++", "++W>]text++", "++FG>]text++", "++SL>]text++", "++BK>]text++"]], ["Span Arrow Chips", "Aero chips", ["++R|]text++", "++O|]text++", "++GL|]text++", "++Y|]text++", "++L|]text++", "++G|]text++", "++TU|]text++", "++T|]text++", "++C|]text++", "++B|]text++", "++PR|]text++", "++PK|]text++", "++W|]text++", "++FG|]text++", "++SL|]text++", "++BK|]text++"]], ["Cloud Chips", "Aero chips", ["++R_]text++", "++O_]text++", "++GL_]text++", "++Y_]text++", "++L_]text++", "++G_]text++", "++TU_]text++", "++T_]text++", "++C_]text++", "++B_]text++", "++PR_]text++", "++PK_]text++", "++W_]text++", "++FG_]text++", "++SL_]text++", "++BK_]text++"]], ["Caution Stripes Chips", "Aero chips", ["++R+]text++", "++O+]text++", "++GL+]text++", "++Y+]text++", "++L+]text++", "++G+]text++", "++TU+]text++", "++T+]text++", "++C+]text++", "++B+]text++", "++PR+]text++", "++PK+]text++", "++W+]text++", "++FG+]text++", "++SL+]text++", "++BK+]text++"]], ["Droplets Chips", "Aero chips", ["++R$]text++", "++O$]text++", "++GL$]text++", "++Y$]text++", "++L$]text++", "++G$]text++", "++TU$]text++", "++T$]text++", "++C$]text++", "++B$]text++", "++PR$]text++", "++PK$]text++", "++W$]text++", "++FG$]text++", "++SL$]text++", "++BK$]text++"]], ["Offset Shadow Bar Chips", "Aero chips", ["++R)]text++", "++O)]text++", "++GL)]text++", "++Y)]text++", "++L)]text++", "++G)]text++", "++TU)]text++", "++T)]text++", "++C)]text++", "++B)]text++", "++PR)]text++", "++PK)]text++", "++W)]text++", "++FG)]text++", "++SL)]text++", "++BK)]text++"]], ["Chevron Wipe Chips", "Aero chips", ["++R}]text++", "++O}]text++", "++GL}]text++", "++Y}]text++", "++L}]text++", "++G}]text++", "++TU}]text++", "++T}]text++", "++C}]text++", "++B}]text++", "++PR}]text++", "++PK}]text++", "++W}]text++", "++FG}]text++", "++SL}]text++", "++BK}]text++"]], ["Stitched Patch Chips", "Aero chips", ["++R@]text++", "++O@]text++", "++GL@]text++", "++Y@]text++", "++L@]text++", "++G@]text++", "++TU@]text++", "++T@]text++", "++C@]text++", "++B@]text++", "++PR@]text++", "++PK@]text++", "++W@]text++", "++FG@]text++", "++SL@]text++", "++BK@]text++"]], ["Aurora Mesh Chips", "Aero chips", ["++R(]text++", "++O(]text++", "++GL(]text++", "++Y(]text++", "++L(]text++", "++G(]text++", "++TU(]text++", "++T(]text++", "++C(]text++", "++B(]text++", "++PR(]text++", "++PK(]text++", "++W(]text++", "++FG(]text++", "++SL(]text++", "++BK(]text++"]], ["Shine Wash Chips", "Aero chips", ["++R&]text++", "++O&]text++", "++GL&]text++", "++Y&]text++", "++L&]text++", "++G&]text++", "++TU&]text++", "++T&]text++", "++C&]text++", "++B&]text++", "++PR&]text++", "++PK&]text++", "++W&]text++", "++FG&]text++", "++SL&]text++", "++BK&]text++"]], ["Lower Wash Chips", "Aero chips", ["++R\"]text++", "++O\"]text++", "++GL\"]text++", "++Y\"]text++", "++L\"]text++", "++G\"]text++", "++TU\"]text++", "++T\"]text++", "++C\"]text++", "++B\"]text++", "++PR\"]text++", "++PK\"]text++", "++W\"]text++", "++FG\"]text++", "++SL\"]text++", "++BK\"]text++"]], ["Rim Light Chips", "Aero chips", ["++R']text++", "++O']text++", "++GL']text++", "++Y']text++", "++L']text++", "++G']text++", "++TU']text++", "++T']text++", "++C']text++", "++B']text++", "++PR']text++", "++PK']text++", "++W']text++", "++FG']text++", "++SL']text++", "++BK']text++"]], ["Glass Tab Chips", "Aero chips", ["++R{]text++", "++O{]text++", "++GL{]text++", "++Y{]text++", "++L{]text++", "++G{]text++", "++TU{]text++", "++T{]text++", "++C{]text++", "++B{]text++", "++PR{]text++", "++PK{]text++", "++W{]text++", "++FG{]text++", "++SL{]text++", "++BK{]text++"]], ["Split Capsule Chips", "Aero chips", ["++R1]text++", "++O1]text++", "++GL1]text++", "++Y1]text++", "++L1]text++", "++G1]text++", "++TU1]text++", "++T1]text++", "++C1]text++", "++B1]text++", "++PR1]text++", "++PK1]text++", "++W1]text++", "++FG1]text++", "++SL1]text++", "++BK1]text++"]], ["Specular Bead Chips", "Aero chips", ["++R2]text++", "++O2]text++", "++GL2]text++", "++Y2]text++", "++L2]text++", "++G2]text++", "++TU2]text++", "++T2]text++", "++C2]text++", "++B2]text++", "++PR2]text++", "++PK2]text++", "++W2]text++", "++FG2]text++", "++SL2]text++", "++BK2]text++"]], ["Light Sweep Chips", "Aero chips", ["++R3]text++", "++O3]text++", "++GL3]text++", "++Y3]text++", "++L3]text++", "++G3]text++", "++TU3]text++", "++T3]text++", "++C3]text++", "++B3]text++", "++PR3]text++", "++PK3]text++", "++W3]text++", "++FG3]text++", "++SL3]text++", "++BK3]text++"]], ["Mirror Floor Chips", "Aero chips", ["++R4]text++", "++O4]text++", "++GL4]text++", "++Y4]text++", "++L4]text++", "++G4]text++", "++TU4]text++", "++T4]text++", "++C4]text++", "++B4]text++", "++PR4]text++", "++PK4]text++", "++W4]text++", "++FG4]text++", "++SL4]text++", "++BK4]text++"]], ["Pearl Chips", "Aero chips", ["++R5]text++", "++O5]text++", "++GL5]text++", "++Y5]text++", "++L5]text++", "++G5]text++", "++TU5]text++", "++T5]text++", "++C5]text++", "++B5]text++", "++PR5]text++", "++PK5]text++", "++W5]text++", "++FG5]text++", "++SL5]text++", "++BK5]text++"]], ["Aqua Pinstripe Chips", "Aero chips", ["++R6]text++", "++O6]text++", "++GL6]text++", "++Y6]text++", "++L6]text++", "++G6]text++", "++TU6]text++", "++T6]text++", "++C6]text++", "++B6]text++", "++PR6]text++", "++PK6]text++", "++W6]text++", "++FG6]text++", "++SL6]text++", "++BK6]text++"]], ["Round Cap Chips", "Aero chips", ["++R7]text++", "++O7]text++", "++GL7]text++", "++Y7]text++", "++L7]text++", "++G7]text++", "++TU7]text++", "++T7]text++", "++C7]text++", "++B7]text++", "++PR7]text++", "++PK7]text++", "++W7]text++", "++FG7]text++", "++SL7]text++", "++BK7]text++"]], ["Water Level Chips", "Aero chips", ["++R8]text++", "++O8]text++", "++GL8]text++", "++Y8]text++", "++L8]text++", "++G8]text++", "++TU8]text++", "++T8]text++", "++C8]text++", "++B8]text++", "++PR8]text++", "++PK8]text++", "++W8]text++", "++FG8]text++", "++SL8]text++", "++BK8]text++"]], ["Frost Glow Chips", "Aero chips", ["++R9]text++", "++O9]text++", "++GL9]text++", "++Y9]text++", "++L9]text++", "++G9]text++", "++TU9]text++", "++T9]text++", "++C9]text++", "++B9]text++", "++PR9]text++", "++PK9]text++", "++W9]text++", "++FG9]text++", "++SL9]text++", "++BK9]text++"]], ["Spotlight Chips", "Aero chips", ["++R0]text++", "++O0]text++", "++GL0]text++", "++Y0]text++", "++L0]text++", "++G0]text++", "++TU0]text++", "++T0]text++", "++C0]text++", "++B0]text++", "++PR0]text++", "++PK0]text++", "++W0]text++", "++FG0]text++", "++SL0]text++", "++BK0]text++"]], ["Ribbed Gloss Chips", "Aero chips", ["++R[]text++", "++O[]text++", "++GL[]text++", "++Y[]text++", "++L[]text++", "++G[]text++", "++TU[]text++", "++T[]text++", "++C[]text++", "++B[]text++", "++PR[]text++", "++PK[]text++", "++W[]text++", "++FG[]text++", "++SL[]text++", "++BK[]text++"]], ["Split Gel Bar Chips", "Aero chips", ["++R=)text++", "++O=)text++", "++GL=)text++", "++Y=)text++", "++L=)text++", "++G=)text++", "++TU=)text++", "++T=)text++", "++C=)text++", "++B=)text++", "++PR=)text++", "++PK=)text++", "++W=)text++", "++FG=)text++", "++SL=)text++", "++BK=)text++"]], ["Dome Shine Chips", "Aero chips", ["++R~)text++", "++O~)text++", "++GL~)text++", "++Y~)text++", "++L~)text++", "++G~)text++", "++TU~)text++", "++T~)text++", "++C~)text++", "++B~)text++", "++PR~)text++", "++PK~)text++", "++W~)text++", "++FG~)text++", "++SL~)text++", "++BK~)text++"]], ["Inner Ring Chips", "Aero chips", ["++R^)text++", "++O^)text++", "++GL^)text++", "++Y^)text++", "++L^)text++", "++G^)text++", "++TU^)text++", "++T^)text++", "++C^)text++", "++B^)text++", "++PR^)text++", "++PK^)text++", "++W^)text++", "++FG^)text++", "++SL^)text++", "++BK^)text++"]], ["Corner Glints Chips", "Aero chips", ["++R!)text++", "++O!)text++", "++GL!)text++", "++Y!)text++", "++L!)text++", "++G!)text++", "++TU!)text++", "++T!)text++", "++C!)text++", "++B!)text++", "++PR!)text++", "++PK!)text++", "++W!)text++", "++FG!)text++", "++SL!)text++", "++BK!)text++"]], ["Bevel Button Chips", "Aero chips", ["++R%)text++", "++O%)text++", "++GL%)text++", "++Y%)text++", "++L%)text++", "++G%)text++", "++TU%)text++", "++T%)text++", "++C%)text++", "++B%)text++", "++PR%)text++", "++PK%)text++", "++W%)text++", "++FG%)text++", "++SL%)text++", "++BK%)text++"]], ["Glossy Underline Chips", "Aero chips", ["++R?)text++", "++O?)text++", "++GL?)text++", "++Y?)text++", "++L?)text++", "++G?)text++", "++TU?)text++", "++T?)text++", "++C?)text++", "++B?)text++", "++PR?)text++", "++PK?)text++", "++W?)text++", "++FG?)text++", "++SL?)text++", "++BK?)text++"]], ["Halo Chips", "Aero chips", ["++R*)text++", "++O*)text++", "++GL*)text++", "++Y*)text++", "++L*)text++", "++G*)text++", "++TU*)text++", "++T*)text++", "++C*)text++", "++B*)text++", "++PR*)text++", "++PK*)text++", "++W*)text++", "++FG*)text++", "++SL*)text++", "++BK*)text++"]], ["Speech Pill Chips", "Aero chips", ["++R#)text++", "++O#)text++", "++GL#)text++", "++Y#)text++", "++L#)text++", "++G#)text++", "++TU#)text++", "++T#)text++", "++C#)text++", "++B#)text++", "++PR#)text++", "++PK#)text++", "++W#)text++", "++FG#)text++", "++SL#)text++", "++BK#)text++"]], ["Swallowtail Flag Chips", "Aero chips", ["++R-)text++", "++O-)text++", "++GL-)text++", "++Y-)text++", "++L-)text++", "++G-)text++", "++TU-)text++", "++T-)text++", "++C-)text++", "++B-)text++", "++PR-)text++", "++PK-)text++", "++W-)text++", "++FG-)text++", "++SL-)text++", "++BK-)text++"]], ["Gloss Card Chips", "Aero chips", ["++R/)text++", "++O/)text++", "++GL/)text++", "++Y/)text++", "++L/)text++", "++G/)text++", "++TU/)text++", "++T/)text++", "++C/)text++", "++B/)text++", "++PR/)text++", "++PK/)text++", "++W/)text++", "++FG/)text++", "++SL/)text++", "++BK/)text++"]], ["Dotted Gloss Chips", "Aero chips", ["++R:)text++", "++O:)text++", "++GL:)text++", "++Y:)text++", "++L:)text++", "++G:)text++", "++TU:)text++", "++T:)text++", "++C:)text++", "++B:)text++", "++PR:)text++", "++PK:)text++", "++W:)text++", "++FG:)text++", "++SL:)text++", "++BK:)text++"]], ["Fading Gloss Chips", "Aero chips", ["++R.)text++", "++O.)text++", "++GL.)text++", "++Y.)text++", "++L.)text++", "++G.)text++", "++TU.)text++", "++T.)text++", "++C.)text++", "++B.)text++", "++PR.)text++", "++PK.)text++", "++W.)text++", "++FG.)text++", "++SL.)text++", "++BK.)text++"]], ["Sparkle Pill Chips", "Aero chips", ["++R,)text++", "++O,)text++", "++GL,)text++", "++Y,)text++", "++L,)text++", "++G,)text++", "++TU,)text++", "++T,)text++", "++C,)text++", "++B,)text++", "++PR,)text++", "++PK,)text++", "++W,)text++", "++FG,)text++", "++SL,)text++", "++BK,)text++"]], ["Lens Chips", "Aero chips", ["++R;)text++", "++O;)text++", "++GL;)text++", "++Y;)text++", "++L;)text++", "++G;)text++", "++TU;)text++", "++T;)text++", "++C;)text++", "++B;)text++", "++PR;)text++", "++PK;)text++", "++W;)text++", "++FG;)text++", "++SL;)text++", "++BK;)text++"]], ["Cut Gem Chips", "Aero chips", ["++R&)text++", "++O&)text++", "++GL&)text++", "++Y&)text++", "++L&)text++", "++G&)text++", "++TU&)text++", "++T&)text++", "++C&)text++", "++B&)text++", "++PR&)text++", "++PK&)text++", "++W&)text++", "++FG&)text++", "++SL&)text++", "++BK&)text++"]], ["Double Stroke Chips", "Aero chips", ["++R=}text++", "++O=}text++", "++GL=}text++", "++Y=}text++", "++L=}text++", "++G=}text++", "++TU=}text++", "++T=}text++", "++C=}text++", "++B=}text++", "++PR=}text++", "++PK=}text++", "++W=}text++", "++FG=}text++", "++SL=}text++", "++BK=}text++"]], ["Chisel Tip Chips", "Aero chips", ["++R~}text++", "++O~}text++", "++GL~}text++", "++Y~}text++", "++L~}text++", "++G~}text++", "++TU~}text++", "++T~}text++", "++C~}text++", "++B~}text++", "++PR~}text++", "++PK~}text++", "++W~}text++", "++FG~}text++", "++SL~}text++", "++BK~}text++"]], ["Brush Ends Chips", "Aero chips", ["++R^}text++", "++O^}text++", "++GL^}text++", "++Y^}text++", "++L^}text++", "++G^}text++", "++TU^}text++", "++T^}text++", "++C^}text++", "++B^}text++", "++PR^}text++", "++PK^}text++", "++W^}text++", "++FG^}text++", "++SL^}text++", "++BK^}text++"]], ["Torn Ends Chips", "Aero chips", ["++R!}text++", "++O!}text++", "++GL!}text++", "++Y!}text++", "++L!}text++", "++G!}text++", "++TU!}text++", "++T!}text++", "++C!}text++", "++B!}text++", "++PR!}text++", "++PK!}text++", "++W!}text++", "++FG!}text++", "++SL!}text++", "++BK!}text++"]], ["Pencil Underline Chips", "Aero chips", ["++R%}text++", "++O%}text++", "++GL%}text++", "++Y%}text++", "++L%}text++", "++G%}text++", "++TU%}text++", "++T%}text++", "++C%}text++", "++B%}text++", "++PR%}text++", "++PK%}text++", "++W%}text++", "++FG%}text++", "++SL%}text++", "++BK%}text++"]], ["Dashed Marker Chips", "Aero marks", ["++R?}text++", "++O?}text++", "++GL?}text++", "++Y?}text++", "++L?}text++", "++G?}text++", "++TU?}text++", "++T?}text++", "++C?}text++", "++B?}text++", "++PR?}text++", "++PK?}text++", "++W?}text++", "++FG?}text++", "++SL?}text++", "++BK?}text++"]], ["Neon Marker Chips", "Aero marks", ["++R*}text++", "++O*}text++", "++GL*}text++", "++Y*}text++", "++L*}text++", "++G*}text++", "++TU*}text++", "++T*}text++", "++C*}text++", "++B*}text++", "++PR*}text++", "++PK*}text++", "++W*}text++", "++FG*}text++", "++SL*}text++", "++BK*}text++"]], ["Soft Wash Chips", "Aero chips", ["++R#}text++", "++O#}text++", "++GL#}text++", "++Y#}text++", "++L#}text++", "++G#}text++", "++TU#}text++", "++T#}text++", "++C#}text++", "++B#}text++", "++PR#}text++", "++PK#}text++", "++W#}text++", "++FG#}text++", "++SL#}text++", "++BK#}text++"]], ["Crossed Out Chips", "Aero chips", ["++R-}text++", "++O-}text++", "++GL-}text++", "++Y-}text++", "++L-}text++", "++G-}text++", "++TU-}text++", "++T-}text++", "++C-}text++", "++B-}text++", "++PR-}text++", "++PK-}text++", "++W-}text++", "++FG-}text++", "++SL-}text++", "++BK-}text++"]], ["Dog Ear Chips", "Aero chips", ["++R/}text++", "++O/}text++", "++GL/}text++", "++Y/}text++", "++L/}text++", "++G/}text++", "++TU/}text++", "++T/}text++", "++C/}text++", "++B/}text++", "++PR/}text++", "++PK/}text++", "++W/}text++", "++FG/}text++", "++SL/}text++", "++BK/}text++"]], ["Pinned Chips", "Aero chips", ["++R.}text++", "++O.}text++", "++GL.}text++", "++Y.}text++", "++L.}text++", "++G.}text++", "++TU.}text++", "++T.}text++", "++C.}text++", "++B.}text++", "++PR.}text++", "++PK.}text++", "++W.}text++", "++FG.}text++", "++SL.}text++", "++BK.}text++"]], ["Stamp Mark Chips", "Aero marks", ["++R,}text++", "++O,}text++", "++GL,}text++", "++Y,}text++", "++L,}text++", "++G,}text++", "++TU,}text++", "++T,}text++", "++C,}text++", "++B,}text++", "++PR,}text++", "++PK,}text++", "++W,}text++", "++FG,}text++", "++SL,}text++", "++BK,}text++"]], ["Triple Underline Chips", "Aero chips", ["++R;}text++", "++O;}text++", "++GL;}text++", "++Y;}text++", "++L;}text++", "++G;}text++", "++TU;}text++", "++T;}text++", "++C;}text++", "++B;}text++", "++PR;}text++", "++PK;}text++", "++W;}text++", "++FG;}text++", "++SL;}text++", "++BK;}text++"]], ["Bracket Edges Chips", "Aero chips", ["++R&}text++", "++O&}text++", "++GL&}text++", "++Y&}text++", "++L&}text++", "++G&}text++", "++TU&}text++", "++T&}text++", "++C&}text++", "++B&}text++", "++PR&}text++", "++PK&}text++", "++W&}text++", "++FG&}text++", "++SL&}text++", "++BK&}text++"]], ["Ink Blot Chips", "Aero chips", ["++R+}text++", "++O+}text++", "++GL+}text++", "++Y+}text++", "++L+}text++", "++G+}text++", "++TU+}text++", "++T+}text++", "++C+}text++", "++B+}text++", "++PR+}text++", "++PK+}text++", "++W+}text++", "++FG+}text++", "++SL+}text++", "++BK+}text++"]], ["Sweep Out Chips", "Aero chips", ["++R$}text++", "++O$}text++", "++GL$}text++", "++Y$}text++", "++L$}text++", "++G$}text++", "++TU$}text++", "++T$}text++", "++C$}text++", "++B$}text++", "++PR$}text++", "++PK$}text++", "++W$}text++", "++FG$}text++", "++SL$}text++", "++BK$}text++"]], ["Sweep In Chips", "Aero chips", ["++R@}text++", "++O@}text++", "++GL@}text++", "++Y@}text++", "++L@}text++", "++G@}text++", "++TU@}text++", "++T@}text++", "++C@}text++", "++B@}text++", "++PR@}text++", "++PK@}text++", "++W@}text++", "++FG@}text++", "++SL@}text++", "++BK@}text++"]], ["Candy Stripe Chips", "Aero chips", ["++R_}text++", "++O_}text++", "++GL_}text++", "++Y_}text++", "++L_}text++", "++G_}text++", "++TU_}text++", "++T_}text++", "++C_}text++", "++B_}text++", "++PR_}text++", "++PK_}text++", "++W_}text++", "++FG_}text++", "++SL_}text++", "++BK_}text++"]], ["Ruled Paper Chips", "Aero chips", ["++R1}text++", "++O1}text++", "++GL1}text++", "++Y1}text++", "++L1}text++", "++G1}text++", "++TU1}text++", "++T1}text++", "++C1}text++", "++B1}text++", "++PR1}text++", "++PK1}text++", "++W1}text++", "++FG1}text++", "++SL1}text++", "++BK1}text++"]], ["Graph Paper Chips", "Aero chips", ["++R2}text++", "++O2}text++", "++GL2}text++", "++Y2}text++", "++L2}text++", "++G2}text++", "++TU2}text++", "++T2}text++", "++C2}text++", "++B2}text++", "++PR2}text++", "++PK2}text++", "++W2}text++", "++FG2}text++", "++SL2}text++", "++BK2}text++"]], ["Dot Marker Chips", "Aero marks", ["++R3}text++", "++O3}text++", "++GL3}text++", "++Y3}text++", "++L3}text++", "++G3}text++", "++TU3}text++", "++T3}text++", "++C3}text++", "++B3}text++", "++PR3}text++", "++PK3}text++", "++W3}text++", "++FG3}text++", "++SL3}text++", "++BK3}text++"]], ["Zigzag Under Chips", "Aero chips", ["++R4}text++", "++O4}text++", "++GL4}text++", "++Y4}text++", "++L4}text++", "++G4}text++", "++TU4}text++", "++T4}text++", "++C4}text++", "++B4}text++", "++PR4}text++", "++PK4}text++", "++W4}text++", "++FG4}text++", "++SL4}text++", "++BK4}text++"]], ["Wavy Under Chips", "Aero chips", ["++R5}text++", "++O5}text++", "++GL5}text++", "++Y5}text++", "++L5}text++", "++G5}text++", "++TU5}text++", "++T5}text++", "++C5}text++", "++B5}text++", "++PR5}text++", "++PK5}text++", "++W5}text++", "++FG5}text++", "++SL5}text++", "++BK5}text++"]], ["Wavy Over Chips", "Aero chips", ["++R6}text++", "++O6}text++", "++GL6}text++", "++Y6}text++", "++L6}text++", "++G6}text++", "++TU6}text++", "++T6}text++", "++C6}text++", "++B6}text++", "++PR6}text++", "++PK6}text++", "++W6}text++", "++FG6}text++", "++SL6}text++", "++BK6}text++"]], ["Measure Ticks Chips", "Aero chips", ["++R7}text++", "++O7}text++", "++GL7}text++", "++Y7}text++", "++L7}text++", "++G7}text++", "++TU7}text++", "++T7}text++", "++C7}text++", "++B7}text++", "++PR7}text++", "++PK7}text++", "++W7}text++", "++FG7}text++", "++SL7}text++", "++BK7}text++"]], ["Arrow Right Chips", "Aero chips", ["++R=:text++", "++O=:text++", "++GL=:text++", "++Y=:text++", "++L=:text++", "++G=:text++", "++TU=:text++", "++T=:text++", "++C=:text++", "++B=:text++", "++PR=:text++", "++PK=:text++", "++W=:text++", "++FG=:text++", "++SL=:text++", "++BK=:text++"]], ["Arrow Left Chips", "Aero chips", ["++R~:text++", "++O~:text++", "++GL~:text++", "++Y~:text++", "++L~:text++", "++G~:text++", "++TU~:text++", "++T~:text++", "++C~:text++", "++B~:text++", "++PR~:text++", "++PK~:text++", "++W~:text++", "++FG~:text++", "++SL~:text++", "++BK~:text++"]], ["Hexagon Ends Chips", "Aero chips", ["++R^:text++", "++O^:text++", "++GL^:text++", "++Y^:text++", "++L^:text++", "++G^:text++", "++TU^:text++", "++T^:text++", "++C^:text++", "++B^:text++", "++PR^:text++", "++PK^:text++", "++W^:text++", "++FG^:text++", "++SL^:text++", "++BK^:text++"]], ["Round Tab Chips", "Aero chips", ["++R!:text++", "++O!:text++", "++GL!:text++", "++Y!:text++", "++L!:text++", "++G!:text++", "++TU!:text++", "++T!:text++", "++C!:text++", "++B!:text++", "++PR!:text++", "++PK!:text++", "++W!:text++", "++FG!:text++", "++SL!:text++", "++BK!:text++"]], ["Folder Tab Chips", "Aero chips", ["++R%:text++", "++O%:text++", "++GL%:text++", "++Y%:text++", "++L%:text++", "++G%:text++", "++TU%:text++", "++T%:text++", "++C%:text++", "++B%:text++", "++PR%:text++", "++PK%:text++", "++W%:text++", "++FG%:text++", "++SL%:text++", "++BK%:text++"]], ["Ribbon Notch Chips", "Aero chips", ["++R?:text++", "++O?:text++", "++GL?:text++", "++Y?:text++", "++L?:text++", "++G?:text++", "++TU?:text++", "++T?:text++", "++C?:text++", "++B?:text++", "++PR?:text++", "++PK?:text++", "++W?:text++", "++FG?:text++", "++SL?:text++", "++BK?:text++"]], ["Ticket Ends Chips", "Aero chips", ["++R*:text++", "++O*:text++", "++GL*:text++", "++Y*:text++", "++L*:text++", "++G*:text++", "++TU*:text++", "++T*:text++", "++C*:text++", "++B*:text++", "++PR*:text++", "++PK*:text++", "++W*:text++", "++FG*:text++", "++SL*:text++", "++BK*:text++"]], ["Pill Outline Chips", "Aero chips", ["++R#:text++", "++O#:text++", "++GL#:text++", "++Y#:text++", "++L#:text++", "++G#:text++", "++TU#:text++", "++T#:text++", "++C#:text++", "++B#:text++", "++PR#:text++", "++PK#:text++", "++W#:text++", "++FG#:text++", "++SL#:text++", "++BK#:text++"]], ["Offset Shadow Chips", "Aero chips", ["++R-:text++", "++O-:text++", "++GL-:text++", "++Y-:text++", "++L-:text++", "++G-:text++", "++TU-:text++", "++T-:text++", "++C-:text++", "++B-:text++", "++PR-:text++", "++PK-:text++", "++W-:text++", "++FG-:text++", "++SL-:text++", "++BK-:text++"]], ["Misprint Chips", "Aero chips", ["++R/:text++", "++O/:text++", "++GL/:text++", "++Y/:text++", "++L/:text++", "++G/:text++", "++TU/:text++", "++T/:text++", "++C/:text++", "++B/:text++", "++PR/:text++", "++PK/:text++", "++W/:text++", "++FG/:text++", "++SL/:text++", "++BK/:text++"]], ["Inset Frame Chips", "Aero chips", ["++R.:text++", "++O.:text++", "++GL.:text++", "++Y.:text++", "++L.:text++", "++G.:text++", "++TU.:text++", "++T.:text++", "++C.:text++", "++B.:text++", "++PR.:text++", "++PK.:text++", "++W.:text++", "++FG.:text++", "++SL.:text++", "++BK.:text++"]], ["Glow Underline Chips", "Aero chips", ["++R,:text++", "++O,:text++", "++GL,:text++", "++Y,:text++", "++L,:text++", "++G,:text++", "++TU,:text++", "++T,:text++", "++C,:text++", "++B,:text++", "++PR,:text++", "++PK,:text++", "++W,:text++", "++FG,:text++", "++SL,:text++", "++BK,:text++"]], ["Heavy Base Chips", "Aero chips", ["++R;:text++", "++O;:text++", "++GL;:text++", "++Y;:text++", "++L;:text++", "++G;:text++", "++TU;:text++", "++T;:text++", "++C;:text++", "++B;:text++", "++PR;:text++", "++PK;:text++", "++W;:text++", "++FG;:text++", "++SL;:text++", "++BK;:text++"]], ["Top Half Chips", "Aero chips", ["++R&:text++", "++O&:text++", "++GL&:text++", "++Y&:text++", "++L&:text++", "++G&:text++", "++TU&:text++", "++T&:text++", "++C&:text++", "++B&:text++", "++PR&:text++", "++PK&:text++", "++W&:text++", "++FG&:text++", "++SL&:text++", "++BK&:text++"]], ["Spot Corner Chips", "Aero chips", ["++R+:text++", "++O+:text++", "++GL+:text++", "++Y+:text++", "++L+:text++", "++G+:text++", "++TU+:text++", "++T+:text++", "++C+:text++", "++B+:text++", "++PR+:text++", "++PK+:text++", "++W+:text++", "++FG+:text++", "++SL+:text++", "++BK+:text++"]], ["Glass Marker Chips", "Aero marks", ["++R$:text++", "++O$:text++", "++GL$:text++", "++Y$:text++", "++L$:text++", "++G$:text++", "++TU$:text++", "++T$:text++", "++C$:text++", "++B$:text++", "++PR$:text++", "++PK$:text++", "++W$:text++", "++FG$:text++", "++SL$:text++", "++BK$:text++"]], ["Pen Dot Chips", "Aero chips", ["++R@:text++", "++O@:text++", "++GL@:text++", "++Y@:text++", "++L@:text++", "++G@:text++", "++TU@:text++", "++T@:text++", "++C@:text++", "++B@:text++", "++PR@:text++", "++PK@:text++", "++W@:text++", "++FG@:text++", "++SL@:text++", "++BK@:text++"]], ["Quote Bar Chips", "Aero chips", ["++R_:text++", "++O_:text++", "++GL_:text++", "++Y_:text++", "++L_:text++", "++G_:text++", "++TU_:text++", "++T_:text++", "++C_:text++", "++B_:text++", "++PR_:text++", "++PK_:text++", "++W_:text++", "++FG_:text++", "++SL_:text++", "++BK_:text++"]], ["Star Glint Chips", "Aero chips", ["++R1:text++", "++O1:text++", "++GL1:text++", "++Y1:text++", "++L1:text++", "++G1:text++", "++TU1:text++", "++T1:text++", "++C1:text++", "++B1:text++", "++PR1:text++", "++PK1:text++", "++W1:text++", "++FG1:text++", "++SL1:text++", "++BK1:text++"]], ["Rough Hand Chips", "Aero chips", ["++R2:text++", "++O2:text++", "++GL2:text++", "++Y2:text++", "++L2:text++", "++G2:text++", "++TU2:text++", "++T2:text++", "++C2:text++", "++B2:text++", "++PR2:text++", "++PK2:text++", "++W2:text++", "++FG2:text++", "++SL2:text++", "++BK2:text++"]], ["Hatch Band Chips", "Aero chips", ["++R3:text++", "++O3:text++", "++GL3:text++", "++Y3:text++", "++L3:text++", "++G3:text++", "++TU3:text++", "++T3:text++", "++C3:text++", "++B3:text++", "++PR3:text++", "++PK3:text++", "++W3:text++", "++FG3:text++", "++SL3:text++", "++BK3:text++"]], ["Faded Ends Chips", "Aero chips", ["++R4:text++", "++O4:text++", "++GL4:text++", "++Y4:text++", "++L4:text++", "++G4:text++", "++TU4:text++", "++T4:text++", "++C4:text++", "++B4:text++", "++PR4:text++", "++PK4:text++", "++W4:text++", "++FG4:text++", "++SL4:text++", "++BK4:text++"]], ["Capsule Bar Chips", "Aero chips", ["++R5:text++", "++O5:text++", "++GL5:text++", "++Y5:text++", "++L5:text++", "++G5:text++", "++TU5:text++", "++T5:text++", "++C5:text++", "++B5:text++", "++PR5:text++", "++PK5:text++", "++W5:text++", "++FG5:text++", "++SL5:text++", "++BK5:text++"]], ["Ribbon Bar Chips", "Aero chips", ["++R6:text++", "++O6:text++", "++GL6:text++", "++Y6:text++", "++L6:text++", "++G6:text++", "++TU6:text++", "++T6:text++", "++C6:text++", "++B6:text++", "++PR6:text++", "++PK6:text++", "++W6:text++", "++FG6:text++", "++SL6:text++", "++BK6:text++"]], ["Sticker Mark Chips", "Aero marks", ["++R7:text++", "++O7:text++", "++GL7:text++", "++Y7:text++", "++L7:text++", "++G7:text++", "++TU7:text++", "++T7:text++", "++C7:text++", "++B7:text++", "++PR7:text++", "++PK7:text++", "++W7:text++", "++FG7:text++", "++SL7:text++", "++BK7:text++"]], ["Zipper Chips", "Aero chips", ["++R:(text++", "++O:(text++", "++GL:(text++", "++Y:(text++", "++L:(text++", "++G:(text++", "++TU:(text++", "++T:(text++", "++C:(text++", "++B:(text++", "++PR:(text++", "++PK:(text++", "++W:(text++", "++FG:(text++", "++SL:(text++", "++BK:(text++"]], ["Battery Cell Chips", "Aero chips", ["++R.(text++", "++O.(text++", "++GL.(text++", "++Y.(text++", "++L.(text++", "++G.(text++", "++TU.(text++", "++T.(text++", "++C.(text++", "++B.(text++", "++PR.(text++", "++PK.(text++", "++W.(text++", "++FG.(text++", "++SL.(text++", "++BK.(text++"]], ["Wave Crest Chips", "Aero chips", ["++R=(text++", "++O=(text++", "++GL=(text++", "++Y=(text++", "++L=(text++", "++G=(text++", "++TU=(text++", "++T=(text++", "++C=(text++", "++B=(text++", "++PR=(text++", "++PK=(text++", "++W=(text++", "++FG=(text++", "++SL=(text++", "++BK=(text++"]], ["Clownfish Chips", "Aero chips", ["++R~(text++", "++O~(text++", "++GL~(text++", "++Y~(text++", "++L~(text++", "++G~(text++", "++TU~(text++", "++T~(text++", "++C~(text++", "++B~(text++", "++PR~(text++", "++PK~(text++", "++W~(text++", "++FG~(text++", "++SL~(text++", "++BK~(text++"]], ["Grass Road Chips", "Aero chips", ["++R^(text++", "++O^(text++", "++GL^(text++", "++Y^(text++", "++L^(text++", "++G^(text++", "++TU^(text++", "++T^(text++", "++C^(text++", "++B^(text++", "++PR^(text++", "++PK^(text++", "++W^(text++", "++FG^(text++", "++SL^(text++", "++BK^(text++"]], ["Title Bar Chips", "Aero chips", ["++R!(text++", "++O!(text++", "++GL!(text++", "++Y!(text++", "++L!(text++", "++G!(text++", "++TU!(text++", "++T!(text++", "++C!(text++", "++B!(text++", "++PR!(text++", "++PK!(text++", "++W!(text++", "++FG!(text++", "++SL!(text++", "++BK!(text++"]], ["Droplets Chips", "Aero chips", ["++R%(text++", "++O%(text++", "++GL%(text++", "++Y%(text++", "++L%(text++", "++G%(text++", "++TU%(text++", "++T%(text++", "++C%(text++", "++B%(text++", "++PR%(text++", "++PK%(text++", "++W%(text++", "++FG%(text++", "++SL%(text++", "++BK%(text++"]], ["Seashell Chips", "Aero chips", ["++R?(text++", "++O?(text++", "++GL?(text++", "++Y?(text++", "++L?(text++", "++G?(text++", "++TU?(text++", "++T?(text++", "++C?(text++", "++B?(text++", "++PR?(text++", "++PK?(text++", "++W?(text++", "++FG?(text++", "++SL?(text++", "++BK?(text++"]], ["Coral Reef Chips", "Aero chips", ["++R*(text++", "++O*(text++", "++GL*(text++", "++Y*(text++", "++L*(text++", "++G*(text++", "++TU*(text++", "++T*(text++", "++C*(text++", "++B*(text++", "++PR*(text++", "++PK*(text++", "++W*(text++", "++FG*(text++", "++SL*(text++", "++BK*(text++"]], ["Lily Pad Chips", "Aero chips", ["++R#(text++", "++O#(text++", "++GL#(text++", "++Y#(text++", "++L#(text++", "++G#(text++", "++TU#(text++", "++T#(text++", "++C#(text++", "++B#(text++", "++PR#(text++", "++PK#(text++", "++W#(text++", "++FG#(text++", "++SL#(text++", "++BK#(text++"]], ["Sun Glint Chips", "Aero chips", ["++R-(text++", "++O-(text++", "++GL-(text++", "++Y-(text++", "++L-(text++", "++G-(text++", "++TU-(text++", "++T-(text++", "++C-(text++", "++B-(text++", "++PR-(text++", "++PK-(text++", "++W-(text++", "++FG-(text++", "++SL-(text++", "++BK-(text++"]], ["Pebble Shore Chips", "Aero chips", ["++R/(text++", "++O/(text++", "++GL/(text++", "++Y/(text++", "++L/(text++", "++G/(text++", "++TU/(text++", "++T/(text++", "++C/(text++", "++B/(text++", "++PR/(text++", "++PK/(text++", "++W/(text++", "++FG/(text++", "++SL/(text++", "++BK/(text++"]], ["Sparkle Water Chips", "Aero chips", ["++R5(text++", "++O5(text++", "++GL5(text++", "++Y5(text++", "++L5(text++", "++G5(text++", "++TU5(text++", "++T5(text++", "++C5(text++", "++B5(text++", "++PR5(text++", "++PK5(text++", "++W5(text++", "++FG5(text++", "++SL5(text++", "++BK5(text++"]], ["City Skyline Chips", "Aero chips", ["++R6(text++", "++O6(text++", "++GL6(text++", "++Y6(text++", "++L6(text++", "++G6(text++", "++TU6(text++", "++T6(text++", "++C6(text++", "++B6(text++", "++PR6(text++", "++PK6(text++", "++W6(text++", "++FG6(text++", "++SL6(text++", "++BK6(text++"]], ["Ripple Pool Chips", "Aero chips", ["++R7(text++", "++O7(text++", "++GL7(text++", "++Y7(text++", "++L7(text++", "++G7(text++", "++TU7(text++", "++T7(text++", "++C7(text++", "++B7(text++", "++PR7(text++", "++PK7(text++", "++W7(text++", "++FG7(text++", "++SL7(text++", "++BK7(text++"]], ["Glass Arch Chips", "Aero chips", ["++R8(text++", "++O8(text++", "++GL8(text++", "++Y8(text++", "++L8(text++", "++G8(text++", "++TU8(text++", "++T8(text++", "++C8(text++", "++B8(text++", "++PR8(text++", "++PK8(text++", "++W8(text++", "++FG8(text++", "++SL8(text++", "++BK8(text++"]], ["Seaweed Chips", "Aero chips", ["++R9(text++", "++O9(text++", "++GL9(text++", "++Y9(text++", "++L9(text++", "++G9(text++", "++TU9(text++", "++T9(text++", "++C9(text++", "++B9(text++", "++PR9(text++", "++PK9(text++", "++W9(text++", "++FG9(text++", "++SL9(text++", "++BK9(text++"]], ["Goldfish Chips", "Aero chips", ["++R0(text++", "++O0(text++", "++GL0(text++", "++Y0(text++", "++L0(text++", "++G0(text++", "++TU0(text++", "++T0(text++", "++C0(text++", "++B0(text++", "++PR0(text++", "++PK0(text++", "++W0(text++", "++FG0(text++", "++SL0(text++", "++BK0(text++"]], ["Menu Arrow Chips", "Aero chips", ["++R+(text++", "++O+(text++", "++GL+(text++", "++Y+(text++", "++L+(text++", "++G+(text++", "++TU+(text++", "++T+(text++", "++C+(text++", "++B+(text++", "++PR+(text++", "++PK+(text++", "++W+(text++", "++FG+(text++", "++SL+(text++", "++BK+(text++"]], ["Film Road Chips", "Aero chips", ["++R$(text++", "++O$(text++", "++GL$(text++", "++Y$(text++", "++L$(text++", "++G$(text++", "++TU$(text++", "++T$(text++", "++C$(text++", "++B$(text++", "++PR$(text++", "++PK$(text++", "++W$(text++", "++FG$(text++", "++SL$(text++", "++BK$(text++"]], ["Cloud Sky Chips", "Aero chips", ["++R@(text++", "++O@(text++", "++GL@(text++", "++Y@(text++", "++L@(text++", "++G@(text++", "++TU@(text++", "++T@(text++", "++C@(text++", "++B@(text++", "++PR@(text++", "++PK@(text++", "++W@(text++", "++FG@(text++", "++SL@(text++", "++BK@(text++"]], ["Sunbeam Chips", "Aero chips", ["++R_(text++", "++O_(text++", "++GL_(text++", "++Y_(text++", "++L_(text++", "++G_(text++", "++TU_(text++", "++T_(text++", "++C_(text++", "++B_(text++", "++PR_(text++", "++PK_(text++", "++W_(text++", "++FG_(text++", "++SL_(text++", "++BK_(text++"]], ["Terrarium Chips", "Aero chips", ["++R1(text++", "++O1(text++", "++GL1(text++", "++Y1(text++", "++L1(text++", "++G1(text++", "++TU1(text++", "++T1(text++", "++C1(text++", "++B1(text++", "++PR1(text++", "++PK1(text++", "++W1(text++", "++FG1(text++", "++SL1(text++", "++BK1(text++"]], ["Bubble Water Chips", "Aero chips", ["++R2(text++", "++O2(text++", "++GL2(text++", "++Y2(text++", "++L2(text++", "++G2(text++", "++TU2(text++", "++T2(text++", "++C2(text++", "++B2(text++", "++PR2(text++", "++PK2(text++", "++W2(text++", "++FG2(text++", "++SL2(text++", "++BK2(text++"]], ["Gel Pad Chips", "Aero chips", ["++R3(text++", "++O3(text++", "++GL3(text++", "++Y3(text++", "++L3(text++", "++G3(text++", "++TU3(text++", "++T3(text++", "++C3(text++", "++B3(text++", "++PR3(text++", "++PK3(text++", "++W3(text++", "++FG3(text++", "++SL3(text++", "++BK3(text++"]], ["Folder Tab Chips", "Aero chips", ["++R4(text++", "++O4(text++", "++GL4(text++", "++Y4(text++", "++L4(text++", "++G4(text++", "++TU4(text++", "++T4(text++", "++C4(text++", "++B4(text++", "++PR4(text++", "++PK4(text++", "++W4(text++", "++FG4(text++", "++SL4(text++", "++BK4(text++"]], ["Cloud Wash Chips", "Aero chips", ["++R+)text++", "++O+)text++", "++GL+)text++", "++Y+)text++", "++L+)text++", "++G+)text++", "++TU+)text++", "++T+)text++", "++C+)text++", "++B+)text++", "++PR+)text++", "++PK+)text++", "++W+)text++", "++FG+)text++", "++SL+)text++", "++BK+)text++"]], ["Scroll Ends Chips", "Aero chips", ["++R$)text++", "++O$)text++", "++GL$)text++", "++Y$)text++", "++L$)text++", "++G$)text++", "++TU$)text++", "++T$)text++", "++C$)text++", "++B$)text++", "++PR$)text++", "++PK$)text++", "++W$)text++", "++FG$)text++", "++SL$)text++", "++BK$)text++"]], ["Cut Corners Chips", "Aero chips", ["++R@)text++", "++O@)text++", "++GL@)text++", "++Y@)text++", "++L@)text++", "++G@)text++", "++TU@)text++", "++T@)text++", "++C@)text++", "++B@)text++", "++PR@)text++", "++PK@)text++", "++W@)text++", "++FG@)text++", "++SL@)text++", "++BK@)text++"]], ["Brick Wall Chips", "Aero chips", ["++R_)text++", "++O_)text++", "++GL_)text++", "++Y_)text++", "++L_)text++", "++G_)text++", "++TU_)text++", "++T_)text++", "++C_)text++", "++B_)text++", "++PR_)text++", "++PK_)text++", "++W_)text++", "++FG_)text++", "++SL_)text++", "++BK_)text++"]], ["Slant Slab Chips", "Aero chips", ["++R1)text++", "++O1)text++", "++GL1)text++", "++Y1)text++", "++L1)text++", "++G1)text++", "++TU1)text++", "++T1)text++", "++C1)text++", "++B1)text++", "++PR1)text++", "++PK1)text++", "++W1)text++", "++FG1)text++", "++SL1)text++", "++BK1)text++"]], ["Band Under Chips", "Aero chips", ["++R2)text++", "++O2)text++", "++GL2)text++", "++Y2)text++", "++L2)text++", "++G2)text++", "++TU2)text++", "++T2)text++", "++C2)text++", "++B2)text++", "++PR2)text++", "++PK2)text++", "++W2)text++", "++FG2)text++", "++SL2)text++", "++BK2)text++"]], ["Glint Sweep Chips", "Aero chips", ["++R3)text++", "++O3)text++", "++GL3)text++", "++Y3)text++", "++L3)text++", "++G3)text++", "++TU3)text++", "++T3)text++", "++C3)text++", "++B3)text++", "++PR3)text++", "++PK3)text++", "++W3)text++", "++FG3)text++", "++SL3)text++", "++BK3)text++"]], ["Foam Ends Chips", "Aero chips", ["++R4)text++", "++O4)text++", "++GL4)text++", "++Y4)text++", "++L4)text++", "++G4)text++", "++TU4)text++", "++T4)text++", "++C4)text++", "++B4)text++", "++PR4)text++", "++PK4)text++", "++W4)text++", "++FG4)text++", "++SL4)text++", "++BK4)text++"]], ["Notebook Page Chips", "Aero chips", ["++R5)text++", "++O5)text++", "++GL5)text++", "++Y5)text++", "++L5)text++", "++G5)text++", "++TU5)text++", "++T5)text++", "++C5)text++", "++B5)text++", "++PR5)text++", "++PK5)text++", "++W5)text++", "++FG5)text++", "++SL5)text++", "++BK5)text++"]], ["Punch Card Chips", "Aero chips", ["++R6)text++", "++O6)text++", "++GL6)text++", "++Y6)text++", "++L6)text++", "++G6)text++", "++TU6)text++", "++T6)text++", "++C6)text++", "++B6)text++", "++PR6)text++", "++PK6)text++", "++W6)text++", "++FG6)text++", "++SL6)text++", "++BK6)text++"]], ["Checker Base Chips", "Aero chips", ["++R7)text++", "++O7)text++", "++GL7)text++", "++Y7)text++", "++L7)text++", "++G7)text++", "++TU7)text++", "++T7)text++", "++C7)text++", "++B7)text++", "++PR7)text++", "++PK7)text++", "++W7)text++", "++FG7)text++", "++SL7)text++", "++BK7)text++"]], ["Scan Lines Chips", "Aero chips", ["++R8)text++", "++O8)text++", "++GL8)text++", "++Y8)text++", "++L8)text++", "++G8)text++", "++TU8)text++", "++T8)text++", "++C8)text++", "++B8)text++", "++PR8)text++", "++PK8)text++", "++W8)text++", "++FG8)text++", "++SL8)text++", "++BK8)text++"]], ["Paint Roller Chips", "Aero chips", ["++R9)text++", "++O9)text++", "++GL9)text++", "++Y9)text++", "++L9)text++", "++G9)text++", "++TU9)text++", "++T9)text++", "++C9)text++", "++B9)text++", "++PR9)text++", "++PK9)text++", "++W9)text++", "++FG9)text++", "++SL9)text++", "++BK9)text++"]], ["Tide Line Chips", "Aero chips", ["++R0)text++", "++O0)text++", "++GL0)text++", "++Y0)text++", "++L0)text++", "++G0)text++", "++TU0)text++", "++T0)text++", "++C0)text++", "++B0)text++", "++PR0)text++", "++PK0)text++", "++W0)text++", "++FG0)text++", "++SL0)text++", "++BK0)text++"]], ["Page Curl Chips", "Aero chips", ["++R8}text++", "++O8}text++", "++GL8}text++", "++Y8}text++", "++L8}text++", "++G8}text++", "++TU8}text++", "++T8}text++", "++C8}text++", "++B8}text++", "++PR8}text++", "++PK8}text++", "++W8}text++", "++FG8}text++", "++SL8}text++", "++BK8}text++"]], ["Seal Stamp Chips", "Aero marks", ["++R9}text++", "++O9}text++", "++GL9}text++", "++Y9}text++", "++L9}text++", "++G9}text++", "++TU9}text++", "++T9}text++", "++C9}text++", "++B9}text++", "++PR9}text++", "++PK9}text++", "++W9}text++", "++FG9}text++", "++SL9}text++", "++BK9}text++"]], ["Halo Glow Chips", "Aero chips", ["++R0}text++", "++O0}text++", "++GL0}text++", "++Y0}text++", "++L0}text++", "++G0}text++", "++TU0}text++", "++T0}text++", "++C0}text++", "++B0}text++", "++PR0}text++", "++PK0}text++", "++W0}text++", "++FG0}text++", "++SL0}text++", "++BK0}text++"]], ["Pebble Chips", "Aero chips", ["++R8:text++", "++O8:text++", "++GL8:text++", "++Y8:text++", "++L8:text++", "++G8:text++", "++TU8:text++", "++T8:text++", "++C8:text++", "++B8:text++", "++PR8:text++", "++PK8:text++", "++W8:text++", "++FG8:text++", "++SL8:text++", "++BK8:text++"]], ["Laser Line Chips", "Aero chips", ["++R9:text++", "++O9:text++", "++GL9:text++", "++Y9:text++", "++L9:text++", "++G9:text++", "++TU9:text++", "++T9:text++", "++C9:text++", "++B9:text++", "++PR9:text++", "++PK9:text++", "++W9:text++", "++FG9:text++", "++SL9:text++", "++BK9:text++"]], ["Dusk Fade Chips", "Aero chips", ["++R0:text++", "++O0:text++", "++GL0:text++", "++Y0:text++", "++L0:text++", "++G0:text++", "++TU0:text++", "++T0:text++", "++C0:text++", "++B0:text++", "++PR0:text++", "++PK0:text++", "++W0:text++", "++FG0:text++", "++SL0:text++", "++BK0:text++"]], ["Gloss Chips", "More chips", ["%%R%text%%", "%%O%text%%", "%%GL%text%%", "%%Y%text%%", "%%L%text%%", "%%G%text%%", "%%TU%text%%", "%%T%text%%", "%%C%text%%", "%%B%text%%", "%%PR%text%%", "%%PK%text%%", "%%SL%text%%", "%%W%text%%", "%%FG%text%%", "%%BK%text%%"]], ["Gloss Tube Chips", "More chips", ["%%R+text%%", "%%O+text%%", "%%GL+text%%", "%%Y+text%%", "%%L+text%%", "%%G+text%%", "%%TU+text%%", "%%T+text%%", "%%C+text%%", "%%B+text%%", "%%PR+text%%", "%%PK+text%%", "%%SL+text%%", "%%W+text%%", "%%FG+text%%", "%%BK+text%%"]], ["Gloss Dew Chips", "More chips", ["%%R=text%%", "%%O=text%%", "%%GL=text%%", "%%Y=text%%", "%%L=text%%", "%%G=text%%", "%%TU=text%%", "%%T=text%%", "%%C=text%%", "%%B=text%%", "%%PR=text%%", "%%PK=text%%", "%%SL=text%%", "%%W=text%%", "%%FG=text%%", "%%BK=text%%"]], ["Aero Pane Chips", "Aero chips", ["++R#text++", "++O#text++", "++GL#text++", "++Y#text++", "++L#text++", "++G#text++", "++TU#text++", "++T#text++", "++C#text++", "++B#text++", "++PR#text++", "++PK#text++", "++SL#text++", "++W#text++", "++FG#text++", "++BK#text++"]], ["Aero Window Chips", "Aero chips", ["++R&text++", "++O&text++", "++GL&text++", "++Y&text++", "++L&text++", "++G&text++", "++TU&text++", "++T&text++", "++C&text++", "++B&text++", "++PR&text++", "++PK&text++", "++SL&text++", "++W&text++", "++FG&text++", "++BK&text++"]], ["Aero Tab Chips", "Aero chips", ["++R.text++", "++O.text++", "++GL.text++", "++Y.text++", "++L.text++", "++G.text++", "++TU.text++", "++T.text++", "++C.text++", "++B.text++", "++PR.text++", "++PK.text++", "++SL.text++", "++W.text++", "++FG.text++", "++BK.text++"]], ["Aero Meter Chips", "Aero chips", ["++R,text++", "++O,text++", "++GL,text++", "++Y,text++", "++L,text++", "++G,text++", "++TU,text++", "++T,text++", "++C,text++", "++B,text++", "++PR,text++", "++PK,text++", "++SL,text++", "++W,text++", "++FG,text++", "++BK,text++"]], ["Aero Bevel Chips", "Aero chips", ["++R_text++", "++O_text++", "++GL_text++", "++Y_text++", "++L_text++", "++G_text++", "++TU_text++", "++T_text++", "++C_text++", "++B_text++", "++PR_text++", "++PK_text++", "++SL_text++", "++W_text++", "++FG_text++", "++BK_text++"]], ["Aero Swipe Chips", "Aero chips", ["++R/text++", "++O/text++", "++GL/text++", "++Y/text++", "++L/text++", "++G/text++", "++TU/text++", "++T/text++", "++C/text++", "++B/text++", "++PR/text++", "++PK/text++", "++SL/text++", "++W/text++", "++FG/text++", "++BK/text++"]], ["Aero Tape Chips", "Aero chips", ["++R-text++", "++O-text++", "++GL-text++", "++Y-text++", "++L-text++", "++G-text++", "++TU-text++", "++T-text++", "++C-text++", "++B-text++", "++PR-text++", "++PK-text++", "++SL-text++", "++W-text++", "++FG-text++", "++BK-text++"]], ["Aero Tail Chips", "Aero chips", ["++R@text++", "++O@text++", "++GL@text++", "++Y@text++", "++L@text++", "++G@text++", "++TU@text++", "++T@text++", "++C@text++", "++B@text++", "++PR@text++", "++PK@text++", "++SL@text++", "++W@text++", "++FG@text++", "++BK@text++"]], ["Aero Stack Chips", "Aero chips", ["++R;text++", "++O;text++", "++GL;text++", "++Y;text++", "++L;text++", "++G;text++", "++TU;text++", "++T;text++", "++C;text++", "++B;text++", "++PR;text++", "++PK;text++", "++SL;text++", "++W;text++", "++FG;text++", "++BK;text++"]], ["Rim Chips", "More chips", ["!!#R#text#", "!!#O#text#", "!!#GL#text#", "!!#Y#text#", "!!#L#text#", "!!#G#text#", "!!#TU#text#", "!!#T#text#", "!!#C#text#", "!!#B#text#", "!!#PR#text#", "!!#PK#text#", "!!#SL#text#", "!!#W#text#", "!!#FG#text#", "!!#BK#text#"]], ["Rim Liquid Chips", "More chips", ["!!^R#text#", "!!^O#text#", "!!^GL#text#", "!!^Y#text#", "!!^L#text#", "!!^G#text#", "!!^TU#text#", "!!^T#text#", "!!^C#text#", "!!^B#text#", "!!^PR#text#", "!!^PK#text#", "!!^SL#text#", "!!^W#text#", "!!^FG#text#", "!!^BK#text#"]], ["Rim Stripe Chips", "More chips", ["!!~R#text#", "!!~O#text#", "!!~GL#text#", "!!~Y#text#", "!!~L#text#", "!!~G#text#", "!!~TU#text#", "!!~T#text#", "!!~C#text#", "!!~B#text#", "!!~PR#text#", "!!~PK#text#", "!!~SL#text#", "!!~W#text#", "!!~FG#text#", "!!~BK#text#"]], ["Accent Rim Chips", "More chips", ["!!=R#text#", "!!=O#text#", "!!=GL#text#", "!!=Y#text#", "!!=L#text#", "!!=G#text#", "!!=TU#text#", "!!=T#text#", "!!=C#text#", "!!=B#text#", "!!=PR#text#", "!!=PK#text#", "!!=SL#text#", "!!=W#text#", "!!=FG#text#", "!!=BK#text#"]], ["Rim Neon Chips", "More chips", ["!!+R#text#", "!!+O#text#", "!!+GL#text#", "!!+Y#text#", "!!+L#text#", "!!+G#text#", "!!+TU#text#", "!!+T#text#", "!!+C#text#", "!!+B#text#", "!!+PR#text#", "!!+PK#text#", "!!+SL#text#", "!!+W#text#", "!!+FG#text#", "!!+BK#text#"]], ["Rim Frost Chips", "More chips", ["!!%R#text#", "!!%O#text#", "!!%GL#text#", "!!%Y#text#", "!!%L#text#", "!!%G#text#", "!!%TU#text#", "!!%T#text#", "!!%C#text#", "!!%B#text#", "!!%PR#text#", "!!%PK#text#", "!!%SL#text#", "!!%W#text#", "!!%FG#text#", "!!%BK#text#"]], ["Rim Double Chips", "More chips", ["!!:R#text#", "!!:O#text#", "!!:GL#text#", "!!:Y#text#", "!!:L#text#", "!!:G#text#", "!!:TU#text#", "!!:T#text#", "!!:C#text#", "!!:B#text#", "!!:PR#text#", "!!:PK#text#", "!!:SL#text#", "!!:W#text#", "!!:FG#text#", "!!:BK#text#"]], ["Rim Dots Chips", "More chips", ["!!;R#text#", "!!;O#text#", "!!;GL#text#", "!!;Y#text#", "!!;L#text#", "!!;G#text#", "!!;TU#text#", "!!;T#text#", "!!;C#text#", "!!;B#text#", "!!;PR#text#", "!!;PK#text#", "!!;SL#text#", "!!;W#text#", "!!;FG#text#", "!!;BK#text#"]], ["Rim Pearl Chips", "More chips", ["!!-R#text#", "!!-O#text#", "!!-GL#text#", "!!-Y#text#", "!!-L#text#", "!!-G#text#", "!!-TU#text#", "!!-T#text#", "!!-C#text#", "!!-B#text#", "!!-PR#text#", "!!-PK#text#", "!!-SL#text#", "!!-W#text#", "!!-FG#text#", "!!-BK#text#"]], ["Rim Steel Chips", "More chips", ["!!?R#text#", "!!?O#text#", "!!?GL#text#", "!!?Y#text#", "!!?L#text#", "!!?G#text#", "!!?TU#text#", "!!?T#text#", "!!?C#text#", "!!?B#text#", "!!?PR#text#", "!!?PK#text#", "!!?SL#text#", "!!?W#text#", "!!?FG#text#", "!!?BK#text#"]], ["Rim Aurora Chips", "More chips", ["!!/R#text#", "!!/O#text#", "!!/GL#text#", "!!/Y#text#", "!!/L#text#", "!!/G#text#", "!!/TU#text#", "!!/T#text#", "!!/C#text#", "!!/B#text#", "!!/PR#text#", "!!/PK#text#", "!!/SL#text#", "!!/W#text#", "!!/FG#text#", "!!/BK#text#"]], ["Rim Jelly Chips", "Jelly", ["!!*R#text#", "!!*O#text#", "!!*GL#text#", "!!*Y#text#", "!!*L#text#", "!!*G#text#", "!!*TU#text#", "!!*T#text#", "!!*C#text#", "!!*B#text#", "!!*PR#text#", "!!*PK#text#", "!!*SL#text#", "!!*W#text#", "!!*FG#text#", "!!*BK#text#"]], ["Rim Hail Chips", "More chips", ["!!@R#text#", "!!@O#text#", "!!@GL#text#", "!!@Y#text#", "!!@L#text#", "!!@G#text#", "!!@TU#text#", "!!@T#text#", "!!@C#text#", "!!@B#text#", "!!@PR#text#", "!!@PK#text#", "!!@SL#text#", "!!@W#text#", "!!@FG#text#", "!!@BK#text#"]], ["Rim Marker Wash Chips", "Aero marks", ["!!&R#text#", "!!&O#text#", "!!&GL#text#", "!!&Y#text#", "!!&L#text#", "!!&G#text#", "!!&TU#text#", "!!&T#text#", "!!&C#text#", "!!&B#text#", "!!&PR#text#", "!!&PK#text#", "!!&W#text#", "!!&FG#text#", "!!&SL#text#", "!!&BK#text#"]], ["Rim Neon Tube Chips", "More chips", ["!!<R#text#", "!!<O#text#", "!!<GL#text#", "!!<Y#text#", "!!<L#text#", "!!<G#text#", "!!<TU#text#", "!!<T#text#", "!!<C#text#", "!!<B#text#", "!!<PR#text#", "!!<PK#text#", "!!<W#text#", "!!<FG#text#", "!!<SL#text#", "!!<BK#text#"]], ["Rim Pencil Shade Chips", "More chips", ["!!>R#text#", "!!>O#text#", "!!>GL#text#", "!!>Y#text#", "!!>L#text#", "!!>G#text#", "!!>TU#text#", "!!>T#text#", "!!>C#text#", "!!>B#text#", "!!>PR#text#", "!!>PK#text#", "!!>W#text#", "!!>FG#text#", "!!>SL#text#", "!!>BK#text#"]], ["Rim Brush Stroke Chips", "More chips", ["!!(R#text#", "!!(O#text#", "!!(GL#text#", "!!(Y#text#", "!!(L#text#", "!!(G#text#", "!!(TU#text#", "!!(T#text#", "!!(C#text#", "!!(B#text#", "!!(PR#text#", "!!(PK#text#", "!!(W#text#", "!!(FG#text#", "!!(SL#text#", "!!(BK#text#"]], ["Rim Torn Tape Chips", "More chips", ["!!)R#text#", "!!)O#text#", "!!)GL#text#", "!!)Y#text#", "!!)L#text#", "!!)G#text#", "!!)TU#text#", "!!)T#text#", "!!)C#text#", "!!)B#text#", "!!)PR#text#", "!!)PK#text#", "!!)W#text#", "!!)FG#text#", "!!)SL#text#", "!!)BK#text#"]], ["Rim Double Bars Chips", "More chips", ["!![R#text#", "!![O#text#", "!![GL#text#", "!![Y#text#", "!![L#text#", "!![G#text#", "!![TU#text#", "!![T#text#", "!![C#text#", "!![B#text#", "!![PR#text#", "!![PK#text#", "!![W#text#", "!![FG#text#", "!![SL#text#", "!![BK#text#"]], ["Rim Dotted Pen Chips", "More chips", ["!!]R#text#", "!!]O#text#", "!!]GL#text#", "!!]Y#text#", "!!]L#text#", "!!]G#text#", "!!]TU#text#", "!!]T#text#", "!!]C#text#", "!!]B#text#", "!!]PR#text#", "!!]PK#text#", "!!]W#text#", "!!]FG#text#", "!!]SL#text#", "!!]BK#text#"]], ["Rim Selection Chips", "More chips", ["!!{R#text#", "!!{O#text#", "!!{GL#text#", "!!{Y#text#", "!!{L#text#", "!!{G#text#", "!!{TU#text#", "!!{T#text#", "!!{C#text#", "!!{B#text#", "!!{PR#text#", "!!{PK#text#", "!!{W#text#", "!!{FG#text#", "!!{SL#text#", "!!{BK#text#"]], ["Rim Spotlight Chips", "More chips", ["!!}R#text#", "!!}O#text#", "!!}GL#text#", "!!}Y#text#", "!!}L#text#", "!!}G#text#", "!!}TU#text#", "!!}T#text#", "!!}C#text#", "!!}B#text#", "!!}PR#text#", "!!}PK#text#", "!!}W#text#", "!!}FG#text#", "!!}SL#text#", "!!}BK#text#"]], ["Rim Chalk Chips", "More chips", ["!!|R#text#", "!!|O#text#", "!!|GL#text#", "!!|Y#text#", "!!|L#text#", "!!|G#text#", "!!|TU#text#", "!!|T#text#", "!!|C#text#", "!!|B#text#", "!!|PR#text#", "!!|PK#text#", "!!|W#text#", "!!|FG#text#", "!!|SL#text#", "!!|BK#text#"]], ["Rim Crayon Chips", "More chips", ["!!_R#text#", "!!_O#text#", "!!_GL#text#", "!!_Y#text#", "!!_L#text#", "!!_G#text#", "!!_TU#text#", "!!_T#text#", "!!_C#text#", "!!_B#text#", "!!_PR#text#", "!!_PK#text#", "!!_W#text#", "!!_FG#text#", "!!_SL#text#", "!!_BK#text#"]], ["Rim Glitter Marker Chips", "Aero marks", ["!!,R#text#", "!!,O#text#", "!!,GL#text#", "!!,Y#text#", "!!,L#text#", "!!,G#text#", "!!,TU#text#", "!!,T#text#", "!!,C#text#", "!!,B#text#", "!!,PR#text#", "!!,PK#text#", "!!,W#text#", "!!,FG#text#", "!!,SL#text#", "!!,BK#text#"]], ["Rim Watercolor Chips", "More chips", ["!!.R#text#", "!!.O#text#", "!!.GL#text#", "!!.Y#text#", "!!.L#text#", "!!.G#text#", "!!.TU#text#", "!!.T#text#", "!!.C#text#", "!!.B#text#", "!!.PR#text#", "!!.PK#text#", "!!.W#text#", "!!.FG#text#", "!!.SL#text#", "!!.BK#text#"]], ["Rim Scribble Chips", "More chips", ["!!\"R#text#", "!!\"O#text#", "!!\"GL#text#", "!!\"Y#text#", "!!\"L#text#", "!!\"G#text#", "!!\"TU#text#", "!!\"T#text#", "!!\"C#text#", "!!\"B#text#", "!!\"PR#text#", "!!\"PK#text#", "!!\"W#text#", "!!\"FG#text#", "!!\"SL#text#", "!!\"BK#text#"]], ["Rim Sticky Tint Chips", "More chips", ["!!'R#text#", "!!'O#text#", "!!'GL#text#", "!!'Y#text#", "!!'L#text#", "!!'G#text#", "!!'TU#text#", "!!'T#text#", "!!'C#text#", "!!'B#text#", "!!'PR#text#", "!!'PK#text#", "!!'W#text#", "!!'FG#text#", "!!'SL#text#", "!!'BK#text#"]], ["Rim Fluorescent Chips", "More chips", ["!!1R#text#", "!!1O#text#", "!!1GL#text#", "!!1Y#text#", "!!1L#text#", "!!1G#text#", "!!1TU#text#", "!!1T#text#", "!!1C#text#", "!!1B#text#", "!!1PR#text#", "!!1PK#text#", "!!1W#text#", "!!1FG#text#", "!!1SL#text#", "!!1BK#text#"]], ["Rim Sunrise Chips", "More chips", ["!!2R#text#", "!!2O#text#", "!!2GL#text#", "!!2Y#text#", "!!2L#text#", "!!2G#text#", "!!2TU#text#", "!!2T#text#", "!!2C#text#", "!!2B#text#", "!!2PR#text#", "!!2PK#text#", "!!2W#text#", "!!2FG#text#", "!!2SL#text#", "!!2BK#text#"]], ["Rim Ink Bleed Chips", "More chips", ["!!3R#text#", "!!3O#text#", "!!3GL#text#", "!!3Y#text#", "!!3L#text#", "!!3G#text#", "!!3TU#text#", "!!3T#text#", "!!3C#text#", "!!3B#text#", "!!3PR#text#", "!!3PK#text#", "!!3W#text#", "!!3FG#text#", "!!3SL#text#", "!!3BK#text#"]], ["Rim Paper Cut-out Chips", "More chips", ["!!4R#text#", "!!4O#text#", "!!4GL#text#", "!!4Y#text#", "!!4L#text#", "!!4G#text#", "!!4TU#text#", "!!4T#text#", "!!4C#text#", "!!4B#text#", "!!4PR#text#", "!!4PK#text#", "!!4W#text#", "!!4FG#text#", "!!4SL#text#", "!!4BK#text#"]], ["Rim Scanner Beam Chips", "More chips", ["!!5R#text#", "!!5O#text#", "!!5GL#text#", "!!5Y#text#", "!!5L#text#", "!!5G#text#", "!!5TU#text#", "!!5T#text#", "!!5C#text#", "!!5B#text#", "!!5PR#text#", "!!5PK#text#", "!!5W#text#", "!!5FG#text#", "!!5SL#text#", "!!5BK#text#"]], ["Rim Arrow Tip Chips", "More chips", ["!!6R#text#", "!!6O#text#", "!!6GL#text#", "!!6Y#text#", "!!6L#text#", "!!6G#text#", "!!6TU#text#", "!!6T#text#", "!!6C#text#", "!!6B#text#", "!!6PR#text#", "!!6PK#text#", "!!6W#text#", "!!6FG#text#", "!!6SL#text#", "!!6BK#text#"]], ["Rim Graph Paper Chips", "More chips", ["!!7R#text#", "!!7O#text#", "!!7GL#text#", "!!7Y#text#", "!!7L#text#", "!!7G#text#", "!!7TU#text#", "!!7T#text#", "!!7C#text#", "!!7B#text#", "!!7PR#text#", "!!7PK#text#", "!!7W#text#", "!!7FG#text#", "!!7SL#text#", "!!7BK#text#"]], ["Rim Halftone Chips", "More chips", ["!!8R#text#", "!!8O#text#", "!!8GL#text#", "!!8Y#text#", "!!8L#text#", "!!8G#text#", "!!8TU#text#", "!!8T#text#", "!!8C#text#", "!!8B#text#", "!!8PR#text#", "!!8PK#text#", "!!8W#text#", "!!8FG#text#", "!!8SL#text#", "!!8BK#text#"]], ["Rim Wavy Pen Chips", "More chips", ["!!9R#text#", "!!9O#text#", "!!9GL#text#", "!!9Y#text#", "!!9L#text#", "!!9G#text#", "!!9TU#text#", "!!9T#text#", "!!9C#text#", "!!9B#text#", "!!9PR#text#", "!!9PK#text#", "!!9W#text#", "!!9FG#text#", "!!9SL#text#", "!!9BK#text#"]], ["Rim Corner Brackets Chips", "More chips", ["!!0R#text#", "!!0O#text#", "!!0GL#text#", "!!0Y#text#", "!!0L#text#", "!!0G#text#", "!!0TU#text#", "!!0T#text#", "!!0C#text#", "!!0B#text#", "!!0PR#text#", "!!0PK#text#", "!!0W#text#", "!!0FG#text#", "!!0SL#text#", "!!0BK#text#"]], ["Rim Ribbon Chips", "More chips", ["!!<]R#text#", "!!<]O#text#", "!!<]GL#text#", "!!<]Y#text#", "!!<]L#text#", "!!<]G#text#", "!!<]TU#text#", "!!<]T#text#", "!!<]C#text#", "!!<]B#text#", "!!<]PR#text#", "!!<]PK#text#", "!!<]W#text#", "!!<]FG#text#", "!!<]SL#text#", "!!<]BK#text#"]], ["Rim Comic Burst Chips", "More chips", ["!!>]R#text#", "!!>]O#text#", "!!>]GL#text#", "!!>]Y#text#", "!!>]L#text#", "!!>]G#text#", "!!>]TU#text#", "!!>]T#text#", "!!>]C#text#", "!!>]B#text#", "!!>]PR#text#", "!!>]PK#text#", "!!>]W#text#", "!!>]FG#text#", "!!>]SL#text#", "!!>]BK#text#"]], ["Rim Foil Chips", "More chips", ["!!|]R#text#", "!!|]O#text#", "!!|]GL#text#", "!!|]Y#text#", "!!|]L#text#", "!!|]G#text#", "!!|]TU#text#", "!!|]T#text#", "!!|]C#text#", "!!|]B#text#", "!!|]PR#text#", "!!|]PK#text#", "!!|]W#text#", "!!|]FG#text#", "!!|]SL#text#", "!!|]BK#text#"]], ["Rim Stamp Ink Chips", "Aero marks", ["!!_]R#text#", "!!_]O#text#", "!!_]GL#text#", "!!_]Y#text#", "!!_]L#text#", "!!_]G#text#", "!!_]TU#text#", "!!_]T#text#", "!!_]C#text#", "!!_]B#text#", "!!_]PR#text#", "!!_]PK#text#", "!!_]W#text#", "!!_]FG#text#", "!!_]SL#text#", "!!_]BK#text#"]], ["Rim Lens Chips", "More chips", ["!!,]R#text#", "!!,]O#text#", "!!,]GL#text#", "!!,]Y#text#", "!!,]L#text#", "!!,]G#text#", "!!,]TU#text#", "!!,]T#text#", "!!,]C#text#", "!!,]B#text#", "!!,]PR#text#", "!!,]PK#text#", "!!,]W#text#", "!!,]FG#text#", "!!,]SL#text#", "!!,]BK#text#"]], ["Rim Badge Chips", "More chips", ["!!!R#text#", "!!!O#text#", "!!!GL#text#", "!!!Y#text#", "!!!L#text#", "!!!G#text#", "!!!TU#text#", "!!!T#text#", "!!!C#text#", "!!!B#text#", "!!!PR#text#", "!!!PK#text#", "!!!SL#text#", "!!!W#text#", "!!!FG#text#", "!!!BK#text#"]], ["Tape Chips", "More chips", ["==R^text==", "==O^text==", "==GL^text==", "==Y^text==", "==L^text==", "==G^text==", "==TU^text==", "==T^text==", "==C^text==", "==B^text==", "==PR^text==", "==PK^text==", "==SL^text==", "==W^text==", "==FG^text==", "==BK^text=="]], ["Wax Seal Chips", "More chips", ["~~R~text~~", "~~O~text~~", "~~GL~text~~", "~~Y~text~~", "~~L~text~~", "~~G~text~~", "~~TU~text~~", "~~T~text~~", "~~C~text~~", "~~B~text~~", "~~PR~text~~", "~~PK~text~~", "~~SL~text~~", "~~W~text~~", "~~FG~text~~", "~~BK~text~~"]], ["Pixel Chips", "More chips", ["~~R=text~~", "~~O=text~~", "~~GL=text~~", "~~Y=text~~", "~~L=text~~", "~~G=text~~", "~~TU=text~~", "~~T=text~~", "~~C=text~~", "~~B=text~~", "~~PR=text~~", "~~PK=text~~", "~~SL=text~~", "~~W=text~~", "~~FG=text~~", "~~BK=text~~"]], ["Candy Cane Chips", "More chips", ["~~R.text~~", "~~O.text~~", "~~GL.text~~", "~~Y.text~~", "~~L.text~~", "~~G.text~~", "~~TU.text~~", "~~T.text~~", "~~C.text~~", "~~B.text~~", "~~PR.text~~", "~~PK.text~~", "~~SL.text~~", "~~W.text~~", "~~FG.text~~", "~~BK.text~~"]], ["Neon Tube Chips", "More chips", ["==R=text==", "==O=text==", "==GL=text==", "==Y=text==", "==L=text==", "==G=text==", "==TU=text==", "==T=text==", "==C=text==", "==B=text==", "==PR=text==", "==PK=text==", "==SL=text==", "==W=text==", "==FG=text==", "==BK=text=="]], ["Marquee Chips", "More chips", ["==R~text==", "==O~text==", "==GL~text==", "==Y~text==", "==L~text==", "==G~text==", "==TU~text==", "==T~text==", "==C~text==", "==B~text==", "==PR~text==", "==PK~text==", "==SL~text==", "==W~text==", "==FG~text==", "==BK~text=="]], ["Crystal Chips", "More chips", ["==R.text==", "==O.text==", "==GL.text==", "==Y.text==", "==L.text==", "==G.text==", "==TU.text==", "==T.text==", "==C.text==", "==B.text==", "==PR.text==", "==PK.text==", "==SL.text==", "==W.text==", "==FG.text==", "==BK.text=="]], ["Washi Tape Chips", "More chips", ["//R/text//", "//O/text//", "//GL/text//", "//Y/text//", "//L/text//", "//G/text//", "//TU/text//", "//T/text//", "//C/text//", "//B/text//", "//PR/text//", "//PK/text//", "//SL/text//", "//W/text//", "//FG/text//", "//BK/text//"]], ["Sticker Chips", "More chips", ["//R~text//", "//O~text//", "//GL~text//", "//Y~text//", "//L~text//", "//G~text//", "//TU~text//", "//T~text//", "//C~text//", "//B~text//", "//PR~text//", "//PK~text//", "//SL~text//", "//W~text//", "//FG~text//", "//BK~text//"]], ["Holo Foil Chips", "More chips", ["//R.text//", "//O.text//", "//GL.text//", "//Y.text//", "//L.text//", "//G.text//", "//TU.text//", "//T.text//", "//C.text//", "//B.text//", "//PR.text//", "//PK.text//", "//SL.text//", "//W.text//", "//FG.text//", "//BK.text//"]], ["Blueprint Chips", "More chips", ["((R(text))", "((O(text))", "((GL(text))", "((Y(text))", "((L(text))", "((G(text))", "((TU(text))", "((T(text))", "((C(text))", "((B(text))", "((PR(text))", "((PK(text))", "((SL(text))", "((W(text))", "((FG(text))", "((BK(text))"]], ["Pebble Chips", "More chips", ["((R=text))", "((O=text))", "((GL=text))", "((Y=text))", "((L=text))", "((G=text))", "((TU=text))", "((T=text))", "((C=text))", "((B=text))", "((PR=text))", "((PK=text))", "((SL=text))", "((W=text))", "((FG=text))", "((BK=text))"]], ["Ticket Stub Chips", "More chips", ["((R.text))", "((O.text))", "((GL.text))", "((Y.text))", "((L.text))", "((G.text))", "((TU.text))", "((T.text))", "((C.text))", "((B.text))", "((PR.text))", "((PK.text))", "((SL.text))", "((W.text))", "((FG.text))", "((BK.text))"]], ["Logo Chips", "More chips", [";;R;text;;", ";;O;text;;", ";;GL;text;;", ";;Y;text;;", ";;L;text;;", ";;G;text;;", ";;TU;text;;", ";;T;text;;", ";;C;text;;", ";;B;text;;", ";;PR;text;;", ";;PK;text;;", ";;SL;text;;", ";;W;text;;", ";;FG;text;;", ";;BK;text;;"]], ["Logo Glass Chips", "More chips", [";;R:text;;", ";;O:text;;", ";;GL:text;;", ";;Y:text;;", ";;L:text;;", ";;G:text;;", ";;TU:text;;", ";;T:text;;", ";;C:text;;", ";;B:text;;", ";;PR:text;;", ";;PK:text;;", ";;SL:text;;", ";;W:text;;", ";;FG:text;;", ";;BK:text;;"]], ["Logo Ribbon Chips", "More chips", [";;R~text;;", ";;O~text;;", ";;GL~text;;", ";;Y~text;;", ";;L~text;;", ";;G~text;;", ";;TU~text;;", ";;T~text;;", ";;C~text;;", ";;B~text;;", ";;PR~text;;", ";;PK~text;;", ";;SL~text;;", ";;W~text;;", ";;FG~text;;", ";;BK~text;;"]], ["Gloss Pills", "More chips", ["%C%text%", "%O%text%", "%G%text%", "%R%text%", "%PR%text%", "%PK%text%", "%Y%text%", "%B%text%", "%L%text%", "%T%text%", "%GL%text%", "%SL%text%", "%W%text%", "%BK%text%", "%FG%text%", "%TU%text%"]], ["Tag Chips", "More chips", ["!#R#text#", "!#O#text#", "!#GL#text#", "!#Y#text#", "!#L#text#", "!#G#text#", "!#TU#text#", "!#T#text#", "!#C#text#", "!#B#text#", "!#PR#text#", "!#PK#text#", "!#W#text#", "!#FG#text#", "!#SL#text#", "!#BK#text#"]], ["~G~", "Text effects", ["~G~text"]], ["~U~", "Text effects", ["~U~text"]], ["~B~", "Text effects", ["~B~text"]], ["~S~", "Text effects", ["~S~text"]], ["~L~", "Text effects", ["~L~text"]], ["~M~", "Text effects", ["~M~text"]], ["~E~", "Text effects", ["~E~text"]], ["~W~", "Text effects", ["~W~text"]], ["~FN~", "Applets", ["~FN~text"]], ["~TS~", "Applets", ["~TS~text"]], ["~SM~", "Applets", ["~SM~text"]], ["~TB~", "Applets", ["~TB~text"]], ["~VD~", "Applets", ["~VD~text"]], ["~BC~", "Applets", ["~BC~text"]], ["~CD~", "Applets", ["~CD~text"]], ["~SR~", "Applets", ["~SR~text"]], ["~CC~", "Applets", ["~CC~text"]], ["~LK~", "Applets", ["~LK~text"]], ["~PR~", "Applets", ["~PR~text"]], ["~CR~", "Applets", ["~CR~text"]], ["~SI~", "Applets", ["~SI~text"]], ["~ORB~", "Applets", ["~ORB~text"]], ["~SLS~", "Applets", ["~SLS~text"]], ["~VM~", "Applets", ["~VM~text"]], ["~MT~", "Applets", ["~MT~text"]], ["~IC~", "Applets", ["~IC~text"]], ["~NO~", "Applets", ["~NO~text"]], ["~LS~", "Applets", ["~LS~text"]], ["~TIM~", "Applets", ["~TIM~text"]], ["~WD~", "Text effects", ["~WD~text"]], ["~SF~", "Text effects", ["~SF~text"]], ["~AW~", "Text effects", ["~AW~text"]], ["~MP~", "Text effects", ["~MP~text"]], ["~PG~", "Text effects", ["~PG~text"]], ["~CB~", "Text effects", ["~CB~text"]], ["~SR~", "Text effects", ["~SR~text"]], ["~OA~", "Text effects", ["~OA~text"]], ["~MM~", "Text effects", ["~MM~text"]], ["~FE~", "Text effects", ["~FE~text"]], ["~MR~", "Text effects", ["~MR~text"]], ["~PO~", "Text effects", ["~PO~text"]], ["~LF~", "Text effects", ["~LF~text"]], ["~DS~", "Text effects", ["~DS~text"]], ["~GL~", "Text effects", ["~GL~text"]], ["~HB~", "Text effects", ["~HB~text"]], ["~IS~", "Text effects", ["~IS~text"]], ["~GC~", "Text effects", ["~GC~text"]], ["~KO~", "Text effects", ["~KO~text"]], ["~XG~", "Text effects", ["~XG~text"]], ["~WL~", "Text effects", ["~WL~text"]], ["~PM~", "Text effects", ["~PM~text"]], ["~WB~", "Text effects", ["~WB~text"]], ["~GLO~", "Text effects", ["~GLO~text"]], ["~ST~", "Text effects", ["~ST~text"]], ["~WD-Y~", "Text effects", ["~WD-Y~text~"]], ["~WD-R~", "Text effects", ["~WD-R~text~"]], ["~WD-PK~", "Text effects", ["~WD-PK~text~"]], ["~WD-PR~", "Text effects", ["~WD-PR~text~"]], ["~WD-O~", "Text effects", ["~WD-O~text~"]], ["~WD-SL~", "Text effects", ["~WD-SL~text~"]], ["~PP-C~", "Text effects", ["~PP-C~text~"]], ["~PP-O~", "Text effects", ["~PP-O~text~"]], ["~PP-R~", "Text effects", ["~PP-R~text~"]], ["~PP-L~", "Text effects", ["~PP-L~text~"]], ["~GB-B~", "Text effects", ["~GB-B~text~"]], ["~GB-PR~", "Text effects", ["~GB-PR~text~"]], ["~GB-PK~", "Text effects", ["~GB-PK~text~"]], ["~GB-Y~", "Text effects", ["~GB-Y~text~"]], ["~CN-SL~", "Text effects", ["~CN-SL~text~"]], ["~CN-T~", "Text effects", ["~CN-T~text~"]], ["~CN-GL~", "Text effects", ["~CN-GL~text~"]], ["~CN-R~", "Text effects", ["~CN-R~text~"]], ["~B-B~", "Text effects", ["~B-B~text~"]], ["~B-G~", "Text effects", ["~B-G~text~"]], ["~B-O~", "Text effects", ["~B-O~text~"]], ["~B-R~", "Text effects", ["~B-R~text~"]], ["~B-PR~", "Text effects", ["~B-PR~text~"]], ["~B-Y~", "Text effects", ["~B-Y~text~"]], ["~TL~", "Text effects", ["~TL~text"]], ["~SL~", "Text effects", ["~SL~text"]], ["~BG~", "Text effects", ["~BG~text"]], ["~WR~", "Text effects", ["~WR~text"]], ["~DH-B~", "Text effects", ["~DH-B~text~"]], ["~DH-G~", "Text effects", ["~DH-G~text~"]], ["~DH-O~", "Text effects", ["~DH-O~text~"]], ["~DH-PR~", "Text effects", ["~DH-PR~text~"]], ["~SH-B~", "Text effects", ["~SH-B~text~"]], ["~SH-G~", "Text effects", ["~SH-G~text~"]], ["~SH-O~", "Text effects", ["~SH-O~text~"]], ["~SH-PR~", "Text effects", ["~SH-PR~text~"]], ["~PH-B~", "Text effects", ["~PH-B~text~"]], ["~PH-G~", "Text effects", ["~PH-G~text~"]], ["~PH-O~", "Text effects", ["~PH-O~text~"]], ["~PH-PR~", "Text effects", ["~PH-PR~text~"]], ["~PC-Y~", "Text effects", ["~PC-Y~text~"]], ["~PC-B~", "Text effects", ["~PC-B~text~"]], ["~PC-G~", "Text effects", ["~PC-G~text~"]], ["~PC-PK~", "Text effects", ["~PC-PK~text~"]], ["~PC-PR~", "Text effects", ["~PC-PR~text~"]], ["~PC-O~", "Text effects", ["~PC-O~text~"]], ["~DR-O~", "Text effects", ["~DR-O~text~"]], ["~DR-Y~", "Text effects", ["~DR-Y~text~"]], ["~DR-G~", "Text effects", ["~DR-G~text~"]], ["~DR-B~", "Text effects", ["~DR-B~text~"]], ["~DR-PR~", "Text effects", ["~DR-PR~text~"]], ["~DR-PK~", "Text effects", ["~DR-PK~text~"]], ["~DR-R~", "Text effects", ["~DR-R~text~"]], ["~DR-SL~", "Text effects", ["~DR-SL~text~"]], ["~FUNC~", "Dev and journal", ["~FUNC~text"]], ["~VAR~", "Dev and journal", ["~VAR~text"]], ["~HEX~", "Dev and journal", ["~HEX~text"]], ["~STR~", "Dev and journal", ["~STR~text"]], ["~RS~", "Dev and journal", ["~RS~text"]], ["~HD~", "Dev and journal", ["~HD~text"]], ["~AL~", "Dev and journal", ["~AL~text"]], ["~SG~", "Dev and journal", ["~SG~text"]], ["~DR~", "Dev and journal", ["~DR~text"]], ["~MD~", "Dev and journal", ["~MD~text"]], ["~VO~", "Dev and journal", ["~VO~text"]], ["~WX~", "Dev and journal", ["~WX~text"]], ["~WS~", "Dev and journal", ["~WS~text"]], ["~FT~", "Dev and journal", ["~FT~text"]], ["~PT~", "Dev and journal", ["~PT~text"]], ["~MC~", "Dev and journal", ["~MC~text"]], ["~RD~", "Dev and journal", ["~RD~text"]], ["~LL~", "Dev and journal", ["~LL~text~ST~"]], ["__blocks", "Blocks", ["::glass", "::bubble", "::alert", "::media", "::aqua", "::code", "::emerald", "::amber", "::crimson", "::amethyst", "::gsky", "::gemerald", "::gamber", "::gcrimson", "::foldout", "::divider", "::pagebreak", "::console", "::diff", "::horizon", "::waypoint", "::entry", "::draw"]], ["~AU10~", "Style packs", ["~AU10~text"]], ["~AU1~", "Style packs", ["~AU1~text"]], ["~AU2~", "Style packs", ["~AU2~text"]], ["~AU3~", "Style packs", ["~AU3~text"]], ["~AU4~", "Style packs", ["~AU4~text"]], ["~AU5~", "Style packs", ["~AU5~text"]], ["~AU6~", "Style packs", ["~AU6~text"]], ["~AU7~", "Style packs", ["~AU7~text"]], ["~AU8~", "Style packs", ["~AU8~text"]], ["~AU9~", "Style packs", ["~AU9~text"]], ["~BB10~", "Style packs", ["~BB10~text"]], ["~BB11~", "Style packs", ["~BB11~text"]], ["~BB12~", "Style packs", ["~BB12~text"]], ["~BB13~", "Style packs", ["~BB13~text"]], ["~BB14~", "Style packs", ["~BB14~text"]], ["~BB15~", "Style packs", ["~BB15~text"]], ["~BB16~", "Style packs", ["~BB16~text"]], ["~BB17~", "Style packs", ["~BB17~text"]], ["~BB18~", "Style packs", ["~BB18~text"]], ["~BB19~", "Style packs", ["~BB19~text"]], ["~BB1~", "Style packs", ["~BB1~text"]], ["~BB20~", "Style packs", ["~BB20~text"]], ["~BB21~", "Style packs", ["~BB21~text"]], ["~BB22~", "Style packs", ["~BB22~text"]], ["~BB23~", "Style packs", ["~BB23~text"]], ["~BB24~", "Style packs", ["~BB24~text"]], ["~BB25~", "Style packs", ["~BB25~text"]], ["~BB26~", "Style packs", ["~BB26~text"]], ["~BB27~", "Style packs", ["~BB27~text"]], ["~BB28~", "Style packs", ["~BB28~text"]], ["~BB29~", "Style packs", ["~BB29~text"]], ["~BB2~", "Style packs", ["~BB2~text"]], ["~BB30~", "Style packs", ["~BB30~text"]], ["~BB3~", "Style packs", ["~BB3~text"]], ["~BB4~", "Style packs", ["~BB4~text"]], ["~BB5~", "Style packs", ["~BB5~text"]], ["~BB6~", "Style packs", ["~BB6~text"]], ["~BB7~", "Style packs", ["~BB7~text"]], ["~BB8~", "Style packs", ["~BB8~text"]], ["~BB9~", "Style packs", ["~BB9~text"]], ["~BL10~", "Style packs", ["~BL10~text"]], ["~BL11~", "Style packs", ["~BL11~text"]], ["~BL12~", "Style packs", ["~BL12~text"]], ["~BL13~", "Style packs", ["~BL13~text"]], ["~BL14~", "Style packs", ["~BL14~text"]], ["~BL15~", "Style packs", ["~BL15~text"]], ["~BL16~", "Style packs", ["~BL16~text"]], ["~BL17~", "Style packs", ["~BL17~text"]], ["~BL18~", "Style packs", ["~BL18~text"]], ["~BL19~", "Style packs", ["~BL19~text"]], ["~BL1~", "Style packs", ["~BL1~text"]], ["~BL20~", "Style packs", ["~BL20~text"]], ["~BL21~", "Style packs", ["~BL21~text"]], ["~BL22~", "Style packs", ["~BL22~text"]], ["~BL23~", "Style packs", ["~BL23~text"]], ["~BL24~", "Style packs", ["~BL24~text"]], ["~BL25~", "Style packs", ["~BL25~text"]], ["~BL26~", "Style packs", ["~BL26~text"]], ["~BL27~", "Style packs", ["~BL27~text"]], ["~BL28~", "Style packs", ["~BL28~text"]], ["~BL29~", "Style packs", ["~BL29~text"]], ["~BL2~", "Style packs", ["~BL2~text"]], ["~BL30~", "Style packs", ["~BL30~text"]], ["~BL31~", "Style packs", ["~BL31~text"]], ["~BL32~", "Style packs", ["~BL32~text"]], ["~BL33~", "Style packs", ["~BL33~text"]], ["~BL34~", "Style packs", ["~BL34~text"]], ["~BL35~", "Style packs", ["~BL35~text"]], ["~BL36~", "Style packs", ["~BL36~text"]], ["~BL37~", "Style packs", ["~BL37~text"]], ["~BL38~", "Style packs", ["~BL38~text"]], ["~BL39~", "Style packs", ["~BL39~text"]], ["~BL3~", "Style packs", ["~BL3~text"]], ["~BL40~", "Style packs", ["~BL40~text"]], ["~BL41~", "Style packs", ["~BL41~text"]], ["~BL42~", "Style packs", ["~BL42~text"]], ["~BL43~", "Style packs", ["~BL43~text"]], ["~BL44~", "Style packs", ["~BL44~text"]], ["~BL45~", "Style packs", ["~BL45~text"]], ["~BL46~", "Style packs", ["~BL46~text"]], ["~BL47~", "Style packs", ["~BL47~text"]], ["~BL48~", "Style packs", ["~BL48~text"]], ["~BL49~", "Style packs", ["~BL49~text"]], ["~BL4~", "Style packs", ["~BL4~text"]], ["~BL50~", "Style packs", ["~BL50~text"]], ["~BL5~", "Style packs", ["~BL5~text"]], ["~BL6~", "Style packs", ["~BL6~text"]], ["~BL7~", "Style packs", ["~BL7~text"]], ["~BL8~", "Style packs", ["~BL8~text"]], ["~BL9~", "Style packs", ["~BL9~text"]], ["~BP10~", "Style packs", ["~BP10~text"]], ["~BP1~", "Style packs", ["~BP1~text"]], ["~BP2~", "Style packs", ["~BP2~text"]], ["~BP3~", "Style packs", ["~BP3~text"]], ["~BP4~", "Style packs", ["~BP4~text"]], ["~BP5~", "Style packs", ["~BP5~text"]], ["~BP6~", "Style packs", ["~BP6~text"]], ["~BP7~", "Style packs", ["~BP7~text"]], ["~BP8~", "Style packs", ["~BP8~text"]], ["~BP9~", "Style packs", ["~BP9~text"]], ["~CANDY~", "Style packs", ["~CANDY~text"]], ["~CHROME~", "Style packs", ["~CHROME~text"]], ["~CPA~", "Style packs", ["~CPA~text"]], ["~CPB~", "Style packs", ["~CPB~text"]], ["~CPC~", "Style packs", ["~CPC~text"]], ["~CPE~", "Style packs", ["~CPE~text"]], ["~CPF~", "Style packs", ["~CPF~text"]], ["~CPG~", "Style packs", ["~CPG~text"]], ["~CPI~", "Style packs", ["~CPI~text"]], ["~CPL~", "Style packs", ["~CPL~text"]], ["~CPO~", "Style packs", ["~CPO~text"]], ["~CPP~", "Style packs", ["~CPP~text"]], ["~CPQ~", "Style packs", ["~CPQ~text"]], ["~CPR~", "Style packs", ["~CPR~text"]], ["~CPS~", "Style packs", ["~CPS~text"]], ["~CPT~", "Style packs", ["~CPT~text"]], ["~CPV~", "Style packs", ["~CPV~text"]], ["~CPY~", "Style packs", ["~CPY~text"]], ["~DW10~", "Style packs", ["~DW10~text"]], ["~DW11~", "Style packs", ["~DW11~text"]], ["~DW12~", "Style packs", ["~DW12~text"]], ["~DW13~", "Style packs", ["~DW13~text"]], ["~DW14~", "Style packs", ["~DW14~text"]], ["~DW15~", "Style packs", ["~DW15~text"]], ["~DW16~", "Style packs", ["~DW16~text"]], ["~DW1~", "Style packs", ["~DW1~text"]], ["~DW2~", "Style packs", ["~DW2~text"]], ["~DW3~", "Style packs", ["~DW3~text"]], ["~DW4~", "Style packs", ["~DW4~text"]], ["~DW5~", "Style packs", ["~DW5~text"]], ["~DW6~", "Style packs", ["~DW6~text"]], ["~DW7~", "Style packs", ["~DW7~text"]], ["~DW8~", "Style packs", ["~DW8~text"]], ["~DW9~", "Style packs", ["~DW9~text"]], ["~FOAM~", "Style packs", ["~FOAM~text"]], ["~FR10~", "Style packs", ["~FR10~text"]], ["~FR11~", "Style packs", ["~FR11~text"]], ["~FR12~", "Style packs", ["~FR12~text"]], ["~FR13~", "Style packs", ["~FR13~text"]], ["~FR14~", "Style packs", ["~FR14~text"]], ["~FR15~", "Style packs", ["~FR15~text"]], ["~FR16~", "Style packs", ["~FR16~text"]], ["~FR17~", "Style packs", ["~FR17~text"]], ["~FR18~", "Style packs", ["~FR18~text"]], ["~FR19~", "Style packs", ["~FR19~text"]], ["~FR1~", "Style packs", ["~FR1~text"]], ["~FR20~", "Style packs", ["~FR20~text"]], ["~FR2~", "Style packs", ["~FR2~text"]], ["~FR3~", "Style packs", ["~FR3~text"]], ["~FR4~", "Style packs", ["~FR4~text"]], ["~FR5~", "Style packs", ["~FR5~text"]], ["~FR6~", "Style packs", ["~FR6~text"]], ["~FR7~", "Style packs", ["~FR7~text"]], ["~FR8~", "Style packs", ["~FR8~text"]], ["~FR9~", "Style packs", ["~FR9~text"]], ["~FROST~", "Style packs", ["~FROST~text"]], ["~GOLD~", "Style packs", ["~GOLD~text"]], ["~GR10~", "Style packs", ["~GR10~text"]], ["~GR11~", "Style packs", ["~GR11~text"]], ["~GR12~", "Style packs", ["~GR12~text"]], ["~GR13~", "Style packs", ["~GR13~text"]], ["~GR14~", "Style packs", ["~GR14~text"]], ["~GR15~", "Style packs", ["~GR15~text"]], ["~GR16~", "Style packs", ["~GR16~text"]], ["~GR17~", "Style packs", ["~GR17~text"]], ["~GR18~", "Style packs", ["~GR18~text"]], ["~GR19~", "Style packs", ["~GR19~text"]], ["~GR1~", "Style packs", ["~GR1~text"]], ["~GR20~", "Style packs", ["~GR20~text"]], ["~GR21~", "Style packs", ["~GR21~text"]], ["~GR22~", "Style packs", ["~GR22~text"]], ["~GR23~", "Style packs", ["~GR23~text"]], ["~GR24~", "Style packs", ["~GR24~text"]], ["~GR25~", "Style packs", ["~GR25~text"]], ["~GR26~", "Style packs", ["~GR26~text"]], ["~GR27~", "Style packs", ["~GR27~text"]], ["~GR28~", "Style packs", ["~GR28~text"]], ["~GR29~", "Style packs", ["~GR29~text"]], ["~GR2~", "Style packs", ["~GR2~text"]], ["~GR30~", "Style packs", ["~GR30~text"]], ["~GR31~", "Style packs", ["~GR31~text"]], ["~GR32~", "Style packs", ["~GR32~text"]], ["~GR33~", "Style packs", ["~GR33~text"]], ["~GR34~", "Style packs", ["~GR34~text"]], ["~GR35~", "Style packs", ["~GR35~text"]], ["~GR36~", "Style packs", ["~GR36~text"]], ["~GR37~", "Style packs", ["~GR37~text"]], ["~GR38~", "Style packs", ["~GR38~text"]], ["~GR39~", "Style packs", ["~GR39~text"]], ["~GR3~", "Style packs", ["~GR3~text"]], ["~GR40~", "Style packs", ["~GR40~text"]], ["~GR41~", "Style packs", ["~GR41~text"]], ["~GR42~", "Style packs", ["~GR42~text"]], ["~GR43~", "Style packs", ["~GR43~text"]], ["~GR44~", "Style packs", ["~GR44~text"]], ["~GR45~", "Style packs", ["~GR45~text"]], ["~GR46~", "Style packs", ["~GR46~text"]], ["~GR47~", "Style packs", ["~GR47~text"]], ["~GR48~", "Style packs", ["~GR48~text"]], ["~GR49~", "Style packs", ["~GR49~text"]], ["~GR4~", "Style packs", ["~GR4~text"]], ["~GR50~", "Style packs", ["~GR50~text"]], ["~GR5~", "Style packs", ["~GR5~text"]], ["~GR6~", "Style packs", ["~GR6~text"]], ["~GR7~", "Style packs", ["~GR7~text"]], ["~GR8~", "Style packs", ["~GR8~text"]], ["~GR9~", "Style packs", ["~GR9~text"]], ["~GRAPE~", "Style packs", ["~GRAPE~text"]], ["~GUM~", "Style packs", ["~GUM~text"]], ["~HK10~", "Style packs", ["~HK10~text"]], ["~HK11~", "Style packs", ["~HK11~text"]], ["~HK12~", "Style packs", ["~HK12~text"]], ["~HK13~", "Style packs", ["~HK13~text"]], ["~HK14~", "Style packs", ["~HK14~text"]], ["~HK15~", "Style packs", ["~HK15~text"]], ["~HK16~", "Style packs", ["~HK16~text"]], ["~HK17~", "Style packs", ["~HK17~text"]], ["~HK18~", "Style packs", ["~HK18~text"]], ["~HK19~", "Style packs", ["~HK19~text"]], ["~HK1~", "Style packs", ["~HK1~text"]], ["~HK20~", "Style packs", ["~HK20~text"]], ["~HK21~", "Style packs", ["~HK21~text"]], ["~HK22~", "Style packs", ["~HK22~text"]], ["~HK23~", "Style packs", ["~HK23~text"]], ["~HK24~", "Style packs", ["~HK24~text"]], ["~HK25~", "Style packs", ["~HK25~text"]], ["~HK26~", "Style packs", ["~HK26~text"]], ["~HK27~", "Style packs", ["~HK27~text"]], ["~HK28~", "Style packs", ["~HK28~text"]], ["~HK29~", "Style packs", ["~HK29~text"]], ["~HK2~", "Style packs", ["~HK2~text"]], ["~HK30~", "Style packs", ["~HK30~text"]], ["~HK3~", "Style packs", ["~HK3~text"]], ["~HK4~", "Style packs", ["~HK4~text"]], ["~HK5~", "Style packs", ["~HK5~text"]], ["~HK6~", "Style packs", ["~HK6~text"]], ["~HK7~", "Style packs", ["~HK7~text"]], ["~HK8~", "Style packs", ["~HK8~text"]], ["~HK9~", "Style packs", ["~HK9~text"]], ["~HOLO~", "Style packs", ["~HOLO~text"]], ["~KEY~", "Style packs", ["~KEY~text"]], ["~LAVA~", "Style packs", ["~LAVA~text"]], ["~LEMON~", "Style packs", ["~LEMON~text"]], ["~MATCHA~", "Style packs", ["~MATCHA~text"]], ["~MG10~", "Style packs", ["~MG10~text"]], ["~MG11~", "Style packs", ["~MG11~text"]], ["~MG12~", "Style packs", ["~MG12~text"]], ["~MG13~", "Style packs", ["~MG13~text"]], ["~MG14~", "Style packs", ["~MG14~text"]], ["~MG15~", "Style packs", ["~MG15~text"]], ["~MG16~", "Style packs", ["~MG16~text"]], ["~MG1~", "Style packs", ["~MG1~text"]], ["~MG2~", "Style packs", ["~MG2~text"]], ["~MG3~", "Style packs", ["~MG3~text"]], ["~MG4~", "Style packs", ["~MG4~text"]], ["~MG5~", "Style packs", ["~MG5~text"]], ["~MG6~", "Style packs", ["~MG6~text"]], ["~MG7~", "Style packs", ["~MG7~text"]], ["~MG8~", "Style packs", ["~MG8~text"]], ["~MG9~", "Style packs", ["~MG9~text"]], ["~MINT~", "Style packs", ["~MINT~text"]], ["~NE~", "Style packs", ["~NE~text"]], ["~NIGHT~", "Style packs", ["~NIGHT~text"]], ["~OLA~", "Style packs", ["~OLA~text"]], ["~OLE~", "Style packs", ["~OLE~text"]], ["~OLM~", "Style packs", ["~OLM~text"]], ["~OLR~", "Style packs", ["~OLR~text"]], ["~OLV~", "Style packs", ["~OLV~text"]], ["~OL~", "Style packs", ["~OL~text"]], ["~OR10~", "Style packs", ["~OR10~text"]], ["~OR11~", "Style packs", ["~OR11~text"]], ["~OR12~", "Style packs", ["~OR12~text"]], ["~OR13~", "Style packs", ["~OR13~text"]], ["~OR14~", "Style packs", ["~OR14~text"]], ["~OR15~", "Style packs", ["~OR15~text"]], ["~OR16~", "Style packs", ["~OR16~text"]], ["~OR17~", "Style packs", ["~OR17~text"]], ["~OR18~", "Style packs", ["~OR18~text"]], ["~OR19~", "Style packs", ["~OR19~text"]], ["~OR1~", "Style packs", ["~OR1~text"]], ["~OR20~", "Style packs", ["~OR20~text"]], ["~OR21~", "Style packs", ["~OR21~text"]], ["~OR22~", "Style packs", ["~OR22~text"]], ["~OR23~", "Style packs", ["~OR23~text"]], ["~OR24~", "Style packs", ["~OR24~text"]], ["~OR25~", "Style packs", ["~OR25~text"]], ["~OR26~", "Style packs", ["~OR26~text"]], ["~OR27~", "Style packs", ["~OR27~text"]], ["~OR28~", "Style packs", ["~OR28~text"]], ["~OR29~", "Style packs", ["~OR29~text"]], ["~OR2~", "Style packs", ["~OR2~text"]], ["~OR30~", "Style packs", ["~OR30~text"]], ["~OR31~", "Style packs", ["~OR31~text"]], ["~OR32~", "Style packs", ["~OR32~text"]], ["~OR33~", "Style packs", ["~OR33~text"]], ["~OR34~", "Style packs", ["~OR34~text"]], ["~OR35~", "Style packs", ["~OR35~text"]], ["~OR36~", "Style packs", ["~OR36~text"]], ["~OR37~", "Style packs", ["~OR37~text"]], ["~OR38~", "Style packs", ["~OR38~text"]], ["~OR39~", "Style packs", ["~OR39~text"]], ["~OR3~", "Style packs", ["~OR3~text"]], ["~OR40~", "Style packs", ["~OR40~text"]], ["~OR41~", "Style packs", ["~OR41~text"]], ["~OR42~", "Style packs", ["~OR42~text"]], ["~OR43~", "Style packs", ["~OR43~text"]], ["~OR44~", "Style packs", ["~OR44~text"]], ["~OR45~", "Style packs", ["~OR45~text"]], ["~OR46~", "Style packs", ["~OR46~text"]], ["~OR47~", "Style packs", ["~OR47~text"]], ["~OR48~", "Style packs", ["~OR48~text"]], ["~OR49~", "Style packs", ["~OR49~text"]], ["~OR4~", "Style packs", ["~OR4~text"]], ["~OR50~", "Style packs", ["~OR50~text"]], ["~OR5~", "Style packs", ["~OR5~text"]], ["~OR6~", "Style packs", ["~OR6~text"]], ["~OR7~", "Style packs", ["~OR7~text"]], ["~OR8~", "Style packs", ["~OR8~text"]], ["~OR9~", "Style packs", ["~OR9~text"]], ["~PASTEL~", "Style packs", ["~PASTEL~text"]], ["~PL10~", "Style packs", ["~PL10~text"]], ["~PL11~", "Style packs", ["~PL11~text"]], ["~PL12~", "Style packs", ["~PL12~text"]], ["~PL13~", "Style packs", ["~PL13~text"]], ["~PL14~", "Style packs", ["~PL14~text"]], ["~PL15~", "Style packs", ["~PL15~text"]], ["~PL16~", "Style packs", ["~PL16~text"]], ["~PL1~", "Style packs", ["~PL1~text"]], ["~PL2~", "Style packs", ["~PL2~text"]], ["~PL3~", "Style packs", ["~PL3~text"]], ["~PL4~", "Style packs", ["~PL4~text"]], ["~PL5~", "Style packs", ["~PL5~text"]], ["~PL6~", "Style packs", ["~PL6~text"]], ["~PL7~", "Style packs", ["~PL7~text"]], ["~PL8~", "Style packs", ["~PL8~text"]], ["~PL9~", "Style packs", ["~PL9~text"]], ["~PS10~", "Style packs", ["~PS10~text"]], ["~PS1~", "Style packs", ["~PS1~text"]], ["~PS2~", "Style packs", ["~PS2~text"]], ["~PS3~", "Style packs", ["~PS3~text"]], ["~PS4~", "Style packs", ["~PS4~text"]], ["~PS5~", "Style packs", ["~PS5~text"]], ["~PS6~", "Style packs", ["~PS6~text"]], ["~PS7~", "Style packs", ["~PS7~text"]], ["~PS8~", "Style packs", ["~PS8~text"]], ["~PS9~", "Style packs", ["~PS9~text"]], ["~PU10~", "Style packs", ["~PU10~text"]], ["~PU11~", "Style packs", ["~PU11~text"]], ["~PU12~", "Style packs", ["~PU12~text"]], ["~PU13~", "Style packs", ["~PU13~text"]], ["~PU14~", "Style packs", ["~PU14~text"]], ["~PU15~", "Style packs", ["~PU15~text"]], ["~PU16~", "Style packs", ["~PU16~text"]], ["~PU17~", "Style packs", ["~PU17~text"]], ["~PU18~", "Style packs", ["~PU18~text"]], ["~PU19~", "Style packs", ["~PU19~text"]], ["~PU1~", "Style packs", ["~PU1~text"]], ["~PU20~", "Style packs", ["~PU20~text"]], ["~PU21~", "Style packs", ["~PU21~text"]], ["~PU22~", "Style packs", ["~PU22~text"]], ["~PU23~", "Style packs", ["~PU23~text"]], ["~PU24~", "Style packs", ["~PU24~text"]], ["~PU25~", "Style packs", ["~PU25~text"]], ["~PU26~", "Style packs", ["~PU26~text"]], ["~PU27~", "Style packs", ["~PU27~text"]], ["~PU28~", "Style packs", ["~PU28~text"]], ["~PU29~", "Style packs", ["~PU29~text"]], ["~PU2~", "Style packs", ["~PU2~text"]], ["~PU30~", "Style packs", ["~PU30~text"]], ["~PU31~", "Style packs", ["~PU31~text"]], ["~PU32~", "Style packs", ["~PU32~text"]], ["~PU33~", "Style packs", ["~PU33~text"]], ["~PU34~", "Style packs", ["~PU34~text"]], ["~PU35~", "Style packs", ["~PU35~text"]], ["~PU36~", "Style packs", ["~PU36~text"]], ["~PU37~", "Style packs", ["~PU37~text"]], ["~PU38~", "Style packs", ["~PU38~text"]], ["~PU39~", "Style packs", ["~PU39~text"]], ["~PU3~", "Style packs", ["~PU3~text"]], ["~PU40~", "Style packs", ["~PU40~text"]], ["~PU41~", "Style packs", ["~PU41~text"]], ["~PU42~", "Style packs", ["~PU42~text"]], ["~PU43~", "Style packs", ["~PU43~text"]], ["~PU44~", "Style packs", ["~PU44~text"]], ["~PU45~", "Style packs", ["~PU45~text"]], ["~PU46~", "Style packs", ["~PU46~text"]], ["~PU47~", "Style packs", ["~PU47~text"]], ["~PU48~", "Style packs", ["~PU48~text"]], ["~PU49~", "Style packs", ["~PU49~text"]], ["~PU4~", "Style packs", ["~PU4~text"]], ["~PU50~", "Style packs", ["~PU50~text"]], ["~PU5~", "Style packs", ["~PU5~text"]], ["~PU6~", "Style packs", ["~PU6~text"]], ["~PU7~", "Style packs", ["~PU7~text"]], ["~PU8~", "Style packs", ["~PU8~text"]], ["~PU9~", "Style packs", ["~PU9~text"]], ["~SEAL~", "Style packs", ["~SEAL~text"]], ["~SHM~", "Style packs", ["~SHM~text"]], ["~SKY~", "Style packs", ["~SKY~text"]], ["~STICK~", "Style packs", ["~STICK~text"]], ["~SUN~", "Style packs", ["~SUN~text"]], ["~UV~", "Style packs", ["~UV~text"]], ["~WN10~", "Style packs", ["~WN10~text"]], ["~WN1~", "Style packs", ["~WN1~text"]], ["~WN2~", "Style packs", ["~WN2~text"]], ["~WN3~", "Style packs", ["~WN3~text"]], ["~WN4~", "Style packs", ["~WN4~text"]], ["~WN5~", "Style packs", ["~WN5~text"]], ["~WN6~", "Style packs", ["~WN6~text"]], ["~WN7~", "Style packs", ["~WN7~text"]], ["~WN8~", "Style packs", ["~WN8~text"]], ["~WN9~", "Style packs", ["~WN9~text"]], ["Gel Bingo Chips", "Orbs and bubbles", ["%bingo.R(text)", "%bingo.O(text)", "%bingo.GL(text)", "%bingo.Y(text)", "%bingo.L(text)", "%bingo.G(text)", "%bingo.TU(text)", "%bingo.T(text)", "%bingo.C(text)", "%bingo.B(text)", "%bingo.PR(text)", "%bingo.PK(text)", "%bingo.W(text)", "%bingo.FG(text)", "%bingo.SL(text)", "%bingo.BK(text)"]], ["Gel Game Chips", "Orbs and bubbles", ["%game.R(text)", "%game.O(text)", "%game.GL(text)", "%game.L(text)", "%game.TU(text)", "%game.B(text)", "%game.PR(text)", "%game.PK(text)"]], ["Milky Gel Lozenge Chips", "Gel and glass", ["%milk.R(text)", "%milk.CR(text)", "%milk.CO(text)", "%milk.O(text)", "%milk.GL(text)", "%milk.Y(text)", "%milk.V(text)", "%milk.L(text)", "%milk.M(text)", "%milk.G(text)", "%milk.TU(text)", "%milk.C(text)", "%milk.S(text)", "%milk.B(text)", "%milk.IN(text)", "%milk.PR(text)", "%milk.MG(text)", "%milk.PK(text)", "%milk.W(text)", "%milk.SL(text)"]], ["Liquid Pool Chips", "Gel and glass", ["%floor.R(text)", "%floor.O(text)", "%floor.GL(text)", "%floor.L(text)", "%floor.TU(text)", "%floor.B(text)", "%floor.PR(text)", "%floor.PK(text)"]], ["Dual-Edge Glass Lens Chips", "Gel and glass", ["%edge.R(text)", "%edge.O(text)", "%edge.GL(text)", "%edge.L(text)", "%edge.TU(text)", "%edge.B(text)", "%edge.PR(text)", "%edge.PK(text)"]], ["Sea-Glass Pebble Chips", "Gel and glass", ["%sea.R(text)", "%sea.O(text)", "%sea.GL(text)", "%sea.Y(text)", "%sea.L(text)", "%sea.G(text)", "%sea.TU(text)", "%sea.T(text)", "%sea.C(text)", "%sea.B(text)", "%sea.PR(text)", "%sea.PK(text)", "%sea.W(text)", "%sea.FG(text)", "%sea.SL(text)"]], ["Gel Cling Chips", "Gel and glass", ["%cling.R(text)", "%cling.O(text)", "%cling.GL(text)", "%cling.L(text)", "%cling.TU(text)", "%cling.B(text)", "%cling.PR(text)", "%cling.PK(text)"]], ["Lacquer Highlights", "Annotate pens", ["#R.lacquer(text)", "#O.lacquer(text)", "#GL.lacquer(text)", "#Y.lacquer(text)", "#L.lacquer(text)", "#G.lacquer(text)", "#TU.lacquer(text)", "#T.lacquer(text)", "#C.lacquer(text)", "#B.lacquer(text)", "#PR.lacquer(text)", "#PK.lacquer(text)", "#SL.lacquer(text)"]], ["Papercut Highlights", "Annotate pens", ["#R.papercut(text)", "#O.papercut(text)", "#GL.papercut(text)", "#Y.papercut(text)", "#L.papercut(text)", "#G.papercut(text)", "#TU.papercut(text)", "#T.papercut(text)", "#C.papercut(text)", "#B.papercut(text)", "#PR.papercut(text)", "#PK.papercut(text)", "#SL.papercut(text)"]]]
@@ -1612,10 +1887,20 @@ def fn_root_o5if_5(root):
     def rainbow(codes):
         if codes.length < 6:
             return codes
-        r = codes.map(lambda c: colorRank(c))
-        if r.filter(lambda x: x != None).length < codes.length * 0.6:
+        def map_c_7(c):
+            return colorRank(c)
+        r = codes.map(map_c_7)
+        def keep_x_6(x):
+            return x != None
+        if r.filter(keep_x_6).length < codes.length * 0.6:
             return codes
-        return codes.map(lambda c, i: [c, 99 if r[i] == None else r[i], i]).sort(lambda a, b: a[1] - b[1] or a[2] - b[2]).map(lambda x: x[0])
+        def map_c_8(c, i):
+            return [c, 99 if r[i] == None else r[i], i]
+        def compare_a_10(a, b):
+            return a[1] - b[1] or a[2] - b[2]
+        def map_x_12(x):
+            return x[0]
+        return codes.map(map_c_8).sort(compare_a_10).map(map_x_12)
     BADGE_COLORS = ["blue", "sky", "teal", "green", "lime", "yellow", "orange", "red", "pink", "purple", "indigo", "gray"]
     BADGE_STYLES = ["soft", "solid", "outline", "dashed", "pill", "square", "tag", "glow", "gradient", "glass", "dot"]
     cats = None
@@ -1624,12 +1909,17 @@ def fn_root_o5if_5(root):
     def catalog():
         if cats:
             return cats
-        out = new Map()
+        out = Map()
         def add(cat, st):
             if not out.has(cat):
                 out.set(cat, [])
             out.get(cat).push(st)
-        fix = lambda name, codes: codes.map(lambda c: c.replace(regex(r"^=([A-Z]+)=text$", ""), "=$1=text=$1=")) if name == "Gel Orbs" else (codes.map(lambda c: c.replace(regex(r"^;([A-Z]+);text$", ""), ";$1;text;$1;")) if name == "Gel Stones" else codes)
+        def fix(name, codes):
+            def map_c_9(c):
+                return c.replace(regex(r"^=([A-Z]+)=text$", ""), "=$1=text=$1=")
+            def map_c_10(c):
+                return c.replace(regex(r"^;([A-Z]+);text$", ""), ";$1;text;$1;")
+            return codes.map(map_c_9) if name == "Gel Orbs" else (codes.map(map_c_10) if name == "Gel Stones" else codes)
         def each_5([name, cat, codes]):
             if cat == "Blocks":
                 return
@@ -1640,20 +1930,32 @@ def fn_root_o5if_5(root):
                 add("Core", {"name": CORE_NAMES[name] or name, "codes": codes})
         (root.FBKDCAT or []).forEach(each_5)
         core = out.get("Core") or []
-        core.sort(lambda a, b: CORE.findIndex(lambda n: (CORE_NAMES[n] or n) == a.name) - CORE.findIndex(lambda n: (CORE_NAMES[n] or n) == b.name))
-        BADGE_STYLES.forEach(lambda s: add("Badges", {"name": s + " badge", "codes": BADGE_RAINBOW.map(lambda c: "{badge text | " + c + " | " + s + "}"), "names": BADGE_RAINBOW}))
+        def compare_a_11(a, b):
+            def find_index_n(n):
+                return (CORE_NAMES[n] or n) == a.name
+            def find_index_n_2(n):
+                return (CORE_NAMES[n] or n) == b.name
+            return CORE.findIndex(find_index_n) - CORE.findIndex(find_index_n_2)
+        core.sort(compare_a_11)
+        def each_s_3(s):
+            def map_c_11(c):
+                return "{badge text | " + c + " | " + s + "}"
+            return add("Badges", {"name": s + " badge", "codes": BADGE_RAINBOW.map(map_c_11), "names": BADGE_RAINBOW})
+        BADGE_STYLES.forEach(each_s_3)
         order = ["Core", "Annotate pens", "Orbs and bubbles", "Gel and glass", "Gel shapes", "Gel finishes", "Jelly", "Aero chips", "Aero marks", "Tickets, tags and keys", "More chips", "Unique styles", "Text effects", "Applets", "Dev and journal", "Style packs", "Badges"]
         cats = []
         SIZE = 60
+        def keep_c(c):
+            return out.has(c)
         def each_c_2(c):
             l = out.get(c)
             if l.length <= SIZE + 10:
                 cats.push({"name": c, "styles": l})
             else:
-                const n = Math.ceil(l.length / SIZE)
+                n = Math.ceil(l.length / SIZE)
                 cfor let i = 0; i < n; i += 1:
                     cats.push({"name": c + " " + (i + 1), "group": c, "styles": l.slice(i * SIZE, (i + 1) * SIZE)})
-        order.filter(lambda c: out.has(c)).forEach(each_c_2)
+        order.filter(keep_c).forEach(each_c_2)
         return cats
     K.catalog = catalog
     K.CORE = CORE
@@ -1671,13 +1973,19 @@ def fn_root_o5if_6(root):
     ico = UI.ico
     Lib = (FB.lib := {})
     # ---------- what Lib knows by heart ----------
-    T = lambda name, keys, text, sample: {"name": name, "keys": keys, "text": text, "sample": sample}
+    def T(name, keys, text, sample):
+        return {"name": name, "keys": keys, "text": text, "sample": sample}
     TOPICS = [T("Headings", "heading headings title h1 h2 h3 header mega big subtext small dim", "Start a line with `#` marks. One `#` is the biggest heading, six `######` the smallest.\n\n```\n# Heading 1\n## Heading 2\n### Heading 3\n#= Mega header\n-# A small dim line\n```\n\nIn Flowbin headings are always plain: they keep their size and weight but have no color or decoration. `#=` makes a mega header and `-#` a small dim line.", "## Heading 2\n"), T("Bold and italic", "bold italic emphasis strong slant", "Wrap words in `**double stars**` for **bold** and `*single stars*` for *italic*. Press Ctrl B or Ctrl I in the editor to wrap the selection.", "**bold** and *italic*"), T("Underline, strike and wavy", "underline strike strikethrough through wavy squiggle line under", "Three line styles that are Keydown only:\n\n- `__underlined__` gives __underlined__\n- `-_struck through_-` gives -_struck through_-\n- `~_wavy_~` gives ~_wavy_~", "__underlined__ -_struck_- ~_wavy_~"), T("Highlights and pens", "highlight highlighter pen marker annotate ink select box bracket brackets underline strike pens", "The Gel pens mark words in 13 colors. Put the color letter between `#` marks:\n\n- `#Y#highlight##` is a gel highlight\n- `#R#underline#_` underlines, `#R#strike#~` strikes through\n- `#B#box#=` draws a box, `#G#text#]` adds corner brackets, `#P#select#-` selects\n- `#R(ink)` writes in colored ink\n\nColors: R red, O orange, Y yellow, G green, C cyan, B blue, P purple, K pink and more.", "#Y#highlight## #R#box#= #B(ink)"), T("Chips", "chip chips pill label tag colorful gel aero jelly families", "Chips are small colored labels around your words, and Keydown has hundreds of families: Bubble `#C#text#`, Aero `++C+text++`, Gel orb `=Y=text=Y=`, Jelly `#/C/text/` and many more. Each family comes in about 16 colors. The color is a letter like `R` red, `O` orange, `Y` yellow, `G` green, `C` cyan, `B` blue, `P` purple.\n\nPress the **Chips** button in the editor to browse every style, hover a circle for its name and click it to see the same style in other colors.", "#C#bubble# ++O+aero++ #/G/jelly/"), T("Lists and bullets", "list lists bullet bullets numbered checklist todo task indent", "Lists start with a mark:\n\n```\n- a bullet\n+ another style\n. and another\n1. a numbered step\n- [ ] a checklist item\n- [x] a finished one\n|one indent step\n```\n\nThe bullet marks `- + . ~ =` each have their own look.", "- one\n- two\n- [ ] tick me"), T("Quotes and callouts", "quote quotes blockquote callout note tip warning alert box aside", "Start a line with `>` for a quote. Other marks give styled quotes: `!>` warning, `?>` question, `>>` aside, `%>` success, and more (the Quote menu in the editor lists all 15).\n\nFor bigger boxes use blocks:\n\n```\n::note Heads up\nSome text.\n::end\n```\n\n`::tip` and `::warning` work the same way.", "> A quote\n!> A warning"), T("Code", "code fence monospace snippet terminal inline", "Use backticks for `inline code`. For a block, fence it with three backticks and add a language and optionally a style and a title: ` ```js{terminal|app.js} `. Fenced blocks keep every character exactly as you typed it.", "`inline code`"), T("Tables", "table tables rows columns grid csv", "Write rows between pipes and add a separator row under the header:\n\n```\n| Name | Role |\n|---|---|\n| Ann | Lead |\n```\n\nIn a Flowbin database you can also publish rows as a form or JSON.", "| A | B |\n|---|---|\n| 1 | 2 |"), T("Math", "math latex equation formula $ formulae", "Put LaTeX between dollar signs: `$x^2 + y^2 = z^2$` for inline math and `$$ ... $$` for a display equation.", "$x^2 + y^2 = z^2$"), T("Links and page links", "link links url page wiki backlink reference", "Link to a page in your workspace with double brackets: `[[Page title]]`. Link to the web with `[words](https://example.com)`. Flowbin keeps a Backlinks list for every page.", "[[Welcome to Flowbin]]"), T("Blocks", "block blocks columns accordion agenda toc contents date divider page break pagebreak foldout", "Blocks start with `::`. Some one-liners: `::toc 3 Contents`, `::date`, `::pagebreak`, `::divider{gel|Section}`. Some wrap text until `::end`: `::columns 2` (split with `|||`), `::accordion` (with `@item Question`), `::agenda`, `::note`, `::tip`, `::warning`. The Blocks menu in the editor inserts them for you.", "::date"), T("Newest chips and highlights", "new newest newer latest recent bingo game milk milky pool floor lens edge sea glass cling prism jelly lacquer papercut percent family", "The newest chips are written `%family.color(text)`: a percent sign, the family, a dot, a color letter and your words in brackets.\n\n- `%bingo.C(text)` Gel Bingo: %bingo.C(Aa)\n- `%game.G(text)` Gel Game: %game.G(Aa)\n- `%milk.R(text)` Milky Gel: %milk.R(Aa)\n- `%floor.B(text)` Liquid Pool: %floor.B(Aa)\n- `%edge.O(text)` Glass Lens: %edge.O(Aa)\n- `%sea.C(text)` Sea-Glass: %sea.C(Aa)\n- `%cling.P(text)` Gel Cling: %cling.P(Aa)\n- `%prism.1(text)` Prism Capsule: %prism.1(Aa)\n- `%jelly.R(text)` Jelly Bubble: %jelly.R(Aa)\n\nThere are also two new highlights: `#C.lacquer(text)` gives #C.lacquer(Lacquer) and `#Y.papercut(text)` gives #Y.papercut(Papercut).", "%bingo.C(Bingo) %game.G(Game) %milk.R(Milk) %sea.C(Sea) #Y.papercut(Papercut)"), T("Badges", "badge badges status label icon", "A badge is a little pill with an optional icon: `{badge Words | color | style | icon}`. There are 12 colors (blue, sky, teal, green, lime, yellow, orange, red, pink, purple, indigo, gray) and 11 styles (soft, solid, outline, dashed, pill, square, tag, glow, gradient, glass, dot).", "{badge Ready | green | soft}"), T("Spoilers", "spoiler hidden secret reveal", "Hide words until they are clicked with `*sp(secret words)`.", "*sp(the butler did it)"), T("Small text tags", "tag tags sub sup subscript superscript kbd keyboard mono monospace spaced upper lower drop cap boxed mark", "Wrap words in a tag and its closing twin: `{sub}2{/sub}` subscript, `{sup}2{/sup}` superscript, `{kbd}Ctrl{/kbd}` key, `{mono}`, `{mark}`, `{boxed}`, `{spaced}`, `{upper}`, `{lower}` and `{drop}` for a drop cap.", "H{sub}2{/sub}O"), T("Footnotes", "footnote footnotes citation cite abbreviation abbr", "Mark a note with `[^1]` and define it anywhere with `[^1]: the text`. Abbreviations: `*[HTML]: HyperText Markup Language`.", ""), T(".kd files", "kd file files header directive settings plainheaders orientation size page", "A `.kd` file is plain Keydown text. Settings go in `{{key=value}}` lines at the very top, for example `{{size=A4}}`, `{{orientation=landscape}}` and `{{plainheaders=true}}`. Flowbin always draws plain headers.", ""), T("Unique styles", "unique families family numbered styles neon lava", "There are over 4,000 unique styles written as `@family-N@text@`, for example `@neontube-1@glow@`. The Chips picker has a Unique styles page with the families.", "@neontube-1@neon@"), T("Page shortcuts in Flowbin", "shortcut shortcuts keys editor edit slash menu ctrl", "Press Ctrl E to edit a page, `/` for the block menu while writing, Ctrl B and Ctrl I for bold and italic, and Ctrl K for search. The toolbar has menus for text styles, headings, quotes, lists, chips and blocks.", ""), T("Who is Lib", "lib who you bear mascot nerd name yourself", "I am Lib, a bear who reads Keydown for fun. Froggy and Bun are my friends. I know every chip, tag and block by heart, and everything I say is written in Keydown too.", "")]
     # ---------- training: build the index ----------
-    STOP = new Set("a an the is are was be to of in on for and or what whats how do does did i you me my can could would should make use using show tell about with it its this that please give want need like style styles chip chips syntax code".split(" "))
-    words = lambda s: String(s or "").toLowerCase().replace(regex(r"[^a-z0-9 ]+", "g"), " ").split(regex(r"\s+", "")).filter(Boolean)
-    keyWords = lambda s: words(s).filter(lambda w: not STOP.has(w))
-    esc = lambda s: String(s).replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
+    STOP = Set("a an the is are was be to of in on for and or what whats how do does did i you me my can could would should make use using show tell about with it its this that please give want need like style styles chip chips syntax code".split(" "))
+    def words(s):
+        return String(s or "").toLowerCase().replace(regex(r"[^a-z0-9 ]+", "g"), " ").split(regex(r"\s+", "")).filter(Boolean)
+    def keyWords(s):
+        def keep_w_10(w):
+            return not STOP.has(w)
+        return words(s).filter(keep_w_10)
+    def esc(s):
+        return String(s).replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&")
     index = None
     training = None
     CATINFO = {"Core": "the everyday favorites", "Annotate pens": "pens that mark words like a highlighter", "Orbs and bubbles": "round glossy chips", "Gel and glass": "glossy gel chips", "Gel shapes": "gel chips in different shapes", "Gel finishes": "gel chips with special finishes", "Jelly": "wobbly, glossy jelly chips", "Aero chips": "glassy Frutiger Aero chips", "Aero marks": "Aero chips with a little mark on them", "Tickets, tags and keys": "tickets, tags and keycaps", "More chips": "more chip families", "Unique styles": "numbered unique styles", "Text effects": "tags that change how words look", "Applets": "clickable mini apps", "Dev and journal": "developer and journal tags", "Style packs": "big packs of styles", "Badges": "pills with icons"}
@@ -1696,7 +2004,7 @@ def fn_root_o5if_6(root):
         def part(s, first):
             out = ""
             used = first
-            rx = new RegExp(esc(tok), "g")
+            rx = RegExp(esc(tok), "g")
             last = 0
             let m
             while (m := rx.exec(s)):
@@ -1707,10 +2015,10 @@ def fn_root_o5if_6(root):
         a = part(pre, False)
         b = part(suf, a.used)
         shape = pre.split(tok).join("C") + "text" + suf.split(tok).join("C")
-        return {"re": new RegExp("^" + a.re + "(.+?)" + b.re + "$"), "pre": pre, "suf": suf, "shape": shape, "tok": tok, "fixed": pre.split(tok).join("").length + suf.split(tok).join("").length}
+        return {"re": RegExp("^" + a.re + "(.+?)" + b.re + "$"), "pre": pre, "suf": suf, "shape": shape, "tok": tok, "fixed": pre.split(tok).join("").length + suf.split(tok).join("").length}
     # tags like ~G~text~G~: a name between tildes, your words, and the same name again (the closer is optional for some)
     def tagPattern(n):
-        return {"re": new RegExp("^~" + esc(n) + "~(.+?)(?:~" + esc(n) + "~)?$"), "pre": "~" + n + "~", "suf": "", "shape": "~" + n + "~text~" + n + "~", "tok": "", "fixed": n.length * 2 + 2 + 99}
+        return {"re": RegExp("^~" + esc(n) + "~(.+?)(?:~" + esc(n) + "~)?$"), "pre": "~" + n + "~", "suf": "", "shape": "~" + n + "~text~" + n + "~", "tok": "", "fixed": n.length * 2 + 2 + 99}
     def tagForm(e):
         if e._form:
             return e._form
@@ -1724,59 +2032,70 @@ def fn_root_o5if_6(root):
             return d.innerHTML.includes("~")
         e._form = ["~" + n + "~text~" + n + "~"] if not bad("~" + n + "~hello~" + n + "~") else (["~" + n + "~text"] if not bad("~" + n + "~hello") else ["~" + n + "~text~" + n + "~"])
         return e._form
-    async def fn_onstep(onStep):
+    async def train_2(onStep):
         if index:
             return index
         if training:
             return training
-        async def fn_5():
+        async def fn_6():
             async def say(t, n):
                 onStep and onStep(t, n)
-                await new Promise(lambda r: setTimeout(r, 70))
+                def fn_r(r):
+                    return setTimeout(r, 70)
+                await Promise(fn_r)
             entries = []
-            cats = new Map()
+            cats = Map()
             await say("Reading the Keydown topics", TOPICS.length)
-            TOPICS.forEach(lambda t: entries.push({"kind": "topic", "name": t.name, "keys": new Set(keyWords(t.name + " " + t.keys)), "topic": t}))
+            def each_t_3(t):
+                return entries.push({"kind": "topic", "name": t.name, "keys": Set(keyWords(t.name + " " + t.keys)), "topic": t})
+            TOPICS.forEach(each_t_3)
             cat = FB.kdUI.catalog() if typeof(FB.kdUI) != "undefined" and FB.kdUI.catalog else []
             n = 0
-            seen = new Set()
+            seen = Set()
             for c in cat:
                 if c.name == "Badges" or c.name == "Core":
                     continue
                 await say("Memorizing " + (c.group or c.name), c.styles.length)
                 for s in c.styles:
-                    const home = c.group or c.name
-                    const key = s.name + "|" + s.codes[0]
+                    home = c.group or c.name
+                    key = s.name + "|" + s.codes[0]
                     if seen.has(key):
                         continue
                     seen.add(key)
-                    const tm = regex(r"^~([A-Z0-9-]+)~text$", "").exec(s.codes[0])
-                    const pat = tagPattern(tm[1]) if tm else patternOf(s.codes[0])
-                    const nice = (FB.kdUI.CORE_NAMES or {})[s.name]
-                    const e = {"kind": "style", "name": "The " + s.name + " tag" if tm else nice or s.name, "cat": home, "codes": s.codes, "pat": pat, "tag": tm[1] if tm else "", "core": not not nice, "keys": new Set(keyWords(s.name + " " + (nice or "") + " " + home + (" core" if nice else "")))}
+                    tm = regex(r"^~([A-Z0-9-]+)~text$", "").exec(s.codes[0])
+                    pat = tagPattern(tm[1]) if tm else patternOf(s.codes[0])
+                    nice = (FB.kdUI.CORE_NAMES or {})[s.name]
+                    const e = {"kind": "style", "name": "The " + s.name + " tag" if tm else nice or s.name, "cat": home, "codes": s.codes, "pat": pat, "tag": tm[1] if tm else "", "core": not not nice, "keys": Set(keyWords(s.name + " " + (nice or "") + " " + home + (" core" if nice else "")))}
                     entries.push(e)
                     n += 1
                     if not cats.has(home):
                         cats.set(home, [])
                     cats.get(home).push(e)
             await say("Learning the badges", 11)
-            ["soft", "solid", "outline", "dashed", "pill", "square", "tag", "glow", "gradient", "glass", "dot"].forEach(lambda s: entries.push({"kind": "style", "name": s + " badge", "cat": "Badges", "codes": ["{badge text | blue | " + s + "}"], "pat": None, "keys": new Set(["badge", "badges", s])}))
+            def each_s_4(s):
+                return entries.push({"kind": "style", "name": s + " badge", "cat": "Badges", "codes": ["{badge text | blue | " + s + "}"], "pat": None, "keys": Set(["badge", "badges", s])})
+            ["soft", "solid", "outline", "dashed", "pill", "square", "tag", "glow", "gradient", "glass", "dot"].forEach(each_s_4)
             # document frequency for weighting
-            df = new Map()
-            entries.forEach(lambda e: e.keys.forEach(lambda k: df.set(k, (df.get(k) or 0) + 1)))
+            df = Map()
+            def each_e(e):
+                def each_k_3(k):
+                    return df.set(k, (df.get(k) or 0) + 1)
+                return e.keys.forEach(each_k_3)
+            entries.forEach(each_e)
             index = {"entries": entries, "cats": cats, "df": df, "styles": n, "topics": TOPICS.length}
             await say("All done", 0)
             return index
-        training = fn_5()
+        training = fn_6()
         return training
-    Lib.train = fn_onstep
+    Lib.train = train_2
     # ---------- finding the answer ----------
     def hash(s):
         x = 0
         cfor let i = 0; i < s.length; i += 1:
             x = x * 31 + s.charCodeAt(i) >>> 0
         return x
-    pick = lambda arr, seed: arr[seed % arr.length]
+    def pick(arr, seed):
+        return arr[seed % arr.length]
     def bySyntax(q):
         m = regex(r"`([^`]+)`", "").exec(q)
         raw = (m[1] if m else q).trim()
@@ -1788,7 +2107,7 @@ def fn_root_o5if_6(root):
         for e in index.entries:
             if e.kind != "style" or not e.pat:
                 continue
-            const mm = e.pat.re.exec(raw)
+            mm = e.pat.re.exec(raw)
             if mm:
                 const sc = e.pat.fixed
                 if not best or sc > best.sc:
@@ -1798,10 +2117,12 @@ def fn_root_o5if_6(root):
                     best = {"e": e, "sc": e.pat.fixed - 2, "color": "", "text": ""}
             else:
                 # just the opening part, for example #C#
-                const op = e.pat.pre.replace(e.pat.tok, "\u0001")
+                op = e.pat.pre.replace(e.pat.tok, "\u0001")
                 if op.length > 1 and raw.length >= 2:
-                    const r2 = new RegExp("^" + op.split("").map(lambda c: "([A-Z]{1,2})" if c == "\u0001" else esc(c)).join("") + "$")
-                    const m2 = r2.exec(raw)
+                    def map_c_12(c):
+                        return "([A-Z]{1,2})" if c == "\u0001" else esc(c)
+                    r2 = RegExp("^" + op.split("").map(map_c_12).join("") + "$")
+                    m2 = r2.exec(raw)
                     if m2:
                         const sc = e.pat.fixed - 2
                         if not best or sc > best.sc:
@@ -1814,8 +2135,8 @@ def fn_root_o5if_6(root):
         for e in index.entries:
             if e.kind != "style" or not e.pat:
                 continue
-            const s = e.pat.shape.replace(regex(r"[A-Za-z]{3,}", "g"), "text")
-            const d = sim(shapeQ, s)
+            s = e.pat.shape.replace(regex(r"[A-Za-z]{3,}", "g"), "text")
+            d = sim(shapeQ, s)
             if not near or d > near.d:
                 near = {"e": e, "d": d}
         return {"e": near.e, "sc": 0, "near": True} if near and near.d > 0.72 else None
@@ -1851,12 +2172,23 @@ def fn_root_o5if_6(root):
             if joined.includes(nm):
                 sc += 3
             return {"e": e, "sc": sc}
-        res = index.entries.map(map_e).filter(lambda x: x.sc > 0).sort(lambda a, b: b.sc - a.sc)
+        def keep_x_7(x):
+            return x.sc > 0
+        def compare_a_12(a, b):
+            return b.sc - a.sc
+        res = index.entries.map(map_e).filter(keep_x_7).sort(compare_a_12)
         return res
     # the first eight colors of the style, in rainbow order (red, orange, gold, yellow, lime, green, turquoise, teal)
-    chipLine = lambda e, n: e.codes.slice(0, n or 8).map(lambda c: c.replace(regex(r"text", ""), "Aa")).join(" ")
-    letters = lambda e: e.codes.map(lambda c: colorToken(c)).filter(Boolean)
-    fmtSyntax = lambda e: e.pat.shape if e.pat else e.codes[0]
+    def chipLine(e, n):
+        def map_c_13(c):
+            return c.replace(regex(r"text", ""), "Aa")
+        return e.codes.slice(0, n or 8).map(map_c_13).join(" ")
+    def letters(e):
+        def map_c_14(c):
+            return colorToken(c)
+        return e.codes.map(map_c_14).filter(Boolean)
+    def fmtSyntax(e):
+        return e.pat.shape if e.pat else e.codes[0]
     # ---------- writing the answer (in Keydown) ----------
     def styleAnswer(hit, q, seed):
         e = hit.e
@@ -1872,9 +2204,11 @@ def fn_root_o5if_6(root):
             md += "\n(Swap `C` for a color letter and `text` for your words.)\n"
         md += "\n**Try it:** " + (codes[0].replace(regex(r"text", ""), "Aa") if e.tag else chipLine(e, 8)) + "\n"
         if cl.length > 1:
-            md += "\n**Colors (" + cl.length + "):** " + cl.map(lambda c: "`" + c + "`").join(" ") + " in rainbow order.\n"
+            def map_c_15(c):
+                return "`" + c + "`"
+            md += "\n**Colors (" + cl.length + "):** " + cl.map(map_c_15).join(" ") + " in rainbow order.\n"
         if hit.text:
-            const raw = codes[0].replace(regex(r"text", ""), hit.text) if e.tag else e.codes[0].split(colorToken(e.codes[0])).join(hit.color or colorToken(e.codes[0])).replace(regex(r"text", ""), hit.text)
+            raw = codes[0].replace(regex(r"text", ""), hit.text) if e.tag else e.codes[0].split(colorToken(e.codes[0])).join(hit.color or colorToken(e.codes[0])).replace(regex(r"text", ""), hit.text)
             md += "\n**Your version:** `" + raw + "`\n\n**Live:** " + raw + "\n"
         fact = "Core styles are the ones I would use first." if e.cat == "Core" else ("Each unique family has dozens of numbered looks." if e.cat == "Unique styles" else "You can find every style in the **Chips** button, hover a circle to read its name.")
         md += "\n-# " + pick(["Fun fact: ", "Nerd note: ", "Pro tip: "], seed + 1) + fact
@@ -1887,10 +2221,14 @@ def fn_root_o5if_6(root):
         return {"md": md, "actions": [{"label": "Insert example", "icon": "plus", "kind": "insert", "text": t.sample}, {"label": "Copy", "icon": "copy", "kind": "copy", "text": t.sample}] if t.sample else []}
     def overview():
         lines = []
-        index.cats.forEach(lambda l, c: lines.push("- **" + c + "** (" + l.length + "): " + (CATINFO[c] or "")))
+        def each_l_5(l, c):
+            return lines.push("- **" + c + "** (" + l.length + "): " + (CATINFO[c] or ""))
+        index.cats.forEach(each_l_5)
         return {"md": "I have studied **" + index.styles + " chip styles** in " + index.cats.size + " shelves and **" + index.topics + " Keydown topics**. Ask me about any of them!\n\n" + lines.join("\n") + "\n\nTry: *what is a Gel Bubble Chip*, `#C#text#`, *how do I make a table* or *surprise me*.", "actions": []}
     def surprise(seed):
-        pool = index.entries.filter(lambda e: e.kind == "style" and e.cat != "Style packs" and e.cat != "Badges")
+        def keep_e(e):
+            return e.kind == "style" and e.cat != "Style packs" and e.cat != "Badges"
+        pool = index.entries.filter(keep_e)
         e = pool[(seed + Date.now()) % pool.length]
         r = styleAnswer({"e": e}, "", seed)
         r.md = "Here is a surprise from the shelf!\n\n" + r.md.replace(regex(r"^[^]*?\n\n", ""), "")
@@ -1902,7 +2240,8 @@ def fn_root_o5if_6(root):
         if not t or t.split(" ").length > 14:
             return None
         aboutLib = regex(r"\b(you|youre|you're|ur|u|lib|bear|bot)\b", "").test(t) or t.split(" ").length <= 3
-        R = lambda list, acts: {"md": pick(list, seed), "actions": acts or []}
+        def R(list, acts):
+            return {"md": pick(list, seed), "actions": acts or []}
         MORE = [{"kind": "ask", "label": "What do you know?", "icon": "help", "text": "What can you do?"}]
         if aboutLib and regex(r"\b(stupid|dumb|idiot|useless|trash|garbage|suck|sucks|terrible|awful|worst|hate you|shut up|annoying|bad bot|ugly|moron|loser|bad|wrong|rubbish|pathetic|lame|boring)\b", "").test(t) and not regex(r"\b(not|isnt|isn't|never)\s+(stupid|bad|useless)\b", "").test(t):
             return R(["Ouch, that ++O}stung a little++! I am a small bear with a big book, and I do not know everything. Tell me what went wrong and I will ++Y##try again++!", "That is fair, I am #C#still learning#! Tell me what you were looking for and I will dig through my shelves again!", "I hear you! Bad day or bad answer, I am here either way. Ask me again, a bit differently, and I will ++Y##do my best++!", "Okay, okay, I will go back to my ++C}books++! What were you trying to find or write?"], MORE)
@@ -1928,9 +2267,9 @@ def fn_root_o5if_6(root):
         if not q:
             return {"md": "Ask me anything about Keydown!", "actions": []}
         if q[0] == "/":
-            const m = regex(r"^\/(\w+)\s*(.*)$", "").exec(q)
-            const cmd = m[1].toLowerCase() if m else ""
-            const arg = m[2].trim() if m else ""
+            m = regex(r"^\/(\w+)\s*(.*)$", "").exec(q)
+            cmd = m[1].toLowerCase() if m else ""
+            arg = m[2].trim() if m else ""
             if cmd == "guide" or cmd == "browse" or cmd == "styles":
                 return {"md": "Here is my guide! Pick a shelf, then tap a style to hear all about it.", "guide": arg or "", "actions": []}
             if cmd == "surprise" or cmd == "random":
@@ -1962,27 +2301,36 @@ def fn_root_o5if_6(root):
         res = search(q)
         top = res[0]
         if top and top.sc >= 2:
-            const main = topicAnswer(top.e.topic, seed) if top.e.kind == "topic" else styleAnswer({"e": top.e}, q, seed)
-            const more = res.slice(1, 6).filter(lambda r: r.sc >= top.sc * 0.62 and r.e != top.e and r.e.kind == "style")
+            main = topicAnswer(top.e.topic, seed) if top.e.kind == "topic" else styleAnswer({"e": top.e}, q, seed)
+            def keep_r_3(r):
+                return r.sc >= top.sc * 0.62 and r.e != top.e and r.e.kind == "style"
+            more = res.slice(1, 6).filter(keep_r_3)
             if more.length:
-                main.md += "\n\n**You might also like:**\n" + more.slice(0, 4).map(lambda r: "- " + r.e.codes[0].replace(regex(r"text", ""), "Aa") + " " + r.e.name + " `" + fmtSyntax(r.e) + "`").join("\n")
+                def map_r_3(r):
+                    return "- " + r.e.codes[0].replace(regex(r"text", ""), "Aa") + " " + r.e.name + " `" + fmtSyntax(r.e) + "`"
+                main.md += "\n\n**You might also like:**\n" + more.slice(0, 4).map(map_r_3).join("\n")
             return main
         if syn and syn.near:
-            const r = styleAnswer({"e": syn.e}, q, seed)
+            r = styleAnswer({"e": syn.e}, q, seed)
             r.md = "I do not know that exact syntax, but this is the closest one I have studied:\n\n" + r.md
             return r
-        close = res.slice(0, 4).map(lambda r: "- " + r.e.name).join("\n")
+        def map_r_4(r):
+            return "- " + r.e.name
+        close = res.slice(0, 4).map(map_r_4).join("\n")
         return {"md": pick(["Hmm, my shelves are quiet on that one!", "I could not find that in ++C}Keydown++!", "That one ++Y##stumped this bear++!"], seed) + " Try the name of a chip (like *Aero chip*), a syntax (like `++R+text++`) or a topic (like *tables*)." + ("\n\nMaybe:\n" + close if close else ""), "actions": [{"label": "What do you know?", "icon": "lightbulb", "kind": "ask", "text": "what can you do"}]}
     Lib.reply = reply
     Lib.SUGGEST = ["What can you do?", "Create a glossy red pill style", "Write a debounce function", "Write a project plan for a school garden", "What is a Gel Bubble Chip?", "Tell me a joke", "/guide", "Can I train my own AI?"]
     # ---------- writing documents ----------
     # A small trained model (libwrite-model.json, ~240 KB) picks the kind of document, plans it and fills it with what you said, using Keydown carefully.
     # It never invents facts: whatever it cannot know is a yellow placeholder chip. See flowbin/libwrite.js and scripts/train_lib_writer.mjs.
-    MODEL_URL = lambda: root.__LIBBASE + "libwrite-model.json" if root.__LIBBASE else "libwrite-model.json?v=20261214b"
+    def MODEL_URL():
+        return root.__LIBBASE + "libwrite-model.json" if root.__LIBBASE else "libwrite-model.json?v=20261214b"
     PRE_WRITE = regex(r"^\s*(\/write\b|(?:please |kindly |can you |could you |would you |help me |i need |i want |i would like |i'd like |let's |lets )?(?:write|draft|create|make|prepare|compose|generate|put together|build|produce|give me|plan|outline|summari[sz]e|compare)\b|(?:a|an|my|the)\s+(?:readme|changelog|cover letter|press release|faq)\b)", "i")
     AGAIN = regex(r"^\s*(?:make it |try |do it |write it |give me )?(shorter|longer|more formal|formal|friendlier|more casual|casual|another|again|a different|different|redo|rewrite)\b", "i")
     lastWrite = None
-    Lib.ensureWriter = lambda: root.LibWrite.load(MODEL_URL()) if root.LibWrite else Promise.reject(new Error("The writer is not here."))
+    def ensure_writer():
+        return root.LibWrite.load(MODEL_URL()) if root.LibWrite else Promise.reject(Error("The writer is not here."))
+    Lib.ensureWriter = ensure_writer
     # ---------- small helpers: arithmetic, unit conversion, dates ----------
     def smart(q):
         LW = root.LibWrite
@@ -1997,7 +2345,9 @@ def fn_root_o5if_6(root):
             return {"md": "Converting! " + v.line.replace(regex(r" is (.+)$", ""), " is ++Y##$1++") + "!", "actions": [{"kind": "copy", "label": "Copy answer", "icon": "copy", "text": v.text}]}
         d = LW.dateQ(q)
         if d:
-            return {"md": "#C#" + d.name.replace(regex(r"^.", ""), lambda x: x.toUpperCase()) + "#: ++Y##" + d.text + "++!" if d.name else "It is ++Y##" + d.text + "++!", "actions": []}
+            def replace_x(x):
+                return x.toUpperCase()
+            return {"md": "#C#" + d.name.replace(regex(r"^.", ""), replace_x) + "#: ++Y##" + d.text + "++!" if d.name else "It is ++Y##" + d.text + "++!", "actions": []}
         return None
     # ---------- summaries of your document (only your own sentences are used) ----------
     lastSelText = ""
@@ -2013,16 +2363,18 @@ def fn_root_o5if_6(root):
             lastSelText = t
     document.addEventListener("selectionchange", on_selectionchange)
     SUM_RE = regex(r"^\s*(\/summari[sz]e\b|(?:please |can you |could you |kindly )?(?:summari[sz]e|sum up|give me (?:a |the )?(?:summary|tl;?dr)|tl;?dr|shorten)\b|what(?:'s| is) (?:this|the|my) (?:document|page|doc|note|text|file) about)", "i")
-    Lib.wantsSummary = lambda q: SUM_RE.test(q)
+    def wants_summary(q):
+        return SUM_RE.test(q)
+    Lib.wantsSummary = wants_summary
     def currentDocText(inline):
         if inline and inline.length >= 160:
             return {"text": inline, "from": "what you pasted"}
         if lastSelText and lastSelText.length >= 60:
             return {"text": lastSelText, "from": "your selected text"}
         try:
-            const m = regex(r"^#\/p\/([\w-]+)", "").exec(location.hash or "")
+            m = regex(r"^#\/p\/([\w-]+)", "").exec(location.hash or "")
             if m and FB.get:
-                const p = FB.get(m[1])
+                p = FB.get(m[1])
                 if p and p.body:
                     return {"text": p.body, "from": "the page \"" + (p.title or "Untitled") + "\""}
         except Exception as e:
@@ -2037,7 +2389,7 @@ def fn_root_o5if_6(root):
             # no doc
             pass
         try:
-            const c = document.getElementById("wysiwyg-canvas")
+            c = document.getElementById("wysiwyg-canvas")
             if c and root.kdDoc and root.kdDoc.sourceOf:
                 const t = root.kdDoc.sourceOf(c)
                 if t and t.trim().length > 20:
@@ -2050,7 +2402,7 @@ def fn_root_o5if_6(root):
             return {"text": ta.value, "from": "the text you are writing"}
         return None
     lastSum = None
-    def fn_text_3(text, opts):
+    def summary_flow(text, opts):
         LW = root.LibWrite
         if not LW or not LW.summarize:
             return None
@@ -2069,21 +2421,32 @@ def fn_root_o5if_6(root):
         st = r.stats
         lines = ["Here is a " + "#C#" + opts.length + "# summary of " + src.from + (" (++C}" + r.title.replace(regex(r"[+#]", "g"), "") + "++)" if r.title and src.from.indexOf(r.title) < 0 else "") + "! I only used ++Y##your own sentences++, so nothing in it is made up.", ""]
         lines.push("**In short:** " + r.sentences[0], "")
-        r.sentences.slice(1).forEach(lambda x: lines.push("- " + x))
+        def each_x_9(x):
+            return lines.push("- " + x)
+        r.sentences.slice(1).forEach(each_x_9)
         if r.terms.length:
-            lines.push("", "**Key terms:** " + r.terms.map(lambda t: "++C}" + t + "++").join(" "))
+            def map_t_2(t):
+                return "++C}" + t + "++"
+            lines.push("", "**Key terms:** " + r.terms.map(map_t_2).join(" "))
         if r.heads.length > 1:
             lines.push("", "**Sections:** " + r.heads.slice(1, 9).join(", "))
         lines.push("", "-# " + st.words + " words, about " + st.minutes + " min to read, " + st.sections + " section" + ("" if st.sections == 1 else "s") + (", " + st.tasks + " open task" + ("" if st.tasks == 1 else "s") if st.tasks else "") + (", " + st.placeholders + " yellow chip" + ("" if st.placeholders == 1 else "s") + " still to fill in" if st.placeholders else ""))
-        plain = "## Summary\n\n" + r.sentences.map(lambda x: "- " + x).join("\n") + ("\n\nKey terms: " + r.terms.join(", ") if r.terms.length else "") + "\n"
+        def map_x_13(x):
+            return "- " + x
+        plain = "## Summary\n\n" + r.sentences.map(map_x_13).join("\n") + ("\n\nKey terms: " + r.terms.join(", ") if r.terms.length else "") + "\n"
         return {"md": lines.join("\n"), "actions": [{"kind": "insert", "label": "Insert", "icon": "plus", "text": plain}, {"kind": "copy", "label": "Copy", "icon": "copy", "text": plain}, {"kind": "sum", "label": "Shorter", "icon": "minus", "len": "short"}, {"kind": "sum", "label": "Longer", "icon": "plus", "len": "long"}]}
-    Lib.summaryFlow = fn_text_3
+    Lib.summaryFlow = summary_flow
     # ---------- general facts: only from his small checked shelf, otherwise he says he does not know ----------
-    FACTS_URL = lambda: root.__LIBBASE + "libfacts.json" if root.__LIBBASE else "libfacts.json?v=20261214b"
-    Lib.ensureFacts = lambda: root.LibWrite.loadFacts(FACTS_URL()) if root.LibWrite else Promise.reject(new Error("no writer"))
-    Lib.isSocial = lambda q: not not social(q, 0)
+    def FACTS_URL():
+        return root.__LIBBASE + "libfacts.json" if root.__LIBBASE else "libfacts.json?v=20261214b"
+    def ensure_facts():
+        return root.LibWrite.loadFacts(FACTS_URL()) if root.LibWrite else Promise.reject(Error("no writer"))
+    Lib.ensureFacts = ensure_facts
+    def is_social(q):
+        return not not social(q, 0)
+    Lib.isSocial = is_social
     lastFact = None
-    def fn_text_4(text):
+    def doc_flow(text):
         LW = root.LibWrite
         if not LW or not LW.askDoc:
             return None
@@ -2094,16 +2457,18 @@ def fn_root_o5if_6(root):
         if not r or not r.length:
             return None
         seed = hash(text.toLowerCase())
-        return {"md": pick(["Here is what I found in ", "From ", "Looking through "], seed) + "#C#" + src.from + "#" + (", the closest sentences:" if r.length > 1 else ", the closest sentence:") + "\n\n" + r.map(lambda x: "> " + x).join("\n\n") + "\n\nI only quote your own words, so nothing is made up!", "actions": [{"kind": "ask", "label": "Summarize it", "icon": "sparkle", "text": "summarize this"}]}
-    Lib.docFlow = fn_text_4
-    def fn_text_5(text):
+        def map_x_14(x):
+            return "> " + x
+        return {"md": pick(["Here is what I found in ", "From ", "Looking through "], seed) + "#C#" + src.from + "#" + (", the closest sentences:" if r.length > 1 else ", the closest sentence:") + "\n\n" + r.map(map_x_14).join("\n\n") + "\n\nI only quote your own words, so nothing is made up!", "actions": [{"kind": "ask", "label": "Summarize it", "icon": "sparkle", "text": "summarize this"}]}
+    Lib.docFlow = doc_flow
+    def fact_flow(text):
         LW = root.LibWrite
         if not LW or not LW.factsReady():
             return None
         seed = hash(text.toLowerCase())
         more = regex(r"^\s*(tell me more|more( please)?|what else|anything else|another one|go on|and\??|another)\s*[?!.]*$", "i").test(text)
         if more and lastFact:
-            const n = LW.factNear(lastFact.q, lastFact.shown)[0]
+            n = LW.factNear(lastFact.q, lastFact.shown)[0]
             if n:
                 lastFact.shown.push(n.i)
                 return {"md": pick(["Here is something close to that! %bingo.C(Fact) ", "There is more! %bingo.C(Fact) ", "Related, from my shelf: %bingo.C(Fact) "], seed) + n.a, "actions": [{"kind": "ask", "label": "Tell me more", "icon": "sparkle", "text": "tell me more"}]}
@@ -2111,23 +2476,30 @@ def fn_root_o5if_6(root):
         if LW.kdish(text):
             return None
         if regex(r"^\s*(tell me|give me|got|do you have|share)\s+(a |an |some |another )?(fun |random |cool |interesting )?(bear |animal |science |space )?(fact|facts|trivia)\b|^\s*(another|one more) fact\b|^\s*fun fact", "i").test(text):
-            const bear = regex(r"bear", "i").test(text)
-            const a = LW.randomFact(seed % 20 if bear else seed + Date.now() % 1000)
+            bear = regex(r"bear", "i").test(text)
+            a = LW.randomFact(seed % 20 if bear else seed + Date.now() % 1000)
             return {"md": "Here is a #C#fun fact#! " + a, "actions": [{"kind": "ask", "label": "Another fact", "icon": "sparkle", "text": "Tell me a fun fact"}, {"kind": "ask", "label": "A bear fact", "icon": "sparkle", "text": "Tell me a bear fact"}]}
         f = LW.fact(text)
         if f:
             lastFact = {"q": text, "shown": [f.i]}
             return {"md": pick(["Good question! %bingo.C(Fact) ", "Ooh, I know this one! %bingo.C(Fact) ", "Let me check my shelf... %bingo.C(Fact) "], seed) + f.a, "actions": [{"kind": "ask", "label": "Tell me more", "icon": "sparkle", "text": "tell me more"}]}
         if LW.generalQuestion(text):
-            const near = LW.factNear(LW.fixTypos(text)).filter(lambda x: x.score >= 0.34).slice(0, 2)
+            def keep_x_8(x):
+                return x.score >= 0.34
+            near = LW.factNear(LW.fixTypos(text)).filter(keep_x_8).slice(0, 2)
             if near.length:
-                return {"md": "I am not sure I understood that one! " + "Did you mean one of these?", "actions": near.map(lambda x: {"kind": "ask", "label": LW.factQuestion(x.i) if LW.factQuestion else "This one", "icon": "help", "text": LW.factQuestion(x.i) if LW.factQuestion else text})}
+                def map_x_15(x):
+                    return {"kind": "ask", "label": LW.factQuestion(x.i) if LW.factQuestion else "This one", "icon": "help", "text": LW.factQuestion(x.i) if LW.factQuestion else text}
+                return {"md": "I am not sure I understood that one! " + "Did you mean one of these?", "actions": near.map(map_x_15)}
             return {"md": pick(["Hmm, that one is not on my shelves!", "I do not know that one, and I would rather say so than guess!"], seed) + " I mostly know ++C}Keydown++, the Radii Office apps and ++Y##writing documents++, plus a shelf of facts about bears, animals, space, the body, science, history and computers. I can also ++Y##calculate++, ++Y##convert units++ and ++Y##summarize your document++. For anything else, a search engine will do better than a small bear!", "actions": [{"kind": "ask", "label": "What do you know?", "icon": "help", "text": "What can you do?"}, {"kind": "ask", "label": "A bear fact", "icon": "sparkle", "text": "Tell me a bear fact"}]}
         return None
-    Lib.factFlow = fn_text_5
+    Lib.factFlow = fact_flow
     # ---------- skills: the style maker, the code helper and the chatty side (see libskills.js) ----------
-    esc2 = lambda t: String(t).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
-    def fn_text_6(text, kind):
+    def esc2(t):
+        def replace_c_3(c):
+            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
+        return String(t).replace(regex(r'[&<>"]', "g"), replace_c_3)
+    def skill_flow(text, kind):
         SK = root.LibSkills
         if not SK:
             return None
@@ -2135,10 +2507,12 @@ def fn_root_o5if_6(root):
         if kind == "style":
             const r = SK.style(text)
             if r.ask:
-                return {"md": "I would love to design a style with you! Describe it in your own words, with a ++C}color++, a ++C}finish++ (glossy, flat, glass, neon, outline, striped, dotted, rainbow, gradient, paper, 3D, sunken) and a ++C}shape++ (pill, square, leaf, blob). For example:", "actions": ["Create a glossy red pill style", "Make a neon cyan chip called night owl", "Design a striped orange badge", "Create a frosted glass lavender label", "Make a paper sticker style in yellow"].map(lambda t: {"kind": "ask", "label": t.replace(regex(r"^(Create|Make|Design) an? ", ""), ""), "icon": "sparkle", "text": t})}
+                def map_t_3(t):
+                    return {"kind": "ask", "label": t.replace(regex(r"^(Create|Make|Design) an? ", ""), ""), "icon": "sparkle", "text": t}
+                return {"md": "I would love to design a style with you! Describe it in your own words, with a ++C}color++, a ++C}finish++ (glossy, flat, glass, neon, outline, striped, dotted, rainbow, gradient, paper, 3D, sunken) and a ++C}shape++ (pill, square, leaf, blob). For example:", "actions": ["Create a glossy red pill style", "Make a neon cyan chip called night owl", "Design a striped orange badge", "Create a frosted glass lavender label", "Make a paper sticker style in yellow"].map(map_t_3)}
             const md = pick(["Ooh, fun! Here is your new style: ", "Done! Meet your new style: ", "I designed it for you! "], seed) + "++C}" + r.name.replace(regex(r"-", "g"), " ") + "++\n\n" + "This is a real Keydown `@style` definition. Put the line below **once** on a page, then wrap your words in `{!" + r.name + "}` and `{/" + r.name + "}` anywhere on that page:\n\n```\n" + r.def + "\n```\n\n**Use it:** `" + r.use + "`\n\n-# Tweak it by saying \"bigger\", \"rounder\", \"darker\", \"more glow\", \"another color\" or \"flatter\"!"
-            const full = r.def + "\n\n" + r.use.replace("Your words", "Your words here") + "\n"
-            def fn_6():
+            full = r.def + "\n\n" + r.use.replace("Your words", "Your words here") + "\n"
+            def node_2():
                 wrap = h("div", {"class": "libstyleprev"})
                 def each_6([bg, fg]):
                     box = h("div", {"style": "flex:1;padding:14px 10px;border-radius:10px;text-align:center;background:" + bg + ";color:" + fg})
@@ -2147,30 +2521,40 @@ def fn_root_o5if_6(root):
                 [["#f4f7f9", "#1c2733"], ["#0f1a1f", "#e6f1f4"]].forEach(each_6)
                 wrap.style.cssText = "display:flex;gap:8px;margin:8px 0"
                 return wrap
-            return {"md": md, "node": fn_6, "actions": [{"kind": "insert", "label": "Insert", "icon": "plus", "text": full}, {"kind": "copy", "label": "Copy definition", "icon": "copy", "text": r.def}, {"kind": "copy", "label": "Copy as CSS", "icon": "copy", "text": r.css}].concat(["Make it bigger", "Make it rounder", "More glow", "Flatter", "Another color"].map(lambda t: {"kind": "ask", "label": t, "icon": "sparkle", "text": t}))}
+            def map_t_4(t):
+                return {"kind": "ask", "label": t, "icon": "sparkle", "text": t}
+            return {"md": md, "node": node_2, "actions": [{"kind": "insert", "label": "Insert", "icon": "plus", "text": full}, {"kind": "copy", "label": "Copy definition", "icon": "copy", "text": r.def}, {"kind": "copy", "label": "Copy as CSS", "icon": "copy", "text": r.css}].concat(["Make it bigger", "Make it rounder", "More glow", "Flatter", "Another color"].map(map_t_4))}
         if kind == "code":
             const r = SK.code(text)
             if not r:
-                const ts = SK.codeTitles().sort(lambda: Math.random() - 0.5).slice(0, 8)
-                return {"md": "I write code from a shelf of **" + SK.codeCount() + " patterns** that I know well (JavaScript, Python, HTML and CSS), and that one is not on it yet! I would rather say so than write something broken. Here are a few I can do:", "actions": ts.map(lambda t: {"kind": "ask", "label": t, "icon": "file", "text": "Write " + t.toLowerCase()})}
-            const fl = {"js": "javascript", "py": "python", "html": "html"}[r.lang]
-            const nice = {"js": "JavaScript", "py": "Python", "html": "HTML"}[r.lang]
+                def compare_2():
+                    return Math.random() - 0.5
+                ts = SK.codeTitles().sort(compare_2).slice(0, 8)
+                def map_t_5(t):
+                    return {"kind": "ask", "label": t, "icon": "file", "text": "Write " + t.toLowerCase()}
+                return {"md": "I write code from a shelf of **" + SK.codeCount() + " patterns** that I know well (JavaScript, Python, HTML and CSS), and that one is not on it yet! I would rather say so than write something broken. Here are a few I can do:", "actions": ts.map(map_t_5)}
+            fl = {"js": "javascript", "py": "python", "html": "html"}[r.lang]
+            nice = {"js": "JavaScript", "py": "Python", "html": "HTML"}[r.lang]
             let md = pick(["Here you go! ", "Easy one! ", "Coming right up! "], seed) + "**" + r.title + "** in " + nice + ". " + r.note + ("\n\n-# I only write JavaScript, Python and HTML, so here is the " + nice + " version of the same idea!" if r.other else "") + "\n\n```" + fl + "\n" + r.src + "\n```"
-            const acts = [{"kind": "copy", "label": "Copy code", "icon": "copy", "text": r.src}, {"kind": "insert", "label": "Insert", "icon": "plus", "text": "```" + fl + "\n" + r.src + "\n```\n"}].concat(r.langs.map(lambda l2: {"kind": "ask", "label": "In " + {"js": "JavaScript", "py": "Python", "html": "HTML"}[l2], "icon": "file", "text": "now in " + {"js": "javascript", "py": "python", "html": "html"}[l2]}))
-            const out = {"md": md, "actions": acts}
+            def map_l2(l2):
+                return {"kind": "ask", "label": "In " + {"js": "JavaScript", "py": "Python", "html": "HTML"}[l2], "icon": "file", "text": "now in " + {"js": "javascript", "py": "python", "html": "html"}[l2]}
+            acts = [{"kind": "copy", "label": "Copy code", "icon": "copy", "text": r.src}, {"kind": "insert", "label": "Insert", "icon": "plus", "text": "```" + fl + "\n" + r.src + "\n```\n"}].concat(r.langs.map(map_l2))
+            out = {"md": md, "actions": acts}
             if r.lang == "html":
-                def fn_7():
+                def node_3():
                     f = h("iframe", {"sandbox": "allow-scripts", "style": "width:100%;height:170px;border:1px solid var(--line,#25343b);border-radius:10px;background:#fff;margin:6px 0"})
                     f.srcdoc = "<!doctype html><meta charset=\"utf-8\"><body style=\"margin:12px\">" + r.src + "</body>"
                     return f
-                out.node = fn_7
+                out.node = node_3
             return out
         if kind == "chat":
             const r = SK.chat(text)
             return r or None
         return None
-    Lib.skillFlow = fn_text_6
-    Lib.wantsWrite = lambda q: PRE_WRITE.test(q) or lastWrite and AGAIN.test(q)
+    Lib.skillFlow = skill_flow
+    def wants_write(q):
+        return PRE_WRITE.test(q) or lastWrite and AGAIN.test(q)
+    Lib.wantsWrite = wants_write
     def writeDoc(request, opts):
         LW = root.LibWrite
         opts = Object.assign({}, opts or {})
@@ -2192,16 +2576,24 @@ def fn_root_o5if_6(root):
     def typePicker(topic, msg, guesses):
         list = root.LibWrite.types()
         g = guesses or []
-        sorted = g.map(lambda id: list.find(lambda t: t.id == id)).filter(Boolean).concat(list.filter(lambda t: g.indexOf(t.id) < 0))
-        return {"md": msg, "actions": sorted.slice(0, 12).map(lambda t: {"kind": "write", "label": t.name, "icon": "file", "request": "write " + ("about " + topic if topic else "a document"), "opts": {"type": t.id}})}
-    def fn_text_7(text, extra):
+        def map_id_2(id):
+            def find_t_3(t):
+                return t.id == id
+            return list.find(find_t_3)
+        def keep_t_4(t):
+            return g.indexOf(t.id) < 0
+        sorted = g.map(map_id_2).filter(Boolean).concat(list.filter(keep_t_4))
+        def map_t_6(t):
+            return {"kind": "write", "label": t.name, "icon": "file", "request": "write " + ("about " + topic if topic else "a document"), "opts": {"type": t.id}}
+        return {"md": msg, "actions": sorted.slice(0, 12).map(map_t_6)}
+    def write_flow(text, extra):
         LW = root.LibWrite
         if not LW or not LW.ready():
             return None
         m = AGAIN.exec(text)
         if lastWrite and m and not (LW.looksLikeWrite(text) and not regex(r"^\s*(another|again|redo|rewrite|different|a different)\b", "i").test(text)):
-            const w = m[1].toLowerCase()
-            const o = Object.assign({}, lastWrite.opts, {"seed": (lastWrite.opts.seed or 0) + 1})
+            w = m[1].toLowerCase()
+            o = Object.assign({}, lastWrite.opts, {"seed": (lastWrite.opts.seed or 0) + 1})
             if w == "shorter":
                 o.length = "short"
             elif w == "longer":
@@ -2214,16 +2606,18 @@ def fn_root_o5if_6(root):
         if LW.looksLikeWrite(text):
             return writeDoc(text, extra)
         return None
-    Lib.writeFlow = fn_text_7
+    Lib.writeFlow = write_flow
     # ---------- My Cheatsheet: favorite styles in a notebook ----------
-    sheetReply = lambda md: {"md": md or "I opened **My Cheatsheet** for you!", "sheet": True, "actions": [{"kind": "sheet", "label": "Open it again", "icon": "book"}]}
+    def sheetReply(md):
+        return {"md": md or "I opened **My Cheatsheet** for you!", "sheet": True, "actions": [{"kind": "sheet", "label": "Open it again", "icon": "book"}]}
     def saveReply(arg):
         code = String(arg or "").replace(regex(r"^`+|`+$", "g"), "").trim()
         if not code:
             return {"md": "Tell me what to save, like `/save %bingo.C(text)`! You can also press **Save to Cheatsheet** under any style I show you.", "actions": [{"kind": "sheet", "label": "Open My Cheatsheet", "icon": "book"}]}
         return {"md": "Saving `" + code.replace(regex(r"`", "g"), "") + "` to **My Cheatsheet**!", "save": {"code": code, "name": ""}, "actions": [{"kind": "sheet", "label": "Open My Cheatsheet", "icon": "book"}]}
     SHEET_ASK = regex(r"^\s*(show|open|see|view)?\s*(me\s+)?(my\s+)?cheat\s?sheet\s*[?!.]*$|^\s*(show|open|see|view)\s+(me\s+)?my\s+(favorites|saved styles)\s*[?!.]*$", "i")
-    shown = lambda code: code.replace(regex(r"\btext\b", ""), "Aa")
+    def shown(code):
+        return code.replace(regex(r"\btext\b", ""), "Aa")
     def sheetEl(act, close):
         box = h("div", {"class": "libsheet"})
         list = h("div", {"class": "libs-list"})
@@ -2234,40 +2628,53 @@ def fn_root_o5if_6(root):
         items = []
         stop = None
         first = True
-        rows = new Map()
+        rows = Map()
         # id -> row. Rows are kept and updated, so typing is never interrupted and nothing flashes
         def fail(e):
             note.textContent = e.message or "That did not work!"
-        tool = lambda icon, label, onclick, cls: h("button", {"class": "libs-tool" + (" " + cls if cls else ""), "type": "button", "title": label, "aria-label": label, "onclick": onclick}, ico(icon))
+        def tool(icon, label, onclick, cls):
+            return h("button", {"class": "libs-tool" + (" " + cls if cls else ""), "type": "button", "title": label, "aria-label": label, "onclick": onclick}, ico(icon))
         def make(x):
             pv = h("div", {"class": "libs-pv kd-doc"})
             UI.kd(pv, shown(x.code))
             nm = h("input", {"class": "libs-name", "placeholder": "Name it", "aria-label": "Name"})
-            nm.addEventListener("change", lambda: root.LibSheet.update(x.id, {"name": nm.value}).catch(fail))
+            def on_change():
+                return root.LibSheet.update(x.id, {"name": nm.value}).catch(fail)
+            nm.addEventListener("change", on_change)
             nt = h("input", {"class": "libs-memo", "placeholder": "Add a note...", "aria-label": "Note"})
-            nt.addEventListener("change", lambda: root.LibSheet.update(x.id, {"note": nt.value}).catch(fail))
+            def on_change_2():
+                return root.LibSheet.update(x.id, {"note": nt.value}).catch(fail)
+            nt.addEventListener("change", on_change_2)
             def tool_fn():
+                return act({"kind": "insert", "text": x.code})
+            def tool_fn_2():
+                return act({"kind": "copy", "text": x.code})
+            def tool_fn_3():
                 el.classList.add("out")
-                def later_4():
-                    def on_error_2(e):
+                def later_5():
+                    def on_error(e):
                         el.classList.remove("out")
                         fail(e)
-                    return root.LibSheet.remove(x.id).catch(on_error_2)
-                setTimeout(later_4, 190)
-            el = h("div", {"class": "libs-row"}, h("div", {"class": "libs-top"}, pv, nm, h("div", {"class": "libs-btns"}, tool("plus", "Insert", lambda: act({"kind": "insert", "text": x.code})), tool("copy", "Copy", lambda: act({"kind": "copy", "text": x.code})), tool("trash", "Remove", tool_fn, "del"))), h("button", {"class": "libs-code", "type": "button", "title": "Copy", "onclick": lambda: act({"kind": "copy", "text": x.code})}, x.code), nt)
+                    return root.LibSheet.remove(x.id).catch(on_error)
+                setTimeout(later_5, 190)
+            def onclick_2():
+                return act({"kind": "copy", "text": x.code})
+            el = h("div", {"class": "libs-row"}, h("div", {"class": "libs-top"}, pv, nm, h("div", {"class": "libs-btns"}, tool("plus", "Insert", tool_fn), tool("copy", "Copy", tool_fn_2), tool("trash", "Remove", tool_fn_3, "del"))), h("button", {"class": "libs-code", "type": "button", "title": "Copy", "onclick": onclick_2}, x.code), nt)
             return {"el": el, "nm": nm, "nt": nt}
         def draw():
             q = find.value.trim().toLowerCase()
             shownCount = 0
             at = 0
             note.textContent = items.length + " saved" if items.length else ""
-            ids = new Set(items.map(lambda x: x.id))
-            def each_r(r, id):
+            def map_x_16(x):
+                return x.id
+            ids = Set(items.map(map_x_16))
+            def each_r_2(r, id):
                 if not ids.has(id):
                     r.el.remove()
                     rows.delete(id)
-            rows.forEach(each_r)
-            def each_x_7(x):
+            rows.forEach(each_r_2)
+            def each_x_10(x):
                 r = rows.get(x.id)
                 if not r:
                     r = make(x)
@@ -2284,7 +2691,7 @@ def fn_root_o5if_6(root):
                 r.el.hidden = not hit
                 if hit:
                     shownCount += 1
-            items.forEach(each_x_7)
+            items.forEach(each_x_10)
             empty.textContent = "Nothing saved yet! Press Save to Cheatsheet under a style, or tap the stars in /guide." if not items.length else ("Nothing matches that!" if not shownCount else "")
             empty.hidden = not empty.textContent
             find.hidden = items.length < 2 and not q
@@ -2303,8 +2710,15 @@ def fn_root_o5if_6(root):
                 addOwn()
         own.addEventListener("keydown", on_keydown)
         find.addEventListener("input", draw)
-        page = lambda: "# My Cheatsheet\n\n" + items.map(lambda x: "- " + ("**" + x.name.replace(regex(r"\*", "g"), "") + "** " if x.name else "") + shown(x.code) + " `" + x.code.replace(regex(r"`", "g"), "") + "`" + (" " + x.note if x.note else "")).join("\n")
-        foot = h("div", {"class": "libs-foot"}, h("button", {"class": "libs-link", "type": "button", "onclick": lambda: act({"kind": "copy", "text": page()})}, ico("copy"), "Copy as a page"), h("button", {"class": "libs-link", "type": "button", "onclick": lambda: act({"kind": "insert", "text": page()})}, ico("plus"), "Insert as a page"))
+        def page():
+            def map_x_17(x):
+                return "- " + ("**" + x.name.replace(regex(r"\*", "g"), "") + "** " if x.name else "") + shown(x.code) + " `" + x.code.replace(regex(r"`", "g"), "") + "`" + (" " + x.note if x.note else "")
+            return "# My Cheatsheet\n\n" + items.map(map_x_17).join("\n")
+        def onclick_3():
+            return act({"kind": "copy", "text": page()})
+        def onclick_4():
+            return act({"kind": "insert", "text": page()})
+        foot = h("div", {"class": "libs-foot"}, h("button", {"class": "libs-link", "type": "button", "onclick": onclick_3}, ico("copy"), "Copy as a page"), h("button", {"class": "libs-link", "type": "button", "onclick": onclick_4}, ico("plus"), "Insert as a page"))
         foot.hidden = True
         find.hidden = True
         empty.hidden = True
@@ -2321,9 +2735,14 @@ def fn_root_o5if_6(root):
             draw()
         root.LibSheet.list().then(then_l).catch(fail)
         return box
-    keep = lambda code, name: root.LibSheet.add({"code": code, "name": name or ""}).then(lambda: UI.toast("Saved to My Cheatsheet!")).catch(lambda e: UI.toast(e.message or "That did not save!", {"bad": True}))
+    def keep(code, name):
+        def then_2():
+            return UI.toast("Saved to My Cheatsheet!")
+        def on_error_2(e):
+            return UI.toast(e.message or "That did not save!", {"bad": True})
+        return root.LibSheet.add({"code": code, "name": name or ""}).then(then_2).catch(on_error_2)
     # ---------- /guide: browse the styles by category ----------
-    guideCache = new Map()
+    guideCache = Map()
     def sample(code):
         k = code
         if guideCache.has(k):
@@ -2336,51 +2755,60 @@ def fn_root_o5if_6(root):
         guideCache.set(k, el.innerHTML)
         return el.innerHTML
     def guideEl(ask, start):
-        cats = [["Core", index.entries.filter(lambda e: e.kind == "style" and e.core)]].concat([*index.cats.entries()])
+        def keep_e_2(e):
+            return e.kind == "style" and e.core
+        cats = [["Core", index.entries.filter(keep_e_2)]].concat([*index.cats.entries()])
         box = h("div", {"class": "libguide"})
         tabs = h("div", {"class": "libg-tabs"})
         grid = h("div", {"class": "libg-grid"})
         more = h("div", {"class": "libg-more"})
-        cur = Math.max(0, cats.findIndex(lambda [n]: start and n.toLowerCase().includes(String(start).toLowerCase())))
+        def find_index([n]):
+            return start and n.toLowerCase().includes(String(start).toLowerCase())
+        cur = Math.max(0, cats.findIndex(find_index))
         limit = 48
         def draw():
             tabs.textContent = ""
             def each_7([n, l], i):
-                def fn_9():
+                def onclick_5():
                     cur = i
                     limit = 48
                     draw()
-                return tabs.append(h("button", {"class": "libg-tab" + (" on" if i == cur else ""), "onclick": fn_9}, n, h("small", {"text": String(l.length)})))
+                return tabs.append(h("button", {"class": "libg-tab" + (" on" if i == cur else ""), "onclick": onclick_5}, n, h("small", {"text": String(l.length)})))
             cats.forEach(each_7)
             grid.textContent = ""
             more.textContent = ""
             name, list = cats[cur]
             box.dataset.cat = name
-            def each_e(e, i):
-                b = h("button", {"class": "libg-item", "title": e.name + "  " + (tagForm(e)[0] if e.tag else fmtSyntax(e)), "style": "--i:" + i % 24, "onclick": lambda: ask(e.name)})
+            def each_e_2(e, i):
+                def onclick_6():
+                    return ask(e.name)
+                b = h("button", {"class": "libg-item", "title": e.name + "  " + (tagForm(e)[0] if e.tag else fmtSyntax(e)), "style": "--i:" + i % 24, "onclick": onclick_6})
                 s = h("span", {"class": "libg-s"})
                 s.innerHTML = sample(tagForm(e)[0] if e.tag else e.codes[0])
                 b.append(s, h("small", {"text": e.name.replace(regex(r" Chips?$", ""), "")}))
                 code = tagForm(e)[0] if e.tag else e.codes[0]
-                star = h("button", {"class": "libg-star", "type": "button", "title": "Save " + e.name + " to My Cheatsheet", "aria-label": "Save to My Cheatsheet", "onclick": lambda: keep(code, e.name.replace(regex(r" Chips?$", ""), ""))}, ico("star"))
+                def onclick_7():
+                    return keep(code, e.name.replace(regex(r" Chips?$", ""), ""))
+                star = h("button", {"class": "libg-star", "type": "button", "title": "Save " + e.name + " to My Cheatsheet", "aria-label": "Save to My Cheatsheet", "onclick": onclick_7}, ico("star"))
                 grid.append(h("div", {"class": "libg-cell"}, b, star))
-            list.slice(0, limit).forEach(each_e)
+            list.slice(0, limit).forEach(each_e_2)
             if list.length > limit:
-                def fn_10():
+                def onclick_8():
                     limit += 60
                     draw()
-                more.append(h("button", {"class": "btn sm", "onclick": fn_10}, "Show more (" + (list.length - limit) + " left)"))
+                more.append(h("button", {"class": "btn sm", "onclick": onclick_8}, "Show more (" + (list.length - limit) + " left)"))
         box.append(tabs, grid, more)
         draw()
         return box
     # ---------- the chat window ----------
-    def fn_o(o):
+    def lib_chat(o):
         o = o or {}
         el = h("div", {"class": "libchat cy"})
         log = h("div", {"class": "liblog", "aria-live": "polite"})
         sug = h("div", {"class": "libsug"})
         inp = h("input", {"class": "inp", "placeholder": "Ask Lib about Keydown, or type /guide...", "aria-label": "Ask Lib", "autocomplete": "off"})
-        avatar = lambda: h("span", {"class": "libav"}, h("img", {"src": root.__LIBIMG, "alt": "Lib"}))
+        def avatar():
+            return h("span", {"class": "libav"}, h("img", {"src": root.__LIBIMG, "alt": "Lib"}))
         def add(who, node):
             b = h("div", {"class": "libb " + who}, avatar() if who == "lib" else None, node)
             log.append(b)
@@ -2427,7 +2855,7 @@ def fn_root_o5if_6(root):
                 if not FB.createPage:
                     UI.toast("Open Flowbin to make a page.")
                     return
-                const p = FB.createPage({"title": a.title, "body": a.text})
+                p = FB.createPage({"title": a.title, "body": a.text})
                 UI.toast("Made a page!")
                 if UI.go:
                     UI.go("#/p/" + p.id)
@@ -2438,10 +2866,10 @@ def fn_root_o5if_6(root):
             m = menu
             menu = None
             m.classList.add("out")
-            def later_5():
+            def later_6():
                 m.remove()
                 inp.focus()
-            setTimeout(later_5, 200)
+            setTimeout(later_6, 200)
         def openSheet():
             if menu:
                 return
@@ -2457,21 +2885,31 @@ def fn_root_o5if_6(root):
             prev = h("div", {"class": "libdoc-b kd-doc"})
             UI.kd(prev, d.md)
             refine = [["Shorter", {"length": "short"}], ["Longer", {"length": "long"}], ["More formal", {"tone": "formal"}], ["Friendlier", {"tone": "friendly"}], ["Another take", {"seed": (d.opts.seed or 0) + 1}]]
-            types = h("select", {"class": "libtype", "aria-label": "Change the kind of document", "title": "Change the kind of document"}, h("option", {"value": ""}, "Change type..."), root.LibWrite.types().map(lambda t: h("option", {"value": t.id}, t.name)))
-            def on_change():
+            def map_t_7(t):
+                return h("option", {"value": t.id}, t.name)
+            types = h("select", {"class": "libtype", "aria-label": "Change the kind of document", "title": "Change the kind of document"}, h("option", {"value": ""}, "Change type..."), root.LibWrite.types().map(map_t_7))
+            def on_change_3():
                 if types.value:
-                    const id = types.value
-                    const nm = root.LibWrite.types().find(lambda t: t.id == id).name
+                    id = types.value
+                    def find_t_4(t):
+                        return t.id == id
+                    nm = root.LibWrite.types().find(find_t_4).name
                     add("me", h("div", {"class": "libmsg", "text": "As a " + nm.toLowerCase()}))
                     say(writeDoc(d.request, Object.assign({}, d.opts, {"type": id})))
-            types.addEventListener("change", on_change)
-            bar = h("div", {"class": "libact libdoc-act"}, h("button", {"class": "btn sm", "onclick": lambda: act({"kind": "insert", "text": d.md})}, ico("plus"), "Insert"), h("button", {"class": "btn sm", "onclick": lambda: act({"kind": "copy", "text": d.md})}, ico("copy"), "Copy Keydown"), h("button", {"class": "btn sm", "onclick": lambda: act({"kind": "page", "title": d.title, "text": d.md})}, ico("file-plus"), "Make a page") if FB.createPage else None)
-            def map_3([l, ex]):
-                def fn_12():
+            types.addEventListener("change", on_change_3)
+            def onclick_9():
+                return act({"kind": "insert", "text": d.md})
+            def onclick_10():
+                return act({"kind": "copy", "text": d.md})
+            def onclick_11():
+                return act({"kind": "page", "title": d.title, "text": d.md})
+            bar = h("div", {"class": "libact libdoc-act"}, h("button", {"class": "btn sm", "onclick": onclick_9}, ico("plus"), "Insert"), h("button", {"class": "btn sm", "onclick": onclick_10}, ico("copy"), "Copy Keydown"), h("button", {"class": "btn sm", "onclick": onclick_11}, ico("file-plus"), "Make a page") if FB.createPage else None)
+            def map_7([l, ex]):
+                def onclick_12():
                     add("me", h("div", {"class": "libmsg", "text": l}))
                     say(writeDoc(d.request, Object.assign({}, d.opts, ex, {} if ex.seed else {"seed": (d.opts.seed or 0) + 1})))
-                return h("button", {"class": "libchip", "onclick": fn_12}, l)
-            bar2 = h("div", {"class": "libact libdoc-act"}, refine.map(map_3), types)
+                return h("button", {"class": "libchip", "onclick": onclick_12}, l)
+            bar2 = h("div", {"class": "libact libdoc-act"}, refine.map(map_7), types)
             return h("div", {"class": "libdoc"}, h("div", {"class": "libdoc-h"}, h("b", {"text": d.typeName}), h("small", {"text": d.words + " words, " + d.placeholders + " yellow chips to fill in"})), prev, bar, bar2)
         def say(r):
             body = h("div", {"class": "libmsg kd-doc"})
@@ -2483,19 +2921,27 @@ def fn_root_o5if_6(root):
                     # preview not available
                     pass
             if r.guide != None:
-                body.append(guideEl(lambda n: send(n), r.guide))
+                def guide_el_fn_n(n):
+                    return send(n)
+                body.append(guideEl(guide_el_fn_n, r.guide))
             if r.sheet:
                 openSheet()
             if r.save:
                 keep(r.save.code, r.save.name)
-            acts = h("div", {"class": "libact"}, r.actions.filter(lambda a: a.kind != "chips" or o.chips).map(lambda a: h("button", {"class": "btn sm", "onclick": lambda: act(a)}, ico(a.icon or "check"), a.label))) if r.actions and r.actions.length else None
+            def keep_a(a):
+                return a.kind != "chips" or o.chips
+            def map_a(a):
+                def onclick_13():
+                    return act(a)
+                return h("button", {"class": "btn sm", "onclick": onclick_13}, ico(a.icon or "check"), a.label)
+            acts = h("div", {"class": "libact"}, r.actions.filter(keep_a).map(map_a)) if r.actions and r.actions.length else None
             card = docCard(r.doc) if r.doc else None
             bub = add("lib", h("div", {"class": "libcol"}, body, card, acts))
             bub.classList.add("in")
             if r.guide != None:
-                def later_6():
+                def later_7():
                     log.scrollTop = bub.offsetTop - 6
-                setTimeout(later_6, 30)
+                setTimeout(later_7, 30)
         async def send(text):
             text = String(text or inp.value).trim()
             if not text:
@@ -2551,46 +2997,58 @@ def fn_root_o5if_6(root):
                     # ok
                     pass
                 wr = Lib.docFlow(text)
-            await new Promise(lambda r: setTimeout(r, 380 + Math.min(500, text.length * 8)))
+            def fn_r_2(r):
+                return setTimeout(r, 380 + Math.min(500, text.length * 8))
+            await Promise(fn_r_2)
             dots.remove()
             say(wr or reply(text))
         def on_keydown_3(e):
             if e.key == "Enter":
                 send()
         inp.addEventListener("keydown", on_keydown_3)
-        form = h("div", {"class": "libin"}, h("button", {"class": "btn libsheetbtn", "type": "button", "title": "My Cheatsheet", "aria-label": "My Cheatsheet", "onclick": lambda: openSheet()}, ico("book")), inp, h("button", {"class": "btn libgo", "onclick": lambda: send()}, ico("send"), "Ask"))
-        Lib.SUGGEST.forEach(lambda s: sug.append(h("button", {"class": "libchip", "onclick": lambda: send(s)}, s)))
+        def onclick_14():
+            return openSheet()
+        def onclick_15():
+            return send()
+        form = h("div", {"class": "libin"}, h("button", {"class": "btn libsheetbtn", "type": "button", "title": "My Cheatsheet", "aria-label": "My Cheatsheet", "onclick": onclick_14}, ico("book")), inp, h("button", {"class": "btn libgo", "onclick": onclick_15}, ico("send"), "Ask"))
+        def each_s_5(s):
+            def onclick_16():
+                return send(s)
+            return sug.append(h("button", {"class": "libchip", "onclick": onclick_16}, s))
+        Lib.SUGGEST.forEach(each_s_5)
         el.append(log, sug, form)
         # first time: Lib studies Keydown, then says hello
         study = h("div", {"class": "libstudy"}, h("b", {"text": "Lib is studying Keydown..."}), h("div", {"class": "gbar"}, h("i")), h("small", {"class": "muted", "text": "Reading the guide"}))
         if not index:
             sug.style.display = "none"
             add("lib", study)
-            let done = 0
-            const total = 22
+            done = 0
+            total = 22
             def train_fn_t(t):
                 done += 1
                 study.querySelector("i").style.width = Math.min(100, Math.round(done / total * 100)) + "%"
                 study.lastChild.textContent = t
-            def then_2():
+            def then_3():
                 study.closest(".libb").remove()
                 greet()
-            Lib.train(train_fn_t).then(then_2)
+            Lib.train(train_fn_t).then(then_3)
         else:
             greet()
         def greet():
             say({"md": "Hi, I am %bingo.C(Lib)! I have studied ++C}" + index.styles + " chip styles++ and ++C}" + index.topics + " Keydown topics++. Ask me by name (*Gel Bubble Chip*), by syntax (`#C#text#`) or by topic (*how do I make a heading*). I can also ++Y##write documents++, ++Y##design new styles++ with you, ++Y##write code++ and ++Y##chat++! Ask me *what can you do*!", "actions": []})
             sug.style.display = ""
-            setTimeout(lambda: inp.focus(), 50)
+            def later_8():
+                return inp.focus()
+            setTimeout(later_8, 50)
         el.send = send
         return el
-    UI.libChat = fn_o
-    def fn_o_2(o):
+    UI.libChat = lib_chat
+    def ask_lib(o):
         chat = UI.libChat(o)
         m = UI.modal("Ask Lib", chat, {"wide": True, "nofocus": True})
         m.box.classList.add("libmodal")
         return m
-    UI.askLib = fn_o_2
+    UI.askLib = ask_lib
     # Ctrl J (or Cmd J) opens Lib in a floating cyan panel anywhere in Flowbin; Esc or Ctrl J closes it, and the chat is kept
     quick = None
     def activeEditor():
@@ -2599,7 +3057,8 @@ def fn_root_o5if_6(root):
     # where the last text box (or editable page) was, so Insert can write there even after the panel took focus
     lastEd = None
     lastRange = None
-    editable = lambda e: e and (e.tagName == "TEXTAREA" or e.tagName == "INPUT" and regex(r"^(text|search|)$", "").test(e.type) or e.isContentEditable)
+    def editable(e):
+        return e and (e.tagName == "TEXTAREA" or e.tagName == "INPUT" and regex(r"^(text|search|)$", "").test(e.type) or e.isContentEditable)
     def on_focusin(e):
         if editable(e.target) and not e.target.closest(".libquick, .libchat"):
             lastEd = e.target
@@ -2614,7 +3073,7 @@ def fn_root_o5if_6(root):
         if ta:
             ta.focus()
             ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end")
-            ta.dispatchEvent(new Event("input"))
+            ta.dispatchEvent(Event("input"))
             return True
         e = lastEd if lastEd and lastEd.isConnected else None
         if not e:
@@ -2626,24 +3085,24 @@ def fn_root_o5if_6(root):
         # wrap the words you had selected
         if e.isContentEditable:
             if lastRange:
-                const s = getSelection()
+                s = getSelection()
                 s.removeAllRanges()
                 s.addRange(lastRange)
             # in a visual Keydown document the chip is drawn right away (typing the same text would be converted live, but pasted text is not)
             # a whole document (several lines): the visual editor draws it the way a .kd file opens
             if regex(r"\n", "").test(text) and root.kdDoc and root.kdDoc.toEditorHtml:
-                const rg = lastRange.cloneRange() if lastRange else None
+                rg = lastRange.cloneRange() if lastRange else None
                 def then_doc(doc):
                     e.focus()
                     if rg:
-                        const sel = getSelection()
+                        sel = getSelection()
                         sel.removeAllRanges()
                         sel.addRange(rg)
                     document.execCommand("insertHTML", False, doc)
-                    e.dispatchEvent(new Event("input", {"bubbles": True}))
+                    e.dispatchEvent(Event("input", {"bubbles": True}))
                 root.kdDoc.toEditorHtml(text).then(then_doc)
                 return True
-            let html = ""
+            html = ""
             try:
                 if root.kdDoc and root.kdDoc.inlineHtml and not regex(r"\n", "").test(text):
                     html = root.kdDoc.inlineHtml(text)
@@ -2655,14 +3114,14 @@ def fn_root_o5if_6(root):
                 document.execCommand("insertText", False, text)
             return True
         e.setRangeText(text, e.selectionStart, e.selectionEnd, "end")
-        e.dispatchEvent(new Event("input", {"bubbles": True}))
+        e.dispatchEvent(Event("input", {"bubbles": True}))
         return True
-    def fn_13():
+    def lib_quick():
         if quick and quick.el.isConnected:
             quick.close()
             return
         if not quick:
-            def fn_text_8(text):
+            def insert_2(text):
                 if not genericInsert(text):
                     try:
                         navigator.clipboard.writeText(text)
@@ -2676,43 +3135,53 @@ def fn_root_o5if_6(root):
                     FB.kdUI.chipPicker(document.body, ta, n)
                 else:
                     UI.toast("Open a page in edit mode and press Chips!")
-            quick = {"chat": UI.libChat({"insert": fn_text_8, "chips": (fn_n) if FB.kdUI and FB.kdUI.chipPicker else None})}
-        el = h("div", {"class": "libquick", "role": "dialog", "aria-label": "Ask Lib"}, h("div", {"class": "libqh"}, h("img", {"class": "libmini", "src": root.__LIBIMG, "width": 28, "height": 20, "alt": ""}), h("b", {"text": "Ask Lib"}), h("small", {"text": "Ctrl J"}), h("span", {"class": "grow"}), h("button", {"class": "ibtn", "title": "Close", "aria-label": "Close", "onclick": lambda: quick.close()}, ico("x"))), quick.chat)
+            quick = {"chat": UI.libChat({"insert": insert_2, "chips": (fn_n) if FB.kdUI and FB.kdUI.chipPicker else None})}
+        def onclick_17():
+            return quick.close()
+        el = h("div", {"class": "libquick", "role": "dialog", "aria-label": "Ask Lib"}, h("div", {"class": "libqh"}, h("img", {"class": "libmini", "src": root.__LIBIMG, "width": 28, "height": 20, "alt": ""}), h("b", {"text": "Ask Lib"}), h("small", {"text": "Ctrl J"}), h("span", {"class": "grow"}), h("button", {"class": "ibtn", "title": "Close", "aria-label": "Close", "onclick": onclick_17}, ico("x"))), quick.chat)
         quick.el = el
         document.body.append(el)
-        requestAnimationFrame(lambda: el.classList.add("in"))
-        def later_7():
+        def frame_2():
+            return el.classList.add("in")
+        requestAnimationFrame(frame_2)
+        def later_9():
             i = quick.chat.querySelector(".libin input")
             i and i.focus()
-        setTimeout(later_7, 60)
+        setTimeout(later_9, 60)
         def fn_e(e):
             if e.key == "Escape":
                 e.stopPropagation()
                 quick.close()
         const esc = fn_e
         document.addEventListener("keydown", esc, True)
-        def fn_14():
+        def close_3():
             document.removeEventListener("keydown", esc, True)
             el.classList.remove("in")
-            setTimeout(lambda: el.remove(), 160)
-        quick.close = fn_14
-    UI.libQuick = fn_13
-    def fn_15():
+            def later_10():
+                return el.remove()
+            setTimeout(later_10, 160)
+        quick.close = close_3
+    UI.libQuick = lib_quick
+    def lib_view():
         el = h("div", {"class": "screen libscreen"})
         card = h("div", {"class": "libcard"}, h("div", {"class": "libqh libhero"}, h("span", {"class": "libav big"}, h("img", {"src": root.__LIBIMG, "alt": "Lib"})), h("div", {}, h("b", {"text": "Ask Lib"}), h("small", {"text": "The nerdy bear who has studied Keydown"}))), UI.libChat({}))
         el.append(card)
         return el
-    UI.libView = fn_15
+    UI.libView = lib_view
     UI.extraRoutes = Object.assign(UI.extraRoutes or {}, {"lib": UI.libView})
     UI.extraTitles = Object.assign(UI.extraTitles or {}, {"lib": "Ask Lib"})
 fn_root_o5if_6(window if typeof(window) != "undefined" else globalThis)
 def fn_root_o5if_7(root):
     UI = root.Flowbin.ui
     open = UI.libQuick
-    def fn_16():
+    def lib_quick_2():
         if document.querySelector(".libquick"):
             return open()
-        UI.libEnsureKeydown(lambda: open())
-    UI.libQuick = fn_16
-    root.RadiiLib = {"open": lambda: UI.libQuick()}
+        def lib_ensure_keydown_fn():
+            return open()
+        UI.libEnsureKeydown(lib_ensure_keydown_fn)
+    UI.libQuick = lib_quick_2
+    def open_2():
+        return UI.libQuick()
+    root.RadiiLib = {"open": open_2}
 fn_root_o5if_7(window if typeof(window) != "undefined" else globalThis)

@@ -12,48 +12,63 @@ def fn_root_3f81(root):
         except Exception as e:
             return None
     LS = fn_2()
-    def fn_k(k, d):
+    def get_2(k, d):
         try:
-            const v = LS and LS.getItem("lib-" + k)
+            v = LS and LS.getItem("lib-" + k)
             return d if v == None else JSON.parse(v)
         except Exception as e:
             return d
-    def fn_k_2(k, v):
+    def set_2(k, v):
         try:
             LS and LS.setItem("lib-" + k, JSON.stringify(v))
         except Exception as e:
             # no storage
             pass
-    mem = {"get": fn_k, "set": fn_k_2}
+    mem = {"get": get_2, "set": set_2}
     def hash(s):
         h = 7
         cfor let i = 0; i < s.length; i += 1:
             h = h * 31 + s.charCodeAt(i) >>> 0
         return h
-    pick = lambda a, seed: a[Math.abs(seed | 0) % a.length]
-    rnd = lambda n: Math.floor(Math.random() * n)
-    words = lambda t: t.toLowerCase().replace(regex(r"[^a-z0-9#' ]+", "g"), " ").split(regex(r"\s+", "")).filter(Boolean)
+    def pick(a, seed):
+        return a[Math.abs(seed | 0) % a.length]
+    def rnd(n):
+        return Math.floor(Math.random() * n)
+    def words(t):
+        return t.toLowerCase().replace(regex(r"[^a-z0-9#' ]+", "g"), " ").split(regex(r"\s+", "")).filter(Boolean)
     # =========================================================== colors
     NAMES = {"red": "#ef4444", "crimson": "#dc143c", "scarlet": "#ff2400", "orange": "#f97316", "amber": "#f59e0b", "gold": "#e6b422", "golden": "#e6b422", "yellow": "#facc15", "lemon": "#f5e642", "lime": "#84cc16", "green": "#22c55e", "emerald": "#10b981", "mint": "#5eead4", "teal": "#14b8a6", "turquoise": "#2dd4bf", "cyan": "#06b6d4", "aqua": "#22d3ee", "sky": "#38bdf8", "blue": "#3b82f6", "navy": "#1e3a8a", "indigo": "#6366f1", "violet": "#8b5cf6", "purple": "#a855f7", "lavender": "#c4b5fd", "magenta": "#d946ef", "pink": "#ec4899", "rose": "#f43f5e", "coral": "#fb7185", "peach": "#fdba74", "brown": "#92400e", "chocolate": "#7b3f00", "gray": "#6b7280", "grey": "#6b7280", "slate": "#64748b", "silver": "#c0c7d1", "black": "#111827", "white": "#f8fafc", "cream": "#fff7e0"}
     def hex2(h):
         h = h.replace("#", "")
         if h.length == 3:
-            h = h.replace(regex(r".", "g"), lambda c: c + c)
-        return [0, 2, 4].map(lambda i: parseInt(h.substr(i, 2), 16))
-    toHex = lambda a: "#" + a.map(lambda v: Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("")
+            def replace_c(c):
+                return c + c
+            h = h.replace(regex(r".", "g"), replace_c)
+        def map_i(i):
+            return parseInt(h.substr(i, 2), 16)
+        return [0, 2, 4].map(map_i)
+    def toHex(a):
+        def map_v(v):
+            return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")
+        return "#" + a.map(map_v).join("")
     def mix(a, b, k):
         x = hex2(a)
         y = hex2(b)
-        return toHex(x.map(lambda v, i: v * (1 - k) + y[i] * k))
-    light = lambda c, k: mix(c, "#ffffff", k)
-    dark = lambda c, k: mix(c, "#000000", k)
+        def map_v_2(v, i):
+            return v * (1 - k) + y[i] * k
+        return toHex(x.map(map_v_2))
+    def light(c, k):
+        return mix(c, "#ffffff", k)
+    def dark(c, k):
+        return mix(c, "#000000", k)
     def lum(c):
-        def map_v(v):
+        def map_v_3(v):
             v /= 255
             return v / 12.9 if v < 0.04 else Math.pow((v + 0.055) / 1.055, 2.4)
-        f = hex2(c).map(map_v)
+        f = hex2(c).map(map_v_3)
         return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]
-    ink = lambda bg: dark(bg, 0.78) if lum(bg) > 0.42 else "#ffffff"
+    def ink(bg):
+        return dark(bg, 0.78) if lum(bg) > 0.42 else "#ffffff"
     def rgba(c, a):
         x = hex2(c)
         return "rgba(" + x[0] + "," + x[1] + "," + x[2] + "," + a + ")"
@@ -64,7 +79,7 @@ def fn_root_3f81(root):
         low = t.toLowerCase()
         p = Object.assign({"hasColor": False, "c1": "#3b82f6", "c2": None, "finish": "gel", "shape": "pill", "border": None, "bw": None, "shadow": "normal", "size": "m", "bold": True, "caps": False, "italic": False, "mono": False, "name": ""}, base or {})
         found = []
-        re = new RegExp("\\b(" + Object.keys(NAMES).join("|") + ")\\b|(#[0-9a-f]{6}|#[0-9a-f]{3})\\b", "gi")
+        re = RegExp("\\b(" + Object.keys(NAMES).join("|") + ")\\b|(#[0-9a-f]{6}|#[0-9a-f]{3})\\b", "gi")
         let m
         while (m := re.exec(low)):
             found.push(m[2] if m[2] else NAMES[m[1]])
@@ -141,11 +156,15 @@ def fn_root_3f81(root):
                 p.border = "none"
         return p
     def buildStyle(p):
+        def find_s(s):
+            return s[0] == p.shape
         c = p.c1
         c2 = p.c2 or light(c, 0.35)
-        D = lambda k: dark(c, k)
-        L = lambda k: light(c, k)
-        radius = (SHAPES.find(lambda s: s[0] == p.shape) or SHAPES[0])[2]
+        def D(k):
+            return dark(c, k)
+        def L(k):
+            return light(c, k)
+        radius = (SHAPES.find(find_s) or SHAPES[0])[2]
         pad = {"s": "1px 8px", "m": "2px 11px", "l": "4px 16px"}[p.size]
         fs = {"s": ".82em", "m": ".95em", "l": "1.2em"}[p.size]
         d = []
@@ -229,7 +248,9 @@ def fn_root_3f81(root):
         if p.border == "none":
             border = "none"
         if p.shadow == "none":
-            shadow = shadow.split(regex(r",(?![^(]*\))", "")).filter(lambda x: regex(r"inset", "").test(x)).join(",")
+            def keep_x(x):
+                return regex(r"inset", "").test(x)
+            shadow = shadow.split(regex(r",(?![^(]*\))", "")).filter(keep_x).join(",")
         elif p.shadow == "big":
             shadow = (shadow + ", " if shadow else "") + "0 10px 22px rgba(0,0,0,.32)"
         elif p.shadow == "soft":
@@ -240,7 +261,9 @@ def fn_root_3f81(root):
         d.push("border-radius: " + radius, "padding: " + pad, "font-size: " + fs, "font-weight: " + (800 if p.bold else 500))
         if shadow:
             d.push("box-shadow: " + shadow)
-        extra.forEach(lambda x: d.push(x))
+        def each_x(x):
+            return d.push(x)
+        extra.forEach(each_x)
         if p.caps:
             d.push("text-transform: uppercase", "letter-spacing: .06em")
         if p.italic:
@@ -250,7 +273,9 @@ def fn_root_3f81(root):
         d.push("margin: 0 2px", "white-space: nowrap")
         return d
     def slugName(p):
-        colorName = Object.keys(NAMES).find(lambda k: NAMES[k] == p.c1) or "custom" if p.hasColor else ""
+        def find_k(k):
+            return NAMES[k] == p.c1
+        colorName = Object.keys(NAMES).find(find_k) or "custom" if p.hasColor else ""
         return p.name or (("glossy" if p.finish == "gel" else p.finish) + ("-" + colorName if colorName else "") + "-" + p.shape).replace(regex(r"[^a-z0-9-]", "g"), "")
     STYLE_RE = regex(r"^\s*(\/style\b|(?:please |can you |could you |help me |i want |i need |let's |lets )?(?:create|make|design|build|invent|generate|craft|come up with|give me|new)\b.{0,40}\b(?:keydown\s+)?(?:style|chip|badge|highlight(?:er)?|label|pill|tag style)\b)", "i")
     STYLE_TWEAK = regex(r"\b(bigger|larger|smaller|rounder|squarer|darker|lighter|brighter|more glow|glowier|glossier|flatter|add (a )?border|remove (the )?border|make it|change it|now (in|with|make)|another color|different color)\b", "i")
@@ -263,8 +288,10 @@ def fn_root_3f81(root):
         if not tweak and not regex(r"\S", "").test(body.replace(regex(r"\b(create|make|design|build|a|an|the|me|keydown|style|chip|badge)\b", "gi"), "")) and not opts.force:
             return {"ask": True}
         if opts.recolor or regex(r"\b(another|different) colou?r\b", "i").test(text):
-            const ks = Object.keys(NAMES)
-            const i = ks.findIndex(lambda k: NAMES[k] == p.c1)
+            def find_index_k(k):
+                return NAMES[k] == p.c1
+            ks = Object.keys(NAMES)
+            i = ks.findIndex(find_index_k)
             p.c1 = NAMES[ks[(i + 5 + rnd(5)) % ks.length]]
             p.hasColor = True
         lastStyle = p
@@ -276,7 +303,8 @@ def fn_root_3f81(root):
     # =========================================================== 2. the code helper
     # each pattern: id, words that must appear (any group scores), title, lines per language, notes
     CODE = []
-    add = lambda id, kw, title, note, js_, py, html: CODE.push({"id": id, "kw": kw, "title": title, "note": note, "js": js_, "py": py, "html": html})
+    def add(id, kw, title, note, js_, py, html):
+        return CODE.push({"id": id, "kw": kw, "title": title, "note": note, "js": js_, "py": py, "html": html})
     add("debounce", ["debounce", "delay input", "wait until stops typing"], "Debounce a function", "It waits until calls stop for `ms` milliseconds, then runs once. Great for search boxes!", "function debounce(fn, ms = 300) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n}\n\nconst onType = debounce((text) => console.log(\"search:\", text), 400);")
     add("throttle", ["throttle", "rate limit", "at most once"], "Throttle a function", "It runs at most once every `ms` milliseconds, useful for scroll and resize events!", "function throttle(fn, ms = 200) {\n  let last = 0;\n  return (...args) => {\n    const now = Date.now();\n    if (now - last >= ms) { last = now; fn(...args); }\n  };\n}")
     add("fetchjson", ["fetch", "json", "api", "request", "http", "get data"], "Fetch JSON with error handling", "It checks `response.ok`, so a 404 does not slip through as data!", "async function getJson(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error(\"Request failed: \" + res.status);\n  return res.json();\n}\n\ngetJson(\"https://example.com/data.json\")\n  .then((data) => console.log(data))\n  .catch((err) => console.error(err));", "import json\nfrom urllib.request import urlopen\n\ndef get_json(url):\n    with urlopen(url) as res:\n        return json.load(res)\n\nprint(get_json(\"https://example.com/data.json\"))")
@@ -358,17 +386,19 @@ def fn_root_3f81(root):
             return None
         lang = langOf(text, None if again else None) or ("js" if c.js else ("py" if c.py else "html"))
         if not c[lang]:
-            const alt = "js" if c.js else ("py" if c.py else "html")
+            alt = "js" if c.js else ("py" if c.py else "html")
             lang = alt
         src = c[lang]
         nm = regex(r"\b(?:called|named|name it)\s+([a-zA-Z_]\w*)", "").exec(text)
         fn = regex(r"function\s+([A-Za-z_]\w*)|def\s+([A-Za-z_]\w*)|const\s+([A-Za-z_]\w*)\s*=", "").exec(src)
         if nm and fn:
-            const old = fn[1] or fn[2] or fn[3]
-            src = src.split(new RegExp("\\b" + old + "\\b", "g")).join(nm[1])
+            old = fn[1] or fn[2] or fn[3]
+            src = src.split(RegExp("\\b" + old + "\\b", "g")).join(nm[1])
         other = (regex(r"(?:^|[\s(])(c\+\+|c#|java|rust|golang|php|ruby|swift|kotlin|typescript|perl|lua)(?=$|[\s?!.,)])", "i").exec(text) or [])[1] or ""
         lastCode = {"c": c, "lang": lang}
-        langs = ["js", "py", "html"].filter(lambda l: c[l] and l != lang)
+        def keep_l(l):
+            return c[l] and l != lang
+        langs = ["js", "py", "html"].filter(keep_l)
         return {"id": c.id, "title": c.title, "note": c.note, "lang": lang, "src": src, "langs": langs, "other": other}
     # =========================================================== 3. chat with memory
     JOKES = ["Why do programmers prefer dark mode? Because light attracts bugs!", "There are 10 kinds of people: those who understand binary and those who do not!", "A SQL query walks into a bar, sees two tables and asks: \"Can I join you?\"", "Why did the developer go broke? He used up all his cache!", "I would tell you a UDP joke, but you might not get it!", "How many programmers does it take to change a light bulb? None, that is a hardware problem!", "Why was the JavaScript developer sad? He did not know how to null his feelings!", "What is a bear's favorite editor? Vim, because it has such a deep growl curve!", "I asked my notes app for a joke. It said: \"Untitled\"!", "Why do Keydown chips never get lonely? They always come in a bubble!", "A programmer's partner says: \"Go to the store and get a loaf of bread. If they have eggs, get a dozen.\" He came home with 12 loaves!", "Why did the array break up with the loop? It felt like they were going in circles!", "Debugging: being the detective in a crime movie where you are also the murderer!", "Why did the function stay calm? It always returned!", "What did the CSS say to the HTML? \"Looking good today!\""]
@@ -386,7 +416,9 @@ def fn_root_3f81(root):
         if lastChat and AGAIN[lastChat] and regex(r"^\s*(another|again|one more|more|next|haha|lol)\b[\s!?.]*$", "i").test(t):
             t = AGAIN[lastChat]
         if (m := CHAT_RE.name.exec(t)) and not regex(r"\b(is|are)\b.*\?", "").test(t):
-            const n = m[1].trim().replace(regex(r"\b(and|but|i|so)\b.*$", "i"), "").trim().replace(regex(r"\b\w", "g"), lambda c: c.toUpperCase())
+            def replace_c_2(c):
+                return c.toUpperCase()
+            const n = m[1].trim().replace(regex(r"\b(and|but|i|so)\b.*$", "i"), "").trim().replace(regex(r"\b\w", "g"), replace_c_2)
             if n:
                 mem.set("name", n)
                 return {"md": "Nice to meet you, ++C}" + n + "++! I will remember your name on this device. You can ask me \"what is my name?\" any time!", "actions": [{"kind": "ask", "label": "What can you do?", "icon": "help", "text": "What can you do?"}]}
@@ -407,7 +439,9 @@ def fn_root_3f81(root):
             const notes = mem.get("notes", [])
             if not n and not notes.length:
                 return {"md": "I do not know anything about you yet! Tell me your name (\"my name is ...\") or say \"remember that ...\" and I will keep it on this device!", "actions": []}
-            return {"md": "Here is what I remember" + (" about ++C}" + n + "++" if n else "") + ":\n\n" + (notes.map(lambda x: "- " + x).join("\n") if notes.length else "- nothing else yet") + "\n\n-# Only stored on this device. Say \"forget everything\" to clear it!", "actions": [{"kind": "ask", "label": "Forget everything", "icon": "trash", "text": "Forget everything"}]}
+            def map_x(x):
+                return "- " + x
+            return {"md": "Here is what I remember" + (" about ++C}" + n + "++" if n else "") + ":\n\n" + (notes.map(map_x).join("\n") if notes.length else "- nothing else yet") + "\n\n-# Only stored on this device. Say \"forget everything\" to clear it!", "actions": [{"kind": "ask", "label": "Forget everything", "icon": "trash", "text": "Forget everything"}]}
         if riddle and CHAT_RE.giveup.test(t):
             const a = riddle[1]
             riddle = None
@@ -433,27 +467,31 @@ def fn_root_3f81(root):
             return {"md": "I rolled a d" + n + "... ++Y##" + (1 + rnd(n)) + "++!", "actions": [{"kind": "ask", "label": "Roll again", "icon": "sparkle", "text": "Roll a die"}]}
         if (m := CHAT_RE.random.exec(t)):
             const a = +m[2] if m[2] else 1
-            const b = +m[3] if m[3] else 100
-            const lo = Math.min(a, b)
-            const hi = Math.max(a, b)
+            b = +m[3] if m[3] else 100
+            lo = Math.min(a, b)
+            hi = Math.max(a, b)
             return {"md": "Your random number is ++Y##" + (lo + rnd(hi - lo + 1)) + "++ (from " + lo + " to " + hi + ")!", "actions": []}
         if (m := CHAT_RE.choose.exec(t)):
-            const opts = m[1].split(regex(r"\s*(?:,|\bor\b)\s*", "i")).map(lambda x: x.replace(regex(r"[?!.]+$", ""), "").trim()).filter(Boolean)
+            def map_x_2(x):
+                return x.replace(regex(r"[?!.]+$", ""), "").trim()
+            opts = m[1].split(regex(r"\s*(?:,|\bor\b)\s*", "i")).map(map_x_2).filter(Boolean)
             if opts.length > 1:
                 return {"md": "I pick ++Y##" + opts[rnd(opts.length)] + "++! Trust the bear!", "actions": [{"kind": "ask", "label": "Pick again", "icon": "sparkle", "text": t}]}
         if CHAT_RE.quote.test(t):
             lastChat = "quote"
             return {"md": "#C#" + QUOTES[rnd(QUOTES.length)] + "#", "actions": [{"kind": "ask", "label": "Another one", "icon": "sparkle", "text": "Inspire me"}]}
         if (m := CHAT_RE.feel.exec(t)):
-            const f = m[1].toLowerCase()
-            const who = mem.get("name", "")
-            const nm = ", " + who if who else ""
-            const R = {"bored": ["Bored" + nm + "? Let us fix that! I can tell you a joke, give you a riddle, or you can invent a brand new Keydown style with me!", ["Tell me a joke", "Give me a riddle", "Create a neon pink pill style"]], "sad": ["I am sorry you feel sad" + nm + ". I am only a small bear program, but I am here! Maybe a tiny win helps: write one sentence in a note, or hear something kind?", ["Inspire me", "Tell me a joke"]], "tired": ["Tired" + nm + "? Rest is productive too! If you must write, I can draft a document for you so you only have to edit it!", ["Write a to-do list", "Inspire me"]], "stressed": ["Take one slow breath" + nm + ". Then let us shrink the problem: write down the three things on your mind and I will help you order them!", ["Write a checklist", "Inspire me"]], "anxious": ["That sounds hard" + nm + ". One thing at a time: want me to turn what is on your mind into a small checklist?", ["Write a checklist"]], "happy": ["That is wonderful" + nm + "! Let us use the good mood: shall we make something fun, like a new style?", ["Create a rainbow pill style", "Tell me a joke"]], "excited": ["Ooh, I love that energy" + nm + "! What are we making?", ["Create a glossy gold style", "Write a project plan"]], "lonely": ["You are not alone" + nm + ", I am right here! I am a small program, but I enjoy the company. Want to chat, or play a riddle?", ["Give me a riddle", "Tell me a joke"]], "angry": ["That sounds frustrating" + nm + ". Let it out, then try this: write what annoyed you in a note, and delete it afterwards!", ["Inspire me"]], "sleepy": ["Sleepy" + nm + "? A short walk and a glass of water work wonders!", ["Inspire me"]], "nervous": ["Nerves mean it matters" + nm + "! Do you want help preparing? I can write a checklist or a plan!", ["Write a checklist"]], "proud": ["You should be proud" + nm + "! Tell me what you did!", []], "overwhelmed": ["Overwhelmed" + nm + "? Let us make the pile smaller: I can turn it into a checklist or a plan with small steps!", ["Write a checklist", "Write a plan"]]}
-            const r = R[f]
-            return {"md": r[0], "actions": r[1].map(lambda x: {"kind": "ask", "label": x, "icon": "sparkle", "text": x})}
+            f = m[1].toLowerCase()
+            who = mem.get("name", "")
+            nm = ", " + who if who else ""
+            R = {"bored": ["Bored" + nm + "? Let us fix that! I can tell you a joke, give you a riddle, or you can invent a brand new Keydown style with me!", ["Tell me a joke", "Give me a riddle", "Create a neon pink pill style"]], "sad": ["I am sorry you feel sad" + nm + ". I am only a small bear program, but I am here! Maybe a tiny win helps: write one sentence in a note, or hear something kind?", ["Inspire me", "Tell me a joke"]], "tired": ["Tired" + nm + "? Rest is productive too! If you must write, I can draft a document for you so you only have to edit it!", ["Write a to-do list", "Inspire me"]], "stressed": ["Take one slow breath" + nm + ". Then let us shrink the problem: write down the three things on your mind and I will help you order them!", ["Write a checklist", "Inspire me"]], "anxious": ["That sounds hard" + nm + ". One thing at a time: want me to turn what is on your mind into a small checklist?", ["Write a checklist"]], "happy": ["That is wonderful" + nm + "! Let us use the good mood: shall we make something fun, like a new style?", ["Create a rainbow pill style", "Tell me a joke"]], "excited": ["Ooh, I love that energy" + nm + "! What are we making?", ["Create a glossy gold style", "Write a project plan"]], "lonely": ["You are not alone" + nm + ", I am right here! I am a small program, but I enjoy the company. Want to chat, or play a riddle?", ["Give me a riddle", "Tell me a joke"]], "angry": ["That sounds frustrating" + nm + ". Let it out, then try this: write what annoyed you in a note, and delete it afterwards!", ["Inspire me"]], "sleepy": ["Sleepy" + nm + "? A short walk and a glass of water work wonders!", ["Inspire me"]], "nervous": ["Nerves mean it matters" + nm + "! Do you want help preparing? I can write a checklist or a plan!", ["Write a checklist"]], "proud": ["You should be proud" + nm + "! Tell me what you did!", []], "overwhelmed": ["Overwhelmed" + nm + "? Let us make the pile smaller: I can turn it into a checklist or a plan with small steps!", ["Write a checklist", "Write a plan"]]}
+            r = R[f]
+            def map_x_3(x):
+                return {"kind": "ask", "label": x, "icon": "sparkle", "text": x}
+            return {"md": r[0], "actions": r[1].map(map_x_3)}
         if (m := CHAT_RE.fav.exec(t)):
-            const w = m[1].toLowerCase().replace("colour", "color")
-            const L = {"color": "My favorite color is ++C}cyan++, obviously! It is the color of my fur-trimmed scarf!", "food": "Salmon and honey, in that order! What is yours?", "language": "I like JavaScript, because it runs right in the chat, and Python, because it reads like a friendly note!", "animal": "Bears, naturally! Second place goes to otters!", "style": "The Gel Bubble chip `#C#text#`! It is where I started, and it looks great on every page!", "chip": "Gel Bubble! #C#Bubble# is a classic!", "number": "Seven! It always feels lucky!", "season": "Autumn! Cozy notes, warm drinks and falling leaves!"}
+            w = m[1].toLowerCase().replace("colour", "color")
+            L = {"color": "My favorite color is ++C}cyan++, obviously! It is the color of my fur-trimmed scarf!", "food": "Salmon and honey, in that order! What is yours?", "language": "I like JavaScript, because it runs right in the chat, and Python, because it reads like a friendly note!", "animal": "Bears, naturally! Second place goes to otters!", "style": "The Gel Bubble chip `#C#text#`! It is where I started, and it looks great on every page!", "chip": "Gel Bubble! #C#Bubble# is a classic!", "number": "Seven! It always feels lucky!", "season": "Autumn! Cozy notes, warm drinks and falling leaves!"}
             return {"md": L[w] or "I do not have a favorite there yet!", "actions": []}
         if CHAT_RE.can.test(t):
             return {"md": "Here is what I can do:\n\n- ++C}Write documents++: plans, notes, letters, guides and 40+ more kinds\n- ++C}Make Keydown styles++: describe one (\"a glossy red pill\") and I build a real `@style` for you with a live preview\n- ++C}Write code++: JavaScript, Python, HTML and CSS from a shelf of patterns I know well, some you can run right here\n- ++C}Answer questions++ about Keydown and the Radii Office apps, plus a checked shelf of facts\n- ++C}Summarize++ your page or a pasted text\n- ++C}Chat++: jokes, riddles, dice, quotes, and I remember your name if you tell me\n\n-# I am a small program, not a giant neural network: when I do not know something I say so instead of guessing!", "actions": [{"kind": "ask", "label": "Make me a style", "icon": "sparkle", "text": "Create a glossy red pill style"}, {"kind": "ask", "label": "Write some code", "icon": "file", "text": "Write a debounce function"}, {"kind": "ask", "label": "Tell me a joke", "icon": "sparkle", "text": "Tell me a joke"}]}
@@ -487,6 +525,15 @@ def fn_root_3f81(root):
         if lastChat and regex(r"^\s*(another|again|one more|more|next|haha|lol)\b[\s!?.]*$", "i").test(t):
             return "chat"
         return None
-    codeTitles = lambda: CODE.map(lambda c: c.title)
-    root.LibSkills = {"shelf": CODE, "addPattern": lambda o: CODE.push(o), "codeTitles": codeTitles, "intent": intent, "style": style, "code": code, "chat": chat, "parseStyle": parseStyle, "buildStyle": buildStyle, "codeCount": lambda: CODE.length, "remember": lambda: {"name": mem.get("name", ""), "notes": mem.get("notes", [])}}
+    def codeTitles():
+        def map_c(c):
+            return c.title
+        return CODE.map(map_c)
+    def add_pattern(o):
+        return CODE.push(o)
+    def code_count():
+        return CODE.length
+    def remember_2():
+        return {"name": mem.get("name", ""), "notes": mem.get("notes", [])}
+    root.LibSkills = {"shelf": CODE, "addPattern": add_pattern, "codeTitles": codeTitles, "intent": intent, "style": style, "code": code, "chat": chat, "parseStyle": parseStyle, "buildStyle": buildStyle, "codeCount": code_count, "remember": remember_2}
 fn_root_3f81(window if typeof(window) != "undefined" else globalThis)

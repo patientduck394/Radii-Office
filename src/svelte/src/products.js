@@ -5,10 +5,10 @@ import { default as ProductFinder } from "./ProductFinder.svelte";
 import { default as DownloadDialog } from "./DownloadDialog.svelte";
 APPS = {inkpath: "Inkpath", mainkey: "Mainkey", imbuer: "Imbuer", writeout: "Writeout", amber: "Amber", omicron: "Omicron", formly: "Formly", opendb: "OpenDB", peeker: "Peeker", cabinet: "Cabinet", phosphor: "Phosphor", bitbook: "Bitbook", hexa: "Hexa", taskra: "Taskra", waterflow: "Waterflow", zonerider: "Zonerider", trigger: "Trigger", "waterflow-legacy": "Waterflow Legacy", yuzu: "Yuzu", delta: "Delta"};
 function start() {
-  let grid, popup;
+  let grid, host, popup;
   grid = document.querySelector(".product-grid");
   if (grid) {
-    const host = document.createElement("div");
+    host = document.createElement("div");
     grid.parentNode.insertBefore(host, grid);
     mount(ProductFinder, {target: host, props: {grid: grid, archives: document.getElementById("archives")}});
   }
@@ -17,7 +17,10 @@ function start() {
     let name;
     name = APPS[b.getAttribute("data-download-app")];
     if (name) {
-      b.addEventListener("click", () => popup.open(name));
+      function on_click() {
+        return popup.open(name);
+      }
+      b.addEventListener("click", on_click);
     }
   }
   document.querySelectorAll("[data-download-app]").forEach(each_b);

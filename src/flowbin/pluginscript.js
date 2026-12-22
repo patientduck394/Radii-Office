@@ -8,10 +8,10 @@ function fn_root_rul4(root) {
     this.line = line || 0;
     this.ps = true;
   }
-  function fn_2() {
+  function to_string() {
     return ((this.line ? (("Line " + this.line) + ": ") : "")) + this.message;
   }
-  PSError.prototype.toString = fn_2;
+  PSError.prototype.toString = to_string;
   KEYWORDS = {def: 1, return: 1, if: 1, elif: 1, else: 1, while: 1, for: 1, in: 1, break: 1, continue: 1, pass: 1, and: 1, or: 1, not: 1, is: 1, lambda: 1, try: 1, except: 1, finally: 1, raise: 1, global: 1, import: 1, from: 1, as: 1, del: 1};
   OPS3 = ["**=", "//=", "..."];
   OPS2 = ["==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "//", "**", "->"];
@@ -205,14 +205,14 @@ function fn_root_rul4(root) {
     let toks, p, peek, next, isOp, isKw, err, eatOp, eatKw, acceptOp, acceptKw, nl, out;
     toks = tokenize(src);
     p = 0;
-    function fn_3() {
+    function fn_2() {
       return toks[p];
     }
-    function fn_4() {
+    function fn_3() {
       return toks[((p++))];
     }
-    peek = fn_3;
-    next = fn_4;
+    peek = fn_2;
+    next = fn_3;
     function fn_v(v) {
       let t;
       t = toks[p];
@@ -259,14 +259,14 @@ function fn_root_rul4(root) {
       return false;
     }
     acceptKw = fn_v_6;
-    function fn_5() {
+    function fn_4() {
       if (peek().t === "NEWLINE") {
         p += 1;
       } else if ((peek().t !== "EOF") && (peek().t !== "DEDENT")) {
         err("Something unexpected is at the end of this line");
       }
     }
-    nl = fn_5;
+    nl = fn_4;
     function block() {
       let s;
       eatOp(":");
@@ -920,7 +920,7 @@ function fn_root_rul4(root) {
     return out;
   }
   origTokenize = tokenize;
-  function fn_s(s) {
+  function tokenize_2(s) {
     function map_t(t) {
       if ((t.t === "NAME") && (t.v === "None")) {
         return {t: "KW", v: "None", line: t.line};
@@ -932,16 +932,16 @@ function fn_root_rul4(root) {
     }
     return origTokenize(s).map(map_t);
   }
-  tokenize = fn_s;
+  tokenize = tokenize_2;
   BLOCKED = {constructor: 1, __proto__: 1, prototype: 1, __defineGetter__: 1, __defineSetter__: 1, __lookupGetter__: 1, __lookupSetter__: 1, hasOwnProperty: 1, toString: 1, valueOf: 1, isPrototypeOf: 1, propertyIsEnumerable: 1, toLocaleString: 1};
   function fn_o(o) {
     return (((o !== null) && ((typeof o) === "object")) && (!Array.isArray(o))) && (Object.getPrototypeOf(o) === null);
   }
   isDict = fn_o;
-  function fn_6() {
+  function fn_5() {
     return Object.create(null);
   }
-  newDict = fn_6;
+  newDict = fn_5;
   function fn_v_7(v) {
     return ((v === null) || (v === undefined)) ? "NoneType" : ((((typeof v) === "boolean") ? "bool" : ((((typeof v) === "number") ? ((Number.isInteger(v) ? "int" : "float")) : ((((typeof v) === "string") ? "str" : ((Array.isArray(v) ? "list" : ((((typeof v) === "function") ? "function" : ((isDict(v) ? "dict" : "object"))))))))))));
   }
@@ -1093,7 +1093,7 @@ function fn_root_rul4(root) {
     this.parent = parent || null;
     this.globals = null;
   }
-  function fn_n(n) {
+  function lookup_2(n) {
     for (var s = this; s; s = s.parent) {
       if (n in s.vars) {
         return s;
@@ -1101,18 +1101,18 @@ function fn_root_rul4(root) {
     }
     return null;
   }
-  Scope.prototype.lookup = fn_n;
+  Scope.prototype.lookup = lookup_2;
   function run(src, globals, opts) {
     let ast, steps, MAX, depth, MAXD, out, root0, B, tick, RET, BRK, CNT, STR, LIST, DICT, own, AG, top, cache;
     opts = opts || {};
-    function fn_7() {
+    function fn_6() {
     }
     ast = parse(src);
     steps = 0;
     MAX = opts.maxSteps || 4000000;
     depth = 0;
     MAXD = 150;
-    out = opts.print || (fn_7);
+    out = opts.print || (fn_6);
     root0 = new Scope(null);
     B = builtins();
     var name;
@@ -1146,12 +1146,12 @@ function fn_root_rul4(root) {
         throw new PSError((typeName(v) + " is not something you can loop over"), line);
       }
       iter = fn_v_9;
-      function fn_8() {
+      function print_2() {
         out(Array.prototype.map.call(arguments, str).join(" "));
         return null;
       }
-      b.print = fn_8;
-      function fn_v_10(v) {
+      b.print = print_2;
+      function len_2(v) {
         if (((typeof v) === "string") || Array.isArray(v)) {
           return v.length;
         }
@@ -1160,8 +1160,8 @@ function fn_root_rul4(root) {
         }
         throw new PSError("len() needs a string, list or dict");
       }
-      b.len = fn_v_10;
-      function fn_a(a, bb, c) {
+      b.len = len_2;
+      function range_2(a, bb, c) {
         let s, st, r;
         s = 0;
         var e;
@@ -1193,13 +1193,13 @@ function fn_root_rul4(root) {
         }
         return r;
       }
-      b.range = fn_a;
-      function fn_v_11(v) {
+      b.range = range_2;
+      function str_2(v) {
         return (v === undefined) ? "" : str(v);
       }
-      b.str = fn_v_11;
+      b.str = str_2;
       b.repr = repr;
-      function fn_v_12(v, base) {
+      function int_2(v, base) {
         if ((typeof v) === "string") {
           var n = parseInt(v.trim(), (base || 10));
           if (isNaN(n)) {
@@ -1218,8 +1218,8 @@ function fn_root_rul4(root) {
         }
         return (v < 0) ? Math.ceil(v) : Math.floor(v);
       }
-      b.int = fn_v_12;
-      function fn_v_13(v) {
+      b.int = int_2;
+      function float_2(v) {
         if ((typeof v) === "string") {
           var n = parseFloat(v.trim());
           if (isNaN(n)) {
@@ -1232,17 +1232,17 @@ function fn_root_rul4(root) {
         }
         return +v;
       }
-      b.float = fn_v_13;
-      function fn_v_14(v) {
+      b.float = float_2;
+      function bool_2(v) {
         return truthy(v);
       }
-      b.bool = fn_v_14;
-      function fn_v_15(v) {
+      b.bool = bool_2;
+      function list_2(v) {
         return (v === undefined) ? [] : iter(v).slice();
       }
-      b.list = fn_v_15;
+      b.list = list_2;
       b.tuple = b.list;
-      function fn_v_16(v) {
+      function dict_2(v) {
         let d;
         d = newDict();
         if (v) {
@@ -1260,8 +1260,8 @@ function fn_root_rul4(root) {
         }
         return d;
       }
-      b.dict = fn_v_16;
-      function fn_v_17(v, s) {
+      b.dict = dict_2;
+      function sum_2(v, s) {
         let t;
         t = (s === undefined) ? 0 : s;
         function each_x(x) {
@@ -1270,9 +1270,9 @@ function fn_root_rul4(root) {
         iter(v).forEach(each_x);
         return t;
       }
-      b.sum = fn_v_17;
+      b.sum = sum_2;
       function fn_name(name, sign) {
-        function fn_9() {
+        function fn_7() {
           let a, list, kw, key, best, bk;
           a = arguments;
           list = (a.length === 1) ? iter(a[0]) : Array.prototype.slice.call(a);
@@ -1295,13 +1295,13 @@ function fn_root_rul4(root) {
           }
           return best;
         }
-        return fn_9;
+        return fn_7;
       }
       pick = fn_name;
       b.min = pick("min", (-1));
       b.max = pick("max", 1);
       b.abs = Math.abs;
-      function fn_v_18(v, nd) {
+      function round_2(v, nd) {
         let f;
         if (!nd) {
           return Math.round(v);
@@ -1309,25 +1309,25 @@ function fn_root_rul4(root) {
         f = Math.pow(10, nd);
         return Math.round((v * f)) / f;
       }
-      b.round = fn_v_18;
-      function fn_v_19(v, kw) {
+      b.round = round_2;
+      function sorted_2(v, kw) {
         let l;
         l = iter(v).slice();
         return sortList(l, kw);
       }
-      b.sorted = fn_v_19;
-      function fn_v_20(v) {
+      b.sorted = sorted_2;
+      function reversed_2(v) {
         return iter(v).slice().reverse();
       }
-      b.reversed = fn_v_20;
-      function fn_v_21(v, s) {
+      b.reversed = reversed_2;
+      function enumerate_2(v, s) {
         function map_x(x, i) {
           return [(i + ((s || 0))), x];
         }
         return iter(v).map(map_x);
       }
-      b.enumerate = fn_v_21;
-      function fn_10() {
+      b.enumerate = enumerate_2;
+      function zip_2() {
         let ls, n, r;
         function call_fn_x(x) {
           return iter(x);
@@ -1346,39 +1346,39 @@ function fn_root_rul4(root) {
         }
         return r;
       }
-      b.zip = fn_10;
-      function fn_f(f, v) {
+      b.zip = zip_2;
+      function map_2(f, v) {
         function map_x_2(x) {
           return f(x);
         }
         return iter(v).map(map_x_2);
       }
-      b.map = fn_f;
-      function fn_f_2(f, v) {
+      b.map = map_2;
+      function filter_2(f, v) {
         function keep_x(x) {
           return f ? truthy(f(x)) : truthy(x);
         }
         return iter(v).filter(keep_x);
       }
-      b.filter = fn_f_2;
-      function fn_v_22(v) {
+      b.filter = filter_2;
+      function any_2(v) {
         return iter(v).some(truthy);
       }
-      b.any = fn_v_22;
-      function fn_v_23(v) {
+      b.any = any_2;
+      function all_2(v) {
         return iter(v).every(truthy);
       }
-      b.all = fn_v_23;
+      b.all = all_2;
       b.type = typeName;
-      function fn_n_2(n) {
+      function chr_2(n) {
         return String.fromCharCode(n);
       }
-      b.chr = fn_n_2;
-      function fn_s_2(s) {
+      b.chr = chr_2;
+      function ord_2(s) {
         return String(s).charCodeAt(0);
       }
-      b.ord = fn_s_2;
-      function fn_v_24(v, t) {
+      b.ord = ord_2;
+      function isinstance_2(v, t) {
         let tn, names;
         tn = typeName(v);
         function map_x_3(x) {
@@ -1387,18 +1387,18 @@ function fn_root_rul4(root) {
         names = ((Array.isArray(t) ? t : [t])).map(map_x_3);
         return (names.indexOf(tn) >= 0) || ((tn === "int") && (names.indexOf("float") >= 0));
       }
-      b.isinstance = fn_v_24;
+      b.isinstance = isinstance_2;
       function each_n(n) {
         b[n].psName = n;
       }
       ["str", "int", "float", "bool", "list", "dict"].forEach(each_n);
-      function fn_m_2(m) {
+      function exception(m) {
         let e;
         e = newDict();
         e.message = (m === undefined) ? "" : str(m);
         return e;
       }
-      b.Exception = fn_m_2;
+      b.Exception = exception;
       b.sqrt = Math.sqrt;
       b.sin = Math.sin;
       b.cos = Math.cos;
@@ -1409,30 +1409,30 @@ function fn_root_rul4(root) {
       b.pow = Math.pow;
       b.log = Math.log;
       b.exp = Math.exp;
-      function fn_d(d) {
+      function radians_2(d) {
         return (d * Math.PI) / 180;
       }
-      b.radians = fn_d;
-      function fn_r(r) {
+      b.radians = radians_2;
+      function degrees_2(r) {
         return (r * 180) / Math.PI;
       }
-      b.degrees = fn_r;
+      b.degrees = degrees_2;
       b.pi = Math.PI;
       b.e = Math.E;
       b.random = Math.random;
-      function fn_a_2(a, c) {
+      function randint_2(a, c) {
         return a + Math.floor((Math.random() * (((c - a) + 1))));
       }
-      b.randint = fn_a_2;
-      function fn_a_3(a, c) {
+      b.randint = randint_2;
+      function uniform_2(a, c) {
         return a + (Math.random() * ((c - a)));
       }
-      b.uniform = fn_a_3;
-      function fn_l(l) {
+      b.uniform = uniform_2;
+      function choice_2(l) {
         return l[Math.floor((Math.random() * l.length))];
       }
-      b.choice = fn_l;
-      function fn_l_2(l) {
+      b.choice = choice_2;
+      function shuffle_2(l) {
         for (var i = l.length - 1; i > 0; i -= 1) {
           var j = Math.floor((Math.random() * ((i + 1))));
           var t = l[i];
@@ -1441,11 +1441,11 @@ function fn_root_rul4(root) {
         }
         return l;
       }
-      b.shuffle = fn_l_2;
-      function fn_v_25(v, lo, hi) {
+      b.shuffle = shuffle_2;
+      function clamp_2(v, lo, hi) {
         return Math.max(lo, Math.min(hi, v));
       }
-      b.clamp = fn_v_25;
+      b.clamp = clamp_2;
       return b;
     }
     function sortList(l, kw) {
@@ -1467,22 +1467,22 @@ function fn_root_rul4(root) {
       }
       return l;
     }
-    function fn_s_3(s) {
+    function upper_2(s) {
       return s.toUpperCase();
     }
-    function fn_s_4(s) {
+    function lower_2(s) {
       return s.toLowerCase();
     }
-    function fn_s_5(s, c) {
-      return c ? s.replace(new RegExp((((("^[" + esc(c)) + "]+|[") + esc(c)) + "]+$"), "g"), "") : s.trim();
+    function strip_2(s, c) {
+      return c ? s.replace(RegExp((((("^[" + esc(c)) + "]+|[") + esc(c)) + "]+$"), "g"), "") : s.trim();
     }
-    function fn_s_6(s) {
+    function lstrip_2(s) {
       return s.replace(/^\s+/, "");
     }
-    function fn_s_7(s) {
+    function rstrip_2(s) {
       return s.replace(/\s+$/, "");
     }
-    function fn_s_8(s, sep, mx) {
+    function split_2(s, sep, mx) {
       let parts;
       if ((sep === undefined) || (sep === null)) {
         function keep_x_2(x) {
@@ -1496,7 +1496,7 @@ function fn_root_rul4(root) {
       }
       return parts;
     }
-    function fn_s_9(s, l) {
+    function join_2(s, l) {
       function map_x_4(x) {
         if ((typeof x) !== "string") {
           throw new PSError("join() needs strings (use str() first)");
@@ -1505,25 +1505,25 @@ function fn_root_rul4(root) {
       }
       return l.map(map_x_4).join(s);
     }
-    function fn_s_10(s, a, b) {
+    function replace_2(s, a, b) {
       return s.split(a).join(b);
     }
-    function fn_s_11(s, p) {
+    function startswith_2(s, p) {
       function any_x(x) {
         return s.startsWith(x);
       }
       return Array.isArray(p) ? p.some(any_x) : s.startsWith(p);
     }
-    function fn_s_12(s, p) {
+    function endswith_2(s, p) {
       function any_x_2(x) {
         return s.endsWith(x);
       }
       return Array.isArray(p) ? p.some(any_x_2) : s.endsWith(p);
     }
-    function fn_s_13(s, x, st) {
+    function find_2(s, x, st) {
       return s.indexOf(x, (st || 0));
     }
-    function fn_s_14(s, x) {
+    function index_2(s, x) {
       let i;
       i = s.indexOf(x);
       if (i < 0) {
@@ -1531,64 +1531,64 @@ function fn_root_rul4(root) {
       }
       return i;
     }
-    function fn_s_15(s, x) {
+    function count_2(s, x) {
       return (x === "") ? (s.length + 1) : (s.split(x).length - 1);
     }
-    function fn_s_16(s) {
+    function title_2(s) {
       function replace_w(w) {
         return w[0].toUpperCase() + w.slice(1).toLowerCase();
       }
       return s.replace(/\w\S*/g, replace_w);
     }
-    function fn_s_17(s) {
+    function capitalize_2(s) {
       return s ? (s[0].toUpperCase() + s.slice(1).toLowerCase()) : s;
     }
-    function fn_s_18(s) {
+    function swapcase_2(s) {
       function map_c(c) {
         return (c === c.toUpperCase()) ? c.toLowerCase() : c.toUpperCase();
       }
       return Array.from(s).map(map_c).join("");
     }
-    function fn_s_19(s) {
+    function isdigit_2(s) {
       return /^\d+$/.test(s);
     }
-    function fn_s_20(s) {
+    function isalpha_2(s) {
       return /^[A-Za-zÀ-￿]+$/.test(s);
     }
-    function fn_s_21(s) {
+    function isalnum_2(s) {
       return /^[A-Za-z0-9À-￿]+$/.test(s);
     }
-    function fn_s_22(s) {
+    function isspace_2(s) {
       return /^\s+$/.test(s);
     }
-    function fn_s_23(s) {
+    function isupper_2(s) {
       return (s !== s.toLowerCase()) && (s === s.toUpperCase());
     }
-    function fn_s_24(s) {
+    function islower_2(s) {
       return (s !== s.toUpperCase()) && (s === s.toLowerCase());
     }
-    function fn_s_25(s) {
+    function splitlines_2(s) {
       return s.split(/\r?\n/);
     }
-    function fn_s_26(s, n) {
+    function zfill_2(s, n) {
       while (s.length < n) {
         s = "0" + s;
       }
       return s;
     }
-    function fn_s_27(s, n, c) {
+    function ljust_2(s, n, c) {
       while (s.length < n) {
         s += c || " ";
       }
       return s;
     }
-    function fn_s_28(s, n, c) {
+    function rjust_2(s, n, c) {
       while (s.length < n) {
         s = ((c || " ")) + s;
       }
       return s;
     }
-    function fn_s_29(s, n, c) {
+    function center_2(s, n, c) {
       let l;
       l = true;
       while (s.length < n) {
@@ -1597,7 +1597,7 @@ function fn_root_rul4(root) {
       }
       return s;
     }
-    function fn_s_30(s) {
+    function format_2(s) {
       let a, kw, i;
       a = Array.prototype.slice.call(arguments, 1);
       kw = (((a.length && a[(a.length - 1)]) && ((typeof a[(a.length - 1)]) === "object")) && (!Array.isArray(a[(a.length - 1)]))) ? a.pop() : {};
@@ -1609,35 +1609,35 @@ function fn_root_rul4(root) {
       }
       return s.replace(/\{([^{}]*)\}/g, replace_m);
     }
-    function fn_s_31(s, p) {
+    function removeprefix_2(s, p) {
       return s.startsWith(p) ? s.slice(p.length) : s;
     }
-    function fn_s_32(s, p) {
+    function removesuffix_2(s, p) {
       return (p && s.endsWith(p)) ? s.slice(0, (-p.length)) : s;
     }
-    STR = {upper: fn_s_3, lower: fn_s_4, strip: fn_s_5, lstrip: fn_s_6, rstrip: fn_s_7, split: fn_s_8, join: fn_s_9, replace: fn_s_10, startswith: fn_s_11, endswith: fn_s_12, find: fn_s_13, index: fn_s_14, count: fn_s_15, title: fn_s_16, capitalize: fn_s_17, swapcase: fn_s_18, isdigit: fn_s_19, isalpha: fn_s_20, isalnum: fn_s_21, isspace: fn_s_22, isupper: fn_s_23, islower: fn_s_24, splitlines: fn_s_25, zfill: fn_s_26, ljust: fn_s_27, rjust: fn_s_28, center: fn_s_29, format: fn_s_30, removeprefix: fn_s_31, removesuffix: fn_s_32};
-    function fn_l_3(l, v) {
+    STR = {upper: upper_2, lower: lower_2, strip: strip_2, lstrip: lstrip_2, rstrip: rstrip_2, split: split_2, join: join_2, replace: replace_2, startswith: startswith_2, endswith: endswith_2, find: find_2, index: index_2, count: count_2, title: title_2, capitalize: capitalize_2, swapcase: swapcase_2, isdigit: isdigit_2, isalpha: isalpha_2, isalnum: isalnum_2, isspace: isspace_2, isupper: isupper_2, islower: islower_2, splitlines: splitlines_2, zfill: zfill_2, ljust: ljust_2, rjust: rjust_2, center: center_2, format: format_2, removeprefix: removeprefix_2, removesuffix: removesuffix_2};
+    function append_2(l, v) {
       l.push(v);
       return null;
     }
-    function fn_l_4(l, v) {
+    function extend_2(l, v) {
       function each_x_2(x) {
         l.push(x);
       }
       v.forEach(each_x_2);
       return null;
     }
-    function fn_l_5(l, i, v) {
+    function insert_2(l, i, v) {
       l.splice(i, 0, v);
       return null;
     }
-    function fn_l_6(l, i) {
+    function pop_2(l, i) {
       if (!l.length) {
         throw new PSError("pop from an empty list");
       }
       return (i === undefined) ? l.pop() : l.splice(((i < 0) ? (l.length + i) : i), 1)[0];
     }
-    function fn_l_7(l, v) {
+    function remove_2(l, v) {
       for (var i = 0; i < l.length; i += 1) {
         if (eq(l[i], v)) {
           l.splice(i, 1);
@@ -1646,7 +1646,7 @@ function fn_root_rul4(root) {
       }
       throw new PSError("That value is not in the list");
     }
-    function fn_l_8(l, v) {
+    function index_3(l, v) {
       for (var i = 0; i < l.length; i += 1) {
         if (eq(l[i], v)) {
           return i;
@@ -1654,54 +1654,54 @@ function fn_root_rul4(root) {
       }
       throw new PSError("That value is not in the list");
     }
-    function fn_l_9(l, v) {
+    function count_3(l, v) {
       function keep_x_3(x) {
         return eq(x, v);
       }
       return l.filter(keep_x_3).length;
     }
-    function fn_l_10(l, kw) {
+    function sort_2(l, kw) {
       sortList(l, kw);
       return null;
     }
-    function fn_l_11(l) {
+    function reverse_2(l) {
       l.reverse();
       return null;
     }
-    function fn_l_12(l) {
+    function copy_2(l) {
       return l.slice();
     }
-    function fn_l_13(l) {
+    function clear_2(l) {
       l.length = 0;
       return null;
     }
-    LIST = {append: fn_l_3, extend: fn_l_4, insert: fn_l_5, pop: fn_l_6, remove: fn_l_7, index: fn_l_8, count: fn_l_9, sort: fn_l_10, reverse: fn_l_11, copy: fn_l_12, clear: fn_l_13};
-    function fn_d_2(d, k, dflt) {
+    LIST = {append: append_2, extend: extend_2, insert: insert_2, pop: pop_2, remove: remove_2, index: index_3, count: count_3, sort: sort_2, reverse: reverse_2, copy: copy_2, clear: clear_2};
+    function get_2(d, k, dflt) {
       return (k in d) ? d[k] : (((dflt === undefined) ? null : dflt));
     }
-    function fn_d_3(d) {
+    function keys_2(d) {
       return Object.keys(d);
     }
-    function fn_d_4(d) {
+    function values_2(d) {
       function map_k_2(k) {
         return d[k];
       }
       return Object.keys(d).map(map_k_2);
     }
-    function fn_d_5(d) {
+    function items_2(d) {
       function map_k_3(k) {
         return [k, d[k]];
       }
       return Object.keys(d).map(map_k_3);
     }
-    function fn_d_6(d, o) {
+    function update_2(d, o) {
       function each_k_2(k) {
         d[k] = o[k];
       }
       Object.keys(o).forEach(each_k_2);
       return null;
     }
-    function fn_d_7(d, k, dflt) {
+    function pop_3(d, k, dflt) {
       if (k in d) {
         var v = d[k];
         delete d[k];
@@ -1712,13 +1712,13 @@ function fn_root_rul4(root) {
       }
       throw new PSError((("Key " + repr(k)) + " is not in the dict"));
     }
-    function fn_d_8(d, k, v) {
+    function setdefault_2(d, k, v) {
       if (!(k in d)) {
         d[k] = (v === undefined) ? null : v;
       }
       return d[k];
     }
-    function fn_d_9(d) {
+    function copy_3(d) {
       let n;
       n = newDict();
       function each_k_3(k) {
@@ -1727,14 +1727,14 @@ function fn_root_rul4(root) {
       Object.keys(d).forEach(each_k_3);
       return n;
     }
-    function fn_d_10(d) {
+    function clear_3(d) {
       function each_k_4(k) {
         delete d[k];
       }
       Object.keys(d).forEach(each_k_4);
       return null;
     }
-    DICT = {get: fn_d_2, keys: fn_d_3, values: fn_d_4, items: fn_d_5, update: fn_d_6, pop: fn_d_7, setdefault: fn_d_8, copy: fn_d_9, clear: fn_d_10};
+    DICT = {get: get_2, keys: keys_2, values: values_2, items: items_2, update: update_2, pop: pop_3, setdefault: setdefault_2, copy: copy_3, clear: clear_3};
     function esc(s) {
       return String(s).replace(/[\\\]\[^-]/g, "\\$&");
     }
@@ -1744,22 +1744,22 @@ function fn_root_rul4(root) {
     own = fn_t_2;
     function method(o, n, line) {
       if (((typeof o) === "string") && own(STR, n)) {
-        function fn_11() {
+        function fn_8() {
           return STR[n].apply(null, [o].concat(Array.prototype.slice.call(arguments)));
         }
-        return fn_11;
+        return fn_8;
       }
       if (Array.isArray(o) && own(LIST, n)) {
-        function fn_12() {
+        function fn_9() {
           return LIST[n].apply(null, [o].concat(Array.prototype.slice.call(arguments)));
         }
-        return fn_12;
+        return fn_9;
       }
       if (isDict(o) && own(DICT, n)) {
-        function fn_13() {
+        function fn_10() {
           return DICT[n].apply(null, [o].concat(Array.prototype.slice.call(arguments)));
         }
-        return fn_13;
+        return fn_10;
       }
       return undefined;
     }
@@ -2019,7 +2019,7 @@ function fn_root_rul4(root) {
     }
     function makeFn(node, scope, name) {
       let fn;
-      function fn_14() {
+      function fn_11() {
         let args, kw;
         if (depth === 0) {
           steps = 0;
@@ -2032,7 +2032,7 @@ function fn_root_rul4(root) {
         }
         return callPS(node, scope, args, kw, name);
       }
-      fn = fn_14;
+      fn = fn_11;
       fn.psName = name;
       fn.psNode = node;
       fn.psScope = scope;
@@ -2477,13 +2477,13 @@ function fn_root_rul4(root) {
                   }
                   var h0 = n.hs[0];
                   if (h0.name) {
-                    function fn_15() {
+                    function fn_12() {
                       let d;
                       d = newDict();
                       d.message = e.message;
                       return d;
                     }
-                    scope.vars[h0.name] = fn_15();
+                    scope.vars[h0.name] = fn_12();
                   }
                   res = execBlock(h0.b, scope);
                 }
@@ -2509,20 +2509,20 @@ function fn_root_rul4(root) {
     }
     top = execBlock(ast, root0);
     cache = Object.create(null);
-    function fn_fn(fn, args) {
+    function call_2(fn, args) {
       return callValue(fn, (args || []), null, 0);
     }
-    function fn_n_3(n) {
+    function declare_2(n) {
       AG[n] = true;
     }
-    function fn_code(code) {
+    function exec_2(code) {
       let a;
       a = cache[("x" + code)] || (cache[("x" + code)] = parse(code));
       steps = 0;
       depth = 0;
       return execBlock(a, root0);
     }
-    function fn_code_2(code) {
+    function eval_expr(code) {
       let a, v;
       a = cache[("e" + code)] || (cache[("e" + code)] = parse((("__r__ = (" + code) + ")")));
       steps = 0;
@@ -2531,7 +2531,7 @@ function fn_root_rul4(root) {
       v = root0.vars.__r__;
       return (v === undefined) ? null : v;
     }
-    return {scope: root0, call: fn_fn, declare: fn_n_3, exec: fn_code, evalExpr: fn_code_2};
+    return {scope: root0, call: call_2, declare: declare_2, exec: exec_2, evalExpr: eval_expr};
   }
   PS.PSError = PSError;
   PS.isDict = isDict;
@@ -2539,7 +2539,7 @@ function fn_root_rul4(root) {
   PS.parse = parse;
   PS.run = run;
   PS.repr = repr;
-  function fn_code_3(code) {
+  function looks_like(code) {
     code = String((code || ""));
     if (/^\s*#\s*(language|lang)\s*[:=]\s*pluginscript/im.test(code)) {
       return true;
@@ -2552,6 +2552,6 @@ function fn_root_rul4(root) {
     }
     return (/^\s*#/m.test(code) || /^\s*(def |@command|command\(|on\(|for \w+ in |if .*:\s*$)/m.test(code));
   }
-  PS.looksLike = fn_code_3;
+  PS.looksLike = looks_like;
 }
 fn_root_rul4((((typeof window) !== "undefined") ? window : globalThis));

@@ -28,7 +28,10 @@ def fn_root_o7ts(root):
     if root.KeydownNext:
         return
     doc = root.document
-    esc = lambda s: String("" if s == None else s).replace(regex("[&<>\"']", "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c])
+    def esc(s):
+        def replace_c(c):
+            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]
+        return String("" if s == None else s).replace(regex("[&<>\"']", "g"), replace_c)
     def hash(s):
         h = 5381
         cfor let i = 0; i < s.length; i += 1:
@@ -38,10 +41,11 @@ def fn_root_o7ts(root):
     BLOCK = regex(r"^(DIV|P|LI|H[1-6]|BLOCKQUOTE|PRE|UL|OL|TABLE|SECTION|ARTICLE|FIGURE|HEADER|FOOTER|DL|DT|DD|FIGCAPTION|HR)$", "")
     def changed(el):
         try:
-            el.dispatchEvent(new Event("input", {"bubbles": True}))
+            el.dispatchEvent(Event("input", {"bubbles": True}))
         except Exception as e:
             pass
-    isEditing = lambda el: not not (el and (el.isContentEditable or el.closest and el.closest("[contenteditable=\"true\"]") or el.querySelector and el.querySelector("[contenteditable=\"true\"]")))
+    def isEditing(el):
+        return not not (el and (el.isContentEditable or el.closest and el.closest("[contenteditable=\"true\"]") or el.querySelector and el.querySelector("[contenteditable=\"true\"]")))
     # ---------- the look of everything it makes ----------
     def injectCss():
         if doc.getElementById("kdx-base-css"):
@@ -62,9 +66,11 @@ def fn_root_o7ts(root):
                 continue
             # only spaces and newlines between two blocks (or at the start or end of one) is just how the HTML was written, not a line break somebody typed
             if not t.nodeValue.trim():
-                const a = t.previousSibling
-                const b = t.nextSibling
-                const block = lambda n: n and n.nodeType == 1 and (BLOCK.test(n.tagName) or n.classList.contains("kdx-block"))
+                a = t.previousSibling
+                b = t.nextSibling
+                def fn_n(n):
+                    return n and n.nodeType == 1 and (BLOCK.test(n.tagName) or n.classList.contains("kdx-block"))
+                block = fn_n
                 if block(a) or block(b) or not a and not b:
                     continue
             hits.push(t)
@@ -94,8 +100,12 @@ def fn_root_o7ts(root):
                         walk(n)
                         cur = None
                         continue
-                    const hasBlocks = Array.from(n.children).some(lambda c: BLOCK.test(c.tagName) or c.classList.contains("kdx-block"))
-                    const hasBr = Array.from(n.children).some(lambda c: c.tagName == "BR" and c != n.lastChild)
+                    def any_c(c):
+                        return BLOCK.test(c.tagName) or c.classList.contains("kdx-block")
+                    hasBlocks = Array.from(n.children).some(any_c)
+                    def any_c_2(c):
+                        return c.tagName == "BR" and c != n.lastChild
+                    hasBr = Array.from(n.children).some(any_c_2)
                     if (hasBlocks or hasBr) and not regex(r"^(PRE|TABLE|HR)$", "").test(n.tagName):
                         walk(n)
                         cur = None
@@ -125,7 +135,8 @@ def fn_root_o7ts(root):
         out.forEach(each_L)
         return out
     # the typed text of a line (list items get their "* " back)
-    typed = lambda L: "* " + L.text.trim() if L.li and not regex(r"^\s*\*\s", "").test(L.text) else L.text.trim()
+    def typed(L):
+        return "* " + L.text.trim() if L.li and not regex(r"^\s*\*\s", "").test(L.text) else L.text.trim()
     def removeLine(L):
         def each_n(n):
             p = n.parentNode
@@ -135,7 +146,7 @@ def fn_root_o7ts(root):
             # an emptied list or paragraph goes too
             q = p
             while q and q != doc.body and q.childNodes.length == 0 and regex(r"^(UL|OL|P|LI|DIV)$", "").test(q.tagName) and not q.hasAttribute("contenteditable") and not q.id:
-                const up = q.parentNode
+                up = q.parentNode
                 up.removeChild(q)
                 q = up
         L.nodes.forEach(each_n)
@@ -144,11 +155,12 @@ def fn_root_o7ts(root):
         if first and first.parentNode:
             first.parentNode.insertBefore(el, first)
     # lines -> the text a person typed (for data-kd-src)
-    srcOf = lambda ls: ls.map(typed).join("\n")
+    def srcOf(ls):
+        return ls.map(typed).join("\n")
     # ==================================================================
     # 1. CUSTOM TAGS
     # ==================================================================
-    tagRules = new Map()
+    tagRules = Map()
     # class -> css text
     def tagCssEl():
         st = doc.getElementById("kdx-tags-css")
@@ -202,15 +214,15 @@ def fn_root_o7ts(root):
         rootEl.querySelectorAll(".kdx-def[data-kd-src]").forEach(each_el)
         ls = lines(rootEl)
         cfor let i = 0; i < ls.length; i += 1:
-            const t = ls[i].text.trim()
+            t = ls[i].text.trim()
             if not regex(r"^@style\s", "").test(t):
                 continue
-            let j = i
-            let text = t
-            let depth = (t.match(regex(r"\{", "g")) or []).length - (t.match(regex(r"\}", "g")) or []).length
+            j = i
+            text = t
+            depth = (t.match(regex(r"\{", "g")) or []).length - (t.match(regex(r"\}", "g")) or []).length
             while depth > 0 and j + 1 < ls.length and j - i < 40:
                 j += 1
-                const u = ls[j].text.trim()
+                u = ls[j].text.trim()
                 text += "\n" + u
                 depth += (u.match(regex(r"\{", "g")) or []).length - (u.match(regex(r"\}", "g")) or []).length
             const d = parseDef(text)
@@ -218,7 +230,7 @@ def fn_root_o7ts(root):
                 continue
             useDef(d)
             defs.push(d)
-            const block = not not ls[i].block
+            block = not not ls[i].block
             const el = doc.createElement("div" if block else "span")
             el.className = "kdx kdx-def"
             el.setAttribute("contenteditable", "false")
@@ -240,11 +252,13 @@ def fn_root_o7ts(root):
     MARK_KINDS = {"star": "★", "bang": "!", "ask": "?", "check": "✓", "cross": "✕", "flag": "⚑", "arrow": "➜", "heart": "♥", "idea": "✦", "note": "✎", "warn": "⚠", "dot": "●", "plus": "+", "text": ""}
     MARK_SIZES = ["small", "medium", "large"]
     MARK_POS = ["top", "middle", "bottom"]
-    hexOf = lambda c: BAR_COLORS[c] or c
+    def hexOf(c):
+        return BAR_COLORS[c] or c
     def lumOf(hex):
         m = regex(r"^#([0-9a-f]{6})$", "i").exec(hex)
         return (parseInt(m[1].slice(0, 2), 16) * 0.299 + parseInt(m[1].slice(2, 4), 16) * 0.587 + parseInt(m[1].slice(4, 6), 16) * 0.114) / 255 if m else 0.3
-    isColor = lambda w: not not BAR_COLORS[w] or regex(r"^#[0-9a-f]{3,8}$", "").test(w)
+    def isColor(w):
+        return not not BAR_COLORS[w] or regex(r"^#[0-9a-f]{3,8}$", "").test(w)
     def parseBar(args):
         o = {"color": "red", "style": "solid", "look": "flat", "side": "left", "size": "medium"}
         def each_w(w):
@@ -261,7 +275,8 @@ def fn_root_o7ts(root):
                 o.color = w
         String(args or "").trim().split(regex(r"\s+", "")).filter(Boolean).forEach(each_w)
         return o
-    barText = lambda o: "{bar " + o.color + (" " + o.style if o.style != "solid" else "") + (" " + o.look if o.look != "flat" else "") + (" right" if o.side == "right" else "") + (" " + o.size if o.size != "medium" else "") + "}"
+    def barText(o):
+        return "{bar " + o.color + (" " + o.style if o.style != "solid" else "") + (" " + o.look if o.look != "flat" else "") + (" right" if o.side == "right" else "") + (" " + o.size if o.size != "medium" else "") + "}"
     def parseMark(args, text):
         o = {"kind": "star", "color": "red", "look": "flat", "side": "left", "size": "medium", "pos": "top", "text": String(text or "").trim()}
         def each_w_2(w):
@@ -282,11 +297,16 @@ def fn_root_o7ts(root):
         if o.kind == "text" and not o.text:
             o.text = "Note"
         return o
-    markText = lambda o: "{mark " + o.kind + " " + o.color + (" " + o.look if o.look != "flat" else "") + (" right" if o.side == "right" else "") + (" " + o.size if o.size != "medium" else "") + (" " + o.pos if o.pos != "top" else "") + ("|" + o.text.replace(regex(r"[{}\n]+", "g"), " ") if o.text else "") + "}"
+    def markText(o):
+        return "{mark " + o.kind + " " + o.color + (" " + o.look if o.look != "flat" else "") + (" right" if o.side == "right" else "") + (" " + o.size if o.size != "medium" else "") + (" " + o.pos if o.pos != "top" else "") + ("|" + o.text.replace(regex(r"[{}\n]+", "g"), " ") if o.text else "") + "}"
     def paintBar(box, o):
         if not o:
-            ["kdx-hasbar"].forEach(lambda c: box.classList.remove(c))
-            ["style", "look", "side", "size"].forEach(lambda k: box.removeAttribute("data-kdx-bar-" + k))
+            def each_c(c):
+                return box.classList.remove(c)
+            ["kdx-hasbar"].forEach(each_c)
+            def each_k(k):
+                return box.removeAttribute("data-kdx-bar-" + k)
+            ["style", "look", "side", "size"].forEach(each_k)
             box.style.removeProperty("--kdx-bar-c")
             if not box.getAttribute("style"):
                 box.removeAttribute("style")
@@ -300,7 +320,9 @@ def fn_root_o7ts(root):
     def paintMark(box, o):
         if not o:
             box.classList.remove("kdx-hasmk")
-            ["kind", "look", "side", "size", "pos", "g"].forEach(lambda k: box.removeAttribute("data-kdx-mk-" + k))
+            def each_k_2(k):
+                return box.removeAttribute("data-kdx-mk-" + k)
+            ["kind", "look", "side", "size", "pos", "g"].forEach(each_k_2)
             box.style.removeProperty("--kdx-mk-c")
             box.style.removeProperty("--kdx-mk-t")
             if not box.getAttribute("style"):
@@ -320,7 +342,9 @@ def fn_root_o7ts(root):
     def setBar(box, o):
         if not box:
             return
-        box.querySelectorAll(":scope > .kdx-barmark").forEach(lambda m: m.remove())
+        def each_m(m):
+            return m.remove()
+        box.querySelectorAll(":scope > .kdx-barmark").forEach(each_m)
         if not o:
             paintBar(box, None)
             return
@@ -333,7 +357,9 @@ def fn_root_o7ts(root):
     def setMark(box, o):
         if not box:
             return
-        box.querySelectorAll(":scope > .kdx-mkmark").forEach(lambda m: m.remove())
+        def each_m_2(m):
+            return m.remove()
+        box.querySelectorAll(":scope > .kdx-mkmark").forEach(each_m_2)
         if not o:
             paintMark(box, None)
             return
@@ -350,15 +376,15 @@ def fn_root_o7ts(root):
             if L.widget or not L.block:
                 return
             cfor let guard = 0; guard < 4; guard += 1:
-                const map = textMap(L, L.block)
-                const m = MARK_HEAD.exec(map.text)
+                map = textMap(L, L.block)
+                m = MARK_HEAD.exec(map.text)
                 if not m:
                     break
-                const r0 = map.at(0)
-                const r1 = map.at(m[0].length)
+                r0 = map.at(0)
+                r1 = map.at(m[0].length)
                 if not r0 or not r1:
                     break
-                const cut = doc.createRange()
+                cut = doc.createRange()
                 cut.setStart(r0.node, r0.offset)
                 cut.setEnd(r1.node, r1.offset)
                 cut.deleteContents()
@@ -385,7 +411,7 @@ def fn_root_o7ts(root):
         def each_mk_2(mk):
             b = mk.parentElement
             if b and not b.classList.contains("kdx-hasmk"):
-                const t = regex(r"^\{mark((?:\s+[#\w-]+)*)(?:\|([^{}\n]*))?\}$", "").exec(String(mk.getAttribute("data-kd-src") or ""))
+                t = regex(r"^\{mark((?:\s+[#\w-]+)*)(?:\|([^{}\n]*))?\}$", "").exec(String(mk.getAttribute("data-kd-src") or ""))
                 if t:
                     paintMark(b, parseMark(t[1], t[2]))
         rootEl.querySelectorAll(".kdx-mkmark").forEach(each_mk_2)
@@ -405,7 +431,8 @@ def fn_root_o7ts(root):
                 o.color = w
         String(args or "").trim().split(regex(r"\s+", "")).filter(Boolean).forEach(each_w_3)
         return o
-    tipOpen = lambda o, text: "{tip " + o.color + (" " + o.style if o.style != "straight" else "") + "|" + String(text or "").replace(regex(r"[{}\n]+", "g"), " ").trim() + "}"
+    def tipOpen(o, text):
+        return "{tip " + o.color + (" " + o.style if o.style != "straight" else "") + "|" + String(text or "").replace(regex(r"[{}\n]+", "g"), " ").trim() + "}"
     def styleTip(span, o, text):
         hex = BAR_COLORS[o.color] or o.color
         m = regex(r"^#([0-9a-f]{6})$", "i").exec(hex)
@@ -429,7 +456,8 @@ def fn_root_o7ts(root):
                 o.color = w
         String(args or "").trim().split(regex(r"\s+", "")).filter(Boolean).forEach(each_w_4)
         return o
-    chipOpen = lambda o: "{chip " + o.color + (" " + o.look if o.look != "pill" else "") + "}"
+    def chipOpen(o):
+        return "{chip " + o.color + (" " + o.look if o.look != "pill" else "") + "}"
     def styleChip(span, o):
         hex = BAR_COLORS[o.color] or o.color
         m = regex(r"^#([0-9a-f]{6})$", "i").exec(hex)
@@ -439,7 +467,7 @@ def fn_root_o7ts(root):
         span.style.setProperty("--ct", "#1a1a1a" if lum > 0.62 else "#ffffff")
         span.setAttribute("data-chip-look", o.look)
     def chipDefs(rootEl):
-        seen = new Map()
+        seen = Map()
         def each_L_3(L):
             if L.widget:
                 return
@@ -448,7 +476,9 @@ def fn_root_o7ts(root):
             while (m := CHIP_RE.exec(L.text)):
                 if not seen.has(m[0]):
                     const o = parseChip(m[1])
-                    seen.set(m[0], {"open": m[0], "close": "{/chip}", "cls": "kdx-chipwrap", "css": "", "after": lambda span: styleChip(span, o)})
+                    def after_2(span):
+                        return styleChip(span, o)
+                    seen.set(m[0], {"open": m[0], "close": "{/chip}", "cls": "kdx-chipwrap", "css": "", "after": after_2})
         lines(rootEl).forEach(each_L_3)
         return Array.from(seen.values())
     # a span for the ribbon: KeydownNext.chipSpan({ color, look })
@@ -469,7 +499,7 @@ def fn_root_o7ts(root):
         return o
     # one definition per distinct opener on the page, so the ordinary tag pass wraps them
     def tipDefs(rootEl):
-        seen = new Map()
+        seen = Map()
         def each_L_4(L):
             if L.widget:
                 return
@@ -479,8 +509,10 @@ def fn_root_o7ts(root):
                 if not seen.has(m[0]):
                     const o = parseTip(m[1])
                     const text = m[2].trim()
-                    const open = m[0]
-                    seen.set(open, {"open": open, "close": "{/tip}", "cls": "kdx-tip", "css": "", "after": lambda span: styleTip(span, o, text)})
+                    open = m[0]
+                    def after_3(span):
+                        return styleTip(span, o, text)
+                    seen.set(open, {"open": open, "close": "{/tip}", "cls": "kdx-tip", "css": "", "after": after_3})
         lines(rootEl).forEach(each_L_4)
         return Array.from(seen.values())
     # a span for the ribbon: KeydownNext.tipSpan({ color, style, text })
@@ -502,20 +534,20 @@ def fn_root_o7ts(root):
                 return
             container = L.block or None
             for d in defs:
-                let guard = 0
+                guard = 0
                 while (guard++) < 50:
-                    const map = textMap(L, container)
-                    const s = map.text
-                    const a = s.indexOf(d.open)
+                    map = textMap(L, container)
+                    s = map.text
+                    a = s.indexOf(d.open)
                     if a < 0:
                         break
-                    const b = s.indexOf(d.close, a + d.open.length)
+                    b = s.indexOf(d.close, a + d.open.length)
                     if b < 0:
                         break
-                    const r0 = map.at(a)
-                    const r1 = map.at(a + d.open.length)
-                    const r2 = map.at(b)
-                    const r3 = map.at(b + d.close.length)
+                    r0 = map.at(a)
+                    r1 = map.at(a + d.open.length)
+                    r2 = map.at(b)
+                    r3 = map.at(b + d.close.length)
                     if not r0 or not r3:
                         break
                     # take the closing tag out first (so the earlier positions stay right), then the inside, then the opening tag
@@ -524,11 +556,11 @@ def fn_root_o7ts(root):
                         r.setStart(p.node, p.offset)
                         r.setEnd(q.node, q.offset)
                         r.deleteContents()
-                    const cut = fn_p
-                    const inner = doc.createRange()
+                    cut = fn_p
+                    inner = doc.createRange()
                     inner.setStart(r1.node, r1.offset)
                     inner.setEnd(r2.node, r2.offset)
-                    const span = doc.createElement("span")
+                    span = doc.createElement("span")
                     span.className = "kdx-tag " + d.cls
                     span.setAttribute("data-kd-open", d.open)
                     span.setAttribute("data-kd-close", d.close)
@@ -537,15 +569,17 @@ def fn_root_o7ts(root):
                     span.appendChild(inner.extractContents())
                     inner.insertNode(span)
                     # the markers: the text right after the span begins with CLOSE, right before it ends with OPEN
-                    const after = span.nextSibling
-                    const before = span.previousSibling
+                    after = span.nextSibling
+                    before = span.previousSibling
                     if after and after.nodeType == 3 and after.nodeValue.startsWith(d.close):
                         after.nodeValue = after.nodeValue.slice(d.close.length)
                     if before and before.nodeType == 3 and before.nodeValue.endsWith(d.open):
                         before.nodeValue = before.nodeValue.slice(0, -d.open.length)
                     n += 1
                     if container == None:
-                        L.nodes = Array.from(new Set(L.nodes.filter(lambda x: x.parentNode).concat([span])))
+                        def keep_x(x):
+                            return x.parentNode
+                        L.nodes = Array.from(Set(L.nodes.filter(keep_x).concat([span])))
         lines(rootEl).forEach(each_L_5)
         return n
     # a line's text and where each character lives (text nodes only, outside things that must not change)
@@ -575,12 +609,12 @@ def fn_root_o7ts(root):
             text += t.nodeValue
             return s
         starts = texts.map(map_t)
-        def fn_pos(pos):
+        def at_2(pos):
             cfor let i = texts.length - 1; i >= 0; i -= 1:
                 if pos >= starts[i]:
                     return {"node": texts[i], "offset": Math.min(pos - starts[i], texts[i].nodeValue.length)}
             return {"node": texts[0], "offset": 0} if texts[0] else None
-        return {"text": text, "at": fn_pos}
+        return {"text": text, "at": at_2}
     # ==================================================================
     # 2. LIVE VALUES: a small, safe expression language (no eval)
     # ==================================================================
@@ -596,7 +630,7 @@ def fn_root_o7ts(root):
             if not m or m.index != i:
                 if regex(r"^\s*$", "").test(s.slice(i)):
                     break
-                raise new Error("I could not read \"" + s.slice(i).trim().slice(0, 12) + "\"")
+                raise Error("I could not read \"" + s.slice(i).trim().slice(0, 12) + "\"")
             i = re.lastIndex
             if m[1]:
                 out.push({"t": "num", "v": parseFloat(m[1])})
@@ -607,57 +641,107 @@ def fn_root_o7ts(root):
             elif m[4]:
                 out.push({"t": "op", "v": "*" if m[4] == "×" else ("/" if m[4] == "÷" else m[4])})
         return out
-    pad2 = lambda n: String(n).padStart(2, "0")
+    def pad2(n):
+        return String(n).padStart(2, "0")
     dayMs = 86400000
     def dateOf(s):
         m = regex(r"^(\d{4})-(\d{1,2})-(\d{1,2})$", "").exec(String(s).trim())
         if not m:
-            raise new Error("Dates look like \"2026-12-25\"")
-        return new Date(+m[1], +m[2] - 1, +m[3])
+            raise Error("Dates look like \"2026-12-25\"")
+        return Date(+m[1], +m[2] - 1, +m[3])
     def midnight():
-        d = new Date()
-        return new Date(d.getFullYear(), d.getMonth(), d.getDate())
+        d = Date()
+        return Date(d.getFullYear(), d.getMonth(), d.getDate())
     def num(v):
         pc = regex(r"^\s*(-?\d+(?:\.\d+)?)\s*%\s*$", "").exec(v) if typeof(v) == "string" else None
         n = parseFloat(pc[1]) / 100 if pc else ((1 if v else 0) if typeof(v) == "boolean" else Number(v))
         if isNaN(n):
-            raise new Error("\"" + v + "\" is not a number")
+            raise Error("\"" + v + "\" is not a number")
         return n
-    def fn_x(x, d):
+    def round_2(x, d):
         k = Math.pow(10, num(d) if d else 0)
         return Math.round(num(x) * k) / k
-    def fn_2():
-        d = new Date()
+    def floor_2(x):
+        return Math.floor(num(x))
+    def ceil_2(x):
+        return Math.ceil(num(x))
+    def abs_2(x):
+        return Math.abs(num(x))
+    def sqrt_2(x):
+        return Math.sqrt(num(x))
+    def pow_2(a, b):
+        return Math.pow(num(a), num(b))
+    def min_2(*a):
+        return Math.min(*a.map(num))
+    def max_2(*a):
+        return Math.max(*a.map(num))
+    def sum_2(*a):
+        def reduce_s(s, x):
+            return s + num(x)
+        return a.reduce(reduce_s, 0)
+    def avg_2(*a):
+        def reduce_s_2(s, x):
+            return s + num(x)
+        return a.reduce(reduce_s_2, 0) / a.length if a.length else 0
+    def money_2(x, sym):
+        return ("" if sym == undefined else String(sym)) + num(x).toLocaleString(undefined, {"minimumFractionDigits": 2, "maximumFractionDigits": 2})
+    def fixed_2(x, d):
+        return num(x).toFixed(2 if d == undefined else num(d))
+    def percent_2(x, d):
+        return (num(x) * 100).toFixed(0 if d == undefined else num(d)) + "%"
+    def if_2(c, a, b):
+        return a if c and c != "0" else b
+    def upper_2(s):
+        return String(s).toUpperCase()
+    def lower_2(s):
+        return String(s).toLowerCase()
+    def today_2():
+        return Date().toLocaleDateString(undefined, {"year": "numeric", "month": "long", "day": "numeric"})
+    def now_2():
+        d = Date()
         return pad2(d.getHours()) + ":" + pad2(d.getMinutes())
-    FUNCS = {"round": fn_x, "floor": lambda x: Math.floor(num(x)), "ceil": lambda x: Math.ceil(num(x)), "abs": lambda x: Math.abs(num(x)), "sqrt": lambda x: Math.sqrt(num(x)), "pow": lambda a, b: Math.pow(num(a), num(b)), "min": lambda *a: Math.min(*a.map(num)), "max": lambda *a: Math.max(*a.map(num)), "sum": lambda *a: a.reduce(lambda s, x: s + num(x), 0), "avg": lambda *a: a.reduce(lambda s, x: s + num(x), 0) / a.length if a.length else 0, "money": lambda x, sym: ("" if sym == undefined else String(sym)) + num(x).toLocaleString(undefined, {"minimumFractionDigits": 2, "maximumFractionDigits": 2}), "fixed": lambda x, d: num(x).toFixed(2 if d == undefined else num(d)), "percent": lambda x, d: (num(x) * 100).toFixed(0 if d == undefined else num(d)) + "%", "if": lambda c, a, b: a if c and c != "0" else b, "upper": lambda s: String(s).toUpperCase(), "lower": lambda s: String(s).toLowerCase(), "today": lambda: new Date().toLocaleDateString(undefined, {"year": "numeric", "month": "long", "day": "numeric"}), "now": fn_2, "year": lambda: new Date().getFullYear(), "weekday": lambda: new Date().toLocaleDateString(undefined, {"weekday": "long"}), "days_until": lambda s: Math.round((dateOf(s) - midnight()) / dayMs), "days_since": lambda s: Math.round((midnight() - dateOf(s)) / dayMs), "pi": lambda: Math.PI}
-    BARE = new Set(["today", "now", "year", "weekday", "pi"])
+    def year_2():
+        return Date().getFullYear()
+    def weekday_2():
+        return Date().toLocaleDateString(undefined, {"weekday": "long"})
+    def days_until_2(s):
+        return Math.round((dateOf(s) - midnight()) / dayMs)
+    def days_since_2(s):
+        return Math.round((midnight() - dateOf(s)) / dayMs)
+    def pi_2():
+        return Math.PI
+    FUNCS = {"round": round_2, "floor": floor_2, "ceil": ceil_2, "abs": abs_2, "sqrt": sqrt_2, "pow": pow_2, "min": min_2, "max": max_2, "sum": sum_2, "avg": avg_2, "money": money_2, "fixed": fixed_2, "percent": percent_2, "if": if_2, "upper": upper_2, "lower": lower_2, "today": today_2, "now": now_2, "year": year_2, "weekday": weekday_2, "days_until": days_until_2, "days_since": days_since_2, "pi": pi_2}
+    BARE = Set(["today", "now", "year", "weekday", "pi"])
     def parseExpr(src):
         T = tokenize(src)
         i = 0
-        peek = lambda: T[i]
-        take = lambda: T[(i++)]
-        isOp = lambda v: T[i] and T[i].t == "op" and T[i].v == v
+        def peek():
+            return T[i]
+        def take():
+            return T[(i++)]
+        def isOp(v):
+            return T[i] and T[i].t == "op" and T[i].v == v
         def expect(v):
             if not isOp(v):
-                raise new Error("A \"" + v + "\" is missing")
+                raise Error("A \"" + v + "\" is missing")
             i += 1
         def ternary():
             c = or_()
             if isOp("?"):
                 i += 1
-                const a = ternary()
+                a = ternary()
                 expect(":")
-                const b = ternary()
+                b = ternary()
                 return {"k": "?", "c": c, "a": a, "b": b}
             return c
         def bin(next, ops):
-            def fn_3():
+            def fn_2():
                 l = next()
                 while T[i] and T[i].t == "op" and ops.includes(T[i].v):
-                    const op = take().v
+                    op = take().v
                     l = {"k": "bin", "op": op, "l": l, "r": next()}
                 return l
-            return fn_3
+            return fn_2
         def power():
             b = unary()
             if isOp("^"):
@@ -678,11 +762,11 @@ def fn_root_o7ts(root):
         def primary():
             t = take()
             if not t:
-                raise new Error("Something is missing at the end")
+                raise Error("Something is missing at the end")
             if t.t == "num":
                 # 3.01% on its own is a percentage (5 % 3 is still a remainder)
                 if isOp("%"):
-                    const nx = T[i + 1]
+                    nx = T[i + 1]
                     if not nx or not (nx.t == "num" or nx.t == "id" or nx.t == "str" or nx.t == "op" and (nx.v == "(" or nx.v == "-" or nx.v == "!")):
                         i += 1
                         return {"k": "str", "v": String(t.v) + "%"}
@@ -698,7 +782,7 @@ def fn_root_o7ts(root):
                     return {"k": "num", "v": 1 if t.v == "true" else 0}
                 if isOp("("):
                     i += 1
-                    const args = []
+                    args = []
                     if not isOp(")"):
                         do:
                             args.push(ternary())
@@ -706,7 +790,7 @@ def fn_root_o7ts(root):
                     expect(")")
                     return {"k": "call", "f": t.v, "args": args}
                 return {"k": "var", "v": t.v}
-            raise new Error("\"" + t.v + "\" is out of place")
+            raise Error("\"" + t.v + "\" is out of place")
         mul = bin(power, ["*", "/", "%"])
         add = bin(mul, ["+", "-"])
         cmp = bin(add, ["<", ">", "<=", ">="])
@@ -715,7 +799,7 @@ def fn_root_o7ts(root):
         or_ = bin(and_, ["||"])
         e = ternary()
         if i < T.length:
-            raise new Error("\"" + T[i].v + "\" is out of place")
+            raise Error("\"" + T[i].v + "\" is out of place")
         return e
     def evaluate(e, vars):
         switch e.k:
@@ -726,27 +810,29 @@ def fn_root_o7ts(root):
                     return vars[e.v]
                 if BARE.has(e.v):
                     return FUNCS[e.v]()
-                raise new Error("\"" + e.v + "\" has no value yet")
+                raise Error("\"" + e.v + "\" has no value yet")
             case "neg":
                 return -num(evaluate(e.e, vars))
             case "not":
                 block:
-                    const v = evaluate(e.e, vars)
+                    v = evaluate(e.e, vars)
                     return 0 if v and v != "0" else 1
             case "?":
                 block:
-                    const c = evaluate(e.c, vars)
+                    c = evaluate(e.c, vars)
                     return evaluate(e.a, vars) if c and c != "0" else evaluate(e.b, vars)
             case "call":
                 block:
-                    const f = FUNCS[e.f]
+                    f = FUNCS[e.f]
                     if not f or not Object.prototype.hasOwnProperty.call(FUNCS, e.f):
-                        raise new Error("There is no \"" + e.f + "()\"")
-                    return f(*e.args.map(lambda a: evaluate(a, vars)))
+                        raise Error("There is no \"" + e.f + "()\"")
+                    def map_a(a):
+                        return evaluate(a, vars)
+                    return f(*e.args.map(map_a))
             case "bin":
                 block:
-                    const l = evaluate(e.l, vars)
-                    const r = evaluate(e.r, vars)
+                    l = evaluate(e.l, vars)
+                    r = evaluate(e.r, vars)
                     switch e.op:
                         case "+":
                             return String(l) + String(r) if typeof(l) == "string" or typeof(r) == "string" else num(l) + num(r)
@@ -757,7 +843,7 @@ def fn_root_o7ts(root):
                         case "/":
                             block:
                                 if num(r) == 0:
-                                    raise new Error("Dividing by zero")
+                                    raise Error("Dividing by zero")
                                 return num(l) / num(r)
                         case "%":
                             return num(l) % num(r)
@@ -780,8 +866,9 @@ def fn_root_o7ts(root):
                             return r if l and l != "0" else l
                         case "||":
                             return l if l and l != "0" else r
-        raise new Error("I could not work that out")
-    show = lambda v: (v.toLocaleString(undefined, {"maximumFractionDigits": 0 if Number.isInteger(v) else 2}) if isFinite(v) else "∞") if typeof(v) == "number" else String(v)
+        raise Error("I could not work that out")
+    def show(v):
+        return (v.toLocaleString(undefined, {"maximumFractionDigits": 0 if Number.isInteger(v) else 2}) if isFinite(v) else "∞") if typeof(v) == "number" else String(v)
     # what is inside {{ }}: a setting, a display, or something to click
     def readLive(inner):
         s = inner.trim()
@@ -852,30 +939,34 @@ def fn_root_o7ts(root):
     # {{…}} written as plain text, or drawn by Keydown as a template chip (span.kd-tpl / OpenDB's tpl-unknown)
     def makeLive(rootEl, editing):
         # the names that get values, so a bare {{price}} is known to be live
-        names = new Set()
+        names = Set()
         def scan(s):
             for m in String(s).matchAll(regex(r"\{\{\s*(?:check\s+|counter\s+|slider\s+)?([A-Za-z_]\w*)\s*=", "g")):
                 names.add(m[1])
             for m in String(s).matchAll(regex(r"\{\{\s*(?:check|counter|slider)\s+([A-Za-z_]\w*)", "g")):
                 names.add(m[1])
         scan(rootEl.textContent)
-        rootEl.querySelectorAll("[data-kd-tpl]").forEach(lambda el: scan("{{" + el.getAttribute("data-kd-tpl") + "}}"))
-        rootEl.querySelectorAll(".kdx-set[data-kd-src], .kdx-input[data-kd-src]").forEach(lambda el: scan(el.getAttribute("data-kd-src")))
+        def each_el_2(el):
+            return scan("{{" + el.getAttribute("data-kd-tpl") + "}}")
+        rootEl.querySelectorAll("[data-kd-tpl]").forEach(each_el_2)
+        def each_el_3(el):
+            return scan(el.getAttribute("data-kd-src"))
+        rootEl.querySelectorAll(".kdx-set[data-kd-src], .kdx-input[data-kd-src]").forEach(each_el_3)
         n = 0
         # (a line that is only {{x = 3}} comes out of Keydown as an orange notice block with a flag: it becomes a plain line with the value instead)
-        def each_el_2(el):
+        def each_el_4(el):
             inner = el.getAttribute("data-kd-tpl") if el.hasAttribute("data-kd-tpl") else el.textContent.replace(regex(r"^[^{]*\{\{|\}\}$", "g"), "")
             if not looksLive(inner, names):
                 return
             live = liveSpan(inner, editing)
             if el.tagName == "DIV":
-                const line = doc.createElement("div")
+                line = doc.createElement("div")
                 line.appendChild(live)
                 el.replaceWith(line)
             else:
                 el.replaceWith(live)
             n += 1
-        rootEl.querySelectorAll("span.kd-tpl[data-kd-tpl], div.kd-tpl[data-kd-tpl], .tpl-unknown").forEach(each_el_2)
+        rootEl.querySelectorAll("span.kd-tpl[data-kd-tpl], div.kd-tpl[data-kd-tpl], .tpl-unknown").forEach(each_el_4)
         w = doc.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT)
         hits = []
         cfor let t = w.nextNode(); t; t = w.nextNode():
@@ -904,19 +995,23 @@ def fn_root_o7ts(root):
         return n
     # a line that is only {{x = 3}} settings shows nothing at all, not even an empty line
     def hideSetLines(rootEl):
-        rootEl.querySelectorAll(".kdx-line-hidden").forEach(lambda l: l.classList.remove("kdx-line-hidden"))
-        def each_el_3(el):
+        def each_l(l):
+            return l.classList.remove("kdx-line-hidden")
+        rootEl.querySelectorAll(".kdx-line-hidden").forEach(each_l)
+        def each_el_5(el):
             p = el.parentElement
             if not p or p == rootEl or not regex(r"^(DIV|P|LI)$", "").test(p.tagName) or p.classList.contains("kdx-line-hidden"):
                 return
-            only = Array.from(p.childNodes).every(lambda c: c == el or c.nodeType == 3 and not c.nodeValue.replace(regex(r"[\u200b\u00a0\s]", "g"), "") or c.nodeType == 1 and (c.classList.contains("kdx-set") or c.tagName == "BR"))
+            def all_c(c):
+                return c == el or c.nodeType == 3 and not c.nodeValue.replace(regex(r"[\u200b\u00a0\s]", "g"), "") or c.nodeType == 1 and (c.classList.contains("kdx-set") or c.tagName == "BR")
+            only = Array.from(p.childNodes).every(all_c)
             if only:
                 p.classList.add("kdx-line-hidden")
-        rootEl.querySelectorAll(".kdx-set").forEach(each_el_3)
+        rootEl.querySelectorAll(".kdx-set").forEach(each_el_5)
     # work every value out again: settings in page order (a few passes, so order does not matter), then the displays
     def recalc(rootEl):
         vars = {}
-        def each_el_4(el):
+        def each_el_6(el):
             name = el.getAttribute("data-kdx-name")
             if el.classList.contains("kdx-check"):
                 vars[name] = 1 if el.querySelector("input").checked else 0
@@ -924,7 +1019,7 @@ def fn_root_o7ts(root):
                 vars[name] = parseFloat(el.querySelector("input").value)
             else:
                 vars[name] = parseFloat(el.getAttribute("data-kdx-value") or readLive(el.getAttribute("data-kd-src").slice(2, -2)).value)
-        rootEl.querySelectorAll(".kdx-input[data-kdx-name]").forEach(each_el_4)
+        rootEl.querySelectorAll(".kdx-input[data-kdx-name]").forEach(each_el_6)
         def map_el(el):
             try:
                 return {"el": el, "L": readLive(el.getAttribute("data-kd-src").slice(2, -2))}
@@ -952,9 +1047,9 @@ def fn_root_o7ts(root):
             # (hidden: it only holds the value for readers of the markup)
             s.el.title = s.err or ""
         sets.forEach(each_s_2)
-        def each_el_5(el):
+        def each_el_7(el):
             try:
-                const L = readLive(el.getAttribute("data-kd-src").slice(2, -2))
+                L = readLive(el.getAttribute("data-kd-src").slice(2, -2))
                 el.textContent = show(evaluate(L.expr, vars))
                 el.classList.remove("kdx-err")
                 el.title = el.getAttribute("data-kd-src")
@@ -962,11 +1057,11 @@ def fn_root_o7ts(root):
                 el.textContent = el.getAttribute("data-kd-src")
                 el.classList.add("kdx-err")
                 el.title = e.message
-        rootEl.querySelectorAll(".kdx-val[data-kd-src]").forEach(each_el_5)
+        rootEl.querySelectorAll(".kdx-val[data-kd-src]").forEach(each_el_7)
         return vars
     # the things to click: they change their own Keydown text too, so the page saves what was clicked
     def wireInputs(rootEl, editing):
-        def each_el_6(el):
+        def each_el_8(el):
             if el._kdx:
                 return
             el._kdx = True
@@ -984,14 +1079,16 @@ def fn_root_o7ts(root):
                 if editing:
                     changed(el)
             if L.kind == "check":
-                el.querySelector("input").addEventListener("change", lambda e: write(1 if e.target.checked else 0))
+                def on_change(e):
+                    return write(1 if e.target.checked else 0)
+                el.querySelector("input").addEventListener("change", on_change)
             elif L.kind == "slider":
                 def on_input(e):
                     el.querySelector("b").textContent = show(parseFloat(e.target.value))
                     write(parseFloat(e.target.value))
                 el.querySelector("input").addEventListener("input", on_input)
             else:
-                let v = L.value
+                v = L.value
                 el.setAttribute("data-kdx-value", v)
                 const [less, more] = el.querySelectorAll("button")
                 def fn_d(d):
@@ -999,7 +1096,7 @@ def fn_root_o7ts(root):
                     el.setAttribute("data-kdx-value", v)
                     el.querySelector("b").textContent = show(v)
                     write(v)
-                const step = fn_d
+                step = fn_d
                 def on_click(e):
                     e.preventDefault()
                     step(-L.step)
@@ -1013,7 +1110,7 @@ def fn_root_o7ts(root):
                 if e.target.closest("button"):
                     e.preventDefault()
             el.addEventListener("mousedown", on_mousedown)
-        rootEl.querySelectorAll(".kdx-input[data-kdx-name]").forEach(each_el_6)
+        rootEl.querySelectorAll(".kdx-input[data-kdx-name]").forEach(each_el_8)
     # ==================================================================
     # 3. INTERACTIVE BLOCKS
     # ==================================================================
@@ -1023,12 +1120,18 @@ def fn_root_o7ts(root):
         rows = []
         def each_L_6(L):
             if L.table:
-                L.table.querySelectorAll("tr").forEach(lambda tr: rows.push(Array.from(tr.children).map(lambda c: c.textContent.trim())))
+                def each_tr(tr):
+                    def map_c(c):
+                        return c.textContent.trim()
+                    return rows.push(Array.from(tr.children).map(map_c))
+                L.table.querySelectorAll("tr").forEach(each_tr)
                 return
             t = L.text.trim()
             if not t or regex(r"^\|?\s*:?-{2,}", "").test(t):
                 return
-            rows.push(t.replace(regex(r"^\|", ""), "").replace(regex(r"\|$", ""), "").split("|").map(lambda c: c.trim()))
+            def map_c_2(c):
+                return c.trim()
+            rows.push(t.replace(regex(r"^\|", ""), "").replace(regex(r"\|$", ""), "").split("|").map(map_c_2))
         ls.forEach(each_L_6)
         return rows
     def numOf(s):
@@ -1046,8 +1149,14 @@ def fn_root_o7ts(root):
         head = rows[0]
         data = rows.slice(1)
         series = head.slice(1) if head.slice(1).length else ["Value"]
-        labels = data.map(lambda r: r[0])
-        vals = data.map(lambda r: series.map(lambda _, j: numOf(r[j + 1])))
+        def map_r(r):
+            return r[0]
+        labels = data.map(map_r)
+        def map_r_2(r):
+            def map_2(_, j):
+                return numOf(r[j + 1])
+            return series.map(map_2)
+        vals = data.map(map_r_2)
         W = 480
         H = 260
         L = 44
@@ -1056,65 +1165,90 @@ def fn_root_o7ts(root):
         R = 12
         svg = "<svg viewBox=\"0 0 " + W + " " + H + "\" role=\"img\" aria-label=\"" + esc((title + ": " if title else "") + kind + " chart") + "\">"
         if kind == "pie" or kind == "donut":
-            const v = vals.map(lambda r: Math.max(0, r[0]))
-            const total = v.reduce(lambda a, b: a + b, 0) or 1
-            let a0 = -Math.PI / 2
-            const cx = W / 2
-            const cy = H / 2
-            const r = 108
-            const ir = 58 if kind == "donut" else 0
+            def map_r_3(r):
+                return Math.max(0, r[0])
+            def reduce_a(a, b):
+                return a + b
+            const v = vals.map(map_r_3)
+            total = v.reduce(reduce_a, 0) or 1
+            a0 = -Math.PI / 2
+            cx = W / 2
+            cy = H / 2
+            r = 108
+            ir = 58 if kind == "donut" else 0
             def each_x(x, i):
                 a1 = a0 + x / total * Math.PI * 2
                 big = 1 if a1 - a0 > Math.PI else 0
-                p = lambda a, rr: (cx + Math.cos(a) * rr).toFixed(2) + " " + (cy + Math.sin(a) * rr).toFixed(2)
+                def p(a, rr):
+                    return (cx + Math.cos(a) * rr).toFixed(2) + " " + (cy + Math.sin(a) * rr).toFixed(2)
                 d = "M" + (cx - r) + " " + cy + "a" + r + " " + r + " 0 1 0 " + 2 * r + " 0a" + r + " " + r + " 0 1 0 " + -2 * r + " 0" if x >= total else "M" + p(a0, r) + "A" + r + " " + r + " 0 " + big + " 1 " + p(a1, r) + ("L" + p(a1, ir) + "A" + ir + " " + ir + " 0 " + big + " 0 " + p(a0, ir) if ir else "L" + cx + " " + cy) + "Z"
                 svg += "<path d=\"" + d + "\" fill=\"" + PALETTE[i % PALETTE.length] + "\" stroke=\"#fff\" stroke-width=\"2\"" + (" fill-rule=\"evenodd\"" if ir and x >= total else "") + "><title>" + esc(labels[i] + ": " + show(x) + " (" + Math.round(x / total * 100) + "%)") + "</title></path>"
                 a0 = a1
             v.forEach(each_x)
             if ir:
                 svg += "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"" + ir + "\" fill=\"#fff\"/><text x=\"" + cx + "\" y=\"" + (cy + 6) + "\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"800\" fill=\"#075985\">" + esc(show(total)) + "</text>"
-            svg += "</svg><div class=\"kdx-legend\">" + labels.map(lambda l, i: "<span><i style=\"background:" + PALETTE[i % PALETTE.length] + "\"></i>" + esc(l) + "</span>").join("") + "</div>"
+            def map_l(l, i):
+                return "<span><i style=\"background:" + PALETTE[i % PALETTE.length] + "\"></i>" + esc(l) + "</span>"
+            svg += "</svg><div class=\"kdx-legend\">" + labels.map(map_l).join("") + "</div>"
         else:
-            const all = vals.flat()
-            const max = niceMax(Math.max(0, *all))
-            const min = Math.min(0, *all)
-            const y = lambda v: T + (H - T - B) * (1 - (v - min) / (max - min or 1))
+            all = vals.flat()
+            max = niceMax(Math.max(0, *all))
+            min = Math.min(0, *all)
+            def fn_v(v):
+                return T + (H - T - B) * (1 - (v - min) / (max - min or 1))
+            y = fn_v
             cfor let k = 0; k <= 4; k += 1:
                 const v = min + (max - min) * k / 4
-                const yy = y(v)
+                yy = y(v)
                 svg += "<line x1=\"" + L + "\" x2=\"" + (W - R) + "\" y1=\"" + yy.toFixed(1) + "\" y2=\"" + yy.toFixed(1) + "\" stroke=\"#e0f2fe\"/><text x=\"" + (L - 6) + "\" y=\"" + (yy + 4).toFixed(1) + "\" text-anchor=\"end\" font-size=\"11\" fill=\"#4b7a94\">" + esc(show(v)) + "</text>"
-            const slot = (W - L - R) / Math.max(1, labels.length)
-            def each_l(l, i):
+            slot = (W - L - R) / Math.max(1, labels.length)
+            def each_l_2(l, i):
                 svg += "<text x=\"" + (L + slot * i + slot / 2).toFixed(1) + "\" y=\"" + (H - 12) + "\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#0c4a6e\">" + esc(String(l).slice(0, 14)) + "</text>"
-            labels.forEach(each_l)
+            labels.forEach(each_l_2)
             if kind == "line" or kind == "area":
                 def each_sName(sName, j):
-                    pts = vals.map(lambda r, i: [L + slot * i + slot / 2, y(r[j])])
+                    def map_r_4(r, i):
+                        return [L + slot * i + slot / 2, y(r[j])]
+                    pts = vals.map(map_r_4)
                     col = PALETTE[j % PALETTE.length]
                     if kind == "area":
-                        svg += "<path d=\"M" + pts.map(lambda p: p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "L" + pts[pts.length - 1][0].toFixed(1) + " " + y(Math.max(0, min)).toFixed(1) + "L" + pts[0][0].toFixed(1) + " " + y(Math.max(0, min)).toFixed(1) + "Z\" fill=\"" + col + "\" fill-opacity=\".18\"/>"
-                    svg += "<polyline points=\"" + pts.map(lambda p: p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") + "\" fill=\"none\" stroke=\"" + col + "\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+                        def map_p(p):
+                            return p[0].toFixed(1) + " " + p[1].toFixed(1)
+                        svg += "<path d=\"M" + pts.map(map_p).join("L") + "L" + pts[pts.length - 1][0].toFixed(1) + " " + y(Math.max(0, min)).toFixed(1) + "L" + pts[0][0].toFixed(1) + " " + y(Math.max(0, min)).toFixed(1) + "Z\" fill=\"" + col + "\" fill-opacity=\".18\"/>"
+                    def map_p_2(p):
+                        return p[0].toFixed(1) + "," + p[1].toFixed(1)
+                    svg += "<polyline points=\"" + pts.map(map_p_2).join(" ") + "\" fill=\"none\" stroke=\"" + col + "\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
                     def each_p_2(p, i):
                         svg += "<circle cx=\"" + p[0].toFixed(1) + "\" cy=\"" + p[1].toFixed(1) + "\" r=\"4.5\" fill=\"#fff\" stroke=\"" + col + "\" stroke-width=\"2.5\"><title>" + esc(labels[i] + ", " + sName + ": " + show(vals[i][j])) + "</title></circle>"
                     pts.forEach(each_p_2)
                 series.forEach(each_sName)
             else:
-                const gw = slot * 0.72
-                const bw = gw / series.length
+                gw = slot * 0.72
+                bw = gw / series.length
                 def each_r(r, i):
-                    def each_v_2(v, j):
+                    def each_v(v, j):
                         x = L + slot * i + (slot - gw) / 2 + bw * j
                         y0 = y(Math.max(0, min))
                         y1 = y(v)
                         svg += "<rect x=\"" + x.toFixed(1) + "\" y=\"" + Math.min(y0, y1).toFixed(1) + "\" width=\"" + Math.max(1, bw - 3).toFixed(1) + "\" height=\"" + Math.abs(y0 - y1).toFixed(1) + "\" rx=\"4\" fill=\"" + PALETTE[j % PALETTE.length] + "\"><title>" + esc(labels[i] + ", " + series[j] + ": " + show(v)) + "</title></rect>"
-                    return r.forEach(each_v_2)
+                    return r.forEach(each_v)
                 vals.forEach(each_r)
-            svg += "</svg>" + ("<div class=\"kdx-legend\">" + series.map(lambda s, j: "<span><i style=\"background:" + PALETTE[j % PALETTE.length] + "\"></i>" + esc(s) + "</span>").join("") + "</div>" if series.length > 1 else "")
+            def map_s(s, j):
+                return "<span><i style=\"background:" + PALETTE[j % PALETTE.length] + "\"></i>" + esc(s) + "</span>"
+            svg += "</svg>" + ("<div class=\"kdx-legend\">" + series.map(map_s).join("") + "</div>" if series.length > 1 else "")
         # the same numbers as a table, for screen readers
-        table = "<table class=\"kdx-sr\"><caption>" + esc(title or "Chart") + "</caption><tr>" + head.map(lambda h: "<th>" + esc(h) + "</th>").join("") + "</tr>" + data.map(lambda r: "<tr>" + r.map(lambda c: "<td>" + esc(c) + "</td>").join("") + "</tr>").join("") + "</table>"
+        def map_h(h):
+            return "<th>" + esc(h) + "</th>"
+        def map_r_5(r):
+            def map_c_3(c):
+                return "<td>" + esc(c) + "</td>"
+            return "<tr>" + r.map(map_c_3).join("") + "</tr>"
+        table = "<table class=\"kdx-sr\"><caption>" + esc(title or "Chart") + "</caption><tr>" + head.map(map_h).join("") + "</tr>" + data.map(map_r_5).join("") + "</table>"
         return svg + table
     # poll and quiz options: "* text", "* [x] text" (the right answer), "* text [3]" (votes so far)
     def optionsOf(ls):
+        def keep_t(t):
+            return regex(r"^\*\s+", "").test(t)
         def map_t_2(t):
             s = t.replace(regex(r"^\*\s+", ""), "")
             right = False
@@ -1127,7 +1261,7 @@ def fn_root_o7ts(root):
                 votes = parseInt(m[1], 10)
                 s = s.slice(0, m.index)
             return {"text": s, "right": right, "votes": votes}
-        return ls.map(typed).filter(lambda t: regex(r"^\*\s+", "").test(t)).map(map_t_2)
+        return ls.map(typed).filter(keep_t).map(map_t_2)
     def store(key, val):
         try:
             if val == undefined:
@@ -1140,14 +1274,18 @@ def fn_root_o7ts(root):
             pass
         return None
     def buildPoll(el, head, opts, editing):
-        key = "kdx-poll-" + hash(head + "|" + opts.map(lambda o: o.text).join("|"))
+        def map_o(o):
+            return o.text
+        key = "kdx-poll-" + hash(head + "|" + opts.map(map_o).join("|"))
         def draw():
             mine = store(key)
-            total = opts.reduce(lambda s, o: s + o.votes, 0)
-            def map_o(o, i):
+            def reduce_s_3(s, o):
+                return s + o.votes
+            total = opts.reduce(reduce_s_3, 0)
+            def map_o_2(o, i):
                 pct = Math.round(o.votes / total * 100) if total else 0
                 return "<button type=\"button\" class=\"kdx-opt" + (" kdx-mine" if String(i) == mine else "") + "\" data-i=\"" + i + "\" aria-pressed=\"" + (String(i) == mine) + "\"><span class=\"kdx-fill\" style=\"width:" + (pct if mine is not null else 0) + "%\"></span><span>" + esc(o.text) + "</span>" + ("<span class=\"kdx-n\">" + o.votes + " · " + pct + "%</span>" if mine is not null else "") + "</button>"
-            el.innerHTML = "<div class=\"kdx-title\">" + esc(head or "Poll") + "</div>" + opts.map(map_o).join("") + "<div class=\"kdx-note\" role=\"status\">" + (total + " vote" + ("" if total == 1 else "s") + "! Click another answer to change yours!" if mine is not null else "Pick an answer to vote and see the results!") + ("" if editing else " (Votes made here are kept in this browser.)") + "</div>"
+            el.innerHTML = "<div class=\"kdx-title\">" + esc(head or "Poll") + "</div>" + opts.map(map_o_2).join("") + "<div class=\"kdx-note\" role=\"status\">" + (total + " vote" + ("" if total == 1 else "s") + "! Click another answer to change yours!" if mine is not null else "Pick an answer to vote and see the results!") + ("" if editing else " (Votes made here are kept in this browser.)") + "</div>"
         def on_click_3(e):
             b = e.target.closest(".kdx-opt")
             if not b:
@@ -1163,7 +1301,9 @@ def fn_root_o7ts(root):
             store(key, String(i))
             # in an editor the votes are written into the poll's own text, so they are saved with the document
             if editing:
-                el.setAttribute("data-kd-src", "::poll " + head + "\n" + opts.map(lambda o: "* " + o.text + (" [" + o.votes + "]" if o.votes else "")).join("\n") + "\n::end")
+                def map_o_3(o):
+                    return "* " + o.text + (" [" + o.votes + "]" if o.votes else "")
+                el.setAttribute("data-kd-src", "::poll " + head + "\n" + opts.map(map_o_3).join("\n") + "\n::end")
                 changed(el)
             draw()
             again = el.querySelector(".kdx-opt[data-i=\"" + i + "\"]")
@@ -1174,11 +1314,13 @@ def fn_root_o7ts(root):
     def buildQuiz(el, head, opts):
         picked = -1
         def draw():
-            right = opts.findIndex(lambda o: o.right)
-            def map_o_2(o, i):
+            def find_index_o(o):
+                return o.right
+            right = opts.findIndex(find_index_o)
+            def map_o_4(o, i):
                 cls = "" if picked < 0 else (" kdx-right" if o.right else (" kdx-wrong" if i == picked else ""))
                 return "<button type=\"button\" class=\"kdx-opt" + cls + "\" data-i=\"" + i + "\"" + (" aria-disabled=\"true\"" if picked >= 0 else "") + "><span>" + esc(o.text) + "</span>" + ("<span class=\"kdx-n\">✓</span>" if picked >= 0 and o.right else ("<span class=\"kdx-n\">✗</span>" if picked == i and not o.right else "")) + "</button>"
-            el.innerHTML = "<div class=\"kdx-title\">" + esc(head or "Quiz") + "</div>" + opts.map(map_o_2).join("") + "<div class=\"kdx-note\" role=\"status\">" + (("Mark the right answer with [x], like \"* [x] Lisbon\"!" if right < 0 else "Pick an answer!") if picked < 0 else ("Right!" if opts[picked].right else "Not quite! The right answer is “" + esc(opts[right].text if opts[right] else "?") + "”!")) + "</div>" + ("<button type=\"button\" class=\"kdx-btn kdx-ghost\" data-act=\"again\">Try again</button>" if picked >= 0 else "")
+            el.innerHTML = "<div class=\"kdx-title\">" + esc(head or "Quiz") + "</div>" + opts.map(map_o_4).join("") + "<div class=\"kdx-note\" role=\"status\">" + (("Mark the right answer with [x], like \"* [x] Lisbon\"!" if right < 0 else "Pick an answer!") if picked < 0 else ("Right!" if opts[picked].right else "Not quite! The right answer is “" + esc(opts[right].text if opts[right] else "?") + "”!")) + "</div>" + ("<button type=\"button\" class=\"kdx-btn kdx-ghost\" data-act=\"again\">Try again</button>" if picked >= 0 else "")
         def on_click_4(e):
             b = e.target.closest("button")
             if not b:
@@ -1202,8 +1344,8 @@ def fn_root_o7ts(root):
         if (m := regex(r"^(\d+):(\d{1,2})(?::(\d{1,2}))?$", "").exec(s)):
             return +m[1] * 3600 + +m[2] * 60 + +m[3] if m[3] != undefined else +m[1] * 60 + +m[2]
         if (m := regex(r"^(\d+(?:\.\d+)?)\s*(s|sec|m|min|h)?$", "i").exec(s)):
-            const v = parseFloat(m[1])
-            const u = (m[2] or "m").toLowerCase()
+            v = parseFloat(m[1])
+            u = (m[2] or "m").toLowerCase()
             return Math.round(v if u[0] == "s" else (v * 3600 if u[0] == "h" else v * 60))
         return 300
     def clock(t):
@@ -1274,7 +1416,7 @@ def fn_root_o7ts(root):
         el.addEventListener("click", on_click_5)
     def beep():
         try:
-            const A = new (root.AudioContext or root.webkitAudioContext)()
+            A = new (root.AudioContext or root.webkitAudioContext)()
             def each_d(d):
                 o = A.createOscillator()
                 g = A.createGain()
@@ -1299,7 +1441,9 @@ def fn_root_o7ts(root):
         label = m[4] or ""
         dx = 360 / Math.pow(2, z) * 0.9
         dy = dx * 0.55
-        src = "https://www.openstreetmap.org/export/embed.html?bbox=" + [lon - dx, lat - dy, lon + dx, lat + dy].map(lambda v: v.toFixed(5)).join("%2C") + "&layer=mapnik&marker=" + lat + "%2C" + lon
+        def map_v(v):
+            return v.toFixed(5)
+        src = "https://www.openstreetmap.org/export/embed.html?bbox=" + [lon - dx, lat - dy, lon + dx, lat + dy].map(map_v).join("%2C") + "&layer=mapnik&marker=" + lat + "%2C" + lon
         el.innerHTML = ("<div class=\"kdx-title\">" + esc(label) + "</div>" if label else "") + "<iframe class=\"kdx-frame\" title=\"" + esc("Map" + (" of " + label if label else "")) + "\" loading=\"lazy\" referrerpolicy=\"no-referrer\" src=\"" + src + "\"></iframe>" + "<div class=\"kdx-note\"><a href=\"https://www.openstreetmap.org/?mlat=" + lat + "&mlon=" + lon + "#map=" + z + "/" + lat + "/" + lon + "\" target=\"_blank\" rel=\"noopener noreferrer\">Open the bigger map</a> · map data © OpenStreetMap contributors</div>"
     # a 3D view in a sandboxed frame (three.js from a CDN, like ZoneriderView): the scene text, or a link to one
     def buildScene(el, head, body):
@@ -1328,12 +1472,13 @@ def fn_root_o7ts(root):
     # poolside.js (window.PK); without it the text just stays as it was typed.
     # ==================================================================
     PKOPEN = ";;pk{"
-    pkReady = lambda: not not (root.PK and root.kdDoc and typeof(root.PK.toKD) == "function")
+    def pkReady():
+        return not not (root.PK and root.kdDoc and typeof(root.PK.toKD) == "function")
     # where the braces of the ;;pk{ at `from` close in `text` (-1 while it is still open)
     def pkClose(text, from_):
         depth = 0
         cfor let k = from_ + 4; k < text.length; k += 1:
-            const c = text[k]
+            c = text[k]
             if c == "{":
                 depth += 1
             elif c == "}":
@@ -1341,7 +1486,8 @@ def fn_root_o7ts(root):
                 if not depth:
                     return k
         return -1
-    pkInner = lambda src: src.slice(src.indexOf("{") + 1, src.lastIndexOf("}")).replace(regex(r"^\n", ""), "").replace(regex(r"\n$", ""), "")
+    def pkInner(src):
+        return src.slice(src.indexOf("{") + 1, src.lastIndexOf("}")).replace(regex(r"^\n", ""), "").replace(regex(r"\n$", ""), "")
     def buildPkBlock(src):
         el = doc.createElement("div")
         el.className = "kdx kdx-block kdx-pk kd-pk"
@@ -1384,12 +1530,12 @@ def fn_root_o7ts(root):
             frag = doc.createDocumentFragment()
             done = 0
             while at >= 0:
-                const end = pkClose(text, at)
+                end = pkClose(text, at)
                 if end < 0:
                     break
                 if at > done:
                     frag.appendChild(doc.createTextNode(text.slice(done, at)))
-                const el = buildPkInline(text.slice(at, end + 1))
+                el = buildPkInline(text.slice(at, end + 1))
                 el._kdx = True
                 frag.appendChild(el)
                 n += 1
@@ -1415,10 +1561,12 @@ def fn_root_o7ts(root):
         el.className = "kdx kdx-block kdx-" + kind
         el.setAttribute("contenteditable", "false")
         el.setAttribute("data-kd-src", src)
-        fakeLines = bodyLines.map(lambda t: {"text": t, "li": False})
+        def map_t_3(t):
+            return {"text": t, "li": False}
+        fakeLines = bodyLines.map(map_t_3)
         if kind == "chart":
-            const am = regex(r"^(bar|line|area|pie|donut)?\s*(.*)$", "i").exec(arg.trim())
-            const type = (am[1] or "bar").toLowerCase()
+            am = regex(r"^(bar|line|area|pie|donut)?\s*(.*)$", "i").exec(arg.trim())
+            type = (am[1] or "bar").toLowerCase()
             el.innerHTML = ("<div class=\"kdx-title\">" + esc(am[2]) + "</div>" if am[2] else "") + chartHtml(type, am[2], rowsOf(fakeLines))
         elif kind == "poll":
             buildPoll(el, arg.trim(), optionsOf(fakeLines), editing)
@@ -1467,7 +1615,7 @@ def fn_root_o7ts(root):
         if not m:
             el.innerHTML = "<div class=\"kdx-note\">Write ::countdown with a date, like <code>::countdown 2026-12-25 Christmas</code> (add a time like 18:00 if you want)!</div>"
             return
-        at = new Date(+m[1], +m[2] - 1, +m[3], +m[4] if m[4] else 0, +m[5] if m[5] else 0, 0).getTime()
+        at = Date(+m[1], +m[2] - 1, +m[3], +m[4] if m[4] else 0, +m[5] if m[5] else 0, 0).getTime()
         label = m[6] or ""
         el.innerHTML = ("<div class=\"kdx-title\">" + esc(label) + "</div>" if label else "") + "<div class=\"kdx-cd\" role=\"timer\" aria-live=\"off\"></div>"
         box = el.querySelector(".kdx-cd")
@@ -1487,7 +1635,9 @@ def fn_root_o7ts(root):
             s -= h * 3600
             mi = Math.floor(s / 60)
             s -= mi * 60
-            box.innerHTML = [[d, "days"], [h, "hours"], [mi, "minutes"], [s, "seconds"]].map(lambda c: "<div class=\"kdx-cd-cell\"><b>" + String(c[0]).padStart(2, "0") + "</b><span>" + c[1] + "</span></div>").join("")
+            def map_c_4(c):
+                return "<div class=\"kdx-cd-cell\"><b>" + String(c[0]).padStart(2, "0") + "</b><span>" + c[1] + "</span></div>"
+            box.innerHTML = [[d, "days"], [h, "hours"], [mi, "minutes"], [s, "seconds"]].map(map_c_4).join("")
         paint(True)
         t = setInterval(paint, 1000)
     def buildRating(el, arg):
@@ -1500,7 +1650,11 @@ def fn_root_o7ts(root):
         row = "★".repeat(max)
         el.innerHTML = "<div class=\"kdx-rate\"><span class=\"kdx-stars\" role=\"img\" aria-label=\"" + v + " out of " + max + " stars\">" + row + "<i style=\"width:" + (v / max * 100).toFixed(1) + "%\">" + row + "</i></span>" + ("<span>" + esc(m[3]) + "</span>" if m[3] else "") + "</div>"
     def buildSteps(el, arg, bodyLines):
-        def map_t_3(t):
+        def map_t_4(t):
+            return t.trim()
+        def keep_t_2(t):
+            return regex(r"^[*-]\s+", "").test(t)
+        def map_t_5(t):
             s = t.replace(regex(r"^[*-]\s+", ""), "")
             done = False
             let m
@@ -1508,26 +1662,42 @@ def fn_root_o7ts(root):
                 done = m[1] != " "
                 s = s.slice(m[0].length)
             return {"text": s, "done": done}
-        items = bodyLines.map(lambda t: t.trim()).filter(lambda t: regex(r"^[*-]\s+", "").test(t)).map(map_t_3)
-        now = items.findIndex(lambda i: not i.done)
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<ol class=\"kdx-steplist\">" + items.map(lambda i, k: "<li class=\"" + ("kdx-done" if i.done else ("kdx-now" if k == now else "")) + "\"><span class=\"kdx-step-dot\">" + ("✓" if i.done else k + 1) + "</span><span class=\"kdx-step-t\">" + esc(i.text) + "</span></li>").join("") + "</ol>"
+        items = bodyLines.map(map_t_4).filter(keep_t_2).map(map_t_5)
+        def find_index_i(i):
+            return not i.done
+        now = items.findIndex(find_index_i)
+        def map_i(i, k):
+            return "<li class=\"" + ("kdx-done" if i.done else ("kdx-now" if k == now else "")) + "\"><span class=\"kdx-step-dot\">" + ("✓" if i.done else k + 1) + "</span><span class=\"kdx-step-t\">" + esc(i.text) + "</span></li>"
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<ol class=\"kdx-steplist\">" + items.map(map_i).join("") + "</ol>"
     def buildStats(el, arg, bodyLines):
-        rows = rowsOf(bodyLines.map(lambda t: {"text": t, "li": False}))
-        def map_r(r):
+        def map_t_6(t):
+            return {"text": t, "li": False}
+        rows = rowsOf(bodyLines.map(map_t_6))
+        def keep_r(r):
+            return r.length >= 2
+        def map_r_6(r):
             d = r[2] or ""
             return "<div class=\"kdx-stat\"><b>" + esc(r[1]) + "</b><span>" + esc(r[0]) + "</span>" + ("<em class=\"" + ("kdx-down" if regex(r"^\s*[-\u2212\u2193]", "").test(d) else ("kdx-up" if regex(r"^\s*[+\u2191]", "").test(d) else "")) + "\">" + esc(d) + "</em>" if d else "") + "</div>"
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<div class=\"kdx-statgrid\">" + rows.filter(lambda r: r.length >= 2).map(map_r).join("") + "</div>"
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<div class=\"kdx-statgrid\">" + rows.filter(keep_r).map(map_r_6).join("") + "</div>"
     def buildFold(el, arg, bodyLines):
         open = regex(r"^open\s+", "i").test(arg)
         title = arg.replace(regex(r"^open\s+", "i"), "") if open else arg
-        el.innerHTML = "<details class=\"kdx-foldbox\"" + (" open" if open else "") + "><summary>" + esc(title or "More") + "</summary><div class=\"kdx-fold-body\">" + bodyLines.map(lambda t: esc(t)).join("<br>") + "</div></details>"
+        def map_t_7(t):
+            return esc(t)
+        el.innerHTML = "<details class=\"kdx-foldbox\"" + (" open" if open else "") + "><summary>" + esc(title or "More") + "</summary><div class=\"kdx-fold-body\">" + bodyLines.map(map_t_7).join("<br>") + "</div></details>"
     def buildTimeline(el, arg, bodyLines):
-        def map_t_4(t):
+        def map_t_8(t):
+            return t.trim()
+        def keep_t_3(t):
+            return regex(r"^[*-]\s+", "").test(t)
+        def map_t_9(t):
             s = t.replace(regex(r"^[*-]\s+", ""), "")
             m = regex(r"^(.{1,24}?)\s+[\u2014\u2013-]\s+(.*)$", "").exec(s) or regex(r"^([^:]{1,24}):\s+(.*)$", "").exec(s)
             return {"when": m[1], "text": m[2]} if m else {"when": "", "text": s}
-        items = bodyLines.map(lambda t: t.trim()).filter(lambda t: regex(r"^[*-]\s+", "").test(t)).map(map_t_4)
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<ul class=\"kdx-tl\">" + items.map(lambda i: "<li>" + ("<b>" + esc(i.when) + "</b>" if i.when else "") + esc(i.text) + "</li>").join("") + "</ul>"
+        items = bodyLines.map(map_t_8).filter(keep_t_3).map(map_t_9)
+        def map_i_2(i):
+            return "<li>" + ("<b>" + esc(i.when) + "</b>" if i.when else "") + esc(i.text) + "</li>"
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<ul class=\"kdx-tl\">" + items.map(map_i_2).join("") + "</ul>"
     # ==================================================================
     # KEYDOWN FOR DOCUMENTS: blocks and marks for reports, papers, letters, manuals and covers
     # single line:  ::toc  ::wordcount  ::date  ::lorem  ::space  ::stamp  ::watermark  ::footnotes  ::lof  ::lot  ::sign  ::signatures
@@ -1542,7 +1712,9 @@ def fn_root_o7ts(root):
     # a little inline markup that works inside the new blocks: **bold** *italic* `code` ==mark== [link](https://…)
     def miniInline(s):
         t = esc(s)
-        t = t.replace(regex(r"`([^`\n]+)`", "g"), "<code>$1</code>").replace(regex(r"\*\*([^*\n]+)\*\*", "g"), "<b>$1</b>").replace(regex(r"(^|[^*\w])\*([^*\s][^*\n]*?)\*(?![*\w])", "g"), "$1<i>$2</i>").replace(regex(r"==([^=\n]+)==", "g"), "<mark>$1</mark>").replace(regex(r"\[((?:[^[\]\n]|\[[^[\]\n]*\]\{[^}\n]*\})+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)", "g"), lambda m, a, u: "<a href=\"" + u + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + a + "</a>")
+        def replace_m(m, a, u):
+            return "<a href=\"" + u + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + a + "</a>"
+        t = t.replace(regex(r"`([^`\n]+)`", "g"), "<code>$1</code>").replace(regex(r"\*\*([^*\n]+)\*\*", "g"), "<b>$1</b>").replace(regex(r"(^|[^*\w])\*([^*\s][^*\n]*?)\*(?![*\w])", "g"), "$1<i>$2</i>").replace(regex(r"==([^=\n]+)==", "g"), "<mark>$1</mark>").replace(regex(r"\[((?:[^[\]\n]|\[[^[\]\n]*\]\{[^}\n]*\})+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)", "g"), replace_m)
         return t
     # lines of text -> paragraphs, lists, tables, pictures and code (what most of the new blocks hold)
     def renderBody(ls):
@@ -1555,16 +1727,18 @@ def fn_root_o7ts(root):
                 para = []
         def endList():
             if list:
-                out.push("<" + list.tag + ">" + list.items.map(lambda i: "<li>" + miniInline(i) + "</li>").join("") + "</" + list.tag + ">")
+                def map_i_3(i):
+                    return "<li>" + miniInline(i) + "</li>"
+                out.push("<" + list.tag + ">" + list.items.map(map_i_3).join("") + "</" + list.tag + ">")
                 list = None
         cfor let i = 0; i < ls.length; i += 1:
-            const raw = ls[i]
-            const t = raw.trim()
+            raw = ls[i]
+            t = raw.trim()
             let m
             if regex(r"^```", "").test(t):
                 flush()
                 endList()
-                const code = []
+                code = []
                 cfor i += 1; i < ls.length and not regex(r"^```", "").test(ls[i].trim()); i += 1:
                     code.push(ls[i])
                 out.push("<pre class=\"kdx-code\"><code>" + esc(code.join("\n")) + "</code></pre>")
@@ -1581,18 +1755,28 @@ def fn_root_o7ts(root):
             if regex(r"^\|.*\|$", "").test(t):
                 flush()
                 endList()
-                const rows = []
+                rows = []
                 cfor ; i < ls.length and regex(r"^\|.*\|$", "").test(ls[i].trim()); i += 1:
                     rows.push(ls[i].trim())
                 i -= 1
-                const cells = lambda r: r.replace(regex(r"^\||\|$", "g"), "").split("|").map(lambda c: c.trim())
+                def fn_r(r):
+                    def map_c_5(c):
+                        return c.trim()
+                    return r.replace(regex(r"^\||\|$", "g"), "").split("|").map(map_c_5)
+                const cells = fn_r
                 const sep = rows.length > 1 and regex(r"^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$", "").test(rows[1])
-                const body = rows.filter(lambda r, k: not (sep and k == 1))
-                out.push("<table class=\"kdx-tbl\">" + body.map(lambda r, k: "<tr>" + cells(r).map(lambda c: ("<th>" if sep and k == 0 else "<td>") + miniInline(c) + ("</th>" if sep and k == 0 else "</td>")).join("") + "</tr>").join("") + "</table>")
+                def keep_r_2(r, k):
+                    return not (sep and k == 1)
+                body = rows.filter(keep_r_2)
+                def map_r_7(r, k):
+                    def map_c_6(c):
+                        return ("<th>" if sep and k == 0 else "<td>") + miniInline(c) + ("</th>" if sep and k == 0 else "</td>")
+                    return "<tr>" + cells(r).map(map_c_6).join("") + "</tr>"
+                out.push("<table class=\"kdx-tbl\">" + body.map(map_r_7).join("") + "</table>")
                 continue
             if (m := regex(r"^(?:[*-]|\d+[.)])\s+(.*)$", "").exec(t)):
                 flush()
-                const tag = "ol" if regex(r"^\d", "").test(t) else "ul"
+                tag = "ol" if regex(r"^\d", "").test(t) else "ul"
                 if list and list.tag != tag:
                     endList()
                 (list or (list := {"tag": tag, "items": []})).items.push(m[1])
@@ -1623,70 +1807,82 @@ def fn_root_o7ts(root):
                 parts.push(cur)
         ls.forEach(each_t_4)
         return parts
-    slugOf = lambda s: String(s).toLowerCase().replace(regex(r"[^a-z0-9]+", "g"), "-").replace(regex(r"^-|-$", "g"), "")
+    def slugOf(s):
+        return String(s).toLowerCase().replace(regex(r"[^a-z0-9]+", "g"), "-").replace(regex(r"^-|-$", "g"), "")
     DOC_COLORS = {"note": "#0284c7", "tip": "#16a34a", "info": "#0ea5e9", "warning": "#d97706", "danger": "#dc2626", "success": "#16a34a", "important": "#7c3aed"}
     CALLOUTS = {"note": ["✎", "Note"], "tip": ["✦", "Tip"], "info": ["i", "Info"], "warning": ["!", "Warning"], "danger": ["✕", "Danger"], "success": ["✓", "Success"], "important": ["★", "Important"]}
     THEOREMS = {"theorem": ["Theorem", "thm"], "lemma": ["Lemma", "thm"], "corollary": ["Corollary", "thm"], "proposition": ["Proposition", "thm"], "definition": ["Definition", "thm"], "remark": ["Remark", "rem"], "example": ["Example", "ex"], "exercise": ["Exercise", "exe"], "proof": ["Proof", ""]}
     LOREM = ["Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.", "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.", "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.", "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam.", "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos."]
     def badUse(el, kind, example):
         el.innerHTML = "<div class=\"kdx-note\">Write it like <code>" + esc(example) + "</code>!</div>"
-    parts3 = lambda arg: String(arg or "").split("|").map(lambda x: x.trim())
+    def parts3(arg):
+        def map_x(x):
+            return x.trim()
+        return String(arg or "").split("|").map(map_x)
     def colorOf(name, dflt):
         c = String(name or "").trim().toLowerCase()
         return BAR_COLORS[c] or (c if regex(r"^#[0-9a-f]{3,8}$", "i").test(c) else dflt)
-    def fn_el(el, arg):
+    def toc_2(el, arg):
         # ----- single line -----
         m = regex(r"^(?:(\d)\s*)?(numbered\s+)?(.*)$", "i").exec(arg)
         el.setAttribute("data-toc-depth", m[1] or "3")
         if m[2]:
             el.setAttribute("data-toc-num", "1")
         el.innerHTML = "<div class=\"kdx-title\">" + esc(m[3] or "Contents") + "</div><nav class=\"kdx-toc-list\" aria-label=\"Contents\"></nav>"
-    def fn_el_2(el, arg):
+    def wordcount_2(el, arg):
         el.innerHTML = "<span class=\"kdx-wc\" data-label=\"" + esc(arg) + "\"></span>"
-    def fn_el_3(el, arg):
-        d = new Date()
+    def date_2(el, arg):
+        d = Date()
         f = (arg or "long").toLowerCase()
         text = d.toISOString().slice(0, 10) if f == "iso" else (d.toLocaleDateString() if f == "short" else (d.toLocaleString() if f == "time" else (String(d.getFullYear()) if f == "year" else d.toLocaleDateString(undefined, {"year": "numeric", "month": "long", "day": "numeric"}))))
         el.innerHTML = "<span class=\"kdx-date\">" + esc(text) + "</span>"
-    def fn_el_4(el, arg):
+    def lorem_2(el, arg):
         n = Math.max(1, Math.min(12, parseInt(arg, 10) or 1))
-        el.innerHTML = Array.from({"length": n}, lambda _, i: "<p>" + LOREM[i % LOREM.length] + (" " + LOREM[(i + 2) % LOREM.length] if i >= LOREM.length else "") + "</p>").join("")
-    def fn_el_5(el, arg):
+        def from_fn(_, i):
+            return "<p>" + LOREM[i % LOREM.length] + (" " + LOREM[(i + 2) % LOREM.length] if i >= LOREM.length else "") + "</p>"
+        el.innerHTML = Array.from({"length": n}, from_fn).join("")
+    def space_2(el, arg):
         n = Math.max(1, Math.min(20, parseInt(arg, 10) or 1))
         el.style.height = n * 1.5 + "em"
         el.innerHTML = "<span class=\"kdx-spacehint\">" + n + (" line" if n == 1 else " lines") + " of space</span>"
-    def fn_el_6(el, arg):
+    def stamp_2(el, arg):
         m = regex(r"^(.*?)(?:\s+(\w+|#[0-9a-f]{3,8}))?$", "i").exec(arg.trim())
         c = colorOf(m[2], "#dc2626")
         el.innerHTML = "<span class=\"kdx-stampbox\" style=\"--kc:" + c + "\">" + esc(m[1] or "DRAFT") + "</span>"
-    def fn_el_7(el, arg):
+    def watermark_2(el, arg):
         el.setAttribute("data-wm", arg.trim() or "DRAFT")
         el.innerHTML = "<span class=\"kdx-spacehint\">Watermark: " + esc(arg.trim() or "DRAFT") + "</span>"
-    def fn_el_8(el, arg):
+    def footnotes_2(el, arg):
         el.innerHTML = "<div class=\"kdx-title\">" + esc(arg or "Notes") + "</div><ol class=\"kdx-fnlist\"></ol>"
-    def fn_el_9(el, arg):
+    def lof_2(el, arg):
         el.setAttribute("data-listof", "fig")
         el.innerHTML = "<div class=\"kdx-title\">" + esc(arg or "List of figures") + "</div><div class=\"kdx-lof\"></div>"
-    def fn_el_10(el, arg):
+    def lot_2(el, arg):
         el.setAttribute("data-listof", "tab")
         el.innerHTML = "<div class=\"kdx-title\">" + esc(arg or "List of tables") + "</div><div class=\"kdx-lof\"></div>"
-    def fn_el_11(el, arg):
+    def sign_2(el, arg):
         p = parts3(arg.replace(regex(r",", ""), "|"))
         el.innerHTML = "<div class=\"kdx-sign\"><i></i><b>" + esc(p[0] or "Name") + "</b>" + ("<span>" + esc(p[1]) + "</span>" if p[1] else "") + "</div>"
-    def fn_el_12(el, arg):
+    def signatures_2(el, arg):
         names = parts3(arg).filter(Boolean)
-        el.innerHTML = "<div class=\"kdx-signs\">" + (names if names.length else ["Name"]).map(lambda n: "<div class=\"kdx-sign\"><i></i><b>" + esc(n) + "</b><span>Date: ____ / ____ / ________</span></div>").join("") + "</div>"
-    def fn_el_13(el, arg):
+        def map_n(n):
+            return "<div class=\"kdx-sign\"><i></i><b>" + esc(n) + "</b><span>Date: ____ / ____ / ________</span></div>"
+        el.innerHTML = "<div class=\"kdx-signs\">" + (names if names.length else ["Name"]).map(map_n).join("") + "</div>"
+    def banner_2(el, arg):
         p = parts3(arg)
         c = colorOf(p[2], "#0284c7")
         el.style.setProperty("--kc", c)
         el.innerHTML = "<div class=\"kdx-banner-t\">" + esc(p[0] or "Title") + "</div>" + ("<div class=\"kdx-banner-s\">" + esc(p[1]) + "</div>" if p[1] else "")
-    def fn_el_14(el, arg):
+    def cover_2(el, arg):
         p = parts3(arg)
         el.innerHTML = "<div class=\"kdx-cover-t\">" + esc(p[0] or "Title") + "</div>" + ("<div class=\"kdx-cover-s\">" + esc(p[1]) + "</div>" if p[1] else "") + "<div class=\"kdx-cover-rule\"></div>" + ("<div class=\"kdx-cover-a\">" + esc(p[2]) + "</div>" if p[2] else "") + ("<div class=\"kdx-cover-d\">" + esc(p[3]) + "</div>" if p[3] else "")
-    def fn_el_15(el, arg):
-        el.innerHTML = "<b class=\"kdx-kw-h\">Keywords</b> " + arg.split(regex(r"[,;]", "")).map(lambda k: k.trim()).filter(Boolean).map(lambda k: "<span class=\"kdx-kw\">" + esc(k) + "</span>").join("")
-    def fn_el_16(el, arg, body):
+    def keywords_2(el, arg):
+        def map_k(k):
+            return k.trim()
+        def map_k_2(k):
+            return "<span class=\"kdx-kw\">" + esc(k) + "</span>"
+        el.innerHTML = "<b class=\"kdx-kw-h\">Keywords</b> " + arg.split(regex(r"[,;]", "")).map(map_k).filter(Boolean).map(map_k_2).join("")
+    def columns_2(el, arg, body):
         # ----- blocks with a body -----
         m = regex(r"^(\d)?\s*(.*)$", "").exec(arg)
         n = Math.max(1, Math.min(4, parseInt(m[1], 10) or 2))
@@ -1700,27 +1896,33 @@ def fn_root_o7ts(root):
         el.style.setProperty("--kn", n)
         if cols.length > 1:
             el.classList.add("kdx-cols-grid")
-            el.innerHTML = cols.map(lambda c: "<div class=\"kdx-col\">" + renderBody(c) + "</div>").join("")
+            def map_c_7(c):
+                return "<div class=\"kdx-col\">" + renderBody(c) + "</div>"
+            el.innerHTML = cols.map(map_c_7).join("")
         else:
             el.classList.add("kdx-cols-flow")
             el.innerHTML = renderBody(body)
-    def fn_el_17(el, arg, body, kindName):
+    def callout_2(el, arg, body, kindName):
         kind = kindName
         title = arg
         if kind == "callout":
-            const m = regex(r"^(\w+)\s*(.*)$", "").exec(arg)
+            m = regex(r"^(\w+)\s*(.*)$", "").exec(arg)
             kind = m[1].toLowerCase() if m and CALLOUTS[m[1].toLowerCase()] else "note"
             title = m[2] if m and CALLOUTS[m[1].toLowerCase()] else arg
         c = CALLOUTS[kind]
         el.classList.add("kdx-call-" + kind)
         el.style.setProperty("--kc", DOC_COLORS[kind])
         el.innerHTML = "<div class=\"kdx-call-h\"><span class=\"kdx-call-i\" aria-hidden=\"true\">" + c[0] + "</span>" + esc(title or c[1]) + "</div><div class=\"kdx-call-b\">" + renderBody(body) + "</div>"
-    def fn_el_18(el, arg, body):
+    def tabs_2(el, arg, body):
         tabs = splitAt(body, regex(r"^@tab\s+(.*)$", "i"))
         if not tabs.length:
             return badUse(el, "tabs", "::tabs\n@tab First\ntext\n@tab Second\nmore text\n::end")
         id = "kt" + Math.random().toString(36).slice(2, 7)
-        el.innerHTML = "<div class=\"kdx-tabbar\" role=\"tablist\">" + tabs.map(lambda t, i: "<button type=\"button\" role=\"tab\" class=\"kdx-tabbtn" + ("" if i else " kdx-on") + "\" data-i=\"" + i + "\" id=\"" + id + "b" + i + "\" aria-selected=\"" + ("false" if i else "true") + "\">" + esc(t.title or "Tab " + (i + 1)) + "</button>").join("") + "</div>" + tabs.map(lambda t, i: "<div role=\"tabpanel\" class=\"kdx-tabpanel" + ("" if i else " kdx-on") + "\" data-i=\"" + i + "\" aria-labelledby=\"" + id + "b" + i + "\"><div class=\"kdx-tabprint\">" + esc(t.title) + "</div>" + renderBody(t.lines) + "</div>").join("")
+        def map_t_10(t, i):
+            return "<button type=\"button\" role=\"tab\" class=\"kdx-tabbtn" + ("" if i else " kdx-on") + "\" data-i=\"" + i + "\" id=\"" + id + "b" + i + "\" aria-selected=\"" + ("false" if i else "true") + "\">" + esc(t.title or "Tab " + (i + 1)) + "</button>"
+        def map_t_11(t, i):
+            return "<div role=\"tabpanel\" class=\"kdx-tabpanel" + ("" if i else " kdx-on") + "\" data-i=\"" + i + "\" aria-labelledby=\"" + id + "b" + i + "\"><div class=\"kdx-tabprint\">" + esc(t.title) + "</div>" + renderBody(t.lines) + "</div>"
+        el.innerHTML = "<div class=\"kdx-tabbar\" role=\"tablist\">" + tabs.map(map_t_10).join("") + "</div>" + tabs.map(map_t_11).join("")
         def on_click_6(e):
             b = e.target.closest and e.target.closest(".kdx-tabbtn")
             if not b:
@@ -1729,9 +1931,11 @@ def fn_root_o7ts(root):
                 x.classList.toggle("kdx-on", x == b)
                 x.setAttribute("aria-selected", "true" if x == b else "false")
             el.querySelectorAll(".kdx-tabbtn").forEach(each_x_2)
-            el.querySelectorAll(".kdx-tabpanel").forEach(lambda x: x.classList.toggle("kdx-on", x.getAttribute("data-i") == b.getAttribute("data-i")))
+            def each_x_3(x):
+                return x.classList.toggle("kdx-on", x.getAttribute("data-i") == b.getAttribute("data-i"))
+            el.querySelectorAll(".kdx-tabpanel").forEach(each_x_3)
         el.addEventListener("click", on_click_6)
-    def fn_el_19(el, arg, body, kind):
+    def accordion_2(el, arg, body, kind):
         let items
         if kind == "faq":
             items = []
@@ -1746,7 +1950,9 @@ def fn_root_o7ts(root):
             items = splitAt(body, regex(r"^@item\s+(.*)$", "i"))
         if not items.length:
             return badUse(el, kind, "::faq\nQ: A question?\nA: The answer.\n::end" if kind == "faq" else "::accordion\n@item Title\ntext\n::end")
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + items.map(lambda it, i: "<details class=\"kdx-acc\"" + (" open" if i == 0 and regex(r"open", "i").test(arg) else "") + "><summary>" + miniInline(it.title) + "</summary><div>" + renderBody(it.lines) + "</div></details>").join("")
+        def map_it(it, i):
+            return "<details class=\"kdx-acc\"" + (" open" if i == 0 and regex(r"open", "i").test(arg) else "") + "><summary>" + miniInline(it.title) + "</summary><div>" + renderBody(it.lines) + "</div></details>"
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + items.map(map_it).join("")
         # opening one closes the others
         def on_toggle(e):
             if e.target.open:
@@ -1755,58 +1961,86 @@ def fn_root_o7ts(root):
                         d.open = False
                 el.querySelectorAll("details.kdx-acc").forEach(each_d_2)
         el.addEventListener("toggle", on_toggle, True)
-    def fn_el_20(el, arg, body):
+    def cards_2(el, arg, body):
         m = regex(r"^(\d)?\s*(.*)$", "").exec(arg)
         n = Math.max(1, Math.min(5, parseInt(m[1], 10) or 3))
-        def map_t_5(t):
+        def map_t_12(t):
+            return t.trim()
+        def keep_t_4(t):
+            return regex(r"^[*-]\s+", "").test(t)
+        def map_t_13(t):
             s = t.replace(regex(r"^[*-]\s+", ""), "")
             p = regex(r"^(.{1,60}?)\s+[\u2014\u2013-]\s+(.*)$", "").exec(s) or regex(r"^([^:]{1,60}):\s+(.*)$", "").exec(s)
             return {"h": p[1], "t": p[2]} if p else {"h": "", "t": s}
-        items = body.map(lambda t: t.trim()).filter(lambda t: regex(r"^[*-]\s+", "").test(t)).map(map_t_5)
+        items = body.map(map_t_12).filter(keep_t_4).map(map_t_13)
         el.style.setProperty("--kn", n)
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(m[2]) + "</div>" if m[2] else "") + "<div class=\"kdx-cardgrid\">" + items.map(lambda c: "<div class=\"kdx-card\">" + ("<b>" + miniInline(c.h) + "</b>" if c.h else "") + "<span>" + miniInline(c.t) + "</span></div>").join("") + "</div>"
-    def fn_el_21(el, arg, body, kind):
+        def map_c_8(c):
+            return "<div class=\"kdx-card\">" + ("<b>" + miniInline(c.h) + "</b>" if c.h else "") + "<span>" + miniInline(c.t) + "</span></div>"
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(m[2]) + "</div>" if m[2] else "") + "<div class=\"kdx-cardgrid\">" + items.map(map_c_8).join("") + "</div>"
+    def quote_2(el, arg, body, kind):
         el.classList.add("kdx-pull" if kind == "pullquote" else "kdx-bq")
         el.innerHTML = "<blockquote>" + renderBody(body) + "</blockquote>" + ("<cite>— " + miniInline(arg) + "</cite>" if arg else "")
-    def fn_el_22(el, arg, body):
+    def aside_2(el, arg, body):
         el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + renderBody(body)
-    def fn_el_23(el, arg, body, kind):
+    def figure_2(el, arg, body, kind):
         word = "Table" if kind == "tablecap" else ("Listing" if kind == "listing" else "Figure")
         el.setAttribute("data-kdx-count", "tab" if kind == "tablecap" else ("lst" if kind == "listing" else "fig"))
         el.setAttribute("data-kdx-word", word)
         el.innerHTML = "<div class=\"kdx-fig-body\">" + renderBody(body) + "</div><div class=\"kdx-fig-cap\"><b class=\"kdx-num\"></b> " + miniInline(arg) + "</div>"
-    def fn_el_24(el, arg, body, kind):
+    def theorem_2(el, arg, body, kind):
         T = THEOREMS[kind]
         el.classList.add("kdx-th-" + kind)
         if T[1]:
             el.setAttribute("data-kdx-count", T[1])
             el.setAttribute("data-kdx-word", T[0])
         el.innerHTML = "<div class=\"kdx-th-h\">" + ("<b class=\"kdx-num\"></b>" if T[1] else "<b>" + T[0] + ".</b>") + (" <span class=\"kdx-th-t\">(" + miniInline(arg) + ")</span>" if arg else "") + "</div><div class=\"kdx-th-b\">" + renderBody(body) + ("<span class=\"kdx-qed\" aria-hidden=\"true\">□</span>" if kind == "proof" else "") + "</div>"
-    def fn_el_25(el, arg, body):
+    def abstract_2(el, arg, body):
         el.innerHTML = "<div class=\"kdx-abs-h\">" + esc(arg or "Abstract") + "</div>" + renderBody(body)
-    def fn_el_26(el, arg, body):
-        def map_t_6(t):
+    def glossary_2(el, arg, body):
+        def map_t_14(t):
+            return t.trim()
+        def map_t_15(t):
             m = regex(r"^(.{1,60}?)\s*(?::|\u2014|\u2013| - )\s+(.*)$", "").exec(t.replace(regex(r"^[*-]\s+", ""), ""))
             return {"t": m[1], "d": m[2]} if m else None
-        items = body.map(lambda t: t.trim()).filter(Boolean).map(map_t_6).filter(Boolean)
-        items.sort(lambda a, b: a.t.toLowerCase().localeCompare(b.t.toLowerCase()))
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<dl class=\"kdx-gloss\">" + items.map(lambda i: "<dt>" + miniInline(i.t) + "</dt><dd>" + miniInline(i.d) + "</dd>").join("") + "</dl>"
-    def fn_el_27(el, arg, body):
-        items = body.map(lambda t: t.trim().replace(regex(r"^[*-]\s+", ""), "")).filter(Boolean)
+        items = body.map(map_t_14).filter(Boolean).map(map_t_15).filter(Boolean)
+        def compare_a(a, b):
+            return a.t.toLowerCase().localeCompare(b.t.toLowerCase())
+        items.sort(compare_a)
+        def map_i_4(i):
+            return "<dt>" + miniInline(i.t) + "</dt><dd>" + miniInline(i.d) + "</dd>"
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<dl class=\"kdx-gloss\">" + items.map(map_i_4).join("") + "</dl>"
+    def bibliography_2(el, arg, body):
+        def map_t_16(t):
+            return t.trim().replace(regex(r"^[*-]\s+", ""), "")
+        items = body.map(map_t_16).filter(Boolean)
         sorted = regex(r"^sorted\b", "i").test(arg)
         title = arg.replace(regex(r"^sorted\s*", "i"), "")
         if sorted:
-            items.sort(lambda a, b: a.toLowerCase().localeCompare(b.toLowerCase()))
-        el.innerHTML = "<div class=\"kdx-title\">" + esc(title or "References") + "</div><ol class=\"kdx-bib\">" + items.map(lambda i: "<li>" + miniInline(i) + "</li>").join("") + "</ol>"
-    def fn_el_28(el, arg, body, kind, editing, src):
-        items = body.map(lambda t, i: {"t": t.trim(), "i": i}).filter(lambda o: regex(r"^[*-]\s+\[[ xX]\]", "").test(o.t) or regex(r"^\[[ xX]\]", "").test(o.t)).map(lambda o: {"done": regex(r"\[[xX]\]", "").test(o.t), "text": o.t.replace(regex(r"^[*-]?\s*\[[ xX]\]\s*", ""), ""), "line": o.i})
+            def compare_a_2(a, b):
+                return a.toLowerCase().localeCompare(b.toLowerCase())
+            items.sort(compare_a_2)
+        def map_i_5(i):
+            return "<li>" + miniInline(i) + "</li>"
+        el.innerHTML = "<div class=\"kdx-title\">" + esc(title or "References") + "</div><ol class=\"kdx-bib\">" + items.map(map_i_5).join("") + "</ol>"
+    def checklist_2(el, arg, body, kind, editing, src):
+        def map_t_17(t, i):
+            return {"t": t.trim(), "i": i}
+        def keep_o(o):
+            return regex(r"^[*-]\s+\[[ xX]\]", "").test(o.t) or regex(r"^\[[ xX]\]", "").test(o.t)
+        def map_o_5(o):
+            return {"done": regex(r"\[[xX]\]", "").test(o.t), "text": o.t.replace(regex(r"^[*-]?\s*\[[ xX]\]\s*", ""), ""), "line": o.i}
+        items = body.map(map_t_17).filter(keep_o).map(map_o_5)
         def paint():
-            d = items.filter(lambda x: x.done).length
+            def keep_x_2(x):
+                return x.done
+            d = items.filter(keep_x_2).length
             el.querySelector(".kdx-cl-n").textContent = d + " of " + items.length
             el.querySelector(".kdx-cl-bar i").style.width = (d / items.length * 100 if items.length else 0) + "%"
-        el.innerHTML = "<div class=\"kdx-cl-h\"><b>" + esc(arg or "Checklist") + "</b><span class=\"kdx-cl-n\"></span></div><div class=\"kdx-cl-bar\"><i></i></div>" + items.map(lambda x, k: "<label class=\"kdx-cl-i" + (" kdx-done" if x.done else "") + "\"><input type=\"checkbox\" data-k=\"" + k + "\"" + (" checked" if x.done else "") + "><span>" + miniInline(x.text) + "</span></label>").join("")
+        def map_x_2(x, k):
+            return "<label class=\"kdx-cl-i" + (" kdx-done" if x.done else "") + "\"><input type=\"checkbox\" data-k=\"" + k + "\"" + (" checked" if x.done else "") + "><span>" + miniInline(x.text) + "</span></label>"
+        el.innerHTML = "<div class=\"kdx-cl-h\"><b>" + esc(arg or "Checklist") + "</b><span class=\"kdx-cl-n\"></span></div><div class=\"kdx-cl-bar\"><i></i></div>" + items.map(map_x_2).join("")
         paint()
-        def on_change(e):
+        def on_change_2(e):
             cb = e.target
             if not cb or cb.tagName != "INPUT":
                 return
@@ -1819,17 +2053,21 @@ def fn_root_o7ts(root):
             el.setAttribute("data-kd-src", lines.join("\n"))
             paint()
             changed(el)
-        el.addEventListener("change", on_change)
-    def fn_el_29(el, arg, body):
+        el.addEventListener("change", on_change_2)
+    def agenda_2(el, arg, body):
         mins = 0
-        def map_t_7(t):
+        def map_t_18(t):
+            return t.trim().replace(regex(r"^[*-]\s+", ""), "")
+        def map_t_19(t):
             m = regex(r"^(\d{1,2}[:.]\d{2}(?:\s*[ap]m)?)\s+(.*?)(?:\s*\((\d+)\s*m(?:in)?\))?$", "i").exec(t)
             if m and m[3]:
                 mins += +m[3]
             return {"when": m[1], "what": m[2], "len": m[3] + " min" if m[3] else ""} if m else {"when": "", "what": t, "len": ""}
-        rows = body.map(lambda t: t.trim().replace(regex(r"^[*-]\s+", ""), "")).filter(Boolean).map(map_t_7)
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<table class=\"kdx-tbl kdx-agenda\">" + rows.map(lambda r: "<tr><td class=\"kdx-ag-t\">" + esc(r.when) + "</td><td>" + miniInline(r.what) + "</td><td class=\"kdx-ag-l\">" + esc(r.len) + "</td></tr>").join("") + "</table>" + ("<div class=\"kdx-note\">Total planned time: " + (Math.floor(mins / 60) + " h " + (mins % 60 + " min" if mins % 60 else "") if mins >= 60 else mins + " min") + "</div>" if mins else "")
-    def fn_el_30(el, arg, body):
+        rows = body.map(map_t_18).filter(Boolean).map(map_t_19)
+        def map_r_8(r):
+            return "<tr><td class=\"kdx-ag-t\">" + esc(r.when) + "</td><td>" + miniInline(r.what) + "</td><td class=\"kdx-ag-l\">" + esc(r.len) + "</td></tr>"
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<table class=\"kdx-tbl kdx-agenda\">" + rows.map(map_r_8).join("") + "</table>" + ("<div class=\"kdx-note\">Total planned time: " + (Math.floor(mins / 60) + " h " + (mins % 60 + " min" if mins % 60 else "") if mins >= 60 else mins + " min") + "</div>" if mins else "")
+    def proscons_2(el, arg, body):
         pros = []
         cons = []
         def each_t_7(t):
@@ -1839,26 +2077,40 @@ def fn_root_o7ts(root):
             elif regex(r"^[-\u2212]\s+", "").test(s):
                 cons.push(s.replace(regex(r"^[-\u2212]\s+", ""), ""))
         body.forEach(each_t_7)
-        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<div class=\"kdx-pc\"><div class=\"kdx-pro\"><b>Pros</b><ul>" + pros.map(lambda p: "<li>" + miniInline(p) + "</li>").join("") + "</ul></div><div class=\"kdx-con\"><b>Cons</b><ul>" + cons.map(lambda p: "<li>" + miniInline(p) + "</li>").join("") + "</ul></div></div>"
-    def fn_el_31(el, arg, body):
-        ls = body.map(lambda t: t.trim()).filter(Boolean)
+        def map_p_3(p):
+            return "<li>" + miniInline(p) + "</li>"
+        def map_p_4(p):
+            return "<li>" + miniInline(p) + "</li>"
+        el.innerHTML = ("<div class=\"kdx-title\">" + esc(arg) + "</div>" if arg else "") + "<div class=\"kdx-pc\"><div class=\"kdx-pro\"><b>Pros</b><ul>" + pros.map(map_p_3).join("") + "</ul></div><div class=\"kdx-con\"><b>Cons</b><ul>" + cons.map(map_p_4).join("") + "</ul></div></div>"
+    def contact_2(el, arg, body):
+        def map_t_20(t):
+            return t.trim()
+        ls = body.map(map_t_20).filter(Boolean)
         name = arg or ls.shift() or "Contact"
-        init = name.split(regex(r"\s+", "")).map(lambda w: w[0]).join("").slice(0, 2).toUpperCase()
-        el.innerHTML = "<div class=\"kdx-ct\"><div class=\"kdx-ct-av\" aria-hidden=\"true\">" + esc(init) + "</div><div><b>" + esc(name) + "</b>" + ls.map(lambda l: "<a href=\"mailto:" + esc(l) + "\">" + esc(l) + "</a>" if regex(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", "").test(l) else ("<a href=\"tel:" + esc(l.replace(regex(r"[^\d+]", "g"), "")) + "\">" + esc(l) + "</a>" if regex(r"^\+?[\d][\d\s().-]{5,}$", "").test(l) else ("<a href=\"" + esc(l) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + esc(l.replace(regex(r"^https?:\/\/", ""), "")) + "</a>" if regex(r"^https?:\/\/\S+$", "").test(l) else "<span>" + esc(l) + "</span>"))).join("") + "</div></div>"
-    def fn_el_32(el, arg, body):
-        el.innerHTML = "<address>" + body.filter(lambda t: t.trim()).map(lambda t: esc(t.trim())).join("<br>") + "</address>"
-    DOC_BUILD = {"toc": fn_el, "wordcount": fn_el_2, "date": fn_el_3, "lorem": fn_el_4, "space": fn_el_5, "stamp": fn_el_6, "watermark": fn_el_7, "footnotes": fn_el_8, "lof": fn_el_9, "lot": fn_el_10, "sign": fn_el_11, "signatures": fn_el_12, "banner": fn_el_13, "cover": fn_el_14, "keywords": fn_el_15, "columns": fn_el_16, "callout": fn_el_17, "tabs": fn_el_18, "accordion": fn_el_19, "cards": fn_el_20, "quote": fn_el_21, "aside": fn_el_22, "figure": fn_el_23, "theorem": fn_el_24, "abstract": fn_el_25, "glossary": fn_el_26, "bibliography": fn_el_27, "checklist": fn_el_28, "agenda": fn_el_29, "proscons": fn_el_30, "contact": fn_el_31, "address": fn_el_32}
+        def map_w(w):
+            return w[0]
+        init = name.split(regex(r"\s+", "")).map(map_w).join("").slice(0, 2).toUpperCase()
+        def map_l_2(l):
+            return "<a href=\"mailto:" + esc(l) + "\">" + esc(l) + "</a>" if regex(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", "").test(l) else ("<a href=\"tel:" + esc(l.replace(regex(r"[^\d+]", "g"), "")) + "\">" + esc(l) + "</a>" if regex(r"^\+?[\d][\d\s().-]{5,}$", "").test(l) else ("<a href=\"" + esc(l) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + esc(l.replace(regex(r"^https?:\/\/", ""), "")) + "</a>" if regex(r"^https?:\/\/\S+$", "").test(l) else "<span>" + esc(l) + "</span>"))
+        el.innerHTML = "<div class=\"kdx-ct\"><div class=\"kdx-ct-av\" aria-hidden=\"true\">" + esc(init) + "</div><div><b>" + esc(name) + "</b>" + ls.map(map_l_2).join("") + "</div></div>"
+    def address_2(el, arg, body):
+        def keep_t_5(t):
+            return t.trim()
+        def map_t_21(t):
+            return esc(t.trim())
+        el.innerHTML = "<address>" + body.filter(keep_t_5).map(map_t_21).join("<br>") + "</address>"
+    DOC_BUILD = {"toc": toc_2, "wordcount": wordcount_2, "date": date_2, "lorem": lorem_2, "space": space_2, "stamp": stamp_2, "watermark": watermark_2, "footnotes": footnotes_2, "lof": lof_2, "lot": lot_2, "sign": sign_2, "signatures": signatures_2, "banner": banner_2, "cover": cover_2, "keywords": keywords_2, "columns": columns_2, "callout": callout_2, "tabs": tabs_2, "accordion": accordion_2, "cards": cards_2, "quote": quote_2, "aside": aside_2, "figure": figure_2, "theorem": theorem_2, "abstract": abstract_2, "glossary": glossary_2, "bibliography": bibliography_2, "checklist": checklist_2, "agenda": agenda_2, "proscons": proscons_2, "contact": contact_2, "address": address_2}
     # which words open which builder
     DOC_SINGLE = ["toc", "wordcount", "date", "lorem", "space", "stamp", "watermark", "footnotes", "lof", "lot", "sign", "signatures", "banner", "cover", "keywords"]
     DOC_MULTI = {"columns": "columns", "note": "callout", "tip": "callout", "info": "callout", "warning": "callout", "danger": "callout", "success": "callout", "important": "callout", "callout": "callout", "tabs": "tabs", "accordion": "accordion", "faq": "accordion", "cards": "cards", "quote": "quote", "pullquote": "quote", "aside": "aside", "figure": "figure", "tablecap": "figure", "listing": "figure", "abstract": "abstract", "glossary": "glossary", "bibliography": "bibliography", "checklist": "checklist", "agenda": "agenda", "proscons": "proscons", "contact": "contact", "address": "address"}
-    def each_k(k):
+    def each_k_3(k):
         DOC_MULTI[k] = "theorem"
-    Object.keys(THEOREMS).forEach(each_k)
+    Object.keys(THEOREMS).forEach(each_k_3)
     def buildDocBlock(el, kind, arg, bodyLines, editing):
         if DOC_SINGLE.indexOf(kind) >= 0:
             DOC_BUILD[kind](el, arg)
         else:
-            const fn = DOC_MULTI[kind]
+            fn = DOC_MULTI[kind]
             DOC_BUILD[fn](el, arg, bodyLines, kind, editing)
         el.classList.add("kdx-doc")
     # ---------- passes over the whole page: numbers, contents, footnotes, word count, watermark ----------
@@ -1894,7 +2146,7 @@ def fn_root_o7ts(root):
         w = doc.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT)
         out = []
         cfor let t = w.nextNode(); t; t = w.nextNode():
-            const p = t.parentElement
+            p = t.parentElement
             if not p or not t.nodeValue.trim() or p.closest("pre, code, textarea, script, style, .kd-math, .katex, .kdx, .kdx-block, a, [data-kdx-skip]"):
                 continue
             out.push(t)
@@ -1906,7 +2158,7 @@ def fn_root_o7ts(root):
         last = 0
         frag = None
         while (m := re.exec(s)):
-            const el = build(m)
+            el = build(m)
             if not el:
                 continue
             frag = frag or doc.createDocumentFragment()
@@ -1940,10 +2192,14 @@ def fn_root_o7ts(root):
         h = m[1]
         if h.length == 3:
             h = h.replace(regex(r".", "g"), "$&$&")
-        v = [0, 2, 4].map(lambda i: parseInt(h.substr(i, 2), 16))
+        def map_i_6(i):
+            return parseInt(h.substr(i, 2), 16)
+        v = [0, 2, 4].map(map_i_6)
         return "#111827" if 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2] > 160 else "#fff"
     def parseBadge(arg):
-        parts = arg.split("|").map(lambda x: x.trim())
+        def map_x_3(x):
+            return x.trim()
+        parts = arg.split("|").map(map_x_3)
         out = {"text": parts[0], "color": "blue", "style": "soft", "icon": "", "radius": "", "size": ""}
         def each_w_5(w):
             l = w.toLowerCase()
@@ -1983,7 +2239,7 @@ def fn_root_o7ts(root):
             el.style.borderRadius = b.radius
         return el
     def makeDocInline(rootEl):
-        fnDefs = new Map()
+        fnDefs = Map()
         abbrs = []
         def each_d_3(d):
             s = d.getAttribute("data-kd-src")
@@ -2002,7 +2258,9 @@ def fn_root_o7ts(root):
                 if m[2] == "fn":
                     return inlineEl("sup", "kdx-fnref kdx-fninline", m[0], "<a href=\"#\" data-note=\"" + esc(m[3].trim()) + "\"></a>")
                 if m[2] == "key":
-                    return inlineEl("span", "kdx-keys", m[0], m[3].trim().split(regex(r"\s*\+\s*", "")).map(lambda k: "<kbd>" + esc(k) + "</kbd>").join("<i>+</i>"))
+                    def map_k_3(k):
+                        return "<kbd>" + esc(k) + "</kbd>"
+                    return inlineEl("span", "kdx-keys", m[0], m[3].trim().split(regex(r"\s*\+\s*", "")).map(map_k_3).join("<i>+</i>"))
                 if m[2] == "cite":
                     return inlineEl("span", "kdx-cite", m[0], "(" + esc(m[3].trim()) + ")")
                 if m[2] == "badge":
@@ -2011,7 +2269,7 @@ def fn_root_o7ts(root):
             n += replaceMatches(t, RE, replace_matches_fn_m)
         proseNodes(rootEl).forEach(each_t_8)
         def each_2([ab, full]):
-            re = new RegExp("\\b" + ab.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&") + "\\b", "g")
+            re = RegExp("\\b" + ab.replace(regex(r"[.*+?^${}()|[\]\\]", "g"), "\\$&") + "\\b", "g")
             def each_t_9(t):
                 def replace_matches_fn_m_2(m):
                     a = inlineEl("abbr", "kdx-abbr", m[0], esc(m[0]))
@@ -2025,7 +2283,7 @@ def fn_root_o7ts(root):
     def numberThings(rootEl):
         counts = {}
         listed = {"fig": [], "tab": []}
-        def each_el_7(el):
+        def each_el_9(el):
             k = el.getAttribute("data-kdx-count")
             counts[k] = (counts[k] or 0) + 1
             label = el.getAttribute("data-kdx-word") + " " + counts[k] + ("." if k == "thm" or k == "rem" or k == "ex" or k == "exe" else ":")
@@ -2033,14 +2291,14 @@ def fn_root_o7ts(root):
             if slot:
                 slot.textContent = label
             if listed[k]:
-                const cap = el.querySelector(".kdx-fig-cap")
+                cap = el.querySelector(".kdx-fig-cap")
                 listed[k].push({"label": label.replace(regex(r":$", ""), ""), "text": cap.textContent.replace(regex(r"^[^:]*:?\s*", ""), "") if cap else "", "el": el})
-        rootEl.querySelectorAll(".kdx-doc[data-kdx-count]").forEach(each_el_7)
+        rootEl.querySelectorAll(".kdx-doc[data-kdx-count]").forEach(each_el_9)
         return listed
     def fillFootnotes(rootEl):
         notes = []
-        seen = new Map()
-        defs = new Map()
+        seen = Map()
+        defs = Map()
         def each_d_4(d):
             m = FN_DEF.exec(d.getAttribute("data-kd-src"))
             if m:
@@ -2063,10 +2321,14 @@ def fn_root_o7ts(root):
                 a.title = text
         rootEl.querySelectorAll(".kdx-fnref a").forEach(each_a)
         def each_ol(ol):
-            ol.innerHTML = notes.map(lambda n: "<li value=\"" + n.n + "\">" + miniInline(n.text or "") + "</li>").join("")
+            def map_n_2(n):
+                return "<li value=\"" + n.n + "\">" + miniInline(n.text or "") + "</li>"
+            ol.innerHTML = notes.map(map_n_2).join("")
         rootEl.querySelectorAll(".kdx-d-footnotes .kdx-fnlist").forEach(each_ol)
     def fillToc(rootEl, listed):
-        heads = Array.from(rootEl.querySelectorAll("h1,h2,h3,h4,h5,h6")).filter(lambda h: not h.closest(".kdx-block") and h.textContent.trim())
+        def keep_h(h):
+            return not h.closest(".kdx-block") and h.textContent.trim()
+        heads = Array.from(rootEl.querySelectorAll("h1,h2,h3,h4,h5,h6")).filter(keep_h)
         def each_h(h, i):
             if not h.id:
                 h.id = "kdx-h" + i + "-" + slugOf(h.textContent).slice(0, 24)
@@ -2076,18 +2338,24 @@ def fn_root_o7ts(root):
             numbered = box.hasAttribute("data-toc-num")
             nav = box.querySelector(".kdx-toc-list")
             c = [0, 0, 0, 0, 0, 0]
-            def map_h(h):
+            def keep_h_2(h):
+                return +h.tagName[1] <= depth
+            def map_h_2(h):
                 lvl = +h.tagName[1]
                 c[lvl - 1] += 1
                 cfor let j = lvl; j < 6; j += 1:
                     c[j] = 0
-                const num = c.slice(0, lvl).filter(lambda x: x).join(".") + " " if numbered else ""
+                def keep_x_3(x):
+                    return x
+                const num = c.slice(0, lvl).filter(keep_x_3).join(".") + " " if numbered else ""
                 return "<a href=\"#" + esc(h.id) + "\" data-t=\"" + esc(h.id) + "\" class=\"kdx-toc-l" + lvl + "\">" + ("<i>" + num + "</i>" if num else "") + esc(h.textContent.trim()) + "</a>"
-            nav.innerHTML = heads.filter(lambda h: +h.tagName[1] <= depth).map(map_h).join("") or "<span class=\"kdx-note\">Add headings (# Title) and they show up here!</span>"
+            nav.innerHTML = heads.filter(keep_h_2).map(map_h_2).join("") or "<span class=\"kdx-note\">Add headings (# Title) and they show up here!</span>"
         rootEl.querySelectorAll(".kdx-d-toc").forEach(each_box)
         def each_box_2(box):
             items = listed and listed[box.getAttribute("data-listof")] or []
-            box.querySelector(".kdx-lof").innerHTML = items.map(lambda i: "<a href=\"#\" class=\"kdx-lof-i\" data-fig=\"" + esc(String(items.indexOf(i))) + "\"><b>" + esc(i.label) + "</b> " + esc(i.text) + "</a>").join("") or "<span class=\"kdx-note\">Nothing to list yet: add ::figure or ::tablecap blocks!</span>"
+            def map_i_7(i):
+                return "<a href=\"#\" class=\"kdx-lof-i\" data-fig=\"" + esc(String(items.indexOf(i))) + "\"><b>" + esc(i.label) + "</b> " + esc(i.text) + "</a>"
+            box.querySelector(".kdx-lof").innerHTML = items.map(map_i_7).join("") or "<span class=\"kdx-note\">Nothing to list yet: add ::figure or ::tablecap blocks!</span>"
             box._items = items
         rootEl.querySelectorAll("[data-listof]").forEach(each_box_2)
         if not rootEl._kdxNav:
@@ -2101,8 +2369,8 @@ def fn_root_o7ts(root):
                 if a.hasAttribute("data-t"):
                     target = doc.getElementById(a.getAttribute("data-t"))
                 else:
-                    const box = a.closest("[data-listof]")
-                    const it = box and box._items and box._items[+a.getAttribute("data-fig")]
+                    box = a.closest("[data-listof]")
+                    it = box and box._items and box._items[+a.getAttribute("data-fig")]
                     target = it and it.el
                 if target and target.scrollIntoView:
                     target.scrollIntoView({"behavior": "smooth", "block": "start"})
@@ -2112,7 +2380,9 @@ def fn_root_o7ts(root):
         if not boxes.length:
             return
         clone = rootEl.cloneNode(True)
-        clone.querySelectorAll(".kdx-wc, .kdx-fndef, .kdx-def, .kdx-set, script, style").forEach(lambda x: x.remove())
+        def each_x_4(x):
+            return x.remove()
+        clone.querySelectorAll(".kdx-wc, .kdx-fndef, .kdx-def, .kdx-set, script, style").forEach(each_x_4)
         text = clone.textContent.replace(regex(r"\u200b", "g"), " ")
         words = (text.match(regex(r"[\p{L}\p{N}][\p{L}\p{N}'\u2019-]*", "gu")) or []).length
         mins = Math.max(1, Math.round(words / 230))
@@ -2144,8 +2414,8 @@ def fn_root_o7ts(root):
         st.id = "kdx-docs-css"
         st.textContent = [".kdx-block.kdx-doc{max-width:none;background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:14px 0;color:inherit;font:inherit;line-height:1.55;break-inside:avoid-page;user-select:text}", ".kdx-doc p{margin:.4em 0}.kdx-doc ul,.kdx-doc ol{margin:.4em 0;padding-left:1.4em}.kdx-doc img{max-width:100%;height:auto;border-radius:4px}", ".kdx-doc .kdx-code{margin:.5em 0;padding:10px 12px;border-radius:8px;background:#f1f5f9;border:1px solid #e2e8f0;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:auto;white-space:pre}", ".kdx-doc code{font:.92em ui-monospace,Menlo,Consolas,monospace;background:#f1f5f9;border-radius:4px;padding:0 .3em}.kdx-doc mark{background:#fde68a;color:inherit;padding:0 .15em;border-radius:3px}", ".kdx-tbl{border-collapse:collapse;width:100%;margin:.5em 0;font-size:.95em}.kdx-tbl th,.kdx-tbl td{border:1px solid #cbd5e1;padding:5px 9px;text-align:left;vertical-align:top}.kdx-tbl th{background:#f1f5f9;font-weight:700}", ".kdx-doc blockquote{margin:.5em 0;padding:.1em 0 .1em 1em;border-left:3px solid #94a3b8;color:#475569}", ".kdx-d-toc{padding:10px 0}.kdx-d-toc .kdx-title,.kdx-d-footnotes .kdx-title,.kdx-doc[data-listof] .kdx-title,.kdx-d-bibliography .kdx-title{font:800 1.15em/1.3 inherit;color:inherit;border-bottom:2px solid #94a3b8;padding-bottom:4px;margin-bottom:8px}", ".kdx-toc-list a,.kdx-lof a{display:block;color:inherit;text-decoration:none;padding:2px 0;cursor:pointer}.kdx-toc-list a:hover,.kdx-lof a:hover{color:#0284c7;text-decoration:underline}", ".kdx-toc-l2{padding-left:1.2em!important}.kdx-toc-l3{padding-left:2.4em!important;font-size:.95em}.kdx-toc-l4,.kdx-toc-l5,.kdx-toc-l6{padding-left:3.6em!important;font-size:.9em}.kdx-toc-list i{font-style:normal;color:#64748b;margin-right:.4em;font-variant-numeric:tabular-nums}", ".kdx-lof b{margin-right:.5em;color:#475569}", ".kdx-wc{font:600 .88em/1.4 system-ui,sans-serif;color:#64748b;letter-spacing:.01em}.kdx-date{font-weight:600}", ".kdx-spacehint{display:none}.kdx-editing .kdx-spacehint{display:inline-block;font:600 11px system-ui;color:#94a3b8;border:1px dashed #cbd5e1;border-radius:6px;padding:0 8px}.kdx-d-space{min-height:1em}", ".kdx-stampbox{display:inline-block;transform:rotate(-8deg);border:.18em solid var(--kc);color:var(--kc);border-radius:.3em;padding:.1em .6em;font:900 1.7em/1.1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.85;mix-blend-mode:multiply;-webkit-print-color-adjust:exact;print-color-adjust:exact}", ".kdx-wm{position:relative}.kdx-wm::before{content:var(--kdx-wm);position:absolute;left:0;right:0;top:35%;text-align:center;font:900 min(14vw,140px)/1 system-ui,sans-serif;color:rgba(100,116,139,.12);transform:rotate(-28deg);pointer-events:none;z-index:0;letter-spacing:.08em;white-space:nowrap;overflow:hidden}", ".kdx-sign{display:flex;flex-direction:column;gap:2px;min-width:220px;max-width:300px;margin-top:2.2em}.kdx-sign i{display:block;border-top:1.5px solid currentColor;height:0}.kdx-sign b{font-size:.95em}.kdx-sign span{font-size:.82em;color:#64748b}.kdx-signs{display:flex;flex-wrap:wrap;gap:0 40px}", ".kdx-d-banner{padding:26px 28px;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--kc),color-mix(in srgb,var(--kc) 55%,#000));-webkit-print-color-adjust:exact;print-color-adjust:exact}.kdx-banner-t{font:800 1.9em/1.15 system-ui,sans-serif}.kdx-banner-s{margin-top:6px;opacity:.9;font-size:1.05em}", ".kdx-d-cover{min-height:70vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:60px 20px;break-after:page;page-break-after:always}.kdx-cover-t{font:800 2.8em/1.15 system-ui,sans-serif}.kdx-cover-s{font-size:1.35em;color:#475569;margin-top:10px}.kdx-cover-rule{width:90px;height:4px;background:#0284c7;border-radius:4px;margin:26px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kdx-cover-a{font-size:1.2em;font-weight:600}.kdx-cover-d{color:#64748b;margin-top:6px}", ".kdx-kw-h{margin-right:.4em}.kdx-kw{display:inline-block;margin:2px 4px 2px 0;padding:1px 10px;border-radius:999px;background:#e0f2fe;color:#075985;font-size:.88em;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact}", ".kdx-cols-grid{display:grid;grid-template-columns:repeat(var(--kn,2),minmax(0,1fr));gap:0 28px}.kdx-cols-flow{column-count:var(--kn,2);column-gap:28px}@media (max-width:640px){.kdx-cols-grid{grid-template-columns:1fr}.kdx-cols-flow{column-count:1}}", ".kdx-col>:first-child{margin-top:0}", ".kdx-block.kdx-doc[class*=\"kdx-call-\"]{padding:10px 14px 10px 16px;border-left:5px solid var(--kc);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--kc) 9%,#fff);-webkit-print-color-adjust:exact;print-color-adjust:exact}", ".kdx-call-h{display:flex;align-items:center;gap:8px;font-weight:800;color:color-mix(in srgb,var(--kc) 80%,#000)}.kdx-call-i{flex:none;width:1.45em;height:1.45em;border-radius:50%;background:var(--kc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:800 .85em system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kdx-call-b>:first-child{margin-top:.3em}.kdx-call-b>:last-child{margin-bottom:0}", ".kdx-tabbar{display:flex;gap:2px;border-bottom:2px solid #cbd5e1;flex-wrap:wrap}.kdx-tabbtn{font:700 .92em system-ui,sans-serif;padding:7px 16px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;color:#475569;cursor:pointer;border-radius:8px 8px 0 0}.kdx-tabbtn:hover{background:#f1f5f9}.kdx-tabbtn.kdx-on{color:#0369a1;border-bottom-color:#0284c7;background:#f0f9ff}", ".kdx-tabpanel{display:none;padding:10px 4px}.kdx-tabpanel.kdx-on{display:block}.kdx-tabprint{display:none}@media print{.kdx-tabbar{display:none}.kdx-tabpanel{display:block!important}.kdx-tabprint{display:block;font-weight:800;border-bottom:1px solid #94a3b8;margin-top:.6em}}", ".kdx-acc{border:1px solid #cbd5e1;border-radius:10px;margin:6px 0;background:#fff}.kdx-acc summary{cursor:pointer;font-weight:700;padding:9px 14px;list-style:none;display:flex;justify-content:space-between;gap:10px}.kdx-acc summary::-webkit-details-marker{display:none}.kdx-acc summary::after{content:\"+\";font-weight:800;color:#0284c7}.kdx-acc[open] summary::after{content:\"\\2212\"}.kdx-acc>div{padding:0 14px 10px}@media print{.kdx-acc>div{display:block}}", ".kdx-cardgrid{display:grid;grid-template-columns:repeat(var(--kn,3),minmax(0,1fr));gap:12px}@media (max-width:700px){.kdx-cardgrid{grid-template-columns:1fr 1fr}}.kdx-card{padding:12px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:4px;box-shadow:0 1px 3px rgba(15,23,42,.08)}.kdx-card b{color:#0c4a6e}.kdx-card span{color:#475569;font-size:.94em}", ".kdx-bq blockquote{border-left:4px solid #0284c7;padding:.2em 1em;font-size:1.08em;font-style:italic;color:#334155;background:#f8fafc}.kdx-bq cite,.kdx-pull cite{display:block;margin-top:4px;font-style:normal;font-size:.9em;color:#64748b}", ".kdx-pull{text-align:center;padding:14px 8%!important;border-top:3px solid #0284c7;border-bottom:3px solid #0284c7}.kdx-pull blockquote{border:0;font:italic 600 1.55em/1.35 Georgia,serif;color:#0c4a6e;padding:0}", ".kdx-block.kdx-doc.kdx-d-aside{float:right;width:38%;min-width:180px;margin:4px 0 12px 18px;padding:10px 14px;border-radius:10px;background:#f8fafc;border-left:3px solid #94a3b8;font-size:.92em;color:#475569}@media (max-width:640px){.kdx-d-aside{float:none;width:auto;margin:10px 0}}", ".kdx-fig-body{text-align:center}.kdx-fig-body img{max-width:100%}.kdx-fig-cap{text-align:center;font-size:.9em;color:#475569;margin-top:6px}.kdx-fig-cap b{color:#0f172a}.kdx-d-figure,.kdx-d-tablecap,.kdx-d-listing{break-inside:avoid}", ".kdx-th-h{font-weight:800}.kdx-th-t{font-weight:600}.kdx-th-b{margin-top:.1em}.kdx-block.kdx-doc[class*=\"kdx-th-\"]{padding:6px 0 6px 14px;border-left:3px solid #cbd5e1}.kdx-th-theorem,.kdx-th-lemma,.kdx-th-corollary,.kdx-th-proposition{border-left-color:#0284c7!important}.kdx-th-theorem .kdx-th-b,.kdx-th-lemma .kdx-th-b,.kdx-th-corollary .kdx-th-b,.kdx-th-proposition .kdx-th-b{font-style:italic}.kdx-th-definition{border-left-color:#16a34a!important}.kdx-th-proof .kdx-th-h{font-style:italic;font-weight:700}.kdx-qed{float:right;font-size:.9em}", ".kdx-d-abstract{margin:14px 6%!important;font-size:.95em}.kdx-abs-h{text-align:center;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.82em;margin-bottom:4px}.kdx-d-abstract p{text-align:justify}", ".kdx-gloss dt{font-weight:800;margin-top:.5em}.kdx-gloss dd{margin:0 0 0 1.4em;color:#475569}", ".kdx-bib{list-style:none;padding:0!important;counter-reset:bib}.kdx-bib li{counter-increment:bib;padding-left:2.4em;text-indent:-2.4em;margin:.35em 0}.kdx-bib li::before{content:\"[\" counter(bib) \"]\";display:inline-block;width:2.4em;text-indent:0;color:#64748b;font-variant-numeric:tabular-nums}", ".kdx-fnlist{padding-left:1.8em;font-size:.92em;color:#334155}.kdx-fnlist li{margin:.25em 0}", ".kdx-block.kdx-doc.kdx-d-checklist{border:1px solid #cbd5e1;border-radius:12px;padding:10px 14px;background:#fff}.kdx-cl-h{display:flex;justify-content:space-between;gap:10px;font-weight:800}.kdx-cl-n{font:600 .85em system-ui;color:#64748b}.kdx-cl-bar{height:6px;border-radius:999px;background:#e2e8f0;margin:6px 0 8px;overflow:hidden}.kdx-cl-bar i{display:block;height:100%;background:#16a34a;transition:width .2s}.kdx-cl-i{display:flex;gap:9px;align-items:flex-start;padding:3px 0;cursor:pointer}.kdx-cl-i input{margin-top:.3em;accent-color:#16a34a;width:16px;height:16px}.kdx-cl-i.kdx-done span{color:#64748b;text-decoration:line-through}", ".kdx-agenda .kdx-ag-t{white-space:nowrap;font-weight:700;width:1%;font-variant-numeric:tabular-nums}.kdx-agenda .kdx-ag-l{white-space:nowrap;color:#64748b;width:1%;text-align:right}", ".kdx-pc{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:560px){.kdx-pc{grid-template-columns:1fr}}.kdx-pro,.kdx-con{padding:10px 14px;border-radius:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kdx-pro{background:#f0fdf4;border:1px solid #86efac}.kdx-con{background:#fef2f2;border:1px solid #fca5a5}.kdx-pro b{color:#15803d}.kdx-con b{color:#b91c1c}.kdx-pro ul,.kdx-con ul{margin:.3em 0 0;padding-left:1.2em}", ".kdx-ct{display:flex;gap:14px;align-items:center;padding:10px 14px;border:1px solid #cbd5e1;border-radius:14px;background:#fff;max-width:420px}.kdx-ct-av{flex:none;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 18px system-ui;color:#fff;background:linear-gradient(135deg,#38bdf8,#0284c7);-webkit-print-color-adjust:exact;print-color-adjust:exact}.kdx-ct b{display:block;font-size:1.05em}.kdx-ct a,.kdx-ct span{display:block;font-size:.92em;color:#475569}.kdx-ct a{color:#0369a1}", ".kdx-doc address{font-style:normal;line-height:1.5;padding:4px 0 4px 12px;border-left:3px solid #cbd5e1}", ".kdx-fnref a{color:#0369a1;text-decoration:none;font-weight:700;padding:0 1px;cursor:pointer}.kdx-fnref a:hover{text-decoration:underline}", ".kdx-keys kbd{display:inline-block;min-width:1.5em;padding:0 .45em;margin:0 .1em;text-align:center;font:600 .86em/1.5 ui-monospace,Menlo,Consolas,monospace;color:#1e293b;background:linear-gradient(#fff,#e2e8f0);border:1px solid #94a3b8;border-bottom-width:2.5px;border-radius:.35em;box-shadow:0 1px 0 rgba(15,23,42,.15);-webkit-print-color-adjust:exact;print-color-adjust:exact}.kdx-keys i{font-style:normal;color:#94a3b8;font-size:.8em}", ".kdx-badge{--b:#2563eb;--bi:#fff;display:inline-flex;align-items:center;gap:.32em;padding:.05em .62em;border-radius:.5em;font-weight:600;font-size:.82em;font-family:inherit;white-space:nowrap;vertical-align:middle;line-height:1.55;position:relative;top:-.128em;color:color-mix(in srgb,var(--b) 72%,#000);background:color-mix(in srgb,var(--b) 14%,#fff);border:1px solid color-mix(in srgb,var(--b) 38%,#fff);-webkit-print-color-adjust:exact;print-color-adjust:exact}", ".kdx-badge svg{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.kdx-badge-ch{font-style:normal;line-height:1}", ".kdx-badge-solid{background:var(--b);color:var(--bi);border-color:var(--b)}", ".kdx-badge-outline{background:transparent;border:1.5px solid var(--b);color:color-mix(in srgb,var(--b) 80%,#000)}", ".kdx-badge-dashed{background:transparent;border:1.5px dashed var(--b);color:color-mix(in srgb,var(--b) 80%,#000)}", ".kdx-badge-pill{border-radius:99px;padding:.05em .75em}", ".kdx-badge-square{border-radius:.15em}", ".kdx-badge-tag{border-radius:.2em;border-left:.3em solid var(--b)}", ".kdx-badge-glow{background:var(--b);color:var(--bi);border-color:var(--b);border-radius:99px;box-shadow:0 0 .55em color-mix(in srgb,var(--b) 70%,transparent),0 0 1.1em color-mix(in srgb,var(--b) 40%,transparent)}", ".kdx-badge-gradient{background:linear-gradient(135deg,color-mix(in srgb,var(--b) 62%,#fff),var(--b));color:var(--bi);border-color:var(--b);border-radius:99px}", ".kdx-badge-glass{background:linear-gradient(180deg,rgba(255,255,255,.55),color-mix(in srgb,var(--b) 22%,transparent));border:1px solid color-mix(in srgb,var(--b) 55%,#fff);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 3px color-mix(in srgb,var(--b) 30%,transparent);border-radius:99px}", ".kdx-badge-dot{border-radius:99px;padding-left:.5em}.kdx-badge-dot::before{content:\"\";width:.5em;height:.5em;border-radius:50%;background:var(--b);flex:none;box-shadow:0 0 0 .14em color-mix(in srgb,var(--b) 25%,transparent)}", ".kdx-badge-xs{font-size:.6em;top:-.175em}.kdx-badge-sm{font-size:.72em;top:-.146em}.kdx-badge-lg{font-size:1em;top:-.105em}.kdx-badge-xl{font-size:1.3em;top:-.081em}.kdx-badge-xxl{font-size:1.75em;top:-.06em}", ".kdx-badge-iconly{padding:.2em;aspect-ratio:1;justify-content:center;line-height:1}.kdx-badge-iconly.kdx-badge-dot{padding:.38em}.kdx-badge-iconly svg{width:1em;height:1em}", ".kdx-cite{color:#475569}.kdx-todo{background:#fef9c3;border:1px dashed #eab308;border-radius:6px;padding:0 6px;font-size:.92em}.kdx-todo b{color:#a16207;font-size:.78em;letter-spacing:.08em;margin-right:.3em}@media print{.kdx-todo{background:none;border:0}}", "abbr.kdx-abbr{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}", ".kdx-fndef{display:none}", "@media print{.kdx-block.kdx-doc{break-inside:avoid-page}.kdx-cols-grid,.kdx-cols-flow{break-inside:auto}.kdx-spacehint{display:none!important}}"].join("\n")
         (doc.head or doc.documentElement).appendChild(st)
-    MULTI = new RegExp("^::(chart|poll|quiz|scene|steps|stats|fold|timeline|" + Object.keys(DOC_MULTI).join("|") + ")\\b", "i")
-    SINGLE = new RegExp("^::(timer|map|progress|countdown|rating|" + DOC_SINGLE.join("|") + ")\\b", "i")
+    MULTI = RegExp("^::(chart|poll|quiz|scene|steps|stats|fold|timeline|" + Object.keys(DOC_MULTI).join("|") + ")\\b", "i")
+    SINGLE = RegExp("^::(timer|map|progress|countdown|rating|" + DOC_SINGLE.join("|") + ")\\b", "i")
     def makeBlocks(rootEl, editing):
         n = 0
         # blocks made before (a saved page, or a second pass): drawn again from their text, so they work
@@ -2158,11 +2428,11 @@ def fn_root_o7ts(root):
         rootEl.querySelectorAll(".kdx-block[data-kd-src]").forEach(each_old)
         ls = lines(rootEl)
         cfor let i = 0; i < ls.length; i += 1:
-            const t = ls[i].text.trim()
+            t = ls[i].text.trim()
             if not ls[i].widget and t.startsWith(PKOPEN) and pkReady():
                 # the braces may close on this line or on a later one; a closing brace that has more text after it makes it an inline piece instead
-                let acc = ""
-                let end = -1
+                acc = ""
+                end = -1
                 let j = i
                 cfor ; j < ls.length and j - i < 150; j += 1:
                     acc += ("\n" if j > i else "") + (ls[j].text.trim() if j == i else ls[j].text)
@@ -2195,7 +2465,13 @@ def fn_root_o7ts(root):
             if j >= ls.length:
                 continue
             # not closed yet (still being typed)
-            const src = [t].concat(ls.slice(i + 1, j).map(lambda L: Array.from(L.table.querySelectorAll("tr")).map(lambda tr: "| " + Array.from(tr.children).map(lambda c: c.textContent.trim()).join(" | ") + " |").join("\n") if L.table else typed(L))).concat(["::end"]).join("\n")
+            def map_L(L):
+                def map_tr(tr):
+                    def map_c_9(c):
+                        return c.textContent.trim()
+                    return "| " + Array.from(tr.children).map(map_c_9).join(" | ") + " |"
+                return Array.from(L.table.querySelectorAll("tr")).map(map_tr).join("\n") if L.table else typed(L)
+            src = [t].concat(ls.slice(i + 1, j).map(map_L)).concat(["::end"]).join("\n")
             const el = buildBlock(src, editing)
             el._kdx = True
             insertBefore(ls[i], el)
@@ -2235,12 +2511,12 @@ def fn_root_o7ts(root):
     # everything back to its Keydown text (for Un-format, saving and Source view); returns how many were turned back
     def restoreTags(rootEl):
         n = 0
-        def each_el_8(el):
+        def each_el_10(el):
             # (a mark made at the caret and never typed into holds only a zero-width character: it writes nothing)
-            def each_c(c):
+            def each_c_2(c):
                 if c.nodeType == 3 and c.nodeValue.includes("​"):
                     c.nodeValue = c.nodeValue.replace(regex(r"\u200b", "g"), "")
-            Array.from(el.childNodes).forEach(each_c)
+            Array.from(el.childNodes).forEach(each_c_2)
             if not el.textContent:
                 el.remove()
                 return
@@ -2248,18 +2524,20 @@ def fn_root_o7ts(root):
             el.appendChild(doc.createTextNode(el.getAttribute("data-kd-close")))
             el.replaceWith(*Array.from(el.childNodes))
             n += 1
-        rootEl.querySelectorAll(".kdx-tag[data-kd-open]").forEach(each_el_8)
+        rootEl.querySelectorAll(".kdx-tag[data-kd-open]").forEach(each_el_10)
         return n
     def restore(rootEl):
         if not rootEl or not rootEl.querySelectorAll:
             return 0
-        rootEl.querySelectorAll(".kdx-line-hidden").forEach(lambda l: l.classList.remove("kdx-line-hidden"))
+        def each_l_3(l):
+            return l.classList.remove("kdx-line-hidden")
+        rootEl.querySelectorAll(".kdx-line-hidden").forEach(each_l_3)
         n = restoreTags(rootEl)
-        def each_el_9(el):
+        def each_el_11(el):
             src = el.getAttribute("data-kd-src")
             if el.tagName == "DIV" and src.includes("\n"):
                 # one line each, the way the page around it keeps its lines
-                const frag = doc.createDocumentFragment()
+                frag = doc.createDocumentFragment()
                 def each_t_10(t):
                     const d = doc.createElement("div")
                     d.textContent = t
@@ -2267,17 +2545,19 @@ def fn_root_o7ts(root):
                 src.split("\n").forEach(each_t_10)
                 el.replaceWith(frag)
             elif el.tagName == "DIV":
-                const d = doc.createElement("div")
+                d = doc.createElement("div")
                 d.textContent = src
                 el.replaceWith(d)
             else:
                 el.replaceWith(doc.createTextNode(src))
             n += 1
-        rootEl.querySelectorAll("[data-kd-src].kdx").forEach(each_el_9)
+        rootEl.querySelectorAll("[data-kd-src].kdx").forEach(each_el_11)
         if rootEl.normalize:
             rootEl.normalize()
         return n
-    root.KeydownNext = {"apply": apply, "restore": restore, "recalc": recalc, "builtins": BUILTINS, "useDef": useDef, "chipSpan": chipSpan, "retagChip": retagChip, "parseChip": parseChip, "CHIP_LOOKS": CHIP_LOOKS, "tipSpan": tipSpan, "parseTip": parseTip, "tipOpen": tipOpen, "TIP_STYLES": TIP_STYLES, "BADGE_COLORS": BADGE_COLORS, "BADGE_STYLES": BADGE_STYLES, "BADGE_SIZES": BADGE_SIZES, "BADGE_ICONS": BADGE_ICONS, "parseBadge": parseBadge, "setBar": setBar, "parseBar": parseBar, "barText": barText, "BAR_COLORS": BAR_COLORS, "BAR_STYLES": BAR_STYLES, "BAR_LOOKS": BAR_LOOKS, "setMark": setMark, "parseMark": parseMark, "markText": markText, "MARK_KINDS": MARK_KINDS, "MARK_LOOKS": MARK_LOOKS, "MARK_SIZES": MARK_SIZES, "MARK_POS": MARK_POS, "evaluate": lambda s, vars: evaluate(parseExpr(s), vars or {}), "parseDef": parseDef, "docs": DOC_BUILD, "renderBody": renderBody, "version": "1.1.0", "FUNCS": Object.keys(FUNCS)}
+    def evaluate_2(s, vars):
+        return evaluate(parseExpr(s), vars or {})
+    root.KeydownNext = {"apply": apply, "restore": restore, "recalc": recalc, "builtins": BUILTINS, "useDef": useDef, "chipSpan": chipSpan, "retagChip": retagChip, "parseChip": parseChip, "CHIP_LOOKS": CHIP_LOOKS, "tipSpan": tipSpan, "parseTip": parseTip, "tipOpen": tipOpen, "TIP_STYLES": TIP_STYLES, "BADGE_COLORS": BADGE_COLORS, "BADGE_STYLES": BADGE_STYLES, "BADGE_SIZES": BADGE_SIZES, "BADGE_ICONS": BADGE_ICONS, "parseBadge": parseBadge, "setBar": setBar, "parseBar": parseBar, "barText": barText, "BAR_COLORS": BAR_COLORS, "BAR_STYLES": BAR_STYLES, "BAR_LOOKS": BAR_LOOKS, "setMark": setMark, "parseMark": parseMark, "markText": markText, "MARK_KINDS": MARK_KINDS, "MARK_LOOKS": MARK_LOOKS, "MARK_SIZES": MARK_SIZES, "MARK_POS": MARK_POS, "evaluate": evaluate_2, "parseDef": parseDef, "docs": DOC_BUILD, "renderBody": renderBody, "version": "1.1.0", "FUNCS": Object.keys(FUNCS)}
     # Writeout, Bitbook and Amber: the new things are made after Enter, after Re-format and when a page opens,
     # and Un-format / saving as text give their Keydown back
     def hookDocEngine():
@@ -2292,15 +2572,17 @@ def fn_root_o7ts(root):
         origSourceOf = kd.sourceOf
         # Source view and saving read an element through sourceOf: custom tags (and the built-in {sc} {dots} {dim}) must give their marks back there too
         if origSourceOf:
-            def fn_el_33(el):
+            @function
+            def source_of(el):
                 if el and el.querySelector and el.querySelector("[data-kd-open]"):
-                    const copy = el.cloneNode(True)
+                    copy = el.cloneNode(True)
                     restoreTags(copy)
                     return origSourceOf.call(this, copy)
                 return origSourceOf.apply(this, arguments)
-            kd.sourceOf = fn_el_33
+            kd.sourceOf = source_of
         if origFormat:
-            def fn_canvas(canvas):
+            @function
+            def format_line(canvas):
                 r = origFormat.apply(this, arguments)
                 def later_2():
                     try:
@@ -2309,34 +2591,37 @@ def fn_root_o7ts(root):
                         console.warn("[KeydownNext]", e)
                 setTimeout(later_2, 0)
                 return r
-            kd.formatLine = fn_canvas
+            kd.formatLine = format_line
         if origRe:
-            def fn_box(box):
+            @function
+            def reformat_2(box):
                 r = origRe.apply(this, arguments)
                 try:
-                    const a = apply(box, {"editing": isEditing(box) or box.id == "wysiwyg-canvas"})
+                    a = apply(box, {"editing": isEditing(box) or box.id == "wysiwyg-canvas"})
                     if r and typeof(r) == "object":
                         r.formatted = (r.formatted or 0) + a.tags + a.values + a.blocks
                 except Exception as e:
                     console.warn("[KeydownNext]", e)
                 return r
-            kd.reformat = fn_box
+            kd.reformat = reformat_2
         if origUn:
-            def fn_box_2(box):
+            @function
+            def unformat_2(box):
                 n = restore(box)
                 r = origUn.apply(this, arguments)
                 return (r if typeof(r) == "number" else 0) + n
-            kd.unformat = fn_box_2
+            kd.unformat = unformat_2
         # (keydown-doc saves every .kdx[data-kd-src] as its own text; only custom-tag spans need their tags put back first)
         if origToText:
-            def fn_html(html):
+            @function
+            def html_to_text(html):
                 if typeof(html) == "string" and html.includes("data-kd-open"):
-                    const box = doc.createElement("div")
+                    box = doc.createElement("div")
                     box.innerHTML = html
                     restoreTags(box)
                     html = box.innerHTML
                 return origToText.call(this, html)
-            kd.htmlToText = fn_html
+            kd.htmlToText = html_to_text
     hookDocEngine()
     if doc.readyState == "loading":
         doc.addEventListener("DOMContentLoaded", hookDocEngine)
@@ -2350,5 +2635,7 @@ def fn_root_o7ts(root):
     if doc.readyState == "complete":
         setTimeout(wakeEditors, 600)
     else:
-        root.addEventListener("load", lambda: setTimeout(wakeEditors, 600))
+        def on_load():
+            return setTimeout(wakeEditors, 600)
+        root.addEventListener("load", on_load)
 fn_root_o7ts(window if typeof(window) != "undefined" else this)

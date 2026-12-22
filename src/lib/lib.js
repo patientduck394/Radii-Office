@@ -17,7 +17,7 @@ function fn_root_o5if(root) {
         Array.prototype.slice.call(arguments, 2).forEach(add); return el;
     };
   P = {back: "<path d=\"M15 5l-7 7 7 7\"/>", book: "<path d=\"M18 18c0 2.4.352 4-1.598 4H5.75c-.413 0-.75-.373-.75-.833V5.556C5 3 5.7 2 8.2 2h9.2c1.236 0 1.6.486 1.6 1.778V16.3c0 1.106-.282 1.584-1 1.7H7.25C5.925 18 5 19.25 5 20.5\"/>", star: "<path d=\"M8.765 7.836a1.22 1.22 0 0 1-1.136.826c-1.59.042-3.175.2-4.741.473-.86.15-1.184 1.132-.573 1.73a34.5 34.5 0 0 0 3.79 3.216c.407.299.575.811.42 1.28a30 30 0 0 0-1.267 5.48c-.112.839.786 1.431 1.566 1.031a32 32 0 0 0 4.422-2.749c.438-.32 1.07-.32 1.507 0a31.7 31.7 0 0 0 4.422 2.749c.78.4 1.678-.192 1.567-1.032a30.3 30.3 0 0 0-1.267-5.478 1.14 1.14 0 0 1 .42-1.281 35 35 0 0 0 3.79-3.216c.61-.598.288-1.58-.573-1.73a32 32 0 0 0-4.741-.473 1.25 1.25 0 0 1-1.137-.826A30 30 0 0 0 12.95 2.54c-.4-.712-1.49-.73-1.898 0a30.3 30.3 0 0 0-2.286 5.295\"/>", trash: "<path d=\"M4 6h16M8.923 6c0-5.313 6.154-5.313 6.154 0M13.6 10.367a26.8 26.8 0 0 1 0 6.537m-3.2-6.536a26.8 26.8 0 0 0 0 6.536M5.6 8.706s-.252 6.219.445 9.227C6.73 20.89 7.8 22 10.741 22h2.518c2.941 0 4.012-1.11 4.697-4.067.697-3.008.444-9.227.444-9.227\"/>", send: "<path d=\"M22 2L11 13\"/><path d=\"M22 2l-7 20-4-9-9-4z\"/>", plus: "<path d=\"M12 5v14M5 12h14\"/>", copy: "<rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h8\"/>", sparkles: "<path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/>", lightbulb: "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z\"/>", x: "<path d=\"M6 6l12 12M18 6L6 18\"/>", check: "<path d=\"M5 12l5 5 9-11\"/>"};
-  function fn_name(name, cls) {
+  function ico_2(name, cls) {
     let s;
     s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     s.setAttribute("viewBox", "0 0 24 24");
@@ -25,18 +25,24 @@ function fn_root_o5if(root) {
     s.innerHTML = P[name] || "<circle cx=\"12\" cy=\"12\" r=\"2\"/>";
     return s;
   }
-  UI.ico = fn_name;
+  UI.ico = ico_2;
   tt = 0;
-  function fn_text(text) {
+  function toast_2(text) {
     let t;
-    document.querySelectorAll(".libuptoast").forEach((x) => x.remove());
+    function each_x(x) {
+      return x.remove();
+    }
+    document.querySelectorAll(".libuptoast").forEach(each_x);
     t = UI.h("div", {class: "libuptoast", text: text});
     document.body.append(t);
     clearTimeout(tt);
-    tt = setTimeout(() => t.remove(), 2200);
+    function later_2() {
+      return t.remove();
+    }
+    tt = setTimeout(later_2, 2200);
   }
-  UI.toast = fn_text;
-  function fn_el(el, text) {
+  UI.toast = toast_2;
+  function kd_2(el, text) {
     try {
       el.innerHTML = root.Keydown.render(String((text || "")));
       if (root.KeydownNext && root.KeydownNext.apply) {
@@ -57,14 +63,17 @@ function fn_root_o5if(root) {
     }
     return el;
   }
-  UI.kd = fn_el;
-  function fn_title(title, body) {
+  UI.kd = kd_2;
+  function modal_2(title, body) {
     let box;
     box = UI.h("div", {class: "libquick in", style: "position:fixed;right:20px;bottom:20px;"}, body);
     document.body.append(box);
-    return {close: () => box.remove(), box: box};
+    function close_2() {
+      return box.remove();
+    }
+    return {close: close_2, box: box};
   }
-  UI.modal = fn_title;
+  UI.modal = modal_2;
   function ensureDark() {
     let l;
     if (document.getElementById("lib-dark-kd")) {
@@ -76,7 +85,7 @@ function fn_root_o5if(root) {
     l.href = ((root.__LIBBASE || "https://radii-office.com/lib/")) + "lib-dark.css?v=20261219p";
     document.head.appendChild(l);
   }
-  function fn_go(go) {
+  function lib_ensure_keydown(go) {
     let s;
     ensureDark();
     if (root.Keydown && root.Keydown.render) {
@@ -85,10 +94,13 @@ function fn_root_o5if(root) {
     s = document.createElement("script");
     s.src = ((/^(www\.)?radii-office\.com$|^radii-office\.pages\.dev$/.test(location.hostname) ? "/" : "https://radii-office.com/")) + "Keydown.js";
     s.onload = go;
-    s.onerror = () => UI.toast("Lib could not load Keydown!");
+    function onerror_2() {
+      return UI.toast("Lib could not load Keydown!");
+    }
+    s.onerror = onerror_2;
     document.head.append(s);
   }
-  UI.libEnsureKeydown = fn_go;
+  UI.libEnsureKeydown = lib_ensure_keydown;
   st = document.createElement("style");
   st.id = "lib-standalone-css";
   st.textContent = "\n.libquick, .libchat { --panel: #10181c; --line: #25343b; --text: #e4f0f4; --muted: #8aa1ab; --accent: #22d3ee; --hover: rgba(255,255,255,.06); font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text); box-sizing: border-box; text-align: left; }\n.libquick *, .libquick *::before, .libquick *::after { box-sizing: border-box; }\n.libquick .ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }\n.libquick .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text); border-radius: 999px; padding: 8px 15px; font: inherit; font-weight: 600; cursor: pointer; } .libquick .btn:hover { background: rgba(255,255,255,.1); } .libquick .btn.sm { padding: 4px 11px; font-size: 13px; }\n.libquick .inp { width: 100%; padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: #0b1215; color: var(--text); font: inherit; } .libquick .inp:focus { outline: 2px solid rgba(34,211,238,.55); border-color: #22d3ee; }\n.libquick .ibtn { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; } .libquick .ibtn:hover { background: rgba(255,255,255,.1); }\n.libquick .grow { flex: 1; } .libquick .muted { color: var(--muted); } .libquick .gbar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; } .libquick .gbar i { display: block; height: 100%; width: 0; border-radius: 999px; background: #22d3ee; transition: width .15s; }\n.libquick p { margin: 0 0 8px; } .libquick ul { padding-left: 20px; margin: 0 0 8px; } .libquick h1, .libquick h2, .libquick h3 { margin: 8px 0; }\n@keyframes cpcPop { from { opacity: 0; transform: scale(.2) rotate(-40deg); } to { opacity: 1; transform: none; } }\ndiv.libquick { z-index: 2147483640; }\n.libuptoast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 2147483001; background: #04222a; color: #e6fbff; border: 1px solid #22d3ee; border-radius: 999px; padding: 8px 16px; font: 600 13px system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.45); }\n\n/* Ask Lib */\n.libbtn { border-color: #22d3ee; } .libmini, .libnav { display: block; height: auto; } .nav .libnav { width: 20px; margin: 0 2px; }\n.libchat { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 10px; height: min(560px, 70vh); } .libscreen .libchat { height: calc(100vh - 220px); min-height: 420px; max-width: 820px; }\n.liblog { overflow: auto; display: grid; gap: 14px; align-content: start; padding: 4px 4px 12px; } .libb { display: flex; gap: 10px; align-items: flex-start; max-width: 100%; } .libb.me { justify-content: flex-end; }\n.libav { flex: none; margin-top: 2px; display: grid; place-items: center; width: 50px; height: 40px; border-radius: 50%; background: #04222a; border: 1px solid #22d3ee; } .libav img { width: 31px; height: auto; display: block; }\n.libmsg { padding: 11px 15px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); max-width: min(620px, 100%); line-height: 1.55; } .libb.me .libmsg { background: color-mix(in srgb, #22d3ee 16%, transparent); border-color: color-mix(in srgb, #22d3ee 45%, transparent); border-bottom-right-radius: 6px; } .libb.lib .libmsg { border-top-left-radius: 6px; }\n.libb.lib { animation: libIn .3s cubic-bezier(.2, .9, .3, 1.2); } @keyframes libIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }\n.libcol { display: grid; gap: 8px; min-width: 0; } .libmsg p { margin: 0 0 8px; } .libmsg > :last-child { margin-bottom: 0; } .libmsg code { background: color-mix(in srgb, #22d3ee 14%, transparent); border-radius: 6px; padding: 1px 6px; } .libmsg pre { overflow: auto; } .libact { display: flex; gap: 6px; flex-wrap: wrap; }\n.libdots { display: flex; gap: 5px; padding: 14px 16px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); } .libdots i { width: 8px; height: 8px; border-radius: 50%; background: #22d3ee; animation: libDot 1s infinite ease-in-out; } .libdots i:nth-child(2) { animation-delay: .15s; } .libdots i:nth-child(3) { animation-delay: .3s; } @keyframes libDot { 0%, 80%, 100% { transform: scale(.5); opacity: .4; } 40% { transform: scale(1); opacity: 1; } }\n.libsug { display: flex; flex-wrap: wrap; gap: 6px; } .libchip { border: 1px solid color-mix(in srgb, #22d3ee 55%, transparent); background: color-mix(in srgb, #22d3ee 8%, transparent); color: var(--text); border-radius: 999px; padding: 6px 13px; font-size: 13px; } .libchip:hover { background: color-mix(in srgb, #22d3ee 20%, transparent); }\n.libin { display: flex; gap: 8px; } .libin .inp { flex: 1; } .libstudy { display: grid; gap: 8px; padding: 12px 16px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); min-width: 260px; } .libstudy .gbar i { background: #22d3ee; }\n.libmodal .mbd { padding-top: 6px; }\n@media (prefers-reduced-motion: reduce) { .libb.lib, .libdots i { animation: none; } }\n/* Lib in cyan: the chat tint and accent, the Ctrl J panel and the /guide browser */\n.libchat.cy .libgo { background: #22d3ee; border-color: #22d3ee; color: #04222a; } .libchat.cy .libgo:hover { filter: brightness(1.08); } .libchat.cy .inp:focus { outline-color: color-mix(in srgb, #22d3ee 60%, transparent); border-color: #22d3ee; }\n.libchat.cy .liblog { background: rgba(34, 211, 238, .05); border-radius: 18px; }\n.libquick { position: fixed; right: 20px; bottom: 20px; width: min(460px, calc(100vw - 24px)); height: min(640px, calc(100vh - 40px)); z-index: 130; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 12px 14px 14px; border-radius: 28px; border: 1px solid rgba(34, 211, 238, .55); background: color-mix(in srgb, #22d3ee 7%, var(--panel)); box-shadow: 0 22px 60px rgba(0, 0, 0, .55); opacity: 0; transform: translateY(16px) scale(.97); transition: opacity .16s, transform .22s cubic-bezier(.2, .9, .3, 1.2); } .libquick.in { opacity: 1; transform: none; }\n.libqh { display: flex; align-items: center; gap: 8px; padding: 0 2px 8px; border-bottom: 1px solid rgba(34, 211, 238, .28); } .libqh b { color: #22d3ee; } .libqh small { color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 0 7px; } .libquick .libchat { height: 100%; min-height: 0; }\n.libguide { margin-top: 10px; display: grid; gap: 10px; } .libg-tabs { display: flex; flex-wrap: wrap; gap: 5px; } .libg-tab { border: 1px solid color-mix(in srgb, #22d3ee 40%, transparent); background: none; color: var(--text); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; display: inline-flex; gap: 6px; } .libg-tab small { color: var(--muted); } .libg-tab:hover { background: color-mix(in srgb, #22d3ee 12%, transparent); } .libg-tab.on { background: #22d3ee; border-color: #22d3ee; color: #04222a; } .libg-tab.on small { color: #04222a; opacity: .7; }\n.libg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 10px 6px; max-height: 300px; overflow: auto; padding: 4px 2px; } .libg-item { display: grid; justify-items: center; gap: 5px; background: none; border: 1px solid transparent; border-radius: 14px; padding: 8px 4px; color: var(--text); animation: cpcPop .35s cubic-bezier(.34, 1.7, .5, 1) both; animation-delay: calc(var(--i, 0) * 12ms); } .libg-item:hover { border-color: color-mix(in srgb, #22d3ee 55%, transparent); background: color-mix(in srgb, #22d3ee 9%, transparent); } .libg-s { min-height: 26px; display: grid; place-items: center; pointer-events: none; } .libg-s > div { margin: 0; } .libg-item small { font-size: 11px; color: var(--muted); max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.libg-more { display: flex; justify-content: center; }\n@media (prefers-reduced-motion: reduce) { .libquick, .libg-item { transition: none; animation: none; } }\n\n/* Lib's study bar: stripes that slide, like Vida's loading bar */\n.libstudy .gbar { height: 12px; background: rgba(34, 211, 238, .14); } .libstudy .gbar i { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .34) 0 8px, rgba(255, 255, 255, 0) 8px 16px), linear-gradient(180deg, #67e8f9, #22d3ee 60%, #0891b2); background-size: 22.6px 22.6px, 100% 100%; animation: libStripes .7s linear infinite; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); transition: width .18s ease-out; }\n@keyframes libStripes { to { background-position: 22.6px 0, 0 0; } }\n@media (prefers-reduced-motion: reduce) { .libstudy .gbar i { animation: none; } }\n\n/* Ask Lib in the sidebar is cyan (active, and on hover when you are somewhere else), and its page is all about Lib */\n:root:not([data-theme=\"light\"]) .nav.lib.on, :root:not([data-theme=\"light\"]) .nav.lib:not(.on):hover, :root:not([data-theme=\"light\"]) .nav.lib.on:hover { background: rgba(34, 211, 238, .14); color: #22d3ee; } :root:not([data-theme=\"light\"]) .nav.lib:hover { color: #22d3ee; } :root:not([data-theme=\"light\"]) .nav.lib.on .ic, :root:not([data-theme=\"light\"]) .nav.lib:hover .ic { color: #22d3ee; } .nav.lib.on::before, .nav.lib.on::after { background: #22d3ee !important; border-color: #22d3ee !important; } .nav.lib span { transition: color .15s; }\n:root[data-theme=\"light\"] .nav.lib.on, :root[data-theme=\"light\"] .nav.lib:hover { background: rgba(8, 145, 178, .12); color: #0e7490; }\n.libscreen { display: grid; place-items: center; height: 100%; max-width: none !important; padding: 24px; box-sizing: border-box; }\n.libcard { width: min(880px, 100%); height: min(880px, calc(100vh - 48px)); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 16px 20px 18px; border-radius: 32px; border: 1px solid rgba(34, 211, 238, .5); background: color-mix(in srgb, #22d3ee 7%, var(--panel)); box-shadow: 0 24px 70px rgba(0, 0, 0, .4); } .libcard .libchat { height: 100% !important; min-height: 0; max-width: none; }\n.libhero { gap: 14px; padding-bottom: 10px; } .libhero b { display: block; color: #22d3ee; font-size: 22px; line-height: 1.1; } .libhero small { color: var(--muted); border: 0; padding: 0; font-size: 14px; } .libav.big { width: 64px; height: 52px; } .libav.big img { width: 40px; }\n@media (max-width: 700px) { .libscreen { padding: 10px; } .libcard { border-radius: 22px; padding: 12px; } }\n\n/* Lib writes documents: the draft shows in a card inside the chat */\n.libdoc { border: 1px solid color-mix(in srgb, #22d3ee 45%, transparent); border-radius: 18px; background: color-mix(in srgb, #22d3ee 4%, var(--panel)); padding: 0 0 10px; max-width: min(660px, 100%); overflow: hidden; }\n.libdoc-h { display: flex; align-items: baseline; gap: 10px; padding: 10px 16px; border-bottom: 1px solid color-mix(in srgb, #22d3ee 30%, transparent); } .libdoc-h b { color: #22d3ee; } .libdoc-h small { color: var(--muted); }\n.libdoc-b { max-height: 380px; overflow: auto; padding: 4px 18px 8px; font-size: 14px; } .libdoc-b h1 { font-size: 1.35em; margin: .6em 0 .3em; } .libdoc-b h2 { font-size: 1.1em; margin: .9em 0 .3em; } .libdoc-b table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: .95em; } .libdoc-b th, .libdoc-b td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }\n.libdoc-act { padding: 8px 14px 0; } .libtype { border: 1px solid color-mix(in srgb, #22d3ee 55%, transparent); background: var(--panel); color: var(--text); border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 13px; }\n.libdoc-b > * { margin-top: 0 !important; } .libdoc-b h1, .libdoc-b h2, .libdoc-b h3 { margin: 12px 0 2px !important; padding: 0 !important; line-height: 1.25; } .libdoc-b p, .libdoc-b ul, .libdoc-b ol, .libdoc-b table { margin: 0 0 6px !important; } .libdoc-b li { margin: 1px 0; }\n\n/* teamwork: teams, reviews, reactions */\n.tw-team { display: flex; align-items: center; gap: 10px; margin-top: 12px; } .tw-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }\n.tw-members { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 4px 22px; }\n.tw-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; border: 1px solid var(--line, #3a3a3a); font-size: 13px; }\n.tw-chip.st-approved { border-color: #4ade80; } .tw-chip.st-changes { border-color: #f87171; } .tw-chip .ico, .tw-chip svg { width: 14px; height: 14px; }\n.tw-x { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 2px; opacity: .6; display: inline-flex; } .tw-x:hover { opacity: 1; }\n.tw-reacts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }\n.tw-react { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line, #3a3a3a); background: none; color: inherit; cursor: pointer; font-size: 12px; }\n.tw-react svg { width: 14px; height: 14px; } .tw-react.empty { opacity: .45; } .tw-react.empty:hover { opacity: 1; } .tw-react.on { border-color: #4ade80; background: rgba(74, 222, 128, .15); } .tw-react:disabled { cursor: default; }\n.tw-review { border: 1px solid var(--line, #3a3a3a); border-left: 4px solid #facc15; border-radius: 16px; padding: 12px 16px; margin-bottom: 14px; } .tw-review.st-approved { border-left-color: #4ade80; } .tw-review.st-changes { border-left-color: #f87171; }\n.tw-rh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .tw-note { margin: 8px 0 0; opacity: .85; } .tw-who { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; } .tw-warn { margin: 4px 0 10px; color: #facc15; font-size: 13px; }\n.tw-pick { max-height: 240px; overflow: auto; display: flex; flex-direction: column; gap: 2px; margin: 10px 0; } .tw-opt { display: flex; align-items: center; gap: 8px; padding: 6px 4px; cursor: pointer; border-radius: 8px; } .tw-opt:hover { background: rgba(127, 127, 127, .12); }\n.tw-rrow { text-decoration: none; color: inherit; }\n\n/* a live Pally design inside a page */\n.dz { display: flex; flex-direction: column; gap: 10px; } .dzbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .dzbar svg { width: 18px; height: 18px; }\n.dzf { width: 100%; height: calc(100vh - 250px); min-height: 520px; border: 1px solid var(--line, #3a3a3a); border-radius: 16px; background: #1d1d22; }\n\n/* Lib skills: wide code never pushes the bubble past the panel */\n.libchat .libcol, .libquick .libcol { min-width: 0; max-width: 100%; } .libchat .libmsg pre, .libquick .libmsg pre { overflow-x: auto; max-width: 100%; } .libchat .libmsg, .libquick .libmsg { min-width: 0; max-width: 100%; overflow-wrap: anywhere; } .libstyleprev span { transition: transform .2s; } .libstyleprev span:hover { transform: scale(1.06); }\n\n/* My Cheatsheet */\n.libsheetbtn { padding: 8px 11px; flex: none; }\n.libg-cell { position: relative; display: grid; min-width: 0; } .libg-star { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(34,211,238,.16); color: inherit; cursor: pointer; opacity: 0; transition: opacity .12s; } .libg-cell:hover .libg-star, .libg-star:focus-visible { opacity: 1; } .libg-star .ic { width: 13px; height: 13px; }\n@media (hover: none) { .libg-star { opacity: .8; } }\n/* My Cheatsheet is its own menu, laid over the chat: soft, roomy and it moves smoothly */\n.libchat { position: relative; }\n.libsheet-menu { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; border-radius: 16px; background: var(--panel, #10181c); animation: libsIn .38s cubic-bezier(.22, 1, .36, 1) both; transition: opacity .2s ease, transform .2s ease; }\n.libsheet-menu.out { opacity: 0; transform: translateY(14px) scale(.985); pointer-events: none; }\n@keyframes libsIn { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }\n@keyframes libsRow { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }\n.libsheet-menu .libsheet { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; min-width: 0; padding: 6px 4px 4px; }\n.libsheet [hidden] { display: none !important; }\n.libsheet .libs-head { display: flex; align-items: center; gap: 10px; min-width: 0; } .libsheet .libs-head b { flex: 1; min-width: 0; font-size: 16px; } .libsheet .libs-note { opacity: .55; font-size: 12px; white-space: nowrap; padding-right: 4px; }\n.libsheet input.libs-find, .libsheet input.libs-own, .libsheet input.libs-name, .libsheet input.libs-memo { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; height: auto !important; min-height: 0 !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; outline: none; color: inherit; font-family: inherit; }\n.libsheet input.libs-find, .libsheet input.libs-own { padding: 10px 16px !important; border-radius: 999px !important; background: rgba(255,255,255,.06) !important; font-size: 14px; transition: background .2s ease; }\n.libsheet input.libs-find:focus, .libsheet input.libs-own:focus { background: rgba(34,211,238,.13) !important; }\n.libsheet input.libs-name, .libsheet input.libs-memo { padding: 2px 8px !important; border-radius: 9px !important; background: transparent !important; transition: background .2s ease; }\n.libsheet input.libs-name { flex: 1 1 90px; width: 0; font-size: 15px; font-weight: 700; } .libsheet input.libs-memo { font-size: 12.5px; opacity: .8; }\n.libsheet input.libs-name:hover, .libsheet input.libs-memo:hover { background: rgba(255,255,255,.05) !important; }\n.libsheet input.libs-name:focus, .libsheet input.libs-memo:focus { background: rgba(34,211,238,.12) !important; opacity: 1; }\n.libs-scroll { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; scroll-behavior: smooth; margin: 0 -2px; padding: 0 2px; }\n.libs-list { display: flex; flex-direction: column; gap: 8px; }\n.libs-row { display: flex; flex-direction: column; align-items: stretch; gap: 4px; flex: none; padding: 12px 10px 10px; border-radius: 18px; background: rgba(255,255,255,.04); animation: libsRow .42s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 45ms); transition: background .25s ease, opacity .19s ease, transform .19s ease; }\n.libs-row:hover, .libs-row:focus-within { background: rgba(255,255,255,.07); }\n.libs-row.out { opacity: 0; transform: translateX(36px); }\n.libs-top { display: flex; align-items: center; gap: 4px; min-width: 0; }\n.libs-pv { flex: none; max-width: 45%; overflow: hidden; padding: 2px 2px 2px 4px; white-space: nowrap; } .libs-pv p { margin: 0 !important; }\n.libs-btns { display: flex; flex: none; gap: 2px; margin-left: auto; }\n.libsheet button.libs-tool { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; color: #67e8f9; cursor: pointer; transition: background .2s ease, transform .2s cubic-bezier(.22, 1, .36, 1), color .2s ease; }\n.libsheet button.libs-tool:hover { background: rgba(34,211,238,.16); } .libsheet button.libs-tool:active { transform: scale(.86); } .libsheet button.libs-tool.del:hover { background: rgba(248,113,113,.16); color: #fca5a5; }\n.libsheet button.libs-tool.go { width: 40px; height: 40px; background: #22d3ee; color: #04222a; } .libsheet button.libs-tool.go:hover { transform: rotate(90deg); }\n.libsheet button.libs-code { align-self: flex-start; max-width: 100%; margin: 0 0 0 4px; padding: 2px 9px; border: 0; border-radius: 8px; background: rgba(0,0,0,.28); box-shadow: none; color: #a5f3fc; font: 12px/1.6 ui-monospace, Menlo, monospace; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; transition: background .2s ease; }\n.libsheet button.libs-code:hover { background: rgba(34,211,238,.18); }\n.libs-empty { padding: 34px 18px; text-align: center; opacity: .65; animation: libsRow .42s ease both; }\n.libs-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding-top: 4px; }\n.libsheet button.libs-link { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 7px 12px; border: 0; border-radius: 999px; background: transparent; box-shadow: none; color: inherit; opacity: .7; font: inherit; font-size: 13px; cursor: pointer; transition: opacity .2s ease, background .2s ease; }\n.libsheet button.libs-link:hover { opacity: 1; background: rgba(255,255,255,.07); }\n.libs-add { display: flex; align-items: center; gap: 8px; } .libsheet .libs-add input { flex: 1; }\n@media (prefers-reduced-motion: reduce) { .libsheet-menu, .libs-row, .libs-empty { animation: none; transition: none; } .libsheet button.libs-tool.go:hover { transform: none; } }\n";
@@ -98,31 +110,37 @@ function fn_root_o5if(root) {
 fn_root_o5if((((typeof window) !== "undefined") ? window : globalThis));
 function fn_root_o5if_2(root) {
   'use strict';
-  let LW, M, loading, toks, SMALL, an, chip, STOP_START, DET, AUD, LISTLEAD, LEN, GERUND, BASEV, goalOf, COL, chips, clean, LETTERS, sw, stem, F, floading, FSTOP, ftoks, KDISH, UNITS, UNAME, HOLI, SUM_STOP;
+  let LW, M, loading, SMALL, STOP_START, DET, AUD, LISTLEAD, LEN, GERUND, BASEV, COL, LETTERS, sw, F, floading, FSTOP, KDISH, UNITS, UNAME, HOLI, SUM_STOP;
   LW = {};
   M = null;
   loading = null;
-  LW.ready = () => (!(!M));
-  LW.model = () => M;
-  function fn_m(m) {
+  function ready_2() {
+    return !(!M);
+  }
+  LW.ready = ready_2;
+  function model_2() {
+    return M;
+  }
+  LW.model = model_2;
+  function set_model(m) {
     M = m;
     return LW;
   }
-  LW.setModel = fn_m;
-  function fn_url(url) {
-    function then_r_2(r) {
+  LW.setModel = set_model;
+  function load_2(url) {
+    function then_r(r) {
       if (!r.ok) {
-        throw new Error(("model " + r.status));
+        throw Error(("model " + r.status));
       }
       return r.json();
     }
-    function then_m_2(m) {
+    function then_m(m) {
       M = m;
       return LW;
     }
-    return loading || (loading = fetch(url).then(then_r_2).then(then_m_2));
+    return loading || (loading = fetch(url).then(then_r).then(then_m));
   }
-  LW.load = fn_url;
+  LW.load = load_2;
   function hash(s) {
     let h;
     h = 2166136261;
@@ -145,14 +163,16 @@ function fn_root_o5if_2(root) {
     }
     return fn_2;
   }
-  toks = (t) => String((t || "")).toLowerCase().replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).filter(Boolean);
+  function toks(t) {
+    return String((t || "")).toLowerCase().replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).filter(Boolean);
+  }
   function cap(s) {
     s = String((s || "")).trim();
     return s ? (s[0].toUpperCase() + s.slice(1)) : s;
   }
   SMALL = new Set(["a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "the", "to", "vs", "with", "from"]);
   function titleCase(s) {
-    function map_w_2(w, i) {
+    function map_w(w, i) {
       let l;
       if ((/[A-Z]/.test(w.slice(1)) || /^[A-Z0-9]{2,}$/.test(w)) || /\d/.test(w)) {
         return w;
@@ -160,11 +180,15 @@ function fn_root_o5if_2(root) {
       l = w.toLowerCase();
       return ((i > 0) && SMALL.has(l)) ? l : (l[0].toUpperCase() + l.slice(1));
     }
-    return String((s || "")).split(/\s+/).filter(Boolean).map(map_w_2).join(" ");
+    return String((s || "")).split(/\s+/).filter(Boolean).map(map_w).join(" ");
   }
-  an = (w) => (((/^[aeiou]/i.test(w) ? "an " : "a ")) + w);
-  chip = (t) => (("#Y#" + String(t).replace(/#/g, "")) + "#");
-  function fn_text_2(text) {
+  function an(w) {
+    return ((/^[aeiou]/i.test(w) ? "an " : "a ")) + w;
+  }
+  function chip(t) {
+    return ("#Y#" + String(t).replace(/#/g, "")) + "#";
+  }
+  function classify_2(text) {
     let nb, t, feats, sc, low, mx, ex, tot;
     if (!M) {
       return [];
@@ -179,7 +203,10 @@ function fn_root_o5if_2(root) {
       }
     }
     t.forEach(each_w);
-    sc = nb.classes.map((_, c) => nb.prior[c]);
+    function map_2(_, c) {
+      return nb.prior[c];
+    }
+    sc = nb.classes.map(map_2);
     function each_f(f) {
       let row;
       row = nb.w[f];
@@ -204,12 +231,24 @@ function fn_root_o5if_2(root) {
       ((M.kw[id] || [])).forEach(each_k);
     }
     nb.classes.forEach(each_id);
+    function map_s(s) {
+      return Math.exp((s - mx));
+    }
+    function reduce_a(a, b) {
+      return a + b;
+    }
     mx = Math.max(...sc);
-    ex = sc.map((s) => Math.exp((s - mx)));
-    tot = ex.reduce((a, b) => (a + b), 0);
-    return nb.classes.map((id, c) => ({id: id, p: (ex[c] / tot)})).sort((a, b) => (b.p - a.p));
+    ex = sc.map(map_s);
+    tot = ex.reduce(reduce_a, 0);
+    function map_id(id, c) {
+      return {id: id, p: (ex[c] / tot)};
+    }
+    function compare_a(a, b) {
+      return b.p - a.p;
+    }
+    return nb.classes.map(map_id).sort(compare_a);
   }
-  LW.classify = fn_text_2;
+  LW.classify = classify_2;
   STOP_START = /^(please|kindly|can you|could you|would you|will you|help me|i need|i want|i would like|i'd like|i'm looking for|let's|lets|write|draft|create|make|prepare|put together|generate|compose|build|start|produce|give me|show me|come up with|compare|outline|summari[sz]e|brief)\b[ ,]*/i;
   DET = /^(a|an|the|my|our|your|some|this|that|these|those|new|simple|short|quick|brief|detailed|long|formal|friendly|casual|professional|good|great)\s+/i;
   function stripLead(s) {
@@ -222,14 +261,26 @@ function fn_root_o5if_2(root) {
   }
   AUD = /\b(?:for|to|aimed at|aimed for|directed at)\s+((?:the|our|my|a|an)?\s*(?:[a-z-]+\s+){0,2}(?:team|council|parents|students|teachers|customers|users|board|committee|managers|developers|clients|readers|staff|public|members|investors|volunteers|neighbors|neighbours|employees|children|kids|beginners|everyone|residents|donors|partners|stakeholders|audience|class|school|company|department))\b/i;
   LISTLEAD = /\b(?:including|covering|that covers|which covers|with sections? (?:on|for)|with points? (?:on|about)|about the following|the points?|points?:|should (?:mention|cover|include)|mention(?:ing)?|include|includes|featuring|with|on)\s*:?\s+(.+)$/i;
-  function fn_raw(raw, o) {
-    let text, out, lines, bullets, first, head, low, num, aud, dw, topic, re, a, howto, sp;
+  function parse_2(raw, o) {
+    let text, out, lines, bullets, first, head, low, num, aud, lm, items, dw, topic, re, a, s, howto, sp;
     o = o || {};
     text = String((raw || "")).trim();
     out = {raw: text, points: []};
-    lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-    bullets = lines.filter((l) => /^([-*+]|\d+[.)]|\[ ?\])\s+/.test(l)).map((l) => l.replace(/^([-*+]|\d+[.)]|\[ ?[xX ]?\])\s+/, "").trim());
-    first = (lines.find((l) => (!/^([-*+]|\d+[.)])\s+/.test(l))) || text);
+    function map_l(l) {
+      return l.trim();
+    }
+    lines = text.split(/\n+/).map(map_l).filter(Boolean);
+    function keep_l(l) {
+      return /^([-*+]|\d+[.)]|\[ ?\])\s+/.test(l);
+    }
+    function map_l_2(l) {
+      return l.replace(/^([-*+]|\d+[.)]|\[ ?[xX ]?\])\s+/, "").trim();
+    }
+    bullets = lines.filter(keep_l).map(map_l_2);
+    function find_l(l) {
+      return (!/^([-*+]|\d+[.)])\s+/.test(l));
+    }
+    first = lines.find(find_l) || text;
     head = first;
     if (bullets.length >= 2) {
       out.points = bullets;
@@ -242,12 +293,21 @@ function fn_root_o5if_2(root) {
     out.n = num ? Math.min(12, (+num[1])) : 0;
     aud = AUD.exec(head);
     if (aud) {
-      out.audience = aud[1].replace(/^(the|our|my|a|an)\s+/i, (m) => (/^(our|my)/i.test(m) ? m : "the ")).trim();
+      function replace_m(m) {
+        return /^(our|my)/i.test(m) ? m : "the ";
+      }
+      out.audience = aud[1].replace(/^(the|our|my|a|an)\s+/i, replace_m).trim();
     }
     if (!out.points.length) {
-      const lm = LISTLEAD.exec(head);
+      lm = LISTLEAD.exec(head);
       if (lm) {
-        const items = lm[1].replace(/[.!?]+$/, "").split(/\s*(?:;|,|\band\b|\bplus\b|\bthen\b)\s*/i).map((x) => x.trim()).filter((x) => ((x && (x.length > 1)) && (x.length < 90)));
+        function map_x(x) {
+          return x.trim();
+        }
+        function keep_x(x) {
+          return (x && (x.length > 1)) && (x.length < 90);
+        }
+        items = lm[1].replace(/[.!?]+$/, "").split(/\s*(?:;|,|\band\b|\bplus\b|\bthen\b)\s*/i).map(map_x).filter(keep_x);
         if (items.length >= 2) {
           out.points = items;
           head = head.slice(0, lm.index).trim();
@@ -262,9 +322,9 @@ function fn_root_o5if_2(root) {
       topic = a[1];
     }
     if (!topic) {
-      let s = stripLead(head);
+      s = stripLead(head);
       function each_w_2(w) {
-        s = s.replace(new RegExp((("^" + w) + "\\b[ ,]*"), "i"), "");
+        s = s.replace(RegExp((("^" + w) + "\\b[ ,]*"), "i"), "");
       }
       dw.forEach(each_w_2);
       topic = s;
@@ -273,7 +333,10 @@ function fn_root_o5if_2(root) {
     out.goal = howto ? howto[1].replace(/[.!?]+$/, "").trim() : "";
     topic = topic.replace(/\s*\b(?:for|with|in|of|using|including)?\s*\d{1,2}\s+(?:steps?|points?|phases?|tasks?|items?|questions?|sections?|ideas?|reasons?|tips?|days?|rules?)\b/ig, "").trim();
     topic = topic.replace(/\s*[,;]?\s*\b(?:formal|formally|friendly|casual|informal|professional|short|brief|long|detailed|concise|polite|please)\s*$/i, "").replace(/[.!?]+$/, "").replace(/\b(?:in|with|using)\s+(?:a|an)?\s*(?:short|brief|formal|friendly|casual|detailed|long)\s+(?:tone|style|way|format)\b.*$/i, "").replace(/\s*[,;]\s*(?:please|thanks|thank you).*$/i, "").trim();
-    topic = topic.replace(/\b(?:and )?(?:make it|keep it|in a|that is|which is)\s+(?:short|brief|formal|friendly|casual|detailed|long|simple|professional)\b.*$/i, "").replace(/^(?:a|an|the)\s+(?=(?:new\s+)?\b)/i, (m) => m).trim();
+    function replace_m_2(m) {
+      return m;
+    }
+    topic = topic.replace(/\b(?:and )?(?:make it|keep it|in a|that is|which is)\s+(?:short|brief|formal|friendly|casual|detailed|long|simple|professional)\b.*$/i, "").replace(/^(?:a|an|the)\s+(?=(?:new\s+)?\b)/i, replace_m_2).trim();
     topic = topic.replace(/^(?:me|us)\s+(?:a|an|the|my|our|some)?\s*/i, "").replace(/^(?:a|an|the|my|our|some)\s+/i, "");
     if (/^(me|us|it|them|this|that)$/i.test(topic) || (topic.length < 2)) {
       topic = "";
@@ -284,12 +347,12 @@ function fn_root_o5if_2(root) {
     out.opts = sp ? [titleCase(sp[1]), titleCase(sp[2])] : null;
     return out;
   }
-  LW.parse = fn_raw;
+  LW.parse = parse_2;
   LEN = {short: 1, medium: 2, long: 3};
   GERUND = {making: "make", setting: "set", building: "build", creating: "create", using: "use", writing: "write", installing: "install", starting: "start", getting: "get", taking: "take", giving: "give", adding: "add", managing: "manage", planning: "plan", launching: "launch", running: "run", learning: "learn", writing: "write", choosing: "choose", improving: "improve", changing: "change", saving: "save", sharing: "share", moving: "move", opening: "open", editing: "edit", connecting: "connect", preparing: "prepare", reading: "read", cooking: "cook", baking: "bake", training: "train", teaching: "teach", organizing: "organize", organising: "organise", designing: "design", testing: "test", publishing: "publish", exporting: "export", importing: "import", backing: "back", logging: "log", signing: "sign", cleaning: "clean", fixing: "fix", finding: "find", hosting: "host", deploying: "deploy", configuring: "configure", customizing: "customize"};
   BASEV = new Set(["make", "set", "build", "create", "use", "write", "install", "start", "get", "add", "manage", "plan", "launch", "run", "learn", "choose", "improve", "change", "save", "share", "move", "open", "edit", "connect", "prepare", "cook", "bake", "train", "teach", "organize", "design", "test", "publish", "export", "import", "sign", "clean", "fix", "find", "host", "deploy", "configure", "customize", "back", "log", "take", "give", "read", "join", "apply", "order", "reset", "update", "upgrade", "print", "draw", "paint", "record", "send"]);
   function toBase(raw) {
-    let w, f;
+    let w, f, b;
     w = String((raw || "")).trim().split(/\s+/);
     if (!w[0]) {
       return "";
@@ -303,7 +366,7 @@ function fn_root_o5if_2(root) {
       return w.join(" ");
     }
     if (/ing$/.test(f) && (f.length > 5)) {
-      let b = f.slice(0, (-3));
+      b = f.slice(0, (-3));
       if (/([^aeiou])\1$/.test(b)) {
         b = b.slice(0, (-1));
       }
@@ -313,20 +376,37 @@ function fn_root_o5if_2(root) {
     return "use " + w.join(" ");
   }
   LW.toBase = toBase;
-  goalOf = (p) => (p.goal ? toBase(p.goal) : ((p.topicRaw ? (((p.type === "howto") ? toBase(p.topicRaw) : ("deliver " + p.topicRaw))) : "reach [[the goal]]")));
+  function goalOf(p) {
+    return p.goal ? toBase(p.goal) : ((p.topicRaw ? (((p.type === "howto") ? toBase(p.topicRaw) : ("deliver " + p.topicRaw))) : "reach [[the goal]]"));
+  }
   function fill(s, p) {
-    let topicSent, Topic, aud, sub;
+    let topicSent, Topic, aud;
     topicSent = p.topicRaw || "[[your topic]]";
     Topic = p.topic ? titleCase(p.topic) : "[[Your topic]]";
     aud = p.audience || "[[your readers]]";
-    sub = (t, inside) => t.replace(/\{topic\}/g, (inside ? (p.topicRaw || "your topic") : topicSent)).replace(/\{Topic\}/g, (inside ? ((p.topic ? titleCase(p.topic) : "Your topic")) : Topic)).replace(/\{audience\}/g, (inside ? (p.audience || "your readers") : aud)).replace(/\{goal\}/g, (inside ? goalOf(p).replace(/\[\[|\]\]/g, "") : goalOf(p))).replace(/\{n\}/g, String((p.n || ""))).replace(/\{A\}/g, ((p.opts && p.opts[0]) || "Option A")).replace(/\{B\}/g, ((p.opts && p.opts[1]) || "Option B"));
-    return String(s).split(/(\[\[[^\]]*\]\])/).map((part) => ((part.slice(0, 2) === "[[") ? sub(part, true) : sub(part, false))).join("");
+    function sub(t, inside) {
+      return t.replace(/\{topic\}/g, (inside ? (p.topicRaw || "your topic") : topicSent)).replace(/\{Topic\}/g, (inside ? ((p.topic ? titleCase(p.topic) : "Your topic")) : Topic)).replace(/\{audience\}/g, (inside ? (p.audience || "your readers") : aud)).replace(/\{goal\}/g, (inside ? goalOf(p).replace(/\[\[|\]\]/g, "") : goalOf(p))).replace(/\{n\}/g, String((p.n || ""))).replace(/\{A\}/g, ((p.opts && p.opts[0]) || "Option A")).replace(/\{B\}/g, ((p.opts && p.opts[1]) || "Option B"));
+    }
+    function map_part(part) {
+      return (part.slice(0, 2) === "[[") ? sub(part, true) : sub(part, false);
+    }
+    return String(s).split(/(\[\[[^\]]*\]\])/).map(map_part).join("");
   }
   COL = new Set(["R", "O", "GL", "Y", "L", "G", "TU", "T", "C", "B", "PR", "PK", "W", "FG", "SL", "BK"]);
-  chips = (s) => String(s).replace(/\[\[([^\]]+)\]\]/g, (_, t) => chip(t)).replace(/\{\{(\+?)([A-Z]{1,2}):([^}]+)\}\}/g, (all, aero, c, t) => (COL.has(c) ? ((aero ? (((("++" + c) + "+") + t.replace(/\+/g, "")) + "++") : (((("#" + c) + "#") + t.replace(/#/g, "")) + "#"))) : t));
-  clean = (s) => cap(String((s || "")).replace(/^[\s,.;:]+|[\s,.;]+$/g, ""));
+  function chips(s) {
+    function replace_2(_, t) {
+      return chip(t);
+    }
+    function replace_all(all, aero, c, t) {
+      return COL.has(c) ? ((aero ? (((("++" + c) + "+") + t.replace(/\+/g, "")) + "++") : (((("#" + c) + "#") + t.replace(/#/g, "")) + "#"))) : t;
+    }
+    return String(s).replace(/\[\[([^\]]+)\]\]/g, replace_2).replace(/\{\{(\+?)([A-Z]{1,2}):([^}]+)\}\}/g, replace_all);
+  }
+  function clean(s) {
+    return cap(String((s || "")).replace(/^[\s,.;:]+|[\s,.;]+$/g, ""));
+  }
   function listItems(sec, p, main) {
-    let pts;
+    let pts, base;
     pts = (sec.use && p.points.length) ? p.points.map(clean) : null;
     if (pts) {
       const items = pts.slice();
@@ -337,22 +417,45 @@ function fn_root_o5if_2(root) {
     }
     let items = sec.v.slice();
     if (((sec.use && p.n) && (sec === main)) && (items.length !== p.n)) {
-      const base = (sec.k === "ol") ? "Step" : (((sec.k === "check") ? "Task" : "Point"));
-      items = Array.from({length: p.n}, (_, i) => (items[i] ? items[i] : (((("[[" + base) + " ") + ((i + 1))) + "]]")));
+      base = (sec.k === "ol") ? "Step" : (((sec.k === "check") ? "Task" : "Point"));
+      function from_fn(_, i) {
+        return items[i] ? items[i] : (((("[[" + base) + " ") + ((i + 1))) + "]]");
+      }
+      items = Array.from({length: p.n}, from_fn);
     }
     return items;
   }
   function table(sec, p) {
-    let head, rows, hasHead, cells, out;
+    let head, rows, hasHead, out;
     head = sec.head;
     rows = sec.rows;
-    hasHead = head.some((h) => h);
-    cells = (r) => (("| " + r.map((c) => (chips(fill(c, p)) || " ")).join(" | ")) + " |");
-    out = [cells((hasHead ? head : head.map(() => ""))), (("| " + head.map(() => "---").join(" | ")) + " |{flat}")];
-    if (!hasHead) {
-      out[0] = ("| " + head.map(() => " ").join(" | ")) + " |";
+    function any_h(h) {
+      return h;
     }
-    rows.forEach((r) => out.push(cells(r)));
+    hasHead = head.some(any_h);
+    function cells(r) {
+      function map_c(c) {
+        return chips(fill(c, p)) || " ";
+      }
+      return ("| " + r.map(map_c).join(" | ")) + " |";
+    }
+    function map_3() {
+      return "";
+    }
+    function map_4() {
+      return "---";
+    }
+    out = [cells((hasHead ? head : head.map(map_3))), (("| " + head.map(map_4).join(" | ")) + " |{flat}")];
+    if (!hasHead) {
+      function map_5() {
+        return " ";
+      }
+      out[0] = ("| " + head.map(map_5).join(" | ")) + " |";
+    }
+    function each_r(r) {
+      return out.push(cells(r));
+    }
+    rows.forEach(each_r);
     return out;
   }
   function letterOf(p, o) {
@@ -360,7 +463,10 @@ function fn_root_o5if_2(root) {
     low = p.raw.toLowerCase();
     key = "letter";
     for (let k of Object.keys(M.letters)) {
-      if ((k !== "letter") && M.letters[k].words.some((w) => (low.indexOf(w) >= 0))) {
+      function any_w(w) {
+        return low.indexOf(w) >= 0;
+      }
+      if ((k !== "letter") && M.letters[k].words.some(any_w)) {
         key = k;
         break;
       }
@@ -370,39 +476,95 @@ function fn_root_o5if_2(root) {
     }
     L = LETTERS[key];
     s = {formal: ((p.tone === "formal") || (((p.tone === "neutral") && (key !== "email")) && (key !== "thanks"))), points: p.points.map(clean), topic: (p.topicRaw || "[[your topic]]")};
-    body = L.body(s).map((l) => chips(l));
+    function map_l_3(l) {
+      return chips(l);
+    }
+    body = L.body(s).map(map_l_3);
     head = (key === "cover") ? "Cover letter" : (((key === "email") ? "Email draft" : L.name));
     return {key: key, name: L.name, md: [(("# " + head) + ((p.topic ? (": " + titleCase(p.topic).slice(0, 60)) : ""))), "", "-# A draft from Lib. Fill in the yellow chips before you send it.", ""].concat(body).join("\n")};
   }
-  LETTERS = {cover: {name: "Cover letter", body: (s) => ["Dear [[hiring manager's name]],", "", (s.formal ? "I am writing to apply for the position of [[job title]] at [[company]]." : "I would like to apply for the [[job title]] role at [[company]]."), "", "Why I am a good fit:", "", ...((s.points.length ? s.points.map((x) => ("- " + x)) : ["- [[A skill the job needs, with one example of using it]]", "- [[A result you are proud of, with the facts]]", "- [[Why you want this role at this company]]"])), "", (s.formal ? "I would welcome the chance to discuss how I can contribute. Thank you for your time and consideration." : "I would love to talk about how I can help. Thank you for reading."), "", (s.formal ? "Yours sincerely," : "Best wishes,"), "[[Your name]]"]}, email: {name: "Email", body: (s) => ["**Subject:** [[A clear subject]]", "", (s.formal ? "Dear [[name]]," : "Hi [[name]],"), "", (("I am writing about " + s.topic) + ". [[The one thing you need or want them to know]]."), "", ...((s.points.length ? s.points.map((x) => ("- " + x)) : ["- [[Detail 1]]", "- [[Detail 2]]"])), "", "Could you [[the action you want]] by [[date]]?", "", (s.formal ? "Kind regards," : "Thanks,"), "[[Your name]]"]}, thanks: {name: "Thank-you letter", body: (s) => [(s.formal ? "Dear [[name]]," : "Hi [[name]],"), "", (("Thank you for " + s.topic) + ". [[Say what they did and what it meant to you]]."), "", "Because of it, [[the result, or what you were able to do]].", "", (s.formal ? "With sincere thanks," : "Thanks again,"), "[[Your name]]"]}, complaint: {name: "Letter of complaint", body: (s) => ["Dear [[name or team]],", "", (("I am writing to complain about " + s.topic) + ". [[When it happened and what you bought or booked]]."), "", "**What went wrong**", "", ...((s.points.length ? s.points.map((x) => ("- " + x)) : ["- [[The problem, with dates]]", "- [[What you already tried]]"])), "", "**What I would like you to do:** [[the fix you want, by what date]].", "", "I have attached [[receipts, photos or reference numbers]]. I look forward to your reply.", "", "Yours sincerely,", "[[Your name]]"]}, letter: {name: "Letter", body: (s) => [(s.formal ? "Dear [[name]]," : "Hi [[name]],"), "", (("I am writing to you about " + s.topic) + ". [[Say why you are writing in one sentence]]."), "", ...((s.points.length ? s.points.map((x) => ("- " + x)) : ["[[The main details, in short paragraphs]]"])), "", "Please [[what you would like them to do]]. Thank you for your time.", "", (s.formal ? "Yours sincerely," : "Best wishes,"), "[[Your name]]"]}};
+  function body_2(s) {
+    function map_x_2(x) {
+      return "- " + x;
+    }
+    return ["Dear [[hiring manager's name]],", "", (s.formal ? "I am writing to apply for the position of [[job title]] at [[company]]." : "I would like to apply for the [[job title]] role at [[company]]."), "", "Why I am a good fit:", "", ...((s.points.length ? s.points.map(map_x_2) : ["- [[A skill the job needs, with one example of using it]]", "- [[A result you are proud of, with the facts]]", "- [[Why you want this role at this company]]"])), "", (s.formal ? "I would welcome the chance to discuss how I can contribute. Thank you for your time and consideration." : "I would love to talk about how I can help. Thank you for reading."), "", (s.formal ? "Yours sincerely," : "Best wishes,"), "[[Your name]]"];
+  }
+  function body_3(s) {
+    function map_x_3(x) {
+      return "- " + x;
+    }
+    return ["**Subject:** [[A clear subject]]", "", (s.formal ? "Dear [[name]]," : "Hi [[name]],"), "", (("I am writing about " + s.topic) + ". [[The one thing you need or want them to know]]."), "", ...((s.points.length ? s.points.map(map_x_3) : ["- [[Detail 1]]", "- [[Detail 2]]"])), "", "Could you [[the action you want]] by [[date]]?", "", (s.formal ? "Kind regards," : "Thanks,"), "[[Your name]]"];
+  }
+  function body_4(s) {
+    return [(s.formal ? "Dear [[name]]," : "Hi [[name]],"), "", (("Thank you for " + s.topic) + ". [[Say what they did and what it meant to you]]."), "", "Because of it, [[the result, or what you were able to do]].", "", (s.formal ? "With sincere thanks," : "Thanks again,"), "[[Your name]]"];
+  }
+  function body_5(s) {
+    function map_x_4(x) {
+      return "- " + x;
+    }
+    return ["Dear [[name or team]],", "", (("I am writing to complain about " + s.topic) + ". [[When it happened and what you bought or booked]]."), "", "**What went wrong**", "", ...((s.points.length ? s.points.map(map_x_4) : ["- [[The problem, with dates]]", "- [[What you already tried]]"])), "", "**What I would like you to do:** [[the fix you want, by what date]].", "", "I have attached [[receipts, photos or reference numbers]]. I look forward to your reply.", "", "Yours sincerely,", "[[Your name]]"];
+  }
+  function body_6(s) {
+    function map_x_5(x) {
+      return "- " + x;
+    }
+    return [(s.formal ? "Dear [[name]]," : "Hi [[name]],"), "", (("I am writing to you about " + s.topic) + ". [[Say why you are writing in one sentence]]."), "", ...((s.points.length ? s.points.map(map_x_5) : ["[[The main details, in short paragraphs]]"])), "", "Please [[what you would like them to do]]. Thank you for your time.", "", (s.formal ? "Yours sincerely," : "Best wishes,"), "[[Your name]]"];
+  }
+  LETTERS = {cover: {name: "Cover letter", body: body_2}, email: {name: "Email", body: body_3}, thanks: {name: "Thank-you letter", body: body_4}, complaint: {name: "Letter of complaint", body: body_5}, letter: {name: "Letter", body: body_6}};
   sw = new Set("a an the of to in on for and or with is are how what do does i my our your it this that about make write create plan guide document page doc use using using get set up me please".split(" "));
-  stem = (w) => w.replace(/(ing|ed|es|s)$/, "");
-  function fn_p(p, typeId) {
+  function stem(w) {
+    return w.replace(/(ing|ed|es|s)$/, "");
+  }
+  function facts_2(p, typeId) {
     let q, nameHit, terms, nameSt, scored, seen, out;
     if (((!M) || (!M.idx)) || (!p.topic)) {
       return [];
     }
-    q = toks(((p.topic + " ") + ((p.points || [])).join(" "))).filter((w) => ((!sw.has(w)) && (w.length > 2)));
+    function keep_w(w) {
+      return (!sw.has(w)) && (w.length > 2);
+    }
+    q = toks(((p.topic + " ") + ((p.points || [])).join(" "))).filter(keep_w);
     if (!q.length) {
       return [];
     }
-    nameHit = q.filter((w) => (M.idx.names.indexOf(w) >= 0));
+    function keep_w_2(w) {
+      return M.idx.names.indexOf(w) >= 0;
+    }
+    nameHit = q.filter(keep_w_2);
     if (!nameHit.length) {
       return [];
     }
     terms = [...new Set(q.map(stem))];
     nameSt = nameHit.map(stem);
-    function map_c(c) {
+    function map_c_2(c) {
       let bag, hit, hasName, others, hb, hH;
       bag = new Set(toks(((c.x + " ") + c.h)).map(stem));
-      hit = terms.filter((t) => bag.has(t));
-      hasName = nameSt.some((n) => bag.has(n));
-      others = hit.filter((t) => (nameSt.indexOf(t) < 0));
+      function keep_t(t) {
+        return bag.has(t);
+      }
+      hit = terms.filter(keep_t);
+      function any_n(n) {
+        return bag.has(n);
+      }
+      hasName = nameSt.some(any_n);
+      function keep_t_2(t) {
+        return nameSt.indexOf(t) < 0;
+      }
+      others = hit.filter(keep_t_2);
       hb = new Set(toks(c.h).map(stem));
-      hH = others.filter((t) => hb.has(t)).length;
+      function keep_t_3(t) {
+        return hb.has(t);
+      }
+      hH = others.filter(keep_t_3).length;
       return {c: c, s: (((hasName ? ((others.length * 2) + 1) : others.length)) + (hH * 3)), n: others.length, hasName: hasName, hH: hH};
     }
-    scored = M.idx.chunks.map(map_c).filter((x) => (((x.n >= 2) && ((x.hasName || (x.n >= 3)))) || (x.hH >= 1))).sort((a, b) => (b.s - a.s));
+    function keep_x_2(x) {
+      return ((x.n >= 2) && ((x.hasName || (x.n >= 3)))) || (x.hH >= 1);
+    }
+    function compare_a_2(a, b) {
+      return b.s - a.s;
+    }
+    scored = M.idx.chunks.map(map_c_2).filter(keep_x_2).sort(compare_a_2);
     seen = new Set();
     out = [];
     for (let x of scored) {
@@ -417,18 +579,21 @@ function fn_root_o5if_2(root) {
     }
     return out;
   }
-  LW.facts = fn_p;
-  function fn_request(request, o) {
-    let p, cls, typeId, bp, rnd, wmax, md, callouts, sentence, secPts, cmax, nsec, ptsUsed, letter, text, lint, ph, words;
+  LW.facts = facts_2;
+  function write_2(request, o) {
+    let p, cls, typeId, bp, rnd, wmax, md, callouts, secPts, keep, cmax, nsec, ptsUsed, letter, tpl, suf, title, used, mainSec, wantedHead, extra, extraDone, addExtraClean, faqPts, at, facts, text, lint, ph, words;
     if (!M) {
-      throw new Error("Lib has not loaded the writing model yet");
+      throw Error("Lib has not loaded the writing model yet");
     }
     o = o || {};
     p = LW.parse(request, o);
     cls = LW.classify(request);
     typeId = o.type || (((cls[0] && (cls[0].p > 0.34)) ? cls[0].id : null));
     if (!typeId) {
-      return {ask: true, guesses: cls.slice(0, 4).map((c) => c.id), parsed: p};
+      function map_c_3(c) {
+        return c.id;
+      }
+      return {ask: true, guesses: cls.slice(0, 4).map(map_c_3), parsed: p};
     }
     if (o.length) {
       p.length = o.length;
@@ -436,23 +601,31 @@ function fn_root_o5if_2(root) {
     if (o.tone) {
       p.tone = o.tone;
     }
-    bp = M.types.find((t) => (t.id === typeId)) || M.types.find((t) => (t.id === "notes"));
+    function find_t(t) {
+      return t.id === typeId;
+    }
+    function find_t_2(t) {
+      return t.id === "notes";
+    }
+    bp = M.types.find(find_t) || M.types.find(find_t_2);
     rnd = rng((hash(request.toLowerCase()) + (((o.seed || 0)) * 977)));
     p.type = typeId;
     wmax = LEN[p.length] || 2;
     md = [];
     callouts = 0;
-    sentence = (x) => ((x.split(/\s+/).length >= 5) || /[.!?]$/.test(x));
+    function sentence(x) {
+      return (x.split(/\s+/).length >= 5) || /[.!?]$/.test(x);
+    }
     secPts = [];
     if (bp.pa === "sections") {
-      function keep_x(x) {
+      function keep_x_3(x) {
         if (!sentence(x)) {
           secPts.push(x);
           return false;
         }
         return true;
       }
-      const keep = p.points.filter(keep_x);
+      keep = p.points.filter(keep_x_3);
       p.points = keep;
     }
     cmax = (wmax >= 3) ? 2 : 1;
@@ -463,46 +636,58 @@ function fn_root_o5if_2(root) {
       letter = letterOf(p, o);
       md = letter.md.split("\n");
     } else {
-      let tpl = bp.title;
-      const suf = /:\s*([A-Za-z ()]+)$/.exec(tpl);
+      tpl = bp.title;
+      suf = /:\s*([A-Za-z ()]+)$/.exec(tpl);
       if ((suf && p.topic) && (p.topic.toLowerCase().indexOf(suf[1].toLowerCase().split(" ")[0]) >= 0)) {
         tpl = tpl.replace(/:[^:]*$/, "");
       }
-      const title = fill(tpl, p);
+      title = fill(tpl, p);
       md.push(("# " + chips(title)));
       if (bp.sub) {
         md.push(("-# " + chips(fill(bp.sub, p))));
       }
       md.push((("%bingo.B(" + bp.name.replace(/[()]/g, "")) + ") %sea.O(Draft)"), "");
-      const used = new Set();
-      const mainSec = bp.sections.filter((s) => (s.use && (s.w <= wmax))).sort((a, b) => (a.v.length - b.v.length)).pop();
+      used = new Set();
+      function keep_s(s) {
+        return s.use && (s.w <= wmax);
+      }
+      function compare_a_3(a, b) {
+        return a.v.length - b.v.length;
+      }
+      mainSec = bp.sections.filter(keep_s).sort(compare_a_3).pop();
       function fn_h(h) {
-        function find_index_x_2(x) {
+        function find_index_x(x) {
           let a, b;
           a = toks(x).map(stem);
           b = toks((h || "")).map(stem);
-          return (a.length && a.every((t) => (b.indexOf(t) >= 0))) || (b.length && b.every((t) => (a.indexOf(t) >= 0)));
+          function all_t(t) {
+            return b.indexOf(t) >= 0;
+          }
+          function all_t_2(t) {
+            return a.indexOf(t) >= 0;
+          }
+          return (a.length && a.every(all_t)) || (b.length && b.every(all_t_2));
         }
-        return secPts.findIndex(find_index_x_2);
+        return secPts.findIndex(find_index_x);
       }
-      const wantedHead = fn_h;
-      const extra = secPts.slice();
-      let extraDone = false;
+      wantedHead = fn_h;
+      extra = secPts.slice();
+      extraDone = false;
       function fn_3() {
         if (extraDone) {
           return;
         }
         extraDone = true;
-        function each_x(x) {
+        function each_x_2(x) {
           if (!x) {
             return;
           }
           md.push(("## " + clean(x)), "", chips(fill((("[[Write about " + x.toLowerCase()) + " here]]"), p)), "");
         }
-        extra.forEach(each_x);
+        extra.forEach(each_x_2);
       }
-      const addExtraClean = fn_3;
-      const faqPts = (bp.faq && p.points.length) ? p.points.map(clean) : null;
+      addExtraClean = fn_3;
+      faqPts = (bp.faq && p.points.length) ? p.points.map(clean) : null;
       if (faqPts) {
         md.push(chips(fill(bp.sections[0].v[0], p)), "");
         function each_q(q) {
@@ -511,10 +696,10 @@ function fn_root_o5if_2(root) {
         faqPts.forEach(each_q);
       }
       function each_s(s) {
-        let forced;
+        let forced, k, t, items, ts;
         forced = s.h && (wantedHead(fill(s.h, p)) >= 0);
         if (forced) {
-          const k = wantedHead(fill(s.h, p));
+          k = wantedHead(fill(s.h, p));
           extra[k] = null;
         }
         if ((s.w > wmax) && (!forced)) {
@@ -540,7 +725,7 @@ function fn_root_o5if_2(root) {
         }
         nsec.n += 1;
         if (s.k === "p") {
-          let t = fill(s.v[Math.floor((rnd() * s.v.length))], p);
+          t = fill(s.v[Math.floor((rnd() * s.v.length))], p);
           if (s.use && p.points[ptsUsed]) {
             t = t.replace(/\[\[[^\]]+\]\]/, clean(p.points[ptsUsed]));
             ptsUsed += 1;
@@ -549,14 +734,23 @@ function fn_root_o5if_2(root) {
           }
           md.push(chips(t), "");
         } else if (((s.k === "ul") || (s.k === "ol")) || (s.k === "check")) {
-          const items = listItems(s, p, mainSec);
-          items.forEach((it, i) => md.push(((((s.k === "ul") ? "- " : (((s.k === "ol") ? ((i + 1) + ". ") : "- [ ] ")))) + chips(fill(it, p)))));
+          items = listItems(s, p, mainSec);
+          function each_it(it, i) {
+            return md.push(((((s.k === "ul") ? "- " : (((s.k === "ol") ? ((i + 1) + ". ") : "- [ ] ")))) + chips(fill(it, p))));
+          }
+          items.forEach(each_it);
           md.push("");
         } else if (s.k === "raw") {
-          s.lines.forEach((l) => md.push(chips(fill(l, p))));
+          function each_l(l) {
+            return md.push(chips(fill(l, p)));
+          }
+          s.lines.forEach(each_l);
           md.push("");
         } else if (s.k === "table") {
-          const ts = (((bp.id === "trip") && (s.h === "Day by day")) && p.n) ? Object.assign({}, s, {rows: Array.from({length: Math.min(p.n, 10)}, (_, i) => [(("{{+C:Day " + ((i + 1))) + "}}"), "[[Plan]]", "[[Plan]]", "[[Plan]]"])}) : s;
+          function from_fn_2(_, i) {
+            return [(("{{+C:Day " + ((i + 1))) + "}}"), "[[Plan]]", "[[Plan]]", "[[Plan]]"];
+          }
+          ts = (((bp.id === "trip") && (s.h === "Day by day")) && p.n) ? Object.assign({}, s, {rows: Array.from({length: Math.min(p.n, 10)}, from_fn_2)}) : s;
           md.push(...table(ts, p), "");
         }
         if ((bp.faq && s.h) && (s.h !== "{topic}")) {
@@ -564,18 +758,33 @@ function fn_root_o5if_2(root) {
       }
       ((faqPts ? [] : bp.sections)).forEach(each_s);
       addExtraClean();
-      if (((p.points.length && (!faqPts)) && (!bp.sections.some((s) => s.use))) && (bp.pa !== "sections")) {
-        md.push("## Points to cover", "", ...p.points.map((x) => ("- " + clean(x))), "");
+      function any_s(s) {
+        return s.use;
       }
-      if ((wmax >= 3) && (md.filter((l) => /^## /.test(l)).length >= 5)) {
-        const at = md.findIndex((l) => /^## /.test(l));
+      if (((p.points.length && (!faqPts)) && (!bp.sections.some(any_s))) && (bp.pa !== "sections")) {
+        function map_x_6(x) {
+          return "- " + clean(x);
+        }
+        md.push("## Points to cover", "", ...p.points.map(map_x_6), "");
+      }
+      function keep_l_2(l) {
+        return /^## /.test(l);
+      }
+      if ((wmax >= 3) && (md.filter(keep_l_2).length >= 5)) {
+        function find_index_l(l) {
+          return /^## /.test(l);
+        }
+        at = md.findIndex(find_index_l);
         if (at > 0) {
           md.splice(at, 0, "::toc", "");
         }
       }
-      const facts = (["howto", "readme", "faq", "notes", "study", "blog", "spec"].indexOf(typeId) >= 0) ? LW.facts(p, typeId) : [];
+      facts = (["howto", "readme", "faq", "notes", "study", "blog", "spec"].indexOf(typeId) >= 0) ? LW.facts(p, typeId) : [];
       if (facts.length) {
-        md.push("## From the Radii Office docs", "", ...facts.map((f) => (((("- " + f.x) + " *(") + f.h) + ")*")), "");
+        function map_f(f) {
+          return ((("- " + f.x) + " *(") + f.h) + ")*";
+        }
+        md.push("## From the Radii Office docs", "", ...facts.map(map_f), "");
       }
     }
     text = md.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
@@ -585,11 +794,14 @@ function fn_root_o5if_2(root) {
     }
     ph = ((text.match(/#Y#[^#\n]+#/g) || [])).length;
     words = text.replace(/#Y#([^#\n]+)#/g, "$1").replace(/[#*|`\-:>]/g, " ").split(/\s+/).filter(Boolean).length;
-    return {type: bp.id, typeName: (letter ? letter.name : bp.name), md: text, placeholders: ph, words: words, length: p.length, tone: p.tone, parsed: p, topic: p.topic, guess: (cls[0] ? cls[0].p : 0), others: cls.slice(0, 3).map((c) => c.id), lint: lint, facts: (!(!md.join("").match(/From the Radii Office docs/)))};
+    function map_c_4(c) {
+      return c.id;
+    }
+    return {type: bp.id, typeName: (letter ? letter.name : bp.name), md: text, placeholders: ph, words: words, length: p.length, tone: p.tone, parsed: p, topic: p.topic, guess: (cls[0] ? cls[0].p : 0), others: cls.slice(0, 3).map(map_c_4), lint: lint, facts: (!(!md.join("").match(/From the Radii Office docs/)))};
   }
-  LW.write = fn_request;
-  function fn_md(md) {
-    let problems, text, fixed, lines, left, sem, heads, i, calls, plain, words, ends, endCt;
+  LW.write = write_2;
+  function lint_2(md) {
+    let problems, text, fixed, lines, left, sem, heads, i, rows, cnt, calls, plain, words, ends, endCt;
     problems = [];
     text = String(md);
     fixed = false;
@@ -602,18 +814,18 @@ function fn_root_o5if_2(root) {
     if (sem > 14) {
       problems.push(("Too many colored chips: " + sem));
     }
-    function each_l(l, k, all) {
+    function each_l_2(l, k, all) {
       if (/^\|[ -:|]+\|(?!\{flat\})$/.test(l) && /^\| ?-{3}/.test(l.replace(/^\|\s*/, "| "))) {
         problems.push("A table is not flat");
       }
     }
-    text.split("\n").forEach(each_l);
+    text.split("\n").forEach(each_l_2);
     heads = {};
-    function each_l_2(l) {
-      let m;
+    function each_l_3(l) {
+      let m, k;
       m = /^(#{2,6})\s+(.*)$/.exec(l);
       if (m) {
-        const k = m[2].trim().toLowerCase();
+        k = m[2].trim().toLowerCase();
         if (!k) {
           problems.push("Empty heading");
         }
@@ -623,15 +835,18 @@ function fn_root_o5if_2(root) {
         heads[k] = 1;
       }
     }
-    lines.forEach(each_l_2);
+    lines.forEach(each_l_3);
     i = 0;
     while (i < lines.length) {
       if (/^\|/.test(lines[i])) {
-        const rows = [];
+        rows = [];
         while ((i < lines.length) && /^\|/.test(lines[i])) {
           rows.push(lines[((i++))]);
         }
-        const cnt = rows.map((r) => (r.split(/(?<!\\)\|/).length - 2));
+        function map_r(r) {
+          return r.split(/(?<!\\)\|/).length - 2;
+        }
+        cnt = rows.map(map_r);
         if (new Set(cnt).size > 1) {
           problems.push("Table rows differ in width");
         }
@@ -644,7 +859,10 @@ function fn_root_o5if_2(root) {
       problems.push(("Too many callouts: " + calls));
     }
     plain = text.replace(/\n/g, " ");
-    words = plain.replace(/#Y#[^#]+#/g, "").split(/\s+/).filter((w) => /[a-z]/i.test(w)).length;
+    function keep_w_3(w) {
+      return /[a-z]/i.test(w);
+    }
+    words = plain.replace(/#Y#[^#]+#/g, "").split(/\s+/).filter(keep_w_3).length;
     if (words < 12) {
       problems.push("Almost nothing but placeholders");
     }
@@ -655,28 +873,36 @@ function fn_root_o5if_2(root) {
     }
     return {ok: (!problems.length), problems: problems, fixed: fixed, text: text};
   }
-  LW.lint = fn_md;
+  LW.lint = lint_2;
   F = null;
   floading = null;
   FSTOP = new Set("a an the of to in on for and or with is are was were be been it its this that these those you your we our they them from as at by can will would should do does did not no yes if then than so but also into out up down over about how what when where which who whom why more most some any each other such only just very too one two three i me my tell please there their his her".split(" "));
-  ftoks = (t) => toks(t).filter((w) => ((!FSTOP.has(w)) && (w.length > 1))).map(stem);
-  function fn_url_2(url) {
-    function then_r_4(r) {
+  function ftoks(t) {
+    function keep_w_4(w) {
+      return (!FSTOP.has(w)) && (w.length > 1);
+    }
+    return toks(t).filter(keep_w_4).map(stem);
+  }
+  function load_facts(url) {
+    function then_r_2(r) {
       if (!r.ok) {
-        throw new Error(("facts " + r.status));
+        throw Error(("facts " + r.status));
       }
       return r.json();
     }
-    function then_j_2(j) {
+    function then_j(j) {
       F = j;
       return LW;
     }
-    return floading || (floading = fetch(url).then(then_r_4).then(then_j_2));
+    return floading || (floading = fetch(url).then(then_r_2).then(then_j));
   }
-  LW.loadFacts = fn_url_2;
-  LW.factsReady = () => (!(!F));
-  function fn_q0(q0, skip) {
-    let q, Q, w, QW, best;
+  LW.loadFacts = load_facts;
+  function facts_ready() {
+    return !(!F);
+  }
+  LW.factsReady = facts_ready;
+  function fact_2(q0, skip) {
+    let q, Q, QW, best;
     if (!F) {
       return null;
     }
@@ -685,11 +911,16 @@ function fn_root_o5if_2(root) {
     if (!Q.length) {
       return null;
     }
-    w = (t) => (F.idf[t] || 0.6);
-    QW = Q.reduce((a, t) => (a + w(t)), 0);
+    function reduce_a_2(a, t) {
+      return a + w(t);
+    }
+    function w(t) {
+      return F.idf[t] || 0.6;
+    }
+    QW = Q.reduce(reduce_a_2, 0);
     best = null;
-    function each_it(it, i) {
-      function each_P_2(P) {
+    function each_it_2(it, i) {
+      function each_P(P) {
         let S, m, mc, PW, sc;
         if ((!P.length) || (skip && (skip.indexOf(i) >= 0))) {
           return;
@@ -697,32 +928,35 @@ function fn_root_o5if_2(root) {
         S = new Set(P);
         m = 0;
         mc = 0;
-        function each_t_2(t) {
+        function each_t(t) {
           if (S.has(t)) {
             m += w(t);
             mc += 1;
           }
         }
-        Q.forEach(each_t_2);
+        Q.forEach(each_t);
         if (!mc) {
           return;
         }
-        PW = P.reduce((a, t) => (a + w(t)), 0);
+        function reduce_a_3(a, t) {
+          return a + w(t);
+        }
+        PW = P.reduce(reduce_a_3, 0);
         sc = m / Math.sqrt((QW * PW));
         if ((!best) || (sc > best.score)) {
           best = {score: sc, i: i, mc: mc, need: P.length};
         }
       }
-      return it.p.forEach(each_P_2);
+      return it.p.forEach(each_P);
     }
-    F.items.forEach(each_it);
+    F.items.forEach(each_it_2);
     if (((!best) || (best.score < 0.55)) || ((best.mc < 2) && (best.need > 1))) {
       return null;
     }
     return {a: F.items[best.i].a, score: best.score, i: best.i};
   }
-  LW.fact = fn_q0;
-  function fn_i(i) {
+  LW.fact = fact_2;
+  function fact_question(i) {
     let w;
     if ((!F) || (!F.items[i])) {
       return "";
@@ -730,11 +964,17 @@ function fn_root_o5if_2(root) {
     w = F.items[i].q;
     return w || "";
   }
-  LW.factQuestion = fn_i;
-  LW.randomFact = (seed) => (F ? F.items[(((seed >>> 0)) % F.items.length)].a : null);
+  LW.factQuestion = fact_question;
+  function random_fact(seed) {
+    return F ? F.items[(((seed >>> 0)) % F.items.length)].a : null;
+  }
+  LW.randomFact = random_fact;
   KDISH = /\b(chip|chips|style|styles|syntax|keydown|heading|headings|table|tables|list|lists|bold|italic|link|links|image|code|callout|badge|color|colour|tag|tags|mark|marks|highlight|highlighter|underline|flowbin|writeout|doxy|phosphor|pally|vida|app|apps|radii|gel|aero|jelly|bubble|orb|rim|wobble|toast|divider|checklist|footnote|quote|block|blocks|document|doc|page|template|markdown|font|emoji|icon|shortcut|ctrl|lib|imbuer|amber|inkpath|peeker|omicron|suave|plume|bitlang|opendb)\b/i;
-  LW.kdish = (q) => KDISH.test(((" " + String(q).toLowerCase()) + " "));
-  function fn_q(q) {
+  function kdish_2(q) {
+    return KDISH.test(((" " + String(q).toLowerCase()) + " "));
+  }
+  LW.kdish = kdish_2;
+  function general_question(q) {
     let t;
     t = ((" " + String(q).toLowerCase().replace(/[^a-z0-9?' ]+/g, " ")) + " ");
     if (KDISH.test(t)) {
@@ -742,9 +982,15 @@ function fn_root_o5if_2(root) {
     }
     return ((((/^\s*(why|how come|who|when|where|which|whose)\b/.test(t) || /\bhow (many|much|old|long|big|far|tall|fast|deep|high|hot|cold|small|large)\b/.test(t)) || /^\s*(what|who) (is|are|was|were|does|do|did)\b/.test(t)) || /\?\s*$/.test(t)) || /^\s*(tell me|give me) (a |an |some )?(fun |random |bear )?(fact|facts|trivia)\b/.test(t)) || (/^\s*(is|are|do|does|did|can|could|will|was|were) (a |an |the )?\w+/.test(t) && /\?/.test(q));
   }
-  LW.generalQuestion = fn_q;
-  LW.types = () => (M ? M.types.map((t) => ({id: t.id, name: t.name, icon: t.icon})) : []);
-  function fn_q_2(q) {
+  LW.generalQuestion = general_question;
+  function types_2() {
+    function map_t(t) {
+      return {id: t.id, name: t.name, icon: t.icon};
+    }
+    return M ? M.types.map(map_t) : [];
+  }
+  LW.types = types_2;
+  function looks_like_write(q) {
     let low;
     if (!M) {
       return false;
@@ -756,9 +1002,12 @@ function fn_root_o5if_2(root) {
     if ((!/^\s*(please |kindly |can you |could you |would you |help me |i need |i want |i would like |i'd like |let's |lets )?(write|draft|create|make|prepare|put together|generate|compose|build|produce|give me|plan|outline|summari[sz]e|compare)\b/i.test(q)) && (!/^\s*(a|an|my|the)\s+(readme|changelog|cover letter|press release|faq)\b/i.test(q))) {
       return false;
     }
-    return M.docwords.some((w) => (low.indexOf(((" " + w) + " ")) >= 0));
+    function any_w_2(w) {
+      return low.indexOf(((" " + w) + " ")) >= 0;
+    }
+    return M.docwords.some(any_w_2);
   }
-  LW.looksLikeWrite = fn_q_2;
+  LW.looksLikeWrite = looks_like_write;
   function evalMath(src) {
     let i, s, v;
     i = 0;
@@ -825,19 +1074,21 @@ function fn_root_o5if_2(root) {
       return b;
     }
     function mul() {
+      let o, r;
       let v = pow();
       while ((((s[i] === "*") || (s[i] === "/")) || ((s[i] === "%") && /^[\d(]/.test((s[(i + 1)] || ""))))) {
-        const o = s[((i++))];
-        const r = pow();
+        o = s[((i++))];
+        r = pow();
         v = (o === "*") ? (v * r) : (((o === "/") ? (v / r) : (v % r)));
       }
       return v;
     }
     function add() {
+      let o, r;
       let v = mul();
       while ((s[i] === "+") || (s[i] === "-")) {
-        const o = s[((i++))];
-        const r = mul();
+        o = s[((i++))];
+        r = mul();
         v = (o === "+") ? (v + r) : (v - r);
       }
       return v;
@@ -856,8 +1107,8 @@ function fn_root_o5if_2(root) {
     r = +v.toPrecision(10);
     return ((Math.abs(r) >= 1e15) || ((Math.abs(r) < 1e-6) && (r !== 0))) ? r.toExponential(6) : r.toLocaleString("en-US", {maximumFractionDigits: 8});
   }
-  function fn_q_3(q) {
-    let t, leftover;
+  function calc_2(q) {
+    let t, leftover, v;
     t = (" " + String(q).toLowerCase().replace(/[?=!]+/g, " ").replace(/,(?=\d{3}\b)/g, "")) + " ";
     t = t.replace(/\b(what is|what's|whats|calculate|compute|solve|how much is|how many is|work out|evaluate|equals?|tell me)\b/g, " ").replace(/\bplus\b/g, "+").replace(/\bminus\b/g, "-").replace(/\b(times|multiplied by)\b/g, "*").replace(/\b(divided by|over)\b/g, "/").replace(/\bto the power of\b/g, "^").replace(/\bsquared\b/g, "^2").replace(/\bcubed\b/g, "^3").replace(/\bsquare root of\s*(\d+(?:\.\d+)?)/g, "sqrt($1)").replace(/\bsqrt\s*(\d+(?:\.\d+)?)/g, "sqrt($1)").replace(/(\d)\s*x\s*(\d)/g, "$1*$2").replace(/\bmod\b/g, "%").replace(/(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)/g, "($1/100*$2)").replace(/\bpercent\b/g, "%").replace(/(\d)\s*×\s*(\d)/g, "$1*$2").replace(/×/g, "*").replace(/÷/g, "/").replace(/\s+/g, " ").trim();
     if (((!/^[\d+\-*\/^().%\sa-z]+$/.test(t)) || (t.length > 70)) || (!/\d/.test(t))) {
@@ -871,7 +1122,7 @@ function fn_root_o5if_2(root) {
       return null;
     }
     try {
-      const v = evalMath(t);
+      v = evalMath(t);
       return {expr: t.replace(/\*/g, " × ").replace(/\//g, " ÷ ").replace(/\s+/g, " "), value: v, text: fmtNum(v)};
     } catch (__e3) {
       {
@@ -880,7 +1131,7 @@ function fn_root_o5if_2(root) {
       }
     }
   }
-  LW.calc = fn_q_3;
+  LW.calc = calc_2;
   UNITS = {length: {m: 1, meter: 1, meters: 1, metre: 1, metres: 1, km: 1000, kilometer: 1000, kilometers: 1000, kilometre: 1000, kilometres: 1000, cm: 0.01, centimeter: 0.01, centimeters: 0.01, mm: 0.001, millimeter: 0.001, millimeters: 0.001, mi: 1609.344, mile: 1609.344, miles: 1609.344, ft: 0.3048, foot: 0.3048, feet: 0.3048, in: 0.0254, inch: 0.0254, inches: 0.0254, yd: 0.9144, yard: 0.9144, yards: 0.9144}, mass: {kg: 1, kilogram: 1, kilograms: 1, kilo: 1, kilos: 1, g: 0.001, gram: 0.001, grams: 0.001, lb: 0.45359237, lbs: 0.45359237, pound: 0.45359237, pounds: 0.45359237, oz: 0.028349523, ounce: 0.028349523, ounces: 0.028349523, tonne: 1000, tonnes: 1000, stone: 6.35029318}, volume: {l: 1, liter: 1, liters: 1, litre: 1, litres: 1, ml: 0.001, milliliter: 0.001, milliliters: 0.001, gal: 3.785411784, gallon: 3.785411784, gallons: 3.785411784, qt: 0.946352946, quart: 0.946352946, quarts: 0.946352946, cup: 0.2365882365, cups: 0.2365882365, tbsp: 0.0147867648, tsp: 0.0049289216}, speed: {"km/h": 1, kph: 1, kmh: 1, mph: 1.609344, "m/s": 3.6, knot: 1.852, knots: 1.852}, data: {b: 1, byte: 1, bytes: 1, kb: 1000, mb: 1e6, gb: 1e9, tb: 1e12}};
   UNAME = {m: "meters", km: "kilometers", cm: "centimeters", mm: "millimeters", mi: "miles", ft: "feet", in: "inches", yd: "yards", kg: "kilograms", g: "grams", lb: "pounds", oz: "ounces", l: "liters", ml: "milliliters", gal: "gallons", qt: "quarts", cup: "cups", "km/h": "km/h", mph: "mph", "m/s": "m/s"};
   function canon(u) {
@@ -889,8 +1140,8 @@ function fn_root_o5if_2(root) {
     alias = {meter: "m", meters: "m", metre: "m", metres: "m", kilometer: "km", kilometers: "km", kilometre: "km", kilometres: "km", centimeter: "cm", centimeters: "cm", millimeter: "mm", millimeters: "mm", mile: "mi", miles: "mi", foot: "ft", feet: "ft", inch: "in", inches: "in", yard: "yd", yards: "yd", kilogram: "kg", kilograms: "kg", kilo: "kg", kilos: "kg", gram: "g", grams: "g", lbs: "lb", pound: "lb", pounds: "lb", ounce: "oz", ounces: "oz", liter: "l", liters: "l", litre: "l", litres: "l", milliliter: "ml", milliliters: "ml", gallon: "gal", gallons: "gal", quart: "qt", quarts: "qt", cups: "cup", kph: "km/h", kmh: "km/h", knots: "knot", celsius: "c", centigrade: "c", fahrenheit: "f", kelvin: "k", "°c": "c", "°f": "f", degrees: "", degree: ""};
     return (alias[u] != null) ? alias[u] : u;
   }
-  function fn_q_4(q) {
-    let t, m, temp;
+  function convert_2(q) {
+    let t, m, temp, c, out, U, ka, kb, v, label;
     t = String(q).toLowerCase().replace(/[?!]+/g, " ").replace(/,/g, "").replace(/\s+/g, " ").trim().replace(/\b(in|to|into)\s+(a|an|one)\s+/, "$1 1 ");
     m = /(?:convert\s+|how many\s+([a-z\/°]+)\s+(?:are |is )?(?:in|there in)\s+)?(-?\d+(?:\.\d+)?)\s*(?:degrees?\s*)?([a-z°\/]+)\s*(?:to|in|into|as|equals?)\s*(?:degrees?\s*)?([a-z°\/]+)/.exec(t) || /how many\s+([a-z°\/]+)\s+(?:are |is )?(?:in|there in)\s+(-?\d+(?:\.\d+)?)?\s*([a-z°\/]+)/.exec(t);
     if (!m) {
@@ -916,26 +1167,32 @@ function fn_root_o5if_2(root) {
     }
     temp = {c: 1, f: 1, k: 1};
     if (temp[a] && temp[b]) {
-      const c = (a === "c") ? n : (((a === "f") ? ((((n - 32)) * 5) / 9) : (n - 273.15)));
-      const out = (b === "c") ? c : (((b === "f") ? (((c * 9) / 5) + 32) : (c + 273.15)));
+      c = (a === "c") ? n : (((a === "f") ? ((((n - 32)) * 5) / 9) : (n - 273.15)));
+      out = (b === "c") ? c : (((b === "f") ? (((c * 9) / 5) + 32) : (c + 273.15)));
       return {text: ((fmtNum((+out.toFixed(2))) + " °") + b.toUpperCase()), line: ((((((fmtNum(n) + " °") + a.toUpperCase()) + " is ") + fmtNum((+out.toFixed(2)))) + " °") + b.toUpperCase())};
     }
     for (let k of Object.keys(UNITS)) {
-      const U = UNITS[k];
-      const ka = Object.keys(U).find((x) => (canon(x) === a));
-      const kb = Object.keys(U).find((x) => (canon(x) === b));
+      U = UNITS[k];
+      function find_x(x) {
+        return canon(x) === a;
+      }
+      function find_x_2(x) {
+        return canon(x) === b;
+      }
+      ka = Object.keys(U).find(find_x);
+      kb = Object.keys(U).find(find_x_2);
       if ((ka != null) && (kb != null)) {
-        const v = (n * U[ka]) / U[kb];
-        const label = UNAME[canon(b)] || b;
+        v = (n * U[ka]) / U[kb];
+        label = UNAME[canon(b)] || b;
         return {text: ((fmtNum((+v.toPrecision(8))) + " ") + label), line: ((((((fmtNum(n) + " ") + ((UNAME[canon(a)] || a))) + " is ") + fmtNum((+v.toPrecision(8)))) + " ") + label)};
       }
     }
     return null;
   }
-  LW.convert = fn_q_4;
+  LW.convert = convert_2;
   HOLI = {christmas: [11, 25], "new year": [0, 1], "new year's": [0, 1], halloween: [9, 31], valentine: [1, 14], "valentine's day": [1, 14], "independence day": [6, 4], "april fools": [3, 1], "earth day": [3, 22]};
-  function fn_q_5(q) {
-    let t, now, loc, um;
+  function date_q(q) {
+    let t, now, loc, um, what, d, name, iso, k, days;
     t = String(q).toLowerCase().replace(/[?!.]+/g, " ").replace(/\s+/g, " ").trim();
     now = new Date();
     loc = (((typeof navigator) !== "undefined") && navigator.language) || "en-US";
@@ -947,14 +1204,17 @@ function fn_root_o5if_2(root) {
     }
     um = /(?:how many days|how long|days)\s*(?:are there |is it |left )?(?:until|till|to|before)\s+(.+)$/.exec(t);
     if (um) {
-      const what = um[1].replace(/^the\s+/, "").trim();
-      let d = null;
-      let name = what;
-      const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(what);
+      what = um[1].replace(/^the\s+/, "").trim();
+      d = null;
+      name = what;
+      iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(what);
       if (iso) {
         d = new Date((+iso[1]), ((+iso[2]) - 1), (+iso[3]));
       } else {
-        const k = Object.keys(HOLI).find((x) => ((what === x) || what.startsWith(x)));
+        function find_x_3(x) {
+          return (what === x) || what.startsWith(x);
+        }
+        k = Object.keys(HOLI).find(find_x_3);
         if (k) {
           d = new Date(now.getFullYear(), HOLI[k][0], HOLI[k][1]);
           if (d < new Date(now.getFullYear(), now.getMonth(), now.getDate())) {
@@ -964,22 +1224,25 @@ function fn_root_o5if_2(root) {
         }
       }
       if (d) {
-        const days = Math.round((((d - new Date(now.getFullYear(), now.getMonth(), now.getDate()))) / 86400000));
+        days = Math.round((((d - new Date(now.getFullYear(), now.getMonth(), now.getDate()))) / 86400000));
         return {text: ((days === 0) ? "That is today" : (((days > 0) ? ((days + (((days === 1) ? " day" : " days"))) + " to go") : (Math.abs(days) + " days ago")))), name: name};
       }
     }
     return null;
   }
-  LW.dateQ = fn_q_5;
+  LW.dateQ = date_q;
   function lev(a, b, max) {
-    let prev;
+    let prev, cur, best;
     if (Math.abs((a.length - b.length)) > max) {
       return max + 1;
     }
-    prev = Array.from({length: (b.length + 1)}, (_, i) => i);
+    function from_fn_3(_, i) {
+      return i;
+    }
+    prev = Array.from({length: (b.length + 1)}, from_fn_3);
     for (let i = 1; i <= a.length; i += 1) {
-      let cur = [i];
-      let best = i;
+      cur = [i];
+      best = i;
       for (let j = 1; j <= b.length; j += 1) {
         cur[j] = Math.min((prev[j] + 1), (cur[(j - 1)] + 1), (prev[(j - 1)] + (((a[(i - 1)] === b[(j - 1)]) ? 0 : 1))));
         best = Math.min(best, cur[j]);
@@ -993,7 +1256,7 @@ function fn_root_o5if_2(root) {
     }
     return prev[b.length];
   }
-  function fn_q_6(q) {
+  function fix_typos(q) {
     let known, vocab;
     if (!F) {
       return q;
@@ -1001,7 +1264,7 @@ function fn_root_o5if_2(root) {
     known = F.idf;
     vocab = null;
     function replace_w(w) {
-      let lw, max, best, bd;
+      let lw, max, best, bd, d;
       lw = w.toLowerCase();
       if ((known[stem(lw)] != null) || FSTOP.has(lw)) {
         return w;
@@ -1014,7 +1277,7 @@ function fn_root_o5if_2(root) {
         if (Math.abs((v.length - lw.length)) > (max + 1)) {
           continue;
         }
-        const d = lev(stem(lw), v, max);
+        d = lev(stem(lw), v, max);
         if (d < bd) {
           bd = d;
           best = v;
@@ -1027,9 +1290,9 @@ function fn_root_o5if_2(root) {
     }
     return String(q).replace(/[A-Za-z']{5,}/g, replace_w);
   }
-  LW.fixTypos = fn_q_6;
-  function fn_q_7(q, skip) {
-    let Q, w, QW, out;
+  LW.fixTypos = fix_typos;
+  function fact_near(q, skip) {
+    let Q, QW, out;
     if (!F) {
       return [];
     }
@@ -1037,68 +1300,85 @@ function fn_root_o5if_2(root) {
     if (!Q.length) {
       return [];
     }
-    w = (t) => (F.idf[t] || 0.6);
-    QW = Q.reduce((a, t) => (a + w(t)), 0);
+    function reduce_a_4(a, t) {
+      return a + w(t);
+    }
+    function w(t) {
+      return F.idf[t] || 0.6;
+    }
+    QW = Q.reduce(reduce_a_4, 0);
     out = [];
-    function each_it_2(it, i) {
+    function each_it_3(it, i) {
       let best;
       if (skip && (skip.indexOf(i) >= 0)) {
         return;
       }
       best = 0;
-      function each_P_3(P) {
+      function each_P_2(P) {
         let S, m, PW, sc;
         S = new Set(P);
         m = 0;
-        function each_t_3(t) {
+        function each_t_2(t) {
           if (S.has(t)) {
             m += w(t);
           }
         }
-        Q.forEach(each_t_3);
-        PW = P.reduce((a, t) => (a + w(t)), 0);
+        Q.forEach(each_t_2);
+        function reduce_a_5(a, t) {
+          return a + w(t);
+        }
+        PW = P.reduce(reduce_a_5, 0);
         sc = m / Math.sqrt((QW * PW));
         if (sc > best) {
           best = sc;
         }
       }
-      it.p.forEach(each_P_3);
+      it.p.forEach(each_P_2);
       if (best > 0.25) {
         out.push({i: i, score: best, a: it.a});
       }
     }
-    F.items.forEach(each_it_2);
-    return out.sort((a, b) => (b.score - a.score)).slice(0, 4);
+    F.items.forEach(each_it_3);
+    function compare_a_4(a, b) {
+      return b.score - a.score;
+    }
+    return out.sort(compare_a_4).slice(0, 4);
   }
-  LW.factNear = fn_q_7;
+  LW.factNear = fact_near;
   SUM_STOP = new Set("a an the of to in on for and or with is are was were be been it its this that these those you your we our they them from as at by can will would should do does did not no if then than so but also into out up down over about how what when where which who more most some any each other such only just very too have has had i my me he she his her their there here".split(" "));
   function plainText(md) {
-    return String((md || "")).replace(/```[\s\S]*?```/g, " ").replace(/^::[a-z]+.*$/gm, " ").replace(/^::end$/gm, " ").replace(/^\|[ -:|{}a-z]*\|\{?[a-z]*\}?$/gm, " ").replace(/^\|(.+)\|$/gm, (m, r) => r.split("|").join(". ")).replace(/#[A-Z]{1,2}#([^#\n]*)#[#_~=\]\[>-]?/g, "$1").replace(/\+\+[A-Z]{1,2}[^A-Za-z0-9\s]{1,3}([^+\n]*)\+\+/g, "$1").replace(/!!?[#:;=\[\]\-_0-9]*[A-Z]{1,2}#([^#\n]*)#/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/__([^_]+)__/g, "$1").replace(/\*([^*\n]+)\*/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/^[-*+] \[[ xX]\] /gm, "").replace(/^[-*+] /gm, "").replace(/^\d+\. /gm, "").replace(/^>+ ?/gm, "").replace(/^-# /gm, "").replace(/\{[a-z]+\}/g, "").replace(/::[a-z]+\{[^}]*\}/g, " ");
+    function replace_m_3(m, r) {
+      return r.split("|").join(". ");
+    }
+    return String((md || "")).replace(/```[\s\S]*?```/g, " ").replace(/^::[a-z]+.*$/gm, " ").replace(/^::end$/gm, " ").replace(/^\|[ -:|{}a-z]*\|\{?[a-z]*\}?$/gm, " ").replace(/^\|(.+)\|$/gm, replace_m_3).replace(/#[A-Z]{1,2}#([^#\n]*)#[#_~=\]\[>-]?/g, "$1").replace(/\+\+[A-Z]{1,2}[^A-Za-z0-9\s]{1,3}([^+\n]*)\+\+/g, "$1").replace(/!!?[#:;=\[\]\-_0-9]*[A-Z]{1,2}#([^#\n]*)#/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/__([^_]+)__/g, "$1").replace(/\*([^*\n]+)\*/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/^[-*+] \[[ xX]\] /gm, "").replace(/^[-*+] /gm, "").replace(/^\d+\. /gm, "").replace(/^>+ ?/gm, "").replace(/^-# /gm, "").replace(/\{[a-z]+\}/g, "").replace(/::[a-z]+\{[^}]*\}/g, " ");
   }
-  function fn_md_2(md, q) {
-    let src, body, sents, qt, df, st, idf, scored;
+  function ask_doc(md, q) {
+    let src, body, sents, qt, df, st, scored;
     src = String((md || ""));
     body = plainText(src.replace(/^#{1,6}\s+(.*)$/gm, "$1."));
     sents = [];
     function each_para(para) {
-      function each_x_2(x) {
+      function each_x_3(x) {
         x = x.replace(/\s+/g, " ").replace(/^[-*+]\s+/, "").trim();
         if ((x.split(" ").length >= 3) && /[a-z]{3}/i.test(x)) {
           sents.push(x);
         }
       }
-      para.trim().split(/(?<=[.!?])\s+(?=[A-Z"'(\[])/).forEach(each_x_2);
+      para.trim().split(/(?<=[.!?])\s+(?=[A-Z"'(\[])/).forEach(each_x_3);
     }
     body.split(/\n+/).forEach(each_para);
     if (sents.length < 2) {
       return null;
     }
-    qt = toks(String((q || ""))).filter((w) => (((!SUM_STOP.has(w)) && (w.length > 2)) && (!/^(say|says|said|doc|document|page|tell|mention|mentions|about|written|text|note|notes)$/.test(w)))).map(stem);
+    function keep_w_5(w) {
+      return ((!SUM_STOP.has(w)) && (w.length > 2)) && (!/^(say|says|said|doc|document|page|tell|mention|mentions|about|written|text|note|notes)$/.test(w));
+    }
+    qt = toks(String((q || ""))).filter(keep_w_5).map(stem);
     if (!qt.length) {
       return null;
     }
     df = {};
-    function map_x(x) {
+    function map_x_7(x) {
       let set;
       set = new Set(toks(x).map(stem));
       function each_w_3(w) {
@@ -1107,9 +1387,11 @@ function fn_root_o5if_2(root) {
       set.forEach(each_w_3);
       return set;
     }
-    st = sents.map(map_x);
-    idf = (w) => Math.log((1 + (sents.length / ((1 + ((df[w] || 0)))))));
-    function map_x_2(x, i) {
+    st = sents.map(map_x_7);
+    function idf(w) {
+      return Math.log((1 + (sents.length / ((1 + ((df[w] || 0)))))));
+    }
+    function map_x_8(x, i) {
       let sc, hit;
       sc = 0;
       hit = 0;
@@ -1122,29 +1404,44 @@ function fn_root_o5if_2(root) {
       qt.forEach(each_w_4);
       return {x: x, i: i, sc: ((sc / Math.sqrt(Math.max(4, st[i].size))) * ((0.6 + ((0.4 * hit) / qt.length)))), hit: hit};
     }
-    scored = sents.map(map_x_2).filter((r) => (r.hit > 0)).sort((a, b) => (b.sc - a.sc));
+    function keep_r(r) {
+      return r.hit > 0;
+    }
+    function compare_a_5(a, b) {
+      return b.sc - a.sc;
+    }
+    scored = sents.map(map_x_8).filter(keep_r).sort(compare_a_5);
     if ((!scored.length) || ((scored[0].hit < Math.min(2, qt.length)) && (scored[0].sc < 0.35))) {
       return null;
     }
-    return scored.slice(0, 2).filter((r, k) => ((k === 0) || (r.sc > (scored[0].sc * 0.6)))).sort((a, b) => (a.i - b.i)).map((r) => r.x);
+    function keep_r_2(r, k) {
+      return (k === 0) || (r.sc > (scored[0].sc * 0.6));
+    }
+    function compare_a_6(a, b) {
+      return a.i - b.i;
+    }
+    function map_r_2(r) {
+      return r.x;
+    }
+    return scored.slice(0, 2).filter(keep_r_2).sort(compare_a_6).map(map_r_2);
   }
-  LW.askDoc = fn_md_2;
-  function fn_md_3(md, o) {
+  LW.askDoc = ask_doc;
+  function summarize_2(md, o) {
     let src, heads, body, words, sents, stats, tf, titleWords, maxTf, k, chosen, terms;
     o = o || {};
     src = String((md || ""));
     heads = [];
-    function each_l_3(l) {
-      let m;
+    function each_l_4(l) {
+      let m, t;
       m = /^(#{1,6})\s+(.+)$/.exec(l);
       if (m) {
-        const t = plainText(m[2]).replace(/\s*#+\s*$/, "").trim();
+        t = plainText(m[2]).replace(/\s*#+\s*$/, "").trim();
         if (t && (m[1].length <= 3)) {
           heads.push(t);
         }
       }
     }
-    src.split("\n").forEach(each_l_3);
+    src.split("\n").forEach(each_l_4);
     body = plainText(src.replace(/^#{1,6}\s+.*$/gm, " "));
     words = body.split(/\s+/).filter(Boolean).length;
     sents = [];
@@ -1165,34 +1462,40 @@ function fn_root_o5if_2(root) {
       return {empty: true, stats: stats};
     }
     tf = {};
-    function each_x_3(x) {
-      function each_w_6(w) {
+    function each_x_4(x) {
+      function each_w_5(w) {
         if ((!SUM_STOP.has(w)) && (w.length > 2)) {
           const k = stem(w);
           tf[k] = ((tf[k] || 0)) + 1;
         }
       }
-      return toks(x.s).forEach(each_w_6);
+      return toks(x.s).forEach(each_w_5);
     }
-    sents.forEach(each_x_3);
+    sents.forEach(each_x_4);
     titleWords = new Set(toks((heads[0] || "")).map(stem));
     maxTf = Math.max(...Object.values(tf), 1);
-    function each_x_4(x, idx) {
+    function each_x_5(x, idx) {
       let ws, sc;
-      ws = toks(x.s).filter((w) => ((!SUM_STOP.has(w)) && (w.length > 2))).map(stem);
-      sc = ws.reduce((a, w) => (a + (((tf[w] || 0)) / maxTf)), 0) / Math.sqrt((ws.length || 1));
+      function keep_w_6(w) {
+        return (!SUM_STOP.has(w)) && (w.length > 2);
+      }
+      ws = toks(x.s).filter(keep_w_6).map(stem);
+      function reduce_a_6(a, w) {
+        return a + (((tf[w] || 0)) / maxTf);
+      }
+      sc = ws.reduce(reduce_a_6, 0) / Math.sqrt((ws.length || 1));
       if (idx < 3) {
         sc *= 1.25 - (idx * 0.07);
       }
       if (x.si === 0) {
         sc *= 1.12;
       }
-      function each_w_7(w) {
+      function each_w_6(w) {
         if (titleWords.has(w)) {
           sc *= 1.06;
         }
       }
-      ws.forEach(each_w_7);
+      ws.forEach(each_w_6);
       if (/\d/.test(x.s)) {
         sc *= 1.04;
       }
@@ -1202,19 +1505,31 @@ function fn_root_o5if_2(root) {
       x.sc = sc;
       x.idx = idx;
     }
-    sents.forEach(each_x_4);
+    sents.forEach(each_x_5);
     k = (o.length === "short") ? 3 : (((o.length === "long") ? 8 : 5));
     chosen = [];
-    function each_x_5(x) {
+    function compare_a_7(a, b) {
+      return b.sc - a.sc;
+    }
+    function each_x_6(x) {
       let a, dup;
       if (chosen.length >= k) {
         return;
       }
-      a = new Set(toks(x.s).filter((w) => (!SUM_STOP.has(w))).map(stem));
+      function keep_w_7(w) {
+        return !SUM_STOP.has(w);
+      }
+      a = new Set(toks(x.s).filter(keep_w_7).map(stem));
       function any_c(c) {
         let b, inter;
-        b = toks(c.s).filter((w) => (!SUM_STOP.has(w))).map(stem);
-        inter = b.filter((w) => a.has(w)).length;
+        function keep_w_8(w) {
+          return !SUM_STOP.has(w);
+        }
+        b = toks(c.s).filter(keep_w_8).map(stem);
+        function keep_w_9(w) {
+          return a.has(w);
+        }
+        inter = b.filter(keep_w_9).length;
         return (inter / Math.max(1, Math.min(a.size, b.length))) > 0.6;
       }
       dup = chosen.some(any_c);
@@ -1222,17 +1537,29 @@ function fn_root_o5if_2(root) {
         chosen.push(x);
       }
     }
-    sents.slice().sort((a, b) => (b.sc - a.sc)).forEach(each_x_5);
-    chosen.sort((a, b) => (a.idx - b.idx));
-    function map_2([w]) {
+    sents.slice().sort(compare_a_7).forEach(each_x_6);
+    function compare_a_8(a, b) {
+      return a.idx - b.idx;
+    }
+    chosen.sort(compare_a_8);
+    function keep_2([w]) {
+      return w.length > 3;
+    }
+    function compare_a_9(a, b) {
+      return b[1] - a[1];
+    }
+    function map_6([w]) {
       let raw;
-      raw = body.match(new RegExp((("\\b" + w) + "[a-z]*\\b"), "i"));
+      raw = body.match(RegExp((("\\b" + w) + "[a-z]*\\b"), "i"));
       return raw ? raw[0].toLowerCase() : w;
     }
-    terms = Object.entries(tf).filter(([w]) => (w.length > 3)).sort((a, b) => (b[1] - a[1])).slice(0, 6).map(map_2);
-    return {sentences: chosen.map((c) => c.s), terms: [...new Set(terms)], heads: heads, stats: stats, title: (heads[0] || "")};
+    terms = Object.entries(tf).filter(keep_2).sort(compare_a_9).slice(0, 6).map(map_6);
+    function map_c_5(c) {
+      return c.s;
+    }
+    return {sentences: chosen.map(map_c_5), terms: [...new Set(terms)], heads: heads, stats: stats, title: (heads[0] || "")};
   }
-  LW.summarize = fn_md_3;
+  LW.summarize = summarize_2;
   root.LibWrite = LW;
   if (((typeof module) !== "undefined") && module.exports) {
     module.exports = LW;
@@ -1241,7 +1568,7 @@ function fn_root_o5if_2(root) {
 fn_root_o5if_2((((typeof window) !== "undefined") ? window : globalThis));
 function fn_root_o5if_3(root) {
   'use strict';
-  let LS, mem, pick, rnd, words, NAMES, toHex, light, dark, ink, FINISH, SHAPES, STYLE_RE, STYLE_TWEAK, lastStyle, CODE, add, CODE_RE, lastCode, JOKES, RIDDLES, QUOTES, PICKS, lastJoke, riddle, lastChat, CHAT_RE, AGAIN, codeTitles;
+  let LS, mem, NAMES, FINISH, SHAPES, STYLE_RE, STYLE_TWEAK, lastStyle, CODE, CODE_RE, lastCode, JOKES, RIDDLES, QUOTES, PICKS, lastJoke, riddle, lastChat, CHAT_RE, AGAIN;
   function fn_4() {
     try {
       return root.localStorage;
@@ -1253,9 +1580,10 @@ function fn_root_o5if_3(root) {
     }
   }
   LS = fn_4();
-  function fn_k(k, d) {
+  function get_2(k, d) {
+    let v;
     try {
-      const v = LS && LS.getItem(("lib-" + k));
+      v = LS && LS.getItem(("lib-" + k));
       return (v == null) ? d : JSON.parse(v);
     } catch (__e5) {
       {
@@ -1264,7 +1592,7 @@ function fn_root_o5if_3(root) {
       }
     }
   }
-  function fn_k_2(k, v) {
+  function set_2(k, v) {
     try {
       LS && LS.setItem(("lib-" + k), JSON.stringify(v));
     } catch (__e6) {
@@ -1273,7 +1601,7 @@ function fn_root_o5if_3(root) {
       }
     }
   }
-  mem = {get: fn_k, set: fn_k_2};
+  mem = {get: get_2, set: set_2};
   function hash(s) {
     let h;
     h = 7;
@@ -1282,36 +1610,62 @@ function fn_root_o5if_3(root) {
     }
     return h;
   }
-  pick = (a, seed) => a[(Math.abs((seed | 0)) % a.length)];
-  rnd = (n) => Math.floor((Math.random() * n));
-  words = (t) => t.toLowerCase().replace(/[^a-z0-9#' ]+/g, " ").split(/\s+/).filter(Boolean);
+  function pick(a, seed) {
+    return a[(Math.abs((seed | 0)) % a.length)];
+  }
+  function rnd(n) {
+    return Math.floor((Math.random() * n));
+  }
+  function words(t) {
+    return t.toLowerCase().replace(/[^a-z0-9#' ]+/g, " ").split(/\s+/).filter(Boolean);
+  }
   NAMES = {red: "#ef4444", crimson: "#dc143c", scarlet: "#ff2400", orange: "#f97316", amber: "#f59e0b", gold: "#e6b422", golden: "#e6b422", yellow: "#facc15", lemon: "#f5e642", lime: "#84cc16", green: "#22c55e", emerald: "#10b981", mint: "#5eead4", teal: "#14b8a6", turquoise: "#2dd4bf", cyan: "#06b6d4", aqua: "#22d3ee", sky: "#38bdf8", blue: "#3b82f6", navy: "#1e3a8a", indigo: "#6366f1", violet: "#8b5cf6", purple: "#a855f7", lavender: "#c4b5fd", magenta: "#d946ef", pink: "#ec4899", rose: "#f43f5e", coral: "#fb7185", peach: "#fdba74", brown: "#92400e", chocolate: "#7b3f00", gray: "#6b7280", grey: "#6b7280", slate: "#64748b", silver: "#c0c7d1", black: "#111827", white: "#f8fafc", cream: "#fff7e0"};
   function hex2(h) {
     h = h.replace("#", "");
     if (h.length === 3) {
-      h = h.replace(/./g, (c) => (c + c));
+      function replace_c(c) {
+        return c + c;
+      }
+      h = h.replace(/./g, replace_c);
     }
-    return [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16));
+    function map_i(i) {
+      return parseInt(h.substr(i, 2), 16);
+    }
+    return [0, 2, 4].map(map_i);
   }
-  toHex = (a) => ("#" + a.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join(""));
+  function toHex(a) {
+    function map_v(v) {
+      return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+    }
+    return "#" + a.map(map_v).join("");
+  }
   function mix(a, b, k) {
     let x, y;
     x = hex2(a);
     y = hex2(b);
-    return toHex(x.map((v, i) => ((v * ((1 - k))) + (y[i] * k))));
+    function map_v_2(v, i) {
+      return (v * ((1 - k))) + (y[i] * k);
+    }
+    return toHex(x.map(map_v_2));
   }
-  light = (c, k) => mix(c, "#ffffff", k);
-  dark = (c, k) => mix(c, "#000000", k);
+  function light(c, k) {
+    return mix(c, "#ffffff", k);
+  }
+  function dark(c, k) {
+    return mix(c, "#000000", k);
+  }
   function lum(c) {
     let f;
-    function map_v(v) {
+    function map_v_3(v) {
       v /= 255;
       return (v < 0.04) ? (v / 12.9) : Math.pow((((v + 0.055)) / 1.055), 2.4);
     }
-    f = hex2(c).map(map_v);
+    f = hex2(c).map(map_v_3);
     return ((0.2126 * f[0]) + (0.7152 * f[1])) + (0.0722 * f[2]);
   }
-  ink = (bg) => ((lum(bg) > 0.42) ? dark(bg, 0.78) : "#ffffff");
+  function ink(bg) {
+    return (lum(bg) > 0.42) ? dark(bg, 0.78) : "#ffffff";
+  }
   function rgba(c, a) {
     let x;
     x = hex2(c);
@@ -1324,7 +1678,7 @@ function fn_root_o5if_3(root) {
     low = t.toLowerCase();
     p = Object.assign({hasColor: false, c1: "#3b82f6", c2: null, finish: "gel", shape: "pill", border: null, bw: null, shadow: "normal", size: "m", bold: true, caps: false, italic: false, mono: false, name: ""}, (base || {}));
     found = [];
-    re = new RegExp((("\\b(" + Object.keys(NAMES).join("|")) + ")\\b|(#[0-9a-f]{6}|#[0-9a-f]{3})\\b"), "gi");
+    re = RegExp((("\\b(" + Object.keys(NAMES).join("|")) + ")\\b|(#[0-9a-f]{6}|#[0-9a-f]{3})\\b"), "gi");
     let m;
     while (m = re.exec(low)) {
       found.push((m[2] ? m[2] : NAMES[m[1]]));
@@ -1429,12 +1783,19 @@ function fn_root_o5if_3(root) {
     return p;
   }
   function buildStyle(p) {
-    let c, c2, D, L, radius, pad, fs, d, bw, bs, color, border, shadow, extra;
+    let c, c2, radius, pad, fs, d, bw, bs, color, border, shadow, extra;
+    function find_s(s) {
+      return s[0] === p.shape;
+    }
     c = p.c1;
     c2 = p.c2 || light(c, 0.35);
-    D = (k) => dark(c, k);
-    L = (k) => light(c, k);
-    radius = ((SHAPES.find((s) => (s[0] === p.shape)) || SHAPES[0]))[2];
+    function D(k) {
+      return dark(c, k);
+    }
+    function L(k) {
+      return light(c, k);
+    }
+    radius = ((SHAPES.find(find_s) || SHAPES[0]))[2];
     pad = {s: "1px 8px", m: "2px 11px", l: "4px 16px"}[p.size];
     fs = {s: ".82em", m: ".95em", l: "1.2em"}[p.size];
     d = [];
@@ -1520,7 +1881,10 @@ function fn_root_o5if_3(root) {
       border = "none";
     }
     if (p.shadow === "none") {
-      shadow = shadow.split(/,(?![^(]*\))/).filter((x) => /inset/.test(x)).join(",");
+      function keep_x_4(x) {
+        return /inset/.test(x);
+      }
+      shadow = shadow.split(/,(?![^(]*\))/).filter(keep_x_4).join(",");
     } else if (p.shadow === "big") {
       shadow = ((shadow ? (shadow + ", ") : "")) + "0 10px 22px rgba(0,0,0,.32)";
     } else if (p.shadow === "soft") {
@@ -1534,7 +1898,10 @@ function fn_root_o5if_3(root) {
     if (shadow) {
       d.push(("box-shadow: " + shadow));
     }
-    extra.forEach((x) => d.push(x));
+    function each_x_7(x) {
+      return d.push(x);
+    }
+    extra.forEach(each_x_7);
     if (p.caps) {
       d.push("text-transform: uppercase", "letter-spacing: .06em");
     }
@@ -1549,14 +1916,17 @@ function fn_root_o5if_3(root) {
   }
   function slugName(p) {
     let colorName;
-    colorName = p.hasColor ? (Object.keys(NAMES).find((k) => (NAMES[k] === p.c1)) || "custom") : "";
+    function find_k(k) {
+      return NAMES[k] === p.c1;
+    }
+    colorName = p.hasColor ? (Object.keys(NAMES).find(find_k) || "custom") : "";
     return p.name || (((((((p.finish === "gel") ? "glossy" : p.finish)) + ((colorName ? ("-" + colorName) : ""))) + "-") + p.shape)).replace(/[^a-z0-9-]/g, "");
   }
   STYLE_RE = /^\s*(\/style\b|(?:please |can you |could you |help me |i want |i need |let's |lets )?(?:create|make|design|build|invent|generate|craft|come up with|give me|new)\b.{0,40}\b(?:keydown\s+)?(?:style|chip|badge|highlight(?:er)?|label|pill|tag style)\b)/i;
   STYLE_TWEAK = /\b(bigger|larger|smaller|rounder|squarer|darker|lighter|brighter|more glow|glowier|glossier|flatter|add (a )?border|remove (the )?border|make it|change it|now (in|with|make)|another color|different color)\b/i;
   lastStyle = null;
   function style(text, opts) {
-    let tweak, body, p, name, decls, def_, css;
+    let tweak, body, p, ks, i, name, decls, def_, css;
     opts = opts || {};
     tweak = (lastStyle && STYLE_TWEAK.test(text)) && (!STYLE_RE.test(text));
     body = text.replace(/^\s*\/style\s*/i, "");
@@ -1565,8 +1935,11 @@ function fn_root_o5if_3(root) {
       return {ask: true};
     }
     if (opts.recolor || /\b(another|different) colou?r\b/i.test(text)) {
-      const ks = Object.keys(NAMES);
-      const i = ks.findIndex((k) => (NAMES[k] === p.c1));
+      function find_index_k(k) {
+        return NAMES[k] === p.c1;
+      }
+      ks = Object.keys(NAMES);
+      i = ks.findIndex(find_index_k);
       p.c1 = NAMES[ks[((((i + 5) + rnd(5))) % ks.length)]];
       p.hasColor = true;
     }
@@ -1578,7 +1951,9 @@ function fn_root_o5if_3(root) {
     return {name: name, decls: decls, def: def_, css: css, use: (((("{!" + name) + "}Your words{/") + name) + "}"), params: p};
   }
   CODE = [];
-  add = (id, kw, title, note, js_, py, html) => CODE.push({id: id, kw: kw, title: title, note: note, js: js_, py: py, html: html});
+  function add(id, kw, title, note, js_, py, html) {
+    return CODE.push({id: id, kw: kw, title: title, note: note, js: js_, py: py, html: html});
+  }
   add("debounce", ["debounce", "delay input", "wait until stops typing"], "Debounce a function", "It waits until calls stop for `ms` milliseconds, then runs once. Great for search boxes!", "function debounce(fn, ms = 300) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n}\n\nconst onType = debounce((text) => console.log(\"search:\", text), 400);");
   add("throttle", ["throttle", "rate limit", "at most once"], "Throttle a function", "It runs at most once every `ms` milliseconds, useful for scroll and resize events!", "function throttle(fn, ms = 200) {\n  let last = 0;\n  return (...args) => {\n    const now = Date.now();\n    if (now - last >= ms) { last = now; fn(...args); }\n  };\n}");
   add("fetchjson", ["fetch", "json", "api", "request", "http", "get data"], "Fetch JSON with error handling", "It checks `response.ok`, so a 404 does not slip through as data!", "async function getJson(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error(\"Request failed: \" + res.status);\n  return res.json();\n}\n\ngetJson(\"https://example.com/data.json\")\n  .then((data) => console.log(data))\n  .catch((err) => console.error(err));", "import json\nfrom urllib.request import urlopen\n\ndef get_json(url):\n    with urlopen(url) as res:\n        return json.load(res)\n\nprint(get_json(\"https://example.com/data.json\"))");
@@ -1665,7 +2040,7 @@ function fn_root_o5if_3(root) {
     return fallback || null;
   }
   function code(text) {
-    let again, c, lang, src, nm, fn, other, langs;
+    let again, c, lang, alt, src, nm, fn, old, other, langs;
     again = lastCode && /^\s*(now |and |also |what about |show it |do it |same |write it |try it )?(in |with |using |as )?(python|py|javascript|js|html)( too| please| instead)?\s*[?!.]*$/i.test(text);
     c = again ? lastCode.c : codeMatch(text);
     if (!c) {
@@ -1673,19 +2048,22 @@ function fn_root_o5if_3(root) {
     }
     lang = langOf(text, (again ? null : null)) || ((c.js ? "js" : ((c.py ? "py" : "html"))));
     if (!c[lang]) {
-      const alt = c.js ? "js" : ((c.py ? "py" : "html"));
+      alt = c.js ? "js" : ((c.py ? "py" : "html"));
       lang = alt;
     }
     src = c[lang];
     nm = /\b(?:called|named|name it)\s+([a-zA-Z_]\w*)/.exec(text);
     fn = /function\s+([A-Za-z_]\w*)|def\s+([A-Za-z_]\w*)|const\s+([A-Za-z_]\w*)\s*=/.exec(src);
     if (nm && fn) {
-      const old = (fn[1] || fn[2]) || fn[3];
-      src = src.split(new RegExp((("\\b" + old) + "\\b"), "g")).join(nm[1]);
+      old = (fn[1] || fn[2]) || fn[3];
+      src = src.split(RegExp((("\\b" + old) + "\\b"), "g")).join(nm[1]);
     }
     other = ((/(?:^|[\s(])(c\+\+|c#|java|rust|golang|php|ruby|swift|kotlin|typescript|perl|lua)(?=$|[\s?!.,)])/i.exec(text) || []))[1] || "";
     lastCode = {c: c, lang: lang};
-    langs = ["js", "py", "html"].filter((l) => (c[l] && (l !== lang)));
+    function keep_l_3(l) {
+      return c[l] && (l !== lang);
+    }
+    langs = ["js", "py", "html"].filter(keep_l_3);
     return {id: c.id, title: c.title, note: c.note, lang: lang, src: src, langs: langs, other: other};
   }
   JOKES = ["Why do programmers prefer dark mode? Because light attracts bugs!", "There are 10 kinds of people: those who understand binary and those who do not!", "A SQL query walks into a bar, sees two tables and asks: \"Can I join you?\"", "Why did the developer go broke? He used up all his cache!", "I would tell you a UDP joke, but you might not get it!", "How many programmers does it take to change a light bulb? None, that is a hardware problem!", "Why was the JavaScript developer sad? He did not know how to null his feelings!", "What is a bear's favorite editor? Vim, because it has such a deep growl curve!", "I asked my notes app for a joke. It said: \"Untitled\"!", "Why do Keydown chips never get lonely? They always come in a bubble!", "A programmer's partner says: \"Go to the store and get a loaf of bread. If they have eggs, get a dozen.\" He came home with 12 loaves!", "Why did the array break up with the loop? It felt like they were going in circles!", "Debugging: being the detective in a crime movie where you are also the murderer!", "Why did the function stay calm? It always returned!", "What did the CSS say to the HTML? \"Looking good today!\""];
@@ -1698,14 +2076,17 @@ function fn_root_o5if_3(root) {
   CHAT_RE = {name: /\b(?:my name is|call me|i am called|people call me)\s+([a-z][a-z' -]{0,20})/i, whoami: /^\s*(what(?:'s| is) my name|who am i|do you know my name|do you remember my name)\b/i, remember: /^\s*(?:please )?(?:remember|keep in mind|don't forget|dont forget)(?: that)?\s+(.{3,160})$/i, recall: /\b(what do you remember|what did i (?:tell|say to) you|what have i told you|list my notes about me|what do you know about me)\b/i, forget: /\b(forget (?:everything|all|what i said|my name)|clear (?:your )?memory|delete (?:your )?memory)\b/i, joke: /\b(joke|jokes|make me laugh|something funny)\b/i, riddle: /\b(riddle|brain ?teaser|puzzle me)\b/i, giveup: /^\s*(i give up|answer|what'?s the answer|tell me the answer|what is it|idk|no idea)\b/i, coin: /\b(flip|toss) (a |the )?coin\b|\bheads or tails\b/i, dice: /\b(roll|throw) (a |the |some )?(die|dice|d(\d+))\b/i, random: /\brandom number( between (\d+) and (\d+))?\b/i, choose: /^\s*(?:pick|choose|decide|help me choose)(?: between| from)?[:\s]+(.+\bor\b.+)$/i, quote: /\b(motivate me|inspire me|inspiration|cheer me up|encourage me|motivation|(?:an? )?(?:inspirational|motivational) quote|quote of the day)\b/i, feel: /\b(?:i am|i'm|im|feeling|i feel)\s+(?:so |really |very |a bit |kinda |super )?(bored|sad|tired|stressed|anxious|happy|excited|lonely|angry|sleepy|nervous|proud|overwhelmed)\b/i, fav: /\b(?:what(?:'s| is) your|your) (?:favou?rite|fav) (color|colour|food|language|animal|style|chip|number|season)\b/i, can: /\b(what can you do|what do you do|what are you good at|your skills|what are your abilities|can you code|can you program|can you chat|can you make styles|what can i ask)\b/i, how: /\b(how do you work|how (?:are|were) you (?:made|built|trained)|are you (?:an? )?(?:ai|llm|chatgpt|neural|language model|real)|what (?:model|are you built on)|are you smart|are you alive|do you have feelings|can you learn)\b/i};
   AGAIN = {joke: "tell me a joke", riddle: "give me a riddle", coin: "flip a coin", dice: "roll a die", quote: "inspire me"};
   function chat(text) {
-    let t;
+    let t, b, lo, hi, opts, f, who, nm, R, r, w, L;
     t = text.trim();
     let m;
     if ((lastChat && AGAIN[lastChat]) && /^\s*(another|again|one more|more|next|haha|lol)\b[\s!?.]*$/i.test(t)) {
       t = AGAIN[lastChat];
     }
     if ((m = CHAT_RE.name.exec(t)) && (!/\b(is|are)\b.*\?/.test(t))) {
-      const n = m[1].trim().replace(/\b(and|but|i|so)\b.*$/i, "").trim().replace(/\b\w/g, (c) => c.toUpperCase());
+      function replace_c_2(c) {
+        return c.toUpperCase();
+      }
+      const n = m[1].trim().replace(/\b(and|but|i|so)\b.*$/i, "").trim().replace(/\b\w/g, replace_c_2);
       if (n) {
         mem.set("name", n);
         return {md: (("Nice to meet you, ++C}" + n) + "++! I will remember your name on this device. You can ask me \"what is my name?\" any time!"), actions: [{kind: "ask", label: "What can you do?", icon: "help", text: "What can you do?"}]};
@@ -1732,7 +2113,10 @@ function fn_root_o5if_3(root) {
       if ((!n) && (!notes.length)) {
         return {md: "I do not know anything about you yet! Tell me your name (\"my name is ...\") or say \"remember that ...\" and I will keep it on this device!", actions: []};
       }
-      return {md: (((("Here is what I remember" + ((n ? ((" about ++C}" + n) + "++") : ""))) + ":\n\n") + ((notes.length ? notes.map((x) => ("- " + x)).join("\n") : "- nothing else yet"))) + "\n\n-# Only stored on this device. Say \"forget everything\" to clear it!"), actions: [{kind: "ask", label: "Forget everything", icon: "trash", text: "Forget everything"}]};
+      function map_x_9(x) {
+        return "- " + x;
+      }
+      return {md: (((("Here is what I remember" + ((n ? ((" about ++C}" + n) + "++") : ""))) + ":\n\n") + ((notes.length ? notes.map(map_x_9).join("\n") : "- nothing else yet"))) + "\n\n-# Only stored on this device. Say \"forget everything\" to clear it!"), actions: [{kind: "ask", label: "Forget everything", icon: "trash", text: "Forget everything"}]};
     }
     if (riddle && CHAT_RE.giveup.test(t)) {
       const a = riddle[1];
@@ -1764,13 +2148,16 @@ function fn_root_o5if_3(root) {
     }
     if (m = CHAT_RE.random.exec(t)) {
       const a = m[2] ? (+m[2]) : 1;
-      const b = m[3] ? (+m[3]) : 100;
-      const lo = Math.min(a, b);
-      const hi = Math.max(a, b);
+      b = m[3] ? (+m[3]) : 100;
+      lo = Math.min(a, b);
+      hi = Math.max(a, b);
       return {md: (((((("Your random number is ++Y##" + ((lo + rnd(((hi - lo) + 1))))) + "++ (from ") + lo) + " to ") + hi) + ")!"), actions: []};
     }
     if (m = CHAT_RE.choose.exec(t)) {
-      const opts = m[1].split(/\s*(?:,|\bor\b)\s*/i).map((x) => x.replace(/[?!.]+$/, "").trim()).filter(Boolean);
+      function map_x_10(x) {
+        return x.replace(/[?!.]+$/, "").trim();
+      }
+      opts = m[1].split(/\s*(?:,|\bor\b)\s*/i).map(map_x_10).filter(Boolean);
       if (opts.length > 1) {
         return {md: (("I pick ++Y##" + opts[rnd(opts.length)]) + "++! Trust the bear!"), actions: [{kind: "ask", label: "Pick again", icon: "sparkle", text: t}]};
       }
@@ -1780,16 +2167,19 @@ function fn_root_o5if_3(root) {
       return {md: (("#C#" + QUOTES[rnd(QUOTES.length)]) + "#"), actions: [{kind: "ask", label: "Another one", icon: "sparkle", text: "Inspire me"}]};
     }
     if (m = CHAT_RE.feel.exec(t)) {
-      const f = m[1].toLowerCase();
-      const who = mem.get("name", "");
-      const nm = who ? (", " + who) : "";
-      const R = {bored: [(("Bored" + nm) + "? Let us fix that! I can tell you a joke, give you a riddle, or you can invent a brand new Keydown style with me!"), ["Tell me a joke", "Give me a riddle", "Create a neon pink pill style"]], sad: [(("I am sorry you feel sad" + nm) + ". I am only a small bear program, but I am here! Maybe a tiny win helps: write one sentence in a note, or hear something kind?"), ["Inspire me", "Tell me a joke"]], tired: [(("Tired" + nm) + "? Rest is productive too! If you must write, I can draft a document for you so you only have to edit it!"), ["Write a to-do list", "Inspire me"]], stressed: [(("Take one slow breath" + nm) + ". Then let us shrink the problem: write down the three things on your mind and I will help you order them!"), ["Write a checklist", "Inspire me"]], anxious: [(("That sounds hard" + nm) + ". One thing at a time: want me to turn what is on your mind into a small checklist?"), ["Write a checklist"]], happy: [(("That is wonderful" + nm) + "! Let us use the good mood: shall we make something fun, like a new style?"), ["Create a rainbow pill style", "Tell me a joke"]], excited: [(("Ooh, I love that energy" + nm) + "! What are we making?"), ["Create a glossy gold style", "Write a project plan"]], lonely: [(("You are not alone" + nm) + ", I am right here! I am a small program, but I enjoy the company. Want to chat, or play a riddle?"), ["Give me a riddle", "Tell me a joke"]], angry: [(("That sounds frustrating" + nm) + ". Let it out, then try this: write what annoyed you in a note, and delete it afterwards!"), ["Inspire me"]], sleepy: [(("Sleepy" + nm) + "? A short walk and a glass of water work wonders!"), ["Inspire me"]], nervous: [(("Nerves mean it matters" + nm) + "! Do you want help preparing? I can write a checklist or a plan!"), ["Write a checklist"]], proud: [(("You should be proud" + nm) + "! Tell me what you did!"), []], overwhelmed: [(("Overwhelmed" + nm) + "? Let us make the pile smaller: I can turn it into a checklist or a plan with small steps!"), ["Write a checklist", "Write a plan"]]};
-      const r = R[f];
-      return {md: r[0], actions: r[1].map((x) => ({kind: "ask", label: x, icon: "sparkle", text: x}))};
+      f = m[1].toLowerCase();
+      who = mem.get("name", "");
+      nm = who ? (", " + who) : "";
+      R = {bored: [(("Bored" + nm) + "? Let us fix that! I can tell you a joke, give you a riddle, or you can invent a brand new Keydown style with me!"), ["Tell me a joke", "Give me a riddle", "Create a neon pink pill style"]], sad: [(("I am sorry you feel sad" + nm) + ". I am only a small bear program, but I am here! Maybe a tiny win helps: write one sentence in a note, or hear something kind?"), ["Inspire me", "Tell me a joke"]], tired: [(("Tired" + nm) + "? Rest is productive too! If you must write, I can draft a document for you so you only have to edit it!"), ["Write a to-do list", "Inspire me"]], stressed: [(("Take one slow breath" + nm) + ". Then let us shrink the problem: write down the three things on your mind and I will help you order them!"), ["Write a checklist", "Inspire me"]], anxious: [(("That sounds hard" + nm) + ". One thing at a time: want me to turn what is on your mind into a small checklist?"), ["Write a checklist"]], happy: [(("That is wonderful" + nm) + "! Let us use the good mood: shall we make something fun, like a new style?"), ["Create a rainbow pill style", "Tell me a joke"]], excited: [(("Ooh, I love that energy" + nm) + "! What are we making?"), ["Create a glossy gold style", "Write a project plan"]], lonely: [(("You are not alone" + nm) + ", I am right here! I am a small program, but I enjoy the company. Want to chat, or play a riddle?"), ["Give me a riddle", "Tell me a joke"]], angry: [(("That sounds frustrating" + nm) + ". Let it out, then try this: write what annoyed you in a note, and delete it afterwards!"), ["Inspire me"]], sleepy: [(("Sleepy" + nm) + "? A short walk and a glass of water work wonders!"), ["Inspire me"]], nervous: [(("Nerves mean it matters" + nm) + "! Do you want help preparing? I can write a checklist or a plan!"), ["Write a checklist"]], proud: [(("You should be proud" + nm) + "! Tell me what you did!"), []], overwhelmed: [(("Overwhelmed" + nm) + "? Let us make the pile smaller: I can turn it into a checklist or a plan with small steps!"), ["Write a checklist", "Write a plan"]]};
+      r = R[f];
+      function map_x_11(x) {
+        return {kind: "ask", label: x, icon: "sparkle", text: x};
+      }
+      return {md: r[0], actions: r[1].map(map_x_11)};
     }
     if (m = CHAT_RE.fav.exec(t)) {
-      const w = m[1].toLowerCase().replace("colour", "color");
-      const L = {color: "My favorite color is ++C}cyan++, obviously! It is the color of my fur-trimmed scarf!", food: "Salmon and honey, in that order! What is yours?", language: "I like JavaScript, because it runs right in the chat, and Python, because it reads like a friendly note!", animal: "Bears, naturally! Second place goes to otters!", style: "The Gel Bubble chip `#C#text#`! It is where I started, and it looks great on every page!", chip: "Gel Bubble! #C#Bubble# is a classic!", number: "Seven! It always feels lucky!", season: "Autumn! Cozy notes, warm drinks and falling leaves!"};
+      w = m[1].toLowerCase().replace("colour", "color");
+      L = {color: "My favorite color is ++C}cyan++, obviously! It is the color of my fur-trimmed scarf!", food: "Salmon and honey, in that order! What is yours?", language: "I like JavaScript, because it runs right in the chat, and Python, because it reads like a friendly note!", animal: "Bears, naturally! Second place goes to otters!", style: "The Gel Bubble chip `#C#text#`! It is where I started, and it looks great on every page!", chip: "Gel Bubble! #C#Bubble# is a classic!", number: "Seven! It always feels lucky!", season: "Autumn! Cozy notes, warm drinks and falling leaves!"};
       return {md: (L[w] || "I do not have a favorite there yet!"), actions: []};
     }
     if (CHAT_RE.can.test(t)) {
@@ -1837,21 +2227,38 @@ function fn_root_o5if_3(root) {
     }
     return null;
   }
-  codeTitles = () => CODE.map((c) => c.title);
-  root.LibSkills = {shelf: CODE, addPattern: (o) => CODE.push(o), codeTitles: codeTitles, intent: intent, style: style, code: code, chat: chat, parseStyle: parseStyle, buildStyle: buildStyle, codeCount: () => CODE.length, remember: () => ({name: mem.get("name", ""), notes: mem.get("notes", [])})};
+  function codeTitles() {
+    function map_c_6(c) {
+      return c.title;
+    }
+    return CODE.map(map_c_6);
+  }
+  function add_pattern(o) {
+    return CODE.push(o);
+  }
+  function code_count() {
+    return CODE.length;
+  }
+  function remember_2() {
+    return {name: mem.get("name", ""), notes: mem.get("notes", [])};
+  }
+  root.LibSkills = {shelf: CODE, addPattern: add_pattern, codeTitles: codeTitles, intent: intent, style: style, code: code, chat: chat, parseStyle: parseStyle, buildStyle: buildStyle, codeCount: code_count, remember: remember_2};
 }
 fn_root_o5if_3((((typeof window) !== "undefined") ? window : globalThis));
 function fn_root_o5if_4(root) {
   'use strict';
-  let KEY, HOME, MAX, APPS, cut, remote, subs, frame, ready, seq, waiting;
+  let KEY, HOME, MAX, APPS, parent, remote, subs, frame, ready, seq, waiting;
   KEY = "radii_lib_cheatsheet";
   HOME = "https://radii-office.com";
   MAX = 500;
   APPS = /^https:\/\/(www\.|phosphor\.|flowbin\.|onehub\.|tiv\.|pally\.)?radii-office\.com$/;
-  cut = (s, n) => String(((s == null) ? "" : s)).slice(0, n);
+  function cut(s, n) {
+    return String(((s == null) ? "" : s)).slice(0, n);
+  }
   function read() {
+    let v;
     try {
-      const v = JSON.parse((localStorage.getItem(KEY) || "[]"));
+      v = JSON.parse((localStorage.getItem(KEY) || "[]"));
       return Array.isArray(v) ? v : [];
     } catch (__e7) {
       {
@@ -1865,22 +2272,28 @@ function fn_root_o5if_4(root) {
     return l;
   }
   function apply(op) {
-    let list, o;
+    let list, o, code;
     list = read();
     o = op || {};
     if (o.do === "add") {
-      const code = cut((o.item && o.item.code), 2000).trim();
+      code = cut((o.item && o.item.code), 2000).trim();
       if (!code) {
         return list;
       }
-      if (!list.some((x) => (x.code === code))) {
+      function any_x(x) {
+        return x.code === code;
+      }
+      if (!list.some(any_x)) {
         list.unshift({id: (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), code: code, name: cut(o.item.name, 80), note: cut(o.item.note, 300), added: Date.now()});
         list = write(list.slice(0, MAX));
       }
     } else if (o.do === "remove") {
-      list = write(list.filter((x) => ((x.id !== o.id) && (x.code !== o.id))));
+      function keep_x_5(x) {
+        return (x.id !== o.id) && (x.code !== o.id);
+      }
+      list = write(list.filter(keep_x_5));
     } else if (o.do === "update") {
-      function each_x_6(x) {
+      function each_x_8(x) {
         if (x.id === o.id) {
           if (o.name != null) {
             x.name = cut(o.name, 80);
@@ -1890,13 +2303,13 @@ function fn_root_o5if_4(root) {
           }
         }
       }
-      list.forEach(each_x_6);
+      list.forEach(each_x_8);
       write(list);
     }
     return list;
   }
   if (root.__LIBSHEET_HOME) {
-    let parent = "";
+    parent = "";
     function on_message(e) {
       let d, list, error;
       d = e.data;
@@ -1931,7 +2344,7 @@ function fn_root_o5if_4(root) {
   remote = (location.origin !== HOME) && APPS.test(location.origin);
   subs = new Set();
   function tell(l) {
-    function each_f_3(f) {
+    function each_f_2(f) {
       try {
         f(l);
       } catch (__e9) {
@@ -1940,7 +2353,7 @@ function fn_root_o5if_4(root) {
         }
       }
     }
-    return subs.forEach(each_f_3);
+    return subs.forEach(each_f_2);
   }
   frame = null;
   ready = null;
@@ -1958,14 +2371,14 @@ function fn_root_o5if_4(root) {
       frame.setAttribute("aria-hidden", "true");
       frame.tabIndex = -1;
       frame.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
-      function later_2() {
+      function later_3() {
         frame.remove();
         ready = null;
-        no(new Error("I could not reach your notebook just now. Check your connection and try again!"));
+        no(Error("I could not reach your notebook just now. Check your connection and try again!"));
       }
-      timer = setTimeout(later_2, 8000);
+      timer = setTimeout(later_3, 8000);
       function on_message_2(e) {
-        let d;
+        let d, w;
         d = e.data;
         if ((((e.origin !== HOME) || (e.source !== frame.contentWindow)) || (!d)) || (d.libsheet !== 1)) {
           return;
@@ -1976,10 +2389,10 @@ function fn_root_o5if_4(root) {
         } else if (d.changed) {
           tell(d.changed);
         } else if (waiting.has(d.id)) {
-          const w = waiting.get(d.id);
+          w = waiting.get(d.id);
           waiting.delete(d.id);
           if (d.error) {
-            w.no(new Error(d.error));
+            w.no(Error(d.error));
           } else {
             w.ok(d.list);
           }
@@ -2005,12 +2418,12 @@ function fn_root_o5if_4(root) {
     function fn_ok_2(ok, no) {
       waiting.set(id, {ok: ok, no: no});
       frame.contentWindow.postMessage({libsheet: 1, id: id, op: op}, HOME);
-      function later_3() {
+      function later_4() {
         if (waiting.delete(id)) {
-          no(new Error("Your notebook did not answer. Try again!"));
+          no(Error("Your notebook did not answer. Try again!"));
         }
       }
-      setTimeout(later_3, 8000);
+      setTimeout(later_4, 8000);
     }
     const l = await new Promise(fn_ok_2);
     if (op && op.do) {
@@ -2026,11 +2439,26 @@ function fn_root_o5if_4(root) {
     }
     addEventListener("storage", on_storage_2);
   }
-  function fn_f(f) {
-    subs.add(f);
-    return () => subs.delete(f);
+  function list_2() {
+    return run(null);
   }
-  root.LibSheet = {list: () => run(null), add: (item) => run({do: "add", item: item}), remove: (id) => run({do: "remove", id: id}), update: (id, patch) => run(Object.assign({do: "update", id: id}, patch)), watch: fn_f};
+  function add_2(item) {
+    return run({do: "add", item: item});
+  }
+  function remove_2(id) {
+    return run({do: "remove", id: id});
+  }
+  function update_2(id, patch) {
+    return run(Object.assign({do: "update", id: id}, patch));
+  }
+  function watch_2(f) {
+    subs.add(f);
+    function fn_5() {
+      return subs.delete(f);
+    }
+    return fn_5;
+  }
+  root.LibSheet = {list: list_2, add: add_2, remove: remove_2, update: update_2, watch: watch_2};
 }
 fn_root_o5if_4((((typeof window) !== "undefined") ? window : globalThis));
 window.FBKDCAT = [["Gel Highlights", "Annotate pens", ["#R#text##", "#O#text##", "#GL#text##", "#Y#text##", "#L#text##", "#G#text##", "#TU#text##", "#T#text##", "#C#text##", "#B#text##", "#PR#text##", "#PK#text##", "#SL#text##"]], ["Gel Underlines", "Annotate pens", ["#R#text#_", "#O#text#_", "#GL#text#_", "#Y#text#_", "#L#text#_", "#G#text#_", "#TU#text#_", "#T#text#_", "#C#text#_", "#B#text#_", "#PR#text#_", "#PK#text#_", "#SL#text#_"]], ["Gel Strikes", "Annotate pens", ["#R#text#~", "#O#text#~", "#GL#text#~", "#Y#text#~", "#L#text#~", "#G#text#~", "#TU#text#~", "#T#text#~", "#C#text#~", "#B#text#~", "#PR#text#~", "#PK#text#~", "#SL#text#~"]], ["Gel Boxes", "Annotate pens", ["#R#text#=", "#O#text#=", "#GL#text#=", "#Y#text#=", "#L#text#=", "#G#text#=", "#TU#text#=", "#T#text#=", "#C#text#=", "#B#text#=", "#PR#text#=", "#PK#text#=", "#SL#text#="]], ["Corner Brackets", "Annotate pens", ["#R#text#]", "#O#text#]", "#GL#text#]", "#Y#text#]", "#L#text#]", "#G#text#]", "#TU#text#]", "#T#text#]", "#C#text#]", "#B#text#]", "#PR#text#]", "#PK#text#]", "#SL#text#]"]], ["Gel Selects", "Annotate pens", ["#R#text#-", "#O#text#-", "#GL#text#-", "#Y#text#-", "#L#text#-", "#G#text#-", "#TU#text#-", "#T#text#-", "#C#text#-", "#B#text#-", "#PR#text#-", "#PK#text#-", "#SL#text#-"]], ["Color Inks", "Annotate pens", ["#R(text)", "#O(text)", "#GL(text)", "#Y(text)", "#L(text)", "#G(text)", "#TU(text)", "#T(text)", "#C(text)", "#B(text)", "#PR(text)", "#PK(text)", "#SL(text)"]], ["Gel Orbs", "Orbs and bubbles", ["=Y=text", "=R=text", "=G=text", "=C=text", "=B=text", "=V=text", "=P=text", "=O=text", "=MG=text", "=LM=text", "=AQ=text", "=SL=text"]], ["Gel Stones", "Orbs and bubbles", [";RU;text", ";CN;text", ";AM;text", ";CT;text", ";PD;text", ";EM;text", ";JD;text", ";TQ;text", ";TZ;text", ";SP;text", ";LP;text", ";AT;text", ";RQ;text", ";OX;text"]], ["Bubble Chips", "Orbs and bubbles", ["#C#text#", "#O#text#", "#G#text#", "#R#text#", "#PR#text#", "#PK#text#", "#Y#text#", "#B#text#", "#L#text#", "#T#text#", "#GL#text#", "#SL#text#", "#W#text#", "#BK#text#", "#FG#text#", "#TU#text#"]], ["neontube", "Unique styles", ["@neontube-1@text@", "@neontube-2@text@", "@neontube-3@text@", "@neontube-4@text@", "@neontube-5@text@", "@neontube-6@text@", "@neontube-7@text@", "@neontube-8@text@", "@neontube-9@text@", "@neontube-10@text@", "@neontube-11@text@", "@neontube-12@text@"]], ["lava", "Unique styles", ["@lava-1@text@", "@lava-2@text@", "@lava-3@text@", "@lava-4@text@", "@lava-5@text@", "@lava-6@text@", "@lava-7@text@", "@lava-8@text@", "@lava-9@text@", "@lava-10@text@", "@lava-11@text@", "@lava-12@text@"]], ["faaqua", "Unique styles", ["@faaqua-1@text@", "@faaqua-2@text@", "@faaqua-3@text@", "@faaqua-4@text@", "@faaqua-5@text@", "@faaqua-6@text@", "@faaqua-7@text@", "@faaqua-8@text@", "@faaqua-9@text@", "@faaqua-10@text@", "@faaqua-11@text@", "@faaqua-12@text@"]], ["fabubble", "Unique styles", ["@fabubble-1@text@", "@fabubble-2@text@", "@fabubble-3@text@", "@fabubble-4@text@", "@fabubble-5@text@", "@fabubble-6@text@", "@fabubble-7@text@", "@fabubble-8@text@", "@fabubble-9@text@", "@fabubble-10@text@", "@fabubble-11@text@", "@fabubble-12@text@"]], ["fbcapsule", "Unique styles", ["@fbcapsule-1@text@", "@fbcapsule-2@text@", "@fbcapsule-3@text@", "@fbcapsule-4@text@", "@fbcapsule-5@text@", "@fbcapsule-6@text@", "@fbcapsule-7@text@", "@fbcapsule-8@text@", "@fbcapsule-9@text@", "@fbcapsule-10@text@", "@fbcapsule-11@text@", "@fbcapsule-12@text@"]], ["fbwand", "Unique styles", ["@fbwand-1@text@", "@fbwand-2@text@", "@fbwand-3@text@", "@fbwand-4@text@", "@fbwand-5@text@", "@fbwand-6@text@", "@fbwand-7@text@", "@fbwand-8@text@", "@fbwand-9@text@", "@fbwand-10@text@", "@fbwand-11@text@", "@fbwand-12@text@"]], ["fckeycap", "Unique styles", ["@fckeycap-1@text@", "@fckeycap-2@text@", "@fckeycap-3@text@", "@fckeycap-4@text@", "@fckeycap-5@text@", "@fckeycap-6@text@", "@fckeycap-7@text@", "@fckeycap-8@text@", "@fckeycap-9@text@", "@fckeycap-10@text@", "@fckeycap-11@text@", "@fckeycap-12@text@"]], ["fctwinbubble", "Unique styles", ["@fctwinbubble-1@text@", "@fctwinbubble-2@text@", "@fctwinbubble-3@text@", "@fctwinbubble-4@text@", "@fctwinbubble-5@text@", "@fctwinbubble-6@text@", "@fctwinbubble-7@text@", "@fctwinbubble-8@text@", "@fctwinbubble-9@text@", "@fctwinbubble-10@text@", "@fctwinbubble-11@text@", "@fctwinbubble-12@text@"]], ["plripple", "Unique styles", ["@plripple-1@text@", "@plripple-2@text@", "@plripple-3@text@", "@plripple-4@text@", "@plripple-5@text@", "@plripple-6@text@", "@plripple-7@text@", "@plripple-8@text@", "@plripple-9@text@", "@plripple-10@text@", "@plripple-11@text@", "@plripple-12@text@"]], ["plcaustic", "Unique styles", ["@plcaustic-1@text@", "@plcaustic-2@text@", "@plcaustic-3@text@", "@plcaustic-4@text@", "@plcaustic-5@text@", "@plcaustic-6@text@", "@plcaustic-7@text@", "@plcaustic-8@text@", "@plcaustic-9@text@", "@plcaustic-10@text@", "@plcaustic-11@text@", "@plcaustic-12@text@"]], ["pwcrest", "Unique styles", ["@pwcrest-1@text@", "@pwcrest-2@text@", "@pwcrest-3@text@", "@pwcrest-4@text@", "@pwcrest-5@text@", "@pwcrest-6@text@", "@pwcrest-7@text@", "@pwcrest-8@text@", "@pwcrest-9@text@", "@pwcrest-10@text@", "@pwcrest-11@text@", "@pwcrest-12@text@"]], ["pwrefract", "Unique styles", ["@pwrefract-1@text@", "@pwrefract-2@text@", "@pwrefract-3@text@", "@pwrefract-4@text@", "@pwrefract-5@text@", "@pwrefract-6@text@", "@pwrefract-7@text@", "@pwrefract-8@text@", "@pwrefract-9@text@", "@pwrefract-10@text@", "@pwrefract-11@text@", "@pwrefract-12@text@"]], ["ptglitter", "Unique styles", ["@ptglitter-1@text@", "@ptglitter-2@text@", "@ptglitter-3@text@", "@ptglitter-4@text@", "@ptglitter-5@text@", "@ptglitter-6@text@", "@ptglitter-7@text@", "@ptglitter-8@text@", "@ptglitter-9@text@", "@ptglitter-10@text@", "@ptglitter-11@text@", "@ptglitter-12@text@"]], ["ptdapple", "Unique styles", ["@ptdapple-1@text@", "@ptdapple-2@text@", "@ptdapple-3@text@", "@ptdapple-4@text@", "@ptdapple-5@text@", "@ptdapple-6@text@", "@ptdapple-7@text@", "@ptdapple-8@text@", "@ptdapple-9@text@", "@ptdapple-10@text@", "@ptdapple-11@text@", "@ptdapple-12@text@"]], ["Gel Flags", "Gel shapes", ["#%R%text%", "#%O%text%", "#%GL%text%", "#%Y%text%", "#%L%text%", "#%G%text%", "#%TU%text%", "#%T%text%", "#%C%text%", "#%B%text%", "#%PR%text%", "#%PK%text%", "#%W%text%", "#%FG%text%", "#%SL%text%", "#%BK%text%"]], ["Gel Tabs", "Gel shapes", ["#^R^text^", "#^O^text^", "#^GL^text^", "#^Y^text^", "#^L^text^", "#^G^text^", "#^TU^text^", "#^T^text^", "#^C^text^", "#^B^text^", "#^PR^text^", "#^PK^text^", "#^W^text^", "#^FG^text^", "#^SL^text^", "#^BK^text^"]], ["Gel Drops", "Gel shapes", ["#+R+text+", "#+O+text+", "#+GL+text+", "#+Y+text+", "#+L+text+", "#+G+text+", "#+TU+text+", "#+T+text+", "#+C+text+", "#+B+text+", "#+PR+text+", "#+PK+text+", "#+W+text+", "#+FG+text+", "#+SL+text+", "#+BK+text+"]], ["Gel Splits", "Gel shapes", ["#:R:text:", "#:O:text:", "#:GL:text:", "#:Y:text:", "#:L:text:", "#:G:text:", "#:TU:text:", "#:T:text:", "#:C:text:", "#:B:text:", "#:PR:text:", "#:PK:text:", "#:W:text:", "#:FG:text:", "#:SL:text:", "#:BK:text:"]], ["Gel Lenses", "Gel shapes", ["#;R;text;", "#;O;text;", "#;GL;text;", "#;Y;text;", "#;L;text;", "#;G;text;", "#;TU;text;", "#;T;text;", "#;C;text;", "#;B;text;", "#;PR;text;", "#;PK;text;", "#;W;text;", "#;FG;text;", "#;SL;text;", "#;BK;text;"]], ["Jelly Chips", "Jelly", ["#/R/text/", "#/O/text/", "#/GL/text/", "#/Y/text/", "#/L/text/", "#/G/text/", "#/TU/text/", "#/T/text/", "#/C/text/", "#/B/text/", "#/PR/text/", "#/PK/text/", "#/W/text/", "#/FG/text/", "#/SL/text/", "#/BK/text/"]], ["Jelly Bean Chips", "Jelly", ["#/R=text=", "#/O=text=", "#/GL=text=", "#/Y=text=", "#/L=text=", "#/G=text=", "#/TU=text=", "#/T=text=", "#/C=text=", "#/B=text=", "#/PR=text=", "#/PK=text=", "#/W=text=", "#/FG=text=", "#/SL=text=", "#/BK=text="]], ["Gummy Chips", "Jelly", ["#/R~text~", "#/O~text~", "#/GL~text~", "#/Y~text~", "#/L~text~", "#/G~text~", "#/TU~text~", "#/T~text~", "#/C~text~", "#/B~text~", "#/PR~text~", "#/PK~text~", "#/W~text~", "#/FG~text~", "#/SL~text~", "#/BK~text~"]], ["Layered Jelly Chips", "Jelly", ["#/R+text+", "#/O+text+", "#/GL+text+", "#/Y+text+", "#/L+text+", "#/G+text+", "#/TU+text+", "#/T+text+", "#/C+text+", "#/B+text+", "#/PR+text+", "#/PK+text+", "#/W+text+", "#/FG+text+", "#/SL+text+", "#/BK+text+"]], ["Jelly Cube Chips", "Jelly", ["#/R^text^", "#/O^text^", "#/GL^text^", "#/Y^text^", "#/L^text^", "#/G^text^", "#/TU^text^", "#/T^text^", "#/C^text^", "#/B^text^", "#/PR^text^", "#/PK^text^", "#/W^text^", "#/FG^text^", "#/SL^text^", "#/BK^text^"]], ["Fruit Jelly Chips", "Jelly", ["#/R%text%", "#/O%text%", "#/GL%text%", "#/Y%text%", "#/L%text%", "#/G%text%", "#/TU%text%", "#/T%text%", "#/C%text%", "#/B%text%", "#/PR%text%", "#/PK%text%", "#/W%text%", "#/FG%text%", "#/SL%text%", "#/BK%text%"]], ["Jelly Drop Chips", "Jelly", ["#/R!text!", "#/O!text!", "#/GL!text!", "#/Y!text!", "#/L!text!", "#/G!text!", "#/TU!text!", "#/T!text!", "#/C!text!", "#/B!text!", "#/PR!text!", "#/PK!text!", "#/W!text!", "#/FG!text!", "#/SL!text!", "#/BK!text!"]], ["Swirl Jelly Chips", "Jelly", ["#/R?text?", "#/O?text?", "#/GL?text?", "#/Y?text?", "#/L?text?", "#/G?text?", "#/TU?text?", "#/T?text?", "#/C?text?", "#/B?text?", "#/PR?text?", "#/PK?text?", "#/W?text?", "#/FG?text?", "#/SL?text?", "#/BK?text?"]], ["Jelly Tart Chips", "Jelly", ["#/R#text#", "#/O#text#", "#/GL#text#", "#/Y#text#", "#/L#text#", "#/G#text#", "#/TU#text#", "#/T#text#", "#/C#text#", "#/B#text#", "#/PR#text#", "#/PK#text#", "#/W#text#", "#/FG#text#", "#/SL#text#", "#/BK#text#"]], ["Wobble Ring Chips", "Jelly", ["#/R-text-", "#/O-text-", "#/GL-text-", "#/Y-text-", "#/L-text-", "#/G-text-", "#/TU-text-", "#/T-text-", "#/C-text-", "#/B-text-", "#/PR-text-", "#/PK-text-", "#/W-text-", "#/FG-text-", "#/SL-text-", "#/BK-text-"]], ["Glitter Jelly Chips", "Jelly", ["#/R.text.", "#/O.text.", "#/GL.text.", "#/Y.text.", "#/L.text.", "#/G.text.", "#/TU.text.", "#/T.text.", "#/C.text.", "#/B.text.", "#/PR.text.", "#/PK.text.", "#/W.text.", "#/FG.text.", "#/SL.text.", "#/BK.text."]], ["Star Jelly Chips", "Jelly", ["#/R*text*", "#/O*text*", "#/GL*text*", "#/Y*text*", "#/L*text*", "#/G*text*", "#/TU*text*", "#/T*text*", "#/C*text*", "#/B*text*", "#/PR*text*", "#/PK*text*", "#/W*text*", "#/FG*text*", "#/SL*text*", "#/BK*text*"]], ["Jelly Egg Chips", "Jelly", ["#/R@text@", "#/O@text@", "#/GL@text@", "#/Y@text@", "#/L@text@", "#/G@text@", "#/TU@text@", "#/T@text@", "#/C@text@", "#/B@text@", "#/PR@text@", "#/PK@text@", "#/W@text@", "#/FG@text@", "#/SL@text@", "#/BK@text@"]], ["Jelly Worm Chips", "Jelly", ["#/R&text&", "#/O&text&", "#/GL&text&", "#/Y&text&", "#/L&text&", "#/G&text&", "#/TU&text&", "#/T&text&", "#/C&text&", "#/B&text&", "#/PR&text&", "#/PK&text&", "#/W&text&", "#/FG&text&", "#/SL&text&", "#/BK&text&"]], ["Citrus Jelly Chips", "Jelly", ["#/R$text$", "#/O$text$", "#/GL$text$", "#/Y$text$", "#/L$text$", "#/G$text$", "#/TU$text$", "#/T$text$", "#/C$text$", "#/B$text$", "#/PR$text$", "#/PK$text$", "#/W$text$", "#/FG$text$", "#/SL$text$", "#/BK$text$"]], ["Stripe Jelly Chips", "Jelly", ["#/R|text|", "#/O|text|", "#/GL|text|", "#/Y|text|", "#/L|text|", "#/G|text|", "#/TU|text|", "#/T|text|", "#/C|text|", "#/B|text|", "#/PR|text|", "#/PK|text|", "#/W|text|", "#/FG|text|", "#/SL|text|", "#/BK|text|"]], ["Heart Jelly Chips", "Jelly", ["#/R<text<", "#/O<text<", "#/GL<text<", "#/Y<text<", "#/L<text<", "#/G<text<", "#/TU<text<", "#/T<text<", "#/C<text<", "#/B<text<", "#/PR<text<", "#/PK<text<", "#/W<text<", "#/FG<text<", "#/SL<text<", "#/BK<text<"]], ["Jelly Capsule Chips", "Jelly", ["#/R>text>", "#/O>text>", "#/GL>text>", "#/Y>text>", "#/L>text>", "#/G>text>", "#/TU>text>", "#/T>text>", "#/C>text>", "#/B>text>", "#/PR>text>", "#/PK>text>", "#/W>text>", "#/FG>text>", "#/SL>text>", "#/BK>text>"]], ["Boba Jelly Chips", "Jelly", ["#/R_text_", "#/O_text_", "#/GL_text_", "#/Y_text_", "#/L_text_", "#/G_text_", "#/TU_text_", "#/T_text_", "#/C_text_", "#/B_text_", "#/PR_text_", "#/PK_text_", "#/W_text_", "#/FG_text_", "#/SL_text_", "#/BK_text_"]], ["Molded Jelly Chips", "Jelly", ["#/R[text[", "#/O[text[", "#/GL[text[", "#/Y[text[", "#/L[text[", "#/G[text[", "#/TU[text[", "#/T[text[", "#/C[text[", "#/B[text[", "#/PR[text[", "#/PK[text[", "#/W[text[", "#/FG[text[", "#/SL[text[", "#/BK[text["]], ["Jelly Splat Chips", "Jelly", ["#/R]text]", "#/O]text]", "#/GL]text]", "#/Y]text]", "#/L]text]", "#/G]text]", "#/TU]text]", "#/T]text]", "#/C]text]", "#/B]text]", "#/PR]text]", "#/PK]text]", "#/W]text]", "#/FG]text]", "#/SL]text]", "#/BK]text]"]], ["Frosted Jelly Chips", "Jelly", ["#/R{text{", "#/O{text{", "#/GL{text{", "#/Y{text{", "#/L{text{", "#/G{text{", "#/TU{text{", "#/T{text{", "#/C{text{", "#/B{text{", "#/PR{text{", "#/PK{text{", "#/W{text{", "#/FG{text{", "#/SL{text{", "#/BK{text{"]], ["Ice Jelly Chips", "Jelly", ["#/R}text}", "#/O}text}", "#/GL}text}", "#/Y}text}", "#/L}text}", "#/G}text}", "#/TU}text}", "#/T}text}", "#/C}text}", "#/B}text}", "#/PR}text}", "#/PK}text}", "#/W}text}", "#/FG}text}", "#/SL}text}", "#/BK}text}"]], ["Glow Jelly Chips", "Jelly", ["#/R(text(", "#/O(text(", "#/GL(text(", "#/Y(text(", "#/L(text(", "#/G(text(", "#/TU(text(", "#/T(text(", "#/C(text(", "#/B(text(", "#/PR(text(", "#/PK(text(", "#/W(text(", "#/FG(text(", "#/SL(text(", "#/BK(text("]], ["Marbled Jelly Chips", "Jelly", ["#/R)text)", "#/O)text)", "#/GL)text)", "#/Y)text)", "#/L)text)", "#/G)text)", "#/TU)text)", "#/T)text)", "#/C)text)", "#/B)text)", "#/PR)text)", "#/PK)text)", "#/W)text)", "#/FG)text)", "#/SL)text)", "#/BK)text)"]], ["Dusk Jelly Chips", "Jelly", ["#/R\"text\"", "#/O\"text\"", "#/GL\"text\"", "#/Y\"text\"", "#/L\"text\"", "#/G\"text\"", "#/TU\"text\"", "#/T\"text\"", "#/C\"text\"", "#/B\"text\"", "#/PR\"text\"", "#/PK\"text\"", "#/W\"text\"", "#/FG\"text\"", "#/SL\"text\"", "#/BK\"text\""]], ["Double Wobble Chips", "Jelly", ["#/R1text1", "#/O1text1", "#/GL1text1", "#/Y1text1", "#/L1text1", "#/G1text1", "#/TU1text1", "#/T1text1", "#/C1text1", "#/B1text1", "#/PR1text1", "#/PK1text1", "#/W1text1", "#/FG1text1", "#/SL1text1", "#/BK1text1"]], ["Dashed Wobble Chips", "Jelly", ["#/R2text2", "#/O2text2", "#/GL2text2", "#/Y2text2", "#/L2text2", "#/G2text2", "#/TU2text2", "#/T2text2", "#/C2text2", "#/B2text2", "#/PR2text2", "#/PK2text2", "#/W2text2", "#/FG2text2", "#/SL2text2", "#/BK2text2"]], ["Drippy Wobble Chips", "Jelly", ["#/R3text3", "#/O3text3", "#/GL3text3", "#/Y3text3", "#/L3text3", "#/G3text3", "#/TU3text3", "#/T3text3", "#/C3text3", "#/B3text3", "#/PR3text3", "#/PK3text3", "#/W3text3", "#/FG3text3", "#/SL3text3", "#/BK3text3"]], ["Beaded Wobble Chips", "Jelly", ["#/R4text4", "#/O4text4", "#/GL4text4", "#/Y4text4", "#/L4text4", "#/G4text4", "#/TU4text4", "#/T4text4", "#/C4text4", "#/B4text4", "#/PR4text4", "#/PK4text4", "#/W4text4", "#/FG4text4", "#/SL4text4", "#/BK4text4"]], ["Gel Labels", "Gel shapes", ["#&R&text&", "#&O&text&", "#&GL&text&", "#&Y&text&", "#&L&text&", "#&G&text&", "#&TU&text&", "#&T&text&", "#&C&text&", "#&B&text&", "#&PR&text&", "#&PK&text&", "#&W&text&", "#&FG&text&", "#&SL&text&", "#&BK&text&"]], ["Gel Aqua", "Gel shapes", ["#@R@text@", "#@O@text@", "#@GL@text@", "#@Y@text@", "#@L@text@", "#@G@text@", "#@TU@text@", "#@T@text@", "#@C@text@", "#@B@text@", "#@PR@text@", "#@PK@text@", "#@W@text@", "#@FG@text@", "#@SL@text@", "#@BK@text@"]], ["Aero Prism Capsule", "More chips", ["%prism.1(text)", "%prism.2(text)", "%prism.3(text)", "%prism.4(text)", "%prism.5(text)", "%prism.6(text)", "%prism.7(text)", "%prism.8(text)", "%prism.9(text)", "%prism.10(text)", "%prism.11(text)", "%prism.12(text)", "%prism.13(text)", "%prism.14(text)", "%prism.15(text)", "%prism.16(text)", "%prism.17(text)", "%prism.18(text)", "%prism.19(text)", "%prism.20(text)"]], ["Aero Jelly Bubble", "Jelly", ["%jelly.R(text)", "%jelly.CR(text)", "%jelly.CO(text)", "%jelly.O(text)", "%jelly.AM(text)", "%jelly.Y(text)", "%jelly.V(text)", "%jelly.LM(text)", "%jelly.M(text)", "%jelly.EM(text)", "%jelly.T(text)", "%jelly.AQ(text)", "%jelly.S(text)", "%jelly.B(text)", "%jelly.IN(text)", "%jelly.PU(text)", "%jelly.MG(text)", "%jelly.P(text)", "%jelly.SL(text)", "%jelly.IC(text)"]], ["Gel Sweep", "Gel finishes", ["#];R];text];", "#];O];text];", "#];GL];text];", "#];Y];text];", "#];L];text];", "#];G];text];", "#];TU];text];", "#];T];text];", "#];C];text];", "#];B];text];", "#];PR];text];", "#];PK];text];", "#];W];text];", "#];FG];text];", "#];SL];text];", "#];BK];text];"]], ["Gel Stripey", "Gel finishes", ["#,;R,;text,;", "#,;O,;text,;", "#,;GL,;text,;", "#,;Y,;text,;", "#,;L,;text,;", "#,;G,;text,;", "#,;TU,;text,;", "#,;T,;text,;", "#,;C,;text,;", "#,;B,;text,;", "#,;PR,;text,;", "#,;PK,;text,;", "#,;W,;text,;", "#,;FG,;text,;", "#,;SL,;text,;", "#,;BK,;text,;"]], ["Gel Dotty", "Gel finishes", ["#_;R_;text_;", "#_;O_;text_;", "#_;GL_;text_;", "#_;Y_;text_;", "#_;L_;text_;", "#_;G_;text_;", "#_;TU_;text_;", "#_;T_;text_;", "#_;C_;text_;", "#_;B_;text_;", "#_;PR_;text_;", "#_;PK_;text_;", "#_;W_;text_;", "#_;FG_;text_;", "#_;SL_;text_;", "#_;BK_;text_;"]], ["Gel Cushion", "Gel finishes", ["#>;R>;text>;", "#>;O>;text>;", "#>;GL>;text>;", "#>;Y>;text>;", "#>;L>;text>;", "#>;G>;text>;", "#>;TU>;text>;", "#>;T>;text>;", "#>;C>;text>;", "#>;B>;text>;", "#>;PR>;text>;", "#>;PK>;text>;", "#>;W>;text>;", "#>;FG>;text>;", "#>;SL>;text>;", "#>;BK>;text>;"]], ["Gel Aurora", "Gel finishes", ["#-;R-;text-;", "#-;O-;text-;", "#-;GL-;text-;", "#-;Y-;text-;", "#-;L-;text-;", "#-;G-;text-;", "#-;TU-;text-;", "#-;T-;text-;", "#-;C-;text-;", "#-;B-;text-;", "#-;PR-;text-;", "#-;PK-;text-;", "#-;W-;text-;", "#-;FG-;text-;", "#-;SL-;text-;", "#-;BK-;text-;"]], ["Gel Sorbet", "Gel finishes", ["#?;R?;text?;", "#?;O?;text?;", "#?;GL?;text?;", "#?;Y?;text?;", "#?;L?;text?;", "#?;G?;text?;", "#?;TU?;text?;", "#?;T?;text?;", "#?;C?;text?;", "#?;B?;text?;", "#?;PR?;text?;", "#?;PK?;text?;", "#?;W?;text?;", "#?;FG?;text?;", "#?;SL?;text?;", "#?;BK?;text?;"]], ["Gel Marble", "Gel finishes", ["#.;R.;text.;", "#.;O.;text.;", "#.;GL.;text.;", "#.;Y.;text.;", "#.;L.;text.;", "#.;G.;text.;", "#.;TU.;text.;", "#.;T.;text.;", "#.;C.;text.;", "#.;B.;text.;", "#.;PR.;text.;", "#.;PK.;text.;", "#.;W.;text.;", "#.;FG.;text.;", "#.;SL.;text.;", "#.;BK.;text.;"]], ["Gel Pop", "Gel finishes", ["#(;R(;text(;", "#(;O(;text(;", "#(;GL(;text(;", "#(;Y(;text(;", "#(;L(;text(;", "#(;G(;text(;", "#(;TU(;text(;", "#(;T(;text(;", "#(;C(;text(;", "#(;B(;text(;", "#(;PR(;text(;", "#(;PK(;text(;", "#(;W(;text(;", "#(;FG(;text(;", "#(;SL(;text(;", "#(;BK(;text(;"]], ["Gel Keyline", "Jelly", ["#/;R/;text/;", "#/;O/;text/;", "#/;GL/;text/;", "#/;Y/;text/;", "#/;L/;text/;", "#/;G/;text/;", "#/;TU/;text/;", "#/;T/;text/;", "#/;C/;text/;", "#/;B/;text/;", "#/;PR/;text/;", "#/;PK/;text/;", "#/;W/;text/;", "#/;FG/;text/;", "#/;SL/;text/;", "#/;BK/;text/;"]], ["Gel Leaf", "Gel finishes", ["#<;R<;text<;", "#<;O<;text<;", "#<;GL<;text<;", "#<;Y<;text<;", "#<;L<;text<;", "#<;G<;text<;", "#<;TU<;text<;", "#<;T<;text<;", "#<;C<;text<;", "#<;B<;text<;", "#<;PR<;text<;", "#<;PK<;text<;", "#<;W<;text<;", "#<;FG<;text<;", "#<;SL<;text<;", "#<;BK<;text<;"]], ["Gel Sachet", "Gel finishes", ["#@;R@;text@;", "#@;O@;text@;", "#@;GL@;text@;", "#@;Y@;text@;", "#@;L@;text@;", "#@;G@;text@;", "#@;TU@;text@;", "#@;T@;text@;", "#@;C@;text@;", "#@;B@;text@;", "#@;PR@;text@;", "#@;PK@;text@;", "#@;W@;text@;", "#@;FG@;text@;", "#@;SL@;text@;", "#@;BK@;text@;"]], ["Gel Satin", "Gel finishes", ["#:,R:,text:,", "#:,O:,text:,", "#:,GL:,text:,", "#:,Y:,text:,", "#:,L:,text:,", "#:,G:,text:,", "#:,TU:,text:,", "#:,T:,text:,", "#:,C:,text:,", "#:,B:,text:,", "#:,PR:,text:,", "#:,PK:,text:,", "#:,W:,text:,", "#:,FG:,text:,", "#:,SL:,text:,", "#:,BK:,text:,", "#!R!text!", "#!O!text!", "#!GL!text!", "#!Y!text!", "#!L!text!", "#!G!text!", "#!TU!text!", "#!T!text!", "#!C!text!", "#!B!text!", "#!PR!text!", "#!PK!text!", "#!W!text!", "#!FG!text!", "#!SL!text!", "#!BK!text!"]], ["Gel Mist", "Gel finishes", ["#;,R;,text;,", "#;,O;,text;,", "#;,GL;,text;,", "#;,Y;,text;,", "#;,L;,text;,", "#;,G;,text;,", "#;,TU;,text;,", "#;,T;,text;,", "#;,C;,text;,", "#;,B;,text;,", "#;,PR;,text;,", "#;,PK;,text;,", "#;,W;,text;,", "#;,FG;,text;,", "#;,SL;,text;,", "#;,BK;,text;,"]], ["Gel Lens", "Gel finishes", ["#?,R?,text?,", "#?,O?,text?,", "#?,GL?,text?,", "#?,Y?,text?,", "#?,L?,text?,", "#?,G?,text?,", "#?,TU?,text?,", "#?,T?,text?,", "#?,C?,text?,", "#?,B?,text?,", "#?,PR?,text?,", "#?,PK?,text?,", "#?,W?,text?,", "#?,FG?,text?,", "#?,SL?,text?,", "#?,BK?,text?,"]], ["Gel Glass", "Gel finishes", ["#|,R|,text|,", "#|,O|,text|,", "#|,GL|,text|,", "#|,Y|,text|,", "#|,L|,text|,", "#|,G|,text|,", "#|,TU|,text|,", "#|,T|,text|,", "#|,C|,text|,", "#|,B|,text|,", "#|,PR|,text|,", "#|,PK|,text|,", "#|,W|,text|,", "#|,FG|,text|,", "#|,SL|,text|,", "#|,BK|,text|,"]], ["Gel Pearl", "Gel finishes", ["#(,R(,text(,", "#(,O(,text(,", "#(,GL(,text(,", "#(,Y(,text(,", "#(,L(,text(,", "#(,G(,text(,", "#(,TU(,text(,", "#(,T(,text(,", "#(,C(,text(,", "#(,B(,text(,", "#(,PR(,text(,", "#(,PK(,text(,", "#(,W(,text(,", "#(,FG(,text(,", "#(,SL(,text(,", "#(,BK(,text(,"]], ["Gel Pool", "Jelly", ["#/,R/,text/,", "#/,O/,text/,", "#/,GL/,text/,", "#/,Y/,text/,", "#/,L/,text/,", "#/,G/,text/,", "#/,TU/,text/,", "#/,T/,text/,", "#/,C/,text/,", "#/,B/,text/,", "#/,PR/,text/,", "#/,PK/,text/,", "#/,W/,text/,", "#/,FG/,text/,", "#/,SL/,text/,", "#/,BK/,text/,"]], ["Gel Wave", "Gel finishes", ["#_,R_,text_,", "#_,O_,text_,", "#_,GL_,text_,", "#_,Y_,text_,", "#_,L_,text_,", "#_,G_,text_,", "#_,TU_,text_,", "#_,T_,text_,", "#_,C_,text_,", "#_,B_,text_,", "#_,PR_,text_,", "#_,PK_,text_,", "#_,W_,text_,", "#_,FG_,text_,", "#_,SL_,text_,", "#_,BK_,text_,"]], ["Gel Frost", "Gel finishes", ["#<,R<,text<,", "#<,O<,text<,", "#<,GL<,text<,", "#<,Y<,text<,", "#<,L<,text<,", "#<,G<,text<,", "#<,TU<,text<,", "#<,T<,text<,", "#<,C<,text<,", "#<,B<,text<,", "#<,PR<,text<,", "#<,PK<,text<,", "#<,W<,text<,", "#<,FG<,text<,", "#<,SL<,text<,", "#<,BK<,text<,"]], ["Gel Halo", "Gel finishes", ["#>,R>,text>,", "#>,O>,text>,", "#>,GL>,text>,", "#>,Y>,text>,", "#>,L>,text>,", "#>,G>,text>,", "#>,TU>,text>,", "#>,T>,text>,", "#>,C>,text>,", "#>,B>,text>,", "#>,PR>,text>,", "#>,PK>,text>,", "#>,W>,text>,", "#>,FG>,text>,", "#>,SL>,text>,", "#>,BK>,text>,"]], ["Gel Cell", "Gel finishes", ["#-,R-,text-,", "#-,O-,text-,", "#-,GL-,text-,", "#-,Y-,text-,", "#-,L-,text-,", "#-,G-,text-,", "#-,TU-,text-,", "#-,T-,text-,", "#-,C-,text-,", "#-,B-,text-,", "#-,PR-,text-,", "#-,PK-,text-,", "#-,W-,text-,", "#-,FG-,text-,", "#-,SL-,text-,", "#-,BK-,text-,"]], ["Gel Flow", "Gel finishes", ["#.,R.,text.,", "#.,O.,text.,", "#.,GL.,text.,", "#.,Y.,text.,", "#.,L.,text.,", "#.,G.,text.,", "#.,TU.,text.,", "#.,T.,text.,", "#.,C.,text.,", "#.,B.,text.,", "#.,PR.,text.,", "#.,PK.,text.,", "#.,W.,text.,", "#.,FG.,text.,", "#.,SL.,text.,", "#.,BK.,text.,"]], ["Gel Dewdrop", "Gel finishes", ["#=,R=,text=,", "#=,O=,text=,", "#=,GL=,text=,", "#=,Y=,text=,", "#=,L=,text=,", "#=,G=,text=,", "#=,TU=,text=,", "#=,T=,text=,", "#=,C=,text=,", "#=,B=,text=,", "#=,PR=,text=,", "#=,PK=,text=,", "#=,W=,text=,", "#=,FG=,text=,", "#=,SL=,text=,", "#=,BK=,text=,"]], ["Gel Air", "Gel finishes", ["#~,R~,text~,", "#~,O~,text~,", "#~,GL~,text~,", "#~,Y~,text~,", "#~,L~,text~,", "#~,G~,text~,", "#~,TU~,text~,", "#~,T~,text~,", "#~,C~,text~,", "#~,B~,text~,", "#~,PR~,text~,", "#~,PK~,text~,", "#~,W~,text~,", "#~,FG~,text~,", "#~,SL~,text~,", "#~,BK~,text~,"]], ["Pearl", "Gel finishes", ["#%,R%,text%,", "#%,O%,text%,", "#%,GL%,text%,", "#%,Y%,text%,", "#%,L%,text%,", "#%,G%,text%,", "#%,TU%,text%,", "#%,T%,text%,", "#%,C%,text%,", "#%,B%,text%,", "#%,PR%,text%,", "#%,PK%,text%,", "#%,W%,text%,", "#%,FG%,text%,", "#%,SL%,text%,", "#%,BK%,text%,"]], ["Peppermint", "Gel finishes", ["#&,R&,text&,", "#&,O&,text&,", "#&,GL&,text&,", "#&,Y&,text&,", "#&,L&,text&,", "#&,G&,text&,", "#&,TU&,text&,", "#&,T&,text&,", "#&,C&,text&,", "#&,B&,text&,", "#&,PR&,text&,", "#&,PK&,text&,", "#&,W&,text&,", "#&,FG&,text&,", "#&,SL&,text&,", "#&,BK&,text&,"]], ["Neon", "Gel finishes", ["#^,R^,text^,", "#^,O^,text^,", "#^,GL^,text^,", "#^,Y^,text^,", "#^,L^,text^,", "#^,G^,text^,", "#^,TU^,text^,", "#^,T^,text^,", "#^,C^,text^,", "#^,B^,text^,", "#^,PR^,text^,", "#^,PK^,text^,", "#^,W^,text^,", "#^,FG^,text^,", "#^,SL^,text^,", "#^,BK^,text^,"]], ["Facet", "Gel finishes", ["#+,R+,text+,", "#+,O+,text+,", "#+,GL+,text+,", "#+,Y+,text+,", "#+,L+,text+,", "#+,G+,text+,", "#+,TU+,text+,", "#+,T+,text+,", "#+,C+,text+,", "#+,B+,text+,", "#+,PR+,text+,", "#+,PK+,text+,", "#+,W+,text+,", "#+,FG+,text+,", "#+,SL+,text+,", "#+,BK+,text+,"]], ["Lumen", "Gel finishes", ["#!,R!,text!,", "#!,O!,text!,", "#!,GL!,text!,", "#!,Y!,text!,", "#!,L!,text!,", "#!,G!,text!,", "#!,TU!,text!,", "#!,T!,text!,", "#!,C!,text!,", "#!,B!,text!,", "#!,PR!,text!,", "#!,PK!,text!,", "#!,W!,text!,", "#!,FG!,text!,", "#!,SL!,text!,", "#!,BK!,text!,"]], ["Sunray", "Gel finishes", ["#*,R*,text*,", "#*,O*,text*,", "#*,GL*,text*,", "#*,Y*,text*,", "#*,L*,text*,", "#*,G*,text*,", "#*,TU*,text*,", "#*,T*,text*,", "#*,C*,text*,", "#*,B*,text*,", "#*,PR*,text*,", "#*,PK*,text*,", "#*,W*,text*,", "#*,FG*,text*,", "#*,SL*,text*,", "#*,BK*,text*,"]], ["Gleam", "Gel finishes", ["#^;R^;text^;", "#^;O^;text^;", "#^;GL^;text^;", "#^;Y^;text^;", "#^;L^;text^;", "#^;G^;text^;", "#^;TU^;text^;", "#^;T^;text^;", "#^;C^;text^;", "#^;B^;text^;", "#^;PR^;text^;", "#^;PK^;text^;", "#^;W^;text^;", "#^;FG^;text^;", "#^;SL^;text^;", "#^;BK^;text^;"]], ["Crescent", "Gel finishes", ["#&;R&;text&;", "#&;O&;text&;", "#&;GL&;text&;", "#&;Y&;text&;", "#&;L&;text&;", "#&;G&;text&;", "#&;TU&;text&;", "#&;T&;text&;", "#&;C&;text&;", "#&;B&;text&;", "#&;PR&;text&;", "#&;PK&;text&;", "#&;W&;text&;", "#&;FG&;text&;", "#&;SL&;text&;", "#&;BK&;text&;"]], ["Cabochon", "Gel finishes", ["#%;R%;text%;", "#%;O%;text%;", "#%;GL%;text%;", "#%;Y%;text%;", "#%;L%;text%;", "#%;G%;text%;", "#%;TU%;text%;", "#%;T%;text%;", "#%;C%;text%;", "#%;B%;text%;", "#%;PR%;text%;", "#%;PK%;text%;", "#%;W%;text%;", "#%;FG%;text%;", "#%;SL%;text%;", "#%;BK%;text%;"]], ["Glassbar", "Gel finishes", ["#+;R+;text+;", "#+;O+;text+;", "#+;GL+;text+;", "#+;Y+;text+;", "#+;L+;text+;", "#+;G+;text+;", "#+;TU+;text+;", "#+;T+;text+;", "#+;C+;text+;", "#+;B+;text+;", "#+;PR+;text+;", "#+;PK+;text+;", "#+;W+;text+;", "#+;FG+;text+;", "#+;SL+;text+;", "#+;BK+;text+;"]], ["Glimmer", "Gel finishes", ["#!;R!;text!;", "#!;O!;text!;", "#!;GL!;text!;", "#!;Y!;text!;", "#!;L!;text!;", "#!;G!;text!;", "#!;TU!;text!;", "#!;T!;text!;", "#!;C!;text!;", "#!;B!;text!;", "#!;PR!;text!;", "#!;PK!;text!;", "#!;W!;text!;", "#!;FG!;text!;", "#!;SL!;text!;", "#!;BK!;text!;"]], ["Visor", "Gel finishes", ["#:;R:;text:;", "#:;O:;text:;", "#:;GL:;text:;", "#:;Y:;text:;", "#:;L:;text:;", "#:;G:;text:;", "#:;TU:;text:;", "#:;T:;text:;", "#:;C:;text:;", "#:;B:;text:;", "#:;PR:;text:;", "#:;PK:;text:;", "#:;W:;text:;", "#:;FG:;text:;", "#:;SL:;text:;", "#:;BK:;text:;"]], ["Dewdrop", "Gel and glass", ["#||R||text||", "#||O||text||", "#||GL||text||", "#||Y||text||", "#||L||text||", "#||G||text||", "#||TU||text||", "#||T||text||", "#||C||text||", "#||B||text||", "#||PR||text||", "#||PK||text||", "#||W||text||", "#||FG||text||", "#||SL||text||", "#||BK||text||"]], ["Chrome", "Gel and glass", ["#==R==text==", "#==O==text==", "#==GL==text==", "#==Y==text==", "#==L==text==", "#==G==text==", "#==TU==text==", "#==T==text==", "#==C==text==", "#==B==text==", "#==PR==text==", "#==PK==text==", "#==W==text==", "#==FG==text==", "#==SL==text==", "#==BK==text=="]], ["Gem", "Gel and glass", ["#<<R<<text<<", "#<<O<<text<<", "#<<GL<<text<<", "#<<Y<<text<<", "#<<L<<text<<", "#<<G<<text<<", "#<<TU<<text<<", "#<<T<<text<<", "#<<C<<text<<", "#<<B<<text<<", "#<<PR<<text<<", "#<<PK<<text<<", "#<<W<<text<<", "#<<FG<<text<<", "#<<SL<<text<<", "#<<BK<<text<<"]], ["Ember", "Gel and glass", ["#>>R>>text>>", "#>>O>>text>>", "#>>GL>>text>>", "#>>Y>>text>>", "#>>L>>text>>", "#>>G>>text>>", "#>>TU>>text>>", "#>>T>>text>>", "#>>C>>text>>", "#>>B>>text>>", "#>>PR>>text>>", "#>>PK>>text>>", "#>>W>>text>>", "#>>FG>>text>>", "#>>SL>>text>>", "#>>BK>>text>>"]], ["Syrup", "Gel and glass", ["#~~R~~text~~", "#~~O~~text~~", "#~~GL~~text~~", "#~~Y~~text~~", "#~~L~~text~~", "#~~G~~text~~", "#~~TU~~text~~", "#~~T~~text~~", "#~~C~~text~~", "#~~B~~text~~", "#~~PR~~text~~", "#~~PK~~text~~", "#~~W~~text~~", "#~~FG~~text~~", "#~~SL~~text~~", "#~~BK~~text~~"]], ["Enamel", "Gel and glass", ["#!!R!!text!!", "#!!O!!text!!", "#!!GL!!text!!", "#!!Y!!text!!", "#!!L!!text!!", "#!!G!!text!!", "#!!TU!!text!!", "#!!T!!text!!", "#!!C!!text!!", "#!!B!!text!!", "#!!PR!!text!!", "#!!PK!!text!!", "#!!W!!text!!", "#!!FG!!text!!", "#!!SL!!text!!", "#!!BK!!text!!"]], ["Soda", "Gel and glass", ["#::R::text::", "#::O::text::", "#::GL::text::", "#::Y::text::", "#::L::text::", "#::G::text::", "#::TU::text::", "#::T::text::", "#::C::text::", "#::B::text::", "#::PR::text::", "#::PK::text::", "#::W::text::", "#::FG::text::", "#::SL::text::", "#::BK::text::"]], ["Ripple", "Gel and glass", ["#^^R^^text^^", "#^^O^^text^^", "#^^GL^^text^^", "#^^Y^^text^^", "#^^L^^text^^", "#^^G^^text^^", "#^^TU^^text^^", "#^^T^^text^^", "#^^C^^text^^", "#^^B^^text^^", "#^^PR^^text^^", "#^^PK^^text^^", "#^^W^^text^^", "#^^FG^^text^^", "#^^SL^^text^^", "#^^BK^^text^^"]], ["Peel", "Gel and glass", ["#&&R&&text&&", "#&&O&&text&&", "#&&GL&&text&&", "#&&Y&&text&&", "#&&L&&text&&", "#&&G&&text&&", "#&&TU&&text&&", "#&&T&&text&&", "#&&C&&text&&", "#&&B&&text&&", "#&&PR&&text&&", "#&&PK&&text&&", "#&&W&&text&&", "#&&FG&&text&&", "#&&SL&&text&&", "#&&BK&&text&&"]], ["Opal", "Gel and glass", ["#++R++text++", "#++O++text++", "#++GL++text++", "#++Y++text++", "#++L++text++", "#++G++text++", "#++TU++text++", "#++T++text++", "#++C++text++", "#++B++text++", "#++PR++text++", "#++PK++text++", "#++W++text++", "#++FG++text++", "#++SL++text++", "#++BK++text++"]], ["Quilt", "Gel and glass", ["#((R((text((", "#((O((text((", "#((GL((text((", "#((Y((text((", "#((L((text((", "#((G((text((", "#((TU((text((", "#((T((text((", "#((C((text((", "#((B((text((", "#((PR((text((", "#((PK((text((", "#((W((text((", "#((FG((text((", "#((SL((text((", "#((BK((text(("]], ["Polka", "Gel and glass", ["#))R))text))", "#))O))text))", "#))GL))text))", "#))Y))text))", "#))L))text))", "#))G))text))", "#))TU))text))", "#))T))text))", "#))C))text))", "#))B))text))", "#))PR))text))", "#))PK))text))", "#))W))text))", "#))FG))text))", "#))SL))text))", "#))BK))text))"]], ["Silk", "Gel and glass", ["#%%R%%text%%", "#%%O%%text%%", "#%%GL%%text%%", "#%%Y%%text%%", "#%%L%%text%%", "#%%G%%text%%", "#%%TU%%text%%", "#%%T%%text%%", "#%%C%%text%%", "#%%B%%text%%", "#%%PR%%text%%", "#%%PK%%text%%", "#%%W%%text%%", "#%%FG%%text%%", "#%%SL%%text%%", "#%%BK%%text%%"]], ["Vignette", "Gel finishes", ["#|;R|;text|;", "#|;O|;text|;", "#|;GL|;text|;", "#|;Y|;text|;", "#|;L|;text|;", "#|;G|;text|;", "#|;TU|;text|;", "#|;T|;text|;", "#|;C|;text|;", "#|;B|;text|;", "#|;PR|;text|;", "#|;PK|;text|;", "#|;W|;text|;", "#|;FG|;text|;", "#|;SL|;text|;", "#|;BK|;text|;"]], ["Pane", "Gel finishes", ["#=;R=;text=;", "#=;O=;text=;", "#=;GL=;text=;", "#=;Y=;text=;", "#=;L=;text=;", "#=;G=;text=;", "#=;TU=;text=;", "#=;T=;text=;", "#=;C=;text=;", "#=;B=;text=;", "#=;PR=;text=;", "#=;PK=;text=;", "#=;W=;text=;", "#=;FG=;text=;", "#=;SL=;text=;", "#=;BK=;text=;"]], ["Flare", "Gel and glass", ["#}}R}}text}}", "#}}O}}text}}", "#}}GL}}text}}", "#}}Y}}text}}", "#}}L}}text}}", "#}}G}}text}}", "#}}TU}}text}}", "#}}T}}text}}", "#}}C}}text}}", "#}}B}}text}}", "#}}PR}}text}}", "#}}PK}}text}}", "#}}W}}text}}", "#}}FG}}text}}", "#}}SL}}text}}", "#}}BK}}text}}"]], ["Cap", "Gel finishes", ["#~;R~;text~;", "#~;O~;text~;", "#~;GL~;text~;", "#~;Y~;text~;", "#~;L~;text~;", "#~;G~;text~;", "#~;TU~;text~;", "#~;T~;text~;", "#~;C~;text~;", "#~;B~;text~;", "#~;PR~;text~;", "#~;PK~;text~;", "#~;W~;text~;", "#~;FG~;text~;", "#~;SL~;text~;", "#~;BK~;text~;"]], ["Rain", "Gel finishes", ["#,,R,,text,,", "#,,O,,text,,", "#,,GL,,text,,", "#,,Y,,text,,", "#,,L,,text,,", "#,,G,,text,,", "#,,TU,,text,,", "#,,T,,text,,", "#,,C,,text,,", "#,,B,,text,,", "#,,PR,,text,,", "#,,PK,,text,,", "#,,W,,text,,", "#,,FG,,text,,", "#,,SL,,text,,", "#,,BK,,text,,"]], ["Slide", "Gel and glass", ["#--R--text--", "#--O--text--", "#--GL--text--", "#--Y--text--", "#--L--text--", "#--G--text--", "#--TU--text--", "#--T--text--", "#--C--text--", "#--B--text--", "#--PR--text--", "#--PK--text--", "#--W--text--", "#--FG--text--", "#--SL--text--", "#--BK--text--"]], ["Bokeh", "Gel and glass", ["#]]R]]text]]", "#]]O]]text]]", "#]]GL]]text]]", "#]]Y]]text]]", "#]]L]]text]]", "#]]G]]text]]", "#]]TU]]text]]", "#]]T]]text]]", "#]]C]]text]]", "#]]B]]text]]", "#]]PR]]text]]", "#]]PK]]text]]", "#]]W]]text]]", "#]]FG]]text]]", "#]]SL]]text]]", "#]]BK]]text]]"]], ["Glint", "Gel and glass", ["#|R|text|", "#|O|text|", "#|GL|text|", "#|Y|text|", "#|L|text|", "#|G|text|", "#|TU|text|", "#|T|text|", "#|C|text|", "#|B|text|", "#|PR|text|", "#|PK|text|", "#|W|text|", "#|FG|text|", "#|SL|text|", "#|BK|text|"]], ["Backlit", "Gel and glass", ["#=R=text=", "#=O=text=", "#=GL=text=", "#=Y=text=", "#=L=text=", "#=G=text=", "#=TU=text=", "#=T=text=", "#=C=text=", "#=B=text=", "#=PR=text=", "#=PK=text=", "#=W=text=", "#=FG=text=", "#=SL=text=", "#=BK=text="]], ["Ring", "Gel and glass", ["#<R<text<", "#<O<text<", "#<GL<text<", "#<Y<text<", "#<L<text<", "#<G<text<", "#<TU<text<", "#<T<text<", "#<C<text<", "#<B<text<", "#<PR<text<", "#<PK<text<", "#<W<text<", "#<FG<text<", "#<SL<text<", "#<BK<text<"]], ["Obsidian", "Gel and glass", ["#_R_text_", "#_O_text_", "#_GL_text_", "#_Y_text_", "#_L_text_", "#_G_text_", "#_TU_text_", "#_T_text_", "#_C_text_", "#_B_text_", "#_PR_text_", "#_PK_text_", "#_W_text_", "#_FG_text_", "#_SL_text_", "#_BK_text_"]], ["Prism", "Gel and glass", ["#$R$text$", "#$O$text$", "#$GL$text$", "#$Y$text$", "#$L$text$", "#$G$text$", "#$TU$text$", "#$T$text$", "#$C$text$", "#$B$text$", "#$PR$text$", "#$PK$text$", "#$W$text$", "#$FG$text$", "#$SL$text$", "#$BK$text$"]], ["Tide", "Gel and glass", ["#!R!text!", "#!O!text!", "#!GL!text!", "#!Y!text!", "#!L!text!", "#!G!text!", "#!TU!text!", "#!T!text!", "#!C!text!", "#!B!text!", "#!PR!text!", "#!PK!text!", "#!W!text!", "#!FG!text!", "#!SL!text!", "#!BK!text!"]], ["Well", "Gel and glass", ["#~R~text~", "#~O~text~", "#~GL~text~", "#~Y~text~", "#~L~text~", "#~G~text~", "#~TU~text~", "#~T~text~", "#~C~text~", "#~B~text~", "#~PR~text~", "#~PK~text~", "#~W~text~", "#~FG~text~", "#~SL~text~", "#~BK~text~"]], ["Satin", "Gel finishes", ["#:,R:,text:,", "#:,O:,text:,", "#:,GL:,text:,", "#:,Y:,text:,", "#:,L:,text:,", "#:,G:,text:,", "#:,TU:,text:,", "#:,T:,text:,", "#:,C:,text:,", "#:,B:,text:,", "#:,PR:,text:,", "#:,PK:,text:,", "#:,W:,text:,", "#:,FG:,text:,", "#:,SL:,text:,", "#:,BK:,text:,", "#!R!text!", "#!O!text!", "#!GL!text!", "#!Y!text!", "#!L!text!", "#!G!text!", "#!TU!text!", "#!T!text!", "#!C!text!", "#!B!text!", "#!PR!text!", "#!PK!text!", "#!W!text!", "#!FG!text!", "#!SL!text!", "#!BK!text!"]], ["Gel Satin", "Gel and glass", ["#?R?text?", "#?O?text?", "#?GL?text?", "#?Y?text?", "#?L?text?", "#?G?text?", "#?TU?text?", "#?T?text?", "#?C?text?", "#?B?text?", "#?PR?text?", "#?PK?text?", "#?W?text?", "#?FG?text?", "#?SL?text?", "#?BK?text?"]], ["Gel Series", "Tickets, tags and keys", ["%1%B%text%##", "%2%B%text%##", "%3%B%text%##", "%4%B%text%##", "%5%B%text%##", "%6%B%text%##", "%7%B%text%##", "%8%B%text%##", "%9%B%text%##", "%10%B%text%##", "%11%B%text%##", "%12%B%text%##", "%13%B%text%##", "%14%B%text%##", "%15%B%text%##", "%16%B%text%##", "%17%B%text%##", "%18%B%text%##", "%19%B%text%##", "%20%B%text%##"]], ["Gel Speech", "Tickets, tags and keys", ["^^R^text^^", "^^O^text^^", "^^GL^text^^", "^^Y^text^^", "^^L^text^^", "^^G^text^^", "^^TU^text^^", "^^T^text^^", "^^C^text^^", "^^B^text^^", "^^PR^text^^", "^^PK^text^^", "^^W^text^^", "^^FG^text^^", "^^SL^text^^", "^^BK^text^^"]], ["Gel Beacons", "Tickets, tags and keys", ["=+Y+=text", "=+R+=text", "=+G+=text", "=+C+=text", "=+B+=text", "=+V+=text", "=+P+=text", "=+O+=text", "=+MG+=text", "=+LM+=text", "=+AQ+=text", "=+SL+=text"]], ["Gel Tickets", "Tickets, tags and keys", ["!!R!text!!", "!!O!text!!", "!!GL!text!!", "!!Y!text!!", "!!L!text!!", "!!G!text!!", "!!TU!text!!", "!!T!text!!", "!!C!text!!", "!!B!text!!", "!!PR!text!!", "!!PK!text!!", "!!W!text!!", "!!FG!text!!", "!!SL!text!!", "!!BK!text!!"]], ["Gel Arrows", "Tickets, tags and keys", ["??R?text??", "??O?text??", "??GL?text??", "??Y?text??", "??L?text??", "??G?text??", "??TU?text??", "??T?text??", "??C?text??", "??B?text??", "??PR?text??", "??PK?text??", "??W?text??", "??FG?text??", "??SL?text??", "??BK?text??"]], ["Gel Dogears", "Tickets, tags and keys", [",,R,text,,", ",,O,text,,", ",,GL,text,,", ",,Y,text,,", ",,L,text,,", ",,G,text,,", ",,TU,text,,", ",,T,text,,", ",,C,text,,", ",,B,text,,", ",,PR,text,,", ",,PK,text,,", ",,W,text,,", ",,FG,text,,", ",,SL,text,,", ",,BK,text,,"]], ["Gel Keycaps", "Tickets, tags and keys", ["__R_text__", "__O_text__", "__GL_text__", "__Y_text__", "__L_text__", "__G_text__", "__TU_text__", "__T_text__", "__C_text__", "__B_text__", "__PR_text__", "__PK_text__", "__W_text__", "__FG_text__", "__SL_text__", "__BK_text__"]], ["Aero Chips", "Aero chips", ["++R+text++", "++O+text++", "++GL+text++", "++Y+text++", "++L+text++", "++G+text++", "++TU+text++", "++T+text++", "++C+text++", "++B+text++", "++PR+text++", "++PK+text++", "++SL+text++", "++W+text++", "++FG+text++", "++BK+text++"]], ["Aero Glass Chips", "Aero chips", ["++R=text++", "++O=text++", "++GL=text++", "++Y=text++", "++L=text++", "++G=text++", "++TU=text++", "++T=text++", "++C=text++", "++B=text++", "++PR=text++", "++PK=text++", "++SL=text++", "++W=text++", "++FG=text++", "++BK=text++"]], ["Aero Orb Chips", "Aero chips", ["++R*text++", "++O*text++", "++GL*text++", "++Y*text++", "++L*text++", "++G*text++", "++TU*text++", "++T*text++", "++C*text++", "++B*text++", "++PR*text++", "++PK*text++", "++SL*text++", "++W*text++", "++FG*text++", "++BK*text++"]], ["Aero Glow Chips", "Aero chips", ["++R^text++", "++O^text++", "++GL^text++", "++Y^text++", "++L^text++", "++G^text++", "++TU^text++", "++T^text++", "++C^text++", "++B^text++", "++PR^text++", "++PK^text++", "++SL^text++", "++W^text++", "++FG^text++", "++BK^text++"]], ["Aero Ring Chips", "Aero chips", ["++R:text++", "++O:text++", "++GL:text++", "++Y:text++", "++L:text++", "++G:text++", "++TU:text++", "++T:text++", "++C:text++", "++B:text++", "++PR:text++", "++PK:text++", "++SL:text++", "++W:text++", "++FG:text++", "++BK:text++"]], ["Aero Bubble Chips", "Aero chips", ["++R!text++", "++O!text++", "++GL!text++", "++Y!text++", "++L!text++", "++G!text++", "++TU!text++", "++T!text++", "++C!text++", "++B!text++", "++PR!text++", "++PK!text++", "++SL!text++", "++W!text++", "++FG!text++", "++BK!text++"]], ["Aero Toast Chips", "Aero chips", ["++R~text++", "++O~text++", "++GL~text++", "++Y~text++", "++L~text++", "++G~text++", "++TU~text++", "++T~text++", "++C~text++", "++B~text++", "++PR~text++", "++PK~text++", "++SL~text++", "++W~text++", "++FG~text++", "++BK~text++"]], ["Aero Notice Chips", "Aero chips", ["++R%text++", "++O%text++", "++GL%text++", "++Y%text++", "++L%text++", "++G%text++", "++TU%text++", "++T%text++", "++C%text++", "++B%text++", "++PR%text++", "++PK%text++", "++SL%text++", "++W%text++", "++FG%text++", "++BK%text++"]], ["Aero Mark Chips", "Aero marks", ["++R?text++", "++O?text++", "++GL?text++", "++Y?text++", "++L?text++", "++G?text++", "++TU?text++", "++T?text++", "++C?text++", "++B?text++", "++PR?text++", "++PK?text++", "++SL?text++", "++W?text++", "++FG?text++", "++BK?text++"]], ["Check Mark Chips", "Aero marks", ["++R$text++", "++O$text++", "++GL$text++", "++Y$text++", "++L$text++", "++G$text++", "++TU$text++", "++T$text++", "++C$text++", "++B$text++", "++PR$text++", "++PK$text++", "++W$text++", "++FG$text++", "++SL$text++", "++BK$text++"]], ["Pushpin Mark Chips", "Aero marks", ["++R'text++", "++O'text++", "++GL'text++", "++Y'text++", "++L'text++", "++G'text++", "++TU'text++", "++T'text++", "++C'text++", "++B'text++", "++PR'text++", "++PK'text++", "++W'text++", "++FG'text++", "++SL'text++", "++BK'text++"]], ["Ruler Mark Chips", "Aero marks", ["++R|text++", "++O|text++", "++GL|text++", "++Y|text++", "++L|text++", "++G|text++", "++TU|text++", "++T|text++", "++C|text++", "++B|text++", "++PR|text++", "++PK|text++", "++W|text++", "++FG|text++", "++SL|text++", "++BK|text++"]], ["Price Tag Mark Chips", "Aero marks", ["++R<text++", "++O<text++", "++GL<text++", "++Y<text++", "++L<text++", "++G<text++", "++TU<text++", "++T<text++", "++C<text++", "++B<text++", "++PR<text++", "++PK<text++", "++W<text++", "++FG<text++", "++SL<text++", "++BK<text++"]], ["Arrow Mark Chips", "Aero marks", ["++R>text++", "++O>text++", "++GL>text++", "++Y>text++", "++L>text++", "++G>text++", "++TU>text++", "++T>text++", "++C>text++", "++B>text++", "++PR>text++", "++PK>text++", "++W>text++", "++FG>text++", "++SL>text++", "++BK>text++"]], ["Bookmark Mark Chips", "Aero marks", ["++R(text++", "++O(text++", "++GL(text++", "++Y(text++", "++L(text++", "++G(text++", "++TU(text++", "++T(text++", "++C(text++", "++B(text++", "++PR(text++", "++PK(text++", "++W(text++", "++FG(text++", "++SL(text++", "++BK(text++"]], ["Dog-ear Mark Chips", "Aero marks", ["++R)text++", "++O)text++", "++GL)text++", "++Y)text++", "++L)text++", "++G)text++", "++TU)text++", "++T)text++", "++C)text++", "++B)text++", "++PR)text++", "++PK)text++", "++W)text++", "++FG)text++", "++SL)text++", "++BK)text++"]], ["Bracket Mark Chips", "Aero marks", ["++R[text++", "++O[text++", "++GL[text++", "++Y[text++", "++L[text++", "++G[text++", "++TU[text++", "++T[text++", "++C[text++", "++B[text++", "++PR[text++", "++PK[text++", "++W[text++", "++FG[text++", "++SL[text++", "++BK[text++"]], ["Crop Mark Chips", "Aero marks", ["++R]text++", "++O]text++", "++GL]text++", "++Y]text++", "++L]text++", "++G]text++", "++TU]text++", "++T]text++", "++C]text++", "++B]text++", "++PR]text++", "++PK]text++", "++W]text++", "++FG]text++", "++SL]text++", "++BK]text++"]], ["Stamp Mark Chips", "Aero marks", ["++R{text++", "++O{text++", "++GL{text++", "++Y{text++", "++L{text++", "++G{text++", "++TU{text++", "++T{text++", "++C{text++", "++B{text++", "++PR{text++", "++PK{text++", "++W{text++", "++FG{text++", "++SL{text++", "++BK{text++"]], ["Squiggle Mark Chips", "Aero marks", ["++R}text++", "++O}text++", "++GL}text++", "++Y}text++", "++L}text++", "++G}text++", "++TU}text++", "++T}text++", "++C}text++", "++B}text++", "++PR}text++", "++PK}text++", "++W}text++", "++FG}text++", "++SL}text++", "++BK}text++"]], ["Quote Mark Chips", "Aero marks", ["++R\"text++", "++O\"text++", "++GL\"text++", "++Y\"text++", "++L\"text++", "++G\"text++", "++TU\"text++", "++T\"text++", "++C\"text++", "++B\"text++", "++PR\"text++", "++PK\"text++", "++W\"text++", "++FG\"text++", "++SL\"text++", "++BK\"text++"]], ["Star Mark Chips", "Aero marks", ["++R1text++", "++O1text++", "++GL1text++", "++Y1text++", "++L1text++", "++G1text++", "++TU1text++", "++T1text++", "++C1text++", "++B1text++", "++PR1text++", "++PK1text++", "++W1text++", "++FG1text++", "++SL1text++", "++BK1text++"]], ["Circled Mark Chips", "Aero marks", ["++R2text++", "++O2text++", "++GL2text++", "++Y2text++", "++L2text++", "++G2text++", "++TU2text++", "++T2text++", "++C2text++", "++B2text++", "++PR2text++", "++PK2text++", "++W2text++", "++FG2text++", "++SL2text++", "++BK2text++"]], ["Ticket Punch Mark Chips", "Aero marks", ["++R3text++", "++O3text++", "++GL3text++", "++Y3text++", "++L3text++", "++G3text++", "++TU3text++", "++T3text++", "++C3text++", "++B3text++", "++PR3text++", "++PK3text++", "++W3text++", "++FG3text++", "++SL3text++", "++BK3text++"]], ["Marker Band Chips", "Aero marks", ["++R4text++", "++O4text++", "++GL4text++", "++Y4text++", "++L4text++", "++G4text++", "++TU4text++", "++T4text++", "++C4text++", "++B4text++", "++PR4text++", "++PK4text++", "++W4text++", "++FG4text++", "++SL4text++", "++BK4text++"]], ["Double Rule Chips", "Aero chips", ["++R5text++", "++O5text++", "++GL5text++", "++Y5text++", "++L5text++", "++G5text++", "++TU5text++", "++T5text++", "++C5text++", "++B5text++", "++PR5text++", "++PK5text++", "++W5text++", "++FG5text++", "++SL5text++", "++BK5text++"]], ["Brush Wash Chips", "Aero chips", ["++R6text++", "++O6text++", "++GL6text++", "++Y6text++", "++L6text++", "++G6text++", "++TU6text++", "++T6text++", "++C6text++", "++B6text++", "++PR6text++", "++PK6text++", "++W6text++", "++FG6text++", "++SL6text++", "++BK6text++"]], ["Neon Marker Chips", "Aero marks", ["++R7text++", "++O7text++", "++GL7text++", "++Y7text++", "++L7text++", "++G7text++", "++TU7text++", "++T7text++", "++C7text++", "++B7text++", "++PR7text++", "++PK7text++", "++W7text++", "++FG7text++", "++SL7text++", "++BK7text++"]], ["Pencil Shade Chips", "Aero chips", ["++R8text++", "++O8text++", "++GL8text++", "++Y8text++", "++L8text++", "++G8text++", "++TU8text++", "++T8text++", "++C8text++", "++B8text++", "++PR8text++", "++PK8text++", "++W8text++", "++FG8text++", "++SL8text++", "++BK8text++"]], ["Torn Strip Chips", "Aero chips", ["++R9text++", "++O9text++", "++GL9text++", "++Y9text++", "++L9text++", "++G9text++", "++TU9text++", "++T9text++", "++C9text++", "++B9text++", "++PR9text++", "++PK9text++", "++W9text++", "++FG9text++", "++SL9text++", "++BK9text++"]], ["Spotlight Chips", "Aero chips", ["++R0text++", "++O0text++", "++GL0text++", "++Y0text++", "++L0text++", "++G0text++", "++TU0text++", "++T0text++", "++C0text++", "++B0text++", "++PR0text++", "++PK0text++", "++W0text++", "++FG0text++", "++SL0text++", "++BK0text++"]], ["Selection Bar Chips", "Aero chips", ["++R==text++", "++O==text++", "++GL==text++", "++Y==text++", "++L==text++", "++G==text++", "++TU==text++", "++T==text++", "++C==text++", "++B==text++", "++PR==text++", "++PK==text++", "++W==text++", "++FG==text++", "++SL==text++", "++BK==text++"]], ["Strike Marker Chips", "Aero marks", ["++R~~text++", "++O~~text++", "++GL~~text++", "++Y~~text++", "++L~~text++", "++G~~text++", "++TU~~text++", "++T~~text++", "++C~~text++", "++B~~text++", "++PR~~text++", "++PK~~text++", "++W~~text++", "++FG~~text++", "++SL~~text++", "++BK~~text++"]], ["Halftone Dots Chips", "Aero chips", ["++R^^text++", "++O^^text++", "++GL^^text++", "++Y^^text++", "++L^^text++", "++G^^text++", "++TU^^text++", "++T^^text++", "++C^^text++", "++B^^text++", "++PR^^text++", "++PK^^text++", "++W^^text++", "++FG^^text++", "++SL^^text++", "++BK^^text++"]], ["Fade Swipe Chips", "Aero chips", ["++R!!text++", "++O!!text++", "++GL!!text++", "++Y!!text++", "++L!!text++", "++G!!text++", "++TU!!text++", "++T!!text++", "++C!!text++", "++B!!text++", "++PR!!text++", "++PK!!text++", "++W!!text++", "++FG!!text++", "++SL!!text++", "++BK!!text++"]], ["Chalk Smudge Chips", "Aero chips", ["++R%%text++", "++O%%text++", "++GL%%text++", "++Y%%text++", "++L%%text++", "++G%%text++", "++TU%%text++", "++T%%text++", "++C%%text++", "++B%%text++", "++PR%%text++", "++PK%%text++", "++W%%text++", "++FG%%text++", "++SL%%text++", "++BK%%text++"]], ["Scribble Fill Chips", "Aero chips", ["++R??text++", "++O??text++", "++GL??text++", "++Y??text++", "++L??text++", "++G??text++", "++TU??text++", "++T??text++", "++C??text++", "++B??text++", "++PR??text++", "++PK??text++", "++W??text++", "++FG??text++", "++SL??text++", "++BK??text++"]], ["Double Marker Chips", "Aero marks", ["++R##text++", "++O##text++", "++GL##text++", "++Y##text++", "++L##text++", "++G##text++", "++TU##text++", "++T##text++", "++C##text++", "++B##text++", "++PR##text++", "++PK##text++", "++W##text++", "++FG##text++", "++SL##text++", "++BK##text++"]], ["Ink Bleed Chips", "Aero chips", ["++R..text++", "++O..text++", "++GL..text++", "++Y..text++", "++L..text++", "++G..text++", "++TU..text++", "++T..text++", "++C..text++", "++B..text++", "++PR..text++", "++PK..text++", "++W..text++", "++FG..text++", "++SL..text++", "++BK..text++"]], ["Dot Pill Chips", "Aero chips", ["++R--text++", "++O--text++", "++GL--text++", "++Y--text++", "++L--text++", "++G--text++", "++TU--text++", "++T--text++", "++C--text++", "++B--text++", "++PR--text++", "++PK--text++", "++W--text++", "++FG--text++", "++SL--text++", "++BK--text++"]], ["Corner Frame Chips", "Aero chips", ["++R,,text++", "++O,,text++", "++GL,,text++", "++Y,,text++", "++L,,text++", "++G,,text++", "++TU,,text++", "++T,,text++", "++C,,text++", "++B,,text++", "++PR,,text++", "++PK,,text++", "++W,,text++", "++FG,,text++", "++SL,,text++", "++BK,,text++"]], ["Wave Glow Chips", "Aero chips", ["++R||text++", "++O||text++", "++GL||text++", "++Y||text++", "++L||text++", "++G||text++", "++TU||text++", "++T||text++", "++C||text++", "++B||text++", "++PR||text++", "++PK||text++", "++W||text++", "++FG||text++", "++SL||text++", "++BK||text++"]], ["Ribbon Banner Chips", "Aero chips", ["++R<<text++", "++O<<text++", "++GL<<text++", "++Y<<text++", "++L<<text++", "++G<<text++", "++TU<<text++", "++T<<text++", "++C<<text++", "++B<<text++", "++PR<<text++", "++PK<<text++", "++W<<text++", "++FG<<text++", "++SL<<text++", "++BK<<text++"]], ["Hand Box Chips", "Aero chips", ["++R>>text++", "++O>>text++", "++GL>>text++", "++Y>>text++", "++L>>text++", "++G>>text++", "++TU>>text++", "++T>>text++", "++C>>text++", "++B>>text++", "++PR>>text++", "++PK>>text++", "++W>>text++", "++FG>>text++", "++SL>>text++", "++BK>>text++"]], ["Dotted Pen Chips", "Aero chips", ["++R((text++", "++O((text++", "++GL((text++", "++Y((text++", "++L((text++", "++G((text++", "++TU((text++", "++T((text++", "++C((text++", "++B((text++", "++PR((text++", "++PK((text++", "++W((text++", "++FG((text++", "++SL((text++", "++BK((text++"]], ["Sunrise Wash Chips", "Aero chips", ["++R))text++", "++O))text++", "++GL))text++", "++Y))text++", "++L))text++", "++G))text++", "++TU))text++", "++T))text++", "++C))text++", "++B))text++", "++PR))text++", "++PK))text++", "++W))text++", "++FG))text++", "++SL))text++", "++BK))text++"]], ["Magnifier Chips", "Aero chips", ["++R\"\"text++", "++O\"\"text++", "++GL\"\"text++", "++Y\"\"text++", "++L\"\"text++", "++G\"\"text++", "++TU\"\"text++", "++T\"\"text++", "++C\"\"text++", "++B\"\"text++", "++PR\"\"text++", "++PK\"\"text++", "++W\"\"text++", "++FG\"\"text++", "++SL\"\"text++", "++BK\"\"text++"]], ["Crayon Chips", "Aero chips", ["++R''text++", "++O''text++", "++GL''text++", "++Y''text++", "++L''text++", "++G''text++", "++TU''text++", "++T''text++", "++C''text++", "++B''text++", "++PR''text++", "++PK''text++", "++W''text++", "++FG''text++", "++SL''text++", "++BK''text++"]], ["Felt Dashes Chips", "Aero chips", ["++R]]text++", "++O]]text++", "++GL]]text++", "++Y]]text++", "++L]]text++", "++G]]text++", "++TU]]text++", "++T]]text++", "++C]]text++", "++B]]text++", "++PR]]text++", "++PK]]text++", "++W]]text++", "++FG]]text++", "++SL]]text++", "++BK]]text++"]], ["Blueprint Grid Chips", "Aero chips", ["++R}}text++", "++O}}text++", "++GL}}text++", "++Y}}text++", "++L}}text++", "++G}}text++", "++TU}}text++", "++T}}text++", "++C}}text++", "++B}}text++", "++PR}}text++", "++PK}}text++", "++W}}text++", "++FG}}text++", "++SL}}text++", "++BK}}text++"]], ["Paint Roller Chips", "Aero chips", ["++R::text++", "++O::text++", "++GL::text++", "++Y::text++", "++L::text++", "++G::text++", "++TU::text++", "++T::text++", "++C::text++", "++B::text++", "++PR::text++", "++PK::text++", "++W::text++", "++FG::text++", "++SL::text++", "++BK::text++"]], ["Pixel Blocks Chips", "Aero chips", ["++R//text++", "++O//text++", "++GL//text++", "++Y//text++", "++L//text++", "++G//text++", "++TU//text++", "++T//text++", "++C//text++", "++B//text++", "++PR//text++", "++PK//text++", "++W//text++", "++FG//text++", "++SL//text++", "++BK//text++"]], ["Sticky Tint Chips", "Aero chips", ["++R;;text++", "++O;;text++", "++GL;;text++", "++Y;;text++", "++L;;text++", "++G;;text++", "++TU;;text++", "++T;;text++", "++C;;text++", "++B;;text++", "++PR;;text++", "++PK;;text++", "++W;;text++", "++FG;;text++", "++SL;;text++", "++BK;;text++"]], ["Spray Glow Chips", "Aero chips", ["++R**text++", "++O**text++", "++GL**text++", "++Y**text++", "++L**text++", "++G**text++", "++TU**text++", "++T**text++", "++C**text++", "++B**text++", "++PR**text++", "++PK**text++", "++W**text++", "++FG**text++", "++SL**text++", "++BK**text++"]], ["Ink Blot Chips", "Aero chips", ["++R__text++", "++O__text++", "++GL__text++", "++Y__text++", "++L__text++", "++G__text++", "++TU__text++", "++T__text++", "++C__text++", "++B__text++", "++PR__text++", "++PK__text++", "++W__text++", "++FG__text++", "++SL__text++", "++BK__text++"]], ["Foil Bar Chips", "Aero chips", ["++R&&text++", "++O&&text++", "++GL&&text++", "++Y&&text++", "++L&&text++", "++G&&text++", "++TU&&text++", "++T&&text++", "++C&&text++", "++B&&text++", "++PR&&text++", "++PK&&text++", "++W&&text++", "++FG&&text++", "++SL&&text++", "++BK&&text++"]], ["Neon Tube Underline Chips", "Aero chips", ["++R@@text++", "++O@@text++", "++GL@@text++", "++Y@@text++", "++L@@text++", "++G@@text++", "++TU@@text++", "++T@@text++", "++C@@text++", "++B@@text++", "++PR@@text++", "++PK@@text++", "++W@@text++", "++FG@@text++", "++SL@@text++", "++BK@@text++"]], ["Watercolor Chips", "Aero chips", ["++R=]text++", "++O=]text++", "++GL=]text++", "++Y=]text++", "++L=]text++", "++G=]text++", "++TU=]text++", "++T=]text++", "++C=]text++", "++B=]text++", "++PR=]text++", "++PK=]text++", "++W=]text++", "++FG=]text++", "++SL=]text++", "++BK=]text++"]], ["Pointer Marker Chips", "Aero marks", ["++R~]text++", "++O~]text++", "++GL~]text++", "++Y~]text++", "++L~]text++", "++G~]text++", "++TU~]text++", "++T~]text++", "++C~]text++", "++B~]text++", "++PR~]text++", "++PK~]text++", "++W~]text++", "++FG~]text++", "++SL~]text++", "++BK~]text++"]], ["Fluorescent Tape Chips", "Aero chips", ["++R^]text++", "++O^]text++", "++GL^]text++", "++Y^]text++", "++L^]text++", "++G^]text++", "++TU^]text++", "++T^]text++", "++C^]text++", "++B^]text++", "++PR^]text++", "++PK^]text++", "++W^]text++", "++FG^]text++", "++SL^]text++", "++BK^]text++"]], ["Lasso Loop Chips", "Aero chips", ["++R!]text++", "++O!]text++", "++GL!]text++", "++Y!]text++", "++L!]text++", "++G!]text++", "++TU!]text++", "++T!]text++", "++C!]text++", "++B!]text++", "++PR!]text++", "++PK!]text++", "++W!]text++", "++FG!]text++", "++SL!]text++", "++BK!]text++"]], ["Glitter Chips", "Aero chips", ["++R%]text++", "++O%]text++", "++GL%]text++", "++Y%]text++", "++L%]text++", "++G%]text++", "++TU%]text++", "++T%]text++", "++C%]text++", "++B%]text++", "++PR%]text++", "++PK%]text++", "++W%]text++", "++FG%]text++", "++SL%]text++", "++BK%]text++"]], ["Stained Glass Chips", "Aero chips", ["++R?]text++", "++O?]text++", "++GL?]text++", "++Y?]text++", "++L?]text++", "++G?]text++", "++TU?]text++", "++T?]text++", "++C?]text++", "++B?]text++", "++PR?]text++", "++PK?]text++", "++W?]text++", "++FG?]text++", "++SL?]text++", "++BK?]text++"]], ["Frosted Label Chips", "Aero chips", ["++R*]text++", "++O*]text++", "++GL*]text++", "++Y*]text++", "++L*]text++", "++G*]text++", "++TU*]text++", "++T*]text++", "++C*]text++", "++B*]text++", "++PR*]text++", "++PK*]text++", "++W*]text++", "++FG*]text++", "++SL*]text++", "++BK*]text++"]], ["Ruled Line Chips", "Aero chips", ["++R#]text++", "++O#]text++", "++GL#]text++", "++Y#]text++", "++L#]text++", "++G#]text++", "++TU#]text++", "++T#]text++", "++C#]text++", "++B#]text++", "++PR#]text++", "++PK#]text++", "++W#]text++", "++FG#]text++", "++SL#]text++", "++BK#]text++"]], ["Ink Splatter Chips", "Aero chips", ["++R-]text++", "++O-]text++", "++GL-]text++", "++Y-]text++", "++L-]text++", "++G-]text++", "++TU-]text++", "++T-]text++", "++C-]text++", "++B-]text++", "++PR-]text++", "++PK-]text++", "++W-]text++", "++FG-]text++", "++SL-]text++", "++BK-]text++"]], ["Rubber Stamp Chips", "Aero marks", ["++R/]text++", "++O/]text++", "++GL/]text++", "++Y/]text++", "++L/]text++", "++G/]text++", "++TU/]text++", "++T/]text++", "++C/]text++", "++B/]text++", "++PR/]text++", "++PK/]text++", "++W/]text++", "++FG/]text++", "++SL/]text++", "++BK/]text++"]], ["Gradient Marker Chips", "Aero marks", ["++R:]text++", "++O:]text++", "++GL:]text++", "++Y:]text++", "++L:]text++", "++G:]text++", "++TU:]text++", "++T:]text++", "++C:]text++", "++B:]text++", "++PR:]text++", "++PK:]text++", "++W:]text++", "++FG:]text++", "++SL:]text++", "++BK:]text++"]], ["Paper Cut-out Chips", "Aero chips", ["++R.]text++", "++O.]text++", "++GL.]text++", "++Y.]text++", "++L.]text++", "++G.]text++", "++TU.]text++", "++T.]text++", "++C.]text++", "++B.]text++", "++PR.]text++", "++PK.]text++", "++W.]text++", "++FG.]text++", "++SL.]text++", "++BK.]text++"]], ["Letterpress Chips", "Aero chips", ["++R,]text++", "++O,]text++", "++GL,]text++", "++Y,]text++", "++L,]text++", "++G,]text++", "++TU,]text++", "++T,]text++", "++C,]text++", "++B,]text++", "++PR,]text++", "++PK,]text++", "++W,]text++", "++FG,]text++", "++SL,]text++", "++BK,]text++"]], ["Scanner Beam Chips", "Aero chips", ["++R;]text++", "++O;]text++", "++GL;]text++", "++Y;]text++", "++L;]text++", "++G;]text++", "++TU;]text++", "++T;]text++", "++C;]text++", "++B;]text++", "++PR;]text++", "++PK;]text++", "++W;]text++", "++FG;]text++", "++SL;]text++", "++BK;]text++"]], ["Bubble Highlight Chips", "Aero chips", ["++R<]text++", "++O<]text++", "++GL<]text++", "++Y<]text++", "++L<]text++", "++G<]text++", "++TU<]text++", "++T<]text++", "++C<]text++", "++B<]text++", "++PR<]text++", "++PK<]text++", "++W<]text++", "++FG<]text++", "++SL<]text++", "++BK<]text++"]], ["Two-Tone Split Chips", "Aero chips", ["++R>]text++", "++O>]text++", "++GL>]text++", "++Y>]text++", "++L>]text++", "++G>]text++", "++TU>]text++", "++T>]text++", "++C>]text++", "++B>]text++", "++PR>]text++", "++PK>]text++", "++W>]text++", "++FG>]text++", "++SL>]text++", "++BK>]text++"]], ["Span Arrow Chips", "Aero chips", ["++R|]text++", "++O|]text++", "++GL|]text++", "++Y|]text++", "++L|]text++", "++G|]text++", "++TU|]text++", "++T|]text++", "++C|]text++", "++B|]text++", "++PR|]text++", "++PK|]text++", "++W|]text++", "++FG|]text++", "++SL|]text++", "++BK|]text++"]], ["Cloud Chips", "Aero chips", ["++R_]text++", "++O_]text++", "++GL_]text++", "++Y_]text++", "++L_]text++", "++G_]text++", "++TU_]text++", "++T_]text++", "++C_]text++", "++B_]text++", "++PR_]text++", "++PK_]text++", "++W_]text++", "++FG_]text++", "++SL_]text++", "++BK_]text++"]], ["Caution Stripes Chips", "Aero chips", ["++R+]text++", "++O+]text++", "++GL+]text++", "++Y+]text++", "++L+]text++", "++G+]text++", "++TU+]text++", "++T+]text++", "++C+]text++", "++B+]text++", "++PR+]text++", "++PK+]text++", "++W+]text++", "++FG+]text++", "++SL+]text++", "++BK+]text++"]], ["Droplets Chips", "Aero chips", ["++R$]text++", "++O$]text++", "++GL$]text++", "++Y$]text++", "++L$]text++", "++G$]text++", "++TU$]text++", "++T$]text++", "++C$]text++", "++B$]text++", "++PR$]text++", "++PK$]text++", "++W$]text++", "++FG$]text++", "++SL$]text++", "++BK$]text++"]], ["Offset Shadow Bar Chips", "Aero chips", ["++R)]text++", "++O)]text++", "++GL)]text++", "++Y)]text++", "++L)]text++", "++G)]text++", "++TU)]text++", "++T)]text++", "++C)]text++", "++B)]text++", "++PR)]text++", "++PK)]text++", "++W)]text++", "++FG)]text++", "++SL)]text++", "++BK)]text++"]], ["Chevron Wipe Chips", "Aero chips", ["++R}]text++", "++O}]text++", "++GL}]text++", "++Y}]text++", "++L}]text++", "++G}]text++", "++TU}]text++", "++T}]text++", "++C}]text++", "++B}]text++", "++PR}]text++", "++PK}]text++", "++W}]text++", "++FG}]text++", "++SL}]text++", "++BK}]text++"]], ["Stitched Patch Chips", "Aero chips", ["++R@]text++", "++O@]text++", "++GL@]text++", "++Y@]text++", "++L@]text++", "++G@]text++", "++TU@]text++", "++T@]text++", "++C@]text++", "++B@]text++", "++PR@]text++", "++PK@]text++", "++W@]text++", "++FG@]text++", "++SL@]text++", "++BK@]text++"]], ["Aurora Mesh Chips", "Aero chips", ["++R(]text++", "++O(]text++", "++GL(]text++", "++Y(]text++", "++L(]text++", "++G(]text++", "++TU(]text++", "++T(]text++", "++C(]text++", "++B(]text++", "++PR(]text++", "++PK(]text++", "++W(]text++", "++FG(]text++", "++SL(]text++", "++BK(]text++"]], ["Shine Wash Chips", "Aero chips", ["++R&]text++", "++O&]text++", "++GL&]text++", "++Y&]text++", "++L&]text++", "++G&]text++", "++TU&]text++", "++T&]text++", "++C&]text++", "++B&]text++", "++PR&]text++", "++PK&]text++", "++W&]text++", "++FG&]text++", "++SL&]text++", "++BK&]text++"]], ["Lower Wash Chips", "Aero chips", ["++R\"]text++", "++O\"]text++", "++GL\"]text++", "++Y\"]text++", "++L\"]text++", "++G\"]text++", "++TU\"]text++", "++T\"]text++", "++C\"]text++", "++B\"]text++", "++PR\"]text++", "++PK\"]text++", "++W\"]text++", "++FG\"]text++", "++SL\"]text++", "++BK\"]text++"]], ["Rim Light Chips", "Aero chips", ["++R']text++", "++O']text++", "++GL']text++", "++Y']text++", "++L']text++", "++G']text++", "++TU']text++", "++T']text++", "++C']text++", "++B']text++", "++PR']text++", "++PK']text++", "++W']text++", "++FG']text++", "++SL']text++", "++BK']text++"]], ["Glass Tab Chips", "Aero chips", ["++R{]text++", "++O{]text++", "++GL{]text++", "++Y{]text++", "++L{]text++", "++G{]text++", "++TU{]text++", "++T{]text++", "++C{]text++", "++B{]text++", "++PR{]text++", "++PK{]text++", "++W{]text++", "++FG{]text++", "++SL{]text++", "++BK{]text++"]], ["Split Capsule Chips", "Aero chips", ["++R1]text++", "++O1]text++", "++GL1]text++", "++Y1]text++", "++L1]text++", "++G1]text++", "++TU1]text++", "++T1]text++", "++C1]text++", "++B1]text++", "++PR1]text++", "++PK1]text++", "++W1]text++", "++FG1]text++", "++SL1]text++", "++BK1]text++"]], ["Specular Bead Chips", "Aero chips", ["++R2]text++", "++O2]text++", "++GL2]text++", "++Y2]text++", "++L2]text++", "++G2]text++", "++TU2]text++", "++T2]text++", "++C2]text++", "++B2]text++", "++PR2]text++", "++PK2]text++", "++W2]text++", "++FG2]text++", "++SL2]text++", "++BK2]text++"]], ["Light Sweep Chips", "Aero chips", ["++R3]text++", "++O3]text++", "++GL3]text++", "++Y3]text++", "++L3]text++", "++G3]text++", "++TU3]text++", "++T3]text++", "++C3]text++", "++B3]text++", "++PR3]text++", "++PK3]text++", "++W3]text++", "++FG3]text++", "++SL3]text++", "++BK3]text++"]], ["Mirror Floor Chips", "Aero chips", ["++R4]text++", "++O4]text++", "++GL4]text++", "++Y4]text++", "++L4]text++", "++G4]text++", "++TU4]text++", "++T4]text++", "++C4]text++", "++B4]text++", "++PR4]text++", "++PK4]text++", "++W4]text++", "++FG4]text++", "++SL4]text++", "++BK4]text++"]], ["Pearl Chips", "Aero chips", ["++R5]text++", "++O5]text++", "++GL5]text++", "++Y5]text++", "++L5]text++", "++G5]text++", "++TU5]text++", "++T5]text++", "++C5]text++", "++B5]text++", "++PR5]text++", "++PK5]text++", "++W5]text++", "++FG5]text++", "++SL5]text++", "++BK5]text++"]], ["Aqua Pinstripe Chips", "Aero chips", ["++R6]text++", "++O6]text++", "++GL6]text++", "++Y6]text++", "++L6]text++", "++G6]text++", "++TU6]text++", "++T6]text++", "++C6]text++", "++B6]text++", "++PR6]text++", "++PK6]text++", "++W6]text++", "++FG6]text++", "++SL6]text++", "++BK6]text++"]], ["Round Cap Chips", "Aero chips", ["++R7]text++", "++O7]text++", "++GL7]text++", "++Y7]text++", "++L7]text++", "++G7]text++", "++TU7]text++", "++T7]text++", "++C7]text++", "++B7]text++", "++PR7]text++", "++PK7]text++", "++W7]text++", "++FG7]text++", "++SL7]text++", "++BK7]text++"]], ["Water Level Chips", "Aero chips", ["++R8]text++", "++O8]text++", "++GL8]text++", "++Y8]text++", "++L8]text++", "++G8]text++", "++TU8]text++", "++T8]text++", "++C8]text++", "++B8]text++", "++PR8]text++", "++PK8]text++", "++W8]text++", "++FG8]text++", "++SL8]text++", "++BK8]text++"]], ["Frost Glow Chips", "Aero chips", ["++R9]text++", "++O9]text++", "++GL9]text++", "++Y9]text++", "++L9]text++", "++G9]text++", "++TU9]text++", "++T9]text++", "++C9]text++", "++B9]text++", "++PR9]text++", "++PK9]text++", "++W9]text++", "++FG9]text++", "++SL9]text++", "++BK9]text++"]], ["Spotlight Chips", "Aero chips", ["++R0]text++", "++O0]text++", "++GL0]text++", "++Y0]text++", "++L0]text++", "++G0]text++", "++TU0]text++", "++T0]text++", "++C0]text++", "++B0]text++", "++PR0]text++", "++PK0]text++", "++W0]text++", "++FG0]text++", "++SL0]text++", "++BK0]text++"]], ["Ribbed Gloss Chips", "Aero chips", ["++R[]text++", "++O[]text++", "++GL[]text++", "++Y[]text++", "++L[]text++", "++G[]text++", "++TU[]text++", "++T[]text++", "++C[]text++", "++B[]text++", "++PR[]text++", "++PK[]text++", "++W[]text++", "++FG[]text++", "++SL[]text++", "++BK[]text++"]], ["Split Gel Bar Chips", "Aero chips", ["++R=)text++", "++O=)text++", "++GL=)text++", "++Y=)text++", "++L=)text++", "++G=)text++", "++TU=)text++", "++T=)text++", "++C=)text++", "++B=)text++", "++PR=)text++", "++PK=)text++", "++W=)text++", "++FG=)text++", "++SL=)text++", "++BK=)text++"]], ["Dome Shine Chips", "Aero chips", ["++R~)text++", "++O~)text++", "++GL~)text++", "++Y~)text++", "++L~)text++", "++G~)text++", "++TU~)text++", "++T~)text++", "++C~)text++", "++B~)text++", "++PR~)text++", "++PK~)text++", "++W~)text++", "++FG~)text++", "++SL~)text++", "++BK~)text++"]], ["Inner Ring Chips", "Aero chips", ["++R^)text++", "++O^)text++", "++GL^)text++", "++Y^)text++", "++L^)text++", "++G^)text++", "++TU^)text++", "++T^)text++", "++C^)text++", "++B^)text++", "++PR^)text++", "++PK^)text++", "++W^)text++", "++FG^)text++", "++SL^)text++", "++BK^)text++"]], ["Corner Glints Chips", "Aero chips", ["++R!)text++", "++O!)text++", "++GL!)text++", "++Y!)text++", "++L!)text++", "++G!)text++", "++TU!)text++", "++T!)text++", "++C!)text++", "++B!)text++", "++PR!)text++", "++PK!)text++", "++W!)text++", "++FG!)text++", "++SL!)text++", "++BK!)text++"]], ["Bevel Button Chips", "Aero chips", ["++R%)text++", "++O%)text++", "++GL%)text++", "++Y%)text++", "++L%)text++", "++G%)text++", "++TU%)text++", "++T%)text++", "++C%)text++", "++B%)text++", "++PR%)text++", "++PK%)text++", "++W%)text++", "++FG%)text++", "++SL%)text++", "++BK%)text++"]], ["Glossy Underline Chips", "Aero chips", ["++R?)text++", "++O?)text++", "++GL?)text++", "++Y?)text++", "++L?)text++", "++G?)text++", "++TU?)text++", "++T?)text++", "++C?)text++", "++B?)text++", "++PR?)text++", "++PK?)text++", "++W?)text++", "++FG?)text++", "++SL?)text++", "++BK?)text++"]], ["Halo Chips", "Aero chips", ["++R*)text++", "++O*)text++", "++GL*)text++", "++Y*)text++", "++L*)text++", "++G*)text++", "++TU*)text++", "++T*)text++", "++C*)text++", "++B*)text++", "++PR*)text++", "++PK*)text++", "++W*)text++", "++FG*)text++", "++SL*)text++", "++BK*)text++"]], ["Speech Pill Chips", "Aero chips", ["++R#)text++", "++O#)text++", "++GL#)text++", "++Y#)text++", "++L#)text++", "++G#)text++", "++TU#)text++", "++T#)text++", "++C#)text++", "++B#)text++", "++PR#)text++", "++PK#)text++", "++W#)text++", "++FG#)text++", "++SL#)text++", "++BK#)text++"]], ["Swallowtail Flag Chips", "Aero chips", ["++R-)text++", "++O-)text++", "++GL-)text++", "++Y-)text++", "++L-)text++", "++G-)text++", "++TU-)text++", "++T-)text++", "++C-)text++", "++B-)text++", "++PR-)text++", "++PK-)text++", "++W-)text++", "++FG-)text++", "++SL-)text++", "++BK-)text++"]], ["Gloss Card Chips", "Aero chips", ["++R/)text++", "++O/)text++", "++GL/)text++", "++Y/)text++", "++L/)text++", "++G/)text++", "++TU/)text++", "++T/)text++", "++C/)text++", "++B/)text++", "++PR/)text++", "++PK/)text++", "++W/)text++", "++FG/)text++", "++SL/)text++", "++BK/)text++"]], ["Dotted Gloss Chips", "Aero chips", ["++R:)text++", "++O:)text++", "++GL:)text++", "++Y:)text++", "++L:)text++", "++G:)text++", "++TU:)text++", "++T:)text++", "++C:)text++", "++B:)text++", "++PR:)text++", "++PK:)text++", "++W:)text++", "++FG:)text++", "++SL:)text++", "++BK:)text++"]], ["Fading Gloss Chips", "Aero chips", ["++R.)text++", "++O.)text++", "++GL.)text++", "++Y.)text++", "++L.)text++", "++G.)text++", "++TU.)text++", "++T.)text++", "++C.)text++", "++B.)text++", "++PR.)text++", "++PK.)text++", "++W.)text++", "++FG.)text++", "++SL.)text++", "++BK.)text++"]], ["Sparkle Pill Chips", "Aero chips", ["++R,)text++", "++O,)text++", "++GL,)text++", "++Y,)text++", "++L,)text++", "++G,)text++", "++TU,)text++", "++T,)text++", "++C,)text++", "++B,)text++", "++PR,)text++", "++PK,)text++", "++W,)text++", "++FG,)text++", "++SL,)text++", "++BK,)text++"]], ["Lens Chips", "Aero chips", ["++R;)text++", "++O;)text++", "++GL;)text++", "++Y;)text++", "++L;)text++", "++G;)text++", "++TU;)text++", "++T;)text++", "++C;)text++", "++B;)text++", "++PR;)text++", "++PK;)text++", "++W;)text++", "++FG;)text++", "++SL;)text++", "++BK;)text++"]], ["Cut Gem Chips", "Aero chips", ["++R&)text++", "++O&)text++", "++GL&)text++", "++Y&)text++", "++L&)text++", "++G&)text++", "++TU&)text++", "++T&)text++", "++C&)text++", "++B&)text++", "++PR&)text++", "++PK&)text++", "++W&)text++", "++FG&)text++", "++SL&)text++", "++BK&)text++"]], ["Double Stroke Chips", "Aero chips", ["++R=}text++", "++O=}text++", "++GL=}text++", "++Y=}text++", "++L=}text++", "++G=}text++", "++TU=}text++", "++T=}text++", "++C=}text++", "++B=}text++", "++PR=}text++", "++PK=}text++", "++W=}text++", "++FG=}text++", "++SL=}text++", "++BK=}text++"]], ["Chisel Tip Chips", "Aero chips", ["++R~}text++", "++O~}text++", "++GL~}text++", "++Y~}text++", "++L~}text++", "++G~}text++", "++TU~}text++", "++T~}text++", "++C~}text++", "++B~}text++", "++PR~}text++", "++PK~}text++", "++W~}text++", "++FG~}text++", "++SL~}text++", "++BK~}text++"]], ["Brush Ends Chips", "Aero chips", ["++R^}text++", "++O^}text++", "++GL^}text++", "++Y^}text++", "++L^}text++", "++G^}text++", "++TU^}text++", "++T^}text++", "++C^}text++", "++B^}text++", "++PR^}text++", "++PK^}text++", "++W^}text++", "++FG^}text++", "++SL^}text++", "++BK^}text++"]], ["Torn Ends Chips", "Aero chips", ["++R!}text++", "++O!}text++", "++GL!}text++", "++Y!}text++", "++L!}text++", "++G!}text++", "++TU!}text++", "++T!}text++", "++C!}text++", "++B!}text++", "++PR!}text++", "++PK!}text++", "++W!}text++", "++FG!}text++", "++SL!}text++", "++BK!}text++"]], ["Pencil Underline Chips", "Aero chips", ["++R%}text++", "++O%}text++", "++GL%}text++", "++Y%}text++", "++L%}text++", "++G%}text++", "++TU%}text++", "++T%}text++", "++C%}text++", "++B%}text++", "++PR%}text++", "++PK%}text++", "++W%}text++", "++FG%}text++", "++SL%}text++", "++BK%}text++"]], ["Dashed Marker Chips", "Aero marks", ["++R?}text++", "++O?}text++", "++GL?}text++", "++Y?}text++", "++L?}text++", "++G?}text++", "++TU?}text++", "++T?}text++", "++C?}text++", "++B?}text++", "++PR?}text++", "++PK?}text++", "++W?}text++", "++FG?}text++", "++SL?}text++", "++BK?}text++"]], ["Neon Marker Chips", "Aero marks", ["++R*}text++", "++O*}text++", "++GL*}text++", "++Y*}text++", "++L*}text++", "++G*}text++", "++TU*}text++", "++T*}text++", "++C*}text++", "++B*}text++", "++PR*}text++", "++PK*}text++", "++W*}text++", "++FG*}text++", "++SL*}text++", "++BK*}text++"]], ["Soft Wash Chips", "Aero chips", ["++R#}text++", "++O#}text++", "++GL#}text++", "++Y#}text++", "++L#}text++", "++G#}text++", "++TU#}text++", "++T#}text++", "++C#}text++", "++B#}text++", "++PR#}text++", "++PK#}text++", "++W#}text++", "++FG#}text++", "++SL#}text++", "++BK#}text++"]], ["Crossed Out Chips", "Aero chips", ["++R-}text++", "++O-}text++", "++GL-}text++", "++Y-}text++", "++L-}text++", "++G-}text++", "++TU-}text++", "++T-}text++", "++C-}text++", "++B-}text++", "++PR-}text++", "++PK-}text++", "++W-}text++", "++FG-}text++", "++SL-}text++", "++BK-}text++"]], ["Dog Ear Chips", "Aero chips", ["++R/}text++", "++O/}text++", "++GL/}text++", "++Y/}text++", "++L/}text++", "++G/}text++", "++TU/}text++", "++T/}text++", "++C/}text++", "++B/}text++", "++PR/}text++", "++PK/}text++", "++W/}text++", "++FG/}text++", "++SL/}text++", "++BK/}text++"]], ["Pinned Chips", "Aero chips", ["++R.}text++", "++O.}text++", "++GL.}text++", "++Y.}text++", "++L.}text++", "++G.}text++", "++TU.}text++", "++T.}text++", "++C.}text++", "++B.}text++", "++PR.}text++", "++PK.}text++", "++W.}text++", "++FG.}text++", "++SL.}text++", "++BK.}text++"]], ["Stamp Mark Chips", "Aero marks", ["++R,}text++", "++O,}text++", "++GL,}text++", "++Y,}text++", "++L,}text++", "++G,}text++", "++TU,}text++", "++T,}text++", "++C,}text++", "++B,}text++", "++PR,}text++", "++PK,}text++", "++W,}text++", "++FG,}text++", "++SL,}text++", "++BK,}text++"]], ["Triple Underline Chips", "Aero chips", ["++R;}text++", "++O;}text++", "++GL;}text++", "++Y;}text++", "++L;}text++", "++G;}text++", "++TU;}text++", "++T;}text++", "++C;}text++", "++B;}text++", "++PR;}text++", "++PK;}text++", "++W;}text++", "++FG;}text++", "++SL;}text++", "++BK;}text++"]], ["Bracket Edges Chips", "Aero chips", ["++R&}text++", "++O&}text++", "++GL&}text++", "++Y&}text++", "++L&}text++", "++G&}text++", "++TU&}text++", "++T&}text++", "++C&}text++", "++B&}text++", "++PR&}text++", "++PK&}text++", "++W&}text++", "++FG&}text++", "++SL&}text++", "++BK&}text++"]], ["Ink Blot Chips", "Aero chips", ["++R+}text++", "++O+}text++", "++GL+}text++", "++Y+}text++", "++L+}text++", "++G+}text++", "++TU+}text++", "++T+}text++", "++C+}text++", "++B+}text++", "++PR+}text++", "++PK+}text++", "++W+}text++", "++FG+}text++", "++SL+}text++", "++BK+}text++"]], ["Sweep Out Chips", "Aero chips", ["++R$}text++", "++O$}text++", "++GL$}text++", "++Y$}text++", "++L$}text++", "++G$}text++", "++TU$}text++", "++T$}text++", "++C$}text++", "++B$}text++", "++PR$}text++", "++PK$}text++", "++W$}text++", "++FG$}text++", "++SL$}text++", "++BK$}text++"]], ["Sweep In Chips", "Aero chips", ["++R@}text++", "++O@}text++", "++GL@}text++", "++Y@}text++", "++L@}text++", "++G@}text++", "++TU@}text++", "++T@}text++", "++C@}text++", "++B@}text++", "++PR@}text++", "++PK@}text++", "++W@}text++", "++FG@}text++", "++SL@}text++", "++BK@}text++"]], ["Candy Stripe Chips", "Aero chips", ["++R_}text++", "++O_}text++", "++GL_}text++", "++Y_}text++", "++L_}text++", "++G_}text++", "++TU_}text++", "++T_}text++", "++C_}text++", "++B_}text++", "++PR_}text++", "++PK_}text++", "++W_}text++", "++FG_}text++", "++SL_}text++", "++BK_}text++"]], ["Ruled Paper Chips", "Aero chips", ["++R1}text++", "++O1}text++", "++GL1}text++", "++Y1}text++", "++L1}text++", "++G1}text++", "++TU1}text++", "++T1}text++", "++C1}text++", "++B1}text++", "++PR1}text++", "++PK1}text++", "++W1}text++", "++FG1}text++", "++SL1}text++", "++BK1}text++"]], ["Graph Paper Chips", "Aero chips", ["++R2}text++", "++O2}text++", "++GL2}text++", "++Y2}text++", "++L2}text++", "++G2}text++", "++TU2}text++", "++T2}text++", "++C2}text++", "++B2}text++", "++PR2}text++", "++PK2}text++", "++W2}text++", "++FG2}text++", "++SL2}text++", "++BK2}text++"]], ["Dot Marker Chips", "Aero marks", ["++R3}text++", "++O3}text++", "++GL3}text++", "++Y3}text++", "++L3}text++", "++G3}text++", "++TU3}text++", "++T3}text++", "++C3}text++", "++B3}text++", "++PR3}text++", "++PK3}text++", "++W3}text++", "++FG3}text++", "++SL3}text++", "++BK3}text++"]], ["Zigzag Under Chips", "Aero chips", ["++R4}text++", "++O4}text++", "++GL4}text++", "++Y4}text++", "++L4}text++", "++G4}text++", "++TU4}text++", "++T4}text++", "++C4}text++", "++B4}text++", "++PR4}text++", "++PK4}text++", "++W4}text++", "++FG4}text++", "++SL4}text++", "++BK4}text++"]], ["Wavy Under Chips", "Aero chips", ["++R5}text++", "++O5}text++", "++GL5}text++", "++Y5}text++", "++L5}text++", "++G5}text++", "++TU5}text++", "++T5}text++", "++C5}text++", "++B5}text++", "++PR5}text++", "++PK5}text++", "++W5}text++", "++FG5}text++", "++SL5}text++", "++BK5}text++"]], ["Wavy Over Chips", "Aero chips", ["++R6}text++", "++O6}text++", "++GL6}text++", "++Y6}text++", "++L6}text++", "++G6}text++", "++TU6}text++", "++T6}text++", "++C6}text++", "++B6}text++", "++PR6}text++", "++PK6}text++", "++W6}text++", "++FG6}text++", "++SL6}text++", "++BK6}text++"]], ["Measure Ticks Chips", "Aero chips", ["++R7}text++", "++O7}text++", "++GL7}text++", "++Y7}text++", "++L7}text++", "++G7}text++", "++TU7}text++", "++T7}text++", "++C7}text++", "++B7}text++", "++PR7}text++", "++PK7}text++", "++W7}text++", "++FG7}text++", "++SL7}text++", "++BK7}text++"]], ["Arrow Right Chips", "Aero chips", ["++R=:text++", "++O=:text++", "++GL=:text++", "++Y=:text++", "++L=:text++", "++G=:text++", "++TU=:text++", "++T=:text++", "++C=:text++", "++B=:text++", "++PR=:text++", "++PK=:text++", "++W=:text++", "++FG=:text++", "++SL=:text++", "++BK=:text++"]], ["Arrow Left Chips", "Aero chips", ["++R~:text++", "++O~:text++", "++GL~:text++", "++Y~:text++", "++L~:text++", "++G~:text++", "++TU~:text++", "++T~:text++", "++C~:text++", "++B~:text++", "++PR~:text++", "++PK~:text++", "++W~:text++", "++FG~:text++", "++SL~:text++", "++BK~:text++"]], ["Hexagon Ends Chips", "Aero chips", ["++R^:text++", "++O^:text++", "++GL^:text++", "++Y^:text++", "++L^:text++", "++G^:text++", "++TU^:text++", "++T^:text++", "++C^:text++", "++B^:text++", "++PR^:text++", "++PK^:text++", "++W^:text++", "++FG^:text++", "++SL^:text++", "++BK^:text++"]], ["Round Tab Chips", "Aero chips", ["++R!:text++", "++O!:text++", "++GL!:text++", "++Y!:text++", "++L!:text++", "++G!:text++", "++TU!:text++", "++T!:text++", "++C!:text++", "++B!:text++", "++PR!:text++", "++PK!:text++", "++W!:text++", "++FG!:text++", "++SL!:text++", "++BK!:text++"]], ["Folder Tab Chips", "Aero chips", ["++R%:text++", "++O%:text++", "++GL%:text++", "++Y%:text++", "++L%:text++", "++G%:text++", "++TU%:text++", "++T%:text++", "++C%:text++", "++B%:text++", "++PR%:text++", "++PK%:text++", "++W%:text++", "++FG%:text++", "++SL%:text++", "++BK%:text++"]], ["Ribbon Notch Chips", "Aero chips", ["++R?:text++", "++O?:text++", "++GL?:text++", "++Y?:text++", "++L?:text++", "++G?:text++", "++TU?:text++", "++T?:text++", "++C?:text++", "++B?:text++", "++PR?:text++", "++PK?:text++", "++W?:text++", "++FG?:text++", "++SL?:text++", "++BK?:text++"]], ["Ticket Ends Chips", "Aero chips", ["++R*:text++", "++O*:text++", "++GL*:text++", "++Y*:text++", "++L*:text++", "++G*:text++", "++TU*:text++", "++T*:text++", "++C*:text++", "++B*:text++", "++PR*:text++", "++PK*:text++", "++W*:text++", "++FG*:text++", "++SL*:text++", "++BK*:text++"]], ["Pill Outline Chips", "Aero chips", ["++R#:text++", "++O#:text++", "++GL#:text++", "++Y#:text++", "++L#:text++", "++G#:text++", "++TU#:text++", "++T#:text++", "++C#:text++", "++B#:text++", "++PR#:text++", "++PK#:text++", "++W#:text++", "++FG#:text++", "++SL#:text++", "++BK#:text++"]], ["Offset Shadow Chips", "Aero chips", ["++R-:text++", "++O-:text++", "++GL-:text++", "++Y-:text++", "++L-:text++", "++G-:text++", "++TU-:text++", "++T-:text++", "++C-:text++", "++B-:text++", "++PR-:text++", "++PK-:text++", "++W-:text++", "++FG-:text++", "++SL-:text++", "++BK-:text++"]], ["Misprint Chips", "Aero chips", ["++R/:text++", "++O/:text++", "++GL/:text++", "++Y/:text++", "++L/:text++", "++G/:text++", "++TU/:text++", "++T/:text++", "++C/:text++", "++B/:text++", "++PR/:text++", "++PK/:text++", "++W/:text++", "++FG/:text++", "++SL/:text++", "++BK/:text++"]], ["Inset Frame Chips", "Aero chips", ["++R.:text++", "++O.:text++", "++GL.:text++", "++Y.:text++", "++L.:text++", "++G.:text++", "++TU.:text++", "++T.:text++", "++C.:text++", "++B.:text++", "++PR.:text++", "++PK.:text++", "++W.:text++", "++FG.:text++", "++SL.:text++", "++BK.:text++"]], ["Glow Underline Chips", "Aero chips", ["++R,:text++", "++O,:text++", "++GL,:text++", "++Y,:text++", "++L,:text++", "++G,:text++", "++TU,:text++", "++T,:text++", "++C,:text++", "++B,:text++", "++PR,:text++", "++PK,:text++", "++W,:text++", "++FG,:text++", "++SL,:text++", "++BK,:text++"]], ["Heavy Base Chips", "Aero chips", ["++R;:text++", "++O;:text++", "++GL;:text++", "++Y;:text++", "++L;:text++", "++G;:text++", "++TU;:text++", "++T;:text++", "++C;:text++", "++B;:text++", "++PR;:text++", "++PK;:text++", "++W;:text++", "++FG;:text++", "++SL;:text++", "++BK;:text++"]], ["Top Half Chips", "Aero chips", ["++R&:text++", "++O&:text++", "++GL&:text++", "++Y&:text++", "++L&:text++", "++G&:text++", "++TU&:text++", "++T&:text++", "++C&:text++", "++B&:text++", "++PR&:text++", "++PK&:text++", "++W&:text++", "++FG&:text++", "++SL&:text++", "++BK&:text++"]], ["Spot Corner Chips", "Aero chips", ["++R+:text++", "++O+:text++", "++GL+:text++", "++Y+:text++", "++L+:text++", "++G+:text++", "++TU+:text++", "++T+:text++", "++C+:text++", "++B+:text++", "++PR+:text++", "++PK+:text++", "++W+:text++", "++FG+:text++", "++SL+:text++", "++BK+:text++"]], ["Glass Marker Chips", "Aero marks", ["++R$:text++", "++O$:text++", "++GL$:text++", "++Y$:text++", "++L$:text++", "++G$:text++", "++TU$:text++", "++T$:text++", "++C$:text++", "++B$:text++", "++PR$:text++", "++PK$:text++", "++W$:text++", "++FG$:text++", "++SL$:text++", "++BK$:text++"]], ["Pen Dot Chips", "Aero chips", ["++R@:text++", "++O@:text++", "++GL@:text++", "++Y@:text++", "++L@:text++", "++G@:text++", "++TU@:text++", "++T@:text++", "++C@:text++", "++B@:text++", "++PR@:text++", "++PK@:text++", "++W@:text++", "++FG@:text++", "++SL@:text++", "++BK@:text++"]], ["Quote Bar Chips", "Aero chips", ["++R_:text++", "++O_:text++", "++GL_:text++", "++Y_:text++", "++L_:text++", "++G_:text++", "++TU_:text++", "++T_:text++", "++C_:text++", "++B_:text++", "++PR_:text++", "++PK_:text++", "++W_:text++", "++FG_:text++", "++SL_:text++", "++BK_:text++"]], ["Star Glint Chips", "Aero chips", ["++R1:text++", "++O1:text++", "++GL1:text++", "++Y1:text++", "++L1:text++", "++G1:text++", "++TU1:text++", "++T1:text++", "++C1:text++", "++B1:text++", "++PR1:text++", "++PK1:text++", "++W1:text++", "++FG1:text++", "++SL1:text++", "++BK1:text++"]], ["Rough Hand Chips", "Aero chips", ["++R2:text++", "++O2:text++", "++GL2:text++", "++Y2:text++", "++L2:text++", "++G2:text++", "++TU2:text++", "++T2:text++", "++C2:text++", "++B2:text++", "++PR2:text++", "++PK2:text++", "++W2:text++", "++FG2:text++", "++SL2:text++", "++BK2:text++"]], ["Hatch Band Chips", "Aero chips", ["++R3:text++", "++O3:text++", "++GL3:text++", "++Y3:text++", "++L3:text++", "++G3:text++", "++TU3:text++", "++T3:text++", "++C3:text++", "++B3:text++", "++PR3:text++", "++PK3:text++", "++W3:text++", "++FG3:text++", "++SL3:text++", "++BK3:text++"]], ["Faded Ends Chips", "Aero chips", ["++R4:text++", "++O4:text++", "++GL4:text++", "++Y4:text++", "++L4:text++", "++G4:text++", "++TU4:text++", "++T4:text++", "++C4:text++", "++B4:text++", "++PR4:text++", "++PK4:text++", "++W4:text++", "++FG4:text++", "++SL4:text++", "++BK4:text++"]], ["Capsule Bar Chips", "Aero chips", ["++R5:text++", "++O5:text++", "++GL5:text++", "++Y5:text++", "++L5:text++", "++G5:text++", "++TU5:text++", "++T5:text++", "++C5:text++", "++B5:text++", "++PR5:text++", "++PK5:text++", "++W5:text++", "++FG5:text++", "++SL5:text++", "++BK5:text++"]], ["Ribbon Bar Chips", "Aero chips", ["++R6:text++", "++O6:text++", "++GL6:text++", "++Y6:text++", "++L6:text++", "++G6:text++", "++TU6:text++", "++T6:text++", "++C6:text++", "++B6:text++", "++PR6:text++", "++PK6:text++", "++W6:text++", "++FG6:text++", "++SL6:text++", "++BK6:text++"]], ["Sticker Mark Chips", "Aero marks", ["++R7:text++", "++O7:text++", "++GL7:text++", "++Y7:text++", "++L7:text++", "++G7:text++", "++TU7:text++", "++T7:text++", "++C7:text++", "++B7:text++", "++PR7:text++", "++PK7:text++", "++W7:text++", "++FG7:text++", "++SL7:text++", "++BK7:text++"]], ["Zipper Chips", "Aero chips", ["++R:(text++", "++O:(text++", "++GL:(text++", "++Y:(text++", "++L:(text++", "++G:(text++", "++TU:(text++", "++T:(text++", "++C:(text++", "++B:(text++", "++PR:(text++", "++PK:(text++", "++W:(text++", "++FG:(text++", "++SL:(text++", "++BK:(text++"]], ["Battery Cell Chips", "Aero chips", ["++R.(text++", "++O.(text++", "++GL.(text++", "++Y.(text++", "++L.(text++", "++G.(text++", "++TU.(text++", "++T.(text++", "++C.(text++", "++B.(text++", "++PR.(text++", "++PK.(text++", "++W.(text++", "++FG.(text++", "++SL.(text++", "++BK.(text++"]], ["Wave Crest Chips", "Aero chips", ["++R=(text++", "++O=(text++", "++GL=(text++", "++Y=(text++", "++L=(text++", "++G=(text++", "++TU=(text++", "++T=(text++", "++C=(text++", "++B=(text++", "++PR=(text++", "++PK=(text++", "++W=(text++", "++FG=(text++", "++SL=(text++", "++BK=(text++"]], ["Clownfish Chips", "Aero chips", ["++R~(text++", "++O~(text++", "++GL~(text++", "++Y~(text++", "++L~(text++", "++G~(text++", "++TU~(text++", "++T~(text++", "++C~(text++", "++B~(text++", "++PR~(text++", "++PK~(text++", "++W~(text++", "++FG~(text++", "++SL~(text++", "++BK~(text++"]], ["Grass Road Chips", "Aero chips", ["++R^(text++", "++O^(text++", "++GL^(text++", "++Y^(text++", "++L^(text++", "++G^(text++", "++TU^(text++", "++T^(text++", "++C^(text++", "++B^(text++", "++PR^(text++", "++PK^(text++", "++W^(text++", "++FG^(text++", "++SL^(text++", "++BK^(text++"]], ["Title Bar Chips", "Aero chips", ["++R!(text++", "++O!(text++", "++GL!(text++", "++Y!(text++", "++L!(text++", "++G!(text++", "++TU!(text++", "++T!(text++", "++C!(text++", "++B!(text++", "++PR!(text++", "++PK!(text++", "++W!(text++", "++FG!(text++", "++SL!(text++", "++BK!(text++"]], ["Droplets Chips", "Aero chips", ["++R%(text++", "++O%(text++", "++GL%(text++", "++Y%(text++", "++L%(text++", "++G%(text++", "++TU%(text++", "++T%(text++", "++C%(text++", "++B%(text++", "++PR%(text++", "++PK%(text++", "++W%(text++", "++FG%(text++", "++SL%(text++", "++BK%(text++"]], ["Seashell Chips", "Aero chips", ["++R?(text++", "++O?(text++", "++GL?(text++", "++Y?(text++", "++L?(text++", "++G?(text++", "++TU?(text++", "++T?(text++", "++C?(text++", "++B?(text++", "++PR?(text++", "++PK?(text++", "++W?(text++", "++FG?(text++", "++SL?(text++", "++BK?(text++"]], ["Coral Reef Chips", "Aero chips", ["++R*(text++", "++O*(text++", "++GL*(text++", "++Y*(text++", "++L*(text++", "++G*(text++", "++TU*(text++", "++T*(text++", "++C*(text++", "++B*(text++", "++PR*(text++", "++PK*(text++", "++W*(text++", "++FG*(text++", "++SL*(text++", "++BK*(text++"]], ["Lily Pad Chips", "Aero chips", ["++R#(text++", "++O#(text++", "++GL#(text++", "++Y#(text++", "++L#(text++", "++G#(text++", "++TU#(text++", "++T#(text++", "++C#(text++", "++B#(text++", "++PR#(text++", "++PK#(text++", "++W#(text++", "++FG#(text++", "++SL#(text++", "++BK#(text++"]], ["Sun Glint Chips", "Aero chips", ["++R-(text++", "++O-(text++", "++GL-(text++", "++Y-(text++", "++L-(text++", "++G-(text++", "++TU-(text++", "++T-(text++", "++C-(text++", "++B-(text++", "++PR-(text++", "++PK-(text++", "++W-(text++", "++FG-(text++", "++SL-(text++", "++BK-(text++"]], ["Pebble Shore Chips", "Aero chips", ["++R/(text++", "++O/(text++", "++GL/(text++", "++Y/(text++", "++L/(text++", "++G/(text++", "++TU/(text++", "++T/(text++", "++C/(text++", "++B/(text++", "++PR/(text++", "++PK/(text++", "++W/(text++", "++FG/(text++", "++SL/(text++", "++BK/(text++"]], ["Sparkle Water Chips", "Aero chips", ["++R5(text++", "++O5(text++", "++GL5(text++", "++Y5(text++", "++L5(text++", "++G5(text++", "++TU5(text++", "++T5(text++", "++C5(text++", "++B5(text++", "++PR5(text++", "++PK5(text++", "++W5(text++", "++FG5(text++", "++SL5(text++", "++BK5(text++"]], ["City Skyline Chips", "Aero chips", ["++R6(text++", "++O6(text++", "++GL6(text++", "++Y6(text++", "++L6(text++", "++G6(text++", "++TU6(text++", "++T6(text++", "++C6(text++", "++B6(text++", "++PR6(text++", "++PK6(text++", "++W6(text++", "++FG6(text++", "++SL6(text++", "++BK6(text++"]], ["Ripple Pool Chips", "Aero chips", ["++R7(text++", "++O7(text++", "++GL7(text++", "++Y7(text++", "++L7(text++", "++G7(text++", "++TU7(text++", "++T7(text++", "++C7(text++", "++B7(text++", "++PR7(text++", "++PK7(text++", "++W7(text++", "++FG7(text++", "++SL7(text++", "++BK7(text++"]], ["Glass Arch Chips", "Aero chips", ["++R8(text++", "++O8(text++", "++GL8(text++", "++Y8(text++", "++L8(text++", "++G8(text++", "++TU8(text++", "++T8(text++", "++C8(text++", "++B8(text++", "++PR8(text++", "++PK8(text++", "++W8(text++", "++FG8(text++", "++SL8(text++", "++BK8(text++"]], ["Seaweed Chips", "Aero chips", ["++R9(text++", "++O9(text++", "++GL9(text++", "++Y9(text++", "++L9(text++", "++G9(text++", "++TU9(text++", "++T9(text++", "++C9(text++", "++B9(text++", "++PR9(text++", "++PK9(text++", "++W9(text++", "++FG9(text++", "++SL9(text++", "++BK9(text++"]], ["Goldfish Chips", "Aero chips", ["++R0(text++", "++O0(text++", "++GL0(text++", "++Y0(text++", "++L0(text++", "++G0(text++", "++TU0(text++", "++T0(text++", "++C0(text++", "++B0(text++", "++PR0(text++", "++PK0(text++", "++W0(text++", "++FG0(text++", "++SL0(text++", "++BK0(text++"]], ["Menu Arrow Chips", "Aero chips", ["++R+(text++", "++O+(text++", "++GL+(text++", "++Y+(text++", "++L+(text++", "++G+(text++", "++TU+(text++", "++T+(text++", "++C+(text++", "++B+(text++", "++PR+(text++", "++PK+(text++", "++W+(text++", "++FG+(text++", "++SL+(text++", "++BK+(text++"]], ["Film Road Chips", "Aero chips", ["++R$(text++", "++O$(text++", "++GL$(text++", "++Y$(text++", "++L$(text++", "++G$(text++", "++TU$(text++", "++T$(text++", "++C$(text++", "++B$(text++", "++PR$(text++", "++PK$(text++", "++W$(text++", "++FG$(text++", "++SL$(text++", "++BK$(text++"]], ["Cloud Sky Chips", "Aero chips", ["++R@(text++", "++O@(text++", "++GL@(text++", "++Y@(text++", "++L@(text++", "++G@(text++", "++TU@(text++", "++T@(text++", "++C@(text++", "++B@(text++", "++PR@(text++", "++PK@(text++", "++W@(text++", "++FG@(text++", "++SL@(text++", "++BK@(text++"]], ["Sunbeam Chips", "Aero chips", ["++R_(text++", "++O_(text++", "++GL_(text++", "++Y_(text++", "++L_(text++", "++G_(text++", "++TU_(text++", "++T_(text++", "++C_(text++", "++B_(text++", "++PR_(text++", "++PK_(text++", "++W_(text++", "++FG_(text++", "++SL_(text++", "++BK_(text++"]], ["Terrarium Chips", "Aero chips", ["++R1(text++", "++O1(text++", "++GL1(text++", "++Y1(text++", "++L1(text++", "++G1(text++", "++TU1(text++", "++T1(text++", "++C1(text++", "++B1(text++", "++PR1(text++", "++PK1(text++", "++W1(text++", "++FG1(text++", "++SL1(text++", "++BK1(text++"]], ["Bubble Water Chips", "Aero chips", ["++R2(text++", "++O2(text++", "++GL2(text++", "++Y2(text++", "++L2(text++", "++G2(text++", "++TU2(text++", "++T2(text++", "++C2(text++", "++B2(text++", "++PR2(text++", "++PK2(text++", "++W2(text++", "++FG2(text++", "++SL2(text++", "++BK2(text++"]], ["Gel Pad Chips", "Aero chips", ["++R3(text++", "++O3(text++", "++GL3(text++", "++Y3(text++", "++L3(text++", "++G3(text++", "++TU3(text++", "++T3(text++", "++C3(text++", "++B3(text++", "++PR3(text++", "++PK3(text++", "++W3(text++", "++FG3(text++", "++SL3(text++", "++BK3(text++"]], ["Folder Tab Chips", "Aero chips", ["++R4(text++", "++O4(text++", "++GL4(text++", "++Y4(text++", "++L4(text++", "++G4(text++", "++TU4(text++", "++T4(text++", "++C4(text++", "++B4(text++", "++PR4(text++", "++PK4(text++", "++W4(text++", "++FG4(text++", "++SL4(text++", "++BK4(text++"]], ["Cloud Wash Chips", "Aero chips", ["++R+)text++", "++O+)text++", "++GL+)text++", "++Y+)text++", "++L+)text++", "++G+)text++", "++TU+)text++", "++T+)text++", "++C+)text++", "++B+)text++", "++PR+)text++", "++PK+)text++", "++W+)text++", "++FG+)text++", "++SL+)text++", "++BK+)text++"]], ["Scroll Ends Chips", "Aero chips", ["++R$)text++", "++O$)text++", "++GL$)text++", "++Y$)text++", "++L$)text++", "++G$)text++", "++TU$)text++", "++T$)text++", "++C$)text++", "++B$)text++", "++PR$)text++", "++PK$)text++", "++W$)text++", "++FG$)text++", "++SL$)text++", "++BK$)text++"]], ["Cut Corners Chips", "Aero chips", ["++R@)text++", "++O@)text++", "++GL@)text++", "++Y@)text++", "++L@)text++", "++G@)text++", "++TU@)text++", "++T@)text++", "++C@)text++", "++B@)text++", "++PR@)text++", "++PK@)text++", "++W@)text++", "++FG@)text++", "++SL@)text++", "++BK@)text++"]], ["Brick Wall Chips", "Aero chips", ["++R_)text++", "++O_)text++", "++GL_)text++", "++Y_)text++", "++L_)text++", "++G_)text++", "++TU_)text++", "++T_)text++", "++C_)text++", "++B_)text++", "++PR_)text++", "++PK_)text++", "++W_)text++", "++FG_)text++", "++SL_)text++", "++BK_)text++"]], ["Slant Slab Chips", "Aero chips", ["++R1)text++", "++O1)text++", "++GL1)text++", "++Y1)text++", "++L1)text++", "++G1)text++", "++TU1)text++", "++T1)text++", "++C1)text++", "++B1)text++", "++PR1)text++", "++PK1)text++", "++W1)text++", "++FG1)text++", "++SL1)text++", "++BK1)text++"]], ["Band Under Chips", "Aero chips", ["++R2)text++", "++O2)text++", "++GL2)text++", "++Y2)text++", "++L2)text++", "++G2)text++", "++TU2)text++", "++T2)text++", "++C2)text++", "++B2)text++", "++PR2)text++", "++PK2)text++", "++W2)text++", "++FG2)text++", "++SL2)text++", "++BK2)text++"]], ["Glint Sweep Chips", "Aero chips", ["++R3)text++", "++O3)text++", "++GL3)text++", "++Y3)text++", "++L3)text++", "++G3)text++", "++TU3)text++", "++T3)text++", "++C3)text++", "++B3)text++", "++PR3)text++", "++PK3)text++", "++W3)text++", "++FG3)text++", "++SL3)text++", "++BK3)text++"]], ["Foam Ends Chips", "Aero chips", ["++R4)text++", "++O4)text++", "++GL4)text++", "++Y4)text++", "++L4)text++", "++G4)text++", "++TU4)text++", "++T4)text++", "++C4)text++", "++B4)text++", "++PR4)text++", "++PK4)text++", "++W4)text++", "++FG4)text++", "++SL4)text++", "++BK4)text++"]], ["Notebook Page Chips", "Aero chips", ["++R5)text++", "++O5)text++", "++GL5)text++", "++Y5)text++", "++L5)text++", "++G5)text++", "++TU5)text++", "++T5)text++", "++C5)text++", "++B5)text++", "++PR5)text++", "++PK5)text++", "++W5)text++", "++FG5)text++", "++SL5)text++", "++BK5)text++"]], ["Punch Card Chips", "Aero chips", ["++R6)text++", "++O6)text++", "++GL6)text++", "++Y6)text++", "++L6)text++", "++G6)text++", "++TU6)text++", "++T6)text++", "++C6)text++", "++B6)text++", "++PR6)text++", "++PK6)text++", "++W6)text++", "++FG6)text++", "++SL6)text++", "++BK6)text++"]], ["Checker Base Chips", "Aero chips", ["++R7)text++", "++O7)text++", "++GL7)text++", "++Y7)text++", "++L7)text++", "++G7)text++", "++TU7)text++", "++T7)text++", "++C7)text++", "++B7)text++", "++PR7)text++", "++PK7)text++", "++W7)text++", "++FG7)text++", "++SL7)text++", "++BK7)text++"]], ["Scan Lines Chips", "Aero chips", ["++R8)text++", "++O8)text++", "++GL8)text++", "++Y8)text++", "++L8)text++", "++G8)text++", "++TU8)text++", "++T8)text++", "++C8)text++", "++B8)text++", "++PR8)text++", "++PK8)text++", "++W8)text++", "++FG8)text++", "++SL8)text++", "++BK8)text++"]], ["Paint Roller Chips", "Aero chips", ["++R9)text++", "++O9)text++", "++GL9)text++", "++Y9)text++", "++L9)text++", "++G9)text++", "++TU9)text++", "++T9)text++", "++C9)text++", "++B9)text++", "++PR9)text++", "++PK9)text++", "++W9)text++", "++FG9)text++", "++SL9)text++", "++BK9)text++"]], ["Tide Line Chips", "Aero chips", ["++R0)text++", "++O0)text++", "++GL0)text++", "++Y0)text++", "++L0)text++", "++G0)text++", "++TU0)text++", "++T0)text++", "++C0)text++", "++B0)text++", "++PR0)text++", "++PK0)text++", "++W0)text++", "++FG0)text++", "++SL0)text++", "++BK0)text++"]], ["Page Curl Chips", "Aero chips", ["++R8}text++", "++O8}text++", "++GL8}text++", "++Y8}text++", "++L8}text++", "++G8}text++", "++TU8}text++", "++T8}text++", "++C8}text++", "++B8}text++", "++PR8}text++", "++PK8}text++", "++W8}text++", "++FG8}text++", "++SL8}text++", "++BK8}text++"]], ["Seal Stamp Chips", "Aero marks", ["++R9}text++", "++O9}text++", "++GL9}text++", "++Y9}text++", "++L9}text++", "++G9}text++", "++TU9}text++", "++T9}text++", "++C9}text++", "++B9}text++", "++PR9}text++", "++PK9}text++", "++W9}text++", "++FG9}text++", "++SL9}text++", "++BK9}text++"]], ["Halo Glow Chips", "Aero chips", ["++R0}text++", "++O0}text++", "++GL0}text++", "++Y0}text++", "++L0}text++", "++G0}text++", "++TU0}text++", "++T0}text++", "++C0}text++", "++B0}text++", "++PR0}text++", "++PK0}text++", "++W0}text++", "++FG0}text++", "++SL0}text++", "++BK0}text++"]], ["Pebble Chips", "Aero chips", ["++R8:text++", "++O8:text++", "++GL8:text++", "++Y8:text++", "++L8:text++", "++G8:text++", "++TU8:text++", "++T8:text++", "++C8:text++", "++B8:text++", "++PR8:text++", "++PK8:text++", "++W8:text++", "++FG8:text++", "++SL8:text++", "++BK8:text++"]], ["Laser Line Chips", "Aero chips", ["++R9:text++", "++O9:text++", "++GL9:text++", "++Y9:text++", "++L9:text++", "++G9:text++", "++TU9:text++", "++T9:text++", "++C9:text++", "++B9:text++", "++PR9:text++", "++PK9:text++", "++W9:text++", "++FG9:text++", "++SL9:text++", "++BK9:text++"]], ["Dusk Fade Chips", "Aero chips", ["++R0:text++", "++O0:text++", "++GL0:text++", "++Y0:text++", "++L0:text++", "++G0:text++", "++TU0:text++", "++T0:text++", "++C0:text++", "++B0:text++", "++PR0:text++", "++PK0:text++", "++W0:text++", "++FG0:text++", "++SL0:text++", "++BK0:text++"]], ["Gloss Chips", "More chips", ["%%R%text%%", "%%O%text%%", "%%GL%text%%", "%%Y%text%%", "%%L%text%%", "%%G%text%%", "%%TU%text%%", "%%T%text%%", "%%C%text%%", "%%B%text%%", "%%PR%text%%", "%%PK%text%%", "%%SL%text%%", "%%W%text%%", "%%FG%text%%", "%%BK%text%%"]], ["Gloss Tube Chips", "More chips", ["%%R+text%%", "%%O+text%%", "%%GL+text%%", "%%Y+text%%", "%%L+text%%", "%%G+text%%", "%%TU+text%%", "%%T+text%%", "%%C+text%%", "%%B+text%%", "%%PR+text%%", "%%PK+text%%", "%%SL+text%%", "%%W+text%%", "%%FG+text%%", "%%BK+text%%"]], ["Gloss Dew Chips", "More chips", ["%%R=text%%", "%%O=text%%", "%%GL=text%%", "%%Y=text%%", "%%L=text%%", "%%G=text%%", "%%TU=text%%", "%%T=text%%", "%%C=text%%", "%%B=text%%", "%%PR=text%%", "%%PK=text%%", "%%SL=text%%", "%%W=text%%", "%%FG=text%%", "%%BK=text%%"]], ["Aero Pane Chips", "Aero chips", ["++R#text++", "++O#text++", "++GL#text++", "++Y#text++", "++L#text++", "++G#text++", "++TU#text++", "++T#text++", "++C#text++", "++B#text++", "++PR#text++", "++PK#text++", "++SL#text++", "++W#text++", "++FG#text++", "++BK#text++"]], ["Aero Window Chips", "Aero chips", ["++R&text++", "++O&text++", "++GL&text++", "++Y&text++", "++L&text++", "++G&text++", "++TU&text++", "++T&text++", "++C&text++", "++B&text++", "++PR&text++", "++PK&text++", "++SL&text++", "++W&text++", "++FG&text++", "++BK&text++"]], ["Aero Tab Chips", "Aero chips", ["++R.text++", "++O.text++", "++GL.text++", "++Y.text++", "++L.text++", "++G.text++", "++TU.text++", "++T.text++", "++C.text++", "++B.text++", "++PR.text++", "++PK.text++", "++SL.text++", "++W.text++", "++FG.text++", "++BK.text++"]], ["Aero Meter Chips", "Aero chips", ["++R,text++", "++O,text++", "++GL,text++", "++Y,text++", "++L,text++", "++G,text++", "++TU,text++", "++T,text++", "++C,text++", "++B,text++", "++PR,text++", "++PK,text++", "++SL,text++", "++W,text++", "++FG,text++", "++BK,text++"]], ["Aero Bevel Chips", "Aero chips", ["++R_text++", "++O_text++", "++GL_text++", "++Y_text++", "++L_text++", "++G_text++", "++TU_text++", "++T_text++", "++C_text++", "++B_text++", "++PR_text++", "++PK_text++", "++SL_text++", "++W_text++", "++FG_text++", "++BK_text++"]], ["Aero Swipe Chips", "Aero chips", ["++R/text++", "++O/text++", "++GL/text++", "++Y/text++", "++L/text++", "++G/text++", "++TU/text++", "++T/text++", "++C/text++", "++B/text++", "++PR/text++", "++PK/text++", "++SL/text++", "++W/text++", "++FG/text++", "++BK/text++"]], ["Aero Tape Chips", "Aero chips", ["++R-text++", "++O-text++", "++GL-text++", "++Y-text++", "++L-text++", "++G-text++", "++TU-text++", "++T-text++", "++C-text++", "++B-text++", "++PR-text++", "++PK-text++", "++SL-text++", "++W-text++", "++FG-text++", "++BK-text++"]], ["Aero Tail Chips", "Aero chips", ["++R@text++", "++O@text++", "++GL@text++", "++Y@text++", "++L@text++", "++G@text++", "++TU@text++", "++T@text++", "++C@text++", "++B@text++", "++PR@text++", "++PK@text++", "++SL@text++", "++W@text++", "++FG@text++", "++BK@text++"]], ["Aero Stack Chips", "Aero chips", ["++R;text++", "++O;text++", "++GL;text++", "++Y;text++", "++L;text++", "++G;text++", "++TU;text++", "++T;text++", "++C;text++", "++B;text++", "++PR;text++", "++PK;text++", "++SL;text++", "++W;text++", "++FG;text++", "++BK;text++"]], ["Rim Chips", "More chips", ["!!#R#text#", "!!#O#text#", "!!#GL#text#", "!!#Y#text#", "!!#L#text#", "!!#G#text#", "!!#TU#text#", "!!#T#text#", "!!#C#text#", "!!#B#text#", "!!#PR#text#", "!!#PK#text#", "!!#SL#text#", "!!#W#text#", "!!#FG#text#", "!!#BK#text#"]], ["Rim Liquid Chips", "More chips", ["!!^R#text#", "!!^O#text#", "!!^GL#text#", "!!^Y#text#", "!!^L#text#", "!!^G#text#", "!!^TU#text#", "!!^T#text#", "!!^C#text#", "!!^B#text#", "!!^PR#text#", "!!^PK#text#", "!!^SL#text#", "!!^W#text#", "!!^FG#text#", "!!^BK#text#"]], ["Rim Stripe Chips", "More chips", ["!!~R#text#", "!!~O#text#", "!!~GL#text#", "!!~Y#text#", "!!~L#text#", "!!~G#text#", "!!~TU#text#", "!!~T#text#", "!!~C#text#", "!!~B#text#", "!!~PR#text#", "!!~PK#text#", "!!~SL#text#", "!!~W#text#", "!!~FG#text#", "!!~BK#text#"]], ["Accent Rim Chips", "More chips", ["!!=R#text#", "!!=O#text#", "!!=GL#text#", "!!=Y#text#", "!!=L#text#", "!!=G#text#", "!!=TU#text#", "!!=T#text#", "!!=C#text#", "!!=B#text#", "!!=PR#text#", "!!=PK#text#", "!!=SL#text#", "!!=W#text#", "!!=FG#text#", "!!=BK#text#"]], ["Rim Neon Chips", "More chips", ["!!+R#text#", "!!+O#text#", "!!+GL#text#", "!!+Y#text#", "!!+L#text#", "!!+G#text#", "!!+TU#text#", "!!+T#text#", "!!+C#text#", "!!+B#text#", "!!+PR#text#", "!!+PK#text#", "!!+SL#text#", "!!+W#text#", "!!+FG#text#", "!!+BK#text#"]], ["Rim Frost Chips", "More chips", ["!!%R#text#", "!!%O#text#", "!!%GL#text#", "!!%Y#text#", "!!%L#text#", "!!%G#text#", "!!%TU#text#", "!!%T#text#", "!!%C#text#", "!!%B#text#", "!!%PR#text#", "!!%PK#text#", "!!%SL#text#", "!!%W#text#", "!!%FG#text#", "!!%BK#text#"]], ["Rim Double Chips", "More chips", ["!!:R#text#", "!!:O#text#", "!!:GL#text#", "!!:Y#text#", "!!:L#text#", "!!:G#text#", "!!:TU#text#", "!!:T#text#", "!!:C#text#", "!!:B#text#", "!!:PR#text#", "!!:PK#text#", "!!:SL#text#", "!!:W#text#", "!!:FG#text#", "!!:BK#text#"]], ["Rim Dots Chips", "More chips", ["!!;R#text#", "!!;O#text#", "!!;GL#text#", "!!;Y#text#", "!!;L#text#", "!!;G#text#", "!!;TU#text#", "!!;T#text#", "!!;C#text#", "!!;B#text#", "!!;PR#text#", "!!;PK#text#", "!!;SL#text#", "!!;W#text#", "!!;FG#text#", "!!;BK#text#"]], ["Rim Pearl Chips", "More chips", ["!!-R#text#", "!!-O#text#", "!!-GL#text#", "!!-Y#text#", "!!-L#text#", "!!-G#text#", "!!-TU#text#", "!!-T#text#", "!!-C#text#", "!!-B#text#", "!!-PR#text#", "!!-PK#text#", "!!-SL#text#", "!!-W#text#", "!!-FG#text#", "!!-BK#text#"]], ["Rim Steel Chips", "More chips", ["!!?R#text#", "!!?O#text#", "!!?GL#text#", "!!?Y#text#", "!!?L#text#", "!!?G#text#", "!!?TU#text#", "!!?T#text#", "!!?C#text#", "!!?B#text#", "!!?PR#text#", "!!?PK#text#", "!!?SL#text#", "!!?W#text#", "!!?FG#text#", "!!?BK#text#"]], ["Rim Aurora Chips", "More chips", ["!!/R#text#", "!!/O#text#", "!!/GL#text#", "!!/Y#text#", "!!/L#text#", "!!/G#text#", "!!/TU#text#", "!!/T#text#", "!!/C#text#", "!!/B#text#", "!!/PR#text#", "!!/PK#text#", "!!/SL#text#", "!!/W#text#", "!!/FG#text#", "!!/BK#text#"]], ["Rim Jelly Chips", "Jelly", ["!!*R#text#", "!!*O#text#", "!!*GL#text#", "!!*Y#text#", "!!*L#text#", "!!*G#text#", "!!*TU#text#", "!!*T#text#", "!!*C#text#", "!!*B#text#", "!!*PR#text#", "!!*PK#text#", "!!*SL#text#", "!!*W#text#", "!!*FG#text#", "!!*BK#text#"]], ["Rim Hail Chips", "More chips", ["!!@R#text#", "!!@O#text#", "!!@GL#text#", "!!@Y#text#", "!!@L#text#", "!!@G#text#", "!!@TU#text#", "!!@T#text#", "!!@C#text#", "!!@B#text#", "!!@PR#text#", "!!@PK#text#", "!!@SL#text#", "!!@W#text#", "!!@FG#text#", "!!@BK#text#"]], ["Rim Marker Wash Chips", "Aero marks", ["!!&R#text#", "!!&O#text#", "!!&GL#text#", "!!&Y#text#", "!!&L#text#", "!!&G#text#", "!!&TU#text#", "!!&T#text#", "!!&C#text#", "!!&B#text#", "!!&PR#text#", "!!&PK#text#", "!!&W#text#", "!!&FG#text#", "!!&SL#text#", "!!&BK#text#"]], ["Rim Neon Tube Chips", "More chips", ["!!<R#text#", "!!<O#text#", "!!<GL#text#", "!!<Y#text#", "!!<L#text#", "!!<G#text#", "!!<TU#text#", "!!<T#text#", "!!<C#text#", "!!<B#text#", "!!<PR#text#", "!!<PK#text#", "!!<W#text#", "!!<FG#text#", "!!<SL#text#", "!!<BK#text#"]], ["Rim Pencil Shade Chips", "More chips", ["!!>R#text#", "!!>O#text#", "!!>GL#text#", "!!>Y#text#", "!!>L#text#", "!!>G#text#", "!!>TU#text#", "!!>T#text#", "!!>C#text#", "!!>B#text#", "!!>PR#text#", "!!>PK#text#", "!!>W#text#", "!!>FG#text#", "!!>SL#text#", "!!>BK#text#"]], ["Rim Brush Stroke Chips", "More chips", ["!!(R#text#", "!!(O#text#", "!!(GL#text#", "!!(Y#text#", "!!(L#text#", "!!(G#text#", "!!(TU#text#", "!!(T#text#", "!!(C#text#", "!!(B#text#", "!!(PR#text#", "!!(PK#text#", "!!(W#text#", "!!(FG#text#", "!!(SL#text#", "!!(BK#text#"]], ["Rim Torn Tape Chips", "More chips", ["!!)R#text#", "!!)O#text#", "!!)GL#text#", "!!)Y#text#", "!!)L#text#", "!!)G#text#", "!!)TU#text#", "!!)T#text#", "!!)C#text#", "!!)B#text#", "!!)PR#text#", "!!)PK#text#", "!!)W#text#", "!!)FG#text#", "!!)SL#text#", "!!)BK#text#"]], ["Rim Double Bars Chips", "More chips", ["!![R#text#", "!![O#text#", "!![GL#text#", "!![Y#text#", "!![L#text#", "!![G#text#", "!![TU#text#", "!![T#text#", "!![C#text#", "!![B#text#", "!![PR#text#", "!![PK#text#", "!![W#text#", "!![FG#text#", "!![SL#text#", "!![BK#text#"]], ["Rim Dotted Pen Chips", "More chips", ["!!]R#text#", "!!]O#text#", "!!]GL#text#", "!!]Y#text#", "!!]L#text#", "!!]G#text#", "!!]TU#text#", "!!]T#text#", "!!]C#text#", "!!]B#text#", "!!]PR#text#", "!!]PK#text#", "!!]W#text#", "!!]FG#text#", "!!]SL#text#", "!!]BK#text#"]], ["Rim Selection Chips", "More chips", ["!!{R#text#", "!!{O#text#", "!!{GL#text#", "!!{Y#text#", "!!{L#text#", "!!{G#text#", "!!{TU#text#", "!!{T#text#", "!!{C#text#", "!!{B#text#", "!!{PR#text#", "!!{PK#text#", "!!{W#text#", "!!{FG#text#", "!!{SL#text#", "!!{BK#text#"]], ["Rim Spotlight Chips", "More chips", ["!!}R#text#", "!!}O#text#", "!!}GL#text#", "!!}Y#text#", "!!}L#text#", "!!}G#text#", "!!}TU#text#", "!!}T#text#", "!!}C#text#", "!!}B#text#", "!!}PR#text#", "!!}PK#text#", "!!}W#text#", "!!}FG#text#", "!!}SL#text#", "!!}BK#text#"]], ["Rim Chalk Chips", "More chips", ["!!|R#text#", "!!|O#text#", "!!|GL#text#", "!!|Y#text#", "!!|L#text#", "!!|G#text#", "!!|TU#text#", "!!|T#text#", "!!|C#text#", "!!|B#text#", "!!|PR#text#", "!!|PK#text#", "!!|W#text#", "!!|FG#text#", "!!|SL#text#", "!!|BK#text#"]], ["Rim Crayon Chips", "More chips", ["!!_R#text#", "!!_O#text#", "!!_GL#text#", "!!_Y#text#", "!!_L#text#", "!!_G#text#", "!!_TU#text#", "!!_T#text#", "!!_C#text#", "!!_B#text#", "!!_PR#text#", "!!_PK#text#", "!!_W#text#", "!!_FG#text#", "!!_SL#text#", "!!_BK#text#"]], ["Rim Glitter Marker Chips", "Aero marks", ["!!,R#text#", "!!,O#text#", "!!,GL#text#", "!!,Y#text#", "!!,L#text#", "!!,G#text#", "!!,TU#text#", "!!,T#text#", "!!,C#text#", "!!,B#text#", "!!,PR#text#", "!!,PK#text#", "!!,W#text#", "!!,FG#text#", "!!,SL#text#", "!!,BK#text#"]], ["Rim Watercolor Chips", "More chips", ["!!.R#text#", "!!.O#text#", "!!.GL#text#", "!!.Y#text#", "!!.L#text#", "!!.G#text#", "!!.TU#text#", "!!.T#text#", "!!.C#text#", "!!.B#text#", "!!.PR#text#", "!!.PK#text#", "!!.W#text#", "!!.FG#text#", "!!.SL#text#", "!!.BK#text#"]], ["Rim Scribble Chips", "More chips", ["!!\"R#text#", "!!\"O#text#", "!!\"GL#text#", "!!\"Y#text#", "!!\"L#text#", "!!\"G#text#", "!!\"TU#text#", "!!\"T#text#", "!!\"C#text#", "!!\"B#text#", "!!\"PR#text#", "!!\"PK#text#", "!!\"W#text#", "!!\"FG#text#", "!!\"SL#text#", "!!\"BK#text#"]], ["Rim Sticky Tint Chips", "More chips", ["!!'R#text#", "!!'O#text#", "!!'GL#text#", "!!'Y#text#", "!!'L#text#", "!!'G#text#", "!!'TU#text#", "!!'T#text#", "!!'C#text#", "!!'B#text#", "!!'PR#text#", "!!'PK#text#", "!!'W#text#", "!!'FG#text#", "!!'SL#text#", "!!'BK#text#"]], ["Rim Fluorescent Chips", "More chips", ["!!1R#text#", "!!1O#text#", "!!1GL#text#", "!!1Y#text#", "!!1L#text#", "!!1G#text#", "!!1TU#text#", "!!1T#text#", "!!1C#text#", "!!1B#text#", "!!1PR#text#", "!!1PK#text#", "!!1W#text#", "!!1FG#text#", "!!1SL#text#", "!!1BK#text#"]], ["Rim Sunrise Chips", "More chips", ["!!2R#text#", "!!2O#text#", "!!2GL#text#", "!!2Y#text#", "!!2L#text#", "!!2G#text#", "!!2TU#text#", "!!2T#text#", "!!2C#text#", "!!2B#text#", "!!2PR#text#", "!!2PK#text#", "!!2W#text#", "!!2FG#text#", "!!2SL#text#", "!!2BK#text#"]], ["Rim Ink Bleed Chips", "More chips", ["!!3R#text#", "!!3O#text#", "!!3GL#text#", "!!3Y#text#", "!!3L#text#", "!!3G#text#", "!!3TU#text#", "!!3T#text#", "!!3C#text#", "!!3B#text#", "!!3PR#text#", "!!3PK#text#", "!!3W#text#", "!!3FG#text#", "!!3SL#text#", "!!3BK#text#"]], ["Rim Paper Cut-out Chips", "More chips", ["!!4R#text#", "!!4O#text#", "!!4GL#text#", "!!4Y#text#", "!!4L#text#", "!!4G#text#", "!!4TU#text#", "!!4T#text#", "!!4C#text#", "!!4B#text#", "!!4PR#text#", "!!4PK#text#", "!!4W#text#", "!!4FG#text#", "!!4SL#text#", "!!4BK#text#"]], ["Rim Scanner Beam Chips", "More chips", ["!!5R#text#", "!!5O#text#", "!!5GL#text#", "!!5Y#text#", "!!5L#text#", "!!5G#text#", "!!5TU#text#", "!!5T#text#", "!!5C#text#", "!!5B#text#", "!!5PR#text#", "!!5PK#text#", "!!5W#text#", "!!5FG#text#", "!!5SL#text#", "!!5BK#text#"]], ["Rim Arrow Tip Chips", "More chips", ["!!6R#text#", "!!6O#text#", "!!6GL#text#", "!!6Y#text#", "!!6L#text#", "!!6G#text#", "!!6TU#text#", "!!6T#text#", "!!6C#text#", "!!6B#text#", "!!6PR#text#", "!!6PK#text#", "!!6W#text#", "!!6FG#text#", "!!6SL#text#", "!!6BK#text#"]], ["Rim Graph Paper Chips", "More chips", ["!!7R#text#", "!!7O#text#", "!!7GL#text#", "!!7Y#text#", "!!7L#text#", "!!7G#text#", "!!7TU#text#", "!!7T#text#", "!!7C#text#", "!!7B#text#", "!!7PR#text#", "!!7PK#text#", "!!7W#text#", "!!7FG#text#", "!!7SL#text#", "!!7BK#text#"]], ["Rim Halftone Chips", "More chips", ["!!8R#text#", "!!8O#text#", "!!8GL#text#", "!!8Y#text#", "!!8L#text#", "!!8G#text#", "!!8TU#text#", "!!8T#text#", "!!8C#text#", "!!8B#text#", "!!8PR#text#", "!!8PK#text#", "!!8W#text#", "!!8FG#text#", "!!8SL#text#", "!!8BK#text#"]], ["Rim Wavy Pen Chips", "More chips", ["!!9R#text#", "!!9O#text#", "!!9GL#text#", "!!9Y#text#", "!!9L#text#", "!!9G#text#", "!!9TU#text#", "!!9T#text#", "!!9C#text#", "!!9B#text#", "!!9PR#text#", "!!9PK#text#", "!!9W#text#", "!!9FG#text#", "!!9SL#text#", "!!9BK#text#"]], ["Rim Corner Brackets Chips", "More chips", ["!!0R#text#", "!!0O#text#", "!!0GL#text#", "!!0Y#text#", "!!0L#text#", "!!0G#text#", "!!0TU#text#", "!!0T#text#", "!!0C#text#", "!!0B#text#", "!!0PR#text#", "!!0PK#text#", "!!0W#text#", "!!0FG#text#", "!!0SL#text#", "!!0BK#text#"]], ["Rim Ribbon Chips", "More chips", ["!!<]R#text#", "!!<]O#text#", "!!<]GL#text#", "!!<]Y#text#", "!!<]L#text#", "!!<]G#text#", "!!<]TU#text#", "!!<]T#text#", "!!<]C#text#", "!!<]B#text#", "!!<]PR#text#", "!!<]PK#text#", "!!<]W#text#", "!!<]FG#text#", "!!<]SL#text#", "!!<]BK#text#"]], ["Rim Comic Burst Chips", "More chips", ["!!>]R#text#", "!!>]O#text#", "!!>]GL#text#", "!!>]Y#text#", "!!>]L#text#", "!!>]G#text#", "!!>]TU#text#", "!!>]T#text#", "!!>]C#text#", "!!>]B#text#", "!!>]PR#text#", "!!>]PK#text#", "!!>]W#text#", "!!>]FG#text#", "!!>]SL#text#", "!!>]BK#text#"]], ["Rim Foil Chips", "More chips", ["!!|]R#text#", "!!|]O#text#", "!!|]GL#text#", "!!|]Y#text#", "!!|]L#text#", "!!|]G#text#", "!!|]TU#text#", "!!|]T#text#", "!!|]C#text#", "!!|]B#text#", "!!|]PR#text#", "!!|]PK#text#", "!!|]W#text#", "!!|]FG#text#", "!!|]SL#text#", "!!|]BK#text#"]], ["Rim Stamp Ink Chips", "Aero marks", ["!!_]R#text#", "!!_]O#text#", "!!_]GL#text#", "!!_]Y#text#", "!!_]L#text#", "!!_]G#text#", "!!_]TU#text#", "!!_]T#text#", "!!_]C#text#", "!!_]B#text#", "!!_]PR#text#", "!!_]PK#text#", "!!_]W#text#", "!!_]FG#text#", "!!_]SL#text#", "!!_]BK#text#"]], ["Rim Lens Chips", "More chips", ["!!,]R#text#", "!!,]O#text#", "!!,]GL#text#", "!!,]Y#text#", "!!,]L#text#", "!!,]G#text#", "!!,]TU#text#", "!!,]T#text#", "!!,]C#text#", "!!,]B#text#", "!!,]PR#text#", "!!,]PK#text#", "!!,]W#text#", "!!,]FG#text#", "!!,]SL#text#", "!!,]BK#text#"]], ["Rim Badge Chips", "More chips", ["!!!R#text#", "!!!O#text#", "!!!GL#text#", "!!!Y#text#", "!!!L#text#", "!!!G#text#", "!!!TU#text#", "!!!T#text#", "!!!C#text#", "!!!B#text#", "!!!PR#text#", "!!!PK#text#", "!!!SL#text#", "!!!W#text#", "!!!FG#text#", "!!!BK#text#"]], ["Tape Chips", "More chips", ["==R^text==", "==O^text==", "==GL^text==", "==Y^text==", "==L^text==", "==G^text==", "==TU^text==", "==T^text==", "==C^text==", "==B^text==", "==PR^text==", "==PK^text==", "==SL^text==", "==W^text==", "==FG^text==", "==BK^text=="]], ["Wax Seal Chips", "More chips", ["~~R~text~~", "~~O~text~~", "~~GL~text~~", "~~Y~text~~", "~~L~text~~", "~~G~text~~", "~~TU~text~~", "~~T~text~~", "~~C~text~~", "~~B~text~~", "~~PR~text~~", "~~PK~text~~", "~~SL~text~~", "~~W~text~~", "~~FG~text~~", "~~BK~text~~"]], ["Pixel Chips", "More chips", ["~~R=text~~", "~~O=text~~", "~~GL=text~~", "~~Y=text~~", "~~L=text~~", "~~G=text~~", "~~TU=text~~", "~~T=text~~", "~~C=text~~", "~~B=text~~", "~~PR=text~~", "~~PK=text~~", "~~SL=text~~", "~~W=text~~", "~~FG=text~~", "~~BK=text~~"]], ["Candy Cane Chips", "More chips", ["~~R.text~~", "~~O.text~~", "~~GL.text~~", "~~Y.text~~", "~~L.text~~", "~~G.text~~", "~~TU.text~~", "~~T.text~~", "~~C.text~~", "~~B.text~~", "~~PR.text~~", "~~PK.text~~", "~~SL.text~~", "~~W.text~~", "~~FG.text~~", "~~BK.text~~"]], ["Neon Tube Chips", "More chips", ["==R=text==", "==O=text==", "==GL=text==", "==Y=text==", "==L=text==", "==G=text==", "==TU=text==", "==T=text==", "==C=text==", "==B=text==", "==PR=text==", "==PK=text==", "==SL=text==", "==W=text==", "==FG=text==", "==BK=text=="]], ["Marquee Chips", "More chips", ["==R~text==", "==O~text==", "==GL~text==", "==Y~text==", "==L~text==", "==G~text==", "==TU~text==", "==T~text==", "==C~text==", "==B~text==", "==PR~text==", "==PK~text==", "==SL~text==", "==W~text==", "==FG~text==", "==BK~text=="]], ["Crystal Chips", "More chips", ["==R.text==", "==O.text==", "==GL.text==", "==Y.text==", "==L.text==", "==G.text==", "==TU.text==", "==T.text==", "==C.text==", "==B.text==", "==PR.text==", "==PK.text==", "==SL.text==", "==W.text==", "==FG.text==", "==BK.text=="]], ["Washi Tape Chips", "More chips", ["//R/text//", "//O/text//", "//GL/text//", "//Y/text//", "//L/text//", "//G/text//", "//TU/text//", "//T/text//", "//C/text//", "//B/text//", "//PR/text//", "//PK/text//", "//SL/text//", "//W/text//", "//FG/text//", "//BK/text//"]], ["Sticker Chips", "More chips", ["//R~text//", "//O~text//", "//GL~text//", "//Y~text//", "//L~text//", "//G~text//", "//TU~text//", "//T~text//", "//C~text//", "//B~text//", "//PR~text//", "//PK~text//", "//SL~text//", "//W~text//", "//FG~text//", "//BK~text//"]], ["Holo Foil Chips", "More chips", ["//R.text//", "//O.text//", "//GL.text//", "//Y.text//", "//L.text//", "//G.text//", "//TU.text//", "//T.text//", "//C.text//", "//B.text//", "//PR.text//", "//PK.text//", "//SL.text//", "//W.text//", "//FG.text//", "//BK.text//"]], ["Blueprint Chips", "More chips", ["((R(text))", "((O(text))", "((GL(text))", "((Y(text))", "((L(text))", "((G(text))", "((TU(text))", "((T(text))", "((C(text))", "((B(text))", "((PR(text))", "((PK(text))", "((SL(text))", "((W(text))", "((FG(text))", "((BK(text))"]], ["Pebble Chips", "More chips", ["((R=text))", "((O=text))", "((GL=text))", "((Y=text))", "((L=text))", "((G=text))", "((TU=text))", "((T=text))", "((C=text))", "((B=text))", "((PR=text))", "((PK=text))", "((SL=text))", "((W=text))", "((FG=text))", "((BK=text))"]], ["Ticket Stub Chips", "More chips", ["((R.text))", "((O.text))", "((GL.text))", "((Y.text))", "((L.text))", "((G.text))", "((TU.text))", "((T.text))", "((C.text))", "((B.text))", "((PR.text))", "((PK.text))", "((SL.text))", "((W.text))", "((FG.text))", "((BK.text))"]], ["Logo Chips", "More chips", [";;R;text;;", ";;O;text;;", ";;GL;text;;", ";;Y;text;;", ";;L;text;;", ";;G;text;;", ";;TU;text;;", ";;T;text;;", ";;C;text;;", ";;B;text;;", ";;PR;text;;", ";;PK;text;;", ";;SL;text;;", ";;W;text;;", ";;FG;text;;", ";;BK;text;;"]], ["Logo Glass Chips", "More chips", [";;R:text;;", ";;O:text;;", ";;GL:text;;", ";;Y:text;;", ";;L:text;;", ";;G:text;;", ";;TU:text;;", ";;T:text;;", ";;C:text;;", ";;B:text;;", ";;PR:text;;", ";;PK:text;;", ";;SL:text;;", ";;W:text;;", ";;FG:text;;", ";;BK:text;;"]], ["Logo Ribbon Chips", "More chips", [";;R~text;;", ";;O~text;;", ";;GL~text;;", ";;Y~text;;", ";;L~text;;", ";;G~text;;", ";;TU~text;;", ";;T~text;;", ";;C~text;;", ";;B~text;;", ";;PR~text;;", ";;PK~text;;", ";;SL~text;;", ";;W~text;;", ";;FG~text;;", ";;BK~text;;"]], ["Gloss Pills", "More chips", ["%C%text%", "%O%text%", "%G%text%", "%R%text%", "%PR%text%", "%PK%text%", "%Y%text%", "%B%text%", "%L%text%", "%T%text%", "%GL%text%", "%SL%text%", "%W%text%", "%BK%text%", "%FG%text%", "%TU%text%"]], ["Tag Chips", "More chips", ["!#R#text#", "!#O#text#", "!#GL#text#", "!#Y#text#", "!#L#text#", "!#G#text#", "!#TU#text#", "!#T#text#", "!#C#text#", "!#B#text#", "!#PR#text#", "!#PK#text#", "!#W#text#", "!#FG#text#", "!#SL#text#", "!#BK#text#"]], ["~G~", "Text effects", ["~G~text"]], ["~U~", "Text effects", ["~U~text"]], ["~B~", "Text effects", ["~B~text"]], ["~S~", "Text effects", ["~S~text"]], ["~L~", "Text effects", ["~L~text"]], ["~M~", "Text effects", ["~M~text"]], ["~E~", "Text effects", ["~E~text"]], ["~W~", "Text effects", ["~W~text"]], ["~FN~", "Applets", ["~FN~text"]], ["~TS~", "Applets", ["~TS~text"]], ["~SM~", "Applets", ["~SM~text"]], ["~TB~", "Applets", ["~TB~text"]], ["~VD~", "Applets", ["~VD~text"]], ["~BC~", "Applets", ["~BC~text"]], ["~CD~", "Applets", ["~CD~text"]], ["~SR~", "Applets", ["~SR~text"]], ["~CC~", "Applets", ["~CC~text"]], ["~LK~", "Applets", ["~LK~text"]], ["~PR~", "Applets", ["~PR~text"]], ["~CR~", "Applets", ["~CR~text"]], ["~SI~", "Applets", ["~SI~text"]], ["~ORB~", "Applets", ["~ORB~text"]], ["~SLS~", "Applets", ["~SLS~text"]], ["~VM~", "Applets", ["~VM~text"]], ["~MT~", "Applets", ["~MT~text"]], ["~IC~", "Applets", ["~IC~text"]], ["~NO~", "Applets", ["~NO~text"]], ["~LS~", "Applets", ["~LS~text"]], ["~TIM~", "Applets", ["~TIM~text"]], ["~WD~", "Text effects", ["~WD~text"]], ["~SF~", "Text effects", ["~SF~text"]], ["~AW~", "Text effects", ["~AW~text"]], ["~MP~", "Text effects", ["~MP~text"]], ["~PG~", "Text effects", ["~PG~text"]], ["~CB~", "Text effects", ["~CB~text"]], ["~SR~", "Text effects", ["~SR~text"]], ["~OA~", "Text effects", ["~OA~text"]], ["~MM~", "Text effects", ["~MM~text"]], ["~FE~", "Text effects", ["~FE~text"]], ["~MR~", "Text effects", ["~MR~text"]], ["~PO~", "Text effects", ["~PO~text"]], ["~LF~", "Text effects", ["~LF~text"]], ["~DS~", "Text effects", ["~DS~text"]], ["~GL~", "Text effects", ["~GL~text"]], ["~HB~", "Text effects", ["~HB~text"]], ["~IS~", "Text effects", ["~IS~text"]], ["~GC~", "Text effects", ["~GC~text"]], ["~KO~", "Text effects", ["~KO~text"]], ["~XG~", "Text effects", ["~XG~text"]], ["~WL~", "Text effects", ["~WL~text"]], ["~PM~", "Text effects", ["~PM~text"]], ["~WB~", "Text effects", ["~WB~text"]], ["~GLO~", "Text effects", ["~GLO~text"]], ["~ST~", "Text effects", ["~ST~text"]], ["~WD-Y~", "Text effects", ["~WD-Y~text~"]], ["~WD-R~", "Text effects", ["~WD-R~text~"]], ["~WD-PK~", "Text effects", ["~WD-PK~text~"]], ["~WD-PR~", "Text effects", ["~WD-PR~text~"]], ["~WD-O~", "Text effects", ["~WD-O~text~"]], ["~WD-SL~", "Text effects", ["~WD-SL~text~"]], ["~PP-C~", "Text effects", ["~PP-C~text~"]], ["~PP-O~", "Text effects", ["~PP-O~text~"]], ["~PP-R~", "Text effects", ["~PP-R~text~"]], ["~PP-L~", "Text effects", ["~PP-L~text~"]], ["~GB-B~", "Text effects", ["~GB-B~text~"]], ["~GB-PR~", "Text effects", ["~GB-PR~text~"]], ["~GB-PK~", "Text effects", ["~GB-PK~text~"]], ["~GB-Y~", "Text effects", ["~GB-Y~text~"]], ["~CN-SL~", "Text effects", ["~CN-SL~text~"]], ["~CN-T~", "Text effects", ["~CN-T~text~"]], ["~CN-GL~", "Text effects", ["~CN-GL~text~"]], ["~CN-R~", "Text effects", ["~CN-R~text~"]], ["~B-B~", "Text effects", ["~B-B~text~"]], ["~B-G~", "Text effects", ["~B-G~text~"]], ["~B-O~", "Text effects", ["~B-O~text~"]], ["~B-R~", "Text effects", ["~B-R~text~"]], ["~B-PR~", "Text effects", ["~B-PR~text~"]], ["~B-Y~", "Text effects", ["~B-Y~text~"]], ["~TL~", "Text effects", ["~TL~text"]], ["~SL~", "Text effects", ["~SL~text"]], ["~BG~", "Text effects", ["~BG~text"]], ["~WR~", "Text effects", ["~WR~text"]], ["~DH-B~", "Text effects", ["~DH-B~text~"]], ["~DH-G~", "Text effects", ["~DH-G~text~"]], ["~DH-O~", "Text effects", ["~DH-O~text~"]], ["~DH-PR~", "Text effects", ["~DH-PR~text~"]], ["~SH-B~", "Text effects", ["~SH-B~text~"]], ["~SH-G~", "Text effects", ["~SH-G~text~"]], ["~SH-O~", "Text effects", ["~SH-O~text~"]], ["~SH-PR~", "Text effects", ["~SH-PR~text~"]], ["~PH-B~", "Text effects", ["~PH-B~text~"]], ["~PH-G~", "Text effects", ["~PH-G~text~"]], ["~PH-O~", "Text effects", ["~PH-O~text~"]], ["~PH-PR~", "Text effects", ["~PH-PR~text~"]], ["~PC-Y~", "Text effects", ["~PC-Y~text~"]], ["~PC-B~", "Text effects", ["~PC-B~text~"]], ["~PC-G~", "Text effects", ["~PC-G~text~"]], ["~PC-PK~", "Text effects", ["~PC-PK~text~"]], ["~PC-PR~", "Text effects", ["~PC-PR~text~"]], ["~PC-O~", "Text effects", ["~PC-O~text~"]], ["~DR-O~", "Text effects", ["~DR-O~text~"]], ["~DR-Y~", "Text effects", ["~DR-Y~text~"]], ["~DR-G~", "Text effects", ["~DR-G~text~"]], ["~DR-B~", "Text effects", ["~DR-B~text~"]], ["~DR-PR~", "Text effects", ["~DR-PR~text~"]], ["~DR-PK~", "Text effects", ["~DR-PK~text~"]], ["~DR-R~", "Text effects", ["~DR-R~text~"]], ["~DR-SL~", "Text effects", ["~DR-SL~text~"]], ["~FUNC~", "Dev and journal", ["~FUNC~text"]], ["~VAR~", "Dev and journal", ["~VAR~text"]], ["~HEX~", "Dev and journal", ["~HEX~text"]], ["~STR~", "Dev and journal", ["~STR~text"]], ["~RS~", "Dev and journal", ["~RS~text"]], ["~HD~", "Dev and journal", ["~HD~text"]], ["~AL~", "Dev and journal", ["~AL~text"]], ["~SG~", "Dev and journal", ["~SG~text"]], ["~DR~", "Dev and journal", ["~DR~text"]], ["~MD~", "Dev and journal", ["~MD~text"]], ["~VO~", "Dev and journal", ["~VO~text"]], ["~WX~", "Dev and journal", ["~WX~text"]], ["~WS~", "Dev and journal", ["~WS~text"]], ["~FT~", "Dev and journal", ["~FT~text"]], ["~PT~", "Dev and journal", ["~PT~text"]], ["~MC~", "Dev and journal", ["~MC~text"]], ["~RD~", "Dev and journal", ["~RD~text"]], ["~LL~", "Dev and journal", ["~LL~text~ST~"]], ["__blocks", "Blocks", ["::glass", "::bubble", "::alert", "::media", "::aqua", "::code", "::emerald", "::amber", "::crimson", "::amethyst", "::gsky", "::gemerald", "::gamber", "::gcrimson", "::foldout", "::divider", "::pagebreak", "::console", "::diff", "::horizon", "::waypoint", "::entry", "::draw"]], ["~AU10~", "Style packs", ["~AU10~text"]], ["~AU1~", "Style packs", ["~AU1~text"]], ["~AU2~", "Style packs", ["~AU2~text"]], ["~AU3~", "Style packs", ["~AU3~text"]], ["~AU4~", "Style packs", ["~AU4~text"]], ["~AU5~", "Style packs", ["~AU5~text"]], ["~AU6~", "Style packs", ["~AU6~text"]], ["~AU7~", "Style packs", ["~AU7~text"]], ["~AU8~", "Style packs", ["~AU8~text"]], ["~AU9~", "Style packs", ["~AU9~text"]], ["~BB10~", "Style packs", ["~BB10~text"]], ["~BB11~", "Style packs", ["~BB11~text"]], ["~BB12~", "Style packs", ["~BB12~text"]], ["~BB13~", "Style packs", ["~BB13~text"]], ["~BB14~", "Style packs", ["~BB14~text"]], ["~BB15~", "Style packs", ["~BB15~text"]], ["~BB16~", "Style packs", ["~BB16~text"]], ["~BB17~", "Style packs", ["~BB17~text"]], ["~BB18~", "Style packs", ["~BB18~text"]], ["~BB19~", "Style packs", ["~BB19~text"]], ["~BB1~", "Style packs", ["~BB1~text"]], ["~BB20~", "Style packs", ["~BB20~text"]], ["~BB21~", "Style packs", ["~BB21~text"]], ["~BB22~", "Style packs", ["~BB22~text"]], ["~BB23~", "Style packs", ["~BB23~text"]], ["~BB24~", "Style packs", ["~BB24~text"]], ["~BB25~", "Style packs", ["~BB25~text"]], ["~BB26~", "Style packs", ["~BB26~text"]], ["~BB27~", "Style packs", ["~BB27~text"]], ["~BB28~", "Style packs", ["~BB28~text"]], ["~BB29~", "Style packs", ["~BB29~text"]], ["~BB2~", "Style packs", ["~BB2~text"]], ["~BB30~", "Style packs", ["~BB30~text"]], ["~BB3~", "Style packs", ["~BB3~text"]], ["~BB4~", "Style packs", ["~BB4~text"]], ["~BB5~", "Style packs", ["~BB5~text"]], ["~BB6~", "Style packs", ["~BB6~text"]], ["~BB7~", "Style packs", ["~BB7~text"]], ["~BB8~", "Style packs", ["~BB8~text"]], ["~BB9~", "Style packs", ["~BB9~text"]], ["~BL10~", "Style packs", ["~BL10~text"]], ["~BL11~", "Style packs", ["~BL11~text"]], ["~BL12~", "Style packs", ["~BL12~text"]], ["~BL13~", "Style packs", ["~BL13~text"]], ["~BL14~", "Style packs", ["~BL14~text"]], ["~BL15~", "Style packs", ["~BL15~text"]], ["~BL16~", "Style packs", ["~BL16~text"]], ["~BL17~", "Style packs", ["~BL17~text"]], ["~BL18~", "Style packs", ["~BL18~text"]], ["~BL19~", "Style packs", ["~BL19~text"]], ["~BL1~", "Style packs", ["~BL1~text"]], ["~BL20~", "Style packs", ["~BL20~text"]], ["~BL21~", "Style packs", ["~BL21~text"]], ["~BL22~", "Style packs", ["~BL22~text"]], ["~BL23~", "Style packs", ["~BL23~text"]], ["~BL24~", "Style packs", ["~BL24~text"]], ["~BL25~", "Style packs", ["~BL25~text"]], ["~BL26~", "Style packs", ["~BL26~text"]], ["~BL27~", "Style packs", ["~BL27~text"]], ["~BL28~", "Style packs", ["~BL28~text"]], ["~BL29~", "Style packs", ["~BL29~text"]], ["~BL2~", "Style packs", ["~BL2~text"]], ["~BL30~", "Style packs", ["~BL30~text"]], ["~BL31~", "Style packs", ["~BL31~text"]], ["~BL32~", "Style packs", ["~BL32~text"]], ["~BL33~", "Style packs", ["~BL33~text"]], ["~BL34~", "Style packs", ["~BL34~text"]], ["~BL35~", "Style packs", ["~BL35~text"]], ["~BL36~", "Style packs", ["~BL36~text"]], ["~BL37~", "Style packs", ["~BL37~text"]], ["~BL38~", "Style packs", ["~BL38~text"]], ["~BL39~", "Style packs", ["~BL39~text"]], ["~BL3~", "Style packs", ["~BL3~text"]], ["~BL40~", "Style packs", ["~BL40~text"]], ["~BL41~", "Style packs", ["~BL41~text"]], ["~BL42~", "Style packs", ["~BL42~text"]], ["~BL43~", "Style packs", ["~BL43~text"]], ["~BL44~", "Style packs", ["~BL44~text"]], ["~BL45~", "Style packs", ["~BL45~text"]], ["~BL46~", "Style packs", ["~BL46~text"]], ["~BL47~", "Style packs", ["~BL47~text"]], ["~BL48~", "Style packs", ["~BL48~text"]], ["~BL49~", "Style packs", ["~BL49~text"]], ["~BL4~", "Style packs", ["~BL4~text"]], ["~BL50~", "Style packs", ["~BL50~text"]], ["~BL5~", "Style packs", ["~BL5~text"]], ["~BL6~", "Style packs", ["~BL6~text"]], ["~BL7~", "Style packs", ["~BL7~text"]], ["~BL8~", "Style packs", ["~BL8~text"]], ["~BL9~", "Style packs", ["~BL9~text"]], ["~BP10~", "Style packs", ["~BP10~text"]], ["~BP1~", "Style packs", ["~BP1~text"]], ["~BP2~", "Style packs", ["~BP2~text"]], ["~BP3~", "Style packs", ["~BP3~text"]], ["~BP4~", "Style packs", ["~BP4~text"]], ["~BP5~", "Style packs", ["~BP5~text"]], ["~BP6~", "Style packs", ["~BP6~text"]], ["~BP7~", "Style packs", ["~BP7~text"]], ["~BP8~", "Style packs", ["~BP8~text"]], ["~BP9~", "Style packs", ["~BP9~text"]], ["~CANDY~", "Style packs", ["~CANDY~text"]], ["~CHROME~", "Style packs", ["~CHROME~text"]], ["~CPA~", "Style packs", ["~CPA~text"]], ["~CPB~", "Style packs", ["~CPB~text"]], ["~CPC~", "Style packs", ["~CPC~text"]], ["~CPE~", "Style packs", ["~CPE~text"]], ["~CPF~", "Style packs", ["~CPF~text"]], ["~CPG~", "Style packs", ["~CPG~text"]], ["~CPI~", "Style packs", ["~CPI~text"]], ["~CPL~", "Style packs", ["~CPL~text"]], ["~CPO~", "Style packs", ["~CPO~text"]], ["~CPP~", "Style packs", ["~CPP~text"]], ["~CPQ~", "Style packs", ["~CPQ~text"]], ["~CPR~", "Style packs", ["~CPR~text"]], ["~CPS~", "Style packs", ["~CPS~text"]], ["~CPT~", "Style packs", ["~CPT~text"]], ["~CPV~", "Style packs", ["~CPV~text"]], ["~CPY~", "Style packs", ["~CPY~text"]], ["~DW10~", "Style packs", ["~DW10~text"]], ["~DW11~", "Style packs", ["~DW11~text"]], ["~DW12~", "Style packs", ["~DW12~text"]], ["~DW13~", "Style packs", ["~DW13~text"]], ["~DW14~", "Style packs", ["~DW14~text"]], ["~DW15~", "Style packs", ["~DW15~text"]], ["~DW16~", "Style packs", ["~DW16~text"]], ["~DW1~", "Style packs", ["~DW1~text"]], ["~DW2~", "Style packs", ["~DW2~text"]], ["~DW3~", "Style packs", ["~DW3~text"]], ["~DW4~", "Style packs", ["~DW4~text"]], ["~DW5~", "Style packs", ["~DW5~text"]], ["~DW6~", "Style packs", ["~DW6~text"]], ["~DW7~", "Style packs", ["~DW7~text"]], ["~DW8~", "Style packs", ["~DW8~text"]], ["~DW9~", "Style packs", ["~DW9~text"]], ["~FOAM~", "Style packs", ["~FOAM~text"]], ["~FR10~", "Style packs", ["~FR10~text"]], ["~FR11~", "Style packs", ["~FR11~text"]], ["~FR12~", "Style packs", ["~FR12~text"]], ["~FR13~", "Style packs", ["~FR13~text"]], ["~FR14~", "Style packs", ["~FR14~text"]], ["~FR15~", "Style packs", ["~FR15~text"]], ["~FR16~", "Style packs", ["~FR16~text"]], ["~FR17~", "Style packs", ["~FR17~text"]], ["~FR18~", "Style packs", ["~FR18~text"]], ["~FR19~", "Style packs", ["~FR19~text"]], ["~FR1~", "Style packs", ["~FR1~text"]], ["~FR20~", "Style packs", ["~FR20~text"]], ["~FR2~", "Style packs", ["~FR2~text"]], ["~FR3~", "Style packs", ["~FR3~text"]], ["~FR4~", "Style packs", ["~FR4~text"]], ["~FR5~", "Style packs", ["~FR5~text"]], ["~FR6~", "Style packs", ["~FR6~text"]], ["~FR7~", "Style packs", ["~FR7~text"]], ["~FR8~", "Style packs", ["~FR8~text"]], ["~FR9~", "Style packs", ["~FR9~text"]], ["~FROST~", "Style packs", ["~FROST~text"]], ["~GOLD~", "Style packs", ["~GOLD~text"]], ["~GR10~", "Style packs", ["~GR10~text"]], ["~GR11~", "Style packs", ["~GR11~text"]], ["~GR12~", "Style packs", ["~GR12~text"]], ["~GR13~", "Style packs", ["~GR13~text"]], ["~GR14~", "Style packs", ["~GR14~text"]], ["~GR15~", "Style packs", ["~GR15~text"]], ["~GR16~", "Style packs", ["~GR16~text"]], ["~GR17~", "Style packs", ["~GR17~text"]], ["~GR18~", "Style packs", ["~GR18~text"]], ["~GR19~", "Style packs", ["~GR19~text"]], ["~GR1~", "Style packs", ["~GR1~text"]], ["~GR20~", "Style packs", ["~GR20~text"]], ["~GR21~", "Style packs", ["~GR21~text"]], ["~GR22~", "Style packs", ["~GR22~text"]], ["~GR23~", "Style packs", ["~GR23~text"]], ["~GR24~", "Style packs", ["~GR24~text"]], ["~GR25~", "Style packs", ["~GR25~text"]], ["~GR26~", "Style packs", ["~GR26~text"]], ["~GR27~", "Style packs", ["~GR27~text"]], ["~GR28~", "Style packs", ["~GR28~text"]], ["~GR29~", "Style packs", ["~GR29~text"]], ["~GR2~", "Style packs", ["~GR2~text"]], ["~GR30~", "Style packs", ["~GR30~text"]], ["~GR31~", "Style packs", ["~GR31~text"]], ["~GR32~", "Style packs", ["~GR32~text"]], ["~GR33~", "Style packs", ["~GR33~text"]], ["~GR34~", "Style packs", ["~GR34~text"]], ["~GR35~", "Style packs", ["~GR35~text"]], ["~GR36~", "Style packs", ["~GR36~text"]], ["~GR37~", "Style packs", ["~GR37~text"]], ["~GR38~", "Style packs", ["~GR38~text"]], ["~GR39~", "Style packs", ["~GR39~text"]], ["~GR3~", "Style packs", ["~GR3~text"]], ["~GR40~", "Style packs", ["~GR40~text"]], ["~GR41~", "Style packs", ["~GR41~text"]], ["~GR42~", "Style packs", ["~GR42~text"]], ["~GR43~", "Style packs", ["~GR43~text"]], ["~GR44~", "Style packs", ["~GR44~text"]], ["~GR45~", "Style packs", ["~GR45~text"]], ["~GR46~", "Style packs", ["~GR46~text"]], ["~GR47~", "Style packs", ["~GR47~text"]], ["~GR48~", "Style packs", ["~GR48~text"]], ["~GR49~", "Style packs", ["~GR49~text"]], ["~GR4~", "Style packs", ["~GR4~text"]], ["~GR50~", "Style packs", ["~GR50~text"]], ["~GR5~", "Style packs", ["~GR5~text"]], ["~GR6~", "Style packs", ["~GR6~text"]], ["~GR7~", "Style packs", ["~GR7~text"]], ["~GR8~", "Style packs", ["~GR8~text"]], ["~GR9~", "Style packs", ["~GR9~text"]], ["~GRAPE~", "Style packs", ["~GRAPE~text"]], ["~GUM~", "Style packs", ["~GUM~text"]], ["~HK10~", "Style packs", ["~HK10~text"]], ["~HK11~", "Style packs", ["~HK11~text"]], ["~HK12~", "Style packs", ["~HK12~text"]], ["~HK13~", "Style packs", ["~HK13~text"]], ["~HK14~", "Style packs", ["~HK14~text"]], ["~HK15~", "Style packs", ["~HK15~text"]], ["~HK16~", "Style packs", ["~HK16~text"]], ["~HK17~", "Style packs", ["~HK17~text"]], ["~HK18~", "Style packs", ["~HK18~text"]], ["~HK19~", "Style packs", ["~HK19~text"]], ["~HK1~", "Style packs", ["~HK1~text"]], ["~HK20~", "Style packs", ["~HK20~text"]], ["~HK21~", "Style packs", ["~HK21~text"]], ["~HK22~", "Style packs", ["~HK22~text"]], ["~HK23~", "Style packs", ["~HK23~text"]], ["~HK24~", "Style packs", ["~HK24~text"]], ["~HK25~", "Style packs", ["~HK25~text"]], ["~HK26~", "Style packs", ["~HK26~text"]], ["~HK27~", "Style packs", ["~HK27~text"]], ["~HK28~", "Style packs", ["~HK28~text"]], ["~HK29~", "Style packs", ["~HK29~text"]], ["~HK2~", "Style packs", ["~HK2~text"]], ["~HK30~", "Style packs", ["~HK30~text"]], ["~HK3~", "Style packs", ["~HK3~text"]], ["~HK4~", "Style packs", ["~HK4~text"]], ["~HK5~", "Style packs", ["~HK5~text"]], ["~HK6~", "Style packs", ["~HK6~text"]], ["~HK7~", "Style packs", ["~HK7~text"]], ["~HK8~", "Style packs", ["~HK8~text"]], ["~HK9~", "Style packs", ["~HK9~text"]], ["~HOLO~", "Style packs", ["~HOLO~text"]], ["~KEY~", "Style packs", ["~KEY~text"]], ["~LAVA~", "Style packs", ["~LAVA~text"]], ["~LEMON~", "Style packs", ["~LEMON~text"]], ["~MATCHA~", "Style packs", ["~MATCHA~text"]], ["~MG10~", "Style packs", ["~MG10~text"]], ["~MG11~", "Style packs", ["~MG11~text"]], ["~MG12~", "Style packs", ["~MG12~text"]], ["~MG13~", "Style packs", ["~MG13~text"]], ["~MG14~", "Style packs", ["~MG14~text"]], ["~MG15~", "Style packs", ["~MG15~text"]], ["~MG16~", "Style packs", ["~MG16~text"]], ["~MG1~", "Style packs", ["~MG1~text"]], ["~MG2~", "Style packs", ["~MG2~text"]], ["~MG3~", "Style packs", ["~MG3~text"]], ["~MG4~", "Style packs", ["~MG4~text"]], ["~MG5~", "Style packs", ["~MG5~text"]], ["~MG6~", "Style packs", ["~MG6~text"]], ["~MG7~", "Style packs", ["~MG7~text"]], ["~MG8~", "Style packs", ["~MG8~text"]], ["~MG9~", "Style packs", ["~MG9~text"]], ["~MINT~", "Style packs", ["~MINT~text"]], ["~NE~", "Style packs", ["~NE~text"]], ["~NIGHT~", "Style packs", ["~NIGHT~text"]], ["~OLA~", "Style packs", ["~OLA~text"]], ["~OLE~", "Style packs", ["~OLE~text"]], ["~OLM~", "Style packs", ["~OLM~text"]], ["~OLR~", "Style packs", ["~OLR~text"]], ["~OLV~", "Style packs", ["~OLV~text"]], ["~OL~", "Style packs", ["~OL~text"]], ["~OR10~", "Style packs", ["~OR10~text"]], ["~OR11~", "Style packs", ["~OR11~text"]], ["~OR12~", "Style packs", ["~OR12~text"]], ["~OR13~", "Style packs", ["~OR13~text"]], ["~OR14~", "Style packs", ["~OR14~text"]], ["~OR15~", "Style packs", ["~OR15~text"]], ["~OR16~", "Style packs", ["~OR16~text"]], ["~OR17~", "Style packs", ["~OR17~text"]], ["~OR18~", "Style packs", ["~OR18~text"]], ["~OR19~", "Style packs", ["~OR19~text"]], ["~OR1~", "Style packs", ["~OR1~text"]], ["~OR20~", "Style packs", ["~OR20~text"]], ["~OR21~", "Style packs", ["~OR21~text"]], ["~OR22~", "Style packs", ["~OR22~text"]], ["~OR23~", "Style packs", ["~OR23~text"]], ["~OR24~", "Style packs", ["~OR24~text"]], ["~OR25~", "Style packs", ["~OR25~text"]], ["~OR26~", "Style packs", ["~OR26~text"]], ["~OR27~", "Style packs", ["~OR27~text"]], ["~OR28~", "Style packs", ["~OR28~text"]], ["~OR29~", "Style packs", ["~OR29~text"]], ["~OR2~", "Style packs", ["~OR2~text"]], ["~OR30~", "Style packs", ["~OR30~text"]], ["~OR31~", "Style packs", ["~OR31~text"]], ["~OR32~", "Style packs", ["~OR32~text"]], ["~OR33~", "Style packs", ["~OR33~text"]], ["~OR34~", "Style packs", ["~OR34~text"]], ["~OR35~", "Style packs", ["~OR35~text"]], ["~OR36~", "Style packs", ["~OR36~text"]], ["~OR37~", "Style packs", ["~OR37~text"]], ["~OR38~", "Style packs", ["~OR38~text"]], ["~OR39~", "Style packs", ["~OR39~text"]], ["~OR3~", "Style packs", ["~OR3~text"]], ["~OR40~", "Style packs", ["~OR40~text"]], ["~OR41~", "Style packs", ["~OR41~text"]], ["~OR42~", "Style packs", ["~OR42~text"]], ["~OR43~", "Style packs", ["~OR43~text"]], ["~OR44~", "Style packs", ["~OR44~text"]], ["~OR45~", "Style packs", ["~OR45~text"]], ["~OR46~", "Style packs", ["~OR46~text"]], ["~OR47~", "Style packs", ["~OR47~text"]], ["~OR48~", "Style packs", ["~OR48~text"]], ["~OR49~", "Style packs", ["~OR49~text"]], ["~OR4~", "Style packs", ["~OR4~text"]], ["~OR50~", "Style packs", ["~OR50~text"]], ["~OR5~", "Style packs", ["~OR5~text"]], ["~OR6~", "Style packs", ["~OR6~text"]], ["~OR7~", "Style packs", ["~OR7~text"]], ["~OR8~", "Style packs", ["~OR8~text"]], ["~OR9~", "Style packs", ["~OR9~text"]], ["~PASTEL~", "Style packs", ["~PASTEL~text"]], ["~PL10~", "Style packs", ["~PL10~text"]], ["~PL11~", "Style packs", ["~PL11~text"]], ["~PL12~", "Style packs", ["~PL12~text"]], ["~PL13~", "Style packs", ["~PL13~text"]], ["~PL14~", "Style packs", ["~PL14~text"]], ["~PL15~", "Style packs", ["~PL15~text"]], ["~PL16~", "Style packs", ["~PL16~text"]], ["~PL1~", "Style packs", ["~PL1~text"]], ["~PL2~", "Style packs", ["~PL2~text"]], ["~PL3~", "Style packs", ["~PL3~text"]], ["~PL4~", "Style packs", ["~PL4~text"]], ["~PL5~", "Style packs", ["~PL5~text"]], ["~PL6~", "Style packs", ["~PL6~text"]], ["~PL7~", "Style packs", ["~PL7~text"]], ["~PL8~", "Style packs", ["~PL8~text"]], ["~PL9~", "Style packs", ["~PL9~text"]], ["~PS10~", "Style packs", ["~PS10~text"]], ["~PS1~", "Style packs", ["~PS1~text"]], ["~PS2~", "Style packs", ["~PS2~text"]], ["~PS3~", "Style packs", ["~PS3~text"]], ["~PS4~", "Style packs", ["~PS4~text"]], ["~PS5~", "Style packs", ["~PS5~text"]], ["~PS6~", "Style packs", ["~PS6~text"]], ["~PS7~", "Style packs", ["~PS7~text"]], ["~PS8~", "Style packs", ["~PS8~text"]], ["~PS9~", "Style packs", ["~PS9~text"]], ["~PU10~", "Style packs", ["~PU10~text"]], ["~PU11~", "Style packs", ["~PU11~text"]], ["~PU12~", "Style packs", ["~PU12~text"]], ["~PU13~", "Style packs", ["~PU13~text"]], ["~PU14~", "Style packs", ["~PU14~text"]], ["~PU15~", "Style packs", ["~PU15~text"]], ["~PU16~", "Style packs", ["~PU16~text"]], ["~PU17~", "Style packs", ["~PU17~text"]], ["~PU18~", "Style packs", ["~PU18~text"]], ["~PU19~", "Style packs", ["~PU19~text"]], ["~PU1~", "Style packs", ["~PU1~text"]], ["~PU20~", "Style packs", ["~PU20~text"]], ["~PU21~", "Style packs", ["~PU21~text"]], ["~PU22~", "Style packs", ["~PU22~text"]], ["~PU23~", "Style packs", ["~PU23~text"]], ["~PU24~", "Style packs", ["~PU24~text"]], ["~PU25~", "Style packs", ["~PU25~text"]], ["~PU26~", "Style packs", ["~PU26~text"]], ["~PU27~", "Style packs", ["~PU27~text"]], ["~PU28~", "Style packs", ["~PU28~text"]], ["~PU29~", "Style packs", ["~PU29~text"]], ["~PU2~", "Style packs", ["~PU2~text"]], ["~PU30~", "Style packs", ["~PU30~text"]], ["~PU31~", "Style packs", ["~PU31~text"]], ["~PU32~", "Style packs", ["~PU32~text"]], ["~PU33~", "Style packs", ["~PU33~text"]], ["~PU34~", "Style packs", ["~PU34~text"]], ["~PU35~", "Style packs", ["~PU35~text"]], ["~PU36~", "Style packs", ["~PU36~text"]], ["~PU37~", "Style packs", ["~PU37~text"]], ["~PU38~", "Style packs", ["~PU38~text"]], ["~PU39~", "Style packs", ["~PU39~text"]], ["~PU3~", "Style packs", ["~PU3~text"]], ["~PU40~", "Style packs", ["~PU40~text"]], ["~PU41~", "Style packs", ["~PU41~text"]], ["~PU42~", "Style packs", ["~PU42~text"]], ["~PU43~", "Style packs", ["~PU43~text"]], ["~PU44~", "Style packs", ["~PU44~text"]], ["~PU45~", "Style packs", ["~PU45~text"]], ["~PU46~", "Style packs", ["~PU46~text"]], ["~PU47~", "Style packs", ["~PU47~text"]], ["~PU48~", "Style packs", ["~PU48~text"]], ["~PU49~", "Style packs", ["~PU49~text"]], ["~PU4~", "Style packs", ["~PU4~text"]], ["~PU50~", "Style packs", ["~PU50~text"]], ["~PU5~", "Style packs", ["~PU5~text"]], ["~PU6~", "Style packs", ["~PU6~text"]], ["~PU7~", "Style packs", ["~PU7~text"]], ["~PU8~", "Style packs", ["~PU8~text"]], ["~PU9~", "Style packs", ["~PU9~text"]], ["~SEAL~", "Style packs", ["~SEAL~text"]], ["~SHM~", "Style packs", ["~SHM~text"]], ["~SKY~", "Style packs", ["~SKY~text"]], ["~STICK~", "Style packs", ["~STICK~text"]], ["~SUN~", "Style packs", ["~SUN~text"]], ["~UV~", "Style packs", ["~UV~text"]], ["~WN10~", "Style packs", ["~WN10~text"]], ["~WN1~", "Style packs", ["~WN1~text"]], ["~WN2~", "Style packs", ["~WN2~text"]], ["~WN3~", "Style packs", ["~WN3~text"]], ["~WN4~", "Style packs", ["~WN4~text"]], ["~WN5~", "Style packs", ["~WN5~text"]], ["~WN6~", "Style packs", ["~WN6~text"]], ["~WN7~", "Style packs", ["~WN7~text"]], ["~WN8~", "Style packs", ["~WN8~text"]], ["~WN9~", "Style packs", ["~WN9~text"]], ["Gel Bingo Chips", "Orbs and bubbles", ["%bingo.R(text)", "%bingo.O(text)", "%bingo.GL(text)", "%bingo.Y(text)", "%bingo.L(text)", "%bingo.G(text)", "%bingo.TU(text)", "%bingo.T(text)", "%bingo.C(text)", "%bingo.B(text)", "%bingo.PR(text)", "%bingo.PK(text)", "%bingo.W(text)", "%bingo.FG(text)", "%bingo.SL(text)", "%bingo.BK(text)"]], ["Gel Game Chips", "Orbs and bubbles", ["%game.R(text)", "%game.O(text)", "%game.GL(text)", "%game.L(text)", "%game.TU(text)", "%game.B(text)", "%game.PR(text)", "%game.PK(text)"]], ["Milky Gel Lozenge Chips", "Gel and glass", ["%milk.R(text)", "%milk.CR(text)", "%milk.CO(text)", "%milk.O(text)", "%milk.GL(text)", "%milk.Y(text)", "%milk.V(text)", "%milk.L(text)", "%milk.M(text)", "%milk.G(text)", "%milk.TU(text)", "%milk.C(text)", "%milk.S(text)", "%milk.B(text)", "%milk.IN(text)", "%milk.PR(text)", "%milk.MG(text)", "%milk.PK(text)", "%milk.W(text)", "%milk.SL(text)"]], ["Liquid Pool Chips", "Gel and glass", ["%floor.R(text)", "%floor.O(text)", "%floor.GL(text)", "%floor.L(text)", "%floor.TU(text)", "%floor.B(text)", "%floor.PR(text)", "%floor.PK(text)"]], ["Dual-Edge Glass Lens Chips", "Gel and glass", ["%edge.R(text)", "%edge.O(text)", "%edge.GL(text)", "%edge.L(text)", "%edge.TU(text)", "%edge.B(text)", "%edge.PR(text)", "%edge.PK(text)"]], ["Sea-Glass Pebble Chips", "Gel and glass", ["%sea.R(text)", "%sea.O(text)", "%sea.GL(text)", "%sea.Y(text)", "%sea.L(text)", "%sea.G(text)", "%sea.TU(text)", "%sea.T(text)", "%sea.C(text)", "%sea.B(text)", "%sea.PR(text)", "%sea.PK(text)", "%sea.W(text)", "%sea.FG(text)", "%sea.SL(text)"]], ["Gel Cling Chips", "Gel and glass", ["%cling.R(text)", "%cling.O(text)", "%cling.GL(text)", "%cling.L(text)", "%cling.TU(text)", "%cling.B(text)", "%cling.PR(text)", "%cling.PK(text)"]], ["Lacquer Highlights", "Annotate pens", ["#R.lacquer(text)", "#O.lacquer(text)", "#GL.lacquer(text)", "#Y.lacquer(text)", "#L.lacquer(text)", "#G.lacquer(text)", "#TU.lacquer(text)", "#T.lacquer(text)", "#C.lacquer(text)", "#B.lacquer(text)", "#PR.lacquer(text)", "#PK.lacquer(text)", "#SL.lacquer(text)"]], ["Papercut Highlights", "Annotate pens", ["#R.papercut(text)", "#O.papercut(text)", "#GL.papercut(text)", "#Y.papercut(text)", "#L.papercut(text)", "#G.papercut(text)", "#TU.papercut(text)", "#T.papercut(text)", "#C.papercut(text)", "#B.papercut(text)", "#PR.papercut(text)", "#PK.papercut(text)", "#SL.papercut(text)"]]];
@@ -2051,11 +2479,26 @@ function fn_root_o5if_5(root) {
     if (codes.length < 6) {
       return codes;
     }
-    r = codes.map((c) => colorRank(c));
-    if (r.filter((x) => (x != null)).length < (codes.length * 0.6)) {
+    function map_c_7(c) {
+      return colorRank(c);
+    }
+    r = codes.map(map_c_7);
+    function keep_x_6(x) {
+      return x != null;
+    }
+    if (r.filter(keep_x_6).length < (codes.length * 0.6)) {
       return codes;
     }
-    return codes.map((c, i) => [c, ((r[i] == null) ? 99 : r[i]), i]).sort((a, b) => ((a[1] - b[1]) || (a[2] - b[2]))).map((x) => x[0]);
+    function map_c_8(c, i) {
+      return [c, ((r[i] == null) ? 99 : r[i]), i];
+    }
+    function compare_a_10(a, b) {
+      return (a[1] - b[1]) || (a[2] - b[2]);
+    }
+    function map_x_12(x) {
+      return x[0];
+    }
+    return codes.map(map_c_8).sort(compare_a_10).map(map_x_12);
   }
   BADGE_COLORS = ["blue", "sky", "teal", "green", "lime", "yellow", "orange", "red", "pink", "purple", "indigo", "gray"];
   BADGE_STYLES = ["soft", "solid", "outline", "dashed", "pill", "square", "tag", "glow", "gradient", "glass", "dot"];
@@ -2063,7 +2506,7 @@ function fn_root_o5if_5(root) {
   CORE = ["Bubble Chips", "Aero Chips", "Gel Orbs", "Gel Highlights", "Gel Boxes", "Jelly Chips", "Gel Flags", "Gel Tabs", "Gel Drops", "Gel Labels", "Gel Tickets", "Gel Speech", "Gel Keycaps", "Gel Dogears", "Gel Underlines", "Gel Strikes", "Corner Brackets", "Gel Selects", "Color Inks", "Double Marker Chips", "Gel Flow", "Squiggle Mark Chips"];
   CORE_NAMES = {"Bubble Chips": "Bubble chip", "Aero Chips": "Aero chip", "Gel Orbs": "Gel orb", "Gel Highlights": "Gel highlight", "Gel Boxes": "Gel box", "Jelly Chips": "Jelly chip", "Gel Flags": "Gel flag", "Gel Tabs": "Gel tab", "Gel Drops": "Gel drop", "Gel Labels": "Gel label", "Gel Tickets": "Gel ticket", "Gel Speech": "Gel speech", "Gel Keycaps": "Gel keycap", "Gel Dogears": "Gel dog-ear", "Gel Underlines": "Gel underline", "Gel Strikes": "Gel strike", "Corner Brackets": "Corner brackets", "Gel Selects": "Gel select", "Color Inks": "Color ink", "Double Marker Chips": "Double marker", "Gel Flow": "Gel flow", "Squiggle Mark Chips": "Squiggle mark"};
   function catalog() {
-    let out, fix, core, order, SIZE;
+    let out, core, order, SIZE;
     if (cats) {
       return cats;
     }
@@ -2074,7 +2517,15 @@ function fn_root_o5if_5(root) {
       }
       out.get(cat).push(st);
     }
-    fix = (name, codes) => ((name === "Gel Orbs") ? codes.map((c) => c.replace(/^=([A-Z]+)=text$/, "=$1=text=$1=")) : (((name === "Gel Stones") ? codes.map((c) => c.replace(/^;([A-Z]+);text$/, ";$1;text;$1;")) : codes)));
+    function fix(name, codes) {
+      function map_c_9(c) {
+        return c.replace(/^=([A-Z]+)=text$/, "=$1=text=$1=");
+      }
+      function map_c_10(c) {
+        return c.replace(/^;([A-Z]+);text$/, ";$1;text;$1;");
+      }
+      return (name === "Gel Orbs") ? codes.map(map_c_9) : (((name === "Gel Stones") ? codes.map(map_c_10) : codes));
+    }
     function each_5([name, cat, codes]) {
       if (cat === "Blocks") {
         return;
@@ -2088,24 +2539,42 @@ function fn_root_o5if_5(root) {
     }
     ((root.FBKDCAT || [])).forEach(each_5);
     core = out.get("Core") || [];
-    core.sort((a, b) => (CORE.findIndex((n) => (((CORE_NAMES[n] || n)) === a.name)) - CORE.findIndex((n) => (((CORE_NAMES[n] || n)) === b.name))));
-    BADGE_STYLES.forEach((s) => add("Badges", {name: (s + " badge"), codes: BADGE_RAINBOW.map((c) => (((("{badge text | " + c) + " | ") + s) + "}")), names: BADGE_RAINBOW}));
+    function compare_a_11(a, b) {
+      function find_index_n(n) {
+        return ((CORE_NAMES[n] || n)) === a.name;
+      }
+      function find_index_n_2(n) {
+        return ((CORE_NAMES[n] || n)) === b.name;
+      }
+      return CORE.findIndex(find_index_n) - CORE.findIndex(find_index_n_2);
+    }
+    core.sort(compare_a_11);
+    function each_s_3(s) {
+      function map_c_11(c) {
+        return ((("{badge text | " + c) + " | ") + s) + "}";
+      }
+      return add("Badges", {name: (s + " badge"), codes: BADGE_RAINBOW.map(map_c_11), names: BADGE_RAINBOW});
+    }
+    BADGE_STYLES.forEach(each_s_3);
     order = ["Core", "Annotate pens", "Orbs and bubbles", "Gel and glass", "Gel shapes", "Gel finishes", "Jelly", "Aero chips", "Aero marks", "Tickets, tags and keys", "More chips", "Unique styles", "Text effects", "Applets", "Dev and journal", "Style packs", "Badges"];
     cats = [];
     SIZE = 60;
+    function keep_c(c) {
+      return out.has(c);
+    }
     function each_c_2(c) {
-      let l;
+      let l, n;
       l = out.get(c);
       if (l.length <= (SIZE + 10)) {
         cats.push({name: c, styles: l});
       } else {
-        const n = Math.ceil((l.length / SIZE));
+        n = Math.ceil((l.length / SIZE));
         for (let i = 0; i < n; i += 1) {
           cats.push({name: ((c + " ") + ((i + 1))), group: c, styles: l.slice((i * SIZE), (((i + 1)) * SIZE))});
         }
       }
     }
-    order.filter((c) => out.has(c)).forEach(each_c_2);
+    order.filter(keep_c).forEach(each_c_2);
     return cats;
   }
   K.catalog = catalog;
@@ -2115,18 +2584,29 @@ function fn_root_o5if_5(root) {
 fn_root_o5if_5((((typeof window) !== "undefined") ? window : globalThis));
 function fn_root_o5if_6(root) {
   'use strict';
-  let FB, UI, h, ico, Lib, T, TOPICS, STOP, words, keyWords, esc, index, training, CATINFO, pick, chipLine, letters, fmtSyntax, MODEL_URL, PRE_WRITE, AGAIN, lastWrite, lastSelText, SUM_RE, lastSum, FACTS_URL, lastFact, esc2, sheetReply, SHEET_ASK, shown, keep, guideCache, quick, lastEd, lastRange, editable;
+  let FB, UI, h, ico, Lib, TOPICS, STOP, index, training, CATINFO, PRE_WRITE, AGAIN, lastWrite, lastSelText, SUM_RE, lastSum, lastFact, SHEET_ASK, guideCache, quick, lastEd, lastRange;
   FB = root.Flowbin;
   UI = FB.ui;
   h = UI.h;
   ico = UI.ico;
   Lib = FB.lib = {};
-  T = (name, keys, text, sample) => ({name: name, keys: keys, text: text, sample: sample});
+  function T(name, keys, text, sample) {
+    return {name: name, keys: keys, text: text, sample: sample};
+  }
   TOPICS = [T("Headings", "heading headings title h1 h2 h3 header mega big subtext small dim", "Start a line with `#` marks. One `#` is the biggest heading, six `######` the smallest.\n\n```\n# Heading 1\n## Heading 2\n### Heading 3\n#= Mega header\n-# A small dim line\n```\n\nIn Flowbin headings are always plain: they keep their size and weight but have no color or decoration. `#=` makes a mega header and `-#` a small dim line.", "## Heading 2\n"), T("Bold and italic", "bold italic emphasis strong slant", "Wrap words in `**double stars**` for **bold** and `*single stars*` for *italic*. Press Ctrl B or Ctrl I in the editor to wrap the selection.", "**bold** and *italic*"), T("Underline, strike and wavy", "underline strike strikethrough through wavy squiggle line under", "Three line styles that are Keydown only:\n\n- `__underlined__` gives __underlined__\n- `-_struck through_-` gives -_struck through_-\n- `~_wavy_~` gives ~_wavy_~", "__underlined__ -_struck_- ~_wavy_~"), T("Highlights and pens", "highlight highlighter pen marker annotate ink select box bracket brackets underline strike pens", "The Gel pens mark words in 13 colors. Put the color letter between `#` marks:\n\n- `#Y#highlight##` is a gel highlight\n- `#R#underline#_` underlines, `#R#strike#~` strikes through\n- `#B#box#=` draws a box, `#G#text#]` adds corner brackets, `#P#select#-` selects\n- `#R(ink)` writes in colored ink\n\nColors: R red, O orange, Y yellow, G green, C cyan, B blue, P purple, K pink and more.", "#Y#highlight## #R#box#= #B(ink)"), T("Chips", "chip chips pill label tag colorful gel aero jelly families", "Chips are small colored labels around your words, and Keydown has hundreds of families: Bubble `#C#text#`, Aero `++C+text++`, Gel orb `=Y=text=Y=`, Jelly `#/C/text/` and many more. Each family comes in about 16 colors. The color is a letter like `R` red, `O` orange, `Y` yellow, `G` green, `C` cyan, `B` blue, `P` purple.\n\nPress the **Chips** button in the editor to browse every style, hover a circle for its name and click it to see the same style in other colors.", "#C#bubble# ++O+aero++ #/G/jelly/"), T("Lists and bullets", "list lists bullet bullets numbered checklist todo task indent", "Lists start with a mark:\n\n```\n- a bullet\n+ another style\n. and another\n1. a numbered step\n- [ ] a checklist item\n- [x] a finished one\n|one indent step\n```\n\nThe bullet marks `- + . ~ =` each have their own look.", "- one\n- two\n- [ ] tick me"), T("Quotes and callouts", "quote quotes blockquote callout note tip warning alert box aside", "Start a line with `>` for a quote. Other marks give styled quotes: `!>` warning, `?>` question, `>>` aside, `%>` success, and more (the Quote menu in the editor lists all 15).\n\nFor bigger boxes use blocks:\n\n```\n::note Heads up\nSome text.\n::end\n```\n\n`::tip` and `::warning` work the same way.", "> A quote\n!> A warning"), T("Code", "code fence monospace snippet terminal inline", "Use backticks for `inline code`. For a block, fence it with three backticks and add a language and optionally a style and a title: ` ```js{terminal|app.js} `. Fenced blocks keep every character exactly as you typed it.", "`inline code`"), T("Tables", "table tables rows columns grid csv", "Write rows between pipes and add a separator row under the header:\n\n```\n| Name | Role |\n|---|---|\n| Ann | Lead |\n```\n\nIn a Flowbin database you can also publish rows as a form or JSON.", "| A | B |\n|---|---|\n| 1 | 2 |"), T("Math", "math latex equation formula $ formulae", "Put LaTeX between dollar signs: `$x^2 + y^2 = z^2$` for inline math and `$$ ... $$` for a display equation.", "$x^2 + y^2 = z^2$"), T("Links and page links", "link links url page wiki backlink reference", "Link to a page in your workspace with double brackets: `[[Page title]]`. Link to the web with `[words](https://example.com)`. Flowbin keeps a Backlinks list for every page.", "[[Welcome to Flowbin]]"), T("Blocks", "block blocks columns accordion agenda toc contents date divider page break pagebreak foldout", "Blocks start with `::`. Some one-liners: `::toc 3 Contents`, `::date`, `::pagebreak`, `::divider{gel|Section}`. Some wrap text until `::end`: `::columns 2` (split with `|||`), `::accordion` (with `@item Question`), `::agenda`, `::note`, `::tip`, `::warning`. The Blocks menu in the editor inserts them for you.", "::date"), T("Newest chips and highlights", "new newest newer latest recent bingo game milk milky pool floor lens edge sea glass cling prism jelly lacquer papercut percent family", "The newest chips are written `%family.color(text)`: a percent sign, the family, a dot, a color letter and your words in brackets.\n\n- `%bingo.C(text)` Gel Bingo: %bingo.C(Aa)\n- `%game.G(text)` Gel Game: %game.G(Aa)\n- `%milk.R(text)` Milky Gel: %milk.R(Aa)\n- `%floor.B(text)` Liquid Pool: %floor.B(Aa)\n- `%edge.O(text)` Glass Lens: %edge.O(Aa)\n- `%sea.C(text)` Sea-Glass: %sea.C(Aa)\n- `%cling.P(text)` Gel Cling: %cling.P(Aa)\n- `%prism.1(text)` Prism Capsule: %prism.1(Aa)\n- `%jelly.R(text)` Jelly Bubble: %jelly.R(Aa)\n\nThere are also two new highlights: `#C.lacquer(text)` gives #C.lacquer(Lacquer) and `#Y.papercut(text)` gives #Y.papercut(Papercut).", "%bingo.C(Bingo) %game.G(Game) %milk.R(Milk) %sea.C(Sea) #Y.papercut(Papercut)"), T("Badges", "badge badges status label icon", "A badge is a little pill with an optional icon: `{badge Words | color | style | icon}`. There are 12 colors (blue, sky, teal, green, lime, yellow, orange, red, pink, purple, indigo, gray) and 11 styles (soft, solid, outline, dashed, pill, square, tag, glow, gradient, glass, dot).", "{badge Ready | green | soft}"), T("Spoilers", "spoiler hidden secret reveal", "Hide words until they are clicked with `*sp(secret words)`.", "*sp(the butler did it)"), T("Small text tags", "tag tags sub sup subscript superscript kbd keyboard mono monospace spaced upper lower drop cap boxed mark", "Wrap words in a tag and its closing twin: `{sub}2{/sub}` subscript, `{sup}2{/sup}` superscript, `{kbd}Ctrl{/kbd}` key, `{mono}`, `{mark}`, `{boxed}`, `{spaced}`, `{upper}`, `{lower}` and `{drop}` for a drop cap.", "H{sub}2{/sub}O"), T("Footnotes", "footnote footnotes citation cite abbreviation abbr", "Mark a note with `[^1]` and define it anywhere with `[^1]: the text`. Abbreviations: `*[HTML]: HyperText Markup Language`.", ""), T(".kd files", "kd file files header directive settings plainheaders orientation size page", "A `.kd` file is plain Keydown text. Settings go in `{{key=value}}` lines at the very top, for example `{{size=A4}}`, `{{orientation=landscape}}` and `{{plainheaders=true}}`. Flowbin always draws plain headers.", ""), T("Unique styles", "unique families family numbered styles neon lava", "There are over 4,000 unique styles written as `@family-N@text@`, for example `@neontube-1@glow@`. The Chips picker has a Unique styles page with the families.", "@neontube-1@neon@"), T("Page shortcuts in Flowbin", "shortcut shortcuts keys editor edit slash menu ctrl", "Press Ctrl E to edit a page, `/` for the block menu while writing, Ctrl B and Ctrl I for bold and italic, and Ctrl K for search. The toolbar has menus for text styles, headings, quotes, lists, chips and blocks.", ""), T("Who is Lib", "lib who you bear mascot nerd name yourself", "I am Lib, a bear who reads Keydown for fun. Froggy and Bun are my friends. I know every chip, tag and block by heart, and everything I say is written in Keydown too.", "")];
   STOP = new Set("a an the is are was be to of in on for and or what whats how do does did i you me my can could would should make use using show tell about with it its this that please give want need like style styles chip chips syntax code".split(" "));
-  words = (s) => String((s || "")).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
-  keyWords = (s) => words(s).filter((w) => (!STOP.has(w)));
-  esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function words(s) {
+    return String((s || "")).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
+  }
+  function keyWords(s) {
+    function keep_w_10(w) {
+      return !STOP.has(w);
+    }
+    return words(s).filter(keep_w_10);
+  }
+  function esc(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
   index = null;
   training = null;
   CATINFO = {Core: "the everyday favorites", "Annotate pens": "pens that mark words like a highlighter", "Orbs and bubbles": "round glossy chips", "Gel and glass": "glossy gel chips", "Gel shapes": "gel chips in different shapes", "Gel finishes": "gel chips with special finishes", Jelly: "wobbly, glossy jelly chips", "Aero chips": "glassy Frutiger Aero chips", "Aero marks": "Aero chips with a little mark on them", "Tickets, tags and keys": "tickets, tags and keycaps", "More chips": "more chip families", "Unique styles": "numbered unique styles", "Text effects": "tags that change how words look", Applets: "clickable mini apps", "Dev and journal": "developer and journal tags", "Style packs": "big packs of styles", Badges: "pills with icons"};
@@ -2151,7 +2631,7 @@ function fn_root_o5if_6(root) {
       let out, used, rx, last;
       out = "";
       used = first;
-      rx = new RegExp(esc(tok), "g");
+      rx = RegExp(esc(tok), "g");
       last = 0;
       let m;
       while (m = rx.exec(s)) {
@@ -2164,10 +2644,10 @@ function fn_root_o5if_6(root) {
     a = part(pre, false);
     b = part(suf, a.used);
     shape = (pre.split(tok).join("C") + "text") + suf.split(tok).join("C");
-    return {re: new RegExp((((("^" + a.re) + "(.+?)") + b.re) + "$")), pre: pre, suf: suf, shape: shape, tok: tok, fixed: (pre.split(tok).join("").length + suf.split(tok).join("").length)};
+    return {re: RegExp((((("^" + a.re) + "(.+?)") + b.re) + "$")), pre: pre, suf: suf, shape: shape, tok: tok, fixed: (pre.split(tok).join("").length + suf.split(tok).join("").length)};
   }
   function tagPattern(n) {
-    return {re: new RegExp((((("^~" + esc(n)) + "~(.+?)(?:~") + esc(n)) + "~)?$")), pre: (("~" + n) + "~"), suf: "", shape: (((("~" + n) + "~text~") + n) + "~"), tok: "", fixed: (((n.length * 2) + 2) + 99)};
+    return {re: RegExp((((("^~" + esc(n)) + "~(.+?)(?:~") + esc(n)) + "~)?$")), pre: (("~" + n) + "~"), suf: "", shape: (((("~" + n) + "~text~") + n) + "~"), tok: "", fixed: (((n.length * 2) + 2) + 99)};
   }
   function tagForm(e) {
     let n;
@@ -2191,23 +2671,29 @@ function fn_root_o5if_6(root) {
     e._form = (!bad((((("~" + n) + "~hello~") + n) + "~"))) ? [(((("~" + n) + "~text~") + n) + "~")] : (((!bad((("~" + n) + "~hello"))) ? [(("~" + n) + "~text")] : [(((("~" + n) + "~text~") + n) + "~")]));
     return e._form;
   }
-  async function fn_onstep(onStep) {
+  async function train_2(onStep) {
     if (index) {
       return index;
     }
     if (training) {
       return training;
     }
-    async function fn_5() {
-      let entries, cats, cat, n, seen, df;
+    async function fn_6() {
+      let entries, cats, cat, n, seen, home, key, tm, pat, nice, df;
       async function say(t, n) {
         onStep && onStep(t, n);
-        await new Promise((r) => setTimeout(r, 70));
+        function fn_r(r) {
+          return setTimeout(r, 70);
+        }
+        await new Promise(fn_r);
       }
       entries = [];
       cats = new Map();
       await say("Reading the Keydown topics", TOPICS.length);
-      TOPICS.forEach((t) => entries.push({kind: "topic", name: t.name, keys: new Set(keyWords(((t.name + " ") + t.keys))), topic: t}));
+      function each_t_3(t) {
+        return entries.push({kind: "topic", name: t.name, keys: new Set(keyWords(((t.name + " ") + t.keys))), topic: t});
+      }
+      TOPICS.forEach(each_t_3);
       cat = (((typeof FB.kdUI) !== "undefined") && FB.kdUI.catalog) ? FB.kdUI.catalog() : [];
       n = 0;
       seen = new Set();
@@ -2217,15 +2703,15 @@ function fn_root_o5if_6(root) {
         }
         await say(("Memorizing " + ((c.group || c.name))), c.styles.length);
         for (let s of c.styles) {
-          const home = c.group || c.name;
-          const key = (s.name + "|") + s.codes[0];
+          home = c.group || c.name;
+          key = (s.name + "|") + s.codes[0];
           if (seen.has(key)) {
             continue;
           }
           seen.add(key);
-          const tm = /^~([A-Z0-9-]+)~text$/.exec(s.codes[0]);
-          const pat = tm ? tagPattern(tm[1]) : patternOf(s.codes[0]);
-          const nice = ((FB.kdUI.CORE_NAMES || {}))[s.name];
+          tm = /^~([A-Z0-9-]+)~text$/.exec(s.codes[0]);
+          pat = tm ? tagPattern(tm[1]) : patternOf(s.codes[0]);
+          nice = ((FB.kdUI.CORE_NAMES || {}))[s.name];
           const e = {kind: "style", name: (tm ? (("The " + s.name) + " tag") : (nice || s.name)), cat: home, codes: s.codes, pat: pat, tag: (tm ? tm[1] : ""), core: (!(!nice)), keys: new Set(keyWords((((((s.name + " ") + ((nice || ""))) + " ") + home) + ((nice ? " core" : "")))))};
           entries.push(e);
           n += 1;
@@ -2236,17 +2722,26 @@ function fn_root_o5if_6(root) {
         }
       }
       await say("Learning the badges", 11);
-      ["soft", "solid", "outline", "dashed", "pill", "square", "tag", "glow", "gradient", "glass", "dot"].forEach((s) => entries.push({kind: "style", name: (s + " badge"), cat: "Badges", codes: [(("{badge text | blue | " + s) + "}")], pat: null, keys: new Set(["badge", "badges", s])}));
+      function each_s_4(s) {
+        return entries.push({kind: "style", name: (s + " badge"), cat: "Badges", codes: [(("{badge text | blue | " + s) + "}")], pat: null, keys: new Set(["badge", "badges", s])});
+      }
+      ["soft", "solid", "outline", "dashed", "pill", "square", "tag", "glow", "gradient", "glass", "dot"].forEach(each_s_4);
       df = new Map();
-      entries.forEach((e) => e.keys.forEach((k) => df.set(k, (((df.get(k) || 0)) + 1))));
+      function each_e(e) {
+        function each_k_3(k) {
+          return df.set(k, (((df.get(k) || 0)) + 1));
+        }
+        return e.keys.forEach(each_k_3);
+      }
+      entries.forEach(each_e);
       index = {entries: entries, cats: cats, df: df, styles: n, topics: TOPICS.length};
       await say("All done", 0);
       return index;
     }
-    training = fn_5();
+    training = fn_6();
     return training;
   }
-  Lib.train = fn_onstep;
+  Lib.train = train_2;
   function hash(s) {
     let x;
     x = 0;
@@ -2255,9 +2750,11 @@ function fn_root_o5if_6(root) {
     }
     return x;
   }
-  pick = (arr, seed) => arr[(seed % arr.length)];
+  function pick(arr, seed) {
+    return arr[(seed % arr.length)];
+  }
   function bySyntax(q) {
-    let m, raw, best, shapeQ, near;
+    let m, raw, best, mm, op, r2, m2, shapeQ, near, s, d;
     m = /`([^`]+)`/.exec(q);
     raw = ((m ? m[1] : q)).trim();
     if ((!/[^A-Za-z0-9 ]/.test(raw)) || /\s{2,}/.test(raw)) {
@@ -2271,7 +2768,7 @@ function fn_root_o5if_6(root) {
       if ((e.kind !== "style") || (!e.pat)) {
         continue;
       }
-      const mm = e.pat.re.exec(raw);
+      mm = e.pat.re.exec(raw);
       if (mm) {
         const sc = e.pat.fixed;
         if ((!best) || (sc > best.sc)) {
@@ -2282,10 +2779,13 @@ function fn_root_o5if_6(root) {
           best = {e: e, sc: (e.pat.fixed - 2), color: "", text: ""};
         }
       } else {
-        const op = e.pat.pre.replace(e.pat.tok, "\u0001");
+        op = e.pat.pre.replace(e.pat.tok, "\u0001");
         if ((op.length > 1) && (raw.length >= 2)) {
-          const r2 = new RegExp((("^" + op.split("").map((c) => ((c === "\u0001") ? "([A-Z]{1,2})" : esc(c))).join("")) + "$"));
-          const m2 = r2.exec(raw);
+          function map_c_12(c) {
+            return (c === "\u0001") ? "([A-Z]{1,2})" : esc(c);
+          }
+          r2 = RegExp((("^" + op.split("").map(map_c_12).join("")) + "$"));
+          m2 = r2.exec(raw);
           if (m2) {
             const sc = e.pat.fixed - 2;
             if ((!best) || (sc > best.sc)) {
@@ -2304,8 +2804,8 @@ function fn_root_o5if_6(root) {
       if ((e.kind !== "style") || (!e.pat)) {
         continue;
       }
-      const s = e.pat.shape.replace(/[A-Za-z]{3,}/g, "text");
-      const d = sim(shapeQ, s);
+      s = e.pat.shape.replace(/[A-Za-z]{3,}/g, "text");
+      d = sim(shapeQ, s);
       if ((!near) || (d > near.d)) {
         near = {e: e, d: d};
       }
@@ -2359,14 +2859,32 @@ function fn_root_o5if_6(root) {
       }
       return {e: e, sc: sc};
     }
-    res = index.entries.map(map_e).filter((x) => (x.sc > 0)).sort((a, b) => (b.sc - a.sc));
+    function keep_x_7(x) {
+      return x.sc > 0;
+    }
+    function compare_a_12(a, b) {
+      return b.sc - a.sc;
+    }
+    res = index.entries.map(map_e).filter(keep_x_7).sort(compare_a_12);
     return res;
   }
-  chipLine = (e, n) => e.codes.slice(0, (n || 8)).map((c) => c.replace(/text/, "Aa")).join(" ");
-  letters = (e) => e.codes.map((c) => colorToken(c)).filter(Boolean);
-  fmtSyntax = (e) => (e.pat ? e.pat.shape : e.codes[0]);
+  function chipLine(e, n) {
+    function map_c_13(c) {
+      return c.replace(/text/, "Aa");
+    }
+    return e.codes.slice(0, (n || 8)).map(map_c_13).join(" ");
+  }
+  function letters(e) {
+    function map_c_14(c) {
+      return colorToken(c);
+    }
+    return e.codes.map(map_c_14).filter(Boolean);
+  }
+  function fmtSyntax(e) {
+    return e.pat ? e.pat.shape : e.codes[0];
+  }
   function styleAnswer(hit, q, seed) {
-    let e, intro, codes, syn, cl, md, fact;
+    let e, intro, codes, syn, cl, md, raw, fact;
     e = hit.e;
     intro = pick(["Ooh, good pick!", "Great question!", "Ah, a classic!", "Let me pull that book off my shelf...", "I love this one!", "Fun one!"], seed);
     codes = e.tag ? tagForm(e) : e.codes;
@@ -2381,10 +2899,13 @@ function fn_root_o5if_6(root) {
     }
     md += ("\n**Try it:** " + ((e.tag ? codes[0].replace(/text/, "Aa") : chipLine(e, 8)))) + "\n";
     if (cl.length > 1) {
-      md += ((("\n**Colors (" + cl.length) + "):** ") + cl.map((c) => (("`" + c) + "`")).join(" ")) + " in rainbow order.\n";
+      function map_c_15(c) {
+        return ("`" + c) + "`";
+      }
+      md += ((("\n**Colors (" + cl.length) + "):** ") + cl.map(map_c_15).join(" ")) + " in rainbow order.\n";
     }
     if (hit.text) {
-      const raw = e.tag ? codes[0].replace(/text/, hit.text) : e.codes[0].split(colorToken(e.codes[0])).join((hit.color || colorToken(e.codes[0]))).replace(/text/, hit.text);
+      raw = e.tag ? codes[0].replace(/text/, hit.text) : e.codes[0].split(colorToken(e.codes[0])).join((hit.color || colorToken(e.codes[0]))).replace(/text/, hit.text);
       md += ((("\n**Your version:** `" + raw) + "`\n\n**Live:** ") + raw) + "\n";
     }
     fact = (e.cat === "Core") ? "Core styles are the ones I would use first." : (((e.cat === "Unique styles") ? "Each unique family has dozens of numbered looks." : "You can find every style in the **Chips** button, hover a circle to read its name."));
@@ -2403,12 +2924,18 @@ function fn_root_o5if_6(root) {
   function overview() {
     let lines;
     lines = [];
-    index.cats.forEach((l, c) => lines.push(((((("- **" + c) + "** (") + l.length) + "): ") + ((CATINFO[c] || "")))));
+    function each_l_5(l, c) {
+      return lines.push(((((("- **" + c) + "** (") + l.length) + "): ") + ((CATINFO[c] || ""))));
+    }
+    index.cats.forEach(each_l_5);
     return {md: (((((((("I have studied **" + index.styles) + " chip styles** in ") + index.cats.size) + " shelves and **") + index.topics) + " Keydown topics**. Ask me about any of them!\n\n") + lines.join("\n")) + "\n\nTry: *what is a Gel Bubble Chip*, `#C#text#`, *how do I make a table* or *surprise me*."), actions: []};
   }
   function surprise(seed) {
     let pool, e, r;
-    pool = index.entries.filter((e) => (((e.kind === "style") && (e.cat !== "Style packs")) && (e.cat !== "Badges")));
+    function keep_e(e) {
+      return ((e.kind === "style") && (e.cat !== "Style packs")) && (e.cat !== "Badges");
+    }
+    pool = index.entries.filter(keep_e);
     e = pool[(((seed + Date.now())) % pool.length)];
     r = styleAnswer({e: e}, "", seed);
     r.md = "Here is a surprise from the shelf!\n\n" + r.md.replace(/^[^]*?\n\n/, "");
@@ -2416,13 +2943,15 @@ function fn_root_o5if_6(root) {
     return r;
   }
   function social(q, seed) {
-    let t, aboutLib, R, MORE;
+    let t, aboutLib, MORE;
     t = q.toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
     if ((!t) || (t.split(" ").length > 14)) {
       return null;
     }
     aboutLib = (/\b(you|youre|you're|ur|u|lib|bear|bot)\b/.test(t) || (t.split(" ").length <= 3));
-    R = (list, acts) => ({md: pick(list, seed), actions: (acts || [])});
+    function R(list, acts) {
+      return {md: pick(list, seed), actions: (acts || [])};
+    }
     MORE = [{kind: "ask", label: "What do you know?", icon: "help", text: "What can you do?"}];
     if (((aboutLib && /\b(stupid|dumb|idiot|useless|trash|garbage|suck|sucks|terrible|awful|worst|hate you|shut up|annoying|bad bot|ugly|moron|loser|bad|wrong|rubbish|pathetic|lame|boring)\b/.test(t)) && (!/\b(not|isnt|isn't|never)\s+(stupid|bad|useless)\b/.test(t)))) {
       return R(["Ouch, that ++O}stung a little++! I am a small bear with a big book, and I do not know everything. Tell me what went wrong and I will ++Y##try again++!", "That is fair, I am #C#still learning#! Tell me what you were looking for and I will dig through my shelves again!", "I hear you! Bad day or bad answer, I am here either way. Ask me again, a bit differently, and I will ++Y##do my best++!", "Okay, okay, I will go back to my ++C}books++! What were you trying to find or write?"], MORE);
@@ -2451,7 +2980,7 @@ function fn_root_o5if_6(root) {
     return null;
   }
   function reply(qRaw) {
-    let q, seed, lq, soc, sm, syn, res, top, close;
+    let q, seed, lq, m, cmd, arg, soc, sm, syn, res, top, main, more, r, close;
     q = String((qRaw || "")).trim();
     seed = hash(q.toLowerCase());
     lq = (" " + words(q).join(" ")) + " ";
@@ -2459,9 +2988,9 @@ function fn_root_o5if_6(root) {
       return {md: "Ask me anything about Keydown!", actions: []};
     }
     if (q[0] === "/") {
-      const m = /^\/(\w+)\s*(.*)$/.exec(q);
-      const cmd = m ? m[1].toLowerCase() : "";
-      const arg = m ? m[2].trim() : "";
+      m = /^\/(\w+)\s*(.*)$/.exec(q);
+      cmd = m ? m[1].toLowerCase() : "";
+      arg = m ? m[2].trim() : "";
       if (((cmd === "guide") || (cmd === "browse")) || (cmd === "styles")) {
         return {md: "Here is my guide! Pick a shelf, then tap a style to hear all about it.", guide: (arg || ""), actions: []};
       }
@@ -2506,28 +3035,42 @@ function fn_root_o5if_6(root) {
     res = search(q);
     top = res[0];
     if (top && (top.sc >= 2)) {
-      const main = (top.e.kind === "topic") ? topicAnswer(top.e.topic, seed) : styleAnswer({e: top.e}, q, seed);
-      const more = res.slice(1, 6).filter((r) => (((r.sc >= (top.sc * 0.62)) && (r.e !== top.e)) && (r.e.kind === "style")));
+      main = (top.e.kind === "topic") ? topicAnswer(top.e.topic, seed) : styleAnswer({e: top.e}, q, seed);
+      function keep_r_3(r) {
+        return ((r.sc >= (top.sc * 0.62)) && (r.e !== top.e)) && (r.e.kind === "style");
+      }
+      more = res.slice(1, 6).filter(keep_r_3);
       if (more.length) {
-        main.md += "\n\n**You might also like:**\n" + more.slice(0, 4).map((r) => (((((("- " + r.e.codes[0].replace(/text/, "Aa")) + " ") + r.e.name) + " `") + fmtSyntax(r.e)) + "`")).join("\n");
+        function map_r_3(r) {
+          return ((((("- " + r.e.codes[0].replace(/text/, "Aa")) + " ") + r.e.name) + " `") + fmtSyntax(r.e)) + "`";
+        }
+        main.md += "\n\n**You might also like:**\n" + more.slice(0, 4).map(map_r_3).join("\n");
       }
       return main;
     }
     if (syn && syn.near) {
-      const r = styleAnswer({e: syn.e}, q, seed);
+      r = styleAnswer({e: syn.e}, q, seed);
       r.md = "I do not know that exact syntax, but this is the closest one I have studied:\n\n" + r.md;
       return r;
     }
-    close = res.slice(0, 4).map((r) => ("- " + r.e.name)).join("\n");
+    function map_r_4(r) {
+      return "- " + r.e.name;
+    }
+    close = res.slice(0, 4).map(map_r_4).join("\n");
     return {md: ((pick(["Hmm, my shelves are quiet on that one!", "I could not find that in ++C}Keydown++!", "That one ++Y##stumped this bear++!"], seed) + " Try the name of a chip (like *Aero chip*), a syntax (like `++R+text++`) or a topic (like *tables*).") + ((close ? ("\n\nMaybe:\n" + close) : ""))), actions: [{label: "What do you know?", icon: "lightbulb", kind: "ask", text: "what can you do"}]};
   }
   Lib.reply = reply;
   Lib.SUGGEST = ["What can you do?", "Create a glossy red pill style", "Write a debounce function", "Write a project plan for a school garden", "What is a Gel Bubble Chip?", "Tell me a joke", "/guide", "Can I train my own AI?"];
-  MODEL_URL = () => (root.__LIBBASE ? (root.__LIBBASE + "libwrite-model.json") : "libwrite-model.json?v=20261214b");
+  function MODEL_URL() {
+    return root.__LIBBASE ? (root.__LIBBASE + "libwrite-model.json") : "libwrite-model.json?v=20261214b";
+  }
   PRE_WRITE = /^\s*(\/write\b|(?:please |kindly |can you |could you |would you |help me |i need |i want |i would like |i'd like |let's |lets )?(?:write|draft|create|make|prepare|compose|generate|put together|build|produce|give me|plan|outline|summari[sz]e|compare)\b|(?:a|an|my|the)\s+(?:readme|changelog|cover letter|press release|faq)\b)/i;
   AGAIN = /^\s*(?:make it |try |do it |write it |give me )?(shorter|longer|more formal|formal|friendlier|more casual|casual|another|again|a different|different|redo|rewrite)\b/i;
   lastWrite = null;
-  Lib.ensureWriter = () => (root.LibWrite ? root.LibWrite.load(MODEL_URL()) : Promise.reject(new Error("The writer is not here.")));
+  function ensure_writer() {
+    return root.LibWrite ? root.LibWrite.load(MODEL_URL()) : Promise.reject(Error("The writer is not here."));
+  }
+  Lib.ensureWriter = ensure_writer;
   function smart(q) {
     let LW, seed, c, v, d;
     LW = root.LibWrite;
@@ -2545,7 +3088,10 @@ function fn_root_o5if_6(root) {
     }
     d = LW.dateQ(q);
     if (d) {
-      return {md: (d.name ? (((("#C#" + d.name.replace(/^./, (x) => x.toUpperCase())) + "#: ++Y##") + d.text) + "++!") : (("It is ++Y##" + d.text) + "++!")), actions: []};
+      function replace_x(x) {
+        return x.toUpperCase();
+      }
+      return {md: (d.name ? (((("#C#" + d.name.replace(/^./, replace_x)) + "#: ++Y##") + d.text) + "++!") : (("It is ++Y##" + d.text) + "++!")), actions: []};
     }
     return null;
   }
@@ -2567,9 +3113,12 @@ function fn_root_o5if_6(root) {
   }
   document.addEventListener("selectionchange", on_selectionchange);
   SUM_RE = /^\s*(\/summari[sz]e\b|(?:please |can you |could you |kindly )?(?:summari[sz]e|sum up|give me (?:a |the )?(?:summary|tl;?dr)|tl;?dr|shorten)\b|what(?:'s| is) (?:this|the|my) (?:document|page|doc|note|text|file) about)/i;
-  Lib.wantsSummary = (q) => SUM_RE.test(q);
+  function wants_summary(q) {
+    return SUM_RE.test(q);
+  }
+  Lib.wantsSummary = wants_summary;
   function currentDocText(inline) {
-    let ta;
+    let m, p, c, ta;
     if (inline && (inline.length >= 160)) {
       return {text: inline, from: "what you pasted"};
     }
@@ -2577,9 +3126,9 @@ function fn_root_o5if_6(root) {
       return {text: lastSelText, from: "your selected text"};
     }
     try {
-      const m = /^#\/p\/([\w-]+)/.exec((location.hash || ""));
+      m = /^#\/p\/([\w-]+)/.exec((location.hash || ""));
       if (m && FB.get) {
-        const p = FB.get(m[1]);
+        p = FB.get(m[1]);
         if (p && p.body) {
           return {text: p.body, from: (("the page \"" + ((p.title || "Untitled"))) + "\"")};
         }
@@ -2602,7 +3151,7 @@ function fn_root_o5if_6(root) {
       }
     }
     try {
-      const c = document.getElementById("wysiwyg-canvas");
+      c = document.getElementById("wysiwyg-canvas");
       if ((c && root.kdDoc) && root.kdDoc.sourceOf) {
         const t = root.kdDoc.sourceOf(c);
         if (t && (t.trim().length > 20)) {
@@ -2621,7 +3170,7 @@ function fn_root_o5if_6(root) {
     return null;
   }
   lastSum = null;
-  function fn_text_3(text, opts) {
+  function summary_flow(text, opts) {
     let LW, low, inline, src, r, st, lines, plain;
     LW = root.LibWrite;
     if ((!LW) || (!LW.summarize)) {
@@ -2645,23 +3194,40 @@ function fn_root_o5if_6(root) {
     st = r.stats;
     lines = [(((((("Here is a " + "#C#") + opts.length) + "# summary of ") + src.from) + (((r.title && (src.from.indexOf(r.title) < 0)) ? ((" (++C}" + r.title.replace(/[+#]/g, "")) + "++)") : ""))) + "! I only used ++Y##your own sentences++, so nothing in it is made up."), ""];
     lines.push(("**In short:** " + r.sentences[0]), "");
-    r.sentences.slice(1).forEach((x) => lines.push(("- " + x)));
+    function each_x_9(x) {
+      return lines.push(("- " + x));
+    }
+    r.sentences.slice(1).forEach(each_x_9);
     if (r.terms.length) {
-      lines.push("", ("**Key terms:** " + r.terms.map((t) => (("++C}" + t) + "++")).join(" ")));
+      function map_t_2(t) {
+        return ("++C}" + t) + "++";
+      }
+      lines.push("", ("**Key terms:** " + r.terms.map(map_t_2).join(" ")));
     }
     if (r.heads.length > 1) {
       lines.push("", ("**Sections:** " + r.heads.slice(1, 9).join(", ")));
     }
     lines.push("", ((((((((("-# " + st.words) + " words, about ") + st.minutes) + " min to read, ") + st.sections) + " section") + (((st.sections === 1) ? "" : "s"))) + ((st.tasks ? (((", " + st.tasks) + " open task") + (((st.tasks === 1) ? "" : "s"))) : ""))) + ((st.placeholders ? ((((", " + st.placeholders) + " yellow chip") + (((st.placeholders === 1) ? "" : "s"))) + " still to fill in") : ""))));
-    plain = (("## Summary\n\n" + r.sentences.map((x) => ("- " + x)).join("\n")) + ((r.terms.length ? ("\n\nKey terms: " + r.terms.join(", ")) : ""))) + "\n";
+    function map_x_13(x) {
+      return "- " + x;
+    }
+    plain = (("## Summary\n\n" + r.sentences.map(map_x_13).join("\n")) + ((r.terms.length ? ("\n\nKey terms: " + r.terms.join(", ")) : ""))) + "\n";
     return {md: lines.join("\n"), actions: [{kind: "insert", label: "Insert", icon: "plus", text: plain}, {kind: "copy", label: "Copy", icon: "copy", text: plain}, {kind: "sum", label: "Shorter", icon: "minus", len: "short"}, {kind: "sum", label: "Longer", icon: "plus", len: "long"}]};
   }
-  Lib.summaryFlow = fn_text_3;
-  FACTS_URL = () => (root.__LIBBASE ? (root.__LIBBASE + "libfacts.json") : "libfacts.json?v=20261214b");
-  Lib.ensureFacts = () => (root.LibWrite ? root.LibWrite.loadFacts(FACTS_URL()) : Promise.reject(new Error("no writer")));
-  Lib.isSocial = (q) => (!(!social(q, 0)));
+  Lib.summaryFlow = summary_flow;
+  function FACTS_URL() {
+    return root.__LIBBASE ? (root.__LIBBASE + "libfacts.json") : "libfacts.json?v=20261214b";
+  }
+  function ensure_facts() {
+    return root.LibWrite ? root.LibWrite.loadFacts(FACTS_URL()) : Promise.reject(Error("no writer"));
+  }
+  Lib.ensureFacts = ensure_facts;
+  function is_social(q) {
+    return !(!social(q, 0));
+  }
+  Lib.isSocial = is_social;
   lastFact = null;
-  function fn_text_4(text) {
+  function doc_flow(text) {
     let LW, src, r, seed;
     LW = root.LibWrite;
     if ((!LW) || (!LW.askDoc)) {
@@ -2676,11 +3242,14 @@ function fn_root_o5if_6(root) {
       return null;
     }
     seed = hash(text.toLowerCase());
-    return {md: (((((((pick(["Here is what I found in ", "From ", "Looking through "], seed) + "#C#") + src.from) + "#") + (((r.length > 1) ? ", the closest sentences:" : ", the closest sentence:"))) + "\n\n") + r.map((x) => ("> " + x)).join("\n\n")) + "\n\nI only quote your own words, so nothing is made up!"), actions: [{kind: "ask", label: "Summarize it", icon: "sparkle", text: "summarize this"}]};
+    function map_x_14(x) {
+      return "> " + x;
+    }
+    return {md: (((((((pick(["Here is what I found in ", "From ", "Looking through "], seed) + "#C#") + src.from) + "#") + (((r.length > 1) ? ", the closest sentences:" : ", the closest sentence:"))) + "\n\n") + r.map(map_x_14).join("\n\n")) + "\n\nI only quote your own words, so nothing is made up!"), actions: [{kind: "ask", label: "Summarize it", icon: "sparkle", text: "summarize this"}]};
   }
-  Lib.docFlow = fn_text_4;
-  function fn_text_5(text) {
-    let LW, seed, more, f;
+  Lib.docFlow = doc_flow;
+  function fact_flow(text) {
+    let LW, seed, more, n, bear, a, f, near;
     LW = root.LibWrite;
     if ((!LW) || (!LW.factsReady())) {
       return null;
@@ -2688,7 +3257,7 @@ function fn_root_o5if_6(root) {
     seed = hash(text.toLowerCase());
     more = /^\s*(tell me more|more( please)?|what else|anything else|another one|go on|and\??|another)\s*[?!.]*$/i.test(text);
     if (more && lastFact) {
-      const n = LW.factNear(lastFact.q, lastFact.shown)[0];
+      n = LW.factNear(lastFact.q, lastFact.shown)[0];
       if (n) {
         lastFact.shown.push(n.i);
         return {md: (pick(["Here is something close to that! %bingo.C(Fact) ", "There is more! %bingo.C(Fact) ", "Related, from my shelf: %bingo.C(Fact) "], seed) + n.a), actions: [{kind: "ask", label: "Tell me more", icon: "sparkle", text: "tell me more"}]};
@@ -2699,8 +3268,8 @@ function fn_root_o5if_6(root) {
       return null;
     }
     if (/^\s*(tell me|give me|got|do you have|share)\s+(a |an |some |another )?(fun |random |cool |interesting )?(bear |animal |science |space )?(fact|facts|trivia)\b|^\s*(another|one more) fact\b|^\s*fun fact/i.test(text)) {
-      const bear = /bear/i.test(text);
-      const a = LW.randomFact((bear ? (seed % 20) : (seed + (Date.now() % 1000))));
+      bear = /bear/i.test(text);
+      a = LW.randomFact((bear ? (seed % 20) : (seed + (Date.now() % 1000))));
       return {md: ("Here is a #C#fun fact#! " + a), actions: [{kind: "ask", label: "Another fact", icon: "sparkle", text: "Tell me a fun fact"}, {kind: "ask", label: "A bear fact", icon: "sparkle", text: "Tell me a bear fact"}]};
     }
     f = LW.fact(text);
@@ -2709,18 +3278,29 @@ function fn_root_o5if_6(root) {
       return {md: (pick(["Good question! %bingo.C(Fact) ", "Ooh, I know this one! %bingo.C(Fact) ", "Let me check my shelf... %bingo.C(Fact) "], seed) + f.a), actions: [{kind: "ask", label: "Tell me more", icon: "sparkle", text: "tell me more"}]};
     }
     if (LW.generalQuestion(text)) {
-      const near = LW.factNear(LW.fixTypos(text)).filter((x) => (x.score >= 0.34)).slice(0, 2);
+      function keep_x_8(x) {
+        return x.score >= 0.34;
+      }
+      near = LW.factNear(LW.fixTypos(text)).filter(keep_x_8).slice(0, 2);
       if (near.length) {
-        return {md: ("I am not sure I understood that one! " + "Did you mean one of these?"), actions: near.map((x) => ({kind: "ask", label: (LW.factQuestion ? LW.factQuestion(x.i) : "This one"), icon: "help", text: (LW.factQuestion ? LW.factQuestion(x.i) : text)}))};
+        function map_x_15(x) {
+          return {kind: "ask", label: (LW.factQuestion ? LW.factQuestion(x.i) : "This one"), icon: "help", text: (LW.factQuestion ? LW.factQuestion(x.i) : text)};
+        }
+        return {md: ("I am not sure I understood that one! " + "Did you mean one of these?"), actions: near.map(map_x_15)};
       }
       return {md: (pick(["Hmm, that one is not on my shelves!", "I do not know that one, and I would rather say so than guess!"], seed) + " I mostly know ++C}Keydown++, the Radii Office apps and ++Y##writing documents++, plus a shelf of facts about bears, animals, space, the body, science, history and computers. I can also ++Y##calculate++, ++Y##convert units++ and ++Y##summarize your document++. For anything else, a search engine will do better than a small bear!"), actions: [{kind: "ask", label: "What do you know?", icon: "help", text: "What can you do?"}, {kind: "ask", label: "A bear fact", icon: "sparkle", text: "Tell me a bear fact"}]};
     }
     return null;
   }
-  Lib.factFlow = fn_text_5;
-  esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]));
-  function fn_text_6(text, kind) {
-    let SK, seed;
+  Lib.factFlow = fact_flow;
+  function esc2(t) {
+    function replace_c_3(c) {
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c];
+    }
+    return String(t).replace(/[&<>"]/g, replace_c_3);
+  }
+  function skill_flow(text, kind) {
+    let SK, seed, full, ts, fl, nice, acts, out;
     SK = root.LibSkills;
     if (!SK) {
       return null;
@@ -2729,11 +3309,14 @@ function fn_root_o5if_6(root) {
     if (kind === "style") {
       const r = SK.style(text);
       if (r.ask) {
-        return {md: "I would love to design a style with you! Describe it in your own words, with a ++C}color++, a ++C}finish++ (glossy, flat, glass, neon, outline, striped, dotted, rainbow, gradient, paper, 3D, sunken) and a ++C}shape++ (pill, square, leaf, blob). For example:", actions: ["Create a glossy red pill style", "Make a neon cyan chip called night owl", "Design a striped orange badge", "Create a frosted glass lavender label", "Make a paper sticker style in yellow"].map((t) => ({kind: "ask", label: t.replace(/^(Create|Make|Design) an? /, ""), icon: "sparkle", text: t}))};
+        function map_t_3(t) {
+          return {kind: "ask", label: t.replace(/^(Create|Make|Design) an? /, ""), icon: "sparkle", text: t};
+        }
+        return {md: "I would love to design a style with you! Describe it in your own words, with a ++C}color++, a ++C}finish++ (glossy, flat, glass, neon, outline, striped, dotted, rainbow, gradient, paper, 3D, sunken) and a ++C}shape++ (pill, square, leaf, blob). For example:", actions: ["Create a glossy red pill style", "Make a neon cyan chip called night owl", "Design a striped orange badge", "Create a frosted glass lavender label", "Make a paper sticker style in yellow"].map(map_t_3)};
       }
       const md = (((((((((((pick(["Ooh, fun! Here is your new style: ", "Done! Meet your new style: ", "I designed it for you! "], seed) + "++C}") + r.name.replace(/-/g, " ")) + "++\n\n") + "This is a real Keydown `@style` definition. Put the line below **once** on a page, then wrap your words in `{!") + r.name) + "}` and `{/") + r.name) + "}` anywhere on that page:\n\n```\n") + r.def) + "\n```\n\n**Use it:** `") + r.use) + "`\n\n-# Tweak it by saying \"bigger\", \"rounder\", \"darker\", \"more glow\", \"another color\" or \"flatter\"!";
-      const full = ((r.def + "\n\n") + r.use.replace("Your words", "Your words here")) + "\n";
-      function fn_6() {
+      full = ((r.def + "\n\n") + r.use.replace("Your words", "Your words here")) + "\n";
+      function node_2() {
         let wrap;
         wrap = h("div", {class: "libstyleprev"});
         function each_6([bg, fg]) {
@@ -2746,27 +3329,39 @@ function fn_root_o5if_6(root) {
         wrap.style.cssText = "display:flex;gap:8px;margin:8px 0";
         return wrap;
       }
-      return {md: md, node: fn_6, actions: [{kind: "insert", label: "Insert", icon: "plus", text: full}, {kind: "copy", label: "Copy definition", icon: "copy", text: r.def}, {kind: "copy", label: "Copy as CSS", icon: "copy", text: r.css}].concat(["Make it bigger", "Make it rounder", "More glow", "Flatter", "Another color"].map((t) => ({kind: "ask", label: t, icon: "sparkle", text: t})))};
+      function map_t_4(t) {
+        return {kind: "ask", label: t, icon: "sparkle", text: t};
+      }
+      return {md: md, node: node_2, actions: [{kind: "insert", label: "Insert", icon: "plus", text: full}, {kind: "copy", label: "Copy definition", icon: "copy", text: r.def}, {kind: "copy", label: "Copy as CSS", icon: "copy", text: r.css}].concat(["Make it bigger", "Make it rounder", "More glow", "Flatter", "Another color"].map(map_t_4))};
     }
     if (kind === "code") {
       const r = SK.code(text);
       if (!r) {
-        const ts = SK.codeTitles().sort(() => (Math.random() - 0.5)).slice(0, 8);
-        return {md: (("I write code from a shelf of **" + SK.codeCount()) + " patterns** that I know well (JavaScript, Python, HTML and CSS), and that one is not on it yet! I would rather say so than write something broken. Here are a few I can do:"), actions: ts.map((t) => ({kind: "ask", label: t, icon: "file", text: ("Write " + t.toLowerCase())}))};
+        function compare_2() {
+          return Math.random() - 0.5;
+        }
+        ts = SK.codeTitles().sort(compare_2).slice(0, 8);
+        function map_t_5(t) {
+          return {kind: "ask", label: t, icon: "file", text: ("Write " + t.toLowerCase())};
+        }
+        return {md: (("I write code from a shelf of **" + SK.codeCount()) + " patterns** that I know well (JavaScript, Python, HTML and CSS), and that one is not on it yet! I would rather say so than write something broken. Here are a few I can do:"), actions: ts.map(map_t_5)};
       }
-      const fl = {js: "javascript", py: "python", html: "html"}[r.lang];
-      const nice = {js: "JavaScript", py: "Python", html: "HTML"}[r.lang];
+      fl = {js: "javascript", py: "python", html: "html"}[r.lang];
+      nice = {js: "JavaScript", py: "Python", html: "HTML"}[r.lang];
       let md = (((((((((((pick(["Here you go! ", "Easy one! ", "Coming right up! "], seed) + "**") + r.title) + "** in ") + nice) + ". ") + r.note) + ((r.other ? (("\n\n-# I only write JavaScript, Python and HTML, so here is the " + nice) + " version of the same idea!") : ""))) + "\n\n```") + fl) + "\n") + r.src) + "\n```";
-      const acts = [{kind: "copy", label: "Copy code", icon: "copy", text: r.src}, {kind: "insert", label: "Insert", icon: "plus", text: (((("```" + fl) + "\n") + r.src) + "\n```\n")}].concat(r.langs.map((l2) => ({kind: "ask", label: ("In " + {js: "JavaScript", py: "Python", html: "HTML"}[l2]), icon: "file", text: ("now in " + {js: "javascript", py: "python", html: "html"}[l2])})));
-      const out = {md: md, actions: acts};
+      function map_l2(l2) {
+        return {kind: "ask", label: ("In " + {js: "JavaScript", py: "Python", html: "HTML"}[l2]), icon: "file", text: ("now in " + {js: "javascript", py: "python", html: "html"}[l2])};
+      }
+      acts = [{kind: "copy", label: "Copy code", icon: "copy", text: r.src}, {kind: "insert", label: "Insert", icon: "plus", text: (((("```" + fl) + "\n") + r.src) + "\n```\n")}].concat(r.langs.map(map_l2));
+      out = {md: md, actions: acts};
       if (r.lang === "html") {
-        function fn_7() {
+        function node_3() {
           let f;
           f = h("iframe", {sandbox: "allow-scripts", style: "width:100%;height:170px;border:1px solid var(--line,#25343b);border-radius:10px;background:#fff;margin:6px 0"});
           f.srcdoc = ("<!doctype html><meta charset=\"utf-8\"><body style=\"margin:12px\">" + r.src) + "</body>";
           return f;
         }
-        out.node = fn_7;
+        out.node = node_3;
       }
       return out;
     }
@@ -2776,8 +3371,11 @@ function fn_root_o5if_6(root) {
     }
     return null;
   }
-  Lib.skillFlow = fn_text_6;
-  Lib.wantsWrite = (q) => (PRE_WRITE.test(q) || (lastWrite && AGAIN.test(q)));
+  Lib.skillFlow = skill_flow;
+  function wants_write(q) {
+    return PRE_WRITE.test(q) || (lastWrite && AGAIN.test(q));
+  }
+  Lib.wantsWrite = wants_write;
   function writeDoc(request, opts) {
     let LW, req, r, topic, md, doc;
     LW = root.LibWrite;
@@ -2806,19 +3404,31 @@ function fn_root_o5if_6(root) {
     let list, g, sorted;
     list = root.LibWrite.types();
     g = guesses || [];
-    sorted = g.map((id) => list.find((t) => (t.id === id))).filter(Boolean).concat(list.filter((t) => (g.indexOf(t.id) < 0)));
-    return {md: msg, actions: sorted.slice(0, 12).map((t) => ({kind: "write", label: t.name, icon: "file", request: ("write " + ((topic ? ("about " + topic) : "a document"))), opts: {type: t.id}}))};
+    function map_id_2(id) {
+      function find_t_3(t) {
+        return t.id === id;
+      }
+      return list.find(find_t_3);
+    }
+    function keep_t_4(t) {
+      return g.indexOf(t.id) < 0;
+    }
+    sorted = g.map(map_id_2).filter(Boolean).concat(list.filter(keep_t_4));
+    function map_t_6(t) {
+      return {kind: "write", label: t.name, icon: "file", request: ("write " + ((topic ? ("about " + topic) : "a document"))), opts: {type: t.id}};
+    }
+    return {md: msg, actions: sorted.slice(0, 12).map(map_t_6)};
   }
-  function fn_text_7(text, extra) {
-    let LW, m;
+  function write_flow(text, extra) {
+    let LW, m, w, o;
     LW = root.LibWrite;
     if ((!LW) || (!LW.ready())) {
       return null;
     }
     m = AGAIN.exec(text);
     if ((lastWrite && m) && (!((LW.looksLikeWrite(text) && (!/^\s*(another|again|redo|rewrite|different|a different)\b/i.test(text)))))) {
-      const w = m[1].toLowerCase();
-      const o = Object.assign({}, lastWrite.opts, {seed: (((lastWrite.opts.seed || 0)) + 1)});
+      w = m[1].toLowerCase();
+      o = Object.assign({}, lastWrite.opts, {seed: (((lastWrite.opts.seed || 0)) + 1)});
       if (w === "shorter") {
         o.length = "short";
       } else if (w === "longer") {
@@ -2835,8 +3445,10 @@ function fn_root_o5if_6(root) {
     }
     return null;
   }
-  Lib.writeFlow = fn_text_7;
-  sheetReply = (md) => ({md: (md || "I opened **My Cheatsheet** for you!"), sheet: true, actions: [{kind: "sheet", label: "Open it again", icon: "book"}]});
+  Lib.writeFlow = write_flow;
+  function sheetReply(md) {
+    return {md: (md || "I opened **My Cheatsheet** for you!"), sheet: true, actions: [{kind: "sheet", label: "Open it again", icon: "book"}]};
+  }
   function saveReply(arg) {
     let code;
     code = String((arg || "")).replace(/^`+|`+$/g, "").trim();
@@ -2846,9 +3458,11 @@ function fn_root_o5if_6(root) {
     return {md: (("Saving `" + code.replace(/`/g, "")) + "` to **My Cheatsheet**!"), save: {code: code, name: ""}, actions: [{kind: "sheet", label: "Open My Cheatsheet", icon: "book"}]};
   }
   SHEET_ASK = /^\s*(show|open|see|view)?\s*(me\s+)?(my\s+)?cheat\s?sheet\s*[?!.]*$|^\s*(show|open|see|view)\s+(me\s+)?my\s+(favorites|saved styles)\s*[?!.]*$/i;
-  shown = (code) => code.replace(/\btext\b/, "Aa");
+  function shown(code) {
+    return code.replace(/\btext\b/, "Aa");
+  }
   function sheetEl(act, close) {
-    let box, list, note, empty, find, own, items, stop, first, rows, tool, page, foot;
+    let box, list, note, empty, find, own, items, stop, first, rows, foot;
     box = h("div", {class: "libsheet"});
     list = h("div", {class: "libs-list"});
     note = h("small", {class: "libs-note", text: "Opening your notebook..."});
@@ -2862,27 +3476,44 @@ function fn_root_o5if_6(root) {
     function fail(e) {
       note.textContent = e.message || "That did not work!";
     }
-    tool = (icon, label, onclick, cls) => h("button", {class: ("libs-tool" + ((cls ? (" " + cls) : ""))), type: "button", title: label, "aria-label": label, onclick: onclick}, ico(icon));
+    function tool(icon, label, onclick, cls) {
+      return h("button", {class: ("libs-tool" + ((cls ? (" " + cls) : ""))), type: "button", title: label, "aria-label": label, onclick: onclick}, ico(icon));
+    }
     function make(x) {
       let pv, nm, nt, el;
       pv = h("div", {class: "libs-pv kd-doc"});
       UI.kd(pv, shown(x.code));
       nm = h("input", {class: "libs-name", placeholder: "Name it", "aria-label": "Name"});
-      nm.addEventListener("change", () => root.LibSheet.update(x.id, {name: nm.value}).catch(fail));
+      function on_change() {
+        return root.LibSheet.update(x.id, {name: nm.value}).catch(fail);
+      }
+      nm.addEventListener("change", on_change);
       nt = h("input", {class: "libs-memo", placeholder: "Add a note...", "aria-label": "Note"});
-      nt.addEventListener("change", () => root.LibSheet.update(x.id, {note: nt.value}).catch(fail));
+      function on_change_2() {
+        return root.LibSheet.update(x.id, {note: nt.value}).catch(fail);
+      }
+      nt.addEventListener("change", on_change_2);
       function tool_fn() {
+        return act({kind: "insert", text: x.code});
+      }
+      function tool_fn_2() {
+        return act({kind: "copy", text: x.code});
+      }
+      function tool_fn_3() {
         el.classList.add("out");
-        function later_4() {
-          function on_error_2(e) {
+        function later_5() {
+          function on_error(e) {
             el.classList.remove("out");
             fail(e);
           }
-          return root.LibSheet.remove(x.id).catch(on_error_2);
+          return root.LibSheet.remove(x.id).catch(on_error);
         }
-        setTimeout(later_4, 190);
+        setTimeout(later_5, 190);
       }
-      el = h("div", {class: "libs-row"}, h("div", {class: "libs-top"}, pv, nm, h("div", {class: "libs-btns"}, tool("plus", "Insert", () => act({kind: "insert", text: x.code})), tool("copy", "Copy", () => act({kind: "copy", text: x.code})), tool("trash", "Remove", tool_fn, "del"))), h("button", {class: "libs-code", type: "button", title: "Copy", onclick: () => act({kind: "copy", text: x.code})}, x.code), nt);
+      function onclick_2() {
+        return act({kind: "copy", text: x.code});
+      }
+      el = h("div", {class: "libs-row"}, h("div", {class: "libs-top"}, pv, nm, h("div", {class: "libs-btns"}, tool("plus", "Insert", tool_fn), tool("copy", "Copy", tool_fn_2), tool("trash", "Remove", tool_fn_3, "del"))), h("button", {class: "libs-code", type: "button", title: "Copy", onclick: onclick_2}, x.code), nt);
       return {el: el, nm: nm, nt: nt};
     }
     function draw() {
@@ -2891,15 +3522,18 @@ function fn_root_o5if_6(root) {
       shownCount = 0;
       at = 0;
       note.textContent = items.length ? (items.length + " saved") : "";
-      ids = new Set(items.map((x) => x.id));
-      function each_r(r, id) {
+      function map_x_16(x) {
+        return x.id;
+      }
+      ids = new Set(items.map(map_x_16));
+      function each_r_2(r, id) {
         if (!ids.has(id)) {
           r.el.remove();
           rows.delete(id);
         }
       }
-      rows.forEach(each_r);
-      function each_x_7(x) {
+      rows.forEach(each_r_2);
+      function each_x_10(x) {
         let r, hit;
         r = rows.get(x.id);
         if (!r) {
@@ -2923,7 +3557,7 @@ function fn_root_o5if_6(root) {
           shownCount += 1;
         }
       }
-      items.forEach(each_x_7);
+      items.forEach(each_x_10);
       empty.textContent = (!items.length) ? "Nothing saved yet! Press Save to Cheatsheet under a style, or tap the stars in /guide." : (((!shownCount) ? "Nothing matches that!" : ""));
       empty.hidden = !empty.textContent;
       find.hidden = (items.length < 2) && (!q);
@@ -2949,8 +3583,19 @@ function fn_root_o5if_6(root) {
     }
     own.addEventListener("keydown", on_keydown);
     find.addEventListener("input", draw);
-    page = () => ("# My Cheatsheet\n\n" + items.map((x) => (((((("- " + ((x.name ? (("**" + x.name.replace(/\*/g, "")) + "** ") : ""))) + shown(x.code)) + " `") + x.code.replace(/`/g, "")) + "`") + ((x.note ? (" " + x.note) : "")))).join("\n"));
-    foot = h("div", {class: "libs-foot"}, h("button", {class: "libs-link", type: "button", onclick: () => act({kind: "copy", text: page()})}, ico("copy"), "Copy as a page"), h("button", {class: "libs-link", type: "button", onclick: () => act({kind: "insert", text: page()})}, ico("plus"), "Insert as a page"));
+    function page() {
+      function map_x_17(x) {
+        return (((((("- " + ((x.name ? (("**" + x.name.replace(/\*/g, "")) + "** ") : ""))) + shown(x.code)) + " `") + x.code.replace(/`/g, "")) + "`") + ((x.note ? (" " + x.note) : "")));
+      }
+      return "# My Cheatsheet\n\n" + items.map(map_x_17).join("\n");
+    }
+    function onclick_3() {
+      return act({kind: "copy", text: page()});
+    }
+    function onclick_4() {
+      return act({kind: "insert", text: page()});
+    }
+    foot = h("div", {class: "libs-foot"}, h("button", {class: "libs-link", type: "button", onclick: onclick_3}, ico("copy"), "Copy as a page"), h("button", {class: "libs-link", type: "button", onclick: onclick_4}, ico("plus"), "Insert as a page"));
     foot.hidden = true;
     find.hidden = true;
     empty.hidden = true;
@@ -2971,7 +3616,15 @@ function fn_root_o5if_6(root) {
     root.LibSheet.list().then(then_l).catch(fail);
     return box;
   }
-  keep = (code, name) => root.LibSheet.add({code: code, name: (name || "")}).then(() => UI.toast("Saved to My Cheatsheet!")).catch((e) => UI.toast((e.message || "That did not save!"), {bad: true}));
+  function keep(code, name) {
+    function then_2() {
+      return UI.toast("Saved to My Cheatsheet!");
+    }
+    function on_error_2(e) {
+      return UI.toast((e.message || "That did not save!"), {bad: true});
+    }
+    return root.LibSheet.add({code: code, name: (name || "")}).then(then_2).catch(on_error_2);
+  }
   guideCache = new Map();
   function sample(code) {
     let k, el;
@@ -2993,60 +3646,74 @@ function fn_root_o5if_6(root) {
   }
   function guideEl(ask, start) {
     let cats, box, tabs, grid, more, cur, limit;
-    cats = [["Core", index.entries.filter((e) => ((e.kind === "style") && e.core))]].concat([...index.cats.entries()]);
+    function keep_e_2(e) {
+      return (e.kind === "style") && e.core;
+    }
+    cats = [["Core", index.entries.filter(keep_e_2)]].concat([...index.cats.entries()]);
     box = h("div", {class: "libguide"});
     tabs = h("div", {class: "libg-tabs"});
     grid = h("div", {class: "libg-grid"});
     more = h("div", {class: "libg-more"});
-    cur = Math.max(0, cats.findIndex(([n]) => (start && n.toLowerCase().includes(String(start).toLowerCase()))));
+    function find_index([n]) {
+      return start && n.toLowerCase().includes(String(start).toLowerCase());
+    }
+    cur = Math.max(0, cats.findIndex(find_index));
     limit = 48;
     function draw() {
       let name, list;
       tabs.textContent = "";
       function each_7([n, l], i) {
-        function fn_9() {
+        function onclick_5() {
           cur = i;
           limit = 48;
           draw();
         }
-        return tabs.append(h("button", {class: ("libg-tab" + (((i === cur) ? " on" : ""))), onclick: fn_9}, n, h("small", {text: String(l.length)})));
+        return tabs.append(h("button", {class: ("libg-tab" + (((i === cur) ? " on" : ""))), onclick: onclick_5}, n, h("small", {text: String(l.length)})));
       }
       cats.forEach(each_7);
       grid.textContent = "";
       more.textContent = "";
       [name, list] = cats[cur];
       box.dataset.cat = name;
-      function each_e(e, i) {
+      function each_e_2(e, i) {
         let b, s, code, star;
-        b = h("button", {class: "libg-item", title: ((e.name + "  ") + ((e.tag ? tagForm(e)[0] : fmtSyntax(e)))), style: ("--i:" + (i % 24)), onclick: () => ask(e.name)});
+        function onclick_6() {
+          return ask(e.name);
+        }
+        b = h("button", {class: "libg-item", title: ((e.name + "  ") + ((e.tag ? tagForm(e)[0] : fmtSyntax(e)))), style: ("--i:" + (i % 24)), onclick: onclick_6});
         s = h("span", {class: "libg-s"});
         s.innerHTML = sample((e.tag ? tagForm(e)[0] : e.codes[0]));
         b.append(s, h("small", {text: e.name.replace(/ Chips?$/, "")}));
         code = e.tag ? tagForm(e)[0] : e.codes[0];
-        star = h("button", {class: "libg-star", type: "button", title: (("Save " + e.name) + " to My Cheatsheet"), "aria-label": "Save to My Cheatsheet", onclick: () => keep(code, e.name.replace(/ Chips?$/, ""))}, ico("star"));
+        function onclick_7() {
+          return keep(code, e.name.replace(/ Chips?$/, ""));
+        }
+        star = h("button", {class: "libg-star", type: "button", title: (("Save " + e.name) + " to My Cheatsheet"), "aria-label": "Save to My Cheatsheet", onclick: onclick_7}, ico("star"));
         grid.append(h("div", {class: "libg-cell"}, b, star));
       }
-      list.slice(0, limit).forEach(each_e);
+      list.slice(0, limit).forEach(each_e_2);
       if (list.length > limit) {
-        function fn_10() {
+        function onclick_8() {
           limit += 60;
           draw();
         }
-        more.append(h("button", {class: "btn sm", onclick: fn_10}, (("Show more (" + ((list.length - limit))) + " left)")));
+        more.append(h("button", {class: "btn sm", onclick: onclick_8}, (("Show more (" + ((list.length - limit))) + " left)")));
       }
     }
     box.append(tabs, grid, more);
     draw();
     return box;
   }
-  function fn_o(o) {
-    let el, log, sug, inp, avatar, menu, form, study;
+  function lib_chat(o) {
+    let el, log, sug, inp, menu, form, study, done, total;
     o = o || {};
     el = h("div", {class: "libchat cy"});
     log = h("div", {class: "liblog", "aria-live": "polite"});
     sug = h("div", {class: "libsug"});
     inp = h("input", {class: "inp", placeholder: "Ask Lib about Keydown, or type /guide...", "aria-label": "Ask Lib", autocomplete: "off"});
-    avatar = () => h("span", {class: "libav"}, h("img", {src: root.__LIBIMG, alt: "Lib"}));
+    function avatar() {
+      return h("span", {class: "libav"}, h("img", {src: root.__LIBIMG, alt: "Lib"}));
+    }
     function add(who, node) {
       let b;
       b = h("div", {class: ("libb " + who)}, ((who === "lib") ? avatar() : null), node);
@@ -3055,6 +3722,7 @@ function fn_root_o5if_6(root) {
       return b;
     }
     function act(a) {
+      let p;
       if (a.kind === "copy") {
         try {
           navigator.clipboard.writeText(a.text);
@@ -3105,7 +3773,7 @@ function fn_root_o5if_6(root) {
           UI.toast("Open Flowbin to make a page.");
           return;
         }
-        const p = FB.createPage({title: a.title, body: a.text});
+        p = FB.createPage({title: a.title, body: a.text});
         UI.toast("Made a page!");
         if (UI.go) {
           UI.go(("#/p/" + p.id));
@@ -3121,11 +3789,11 @@ function fn_root_o5if_6(root) {
       m = menu;
       menu = null;
       m.classList.add("out");
-      function later_5() {
+      function later_6() {
         m.remove();
         inp.focus();
       }
-      setTimeout(later_5, 200);
+      setTimeout(later_6, 200);
     }
     function openSheet() {
       if (menu) {
@@ -3147,25 +3815,41 @@ function fn_root_o5if_6(root) {
       prev = h("div", {class: "libdoc-b kd-doc"});
       UI.kd(prev, d.md);
       refine = [["Shorter", {length: "short"}], ["Longer", {length: "long"}], ["More formal", {tone: "formal"}], ["Friendlier", {tone: "friendly"}], ["Another take", {seed: (((d.opts.seed || 0)) + 1)}]];
-      types = h("select", {class: "libtype", "aria-label": "Change the kind of document", title: "Change the kind of document"}, h("option", {value: ""}, "Change type..."), root.LibWrite.types().map((t) => h("option", {value: t.id}, t.name)));
-      function on_change() {
+      function map_t_7(t) {
+        return h("option", {value: t.id}, t.name);
+      }
+      types = h("select", {class: "libtype", "aria-label": "Change the kind of document", title: "Change the kind of document"}, h("option", {value: ""}, "Change type..."), root.LibWrite.types().map(map_t_7));
+      function on_change_3() {
+        let id, nm;
         if (types.value) {
-          const id = types.value;
-          const nm = root.LibWrite.types().find((t) => (t.id === id)).name;
+          id = types.value;
+          function find_t_4(t) {
+            return t.id === id;
+          }
+          nm = root.LibWrite.types().find(find_t_4).name;
           add("me", h("div", {class: "libmsg", text: ("As a " + nm.toLowerCase())}));
           say(writeDoc(d.request, Object.assign({}, d.opts, {type: id})));
         }
       }
-      types.addEventListener("change", on_change);
-      bar = h("div", {class: "libact libdoc-act"}, h("button", {class: "btn sm", onclick: () => act({kind: "insert", text: d.md})}, ico("plus"), "Insert"), h("button", {class: "btn sm", onclick: () => act({kind: "copy", text: d.md})}, ico("copy"), "Copy Keydown"), (FB.createPage ? h("button", {class: "btn sm", onclick: () => act({kind: "page", title: d.title, text: d.md})}, ico("file-plus"), "Make a page") : null));
-      function map_3([l, ex]) {
-        function fn_12() {
+      types.addEventListener("change", on_change_3);
+      function onclick_9() {
+        return act({kind: "insert", text: d.md});
+      }
+      function onclick_10() {
+        return act({kind: "copy", text: d.md});
+      }
+      function onclick_11() {
+        return act({kind: "page", title: d.title, text: d.md});
+      }
+      bar = h("div", {class: "libact libdoc-act"}, h("button", {class: "btn sm", onclick: onclick_9}, ico("plus"), "Insert"), h("button", {class: "btn sm", onclick: onclick_10}, ico("copy"), "Copy Keydown"), (FB.createPage ? h("button", {class: "btn sm", onclick: onclick_11}, ico("file-plus"), "Make a page") : null));
+      function map_7([l, ex]) {
+        function onclick_12() {
           add("me", h("div", {class: "libmsg", text: l}));
           say(writeDoc(d.request, Object.assign({}, d.opts, ex, (ex.seed ? {} : {seed: (((d.opts.seed || 0)) + 1)}))));
         }
-        return h("button", {class: "libchip", onclick: fn_12}, l);
+        return h("button", {class: "libchip", onclick: onclick_12}, l);
       }
-      bar2 = h("div", {class: "libact libdoc-act"}, refine.map(map_3), types);
+      bar2 = h("div", {class: "libact libdoc-act"}, refine.map(map_7), types);
       return h("div", {class: "libdoc"}, h("div", {class: "libdoc-h"}, h("b", {text: d.typeName}), h("small", {text: (((d.words + " words, ") + d.placeholders) + " yellow chips to fill in")})), prev, bar, bar2);
     }
     function say(r) {
@@ -3182,7 +3866,10 @@ function fn_root_o5if_6(root) {
         }
       }
       if (r.guide != null) {
-        body.append(guideEl((n) => send(n), r.guide));
+        function guide_el_fn_n(n) {
+          return send(n);
+        }
+        body.append(guideEl(guide_el_fn_n, r.guide));
       }
       if (r.sheet) {
         openSheet();
@@ -3190,15 +3877,24 @@ function fn_root_o5if_6(root) {
       if (r.save) {
         keep(r.save.code, r.save.name);
       }
-      acts = (r.actions && r.actions.length) ? h("div", {class: "libact"}, r.actions.filter((a) => ((a.kind !== "chips") || o.chips)).map((a) => h("button", {class: "btn sm", onclick: () => act(a)}, ico((a.icon || "check")), a.label))) : null;
+      function keep_a(a) {
+        return (a.kind !== "chips") || o.chips;
+      }
+      function map_a(a) {
+        function onclick_13() {
+          return act(a);
+        }
+        return h("button", {class: "btn sm", onclick: onclick_13}, ico((a.icon || "check")), a.label);
+      }
+      acts = (r.actions && r.actions.length) ? h("div", {class: "libact"}, r.actions.filter(keep_a).map(map_a)) : null;
       card = r.doc ? docCard(r.doc) : null;
       bub = add("lib", h("div", {class: "libcol"}, body, card, acts));
       bub.classList.add("in");
       if (r.guide != null) {
-        function later_6() {
+        function later_7() {
           log.scrollTop = bub.offsetTop - 6;
         }
-        setTimeout(later_6, 30);
+        setTimeout(later_7, 30);
       }
     }
     async function send(text) {
@@ -3277,7 +3973,10 @@ function fn_root_o5if_6(root) {
         }
         wr = Lib.docFlow(text);
       }
-      await new Promise((r) => setTimeout(r, (380 + Math.min(500, (text.length * 8)))));
+      function fn_r_2(r) {
+        return setTimeout(r, (380 + Math.min(500, (text.length * 8))));
+      }
+      await new Promise(fn_r_2);
       dots.remove();
       say((wr || reply(text)));
     }
@@ -3287,45 +3986,60 @@ function fn_root_o5if_6(root) {
       }
     }
     inp.addEventListener("keydown", on_keydown_3);
-    form = h("div", {class: "libin"}, h("button", {class: "btn libsheetbtn", type: "button", title: "My Cheatsheet", "aria-label": "My Cheatsheet", onclick: () => openSheet()}, ico("book")), inp, h("button", {class: "btn libgo", onclick: () => send()}, ico("send"), "Ask"));
-    Lib.SUGGEST.forEach((s) => sug.append(h("button", {class: "libchip", onclick: () => send(s)}, s)));
+    function onclick_14() {
+      return openSheet();
+    }
+    function onclick_15() {
+      return send();
+    }
+    form = h("div", {class: "libin"}, h("button", {class: "btn libsheetbtn", type: "button", title: "My Cheatsheet", "aria-label": "My Cheatsheet", onclick: onclick_14}, ico("book")), inp, h("button", {class: "btn libgo", onclick: onclick_15}, ico("send"), "Ask"));
+    function each_s_5(s) {
+      function onclick_16() {
+        return send(s);
+      }
+      return sug.append(h("button", {class: "libchip", onclick: onclick_16}, s));
+    }
+    Lib.SUGGEST.forEach(each_s_5);
     el.append(log, sug, form);
     study = h("div", {class: "libstudy"}, h("b", {text: "Lib is studying Keydown..."}), h("div", {class: "gbar"}, h("i")), h("small", {class: "muted", text: "Reading the guide"}));
     if (!index) {
       sug.style.display = "none";
       add("lib", study);
-      let done = 0;
-      const total = 22;
+      done = 0;
+      total = 22;
       function train_fn_t(t) {
         done += 1;
         study.querySelector("i").style.width = Math.min(100, Math.round(((done / total) * 100))) + "%";
         study.lastChild.textContent = t;
       }
-      function then_2() {
+      function then_3() {
         study.closest(".libb").remove();
         greet();
       }
-      Lib.train(train_fn_t).then(then_2);
+      Lib.train(train_fn_t).then(then_3);
     } else {
       greet();
     }
     function greet() {
       say({md: (((("Hi, I am %bingo.C(Lib)! I have studied ++C}" + index.styles) + " chip styles++ and ++C}") + index.topics) + " Keydown topics++. Ask me by name (*Gel Bubble Chip*), by syntax (`#C#text#`) or by topic (*how do I make a heading*). I can also ++Y##write documents++, ++Y##design new styles++ with you, ++Y##write code++ and ++Y##chat++! Ask me *what can you do*!"), actions: []});
       sug.style.display = "";
-      setTimeout(() => inp.focus(), 50);
+      function later_8() {
+        return inp.focus();
+      }
+      setTimeout(later_8, 50);
     }
     el.send = send;
     return el;
   }
-  UI.libChat = fn_o;
-  function fn_o_2(o) {
+  UI.libChat = lib_chat;
+  function ask_lib(o) {
     let chat, m;
     chat = UI.libChat(o);
     m = UI.modal("Ask Lib", chat, {wide: true, nofocus: true});
     m.box.classList.add("libmodal");
     return m;
   }
-  UI.askLib = fn_o_2;
+  UI.askLib = ask_lib;
   quick = null;
   function activeEditor() {
     let t;
@@ -3334,7 +4048,9 @@ function fn_root_o5if_6(root) {
   }
   lastEd = null;
   lastRange = null;
-  editable = (e) => (e && ((((e.tagName === "TEXTAREA") || ((e.tagName === "INPUT") && /^(text|search|)$/.test(e.type))) || e.isContentEditable)));
+  function editable(e) {
+    return e && ((((e.tagName === "TEXTAREA") || ((e.tagName === "INPUT") && /^(text|search|)$/.test(e.type))) || e.isContentEditable));
+  }
   function on_focusin(e) {
     if (editable(e.target) && (!e.target.closest(".libquick, .libchat"))) {
       lastEd = e.target;
@@ -3350,7 +4066,7 @@ function fn_root_o5if_6(root) {
   }
   document.addEventListener("selectionchange", on_selectionchange_2);
   function genericInsert(text) {
-    let ta, e, chosen;
+    let ta, e, chosen, s, rg, html;
     ta = activeEditor();
     if (ta) {
       ta.focus();
@@ -3369,16 +4085,17 @@ function fn_root_o5if_6(root) {
     }
     if (e.isContentEditable) {
       if (lastRange) {
-        const s = getSelection();
+        s = getSelection();
         s.removeAllRanges();
         s.addRange(lastRange);
       }
       if ((/\n/.test(text) && root.kdDoc) && root.kdDoc.toEditorHtml) {
-        const rg = lastRange ? lastRange.cloneRange() : null;
+        rg = lastRange ? lastRange.cloneRange() : null;
         function then_doc(doc) {
+          let sel;
           e.focus();
           if (rg) {
-            const sel = getSelection();
+            sel = getSelection();
             sel.removeAllRanges();
             sel.addRange(rg);
           }
@@ -3388,7 +4105,7 @@ function fn_root_o5if_6(root) {
         root.kdDoc.toEditorHtml(text).then(then_doc);
         return true;
       }
-      let html = "";
+      html = "";
       try {
         if ((root.kdDoc && root.kdDoc.inlineHtml) && (!/\n/.test(text))) {
           html = root.kdDoc.inlineHtml(text);
@@ -3410,14 +4127,14 @@ function fn_root_o5if_6(root) {
     e.dispatchEvent(new Event("input", {bubbles: true}));
     return true;
   }
-  function fn_13() {
+  function lib_quick() {
     let el;
     if (quick && quick.el.isConnected) {
       quick.close();
       return;
     }
     if (!quick) {
-      function fn_text_8(text) {
+      function insert_2(text) {
         if (!genericInsert(text)) {
           try {
             navigator.clipboard.writeText(text);
@@ -3438,18 +4155,24 @@ function fn_root_o5if_6(root) {
           UI.toast("Open a page in edit mode and press Chips!");
         }
       }
-      quick = {chat: UI.libChat({insert: fn_text_8, chips: ((FB.kdUI && FB.kdUI.chipPicker) ? (fn_n) : null)})};
+      quick = {chat: UI.libChat({insert: insert_2, chips: ((FB.kdUI && FB.kdUI.chipPicker) ? (fn_n) : null)})};
     }
-    el = h("div", {class: "libquick", role: "dialog", "aria-label": "Ask Lib"}, h("div", {class: "libqh"}, h("img", {class: "libmini", src: root.__LIBIMG, width: 28, height: 20, alt: ""}), h("b", {text: "Ask Lib"}), h("small", {text: "Ctrl J"}), h("span", {class: "grow"}), h("button", {class: "ibtn", title: "Close", "aria-label": "Close", onclick: () => quick.close()}, ico("x"))), quick.chat);
+    function onclick_17() {
+      return quick.close();
+    }
+    el = h("div", {class: "libquick", role: "dialog", "aria-label": "Ask Lib"}, h("div", {class: "libqh"}, h("img", {class: "libmini", src: root.__LIBIMG, width: 28, height: 20, alt: ""}), h("b", {text: "Ask Lib"}), h("small", {text: "Ctrl J"}), h("span", {class: "grow"}), h("button", {class: "ibtn", title: "Close", "aria-label": "Close", onclick: onclick_17}, ico("x"))), quick.chat);
     quick.el = el;
     document.body.append(el);
-    requestAnimationFrame(() => el.classList.add("in"));
-    function later_7() {
+    function frame_2() {
+      return el.classList.add("in");
+    }
+    requestAnimationFrame(frame_2);
+    function later_9() {
       let i;
       i = quick.chat.querySelector(".libin input");
       i && i.focus();
     }
-    setTimeout(later_7, 60);
+    setTimeout(later_9, 60);
     function fn_e(e) {
       if (e.key === "Escape") {
         e.stopPropagation();
@@ -3458,22 +4181,25 @@ function fn_root_o5if_6(root) {
     }
     const esc = fn_e;
     document.addEventListener("keydown", esc, true);
-    function fn_14() {
+    function close_3() {
       document.removeEventListener("keydown", esc, true);
       el.classList.remove("in");
-      setTimeout(() => el.remove(), 160);
+      function later_10() {
+        return el.remove();
+      }
+      setTimeout(later_10, 160);
     }
-    quick.close = fn_14;
+    quick.close = close_3;
   }
-  UI.libQuick = fn_13;
-  function fn_15() {
+  UI.libQuick = lib_quick;
+  function lib_view() {
     let el, card;
     el = h("div", {class: "screen libscreen"});
     card = h("div", {class: "libcard"}, h("div", {class: "libqh libhero"}, h("span", {class: "libav big"}, h("img", {src: root.__LIBIMG, alt: "Lib"})), h("div", {}, h("b", {text: "Ask Lib"}), h("small", {text: "The nerdy bear who has studied Keydown"}))), UI.libChat({}));
     el.append(card);
     return el;
   }
-  UI.libView = fn_15;
+  UI.libView = lib_view;
   UI.extraRoutes = Object.assign((UI.extraRoutes || {}), {lib: UI.libView});
   UI.extraTitles = Object.assign((UI.extraTitles || {}), {lib: "Ask Lib"});
 }
@@ -3482,13 +4208,19 @@ function fn_root_o5if_7(root) {
   let UI, open;
   UI = root.Flowbin.ui;
   open = UI.libQuick;
-  function fn_16() {
+  function lib_quick_2() {
     if (document.querySelector(".libquick")) {
       return open();
     }
-    UI.libEnsureKeydown(() => open());
+    function lib_ensure_keydown_fn() {
+      return open();
+    }
+    UI.libEnsureKeydown(lib_ensure_keydown_fn);
   }
-  UI.libQuick = fn_16;
-  root.RadiiLib = {open: () => UI.libQuick()};
+  UI.libQuick = lib_quick_2;
+  function open_2() {
+    return UI.libQuick();
+  }
+  root.RadiiLib = {open: open_2};
 }
 fn_root_o5if_7((((typeof window) !== "undefined") ? window : globalThis));

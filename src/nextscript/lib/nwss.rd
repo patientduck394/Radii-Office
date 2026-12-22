@@ -93,10 +93,10 @@ def fn_root_yw4e(root):
             var n = parseFloat(a[1])
             if fm[1] == "mix":
                 if a.length < 2:
-                    raise new Error("mix(color1, color2, percent) needs two colors")
+                    raise Error("mix(color1, color2, percent) needs two colors")
                 return "color-mix(in srgb, " + base + " " + (Math.max(0, Math.min(100, parseFloat(a[2]))) if isFinite(parseFloat(a[2])) else 50) + "%, " + color(a[1]) + ")"
             if not (n >= 0 and n <= 100):
-                raise new Error(fm[1] + "(color, amount) takes an amount from 0 to 100")
+                raise Error(fm[1] + "(color, amount) takes an amount from 0 to 100")
             if fm[1] == "lighten":
                 return "color-mix(in srgb, " + base + ", white " + n + "%)"
             if fm[1] == "darken":
@@ -104,7 +104,7 @@ def fn_root_yw4e(root):
             return "color-mix(in srgb, " + base + " " + (100 - n) + "%, transparent)"
         if COLOR.test(v):
             return v
-        raise new Error("\"" + v + "\" is not a color. Try a name like orange, a code like #ff9b3d, accent, or lighten(accent, 20)")
+        raise Error("\"" + v + "\" is not a color. Try a name like orange, a code like #ff9b3d, accent, or lighten(accent, 20)")
     def len(v, table):
         v = String(v).trim().toLowerCase()
         if table and table[v] != undefined:
@@ -113,7 +113,7 @@ def fn_root_yw4e(root):
             return v + "px"
         if regex(r"^-?[0-9.]+(px|%|em|rem|vh|vw)$", "").test(v):
             return v
-        raise new Error("\"" + v + "\" is not a size. Use a number like 12, or a word like " + Object.keys(table or SPACE).slice(0, 5).join(", "))
+        raise Error("\"" + v + "\" is not a size. Use a number like 12, or a word like " + Object.keys(table or SPACE).slice(0, 5).join(", "))
     def lens(v, table):
         def map_x_2(x):
             return len(x, table)
@@ -135,7 +135,7 @@ def fn_root_yw4e(root):
             return v
         if regex(r"^[0-9.]+$", "").test(v):
             return v + "s"
-        raise new Error("\"" + v + "\" is not a time. Try .3s or 200ms")
+        raise Error("\"" + v + "\" is not a time. Try .3s or 200ms")
     # gradient [direction or 160deg] stop to stop ...   (a stop is a color and an optional percent)
     def gradient(v):
         parts = String(v).trim().split(regex(r"\s+to\s+", "i"))
@@ -145,7 +145,7 @@ def fn_root_yw4e(root):
             dir = DIRS[first[0].toLowerCase()] or first[0]
             parts[0] = first.slice(1).join(" ")
         if parts.length < 2:
-            raise new Error("A gradient needs two colors, like \"gradient orange to pink\"")
+            raise Error("A gradient needs two colors, like \"gradient orange to pink\"")
         def map_p(p):
             t = tokens(p)
             pc = " " + t.pop() if regex(r"^-?[0-9.]+%$", "").test(t[t.length - 1] or "") else ""
@@ -169,7 +169,7 @@ def fn_root_yw4e(root):
                     col = color(x)
             t.forEach(each_x)
             if nums.length < 2 or nums.length > 4:
-                raise new Error("A shadow looks like \"0 4 12 black\": across, down, then optional blur and spread")
+                raise Error("A shadow looks like \"0 4 12 black\": across, down, then optional blur and spread")
             return ("inset " if inset else "") + nums.join(" ") + " " + (col or "rgba(0,0,0,.25)")
         return splitTop(String(v), ",").slice(0, 6).map(map_one).join(", ")
     def offset(side):
@@ -177,57 +177,57 @@ def fn_root_yw4e(root):
             return side + ":" + len(v, {})
         return fn_v
     # each style: a function from the value (true for a bare word) to a CSS declaration (or several, joined by ;)
-    def fn_v_2(v):
+    def color_2(v):
         return "color:" + color(v)
-    def fn_v_3(v):
+    def background_2(v):
         return bg(String(v))
-    def fn_v_4(v):
+    def bg_2(v):
         return bg(String(v))
-    def fn_v_5(v):
+    def size_2(v):
         return "font-size:" + len(v, SIZE)
-    def fn_v_6(v):
+    def bold_2(v):
         return "font-weight:" + (700 if v == True or regex(r"^(yes|on|true)$", "i").test(v) else 400)
-    def fn_v_7(v):
+    def weight_2(v):
         if regex(r"^(bold|normal|[1-9]00)$", "").test(String(v)):
             return "font-weight:" + (700 if v == "bold" else v)
-        raise new Error("weight is bold, normal or a number like 600")
-    def fn_v_8(v):
+        raise Error("weight is bold, normal or a number like 600")
+    def italic_2(v):
         return "font-style:" + ("italic" if v == True or regex(r"^(yes|on|true)$", "i").test(v) else "normal")
-    def fn_v_9(v):
+    def underline_2(v):
         return "text-decoration:" + ("underline" if v == True or regex(r"^(yes|on|true)$", "i").test(v) else "none")
-    def fn_2():
+    def strike_2():
         return "text-decoration:line-through"
-    def fn_3():
+    def center_2():
         return "text-align:center"
-    def fn_4():
+    def left_2():
         return "text-align:left"
-    def fn_5():
+    def right_2():
         return "text-align:right"
-    def fn_v_10(v):
+    def align_2(v):
         v = String(v).toLowerCase()
         if regex(r"^(left|center|right)$", "").test(v):
             return "text-align:" + v
-        raise new Error("align is left, center or right")
-    def fn_v_11(v):
+        raise Error("align is left, center or right")
+    def font_2(v):
         v = String(v).toLowerCase()
         if FONTS[v]:
             return "font-family:" + FONTS[v]
-        raise new Error("font is one of " + Object.keys(FONTS).join(", "))
-    def fn_v_12(v):
+        raise Error("font is one of " + Object.keys(FONTS).join(", "))
+    def letter_space_2(v):
         return "letter-spacing:" + len(v, {})
-    def fn_v_13(v):
+    def line_space_2(v):
         if not regex(r"^[0-9.]+$", "").test(String(v)):
-            raise new Error("line space is a number like 1.6")
+            raise Error("line space is a number like 1.6")
         return "line-height:" + v
-    def fn_v_14(v):
+    def space_2(v):
         return "padding:" + lens(v, SPACE)
-    def fn_v_15(v):
+    def margin_2(v):
         return "margin:" + lens(v, SPACE)
-    def fn_v_16(v):
+    def gap_2(v):
         return "gap:" + len(v, SPACE)
-    def fn_v_17(v):
+    def round_2(v):
         return "border-radius:" + ("12px" if v == True else lens(v, ROUND))
-    def fn_v_18(v):
+    def border_2(v):
         if v == True:
             return "border:1px solid var(--line)"
         if regex(r"^(none|off|no)$", "i").test(v):
@@ -245,63 +245,63 @@ def fn_root_yw4e(root):
                 c = color(x)
         t.forEach(each_x_2)
         return "border:" + w + " " + st + " " + c
-    def fn_v_19(v):
+    def shadow_2(v):
         if v == True:
             v = "soft"
         k = String(v).toLowerCase()
         if SHADOW[k]:
             return "box-shadow:" + SHADOW[k]
         return "box-shadow:" + shadowList(v)
-    def fn_v_20(v):
+    def text_shadow_2(v):
         return "text-shadow:" + shadowList(v).replace(regex(r"inset ", "g"), "")
-    def fn_v_21(v):
+    def width_2(v):
         return "width:" + dimen(v)
-    def fn_v_22(v):
+    def height_2(v):
         return "height:" + dimen(v)
-    def fn_v_23(v):
+    def max_width_2(v):
         return "max-width:" + dimen(v)
-    def fn_v_24(v):
+    def min_width_2(v):
         return "min-width:" + dimen(v)
-    def fn_v_25(v):
+    def min_height_2(v):
         return "min-height:" + dimen(v)
-    def fn_v_26(v):
+    def max_height_2(v):
         return "max-height:" + dimen(v)
-    def fn_v_27(v):
+    def opacity_2(v):
         n = parseFloat(v) / 100 if regex(r"%$", "").test(String(v)) else Number(v)
         if not (n >= 0 and n <= 1):
-            raise new Error("opacity is between 0 and 1, like 0.5, or 50%")
+            raise Error("opacity is between 0 and 1, like 0.5, or 50%")
         return "opacity:" + n
-    def fn_6():
+    def hide_2():
         return "display:none"
-    def fn_v_28(v):
+    def display_2(v):
         k = String(v).toLowerCase().replace(regex(r"\s+", "g"), " ")
         map = {"inline": "inline", "block": "block", "flex": "flex", "grid": "grid", "none": "none", "inline block": "inline-block", "inline flex": "inline-flex", "inline grid": "inline-grid"}
         if not map[k]:
-            raise new Error("display is one of " + Object.keys(map).join(", "))
+            raise Error("display is one of " + Object.keys(map).join(", "))
         return "display:" + map[k]
-    def fn_v_29(v):
+    def vertical_2(v):
         v = String(v).toLowerCase()
         if not regex(r"^(top|middle|bottom|baseline)$", "").test(v):
-            raise new Error("vertical is top, middle, bottom or baseline")
+            raise Error("vertical is top, middle, bottom or baseline")
         return "vertical-align:" + v
-    def fn_7():
+    def nowrap_2():
         return "white-space:nowrap"
-    def fn_8():
+    def spread_2():
         return "justify-content:space-between"
-    def fn_9():
+    def middle_2():
         return "align-items:center"
-    def fn_10():
+    def wrap_2():
         return "flex-wrap:wrap"
-    def fn_11():
+    def no_wrap_2():
         return "flex-wrap:nowrap"
-    def fn_v_30(v):
+    def cursor_2(v):
         v = String(v).toLowerCase()
         if CURSORS.indexOf(v) < 0:
-            raise new Error("cursor is one of " + CURSORS.join(", "))
+            raise Error("cursor is one of " + CURSORS.join(", "))
         return "cursor:" + v
-    def fn_12():
+    def smooth_2():
         return "transition:all .2s ease"
-    def fn_v_31(v):
+    def transition_2(v):
         def map_one_2(one):
             t = tokens(one)
             prop = "all"
@@ -316,11 +316,11 @@ def fn_root_yw4e(root):
                 elif regex(r"^[0-9.]+(s|ms)?$", "").test(k):
                     dur = time(k)
                 else:
-                    raise new Error("\"" + x + "\" is not part of a transition. Try: transition: background .3s, move .2s bounce")
+                    raise Error("\"" + x + "\" is not part of a transition. Try: transition: background .3s, move .2s bounce")
             t.forEach(each_x_3)
             return prop + " " + dur + " " + ease
         return "transition:" + splitTop(String(v), ",").slice(0, 5).map(map_one_2).join(", ")
-    def fn_v_32(v):
+    def animation_2(v):
         t = tokens(String(v))
         name = None
         dur = "1s"
@@ -348,80 +348,80 @@ def fn_root_yw4e(root):
             elif regex(r"^[a-z][a-z0-9-]{0,30}$", "").test(k) and not name:
                 name = k
             else:
-                raise new Error("\"" + x + "\" is not part of an animation. Try: animation: pulse 2s forever")
+                raise Error("\"" + x + "\" is not part of an animation. Try: animation: pulse 2s forever")
         t.forEach(each_x_4)
         if not name:
-            raise new Error("animation needs the name of a keyframes block, like \"animation: pulse 2s forever\"")
+            raise Error("animation needs the name of a keyframes block, like \"animation: pulse 2s forever\"")
         return "animation:nwk-" + name + " " + dur + " " + ease + (" " + delay if delay else "") + " " + iter + (" " + dir if dir else "")
-    def fn_v_33(v):
+    def grow_2(v):
         n = 1.05 if v == True else Number(v)
         if not (n > 0 and n < 4):
-            raise new Error("grow is a number like 1.05")
+            raise Error("grow is a number like 1.05")
         return "transform:scale(" + n + ")"
-    def fn_v_34(v):
+    def turn_2(v):
         n = Number(v)
         if not isFinite(n):
-            raise new Error("turn is a number of degrees, like 5")
+            raise Error("turn is a number of degrees, like 5")
         return "transform:rotate(" + n + "deg)"
-    def fn_v_35(v):
+    def lift_2(v):
         n = 3 if v == True else Number(v)
         if not isFinite(n):
-            raise new Error("lift is a number like 4")
+            raise Error("lift is a number like 4")
         return "transform:translateY(" + -n + "px)"
-    def fn_v_36(v):
+    def blur_2(v):
         n = Number(v)
         if not (n >= 0 and n <= 40):
-            raise new Error("blur is a number from 0 to 40")
+            raise Error("blur is a number from 0 to 40")
         return "backdrop-filter:blur(" + n + "px);-webkit-backdrop-filter:blur(" + n + "px)"
-    def fn_v_37(v):
+    def position_2(v):
         v = String(v).toLowerCase()
         if not regex(r"^(relative|absolute|sticky)$", "").test(v):
-            raise new Error("position is relative, absolute or sticky")
+            raise Error("position is relative, absolute or sticky")
         return "position:" + v
-    def fn_v_38(v):
+    def inset_2(v):
         return "inset:" + lens(v, {})
-    def fn_v_39(v):
+    def z_2(v):
         n = Number(v)
         if not (n >= -10 and n <= 100):
-            raise new Error("z is a number from -10 to 100")
+            raise Error("z is a number from -10 to 100")
         return "z-index:" + n
-    def fn_v_40(v):
+    def overflow_2(v):
         v = String(v).toLowerCase()
         if not regex(r"^(hidden|auto|visible|clip)$", "").test(v):
-            raise new Error("overflow is hidden, auto, visible or clip")
+            raise Error("overflow is hidden, auto, visible or clip")
         return "overflow:" + v
-    def fn_v_41(v):
+    def pointer_2(v):
         v = String(v).toLowerCase()
         if not regex(r"^(none|auto)$", "").test(v):
-            raise new Error("pointer is none or auto")
+            raise Error("pointer is none or auto")
         return "pointer-events:" + v
-    def fn_v_42(v):
+    def content_2(v):
         v = String(v).trim()
         if v == "empty":
             return "content:\"\""
         m = regex(r'^"([^"\\\n]*)"$', "").exec(v) or regex(r"^'([^'\\\n]*)'$", "").exec(v)
         if not m:
-            raise new Error("content is text in quotes, like content: \"Hi\", or the word empty")
+            raise Error("content is text in quotes, like content: \"Hi\", or the word empty")
         return "content:\"" + m[1].replace(regex(r"[<>]", "g"), "") + "\""
-    P = {"color": fn_v_2, "background": fn_v_3, "bg": fn_v_4, "size": fn_v_5, "bold": fn_v_6, "weight": fn_v_7, "italic": fn_v_8, "underline": fn_v_9, "strike": fn_2, "center": fn_3, "left": fn_4, "right": fn_5, "align": fn_v_10, "font": fn_v_11, "letter_space": fn_v_12, "line_space": fn_v_13, "space": fn_v_14, "margin": fn_v_15, "gap": fn_v_16, "round": fn_v_17, "border": fn_v_18, "shadow": fn_v_19, "text_shadow": fn_v_20, "width": fn_v_21, "height": fn_v_22, "max_width": fn_v_23, "min_width": fn_v_24, "min_height": fn_v_25, "max_height": fn_v_26, "opacity": fn_v_27, "hide": fn_6, "display": fn_v_28, "vertical": fn_v_29, "nowrap": fn_7, "spread": fn_8, "middle": fn_9, "wrap": fn_10, "no_wrap": fn_11, "cursor": fn_v_30, "smooth": fn_12, "transition": fn_v_31, "animation": fn_v_32, "grow": fn_v_33, "turn": fn_v_34, "lift": fn_v_35, "blur": fn_v_36, "position": fn_v_37, "top": offset("top"), "bottom": offset("bottom"), "inset": fn_v_38, "z": fn_v_39, "overflow": fn_v_40, "pointer": fn_v_41, "content": fn_v_42}
+    P = {"color": color_2, "background": background_2, "bg": bg_2, "size": size_2, "bold": bold_2, "weight": weight_2, "italic": italic_2, "underline": underline_2, "strike": strike_2, "center": center_2, "left": left_2, "right": right_2, "align": align_2, "font": font_2, "letter_space": letter_space_2, "line_space": line_space_2, "space": space_2, "margin": margin_2, "gap": gap_2, "round": round_2, "border": border_2, "shadow": shadow_2, "text_shadow": text_shadow_2, "width": width_2, "height": height_2, "max_width": max_width_2, "min_width": min_width_2, "min_height": min_height_2, "max_height": max_height_2, "opacity": opacity_2, "hide": hide_2, "display": display_2, "vertical": vertical_2, "nowrap": nowrap_2, "spread": spread_2, "middle": middle_2, "wrap": wrap_2, "no_wrap": no_wrap_2, "cursor": cursor_2, "smooth": smooth_2, "transition": transition_2, "animation": animation_2, "grow": grow_2, "turn": turn_2, "lift": lift_2, "blur": blur_2, "position": position_2, "top": offset("top"), "bottom": offset("bottom"), "inset": inset_2, "z": z_2, "overflow": overflow_2, "pointer": pointer_2, "content": content_2}
     def each_d(d):
-        def fn_v_43(v):
+        def fn_v_2(v):
             return "padding-" + d + ":" + len(v, SPACE)
-        P["space_" + d] = fn_v_43
-        def fn_v_44(v):
+        P["space_" + d] = fn_v_2
+        def fn_v_3(v):
             return "margin-" + d + ":" + len(v, SPACE)
-        P["margin_" + d] = fn_v_44
+        P["margin_" + d] = fn_v_3
     ["top", "bottom", "left", "right"].forEach(each_d)
     # left and right are both a bare word (text-align) and an offset with a value
-    def fn_v_45(v):
+    def left_3(v):
         return "text-align:left" if v == True else "left:" + len(v, {})
-    P.left = fn_v_45
-    def fn_v_46(v):
+    P.left = left_3
+    def right_3(v):
         return "text-align:right" if v == True else "right:" + len(v, {})
-    P.right = fn_v_46
-    def fn_13():
+    P.right = right_3
+    def fill_2():
         return "top:0;left:0;right:0;bottom:0"
-    P.fill = fn_13
+    P.fill = fill_2
     NAMES = Object.keys(P)
     MEDIA = {"phone": "(max-width: 640px)", "tablet": "(max-width: 980px)", "wide": "(min-width: 1100px)", "dark": "(prefers-color-scheme: dark)", "light": "(prefers-color-scheme: light)"}
     PSEUDO = {"hover": ":hover", "focus": ":focus", "active": ":active", "disabled": ":disabled"}
@@ -495,25 +495,26 @@ def fn_root_yw4e(root):
     def fn_s(s):
         return ".nw-site.nw-site" if s == ".nw-site" else (s if regex(r"^\.nw-site(\.|$)", "").test(s) else ".nw-site " + s)
     front = fn_s
+    @function
     def Compiler(text):
         self = this
         self.problems = []
         self.vars = {}
         self.mixins = {}
         self.kf = ""
-        def fn_line(line, msg):
+        def add_2(line, msg):
             self.problems.push("Line " + line + ": " + msg)
-        self.add = fn_line
-        def fn_v_47(v, line):
+        self.add = add_2
+        def sub_2(v, line):
             def replace_m(m, n):
                 if self.vars[n] != undefined:
                     return self.vars[n]
                 self.add(line, "There is no variable called $" + n + ". Make one with \"$" + n + ": value\" at the top")
                 return m
             return String(v).replace(regex(r"\$([A-Za-z_][\w-]*)", "g"), replace_m)
-        self.sub = fn_v_47
+        self.sub = sub_2
         # "use name(a, b)" lines become the mixin's own lines, with the parts filled in
-        def fn_kids(kids, depth):
+        def expand_2(kids, depth):
             out = []
             depth = depth or 0
             def each_c(c):
@@ -533,7 +534,7 @@ def fn_root_yw4e(root):
                 args = splitTop(um[2], ",") if um[2] else []
                 body = mx.body
                 def each_p(p, i):
-                    body = body.replace(new RegExp("\\$" + p.replace(regex(r"[^\w]", "g"), "") + "(?![\\w-])", "g"), args[i] if args[i] != undefined else "")
+                    body = body.replace(RegExp("\\$" + p.replace(regex(r"[^\w]", "g"), "") + "(?![\\w-])", "g"), args[i] if args[i] != undefined else "")
                 mx.params.forEach(each_p)
                 var made
                 try:
@@ -549,13 +550,13 @@ def fn_root_yw4e(root):
                 self.expand(made, depth + 1).forEach(each_m_2)
             kids.forEach(each_c)
             return out
-        self.expand = fn_kids
+        self.expand = expand_2
         def shiftLines(n, line):
             n.line = line
             def each_k(k):
                 shiftLines(k, line)
             n.children.forEach(each_k)
-        def fn_kids_2(kids):
+        def decls_2(kids):
             out = []
             def each_c_2(c):
                 if c.directive or c.dash:
@@ -582,8 +583,8 @@ def fn_root_yw4e(root):
                     self.add(c.line, e.message)
             kids.forEach(each_c_2)
             return out
-        self.decls = fn_kids_2
-        def fn_node(node, sels, depth):
+        self.decls = decls_2
+        def emit_2(node, sels, depth):
             depth = depth or 0
             if depth > 8:
                 self.add(node.line, "Blocks are nested too deeply")
@@ -646,8 +647,8 @@ def fn_root_yw4e(root):
                 css += self.emit(c, all, depth + 1)
             kids.forEach(each_c_3)
             return css
-        self.emit = fn_node
-        def fn_14():
+        self.emit = emit_2
+        def run_2():
             var nodes
             try:
                 nodes = root.NWML.tree(text)
@@ -718,7 +719,7 @@ def fn_root_yw4e(root):
                     css += self.emit(n, sels2.map(front))
             nodes.forEach(each_n_3)
             return {"css": css, "problems": self.problems}
-        self.run = fn_14
+        self.run = run_2
     def compile(text):
         return new Compiler(text).run()
     # checked styles for one element: NWSS.inline({color: "red", size: "big"}) -> "color:red;font-size:22px"

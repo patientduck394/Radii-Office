@@ -27,10 +27,11 @@ def fn_tege():
         r = canvas.getBoundingClientRect()
         s = scaleOf() or 1
         return {"x": (cx - r.left) / s - canvas.clientLeft + canvas.scrollLeft, "y": (cy - r.top) / s - canvas.clientTop + canvas.scrollTop}
-    num = lambda el, p: parseFloat(el.style[p]) or 0
+    def num(el, p):
+        return parseFloat(el.style[p]) or 0
     def changed():
         try:
-            canvas.dispatchEvent(new Event("input", {"bubbles": True}))
+            canvas.dispatchEvent(Event("input", {"bubbles": True}))
         except Exception as e:
             pass
         try:
@@ -62,8 +63,8 @@ def fn_tege():
         src = opts and opts.src
         if not src:
             return
-        probe = new Image()
-        def fn():
+        probe = Image()
+        def onload_2():
             nw = probe.naturalWidth or 200
             nh = probe.naturalHeight or 150
             # starts small enough to sit on the page (never bigger than the picture itself)
@@ -83,10 +84,10 @@ def fn_tege():
             changed()
             select(el)
             toast("Image added on top of the document! Drag it, resize it, or press Delete to remove it!")
-        probe.onload = fn
-        def fn_2():
+        probe.onload = onload_2
+        def onerror_2():
             toast("That picture could not be opened!")
-        probe.onerror = fn_2
+        probe.onerror = onerror_2
         probe.src = src
     # ---------- the picture pickers ----------
     input = document.createElement("input")
@@ -98,10 +99,10 @@ def fn_tege():
         input.value = ""
         if not f:
             return
-        r = new FileReader()
-        def fn_3():
+        r = FileReader()
+        def onload_3():
             add({"src": String(r.result or ""), "alt": String(f.name or "").replace(regex(r"\.[a-z0-9]+$", "i"), "")})
-        r.onload = fn_3
+        r.onload = onload_3
         r.readAsDataURL(f)
     input.addEventListener("change", on_change)
     document.body.appendChild(input)
@@ -111,9 +112,9 @@ def fn_tege():
         if not window.RadiiImages:
             toast("OpenDB Images is not ready yet, try again in a moment!")
             return
-        def fn_r(r):
+        def on_pick(r):
             add({"src": r.loaded, "alt": r.alt})
-        window.RadiiImages.open({"title": "OpenDB Images on top of the document", "accent": ACCENT, "accent2": ACCENT2, "glow": ACCENT + "4d", "onPick": fn_r})
+        window.RadiiImages.open({"title": "OpenDB Images on top of the document", "accent": ACCENT, "accent2": ACCENT2, "glow": ACCENT + "4d", "onPick": on_pick})
     # ---------- selecting, moving, resizing and rotating ----------
     # Tap an image that is already selected and its resize handles turn into rotate handles (tap again to switch back)
     sel = None
@@ -125,7 +126,8 @@ def fn_tege():
         return d[1] and d[2]
     CORNERS = DIRS.filter(keep_d)
     CURSOR = {"nw": "nwse-resize", "se": "nwse-resize", "ne": "nesw-resize", "sw": "nesw-resize", "n": "ns-resize", "s": "ns-resize", "e": "ew-resize", "w": "ew-resize"}
-    rad = lambda d: d * Math.PI / 180
+    def rad(d):
+        return d * Math.PI / 180
     def angleOf(el):
         m = regex(r"rotate\((-?[\d.]+)deg\)", "").exec(el.style.transform or "")
         return parseFloat(m[1]) if m else 0
@@ -133,7 +135,8 @@ def fn_tege():
         deg = Math.round(((deg % 360 + 540) % 360 - 180) * 10) / 10
         # (kept between -180 and 180)
         el.style.transform = "rotate(" + deg + "deg)" if deg else ""
-    rot = lambda x, y, deg: {"x": x * Math.cos(rad(deg)) - y * Math.sin(rad(deg)), "y": x * Math.sin(rad(deg)) + y * Math.cos(rad(deg))}
+    def rot(x, y, deg):
+        return {"x": x * Math.cos(rad(deg)) - y * Math.sin(rad(deg)), "y": x * Math.sin(rad(deg)) + y * Math.cos(rad(deg))}
     # the image's middle (on screen, and in the note's own units), its size and its turn
     def geom(el):
         r = canvas.getBoundingClientRect()
@@ -270,7 +273,7 @@ def fn_tege():
                 clamp(el)
                 return
             if kind == "rotate":
-                let a = ang0 + (Math.atan2(ev.clientY - g0.cy, ev.clientX - g0.cx) * 180 / Math.PI - a0)
+                a = ang0 + (Math.atan2(ev.clientY - g0.cy, ev.clientX - g0.cx) * 180 / Math.PI - a0)
                 if ev.shiftKey:
                     a = Math.round(a / 15) * 15
                 setAngle(el, a)
@@ -287,7 +290,7 @@ def fn_tege():
                 h = Math.max(24, h0 + hy * u.y)
             # corners keep the picture's shape (the bigger pull wins), edges stretch it
             if hx and hy:
-                const k = Math.max(w / w0, h / h0)
+                k = Math.max(w / w0, h / h0)
                 w = Math.max(24, w0 * k)
                 h = Math.max(24, w / ratio)
             A = rot(-hx * w0 / 2, -hy * h0 / 2, ang0)
@@ -338,7 +341,7 @@ def fn_tege():
         if ov and canvas.contains(ov):
             e.preventDefault()
             e.stopPropagation()
-            const was = sel == ov
+            was = sel == ov
             select(ov)
             drag(ov, e, "move", None, was)
             return
@@ -399,7 +402,7 @@ def fn_tege():
             def each_m(m):
                 m.addedNodes.forEach(hoist)
             muts.forEach(each_m)
-        new MutationObserver(fn_muts).observe(canvas, {"childList": True, "subtree": True})
+        MutationObserver(fn_muts).observe(canvas, {"childList": True, "subtree": True})
     except Exception as e:
         pass
     canvas.querySelectorAll(".kd-overlay").forEach(hoist)
@@ -413,13 +416,14 @@ def fn_tege():
             if b.lastChild and b.lastChild.nodeType == 3:
                 b.lastChild.nodeValue = label
             return b
-        const mk = fn_kind
-        const b2 = mk("topimageopendb", "OpenDB Image on Top...")
+        mk = fn_kind
+        b2 = mk("topimageopendb", "OpenDB Image on Top...")
         base.after(b2)
         base.after(mk("topimage", "Image on Top..."))
     orig = window.runInsertKind
     if typeof(orig) == "function":
-        def fn_kind_2(kind):
+        @function
+        def run_insert_kind(kind):
             if kind == "topimage" or kind == "topimageopendb":
                 try:
                     if typeof(closeInsertMenu) == "function":
@@ -432,5 +436,5 @@ def fn_tege():
                     pickOpenDB()
                 return
             return orig.apply(this, arguments)
-        window.runInsertKind = fn_kind_2
+        window.runInsertKind = run_insert_kind
 fn_tege()

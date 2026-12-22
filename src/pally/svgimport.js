@@ -454,7 +454,7 @@
     doc = new DOMParser().parseFromString(text, "image/svg+xml");
     root = doc.documentElement;
     if (((!root) || (root.nodeName.toLowerCase() !== "svg")) || doc.querySelector("parsererror")) {
-      throw new Error("That does not look like an SVG file");
+      throw Error("That does not look like an SVG file");
     }
     function fn_id(id) {
       try {
@@ -1257,7 +1257,7 @@
   function readFile(f, mode) {
     let fr;
     fr = new FileReader();
-    function fn_4() {
+    function onload_2() {
       try {
         (((mode === "open") ? openSvg : importSvg))(String(fr.result), f.name);
       } catch (__e3) {
@@ -1267,7 +1267,7 @@
         }
       }
     }
-    fr.onload = fn_4;
+    fr.onload = onload_2;
     fr.readAsText(f);
   }
   input = null;
@@ -1280,12 +1280,12 @@
       document.body.appendChild(input);
     }
     input.value = "";
-    function fn_5() {
+    function onchange_2() {
       if (input.files[0]) {
         readFile(input.files[0], mode);
       }
     }
-    input.onchange = fn_5;
+    input.onchange = onchange_2;
     input.click();
   }
   window.PallySVG = {convert: convert, pick: pick, openText: openSvg, importText: importSvg};
@@ -1294,16 +1294,16 @@
     html = "<h5>SVG</h5><p class=\"pro-none\" style=\"margin-top:0\">Pieces become normal Pally shapes, paths and text, and the file arrives as a group!</p><div class=\"pro-row\"><button class=\"pro-go\" id=\"svi\">Import into this design</button></div><div class=\"pro-row\"><button class=\"pro-go\" id=\"svo\">Open as a new design</button></div>";
     if (X && X.open) {
       function open_fn_p(p) {
-        function fn_6() {
+        function onclick_2() {
           X.closePop && X.closePop();
           pick("import");
         }
-        p.querySelector("#svi").onclick = fn_6;
-        function fn_7() {
+        p.querySelector("#svi").onclick = onclick_2;
+        function onclick_3() {
           X.closePop && X.closePop();
           pick("open");
         }
-        p.querySelector("#svo").onclick = fn_7;
+        p.querySelector("#svo").onclick = onclick_3;
       }
       X.open(a, html, open_fn_p);
     }
@@ -1361,13 +1361,13 @@
     m = document.createElement("div");
     m.className = "ctxm";
     m.style.cssText = ((("position:fixed;z-index:99999;left:" + Math.min(r.left, (innerWidth - 240))) + "px;top:") + ((r.bottom + 6))) + "px;min-width:220px;padding:6px;border-radius:12px;background:var(--g3,#222);border:1px solid var(--g7,#444);display:grid;gap:2px";
-    function fn_8() {
+    function fn_4() {
       document.getElementById("openfile").click();
     }
-    function fn_9() {
+    function fn_5() {
       pick("open");
     }
-    function fn_10() {
+    function fn_6() {
       pick("import");
     }
     function each_it(it) {
@@ -1376,22 +1376,22 @@
       b.type = "button";
       b.textContent = it[0];
       b.style.cssText = "text-align:left;padding:9px 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer";
-      function fn_11() {
+      function onmouseenter_2() {
         b.style.background = "var(--g6,#333)";
       }
-      b.onmouseenter = fn_11;
-      function fn_12() {
+      b.onmouseenter = onmouseenter_2;
+      function onmouseleave_2() {
         b.style.background = "transparent";
       }
-      b.onmouseleave = fn_12;
-      function fn_13() {
+      b.onmouseleave = onmouseleave_2;
+      function onclick_4() {
         m.remove();
         it[1]();
       }
-      b.onclick = fn_13;
+      b.onclick = onclick_4;
       m.appendChild(b);
     }
-    [["Open a design file", fn_8], ["Open an SVG as a new design", fn_9], ["Import an SVG into this design", fn_10]].forEach(each_it);
+    [["Open a design file", fn_4], ["Open an SVG as a new design", fn_5], ["Import an SVG into this design", fn_6]].forEach(each_it);
     document.body.appendChild(m);
     function later() {
       document.addEventListener('pointerdown', function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', off, true); } }, true);

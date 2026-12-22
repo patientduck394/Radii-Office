@@ -16,30 +16,30 @@
     function fn_ok(ok, no) {
       let id, t;
       if ((!S.frame) || (!S.frame.contentWindow)) {
-        return no(new Error("The bridge is not ready"));
+        return no(Error("The bridge is not ready"));
       }
       function later() {
         delete S.pending[id];
-        no(new Error("The Radii bridge did not answer"));
+        no(Error("The Radii bridge did not answer"));
       }
       id = (++S.n);
       t = setTimeout(later, 9000);
-      function fn_d(d) {
+      function ok_2(d) {
         clearTimeout(t);
         ok(d);
       }
-      function fn_e(e) {
+      function no_2(e) {
         clearTimeout(t);
         no(e);
       }
-      S.pending[id] = {ok: fn_d, no: fn_e};
+      S.pending[id] = {ok: ok_2, no: no_2};
       S.frame.contentWindow.postMessage(Object.assign({hub: 1, id: id, op: op}, (data || {})), ORIGIN);
     }
     return new Promise(fn_ok);
   }
   S.call = call;
   function on_message(e) {
-    let m;
+    let m, p;
     if (((e.origin !== ORIGIN) || (!e.data)) || (e.data.hub !== 1)) {
       return;
     }
@@ -49,9 +49,9 @@
       return;
     }
     if (m.id && S.pending[m.id]) {
-      const p = S.pending[m.id];
+      p = S.pending[m.id];
       delete S.pending[m.id];
-      m.ok ? p.ok(m) : p.no(new Error((m.error || "The bridge said no")));
+      m.ok ? p.ok(m) : p.no(Error((m.error || "The bridge said no")));
     }
   }
   window.addEventListener("message", on_message);
@@ -68,7 +68,10 @@
         S.missing.push(key);
       }
     } else {
-      S.missing = S.missing.filter((k) => (k !== key));
+      function keep_k(k) {
+        return k !== key;
+      }
+      S.missing = S.missing.filter(keep_k);
       if (OH.mirror[key] !== value) {
         OH.mirrorSet(key, value);
       }
@@ -77,15 +80,16 @@
     OH.emit("saves", {key: key});
   }
   async function importAll(quiet) {
+    let r, keys, changed, added;
     if (S.busy) {
       return;
     }
     S.busy = true;
     try {
-      const r = await call("dump");
-      const keys = r.keys || {};
-      let changed = 0;
-      let added = 0;
+      r = await call("dump");
+      keys = r.keys || {};
+      changed = 0;
+      added = 0;
       for (let k in keys) {
         if (OH.mirror[k] !== keys[k]) {
           if (OH.mirror[k] == null) {
@@ -95,7 +99,10 @@
           changed += 1;
         }
       }
-      S.missing = Object.keys(OH.mirror).filter((k) => (!(k in keys)));
+      function keep_k_2(k) {
+        return !(k in keys);
+      }
+      S.missing = Object.keys(OH.mirror).filter(keep_k_2);
       S.siteCount = Object.keys(keys).length;
       OH.state.lastSync = Date.now();
       OH.save();
@@ -116,18 +123,21 @@
     }
     S.busy = false;
   }
-  S.importAll = () => importAll(false);
-  async function fn_k(k, v) {
+  function import_all() {
+    return importAll(false);
+  }
+  S.importAll = import_all;
+  async function push_2(k, v) {
     await call("set", {key: k, value: v});
     OH.mirrorSet(k, v);
   }
-  S.push = fn_k;
-  async function fn_k_2(k) {
+  S.push = push_2;
+  async function drop_2(k) {
     await call("remove", {key: k});
     OH.mirrorDel(k);
   }
-  S.drop = fn_k_2;
-  async function fn_keys(keys) {
+  S.drop = drop_2;
+  async function restore_2(keys) {
     let n;
     n = 0;
     for (let k of (keys || S.missing.slice())) {
@@ -149,12 +159,15 @@
     OH.emit("saves", {});
     return n;
   }
-  S.restore = fn_keys;
-  S.backupData = () => ({format: "onehub-backup", version: 1, at: Date.now(), saves: OH.mirror, onehub: {notes: OH.state.notes, web: OH.state.web, installed: OH.state.installed, theme: OH.state.theme, alarms: OH.state.alarms}});
-  async function fn_data(data, pushToApps) {
+  S.restore = restore_2;
+  function backup_data() {
+    return {format: "onehub-backup", version: 1, at: Date.now(), saves: OH.mirror, onehub: {notes: OH.state.notes, web: OH.state.web, installed: OH.state.installed, theme: OH.state.theme, alarms: OH.state.alarms}};
+  }
+  S.backupData = backup_data;
+  async function import_backup(data, pushToApps) {
     let n, o;
     if ((!data) || (data.format !== "onehub-backup")) {
-      throw new Error("That is not a Onehub backup file");
+      throw Error("That is not a Onehub backup file");
     }
     n = 0;
     for (let k in data.saves || {}) {
@@ -194,23 +207,29 @@
     OH.emit("state", {});
     return n;
   }
-  S.importBackup = fn_data;
-  function fn() {
+  S.importBackup = import_backup;
+  function connect_2() {
     let f, tries;
     f = h("iframe", {src: BRIDGE, title: "Onehub bridge", "aria-hidden": "true", tabindex: "-1", style: {position: "absolute", width: "1px", height: "1px", opacity: "0", pointerEvents: "none", border: "0", left: "-9px", top: "-9px"}});
     S.frame = f;
     tries = 0;
     function hello() {
-      function on_error_2(e) {
+      function then_2() {
+        return importAll(true);
+      }
+      function on_error(e) {
         if (((++tries)) < 4) {
           setTimeout(hello, 1500);
         } else {
           setStatus("error", e.message);
         }
       }
-      return call("hello").then(() => importAll(true)).catch(on_error_2);
+      return call("hello").then(then_2).catch(on_error);
     }
-    f.addEventListener("load", () => setTimeout(hello, 100));
+    function on_load() {
+      return setTimeout(hello, 100);
+    }
+    f.addEventListener("load", on_load);
     document.body.appendChild(f);
     function every_2() {
       if ((S.status === "ok") && (!document.hidden)) {
@@ -225,5 +244,5 @@
     }
     document.addEventListener("visibilitychange", on_visibilitychange);
   }
-  S.connect = fn;
+  S.connect = connect_2;
 })();

@@ -19,7 +19,7 @@
 def fn_root_jnnj(root):
     use strict
     def Err(msg, line):
-        e = new Error(msg)
+        e = Error(msg)
         e.line = line
         return e
     def fn():

@@ -79,41 +79,41 @@
     let out;
     out = [];
     function each_t(t) {
-      function fn_2() {
+      function run_2() {
         press("tool", t[0]);
       }
-      out.push({label: (t[1] + " tool"), icon: t[2], where: "Tools", run: fn_2});
+      out.push({label: (t[1] + " tool"), icon: t[2], where: "Tools", run: run_2});
     }
     TOOLS.forEach(each_t);
     function each_f(f) {
-      function fn_3() {
+      function run_3() {
         press("id", f[0]);
       }
-      out.push({label: f[1], icon: f[2], where: "File", run: fn_3});
+      out.push({label: f[1], icon: f[2], where: "File", run: run_3});
     }
     FILE.forEach(each_f);
     function each_p(p) {
-      function fn_4() {
+      function run_4() {
         press("page", p[0]);
       }
-      out.push({label: p[1], icon: p[2], where: "Pages", run: fn_4});
+      out.push({label: p[1], icon: p[2], where: "Pages", run: run_4});
     }
     PAGES.forEach(each_p);
     function each_c(c) {
-      function fn_5() {
+      function run_5() {
         press("id", c[0]);
       }
-      out.push({label: c[1], icon: c[2], where: "Peeker", run: fn_5});
+      out.push({label: c[1], icon: c[2], where: "Peeker", run: run_5});
     }
     [["forms-btn", "Fill forms", "list"], ["find-btn", "Find text", "search"], ["undo-btn", "Undo", "undo"], ["redo-btn", "Redo", "redo"], ["del-mark-btn", "Delete the selected mark", "trash"], ["zoom-in", "Zoom in", "plus"], ["zoom-out", "Zoom out", "minus"], ["zoom-fit", "Fit the page width", "zoom"]].forEach(each_c);
-    function fn_6() {
+    function run_6() {
       setLayout("classic");
     }
-    out.push({label: "Switch to Peeker Classic", icon: "layout", where: "Layout", run: fn_6});
-    function fn_7() {
+    out.push({label: "Switch to Peeker Classic", icon: "layout", where: "Layout", run: run_6});
+    function run_7() {
       toggleDark();
     }
-    out.push({label: "Light or dark Nova", icon: "moon", where: "Layout", run: fn_7});
+    out.push({label: "Light or dark Nova", icon: "moon", where: "Layout", run: run_7});
     return out;
   }
   on = false;
@@ -293,6 +293,7 @@
     }
     inp.addEventListener("input", on_input);
     function on_keydown(e) {
+      let c;
       if (e.key === "Escape") {
         closePal();
         e.preventDefault();
@@ -305,7 +306,7 @@
         paint();
         e.preventDefault();
       } else if (e.key === "Enter") {
-        const c = shown[idx];
+        c = shown[idx];
         if (c) {
           closePal();
           c.run();
@@ -506,7 +507,7 @@
     nodes = {dock: dock, bar: bar, status: st, name: name, chip: chip, pg: pg, zf: zf, info: info, theme: theme, tools: tools};
   }
   function sync() {
-    let o, info, pgi, z, active, at, forms, find;
+    let o, info, pgi, z, t, active, at, forms, find;
     if (!on) {
       return;
     }
@@ -528,7 +529,7 @@
       nodes.zf.textContent = z.textContent;
     }
     if (nodes.info && info) {
-      const t = info.textContent.replace(/!$/, "");
+      t = info.textContent.replace(/!$/, "");
       nodes.info.textContent = (o && o.disabled) ? "" : t;
     }
     if (nodes.chip) {
@@ -577,10 +578,10 @@
     build();
     paintTheme();
     sync();
-    function fn_8() {
+    function fn_2() {
       sync();
     }
-    mo = new MutationObserver(fn_8);
+    mo = new MutationObserver(fn_2);
     function each_id(id) {
       let n;
       n = $(id);
@@ -662,10 +663,10 @@
     }
   }
   window.addEventListener("resize", on_resize);
-  function fn_9() {
+  function on_2() {
     return on;
   }
-  window.PeekerNova = {on: fn_9, set: setLayout, openPalette: openPal};
+  window.PeekerNova = {on: on_2, set: setLayout, openPalette: openPal};
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", apply);
   } else {

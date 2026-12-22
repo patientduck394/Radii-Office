@@ -385,7 +385,7 @@
     if (n < 8) {
       return p;
     }
-    keep = new Array(n).fill(false);
+    keep = Array(n).fill(false);
     keep[0] = true;
     keep[(n - 1)] = true;
     var st = [[0, (n - 1)]];
@@ -591,7 +591,7 @@
         }
       }
       save = fn;
-      function fn_ev(ev) {
+      function onclick_2(ev) {
         let b;
         b = ev.target.closest("button");
         if (!b) {
@@ -604,17 +604,17 @@
         p.querySelectorAll("#ofj button").forEach(each_x);
         save();
       }
-      p.querySelector("#ofj").onclick = fn_ev;
-      function fn_2() {
+      p.querySelector("#ofj").onclick = onclick_2;
+      function onclick_3() {
         save();
         apply(st.d, st.join, st.keep);
       }
-      p.querySelector("#ofo").onclick = fn_2;
-      function fn_3() {
+      p.querySelector("#ofo").onclick = onclick_3;
+      function onclick_4() {
         save();
         apply((-st.d), st.join, st.keep);
       }
-      p.querySelector("#ofi").onclick = fn_3;
+      p.querySelector("#ofi").onclick = onclick_4;
     }
     X.open(a, (((((((("<h5>Inset and outset</h5><p class=\"pro-none\" style=\"margin-top:0\">Moves the outline of the selected shape inward or outward!</p><label>Distance (px)<input type=\"number\" id=\"ofd\" min=\"0.5\" step=\"1\" value=\"" + st.d) + "\"></label>") + "<div class=\"pro-seg\" id=\"ofj\">") + [["round", "Round"], ["miter", "Sharp"], ["square", "Cut"]].map(map_j).join("")) + "</div>") + "<label>Keep the original<input type=\"checkbox\" id=\"ofk\"") + ((st.keep ? " checked" : ""))) + "></label><div class=\"pro-row\"><button class=\"pro-go\" id=\"ofo\">Outset (grow)</button><button class=\"pro-go\" id=\"ofi\">Inset (shrink)</button></div>"), open_fn_p);
   }

@@ -1,34 +1,37 @@
-# radix: js wrap
+# radix: js strict wrap
 # Vida games, part 3: Poolside Dodgeball. A pool seen from above. Three players on the far side throw floating dodgeballs at you. Swim out of the way (mouse or WASD or arrows), pick up balls that
 # drift loose on your side by swimming over them, and throw them back with a click or Space to knock the other team out. Three hits and you are out.
-use strict
 POOL = {"x": 160, "y": 26, "w": 640, "h": 488}
 MID = POOL.y + POOL.h / 2
 L = POOL.x + 36
 R = POOL.x + POOL.w - 36
 BR = 17
 PR = 26
-rr = lambda n, a, b: Math.max(a, Math.min(b, n))
+def rr(n, a, b):
+    return Math.max(a, Math.min(b, n))
 def ballAt(S, x, y, vx, vy, hostile):
     S.balls.push({"x": x, "y": y, "vx": vx, "vy": vy, "hostile": hostile, "bounce": 0, "a": Math.random() * 6, "h": 0})
-def fn_onclose(onClose):
-    def fn_g_6(g):
-        g.S = {"me": {"x": (L + R) / 2, "y": POOL.y + POOL.h - 90, "hold": 1, "inv": 0, "lives": 3, "face": -1}, "foes": [0, 1, 2].map(lambda i: {"x": L + 80 + i * ((R - L - 160) / 2), "y": POOL.y + 80, "dir": 1 if i % 2 else -1, "sp": 70 + i * 20, "throwT": 1.4 + i * 0.7, "out": 0, "hold": 1, "wob": i * 2}), "balls": [], "level": 1, "hits": 0}
+def dodge_2(onClose):
+    def start_2(g):
+        def map_i(i):
+            return {"x": L + 80 + i * ((R - L - 160) / 2), "y": POOL.y + 80, "dir": 1 if i % 2 else -1, "sp": 70 + i * 20, "throwT": 1.4 + i * 0.7, "out": 0, "hold": 1, "wob": i * 2}
+        g.S = {"me": {"x": (L + R) / 2, "y": POOL.y + POOL.h - 90, "hold": 1, "inv": 0, "lives": 3, "face": -1}, "foes": [0, 1, 2].map(map_i), "balls": [], "level": 1, "hits": 0}
         S = g.S
         ballAt(S, S.me.x + 90, S.me.y - 40, 0, 0, False)
         ballAt(S, S.me.x - 110, S.me.y - 70, 0, 0, False)
         g.say("Dodge! Grab loose balls and throw them back", 2.2)
-    def fn_g_7(g):
+    def down_2(g):
         g.throwNow = True
-    def fn_g_8(g, k, down):
+    def key_2(g, k, down):
         if down and k == " ":
             g.throwNow = True
-    def fn_g_9(g, dt):
+    def update_2(g, dt):
         S = g.S
         me = S.me
         m = g.mouse
         S.level = 1 + Math.floor(S.hits / 4)
         me.inv = Math.max(0, me.inv - dt)
+        # movement
         tx = me.x
         ty = me.y
         if m and not (g.keys.ArrowLeft or g.keys.ArrowRight or g.keys.ArrowUp or g.keys.ArrowDown or g.keys.a or g.keys.d or g.keys.w or g.keys.s):
@@ -52,7 +55,8 @@ def fn_onclose(onClose):
         me.y += dy / d * sp
         if m:
             me.face = Math.atan2(m.y - me.y, m.x - me.x)
-        def each_f_4(f, i):
+        # the other team drifts side to side and throws
+        def each_f(f, i):
             f.wob += dt
             if f.out > 0:
                 f.out -= dt
@@ -70,34 +74,36 @@ def fn_onclose(onClose):
             f.y = POOL.y + 80 + Math.sin(f.wob * 1.3) * 34
             f.throwT -= dt
             if f.throwT <= 0 and f.hold:
-                const lead = 0.25 + Math.random() * 0.2
-                const ax = me.x + (me.x - (S.px or me.x)) * lead * 8
-                const ay = me.y
+                lead = 0.25 + Math.random() * 0.2
+                ax = me.x + (me.x - (S.px or me.x)) * lead * 8
+                ay = me.y
                 const ddx = ax - f.x
                 const ddy = ay - f.y
                 const dd = Math.hypot(ddx, ddy) or 1
-                const spd = 330 + S.level * 24 + Math.random() * 40
+                spd = 330 + S.level * 24 + Math.random() * 40
                 ballAt(S, f.x, f.y + 20, ddx / dd * spd, ddy / dd * spd, True)
                 f.hold = 0
                 f.throwT = rr(2.1 - S.level * 0.12, 0.8, 3) + Math.random() * 0.8
                 g.tone(300, 0.12, "triangle", 0.04)
-                def later_2():
+                def later():
                     f.hold = 1
-                setTimeout(later_2, 450)
-        S.foes.forEach(each_f_4)
+                setTimeout(later, 450)
+        S.foes.forEach(each_f)
         S.px = me.x
+        # throwing
         if g.throwNow:
             g.throwNow = False
             if me.hold > 0 and m:
-                const ddx = m.x - me.x
-                const ddy = m.y - me.y
-                const dd = Math.hypot(ddx, ddy) or 1
+                ddx = m.x - me.x
+                ddy = m.y - me.y
+                dd = Math.hypot(ddx, ddy) or 1
                 ballAt(S, me.x + ddx / dd * 30, me.y + ddy / dd * 30, ddx / dd * 700, ddy / dd * 700, False)
                 S.balls[S.balls.length - 1].mine = True
                 me.hold = 0
                 g.tone(520, 0.1, "triangle", 0.06)
             else:
                 g.tone(160, 0.08, "square", 0.03)
+        # balls
         cfor let i = S.balls.length - 1; i >= 0; i -= 1:
             const b = S.balls[i]
             b.x += b.vx * dt
@@ -142,7 +148,7 @@ def fn_onclose(onClose):
                     g.over("You are out! Knockouts: " + g.score)
                     return
             if b.mine:
-                def each_f_5(f):
+                def each_f_2(f):
                     if f.out <= 0 and Math.hypot(b.x - f.x, b.y - f.y) < BR + PR:
                         f.out = 2.6
                         f.hold = 0
@@ -154,17 +160,20 @@ def fn_onclose(onClose):
                         g.burst(f.x, f.y, 22, ["#f97316", "#fff", "#22d3ee"], 340)
                         g.tone(740, 0.2, "sine", 0.07)
                         g.say("Knocked out! +1", 0.9)
-                S.foes.forEach(each_f_5)
+                S.foes.forEach(each_f_2)
             if not b.hostile and not b.mine and me.hold <= 0 and sp < 140 and Math.hypot(b.x - me.x, b.y - me.y) < BR + PR + 6 and b.y > MID - 10:
                 me.hold = 1
                 S.balls.splice(i, 1)
                 g.tone(600, 0.08, "triangle", 0.05)
-        loose = S.balls.filter(lambda b: not b.hostile and not b.mine and b.y > MID).length + (1 if me.hold > 0 else 0)
+        # keep some loose balls floating on your side
+        def keep_b(b):
+            return not b.hostile and not b.mine and b.y > MID
+        loose = S.balls.filter(keep_b).length + (1 if me.hold > 0 else 0)
         S.refill = (S.refill or 0) + dt
         if loose < 2 and S.refill > 3.5:
             S.refill = 0
             ballAt(S, rr(me.x + (-1 if Math.random() < 0.5 else 1) * 160, L, R), POOL.y + POOL.h - 30, 0, -110, False)
-    def fn_g_10(g):
+    def draw_2(g):
         c = g.c
         S = g.S
         W = g.W
@@ -178,12 +187,12 @@ def fn_onclose(onClose):
         c.fillRect(0, 0, W, H)
         c.strokeStyle = "rgba(6,182,212,.1)"
         c.lineWidth = 1
-        cfor let x = 0; x < W; x += 40:
+        for x in range(0, W, 40):
             c.beginPath()
             c.moveTo(x + .5, 0)
             c.lineTo(x + .5, H)
             c.stroke()
-        cfor let y = 0; y < H; y += 40:
+        for y in range(0, H, 40):
             c.beginPath()
             c.moveTo(0, y + .5)
             c.lineTo(W, y + .5)
@@ -211,10 +220,10 @@ def fn_onclose(onClose):
         c.clip()
         c.strokeStyle = "rgba(255,255,255,.2)"
         c.lineWidth = 2
-        cfor let k = 0; k < 9; k += 1:
+        for k in range(9):
             c.beginPath()
             cfor let i = 0; i <= w; i += 14:
-                const yy = y + 30 + k * 56 + Math.sin(t * 1.3 + i * 0.03 + k * 1.7) * 7
+                yy = y + 30 + k * 56 + Math.sin(t * 1.3 + i * 0.03 + k * 1.7) * 7
                 c.lineTo(x + i, yy) if i else c.moveTo(x + i, yy)
             c.stroke()
         cfor let xx = x + 6; xx < x + w - 4; xx += 14:
@@ -223,7 +232,8 @@ def fn_onclose(onClose):
             c.arc(xx, MID, 5, 0, 7)
             c.fill()
         c.restore()
-        def each_f_6(f):
+        # the other team, then the balls, then you
+        def each_f_3(f):
             c.save()
             c.translate(f.x, f.y)
             if f.out > 0:
@@ -233,7 +243,7 @@ def fn_onclose(onClose):
             c.beginPath()
             c.ellipse(4, 8, 40, 38, 0, 0, 7)
             c.fill()
-            cfor let i = 0; i < 8; i += 1:
+            for i in range(8):
                 c.fillStyle = "#fff" if i % 2 else "#0891b2"
                 c.beginPath()
                 c.moveTo(0, 0)
@@ -254,8 +264,8 @@ def fn_onclose(onClose):
             c.arc(6, 6, 2.6, 0, 7)
             c.fill()
             c.restore()
-        S.foes.forEach(each_f_6)
-        def each_b_2(b):
+        S.foes.forEach(each_f_3)
+        def each_b(b):
             c.fillStyle = "rgba(6,80,110,.25)"
             c.beginPath()
             c.ellipse(b.x + 3, b.y + 5, BR * 0.95, BR * 0.7, 0, 0, 7)
@@ -283,7 +293,7 @@ def fn_onclose(onClose):
                 c.beginPath()
                 c.arc(b.x, b.y, BR + 6 + Math.sin(t * 14) * 2, 0, 7)
                 c.stroke()
-        S.balls.forEach(each_b_2)
+        S.balls.forEach(each_b)
         me = S.me
         c.save()
         c.translate(me.x, me.y)
@@ -292,7 +302,7 @@ def fn_onclose(onClose):
         c.beginPath()
         c.ellipse(4, 8, 44, 40, 0, 0, 7)
         c.fill()
-        cfor let i = 0; i < 10; i += 1:
+        for i in range(10):
             c.fillStyle = "#fff" if i % 2 else "#f97316"
             c.beginPath()
             c.moveTo(0, 0)
@@ -351,9 +361,9 @@ def fn_onclose(onClose):
         c.fillStyle = "#0891b2"
         c.font = g.font(700, 14)
         c.fillText("LEVEL " + (S.level or 1), W - 28, 52)
-        cfor let i = 0; i < 3; i += 1:
-            const lx = W - 40 - i * 30
-            const on = i < (3 if me.lives == None else me.lives)
+        for i in range(3):
+            lx = W - 40 - i * 30
+            on = i < (3 if me.lives == None else me.lives)
             c.fillStyle = "#f97316" if on else "rgba(148,163,184,.4)"
             c.beginPath()
             c.arc(lx, 78, 10, 0, 7)
@@ -362,5 +372,5 @@ def fn_onclose(onClose):
             c.beginPath()
             c.arc(lx, 78, 4, 0, 7)
             c.fill()
-    return window.GameKit.run({"title": ["Poolside", "Dodgeball"], "sub": "Dodge the throws, then throw the loose balls back!", "bestKey": "vida_dodge_best", "unit": " knockouts", "onClose": onClose, "help": ["Swim with the mouse or the arrow keys (or WASD)", "Swim over a floating ball to grab it  ·  click or Space throws toward the mouse"], "start": fn_g_6, "down": fn_g_7, "key": fn_g_8, "update": fn_g_9, "draw": fn_g_10})
-window.GameKit.dodge = fn_onclose
+    return window.GameKit.run({"title": ["Poolside", "Dodgeball"], "sub": "Dodge the throws, then throw the loose balls back!", "bestKey": "vida_dodge_best", "unit": " knockouts", "onClose": onClose, "help": ["Swim with the mouse or the arrow keys (or WASD)", "Swim over a floating ball to grab it  ·  click or Space throws toward the mouse"], "start": start_2, "down": down_2, "key": key_2, "update": update_2, "draw": draw_2})
+window.GameKit.dodge = dodge_2

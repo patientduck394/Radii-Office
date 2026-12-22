@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Keydown Insert: ask Lib for a Keydown look ("glossy green button"), pick a style and a color, type the words, and it lands on the page as one Chip
 # you can resize. Disassemble turns the chip into a group of normal shapes and text. Unlicense.
-use strict
 P = window.Palette
 X = window.PallyPro
 PL = window.PL
@@ -56,11 +55,11 @@ def loadCatalog():
         s = document.createElement("script")
         s.src = "kdcatalog.js?v=20261219p" if ON_CLOUD else "../flowbin/kdcatalog.js?v=20261219p"
         s.onload = go
-        def fn_2():
-            no(new Error("Lib could not open his book"))
-        s.onerror = fn_2
+        def onerror_2():
+            no(Error("Lib could not open his book"))
+        s.onerror = onerror_2
         document.head.appendChild(s)
-    loading = new Promise(fn_ok)
+    loading = Promise(fn_ok)
     return loading
 def norm(s):
     return String(s).toLowerCase().replace(regex(r"[^a-z0-9 ]+", "g"), " ").replace(regex(r"\s+", "g"), " ").trim()
@@ -167,7 +166,7 @@ def render():
 def wire():
     q = win.querySelector("#kdq")
     if q:
-        def fn_3():
+        def oninput_2():
             st.q = q.value
             r = search(st.q)
             st.list = r.list
@@ -175,44 +174,44 @@ def wire():
             if st.sel and st.list.indexOf(st.sel) < 0:
                 st.sel = None
             refreshList()
-        q.oninput = fn_3
-        def fn_e(e):
+        q.oninput = oninput_2
+        def onkeydown_2(e):
             if e.key == "Enter" and st.list[0] and not st.sel:
                 pick(st.list[0])
-        q.onkeydown = fn_e
+        q.onkeydown = onkeydown_2
     def each_b(b):
-        def fn_4():
+        def onclick_2():
             pick(st.list[+b.dataset.i])
-        b.onclick = fn_4
+        b.onclick = onclick_2
     win.querySelectorAll(".kdc").forEach(each_b)
     t = win.querySelector("#kdt")
     if t:
-        def fn_5():
+        def oninput_3():
             st.text = t.value
             refreshPreviews()
-        t.oninput = fn_5
+        t.oninput = oninput_3
     def each_b_2(b):
-        def fn_6():
+        def onclick_3():
             st.color = b.dataset.c
             render()
-        b.onclick = fn_6
+        b.onclick = onclick_3
     win.querySelectorAll(".kdcol button").forEach(each_b_2)
     s = win.querySelector("#kds")
     if s:
-        def fn_7():
+        def oninput_4():
             st.size = +s.value
             s.nextSibling.textContent = st.size + "%"
-        s.oninput = fn_7
+        s.oninput = oninput_4
     go = win.querySelector("#kdgo")
     if go:
-        def fn_8():
+        def onclick_4():
             insert(False)
-        go.onclick = fn_8
+        go.onclick = onclick_4
     sp = win.querySelector("#kdsep")
     if sp:
-        def fn_9():
+        def onclick_5():
             insert(True)
-        sp.onclick = fn_9
+        sp.onclick = onclick_5
 def refreshList():
     keep = win.querySelector("#kdq").selectionStart
     qv = win.querySelector("#kdq").value
@@ -310,15 +309,15 @@ def open(opts):
             sx = ev.clientX
             sy = ev.clientY
             hd.setPointerCapture(ev.pointerId)
-            def fn_e_2(e):
+            def fn_e(e):
                 win.style.left = clamp(r.left + e.clientX - sx, 0, innerWidth - 80) + "px"
                 win.style.top = clamp(r.top + e.clientY - sy, 0, innerHeight - 40) + "px"
                 win.style.right = "auto"
-            mv = fn_e_2
-            def fn_10():
+            mv = fn_e
+            def fn_2():
                 hd.removeEventListener("pointermove", mv)
                 hd.removeEventListener("pointerup", up)
-            up = fn_10
+            up = fn_2
             hd.addEventListener("pointermove", mv)
             hd.addEventListener("pointerup", up)
         hd.addEventListener("pointerdown", on_pointerdown)
@@ -336,7 +335,7 @@ def open(opts):
             q.focus()
     def on_error_2(err):
         win.querySelector(".kdb").innerHTML = "<div class=\"kdlib\">" + BEAR + "<p>" + esc(err.message or "I could not open my book!") + " Check your connection and try again!</p></div>"
-    Promise.all([loadCatalog(), KDText.ready().then(then_3) if window.KDText else Promise.reject(new Error("Keydown is not here"))]).then(then_4).catch(on_error_2)
+    Promise.all([loadCatalog(), KDText.ready().then(then_3) if window.KDText else Promise.reject(Error("Keydown is not here"))]).then(then_4).catch(on_error_2)
 def close():
     if win:
         win.hidden = True
@@ -378,7 +377,7 @@ def editText(anchor):
     if not e or not e.kd:
         return
     def open_fn_p(p):
-        def fn_11():
+        def fn_3():
             txt = inp.value or "Aa"
             def then_n(n):
                 s0 = e.h / e.H0
@@ -396,12 +395,12 @@ def editText(anchor):
                 toast(er.message or "That did not work!")
             PL.kdChip(e.kd.code, txt, {"name": e.name, "dark": pageDark()}).then(then_n).catch(on_error_3)
         inp = p.querySelector("#kdw")
-        go = fn_11
+        go = fn_3
         p.querySelector("#kdwg").onclick = go
-        def fn_ev(ev):
+        def onkeydown_3(ev):
             if ev.key == "Enter":
                 go()
-        inp.onkeydown = fn_ev
+        inp.onkeydown = onkeydown_3
         def later_2():
             inp.focus()
             inp.select()

@@ -4,7 +4,10 @@ def fn_global_saln(global_):
     use strict
     R = global_.TidepoolRuntime
     U = R.util
-    esc = lambda s: String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
+    def esc(s):
+        def replace_c(c):
+            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
+        return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
     def create(host, opts):
         opts = opts or {}
         host.classList.add("tp-stagebox")
@@ -16,7 +19,7 @@ def fn_global_saln(global_):
         askQ = ask.querySelector(".tp-ask-q")
         askReq = None
         tick = 0
-        def fn_req(req):
+        def on_ask(req):
             askReq = req
             if not req:
                 ask.hidden = True
@@ -24,11 +27,13 @@ def fn_global_saln(global_):
             askQ.textContent = req.q
             askIn.value = ""
             ask.hidden = False
-            setTimeout(lambda: askIn.focus(), 0)
-        def fn():
+            def later():
+                return askIn.focus()
+            setTimeout(later, 0)
+        def on_change():
             if (++tick) % 3 == 0:
                 drawMonitors()
-        rt = new R(canvas, {"onError": opts.onError, "say": opts.say, "onAsk": fn_req, "onChange": fn})
+        rt = new R(canvas, {"onError": opts.onError, "say": opts.say, "onAsk": on_ask, "onChange": on_change})
         def on_submit(e):
             e.preventDefault()
             if askReq:
@@ -54,7 +59,7 @@ def fn_global_saln(global_):
             mons.style.transform = "scale(" + k + ")"
             ask.style.setProperty("--k", k)
         if window.ResizeObserver:
-            new ResizeObserver(fit).observe(host)
+            ResizeObserver(fit).observe(host)
         fit()
         els = {}
         def drawMonitors():
@@ -100,11 +105,15 @@ def fn_global_saln(global_):
                         def on_pointerup():
                             el._drag = False
                         el.addEventListener("pointerup", on_pointerup)
-                const t = rt.targets.find(lambda q: not q._clone and q.vars and m.name in (q.lists if m.kind == "l" else q.vars))
-                const local_ = t if t and not t.isStage else None
+                def find_q(q):
+                    return not q._clone and q.vars and m.name in (q.lists if m.kind == "l" else q.vars)
+                t = rt.targets.find(find_q)
+                local_ = t if t and not t.isStage else None
                 if m.kind == "l":
-                    const list = rt.getList(local_ or rt.stage(), m.name)
-                    const html = "<div class=\"tp-mon-h\">" + esc(m.name) + "</div><div class=\"tp-mon-items\">" + list.slice(0, 200).map(lambda v, i: "<div><i>" + (i + 1) + "</i>" + esc(v) + "</div>").join("") + "</div><div class=\"tp-mon-f\">length " + list.length + "</div>"
+                    list = rt.getList(local_ or rt.stage(), m.name)
+                    def map_v(v, i):
+                        return "<div><i>" + (i + 1) + "</i>" + esc(v) + "</div>"
+                    const html = "<div class=\"tp-mon-h\">" + esc(m.name) + "</div><div class=\"tp-mon-items\">" + list.slice(0, 200).map(map_v).join("") + "</div><div class=\"tp-mon-f\">length " + list.length + "</div>"
                     if el._h != html:
                         el.innerHTML = html
                         el._h = html
@@ -123,10 +132,10 @@ def fn_global_saln(global_):
                 els[k].remove()
                 del els[k]
             drawMonitors()
-        def fn_2():
+        def destroy_2():
             document.removeEventListener("keydown", kd)
             document.removeEventListener("keyup", ku)
             rt.halt()
-        return {"rt": rt, "canvas": canvas, "host": host, "drawMonitors": drawMonitors, "reset": reset, "destroy": fn_2}
+        return {"rt": rt, "canvas": canvas, "host": host, "drawMonitors": drawMonitors, "reset": reset, "destroy": destroy_2}
     global_.TidepoolStage = {"create": create}
 fn_global_saln(window)

@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally SVG export: the page becomes a real vector file (shapes and paths stay paths, text stays text, gradients and patterns stay gradients and patterns,
 # pictures are embedded). Written for Pally. Uncopyright.
-use strict
 PL = window.PL
 if not PL:
     return

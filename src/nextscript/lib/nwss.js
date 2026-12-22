@@ -85,12 +85,12 @@ function fn_root_yw4e(root) {
       var n = parseFloat(a[1]);
       if (fm[1] === "mix") {
         if (a.length < 2) {
-          throw new Error("mix(color1, color2, percent) needs two colors");
+          throw Error("mix(color1, color2, percent) needs two colors");
         }
         return ((((("color-mix(in srgb, " + base) + " ") + ((isFinite(parseFloat(a[2])) ? Math.max(0, Math.min(100, parseFloat(a[2]))) : 50))) + "%, ") + color(a[1])) + ")";
       }
       if (!(((n >= 0) && (n <= 100)))) {
-        throw new Error((fm[1] + "(color, amount) takes an amount from 0 to 100"));
+        throw Error((fm[1] + "(color, amount) takes an amount from 0 to 100"));
       }
       if (fm[1] === "lighten") {
         return ((("color-mix(in srgb, " + base) + ", white ") + n) + "%)";
@@ -103,7 +103,7 @@ function fn_root_yw4e(root) {
     if (COLOR.test(v)) {
       return v;
     }
-    throw new Error((("\"" + v) + "\" is not a color. Try a name like orange, a code like #ff9b3d, accent, or lighten(accent, 20)"));
+    throw Error((("\"" + v) + "\" is not a color. Try a name like orange, a code like #ff9b3d, accent, or lighten(accent, 20)"));
   }
   function len(v, table) {
     v = String(v).trim().toLowerCase();
@@ -116,7 +116,7 @@ function fn_root_yw4e(root) {
     if (/^-?[0-9.]+(px|%|em|rem|vh|vw)$/.test(v)) {
       return v;
     }
-    throw new Error(((("\"" + v) + "\" is not a size. Use a number like 12, or a word like ") + Object.keys((table || SPACE)).slice(0, 5).join(", ")));
+    throw Error(((("\"" + v) + "\" is not a size. Use a number like 12, or a word like ") + Object.keys((table || SPACE)).slice(0, 5).join(", ")));
   }
   function lens(v, table) {
     function map_x_2(x) {
@@ -148,7 +148,7 @@ function fn_root_yw4e(root) {
     if (/^[0-9.]+$/.test(v)) {
       return v + "s";
     }
-    throw new Error((("\"" + v) + "\" is not a time. Try .3s or 200ms"));
+    throw Error((("\"" + v) + "\" is not a time. Try .3s or 200ms"));
   }
   function gradient(v) {
     let parts, first, dir;
@@ -160,7 +160,7 @@ function fn_root_yw4e(root) {
       parts[0] = first.slice(1).join(" ");
     }
     if (parts.length < 2) {
-      throw new Error("A gradient needs two colors, like \"gradient orange to pink\"");
+      throw Error("A gradient needs two colors, like \"gradient orange to pink\"");
     }
     function map_p(p) {
       let t, pc;
@@ -191,7 +191,7 @@ function fn_root_yw4e(root) {
       }
       t.forEach(each_x);
       if ((nums.length < 2) || (nums.length > 4)) {
-        throw new Error("A shadow looks like \"0 4 12 black\": across, down, then optional blur and spread");
+        throw Error("A shadow looks like \"0 4 12 black\": across, down, then optional blur and spread");
       }
       return ((((inset ? "inset " : "")) + nums.join(" ")) + " ") + ((col || "rgba(0,0,0,.25)"));
     }
@@ -203,81 +203,81 @@ function fn_root_yw4e(root) {
     }
     return fn_v;
   }
-  function fn_v_2(v) {
+  function color_2(v) {
     return "color:" + color(v);
   }
-  function fn_v_3(v) {
+  function background_2(v) {
     return bg(String(v));
   }
-  function fn_v_4(v) {
+  function bg_2(v) {
     return bg(String(v));
   }
-  function fn_v_5(v) {
+  function size_2(v) {
     return "font-size:" + len(v, SIZE);
   }
-  function fn_v_6(v) {
+  function bold_2(v) {
     return "font-weight:" + ((((v === true) || /^(yes|on|true)$/i.test(v)) ? 700 : 400));
   }
-  function fn_v_7(v) {
+  function weight_2(v) {
     if (/^(bold|normal|[1-9]00)$/.test(String(v))) {
       return "font-weight:" + (((v === "bold") ? 700 : v));
     }
-    throw new Error("weight is bold, normal or a number like 600");
+    throw Error("weight is bold, normal or a number like 600");
   }
-  function fn_v_8(v) {
+  function italic_2(v) {
     return "font-style:" + ((((v === true) || /^(yes|on|true)$/i.test(v)) ? "italic" : "normal"));
   }
-  function fn_v_9(v) {
+  function underline_2(v) {
     return "text-decoration:" + ((((v === true) || /^(yes|on|true)$/i.test(v)) ? "underline" : "none"));
   }
-  function fn_2() {
+  function strike_2() {
     return "text-decoration:line-through";
   }
-  function fn_3() {
+  function center_2() {
     return "text-align:center";
   }
-  function fn_4() {
+  function left_2() {
     return "text-align:left";
   }
-  function fn_5() {
+  function right_2() {
     return "text-align:right";
   }
-  function fn_v_10(v) {
+  function align_2(v) {
     v = String(v).toLowerCase();
     if (/^(left|center|right)$/.test(v)) {
       return "text-align:" + v;
     }
-    throw new Error("align is left, center or right");
+    throw Error("align is left, center or right");
   }
-  function fn_v_11(v) {
+  function font_2(v) {
     v = String(v).toLowerCase();
     if (FONTS[v]) {
       return "font-family:" + FONTS[v];
     }
-    throw new Error(("font is one of " + Object.keys(FONTS).join(", ")));
+    throw Error(("font is one of " + Object.keys(FONTS).join(", ")));
   }
-  function fn_v_12(v) {
+  function letter_space_2(v) {
     return "letter-spacing:" + len(v, {});
   }
-  function fn_v_13(v) {
+  function line_space_2(v) {
     if (!/^[0-9.]+$/.test(String(v))) {
-      throw new Error("line space is a number like 1.6");
+      throw Error("line space is a number like 1.6");
     }
     return "line-height:" + v;
   }
-  function fn_v_14(v) {
+  function space_2(v) {
     return "padding:" + lens(v, SPACE);
   }
-  function fn_v_15(v) {
+  function margin_2(v) {
     return "margin:" + lens(v, SPACE);
   }
-  function fn_v_16(v) {
+  function gap_2(v) {
     return "gap:" + len(v, SPACE);
   }
-  function fn_v_17(v) {
+  function round_2(v) {
     return "border-radius:" + (((v === true) ? "12px" : lens(v, ROUND)));
   }
-  function fn_v_18(v) {
+  function border_2(v) {
     let t, w, c, st;
     if (v === true) {
       return "border:1px solid var(--line)";
@@ -301,7 +301,7 @@ function fn_root_yw4e(root) {
     t.forEach(each_x_2);
     return (((("border:" + w) + " ") + st) + " ") + c;
   }
-  function fn_v_19(v) {
+  function shadow_2(v) {
     let k;
     if (v === true) {
       v = "soft";
@@ -312,80 +312,80 @@ function fn_root_yw4e(root) {
     }
     return "box-shadow:" + shadowList(v);
   }
-  function fn_v_20(v) {
+  function text_shadow_2(v) {
     return "text-shadow:" + shadowList(v).replace(/inset /g, "");
   }
-  function fn_v_21(v) {
+  function width_2(v) {
     return "width:" + dimen(v);
   }
-  function fn_v_22(v) {
+  function height_2(v) {
     return "height:" + dimen(v);
   }
-  function fn_v_23(v) {
+  function max_width_2(v) {
     return "max-width:" + dimen(v);
   }
-  function fn_v_24(v) {
+  function min_width_2(v) {
     return "min-width:" + dimen(v);
   }
-  function fn_v_25(v) {
+  function min_height_2(v) {
     return "min-height:" + dimen(v);
   }
-  function fn_v_26(v) {
+  function max_height_2(v) {
     return "max-height:" + dimen(v);
   }
-  function fn_v_27(v) {
+  function opacity_2(v) {
     let n;
     n = /%$/.test(String(v)) ? (parseFloat(v) / 100) : Number(v);
     if (!(((n >= 0) && (n <= 1)))) {
-      throw new Error("opacity is between 0 and 1, like 0.5, or 50%");
+      throw Error("opacity is between 0 and 1, like 0.5, or 50%");
     }
     return "opacity:" + n;
   }
-  function fn_6() {
+  function hide_2() {
     return "display:none";
   }
-  function fn_v_28(v) {
+  function display_2(v) {
     let k, map;
     k = String(v).toLowerCase().replace(/\s+/g, " ");
     map = {inline: "inline", block: "block", flex: "flex", grid: "grid", none: "none", "inline block": "inline-block", "inline flex": "inline-flex", "inline grid": "inline-grid"};
     if (!map[k]) {
-      throw new Error(("display is one of " + Object.keys(map).join(", ")));
+      throw Error(("display is one of " + Object.keys(map).join(", ")));
     }
     return "display:" + map[k];
   }
-  function fn_v_29(v) {
+  function vertical_2(v) {
     v = String(v).toLowerCase();
     if (!/^(top|middle|bottom|baseline)$/.test(v)) {
-      throw new Error("vertical is top, middle, bottom or baseline");
+      throw Error("vertical is top, middle, bottom or baseline");
     }
     return "vertical-align:" + v;
   }
-  function fn_7() {
+  function nowrap_2() {
     return "white-space:nowrap";
   }
-  function fn_8() {
+  function spread_2() {
     return "justify-content:space-between";
   }
-  function fn_9() {
+  function middle_2() {
     return "align-items:center";
   }
-  function fn_10() {
+  function wrap_2() {
     return "flex-wrap:wrap";
   }
-  function fn_11() {
+  function no_wrap_2() {
     return "flex-wrap:nowrap";
   }
-  function fn_v_30(v) {
+  function cursor_2(v) {
     v = String(v).toLowerCase();
     if (CURSORS.indexOf(v) < 0) {
-      throw new Error(("cursor is one of " + CURSORS.join(", ")));
+      throw Error(("cursor is one of " + CURSORS.join(", ")));
     }
     return "cursor:" + v;
   }
-  function fn_12() {
+  function smooth_2() {
     return "transition:all .2s ease";
   }
-  function fn_v_31(v) {
+  function transition_2(v) {
     function map_one_2(one) {
       let t, prop, dur, ease;
       t = tokens(one);
@@ -402,7 +402,7 @@ function fn_root_yw4e(root) {
         } else if (/^[0-9.]+(s|ms)?$/.test(k)) {
           dur = time(k);
         } else {
-          throw new Error((("\"" + x) + "\" is not part of a transition. Try: transition: background .3s, move .2s bounce"));
+          throw Error((("\"" + x) + "\" is not part of a transition. Try: transition: background .3s, move .2s bounce"));
         }
       }
       t.forEach(each_x_3);
@@ -410,7 +410,7 @@ function fn_root_yw4e(root) {
     }
     return "transition:" + splitTop(String(v), ",").slice(0, 5).map(map_one_2).join(", ");
   }
-  function fn_v_32(v) {
+  function animation_2(v) {
     let t, name, dur, ease, iter, dir, delay;
     t = tokens(String(v));
     name = null;
@@ -441,80 +441,80 @@ function fn_root_yw4e(root) {
       } else if (/^[a-z][a-z0-9-]{0,30}$/.test(k) && (!name)) {
         name = k;
       } else {
-        throw new Error((("\"" + x) + "\" is not part of an animation. Try: animation: pulse 2s forever"));
+        throw Error((("\"" + x) + "\" is not part of an animation. Try: animation: pulse 2s forever"));
       }
     }
     t.forEach(each_x_4);
     if (!name) {
-      throw new Error("animation needs the name of a keyframes block, like \"animation: pulse 2s forever\"");
+      throw Error("animation needs the name of a keyframes block, like \"animation: pulse 2s forever\"");
     }
     return (((((((("animation:nwk-" + name) + " ") + dur) + " ") + ease) + ((delay ? (" " + delay) : ""))) + " ") + iter) + ((dir ? (" " + dir) : ""));
   }
-  function fn_v_33(v) {
+  function grow_2(v) {
     let n;
     n = (v === true) ? 1.05 : Number(v);
     if (!(((n > 0) && (n < 4)))) {
-      throw new Error("grow is a number like 1.05");
+      throw Error("grow is a number like 1.05");
     }
     return ("transform:scale(" + n) + ")";
   }
-  function fn_v_34(v) {
+  function turn_2(v) {
     let n;
     n = Number(v);
     if (!isFinite(n)) {
-      throw new Error("turn is a number of degrees, like 5");
+      throw Error("turn is a number of degrees, like 5");
     }
     return ("transform:rotate(" + n) + "deg)";
   }
-  function fn_v_35(v) {
+  function lift_2(v) {
     let n;
     n = (v === true) ? 3 : Number(v);
     if (!isFinite(n)) {
-      throw new Error("lift is a number like 4");
+      throw Error("lift is a number like 4");
     }
     return ("transform:translateY(" + (-n)) + "px)";
   }
-  function fn_v_36(v) {
+  function blur_2(v) {
     let n;
     n = Number(v);
     if (!(((n >= 0) && (n <= 40)))) {
-      throw new Error("blur is a number from 0 to 40");
+      throw Error("blur is a number from 0 to 40");
     }
     return ((("backdrop-filter:blur(" + n) + "px);-webkit-backdrop-filter:blur(") + n) + "px)";
   }
-  function fn_v_37(v) {
+  function position_2(v) {
     v = String(v).toLowerCase();
     if (!/^(relative|absolute|sticky)$/.test(v)) {
-      throw new Error("position is relative, absolute or sticky");
+      throw Error("position is relative, absolute or sticky");
     }
     return "position:" + v;
   }
-  function fn_v_38(v) {
+  function inset_2(v) {
     return "inset:" + lens(v, {});
   }
-  function fn_v_39(v) {
+  function z_2(v) {
     let n;
     n = Number(v);
     if (!(((n >= (-10)) && (n <= 100)))) {
-      throw new Error("z is a number from -10 to 100");
+      throw Error("z is a number from -10 to 100");
     }
     return "z-index:" + n;
   }
-  function fn_v_40(v) {
+  function overflow_2(v) {
     v = String(v).toLowerCase();
     if (!/^(hidden|auto|visible|clip)$/.test(v)) {
-      throw new Error("overflow is hidden, auto, visible or clip");
+      throw Error("overflow is hidden, auto, visible or clip");
     }
     return "overflow:" + v;
   }
-  function fn_v_41(v) {
+  function pointer_2(v) {
     v = String(v).toLowerCase();
     if (!/^(none|auto)$/.test(v)) {
-      throw new Error("pointer is none or auto");
+      throw Error("pointer is none or auto");
     }
     return "pointer-events:" + v;
   }
-  function fn_v_42(v) {
+  function content_2(v) {
     let m;
     v = String(v).trim();
     if (v === "empty") {
@@ -522,34 +522,34 @@ function fn_root_yw4e(root) {
     }
     m = (/^"([^"\\\n]*)"$/.exec(v) || /^'([^'\\\n]*)'$/.exec(v));
     if (!m) {
-      throw new Error("content is text in quotes, like content: \"Hi\", or the word empty");
+      throw Error("content is text in quotes, like content: \"Hi\", or the word empty");
     }
     return ("content:\"" + m[1].replace(/[<>]/g, "")) + "\"";
   }
-  P = {color: fn_v_2, background: fn_v_3, bg: fn_v_4, size: fn_v_5, bold: fn_v_6, weight: fn_v_7, italic: fn_v_8, underline: fn_v_9, strike: fn_2, center: fn_3, left: fn_4, right: fn_5, align: fn_v_10, font: fn_v_11, letter_space: fn_v_12, line_space: fn_v_13, space: fn_v_14, margin: fn_v_15, gap: fn_v_16, round: fn_v_17, border: fn_v_18, shadow: fn_v_19, text_shadow: fn_v_20, width: fn_v_21, height: fn_v_22, max_width: fn_v_23, min_width: fn_v_24, min_height: fn_v_25, max_height: fn_v_26, opacity: fn_v_27, hide: fn_6, display: fn_v_28, vertical: fn_v_29, nowrap: fn_7, spread: fn_8, middle: fn_9, wrap: fn_10, no_wrap: fn_11, cursor: fn_v_30, smooth: fn_12, transition: fn_v_31, animation: fn_v_32, grow: fn_v_33, turn: fn_v_34, lift: fn_v_35, blur: fn_v_36, position: fn_v_37, top: offset("top"), bottom: offset("bottom"), inset: fn_v_38, z: fn_v_39, overflow: fn_v_40, pointer: fn_v_41, content: fn_v_42};
+  P = {color: color_2, background: background_2, bg: bg_2, size: size_2, bold: bold_2, weight: weight_2, italic: italic_2, underline: underline_2, strike: strike_2, center: center_2, left: left_2, right: right_2, align: align_2, font: font_2, letter_space: letter_space_2, line_space: line_space_2, space: space_2, margin: margin_2, gap: gap_2, round: round_2, border: border_2, shadow: shadow_2, text_shadow: text_shadow_2, width: width_2, height: height_2, max_width: max_width_2, min_width: min_width_2, min_height: min_height_2, max_height: max_height_2, opacity: opacity_2, hide: hide_2, display: display_2, vertical: vertical_2, nowrap: nowrap_2, spread: spread_2, middle: middle_2, wrap: wrap_2, no_wrap: no_wrap_2, cursor: cursor_2, smooth: smooth_2, transition: transition_2, animation: animation_2, grow: grow_2, turn: turn_2, lift: lift_2, blur: blur_2, position: position_2, top: offset("top"), bottom: offset("bottom"), inset: inset_2, z: z_2, overflow: overflow_2, pointer: pointer_2, content: content_2};
   function each_d(d) {
-    function fn_v_43(v) {
+    function fn_v_2(v) {
       return (("padding-" + d) + ":") + len(v, SPACE);
     }
-    P[("space_" + d)] = fn_v_43;
-    function fn_v_44(v) {
+    P[("space_" + d)] = fn_v_2;
+    function fn_v_3(v) {
       return (("margin-" + d) + ":") + len(v, SPACE);
     }
-    P[("margin_" + d)] = fn_v_44;
+    P[("margin_" + d)] = fn_v_3;
   }
   ["top", "bottom", "left", "right"].forEach(each_d);
-  function fn_v_45(v) {
+  function left_3(v) {
     return (v === true) ? "text-align:left" : ("left:" + len(v, {}));
   }
-  P.left = fn_v_45;
-  function fn_v_46(v) {
+  P.left = left_3;
+  function right_3(v) {
     return (v === true) ? "text-align:right" : ("right:" + len(v, {}));
   }
-  P.right = fn_v_46;
-  function fn_13() {
+  P.right = right_3;
+  function fill_2() {
     return "top:0;left:0;right:0;bottom:0";
   }
-  P.fill = fn_13;
+  P.fill = fill_2;
   NAMES = Object.keys(P);
   MEDIA = {phone: "(max-width: 640px)", tablet: "(max-width: 980px)", wide: "(min-width: 1100px)", dark: "(prefers-color-scheme: dark)", light: "(prefers-color-scheme: light)"};
   PSEUDO = {hover: ":hover", focus: ":focus", active: ":active", disabled: ":disabled"};
@@ -653,11 +653,11 @@ function fn_root_yw4e(root) {
     self.vars = {};
     self.mixins = {};
     self.kf = "";
-    function fn_line(line, msg) {
+    function add_2(line, msg) {
       self.problems.push(((("Line " + line) + ": ") + msg));
     }
-    self.add = fn_line;
-    function fn_v_47(v, line) {
+    self.add = add_2;
+    function sub_2(v, line) {
       function replace_m(m, n) {
         if (self.vars[n] !== undefined) {
           return self.vars[n];
@@ -667,8 +667,8 @@ function fn_root_yw4e(root) {
       }
       return String(v).replace(/\$([A-Za-z_][\w-]*)/g, replace_m);
     }
-    self.sub = fn_v_47;
-    function fn_kids(kids, depth) {
+    self.sub = sub_2;
+    function expand_2(kids, depth) {
       let out;
       out = [];
       depth = depth || 0;
@@ -694,7 +694,7 @@ function fn_root_yw4e(root) {
         args = um[2] ? splitTop(um[2], ",") : [];
         body = mx.body;
         function each_p(p, i) {
-          body = body.replace(new RegExp((("\\$" + p.replace(/[^\w]/g, "")) + "(?![\\w-])"), "g"), ((args[i] !== undefined) ? args[i] : ""));
+          body = body.replace(RegExp((("\\$" + p.replace(/[^\w]/g, "")) + "(?![\\w-])"), "g"), ((args[i] !== undefined) ? args[i] : ""));
         }
         mx.params.forEach(each_p);
         var made;
@@ -719,7 +719,7 @@ function fn_root_yw4e(root) {
       kids.forEach(each_c);
       return out;
     }
-    self.expand = fn_kids;
+    self.expand = expand_2;
     function shiftLines(n, line) {
       n.line = line;
       function each_k(k) {
@@ -727,7 +727,7 @@ function fn_root_yw4e(root) {
       }
       n.children.forEach(each_k);
     }
-    function fn_kids_2(kids) {
+    function decls_2(kids) {
       let out;
       out = [];
       function each_c_2(c) {
@@ -766,8 +766,8 @@ function fn_root_yw4e(root) {
       kids.forEach(each_c_2);
       return out;
     }
-    self.decls = fn_kids_2;
-    function fn_node(node, sels, depth) {
+    self.decls = decls_2;
+    function emit_2(node, sels, depth) {
       let kids, css, d, pseudoEl;
       depth = depth || 0;
       if (depth > 8) {
@@ -850,8 +850,8 @@ function fn_root_yw4e(root) {
       kids.forEach(each_c_3);
       return css;
     }
-    self.emit = fn_node;
-    function fn_14() {
+    self.emit = emit_2;
+    function run_2() {
       let css;
       var nodes;
       try {
@@ -952,7 +952,7 @@ function fn_root_yw4e(root) {
       nodes.forEach(each_n_3);
       return {css: css, problems: self.problems};
     }
-    self.run = fn_14;
+    self.run = run_2;
   }
   function compile(text) {
     return new Compiler(text).run();

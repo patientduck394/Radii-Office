@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Keydown Guide! Opens the Keydown article from OpenDB (the same text, always
 # up to date) in a window, drawn with Writeout's own Keydown, so every style
@@ -7,24 +7,28 @@
 # radii-office.com when this copy runs from a file or the desktop app) and
 # kept on this device, so the Guide still opens offline after the first time!
 # =====================================================================
-use strict
 REL = "../opendb/data/entries/keydown.kd"
 ABS = "https://radii-office.com/opendb/data/entries/keydown.kd"
 CK = "writeout_keydown_guide_v1"
 text = None
 back = None
-esc = lambda s: String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
+def esc(s):
+    def replace_c(c):
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
+    return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
 def strip(src):
     return String(src).replace(regex(r"\r", "g"), "").replace(regex(r"^---\n[\s\S]*?\n---\n", ""), "")
 def load():
     if text:
         return Promise.resolve(text)
     def grab(u):
-        def then_r_2(r):
+        def then_r(r):
             if not r.ok:
-                raise new Error(r.status)
+                raise Error(r.status)
             return r.text()
-        return fetch(u, {"cache": "no-cache"}).then(then_r_2)
+        return fetch(u, {"cache": "no-cache"}).then(then_r)
+    def on_error():
+        return grab(ABS)
     def then_t(t):
         text = strip(t)
         try:
@@ -33,7 +37,7 @@ def load():
             # too big or blocked: fine
             pass
         return text
-    def on_error(err):
+    def on_error_2(err):
         kept = None
         try:
             kept = localStorage.getItem(CK)
@@ -43,7 +47,7 @@ def load():
             text = kept
             return text
         raise err
-    return grab(REL).catch(lambda: grab(ABS)).then(then_t).catch(on_error)
+    return grab(REL).catch(on_error).then(then_t).catch(on_error_2)
 CSS = ".kg-back{position:fixed;inset:0;z-index:2147482000;background:rgba(15,23,42,.5);display:grid;place-items:center;padding:14px;backdrop-filter:blur(3px);font-family:system-ui,-apple-system,\"Segoe UI\",sans-serif}" + ".kg-dlg{color-scheme:light;width:min(1100px,100%);height:min(86vh,860px);display:flex;flex-direction:column;background:var(--kg-bg,#fff);color:var(--kg-ink,#10243a);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.4);overflow:hidden}" + ".kg-head{display:flex;align-items:center;gap:12px;padding:10px 14px;color:#fff;background:linear-gradient(180deg,var(--kg-a1,#38bdf8),var(--kg-a2,#0284c7));font-weight:800;font-size:15px}" + ".kg-head b{white-space:nowrap}.kg-head input{flex:1;min-width:0;border:0;border-radius:999px;padding:7px 14px;font:14px system-ui,sans-serif;color:#10243a;background:rgba(255,255,255,.95)}" + ".kg-x{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:6px;width:28px;height:28px;font-size:15px;cursor:pointer}" + ".kg-main{flex:1;display:flex;min-height:0}.kg-toc{flex:0 0 220px;overflow:auto;padding:10px 6px;border-right:1px solid rgba(100,116,139,.25);font-size:13px}" + ".kg-toc a{display:block;padding:4px 10px;border-radius:6px;color:inherit;text-decoration:none;cursor:pointer;line-height:1.3}.kg-toc a:hover{background:rgba(2,132,199,.12)}" + ".kg-body{flex:1;overflow:auto;padding:6px 26px 30px;font-size:15px;line-height:1.55}" + ".kg-body h2{font-size:22px;margin:26px 0 8px;padding-bottom:4px;border-bottom:1px solid rgba(100,116,139,.3)}.kg-body ul{padding-left:22px}.kg-body li{margin:3px 0}" + ".kg-body code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:rgba(100,116,139,.16);border-radius:5px;padding:1px 5px}" + ".kg-msg{padding:40px;text-align:center;color:#64748b}.kg-foot{padding:6px 14px;font-size:11px;color:#64748b;border-top:1px solid rgba(100,116,139,.25)}.kg-foot a{color:inherit}" + ".kg-hide{display:none!important}" + "@media (max-width:760px){.kg-toc{display:none}.kg-body{padding:6px 16px 24px}}"
 def close():
     if back:
@@ -70,7 +74,9 @@ def sections(src):
         cur.lines.push(l)
     lines.forEach(each_l)
     parts.push(cur)
-    return parts.filter(lambda p: p.lines.join("").trim())
+    def keep_p(p):
+        return p.lines.join("").trim()
+    return parts.filter(keep_p)
 def draw(src, box, toc, q):
     secs = sections(src)
     box.innerHTML = ""
@@ -92,7 +98,9 @@ def draw(src, box, toc, q):
         box.appendChild(sec)
         a = document.createElement("a")
         a.textContent = s.title
-        a.addEventListener("click", lambda: sec.scrollIntoView({"behavior": "smooth", "block": "start"}))
+        def on_click():
+            return sec.scrollIntoView({"behavior": "smooth", "block": "start"})
+        a.addEventListener("click", on_click)
         toc.appendChild(a)
     secs.forEach(each_s)
     if not shown:
@@ -112,7 +120,7 @@ def open(opts):
     opts = opts or {}
     close()
     if not document.getElementById("kg-css"):
-        const st = document.createElement("style")
+        st = document.createElement("style")
         st.id = "kg-css"
         st.textContent = CSS
         document.head.appendChild(st)
@@ -140,24 +148,28 @@ def open(opts):
         let t
         def on_input():
             clearTimeout(t)
-            t = setTimeout(lambda: draw(src, box, toc, inp.value.trim().toLowerCase()), 160)
+            def later():
+                return draw(src, box, toc, inp.value.trim().toLowerCase())
+            t = setTimeout(later, 160)
         inp.addEventListener("input", on_input)
         if opts.q:
             inp.value = opts.q
             draw(src, box, toc, String(opts.q).toLowerCase())
         inp.focus()
-    def on_error_2():
+    def on_error_3():
         if box:
             box.innerHTML = "<p class=\"kg-msg\">The Guide could not be fetched! It needs an internet connection the first time (it is kept for offline use after that). Close this and try again!</p>"
-    load().then(then_src).catch(on_error_2)
+    load().then(then_src).catch(on_error_3)
 window.openKeydownGuide = open
 def on_domcontentloaded():
     hb = document.getElementById("help-deck-btn")
     if hb and not document.getElementById("keydown-guide-btn"):
-        const b = document.createElement("button")
+        b = document.createElement("button")
         b.id = "keydown-guide-btn"
         b.className = hb.className
         b.textContent = "Keydown Guide"
-        b.addEventListener("click", lambda: open())
+        def on_click_2():
+            return open()
+        b.addEventListener("click", on_click_2)
         hb.insertAdjacentElement("afterend", b)
 document.addEventListener("DOMContentLoaded", on_domcontentloaded)

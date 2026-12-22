@@ -5,18 +5,18 @@
   PL = window.PL = window.PL || {};
   PL.FXKINDS = {drop: {name: "Drop shadow", d: {x: 0, y: 10, b: 24, s: 0, c: "#000000", o: 0.35}}, inner: {name: "Inner shadow", d: {x: 0, y: 6, b: 12, c: "#000000", o: 0.4}}, oglow: {name: "Outer glow", d: {b: 24, i: 1, c: "#ff8a1f", o: 0.8}}, iglow: {name: "Inner glow", d: {b: 16, c: "#ffffff", o: 0.7}}, outline: {name: "Outline", d: {w: 6, c: "#ffffff", o: 1}}, overlay: {name: "Color overlay", d: {c: "#ff8a1f", o: 0.5}}, bevel: {name: "Bevel", d: {d: 6, b: 6, hi: "#ffffff", sh: "#000000", o: 0.55}}, blur: {name: "Layer blur", d: {r: 6}}, lshadow: {name: "Long shadow", d: {a: 45, l: 60, c: "#000000", o: 0.3}}, extrude: {name: "3D extrude", d: {a: 50, l: 18, c: "#1e293b", o: 1}}, istroke: {name: "Inside stroke", d: {w: 5, c: "#ffffff", o: 1}}, glitch: {name: "RGB glitch", d: {d: 7, c: "#00e5ff", c2: "#ff2bd6", o: 0.85}}, motion: {name: "Motion blur", d: {a: 0, l: 36, o: 1}}, reflect: {name: "Reflection", d: {g: 6, h: 55, o: 0.4}}, shine: {name: "Gloss shine", d: {a: 120, w: 34, p: 40, o: 0.55, c: "#ffffff"}}, pattern: {name: "Pattern", d: {t: 1, s: 12, a: 45, c: "#000000", o: 0.2}}, grain: {name: "Film grain", d: {amt: 0.3, s: 1, c: "#000000"}}, pixel: {name: "Pixelate", d: {s: 8}}, filter: {name: "Color adjust", d: {br: 100, ct: 100, sa: 100, hue: 0, gray: 0}}, duotone: {name: "Duotone", d: {c: "#1e1b4b", c2: "#fbbf24", o: 1}}, bgblur: {name: "Background blur", d: {r: 12}}, bgtint: {name: "Background tint", d: {c: "#ffffff", o: 0.35}}};
   PL.FXLIST = ["drop", "inner", "oglow", "iglow", "outline", "overlay", "bevel", "blur", "lshadow", "extrude", "istroke", "glitch", "motion", "reflect", "shine", "pattern", "grain", "pixel", "filter", "duotone", "bgblur", "bgtint"];
-  function fn_k(k) {
+  function fx_new(k) {
     return Object.assign({k: k, on: true}, JSON.parse(JSON.stringify(PL.FXKINDS[k].d)));
   }
-  PL.fxNew = fn_k;
-  function fn_e(e) {
+  PL.fxNew = fx_new;
+  function has_fxs(e) {
     function any_f(f) {
       return ((f.on !== false) && (f.k !== "bgblur")) && (f.k !== "bgtint");
     }
     return !(!((e && ((((PL.warpOn && PL.warpOn(e)) || (e.fxs && e.fxs.some(any_f))) || ((e.photo && PL.photoActive) && PL.photoActive(e.photo)))))));
   }
-  PL.hasFxs = fn_e;
-  function fn_e_2(e) {
+  PL.hasFxs = has_fxs;
+  function fx_migrate(e) {
     let f, add;
     if (((!e) || (e.type !== "text")) || (!e.fx)) {
       return;
@@ -39,14 +39,14 @@
       e.fxs = ((e.fxs || [])).concat([add]);
     }
   }
-  PL.fxMigrate = fn_e_2;
+  PL.fxMigrate = fx_migrate;
   function active(e) {
     function keep_f(f) {
       return (f.on !== false) && PL.FXKINDS[f.k];
     }
     return ((e.fxs || [])).filter(keep_f);
   }
-  function fn_e_3(e) {
+  function fx_pad(e) {
     let p;
     p = 4;
     function each_f(f) {
@@ -77,7 +77,7 @@
     }
     return Math.ceil(p);
   }
-  PL.fxPad = fn_e_3;
+  PL.fxPad = fx_pad;
   function mk(W, H) {
     let c;
     c = document.createElement("canvas");
@@ -262,7 +262,7 @@
     }
     return c;
   }
-  function fn_ctx(ctx, e, imgs, drawEl) {
+  function fx_stack_draw(ctx, e, imgs, drawEl) {
     let t, q, p, W, H, B, bc, R, rc, list, blur, skipBase;
     t = ctx.getTransform();
     q = Math.max(1, Math.min(4, Math.hypot(t.a, t.b)));
@@ -466,8 +466,8 @@
     ctx.drawImage(R, (-p), (-p), (W / q), (H / q));
     ctx.restore();
   }
-  PL.fxStackDraw = fn_ctx;
-  function fn_e_4(e, imgs) {
+  PL.fxStackDraw = fx_stack_draw;
+  function fx_canvas(e, imgs) {
     let p, q, c, ctx;
     p = PL.fxPad(e);
     q = 2;
@@ -481,5 +481,5 @@
     PL.drawEl(ctx, Object.assign({}, e, {x: 0, y: 0, rot: 0, flipX: false, flipY: false, opacity: 1, blend: "normal"}), imgs);
     return c;
   }
-  PL.fxCanvas = fn_e_4;
+  PL.fxCanvas = fx_canvas;
 })();

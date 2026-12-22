@@ -7,7 +7,7 @@
     return !(!((((e && (!e.hidden)) && e.blend) && (e.blend !== "normal"))));
   }
   blended = fn_e;
-  function fn_p(p, els) {
+  function iso_tree(p, els) {
     let chain;
     function fn_e_2(e) {
       let c;
@@ -51,12 +51,12 @@
     }
     return build(els, null);
   }
-  PL.isoTree = fn_p;
+  PL.isoTree = iso_tree;
   function fn_it(it) {
     return it.e ? blended(it.e) : it.kids.some(anyBlend);
   }
   anyBlend = fn_it;
-  function fn_p_2(p) {
+  function iso_plan(p) {
     let tree;
     function any_e(e) {
       return e.g && blended(e);
@@ -73,8 +73,8 @@
     }
     return tree.some(any_it) ? tree : null;
   }
-  PL.isoPlan = fn_p_2;
-  function fn_ctx(ctx, items, imgs, scale, drawEl, pg) {
+  PL.isoPlan = iso_plan;
+  function iso_draw(ctx, items, imgs, scale, drawEl, pg) {
     function each_it(it) {
       let W, H, mk, shape, look;
       if (it.e) {
@@ -116,8 +116,8 @@
     }
     items.forEach(each_it);
   }
-  PL.isoDraw = fn_ctx;
-  function fn_p_3(p, box, nodes) {
+  PL.isoDraw = iso_draw;
+  function iso_dom(p, box, nodes) {
     let tree, bg, bgCss;
     tree = PL.isoPlan(p);
     if (!tree) {
@@ -141,5 +141,5 @@
       });
     })(tree, box);
   }
-  PL.isoDom = fn_p_3;
+  PL.isoDom = iso_dom;
 })();

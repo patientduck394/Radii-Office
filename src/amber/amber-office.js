@@ -143,25 +143,25 @@ function fn_uhkq() {
   function textEl(content, top, left, width, height, size, extra) {
     return Object.assign({id: uid("el"), type: "text", content: content, top: top, left: left, width: width, height: height, zIndex: 1, fontSize: size, color: "#ffffff"}, (extra || {}));
   }
-  function fn_4() {
+  function make_2() {
     return [textEl("CLICK TO ADD TITLE", 130, 110, 500, 64, "40px", {textAlign: "center"}), textEl("Click to add subtitle", 210, 160, 400, 36, "20px", {zIndex: 2, textAlign: "center"})];
   }
-  function fn_5() {
+  function make_3() {
     return [textEl("Slide Title", 30, 40, 640, 54, "32px"), textEl("• First point<br>• Second point<br>• Third point", 110, 50, 600, 230, "22px", {zIndex: 2, textAlign: "left"})];
   }
-  function fn_6() {
+  function make_4() {
     return [textEl("Section Title", 150, 60, 600, 64, "44px", {textAlign: "left"}), textEl("A short description", 226, 64, 560, 34, "18px", {zIndex: 2, textAlign: "left"})];
   }
-  function fn_7() {
+  function make_5() {
     return [textEl("Slide Title", 30, 40, 640, 54, "32px"), textEl("• Left point<br>• Left point", 110, 40, 300, 220, "20px", {zIndex: 2, textAlign: "left"}), textEl("• Right point<br>• Right point", 110, 380, 300, 220, "20px", {zIndex: 3, textAlign: "left"})];
   }
-  function fn_8() {
+  function make_6() {
     return [textEl("Slide Title", 30, 40, 640, 54, "32px")];
   }
-  function fn_9() {
+  function make_7() {
     return [];
   }
-  LAYOUTS = {title: {label: "Title Slide", make: fn_4}, content: {label: "Title and Content", make: fn_5}, section: {label: "Section Header", make: fn_6}, two: {label: "Two Content", make: fn_7}, titleOnly: {label: "Title Only", make: fn_8}, blank: {label: "Blank", make: fn_9}};
+  LAYOUTS = {title: {label: "Title Slide", make: make_2}, content: {label: "Title and Content", make: make_3}, section: {label: "Section Header", make: make_4}, two: {label: "Two Content", make: make_5}, titleOnly: {label: "Title Only", make: make_6}, blank: {label: "Blank", make: make_7}};
   function newSlide(kind) {
     let L, cur;
     saveState();
@@ -266,13 +266,13 @@ function fn_uhkq() {
   }
   function wrapWhole(el, tag) {
     let re, c;
-    re = new RegExp((((("^<" + tag) + ">([\\s\\S]*)</") + tag) + ">$"), "i");
+    re = RegExp((((("^<" + tag) + ">([\\s\\S]*)</") + tag) + ">$"), "i");
     c = String((el.content || ""));
     el.content = re.test(c) ? c.replace(re, "$1") : (((((("<" + tag) + ">") + c) + "</") + tag) + ">");
   }
   function textStyle(cmd, tag) {
-    function fn_10() {
-      let span;
+    function fn_4() {
+      let span, el;
       span = editingSpan();
       if (span) {
         OS.restoreSelection();
@@ -283,7 +283,7 @@ function fn_uhkq() {
             const e = __e3;
           }
         }
-        const el = activeEl();
+        el = activeEl();
         if (el) {
           el.content = span.innerHTML;
           renderThumbnails();
@@ -297,7 +297,7 @@ function fn_uhkq() {
       }
       needEl(need_el_fn_el_2)();
     }
-    return fn_10;
+    return fn_4;
   }
   function hasTag(tag) {
     let span, el;
@@ -313,7 +313,7 @@ function fn_uhkq() {
       }
     }
     el = activeEl();
-    return !(!((el && new RegExp((("^<" + tag) + ">"), "i").test(String((el.content || ""))))));
+    return !(!((el && RegExp((("^<" + tag) + ">"), "i").test(String((el.content || ""))))));
   }
   function clearText() {
     function need_el_fn_el_3(el) {
@@ -351,16 +351,16 @@ function fn_uhkq() {
   }
   function textColorMenu() {
     function map_c(c) {
-      function fn_11() {
+      function run_2() {
         lastText = c;
         function need_el_fn() {
           changeActiveTextColor(c);
         }
         needEl(need_el_fn)();
       }
-      return {color: c, title: c, run: fn_11};
+      return {color: c, title: c, run: run_2};
     }
-    function fn_12() {
+    function run_3() {
       let el;
       el = activeEl();
       if (!el) {
@@ -373,17 +373,17 @@ function fn_uhkq() {
       }
       pickCustom(el.color, pick_custom_fn_c);
     }
-    return [{header: "Font Color"}, {swatches: COLORS.map(map_c), cols: 10}, {sep: true}, {label: "More Colors…", icon: "palette", run: fn_12}];
+    return [{header: "Font Color"}, {swatches: COLORS.map(map_c), cols: 10}, {sep: true}, {label: "More Colors…", icon: "palette", run: run_3}];
   }
   function fillMenu() {
     function map_c_2(c) {
-      function fn_13() {
+      function run_4() {
         lastFill = c;
         applyFill(c);
       }
-      return {color: c, title: c, run: fn_13};
+      return {color: c, title: c, run: run_4};
     }
-    function fn_14() {
+    function run_5() {
       let el;
       el = activeEl();
       if (!el) {
@@ -396,7 +396,7 @@ function fn_uhkq() {
       }
       pickCustom(el.fillColor, pick_custom_fn_c_2);
     }
-    return [{header: "Shape Fill"}, {swatches: COLORS.map(map_c_2), cols: 10}, {sep: true}, {label: "More Colors…", icon: "palette", run: fn_14}];
+    return [{header: "Shape Fill"}, {swatches: COLORS.map(map_c_2), cols: 10}, {sep: true}, {label: "More Colors…", icon: "palette", run: run_5}];
   }
   function applyFill(c) {
     let el;
@@ -416,11 +416,11 @@ function fn_uhkq() {
   }
   function shapesMenu() {
     function map_s(s) {
-      function fn_15() {
+      function run_6() {
         addShape(s[0]);
         OS.sync();
       }
-      return {html: shapeIcon(s[0]), title: s[1], run: fn_15};
+      return {html: shapeIcon(s[0]), title: s[1], run: run_6};
     }
     return [{header: "Shapes"}, {cols: 7, cls: "am-shape-grid", swatches: SHAPES.map(map_s)}];
   }
@@ -462,14 +462,14 @@ function fn_uhkq() {
   themeSig = "";
   function themeGalleryItems() {
     function map_t(t) {
-      function fn_16() {
+      function run_7() {
         changeBackground(t[1]);
         OS.sync();
       }
-      function fn_17() {
+      function active_2() {
         return slide().background === t[1];
       }
-      return {label: t[0], title: t[0], preview: (("<i class=\"am-theme-prev\" style=\"background:" + t[1]) + "\"><b>Aa</b></i>"), run: fn_16, active: fn_17};
+      return {label: t[0], title: t[0], preview: (("<i class=\"am-theme-prev\" style=\"background:" + t[1]) + "\"><b>Aa</b></i>"), run: run_7, active: active_2};
     }
     return THEMES.map(map_t);
   }
@@ -502,10 +502,10 @@ function fn_uhkq() {
     box.addEventListener("input", upd);
     box.addEventListener("change", upd);
     setTimeout(upd, 0);
-    function fn_18() {
+    function value_2() {
       return {all: true, css: css()};
     }
-    function fn_19() {
+    function value_3() {
       return {css: css()};
     }
     function then_v(v) {
@@ -517,17 +517,18 @@ function fn_uhkq() {
         applyBgToAll();
       }
     }
-    OS.dialog("Format Background", box, [{label: "Cancel", value: null}, {label: "Apply to All", value: fn_18}, {label: "Apply", primary: true, value: fn_19}]).then(then_v);
+    OS.dialog("Format Background", box, [{label: "Cancel", value: null}, {label: "Apply to All", value: value_2}, {label: "Apply", primary: true, value: value_3}]).then(then_v);
   }
   function curTr() {
     return slide().transition || null;
   }
   function setTransition(type) {
+    let old;
     saveState();
     if (type === "none") {
       slide().transition = null;
     } else {
-      const old = slide().transition || {};
+      old = slide().transition || {};
       slide().transition = {type: type, dir: (TR[type].dirs ? (old.dir || "left") : "left"), duration: (old.duration || (((type === "morph") ? 1.2 : 0.8))), advanceAfter: ((old.advanceAfter != null) ? old.advanceAfter : null)};
     }
     refresh();
@@ -543,13 +544,13 @@ function fn_uhkq() {
     }
     names = (t.type === "split") ? {left: "Vertical Out", up: "Horizontal Out"} : {left: "From Right", right: "From Left", up: "From Bottom", down: "From Top"};
     function map_d(d) {
-      function fn_20() {
+      function run_8() {
         saveState();
         t.dir = d;
         refresh();
         SHOW.preview(activeSlideIndex, {animations: false});
       }
-      return {label: names[d], icon: {left: "chevLeft", right: "chevRight", up: "arrowUp", down: "arrowDown"}[d], checked: (t.dir === d), run: fn_20};
+      return {label: names[d], icon: {left: "chevLeft", right: "chevRight", up: "arrowUp", down: "arrowDown"}[d], checked: (t.dir === d), run: run_8};
     }
     return Object.keys(names).map(map_d);
   }
@@ -568,15 +569,15 @@ function fn_uhkq() {
     return ("<i class=\"am-trp am-trp-" + type) + "\"><i class=\"a\"></i><i class=\"b\"></i></i>";
   }
   function map_k(k) {
-    function fn_21() {
+    function run_9() {
       setTransition(k);
     }
-    function fn_22() {
+    function active_3() {
       let t;
       t = curTr();
       return (k === "none") ? (!t) : (!(!((t && (t.type === k)))));
     }
-    return {label: TR[k].label, title: (TR[k].label + (((k === "morph") ? ": matching objects glide between slides!" : ""))), preview: trPreview(k), run: fn_21, active: fn_22};
+    return {label: TR[k].label, title: (TR[k].label + (((k === "morph") ? ": matching objects glide between slides!" : ""))), preview: trPreview(k), run: run_9, active: active_3};
   }
   trGallery = Object.keys(TR).map(map_k);
   pick = {el: null, idx: 0};
@@ -697,10 +698,10 @@ function fn_uhkq() {
         return FX[k].kind === kind;
       }
       function map_k_2(k) {
-        function fn_23() {
+        function run_10() {
           addAnim(k);
         }
-        return {html: (((("<b style=\"color:" + KIND_COLOR[kind]) + "\">★</b><span>") + OS.esc(FX[k].label)) + "</span>"), title: ("Add " + FX[k].label), run: fn_23};
+        return {html: (((("<b style=\"color:" + KIND_COLOR[kind]) + "\">★</b><span>") + OS.esc(FX[k].label)) + "</span>"), title: ("Add " + FX[k].label), run: run_10};
       }
       out.push({cols: 6, cls: "am-add-grid", swatches: Object.keys(FX).filter(keep_k).map(map_k_2)});
     }
@@ -717,13 +718,13 @@ function fn_uhkq() {
     kind = FX[a.effect].kind;
     names = (kind === "exit") ? {left: "To Left", right: "To Right", up: "To Top", down: "To Bottom"} : {left: "From Left", right: "From Right", up: "From Bottom", down: "From Top"};
     function map_d_2(d) {
-      function fn_24() {
+      function run_11() {
         saveState();
         a.dir = d;
         refresh();
         SHOW.previewElement(el, a);
       }
-      return {label: names[d], icon: {left: "chevLeft", right: "chevRight", up: "arrowUp", down: "arrowDown"}[d], checked: (a.dir === d), run: fn_24};
+      return {label: names[d], icon: {left: "chevLeft", right: "chevRight", up: "arrowUp", down: "arrowDown"}[d], checked: (a.dir === d), run: run_11};
     }
     return Object.keys(names).map(map_d_2);
   }
@@ -758,26 +759,26 @@ function fn_uhkq() {
     f = FX[k];
     return ((("<i class=\"am-anp\" style=\"--k:" + KIND_COLOR[f.kind]) + "\"><b class=\"am-anp-") + k) + "\">★</b></i>";
   }
-  function fn_25() {
+  function run_12() {
     setAnim("none");
   }
-  function fn_26() {
+  function active_4() {
     let e;
     e = activeEl();
     return (!(!e)) && (!hasAnims(e));
   }
   function map_k_3(k) {
-    function fn_27() {
+    function run_13() {
       setAnim(k);
     }
-    function fn_28() {
+    function active_5() {
       let a;
       a = curAnim();
       return !(!((a && (a.effect === k))));
     }
-    return {label: FX[k].label, title: (((FX[k].label + " (") + FX[k].kind) + ")"), cls: ("am-k-" + FX[k].kind), preview: animPreview(k), run: fn_27, active: fn_28};
+    return {label: FX[k].label, title: (((FX[k].label + " (") + FX[k].kind) + ")"), cls: ("am-k-" + FX[k].kind), preview: animPreview(k), run: run_13, active: active_5};
   }
-  animGallery = [{label: "None", title: "Remove the selected animation", preview: "<i class=\"am-anp\" style=\"--k:#94a3b8\"><b>∅</b></i>", run: fn_25, active: fn_26}].concat(Object.keys(FX).map(map_k_3));
+  animGallery = [{label: "None", title: "Remove the selected animation", preview: "<i class=\"am-anp\" style=\"--k:#94a3b8\"><b>∅</b></i>", run: run_12, active: active_4}].concat(Object.keys(FX).map(map_k_3));
   function animProp(key, val) {
     let a;
     a = curAnim();
@@ -857,14 +858,14 @@ function fn_uhkq() {
     let cards;
     cards = document.querySelectorAll("#thumbnail-strip .thumbnail-card");
     function each_card(card, i) {
-      let s;
+      let s, st;
       s = slides[i];
       if (!s) {
         return;
       }
       card.classList.toggle("am-hidden-slide", (!(!s.hidden)));
       if (s.transition || s.elements.some(hasAnims)) {
-        const st = document.createElement("span");
+        st = document.createElement("span");
         st.className = "am-thumb-star";
         st.title = ((s.transition ? (TR[s.transition.type].label + " transition") : "")) + ((s.elements.some(hasAnims) ? (((s.transition ? " + " : "")) + "animations") : ""));
         st.textContent = "★";
@@ -927,19 +928,19 @@ function fn_uhkq() {
         if (idx !== activeSlideIndex) {
           card.click();
         }
-        function fn_29() {
+        function run_14() {
           newSlide("content");
         }
-        function fn_30() {
+        function run_15() {
           moveSlide(activeSlideIndex, (activeSlideIndex - 1));
         }
-        function fn_31() {
+        function run_16() {
           moveSlide(activeSlideIndex, (activeSlideIndex + 1));
         }
-        function fn_32() {
+        function run_17() {
           SHOW.start(activeSlideIndex);
         }
-        OS.openMenu(null, [{label: "New Slide", icon: "newSlide", run: fn_29}, {label: "Duplicate Slide", icon: "duplicate", run: duplicateSlide}, {label: ((slides[idx] && slides[idx].hidden) ? "Unhide Slide" : "Hide Slide"), icon: "eye", run: toggleHidden}, {sep: true}, {label: "Move Up", icon: "arrowUp", run: fn_30}, {label: "Move Down", icon: "arrowDown", run: fn_31}, {sep: true}, {label: "Present From Here", icon: "play", run: fn_32}, {label: "Delete Slide", icon: "trash", run: deleteSlide}], {x: e.clientX, y: e.clientY});
+        OS.openMenu(null, [{label: "New Slide", icon: "newSlide", run: run_14}, {label: "Duplicate Slide", icon: "duplicate", run: duplicateSlide}, {label: ((slides[idx] && slides[idx].hidden) ? "Unhide Slide" : "Hide Slide"), icon: "eye", run: toggleHidden}, {sep: true}, {label: "Move Up", icon: "arrowUp", run: run_15}, {label: "Move Down", icon: "arrowDown", run: run_16}, {sep: true}, {label: "Present From Here", icon: "play", run: run_17}, {label: "Delete Slide", icon: "trash", run: deleteSlide}], {x: e.clientX, y: e.clientY});
       }
       card.addEventListener("contextmenu", on_contextmenu);
     }
@@ -1002,7 +1003,7 @@ function fn_uhkq() {
     sorterSig = sig;
     box.innerHTML = "";
     function each_s_3(s, i) {
-      let card, holder, mini;
+      let card, holder, mini, live;
       card = document.createElement("button");
       card.type = "button";
       card.className = ("am-sort-card" + (((i === activeSlideIndex) ? " on" : ""))) + ((s.hidden ? " am-hidden-slide" : ""));
@@ -1010,7 +1011,7 @@ function fn_uhkq() {
       holder = card.querySelector(".am-sort-thumb");
       mini = document.getElementById("thumbnail-strip").children[i];
       if (mini) {
-        const live = mini.querySelector(".thumbnail-live");
+        live = mini.querySelector(".thumbnail-live");
         if (live) {
           holder.appendChild(live.cloneNode(true));
         }
@@ -1088,7 +1089,7 @@ function fn_uhkq() {
   }
   origRenderActive = window.renderActiveSlide;
   origRenderThumbs = window.renderThumbnails;
-  function fn_33() {
+  function render_active_slide() {
     origRenderActive.apply(this, arguments);
     if (!office()) {
       return;
@@ -1099,15 +1100,15 @@ function fn_uhkq() {
     syncNotes();
     OS.sync();
   }
-  window.renderActiveSlide = fn_33;
-  function fn_34() {
+  window.renderActiveSlide = render_active_slide;
+  function render_thumbnails() {
     origRenderThumbs.apply(this, arguments);
     decorateThumbs();
     if (office()) {
       renderSorter();
     }
   }
-  window.renderThumbnails = fn_34;
+  window.renderThumbnails = render_thumbnails;
   function buildExtras() {
     let main, notes, ta, sorter, pane;
     main = document.querySelector(".workspace-viewport-wrapper");
@@ -1214,7 +1215,7 @@ function fn_uhkq() {
     }
     return ((("<div class=\"os-card-prev am-lay-prev\" style=\"background:" + BG_DEFAULT) + "\">") + L.make().map(map_e).join("")) + "</div>";
   }
-  function fn_b(b) {
+  function render_2(b) {
     b.innerHTML = ("<h1>" + greet()) + "!</h1>";
     b.appendChild(OS.bsCards([{label: "Blank Presentation", hint: "Start a fresh deck!", preview: (("<div class=\"os-card-prev\" style=\"background:" + BG_DEFAULT) + "\"></div>"), run: newDeck}, {label: "Open a .ka file", hint: "Import an Amber deck!", icon: "folder", run: openKa}]));
     function reduce_n(n, s) {
@@ -1222,32 +1223,32 @@ function fn_uhkq() {
     }
     b.insertAdjacentHTML("beforeend", (((((((("<h2>This presentation</h2><div class=\"am-bs-doc\"><img src=\"favicon-96.png\" alt=\"\"><div><b>" + OS.esc((slides[0].title || "Presentation"))) + "</b><span>") + slides.length) + " slide") + (((slides.length === 1) ? "" : "s"))) + " · ") + slides.reduce(reduce_n, 0)) + " animations · saves automatically in this browser!</span></div></div>"));
   }
-  function fn_b_2(b) {
+  function render_3(b) {
     b.innerHTML = "<h1>New</h1>";
     function map_k_4(k) {
-      function fn_35() {
+      function run_18() {
         newSlide(k);
       }
-      return {label: ("Add: " + LAYOUTS[k].label), hint: "A new slide after this one!", preview: layoutCardPrev(k), run: fn_35};
+      return {label: ("Add: " + LAYOUTS[k].label), hint: "A new slide after this one!", preview: layoutCardPrev(k), run: run_18};
     }
     b.appendChild(OS.bsCards([{label: "Blank Presentation", hint: "Replaces this deck (undo with ⌘Z)!", preview: (("<div class=\"os-card-prev\" style=\"background:" + BG_DEFAULT) + "\"></div>"), run: newDeck}].concat(Object.keys(LAYOUTS).map(map_k_4))));
   }
-  function fn_b_3(b) {
+  function render_4(b) {
     b.innerHTML = "<h1>Open</h1>";
     b.appendChild(OS.bsCards([{label: "Browse…", hint: "Open an Amber .ka deck!", icon: "folder", run: openKa}]));
     b.insertAdjacentHTML("beforeend", "<p class=\"os-note\">Your deck also saves automatically in this browser!</p>");
   }
-  function fn_36() {
+  function action_2() {
     exportKaFile();
     OS.flashSaved("Saved!");
   }
-  function fn_37() {
+  function action_3() {
     SHOW.start(0);
   }
-  function fn_b_4(b) {
+  function render_5(b) {
     b.innerHTML = ((("<h1>About Amber</h1><div class=\"am-bs-doc\"><img src=\"favicon-96.png\" alt=\"\"><div><b>Amber</b><span>Radii Office's slides app: glossy vector shapes, " + ((Object.keys(TR).length - 1))) + " transitions (including Morph), ") + Object.keys(FX).length) + " animation effects and a full-screen slide show!</span></div></div>";
   }
-  backstage = [{id: "home", label: "Home", icon: "home", render: fn_b}, {id: "new", label: "New", icon: "newDoc", render: fn_b_2}, {id: "open", label: "Open", icon: "folder", render: fn_b_3}, {id: "save", label: "Save a Copy", icon: "save", action: fn_36}, {id: "present", label: "Present", icon: "play", action: fn_37}, {id: "about", label: "About", icon: "info", render: fn_b_4}];
+  backstage = [{id: "home", label: "Home", icon: "home", render: render_2}, {id: "new", label: "New", icon: "newDoc", render: render_3}, {id: "open", label: "Open", icon: "folder", render: render_4}, {id: "save", label: "Save a Copy", icon: "save", action: action_2}, {id: "present", label: "Present", icon: "play", action: action_3}, {id: "about", label: "About", icon: "info", render: render_5}];
   function settingsExtra(b) {
     let o, o2;
     b.insertAdjacentHTML("beforeend", "<h2>Slide Show</h2>");
@@ -1320,14 +1321,14 @@ function fn_uhkq() {
     Object.keys(m).forEach(each_k);
   }
   function snapCheck(key, label) {
-    function fn_38() {
+    function get_2() {
       return snapRules[key];
     }
-    function fn_v(v) {
+    function set_2(v) {
       toggleSnapRule(key, v);
       syncSnapBoxes();
     }
-    return {check: true, label: label, get: fn_38, set: fn_v};
+    return {check: true, label: label, get: get_2, set: set_2};
   }
   function helpDeck() {
     let rows;
@@ -1337,106 +1338,106 @@ function fn_uhkq() {
     }
     OS.dialog("Help Deck", (("<p class=\"os-dlg-text\">Select an object, then use <b>Animations</b> to make it fly, fade or bounce! Use <b>Transitions</b> to animate between slides, and <b>Duplicate Slide + Morph</b> to make objects glide!</p><table class=\"am-keys\">" + rows.map(map_r).join("")) + "</table>"));
   }
-  function fn_39() {
+  function disabled_2() {
     return !clip;
   }
-  function fn_40() {
+  function run_19() {
     copyEl(true);
   }
-  function fn_41() {
+  function run_20() {
     copyEl(false);
   }
-  function fn_42() {
+  function run_21() {
     if (PLUS().formatPainter) {
       PLUS().formatPainter();
     }
   }
-  function fn_43() {
+  function checked_2() {
     return PLUS().painting ? PLUS().painting() : false;
   }
-  function fn_44() {
+  function run_22() {
     newSlide("content");
   }
-  function fn_45() {
+  function menu_2() {
     function map_k_5(k) {
-      function fn_46() {
+      function run_23() {
         newSlide(k);
       }
-      return {label: LAYOUTS[k].label, icon: "slide", run: fn_46};
+      return {label: LAYOUTS[k].label, icon: "slide", run: run_23};
     }
     return Object.keys(LAYOUTS).map(map_k_5).concat([{sep: true}, {label: "Duplicate Slide", icon: "duplicate", run: duplicateSlide}]);
   }
-  function fn_47() {
+  function checked_3() {
     return !(!slide().hidden);
   }
-  function fn_48() {
+  function get_3() {
     let e;
     e = activeEl();
     return e ? (e.fontFamily || "") : "";
   }
-  function fn_v_2(v) {
+  function set_3(v) {
     setProp("fontFamily", v)();
   }
   function map_s_2(s) {
     return [(s + "px"), String(s)];
   }
-  function fn_49() {
+  function get_4() {
     let e;
     e = activeEl();
     return e ? (e.fontSize || "18px") : "18px";
   }
-  function fn_v_3(v) {
+  function set_4(v) {
     if (!activeEl()) {
       OS.toast("Select a text box first!");
       return;
     }
     changeActiveFontSize(v);
   }
-  function fn_50() {
+  function run_24() {
     bumpSize(1);
   }
-  function fn_51() {
+  function run_25() {
     bumpSize((-1));
   }
-  function fn_52() {
+  function checked_4() {
     return hasTag("b");
   }
-  function fn_53() {
+  function checked_5() {
     return hasTag("i");
   }
-  function fn_54() {
+  function checked_6() {
     return hasTag("u");
   }
-  function fn_55() {
+  function checked_7() {
     return hasTag("s");
   }
-  function fn_56() {
+  function bar_2() {
     let e;
     e = activeEl();
     return e ? e.color : lastText;
   }
-  function fn_57() {
+  function run_26() {
     function need_el_fn_6() {
       changeActiveTextColor(lastText);
     }
     needEl(need_el_fn_6)();
   }
-  function fn_58() {
+  function checked_8() {
     let e;
     e = activeEl();
     return (!(!e)) && (e.textAlign === "left");
   }
-  function fn_59() {
+  function checked_9() {
     let e;
     e = activeEl();
     return (!(!e)) && (e.textAlign === "center");
   }
-  function fn_60() {
+  function checked_10() {
     let e;
     e = activeEl();
     return (!(!e)) && (e.textAlign === "right");
   }
-  function fn_61() {
+  function checked_11() {
     let e;
     e = activeEl();
     return (!(!e)) && (e.textAlign === "justify");
@@ -1455,18 +1456,18 @@ function fn_uhkq() {
     el.content = lines.map(map_l).join("<br>");
     refresh();
   }
-  function fn_62() {
+  function menu_3() {
     return PLUS().lineSpacingMenu ? PLUS().lineSpacingMenu() : [];
   }
-  function fn_63() {
+  function bar_3() {
     let e;
     e = activeEl();
     return (e && (e.type === "shape")) ? e.fillColor : lastFill;
   }
-  function fn_64() {
+  function run_27() {
     applyFill(lastFill);
   }
-  function fn_65() {
+  function run_28() {
     addTextBox();
     OS.sync();
   }
@@ -1474,176 +1475,176 @@ function fn_uhkq() {
     deleteActiveElement();
     OS.sync();
   }
-  function fn_66() {
+  function menu_4() {
     return MORE().rotateMenu ? MORE().rotateMenu() : [];
   }
-  function fn_67() {
+  function menu_5() {
     return MORE().transparencyMenu ? MORE().transparencyMenu() : [];
   }
-  function fn_68() {
+  function menu_6() {
     return MORE().shadowMenu ? MORE().shadowMenu() : [];
   }
-  function fn_69() {
+  function menu_7() {
     return MORE().alignMenu ? MORE().alignMenu() : [];
   }
-  function fn_70() {
+  function run_29() {
     if (MORE().sizeDialog) {
       MORE().sizeDialog();
     }
   }
-  function fn_71() {
+  function run_30() {
     if (MORE().findDialog) {
       MORE().findDialog();
     }
   }
-  function fn_72() {
+  function run_31() {
     newSlide("content");
   }
-  function fn_73() {
+  function menu_8() {
     function map_k_6(k) {
-      function fn_74() {
+      function run_32() {
         newSlide(k);
       }
-      return {label: LAYOUTS[k].label, icon: "slide", run: fn_74};
+      return {label: LAYOUTS[k].label, icon: "slide", run: run_32};
     }
     return Object.keys(LAYOUTS).map(map_k_6);
   }
-  function fn_75() {
+  function run_33() {
     if (window.amberInsertTable) {
       window.amberInsertTable();
     }
   }
-  function fn_76() {
+  function run_34() {
     if (PLUS().chartDialog) {
       PLUS().chartDialog();
     }
   }
-  function fn_77() {
+  function run_35() {
     if (PLUS().editChart) {
       PLUS().editChart();
     }
   }
-  function fn_78() {
+  function run_36() {
     if (MORE().iconDialog) {
       MORE().iconDialog();
     }
   }
-  function fn_79() {
+  function run_37() {
     if (MORE().diagramDialog) {
       MORE().diagramDialog();
     }
   }
-  function fn_80() {
+  function run_38() {
     if (MORE().editIcon) {
       MORE().editIcon();
     }
   }
-  function fn_81() {
+  function run_39() {
     if (MORE().agendaSlide) {
       MORE().agendaSlide();
     }
   }
-  function fn_82() {
+  function run_40() {
     if (MORE().statsDialog) {
       MORE().statsDialog();
     }
   }
-  function fn_83() {
+  function run_41() {
     if (PLUS().footerDialog) {
       PLUS().footerDialog();
     }
   }
-  function fn_84() {
+  function run_42() {
     window.openOnlinePictures();
   }
-  function fn_85() {
+  function run_43() {
     addShape("chip");
     OS.sync();
   }
-  function fn_86() {
+  function run_44() {
     addTextBox();
     OS.sync();
   }
-  function fn_87() {
+  function run_45() {
     insertText(new Date().toLocaleDateString(undefined, {year: "numeric", month: "long", day: "numeric"}));
   }
-  function fn_88() {
+  function run_46() {
     insertText(String((activeSlideIndex + 1)), {left: 640, top: 360, width: 60, height: 32, textAlign: "right"});
   }
-  function fn_89() {
+  function run_47() {
     insertText("BIG TITLE", {fontSize: "48px", width: 420, height: 64, left: 150, top: 150, textAlign: "center"});
   }
-  function fn_90() {
+  function run_48() {
     if (window.AmberAnnotate) {
       window.AmberAnnotate.start();
     }
   }
-  function fn_91() {
+  function checked_12() {
     return window.AmberAnnotate ? window.AmberAnnotate.isOn() : false;
   }
-  function fn_92() {
+  function run_49() {
     if (window.AmberAnnotate) {
       window.AmberAnnotate.clearSlide();
     }
   }
-  function fn_93() {
+  function run_50() {
     if (window.AmberAnnotate) {
       window.AmberAnnotate.clearAll();
     }
   }
-  function fn_94() {
+  function run_51() {
     if (KDA()) {
       KDA().reformat("slide");
     }
   }
-  function fn_95() {
+  function run_52() {
     if (KDA()) {
       KDA().reformat("all");
     }
   }
-  function fn_96() {
+  function run_53() {
     if (KDA()) {
       KDA().reformat("box");
     }
   }
-  function fn_97() {
+  function run_54() {
     if (KDA()) {
       KDA().onBlur((!KDA().onBlur()));
       OS.sync();
     }
   }
-  function fn_98() {
+  function checked_13() {
     return KDA() ? KDA().onBlur() : false;
   }
-  function fn_99() {
+  function run_55() {
     if (KDA()) {
       KDA().unformat("slide");
     }
   }
-  function fn_100() {
+  function run_56() {
     if (KDA()) {
       KDA().unformat("all");
     }
   }
-  function fn_101() {
+  function run_57() {
     if (KDA()) {
       KDA().unformat("box");
     }
   }
-  function fn_102() {
+  function run_58() {
     if (KDA()) {
       KDA().textBox();
     }
   }
-  function fn_b_5(b) {
+  function menu_9(b) {
     return KDA() ? KDA().stylesMenu(b) : [];
   }
-  function fn_103() {
+  function run_59() {
     if (KDA()) {
       KDA().guide();
     }
   }
-  function fn_104() {
+  function refresh_2() {
     let sig;
     sig = marketThemes().length + "";
     if (sig !== themeSig) {
@@ -1652,24 +1653,24 @@ function fn_uhkq() {
     }
     return false;
   }
-  function fn_105() {
+  function run_60() {
     if (!curTr()) {
       OS.toast("Pick a transition first!");
       return;
     }
     SHOW.preview(activeSlideIndex, {animations: false});
   }
-  function fn_106() {
+  function disabled_3() {
     let t;
     t = curTr();
     return (!t) || (!TR[t.type].dirs);
   }
-  function fn_107() {
+  function get_5() {
     let t;
     t = curTr();
     return t ? t.duration : 0.8;
   }
-  function fn_v_4(v) {
+  function set_5(v) {
     let t;
     t = curTr();
     if (!t) {
@@ -1680,12 +1681,12 @@ function fn_uhkq() {
     t.duration = v;
     refresh();
   }
-  function fn_108() {
+  function get_6() {
     let t;
     t = curTr();
     return !(!((t && (t.advanceAfter != null))));
   }
-  function fn_v_5(v) {
+  function set_6(v) {
     let t;
     t = curTr();
     if (!t) {
@@ -1697,12 +1698,12 @@ function fn_uhkq() {
     t.advanceAfter = v ? 5 : null;
     refresh();
   }
-  function fn_109() {
+  function get_7() {
     let t;
     t = curTr();
     return (t && (t.advanceAfter != null)) ? t.advanceAfter : 5;
   }
-  function fn_v_6(v) {
+  function set_7(v) {
     let t;
     t = curTr();
     if (!t) {
@@ -1712,143 +1713,143 @@ function fn_uhkq() {
     t.advanceAfter = v;
     refresh();
   }
-  function fn_110() {
+  function run_61() {
     if (!animated().length) {
       OS.toast("Animate an object first!");
       return;
     }
     SHOW.preview(activeSlideIndex, {transition: false});
   }
-  function fn_111() {
+  function disabled_4() {
     let a;
     a = curAnim();
     return (!a) || (!FX[a.effect].dirs);
   }
-  function fn_112() {
+  function run_62() {
     prefs.animPane = !prefs.animPane;
     savePrefs();
     applyView();
   }
-  function fn_113() {
+  function checked_14() {
     return prefs.animPane;
   }
-  function fn_114() {
+  function get_8() {
     let a;
     a = curAnim();
     return a ? a.start : "click";
   }
-  function fn_v_7(v) {
+  function set_8(v) {
     animProp("start", v);
   }
-  function fn_115() {
+  function run_63() {
     moveAnim((-1));
   }
-  function fn_116() {
+  function get_9() {
     let a;
     a = curAnim();
     return a ? a.duration : null;
   }
-  function fn_v_8(v) {
+  function set_9(v) {
     animProp("duration", v);
   }
-  function fn_117() {
+  function run_64() {
     moveAnim(1);
   }
-  function fn_118() {
+  function get_10() {
     let a;
     a = curAnim();
     return a ? a.delay : null;
   }
-  function fn_v_9(v) {
+  function set_10(v) {
     animProp("delay", v);
   }
-  function fn_119() {
+  function run_65() {
     setAnim("none");
   }
-  function fn_120() {
+  function run_66() {
     SHOW.start(0);
   }
-  function fn_121() {
+  function run_67() {
     SHOW.start(activeSlideIndex);
   }
-  function fn_122() {
+  function run_68() {
     if (PLUS().presenterView) {
       PLUS().presenterView();
     }
   }
-  function fn_123() {
+  function checked_15() {
     return !(!slide().hidden);
   }
-  function fn_124() {
+  function get_11() {
     return SHOW.prefs.loop;
   }
-  function fn_v_10(v) {
+  function set_11(v) {
     SHOW.prefs.loop = v;
     SHOW.savePrefs();
   }
-  function fn_125() {
+  function get_12() {
     return SHOW.prefs.fullscreen;
   }
-  function fn_v_11(v) {
+  function set_12(v) {
     SHOW.prefs.fullscreen = v;
     SHOW.savePrefs();
   }
-  function fn_126() {
+  function run_69() {
     setSorter(false);
   }
-  function fn_127() {
+  function checked_16() {
     return !prefs.sorter;
   }
-  function fn_128() {
+  function run_70() {
     setSorter(true);
   }
-  function fn_129() {
+  function checked_17() {
     return prefs.sorter;
   }
-  function fn_130() {
+  function run_71() {
     prefs.notes = !prefs.notes;
     savePrefs();
     applyView();
   }
-  function fn_131() {
+  function checked_18() {
     return prefs.notes;
   }
-  function fn_132() {
+  function menu_10() {
     function map_z(z) {
-      function fn_133() {
+      function run_72() {
         prefs.zoom = z / 100;
         savePrefs();
         fitCanvas();
         OS.sync();
       }
-      return {label: (z + "%"), checked: (Math.round((prefs.zoom * 100)) === z), run: fn_133};
+      return {label: (z + "%"), checked: (Math.round((prefs.zoom * 100)) === z), run: run_72};
     }
     return [50, 75, 100, 125, 150].map(map_z);
   }
-  function fn_134() {
+  function run_73() {
     prefs.zoom = 1;
     savePrefs();
     fitCanvas();
     OS.sync();
   }
-  function fn_135() {
-    function fn_136() {
+  function menu_11() {
+    function run_74() {
       OS.setLayout("office");
     }
-    function fn_137() {
+    function run_75() {
       OS.setLayout("classic");
     }
-    return [{label: "PowerPoint", icon: "layout", checked: true, run: fn_136}, {label: "Amber Classic", icon: "sparkle", run: fn_137}];
+    return [{label: "PowerPoint", icon: "layout", checked: true, run: run_74}, {label: "Amber Classic", icon: "sparkle", run: run_75}];
   }
-  tabs = [{id: "home", label: "Home", groups: [{label: "Clipboard", items: [{big: true, icon: "paste", label: "Paste", title: "Paste the copied object", run: pasteEl, disabled: fn_39}, {stack: [{sm: true, icon: "cut", label: "Cut", run: fn_40}, {sm: true, icon: "copy", label: "Copy", run: fn_41}, {sm: true, icon: "duplicate", label: "Duplicate", run: duplicateEl}, {sm: true, icon: "brush", label: "Format Painter", title: "Copy how the selected object looks, then click another to paint it!", run: fn_42, checked: fn_43}]}]}, {label: "Slides", items: [{big: true, icon: "newSlide", label: "New\nSlide", run: fn_44, menu: fn_45}, {stack: [{sm: true, icon: "duplicate", label: "Duplicate", run: duplicateSlide}, {sm: true, icon: "trash", label: "Delete", run: deleteSlide}, {sm: true, icon: "eye", label: "Hide Slide", run: toggleHidden, checked: fn_47}]}]}, {label: "Font", items: [{rows: [[{select: true, title: "Font", width: 128, options: FONTS, get: fn_48, set: fn_v_2, sel: false}, {select: true, title: "Font Size", width: 62, options: SIZES.map(map_s_2), get: fn_49, set: fn_v_3, sel: false}, {icon: "growFont", title: "Increase Font Size", run: fn_50}, {icon: "shrinkFont", title: "Decrease Font Size", run: fn_51}], [{glyph: "B", glyphCls: "b", title: "Bold", run: textStyle("bold", "b"), checked: fn_52}, {glyph: "I", glyphCls: "it", title: "Italic", run: textStyle("italic", "i"), checked: fn_53}, {glyph: "U", glyphCls: "u", title: "Underline", run: textStyle("underline", "u"), checked: fn_54}, {glyph: "ab", glyphCls: "s", title: "Strikethrough", run: textStyle("strikeThrough", "s"), checked: fn_55}, {icon: "clearFormat", title: "Clear Formatting", run: clearText}, {sep: true}, {icon: "fontColor", title: "Font Color", bar: fn_56, run: fn_57, menu: textColorMenu}]]}]}, {label: "Paragraph", items: [{rows: [[{icon: "aLeft", title: "Align Left", run: setProp("textAlign", "left"), checked: fn_58}, {icon: "aCenter", title: "Center", run: setProp("textAlign", "center"), checked: fn_59}, {icon: "aRight", title: "Align Right", run: setProp("textAlign", "right"), checked: fn_60}, {icon: "aJustify", title: "Justify", run: setProp("textAlign", "justify"), checked: fn_61}], [{icon: "bullets", title: "Bullets (adds • to each line)", run: needEl(need_el_fn_el_6)}]]}]}, {label: "Spacing", items: [{big: true, icon: "aJustify", label: "Line\nSpacing", menu: fn_62}]}, {label: "Drawing", items: [{big: true, icon: "shapes", label: "Shapes", menu: shapesMenu}, {big: true, icon: "bringFront", label: "Arrange", menu: arrangeMenu}, {stack: [{sm: true, icon: "palette", label: "Shape Fill", bar: fn_63, run: fn_64, menu: fillMenu}, {sm: true, icon: "textbox", label: "Text Box", run: fn_65}, {sm: true, icon: "trash", label: "Delete Object", run: needEl(need_el_fn_7)}]}]}, {label: "Object Effects", items: [{big: true, icon: "redo", label: "Rotate\n& Flip", title: "Turn the selected object by any angle, or flip it!", menu: fn_66}, {stack: [{sm: true, icon: "eye", label: "Transparency", title: "Fade the selected object!", menu: fn_67}, {sm: true, icon: "shapes", label: "Shadow", title: "Soft, hard, lifted and glowing shadows!", menu: fn_68}, {sm: true, icon: "aCenter", label: "Align to Slide", title: "Left, center, right, top, middle, bottom!", menu: fn_69}]}, {stack: [{sm: true, icon: "size", label: "Size & Position", title: "Type the exact place, size and angle!", run: fn_70}, {sm: true, icon: "search", label: "Find & Replace", title: "Find words on every slide, and swap them! (Ctrl/Cmd+F)", run: fn_71}]}]}]}, {id: "insert", label: "Insert", groups: [{label: "Slides", items: [{big: true, icon: "newSlide", label: "New\nSlide", run: fn_72, menu: fn_73}]}, {label: "Tables", items: [{big: true, icon: "table", label: "Table", title: "Insert a table, or bring one in from Imbuer!", run: fn_75}]}, {label: "Charts", items: [{big: true, icon: "table", label: "Chart", title: "Column, bar, line, area, pie or donut chart from a little table of numbers!", run: fn_76}, {stack: [{sm: true, icon: "pen", label: "Edit Chart", title: "Or just double-click the chart!", run: fn_77}]}]}, {label: "Icons & Diagrams", items: [{big: true, icon: "star", label: "Icons", title: "Hundreds of icons from Vadivam, any color and size!", run: fn_78}, {big: true, icon: "shapes", label: "Diagram", title: "Process, list, cycle, pyramid, timeline or hub from a list of words!", run: fn_79}, {stack: [{sm: true, icon: "pen", label: "Edit Icon", title: "Or just double-click the icon!", run: fn_80}, {sm: true, icon: "numbers", label: "Agenda Slide", title: "A contents slide made from your slide titles!", run: fn_81}, {sm: true, icon: "lines", label: "Deck Stats", title: "Slides, words and how long it takes to present!", run: fn_82}]}]}, {label: "Header & Footer", items: [{big: true, icon: "numbers", label: "Footer &\nNumbers", title: "Footer text, slide numbers and the date on every slide!", run: fn_83}]}, {label: "Illustrations", items: [{big: true, icon: "search", label: "OpenDB\nImages", title: "Pick a free CC0 picture from OpenDB!", run: fn_84}, {big: true, icon: "shapes", label: "Shapes", menu: shapesMenu}, {big: true, icon: "bubble", label: "Aero\nChip", run: fn_85}]}, {label: "Text", items: [{big: true, icon: "textbox", label: "Text\nBox", run: fn_86}, {stack: [{sm: true, icon: "calendar", label: "Date & Time", run: fn_87}, {sm: true, icon: "numbers", label: "Slide Number", run: fn_88}, {sm: true, icon: "star", label: "Big Title", run: fn_89}]}]}, {label: "Annotate", items: [{big: true, icon: "annotate", label: "Annotate\n(Draw)", title: "Draw right on the slide with Gel Ink, Felt Pen, Highlighter, Neon, Crayon and the Theme Packs!", run: fn_90, checked: fn_91}, {stack: [{sm: true, icon: "x", label: "Clear Slide Drawing", run: fn_92}, {sm: true, icon: "trash", label: "Clear All Drawings", run: fn_93}]}]}]}, {id: "keydown", label: "Keydown", groups: [{label: "Format", items: [{big: true, icon: "sparkle", label: "Re-format\nSlide", title: "Format every Keydown tag on this slide, and check them!", run: fn_94}, {stack: [{sm: true, icon: "pages", label: "Re-format All Slides", run: fn_95}, {sm: true, icon: "textbox", label: "Re-format Text Box", run: fn_96}, {sm: true, icon: "check", label: "Format When I Click Away", title: "Keydown in a text box formats when you press Enter, and (with this on) when you click away from it!", run: fn_97, checked: fn_98}]}]}, {label: "Un-format", items: [{big: true, icon: "code", label: "Un-format\nSlide", title: "Show every Keydown tag on this slide as plain text, so mistakes are easy to fix!", run: fn_99}, {stack: [{sm: true, icon: "pages", label: "Un-format All Slides", run: fn_100}, {sm: true, icon: "textbox", label: "Un-format Text Box", run: fn_101}]}]}, {label: "Write", items: [{big: true, icon: "textbox", label: "Keydown\nText Box", title: "Write Keydown and see it live, then put it on the slide (or edit the selected box as Keydown)!", run: fn_102}, {big: true, icon: "palette", label: "Keydown\nStyles", title: "Every Keydown style, by category: select words in a text box, then pick one!", menu: fn_b_5}]}, {label: "Help", items: [{big: true, icon: "help", label: "Keydown\nGuide", title: "Every Keydown tag, with a preview!", run: fn_103}]}]}, {id: "design", label: "Design", groups: [{label: "Themes", items: [{gallery: true, cls: "am-theme-gal", items: themeGalleryItems, refresh: fn_104}]}, {label: "Customize", items: [{big: true, icon: "background", label: "Format\nBackground", run: formatBackground}, {big: true, icon: "duplicate", label: "Apply to\nAll Slides", run: applyBgToAll}]}]}, {id: "transitions", label: "Transitions", groups: [{label: "Preview", items: [{big: true, icon: "play", label: "Preview", title: "Play this slide's transition", run: fn_105}]}, {label: "Transition to This Slide", items: [{gallery: true, cls: "am-tr-gal", items: trGallery}, {big: true, icon: "transition", label: "Effect\nOptions", menu: trDirMenu, disabled: fn_106}]}, {label: "Timing", items: [{rows: [[{number: true, label: "Duration", unit: "s", width: 56, min: 0.1, max: 10, step: 0.1, get: fn_107, set: fn_v_4, sel: false}], [{check: true, label: "After", get: fn_108, set: fn_v_5}, {number: true, unit: "s", width: 52, min: 0, max: 600, step: 0.5, title: "Advance to the next slide after this many seconds", get: fn_109, set: fn_v_6, sel: false}], [{sm: true, icon: "duplicate", label: "Apply To All", run: applyTrToAll}]]}]}]}, {id: "animations", label: "Animations", groups: [{label: "Preview", items: [{big: true, icon: "play", label: "Preview", title: "Play this slide's animations", run: fn_110}]}, {label: "Animation", items: [{gallery: true, cls: "am-an-gal", items: animGallery}, {big: true, icon: "transition", label: "Effect\nOptions", menu: animDirMenu, disabled: fn_111}]}, {label: "Advanced Animation", items: [{big: true, icon: "plus", label: "Add\nAnimation", title: "Give the selected object ANOTHER animation (Float In, then Teeter, then Fade Out...)!", menu: addAnimMenu, menuCls: "am-add-menu"}, {big: true, icon: "animPane", label: "Animation\nPane", run: fn_112, checked: fn_113}]}, {label: "Timing", items: [{rows: [[{select: true, title: "Start", width: 128, options: [["click", "On Click"], ["with", "With Previous"], ["after", "After Previous"]], get: fn_114, set: fn_v_7, sel: false, disabled: noAnim}, {sm: true, icon: "arrowUp", label: "Earlier", run: fn_115}], [{number: true, label: "Duration", unit: "s", width: 52, min: 0.05, max: 20, step: 0.05, get: fn_116, set: fn_v_8, sel: false, disabled: noAnim}, {sm: true, icon: "arrowDown", label: "Later", run: fn_117}], [{number: true, label: "Delay", unit: "s", width: 52, min: 0, max: 60, step: 0.25, get: fn_118, set: fn_v_9, sel: false, disabled: noAnim}, {sm: true, icon: "x", label: "Remove", run: fn_119}]]}]}]}, {id: "show", label: "Slide Show", groups: [{label: "Start Slide Show", items: [{big: true, icon: "play", label: "From\nBeginning", kbd: "F5", run: fn_120}, {big: true, icon: "playFrom", label: "From Current\nSlide", run: fn_121}, {big: true, icon: "notes", label: "Presenter\nView", title: "A second window with your notes, the next slide and a timer! During the show use L laser, D pen, H highlighter, E erase!", run: fn_122}]}, {label: "Set Up", items: [{big: true, icon: "eye", label: "Hide\nSlide", run: toggleHidden, checked: fn_123}, {stack: [{check: true, label: "Loop Continuously", get: fn_124, set: fn_v_10}, {check: true, label: "Full Screen", get: fn_125, set: fn_v_11}]}]}]}, {id: "view", label: "View", groups: [{label: "Presentation Views", items: [{big: true, icon: "slide", label: "Normal", run: fn_126, checked: fn_127}, {big: true, icon: "sorter", label: "Slide\nSorter", run: fn_128, checked: fn_129}, {big: true, icon: "notes", label: "Notes", run: fn_130, checked: fn_131}]}, {label: "Show", items: [{stack: [snapCheck("hCenter", "Center Guides ↔"), snapCheck("vCenter", "Center Guides ↕"), snapCheck("objects", "Smart Guides")]}, {stack: [snapCheck("grid", "Snap to Grid")]}]}, {label: "Zoom", items: [{big: true, icon: "zoom", label: "Zoom", menu: fn_132}, {big: true, icon: "fullscreen", label: "Fit to\nWindow", run: fn_134}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: fn_135}]}]}, {id: "help", label: "Help", groups: [{label: "Help", items: [{big: true, icon: "help", label: "Help\nDeck", run: helpDeck}]}]}];
+  tabs = [{id: "home", label: "Home", groups: [{label: "Clipboard", items: [{big: true, icon: "paste", label: "Paste", title: "Paste the copied object", run: pasteEl, disabled: disabled_2}, {stack: [{sm: true, icon: "cut", label: "Cut", run: run_19}, {sm: true, icon: "copy", label: "Copy", run: run_20}, {sm: true, icon: "duplicate", label: "Duplicate", run: duplicateEl}, {sm: true, icon: "brush", label: "Format Painter", title: "Copy how the selected object looks, then click another to paint it!", run: run_21, checked: checked_2}]}]}, {label: "Slides", items: [{big: true, icon: "newSlide", label: "New\nSlide", run: run_22, menu: menu_2}, {stack: [{sm: true, icon: "duplicate", label: "Duplicate", run: duplicateSlide}, {sm: true, icon: "trash", label: "Delete", run: deleteSlide}, {sm: true, icon: "eye", label: "Hide Slide", run: toggleHidden, checked: checked_3}]}]}, {label: "Font", items: [{rows: [[{select: true, title: "Font", width: 128, options: FONTS, get: get_3, set: set_3, sel: false}, {select: true, title: "Font Size", width: 62, options: SIZES.map(map_s_2), get: get_4, set: set_4, sel: false}, {icon: "growFont", title: "Increase Font Size", run: run_24}, {icon: "shrinkFont", title: "Decrease Font Size", run: run_25}], [{glyph: "B", glyphCls: "b", title: "Bold", run: textStyle("bold", "b"), checked: checked_4}, {glyph: "I", glyphCls: "it", title: "Italic", run: textStyle("italic", "i"), checked: checked_5}, {glyph: "U", glyphCls: "u", title: "Underline", run: textStyle("underline", "u"), checked: checked_6}, {glyph: "ab", glyphCls: "s", title: "Strikethrough", run: textStyle("strikeThrough", "s"), checked: checked_7}, {icon: "clearFormat", title: "Clear Formatting", run: clearText}, {sep: true}, {icon: "fontColor", title: "Font Color", bar: bar_2, run: run_26, menu: textColorMenu}]]}]}, {label: "Paragraph", items: [{rows: [[{icon: "aLeft", title: "Align Left", run: setProp("textAlign", "left"), checked: checked_8}, {icon: "aCenter", title: "Center", run: setProp("textAlign", "center"), checked: checked_9}, {icon: "aRight", title: "Align Right", run: setProp("textAlign", "right"), checked: checked_10}, {icon: "aJustify", title: "Justify", run: setProp("textAlign", "justify"), checked: checked_11}], [{icon: "bullets", title: "Bullets (adds • to each line)", run: needEl(need_el_fn_el_6)}]]}]}, {label: "Spacing", items: [{big: true, icon: "aJustify", label: "Line\nSpacing", menu: menu_3}]}, {label: "Drawing", items: [{big: true, icon: "shapes", label: "Shapes", menu: shapesMenu}, {big: true, icon: "bringFront", label: "Arrange", menu: arrangeMenu}, {stack: [{sm: true, icon: "palette", label: "Shape Fill", bar: bar_3, run: run_27, menu: fillMenu}, {sm: true, icon: "textbox", label: "Text Box", run: run_28}, {sm: true, icon: "trash", label: "Delete Object", run: needEl(need_el_fn_7)}]}]}, {label: "Object Effects", items: [{big: true, icon: "redo", label: "Rotate\n& Flip", title: "Turn the selected object by any angle, or flip it!", menu: menu_4}, {stack: [{sm: true, icon: "eye", label: "Transparency", title: "Fade the selected object!", menu: menu_5}, {sm: true, icon: "shapes", label: "Shadow", title: "Soft, hard, lifted and glowing shadows!", menu: menu_6}, {sm: true, icon: "aCenter", label: "Align to Slide", title: "Left, center, right, top, middle, bottom!", menu: menu_7}]}, {stack: [{sm: true, icon: "size", label: "Size & Position", title: "Type the exact place, size and angle!", run: run_29}, {sm: true, icon: "search", label: "Find & Replace", title: "Find words on every slide, and swap them! (Ctrl/Cmd+F)", run: run_30}]}]}]}, {id: "insert", label: "Insert", groups: [{label: "Slides", items: [{big: true, icon: "newSlide", label: "New\nSlide", run: run_31, menu: menu_8}]}, {label: "Tables", items: [{big: true, icon: "table", label: "Table", title: "Insert a table, or bring one in from Imbuer!", run: run_33}]}, {label: "Charts", items: [{big: true, icon: "table", label: "Chart", title: "Column, bar, line, area, pie or donut chart from a little table of numbers!", run: run_34}, {stack: [{sm: true, icon: "pen", label: "Edit Chart", title: "Or just double-click the chart!", run: run_35}]}]}, {label: "Icons & Diagrams", items: [{big: true, icon: "star", label: "Icons", title: "Hundreds of icons from Vadivam, any color and size!", run: run_36}, {big: true, icon: "shapes", label: "Diagram", title: "Process, list, cycle, pyramid, timeline or hub from a list of words!", run: run_37}, {stack: [{sm: true, icon: "pen", label: "Edit Icon", title: "Or just double-click the icon!", run: run_38}, {sm: true, icon: "numbers", label: "Agenda Slide", title: "A contents slide made from your slide titles!", run: run_39}, {sm: true, icon: "lines", label: "Deck Stats", title: "Slides, words and how long it takes to present!", run: run_40}]}]}, {label: "Header & Footer", items: [{big: true, icon: "numbers", label: "Footer &\nNumbers", title: "Footer text, slide numbers and the date on every slide!", run: run_41}]}, {label: "Illustrations", items: [{big: true, icon: "search", label: "OpenDB\nImages", title: "Pick a free CC0 picture from OpenDB!", run: run_42}, {big: true, icon: "shapes", label: "Shapes", menu: shapesMenu}, {big: true, icon: "bubble", label: "Aero\nChip", run: run_43}]}, {label: "Text", items: [{big: true, icon: "textbox", label: "Text\nBox", run: run_44}, {stack: [{sm: true, icon: "calendar", label: "Date & Time", run: run_45}, {sm: true, icon: "numbers", label: "Slide Number", run: run_46}, {sm: true, icon: "star", label: "Big Title", run: run_47}]}]}, {label: "Annotate", items: [{big: true, icon: "annotate", label: "Annotate\n(Draw)", title: "Draw right on the slide with Gel Ink, Felt Pen, Highlighter, Neon, Crayon and the Theme Packs!", run: run_48, checked: checked_12}, {stack: [{sm: true, icon: "x", label: "Clear Slide Drawing", run: run_49}, {sm: true, icon: "trash", label: "Clear All Drawings", run: run_50}]}]}]}, {id: "keydown", label: "Keydown", groups: [{label: "Format", items: [{big: true, icon: "sparkle", label: "Re-format\nSlide", title: "Format every Keydown tag on this slide, and check them!", run: run_51}, {stack: [{sm: true, icon: "pages", label: "Re-format All Slides", run: run_52}, {sm: true, icon: "textbox", label: "Re-format Text Box", run: run_53}, {sm: true, icon: "check", label: "Format When I Click Away", title: "Keydown in a text box formats when you press Enter, and (with this on) when you click away from it!", run: run_54, checked: checked_13}]}]}, {label: "Un-format", items: [{big: true, icon: "code", label: "Un-format\nSlide", title: "Show every Keydown tag on this slide as plain text, so mistakes are easy to fix!", run: run_55}, {stack: [{sm: true, icon: "pages", label: "Un-format All Slides", run: run_56}, {sm: true, icon: "textbox", label: "Un-format Text Box", run: run_57}]}]}, {label: "Write", items: [{big: true, icon: "textbox", label: "Keydown\nText Box", title: "Write Keydown and see it live, then put it on the slide (or edit the selected box as Keydown)!", run: run_58}, {big: true, icon: "palette", label: "Keydown\nStyles", title: "Every Keydown style, by category: select words in a text box, then pick one!", menu: menu_9}]}, {label: "Help", items: [{big: true, icon: "help", label: "Keydown\nGuide", title: "Every Keydown tag, with a preview!", run: run_59}]}]}, {id: "design", label: "Design", groups: [{label: "Themes", items: [{gallery: true, cls: "am-theme-gal", items: themeGalleryItems, refresh: refresh_2}]}, {label: "Customize", items: [{big: true, icon: "background", label: "Format\nBackground", run: formatBackground}, {big: true, icon: "duplicate", label: "Apply to\nAll Slides", run: applyBgToAll}]}]}, {id: "transitions", label: "Transitions", groups: [{label: "Preview", items: [{big: true, icon: "play", label: "Preview", title: "Play this slide's transition", run: run_60}]}, {label: "Transition to This Slide", items: [{gallery: true, cls: "am-tr-gal", items: trGallery}, {big: true, icon: "transition", label: "Effect\nOptions", menu: trDirMenu, disabled: disabled_3}]}, {label: "Timing", items: [{rows: [[{number: true, label: "Duration", unit: "s", width: 56, min: 0.1, max: 10, step: 0.1, get: get_5, set: set_5, sel: false}], [{check: true, label: "After", get: get_6, set: set_6}, {number: true, unit: "s", width: 52, min: 0, max: 600, step: 0.5, title: "Advance to the next slide after this many seconds", get: get_7, set: set_7, sel: false}], [{sm: true, icon: "duplicate", label: "Apply To All", run: applyTrToAll}]]}]}]}, {id: "animations", label: "Animations", groups: [{label: "Preview", items: [{big: true, icon: "play", label: "Preview", title: "Play this slide's animations", run: run_61}]}, {label: "Animation", items: [{gallery: true, cls: "am-an-gal", items: animGallery}, {big: true, icon: "transition", label: "Effect\nOptions", menu: animDirMenu, disabled: disabled_4}]}, {label: "Advanced Animation", items: [{big: true, icon: "plus", label: "Add\nAnimation", title: "Give the selected object ANOTHER animation (Float In, then Teeter, then Fade Out...)!", menu: addAnimMenu, menuCls: "am-add-menu"}, {big: true, icon: "animPane", label: "Animation\nPane", run: run_62, checked: checked_14}]}, {label: "Timing", items: [{rows: [[{select: true, title: "Start", width: 128, options: [["click", "On Click"], ["with", "With Previous"], ["after", "After Previous"]], get: get_8, set: set_8, sel: false, disabled: noAnim}, {sm: true, icon: "arrowUp", label: "Earlier", run: run_63}], [{number: true, label: "Duration", unit: "s", width: 52, min: 0.05, max: 20, step: 0.05, get: get_9, set: set_9, sel: false, disabled: noAnim}, {sm: true, icon: "arrowDown", label: "Later", run: run_64}], [{number: true, label: "Delay", unit: "s", width: 52, min: 0, max: 60, step: 0.25, get: get_10, set: set_10, sel: false, disabled: noAnim}, {sm: true, icon: "x", label: "Remove", run: run_65}]]}]}]}, {id: "show", label: "Slide Show", groups: [{label: "Start Slide Show", items: [{big: true, icon: "play", label: "From\nBeginning", kbd: "F5", run: run_66}, {big: true, icon: "playFrom", label: "From Current\nSlide", run: run_67}, {big: true, icon: "notes", label: "Presenter\nView", title: "A second window with your notes, the next slide and a timer! During the show use L laser, D pen, H highlighter, E erase!", run: run_68}]}, {label: "Set Up", items: [{big: true, icon: "eye", label: "Hide\nSlide", run: toggleHidden, checked: checked_15}, {stack: [{check: true, label: "Loop Continuously", get: get_11, set: set_11}, {check: true, label: "Full Screen", get: get_12, set: set_12}]}]}]}, {id: "view", label: "View", groups: [{label: "Presentation Views", items: [{big: true, icon: "slide", label: "Normal", run: run_69, checked: checked_16}, {big: true, icon: "sorter", label: "Slide\nSorter", run: run_70, checked: checked_17}, {big: true, icon: "notes", label: "Notes", run: run_71, checked: checked_18}]}, {label: "Show", items: [{stack: [snapCheck("hCenter", "Center Guides ↔"), snapCheck("vCenter", "Center Guides ↕"), snapCheck("objects", "Smart Guides")]}, {stack: [snapCheck("grid", "Snap to Grid")]}]}, {label: "Zoom", items: [{big: true, icon: "zoom", label: "Zoom", menu: menu_10}, {big: true, icon: "fullscreen", label: "Fit to\nWindow", run: run_73}]}, {label: "Layout", items: [{big: true, icon: "layout", label: "Layout", menu: menu_11}]}]}, {id: "help", label: "Help", groups: [{label: "Help", items: [{big: true, icon: "help", label: "Help\nDeck", run: helpDeck}]}]}];
   buildExtras();
-  function fn_138() {
+  function editor_2() {
     return editingSpan();
   }
-  function fn_139() {
+  function title_2() {
     return slides[0] ? (slides[0].title || "Presentation") : "Presentation";
   }
-  function fn_name(name) {
+  function rename_2(name) {
     let inp;
     saveState();
     slides[0].title = name;
@@ -1858,59 +1859,59 @@ function fn_uhkq() {
     }
     renderThumbnails();
   }
-  function fn_140() {
+  function run_76() {
     exportKaFile();
     OS.flashSaved("Saved!");
   }
-  function fn_141() {
+  function run_77() {
     undo();
     OS.sync();
   }
-  function fn_142() {
+  function run_78() {
     redo();
     OS.sync();
   }
-  function fn_143() {
+  function run_79() {
     SHOW.start(0);
   }
-  function fn_144() {
+  function status_2() {
     let s, n;
     s = slide();
     n = SHOW.entries(s).length;
     return [(((("Slide <b>" + ((activeSlideIndex + 1))) + "</b> of <b>") + slides.length) + "</b>"), (s.transition ? ("★ " + OS.esc(TR[s.transition.type].label)) : "No transition"), ((("<b>" + n) + "</b> animation") + (((n === 1) ? "" : "s"))), (s.hidden ? "Hidden slide" : "")].filter(Boolean);
   }
-  function fn_145() {
+  function run_80() {
     prefs.notes = !prefs.notes;
     savePrefs();
     applyView();
   }
-  function fn_146() {
+  function active_6() {
     return prefs.notes;
   }
-  function fn_147() {
+  function run_81() {
     setSorter(false);
   }
-  function fn_148() {
+  function active_7() {
     return !prefs.sorter;
   }
-  function fn_149() {
+  function run_82() {
     setSorter(true);
   }
-  function fn_150() {
+  function active_8() {
     return prefs.sorter;
   }
-  function fn_151() {
+  function run_83() {
     SHOW.start(activeSlideIndex);
   }
-  function fn_152() {
+  function get_13() {
     return prefs.zoom;
   }
-  function fn_z(z) {
+  function set_13(z) {
     prefs.zoom = Math.max(0.5, Math.min(1.5, z));
     savePrefs();
     fitCanvas();
   }
-  function fn_q(q) {
+  function search_extra(q) {
     let out;
     out = [];
     function each_s_4(s, i) {
@@ -1920,21 +1921,21 @@ function fn_uhkq() {
       }
       t = (((s.title || "")) + " ") + s.elements.map(map_e_2).join(" ");
       if (t.toLowerCase().indexOf(q) !== (-1)) {
-        function fn_153() {
+        function run_84() {
           window.Amber.goToSlide(i);
         }
-        out.push({label: ((("Go to slide " + ((i + 1))) + ": ") + ((s.title || ""))), icon: "slide", where: "Slides", it: {run: fn_153}});
+        out.push({label: ((("Go to slide " + ((i + 1))) + ": ") + ((s.title || ""))), icon: "slide", where: "Slides", it: {run: run_84}});
       }
     }
     slides.forEach(each_s_4);
     return out.slice(0, 5);
   }
-  function fn_154() {
+  function on_layout() {
     applyView();
     renderThumbnails();
     renderActiveSlide();
   }
-  OS.init({app: "Amber", officeName: "PowerPoint", kind: "ppt", key: "amber", icon: "favicon-96.png", officeHint: "A ribbon with Transitions and Animations, a Notes pane and a Slide Sorter, like PowerPoint!", classicHint: "The original Amber: a glass sidebar, gel tool buttons and a golden toolbar!", nova: true, theme: {accent: "#d97706", "accent-d": "#b45309", "accent-l": "#fef3c7", title: "#d97706", gel1: "#fbbf24", gel2: "#d97706", "gel-border": "#fde68a", "gel-glow": "rgba(217, 119, 6, 0.35)", glow: "rgba(253, 230, 138, 0.9)", "thumb-bg": "#0f172a"}, editor: fn_138, keepSelection: true, title: fn_139, rename: fn_name, qat: [{icon: "save", title: "Save a copy (.ka, ⌘S)", run: fn_140}, {icon: "undo", title: "Undo (⌘Z)", run: fn_141}, {icon: "redo", title: "Redo (⌘⇧Z)", run: fn_142}, {icon: "play", title: "Start From Beginning (F5)", run: fn_143}], tabs: tabs, backstage: backstage, settings: settingsExtra, status: fn_144, views: [{icon: "notes", title: "Notes", run: fn_145, active: fn_146}, {icon: "slide", title: "Normal", run: fn_147, active: fn_148}, {icon: "sorter", title: "Slide Sorter", run: fn_149, active: fn_150}, {icon: "play", title: "Slide Show (from current slide)", run: fn_151}], zoom: {get: fn_152, set: fn_z, min: 50, max: 150}, searchExtra: fn_q, onLayout: fn_154});
+  OS.init({app: "Amber", officeName: "PowerPoint", kind: "ppt", key: "amber", icon: "favicon-96.png", officeHint: "A ribbon with Transitions and Animations, a Notes pane and a Slide Sorter, like PowerPoint!", classicHint: "The original Amber: a glass sidebar, gel tool buttons and a golden toolbar!", nova: true, theme: {accent: "#d97706", "accent-d": "#b45309", "accent-l": "#fef3c7", title: "#d97706", gel1: "#fbbf24", gel2: "#d97706", "gel-border": "#fde68a", "gel-glow": "rgba(217, 119, 6, 0.35)", glow: "rgba(253, 230, 138, 0.9)", "thumb-bg": "#0f172a"}, editor: editor_2, keepSelection: true, title: title_2, rename: rename_2, qat: [{icon: "save", title: "Save a copy (.ka, ⌘S)", run: run_76}, {icon: "undo", title: "Undo (⌘Z)", run: run_77}, {icon: "redo", title: "Redo (⌘⇧Z)", run: run_78}, {icon: "play", title: "Start From Beginning (F5)", run: run_79}], tabs: tabs, backstage: backstage, settings: settingsExtra, status: status_2, views: [{icon: "notes", title: "Notes", run: run_80, active: active_6}, {icon: "slide", title: "Normal", run: run_81, active: active_7}, {icon: "sorter", title: "Slide Sorter", run: run_82, active: active_8}, {icon: "play", title: "Slide Show (from current slide)", run: run_83}], zoom: {get: get_13, set: set_13, min: 50, max: 150}, searchExtra: search_extra, onLayout: on_layout});
   foot = document.querySelectorAll("#sidebar .sidebar-action-btn");
   if (foot[0]) {
     foot[0].addEventListener("click", helpDeck);
@@ -1980,12 +1981,12 @@ function fn_uhkq() {
   if (window.ResizeObserver) {
     new ResizeObserver(fitCanvas).observe(document.querySelector(".canvas-stage"));
   }
-  function fn_155() {
+  function on_saved() {
     if (office()) {
       OS.flashSaved("Saved");
     }
   }
-  window.Amber.onSaved = fn_155;
+  window.Amber.onSaved = on_saved;
   function on_keydown(e) {
     let t, typing, mod;
     if ((!office()) || SHOW.isShowing()) {

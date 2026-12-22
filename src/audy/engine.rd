@@ -1,45 +1,55 @@
-# radix: js wrap
+# radix: js strict wrap
 # Audy engine: every sound is made by Suave (std.sound), cached as an AudioBuffer, scheduled ahead of the clock, and mixed again offline for WAV export.
-use strict
 RATE = 44100
 A = (window.AudyEngine := {"RATE": RATE})
 # ---------- the sounds ----------
-I = lambda id, name, group, hint, o: Object.assign({"id": id, "name": name, "group": group, "hint": hint, "kind": "suave", "suave": id, "home": 60}, o or {})
-A.CATALOG = [I("flute", "Flute", "Suave instruments", "Breathy, with a little vibrato"), I("electric_piano", "Electric piano", "Suave instruments", "FM keys with a bright tink"), I("high_superchip", "High superchip", "Suave instruments", "A thin chip lead"), I("scoot", "Scoot", "Suave instruments", "Double saw through a closing filter", {"home": 48}), I("high_scoot", "High scoot", "Suave instruments", "The spiky cousin of scoot"), I("tweet", "Tweet", "Suave instruments", "A wobbling bird-like blip", {"home": 72, "max": 5000}), I("pluck", "Pluck", "Suave instruments", "A plucked string", {"max": 8000}), I("bell", "Bell", "Suave instruments", "A struck bell", {"home": 72}), I("bass", "Bass", "Suave instruments", "Round square bass", {"home": 36}), I("sub", "Sub", "Suave instruments", "Deep sine sub", {"home": 36}), I("brass", "Brass", "Suave instruments", "Warm saw brass", {"home": 55}), I("pad", "Pad", "Suave instruments", "A slow, wide pad", {"home": 55}), I("strings", "Strings", "Suave instruments", "Saw strings with tremolo", {"home": 55}), I("wobble", "Wobble", "Suave instruments", "A wobbling saw bass", {"home": 36}), I("lead", "Lead", "Suave instruments", "A thin pulse lead with echo", {"home": 67}), I("organ", "Organ", "Suave instruments", "Drawbar organ"), I("whistle", "Whistle", "Suave instruments", "A warbling sine whistle", {"home": 72}), I("lofi", "Lo-fi", "Suave instruments", "Crushed, dusty triangle"), I("robot", "Robot", "Suave instruments", "A ring-modulated saw"), I("kick", "Kick", "Suave drums", "Pitch is where the kick starts", {"home": 36}), I("snare", "Snare", "Suave drums", "Tone plus noise", {"home": 55}), I("hihat", "Hi-hat", "Suave drums", "Metallic and short", {"home": 84}), I("clap", "Clap", "Suave drums", "A burst clap", {"home": 72}), I("tom", "Tom", "Suave drums", "A falling tom", {"home": 48}), I("cymbal", "Cymbal", "Suave drums", "A long crash", {"home": 84}), *["sine", "square", "triangle", "saw", "ramp", "pulse", "pwm", "warm", "mole", "halfsine", "stairs", "parabola"].map(lambda w: I(w, w[0].toUpperCase() + w.slice(1), "Suave waves", "The " + w + " wave")), I("harmonics", "Harmonics", "Suave sound design", "Add up harmonics (an organ-like set)", {"opts": {"h": "organ"}}), I("fm", "FM", "Suave sound design", "Four-operator FM"), I("superchip", "Superchip", "Suave sound design", "Chip wave with vibrato and chorus"), I("chipnoise", "Chip noise", "Suave sound design", "Retro noise", {"home": 84}), I("noise", "Noise", "Suave sound design", "White noise (the pitch sets how dark it is)", {"home": 72}), {"id": "drumkit", "name": "Drum kit", "group": "Audy extras", "hint": "Kick, snare, hi-hat, clap, tom and cymbal on their own lanes", "kind": "drumkit", "home": 0}, {"id": "sampler", "name": "Sampler", "group": "Audy extras", "hint": "Your own sound from a file or the microphone, played at any pitch", "kind": "sampler", "home": 60}]
-A.byId = Object.fromEntries(A.CATALOG.map(lambda c: [c.id, c]))
+def I(id, name, group, hint, o):
+    return Object.assign({"id": id, "name": name, "group": group, "hint": hint, "kind": "suave", "suave": id, "home": 60}, o or {})
+def map_w(w):
+    return I(w, w[0].toUpperCase() + w.slice(1), "Suave waves", "The " + w + " wave")
+A.CATALOG = [I("flute", "Flute", "Suave instruments", "Breathy, with a little vibrato"), I("electric_piano", "Electric piano", "Suave instruments", "FM keys with a bright tink"), I("high_superchip", "High superchip", "Suave instruments", "A thin chip lead"), I("scoot", "Scoot", "Suave instruments", "Double saw through a closing filter", {"home": 48}), I("high_scoot", "High scoot", "Suave instruments", "The spiky cousin of scoot"), I("tweet", "Tweet", "Suave instruments", "A wobbling bird-like blip", {"home": 72, "max": 5000}), I("pluck", "Pluck", "Suave instruments", "A plucked string", {"max": 8000}), I("bell", "Bell", "Suave instruments", "A struck bell", {"home": 72}), I("bass", "Bass", "Suave instruments", "Round square bass", {"home": 36}), I("sub", "Sub", "Suave instruments", "Deep sine sub", {"home": 36}), I("brass", "Brass", "Suave instruments", "Warm saw brass", {"home": 55}), I("pad", "Pad", "Suave instruments", "A slow, wide pad", {"home": 55}), I("strings", "Strings", "Suave instruments", "Saw strings with tremolo", {"home": 55}), I("wobble", "Wobble", "Suave instruments", "A wobbling saw bass", {"home": 36}), I("lead", "Lead", "Suave instruments", "A thin pulse lead with echo", {"home": 67}), I("organ", "Organ", "Suave instruments", "Drawbar organ"), I("whistle", "Whistle", "Suave instruments", "A warbling sine whistle", {"home": 72}), I("lofi", "Lo-fi", "Suave instruments", "Crushed, dusty triangle"), I("robot", "Robot", "Suave instruments", "A ring-modulated saw"), I("kick", "Kick", "Suave drums", "Pitch is where the kick starts", {"home": 36}), I("snare", "Snare", "Suave drums", "Tone plus noise", {"home": 55}), I("hihat", "Hi-hat", "Suave drums", "Metallic and short", {"home": 84}), I("clap", "Clap", "Suave drums", "A burst clap", {"home": 72}), I("tom", "Tom", "Suave drums", "A falling tom", {"home": 48}), I("cymbal", "Cymbal", "Suave drums", "A long crash", {"home": 84}), *["sine", "square", "triangle", "saw", "ramp", "pulse", "pwm", "warm", "mole", "halfsine", "stairs", "parabola"].map(map_w), I("harmonics", "Harmonics", "Suave sound design", "Add up harmonics (an organ-like set)", {"opts": {"h": "organ"}}), I("fm", "FM", "Suave sound design", "Four-operator FM"), I("superchip", "Superchip", "Suave sound design", "Chip wave with vibrato and chorus"), I("chipnoise", "Chip noise", "Suave sound design", "Retro noise", {"home": 84}), I("noise", "Noise", "Suave sound design", "White noise (the pitch sets how dark it is)", {"home": 72}), {"id": "drumkit", "name": "Drum kit", "group": "Audy extras", "hint": "Kick, snare, hi-hat, clap, tom and cymbal on their own lanes", "kind": "drumkit", "home": 0}, {"id": "sampler", "name": "Sampler", "group": "Audy extras", "hint": "Your own sound from a file or the microphone, played at any pitch", "kind": "sampler", "home": 60}]
+def map_c(c):
+    return [c.id, c]
+A.byId = Object.fromEntries(A.CATALOG.map(map_c))
 A.DRUMS = [{"id": "kick", "label": "Kick", "freq": 55, "secs": 0.4}, {"id": "snare", "label": "Snare", "freq": 190, "secs": 0.25}, {"id": "hihat", "label": "Hi-hat", "freq": 8000, "secs": 0.08}, {"id": "clap", "label": "Clap", "freq": 1500, "secs": 0.2}, {"id": "tom", "label": "Tom", "freq": 110, "secs": 0.4}, {"id": "cymbal", "label": "Cymbal", "freq": 8000, "secs": 1.2}]
 A.FX = [["reverb", "Reverb", 0, 1, 0.01], ["echo", "Echo", 0, 0.8, 0.01], ["chorus", "Chorus", 0, 1, 0.01], ["tremolo", "Tremolo", 0, 1, 0.01], ["distortion", "Distortion", 0, 1, 0.01], ["bitcrush", "Bit crush", 0, 12, 1], ["lowpass", "Lowpass", 200, 20000, 50, 20000], ["attack", "Attack", 0, 1, 0.005], ["release", "Release", 0, 1.5, 0.01]]
-midiHz = lambda m: 440 * Math.pow(2, (m - 69) / 12)
+def midiHz(m):
+    return 440 * Math.pow(2, (m - 69) / 12)
 A.midiHz = midiHz
 A.NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-A.noteName = lambda m: A.NOTE_NAMES[(m % 12 + 12) % 12] + (Math.floor(m / 12) - 1)
+def note_name(m):
+    return A.NOTE_NAMES[(m % 12 + 12) % 12] + (Math.floor(m / 12) - 1)
+A.noteName = note_name
 # ---------- Suave ----------
 SV = None
 svLoading = None
-def fn_2():
-    def fn_ok_2(ok, no):
+def load_suave():
+    def fn_ok(ok, no):
         s = document.createElement("script")
-        s.src = new URL("../omicron/apps/suave.js", document.currentScript.src if document.currentScript else location.href).href
-        async def fn_3():
+        s.src = URL("../omicron/apps/suave.js", document.currentScript.src if document.currentScript else location.href).href
+        async def onload_2():
             try:
-                const S = new window.Suave.Suave()
-                const r = S.run("use std.sound\n")
+                S = new window.Suave.Suave()
+                r = S.run("use std.sound\n")
                 if r and r.then:
                     await r
                 SV = S
                 ok(S)
             except Exception as e:
                 no(e)
-        s.onload = fn_3
-        s.onerror = lambda: no(new Error("Could not load the Suave engine"))
+        s.onload = onload_2
+        def onerror_2():
+            return no(Error("Could not load the Suave engine"))
+        s.onerror = onerror_2
         document.head.appendChild(s)
-    return svLoading or (svLoading := new Promise(fn_ok_2))
-A.loadSuave = fn_2
-n4 = lambda x: (Math.round(x * 10000) / 10000).toFixed(4)
+    return svLoading or (svLoading := Promise(fn_ok))
+A.loadSuave = load_suave
+def n4(x):
+    return (Math.round(x * 10000) / 10000).toFixed(4)
 def f32(v):
     a = v if Array.isArray(v) else (v.items if v and v.items else Array.from(v))
-    o = new Float32Array(a.length)
-    cfor let i = 0; i < a.length; i += 1:
+    o = Float32Array(a.length)
+    for i in range(a.length):
         o[i] = +a[i] or 0
     return o
 def fxOpts(fx):
@@ -67,14 +77,14 @@ def fxOpts(fx):
 # render one note with Suave and return its numbers (mono)
 def suaveSamples(kind, freq, secs, extra):
     if not SV:
-        raise new Error("Suave is not loaded yet")
+        raise Error("Suave is not loaded yet")
     def call(f):
         args = ["\"noise\"", n4(secs), "0.8"] if kind == "noise" else ["\"" + kind + "\"", n4(f), n4(secs), "0.8"]
         src = "sound.samples(" + args.concat(extra).join(", ") + ")"
         return f32(SV.run(src))
     f = freq
     last = None
-    cfor let i = 0; i < 4; i += 1:
+    for i in range(4):
         try:
             return call(f)
         except Exception as e:
@@ -87,9 +97,9 @@ def suaveSamples(kind, freq, secs, extra):
 ctx = None
 master = None
 masterAn = None
-graph = new Map()
-cache = new Map()
-def fn_4():
+graph = Map()
+cache = Map()
+def ctx_2():
     if ctx:
         if ctx.state == "suspended":
             ctx.resume()
@@ -110,15 +120,15 @@ def fn_4():
     lim.connect(masterAn)
     masterAn.connect(ctx.destination)
     return ctx
-A.ctx = fn_4
-def fn_5():
+A.ctx = ctx_2
+def master_analyser():
     A.ctx()
     return masterAn
-A.masterAnalyser = fn_5
-def fn_v(v):
+A.masterAnalyser = master_analyser
+def set_master(v):
     A.ctx()
     master.gain.value = v
-A.setMaster = fn_v
+A.setMaster = set_master
 def node(t):
     g = graph.get(t.id)
     if g:
@@ -132,16 +142,20 @@ def node(t):
     g.an.connect(master)
     graph.set(t.id, g)
     return g
-A.trackAnalyser = lambda t: node(t).an
-def fn_tracks(tracks):
-    solo = tracks.some(lambda t: t.solo)
+def track_analyser(t):
+    return node(t).an
+A.trackAnalyser = track_analyser
+def update_tracks(tracks):
+    def any_t(t):
+        return t.solo
+    solo = tracks.some(any_t)
     for t in tracks:
-        const g = node(t)
-        const on = not t.mute and (not solo or t.solo)
+        g = node(t)
+        on = not t.mute and (not solo or t.solo)
         g.gain.gain.setTargetAtTime(t.vol if on else 0, ctx.currentTime, 0.015)
         g.pan.pan.setTargetAtTime(t.pan or 0, ctx.currentTime, 0.015)
-A.updateTracks = fn_tracks
-def fn_t(t):
+A.updateTracks = update_tracks
+def drop_track(t):
     g = graph.get(t.id)
     if g:
         try:
@@ -152,14 +166,18 @@ def fn_t(t):
             # gone
             pass
         graph.delete(t.id)
-A.dropTrack = fn_t
+A.dropTrack = drop_track
 # samples the user loaded: id -> AudioBuffer
 A.assets = {}
-fxKey = lambda fx: fxOpts(fx).join(",")
-roundSecs = lambda s: Math.max(0.06, Math.round(s * 20) / 20)
-A.silent = lambda secs: ctx.createBuffer(1, Math.max(1, Math.round(secs * RATE)), RATE)
+def fxKey(fx):
+    return fxOpts(fx).join(",")
+def roundSecs(s):
+    return Math.max(0.06, Math.round(s * 20) / 20)
+def silent_2(secs):
+    return ctx.createBuffer(1, Math.max(1, Math.round(secs * RATE)), RATE)
+A.silent = silent_2
 # what to play for one note: { buf, rate }  (buf is an AudioBuffer)
-def fn_t_2(t, midi, secs):
+def note_buffer(t, midi, secs):
     inst = A.byId[t.inst] or A.byId.sine
     A.ctx()
     if inst.kind == "sampler":
@@ -170,7 +188,7 @@ def fn_t_2(t, midi, secs):
     let secs2
     let extra
     if inst.kind == "drumkit":
-        const d = A.DRUMS[midi] or A.DRUMS[0]
+        d = A.DRUMS[midi] or A.DRUMS[0]
         kind = d.id
         freq = d.freq
         secs2 = d.secs
@@ -198,18 +216,20 @@ def fn_t_2(t, midi, secs):
         data = suaveSamples(kind, freq, secs2, extra)
     except Exception as e:
         A.lastError = e
-        data = new Float32Array(Math.round(secs2 * RATE))
+        data = Float32Array(Math.round(secs2 * RATE))
     if not data.length:
-        data = new Float32Array(100)
+        data = Float32Array(100)
     b = ctx.createBuffer(1, data.length, RATE)
     b.getChannelData(0).set(data)
     cache.set(key, b)
     if cache.size > 500:
         cache.delete(cache.keys().next().value)
     return {"buf": b, "rate": 1}
-A.noteBuffer = fn_t_2
-A.hasNote = lambda: not not SV
-def fn_t_3(t, midi, secs, vel, when, hold):
+A.noteBuffer = note_buffer
+def has_note():
+    return not not SV
+A.hasNote = has_note
+def fire_2(t, midi, secs, vel, when, hold):
     # start a note now (or at `when`); returns a stop function
     nb = A.noteBuffer(t, midi, secs)
     if not nb:
@@ -226,8 +246,8 @@ def fn_t_3(t, midi, secs, vel, when, hold):
     ends = at + nb.buf.duration / nb.rate
     inst = A.byId[t.inst]
     if inst and inst.kind == "sampler":
-        const stopAt = at + secs
-        const fade = 0.03
+        stopAt = at + secs
+        fade = 0.03
         v.gain.setValueAtTime(vel, Math.max(at, stopAt - fade))
         v.gain.linearRampToValueAtTime(0, stopAt)
         ends = Math.min(ends, stopAt)
@@ -244,8 +264,8 @@ def fn_t_3(t, midi, secs, vel, when, hold):
             # already over
             pass
     return fn_when2
-A.fire = fn_t_3
-def fn_when(when, accent):
+A.fire = fire_2
+def click_2(when, accent):
     A.ctx()
     o = ctx.createOscillator()
     g = ctx.createGain()
@@ -257,20 +277,22 @@ def fn_when(when, accent):
     g.connect(master)
     o.start(when)
     o.stop(when + 0.06)
-A.click = fn_when
+A.click = click_2
 # ---------- the clock ----------
 P = {"playing": False, "t0": 0, "from": 0, "sched": 0, "timer": 0, "proj": None, "loop": True, "metro": False, "onStop": None}
 A.state = P
-spb = lambda p: 60 / p.bpm
-lenBeats = lambda p: p.bars * 4
-def fn_6():
+def spb(p):
+    return 60 / p.bpm
+def lenBeats(p):
+    return p.bars * 4
+def beat_2():
     if not P.playing:
         return P.from
     len = lenBeats(P.proj)
     vb = (ctx.currentTime - P.t0) / spb(P.proj)
     return vb % len if P.loop else Math.min(len, vb)
-A.beat = fn_6
-def fn_proj(proj, from_, opts):
+A.beat = beat_2
+def start_2(proj, from_, opts):
     A.stop(True)
     A.ctx()
     P.proj = proj
@@ -284,14 +306,14 @@ def fn_proj(proj, from_, opts):
     A.updateTracks(proj.tracks)
     tick()
     P.timer = setInterval(tick, 25)
-A.start = fn_proj
-def fn_oldbpm(oldBpm, newBpm):
+A.start = start_2
+def retime_2(oldBpm, newBpm):
     if not P.playing:
         return
     vb = (ctx.currentTime - P.t0) / (60 / oldBpm)
     P.t0 = ctx.currentTime - vb * (60 / newBpm)
-A.retime = fn_oldbpm
-def fn_quiet(quiet):
+A.retime = retime_2
+def stop_2(quiet):
     if not P.playing:
         return
     clearInterval(P.timer)
@@ -300,12 +322,14 @@ def fn_quiet(quiet):
     P.from = b if P.loop or True else b
     for g in graph.values():
         g.gain.gain.cancelScheduledValues(ctx.currentTime)
-    live.forEach(lambda f: f())
+    def each_f(f):
+        return f()
+    live.forEach(each_f)
     live.clear()
     if not quiet and P.onStop:
         P.onStop()
-A.stop = fn_quiet
-live = new Set()
+A.stop = stop_2
+live = Set()
 def tick():
     p = P.proj
     s = spb(p)
@@ -321,28 +345,28 @@ def tick():
     if end <= from_:
         return
     cfor let k = Math.floor(from_ / len); k * len < end; k += 1:
-        const base = k * len
+        base = k * len
         if P.metro:
             cfor let b = Math.ceil(Math.max(0, from_ - base)); base + b < end and b < len; b += 1:
                 if base + b >= from_:
                     A.click(P.t0 + (base + b) * s, b % 4 == 0)
         for t in p.tracks:
             for n in t.notes:
-                const at = base + n.s
+                at = base + n.s
                 if at < from_ or at >= end:
                     continue
-                const stop = A.fire(t, n.p, n.l * s, 0.8 if n.v == None else n.v, P.t0 + at * s)
+                stop = A.fire(t, n.p, n.l * s, 0.8 if n.v == None else n.v, P.t0 + at * s)
                 if stop:
                     live.add(stop)
     P.sched = end
     if live.size > 400:
         live.clear()
 # ---------- WAV ----------
-def fn_chs(chs, rate):
+def wav_bytes(chs, rate):
     n = chs[0].length
     c = chs.length
-    buf = new ArrayBuffer(44 + n * c * 2)
-    dv = new DataView(buf)
+    buf = ArrayBuffer(44 + n * c * 2)
+    dv = DataView(buf)
     def w(o, s):
         cfor let i = 0; i < s.length; i += 1:
             dv.setUint8(o + i, s.charCodeAt(i))
@@ -360,50 +384,54 @@ def fn_chs(chs, rate):
     w(36, "data")
     dv.setUint32(40, n * c * 2, True)
     o = 44
-    cfor let i = 0; i < n; i += 1:
-        cfor let j = 0; j < c; j += 1:
+    for i in range(n):
+        for j in range(c):
             dv.setInt16(o, Math.round(Math.max(-1, Math.min(1, chs[j][i])) * 32767), True)
             o += 2
-    return new Uint8Array(buf)
-A.wavBytes = fn_chs
+    return Uint8Array(buf)
+A.wavBytes = wav_bytes
 # mix the whole song offline (the same maths as playing): returns { left, right }
-def fn_proj_2(proj, onProgress):
+def mixdown_2(proj, onProgress):
     A.ctx()
+    def any_t_2(t):
+        return t.solo
     s = spb(proj)
     secs = lenBeats(proj) * s + 2.5
     N = Math.round(secs * RATE)
-    L = new Float32Array(N)
-    R = new Float32Array(N)
-    solo = proj.tracks.some(lambda t: t.solo)
+    L = Float32Array(N)
+    R = Float32Array(N)
+    solo = proj.tracks.some(any_t_2)
     done = 0
-    total = proj.tracks.reduce(lambda a, t: a + t.notes.length, 0) or 1
+    def reduce_a(a, t):
+        return a + t.notes.length
+    total = proj.tracks.reduce(reduce_a, 0) or 1
     for t in proj.tracks:
-        const on = not t.mute and (not solo or t.solo)
+        on = not t.mute and (not solo or t.solo)
         if not on:
             done += t.notes.length
             continue
-        const pan = Math.max(-1, Math.min(1, t.pan or 0))
-        const gl = Math.cos((pan + 1) * Math.PI / 4) * t.vol
-        const gr = Math.sin((pan + 1) * Math.PI / 4) * t.vol
+        pan = Math.max(-1, Math.min(1, t.pan or 0))
+        gl = Math.cos((pan + 1) * Math.PI / 4) * t.vol
+        gr = Math.sin((pan + 1) * Math.PI / 4) * t.vol
         for n in t.notes:
             done += 1
-            const nb = A.noteBuffer(t, n.p, n.l * s)
+            nb = A.noteBuffer(t, n.p, n.l * s)
             if not nb:
                 continue
-            const d = nb.buf.getChannelData(0)
-            const vel = 0.8 if n.v == None else n.v
-            const start = Math.round(n.s * s * RATE)
-            const inst = A.byId[t.inst]
-            const cut = Math.round(n.l * s * RATE) if inst and inst.kind == "sampler" else Infinity
-            const count = Math.min(Math.floor(d.length / nb.rate), cut)
+            d = nb.buf.getChannelData(0)
+            vel = 0.8 if n.v == None else n.v
+            start = Math.round(n.s * s * RATE)
+            inst = A.byId[t.inst]
+            cut = Math.round(n.l * s * RATE) if inst and inst.kind == "sampler" else Infinity
+            count = Math.min(Math.floor(d.length / nb.rate), cut)
             cfor let i = 0; i < count and start + i < N; i += 1:
                 let x
                 if nb.rate == 1:
                     x = d[i]
                 else:
-                    const pos = i * nb.rate
-                    const i0 = Math.floor(pos)
-                    const fr = pos - i0
+                    pos = i * nb.rate
+                    i0 = Math.floor(pos)
+                    fr = pos - i0
                     x = d[i0] * (1 - fr) + (d[i0 + 1] or 0) * fr
                 if cut != Infinity and count - i < 1300:
                     x *= (count - i) / 1300
@@ -413,38 +441,40 @@ def fn_proj_2(proj, onProgress):
             if onProgress and done % 8 == 0:
                 onProgress(done / total)
     pk = 0
-    cfor let i = 0; i < N; i += 1:
+    for i in range(N):
         pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]))
     k = 0.98 / pk if pk > 0.98 else 1
     if k != 1:
-        cfor let i = 0; i < N; i += 1:
+        for i in range(N):
             L[i] *= k
             R[i] *= k
     end = N
     while end > 1000 and Math.abs(L[end - 1]) < 0.0005 and Math.abs(R[end - 1]) < 0.0005:
         end -= 1
     return {"left": L.subarray(0, end), "right": R.subarray(0, end)}
-A.mixdown = fn_proj_2
-def fn_buf(buf):
+A.mixdown = mixdown_2
+def buffer_to_b64_wav(buf):
     chs = []
     cfor let i = 0; i < buf.numberOfChannels; i += 1:
         chs.push(buf.getChannelData(i))
     bytes = A.wavBytes(chs, buf.sampleRate)
     s = ""
-    cfor let i = 0; i < bytes.length; i += 0x8000:
+    for i in range(0, bytes.length, 32768):
         s += String.fromCharCode.apply(None, bytes.subarray(i, i + 0x8000))
     return btoa(s)
-A.bufferToB64Wav = fn_buf
-async def fn_b64(b64):
+A.bufferToB64Wav = buffer_to_b64_wav
+async def b64_to_buffer(b64):
     A.ctx()
     bin = atob(b64)
-    u = new Uint8Array(bin.length)
-    cfor let i = 0; i < bin.length; i += 1:
+    u = Uint8Array(bin.length)
+    for i in range(bin.length):
         u[i] = bin.charCodeAt(i)
     return ctx.decodeAudioData(u.buffer)
-A.b64ToBuffer = fn_b64
-async def fn_arraybuffer(arrayBuffer):
+A.b64ToBuffer = b64_to_buffer
+async def decode_2(arrayBuffer):
     A.ctx()
     return ctx.decodeAudioData(arrayBuffer)
-A.decode = fn_arraybuffer
-A.clearCache = lambda: cache.clear()
+A.decode = decode_2
+def clear_cache():
+    return cache.clear()
+A.clearCache = clear_cache

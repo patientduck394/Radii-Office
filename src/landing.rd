@@ -1,6 +1,5 @@
-# radix: js wrap
+# radix: js strict wrap
 # The landing page: the app category tabs and the live Keydown typing demo. Uncopyright.
-use strict
 # ----- the tabs filter the apps -----
 tabs = [].slice.call(document.querySelectorAll(".lp-tab"))
 apps = [].slice.call(document.querySelectorAll(".lp-app"))
@@ -41,11 +40,11 @@ def loadKd():
     sc = document.createElement("script")
     sc.src = "/Keydown.js"
     sc.async = True
-    def fn():
+    def onload_2():
         kd = not not (window.Keydown and window.Keydown.render)
         if kd:
             show(cur)
-    sc.onload = fn
+    sc.onload = onload_2
     document.head.appendChild(sc)
 if "requestIdleCallback" in window:
     requestIdleCallback(loadKd, {"timeout": 2500})

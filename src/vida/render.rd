@@ -1,25 +1,24 @@
-# radix: js wrap
+# radix: js strict wrap
 # Vida, part 2: the compositor. drawFrame(ctx, T) paints every clip that is on at time T, bottom layer first: media, text, shapes, with keyframes,
 # animation presets, fades, effects and blend modes. Also owns the hidden video/audio elements and the audio graph (the same graph feeds export).
-use strict
 V = window.Vida
 E = V.EASE
 clamp = V.clamp
 # ---------- media elements: one hidden <video>/<audio> per clip, so two clips of the same file can sit at different times ----------
 els = {}
 imgs = {}
-def fn_clip(clip):
+def media_el(clip):
     a = V.assets[clip.asset]
     if not a:
         return None
     if clip.type == "image":
         if not imgs[a.id]:
-            const im = new Image()
+            im = Image()
             im.src = a.url
             imgs[a.id] = im
         return imgs[a.id]
     if not els[clip.id]:
-        const e = document.createElement("audio" if clip.type == "audio" else "video")
+        e = document.createElement("audio" if clip.type == "audio" else "video")
         e.src = a.url
         e.preload = "auto"
         e.playsInline = True
@@ -32,19 +31,21 @@ def fn_clip(clip):
         if V.actx:
             wire(clip, e)
     return els[clip.id]
-V.mediaEl = fn_clip
-def fn_id(id):
+V.mediaEl = media_el
+def drop_media(id):
     e = els[id]
     if e:
         e.pause()
         e.removeAttribute("src")
         del els[id]
     stopVoice(id)
-V.dropMedia = fn_id
-def fn():
-    Object.keys(els).forEach(lambda k: els[k].pause())
+V.dropMedia = drop_media
+def pause_all():
+    def each_k(k):
+        return els[k].pause()
+    Object.keys(els).forEach(each_k)
     Object.keys(voices).forEach(stopVoice)
-V.pauseAll = fn
+V.pauseAll = pause_all
 # ---------- sound clips play from decoded audio, not from a hidden <audio> player ----------
 # A browser <audio> player can only guess where a time is inside an MP3 (most songs have no exact seek table), so after you jumped around the song
 # started from the wrong place and drifted out of step. A decoded AudioBuffer can start at an exact sample, so the sound stays exactly with the picture.
@@ -73,13 +74,15 @@ def bufferOf(a):
         return b
     if not b and V.actx and a.blob:
         bufs[a.id] = "loading"
+        def then_ab(ab):
+            return V.actx.decodeAudioData(ab)
         def then_buf(buf):
             bufs[a.id] = buf
             if V.onSeeked:
                 V.onSeeked()
         def on_error():
             bufs[a.id] = "failed"
-        a.blob.arrayBuffer().then(lambda ab: V.actx.decodeAudioData(ab)).then(then_buf).catch(on_error)
+        a.blob.arrayBuffer().then(then_ab).then(then_buf).catch(on_error)
     return None
 # every sound has a high-pass and a low-pass filter after its volume (clip.hp = lowest pitch let through, clip.lp = highest; no value = off)
 filt = {}
@@ -138,7 +141,7 @@ def syncSound(clip, a, on, playing, want, vol, speed, tl):
     g.gain.value = vol
     v = voices[clip.id]
     if v and v.speed != speed:
-        const now = V.actx.currentTime
+        now = V.actx.currentTime
         v.off += (now - v.at) * v.speed
         v.at = now
         v.speed = speed
@@ -151,17 +154,17 @@ def syncSound(clip, a, on, playing, want, vol, speed, tl):
     if not v:
         if want >= buf.duration:
             return True
-        const node = V.actx.createBufferSource()
+        node = V.actx.createBufferSource()
         node.buffer = buf
         node.playbackRate.value = speed
         node.connect(g)
-        const off = Math.max(0, want)
+        off = Math.max(0, want)
         node.start(0, off)
         v = voices[clip.id] = {"node": node, "at": V.actx.currentTime, "off": off, "speed": speed}
-        def fn_2():
+        def onended_2():
             if voices[clip.id] and voices[clip.id].node == node:
                 del voices[clip.id]
-        node.onended = fn_2
+        node.onended = onended_2
     return True
 V.sound = {"voices": voices, "bufs": bufs}
 # ---------- audio graph: element -> gain -> master -> speakers and the export recorder ----------
@@ -184,13 +187,13 @@ def ensureCtx():
             wire(c, e)
     V.proj.clips.forEach(each_c)
     return True
-def fn_3():
+def init_audio():
     if not ensureCtx():
         return
     if V.actx.state == "suspended":
         V.actx.resume()
-V.initAudio = fn_3
-def fn_4():
+V.initAudio = init_audio
+def prefetch_sound():
     def each_c_2(c):
         if c.type != "audio":
             return
@@ -198,13 +201,13 @@ def fn_4():
         if a and a.blob and not bufs[a.id] and ensureCtx():
             bufferOf(a)
     V.proj.clips.forEach(each_c_2)
-V.prefetchSound = fn_4
+V.prefetchSound = prefetch_sound
 def wire(clip, e):
     if gains[clip.id] or not V.actx:
         return
     try:
-        const s = V.actx.createMediaElementSource(e)
-        const g = V.actx.createGain()
+        s = V.actx.createMediaElementSource(e)
+        g = V.actx.createGain()
         s.connect(g)
         gains[clip.id] = g
         chain(clip, g)
@@ -268,7 +271,8 @@ def animMods(kind, p, W, H):
             m.ch = p
             break
     return m
-mix = lambda a, b: {"dx": a.dx + b.dx, "dy": a.dy + b.dy, "s": a.s * b.s, "o": a.o * b.o, "r": a.r + b.r, "b": a.b + b.b, "ch": Math.min(a.ch, b.ch)}
+def mix(a, b):
+    return {"dx": a.dx + b.dx, "dy": a.dy + b.dy, "s": a.s * b.s, "o": a.o * b.o, "r": a.r + b.r, "b": a.b + b.b, "ch": Math.min(a.ch, b.ch)}
 def loopMods(kind, tl):
     m = {"dx": 0, "dy": 0, "s": 1, "o": 1, "r": 0, "b": 0, "ch": 1}
     if kind == "float":
@@ -281,7 +285,7 @@ def loopMods(kind, tl):
         m.r = tl * 40
     return m
 # ---------- one clip's state at time T: keyframes + presets + fades ----------
-def fn_clip_2(clip, T):
+def state_of(clip, T):
     P = V.proj
     tl = T - clip.start
     d = clip.dur
@@ -297,26 +301,33 @@ def fn_clip_2(clip, T):
     if clip.fadeOut > 0:
         fade = Math.min(fade, clamp((d - tl) / clip.fadeOut, 0, 1))
     return {"x": V.valueAt(clip, "x", tl) + m.dx, "y": V.valueAt(clip, "y", tl) + m.dy, "sc": V.valueAt(clip, "sc", tl) * m.s, "sx": V.valueAt(clip, "sx", tl), "sy": V.valueAt(clip, "sy", tl), "rot": V.valueAt(clip, "rot", tl) + m.r, "op": clamp(V.valueAt(clip, "op", tl), 0, 1) * m.o * fade, "w": V.valueAt(clip, "w", tl) if clip.type == "shape" else 0, "h": V.valueAt(clip, "h", tl) if clip.type == "shape" else 0, "blur": m.b, "ch": m.ch, "fade": fade, "tl": tl}
-V.stateOf = fn_clip_2
+V.stateOf = state_of
 # ---------- text and shapes ----------
 V.FONTS = [["Sans", "system-ui, -apple-system, \"Segoe UI\", sans-serif"], ["Rounded", "\"Trebuchet MS\", \"Arial Rounded MT Bold\", sans-serif"], ["Serif", "Georgia, \"Times New Roman\", serif"], ["Mono", "ui-monospace, Menlo, Consolas, monospace"], ["Display", "Impact, \"Arial Narrow Bold\", \"Haettenschweiler\", sans-serif"], ["Script", "\"Brush Script MT\", \"Segoe Script\", cursive"]]
 if window.RadiiFonts:
     RadiiFonts.attach(V.FONTS)
-fontStack = lambda n: (V.FONTS.find(lambda f: f[0] == n) or V.FONTS[0])[1]
-V.defaultText = lambda: {"text": "Your text", "font": "Sans", "size": 96, "color": "#ffffff", "bold": True, "italic": False, "align": "center", "stroke": 0, "strokeColor": "#000000", "shadow": 0, "bg": "", "bgPad": 22, "bgRadius": 14, "spacing": 0, "lineH": 1.2}
-V.defaultShape = lambda: {"kind": "rect", "w": 360, "h": 220, "fill": "#22d3ee", "fill2": "", "stroke": 0, "strokeColor": "#ffffff", "radius": 0}
+def fontStack(n):
+    def find_f(f):
+        return f[0] == n
+    return (V.FONTS.find(find_f) or V.FONTS[0])[1]
+def default_text():
+    return {"text": "Your text", "font": "Sans", "size": 96, "color": "#ffffff", "bold": True, "italic": False, "align": "center", "stroke": 0, "strokeColor": "#000000", "shadow": 0, "bg": "", "bgPad": 22, "bgRadius": 14, "spacing": 0, "lineH": 1.2}
+V.defaultText = default_text
+def default_shape():
+    return {"kind": "rect", "w": 360, "h": 220, "fill": "#22d3ee", "fill2": "", "stroke": 0, "strokeColor": "#ffffff", "radius": 0}
+V.defaultShape = default_shape
 mctx = document.createElement("canvas").getContext("2d")
 # Keydown text: the real engine draws the text into a picture (made once, kept), and that picture is what the video shows
-def fn_clip_3(clip):
+def kd_pic(clip):
     t = clip.text
     return KDText.cached(String(t.text), {"w": 0, "size": t.size, "color": t.color, "font": fontStack(t.font), "bold": t.bold, "italic": t.italic, "align": t.align, "lh": t.lineH or 1.2, "scale": 2}) if t.kd and window.KDText else None
-V.kdPic = fn_clip_3
-def fn_clip_4(clip):
+V.kdPic = kd_pic
+def measure_text(clip):
     t = clip.text
     c = mctx
     kd = V.kdPic(clip)
     if kd:
-        const pad = t.bgPad * 2 if t.bg else 0
+        pad = t.bgPad * 2 if t.bg else 0
         return {"w": Math.max(10, kd.w + pad), "h": Math.max(10, kd.h + pad), "lines": [], "kd": kd}
     c.font = ("italic " if t.italic else "") + ("800 " if t.bold else "500 ") + t.size + "px " + fontStack(t.font)
     try:
@@ -329,7 +340,7 @@ def fn_clip_4(clip):
         w = Math.max(w, c.measureText(l).width)
     lines.forEach(each_l)
     return {"w": Math.max(10, w + (t.bgPad * 2 if t.bg else 0)), "h": Math.max(10, lines.length * t.size * (t.lineH or 1.2) + (t.bgPad * 2 if t.bg else 0)), "lines": lines}
-V.measureText = fn_clip_4
+V.measureText = measure_text
 def rr(c, x, y, w, h, r):
     r = Math.min(r, w / 2, h / 2)
     c.beginPath()
@@ -343,7 +354,9 @@ def rr(c, x, y, w, h, r):
 # grad = { on, type: 'linear' | 'radial', angle (0 = left to right, 90 = top to bottom), stops: [[0 to 1, '#hex'], ...], anim: 'none' | 'flow' | 'sweep' | 'rotate' | 'hue' | 'pulse', speed (cycles per second) }
 V.GRAD_ANIMS = [["none", "Still"], ["flow", "Flow (scrolls forever)"], ["sweep", "Sweep (back and forth)"], ["rotate", "Spin"], ["hue", "Rainbow shift"], ["pulse", "Pulse (breathes)"]]
 V.GRAD_PRESETS = [["Poolside", [[0, "#22d3ee"], [1, "#ff8a1f"]]], ["Sunset", [[0, "#ff5f6d"], [0.55, "#ff9b3d"], [1, "#ffd93d"]]], ["Ocean", [[0, "#0ea5e9"], [1, "#6366f1"]]], ["Neon", [[0, "#f0abfc"], [0.5, "#22d3ee"], [1, "#a3e635"]]], ["Aurora", [[0, "#34d399"], [0.5, "#22d3ee"], [1, "#a78bfa"]]], ["Candy", [[0, "#f472b6"], [1, "#fbbf24"]]], ["Rainbow", [[0, "#ef4444"], [0.2, "#f59e0b"], [0.4, "#84cc16"], [0.6, "#06b6d4"], [0.8, "#6366f1"], [1, "#ec4899"]]], ["Steel", [[0, "#f1f5f9"], [0.5, "#94a3b8"], [1, "#475569"]]]]
-V.defaultGrad = lambda a, b: {"on": True, "type": "linear", "angle": 90, "stops": [[0, a or "#22d3ee"], [1, b or "#ff8a1f"]], "anim": "none", "speed": 0.5}
+def default_grad(a, b):
+    return {"on": True, "type": "linear", "angle": 90, "stops": [[0, a or "#22d3ee"], [1, b or "#ff8a1f"]], "anim": "none", "speed": 0.5}
+V.defaultGrad = default_grad
 def hexParts(c):
     m = regex(r"^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$", "i").exec(String(c or ""))
     if not m:
@@ -354,7 +367,7 @@ def hexParts(c):
     n = parseInt(h.slice(0, 6), 16)
     return [n >> 16, n >> 8 & 255, n & 255, parseInt(h.slice(6), 16) / 255 if h.length == 8 else 1]
 # the same color with its hue turned by deg degrees (stays a #rrggbbaa so the canvas reads it everywhere)
-def fn_c(c, deg):
+def hue_shift(c, deg):
     p = hexParts(c)
     r = p[0] / 255
     g = p[1] / 255
@@ -370,57 +383,74 @@ def fn_c(c, deg):
         h = (g - b) / d % 6 if mx == r else ((b - r) / d + 2 if mx == g else (r - g) / d + 4)
         h *= 60
     h = ((h + deg) % 360 + 360) % 360
-    k = lambda n: (n + h / 30) % 12
+    def k(n):
+        return (n + h / 30) % 12
     a = s * Math.min(l, 1 - l)
-    f = lambda n: l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))
-    x = lambda v: ("0" + Math.round(v * 255).toString(16)).slice(-2)
+    def f(n):
+        return l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))
+    def x(v):
+        return ("0" + Math.round(v * 255).toString(16)).slice(-2)
     return "#" + x(f(0)) + x(f(8)) + x(f(4)) + (x(p[3]) if p[3] < 1 else "")
-V.hueShift = fn_c
+V.hueShift = hue_shift
 # a canvas gradient for a box of w by h centered on 0,0, at t seconds into the clip
-def fn_c_2(c, g, w, h, t):
+def gradient_2(c, g, w, h, t):
     anim = g.anim or "none"
     sp = 0.5 if g.speed == None else g.speed
     t = t or 0
-    stops = (g.stops if g.stops and g.stops.length else [[0, "#22d3ee"], [1, "#ff8a1f"]]).map(lambda q: [clamp(+q[0] or 0, 0, 1), q[1]]).sort(lambda a, b: a[0] - b[0])
+    def map_q(q):
+        return [clamp(+q[0] or 0, 0, 1), q[1]]
+    def compare_a(a, b):
+        return a[0] - b[0]
+    stops = (g.stops if g.stops and g.stops.length else [[0, "#22d3ee"], [1, "#ff8a1f"]]).map(map_q).sort(compare_a)
     if anim == "hue":
-        stops = stops.map(lambda q: [q[0], V.hueShift(q[1], t * sp * 360)])
+        def map_q_2(q):
+            return [q[0], V.hueShift(q[1], t * sp * 360)]
+        stops = stops.map(map_q_2)
     let gr
     if g.type == "radial":
-        const R = Math.hypot(w, h) / 2
-        let cx = 0
-        let cy = 0
+        R = Math.hypot(w, h) / 2
+        cx = 0
+        cy = 0
         let k = 1
         if anim == "pulse" or anim == "flow" or anim == "sweep":
             k = 0.72 + 0.28 * Math.sin(t * sp * Math.PI * 2)
         elif anim == "rotate":
-            const a = t * sp * Math.PI * 2
+            a = t * sp * Math.PI * 2
             cx = Math.cos(a) * w * 0.22
             cy = Math.sin(a) * h * 0.22
         gr = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(1, R * k))
     else:
-        const ang = ((g.angle or 0) + (t * sp * 360 if anim == "rotate" else 0)) * Math.PI / 180
-        const dx = Math.cos(ang)
-        const dy = Math.sin(ang)
-        const L = Math.max(1, Math.abs(w * dx) + Math.abs(h * dy))
+        ang = ((g.angle or 0) + (t * sp * 360 if anim == "rotate" else 0)) * Math.PI / 180
+        dx = Math.cos(ang)
+        dy = Math.sin(ang)
+        L = Math.max(1, Math.abs(w * dx) + Math.abs(h * dy))
         if anim == "flow":
             # one period is the colors out and back, so the end meets the start and the scroll never jumps
-            const ph = t * sp % 1
-            const a0 = -L / 2 + (ph - 1) * L
-            const a1 = a0 + 2 * L
+            ph = t * sp % 1
+            a0 = -L / 2 + (ph - 1) * L
+            a1 = a0 + 2 * L
             gr = c.createLinearGradient(dx * a0, dy * a0, dx * a1, dy * a1)
-            const per = stops.map(lambda q: [q[0] / 2, q[1]]).concat(stops.slice().reverse().map(lambda q: [1 - q[0] / 2, q[1]]))
-            cfor let k = 0; k < 2; k += 1:
-                per.forEach(lambda q: gr.addColorStop(clamp((k + q[0]) / 2, 0, 1), q[1]))
+            def map_q_3(q):
+                return [q[0] / 2, q[1]]
+            def map_q_4(q):
+                return [1 - q[0] / 2, q[1]]
+            per = stops.map(map_q_3).concat(stops.slice().reverse().map(map_q_4))
+            for k in range(2):
+                def each_q(q):
+                    return gr.addColorStop(clamp((k + q[0]) / 2, 0, 1), q[1])
+                per.forEach(each_q)
             return gr
-        let shift = 0
+        shift = 0
         if anim == "sweep":
-            const u = t * sp % 1
-            const tri = u * 2 if u < 0.5 else 2 - u * 2
+            u = t * sp % 1
+            tri = u * 2 if u < 0.5 else 2 - u * 2
             shift = (tri - 0.5) * L * 0.9
         gr = c.createLinearGradient(dx * (-L / 2 + shift), dy * (-L / 2 + shift), dx * (L / 2 + shift), dy * (L / 2 + shift))
-    stops.forEach(lambda q: gr.addColorStop(q[0], q[1]))
+    def each_q_2(q):
+        return gr.addColorStop(q[0], q[1])
+    stops.forEach(each_q_2)
     return gr
-V.gradient = fn_c_2
+V.gradient = gradient_2
 def drawText(c, clip, ch):
     t = clip.text
     mm = V.measureText(clip)
@@ -484,9 +514,9 @@ def shapePath(c, k, w, h, radius):
         c.lineTo(-w / 2, h / 2)
         c.closePath()
     elif k == "star":
-        cfor let i = 0; i < 10; i += 1:
-            const a = -Math.PI / 2 + i * Math.PI / 5
-            const r = 0.42 if i % 2 else 1
+        for i in range(10):
+            a = -Math.PI / 2 + i * Math.PI / 5
+            r = 0.42 if i % 2 else 1
             c["lineTo" if i else "moveTo"](Math.cos(a) * r * w / 2, Math.sin(a) * r * h / 2)
         c.closePath()
     elif k == "heart":
@@ -495,8 +525,8 @@ def shapePath(c, k, w, h, radius):
         c.bezierCurveTo(w * 0.4, -h * 0.55, w * 0.62, h * 0.05, 0, h * 0.5)
         c.closePath()
     elif k == "arrow":
-        const hw = h * 0.5
-        const sh = h * 0.18
+        hw = h * 0.5
+        sh = h * 0.18
         c.moveTo(x, -sh)
         c.lineTo(w / 2 - hw, -sh)
         c.lineTo(w / 2 - hw, -hw)
@@ -517,7 +547,7 @@ def drawShape(c, clip, sz):
         if s.grad and s.grad.on:
             c.fillStyle = V.gradient(c, s.grad, w, h, V._t)
         elif s.fill2:
-            const g = c.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2)
+            g = c.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2)
             g.addColorStop(0, s.fill)
             g.addColorStop(1, s.fill2)
             c.fillStyle = g
@@ -552,7 +582,7 @@ def filterOf(fx, extraBlur):
     return f.join(" ") if f.length else "none"
 # natural size of a clip's picture on the canvas (before scale)
 # the crop of a clip (fractions cut from each side), or null when it is not cropped
-def fn_clip_5(clip):
+def crop_of(clip):
     k = clip.crop
     if not k or clip.type != "image" and clip.type != "video":
         return None
@@ -561,10 +591,10 @@ def fn_clip_5(clip):
     rr_ = clamp(k.r or 0, 0, 0.95 - l)
     b = clamp(k.b or 0, 0, 0.95 - t)
     return {"l": l, "t": t, "r": rr_, "b": b} if l or t or rr_ or b else None
-V.cropOf = fn_clip_5
-def fn_clip_6(clip):
+V.cropOf = crop_of
+def size_of(clip):
     if clip.type == "text":
-        const m = V.measureText(clip)
+        m = V.measureText(clip)
         return {"w": m.w, "h": m.h}
     if clip.type == "shape":
         return {"w": clip.shape.w, "h": clip.shape.h}
@@ -575,9 +605,9 @@ def fn_clip_6(clip):
         return {"w": V.proj.w, "h": V.proj.h}
     k = Math.min(V.proj.w / a.w, V.proj.h / a.h)
     return {"w": a.w * k, "h": a.h * k}
-V.sizeOf = fn_clip_6
+V.sizeOf = size_of
 # ---------- the frame ----------
-def fn_c_3(c, T, o):
+def draw_frame(c, T, o):
     o = o or {}
     P = V.proj
     const ox = V._ox or 0
@@ -590,7 +620,7 @@ def fn_c_3(c, T, o):
     c.fillStyle = P.bg
     c.fillRect(-ox, -oy, P.w + 2 * ox, P.h + 2 * oy)
     cfor let ti = P.tracks.length - 1; ti >= 0; ti -= 1:
-        const tr = P.tracks[ti]
+        tr = P.tracks[ti]
         if tr.hidden:
             continue
         for clip in P.clips:
@@ -604,7 +634,7 @@ def fn_c_3(c, T, o):
             const cp = V.cropOf(clip)
             # a cropped picture: the box you grab is only the part that stays, still sitting where it was
             if cp:
-                const ca = st.rot * Math.PI / 180
+                ca = st.rot * Math.PI / 180
                 const ox = (cp.l - cp.r) / 2 * sz.w * st.sc * st.sx
                 const oy = (cp.t - cp.b) / 2 * sz.h * st.sc * st.sy
                 clip._b.x += ox * Math.cos(ca) - oy * Math.sin(ca)
@@ -628,19 +658,19 @@ def fn_c_3(c, T, o):
                     cc.fillStyle = clip.color or "#22d3ee"
                     cc.fillRect(-P.w / 2, -P.h / 2, P.w, P.h)
                 else:
-                    const e = pictureOf(clip)
-                    const held = e and e.tagName == "CANVAS"
+                    e = pictureOf(clip)
+                    held = e and e.tagName == "CANVAS"
                     if e and (held or (e.videoWidth or e.naturalWidth) > 0 and (clip.type == "image" or e.readyState >= 2)):
                         cc.save()
                         const cp = V.cropOf(clip)
-                        const iw = e.width if held else e.videoWidth or e.naturalWidth
-                        const ih = e.height if held else e.videoHeight or e.naturalHeight
-                        const rad = Math.max(0, V.valueAt(clip, "round", T - clip.start))
+                        iw = e.width if held else e.videoWidth or e.naturalWidth
+                        ih = e.height if held else e.videoHeight or e.naturalHeight
+                        rad = Math.max(0, V.valueAt(clip, "round", T - clip.start))
                         if cp:
-                            const dx = -sz.w / 2 + cp.l * sz.w
-                            const dy = -sz.h / 2 + cp.t * sz.h
-                            const dw = sz.w * (1 - cp.l - cp.r)
-                            const dh = sz.h * (1 - cp.t - cp.b)
+                            dx = -sz.w / 2 + cp.l * sz.w
+                            dy = -sz.h / 2 + cp.t * sz.h
+                            dw = sz.w * (1 - cp.l - cp.r)
+                            dh = sz.h * (1 - cp.t - cp.b)
                             if V.cropEdit == clip.id and not V.exporting:
                                 cc.save()
                                 cc.globalAlpha *= 0.3
@@ -660,8 +690,8 @@ def fn_c_3(c, T, o):
                     else:
                         cc.fillStyle = "#0b2330"
                         cc.fillRect(-sz.w / 2, -sz.h / 2, sz.w, sz.h)
-            const paint = fn_cc
-            const fxl = V.fxActive(clip) if V.fxActive else []
+            paint = fn_cc
+            fxl = V.fxActive(clip) if V.fxActive else []
             if fxl.length:
                 V.fxDraw(c, clip, st, sz, paint, fxl)
             else:
@@ -669,12 +699,12 @@ def fn_c_3(c, T, o):
             c.restore()
     if P.watermark and P.watermark.on and not o.noWM:
         V.drawWatermark(c, P)
-V.drawFrame = fn_c_3
+V.drawFrame = draw_frame
 # the camera: the whole frame is drawn once, then placed (moved, zoomed, turned, filtered) onto the real canvas
 rawFrame = V.drawFrame
 camTmp = None
 V.camPreview = True
-def fn_c_4(c, T, o):
+def draw_frame_2(c, T, o):
     o = o or {}
     live = V.camPreview != False or V.exporting
     lay = V.camLayersAt(T) if live and V.camLayersAt else []
@@ -737,17 +767,17 @@ def fn_c_4(c, T, o):
     P.clips.forEach(each_clip)
     if P.watermark and P.watermark.on and not o.noWM:
         V.drawWatermark(c, P)
-V.drawFrame = fn_c_4
+V.drawFrame = draw_frame_2
 # ---------- the optional Vida watermark: the Vida logo and its wordmark (Vi in cyan, da in orange) in a corner of the picture. Off unless the project turns it on (Canvas settings) ----------
 wmImg = None
 def wmLogo():
     if not wmImg:
-        wmImg = new Image()
-        wmImg.src = new URL("favicon.svg", document.baseURI).href
+        wmImg = Image()
+        wmImg.src = URL("favicon.svg", document.baseURI).href
     return wmImg if wmImg.complete and wmImg.naturalWidth > 0 else None
 wmLogo()
 # start loading the logo now so it is ready the first time it is drawn
-def fn_c_5(c, P):
+def draw_watermark(c, P):
     w = P.watermark
     show = w.show or "both"
     s = Math.max(8, P.h * (w.size or 7) / 100)
@@ -777,10 +807,10 @@ def fn_c_5(c, P):
     sh = w.shadow or {"on": True, "color": "#000000", "blur": 18, "dist": 5, "angle": 90, "opacity": 0.35}
     # shadow: how soft (% of the mark's height), how far, which way (90 = down), how strong
     if sh.on != False:
-        const ang = (90 if sh.angle == None else sh.angle) * Math.PI / 180
-        const d = s * (5 if sh.dist == None else sh.dist) / 100
-        const hx = (sh.color or "#000000").replace("#", "")
-        const n = parseInt(hx.replace(regex(r"(.)", "g"), "$1$1") if hx.length == 3 else hx.padEnd(6, "0").slice(0, 6), 16)
+        ang = (90 if sh.angle == None else sh.angle) * Math.PI / 180
+        d = s * (5 if sh.dist == None else sh.dist) / 100
+        hx = (sh.color or "#000000").replace("#", "")
+        n = parseInt(hx.replace(regex(r"(.)", "g"), "$1$1") if hx.length == 3 else hx.padEnd(6, "0").slice(0, 6), 16)
         c.shadowColor = "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + clamp(0.35 if sh.opacity == None else sh.opacity, 0, 1) + ")"
         c.shadowBlur = s * (18 if sh.blur == None else sh.blur) / 100
         c.shadowOffsetX = Math.cos(ang) * d
@@ -801,7 +831,7 @@ def fn_c_5(c, P):
         c.fillStyle = "#f97316"
         c.fillText("da", x + wVi, y0 + s * 0.78)
     c.restore()
-V.drawWatermark = fn_c_5
+V.drawWatermark = draw_watermark
 # ---------- keeping the hidden players in step with the playhead ----------
 # While a video jumps to another spot it has no picture for a moment, which showed as a dark flash (most with freeze frames). So the frame
 # on screen is copied just before every jump, and drawn until the new one has arrived
@@ -809,7 +839,7 @@ holds = {}
 # clip id -> canvas; asset id -> the latest one, for a clip that has no frame of its own yet (just split off)
 def jump(clip, e, t):
     if clip.type == "video" and not e.seeking and e.readyState >= 2 and e.videoWidth:
-        const h = holds[clip.id] or (holds[clip.id] := document.createElement("canvas"))
+        h = holds[clip.id] or (holds[clip.id] := document.createElement("canvas"))
         if h.width != e.videoWidth or h.height != e.videoHeight:
             h.width = e.videoWidth
             h.height = e.videoHeight
@@ -824,7 +854,7 @@ def pictureOf(clip):
     if e.readyState >= 2 and not e.seeking:
         return e
     return holds[clip.id] or holds[clip.asset] or e
-def fn_t(T, playing):
+def sync_media(T, playing):
     # a video that starts soon is loaded and waiting at its first frame, so a cut does not flash either
     def each_clip_2(clip):
         if clip.type != "video" or not (clip.start > T and clip.start - T < 2):
@@ -839,12 +869,12 @@ def fn_t(T, playing):
         on = T >= clip.start and T < clip.start + clip.dur and not (clip.type == "video" and V.proj.tracks[clip.track] and V.proj.tracks[clip.track].hidden)
         muted = V.proj.tracks[clip.track] and V.proj.tracks[clip.track].muted
         if clip.type == "audio":
-            const t0 = T - clip.start
-            const s0 = V.speedAt(clip, t0)
-            const w0 = V.srcTime(clip, t0) if on else 0
-            const vol0 = 0 if muted else clamp(V.valueAt(clip, "vol", t0), 0, 2) * Math.min(clamp((T - clip.start) / clip.fadeIn, 0, 1) if clip.fadeIn > 0 else 1, clamp((clip.start + clip.dur - T) / clip.fadeOut, 0, 1) if clip.fadeOut > 0 else 1)
+            t0 = T - clip.start
+            s0 = V.speedAt(clip, t0)
+            w0 = V.srcTime(clip, t0) if on else 0
+            vol0 = 0 if muted else clamp(V.valueAt(clip, "vol", t0), 0, 2) * Math.min(clamp((T - clip.start) / clip.fadeIn, 0, 1) if clip.fadeIn > 0 else 1, clamp((clip.start + clip.dur - T) / clip.fadeOut, 0, 1) if clip.fadeOut > 0 else 1)
             if syncSound(clip, V.assets[clip.asset], on, playing, w0, vol0, s0, t0):
-                const pe = els[clip.id]
+                pe = els[clip.id]
                 if pe and not pe.paused:
                     pe.pause()
                 return
@@ -894,4 +924,4 @@ def fn_t(T, playing):
             if Math.abs((e.currentTime or 0) - want) > 0.02 and not e.seeking:
                 jump(clip, e, want)
     V.proj.clips.forEach(each_clip_3)
-V.syncMedia = fn_t
+V.syncMedia = sync_media

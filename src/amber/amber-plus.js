@@ -108,7 +108,7 @@
     return (s.length > n) ? (s.slice(0, (n - 1)) + "…") : s;
   }
   function chartSvg(spec) {
-    let W, H, cols, data, labels, type, pie, legendItems, showLegend, top, bottom, o;
+    let W, H, cols, data, labels, type, pie, legendItems, showLegend, top, bottom, o, vals, tot, cx, cy, R, r0, a0, horiz, mx, mn, step, L, Rr, T, B, px0, px1, py0, py1, val, pos, n, band, zero, k, bw, widths, tw, x;
     W = 480;
     H = 270;
     cols = PALETTES[spec.palette] || PALETTES.amber;
@@ -138,15 +138,15 @@
       function reduce_a(a, b) {
         return a + b;
       }
-      const vals = data[0].values.map(map_v);
-      const tot = vals.reduce(reduce_a, 0) || 1;
-      const cx = W / 2;
-      const cy = (((top + bottom)) / 2) + 2;
-      const R = (Math.min((bottom - top), (W - 40)) / 2) - 2;
-      const r0 = (type === "donut") ? (R * 0.56) : 0;
-      let a0 = (-Math.PI) / 2;
+      vals = data[0].values.map(map_v);
+      tot = vals.reduce(reduce_a, 0) || 1;
+      cx = W / 2;
+      cy = (((top + bottom)) / 2) + 2;
+      R = (Math.min((bottom - top), (W - 40)) / 2) - 2;
+      r0 = (type === "donut") ? (R * 0.56) : 0;
+      a0 = (-Math.PI) / 2;
       function each_v(v, i) {
-        let fr, a1, big;
+        let fr, a1, big, m, rr;
         fr = v / tot;
         if (fr <= 0) {
           return;
@@ -164,17 +164,17 @@
         }
         o += ((("<path d=\"" + d) + "\" fill=\"") + cols[(i % cols.length)]) + "\" fill-rule=\"evenodd\" stroke=\"#fff\" stroke-width=\"2\"/>";
         if (fr > 0.06) {
-          const m = ((a0 + a1)) / 2;
-          const rr = r0 ? (((R + r0)) / 2) : (R * 0.64);
+          m = ((a0 + a1)) / 2;
+          rr = r0 ? (((R + r0)) / 2) : (R * 0.64);
           o += ((((("<text x=\"" + ((cx + (rr * Math.cos(m)))).toFixed(1)) + "\" y=\"") + (((cy + (rr * Math.sin(m))) + 4)).toFixed(1)) + "\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#fff\" style=\"paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px\">") + Math.round((fr * 100))) + "%</text>";
         }
         a0 = a1;
       }
       vals.forEach(each_v);
     } else {
-      const horiz = type === "bar";
-      let mx = 0;
-      let mn = 0;
+      horiz = type === "bar";
+      mx = 0;
+      mn = 0;
       function each_s(s) {
         function each_v_2(v) {
           mx = Math.max(mx, v);
@@ -186,32 +186,32 @@
       if (mx === mn) {
         mx = mn + 1;
       }
-      const step = niceStep((mx - mn));
+      step = niceStep((mx - mn));
       mx = Math.ceil((mx / step)) * step;
       mn = Math.floor((mn / step)) * step;
-      const L = horiz ? 64 : 46;
-      const Rr = W - 18;
-      const T = top;
-      const B = bottom - ((horiz ? 4 : 20));
-      const px0 = L;
-      const px1 = Rr;
-      const py0 = T;
-      const py1 = B;
+      L = horiz ? 64 : 46;
+      Rr = W - 18;
+      T = top;
+      B = bottom - ((horiz ? 4 : 20));
+      px0 = L;
+      px1 = Rr;
+      py0 = T;
+      py1 = B;
       function fn_v(v) {
         return horiz ? (px0 + ((((v - mn)) / ((mx - mn))) * ((px1 - px0)))) : (py1 - ((((v - mn)) / ((mx - mn))) * ((py1 - py0))));
       }
-      const val = fn_v;
+      val = fn_v;
       for (let t = mn; t <= (mx + (step / 1000)); t += step) {
-        const pos = val(t);
+        pos = val(t);
         if (horiz) {
           o += ((((((((((((("<line x1=\"" + pos) + "\" y1=\"") + py0) + "\" x2=\"") + pos) + "\" y2=\"") + py1) + "\" stroke=\"#e2e8f0\"/><text x=\"") + pos) + "\" y=\"") + ((py1 + 14))) + "\" text-anchor=\"middle\" font-size=\"10\" fill=\"#64748b\">") + fmt(t)) + "</text>";
         } else {
           o += ((((((((((((("<line x1=\"" + px0) + "\" y1=\"") + pos) + "\" x2=\"") + px1) + "\" y2=\"") + pos) + "\" stroke=\"#e2e8f0\"/><text x=\"") + ((px0 - 6))) + "\" y=\"") + ((pos + 3.5))) + "\" text-anchor=\"end\" font-size=\"10\" fill=\"#64748b\">") + fmt(t)) + "</text>";
         }
       }
-      const n = labels.length;
-      const band = ((horiz ? (py1 - py0) : (px1 - px0))) / n;
-      const zero = val(0);
+      n = labels.length;
+      band = ((horiz ? (py1 - py0) : (px1 - px0))) / n;
+      zero = val(0);
       function each_l(l, i) {
         let c;
         c = ((horiz ? py0 : px0)) + (band * ((i + 0.5)));
@@ -223,8 +223,8 @@
       }
       labels.forEach(each_l);
       if ((type === "column") || (type === "bar")) {
-        const k = data.length;
-        const bw = Math.min(40, ((band * 0.78) / k));
+        k = data.length;
+        bw = Math.min(40, ((band * 0.78) / k));
         function each_s_2(s, si) {
           function each_v_3(v, i) {
             let c, p, col;
@@ -272,9 +272,9 @@
       function reduce_a_2(a, b) {
         return a + b;
       }
-      const widths = legendItems.map(map_it);
-      const tw = widths.reduce(reduce_a_2, 0);
-      let x = Math.max(8, (((W - tw)) / 2));
+      widths = legendItems.map(map_it);
+      tw = widths.reduce(reduce_a_2, 0);
+      x = Math.max(8, (((W - tw)) / 2));
       function each_it(it, i) {
         o += ((((((((((("<rect x=\"" + x) + "\" y=\"") + ((H - 25))) + "\" width=\"11\" height=\"11\" rx=\"3\" fill=\"") + it[1]) + "\"/><text x=\"") + ((x + 16))) + "\" y=\"") + ((H - 15.5))) + "\" font-size=\"11\" fill=\"#334155\">") + esc(clip(it[0], 14))) + "</text>";
         x += widths[i];
@@ -301,7 +301,7 @@
     }
   }
   async function chartDialog(existing) {
-    let old, sp, box, tableText, spec;
+    let old, sp, box, tableText, spec, id;
     old = existing ? chartSpecOf(existing) : null;
     sp = old || {type: "column", title: "Quarterly Results", palette: "amber", legend: true, table: SAMPLE};
     box = document.createElement("div");
@@ -339,10 +339,10 @@
     box.addEventListener("input", upd);
     box.addEventListener("change", upd);
     upd();
-    function fn_2() {
+    function value_2() {
       return read() || undefined;
     }
-    spec = await OS.dialog((existing ? "Edit Chart" : "Insert Chart"), box, [{label: "Cancel", value: null}, {label: (existing ? "Update" : "Insert"), value: fn_2, primary: true}]);
+    spec = await OS.dialog((existing ? "Edit Chart" : "Insert Chart"), box, [{label: "Cancel", value: null}, {label: (existing ? "Update" : "Insert"), value: value_2, primary: true}]);
     if (!spec) {
       return;
     }
@@ -351,7 +351,7 @@
       existing.content = chartSvg(spec);
       toast("Chart updated!");
     } else {
-      const id = uid("el");
+      id = uid("el");
       slide().elements.push({id: id, type: "text", content: chartSvg(spec), top: 70, left: 120, width: 480, height: 270, zIndex: (slide().elements.length + 1), fontSize: "16px", color: "#1e293b", textAlign: "left"});
       activeElementId = id;
       editingElementId = null;
@@ -473,15 +473,15 @@
       toast((v ? (("Line spacing " + v) + "!") : "Line spacing reset!"));
     }
     function map_x(x) {
-      function fn_3() {
+      function run_2() {
         set(x[1]);
       }
-      return {label: x[0], checked: (cur === x[1]), run: fn_3};
+      return {label: x[0], checked: (cur === x[1]), run: run_2};
     }
-    function fn_4() {
+    function run_3() {
       set(0);
     }
-    return [["1.0", 1], ["1.15", 1.15], ["1.5", 1.5], ["2.0", 2], ["2.5", 2.5], ["3.0", 3]].map(map_x).concat([{sep: true}, {label: "Default spacing", run: fn_4}]);
+    return [["1.0", 1], ["1.15", 1.15], ["1.5", 1.5], ["2.0", 2], ["2.5", 2.5], ["3.0", 3]].map(map_x).concat([{sep: true}, {label: "Default spacing", run: run_3}]);
   }
   FTR = "el-ftr-";
   function inkFor(bg) {
@@ -570,10 +570,10 @@
     box = document.createElement("div");
     box.className = "am-pdlg";
     box.innerHTML = ((((((((((((("<label>Footer text</label><input type=\"text\" id=\"ft-text\" value=\"" + esc(f.text)) + "\" placeholder=\"Company name, talk title…\">") + "<label class=\"chk\" style=\"margin-top:10px\"><input type=\"checkbox\" id=\"ft-num\"") + ((f.num ? " checked" : ""))) + "> Slide number</label>") + "<label class=\"chk\"><input type=\"checkbox\" id=\"ft-date\"") + ((f.date ? " checked" : ""))) + "> Date <input type=\"text\" id=\"ft-dt\" value=\"") + esc(new Date().toLocaleDateString(undefined, {year: "numeric", month: "long", day: "numeric"}))) + "\" style=\"flex:1\"></label>") + "<label class=\"chk\"><input type=\"checkbox\" id=\"ft-skip\"") + ((f.skipFirst ? " checked" : ""))) + "> Don't show on the title slide</label>") + "<div class=\"note\">Footers are small text boxes you can still move or delete! Run this again after you reorder slides to refresh the numbers!</div>";
-    function fn_b(b) {
+    function value_3(b) {
       return {text: b.querySelector("#ft-text").value.trim(), num: b.querySelector("#ft-num").checked, date: b.querySelector("#ft-date").checked, dateText: b.querySelector("#ft-dt").value.trim(), skipFirst: b.querySelector("#ft-skip").checked};
     }
-    r = await OS.dialog("Header & Footer", box, [{label: "Cancel", value: null}, {label: "Remove Footers", value: {clear: true}, danger: true}, {label: "Apply to All", primary: true, value: fn_b}]);
+    r = await OS.dialog("Header & Footer", box, [{label: "Cancel", value: null}, {label: "Remove Footers", value: {clear: true}, danger: true}, {label: "Apply to All", primary: true, value: value_3}]);
     if (!r) {
       return;
     }
@@ -606,7 +606,7 @@
     }
   }
   function installShowTools(el) {
-    let cv, laser, hud, count;
+    let cv, laser, hud, mk, count;
     cv = document.createElement("canvas");
     cv.className = "as-ink";
     laser = document.createElement("div");
@@ -704,7 +704,7 @@
         b.addEventListener("click", on_click_2);
         hud.insertBefore(b, hud.querySelector(".as-exit"));
       }
-      const mk = fn_label;
+      mk = fn_label;
       function mk_fn() {
         setTool("laser");
       }
@@ -811,22 +811,22 @@
     }
     t0 = Date.now();
     lastKey = "";
-    function fn_5() {
+    function onclick_2() {
       t0 = Date.now();
     }
-    g("rs").onclick = fn_5;
-    function fn_6() {
+    g("rs").onclick = onclick_2;
+    function onclick_3() {
       SHOW.prev();
     }
-    g("pr").onclick = fn_6;
-    function fn_7() {
+    g("pr").onclick = onclick_3;
+    function onclick_4() {
       SHOW.next();
     }
-    g("nx").onclick = fn_7;
-    function fn_8() {
+    g("nx").onclick = onclick_4;
+    function onclick_5() {
       SHOW.exit();
     }
-    g("en").onclick = fn_8;
+    g("en").onclick = onclick_5;
     function on_keydown_3(e) {
       if ((e.key === "ArrowRight") || (e.key === " ")) {
         e.preventDefault();
@@ -892,14 +892,14 @@
       SHOW.start(activeSlideIndex);
     }
   }
-  function fn_9() {
+  function chart_dialog() {
     return chartDialog(null);
   }
-  function fn_10() {
+  function painting_2() {
     return !(!painter);
   }
-  function fn_11() {
+  function tool_2() {
     return tools ? tools.tool : null;
   }
-  window.AmberPlus = {chartDialog: fn_9, editChart: editChart, chartSvg: chartSvg, parseTable: parseTable, chartSpecOf: chartSpecOf, formatPainter: formatPainter, painting: fn_10, lineSpacingMenu: lineSpacingMenu, footerDialog: footerDialog, applyFooter: applyFooter, presenterView: presenterView, setTool: setTool, tool: fn_11};
+  window.AmberPlus = {chartDialog: chart_dialog, editChart: editChart, chartSvg: chartSvg, parseTable: parseTable, chartSpecOf: chartSpecOf, formatPainter: formatPainter, painting: painting_2, lineSpacingMenu: lineSpacingMenu, footerDialog: footerDialog, applyFooter: applyFooter, presenterView: presenterView, setTool: setTool, tool: tool_2};
 })();

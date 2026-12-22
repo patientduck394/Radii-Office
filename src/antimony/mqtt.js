@@ -9,10 +9,10 @@ function encodeString(str) {
   return out;
 }
 function encodeRemaining(len) {
-  let out;
+  let out, b;
   out = [];
   do {
-    let b = len % 128;
+    b = len % 128;
     len = Math.floor((len / 128));
     if (len > 0) {
       b |= 0x80;
@@ -81,18 +81,18 @@ export function buildUnsubscribe(packetId, topics) {
   return concat([new Uint8Array([0xa2]), encodeRemaining(body.length), body]);
 }
 export function parsePackets(buf) {
-  let packets, o;
+  let packets, o, header, mult, len, i, b;
   packets = [];
   o = 0;
   while (o < buf.length) {
     if ((o + 2) > buf.length) {
       break;
     }
-    const header = buf[o];
-    let mult = 1;
-    let len = 0;
-    let i = 1;
-    let b = 0;
+    header = buf[o];
+    mult = 1;
+    len = 0;
+    i = 1;
+    b = 0;
     do {
       if ((o + i) >= buf.length) {
         return {packets: packets, rest: buf.slice(o)};
@@ -150,15 +150,15 @@ export class MiniMqtt {
     let WS;
     WS = ((typeof WebSocket) !== "undefined") ? WebSocket : null;
     if (!WS) {
-      throw new Error("No WebSocket here!");
+      throw Error("No WebSocket here!");
     }
     this.ws = new WS(this.url, "mqtt");
     this.ws.binaryType = "arraybuffer";
-    const fn = () => {
+    const onopen_2 = () => {
       this.ws.send(buildConnect({clientId: (this.opts.clientId || ("mini_" + Math.random().toString(36).slice(2, 14))), keepalive: (this.opts.keepalive || 60), will: this.opts.will}));
     };
-    this.ws.onopen = fn;
-    const fn_e = (e) => {
+    this.ws.onopen = onopen_2;
+    const onmessage_2 = (e) => {
       let chunk, joined;
       chunk = new Uint8Array(e.data);
       joined = new Uint8Array((this.buf.length + chunk.length));
@@ -170,27 +170,27 @@ export class MiniMqtt {
         this.handle(p);
       }
     };
-    this.ws.onmessage = fn_e;
-    const fn_e_2 = (e) => {
+    this.ws.onmessage = onmessage_2;
+    const onclose_2 = (e) => {
       this.connected = false;
       clearInterval(this.pingTimer);
       if (this.onclose) {
         this.onclose(e);
       }
     };
-    this.ws.onclose = fn_e_2;
-    const fn_e_3 = (e) => {
+    this.ws.onclose = onclose_2;
+    const onerror_2 = (e) => {
       if (this.onerror) {
         this.onerror(e);
       }
     };
-    this.ws.onerror = fn_e_3;
+    this.ws.onerror = onerror_2;
   }
   handle(p) {
-    let type;
+    let type, ok, msg;
     type = p.header >> 4;
     if (type === 2) {
-      const ok = (p.body.length >= 2) && (p.body[1] === 0);
+      ok = (p.body.length >= 2) && (p.body[1] === 0);
       if (ok) {
         this.connected = true;
         clearInterval(this.pingTimer);
@@ -208,10 +208,10 @@ export class MiniMqtt {
           this.onopen();
         }
       } else if (this.onerror) {
-        this.onerror(new Error("Connect refused!"));
+        this.onerror(Error("Connect refused!"));
       }
     } else if (type === 3) {
-      const msg = parsePublish(p);
+      msg = parsePublish(p);
       if (msg && this.onmessage) {
         this.onmessage(msg.topic, msg.payload);
       }

@@ -1,13 +1,13 @@
-# radix: js wrap
+# radix: js strict wrap
 # Tidepool editor: palette, script workspace with drag and drop, sprites, backdrops, variables, My Blocks, files.
-use strict
 BL = window.TidepoolBlocks
 LIB = window.TidepoolLib
 RTc = window.TidepoolRuntime
 U = RTc.util
 OPS = BL.OPS
 CATS = BL.CATS
-$ = lambda s, r: (r or document).querySelector(s)
+def $(s, r):
+    return (r or document).querySelector(s)
 def el(tag, cls, html):
     e = document.createElement(tag)
     if cls:
@@ -15,20 +15,32 @@ def el(tag, cls, html):
     if html != None:
         e.innerHTML = html
     return e
-esc = lambda s: String(s).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
-clone = lambda o: JSON.parse(JSON.stringify(o, lambda k, v: undefined if k[0] == "_" else v))
+def esc(s):
+    def replace_c(c):
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
+    return String(s).replace(regex(r'[&<>"]', "g"), replace_c)
+def clone(o):
+    def stringify_fn_k(k, v):
+        return undefined if k[0] == "_" else v
+    return JSON.parse(JSON.stringify(o, stringify_fn_k))
 ALIAS = {"loop": "repeat", "calc": "calculator", "var": "variable", "sound": "volume-2", "full": "fullscreen", "small": "minimize", "brush": "paintbrush", "bolt": "sparkles", "dup": "copy", "search": "radar", "stop": "square"}
-ic = lambda n, s: window.TPIcons.svg(ALIAS[n] or n, s if typeof(s) == "number" else 18)
+def ic(n, s):
+    return window.TPIcons.svg(ALIAS[n] or n, s if typeof(s) == "number" else 18)
 # ---------- state ----------
 E = {"proj": None, "S": None, "rt": None, "target": None, "tab": "code", "undo": [], "redo": [], "zoom": 1, "dirty": False, "cat": "motion", "stageMode": "normal"}
 window.TP = E
-uid = lambda: LIB.newId()
+def uid():
+    return LIB.newId()
 def targets():
     return E.proj.targets
 def realTargets():
-    return targets().filter(lambda t: not t._clone)
+    def keep_t(t):
+        return not t._clone
+    return targets().filter(keep_t)
 def sprites():
-    return realTargets().filter(lambda t: not t.isStage)
+    def keep_t_2(t):
+        return not t.isStage
+    return realTargets().filter(keep_t_2)
 def procOf(id):
     return E.proj.procs[id]
 def allBlocks(fn):
@@ -38,17 +50,21 @@ def allBlocks(fn):
             fn(b, t)
             if b.args:
                 forin k in b.args:
-                    const v = b.args[k]
+                    v = b.args[k]
                     if v and typeof(v) == "object" and v.op:
                         visit(v, t)
             if b.subs:
                 forin k in b.subs:
                     if b.subs[k]:
                         visit(b.subs[k], t)
-    realTargets().forEach(lambda t: t.scripts.forEach(lambda s: visit(s.b, t)))
+    def each_t(t):
+        def each_s(s):
+            return visit(s.b, t)
+        return t.scripts.forEach(each_s)
+    realTargets().forEach(each_t)
 def menuCtx():
     t = E.target
-    msgs = new Set(["message1"])
+    msgs = Set(["message1"])
     def all_blocks_fn_b(b):
         if (b.op == "broadcast" or b.op == "broadcast_wait" or b.op == "when_broadcast") and b.args and typeof(b.args.msg) == "string":
             msgs.add(b.args.msg)
@@ -56,7 +72,11 @@ def menuCtx():
     st = E.proj.targets[0]
     vars = Object.keys(E.proj.vars).concat(Object.keys(t.vars) if t and not t.isStage else []).concat([] if t and t.isStage else [])
     lists = Object.keys(E.proj.lists).concat(Object.keys(t.lists) if t and not t.isStage else [])
-    return {"sprites": sprites().map(lambda s: s.name), "target": t.name if t else None, "backdrops": st.costumes.map(lambda c: c.name), "messages": [*msgs], "vars": [*new Set(vars)], "lists": [*new Set(lists)], "_t": t}
+    def map_s(s):
+        return s.name
+    def map_c(c):
+        return c.name
+    return {"sprites": sprites().map(map_s), "target": t.name if t else None, "backdrops": st.costumes.map(map_c), "messages": [*msgs], "vars": [*Set(vars)], "lists": [*Set(lists)], "_t": t}
 def menuOpts(key):
     c = menuCtx()
     c.target = E.target
@@ -64,14 +84,21 @@ def menuOpts(key):
     f = BL.MENUS[key]
     if not f:
         return []
-    mc = Object.assign({}, c, {"target": E.target, "sprites": c.sprites.map(lambda n: n)})
+    def map_n(n):
+        return n
+    mc = Object.assign({}, c, {"target": E.target, "sprites": c.sprites.map(map_n)})
     # goto/touch/clone menus compare against the selected sprite
     if ["goto", "touch", "clonetarget"].includes(key):
-        const own = E.target.name if E.target and not E.target.isStage else None
-        return f({"sprites": c.sprites, "target": own}).map(lambda o: o)
+        own = E.target.name if E.target and not E.target.isStage else None
+        def map_o(o):
+            return o
+        return f({"sprites": c.sprites, "target": own}).map(map_o)
     return f(mc)
 # ---------- undo ----------
-snap = lambda: JSON.stringify({"sc": realTargets().map(lambda t: [t.id, t.scripts]), "procs": E.proj.procs, "vars": E.proj.vars, "lists": E.proj.lists})
+def snap():
+    def map_t(t):
+        return [t.id, t.scripts]
+    return JSON.stringify({"sc": realTargets().map(map_t), "procs": E.proj.procs, "vars": E.proj.vars, "lists": E.proj.lists})
 def pushUndo():
     E.undo.push(snap())
     if E.undo.length > 60:
@@ -81,7 +108,9 @@ def pushUndo():
 def restore(s):
     d = JSON.parse(s)
     def each([id, sc]):
-        t = realTargets().find(lambda x: x.id == id)
+        def find_x(x):
+            return x.id == id
+        t = realTargets().find(find_x)
         if t:
             t.scripts = sc
     d.sc.forEach(each)
@@ -112,7 +141,7 @@ def newBlock(op, extra):
     if o and o.parts:
         def each_p(p):
             if p.t == "in" and p.type != "b" and not o.variable:
-                let d = p.def
+                d = p.def
                 if p.type == "n" and d != "" and not isNaN(Number(d)):
                     d = Number(d)
                 b.args[p.name] = d
@@ -133,7 +162,7 @@ def newBlock(op, extra):
     if op == "play_sound_until" or op == "start_sound":
         b.args.s = E.target.sounds[0].name if E.target and E.target.sounds[0] else ""
     if op == "set_var" or op == "change_var" or op == "show_var" or op == "hide_var" or op == "for_each":
-        const v = menuCtx().vars[0]
+        v = menuCtx().vars[0]
         if op != "for_each":
             b.args.var = v or ""
     if ["list_add", "list_delete", "list_delete_all", "list_insert", "list_replace", "list_item", "list_index", "list_length", "list_contains", "show_list", "hide_list", "list_join", "list_split"].includes(op):
@@ -142,10 +171,10 @@ def newBlock(op, extra):
 def partsOf(b):
     o = OPS[b.op]
     if b.op == "proc_call" or b.op == "proc_def":
-        const p = procOf(b.procId)
+        p = procOf(b.procId)
         if not p:
             return [{"t": "text", "v": "missing block"}]
-        const out = []
+        out = []
         if b.op == "proc_def":
             out.push({"t": "text", "v": "define " + ("boolean " if p.kind == "bool" else ("reporter " if p.kind == "reporter" else "")) + p.name})
         else:
@@ -161,7 +190,7 @@ def partsOf(b):
     return o.parts
 def kindOf(b):
     if b.op == "proc_call":
-        const p = procOf(b.procId)
+        p = procOf(b.procId)
         return "rep" if p and p.kind == "reporter" else ("bool" if p and p.kind == "bool" else "stack")
     if b.op == "proc_def":
         return "hat"
@@ -175,7 +204,9 @@ def menuSelect(b, p, readonly):
     cur = p.def if b.args[p.name] == None else b.args[p.name]
     key = "v" if p.type == "v" else ("l" if p.type == "l" else p.menu)
     opts = menuOpts(key).slice()
-    if not opts.some(lambda o: String(o[0]) == String(cur)):
+    def any_o(o):
+        return String(o[0]) == String(cur)
+    if not opts.some(any_o):
         opts.unshift([cur, "(choose)" if cur == "" else cur])
     def each_o(o):
         op = el("option")
@@ -186,7 +217,9 @@ def menuSelect(b, p, readonly):
     sel.value = String(cur)
     if readonly:
         sel.disabled = True
-    sel.addEventListener("pointerdown", lambda e: e.stopPropagation())
+    def on_pointerdown(e):
+        return e.stopPropagation()
+    sel.addEventListener("pointerdown", on_pointerdown)
     def on_change():
         v = sel.value
         if v == "__new__":
@@ -222,10 +255,12 @@ def slotEl(b, p):
         w.appendChild(menuSelect(b, p))
         return w
     if p.type == "c":
-        const c = el("input", "in c")
+        c = el("input", "in c")
         c.type = "color"
         c.value = v if regex(r"^#[0-9a-f]{6}$", "i").test(v) else "#ff0000"
-        c.addEventListener("pointerdown", lambda e: e.stopPropagation())
+        def on_pointerdown_2(e):
+            return e.stopPropagation()
+        c.addEventListener("pointerdown", on_pointerdown_2)
         def on_input():
             b.args[p.name] = c.value
             changed()
@@ -239,7 +274,9 @@ def slotEl(b, p):
     inp.type = "text"
     inp.value = "" if v == None else v
     autosize(inp)
-    inp.addEventListener("pointerdown", lambda e: e.stopPropagation())
+    def on_pointerdown_3(e):
+        return e.stopPropagation()
+    inp.addEventListener("pointerdown", on_pointerdown_3)
     def on_focus():
         E._undoMark = snap()
     inp.addEventListener("focus", on_focus)
@@ -268,7 +305,7 @@ def rowEl(b, parts):
             if p.v.trim() or p.v == " ":
                 row.appendChild(el("span", "lbl", esc(p.v.trim())))
         elif p.t == "chip":
-            const c = el("span", "argchip", esc(p.name))
+            c = el("span", "argchip", esc(p.name))
             c.dataset.arg = p.name
             row.appendChild(c)
         else:
@@ -292,7 +329,7 @@ def blockEl(b):
         pass
     box.appendChild(rowEl(b, partsOf(b)))
     if kind == "c":
-        const s1 = el("div", "sub")
+        s1 = el("div", "sub")
         s1.dataset.sub = "sub"
         s1._b = b
         if b.subs and b.subs.sub:
@@ -300,7 +337,7 @@ def blockEl(b):
         box.appendChild(s1)
         if o.else:
             box.appendChild(el("div", "row elsebar", "<span class=\"lbl\">else</span>"))
-            const s2 = el("div", "sub")
+            s2 = el("div", "sub")
             s2.dataset.sub = "sub2"
             s2._b = b
             if b.subs and b.subs.sub2:
@@ -323,7 +360,7 @@ def locate(block):
                 return
             if b.args:
                 forin k in b.args:
-                    const v = b.args[k]
+                    v = b.args[k]
                     if v and typeof(v) == "object" and v.op:
                         if v == block:
                             found = {"kind": "arg", "parent": b, "key": k, "t": t}
@@ -362,8 +399,12 @@ def detach(block):
     elif loc.kind == "sub":
         loc.parent.subs[loc.key] = None
     elif loc.kind == "arg":
-        const p = OPS[loc.parent.op].parts.find(lambda q: q.t == "in" and q.name == loc.key) if OPS[loc.parent.op] else None
-        loc.parent.args[loc.key] = (0 if procOf(loc.parent.procId).params.find(lambda q: q.name == loc.key).type == "n" else "") if loc.parent.op == "proc_call" else ((Number(p.def) if p.type == "n" and p.def != "" else p.def) if p else "")
+        def find_q(q):
+            return q.t == "in" and q.name == loc.key
+        p = OPS[loc.parent.op].parts.find(find_q) if OPS[loc.parent.op] else None
+        def find_q_2(q):
+            return q.name == loc.key
+        loc.parent.args[loc.key] = (0 if procOf(loc.parent.procId).params.find(find_q_2).type == "n" else "") if loc.parent.op == "proc_call" else ((Number(p.def) if p.type == "n" and p.def != "" else p.def) if p else "")
     return loc
 def lastOf(b):
     while b.next:
@@ -389,14 +430,14 @@ def drawScripts():
 def sizeCanvas():
     w = 0
     h = 0
-    def each_s(s):
+    def each_s_2(s):
         w = Math.max(w, s.offsetLeft + s.offsetWidth)
         h = Math.max(h, s.offsetTop + s.offsetHeight)
-    WS.canvas.querySelectorAll(".script").forEach(each_s)
+    WS.canvas.querySelectorAll(".script").forEach(each_s_2)
     WS.canvas.style.width = Math.max(w + 400, 1200) + "px"
     WS.canvas.style.height = Math.max(h + 400, 900) + "px"
 # ---------- palette ----------
-STAGE_NO = new Set(["move", "turn_r", "turn_l", "goto_xy", "goto", "glide", "glide_to", "point_dir", "point_towards", "change_x", "set_x", "change_y", "set_y", "bounce", "rotstyle", "x_pos", "y_pos", "direction", "say", "say_for", "think", "think_for", "switch_costume", "next_costume", "change_size", "set_size", "show", "hide", "goto_layer", "move_layers", "costume_val", "size_val", "when_clicked", "when_clone", "create_clone", "delete_clone", "touching", "touching_color", "distance", "set_drag", "pen_stamp", "pen_down", "pen_up", "pen_color", "pen_change", "pen_set", "pen_size_change", "pen_size_set"])
+STAGE_NO = Set(["move", "turn_r", "turn_l", "goto_xy", "goto", "glide", "glide_to", "point_dir", "point_towards", "change_x", "set_x", "change_y", "set_y", "bounce", "rotstyle", "x_pos", "y_pos", "direction", "say", "say_for", "think", "think_for", "switch_costume", "next_costume", "change_size", "set_size", "show", "hide", "goto_layer", "move_layers", "costume_val", "size_val", "when_clicked", "when_clone", "create_clone", "delete_clone", "touching", "touching_color", "distance", "set_drag", "pen_stamp", "pen_down", "pen_up", "pen_color", "pen_change", "pen_set", "pen_size_change", "pen_size_set"])
 def drawPalette():
     pal = WS.palette
     pal.innerHTML = ""
@@ -411,17 +452,23 @@ def drawPalette():
                 return
             if ent == "@makevar":
                 const b = el("button", "pbtn", "Make a Variable")
-                b.onclick = lambda: makeVarDialog(False)
+                def onclick_2():
+                    return makeVarDialog(False)
+                b.onclick = onclick_2
                 sec.appendChild(b)
                 return
             if ent == "@makelist":
                 const b = el("button", "pbtn", "Make a List")
-                b.onclick = lambda: makeVarDialog(True)
+                def onclick_3():
+                    return makeVarDialog(True)
+                b.onclick = onclick_3
                 sec.appendChild(b)
                 return
             if ent == "@makeblock":
                 const b = el("button", "pbtn", "Make a Block")
-                b.onclick = lambda: makeBlockDialog()
+                def onclick_4():
+                    return makeBlockDialog()
+                b.onclick = onclick_4
                 sec.appendChild(b)
                 return
             ctx = menuCtx()
@@ -431,24 +478,24 @@ def drawPalette():
                     cb = el("input")
                     cb.type = "checkbox"
                     cb.checked = not not (E.proj.monitors["v:" + n] or {}).visible
-                    def fn_2():
+                    def onchange_2():
                         k = "v:" + n
                         m = E.proj.monitors[k] or (E.proj.monitors[k] := {"kind": "v", "name": n, "x": 6, "y": 6 + Object.keys(E.proj.monitors).length * 26})
                         m.visible = cb.checked
                         E.S.reset()
                         changed()
-                    cb.onchange = fn_2
+                    cb.onchange = onchange_2
                     row.appendChild(cb)
                     row.appendChild(paletteBlock(newBlock("var", {"args": {"name": n}}), True))
-                    def fn_e(e):
+                    def oncontextmenu_2(e):
                         e.preventDefault()
-                        def fn_3():
+                        def fn_2():
                             pushUndo()
                             del E.proj.vars[n]
                             js(r"""(E.target.vars) && delete E.target.vars[n];""")
                             drawAll()
-                        ctxMenu(e, [["Delete the \"" + n + "\" variable", fn_3]])
-                    row.oncontextmenu = fn_e
+                        ctxMenu(e, [["Delete the \"" + n + "\" variable", fn_2]])
+                    row.oncontextmenu = oncontextmenu_2
                     sec.appendChild(row)
                 ctx.vars.forEach(each_n)
                 return
@@ -458,24 +505,24 @@ def drawPalette():
                     cb = el("input")
                     cb.type = "checkbox"
                     cb.checked = not not (E.proj.monitors["l:" + n] or {}).visible
-                    def fn_4():
+                    def onchange_3():
                         k = "l:" + n
                         m = E.proj.monitors[k] or (E.proj.monitors[k] := {"kind": "l", "name": n, "x": 6, "y": 6 + Object.keys(E.proj.monitors).length * 26})
                         m.visible = cb.checked
                         E.S.reset()
                         changed()
-                    cb.onchange = fn_4
+                    cb.onchange = onchange_3
                     row.appendChild(cb)
                     row.appendChild(paletteBlock(newBlock("list_val", {"args": {"name": n}}), True))
-                    def fn_e_2(e):
+                    def oncontextmenu_3(e):
                         e.preventDefault()
-                        def fn_5():
+                        def fn_3():
                             pushUndo()
                             del E.proj.lists[n]
                             js(r"""(E.target.lists) && delete E.target.lists[n];""")
                             drawAll()
-                        ctxMenu(e, [["Delete the \"" + n + "\" list", fn_5]])
-                    row.oncontextmenu = fn_e_2
+                        ctxMenu(e, [["Delete the \"" + n + "\" list", fn_3]])
+                    row.oncontextmenu = oncontextmenu_3
                     sec.appendChild(row)
                 ctx.lists.forEach(each_n_2)
                 return
@@ -500,10 +547,10 @@ def drawPalette():
         pal.appendChild(sec)
     catOrder().forEach(each_cat)
     # hide categories that ended up empty
-    def each_s_2(s):
+    def each_s_3(s):
         if s.querySelectorAll(".blk,.pbtn").length == 0:
             s.classList.add("empty")
-    pal.querySelectorAll(".psec").forEach(each_s_2)
+    pal.querySelectorAll(".psec").forEach(each_s_3)
 def paletteBlock(b, isVar):
     w = el("div", "pblk" + (" isvar" if isVar else ""))
     w.appendChild(blockEl(b))
@@ -527,7 +574,7 @@ def startReal():
         regen(d.block)
     else:
         d.loc = detach(d.block)
-        const t = E.target
+        t = E.target
         drawScripts()
     kind = kindOf(d.block)
     d.kind = kind
@@ -542,7 +589,7 @@ def regen(b):
     b.id = uid()
     if b.args:
         forin k in b.args:
-            const v = b.args[k]
+            v = b.args[k]
             if v and typeof(v) == "object" and v.op:
                 regen(v)
     if b.subs:
@@ -578,8 +625,8 @@ def findTarget(e):
         return None
     if kind == "rep" or kind == "bool":
         let best = None
-        let area = 1e9
-        def each_s_3(s):
+        area = 1e9
+        def each_s_4(s):
             p = s._p
             ok = s.classList.contains("filled") or p and (kind == "bool" if p.type == "b" else (True if p.type == "n" or p.type == "s" or p.type == "c" else False))
             if not ok:
@@ -587,21 +634,25 @@ def findTarget(e):
             if p and p.type == "b" and kind != "bool":
                 return
             if s.classList.contains("filled"):
-                const sp = s._b and OPS[s._b.op] and OPS[s._b.op].parts.find(lambda q: q.name == s.dataset.slot)
+                def find_q_3(q):
+                    return q.name == s.dataset.slot
+                sp = s._b and OPS[s._b.op] and OPS[s._b.op].parts.find(find_q_3)
                 if sp and sp.type == "b" and kind != "bool":
                     return
                 if not sp and s._b.op == "proc_call":
-                    const pp = procOf(s._b.procId).params.find(lambda q: q.name == s.dataset.slot)
+                    def find_q_4(q):
+                        return q.name == s.dataset.slot
+                    pp = procOf(s._b.procId).params.find(find_q_4)
                     if pp and pp.type == "b" and kind != "bool":
                         return
             r = s.getBoundingClientRect()
             pad = 8
             if e.clientX >= r.left - pad and e.clientX <= r.right + pad and e.clientY >= r.top - pad and e.clientY <= r.bottom + pad:
-                const a = r.width * r.height
+                a = r.width * r.height
                 if a < area:
                     area = a
                     best = {"type": "slot", "slot": s, "rect": r}
-        WS.canvas.querySelectorAll(".slot").forEach(each_s_3)
+        WS.canvas.querySelectorAll(".slot").forEach(each_s_4)
         return best
     # stacks: find the nearest connection point
     cands = []
@@ -623,10 +674,10 @@ def findTarget(e):
         if not isHat and k != "cap" and not (OPS[b.op] and OPS[b.op].cap):
             cands.push({"type": "below", "b": b, "x": r.left, "y": own.bottom})
         if k == "c" and not isHat:
-            def each_s_4(s):
+            def each_s_5(s):
                 sr = s.getBoundingClientRect()
                 cands.push({"type": "sub", "b": b, "key": s.dataset.sub, "x": sr.left, "y": sr.top})
-            be.querySelectorAll(":scope > .sub").forEach(each_s_4)
+            be.querySelectorAll(":scope > .sub").forEach(each_s_5)
         if not cap and be.parentElement.parentElement and be.parentElement.parentElement.classList.contains("script") and be == be.parentElement.firstElementChild and k != "hat":
             cands.push({"type": "above", "b": b, "x": r.left, "y": r.top, "bottomAnchor": True})
     WS.canvas.querySelectorAll(".blk").forEach(each_be)
@@ -646,7 +697,9 @@ def ownRect(be):
     return be.getBoundingClientRect()
 def showIndicator(t):
     ind = drag.ind
-    document.querySelectorAll(".slot.hl").forEach(lambda s: s.classList.remove("hl"))
+    def each_s_6(s):
+        return s.classList.remove("hl")
+    document.querySelectorAll(".slot.hl").forEach(each_s_6)
     if not t:
         ind.style.display = "none"
         return
@@ -676,7 +729,9 @@ def onDragEnd(e):
         return
     d.ghost.remove()
     d.ind.remove()
-    document.querySelectorAll(".slot.hl").forEach(lambda s: s.classList.remove("hl"))
+    def each_s_7(s):
+        return s.classList.remove("hl")
+    document.querySelectorAll(".slot.hl").forEach(each_s_7)
     dropDel = overPalette(e)
     t = E.target
     if dropDel:
@@ -686,10 +741,10 @@ def onDragEnd(e):
     tgt = d.target
     wsr = WS.scroll.getBoundingClientRect()
     if tgt and tgt.type == "slot":
-        const s = tgt.slot
-        const host = s._b
-        const name = s.dataset.slot
-        const old = host.args[name]
+        s = tgt.slot
+        host = s._b
+        name = s.dataset.slot
+        old = host.args[name]
         if old and typeof(old) == "object" and old.op:
             t.scripts.push({"x": (e.clientX - wsr.left + WS.scroll.scrollLeft) / E.zoom + 30, "y": (e.clientY - wsr.top + WS.scroll.scrollTop) / E.zoom + 30, "b": old})
         host.args[name] = d.block
@@ -715,15 +770,17 @@ def onDragEnd(e):
             else:
                 last.next = rest
     elif tgt and tgt.type == "above":
-        const top = tgt.b
-        const sc = t.scripts.find(lambda s: s.b == top)
+        def find_s(s):
+            return s.b == top
+        top = tgt.b
+        sc = t.scripts.find(find_s)
         if sc:
             lastOf(d.block).next = top
             sc.b = d.block
             sc.x = Math.min(sc.x, (e.clientX - d.ox - wsr.left + WS.scroll.scrollLeft) / E.zoom)
     else:
-        const x = (e.clientX - d.ox - wsr.left + WS.scroll.scrollLeft) / E.zoom
-        const y = (e.clientY - d.oy - wsr.top + WS.scroll.scrollTop) / E.zoom
+        x = (e.clientX - d.ox - wsr.left + WS.scroll.scrollLeft) / E.zoom
+        y = (e.clientY - d.oy - wsr.top + WS.scroll.scrollTop) / E.zoom
         if e.clientX < wsr.left or e.clientY < wsr.top:
             # dropped somewhere odd: keep it where it came from if possible
             pass
@@ -769,19 +826,19 @@ async def runScriptOf(block):
     top = block
     t = loc.t
     # find the top of the script this block belongs to
-    def find_s(s):
+    def find_s_2(s):
         cfor let b = s.b; b; b = b.next:
             if b == block:
                 return True
         return JSON.stringify(s.b).includes("\"id\":\"" + block.id + "\"")
-    sc = t.scripts.find(find_s)
+    sc = t.scripts.find(find_s_2)
     if sc:
         top = sc.b
     kind = kindOf(top)
     E.rt.ac()
     E.rt.start()
     if kind == "rep" or kind == "bool":
-        const v = E.rt.reporter(top, {"t": t, "frames": [], "warp": 0, "t0": performance.now()})
+        v = E.rt.reporter(top, {"t": t, "frames": [], "warp": 0, "t0": performance.now()})
         bubbleAt(String(U.str(v)), top)
         return
     body = top.next if kind == "hat" else top
@@ -800,7 +857,9 @@ def bubbleAt(text, b):
     e.textContent = text
     e.classList.add("on")
     clearTimeout(bubbleAt._t)
-    bubbleAt._t = setTimeout(lambda: e.classList.remove("on"), 1800)
+    def later():
+        return e.classList.remove("on")
+    bubbleAt._t = setTimeout(later, 1800)
 # ---------- context menu ----------
 def ctxMenu(e, items):
     closeCtx()
@@ -810,33 +869,41 @@ def ctxMenu(e, items):
             m.appendChild(el("div", "sep"))
             return
         b = el("button", "", esc(it[0]))
-        def fn_6():
+        def onclick_5():
             closeCtx()
             it[1]()
-        b.onclick = fn_6
+        b.onclick = onclick_5
         m.appendChild(b)
     items.forEach(each_it)
     m.style.left = Math.min(e.clientX, innerWidth - 200) + "px"
     m.style.top = Math.min(e.clientY, innerHeight - items.length * 32 - 10) + "px"
     document.body.appendChild(m)
-    def later():
+    def later_2():
         def h(e):
             if m.contains(e.target):
                 return
             window.removeEventListener("pointerdown", h, True)
             closeCtx()
         window.addEventListener("pointerdown", h, True)
-    setTimeout(later, 0)
+    setTimeout(later_2, 0)
 def closeCtx():
-    document.querySelectorAll(".ctx").forEach(lambda x: x.remove())
+    def each_x(x):
+        return x.remove()
+    document.querySelectorAll(".ctx").forEach(each_x)
 def wsContext(e):
     e.preventDefault()
     be = e.target.closest(".blk")
     if be and not e.target.closest(".pblk"):
-        const b = be._b
-        const items = [["Duplicate", lambda: duplicate(b)], ["Delete block", lambda: deleteOne(b)]]
+        b = be._b
+        def fn_4():
+            return duplicate(b)
+        def fn_5():
+            return deleteOne(b)
+        items = [["Duplicate", fn_4], ["Delete block", fn_5]]
         if b.op == "proc_def":
-            items.unshift(["Edit this block", lambda: makeBlockDialog(procOf(b.procId))])
+            def fn_6():
+                return makeBlockDialog(procOf(b.procId))
+            items.unshift(["Edit this block", fn_6])
         ctxMenu(e, items)
         return
     ctxMenu(e, [["Undo", undo], ["Redo", redo], "-", ["Clean up blocks", cleanUp]])
@@ -845,9 +912,9 @@ def duplicate(b):
     c = clone(b)
     regen(c)
     loc = locate(b)
-    def find_s_2(s):
+    def find_s_3(s):
         return JSON.stringify(s.b).includes("\"id\":\"" + b.id + "\"")
-    sc = loc and loc.t.scripts.find(find_s_2)
+    sc = loc and loc.t.scripts.find(find_s_3)
     x = (sc.x if sc else 40) + 40
     y = (sc.y if sc else 40) + 40
     cc = c
@@ -877,6 +944,8 @@ def deleteOne(b):
 def cleanUp():
     pushUndo()
     y = 20
+    def compare_a(a, b):
+        return a.y - b.y
     def each_sc_2(sc):
         sc.x = 20
         sc.y = y
@@ -886,7 +955,7 @@ def cleanUp():
         WS.canvas.appendChild(d)
         y += d.offsetHeight + 24
         d.remove()
-    E.target.scripts.sort(lambda a, b: a.y - b.y).forEach(each_sc_2)
+    E.target.scripts.sort(compare_a).forEach(each_sc_2)
     drawScripts()
     changed()
 # ---------- dialogs ----------
@@ -898,32 +967,32 @@ def modal(title, body, buttons):
     bar = el("div", "modal-bar")
     def each_b(b):
         x = el("button", "btn " + (b.cls or ""), esc(b.label))
-        def fn_7():
+        def onclick_6():
             if b.run and b.run() == False:
                 return
             back.remove()
-        x.onclick = fn_7
+        x.onclick = onclick_6
         bar.appendChild(x)
     (buttons or []).forEach(each_b)
     m.appendChild(bar)
     back.appendChild(m)
-    def on_pointerdown(e):
+    def on_pointerdown_4(e):
         if e.target == back:
             back.remove()
-    back.addEventListener("pointerdown", on_pointerdown)
+    back.addEventListener("pointerdown", on_pointerdown_4)
     document.body.appendChild(back)
-    def later_2():
+    def later_3():
         f = m.querySelector("input,select")
         if f:
             f.focus()
-    setTimeout(later_2, 0)
+    setTimeout(later_3, 0)
     return back
 def makeVarDialog(list):
     body = el("div", "form")
     body.innerHTML = "<label>" + ("List" if list else "Variable") + " name<input id=\"mv-name\" type=\"text\" maxlength=\"40\"></label><label class=\"chk\"><input type=\"radio\" name=\"sc\" value=\"all\" checked> For all sprites</label><label class=\"chk\"><input type=\"radio\" name=\"sc\" value=\"me\"> For this sprite only</label>"
     if E.target.isStage:
         body.querySelector("[value=me]").parentElement.style.display = "none"
-    def fn_8():
+    def run_2():
         n = body.querySelector("#mv-name").value.trim()
         if not n:
             return False
@@ -936,18 +1005,24 @@ def makeVarDialog(list):
         here[key][n] = [] if list else 0
         drawAll()
         changed()
-    modal("Make a " + ("List" if list else "Variable"), body, [{"label": "Cancel"}, {"label": "OK", "cls": "pri", "run": fn_8}])
+    modal("Make a " + ("List" if list else "Variable"), body, [{"label": "Cancel"}, {"label": "OK", "cls": "pri", "run": run_2}])
 def makeBlockDialog(existing):
-    params = existing.params.map(lambda p: Object.assign({}, p)) if existing else []
+    def map_p(p):
+        return Object.assign({}, p)
+    params = existing.params.map(map_p) if existing else []
     body = el("div", "form")
     def draw():
-        body.innerHTML = "<label>Block name<input id=\"mb-name\" type=\"text\" maxlength=\"40\" value=\"" + esc(existing.name if existing else "") + "\"></label><div class=\"chips\">" + params.map(lambda p, i: "<span class=\"pchip\">" + esc(p.name) + " <small>" + ("number" if p.type == "n" else ("true/false" if p.type == "b" else "text")) + "</small><button data-i=\"" + i + "\" aria-label=\"Remove\">" + ic("x", 12) + "</button></span>").join("") + "</div><div class=\"addrow\"><input id=\"mb-pn\" type=\"text\" placeholder=\"Input name\" maxlength=\"20\"><button class=\"btn\" data-t=\"n\">+ number</button><button class=\"btn\" data-t=\"s\">+ text</button><button class=\"btn\" data-t=\"b\">+ true/false</button></div><label>Kind <select id=\"mb-kind\"><option value=\"stack\">Does something (stack block)</option><option value=\"reporter\">Gives a value (round)</option><option value=\"bool\">Gives true / false</option></select></label><label class=\"chk\"><input id=\"mb-warp\" type=\"checkbox\"> Run without screen refresh</label>"
+        def map_p_2(p, i):
+            return "<span class=\"pchip\">" + esc(p.name) + " <small>" + ("number" if p.type == "n" else ("true/false" if p.type == "b" else "text")) + "</small><button data-i=\"" + i + "\" aria-label=\"Remove\">" + ic("x", 12) + "</button></span>"
+        body.innerHTML = "<label>Block name<input id=\"mb-name\" type=\"text\" maxlength=\"40\" value=\"" + esc(existing.name if existing else "") + "\"></label><div class=\"chips\">" + params.map(map_p_2).join("") + "</div><div class=\"addrow\"><input id=\"mb-pn\" type=\"text\" placeholder=\"Input name\" maxlength=\"20\"><button class=\"btn\" data-t=\"n\">+ number</button><button class=\"btn\" data-t=\"s\">+ text</button><button class=\"btn\" data-t=\"b\">+ true/false</button></div><label>Kind <select id=\"mb-kind\"><option value=\"stack\">Does something (stack block)</option><option value=\"reporter\">Gives a value (round)</option><option value=\"bool\">Gives true / false</option></select></label><label class=\"chk\"><input id=\"mb-warp\" type=\"checkbox\"> Run without screen refresh</label>"
         body.querySelector("#mb-kind").value = existing.kind if existing else "stack"
         body.querySelector("#mb-warp").checked = not not existing.warp if existing else True
         def each_b_2(b):
-            def fn_9():
+            def onclick_7():
                 n = body.querySelector("#mb-pn").value.trim().replace(regex(r"\s+", "g"), "_")
-                if not n or params.some(lambda p: p.name == n):
+                def any_p(p):
+                    return p.name == n
+                if not n or params.some(any_p):
                     return
                 nm = body.querySelector("#mb-name").value
                 k = body.querySelector("#mb-kind").value
@@ -957,10 +1032,10 @@ def makeBlockDialog(existing):
                 body.querySelector("#mb-name").value = nm
                 body.querySelector("#mb-kind").value = k
                 body.querySelector("#mb-warp").checked = w
-            b.onclick = fn_9
+            b.onclick = onclick_7
         body.querySelectorAll(".addrow button").forEach(each_b_2)
         def each_b_3(b):
-            def fn_10():
+            def onclick_8():
                 nm = body.querySelector("#mb-name").value
                 k = body.querySelector("#mb-kind").value
                 w = body.querySelector("#mb-warp").checked
@@ -969,10 +1044,10 @@ def makeBlockDialog(existing):
                 body.querySelector("#mb-name").value = nm
                 body.querySelector("#mb-kind").value = k
                 body.querySelector("#mb-warp").checked = w
-            b.onclick = fn_10
+            b.onclick = onclick_8
         body.querySelectorAll(".pchip button").forEach(each_b_3)
     draw()
-    def fn_11():
+    def run_3():
         n = body.querySelector("#mb-name").value.trim()
         if not n:
             return False
@@ -985,42 +1060,50 @@ def makeBlockDialog(existing):
             # keep existing calls in step
             def all_blocks_fn_b_2(b):
                 if b.op == "proc_call" and b.procId == existing.id:
-                    const na = {}
+                    na = {}
                     def each_p_5(p):
                         na[p.name] = b.args[p.name] if p.name in b.args else (0 if p.type == "n" else "")
                     params.forEach(each_p_5)
                     b.args = na
             allBlocks(all_blocks_fn_b_2)
         else:
-            const id = "p" + Math.random().toString(36).slice(2, 8)
+            id = "p" + Math.random().toString(36).slice(2, 8)
             E.proj.procs[id] = {"id": id, "name": n, "params": params, "kind": body.querySelector("#mb-kind").value, "warp": body.querySelector("#mb-warp").checked}
             E.target.scripts.push({"x": 30 + E.target.scripts.length * 10, "y": 30, "b": {"id": uid(), "op": "proc_def", "procId": id, "args": {}}})
         drawAll()
         changed()
         selectCat("myblocks")
-    modal("Edit the block" if existing else "Make a Block", body, [{"label": "Cancel"}, {"label": "OK", "cls": "pri", "run": fn_11}])
+    modal("Edit the block" if existing else "Make a Block", body, [{"label": "Cancel"}, {"label": "OK", "cls": "pri", "run": run_3}])
 # ---------- sprites ----------
 def drawSprites():
     box = $("#sprites")
     box.innerHTML = ""
-    def each_s_5(s):
+    def each_s_8(s):
         tile = el("div", "tile" + (" on" if E.target == s else ""))
         tile.dataset.id = s.id
         c = s.costumes[s.cur]
         tile.innerHTML = "<div class=\"th\">" + ("<img alt=\"\" src=\"" + c.src + "\">" if c else "") + "</div><span>" + esc(s.name) + "</span>"
-        tile.onclick = lambda: selectTarget(s)
-        def fn_e_3(e):
+        def onclick_9():
+            return selectTarget(s)
+        tile.onclick = onclick_9
+        def oncontextmenu_4(e):
             e.preventDefault()
-            ctxMenu(e, [["Duplicate", lambda: duplicateSprite(s)], ["Delete", lambda: deleteSprite(s)]])
-        tile.oncontextmenu = fn_e_3
+            def fn_7():
+                return duplicateSprite(s)
+            def fn_8():
+                return deleteSprite(s)
+            ctxMenu(e, [["Duplicate", fn_7], ["Delete", fn_8]])
+        tile.oncontextmenu = oncontextmenu_4
         box.appendChild(tile)
-    sprites().forEach(each_s_5)
+    sprites().forEach(each_s_8)
     st = E.proj.targets[0]
     stt = $("#stagetile")
     sc = st.costumes[st.cur]
     stt.className = "stagetile" + (" on" if E.target == st else "")
     stt.innerHTML = "<div class=\"th\">" + ("<img alt=\"\" src=\"" + sc.src + "\">" if sc else "") + "</div><span>Stage</span><small>" + st.costumes.length + " backdrop" + ("" if st.costumes.length == 1 else "s") + "</small>"
-    stt.onclick = lambda: selectTarget(st)
+    def onclick_10():
+        return selectTarget(st)
+    stt.onclick = onclick_10
     drawProps()
 def drawProps():
     t = E.target
@@ -1039,11 +1122,13 @@ def drawProps():
         x.addEventListener("input", on_input_3)
     def bind_fn_x(x):
         n = x.value.trim()
-        if n and not sprites().some(lambda s: s != t and s.name == n):
-            const old = t.name
+        def any_s(s):
+            return s != t and s.name == n
+        if n and not sprites().some(any_s):
+            old = t.name
             t.name = n
             renameRefs(old, n)
-            const tn = $("#sprites .tile.on span")
+            tn = $("#sprites .tile.on span")
             if tn:
                 tn.textContent = n
     bind("#p-name", bind_fn_x)
@@ -1082,12 +1167,16 @@ def addSprite(name):
     s = LIB.spriteNamed(name)
     n = s.name
     i = 2
-    while sprites().some(lambda q: q.name == n):
+    def any_q(q):
+        return q.name == n
+    while sprites().some(any_q):
         n = s.name + (i++)
     s.name = n
     s.x = Math.round(Math.random() * 200 - 100)
     s.y = Math.round(Math.random() * 120 - 60)
-    s.layer = Math.max(0, *targets().map(lambda q: q.layer or 0)) + 1
+    def map_q(q):
+        return q.layer or 0
+    s.layer = Math.max(0, *targets().map(map_q)) + 1
     E.proj.targets.push(s)
     E.rt._initTarget(s)
     def then_2():
@@ -1101,7 +1190,9 @@ def deleteSprite(s):
     if not confirm("Delete the sprite \"" + s.name + "\"?"):
         return
     pushUndo()
-    E.proj.targets = E.proj.targets.filter(lambda t: t != s)
+    def keep_t_3(t):
+        return t != s
+    E.proj.targets = E.proj.targets.filter(keep_t_3)
     E.rt.targets = E.proj.targets
     E.target = E.proj.targets[1] or E.proj.targets[0]
     drawAll()
@@ -1111,7 +1202,9 @@ def duplicateSprite(s):
     c.id = "s" + uid()
     n = s.name + "2"
     i = 3
-    while sprites().some(lambda q: q.name == n):
+    def any_q_2(q):
+        return q.name == n
+    while sprites().some(any_q_2):
         n = s.name + (i++)
     c.name = n
     regenScripts(c)
@@ -1127,16 +1220,18 @@ def duplicateSprite(s):
     drawAll()
     changed()
 def regenScripts(t):
-    t.scripts.forEach(lambda s: regen(s.b))
+    def each_s_9(s):
+        return regen(s.b)
+    t.scripts.forEach(each_s_9)
 def spriteLibrary():
     body = el("div", "libgrid")
     def each_d(d):
         c = LIB.costumeOf(d[1][0])
         b = el("button", "libitem", "<img alt=\"\" src=\"" + c.src + "\"><span>" + esc(d[0]) + "</span>")
-        def fn_12():
+        def onclick_11():
             back.remove()
             addSprite(d[0])
-        b.onclick = fn_12
+        b.onclick = onclick_11
         body.appendChild(b)
     LIB.SPRITES.forEach(each_d)
     back = modal("Choose a sprite", body, [{"label": "Close"}])
@@ -1145,11 +1240,15 @@ def paintNewSprite():
     s = LIB.spriteNamed("Ball", {"name": "Sprite"})
     n = "Sprite"
     i = 2
-    while sprites().some(lambda q: q.name == n):
+    def any_q_3(q):
+        return q.name == n
+    while sprites().some(any_q_3):
         n = "Sprite" + (i++)
     s.name = n
     s.costumes = [blankVector("costume1")]
-    s.layer = Math.max(0, *targets().map(lambda q: q.layer or 0)) + 1
+    def map_q_2(q):
+        return q.layer or 0
+    s.layer = Math.max(0, *targets().map(map_q_2)) + 1
     E.proj.targets.push(s)
     E.rt._initTarget(s)
     E.rt.preload(s)
@@ -1168,7 +1267,7 @@ def uploadSprite():
     inp = el("input")
     inp.type = "file"
     inp.accept = "image/*"
-    def fn_13():
+    def onchange_4():
         f = inp.files[0]
         if not f:
             return
@@ -1176,10 +1275,14 @@ def uploadSprite():
             pushUndo()
             s = LIB.spriteNamed("Ball", {"name": f.name.replace(regex(r"\.[^.]+$", ""), "").slice(0, 24) or "Sprite"})
             s.costumes = [c]
-            s.layer = Math.max(0, *targets().map(lambda q: q.layer or 0)) + 1
+            def map_q_3(q):
+                return q.layer or 0
+            s.layer = Math.max(0, *targets().map(map_q_3)) + 1
             n = s.name
             i = 2
-            while sprites().some(lambda q: q.name == n):
+            def any_q_4(q):
+                return q.name == n
+            while sprites().some(any_q_4):
                 n = s.name + (i++)
             s.name = n
             E.proj.targets.push(s)
@@ -1192,22 +1295,22 @@ def uploadSprite():
             drawAll()
             changed()
         readCostume(f).then(then_c)
-    inp.onchange = fn_13
+    inp.onchange = onchange_4
     inp.click()
 def readCostume(file):
     def fn_res(res, rej):
-        r = new FileReader()
-        def fn_14():
+        r = FileReader()
+        def onload_2():
             src = r.result
-            im = new Image()
-            def fn_15():
+            im = Image()
+            def onload_3():
                 big = Math.max(im.naturalWidth, im.naturalHeight)
                 w = im.naturalWidth or 64
                 h = im.naturalHeight or 64
                 out = src
                 if file.type != "image/svg+xml" and big > 960:
-                    const k = 960 / big
-                    const c = document.createElement("canvas")
+                    k = 960 / big
+                    c = document.createElement("canvas")
                     c.width = Math.round(w * k)
                     c.height = Math.round(h * k)
                     c.getContext("2d").drawImage(im, 0, 0, c.width, c.height)
@@ -1216,25 +1319,29 @@ def readCostume(file):
                     h = c.height
                 sc = Math.min(1, 480 / w, 360 / h)
                 res({"name": file.name.replace(regex(r"\.[^.]+$", ""), "").slice(0, 24) or "costume", "src": out, "w": w * sc, "h": h * sc, "cx": w * sc / 2, "cy": h * sc / 2, "res": 1})
-            im.onload = fn_15
-            im.onerror = lambda: rej(new Error("That picture could not be read"))
+            im.onload = onload_3
+            def onerror_2():
+                return rej(Error("That picture could not be read"))
+            im.onerror = onerror_2
             im.src = src
-        r.onload = fn_14
+        r.onload = onload_2
         r.onerror = rej
         r.readAsDataURL(file)
-    return new Promise(fn_res)
+    return Promise(fn_res)
 def backdropLibrary():
     body = el("div", "libgrid")
     def each_d_2(d):
         b = el("button", "libitem wide", "<img alt=\"\" src=\"" + LIB.svgUri(d[1]) + "\"><span>" + esc(d[0]) + "</span>")
-        def fn_16():
+        def onclick_12():
             back.remove()
             st = E.proj.targets[0]
             pushUndo()
             c = LIB.backdrop(d[0])
             n = c.name
             i = 2
-            while st.costumes.some(lambda q: q.name == n):
+            def any_q_5(q):
+                return q.name == n
+            while st.costumes.some(any_q_5):
                 n = d[0] + (i++)
             c.name = n
             st.costumes.push(c)
@@ -1244,7 +1351,7 @@ def backdropLibrary():
                 drawAll()
             E.rt.preload(st).then(then_5)
             changed()
-        b.onclick = fn_16
+        b.onclick = onclick_12
         body.appendChild(b)
     LIB.BACKDROPS.forEach(each_d_2)
     back = modal("Choose a backdrop", body, [{"label": "Close"}])
@@ -1258,7 +1365,10 @@ def selectCat(cat):
         WS.palette.scrollTop = sec.offsetTop - WS.palette.offsetTop
     drawCats()
 # ---------- extensions ----------
-catOrder = lambda: BL.ORDER.concat((E.proj.exts or []).filter(lambda id: CATS[id]))
+def catOrder():
+    def keep_id(id):
+        return CATS[id]
+    return BL.ORDER.concat((E.proj.exts or []).filter(keep_id))
 def usesExt(id):
     n = 0
     def all_blocks_fn_b_3(b):
@@ -1276,12 +1386,16 @@ def removeExt(id):
             cfor let p = None, c = b; c; p = c, c = c.next:
                 # handled below
                 pass
-        const kill = fn_b
-        def each_t(t):
-            t.scripts = t.scripts.filter(lambda sc: not (OPS[sc.b.op] and OPS[sc.b.op].ext == id))
-        realTargets().forEach(each_t)
+        kill = fn_b
+        def each_t_2(t):
+            def keep_sc(sc):
+                return not (OPS[sc.b.op] and OPS[sc.b.op].ext == id)
+            t.scripts = t.scripts.filter(keep_sc)
+        realTargets().forEach(each_t_2)
         stripExt(id)
-    E.proj.exts = E.proj.exts.filter(lambda x: x != id)
+    def keep_x(x):
+        return x != id
+    E.proj.exts = E.proj.exts.filter(keep_x)
     if E.cat == id:
         E.cat = "motion"
     drawAll()
@@ -1295,7 +1409,7 @@ def stripExt(id):
             return None
         if b.args:
             forin k in b.args:
-                const v = b.args[k]
+                v = b.args[k]
                 if v and typeof(v) == "object" and v.op and OPS[v.op] and OPS[v.op].ext == id:
                     b.args[k] = ""
                 elif v and typeof(v) == "object" and v.op:
@@ -1305,12 +1419,14 @@ def stripExt(id):
                 b.subs[k] = clean(b.subs[k])
         b.next = clean(b.next)
         return b
-    def each_t_2(t):
+    def each_t_3(t):
         def map_sc(sc):
             sc.b = clean(sc.b)
             return sc
-        t.scripts = t.scripts.map(map_sc).filter(lambda sc: sc.b)
-    realTargets().forEach(each_t_2)
+        def keep_sc_2(sc):
+            return sc.b
+        t.scripts = t.scripts.map(map_sc).filter(keep_sc_2)
+    realTargets().forEach(each_t_3)
 def addExt(id):
     E.proj.exts = E.proj.exts or []
     if not E.proj.exts.includes(id):
@@ -1319,13 +1435,17 @@ def addExt(id):
         changed()
     E.cat = id
     drawAll()
-    setTimeout(lambda: selectCat(id), 0)
+    def later_4():
+        return selectCat(id)
+    setTimeout(later_4, 0)
 def extensionScreen():
     closeCtx()
     old = $("#extscreen")
     if old:
         old.remove()
-    groups = ["All"].concat([*new Set(BL.EXTS.map(lambda x: x.group))])
+    def map_x(x):
+        return x.group
+    groups = ["All"].concat([*Set(BL.EXTS.map(map_x))])
     group = "All"
     back = el("div", "extscreen")
     back.id = "extscreen"
@@ -1337,29 +1457,35 @@ def extensionScreen():
     def draw():
         side.innerHTML = ""
         def each_g(g):
-            n = BL.EXTS.length if g == "All" else BL.EXTS.filter(lambda x: x.group == g).length
+            def keep_x_2(x):
+                return x.group == g
+            n = BL.EXTS.length if g == "All" else BL.EXTS.filter(keep_x_2).length
             b = el("button", "extgroup" + (" on" if g == group else ""), esc(g) + "<small>" + n + "</small>")
-            def fn_17():
+            def onclick_13():
                 group = g
                 draw()
-            b.onclick = fn_17
+            b.onclick = onclick_13
             side.appendChild(b)
         groups.forEach(each_g)
         grid.innerHTML = ""
-        def each_x(x):
+        def keep_x_3(x):
+            return group == "All" or x.group == group
+        def each_x_2(x):
             on = (E.proj.exts or []).includes(x.id)
             c = el("button", "extcard" + (" added" if on else ""), "<div class=\"exttile\" style=\"--band:" + (x.band or x.dark) + ";--tile:" + x.color + "\"><div class=\"extinner\"><span class=\"extglyph" + (" px" if x.id == "vectors" else "") + "\">" + esc(x.glyph) + "</span></div></div><div class=\"exttext\"><b>" + esc(x.name) + "</b><span>" + esc(x.desc) + "</span></div>" + ("<em class=\"extbadge\">" + ic("check", 14) + " Added</em>" if on else ""))
-            def fn_18():
+            def onclick_14():
                 back.remove()
                 addExt(x.id)
                 toast(x.name + " is already added!" if on else "Added " + x.name + "!")
-            c.onclick = fn_18
+            c.onclick = onclick_14
             grid.appendChild(c)
-        BL.EXTS.filter(lambda x: group == "All" or x.group == group).forEach(each_x)
+        BL.EXTS.filter(keep_x_3).forEach(each_x_2)
     draw()
     back.append(head, el("div", "extbody"))
     back.querySelector(".extbody").append(side, grid)
-    back.querySelector(".extclose").onclick = lambda: back.remove()
+    def onclick_15():
+        return back.remove()
+    back.querySelector(".extclose").onclick = onclick_15
     def on_keydown_2(e):
         if e.key == "Escape":
             back.remove()
@@ -1372,12 +1498,16 @@ def drawCats():
     box.innerHTML = ""
     def each_c_2(c):
         b = el("button", "cat" + (" on" if E.cat == c else "") + (" ext" if CATS[c].ext else ""), "<i style=\"background:" + CATS[c].color + "\">" + ic(CATS[c].icon, 14) + "</i><span>" + CATS[c].name + "</span>")
-        b.onclick = lambda: selectCat(c)
+        def onclick_16():
+            return selectCat(c)
+        b.onclick = onclick_16
         if CATS[c].ext:
-            def fn_e_4(e):
+            def oncontextmenu_5(e):
                 e.preventDefault()
-                ctxMenu(e, [["Remove the " + CATS[c].name + " extension", lambda: removeExt(c)]])
-            b.oncontextmenu = fn_e_4
+                def fn_9():
+                    return removeExt(c)
+                ctxMenu(e, [["Remove the " + CATS[c].name + " extension", fn_9]])
+            b.oncontextmenu = oncontextmenu_5
         box.appendChild(b)
     catOrder().forEach(each_c_2)
     ab = el("button", "cat addext", "<i>" + ic("plus", 16) + "</i><span>Add Extension</span>")
@@ -1388,7 +1518,9 @@ def setTab(t):
     if E.tab == "costumes" and t != "costumes" and window.TidepoolPaint:
         window.TidepoolPaint.flush()
     E.tab = t
-    document.querySelectorAll(".tabbtn").forEach(lambda b: b.classList.toggle("on", b.dataset.t == t))
+    def each_b_4(b):
+        return b.classList.toggle("on", b.dataset.t == t)
+    document.querySelectorAll(".tabbtn").forEach(each_b_4)
     def each_p_6(p):
         p.hidden = p.dataset.t != t
     document.querySelectorAll(".tabpane").forEach(each_p_6)
@@ -1413,24 +1545,32 @@ async def loadProject(p, keepName):
     p.targets = p.targets or [LIB.stage()]
     if not p.targets[0].isStage:
         p.targets.unshift(LIB.stage())
-    def each_t_3(t):
-        (t.scripts or []).forEach(lambda s: ensureIds(s.b))
-    p.targets.forEach(each_t_3)
-    p.exts = p.exts.filter(lambda id: CATS[id]) if Array.isArray(p.exts) else []
+    def each_t_4(t):
+        def each_s_10(s):
+            return ensureIds(s.b)
+        (t.scripts or []).forEach(each_s_10)
+    p.targets.forEach(each_t_4)
+    def keep_id_2(id):
+        return CATS[id]
+    p.exts = p.exts.filter(keep_id_2) if Array.isArray(p.exts) else []
     def seen(b):
         cfor ; b; b = b.next:
-            const o = OPS[b.op]
+            o = OPS[b.op]
             if o and o.ext and not p.exts.includes(o.ext):
                 p.exts.push(o.ext)
             if b.args:
                 forin k in b.args:
-                    const v = b.args[k]
+                    v = b.args[k]
                     if v and typeof(v) == "object" and v.op:
                         seen(v)
             if b.subs:
                 forin k in b.subs:
                     seen(b.subs[k])
-    p.targets.forEach(lambda t: (t.scripts or []).forEach(lambda s: seen(s.b)))
+    def each_t_5(t):
+        def each_s_11(s):
+            return seen(s.b)
+        return (t.scripts or []).forEach(each_s_11)
+    p.targets.forEach(each_t_5)
     E.proj = p
     E.undo = []
     E.redo = []
@@ -1446,7 +1586,7 @@ def ensureIds(b):
             b.id = uid()
         if b.args:
             forin k in b.args:
-                const v = b.args[k]
+                v = b.args[k]
                 if v and typeof(v) == "object" and v.op:
                     ensureIds(v)
         if b.subs:
@@ -1454,15 +1594,16 @@ def ensureIds(b):
                 ensureIds(b.subs[k])
 def download(name, text, type):
     a = el("a")
-    a.href = URL.createObjectURL(new Blob([text], {"type": type or "application/json"}))
+    a.href = URL.createObjectURL(Blob([text], {"type": type or "application/json"}))
     a.download = name
     document.body.appendChild(a)
     a.click()
-    def later_3():
+    def later_5():
         URL.revokeObjectURL(a.href)
         a.remove()
-    setTimeout(later_3, 500)
-safeName = lambda: (E.proj.name or "project").replace(regex(r"[^\w\- ]+", "g"), "").trim() or "project"
+    setTimeout(later_5, 500)
+def safeName():
+    return (E.proj.name or "project").replace(regex(r"[^\w\- ]+", "g"), "").trim() or "project"
 def saveFile():
     E.proj.name = $("#pname").value or "Untitled"
     download(safeName() + ".tide", E.rt.save())
@@ -1471,23 +1612,26 @@ def openFile():
     inp = el("input")
     inp.type = "file"
     inp.accept = ".tide,.json,application/json"
-    async def fn_19():
+    async def onchange_5():
         f = inp.files[0]
         if not f:
             return
         try:
-            const p = JSON.parse(await f.text())
+            p = JSON.parse(await f.text())
             if not p.targets:
-                raise new Error("not a Tidepool project")
+                raise Error("not a Tidepool project")
             await loadProject(p)
             toast("Opened " + (p.name or f.name) + "!")
         except Exception as e:
             alert("That file could not be opened: " + e.message)
-    inp.onchange = fn_19
+    inp.onchange = onchange_5
     inp.click()
 async def exportPlayer():
     E.proj.name = $("#pname").value or "Untitled"
-    get = lambda f: fetch(f).then(lambda r: r.text())
+    def get(f):
+        def then_r(r):
+            return r.text()
+        return fetch(f).then(then_r)
     rt, bl0, ex, ex2, st, css = await Promise.all([get("runtime.js"), get("blocks.js"), get("extensions.js"), get("extensions2.js"), get("stage.js"), get("tidepool.css")])
     bl = bl0 + "\n" + ex + "\n" + ex2
     data = E.rt.save().replace(regex(r"<", "g"), "\\u003c")
@@ -1497,18 +1641,20 @@ async def exportPlayer():
 saveT = 0
 def scheduleSave():
     clearTimeout(saveT)
-    def later_4():
+    def later_6():
         try:
             localStorage.setItem("tidepool_autosave", E.rt.save())
         except Exception as e:
             pass
-    saveT = setTimeout(later_4, 1500)
+    saveT = setTimeout(later_6, 1500)
 def toast(m):
     e = $("#toast")
     e.textContent = m
     e.classList.add("on")
     clearTimeout(toast._t)
-    toast._t = setTimeout(lambda: e.classList.remove("on"), 2200)
+    def later_7():
+        return e.classList.remove("on")
+    toast._t = setTimeout(later_7, 2200)
 E.toast = toast
 E.drawAll = drawAll
 E.drawSprites = drawSprites
@@ -1523,85 +1669,89 @@ E.el = el
 E.clone = clone
 # ---------- menus and top bar ----------
 def menu(btn, items):
-    def fn_e_5(e):
+    def onclick_17(e):
         e.stopPropagation()
         r = btn.getBoundingClientRect()
         ctxMenu({"clientX": r.left, "clientY": r.bottom + 4}, items())
-    btn.onclick = fn_e_5
+    btn.onclick = onclick_17
 def setupTop():
-    def menu_fn_2():
-        def fn_20():
+    def menu_fn():
+        def fn_10():
             if not E.dirty or confirm("Start a new project? Unsaved changes will be lost."):
                 loadProject(LIB.blank())
-        return [["New project", fn_20], ["Open from your computer...", openFile], ["Save to your computer", saveFile], "-", ["Save as a web page (player)", exportPlayer]]
-    menu($("#mFile"), menu_fn_2)
-    def menu_fn_3():
+        return [["New project", fn_10], ["Open from your computer...", openFile], ["Save to your computer", saveFile], "-", ["Save as a web page (player)", exportPlayer]]
+    menu($("#mFile"), menu_fn)
+    def menu_fn_2():
         def map_n_2(n):
-            def fn_22():
+            def fn_11():
                 if not E.dirty or confirm("Open the example? Unsaved changes will be lost."):
                     loadProject(LIB.EXAMPLES[n]())
-            return [n, fn_22]
+            return [n, fn_11]
         return Object.keys(LIB.EXAMPLES).map(map_n_2)
-    menu($("#mExamples"), menu_fn_3)
-    def menu_fn_7():
-        def fn_23():
+    menu($("#mExamples"), menu_fn_2)
+    def menu_fn_3():
+        def fn_12():
             E.rt.turbo = not E.rt.turbo
             E.proj.settings.turbo = E.rt.turbo
             toast("Turbo mode " + ("on" if E.rt.turbo else "off") + "!")
-        def fn_24():
+        def fn_13():
             E.rt.fps = 60 if E.rt.fps == 30 else 30
             E.proj.settings.fps = E.rt.fps
             toast("Running at " + E.rt.fps + " frames a second!")
-        def fn_25():
+        def fn_14():
             E.rt.maxClones = 1000 if E.rt.maxClones == 300 else 300
-        return [[("Turn off" if E.rt.turbo else "Turn on") + " turbo mode", fn_23], ["Frame rate: " + E.rt.fps + " (switch to " + (60 if E.rt.fps == 30 else 30) + ")", fn_24], ["Clone limit: " + E.rt.maxClones + " (switch to " + (1000 if E.rt.maxClones == 300 else 300) + ")", fn_25]]
-    menu($("#mSettings"), menu_fn_7)
-    def fn_26():
+        return [[("Turn off" if E.rt.turbo else "Turn on") + " turbo mode", fn_12], ["Frame rate: " + E.rt.fps + " (switch to " + (60 if E.rt.fps == 30 else 30) + ")", fn_13], ["Clone limit: " + E.rt.maxClones + " (switch to " + (1000 if E.rt.maxClones == 300 else 300) + ")", fn_14]]
+    menu($("#mSettings"), menu_fn_3)
+    def onclick_18():
         E.rt.green()
         E.S.canvas.focus()
-    $("#bFlag").onclick = fn_26
-    def fn_27():
+    $("#bFlag").onclick = onclick_18
+    def onclick_19():
         E.rt.stopAll()
         E.S.drawMonitors()
-    $("#bStop").onclick = fn_27
-    def fn_28():
+    $("#bStop").onclick = onclick_19
+    def onclick_20():
         E.stageMode = "small" if E.stageMode == "normal" else "normal"
         document.body.dataset.stage = E.stageMode
-    $("#bSize").onclick = fn_28
-    def fn_29():
+    $("#bSize").onclick = onclick_20
+    def onclick_21():
         box = $("#stagewrap")
         if document.fullscreenElement:
             document.exitFullscreen()
         else:
             box.requestFullscreen and box.requestFullscreen()
-    $("#bFull").onclick = fn_29
+    $("#bFull").onclick = onclick_21
     def on_input_4():
         E.proj.name = $("#pname").value
         scheduleSave()
     $("#pname").addEventListener("input", on_input_4)
-    def fn_e_6(e):
+    def onclick_22(e):
         r = e.currentTarget.getBoundingClientRect()
-        ctxMenu({"clientX": r.left - 120, "clientY": r.top - 130}, [["Choose a sprite", spriteLibrary], ["Paint", paintNewSprite], ["Upload a picture", uploadSprite], ["Surprise me", lambda: addSprite(LIB.SPRITES[Math.floor(Math.random() * LIB.SPRITES.length)][0])]])
-    $("#addSprite").onclick = fn_e_6
+        def fn_15():
+            return addSprite(LIB.SPRITES[Math.floor(Math.random() * LIB.SPRITES.length)][0])
+        ctxMenu({"clientX": r.left - 120, "clientY": r.top - 130}, [["Choose a sprite", spriteLibrary], ["Paint", paintNewSprite], ["Upload a picture", uploadSprite], ["Surprise me", fn_15]])
+    $("#addSprite").onclick = onclick_22
     $("#addBackdrop").onclick = backdropLibrary
-    def each_b_4(b):
-        b.onclick = lambda: setTab(b.dataset.t)
-    document.querySelectorAll(".tabbtn").forEach(each_b_4)
-    def fn_30():
+    def each_b_5(b):
+        def onclick_23():
+            return setTab(b.dataset.t)
+        b.onclick = onclick_23
+    document.querySelectorAll(".tabbtn").forEach(each_b_5)
+    def onclick_24():
         E.zoom = Math.min(1.6, E.zoom + 0.15)
         drawScripts()
-    $("#zin").onclick = fn_30
-    def fn_31():
+    $("#zin").onclick = onclick_24
+    def onclick_25():
         E.zoom = Math.max(0.5, E.zoom - 0.15)
         drawScripts()
-    $("#zout").onclick = fn_31
-    def fn_32():
+    $("#zout").onclick = onclick_25
+    def onclick_26():
         E.zoom = 1
         drawScripts()
-    $("#zres").onclick = fn_32
+    $("#zres").onclick = onclick_26
     def on_keydown_3(e):
         if (e.ctrlKey or e.metaKey) and not e.target.closest("input,textarea,select"):
-            const k = e.key.toLowerCase()
+            k = e.key.toLowerCase()
             if k == "z":
                 e.preventDefault()
                 redo() if e.shiftKey else undo()
@@ -1622,10 +1772,12 @@ def setupTop():
 # ---------- start ----------
 async def init():
     host = $("#stage")
-    def fn_err(err, th):
+    def on_error(err, th):
         console.error(err)
         toast("Oops: " + (err.message if err and err.message else err))
-    E.S = window.TidepoolStage.create(host, {"onError": fn_err, "keysWhen": lambda: E.tab != "costumes" or True})
+    def keys_when():
+        return E.tab != "costumes" or True
+    E.S = window.TidepoolStage.create(host, {"onError": on_error, "keysWhen": keys_when})
     E.rt = E.S.rt
     WS.palette = $("#palette")
     WS.scroll = $("#wsscroll")
@@ -1635,10 +1787,10 @@ async def init():
     WS.scroll.addEventListener("contextmenu", wsContext)
     def on_scroll():
         cur = catOrder()[0]
-        def each_s_6(s):
+        def each_s_12(s):
             if s.offsetTop - WS.palette.offsetTop <= WS.palette.scrollTop + 30 and not s.classList.contains("empty"):
                 cur = s.dataset.cat
-        WS.palette.querySelectorAll(".psec").forEach(each_s_6)
+        WS.palette.querySelectorAll(".psec").forEach(each_s_12)
         if cur != E.cat:
             E.cat = cur
             drawCats()
@@ -1657,7 +1809,7 @@ async def init():
     setupTop()
     proj = None
     try:
-        const s = localStorage.getItem("tidepool_autosave")
+        s = localStorage.getItem("tidepool_autosave")
         if s and not regex(r"[?&]new", "").test(location.search):
             proj = JSON.parse(s)
     except Exception as e:

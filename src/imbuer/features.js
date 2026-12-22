@@ -8,26 +8,33 @@ cfStats = new Map();
 function cfPrepare() {
   cfStats = new Map();
   function each_s(s, si) {
+    let nums, texts, v, key, sorted, st, n;
     for (let rule of (s.cf || [])) {
-      const nums = [];
-      const texts = new Map();
+      nums = [];
+      texts = new Map();
       for (let r = rule.r0; r <= Math.min(rule.r1, s.rows); r += 1) {
         for (let c = rule.c0; c <= Math.min(rule.c1, (s.cols - 1)); c += 1) {
-          const v = ((calc.values[si] || {}))[idOf(r, c)];
+          v = ((calc.values[si] || {}))[idOf(r, c)];
           if (((v === undefined) || (v === null)) || (v === "")) {
             continue;
           }
           if ((typeof v) === "number") {
             nums.push(v);
           }
-          const key = String((isErrVal(v) ? v.code : v)).toLowerCase();
+          key = String((isErrVal(v) ? v.code : v)).toLowerCase();
           texts.set(key, (((texts.get(key) || 0)) + 1));
         }
       }
-      const sorted = nums.slice().sort((a, b) => (a - b));
-      const st = {min: (sorted.length ? sorted[0] : 0), max: (sorted.length ? sorted[(sorted.length - 1)] : 0), avg: (nums.length ? (nums.reduce((a, b) => (a + b), 0) / nums.length) : 0), sorted: sorted, texts: texts};
+      function compare_a(a, b) {
+        return a - b;
+      }
+      sorted = nums.slice().sort(compare_a);
+      function reduce_a(a, b) {
+        return a + b;
+      }
+      st = {min: (sorted.length ? sorted[0] : 0), max: (sorted.length ? sorted[(sorted.length - 1)] : 0), avg: (nums.length ? (nums.reduce(reduce_a, 0) / nums.length) : 0), sorted: sorted, texts: texts};
       if ((rule.type === "top") || (rule.type === "bottom")) {
-        const n = rule.pct ? Math.max(1, Math.round(((sorted.length * rule.n) / 100))) : rule.n;
+        n = rule.pct ? Math.max(1, Math.round(((sorted.length * rule.n) / 100))) : rule.n;
         st.cut = (rule.type === "top") ? sorted[Math.max(0, (sorted.length - n))] : sorted[Math.min((sorted.length - 1), (n - 1))];
       }
       cfStats.set(rule.id, st);
@@ -36,14 +43,14 @@ function cfPrepare() {
   book.sheets.forEach(each_s);
 }
 function cfMatch(rule, st, v) {
-  let num, txt;
+  let num, txt, a, b;
   num = ((typeof v) === "number") ? v : null;
   txt = ((v === null) || (v === undefined)) ? "" : String((isErrVal(v) ? v.code : v));
   switch (rule.type) {
     case "cell":
       {
-        const a = parseFloat(rule.a);
-        const b = parseFloat(rule.b);
+        a = parseFloat(rule.a);
+        b = parseFloat(rule.b);
         if (rule.op === "contains") {
           return (txt !== "") && txt.toLowerCase().includes(String(rule.a).toLowerCase());
         }
@@ -80,18 +87,18 @@ function cfMatch(rule, st, v) {
   return false;
 }
 function cfFor(r, c, v) {
-  let s, out;
+  let s, out, rule, st, lo, hi, frac, cs, set, p;
   s = sh();
   if ((!s.cf) || (!s.cf.length)) {
     return null;
   }
   out = null;
   for (let i = s.cf.length - 1; i >= 0; i -= 1) {
-    const rule = s.cf[i];
+    rule = s.cf[i];
     if ((((r < rule.r0) || (r > rule.r1)) || (c < rule.c0)) || (c > rule.c1)) {
       continue;
     }
-    const st = cfStats.get(rule.id);
+    st = cfStats.get(rule.id);
     if (!st) {
       continue;
     }
@@ -100,9 +107,9 @@ function cfFor(r, c, v) {
       if ((typeof v) !== "number") {
         continue;
       }
-      const lo = Math.min(0, st.min);
-      const hi = st.max;
-      const frac = (hi > lo) ? Math.max(0, (((v - lo)) / ((hi - lo)))) : (((v > 0) ? 1 : 0));
+      lo = Math.min(0, st.min);
+      hi = st.max;
+      frac = (hi > lo) ? Math.max(0, (((v - lo)) / ((hi - lo)))) : (((v > 0) ? 1 : 0));
       out.bar = (((("linear-gradient(90deg, " + String(rule.color)) + ", ") + String(mixHex(rule.color, "#ffffff", 0.72))) + ")");
       out.barSize = `calc((100% - 4px) * ${frac.toFixed(4)})`;
     } else if (rule.type === "scale") {
@@ -110,17 +117,17 @@ function cfFor(r, c, v) {
         continue;
       }
       const t = (st.max > st.min) ? (((v - st.min)) / ((st.max - st.min))) : 0.5;
-      const cs = rule.colors;
+      cs = rule.colors;
       out.fill = (cs.length === 3) ? (((t < 0.5) ? mixHex(cs[0], cs[1], (t * 2)) : mixHex(cs[1], cs[2], (((t - 0.5)) * 2)))) : mixHex(cs[0], cs[1], t);
     } else if (rule.type === "icons") {
       if ((typeof v) !== "number") {
         continue;
       }
       const t = (st.max > st.min) ? (((v - st.min)) / ((st.max - st.min))) : 1;
-      const set = CF_ICONS[rule.set] || CF_ICONS.Arrows;
+      set = CF_ICONS[rule.set] || CF_ICONS.Arrows;
       out.icon = (t >= (2 / 3)) ? set[0] : (((t >= (1 / 3)) ? set[1] : set[2]));
     } else if (cfMatch(rule, st, v)) {
-      const p = CF_PRESETS[rule.preset] || CF_PRESETS.red;
+      p = CF_PRESETS[rule.preset] || CF_PRESETS.red;
       if (p.fill) {
         out.fill = p.fill;
       }
@@ -176,8 +183,11 @@ async function cfRuleDialog(op) {
   } else if (op !== "dup") {
     fields = `<input class="dlg-input" id="cf-a" value="${escapeHtml(String(def_))}">`;
   }
-  presets = Object.keys(CF_PRESETS).map((k) => `<option value="${k}">${CF_PRESETS[k].label}</option>`).join("");
-  function fn_d(d) {
+  function map_k(k) {
+    return `<option value="${k}">${CF_PRESETS[k].label}</option>`;
+  }
+  presets = Object.keys(CF_PRESETS).map(map_k).join("");
+  function on_open(d) {
     let sel2;
     sel2 = d.querySelector("#cf-preset");
     function upd() {
@@ -191,7 +201,7 @@ async function cfRuleDialog(op) {
     sel2.addEventListener("change", upd);
     upd();
   }
-  r = await openDialog({title: titles[op], width: 420, body: ((((((("<p class=\"dlg-text\">Format cells that " + String(((op === "dup") ? "are <b>duplicates</b>" : (((op === "contains") ? "contain the text" : (((op === "top") ? "rank in the <b>top</b>" : (((op === "bottom") ? "rank in the <b>bottom</b>" : (("are <b>" + titles[op].toUpperCase()) + "</b>")))))))))) + ":</p>") + String(fields)) + "\n            <label class=\"dlg-field\"><span>with</span><select id=\"cf-preset\">") + String(presets)) + "</select></label>\n            <div class=\"cf-preview\" id=\"cf-prev\">AaBbCc 123</div>")), onOpen: fn_d});
+  r = await openDialog({title: titles[op], width: 420, body: ((((((("<p class=\"dlg-text\">Format cells that " + String(((op === "dup") ? "are <b>duplicates</b>" : (((op === "contains") ? "contain the text" : (((op === "top") ? "rank in the <b>top</b>" : (((op === "bottom") ? "rank in the <b>bottom</b>" : (("are <b>" + titles[op].toUpperCase()) + "</b>")))))))))) + ":</p>") + String(fields)) + "\n            <label class=\"dlg-field\"><span>with</span><select id=\"cf-preset\">") + String(presets)) + "</select></label>\n            <div class=\"cf-preview\" id=\"cf-prev\">AaBbCc 123</div>")), onOpen: on_open});
   if (r.value !== "ok") {
     return;
   }
@@ -216,7 +226,10 @@ function cfDescribe(rule) {
     case "scale":
       return ["Color Scale", R, ((("<span class=\"cf-sw\" style=\"background:linear-gradient(90deg," + String(rule.colors.join(","))) + ")\"></span>"))];
     case "icons":
-      return [("Icon Set: " + rule.set), R, ((CF_ICONS[rule.set] || [])).map((i) => `<b style="color:${i.color}">${i.ch}</b>`).join("")];
+      function map_i(i) {
+        return `<b style="color:${i.color}">${i.ch}</b>`;
+      }
+      return [("Icon Set: " + rule.set), R, ((CF_ICONS[rule.set] || [])).map(map_i).join("")];
     case "cell":
       return [(((({gt: "Value > ", lt: "Value < ", eq: "Value = ", between: "Between ", contains: "Contains "}[rule.op] || "")) + rule.a) + (((rule.op === "between") ? (" and " + rule.b) : ""))), R, presetSwatch(rule.preset)];
     case "dup":
@@ -252,45 +265,57 @@ async function cfManage() {
     }
     list.innerHTML = s.cf.length ? s.cf.map(map_rule).join("") : "<p class=\"dlg-hint\">This sheet has no rules yet! Try Home → Conditional Formatting!</p>";
   }
-  function fn_d_2(d) {
+  function on_open_2(d) {
     draw(d);
     function on_click(e) {
-      let del_, up;
+      let del_, up, i;
       del_ = e.target.closest("[data-del]");
       up = e.target.closest("[data-up]");
       if (del_) {
-        change(() => s.cf.splice((+del_.dataset.del), 1));
+        function change_fn_2() {
+          return s.cf.splice((+del_.dataset.del), 1);
+        }
+        change(change_fn_2);
         draw(d);
       }
       if (up) {
-        const i = +up.dataset.up;
-        function change_fn_2() {
+        i = +up.dataset.up;
+        function change_fn_3() {
           const [x] = s.cf.splice(i, 1);
           s.cf.splice((i - 1), 0, x);
         }
-        change(change_fn_2);
+        change(change_fn_3);
         draw(d);
       }
     }
     d.querySelector("#cf-list").addEventListener("click", on_click);
   }
-  await openDialog({title: "Conditional Formatting Rules", width: 520, body: "<div id=\"cf-list\" class=\"cf-list\"></div>", buttons: [{label: "Done", value: "ok", primary: true}], onOpen: fn_d_2});
+  await openDialog({title: "Conditional Formatting Rules", width: 520, body: "<div id=\"cf-list\" class=\"cf-list\"></div>", buttons: [{label: "Done", value: "ok", primary: true}], onOpen: on_open_2});
 }
 function cfClear(all) {
   let s, R;
   s = sh();
   R = rng();
-  function change_fn_3() {
+  function change_fn_4() {
     if (all) {
       s.cf = [];
     } else {
-      s.cf = s.cf.filter((rule) => ((((rule.r1 < R.r0) || (rule.r0 > R.r1)) || (rule.c1 < R.c0)) || (rule.c0 > R.c1)));
+      function keep_rule(rule) {
+        return (((rule.r1 < R.r0) || (rule.r0 > R.r1)) || (rule.c1 < R.c0)) || (rule.c0 > R.c1);
+      }
+      s.cf = s.cf.filter(keep_rule);
     }
   }
-  change(change_fn_3);
+  change(change_fn_4);
   toast((all ? "Cleared every rule on this sheet!" : "Cleared rules from the selection!"));
 }
-CELL_STYLES = [{group: "Good, Bad and Neutral", items: [["Normal", {}], ["Good", {fill: "#c6efce", color: "#006100"}], ["Bad", {fill: "#ffc7ce", color: "#9c0006"}], ["Neutral", {fill: "#ffeb9c", color: "#9c5700"}]]}, {group: "Data and Model", items: [["Calculation", {fill: "#f2f2f2", color: "#fa7d00", b: true, bt: "thin #7f7f7f", bb: "thin #7f7f7f", bl: "thin #7f7f7f", br: "thin #7f7f7f"}], ["Check Cell", {fill: "#a5a5a5", color: "#ffffff", b: true, bt: "thick #3f3f3f", bb: "thick #3f3f3f", bl: "thick #3f3f3f", br: "thick #3f3f3f"}], ["Explanatory", {color: "#7f7f7f", i: true}], ["Input", {fill: "#ffcc99", color: "#3f3f76", bt: "thin #7f7f7f", bb: "thin #7f7f7f", bl: "thin #7f7f7f", br: "thin #7f7f7f"}], ["Linked Cell", {color: "#fa7d00", bb: "double #ff8001"}], ["Note", {fill: "#ffffcc", bt: "thin #b2b2b2", bb: "thin #b2b2b2", bl: "thin #b2b2b2", br: "thin #b2b2b2"}], ["Output", {fill: "#f2f2f2", color: "#3f3f3f", b: true, bt: "thin #3f3f3f", bb: "thin #3f3f3f", bl: "thin #3f3f3f", br: "thin #3f3f3f"}], ["Warning Text", {color: "#ff0000"}]]}, {group: "Titles and Headings", items: [["Title", {size: 20, b: true, color: "#44546a"}], ["Heading 1", {size: 16, b: true, color: "#44546a", bb: "thick #4472c4"}], ["Heading 2", {size: 14, b: true, color: "#44546a", bb: "thick #a2b8e1"}], ["Heading 3", {b: true, color: "#44546a", bb: "thin #8ea9db"}], ["Total", {b: true, bt: "thin #4472c4", bb: "double #4472c4"}]]}, {group: "Themed Cell Styles", items: ["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map((c, i) => [`Accent ${(i + 1)}`, {fill: c, color: "#ffffff"}]).concat(["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map((c, i) => [`20% - Accent ${(i + 1)}`, {fill: mixHex(c, "#ffffff", 0.8)}]))}, {group: "Imbuer Gel", items: [["Gel Lime", {fill: GEL_COLORS[0], color: "#1f4d00", b: true}], ["Gel Sky", {fill: GEL_COLORS[1], color: "#073b66", b: true}], ["Gel Rose", {fill: GEL_COLORS[2], color: "#6b0f2f", b: true}], ["Gel Amber", {fill: GEL_COLORS[3], color: "#5a3d00", b: true}], ["Gel Grape", {fill: GEL_COLORS[4], color: "#3a1670", b: true}], ["Gel Mint", {fill: GEL_COLORS[5], color: "#0b4a3c", b: true}], ["Gel Tangerine", {fill: GEL_COLORS[6], color: "#5c2600", b: true}], ["Gel Glass", {fill: GEL_COLORS[7], color: "#2d3a4a", b: true}]]}];
+function map_c_ds1m(c, i) {
+  return [`Accent ${(i + 1)}`, {fill: c, color: "#ffffff"}];
+}
+function map_c_ds1m_2(c, i) {
+  return [`20% - Accent ${(i + 1)}`, {fill: mixHex(c, "#ffffff", 0.8)}];
+}
+CELL_STYLES = [{group: "Good, Bad and Neutral", items: [["Normal", {}], ["Good", {fill: "#c6efce", color: "#006100"}], ["Bad", {fill: "#ffc7ce", color: "#9c0006"}], ["Neutral", {fill: "#ffeb9c", color: "#9c5700"}]]}, {group: "Data and Model", items: [["Calculation", {fill: "#f2f2f2", color: "#fa7d00", b: true, bt: "thin #7f7f7f", bb: "thin #7f7f7f", bl: "thin #7f7f7f", br: "thin #7f7f7f"}], ["Check Cell", {fill: "#a5a5a5", color: "#ffffff", b: true, bt: "thick #3f3f3f", bb: "thick #3f3f3f", bl: "thick #3f3f3f", br: "thick #3f3f3f"}], ["Explanatory", {color: "#7f7f7f", i: true}], ["Input", {fill: "#ffcc99", color: "#3f3f76", bt: "thin #7f7f7f", bb: "thin #7f7f7f", bl: "thin #7f7f7f", br: "thin #7f7f7f"}], ["Linked Cell", {color: "#fa7d00", bb: "double #ff8001"}], ["Note", {fill: "#ffffcc", bt: "thin #b2b2b2", bb: "thin #b2b2b2", bl: "thin #b2b2b2", br: "thin #b2b2b2"}], ["Output", {fill: "#f2f2f2", color: "#3f3f3f", b: true, bt: "thin #3f3f3f", bb: "thin #3f3f3f", bl: "thin #3f3f3f", br: "thin #3f3f3f"}], ["Warning Text", {color: "#ff0000"}]]}, {group: "Titles and Headings", items: [["Title", {size: 20, b: true, color: "#44546a"}], ["Heading 1", {size: 16, b: true, color: "#44546a", bb: "thick #4472c4"}], ["Heading 2", {size: 14, b: true, color: "#44546a", bb: "thick #a2b8e1"}], ["Heading 3", {b: true, color: "#44546a", bb: "thin #8ea9db"}], ["Total", {b: true, bt: "thin #4472c4", bb: "double #4472c4"}]]}, {group: "Themed Cell Styles", items: ["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map(map_c_ds1m).concat(["#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"].map(map_c_ds1m_2))}, {group: "Imbuer Gel", items: [["Gel Lime", {fill: GEL_COLORS[0], color: "#1f4d00", b: true}], ["Gel Sky", {fill: GEL_COLORS[1], color: "#073b66", b: true}], ["Gel Rose", {fill: GEL_COLORS[2], color: "#6b0f2f", b: true}], ["Gel Amber", {fill: GEL_COLORS[3], color: "#5a3d00", b: true}], ["Gel Grape", {fill: GEL_COLORS[4], color: "#3a1670", b: true}], ["Gel Mint", {fill: GEL_COLORS[5], color: "#0b4a3c", b: true}], ["Gel Tangerine", {fill: GEL_COLORS[6], color: "#5c2600", b: true}], ["Gel Glass", {fill: GEL_COLORS[7], color: "#2d3a4a", b: true}]]}];
 function previewStyle(st) {
   let css;
   css = "";
@@ -324,7 +349,7 @@ function previewStyle(st) {
 function applyCellStyle(st) {
   let s;
   s = sh();
-  function change_fn_4() {
+  function change_fn_5() {
     function for_each_selected_fn_r(r, c) {
       let id, cur, keep, next;
       id = idOf(r, c);
@@ -345,11 +370,17 @@ function applyCellStyle(st) {
     }
     forEachSelected(for_each_selected_fn_r);
   }
-  change(change_fn_4);
+  change(change_fn_5);
   pulseSelection();
 }
 function galleryHtml(groups, cls) {
-  return (((("<div class=\"gal " + String((cls || ""))) + "\">") + String(groups.map((g, gi) => ((((("<div class=\"gal-head\">" + String(escapeHtml(g.group))) + "</div><div class=\"gal-grid\">") + String(g.items.map((it, ii) => `<button class="gal-item" data-g="${gi}" data-i="${ii}" style="${previewStyle(it[1])}" title="${escapeHtml(it[0])}">${escapeHtml(it[0])}</button>`).join(""))) + "</div>"))).join(""))) + "</div>");
+  function map_g(g, gi) {
+    function map_it(it, ii) {
+      return `<button class="gal-item" data-g="${gi}" data-i="${ii}" style="${previewStyle(it[1])}" title="${escapeHtml(it[0])}">${escapeHtml(it[0])}</button>`;
+    }
+    return (((("<div class=\"gal-head\">" + String(escapeHtml(g.group))) + "</div><div class=\"gal-grid\">") + String(g.items.map(map_it).join(""))) + "</div>");
+  }
+  return (((("<div class=\"gal " + String((cls || ""))) + "\">") + String(groups.map(map_g).join(""))) + "</div>");
 }
 TABLE_STYLES = [["Blue", "#4472c4"], ["Orange", "#ed7d31"], ["Gray", "#7f7f7f"], ["Gold", "#bf8f00"], ["Sky", "#2e86c1"], ["Green", "#548235"], ["Lime", "#5fa700"], ["Purple", "#7030a0"], ["Rose", "#c2185b"], ["Teal", "#00897b"]];
 function tableThumb(color, light) {
@@ -374,11 +405,12 @@ function applyTableStyle(color, light) {
   s = sh();
   band = mixHex(color, "#ffffff", (light ? 0.92 : 0.8));
   line = mixHex(color, "#ffffff", 0.45);
-  function change_fn_5() {
+  function change_fn_6() {
+    let id, st;
     for (let r = R.r0; r <= R.r1; r += 1) {
       for (let c = R.c0; c <= R.c1; c += 1) {
-        const id = idOf(r, c);
-        const st = Object.assign({}, (s.styles[id] || {}));
+        id = idOf(r, c);
+        st = Object.assign({}, (s.styles[id] || {}));
         delete st.fill;
         delete st.color;
         delete st.bt;
@@ -406,7 +438,7 @@ function applyTableStyle(color, light) {
     sel.anchor = {r: R.r0, c: R.c0};
     sel.focus = {r: R.r1, c: R.c1};
   }
-  change(change_fn_5, {rebuild: true});
+  change(change_fn_6, {rebuild: true});
   for (let r = R.r0; r <= R.r1; r += 1) {
     for (let c = R.c0; c <= R.c1; c += 1) {
       animCell(r, c, "pop", ((((r - R.r0)) * 30) + (((c - R.c0)) * 12)));
@@ -419,11 +451,14 @@ selectedChart = null;
 animateChartIds = new Set();
 function chartSheetIndex(ch) {
   let i;
-  i = book.sheets.findIndex((s) => s.charts.includes(ch));
+  function find_index_s(s) {
+    return s.charts.includes(ch);
+  }
+  i = book.sheets.findIndex(find_index_s);
   return (i < 0) ? book.active : i;
 }
 function chartData(ch) {
-  let si, R, vals, isText, num, rows, cols, headRow, catCol, dr0, dc0, nR, nC, byCol, cats, series;
+  let si, R, vals, rows, cols, headRow, catCol, dr0, dc0, nR, nC, byCol, cats, series;
   si = chartSheetIndex(ch);
   R = ch.src;
   vals = calc.values[si] || {};
@@ -432,8 +467,12 @@ function chartData(ch) {
     v = vals[idOf(r, c)];
     return (v === undefined) ? null : v;
   }
-  isText = (v) => (((typeof v) === "string") && (v !== ""));
-  num = (v) => (((typeof v) === "number") ? v : ((((typeof v) === "boolean") ? (+v) : null)));
+  function isText(v) {
+    return ((typeof v) === "string") && (v !== "");
+  }
+  function num(v) {
+    return ((typeof v) === "number") ? v : ((((typeof v) === "boolean") ? (+v) : null));
+  }
   rows = (R.r1 - R.r0) + 1;
   cols = (R.c1 - R.c0) + 1;
   headRow = false;
@@ -506,7 +545,13 @@ function niceScale(lo, hi, ticks) {
   span = hi - lo;
   raw = span / Math.max(1, ticks);
   mag = Math.pow(10, Math.floor(Math.log10(raw)));
-  step = [1, 2, 2.5, 5, 10].map((m) => (m * mag)).find((s) => (s >= raw)) || (10 * mag);
+  function map_m(m) {
+    return m * mag;
+  }
+  function find_s(s) {
+    return s >= raw;
+  }
+  step = [1, 2, 2.5, 5, 10].map(map_m).find(find_s) || (10 * mag);
   min = Math.floor((lo / step)) * step;
   max = Math.ceil((hi / step)) * step;
   out = [];
@@ -530,9 +575,11 @@ function shortNum(v) {
   return fmtGeneral((Math.round((v * 1000)) / 1000));
 }
 function arcPath(cx, cy, r0, r1, a0, a1) {
-  let big, p;
+  let big;
   big = ((a1 - a0) > Math.PI) ? 1 : 0;
-  p = (r, a) => `${((cx + (r * Math.cos(a)))).toFixed(2)} ${((cy + (r * Math.sin(a)))).toFixed(2)}`;
+  function p(r, a) {
+    return `${((cx + (r * Math.cos(a)))).toFixed(2)} ${((cy + (r * Math.sin(a)))).toFixed(2)}`;
+  }
   if ((a1 - a0) >= ((Math.PI * 2) - 1e-6)) {
     a1 = (a0 + (Math.PI * 2)) - 1e-4;
   }
@@ -542,7 +589,7 @@ function arcPath(cx, cy, r0, r1, a0, a1) {
   return `M${p(r1, a0)} A${r1} ${r1} 0 ${big} 1 ${p(r1, a1)} L${p(r0, a1)} A${r0} ${r0} 0 ${big} 0 ${p(r0, a0)} Z`;
 }
 function chartSvg(ch, W, H) {
-  let esc, dark, ink, grid, color, svg, pie, legendItems, rowsL, lx, showLegend, legendH, legendSvg, bottom, all, lo, hi, sc, labW, horiz, catLabW, L, T, Rm, B, pw, ph, vy, vx, n, every;
+  let esc, dark, ink, grid, svg, pie, legendItems, rowsL, lx, showLegend, legendH, legendSvg, bottom, vals, total, cx, cy, R, inner, mid, a, all, lo, hi, sc, labW, horiz, catLabW, L, T, Rm, B, pw, ph, n, every, xs, xsN, xsc, sx, ys, groupW, bw, step, px, order;
   if (ch.type === "image") {
     return (((((((((((((("<svg viewBox=\"0 0 " + String(W)) + " ") + String(H)) + "\" width=\"") + String(W)) + "\" height=\"") + String(H)) + "\"><image href=\"") + String(escapeHtml((ch.img || "")))) + "\" x=\"0\" y=\"0\" width=\"") + String(W)) + "\" height=\"") + String(H)) + "\" preserveAspectRatio=\"xMidYMid meet\"/></svg>");
   }
@@ -554,10 +601,18 @@ function chartSvg(ch, W, H) {
   if ((!series.length) || (!cats.length)) {
     return `<svg viewBox="0 0 ${W} ${H}"><text x="${(W / 2)}" y="${(H / 2)}" text-anchor="middle" fill="${ink}" font-size="12">No data to chart!</text></svg>`;
   }
-  color = (i) => CHART_COLORS[(i % CHART_COLORS.length)];
+  function color(i) {
+    return CHART_COLORS[(i % CHART_COLORS.length)];
+  }
   svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-size="11" fill="${ink}">`;
   pie = (ch.type === "pie") || (ch.type === "doughnut");
-  legendItems = ((pie ? cats.map((c, i) => ({name: c, color: color(i)})) : series.map((s, i) => ({name: s.name, color: color(i)})))).slice(0, 16);
+  function map_c(c, i) {
+    return {name: c, color: color(i)};
+  }
+  function map_s(s, i) {
+    return {name: s.name, color: color(i)};
+  }
+  legendItems = ((pie ? cats.map(map_c) : series.map(map_s))).slice(0, 16);
   rowsL = [[]];
   lx = 0;
   function each_it(it) {
@@ -576,23 +631,35 @@ function chartSvg(ch, W, H) {
   legendH = showLegend ? ((rowsL.length * 16) + 8) : 0;
   function map_row(row, ri) {
     let width, x0, y;
-    width = row.reduce((a, it) => ((a + it.w) + 10), (-10));
+    function reduce_a_2(a, it) {
+      return (a + it.w) + 10;
+    }
+    width = row.reduce(reduce_a_2, (-10));
     x0 = Math.max(4, (((W - width)) / 2));
     y = ((H - legendH) + 14) + (ri * 16);
-    return row.map((it) => `<rect x="${((x0 + it.x)).toFixed(1)}" y="${(y - 8)}" width="9" height="9" rx="2" fill="${it.color}"/><text x="${(((x0 + it.x) + 13)).toFixed(1)}" y="${y}">${esc(it.name)}</text>`).join("");
+    function map_it_2(it) {
+      return `<rect x="${((x0 + it.x)).toFixed(1)}" y="${(y - 8)}" width="9" height="9" rx="2" fill="${it.color}"/><text x="${(((x0 + it.x) + 13)).toFixed(1)}" y="${y}">${esc(it.name)}</text>`;
+    }
+    return row.map(map_it_2).join("");
   }
   legendSvg = (("<g class=\"legend\">" + String(rowsL.map(map_row).join(""))) + "</g>");
   bottom = legendH;
   if (pie) {
-    const vals = series[0].vals.map((v) => ((v && (v > 0)) ? v : 0));
-    const total = vals.reduce((a, b) => (a + b), 0);
-    const cx = W / 2;
-    const cy = (((H - bottom)) / 2) + 2;
-    const R = Math.max(10, ((Math.min(W, (H - bottom)) / 2) - 12));
-    const inner = (ch.type === "doughnut") ? (R * 0.55) : 0;
-    const mid = `m${ch.id}${Math.random().toString(36).slice(2, 6)}`;
+    function map_v(v) {
+      return (v && (v > 0)) ? v : 0;
+    }
+    vals = series[0].vals.map(map_v);
+    function reduce_a_3(a, b) {
+      return a + b;
+    }
+    total = vals.reduce(reduce_a_3, 0);
+    cx = W / 2;
+    cy = (((H - bottom)) / 2) + 2;
+    R = Math.max(10, ((Math.min(W, (H - bottom)) / 2) - 12));
+    inner = (ch.type === "doughnut") ? (R * 0.55) : 0;
+    mid = `m${ch.id}${Math.random().toString(36).slice(2, 6)}`;
     svg += `<defs><mask id="${mid}"><circle class="sweep" cx="${cx}" cy="${cy}" r="${((R / 2) + 4)}" fill="none" stroke="#fff" stroke-width="${(R + 10)}" pathLength="1" transform="rotate(-90 ${cx} ${cy})"/></mask></defs><g mask="url(#${mid})">`;
-    let a = (-Math.PI) / 2;
+    a = (-Math.PI) / 2;
     function each_v(v, i) {
       let a1, am, lr;
       if ((!total) || (!v)) {
@@ -616,12 +683,12 @@ function chartSvg(ch, W, H) {
   }
   all = [];
   function each_s_2(s) {
-    function each_v_3(v) {
+    function each_v_2(v) {
       if (v !== null) {
         all.push(v);
       }
     }
-    return s.vals.forEach(each_v_3);
+    return s.vals.forEach(each_v_2);
   }
   series.forEach(each_s_2);
   lo = Math.min(0, ...all);
@@ -631,17 +698,27 @@ function chartSvg(ch, W, H) {
     hi = Math.max(...all);
   }
   sc = niceScale(lo, hi, 5);
-  labW = Math.max(26, ...sc.ticks.map((t) => (shortNum(t).length * 6.4))) + 10;
+  function map_t(t) {
+    return shortNum(t).length * 6.4;
+  }
+  labW = Math.max(26, ...sc.ticks.map(map_t)) + 10;
   horiz = ch.type === "bar";
-  catLabW = horiz ? Math.min(110, (Math.max(30, ...cats.map((c) => (c.length * 6.2))) + 8)) : 0;
+  function map_c_2(c) {
+    return c.length * 6.2;
+  }
+  catLabW = horiz ? Math.min(110, (Math.max(30, ...cats.map(map_c_2)) + 8)) : 0;
   L = horiz ? catLabW : labW;
   T = 10;
   Rm = 14;
   B = 24 + bottom;
   pw = Math.max(10, ((W - L) - Rm));
   ph = Math.max(10, ((H - T) - B));
-  vy = (v) => ((T + ph) - ((((v - sc.min)) / ((sc.max - sc.min))) * ph));
-  vx = (v) => (L + ((((v - sc.min)) / ((sc.max - sc.min))) * pw));
+  function vy(v) {
+    return (T + ph) - ((((v - sc.min)) / ((sc.max - sc.min))) * ph);
+  }
+  function vx(v) {
+    return L + ((((v - sc.min)) / ((sc.max - sc.min))) * pw);
+  }
   function each_t(t) {
     if (horiz) {
       svg += `<line x1="${vx(t)}" x2="${vx(t)}" y1="${T}" y2="${(T + ph)}" stroke="${grid}"/><text x="${vx(t)}" y="${((T + ph) + 15)}" text-anchor="middle">${esc(shortNum(t))}</text>`;
@@ -653,53 +730,62 @@ function chartSvg(ch, W, H) {
   n = cats.length;
   every = Math.max(1, Math.ceil((n / Math.max(1, Math.floor((((horiz ? ph : pw)) / ((horiz ? 16 : 54))))))));
   if (ch.type === "scatter") {
-    const xs = series[0].vals;
-    const xsN = xs.filter((v) => (v !== null));
-    const xsc = niceScale(Math.min(...xsN), Math.max(...xsN), 5);
-    const sx = (v) => (L + ((((v - xsc.min)) / ((xsc.max - xsc.min))) * pw));
+    xs = series[0].vals;
+    function keep_v(v) {
+      return v !== null;
+    }
+    xsN = xs.filter(keep_v);
+    xsc = niceScale(Math.min(...xsN), Math.max(...xsN), 5);
+    function fn_v(v) {
+      return L + ((((v - xsc.min)) / ((xsc.max - xsc.min))) * pw);
+    }
+    sx = fn_v;
     function each_t_2(t) {
       svg += `<text x="${sx(t)}" y="${((T + ph) + 15)}" text-anchor="middle">${esc(shortNum(t))}</text>`;
     }
     xsc.ticks.forEach(each_t_2);
-    const ys = (series.length > 1) ? series.slice(1) : [{name: series[0].name, vals: xs.map((v, i) => (i + 1))}];
+    function map_v_2(v, i) {
+      return i + 1;
+    }
+    ys = (series.length > 1) ? series.slice(1) : [{name: series[0].name, vals: xs.map(map_v_2)}];
     let k = 0;
     function each_s_3(s, si) {
-      function each_v_5(v, i) {
+      function each_v_3(v, i) {
         if ((v === null) || (xs[i] === null)) {
           return;
         }
         svg += `<circle class="dot" style="--i:${((k++))}" cx="${sx(xs[i]).toFixed(1)}" cy="${vy(v).toFixed(1)}" r="4.5" fill="${color(si)}" fill-opacity=".85"><title>(${esc(shortNum(xs[i]))}, ${esc(shortNum(v))})</title></circle>`;
       }
-      return s.vals.forEach(each_v_5);
+      return s.vals.forEach(each_v_3);
     }
     ys.forEach(each_s_3);
   } else if ((ch.type === "column") || (ch.type === "bar")) {
-    const groupW = ((horiz ? ph : pw)) / n;
-    const bw = Math.max(1, ((groupW * 0.72) / series.length));
+    groupW = ((horiz ? ph : pw)) / n;
+    bw = Math.max(1, ((groupW * 0.72) / series.length));
     let k = 0;
     function each_cat(cat, i) {
-      let g0;
+      let g0, lbl;
       g0 = (((horiz ? T : L)) + (i * groupW)) + (groupW * 0.14);
       function each_s_4(s, j) {
-        let v, neg;
+        let v, neg, x0, x1, y0, y1;
         v = s.vals[i];
         if (v === null) {
           return;
         }
         neg = v < 0;
         if (horiz) {
-          const x0 = vx(0);
-          const x1 = vx(v);
+          x0 = vx(0);
+          x1 = vx(v);
           svg += (((((((((((((((((((("<rect class=\"bar h" + String((neg ? " neg" : ""))) + "\" style=\"--i:") + String(((k++)))) + "\" x=\"") + String(Math.min(x0, x1).toFixed(1))) + "\" y=\"") + String(((g0 + (j * bw))).toFixed(1))) + "\" width=\"") + String(Math.abs((x1 - x0)).toFixed(1))) + "\" height=\"") + String(((bw - 1)).toFixed(1))) + "\" rx=\"1.5\" fill=\"") + String(color(j))) + "\"><title>") + String(esc(s.name))) + " · ") + String(esc(cat))) + ": ") + String(esc(shortNum(v)))) + "</title></rect>");
         } else {
-          const y0 = vy(0);
-          const y1 = vy(v);
+          y0 = vy(0);
+          y1 = vy(v);
           svg += (((((((((((((((((((("<rect class=\"bar" + String((neg ? " neg" : ""))) + "\" style=\"--i:") + String(((k++)))) + "\" x=\"") + String(((g0 + (j * bw))).toFixed(1))) + "\" y=\"") + String(Math.min(y0, y1).toFixed(1))) + "\" width=\"") + String(((bw - 1)).toFixed(1))) + "\" height=\"") + String(Math.abs((y1 - y0)).toFixed(1))) + "\" rx=\"1.5\" fill=\"") + String(color(j))) + "\"><title>") + String(esc(s.name))) + " · ") + String(esc(cat))) + ": ") + String(esc(shortNum(v)))) + "</title></rect>");
         }
       }
       series.forEach(each_s_4);
       if ((i % every) === 0) {
-        const lbl = (cat.length > 12) ? (cat.slice(0, 11) + "…") : cat;
+        lbl = (cat.length > 12) ? (cat.slice(0, 11) + "…") : cat;
         if (horiz) {
           svg += `<text x="${(L - 6)}" y="${((((T + (i * groupW)) + (groupW / 2)) + 4)).toFixed(1)}" text-anchor="end">${esc(lbl)}</text>`;
         } else {
@@ -714,19 +800,31 @@ function chartSvg(ch, W, H) {
       svg += `<line x1="${L}" x2="${(L + pw)}" y1="${vy(0)}" y2="${vy(0)}" stroke="${ink}" stroke-opacity=".5"/>`;
     }
   } else {
-    const step = (n > 1) ? (pw / ((n - 1))) : 0;
-    const px = (i) => ((n > 1) ? (L + (i * step)) : (L + (pw / 2)));
+    step = (n > 1) ? (pw / ((n - 1))) : 0;
+    function fn_i(i) {
+      return (n > 1) ? (L + (i * step)) : (L + (pw / 2));
+    }
+    px = fn_i;
     function each_cat_2(cat, i) {
       if ((i % every) === 0) {
         svg += (((((("<text x=\"" + String(px(i).toFixed(1))) + "\" y=\"") + String(((T + ph) + 15))) + "\" text-anchor=\"middle\">") + String(esc(((cat.length > 12) ? (cat.slice(0, 11) + "…") : cat)))) + "</text>");
       }
     }
     cats.forEach(each_cat_2);
-    const order = (ch.type === "area") ? series.map((s, j) => j).reverse() : series.map((s, j) => j);
+    function map_s_2(s, j) {
+      return j;
+    }
+    function map_s_3(s, j) {
+      return j;
+    }
+    order = (ch.type === "area") ? series.map(map_s_2).reverse() : series.map(map_s_3);
     function each_j(j) {
       let s, pts, segs, cur;
       s = series[j];
-      pts = s.vals.map((v, i) => ((v === null) ? null : [px(i), vy(v)]));
+      function map_v_3(v, i) {
+        return (v === null) ? null : [px(i), vy(v)];
+      }
+      pts = s.vals.map(map_v_3);
       segs = [];
       cur = [];
       function each_p(p) {
@@ -743,7 +841,10 @@ function chartSvg(ch, W, H) {
       }
       function each_seg(seg) {
         let d;
-        d = seg.map((p, i) => (((((i ? "L" : "M")) + p[0].toFixed(1)) + " ") + p[1].toFixed(1))).join(" ");
+        function map_p(p, i) {
+          return ((((i ? "L" : "M")) + p[0].toFixed(1)) + " ") + p[1].toFixed(1);
+        }
+        d = seg.map(map_p).join(" ");
         if (ch.type === "area") {
           svg += `<path class="area" d="${d} L${seg[(seg.length - 1)][0].toFixed(1)} ${vy(Math.max(sc.min, 0)).toFixed(1)} L${seg[0][0].toFixed(1)} ${vy(Math.max(sc.min, 0)).toFixed(1)} Z" fill="${color(j)}" fill-opacity=".55"/>`;
         }
@@ -772,7 +873,10 @@ function renderCharts() {
   }
   s = sh();
   z = zf();
-  keep = new Set(s.charts.map((c) => c.id));
+  function map_c_3(c) {
+    return c.id;
+  }
+  keep = new Set(s.charts.map(map_c_3));
   function each_el(el) {
     if (!keep.has(el.dataset.id)) {
       el.remove();
@@ -786,7 +890,10 @@ function renderCharts() {
       el = document.createElement("div");
       el.className = "chart-obj";
       el.dataset.id = ch.id;
-      el.innerHTML = (((((((("<div class=\"chart-head\"><span class=\"chart-title\"></span></div><div class=\"chart-body\"></div><div class=\"chart-stats\" hidden></div>\n                <div class=\"chart-tools\">" + String(CHART_TYPES.map((t) => `<button data-ct="${t[0]}" title="${t[2]}">${ico(t[1])}</button>`).join(""))) + "<span class=\"ct-sep\"></span><button data-ca=\"data\" title=\"Use the selected cells as data\">") + String(ico("table"))) + "</button><button data-ca=\"title\" title=\"Edit title\">") + String(ico("pencil"))) + "</button><button data-ca=\"del\" title=\"Delete chart\">") + String(ico("trash"))) + "</button></div>\n                <i class=\"chart-rz\"></i>");
+      function map_t_2(t) {
+        return `<button data-ct="${t[0]}" title="${t[2]}">${ico(t[1])}</button>`;
+      }
+      el.innerHTML = (((((((("<div class=\"chart-head\"><span class=\"chart-title\"></span></div><div class=\"chart-body\"></div><div class=\"chart-stats\" hidden></div>\n                <div class=\"chart-tools\">" + String(CHART_TYPES.map(map_t_2).join(""))) + "<span class=\"ct-sep\"></span><button data-ca=\"data\" title=\"Use the selected cells as data\">") + String(ico("table"))) + "</button><button data-ca=\"title\" title=\"Edit title\">") + String(ico("pencil"))) + "</button><button data-ca=\"del\" title=\"Delete chart\">") + String(ico("trash"))) + "</button></div>\n                <i class=\"chart-rz\"></i>");
       layer.appendChild(el);
     }
     el.style.left = (ch.x * z) + "px";
@@ -795,7 +902,10 @@ function renderCharts() {
     el.style.height = (ch.h * z) + "px";
     el.classList.toggle("sel", (selectedChart === ch));
     el.dataset.kind = ch.type;
-    el.querySelectorAll("[data-ct]").forEach((b) => b.classList.toggle("on", (b.dataset.ct === ch.type)));
+    function each_b(b) {
+      return b.classList.toggle("on", (b.dataset.ct === ch.type));
+    }
+    el.querySelectorAll("[data-ct]").forEach(each_b);
     el.querySelector(".chart-title").textContent = ch.title;
     animate = animateChartIds.has(ch.id) && prefs.anim;
     animateChartIds.delete(ch.id);
@@ -838,16 +948,22 @@ function insertChart(type) {
   y = Math.round((layout.rowY[R.r0] / z));
   ch = {id: uid(), type: type, src: {r0: R.r0, c0: R.c0, r1: R.r1, c1: R.c1}, x: x, y: y, w: 460, h: 290, title: ""};
   data = chartData(ch);
-  if (!data.series.some((se) => se.vals.some((v) => (v !== null)))) {
+  function any_se(se) {
+    function any_v(v) {
+      return v !== null;
+    }
+    return se.vals.some(any_v);
+  }
+  if (!data.series.some(any_se)) {
     toast("That range has no numbers to chart!");
     return;
   }
   ch.title = (data.series.length === 1) ? data.series[0].name : ((((type === "pie") || (type === "doughnut")) ? data.series[0].name : "Chart Title"));
   animateChartIds.add(ch.id);
-  function change_fn_6() {
+  function change_fn_7() {
     s.charts.push(ch);
   }
-  change(change_fn_6);
+  change(change_fn_7);
   selectedChart = ch;
   renderCharts();
   sc = scroller();
@@ -864,10 +980,13 @@ function deleteChart(ch) {
   }
   el = document.querySelector(`.chart-obj[data-id="${ch.id}"]`);
   function run() {
-    function change_fn_7() {
-      s.charts = s.charts.filter((c) => (c !== ch));
+    function change_fn_8() {
+      function keep_c(c) {
+        return c !== ch;
+      }
+      s.charts = s.charts.filter(keep_c);
     }
-    change(change_fn_7);
+    change(change_fn_8);
     selectedChart = null;
   }
   if (el && prefs.anim) {
@@ -879,13 +998,16 @@ function deleteChart(ch) {
 }
 function selectChart(ch) {
   selectedChart = ch;
-  document.querySelectorAll(".chart-obj").forEach((el) => el.classList.toggle("sel", ((!(!ch)) && (el.dataset.id === ch.id))));
+  function each_el_2(el) {
+    return el.classList.toggle("sel", ((!(!ch)) && (el.dataset.id === ch.id)));
+  }
+  document.querySelectorAll(".chart-obj").forEach(each_el_2);
 }
 function wireCharts() {
   let layer;
   layer = document.getElementById("charts-layer");
   function on_mousedown(e) {
-    let el, ch, tb, resize, z, start, moved;
+    let el, ch, tb, R, resize, z, start, moved;
     el = e.target.closest(".chart-obj");
     if (!el) {
       return;
@@ -895,7 +1017,10 @@ function wireCharts() {
     if (isEditing()) {
       commitEdit(0, 0);
     }
-    ch = sh().charts.find((c) => (c.id === el.dataset.id));
+    function find_c(c) {
+      return c.id === el.dataset.id;
+    }
+    ch = sh().charts.find(find_c);
     if (!ch) {
       return;
     }
@@ -903,10 +1028,10 @@ function wireCharts() {
     tb = e.target.closest("[data-ct], [data-ca]");
     if (tb) {
       if (tb.dataset.ct) {
-        function change_fn_8() {
+        function change_fn_9() {
           ch.type = tb.dataset.ct;
         }
-        change(change_fn_8);
+        change(change_fn_9);
         animateChartIds.add(ch.id);
         renderCharts();
         playAeroClickSound(700, 0.06);
@@ -915,15 +1040,15 @@ function wireCharts() {
       } else if (tb.dataset.ca === "title") {
         editChartTitle(ch);
       } else if (tb.dataset.ca === "data") {
-        const R = rng();
+        R = rng();
         if (rangeSize(R) < 2) {
           toast("Select the new data on the sheet first!");
           return;
         }
-        function change_fn_9() {
+        function change_fn_10() {
           ch.src = {r0: R.r0, c0: R.c0, r1: R.r1, c1: R.c1};
         }
-        change(change_fn_9);
+        change(change_fn_10);
         animateChartIds.add(ch.id);
         renderCharts();
       }
@@ -958,7 +1083,7 @@ function wireCharts() {
       }
       dx = ((ev.clientX - start.x)) / z;
       dy = ((ev.clientY - start.y)) / z;
-      function change_fn_10() {
+      function change_fn_11() {
         if (resize) {
           ch.w = Math.round(Math.max(180, (start.w + dx)));
           ch.h = Math.round(Math.max(140, (start.h + dy)));
@@ -967,7 +1092,7 @@ function wireCharts() {
           ch.y = Math.round(Math.max(0, (start.cy + dy)));
         }
       }
-      change(change_fn_10, {animate: false});
+      change(change_fn_11, {animate: false});
     }
     document.addEventListener("mousemove", move);
     document.addEventListener("mouseup", up, {once: true});
@@ -979,7 +1104,10 @@ function wireCharts() {
     if ((!el) || (!e.target.closest(".chart-head"))) {
       return;
     }
-    ch = sh().charts.find((c) => (c.id === el.dataset.id));
+    function find_c_2(c) {
+      return c.id === el.dataset.id;
+    }
+    ch = sh().charts.find(find_c_2);
     if (ch) {
       editChartTitle(ch);
     }
@@ -992,36 +1120,48 @@ function wireCharts() {
       return;
     }
     e.preventDefault();
-    ch = sh().charts.find((c) => (c.id === el.dataset.id));
+    function find_c_3(c) {
+      return c.id === el.dataset.id;
+    }
+    ch = sh().charts.find(find_c_3);
     if (!ch) {
       return;
     }
     selectChart(ch);
-    function fn_2() {
-      function map_t_2(t) {
-        function fn_3() {
-          function change_fn_14() {
+    function sub_2() {
+      function map_t_3(t) {
+        function run_2() {
+          function change_fn_12() {
             ch.type = t[0];
           }
-          change(change_fn_14);
+          change(change_fn_12);
           animateChartIds.add(ch.id);
           renderCharts();
         }
-        return {label: t[2], icon: t[1], checked: (ch.type === t[0]), run: fn_3};
+        return {label: t[2], icon: t[1], checked: (ch.type === t[0]), run: run_2};
       }
-      return CHART_TYPES.map(map_t_2);
+      return CHART_TYPES.map(map_t_3);
     }
-    function fn_4() {
-      function change_fn_16() {
+    function run_3() {
+      return editChartTitle(ch);
+    }
+    function run_4() {
+      return selectRange(ch.src, {shine: true});
+    }
+    function run_5() {
+      function change_fn_13() {
         ch.stats = !ch.stats;
       }
-      return change(change_fn_16);
+      return change(change_fn_13);
     }
-    function fn_5() {
+    function run_6() {
       animateChartIds.add(ch.id);
       renderCharts();
     }
-    openMenu(null, [{label: "Change Chart Type", icon: "chartColumn", sub: fn_2}, {label: "Edit Title", icon: "pencil", run: () => editChartTitle(ch)}, {label: "Select Source Data", icon: "table", run: () => selectRange(ch.src, {shine: true})}, {label: "Show Statistics", icon: "calc", checked: (!(!ch.stats)), title: "Median, standard deviation and trend of the first series!", run: fn_4}, {label: "Replay Animation", icon: "sparkle", run: fn_5}, {sep: true}, {label: "Delete Chart", icon: "trash", run: () => deleteChart(ch)}], {point: {x: e.clientX, y: e.clientY}});
+    function run_7() {
+      return deleteChart(ch);
+    }
+    openMenu(null, [{label: "Change Chart Type", icon: "chartColumn", sub: sub_2}, {label: "Edit Title", icon: "pencil", run: run_3}, {label: "Select Source Data", icon: "table", run: run_4}, {label: "Show Statistics", icon: "calc", checked: (!(!ch.stats)), title: "Median, standard deviation and trend of the first series!", run: run_5}, {label: "Replay Animation", icon: "sparkle", run: run_6}, {sep: true}, {label: "Delete Chart", icon: "trash", run: run_7}], {point: {x: e.clientX, y: e.clientY}});
   }
   layer.addEventListener("contextmenu", on_contextmenu);
   function on_mousedown_2(e) {
@@ -1032,19 +1172,24 @@ function wireCharts() {
   document.addEventListener("mousedown", on_mousedown_2);
 }
 function renderChartStats(ch, el) {
-  let data, nums, sig, fmt, r;
+  let data, nums, sig, r;
   if ((typeof RadiiStats) === "undefined") {
     el.hidden = true;
     return;
   }
   data = chartData(ch);
-  nums = ((data.series[0] ? data.series[0].vals : [])).filter((v) => (v !== null));
+  function keep_v_2(v) {
+    return v !== null;
+  }
+  nums = ((data.series[0] ? data.series[0].vals : [])).filter(keep_v_2);
   sig = nums.join(",");
   if (el._sig === sig) {
     return;
   }
   el._sig = sig;
-  fmt = (v) => (((v === null) || (v === undefined)) ? "n/a" : shortNum((Math.round((v * 10000)) / 10000)));
+  function fmt(v) {
+    return ((v === null) || (v === undefined)) ? "n/a" : shortNum((Math.round((v * 10000)) / 10000));
+  }
   r = RadiiStats.summary(nums);
   el.textContent = `median ${fmt(r.median)} · stdev ${fmt(r.stdev)} · trend ${fmt(r.slope)}/pt + ${fmt(r.intercept)}`;
 }
@@ -1054,13 +1199,13 @@ async function editChartTitle(ch) {
   if (v === null) {
     return;
   }
-  function change_fn_17() {
+  function change_fn_14() {
     ch.title = v;
   }
-  change(change_fn_17);
+  change(change_fn_14);
 }
 function sparkValues(spec) {
-  let refs, x, s, out;
+  let refs, x, s, out, v;
   refs = FormulaEngine.refsIn(("=" + spec.src));
   if (!refs.length) {
     return [];
@@ -1070,16 +1215,19 @@ function sparkValues(spec) {
   out = [];
   for (let r = x.r0; r <= Math.min(x.r1, s.rows); r += 1) {
     for (let c = x.c0; c <= Math.min(x.c1, (s.cols - 1)); c += 1) {
-      const v = valueAt(r, c);
+      v = valueAt(r, c);
       out.push((((typeof v) === "number") ? v : null));
     }
   }
   return out;
 }
 function sparkSvg(spec, r, c) {
-  let vals, nums, w, h, lo, hi, color, body;
+  let vals, nums, w, h, lo, hi, color, body, y, x, pts, last, bw, base;
   vals = sparkValues(spec);
-  nums = vals.filter((v) => (v !== null));
+  function keep_v_3(v) {
+    return v !== null;
+  }
+  nums = vals.filter(keep_v_3);
   w = Math.max(10, (Math.round((colWidth(c) * zf())) - 8));
   h = Math.max(8, (Math.round((rowHeight(r) * zf())) - 7));
   if (!nums.length) {
@@ -1091,19 +1239,32 @@ function sparkSvg(spec, r, c) {
   body = "";
   if (spec.type === "line") {
     const n = vals.length;
-    const y = (v) => ((hi === lo) ? (h / 2) : (2 + (((h - 4)) * ((1 - (((v - lo)) / ((hi - lo))))))));
-    const x = (i) => ((n > 1) ? (2 + ((((w - 4)) * i) / ((n - 1)))) : (w / 2));
-    const pts = vals.map((v, i) => ((v === null) ? null : [x(i), y(v)])).filter(Boolean);
-    body = (((("<polyline class=\"spk-ln\" pathLength=\"1\" points=\"" + String(pts.map((p) => ((p[0].toFixed(1) + ",") + p[1].toFixed(1))).join(" "))) + "\" fill=\"none\" stroke=\"") + String(color)) + "\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>");
-    const last = pts[(pts.length - 1)];
+    function fn_v_2(v) {
+      return (hi === lo) ? (h / 2) : (2 + (((h - 4)) * ((1 - (((v - lo)) / ((hi - lo)))))));
+    }
+    y = fn_v_2;
+    function fn_i_2(i) {
+      return (n > 1) ? (2 + ((((w - 4)) * i) / ((n - 1)))) : (w / 2);
+    }
+    x = fn_i_2;
+    function map_v_4(v, i) {
+      return (v === null) ? null : [x(i), y(v)];
+    }
+    pts = vals.map(map_v_4).filter(Boolean);
+    function map_p_2(p) {
+      return (p[0].toFixed(1) + ",") + p[1].toFixed(1);
+    }
+    body = (((("<polyline class=\"spk-ln\" pathLength=\"1\" points=\"" + String(pts.map(map_p_2).join(" "))) + "\" fill=\"none\" stroke=\"") + String(color)) + "\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>");
+    last = pts[(pts.length - 1)];
     if (last) {
       body += `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.2" fill="#d13438"/>`;
     }
   } else {
     const n = vals.length;
-    const bw = ((w - 2)) / n;
-    const base = (spec.type === "winloss") ? (h / 2) : (((lo < 0) ? ((h * hi) / ((hi - lo))) : h));
-    function each_v_6(v, i) {
+    bw = ((w - 2)) / n;
+    base = (spec.type === "winloss") ? (h / 2) : (((lo < 0) ? ((h * hi) / ((hi - lo))) : h));
+    function each_v_4(v, i) {
+      let span;
       if (v === null) {
         return;
       }
@@ -1116,13 +1277,13 @@ function sparkSvg(spec, r, c) {
           return;
         }
       } else {
-        const span = (Math.max(hi, 0) - Math.min(lo, 0)) || 1;
+        span = (Math.max(hi, 0) - Math.min(lo, 0)) || 1;
         hh = Math.max(1, ((Math.abs(v) / span) * ((h - 1))));
         y = (v >= 0) ? (base - hh) : base;
       }
       body += (((((((((("<rect x=\"" + String((((1 + (i * bw)) + (bw * 0.12))).toFixed(1))) + "\" y=\"") + String(y.toFixed(1))) + "\" width=\"") + String(((bw * 0.76)).toFixed(1))) + "\" height=\"") + String(hh.toFixed(1))) + "\" fill=\"") + String(((v < 0) ? "#d13438" : color))) + "\"/>");
     }
-    vals.forEach(each_v_6);
+    vals.forEach(each_v_4);
   }
   return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 }
@@ -1156,7 +1317,7 @@ async function insertSparkline(type) {
     }
   }
   rowsData = (d.r1 - d.r0) + 1;
-  function change_fn_18() {
+  function change_fn_15() {
     if ((locCells.length > 1) && (locCells.length === rowsData)) {
       function each_p_3(p, i) {
         s.sparks[idOf(p.r, p.c)] = {type: type, src: rangeText({r0: (d.r0 + i), r1: (d.r0 + i), c0: d.c0, c1: d.c1})};
@@ -1166,8 +1327,11 @@ async function insertSparkline(type) {
       s.sparks[idOf(locCells[0].r, locCells[0].c)] = {type: type, src: rangeText({r0: d.r0, r1: d.r1, c0: d.c0, c1: d.c1})};
     }
   }
-  change(change_fn_18);
-  locCells.forEach((p, i) => animCell(p.r, p.c, "pop", (i * 40)));
+  change(change_fn_15);
+  function each_p_4(p, i) {
+    return animCell(p.r, p.c, "pop", (i * 40));
+  }
+  locCells.forEach(each_p_4);
 }
 function sortTarget() {
   let R;
@@ -1201,8 +1365,10 @@ function guessHeader(R) {
   return !(!((st && ((st.b || st.fill)))));
 }
 function sortCompare(a, b) {
-  let blank, rank, ra, rb;
-  blank = (v) => (((v === null) || (v === undefined)) || (v === ""));
+  let ra, rb;
+  function blank(v) {
+    return ((v === null) || (v === undefined)) || (v === "");
+  }
   if (blank(a) && blank(b)) {
     return 0;
   }
@@ -1212,7 +1378,9 @@ function sortCompare(a, b) {
   if (blank(b)) {
     return -1;
   }
-  rank = (v) => (((typeof v) === "number") ? 0 : ((((typeof v) === "string") ? 1 : ((((typeof v) === "boolean") ? 2 : 3)))));
+  function rank(v) {
+    return ((typeof v) === "number") ? 0 : ((((typeof v) === "string") ? 1 : ((((typeof v) === "boolean") ? 2 : 3))));
+  }
   ra = rank(a);
   rb = rank(b);
   if (ra !== rb) {
@@ -1230,7 +1398,7 @@ function sortCompare(a, b) {
   return 0;
 }
 function sortRows(R, keys, header) {
-  let s, top, rows, sorted, moves, ghosts;
+  let s, top, rows, cells, sorted, moves, ghosts;
   s = sh();
   top = R.r0 + ((header ? 1 : 0));
   if (top >= (R.r1 + 1)) {
@@ -1238,17 +1406,24 @@ function sortRows(R, keys, header) {
   }
   rows = [];
   for (let r = top; r <= R.r1; r += 1) {
-    const cells = [];
+    cells = [];
     for (let c = R.c0; c <= R.c1; c += 1) {
       const id = idOf(r, c);
       cells.push({raw: s.data[id], st: s.styles[id], note: s.notes[id], spark: s.sparks[id]});
     }
-    rows.push({r: r, cells: cells, keys: keys.map((k) => valueAt(r, k.c))});
+    function map_k_2(k) {
+      return valueAt(r, k.c);
+    }
+    rows.push({r: r, cells: cells, keys: keys.map(map_k_2)});
   }
-  function compare_a(a, b) {
+  function compare_a_2(a, b) {
+    let bothBlankish, d;
     for (let i = 0; i < keys.length; i += 1) {
-      const bothBlankish = [a.keys[i], b.keys[i]].some((v) => ((v === null) || (v === "")));
-      let d = sortCompare(a.keys[i], b.keys[i]);
+      function any_v_2(v) {
+        return (v === null) || (v === "");
+      }
+      bothBlankish = [a.keys[i], b.keys[i]].some(any_v_2);
+      d = sortCompare(a.keys[i], b.keys[i]);
       if (keys[i].desc && (!bothBlankish)) {
         d = -d;
       }
@@ -1258,14 +1433,20 @@ function sortRows(R, keys, header) {
     }
     return a.r - b.r;
   }
-  sorted = rows.slice().sort(compare_a);
-  moves = sorted.map((row, i) => ({from: row.r, to: (top + i)})).filter((m) => (m.from !== m.to));
+  sorted = rows.slice().sort(compare_a_2);
+  function map_row_2(row, i) {
+    return {from: row.r, to: (top + i)};
+  }
+  function keep_m(m) {
+    return m.from !== m.to;
+  }
+  moves = sorted.map(map_row_2).filter(keep_m);
   if (!moves.length) {
     toast("Already sorted!");
     return;
   }
   ghosts = prefs.anim ? captureRows(R, moves) : null;
-  function change_fn_19() {
+  function change_fn_16() {
     function each_row(row, i) {
       const r = top + i;
       function each_cell(cell, j) {
@@ -1297,24 +1478,24 @@ function sortRows(R, keys, header) {
     }
     sorted.forEach(each_row);
   }
-  change(change_fn_19);
+  change(change_fn_16);
   if (ghosts) {
     flyRows(R, ghosts);
   }
   playAeroClickSound(680, 0.08);
 }
 function captureRows(R, moves) {
-  function map_m(m) {
-    let html;
+  function map_m_2(m) {
+    let html, td, left;
     html = "";
     for (let c = R.c0; c <= Math.min(R.c1, (R.c0 + 30)); c += 1) {
-      const td = cellEls[m.from][c];
-      const left = layout.colX[c] - layout.colX[R.c0];
+      td = cellEls[m.from][c];
+      left = layout.colX[c] - layout.colX[R.c0];
       html += (((((((((("<div class=\"fly-cell\" style=\"left:" + String(left)) + "px;top:0;width:") + String((layout.colX[(c + 1)] - layout.colX[c]))) + "px;height:") + String((layout.rowY[(m.from + 1)] - layout.rowY[m.from]))) + "px;") + String(td.style.cssText.replace(/position:\s*sticky;?|top:[^;]+;|left:[^;]+;|z-index:[^;]+;/g, ""))) + "\">") + String(td.innerHTML)) + "</div>");
     }
     return {from: m.from, to: m.to, html: html};
   }
-  return moves.slice(0, 160).map(map_m);
+  return moves.slice(0, 160).map(map_m_2);
 }
 function flyRows(R, ghosts) {
   let ov, w;
@@ -1331,7 +1512,10 @@ function flyRows(R, ghosts) {
     el.innerHTML = g.html;
     ov.appendChild(el);
     cells = cellEls[g.to].slice(R.c0, (R.c1 + 1));
-    cells.forEach((td) => td.classList.add("ghosted"));
+    function each_td(td) {
+      return td.classList.add("ghosted");
+    }
+    cells.forEach(each_td);
     function frame() {
       el.style.transitionDelay = Math.min(240, (i * 6)) + "ms";
       el.style.transform = `translateY(${(layout.rowY[g.to] - layout.rowY[g.from])}px)`;
@@ -1340,7 +1524,10 @@ function flyRows(R, ghosts) {
     requestAnimationFrame(frame);
     function later() {
       el.remove();
-      cells.forEach((td) => td.classList.remove("ghosted"));
+      function each_td_2(td) {
+        return td.classList.remove("ghosted");
+      }
+      cells.forEach(each_td_2);
     }
     setTimeout(later, (560 + Math.min(240, (i * 6))));
   }
@@ -1358,15 +1545,20 @@ function quickSort(desc) {
   sortRows(R, [{c: c, desc: desc}], header);
 }
 async function customSortDialog() {
-  let R, header, colOpts, r, d, keys, c2;
+  let R, header, r, d, keys, c2;
   R = sortTarget();
   if (!R) {
     toast("Pick a cell inside your data first!");
     return;
   }
   header = guessHeader(R);
-  colOpts = (hdr) => range(R.c0, R.c1).map((c) => ((((("<option value=\"" + String(c)) + "\">") + String(escapeHtml(((hdr && displayText(R.r0, c)) ? displayText(R.r0, c) : ("Column " + getColumnName(c)))))) + "</option>"))).join("");
-  function fn_d_3(d) {
+  function colOpts(hdr) {
+    function map_c_4(c) {
+      return (((("<option value=\"" + String(c)) + "\">") + String(escapeHtml(((hdr && displayText(R.r0, c)) ? displayText(R.r0, c) : ("Column " + getColumnName(c)))))) + "</option>");
+    }
+    return range(R.c0, R.c1).map(map_c_4).join("");
+  }
+  function on_open_3(d) {
     d.querySelector("#cs-c1").value = Math.max(R.c0, Math.min(R.c1, sel.act.c));
     function on_change(e) {
       let v1, v2;
@@ -1379,7 +1571,7 @@ async function customSortDialog() {
     }
     d.querySelector("#cs-head").addEventListener("change", on_change);
   }
-  r = await openDialog({title: "Sort", width: 440, body: ((((((((("<label class=\"dlg-check\"><input type=\"checkbox\" id=\"cs-head\"" + String((header ? " checked" : ""))) + "> My data has headers</label>\n            <div class=\"sort-row\"><span>Sort by</span><select id=\"cs-c1\">") + String(colOpts(header))) + "</select><select id=\"cs-o1\"><option value=\"0\">A → Z (smallest first)</option><option value=\"1\">Z → A (largest first)</option></select></div>\n            <div class=\"sort-row\"><span>Then by</span><select id=\"cs-c2\"><option value=\"-1\">(none)</option>") + String(colOpts(header))) + "</select><select id=\"cs-o2\"><option value=\"0\">A → Z</option><option value=\"1\">Z → A</option></select></div>\n            <p class=\"dlg-hint\">Sorting ") + String(rangeText(R))) + "!</p>")), onOpen: fn_d_3});
+  r = await openDialog({title: "Sort", width: 440, body: ((((((((("<label class=\"dlg-check\"><input type=\"checkbox\" id=\"cs-head\"" + String((header ? " checked" : ""))) + "> My data has headers</label>\n            <div class=\"sort-row\"><span>Sort by</span><select id=\"cs-c1\">") + String(colOpts(header))) + "</select><select id=\"cs-o1\"><option value=\"0\">A → Z (smallest first)</option><option value=\"1\">Z → A (largest first)</option></select></div>\n            <div class=\"sort-row\"><span>Then by</span><select id=\"cs-c2\"><option value=\"-1\">(none)</option>") + String(colOpts(header))) + "</select><select id=\"cs-o2\"><option value=\"0\">A → Z</option><option value=\"1\">Z → A</option></select></div>\n            <p class=\"dlg-hint\">Sorting ") + String(rangeText(R))) + "!</p>")), onOpen: on_open_3});
   if (r.value !== "ok") {
     return;
   }
@@ -1398,7 +1590,10 @@ function computeFilterHidden() {
   if ((!f) || (!f.cols)) {
     return;
   }
-  cols = Object.keys(f.cols).filter((k) => (f.cols[k] && f.cols[k].length));
+  function keep_k(k) {
+    return f.cols[k] && f.cols[k].length;
+  }
+  cols = Object.keys(f.cols).filter(keep_k);
   if (!cols.length) {
     return;
   }
@@ -1412,13 +1607,13 @@ function computeFilterHidden() {
   }
 }
 function toggleFilter() {
-  let s, R;
+  let s, R, u;
   s = sh();
   if (s.filter) {
-    function change_fn_20() {
+    function change_fn_17() {
       s.filter = null;
     }
-    change(change_fn_20, {rebuild: true});
+    change(change_fn_17, {rebuild: true});
     toast("Filter removed!");
     return;
   }
@@ -1431,23 +1626,23 @@ function toggleFilter() {
     R = currentRegion(R.r0, R.c0);
   }
   if (R.r0 === R.r1) {
-    const u = usedBounds();
+    u = usedBounds();
     R = Object.assign({}, R, {r1: Math.max(R.r1, u.r1)});
   }
-  function change_fn_21() {
+  function change_fn_18() {
     s.filter = {r0: R.r0, c0: R.c0, r1: R.r1, c1: R.c1, cols: {}};
   }
-  change(change_fn_21, {rebuild: true});
+  change(change_fn_18, {rebuild: true});
   for (let c = R.c0; c <= R.c1; c += 1) {
     animCell(R.r0, c, "pop", (((c - R.c0)) * 40));
   }
   toast("Filter on! Use the arrows in the header row!");
 }
 function applyFilterCol(c, excluded) {
-  let s, before, n;
+  let s, before, n, r;
   s = sh();
   before = Object.assign({}, filterHidden);
-  function change_fn_22() {
+  function change_fn_19() {
     if (!s.filter.cols) {
       s.filter.cols = {};
     }
@@ -1457,11 +1652,11 @@ function applyFilterCol(c, excluded) {
       delete s.filter.cols[c];
     }
   }
-  change(change_fn_22, {rebuild: true});
+  change(change_fn_19, {rebuild: true});
   n = 0;
   for (let k of Object.keys(before)) {
     if ((!filterHidden[k]) && (n < 60)) {
-      const r = +k;
+      r = +k;
       for (let cc = s.filter.c0; cc <= s.filter.c1; cc += 1) {
         animCell(r, cc, "in", (n * 20));
       }
@@ -1470,7 +1665,7 @@ function applyFilterCol(c, excluded) {
   }
 }
 function openFilterMenu(c, btn) {
-  let s, f, others, counts, vals, excluded, head, node;
+  let s, f, others, counts, t, vals, excluded, head, node;
   s = sh();
   f = s.filter;
   if (!f) {
@@ -1479,27 +1674,48 @@ function openFilterMenu(c, btn) {
   if (isEditing()) {
     commitEdit(0, 0);
   }
-  others = Object.keys((f.cols || {})).filter((k) => ((((+k) !== c) && f.cols[k]) && f.cols[k].length));
+  function keep_k_2(k) {
+    return (((+k) !== c) && f.cols[k]) && f.cols[k].length;
+  }
+  others = Object.keys((f.cols || {})).filter(keep_k_2);
   counts = new Map();
   for (let r = f.r0 + 1; r <= f.r1; r += 1) {
-    if (others.some((k) => f.cols[k].includes(displayText(r, (+k))))) {
+    function any_k(k) {
+      return f.cols[k].includes(displayText(r, (+k)));
+    }
+    if (others.some(any_k)) {
       continue;
     }
-    const t = displayText(r, c);
+    t = displayText(r, c);
     counts.set(t, (((counts.get(t) || 0)) + 1));
   }
-  vals = [...counts.keys()].sort((a, b) => ((a === "") ? 1 : (((b === "") ? (-1) : a.localeCompare(b, undefined, {numeric: true})))));
+  function compare_a_3(a, b) {
+    return (a === "") ? 1 : (((b === "") ? (-1) : a.localeCompare(b, undefined, {numeric: true})));
+  }
+  vals = [...counts.keys()].sort(compare_a_3);
   excluded = new Set(((f.cols && f.cols[c]) || []));
   head = displayText(f.r0, c) || ("Column " + getColumnName(c));
   node = document.createElement("div");
   node.className = "flt-menu";
-  node.innerHTML = (((((((((((("<button class=\"m-item\" data-fs=\"asc\"><span class=\"m-ico\">" + String(ico("sortAsc"))) + "</span><span class=\"m-label\">Sort A to Z</span></button>\n        <button class=\"m-item\" data-fs=\"desc\"><span class=\"m-ico\">") + String(ico("sortDesc"))) + "</span><span class=\"m-label\">Sort Z to A</span></button>\n        <div class=\"m-sep\"></div>\n        <button class=\"m-item\" data-fs=\"clear\"") + String((excluded.size ? "" : " disabled"))) + "><span class=\"m-ico\">") + String(ico("funnelX"))) + "</span><span class=\"m-label\">Clear Filter From \"") + String(escapeHtml(head.slice(0, 24)))) + "\"</span></button>\n        <div class=\"m-sep\"></div>\n        <input class=\"flt-search\" placeholder=\"Search\" spellcheck=\"false\">\n        <div class=\"flt-list\"><label class=\"flt-all\"><input type=\"checkbox\" data-all=\"1\"> <b>(Select All)</b></label>") + String(vals.map((v, i) => ((((((((("<label><input type=\"checkbox\" data-v=\"" + String(i)) + "\"") + String((excluded.has(v) ? "" : " checked"))) + "> ") + String(((v === "") ? "<em>(Blanks)</em>" : escapeHtml(v)))) + " <small>") + String(counts.get(v))) + "</small></label>"))).join(""))) + "</div>\n        <div class=\"flt-foot\"><button class=\"dlg-btn primary\" data-fs=\"ok\">OK</button><button class=\"dlg-btn\" data-fs=\"cancel\">Cancel</button></div>");
+  function map_v_5(v, i) {
+    return (((((((("<label><input type=\"checkbox\" data-v=\"" + String(i)) + "\"") + String((excluded.has(v) ? "" : " checked"))) + "> ") + String(((v === "") ? "<em>(Blanks)</em>" : escapeHtml(v)))) + " <small>") + String(counts.get(v))) + "</small></label>");
+  }
+  node.innerHTML = (((((((((((("<button class=\"m-item\" data-fs=\"asc\"><span class=\"m-ico\">" + String(ico("sortAsc"))) + "</span><span class=\"m-label\">Sort A to Z</span></button>\n        <button class=\"m-item\" data-fs=\"desc\"><span class=\"m-ico\">") + String(ico("sortDesc"))) + "</span><span class=\"m-label\">Sort Z to A</span></button>\n        <div class=\"m-sep\"></div>\n        <button class=\"m-item\" data-fs=\"clear\"") + String((excluded.size ? "" : " disabled"))) + "><span class=\"m-ico\">") + String(ico("funnelX"))) + "</span><span class=\"m-label\">Clear Filter From \"") + String(escapeHtml(head.slice(0, 24)))) + "\"</span></button>\n        <div class=\"m-sep\"></div>\n        <input class=\"flt-search\" placeholder=\"Search\" spellcheck=\"false\">\n        <div class=\"flt-list\"><label class=\"flt-all\"><input type=\"checkbox\" data-all=\"1\"> <b>(Select All)</b></label>") + String(vals.map(map_v_5).join(""))) + "</div>\n        <div class=\"flt-foot\"><button class=\"dlg-btn primary\" data-fs=\"ok\">OK</button><button class=\"dlg-btn\" data-fs=\"cancel\">Cancel</button></div>");
   function syncAll() {
     let boxes, all;
-    boxes = [...node.querySelectorAll("[data-v]")].filter((b) => (b.closest("label").style.display !== "none"));
+    function keep_b(b) {
+      return b.closest("label").style.display !== "none";
+    }
+    boxes = [...node.querySelectorAll("[data-v]")].filter(keep_b);
     all = node.querySelector("[data-all]");
-    all.checked = boxes.every((b) => b.checked);
-    all.indeterminate = (!all.checked) && boxes.some((b) => b.checked);
+    function all_b(b) {
+      return b.checked;
+    }
+    all.checked = boxes.every(all_b);
+    function any_b(b) {
+      return b.checked;
+    }
+    all.indeterminate = (!all.checked) && boxes.some(any_b);
   }
   function on_mousedown_3(e) {
     if (!e.target.closest("input")) {
@@ -1509,12 +1725,12 @@ function openFilterMenu(c, btn) {
   node.addEventListener("mousedown", on_mousedown_3);
   function on_change_2(e) {
     if (e.target.dataset.all) {
-      function each_b(b) {
+      function each_b_2(b) {
         if (b.closest("label").style.display !== "none") {
           b.checked = e.target.checked;
         }
       }
-      node.querySelectorAll("[data-v]").forEach(each_b);
+      node.querySelectorAll("[data-v]").forEach(each_b_2);
     }
     syncAll();
   }
@@ -1522,17 +1738,17 @@ function openFilterMenu(c, btn) {
   function on_input(e) {
     let q;
     q = e.target.value.toLowerCase();
-    function each_b_2(b) {
+    function each_b_3(b) {
       let v;
       v = vals[(+b.dataset.v)];
       b.closest("label").style.display = ((!q) || v.toLowerCase().includes(q)) ? "" : "none";
     }
-    node.querySelectorAll("[data-v]").forEach(each_b_2);
+    node.querySelectorAll("[data-v]").forEach(each_b_3);
     syncAll();
   }
   node.querySelector(".flt-search").addEventListener("input", on_input);
   function on_click_2(e) {
-    let b, act;
+    let b, act, q, ex;
     b = e.target.closest("[data-fs]");
     if (!b) {
       return;
@@ -1546,8 +1762,8 @@ function openFilterMenu(c, btn) {
       applyFilterCol(c, null);
     }
     if (act === "ok") {
-      const q = node.querySelector(".flt-search").value;
-      const ex = [];
+      q = node.querySelector(".flt-search").value;
+      ex = [];
       function each_cb(cb) {
         let hiddenBySearch;
         hiddenBySearch = q && (cb.closest("label").style.display === "none");
@@ -1567,10 +1783,13 @@ function openFilterMenu(c, btn) {
   node.addEventListener("click", on_click_2);
   syncAll();
   openMenu(btn, [{node: node}], {cls: "flt-pop"});
-  setTimeout(() => node.querySelector(".flt-search").focus(), 30);
+  function later_2() {
+    return node.querySelector(".flt-search").focus();
+  }
+  setTimeout(later_2, 30);
 }
 function filterByValue() {
-  let s, f, keep, ex;
+  let s, R, f, keep, ex, t;
   s = sh();
   const { r, c } = sel.act;
   if (!s.filter) {
@@ -1578,7 +1797,7 @@ function filterByValue() {
       toast("Pick a cell with a value first!");
       return;
     }
-    const R = currentRegion(r, c);
+    R = currentRegion(r, c);
     if (R.r0 === r) {
       toast("Pick a value below the header row!");
       return;
@@ -1593,7 +1812,7 @@ function filterByValue() {
   keep = displayText(r, c);
   ex = new Set();
   for (let rr = f.r0 + 1; rr <= f.r1; rr += 1) {
-    const t = displayText(rr, c);
+    t = displayText(rr, c);
     if (t !== keep) {
       ex.add(t);
     }
@@ -1636,7 +1855,10 @@ function editNote(r, c) {
   pop.classList.add("editing");
   placeNote(r, c);
   restartAnim(pop, "pop");
-  setTimeout(() => ta.focus(), 20);
+  function later_3() {
+    return ta.focus();
+  }
+  setTimeout(later_3, 20);
 }
 function closeNoteEdit() {
   let pop, s, id, text;
@@ -1648,7 +1870,10 @@ function closeNoteEdit() {
   noteEdit = null;
   pop.hidden = true;
   pop.classList.remove("editing");
-  s = book.sheets.find((x) => (x.id === sheet));
+  function find_x(x) {
+    return x.id === sheet;
+  }
+  s = book.sheets.find(find_x);
   if (!s) {
     return;
   }
@@ -1658,20 +1883,23 @@ function closeNoteEdit() {
     focusGrid();
     return;
   }
-  function change_fn_23() {
+  function change_fn_20() {
     if (text) {
       s.notes[id] = text;
     } else {
       delete s.notes[id];
     }
   }
-  change(change_fn_23);
+  change(change_fn_20);
   focusGrid();
 }
 function wireNotes() {
   let ta, hoverT, hoverCell, inner;
   ta = document.getElementById("note-text");
-  ta.addEventListener("blur", () => setTimeout(closeNoteEdit, 0));
+  function on_blur() {
+    return setTimeout(closeNoteEdit, 0);
+  }
+  ta.addEventListener("blur", on_blur);
   function on_keydown(e) {
     e.stopPropagation();
     if (e.key === "Escape") {
@@ -1700,7 +1928,7 @@ function wireNotes() {
       pop.hidden = true;
       return;
     }
-    function later_2() {
+    function later_4() {
       let r, c;
       r = +td.dataset.r;
       c = +td.dataset.c;
@@ -1710,7 +1938,7 @@ function wireNotes() {
       placeNote(r, c);
       restartAnim(pop, "pop");
     }
-    hoverT = setTimeout(later_2, 280);
+    hoverT = setTimeout(later_4, 280);
   }
   inner.addEventListener("mousemove", on_mousemove);
   function on_mouseleave() {
@@ -1723,14 +1951,14 @@ function wireNotes() {
   inner.addEventListener("mouseleave", on_mouseleave);
 }
 function setFreeze(r, c, table) {
-  function change_fn_24() {
+  function change_fn_21() {
     sh().freeze = table ? {r: r, c: c, table: true} : {r: r, c: c};
   }
-  change(change_fn_24, {rebuild: true});
+  change(change_fn_21, {rebuild: true});
   toast(((r || c) ? "Panes frozen! Scroll to see them stay put!" : "Panes unfrozen!"));
 }
 async function textToColumns() {
-  let R, r, d, s, maxParts, splits, covers, grew;
+  let R, r, d, s, maxParts, splits, raw, covers, grew;
   R = rng();
   if (R.c0 !== R.c1) {
     toast("Select cells in just one column!");
@@ -1755,8 +1983,11 @@ async function textToColumns() {
   maxParts = 1;
   splits = [];
   for (let rr = R.r0; rr <= R.r1; rr += 1) {
-    const raw = s.data[idOf(rr, R.c0)];
-    const parts = ((raw === undefined) || (raw[0] === "=")) ? null : (((d === " ") ? raw.trim().split(/\s+/) : raw.split(d))).map((x) => x.trim());
+    raw = s.data[idOf(rr, R.c0)];
+    function map_x(x) {
+      return x.trim();
+    }
+    const parts = ((raw === undefined) || (raw[0] === "=")) ? null : (((d === " ") ? raw.trim().split(/\s+/) : raw.split(d))).map(map_x);
     splits.push(parts);
     if (parts) {
       maxParts = Math.max(maxParts, parts.length);
@@ -1778,35 +2009,41 @@ async function textToColumns() {
     return;
   }
   grew = false;
-  function change_fn_25() {
+  function change_fn_22() {
     grew = ensureSize(s, R.r1, (R.c0 + maxParts));
     function each_parts(parts, i) {
       if (parts) {
-        function each_p_4(p, j) {
+        function each_p_5(p, j) {
           setRaw(s, (R.r0 + i), (R.c0 + j), p);
           autoFormat(s, (R.r0 + i), (R.c0 + j), p);
         }
-        parts.forEach(each_p_4);
+        parts.forEach(each_p_5);
       }
     }
     splits.forEach(each_parts);
   }
-  change(change_fn_25, {rebuild: grew});
+  change(change_fn_22, {rebuild: grew});
   cascadeIn({r0: R.r0, r1: R.r1, c0: R.c0, c1: ((R.c0 + maxParts) - 1)});
 }
 async function removeDuplicates() {
-  let R, header, r, cols, hasHead, s, top, seen, keepRows, removed;
+  let R, header, r, cols, hasHead, s, top, seen, keepRows, key, removed;
   R = sortTarget();
   if (!R) {
     toast("Pick a cell inside your data first!");
     return;
   }
   header = guessHeader(R);
-  r = await openDialog({title: "Remove Duplicates", width: 380, body: ((((("<label class=\"dlg-check\"><input type=\"checkbox\" id=\"rd-head\"" + String((header ? " checked" : ""))) + "> My data has headers</label><p class=\"dlg-text\">Columns to compare:</p>\n            <div class=\"radio-col\">") + String(range(R.c0, R.c1).map((c) => ((((("<label><input type=\"checkbox\" data-rc=\"" + String(c)) + "\" checked> ") + String(escapeHtml(((header && displayText(R.r0, c)) || ("Column " + getColumnName(c)))))) + "</label>"))).join(""))) + "</div>"))});
+  function map_c_5(c) {
+    return (((("<label><input type=\"checkbox\" data-rc=\"" + String(c)) + "\" checked> ") + String(escapeHtml(((header && displayText(R.r0, c)) || ("Column " + getColumnName(c)))))) + "</label>");
+  }
+  r = await openDialog({title: "Remove Duplicates", width: 380, body: ((((("<label class=\"dlg-check\"><input type=\"checkbox\" id=\"rd-head\"" + String((header ? " checked" : ""))) + "> My data has headers</label><p class=\"dlg-text\">Columns to compare:</p>\n            <div class=\"radio-col\">") + String(range(R.c0, R.c1).map(map_c_5).join(""))) + "</div>"))});
   if (r.value !== "ok") {
     return;
   }
-  cols = [...r.el.querySelectorAll("[data-rc]:checked")].map((b) => (+b.dataset.rc));
+  function map_b(b) {
+    return +b.dataset.rc;
+  }
+  cols = [...r.el.querySelectorAll("[data-rc]:checked")].map(map_b);
   if (!cols.length) {
     return;
   }
@@ -1816,7 +2053,10 @@ async function removeDuplicates() {
   seen = new Set();
   keepRows = [];
   for (let rr = top; rr <= R.r1; rr += 1) {
-    const key = cols.map((c) => displayText(rr, c).toLowerCase()).join("\u0001");
+    function map_c_6(c) {
+      return displayText(rr, c).toLowerCase();
+    }
+    key = cols.map(map_c_6).join("\u0001");
     if (seen.has(key)) {
       continue;
     }
@@ -1828,9 +2068,15 @@ async function removeDuplicates() {
     toast("No duplicates found!");
     return;
   }
-  function change_fn_26() {
+  function change_fn_23() {
     let rows;
-    rows = keepRows.map((rr) => range(R.c0, R.c1).map((c) => ({raw: s.data[idOf(rr, c)], st: s.styles[idOf(rr, c)], from: rr})));
+    function map_rr(rr) {
+      function map_c_7(c) {
+        return {raw: s.data[idOf(rr, c)], st: s.styles[idOf(rr, c)], from: rr};
+      }
+      return range(R.c0, R.c1).map(map_c_7);
+    }
+    rows = keepRows.map(map_rr);
     for (let rr = top; rr <= R.r1; rr += 1) {
       for (let c = R.c0; c <= R.c1; c += 1) {
         delete s.data[idOf(rr, c)];
@@ -1838,7 +2084,7 @@ async function removeDuplicates() {
       }
     }
     function each_row_2(row, i) {
-      function each_cell_3(cell, j) {
+      function each_cell_2(cell, j) {
         let raw;
         raw = (cell.raw && (cell.raw[0] === "=")) ? FormulaEngine.shiftFormula(cell.raw, ((top + i) - cell.from), 0) : cell.raw;
         setRaw(s, (top + i), (R.c0 + j), raw);
@@ -1846,11 +2092,11 @@ async function removeDuplicates() {
           s.styles[idOf((top + i), (R.c0 + j))] = cell.st;
         }
       }
-      return row.forEach(each_cell_3);
+      return row.forEach(each_cell_2);
     }
     rows.forEach(each_row_2);
   }
-  change(change_fn_26);
+  change(change_fn_23);
   poof({r0: (top + keepRows.length), r1: R.r1, c0: R.c0, c1: R.c1});
   toast(((((((((("Removed " + String(removed)) + " duplicate row") + String(((removed === 1) ? "" : "s"))) + "! ") + String(keepRows.length)) + " unique row") + String(((keepRows.length === 1) ? "" : "s"))) + " left!")));
 }
@@ -1858,7 +2104,7 @@ function trimSpaces() {
   let s, n;
   s = sh();
   n = 0;
-  function change_fn_27() {
+  function change_fn_24() {
     function for_each_selected_fn_r_2(r, c) {
       let id, v, t;
       id = idOf(r, c);
@@ -1874,11 +2120,11 @@ function trimSpaces() {
     }
     forEachSelected(for_each_selected_fn_r_2);
   }
-  change(change_fn_27);
+  change(change_fn_24);
   toast((n ? ((((("Trimmed " + String(n)) + " cell") + String(((n === 1) ? "" : "s"))) + "!")) : "Nothing needed trimming!"));
 }
 async function fillSeriesDialog() {
-  let R, startV, r, d, down, growth, start, step, stopTxt, stop, s, cells, grew;
+  let R, startV, r, d, down, growth, start, step, stopTxt, stop, s, cells, v, n, grew;
   R = rng();
   startV = valueAt(sel.act.r, sel.act.c);
   r = await openDialog({title: "Series", width: 360, body: ((((((("<div class=\"radio-row\"><label><input type=\"radio\" name=\"sd\" value=\"col\"" + String((((R.r1 > R.r0) || (R.c0 === R.c1)) ? " checked" : ""))) + "> Columns (down)</label><label><input type=\"radio\" name=\"sd\" value=\"row\"") + String((((R.r1 === R.r0) && (R.c1 > R.c0)) ? " checked" : ""))) + "> Rows (across)</label></div>\n            <div class=\"radio-row\"><label><input type=\"radio\" name=\"st\" value=\"lin\" checked> Linear</label><label><input type=\"radio\" name=\"st\" value=\"grow\"> Growth</label></div>\n            <label class=\"dlg-field inline\"><span>Start value</span><input class=\"dlg-input\" id=\"sr-start\" value=\"") + String((((typeof startV) === "number") ? startV : 1))) + "\"></label>\n            <label class=\"dlg-field inline\"><span>Step value</span><input class=\"dlg-input\" id=\"sr-step\" value=\"1\"></label>\n            <label class=\"dlg-field inline\"><span>Stop value</span><input class=\"dlg-input\" id=\"sr-stop\" placeholder=\"(fill the selection)\"></label>"))});
@@ -1895,7 +2141,7 @@ async function fillSeriesDialog() {
   s = sh();
   cells = [];
   if (stop !== null) {
-    let v = start;
+    v = start;
     let i = 0;
     while (((((step > 0) || growth) ? (v <= stop) : (v >= stop))) && (i < 5000)) {
       cells.push((down ? {r: (R.r0 + i), c: R.c0} : {r: R.r0, c: (R.c0 + i)}));
@@ -1906,25 +2152,28 @@ async function fillSeriesDialog() {
       }
     }
   } else {
-    const n = down ? ((R.r1 - R.r0) + 1) : ((R.c1 - R.c0) + 1);
+    n = down ? ((R.r1 - R.r0) + 1) : ((R.c1 - R.c0) + 1);
     for (let i = 0; i < Math.max(n, 2); i += 1) {
       cells.push((down ? {r: (R.r0 + i), c: R.c0} : {r: R.r0, c: (R.c0 + i)}));
     }
   }
   grew = false;
-  function change_fn_28() {
+  function change_fn_25() {
     let last;
     last = cells[(cells.length - 1)];
     grew = ensureSize(s, last.r, (last.c + 1));
     let v = start;
-    function each_p_5(p) {
+    function each_p_6(p) {
       setRaw(s, p.r, p.c, String(parseFloat(v.toPrecision(12))));
       v = growth ? (v * step) : (v + step);
     }
-    cells.forEach(each_p_5);
+    cells.forEach(each_p_6);
   }
-  change(change_fn_28, {rebuild: grew});
-  cells.slice(0, 300).forEach((p, i) => animCell(p.r, p.c, "in", (i * 18)));
+  change(change_fn_25, {rebuild: grew});
+  function each_p_7(p, i) {
+    return animCell(p.r, p.c, "in", (i * 18));
+  }
+  cells.slice(0, 300).forEach(each_p_7);
 }
 async function randomFill() {
   let r, lo, hi, ints, s;
@@ -1936,16 +2185,19 @@ async function randomFill() {
   hi = parseFloat(r.el.querySelector("#rn-hi").value) || 0;
   ints = r.el.querySelector("#rn-int").checked;
   s = sh();
-  function change_fn_29() {
-    function for_each_selected_fn_rr_2(rr, c) {
+  function change_fn_26() {
+    function for_each_selected_fn_rr(rr, c) {
       let v;
       v = ints ? Math.floor((Math.min(lo, hi) + (Math.random() * ((Math.abs((hi - lo)) + 1))))) : (Math.min(lo, hi) + (Math.random() * Math.abs((hi - lo))));
       setRaw(s, rr, c, String((ints ? v : (Math.round((v * 100)) / 100))));
     }
-    return forEachSelected(for_each_selected_fn_rr_2);
+    return forEachSelected(for_each_selected_fn_rr);
   }
-  change(change_fn_29);
-  forEachSelected((rr, c) => animCell(rr, c, "in", (Math.random() * 300)));
+  change(change_fn_26);
+  function for_each_selected_fn_rr_2(rr, c) {
+    return animCell(rr, c, "in", (Math.random() * 300));
+  }
+  forEachSelected(for_each_selected_fn_rr_2);
 }
 function put(s, ref, val, st) {
   if (((val !== null) && (val !== undefined)) && (val !== "")) {
@@ -1958,7 +2210,10 @@ function put(s, ref, val, st) {
 function putRow(s, ref, vals, st) {
   let p;
   p = rcOf(ref);
-  vals.forEach((v, i) => put(s, idOf(p.r, (p.c + i)), v, (((typeof st) === "function") ? st(i) : st)));
+  function each_v_5(v, i) {
+    return put(s, idOf(p.r, (p.c + i)), v, (((typeof st) === "function") ? st(i) : st));
+  }
+  vals.forEach(each_v_5);
 }
 function styleRange(s, R, st) {
   for (let r = R.r0; r <= R.r1; r += 1) {
@@ -1968,13 +2223,13 @@ function styleRange(s, R, st) {
   }
 }
 function tableLook(s, R, color) {
-  let band, line;
+  let band, line, id, st;
   band = mixHex(color, "#ffffff", 0.85);
   line = mixHex(color, "#ffffff", 0.5);
   for (let r = R.r0; r <= R.r1; r += 1) {
     for (let c = R.c0; c <= R.c1; c += 1) {
-      const id = idOf(r, c);
-      const st = Object.assign({}, (s.styles[id] || {}));
+      id = idOf(r, c);
+      st = Object.assign({}, (s.styles[id] || {}));
       if (r === R.r0) {
         Object.assign(st, {fill: color, color: "#ffffff", b: true});
       } else {
@@ -1994,18 +2249,21 @@ function tplBudget() {
   put(s, "A1", "Monthly Budget", TITLE);
   put(s, "A2", "Change the blue numbers and everything else updates!", {color: "#7f7f7f", i: true});
   putRow(s, "A4", ["Income", "Amount"]);
-  [["Salary", 4200], ["Side gig", 650], ["Other", 120]].forEach((x, i) => putRow(s, idOf((5 + i), 0), x));
+  function each_x(x, i) {
+    return putRow(s, idOf((5 + i), 0), x);
+  }
+  [["Salary", 4200], ["Side gig", 650], ["Other", 120]].forEach(each_x);
   putRow(s, "A8", ["Total Income", "=SUM(B5:B7)"], {b: true});
   tableLook(s, {r0: 4, r1: 7, c0: 0, c1: 1}, "#548235");
   styleRange(s, {r0: 8, r1: 8, c0: 0, c1: 1}, {bt: "thin #548235", bb: "double #548235"});
   putRow(s, "D4", ["Category", "Budget", "Actual", "Difference", "% of Income"]);
   rows = [["Rent", 1400, 1400], ["Groceries", 450, 512], ["Utilities", 180, 164], ["Transport", 220, 198], ["Fun", 250, 310], ["Savings", 800, 800], ["Health", 120, 95], ["Subscriptions", 60, 72]];
-  function each_x(x, i) {
+  function each_x_2(x, i) {
     let r;
     r = 5 + i;
     putRow(s, idOf(r, 3), [x[0], x[1], x[2], `=E${r}-F${r}`, `=F${r}/$B$8`]);
   }
-  rows.forEach(each_x);
+  rows.forEach(each_x_2);
   putRow(s, "D13", ["Total", "=SUM(E5:E12)", "=SUM(F5:F12)", "=SUM(G5:G12)", "=SUM(H5:H12)"], {b: true});
   tableLook(s, {r0: 4, r1: 12, c0: 3, c1: 7}, "#2e75b6");
   styleRange(s, {r0: 13, r1: 13, c0: 3, c1: 7}, {bt: "thin #2e75b6", bb: "double #2e75b6"});
@@ -2032,13 +2290,16 @@ function tplSales() {
   put(s, "A2", "First half of the year, by region!", {color: "#7f7f7f", i: true});
   putRow(s, "A4", ["Region", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Total", "Trend", "Best Month"]);
   data = [["North", 18, 22, 25, 24, 29, 33], ["South", 26, 24, 21, 23, 27, 25], ["East", 12, 15, 19, 22, 21, 28], ["West", 30, 28, 33, 35, 38, 41], ["Central", 9, 14, 13, 17, 16, 20]];
-  function each_x_2(x, i) {
+  function each_x_3(x, i) {
     let r;
     r = 5 + i;
-    putRow(s, idOf(r, 0), x.map((v) => (((typeof v) === "number") ? (v * 1000) : v)).concat([`=SUM(B${r}:G${r})`, "", `=INDEX($B$4:$G$4,MATCH(MAX(B${r}:G${r}),B${r}:G${r},0))`]));
+    function map_v_6(v) {
+      return ((typeof v) === "number") ? (v * 1000) : v;
+    }
+    putRow(s, idOf(r, 0), x.map(map_v_6).concat([`=SUM(B${r}:G${r})`, "", `=INDEX($B$4:$G$4,MATCH(MAX(B${r}:G${r}),B${r}:G${r},0))`]));
     s.sparks[idOf(r, 8)] = {type: "line", src: `B${r}:G${r}`};
   }
-  data.forEach(each_x_2);
+  data.forEach(each_x_3);
   putRow(s, "A10", ["Total", "=SUM(B5:B9)", "=SUM(C5:C9)", "=SUM(D5:D9)", "=SUM(E5:E9)", "=SUM(F5:F9)", "=SUM(G5:G9)", "=SUM(H5:H9)"], {b: true});
   tableLook(s, {r0: 4, r1: 9, c0: 0, c1: 9}, "#c55a11");
   styleRange(s, {r0: 10, r1: 10, c0: 0, c1: 9}, {bt: "thin #c55a11", bb: "double #c55a11"});
@@ -2091,7 +2352,10 @@ function tplGrades() {
   s.cf.push({id: uid(), r0: 5, r1: 14, c0: 6, c1: 6, type: "bar", color: CF_BARS.Purple});
   s.filter = {r0: 4, c0: 0, r1: 14, c1: 8, cols: {}};
   putRow(s, "K4", ["Student", "Average"], {b: true, color: "#7f7f7f"});
-  names.forEach((n, i) => putRow(s, idOf((5 + i), 10), [`=A${(5 + i)}`, `=G${(5 + i)}`], {color: "#7f7f7f"}));
+  function each_n_2(n, i) {
+    return putRow(s, idOf((5 + i), 10), [`=A${(5 + i)}`, `=G${(5 + i)}`], {color: "#7f7f7f"});
+  }
+  names.forEach(each_n_2);
   s.charts.push({id: uid(), type: "bar", src: {r0: 4, r1: 14, c0: 10, c1: 11}, x: 60, y: 560, w: 520, h: 320, title: "Average by student"});
   return s;
 }
@@ -2127,14 +2391,32 @@ function tplTasks() {
   return s;
 }
 THUMB_COL = "<svg viewBox=\"0 0 60 36\"><rect x=\"6\" y=\"18\" width=\"8\" height=\"14\" fill=\"#fff\" opacity=\".9\"/><rect x=\"18\" y=\"10\" width=\"8\" height=\"22\" fill=\"#fff\" opacity=\".9\"/><rect x=\"30\" y=\"14\" width=\"8\" height=\"18\" fill=\"#fff\" opacity=\".9\"/><rect x=\"42\" y=\"6\" width=\"8\" height=\"26\" fill=\"#fff\" opacity=\".9\"/></svg>";
-TEMPLATES = [{name: "Monthly Budget", desc: "Income, spending, data bars and a doughnut chart!", color: "#2e75b6", thumb: "<svg viewBox=\"0 0 60 36\"><circle cx=\"30\" cy=\"18\" r=\"12\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-dasharray=\"40 36\"/><circle cx=\"30\" cy=\"18\" r=\"12\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"7\" stroke-dasharray=\"36 40\" stroke-dashoffset=\"-40\"/></svg>", build: () => [tplBudget()]}, {name: "Sales Tracker", desc: "Color scales, sparklines and a column chart!", color: "#c55a11", thumb: THUMB_COL, build: () => [tplSales()]}, {name: "Gradebook", desc: "Averages, letter grades, icons and checkboxes!", color: "#7030a0", thumb: "<svg viewBox=\"0 0 60 36\"><text x=\"30\" y=\"27\" font-size=\"22\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#fff\">A+</text></svg>", build: () => [tplGrades()]}, {name: "To-Do List", desc: "Checkboxes, due dates and Keydown chips!", color: "#00897b", thumb: "<svg viewBox=\"0 0 60 36\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M10 12l3 3 6-6M26 12h24M10 25l3 3 6-6M26 25h18\"/></svg>", build: () => [tplTasks()]}];
+function build_ds1m() {
+  return [tplBudget()];
+}
+function build_ds1m_2() {
+  return [tplSales()];
+}
+function build_ds1m_3() {
+  return [tplGrades()];
+}
+function build_ds1m_4() {
+  return [tplTasks()];
+}
+TEMPLATES = [{name: "Monthly Budget", desc: "Income, spending, data bars and a doughnut chart!", color: "#2e75b6", thumb: "<svg viewBox=\"0 0 60 36\"><circle cx=\"30\" cy=\"18\" r=\"12\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-dasharray=\"40 36\"/><circle cx=\"30\" cy=\"18\" r=\"12\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"7\" stroke-dasharray=\"36 40\" stroke-dashoffset=\"-40\"/></svg>", build: build_ds1m}, {name: "Sales Tracker", desc: "Color scales, sparklines and a column chart!", color: "#c55a11", thumb: THUMB_COL, build: build_ds1m_2}, {name: "Gradebook", desc: "Averages, letter grades, icons and checkboxes!", color: "#7030a0", thumb: "<svg viewBox=\"0 0 60 36\"><text x=\"30\" y=\"27\" font-size=\"22\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#fff\">A+</text></svg>", build: build_ds1m_3}, {name: "To-Do List", desc: "Checkboxes, due dates and Keydown chips!", color: "#00897b", thumb: "<svg viewBox=\"0 0 60 36\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M10 12l3 3 6-6M26 12h24M10 25l3 3 6-6M26 25h18\"/></svg>", build: build_ds1m_4}];
 async function loadTemplate(i, asShowcase) {
-  let t, sheets, hasData;
+  let t, sheets, hasData, r, at;
   t = TEMPLATES[i];
-  sheets = asShowcase ? TEMPLATES.flatMap((x) => x.build()) : t.build();
-  hasData = book.sheets.some((s) => Object.keys(s.data).length);
+  function flat_map_x(x) {
+    return x.build();
+  }
+  sheets = asShowcase ? TEMPLATES.flatMap(flat_map_x) : t.build();
+  function any_s(s) {
+    return Object.keys(s.data).length;
+  }
+  hasData = book.sheets.some(any_s);
   if (hasData) {
-    const r = await openDialog({title: (asShowcase ? "Sample Workbook" : t.name), body: ((("<p class=\"dlg-text\">Where should " + String((asShowcase ? "the samples" : "this template"))) + " go?</p>")), buttons: [{label: "Add as New Sheets", value: "add", primary: true}, {label: "Replace Workbook", value: "replace"}, {label: "Cancel", value: null}]});
+    r = await openDialog({title: (asShowcase ? "Sample Workbook" : t.name), body: ((("<p class=\"dlg-text\">Where should " + String((asShowcase ? "the samples" : "this template"))) + " go?</p>")), buttons: [{label: "Add as New Sheets", value: "add", primary: true}, {label: "Replace Workbook", value: "replace"}, {label: "Cancel", value: null}]});
     if (!r.value) {
       return;
     }
@@ -2144,7 +2426,7 @@ async function loadTemplate(i, asShowcase) {
       }
       sheets.forEach(each_s_5);
       pushUndo();
-      const at = book.sheets.length;
+      at = book.sheets.length;
       book.sheets.push(...sheets);
       recalc();
       animateTemplate(sheets);
@@ -2166,7 +2448,13 @@ async function loadTemplate(i, asShowcase) {
   cascadeIn({r0: 1, r1: 20, c0: 0, c1: 9});
 }
 function animateTemplate(sheets) {
-  sheets.forEach((s) => s.charts.forEach((ch) => animateChartIds.add(ch.id)));
+  function each_s_6(s) {
+    function each_ch_2(ch) {
+      return animateChartIds.add(ch.id);
+    }
+    return s.charts.forEach(each_ch_2);
+  }
+  sheets.forEach(each_s_6);
 }
 function insertPicture(r) {
   let s, z, sc, w, h, ch;
@@ -2177,10 +2465,10 @@ function insertPicture(r) {
   h = Math.round((w * ((((r.height || 3)) / ((r.width || 4)))))) + 44;
   ch = {id: uid(), type: "image", img: r.loaded, x: Math.round(((sc.scrollLeft / z) + 60)), y: Math.round(((sc.scrollTop / z) + 50)), w: w, h: h, title: (r.withCredit ? r.credit : (r.title || ""))};
   animateChartIds.add(ch.id);
-  function change_fn_30() {
+  function change_fn_27() {
     s.charts.push(ch);
   }
-  change(change_fn_30);
+  change(change_fn_27);
   selectedChart = ch;
   renderCharts();
   toast((r.withCredit ? "Picture added, with its source as the title! Edit the title any time!" : "Picture added!"));
@@ -2191,26 +2479,176 @@ function openOnlinePictures() {
   }
   RadiiImages.open({title: "OpenDB Images", accent: "#6bc702", accent2: "#a3e635", glow: "rgba(107,199,2,.3)", onPick: insertPicture});
 }
-function fn_ds1m() {
+function run_ds1m() {
+  return openOnlinePictures();
+}
+function run_ds1m_2() {
+  return insertChart("column");
+}
+function run_ds1m_3() {
+  return insertChart("bar");
+}
+function run_ds1m_4() {
+  return insertChart("line");
+}
+function run_ds1m_5() {
+  return insertChart("area");
+}
+function run_ds1m_6() {
+  return insertChart("pie");
+}
+function run_ds1m_7() {
+  return insertChart("doughnut");
+}
+function run_ds1m_8() {
+  return insertChart("scatter");
+}
+function run_ds1m_9() {
+  return insertSparkline("line");
+}
+function run_ds1m_10() {
+  return insertSparkline("column");
+}
+function run_ds1m_11() {
+  return insertSparkline("winloss");
+}
+function run_ds1m_12() {
+  return quickSort(false);
+}
+function run_ds1m_13() {
+  return quickSort(true);
+}
+function run_ds1m_14() {
   let s;
   s = sh();
   if (!s.filter) {
     return;
   }
-  function change_fn_31() {
+  function change_fn_28() {
     s.filter.cols = {};
   }
-  change(change_fn_31, {rebuild: true});
+  change(change_fn_28, {rebuild: true});
   toast("Every row is showing again!");
 }
-function fn_ds1m_2() {
+function run_ds1m_15() {
   initGrid();
   toast("Filter reapplied!");
 }
-registerCommands({onlinePicture: {label: "OpenDB Images", icon: "search", run: () => openOnlinePictures()}, chartColumn: {label: "Insert Column Chart", icon: "chartColumn", run: () => insertChart("column")}, chartBar: {label: "Insert Bar Chart", icon: "chartBar", run: () => insertChart("bar")}, chartLine: {label: "Insert Line Chart", icon: "chartLine", run: () => insertChart("line")}, chartArea: {label: "Insert Area Chart", icon: "chartArea", run: () => insertChart("area")}, chartPie: {label: "Insert Pie Chart", icon: "chartPie", run: () => insertChart("pie")}, chartDoughnut: {label: "Insert Doughnut Chart", icon: "chartDoughnut", run: () => insertChart("doughnut")}, chartScatter: {label: "Insert Scatter Chart", icon: "chartScatter", run: () => insertChart("scatter")}, sparkLine: {label: "Line Sparkline", icon: "sparkLine", run: () => insertSparkline("line")}, sparkColumn: {label: "Column Sparkline", icon: "sparkColumn", run: () => insertSparkline("column")}, sparkWinLoss: {label: "Win/Loss Sparkline", icon: "sparkWin", run: () => insertSparkline("winloss")}, sortAsc: {label: "Sort A to Z", icon: "sortAsc", run: () => quickSort(false)}, sortDesc: {label: "Sort Z to A", icon: "sortDesc", run: () => quickSort(true)}, customSort: {label: "Custom Sort", icon: "sortFilter", run: customSortDialog}, filter: {label: "Filter", icon: "funnel", run: toggleFilter}, clearFilter: {label: "Clear Filters", icon: "funnelX", run: fn_ds1m}, reapplyFilter: {label: "Reapply Filter", icon: "refresh", run: fn_ds1m_2}, filterByValue: {label: "Filter by Selected Value", icon: "funnel", run: filterByValue}, textToColumns: {label: "Text to Columns", icon: "split", run: textToColumns}, removeDupes: {label: "Remove Duplicates", icon: "dedupe", run: removeDuplicates}, trimSpaces: {label: "Trim Spaces", icon: "eraser", run: trimSpaces}, fillSeries: {label: "Fill Series", icon: "fillDown", run: fillSeriesDialog}, randomFill: {label: "Random Numbers", icon: "dice", run: randomFill}, importCsv: {label: "Import CSV", icon: "import", run: () => document.getElementById("file-loader-gate").click()}, exportCsv: {label: "Export CSV", icon: "export", run: () => exportDelimited(",")}, tour: {label: "Sample Workbook", icon: "sparkle", run: () => loadTemplate(0, true)}, manageRules: {label: "Manage Conditional Formatting Rules", icon: "condFormat", run: cfManage}, freezePanes: {label: "Freeze Panes", icon: "freeze", run: () => setFreeze((sel.act.r - 1), sel.act.c)}, freezeTable: {label: "Freeze Table Header", icon: "freeze", run: () => setFreeze((sel.act.r - 1), sel.act.c, true)}, freezeTop: {label: "Freeze Top Row", icon: "freeze", run: () => setFreeze(1, 0)}, freezeFirst: {label: "Freeze First Column", icon: "freeze", run: () => setFreeze(0, 1)}, unfreeze: {label: "Unfreeze Panes", icon: "freeze", run: () => setFreeze(0, 0)}, newBlank: {label: "New Workbook", icon: "newDoc", run: () => openBackstage("new")}, openFile: {label: "Open", icon: "folder", run: () => openBackstage("open")}, saveCopy: {label: "Save a Copy", icon: "save", run: exportSheetsFile}});
-function fn_el_ds1m(el) {
-  function fn_d_4(d) {
-    d.addEventListener("mousedown", (e) => e.preventDefault());
+function run_ds1m_16() {
+  return document.getElementById("file-loader-gate").click();
+}
+function run_ds1m_17() {
+  return exportDelimited(",");
+}
+function run_ds1m_18() {
+  return loadTemplate(0, true);
+}
+function run_ds1m_19() {
+  return setFreeze((sel.act.r - 1), sel.act.c);
+}
+function run_ds1m_20() {
+  return setFreeze((sel.act.r - 1), sel.act.c, true);
+}
+function run_ds1m_21() {
+  return setFreeze(1, 0);
+}
+function run_ds1m_22() {
+  return setFreeze(0, 1);
+}
+function run_ds1m_23() {
+  return setFreeze(0, 0);
+}
+function run_ds1m_24() {
+  return openBackstage("new");
+}
+function run_ds1m_25() {
+  return openBackstage("open");
+}
+registerCommands({onlinePicture: {label: "OpenDB Images", icon: "search", run: run_ds1m}, chartColumn: {label: "Insert Column Chart", icon: "chartColumn", run: run_ds1m_2}, chartBar: {label: "Insert Bar Chart", icon: "chartBar", run: run_ds1m_3}, chartLine: {label: "Insert Line Chart", icon: "chartLine", run: run_ds1m_4}, chartArea: {label: "Insert Area Chart", icon: "chartArea", run: run_ds1m_5}, chartPie: {label: "Insert Pie Chart", icon: "chartPie", run: run_ds1m_6}, chartDoughnut: {label: "Insert Doughnut Chart", icon: "chartDoughnut", run: run_ds1m_7}, chartScatter: {label: "Insert Scatter Chart", icon: "chartScatter", run: run_ds1m_8}, sparkLine: {label: "Line Sparkline", icon: "sparkLine", run: run_ds1m_9}, sparkColumn: {label: "Column Sparkline", icon: "sparkColumn", run: run_ds1m_10}, sparkWinLoss: {label: "Win/Loss Sparkline", icon: "sparkWin", run: run_ds1m_11}, sortAsc: {label: "Sort A to Z", icon: "sortAsc", run: run_ds1m_12}, sortDesc: {label: "Sort Z to A", icon: "sortDesc", run: run_ds1m_13}, customSort: {label: "Custom Sort", icon: "sortFilter", run: customSortDialog}, filter: {label: "Filter", icon: "funnel", run: toggleFilter}, clearFilter: {label: "Clear Filters", icon: "funnelX", run: run_ds1m_14}, reapplyFilter: {label: "Reapply Filter", icon: "refresh", run: run_ds1m_15}, filterByValue: {label: "Filter by Selected Value", icon: "funnel", run: filterByValue}, textToColumns: {label: "Text to Columns", icon: "split", run: textToColumns}, removeDupes: {label: "Remove Duplicates", icon: "dedupe", run: removeDuplicates}, trimSpaces: {label: "Trim Spaces", icon: "eraser", run: trimSpaces}, fillSeries: {label: "Fill Series", icon: "fillDown", run: fillSeriesDialog}, randomFill: {label: "Random Numbers", icon: "dice", run: randomFill}, importCsv: {label: "Import CSV", icon: "import", run: run_ds1m_16}, exportCsv: {label: "Export CSV", icon: "export", run: run_ds1m_17}, tour: {label: "Sample Workbook", icon: "sparkle", run: run_ds1m_18}, manageRules: {label: "Manage Conditional Formatting Rules", icon: "condFormat", run: cfManage}, freezePanes: {label: "Freeze Panes", icon: "freeze", run: run_ds1m_19}, freezeTable: {label: "Freeze Table Header", icon: "freeze", run: run_ds1m_20}, freezeTop: {label: "Freeze Top Row", icon: "freeze", run: run_ds1m_21}, freezeFirst: {label: "Freeze First Column", icon: "freeze", run: run_ds1m_22}, unfreeze: {label: "Unfreeze Panes", icon: "freeze", run: run_ds1m_23}, newBlank: {label: "New Workbook", icon: "newDoc", run: run_ds1m_24}, openFile: {label: "Open", icon: "folder", run: run_ds1m_25}, saveCopy: {label: "Save a Copy", icon: "save", run: exportSheetsFile}});
+function cond_format_ds1m() {
+  function sub_3() {
+    function run_8() {
+      return cfRuleDialog("gt");
+    }
+    function run_9() {
+      return cfRuleDialog("lt");
+    }
+    function run_10() {
+      return cfRuleDialog("between");
+    }
+    function run_11() {
+      return cfRuleDialog("eq");
+    }
+    function run_12() {
+      return cfRuleDialog("contains");
+    }
+    function run_13() {
+      return cfRuleDialog("dup");
+    }
+    return [{label: "Greater Than…", run: run_8}, {label: "Less Than…", run: run_9}, {label: "Between…", run: run_10}, {label: "Equal To…", run: run_11}, {label: "Text that Contains…", run: run_12}, {label: "Duplicate Values…", run: run_13}];
+  }
+  function sub_4() {
+    function run_14() {
+      return cfRuleDialog("top");
+    }
+    function run_15() {
+      return cfRuleDialog("bottom");
+    }
+    function run_16() {
+      return addCfRule({type: "above", preset: "green"});
+    }
+    function run_17() {
+      return addCfRule({type: "below", preset: "red"});
+    }
+    return [{label: "Top 10 Items…", run: run_14}, {label: "Bottom 10 Items…", run: run_15}, {label: "Above Average", run: run_16}, {label: "Below Average", run: run_17}];
+  }
+  function sub_5() {
+    function map_k_3(k) {
+      function run_18() {
+        return addCfRule({type: "bar", color: CF_BARS[k]});
+      }
+      return {html: `<span class="cf-sw wide" style="background:linear-gradient(90deg,${CF_BARS[k]},#fff)"></span>${k}`, label: k, run: run_18};
+    }
+    return Object.keys(CF_BARS).map(map_k_3);
+  }
+  function sub_6() {
+    function map_k_4(k) {
+      function run_19() {
+        return addCfRule({type: "scale", colors: CF_SCALES[k]});
+      }
+      return {html: (((("<span class=\"cf-sw wide\" style=\"background:linear-gradient(90deg," + String(CF_SCALES[k].join(","))) + ")\"></span>") + String(k))), label: k, run: run_19};
+    }
+    return Object.keys(CF_SCALES).map(map_k_4);
+  }
+  function sub_7() {
+    function map_k_5(k) {
+      function map_i_2(i) {
+        return `<b style="color:${i.color}">${i.ch}</b>`;
+      }
+      function run_20() {
+        return addCfRule({type: "icons", set: k});
+      }
+      return {html: (((("<span class=\"cf-icons\">" + String(CF_ICONS[k].map(map_i_2).join(""))) + "</span>") + String(k))), label: k, run: run_20};
+    }
+    return Object.keys(CF_ICONS).map(map_k_5);
+  }
+  function sub_8() {
+    function run_21() {
+      return cfClear(false);
+    }
+    function run_22() {
+      return cfClear(true);
+    }
+    return [{label: "Clear Rules from Selected Cells", run: run_21}, {label: "Clear Rules from Entire Sheet", run: run_22}];
+  }
+  return [{label: "Highlight Cells Rules", icon: "condFormat", sub: sub_3}, {label: "Top/Bottom Rules", icon: "sortDesc", sub: sub_4}, {sep: true}, {label: "Data Bars", icon: "chartBar", sub: sub_5}, {label: "Color Scales", icon: "cellStyles", sub: sub_6}, {label: "Icon Sets", icon: "sparkle", sub: sub_7}, {sep: true}, {label: "Clear Rules", icon: "eraser", sub: sub_8}, {label: "Manage Rules…", icon: "format", run: cfManage}];
+}
+function cell_styles_ds1m(el) {
+  function wire_2(d) {
+    function on_mousedown_4(e) {
+      return e.preventDefault();
+    }
+    d.addEventListener("mousedown", on_mousedown_4);
     function on_click_3(e) {
       let b;
       b = e.target.closest(".gal-item");
@@ -2222,13 +2660,22 @@ function fn_el_ds1m(el) {
     }
     d.addEventListener("click", on_click_3);
   }
-  openMenu(el, [{html: galleryHtml(CELL_STYLES), wire: fn_d_4}], {cls: "gal-menu"});
+  openMenu(el, [{html: galleryHtml(CELL_STYLES), wire: wire_2}], {cls: "gal-menu"});
 }
-function fn_el_ds1m_2(el) {
+function table_styles_ds1m(el) {
   let html;
-  html = (((("<div class=\"gal\"><div class=\"gal-head\">Medium</div><div class=\"gal-grid tbl\">" + String(TABLE_STYLES.map((t, i) => `<button class="tbl-item" data-t="${i}" title="${t[0]}">${tableThumb(t[1], false)}</button>`).join(""))) + "</div>\n            <div class=\"gal-head\">Light</div><div class=\"gal-grid tbl\">") + String(TABLE_STYLES.map((t, i) => `<button class="tbl-item" data-t="${i}" data-light="1" title="${t[0]} Light">${tableThumb(t[1], true)}</button>`).join(""))) + "</div></div>");
-  function fn_d_5(d) {
-    d.addEventListener("mousedown", (e) => e.preventDefault());
+  function map_t_4(t, i) {
+    return `<button class="tbl-item" data-t="${i}" title="${t[0]}">${tableThumb(t[1], false)}</button>`;
+  }
+  function map_t_5(t, i) {
+    return `<button class="tbl-item" data-t="${i}" data-light="1" title="${t[0]} Light">${tableThumb(t[1], true)}</button>`;
+  }
+  html = (((("<div class=\"gal\"><div class=\"gal-head\">Medium</div><div class=\"gal-grid tbl\">" + String(TABLE_STYLES.map(map_t_4).join(""))) + "</div>\n            <div class=\"gal-head\">Light</div><div class=\"gal-grid tbl\">") + String(TABLE_STYLES.map(map_t_5).join(""))) + "</div></div>");
+  function wire_3(d) {
+    function on_mousedown_5(e) {
+      return e.preventDefault();
+    }
+    d.addEventListener("mousedown", on_mousedown_5);
     function on_click_4(e) {
       let b;
       b = e.target.closest(".tbl-item");
@@ -2240,14 +2687,29 @@ function fn_el_ds1m_2(el) {
     }
     d.addEventListener("click", on_click_4);
   }
-  openMenu(el, [{html: html, wire: fn_d_5}], {cls: "gal-menu"});
+  openMenu(el, [{html: html, wire: wire_3}], {cls: "gal-menu"});
 }
-function fn_ds1m_3() {
+function freeze_ds1m() {
   let f;
   f = sh().freeze;
-  return [{label: "Freeze Panes", icon: "freeze", title: "Keep rows above and columns left of the active cell visible!", run: () => runCmd("freezePanes")}, {label: "Freeze Table Header", icon: "freeze", title: "Keeps the rows above the active cell visible while its table is on screen, and lets them scroll away when the table ends!", checked: (!(!f.table)), run: () => runCmd("freezeTable")}, {label: "Freeze Top Row", icon: "freeze", checked: (((f.r === 1) && (!f.c)) && (!f.table)), run: () => runCmd("freezeTop")}, {label: "Freeze First Column", icon: "freeze", checked: ((f.c === 1) && (!f.r)), run: () => runCmd("freezeFirst")}, {sep: true}, {label: "Unfreeze Panes", icon: "freeze", disabled: ((!f.r) && (!f.c)), run: () => runCmd("unfreeze")}];
+  function run_23() {
+    return runCmd("freezePanes");
+  }
+  function run_24() {
+    return runCmd("freezeTable");
+  }
+  function run_25() {
+    return runCmd("freezeTop");
+  }
+  function run_26() {
+    return runCmd("freezeFirst");
+  }
+  function run_27() {
+    return runCmd("unfreeze");
+  }
+  return [{label: "Freeze Panes", icon: "freeze", title: "Keep rows above and columns left of the active cell visible!", run: run_23}, {label: "Freeze Table Header", icon: "freeze", title: "Keeps the rows above the active cell visible while its table is on screen, and lets them scroll away when the table ends!", checked: (!(!f.table)), run: run_24}, {label: "Freeze Top Row", icon: "freeze", checked: (((f.r === 1) && (!f.c)) && (!f.table)), run: run_25}, {label: "Freeze First Column", icon: "freeze", checked: ((f.c === 1) && (!f.r)), run: run_26}, {sep: true}, {label: "Unfreeze Panes", icon: "freeze", disabled: ((!f.r) && (!f.c)), run: run_27}];
 }
-registerMenus({condFormat: () => [{label: "Highlight Cells Rules", icon: "condFormat", sub: () => [{label: "Greater Than…", run: () => cfRuleDialog("gt")}, {label: "Less Than…", run: () => cfRuleDialog("lt")}, {label: "Between…", run: () => cfRuleDialog("between")}, {label: "Equal To…", run: () => cfRuleDialog("eq")}, {label: "Text that Contains…", run: () => cfRuleDialog("contains")}, {label: "Duplicate Values…", run: () => cfRuleDialog("dup")}]}, {label: "Top/Bottom Rules", icon: "sortDesc", sub: () => [{label: "Top 10 Items…", run: () => cfRuleDialog("top")}, {label: "Bottom 10 Items…", run: () => cfRuleDialog("bottom")}, {label: "Above Average", run: () => addCfRule({type: "above", preset: "green"})}, {label: "Below Average", run: () => addCfRule({type: "below", preset: "red"})}]}, {sep: true}, {label: "Data Bars", icon: "chartBar", sub: () => Object.keys(CF_BARS).map((k) => ({html: `<span class="cf-sw wide" style="background:linear-gradient(90deg,${CF_BARS[k]},#fff)"></span>${k}`, label: k, run: () => addCfRule({type: "bar", color: CF_BARS[k]})}))}, {label: "Color Scales", icon: "cellStyles", sub: () => Object.keys(CF_SCALES).map((k) => ({html: (((("<span class=\"cf-sw wide\" style=\"background:linear-gradient(90deg," + String(CF_SCALES[k].join(","))) + ")\"></span>") + String(k))), label: k, run: () => addCfRule({type: "scale", colors: CF_SCALES[k]})}))}, {label: "Icon Sets", icon: "sparkle", sub: () => Object.keys(CF_ICONS).map((k) => ({html: (((("<span class=\"cf-icons\">" + String(CF_ICONS[k].map((i) => `<b style="color:${i.color}">${i.ch}</b>`).join(""))) + "</span>") + String(k))), label: k, run: () => addCfRule({type: "icons", set: k})}))}, {sep: true}, {label: "Clear Rules", icon: "eraser", sub: () => [{label: "Clear Rules from Selected Cells", run: () => cfClear(false)}, {label: "Clear Rules from Entire Sheet", run: () => cfClear(true)}]}, {label: "Manage Rules…", icon: "format", run: cfManage}], cellStyles: fn_el_ds1m, tableStyles: fn_el_ds1m_2, freeze: fn_ds1m_3});
+registerMenus({condFormat: cond_format_ds1m, cellStyles: cell_styles_ds1m, tableStyles: table_styles_ds1m, freeze: freeze_ds1m});
 function wireFeatures() {
   wireCharts();
   wireNotes();

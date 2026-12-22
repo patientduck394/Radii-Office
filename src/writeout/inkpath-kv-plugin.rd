@@ -22,7 +22,7 @@ def fn_g1qx():
             def fail():
                 frameReady = None
                 f.remove()
-                reject(new Error("Inkpath could not be loaded to draw this file! Check your internet connection and try again!"))
+                reject(Error("Inkpath could not be loaded to draw this file! Check your internet connection and try again!"))
             t = setTimeout(fail, 20000)
             def on_load():
                 clearTimeout(t)
@@ -38,7 +38,7 @@ def fn_g1qx():
             f.addEventListener("load", on_load)
             f.src = RENDERER
             document.body.appendChild(f)
-        frameReady = new Promise(fn_resolve)
+        frameReady = Promise(fn_resolve)
         return frameReady
     def toImage(text):
         def then_f(f):
@@ -47,10 +47,12 @@ def fn_g1qx():
             return {"src": "data:image/svg+xml;base64," + b64, "width": r.width, "height": r.height}
         return renderer().then(then_f)
     window.RadiiKV = {"toImage": toImage}
-    editor = lambda: document.getElementById("wysiwyg-canvas")
+    def editor():
+        return document.getElementById("wysiwyg-canvas")
     if not editor():
         return
-    isKv = lambda file: not not file and regex(r"\.(kv)$", "i").test(file.name or "")
+    def isKv(file):
+        return not not file and regex(r"\.(kv)$", "i").test(file.name or "")
     def toast(msg):
         try:
             if window.OfficeShell:
@@ -59,7 +61,7 @@ def fn_g1qx():
             pass
     def caret():
         try:
-            const s = window.getSelection()
+            s = window.getSelection()
             if s.rangeCount and editor().contains(s.anchorNode):
                 return s.getRangeAt(0).cloneRange()
         except Exception as e:
@@ -70,7 +72,7 @@ def fn_g1qx():
         ed.focus()
         try:
             if saved:
-                const s = window.getSelection()
+                s = window.getSelection()
                 s.removeAllRanges()
                 s.addRange(saved)
         except Exception as e:
@@ -87,12 +89,12 @@ def fn_g1qx():
             fmtInsertNodeAtCaret(holder)
         else:
             ed.appendChild(holder)
-        ed.dispatchEvent(new Event("input", {"bubbles": True}))
+        ed.dispatchEvent(Event("input", {"bubbles": True}))
         if typeof(autoSaveCanvasContent) == "function":
             autoSaveCanvasContent()
     def addFile(file, saved):
-        reader = new FileReader()
-        def fn_2():
+        reader = FileReader()
+        def onload_2():
             def then_r(r):
                 place(r, String(file.name or "").replace(regex(r"\.kv$", "i"), ""), saved)
                 toast("Inkpath drawing added!")
@@ -102,7 +104,7 @@ def fn_g1qx():
                 if not window.OfficeShell:
                     alert(m)
             toImage(String(reader.result or "")).then(then_r).catch(on_error)
-        reader.onload = fn_2
+        reader.onload = onload_2
         reader.readAsText(file)
     # a picker just for .kv files
     picker = document.createElement("input")
@@ -126,7 +128,7 @@ def fn_g1qx():
     imgInput = document.getElementById("insert-image-input")
     if imgInput:
         imgInput.setAttribute("accept", (imgInput.getAttribute("accept") or "image/*") + ",.kv")
-        let imgSaved = None
+        imgSaved = None
         def on_click():
             imgSaved = caret()
         imgInput.addEventListener("click", on_click, True)
@@ -151,25 +153,28 @@ def fn_g1qx():
             if document.caretRangeFromPoint:
                 at = document.caretRangeFromPoint(e.clientX, e.clientY)
             elif document.caretPositionFromPoint:
-                const p = document.caretPositionFromPoint(e.clientX, e.clientY)
+                p = document.caretPositionFromPoint(e.clientX, e.clientY)
                 if p:
                     at = document.createRange()
                     at.setStart(p.offsetNode, p.offset)
         except Exception as err:
             pass
-        kv.forEach(lambda f: addFile(f, at))
+        def each_f(f):
+            return addFile(f, at)
+        kv.forEach(each_f)
     editor().addEventListener("drop", on_drop, True)
     # Classic Insert menu: "Inkpath Drawing (.kv)..." right under "Image..."!
     after = document.querySelector("#insert-menu-popup [data-insert=\"image\"]")
     if after:
-        const b = after.cloneNode(True)
+        b = after.cloneNode(True)
         b.setAttribute("data-insert", "inkpath")
         if b.lastChild and b.lastChild.nodeType == 3:
             b.lastChild.nodeValue = "Inkpath Drawing (.kv)..."
         after.after(b)
     orig = window.runInsertKind
     if typeof(orig) == "function":
-        def fn_kind(kind):
+        @function
+        def run_insert_kind(kind):
             if kind == "inkpath":
                 try:
                     if typeof(closeInsertMenu) == "function":
@@ -179,5 +184,5 @@ def fn_g1qx():
                 openPicker()
                 return
             return orig.apply(this, arguments)
-        window.runInsertKind = fn_kind
+        window.runInsertKind = run_insert_kind
 fn_g1qx()

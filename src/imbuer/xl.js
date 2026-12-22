@@ -21,7 +21,7 @@ function fn_np5v() {
     }
     return n;
   }
-  async function fn_where(where) {
+  async function insert_rows(where) {
     let R, s, n, at;
     R = rng();
     s = sh();
@@ -43,8 +43,8 @@ function fn_np5v() {
     change(change_fn, {rebuild: true});
     toast((((("Inserted " + n) + " row") + (((n > 1) ? "s" : ""))) + (((where === "end") ? " at the end!" : ((" " + where) + "!")))));
   }
-  X.insertRows = fn_where;
-  async function fn_where_2(where) {
+  X.insertRows = insert_rows;
+  async function insert_cols(where) {
     let R, s, n, at;
     R = rng();
     s = sh();
@@ -66,7 +66,7 @@ function fn_np5v() {
     change(change_fn_2, {rebuild: true});
     toast((((((((where === "end") ? "Added " : "Inserted ")) + n) + " column") + (((n > 1) ? "s" : ""))) + "!"));
   }
-  X.insertCols = fn_where_2;
+  X.insertCols = insert_cols;
   function on_contextmenu(e) {
     let t, col;
     t = e.target.closest && e.target.closest(".addc, .addr");
@@ -76,10 +76,13 @@ function fn_np5v() {
     e.preventDefault();
     e.stopPropagation();
     col = t.classList.contains("addc");
-    openMenu(null, [{label: (col ? "Add Several Columns…" : "Add Several Rows…"), icon: "insertRow", run: () => (col ? X.insertCols("end") : X.insertRows("end"))}], {point: {x: e.clientX, y: e.clientY}});
+    function run_2() {
+      return col ? X.insertCols("end") : X.insertRows("end");
+    }
+    openMenu(null, [{label: (col ? "Add Several Columns…" : "Add Several Rows…"), icon: "insertRow", run: run_2}], {point: {x: e.clientX, y: e.clientY}});
   }
   document.addEventListener("contextmenu", on_contextmenu, true);
-  async function fn() {
+  async function pull_to() {
     let S, s, v, t, below, above, right, left, best, T;
     S = rng();
     s = sh();
@@ -114,7 +117,7 @@ function fn_np5v() {
     applyFill(S, T);
     toast(((("Pulled to " + getColumnName(T.c1)) + T.r1) + "!"));
   }
-  X.pullTo = fn;
+  X.pullTo = pull_to;
   function on_contextmenu_2(e) {
     if (!((e.target.closest && e.target.closest("#fill-handle")))) {
       return;
@@ -128,7 +131,10 @@ function fn_np5v() {
   function refAt(inp, pos) {
     let refs;
     refs = FormulaEngine.refsIn(inp.value);
-    return refs.find((x) => (((pos >= x.s) && (pos <= x.e)) && (x.ref.kind === "cell")));
+    function find_x(x) {
+      return ((pos >= x.s) && (pos <= x.e)) && (x.ref.kind === "cell");
+    }
+    return refs.find(find_x);
   }
   function restyle(inp, hit, on) {
     let bang, pre, m, nb, end;
@@ -174,11 +180,12 @@ function fn_np5v() {
     inp.focus();
   }
   function cycleMode() {
+    let inp, hit;
     fix.mode = (fix.mode === "both") ? "col" : (((fix.mode === "col") ? "row" : "both"));
     paintFix();
     if (fix.on && isEditing()) {
-      const inp = activeInput();
-      const hit = refAt(inp, inp.selectionStart);
+      inp = activeInput();
+      hit = refAt(inp, inp.selectionStart);
       if (hit) {
         restyle(inp, hit, true);
       }
@@ -192,26 +199,33 @@ function fn_np5v() {
     if ((!b) || (!m)) {
       return;
     }
-    [b, m].forEach((x) => x.addEventListener("mousedown", (e) => e.preventDefault()));
+    function each_x(x) {
+      function on_mousedown(e) {
+        return e.preventDefault();
+      }
+      return x.addEventListener("mousedown", on_mousedown);
+    }
+    [b, m].forEach(each_x);
     b.addEventListener("click", toggleFix);
     m.addEventListener("click", cycleMode);
     paintFix();
     orig = window.insertPointRef;
     if ((typeof orig) === "function") {
-      function fn_r(R, si) {
+      function insert_point_ref(R, si) {
+        let inp, hit, end;
         orig.apply(this, arguments);
         if (fix.on && pointRef) {
-          const inp = activeInput();
-          const hit = refAt(inp, (pointRef.e - 1));
+          inp = activeInput();
+          hit = refAt(inp, (pointRef.e - 1));
           if (hit && (hit.s >= pointRef.s)) {
-            const end = restyle(inp, hit, true);
+            end = restyle(inp, hit, true);
             if (end != null) {
               pointRef = {s: pointRef.s, e: end, R: R, si: si};
             }
           }
         }
       }
-      window.insertPointRef = fn_r;
+      window.insertPointRef = insert_point_ref;
     }
   }
   if (document.readyState === "loading") {
@@ -223,13 +237,15 @@ function fn_np5v() {
 fn_np5v();
 function fn_np5v_2() {
   'use strict';
-  let FE, colName, orig;
+  let FE, orig;
   FE = window.FormulaEngine;
   if ((!FE) || FE.__xl) {
     return;
   }
   FE.__xl = true;
-  colName = (i) => FE.indexToCol(i);
+  function colName(i) {
+    return FE.indexToCol(i);
+  }
   function translate(f, row, col, names) {
     if ((((typeof f) !== "string") || (f[0] !== "=")) || (!/[@_.]/.test(f))) {
       return f;
@@ -256,16 +272,28 @@ function fn_np5v_2() {
         return (Number.isFinite(v) && (v >= 1)) ? (c + Math.round(v)) : "#REF!";
       }
       part = part.replace(/(\$?[A-Za-z]{1,3})@\(\s*([^()]*?)\s*\)/g, replace_m);
-      part = part.replace(/(\$?[A-Za-z]{1,3})@(row)\b/gi, (m, c) => (c + row));
-      part = part.replace(/\bcolumn_([A-Za-z]{1,3})\b/gi, (m, c) => ((c.toUpperCase() + ":") + c.toUpperCase()));
-      part = part.replace(/\brow_(\d+)\b/gi, (m, n) => ((n + ":") + n));
-      part = part.replace(/\b([A-Za-z_][A-Za-z0-9_]*)\.(\$?[A-Za-z]{1,3}\$?\d+)\b/g, (m, sn, ref) => (names.has(sn.toLowerCase()) ? ((names.get(sn.toLowerCase()) + "!") + ref) : m));
+      function replace_m_2(m, c) {
+        return c + row;
+      }
+      part = part.replace(/(\$?[A-Za-z]{1,3})@(row)\b/gi, replace_m_2);
+      function replace_m_3(m, c) {
+        return (c.toUpperCase() + ":") + c.toUpperCase();
+      }
+      part = part.replace(/\bcolumn_([A-Za-z]{1,3})\b/gi, replace_m_3);
+      function replace_m_4(m, n) {
+        return (n + ":") + n;
+      }
+      part = part.replace(/\brow_(\d+)\b/gi, replace_m_4);
+      function replace_m_5(m, sn, ref) {
+        return names.has(sn.toLowerCase()) ? ((names.get(sn.toLowerCase()) + "!") + ref) : m;
+      }
+      part = part.replace(/\b([A-Za-z_][A-Za-z0-9_]*)\.(\$?[A-Za-z]{1,3}\$?\d+)\b/g, replace_m_5);
       return part;
     }
     return f.split(/("(?:[^"]|"")*")/).map(map_part).join("");
   }
   orig = FE.evaluateWorkbook;
-  function fn_sheets(sheets) {
+  function evaluate_workbook(sheets) {
     let names, fixed;
     names = new Map();
     function each_s(s) {
@@ -275,17 +303,17 @@ function fn_np5v_2() {
     }
     sheets.forEach(each_s);
     function map_s(s) {
-      let data, changed;
+      let data, changed, v, p, t;
       data = s.data;
       changed = false;
       for (let id of Object.keys(s.data)) {
-        const v = s.data[id];
+        v = s.data[id];
         if ((((typeof v) === "string") && (v[0] === "=")) && /[@_.]/.test(v)) {
-          const p = FE.parseCellRef(id);
+          p = FE.parseCellRef(id);
           if (!p) {
             continue;
           }
-          const t = translate(v, p.row, p.col, names);
+          t = translate(v, p.row, p.col, names);
           if (t !== v) {
             if (!changed) {
               data = Object.assign({}, s.data);
@@ -300,7 +328,7 @@ function fn_np5v_2() {
     fixed = sheets.map(map_s);
     return orig.call(this, fixed);
   }
-  FE.evaluateWorkbook = fn_sheets;
+  FE.evaluateWorkbook = evaluate_workbook;
   FE.translateRefs = translate;
 }
 fn_np5v_2();

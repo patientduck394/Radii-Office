@@ -1,14 +1,13 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Blend isolation (Unlicense / CC0): a blend mode only mixes with its SIBLINGS, the things in the same group (the page itself counts as the group of everything that
 # is not in a group). A group is drawn on its own clear layer first and then put on the page as one piece, so what is inside a group can never blend with what is outside.
 # Used by the page on screen (every group gets an isolated wrapper) and by every picture of the page (PNG, PDF, thumbnails, bots).
-use strict
 PL = (window.PL := window.PL or {})
 def fn_e(e):
     return not not (e and not e.hidden and e.blend and e.blend != "normal")
 blended = fn_e
 # the elements as a tree: { e } for a loose element, { g, kids } for a group (inner groups are nested)
-def fn_p(p, els):
+def iso_tree(p, els):
     def fn_e_2(e):
         c = []
         if PL.gChain:
@@ -40,12 +39,12 @@ def fn_p(p, els):
         list.forEach(each_e)
         return out
     return build(els, None)
-PL.isoTree = fn_p
+PL.isoTree = iso_tree
 def fn_it(it):
     return blended(it.e) if it.e else it.kids.some(anyBlend)
 anyBlend = fn_it
 # null when nothing needs a layer (no blended element sits inside a group), so ordinary pages are drawn the plain way
-def fn_p_2(p):
+def iso_plan(p):
     def any_e(e):
         return e.g and blended(e)
     if not p or not p.els or not p.els.some(any_e):
@@ -56,10 +55,10 @@ def fn_p_2(p):
     def any_it(it):
         return it.g and anyBlend(it)
     return tree if tree.some(any_it) else None
-PL.isoPlan = fn_p_2
+PL.isoPlan = iso_plan
 # an isolated group is drawn twice: once on a clear layer (that gives its shape, the "where is something" mask) and once on a layer that starts with the PAGE BACKGROUND,
 # so a blend mode inside the group always mixes with the background color too. The background layer is kept only where the group has something, and goes on the page as one piece.
-def fn_ctx(ctx, items, imgs, scale, drawEl, pg):
+def iso_draw(ctx, items, imgs, scale, drawEl, pg):
     def each_it(it):
         if it.e:
             drawEl(ctx, it.e, imgs)
@@ -94,9 +93,9 @@ def fn_ctx(ctx, items, imgs, scale, drawEl, pg):
         ctx.drawImage(look.c, 0, 0)
         ctx.restore()
     items.forEach(each_it)
-PL.isoDraw = fn_ctx
+PL.isoDraw = iso_draw
 # on screen: a group that holds a blended element gets an isolating wrapper that has the page background at the bottom and is cut to the group's shape (a mask picture)
-def fn_p_3(p, box, nodes):
+def iso_dom(p, box, nodes):
     tree = PL.isoPlan(p)
     if not tree:
         return
@@ -117,4 +116,4 @@ def fn_p_3(p, box, nodes):
         parent.appendChild(w); place(it.kids, w);
       });
     })(tree, box);""")
-PL.isoDom = fn_p_3
+PL.isoDom = iso_dom

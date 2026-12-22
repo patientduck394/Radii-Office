@@ -1,11 +1,10 @@
-# radix: js wrap
+# radix: js strict wrap
 # OpenDB Images for Amber! Pick a free OpenDB picture and drop it on the
 # current slide as a resizable object (with a source line underneath, if you ask)!
-use strict
 def open():
     if not window.RadiiImages:
         return
-    def fn_r(r):
+    def on_pick(r):
         global activeElementId, editingElementId
         saveState()
         w = Math.min(420, Math.max(160, r.width or 420))
@@ -23,12 +22,12 @@ def open():
                 window.OfficeShell.toast("Picture added to the slide!")
         except Exception as e:
             pass
-    window.RadiiImages.open({"title": "OpenDB Images", "accent": "#d97706", "accent2": "#fbbf24", "glow": "rgba(217,119,6,.3)", "onPick": fn_r})
+    window.RadiiImages.open({"title": "OpenDB Images", "accent": "#d97706", "accent2": "#fbbf24", "glow": "rgba(217,119,6,.3)", "onPick": on_pick})
 window.openOnlinePictures = open
 # Classic toolbar button, right after the Text Box button!
 tb = document.querySelector(".style-tool-btn[onclick=\"addTextBox()\"]")
 if tb:
-    const b = document.createElement("button")
+    b = document.createElement("button")
     b.className = "style-tool-btn"
     b.title = "OpenDB Images"
     b.setAttribute("data-tooltip", "Free pictures from OpenDB")

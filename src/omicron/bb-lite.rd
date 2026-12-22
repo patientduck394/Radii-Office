@@ -1,11 +1,10 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # BeepBox songs outside Bitbook (Omicron pages + exports)! The same chips
 # Bitbook makes (data-bb-song / data-bb-z) play and stop when clicked,
 # and BitLang's skill(skill="beepbox", ...) can build new ones!
 # Bitbook has its own player, so this file steps aside there.
 # =====================================================================
-use strict
 if typeof(window.bbToggleChip) == "function":
     return
 SRC = window.BB_SYNTH_URL or "abyssbox_synth.min.js?v=20261219p"
@@ -22,21 +21,21 @@ def loadSynth():
     def fn_resolve(resolve, reject):
         s = document.createElement("script")
         s.src = SRC
-        def fn():
+        def onload_2():
             if window.beepbox and window.beepbox.Synth:
                 lib = window.beepbox
                 resolve(lib)
             else:
                 loading = None
-                reject(new Error("synth missing"))
-        s.onload = fn
-        def fn_2():
+                reject(Error("synth missing"))
+        s.onload = onload_2
+        def onerror_2():
             loading = None
             s.remove()
-            reject(new Error("synth load failed"))
-        s.onerror = fn_2
+            reject(Error("synth load failed"))
+        s.onerror = onerror_2
         document.head.appendChild(s)
-    loading = new Promise(fn_resolve)
+    loading = Promise(fn_resolve)
     return loading
 # link / player link / bare data -> song data candidates (same rules as Bitbook)
 def candidates(raw):
@@ -53,7 +52,7 @@ def candidates(raw):
         return []
     s = s.replace(regex(r"[\r\n\t]+", "g"), "")
     if regex(r"^[a-z]+=", "").test(s):
-        let song = ""
+        song = ""
         def each_p(p):
             if p.indexOf("song=") == 0:
                 song = p.slice(5)
@@ -71,19 +70,19 @@ def candidates(raw):
     return out
 def bytesToB64(bytes):
     bin = ""
-    cfor let i = 0; i < bytes.length; i += 0x8000:
+    for i in range(0, bytes.length, 32768):
         bin += String.fromCharCode.apply(None, bytes.subarray(i, i + 0x8000))
     return btoa(bin)
 def b64ToBytes(b64):
     bin = atob(b64)
-    b = new Uint8Array(bin.length)
+    b = Uint8Array(bin.length)
     cfor let i = 0; i < bin.length; i += 1:
         b[i] = bin.charCodeAt(i)
     return b
 def pipe(bytes, stream):
     def then_buf(buf):
-        return new Uint8Array(buf)
-    return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(then_buf)
+        return Uint8Array(buf)
+    return Response(Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(then_buf)
 def packSong(data):
     if typeof(CompressionStream) != "function":
         return Promise.resolve({"attr": "data-bb-song", "value": data})
@@ -92,15 +91,15 @@ def packSong(data):
         return {"attr": "data-bb-z", "value": b64} if b64.length < data.length else {"attr": "data-bb-song", "value": data}
     def on_error():
         return {"attr": "data-bb-song", "value": data}
-    return pipe(new TextEncoder().encode(data), new CompressionStream("deflate-raw")).then(then_z).catch(on_error)
+    return pipe(TextEncoder().encode(data), new CompressionStream("deflate-raw")).then(then_z).catch(on_error)
 def chipData(chip):
     z = chip.getAttribute("data-bb-z")
     if not z:
         return Promise.resolve(chip.getAttribute("data-bb-song") or "")
     if typeof(DecompressionStream) != "function":
-        return Promise.reject(new Error("no DecompressionStream"))
+        return Promise.reject(Error("no DecompressionStream"))
     def then_b(b):
-        return new TextDecoder().decode(b)
+        return TextDecoder().decode(b)
     return pipe(b64ToBytes(z), new DecompressionStream("deflate-raw")).then(then_b)
 def buildChip(packed, label):
     chip = document.createElement("span")
@@ -144,7 +143,7 @@ def play(dataP, chip):
     setState(chip, True)
     def then_d(d):
         if String(d).charAt(0) == "J":
-            raise new Error("JukeBox songs only play in Bitbook")
+            raise Error("JukeBox songs only play in Bitbook")
         def then_bb(bb):
             return [bb, d]
         return loadSynth().then(then_bb)
@@ -155,7 +154,7 @@ def play(dataP, chip):
         d = both[1]
         song = new bb.Song(d)
         if not song.channels or not song.channels.length:
-            raise new Error("unreadable")
+            raise Error("unreadable")
         if not synth:
             synth = new bb.Synth(d)
         else:
@@ -187,14 +186,14 @@ window.bbToggleChip = toggle
 window.bbStop = stop
 window.bbOwner = None
 if window.BitLang and not window.BitLang.host:
-    def fn_name(name, sk):
+    def skill_2(name, sk):
         c = candidates(sk.get)
         if not c.length:
-            return Promise.reject(new Error("No song data in that link (copy the full link with the # part)"))
+            return Promise.reject(Error("No song data in that link (copy the full link with the # part)"))
         def then_packed(packed):
             return buildChip(packed, sk.label or "BeepBox Song").outerHTML
         return packSong(c[0]).then(then_packed)
-    window.BitLang.host = {"skill": fn_name}
+    window.BitLang.host = {"skill": skill_2}
 def on_mousedown(e):
     if e.target.closest and e.target.closest(".bb-chip"):
         e.preventDefault()

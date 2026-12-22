@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Inkpath CSS to SVG! Paste CSS (a button, a gel chip, a Keydown style,
 # anything with backgrounds, gradients, borders, rounding, shadows and
@@ -8,7 +8,6 @@
 # text becomes a text object! The browser itself reads the CSS, so
 # anything it understands works!
 # =====================================================================
-use strict
 if typeof(objects) == "undefined":
     return
 PRESETS = [["Aero gel button", "background: linear-gradient(180deg, #ff92d8 0%, #FF60C5 100%);\nborder: 1px solid #ffb8e4;\nborder-radius: 10px;\nbox-shadow: 0 4px 15px rgba(255, 96, 197, 0.5), inset 0 1px 2px #fff;\ncolor: #fff;\nfont: bold 18px \"JetBrains Mono\";\npadding: 14px 28px;", "Inkpath!"], ["Glossy pill", "background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.1) 50%, transparent 51%), linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);\nborder: 2px solid #e0f2fe;\nborder-radius: 999px;\nbox-shadow: 0 6px 18px rgba(2, 132, 199, 0.45);\ncolor: #fff;\nfont: 800 16px \"JetBrains Mono\";\npadding: 12px 30px;", "Gel Pill"], ["Glass card", "background: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(240,249,255,0.75) 100%);\nborder: 2px solid rgba(255,255,255,0.95);\nborder-radius: 16px;\nbox-shadow: 0 15px 45px rgba(0,0,0,0.25), inset 0 1px 2px #fff;\ncolor: #334155;\nfont: 600 15px \"JetBrains Mono\";\nwidth: 220px;\nheight: 120px;", "Glass Card"], ["Lime chip", "background: linear-gradient(180deg, #98f838 0%, #54c702 100%);\nborder: 1px solid #b2fc7d;\nborder-radius: 6px;\nbox-shadow: 0 4px 12px rgba(104, 199, 2, 0.35), inset 0 1px 2px #fff;\ncolor: #fff;\nfont: bold 13px \"JetBrains Mono\";\npadding: 6px 12px;\ntext-shadow: 0 1px 2px rgba(0,0,0,0.3);", "chip"], ["Candy stripe pill", "display: inline-block;\nborder: 3px solid transparent;\nbackground: linear-gradient(var(--mx), var(--mx)) padding-box, repeating-linear-gradient(45deg, var(--m) 0 4px, var(--ml) 4px 8px) border-box;\ncolor: var(--mk);\nborder-radius: 999px;\npadding: 0px 12px;\nfont-weight: 900;\nline-height: 1.45;\n--m: #22d3ee;\n--ml: #a5f3fc;\n--mx: #f0fdff;\n--mk: #0a3a4a;", "Inkpath!"], ["Sunset orb", "background: radial-gradient(circle at 35% 30%, #fff7ed 0%, #fb923c 45%, #c2410c 100%);\nborder-radius: 50%;\nbox-shadow: 0 10px 30px rgba(194, 65, 12, 0.5), inset 0 -6px 14px rgba(0,0,0,0.25);\nwidth: 140px;\nheight: 140px;", ""]]
@@ -38,7 +37,7 @@ def plainColor(c):
     if cssColorCache[c]:
         return cssColorCache[c]
     if not cvx:
-        const cv = document.createElement("canvas")
+        cv = document.createElement("canvas")
         cv.width = cv.height = 1
         cvx = cv.getContext("2d", {"willReadFrequently": True})
     cvx.clearRect(0, 0, 1, 1)
@@ -56,7 +55,7 @@ def toHex8(c):
     c = plainColors(c)
     m = String(c).match(regex(r"rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)", ""))
     if m:
-        let a = 1 if m[4] == undefined else (parseFloat(m[4]) / 100 if m[4].slice(-1) == "%" else parseFloat(m[4]))
+        a = 1 if m[4] == undefined else (parseFloat(m[4]) / 100 if m[4].slice(-1) == "%" else parseFloat(m[4]))
         return "#" + hex2(+m[1]) + hex2(+m[2]) + hex2(+m[3]) + hex2(a * 255)
     if regex(r"^#[0-9a-f]{3,8}$", "i").test(c):
         return c + "ff" if c.length == 7 else c
@@ -69,11 +68,11 @@ def colorAt(stops, o):
     if o <= stops[0].o:
         return stops[0].c
     cfor let i = 1; i < stops.length; i += 1:
-        const a = stops[i - 1]
+        a = stops[i - 1]
         const b = stops[i]
         if o <= b.o:
-            const t = 1 if b.o == a.o else (o - a.o) / (b.o - a.o)
-            let out = "#"
+            t = 1 if b.o == a.o else (o - a.o) / (b.o - a.o)
+            out = "#"
             cfor let k = 1; k < 9; k += 2:
                 out += hex2(parseInt(a.c.substr(k, 2), 16) * (1 - t) + parseInt(b.c.substr(k, 2), 16) * t)
             return out
@@ -117,10 +116,10 @@ def radialGeom(head, w, h):
         rx = evalLen(lens[0], w)
         ry = evalLen(lens[1], h) if lens.length > 1 else rx
     else:
-        const far = regex(r"farthest", "").test(kw)
-        const pick = Math.max if far else Math.min
-        const sx = pick(Math.abs(cx), Math.abs(w - cx))
-        const sy = pick(Math.abs(cy), Math.abs(h - cy))
+        far = regex(r"farthest", "").test(kw)
+        pick = Math.max if far else Math.min
+        sx = pick(Math.abs(cx), Math.abs(w - cx))
+        sy = pick(Math.abs(cy), Math.abs(h - cy))
         if regex(r"side", "").test(kw):
             if circle:
                 rx = ry = pick(sx, sy)
@@ -128,7 +127,7 @@ def radialGeom(head, w, h):
                 rx = sx
                 ry = sy
         else:
-            let best = None
+            best = None
             def each_c(c):
                 d = Math.hypot(c[0] - cx, c[1] - cy)
                 if not best or (d > best.d if far else d < best.d):
@@ -137,8 +136,8 @@ def radialGeom(head, w, h):
             if circle or not sy > 0 or not sx > 0:
                 rx = ry = best.d
             else:
-                const k = sx / sy
-                const s2 = Math.sqrt(Math.pow(best.x / k, 2) + best.y * best.y)
+                k = sx / sy
+                s2 = Math.sqrt(Math.pow(best.x / k, 2) + best.y * best.y)
                 ry = s2
                 rx = k * s2
             # (the -side shape, stretched to reach the corner)
@@ -172,10 +171,10 @@ def parseGradient(g, w, h):
     geom = None
     conic = None
     if kind == "linear" and parts.length and not isColor(parts[0]):
-        const head = parts.shift()
-        const deg = head.match(regex(r"(-?[\d.]+)deg", ""))
-        const turn = head.match(regex(r"(-?[\d.]+)turn", ""))
-        const rad = head.match(regex(r"(-?[\d.]+)rad", ""))
+        head = parts.shift()
+        deg = head.match(regex(r"(-?[\d.]+)deg", ""))
+        turn = head.match(regex(r"(-?[\d.]+)turn", ""))
+        rad = head.match(regex(r"(-?[\d.]+)rad", ""))
         if deg:
             angle = parseFloat(deg[1])
         elif turn:
@@ -185,20 +184,20 @@ def parseGradient(g, w, h):
         elif regex(r"to ", "").test(head):
             # corner directions: CSS tilts the line so its middle runs between the OTHER two corners!
             const t = head.trim()
-            const map = {"to top": 0, "to right": 90, "to bottom": 180, "to left": 270}
+            map = {"to top": 0, "to right": 90, "to bottom": 180, "to left": 270}
             if map[t] != undefined:
                 angle = map[t]
             else:
-                const up = regex(r"top", "").test(t)
-                const right = regex(r"right", "").test(t)
-                const corner = Math.atan2(h, w) * 180 / Math.PI
+                up = regex(r"top", "").test(t)
+                right = regex(r"right", "").test(t)
+                corner = Math.atan2(h, w) * 180 / Math.PI
                 angle = (corner if right else 360 - corner) if up else (180 - corner if right else 180 + corner)
     elif kind == "radial":
         geom = radialGeom(parts.shift() if parts.length and not isColor(parts[0]) else "", w, h)
     elif kind == "conic":
         const t = words(parts.shift() if parts.length and not isColor(parts[0]) else "")
-        const f = t.indexOf("from")
-        const at = t.indexOf("at")
+        f = t.indexOf("from")
+        at = t.indexOf("at")
         conic = {"from": angleOf(t[f + 1]) if f >= 0 else 0, "cx": evalLen(t[at + 1], w) if at >= 0 else w / 2, "cy": evalLen(t[at + 2], h) if at >= 0 and t[at + 2] else h / 2}
     # the length of the gradient line, so px positions turn into fractions
     th = angle * Math.PI / 180
@@ -238,8 +237,8 @@ def parseGradient(g, w, h):
             return not clear(t.c)
         def find_t_2(t):
             return not clear(t.c)
-        const prev = stops.slice(0, i).reverse().find(find_t)
-        const next = stops.slice(i + 1).find(find_t_2)
+        prev = stops.slice(0, i).reverse().find(find_t)
+        next = stops.slice(i + 1).find(find_t_2)
         if prev and next and rgbOf(prev.c) != rgbOf(next.c):
             # between two colors: two stops at the same spot, each fading to its own side's color
             stops.splice(i + 1, 0, {"c": rgbOf(next.c) + "00", "o": stops[i].o})
@@ -255,10 +254,10 @@ def parseGradient(g, w, h):
     cfor let i = 1; i < stops.length; i += 1:
         if stops[i].o is not null:
             continue
-        let j = i
+        j = i
         while stops[j].o is null:
             j += 1
-        const a = stops[i - 1].o
+        a = stops[i - 1].o
         const b = stops[j].o
         cfor let k = i; k < j; k += 1:
             stops[k].o = a + (b - a) * (k - i + 1) / (j - i + 1)
@@ -269,8 +268,8 @@ def parseGradient(g, w, h):
     # repeating gradients: tile the pattern across the whole box!
     period = stops[stops.length - 1].o - stops[0].o
     if repeating and period > 0.0005:
-        const tiled = []
-        const first = Math.floor((0 - stops[0].o) / period)
+        tiled = []
+        first = Math.floor((0 - stops[0].o) / period)
         cfor let k = first; stops[0].o + k * period < 1 and tiled.length < 1200; k += 1:
             def each_st_2(st):
                 tiled.push({"c": st.c, "o": st.o + k * period})
@@ -278,7 +277,7 @@ def parseGradient(g, w, h):
         stops = tiled
     stops = clipStops(stops)
     if kind == "radial":
-        const r = {"cx": geom.cx, "cy": geom.cy, "rx": geom.rx, "ry": geom.ry}
+        r = {"cx": geom.cx, "cy": geom.cy, "rx": geom.rx, "ry": geom.ry}
         return {"type": "radial", "angle": 0, "scale": 1, "stops": stops, "radial": r}
     if kind == "conic":
         return {"type": "conic", "from": conic.from, "cx": conic.cx, "cy": conic.cy, "stops": stops}
@@ -342,7 +341,7 @@ def parseRules(css):
         pending = ""
         q = None
         while i < s.length:
-            const c = s[i]
+            c = s[i]
             if q:
                 pending += c
                 if c == "\\":
@@ -366,11 +365,11 @@ def parseRules(css):
                 i += 1
                 continue
             # a block: find its closing brace
-            let depth = 1
-            let j = i + 1
-            let q2 = None
+            depth = 1
+            j = i + 1
+            q2 = None
             cfor ; j < s.length and depth; j += 1:
-                const d = s[j]
+                d = s[j]
                 if q2:
                     if d == "\\":
                         j += 1
@@ -384,10 +383,10 @@ def parseRules(css):
                 elif d == "}":
                     depth -= 1
             const body = s.slice(i + 1, j if depth else j - 1)
-            const cut = pending.lastIndexOf(";")
+            cut = pending.lastIndexOf(";")
             if cut >= 0:
                 add(def_, pending.slice(0, cut + 1), base)
-            const head = pending.slice(cut + 1).trim()
+            head = pending.slice(cut + 1).trim()
             pending = ""
             i = j
             if regex(r"^@", "").test(head):
@@ -541,10 +540,10 @@ def stage(css, text):
         el.appendChild(parts.after)
     host.appendChild(el)
     document.body.appendChild(host)
-    def fn():
+    def done_2():
         host.remove()
         style.remove()
-    return {"el": el, "parts": parts, "textNode": textNode, "done": fn}
+    return {"el": el, "parts": parts, "textNode": textNode, "done": done_2}
 def readTransform(cs):
     m = String(cs.transform or "none").match(regex(r"matrix\(([^)]+)\)", ""))
     if not m:
@@ -560,9 +559,9 @@ def measurePart(node, textNode, origin, isMain):
     textTop = None
     textHeight = 0
     if textNode and textNode.nodeValue:
-        const range = document.createRange()
+        range = document.createRange()
         range.selectNodeContents(textNode)
-        const tr = range.getBoundingClientRect()
+        tr = range.getBoundingClientRect()
         if tr.width:
             textLeft = tr.left - r.left
             textWidth = tr.width
@@ -637,7 +636,7 @@ def finishBox(s):
     def all_c_2(c):
         return near(c.x, s.width / 2) and near(c.y, s.height / 2)
     if r.every(all_c_2):
-        const e = Object.assign({}, s, {"type": "ellipse", "cx": s.x + s.width / 2, "cy": s.y + s.height / 2, "rx": s.width / 2, "ry": s.height / 2})
+        e = Object.assign({}, s, {"type": "ellipse", "cx": s.x + s.width / 2, "cy": s.y + s.height / 2, "rx": s.width / 2, "ry": s.height / 2})
         del e.x
         del e.y
         del e.width
@@ -664,15 +663,15 @@ def conicShape(g, box, base):
     wedges = []
     k = 0
     while k < N:
-        const c = colorAt(g.stops, (k + 0.5) / N)
-        let j = k + 1
+        c = colorAt(g.stops, (k + 0.5) / N)
+        j = k + 1
         while j < N and colorAt(g.stops, (j + 0.5) / N) == c:
             j += 1
         # (one wedge for a run of the same color)
         const a = g.from + k * 360 / N
         const b = g.from + j * 360 / N + (0.6 if j < N else 0)
         # (a hair of overlap: no seams)
-        const pts = [P({"x": cx, "y": cy})]
+        pts = [P({"x": cx, "y": cy})]
         cfor let t = 0; t <= Math.ceil((b - a) / 30); t += 1:
             pts.push(P(dir(a + (b - a) * t / Math.ceil((b - a) / 30))))
         pts.push(P({"x": cx, "y": cy}))
@@ -738,7 +737,7 @@ def sideBorders(M, x0, y0, sides, base):
         const i = (start + n) % 4
         if not sides[i]:
             continue
-        const prev = runs[runs.length - 1]
+        prev = runs[runs.length - 1]
         if prev and col(prev[prev.length - 1]) == col(i) and (prev[prev.length - 1] + 1) % 4 == i and prev.length < 3:
             prev.push(i)
         else:
@@ -804,8 +803,8 @@ def boxShapes(M, x0, y0, isMain):
             return cb
         if rpt[0] or rpt[1]:
             # a repeating layer: tiles of w x h across the clip box (a layer that fills the box is one tile)
-            const xs = []
-            const ys = []
+            xs = []
+            ys = []
             if rpt[0]:
                 cfor let tx = x - Math.ceil((x - cb.x) / w) * w; tx < cb.x + cb.width - 0.01 and xs.length < 200; tx += w:
                     xs.push(tx)
@@ -820,7 +819,7 @@ def boxShapes(M, x0, y0, isMain):
                 return cb
             if xs.length * ys.length > 400:
                 return cb
-            const tiles = []
+            tiles = []
             def each_ty(ty):
                 def each_tx(tx):
                     tiles.push({"x": tx, "y": ty, "width": w, "height": h, "_r": None})
@@ -856,7 +855,7 @@ def boxShapes(M, x0, y0, isMain):
         name = (("Gloss" if i == all.length - 1 else "Gradient " + (i + 1)) if all.length > 1 else "Gradient") + (" (" + L.clip.replace("-box", "") + ")" if L.clip != "border-box" else "")
         if box.tiles:
             # tiles: each one painted, all clipped to the (rounded) box
-            const tiles = box.tiles
+            tiles = box.tiles
             del box.tiles
             def map_t(t):
                 if g.type == "conic":
@@ -868,8 +867,8 @@ def boxShapes(M, x0, y0, isMain):
                 if not flat1 and g.radial:
                     f1.fillRadial = g.radial
                 return finishBox(Object.assign({}, base, t, f1))
-            const kids = tiles.map(map_t)
-            const clip = finishBox(Object.assign({}, base, box, {"fillType": "color", "fill": "#000000ff"}))
+            kids = tiles.map(map_t)
+            clip = finishBox(Object.assign({}, base, box, {"fillType": "color", "fill": "#000000ff"}))
             shapes.push({"type": "clip", "clip": clip, "children": kids, "opacity": 1, "rotation": 0, "blur": 0, "name": name + " (" + kids.length + " tiles)"})
             return
         if g.type == "conic":
@@ -910,17 +909,17 @@ def boxShapes(M, x0, y0, isMain):
             shapes.push(b)
         sideBorders(M, x0, y0, sides, base).forEach(each_b)
     elif sameAll:
-        const top = shapes[shapes.length - 1]
-        const bw = sides[0].w
+        top = shapes[shapes.length - 1]
+        bw = sides[0].w
         # CSS borders sit INSIDE the box; SVG strokes straddle the edge, so inset by half!
-        const ring = Object.assign({}, base, {"x": x0 + bw / 2, "y": y0 + bw / 2, "width": Math.max(1, M.w - bw), "height": Math.max(1, M.h - bw), "_r": insetRadii(M.radii, bw / 2, bw / 2, bw / 2, bw / 2), "fillType": "none", "fill": "#00000000", "strokeType": "color", "stroke": sides[0].c, "strokeWidth": bw, "name": "Border"})
+        ring = Object.assign({}, base, {"x": x0 + bw / 2, "y": y0 + bw / 2, "width": Math.max(1, M.w - bw), "height": Math.max(1, M.h - bw), "_r": insetRadii(M.radii, bw / 2, bw / 2, bw / 2, bw / 2), "fillType": "none", "fill": "#00000000", "strokeType": "color", "stroke": sides[0].c, "strokeWidth": bw, "name": "Border"})
         if top and top.type == "rect" and top.fillType == "none":
             Object.assign(top, ring)
         else:
             shapes.push(ring)
     if M.outlineW > 0 and alphaOf(M.outlineColor) > 0:
-        const ow = M.outlineW
-        const out = M.outlineOffset + ow / 2
+        ow = M.outlineW
+        out = M.outlineOffset + ow / 2
         shapes.push(Object.assign({}, base, {"x": x0 - out, "y": y0 - out, "width": M.w + out * 2, "height": M.h + out * 2, "_r": insetRadii(M.radii, -out, -out, -out, -out), "fillType": "none", "fill": "#00000000", "strokeType": "color", "stroke": toHex8(M.outlineColor), "strokeWidth": ow, "name": "Outline"}))
     def each_s(s):
         if M.opacity < 1:
@@ -954,24 +953,24 @@ def makesStack(cs):
 def convert(css, text, x0, y0):
     S = stage(css, text)
     try:
-        const nodes = [S.el, S.parts.before, S.parts.after].filter(Boolean)
+        nodes = [S.el, S.parts.before, S.parts.after].filter(Boolean)
         # does the element start its own stacking context? (read before transforms are switched off below)
-        const ownStack = makesStack(getComputedStyle(S.el))
+        ownStack = makesStack(getComputedStyle(S.el))
         # transforms are read first, then switched off so every box is measured upright
         def map_n_2(n):
             return readTransform(getComputedStyle(n))
-        const tf = nodes.map(map_n_2)
+        tf = nodes.map(map_n_2)
         def each_n(n):
             n.style.transform = "none"
         nodes.forEach(each_n)
-        const origin = S.el.getBoundingClientRect()
-        const M = measurePart(S.el, S.textNode, origin, True)
-        const mainTf = tf[0]
-        const below = []
-        const between = []
-        const main = boxShapes(M, x0, y0, True)
-        const label = [labelShape(M, x0, y0, text)] if text else []
-        const pseudo = {"before": [], "after": []}
+        origin = S.el.getBoundingClientRect()
+        M = measurePart(S.el, S.textNode, origin, True)
+        mainTf = tf[0]
+        below = []
+        between = []
+        main = boxShapes(M, x0, y0, True)
+        label = [labelShape(M, x0, y0, text)] if text else []
+        pseudo = {"before": [], "after": []}
         def each_k_3(k):
             sp = S.parts[k]
             if not sp:
@@ -1003,17 +1002,17 @@ def convert(css, text, x0, y0):
             else:
                 pseudo[k].push.apply(pseudo[k], list)
         ["before", "after"].forEach(each_k_3)
-        const shapes = below.concat(main, between, pseudo.before, label, pseudo.after)
+        shapes = below.concat(main, between, pseudo.before, label, pseudo.after)
         # the element's own transform turns everything (its ::before/::after turn with it)
         if mainTf.rot or mainTf.dx or mainTf.dy:
-            const mid = {"x": x0 + M.w / 2, "y": y0 + M.h / 2}
+            mid = {"x": x0 + M.w / 2, "y": y0 + M.h / 2}
             def each_s_3(s):
                 if mainTf.rot:
                     turnAbout(s, mainTf.rot, mid)
                 if mainTf.dx or mainTf.dy:
                     moveObject(s, mainTf.dx, mainTf.dy)
             shapes.forEach(each_s_3)
-        const bounds = unionBBox(shapes.map(shapeBBox))
+        bounds = unionBBox(shapes.map(shapeBBox))
         return {"shapes": shapes, "w": M.w, "h": M.h, "bounds": bounds}
     finally:
         S.done()
@@ -1052,13 +1051,13 @@ def paint(svg, shapes):
             el.setAttribute("height", s.height)
             el.setAttribute("rx", s.rx or 0)
         if s.rotation:
-            const c = getCenter(s)
+            c = getCenter(s)
             el.setAttribute("transform", "rotate(" + s.rotation + " " + c.x + " " + c.y + ")")
         return el
     def one(s, parent):
         i = (n++)
         if s.type == "clip":
-            const cp = document.createElementNS(NS, "clipPath")
+            cp = document.createElementNS(NS, "clipPath")
             cp.id = "c2s-c" + i
             cp.appendChild(geom(s.clip))
             defs.appendChild(cp)
@@ -1199,12 +1198,12 @@ def insert():
     cx = CANVAS_BOUNDS.width / 2
     cy = CANVAS_BOUNDS.height / 2
     try:
-        const vp = document.getElementById("viewport").getBoundingClientRect()
-        const m = document.getElementById("drawing-layer").getScreenCTM().inverse()
-        const pt = document.getElementById("viewport").createSVGPoint()
+        vp = document.getElementById("viewport").getBoundingClientRect()
+        m = document.getElementById("drawing-layer").getScreenCTM().inverse()
+        pt = document.getElementById("viewport").createSVGPoint()
         pt.x = vp.left + vp.width / 2
         pt.y = vp.top + vp.height / 2
-        const q = pt.matrixTransform(m)
+        q = pt.matrixTransform(m)
         cx = Math.max(0, Math.min(CANVAS_BOUNDS.width, q.x))
         cy = Math.max(0, Math.min(CANVAS_BOUNDS.height, q.y))
     except Exception as e:
@@ -1236,7 +1235,7 @@ def find_b(b):
     return regex(r"Export PNG", "").test(b.textContent)
 exp = [*document.querySelectorAll(".aero-sidebar .action-btn")].find(find_b)
 if exp:
-    const b = document.createElement("button")
+    b = document.createElement("button")
     b.className = "action-btn"
     b.type = "button"
     b.textContent = "🎨 CSS to SVG"

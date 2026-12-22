@@ -5,39 +5,39 @@ def fn_root_lgi9(root):
     def make(S, out):
         H = {}
         ticks = 0
-        def fn_names(names):
+        def __g_2(names):
             def each_n(n):
                 if not Object.prototype.hasOwnProperty.call(S, n) and not n in H:
                     S[n] = undefined
             names.forEach(each_n)
-        H.__g = fn_names
-        def fn_2():
+        H.__g = __g_2
+        def __tick_2():
             if (++ticks) > 3000000:
                 ticks = 0
-                raise new Error("This loop ran too long, so it was stopped")
-        H.__tick = fn_2
-        def fn_3():
+                raise Error("This loop ran too long, so it was stopped")
+        H.__tick = __tick_2
+        def __reset_ticks():
             ticks = 0
-        H.__resetTicks = fn_3
-        def fn_a(a, b):
+        H.__resetTicks = __reset_ticks
+        def __in_2(a, b):
             if Array.isArray(b) or typeof(b) == "string":
                 return b.indexOf(a) >= 0
-            if b instanceof Set or b instanceof Map:
+            if isinstance(b, Set) or isinstance(b, Map):
                 return b.has(a)
-            if b and typeof(b.includes) == "function" and (b instanceof H.Heap or b instanceof H.Deque):
+            if b and typeof(b.includes) == "function" and (isinstance(b, H.Heap) or isinstance(b, H.Deque)):
                 return b.includes(a)
             if b and typeof(b) == "object":
                 return Object.prototype.hasOwnProperty.call(b, a)
             return False
-        H.__in = fn_a
-        def fn_x(x):
+        H.__in = __in_2
+        def __iter_2(x):
             if Array.isArray(x):
                 return x
             if typeof(x) == "string":
                 return Array.from(x)
-            if x instanceof Set:
+            if isinstance(x, Set):
                 return Array.from(x)
-            if x instanceof Map:
+            if isinstance(x, Map):
                 return Array.from(x.keys())
             if x and typeof(x[Symbol.iterator]) == "function":
                 return Array.from(x)
@@ -45,27 +45,27 @@ def fn_root_lgi9(root):
                 return Object.keys(x)
             if x is null or x == undefined:
                 return []
-            raise new TypeError("Cannot loop over " + String(x))
-        H.__iter = fn_x
-        def fn_c(C):
-            def fn_t(t, th, args):
+            raise TypeError("Cannot loop over " + String(x))
+        H.__iter = __iter_2
+        def __cls_2(C):
+            def apply_2(t, th, args):
                 return new t(*args)
-            return new Proxy(C, {"apply": fn_t})
-        H.__cls = fn_c
+            return Proxy(C, {"apply": apply_2})
+        H.__cls = __cls_2
         # ----- algebraic effects: perform Ask("Name?") pauses a function; a handle block answers and decides whether to resume it -----
         fxStack = []
         fxDecl = {}
-        def fn_name(name, params):
+        def __effect_2(name, params):
             fxDecl[name] = params
-        H.__effect = fn_name
-        def fn_thunk(thunk, handlers):
+        H.__effect = __effect_2
+        def __handle_2(thunk, handlers):
             frame = {"h": handlers, "active": True, "waiting": None}
-            def fn_4():
+            def fn_2():
                 frame.active = False
                 i = fxStack.indexOf(frame)
                 if i >= 0:
                     fxStack.splice(i, 1)
-            finish = fn_4
+            finish = fn_2
             frame.finish = finish
             def fn_resolve(resolve, reject):
                 frame.waiting = {"res": resolve, "rej": reject}
@@ -93,12 +93,12 @@ def fn_root_lgi9(root):
                     finish()
                     frame.waiting.rej(e)
                 body.then(then_v).catch(on_error)
-            return new Promise(fn_resolve)
-        H.__handle = fn_thunk
-        def fn_name_2(name, args):
+            return Promise(fn_resolve)
+        H.__handle = __handle_2
+        def __perform_2(name, args):
             decl = fxDecl[name]
             if decl and decl.length != args.length:
-                return Promise.reject(new TypeError("The effect " + name + " takes " + decl.length + " value(s) but got " + args.length))
+                return Promise.reject(TypeError("The effect " + name + " takes " + decl.length + " value(s) but got " + args.length))
             frame = None
             cfor var i = fxStack.length - 1; i >= 0; i -= 1:
                 var f = fxStack[i]
@@ -106,19 +106,19 @@ def fn_root_lgi9(root):
                     frame = f
                     break
             if not frame:
-                return Promise.reject(new Error("Nobody handles the effect " + name + ". Wrap the code in \"handle ...:\" with an \"on " + name + "(...)\" clause"))
+                return Promise.reject(Error("Nobody handles the effect " + name + ". Wrap the code in \"handle ...:\" with an \"on " + name + "(...)\" clause"))
             def fn_resumebody(resumeBody, failBody):
                 prev = frame.waiting
                 used = False
                 restP = None
-                def fn_5():
+                def fn_3():
                     if used:
-                        raise new Error("resume can only be used once")
+                        raise Error("resume can only be used once")
                     used = True
                     def fn_res(res, rej):
                         frame.waiting = {"res": res, "rej": rej}
-                    restP = new Promise(fn_res)
-                arm = fn_5
+                    restP = Promise(fn_res)
+                arm = fn_3
                 def fn_v(v):
                     arm()
                     if frame.active:
@@ -128,7 +128,7 @@ def fn_root_lgi9(root):
                 def fn_err(err):
                     arm()
                     if frame.active:
-                        failBody(err if err instanceof Error else new Error(String(err)))
+                        failBody(err if isinstance(err, Error) else Error(String(err)))
                     return restP
                 resume.fail = resume["throw"] = fn_err
                 def then_2():
@@ -148,8 +148,8 @@ def fn_root_lgi9(root):
                     frame.finish()
                     prev.rej(e)
                 Promise.resolve().then(then_2).then(then_R, then_e)
-            return new Promise(fn_resumebody)
-        H.__perform = fn_name_2
+            return Promise(fn_resumebody)
+        H.__perform = __perform_2
         # ----- Eta: time left. A countdown (Eta(5000)) or an estimate from progress (Eta.track(100) then report(40)) -----
         etas = []
         eTimer = 0
@@ -173,8 +173,9 @@ def fn_root_lgi9(root):
             if m:
                 return m + "m " + pad(sec) + "s"
             return sec + "s"
+        @function
         def Eta(ms, mode):
-            if not this instanceof Eta:
+            if not isinstance(this, Eta):
                 return new Eta(ms, mode)
             now = Date.now()
             this.mode = "track" if mode == "track" else "count"
@@ -214,7 +215,8 @@ def fn_root_lgi9(root):
                 eTimer = 0
             if H.__gammaHook:
                 H.__gammaHook()
-        def fn_6():
+        @function
+        def __tick_3():
             me = this
             def each_f(f):
                 try:
@@ -232,17 +234,18 @@ def fn_root_lgi9(root):
                         if H.__err:
                             H.__err(x)
                 this.dones.slice().forEach(each_f_2)
-        Eta.prototype.__tick = fn_6
-        def fn_when(when):
-            t = (when if when > 1e12 else when * 1000) if typeof(when) == "number" else new Date(when).getTime()
+        Eta.prototype.__tick = __tick_3
+        def until_2(when):
+            t = (when if when > 1e12 else when * 1000) if typeof(when) == "number" else Date(when).getTime()
             return new Eta(Math.max(0, t - Date.now()))
-        Eta.until = fn_when
-        def fn_total(total):
+        Eta.until = until_2
+        def track_2(total):
             return new Eta(total, "track")
-        Eta.track = fn_total
-        def fn_done(done):
+        Eta.track = track_2
+        @function
+        def report_2(done):
             if this.mode != "track":
-                raise new Error("report() is for Eta.track(total)")
+                raise Error("report() is for Eta.track(total)")
             this.n = Math.max(0, Math.min(this.total, Number(done) or 0))
             this.samples.push([Date.now(), this.n])
             if this.samples.length > 10:
@@ -251,25 +254,29 @@ def fn_root_lgi9(root):
             if this.done:
                 this.__tick()
             return this
-        Eta.prototype.report = fn_done
-        def fn_by(by):
+        Eta.prototype.report = report_2
+        @function
+        def advance_2(by):
             return this.report(this.n + (1 if by == undefined else by))
-        Eta.prototype.advance = fn_by
-        def fn_7():
+        Eta.prototype.advance = advance_2
+        @function
+        def pause_2():
             if not this.paused:
                 this.left = this.remaining
                 this.paused = True
             return this
-        Eta.prototype.pause = fn_7
-        def fn_8():
+        Eta.prototype.pause = pause_2
+        @function
+        def resume_2():
             if this.paused:
                 this.paused = False
                 this.end = Date.now() + (this.left if this.mode == "count" else 0)
                 this.fired = False
                 __etaStart(this)
             return this
-        Eta.prototype.resume = fn_8
-        def fn_ms(ms):
+        Eta.prototype.resume = resume_2
+        @function
+        def add_2(ms):
             if this.mode == "count":
                 if this.paused:
                     this.left = Math.max(0, this.left + ms)
@@ -279,8 +286,9 @@ def fn_root_lgi9(root):
                 this.fired = False
                 __etaStart(this)
             return this
-        Eta.prototype.add = fn_ms
-        def fn_ms_2(ms):
+        Eta.prototype.add = add_2
+        @function
+        def reset_2(ms):
             now = Date.now()
             this.t0 = now
             this.fired = False
@@ -293,17 +301,20 @@ def fn_root_lgi9(root):
                 this.samples = [[now, 0]]
             __etaStart(this)
             return this
-        Eta.prototype.reset = fn_ms_2
-        def fn_9():
+        Eta.prototype.reset = reset_2
+        @function
+        def stop_2():
             this.fired = True
             return this
-        Eta.prototype.stop = fn_9
-        def fn_fn(fn):
+        Eta.prototype.stop = stop_2
+        @function
+        def on_tick_2(fn):
             if typeof(fn) == "function" and this.tickers.length < 10:
                 this.tickers.push(fn)
             return this
-        Eta.prototype.on_tick = fn_fn
-        def fn_fn_2(fn):
+        Eta.prototype.on_tick = on_tick_2
+        @function
+        def on_done_2(fn):
             if typeof(fn) != "function":
                 return this
             if this.fired:
@@ -315,57 +326,68 @@ def fn_root_lgi9(root):
             elif this.dones.length < 10:
                 this.dones.push(fn)
             return this
-        Eta.prototype.on_done = fn_fn_2
-        def fn_10():
+        Eta.prototype.on_done = on_done_2
+        @function
+        def get_2():
             if this.mode == "count":
                 return this.left if this.paused else Math.max(0, this.end - Date.now())
             if this.n >= this.total:
                 return 0
             r = this.rate
             return (this.total - this.n) / r * 1000 if r > 0 else None
-        Object.defineProperty(Eta.prototype, "remaining", {"get": fn_10})
-        def fn_11():
+        Object.defineProperty(Eta.prototype, "remaining", {"get": get_2})
+        @function
+        def get_3():
             # units per second, from the recent reports
             a = this.samples[0]
             b = this.samples[this.samples.length - 1]
             if not a or not b or b[0] <= a[0]:
                 return 0
             return (b[1] - a[1]) / ((b[0] - a[0]) / 1000)
-        Object.defineProperty(Eta.prototype, "rate", {"get": fn_11})
-        def fn_12():
+        Object.defineProperty(Eta.prototype, "rate", {"get": get_3})
+        @function
+        def get_4():
             return Math.max(0, this.total - this.remaining) if this.mode == "count" else Date.now() - this.t0
-        Object.defineProperty(Eta.prototype, "elapsed", {"get": fn_12})
-        def fn_13():
+        Object.defineProperty(Eta.prototype, "elapsed", {"get": get_4})
+        @function
+        def get_5():
             if this.mode == "count":
                 return Math.min(1, Math.max(0, 1 - this.remaining / this.total)) if this.total > 0 else 1
             return Math.min(1, this.n / this.total)
-        Object.defineProperty(Eta.prototype, "pct", {"get": fn_13})
-        def fn_14():
+        Object.defineProperty(Eta.prototype, "pct", {"get": get_5})
+        @function
+        def get_6():
             return this.remaining <= 0 if this.mode == "count" else this.n >= this.total
-        Object.defineProperty(Eta.prototype, "done", {"get": fn_14})
-        def fn_15():
+        Object.defineProperty(Eta.prototype, "done", {"get": get_6})
+        @function
+        def get_7():
             return "done" if this.done else human(this.remaining)
-        Object.defineProperty(Eta.prototype, "text", {"get": fn_15})
-        def fn_16():
+        Object.defineProperty(Eta.prototype, "text", {"get": get_7})
+        @function
+        def get_8():
             r = this.remaining
             return None if r is null else Math.ceil(r / 1000)
-        Object.defineProperty(Eta.prototype, "seconds", {"get": fn_16})
-        def fn_17():
+        Object.defineProperty(Eta.prototype, "seconds", {"get": get_8})
+        @function
+        def value_of():
             r = this.remaining
             return NaN if r is null else r
-        Eta.prototype.valueOf = fn_17
-        def fn_18():
+        Eta.prototype.valueOf = value_of
+        @function
+        def to_string():
             return this.text
-        Eta.prototype.toString = fn_18
-        def fn_19():
+        Eta.prototype.toString = to_string
+        @function
+        def to_json():
             return {"text": this.text, "remaining": this.remaining, "seconds": this.seconds, "elapsed": this.elapsed, "pct": this.pct, "done": this.done, "paused": this.paused, "rate": this.rate}
-        Eta.prototype.toJSON = fn_19
+        Eta.prototype.toJSON = to_json
         H.Eta = Eta
         H.human_time = human
         # ----- data types that JavaScript does not have: Heap, Deque and Gamma -----
         # Heap: always hands out the smallest item first (or the biggest, or the best by a key function)
+        @function
         def Heap(key, max):
-            if not this instanceof Heap:
+            if not isinstance(this, Heap):
                 return new Heap(key, max)
             this.a = []
             this.key = key if typeof(key) == "function" else None
@@ -378,7 +400,8 @@ def fn_root_lgi9(root):
             q = hk(h, y)
             return p > q if h.max else p < q
         hless = fn_h_2
-        def fn_x_2(x):
+        @function
+        def push_2(x):
             a = this.a
             i = a.length
             a.push(x)
@@ -391,15 +414,17 @@ def fn_root_lgi9(root):
                 a[p] = t
                 i = p
             return this.a.length
-        Heap.prototype.push = fn_x_2
-        def fn_xs(xs):
+        Heap.prototype.push = push_2
+        @function
+        def push_all_2(xs):
             me = this
             def each_x(x):
                 me.push(x)
             H.__iter(xs).forEach(each_x)
             return this
-        Heap.prototype.push_all = fn_xs
-        def fn_20():
+        Heap.prototype.push_all = push_all_2
+        @function
+        def pop_2():
             a = this.a
             if not a.length:
                 return None
@@ -424,52 +449,61 @@ def fn_root_lgi9(root):
                     a[m] = t
                     i = m
             return top
-        Heap.prototype.pop = fn_20
-        def fn_21():
+        Heap.prototype.pop = pop_2
+        @function
+        def peek_2():
             return this.a[0] if this.a.length else None
-        Heap.prototype.peek = fn_21
-        def fn_22():
+        Heap.prototype.peek = peek_2
+        @function
+        def clear_2():
             this.a = []
             return this
-        Heap.prototype.clear = fn_22
-        def fn_x_3(x):
+        Heap.prototype.clear = clear_2
+        @function
+        def includes_2(x):
             return this.a.indexOf(x) >= 0
-        Heap.prototype.includes = fn_x_3
-        def fn_23():
+        Heap.prototype.includes = includes_2
+        @function
+        def to_list_2():
             c = new Heap(this.key, this.max)
             c.a = this.a.slice()
             var out = []
             while c.a.length:
                 out.push(c.pop())
             return out
-        Heap.prototype.to_list = fn_23
-        def fn_24():
+        Heap.prototype.to_list = to_list_2
+        @function
+        def to_json_2():
             return this.to_list()
-        Heap.prototype.toJSON = fn_24
-        def fn_25():
+        Heap.prototype.toJSON = to_json_2
+        @function
+        def fn_4():
             return this.to_list()[Symbol.iterator]()
-        Heap.prototype[Symbol.iterator] = fn_25
-        def fn_26():
+        Heap.prototype[Symbol.iterator] = fn_4
+        @function
+        def get_9():
             return this.a.length
-        Object.defineProperty(Heap.prototype, "size", {"get": fn_26})
-        def fn_27():
+        Object.defineProperty(Heap.prototype, "size", {"get": get_9})
+        @function
+        def get_10():
             return this.a.length == 0
-        Object.defineProperty(Heap.prototype, "empty", {"get": fn_27})
-        def fn_xs_2(xs, key, max):
+        Object.defineProperty(Heap.prototype, "empty", {"get": get_10})
+        def from_2(xs, key, max):
             return new Heap(key, max).push_all(xs)
-        Heap.from = fn_xs_2
+        Heap.from = from_2
         H.Heap = Heap
-        def fn_key(key):
+        def min_heap(key):
             return new Heap(key, False)
-        H.MinHeap = fn_key
-        def fn_key_2(key):
+        H.MinHeap = min_heap
+        def max_heap(key):
             return new Heap(key, True)
-        H.MaxHeap = fn_key_2
+        H.MaxHeap = max_heap
         # Deque: a line you can add to and take from at BOTH ends, quickly
+        @function
         def Deque(items, max_size):
-            if not this instanceof Deque:
+            if not isinstance(this, Deque):
                 return new Deque(items, max_size)
-            this.buf = new Array(8)
+            this.buf = Array(8)
             this.head = 0
             this.n = 0
             this.cap = Math.floor(max_size) if typeof(max_size) == "number" and max_size > 0 else 0
@@ -478,14 +512,16 @@ def fn_root_lgi9(root):
                 def each_x_2(x):
                     me.push_back(x)
                 H.__iter(items).forEach(each_x_2)
-        def fn_28():
-            nb = new Array(this.buf.length * 2)
+        @function
+        def __grow_2():
+            nb = Array(this.buf.length * 2)
             cfor var i = 0; i < this.n; i += 1:
                 nb[i] = this.buf[(this.head + i) % this.buf.length]
             this.buf = nb
             this.head = 0
-        Deque.prototype.__grow = fn_28
-        def fn_x_4(x):
+        Deque.prototype.__grow = __grow_2
+        @function
+        def push_back_2(x):
             if this.cap and this.n >= this.cap:
                 this.pop_front()
             if this.n == this.buf.length:
@@ -493,8 +529,9 @@ def fn_root_lgi9(root):
             this.buf[(this.head + this.n) % this.buf.length] = x
             this.n += 1
             return this.n
-        Deque.prototype.push_back = fn_x_4
-        def fn_x_5(x):
+        Deque.prototype.push_back = push_back_2
+        @function
+        def push_front_2(x):
             if this.cap and this.n >= this.cap:
                 this.pop_back()
             if this.n == this.buf.length:
@@ -503,8 +540,9 @@ def fn_root_lgi9(root):
             this.buf[this.head] = x
             this.n += 1
             return this.n
-        Deque.prototype.push_front = fn_x_5
-        def fn_29():
+        Deque.prototype.push_front = push_front_2
+        @function
+        def pop_front_2():
             if not this.n:
                 return None
             x = this.buf[this.head]
@@ -512,8 +550,9 @@ def fn_root_lgi9(root):
             this.head = (this.head + 1) % this.buf.length
             this.n -= 1
             return x
-        Deque.prototype.pop_front = fn_29
-        def fn_30():
+        Deque.prototype.pop_front = pop_front_2
+        @function
+        def pop_back_2():
             if not this.n:
                 return None
             i = (this.head + this.n - 1) % this.buf.length
@@ -521,19 +560,23 @@ def fn_root_lgi9(root):
             this.buf[i] = undefined
             this.n -= 1
             return x
-        Deque.prototype.pop_back = fn_30
-        def fn_31():
+        Deque.prototype.pop_back = pop_back_2
+        @function
+        def peek_front_2():
             return this.buf[this.head] if this.n else None
-        Deque.prototype.peek_front = fn_31
-        def fn_32():
+        Deque.prototype.peek_front = peek_front_2
+        @function
+        def peek_back_2():
             return this.buf[(this.head + this.n - 1) % this.buf.length] if this.n else None
-        Deque.prototype.peek_back = fn_32
-        def fn_i(i):
+        Deque.prototype.peek_back = peek_back_2
+        @function
+        def get_11(i):
             if i < 0:
                 i += this.n
             return this.buf[(this.head + i) % this.buf.length] if i >= 0 and i < this.n else None
-        Deque.prototype.get = fn_i
-        def fn_k(k):
+        Deque.prototype.get = get_11
+        @function
+        def rotate_2(k):
             k = Math.trunc(k or 1)
             cfor var i = 0; i < Math.abs(k) % Math.max(1, this.n); i += 1:
                 if k > 0:
@@ -541,57 +584,64 @@ def fn_root_lgi9(root):
                 else:
                     this.push_back(this.pop_front())
             return this
-        Deque.prototype.rotate = fn_k
-        def fn_33():
-            this.buf = new Array(8)
+        Deque.prototype.rotate = rotate_2
+        @function
+        def clear_3():
+            this.buf = Array(8)
             this.head = 0
             this.n = 0
             return this
-        Deque.prototype.clear = fn_33
-        def fn_x_6(x):
+        Deque.prototype.clear = clear_3
+        @function
+        def includes_3(x):
             return this.to_list().indexOf(x) >= 0
-        Deque.prototype.includes = fn_x_6
-        def fn_34():
+        Deque.prototype.includes = includes_3
+        @function
+        def to_list_3():
             var out = []
             cfor var i = 0; i < this.n; i += 1:
                 out.push(this.buf[(this.head + i) % this.buf.length])
             return out
-        Deque.prototype.to_list = fn_34
-        def fn_35():
+        Deque.prototype.to_list = to_list_3
+        @function
+        def to_json_3():
             return this.to_list()
-        Deque.prototype.toJSON = fn_35
-        def fn_36():
+        Deque.prototype.toJSON = to_json_3
+        @function
+        def fn_5():
             return this.to_list()[Symbol.iterator]()
-        Deque.prototype[Symbol.iterator] = fn_36
+        Deque.prototype[Symbol.iterator] = fn_5
         Deque.prototype.append = Deque.prototype.push_back
         Deque.prototype.appendleft = Deque.prototype.push_front
         Deque.prototype.popleft = Deque.prototype.pop_front
         Deque.prototype.pop = Deque.prototype.pop_back
         Deque.prototype.peek = Deque.prototype.peek_front
-        def fn_37():
+        @function
+        def get_12():
             return this.n
-        Object.defineProperty(Deque.prototype, "size", {"get": fn_37})
-        def fn_38():
+        Object.defineProperty(Deque.prototype, "size", {"get": get_12})
+        @function
+        def get_13():
             return this.n == 0
-        Object.defineProperty(Deque.prototype, "empty", {"get": fn_38})
+        Object.defineProperty(Deque.prototype, "empty", {"get": get_13})
         H.Deque = Deque
         # Gamma: a number that glides. It stays between a min and a max, moves smoothly to new targets, remembers where it has been,
         # tells you when it changes, and still works in maths (gamma + 1). Made for bars, counters and anything that should not jump.
-        def fn_t_2(t):
+        def linear_2(t):
             return t
-        def fn_t_3(t):
+        def in_2(t):
             return t * t * t
-        def fn_t_4(t):
+        def out_2(t):
             return 1 - Math.pow(1 - t, 3)
-        def fn_t_5(t):
+        def in_out(t):
             return 4 * t * t * t if t < .5 else 1 - Math.pow(-2 * t + 2, 3) / 2
-        def fn_t_6(t):
+        def bounce_2(t):
             c1 = 1.70158
             c3 = c1 + 1
             return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2)
-        def fn_t_7(t):
+        def spring_2(t):
             return t if t == 0 or t == 1 else Math.pow(2, -10 * t) * Math.sin((t * 10 - .75) * (2 * Math.PI) / 3) + 1
-        EASES = {"linear": fn_t_2, "in": fn_t_3, "out": fn_t_4, "in-out": fn_t_5, "bounce": fn_t_6, "spring": fn_t_7}
+        EASES = {"linear": linear_2, "in": in_2, "out": out_2, "in-out": in_out, "bounce": bounce_2, "spring": spring_2}
         gammas = []
         gTimer = 0
         def gTick():
@@ -616,8 +666,9 @@ def fn_root_lgi9(root):
             gTimer = setTimeout(gTick, 16) if gammas.length else 0
             if H.__gammaHook:
                 H.__gammaHook()
+        @function
         def Gamma(value, min, max):
-            if not this instanceof Gamma:
+            if not isinstance(this, Gamma):
                 return new Gamma(value, min, max)
             this.min = min if typeof(min) == "number" else -Infinity
             this.max = max if typeof(max) == "number" else Infinity
@@ -629,15 +680,17 @@ def fn_root_lgi9(root):
             this.__gamma = True
             this.__put(value if typeof(value) == "number" else 0)
             this.hist = [this.v]
-        def fn_x_7(x):
+        @function
+        def __put_2(x):
             x = Math.min(this.max, Math.max(this.min, Number(x) or 0))
             if x != this.v:
                 this.v = x
                 this.hist.push(x)
                 if this.hist.length > 50:
                     this.hist.shift()
-        Gamma.prototype.__put = fn_x_7
-        def fn_done_2(done):
+        Gamma.prototype.__put = __put_2
+        @function
+        def __fire_2(done):
             me = this
             def each_f_3(f):
                 try:
@@ -646,8 +699,9 @@ def fn_root_lgi9(root):
                     if H.__err:
                         H.__err(e)
             this.subs.slice().forEach(each_f_3)
-        Gamma.prototype.__fire = fn_done_2
-        def fn_x_8(x):
+        Gamma.prototype.__fire = __fire_2
+        @function
+        def set_2(x):
             this.anim = None
             this.tgt = None
             this.__put(x)
@@ -655,11 +709,13 @@ def fn_root_lgi9(root):
             if H.__gammaHook:
                 H.__gammaHook()
             return this
-        Gamma.prototype.set = fn_x_8
-        def fn_d(d):
+        Gamma.prototype.set = set_2
+        @function
+        def add_3(d):
             return this.set(this.v + d)
-        Gamma.prototype.add = fn_d
-        def fn_target(target, ms, ease):
+        Gamma.prototype.add = add_3
+        @function
+        def to_2(target, ms, ease):
             target = Math.min(this.max, Math.max(this.min, Number(target) or 0))
             ms = Math.min(60000, Math.max(0, Number(ms) if Number(ms) == Number(ms) else 400))
             if not ms:
@@ -671,60 +727,72 @@ def fn_root_lgi9(root):
             if not gTimer:
                 gTimer = setTimeout(gTick, 16)
             return this
-        Gamma.prototype.to = fn_target
-        def fn_39():
+        Gamma.prototype.to = to_2
+        @function
+        def stop_3():
             this.anim = None
             this.tgt = None
             return this
-        Gamma.prototype.stop = fn_39
-        def fn_fn_3(fn):
+        Gamma.prototype.stop = stop_3
+        @function
+        def on_2(fn):
             if typeof(fn) == "function" and this.subs.length < 20:
                 this.subs.push(fn)
             return this
-        Gamma.prototype.on = fn_fn_3
-        def fn_n_2(n):
+        Gamma.prototype.on = on_2
+        @function
+        def history_2(n):
             return this.hist.slice(-(n or 10))
-        Gamma.prototype.history = fn_n_2
-        def fn_40():
+        Gamma.prototype.history = history_2
+        @function
+        def value_of_2():
             return this.v
-        Gamma.prototype.valueOf = fn_40
-        def fn_41():
+        Gamma.prototype.valueOf = value_of_2
+        @function
+        def to_string_2():
             return String(this.v)
-        Gamma.prototype.toString = fn_41
-        def fn_42():
+        Gamma.prototype.toString = to_string_2
+        @function
+        def to_json_4():
             return this.v
-        Gamma.prototype.toJSON = fn_42
-        def fn_43():
+        Gamma.prototype.toJSON = to_json_4
+        @function
+        def get_14():
             return this.v
-        def fn_x_9(x):
+        @function
+        def set_3(x):
             this.set(x)
-        Object.defineProperty(Gamma.prototype, "value", {"get": fn_43, "set": fn_x_9})
-        def fn_44():
+        Object.defineProperty(Gamma.prototype, "value", {"get": get_14, "set": set_3})
+        @function
+        def get_15():
             return this.v if this.tgt is null else this.tgt
-        Object.defineProperty(Gamma.prototype, "target", {"get": fn_44})
-        def fn_45():
+        Object.defineProperty(Gamma.prototype, "target", {"get": get_15})
+        @function
+        def get_16():
             return not this.anim
-        Object.defineProperty(Gamma.prototype, "done", {"get": fn_45})
-        def fn_46():
+        Object.defineProperty(Gamma.prototype, "done", {"get": get_16})
+        @function
+        def get_17():
             span = this.max - this.min
             return (this.v - this.min) / span if isFinite(span) and span > 0 else 0
-        Object.defineProperty(Gamma.prototype, "pct", {"get": fn_46})
-        def fn_47():
+        Object.defineProperty(Gamma.prototype, "pct", {"get": get_17})
+        @function
+        def get_18():
             return (this.anim.to - this.anim.from) / this.anim.ms * 1000 if this.anim else 0
-        Object.defineProperty(Gamma.prototype, "velocity", {"get": fn_47})
+        Object.defineProperty(Gamma.prototype, "velocity", {"get": get_18})
         H.Gamma = Gamma
-        def fn_x_10(x):
+        def len_2(x):
             if x == None:
                 return 0
-            if typeof(x.size) == "number" and not (x instanceof Set or x instanceof Map):
+            if typeof(x.size) == "number" and not (isinstance(x, Set) or isinstance(x, Map)):
                 return x.size
             if typeof(x) == "string" or Array.isArray(x):
                 return x.length
-            if x instanceof Set or x instanceof Map:
+            if isinstance(x, Set) or isinstance(x, Map):
                 return x.size
             return Object.keys(x).length
-        H.len = fn_x_10
-        def fn_a_2(a, b, s):
+        H.len = len_2
+        def range_2(a, b, s):
             if b == undefined:
                 b = a
                 a = 0
@@ -737,8 +805,8 @@ def fn_root_lgi9(root):
                 cfor i = a; i > b and r.length < 1e6; i += s:
                     r.push(i)
             return r
-        H.range = fn_a_2
-        def fn_x_11(x):
+        H.range = range_2
+        def str_2(x):
             if x is null or x == undefined:
                 return "None"
             if x == True:
@@ -751,43 +819,45 @@ def fn_root_lgi9(root):
                 except Exception as e:
                     return String(x)
             return String(x)
-        H.str = fn_x_11
-        def fn_x_12(x):
+        H.str = str_2
+        def int_2(x):
             n = parseFloat(x) if typeof(x) == "string" else Number(x)
             return Math.trunc(n) if isFinite(n) else 0
-        H.int = fn_x_12
-        def fn_x_13(x):
+        H.int = int_2
+        def float_2(x):
             n = Number(x)
             return n if isFinite(n) else 0
-        H.float = fn_x_13
+        H.float = float_2
         H.abs = Math.abs
-        def fn_x_14(x, d):
+        def round_2(x, d):
             f = Math.pow(10, d or 0)
             return Math.round(x * f) / f
-        H.round = fn_x_14
-        def fn_48():
+        H.round = round_2
+        @function
+        def min_2():
             a = arguments[0] if arguments.length == 1 and Array.isArray(arguments[0]) else Array.prototype.slice.call(arguments)
             return Math.min.apply(None, a)
-        H.min = fn_48
-        def fn_49():
+        H.min = min_2
+        @function
+        def max_2():
             a = arguments[0] if arguments.length == 1 and Array.isArray(arguments[0]) else Array.prototype.slice.call(arguments)
             return Math.max.apply(None, a)
-        H.max = fn_49
-        def fn_a_3(a):
+        H.max = max_2
+        def sum_2(a):
             def reduce_x(x, y):
                 return x + y
             return (a or []).reduce(reduce_x, 0)
-        H.sum = fn_a_3
-        def fn_o(o):
+        H.sum = sum_2
+        def keys_2(o):
             return Object.keys(o or {})
-        H.keys = fn_o
-        def fn_o_2(o):
+        H.keys = keys_2
+        def values_2(o):
             return Object.values(o or {})
-        H.values = fn_o_2
-        def fn_o_3(o):
+        H.values = values_2
+        def items_2(o):
             return Object.entries(o or {})
-        H.items = fn_o_3
-        def fn_a_4(a, key):
+        H.items = items_2
+        def sorted_2(a, key):
             c = Array.from(a or [])
             def compare_x(x, y):
                 p = key(x)
@@ -796,42 +866,43 @@ def fn_root_lgi9(root):
             def compare_x_2(x, y):
                 return -1 if x < y else (1 if x > y else 0)
             return c.sort(compare_x) if key else c.sort(compare_x_2)
-        H.sorted = fn_a_4
-        def fn_a_5(a):
+        H.sorted = sorted_2
+        def reversed_2(a):
             return Array.from(a or []).reverse()
-        H.reversed = fn_a_5
-        def fn_a_6(a):
+        H.reversed = reversed_2
+        def enumerate_2(a):
             def map_x(x, i):
                 return [i, x]
             return H.__iter(a).map(map_x)
-        H.enumerate = fn_a_6
-        def fn_50():
+        H.enumerate = enumerate_2
+        @function
+        def print_2():
             def call_fn_x(x):
                 return x if typeof(x) == "string" else H.str(x)
             s = Array.prototype.map.call(arguments, call_fn_x).join(" ")
             if out:
                 out("log", s)
-        H.print = fn_50
+        H.print = print_2
         H.log = H.print
-        def fn_51():
-            return new Date().toISOString().slice(0, 19).replace("T", " ")
-        H.now = fn_51
-        def fn_52():
-            return new Date().toISOString().slice(0, 10)
-        H.today = fn_52
-        def fn_53():
+        def now_2():
+            return Date().toISOString().slice(0, 19).replace("T", " ")
+        H.now = now_2
+        def today_2():
+            return Date().toISOString().slice(0, 10)
+        H.today = today_2
+        def timestamp_2():
             return Math.floor(Date.now() / 1000)
-        H.timestamp = fn_53
+        H.timestamp = timestamp_2
         H.random = Math.random
-        def fn_a_7(a, b):
+        def randint_2(a, b):
             a = Math.ceil(a)
             b = Math.floor(b)
             return a + Math.floor(Math.random() * (b - a + 1))
-        H.randint = fn_a_7
-        def fn_l(l):
+        H.randint = randint_2
+        def choice_2(l):
             return l[Math.floor(Math.random() * l.length)]
-        H.choice = fn_l
-        def fn_l_2(l):
+        H.choice = choice_2
+        def shuffle_2(l):
             c = l.slice()
             cfor var i = c.length - 1; i > 0; i -= 1:
                 var j = Math.floor(Math.random() * (i + 1))
@@ -839,12 +910,12 @@ def fn_root_lgi9(root):
                 c[i] = c[j]
                 c[j] = t
             return c
-        H.shuffle = fn_l_2
-        def fn_ms_3(ms):
+        H.shuffle = shuffle_2
+        def sleep_2(ms):
             def fn_r(r):
                 setTimeout(r, Math.min(Math.max(0, Number(ms) or 0), 60000))
-            return new Promise(fn_r)
-        H.sleep = fn_ms_3
+            return Promise(fn_r)
+        H.sleep = sleep_2
         H.Math = Math
         H.JSON = JSON
         H.Date = Date

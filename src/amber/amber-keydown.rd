@@ -63,7 +63,7 @@ def fn_mghj():
         box.innerHTML = html
         shelf.appendChild(box)
         try:
-            const r = fn(box)
+            r = fn(box)
             return {"html": box.innerHTML, "r": r}
         finally:
             box.remove()
@@ -170,7 +170,7 @@ def fn_mghj():
         e.preventDefault()
         if done != "line":
             newLineAfter(span)
-        span.dispatchEvent(new Event("input", {"bubbles": True}))
+        span.dispatchEvent(Event("input", {"bubbles": True}))
     document.addEventListener("keydown", on_keydown, True)
     # A new line after the one just formatted, outside its formatting (so the next words are plain again)
     def newLineAfter(span):
@@ -184,9 +184,9 @@ def fn_mghj():
             n = n.parentNode
         # (after a heading, list or other block the next line starts by itself: only the caret needs a place to sit)
         if n and n.nodeType == 1 and regex(r"^(H[1-6]|DIV|P|UL|OL|BLOCKQUOTE|PRE|TABLE|FIGURE)$", "").test(n.tagName):
-            const t = document.createTextNode("​")
+            t = document.createTextNode("​")
             span.insertBefore(t, n.nextSibling)
-            const r0 = document.createRange()
+            r0 = document.createRange()
             r0.setStart(t, 1)
             r0.collapse(True)
             sel.removeAllRanges()
@@ -213,9 +213,9 @@ def fn_mghj():
         if not regex(r"[#*=~`&$[{!@%^+:;\\_,?]", "").test(span.textContent or ""):
             return
         try:
-            const r = KD().reformat(span)
+            r = KD().reformat(span)
             if r and r.formatted:
-                span.dispatchEvent(new Event("input", {"bubbles": True}))
+                span.dispatchEvent(Event("input", {"bubbles": True}))
         except Exception as err:
             pass
     def on_pointerdown(e):
@@ -266,9 +266,9 @@ def fn_mghj():
         def later():
             ta.focus()
         setTimeout(later, 30)
-        def fn_3():
+        def value_2():
             return ta.value
-        src = await OS().dialog("Edit as Keydown" if editing else "Keydown Text Box", box, [{"label": "Cancel", "value": None}, {"label": "Update" if editing else "Insert", "primary": True, "value": fn_3}])
+        src = await OS().dialog("Edit as Keydown" if editing else "Keydown Text Box", box, [{"label": "Cancel", "value": None}, {"label": "Update" if editing else "Insert", "primary": True, "value": value_2}])
         if src == None or not String(src).trim():
             return
         saveState()
@@ -289,21 +289,21 @@ def fn_mghj():
         kd = KD()
         os = OS()
         if not kd or not kd.styleCategories or not os:
-            def fn_4():
+            def run_2():
                 pass
-            return [{"label": "Keydown could not load!", "icon": "info", "run": fn_4}]
+            return [{"label": "Keydown could not load!", "icon": "info", "run": run_2}]
         saved = None
         try:
-            const s = window.getSelection()
+            s = window.getSelection()
             if s.rangeCount and editingSpan() and editingSpan().contains(s.anchorNode):
                 saved = s.getRangeAt(0).cloneRange()
         except Exception as e:
             pass
         def cats():
             def map_c(c):
-                def fn_5():
+                def run_3():
                     showCat(c)
-                return {"label": c.name, "hint": c.styles.length + " styles", "icon": "sparkle", "run": fn_5}
+                return {"label": c.name, "hint": c.styles.length + " styles", "icon": "sparkle", "run": run_3}
             return kd.styleCategories().map(map_c)
         def showCat(cat):
             items = [{"header": cat.name + " (" + cat.styles.length + ")"}]
@@ -324,15 +324,15 @@ def fn_mghj():
                         toast("Double-click a text box and select some words first, then pick a style!")
                         return
                     kd.applyStyle(saved, st.tag, st.cls)
-                    span.dispatchEvent(new Event("input", {"bubbles": True}))
+                    span.dispatchEvent(Event("input", {"bubbles": True}))
                 b.addEventListener("click", on_click)
                 items.push({"node": b})
             cat.styles.forEach(each_st)
-            def fn_6():
+            def run_4():
                 def later_2():
                     os.openMenu(anchor, cats(), {"cls": "kd-style-menu"})
                 setTimeout(later_2, 0)
-            items.push({"sep": True}, {"label": "← All categories", "icon": "chevLeft", "run": fn_6})
+            items.push({"sep": True}, {"label": "← All categories", "icon": "chevLeft", "run": run_4})
             def later_3():
                 os.openMenu(anchor, items, {"cls": "kd-style-menu"})
             setTimeout(later_3, 0)
@@ -361,23 +361,24 @@ def fn_mghj():
             except Exception as e:
                 pass
         rootEl.querySelectorAll(".slide-text-content").forEach(each_span)
-    def fn_7():
+    def fn_3():
         orig = window.renderActiveSlide
         if typeof(orig) == "function":
-            def fn_8():
+            @function
+            def render_active_slide():
                 r = orig.apply(this, arguments)
                 next(document.getElementById("slide-canvas"))
                 return r
-            window.renderActiveSlide = fn_8
-    fn_7()
-    def fn_v(v):
+            window.renderActiveSlide = render_active_slide
+    fn_3()
+    def on_blur(v):
         if v == undefined:
             return prefs.onBlur
         prefs.onBlur = not not v
         savePrefs()
-    def fn_html(html):
+    def format_2(html):
         def work_fn_b(b):
             return KD().reformat(b)
         return work(html, work_fn_b).html
-    window.AmberKeydown = {"reformat": reformat, "unformat": unformat, "textBox": textBoxDialog, "stylesMenu": stylesMenu, "guide": guide, "onBlur": fn_v, "format": fn_html, "next": next}
+    window.AmberKeydown = {"reformat": reformat, "unformat": unformat, "textBox": textBoxDialog, "stylesMenu": stylesMenu, "guide": guide, "onBlur": on_blur, "format": format_2, "next": next}
 fn_mghj()

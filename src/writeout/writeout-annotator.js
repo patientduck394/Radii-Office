@@ -118,10 +118,10 @@
     let out, root, w;
     out = [];
     root = (range.commonAncestorContainer.nodeType === 1) ? range.commonAncestorContainer : range.commonAncestorContainer.parentNode;
-    function fn_n(n) {
+    function accept_node(n) {
       return ((range.intersectsNode(n) && n.nodeValue.trim()) && (!banned(n))) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     }
-    w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: fn_n});
+    w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: accept_node});
     let n;
     while (n = w.nextNode()) {
       out.push(n);
@@ -210,11 +210,12 @@
       return;
     }
     function later() {
+      let m;
       if (applyToSelection()) {
         return;
       }
       if (eraser) {
-        const m = e.target.closest && e.target.closest(MARKS);
+        m = e.target.closest && e.target.closest(MARKS);
         if (m && ed.contains(m)) {
           unwrap(m);
           save();
@@ -269,7 +270,7 @@
     if (!OS) {
       return;
     }
-    function fn_b(b) {
+    function value_2(b) {
       return b.querySelector("#wa-note").value;
     }
     function then_v(v) {
@@ -288,7 +289,7 @@
       save();
       toast((t ? "Note pinned! Hover the mark to read it!" : "Note removed!"));
     }
-    OS.dialog("Note", box, [{label: "Cancel", value: null}, {label: "Save", primary: true, value: fn_b}]).then(then_v);
+    OS.dialog("Note", box, [{label: "Cancel", value: null}, {label: "Save", primary: true, value: value_2}]).then(then_v);
   }
   function list() {
     let marks, groups, box;
@@ -344,7 +345,7 @@
       }
       return groups.map(map_g_2).join("\n");
     }
-    function fn_3() {
+    function value_3() {
       try {
         navigator.clipboard.writeText(summary());
         toast("Copied every mark as a list!");
@@ -355,7 +356,7 @@
         }
       }
     }
-    function fn_b_2(b) {
+    function value_4(b) {
       let btn;
       function call_fn_x(x) {
         return /Clear all marks|Sure/.test(x.textContent);
@@ -370,7 +371,7 @@
       toast("Every mark is gone!");
       b.innerHTML = "<p class=\"os-dlg-text\">No marks left!</p>";
     }
-    OS.dialog((("Marks (" + groups.length) + ")"), box, [{label: "Copy as a list", keep: true, value: fn_3}, {label: "Clear all marks", keep: true, value: fn_b_2}, {label: "Close", value: null, primary: true}]);
+    OS.dialog((("Marks (" + groups.length) + ")"), box, [{label: "Copy as a list", keep: true, value: value_3}, {label: "Clear all marks", keep: true, value: value_4}, {label: "Close", value: null, primary: true}]);
   }
   function toggle(force) {
     on = (force === undefined) ? (!on) : (!(!force));
@@ -464,14 +465,14 @@
     }
   }
   ed.addEventListener("input", on_input);
-  function fn_4() {
+  function toggle_2() {
     toggle();
   }
-  function fn_5() {
+  function is_on() {
     return on;
   }
   function map_p_2(p) {
     return p[0];
   }
-  window.WriteoutAnnotator = {toggle: fn_4, isOn: fn_5, list: list, pens: PENS.map(map_p_2)};
+  window.WriteoutAnnotator = {toggle: toggle_2, isOn: is_on, list: list, pens: PENS.map(map_p_2)};
 })();

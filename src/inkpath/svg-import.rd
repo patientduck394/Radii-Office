@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Inkpath SVG import! Open an .svg and every shape becomes a REAL,
 # editable Inkpath shape: rectangles, circles, ellipses and lines stay
@@ -10,15 +10,17 @@
 # The SVG is read inside a sandboxed frame with no scripts, so its own
 # styles and scripts never touch Inkpath.
 # =====================================================================
-use strict
 if typeof(objects) == "undefined":
     return
 NS = "http://www.w3.org/2000/svg"
 XL = "http://www.w3.org/1999/xlink"
 # ---------- Matrices ----------
-apply = lambda m, x, y: {"x": m.a * x + m.c * y + m.e, "y": m.b * x + m.d * y + m.f}
-axisAligned = lambda m: Math.abs(m.b) < 1e-9 and Math.abs(m.c) < 1e-9
-scaleOf = lambda m: Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) or 1
+def apply(m, x, y):
+    return {"x": m.a * x + m.c * y + m.e, "y": m.b * x + m.d * y + m.f}
+def axisAligned(m):
+    return Math.abs(m.b) < 1e-9 and Math.abs(m.c) < 1e-9
+def scaleOf(m):
+    return Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) or 1
 # ---------- Path data: every command becomes cubic segments ----------
 # A subpath is { x, y, segs: [[c1x, c1y, c2x, c2y, x, y], ...], closed }
 def parsePath(d):
@@ -62,10 +64,10 @@ def parsePath(d):
             cmd = s[(i++)]
         elif not cmd:
             break
-        const rel = cmd == cmd.toLowerCase()
-        const C = cmd.toUpperCase()
-        const ox = x if rel else 0
-        const oy = y if rel else 0
+        rel = cmd == cmd.toLowerCase()
+        C = cmd.toUpperCase()
+        ox = x if rel else 0
+        oy = y if rel else 0
         if C == "Z":
             if cur:
                 if Math.hypot(x - sx, y - sy) > 1e-9:
@@ -128,8 +130,8 @@ def parsePath(d):
             else:
                 c1x = 2 * x - lc[0] if lc else x
                 c1y = 2 * y - lc[1] if lc else y
-            let c2x = num()
-            let c2y = num()
+            c2x = num()
+            c2y = num()
             let ex = num()
             let ey = num()
             if ey is null:
@@ -168,11 +170,11 @@ def parsePath(d):
             x = ex
             y = ey
         elif C == "A":
-            const rx = num()
-            const ry = num()
-            const rot = num()
-            const large = flag()
-            const sweep = flag()
+            rx = num()
+            ry = num()
+            rot = num()
+            large = flag()
+            sweep = flag()
             let ex = num()
             let ey = num()
             if ey is null or large is null or sweep is null:
@@ -185,7 +187,9 @@ def parsePath(d):
             lc = lq = None
         else:
             break
-    return subs.filter(lambda p: p.segs.length)
+    def keep_p(p):
+        return p.segs.length
+    return subs.filter(keep_p)
 # An elliptical arc as cubics (each at most a quarter turn)
 def arcTo(out, x1, y1, rx, ry, rotDeg, large, sweep, x2, y2):
     if Math.hypot(x2 - x1, y2 - y1) < 1e-9:
@@ -226,15 +230,17 @@ def arcTo(out, x1, y1, rx, ry, rotDeg, large, sweep, x2, y2):
     n = Math.max(1, Math.ceil(Math.abs(dt) / (Math.PI / 2) - 1e-9))
     step = dt / n
     h = 4 / 3 * Math.tan(step / 4)
-    pt = lambda t: {"x": cx + rx * Math.cos(t) * cp - ry * Math.sin(t) * sp, "y": cy + rx * Math.cos(t) * sp + ry * Math.sin(t) * cp}
-    dv = lambda t: {"x": -rx * Math.sin(t) * cp - ry * Math.cos(t) * sp, "y": -rx * Math.sin(t) * sp + ry * Math.cos(t) * cp}
-    cfor let j = 0; j < n; j += 1:
+    def pt(t):
+        return {"x": cx + rx * Math.cos(t) * cp - ry * Math.sin(t) * sp, "y": cy + rx * Math.cos(t) * sp + ry * Math.sin(t) * cp}
+    def dv(t):
+        return {"x": -rx * Math.sin(t) * cp - ry * Math.cos(t) * sp, "y": -rx * Math.sin(t) * sp + ry * Math.cos(t) * cp}
+    for j in range(n):
         const a = t1 + j * step
-        const b = a + step
-        const p0 = pt(a)
-        const p1 = pt(b)
-        const d0 = dv(a)
-        const d1 = dv(b)
+        b = a + step
+        p0 = pt(a)
+        p1 = pt(b)
+        d0 = dv(a)
+        d1 = dv(b)
         out.push([p0.x + h * d0.x, p0.y + h * d0.y, p1.x - h * d1.x, p1.y - h * d1.y, x2 if j == n - 1 else p1.x, y2 if j == n - 1 else p1.y])
 # A subpath (already in drawing coordinates) as Inkpath nodes
 def subToNodes(p):
@@ -245,8 +251,8 @@ def subToNodes(p):
     p.segs.forEach(each_g)
     if p.closed:
         # the closing node is a copy of the first one (Inkpath's closed loops), with the curve coming in kept
-        const first = nodes[0]
-        const last = nodes[nodes.length - 1]
+        first = nodes[0]
+        last = nodes[nodes.length - 1]
         first.cx1 = last.cx1
         first.cy1 = last.cy1
         last.cx2 = first.cx2
@@ -281,14 +287,16 @@ def gradientOf(doc, id, win):
     chain = []
     cfor let k = 0; g and k < 8; k += 1:
         chain.push(g)
-        const h = g.getAttribute("href") or g.getAttributeNS(XL, "href")
+        h = g.getAttribute("href") or g.getAttributeNS(XL, "href")
         g = doc.getElementById(h.slice(1)) if h and h[0] == "#" else None
     def attr(n):
         for e in chain:
             if e.hasAttribute(n):
                 return e.getAttribute(n)
         return None
-    holder = chain.find(lambda e: e.querySelector("stop"))
+    def find_e(e):
+        return e.querySelector("stop")
+    holder = chain.find(find_e)
     def map_st(st):
         cs = win.getComputedStyle(st)
         return {"o": Math.max(0, Math.min(1, frac(st.getAttribute("offset"), 0))), "c": hex8(cs.stopColor, parseFloat(cs.stopOpacity)) or "#000000ff"}
@@ -301,20 +309,23 @@ def paintOf(value, opacity, doc, win):
         return {"type": "none"}
     u = regex("url\\(\\s*[\"']?#([^\"')]+)[\"']?\\s*\\)", "").exec(v)
     if u:
-        const g = gradientOf(doc, u[1], win)
+        g = gradientOf(doc, u[1], win)
         if g and g.stops.length >= 2:
-            const stops = g.stops.map(lambda st: {"o": st.o, "c": rgbaToHex8(*hexRgb(st.c), parseInt(st.c.slice(7, 9), 16) / 255 * opacity)})
-            const dx = g.x2 - g.x1
-            const dy = g.y2 - g.y1
+            def map_st_2(st):
+                return {"o": st.o, "c": rgbaToHex8(*hexRgb(st.c), parseInt(st.c.slice(7, 9), 16) / 255 * opacity)}
+            stops = g.stops.map(map_st_2)
+            dx = g.x2 - g.x1
+            dy = g.y2 - g.y1
             return {"type": g.kind, "stops": stops, "color": stops[0].c, "color2": stops[stops.length - 1].c, "angle": Math.round(Math.atan2(dy, dx) * 180 / Math.PI), "scale": Math.round(Math.max(0.1, Math.hypot(dx, dy)) * 1000) / 1000}
         if g and g.stops.length == 1:
             return {"type": "color", "color": g.stops[0].c}
         # (a pattern or a missing gradient: its fallback color, or a gray)
-        const fb = v.replace(regex(r"url\([^)]*\)", ""), "").trim()
+        fb = v.replace(regex(r"url\([^)]*\)", ""), "").trim()
         return {"type": "color", "color": hex8(fb, opacity) or rgbaToHex8(136, 136, 136, opacity)}
     c = hex8(v, opacity)
     return {"type": "color", "color": c} if c else {"type": "none"}
-hexRgb = lambda h: [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
+def hexRgb(h):
+    return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
 def styleOf(el, win, doc, m):
     cs = win.getComputedStyle(el)
     op = 1
@@ -335,11 +346,19 @@ def styleOf(el, win, doc, m):
         out.miterlimit = ml
     da = String(cs.strokeDasharray or "none")
     if da != "none" and out.strokeType != "none":
-        const parts = da.split(regex(r"[\s,]+", "")).map(lambda v: parseFloat(v)).filter(lambda v: isFinite(v) and v >= 0)
-        if parts.length and parts.some(lambda v: v > 0):
+        def map_v(v):
+            return parseFloat(v)
+        def keep_v(v):
+            return isFinite(v) and v >= 0
+        parts = da.split(regex(r"[\s,]+", "")).map(map_v).filter(keep_v)
+        def any_v(v):
+            return v > 0
+        if parts.length and parts.some(any_v):
             out.dashPreset = "custom"
-            out.dashCustom = parts.map(lambda v: Math.round(v * sc * 100) / 100).join(" ")
-            const off = parseFloat(cs.strokeDashoffset)
+            def map_v_2(v):
+                return Math.round(v * sc * 100) / 100
+            out.dashCustom = parts.map(map_v_2).join(" ")
+            off = parseFloat(cs.strokeDashoffset)
             if off:
                 out.dashOffset = Math.round(off * sc * 100) / 100
     if cs.fillRule == "evenodd":
@@ -360,14 +379,16 @@ def len(el, n):
     v = parseFloat(el.getAttribute(n))
     return v if isFinite(v) else 0
 def pathFromSubs(subs, st):
-    paths = subs.map(lambda p: Object.assign({"type": "path", "pathMode": "bezier", "nodes": subToNodes(p)}, JSON.parse(JSON.stringify(st))))
+    def map_p(p):
+        return Object.assign({"type": "path", "pathMode": "bezier", "nodes": subToNodes(p)}, JSON.parse(JSON.stringify(st)))
+    paths = subs.map(map_p)
     if paths.length < 2:
         return paths
     # several pieces: filled ones combine as Exclude (holes stay holes!); outlines stay separate paths
     if st.fillType == "none":
         return paths
     acc = {"type": "boolean", "op": "exclude", "children": [paths[0], paths[1]], "opacity": 1, "rotation": 0, "blur": 0}
-    cfor let k = 2; k < paths.length; k += 1:
+    for k in range(2, paths.length):
         acc = {"type": "boolean", "op": "exclude", "children": [acc, paths[k]], "opacity": 1, "rotation": 0, "blur": 0}
     return [acc]
 def rectD(x, y, w, h, rx, ry):
@@ -376,10 +397,14 @@ def rectD(x, y, w, h, rx, ry):
     rx = Math.min(rx or ry, w / 2)
     ry = Math.min(ry or rx, h / 2)
     return f"M{x + rx} {y}H{x + w - rx}A{rx} {ry} 0 0 1 {x + w} {y + ry}V{y + h - ry}A{rx} {ry} 0 0 1 {x + w - rx} {y + h}H{x + rx}A{rx} {ry} 0 0 1 {x} {y + h - ry}V{y + ry}A{rx} {ry} 0 0 1 {x + rx} {y}Z"
-ellipseD = lambda cx, cy, rx, ry: f"M{cx + rx} {cy}A{rx} {ry} 0 1 1 {cx - rx} {cy}A{rx} {ry} 0 1 1 {cx + rx} {cy}Z"
+def ellipseD(cx, cy, rx, ry):
+    return f"M{cx + rx} {cy}A{rx} {ry} 0 1 1 {cx - rx} {cy}A{rx} {ry} 0 1 1 {cx + rx} {cy}Z"
 def shapesOf(el, m, st, win):
     t = el.localName
-    asPath = lambda d: pathFromSubs(parsePath(d).map(lambda p: mapSub(p, m)), st)
+    def asPath(d):
+        def map_p_2(p):
+            return mapSub(p, m)
+        return pathFromSubs(parsePath(d).map(map_p_2), st)
     if t == "path":
         return asPath(el.getAttribute("d"))
     if t == "rect":
@@ -397,16 +422,16 @@ def shapesOf(el, m, st, win):
             return [Object.assign({}, st, {"type": "rect", "x": Math.min(p.x, q.x), "y": Math.min(p.y, q.y), "width": Math.abs(q.x - p.x), "height": Math.abs(q.y - p.y), "rx": (rx or ry) * Math.min(Math.abs(m.a), Math.abs(m.d))})]
         return asPath(rectD(x, y, w, h, rx, ry))
     if t == "circle" or t == "ellipse":
-        const cx = len(el, "cx")
-        const cy = len(el, "cy")
+        cx = len(el, "cx")
+        cy = len(el, "cy")
         const rx = len(el, "r") if t == "circle" else len(el, "rx")
         const ry = len(el, "r") if t == "circle" else len(el, "ry")
         if not (rx > 0 and ry > 0):
             return []
         if axisAligned(m):
-            const c = apply(m, cx, cy)
-            const ax = rx * Math.abs(m.a)
-            const ay = ry * Math.abs(m.d)
+            c = apply(m, cx, cy)
+            ax = rx * Math.abs(m.a)
+            ay = ry * Math.abs(m.d)
             if Math.abs(ax - ay) < 1e-6:
                 return [Object.assign({}, st, {"type": "circle", "cx": c.x, "cy": c.y, "r": ax})]
             return [Object.assign({}, st, {"type": "ellipse", "cx": c.x, "cy": c.y, "rx": ax, "ry": ay})]
@@ -416,55 +441,59 @@ def shapesOf(el, m, st, win):
         const q = apply(m, len(el, "x2"), len(el, "y2"))
         return [Object.assign({}, st, {"type": "line", "x1": p.x, "y1": p.y, "x2": q.x, "y2": q.y, "fillType": "none"})]
     if t == "polyline" or t == "polygon":
-        const n = (el.getAttribute("points") or "").trim().split(regex(r"[\s,]+", "")).map(parseFloat).filter(isFinite)
+        n = (el.getAttribute("points") or "").trim().split(regex(r"[\s,]+", "")).map(parseFloat).filter(isFinite)
         if n.length < 4:
             return []
-        let d = "M" + n[0] + " " + n[1]
+        d = "M" + n[0] + " " + n[1]
         cfor let k = 2; k + 1 < n.length; k += 2:
             d += "L" + n[k] + " " + n[k + 1]
         return asPath(d + ("Z" if t == "polygon" else ""))
     if t == "image":
-        const href = (el.getAttribute("href") or el.getAttributeNS(XL, "href") or "").trim()
+        href = (el.getAttribute("href") or el.getAttributeNS(XL, "href") or "").trim()
         const w = len(el, "width")
         const h = len(el, "height")
         if not regex(r"^data:image\/", "i").test(href) or not (w > 0 and h > 0) or not axisAligned(m):
             return []
         const p = apply(m, len(el, "x"), len(el, "y"))
         const q = apply(m, len(el, "x") + w, len(el, "y") + h)
-        const par = (el.getAttribute("preserveAspectRatio") or "xMidYMid meet").trim()
+        par = (el.getAttribute("preserveAspectRatio") or "xMidYMid meet").trim()
         return [{"type": "image", "x": Math.min(p.x, q.x), "y": Math.min(p.y, q.y), "width": Math.abs(q.x - p.x), "height": Math.abs(q.y - p.y), "href": href, "aspect": "none" if par == "none" else par, "opacity": st.opacity, "rotation": 0, "blur": 0}]
     if t == "text":
-        const text = (el.textContent or "").replace(regex(r"\s+", "g"), " ").trim()
+        text = (el.textContent or "").replace(regex(r"\s+", "g"), " ").trim()
         if not text:
             return []
-        const cs = win.getComputedStyle(el)
-        const first = el.querySelector("tspan[x], tspan[y]")
+        cs = win.getComputedStyle(el)
+        first = el.querySelector("tspan[x], tspan[y]")
         const x = parseFloat(el.getAttribute("x")) or (parseFloat(first.getAttribute("x")) if first else 0) or 0
         const y = parseFloat(el.getAttribute("y")) or (parseFloat(first.getAttribute("y")) if first else 0) or 0
         const p = apply(m, x, y)
-        const anchor = "middle" if cs.textAnchor == "middle" else ("end" if cs.textAnchor == "end" else "start")
+        anchor = "middle" if cs.textAnchor == "middle" else ("end" if cs.textAnchor == "end" else "start")
         return [Object.assign({}, st, {"type": "text", "text": text, "x": p.x, "y": p.y, "fontSize": Math.max(1, Math.round((parseFloat(cs.fontSize) or 16) * scaleOf(m))), "fontFamily": cs.fontFamily or "JetBrains Mono", "fontWeight": cs.fontWeight or "normal", "fontStyle": "italic" if cs.fontStyle == "italic" else "normal", "underline": regex(r"underline", "").test(cs.textDecoration or cs.textDecorationLine or "") or undefined, "strike": regex(r"line-through", "").test(cs.textDecoration or cs.textDecorationLine or "") or undefined, "letterSpacing": parseFloat(cs.letterSpacing) or undefined, "textAlign": anchor, "strokeType": "none" if st.strokeType == "none" else st.strokeType})]
     return []
 # ---------- Reading the file ----------
 SKIP_IN = "defs, clipPath, mask, pattern, marker, symbol, linearGradient, radialGradient, filter, metadata, title, desc"
 SHAPES = "path, rect, circle, ellipse, line, polyline, polygon, text, image"
 def sanitize(root):
-    root.querySelectorAll("script, foreignObject, iframe, object, embed, audio, video, animate, animateTransform, animateMotion, set").forEach(lambda e: e.remove())
     def each_e(e):
+        return e.remove()
+    root.querySelectorAll("script, foreignObject, iframe, object, embed, audio, video, animate, animateTransform, animateMotion, set").forEach(each_e)
+    def each_e_2(e):
         def each_a(a):
             if regex(r"^on", "i").test(a.name):
                 e.removeAttribute(a.name)
             elif regex(r"href$", "i").test(a.name) and not regex(r"^#", "").test(a.value.trim()) and not (e.localName == "image" and regex(r"^data:image\/(png|jpe?g|gif|webp|svg\+xml)[;,]", "i").test(a.value.trim())):
                 e.removeAttributeNode(a)
         Array.from(e.attributes).forEach(each_a)
-    [root].concat(Array.from(root.querySelectorAll("*"))).forEach(each_e)
+    [root].concat(Array.from(root.querySelectorAll("*"))).forEach(each_e_2)
     def each_s(s):
         s.textContent = s.textContent.replace(regex(r"@import[^;]*;?", "gi"), "").replace(regex("url\\(\\s*[\"']?(?!#)[^)]*\\)", "gi"), "none")
     root.querySelectorAll("style").forEach(each_s)
 # <use href="#a"> becomes a copy of #a, so its shapes are real shapes
 def expandUses(doc):
-    cfor let round = 0; round < 6; round += 1:
-        const uses = Array.from(doc.querySelectorAll("use")).filter(lambda u: not u.closest("defs, symbol, clipPath, mask, pattern, marker"))
+    for round in range(6):
+        def keep_u(u):
+            return not u.closest("defs, symbol, clipPath, mask, pattern, marker")
+        uses = Array.from(doc.querySelectorAll("use")).filter(keep_u)
         if not uses.length:
             return
         def each_u(u):
@@ -480,18 +509,20 @@ def expandUses(doc):
             g.setAttribute("transform", (u.getAttribute("transform") or "") + (f" translate({tx} {ty})" if tx or ty else ""))
             if ref and not ref.contains(u):
                 if ref.localName == "symbol":
-                    Array.from(ref.childNodes).forEach(lambda c: g.appendChild(c.cloneNode(True)))
+                    def each_c(c):
+                        return g.appendChild(c.cloneNode(True))
+                    Array.from(ref.childNodes).forEach(each_c)
                 else:
-                    const c = ref.cloneNode(True)
+                    c = ref.cloneNode(True)
                     c.removeAttribute("id")
                     g.appendChild(c)
             u.replaceWith(g)
         uses.forEach(each_u)
 def svgToShapes(text):
-    parsed = new DOMParser().parseFromString(text, "image/svg+xml")
+    parsed = DOMParser().parseFromString(text, "image/svg+xml")
     root0 = parsed.documentElement
     if not root0 or root0.localName != "svg" or parsed.querySelector("parsererror"):
-        raise new Error("That file is not an SVG Inkpath can read!")
+        raise Error("That file is not an SVG Inkpath can read!")
     # a sandboxed frame with no scripts: the SVG's styles stay inside it, and the browser works out every style and transform
     frame = document.createElement("iframe")
     frame.setAttribute("sandbox", "allow-same-origin")
@@ -499,15 +530,15 @@ def svgToShapes(text):
     frame.style.cssText = "position:fixed;left:-20000px;top:0;width:1200px;height:800px;border:0;opacity:0;pointer-events:none"
     document.body.appendChild(frame)
     try:
-        const doc = frame.contentDocument
-        const win = frame.contentWindow
+        doc = frame.contentDocument
+        win = frame.contentWindow
         doc.open()
         doc.write("<!doctype html><html><head></head><body style=\"margin:0\"></body></html>")
         doc.close()
-        const root = doc.importNode(root0, True)
+        root = doc.importNode(root0, True)
         sanitize(root)
         # its own size in its own units: 1 SVG unit = 1 Inkpath unit
-        const vb = (root.getAttribute("viewBox") or "").trim().split(regex(r"[\s,]+", "")).map(parseFloat)
+        vb = (root.getAttribute("viewBox") or "").trim().split(regex(r"[\s,]+", "")).map(parseFloat)
         if vb.length == 4 and vb[2] > 0 and vb[3] > 0:
             root.setAttribute("width", vb[2])
             root.setAttribute("height", vb[3])
@@ -519,9 +550,9 @@ def svgToShapes(text):
         root.style.display = "block"
         doc.body.appendChild(root)
         expandUses(doc)
-        const base = root.getScreenCTM().inverse()
-        const out = []
-        let skipped = 0
+        base = root.getScreenCTM().inverse()
+        out = []
+        skipped = 0
         def each_el(el):
             if el.closest(SKIP_IN) or el.parentNode.closest("text"):
                 return
@@ -539,12 +570,16 @@ def svgToShapes(text):
             if st.fillType == "none" and st.strokeType == "none" and el.localName != "text" and el.localName != "image":
                 return
             try:
-                const made = shapesOf(el, m, st, win)
+                made = shapesOf(el, m, st, win)
                 # a <title> becomes the shape's name
-                const ti = Array.from(el.children).find(lambda c: c.localName == "title")
+                def find_c(c):
+                    return c.localName == "title"
+                ti = Array.from(el.children).find(find_c)
                 if ti and made.length == 1 and ti.textContent.trim():
                     made[0].name = ti.textContent.trim().slice(0, 80)
-                made.forEach(lambda s: out.push(s))
+                def each_s_2(s):
+                    return out.push(s)
+                made.forEach(each_s_2)
             except Exception as e:
                 skipped += 1
         root.querySelectorAll(SHAPES).forEach(each_el)
@@ -569,10 +604,12 @@ def placeOnCanvas(shapes):
     b2 = unionBBox(shapes.map(shapeBBox))
     # already on the canvas: it stays where the SVG put it; otherwise it moves to the middle
     if b2.x < 0 or b2.y < 0 or b2.x + b2.w > W or b2.y + b2.h > H:
-        const dx = W / 2 - (b2.x + b2.w / 2)
-        const dy = H / 2 - (b2.y + b2.h / 2)
-        shapes.forEach(lambda o: moveObject(o, dx, dy))
-def fn_text(text):
+        dx = W / 2 - (b2.x + b2.w / 2)
+        dy = H / 2 - (b2.y + b2.h / 2)
+        def each_o_2(o):
+            return moveObject(o, dx, dy)
+        shapes.forEach(each_o_2)
+def inkpath_import_svgtext(text):
     global selectedIndices
     got = svgToShapes(text)
     if not got.shapes.length:
@@ -580,20 +617,24 @@ def fn_text(text):
     placeOnCanvas(got.shapes)
     pushHistory(True)
     at = objects.length
-    got.shapes.forEach(lambda o: objects.push(o))
-    selectedIndices = got.shapes.map(lambda _, k: at + k)
+    def each_o_3(o):
+        return objects.push(o)
+    got.shapes.forEach(each_o_3)
+    def map_2(_, k):
+        return at + k
+    selectedIndices = got.shapes.map(map_2)
     render()
     return got
-window.inkpathImportSVGText = fn_text
-def fn_evt(evt):
+window.inkpathImportSVGText = inkpath_import_svgtext
+def import_svg(evt):
     input = evt.target
     file = input.files and input.files[0]
     if not file:
         return
-    reader = new FileReader()
-    def fn():
+    reader = FileReader()
+    def onload_2():
         try:
-            const got = window.inkpathImportSVGText(String(reader.result or ""))
+            got = window.inkpathImportSVGText(String(reader.result or ""))
             if not got.shapes.length:
                 playUISound("delete")
                 alert("That SVG has no shapes Inkpath can bring in!")
@@ -603,6 +644,6 @@ def fn_evt(evt):
             playUISound("delete")
             alert(e.message or "That SVG could not be read!")
         input.value = ""
-    reader.onload = fn
+    reader.onload = onload_2
     reader.readAsText(file)
-window.importSVG = fn_evt
+window.importSVG = import_svg

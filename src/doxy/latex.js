@@ -74,8 +74,9 @@
     let out;
     out = [];
     function each_r(r) {
+      let ch;
       for (let c = r[0]; c <= r[1]; c += 1) {
-        const ch = String.fromCodePoint(c);
+        ch = String.fromCodePoint(c);
         if (!/\p{L}|\p{N}/u.test(ch)) {
           continue;
         }
@@ -253,7 +254,7 @@
       return;
     }
     where = (saved && host.contains(saved.startContainer)) ? saved.cloneRange() : null;
-    function fn_tex(tex, disp) {
+    function on_done(tex, disp) {
       let el, r, after, cr, sel;
       el = makeMath(tex, disp);
       r = where;
@@ -275,7 +276,7 @@
       sound(820, 0.1);
       changed();
     }
-    openBox({display: display, onDone: fn_tex});
+    openBox({display: display, onDone: on_done});
   }
   function announce(target, tex, display) {
     let own;
@@ -337,11 +338,11 @@
       return;
     }
     e.preventDefault();
-    function fn_tex_2(tex, disp) {
-      let target;
+    function on_done_2(tex, disp) {
+      let target, fresh;
       target = el;
       if (((el.getAttribute("data-display") === "1")) !== disp) {
-        const fresh = makeMath(tex, disp);
+        fresh = makeMath(tex, disp);
         el.replaceWith(fresh);
         target = fresh;
       } else {
@@ -351,7 +352,7 @@
       changed();
       announce(target, tex, disp);
     }
-    openBox({tex: (el.getAttribute("data-tex") || ""), display: (el.getAttribute("data-display") === "1"), onDone: fn_tex_2});
+    openBox({tex: (el.getAttribute("data-tex") || ""), display: (el.getAttribute("data-display") === "1"), onDone: on_done_2});
   }
   document.addEventListener("dblclick", on_dblclick);
   function refreshAll(root) {

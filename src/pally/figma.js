@@ -516,24 +516,24 @@
         return p.querySelector((("[data-k=" + k) + "] .on")).dataset.v;
       }
       v = fn_k;
-      function fn_3() {
+      function onclick_2() {
         autoLayout(v("dir"), ((+p.querySelector("#pg").value) || 0), v("al"));
         closePop();
       }
-      p.querySelector("#pgo").onclick = fn_3;
-      function fn_4() {
+      p.querySelector("#pgo").onclick = onclick_2;
+      function onclick_3() {
         same("w");
       }
-      p.querySelector("#psw").onclick = fn_4;
-      function fn_5() {
+      p.querySelector("#psw").onclick = onclick_3;
+      function onclick_4() {
         same("h");
       }
-      p.querySelector("#psh").onclick = fn_5;
-      function fn_6() {
+      p.querySelector("#psh").onclick = onclick_4;
+      function onclick_5() {
         tidy();
         closePop();
       }
-      p.querySelector("#ptd").onclick = fn_6;
+      p.querySelector("#ptd").onclick = onclick_5;
     }
     open(a, "<h5>Auto layout</h5><div class=\"pro-seg\" data-k=\"dir\"><button class=\"on\" data-v=\"row\">Row</button><button data-v=\"column\">Column</button></div><label>Gap <input type=\"number\" value=\"16\" min=\"0\" id=\"pg\"></label><div class=\"pro-seg\" data-k=\"al\"><button data-v=\"start\">Start</button><button class=\"on\" data-v=\"center\">Center</button><button data-v=\"end\">End</button></div><button class=\"pro-go\" id=\"pgo\">Apply</button><div class=\"pro-row\"><button id=\"psw\">Same width</button><button id=\"psh\">Same height</button><button id=\"ptd\">Tidy up</button></div>", open_fn_p);
   }
@@ -546,25 +546,25 @@
       return ((((((("<button data-c=\"" + k) + "\"><i></i>") + c[k].name.replace(/</g, "&lt;")) + "<small>") + Math.round(c[k].w)) + " x ") + Math.round(c[k].h)) + "</small></button>";
     }
     function open_fn_p_2(p) {
-      function fn_7() {
+      function onclick_6() {
         makeComponent();
         closePop();
       }
-      p.querySelector("#pmk").onclick = fn_7;
-      function fn_8() {
+      p.querySelector("#pmk").onclick = onclick_6;
+      function onclick_7() {
         updateInstances();
         closePop();
       }
-      p.querySelector("#pup").onclick = fn_8;
+      p.querySelector("#pup").onclick = onclick_7;
       function each_b(b) {
-        function fn_9() {
+        function onclick_8() {
           let d, pgz;
           d = doc();
           pgz = pg();
           place(b.dataset.c, {x: Math.round(((pgz.w / 2) - (comps()[b.dataset.c].w / 2))), y: Math.round(((pgz.h / 2) - (comps()[b.dataset.c].h / 2)))});
           closePop();
         }
-        b.onclick = fn_9;
+        b.onclick = onclick_8;
       }
       p.querySelectorAll("[data-c]").forEach(each_b);
     }
@@ -577,24 +577,24 @@
         return ((((("<button data-i=\"" + i) + "\" title=\"") + c) + "\" style=\"--c:") + c) + "\"></button>";
       }
       p.innerHTML = ("<h5>Color styles</h5><div class=\"pro-sw\">" + styles().map(map_c).join("")) + "<button class=\"add\" title=\"Save the picked color\">+</button></div><p class=\"pro-none\">Press a swatch to paint the picked things. Right-click a swatch to remove it!</p>";
-      function fn_10() {
+      function onclick_9() {
         if (addStyleFromSel()) {
           draw(p);
         }
       }
-      p.querySelector(".add").onclick = fn_10;
+      p.querySelector(".add").onclick = onclick_9;
       function each_b_2(b) {
-        function fn_11() {
+        function onclick_10() {
           applyStyle(styles()[(+b.dataset.i)]);
         }
-        b.onclick = fn_11;
-        function fn_e(e) {
+        b.onclick = onclick_10;
+        function oncontextmenu_2(e) {
           e.preventDefault();
           styles().splice((+b.dataset.i), 1);
           P.commit();
           draw(p);
         }
-        b.oncontextmenu = fn_e;
+        b.oncontextmenu = oncontextmenu_2;
       }
       p.querySelectorAll("[data-i]").forEach(each_b_2);
     }
@@ -610,7 +610,7 @@
     }
     css = cssOf(e);
     function open_fn_p_3(p) {
-      function fn_12() {
+      function onclick_11() {
         function then_4() {
           toast("Copied the CSS!");
         }
@@ -619,23 +619,23 @@
         }
         ((navigator.clipboard ? navigator.clipboard.writeText(css) : Promise.reject())).then(then_4, then_5);
       }
-      p.querySelector("#pcp").onclick = fn_12;
+      p.querySelector("#pcp").onclick = onclick_11;
     }
     open(a, (((("<h5>Inspect <small>" + e.type) + "</small></h5><pre>") + css.replace(/</g, "&lt;")) + "</pre><button class=\"pro-go\" id=\"pcp\">Copy CSS</button>"), open_fn_p_3);
   }
   btn("code", "Inspect", btn_fn_a_4);
   function btn_fn_a_5(a) {
     function open_fn_p_4(p) {
-      function fn_13() {
+      function onclick_12() {
         closePop();
         toFlowbin(false);
       }
-      p.querySelector("#pf1").onclick = fn_13;
-      function fn_14() {
+      p.querySelector("#pf1").onclick = onclick_12;
+      function onclick_13() {
         closePop();
         toFlowbin(true);
       }
-      p.querySelector("#pf2").onclick = fn_14;
+      p.querySelector("#pf2").onclick = onclick_13;
     }
     open(a, "<h5>Flowbin</h5><p class=\"pro-none\">Put a picture of your design on a new Flowbin page, ready for notes, tasks and sharing!</p><div class=\"pro-row\"><button class=\"pro-go\" id=\"pf1\">This page</button><button id=\"pf2\">All pages</button></div>", open_fn_p_4);
   }

@@ -157,8 +157,8 @@ function fn_hj2e() {
     return ((("<span class=\"" + cls) + "\">") + escH(t)) + "</span>";
   }
   MARKS = "\\{(?:bar|mark|tip)(?:\\s+[#\\w-]+)*(?:\\|[^{}\\n]*)?\\}|\\{/?(?:sc|dots|dim|tip)\\}|\\+\\+[A-Z]{1,2}(?:==|~~|\\^\\^|!!|%%|\\?\\?|##|\\.\\.|--|,,|\\|\\||<<|>>|\\(\\(|\\)\\)|\"\"|\\x27\\x27|\\]\\]|\\}\\}|::|//|;;|\\*\\*|__|&&|@@|[=~^!%?*#\\-/:.,;<>|_+$)}@(&\"\\x27{\\[0-9]\\]|[=~^!%?*#\\-/:.,;&+$@_0-9]\\)|[=~^!%?*#\\-/:.,;&+$@_0-9][}:]|[=~^!%?*#\\-/:.,;&+$@_0-9]\\(|[+~!%?*:^=/\\-@;#&.,_$|<>()\\[\\]{}\"\\x271234567890])|;;[A-Z]{1,2}[;:~]|(?:~~|==|//|\\(\\()[A-Z]{1,2}[~=./(^]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,.\"\\x270-9]\\]?[A-Z]{1,2}[#!]?|[!?]{2}[A-Z]{1,2}[!?]|#\\/[A-Z]{1,2}[\\/=~+^%!?#.\\-*@&$|<>_()\\[\\]{}\"1-4]|#[A-Z]{1,2}#(?:[_~=.][a-z]*)?|~[A-Z][A-Z0-9-]*~|=[A-Z]{1,2}=|\\^\\^[A-Z]{1,2}\\^|%[A-Z]{1,2}%|%\\d{1,2}%[A-Z]{1,2}%|&&|@[a-z0-9]+(?:-[1-5])?@|##|#_|#~|#=|#\\]|#-|#\\[\\[|#\\[|#>|\\+\\+|;;|\\^\\^|!!|\\?\\?|\\*>|\\+>";
-  INLINE = new RegExp((("(`[^`\\n]+`(?:\\{[A-Za-z0-9|-]+\\})?)|(\\$\\$[^$\\n]+\\$\\$|\\$[^$\\n]+\\$)|(\\[\\[[^\\]\\n]+\\]\\]|\\[[^\\]\\n]+\\]\\([^)\\n]+\\))|(\\*\\*[^*\\n]+\\*\\*)|(\\{\\{[^{}\\n]*\\}\\}|\\[\\^[^\\]\\n]+\\]|\\{align=[a-z]+\\})|(#[A-Z]{1,2}(?:\\.[a-z]+)?\\(|\\*sp\\(|#[%^+:;][A-Z]{1,2}[%^+:;]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,.\"\\x270-9]\\]?[A-Z]{1,2}#)|(" + MARKS) + ")|(\\*[^*\\s][^*\\n]*\\*)|(⟪…[^⟫\\n]*⟫)|(\\[(?:__|##)\\d+(?:\\|[^\\]\\n]*)?\\])"), "g");
-  SHAPE = new RegExp(["#(?<m>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<m>(?:(?!\\k<m>)[^\\n])+\\k<m>", "(?<![\\w:/])(?<p>==|~~|\\/\\/|;;|!!|\\?\\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\k<p>)[^\\n])+\\k<p>", "\\(\\([A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\)\\))[^\\n])+\\)\\)", "=\\+[A-Z]{1,2}\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=", "%\\d{1,2}%[A-Za-z]+%[^%\\n]+%##", "\\{(?<t>[a-z][\\w-]*)\\}(?:(?!\\{\\/\\k<t>\\})[^\\n])*\\{\\/\\k<t>\\}", "(?<![\\w;]);(?<st>[A-Z]{2});(?:(?!;\\k<st>;)[^\\n])+;\\k<st>;", "\\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\\](?:__|~_|-_)[^\\n]+?(?:__|_~|_-)"].join("|"), "g");
+  INLINE = RegExp((("(`[^`\\n]+`(?:\\{[A-Za-z0-9|-]+\\})?)|(\\$\\$[^$\\n]+\\$\\$|\\$[^$\\n]+\\$)|(\\[\\[[^\\]\\n]+\\]\\]|\\[[^\\]\\n]+\\]\\([^)\\n]+\\))|(\\*\\*[^*\\n]+\\*\\*)|(\\{\\{[^{}\\n]*\\}\\}|\\[\\^[^\\]\\n]+\\]|\\{align=[a-z]+\\})|(#[A-Z]{1,2}(?:\\.[a-z]+)?\\(|\\*sp\\(|#[%^+:;][A-Z]{1,2}[%^+:;]|!!?[#^~=+%:;\\-?/*@!&<>()\\[\\]{}|_,.\"\\x270-9]\\]?[A-Z]{1,2}#)|(" + MARKS) + ")|(\\*[^*\\s][^*\\n]*\\*)|(⟪…[^⟫\\n]*⟫)|(\\[(?:__|##)\\d+(?:\\|[^\\]\\n]*)?\\])"), "g");
+  SHAPE = RegExp(["#(?<m>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<m>(?:(?!\\k<m>)[^\\n])+\\k<m>", "(?<![\\w:/])(?<p>==|~~|\\/\\/|;;|!!|\\?\\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\k<p>)[^\\n])+\\k<p>", "\\(\\([A-Z]{1,2}[^A-Za-z0-9\\s](?:(?!\\)\\))[^\\n])+\\)\\)", "=\\+[A-Z]{1,2}\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=", "%\\d{1,2}%[A-Za-z]+%[^%\\n]+%##", "\\{(?<t>[a-z][\\w-]*)\\}(?:(?!\\{\\/\\k<t>\\})[^\\n])*\\{\\/\\k<t>\\}", "(?<![\\w;]);(?<st>[A-Z]{2});(?:(?!;\\k<st>;)[^\\n])+;\\k<st>;", "\\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\\](?:__|~_|-_)[^\\n]+?(?:__|_~|_-)"].join("|"), "g");
   SHAPE_OPEN = /^(?:#(?<m>[^\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\k<m>|(?<p>==|~~|\/\/|;;|!!|\?\?|,,|__|%%)[A-Z]{1,2}[^A-Za-z0-9\s]|(?<pp>\(\()[A-Z]{1,2}[^A-Za-z0-9\s]|(?<eq>=\+[A-Z]{1,2}\+=)|(?<pc>%\d{1,2}%[A-Za-z]+%)|(?<tag>\{[a-z][\w-]*\})|(?<stn>;[A-Z]{2};)|(?<ul>\[(?:[A-Z]{1,2}|#[0-9a-fA-F]{3,8})\](?:__|~_|-_)))/;
   function shapeParts(c) {
     let o, g, op, cl;
@@ -184,7 +184,7 @@ function fn_hj2e() {
     out = "";
     last = 0;
     let m;
-    re = new RegExp(SHAPE.source, "g");
+    re = RegExp(SHAPE.source, "g");
     while (m = re.exec(t)) {
       if (m.index > last) {
         out += hlInline0(t.slice(last, m.index));
@@ -198,25 +198,25 @@ function fn_hj2e() {
     return last ? (out + hlInline0(t.slice(last))) : hlInline0(t);
   }
   function hlInline0(t) {
-    let out, last, re;
+    let out, last, re, end, depth, i, paren, closer, ch, z, hex;
     out = "";
     last = 0;
     let m;
-    re = new RegExp(INLINE.source, "g");
+    re = RegExp(INLINE.source, "g");
     while (m = re.exec(t)) {
       if (m.index > last) {
         out += escH(t.slice(last, m.index));
       }
-      let end = m.index + m[0].length;
+      end = m.index + m[0].length;
       if (m[4]) {
         out += ("<span class=\"m-b\"><span class=\"m-x\">**</span>" + hlInline(m[0].slice(2, (-2)))) + "<span class=\"m-x\">**</span></span>";
       } else if (m[8]) {
         out += ("<span class=\"m-i\"><span class=\"m-x\">*</span>" + hlInline(m[0].slice(1, (-1)))) + "<span class=\"m-x\">*</span></span>";
       } else if (m[6]) {
-        let depth = 1;
-        let i = end;
-        const paren = m[0].charAt((m[0].length - 1)) === "(";
-        const closer = paren ? ")" : m[0].charAt((m[0].length - 1));
+        depth = 1;
+        i = end;
+        paren = m[0].charAt((m[0].length - 1)) === "(";
+        closer = paren ? ")" : m[0].charAt((m[0].length - 1));
         if (paren) {
           while ((i < t.length) && (depth > 0)) {
             if (t.charAt(i) === "(") {
@@ -229,9 +229,9 @@ function fn_hj2e() {
         } else {
           depth = 1;
           while (i < t.length) {
-            const ch = t.charAt(i);
+            ch = t.charAt(i);
             if (ch === "$") {
-              const z = t.indexOf("$", (i + 1));
+              z = t.indexOf("$", (i + 1));
               if (z > 0) {
                 i = z + 1;
                 continue;
@@ -246,7 +246,7 @@ function fn_hj2e() {
           }
         }
         if (((depth === 0) && /^#[A-Z]{1,2}\($/.test(m[0]))) {
-          const hex = CHIP_HEX[m[0].charAt(1)] || "";
+          hex = CHIP_HEX[m[0].charAt(1)] || "";
           out += ((((((("<span class=\"m-ink\"" + ((hex ? ((" style=\"--chipc:" + hex) + "\"") : ""))) + "><span class=\"m-x\">") + escH(m[0])) + "</span>") + hlInline(t.slice(end, (i - 1)))) + "<span class=\"m-x\">") + escH(closer)) + "</span></span>";
           end = i;
           re.lastIndex = i;
@@ -285,7 +285,7 @@ function fn_hj2e() {
     }
     return out + escH(t.slice(last));
   }
-  CHIP_BG = new RegExp(["!{1,3}[^A-Z\\s]{0,2}([A-Z]{1,2})#[^#\\n]+#", "\\+\\+([A-Z]{1,2})[!~%:^+?]?[^+\\n]+?\\+\\+", "#([A-Z]{1,2})#[^#\\n]+#[#_~=\\]\\[>-]?", "=([A-Z]{1,2})=[^=\\n]+=(?:[A-Z]{1,2}=)?", "\\^\\^([A-Z]{1,2})\\^[^^\\n]+\\^\\^", "%([A-Z]{1,2})%[^%\\n]+%", "\\{badge\\b[^{}\\n]*\\}", "#([%^+:;&@?])([A-Z]{1,2})\\7(?:\\$[^$\\n]*\\$|(?!\\7)[^\\n])+\\7", "#\\/([A-Z]{1,2})([\\/=~+^%!?#.\\-*@&$|<>_()\\[\\]{}\"1-4])(?:(?!\\10)[^\\n])+\\10", "(?<![\\w:/])(==|~~|\\/\\/|;;|!!|\\?\\?|,,|__|%%)([A-Z]{1,2})[^A-Za-z0-9\\s](?:(?!\\11)[^\\n])+\\11", "\\(\\(([A-Z]{1,2})[^A-Za-z0-9\\s](?:(?!\\)\\))[^\\n])+\\)\\)", "%\\d{1,2}%([A-Z]{1,2})%[^%\\n]+%##", "=\\+([A-Z]{1,2})\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=", "~[A-Z][A-Z0-9-]*~[^~\\n]+~(?:[A-Z][A-Z0-9-]*~)?", "#(?<gm>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<gm>(?:(?!\\k<gm>)[^\\n])+\\k<gm>"].join("|"), "g");
+  CHIP_BG = RegExp(["!{1,3}[^A-Z\\s]{0,2}([A-Z]{1,2})#[^#\\n]+#", "\\+\\+([A-Z]{1,2})[!~%:^+?]?[^+\\n]+?\\+\\+", "#([A-Z]{1,2})#[^#\\n]+#[#_~=\\]\\[>-]?", "=([A-Z]{1,2})=[^=\\n]+=(?:[A-Z]{1,2}=)?", "\\^\\^([A-Z]{1,2})\\^[^^\\n]+\\^\\^", "%([A-Z]{1,2})%[^%\\n]+%", "\\{badge\\b[^{}\\n]*\\}", "#([%^+:;&@?])([A-Z]{1,2})\\7(?:\\$[^$\\n]*\\$|(?!\\7)[^\\n])+\\7", "#\\/([A-Z]{1,2})([\\/=~+^%!?#.\\-*@&$|<>_()\\[\\]{}\"1-4])(?:(?!\\10)[^\\n])+\\10", "(?<![\\w:/])(==|~~|\\/\\/|;;|!!|\\?\\?|,,|__|%%)([A-Z]{1,2})[^A-Za-z0-9\\s](?:(?!\\11)[^\\n])+\\11", "\\(\\(([A-Z]{1,2})[^A-Za-z0-9\\s](?:(?!\\)\\))[^\\n])+\\)\\)", "%\\d{1,2}%([A-Z]{1,2})%[^%\\n]+%##", "=\\+([A-Z]{1,2})\\+=[^\\n]+?=\\+[A-Z]{1,2}\\+=", "~[A-Z][A-Z0-9-]*~[^~\\n]+~(?:[A-Z][A-Z0-9-]*~)?", "#(?<gm>[^\\sA-Za-z0-9#]{1,2})[A-Z]{1,2}\\k<gm>(?:(?!\\k<gm>)[^\\n])+\\k<gm>"].join("|"), "g");
   BADGE_HEX = {blue: "#2563eb", sky: "#0ea5e9", teal: "#0d9488", green: "#16a34a", lime: "#84cc16", yellow: "#eab308", orange: "#f97316", red: "#dc2626", pink: "#ec4899", purple: "#9333ea", indigo: "#4f46e5", gray: "#64748b"};
   CHIP_HEX = {R: "#ef4444", O: "#f97316", Y: "#eab308", G: "#22c55e", L: "#84cc16", T: "#14b8a6", C: "#06b6d4", B: "#3b82f6", I: "#6366f1", P: "#a855f7", K: "#ec4899", M: "#d946ef", W: "#94a3b8", F: "#94a3b8", D: "#475569"};
   CHIP_OPEN = /^(?:!{1,2}[#^~=+%:;?\/-]?[A-Z]{1,2}#|\+\+[A-Z]{1,2}[!~%:^+?]?|#[A-Z]{1,2}#|=[A-Z]{1,2}=|\^\^[A-Z]{1,2}\^|%[A-Z]{1,2}%|#[%^+:;][A-Z]{1,2}[%^+:;]|\{badge\b ?)/;
@@ -305,7 +305,7 @@ function fn_hj2e() {
     let fence;
     fence = false;
     function map_line(line) {
-      let out, last;
+      let out, last, letter, isBadge, hex;
       if (/^\s*```/.test(line)) {
         fence = !fence;
         return escH(line);
@@ -318,9 +318,9 @@ function fn_hj2e() {
       let m;
       CHIP_BG.lastIndex = 0;
       while (m = CHIP_BG.exec(line)) {
-        const letter = ((((((((((((m[1] || m[2]) || m[3]) || m[4]) || m[5]) || m[6]) || m[8]) || m[9]) || m[12]) || m[13]) || m[14]) || m[15]) || ((/^[^A-Za-z]*([A-Z])/.exec(m[0]) || []))[1]) || "";
-        const isBadge = /^\{badge/.test(m[0]);
-        const hex = (isBadge ? (BADGE_HEX[((((m[0].match(/\|\s*([a-z]+|#[0-9a-f]{3,6})\s*(?=\||\})/i) || []))[1] || "")).toLowerCase()] || ((/^#/.test((((m[0].match(/\|\s*(#[0-9a-f]{3,6})/i) || []))[1] || "")) ? m[0].match(/\|\s*(#[0-9a-f]{3,6})/i)[1] : ""))) : (CHIP_HEX[letter.charAt(0)] || ""));
+        letter = ((((((((((((m[1] || m[2]) || m[3]) || m[4]) || m[5]) || m[6]) || m[8]) || m[9]) || m[12]) || m[13]) || m[14]) || m[15]) || ((/^[^A-Za-z]*([A-Z])/.exec(m[0]) || []))[1]) || "";
+        isBadge = /^\{badge/.test(m[0]);
+        hex = (isBadge ? (BADGE_HEX[((((m[0].match(/\|\s*([a-z]+|#[0-9a-f]{3,6})\s*(?=\||\})/i) || []))[1] || "")).toLowerCase()] || ((/^#/.test((((m[0].match(/\|\s*(#[0-9a-f]{3,6})/i) || []))[1] || "")) ? m[0].match(/\|\s*(#[0-9a-f]{3,6})/i)[1] : ""))) : (CHIP_HEX[letter.charAt(0)] || ""));
         out += ((((((escH(line.slice(last, m.index)) + "<mark data-k=\"") + ((isBadge ? "badge" : "chip"))) + "\"") + ((hex ? ((" style=\"--chipc:" + hex) + "\"") : ""))) + ">") + chipHtml(m[0])) + "</mark>";
         last = m.index + m[0].length;
         if (m[0].length === 0) {
@@ -400,13 +400,13 @@ function fn_hj2e() {
   nextFold = 1;
   PH_G = /⟪…[^⟫\n]*#(\d+)⟫/g;
   function expand(v) {
-    let t;
+    let t, n;
     t = String(v);
     for (let k = 0; k < 6; k += 1) {
       function replace_all(all, id) {
         return (folds[id] !== undefined) ? folds[id] : all;
       }
-      const n = t.replace(PH_G, replace_all);
+      n = t.replace(PH_G, replace_all);
       if (n === t) {
         break;
       }
@@ -424,13 +424,13 @@ function fn_hj2e() {
   SKILL_F = /^@@[a-z]+="⟪…[^⟫\n]*⟫"\s*$/;
   WHOLE_F = /^\s*⟪…[^⟫\n]*⟫\s*$/;
   function foldInfo(lines) {
-    let out, i;
+    let out, l, dollar, j, i;
     out = [];
     for (let i = 0; i < lines.length; i += 1) {
-      const l = lines[i];
+      l = lines[i];
       if (OPEN_FENCE.test(l) || /^\s*\$\$\s*$/.test(l)) {
-        const dollar = /^\s*\$\$\s*$/.test(l);
-        let j = i + 1;
+        dollar = /^\s*\$\$\s*$/.test(l);
+        j = i + 1;
         while (((j < lines.length) && (!((dollar ? /^\s*\$\$\s*$/.test(lines[j]) : /^\s*```\s*$/.test(lines[j])))))) {
           j += 1;
         }
@@ -456,12 +456,13 @@ function fn_hj2e() {
     return (h.toString(36) + ":") + t.length;
   }
   function foldMem() {
+    let a;
     try {
-      const a = JSON.parse((localStorage.getItem(FOLD_KEY) || "[]"));
+      a = JSON.parse((localStorage.getItem(FOLD_KEY) || "[]"));
       return new Set((Array.isArray(a) ? a : []));
-    } catch (__e8) {
+    } catch (__e9) {
       {
-        const e = __e8;
+        const e = __e9;
         return new Set();
       }
     }
@@ -477,9 +478,9 @@ function fn_hj2e() {
     }
     try {
       localStorage.setItem(FOLD_KEY, JSON.stringify(Array.from(m).slice((-300))));
-    } catch (__e9) {
+    } catch (__e10) {
       {
-        const e = __e9;
+        const e = __e10;
       }
     }
   }
@@ -501,8 +502,9 @@ function fn_hj2e() {
       return !f.folded;
     }
     function each_f(f) {
+      let inner, m;
       if (f.kind === "block") {
-        const inner = lines.slice((f.i + 1), f.j);
+        inner = lines.slice((f.i + 1), f.j);
         if (!mem.has(("b" + foldHash(inner.join("\n"))))) {
           return;
         }
@@ -511,7 +513,7 @@ function fn_hj2e() {
         lines.splice((f.i + 1), inner.length, (((("⟪…" + inner.length) + (((inner.length === 1) ? " line #" : " lines #"))) + id) + "⟫"));
         changed = true;
       } else {
-        const m = IMG.exec(lines[f.i]) || SKILL.exec(lines[f.i]);
+        m = IMG.exec(lines[f.i]) || SKILL.exec(lines[f.i]);
         if ((!m) || (!mem.has(("l" + foldHash(m[2]))))) {
           return;
         }
@@ -528,7 +530,7 @@ function fn_hj2e() {
     }
   }
   function toggleFold(i) {
-    let sc0, top0, lines, info;
+    let sc0, top0, lines, info, inner, m;
     sc0 = scroller();
     top0 = sc0.scrollTop;
     function find_f(f) {
@@ -551,7 +553,7 @@ function fn_hj2e() {
         }
       } else {
         const id = (nextFold++);
-        const inner = lines.slice((i + 1), info.j);
+        inner = lines.slice((i + 1), info.j);
         folds[id] = inner.join("\n");
         foldRemember(("b" + foldHash(folds[id])), true);
         lines.splice((i + 1), inner.length, (((("⟪…" + inner.length) + (((inner.length === 1) ? " line #" : " lines #"))) + id) + "⟫"));
@@ -569,7 +571,7 @@ function fn_hj2e() {
       lines[i] = lines[i].replace(PH_G, replace_all_2);
     } else {
       const id = (nextFold++);
-      const m = IMG.exec(lines[i]) || SKILL.exec(lines[i]);
+      m = IMG.exec(lines[i]) || SKILL.exec(lines[i]);
       folds[id] = m[2];
       foldRemember(("l" + foldHash(m[2])), true);
       lines[i] = (((((m[1] + "⟪…") + (((m[2].length > 1024) ? (Math.round((m[2].length / 1024)) + " KB") : (m[2].length + " characters")))) + " #") + id) + "⟫") + m[3];
@@ -663,6 +665,7 @@ function fn_hj2e() {
       return;
     }
     function keep_scroll_fn() {
+      let cl;
       function map_l(l) {
         return ("<div class=\"kd-l\">" + ((l || "​"))) + "</div>";
       }
@@ -671,7 +674,7 @@ function fn_hj2e() {
         function map_l_2(l) {
           return ("<div class=\"kd-l\">" + ((l || "​"))) + "</div>";
         }
-        const cl = chipLines(src.value).map(map_l_2).join("");
+        cl = chipLines(src.value).map(map_l_2).join("");
         bgPre.innerHTML = cl;
         if (fgPre) {
           fgPre.innerHTML = cl;
@@ -757,18 +760,19 @@ function fn_hj2e() {
     }
     src.addEventListener("blur", on_blur);
     function on_keydown(e) {
+      let v, a, z, from_, to, moved, first, out, na, nz;
       if ((((e.key === "Tab") && (!e.metaKey)) && (!e.ctrlKey)) && (!e.altKey)) {
         e.preventDefault();
-        const v = src.value;
-        const a = src.selectionStart;
-        const z = src.selectionEnd;
-        const from_ = v.lastIndexOf("\n", (a - 1)) + 1;
-        let to = v.indexOf("\n", (((z > a) && (v.charAt((z - 1)) === "\n")) ? (z - 1) : z));
+        v = src.value;
+        a = src.selectionStart;
+        z = src.selectionEnd;
+        from_ = v.lastIndexOf("\n", (a - 1)) + 1;
+        to = v.indexOf("\n", (((z > a) && (v.charAt((z - 1)) === "\n")) ? (z - 1) : z));
         if (to < 0) {
           to = v.length;
         }
-        let moved = 0;
-        let first = 0;
+        moved = 0;
+        first = 0;
         function map_ln(ln, k) {
           let m;
           if (!e.shiftKey) {
@@ -788,10 +792,10 @@ function fn_hj2e() {
           }
           return ln;
         }
-        const out = v.slice(from_, to).split("\n").map(map_ln).join("\n");
+        out = v.slice(from_, to).split("\n").map(map_ln).join("\n");
         src.setRangeText(out, from_, to, "preserve");
-        const na = Math.max(from_, (a + first));
-        const nz = Math.max(na, (z + moved));
+        na = Math.max(from_, (a + first));
+        nz = Math.max(na, (z + moved));
         src.setSelectionRange(na, nz);
         src.dispatchEvent(new Event("input"));
       }
@@ -801,13 +805,13 @@ function fn_hj2e() {
   }
   INLINE_TAGS = /^(SPAN|A|B|I|U|S|EM|STRONG|CODE|SUB|SUP|MARK|IMG|FONT|BR|SMALL|KBD|ABBR)$/;
   function srcInsert(text, block) {
-    let s, v, a, z, ins;
+    let s, v, a, z, sel, ins;
     s = ensureSrc();
     v = s.value;
     a = v.length;
     z = v.length;
     if (touched) {
-      const sel = lastSel || [s.selectionStart, s.selectionEnd];
+      sel = lastSel || [s.selectionStart, s.selectionEnd];
       a = Math.min(v.length, (sel[0] || 0));
       z = Math.min(v.length, (sel[1] || 0));
     }
@@ -827,9 +831,9 @@ function fn_hj2e() {
     s.dispatchEvent(new Event("input"));
     try {
       s.scrollTop = Math.max(s.scrollTop, 0);
-    } catch (__e10) {
+    } catch (__e11) {
       {
-        const e = __e10;
+        const e = __e11;
       }
     }
   }
@@ -846,9 +850,9 @@ function fn_hj2e() {
     text = "";
     try {
       text = kdDoc.sourceOf(w).replace(/\n+$/, "");
-    } catch (__e11) {
+    } catch (__e12) {
       {
-        const e = __e11;
+        const e = __e12;
         text = w.textContent || "";
       }
     }
@@ -861,8 +865,9 @@ function fn_hj2e() {
       return;
     }
     function fn_node(node) {
+      let t;
       if ((mode === "source") && node) {
-        const t = nodeToText(node);
+        t = nodeToText(node);
         if (t.text) {
           srcInsert(t.text, t.block);
           return true;
@@ -958,13 +963,13 @@ function fn_hj2e() {
   }
   shimmed = false;
   function installShims() {
-    let exec;
+    let exec, tl, st;
     if (shimmed) {
       return;
     }
     shimmed = true;
     exec = document.execCommand.bind(document);
-    function fn_cmd(cmd) {
+    function exec_command(cmd) {
       if (mode === "source") {
         if (cmd === "bold") {
           srcWrap("**");
@@ -981,21 +986,21 @@ function fn_hj2e() {
       }
       return exec.apply(document, arguments);
     }
-    document.execCommand = fn_cmd;
+    document.execCommand = exec_command;
     if (window.KdBlockEditor && ((typeof window.KdBlockEditor.toggleList) === "function")) {
-      const tl = window.KdBlockEditor.toggleList;
-      function fn_2() {
+      tl = window.KdBlockEditor.toggleList;
+      function toggle_list() {
         if (mode === "source") {
           srcBullets();
           return true;
         }
         return tl.apply(this, arguments);
       }
-      window.KdBlockEditor.toggleList = fn_2;
+      window.KdBlockEditor.toggleList = toggle_list;
     }
     if (window.AnnotateInk && ((typeof window.AnnotateInk.start) === "function")) {
-      const st = window.AnnotateInk.start;
-      function fn_el(el, opts) {
+      st = window.AnnotateInk.start;
+      function start_2(el, opts) {
         let self, back;
         if (mode !== "source") {
           return st.apply(this, arguments);
@@ -1004,18 +1009,18 @@ function fn_hj2e() {
         self = this;
         back = (opts && ((typeof opts.onStop) === "function")) ? opts.onStop : null;
         function later_3() {
-          function fn_3() {
+          function on_stop() {
             if (back) {
               back();
             }
             set("source");
             toast("Your drawing is in the Source as @@ink!");
           }
-          st.call(self, el, Object.assign({}, opts, {onStop: fn_3}));
+          st.call(self, el, Object.assign({}, opts, {onStop: on_stop}));
         }
         setTimeout(later_3, 60);
       }
-      window.AnnotateInk.start = fn_el;
+      window.AnnotateInk.start = start_2;
     }
   }
   NAV = /^(Arrow|Page|Home|End|Escape|Tab|F\d+)/;
@@ -1059,9 +1064,9 @@ function fn_hj2e() {
   function rememberScroll(m) {
     try {
       scrollAt[grpOf(m)] = scrollBoxOf(((m === "source") ? src : ed)).scrollTop;
-    } catch (__e12) {
+    } catch (__e13) {
       {
-        const e = __e12;
+        const e = __e13;
       }
     }
   }
@@ -1075,9 +1080,9 @@ function fn_hj2e() {
       }
       try {
         scrollBoxOf(((m === "source") ? src : ed)).scrollTop = top;
-      } catch (__e13) {
+      } catch (__e14) {
         {
-          const e = __e13;
+          const e = __e14;
         }
       }
     }
@@ -1112,9 +1117,9 @@ function fn_hj2e() {
         mode = m;
         try {
           localStorage.setItem(KEY, m);
-        } catch (__e14) {
+        } catch (__e15) {
           {
-            const e = __e14;
+            const e = __e15;
           }
         }
         if (m === "source") {
@@ -1130,9 +1135,9 @@ function fn_hj2e() {
             if (document.fonts && document.fonts.ready) {
               document.fonts.ready.then(refresh);
             }
-          } catch (__e15) {
+          } catch (__e16) {
             {
-              const e = __e15;
+              const e = __e16;
             }
           }
           function later_4() {
@@ -1140,9 +1145,9 @@ function fn_hj2e() {
               src.focus({preventScroll: true});
               src.setSelectionRange(0, 0);
               src.scrollTop = 0;
-            } catch (__e16) {
+            } catch (__e17) {
               {
-                const e = __e16;
+                const e = __e17;
               }
             }
             touched = false;
@@ -1156,9 +1161,9 @@ function fn_hj2e() {
             paintBar();
             try {
               ed.blur();
-            } catch (__e17) {
+            } catch (__e18) {
               {
-                const e = __e17;
+                const e = __e18;
               }
             }
             restoreScroll("view");
@@ -1173,9 +1178,9 @@ function fn_hj2e() {
     function on_error(e) {
       try {
         console.error("[Keydown] mode switch failed", e);
-      } catch (__e18) {
+      } catch (__e19) {
         {
-          const x = __e18;
+          const x = __e19;
         }
       }
       toast(("Could not switch modes: " + (((e && e.message) || e))));
@@ -1184,7 +1189,7 @@ function fn_hj2e() {
     busy = busy.then(then_2).catch(on_error);
     return busy;
   }
-  function fn_4() {
+  function fn_2() {
     if (applying) {
       return;
     }
@@ -1201,14 +1206,14 @@ function fn_hj2e() {
       viewTimer = setTimeout(later_5, 120);
     }
   }
-  new MutationObserver(fn_4).observe(ed, {childList: true});
-  function fn_5() {
+  new MutationObserver(fn_2).observe(ed, {childList: true});
+  function fn_3() {
     if (((mode === "source") && src) && (!applying)) {
       clearTimeout(diffTimer);
       diffTimer = setTimeout(followPage, 40);
     }
   }
-  new MutationObserver(fn_5).observe(ed, {childList: true, subtree: true, characterData: true});
+  new MutationObserver(fn_3).observe(ed, {childList: true, subtree: true, characterData: true});
   CODE_THEMES = [["monokai", "Monokai"], ["poolside", "Poolside"], ["poolside-light", "Poolside Light"], ["dracula", "Dracula"], ["solarized", "Solarized Dark"], ["nord", "Nord"]];
   THEME_KEY = "writeout_code_theme";
   function codeTheme() {
@@ -1216,9 +1221,9 @@ function fn_hj2e() {
     t = "poolside";
     try {
       t = localStorage.getItem(THEME_KEY) || "poolside";
-    } catch (__e19) {
+    } catch (__e20) {
       {
-        const e = __e19;
+        const e = __e20;
       }
     }
     function any_x(x) {
@@ -1236,18 +1241,18 @@ function fn_hj2e() {
     document.body.setAttribute("data-kd-code", t);
     try {
       localStorage.setItem(THEME_KEY, t);
-    } catch (__e20) {
+    } catch (__e21) {
       {
-        const e = __e20;
+        const e = __e21;
       }
     }
     try {
       if (OS) {
         OS.sync();
       }
-    } catch (__e21) {
+    } catch (__e22) {
       {
-        const e = __e21;
+        const e = __e22;
       }
     }
   }
@@ -1255,9 +1260,9 @@ function fn_hj2e() {
   function chipColors() {
     try {
       return localStorage.getItem(CHIPCOLOR_KEY) === "1";
-    } catch (__e22) {
+    } catch (__e23) {
       {
-        const e = __e22;
+        const e = __e23;
         return false;
       }
     }
@@ -1270,18 +1275,18 @@ function fn_hj2e() {
     }
     try {
       localStorage.setItem(CHIPCOLOR_KEY, (on ? "1" : "0"));
-    } catch (__e23) {
+    } catch (__e24) {
       {
-        const e = __e23;
+        const e = __e24;
       }
     }
     try {
       if (OS) {
         OS.sync();
       }
-    } catch (__e24) {
+    } catch (__e25) {
       {
-        const e = __e24;
+        const e = __e25;
       }
     }
   }
@@ -1289,25 +1294,25 @@ function fn_hj2e() {
     document.body.setAttribute("data-kd-chipcolor", "");
   }
   document.body.setAttribute("data-kd-code", codeTheme());
-  function fn_6() {
+  function get_2() {
     return mode;
   }
-  function fn_text(text) {
+  function highlight_2(text) {
     function map_l_4(l) {
       return ("<div class=\"kd-l\">" + ((l || "​"))) + "</div>";
     }
     return hlLines(text).map(map_l_4).join("");
   }
-  window.KdModes = {set: set, get: fn_6, sourceText: textNow, highlight: fn_text, themes: CODE_THEMES, codeTheme: codeTheme, setCodeTheme: setCodeTheme, chipColors: chipColors, setChipColors: setChipColors};
+  window.KdModes = {set: set, get: get_2, sourceText: textNow, highlight: highlight_2, themes: CODE_THEMES, codeTheme: codeTheme, setCodeTheme: setCodeTheme, chipColors: chipColors, setChipColors: setChipColors};
   paintBar();
   function later_6() {
     let m;
     m = "visual";
     try {
       m = localStorage.getItem(KEY) || "visual";
-    } catch (__e25) {
+    } catch (__e26) {
       {
-        const e = __e25;
+        const e = __e26;
       }
     }
     if (m === "view") {

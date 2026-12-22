@@ -49,9 +49,10 @@ export def mountCallUI(calls, h):
         elif act == "leave":
             calls.leave()
     stage.addEventListener("click", on_click_3)
-    tiles = new Map()
+    tiles = Map()
     # id -> {el, video}
-    initial = lambda n: (String(n or "?").trim().charAt(0) or "?").toUpperCase()
+    def initial(n):
+        return (String(n or "?").trim().charAt(0) or "?").toUpperCase()
     def hue(s):
         x = 0
         for ch in String(s):
@@ -60,7 +61,7 @@ export def mountCallUI(calls, h):
     def tile(id, name, stream, isMe):
         t = tiles.get(id)
         if not t:
-            const el = document.createElement("div")
+            el = document.createElement("div")
             el.className = "call-tile" + (" me" if isMe else "")
             el.innerHTML = "<video playsinline autoplay" + (" muted" if isMe else "") + "></video><div class=\"call-avatar\"></div><div class=\"call-name\"></div>"
             t = {"el": el, "video": el.querySelector("video")}
@@ -77,14 +78,20 @@ export def mountCallUI(calls, h):
     def render():
         code = h.activeCode()
         c = calls.state()
-        here = calls.inCallHere(code).filter(lambda p: p.id != h.me().clientId) if code else []
+        def keep_p(p):
+            return p.id != h.me().clientId
+        here = calls.inCallHere(code).filter(keep_p) if code else []
         inThis = not not c and c.code == code
         btns.hidden = not code
-        btns.querySelectorAll("[data-call]").forEach(lambda b: b.classList.toggle("on", inThis and (not not c.video if b.getAttribute("data-call") == "video" else True)))
+        def each_b(b):
+            return b.classList.toggle("on", inThis and (not not c.video if b.getAttribute("data-call") == "video" else True))
+        btns.querySelectorAll("[data-call]").forEach(each_b)
         # somebody is talking in this Space and I am not in it: a banner to jump in
         if not inThis and here.length:
             banner.hidden = False
-            banner.innerHTML = "<span class=\"pulse\"></span><b>" + here.length + (" person is" if here.length == 1 else " people are") + " in a call</b> <span class=\"who\">" + h.esc(here.map(lambda p: p.name).join(", ")) + "</span><button type=\"button\" data-join=\"voice\">Join voice</button><button type=\"button\" data-join=\"video\">Join video</button>"
+            def map_p(p):
+                return p.name
+            banner.innerHTML = "<span class=\"pulse\"></span><b>" + here.length + (" person is" if here.length == 1 else " people are") + " in a call</b> <span class=\"who\">" + h.esc(here.map(map_p).join(", ")) + "</span><button type=\"button\" data-join=\"voice\">Join voice</button><button type=\"button\" data-join=\"video\">Join video</button>"
         else:
             banner.hidden = True
         stage.hidden = not inThis
@@ -97,9 +104,11 @@ export def mountCallUI(calls, h):
             tiles.clear()
             grid.innerHTML = ""
             return
-        want = new Set(["me"])
+        want = Set(["me"])
         meTile = tile("me", h.me().name + " (you)", c.screen or c.stream, True)
-        meHasVideo = not not (c.screen or c.video and not c.camOff and c.stream.getVideoTracks().some(lambda t: t.enabled))
+        def any_t(t):
+            return t.enabled
+        meHasVideo = not not (c.screen or c.video and not c.camOff and c.stream.getVideoTracks().some(any_t))
         meTile.el.classList.toggle("has-video", meHasVideo)
         meTile.el.classList.toggle("talking", not not c.me.talking and not c.muted)
         meTile.el.classList.toggle("muted", not not c.muted)
@@ -110,7 +119,9 @@ export def mountCallUI(calls, h):
             want.add(p.id)
             t = tile(p.id, p.name, p.stream, False)
             vt = p.stream.getVideoTracks()
-            t.el.classList.toggle("has-video", vt.length > 0 and vt.some(lambda x: x.readyState == "live" and not x.muted))
+            def any_x(x):
+                return x.readyState == "live" and not x.muted
+            t.el.classList.toggle("has-video", vt.length > 0 and vt.some(any_x))
             t.el.classList.toggle("talking", not not p.talking)
             t.el.classList.toggle("connecting", p.state != "connected")
             t.el.querySelector(".call-name").textContent = p.name + ("" if p.state == "connected" else " · " + ("could not connect" if p.state == "failed" else "connecting…"))

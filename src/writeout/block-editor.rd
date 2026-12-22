@@ -1,4 +1,4 @@
-# radix: js wrap
+# radix: js strict wrap
 # =====================================================================
 # Block Editor (Writeout + Bitbook)! Every line, heading and list item is
 # its OWN text box, exactly like Omicron's cards, but the boxes sit flush
@@ -16,7 +16,6 @@
 # into boxes and undo/redo covers all of it!
 # Identical copy in Writeout and Bitbook (loaded right after app.js)!
 # =====================================================================
-use strict
 ed = document.getElementById("wysiwyg-canvas")
 if not ed:
     return
@@ -37,7 +36,7 @@ def ensureBlocks():
         if ed.getAttribute("contenteditable") != "false":
             ed.setAttribute("contenteditable", "false")
         # 1. Loose text and inline nodes on the canvas get a box of their own!
-        let run = None
+        run = None
         def each_n(n):
             if n.nodeType == 8:
                 n.remove()
@@ -59,10 +58,10 @@ def ensureBlocks():
                 run = None
         [].slice.call(ed.childNodes).forEach(each_n)
         # 1b. Quick blocks ("> ", "* ") land INSIDE the line's box: lift them to be the box itself!
-        const sel0 = window.getSelection()
-        const keepN = sel0.anchorNode if sel0.rangeCount else None
-        const keepO = sel0.anchorOffset if sel0.rangeCount else 0
-        let lifted = False
+        sel0 = window.getSelection()
+        keepN = sel0.anchorNode if sel0.rangeCount else None
+        keepO = sel0.anchorOffset if sel0.rangeCount else 0
+        lifted = False
         def each_b(b):
             if b.tagName != "DIV" or b.hasAttribute("contenteditable") and b.getAttribute("contenteditable") == "false":
                 return
@@ -85,7 +84,7 @@ def ensureBlocks():
                 lifted = True
         [].slice.call(ed.children).forEach(each_b)
         if lifted and keepN and keepN.isConnected and ed.contains(keepN):
-            const nb = blockOf(keepN)
+            nb = blockOf(keepN)
             if nb and nb.setAttribute:
                 nb.setAttribute("contenteditable", "true")
             try:
@@ -112,7 +111,7 @@ def ensureBlocks():
         [].forEach.call(ed.children, call_fn_b)
         # 3. Never an empty canvas: always one box to type in!
         if not ed.children.length:
-            const d = document.createElement("div")
+            d = document.createElement("div")
             d.setAttribute("contenteditable", "true")
             d.appendChild(document.createElement("br"))
             ed.appendChild(d)
@@ -125,18 +124,18 @@ def markEmpty():
     ed.toggleAttribute("data-empty", empty)
 def fn_list(list):
     cfor let i = 0; i < list.length; i += 1:
-        const t = list[i].target
+        t = list[i].target
         if t == ed or t.parentNode == ed or t.parentNode and t.parentNode.parentNode == ed or t.parentNode and t.parentNode.parentNode and t.parentNode.parentNode.parentNode == ed:
             ensureBlocks()
             return
-new MutationObserver(fn_list).observe(ed, {"childList": True, "subtree": True})
+MutationObserver(fn_list).observe(ed, {"childList": True, "subtree": True})
 ed.addEventListener("input", markEmpty)
 # Style: boxes look like one continuous page!
 css = document.createElement("style")
 css.textContent = "#wysiwyg-canvas [contenteditable=\"true\"]{outline:none}" + "#wysiwyg-canvas[data-empty]>:first-child::before{content:var(--kd-ph,\"Start typing…\");float:left;height:0;color:#94a3b8;pointer-events:none;white-space:nowrap}"
 document.head.appendChild(css)
 try:
-    const ph = ed.getAttribute("placeholder")
+    ph = ed.getAttribute("placeholder")
     if ph:
         ed.style.setProperty("--kd-ph", JSON.stringify(ph))
 except Exception as e:
@@ -216,7 +215,7 @@ def keepFocusSoon():
     def back():
         a = document.activeElement
         if n.isConnected and ed.contains(n) and (not a or a == document.body):
-            const b = blockOf(n)
+            b = blockOf(n)
             if b and b.focus:
                 b.focus({"preventScroll": True})
             placeCaret(n, Math.min(o, n.nodeValue.length if n.nodeType == 3 else n.childNodes.length))
@@ -267,7 +266,7 @@ def caretAtOffset(off):
     left = off
     while (t := w.nextNode()):
         if left <= t.nodeValue.length:
-            const b = blockOf(t)
+            b = blockOf(t)
             if b:
                 b.focus and b.focus({"preventScroll": True})
             placeCaret(t, left)
@@ -346,7 +345,7 @@ def exitList(li):
     cfor let n = li.nextElementSibling; n; n = n.nextElementSibling:
         after.push(n)
     if after.length:
-        const tail = list.cloneNode(False)
+        tail = list.cloneNode(False)
         def each_n_2(n):
             tail.appendChild(n)
         after.forEach(each_n_2)
@@ -382,9 +381,9 @@ def splitBox(b, range):
     tail.setEnd(b, b.childNodes.length)
     frag = tail.extractContents()
     wasHeading = regex(r"^H[1-6]$", "").test(b.tagName) or not not (b.classList and b.classList.contains("kd-subtext"))
-    def fn():
+    def query_selector():
         return frag.querySelector("img, input, select, svg, [contenteditable=\"false\"]")
-    rest = not isBlank({"textContent": frag.textContent or "", "querySelector": fn})
+    rest = not isBlank({"textContent": frag.textContent or "", "querySelector": query_selector})
     nb = document.createElement("div") if wasHeading and not rest else b.cloneNode(False)
     nb.removeAttribute("data-rb")
     nb.removeAttribute("id")
@@ -397,17 +396,17 @@ def splitBox(b, range):
     caretToStart(nb)
     fire(nb, "insertParagraph")
     return nb
-def fn_2():
+def kd_split_block():
     s = window.getSelection()
     if not s.rangeCount:
         return None
     b = blockOf(s.getRangeAt(0).startContainer)
     return splitBox(b, s.getRangeAt(0)) if isTextBox(b) else None
-window.kdSplitBlock = fn_2
+window.kdSplitBlock = kd_split_block
 # ---------- Join boxes (Backspace at the start / Delete at the end) ----------
 def cleanupParent(p):
     while p and p != ed and not p.firstChild:
-        const up = p.parentNode
+        up = p.parentNode
         p.remove()
         p = up
 # Moves everything from `from` into the end of `into`, caret at the seam!
@@ -429,12 +428,12 @@ def joinInto(into, from_):
     fire(into, "deleteContentBackward")
 def joinBackward(b):
     if b.tagName == "LI":
-        const prev = b.previousElementSibling
+        prev = b.previousElementSibling
         if prev and prev.tagName == "LI":
             joinInto(prev, b)
             return True
         # First item: it becomes a plain line above the list!
-        const list = b.parentNode
+        list = b.parentNode
         const d = document.createElement("div")
         d.setAttribute("contenteditable", "true")
         while b.firstChild:
@@ -461,7 +460,7 @@ def joinBackward(b):
             fire(d, "deleteContentBackward")
         return True
     if isBlank(p) and p.tagName != "LI":
-        const parent = p.parentNode
+        parent = p.parentNode
         p.remove()
         cleanupParent(parent)
         caretToStart(b)
@@ -480,7 +479,7 @@ def joinForward(b):
     if b.nextElementSibling and b.nextElementSibling != n and not regex(r"^(UL|OL)$", "").test(b.nextElementSibling.tagName) and b.tagName != "LI":
         return True
     if isBlank(b) and b.tagName != "LI":
-        const parent = b.parentNode
+        parent = b.parentNode
         b.remove()
         cleanupParent(parent)
         caretToStart(n)
@@ -509,13 +508,13 @@ def deleteCross(info):
     so = R.startOffset
     R.deleteContents()
     if eb and eb != sb and eb.isConnected:
-        const parent = eb.parentNode
+        parent = eb.parentNode
         if sb and sb.isConnected:
             if isBlank(sb):
                 def each_x_2(x):
                     x.remove()
                 [].slice.call(sb.querySelectorAll("br")).forEach(each_x_2)
-            const onlyBr = eb.childNodes.length == 1 and eb.firstChild.nodeName == "BR"
+            onlyBr = eb.childNodes.length == 1 and eb.firstChild.nodeName == "BR"
             if not onlyBr:
                 while eb.firstChild:
                     sb.appendChild(eb.firstChild)
@@ -528,7 +527,7 @@ def deleteCross(info):
     elif sb and sb.isConnected:
         caretToStart(sb)
     else:
-        const bx = allBoxes()
+        bx = allBoxes()
         if bx.length:
             caretToStart(bx[0])
     fire(blockOf(window.getSelection().anchorNode) or ed, "deleteContent")
@@ -666,7 +665,7 @@ def paintVS():
         [].forEach.call(sub.getClientRects(), call_fn_rc)
         # A selected line break shows as a little tab at the end of its line!
         if not endsHere and i < boxes.length - 1:
-            const bb = b.getBoundingClientRect()
+            bb = b.getBoundingClientRect()
             if lastRect:
                 add(lastRect.right, lastRect.top, 9, lastRect.height, True)
             else:
@@ -721,9 +720,9 @@ def stepChar(f, dir):
             return {"n": f.n, "o": f.o + 1}
         if dir < 0 and f.o > 0:
             return {"n": f.n, "o": f.o - 1}
-        const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT)
+        w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT)
         w.currentNode = f.n
-        const t = w.nextNode() if dir > 0 else w.previousNode()
+        t = w.nextNode() if dir > 0 else w.previousNode()
         if t:
             return {"n": t, "o": 0} if dir > 0 else {"n": t, "o": t.nodeValue.length}
     nb = neighbor(b, dir)
@@ -743,13 +742,13 @@ def stepFocus(f, key):
     rect = rectOfCaret(r)
     b = blockOf(f.n)
     if rect:
-        const p = caretAtPoint(rect.left, rect.top - 4 if up else rect.bottom + 4)
-        def fn_3():
+        p = caretAtPoint(rect.left, rect.top - 4 if up else rect.bottom + 4)
+        def fn():
             q = document.createRange()
             q.setStart(p.node, p.offset)
             q.collapse(True)
             return q
-        if p and ed.contains(p.node) and blockOf(p.node) and (blockOf(p.node) != b or Math.abs((rectOfCaret(fn_3()) or rect).top - rect.top) > 2):
+        if p and ed.contains(p.node) and blockOf(p.node) and (blockOf(p.node) != b or Math.abs((rectOfCaret(fn()) or rect).top - rect.top) > 2):
             return {"n": p.node, "o": p.offset}
     t = neighbor(b, -1 if up else 1)
     if t:
@@ -764,7 +763,7 @@ def vsKeydown(e):
         return False
     key = e.key
     if e.metaKey or e.ctrlKey:
-        const k = String(key).toLowerCase()
+        k = String(key).toLowerCase()
         if k == "z" or k == "y":
             clearVS()
         return False
@@ -799,7 +798,7 @@ def vsKeydown(e):
         const info = vsInfo()
         clearVS()
         deleteCross(info)
-        const b = blockOf(window.getSelection().anchorNode)
+        b = blockOf(window.getSelection().anchorNode)
         if isTextBox(b):
             splitBox(b, window.getSelection().getRangeAt(0))
         return True
@@ -828,9 +827,9 @@ def startVSFromKey(e, b, sel):
     elif e.key == "ArrowRight":
         edge = atBoundary(b, fr, True)
     else:
-        const up = e.key == "ArrowUp"
-        const cur = rectOfCaret(fr)
-        const ln = lineRect(b, not up)
+        up = e.key == "ArrowUp"
+        cur = rectOfCaret(fr)
+        ln = lineRect(b, not up)
         edge = not not cur and not not ln and Math.abs(cur.top - ln.top) < lineH(b, ln) * 0.75
     if not edge:
         return False
@@ -845,7 +844,7 @@ def copyVS(e):
     if not R:
         return False
     try:
-        const h = document.createElement("div")
+        h = document.createElement("div")
         h.appendChild(R.cloneContents())
         e.clipboardData.setData("text/plain", vsText(R))
         e.clipboardData.setData("text/html", h.innerHTML.replace(regex(r' contenteditable="(true|false)"', "g"), ""))
@@ -884,7 +883,7 @@ def rectOfCaret(range):
     if rs.length:
         rect = rs[0]
     if not rect or not rect.width and not rect.height and not rect.top:
-        const el = range.startContainer if range.startContainer.nodeType == 1 else range.startContainer.parentElement
+        el = range.startContainer if range.startContainer.nodeType == 1 else range.startContainer.parentElement
         rect = el.getBoundingClientRect() if el else None
     return rect
 def lineH(b, rect):
@@ -898,10 +897,10 @@ def lineRect(b, end):
     return rect or b.getBoundingClientRect()
 def caretAtPoint(x, y):
     if document.caretPositionFromPoint:
-        const p = document.caretPositionFromPoint(x, y)
+        p = document.caretPositionFromPoint(x, y)
         return {"node": p.offsetNode, "offset": p.offset} if p else None
     if document.caretRangeFromPoint:
-        const r = document.caretRangeFromPoint(x, y)
+        r = document.caretRangeFromPoint(x, y)
         return {"node": r.startContainer, "offset": r.startOffset} if r else None
     return None
 def moveTo(target, x, up):
@@ -956,7 +955,7 @@ def on_keydown(e):
         elif key == "Enter":
             e.preventDefault()
             deleteCross(info)
-            const b = blockOf(window.getSelection().anchorNode)
+            b = blockOf(window.getSelection().anchorNode)
             if isTextBox(b):
                 splitBox(b, window.getSelection().getRangeAt(0))
         elif key.length == 1:
@@ -1006,24 +1005,24 @@ def on_keydown_2(e):
         settle()
         return
     if key == "ArrowLeft" and atBoundary(b, range, False):
-        const p = neighbor(b, -1)
+        p = neighbor(b, -1)
         if p:
             e.preventDefault()
             caretToEnd(p)
         return
     if key == "ArrowRight" and atBoundary(b, range, True):
-        const n = neighbor(b, 1)
+        n = neighbor(b, 1)
         if n:
             e.preventDefault()
             caretToStart(n)
         return
     if key == "ArrowUp" or key == "ArrowDown":
-        const up = key == "ArrowUp"
-        const t = neighbor(b, -1 if up else 1)
+        up = key == "ArrowUp"
+        t = neighbor(b, -1 if up else 1)
         if not t:
             return
-        const cur = rectOfCaret(range)
-        const edge = lineRect(b, not up)
+        cur = rectOfCaret(range)
+        edge = lineRect(b, not up)
         if not cur or not edge:
             return
         # Inline chips and pictures make a line's top uneven, so compare against a whole line height (not the glyph height)!
@@ -1048,7 +1047,7 @@ def on_cut(e):
     if isField(e.target):
         return
     if vs:
-        const vinfo = vsInfo()
+        vinfo = vsInfo()
         if vinfo and copyVS(e):
             clearVS()
             deleteCross(vinfo)
@@ -1057,7 +1056,7 @@ def on_cut(e):
     if not info:
         return
     try:
-        const holder = document.createElement("div")
+        holder = document.createElement("div")
         holder.appendChild(info.R.cloneContents())
         e.clipboardData.setData("text/plain", info.sel.toString())
         e.clipboardData.setData("text/html", holder.innerHTML)
@@ -1068,7 +1067,7 @@ def on_cut(e):
 ed.addEventListener("cut", on_cut, True)
 # ---------- Paste: lines become boxes ----------
 def cleanHTML(html):
-    d = new DOMParser().parseFromString(String(html or ""), "text/html")
+    d = DOMParser().parseFromString(String(html or ""), "text/html")
     def each_n_3(n):
         n.remove()
     d.querySelectorAll("script, style, link, meta, iframe, object, embed, title").forEach(each_n_3)
@@ -1109,7 +1108,7 @@ def on_paste(e):
     if not cd or cd.files and cd.files.length or isField(e.target):
         return
     if vs:
-        const vinfo = vsInfo()
+        vinfo = vsInfo()
         clearVS()
         if vinfo:
             deleteCross(vinfo)
@@ -1184,17 +1183,17 @@ def on_mousedown(e):
         return
     if e.target != ed:
         # Shift+click across boxes extends our virtual selection; a plain press starts a drag!
-        const hb = blockOf(e.target)
-        const s0 = window.getSelection()
+        hb = blockOf(e.target)
+        s0 = window.getSelection()
         if e.shiftKey and hb:
-            const a0 = vs.a if vs else ({"n": s0.anchorNode, "o": s0.anchorOffset} if s0.rangeCount and ed.contains(s0.anchorNode) else None)
-            const t0 = pointInNearestBox(e.clientX, e.clientY)
+            a0 = vs.a if vs else ({"n": s0.anchorNode, "o": s0.anchorOffset} if s0.rangeCount and ed.contains(s0.anchorNode) else None)
+            t0 = pointInNearestBox(e.clientX, e.clientY)
             if a0 and t0 and blockOf(a0.n) != t0.box:
                 e.preventDefault()
                 setVS(a0, {"n": t0.node, "o": t0.offset})
                 return
         clearVS()
-        const pp = caretAtPoint(e.clientX, e.clientY) if hb else None
+        pp = caretAtPoint(e.clientX, e.clientY) if hb else None
         drag = {"box": hb, "a": {"n": pp.node, "o": pp.offset} if pp and hb.contains(pp.node) else None} if hb else None
         return
     clearVS()
@@ -1222,10 +1221,10 @@ def on_mousedown(e):
         caretToEnd(best)
 ed.addEventListener("mousedown", on_mousedown)
 # The rest of the app asks canvas.focus() to put the caret back: do it in the last box!
-def fn_4():
+def focus_2():
     s = window.getSelection()
     if s.rangeCount and ed.contains(s.anchorNode):
-        const b = blockOf(s.anchorNode)
+        b = blockOf(s.anchorNode)
         if b and b.focus:
             b.focus({"preventScroll": True})
             return
@@ -1234,7 +1233,7 @@ def fn_4():
     boxes = allBoxes().filter(keep_x_4)
     if boxes.length:
         caretToEnd(boxes[boxes.length - 1])
-ed.focus = fn_4
+ed.focus = focus_2
 # ---------- Block formats (Normal, Heading 1-3, Quote, Code, lists) ----------
 # The boxes a format applies to: every box in a virtual selection, else the caret's box!
 def targetBoxes():
@@ -1277,7 +1276,7 @@ def pullOutOfList(li, el):
         after.push(n)
     list.after(el)
     if after.length:
-        const tail = list.cloneNode(False)
+        tail = list.cloneNode(False)
         def each_n_7(n):
             tail.appendChild(n)
         after.forEach(each_n_7)
@@ -1328,7 +1327,7 @@ def toggleList(ordered):
                 retag(b, "div")
                 return
             # Other list type: the whole list switches!
-            const nl = document.createElement(want.toLowerCase())
+            nl = document.createElement(want.toLowerCase())
             nl.setAttribute("contenteditable", "false")
             if not ordered:
                 nl.className = "bulleted-list"
@@ -1386,6 +1385,6 @@ def currentBoxTag():
     b = blockOf(s.anchorNode) if s.rangeCount else None
     return ("LI:" + b.parentNode.tagName if b.tagName == "LI" else b.tagName) if b else ""
 ensureBlocks()
-def fn_5():
+def has_virtual_selection():
     return not not vsRange()
-window.KdBlockEditor = {"keepFocus": keepFocusSoon, "setBlock": setBlock, "align": align, "toggleList": toggleList, "currentBoxTag": currentBoxTag, "selectAll": selectAllVS, "clearSelection": clearVS, "hasVirtualSelection": fn_5, "virtualRange": vsRange, "ensureBlocks": ensureBlocks, "blockOf": blockOf, "splitBox": splitBox, "undo": undo, "redo": redoIt, "allBoxes": allBoxes}
+window.KdBlockEditor = {"keepFocus": keepFocusSoon, "setBlock": setBlock, "align": align, "toggleList": toggleList, "currentBoxTag": currentBoxTag, "selectAll": selectAllVS, "clearSelection": clearVS, "hasVirtualSelection": has_virtual_selection, "virtualRange": vsRange, "ensureBlocks": ensureBlocks, "blockOf": blockOf, "splitBox": splitBox, "undo": undo, "redo": redoIt, "allBoxes": allBoxes}

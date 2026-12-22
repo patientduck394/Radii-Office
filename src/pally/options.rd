@@ -1,6 +1,5 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Options (Unlicense / CC0): the options bar under the title bar (Auto-select, Show Transform Controls, Snap, align and distribute, workspaces) and the units of the status line.
-use strict
 P = window.Palette
 if not P:
     return
@@ -57,49 +56,49 @@ def apply():
     $("oauto").checked = st.auto
     $("otc").checked = st.tc
     $("osnap").checked = st.snap
-def fn_e(e):
+def onchange_2(e):
     st.auto = e.target.checked
     save()
     apply()
-opts.querySelector("#oauto").onchange = fn_e
-def fn_e_2(e):
+opts.querySelector("#oauto").onchange = onchange_2
+def onchange_3(e):
     st.tc = e.target.checked
     save()
     apply()
-opts.querySelector("#otc").onchange = fn_e_2
-def fn_e_3(e):
+opts.querySelector("#otc").onchange = onchange_3
+def onclick_2(e):
     e.stopPropagation()
     if window.PallyPen and PallyPen.snapSettings:
         PallyPen.snapSettings(e.currentTarget)
-opts.querySelector("#osnapset").onclick = fn_e_3
-def fn_e_4(e):
+opts.querySelector("#osnapset").onclick = onclick_2
+def onchange_4(e):
     st.snap = e.target.checked
     save()
     apply()
-opts.querySelector("#osnap").onchange = fn_e_4
-def fn_e_5(e):
+opts.querySelector("#osnap").onchange = onchange_4
+def onchange_5(e):
     st.target = e.target.value
     save()
-opts.querySelector("#otarget").onchange = fn_e_5
-def fn_e_6(e):
+opts.querySelector("#otarget").onchange = onchange_5
+def onchange_6(e):
     st.ws = e.target.value
     save()
     apply()
     def later():
         P.fit and P.fit()
     setTimeout(later, 380)
-opts.querySelector("#ows").onchange = fn_e_6
+opts.querySelector("#ows").onchange = onchange_6
 def each_b(b):
-    def fn():
+    def onclick_3():
         if window.PallyInspector:
             PallyInspector.align(b.dataset.a)
-    b.onclick = fn
+    b.onclick = onclick_3
 opts.querySelectorAll("[data-a]").forEach(each_b)
 def each_b_2(b):
-    def fn_2():
+    def onclick_4():
         if window.PallyTools and PallyTools.distribute:
             PallyTools.distribute(b.dataset.d)
-    b.onclick = fn_2
+    b.onclick = onclick_4
 opts.querySelectorAll("[data-d]").forEach(each_b_2)
 # Auto-Select off: clicking another thing does not pick it (you can still drag what is picked); Target Group: picking one thing picks its whole group
 def on_pointerdown(e):
@@ -150,15 +149,15 @@ if zi:
         return "<option" + (" selected" if k == units else "") + ">" + k + "</option>"
     us.innerHTML = Object.keys(UN).map(map_k).join("")
     zi.parentNode.insertBefore(us, zi)
-    def fn_3():
+    def onchange_7():
         units = us.value
         try:
             localStorage.setItem("pally_units", units)
         except Exception as e:
             pass
         paint()
-    us.onchange = fn_3
-    def fn_4():
+    us.onchange = onchange_7
+    def fn():
         d = P.doc()
         p = d.pages[d.cur]
         if not p:
@@ -168,7 +167,7 @@ if zi:
         k = UN[units]
         f = fn_v
         zi.textContent = "Whiteboard · endless canvas" if p.wb else f(p.w) + " × " + f(p.h) + " " + units + " · RGB Color · 8 bit · " + ("Slide " if p.sl else "Page ") + (d.cur + 1) + " of " + d.pages.length
-    var paint = fn_4
+    var paint = fn
     setInterval(paint, 400)
     paint()
 apply()

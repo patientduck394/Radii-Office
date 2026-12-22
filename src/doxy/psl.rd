@@ -17,10 +17,10 @@ def fn_root_k0pv(root):
     SCRIPT = document.currentScript and document.currentScript.src or ""
     STYLES = []
     def each_f(f):
-        def each_pal_2(pal, i):
+        def each_pal(pal, i):
             id = f[0] + "-" + (i + 1)
             STYLES.push({"id": id, "fam": f[0], "famName": f[1], "name": pal, "col": f[3], "colName": DATA.cols[f[3]] or f[3], "n": i + 1, "cls": "us-chip us-" + f[0] + " us-" + id, "kd": "@" + id + "@Text@", "hay": (f[1] + " " + pal + " " + id + " " + (DATA.cols[f[3]] or "")).toLowerCase()})
-        return f[2].forEach(each_pal_2)
+        return f[2].forEach(each_pal)
     DATA.fams.forEach(each_f)
     BY_ID = {}
     def each_s(s):
@@ -31,8 +31,10 @@ def fn_root_k0pv(root):
     listeners = []
     def read():
         try:
-            const a = JSON.parse(localStorage.getItem(KEY) or "[]")
-            return a.filter(lambda id: typeof(id) == "string" and BY_ID[id]) if Array.isArray(a) else []
+            a = JSON.parse(localStorage.getItem(KEY) or "[]")
+            def keep_id(id):
+                return typeof(id) == "string" and BY_ID[id]
+            return a.filter(keep_id) if Array.isArray(a) else []
         except Exception as e:
             return []
     def write():
@@ -54,7 +56,13 @@ def fn_root_k0pv(root):
             fire()
             refresh()
     window.addEventListener("storage", on_storage)
-    def fn_id(id):
+    def find_2(id):
+        return BY_ID[id] or None
+    def favs_2():
+        return favs.slice()
+    def is_fav(id):
+        return favs.indexOf(id) != -1
+    def toggle_2(id):
         if not BY_ID[id]:
             return False
         favs = read()
@@ -68,7 +76,7 @@ def fn_root_k0pv(root):
         fire()
         refresh()
         return i == -1
-    def fn_ids(ids):
+    def add_2(ids):
         favs = read()
         changed = False
         def each_id(id):
@@ -81,9 +89,9 @@ def fn_root_k0pv(root):
             fire()
             refresh()
         return changed
-    def fn_fn(fn):
+    def on_change(fn):
         listeners.push(fn)
-    api = {"styles": STYLES, "find": lambda id: BY_ID[id] or None, "favs": lambda: favs.slice(), "isFav": lambda id: favs.indexOf(id) != -1, "toggle": fn_id, "add": fn_ids, "onChange": fn_fn, "open": open, "close": close}
+    api = {"styles": STYLES, "find": find_2, "favs": favs_2, "isFav": is_fav, "toggle": toggle_2, "add": add_2, "onChange": on_change, "open": open, "close": close}
     root.PSL = api
     # ---------- the lookup window ----------
     box = None
@@ -92,14 +100,14 @@ def fn_root_k0pv(root):
     PAGE = 72
     def ensureCss():
         if not document.getElementById("psl-us-css"):
-            const l = document.createElement("link")
+            l = document.createElement("link")
             l.id = "psl-us-css"
             l.rel = "stylesheet"
-            const v = regex(r"[?&]v=([\w]+)", "").exec(SCRIPT)
+            v = regex(r"[?&]v=([\w]+)", "").exec(SCRIPT)
             l.href = SCRIPT.replace(regex(r"psl\.js[^/]*$", ""), "unique-styles.css") + ("?v=" + v[1] if v else "")
             document.head.appendChild(l)
         if not document.getElementById("psl-style"):
-            const st = document.createElement("style")
+            st = document.createElement("style")
             st.id = "psl-style"
             st.textContent = [".psl-back { position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center; background: rgba(5, 40, 70, .45); padding: 14px; }", ".psl-box { width: min(860px, 100%); max-height: min(720px, 100%); display: flex; flex-direction: column; border-radius: 18px; border: 2px solid #36cdee; background: #f2fcff; color: #0b2a44; font: 14px/1.4 system-ui, -apple-system, \"Segoe UI\", sans-serif; box-shadow: 0 20px 60px rgba(0, 40, 80, .4); overflow: hidden; }", ".psl-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #d2f7fc; border-bottom: 2px solid #36cdee; }", ".psl-head h3 { margin: 0; font-size: 17px; flex: 1; }", ".psl-x { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #36cdee; background: #fff; color: #0a93b2; cursor: pointer; font-weight: 800; line-height: 1; }", ".psl-tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 6px; }", ".psl-q { flex: 1 1 220px; min-width: 0; padding: 8px 14px; border-radius: 999px; border: 2px solid #36cdee; background: #fff; color: inherit; font: inherit; outline: none; }", ".psl-cols { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 8px; }", ".psl-col { padding: 4px 12px; border-radius: 999px; border: 2px solid #36cdee; background: #fff; color: #0a93b2; font: 700 12px system-ui, sans-serif; cursor: pointer; }", ".psl-col.on { background: #36cdee; color: #fff; }", ".psl-count { align-self: center; font-size: 12px; color: #4d6e89; margin-left: auto; }", ".psl-grid { flex: 1; min-height: 120px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; padding: 8px 16px 14px; align-content: start; }", ".psl-card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 8px; border-radius: 12px; border: 2px solid #b9ecf7; background: #fff; text-align: left; cursor: pointer; font: inherit; color: inherit; }", ".psl-card:hover { border-color: #36cdee; background: #f2fcff; }", ".psl-stage { min-height: 38px; display: flex; align-items: center; font-size: 17px; overflow: hidden; }", ".psl-name { font-size: 12px; font-weight: 700; padding-right: 26px; }", ".psl-sub { font-size: 11px; color: #4d6e89; }", ".psl-star { position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; display: grid; place-items: center; border: 0; background: none; color: #9bb7c6; cursor: pointer; border-radius: 50%; padding: 0; }", ".psl-star:hover { background: #d2f7fc; color: #ff8a1b; }", ".psl-star.on { color: #ff8a1b; }", ".psl-star svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }", ".psl-star.on svg { fill: currentColor; }", ".psl-more, .psl-none { grid-column: 1 / -1; text-align: center; padding: 8px; }", ".psl-more button { padding: 7px 18px; border-radius: 999px; border: 2px solid #36cdee; background: #d2f7fc; color: #0a93b2; font: 700 13px system-ui, sans-serif; cursor: pointer; }", ".psl-foot { padding: 8px 16px 12px; font-size: 12px; color: #4d6e89; border-top: 1px solid #b9ecf7; }", "@media (prefers-color-scheme: dark) { body[data-theme=\"night\"] .psl-box { background: #0d2640; color: #e6f4ff; } }", "body[data-theme=\"night\"] .psl-box { background: #0d2640; color: #e6f4ff; border-color: #36cdee; } body[data-theme=\"night\"] .psl-head { background: #12395e; } body[data-theme=\"night\"] .psl-card, body[data-theme=\"night\"] .psl-q, body[data-theme=\"night\"] .psl-col:not(.on), body[data-theme=\"night\"] .psl-x { background: #12395e; color: #e6f4ff; border-color: #2b5f8f; } body[data-theme=\"night\"] .psl-sub, body[data-theme=\"night\"] .psl-foot, body[data-theme=\"night\"] .psl-count { color: #93b6d3; }"].join("\n")
             document.head.appendChild(st)
@@ -112,16 +120,22 @@ def fn_root_k0pv(root):
                     return False
             elif state.col != "all" and s.col != state.col:
                 return False
-            return words.every(lambda w: s.hay.indexOf(w) != -1)
+            def all_w(w):
+                return s.hay.indexOf(w) != -1
+            return words.every(all_w)
         return STYLES.filter(keep_s)
     def esc(t):
-        return String(t).replace(regex(r'[&<>"]', "g"), lambda c: {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c])
+        def replace_c(c):
+            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]
+        return String(t).replace(regex(r'[&<>"]', "g"), replace_c)
     def refresh():
         if not box:
             return
         list = matches()
         cols = box.querySelector(".psl-cols")
         cols.innerHTML = ""
+        def map_k(k):
+            return [k, DATA.cols[k]]
         def each_c(c):
             b = document.createElement("button")
             b.type = "button"
@@ -133,7 +147,7 @@ def fn_root_k0pv(root):
                 refresh()
             b.addEventListener("click", on_click)
             cols.appendChild(b)
-        [["all", "All"], ["fav", "Favorites (" + favs.length + ")"]].concat(Object.keys(DATA.cols).map(lambda k: [k, DATA.cols[k]])).forEach(each_c)
+        [["all", "All"], ["fav", "Favorites (" + favs.length + ")"]].concat(Object.keys(DATA.cols).map(map_k)).forEach(each_c)
         count = document.createElement("span")
         count.className = "psl-count"
         count.textContent = list.length + " style" + ("" if list.length == 1 else "s")
@@ -167,12 +181,12 @@ def fn_root_k0pv(root):
             grid.appendChild(card)
         list.slice(0, state.shown).forEach(each_s_2)
         if not list.length:
-            const n = document.createElement("div")
+            n = document.createElement("div")
             n.className = "psl-none"
             n.textContent = "No favorites yet! Press the star on a style to keep it here." if state.col == "fav" else "No styles match that search!"
             grid.appendChild(n)
         elif list.length > state.shown:
-            const m = document.createElement("div")
+            m = document.createElement("div")
             m.className = "psl-more"
             m.innerHTML = "<button type=\"button\">Show more (" + (list.length - state.shown) + " left)</button>"
             def on_click_3():
@@ -208,7 +222,9 @@ def fn_root_k0pv(root):
                 close()
         box.addEventListener("keydown", on_keydown_2)
         refresh()
-        setTimeout(lambda: q.focus(), 30)
+        def later():
+            return q.focus()
+        setTimeout(later, 30)
     def close():
         if box:
             box.remove()

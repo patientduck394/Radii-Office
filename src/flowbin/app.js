@@ -53,11 +53,11 @@ function fn_root_4pbr(root) {
   }
   UI.go = go;
   function show() {
-    let views;
+    let t, views;
     route = parse();
     UI.closeMenu();
     if (route.v === "tasks") {
-      const t = FB.ensureTasks();
+      t = FB.ensureTasks();
       route = {v: "page", id: t.id};
       if (location.hash !== ("#/p/" + t.id)) {
         history.replaceState(null, "", ("#/p/" + t.id));
@@ -65,7 +65,22 @@ function fn_root_4pbr(root) {
     }
     main.textContent = "";
     main.scrollTop = 0;
-    views = {home: homeView, page: pageView, workflows: () => UI.workflowsView(), files: filesView, trash: trashView, settings: settingsView, activity: () => UI.activityView(), team: () => UI.teamView(), graph: () => UI.graphView(), tag: () => UI.tagView(decodeURIComponent(route.id))};
+    function workflows_2() {
+      return UI.workflowsView();
+    }
+    function activity_2() {
+      return UI.activityView();
+    }
+    function team_2() {
+      return UI.teamView();
+    }
+    function graph_2() {
+      return UI.graphView();
+    }
+    function tag_2() {
+      return UI.tagView(decodeURIComponent(route.id));
+    }
+    views = {home: homeView, page: pageView, workflows: workflows_2, files: filesView, trash: trashView, settings: settingsView, activity: activity_2, team: team_2, graph: graph_2, tag: tag_2};
     if (UI.extraRoutes) {
       Object.assign(views, UI.extraRoutes);
     }
@@ -84,7 +99,10 @@ function fn_root_4pbr(root) {
     return h("a", {class: ("nav" + ((on ? " on" : ""))), href: hash, "aria-current": (on ? "page" : null)}, ico(icon), h("span", {text: label}), (extra || null));
   }
   function newMenu(anchor, parent) {
-    function fn() {
+    function onclick_2() {
+      return UI.newDesign(parent, go);
+    }
+    function onclick_3() {
       let p;
       p = FB.createPage({parent: parent});
       editing[p.id] = true;
@@ -94,7 +112,7 @@ function fn_root_4pbr(root) {
       }
       go(("#/p/" + p.id));
     }
-    function fn_2() {
+    function onclick_4() {
       let d;
       d = FB.createDatabase({parent: parent, title: "Untitled database", properties: [{name: "Status", type: "status"}, {name: "Date", type: "date"}]});
       if (parent) {
@@ -103,8 +121,14 @@ function fn_root_4pbr(root) {
       }
       go(("#/p/" + d.id));
     }
+    function onclick_5() {
+      return UI.importDialog(parent);
+    }
+    function onclick_6() {
+      return UI.templateGallery(parent);
+    }
     function map_t(t) {
-      function fn_3() {
+      function onclick_7() {
         let p;
         p = t.make(parent);
         if (parent) {
@@ -116,33 +140,48 @@ function fn_root_4pbr(root) {
         }
         go(("#/p/" + p.id));
       }
-      return {label: t.name, icon: t.icon, sub: "", onclick: fn_3};
+      return {label: t.name, icon: t.icon, sub: "", onclick: onclick_7};
     }
-    UI.menu(anchor, [{label: "New Pally design", icon: "palette", onclick: () => UI.newDesign(parent, go)}, {label: "New page", icon: "file-plus", onclick: fn}, {label: "New database", icon: "table", onclick: fn_2}, {label: "Import files...", icon: "upload", onclick: () => UI.importDialog(parent)}, {label: "Browse all templates...", icon: "layout-grid", onclick: () => UI.templateGallery(parent)}, {sep: true}, {header: "Quick templates"}].concat(FB.TEMPLATES.slice(0, 8).map(map_t)));
+    UI.menu(anchor, [{label: "New Pally design", icon: "palette", onclick: onclick_2}, {label: "New page", icon: "file-plus", onclick: onclick_3}, {label: "New database", icon: "table", onclick: onclick_4}, {label: "Import files...", icon: "upload", onclick: onclick_5}, {label: "Browse all templates...", icon: "layout-grid", onclick: onclick_6}, {sep: true}, {header: "Quick templates"}].concat(FB.TEMPLATES.slice(0, 8).map(map_t)));
   }
   function rowMenu(anchor, p) {
-    async function fn_4() {
+    function onclick_8() {
+      return FB.updatePage(p.id, {favorite: (!p.favorite)});
+    }
+    async function onclick_9() {
       let n;
       n = await UI.ask("Rename", "Title", p.title);
       if ((n != null) && n.trim()) {
         FB.updatePage(p.id, {title: n.trim()});
       }
     }
-    function fn_5() {
+    function onclick_10(e) {
+      return newMenu(anchor, p.id);
+    }
+    function onclick_11() {
       let n;
       n = FB.duplicate(p.id);
       if (n) {
         go(("#/p/" + n.id));
       }
     }
-    function fn_6() {
+    function onclick_12() {
+      return FB.movePage(p.id, null);
+    }
+    function onclick_13() {
       FB.trashPage(p.id);
-      UI.toast("Moved to the Trash.", {action: ["Undo", () => FB.restorePage(p.id)]});
-      if ((route.v === "page") && (((route.id === p.id) || FB.pathOf(route.id).some((x) => (x.id === p.id))))) {
+      function fn() {
+        return FB.restorePage(p.id);
+      }
+      UI.toast("Moved to the Trash.", {action: ["Undo", fn]});
+      function any_x(x) {
+        return x.id === p.id;
+      }
+      if ((route.v === "page") && (((route.id === p.id) || FB.pathOf(route.id).some(any_x)))) {
         go("#/");
       }
     }
-    UI.menu(anchor, [{label: (p.favorite ? "Remove from favorites" : "Add to favorites"), icon: "star", onclick: () => FB.updatePage(p.id, {favorite: (!p.favorite)})}, {label: "Rename", icon: "pencil", onclick: fn_4}, {label: "Add a sub-page", icon: "plus", onclick: (e) => newMenu(anchor, p.id)}, {label: "Duplicate", icon: "copy", onclick: fn_5}, {label: "Move to top level", icon: "arrow-up", disabled: (!p.parent), onclick: () => FB.movePage(p.id, null)}, {sep: true}, {label: "Move to Trash", icon: "trash", danger: true, onclick: fn_6}]);
+    UI.menu(anchor, [{label: (p.favorite ? "Remove from favorites" : "Add to favorites"), icon: "star", onclick: onclick_8}, {label: "Rename", icon: "pencil", onclick: onclick_9}, {label: "Add a sub-page", icon: "plus", onclick: onclick_10}, {label: "Duplicate", icon: "copy", onclick: onclick_11}, {label: "Move to top level", icon: "arrow-up", disabled: (!p.parent), onclick: onclick_12}, {sep: true}, {label: "Move to Trash", icon: "trash", danger: true, onclick: onclick_13}]);
   }
   drag = null;
   function treeRow(p, depth) {
@@ -150,7 +189,7 @@ function fn_root_4pbr(root) {
     kids = FB.children(p.id);
     open = expanded.has(p.id);
     on = (route.v === "page") && (route.id === p.id);
-    function fn_e(e) {
+    function onclick_14(e) {
       e.preventDefault();
       e.stopPropagation();
       if (open) {
@@ -161,15 +200,15 @@ function fn_root_4pbr(root) {
       saveOpen();
       drawSide();
     }
-    function fn_e_2(e) {
+    function onclick_15(e) {
       e.stopPropagation();
       newMenu(e.currentTarget, p.id);
     }
-    function fn_e_3(e) {
+    function onclick_16(e) {
       e.stopPropagation();
       rowMenu(e.currentTarget, p);
     }
-    row = h("div", {class: ("trow" + ((on ? " on" : ""))), style: ("--d:" + depth), draggable: "true", "data-id": p.id, role: "treeitem", "aria-expanded": (kids.length ? String(open) : null)}, h("button", {class: ("tchev" + ((kids.length ? "" : " none"))), tabindex: (-1), "aria-label": (open ? "Collapse" : "Expand"), onclick: fn_e}, UI.chev(open)), h("a", {class: "tlink2", href: ("#/p/" + p.id)}, UI.pageIcon(p), h("span", {class: "tt", text: (p.title || "Untitled")})), h("button", {class: "ibtn tbtn", title: "Add inside", "aria-label": ("Add inside " + p.title), onclick: fn_e_2}, ico("plus")), h("button", {class: "ibtn tbtn", title: "More", "aria-label": ("More for " + p.title), onclick: fn_e_3}, ico("ellipsis")));
+    row = h("div", {class: ("trow" + ((on ? " on" : ""))), style: ("--d:" + depth), draggable: "true", "data-id": p.id, role: "treeitem", "aria-expanded": (kids.length ? String(open) : null)}, h("button", {class: ("tchev" + ((kids.length ? "" : " none"))), tabindex: (-1), "aria-label": (open ? "Collapse" : "Expand"), onclick: onclick_14}, UI.chev(open)), h("a", {class: "tlink2", href: ("#/p/" + p.id)}, UI.pageIcon(p), h("span", {class: "tt", text: (p.title || "Untitled")})), h("button", {class: "ibtn tbtn", title: "Add inside", "aria-label": ("Add inside " + p.title), onclick: onclick_15}, ico("plus")), h("button", {class: "ibtn tbtn", title: "More", "aria-label": ("More for " + p.title), onclick: onclick_16}, ico("ellipsis")));
     function on_contextmenu(e) {
       e.preventDefault();
       rowMenu({x: e.clientX, y: e.clientY}, p);
@@ -185,7 +224,10 @@ function fn_root_4pbr(root) {
     function on_dragend() {
       drag = null;
       row.classList.remove("dragging");
-      side.querySelectorAll(".dropb,.dropa,.dropi").forEach((x) => x.classList.remove("dropb", "dropa", "dropi"));
+      function each_x(x) {
+        return x.classList.remove("dropb", "dropa", "dropi");
+      }
+      side.querySelectorAll(".dropb,.dropa,.dropi").forEach(each_x);
     }
     row.addEventListener("dragend", on_dragend);
     function on_dragover(e) {
@@ -201,9 +243,12 @@ function fn_root_4pbr(root) {
       row.classList.toggle("dropi", ((y >= 0.25) && (y <= 0.75)));
     }
     row.addEventListener("dragover", on_dragover);
-    row.addEventListener("dragleave", () => row.classList.remove("dropb", "dropa", "dropi"));
+    function on_dragleave() {
+      return row.classList.remove("dropb", "dropa", "dropi");
+    }
+    row.addEventListener("dragleave", on_dragleave);
     function on_drop(e) {
-      let id, r, y;
+      let id, r, y, sibs, at;
       e.preventDefault();
       id = drag;
       row.classList.remove("dropb", "dropa", "dropi");
@@ -214,8 +259,14 @@ function fn_root_4pbr(root) {
       y = ((e.clientY - r.top)) / r.height;
       try {
         if ((y < 0.25) || (y > 0.75)) {
-          const sibs = FB.children(p.parent).filter((x) => (x.id !== id));
-          const at = sibs.findIndex((x) => (x.id === p.id)) + (((y > 0.75) ? 1 : 0));
+          function keep_x(x) {
+            return x.id !== id;
+          }
+          sibs = FB.children(p.parent).filter(keep_x);
+          function find_index_x(x) {
+            return x.id === p.id;
+          }
+          at = sibs.findIndex(find_index_x) + (((y > 0.75) ? 1 : 0));
           FB.movePage(id, p.parent, at);
         } else {
           FB.movePage(id, p.id);
@@ -230,33 +281,72 @@ function fn_root_4pbr(root) {
       }
     }
     row.addEventListener("drop", on_drop);
-    return h("div", {class: "tnode"}, row, ((open && kids.length) ? h("div", {class: "tkids", role: "group"}, kids.map((k) => treeRow(k, (depth + 1)))) : null));
+    function map_k(k) {
+      return treeRow(k, (depth + 1));
+    }
+    return h("div", {class: "tnode"}, row, ((open && kids.length) ? h("div", {class: "tkids", role: "group"}, kids.map(map_k)) : null));
   }
   function drawSide() {
     let favs, top, trashed, keep, st, ns;
     if (!side) {
       return;
     }
-    favs = Object.values(FB.pages()).filter((p) => (p.favorite && (!p.trashed)));
+    function keep_p(p) {
+      return p.favorite && (!p.trashed);
+    }
+    favs = Object.values(FB.pages()).filter(keep_p);
     top = FB.children(null);
-    trashed = Object.values(FB.pages()).filter((p) => p.trashed).length;
+    function keep_p_2(p) {
+      return p.trashed;
+    }
+    trashed = Object.values(FB.pages()).filter(keep_p_2).length;
     keep = side.querySelector(".sidescroll");
     st = keep ? keep.scrollTop : 0;
     side.textContent = "";
-    side.append(h("div", {class: "brand"}, h("img", {class: "lg lg-dark", src: "logo-white.svg", width: 30, height: 23, alt: ""}), h("img", {class: "lg lg-light", src: "logo-black.svg", width: 30, height: 23, alt: ""}), h("b", {text: "Flowbin"}), h("span", {class: "grow"}), h("button", {class: "ibtn", title: "Hide the sidebar", "aria-label": "Hide the sidebar", onclick: () => document.body.classList.toggle("sidehid")}, ico("panel-left"))), (UI.wsSwitcher() || document.createComment("")), h("div", {class: "sidescroll"}, h("div", {class: "navs"}, h("button", {class: "nav srch", onclick: () => UI.palette()}, ico("search"), h("span", {text: "Search"}), h("kbd", {text: "Ctrl K"})), navBtn("home", "Overview", "#/", "home"), (UI.moreNav ? UI.moreNav(navBtn) : null), navBtn("list-checks", "Tasks", "#/tasks", "tasks"), navBtn("workflow", "Workflows", "#/workflows", "workflows"), navBtn("folder", "Files", "#/files", "files"), navBtn("git-branch", "Graph", "#/graph", "graph"), h("a", {class: ("nav lib" + (((route.v === "lib") ? " on" : ""))), href: "#/lib"}, h("img", {class: "libnav", src: "brand/assets/lib-cyan.svg", width: 20, height: 14, alt: ""}), h("span", {text: "Ask Lib"})), ((FB.cloud.mode === "cloud") ? [navBtn("bell", "Activity", "#/activity", "activity", (FB.cloud.unread ? h("small", {class: "badge", text: ((FB.cloud.unread > 99) ? "99+" : FB.cloud.unread)}) : null)), navBtn("users", "Team", "#/team", "team"), navBtn("list-checks", "Reviews", "#/reviews", "reviews", ((UI.reviewCount && UI.reviewCount()) ? h("small", {class: "badge", text: String(UI.reviewCount())}) : null))] : null)), (UI.extraRoutes ? [h("div", {class: "sect"}, h("span", {text: "Work"})), navBtn("layout-grid", "Spaces", "#/spaces", "spaces"), navBtn("list", "Everything", "#/everything", "everything"), navBtn("user", "My work", "#/mywork", "mywork"), navBtn("chart-bar", "Dashboards", "#/dash", "dash"), navBtn("target", "Goals", "#/goals", "goals"), navBtn("zap", "Sprints", "#/sprints", "sprints"), navBtn("clock", "Time", "#/time", "time"), navBtn("users", "Workload", "#/workload", "workload")] : null), (favs.length ? [h("div", {class: "sect"}, h("span", {text: "Favorites"})), favs.map((p) => h("a", {class: ("nav fav" + ((((route.v === "page") && (route.id === p.id)) ? " on" : ""))), href: ("#/p/" + p.id)}, UI.pageIcon(p), h("span", {text: p.title})))] : null), h("div", {class: "sect"}, h("span", {text: "Pages"}), h("button", {class: "ibtn", title: "New page", "aria-label": "New page", onclick: (e) => newMenu(e.currentTarget, null)}, ico("plus"))), h("div", {class: "tree", role: "tree"}, (top.length ? top.map((p) => treeRow(p, 0)) : h("p", {class: "muted sm pad", text: "No pages yet. Press + to add one."}))), (FB.allTags().length ? [h("div", {class: "sect"}, h("span", {text: "Tags"})), h("div", {class: "tagcloud"}, FB.allTags().slice(0, 14).map(([t, n]) => h("a", {class: ("tagpill" + ((((route.v === "tag") && (decodeURIComponent(route.id) === t)) ? " on" : ""))), href: ("#/tag/" + encodeURIComponent(t))}, ("#" + t), h("small", {text: n}))))] : null)), h("div", {class: "sidefoot"}, navBtn("trash", "Trash", "#/trash", "trash", (trashed ? h("small", {class: "badge", text: trashed}) : null)), navBtn("settings", "Settings", "#/settings", "settings"), (((FB.cloud.mode === "cloud") && FB.cloud.user) ? h("button", {class: "acct", onclick: (e) => acctMenu(e.currentTarget)}, h("span", {class: "av", text: ((FB.cloud.user.display || FB.cloud.user.username))[0].toUpperCase()}), h("span", {class: "an"}, h("b", {text: (FB.cloud.user.display || FB.cloud.user.username)}), h("small", {text: ("@" + FB.cloud.user.username)})), ico("ellipsis")) : null), FB.cloud.pill(), UI.timerPill(), (UI.trackPill ? UI.trackPill() : null)));
+    function onclick_17() {
+      return document.body.classList.toggle("sidehid");
+    }
+    function onclick_18() {
+      return UI.palette();
+    }
+    function map_p(p) {
+      return h("a", {class: ("nav fav" + ((((route.v === "page") && (route.id === p.id)) ? " on" : ""))), href: ("#/p/" + p.id)}, UI.pageIcon(p), h("span", {text: p.title}));
+    }
+    function onclick_19(e) {
+      return newMenu(e.currentTarget, null);
+    }
+    function map_p_2(p) {
+      return treeRow(p, 0);
+    }
+    function map_2([t, n]) {
+      return h("a", {class: ("tagpill" + ((((route.v === "tag") && (decodeURIComponent(route.id) === t)) ? " on" : ""))), href: ("#/tag/" + encodeURIComponent(t))}, ("#" + t), h("small", {text: n}));
+    }
+    function onclick_20(e) {
+      return acctMenu(e.currentTarget);
+    }
+    side.append(h("div", {class: "brand"}, h("img", {class: "lg lg-dark", src: "logo-white.svg", width: 30, height: 23, alt: ""}), h("img", {class: "lg lg-light", src: "logo-black.svg", width: 30, height: 23, alt: ""}), h("b", {text: "Flowbin"}), h("span", {class: "grow"}), h("button", {class: "ibtn", title: "Hide the sidebar", "aria-label": "Hide the sidebar", onclick: onclick_17}, ico("panel-left"))), (UI.wsSwitcher() || document.createComment("")), h("div", {class: "sidescroll"}, h("div", {class: "navs"}, h("button", {class: "nav srch", onclick: onclick_18}, ico("search"), h("span", {text: "Search"}), h("kbd", {text: "Ctrl K"})), navBtn("home", "Overview", "#/", "home"), (UI.moreNav ? UI.moreNav(navBtn) : null), navBtn("list-checks", "Tasks", "#/tasks", "tasks"), navBtn("workflow", "Workflows", "#/workflows", "workflows"), navBtn("folder", "Files", "#/files", "files"), navBtn("git-branch", "Graph", "#/graph", "graph"), h("a", {class: ("nav lib" + (((route.v === "lib") ? " on" : ""))), href: "#/lib"}, h("img", {class: "libnav", src: "brand/assets/lib-cyan.svg", width: 20, height: 14, alt: ""}), h("span", {text: "Ask Lib"})), ((FB.cloud.mode === "cloud") ? [navBtn("bell", "Activity", "#/activity", "activity", (FB.cloud.unread ? h("small", {class: "badge", text: ((FB.cloud.unread > 99) ? "99+" : FB.cloud.unread)}) : null)), navBtn("users", "Team", "#/team", "team"), navBtn("list-checks", "Reviews", "#/reviews", "reviews", ((UI.reviewCount && UI.reviewCount()) ? h("small", {class: "badge", text: String(UI.reviewCount())}) : null))] : null)), (UI.extraRoutes ? [h("div", {class: "sect"}, h("span", {text: "Work"})), navBtn("layout-grid", "Spaces", "#/spaces", "spaces"), navBtn("list", "Everything", "#/everything", "everything"), navBtn("user", "My work", "#/mywork", "mywork"), navBtn("chart-bar", "Dashboards", "#/dash", "dash"), navBtn("target", "Goals", "#/goals", "goals"), navBtn("zap", "Sprints", "#/sprints", "sprints"), navBtn("clock", "Time", "#/time", "time"), navBtn("users", "Workload", "#/workload", "workload")] : null), (favs.length ? [h("div", {class: "sect"}, h("span", {text: "Favorites"})), favs.map(map_p)] : null), h("div", {class: "sect"}, h("span", {text: "Pages"}), h("button", {class: "ibtn", title: "New page", "aria-label": "New page", onclick: onclick_19}, ico("plus"))), h("div", {class: "tree", role: "tree"}, (top.length ? top.map(map_p_2) : h("p", {class: "muted sm pad", text: "No pages yet. Press + to add one."}))), (FB.allTags().length ? [h("div", {class: "sect"}, h("span", {text: "Tags"})), h("div", {class: "tagcloud"}, FB.allTags().slice(0, 14).map(map_2))] : null)), h("div", {class: "sidefoot"}, navBtn("trash", "Trash", "#/trash", "trash", (trashed ? h("small", {class: "badge", text: trashed}) : null)), navBtn("settings", "Settings", "#/settings", "settings"), (((FB.cloud.mode === "cloud") && FB.cloud.user) ? h("button", {class: "acct", onclick: onclick_20}, h("span", {class: "av", text: ((FB.cloud.user.display || FB.cloud.user.username))[0].toUpperCase()}), h("span", {class: "an"}, h("b", {text: (FB.cloud.user.display || FB.cloud.user.username)}), h("small", {text: ("@" + FB.cloud.user.username)})), ico("ellipsis")) : null), FB.cloud.pill(), UI.timerPill(), (UI.trackPill ? UI.trackPill() : null)));
     ns = side.querySelector(".sidescroll");
     if (ns) {
       ns.scrollTop = st;
     }
   }
   function acctMenu(anchor) {
-    UI.menu(anchor, [{label: "Account settings", icon: "settings", onclick: () => go("#/settings")}, {label: "Sync now", icon: "upload", onclick: () => FB.cloud.syncNow(true)}, {sep: true}, {label: "Sign out", icon: "x", danger: true, onclick: () => FB.cloud.signOut()}], {right: true});
+    function onclick_21() {
+      return go("#/settings");
+    }
+    function onclick_22() {
+      return FB.cloud.syncNow(true);
+    }
+    function onclick_23() {
+      return FB.cloud.signOut();
+    }
+    UI.menu(anchor, [{label: "Account settings", icon: "settings", onclick: onclick_21}, {label: "Sync now", icon: "upload", onclick: onclick_22}, {sep: true}, {label: "Sign out", icon: "x", danger: true, onclick: onclick_23}], {right: true});
   }
   function showCode(code) {
     let box;
     box = h("div", {class: "recbox", text: code});
-    function fn_close(close) {
-      function fn_8() {
+    function footer_2(close) {
+      function onclick_24() {
         try {
           navigator.clipboard.writeText(code);
           UI.toast("Copied.");
@@ -266,9 +356,9 @@ function fn_root_4pbr(root) {
           }
         }
       }
-      return [h("button", {class: "btn", onclick: fn_8}, "Copy"), h("button", {class: "btn pri", text: "Done", onclick: close})];
+      return [h("button", {class: "btn", onclick: onclick_24}, "Copy"), h("button", {class: "btn pri", text: "Done", onclick: close})];
     }
-    UI.modal("Your new recovery code", h("div", {}, h("p", {class: "mtext", text: "Save this code somewhere safe. It replaces the old one and is shown only once."}), box), {footer: fn_close});
+    UI.modal("Your new recovery code", h("div", {}, h("p", {class: "mtext", text: "Save this code somewhere safe. It replaces the old one and is shown only once."}), box), {footer: footer_2});
   }
   function accountSection(sec, row) {
     let C, u, nm, sess;
@@ -277,7 +367,7 @@ function fn_root_4pbr(root) {
       return sec("Account", "You are using Flowbin without an account, so your workspace lives only in this browser.", h("div", {class: "row gap wrap"}, h("a", {class: "btn pri", href: "https://flowbin.radii-office.com/app"}, "Sign in to sync across devices"), h("span", {class: "muted sm", text: "Your current workspace is brought into your account the first time you sign in on that site."})));
     }
     u = C.user;
-    async function fn_e_4(e) {
+    async function onchange_2(e) {
       try {
         await C.account.rename(e.target.value);
         UI.toast("Name saved.");
@@ -289,7 +379,7 @@ function fn_root_4pbr(root) {
         }
       }
     }
-    nm = h("input", {class: "inp", value: u.display, maxlength: 40, "aria-label": "Display name", onchange: fn_e_4});
+    nm = h("input", {class: "inp", value: u.display, maxlength: 40, "aria-label": "Display name", onchange: onchange_2});
     sess = h("div", {class: "muted sm", text: "Loading devices..."});
     function then_l(l) {
       sess.textContent = (l.length + (((l.length === 1) ? " device is" : " devices are"))) + " signed in to this account.";
@@ -298,7 +388,13 @@ function fn_root_4pbr(root) {
       sess.textContent = "";
     }
     C.account.sessions().then(then_l).catch(on_error);
-    async function fn_9() {
+    function onclick_25() {
+      return C.syncNow(true);
+    }
+    function onclick_26() {
+      return passwordDialog();
+    }
+    async function onclick_27() {
       let pw;
       pw = await UI.ask("Confirm your password", "Password", "", "Continue");
       if (!pw) {
@@ -313,12 +409,15 @@ function fn_root_4pbr(root) {
         }
       }
     }
-    async function fn_10() {
+    async function onclick_28() {
       await C.account.signOutOthers();
       UI.toast("Signed out everywhere else.");
       show();
     }
-    async function fn_11() {
+    function onclick_29() {
+      return C.signOut();
+    }
+    async function onclick_30() {
       let pw;
       pw = await UI.ask("Delete your account", "Type your password to delete everything", "", "Delete forever");
       if (!pw) {
@@ -334,15 +433,15 @@ function fn_root_4pbr(root) {
         }
       }
     }
-    return sec("Account", (("Signed in as @" + u.username) + ". Your workspace syncs to your Flowbin account. Your AI key and AI chats stay on each device."), row("Display name", nm), row("Sync", h("div", {class: "row gap"}, FB.cloud.pill(), h("button", {class: "btn sm", onclick: () => C.syncNow(true)}, "Sync now"))), row("Password", h("button", {class: "btn sm", onclick: () => passwordDialog()}, "Change password")), row("Recovery code", h("button", {class: "btn sm", onclick: fn_9}, "Make a new recovery code"), "The old code stops working"), row("Devices", h("div", {class: "row gap wrap"}, sess, h("button", {class: "btn sm", onclick: fn_10}, "Sign out other devices"))), h("div", {class: "row gap wrap"}, h("button", {class: "btn", onclick: () => C.signOut()}, "Sign out"), h("button", {class: "btn danger", onclick: fn_11}, "Delete account")));
+    return sec("Account", (("Signed in as @" + u.username) + ". Your workspace syncs to your Flowbin account. Your AI key and AI chats stay on each device."), row("Display name", nm), row("Sync", h("div", {class: "row gap"}, FB.cloud.pill(), h("button", {class: "btn sm", onclick: onclick_25}, "Sync now"))), row("Password", h("button", {class: "btn sm", onclick: onclick_26}, "Change password")), row("Recovery code", h("button", {class: "btn sm", onclick: onclick_27}, "Make a new recovery code"), "The old code stops working"), row("Devices", h("div", {class: "row gap wrap"}, sess, h("button", {class: "btn sm", onclick: onclick_28}, "Sign out other devices"))), h("div", {class: "row gap wrap"}, h("button", {class: "btn", onclick: onclick_29}, "Sign out"), h("button", {class: "btn danger", onclick: onclick_30}, "Delete account")));
   }
   function passwordDialog() {
     let cur, n1, n2;
     cur = h("input", {class: "inp", type: "password", placeholder: "Current password", "aria-label": "Current password", autocomplete: "current-password"});
     n1 = h("input", {class: "inp", type: "password", placeholder: "New password (8 or more characters)", "aria-label": "New password", autocomplete: "new-password"});
     n2 = h("input", {class: "inp", type: "password", placeholder: "Confirm new password", "aria-label": "Confirm new password", autocomplete: "new-password"});
-    function fn_close_2(close) {
-      async function fn_13() {
+    function footer_3(close) {
+      async function onclick_31() {
         if (n1.value !== n2.value) {
           return UI.toast("The new passwords do not match.", {bad: true});
         }
@@ -357,21 +456,33 @@ function fn_root_4pbr(root) {
           }
         }
       }
-      return [h("button", {class: "btn", text: "Cancel", onclick: close}), h("button", {class: "btn pri", text: "Change password", onclick: fn_13})];
+      return [h("button", {class: "btn", text: "Cancel", onclick: close}), h("button", {class: "btn pri", text: "Change password", onclick: onclick_31})];
     }
-    UI.modal("Change password", h("div", {class: "form"}, cur, n1, n2), {footer: fn_close_2});
+    UI.modal("Change password", h("div", {class: "form"}, cur, n1, n2), {footer: footer_3});
   }
   function taskRow(db, r) {
     let status, due, pri, done, d;
-    status = db.props.find((p) => (p.name === "Status"));
-    due = db.props.find((p) => (p.name === "Due"));
-    pri = db.props.find((p) => (p.name === "Priority"));
+    function find_p(p) {
+      return p.name === "Status";
+    }
+    function find_p_2(p) {
+      return p.name === "Due";
+    }
+    function find_p_3(p) {
+      return p.name === "Priority";
+    }
+    status = db.props.find(find_p);
+    due = db.props.find(find_p_2);
+    pri = db.props.find(find_p_3);
     done = r.cells[status.id] === "Done";
     d = r.cells[due.id];
-    return h("div", {class: ("task" + ((done ? " done" : "")))}, h("button", {class: ("lcheck" + ((done ? " on" : ""))), title: (done ? "Mark as to do" : "Mark done"), "aria-label": (((done ? "Mark as to do: " : "Mark done: ")) + FB.rowTitle(db, r)), onclick: () => FB.updateRow(db.id, r.id, {Status: (done ? "To do" : "Done")})}, ico("check")), h("span", {class: "ttitle", text: FB.rowTitle(db, r)}), (r.cells[pri.id] ? h("span", {class: ("tagc c-" + (((r.cells[pri.id] === "High") ? "red" : (((r.cells[pri.id] === "Medium") ? "orange" : "gray"))))), text: r.cells[pri.id]}) : null), (d ? h("span", {class: ("dchip" + ((((d < FB.today()) && (!done)) ? " late" : ""))), text: UI.fmtDate(d)}) : null));
+    function onclick_32() {
+      return FB.updateRow(db.id, r.id, {Status: (done ? "To do" : "Done")});
+    }
+    return h("div", {class: ("task" + ((done ? " done" : "")))}, h("button", {class: ("lcheck" + ((done ? " on" : ""))), title: (done ? "Mark as to do" : "Mark done"), "aria-label": (((done ? "Mark as to do: " : "Mark done: ")) + FB.rowTitle(db, r)), onclick: onclick_32}, ico("check")), h("span", {class: "ttitle", text: FB.rowTitle(db, r)}), (r.cells[pri.id] ? h("span", {class: ("tagc c-" + (((r.cells[pri.id] === "High") ? "red" : (((r.cells[pri.id] === "Medium") ? "orange" : "gray"))))), text: r.cells[pri.id]}) : null), (d ? h("span", {class: ("dchip" + ((((d < FB.today()) && (!done)) ? " late" : ""))), text: UI.fmtDate(d)}) : null));
   }
   function homeView() {
-    let el, db, now, hr, greet, quick, open, dueId, t0, wk, todayT, weekT, someday, recent, sec, off;
+    let el, db, now, hr, greet, quick, open, dueId, t0, wk, todayT, weekT, someday, recent, off;
     el = h("div", {class: "screen home"});
     db = FB.ensureTasks();
     now = new Date();
@@ -396,21 +507,56 @@ function fn_root_4pbr(root) {
     }
     quick.addEventListener("keydown", on_keydown);
     open = FB.query(db.id, {filters: [{prop: "Status", op: "is_not", value: "Done"}], sorts: [{prop: "Due", dir: "asc"}]});
-    dueId = db.props.find((p) => (p.name === "Due")).id;
+    function find_p_4(p) {
+      return p.name === "Due";
+    }
+    dueId = db.props.find(find_p_4).id;
     t0 = FB.today();
     wk = FB.parseDate("+7d");
-    todayT = open.filter((r) => (r.cells[dueId] && (r.cells[dueId] <= t0)));
-    weekT = open.filter((r) => ((r.cells[dueId] > t0) && (r.cells[dueId] <= wk)));
-    someday = open.filter((r) => (!r.cells[dueId]));
-    recent = Object.values(FB.pages()).filter((p) => ((!p.trashed) && (p.kind !== "tasks"))).sort((a, b) => (b.updated - a.updated)).slice(0, 6);
-    sec = (title, tasks, empty) => h("section", {class: "card"}, h("h3", {text: title}), (tasks.length ? tasks.slice(0, 8).map((r) => taskRow(db, r)) : h("p", {class: "muted sm", text: empty})));
-    function fn_14() {
+    function keep_r(r) {
+      return r.cells[dueId] && (r.cells[dueId] <= t0);
+    }
+    function keep_r_2(r) {
+      return (r.cells[dueId] > t0) && (r.cells[dueId] <= wk);
+    }
+    function keep_r_3(r) {
+      return !r.cells[dueId];
+    }
+    todayT = open.filter(keep_r);
+    weekT = open.filter(keep_r_2);
+    someday = open.filter(keep_r_3);
+    function keep_p_3(p) {
+      return (!p.trashed) && (p.kind !== "tasks");
+    }
+    function compare_a(a, b) {
+      return b.updated - a.updated;
+    }
+    recent = Object.values(FB.pages()).filter(keep_p_3).sort(compare_a).slice(0, 6);
+    function sec(title, tasks, empty) {
+      function map_r(r) {
+        return taskRow(db, r);
+      }
+      return h("section", {class: "card"}, h("h3", {text: title}), (tasks.length ? tasks.slice(0, 8).map(map_r) : h("p", {class: "muted sm", text: empty})));
+    }
+    function fn_2() {
       let favs;
-      favs = Object.values(FB.pages()).filter((p) => (p.favorite && (!p.trashed))).slice(0, 8);
-      return favs.length ? h("div", {class: "pinned"}, h("h3", {text: "Pinned"}), h("div", {class: "pgrid"}, favs.map((p) => h("a", {class: "pintile", href: ("#/p/" + p.id)}, h("span", {class: "pc", style: (p.cover ? FB.coverStyle(p.cover) : "")}), h("span", {class: "pt"}, UI.pageIcon(p), h("b", {text: p.title})))))) : document.createComment("");
+      function keep_p_4(p) {
+        return p.favorite && (!p.trashed);
+      }
+      favs = Object.values(FB.pages()).filter(keep_p_4).slice(0, 8);
+      function map_p_3(p) {
+        return h("a", {class: "pintile", href: ("#/p/" + p.id)}, h("span", {class: "pc", style: (p.cover ? FB.coverStyle(p.cover) : "")}), h("span", {class: "pt"}, UI.pageIcon(p), h("b", {text: p.title})));
+      }
+      return favs.length ? h("div", {class: "pinned"}, h("h3", {text: "Pinned"}), h("div", {class: "pgrid"}, favs.map(map_p_3))) : document.createComment("");
+    }
+    function map_p_4(p) {
+      return h("a", {class: "rpage", href: ("#/p/" + p.id)}, UI.pageIcon(p), h("span", {text: p.title}), h("small", {text: UI.ago(p.updated)}));
+    }
+    function map_w(w) {
+      return h("a", {class: "rpage", href: "#/workflows"}, ico("workflow"), h("span", {text: w.name}), h("small", {text: ((w.enabled === false) ? "off" : FB.workflowsApi.triggerText(w.trigger))}));
     }
     function map_t_2(t) {
-      function fn_16() {
+      function onclick_33() {
         let p;
         p = t.make(null);
         if (p.type === "page") {
@@ -418,9 +564,9 @@ function fn_root_4pbr(root) {
         }
         go(("#/p/" + p.id));
       }
-      return h("button", {class: "tplb", onclick: fn_16}, ico(t.icon), t.name);
+      return h("button", {class: "tplb", onclick: onclick_33}, ico(t.icon), t.name);
     }
-    el.append(h("div", {class: "hero"}, h("h1", {text: greet}), h("p", {class: "muted", text: (((now.toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"}) + " · ") + open.length) + " open tasks")})), h("div", {class: "quickrow"}, quick, h("button", {class: "btn pri", onclick: addTask}, ico("plus"), "Add")), fn_14(), h("div", {class: "cols"}, h("div", {class: "col"}, sec("Today and overdue", todayT, "Nothing due. Enjoy the calm."), sec("This week", weekT, "Nothing coming up this week."), (someday.length ? sec("No date", someday, "") : null)), h("div", {class: "col"}, h("section", {class: "card"}, h("h3", {text: "Recent pages"}), (recent.length ? recent.map((p) => h("a", {class: "rpage", href: ("#/p/" + p.id)}, UI.pageIcon(p), h("span", {text: p.title}), h("small", {text: UI.ago(p.updated)}))) : h("p", {class: "muted sm", text: "No pages yet."}))), h("section", {class: "card"}, h("h3", {text: "Workflows"}), (FB.workflows().length ? FB.workflows().slice(0, 4).map((w) => h("a", {class: "rpage", href: "#/workflows"}, ico("workflow"), h("span", {text: w.name}), h("small", {text: ((w.enabled === false) ? "off" : FB.workflowsApi.triggerText(w.trigger))}))) : h("p", {class: "muted sm", text: "No workflows yet. Ask the AI to build one."}))), h("section", {class: "card tpl"}, h("h3", {text: "Start from a template"}), h("div", {class: "tplgrid"}, FB.TEMPLATES.slice(0, 8).map(map_t_2))))));
+    el.append(h("div", {class: "hero"}, h("h1", {text: greet}), h("p", {class: "muted", text: (((now.toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"}) + " · ") + open.length) + " open tasks")})), h("div", {class: "quickrow"}, quick, h("button", {class: "btn pri", onclick: addTask}, ico("plus"), "Add")), fn_2(), h("div", {class: "cols"}, h("div", {class: "col"}, sec("Today and overdue", todayT, "Nothing due. Enjoy the calm."), sec("This week", weekT, "Nothing coming up this week."), (someday.length ? sec("No date", someday, "") : null)), h("div", {class: "col"}, h("section", {class: "card"}, h("h3", {text: "Recent pages"}), (recent.length ? recent.map(map_p_4) : h("p", {class: "muted sm", text: "No pages yet."}))), h("section", {class: "card"}, h("h3", {text: "Workflows"}), (FB.workflows().length ? FB.workflows().slice(0, 4).map(map_w) : h("p", {class: "muted sm", text: "No workflows yet. Ask the AI to build one."}))), h("section", {class: "card tpl"}, h("h3", {text: "Start from a template"}), h("div", {class: "tplgrid"}, FB.TEMPLATES.slice(0, 8).map(map_t_2))))));
     function subscribe_fn_k(k) {
       if (!el.isConnected) {
         off();
@@ -459,7 +605,7 @@ function fn_root_4pbr(root) {
     return out;
   }
   function renderBody(el, p) {
-    let parts, ticks;
+    let parts, seg, ticks, idx;
     el.textContent = "";
     parts = splitBody((p.body || ""));
     if ((!parts.length) || (!((p.body || "")).trim())) {
@@ -471,7 +617,7 @@ function fn_root_4pbr(root) {
         if (!part.t.trim()) {
           continue;
         }
-        const seg = h("div", {class: "kdseg kd-doc"});
+        seg = h("div", {class: "kdseg kd-doc"});
         UI.kd(seg, part.t);
         el.append(seg);
       } else {
@@ -480,7 +626,7 @@ function fn_root_4pbr(root) {
     }
     ticks = [...el.querySelectorAll(".kdseg .kd-tick")];
     if (ticks.length) {
-      const idx = [];
+      idx = [];
       function each_l(l, i) {
         if (/^\s*[-*+]\s+\[[ xX]\]/.test(l)) {
           idx.push(i);
@@ -509,14 +655,17 @@ function fn_root_4pbr(root) {
     }
   }
   function pageView() {
-    let pid, real0, p, el, ro, trail, isEdit, title, iconBtn, bar, off;
+    let pid, real0, p, el, ro, trail, isEdit, title, iconBtn, bar, db, vb, note, body, wrapOl, kids, back, off;
     pid = route.id;
     real0 = FB.get(pid);
-    function fn_t(t, k, v) {
+    function get_2(t, k) {
+      return ((FB.get(pid) || t))[k];
+    }
+    function set_2(t, k, v) {
       ((FB.get(pid) || t))[k] = v;
       return true;
     }
-    p = new Proxy(real0, {get: (t, k) => ((FB.get(pid) || t))[k], set: fn_t});
+    p = new Proxy(real0, {get: get_2, set: set_2});
     el = h("div", {class: ("screen page" + (((p.type === "database") ? " isdb" : "")))});
     ro = FB.cloud.readOnly();
     trail = FB.pathOf(p.id);
@@ -551,12 +700,27 @@ function fn_root_4pbr(root) {
       }
     }
     title.addEventListener("keydown", on_keydown_2);
-    iconBtn = h("button", {class: "bigicon", title: "Change the icon", "aria-label": "Change the icon", onclick: (e) => UI.menu(e.currentTarget, [{label: "Remove icon", icon: "x", onclick: () => FB.updatePage(p.id, {icon: ""})}].concat(UI.PAGE_ICONS.map((n) => ({label: n, icon: n, onclick: () => FB.updatePage(p.id, {icon: n})}))))}, UI.pageIcon(p, "big"));
-    function fn_17() {
+    function onclick_34(e) {
+      function onclick_35() {
+        return FB.updatePage(p.id, {icon: ""});
+      }
+      function map_n(n) {
+        function onclick_36() {
+          return FB.updatePage(p.id, {icon: n});
+        }
+        return {label: n, icon: n, onclick: onclick_36};
+      }
+      return UI.menu(e.currentTarget, [{label: "Remove icon", icon: "x", onclick: onclick_35}].concat(UI.PAGE_ICONS.map(map_n)));
+    }
+    iconBtn = h("button", {class: "bigicon", title: "Change the icon", "aria-label": "Change the icon", onclick: onclick_34}, UI.pageIcon(p, "big"));
+    function map_t_3(t, i) {
+      return [(i ? h("span", {class: "cs", text: "/"}) : null), h("a", {href: ("#/p/" + t.id), text: t.title})];
+    }
+    function onclick_37() {
       FB.restorePage(p.id);
       show();
     }
-    function fn_18() {
+    function onclick_38() {
       if (isEdit) {
         delete editing[p.id];
       } else {
@@ -564,11 +728,17 @@ function fn_root_4pbr(root) {
       }
       show();
     }
-    function fn_19() {
+    function review_button_fn() {
+      return show();
+    }
+    function onclick_39() {
       FB.updatePage(p.id, {favorite: (!p.favorite)});
       show();
     }
-    bar = h("div", {class: "pbar"}, h("nav", {class: "crumbs", "aria-label": "Breadcrumb"}, trail.map((t, i) => [(i ? h("span", {class: "cs", text: "/"}) : null), h("a", {href: ("#/p/" + t.id), text: t.title})])), h("span", {class: "grow"}), UI.faces(p.id), (ro ? h("span", {class: "tagc c-gray", text: "View only"}) : null), (p.trashed ? h("button", {class: "btn sm pri", onclick: fn_17}, "Restore") : [((((p.type === "page") && (!ro)) && (!p.locked)) ? h("button", {class: ("btn sm" + ((isEdit ? " pri" : ""))), onclick: fn_18}, ico((isEdit ? "check" : "pencil")), (isEdit ? "Done" : "Edit")) : null), (UI.reviewButton ? UI.reviewButton(p, () => show()) : null), h("button", {class: "ibtn", title: (p.favorite ? "Remove from favorites" : "Add to favorites"), "aria-label": "Favorite", onclick: fn_19}, ico("star", (p.favorite ? "filled" : ""))), h("button", {class: "ibtn", title: "More", "aria-label": "More", onclick: (e) => pageMenu(e.currentTarget, p)}, ico("ellipsis"))]));
+    function onclick_40(e) {
+      return pageMenu(e.currentTarget, p);
+    }
+    bar = h("div", {class: "pbar"}, h("nav", {class: "crumbs", "aria-label": "Breadcrumb"}, trail.map(map_t_3)), h("span", {class: "grow"}), UI.faces(p.id), (ro ? h("span", {class: "tagc c-gray", text: "View only"}) : null), (p.trashed ? h("button", {class: "btn sm pri", onclick: onclick_37}, "Restore") : [((((p.type === "page") && (!ro)) && (!p.locked)) ? h("button", {class: ("btn sm" + ((isEdit ? " pri" : ""))), onclick: onclick_38}, ico((isEdit ? "check" : "pencil")), (isEdit ? "Done" : "Edit")) : null), (UI.reviewButton ? UI.reviewButton(p, review_button_fn) : null), h("button", {class: "ibtn", title: (p.favorite ? "Remove from favorites" : "Add to favorites"), "aria-label": "Favorite", onclick: onclick_39}, ico("star", (p.favorite ? "filled" : ""))), h("button", {class: "ibtn", title: "More", "aria-label": "More", onclick: onclick_40}, ico("ellipsis"))]));
     el.append(bar);
     if (p.cover) {
       el.append(h("div", {class: "pcover", style: FB.coverStyle(p.cover)}));
@@ -578,16 +748,22 @@ function fn_root_4pbr(root) {
       el.append(UI.tagBar(p));
     }
     if (UI.reviewBar && p.review) {
-      el.append(UI.reviewBar(p, () => show()));
+      function review_bar_fn() {
+        return show();
+      }
+      el.append(UI.reviewBar(p, review_bar_fn));
     }
     if (UI.dailyBar && (p.type === "page")) {
-      const db = UI.dailyBar(p);
+      db = UI.dailyBar(p);
       if (db) {
         el.append(db);
       }
     }
     if (UI.verifyBar) {
-      const vb = UI.verifyBar(p, () => show());
+      function verify_bar_fn() {
+        return show();
+      }
+      vb = UI.verifyBar(p, verify_bar_fn);
       if (vb) {
         el.append(vb);
       }
@@ -603,7 +779,7 @@ function fn_root_4pbr(root) {
     }
     if (p.type === "database") {
       el.append(UI.dbView(p.id, {}));
-      const note = h("textarea", {class: "dbnote", rows: 2, placeholder: "Add a description (Keydown works)...", "aria-label": "Description"});
+      note = h("textarea", {class: "dbnote", rows: 2, placeholder: "Add a description (Keydown works)...", "aria-label": "Description"});
       note.value = p.body || "";
       function on_input_2() {
         p.body = note.value;
@@ -615,7 +791,7 @@ function fn_root_4pbr(root) {
     } else if (p.type === "design") {
       el.append(UI.designPage(p));
     } else {
-      const body = h("div", {class: "pbody"});
+      body = h("div", {class: "pbody"});
       if (isEdit) {
         body.append(editor(p));
       } else {
@@ -640,18 +816,24 @@ function fn_root_4pbr(root) {
         body.addEventListener("click", on_click_2);
       }
       if (p.view && p.view.outline) {
-        const wrapOl = h("div", {class: "withol"}, body, UI.outline(p, body));
+        wrapOl = h("div", {class: "withol"}, body, UI.outline(p, body));
         el.append(wrapOl);
       } else {
         el.append(body);
       }
-      const kids = FB.children(p.id);
-      const back = FB.backlinks(p.id);
+      kids = FB.children(p.id);
+      back = FB.backlinks(p.id);
       if (kids.length) {
-        el.append(h("section", {class: "extra"}, h("h4", {text: "Pages inside"}), h("div", {class: "chips"}, kids.map((k) => h("a", {class: "pchip", href: ("#/p/" + k.id)}, UI.pageIcon(k), k.title)))));
+        function map_k_2(k) {
+          return h("a", {class: "pchip", href: ("#/p/" + k.id)}, UI.pageIcon(k), k.title);
+        }
+        el.append(h("section", {class: "extra"}, h("h4", {text: "Pages inside"}), h("div", {class: "chips"}, kids.map(map_k_2))));
       }
       if (back.length) {
-        el.append(h("section", {class: "extra"}, h("h4", {text: "Linked from"}), h("div", {class: "chips"}, back.map((k) => h("a", {class: "pchip", href: ("#/p/" + k.id)}, UI.pageIcon(k), k.title)))));
+        function map_k_3(k) {
+          return h("a", {class: "pchip", href: ("#/p/" + k.id)}, UI.pageIcon(k), k.title);
+        }
+        el.append(h("section", {class: "extra"}, h("h4", {text: "Linked from"}), h("div", {class: "chips"}, back.map(map_k_3))));
       }
     }
     if ((((p.type === "page") || (p.type === "design"))) && (((FB.cloud.mode === "cloud") || FB.commentsOf(p.id).length))) {
@@ -681,19 +863,22 @@ function fn_root_4pbr(root) {
     return el;
   }
   function pageMenu(anchor, p) {
-    function fn_20() {
+    function onclick_41() {
+      return UI.saveToDisk((p.title.replace(/[^\w .-]+/g, "") + (((p.type === "database") ? ".csv" : ".kd"))), ((p.type === "database") ? FB.toCSV(p) : ((("# " + p.title) + "\n\n") + p.body)), ((p.type === "database") ? "text/csv" : "text/plain"));
+    }
+    function onclick_42() {
       let r;
       r = FB.writeFile((p.title.replace(/[^\w .-]+/g, "") + (((p.type === "database") ? ".csv" : ".kd"))), ((p.type === "database") ? FB.toCSV(p) : ((("# " + p.title) + "\n\n") + p.body)));
       UI.toast((("Saved " + r.file.name) + " in Files."));
     }
-    function fn_21() {
+    function onclick_43() {
       let n;
       n = FB.duplicate(p.id);
       if (n) {
         go(("#/p/" + n.id));
       }
     }
-    function fn_22() {
+    function onclick_44() {
       try {
         navigator.clipboard.writeText((((location.origin + location.pathname) + "#/p/") + p.id));
         UI.toast("Link copied.");
@@ -704,19 +889,55 @@ function fn_root_4pbr(root) {
         }
       }
     }
-    function fn_23() {
+    function onclick_45() {
       FB.trashPage(p.id);
-      UI.toast("Moved to the Trash.", {action: ["Undo", () => FB.restorePage(p.id)]});
+      function fn_3() {
+        return FB.restorePage(p.id);
+      }
+      UI.toast("Moved to the Trash.", {action: ["Undo", fn_3]});
       go("#/");
     }
-    UI.menu(anchor, [{label: "Export as .kd", icon: "download", onclick: () => UI.saveToDisk((p.title.replace(/[^\w .-]+/g, "") + (((p.type === "database") ? ".csv" : ".kd"))), ((p.type === "database") ? FB.toCSV(p) : ((("# " + p.title) + "\n\n") + p.body)), ((p.type === "database") ? "text/csv" : "text/plain"))}, {label: "Save a copy in Files", icon: "file", onclick: fn_20}, {label: "Duplicate", icon: "copy", onclick: fn_21}, {label: "Copy link", icon: "link", onclick: fn_22}].concat(UI.extraPageMenu(p, show)).concat([{sep: true}, {label: "Move to Trash", icon: "trash", danger: true, onclick: fn_23}]), {right: true});
+    UI.menu(anchor, [{label: "Export as .kd", icon: "download", onclick: onclick_41}, {label: "Save a copy in Files", icon: "file", onclick: onclick_42}, {label: "Duplicate", icon: "copy", onclick: onclick_43}, {label: "Copy link", icon: "link", onclick: onclick_44}].concat(UI.extraPageMenu(p, show)).concat([{sep: true}, {label: "Move to Trash", icon: "trash", danger: true, onclick: onclick_45}]), {right: true});
   }
   function editor(p) {
     let ta, hlw, kt, tools, wrap, insert, linePrefix, slash, offRemote;
     ta = h("textarea", {class: "editor", "aria-label": "Page text (Keydown)", spellcheck: "true", placeholder: "Start writing... type / for blocks, [[ to link a page."});
     hlw = FB.kdUI.highlight(ta);
     ta.value = p.body || "";
-    kt = FB.kdUI.toolbar(ta, {blockItems: () => SNIPS.filter((s) => (!/^(Heading|Bullet|Numbered|Quote|Checklist)/.test(s[0]))).map((s) => ({label: s[0], icon: s[1], sub: s[3], onclick: () => applySnip(s)})), extra: (ins) => [h("i", {class: "vsep"}), h("button", {class: "btn sm", title: "Link to a page  [[Page]]", onmousedown: (e) => e.preventDefault(), onclick: () => applySnip(SNIPS.find((s) => (s[2] === "@@page")))}, ico("link"), "Page"), h("button", {class: "btn sm", title: "Embed a database view", onmousedown: (e) => e.preventDefault(), onclick: () => applySnip(SNIPS.find((s) => (s[2] === "@@db")))}, ico("table"), "Database")]});
+    function block_items() {
+      function keep_s(s) {
+        return !/^(Heading|Bullet|Numbered|Quote|Checklist)/.test(s[0]);
+      }
+      function map_s(s) {
+        function onclick_46() {
+          return applySnip(s);
+        }
+        return {label: s[0], icon: s[1], sub: s[3], onclick: onclick_46};
+      }
+      return SNIPS.filter(keep_s).map(map_s);
+    }
+    function extra_2(ins) {
+      function onmousedown_2(e) {
+        return e.preventDefault();
+      }
+      function onclick_47() {
+        function find_s(s) {
+          return s[2] === "@@page";
+        }
+        return applySnip(SNIPS.find(find_s));
+      }
+      function onmousedown_3(e) {
+        return e.preventDefault();
+      }
+      function onclick_48() {
+        function find_s_2(s) {
+          return s[2] === "@@db";
+        }
+        return applySnip(SNIPS.find(find_s_2));
+      }
+      return [h("i", {class: "vsep"}), h("button", {class: "btn sm", title: "Link to a page  [[Page]]", onmousedown: onmousedown_2, onclick: onclick_47}, ico("link"), "Page"), h("button", {class: "btn sm", title: "Embed a database view", onmousedown: onmousedown_3, onclick: onclick_48}, ico("table"), "Database")];
+    }
+    kt = FB.kdUI.toolbar(ta, {blockItems: block_items, extra: extra_2});
     tools = kt.tools;
     wrap = kt.wrap;
     insert = kt.insert;
@@ -729,15 +950,28 @@ function fn_root_4pbr(root) {
       }
     }
     function applySnip(s, fromSlash) {
+      let pages;
       if (fromSlash) {
         const e = ta.selectionStart;
         ta.setRangeText("", fromSlash, e, "end");
       }
       if (s[2] === "@@page") {
-        const pages = Object.values(FB.pages()).filter((x) => ((!x.trashed) && (x.id !== p.id)));
-        UI.menu(tools, pages.slice(0, 40).map((x) => ({label: x.title, icon: ((x.type === "database") ? "table" : "file"), onclick: () => insert((("[[" + x.title) + "]]"))})));
+        function keep_x_2(x) {
+          return (!x.trashed) && (x.id !== p.id);
+        }
+        pages = Object.values(FB.pages()).filter(keep_x_2);
+        function map_x(x) {
+          function onclick_49() {
+            return insert((("[[" + x.title) + "]]"));
+          }
+          return {label: x.title, icon: ((x.type === "database") ? "table" : "file"), onclick: onclick_49};
+        }
+        UI.menu(tools, pages.slice(0, 40).map(map_x));
       } else if (s[2] === "@@db") {
-        UI.embedDialog((txt) => insert(txt));
+        function embed_dialog_fn_txt(txt) {
+          return insert(txt);
+        }
+        UI.embedDialog(embed_dialog_fn_txt);
       } else {
         insert(s[2]);
       }
@@ -754,7 +988,10 @@ function fn_root_4pbr(root) {
       }
       q = m[2].toLowerCase();
       start = (pos - m[2].length) - 1;
-      items = SNIPS.filter((s) => s[0].toLowerCase().includes(q)).slice(0, 8);
+      function keep_s_2(s) {
+        return s[0].toLowerCase().includes(q);
+      }
+      items = SNIPS.filter(keep_s_2).slice(0, 8);
       if (!items.length) {
         closeSlash();
         return;
@@ -768,11 +1005,11 @@ function fn_root_4pbr(root) {
       slash.i = Math.min(slash.i, (items.length - 1));
       slash.el.textContent = "";
       function each_s(s, i) {
-        function fn_e_6(e) {
+        function onmousedown_4(e) {
           e.preventDefault();
           closeSlashApply(i);
         }
-        return slash.el.append(h("button", {class: ("mitem" + (((i === slash.i) ? " on" : ""))), role: "option", onmousedown: fn_e_6}, ico(s[1]), h("span", {text: s[0]}), h("small", {text: s[3]})));
+        return slash.el.append(h("button", {class: ("mitem" + (((i === slash.i) ? " on" : ""))), role: "option", onmousedown: onmousedown_4}, ico(s[1]), h("span", {text: s[0]}), h("small", {text: s[3]})));
       }
       items.forEach(each_s);
       rect = caretRect(ta);
@@ -793,6 +1030,7 @@ function fn_root_4pbr(root) {
     }
     ta.addEventListener("input", on_input_3);
     function on_keydown_3(e) {
+      let pos, ls, line, m, mark, n;
       if (slash) {
         if (e.key === "ArrowDown") {
           e.preventDefault();
@@ -826,17 +1064,17 @@ function fn_root_4pbr(root) {
         wrap("*", "*");
       }
       if ((e.key === "Enter") && (!e.shiftKey)) {
-        const pos = ta.selectionStart;
-        const ls = ta.value.lastIndexOf("\n", (pos - 1)) + 1;
-        const line = ta.value.slice(ls, pos);
-        const m = /^(\s*)([-*]\s\[[ x]\]\s|[-*]\s|\d+\.\s)(.*)$/.exec(line);
+        pos = ta.selectionStart;
+        ls = ta.value.lastIndexOf("\n", (pos - 1)) + 1;
+        line = ta.value.slice(ls, pos);
+        m = /^(\s*)([-*]\s\[[ x]\]\s|[-*]\s|\d+\.\s)(.*)$/.exec(line);
         if (m) {
           e.preventDefault();
           if (!m[3].trim()) {
             ta.setRangeText("", ls, pos, "end");
           } else {
-            let mark = m[2];
-            const n = /^(\d+)\./.exec(mark);
+            mark = m[2];
+            n = /^(\d+)\./.exec(mark);
             if (n) {
               mark = (parseInt(n[1], 10) + 1) + ". ";
             }
@@ -857,9 +1095,12 @@ function fn_root_4pbr(root) {
       FB.cloud.setEditing(false);
     }
     ta.addEventListener("blur", on_blur);
-    ta.addEventListener("focus", () => FB.cloud.setEditing(true));
+    function on_focus() {
+      return FB.cloud.setEditing(true);
+    }
+    ta.addEventListener("focus", on_focus);
     function subscribe_fn_k_3(k, info) {
-      let nv, s0, e0, old, pre, suf, shift;
+      let nv, s0, e0, old, pre, suf;
       if (!ta.isConnected) {
         offRemote();
         return;
@@ -882,7 +1123,9 @@ function fn_root_4pbr(root) {
       while (((suf < (old.length - pre)) && (suf < (nv.length - pre))) && (old[((old.length - 1) - suf)] === nv[((nv.length - 1) - suf)])) {
         suf += 1;
       }
-      shift = (pos) => ((pos <= pre) ? pos : (((pos >= (old.length - suf)) ? (pos + ((nv.length - old.length))) : pre)));
+      function shift(pos) {
+        return (pos <= pre) ? pos : (((pos >= (old.length - suf)) ? (pos + ((nv.length - old.length))) : pre));
+      }
       ta.value = nv;
       ta.setSelectionRange(shift(s0), shift(e0));
       ta.style.height = "auto";
@@ -930,29 +1173,32 @@ function fn_root_4pbr(root) {
     isKd = ["kd", "kn"].includes(FB.extOf(f.name));
     hlw = isKd ? FB.kdUI.highlight(ta, "kdfile") : null;
     ta.value = f.content;
-    function fn_25() {
+    function block_items_2() {
+      function keep_s_3(s) {
+        return (!/^(Heading|Bullet|Numbered|Quote|Checklist)/.test(s[0])) && (!s[2].startsWith("@@"));
+      }
       function map_s_2(s) {
-        function fn_26() {
+        function onclick_50() {
           ta.focus();
           ta.setRangeText(s[2], ta.selectionStart, ta.selectionEnd, "end");
           ta.dispatchEvent(new Event("input"));
         }
-        return {label: s[0], icon: s[1], sub: s[3], onclick: fn_26};
+        return {label: s[0], icon: s[1], sub: s[3], onclick: onclick_50};
       }
-      return SNIPS.filter((s) => ((!/^(Heading|Bullet|Numbered|Quote|Checklist)/.test(s[0])) && (!s[2].startsWith("@@")))).map(map_s_2);
+      return SNIPS.filter(keep_s_3).map(map_s_2);
     }
-    kt = isKd ? FB.kdUI.toolbar(ta, {blockItems: fn_25}) : null;
+    kt = isKd ? FB.kdUI.toolbar(ta, {blockItems: block_items_2}) : null;
     prev = h("div", {class: "kdseg kd-doc fileprev", style: "display:none"});
     showP = false;
     isDoc = ["kd", "md", "txt"].includes(FB.extOf(f.name));
-    function fn_close_3(close) {
-      async function fn_30() {
+    function footer_4(close) {
+      async function onclick_51() {
         if (await UI.confirm((("Delete " + f.name) + "?"), "This file will be removed from Files.", "Delete", true)) {
           FB.deleteFile(f.id);
           close();
         }
       }
-      function fn_e_8(e) {
+      function onclick_52(e) {
         showP = !showP;
         ((hlw || ta)).style.display = showP ? "none" : "";
         if (kt) {
@@ -964,20 +1210,23 @@ function fn_root_4pbr(root) {
         }
         e.currentTarget.lastChild.textContent = showP ? "Edit" : "Preview";
       }
-      function fn_31() {
+      function onclick_53() {
         let p;
         p = (FB.extOf(f.name) === "csv") ? FB.fromCSV(f.name.replace(/\.[^.]+$/, ""), ta.value, null) : FB.createPage({title: f.name.replace(/^.*\//, "").replace(/\.[^.]+$/, ""), body: ta.value});
         close();
         go(("#/p/" + p.id));
       }
-      function fn_32() {
+      function onclick_54() {
+        return UI.saveToDisk(f.name, ta.value, f.mime);
+      }
+      function onclick_55() {
         FB.writeFile(f.name, ta.value);
         UI.toast("Saved.");
         close();
       }
-      return [h("button", {class: "btn danger", onclick: fn_30}, ico("trash")), h("span", {class: "grow"}), (isDoc ? h("button", {class: "btn", onclick: fn_e_8}, ico("eye"), h("span", {text: "Preview"})) : null), h("button", {class: "btn", onclick: fn_31}, ico("file-plus"), "Open as page"), h("button", {class: "btn", onclick: () => UI.saveToDisk(f.name, ta.value, f.mime)}, ico("download"), "Save to computer"), h("button", {class: "btn pri", onclick: fn_32}, "Save")];
+      return [h("button", {class: "btn danger", onclick: onclick_51}, ico("trash")), h("span", {class: "grow"}), (isDoc ? h("button", {class: "btn", onclick: onclick_52}, ico("eye"), h("span", {text: "Preview"})) : null), h("button", {class: "btn", onclick: onclick_53}, ico("file-plus"), "Open as page"), h("button", {class: "btn", onclick: onclick_54}, ico("download"), "Save to computer"), h("button", {class: "btn pri", onclick: onclick_55}, "Save")];
     }
-    UI.modal(f.name, h("div", {class: "fileed"}, (kt ? kt.tools : null), (hlw || ta), prev), {wide: true, footer: fn_close_3});
+    UI.modal(f.name, h("div", {class: "fileed"}, (kt ? kt.tools : null), (hlw || ta), prev), {wide: true, footer: footer_4});
   }
   function filesView() {
     let el, off;
@@ -986,10 +1235,11 @@ function fn_root_4pbr(root) {
       let files, up;
       el.textContent = "";
       files = FB.listFiles();
-      async function fn_e_9(e) {
+      async function onchange_3(e) {
+        let t;
         for (let f of e.target.files) {
           try {
-            const t = await f.text();
+            t = await f.text();
             if (/\.flowbin$/i.test(f.name)) {
               FB.importWorkspace(t, true);
               UI.toast("Imported the workspace.");
@@ -1004,26 +1254,35 @@ function fn_root_4pbr(root) {
           }
         }
       }
-      up = h("input", {type: "file", multiple: true, style: "display:none", onchange: fn_e_9});
-      async function fn_33() {
-        let n;
+      up = h("input", {type: "file", multiple: true, style: "display:none", onchange: onchange_3});
+      function onclick_56() {
+        return up.click();
+      }
+      async function onclick_57() {
+        let n, r;
         n = await UI.ask("New file", "File name, like notes.kd", "untitled.kd", "Create");
         if (n && n.trim()) {
-          const r = FB.writeFile(n.trim(), "");
+          r = FB.writeFile(n.trim(), "");
           fileEditor(r.file);
         }
       }
-      el.append(h("div", {class: "scrhead"}, h("div", {}, h("h1", {text: "Files"}), h("p", {class: "muted", text: "Everything you or the AI write to a file lives here: .kd, .md, .csv, .json, .html and more. Download anything to your computer."})), h("div", {class: "row gap"}, up, h("button", {class: "btn", onclick: () => up.click()}, ico("upload"), "Upload"), h("button", {class: "btn pri", onclick: fn_33}, ico("plus"), "New file"))));
+      el.append(h("div", {class: "scrhead"}, h("div", {}, h("h1", {text: "Files"}), h("p", {class: "muted", text: "Everything you or the AI write to a file lives here: .kd, .md, .csv, .json, .html and more. Download anything to your computer."})), h("div", {class: "row gap"}, up, h("button", {class: "btn", onclick: onclick_56}, ico("upload"), "Upload"), h("button", {class: "btn pri", onclick: onclick_57}, ico("plus"), "New file"))));
       if (!files.length) {
         el.append(h("div", {class: "empty"}, h("img", {class: "bunmark", src: "brand/assets/bun-orange.svg", width: 84, height: 69, alt: "Bun"}), h("p", {text: "No files yet."}), h("p", {class: "muted", text: "Ask the AI: \"Write a project brief as a .kd file\"."})));
       } else {
         function map_f(f) {
-          async function fn_35() {
+          function onclick_58() {
+            return fileEditor(f);
+          }
+          function onclick_59() {
+            return UI.saveToDisk(f.name, f.content, f.mime);
+          }
+          async function onclick_60() {
             if (await UI.confirm((("Delete " + f.name) + "?"), "This file will be removed.", "Delete", true)) {
               FB.deleteFile(f.id);
             }
           }
-          return h("div", {class: "frow"}, h("button", {class: "fname", onclick: () => fileEditor(f)}, ico((f.name.endsWith(".csv") ? "table" : "file")), h("span", {text: f.name})), h("span", {class: "muted sm", text: ((f.by === "ai") ? "by the AI" : "")}), h("span", {class: "muted sm", text: ((f.content.length > 1024) ? (((f.content.length / 1024)).toFixed(1) + " KB") : (f.content.length + " B"))}), h("span", {class: "muted sm", text: UI.ago(f.updated)}), h("button", {class: "ibtn", title: "Save to computer", "aria-label": (("Save " + f.name) + " to computer"), onclick: () => UI.saveToDisk(f.name, f.content, f.mime)}, ico("download")), h("button", {class: "ibtn", title: "Delete", "aria-label": ("Delete " + f.name), onclick: fn_35}, ico("trash")));
+          return h("div", {class: "frow"}, h("button", {class: "fname", onclick: onclick_58}, ico((f.name.endsWith(".csv") ? "table" : "file")), h("span", {text: f.name})), h("span", {class: "muted sm", text: ((f.by === "ai") ? "by the AI" : "")}), h("span", {class: "muted sm", text: ((f.content.length > 1024) ? (((f.content.length / 1024)).toFixed(1) + " KB") : (f.content.length + " B"))}), h("span", {class: "muted sm", text: UI.ago(f.updated)}), h("button", {class: "ibtn", title: "Save to computer", "aria-label": (("Save " + f.name) + " to computer"), onclick: onclick_59}, ico("download")), h("button", {class: "ibtn", title: "Delete", "aria-label": ("Delete " + f.name), onclick: onclick_60}, ico("trash")));
         }
         el.append(h("div", {class: "ftable"}, files.map(map_f)));
       }
@@ -1047,31 +1306,34 @@ function fn_root_4pbr(root) {
   function trashView() {
     let el, t;
     el = h("div", {class: "screen"});
-    t = Object.values(FB.pages()).filter((p) => (p.trashed && (!(((p.parent && FB.get(p.parent)) && FB.get(p.parent).trashed)))));
-    async function fn_36() {
+    function keep_p_5(p) {
+      return p.trashed && (!(((p.parent && FB.get(p.parent)) && FB.get(p.parent).trashed)));
+    }
+    t = Object.values(FB.pages()).filter(keep_p_5);
+    async function onclick_61() {
       if (await UI.confirm("Empty the Trash?", "These pages will be gone for good.", "Empty Trash", true)) {
         FB.emptyTrash();
         show();
       }
     }
-    el.append(h("div", {class: "scrhead"}, h("div", {}, h("h1", {text: "Trash"}), h("p", {class: "muted", text: "Deleted pages wait here until you empty the Trash."})), (t.length ? h("button", {class: "btn danger", onclick: fn_36}, ico("trash"), "Empty Trash") : null)));
+    el.append(h("div", {class: "scrhead"}, h("div", {}, h("h1", {text: "Trash"}), h("p", {class: "muted", text: "Deleted pages wait here until you empty the Trash."})), (t.length ? h("button", {class: "btn danger", onclick: onclick_61}, ico("trash"), "Empty Trash") : null)));
     if (!t.length) {
       el.append(h("div", {class: "empty"}, h("img", {class: "bunmark", src: "brand/assets/bun-orange.svg", width: 84, height: 69, alt: "Bun"}), h("p", {text: "The Trash is empty."})));
     } else {
-      function map_p(p) {
-        function fn_39() {
+      function map_p_5(p) {
+        function onclick_62() {
           FB.restorePage(p.id);
           show();
         }
-        async function fn_40() {
+        async function onclick_63() {
           if (await UI.confirm((("Delete \"" + p.title) + "\" forever?"), "This cannot be undone.", "Delete", true)) {
             FB.deleteForever(p.id);
             show();
           }
         }
-        return h("div", {class: "frow"}, h("a", {class: "fname", href: ("#/p/" + p.id)}, UI.pageIcon(p), h("span", {text: p.title})), h("span", {class: "muted sm", text: UI.ago((p.trashedAt || p.updated))}), h("button", {class: "btn sm", onclick: fn_39}, "Restore"), h("button", {class: "btn sm danger", onclick: fn_40}, ico("trash")));
+        return h("div", {class: "frow"}, h("a", {class: "fname", href: ("#/p/" + p.id)}, UI.pageIcon(p), h("span", {text: p.title})), h("span", {class: "muted sm", text: UI.ago((p.trashedAt || p.updated))}), h("button", {class: "btn sm", onclick: onclick_62}, "Restore"), h("button", {class: "btn sm danger", onclick: onclick_63}, ico("trash")));
       }
-      el.append(h("div", {class: "ftable"}, t.map(map_p)));
+      el.append(h("div", {class: "ftable"}, t.map(map_p_5)));
     }
     return el;
   }
@@ -1098,12 +1360,16 @@ function fn_root_4pbr(root) {
     mq.addEventListener("change", on_change_2);
   }
   function settingsView() {
-    let el, sec, row, theme, usage;
+    let el, theme, usage;
     el = h("div", {class: "screen settings"});
-    sec = (title, desc, ...kids) => h("section", {class: "card setc"}, h("h3", {text: title}), (desc ? h("p", {class: "muted sm", text: desc}) : null), ...kids);
-    row = (label, ctl, note) => h("label", {class: "srow"}, h("span", {}, h("b", {text: label}), (note ? h("small", {class: "muted", text: note}) : null)), ctl);
+    function sec(title, desc, ...kids) {
+      return h("section", {class: "card setc"}, h("h3", {text: title}), (desc ? h("p", {class: "muted sm", text: desc}) : null), ...kids);
+    }
+    function row(label, ctl, note) {
+      return h("label", {class: "srow"}, h("span", {}, h("b", {text: label}), (note ? h("small", {class: "muted", text: note}) : null)), ctl);
+    }
     theme = localStorage.getItem("flowbin_theme") || "dark";
-    function fn_41() {
+    function fn_4() {
       try {
         return ((localStorage.getItem("flowbin_workspace_v1") || "")).length;
       } catch (__e11) {
@@ -1113,17 +1379,36 @@ function fn_root_4pbr(root) {
         }
       }
     }
-    usage = fn_41();
-    function fn_e_10(e) {
+    usage = fn_4();
+    function onclick_64() {
+      return FB.reminders.ask();
+    }
+    function onchange_4(e) {
       localStorage.setItem("flowbin_theme", e.target.value);
       applyTheme();
     }
-    function fn_42() {
+    function map_3([k, n]) {
+      return h("option", {value: k, selected: (theme === k), text: n});
+    }
+    function onclick_65() {
+      return root.RadiiPlugins && RadiiPlugins.openManager("flowbin");
+    }
+    function onclick_66() {
+      return UI.saveToDisk((("workspace-" + FB.today()) + ".flowbin"), FB.exportWorkspace(), "application/json");
+    }
+    function onclick_67() {
+      return UI.exportZip();
+    }
+    function onclick_68() {
+      return UI.importDialog(null);
+    }
+    function onclick_69() {
       let i;
-      async function fn_e_11(e) {
+      async function onchange_5(e) {
+        let t, merge;
         try {
-          const t = await e.target.files[0].text();
-          const merge = await UI.confirm("Import workspace", "Add it to what you have (OK), or cancel to keep things as they are.", "Add to my workspace");
+          t = await e.target.files[0].text();
+          merge = await UI.confirm("Import workspace", "Add it to what you have (OK), or cancel to keep things as they are.", "Add to my workspace");
           if (merge) {
             FB.importWorkspace(t, true);
             UI.toast("Imported.");
@@ -1136,36 +1421,75 @@ function fn_root_4pbr(root) {
           }
         }
       }
-      i = h("input", {type: "file", accept: ".flowbin,.json", onchange: fn_e_11});
+      i = h("input", {type: "file", accept: ".flowbin,.json", onchange: onchange_5});
       i.click();
     }
-    async function fn_43() {
+    async function onclick_70() {
       if (await UI.confirm("Erase everything?", "All pages, databases, files, workflows and chats in this browser will be deleted. Export a backup first.", "Erase everything", true)) {
         FB.reset();
         go("#/");
       }
     }
-    el.append(h("div", {class: "scrhead"}, h("div", {}, h("h1", {text: "Settings"}))), accountSection(sec, row), sec("Reminders", "Flowbin reminds you about tasks that are due while it is open (after 9:00 each day).", row("Desktop notifications", h("button", {class: "btn sm", onclick: () => FB.reminders.ask()}, "Turn on notifications"), (root.Notification ? ("Currently: " + Notification.permission) : "Not supported here"))), sec("Appearance", "", row("Theme", h("select", {class: "sel", onchange: fn_e_10}, [["dark", "Dark"], ["light", "Light"], ["system", "Match my device"]].map(([k, n]) => h("option", {value: k, selected: (theme === k), text: n}))))), sec("Plugins", "Plugins add commands and features to Flowbin. They are code that runs in this page, so only install ones you trust.", h("div", {class: "row gap wrap"}, h("button", {class: "btn", onclick: () => (root.RadiiPlugins && RadiiPlugins.openManager("flowbin"))}, ico("settings"), "Manage plugins"))), sec("Your data", (("Everything is saved in this browser (" + ((usage / 1024)).toFixed(0)) + " KB used). Export a backup now and then."), h("div", {class: "row gap wrap"}, h("button", {class: "btn", onclick: () => UI.saveToDisk((("workspace-" + FB.today()) + ".flowbin"), FB.exportWorkspace(), "application/json")}, ico("download"), "Export workspace (.flowbin)"), h("button", {class: "btn", onclick: () => UI.exportZip()}, ico("download"), "Export as ZIP (pages, CSV, files)"), h("button", {class: "btn", onclick: () => UI.importDialog(null)}, ico("upload"), "Import files"), h("button", {class: "btn", onclick: fn_42}, ico("upload"), "Import"), h("button", {class: "btn danger", onclick: fn_43}, ico("trash"), "Erase everything"))), sec("Keyboard", "", h("dl", {class: "keys"}, [["Ctrl K", "Search and commands"], ["Ctrl J", "Open or close the AI"], ["Ctrl E", "Edit or finish editing a page"], ["Ctrl Alt N", "New page"], ["Ctrl Shift T", "Quick add a task"], ["/", "Block menu while writing"]].map(([k, d]) => [h("dt", {}, h("kbd", {text: k})), h("dd", {text: d})]))), sec("About", "", h("p", {class: "muted sm"}, "Flowbin is part of Radii Office and is free software (Unlicense and CC0). Froggy, the Flowbin mascot, is licensed under CC0 (see the brand kit at /flowbin/brand/). Icons are from Vadivam (MIT). Pages are Keydown documents, files are plain text, and databases export as CSV.")));
+    function map_4([k, d]) {
+      return [h("dt", {}, h("kbd", {text: k})), h("dd", {text: d})];
+    }
+    el.append(h("div", {class: "scrhead"}, h("div", {}, h("h1", {text: "Settings"}))), accountSection(sec, row), sec("Reminders", "Flowbin reminds you about tasks that are due while it is open (after 9:00 each day).", row("Desktop notifications", h("button", {class: "btn sm", onclick: onclick_64}, "Turn on notifications"), (root.Notification ? ("Currently: " + Notification.permission) : "Not supported here"))), sec("Appearance", "", row("Theme", h("select", {class: "sel", onchange: onchange_4}, [["dark", "Dark"], ["light", "Light"], ["system", "Match my device"]].map(map_3)))), sec("Plugins", "Plugins add commands and features to Flowbin. They are code that runs in this page, so only install ones you trust.", h("div", {class: "row gap wrap"}, h("button", {class: "btn", onclick: onclick_65}, ico("settings"), "Manage plugins"))), sec("Your data", (("Everything is saved in this browser (" + ((usage / 1024)).toFixed(0)) + " KB used). Export a backup now and then."), h("div", {class: "row gap wrap"}, h("button", {class: "btn", onclick: onclick_66}, ico("download"), "Export workspace (.flowbin)"), h("button", {class: "btn", onclick: onclick_67}, ico("download"), "Export as ZIP (pages, CSV, files)"), h("button", {class: "btn", onclick: onclick_68}, ico("upload"), "Import files"), h("button", {class: "btn", onclick: onclick_69}, ico("upload"), "Import"), h("button", {class: "btn danger", onclick: onclick_70}, ico("trash"), "Erase everything"))), sec("Keyboard", "", h("dl", {class: "keys"}, [["Ctrl K", "Search and commands"], ["Ctrl J", "Open or close the AI"], ["Ctrl E", "Edit or finish editing a page"], ["Ctrl Alt N", "New page"], ["Ctrl Shift T", "Quick add a task"], ["/", "Block menu while writing"]].map(map_4))), sec("About", "", h("p", {class: "muted sm"}, "Flowbin is part of Radii Office and is free software (Unlicense and CC0). Froggy, the Flowbin mascot, is licensed under CC0 (see the brand kit at /flowbin/brand/). Icons are from Vadivam (MIT). Pages are Keydown documents, files are plain text, and databases export as CSV.")));
     return el;
   }
-  function fn_initial(initial) {
+  function palette_2(initial) {
     let inp, res, items, sel, cmds, m;
     inp = h("input", {class: "palin", placeholder: "Search pages, rows and files, or type a command...", "aria-label": "Search", value: (initial || "")});
     res = h("div", {class: "palres", role: "listbox"});
     items = [];
     sel = 0;
-    function fn_44() {
+    function fn_5() {
       let p;
       p = FB.createPage({});
       editing[p.id] = true;
       go(("#/p/" + p.id));
     }
-    function fn_45() {
+    function fn_6() {
       let d;
       d = FB.createDatabase({title: "Untitled database", properties: [{name: "Status", type: "status"}, {name: "Date", type: "date"}]});
       go(("#/p/" + d.id));
     }
-    function fn_46() {
+    function fn_7() {
+      return quickTask();
+    }
+    function fn_8() {
+      return go("#/workflows");
+    }
+    function fn_9() {
+      return go("#/files");
+    }
+    function fn_10() {
+      return go("#/settings");
+    }
+    function fn_11() {
+      return go("#/");
+    }
+    function fn_12() {
+      return go("#/trash");
+    }
+    function fn_13() {
+      return go("#/graph");
+    }
+    function fn_14() {
+      return UI.templateGallery(null);
+    }
+    function fn_15() {
+      return UI.importDialog(null);
+    }
+    function fn_16() {
+      return UI.exportZip();
+    }
+    function fn_17() {
+      return UI.focusTimer();
+    }
+    function fn_18() {
+      return UI.focusMode();
+    }
+    function fn_19() {
       let r;
       r = FB.pageRoute();
       if (r && (FB.get(r).type === "page")) {
@@ -1174,50 +1498,92 @@ function fn_root_4pbr(root) {
         UI.toast("Open a page first.", {bad: true});
       }
     }
-    function fn_47() {
+    function fn_20() {
       localStorage.setItem("flowbin_theme", ((document.documentElement.dataset.theme === "dark") ? "light" : "dark"));
       applyTheme();
     }
-    cmds = [["file-plus", "New page", fn_44], ["table", "New database", fn_45], ["list-checks", "Quick add a task", () => quickTask()], ["workflow", "Workflows", () => go("#/workflows")], ["folder", "Files", () => go("#/files")], ["settings", "Settings", () => go("#/settings")], ["home", "Overview", () => go("#/")], ["trash", "Trash", () => go("#/trash")], ["git-branch", "Graph of pages", () => go("#/graph")], ["layout-grid", "Browse templates", () => UI.templateGallery(null)], ["upload", "Import files", () => UI.importDialog(null)], ["download", "Export everything as ZIP", () => UI.exportZip()], ["clock", "Focus timer", () => UI.focusTimer()], ["expand", "Focus mode (just the page)", () => UI.focusMode()], ["play", "Present this page as slides", fn_46], ["sun", "Switch theme (dark and light)", fn_47], ["info", "Keyboard shortcuts", () => UI.shortcuts()]];
+    function fn_21() {
+      return UI.shortcuts();
+    }
+    cmds = [["file-plus", "New page", fn_5], ["table", "New database", fn_6], ["list-checks", "Quick add a task", fn_7], ["workflow", "Workflows", fn_8], ["folder", "Files", fn_9], ["settings", "Settings", fn_10], ["home", "Overview", fn_11], ["trash", "Trash", fn_12], ["git-branch", "Graph of pages", fn_13], ["layout-grid", "Browse templates", fn_14], ["upload", "Import files", fn_15], ["download", "Export everything as ZIP", fn_16], ["clock", "Focus timer", fn_17], ["expand", "Focus mode (just the page)", fn_18], ["play", "Present this page as slides", fn_19], ["sun", "Switch theme (dark and light)", fn_20], ["info", "Keyboard shortcuts", fn_21]];
     if (root.RadiiPlugins) {
-      RadiiPlugins.commands("flowbin").forEach((c) => cmds.push(["settings", c.label, () => RadiiPlugins.runCommand("flowbin", c.id)]));
+      function each_c(c) {
+        function fn_22() {
+          return RadiiPlugins.runCommand("flowbin", c.id);
+        }
+        return cmds.push(["settings", c.label, fn_22]);
+      }
+      RadiiPlugins.commands("flowbin").forEach(each_c);
     }
     m = UI.modal("Search", h("div", {}, inp, res), {nofocus: false});
     m.box.classList.add("palette");
     function draw() {
-      let q;
+      let q, tg, qq, only, tm;
       q = inp.value.trim();
       items = [];
       if (q && /^#\S+$/.test(q)) {
-        const tg = q.slice(1).toLowerCase();
-        Object.values(FB.pages()).filter((x) => ((!x.trashed) && ((x.tags || [])).some((t2) => t2.startsWith(tg)))).slice(0, 12).forEach((x) => items.push({icon: ((x.type === "database") ? "table" : "file"), text: x.title, sub: ("#" + ((x.tags || [])).join(" #")), run: () => go(("#/p/" + x.id))}));
+        tg = q.slice(1).toLowerCase();
+        function keep_x_3(x) {
+          function any_t2(t2) {
+            return t2.startsWith(tg);
+          }
+          return (!x.trashed) && ((x.tags || [])).some(any_t2);
+        }
+        function each_x_2(x) {
+          function run_2() {
+            return go(("#/p/" + x.id));
+          }
+          return items.push({icon: ((x.type === "database") ? "table" : "file"), text: x.title, sub: ("#" + ((x.tags || [])).join(" #")), run: run_2});
+        }
+        Object.values(FB.pages()).filter(keep_x_3).slice(0, 12).forEach(each_x_2);
       } else if (q) {
-        let qq = q;
-        let only = "";
-        const tm = /\btype:(page|database|file|row)\b/i.exec(qq);
+        qq = q;
+        only = "";
+        tm = /\btype:(page|database|file|row)\b/i.exec(qq);
         if (tm) {
           only = tm[1].toLowerCase();
           qq = qq.replace(tm[0], "").trim();
         }
+        function keep_r_4(r) {
+          return (!only) || (r.kind === only);
+        }
         function each_r(r) {
-          function fn_49() {
+          function run_3() {
             (r.kind === "file") ? go("#/files") : (((r.kind === "row") ? go(("#/p/" + r.db)) : go(("#/p/" + r.id))));
           }
-          return items.push({icon: ((r.kind === "row") ? "table" : (((r.kind === "file") ? "file" : (((r.kind === "database") ? "table" : "file"))))), text: r.title, sub: ((r.kind === "row") ? ("row in " + r.in) : (r.snippet || r.kind)), run: fn_49});
+          return items.push({icon: ((r.kind === "row") ? "table" : (((r.kind === "file") ? "file" : (((r.kind === "database") ? "table" : "file"))))), text: r.title, sub: ((r.kind === "row") ? ("row in " + r.in) : (r.snippet || r.kind)), run: run_3});
         }
-        FB.search((qq || " "), 30).filter((r) => ((!only) || (r.kind === only))).slice(0, 12).forEach(each_r);
+        FB.search((qq || " "), 30).filter(keep_r_4).slice(0, 12).forEach(each_r);
       } else {
-        Object.values(FB.pages()).filter((p) => (!p.trashed)).sort((a, b) => (b.updated - a.updated)).slice(0, 6).forEach((p) => items.push({icon: ((p.type === "database") ? "table" : "file"), text: p.title, sub: "recent", run: () => go(("#/p/" + p.id))}));
+        function keep_p_6(p) {
+          return !p.trashed;
+        }
+        function compare_a_2(a, b) {
+          return b.updated - a.updated;
+        }
+        function each_p(p) {
+          function run_4() {
+            return go(("#/p/" + p.id));
+          }
+          return items.push({icon: ((p.type === "database") ? "table" : "file"), text: p.title, sub: "recent", run: run_4});
+        }
+        Object.values(FB.pages()).filter(keep_p_6).sort(compare_a_2).slice(0, 6).forEach(each_p);
       }
-      cmds.filter((c) => ((!q) || c[1].toLowerCase().includes(q.toLowerCase()))).forEach((c) => items.push({icon: c[0], text: c[1], sub: "command", run: c[2]}));
+      function keep_c(c) {
+        return (!q) || c[1].toLowerCase().includes(q.toLowerCase());
+      }
+      function each_c_2(c) {
+        return items.push({icon: c[0], text: c[1], sub: "command", run: c[2]});
+      }
+      cmds.filter(keep_c).forEach(each_c_2);
       sel = Math.min(sel, (items.length - 1));
       res.textContent = "";
       function each_it(it, i) {
-        function fn_51() {
+        function onclick_71() {
           m.close();
           it.run();
         }
-        return res.append(h("button", {class: ("palr" + (((i === sel) ? " on" : ""))), role: "option", onclick: fn_51}, ico(it.icon), h("span", {text: it.text}), h("small", {text: it.sub})));
+        return res.append(h("button", {class: ("palr" + (((i === sel) ? " on" : ""))), role: "option", onclick: onclick_71}, ico(it.icon), h("span", {text: it.text}), h("small", {text: it.sub})));
       }
       items.forEach(each_it);
     }
@@ -1227,6 +1593,7 @@ function fn_root_4pbr(root) {
     }
     inp.addEventListener("input", on_input_4);
     function on_keydown_4(e) {
+      let it;
       if (e.key === "ArrowDown") {
         e.preventDefault();
         sel = ((sel + 1)) % items.length;
@@ -1237,7 +1604,7 @@ function fn_root_4pbr(root) {
         draw();
       } else if (e.key === "Enter") {
         e.preventDefault();
-        const it = items[sel];
+        it = items[sel];
         if (it) {
           m.close();
           it.run();
@@ -1247,11 +1614,17 @@ function fn_root_4pbr(root) {
     inp.addEventListener("keydown", on_keydown_4);
     draw();
   }
-  UI.palette = fn_initial;
+  UI.palette = palette_2;
   function quickTask() {
     let inp, m;
     inp = h("input", {class: "inp", placeholder: "Call Sam tomorrow", "aria-label": "Task"});
-    m = UI.modal("Quick add a task", h("div", {class: "form"}, inp, h("p", {class: "muted sm", text: "End with today, tomorrow, friday or +3d to set a due date."})), {footer: (close) => [h("button", {class: "btn", text: "Cancel", onclick: close}), h("button", {class: "btn pri", text: "Add task", onclick: () => add(close)})]});
+    function footer_5(close) {
+      function onclick_72() {
+        return add(close);
+      }
+      return [h("button", {class: "btn", text: "Cancel", onclick: close}), h("button", {class: "btn pri", text: "Add task", onclick: onclick_72})];
+    }
+    m = UI.modal("Quick add a task", h("div", {class: "form"}, inp, h("p", {class: "muted sm", text: "End with today, tomorrow, friday or +3d to set a due date."})), {footer: footer_5});
     function add(close) {
       let t, mm;
       t = inp.value.trim();
@@ -1271,7 +1644,7 @@ function fn_root_4pbr(root) {
     inp.addEventListener("keydown", on_keydown_5);
   }
   function on_keydown_6(e) {
-    let mod, k;
+    let mod, k, p;
     mod = e.ctrlKey || e.metaKey;
     k = e.key.toLowerCase();
     if (mod && (k === "k")) {
@@ -1279,7 +1652,7 @@ function fn_root_4pbr(root) {
       UI.palette();
     } else if ((mod && e.altKey) && (k === "n")) {
       e.preventDefault();
-      const p = FB.createPage({});
+      p = FB.createPage({});
       editing[p.id] = true;
       go(("#/p/" + p.id));
     } else if ((mod && e.shiftKey) && (k === "t")) {
@@ -1307,15 +1680,27 @@ function fn_root_4pbr(root) {
   }
   document.addEventListener("click", on_click_3);
   async function boot() {
-    let app, top;
+    let app, top, q;
     applyTheme();
     await FB.cloud.start();
     FB.load();
     app = h("div", {id: "app"});
     side = h("nav", {id: "side", "aria-label": "Sidebar"});
     main = h("main", {id: "main"});
-    top = h("div", {class: "mobbar"}, h("button", {class: "ibtn", "aria-label": "Menu", onclick: () => document.body.classList.toggle("sideopen")}, ico("menu")), h("b", {text: "Flowbin"}), h("span", {class: "grow"}), h("button", {class: "ibtn", "aria-label": "Search", onclick: () => UI.palette()}, ico("search")));
-    app.append(top, side, main, h("button", {class: "showside ibtn", title: "Show the sidebar", "aria-label": "Show the sidebar", onclick: () => document.body.classList.remove("sidehid")}, ico("panel-left")), h("div", {class: "scrim", onclick: () => document.body.classList.remove("sideopen")}));
+    function onclick_73() {
+      return document.body.classList.toggle("sideopen");
+    }
+    function onclick_74() {
+      return UI.palette();
+    }
+    top = h("div", {class: "mobbar"}, h("button", {class: "ibtn", "aria-label": "Menu", onclick: onclick_73}, ico("menu")), h("b", {text: "Flowbin"}), h("span", {class: "grow"}), h("button", {class: "ibtn", "aria-label": "Search", onclick: onclick_74}, ico("search")));
+    function onclick_75() {
+      return document.body.classList.remove("sidehid");
+    }
+    function onclick_76() {
+      return document.body.classList.remove("sideopen");
+    }
+    app.append(top, side, main, h("button", {class: "showside ibtn", title: "Show the sidebar", "aria-label": "Show the sidebar", onclick: onclick_75}, ico("panel-left")), h("div", {class: "scrim", onclick: onclick_76}));
     document.body.append(app);
     function subscribe_fn_k_5(k) {
       if (["page-new", "page-edit", "page-move", "page-trash", "page-restore", "page-delete", "restore"].includes(k)) {
@@ -1338,7 +1723,7 @@ function fn_root_4pbr(root) {
     FB.cloud.ready();
     FB.reminders.start();
     try {
-      const q = JSON.parse((localStorage.getItem("pally_to_flowbin") || "[]"));
+      q = JSON.parse((localStorage.getItem("pally_to_flowbin") || "[]"));
       if (q.length) {
         localStorage.removeItem("pally_to_flowbin");
         let last;
@@ -1378,17 +1763,20 @@ function fn_root_4pbr(root) {
     if (("serviceWorker" in navigator) && location.protocol.startsWith("http")) {
     }
   }
-  FB.pageRoute = () => ((route.v === "page") ? route.id : null);
+  function page_route() {
+    return (route.v === "page") ? route.id : null;
+  }
+  FB.pageRoute = page_route;
   root.Flowbin.boot = boot;
   FB.show = show;
-  function fn_id(id, v) {
+  function set_editing(id, v) {
     if (v) {
       editing[id] = true;
     } else {
       delete editing[id];
     }
   }
-  FB.setEditing = fn_id;
+  FB.setEditing = set_editing;
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
   } else {

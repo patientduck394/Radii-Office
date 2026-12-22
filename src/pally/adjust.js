@@ -5,7 +5,7 @@
   PL = window.PL = window.PL || {};
   PL.ADJ = {huesat: {name: "Hue/Saturation", d: {hue: 0, sat: 0, light: 0, colorize: false}}, bc: {name: "Brightness/Contrast", d: {br: 0, co: 0}}, bw: {name: "Black & White", d: {amt: 100, co: 10}}, invert: {name: "Invert", d: {amt: 100}}, sepia: {name: "Sepia", d: {amt: 80}}, blur: {name: "Blur", d: {r: 6}}, clear: {name: "Clear", d: {}}};
   PL.ADJLIST = ["huesat", "bc", "bw", "invert", "sepia", "blur"];
-  function fn_e(e) {
+  function adj_css(e) {
     let k;
     k = e.kind || "huesat";
     if (k === "huesat") {
@@ -28,20 +28,20 @@
     }
     return "none";
   }
-  PL.adjCss = fn_e;
-  function fn_kind(kind, pg) {
+  PL.adjCss = adj_css;
+  function adj_new(kind, pg) {
     let k;
     k = PL.ADJ[kind] ? kind : "huesat";
     return Object.assign({id: ("a" + Math.random().toString(36).slice(2, 9)), type: "adjust", kind: k, name: PL.ADJ[k].name, x: 0, y: 0, w: pg.w, h: pg.h, rot: 0, opacity: 1, locked: false, apply: "below", pick: []}, JSON.parse(JSON.stringify(PL.ADJ[k].d)));
   }
-  PL.adjNew = fn_kind;
+  PL.adjNew = adj_new;
   function hasId(it, ids) {
     function any_k(k) {
       return hasId(k, ids);
     }
     return it.e ? (ids.indexOf(it.e.id) >= 0) : it.kids.some(any_k);
   }
-  function fn_pg(pg) {
+  function adj_plan(pg) {
     let items, isClear;
     items = [];
     function each_e(e) {
@@ -109,16 +109,16 @@
     }
     return items.filter(keep_it);
   }
-  PL.adjPlan = fn_pg;
-  function fn_n(n, e) {
+  PL.adjPlan = adj_plan;
+  function adj_paint(n, e) {
     n.className = "el adj";
     n.dataset.id = e.id;
     n.innerHTML = "";
     n.style.cssText = "display:none";
     return n;
   }
-  PL.adjPaint = fn_n;
-  function fn_pg_2(pg, box, nodes) {
+  PL.adjPaint = adj_paint;
+  function adj_dom(pg, box, nodes) {
     let plan;
     plan = PL.adjPlan(pg);
     box.textContent = "";
@@ -130,8 +130,8 @@
     }
     pg.els.forEach(each_e_2);
   }
-  PL.adjDom = fn_pg_2;
-  function fn_ctx(ctx, items, imgs, pg, scale, drawEl) {
+  PL.adjDom = adj_dom;
+  function adj_draw(ctx, items, imgs, pg, scale, drawEl) {
     function each_it(it) {
       let off, c2;
       if (!it.adj) {
@@ -155,5 +155,5 @@
     }
     items.forEach(each_it);
   }
-  PL.adjDraw = fn_ctx;
+  PL.adjDraw = adj_draw;
 })();

@@ -1,7 +1,6 @@
-# radix: js wrap
+# radix: js strict wrap
 # Pally Warp editor (Unlicense): drag the points of the net on top of a text, picture or shape to bend it. Presets (Arc, Wave, Flag, Bulge...) fill the net for you.
 # Double-click a point to put it back. Esc or Done leaves. The math is in warp.js.
-use strict
 P = window.Palette
 X = window.PallyPro
 PL = window.PL
@@ -272,31 +271,31 @@ def start(target):
         return "<option value=\"" + w[0] + "\">" + w[1] + "</option>"
     bar.innerHTML = "<b>Warp</b><em></em><i></i><select data-a=\"pre\" title=\"A ready-made bend\"><option value=\"\">Custom</option>" + PL.WARPS.map(map_w).join("") + "</select><label class=\"wpl\" title=\"How strong the bend is\">Amount <input type=\"range\" data-a=\"amt\" min=\"-100\" max=\"100\" step=\"1\" value=\"50\"></label><label class=\"wpl\" title=\"How many points the net has\">Points <select data-a=\"grid\"><option value=\"3\">3 x 3</option><option value=\"5\">5 x 5</option><option value=\"7\">7 x 7</option></select></label><i></i><button type=\"button\" data-a=\"reset\">Reset</button><button type=\"button\" class=\"pri\" data-a=\"done\">Done</button>"
     $("work").appendChild(bar)
-    def fn_ev(ev):
+    def onchange_2(ev):
         if not el:
             return
         if not ev.target.value:
             preset = ""
             return
         setPreset(ev.target.value)
-    bar.querySelector("[data-a=pre]").onchange = fn_ev
-    def fn_ev_2(ev):
+    bar.querySelector("[data-a=pre]").onchange = onchange_2
+    def oninput_2(ev):
         amt = +ev.target.value / 100
         if el and preset:
             el.warp.p = PL.warpPreset(preset, amt, el.warp.n, el.w / Math.max(1, el.h))
             flush(False)
-    bar.querySelector("[data-a=amt]").oninput = fn_ev_2
-    def fn_2():
+    bar.querySelector("[data-a=amt]").oninput = oninput_2
+    def onchange_3():
         if el and preset:
             flush(True)
-    bar.querySelector("[data-a=amt]").onchange = fn_2
-    def fn_ev_3(ev):
+    bar.querySelector("[data-a=amt]").onchange = onchange_3
+    def onchange_4(ev):
         if not el:
             return
         el.warp = PL.warpResample(el.warp, +ev.target.value)
         flush(True)
-    bar.querySelector("[data-a=grid]").onchange = fn_ev_3
-    def fn_3():
+    bar.querySelector("[data-a=grid]").onchange = onchange_4
+    def onclick_2():
         if not el:
             return
         def map_2():
@@ -304,7 +303,7 @@ def start(target):
         el.warp.p = el.warp.p.map(map_2)
         preset = ""
         flush(True)
-    bar.querySelector("[data-a=reset]").onclick = fn_3
+    bar.querySelector("[data-a=reset]").onclick = onclick_2
     bar.querySelector("[data-a=done]").onclick = stop
     if cand:
         select(cand)
@@ -359,8 +358,8 @@ def on_keydown(e):
         e.stopImmediatePropagation()
         stop()
 window.addEventListener("keydown", on_keydown, True)
-def fn_4():
+def is_on():
     return active
-def fn_e(e):
+def remove_2(e):
     del e.warp
-window.PallyWarp = {"start": start, "stop": stop, "isOn": fn_4, "remove": fn_e}
+window.PallyWarp = {"start": start, "stop": stop, "isOn": is_on, "remove": remove_2}

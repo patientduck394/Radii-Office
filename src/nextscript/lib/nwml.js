@@ -4,7 +4,7 @@ function fn_root_jnnj(root) {
   let Y, norm, COMP, CONTAINER, TEXTY, CODE, RAWEXPR;
   function Err(msg, line) {
     let e;
-    e = new Error(msg);
+    e = Error(msg);
     e.line = line;
     return e;
   }

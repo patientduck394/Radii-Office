@@ -84,45 +84,45 @@ function fn_eice() {
     function T(id, label) {
       return {id: ("tool-" + id), label: label, icon: toolIc(id), tool: id, run: tool(id)};
     }
-    function fn_ev_2(ev) {
+    function run_2(ev) {
       let f;
       f = g("toggleFxWindow");
       if ((typeof f) === "function") {
         f(ev);
       }
     }
-    function fn_3() {
+    function run_3() {
       if (window.inkpathAnim) {
         window.inkpathAnim.toggle();
       }
     }
-    function fn_4() {
+    function run_4() {
       if (window.RadiiDocs) {
         window.RadiiDocs.openDialog();
       }
     }
-    function fn_5() {
+    function run_5() {
       let f;
       f = document.getElementById("file-kv");
       if (f) {
         f.click();
       }
     }
-    function fn_6() {
+    function run_6() {
       let f;
       f = document.getElementById("file-svg");
       if (f) {
         f.click();
       }
     }
-    function fn_7() {
+    function run_7() {
       let f;
       f = g("openCssToSvg") || window.openCssToSvg;
       if ((typeof f) === "function") {
         f();
       }
     }
-    return {shapes: {title: "Shapes", icon: "shapes", groups: [{name: "Draw a shape", items: [T("rect", "Rectangle"), T("circle", "Circle"), T("ellipse", "Ellipse"), T("triangle", "Triangle"), T("polygon", "Star / Polygon"), T("line", "Line")]}]}, tools: {title: "More tools", icon: "wand", groups: [{name: "Tools", items: [T("gradient", "Gradient"), T("eyedropper", "Eyedropper"), T("eraser", "Eraser"), T("zoom", "Zoom / Focus")]}]}, arrange: {title: "Shape tools", icon: "layout", groups: [{name: "Edit", items: [{id: "undo", label: "Undo", icon: ic("undo"), run: call("undo")}, {id: "redo", label: "Redo", icon: ic("redo"), run: call("redo")}, {id: "duplicate", label: "Duplicate", icon: ic("duplicate"), run: call("duplicateSelected"), sel: true}, {id: "delete", label: "Delete", icon: ic("trash"), run: call("deleteSelectedObject"), sel: true}, {id: "topath", label: "Convert to Path", icon: ic("pen"), run: call("convertToPathMenu"), sel: true}]}, {name: "Boolean", items: [{id: "union", label: "Union", icon: ic("plus"), run: call("doBooleanOp", "union"), sel: true}, {id: "subtract", label: "Subtract", icon: ic("minus"), run: call("doBooleanOp", "subtract"), sel: true}, {id: "intersect", label: "Intersect", icon: ic("cube"), run: call("doBooleanOp", "intersect"), sel: true}, {id: "exclude", label: "Exclude", icon: ic("x"), run: call("doBooleanOp", "exclude"), sel: true}]}, {name: "Clip and mask", items: [{id: "clip", label: "Clip", icon: ic("capsule"), run: call("doClip"), sel: true}, {id: "mask", label: "Mask", icon: ic("eye"), run: call("doMask"), sel: true}, {id: "release", label: "Release", icon: ic("reset"), run: call("releaseOp"), sel: true}]}, {name: "Stacking order", items: [{id: "front", label: "To Front", icon: ic("bringFront"), run: call("moveLayer", "top"), sel: true}, {id: "up", label: "Forward", icon: ic("arrowUp"), run: call("moveLayer", "up"), sel: true}, {id: "down", label: "Backward", icon: ic("arrowDown"), run: call("moveLayer", "down"), sel: true}, {id: "back", label: "To Back", icon: ic("background"), run: call("moveLayer", "bottom"), sel: true}]}]}, effects: {title: "Effects", icon: "effects", groups: [{name: "Look and motion", items: [{id: "filters", label: "Filters Studio", icon: ic("droplets"), run: fn_ev_2}, {id: "animate", label: "Animate", icon: ic("play"), run: fn_3}]}]}, file: {title: "File", icon: "file", groups: [{name: "Drawings", items: [{id: "docs", label: "Documents", icon: ic("folder"), run: fn_4}, {id: "clear", label: "Clear Canvas", icon: ic("trash"), run: call("clearCanvas")}]}, {name: "Import", items: [{id: "impkv", label: "Import .KV", icon: ic("import"), run: fn_5}, {id: "impsvg", label: "Import SVG", icon: ic("import"), run: fn_6}, {id: "css", label: "CSS to SVG", icon: ic("css"), run: fn_7}]}, {name: "Export", items: [{id: "expsvg", label: "Export SVG", icon: ic("export"), run: call("exportSVG")}, {id: "exppng", label: "Export PNG", icon: ic("image"), run: call("exportPNG")}, {id: "expkv", label: "Export .KV", icon: ic("save"), run: call("exportKV")}]}]}};
+    return {shapes: {title: "Shapes", icon: "shapes", groups: [{name: "Draw a shape", items: [T("rect", "Rectangle"), T("circle", "Circle"), T("ellipse", "Ellipse"), T("triangle", "Triangle"), T("polygon", "Star / Polygon"), T("line", "Line")]}]}, tools: {title: "More tools", icon: "wand", groups: [{name: "Tools", items: [T("gradient", "Gradient"), T("eyedropper", "Eyedropper"), T("eraser", "Eraser"), T("zoom", "Zoom / Focus")]}]}, arrange: {title: "Shape tools", icon: "layout", groups: [{name: "Edit", items: [{id: "undo", label: "Undo", icon: ic("undo"), run: call("undo")}, {id: "redo", label: "Redo", icon: ic("redo"), run: call("redo")}, {id: "duplicate", label: "Duplicate", icon: ic("duplicate"), run: call("duplicateSelected"), sel: true}, {id: "delete", label: "Delete", icon: ic("trash"), run: call("deleteSelectedObject"), sel: true}, {id: "topath", label: "Convert to Path", icon: ic("pen"), run: call("convertToPathMenu"), sel: true}]}, {name: "Boolean", items: [{id: "union", label: "Union", icon: ic("plus"), run: call("doBooleanOp", "union"), sel: true}, {id: "subtract", label: "Subtract", icon: ic("minus"), run: call("doBooleanOp", "subtract"), sel: true}, {id: "intersect", label: "Intersect", icon: ic("cube"), run: call("doBooleanOp", "intersect"), sel: true}, {id: "exclude", label: "Exclude", icon: ic("x"), run: call("doBooleanOp", "exclude"), sel: true}]}, {name: "Clip and mask", items: [{id: "clip", label: "Clip", icon: ic("capsule"), run: call("doClip"), sel: true}, {id: "mask", label: "Mask", icon: ic("eye"), run: call("doMask"), sel: true}, {id: "release", label: "Release", icon: ic("reset"), run: call("releaseOp"), sel: true}]}, {name: "Stacking order", items: [{id: "front", label: "To Front", icon: ic("bringFront"), run: call("moveLayer", "top"), sel: true}, {id: "up", label: "Forward", icon: ic("arrowUp"), run: call("moveLayer", "up"), sel: true}, {id: "down", label: "Backward", icon: ic("arrowDown"), run: call("moveLayer", "down"), sel: true}, {id: "back", label: "To Back", icon: ic("background"), run: call("moveLayer", "bottom"), sel: true}]}]}, effects: {title: "Effects", icon: "effects", groups: [{name: "Look and motion", items: [{id: "filters", label: "Filters Studio", icon: ic("droplets"), run: run_2}, {id: "animate", label: "Animate", icon: ic("play"), run: run_3}]}]}, file: {title: "File", icon: "file", groups: [{name: "Drawings", items: [{id: "docs", label: "Documents", icon: ic("folder"), run: run_4}, {id: "clear", label: "Clear Canvas", icon: ic("trash"), run: call("clearCanvas")}]}, {name: "Import", items: [{id: "impkv", label: "Import .KV", icon: ic("import"), run: run_5}, {id: "impsvg", label: "Import SVG", icon: ic("import"), run: run_6}, {id: "css", label: "CSS to SVG", icon: ic("css"), run: run_7}]}, {name: "Export", items: [{id: "expsvg", label: "Export SVG", icon: ic("export"), run: call("exportSVG")}, {id: "exppng", label: "Export PNG", icon: ic("image"), run: call("exportPNG")}, {id: "expkv", label: "Export .KV", icon: ic("save"), run: call("exportKV")}]}]}};
   }
   flyEl = null;
   flyKey = "";
@@ -226,10 +226,10 @@ function fn_eice() {
     }
     [["select", "Select"], ["node", "Edit Nodes"], ["bezier", "Bezier Pen"], ["text", "Text"]].forEach(each_t);
     out.push({label: "Dark or light Nova", where: "Layout", icon: ic("moon"), run: toggleDark});
-    function fn_8() {
+    function run_8() {
       setLayout("classic");
     }
-    out.push({label: "Back to the classic layout", where: "Layout", icon: ic("layout"), run: fn_8});
+    out.push({label: "Back to the classic layout", where: "Layout", icon: ic("layout"), run: run_8});
     out.push({label: "Show or hide the Inspector", where: "Layout", icon: ic("panelRight"), run: toggleInspector});
     return out;
   }
@@ -354,7 +354,7 @@ function fn_eice() {
     return (((typeof c) === "string") && /^#[0-9a-f]{8}$/i.test(c)) ? c.slice(7) : "ff";
   }
   function paint(prop, rgb) {
-    let objs, typeProp, keepA;
+    let objs, typeProp, f, keepA;
     objs = sel();
     if (!objs.length) {
       return;
@@ -364,7 +364,7 @@ function fn_eice() {
       return (o[typeProp] === "none") || (o[prop] === "none");
     }
     if (objs.every(all_o)) {
-      const f = g(((prop === "fill") ? "setFillType" : "setStrokeType"));
+      f = g(((prop === "fill") ? "setFillType" : "setStrokeType"));
       if ((typeof f) === "function") {
         f("color");
       }
@@ -634,13 +634,14 @@ function fn_eice() {
     document.body.appendChild(root);
   }
   function zoomBy(f) {
+    let rect, mx, my, wx, wy, nz;
     try {
-      const rect = svg.getBoundingClientRect();
-      const mx = rect.width / 2;
-      const my = rect.height / 2;
-      const wx = ((mx - panOffset.x)) / zoomLevel;
-      const wy = ((my - panOffset.y)) / zoomLevel;
-      const nz = (f === 0) ? 1 : Math.max(0.2, Math.min(5, (zoomLevel * f)));
+      rect = svg.getBoundingClientRect();
+      mx = rect.width / 2;
+      my = rect.height / 2;
+      wx = ((mx - panOffset.x)) / zoomLevel;
+      wy = ((my - panOffset.y)) / zoomLevel;
+      nz = (f === 0) ? 1 : Math.max(0.2, Math.min(5, (zoomLevel * f)));
       if (f === 0) {
         panOffset.x = 0;
         panOffset.y = 0;
@@ -905,11 +906,12 @@ function fn_eice() {
   }
   document.addEventListener("mousedown", on_mousedown_2);
   function on_mousemove(e) {
+    let p;
     if ((((!on) || (!nodes.xy)) || (!e.target.closest)) || (!e.target.closest("#viewport"))) {
       return;
     }
     try {
-      const p = getMousePos(e);
+      p = getMousePos(e);
       nodes.xy.textContent = (("x " + Math.round(p.x)) + " · y ") + Math.round(p.y);
     } catch (__e15) {
       {
@@ -923,10 +925,10 @@ function fn_eice() {
     }
   }
   window.addEventListener("resize", on_resize);
-  function fn_9() {
+  function is_on() {
     return on;
   }
-  window.InkpathNova = {enter: apply, setLayout: setLayout, openPalette: openPalette, layout: currentLayout, isOn: fn_9};
+  window.InkpathNova = {enter: apply, setLayout: setLayout, openPalette: openPalette, layout: currentLayout, isOn: is_on};
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", apply);
   } else {

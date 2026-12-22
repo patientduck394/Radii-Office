@@ -30,6 +30,7 @@ currentActivePadId = "1";
 isInitialBootSync = true;
 temporaryTableScratchContent = "<h1>One-Time Table Pad</h1><p>This is a temporary scratch space. Everything typed here will wipe completely clean when you close or refresh the app...</p>";
 function loadActivePadDataStream(padId) {
+  let saveKeyId, historicalContent;
   if (!isInitialBootSync) {
     autoSaveCanvasContent();
   }
@@ -38,8 +39,8 @@ function loadActivePadDataStream(padId) {
     if (padId === "3") {
       canvas.innerHTML = temporaryTableScratchContent;
     } else {
-      const saveKeyId = `waterflow_save_slot_${padId}`;
-      const historicalContent = localStorage.getItem(saveKeyId);
+      saveKeyId = `waterflow_save_slot_${padId}`;
+      historicalContent = localStorage.getItem(saveKeyId);
       if (historicalContent) {
         canvas.innerHTML = historicalContent;
       } else {
@@ -59,13 +60,14 @@ function loadActivePadDataStream(padId) {
   isInitialBootSync = false;
 }
 function autoSaveCanvasContent() {
+  let saveKeyId;
   if ((!canvas) || isInitialBootSync) {
     return;
   }
   if (currentActivePadId === "3") {
     temporaryTableScratchContent = canvas.innerHTML;
   } else {
-    const saveKeyId = `waterflow_save_slot_${currentActivePadId}`;
+    saveKeyId = `waterflow_save_slot_${currentActivePadId}`;
     localStorage.setItem(saveKeyId, canvas.innerHTML);
   }
 }
@@ -73,13 +75,14 @@ if (canvas) {
   canvas.addEventListener("input", autoSaveCanvasContent);
 }
 function playAeroClickSound(frequency = 600, duration = 0.08) {
+  let ctx, oscillator, gainNode;
   try {
-    const ctx = window.audioCtx || new ((window.AudioContext || window.webkitAudioContext))();
+    ctx = window.audioCtx || new ((window.AudioContext || window.webkitAudioContext))();
     if (!window.audioCtx) {
       window.audioCtx = ctx;
     }
-    const oscillator = ctx.createOscillator();
-    const gainNode = ctx.createGain();
+    oscillator = ctx.createOscillator();
+    gainNode = ctx.createGain();
     oscillator.type = "sine";
     oscillator.frequency.value = frequency;
     gainNode.gain.setValueAtTime(0.04, ctx.currentTime);
@@ -123,12 +126,12 @@ function each_btn_oojt(btn) {
 }
 document.querySelectorAll(".pad-toggle-btn, #btn-one-time-table").forEach(each_btn_oojt);
 function initializeAmbientDroplets() {
-  let dropletCount;
+  let dropletCount, drop, size;
   dropletCount = 6;
   for (let i = 0; i < dropletCount; i += 1) {
-    const drop = document.createElement("div");
+    drop = document.createElement("div");
     drop.className = "ambient-droplet";
-    const size = (Math.random() * 80) + 40;
+    size = (Math.random() * 80) + 40;
     drop.style.width = size + "px";
     drop.style.height = size + "px";
     drop.style.top = (Math.random() * 80) + "vh";
@@ -142,7 +145,7 @@ initializeAmbientDroplets();
 loadActivePadDataStream("1");
 if (canvas) {
   function on_keydown(e) {
-    let selection, range, textNode, currentLineText, definitions;
+    let selection, range, textNode, currentLineText, glassBlock, bubbleSpan, alertPlate, playerDeck, aquaBox, innerContent, bubbleCount, codeBlockWrapper, footer, copyBtn, foldoutBox, arrowOrb, titleInput, divider, consoleBlock, diffBlock, horizonBlock, pitchLine, currentStep, waypointBlock, entryWrapper, consoleWrapper, dashboard, leftCluster, colorPicker, rightCluster, clearBtn, paintCanvas, ctx, isDrawing, lastX, lastY, definitions, openIdx, closeIdx, beforeText, afterText, charSpan, trailingText, trailingNode, months, selectRange, leftInput, rightInput;
     if ((e.key !== " ") && (e.key !== "Enter")) {
       return;
     }
@@ -195,7 +198,7 @@ if (canvas) {
       if (currentLineText === "::glass") {
         e.preventDefault();
         playAeroClickSound(750, 0.15);
-        const glassBlock = document.createElement("div");
+        glassBlock = document.createElement("div");
         glassBlock.className = "aero-glass-block";
         glassBlock.innerHTML = "Glass Header";
         range.insertNode(glassBlock);
@@ -211,7 +214,7 @@ if (canvas) {
       if (currentLineText === "::bubble") {
         e.preventDefault();
         playAeroClickSound(850, 0.08);
-        const bubbleSpan = document.createElement("span");
+        bubbleSpan = document.createElement("span");
         bubbleSpan.className = "aqua-bubble-text";
         bubbleSpan.innerText = "Liquid Stream";
         range.insertNode(bubbleSpan);
@@ -227,7 +230,7 @@ if (canvas) {
       if (currentLineText === "::alert") {
         e.preventDefault();
         playAeroClickSound(300, 0.2);
-        const alertPlate = document.createElement("div");
+        alertPlate = document.createElement("div");
         alertPlate.className = "tactile-alert-plate";
         alertPlate.innerHTML = "<div class=\"alert-icon-orb\">!</div> ⚠️ CRITICAL WARNING SYSTEM INITIALIZED";
         range.insertNode(alertPlate);
@@ -243,7 +246,7 @@ if (canvas) {
       if (currentLineText === "::media") {
         e.preventDefault();
         playAeroClickSound(900, 0.05);
-        const playerDeck = document.createElement("div");
+        playerDeck = document.createElement("div");
         playerDeck.className = "media-track-wrap";
         playerDeck.contentEditable = "true";
         playerDeck.innerHTML = "<span class=\"media-track-text\">NOW PLAYING: Track_Audio_Stream.wav</span><div class=\"media-control-orb\"></div>";
@@ -260,14 +263,14 @@ if (canvas) {
       if (currentLineText === "::aqua") {
         e.preventDefault();
         playAeroClickSound(850, 0.15);
-        const aquaBox = document.createElement("div");
+        aquaBox = document.createElement("div");
         aquaBox.className = "aqua-aero-box";
         aquaBox.setAttribute("contenteditable", "false");
-        const innerContent = document.createElement("div");
+        innerContent = document.createElement("div");
         innerContent.className = "aqua-box-content";
         innerContent.setAttribute("contenteditable", "true");
         innerContent.innerHTML = "🌊 Start typing your aqua summary notes here...";
-        const bubbleCount = 5;
+        bubbleCount = 5;
         for (let i = 0; i < bubbleCount; i += 1) {
           const orb = document.createElement("div");
           orb.className = "aero-box-orb";
@@ -293,7 +296,7 @@ if (canvas) {
       if (currentLineText === "::code") {
         e.preventDefault();
         playAeroClickSound(750, 0.12);
-        const codeBlockWrapper = document.createElement("div");
+        codeBlockWrapper = document.createElement("div");
         codeBlockWrapper.className = "writedown-code-block";
         codeBlockWrapper.setAttribute("contenteditable", "false");
         const header = document.createElement("div");
@@ -303,9 +306,9 @@ if (canvas) {
         contentArea.className = "code-block-content";
         contentArea.setAttribute("contenteditable", "true");
         contentArea.innerText = "// Paste or write your text lines here...";
-        const footer = document.createElement("div");
+        footer = document.createElement("div");
         footer.className = "code-block-footer";
-        const copyBtn = document.createElement("button");
+        copyBtn = document.createElement("button");
         copyBtn.className = "code-copy-btn";
         copyBtn.innerText = "COPY CODE";
         function on_click_3() {
@@ -435,15 +438,15 @@ if (canvas) {
       if (currentLineText === "::foldout") {
         e.preventDefault();
         playAeroClickSound(750, 0.12);
-        const foldoutBox = document.createElement("div");
+        foldoutBox = document.createElement("div");
         foldoutBox.className = "aero-foldout-panel";
         foldoutBox.setAttribute("contenteditable", "false");
         const header = document.createElement("div");
         header.className = "foldout-panel-header";
-        const arrowOrb = document.createElement("div");
+        arrowOrb = document.createElement("div");
         arrowOrb.className = "foldout-arrow-orb";
         arrowOrb.innerText = "▲";
-        const titleInput = document.createElement("div");
+        titleInput = document.createElement("div");
         titleInput.className = "foldout-panel-title-input";
         titleInput.setAttribute("contenteditable", "true");
         titleInput.innerText = "TITLE";
@@ -473,7 +476,7 @@ if (canvas) {
       if (currentLineText === "::divider") {
         e.preventDefault();
         playAeroClickSound(400, 0.05);
-        const divider = document.createElement("div");
+        divider = document.createElement("div");
         divider.className = "aero-liquid-divider";
         divider.setAttribute("contenteditable", "false");
         range.insertNode(divider);
@@ -489,7 +492,7 @@ if (canvas) {
       if (currentLineText === "::console") {
         e.preventDefault();
         playAeroClickSound(300, 0.2);
-        const consoleBlock = document.createElement("div");
+        consoleBlock = document.createElement("div");
         consoleBlock.className = "writedown-console-block";
         consoleBlock.setAttribute("contenteditable", "false");
         const header = document.createElement("div");
@@ -514,7 +517,7 @@ if (canvas) {
       if (currentLineText === "::diff") {
         e.preventDefault();
         playAeroClickSound(500, 0.1);
-        const diffBlock = document.createElement("div");
+        diffBlock = document.createElement("div");
         diffBlock.className = "writedown-diff-block";
         diffBlock.setAttribute("contenteditable", "false");
         const contentArea = document.createElement("div");
@@ -535,13 +538,13 @@ if (canvas) {
       if (currentLineText === "::horizon") {
         e.preventDefault();
         playAeroClickSound(600, 0.1);
-        const horizonBlock = document.createElement("div");
+        horizonBlock = document.createElement("div");
         horizonBlock.className = "writedown-horizon-block";
         horizonBlock.setAttribute("contenteditable", "false");
-        const pitchLine = document.createElement("div");
+        pitchLine = document.createElement("div");
         pitchLine.className = "horizon-pitch-line";
         let angles = [(-15), 0, 15, 30, 0];
-        let currentStep = 0;
+        currentStep = 0;
         function on_click_5() {
           currentStep = ((currentStep + 1)) % angles.length;
           playAeroClickSound(550, 0.06);
@@ -562,7 +565,7 @@ if (canvas) {
       if (currentLineText === "::waypoint") {
         e.preventDefault();
         playAeroClickSound(750, 0.12);
-        const waypointBlock = document.createElement("div");
+        waypointBlock = document.createElement("div");
         waypointBlock.className = "writedown-waypoint-block";
         waypointBlock.setAttribute("contenteditable", "false");
         const header = document.createElement("div");
@@ -587,7 +590,7 @@ if (canvas) {
       if (currentLineText === "::entry") {
         e.preventDefault();
         playAeroClickSound(450, 0.12);
-        const entryWrapper = document.createElement("div");
+        entryWrapper = document.createElement("div");
         entryWrapper.className = "writedown-journal-entry";
         entryWrapper.setAttribute("contenteditable", "false");
         const contentArea = document.createElement("div");
@@ -608,30 +611,30 @@ if (canvas) {
       if (currentLineText === "::draw") {
         e.preventDefault();
         playAeroClickSound(750, 0.12);
-        const consoleWrapper = document.createElement("div");
+        consoleWrapper = document.createElement("div");
         consoleWrapper.className = "aero-draw-console";
         consoleWrapper.setAttribute("contenteditable", "false");
-        const dashboard = document.createElement("div");
+        dashboard = document.createElement("div");
         dashboard.className = "draw-console-dashboard";
-        const leftCluster = document.createElement("div");
+        leftCluster = document.createElement("div");
         leftCluster.className = "draw-tool-cluster";
         leftCluster.innerHTML = "<label>Color:</label>";
-        const colorPicker = document.createElement("input");
+        colorPicker = document.createElement("input");
         colorPicker.type = "color";
         colorPicker.className = "draw-picker-orb";
         colorPicker.value = "#0369a1";
         leftCluster.appendChild(colorPicker);
         leftCluster.innerHTML += "<label style=\"margin-left:8px;\">Size:</label>\n                                         <input type=\"range\" class=\"draw-slider-fluid brush-size-slider\" min=\"1\" max=\"20\" value=\"4\">";
-        const rightCluster = document.createElement("div");
+        rightCluster = document.createElement("div");
         rightCluster.className = "draw-tool-cluster";
         rightCluster.innerHTML = "<label>Opacity:</label>\n                                          <input type=\"range\" class=\"draw-slider-fluid brush-opacity-slider\" min=\"1\" max=\"100\" value=\"100\">";
-        const clearBtn = document.createElement("button");
+        clearBtn = document.createElement("button");
         clearBtn.className = "draw-clear-orb";
         clearBtn.innerText = "CLEAR";
         rightCluster.appendChild(clearBtn);
         dashboard.appendChild(leftCluster);
         dashboard.appendChild(rightCluster);
-        const paintCanvas = document.createElement("canvas");
+        paintCanvas = document.createElement("canvas");
         paintCanvas.className = "draw-surface-canvas";
         paintCanvas.width = 540;
         paintCanvas.height = 180;
@@ -639,12 +642,12 @@ if (canvas) {
         consoleWrapper.appendChild(paintCanvas);
         textNode.nodeValue = beforeText;
         range.insertNode(consoleWrapper);
-        const ctx = paintCanvas.getContext("2d");
+        ctx = paintCanvas.getContext("2d");
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
-        let isDrawing = false;
-        let lastX = 0;
-        let lastY = 0;
+        isDrawing = false;
+        lastX = 0;
+        lastY = 0;
         function getMouseCoordinates(evt) {
           let rect;
           rect = paintCanvas.getBoundingClientRect();
@@ -706,14 +709,14 @@ if (canvas) {
     }
     definitions = [{open: "=Y=", close: "=Y=", className: "gel-orb gel-y"}, {open: "=R=", close: "=R=", className: "gel-orb gel-r"}, {open: "=G=", close: "=G=", className: "gel-orb gel-g"}, {open: "=C=", close: "=C=", className: "gel-orb gel-c"}, {open: "=B=", close: "=B=", className: "gel-orb gel-b"}, {open: "=V=", close: "=V=", className: "gel-orb gel-v"}, {open: "=P=", close: "=P=", className: "gel-orb gel-p"}, {open: "=O=", close: "=O=", className: "gel-orb gel-o"}, {open: "=MG=", close: "=MG=", className: "gel-orb gel-mg"}, {open: "=LM=", close: "=LM=", className: "gel-orb gel-lm"}, {open: "=AQ=", close: "=AQ=", className: "gel-orb gel-aq"}, {open: "=SL=", close: "=SL=", className: "gel-orb gel-sl"}, {open: "&&", close: "&&", className: "spark-text"}, {open: "~G~", close: "~G~", className: "gel-green-flash"}, {open: "~U~", close: "~U~", className: "liquid-underline"}, {open: "~B~", close: "~B~", className: "glossy-border-badge"}, {open: "~S~", close: "~S~", className: "cyber-glow-spark"}, {open: "~L~", close: "~L~", className: "liquid-text-glow"}, {open: "~M~", close: "~M~", className: "reflected-text-block", isMirror: true}, {open: "~E~", close: "~E~", className: "embossed-glass-text"}, {open: "~W~", close: "~W~", className: "kinetic-wave-text", isWave: true}, {open: "`", close: "`", tagName: "code"}, {open: "**", close: "**", tagName: "strong"}, {open: "*", close: "*", tagName: "em", isItalic: true}, {open: "!#A#", close: "#", className: "aero-tag-chip tag-chip-a"}, {open: "!#G#", close: "#", className: "aero-tag-chip tag-chip-g"}, {open: "!#O#", close: "#", className: "aero-tag-chip tag-chip-o"}, {open: "!#R#", close: "#", className: "aero-tag-chip tag-chip-r"}, {open: "!#PR#", close: "#", className: "aero-tag-chip tag-chip-pr"}, {open: "!#PK#", close: "#", className: "aero-tag-chip tag-chip-pk"}, {open: "!#Y#", close: "#", className: "aero-tag-chip tag-chip-y"}, {open: "!#SL#", close: "#", className: "aero-tag-chip tag-chip-sl"}, {open: "#C#", close: "#", className: "gel-bubble-chip gel-chip-cyan"}, {open: "#O#", close: "#", className: "gel-bubble-chip gel-chip-orange"}, {open: "#G#", close: "#", className: "gel-bubble-chip gel-chip-green"}, {open: "#R#", close: "#", className: "gel-bubble-chip gel-chip-red"}, {open: "#PR#", close: "#", className: "gel-bubble-chip gel-chip-purple"}, {open: "#PK#", close: "#", className: "gel-bubble-chip gel-chip-pink"}, {open: "#Y#", close: "#", className: "gel-bubble-chip gel-chip-yellow"}, {open: "#B#", close: "#", className: "gel-bubble-chip gel-chip-blue"}, {open: "#L#", close: "#", className: "gel-bubble-chip gel-chip-lime"}, {open: "#T#", close: "#", className: "gel-bubble-chip gel-chip-teal"}, {open: "#GL#", close: "#", className: "gel-bubble-chip gel-chip-gold"}, {open: "#SL#", close: "#", className: "gel-bubble-chip gel-chip-slate"}, {open: "#W#", close: "#", className: "gel-bubble-chip gel-chip-white"}, {open: "#BK#", close: "#", className: "gel-bubble-chip gel-chip-black"}, {open: "#FG#", close: "#", className: "gel-bubble-chip gel-chip-fog"}, {open: "#TU#", close: "#", className: "gel-bubble-chip gel-chip-turquoise"}, {open: "~WD~", close: "~WD~", className: "gel-chip-waterdrop"}, {open: "~SF~", close: "~SF~", className: "gel-chip-solarflare"}, {open: "~AW~", close: "~AW~", className: "gel-chip-aurorawave"}, {open: "~FN~", close: "~FN~", className: "applet-foldout-tab", isFoldout: true}, {open: "~TS~", close: "~TS~", className: "applet-aqua-switch", isToggle: true}, {open: "~SM~", close: "~SM~", className: "applet-glass-stamp"}, {open: "~TB~", close: "~TB~", className: "applet-state-button state-green", isStateToggle: true}, {open: "~VD~", close: "~VD~", className: "applet-volume-dial", isVolumeDial: true}, {open: "~BC~", close: "~BC~", className: "applet-battery-cell", isBatteryCell: true}, {open: "~CD~", close: "~CD~", className: "applet-calendar-desk", isCalendarDesk: true}, {open: "~SR~", close: "~SR~", className: "applet-star-rating", isStarRating: true}, {open: "~CC~", close: "~CC~", className: "applet-counter-badge", isCounterBadge: true}, {open: "~LK~", close: "~LK~", className: "applet-security-latch", isSecurityLatch: true}, {open: "~PR~", close: "~PR~", className: "applet-playback-ribbon", isPlaybackRibbon: true}, {open: "~CR~", close: "~CR~", className: "applet-cpu-gauge", isCpuGauge: true}, {open: "~SI~", close: "~SI~", className: "applet-stepper-mesh", isStepperMesh: true}, {open: "~MP~", close: "~MP~", className: "effect-mercury-pearl"}, {open: "~PG~", close: "~PG~", className: "effect-prism-refract"}, {open: "~CB~", close: "~CB~", className: "effect-screen-cavity"}, {open: "~SR~", close: "~SR~", className: "effect-sunlight-ray"}, {open: "~OA~", close: "~OA~", className: "effect-abyssal-plate"}, {open: "~MM~", close: "~MM~", className: "effect-metallic-mesh"}, {open: "~FE~", close: "~FE~", className: "effect-fluid-expand"}, {open: "~MR~", close: "~MR~", className: "effect-metric-cavity"}, {open: "~PO~", close: "~PO~", className: "effect-pearl-orb"}, {open: "~LF~", close: "~LF~", className: "effect-lens-flare"}, {open: "~DS~", close: "~DS~", className: "effect-drop-shadow-window"}, {open: "~GL~", close: "~GL~", className: "effect-glow-tube"}, {open: "~HB~", close: "~HB~", className: "effect-hardware-bevel"}, {open: "~IS~", close: "~IS~", className: "effect-screen-segment"}, {open: "~GC~", close: "~GC~", className: "effect-gel-capsule"}, {open: "~KO~", close: "~KO~", className: "effect-fluid-orbit"}, {open: "~XG~", close: "~XG~", className: "effect-xray-glass"}, {open: "~ORB~", close: "~ORB~", className: "applet-hydro-orb orb-blue", isHydroOrb: true}, {open: "~WL~", close: "~WL~", className: "effect-waveform-line"}, {open: "~PM~", close: "~PM~", className: "effect-plasma-gel"}, {open: "~SLS~", close: "~SLS~", className: "applet-lock-slider", isLockSlider: true}, {open: "~VM~", close: "~VM~", className: "applet-gadget-clock", isGadclock: true}, {open: "~WB~", close: "~WB~", className: "effect-water-bubble"}, {open: "~GLO~", close: "~GLO~", className: "effect-glow-tracer"}, {open: "~MT~", close: "~MT~", className: "applet-metal-trigger", isMetalTrigger: true}, {open: "~IC~", close: "~IC~", className: "applet-inset-check", isInsetCheck: true}, {open: "~ST~", close: "~ST~", className: "effect-shimmer-title"}, {open: "~WD-Y~", close: "~", className: "droplet-amber"}, {open: "~WD-R~", close: "~", className: "droplet-crimson"}, {open: "~WD-PK~", close: "~", className: "droplet-fuchsia"}, {open: "~WD-PR~", close: "~", className: "droplet-amethyst"}, {open: "~WD-O~", close: "~", className: "droplet-tangerine"}, {open: "~WD-SL~", close: "~", className: "droplet-slate"}, {open: "~FUNC~", close: "~FUNC~", className: "dev-chip-function"}, {open: "~VAR~", close: "~VAR~", className: "dev-chip-variable"}, {open: "~HEX~", close: "~HEX~", className: "dev-chip-hex", isHexSwatch: true}, {open: "~STR~", close: "~STR~", className: "dev-chip-string"}, {open: "~RS~", close: "~RS~", className: "av-chip-radar-sweep"}, {open: "~HD~", close: "~HD~", className: "av-chip-heading"}, {open: "~AL~", close: "~AL~", className: "av-chip-altimeter"}, {open: "~SG~", close: "~SG~", className: "av-chip-signal", isSignalNode: true}, {open: "~PP-C~", close: "~", className: "megachip-plasma plasma-cyan"}, {open: "~PP-O~", close: "~", className: "megachip-plasma plasma-orange"}, {open: "~PP-R~", close: "~", className: "megachip-plasma plasma-crimson"}, {open: "~PP-L~", close: "~", className: "megachip-plasma plasma-lime"}, {open: "~GB-B~", close: "~", className: "megachip-glass-bracket bracket-blue"}, {open: "~GB-PR~", close: "~", className: "megachip-glass-bracket bracket-amethyst"}, {open: "~GB-PK~", close: "~", className: "megachip-glass-bracket bracket-fuchsia"}, {open: "~GB-Y~", close: "~", className: "megachip-glass-bracket bracket-amber"}, {open: "~CN-SL~", close: "~", className: "megachip-circuit-node circuit-slate", isCircuitNode: true}, {open: "~CN-T~", close: "~", className: "megachip-circuit-node circuit-teal", isCircuitNode: true}, {open: "~CN-GL~", close: "~", className: "megachip-circuit-node circuit-gold", isCircuitNode: true}, {open: "~CN-R~", close: "~", className: "megachip-circuit-node circuit-ruby", isCircuitNode: true}, {open: "~DR~", close: "~DR~", className: "jr-chip-date-plate"}, {open: "~MD~", close: "~MD~", className: "jr-chip-mood"}, {open: "~VO~", close: "~VO~", className: "jr-chip-voice-tag", isVoiceTag: true}, {open: "~WX~", close: "~WX~", className: "jr-chip-weather"}, {open: "~WS~", close: "~WS~", className: "jr-chip-wax-stamp", isWaxStamp: true}, {open: "~B-B~", close: "~", className: "aero-glass-badge-chip badge-frame-sky"}, {open: "~B-G~", close: "~", className: "aero-glass-badge-chip badge-frame-emerald"}, {open: "~B-O~", close: "~", className: "aero-glass-badge-chip badge-frame-orange"}, {open: "~B-R~", close: "~", className: "aero-glass-badge-chip badge-frame-crimson"}, {open: "~B-PR~", close: "~", className: "aero-glass-badge-chip badge-frame-amethyst"}, {open: "~B-PK~", close: "~", className: "aero-glass-badge-chip badge-frame-rose"}, {open: "~B-Y~", close: "~", className: "aero-glass-badge-chip badge-frame-gold"}, {open: "~TL~", close: "~TL~", className: "effect-tinted-lens"}, {open: "~NO~", close: "~NO~", className: "applet-neon-node node-cyan", isNeonNode: true}, {open: "~SL~", close: "~SL~", className: "effect-audio-stream-loop"}, {open: "~BG~", close: "~BG~", className: "effect-biogel-capsule"}, {open: "~LS~", close: "~LS~", className: "applet-latch-toggle", isLatchToggle: true}, {open: "~TIM~", close: "~TIM~", className: "applet-gadget-system-clock", isSystemGadclock: true}, {open: "~FT~", close: "~FT~", className: "jr-folder-tab"}, {open: "~PT~", close: "~PT~", className: "jr-progress-capsule", isProgCapsule: true}, {open: "~MC~", close: "~MC~", className: "jr-digital-counter"}, {open: "~RD~", close: "~RD~", className: "jr-dot-matrix", isDotMatrix: true}, {open: "~LL~", close: "~ST~", className: "jr-latch-lock", isLatchLock: true}, {open: "~WR~", close: "~WR~", className: "effect-neon-ribbon"}, {open: "~DH-B~", close: "~", className: "aero-duplex-input-chassis duplex-chassis-sky", isMultiDuplex: true}, {open: "~DH-G~", close: "~", className: "aero-duplex-input-chassis duplex-chassis-emerald", isMultiDuplex: true}, {open: "~DH-O~", close: "~", className: "aero-duplex-input-chassis duplex-chassis-orange", isMultiDuplex: true}, {open: "~DH-PR~", close: "~", className: "aero-duplex-input-chassis duplex-chassis-amethyst", isMultiDuplex: true}, {open: "~SH-B~", close: "~", className: "gel-chip-swayed swayed-sky"}, {open: "~SH-G~", close: "~", className: "gel-chip-swayed swayed-emerald"}, {open: "~SH-O~", close: "~", className: "gel-chip-swayed swayed-orange"}, {open: "~SH-PR~", close: "~", className: "gel-chip-swayed swayed-amethyst"}, {open: "~PH-B~", close: "~", className: "gel-chip-pill-variant pill-sky"}, {open: "~PH-G~", close: "~", className: "gel-chip-pill-variant pill-emerald"}, {open: "~PH-O~", close: "~", className: "gel-chip-pill-variant pill-orange"}, {open: "~PH-PR~", close: "~", className: "gel-chip-pill-variant pill-amethyst"}, {open: "~PC-Y~", close: "~", className: "gel-chip-pastel pastel-yellow"}, {open: "~PC-B~", close: "~", className: "gel-chip-pastel pastel-blue"}, {open: "~PC-G~", close: "~", className: "gel-chip-pastel pastel-green"}, {open: "~PC-PK~", close: "~", className: "gel-chip-pastel pastel-pink"}, {open: "~PC-PR~", close: "~", className: "gel-chip-pastel pastel-purple"}, {open: "~PC-O~", close: "~", className: "gel-chip-pastel pastel-orange"}, {open: "~DR-O~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-tangerine"}, {open: "~DR-Y~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-citrus"}, {open: "~DR-G~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-emerald"}, {open: "~DR-B~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-sapphire"}, {open: "~DR-PR~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-amethyst"}, {open: "~DR-PK~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-fuchsia"}, {open: "~DR-R~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-crimson"}, {open: "~DR-SL~", close: "~", className: "gel-chip-droplet-ribbon droplet-ribbon-slate"}];
     for (let def_ of definitions) {
-      let openIdx = currentLineText.indexOf(def_.open);
+      openIdx = currentLineText.indexOf(def_.open);
       if (openIdx === (-1)) {
         continue;
       }
       if (def_.isItalic && (((currentLineText.charAt((openIdx + 1)) === "*") || (currentLineText.charAt((openIdx - 1)) === "*")))) {
         continue;
       }
-      let closeIdx = currentLineText.indexOf(def_.close, (openIdx + def_.open.length));
+      closeIdx = currentLineText.indexOf(def_.close, (openIdx + def_.open.length));
       if (closeIdx === (-1)) {
         continue;
       }
@@ -721,9 +724,9 @@ if (canvas) {
         continue;
       }
       e.preventDefault();
-      let beforeText = currentLineText.substring(0, openIdx);
+      beforeText = currentLineText.substring(0, openIdx);
       let targetText = currentLineText.substring((openIdx + def_.open.length), closeIdx).trim();
-      let afterText = currentLineText.substring((closeIdx + def_.close.length));
+      afterText = currentLineText.substring((closeIdx + def_.close.length));
       textNode.nodeValue = beforeText;
       let newNode;
       if (def_.className) {
@@ -734,7 +737,7 @@ if (canvas) {
           newNode.innerText = targetText;
         } else if (def_.isWave) {
           for (let i = 0; i < targetText.length; i += 1) {
-            const charSpan = document.createElement("span");
+            charSpan = document.createElement("span");
             charSpan.className = "kinetic-wave-char";
             charSpan.innerText = targetText[i];
             charSpan.style.animationDelay = (i * 0.1) + "s";
@@ -750,8 +753,8 @@ if (canvas) {
         playAeroClickSound(500, 0.05);
       }
       range.insertNode(newNode);
-      const trailingText = afterText + (((e.key === " ") ? " " : "\n"));
-      const trailingNode = document.createTextNode(trailingText);
+      trailingText = afterText + (((e.key === " ") ? " " : "\n"));
+      trailingNode = document.createTextNode(trailingText);
       newNode.parentNode.insertBefore(trailingNode, newNode.nextSibling);
       const newRange = document.createRange();
       newRange.setStart(trailingNode, trailingText.length);
@@ -819,7 +822,7 @@ if (canvas) {
       }
       if (def_.isCalendarDesk) {
         const now = new Date();
-        const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+        months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
         newNode.innerHTML = `<div class="cal-deck-top">${months[now.getMonth()]}</div><div class="cal-deck-body">${now.getDate()}</div>`;
         function on_click_12() {
           playAeroClickSound(700, 0.05);
@@ -1141,16 +1144,16 @@ if (canvas) {
         newNode.addEventListener("click", on_click_33);
       }
       if (def_.isMultiDuplex) {
-        const selectRange = document.createRange();
+        selectRange = document.createRange();
         selectRange.setStart(textNode, openIdx);
         selectRange.setEnd(textNode, range.startOffset);
         selectRange.deleteContents();
         newNode.setAttribute("contenteditable", "false");
-        const leftInput = document.createElement("div");
+        leftInput = document.createElement("div");
         leftInput.className = "input-left";
         leftInput.setAttribute("contenteditable", "true");
         leftInput.innerText = "Hello";
-        const rightInput = document.createElement("div");
+        rightInput = document.createElement("div");
         rightInput.className = "input-right";
         rightInput.setAttribute("contenteditable", "true");
         rightInput.innerText = "World";
@@ -1306,13 +1309,13 @@ function importKeydownFile(inputEvent) {
     return;
   }
   fileReaderInstance = new FileReader();
-  function fn_readevent(readEvent) {
-    let fullFileStringContent;
+  function onload_2(readEvent) {
+    let fullFileStringContent, closingGateIndexValue, pureContentTextOffset;
     fullFileStringContent = readEvent.target.result;
     if (fullFileStringContent.startsWith("---")) {
-      const closingGateIndexValue = fullFileStringContent.indexOf("---", 3);
+      closingGateIndexValue = fullFileStringContent.indexOf("---", 3);
       if (closingGateIndexValue !== (-1)) {
-        const pureContentTextOffset = closingGateIndexValue + 3;
+        pureContentTextOffset = closingGateIndexValue + 3;
         canvas.innerHTML = fullFileStringContent.substring(pureContentTextOffset).trim();
         autoSaveCanvasContent();
         return;
@@ -1321,7 +1324,7 @@ function importKeydownFile(inputEvent) {
     canvas.innerHTML = fullFileStringContent;
     autoSaveCanvasContent();
   }
-  fileReaderInstance.onload = fn_readevent;
+  fileReaderInstance.onload = onload_2;
   fileReaderInstance.readAsText(fileTarget);
 }
 function on_domcontentloaded_oojt_3() {

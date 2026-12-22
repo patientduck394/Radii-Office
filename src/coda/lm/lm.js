@@ -4,7 +4,7 @@ function fn_root_ms1v(root) {
   let dec, enc;
   class Model {
     constructor(cfg, T) {
-      let hd, half, d;
+      let hd, half, a, d;
       this.cfg = cfg;
       this.T = T;
       this.d = cfg.dim;
@@ -20,7 +20,7 @@ function fn_root_ms1v(root) {
       this.sin = new Float32Array((this.ctx * half));
       for (let p = 0; p < this.ctx; p += 1) {
         for (let i = 0; i < half; i += 1) {
-          const a = p * Math.pow((cfg.theta || 10000), ((-i) / half));
+          a = p * Math.pow((cfg.theta || 10000), ((-i) / half));
           this.cos[((p * half) + i)] = Math.cos(a);
           this.sin[((p * half) + i)] = Math.sin(a);
         }
@@ -47,8 +47,9 @@ function fn_root_ms1v(root) {
       this.pos = 0;
     }
     static matvec(out, W, x, rows, cols) {
+      let s;
       for (let i = 0, o = 0; i < rows; i += 1, o += cols) {
-        let s = 0;
+        s = 0;
         for (let j = 0; j < cols; j += 1) {
           s += W[(o + j)] * x[j];
         }
@@ -67,10 +68,10 @@ function fn_root_ms1v(root) {
       }
     }
     step(tok) {
-      let x, xn, q, k, v, ao, o, M, E, scale;
+      let x, xn, q, k, v, ao, o, M, E, scale, P, c, q0, q1, k0, k1, base, att, mx, kb, sum, e, w, vb, a;
       const { d, hd, H, L, ff, ctx, T } = this, half = hd / 2, pos = this.pos;
       if (pos >= ctx) {
-        throw new Error("context is full");
+        throw Error("context is full");
       }
       x = this.x;
       xn = this.xn;
@@ -86,7 +87,7 @@ function fn_root_ms1v(root) {
       }
       scale = 1 / Math.sqrt(hd);
       for (let l = 0; l < L; l += 1) {
-        const P = T.layers[l];
+        P = T.layers[l];
         M.rms(xn, x, P.attnNorm, d);
         M.matvec(q, P.wq, xn, d, d);
         M.matvec(k, P.wk, xn, d, d);
@@ -94,28 +95,28 @@ function fn_root_ms1v(root) {
         for (let h = 0; h < H; h += 1) {
           const b = h * hd;
           for (let i = 0; i < half; i += 1) {
-            const c = this.cos[((pos * half) + i)];
+            c = this.cos[((pos * half) + i)];
             const s = this.sin[((pos * half) + i)];
-            const q0 = q[(b + i)];
-            const q1 = q[((b + i) + half)];
+            q0 = q[(b + i)];
+            q1 = q[((b + i) + half)];
             q[(b + i)] = (q0 * c) - (q1 * s);
             q[((b + i) + half)] = (q1 * c) + (q0 * s);
-            const k0 = k[(b + i)];
-            const k1 = k[((b + i) + half)];
+            k0 = k[(b + i)];
+            k1 = k[((b + i) + half)];
             k[(b + i)] = (k0 * c) - (k1 * s);
             k[((b + i) + half)] = (k1 * c) + (k0 * s);
           }
         }
-        const base = (l * ctx) * d;
+        base = (l * ctx) * d;
         this.kc.set(k, (base + (pos * d)));
         this.vc.set(v, (base + (pos * d)));
-        const att = this.att;
+        att = this.att;
         for (let h = 0; h < H; h += 1) {
           const b = h * hd;
-          let mx = -1e30;
+          mx = -1e30;
           for (let t = 0; t <= pos; t += 1) {
             let s = 0;
-            const kb = (base + (t * d)) + b;
+            kb = (base + (t * d)) + b;
             for (let i = 0; i < hd; i += 1) {
               s += q[(b + i)] * this.kc[(kb + i)];
             }
@@ -125,9 +126,9 @@ function fn_root_ms1v(root) {
               mx = s;
             }
           }
-          let sum = 0;
+          sum = 0;
           for (let t = 0; t <= pos; t += 1) {
-            const e = Math.exp((att[t] - mx));
+            e = Math.exp((att[t] - mx));
             att[t] = e;
             sum += e;
           }
@@ -135,8 +136,8 @@ function fn_root_ms1v(root) {
             ao[(b + i)] = 0;
           }
           for (let t = 0; t <= pos; t += 1) {
-            const w = att[t] / sum;
-            const vb = (base + (t * d)) + b;
+            w = att[t] / sum;
+            vb = (base + (t * d)) + b;
             for (let i = 0; i < hd; i += 1) {
               ao[(b + i)] += w * this.vc[(vb + i)];
             }
@@ -150,7 +151,7 @@ function fn_root_ms1v(root) {
         M.matvec(this.h1, P.w1, xn, ff, d);
         M.matvec(this.h3, P.w3, xn, ff, d);
         for (let i = 0; i < ff; i += 1) {
-          const a = this.h1[i];
+          a = this.h1[i];
           this.h1[i] = (a / ((1 + Math.exp((-a))))) * this.h3[i];
         }
         M.matvec(o, P.w2, this.h1, d, ff);
@@ -179,11 +180,11 @@ function fn_root_ms1v(root) {
     return Float32Array.from(lg);
   }
   function sample(logits, o) {
-    let V, temp, idx, kk, mx, ps, sum, cut, acc, tp, tot, r;
+    let V, temp, b, idx, kk, mx, ps, sum, p, cut, acc, tp, tot, r;
     V = logits.length;
     temp = (o.temp == null) ? 0.7 : o.temp;
     if (temp <= 0) {
-      let b = 0;
+      b = 0;
       for (let i = 1; i < V; i += 1) {
         if (logits[i] > logits[b]) {
           b = i;
@@ -191,13 +192,19 @@ function fn_root_ms1v(root) {
       }
       return b;
     }
-    idx = Array.from({length: V}, (_, i) => i).sort((a, b) => (logits[b] - logits[a]));
+    function from_fn(_, i) {
+      return i;
+    }
+    function compare_a(a, b) {
+      return logits[b] - logits[a];
+    }
+    idx = Array.from({length: V}, from_fn).sort(compare_a);
     kk = Math.min((o.topK || 40), V);
     mx = logits[idx[0]];
     ps = [];
     sum = 0;
     for (let i = 0; i < kk; i += 1) {
-      const p = Math.exp((((logits[idx[i]] - mx)) / temp));
+      p = Math.exp((((logits[idx[i]] - mx)) / temp));
       ps.push(p);
       sum += p;
     }
@@ -227,7 +234,7 @@ function fn_root_ms1v(root) {
   dec = ((typeof TextDecoder) !== "undefined") ? new TextDecoder("utf-8", {fatal: false}) : null;
   enc = ((typeof TextEncoder) !== "undefined") ? new TextEncoder() : null;
   async function generate(model, prompt, opts) {
-    let bytes, lg, out, max;
+    let bytes, lg, out, max, t;
     opts = opts || {};
     bytes = Array.from(enc.encode(prompt));
     if (bytes.length > (model.ctx - 8)) {
@@ -238,20 +245,26 @@ function fn_root_ms1v(root) {
     out = [];
     max = Math.min((opts.max || 200), ((model.ctx - bytes.length) - 1));
     for (let i = 0; i < max; i += 1) {
-      const t = sample(lg, opts);
+      t = sample(lg, opts);
       out.push(t);
       const text = dec.decode(new Uint8Array(out));
       if (opts.onText) {
         opts.onText(text);
       }
-      if (opts.stop && opts.stop.some((s) => (text.indexOf(s) >= 0))) {
+      function any_s(s) {
+        return text.indexOf(s) >= 0;
+      }
+      if (opts.stop && opts.stop.some(any_s)) {
         break;
       }
       if (opts.shouldStop && opts.shouldStop()) {
         break;
       }
       if ((i % 8) === 7) {
-        await new Promise((r) => setTimeout(r, 0));
+        function fn_r(r) {
+          return setTimeout(r, 0);
+        }
+        await new Promise(fn_r);
       }
       lg = model.step(t);
     }
@@ -269,19 +282,22 @@ function fn_root_ms1v(root) {
     return text;
   }
   async function load(base) {
-    let cfg, buf, T, dv, model;
+    let cfg, buf, T, dv, model, lg, top, ok;
     base = base || "";
     cfg = await ((await fetch((base + "coda-lm.json")))).json();
     buf = await ((await fetch((base + "coda-lm.bin")))).arrayBuffer();
     T = {layers: []};
     dv = new DataView(buf);
     function get(name) {
-      let t, n, rows, cols, i8;
+      let t, n, rows, cols, i8, s;
       t = cfg.tensors[name];
       if (!t) {
-        throw new Error(("missing tensor " + name));
+        throw Error(("missing tensor " + name));
       }
-      n = t.shape.reduce((a, b) => (a * b), 1);
+      function reduce_a(a, b) {
+        return a * b;
+      }
+      n = t.shape.reduce(reduce_a, 1);
       if (t.type === "f32") {
         const a = new Float32Array(n);
         for (let i = 0; i < n; i += 1) {
@@ -294,7 +310,7 @@ function fn_root_ms1v(root) {
       const a = new Float32Array(n);
       i8 = new Int8Array(buf, t.offset, n);
       for (let r = 0; r < rows; r += 1) {
-        const s = dv.getFloat32((t.scaleOffset + (r * 4)), true);
+        s = dv.getFloat32((t.scaleOffset + (r * 4)), true);
         for (let c = 0; c < cols; c += 1) {
           a[((r * cols) + c)] = i8[((r * cols) + c)] * s;
         }
@@ -308,10 +324,22 @@ function fn_root_ms1v(root) {
     }
     model = new Model(cfg, T);
     if (cfg.selfcheck) {
-      const lg = model.feed(cfg.selfcheck.bytes);
-      const top = Array.from(lg).map((v, i) => [v, i]).sort((a, b) => (b[0] - a[0])).slice(0, 5);
-      const ok = cfg.selfcheck.top.every((t, i) => ((top[i][1] === t[0]) && (Math.abs((top[i][0] - t[1])) < 0.05)));
-      model.selfcheck = {ok: ok, got: top.map((x) => [x[1], (+x[0].toFixed(3))]), want: cfg.selfcheck.top};
+      lg = model.feed(cfg.selfcheck.bytes);
+      function map_v(v, i) {
+        return [v, i];
+      }
+      function compare_a_2(a, b) {
+        return b[0] - a[0];
+      }
+      top = Array.from(lg).map(map_v).sort(compare_a_2).slice(0, 5);
+      function all_t(t, i) {
+        return (top[i][1] === t[0]) && (Math.abs((top[i][0] - t[1])) < 0.05);
+      }
+      ok = cfg.selfcheck.top.every(all_t);
+      function map_x(x) {
+        return [x[1], (+x[0].toFixed(3))];
+      }
+      model.selfcheck = {ok: ok, got: top.map(map_x), want: cfg.selfcheck.top};
       model.reset();
     }
     return model;

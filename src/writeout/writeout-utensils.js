@@ -84,43 +84,43 @@
     return (((((((("<defs>" + defsOf(K, c)) + "</defs>") + ((o.tip || ""))) + bodyOf(K, o.x, o.y, o.w, o.h, o.r)) + ((o.dome ? domeOf(K, c, o.x, o.by, o.w, o.bh) : bandOf(K, c, o.x, o.by, o.w, o.bh)))) + (((!o.cap) ? "" : (((((((((((((((((((("<rect x=\"" + ((o.x - 1))) + "\" y=\"") + ((o.y - 1))) + "\" width=\"") + ((o.w + 2))) + "\" height=\"") + Math.min(9, (o.h * 0.2))) + "\" fill=\"") + c) + "\" fill-opacity=\".9\" clip-path=\"url(#k") + K) + ")\"/><rect x=\"") + o.x) + "\" y=\"") + (((o.y + Math.min(9, (o.h * 0.2))) - 0.4))) + "\" width=\"") + o.w) + "\" height=\"1.2\" fill=\"#fff\" fill-opacity=\".55\" clip-path=\"url(#k") + K) + ")\"/>")))) + ((o.band2 ? bandOf(K, c, o.x, o.band2[0], o.w, o.band2[1]) : ""))) + rimOf(o.x, o.y, o.w, o.h, o.r)) + ((o.extra || ""));
   }
   pill = fn_k_6;
-  function fn_c_4(c, K) {
+  function ch_2(c, K) {
     return pill(K, c, {x: 22, y: 2, w: 20, h: 50, r: 7, by: 18, bh: 11, tip: tipOf(K, c, "M25.5 50V59.6L37 56.6V50Z"), extra: (lineOf("M26 8h8") + lineOf("M26 41h12"))});
   }
-  function fn_c_5(c, K) {
+  function gs_2(c, K) {
     return (((((((((((((((((("<defs>" + defsOf(K, c)) + "</defs><path d=\"M25.6 50c-.8 3.4-.2 7 1.2 8.4 2 1.4 7.6-.4 8.8-2.2 1-1.8-.4-6.2-.4-6.2Z\" fill=\"url(#t") + K) + ")\" fill-opacity=\"1\" stroke=\"") + dk(c, 0.22)) + "\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M28 49.6c0 0-1.4 8.8-.2 10.2 1.2 1.2 6.4-.8 7.4-2.4 1-1.4-.2-7.8-.2-7.8Z\" fill=\"url(#t") + K) + ")\" fill-opacity=\"1\" stroke=\"") + dk(c, 0.05)) + "\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>") + bodyOf(K, 22, 2, 20, 50, 7)) + bandOf(K, c, 22, 17, 20, 11)) + "<rect x=\"20\" y=\"29.4\" width=\"24\" height=\"4\" fill=\"") + c) + "\" fill-opacity=\".3\" clip-path=\"url(#k") + K) + ")\"/>") + rimOf(22, 2, 20, 50, 7)) + specOf(36, 12, 1.8);
   }
-  function fn_c_6(c, K) {
+  function fm_2(c, K) {
     return pill(K, c, {x: 18, y: 2, w: 28, h: 48, r: 10, by: 16, bh: 14, dome: true, tip: tipOf(K, c, "M23 48v8.4c0 2.2 1.4 3.6 3.4 3.6H37.6c2 0 3.4-1.4 3.4-3.6V48Z"), extra: (lineOf("M24 9h10") + lineOf("M24 41h16"))});
   }
-  function fn_c_7(c, K) {
+  function ft_2(c, K) {
     return pill(K, c, {x: 26, y: 2, w: 12, h: 44, r: 6, by: 14, bh: 8, band2: [28, 4], tip: tipOf(K, c, "M27.6 44.5L32 60l4.4-15.5Z"), extra: (((("<rect x=\"37\" y=\"6\" width=\"2.6\" height=\"14\" rx=\"1.3\" fill=\"" + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.2\"/>")});
   }
-  function fn_c_8(c, K) {
+  function pc_2(c, K) {
     return ((((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M25 45L32 60l7-15Z")) + "<rect x=\"25.4\" y=\"1\" width=\"13.2\" height=\"8\" rx=\"3\" fill=\"#f6b1c2\" stroke=\"#d98ba0\" stroke-width=\"1.3\"/>") + bodyOf(K, 25, 8, 14, 38, 2.5)) + bandOf(K, c, 25, 17, 14, 12)) + "<path d=\"M29 8v38M35 8v38\" stroke=\"") + RING) + "\" stroke-width=\"1\" opacity=\".7\"/>") + rimOf(25, 8, 14, 38, 2.5)) + "<rect x=\"24.4\" y=\"7.4\" width=\"15.2\" height=\"4\" fill=\"#cfd3dd\" stroke=\"") + RING) + "\" stroke-width=\"1.2\"/>") + specOf(36, 34, 1.6);
   }
-  function fn_c_9(c, K) {
+  function cr_2(c, K) {
     return pill(K, c, {x: 24, y: 4, w: 16, h: 46, r: 3.5, by: 17, bh: 15, tip: tipOf(K, c, "M24.8 49l2.4 8.6c.5 1.6 2 2.4 4.8 2.4s4.3-.8 4.8-2.4l2.4-8.6Z"), extra: ((((("<path d=\"M27 21.6h10M27 25.6h10M27 29h6\" stroke=\"#fff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>" + "<path d=\"M24 4l3-2.6 5 2 5-2 3 2.6\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/>")});
   }
-  function fn_c_10(c, K) {
+  function cl_2(c, K) {
     return pill(K, c, {x: 25, y: 3, w: 14, h: 49, r: 3, by: 8, bh: 9, tip: tipOf(K, c, "M26 50l1.6 6 2.4 3.6 2-1.8 2.4 1.8 2.2-3.6 1.4-6Z"), extra: (((((("<circle cx=\"30\" cy=\"28\" r=\".9\" fill=\"" + RING) + "\"/><circle cx=\"34.4\" cy=\"35\" r=\".8\" fill=\"") + RING) + "\"/><circle cx=\"31\" cy=\"43\" r=\".9\" fill=\"") + RING) + "\"/>")});
   }
-  function fn_c_11(c, K) {
+  function wc_2(c, K) {
     return ((((((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M27.4 41c-.4 7 1.8 13 4.6 19 2.8-6 5-12 4.6-19Z")) + bodyOf(K, 28, 1, 8, 34, 4)) + rimOf(28, 1, 8, 34, 4)) + padOf(26.4, 33, 11.2, 11, 2.4)) + "<defs><clipPath id=\"f") + K) + "\"><rect x=\"26.4\" y=\"33\" width=\"11.2\" height=\"11\" rx=\"2.4\"/></clipPath></defs><rect x=\"24\" y=\"36\" width=\"16\" height=\"5\" fill=\"") + c) + "\" fill-opacity=\".55\" stroke=\"") + dk(c, 0.12)) + "\" stroke-opacity=\".8\" stroke-width=\"1.3\" clip-path=\"url(#f") + K) + ")\"/>") + specOf(31, 12, 1.4);
   }
-  function fn_c_12(c, K) {
+  function dr_2(c, K) {
     return (((((((((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M21.6 43h20.8l-1 8-2 1.6-1.6 5.6-2-1.8-1.6 2.6-1.4-2.2-1.8 2.4-1.6-2-2 1.4-1.6-5.4-1.2-1.4Z")) + "<path d=\"M25.4 45v11M29 45v13M33 45v14M37 45v11\" stroke=\"") + dk(c, 0.2)) + "\" stroke-width=\".9\" opacity=\".5\"/>") + bodyOf(K, 28, 1, 8, 30, 4)) + rimOf(28, 1, 8, 30, 4)) + padOf(20.4, 29, 23.2, 14, 2.6)) + "<defs><clipPath id=\"f") + K) + "\"><rect x=\"20.4\" y=\"29\" width=\"23.2\" height=\"14\" rx=\"2.6\"/></clipPath></defs><rect x=\"18\" y=\"32.4\" width=\"28\" height=\"6\" fill=\"") + c) + "\" fill-opacity=\".55\" stroke=\"") + dk(c, 0.12)) + "\" stroke-opacity=\".8\" stroke-width=\"1.3\" clip-path=\"url(#f") + K) + ")\"/>") + specOf(31, 10, 1.4);
   }
-  function fn_c_13(c, K) {
+  function nn_2(c, K) {
     return (((((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M28 50l4 10 4-10Z")) + bodyOf(K, 24, 1, 16, 50, 8)) + "<rect x=\"28.4\" y=\"6\" width=\"7.2\" height=\"40\" rx=\"3.6\" fill=\"") + c) + "\" fill-opacity=\".8\" stroke=\"") + dk(c, 0.12)) + "\" stroke-opacity=\".8\" stroke-width=\"1.3\"/><rect x=\"31\" y=\"8.4\" width=\"2.2\" height=\"35\" rx=\"1.1\" fill=\"#fff\"/>") + rimOf(24, 1, 16, 50, 8)) + "<rect x=\"28\" y=\"0\" width=\"8\" height=\"4\" rx=\"1.6\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.2\"/>";
   }
-  function fn_c_14(c, K) {
+  function gl_2(c, K) {
     return pill(K, c, {x: 24, y: 2, w: 16, h: 46, r: 7.5, by: 11, bh: 14, dome: true, tip: tipOf(K, c, "M27 46c0 6.4 1.8 10.4 5 14 3.2-3.6 5-7.6 5-14Z"), extra: "<path d=\"M32 15.4l1.5 3.3 3.5.4-2.6 2.4.7 3.5L32 23.4l-3.1 1.6.7-3.5-2.6-2.4 3.5-.4z\" fill=\"#fff\"/>"});
   }
-  function fn_c_15(c, K) {
+  function ha_2(c, K) {
     return (((((((((((("<defs>" + defsOf(K, c)) + "</defs><ellipse cx=\"32\" cy=\"56.6\" rx=\"15\" ry=\"4.4\" fill=\"none\" stroke=\"") + RING) + "\" stroke-width=\"4.6\"/><ellipse cx=\"32\" cy=\"56.6\" rx=\"15\" ry=\"4.4\" fill=\"none\" stroke=\"") + PALE) + "\" stroke-width=\"2.6\"/><ellipse cx=\"32\" cy=\"56.6\" rx=\"15\" ry=\"4.4\" fill=\"none\" stroke=\"") + c) + "\" stroke-width=\"2.6\" stroke-opacity=\".6\"/>") + tipOf(K, c, "M28 46l4 12 4-12Z")) + bodyOf(K, 26, 1, 12, 46, 6)) + bandOf(K, c, 26, 10, 12, 9)) + rimOf(26, 1, 12, 46, 6)) + specOf(35, 30, 1.6);
   }
-  function fn_c_16(c, K) {
+  function ls_2(c, K) {
     let rope, loop, tail;
     function fn_d_2(d, w) {
       return ((("<path d=\"" + d) + "\" fill=\"none\" stroke-linecap=\"round\" stroke-width=\"") + w) + "\"";
@@ -130,101 +130,101 @@
     tail = "M32 40c-5 5 4 8 0 13-1 3-.4 4.4 0 7";
     return (((((((((((((((((((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + rope(loop, 7.4)) + " stroke=\"") + RING) + "\"/>") + rope(loop, 5)) + " stroke=\"") + PALE) + "\"/>") + rope(loop, 5)) + " stroke=\"") + c) + "\" stroke-opacity=\".6\" stroke-dasharray=\"1.8 3.4\"/>") + rope(tail, 7)) + " stroke=\"") + RING) + "\"/>") + rope(tail, 4.6)) + " stroke=\"") + PALE) + "\"/>") + padOf(26, 33, 12, 8, 3)) + "<rect x=\"24\" y=\"35\" width=\"16\" height=\"3.4\" fill=\"") + c) + "\" fill-opacity=\".55\" stroke=\"") + dk(c, 0.12)) + "\" stroke-opacity=\".8\" stroke-width=\"1.2\"/>") + specOf(14, 12, 1.8);
   }
-  function fn_c_17(c, K) {
+  function gf_2(c, K) {
     return ((((((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M17 43L7 60h50L47 43Z", 0.34)) + bodyOf(K, 25, 1, 14, 28, 4)) + bandOf(K, c, 25, 8, 14, 9)) + rimOf(25, 1, 14, 28, 4)) + "<path d=\"M21 28h22l4.4 13H16.6Z\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"32\" cy=\"42\" rx=\"15.4\" ry=\"3.6\" fill=\"") + c) + "\" fill-opacity=\".6\" stroke=\"") + dk(c, 0.12)) + "\" stroke-opacity=\".8\" stroke-width=\"1.4\"/>") + specOf(38, 41.6, 2.4);
   }
-  function fn_c_18(c, K) {
+  function sm_2(c, K) {
     return (((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M16 44h32v9c0 3.6-2.4 6-6 6H22c-3.6 0-6-2.4-6-6Z")) + "<circle cx=\"32\" cy=\"10\" r=\"8.6\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.6\"/>") + specOf(28, 7, 2.6)) + padOf(29, 17.6, 6, 15, 1.6)) + bodyOf(K, 14, 31, 36, 14, 5)) + bandOf(K, c, 14, 35, 36, 6)) + rimOf(14, 31, 36, 14, 5);
   }
-  function fn_c_19(c, K) {
+  function tp_2(c, K) {
     return (((((((((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M26 48h12v8.6l-2 1.4 2 2-2 .6-2-1.2-2 1.2-2-1.2-2 1.2-2-.6 2-2-2-1.4Z")) + "<circle cx=\"32\" cy=\"25\" r=\"22\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.6\"/><circle cx=\"32\" cy=\"25\" r=\"15.4\" fill=\"none\" stroke=\"") + c) + "\" stroke-opacity=\".55\" stroke-width=\"7.6\"/><circle cx=\"32\" cy=\"25\" r=\"19.2\" fill=\"none\" stroke=\"") + dk(c, 0.12)) + "\" stroke-opacity=\".8\" stroke-width=\"1.2\"/><circle cx=\"32\" cy=\"25\" r=\"11.6\" fill=\"none\" stroke=\"") + dk(c, 0.12)) + "\" stroke-opacity=\".8\" stroke-width=\"1.2\"/><circle cx=\"32\" cy=\"25\" r=\"8\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.6\"/>") + specOf(44, 12, 2.4);
   }
-  function fn_c_20(c, K) {
+  function sb_2(c, K) {
     return pill(K, c, {x: 26, y: 2, w: 12, h: 40, r: 6, by: 10, bh: 9, tip: (((((((((("<path d=\"M27.4 40h9.2l-2 10h-5.2Z\" fill=\"" + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M29.6 50h4.8L33 57h-2z\" fill=\"") + c) + "\" fill-opacity=\".6\" stroke=\"") + dk(c, 0.1)) + "\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"58.4\" r=\"1.8\" fill=\"") + c) + "\"/>"), extra: ((((("<rect x=\"37\" y=\"5\" width=\"2.6\" height=\"16\" rx=\"1.3\" fill=\"" + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.2\"/>") + lineOf("M27.6 30h8.8M27.6 33h8.8M27.6 36h8.8"))});
   }
-  function fn_c_21(c, K) {
+  function fp_2(c, K) {
     return pill(K, c, {x: 25, y: 2, w: 14, h: 36, r: 6.5, by: 8, bh: 8, band2: [27, 3], tip: (((((((((("<path d=\"M26 40c1 7 3 13 6 20 3-7 5-13 6-20Z\" fill=\"url(#t" + K) + ")\" fill-opacity=\"1\" stroke=\"") + dk(c, 0.1)) + "\" stroke-opacity=\".85\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M32 49v10\" stroke=\"") + dk(c, 0.2)) + "\" stroke-width=\"1\"/><circle cx=\"32\" cy=\"48\" r=\"1.3\" fill=\"") + PALE) + "\" stroke=\"") + dk(c, 0.2)) + "\" stroke-width=\".8\"/>"), extra: ((((("<rect x=\"26.6\" y=\"37\" width=\"10.8\" height=\"4\" rx=\"1.4\" fill=\"" + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.3\"/>") + specOf(35, 22, 1.8))});
   }
-  function fn_c_22(c, K) {
+  function cb_2(c, K) {
     return pill(K, c, {x: 27, y: 2, w: 10, h: 36, r: 5, by: 9, bh: 7, tip: tipOf(K, c, "M27.4 37h9.2c.6 6-1 13-4.6 23-3.6-10-5.2-17-4.6-23Z"), extra: lineOf("M28.4 22h7.2M28.4 26h7.2")});
   }
-  function fn_c_23(c, K) {
+  function cc_2(c, K) {
     return ((((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M25.6 49l1 5.6 2.6 5.4 2.4-2 2.6 2 2.2-5.4 1.4-5.6Z")) + "<path d=\"M25.4 5l3-2.4 3.4 1.6 3.6-1.6 3 2.4.4 44.6H25z\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M28 10l2 5M34 20l-2 4M30 32l3 4M35 40l-2 5\" stroke=\"") + RING) + "\" stroke-width=\"1.1\" stroke-linecap=\"round\"/><rect x=\"25\" y=\"26\" width=\"14\" height=\"9\" fill=\"") + c) + "\" fill-opacity=\".55\" stroke=\"") + dk(c, 0.12)) + "\" stroke-opacity=\".8\" stroke-width=\"1.3\"/>";
   }
-  function fn_c_24(c, K) {
+  function op_2(c, K) {
     return pill(K, c, {x: 21, y: 8, w: 22, h: 42, r: 4.5, by: 22, bh: 14, tip: tipOf(K, c, "M22 48.6h20l-3 11.4H25Z"), extra: ((((("<path d=\"M21.8 8l4-2.6h12.4l4 2.6\" fill=\"" + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>") + "<path d=\"M26 26h12M26 30h8\" stroke=\"#fff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>")});
   }
-  function fn_c_25(c, K) {
+  function sp_2(c, K) {
     return (((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M32 52L21 60h22Z", 0.4)) + padOf(28.6, 45, 6.8, 7, 1.6)) + padOf(23.4, 2, 17.2, 11, 3.4)) + bodyOf(K, 20.4, 12, 23.2, 34, 6)) + domeOf(K, c, 20.4, 20, 23.2, 15)) + rimOf(20.4, 12, 23.2, 34, 6)) + "<path d=\"M26 26c2 3 3 4 6 7s4-4 6-7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>";
   }
-  function fn_c_26(c, K) {
+  function pr_2(c, K) {
     return ((((((((((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M22 52h20l-3 8H25Z")) + "<rect x=\"29.6\" y=\"1\" width=\"6.8\" height=\"17\" rx=\"3.4\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.6\"/><path d=\"M33 18v8h-9v8\" fill=\"none\" stroke=\"") + RING) + "\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>") + bodyOf(K, 10, 33, 44, 19, 9.5)) + "<rect x=\"24\" y=\"31\" width=\"16\" height=\"23\" fill=\"") + c) + "\" fill-opacity=\".55\" stroke=\"") + dk(c, 0.12)) + "\" stroke-opacity=\".8\" stroke-width=\"1.3\" clip-path=\"url(#k") + K) + ")\"/>") + rimOf(10, 33, 44, 19, 9.5)) + specOf(18, 39, 2.2);
   }
-  function fn_c_27(c, K) {
+  function sg_2(c, K) {
     return (((((((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M18 46c2 4 3 8 3 11 3 2 7 3 11 3 4 0 7-1 9-3l1-11Z")) + "<path d=\"M15 22c0-6 6-9 10-7 4-3 10-3 12 0 5-2 11 1 11 7l1.6 22c0 3-1.6 4.6-4.6 4.6H19c-3 0-4.6-1.6-4.6-4.6Z\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"24\" cy=\"26\" rx=\"3\" ry=\"2.2\" fill=\"") + RING) + "\"/><ellipse cx=\"37\" cy=\"23\" rx=\"2.4\" ry=\"1.8\" fill=\"") + RING) + "\"/><ellipse cx=\"43\" cy=\"33\" rx=\"2.8\" ry=\"2\" fill=\"") + RING) + "\"/><ellipse cx=\"28\" cy=\"38\" rx=\"3.2\" ry=\"2.2\" fill=\"") + RING) + "\"/>") + specOf(21, 20, 2.4);
   }
-  function fn_c_28(c, K) {
+  function bd_2(c, K) {
     return pill(K, c, {x: 21, y: 10, w: 22, h: 34, r: 8, by: 20, bh: 14, dome: true, tip: tipOf(K, c, "M24.6 42c0 8 3.4 12.4 7.4 18 4-5.6 7.4-10 7.4-18Z"), extra: (((((((("<rect x=\"25\" y=\"1\" width=\"14\" height=\"10\" rx=\"3.6\" fill=\"" + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.6\"/><rect x=\"25.6\" y=\"40\" width=\"12.8\" height=\"5\" rx=\"1.8\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.4\"/>")});
   }
-  function fn_c_29(c, K) {
+  function mw_2(c, K) {
     return (((((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M32 42.6l3.6 7.6 8.2 1-6 5.6 1.6 8.2L32 60l-7.4 4.4 1.6-8.2-6-5.6 8.2-1z")) + bodyOf(K, 29, 1, 6, 42, 3)) + bandOf(K, c, 29, 8, 6, 7)) + bandOf(K, c, 29, 30, 6, 4)) + rimOf(29, 1, 6, 42, 3)) + "<circle cx=\"19\" cy=\"46\" r=\"1.3\" fill=\"") + c) + "\"/><circle cx=\"46\" cy=\"44\" r=\"1.1\" fill=\"") + c) + "\"/><circle cx=\"46\" cy=\"58\" r=\"1.2\" fill=\"") + c) + "\"/>") + specOf(30.4, 18, 1.2);
   }
-  function fn_c_30(c, K) {
+  function gp_2(c, K) {
     return pill(K, c, {x: 26, y: 2, w: 12, h: 34, r: 6, by: 8, bh: 22, tip: (((((((((((((((((((("<rect x=\"27\" y=\"35\" width=\"10\" height=\"12\" rx=\"3\" fill=\"" + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.5\"/><circle cx=\"30\" cy=\"39\" r=\".9\" fill=\"") + RING) + "\"/><circle cx=\"34\" cy=\"39\" r=\".9\" fill=\"") + RING) + "\"/><circle cx=\"30\" cy=\"43\" r=\".9\" fill=\"") + RING) + "\"/><circle cx=\"34\" cy=\"43\" r=\".9\" fill=\"") + RING) + "\"/><path d=\"M28.4 47h7.2l-1.4 8h-4.4Z\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"57.6\" r=\"2\" fill=\"") + c) + "\" stroke=\"") + dk(c, 0.2)) + "\" stroke-width=\"1\"/>"), extra: ((((("<rect x=\"37\" y=\"5\" width=\"2.6\" height=\"12\" rx=\"1.3\" fill=\"" + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.2\"/>") + specOf(29.8, 14, 1.4))});
   }
-  function fn_c_31(c, K) {
+  function bp_2(c, K) {
     return pill(K, c, {x: 26, y: 1, w: 12, h: 38, r: 6, by: 9, bh: 8, band2: [28, 3], tip: tipOf(K, c, "M27.6 38h8.8c.6 6-1 13-4.4 22-3.4-9-5-16-4.4-22Z", 0.78), extra: specOf(35, 21, 1.6)});
   }
-  function fn_c_32(c, K) {
+  function ws_2(c, K) {
     return (((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M32 37c-9 0-14 5-13 11.6.6 4.4 3.6 7 6.2 8.6l2 2.8 4-1.4 4.4 1.4 2.4-2.8c3.2-2 5.2-5 5.6-8.4C43.8 42 40 37 32 37Z", 0.7)) + "<circle cx=\"32\" cy=\"48\" r=\"6.2\" fill=\"none\" stroke=\"") + dk(c, 0.15)) + "\" stroke-opacity=\".85\" stroke-width=\"1.3\"/><path d=\"M32 43.6l1.4 3 3 .4-2.2 2 .6 3-2.8-1.5-2.8 1.5.6-3-2.2-2 3-.4z\" fill=\"#fff\" fill-opacity=\".85\"/><circle cx=\"32\" cy=\"9\" r=\"8\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.6\"/>") + specOf(28.4, 6.4, 2.4)) + padOf(29, 16, 6, 14, 1.6)) + padOf(21, 30, 22, 6.4, 3);
   }
-  function fn_c_33(c, K) {
+  function pp_2(c, K) {
     return (((((((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M28 40c0 6-.6 10-4 20h16c-3.4-10-4-14-4-20Z", 0.5)) + "<path d=\"M32 1c-6 0-9 3-9 7 0 3 1.6 5 4 6v3h10v-3c2.4-1 4-3 4-6 0-4-3-7-9-7z\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.6\"/>") + specOf(28, 6, 2.4)) + "<rect x=\"25.6\" y=\"16\" width=\"12.8\" height=\"4\" rx=\"1.4\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.4\"/>") + bodyOf(K, 27.4, 19, 9.2, 24, 3)) + bandOf(K, c, 27.4, 26, 9.2, 12)) + rimOf(27.4, 19, 9.2, 24, 3);
   }
-  function fn_c_34(c, K) {
+  function qu_2(c, K) {
     return (((((((((((("<defs>" + defsOf(K, c)) + "</defs>") + tipOf(K, c, "M26.4 42l5.4 8.4 4-3.4c-1 5-2.4 9-5 13-1.6-3-3-6-3.4-9z", 0.7)) + "<path d=\"M31 1C20 4 15 13 15 23c0 7 3 12 7 16l8-6c5-7 8-15 8-25-1-3-4-6-7-7z\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M31 3C31 16 28 28 22 38\" fill=\"none\" stroke=\"") + RING) + "\" stroke-width=\"1.3\"/><path d=\"M24 10l5 3M22 17l6 3M22 25l5 2\" stroke=\"") + c) + "\" stroke-opacity=\".7\" stroke-width=\"2\" stroke-linecap=\"round\"/>") + specOf(37, 14, 2.4);
   }
-  function fn_c_35(c, K) {
+  function er_2(c, K) {
     let b;
     b = "#4f7cd1";
     return (((((((((((((("<defs>" + defsOf(K, "#f4a3b5")) + "</defs>") + bodyOf(K, 16, 14, 32, 42, 8)) + "<rect x=\"14\" y=\"14\" width=\"36\" height=\"14\" fill=\"") + b) + "\" fill-opacity=\".6\" stroke=\"") + dk(b, 0.12)) + "\" stroke-opacity=\".8\" stroke-width=\"1.3\" clip-path=\"url(#k") + K) + ")\"/><rect x=\"14\" y=\"36\" width=\"36\" height=\"22\" fill=\"#f4a3b5\" fill-opacity=\".7\" stroke=\"#d9788f\" stroke-opacity=\".8\" stroke-width=\"1.3\" clip-path=\"url(#k") + K) + ")\"/>") + rimOf(16, 14, 32, 42, 8)) + "<path d=\"M22 20h14M22 24h8\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>") + specOf(42, 46, 2.6);
   }
-  ART = {ch: fn_c_4, gs: fn_c_5, fm: fn_c_6, ft: fn_c_7, pc: fn_c_8, cr: fn_c_9, cl: fn_c_10, wc: fn_c_11, dr: fn_c_12, nn: fn_c_13, gl: fn_c_14, ha: fn_c_15, ls: fn_c_16, gf: fn_c_17, sm: fn_c_18, tp: fn_c_19, sb: fn_c_20, fp: fn_c_21, cb: fn_c_22, cc: fn_c_23, op: fn_c_24, sp: fn_c_25, pr: fn_c_26, sg: fn_c_27, bd: fn_c_28, mw: fn_c_29, gp: fn_c_30, bp: fn_c_31, ws: fn_c_32, pp: fn_c_33, qu: fn_c_34, er: fn_c_35};
-  function fn_x_4(x, yb, w) {
+  ART = {ch: ch_2, gs: gs_2, fm: fm_2, ft: ft_2, pc: pc_2, cr: cr_2, cl: cl_2, wc: wc_2, dr: dr_2, nn: nn_2, gl: gl_2, ha: ha_2, ls: ls_2, gf: gf_2, sm: sm_2, tp: tp_2, sb: sb_2, fp: fp_2, cb: cb_2, cc: cc_2, op: op_2, sp: sp_2, pr: pr_2, sg: sg_2, bd: bd_2, mw: mw_2, gp: gp_2, bp: bp_2, ws: ws_2, pp: pp_2, qu: qu_2, er: er_2};
+  function chisel_2(x, yb, w) {
     return [(((((((((((("M" + ((x + 3.5))) + " ") + ((yb - 1))) + "V") + ((yb + 9.4))) + "L") + (((x + w) - 3))) + " ") + ((yb + 6.4))) + "V") + ((yb - 1))) + "Z")];
   }
-  function fn_x_5(x, yb, w) {
+  function bullet_2(x, yb, w) {
     return [(((((((((((((((((((((((("M" + ((x + 3))) + " ") + ((yb - 1))) + "V") + ((yb + 4.6))) + "Q") + ((x + 3))) + " ") + ((yb + 10.4))) + " ") + ((x + (w / 2)))) + " ") + ((yb + 10.4))) + "Q") + (((x + w) - 3))) + " ") + ((yb + 10.4))) + " ") + (((x + w) - 3))) + " ") + ((yb + 4.6))) + "V") + ((yb - 1))) + "Z")];
   }
-  function fn_x_6(x, yb, w) {
+  function cone_2(x, yb, w) {
     return [(((((((((((("M" + ((x + 4))) + " ") + ((yb - 1))) + "L") + ((x + (w / 2)))) + " ") + ((yb + 11))) + "L") + (((x + w) - 4))) + " ") + ((yb - 1))) + "Z")];
   }
-  function fn_x_7(x, yb, w) {
+  function wide_2(x, yb, w) {
     return [(((((((((((((((("M" + ((x + 1))) + " ") + ((yb - 1))) + "V") + ((yb + 7.4))) + "Q") + ((x + (w / 2)))) + " ") + ((yb + 11.4))) + " ") + (((x + w) - 1))) + " ") + ((yb + 7.4))) + "V") + ((yb - 1))) + "Z")];
   }
-  function fn_x_8(x, yb, w) {
+  function brush_2(x, yb, w) {
     return [(((((((((((((((((((((((((((("M" + ((x + 4))) + " ") + ((yb - 1))) + "C") + ((x + 4))) + " ") + ((yb + 6))) + " ") + (((x + (w / 2)) - 2))) + " ") + ((yb + 8))) + " ") + ((x + (w / 2)))) + " ") + ((yb + 11))) + "C") + (((x + (w / 2)) + 2))) + " ") + ((yb + 8))) + " ") + (((x + w) - 4))) + " ") + ((yb + 6))) + " ") + (((x + w) - 4))) + " ") + ((yb - 1))) + "Z")];
   }
-  function fn_x_9(x, yb, w) {
+  function fan_2(x, yb, w) {
     return [(((((((((((((((((((("M" + ((x + 4))) + " ") + ((yb - 1))) + "L") + ((x + 0.5))) + " ") + ((yb + 7.6))) + "Q") + ((x + (w / 2)))) + " ") + ((yb + 12.4))) + " ") + (((x + w) - 0.5))) + " ") + ((yb + 7.6))) + "L") + (((x + w) - 4))) + " ") + ((yb - 1))) + "Z")];
   }
-  function fn_x_10(x, yb, w) {
+  function bevel_2(x, yb, w) {
     return [(((((((((((((((("M" + ((x + 3))) + " ") + ((yb - 1))) + "V") + ((yb + 5.4))) + "L") + ((x + (w / 2)))) + " ") + ((yb + 10.4))) + "L") + (((x + w) - 3))) + " ") + ((yb + 5.4))) + "V") + ((yb - 1))) + "Z")];
   }
-  function fn_x_11(x, yb, w) {
+  function round_2(x, yb, w) {
     return [(((((((((((((((((((("M" + ((x + 4.4))) + " ") + ((yb - 1))) + "Q") + ((x + 2))) + " ") + ((yb + 9))) + " ") + ((x + (w / 2)))) + " ") + ((yb + 10.4))) + "Q") + (((x + w) - 2))) + " ") + ((yb + 9))) + " ") + (((x + w) - 4.4))) + " ") + ((yb - 1))) + "Z")];
   }
-  function fn_x_12(x, yb, w) {
+  function double_2(x, yb, w) {
     let f;
     f = ((((((((((((((((((((((((((("M" + ((x + 2.8))) + " ") + ((yb - 1))) + "V") + ((yb + 4.6))) + "Q") + ((x + 2.8))) + " ") + ((yb + 9.4))) + " ") + ((x + 6.6))) + " ") + ((yb + 9))) + "L") + (((x + w) - 7))) + " ") + ((yb + 7))) + "Q") + (((x + w) - 5.4))) + " ") + ((yb + 6))) + " ") + (((x + w) - 5.6))) + " ") + ((yb + 3.6))) + "V") + ((yb - 1))) + "Z";
     return [f, f];
   }
-  function fn_x_13(x, yb, w) {
+  function drop_2(x, yb, w) {
     let cx;
     cx = x + (w / 2);
     return [(((((((((((((((((((((((((((((("M" + cx) + " ") + ((yb + 12))) + "C") + ((x + 1.5))) + " ") + ((yb + 6))) + " ") + ((x + 3))) + " ") + ((yb - 1))) + " ") + ((x + 4))) + " ") + ((yb - 1))) + "H") + (((x + w) - 4))) + "C") + (((x + w) - 3))) + " ") + ((yb - 1))) + " ") + (((x + w) - 1.5))) + " ") + ((yb + 6))) + " ") + cx) + " ") + ((yb + 12))) + "Z")];
   }
-  function fn_x_14(x, yb, w) {
+  function refdrop_2(x, yb, w) {
     let k, f;
     function fn_v(v) {
       return +((v * k)).toFixed(2);
@@ -233,13 +233,13 @@
     f = fn_v;
     return [(((((((((((((((((((((((((((("M" + ((x + f(6.88)))) + " ") + ((yb + f((-2.86))))) + "V") + ((yb + f(7.46)))) + "c0 0 ") + f(0.39)) + " ") + f(3.45)) + " ") + f(1.26)) + " ") + f(3.96)) + "c") + f(2.86)) + " ") + f(1.65)) + " ") + f(13.87)) + " ") + f((-2.54))) + " ") + f(13.87)) + " ") + f((-5.83))) + "V") + ((yb + f((-2.86))))) + "Z")];
   }
-  function fn_2() {
+  function none_2() {
     return [];
   }
-  function fn_x_15(x, yb, w) {
+  function spoon_2(x, yb, w) {
     return [(((((((((((((((((((("M" + ((x + 4))) + " ") + ((yb - 1))) + "Q") + ((x + 0.5))) + " ") + ((yb + 8))) + " ") + ((x + (w / 2)))) + " ") + ((yb + 11))) + "Q") + (((x + w) - 0.5))) + " ") + ((yb + 8))) + " ") + (((x + w) - 4))) + " ") + ((yb - 1))) + "Z")];
   }
-  TIPS = {chisel: fn_x_4, bullet: fn_x_5, cone: fn_x_6, wide: fn_x_7, brush: fn_x_8, fan: fn_x_9, bevel: fn_x_10, round: fn_x_11, double: fn_x_12, drop: fn_x_13, refdrop: fn_x_14, none: fn_2, spoon: fn_x_15};
+  TIPS = {chisel: chisel_2, bullet: bullet_2, cone: cone_2, wide: wide_2, brush: brush_2, fan: fan_2, bevel: bevel_2, round: round_2, double: double_2, drop: drop_2, refdrop: refdrop_2, none: none_2, spoon: spoon_2};
   function bandsOf(kind, K, c, x, y, w, h, o) {
     let by;
     o = o || {};
@@ -290,10 +290,10 @@
     }
     rad = fn_id_4;
     clip = ((("<clipPath id=\"tc" + K) + "\"><path d=\"") + d) + "\"/></clipPath>";
-    function fn_3() {
+    function fn_2() {
       return "";
     }
-    inner = fn_3;
+    inner = fn_2;
     W = "#ffffff";
     if (ts === "drop") {
       return (((((("<defs>" + rad("s", 0.5, 0.64, 0.66, [[0, lt(c, 0.78)], [0.42, c], [1, dk(c, 0.24)]])) + rad("g", 0.33, 0.3, 0.3, [[0, W, 0.95], [1, W, 0]])) + clip) + "</defs>") + P((((("fill=\"url(#s" + K) + ")\" stroke=\"") + dk(c, 0.3)) + "\" stroke-width=\"1.5\" stroke-linejoin=\"round\""))) + P((("fill=\"url(#g" + K) + ")\""))) + inner(W, 2.6, 0.4);
@@ -380,28 +380,28 @@
     return o.dark ? out.replace(/#ededed/g, "#1b2135").replace(/#c1c1c1/g, "#5f6d9c") : out;
   }
   GENS = [["gw", "Gel wedge", {band: "slant", tip: "chisel", cap: 7}, "sweep", ""], ["gj", "Gel jumbo", {x: 17, w: 30, r: 11, band: "dome", tip: "wide", h: 46}, "sweep", ""], ["gn", "Gel needle", {x: 27, w: 10, r: 5, band: "flat", tip: "cone", h: 44}, "zig", ""], ["gf2", "Gel fan", {x: 24, w: 16, band: "double", tip: "fan", cap: 6}, "brush", "drip"], ["gp2", "Gel spoon", {band: "double", tip: "spoon", lines: true}, "sweep", ""], ["gv", "Gel wave", {band: "wave", tip: "bullet", cap: 6}, "sweep", "ring"], ["gd", "Gel dots", {band: "dots", tip: "round"}, "zig", "spark"], ["gt", "Gel twin", {band: "stripes", tip: "bevel", cap: 6}, "sweep", ""], ["gm", "Gel mini", {x: 25, w: 14, y: 10, h: 36, r: 6, band: "flat", tip: "cone", cap: 6}, "zig", ""], ["gb", "Gel barrel", {x: 19, w: 26, r: 10, band: "stripes", tip: "bullet", h: 44}, "sweep", ""], ["gc", "Gel cap", {band: "flat", tip: "chisel", cap: 9, clip: true}, "sweep", ""], ["gh", "Gel brush", {x: 23, w: 18, band: "dome", tip: "brush", cap: 6}, "brush", "drip"], ["gr", "Gel round", {x: 21, w: 22, r: 11, band: "flat", tip: "round"}, "sweep", "ring"], ["gk", "Gel block", {x: 18, w: 28, r: 6, band: "double", tip: "wide", h: 44}, "sweep", ""], ["gl2", "Gel slant", {band: "slant", tip: "bevel"}, "zig", ""], ["gg", "Gel glass", {band: "glass", tip: "bullet"}, "sweep", "spark"], ["gi", "Gel slim chisel", {x: 25, w: 14, r: 6, band: "flat", tip: "chisel", lines: true}, "zig", ""], ["go", "Gel pillow", {x: 20, w: 24, r: 12, y: 6, h: 42, band: "dome", tip: "fan"}, "brush", ""], ["ge", "Gel capsule", {x: 23, w: 18, r: 9, band: "double", tip: "bullet", cap: 8}, "sweep", "ring"], ["gu", "Gel tube", {x: 26, w: 12, r: 6, band: "glass", tip: "cone", h: 46}, "zig", "spark"], ["gz", "Gel twin drop", {band: "dome", tip: "double", cap: 7}, "brush", "drip"], ["ga", "Gel duo", {band: "double", tip: "double", clip: true}, "sweep", ""], ["gx", "Gel stripe", {band: "stripes", tip: "cone", x: 24, w: 16}, "zig", ""], ["gy", "Gel big wedge", {x: 18, w: 28, r: 9, band: "slant", tip: "chisel", h: 44, cap: 8}, "sweep", ""], ["gq", "Gel soft wave", {x: 20, w: 24, r: 10, band: "wave", tip: "spoon", h: 45}, "brush", "drip"]];
-  function fn_c_36(c) {
+  function fn_c_4(c) {
     return dk(c, 0.18);
   }
-  dkc = fn_c_36;
-  function fn_c_37(c, K, x, y, w, h) {
+  dkc = fn_c_4;
+  function over_2(c, K, x, y, w, h) {
     let by;
     by = y + (h * 0.34);
     return ((((((((((((((((((((((((((("<path d=\"M" + x) + " ") + by) + "v-5\" stroke=\"") + dkc(c)) + "\" stroke-width=\"1.4\"/><circle cx=\"") + x) + "\" cy=\"") + ((by - 6))) + "\" r=\"2.4\" fill=\"") + c) + "\" stroke=\"") + dkc(c)) + "\" stroke-width=\"1.2\"/><path d=\"M") + ((x + w))) + " ") + ((by + 11))) + "v5\" stroke=\"") + dkc(c)) + "\" stroke-width=\"1.4\"/><circle cx=\"") + ((x + w))) + "\" cy=\"") + ((by + 17))) + "\" r=\"2.4\" fill=\"") + c) + "\" stroke=\"") + dkc(c)) + "\" stroke-width=\"1.2\"/>";
   }
-  function fn_c_38(c, K, x, y, w, h) {
+  function over_3(c, K, x, y, w, h) {
     return ((((((((((("<rect x=\"" + ((x + 3))) + "\" y=\"") + ((y + 3))) + "\" width=\"") + ((w - 6))) + "\" height=\"") + ((h - 6))) + "\" rx=\"") + 7) + "\" fill=\"none\" stroke=\"") + c) + "\" stroke-opacity=\".75\" stroke-width=\"1.8\"/>";
   }
-  function fn_c_39(c, K, x, y, w, h) {
+  function over_4(c, K, x, y, w, h) {
     return ((((((((((((((((((((((((("<path d=\"M" + ((x + 1.5))) + " ") + ((y + 8))) + "Q") + ((x + 1.5))) + " ") + ((y + 1.5))) + " ") + ((x + 8))) + " ") + ((y + 1.5))) + "H") + (((x + w) - 3))) + "L") + ((x + 2))) + " ") + ((y + 30))) + "Z\" fill=\"#fff\" fill-opacity=\".5\"/><path d=\"M") + (((x + w) - 2.4))) + " ") + ((y + 8))) + "L") + (((x + w) - 2.4))) + " ") + (((y + h) - 8))) + "\" stroke=\"#fff\" stroke-opacity=\".6\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>";
   }
-  function fn_c_40(c, K, x, y, w, h) {
+  function over_5(c, K, x, y, w, h) {
     let cx, cy;
     cx = x + (w / 2);
     cy = (y + h) - 12;
     return ((((((((((("<circle cx=\"" + cx) + "\" cy=\"") + cy) + "\" r=\"5.6\" fill=\"") + c) + "\" stroke=\"") + dkc(c)) + "\" stroke-width=\"1.4\"/><path d=\"M") + ((cx - 2.8))) + " ") + cy) + "l2.2 2.4 3.6-4.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>";
   }
-  function fn_c_41(c, K, x, y, w, h) {
+  function over_6(c, K, x, y, w, h) {
     let by, d;
     by = y + (h * 0.3);
     d = (("M" + ((x - 1.5))) + " ") + by;
@@ -414,44 +414,44 @@
     }
     return ((((((("<path d=\"" + d) + "Z\" fill=\"") + c) + "\" fill-opacity=\".5\" stroke=\"") + dkc(c)) + "\" stroke-width=\"1.5\" stroke-linejoin=\"round\" clip-path=\"url(#k") + K) + ")\"/>";
   }
-  function fn_c_42(c, K) {
+  function under_2(c, K) {
     return ((((((("<circle cx=\"32\" cy=\"48\" r=\"10.5\" fill=\"url(#t" + K) + ")\" fill-opacity=\".38\" stroke=\"") + dkc(c)) + "\" stroke-width=\"1.6\"/><circle cx=\"32\" cy=\"48\" r=\"7.2\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".7\" stroke-width=\"1.1\"/><ellipse cx=\"27.6\" cy=\"43.4\" rx=\"3.2\" ry=\"1.6\" fill=\"#fff\" transform=\"rotate(-35 27.6 43.4)\"/><circle cx=\"46\" cy=\"38\" r=\"3.2\" fill=\"none\" stroke=\"") + dkc(c)) + "\" stroke-width=\"1.2\"/><circle cx=\"17\" cy=\"50\" r=\"2.4\" fill=\"none\" stroke=\"") + dkc(c)) + "\" stroke-width=\"1.2\"/>";
   }
-  function fn_c_43(c, K, x, y, w, h) {
+  function over_7(c, K, x, y, w, h) {
     return ((((((("<path d=\"M" + ((x + 8))) + " ") + (((y + h) - 1))) + "l-3.6 7.4 8-5.4z\" fill=\"") + PALE) + "\" stroke=\"") + RING) + "\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/>";
   }
-  function fn_c_44(c, K, x, y, w, h) {
+  function over_8(c, K, x, y, w, h) {
     return ((((("<ellipse cx=\"32\" cy=\"" + (((y + h) + 5))) + "\" rx=\"12\" ry=\"5\" fill=\"none\" stroke=\"") + c) + "\" stroke-width=\"2.2\" stroke-opacity=\".85\"/><ellipse cx=\"32\" cy=\"") + (((y + h) + 5))) + "\" rx=\"12\" ry=\"5\" fill=\"none\" stroke=\"#fff\" stroke-width=\".8\" stroke-opacity=\".7\"/>";
   }
-  function fn_c_45(c, K, x, y, w, h) {
+  function over_9(c, K, x, y, w, h) {
     let k, yb;
     k = w / 30.45;
     yb = y + h;
     return ((((((((((("<ellipse cx=\"" + ((x + (15.4 * k)))) + "\" cy=\"") + ((yb + (7.4 * k)))) + "\" rx=\"") + (((1.8 * k) + 0.4))) + "\" ry=\"") + (((1 * k) + 0.2))) + "\" fill=\"#fff\" transform=\"rotate(-24 ") + ((x + (15.4 * k)))) + " ") + ((yb + (7.4 * k)))) + ")\"/>";
   }
-  function fn_c_46(c, K, x, y, w, h) {
+  function over_10(c, K, x, y, w, h) {
     return ((((((((((((((("<ellipse cx=\"" + ((x + 6.6))) + "\" cy=\"") + ((y + 7))) + "\" rx=\"4.6\" ry=\"2.4\" fill=\"#fff\" fill-opacity=\".9\" transform=\"rotate(-30 ") + ((x + 6.6))) + " ") + ((y + 7))) + ")\"/><ellipse cx=\"") + ((x + (w / 2)))) + "\" cy=\"") + (((y + h) - 6))) + "\" rx=\"") + (((w / 2) - 4))) + "\" ry=\"3\" fill=\"") + c) + "\" fill-opacity=\".35\"/>";
   }
-  STYLE_TOOLS = [["ks", "Select pen", {ts: "select", band: "flat", tip: "cone", x: 24, w: 16, over: fn_c_37}, "zig", ""], ["kr", "Rim pen", {ts: "rim", x: 20, w: 24, r: 10, band: "stripes", tip: "bullet", h: 45, over: fn_c_38}, "sweep", "ring"], ["ka", "Aero marker", {ts: "aero", band: "dome", tip: "bevel", over: fn_c_39}, "sweep", "spark"], ["km", "Aero mark pen", {band: "flat", tip: "chisel", over: fn_c_40}, "sweep", ""], ["kw", "Wobble ring pen", {ts: "ring", tip: "round", band: "none", over: fn_c_41}, "brush", "ring"], ["kb", "Bubble wand", {x: 29, w: 6, r: 3, h: 38, tip: "none", band: "flat", under: fn_c_42}, "sweep", "ring"], ["kt", "Toast pen", {ts: "aero", x: 14, w: 36, y: 4, h: 36, r: 9, band: "double", tip: "wide", over: fn_c_43}, "sweep", ""], ["kc", "Circle mark pen", {x: 25, w: 14, r: 7, band: "flat", tip: "cone", over: fn_c_44}, "lasso", ""], ["kd", "Dark gel pen", {ts: "dark", dark: true, band: "dome", tip: "bullet", cap: 7}, "sweep", "spark"], ["kp", "Gel drop pen", {ts: "drop", x: 22, w: 20, r: 7, y: 2, h: 50, band: "dome", tip: "refdrop", nospec: true, byf: 0.28, bh: 12.4, over: fn_c_45}, "brush", "drip"], ["kq", "Aqua blob pen", {ts: "aqua", x: 21, w: 22, r: 11, band: "double", tip: "round", y: 4, h: 44, over: fn_c_46}, "sweep", "ring"]];
-  function fn_x_16(x, yb, w) {
+  STYLE_TOOLS = [["ks", "Select pen", {ts: "select", band: "flat", tip: "cone", x: 24, w: 16, over: over_2}, "zig", ""], ["kr", "Rim pen", {ts: "rim", x: 20, w: 24, r: 10, band: "stripes", tip: "bullet", h: 45, over: over_3}, "sweep", "ring"], ["ka", "Aero marker", {ts: "aero", band: "dome", tip: "bevel", over: over_4}, "sweep", "spark"], ["km", "Aero mark pen", {band: "flat", tip: "chisel", over: over_5}, "sweep", ""], ["kw", "Wobble ring pen", {ts: "ring", tip: "round", band: "none", over: over_6}, "brush", "ring"], ["kb", "Bubble wand", {x: 29, w: 6, r: 3, h: 38, tip: "none", band: "flat", under: under_2}, "sweep", "ring"], ["kt", "Toast pen", {ts: "aero", x: 14, w: 36, y: 4, h: 36, r: 9, band: "double", tip: "wide", over: over_7}, "sweep", ""], ["kc", "Circle mark pen", {x: 25, w: 14, r: 7, band: "flat", tip: "cone", over: over_8}, "lasso", ""], ["kd", "Dark gel pen", {ts: "dark", dark: true, band: "dome", tip: "bullet", cap: 7}, "sweep", "spark"], ["kp", "Gel drop pen", {ts: "drop", x: 22, w: 20, r: 7, y: 2, h: 50, band: "dome", tip: "refdrop", nospec: true, byf: 0.28, bh: 12.4, over: over_9}, "brush", "drip"], ["kq", "Aqua blob pen", {ts: "aqua", x: 21, w: 22, r: 11, band: "double", tip: "round", y: 4, h: 44, over: over_10}, "sweep", "ring"]];
+  function wave_2(x, yb, w) {
     return [(((((((((((((((((((("M" + ((x + 3))) + " ") + ((yb - 1))) + "V") + ((yb + 5))) + "Q") + ((x + (w * 0.3)))) + " ") + ((yb + 11))) + " ") + ((x + (w / 2)))) + " ") + ((yb + 6))) + "T") + (((x + w) - 3))) + " ") + ((yb + 5))) + "V") + ((yb - 1))) + "Z")];
   }
-  TIPS.wave = fn_x_16;
-  function fn_x_17(x, yb, w) {
+  TIPS.wave = wave_2;
+  function fish_2(x, yb, w) {
     return [(((((((((((((((((((("M" + ((x + 2))) + " ") + ((yb - 1))) + "V") + ((yb + 10))) + "H") + (((x + (w / 2)) - 3))) + "L") + ((x + (w / 2)))) + " ") + ((yb + 5))) + "L") + (((x + (w / 2)) + 3))) + " ") + ((yb + 10))) + "H") + (((x + w) - 2))) + "V") + ((yb - 1))) + "Z")];
   }
-  TIPS.fish = fn_x_17;
-  function fn_x_18(x, yb, w) {
+  TIPS.fish = fish_2;
+  function shard_2(x, yb, w) {
     return [(((((((((((((("M" + ((x + 2))) + " ") + ((yb - 1))) + "L") + (((x + w) - 6))) + " ") + ((yb + 11.5))) + "L") + (((x + w) - 2))) + " ") + ((yb + 3))) + "V") + ((yb - 1))) + "Z")];
   }
-  TIPS.shard = fn_x_18;
-  function fn_x_19(x, yb, w) {
+  TIPS.shard = shard_2;
+  function flame_2(x, yb, w) {
     let m;
     m = x + (w / 2);
     return [(((((((((((((((((((((((((((("M" + ((x + 4))) + " ") + ((yb - 1))) + "C") + ((x + 2))) + " ") + ((yb + 6))) + " ") + ((m - 2))) + " ") + ((yb + 8))) + " ") + m) + " ") + ((yb + 12.5))) + "C") + ((m + 2))) + " ") + ((yb + 8))) + " ") + (((x + w) - 2))) + " ") + ((yb + 6))) + " ") + (((x + w) - 4))) + " ") + ((yb - 1))) + "Z")];
   }
-  TIPS.flame = fn_x_19;
-  function fn_x_20(x, yb, w) {
+  TIPS.flame = flame_2;
+  function donut_2(x, yb, w) {
     let cx, cy, rx, ry, r2, q2;
     cx = x + (w / 2);
     cy = yb + 5.5;
@@ -461,48 +461,48 @@
     q2 = ry * 0.45;
     return [(((((((((((((((((((((((((((((((("M" + ((cx - rx))) + " ") + cy) + "a") + rx) + " ") + ry) + " 0 1 1 ") + (2 * rx)) + " 0a") + rx) + " ") + ry) + " 0 1 1 ") + ((-2) * rx)) + " 0ZM") + ((cx - r2))) + " ") + cy) + "a") + r2) + " ") + q2) + " 0 1 0 ") + (2 * r2)) + " 0a") + r2) + " ") + q2) + " 0 1 0 ") + ((-2) * r2)) + " 0Z")];
   }
-  TIPS.donut = fn_x_20;
-  function fn_x_21(x, yb, w) {
+  TIPS.donut = donut_2;
+  function facet_2(x, yb, w) {
     return [(((((((((((((((((((("M" + ((x + 3))) + " ") + ((yb - 1))) + "L") + ((x + 0.5))) + " ") + ((yb + 4.5))) + "L") + ((x + (w / 2)))) + " ") + ((yb + 11.5))) + "L") + (((x + w) - 0.5))) + " ") + ((yb + 4.5))) + "L") + (((x + w) - 3))) + " ") + ((yb - 1))) + "Z")];
   }
-  TIPS.facet = fn_x_21;
-  function fn_x_22(x, yb, w) {
+  TIPS.facet = facet_2;
+  function lean_2(x, yb, w) {
     return [(((((((((((((((("M" + ((x + 4))) + " ") + ((yb - 1))) + "L") + (((x + w) + 1))) + " ") + ((yb - 1))) + "L") + (((x + w) - 4))) + " ") + ((yb + 10))) + "L") + ((x - 1))) + " ") + ((yb + 10))) + "Z")];
   }
-  TIPS.lean = fn_x_22;
-  function fn_x_23(x, yb, w) {
+  TIPS.lean = lean_2;
+  function bubble_2(x, yb, w) {
     return [(((((((((((((((((((((((((((((((("M" + ((x + 5))) + " ") + ((yb - 1))) + "L") + (((x + w) - 5))) + " ") + ((yb - 1))) + "C") + (((x + w) + 1))) + " ") + ((yb + 2))) + " ") + (((x + w) + 1))) + " ") + ((yb + 11))) + " ") + ((x + (w / 2)))) + " ") + ((yb + 12))) + "C") + ((x - 1))) + " ") + ((yb + 11))) + " ") + ((x - 1))) + " ") + ((yb + 2))) + " ") + ((x + 5))) + " ") + ((yb - 1))) + "Z")];
   }
-  TIPS.bubble = fn_x_23;
+  TIPS.bubble = bubble_2;
   NEWK = [["za", "Tide pen", {ts: "tide", band: "double", tip: "wave"}, "sweep", ""], ["zb", "Well pen", {ts: "well", band: "flat", tip: "fish"}, "sweep", ""], ["zc", "Glint pen", {ts: "glint", band: "glass", tip: "shard"}, "zig", "spark"], ["zd", "Backlit pen", {ts: "backlit", band: "flat", tip: "flame"}, "brush", "ring"], ["ze", "Ring pen", {ts: "ring2", band: "stripes", tip: "donut"}, "sweep", "ring"], ["zf", "Obsidian pen", {ts: "obsidian", dark: true, band: "dome", tip: "facet"}, "sweep", "spark"], ["zg", "Prism pen", {ts: "prism", band: "dome", tip: "lean"}, "zig", ""], ["zh", "Pop pen", {ts: "pop", band: "glass", tip: "bubble"}, "sweep", "ring"]];
   function each_g(g) {
-    function fn_c_47(c, K) {
+    function fn_c_5(c, K) {
       return gelTool(g[2], c, K);
     }
-    ART[g[0]] = fn_c_47;
+    ART[g[0]] = fn_c_5;
     U.push([g[0], g[1], g[3], g[4]]);
   }
   NEWK.forEach(each_g);
   function each_g_2(g) {
-    function fn_c_48(c, K) {
+    function fn_c_6(c, K) {
       return gelTool(g[2], c, K);
     }
-    ART[g[0]] = fn_c_48;
+    ART[g[0]] = fn_c_6;
     U.push([g[0], g[1], g[3], g[4]]);
   }
   STYLE_TOOLS.forEach(each_g_2);
   function each_g_3(g) {
-    function fn_c_49(c, K) {
+    function fn_c_7(c, K) {
       return gelTool(g[2], c, K);
     }
-    ART[g[0]] = fn_c_49;
+    ART[g[0]] = fn_c_7;
     U.push([g[0], g[1], g[3], g[4]]);
   }
   GENS.forEach(each_g_3);
-  function fn_c_50(c, K) {
+  function gs_3(c, K) {
     return gelTool({band: "double", tip: "double"}, c, K);
   }
-  ART.gs = fn_c_50;
+  ART.gs = gs_3;
   REF_RIM2 = "m 75.593321,75.357674 c -6.246223,0 -11.304736,5.060065 -11.304736,11.306287 v 55.277249 c 0,6.24622 5.058513,11.3068 11.304736,11.3068 h 9.837643 c 6.246223,0 11.306803,-5.06058 11.306803,-11.3068 V 86.663961 c 0,-6.246222 -5.06058,-11.306287 -11.306803,-11.306287 z m 0,1.999878 h 9.837643 c 5.172818,0 9.306925,4.133592 9.306925,9.306409 v 55.277249 c 0,5.17281 -4.134107,9.30692 -9.306925,9.30692 h -9.837643 c -5.172818,0 -9.304858,-4.13411 -9.304858,-9.30692 V 86.663961 c 0,-5.172817 4.13204,-9.306409 9.304858,-9.306409 z";
   REF_RIM3 = "m 117.92667,75.357674 c -6.24623,0 -11.30475,5.060065 -11.30475,11.306287 v 55.277249 c 0,6.24622 5.05852,11.3068 11.30475,11.3068 h 9.83764 c 6.24623,0 11.30681,-5.06058 11.30681,-11.3068 V 86.663961 c 0,-6.246222 -5.06058,-11.306287 -11.30681,-11.306287 z m 0,1.999878 h 9.83764 c 5.17283,0 9.30694,4.133592 9.30694,9.306409 v 55.277249 c 0,5.17281 -4.13411,9.30692 -9.30694,9.30692 h -9.83764 c -5.17283,0 -9.30487,-4.13411 -9.30487,-9.30692 V 86.663961 c 0,-5.172817 4.13204,-9.306409 9.30487,-9.306409 z";
   function refPen(kind, c, K) {
@@ -530,19 +530,19 @@
     }
     return out;
   }
-  function fn_c_51(c, K) {
+  function kp_2(c, K) {
     return refPen("drop", c, K);
   }
-  ART.kp = fn_c_51;
-  function fn_c_52(c, K) {
+  ART.kp = kp_2;
+  function gs_4(c, K) {
     return refPen("split", c, K);
   }
-  ART.gs = fn_c_52;
-  function fn_x_24(x, yb, w) {
+  ART.gs = gs_4;
+  function aeroblade_2(x, yb, w) {
     return [(((((((((((((((((("M" + ((x + 3))) + " ") + ((yb - 1))) + "H") + (((x + w) - 3))) + "L") + (((x + w) - 1))) + " ") + ((yb + 5.5))) + "L") + (((x + w) - 7.5))) + " ") + ((yb + 11.5))) + "L") + ((x + 2))) + " ") + ((yb + 8.5))) + "Z")];
   }
-  TIPS.aeroblade = fn_x_24;
-  function fn_c_53(c, K) {
+  TIPS.aeroblade = aeroblade_2;
+  function ka_2(c, K) {
     let x, y, w, h, r, yb, tip, stops, defs;
     x = 22;
     y = 2;
@@ -561,7 +561,7 @@
     defs = ((((((((((((("<defs><linearGradient id=\"ba" + K) + "\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">") + stops([[0, c], [0.6, c], [0.88, lt(c, 0.6)], [1, lt(c, 0.6)]])) + "</linearGradient>") + "<linearGradient id=\"bs") + K) + "\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">") + stops([[0, dk(c, 0.62)], [1, dk(c, 0.28)]])) + "</linearGradient>") + "<linearGradient id=\"bh") + K) + "\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">") + stops([[0, "#ffffff", 0.85], [0.3, "#ffffff", 0.85], [1, "#ffffff", 0.45]])) + "</linearGradient></defs>";
     return ((((((((((((((((((((((((((((((((((((((((((defs + styledTip((K + "t"), c, tip, "aero")) + "<rect x=\"") + x) + "\" y=\"") + ((y + 2.2))) + "\" width=\"") + w) + "\" height=\"") + h) + "\" rx=\"") + r) + "\" fill=\"#969696\" fill-opacity=\".5\"/>") + "<rect x=\"") + x) + "\" y=\"") + y) + "\" width=\"") + w) + "\" height=\"") + h) + "\" rx=\"") + r) + "\" fill=\"url(#ba") + K) + ")\" stroke=\"url(#bs") + K) + ")\" stroke-width=\"2\"/>") + "<rect x=\"") + ((x + 1.4))) + "\" y=\"") + ((y + 9.5))) + "\" width=\"") + ((w - 2.8))) + "\" height=\"3.2\" fill=\"#ffffff\" fill-opacity=\".3\"/>") + "<rect x=\"") + ((x + 2.6))) + "\" y=\"") + ((y + 2.4))) + "\" width=\"") + ((w - 5.2))) + "\" height=\"14\" rx=\"6\" fill=\"url(#bh") + K) + ")\"/>";
   }
-  ART.ka = fn_c_53;
+  ART.ka = ka_2;
   function paint(id, c, K, doc) {
     let t;
     t = ART[id](c, K);
@@ -599,7 +599,7 @@
     return String(((s == null) ? "" : s)).replace(/[&<>"]/g, replace_c);
   }
   esc = fn_s;
-  function fn_4() {
+  function fn_3() {
     try {
       if ((typeof autoSaveCanvasContent) === "function") {
         autoSaveCanvasContent();
@@ -610,7 +610,7 @@
       }
     }
   }
-  save = fn_4;
+  save = fn_3;
   function rgbOf(c) {
     let m;
     m = /rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,\/]+([\d.]+%?))?/.exec((c || ""));
@@ -632,7 +632,7 @@
     r = rgbOf(c);
     return r ? hex([(r[0] * 0.72), (r[1] * 0.72), (r[2] * 0.72)]) : "#555555";
   }
-  function fn_5() {
+  function fn_4() {
     try {
       return JSON.parse((localStorage.getItem(KEYS) || "{}")) || {};
     } catch (__e2) {
@@ -643,7 +643,7 @@
     }
   }
   hls = [];
-  st = Object.assign({cur: "", speed: 1, anim: true}, fn_5());
+  st = Object.assign({cur: "", speed: 1, anim: true}, fn_4());
   st.on = false;
   try {
     function keep_h(h) {
@@ -656,7 +656,7 @@
       hls = [];
     }
   }
-  function fn_6() {
+  function fn_5() {
     try {
       localStorage.setItem(KEYS, JSON.stringify({cur: st.cur, speed: st.speed, anim: st.anim, seed3: (!(!st.seed3)), seed4: (!(!st.seed4)), seed5: (!(!st.seed5)), seed6: (!(!st.seed6)), seed7: (!(!st.seed7)), groups: (st.groups || []), grp: (st.grp || "")}));
       localStorage.setItem(LIST, JSON.stringify(hls));
@@ -666,12 +666,12 @@
       }
     }
   }
-  keep = fn_6;
+  keep = fn_5;
   function keep_g(g) {
     return (g && g.id) && g.name;
   }
   st.groups = Array.isArray(st.groups) ? st.groups.filter(keep_g) : [];
-  function fn_7() {
+  function fn_6() {
     try {
       var k = JSON.parse((localStorage.getItem(KEYS) || "{}")) || {};
       st.groups = Array.isArray(k.groups) ? k.groups : [];
@@ -693,7 +693,7 @@
       }
     }
   }
-  reloadFrom = fn_7;
+  reloadFrom = fn_6;
   function on_storage(e) {
     if ((e.key === LIST) || (e.key === KEYS)) {
       reloadFrom();
@@ -730,10 +730,10 @@
     return hls.filter(keep_h_3)[0] || null;
   }
   hlOf = fn_id_7;
-  function fn_8() {
+  function fn_7() {
     return (st.cur === "eraser") ? null : ((hlOf(st.cur) || hls[0]) || null);
   }
-  curHl = fn_8;
+  curHl = fn_7;
   function tintNow() {
     let h;
     h = curHl();
@@ -1129,12 +1129,12 @@
     }
     lineRects(r).forEach(each_l);
   }
-  function fn_9() {
+  function fn_8() {
     if (!prepRaf) {
       prepRaf = requestAnimationFrame(drawPrep);
     }
   }
-  drawSoon = fn_9;
+  drawSoon = fn_8;
   function on_selectionchange() {
     if (st.on) {
       drawSoon();
@@ -1170,10 +1170,10 @@
     let out, root, w;
     out = [];
     root = (range.commonAncestorContainer.nodeType === 1) ? range.commonAncestorContainer : range.commonAncestorContainer.parentNode;
-    function fn_n_2(n) {
+    function accept_node(n) {
       return ((range.intersectsNode(n) && n.nodeValue.trim()) && (!banned(n))) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     }
-    w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: fn_n_2});
+    w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: accept_node});
     var n;
     while (n = w.nextNode()) {
       out.push(n);
@@ -1523,7 +1523,7 @@
         p = plan[((i++))];
         keys = p.keys;
         first = keys[0].transform;
-        function fn_10() {
+        function fn_9() {
           let a, iv;
           if (u[2] === "stamp") {
             var cx = ((p.l.left + p.l.right)) / 2;
@@ -1543,15 +1543,15 @@
             spawn(u[3], q[0], q[1], c);
           }
           iv = (u[3] && (u[2] !== "stamp")) ? setInterval(every_2, ((u[3] === "ring") ? 130 : 45)) : 0;
-          function fn_11() {
+          function onfinish_2() {
             if (iv) {
               clearInterval(iv);
             }
             setTimeout(next, (30 / sp));
           }
-          a.onfinish = fn_11;
+          a.onfinish = onfinish_2;
         }
-        go = fn_10;
+        go = fn_9;
         if (endT && (endT !== first)) {
           var A = nums(endT);
           var B = nums(first);
@@ -1564,20 +1564,20 @@
       function finish() {
         let q;
         q = nums((endT || plan[(plan.length - 1)].keys[0].transform));
-        function fn_12() {
+        function onfinish_3() {
           tool.remove();
           done();
         }
-        tool.animate([{transform: pose(q[0], q[1], q[2], q[3]), opacity: 1}, {transform: pose((q[0] + 36), (q[1] - 46), (TILT + 22)), opacity: 0}], {duration: 320, easing: "ease-in", fill: "forwards"}).onfinish = fn_12;
+        tool.animate([{transform: pose(q[0], q[1], q[2], q[3]), opacity: 1}, {transform: pose((q[0] + 36), (q[1] - 46), (TILT + 22)), opacity: 0}], {duration: 320, easing: "ease-in", fill: "forwards"}).onfinish = onfinish_3;
       }
       f = plan[0].l;
       endT = plan[0].keys[0].transform;
       tool.style.opacity = "0";
-      function fn_13() {
+      function onfinish_4() {
         tool.style.opacity = "";
         next();
       }
-      tool.animate([{opacity: 0, transform: pose((f.left - 60), (f.top - 70), (TILT + 20))}, {opacity: 1, transform: plan[0].keys[0].transform}], {duration: (260 / sp), easing: "cubic-bezier(.2,.9,.3,1)", fill: "forwards"}).onfinish = fn_13;
+      tool.animate([{opacity: 0, transform: pose((f.left - 60), (f.top - 70), (TILT + 20))}, {opacity: 1, transform: plan[0].keys[0].transform}], {duration: (260 / sp), easing: "cubic-bezier(.2,.9,.3,1)", fill: "forwards"}).onfinish = onfinish_4;
     }
     return new Promise(fn_done);
   }
@@ -1678,14 +1678,14 @@
   darkTag = document.createElement("style");
   darkTag.id = "wu-night-style";
   document.head.appendChild(darkTag);
-  function fn_14() {
+  function fn_10() {
     return document.body.classList.contains("nv-dark") || document.body.classList.contains("kd-dark-doc");
   }
-  darkUi = fn_14;
-  function fn_15() {
+  darkUi = fn_10;
+  function fn_11() {
     return darkUi() ? " wu-night" : "";
   }
-  night = fn_15;
+  night = fn_11;
   function collectRules(rules, out, wrap) {
     function call_fn_r(r) {
       if (r.type === 1) {
@@ -1733,7 +1733,7 @@
     function map_t(t) {
       return t.replace(/[^\w-]/g, "\\$&");
     }
-    re = new RegExp((("\\.(?:" + toks.map(map_t).join("|")) + ")(?![\\w-])"));
+    re = RegExp((("\\.(?:" + toks.map(map_t).join("|")) + ")(?![\\w-])"));
     plain = [];
     media = {};
     function each_r_3(r) {
@@ -1867,14 +1867,14 @@
       b = el("button", ("wu-cm-i" + (((t.cls === h.s.cls) ? " on" : ""))), (((("<span class=\"wu-cm-s" + night()) + "\">") + sampleHtml({tag: t.tag, cls: t.cls}, t.label)) + "</span>"));
       b.type = "button";
       b.title = (t.open + "text") + t.close;
-      function fn_16() {
+      function onclick_2() {
         h.s = {syn: ((t.open + "text") + t.close), tag: t.tag, cls: t.cls, pre: t.open, post: t.close};
         h.tint = autoTint(h.s);
         keep();
         closeColorMenu();
         refresh();
       }
-      b.onclick = fn_16;
+      b.onclick = onclick_2;
       g.appendChild(b);
     }
     cat.styles.forEach(each_t_2);
@@ -1882,19 +1882,19 @@
     r = m.getBoundingClientRect();
     m.style.left = Math.max(8, Math.min(x, ((innerWidth - r.width) - 8))) + "px";
     m.style.top = Math.max(8, Math.min(y, ((innerHeight - r.height) - 8))) + "px";
-    function fn_e_2(e) {
+    function _out_2(e) {
       if (!m.contains(e.target)) {
         closeColorMenu();
       }
     }
-    m._out = fn_e_2;
-    function fn_e_3(e) {
+    m._out = _out_2;
+    function _esc_2(e) {
       if (e.key === "Escape") {
         e.stopPropagation();
         closeColorMenu();
       }
     }
-    m._esc = fn_e_3;
+    m._esc = _esc_2;
     document.addEventListener("mousedown", m._out, true);
     document.addEventListener("keydown", m._esc, true);
   }
@@ -1960,13 +1960,13 @@
     back.appendChild(box);
     document.body.appendChild(back);
     dlg = back;
-    function fn_e_4(e) {
+    function _esc_3(e) {
       if (e.key === "Escape") {
         e.stopPropagation();
         closeMaker();
       }
     }
-    back._esc = fn_e_4;
+    back._esc = _esc_3;
     document.addEventListener("keydown", back._esc, true);
     function on_mousedown(e) {
       if (e.target === back) {
@@ -1988,11 +1988,11 @@
         let b;
         b = el("button", ("wu-tc" + (((draft.tool === u[0]) ? " on" : ""))), (((("<span>" + art(u[0], (draft.tint || "#3b82f6"), 60)) + "</span><i>") + u[1]) + "</i>"));
         b.type = "button";
-        function fn_17() {
+        function onclick_3() {
           draft.tool = u[0];
           paintTools();
         }
-        b.onclick = fn_17;
+        b.onclick = onclick_3;
         toolsEl.appendChild(b);
       }
       U.forEach(each_u);
@@ -2002,7 +2002,7 @@
       tintsEl.innerHTML = "";
       a = el("button", ("wu-tt auto" + ((autoOn ? " on" : ""))), "Match style");
       a.type = "button";
-      function fn_18() {
+      function onclick_4() {
         autoOn = true;
         if (draft.s) {
           draft.tint = autoTint(draft.s);
@@ -2010,7 +2010,7 @@
         paintTints();
         paintTools();
       }
-      a.onclick = fn_18;
+      a.onclick = onclick_4;
       tintsEl.appendChild(a);
       function each_t_3(t) {
         let b;
@@ -2018,13 +2018,13 @@
         b.type = "button";
         b.title = t[0];
         b.style.background = t[1];
-        function fn_19() {
+        function onclick_5() {
           autoOn = false;
           draft.tint = t[1];
           paintTints();
           paintTools();
         }
-        b.onclick = fn_19;
+        b.onclick = onclick_5;
         tintsEl.appendChild(b);
       }
       TINTS.forEach(each_t_3);
@@ -2071,7 +2071,7 @@
         b = el("button", ("wu-r" + (((draft.s && (draft.s.syn === s.syn)) ? " on" : ""))), (((((((((("<span class=\"wu-rp" + night()) + "\">") + sampleHtml(s, "Sample")) + "</span><b>") + esc(e.name)) + "</b><i>") + esc((e.cat || ""))) + "</i><code>") + esc(s.syn)) + "</code>"));
         wantDark([s.cls]);
         b.type = "button";
-        function fn_20() {
+        function onclick_6() {
           draft.s = s;
           if (autoOn) {
             draft.tint = autoTint(s);
@@ -2084,7 +2084,7 @@
           paintTools();
           paintTints();
         }
-        b.onclick = fn_20;
+        b.onclick = onclick_6;
         res.appendChild(b);
       }
       out.forEach(each_e);
@@ -2100,7 +2100,7 @@
       res.innerHTML = "<p class=\"wu-sub\">The style list is not available.</p>";
     }
     box.querySelector("#wu-cancel").onclick = closeMaker;
-    function fn_21() {
+    function onclick_7() {
       let i;
       if (!draft.s) {
         (OS && OS.toast) && OS.toast("Pick a Keydown style first!");
@@ -2133,7 +2133,7 @@
         setOn(true);
       }
     }
-    box.querySelector("#wu-save").onclick = fn_21;
+    box.querySelector("#wu-save").onclick = onclick_7;
     paintTools();
     paintTints();
     paintPick();
@@ -2200,12 +2200,12 @@
       }
       st.groups.forEach(each_g_4);
       gs.value = st.grp || "";
-      function fn_22() {
+      function onchange_2() {
         st.grp = gs.value;
         keep();
         refresh();
       }
-      gs.onchange = fn_22;
+      gs.onchange = onchange_2;
       dock.appendChild(gs);
     }
     function each_h_3(h) {
@@ -2215,39 +2215,39 @@
       b.title = ((h.name + ": ") + h.s.syn) + " (right-click for colors)";
       b.setAttribute("data-hid", h.id);
       wantDark([h.s.cls]);
-      function fn_23() {
+      function onclick_8() {
         st.cur = h.id;
         keep();
         refresh();
       }
-      b.onclick = fn_23;
+      b.onclick = onclick_8;
       dock.appendChild(b);
     }
     hls.filter(inGroup).forEach(each_h_3);
     add = el("button", "wu-dk add", "+<em>New</em>");
     add.type = "button";
     add.title = "Make a new highlighter";
-    function fn_24() {
+    function onclick_9() {
       openMaker();
     }
-    add.onclick = fn_24;
+    add.onclick = onclick_9;
     dock.appendChild(add);
     er = el("button", ("wu-dk" + (((st.cur === "eraser") ? " on" : ""))), (("<span>" + art("er", "#f4a3b5", 46)) + "</span><em>Eraser</em>"));
     er.type = "button";
     er.title = "Select highlighted words to take their style away";
-    function fn_25() {
+    function onclick_10() {
       st.cur = "eraser";
       keep();
       refresh();
     }
-    er.onclick = fn_25;
+    er.onclick = onclick_10;
     dock.appendChild(er);
     done = el("button", "wu-dk-done", "Done");
     done.type = "button";
-    function fn_26() {
+    function onclick_11() {
       setOn(false);
     }
-    done.onclick = fn_26;
+    done.onclick = onclick_11;
     dock.appendChild(done);
   }
   function dropDock() {
@@ -2302,10 +2302,10 @@
     row = el("div", "wu-cards");
     c.appendChild(row);
     FOLDER = "<svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>";
-    function fn_27() {
+    function fn_12() {
       return "g" + Math.random().toString(36).slice(2, 7);
     }
-    newId = fn_27;
+    newId = fn_12;
     function newGroup(then) {
       let n, g;
       n = ((prompt("Name of the new group:") || "")).trim().slice(0, 24);
@@ -2327,12 +2327,12 @@
         let b;
         b = el("button", ("wu-gchip" + (((((st.grp || "")) === id) ? " on" : ""))), (esc(label) + (((count != null) ? ((" <i>" + count) + "</i>") : ""))));
         b.type = "button";
-        function fn_28() {
+        function onclick_12() {
           st.grp = id;
           keep();
           refresh();
         }
-        b.onclick = fn_28;
+        b.onclick = onclick_12;
         return b;
       }
       chip = fn_label;
@@ -2344,18 +2344,18 @@
         }
         b = chip(g.name, g.id, hls.filter(keep_h_9).length);
         b.title = "Right-click or double-click to rename or delete this group";
-        function fn_e_5(e) {
+        function ondblclick_2(e) {
           e.preventDefault();
           groupMenu(g, e.clientX, e.clientY);
         }
-        b.oncontextmenu = b.ondblclick = fn_e_5;
+        b.oncontextmenu = b.ondblclick = ondblclick_2;
         bar.appendChild(b);
       }
       st.groups.forEach(each_g_5);
       add = el("button", "wu-gchip wu-gadd", "+ Group");
       add.type = "button";
       add.title = "Make a group of utensils";
-      function fn_29() {
+      function onclick_13() {
         function new_group_fn_g(g) {
           st.grp = g.id;
           keep();
@@ -2363,7 +2363,7 @@
         }
         newGroup(new_group_fn_g);
       }
-      add.onclick = fn_29;
+      add.onclick = onclick_13;
       bar.appendChild(add);
     }
     gmenu = null;
@@ -2392,11 +2392,11 @@
         }
         b = el("button", (it.on ? "on" : ""), esc(it.label));
         b.type = "button";
-        function fn_30() {
+        function onclick_14() {
           closeGm();
           it.fn();
         }
-        b.onclick = fn_30;
+        b.onclick = onclick_14;
         m.appendChild(b);
       }
       items.forEach(each_it);
@@ -2407,7 +2407,7 @@
       document.addEventListener("mousedown", gmOut, true);
     }
     function groupMenu(g, x, y) {
-      function fn_31() {
+      function fn_13() {
         let n;
         n = ((prompt("New name for the group:", g.name) || "")).trim().slice(0, 24);
         if (n) {
@@ -2416,7 +2416,7 @@
           refresh();
         }
       }
-      function fn_32() {
+      function fn_14() {
         if (!confirm((("Delete the group \"" + g.name) + "\"? Its utensils stay, they just have no group."))) {
           return;
         }
@@ -2436,27 +2436,27 @@
         keep();
         refresh();
       }
-      popMenu(x, y, [{label: "Rename group...", fn: fn_31}, {label: "Delete group (keeps the utensils)", fn: fn_32}]);
+      popMenu(x, y, [{label: "Rename group...", fn: fn_13}, {label: "Delete group (keeps the utensils)", fn: fn_14}]);
     }
     function moveMenu(h, x, y) {
       let items;
-      function fn_33() {
+      function fn_15() {
         delete h.g;
         keep();
         refresh();
       }
-      items = [{label: "No group", on: (!h.g), fn: fn_33}];
+      items = [{label: "No group", on: (!h.g), fn: fn_15}];
       function each_g_6(g) {
-        function fn_34() {
+        function fn_16() {
           h.g = g.id;
           keep();
           refresh();
         }
-        items.push({label: g.name, on: (h.g === g.id), fn: fn_34});
+        items.push({label: g.name, on: (h.g === g.id), fn: fn_16});
       }
       st.groups.forEach(each_g_6);
       items.push("-");
-      function fn_35() {
+      function fn_17() {
         function new_group_fn_g_2(g) {
           h.g = g.id;
           keep();
@@ -2464,7 +2464,7 @@
         }
         newGroup(new_group_fn_g_2);
       }
-      items.push({label: "New group...", fn: fn_35});
+      items.push({label: "New group...", fn: fn_17});
       popMenu(x, y, items);
     }
     function paint() {
@@ -2517,7 +2517,7 @@
       hls.filter(inGroup).forEach(each_h_5);
       er = el("button", ("wu-card" + (((st.cur === "eraser") ? " on" : ""))), (("<span class=\"wu-art\">" + art("er", "#f4a3b5", 68)) + "</span><b>Eraser</b><span class=\"wu-sam\">takes styles off</span>"));
       er.type = "button";
-      function fn_36() {
+      function onclick_15() {
         st.cur = "eraser";
         keep();
         refresh();
@@ -2525,7 +2525,7 @@
           setOn(true);
         }
       }
-      er.onclick = fn_36;
+      er.onclick = onclick_15;
       row.appendChild(er);
       if (!hls.length) {
         row.insertBefore(el("p", "wu-empty", "No highlighters yet. Press New Highlighter to make one!"), row.firstChild);
@@ -2623,7 +2623,7 @@
     refresh();
   }
   dropPen = fn_id_8;
-  function fn_37() {
+  function ready_2() {
     try {
       seed();
     } catch (__e18) {
@@ -2632,7 +2632,7 @@
       }
     }
   }
-  function fn_38() {
+  function syntaxes_2() {
     let out;
     out = [];
     try {
@@ -2650,7 +2650,7 @@
     }
     return out;
   }
-  function fn_id_9(id) {
+  function apply_with(id) {
     let prev;
     prev = st.cur;
     st.cur = id;
@@ -2660,29 +2660,29 @@
       st.cur = prev;
     }
   }
-  function fn_st(st, range) {
+  function try_style(st, range) {
     let m;
     resolveStyle(st);
     m = (st.tag && st.cls) ? styleRange(range, st) : styleViaEngine(range, st);
     return m.length;
   }
-  function fn_39() {
+  function tools_2() {
     function map_u(u) {
       return u[0];
     }
     return U.map(map_u);
   }
-  function fn_40() {
+  function toggle_2() {
     setOn((!st.on));
   }
-  function fn_41() {
+  function on_2() {
     return st.on;
   }
-  function fn_42() {
+  function make_2() {
     openMaker();
   }
-  function fn_43() {
+  function list_2() {
     return hls.slice();
   }
-  window.WriteoutUtensils = {add: addPen, remove: dropPen, ready: fn_37, syntaxes: fn_38, applyWith: fn_id_9, tryStyle: fn_st, art: art, tools: fn_39, toggle: fn_40, on: fn_41, make: fn_42, buildPicker: buildPicker, buildMotion: buildMotion, state: st, list: fn_43, apply: applyNow};
+  window.WriteoutUtensils = {add: addPen, remove: dropPen, ready: ready_2, syntaxes: syntaxes_2, applyWith: apply_with, tryStyle: try_style, art: art, tools: tools_2, toggle: toggle_2, on: on_2, make: make_2, buildPicker: buildPicker, buildMotion: buildMotion, state: st, list: list_2, apply: applyNow};
 })();
