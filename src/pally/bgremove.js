@@ -50,7 +50,21 @@
     for (x = 0; x < w; x++) { s = 0; for (k = -r; k <= r; k++) s += T[Math.min(h - 1, Math.max(0, k)) * w + x]; for (y = 0; y < h; y++) { O[y * w + x] = s / cnt; s += T[Math.min(h - 1, y + r + 1) * w + x] - T[Math.max(0, y - r) * w + x]; } }
     return O;
   }
-  PB.apply = function (srcData, A) { var out = new Uint8ClampedArray(srcData); for (var i = 0, n = A.length; i < n; i++) out[i * 4 + 3] = Math.min(out[i * 4 + 3], A[i]); return out; };
+  // o (optional): { key: [r,g,b] (the background color), spill: 0-100, w, h }. Spill cleanup: along the cut edge, a green (or blue, or red) screen leaves a tinted rim on the subject,
+  // so on those edge pixels the key color's channel is pulled down to the next strongest channel
+  PB.apply = function (srcData, A, o) {
+    var out = new Uint8ClampedArray(srcData), n = A.length, i;
+    for (i = 0; i < n; i++) out[i * 4 + 3] = Math.min(out[i * 4 + 3], A[i]);
+    if (o && o.spill > 0 && o.key && o.w) {
+      var w = o.w, h = o.h, kc = o.key, ch = kc[1] >= kc[0] && kc[1] >= kc[2] ? 1 : kc[2] >= kc[0] && kc[2] >= kc[1] ? 2 : 0, sorted = kc.slice().sort(function (a, b) { return b - a; });
+      if (sorted[0] - sorted[1] >= 30) {   // only a clearly green, blue or red screen leaves spill; a gray or white background does not
+        var rad = Math.max(4, Math.round(Math.max(w, h) / 150)), band = new Uint8Array(n), x, y, dx, dy, t = o.spill / 100;
+        for (y = 0; y < h; y++) for (x = 0; x < w; x++) { var k = y * w + x; if (A[k] < 6) continue; var edge = A[k] < 250; if (!edge) for (dy = -rad; dy <= rad && !edge; dy += rad) for (dx = -rad; dx <= rad; dx += rad) { var xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; if (A[yy * w + xx] < 30) { edge = true; break; } } if (edge) band[k] = 1; }
+        for (i = 0; i < n; i++) { if (!band[i]) continue; var p = i * 4, others = [0, 1, 2].filter(function (c) { return c !== ch; }), lim = Math.max(out[p + others[0]], out[p + others[1]]); if (out[p + ch] > lim) out[p + ch] = Math.round(out[p + ch] - (out[p + ch] - lim) * t); }
+      }
+    }
+    return out;
+  };
   // the manual layer at another size (for the full-size result)
   PB.scaleManual = function (m, w0, h0, w1, h1) { if (!m) return null; var o = new Uint8Array(w1 * h1); for (var y = 0; y < h1; y++) { var sy = Math.min(h0 - 1, Math.floor(y * h0 / h1)); for (var x = 0; x < w1; x++) o[y * w1 + x] = m[sy * w0 + Math.min(w0 - 1, Math.floor(x * w0 / w1))]; } return o; };
 
@@ -66,7 +80,7 @@
       var FW = img.naturalWidth, FH = img.naturalHeight, k = Math.min(1, 900 / Math.max(FW, FH)), w = Math.max(1, Math.round(FW * k)), h = Math.max(1, Math.round(FH * k));
       var oc = document.createElement('canvas'); oc.width = w; oc.height = h; var ox = oc.getContext('2d', { willReadFrequently: true }); ox.drawImage(img, 0, 0, w, h);
       var orig = ox.getImageData(0, 0, w, h), od = orig.data;
-      var st = { colors: PB.edgeColors(od, w, h), picked: false, tol: 18, trim: 1, soft: 1, mode: 'outside', tool: 'pick', brush: 36, back: 0, compare: false };
+      var st = { colors: PB.edgeColors(od, w, h), picked: false, tol: 18, trim: 1, soft: 1, spill: 80, mode: 'outside', tool: 'pick', brush: 36, back: 0, compare: false };
       var manual = new Uint8Array(w * h), undo = [], autoA = null;
       var back = el('div', 'dlg-back'), dlg = el('div', 'dlg bgr'); back.appendChild(dlg);
       dlg.innerHTML = '<h2>Remove background</h2><p class="bgsub">It reads the colors around the edge of the picture. Click the background to teach it a color, then trim and tidy.</p>' +
@@ -76,6 +90,7 @@
         '<label class="bgl">Tolerance <b id="vtol"></b><input type="range" id="rtol" min="0" max="100" step="1"></label>' +
         '<label class="bgl">Trim the edge <b id="vtrim"></b><input type="range" id="rtrim" min="0" max="6" step="1"></label>' +
         '<label class="bgl">Soften <b id="vsoft"></b><input type="range" id="rsoft" min="0" max="8" step="1"></label>' +
+        '<label class="bgl" title="A green or blue screen tints the edge of what you keep. This pulls that color back out of the edge.">Remove color fringe <b id="vspill"></b><input type="range" id="rspill" min="0" max="100" step="5"></label>' +
         '<label class="bgl" id="bgbrl">Brush size <b id="vbr"></b><input type="range" id="rbr" min="6" max="120" step="2"></label>' +
         '<div class="bgmode"><button type="button" data-m="outside">Only the outside</button><button type="button" data-m="all">Everywhere</button></div>' +
         '<div class="bgback" id="bgback"></div>' +
@@ -90,13 +105,13 @@
         var a = new Uint8ClampedArray(w * h); for (var i = 0; i < a.length; i++) a[i] = manual[i] === 1 ? 0 : manual[i] === 2 ? 255 : autoA[i];
         cx.clearRect(0, 0, w, h);
         if (st.compare) { cx.drawImage(oc, 0, 0); return; }
-        rx.putImageData(new ImageData(PB.apply(od, a), w, h), 0, 0); cx.drawImage(res, 0, 0);
+        rx.putImageData(new ImageData(PB.apply(od, a, { key: st.colors[0], spill: st.spill, w: w, h: h }), w, h), 0, 0); cx.drawImage(res, 0, 0);
       }
       var raf = 0; function later(f) { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; f(); }); }
       function chrome() {
         [].forEach.call(dlg.querySelectorAll('#bgtools button'), function (b) { b.classList.toggle('on', b.dataset.t === st.tool); });
         [].forEach.call(dlg.querySelectorAll('.bgmode button'), function (b) { b.classList.toggle('on', b.dataset.m === st.mode); });
-        q('vtol').textContent = st.tol; q('vtrim').textContent = st.trim + ' px'; q('vsoft').textContent = st.soft + ' px'; q('vbr').textContent = st.brush; q('rtol').value = st.tol; q('rtrim').value = st.trim; q('rsoft').value = st.soft; q('rbr').value = st.brush;
+        q('vtol').textContent = st.tol; q('vtrim').textContent = st.trim + ' px'; q('vsoft').textContent = st.soft + ' px'; q('vspill').textContent = st.spill + '%'; q('rspill').value = st.spill; q('vbr').textContent = st.brush; q('rtol').value = st.tol; q('rtrim').value = st.trim; q('rsoft').value = st.soft; q('rbr').value = st.brush;
         q('bgbrl').style.display = st.tool === 'pick' ? 'none' : '';
         view.style.cursor = st.tool === 'pick' ? 'crosshair' : 'cell';
         var bk = BACKS[st.back]; view.style.background = bk[1] || ''; view.classList.toggle('checker', !bk[1]);
@@ -105,7 +120,7 @@
       }
       q('bgtools').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { st.tool = b.dataset.t; chrome(); } });
       dlg.querySelector('.bgmode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { st.mode = b.dataset.m; chrome(); recompute(); } });
-      [['rtol', 'tol'], ['rtrim', 'trim'], ['rsoft', 'soft'], ['rbr', 'brush']].forEach(function (p) { q(p[0]).addEventListener('input', function (e) { st[p[1]] = +e.target.value; chrome(); if (p[1] !== 'brush') later(recompute); }); });
+      [['rtol', 'tol'], ['rtrim', 'trim'], ['rsoft', 'soft'], ['rspill', 'spill'], ['rbr', 'brush']].forEach(function (p) { q(p[0]).addEventListener('input', function (e) { st[p[1]] = +e.target.value; chrome(); if (p[1] === 'spill') later(paint); else if (p[1] !== 'brush') later(recompute); }); });
       q('bgauto').addEventListener('click', function () { st.colors = PB.edgeColors(od, w, h); st.picked = false; st.tol = 18; st.mode = 'outside'; manual.fill(0); undo = []; chrome(); recompute(); });
       q('bgundo').addEventListener('click', function () { if (undo.length) { manual = undo.pop(); paint(); } });
       var cmp = q('bgcmp'); cmp.addEventListener('pointerdown', function () { st.compare = true; paint(); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { cmp.addEventListener(n, function () { if (st.compare) { st.compare = false; paint(); } }); });
@@ -129,7 +144,7 @@
         setTimeout(function () {
           var fc = document.createElement('canvas'); fc.width = FW; fc.height = FH; var fx = fc.getContext('2d', { willReadFrequently: true }); fx.drawImage(img, 0, 0); var fd = fx.getImageData(0, 0, FW, FH), s = FW / w;
           var A = PB.alpha(fd.data, FW, FH, { colors: st.colors, tol: st.tol, mode: st.mode, trim: Math.round(st.trim * s), soft: Math.round(st.soft * s) }, PB.scaleManual(manual, w, h, FW, FH));
-          fx.putImageData(new ImageData(PB.apply(fd.data, A), FW, FH), 0, 0); close(); done(fc.toDataURL('image/png'));
+          fx.putImageData(new ImageData(PB.apply(fd.data, A, { key: st.colors[0], spill: st.spill, w: FW, h: FH }), FW, FH), 0, 0); close(); done(fc.toDataURL('image/png'));
         }, 30);
       });
       chrome(); recompute();

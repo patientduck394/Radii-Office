@@ -73,6 +73,7 @@
       h += section('Fill', e.open ? '<small class="ihint">Open paths have a line only.</small>' : '<div class="ifill">' + (grad ? '<span class="gsw" style="background:' + PL.cssGrad(f, 100, 100) + '"></span><span class="gtx">Gradient</span>' + gbtn('Change the gradient') + '<button class="imini" data-solid>Solid</button>' : '<input type="color" data-c="fill" data-alpha data-a="' + al(f) + '" value="' + hex(f) + '"><input type="text" data-ct="fill" value="' + (f ? ftxt(f) : '') + '" placeholder="none" maxlength="8"><button class="imini" data-nofill title="No fill">None</button>' + gbtn('Gradient fill')) + '</div>');
       h += section('Stroke', '<div class="ifill"><input type="color" data-c="stroke" data-alpha data-a="' + al(e.stroke) + '" value="' + hex(e.stroke) + '"><input type="text" data-ct="stroke" value="' + (typeof e.stroke === 'string' ? ftxt(e.stroke) : '') + '" placeholder="none" maxlength="8">' + num('Weight', 'sw', e.sw || 0, false, 1) + '</div>');
     }
+    if (e.type === 'image') h += section('Picture', '<div class="irow"><button class="imini" data-rmbg title="Make the background see-through: green screen, white backdrop, any plain color">Remove background</button>' + (e.orig ? '<button class="imini" data-restorebg>Bring back the original</button>' : '') + '</div>');
     var fl = (e.fxs || []).map(function (f) { return '<span class="ifx' + (f.on === false ? ' off' : '') + '">' + (window.PL.FXKINDS[f.k] ? window.PL.FXKINDS[f.k].name : f.k) + '</span>'; }).join('');
     h += section('Effects', (fl ? '<div class="ifxl">' + fl + '</div>' : '') + '<div class="irow"><button class="imini" data-openfx>' + (fl ? 'Edit effects' : 'Add effects') + '</button></div>');
     if (one && window.PallyProto) h += PallyProto.panel(e);
@@ -278,6 +279,8 @@
     var sh = box.querySelector('[data-sh]'); if (sh) sh.onclick = function () { var e = sels()[0]; apply({ shadow: e.shadow ? null : { x: 0, y: 10, b: 28, c: 'rgba(0,0,0,.35)' } }); render(); };
     box.querySelectorAll('[data-al]').forEach(function (b) { b.onclick = function () { alignSel(b.dataset.al); }; });
     // (alignment lives in alignSel, shared with the options bar)
+    var rmb = box.querySelector('[data-rmbg]'); if (rmb) rmb.onclick = function () { if (window.Palette && window.Palette.removeBg) window.Palette.removeBg(); };
+    var rsb = box.querySelector('[data-restorebg]'); if (rsb) rsb.onclick = function () { if (window.Palette && window.Palette.restoreOriginal) window.Palette.restoreOriginal(); };
     var ofx = box.querySelector('[data-openfx]'); if (ofx) ofx.onclick = function () { var b = document.querySelector('#rail button[title=Effects]'); if (b) b.click(); };
     var rs = $('irs'); if (rs) rs.onclick = function () { $('resize').click(); };
     var bg = $('ibg'); if (bg) bg.oninput = function () { var full = window.PallyColor ? PallyColor.val(bg) : bg.value; pg().bg = { t: 'solid', c: full }; P.drawPage(); $('ibgt').value = ftxt(full); }; if (bg) bg.onchange = function () { P.commit(); };
