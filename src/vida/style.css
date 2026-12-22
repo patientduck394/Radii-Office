@@ -391,3 +391,6 @@ body.fs #viewport #fsbar.show { opacity: 1; pointer-events: auto; transform: tra
 .camaddmenu { position: fixed; z-index: 90; width: 210px; max-height: 320px; overflow: auto; background: #fff; border: 1px solid rgba(37, 99, 235, .35); border-radius: 12px; padding: 6px; box-shadow: 0 14px 34px -10px rgba(15, 23, 42, .45); animation: camin .14s ease-out; } @keyframes camin { from { opacity: 0; transform: translateY(-4px); } }
 .camaddh { font-size: 11px; font-weight: 800; color: #1d4ed8; padding: 4px 8px 6px; text-transform: uppercase; letter-spacing: .04em; }
 .camaddmenu button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; text-align: left; padding: 6px 8px; border-radius: 8px; font: 600 12.5px inherit; font-family: inherit; color: #0f172a; cursor: pointer; } .camaddmenu button:hover { background: rgba(37, 99, 235, .12); } .camaddmenu button svg { width: 15px; height: 15px; color: #2563eb; }
+
+.tname.camlay.camcore { font-weight: 800; color: #1e3a8a; } .camlayer.core { cursor: pointer; background: linear-gradient(#3b82f6, #1d4ed8); } .camlayer.core .camk.sum { background: #fff; border-color: #1d4ed8; }
+.tname.camsub { padding-left: 26px; }
