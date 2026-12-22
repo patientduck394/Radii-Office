@@ -16,12 +16,20 @@ const write = (p, t) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs
 // ---------- BitLang guide ----------
 {
   const src = read(path.join(ROOT, 'bitbook/bitlang.js'));
+  let html;
   const a = src.indexOf('const DOCS = `');
-  if (a < 0) throw new Error('BitLang DOCS text not found');
-  const start = a + 'const DOCS = `'.length;
-  let end = start;
-  while (end < src.length && !(src[end] === '`' && src[end - 1] !== '\\')) end++;
-  let html = new Function('return `' + src.slice(start, end) + '`')();
+  if (a >= 0) {
+    const start = a + 'const DOCS = `'.length;
+    let end = start;
+    while (end < src.length && !(src[end] === '`' && src[end - 1] !== '\\')) end++;
+    html = new Function('return `' + src.slice(start, end) + '`')();
+  } else {   // the Radix-built bitlang.js keeps the same text as a plain string: DOCS = "..."
+    const b = src.indexOf('DOCS = "');
+    if (b < 0) throw new Error('BitLang DOCS text not found');
+    let i = b + 'DOCS = "'.length;
+    while (i < src.length && !(src[i] === '"' && src[i - 1] !== '\\')) { if (src[i] === '\\') i++; i++; }
+    html = JSON.parse(src.slice(b + 'DOCS = '.length, i + 1));
+  }
   html = html.replace(/^\s*<h1[^>]*>[\s\S]*?<\/h1>/, '');
   write(path.join(ROOT, 'docs/generated/bitlang-guide.html'), html);
   console.log('BitLang guide:', html.length, 'characters');

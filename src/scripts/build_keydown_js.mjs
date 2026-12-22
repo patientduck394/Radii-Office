@@ -17,7 +17,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://radii-office.pages.dev/';
 const VERSION = '2.0.0';
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const must = (s, a, b) => { if (!s.includes(a)) throw new Error('build_keydown_js: missing ' + a.slice(0, 60)); return s.replace(a, b); };
+// a = the text to find (or [old JavaScript form, Radix-built form]); b = the text to put in its place (or [for the old form, for the new form])
+const must = (s, a, b) => { const as = [].concat(a), bs = [].concat(b); for (let i = 0; i < as.length; i++) if (s.includes(as[i])) return s.replace(as[i], bs[Math.min(i, bs.length - 1)]); throw new Error('build_keydown_js: missing ' + as[0].slice(0, 60)); };
 
 /* ---------- CSS ---------- */
 // a tiny CSS reader: top-level rules, @media blocks (filtered inside) and @keyframes
@@ -98,8 +99,8 @@ let portable = must(read('phosphor/keydown.js'), 'function kdEnsureUniqueStyles(
 let docEngine = read('writeout/keydown-doc.js');
 // Keydown Next (keydown-next.js) is its own IIFE that finds window.kdDoc itself: just append its source
 const nextJs = read('writeout/keydown-next.js'); // a self-contained IIFE, safe to splice in as-is
-docEngine = must(docEngine, "const OPENDB = SCRIPT ? new URL('../opendb/', SCRIPT).href : '../opendb/';", "const OPENDB = '" + SITE + "opendb/';");
-docEngine = must(docEngine, '    const ORDER = TRIGGERS.slice()', '    (root.__KD_EXTRA_TRIGGERS || []).forEach((t) => TRIGGERS.push(t));\n    const ORDER = TRIGGERS.slice()');
+docEngine = must(docEngine, ["const OPENDB = SCRIPT ? new URL('../opendb/', SCRIPT).href : '../opendb/';", 'OPENDB = SCRIPT ? new URL("../opendb/", SCRIPT).href : "../opendb/";'], ["const OPENDB = '" + SITE + "opendb/';", "OPENDB = '" + SITE + "opendb/';"]);
+docEngine = must(docEngine, ['    const ORDER = TRIGGERS.slice()', '  ORDER = TRIGGERS.slice()'], ['    (root.__KD_EXTRA_TRIGGERS || []).forEach((t) => TRIGGERS.push(t));\n    const ORDER = TRIGGERS.slice()', '  (root.__KD_EXTRA_TRIGGERS || []).forEach((t) => TRIGGERS.push(t));\n  ORDER = TRIGGERS.slice()']);
 // the Skills that act when clicked (dice, timer, flashcard, capsule): the chip makers + actions, without the phone sheets
 const skillsAll = read('bitbook/mobile/skills-lite.js');
 const skills = skillsAll.slice(0, skillsAll.indexOf('// THE PHONE PART'));

@@ -1,279 +1,405 @@
-// Radii Collab adapter for Hexa! The calendar's events and the Boards (columns + cards) all sync
-// live: every event and every card is its own unit, and the card order inside each column is
-// merged so two people adding cards at once both keep theirs!
-// Comments ride on events and cards, and teammates show as colored dots beside the month title!
-(function () {
-    'use strict';
-    const app = window.Hexa;
-    const RC = window.RadiiCollab;
-    if (!app || !RC) return;
-
-    const BACKUP_KEY = 'hexa_collab_backup';
-    const clone = (x) => (x === undefined || x === null ? null : JSON.parse(JSON.stringify(x)));
-    const has = (x) => x !== undefined && x !== null;
-
-    let picked = null; // { kind: "e" | "k", id }
-    let peersNow = [];
-    let layer = null;
-
-    // ---------- Snapshot: events, boards, columns, cards ----------
-    function snapshot() {
-        const out = { bo: app.boards().map((b) => b.id) };
-        app.events().forEach((e) => { out['e:' + e.id] = e; });
-        app.boards().forEach((b) => {
-            out['bm:' + b.id] = { name: b.name };
-            out['bc:' + b.id] = b.columns.map((c) => c.id);
-            b.columns.forEach((c) => {
-                out['cm:' + b.id + ':' + c.id] = { name: c.name };
-                out['ko:' + b.id + ':' + c.id] = c.cards.map((k) => k.id);
-                c.cards.forEach((k) => { out['k:' + k.id] = Object.assign({ b: b.id, c: c.id }, k); });
-            });
-        });
-        return clone(out);
-    }
-
-    // Puts ids from `list` that `out` is missing back in, right after their old neighbor!
-    function insertMissing(out, list, exists) {
-        out = out.slice();
-        let added = false;
-        (list || []).forEach((id, i) => {
-            if (out.includes(id) || !exists(id)) return;
-            let at = 0;
-            for (let k = i - 1; k >= 0; k--) {
-                const p = out.indexOf(list[k]);
-                if (p >= 0) { at = p + 1; break; }
-            }
-            out.splice(at, 0, id);
-            added = true;
-        });
-        return [out, added];
-    }
-
-    const unit = (k) => clone(RC.unit(k));
-    const nameOr = (u, fallback) => (u && has(u.name) && u.name !== false ? u.name : fallback);
-
-    const style = document.documentElement.style;
-    Object.entries({ '--rc-a': '#5eead4', '--rc-b': '#14b8a6', '--rc-rim': '#99f6e4', '--rc-glow': 'rgba(20, 184, 166, 0.45)' })
-        .forEach(([k, v]) => style.setProperty(k, v));
-
-    function where(cur) {
-        if (!cur) return 'Looking around';
-        if (cur.v === 'boards') {
-            const b = app.boards().find((x) => x.id === cur.b);
-            return 'On board ' + (b ? '"' + b.name + '"' : '');
-        }
-        return 'Viewing ' + (has(cur.m) ? app.MONTHS[cur.m] + ' ' + cur.y : 'the calendar');
-    }
-
-    function paint() {
-        const host = document.querySelector('.calendar-toolbar .toolbar-hint') || document.querySelector('.calendar-toolbar');
-        if (!host) return;
-        if (!(layer && layer.isConnected)) {
-            layer = document.createElement('div');
-            layer.className = 'rc-tabdots';
-            layer.style.cssText = 'display:flex;gap:5px;align-items:center;margin-left:10px';
-            host.after(layer);
-        }
-        RC.keyed(layer, peersNow.map((p) => ({
-            key: p.id, tag: 'i', cls: '', html: '', title: p.name + ' · ' + where(p.cur),
-            style: 'background:' + p.color + ';width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)',
-        })));
-        document.querySelectorAll('[data-rc-id]').forEach((e) => e.removeAttribute('data-rc-id'));
-    }
-
-    function redraw() { app.render(); if (app.state.view === 'boards') app.renderBoards(); }
-
-    function findThing(kind, id) {
-        if (kind === 'e') return app.events().find((e) => e.id === id) || null;
-        for (const b of app.boards()) for (const c of b.columns) for (const k of c.cards) if (k.id === id) return k;
-        return null;
-    }
-
-    function updateThing(kind, id, f) {
-        const swap = (x) => (x.id === id ? f(Object.assign({}, x)) : x);
-        if (kind === 'e') {
-            app.state.events = app.events().map(swap);
-        } else {
-            app.state.boards = app.boards().map((b) => Object.assign({}, b, {
-                columns: b.columns.map((c) => Object.assign({}, c, { cards: c.cards.map(swap) })),
-            }));
-        }
-    }
-
-    function commit() { app.persist(); redraw(); }
-    const comment = (me, text) => ({ by: me.id, name: me.name, text: text, at: Date.now() });
-
-    const adapter = {
-        snapshot: snapshot,
-        apply: (_changed, full, lost) => {
-            lost = lost || {};
-            const local = full ? {} : snapshot();
-            const again = [];
-            const order = (key, exists) => {
-                let ids = (RC.unit(key) || []).filter(exists);
-                let a, b;
-                [ids, a] = insertMissing(ids, lost[key], exists);
-                if (full) b = false;
-                else [ids, b] = insertMissing(ids, local[key], exists);
-                if (a || b) again.push(key);
-                return ids;
-            };
-            // Cards by column, so strays (a card whose column order isn't here yet) still land!
-            const cardsBy = {};
-            Array.from(RC.unitKeys('k:')).forEach((k) => {
-                const u = RC.unit(k);
-                if (u) (cardsBy[u.b + ':' + u.c] = cardsBy[u.b + ':' + u.c] || []).push(k.substring(2));
-            });
-            const bExists = (id) => has(RC.unit('bm:' + id));
-            const nextBoards = order('bo', bExists).map((bid) => {
-                const cExists = (cid) => has(RC.unit('cm:' + bid + ':' + cid));
-                const cols = order('bc:' + bid, cExists).map((cid) => {
-                    const here = cardsBy[bid + ':' + cid] || [];
-                    let ids = order('ko:' + bid + ':' + cid, (id) => here.includes(id));
-                    ids = ids.concat(here.filter((id) => !ids.includes(id)));
-                    return {
-                        id: cid, name: nameOr(unit('cm:' + bid + ':' + cid), 'Column'),
-                        cards: ids.map((id) => { const k = unit('k:' + id); if (k) { delete k.b; delete k.c; } return k; }),
-                    };
-                });
-                return { id: bid, name: nameOr(unit('bm:' + bid), 'Board'), columns: cols };
-            }).filter((b) => b.columns.length);
-            const evs = Array.from(RC.unitKeys('e:')).map(unit)
-                .filter((e) => e && typeof e.title === 'string' && app.parseDate(e.date));
-            app.state.events = evs;
-            app.state.boards = nextBoards;
-            app.ensureBoards();
-            // save quietly: this change came FROM the session, so no RC.changed() echo
-            try { localStorage.setItem(app.STORAGE_KEY, JSON.stringify(app.saveJson())); } catch (e) { /* fine */ }
-            redraw();
-            paint();
-            return again;
-        },
-        mergeable: (k) => k === 'bo' || k.startsWith('bc:') || k.startsWith('ko:'),
-        begin: (mode) => {
-            if (mode === 'guest') {
-                app.state.events = [];
-                app.state.boards = [];
-                app.ensureBoards();
-                redraw();
-            }
-            paint();
-        },
-        backup: () => {
-            try { localStorage.setItem(BACKUP_KEY, JSON.stringify({ events: app.events(), boards: app.boards() })); return true; } catch (e) { return false; }
-        },
-        hasBackup: () => { try { return !!localStorage.getItem(BACKUP_KEY); } catch (e) { return false; } },
-        restore: () => {
-            const d = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null');
-            if (!d) return;
-            app.state.events = Array.isArray(d.events) ? d.events : [];
-            app.state.boards = Array.isArray(d.boards) ? d.boards : [];
-            app.ensureBoards();
-            app.persist();
-            redraw();
-            try { localStorage.removeItem(BACKUP_KEY); } catch (e) { /* fine */ }
-        },
-        cursor: () => {
-            const s = app.state;
-            return { v: s.view, d: s.selected, y: s.year, m: s.month, b: s.activeBoard };
-        },
-        where: where,
-        drawCursors: (peers) => { peersNow = Array.from(peers); paint(); },
-        follow: (cur) => {
-            if (!cur) return;
-            if (cur.v && cur.v !== app.state.view) app.setViewMode(cur.v);
-            if (has(cur.y) && has(cur.m)) {
-                app.state.year = cur.y;
-                app.state.month = cur.m;
-                app.render();
-            }
-        },
-        comments: {
-            hint: 'Comment on the event or card you opened',
-            list: () => {
-                const out = [];
-                app.events().forEach((x) => (x.comments || []).forEach((c) => {
-                    out.push({ id: 'e|' + x.id + '|' + c.id, where: 'Event · ' + x.title, items: c.items });
-                }));
-                app.boards().forEach((b) => b.columns.forEach((col) => col.cards.forEach((k) => (k.comments || []).forEach((c) => {
-                    out.push({ id: 'k|' + k.id + '|' + c.id, where: 'Card · ' + k.title, items: c.items });
-                }))));
-                return out;
-            },
-            add: (text, me) => {
-                if (!(picked && picked.kind && findThing(picked.kind, picked.id))) {
-                    RC.toast('Open an event or a card first (click it), then comment!');
-                    return false;
-                }
-                updateThing(picked.kind, picked.id, (t) => {
-                    t.comments = (t.comments || []).concat([{ id: 'c' + RC.uid(8), items: [comment(me, text)] }]);
-                    return t;
-                });
-                commit();
-                return true;
-            },
-            reply: (id, text, me) => {
-                const [kind, tid, cid] = id.split('|');
-                updateThing(kind, tid, (t) => {
-                    t.comments = (t.comments || []).map((c) => (c.id === cid ? Object.assign({}, c, { items: (c.items || []).concat([comment(me, text)]) }) : c));
-                    return t;
-                });
-                commit();
-            },
-            resolve: (id) => {
-                const [kind, tid, cid] = id.split('|');
-                updateThing(kind, tid, (t) => {
-                    const cs = (t.comments || []).filter((c) => c.id !== cid);
-                    if (cs.length) t.comments = cs; else delete t.comments;
-                    return t;
-                });
-                commit();
-            },
-            jump: (id) => {
-                const [kind, tid] = id.split('|');
-                const t = findThing(kind, tid);
-                if (!t) return;
-                if (kind === 'e' && t.date) {
-                    app.state.selected = t.date;
-                    const p = app.parseDate(t.date);
-                    if (p) { app.state.year = p.y; app.state.month = p.m; }
-                    if (app.state.view !== 'calendar') app.setViewMode('calendar');
-                    app.render();
-                } else if (kind === 'k' && app.state.view !== 'boards') {
-                    app.setViewMode('boards');
-                }
-            },
-        },
+// GENERATED by radix/radix.mjs from src/site/hexa/collab.rd: edit the .rd file, not this one!
+(() => {
+  'use strict';
+  let app, RC, BACKUP_KEY, clone, has, picked, peersNow, layer, unit, nameOr, style, comment, adapter, tr, pads;
+  app = window.Hexa;
+  RC = window.RadiiCollab;
+  if (((!app)) || ((!RC))) {
+    return;
+  }
+  BACKUP_KEY = "hexa_collab_backup";
+  clone = (x) => (((((x === undefined)) || ((x === null)))) ? null : JSON.parse(JSON.stringify(x)));
+  has = (x) => (((x !== undefined)) && ((x !== null)));
+  picked = null;
+  peersNow = [];
+  layer = null;
+  function snapshot() {
+    let out;
+    out = {bo: app.boards().map((b) => b.id)};
+    const _cbwagc_1 = (e) => {
+      out[("e:" + e.id)] = e;
     };
-
-    // Comments go on the event or card you last opened!
-    document.addEventListener('click', (e) => {
-        const el = e.target.closest && e.target.closest('[onclick]');
-        if (!el) return;
-        const code = el.getAttribute('onclick') || '';
-        let m;
-        if ((m = /editEvent\('([^']+)'\)/.exec(code))) {
+    app.events().forEach(_cbwagc_1);
+    const _cbwagc_2 = (b) => {
+      out[("bm:" + b.id)] = {name: b.name};
+      out[("bc:" + b.id)] = b.columns.map((c) => c.id);
+      const _cbwagc_3 = (c) => {
+        out[((((("cm:" + b.id)) + ":")) + c.id)] = {name: c.name};
+        out[((((("ko:" + b.id)) + ":")) + c.id)] = c.cards.map((k) => k.id);
+        const _cbwagc_4 = (k) => {
+          out[("k:" + k.id)] = Object.assign({b: b.id, c: c.id}, k);
+        };
+        c.cards.forEach(_cbwagc_4);
+      };
+      b.columns.forEach(_cbwagc_3);
+    };
+    app.boards().forEach(_cbwagc_2);
+    return clone(out);
+  }
+  function insertMissing(out, list, exists) {
+    let added;
+    out = out.slice();
+    added = false;
+    const _cbwagc_5 = (id, i) => {
+      let at;
+      if (out.includes(id) || ((!exists(id)))) {
+        return;
+      }
+      at = 0;
+      for (let k = i - 1; k >= 0; k -= 1) {
+        const p = out.indexOf(list[k]);
+        if (p >= 0) {
+          at = p + 1;
+          break;
+        }
+      }
+      out.splice(at, 0, id);
+      added = true;
+    };
+    ((list || [])).forEach(_cbwagc_5);
+    return [out, added];
+  }
+  unit = (k) => clone(RC.unit(k));
+  nameOr = (u, fallback) => (((((u && has(u.name))) && ((u.name !== false)))) ? u.name : fallback);
+  style = document.documentElement.style;
+  Object.entries({ '--rc-a': '#5eead4', '--rc-b': '#14b8a6', '--rc-rim': '#99f6e4', '--rc-glow': 'rgba(20, 184, 166, 0.45)' })
+        .forEach(([k, v]) => style.setProperty(k, v));
+  function where(cur) {
+    if (!cur) {
+      return "Looking around";
+    }
+    if (cur.v === "boards") {
+      const b = app.boards().find((x) => (x.id === cur.b));
+      return "On board " + ((b ? (((("\"" + b.name)) + "\"")) : ""));
+    }
+    return "Viewing " + ((has(cur.m) ? ((((app.MONTHS[cur.m] + " ")) + cur.y)) : "the calendar"));
+  }
+  function paint() {
+    let host;
+    host = document.querySelector(".calendar-toolbar .toolbar-hint") || document.querySelector(".calendar-toolbar");
+    if (!host) {
+      return;
+    }
+    if (!((layer && layer.isConnected))) {
+      layer = document.createElement("div");
+      layer.className = "rc-tabdots";
+      layer.style.cssText = "display:flex;gap:5px;align-items:center;margin-left:10px";
+      host.after(layer);
+    }
+    RC.keyed(layer, peersNow.map((p) => ({key: p.id, tag: "i", cls: "", html: "", title: (((p.name + " · ")) + where(p.cur)), style: ((("background:" + p.color)) + ";width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)")})));
+    document.querySelectorAll("[data-rc-id]").forEach((e) => e.removeAttribute("data-rc-id"));
+  }
+  function redraw() {
+    app.render();
+    if (app.state.view === "boards") {
+      app.renderBoards();
+    }
+  }
+  function findThing(kind, id) {
+    if (kind === "e") {
+      return app.events().find((e) => (e.id === id)) || null;
+    }
+    for (let b of app.boards()) {
+      for (let c of b.columns) {
+        for (let k of c.cards) {
+          if (k.id === id) {
+            return k;
+          }
+        }
+      }
+    }
+    return null;
+  }
+  function updateThing(kind, id, f) {
+    let swap;
+    swap = (x) => (((x.id === id)) ? f(Object.assign({}, x)) : x);
+    if (kind === "e") {
+      app.state.events = app.events().map(swap);
+    } else {
+      app.state.boards = app.boards().map((b) => Object.assign({}, b, {columns: b.columns.map((c) => Object.assign({}, c, {cards: c.cards.map(swap)}))}));
+    }
+  }
+  function commit() {
+    app.persist();
+    redraw();
+  }
+  comment = (me, text) => ({by: me.id, name: me.name, text: text, at: Date.now()});
+  const _cbwagc_6 = (_changed, full, lost) => {
+    let local_, again, order, cardsBy, bExists, nextBoards, evs;
+    lost = lost || {};
+    local_ = full ? {} : snapshot();
+    again = [];
+    const _cbwagc_7 = (key, exists) => {
+      let ids;
+      ids = ((RC.unit(key) || [])).filter(exists);
+      let a;
+      let b;
+      [ids, a] = insertMissing(ids, lost[key], exists);
+      if (full) {
+        b = false;
+      } else {
+        [ids, b] = insertMissing(ids, local_[key], exists);
+      }
+      if (a || b) {
+        again.push(key);
+      }
+      return ids;
+    };
+    order = _cbwagc_7;
+    cardsBy = {};
+    const _cbwagc_8 = (k) => {
+      let u;
+      u = RC.unit(k);
+      if (u) {
+        (cardsBy[u.b + ':' + u.c] = cardsBy[u.b + ':' + u.c] || []).push(k.substring(2));
+      }
+    };
+    Array.from(RC.unitKeys("k:")).forEach(_cbwagc_8);
+    bExists = (id) => has(RC.unit(("bm:" + id)));
+    const _cbwagc_9 = (bid) => {
+      let cExists, cols;
+      cExists = (cid) => has(RC.unit(((((("cm:" + bid)) + ":")) + cid)));
+      const _cbwagc_10 = (cid) => {
+        let here, ids;
+        here = cardsBy[(((bid + ":")) + cid)] || [];
+        ids = order(((((("ko:" + bid)) + ":")) + cid), (id) => here.includes(id));
+        ids = ids.concat(here.filter((id) => (!ids.includes(id))));
+        const _cbwagc_11 = (id) => {
+          let k;
+          k = unit(("k:" + id));
+          if (k) {
+            delete k.b;
+            delete k.c;
+          }
+          return k;
+        };
+        return {id: cid, name: nameOr(unit(((((("cm:" + bid)) + ":")) + cid)), "Column"), cards: ids.map(_cbwagc_11)};
+      };
+      cols = order(("bc:" + bid), cExists).map(_cbwagc_10);
+      return {id: bid, name: nameOr(unit(("bm:" + bid)), "Board"), columns: cols};
+    };
+    nextBoards = order("bo", bExists).map(_cbwagc_9).filter((b) => b.columns.length);
+    evs = Array.from(RC.unitKeys("e:")).map(unit).filter((e) => (((e && ((((typeof e.title)) === "string")))) && app.parseDate(e.date)));
+    app.state.events = evs;
+    app.state.boards = nextBoards;
+    app.ensureBoards();
+    try {
+      localStorage.setItem(app.STORAGE_KEY, JSON.stringify(app.saveJson()));
+    } catch (__e1) {
+      {
+        const e = __e1;
+      }
+    }
+    redraw();
+    paint();
+    return again;
+  };
+  const _cbwagc_12 = (mode) => {
+    if (mode === "guest") {
+      app.state.events = [];
+      app.state.boards = [];
+      app.ensureBoards();
+      redraw();
+    }
+    paint();
+  };
+  const _cbwagc_13 = () => {
+    try {
+      localStorage.setItem(BACKUP_KEY, JSON.stringify({events: app.events(), boards: app.boards()}));
+      return true;
+    } catch (__e2) {
+      {
+        const e = __e2;
+        return false;
+      }
+    }
+  };
+  const _cbwagc_14 = () => {
+    try {
+      return !((!localStorage.getItem(BACKUP_KEY)));
+    } catch (__e3) {
+      {
+        const e = __e3;
+        return false;
+      }
+    }
+  };
+  const _cbwagc_15 = () => {
+    let d;
+    d = JSON.parse((localStorage.getItem(BACKUP_KEY) || "null"));
+    if (!d) {
+      return;
+    }
+    app.state.events = Array.isArray(d.events) ? d.events : [];
+    app.state.boards = Array.isArray(d.boards) ? d.boards : [];
+    app.ensureBoards();
+    app.persist();
+    redraw();
+    try {
+      localStorage.removeItem(BACKUP_KEY);
+    } catch (__e4) {
+      {
+        const e = __e4;
+      }
+    }
+  };
+  const _cbwagc_16 = () => {
+    let s;
+    s = app.state;
+    return {v: s.view, d: s.selected, y: s.year, m: s.month, b: s.activeBoard};
+  };
+  const _cbwagc_17 = (peers) => {
+    peersNow = Array.from(peers);
+    paint();
+  };
+  const _cbwagc_18 = (cur) => {
+    if (!cur) {
+      return;
+    }
+    if (cur.v && ((cur.v !== app.state.view))) {
+      app.setViewMode(cur.v);
+    }
+    if (has(cur.y) && has(cur.m)) {
+      app.state.year = cur.y;
+      app.state.month = cur.m;
+      app.render();
+    }
+  };
+  const _cbwagc_19 = () => {
+    let out;
+    out = [];
+    const _cbwagc_21 = (x) => {
+      const _cbwagc_22 = (c) => {
+        out.push({id: ((((("e|" + x.id)) + "|")) + c.id), where: ("Event · " + x.title), items: c.items});
+      };
+      return ((x.comments || [])).forEach(_cbwagc_22);
+    };
+    app.events().forEach(_cbwagc_21);
+    const _cbwagc_30 = (b) => {
+      const _cbwagc_34 = (col) => {
+        const _cbwagc_36 = (k) => {
+          const _cbwagc_37 = (c) => {
+            out.push({id: ((((("k|" + k.id)) + "|")) + c.id), where: ("Card · " + k.title), items: c.items});
+          };
+          return ((k.comments || [])).forEach(_cbwagc_37);
+        };
+        return col.cards.forEach(_cbwagc_36);
+      };
+      return b.columns.forEach(_cbwagc_34);
+    };
+    app.boards().forEach(_cbwagc_30);
+    return out;
+  };
+  const _cbwagc_38 = (text, me) => {
+    if (!((((picked && picked.kind)) && findThing(picked.kind, picked.id)))) {
+      RC.toast("Open an event or a card first (click it), then comment!");
+      return false;
+    }
+    const _cbwagc_39 = (t) => {
+      t.comments = ((t.comments || [])).concat([{id: ("c" + RC.uid(8)), items: [comment(me, text)]}]);
+      return t;
+    };
+    updateThing(picked.kind, picked.id, _cbwagc_39);
+    commit();
+    return true;
+  };
+  const _cbwagc_40 = (id, text, me) => {
+    let kind, tid, cid;
+    [kind, tid, cid] = id.split("|");
+    const _cbwagc_41 = (t) => {
+      t.comments = ((t.comments || [])).map((c) => (((c.id === cid)) ? Object.assign({}, c, {items: ((c.items || [])).concat([comment(me, text)])}) : c));
+      return t;
+    };
+    updateThing(kind, tid, _cbwagc_41);
+    commit();
+  };
+  const _cbwagc_42 = (id) => {
+    let kind, tid, cid;
+    [kind, tid, cid] = id.split("|");
+    const _cbwagc_43 = (t) => {
+      let cs;
+      cs = ((t.comments || [])).filter((c) => (c.id !== cid));
+      if (cs.length) {
+        t.comments = cs;
+      } else {
+        delete t.comments;
+      }
+      return t;
+    };
+    updateThing(kind, tid, _cbwagc_43);
+    commit();
+  };
+  const _cbwagc_44 = (id) => {
+    let kind, tid, t;
+    [kind, tid] = id.split("|");
+    t = findThing(kind, tid);
+    if (!t) {
+      return;
+    }
+    if (((kind === "e")) && t.date) {
+      app.state.selected = t.date;
+      const p = app.parseDate(t.date);
+      if (p) {
+        app.state.year = p.y;
+        app.state.month = p.m;
+      }
+      if (app.state.view !== "calendar") {
+        app.setViewMode("calendar");
+      }
+      app.render();
+    } else if (((kind === "k")) && ((app.state.view !== "boards"))) {
+      app.setViewMode("boards");
+    }
+  };
+  adapter = {snapshot: snapshot, apply: _cbwagc_6, mergeable: (k) => (((((k === "bo")) || k.startsWith("bc:"))) || k.startsWith("ko:")), begin: _cbwagc_12, backup: _cbwagc_13, hasBackup: _cbwagc_14, restore: _cbwagc_15, cursor: _cbwagc_16, where: where, drawCursors: _cbwagc_17, follow: _cbwagc_18, comments: {hint: "Comment on the event or card you opened", list: _cbwagc_19, add: _cbwagc_38, reply: _cbwagc_40, resolve: _cbwagc_42, jump: _cbwagc_44}};
+  const _cbwagc_45 = (e) => {
+    let el, code;
+    el = e.target.closest && e.target.closest("[onclick]");
+    if (!el) {
+      return;
+    }
+    code = el.getAttribute("onclick") || "";
+    let m;
+    if ((m = /editEvent\('([^']+)'\)/.exec(code))) {
             picked = { kind: 'e', id: m[1] };
             RC.cursorMoved();
         } else if ((m = /editCard\('[^']*',\s*'[^']*',\s*'([^']+)'\)/.exec(code))) {
             picked = { kind: 'k', id: m[1] };
         }
-    });
-    document.addEventListener('click', (e) => {
-        const card = e.target.closest && e.target.closest('.kanban-card');
-        if (!card) return;
-        const first = card.querySelector('div');
-        const t = first ? first.textContent : undefined;
-        app.boards().forEach((b) => b.columns.forEach((c) => c.cards.forEach((k) => {
-            if (k.title === t) picked = { kind: 'k', id: k.id };
-        })));
-    }, true);
-    RC.init({ app: 'hexa', appName: 'Hexa', docName: 'calendar', adapter: adapter });
-    app.persistHooks.push(() => RC.changed());
-    app.renderHooks.push(() => RC.cursorMoved());
-    app.viewHooks.push(() => RC.cursorMoved());
-    const tr = document.querySelector('#os-title .os-tr');
-    if (tr) tr.insertBefore(RC.shareButton(), tr.firstChild);
-    const pads = document.querySelector('.aero-sidebar .pad-selection-stack');
-    if (pads) pads.appendChild(RC.shareButton({ cls: 'rc-pad action-btn', label: 'Share & Chat' }));
+  };
+  document.addEventListener("click", _cbwagc_45);
+  const _cbwagc_46 = (e) => {
+    let card, first, t;
+    card = e.target.closest && e.target.closest(".kanban-card");
+    if (!card) {
+      return;
+    }
+    first = card.querySelector("div");
+    t = first ? first.textContent : undefined;
+    const _cbwagc_50 = (b) => {
+      const _cbwagc_52 = (c) => {
+        const _cbwagc_53 = (k) => {
+          if (k.title === t) {
+            picked = {kind: "k", id: k.id};
+          }
+        };
+        return c.cards.forEach(_cbwagc_53);
+      };
+      return b.columns.forEach(_cbwagc_52);
+    };
+    app.boards().forEach(_cbwagc_50);
+  };
+  document.addEventListener("click", _cbwagc_46, true);
+  RC.init({app: "hexa", appName: "Hexa", docName: "calendar", adapter: adapter});
+  app.persistHooks.push(() => RC.changed());
+  app.renderHooks.push(() => RC.cursorMoved());
+  app.viewHooks.push(() => RC.cursorMoved());
+  tr = document.querySelector("#os-title .os-tr");
+  if (tr) {
+    tr.insertBefore(RC.shareButton(), tr.firstChild);
+  }
+  pads = document.querySelector(".aero-sidebar .pad-selection-stack");
+  if (pads) {
+    pads.appendChild(RC.shareButton({cls: "rc-pad action-btn", label: "Share & Chat"}));
+  }
 })();
