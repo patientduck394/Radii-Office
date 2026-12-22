@@ -394,3 +394,11 @@ body.fs #viewport #fsbar.show { opacity: 1; pointer-events: auto; transform: tra
 
 .tname.camlay.camcore { font-weight: 800; color: #1e3a8a; } .camlayer.core { cursor: pointer; background: linear-gradient(#3b82f6, #1d4ed8); } .camlayer.core .camk.sum { background: #fff; border-color: #1d4ed8; }
 .tname.camsub { padding-left: 26px; }
+
+/* camera layers look like real layers: same height, name cell and strap-shaped clips as the tracks, in blue */
+.tname.camlay { padding-left: 24px; font-weight: 700; color: #1e3a8a; box-shadow: inset 4px 0 0 rgba(37, 99, 235, .55); background: rgba(37, 99, 235, .05); gap: 4px; cursor: pointer; }
+.tname.camlay .ib { width: 24px; height: 24px; } .tname.camlay .ib svg { width: 14px; height: 14px; } .tname.camlay .camli svg { width: 15px; height: 15px; }
+.tname.camlay.sel { background: rgba(37, 99, 235, .16); } .tname.camlay.camcore { font-weight: 800; } .tname.camlay::after { display: block; }
+.trow.camtrow { background-color: rgba(37, 99, 235, .04) !important; background-image: linear-gradient(90deg, rgba(37, 99, 235, .09) 1px, transparent 1px); }
+.clip.camclip { --cap: #2563eb; --ln: #60a5fa; background-color: #e3eeff; color: #1e3a8a; cursor: grab; } .clip.camclip.core { cursor: pointer; background-color: #d6e6ff; --ln: #2563eb; } .clip.camclip.off { opacity: .45; filter: grayscale(.6); }
+.clip.camclip .camk.sum { background: #2563eb; border-color: #fff; z-index: 2; }

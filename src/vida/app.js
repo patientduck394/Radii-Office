@@ -466,27 +466,27 @@
     let h = CAMH;
     // inside the dropdown, like the timeline: first the camera layer itself (a blue bar over the whole video, with its keyframe diamonds), then the effect layers
     if (open) {
-      const nm = el('div', 'tname camsub camlay camcore' + (sel === 'camera' ? ' sel' : '') + (cam.on === false ? ' off' : '')); nm.style.height = CAMSUB + 'px'; nm.title = 'The camera layer: move, zoom, turn and filter the whole picture. Click to edit it in Properties';
+      const nm = el('div', 'tname camlay camcore' + (sel === 'camera' ? ' sel' : '') + (cam.on === false ? ' off' : '')); nm.title = 'The camera layer: move, zoom, turn and filter the whole picture. Click to edit it in Properties';
       nm.appendChild(el('span', 'camli', V.icon('video'))); nm.appendChild(el('span', '', 'Camera'));
       const eye0 = el('button', 'ib', V.icon(cam.on === false ? 'eyeoff' : 'eye')); eye0.title = cam.on === false ? 'Turn the camera on' : 'Turn the camera off'; eye0.onclick = (e) => { e.stopPropagation(); cam.on = cam.on === false; commit(); buildTimeline(); renderNow(); renderInspector(); }; nm.appendChild(eye0);
       const lk = el('button', 'ib', V.icon('lock')); lk.title = 'The camera cannot be deleted'; lk.onclick = (e) => { e.stopPropagation(); camRefuse(); }; nm.appendChild(lk);
       nm.onclick = () => select('camera'); names.appendChild(nm);
-      const row = el('div', 'camlr camsubl camlayl'); row.style.height = CAMSUB + 'px'; row.onpointerdown = (e) => { if (e.target === row) select('camera'); };
-      const bar = el('div', 'camlayer core' + (sel === 'camera' ? ' sel' : '') + (cam.on === false ? ' off' : ''), '<span>Camera</span>'); bar.style.left = '0px'; bar.style.width = Math.max(30, cam.dur * pps) + 'px';
+      const row = el('div', 'trow camtrow'); row.onpointerdown = (e) => { if (e.target === row) select('camera'); };
+      const bar = el('div', 'clip camclip core' + (sel === 'camera' ? ' sel' : '') + (cam.on === false ? ' off' : ''), '<span>Camera</span>'); bar.style.left = '0px'; bar.style.width = Math.max(30, cam.dur * pps) + 'px';
       const seen = {}; CAMROWS.forEach(([, props]) => V.kfList(cam, props[0]).forEach((k) => { const key = Math.round(k.t * 1000); if (!seen[key]) { seen[key] = 1; const d = el('i', 'camk sum'); d.style.left = k.t * pps + 'px'; d.title = 'A camera keyframe at ' + r2(k.t) + 's'; bar.appendChild(d); } }));
       bar.onpointerdown = (e) => { e.stopPropagation(); const r = bar.getBoundingClientRect(); seek(Math.max(0, Math.min(cam.dur, (e.clientX - r.left) / pps))); select('camera'); };
-      row.appendChild(bar); lane.appendChild(row); h += CAMSUB;
+      row.appendChild(bar); lane.appendChild(row); h += ROWH;
     }
     // camera layers: effects that act on the whole picture, a blue bar each that you can drag and stretch
     if (open) cam.layers.forEach((f) => {
       const d = V.FX[f.type]; if (!d) return; const id = 'cl:' + f.id, isSel = sel === id;
-      const nm = el('div', 'tname camsub camlay' + (isSel ? ' sel' : '') + (f.on === false ? ' off' : '')); nm.style.height = CAMSUB + 'px'; nm.title = d.name + ' camera layer. Click to edit it, Delete removes it';
+      const nm = el('div', 'tname camlay' + (isSel ? ' sel' : '') + (f.on === false ? ' off' : '')); nm.title = d.name + ' camera layer. Click to edit it, Delete removes it';
       nm.appendChild(el('span', 'camli', V.icon(d.icon))); nm.appendChild(el('span', '', esc(d.name)));
       const eye = el('button', 'ib', V.icon(f.on === false ? 'eyeoff' : 'eye')); eye.title = f.on === false ? 'Turn this camera layer on' : 'Turn this camera layer off'; eye.onclick = (e) => { e.stopPropagation(); f.on = f.on === false; commit(); buildTimeline(); renderNow(); if (sel === id) renderInspector(); }; nm.appendChild(eye);
       const xb = el('button', 'ib', V.icon('x')); xb.title = 'Remove this camera layer'; xb.onclick = (e) => { e.stopPropagation(); removeCamLayer(f); }; nm.appendChild(xb);
       nm.onclick = () => select(id); names.appendChild(nm);
-      const row = el('div', 'camlr camsubl camlayl'); row.style.height = CAMSUB + 'px'; row.onpointerdown = (e) => { if (e.target === row) select(id); };
-      const bar = el('div', 'camlayer' + (isSel ? ' sel' : '') + (f.on === false ? ' off' : ''), '<span>' + esc(d.name) + '</span><i class="edge l" data-edge="l"></i><i class="edge r" data-edge="r"></i>');
+      const row = el('div', 'trow camtrow'); row.onpointerdown = (e) => { if (e.target === row) select(id); };
+      const bar = el('div', 'clip camclip' + (isSel ? ' sel' : '') + (f.on === false ? ' off' : ''), '<span>' + esc(d.name) + '</span><i class="edge l" data-edge="l"></i><i class="edge r" data-edge="r"></i>');
       const lenOf = () => f.len || Math.max(0.2, cam.dur - (f.start || 0)); bar.style.left = (f.start || 0) * pps + 'px'; bar.style.width = Math.max(10, lenOf() * pps) + 'px';
       bar.onpointerdown = (e) => {
         if (e.button !== 0) return; e.stopPropagation(); e.preventDefault(); if (sel !== id) { sel = id; renderInspector(); }
@@ -495,7 +495,7 @@
         const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (moved) { commit(); renderInspector(); } else buildTimeline(); };
         window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); buildTimeline();
       };
-      row.appendChild(bar); lane.appendChild(row); h += CAMSUB;
+      row.appendChild(bar); lane.appendChild(row); h += ROWH;
     });
     return h;
   }
