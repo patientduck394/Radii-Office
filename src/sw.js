@@ -3,7 +3,7 @@
    Pages and OpenDB's data try the network first (so they stay fresh) and fall back to the saved copy;
    versioned files (?v=) come straight from the saved copy; other files show the saved copy and refresh it
    in the background. Libraries and fonts from the CDNs are saved the first time they load. */
-const VERSION = '4cc45012bb54';
+const VERSION = '514f27b43c08';
 const CACHE = 'radii-offline-' + VERSION;
 const RUNTIME = 'radii-offline-runtime';
 const CORE = [["/","93ba017561"],
@@ -812,7 +812,7 @@ const CORE = [["/","93ba017561"],
   ["/phosphor/sound.js","3e55d6c566"],
   ["/phosphor/styles.css","60a243a650"],
   ["/pluginscript.js?v=20261222u","c8d0f79e87"],
-  ["/plume/Plume.zip","43cee93f42"],
+  ["/plume/Plume.zip","3df8d4da70"],
   ["/poolside-site.css?v=20261219p","dd16f2faeb"],
   ["/prodly/","a6b3e4f7eb"],
   ["/prodly/data.js?v=20261222u","2cfda83b9d"],
@@ -823,6 +823,10 @@ const CORE = [["/","93ba017561"],
   ["/products.html","8db934ee0d"],
   ["/radii-calm.js?v=20261222u","33de4e417b"],
   ["/radii-plugins.js?v=20261222u","ac207dee51"],
+  ["/radix-demo/","b41507005a"],
+  ["/radix-demo/app.js","592f89333b"],
+  ["/radix-demo/index.html","b41507005a"],
+  ["/radix-demo/style.css","9859d23b53"],
   ["/signing/README.md","e3c6e9e572"],
   ["/site-dark.css?v=20261219p","42bd545980"],
   ["/source.html","da787cd1d8"],
