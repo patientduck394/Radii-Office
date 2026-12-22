@@ -69,6 +69,9 @@
     return d + (closed ? 'Z' : '');
   };
   /* a combined path (what shape math and Text to Path make): several outlines in one shape, holes included. Defined here so every renderer draws it, not only the editor. */
+  /* Combine (a combined path with nz): the outline is drawn centered over the fill, so the outlines of the pieces stay visible where they overlap */
+  PL.strokeOver = function (e) { return e.shape === 'compound' && !!e.nz && !!e.fill && e.sw > 0 && !!e.stroke && !e.open; };
+  PL.evenOdd = function (e) { var s = SHAPES[e.shape] || {}; return !!s.evenodd && !(e.shape === 'compound' && e.nz); };
   SHAPES.compound = { name: 'Combined path', evenodd: true, d: function (w, h, r, e) { return ((e && e.subs) || []).map(function (pn) { return PL.pathD(pn, true, w, h); }).join(''); } };
   SHAPES.path = { name: 'Path', d: function (w, h, r, e) { return PL.pathD(e && e.pn, e && !e.open, w, h, e && e.rest); } };
   PL.shapeD = function (e) { var s = SHAPES[e.shape] || SHAPES.rect; return s.d(Math.max(1, e.w), Math.max(1, e.h), e.radius, e); };
@@ -140,12 +143,13 @@
     if (e.shadow) { ctx.shadowColor = e.shadow.c; ctx.shadowBlur = e.shadow.b; ctx.shadowOffsetX = e.shadow.x; ctx.shadowOffsetY = e.shadow.y; }
     if (e.type === 'shape') {
       var p = new Path2D(PL.shapeD(e)), s = SHAPES[e.shape] || SHAPES.rect;
-      if (PL.fxPre) PL.fxPre(ctx, e, function () { if (e.fill) { ctx.fillStyle = fillStyle(ctx, e.fill, e.w, e.h); ctx.fill(p, s.evenodd ? 'evenodd' : 'nonzero'); } });
+      if (PL.fxPre) PL.fxPre(ctx, e, function () { if (e.fill) { ctx.fillStyle = fillStyle(ctx, e.fill, e.w, e.h); ctx.fill(p, PL.evenOdd(e) ? 'evenodd' : 'nonzero'); } });
       // the outline goes around the shape (outside the edge) and the fill is drawn in front of it
       if (e.open) { if (e.sw > 0 && e.stroke) { ctx.lineWidth = e.sw; ctx.lineCap = e.dash === 'dashed' ? 'butt' : 'round'; ctx.lineJoin = 'round'; if (e.dash) ctx.setLineDash(PL.dashArr(e)); ctx.strokeStyle = typeof e.stroke === 'object' ? fillStyle(ctx, e.stroke, e.w, e.h) : e.stroke; ctx.stroke(p); ctx.setLineDash([]); } } else
       if (e.sw > 0 && e.stroke && !e.fill) { ctx.save(); ctx.shadowColor = 'transparent'; ctx.lineWidth = e.sw; ctx.strokeStyle = typeof e.stroke === 'object' ? fillStyle(ctx, e.stroke, e.w, e.h) : e.stroke; ctx.lineJoin = 'round'; if (e.dash) { ctx.lineCap = e.dash === 'dotted' ? 'round' : 'butt'; ctx.setLineDash(PL.dashArr(e)); } ctx.stroke(p); ctx.restore(); } else
-      if (e.sw > 0 && e.stroke) { var S = Math.ceil(e.sw * 2) + 4, clipP = new Path2D(); clipP.rect(-S, -S, e.w + 2 * S, e.h + 2 * S); clipP.addPath(p); ctx.save(); ctx.shadowColor = 'transparent'; ctx.clip(clipP, 'evenodd'); ctx.lineWidth = e.sw * 2; ctx.strokeStyle = typeof e.stroke === 'object' ? fillStyle(ctx, e.stroke, e.w, e.h) : e.stroke; ctx.lineJoin = 'round'; if (e.dash) { ctx.lineCap = e.dash === 'dotted' ? 'round' : 'butt'; ctx.setLineDash(PL.dashArr(e)); } ctx.stroke(p); ctx.restore(); }
-      if (e.fill && !e.open) { ctx.fillStyle = fillStyle(ctx, e.fill, e.w, e.h); ctx.fill(p, s.evenodd ? 'evenodd' : 'nonzero'); }
+      if (e.sw > 0 && e.stroke && !PL.strokeOver(e)) { var S = Math.ceil(e.sw * 2) + 4, clipP = new Path2D(); clipP.rect(-S, -S, e.w + 2 * S, e.h + 2 * S); clipP.addPath(p); ctx.save(); ctx.shadowColor = 'transparent'; ctx.clip(clipP, 'evenodd'); ctx.lineWidth = e.sw * 2; ctx.strokeStyle = typeof e.stroke === 'object' ? fillStyle(ctx, e.stroke, e.w, e.h) : e.stroke; ctx.lineJoin = 'round'; if (e.dash) { ctx.lineCap = e.dash === 'dotted' ? 'round' : 'butt'; ctx.setLineDash(PL.dashArr(e)); } ctx.stroke(p); ctx.restore(); }
+      if (e.fill && !e.open) { ctx.fillStyle = fillStyle(ctx, e.fill, e.w, e.h); ctx.fill(p, PL.evenOdd(e) ? 'evenodd' : 'nonzero'); }
+      if (PL.strokeOver(e)) { ctx.save(); ctx.shadowColor = 'transparent'; ctx.lineWidth = e.sw * 2; ctx.strokeStyle = typeof e.stroke === 'object' ? fillStyle(ctx, e.stroke, e.w, e.h) : e.stroke; ctx.lineJoin = 'round'; if (e.dash) { ctx.lineCap = e.dash === 'dotted' ? 'round' : 'butt'; ctx.setLineDash(PL.dashArr(e)); } ctx.stroke(p); ctx.restore(); }
     } else if (e.type === 'image' && e.slice && imgs && imgs[e.id]) {
       /* a stretchable picture (a chip's look): corners keep their size, the middle stretches */
       var Sl = e.slice, imS = imgs[e.id], px = Sl.px || 1, sL = Sl.l * px, sR = Sl.r * px, sT = Sl.t * px, sB = Sl.b * px, dL = Sl.l * Sl.k, dR = Sl.r * Sl.k, dT = Sl.t * Sl.k, dB = Sl.b * Sl.k;

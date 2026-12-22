@@ -42,7 +42,7 @@
     var inner = document.createElement('div'); inner.className = 'bgi'; inner.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:' + n.style.opacity + ';' + (n.style.filter ? 'filter:' + n.style.filter + ';' : '');
     while (n.firstChild) inner.appendChild(n.firstChild);
     n.style.opacity = '1'; n.style.filter = '';
-    var g = document.createElement('div'); g.className = 'bgb'; var eo = e.type === 'shape' && (PL.SHAPES[e.shape] || {}).evenodd, t = tintCss(e);
+    var g = document.createElement('div'); g.className = 'bgb'; var eo = e.type === 'shape' && PL.evenOdd(e), t = tintCss(e);
     g.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;clip-path:path(' + (eo ? "evenodd," : '') + "'" + shapePath(e) + "');" + (PL.bgOf(e).blur > 0 ? '-webkit-backdrop-filter:blur(' + PL.bgOf(e).blur + 'px);backdrop-filter:blur(' + PL.bgOf(e).blur + 'px);' : '') + (t ? 'background:' + t + ';' : '');
     n.appendChild(g); n.appendChild(inner);
   };
@@ -53,7 +53,7 @@
     if (blur > 0) { snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; var s2 = snap.getContext('2d'); if ('filter' in s2) s2.filter = 'blur(' + blur + 'px)'; s2.drawImage(cv, 0, 0); }
     ctx.save();
     ctx.translate(e.x + e.w / 2, e.y + e.h / 2); ctx.rotate((e.rot || 0) * Math.PI / 180); if (e.flipX || e.flipY) ctx.scale(e.flipX ? -1 : 1, e.flipY ? -1 : 1); ctx.translate(-e.w / 2, -e.h / 2);
-    var eo = e.type === 'shape' && (PL.SHAPES[e.shape] || {}).evenodd; ctx.clip(new Path2D(shapePath(e)), eo ? 'evenodd' : 'nonzero');
+    var eo = e.type === 'shape' && PL.evenOdd(e); ctx.clip(new Path2D(shapePath(e)), eo ? 'evenodd' : 'nonzero');
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (snap) { ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(snap, 0, 0); }
     var t = tintCss(e); if (t) { ctx.fillStyle = t; ctx.fillRect(0, 0, cv.width, cv.height); }

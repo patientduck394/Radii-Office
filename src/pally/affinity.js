@@ -43,8 +43,16 @@
     if (window.PallyBool && l.every(function (e) { return e.type === 'shape'; })) {
       var ne0 = null; try { ne0 = PallyBool.apply(op, l); } catch (err) { ne0 = null; }
       if (ne0 && ne0.empty) { X.toast('Nothing is left of those shapes!'); return; }
-      if (ne0) { var ids0 = l.map(function (e) { return e.id; }), at = Math.max.apply(null, l.map(function (e) { return pg.els.indexOf(e); })) - (l.length - 1); pg.els = pg.els.filter(function (e) { return ids0.indexOf(e.id) < 0; }); pg.els.splice(Math.max(0, Math.min(at, pg.els.length)), 0, ne0); P.drawPage(); P.select([ne0.id]); P.commit(); X.toast(op[0].toUpperCase() + op.slice(1) + ' done! It is still a path!'); return; }
+      if (Array.isArray(ne0)) {   // Divide: many pieces
+        if (!ne0.length) { X.toast('Nothing is left of those shapes!'); return; }
+        var idsD = l.map(function (e) { return e.id; }), atD = Math.max.apply(null, l.map(function (e) { return pg.els.indexOf(e); })) - (l.length - 1);
+        pg.els = pg.els.filter(function (e) { return idsD.indexOf(e.id) < 0; }); var args = [Math.max(0, Math.min(atD, pg.els.length)), 0].concat(ne0); Array.prototype.splice.apply(pg.els, args);
+        P.drawPage(); P.select(ne0.map(function (e) { return e.id; })); P.commit(); X.toast('Divided into ' + ne0.length + ' pieces! They are still paths!'); return;
+      }
+      if (ne0) { var ids0 = l.map(function (e) { return e.id; }), at = Math.max.apply(null, l.map(function (e) { return pg.els.indexOf(e); })) - (l.length - 1); pg.els = pg.els.filter(function (e) { return ids0.indexOf(e.id) < 0; }); pg.els.splice(Math.max(0, Math.min(at, pg.els.length)), 0, ne0); P.drawPage(); P.select([ne0.id]); P.commit(); X.toast((op === 'minusback' ? 'Minus back' : op[0].toUpperCase() + op.slice(1)) + ' done! It is still a path!'); return; }
+      if (op === 'combine' || op === 'divide' || op === 'minusback') { X.toast(op === 'combine' ? 'Combine needs closed shapes (not open lines or pictures)!' : 'That did not work on these shapes!'); return; }
     }
+    if (op === 'combine' || op === 'divide' || op === 'minusback') { X.toast('This one needs shapes, not pictures!'); return; }
     var b = X.bbox(l), pad = 2, W = Math.ceil(b.w + pad * 2), H = Math.ceil(b.h + pad * 2);
     var out = document.createElement('canvas'); out.width = W; out.height = H; var cx = out.getContext('2d');
     var chain = Promise.resolve(); var first = true;
@@ -64,7 +72,7 @@
     }).catch(function () { X.toast('That did not work on these shapes!'); });
   }
   mk('bool', 'Shape math', function (a) {
-    X.open(a, '<h5>Shape math</h5><div class="af-bool"><button data-o="add"><svg viewBox="0 0 40 40"><circle cx="15" cy="20" r="11"/><circle cx="25" cy="20" r="11"/></svg>Add</button><button data-o="subtract"><svg viewBox="0 0 40 40"><path d="M15 9a11 11 0 1 0 6 20 11 11 0 0 1 0-20z"/></svg>Subtract</button><button data-o="intersect"><svg viewBox="0 0 40 40"><path d="M20 10a11 11 0 0 1 0 20 11 11 0 0 1 0-20z"/></svg>Intersect</button><button data-o="xor"><svg viewBox="0 0 40 40"><path fill-rule="evenodd" d="M15 9a11 11 0 1 0 0 22 11 11 0 0 0 5-1.2A11 11 0 0 0 25 31a11 11 0 1 0 0-22 11 11 0 0 0-5 1.2A11 11 0 0 0 15 9z"/></svg>Exclude</button></div><p class="pro-none">The lowest shape is the base. Add, Subtract, Intersect or Exclude with the shapes above it. Lines work too, so a line can cut right through a shape. Shapes stay shapes!</p>', function (p) { p.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { X.closePop(); boolOp(b.dataset.o); }; }); });
+    X.open(a, '<h5>Shape math</h5><div class="af-bool"><button data-o="add"><svg viewBox="0 0 40 40"><circle cx="15" cy="20" r="11"/><circle cx="25" cy="20" r="11"/></svg>Add</button><button data-o="subtract"><svg viewBox="0 0 40 40"><path d="M15 9a11 11 0 1 0 6 20 11 11 0 0 1 0-20z"/></svg>Subtract</button><button data-o="intersect"><svg viewBox="0 0 40 40"><path d="M20 10a11 11 0 0 1 0 20 11 11 0 0 1 0-20z"/></svg>Intersect</button><button data-o="xor"><svg viewBox="0 0 40 40"><path fill-rule="evenodd" d="M15 9a11 11 0 1 0 0 22 11 11 0 0 0 5-1.2A11 11 0 0 0 25 31a11 11 0 1 0 0-22 11 11 0 0 0-5 1.2A11 11 0 0 0 15 9z"/></svg>Exclude</button><button data-o="combine"><svg viewBox="0 0 40 40"><path d="M7 7h16v10h10v16H17V23H7z"/></svg>Combine</button><button data-o="divide"><svg viewBox="0 0 40 40"><path d="M8 8h13v13H8z"/><path d="M23 14h9v9h-9zM14 23h9v9h-9z" opacity=".55"/></svg>Divide</button><button data-o="minusback"><svg viewBox="0 0 40 40"><path fill-rule="evenodd" d="M6 6h20v20H6zM17 17h17v17H17z" opacity=".9"/></svg>Minus back</button></div><p class="pro-none">The lowest shape is the base. Add, Subtract, Intersect or Exclude with the shapes above it. Lines work too, so a line can cut right through a shape. Combine joins the outlines into one path without cutting them (overlaps stay filled), Divide makes every overlapping region its own shape, and Minus back cuts the lower shapes out of the top one. Shapes stay shapes!</p>', function (p) { p.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { X.closePop(); boolOp(b.dataset.o); }; }); });
   });
 
   /* ---------- Grid and guides ---------- */

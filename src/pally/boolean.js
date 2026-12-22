@@ -233,7 +233,12 @@
   function loopsOf(e) {
     if (strokeOnly(e)) { var l = strokeLoops(e); return l && l.map(function (lp) { return sample(curves(lp)); }); }
     var c = clone(e);
-    if (c.shape === 'compound' && c.subs) return c.subs.map(function (pn) { return sample(exact(Object.assign(clone(c), { shape: 'path', pn: pn, open: false }))); }).filter(function (l) { return l.length > 2; });
+    if (c.shape === 'compound' && c.subs) {
+      var parts = c.subs.map(function (pn) { return sample(exact(Object.assign(clone(c), { shape: 'path', pn: pn, open: false }))); }).filter(function (l) { return l.length > 2; });
+      /* a combined path that is filled as one lump (Combine) has overlapping pieces that are NOT holes: join them first */
+      if (c.nz && parts.length > 1) { try { var un = run('add', [parts]); if (un.length) return un.map(function (lp) { return sample(lp); }); } catch (err) { /* fall back to the pieces */ } }
+      return parts;
+    }
     if (c.type !== 'shape' || !window.PallyNode || !PallyNode.toPath(c)) return null;
     var one = sample(exact(c)); return one.length > 2 ? [one] : null;
   }
@@ -343,14 +348,50 @@
       var want = depth % 2 ? -1 : 1; return a && (a > 0 ? 1 : -1) !== want ? reversePn(pn) : pn;
     });
   }
-  PL.SHAPES.compound = { name: 'Combined path', evenodd: true, d: function (w, h, r, e) { var subs = (e && e.subs) || []; return orientSubs(subs, w, h).map(function (pn) { return PL.pathD(pn, true, w, h); }).join(''); } };
+  PL.SHAPES.compound = { name: 'Combined path', evenodd: true, d: function (w, h, r, e) { var subs = (e && e.subs) || []; if (e && e.nz) return subs.map(function (pn) { return PL.pathD(pn, true, w, h); }).join(''); return orientSubs(subs, w, h).map(function (pn) { return PL.pathD(pn, true, w, h); }).join(''); } };
   /* returns the new element or null when a shape cannot be turned into an outline (then the old picture way is used) */
+  /* the exact outline (curves kept) of a closed shape, or null */
+  function exactLoops(e) {
+    var c = clone(e); if (c.type !== 'shape' || c.open) return null;
+    if (c.shape === 'compound' && c.subs) return c.subs.map(function (pn) { return exact(Object.assign(clone(c), { shape: 'path', pn: pn, open: false })); }).filter(function (l) { return l.length > 1; });
+    if (!window.PallyNode || !PallyNode.toPath(c)) return null; var one = exact(c); return one.length > 1 ? [one] : null;
+  }
+  function turnArea(segs) { var a = 0; segs.forEach(function (g) { a += g[0][0] * g[3][1] - g[3][0] * g[0][1]; }); return a / 2; }
+  function flip(segs) { return segs.slice().reverse().map(function (g) { return [g[3], g[2], g[1], g[0]]; }); }
+  /* Combine: every outline becomes a piece of one path (like Inkscape's Path > Combine). Nothing is cut where they cross; the result has the look of the top shape.
+     All pieces run the same way round, so where they overlap the fill stays filled and the outlines all stay. */
+  function combine(els) {
+    var loops = []; for (var i = 0; i < els.length; i++) { var ls = exactLoops(els[i]); if (!ls) return null; ls.forEach(function (l) { loops.push(turnArea(l) < 0 ? flip(l) : l); }); }
+    if (loops.length < 2) return null;
+    var ne = clone(els[els.length - 1]); ne.id = PL.uid(); write(ne, loops); ne.nz = true; return ne;
+  }
+  /* Divide: every region that the shapes make together becomes its own shape (the pieces where shapes overlap, and the parts of each that stick out) */
+  function divide(els) {
+    var ops = els.map(loopsOf); if (ops.some(function (o) { return !o; })) return null;
+    var cells = [], made = function (segs) { return segs.length ? { segs: segs, pts: segs.map(function (lp) { return sample(lp); }) } : null; };
+    ops.forEach(function (B, bi) {
+      var next = [];
+      cells.forEach(function (c) {
+        var I = made(run('intersect', [c.pts, B])), D = made(run('subtract', [c.pts, B]));
+        if (I) next.push({ segs: I.segs, pts: I.pts, el: els[bi] }); if (D) next.push({ segs: D.segs, pts: D.pts, el: c.el });
+      });
+      var R = made(run('subtract', [B].concat(ops.slice(0, bi)))); if (R) next.push({ segs: R.segs, pts: R.pts, el: els[bi] });
+      cells = next;
+    });
+    return cells.map(function (c) {
+      var ne = clone(c.el); ne.id = PL.uid(); if (strokeOnly(c.el)) { ne.fill = ne.stroke; ne.sw = 0; delete ne.dash; } delete ne.nz; write(ne, c.segs); return ne;
+    });
+  }
   window.PallyBool = {
+    combine: combine, divide: divide,
     run: run, loopsOf: loopsOf, strokeOnly: strokeOnly, nodes: nodes, _stroke: { lines: strokeLines, touches: touchesItself, union: strokeUnion },
     /* the stroke of a line or outline becomes a filled shape */
     outline: function (e) { if (!(e.sw > 0 && e.stroke) || !window.PallyOffset) return null; var loops = strokeLoops(e); if (!loops) return null; loops = loops.map(curves); var ne = clone(e); ne.id = PL.uid(); ne.fill = e.stroke; ne.sw = 0; delete ne.dash; write(ne, loops); return ne; },
     apply: function (op, els) {
-      if (!window.PallyOffset) return null; var ops = els.map(loopsOf); if (ops.some(function (o) { return !o; })) return null;
+      if (!window.PallyOffset) return null;
+      if (op === 'combine') return combine(els);
+      if (op === 'divide') return divide(els);
+      if (op === 'minusback') { els = [els[els.length - 1]].concat(els.slice(0, -1)); op = 'subtract'; } var ops = els.map(loopsOf); if (ops.some(function (o) { return !o; })) return null;
       var loops = run(op, ops); if (!loops.length) return { empty: true };
       var ne = clone(els[0]); ne.id = PL.uid(); if (strokeOnly(els[0])) { ne.fill = ne.stroke; ne.sw = 0; delete ne.dash; } write(ne, loops); return ne;
     }
