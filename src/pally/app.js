@@ -113,6 +113,14 @@
       n.style.color = 'transparent'; n.style.webkitTextFillColor = 'transparent'; n.style.background = 'none'; n.style.webkitBackgroundClip = 'border-box'; n.style.backgroundClip = 'border-box';
       var tc = PL.fxCanvas(Object.assign({}, e, { h: Math.max(e.h || 0, n.offsetHeight || 0) }), {}); tc.className = 'fxov'; n.appendChild(tc);
     }
+    if (e.type === 'text' && e.kd && PL.warpOn && PL.warpOn(e) && window.KDText && !n.classList.contains('edit')) {
+      /* Keydown text is made of web page parts, so a warped copy is drawn from its picture and the real words stay hidden underneath */
+      n.classList.add('warped'); var kt = String(e.upper ? String(e.text).toUpperCase() : e.text), ev = e;
+      KDText.ready().then(function () { return KDText.raster(kt, { w: ev.w, size: ev.size, color: ev.color, font: PL.fontStack(ev.font), bold: ev.bold, italic: ev.italic, align: ev.align, lh: ev.lh || 1.2, scale: 2 }); }).then(function (r) {
+        if (!n.isConnected || n.classList.contains('edit')) return; var m = {}; m[ev.id] = r; var old = n.querySelector('.fxov'); if (old) old.remove();
+        var kc = PL.fxCanvas(Object.assign({}, ev, { h: Math.max(ev.h || 0, r.h || 0) }), m); kc.className = 'fxov'; n.appendChild(kc);
+      }).catch(function () { });
+    }
     if (e.type !== 'text' && PL.hasFxs && PL.hasFxs(e)) {
       var imgs = {}, ci = PL.imgCache && e.type === 'image' && PL.imgCache[e.img]; if (ci && ci.im && ci.im.complete) imgs[e.id] = ci.im;
       if (e.type === 'shape' || imgs[e.id]) { n.innerHTML = ''; n.appendChild(PL.fxCanvas(e, imgs)); }

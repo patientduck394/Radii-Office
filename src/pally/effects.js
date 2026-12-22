@@ -29,7 +29,7 @@
   };
   PL.FXLIST = ['drop', 'inner', 'oglow', 'iglow', 'outline', 'overlay', 'bevel', 'blur', 'lshadow', 'extrude', 'istroke', 'glitch', 'motion', 'reflect', 'shine', 'pattern', 'grain', 'pixel', 'filter', 'duotone', 'bgblur', 'bgtint'];
   PL.fxNew = function (k) { return Object.assign({ k: k, on: true }, JSON.parse(JSON.stringify(PL.FXKINDS[k].d))); };
-  PL.hasFxs = function (e) { return !!(e && ((e.fxs && e.fxs.some(function (f) { return f.on !== false && f.k !== 'bgblur' && f.k !== 'bgtint'; })) || (e.photo && PL.photoActive && PL.photoActive(e.photo)))); };
+  PL.hasFxs = function (e) { return !!(e && ((PL.warpOn && PL.warpOn(e)) || (e.fxs && e.fxs.some(function (f) { return f.on !== false && f.k !== 'bgblur' && f.k !== 'bgtint'; })) || (e.photo && PL.photoActive && PL.photoActive(e.photo)))); };
   // text used to have its own one-pick effects (e.fx); they are turned into stack effects (e.fxs) the first time the text is drawn
   PL.fxMigrate = function (e) {
     if (!e || e.type !== 'text' || !e.fx) return;
@@ -48,7 +48,7 @@
       if (f.k === 'drop') v = Math.max(Math.abs(f.x), Math.abs(f.y)) + f.b * 1.2 + (f.s || 0); else if (f.k === 'oglow') v = f.b * 1.4; else if (f.k === 'outline') v = f.w + 2; else if (f.k === 'blur') v = f.r * 3;
       else if (f.k === 'lshadow' || f.k === 'extrude') v = f.l + 2; else if (f.k === 'glitch') v = f.d + 2; else if (f.k === 'motion') v = f.l / 2 + 2; else if (f.k === 'reflect') v = e.h * f.h / 100 + f.g + 4;
       p = Math.max(p, v + 6);
-    }); return Math.ceil(p);
+    }); if (PL.warpPad) p = Math.max(p, PL.warpPad(e) + 6); return Math.ceil(p);
   };
   function mk(W, H) { var c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
   function tint(B, color) { var c = mk(B.width, B.height), x = c.getContext('2d'); x.drawImage(B, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); return c; }
@@ -81,8 +81,9 @@
   PL.fxStackDraw = function (ctx, e, imgs, drawEl) {
     var t = ctx.getTransform(), q = Math.max(1, Math.min(4, Math.hypot(t.a, t.b))), p = PL.fxPad(e), W = Math.ceil((e.w + 2 * p) * q), H = Math.ceil((e.h + 2 * p) * q);
     var B = mk(W, H), bc = B.getContext('2d'); bc.scale(q, q); bc.translate(p, p);
-    drawEl(bc, Object.assign({}, e, { x: 0, y: 0, rot: 0, flipX: false, flipY: false, opacity: 1, blend: 'normal', shadow: null, fxs: null, photo: null, blur: 0 }), imgs);
+    drawEl(bc, Object.assign({}, e, { x: 0, y: 0, rot: 0, flipX: false, flipY: false, opacity: 1, blend: 'normal', shadow: null, fxs: null, photo: null, warp: null, blur: 0 }), imgs);
     if (e.photo && PL.photoProcess) B = PL.photoProcess(B, e.photo, q);
+    if (PL.warpOn && PL.warpOn(e)) B = PL.warpApply(B, e, q, p);   // bend it before anything is drawn around it
     var R = mk(W, H), rc = R.getContext('2d'), list = active(e), blur = 0, skipBase = false;
     // changes to the picture itself come first, in the order of the stack
     list.forEach(function (f) {

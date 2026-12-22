@@ -135,3 +135,8 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
 .cpk-hsva input { width: 100%; min-width: 0; box-sizing: border-box; height: 28px; padding: 0 2px; text-align: center; border-radius: 8px; border: 1px solid rgba(15, 23, 42, .25); background: #fff; color: #14161f; font: inherit; font-size: 12px; -moz-appearance: textfield; }
 .cpk-hsva input::-webkit-outer-spin-button, .cpk-hsva input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .cpswb, .cswatch, .cpk-sw button { background-clip: padding-box; }
+.el.warped > *:not(.fxov) { visibility: hidden; }
+.wpbar select { height: 30px; border: 1px solid var(--g7); border-radius: calc(8px * var(--rk, 1)); background: var(--g4, transparent); color: var(--ink); font: inherit; padding: 0 6px; }
+.wpbar .wpl { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; color: var(--g13); font-weight: 600; } .wpbar .wpl input[type=range] { width: 96px; }
+.wpbar em { min-width: 56px; }
+.wpbar { z-index: 210; }

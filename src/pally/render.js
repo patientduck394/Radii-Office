@@ -136,7 +136,7 @@
     ctx.globalAlpha = e.opacity == null ? 1 : e.opacity; if (PL.fxBlur) PL.fxBlur(ctx, e); if (e.blend && e.blend !== 'normal') ctx.globalCompositeOperation = e.blend;
     if (e.type === 'chip' && PL.chipDraw) { PL.chipDraw(ctx, e, imgs, drawEl); ctx.restore(); return; }
     if (e.type === 'text' && e.fx && PL.fxMigrate) PL.fxMigrate(e);
-    if (!(e.type === 'text' && e.kd) && PL.hasFxs && PL.hasFxs(e) && PL.fxStackDraw) { PL.fxStackDraw(ctx, e, imgs, drawEl); ctx.restore(); return; }
+    if ((!(e.type === 'text' && e.kd) || (PL.warpOn && PL.warpOn(e))) && PL.hasFxs && PL.hasFxs(e) && PL.fxStackDraw) { PL.fxStackDraw(ctx, e, imgs, drawEl); ctx.restore(); return; }
     if (e.shadow) { ctx.shadowColor = e.shadow.c; ctx.shadowBlur = e.shadow.b; ctx.shadowOffsetX = e.shadow.x; ctx.shadowOffsetY = e.shadow.y; }
     if (e.type === 'shape') {
       var p = new Path2D(PL.shapeD(e)), s = SHAPES[e.shape] || SHAPES.rect;
