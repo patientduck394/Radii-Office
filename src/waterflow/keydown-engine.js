@@ -9117,7 +9117,7 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
     const doc = root.document;
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
-    const SKIP = 'pre, code, textarea, script, style, .kd-math, .katex, .kdx-block, .kdx-pk-inline, .kdx-def, .kdx-val, .kdx-set, .kdx-input, .kd-tpl-keep, [data-kdx-skip]';
+    const SKIP = 'pre, code, textarea, script, style, a, .kd-math, .katex, .kdx-block, .kdx-pk-inline, .kdx-def, .kdx-val, .kdx-set, .kdx-input, .kdx-wid, .kd-tpl-keep, [data-kdx-skip]';
     const BLOCK = /^(DIV|P|LI|H[1-6]|BLOCKQUOTE|PRE|UL|OL|TABLE|SECTION|ARTICLE|FIGURE|HEADER|FOOTER|DL|DT|DD|FIGCAPTION|HR)$/;
     const changed = (el) => { try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} };
     const isEditing = (el) => !!(el && (el.isContentEditable || (el.closest && el.closest('[contenteditable="true"]')) || (el.querySelector && el.querySelector('[contenteditable="true"]'))));
@@ -9133,6 +9133,18 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
             '.kdx-def-sample{font:inherit}',
             // a value is just its text: no chip, no underline, no bold
             '.kdx-val{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;font-variant-numeric:tabular-nums}',
+            '.kdx-wid{--w:var(--kd-accent,var(--tw-accent,var(--nv-primary,var(--os-accent,var(--hi,var(--accent,#0284c7))))));display:inline-flex;align-items:center;gap:6px;vertical-align:middle;font:inherit;line-height:1;user-select:none;-webkit-user-select:none;cursor:pointer;border-radius:999px;outline:none}',
+            '.kdx-wid:focus-visible{outline:3px solid #f97316;outline-offset:2px}',
+            '.kdx-sw{width:2.5em;height:1.4em;padding:0.15em;box-sizing:border-box;background:rgba(127,127,127,.4);transition:background .18s;justify-content:flex-start}',
+            '.kdx-sw i{display:block;width:1.1em;height:1.1em;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .18s}',
+            '.kdx-sw.on{background:var(--w)}.kdx-sw.on i{transform:translateX(1.1em)}',
+            '.kdx-ctr{gap:0;border:1px solid rgba(127,127,127,.45);padding:.1em;background:rgba(127,127,127,.1);cursor:default}',
+            '.kdx-ctr button{width:1.5em;height:1.5em;border:0;border-radius:50%;background:transparent;color:var(--w);font:700 1.1em/1 system-ui,sans-serif;cursor:pointer;padding:0}',
+            '.kdx-ctr button:hover{background:rgba(127,127,127,.25)}.kdx-ctr button:focus-visible{outline:2px solid #f97316}',
+            '.kdx-ctr b{min-width:1.8em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}',
+            '.kdx-cyc{--c:#8b5cf6;padding:.22em .8em;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);font-weight:700;font-size:.88em;letter-spacing:.02em;transition:background .15s,transform .1s;gap:.45em}',
+            '.kdx-cyc::before{content:"";width:.55em;height:.55em;border-radius:50%;background:var(--c)}',
+            '.kdx-cyc:hover{background:color-mix(in srgb,var(--c) 30%,transparent)}.kdx-cyc:active{transform:scale(.95)}',
             '.kdx-input{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;font:600 13px system-ui,sans-serif;color:#075985}',
             '.kdx-input input[type=checkbox]{width:16px;height:16px;accent-color:#0284c7;margin:0}',
             '.kdx-input input[type=range]{width:110px;accent-color:#0284c7}',
@@ -11173,6 +11185,72 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
     /* ==================================================================
        apply / restore
        ================================================================== */
+
+    /* ==================================================================
+       Little interactive widgets written in a line: [on] / [off] a toggle switch, [+3] a counter (− 3 +), [?doing] a status that cycles when clicked.
+       [?] is Idea; the usual cycle is idea > doing > blocked > done, or write your own: [?todo|*review|shipped] (the star marks where it is now).
+       Clicking rewrites the widget's own Keydown text (data-kd-src), so an editor saves it; every click also sends a "kdx-wid-change" event for apps
+       that keep the text themselves (Humidnotes). ================================================================== */
+    const WID_RE = /\[(on|off)\](?!\()|\[\+(-?\d+)\](?!\()|\[\?([^\[\]\n|]{0,24}|[^\[\]\n]{1,160}\|[^\[\]\n]{0,160})\](?!\()/gi;
+    const CYC_DEFAULT = ['idea', 'doing', 'blocked', 'done'], CYC_COLORS = { idea: '#8b5cf6', doing: '#f59e0b', blocked: '#ef4444', done: '#22c55e' }, CYC_PALETTE = ['#06b6d4', '#8b5cf6', '#f59e0b', '#22c55e', '#ef4444', '#ec4899'];
+    function parseCycle(inner) {
+        const t = String(inner || '').trim();
+        if (t.indexOf('|') < 0) { const i = t ? CYC_DEFAULT.indexOf(t.toLowerCase()) : 0; if (i >= 0) return { list: CYC_DEFAULT.slice(), cur: i, std: true }; return { list: [t], cur: 0, std: false }; }
+        const items = t.split('|').map((x) => x.trim()).filter(Boolean); let cur = 0;
+        const list = items.map((x, i) => { if (x[0] === '*') { cur = i; return x.slice(1).trim(); } return x; });
+        return { list, cur, std: false };
+    }
+    const cycleText = (C) => C.std ? '[?' + C.list[C.cur] + ']' : '[?' + C.list.map((x, i) => (i === C.cur ? '*' : '') + x).join('|') + ']';
+    function widEl(src) {
+        const m = /^\[(on|off)\]$/i.exec(src) || null, el = doc.createElement('span');
+        el.setAttribute('contenteditable', 'false'); el.setAttribute('data-kd-src', src); el.tabIndex = 0;
+        if (m) { el.className = 'kdx kdx-wid kdx-sw' + (m[1].toLowerCase() === 'on' ? ' on' : ''); el.setAttribute('role', 'switch'); el.setAttribute('aria-checked', String(m[1].toLowerCase() === 'on')); el.innerHTML = '<i></i>'; return el; }
+        const c = /^\[\+(-?\d+)\]$/.exec(src);
+        if (c) { el.className = 'kdx kdx-wid kdx-ctr'; el.tabIndex = -1; el.innerHTML = '<button type="button" aria-label="Less">−</button><b aria-live="polite">' + c[1] + '</b><button type="button" aria-label="More">+</button>'; return el; }
+        const y = /^\[\?(.*)\]$/.exec(src), C = parseCycle(y ? y[1] : ''); el.className = 'kdx kdx-wid kdx-cyc'; el.setAttribute('role', 'button'); drawCycle(el, C); return el;
+    }
+    function drawCycle(el, C) {
+        const w = C.list[C.cur] || '', col = C.std ? CYC_COLORS[w] : CYC_PALETTE[C.cur % CYC_PALETTE.length];
+        el.style.setProperty('--c', col || CYC_PALETTE[C.cur % CYC_PALETTE.length]); el.textContent = w ? w[0].toUpperCase() + w.slice(1) : '?'; el.setAttribute('aria-label', 'Status: ' + w + '. Click to change'); el._cyc = C;
+    }
+    function widChange(el, src, editing) {
+        const from = el.getAttribute('data-kd-src'); el.setAttribute('data-kd-src', src);
+        try { el.dispatchEvent(new CustomEvent('kdx-wid-change', { bubbles: true, detail: { from, to: src } })); } catch (e) {}
+        if (editing || (el.closest && el.closest('[contenteditable="true"]'))) changed(el);
+    }
+    function wireWid(el, editing) {
+        if (el._kdw) return; el._kdw = true;
+        const src = () => el.getAttribute('data-kd-src');
+        if (el.classList.contains('kdx-sw')) {
+            const flip = () => { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-checked', String(on)); widChange(el, on ? '[on]' : '[off]', editing); };
+            el.addEventListener('click', (e) => { e.preventDefault(); flip(); });
+            el.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
+        } else if (el.classList.contains('kdx-ctr')) {
+            const [less, more] = el.querySelectorAll('button'), b = el.querySelector('b');
+            const step = (d) => { const v = (parseInt(/^\[\+(-?\d+)\]$/.exec(src())[1], 10) || 0) + d; b.textContent = v; widChange(el, '[+' + v + ']', editing); };
+            less.addEventListener('click', (e) => { e.preventDefault(); step(-1); }); more.addEventListener('click', (e) => { e.preventDefault(); step(1); });
+            el.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+        } else {
+            const next = () => { const y = /^\[\?(.*)\]$/.exec(src()), C = parseCycle(y ? y[1] : ''); if (C.list.length < 2) return; C.cur = (C.cur + 1) % C.list.length; drawCycle(el, C); widChange(el, cycleText(C), editing); };
+            el.addEventListener('click', (e) => { e.preventDefault(); next(); });
+            el.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next(); } });
+            el.addEventListener('mousedown', (e) => e.preventDefault());
+        }
+    }
+    function makeWidgets(rootEl, editing) {
+        let n = 0; const w = doc.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT), hits = [];
+        for (let t = w.nextNode(); t; t = w.nextNode()) if (/\[(?:on|off|\+-?\d|\?)/i.test(t.nodeValue) && !(t.parentElement && t.parentElement.closest(SKIP))) hits.push(t);
+        hits.forEach((t) => {
+            const s = t.nodeValue; WID_RE.lastIndex = 0; let m, last = 0, any = false; const frag = doc.createDocumentFragment();
+            while ((m = WID_RE.exec(s))) {
+                any = true; frag.appendChild(doc.createTextNode(s.slice(last, m.index)));
+                frag.appendChild(widEl(m[1] ? '[' + m[1].toLowerCase() + ']' : m[2] != null ? '[+' + parseInt(m[2], 10) + ']' : '[?' + m[3].trim() + ']')); last = WID_RE.lastIndex; n++;
+            }
+            if (!any) return; frag.appendChild(doc.createTextNode(s.slice(last))); t.parentNode.replaceChild(frag, t);
+        });
+        rootEl.querySelectorAll('.kdx-wid').forEach((el) => wireWid(el, editing));
+        return n;
+    }
     function apply(rootEl, opts) {
         if (!rootEl || !rootEl.nodeType) return { tags: 0, values: 0, blocks: 0 };
         opts = opts || {};
@@ -11190,6 +11268,7 @@ window.PSL_DATA = {"cols":{"pool":"Poolside","pool2":"Poolside 2","pool3":"Pools
         const tags = applyTags(rootEl, defs) + makeCssSpans(rootEl);
         const values = makeLive(rootEl, editing);
         wireInputs(rootEl, editing);
+        makeWidgets(rootEl, editing);
         if (rootEl.querySelector('.kdx-val, .kdx-set')) { recalc(rootEl); hideSetLines(rootEl); }
         return { tags, values, blocks };
     }

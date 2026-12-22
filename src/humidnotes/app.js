@@ -399,6 +399,21 @@ Every note here is written in **Keydown**, so a few typed tags turn into formatt
     touch(n); paintHl(); count();
   }
   document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('#read .kd-tick'); if (t) { e.preventDefault(); flipTask(t); } });
+  // the little widgets ([on], [+3], [?doing]): a click in the preview rewrites that widget in the note, so it is saved and sticks
+  document.addEventListener('kdx-wid-change', (e) => {
+    const el = e.target, read = $('#read'); if (!el || !read || !read.contains(el)) return;
+    const n = note(S.ui.sel); if (!n || n.trashed) return;
+    const idx = Array.from(read.querySelectorAll('.kdx-wid')).indexOf(el); if (idx < 0) return;
+    const re = /\[(?:on|off)\](?!\()|\[\+-?\d+\](?!\()|\[\?(?:[^\[\]\n|]{0,24}|[^\[\]\n]{1,160}\|[^\[\]\n]{0,160})\](?!\()/gi;
+    const lines = n.body.split('\n'); let k = -1, fence = false, done = false;
+    for (let i = 0; i < lines.length && !done; i++) {
+      if (/^\s*(```|~~~)/.test(lines[i])) { fence = !fence; continue; }
+      if (fence) continue;
+      lines[i] = lines[i].replace(re, (m) => { if (done) return m; if (++k === idx) { done = true; return e.detail.to; } return m; });
+    }
+    if (!done) return;
+    n.body = lines.join('\n'); const ta = $('#body'); if (ta) ta.value = n.body; touch(n); paintHl(); count();
+  });
   // in visual mode the box is part of the editable note: flip it and let the editor write the change back
   function flipVisTick(t) { const item = t.parentElement, on = !item.classList.contains('done'); item.classList.toggle('done', on); t.setAttribute('aria-checked', String(on)); const box = $('#vis'); if (box) box.dispatchEvent(new Event('input', { bubbles: true })); }
   document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('#vis .kd-tick'); if (t) { e.preventDefault(); flipVisTick(t); } });

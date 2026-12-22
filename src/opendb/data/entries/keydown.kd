@@ -10814,6 +10814,21 @@ The newest step for Keydown: three things at once, working everywhere Keydown wo
 
 A chip can sit inside other formatting, like **bold {chip red}words{/chip}**. In Writeout, Home > Font > Chips has color swatches and every look, and it changes the chip you are standing in. In Beta and Mintcode the Format menu has them too!
 
+### Little interactive widgets
+
+Three things you can click right inside a line. They write their new state back into your text, so it is saved:
+
+```
+[on] Dark mode          a toggle switch ([off] is the other way)
+[+3] Glasses of water   a counter with minus and plus
+[?doing] Build it       a status that changes when clicked
+[?todo|*review|shipped] your own list, the star is where it is now
+```
+
+Live: [on] Dark mode and [+3] Glasses of water and [?doing] Build the page
+
+The usual status list is Idea, Doing, Blocked, Done (`[?]` alone is Idea). Words in code blocks and links are left as they are. They look different in every app (a switch in the app's accent color) and work in Humidnotes, Writeout and the other Keydown editors. In chat messages and other read-only places they only change on your screen.
+
 ### Built-in emphasis tags
 
 Three tags that need no `@style` line:
